@@ -47,7 +47,6 @@ typedef void *ggi_lib_id;
  * Convenience typedefs for compatibility with pre-GII applications.
  */
 
-typedef gii_input_type		ggi_input_type;
 typedef gii_event_type		ggi_event_type;
 typedef gii_event_mask		ggi_event_mask;
 typedef gii_any_event		ggi_any_event;
