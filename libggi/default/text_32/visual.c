@@ -50,6 +50,9 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	/* Color mapping 
 	 */
 
+	visual->opcolor->mapcolor=GGImapcolor;
+	visual->opcolor->unmappixel=GGIunmappixel;
+
 	/* Positioning is not supported...
 	 */
 

@@ -34,7 +34,7 @@ int GGIgetbpp(ggi_visual *vis)
 
 int GGIgetcpp(ggi_visual *vis)
 {
-	return 256;
+	return 16;
 }	
 
 /* Standard 16 colors */

@@ -4,6 +4,7 @@
    Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
    Copyright (C) 1998 MenTaLguY - mentalg@geocities.com
+   Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -26,18 +27,21 @@
 
 #include "ggi-dl.h"
 
+#define PIXEL_ADDR(vis, x, y)  \
+	((uint32 *) LIBGGI_FB_LINEAR(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
+
 int GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
 	CHECKXY(vis,x,y);
  
-	*((uint32 *)(((char *)LIBGGI_FB_LINEAR(vis))+((y*LIBGGI_FB_WIDTH(vis)+x)<<2)))=LIBGGI_GC_FGCOLOR(vis)|LIBGGI_GC_BGCOLOR(vis);
+	*PIXEL_ADDR(vis, x, y) = LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
 
 int _GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
-	*((uint32 *)(((char *)LIBGGI_FB_LINEAR(vis))+((y*LIBGGI_FB_WIDTH(vis)+x)<<2)))=LIBGGI_GC_FGCOLOR(vis)|LIBGGI_GC_BGCOLOR(vis);
+	*PIXEL_ADDR(vis, x, y) = LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
@@ -46,7 +50,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_uint col)
 { 
 	CHECKXY(vis,x,y);
 
-	*((uint32 *)(((char *)LIBGGI_FB_LINEAR(vis))+((y*LIBGGI_FB_WIDTH(vis)+x)<<2)))=col;
+	*PIXEL_ADDR(vis, x, y) = col;
 
 	return 0;
 }
@@ -58,8 +62,7 @@ int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_uint *pixel)
 
 	CHECKXY(vis,x,y);
 
-	*pixel=*((uint32 *)(((char *)LIBGGI_FB_LINEAR(vis))+((y*LIBGGI_FB_WIDTH(vis)+x)<<2)));
+	*pixel = *PIXEL_ADDR(vis, x, y);
 
 	return 0;
-	
 }
