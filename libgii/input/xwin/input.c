@@ -69,6 +69,7 @@ typedef struct {
 	void	*lock;
 
 	uint32   origin[XWIN_DEV_MAX];
+	char	 key_vector[32];
 } xwin_priv;
 
 #define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
@@ -212,6 +213,8 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			giiev.any.origin = priv->origin[XWIN_DEV_KEY];
 			giiev.key.button = keycode - 8;
 
+			priv->key_vector[keycode/8]|=1<<(keycode&7);
+
 			if (havecached &&
 			    releasecache.key.button == giiev.key.button) {
 				if (xev.xkey.time == releasetime) {
@@ -253,6 +256,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			break;
 
 		case KeyRelease:
+			priv->key_vector[keycode/8]&=~(1<<(keycode&7));
 			if (havecached) {
 				_giiEvQueueAdd(inp, &releasecache);
 				rc |= emKeyRelease;
@@ -286,6 +290,67 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			}
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: KeyRelease\n");
 			break;
+
+		case KeymapNotify: {
+			unsigned char delta;
+			int j;
+			XEvent fake_xev;
+			
+			for(i=1;i<32;i++) {
+				delta=priv->key_vector[i]^xev.xkeymap.key_vector[i];
+				if (!delta) continue;
+				for(j=0;j<8;j++) {
+					if (0==(delta&(1<<j))) continue;
+					keycode=i*8+j;
+					fake_xev.xkey.serial	=xev.xkeymap.serial;
+					fake_xev.xkey.send_event=xev.xkeymap.send_event;
+					fake_xev.xkey.display	=xev.xkeymap.display;
+					fake_xev.xkey.window	=xev.xkeymap.window;
+					fake_xev.xkey.root	=xev.xkeymap.window;
+					fake_xev.xkey.subwindow	=xev.xkeymap.window;
+					fake_xev.xkey.time	=0;
+					fake_xev.xkey.x		=0;
+					fake_xev.xkey.y		=0;
+					fake_xev.xkey.x_root	=0;
+					fake_xev.xkey.y_root	=0;
+					fake_xev.xkey.state	=0;
+					fake_xev.xkey.keycode	=keycode;
+					fake_xev.xkey.same_screen=0;
+					
+					if (xev.xkeymap.key_vector[i]&(1<<j)) {
+						giiev.any.size = sizeof(gii_key_event);
+						giiev.any.type = evKeyPress;
+						giiev.any.origin = priv->origin[XWIN_DEV_KEY];
+						giiev.key.button = keycode - 8;
+						rc |= emKeyPress;
+						fake_xev.xkey.type      =KeyPress;
+						_gii_xev_trans(&fake_xev.xkey, &giiev.key,
+								&priv->compose_status, priv->xic,
+								&priv->oldcode);
+						if (giiev.any.type == evKeyPress &&
+						    giiev.key.label < 0x60) {
+							priv->symstat[giiev.key.label] = giiev.key.sym;
+						}
+						_giiEvQueueAdd(inp, &giiev);
+					} else {
+						giiev.any.size = sizeof(gii_key_event);
+						giiev.any.type = evKeyRelease;
+						giiev.any.origin = priv->origin[XWIN_DEV_KEY];
+						giiev.key.button = keycode - 8;
+						rc |= emKeyRelease;
+						fake_xev.xkey.type      =KeyRelease;
+						_gii_xev_trans(&fake_xev.xkey, &giiev.key,
+								&priv->compose_status, NULL, NULL);
+						if (giiev.key.label < 0x60 &&
+						    priv->symstat[giiev.key.label] != 0) {
+							giiev.key.sym=priv->symstat[giiev.key.label];
+						}
+						_giiEvQueueAdd(inp, &giiev);
+					}
+				}
+				priv->key_vector[i]=xev.xkeymap.key_vector[i];
+			}
+			} goto dont_queue_this_event;
 
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
@@ -617,6 +682,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->resizefunc	= xwinarg->resizefunc;
 	priv->resizearg		= xwinarg->resizearg;
 	priv->lock		= xwinarg->gglock;
+
+	memset(priv->key_vector,0,sizeof(priv->key_vector));
 
 	if (!xwinarg->wait) {
 		update_winparam(priv);
