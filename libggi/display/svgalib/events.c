@@ -251,6 +251,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 		}
 		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
+#ifdef MOUSE_FOURTHBUTTON
 	if(button_change & MOUSE_FOURTHBUTTON) {
 		ggievent.pbutton.button = 8;
 		if(button & MOUSE_FOURTHBUTTON) {
@@ -295,6 +296,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 		}
 		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
+#endif
 }
 
 /************************** GGI Functions ***************************/
