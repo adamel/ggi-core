@@ -206,7 +206,7 @@ static int
 do_lk201_open(gii_input *inp, char *filename)
 {
 	l_lk201_priv *priv = (l_lk201_priv*)inp->priv;
-	char tmp[256];
+	uint8 tmp[256];
 	
 	priv->readonly = 0;
 	priv->fd = open(filename, O_RDWR | O_NOCTTY | O_NONBLOCK);
@@ -646,7 +646,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	l_lk201_priv *priv;
-	char *devname=getenv("GII_LK201_OPTIONS");
+	char *_devname = getenv("GII_LK201_OPTIONS");
 	int i;
 	
 	DPRINT_MISC("lk201 starting.(args=\"%s\",argptr=%p)\n",
@@ -654,14 +654,14 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	/* Initialize */
 	if (args && *args) {
-		devname = (char *) args;
+		_devname = (char *) args;
 	}
 	
 	/* parse the device options here */
 	
-	DPRINT_MISC("lk201: dev=`%s'\n",devname);
+	DPRINT_MISC("lk201: dev=`%s'\n", _devname);
 	
-	if (!devname || *devname == '\0') {
+	if (!_devname || *_devname == '\0') {
 		return GGI_EARGINVAL;
 	}
 	
@@ -682,9 +682,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->modifiers=0;
 	priv->leds=0;
 	
-	bzero(priv->keydown, sizeof(priv->keydown));
+	memset(priv->keydown, 0, sizeof(priv->keydown));
 	
-	if ((i = do_lk201_open(inp, devname)) < 0) {
+	if ((i = do_lk201_open(inp, _devname)) < 0) {
 		free(priv);
 		return i;
 	}
