@@ -20,8 +20,12 @@ case "${host}" in
 
 	if test "x$ac_cv_func_dlopen" != "xyes"; then
 		AC_CHECK_LIB(dl, dlopen,
-			ac_cv_func_dlopen="yes"
-			GGDLLIBS="$GGDLLIBS -ldl")
+			     ac_cv_func_dlopen="yes"
+			     ac_cv_lib_dl_dlopen="yes")
+	fi
+
+	if test "x$ac_cv_lib_dl_dlopen" = "xyes"; then
+		GGDLLIBS="$GGDLLIBS -ldl"
 	fi
 
 	if test "x$ac_cv_func_dlopen" = "xyes"; then
