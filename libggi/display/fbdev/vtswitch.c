@@ -23,6 +23,7 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <errno.h>
+#include <string.h>
 #include <signal.h>
 
 #include <sys/ioctl.h>
@@ -61,7 +62,7 @@ extern void handle_switched_back(ggi_visual *vis);
 \
 	sa.sa_handler = fun; \
 	sa.sa_flags = 0; \
-	sa.sa_mask = 0; \
+	sigemptyset(&sa.sa_mask); \
 	sigaction(sig, &sa, NULL); \
 }
 
