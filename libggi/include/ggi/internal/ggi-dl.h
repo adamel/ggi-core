@@ -2,7 +2,7 @@
 #define _ggi_dl_h_
 
 #include <ggi/types.h>
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 #define CHECKXY(vis,xloc,yloc) \
 	{ if ((xloc)< (LIBGGI_GC(vis)->cliptl.x) || \
