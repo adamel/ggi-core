@@ -22,12 +22,12 @@
 #include "../common.inc.c"
 
 
-static void testcase1(void)
+static void testcase1(const char *desc)
 {
 	void *lock;
 	int result;
 	
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	lock = ggLockCreate();
 	if(lock == NULL) {
@@ -67,9 +67,13 @@ static void testcase1(void)
 }
 
 
-int main(void)
+int main(int argc, char * const argv[])
 {
-	testcase1();
+	parseopts(argc, argv);
+
+	printdesc("Regression testsuite for ggLock(3) & friends.\n\n");
+
+	testcase1("Checks behaviour of locking functions, whether they match documentation.");
 
 	printsummary();
 

@@ -23,14 +23,14 @@
 #include "../common.inc.c"
 
 
-static void testcase1(void)
+static void testcase1(const char *desc)
 {
 	char buffer[1024];
 	char *str = " \t";
 	char *retstr;
 	char *expected = "";
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	/* Testcase: Passing a string with whitespaces only
 	 * expects to return \0
@@ -50,14 +50,14 @@ static void testcase1(void)
 }
 
 
-static void testcase2(void)
+static void testcase2(const char *desc)
 {
 	char buffer[3];
 	char *str = " \tdisplay-multi:(display-x:-noshm):(display-aa)";
 	char *retstr;
 	char *expected = "d";
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	/* Testcase: Passing a string with an too short
 	 * target buffer expects to fill out the buffer
@@ -86,14 +86,14 @@ static void testcase2(void)
 
 
 
-static void testcase3(void)
+static void testcase3(const char *desc)
 {
 	char buffer[1024];
 	char *str = " \tdisplay-multi:(display-x:-noshm):(display-aa)";
 	char *retstr;
 	char *expected = "display-x:-noshm";
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	/* Testcase: Passing a string with valid arguments
 	 * expects to return ":"
@@ -121,14 +121,14 @@ static void testcase3(void)
 
 
 
-static void testcase4(void)
+static void testcase4(const char *desc)
 {
 	char buffer[1024];
 	char *str = " \tdisplay-multi:(display-x:-noshm)):(display-aa)";
 	char *retstr;
 	char *expected = "display-multi:(display-x:-noshm)";
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	/* Testcase: Passing a string with syntax errors
 	 */
@@ -154,14 +154,14 @@ static void testcase4(void)
 }
 
 
-static void testcase5(void)
+static void testcase5(const char *desc)
 {
 	char buffer[1024];
 	char *str = " \tdisplay-multi:((display-x:-noshm):()display-aa)";
 	char *retstr;
 	char *expected = "display-multi:((display-x:-noshm):()display-aa)";
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	/* Testcase: Passing a string with syntax errors
 	 */
@@ -189,15 +189,24 @@ static void testcase5(void)
 
 
 
-int main(void)
+int main(int argc, char *argv[])
 {
-	testcase1();
-	testcase2();
-	testcase3();
-	testcase4();
-	testcase5();
+	parseopts(argc, argv);
+
+	printdesc("Regression testsuite for libgg's internal ggParseTarget() function.\n\n");
+
+	testcase1("Passes a string with whitespaces only. Expected to return \\0.");
+	testcase2("Passes a string with an too short target buffer. "
+		"This expects to fill up the buffer as much as possible, "
+		"but not completely - buffer overflow protection.");
+	testcase3("Passes a string with valid arguments.");
+	testcase4("Passes a string with syntax error: "
+		"A closing bracket doesn\'t match an opening bracket.");
+	testcase5("Passes a string with syntax error: "
+		"Number of opening and closing brackets matches, but wrong ordered.");
 
 	printsummary();
 
 	return 0;
 }
+

@@ -33,7 +33,7 @@
 #include "../common.inc.c"
 
 
-static void testcase1(void)
+static void testcase1(const char *desc)
 {
 	struct timeval prev, now;
 	int i;
@@ -42,7 +42,7 @@ static void testcase1(void)
 	uint32 actual_pause;
 	uint32 step_estimate;
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	/* Testcase: Check if time goes forward for over one minute.
 	 */
@@ -84,12 +84,12 @@ static void testcase1(void)
 }
 
 
-static void testcase2(void)
+static void testcase2(const char *desc)
 {
 	struct timeval tv1, tv3;
 	time_t t2, t4;
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 
 	/* Testcase: Check if time() and ggCurTime() agrees.
 	 */
@@ -131,10 +131,14 @@ failure:
 }
 
 
-int main(void)
+int main(int argc, char * const argv[])
 {
-	testcase1();
-	testcase2();
+	parseopts(argc, argv);
+
+	printdesc("Regression testsuite for ggCurTime(3) & friends.\n\n");
+
+	testcase1("Check if time goes forward for over one minute.");
+	testcase2("Check if time() and ggCurTime() agrees.");
 
 	printsummary();
 
