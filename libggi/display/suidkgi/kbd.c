@@ -40,7 +40,7 @@ static int kbd_fd = -1;
 static int kbd_mode;
 static struct termios kbd_termios;
 
-#include "../common/linux2ggi_keysym.inc"
+#include "../Linux_common/key_trans.inc"
 
 void fbdev_init_keyboard(ggi_visual *vis, int fd)
 {

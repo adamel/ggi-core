@@ -35,7 +35,7 @@
 extern char *_GGIkeystate;
 extern ggi_visual_t _GGI_ev_vis;
 
-#include "../common/linux2ggi_keysym.inc"
+#include "../Linux_common/key_trans.inc"
 
 void _GGIkeyboardhandler(int scancode, int press)
 {
