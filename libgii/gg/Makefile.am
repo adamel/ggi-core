@@ -10,9 +10,13 @@ else
 if DLPTLOCK
 mutex_src = dlptlock.c
 else
+if WIN32LOCK
+mutex_src = win32lock.c
+else
 mutex_src = gglock.c
-endif
-endif
+endif # WIN32LOCK
+endif # DLPTLOCK
+endif # PTLOCK
 
 if MEMDEBUG
 memdebug_src = memdebug.c
@@ -68,6 +72,6 @@ libgg_la_LDFLAGS = $(extra_libraries) \
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
-			dl_win32.c
+			dl_win32.c win32lock.c
 
 EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h
