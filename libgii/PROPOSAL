@@ -137,35 +137,66 @@ Concerned files::
   ...
 
 
-Modification to the modules lib
--------------------------------
+Packaging modules
+-----------------
 
-The current modules could be used almost without change.
+The problem is to pack modules into bundles to make them available to
+libraries. Here are the different possibilities to package modules:
 
-The `#include "config.h"` must be changed to `#include "moduleconfig.h"`
-This file must be created by the configure script. It will include
-'config.h' and redefine all exported symbols by mangling
-them with a unique name if the module is static. For example::
+- One module as a dynamic library. This is the case in -current.
+  Basically, modules are built into .so (or .dll) and this so
+  contains one library hook, given by its well-known name.
+  Here the dynamic library forms a bundle containing only one
+  module and whose location is given by the path to the file.
 
-  #include "config.h"
-  
-  #define GIIdlinit __ggsym_foo_GIIdlinit
+- Several modules in a dynamic library. In this case, more than
+  module (i.e. more than one hook) are packed into a .so file.
+  Here again the file is a bundle.
 
-The glue file dl_builtins.c will be automatically created at config time
-(by scanning all static modules) and will contains in this case::
-  
-  static struct _gg_symbol foo_syms[] {
-	{ "GIIdlinit" , __ggsym_foo_GIIdlinit },
+- Several modules in a static symtable that will be available as a
+  builtin bundle.
+
+In the last two cases, the problem is to allow all hook functions to
+live in the same namespace. The proposed solution is to let the
+configure system rename the hook functions.
+
+Creating a bundle consist of
+  - giving the bundle type   (static or dynamic)
+  - choosing a name for the bundle ()
+  - giving a list of modules that must be packaged
+	(source files + module name in the bundle)
+
+  The configure process will
+  - rename the hook functions with a unique symbol
+  - provide a mapping between choosen module name and their symbol
+
+For example, let say we want to pack null/input.c and file/input.c
+modules together with module name 'one' and 'two' respectively, in
+bundle called 'thebundle'.
+
+In the dynamic case::
+
+  null/input.c:GIIdlinit -> null/input.c:GIIdlinit_one
+  file/input.c:GIIdlinit -> file/input.c:GIIdlinit_two
+
+All objects files are linked into 'thebundle.so'
+
+
+In the static case::
+
+  null/input.c:GIIdlinit  -> null/input.c:__ggsym_0
+  file/input.c:GIIdlinit  -> null/input.c:__ggsym_1
+
+A 'thebundle.c' is created with contents:
+
+  struct _thebundle_builtins {
+	{ "GIIdlinit_one", __ggsym_0 },
+	{ "GIIdlinit_two", __ggsym_1 },
 	{ NULL, NULL }
-  };
-
-  void _giiRegisterStaticModules(void) {
-	_ggSymtable("foo", foo_syms);
   }
 
-  void _giiUnregisterStaticModules(void) {
-	_ggUnloadSymtable("foo");
-  }
+All objects must be linked together with the library or application
+the bundle is supposed to be part of.
 
 
 Modification to the build system
