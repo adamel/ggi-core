@@ -26,13 +26,15 @@
 #include "ggi-dl.h"
 #include "color-magic.h"
 
-/* The stub GGImapcolor and GGIunmappixel are really
- * stupid functions.
- * Please override them in all targets.
-*/
 
-/* Return colormapping
+#if 0
+
+/* The stub GGImapcolor and GGIunmappixel were really
+ * stupid functions.  They must be overridden by the display target
+ * or the generic-linear-NN target.  This code is obsolete and will 
+ * be removed soon.
  */
+
 ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
 	switch (LIBGGI_MODE(vis)->graphtype) {
@@ -83,8 +85,6 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 	}
 }
 
-/* Map pixel to color
- */
 int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 {
 	if (col==NULL) 
@@ -143,6 +143,13 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 	}
 	return 0;	
 }
+
+#endif
+
+
+/** The following two functions, GGIpackcolors and GGIunpackpixels,
+ ** are also stupid being here.  They also probably should be removed.
+ **/
 
 /* Pack the colors into an array
  */

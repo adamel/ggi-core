@@ -67,6 +67,7 @@ _ggiDrawVLine
 
 ggiPutc
 ggiPuts
+ggiGetCharCellSize
 ggiFillscreen
 ggiDrawPixel
 ggiPutPixel
@@ -86,7 +87,6 @@ ggiCrossBlit
 
 ggiEventPoll
 ggiEventRead
-
 
 ggiDBGetBuffer
 ggiDBGetLayout

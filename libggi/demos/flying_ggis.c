@@ -54,6 +54,7 @@ typedef struct global_info
 
         ggi_visual_t *vis;
         ggi_color palette[256];
+        ggi_pixel lookup[256];
 
         uint8 *page;
         int pagelen;
@@ -106,6 +107,10 @@ static void setup_palette(void)
         }
 
         ggiSetPalette(GI.vis, 0, 256, GI.palette);
+
+	for (i=0; i < 256; i++) {
+		GI.lookup[i] = ggiMapColor(GI.vis, GI.palette+i);
+	}
 }
 
 void update_frame(void)
@@ -143,7 +148,7 @@ static void add_texture(int x, int y, uint8 col)
         t->mid_y = y << 16;
 
         t->millis = 0;
-        t->color  = col;
+        t->color  = GI.lookup[col];
         t->speed  = 8 + (random() % GI.speed);
 
         t->succ = texture_list;

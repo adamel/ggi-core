@@ -272,31 +272,31 @@ int	     ggiUnloadLibrary(ggi_visual_t vis,ggi_lib_id lib);
 ggi_lib_id   ggiFindLibrary(ggi_visual_t vis,const char *);
 #endif
 
-int	     ggiGetAPI        (ggi_visual_t vis, int num, char *apiname, char *arguments);
+int ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments);
 #define GGI_CHG_APILIST 0x00000001
-int	     ggiIndicateChange(ggi_visual_t vis, int whatchanged);
+int ggiIndicateChange(ggi_visual_t vis, int whatchanged);
 
 /* Mode management
  */
 
-int	ggiSetMode(ggi_visual_t visual,ggi_mode *tm);
-int	ggiGetMode(ggi_visual_t visual,ggi_mode *tm);
-int	ggiCheckMode(ggi_visual_t visual,ggi_mode *tm);
+int ggiSetMode(ggi_visual_t visual,ggi_mode *tm);
+int ggiGetMode(ggi_visual_t visual,ggi_mode *tm);
+int ggiCheckMode(ggi_visual_t visual,ggi_mode *tm);
 
-int	ggiSetTextMode(ggi_visual_t visual,int cols,int rows,
+int ggiSetTextMode(ggi_visual_t visual,int cols,int rows,
 					   int vcols,int vrows,
                                            int fontx,int fonty,
 					   ggi_graphtype type);
-int	ggiCheckTextMode(ggi_visual_t visual,int cols,int rows,
+int ggiCheckTextMode(ggi_visual_t visual,int cols,int rows,
 					     int vcols,int vrows,
                                              int fontx,int fonty,
 					     ggi_graphtype type,
 					     ggi_mode *suggested_mode,
 					     ...);
 
-int	ggiSetGraphMode(ggi_visual_t visual,int x,int y,
+int ggiSetGraphMode(ggi_visual_t visual,int x,int y,
 			int xv,int yv,ggi_graphtype type);
-int	ggiCheckGraphMode(ggi_visual_t visual,int x,int y,
+int ggiCheckGraphMode(ggi_visual_t visual,int x,int y,
 			  int xv,int yv,ggi_graphtype type,
 			   ggi_mode *suggested_mode,...);
 /*
@@ -334,21 +334,21 @@ int ggiGetGCClipping(ggi_visual_t vis,int *left,int *top,int *right,int *bottom)
 /* Color palette manipulation
  */
 ggi_pixel ggiMapColor(ggi_visual_t vis,ggi_color *col);
-int  ggiUnmapPixel(ggi_visual_t vis,ggi_pixel pixel,ggi_color *col);
+int ggiUnmapPixel(ggi_visual_t vis,ggi_pixel pixel,ggi_color *col);
 
-int  ggiPackColors(ggi_visual_t vis,void *buf,ggi_color *cols,int len);
-int  ggiUnpackPixels(ggi_visual_t vis,void *buf,ggi_color *cols,int len);
+int ggiPackColors(ggi_visual_t vis,void *buf,ggi_color *cols,int len);
+int ggiUnpackPixels(ggi_visual_t vis,void *buf,ggi_color *cols,int len);
 
-int  ggiSetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
-int  ggiGetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
+int ggiSetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
+int ggiGetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
 
 /* Gamma map manipulation
  */
-int  ggiGetGamma(ggi_visual_t vis,ggi_float *r,ggi_float *g,ggi_float *b);
-int  ggiSetGamma(ggi_visual_t vis,ggi_float r,ggi_float g,ggi_float b);
+int ggiGetGamma(ggi_visual_t vis,ggi_float *r,ggi_float *g,ggi_float *b);
+int ggiSetGamma(ggi_visual_t vis,ggi_float r,ggi_float g,ggi_float b);
 
-int  ggiGetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
-int  ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
+int ggiGetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
+int ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
 
 /* Set origin
  */
@@ -356,9 +356,6 @@ int ggiSetOrigin(ggi_visual_t vis,int x,int y);
 
 /* Generic drawing routines 
  */
-int ggiPutc(ggi_visual_t vis,int x,int y,char c);
-int ggiPuts(ggi_visual_t vis,int x,int y,const char *str);
-
 int ggiFillscreen(ggi_visual_t vis);
 
 int ggiDrawPixel(ggi_visual_t vis,int x,int y);
@@ -381,6 +378,21 @@ int ggiCopyBox(ggi_visual_t vis,int x,int y,int w,int h,int nx,int ny);
 int ggiCrossBlit(ggi_visual_t src,int sx,int sy,int w,int h,
 		 ggi_visual_t dst,int dx,int dy);
 
+/* Text drawing routines 
+*/
+int ggiPutc(ggi_visual_t vis,int x,int y,char c);
+int ggiPuts(ggi_visual_t vis,int x,int y,const char *str);
+int ggiGetCharCellSize(ggi_visual_t vis,int *width,int *height);
+
+/* Event Handling */
+
+ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval *t);
+int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask);
+void ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
+ggi_event_mask ggiGetEventMask(ggi_visual_t vis);
+
+/* Convenience functions */
+
 #if (defined(__sgi) || defined(__osf__) || defined(__hpux)) && !defined(__GNUC__)
 #define inline
 #endif
@@ -389,13 +401,6 @@ int ggiCrossBlit(ggi_visual_t src,int sx,int sy,int w,int h,
 #define inline __inline__
 #endif
 
-/* Event Handling */
-ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval *t);
-int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask);
-void ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
-ggi_event_mask ggiGetEventMask(ggi_visual_t vis);
-
-/* Convenience functions */
 static inline int ggiKeyPoll(ggi_visual_t vis)
 {
 	struct timeval t={0,0};

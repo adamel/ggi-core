@@ -224,7 +224,7 @@ struct ggi_visual_opcolor {
 /* 2D Drawing functions
  * Increment the function number every time you add a function.
  */
-#define GGI_VERSION_VISUAL_OP2D	GGI_VERSION_MK(66)
+#define GGI_VERSION_VISUAL_OP2D	GGI_VERSION_MK(67)
 struct ggi_visual_op2d {
 	ggi_uint		 version;
 	ggi_dlhandle_l *dlhandle;
@@ -252,8 +252,9 @@ struct ggi_visual_op2d {
 
 	int (*putc)(ggi_visual *vis,int x,int y,char c);
 	int (*puts)(ggi_visual *vis,int x,int y,const char *string);
+	int (*charcellsize)(ggi_visual *vis,int *width,int *height);
 
-	int (*dummy_misc[7])(void);	/* Place holders */
+	int (*dummy_misc[6])(void);	/* Place holders */
 
 /*------- Section: Pixel graphics (4/10 slots) -------------*/
 	int (*drawpixel)(ggi_visual *vis,int x,int y);

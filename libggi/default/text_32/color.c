@@ -62,6 +62,7 @@ static ggi_color ansi_16_colors[16] =
 
 /* Do closest-match-mapping.
  * We use the sum of the squares for distance checking.
+ *
  * !!! FIXME: TEXT32 can really do 256 colors.
  */
 
@@ -98,7 +99,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 	 * pixel, and choose a character that is as solid as possible.
 	 */
 
-	return ((closest<<4) << 8) | (0xdb << 24);
+	return (closest << 8) | (0xdb << 24);
 }
 
 /* Map pixel to color
@@ -108,7 +109,7 @@ int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 {
 	int fg = (pixel & ATTR_FGCOLOR) >> 8;
 
-	*col = ansi_16_colors[fg >> 4];   /* !!! FIXME */
+	*col = ansi_16_colors[fg & 0x0f];   /* !!! FIXME */
 
 	return 0;
 }

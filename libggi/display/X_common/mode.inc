@@ -296,8 +296,7 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->op2d->fillscreen=GGIfillscreen;
 		/* text */
 /*	Not operational yet. */
-/*	vis->op2d->putc=GGIputc;
-	vis->op2d->puts=GGIputs;*/
+/*	vis->op2d->putc=GGIputc; */
 #endif /* GGI_X_TARGET */
         
 	return 0;

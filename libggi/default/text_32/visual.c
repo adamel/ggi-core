@@ -61,12 +61,12 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	/* Generic drawing is minimal
 	 */
-	visual->op2d->drawpixel=GGIdrawpixel;
 	visual->op2d->_drawpixel=_GGIdrawpixel;
+	visual->op2d->drawpixel=GGIdrawpixel;
 	visual->op2d->getpixel=GGIgetpixel;
 	visual->op2d->putpixel=GGIputpixel;
 	visual->op2d->putc=GGIputc;
-	visual->op2d->puts=GGIputs;
+	visual->op2d->charcellsize=GGIcharcellsize;
 
 	return GGI_DL_OP2D|GGI_DL_OPCOLOR;
 }

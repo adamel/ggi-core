@@ -16,16 +16,17 @@
 #include <ggi/ggi.h>
 
 // DOTDENSITY - Number of particles to generate per frame
-int DOTDENSITY=20;
+int DOTDENSITY=10;
 
 // NUMSTREAMS - The number of seperate streams
 int NUMSTREAMS=8;
 
 // NUMPARTICLES - Maximum number of particles on screen
-int NUMPARTICLES=10000;
+int NUMPARTICLES=5000;
 
 ggi_visual_t *vis;
 ggi_color Palette[256];
+ggi_pixel Lookup[256];
 
 struct PtType {
   int X, Y;
@@ -63,6 +64,13 @@ void SetupPalette(void) {
     Palette[i+192].r = i*256*4; 
     Palette[i+192].g = i*256*4; 
     Palette[i+192].b = 0;
+  }
+}
+
+void LookupPalette(void) {
+  int i;
+  for (i = 0; i < 256; i++) {
+    Lookup[i] = ggiMapColor(vis, Palette+i);
   }
 }
 
@@ -176,6 +184,7 @@ int main(int argc,char *argv[]) {
   SetupPalette();
   if(mode.graphtype==GT_8BIT)
 	  ggiSetPalette(vis, 0, 256, Palette);
+  LookupPalette();
 
   memset(Particles, 0, sizeof(Particles[0])*NUMPARTICLES);
 
@@ -205,28 +214,15 @@ int main(int argc,char *argv[]) {
     j = 0;
     ggiFillscreen(vis);
 
-    if(mode.graphtype==GT_8BIT) {
       for (i = 0; i < 256; i++)
-        ggiPutPixel(vis, i, 0, i); // Draw palette
+        ggiPutPixel(vis, i, 0, Lookup[i]); // Draw palette
 
       for (i = 0; (i < NUMPARTICLES) && (j < UsedParticles); i++) 
         if (Particles[i].Alive) {
           ggiPutPixel(vis, Particles[i].sx, Particles[i].sy, 
-             (Particles[i].Life >> 1) + Particles[i].Color);
+             Lookup[(Particles[i].Life >> 1) + Particles[i].Color]);
           j++;
         }
-    }
-    else {
-      for (i = 0; i < 256; i++)
-        ggiPutPixel(vis, i, 0, ggiMapColor(vis, Palette+i)); // Draw palette
-
-      for (i = 0; (i < NUMPARTICLES) && (j < UsedParticles); i++) 
-        if (Particles[i].Alive) {
-          ggiPutPixel(vis, Particles[i].sx, Particles[i].sy, 
-             ggiMapColor(vis, Palette + (Particles[i].Life >> 1) + Particles[i].Color));
-          j++;
-      }
-    }
 
     ggiFlush(vis);
 

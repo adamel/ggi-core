@@ -145,6 +145,7 @@ static int do_setmode(ggi_visual *vis)
 
 	vis->op2d->putc=GGIputc;
 	vis->op2d->puts=GGIputs;
+	vis->op2d->charcellsize=GGIcharcellsize;
 
 	vis->op2d->putpixel=GGIputpixel;
 	vis->op2d->puthline=GGIputhline;
@@ -155,7 +156,6 @@ static int do_setmode(ggi_visual *vis)
 	vis->op2d->copybox=GGIcopybox;
 	vis->op2d->fillscreen=GGIfillscreen;
 
-/*	vis->op2d->setsplitline=GGIsetsplitline;*/
 	vis->op2d->setorigin=GGIsetorigin;
 
 	/* Nuke the directbuffer -- this forces applications to use

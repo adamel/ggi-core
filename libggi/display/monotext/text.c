@@ -31,6 +31,13 @@
 #undef putc
 
 
+int GGIcharcellsize(ggi_visual *vis, int *width, int *height)
+{
+	MonotextHook *fh = LIBGGI_PRIVATE(vis);
+
+	return ggiGetCharCellSize(fh->parent, width, height);
+}
+
 int GGIputc(ggi_visual *vis, int x, int y, char c)
 {
 	MonotextHook *fh = LIBGGI_PRIVATE(vis);
@@ -39,14 +46,4 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 	ggiSetGCBackground(fh->parent, LIBGGI_GC_BGCOLOR(vis) & 7);
 
 	return ggiPutc(fh->parent, x, y, c);
-}
-
-int GGIputs(ggi_visual *vis, int x, int y, const char *str)
-{
-	MonotextHook *fh = LIBGGI_PRIVATE(vis);
-
-	ggiSetGCForeground(fh->parent, LIBGGI_GC_FGCOLOR(vis) & 7);
-	ggiSetGCBackground(fh->parent, LIBGGI_GC_BGCOLOR(vis) & 7);
-
-	return ggiPuts(fh->parent, x, y, str);
 }

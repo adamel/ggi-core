@@ -65,6 +65,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y);
 
 int GGIputc(ggi_visual *vis,int x,int y,char c);
 int GGIputs(ggi_visual *vis,int x,int y,const char *string);
+int GGIcharcellsize(ggi_visual *vis,int *width,int *height);
 
 int GGIfillscreen(ggi_visual *vis);
 

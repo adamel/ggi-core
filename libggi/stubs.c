@@ -24,6 +24,11 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.9  1998/07/19 06:37:43  ajapted
+ *	Major: Updated text handling according to the docs. This means that
+ *	ggiPuts() doesn't do any wrap-around or handling of CR or LF. Also added
+ *	the ggiGetCharCellSize() function as per the docs.
+ *	
  *	Revision 1.8  1998/07/16 07:49:23  ajapted
  *	Minor: renamed ggiSendKGICommand with _ggiSendKGICommand, just to make
  *	it clear that it isn't an official part of the LibGGI API (internal only).
@@ -256,6 +261,8 @@ int ggiPutc(ggi_visual *vis,int x,int y,char c)
 int ggiPuts(ggi_visual *vis,int x,int y,const char *str)
 { return vis->op2d->puts(vis,x,y,str); }
 
+int ggiGetCharCellSize(ggi_visual *vis, int *width, int *height)
+{ return vis->op2d->charcellsize(vis, width, height); }
 
 
 int ggiFillscreen(ggi_visual *vis)

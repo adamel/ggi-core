@@ -61,11 +61,12 @@ int GGIdlinit(ggi_visual *visual,const char *args)
 	visual->op2d->putbox=GGIputbox;
 	visual->op2d->getbox=GGIgetbox;
 
-	/*visual->op2d->putc=GGIputc;
-	visual->op2d->puts=GGIputs;
-
+	/* 
+	visual->op2d->putc=GGIputc;
+	visual->op2d->charcellsize=GGIcharcellsize;
 	visual->op2d->drawline=GGIdrawline;
-	visual->op2d->crossblit=GGIcrossblit;*/
+	visual->op2d->crossblit=GGIcrossblit;
+	*/
 
 	return GGI_DL_OP2D;
 }

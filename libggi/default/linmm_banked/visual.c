@@ -190,10 +190,10 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	/* Generic drawing
 	 */
-	/*	visual->op2d->fillscreen=GGIfillscreen; */
-        /*
-	visual->op2d->putc=GGIputc;
-	visual->op2d->puts=GGIputs; */
+
+	/* visual->op2d->fillscreen=GGIfillscreen; */
+        /* visual->op2d->putc=GGIputc; */
+        /* visual->op2d->charcellsize=GGIcharcellsize; */
 
 	visual->op2d->drawpixel=GGIdrawpixel;
 	visual->op2d->_drawpixel=_GGIdrawpixel;

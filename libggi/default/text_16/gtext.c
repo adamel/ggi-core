@@ -30,6 +30,14 @@
 #define PIXEL_ADDR(vis, x, y)  \
         ((uint16 *) LIBGGI_FB_LINEAR(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
 
+int GGIcharcellsize(ggi_visual *vis, int *width, int *height)
+{
+	/* In text mode, the charsize is just 1x1 pixels */
+
+	*width = *height = 1;
+	return 0;
+}
+
 int GGIputc(ggi_visual *vis, int x, int y, char c)
 {
 	CHECKXY(vis, x, y);
@@ -37,27 +45,6 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 	*PIXEL_ADDR(vis, x, y) = 
 		((LIBGGI_GC_BGCOLOR(vis) & 0x0f00) << 4) |
 		 (LIBGGI_GC_FGCOLOR(vis) & 0x0f00) | (c & 0xff);
-
-	return 0;
-}
-
-int GGIputs(ggi_visual *vis, int x, int y, const char *str)
-{
-	if ((y <  LIBGGI_GC(vis)->cliptl.y) ||
-	    (y >= LIBGGI_GC(vis)->clipbr.y)) {
-
-		return 0;
-	}
-
-	for (; *str; str++, x++) {
-		if ((x >= LIBGGI_GC(vis)->cliptl.x) &&
-		    (x <  LIBGGI_GC(vis)->clipbr.x)) {
-
-			if (ggiPutc(vis, x, y, *str) < 0) {
-				return -1;
-			}
-		}
-	}
 
 	return 0;
 }

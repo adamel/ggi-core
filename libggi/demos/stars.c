@@ -32,7 +32,6 @@
 static ggi_visual_t *vis;
 static ggi_pixel pallookup[256];
 static ggi_mode mode;
-static ggi_pixel black;
 static int xoff, yoff;
 
 static double angle = 0.0;
@@ -81,14 +80,8 @@ int main(void)
 		
 			color = (ggi_uint) floor((starsr[i][2] + 721) / 5.5);
 
-			if(mode.graphtype==GT_8BIT) {
-				ggiPutPixel(vis, oldx, oldy, 0);
-				ggiPutPixel(vis, x, y, color);
-			}
-			else {
-				ggiPutPixel(vis, oldx, oldy, black);
-				ggiPutPixel(vis, x, y, pallookup[color]);
-			}				
+			ggiPutPixel(vis, oldx, oldy, pallookup[0]);
+			ggiPutPixel(vis, x, y, pallookup[color]);
 		}
 		usleep(10000);
 		ggiFlush(vis);
@@ -155,19 +148,20 @@ void InitGraphics(void)
 	xoff = mode.visible.x/2;
 	yoff = mode.visible.y/2;
 
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		Palette[i].r = i * 256;
 		Palette[i].g = i * 256;
 		Palette[i].b = i * 256;
-		if (mode.graphtype!=GT_8BIT)
-			pallookup[i] = ggiMapColor(vis, Palette+i);
 	}
 
-	if(mode.graphtype==GT_8BIT) {
+	if (mode.graphtype == GT_8BIT) {
 		ggiSetPalette(vis, 0, 256, Palette);
 	}
-	black = ggiMapColor(vis, Palette);
-		
+	
+	for (i = 0; i < 256; i++) {
+		pallookup[i] = ggiMapColor(vis, Palette+i);
+	}
+
+	ggiSetGCForeground(vis, pallookup[0]);
 	ggiFillscreen(vis);
 }

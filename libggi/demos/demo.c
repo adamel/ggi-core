@@ -88,17 +88,11 @@ ggi_pixel black;
 void TestName(const char *name)
 {
 	int left, right, top, bottom;
-	int ch_width, ch_height;
+	int ch_width=8, ch_height=8;
 	ggi_mode mode;
 
 	ggiGetMode(vis, &mode);
-
-	if ((mode.graphtype == GT_TEXT16) || 
-	    (mode.graphtype == GT_TEXT32)) {
-		ch_width = ch_height = 1;
-	} else {
-		ch_width = ch_height = 8;
-	}
+	ggiGetCharCellSize(vis, &ch_width, &ch_height);
 	
 	ggiGetGCClipping(vis, &left, &top, &right, &bottom);
 	ggiSetGCClipping(vis, 0, 0, mode.visible.x, ch_height);

@@ -35,19 +35,3 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 	XLIB_DOSYNC(vis);
 	return 0;
 }
-
-int GGIputs(ggi_visual *vis,int x,int y,const char *str)
-{
-	int rc=0;
-	
-	while(*str) {
-		ggiPutc(vis,x,y,*str++);
-		rc++;
-		if ((x+=8)>=LIBGGI_FB_WIDTH(vis)) {
-			x=0;y+=8;
-		}
-	}
-	
-	return rc;
-}
-

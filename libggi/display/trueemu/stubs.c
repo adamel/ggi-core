@@ -33,6 +33,13 @@
  * limit the area blit to the parent at ggiFlush() time.
  */
 
+int GGIcharcellsize(ggi_visual *vis, int *width, int *height)
+{
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+
+	return ggiGetCharCellSize(th->parent, width, height);
+}
+
 int GGIputc(ggi_visual *vis, int x, int y, char c)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
