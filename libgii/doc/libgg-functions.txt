@@ -879,7 +879,7 @@ be initialized by filling it with zeros, including the internal-use-only area.
 The task control structure should be further initialized by providing at 
 least a pointer to a callback handler function in the member :p:`cb`, and 
 initializing the :p:`pticks` member to contain the number of ticks between
-each call to the handler function.  The :p: `ncalls` member may be left 
+each call to the handler function.  The :p:`ncalls` member may be left 
 at zero, in which case the task remains scheduled to run once every pticks
 until explicitly deleted, or it may be set to a positive integer to indicate
 that the task should be automatically deleted after the handler has been
