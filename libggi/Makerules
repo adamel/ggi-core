@@ -158,10 +158,10 @@ rmfiles=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
 	  $(wildcard $(PATCHLIB) $(PATCHLIBOBJS) $(LIBGGICONF) $(SHLIBGGI) ) \
 	  $(wildcard so_locations *.ii *.lreg)
 
-distclean: clean
+distclean:: clean
 	$(RM) $(wildcard $(BINPACKAGE) $(TARBALL) $(TARBALL).gz .config )
 
-clean: SUBDIRS-clean
+clean:: SUBDIRS-clean
 ifneq ($(strip $(rmfiles)),)
 	$(RM) $(rmfiles)
 endif
