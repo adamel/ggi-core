@@ -72,6 +72,12 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		kiic_mapper_identify_request_t	request;
 		kiic_mapper_identify_result_t	result;
 	} identify;
+#ifdef __FreeBSD__
+ 	union {
+		kiic_mapper_attach_request_t	request;
+		kiic_mapper_attach_result_t	result;
+	} attach;
+#endif
 
 	if (NULL == ctx) {
 		return -KII_ERRNO(LIB, INVAL);
@@ -92,6 +98,17 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		free(*ctx); *ctx = NULL;
 		return -KII_ERRNO(LIB, INVAL);
 	}
+
+#ifdef __FreeBSD__
+	memset(&attach, 0, sizeof(attach));
+
+	/* Pass an invalid device id to force auto attachement */
+	attach.request.device_id = -1;
+	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_ATTACH, &attach)) {
+		perror("failed to attach to device");
+		return errno;
+	}
+#endif
 
 	memset(&identify, 0, sizeof(identify));
 	strncpy(identify.request.client, "libkii",
@@ -203,7 +220,6 @@ const kii_event_t *kiiNextEvent(kii_context_t *ctx)
 
 		ctx->evbuf.curr += event->size;
 		if (ctx->evbuf.curr == ctx->evbuf.size) {
-
 			ctx->evbuf.size = ctx->evbuf.curr = 0;
 		}
 
@@ -217,10 +233,9 @@ const kii_event_t *kiiNextEvent(kii_context_t *ctx)
 void kiiPrintEvent(kii_context_t *kii, FILE *f, const kii_event_t *e)
 {
 	fprintf(f, "event: size %i, focus %i, device %i, time %i",
-		e->any.size, e->any.focus, e->any.device, e->any.time);
+		e->any.size, e->any.focus, e->any.device, (int)e->any.time);
 
 	switch (e->any.type) {
-
 	case KII_EV_COMMAND:
 		fprintf(f, " COMMAND\n");
 		break;
