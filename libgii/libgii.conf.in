@@ -67,3 +67,8 @@ filter-key-bi			/!builtin:filters:keytrans
 filter-keytrans-bi		/!builtin:filters:keytrans
 filter-save-bi			/!builtin:filters:save
 filter-tcp-bi			/!builtin:filters:tcp
+
+input-null-ext              	filter/bundle.@DLLEXT@:null
+input-file-ext              	filter/bundle.@DLLEXT@:file
+input-stdin-ext            	filter/bundle.@DLLEXT@:stdin
+input-tcp-ext             	filter/bundle.@DLLEXT@:tcp
