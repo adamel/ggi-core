@@ -231,7 +231,7 @@ See Also
 :man:`libgii(7)`, :man:`ggiInit(3)`,
 :man:`display-aa(7)`, :man:`display-dga(7)`,
 :man:`display-directx(7)`, :man:`display-directxnt(7)`, :man:`display-fbdev(7)`,
-:man:`display-file(7)`, :man:`display-glide(7)`, :man:`display-macosx(7)`,
+:man:`display-file(7)`, :man:`display-glide(7)`,
 :man:`display-memory(7)`, :man:`display-monotext(7)`, :man:`display-multi(7)`,
 :man:`display-palemu(7)`, :man:`display-sub(7)`, :man:`display-svgalib(7)`,
 :man:`display-tele(7)`, :man:`display-tile(7)`, :man:`display-trueemu(7)`,
@@ -253,7 +253,6 @@ See Also
 .. include:: ../display/vgl/man.txt
 .. include:: ../display/directx/man.txt
 .. include:: ../display/memory/man.txt
-.. include:: ../display/quartz/man.txt
 .. include:: ../display/tile/man.txt
 .. include:: ../display/xf86dga/man.txt
 .. include:: ../display/fbdev/man.txt
