@@ -33,6 +33,7 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
 
 
 enum outtype { STDIN, FIL, PIPE };
@@ -54,7 +55,7 @@ read_event(file_priv *priv)
 	if (fread(&priv->event, 1, 1, priv->fil) != 1) return 0;
 	GIIDPRINT_EVENTS("input-file: got event of size: %d\n",
 			 priv->event.size);
-	if (fread(priv->datastart, (priv->event.size - 1), 1, priv->fil)
+	if (fread(priv->datastart, (priv->event.size - 1U), 1, priv->fil)
 	    != 1) {
 		return 0;
 	}
@@ -62,8 +63,7 @@ read_event(file_priv *priv)
 	return 1;
 }
 
-static inline int 
-is_event_ready(gii_input *inp)
+static inline int is_event_ready(gii_input *inp)
 {
 	file_priv *priv = inp->priv;
 	struct timeval tv;
@@ -87,8 +87,7 @@ is_event_ready(gii_input *inp)
 	return 0;
 }
 
-static gii_event_mask
-GII_file_poll(gii_input *inp, void *arg)
+static gii_event_mask GII_file_poll(gii_input *inp, void *arg)
 {
 	file_priv *priv = inp->priv;
 	int rc = 0;
@@ -114,8 +113,7 @@ GII_file_poll(gii_input *inp, void *arg)
 	return rc;
 }
 
-static int
-GII_file_close(gii_input *inp)
+static int GII_file_close(gii_input *inp)
 {
 	file_priv *priv = inp->priv;
 
@@ -146,15 +144,17 @@ static gii_cmddata_getdevinfo devinfo =
 	"File",				/* long device name */
 	"file",				/* shorthand */
 	emAll,				/* all event types */
-	~0,				/* all buttons */
-	~0,				/* all valuators */
+	~(0U),				/* all buttons */
+	~(0U),				/* all valuators */
 };
 
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size_t size;
+
+	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
 	

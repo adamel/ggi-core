@@ -41,7 +41,8 @@ enum gg_swartype swars_enabled = GG_SWAR_ALL;
 enum gg_swartype ggGetSwarType(void)
 {
 	cpuid_tested = 1;
-	return (swars_enabled & (GG_SWAR_VIS | GG_SWAR_64BITC | GG_SWAR_NONE));
+	return (swars_enabled &
+		(GG_SWAR_VIS | GG_SWAR_64BITC | GG_SWAR_NONE));
 }
 #endif
 
@@ -61,12 +62,13 @@ enum gg_swartype ggGetSwarType(void)
 		unsigned long rvb, rc;
 
 		cpuid_tested = 1;
-		rvb = 0x0000000000000100; /* Bit 8 = MVI (a.k.a. MAX) */
-		__asm__ __volatile__("amask %1, %0" : "=r" (rc) : "rI" (rvb));
+		rvb = 0x0000000000000100;	/* Bit 8 = MVI (a.k.a. MAX) */
+		__asm__ __volatile__("amask %1, %0":"=r"(rc):"rI"(rvb));
 		/* will clear bits representing features that ARE present. */
-		if (!rc) swars_detected |= GG_SWAR_MVI;
+		if (!rc)
+			swars_detected |= GG_SWAR_MVI;
 	}
-	return (swars_enabled & 
+	return (swars_enabled &
 		(swars_detected | GG_SWAR_64BITC | GG_SWAR_NONE));
 }
 #endif
@@ -84,10 +86,10 @@ enum gg_swartype ggGetSwarType(void)
 #warning Add test for IBM PPC, which is a 64bit CPU.
 
 		cpuid_tested = 1;
-	}	/* if */
-	return (swars_enabled & 
+	}			/* if */
+	return (swars_enabled &
 		(swars_detected | GG_SWAR_32BITC | GG_SWAR_NONE));
-}	/* ggGetSwarType */
+}				/* ggGetSwarType */
 #endif
 
 
@@ -125,7 +127,9 @@ enum gg_swartype ggGetSwarType(void)
    * 
    */
 
-void dointel(int),doamd(int),docyrix(int);
+static void dointel(unsigned long);
+static void doamd(unsigned long);
+static void docyrix(unsigned long);
 
 /* Below I do not know why I cannot add edx and ecx into the clobber list,
  * instead of making them fake inputs.  Kinda weird.  Also note normally
@@ -145,35 +149,34 @@ __asm__ __volatile__ ("push %%ebx\t\ncpuid\t\npush %%ebx\t\n"                 \
 static void x86cpuid(void)
 {
 	unsigned int i;
-	unsigned long li,maxi,maxei,ebx,ecx,edx,unused;
+	unsigned long li, maxi, maxei, unused;
+	unsigned long eax, ebx, ecx, edx;
 
 	/* Insert code here to test if CPUID instruction is available */
 
 	/* Dump all the CPUID results in raw hex */
-	cpuid(0,maxi,unused,unused,unused);
-	maxi &= 0xffff; /* The high-order word is non-zero on some Cyrix CPUs */
-	for(i=0;i<=maxi;i++){
-		unsigned long eax,ebx,ecx,edx;
-		cpuid(i,eax,ebx,ecx,edx);
+	cpuid(0, maxi, unused, unused, unused);
+	maxi &= 0xffff;		/* The high-order word is non-zero on some Cyrix CPUs */
+	for (i = 0; i <= maxi; i++) {
+		cpuid(i, eax, ebx, ecx, edx);
 	}	/* for */
 
-	cpuid (0x80000000,maxei,unused,unused,unused);
-	for (li=0x80000000;li<=maxei;li++){
-		unsigned long eax,ebx,ecx,edx;
-		cpuid(li,eax,ebx,ecx,edx);
+	cpuid(0x80000000, maxei, unused, unused, unused);
+	for (li = 0x80000000; li <= maxei; li++) {
+		cpuid(li, eax, ebx, ecx, edx);
 	}	/* for */
 
 	/* Vendor ID and max CPUID level supported */
-	cpuid(0,unused,ebx,ecx,edx);
+	cpuid(0, unused, ebx, ecx, edx);
 
-	switch(ebx){
-	case 0x756e6547: /* Intel */
+	switch (ebx) {
+	case 0x756e6547:	/* Intel */
 		dointel(maxi);
 		break;
-	case 0x68747541: /* AMD */
+	case 0x68747541:	/* AMD */
 		doamd(maxi);
 		break;
-	case 0x69727943: /* Cyrix */
+	case 0x69727943:	/* Cyrix */
 		docyrix(maxi);
 		break;
 	default:
@@ -185,16 +188,18 @@ static void x86cpuid(void)
 
 
 /* Intel-specific information */
-void dointel(int maxi)
+static void dointel(unsigned long maxi)
 {
-	if(maxi >= 1){
-		/* Family/model/type etc */
-		int clf,apic_id,feature_flags;
-		int extended_model = -1,extended_family = -1;
-		unsigned long eax,ebx,edx,unused;
-		int stepping,model,family,type,reserved,brand,siblings;
+	unsigned long eax, ebx, ecx, edx, unused;
 
-		cpuid(1,eax,ebx,unused,edx);
+	if (maxi >= 1) {
+		/* Family/model/type etc */
+		int clf, apic_id, feature_flags;
+		int extended_model = -1, extended_family = -1;
+		int stepping, model, family, type, reserved, brand,
+		    siblings;
+
+		cpuid(1, eax, ebx, unused, edx);
 		stepping = eax & 0xf;
 		model = (eax >> 4) & 0xf;
 		family = (eax >> 8) & 0xf;
@@ -205,7 +210,7 @@ void dointel(int maxi)
 		siblings = (ebx >> 16) & 0xff;
 		feature_flags = edx;
 
-		switch(family) { /* switch kept in case we want it */
+		switch (family) {	/* switch kept in case we want it */
 		case 3:
 			/* i386 */
 			break;
@@ -223,15 +228,15 @@ void dointel(int maxi)
 			break;
 		}	/* switch */
 
-		if(family == 15){
+		if (family == 15) {
 			extended_family = (eax >> 20) & 0xff;
 		}	/* if */
 
-		switch(family){
+		switch (family) {
 		case 3:
 			break;
 		case 4:
-			switch(model){
+			switch (model) {
 			case 0:
 			case 1:
 				/* DX */
@@ -257,7 +262,7 @@ void dointel(int maxi)
 			}	/* switch */
 			break;
 		case 5:
-			switch(model) {
+			switch (model) {
 			case 1:
 				/* 60/66 */
 				break;
@@ -273,7 +278,7 @@ void dointel(int maxi)
 			}	/* switch */
 			break;
 		case 6:
-			switch(model) {
+			switch (model) {
 			case 1:
 				/* Pentium Pro */
 				break;
@@ -300,42 +305,47 @@ void dointel(int maxi)
 			break;
 		}	/* switch */
 
-		if (model == 15){
+		if (model == 15) {
 			extended_model = (eax >> 16) & 0xf;
 		}	/* if */
 
 		brand = ebx & 0xff;
-		cpuid(0x80000000,eax,ebx,unused,edx);
-		if(eax & 0x80000000) {
+		cpuid(0x80000000, eax, ebx, unused, edx);
+		if (eax & 0x80000000) {
 			/* Extended feature/signature bits supported */
 			unsigned int maxe = eax;
 			if (maxe >= 0x80000004) {
 				unsigned int i;
 
-				for (i=0x80000002; i <= 0x80000004;i++) {
-					unsigned long eax,ebx,ecx,edx;
-
-					cpuid(i,eax,ebx,ecx,edx);	
+				for (i = 0x80000002; i <= 0x80000004; i++) {
+					cpuid(i, eax, ebx, ecx, edx);
 				}	/* for */
 			}	/* if */
-		}	/* if */
+		}
 
+
+
+		/* if */
 		/*     if(clf)  CLFLUSH instruction cache line size: %d\n */
 		/*     if(apic_id)Initial APIC ID: %d\n */
-
 #if 0
-		if (feature_flags & (1<<28)) {
-			Hyper threading siblings, number is in siblings 
+		if (feature_flags & (1 << 28)) {
+			/* Hyper threading siblings, number is in siblings */
 		}	/* if */
 #endif
-
 		/* Feature flags */
-		if (feature_flags & (1<<23)) swars_detected |= GG_SWAR_MMX;
+		if (feature_flags & (1 << 23)) {
+			swars_detected |= GG_SWAR_MMX;
+		}	/* if */
 
 		/* 24  "FXSR   Fast FP/MMX Streaming SIMD
 		 * Extensions save/restore" */
-		if (feature_flags & (1<<25)) swars_detected |= GG_SWAR_SSE;
-		if (feature_flags & (1<<26)) swars_detected |= GG_SWAR_SSE2;
+		if (feature_flags & (1 << 25)) {
+			swars_detected |= GG_SWAR_SSE;
+		}	/* if */
+		if (feature_flags & (1 << 26)) {
+			swars_detected |= GG_SWAR_SSE2;
+		}	/* if */
 
 	}	/* if */
 }	/* dointel */
@@ -343,23 +353,24 @@ void dointel(int maxi)
 
 
 /* AMD-specific information */
-void doamd(int maxi)
+static void doamd(unsigned long maxi)
 {
-	unsigned long maxei,unused;
+	unsigned long maxei;
+	unsigned long eax, ebx, ecx, edx, unused;
+
 	int family = 0;
 
 	/* Do standard stuff */
-	if (maxi >= 1){
-		unsigned long eax,ebx,edx,unused;
-		int stepping,model,reserved;
+	if (maxi >= 1) {
+		int stepping, model, reserved;
 
-		cpuid(1,eax,ebx,unused,edx);
+		cpuid(1, eax, ebx, unused, edx);
 		stepping = eax & 0xf;
 		model = (eax >> 4) & 0xf;
 		family = (eax >> 8) & 0xf;
 		reserved = eax >> 12;
 
-		switch(family){
+		switch (family) {
 		case 4:
 			/* 486 model (number in variable model) */
 			break;
@@ -406,126 +417,143 @@ void doamd(int maxi)
 			}	/* switch */
 
 			break;
-		}	/* switch */
+		}		/* switch */
 
 		{
-		int i;
+			int i;
 
-		for (i=0;i<32;i++) {
-			if(family == 5 && model == 0) {
+			for (i = 0; i < 32; i++) {
+				if (family == 5 && model == 0) {
 #if 0
-			if (i == 9) Global Paging Extensions\n 
-			else if(i == 13) 13 - reserved\n
+					/* if (i == 9) */
+					/* Global */
+					/*  Paging Extensions \ n */
+					/* else */
+					/*      if (i == 13) */
+					/* 13 - reserved \ n */
 #endif
-			} else {
-				if(edx & (1<<i)) {
-					switch (i) {
-					case 22: 
-						/* Extra MMX instructions
-						 * will have flag elsewhere
-						 * later.
-						 */
-						break;
-					case 23:
-						swars_detected |= GG_SWAR_MMX;
-						break;
-					case 24:
-						/* "FXSAVE/FXRSTOR" */
-						break;
-					case 30:
-						swars_detected |= GG_SWAR_3DNOW;
-						swars_detected |= GG_SWAR_MMX;
-						break;
-					case 31:
-						swars_detected |= GG_SWAR_ADV3DNOW;
-						swars_detected |= GG_SWAR_3DNOW;
-						swars_detected |= GG_SWAR_MMX;
-						break;
-					}	/* switch */
+				} else {
+					if (edx & (1 << i)) {
+						switch (i) {
+						case 22:
+							/* Extra MMX instructions
+							 * will have flag elsewhere
+							 * later.
+							 */
+							break;
+						case 23:
+							swars_detected
+							    |= GG_SWAR_MMX;
+							break;
+						case 24:
+							/* "FXSAVE/FXRSTOR" */
+							break;
+						case 30:
+							swars_detected
+							    |=
+							    GG_SWAR_3DNOW;
+							swars_detected
+							    |= GG_SWAR_MMX;
+							break;
+						case 31:
+							swars_detected
+							    |=
+							    GG_SWAR_ADV3DNOW;
+							swars_detected
+							    |=
+							    GG_SWAR_3DNOW;
+							swars_detected
+							    |= GG_SWAR_MMX;
+							break;
+						}	/* switch */
+					}	/* if */
 				}	/* if */
-			}	/* if */
-		}	/* for */
-	}	/* if */
+			}	/* for */
+		}	/* if */
 	}
 
 	/* Check for presence of extended info */
-	cpuid(0x80000000,maxei,unused,unused,unused);
-	if(maxei == 0)
+	cpuid(0x80000000, maxei, unused, unused, unused);
+	if (maxei == 0)
 		return;
 
 	if (maxei >= 0x80000001) {
-		unsigned long eax,ebx,ecx,edx;
-		int stepping,model,generation,reserved;
+		int stepping, model, generation, reserved;
 		int i;
 
-		cpuid(0x80000001,eax,ebx,ecx,edx);
+		cpuid(0x80000001, eax, ebx, ecx, edx);
 		stepping = eax & 0xf;
 		model = (eax >> 4) & 0xf;
 		generation = (eax >> 8) & 0xf;
 		reserved = eax >> 12;
 
-		for (i=0;i<32;i++){
+		for (i = 0; i < 32; i++) {
 			if (family == 5 && model == 0 && i == 9) {
 				/* Global Paging Extensions\n */
 			} else {
-				if (edx & (1<<i)) {
+				if (edx & (1 << i)) {
 					switch (i) {
-					case 22: 
+					case 22:
 						/* Extra MMX instructions
 						 * will have flag elsewhere
 						 * later. */
 						break;
 					case 23:
-						swars_detected |= GG_SWAR_MMX;
+						swars_detected
+						    |= GG_SWAR_MMX;
 						break;
 					case 24:
 						/* "FXSAVE/FXRSTOR" */
 						break;
 					case 30:
-						swars_detected |= GG_SWAR_3DNOW;
-						swars_detected |= GG_SWAR_MMX;
+						swars_detected
+						    |= GG_SWAR_3DNOW;
+						swars_detected
+						    |= GG_SWAR_MMX;
 						break;
 					case 31:
-						swars_detected |= GG_SWAR_ADV3DNOW;
-						swars_detected |= GG_SWAR_3DNOW;
-						swars_detected |= GG_SWAR_MMX;
+						swars_detected
+						    |= GG_SWAR_ADV3DNOW;
+						swars_detected
+						    |= GG_SWAR_3DNOW;
+						swars_detected
+						    |= GG_SWAR_MMX;
 						break;
 					}	/* switch */
 				}	/* if */
 			}	/* if */
 		}	/* for */
 	}	/* if */
-}	/* doamd */
+}
 
 
 
+/* doamd */
 /* Cyrix-specific information */
-void docyrix(int maxi)
+static void docyrix(unsigned long maxi)
 {
-	unsigned long maxei,unused;
+	unsigned long maxei;
 	unsigned int i;
+	unsigned long eax, ebx, ecx, edx, unused;
 
-	cpuid(0x80000000,maxei,unused,unused,unused);
+	cpuid(0x80000000, maxei, unused, unused, unused);
 
 	/* Dump extended info, if any, in raw hex */
 	for (i = 0x80000000; i <= maxei; i++) {
-		unsigned long eax,ebx,ecx,edx;
-
-		cpuid(i,eax,ebx,ecx,edx);
+		cpuid(i, eax, ebx, ecx, edx);
 	}	/* for */
 
 	/* Do standard stuff */
 	if (maxi >= 1) {
-		unsigned long eax,unused,edx;
-		int stepping,model,family,reserved;
+		int stepping, model, family, reserved;
 
-		cpuid(1,eax,unused,unused,edx);
+		cpuid(1, eax, unused, unused, edx);
 		stepping = eax & 0xf;
 		model = (eax >> 4) & 0xf;
 		family = (eax >> 8) & 0xf;
 		reserved = eax >> 12;
 
-		switch(family){
+		switch (family) {
 		case 4:
 			switch (model) {
 			case 4:
@@ -553,10 +581,8 @@ void docyrix(int maxi)
 		}	/* switch */
 
 		if (family == 5 && model == 0) {
-			int i;
-
-			for(i=0;i<32;i++) {
-				if (edx & (1<<i)) {
+			for (i = 0; i < 32; i++) {
+				if (edx & (1 << i)) {
 					switch (i) {
 					case 8:
 						/* "COMPXCHG8B Instruction" */
@@ -566,16 +592,15 @@ void docyrix(int maxi)
 						 * Move Instruction" */
 						break;
 					case 23:
-						swars_detected |= GG_SWAR_MMX;
+						swars_detected
+						    |= GG_SWAR_MMX;
 						break;
 					}	/* switch */
 				}	/* if */
 			}	/* for */
 		} else {
-			int i;
-
-			for (i=0;i<32;i++) {
-				if (edx & (1<<i)) {
+			for (i = 0; i < 32; i++) {
+				if (edx & (1 << i)) {
 					switch (i) {
 					case 8:
 						/* "COMPXCHG8B Instruction" */
@@ -585,29 +610,30 @@ void docyrix(int maxi)
 						 * Move Instruction" */
 						break;
 					case 23:
-						swars_detected |= GG_SWAR_MMX;
+						swars_detected
+						    |= GG_SWAR_MMX;
 						break;
 					}	/* switch */
 				}	/* if */
 			}	/* for */
 		}	/* if */
-	}	/* if */
+	}
 
+	/* if */
 	/* Check for presence of extended info */
-	if(maxei < 0x80000000)
+	if (maxei < 0x80000000)
 		return;
 
-	if(maxei >= 0x80000001){
-		unsigned long eax,ebx,ecx,edx;
-		int stepping,model,family,reserved,i;
+	if (maxei >= 0x80000001) {
+		int stepping, model, family, reserved;
 
-		cpuid(0x80000001,eax,ebx,ecx,edx);
+		cpuid(0x80000001, eax, ebx, ecx, edx);
 		stepping = eax & 0xf;
 		model = (eax >> 4) & 0xf;
 		family = (eax >> 8) & 0xf;
 		reserved = eax >> 12;
 
-		switch(family){
+		switch (family) {
 		case 4:
 			/* MediaGX */
 			break;
@@ -619,8 +645,8 @@ void docyrix(int maxi)
 			break;
 		}	/* switch */
 
-	 	for (i=0;i<32;i++) {
-			if (edx & (1<<i)) {
+		for (i = 0; i < 32; i++) {
+			if (edx & (1 << i)) {
 				switch (i) {
 				case 8:
 					/* "COMPXCHG8B Instruction" */
@@ -650,7 +676,8 @@ void docyrix(int maxi)
 
 enum gg_swartype ggGetSwarType(void)
 {
-	if (!cpuid_tested) x86cpuid();
+	if (!cpuid_tested)
+		x86cpuid();
 	cpuid_tested = 1;
 	return (swars_enabled & (swars_detected | GG_SWAR_NONE));
 }	/* ggGetSwarType */
@@ -671,13 +698,12 @@ enum gg_swartype ggGetSwarType(void)
 	 * has the types. This may not be true everywhere, but those archs 
 	 * can define their own implementation.
 	 */
-	return GG_SWAR_NONE | GG_SWAR_32BITC /* This needs ifdeffing too */
-
-#if 0	/* Better assume to have 32bit machines by default. */
+	return GG_SWAR_NONE | GG_SWAR_32BITC	/* This needs ifdeffing too */
+#if 0				/* Better assume to have 32bit machines by default. */
 # ifdef GG_HAVE_INT64
-	| GG_SWAR_64BITC
+	    | GG_SWAR_64BITC
 # endif
 #endif
-	;
+	    ;
 };
 #endif

@@ -30,7 +30,7 @@
 
 /* touchscreen internals: */
 #include <common.h>
-
+#include <ggi/internal/gii_target.h>
 
 
 /* ----------------------------------------------------------------------

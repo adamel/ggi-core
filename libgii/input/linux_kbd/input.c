@@ -25,8 +25,10 @@
 
 ******************************************************************************
 */
+
 #include "config.h"
 #include <ggi/internal/gii.h>
+#include <ggi/internal/gii_target.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -587,7 +589,9 @@ static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size_t size;
+
+	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
 	

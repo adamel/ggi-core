@@ -26,6 +26,8 @@
 */
 #include "config.h"
 #include "mouse.h"
+#include <ggi/internal/gii_target.h>
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -46,7 +48,9 @@ static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size_t size;
+
+	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
 	
@@ -110,18 +114,20 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	int fd, fallback_parser = 0;
 	
 	if (! (args && *args
-	       && (fd = strtol(args, &mtype, 0)) >= 0 && mtype != args
-	       /* FIXME - we should allow PnP for the mousetype */
-	       && *mtype != '\0')) {
+	  && (fd = strtol(args, &mtype, 0)) >= 0 && mtype != args
+	  /* FIXME - we should allow PnP for the mousetype */
+	  && *mtype != '\0'))
+	{
 		return GGI_EARGREQ;
 	}
-	
+
 	if ((parser = match_mtype(mtype)) == NULL) {
 		return GGI_EARGINVAL;
 	}
 	if (parser->init_data) {
-		if (write(fd, parser->init_data, parser->init_len)
-		    != parser->init_len) {
+		if (write(fd, parser->init_data, (unsigned)parser->init_len)
+		    != parser->init_len)
+		{
 			switch(parser->init_type) {
 			case GII_MIT_DONTCARE:
 				break;

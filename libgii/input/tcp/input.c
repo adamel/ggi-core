@@ -28,6 +28,8 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
+
 #include "libtcp.h"
 
 #include <stdlib.h>
@@ -47,7 +49,9 @@ static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size_t size;
+
+	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
 	
@@ -63,8 +67,7 @@ static void send_devinfo(gii_input *inp)
 }
 
 
-static int
-GII_tcp_sendevent(gii_input *inp, gii_event *ev)
+static int GII_tcp_sendevent(gii_input *inp, gii_event *ev)
 {
 	if (ev->any.target != inp->origin &&
 	    ev->any.target != GII_EV_TARGET_ALL) {
@@ -85,15 +88,14 @@ GII_tcp_sendevent(gii_input *inp, gii_event *ev)
 }
 
 
-static gii_event_mask
-handle_packets(gii_input *inp)
+static gii_event_mask handle_packets(gii_input *inp)
 {
 	gii_tcp_priv *priv = inp->priv;
 	gii_event *ev;
 	int rc = 0;
 
 	ev = (gii_event*)priv->buf;
-	while (priv->count && priv->count >= ev->any.size) {
+	while ((priv->count) && (priv->count >= ev->any.size)) {
 		if (_gii_tcp_ntohev(ev) == 0) {
 			rc |= (1 << ev->any.type);
 			GIIDPRINT_EVENTS("input-tcp: Got event type %d, size %d\n",
@@ -117,11 +119,10 @@ handle_packets(gii_input *inp)
 }
 
 
-static gii_event_mask
-GII_tcp_poll(gii_input *inp, void *arg)
+static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
 {
 	gii_tcp_priv *priv = inp->priv;
-	int read_len;
+	size_t read_len;
 
 	GIIDPRINT_EVENTS("GII_tcp_eventpoll(%p) called\n", inp);
 
@@ -195,8 +196,7 @@ GII_tcp_poll(gii_input *inp, void *arg)
 }
 
 
-static int
-GII_tcp_close(gii_input *inp)
+static int GII_tcp_close(gii_input *inp)
 {
 	gii_tcp_priv *priv = inp->priv;
 
@@ -218,7 +218,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char host[MAX_HLEN];
 	const char *portstr;
-	int hlen, port, err, fd;
+	size_t hlen;
+	int port, err, fd;
 	gii_tcp_priv *priv;
 
 	GIIDPRINT_LIBS("input-tcp init(%p, \"%s\") called\n", inp,
@@ -243,9 +244,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
-	  free(priv);
-	  return GGI_ENOMEM;
+	if (_giiRegisterDevice(inp,&devinfo,NULL) == 0) {
+		free(priv);
+		return GGI_ENOMEM;
 	}
 
 	priv->lock = ggLockCreate();

@@ -27,6 +27,8 @@
 */
 
 #include "config.h"
+#include <ggi/internal/gii_target.h>
+
 #include <dxinput.h>
 
 #include "dxinputkb.h"
@@ -259,7 +261,7 @@ send_devinfo(gii_input * inp)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)
+	size_t size = sizeof(gii_cmd_nodata_event)
 		+ sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);

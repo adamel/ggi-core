@@ -78,7 +78,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			strncpy(root, name, cp-name);
+			strncpy(root, name, (unsigned) (cp - name));
 			root[cp-name] = '\0';
 			continue;
 		}
@@ -87,7 +87,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			strncpy(buff, name, cp-name);
+			strncpy(buff, name, (unsigned) (cp - name));
 			buff[cp-name] = '\0';
 			if (incl+1 < 20) {
 				*list = dlconf;
@@ -252,15 +252,21 @@ int ggConfigExpandAlias(void *confhandle, const char *list_in,
 		newcur=ggParseTarget(current,buffer,sizeof(buffer));
 		if (NULL==newcur) return GGI_EARGINVAL;
 		match=ggMatchConfig(confhandle, buffer, NULL);
-		if (match&&match[0]=='*') {
+		if (match && match[0]=='*') {
 			if (loopcnt++>100) return GGI_EARGINVAL; /* FIXME ELOOP */
-			matchlen=strlen(match+2);
-			if (outremain+newcur-current-matchlen>0) {
-				 memmove(current+matchlen,newcur,strlen(newcur)+1);
-				 memcpy(current,match+2,matchlen);
-				 outremain+=newcur-current-matchlen-1;
-			} else return GGI_ENOMEM;
-		} else current=newcur;
+			matchlen = strlen(match + 2);
+			if ((outremain + newcur - current - matchlen) > 0) {
+				 memmove(current + matchlen,
+					newcur,strlen(newcur)+1);
+				 memcpy(current, match+2,
+					(unsigned)matchlen);
+				 outremain += newcur - current - matchlen - 1;
+			} else {
+				return GGI_ENOMEM;
+			}
+		} else {
+			current = newcur;
+		}
 	}
 	return 0;
 }

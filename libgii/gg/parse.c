@@ -51,7 +51,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 		int i;
 		for (i = 0; optnames[i] != NULL; i++) {
 			char *tmpptr, *endptr, *lineptr = line;
-			int len = strlen(optnames[i]);
+			size_t len = strlen(optnames[i]);
 			
 			SKIPWHITE(lineptr);
 			if (strncasecmp(lineptr, optnames[i], len) != 0) {
@@ -292,9 +292,11 @@ ggParseOptionValue(const char *str, char *buf)
 
 char *ggParseOptions(const char *str, gg_option *optlist, int count)
 {
-	char name[GG_MAX_OPTION_NAME]; int len;
+	char name[GG_MAX_OPTION_NAME];
+	size_t len;
 
-	gg_option *cur; int i;
+	gg_option *cur;
+	int i;
 
 	for (;;) {
 
@@ -339,7 +341,7 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count)
 
 		cur = NULL;
 
-		for (i=0; i < count; i++) {
+		for (i = 0; i < count; i++) {
 			if (strncmp(optlist[i].name, name, len) == 0) {
 				/* found it */
 				cur = optlist + i;

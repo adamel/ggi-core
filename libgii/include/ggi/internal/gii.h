@@ -169,7 +169,7 @@ __BEGIN_DECLS
 gii_dlhandle *_giiLoadDL(const char *name, const char *version);
 int _giiCloseDL(gii_dlhandle *hand);
 
-void _giiEventBlank(gii_event *ev, int size);
+void _giiEventBlank(gii_event *ev, size_t size);
 int  _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
 gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask, void *arg);

@@ -33,6 +33,7 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
 #include "xev.h"
 
 
@@ -190,6 +191,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 				_giiEvQueueAdd(inp, &releasecache);
 				rc |= emKeyRelease;
 			}
+
 			_giiEventBlank(&releasecache, sizeof(gii_key_event));
 			releasecache.any.size = sizeof(gii_key_event);
 			releasecache.any.type = evKeyRelease;
@@ -344,7 +346,9 @@ static void send_devinfo(gii_input *inp, int dev)
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
 	x_priv  *priv = X_PRIV(inp);
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size_t size;
+
+	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
 	
@@ -369,8 +373,7 @@ static void send_devinfo(gii_input *inp, int dev)
 }
 
 
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
+static int GIIsendevent(gii_input *inp, gii_event *ev)
 {
 	x_priv  *priv = X_PRIV(inp);
 	if ((ev->any.target & 0x100) != inp->origin &&
@@ -445,7 +448,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
 		FocusChangeMask;
 	win = XCreateWindow(disp, RootWindow(disp, scr), 0, 0,
-			    WidthOfScreen(sc)/2,  HeightOfScreen(sc)/2,
+			    WidthOfScreen(sc)/2U,  HeightOfScreen(sc)/2U,
 			    0, 0, InputOnly, CopyFromParent,
 			    CWEventMask, &attr);
 

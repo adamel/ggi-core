@@ -40,6 +40,7 @@
 #include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -346,7 +347,7 @@ static int GII_linux_joy_senddevinfo(gii_input *inp)
 	return _giiEvQueueAdd(inp, &ev);
 }
 
-static int GII_linux_joy_sendvalinfo(gii_input *inp, int val)
+static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32 val)
 {
 	JoystickHook *priv = JOYSTICK_HOOK(inp);
 	
@@ -409,7 +410,7 @@ static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 
 	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
 	
-		int i;
+		uint32 i;
 		gii_cmddata_getvalinfo *vi;
 		
 		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;

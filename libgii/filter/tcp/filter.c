@@ -28,6 +28,7 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
 #include "libtcp.h"
 
 #include <stdlib.h>
@@ -122,7 +123,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char host[MAX_HLEN];
 	const char *portstr;
-	int hlen, port, err;
+	size_t hlen;
+	int port, err;
 	gii_tcp_priv *priv;
 
 	GIIDPRINT_LIBS("filter-tcp init(%p, \"%s\") called\n", inp,

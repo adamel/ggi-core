@@ -343,7 +343,7 @@ static void _giiSetQueue(struct gii_input *inp, struct gii_input *set)
 
 /* Set up an event
  */
-void _giiEventBlank(gii_event *ev, int size)
+void _giiEventBlank(gii_event *ev, size_t size)
 {
 	memset(ev, 0, size);
 

@@ -48,6 +48,7 @@
 #include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -535,7 +536,7 @@ static inline gii_event_mask
 GII_spaceorb_handle_data(gii_input *inp)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-	int buflen;
+	size_t buflen;
 	int read_len;
 
 	/* read the spaceorb data */
@@ -565,13 +566,13 @@ GII_spaceorb_handle_data(gii_input *inp)
 
 		if (orb->packet_len > 0) {
 			memmove(orb->packet_buf, orb->packet_buf + used,
-				orb->packet_len);
+				(unsigned)orb->packet_len);
 		} else {
 			orb->packet_len = 0;
 		}
 	}
 	
-	if (buflen == read_len) {
+	if (buflen == (size_t)read_len) {
 		/* Filled the buffer - see if there's more data */
 		return 1;
 	} else {
@@ -699,7 +700,7 @@ static int GII_spaceorb_senddevinfo(gii_input *inp)
 	return _giiEvQueueAdd(inp, &ev);
 }
 
-static int GII_spaceorb_sendvalinfo(gii_input *inp, int val)
+static int GII_spaceorb_sendvalinfo(gii_input *inp, uint32 val)
 {
 	gii_cmddata_getvalinfo *VI;
 
@@ -741,7 +742,7 @@ static int GII_spaceorb_sendevent(gii_input *inp, gii_event *ev)
 
 	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
 	
-		int i;
+		uint32 i;
 		gii_cmddata_getvalinfo *vi;
 		
 		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;

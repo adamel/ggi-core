@@ -36,14 +36,14 @@ gg_module ggLoadModule(const char *filename, int flags)
 {
 	gg_module ret;
 
-	if ((flags & GG_MODULE_GLOBAL)) {
+	if ((flags & GG_MODULE_GLOBAL) != 0) {
 		ret = GGOPENLIBGLOBAL(filename);
 	} else {
 		ret = GGOPENLIB(filename);
 	}
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
-		if (err) {
+		if (err != NULL) {
 			ggDPrintf(1, "LibGG", "unable to open lib: %s\n", err);
 		}
 	}

@@ -32,6 +32,7 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
 #include <ggi/input/xwin.h>
 #include "../x/xev.h"
 
@@ -488,8 +489,11 @@ static void send_devinfo(gii_input *inp, int dev)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size_t size;
 	xwin_priv  *priv = XWIN_PRIV(inp);
+
+	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+
 	_giiEventBlank(&ev, size);
 	
 	ev.any.size   = size;

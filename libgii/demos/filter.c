@@ -36,7 +36,7 @@
  */
 #include <ggi/gii.h>
 
-void test_showevent(gii_event *ev)
+static void test_showevent(gii_event *ev)
 {
 	unsigned int y;
 	
@@ -77,7 +77,7 @@ void test_showevent(gii_event *ev)
 	}
 }
 
-void test_gii_poll(gii_input_t inp, struct timeval *tval)
+static void test_gii_poll(gii_input_t inp, struct timeval *tval)
 {
 	gii_event_mask	mask;
 	gii_event	event;

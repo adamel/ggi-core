@@ -32,6 +32,7 @@
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii_target.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -230,7 +231,9 @@ static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
-	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	size_t size;
+
+	size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
 	
@@ -246,8 +249,7 @@ static void send_devinfo(gii_input *inp)
 }
 
 
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
+static int GIIsendevent(gii_input *inp, gii_event *ev)
 {
 	if (ev->any.target != inp->origin &&
 	    ev->any.target != GII_EV_TARGET_ALL) {

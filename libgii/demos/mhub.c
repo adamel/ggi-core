@@ -454,13 +454,13 @@ process_event(int press, uint32 butstate, uint32 button, int dx, int dy,
 
 	if (wheel < 0 && wheel_up_button > 0) {
 		for (i = 0; i < num_butout; i++) {
-			output_extended(but_fds[i], wheel_up_button,
+			output_extended(but_fds[i], (uint32)wheel_up_button,
 					-wheel, 0);
 		}
 	}
 	if (wheel > 0 && wheel_down_button > 0) {
 		for (i = 0; i < num_butout; i++) {
-			output_extended(but_fds[i], wheel_down_button,
+			output_extended(but_fds[i], (uint32)wheel_down_button,
 					wheel, 0);
 		}
 	}
