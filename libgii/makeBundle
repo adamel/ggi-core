@@ -111,6 +111,7 @@ makeBundle() {
     for i in ${_modules}; do
 	echo preparing $i
 	# XXX ../.. is very bad
+	# each module should be given a pathe to the real config.h (not ../..)
 	prepareModule $i `basename $i` ../.. ${_destination}/symbols.${_name}
     done
     
@@ -128,18 +129,12 @@ makeBundle() {
 }
 
 
-testGIImodules() {
-    ALL="filter/keytrans filter/mouse filter/save filter/tcp"
 
-    rm -rf gii-bundle
-    makeBundle gii-bundle gii ${ALL}
-    
-    echo testing if the modules are there
-    ./demos/bundle gii-bundle/giimodules.so GIIdlinit_mouse GIIdlinit_keytrans GIIdlinit_save GIIdlinit_tcp
-
-}
-
-testGIImodules
-#echo $1
-#shift
-#echo $*
+for i in @INPUTSUBDIRS@; do
+    ALL="${ALL} input/$I"
+done
+for i in @FILTERSUBDIRS@; do
+    ALL="${ALL} filter/$I"
+done
+rm -rf gii-bundle
+makeBundle gii-bundle gii ${ALL}

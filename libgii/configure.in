@@ -945,6 +945,7 @@ regress/gg/Makefile
 regress/gii/Makefile
 m4/Makefile
 libgii.conf
+giibuiltins.sh
 dist/Makefile
 dist/rpm/Makefile
 dist/rpm/libgii.spec
