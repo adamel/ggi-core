@@ -13,7 +13,8 @@ Due : ?
 - implement 2D range manager and finish batchop in libmmutil.
 - merge the storage handlers (written by Brian)
 - finish stubs target
-- cleanup X-target
+- cleanup X-target (partly done) (christoph)
+- implement motors and carbs
 - finish fbdev target
 - implement storage sharing
 
