@@ -205,6 +205,19 @@ fi
 
 
 dnl ========================================================================
+dnl System specific things
+
+if test "x$USE_SYMBOL_UNDERSCORE" = "xyes"; then
+  AC_DEFINE(SYMBOL_UNDERSCORE)
+fi
+
+AM_CONDITIONAL(MEMDEBUG, test "$use_memdebug" = "yes")
+if test "$use_memdebug" = "yes"; then
+  AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
+fi
+
+
+dnl ========================================================================
 dnl Finally add some flags
 
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
@@ -267,6 +280,7 @@ include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
 include/ggi/display/Makefile
+mmutil/Makefile
 galloc/Makefile
 display/Makefile
 display/stubs/Makefile

@@ -1,0 +1,21 @@
+INCLUDES = -DBUILDING_LIBMMUTILS -I$(top_srcdir)/include \
+	-I$(top_builddir)/include $(extra_includes)
+libmmutil_la_LIBADD = -lggi -lm
+
+lib_LTLIBRARIES = libmmutil.la
+
+if MEMDEBUG
+memdebug_src = memdebug.c
+else
+memdebug_src =
+endif
+
+libmmutil_la_SOURCES = rm.c mmutil.c \
+       $(memdebug_src)
+
+libmmutil_la_LDFLAGS = $(extra_libraries) -version-info 0:1 -no-undefined \
+	-export-symbols $(srcdir)/EXPSYMS
+
+EXTRA_libmmutil_la_SOURCES = memdebug.c
+
+EXTRA_DIST = EXPSYMS

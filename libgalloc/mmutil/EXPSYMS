@@ -1,0 +1,5 @@
+rm_init
+rm_exit
+rm_remove
+rm_add
+rm_squish

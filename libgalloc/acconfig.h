@@ -1,3 +1,6 @@
+/* Define if symbols are prefixed with underscore */
+#undef SYMBOL_UNDERSCORE
+
 /* Tag to identify path to libgalloc.conf */
 #define GALLOCPATHTAG      FIXME_DEFINE_THIS!
 
@@ -18,3 +21,7 @@
 
 /* Define to use run-time debugging */
 #undef DEBUG
+
+/* Define if your libc has a __malloc_hook */
+#undef HAVE_MALLOC_HOOK
+

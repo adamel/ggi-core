@@ -27,7 +27,7 @@
 
 /* Some tweaks for use in LibGalloc.  Note Makefile.am specifies some 
    commandline defines that alter mmutils.h */
-#include <ggi/mmutils.h>
+#include <ggi/mmutil.h>
 
 int ggiGArm_check(rm_rangelist frame, 
 		  rm_rangelist nochange, rm_rangelist juggle);
