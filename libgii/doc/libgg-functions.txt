@@ -1105,14 +1105,16 @@ The default speed is 60HZ, or the maximum that the environment
 can support, whichever is less.
 
 
-If the "-schedsig=signum" option is present in the $GG_OPTS 
+If the "-signum=n" option is present in the $GG_OPTS 
 environment variable when ggInit is first called, and LibGG is
 not compiled with threads support, the UNIX signal used by the
-scheduler may be selected.  If :p:`signum` is not a valid signal
+scheduler may be selected.  If :p:`n` is not a valid signal
 for this purpose, the results are undefined, but should not be 
 unsafe for SUID processes.  The default signal used is usually 
 SIGPROF, but may be chosen differently based on the needs of the 
 package maintainer for any particular LibGG distribution.
+Applications using LibGG are forbidden from using this signal for 
+other purposes, whether or not tasks are used.
 
 
 If the "-schedthreads=numthreads" option is present in the $GG_OPTS 
