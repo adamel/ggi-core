@@ -56,9 +56,9 @@ __END_DECLS
  * bit 0 is reserved! */
 
 #define GALLOCDEBUG_CORE		(1<<1)	/*   2 */
-#define GALLOCDEBUG_MODE		(1<<2)	/*   4 */
-#define GALLOCDEBUG_COLOR		(1<<3)	/*   8 */
-#define GALLOCDEBUG_DRAW		(1<<4)	/*  16 */
+#define GALLOCDEBUG_TARGET		(1<<2)	/*   4 */
+#define GALLOCDEBUG_SHARE		(1<<3)	/*   8 */
+#define GALLOCDEBUG_MODE		(1<<4)	/*  16 */
 #define GALLOCDEBUG_MISC		(1<<5)	/*  32 */
 #define GALLOCDEBUG_LIBS		(1<<6)	/*  64 */
 #define GALLOCDEBUG_EVENTS		(1<<7)	/* 128 */
@@ -82,20 +82,20 @@ __END_DECLS
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GALLOCDPRINT(args...)	   if (_gallocDebugState) { ggDPrintf(_gallocDebugSync, "LibGALLOC",args); }
-#define GALLOCDPRINT_CORE(args...)   if (_gallocDebugState & GALLOCDEBUG_CORE) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_MODE(args...)   if (_gallocDebugState & GALLOCDEBUG_MODE) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_COLOR(args...)  if (_gallocDebugState & GALLOCDEBUG_COLOR) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_DRAW(args...)   if (_gallocDebugState & GALLOCDEBUG_DRAW) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_MISC(args...)   if (_gallocDebugState & GALLOCDEBUG_MISC) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_LIBS(args...)   if (_gallocDebugState & GALLOCDEBUG_LIBS) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_EVENTS(args...) if (_gallocDebugState & GALLOCDEBUG_EVENTS) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
+#define GALLOCDPRINT(args...)	   if (_gallocDebugState) { ggDPrintf(_gallocDebugSync, "LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
+#define GALLOCDPRINT_CORE(args...)   if (_gallocDebugState & GALLOCDEBUG_CORE) { ggDPrintf(_gallocDebugSync,"LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
+#define GALLOCDPRINT_TARGET(args...)   if (_gallocDebugState & GALLOCDEBUG_TARGET) { ggDPrintf(_gallocDebugSync,"LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
+#define GALLOCDPRINT_SHARE(args...)  if (_gallocDebugState & GALLOCDEBUG_SHARE) { ggDPrintf(_gallocDebugSync,"LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
+#define GALLOCDPRINT_MODE(args...)   if (_gallocDebugState & GALLOCDEBUG_MODE) { ggDPrintf(_gallocDebugSync,"LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
+#define GALLOCDPRINT_MISC(args...)   if (_gallocDebugState & GALLOCDEBUG_MISC) { ggDPrintf(_gallocDebugSync,"LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
+#define GALLOCDPRINT_LIBS(args...)   if (_gallocDebugState & GALLOCDEBUG_LIBS) { ggDPrintf(_gallocDebugSync,"LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
+#define GALLOCDPRINT_EVENTS(args...) if (_gallocDebugState & GALLOCDEBUG_EVENTS) { ggDPrintf(_gallocDebugSync,"LibGALLOC:%s:%s:%i:",DEBUG_INFO,args); }
 #else /* DEBUG */
 #define GALLOCDPRINT(args...)		do{}while(0)
 #define GALLOCDPRINT_CORE(args...)	do{}while(0)
+#define GALLOCDPRINT_TARGET(args...)	do{}while(0)
+#define GALLOCDPRINT_SHARE(args...)	do{}while(0)
 #define GALLOCDPRINT_MODE(args...)	do{}while(0)
-#define GALLOCDPRINT_COLOR(args...)	do{}while(0)
-#define GALLOCDPRINT_DRAW(args...)	do{}while(0)
 #define GALLOCDPRINT_MISC(args...)	do{}while(0)
 #define GALLOCDPRINT_LIBS(args...)	do{}while(0)
 #define GALLOCDPRINT_EVENTS(args...)	do{}while(0)
@@ -111,8 +111,9 @@ static inline void GALLOCDPRINT(const char *form,...)
 	if (_gallocDebugState) {
 		va_list args;
 
-		fprintf(stderr, "GALLOC: ");
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
 		va_start(args, form);
+		fprintf(stderr, "%s", DEBUG_INFO);
 		vfprintf(stderr, form, args);
 		va_end(args);
 		if (_gallocDebugSync) fflush(stderr);
@@ -126,9 +127,39 @@ static inline void GALLOCDPRINT_CORE(const char *form,...)
 	if (_gallocDebugState & GALLOCDEBUG_CORE) {
 		va_list args;
 
-		fprintf(stderr, "GALLOC: ");
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
 		va_start(args, form);
-		vfprintf(stderr, form, args);
+		fprintf(stderr, "%s", DEBUG_INFO);
+		va_end(args);
+		if (_gallocDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GALLOCDPRINT_TARGET(const char *form,...)
+{
+#ifdef DEBUG
+	if (_gallocDebugState & GALLOCDEBUG_TARGET) {
+		va_list args;
+
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
+		va_start(args, form);
+		fprintf(stderr, "%s", DEBUG_INFO);
+		va_end(args);
+		if (_gallocDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GALLOCDPRINT_SHARE(const char *form,...)
+{
+#ifdef DEBUG
+	if (_gallocDebugState & GALLOCDEBUG_SHARE) {
+		va_list args;
+
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
+		va_start(args, form);
+		fprintf(stderr, "%s", DEBUG_INFO);
 		va_end(args);
 		if (_gallocDebugSync) fflush(stderr);
 	}
@@ -138,42 +169,12 @@ static inline void GALLOCDPRINT_CORE(const char *form,...)
 static inline void GALLOCDPRINT_MODE(const char *form,...)
 {
 #ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_MODE) {
-		va_list args;
-
-		fprintf(stderr, "GALLOC: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GALLOCDPRINT_COLOR(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_COLOR) {
-		va_list args;
-
-		fprintf(stderr, "GALLOC: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GALLOCDPRINT_DRAW(const char *form,...)
-{
-#ifdef DEBUG
 	if (_gallocDebugState & GALLOCDEBUG_DRAW) {
 		va_list args;
 
-		fprintf(stderr, "GALLOC: ");
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
 		va_start(args, form);
-		vfprintf(stderr, form, args);
+		fprintf(stderr, "%s", DEBUG_INFO);
 		va_end(args);
 		if (_gallocDebugSync) fflush(stderr);
 	}
@@ -186,9 +187,9 @@ static inline void GALLOCDPRINT_MISC(const char *form,...)
 	if (_gallocDebugState & GALLOCDEBUG_MISC) {
 		va_list args;
 
-		fprintf(stderr, "GALLOC: ");
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
 		va_start(args, form);
-		vfprintf(stderr, form, args);
+		fprintf(stderr, "%s", DEBUG_INFO);
 		va_end(args);
 		if (_gallocDebugSync) fflush(stderr);
 	}
@@ -201,9 +202,9 @@ static inline void GALLOCDPRINT_LIBS(const char *form,...)
 	if (_gallocDebugState & GALLOCDEBUG_LIBS) {
 		va_list args;
 
-		fprintf(stderr, "GALLOC: ");
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
 		va_start(args, form);
-		vfprintf(stderr, form, args);
+		fprintf(stderr, "%s", DEBUG_INFO);
 		va_end(args);
 		if (_gallocDebugSync) fflush(stderr);
 	}
@@ -216,9 +217,9 @@ static inline void GALLOCDPRINT_EVENTS(const char *form,...)
 	if (_gallocDebugState & GALLOCDEBUG_EVENTS) {
 		va_list args;
 
-		fprintf(stderr, "GALLOC: ");
+		fprintf(stderr, "LibGALLOC:%s:%s:%i: ");
 		va_start(args, form);
-		vfprintf(stderr, form, args);
+		fprintf(stderr, "%s", DEBUG_INFO);
 		va_end(args);
 		if (_gallocDebugSync) fflush(stderr);
 	}
@@ -232,12 +233,12 @@ __END_DECLS
 #ifdef DEBUG
 #define GALLOC_ASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"GALLOC:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibGALLOC:%s:%s:%i: INTERNAL ERROR: %s\n",DEBUG_INFO,str); \
 	exit(1); \
 } }
 #define GALLOC_APPASSERT(x,str) \
 { if (!(x)) { \
-	fprintf(stderr,"GALLOC:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
+	fprintf(stderr,"LibGALLOC:%s:%s:%i: APPLICATION ERROR: %s\n",DEBUG_INFO,str); \
 	exit(1); \
 } }
 #else /* DEBUG */
