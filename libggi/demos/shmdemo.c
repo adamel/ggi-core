@@ -137,12 +137,12 @@ int main(int argc, char **argv)
 	
 	/* Pretty meaningless helpers used everywhere. */
 
-	int err;
+	int err,y,dy;
 	char text[128];
 
  	ggi_visual_t vis,memvis,memvis2;
  	
- 	int shmid;
+ 	int shmid,shmid2;
 
 	/* This is a struct containing visual and virtual screen size as
 	 * well as the bpp/textmode information 
@@ -183,6 +183,9 @@ int main(int argc, char **argv)
 	shmid=shmget(ftok("/dev/null",'G'), 1024*1024, IPC_CREAT|0666);
 	printf("shmid=%d\n",shmid);	                     
 
+	shmid2=shmget(ftok("/dev/null",'H'), 1024*1024, IPC_CREAT|0666);
+	printf("shmid2=%d\n",shmid);	                     
+
 	/* Initialize the GGI library. This must be called before any other 
 	 * GGI function. Otherwise behaviour is undefined.
 	 */
@@ -203,6 +206,7 @@ int main(int argc, char **argv)
 		ggiExit();
 		exit(1);
 	}
+	ggiSetFlags(vis,GGIFLAG_ASYNC);
 
 	if (argc == 1) { /* A mode-string was given - so we parse it */
 		if (ggiParseMode(*argv, &mode) != 0) {
@@ -238,7 +242,8 @@ int main(int argc, char **argv)
 	ggiPrintMode(&mode);
 	printf("\n");
 
-	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
+       	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
+	ggiSetFlags(vis,GGIFLAG_ASYNC);
 	
 	/* Check if there were errors. Almost all LibGGI functions
 	 * return 0 on success and an error code otherwise. No messing
@@ -292,26 +297,42 @@ int main(int argc, char **argv)
 	/* Check for errors */
 	if (err) ggiPanic("Ouch - can't setmode on shmem target !");
 
-	printf("about to fork() - shmid=%d\n",shmid);
-	if (fork())
+	sprintf(text,"display-memory:shmid:%d",shmid2);
+
+	if ((memvis2=ggiOpen(text, NULL)) == NULL) {
+		ggiPanic("Ouch - can't open the shmem target !");
+	}
+
+	/* Set it to the same mode as the main visual */
+	err=ggiSetMode(memvis2,&mode);
+		
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		Setup_Palette(memvis2,pal);
+	}
+
+	/* Check for errors */
+	if (err) ggiPanic("Ouch - can't setmode on shmem2 target !");
+
+	printf("mode: %s\n",text);
+	printf("Server is running - start another GGI demo (e.g. flying_ggis)\n");
+	printf("with the following variable settings:\n");
+	printf("GGI_DISPLAY=\"display-memory:keyfile:%d:%c:%s\"\n",1024*1024,'G',"/dev/null");
+	printf("or\n");
+	printf("GGI_DISPLAY=\"display-memory:keyfile:%d:%c:%s\"\n",1024*1024,'H',"/dev/null");
+	ggiSPrintMode(text,&mode);
+	printf("GGI_DEFMODE=\"%s\"\n",text);
+	printf("export GGI_DEFMODE GGI_DISPLAY\n");
+
+	y=0;dy=5;
+	while(1)
 	{
-		while(1)
-		{
-			ggiCrossBlit(memvis,0,0,vx,vy,vis,0,0);
-			ggiFlush(vis);
-		}
-	} else {
-		/* Open the same "memory-visual" again. */
-		sprintf(text,"display-memory:keyfile:%d:%c:%s",1024*1024,'G',"/dev/null");
-		setenv("GGI_DISPLAY",text,1);
-		ggiSPrintMode(text,&mode);
-		setenv("GGI_DEFMODE",text,1);
-		printf("mode: %s\n",text);
-		printf("Server is running, environment has been set.\n");
-		printf("Start another GGI demo to run on the server.\n");
-		printf("Exit the shell to kill the server.\n");
-		system("/bin/sh");
-		kill(getppid(),SIGTERM);
+		ggiCrossBlit(memvis ,0,vy-1-y,vx,   y,vis,0,0);
+		ggiCrossBlit(memvis2,0,     0,vx,vy-y,vis,0,y);
+		ggiFlush(vis);
+		y+=dy;
+		if (y<=   0) { dy=-dy; y+=dy; }
+		if (y>=vy-1) { dy=-dy; y+=dy; }
+		usleep(50000);
 	}
 
 	ggiClose(memvis);
