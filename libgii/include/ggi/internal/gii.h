@@ -4,6 +4,7 @@
    LibGII internals
  
    Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,7 +29,7 @@
 #ifndef _GGI_INTERNAL_GII_H
 #define _GGI_INTERNAL_GII_H
 
-#define _BUILDING_LIBGII
+#define _INTERNAL_LIBGII
 
 #include "config.h"
 #include <ggi/system.h>
@@ -48,7 +49,13 @@ typedef struct gii_filter *gii_filter_t;
 /* Global variables */
 extern void                 *_giiconfhandle;
 extern void                 *_gii_safe_lock;
+
+/* Exported variables */
+#ifdef BUILDING_LIBGII
 extern int                   _gii_threadsafe;
+#else
+IMPORTVAR int                _gii_threadsafe;
+#endif
 
 /* Function types */
 typedef int		(giifunc_handler)(struct gii_input *inp,
@@ -174,5 +181,7 @@ void _giiUpdateCache(gii_input *inp);
 
 int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
 int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
+
+void _giiAsyncNotify(gii_input *inp);
 
 #endif /* _GGI_INTERNAL_GII_H */
