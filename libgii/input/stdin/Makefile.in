@@ -58,10 +58,8 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 host_alias = @host_alias@
 host_triplet = @host@
-AS = @AS@
 CC = @CC@
 DLLEXT = @DLLEXT@
-DLLTOOL = @DLLTOOL@
 INPUTSUBDIRS = @INPUTSUBDIRS@
 LD = @LD@
 LIBTOOL = @LIBTOOL@
@@ -73,6 +71,7 @@ RANLIB = @RANLIB@
 VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
+gii_libdir = @gii_libdir@
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
@@ -103,7 +102,7 @@ DIST_COMMON =  Makefile.am Makefile.in
 
 DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
-TAR = gtar
+TAR = tar
 GZIP = --best
 DEP_FILES =  .deps/input.P
 SOURCES = $(stdin_la_SOURCES)

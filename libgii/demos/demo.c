@@ -24,7 +24,7 @@
  */
 #include <ggi/gii.h>
 
-void test_showevent(ggi_event *ev)
+void test_showevent(gii_event *ev)
 {
 	int y;
 	
@@ -68,8 +68,8 @@ void test_showevent(ggi_event *ev)
 
 void test_gii_poll(gii_input_t inp, struct timeval *tval)
 {
-	ggi_event_mask	mask;
-	ggi_event	event;
+	gii_event_mask	mask;
+	gii_event	event;
 
 	mask=giiEventPoll(inp,emAll,tval);
 	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,inp,tval->tv_sec,tval->tv_usec);
