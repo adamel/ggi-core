@@ -219,10 +219,267 @@ Or, <link linkend="texinfo">convert to Texinfo</link> and use
 <title>Changing the documentation</title>
 
 <para>
-A short DocBook guide will be written later.
-Alternatively, you can email the maintainer any documentation
-changes you make and he will gladly format and merge.
+First, if you don't know DocBook, you can email the documentation
+maintainer any changes in ASCII amd he will gladly format and merge.
 </para>
+
+<para>
+For the benefit of developers who do not have time to thoroughly
+understand how to use DocBook, the meaning of the DocBook elements 
+used in GGI documentation is summarized below:
+
+<variablelist>
+
+<varlistentry>
+<term><sgmltag class=element/book/</term>
+<term><sgmltag class=element/chapter/</term>
+<term><sgmltag class=element/article/</term>
+<term><sgmltag class=element/sect1/</term>
+<term><sgmltag class=element/sect2/</term>
+<term><sgmltag class=element/sect3/</term>
+<listitem>
+<para>Contain sections</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/para/</term>
+<listitem>
+<para>Your standard paragraph :)</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/refentry/</term>
+<listitem>
+<para>Section that resembles a man page</para>
+</listitem>
+</varlistentry>
+
+<varlistentry>
+<term><sgmltag class=element/example/</term>
+<term><sgmltag class=element/informalexample/</term>
+<listitem>
+<para>
+Denotes examples.  <sgmltag class=element/example/ needs a title
+while <sgmltag class=element/informalexample/ does not.
+</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/synopsis/</term>
+<term><sgmltag class=element/programlisting/</term>
+<term><sgmltag class=element/screen/</term>
+<listitem>
+<para>
+&lsquo;Block&rsquo; elements in which the content is displayed verbatim
+and usually in a fixed-width font.
+Equivalent to HTML's <sgmltag class=element/pre/ with additional
+semantics.
+</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/cmdsynopsis/</term>
+<term><sgmltag class=element/arg/</term>
+<term><sgmltag class=element/group/</term>
+<term><sgmltag class=element/command/</term>
+<listitem>
+<para>
+Use for marking up synopses of commands and command-line-like syntax.
+</para>
+</listitem>
+</varlistentry>
+
+<varlistentry>
+<term><sgmltag class=element/funcsynopsis/</term>
+<term><sgmltag class=element/funcsynopsisinfo/</term>
+<term><sgmltag class=element/funcprototype/</term>
+<term><sgmltag class=element/funcdef/</term>
+<term><sgmltag class=element/paramdef/</term>
+<listitem>
+<para>
+Use for marking up synopses of C or C-like functions.
+Currently, the GGI documentation uses <sgmltag class=element/paramdef/
+markup in a slightly incorrect way, but you need not worry about that;
+when the time comes they will all be corrected by the maintainer.
+</para>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/literal/</term>
+<listitem>
+<para>
+In GGI docs, used for values for parameters, arguments, struct fields, 
+or variables, and inline computer code.
+</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/symbol/</term>
+<listitem>
+<para>In GGI docs, used for denoting C #defines.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/type/</term>
+<term><sgmltag class=element/structname/</term>
+<term><sgmltag class=element/structfield/</term>
+<listitem>
+<para>
+In GGI docs, <sgmltag class=element/type/ is used for C typedefs such as
+<type/ggi_visual_t/.  Although structs in GGI are also typedefs,
+we just use <sgmltag class=element/structname/ for those.
+</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/replaceable/</term>
+<listitem>
+<para>Used for meta-syntactic variables (e.g. <replaceable/x/), as well as
+naming the user-specified part of a command-line argument.
+</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/parameter/</term>
+<listitem>
+<para>Function call parameters.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/option/</term>
+<listitem>
+<para>Command-line option.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/prompt/</term>
+<term><sgmltag class=element/userinput/</term>
+<term><sgmltag class=element/lineannotation/</term>
+<listitem>
+<para>Used in <sgmltag class=element/screen/.
+</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/envar/</term>
+<term><sgmltag class=element/returnvalue/</term>
+<term><sgmltag class=element/email/</term>
+<term><sgmltag class=element/filename/</term>
+<term><sgmltag class=element/emphasis/</term>
+<term><sgmltag class=element/computeroutput/</term>
+<term><sgmltag class=element/firstterm/</term>
+<listitem>
+<para>Should be obvious.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/property/</term>
+<listitem>
+<blockquote>
+<para>
+The notion of a <sgmltag class=element/property/ is very
+domain-dependent in computer documentation. Some object-oriented systems
+speak of properties; the components from which GUIs are constructed have
+properties; and one can speak of properties in very general terms;
+&ldquo;the properties of a relational database.&rdquo;
+</para>
+</blockquote>
+<para>In GGI, used of things like the set <property/width/ of a visual.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/itemizedlist/</term>
+<term><sgmltag class=element/orderedlist/</term>
+<term><sgmltag class=element/listitem/</term>
+<listitem>
+<para>Lists.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/variablelist/</term>
+<term><sgmltag class=element/varlistentry/</term>
+<term><sgmltag class=element/term/</term>
+<term><sgmltag class=element/listitem/</term>
+<listitem>
+<para>Definition lists; definitions and values for certain properties, etc.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/xref/</term>
+<listitem>
+<para>Cross-reference.  You need to write the correct predicates
+yourself such as &ldquo;see&rdquo; or &ldquo;refer to&rdquo;
+(The cross-reference text generated is usually dependent on the
+application, so don't abuse this for hyperlinks (a mistake which I made
+myself.)</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/link/</term>
+<listitem>
+<para>Hypertext link.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/important/</term>
+<term><sgmltag class=element/note/</term>
+<term><sgmltag class=element/warning/</term>
+<term><sgmltag class=element/caution/</term>
+<term><sgmltag class=element/tip/</term>
+<listitem>
+<para>Admonitions.</para>
+</listitem>
+</varlistentry>
+
+
+<varlistentry>
+<term><sgmltag class=element/comment/</term>
+<listitem>
+<para>Any sort of documentator's remark.
+The default stylesheets always show <sgmltag class=element/comment/s
+in the generated output so we know of the things that need correction.
+</para>
+</listitem>
+</varlistentry>
+
+</variablelist>
+</para>
+
 
 </simplesect>
 
