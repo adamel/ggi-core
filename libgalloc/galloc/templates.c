@@ -1690,7 +1690,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 		if (tmp1 != res && !ggiGAInTagGroup(tmp1, ggiGA_TAG(res)) && 
 		    tmp1->left == res) break;
 		tmp1 = ggiGAGetNextSkipCap(tmp1);
-	}
+	}	/* while */
 	if (tmp1 != NULL) return GGI_EBUSY;
 
 	/* Tag Heads cannot be released unless they are the only
@@ -1699,12 +1699,13 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	if (ggiGAIsTagHead(res)) {
 		if (ggiGAHeadGetLeft(res) != res || 
 		    ggiGAHeadGetRight(res) != res) return GGI_EBUSY;
-	}
+	}	/* if */
 
 	/* Other than the above, there are no hard and fast rules, so
 	 * we must leave it up to the target as to whether the resource
 	 * may be released.
 	 */
+	LIB_ASSERT(res->master != NULL);
 	rc = do_callback(vis, GA_RESLIST(vis), GA_CB_RELEASE,
 			 res, ggiGAFindCompoundHead(GA_RESLIST(vis), res),
 			 ggiGAFindTagHead(GA_RESLIST(vis), res),
