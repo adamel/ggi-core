@@ -49,7 +49,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	xinfo->visheight=0;
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
-	xinfo->colormap=NULL;
  	
 	/* We do not use the XLibLock here, as there is no concurrent thread yet. */
 	

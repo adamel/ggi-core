@@ -71,15 +71,16 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		xinfo->ximage_list[i]=NULL;
 #ifndef NO_SHM
 		xinfo->shminfo[i].shmid=-1;
-#endif
 	}
 	xinfo->have_shm=0;
+#else
+	}
+#endif
 	xinfo->XLibLock=0;
 	xinfo->viswidth=0;
 	xinfo->visheight=0;
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
-	xinfo->colormap=NULL;
 	
 	/* We do not use the XLibLock here, as there is no concurrent thread yet. */
 	

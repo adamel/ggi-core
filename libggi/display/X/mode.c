@@ -76,9 +76,9 @@ int GGIflush(ggi_visual *vis)
 		XColor xcol;
 	       	for(x=xhook->cmap_first;x<xhook->cmap_last;x++)
        		{
-       			xcol.red  =xhook->colormap[x].r;
-	       		xcol.green=xhook->colormap[x].g;
-       			xcol.blue =xhook->colormap[x].b;
+       			xcol.red  =vis->palette[x].r;
+	       		xcol.green=vis->palette[x].g;
+       			xcol.blue =vis->palette[x].b;
        			xcol.pixel=x;
 	       		xcol.flags= DoRed | DoGreen | DoBlue ;
        			XStoreColor(xhook->display, xhook->cmap,&xcol);

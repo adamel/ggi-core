@@ -214,8 +214,11 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 		case 1: strcpy(apiname ,"generic-stubs"); 
 			strcpy(arguments,"");
 			return 0;
+		case 2: strcpy(apiname ,"generic-color"); 
+			strcpy(arguments,"");
+			return 0;
 #ifdef GGI_X_TARGET
-                case 2:
+                case 3:
 			sprintf(apiname, "generic-linear-%d",  GT_SIZE(LIBGGI_MODE(vis)->graphtype));
                 	strcpy(arguments,"");
 			return 0;
@@ -250,29 +253,11 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	}
 
-	/* Override the color operations for X if we are 8 bit palette. */
-	if (XLIB_PRIV(vis)->colormap) { 
-		free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
-	}
-
-	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
-
-		int x;
-		XLIB_PRIV(vis)->nocols=256;
-		XLIB_PRIV(vis)->colormap=malloc(256*sizeof(ggi_color));
-		for(x=0;x<XLIB_PRIV(vis)->nocols;x++) {
-			XLIB_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
-			XLIB_PRIV(vis)->colormap[x].g=((x&0x1c)>>2)*0x2492;
-			XLIB_PRIV(vis)->colormap[x].b=((x&0x03)   )*0x5555;
-		} 
-		vis->opcolor->setpalvec=GGIsetpalvec;
-		vis->opcolor->getpalvec=GGIgetpalvec;
-		/* This is just to trigger the initial setup. */
-		GGIsetpalvec(vis,0,256,XLIB_PRIV(vis)->colormap);
-	}
 	/* color */
-	vis->opcolor->mapcolor=GGImapcolor;
+	/*vis->opcolor->mapcolor=GGImapcolor;*/
 	vis->opcolor->unmappixel=GGIunmappixel;
+	if(GT_SCHEME(LIBGGI_GT(vis))==GT_PALETTE)
+		vis->opcolor->setpalvec=GGIsetpalvec;
 
 #ifdef GGI_X_TARGET
 	/* X can pan on a larger bitmap ;-) */
@@ -404,6 +389,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #ifdef GGI_X_TARGET
 	DPRINT("X-lib GC allocated.\n");
 
+#ifndef NO_SHM
 	if (xhook->have_shm)
 	{
 		for(i = 0; i<tm->frames; i++) {
@@ -466,6 +452,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	if (! xhook->have_shm)
+#endif	/* ! NO_SHM */
 	{
 		for(i = 0; i < tm->frames; i++) {
 			fbaddr = (char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
@@ -533,15 +520,41 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (xhook->cmap)
 		XFreeColormap(xhook->display,xhook->cmap);
 
-	if (tm->graphtype==GT_8BIT) {
+	/* FIXME: X/Xlib target should support any other modes X supports
+	   besides GT_8BIT, etc. */
+	if (GT_SCHEME(tm->graphtype)==GT_PALETTE) {
+		Colormap defcmap;
+		XColor colour_cell;
+
+		xhook->nocols = 1 << GT_DEPTH(tm->graphtype);
+
+		vis->palette = _ggi_malloc(sizeof(ggi_color) * xhook->nocols);
+
+		/* get the deafult colour map (i.e. the shared one) 
+		   (minimize colour flashing between windows) 
+		   (Thanks to Wouter for this code.) */
+		defcmap = DefaultColormap(xhook->display, xhook->screen);
+
+		/* Create X window with AllocAll */
 		xhook->cmap = XCreateColormap(xhook->display, xhook->window, 
-									  vinfo.visual, 
-									  AllocAll);
-		 
+						vinfo.visual, AllocAll);
+
+		/* Fill the colourmap with the original colours */
+		for (i=0; i<xhook->nocols; i++) {
+			colour_cell.pixel = i;
+			colour_cell.flags = DoRed | DoGreen | DoBlue;
+			XQueryColor(xhook->display, defcmap, &colour_cell);
+			XStoreColor(xhook->display, xhook->cmap, &colour_cell);
+
+			vis->palette[i].r = colour_cell.red;
+			vis->palette[i].g = colour_cell.green;
+			vis->palette[i].b = colour_cell.blue;
+		}
+
 		xhook->cmap_first=256;
 		xhook->cmap_last=0;
 		 
-		DPRINT("X-lib colormap allocated %x.\n",xhook->cmap);
+		DPRINT("X: copied default colormap into private colormap (%x)\n", xhook->cmap);
 	} else {
 		xhook->cmap = XCreateColormap(xhook->display, xhook->window, 
 									  vinfo.visual, 

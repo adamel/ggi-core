@@ -20,6 +20,7 @@
 
 #include "ggi-dl.h"
 
+#if 0 /* generic-color does this */
 ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
@@ -34,12 +35,12 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 #undef ABS		
 #define ABS(a,b) ( (a>b) ? a-b : b-a )
 		for (i=0;i<xhook->nocols;i++) {
-			dist=ABS(col->r,xhook->colormap[i].r);
+			dist=ABS(col->r,vis->palette[i].r);
 			if (dist >= closedist) continue;
-			d   =ABS(col->g,xhook->colormap[i].g);
+			d   =ABS(col->g,vis->palette[i].g);
 			if (d>dist) dist=d;
 			if (dist >= closedist) continue;
-			d   =ABS(col->b,xhook->colormap[i].b);
+			d   =ABS(col->b,vis->palette[i].b);
 #undef ABS
 			if (d>dist) dist=d;
 			if (dist >= closedist) continue;
@@ -48,9 +49,9 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 			closedist=dist;
 		}
 		DPRINT("colmap: chose %x,%x,%x (%d) for %x,%x,%x.\n",
-			   xhook->colormap[closest].r,
-			   xhook->colormap[closest].g,
-			   xhook->colormap[closest].b,closest,
+			   vis->palette[closest].r,
+			   vis->palette[closest].g,
+			   vis->palette[closest].b,closest,
 			   col->r,col->g,col->b
 			);
 		return closest;
@@ -62,6 +63,8 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 #undef DOSHIFT
 	}
 }
+#endif
+
 
 /* Map pixel to color
  */
@@ -82,17 +85,23 @@ int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 	return 0;	
 }
 
+#ifndef GGI_DGA_TARGET
+
+/* FIXME: Could be smarter on where to allocate colors. */
+
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	
+	DPRINT("X setpalette.\n");
+
 	if (start == -1)
 		start = xhook->nocols - len;
-	DPRINT("X setpalette.\n");
+
 	if (colormap==NULL || start+len > xhook->nocols || start < 0)
 		return -1;
 
-	memcpy(xhook->colormap+start,colormap,len*sizeof(ggi_color));
+	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
 
 	if ( start     < xhook->cmap_first ) xhook->cmap_first = start;
 	if ( start+len > xhook->cmap_last  ) xhook->cmap_last  = start+len;
@@ -100,13 +109,38 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	return 0;
 }
 
-int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
-{
-	if (colormap==NULL || start+len >XLIB_PRIV(vis)->nocols)
+#else /* GGI_DGA_TARGET */
+
+int GGIsetpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) {
+	int i;
+	XColor xcol;
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+
+	DPRINT("X setpalette.\n");
+
+	if (start == -1) start = 0;
+	if (colormap==NULL || start+len >xhook->nocols)
 		return -1;
 
-	memcpy(colormap,XLIB_PRIV(vis)->colormap+start,len*sizeof(ggi_color));
+	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
+
+	if (xhook->XLibLock++!=0)
+		{xhook->XLibLock--;return -EAGAIN;}     /* FIXME use spinlocks here !*/
+
+	for(i = start; i<start+len; i++) {
+		xcol.red   = vis->palette[i].r;
+		xcol.green = vis->palette[i].g;
+		xcol.blue  = vis->palette[i].b;
+		xcol.pixel = i;
+		xcol.flags = DoRed | DoGreen | DoBlue ;
+		XStoreColor(xhook->display, xhook->cmap, &xcol);
+	}
+
+	XF86DGAInstallColormap(xhook->display, xhook->screen, xhook->cmap);
+
+	xhook->XLibLock--;      /* FIXME Spinlocks ... */
 
 	return 0;
 }
-  
+
+#endif

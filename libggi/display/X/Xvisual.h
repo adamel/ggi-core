@@ -53,7 +53,6 @@ struct Xhooks {
 	int     xoff,yoff;   /* We can pan, too */
 	int     ysplit;      /* Emulating Splitline ;-) */
 	int     XLibLock;    /* SpinLock would probably be more secure, but ... */
-	ggi_color *colormap;
 	int     nocols;      /* Number of colors in the colormap */
 	int     viswidth, visheight;
 	int     relptr;

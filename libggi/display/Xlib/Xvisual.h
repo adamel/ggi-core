@@ -34,7 +34,6 @@ struct Xhooks {
 	int screen;
 	int XLibLock;        /* SpinLock would probably be more secure, but ... */
 	int        nocols;   /* Number of colors in the colormap */
-	ggi_color *colormap;
 	int viswidth, visheight;
 	int  relptr;
 	unsigned int relptr_keymask;
