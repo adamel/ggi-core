@@ -80,7 +80,7 @@ void _GGI_X_freedbs(ggi_visual *vis, ggi_x_priv *priv) {
 }
 
 
-static inline Cursor make_cursor(Display *disp)
+static inline Cursor make_cursor(Display *disp, Window root)
 {
 	char data[] = { 0xf8, 0xfa, 0xf8 };
 	char mask[] = { 0xfa, 0xff, 0xfa };
@@ -89,10 +89,8 @@ static inline Cursor make_cursor(Display *disp)
 	       white = { 0, 0xffff, 0xffff, 0xffff };
 	Cursor mycrsr;
 
-	crsrpix = XCreateBitmapFromData(disp, DefaultRootWindow(disp),
-					data, 3, 3);
-	crsrmask = XCreateBitmapFromData(disp, DefaultRootWindow(disp),
-					mask, 3, 3);
+	crsrpix = XCreateBitmapFromData(disp, root, data, 3, 3);
+	crsrmask = XCreateBitmapFromData(disp, root, mask, 3, 3);
 	mycrsr = XCreatePixmapCursor(disp, crsrpix, crsrmask,
 				     &black, &white, 1, 1);
 	XFreePixmap(disp, crsrpix);
@@ -177,14 +175,15 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	priv->xwin.x.display = disp;
-	priv->xwin.window = DefaultRootWindow(disp);
+	priv->xwin.x.screen = DefaultScreen(priv->xwin.x.display);
+	GGIDPRINT_MISC("X: has screen %d\n", priv->xwin.x.screen);
+
+	priv->xwin.window = RootWindow(priv->xwin.x.display,
+				       priv->xwin.x.screen);
 	priv->ximage = NULL;
 	priv->xwin.x.cmap = 0;
 	priv->xwin.x.gc = 0;
 	priv->xwin.x.xliblock = lock;
-
-	priv->xwin.x.screen = DefaultScreen(priv->xwin.x.display);
-	GGIDPRINT_MISC("X: has screen %d\n", priv->xwin.x.screen);
 
 	/* Get size of root window */
 	{
@@ -192,8 +191,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		int dummy;
 		unsigned int w, h, udummy;
 
-		XGetGeometry(disp, DefaultRootWindow(disp), &dummywin,
-			     &dummy, &dummy, &w, &h,
+		XGetGeometry(disp, RootWindow(priv->xwin.x.display,
+					      priv->xwin.x.screen),
+			     &dummywin, &dummy, &dummy, &w, &h,
 			     &udummy, &udummy);
 		if (w > 640) w = 640;
 		if (h > 480) h = 480;
@@ -212,7 +212,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->xwin.wintype = GGIX_NORMAL;
 	}
 
-	priv->xwin.cursor = make_cursor(disp);
+	priv->xwin.cursor = make_cursor(disp, RootWindow(priv->xwin.x.display,
+							 priv->xwin.x.screen));
 
 	for(i = 0; i<8; i++) {
 		priv->ximage_list[i] = NULL;
