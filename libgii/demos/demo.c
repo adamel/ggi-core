@@ -24,7 +24,7 @@
 
 void test_showevent(gii_event *ev)
 {
-	int y;
+	unsigned int y;
 	
 	printf("o:%8x ",ev->any.origin);
 	switch(ev->any.type)
