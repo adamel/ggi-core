@@ -265,9 +265,16 @@ GII_vgl_genaction(gii_vgl_priv *priv, int up, int keycode)
 			/* NON-LOCKING KEYS */
 			case SPSC: case RBT:  case SUSP: case STBY:
 			case DBG:  case NEXT: case PREV: case PNC:
-			case HALT: case PDWN:
+#ifdef HALT
+			case HALT:
+#endif
+#ifdef PDWN
+			case PDWN:
+#endif
+#if defined(HALT) || defined(PDWN)
 				priv->kbd_accents = 0;
 				break;
+#endif
 			case BTAB:
 				priv->kbd_accents = 0;
 				action |= BKEY;
