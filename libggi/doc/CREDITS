@@ -14,10 +14,7 @@ N: Apted, Andrew
 E: andrew@ggi-project.org
 W: http://www.netspace.net.au/~ajapted
 P: 512/CA4EAA7D     7B CC E0 6F 5C 1A 52 F2  8F C7 92 D2 71 C1 D7 E8
-D: fbdev target
-D: trueemu target
-D: monotext target
-D: palemu target
+D: Targets: fbdev, trueemu, palemu, monotext, file, tele
 
 N: Beck, Andreas
 E: becka@sunserver1.rz.uni-duesseldorf.de

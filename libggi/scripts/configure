@@ -70,6 +70,7 @@ TARG_file=off
 TARG_multi=off
 TARG_sub=off
 TARG_tile=off
+TARG_tele=off
 TARG_terminfo=off
 TARG_trueemu=off
 TARG_palemu=off
@@ -99,6 +100,7 @@ read_config () {
     grep -q -w "multi" /tmp/libggicurr && TARG_multi=on
     grep -q -w "sub" /tmp/libggicurr && TARG_sub=on
     grep -q -w "tile" /tmp/libggicurr && TARG_tile=on && TARG_mansync=on
+    grep -q -w "tele" /tmp/libggicurr && TARG_tele=on
     grep -q -w "terminfo" /tmp/libggicurr && TARG_terminfo=on
     grep -q -w "trueemu" /tmp/libggicurr && TARG_trueemu=on
     grep -q -w "palemu" /tmp/libggicurr && TARG_palemu=on
@@ -145,6 +147,7 @@ config_auto () {
     TARG_multi=on
     TARG_sub=on
     TARG_tile=on
+    TARG_tele=on
     TARG_terminfo=on	
     TARG_trueemu=on	
     TARG_palemu=on	
@@ -191,6 +194,7 @@ targ_on svgalib
 targ_on vgagl
 targ_on terminfo
 targ_on tile
+targ_on tele
 targ_on trueemu
 targ_on palemu
 targ_on xf86dga
@@ -259,6 +263,7 @@ display target file: $TARG_file
 display target multi: $TARG_multi
 display target sub: $TARG_sub
 display target tile: $TARG_tile
+display target tele: $TARG_tele
 display target terminfo: $TARG_terminfo
 display target trueemu: $TARG_trueemu
 display target palemu: $TARG_palemu
@@ -307,8 +312,10 @@ display target Glide: $TARG_glide" 21 60
             "TRUEEMU" "emulate truecolor modes" $TARG_trueemu \
             "PALEMU" "emulate palettized modes" $TARG_palemu \
             "MONOTEXT" "emulate graphics on textmode" $TARG_monotext \
+	    "TELE"   "display over a network" $TARG_tele \
 	    "AA"     "display on AAlib textmode" $TARG_aa \
-	    "GLIDE"     "3Dfx Glide library" $TARG_glide 2>/tmp/libggiselect
+	    "GLIDE"  "3Dfx Glide library" $TARG_glide \
+	    2>/tmp/libggiselect
 	    TARG_kgi=off
 	    TARG_fbdev=off
 	    TARG_X=off
@@ -322,6 +329,7 @@ display target Glide: $TARG_glide" 21 60
 	    TARG_multi=off
 	    TARG_sub=off
 	    TARG_tile=off
+	    TARG_tele=off
             TARG_terminfo=off
             TARG_trueemu=off
             TARG_palemu=off
@@ -363,6 +371,9 @@ display target Glide: $TARG_glide" 21 60
 	    if { cat /tmp/libggiselect | grep TILE - > /dev/null ; } ; then
 		TARG_tile=on
 		TARG_mansync=on
+	    fi
+	    if { cat /tmp/libggiselect | grep TELE - > /dev/null ; } ; then
+		TARG_tele=on
 	    fi
 	    if { cat /tmp/libggiselect | grep TERMINFO - > /dev/null ; } ; then
 		TARG_terminfo=on
@@ -431,6 +442,7 @@ display target file: $TARG_file
 display target multi: $TARG_multi
 display target sub: $TARG_sub
 display target tile: $TARG_tile
+display target tele: $TARG_tele
 display target terminfo: $TARG_terminfo
 display target trueemu: $TARG_trueemu
 display target palemu: $TARG_palemu
@@ -469,6 +481,7 @@ the libggi.conf file be placed in $CONFDIR
 		TARG_multi=off
 		TARG_sub=off
 		TARG_tile=off
+		TARG_tele=off
 		TARG_terminfo=off
 		TARG_trueemu=off
 		TARG_palemu=off
@@ -552,6 +565,11 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_monotext=on
+		fi
+		$ECHON "Enable tele-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_tele=on
 		fi
 		$ECHON "Enable AA-display-target [y/N] "
 		read REPLY
