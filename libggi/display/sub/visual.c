@@ -42,6 +42,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	}
 
 	LIBGGI_PRIVATE(vis)=subinfo=_ggi_malloc(sizeof(SubHook));
+	LIBGGI_GC(vis)=_ggi_malloc(sizeof(ggi_gc));
 
 	subinfo->parent=NULL;
 	sscanf(args,"%p",&subinfo->parent);
@@ -53,6 +54,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opdisplay->setmode=GGIsetmode;
 	vis->opdisplay->checkmode=GGIcheckmode;
 	vis->opdisplay->flush=GGIflush;                                 
+	vis->opdisplay->getapi=GGIgetapi;
 	vis->opdisplay->setflags=GGIsetflags;
 
 	vis->opdisplay->eventpoll=GGIeventpoll;
@@ -104,6 +106,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 int GGIdlcleanup(ggi_visual *vis)
 {
 	free(LIBGGI_PRIVATE(vis));
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }

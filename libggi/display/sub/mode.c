@@ -25,6 +25,17 @@
 #include "ggi-dl.h"
 #include "SubVisual.h"
 
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+{
+	if(num==0) {
+		strcpy(apiname, "display-sub");
+		strcpy(arguments, "");
+		return 0;
+	}
+
+	return -1;
+}
+
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	SubHook *subinfo=LIBGGI_PRIVATE(vis);
