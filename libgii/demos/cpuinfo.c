@@ -21,7 +21,7 @@
 
 int main(void)
 {
-	enum gg_swartype swar;
+	gg_swartype swar;
 
 	if (ggInit()) exit(-1);
 

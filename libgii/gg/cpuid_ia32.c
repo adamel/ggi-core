@@ -29,8 +29,8 @@
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
-enum gg_swartype swars_detected = 0;
-enum gg_swartype swars_enabled = GG_SWAR_ALL;
+gg_swartype swars_detected = 0;
+gg_swartype swars_enabled = GG_SWAR_ALL;
 
 #ifndef CC_CAN_CPUID
 #warning You must implement CPU detection for this compiler or OS to use SWAR
@@ -608,7 +608,7 @@ static void docyrix(unsigned long maxi)
 }	/* docyrix */
 
 
-enum gg_swartype ggGetSwarType(void)
+gg_swartype ggGetSwarType(void)
 {
 	if (!cpuid_tested)
 		x86cpuid();

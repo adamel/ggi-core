@@ -29,11 +29,11 @@
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
-enum gg_swartype swars_detected = 0;
-enum gg_swartype swars_enabled = GG_SWAR_ALL;
+gg_swartype swars_detected = 0;
+gg_swartype swars_enabled = GG_SWAR_ALL;
 
 
-enum gg_swartype ggGetSwarType(void)
+gg_swartype ggGetSwarType(void)
 {
 	if (!cpuid_tested) {
 		/* When 64bit CPUs actually run in 64bit mode,

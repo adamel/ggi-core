@@ -1168,7 +1168,7 @@ Synopsis
   #if defined GG_BIG_ENDIAN
   #endif
 
-  enum gg_swartype ggGetSwarType(void);
+  gg_swartype ggGetSwarType(void);
 
 
 Description

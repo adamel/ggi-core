@@ -29,15 +29,15 @@
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
-enum gg_swartype swars_detected = 0;
-enum gg_swartype swars_enabled = GG_SWAR_ALL;
+gg_swartype swars_detected = 0;
+gg_swartype swars_enabled = GG_SWAR_ALL;
 
 
 #ifndef CC_CAN_AMASK
 #warning Compiler must be able to test CPU capabilities with AMASK for SWAR. 
 #else
 
-enum gg_swartype ggGetSwarType(void)
+gg_swartype ggGetSwarType(void)
 {
 	if (!cpuid_tested) {
 		unsigned long rvb, rc;
