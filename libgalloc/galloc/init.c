@@ -238,12 +238,11 @@ int ggiGADetach(ggi_visual_t vis)
 
 	GALLOCDPRINT_CORE("ggiGADetach(%p) called\n", vis);
 
-	cur_reslist = GA_RESLIST(vis);
-	priv = LIBGGI_GALLOCEXT(vis)->priv;
-
 	rc = ggiExtensionDetach(vis, _gallocID);
 	if (rc != 0) return rc;
 
+	cur_reslist = GA_RESLIST(vis);
+	priv = LIBGGI_GALLOCEXT(vis)->priv;
 
 	/* Free the currently active request structure
 	 * if not already.
