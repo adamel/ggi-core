@@ -33,8 +33,15 @@
 #include <ggi/system.h>
 #include <ggi/gg.h>
 
+
+/* Exported variables */
+#ifdef BUILDING_LIBGII
 extern uint32 _giiDebugState;
-extern int _giiDebugSync;
+extern int    _giiDebugSync;
+#else
+IMPORTVAR uint32 _giiDebugState;
+IMPORTVAR int    _giiDebugSync;
+#endif
 
 /* Debugging types
  * bit 0 is reserved! */
