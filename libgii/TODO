@@ -22,6 +22,9 @@ Due : ???
   of endianess that is indexed by $host_cpu set by AC_CANONICAL_HOST)
   This is an autoconf 2.13 issue. Update to autoconf 2.5x if this
   annoys you. (Christoph)
+* Get rid of the 'demos/Makefile.am: cpuinfo_OBJECTS should not be defined'
+  warning. This is an harmless automake 1.4 issue. Update automake,
+  if that annoys you. (Christoph)
 
 
 [Main]
