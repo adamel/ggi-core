@@ -1,3 +1,21 @@
+1999-03-24 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/xf86dga/mode.c, display/xf86dga/visual.c:
+	Support for DB acquire/release when using DGA 1.1.
+
+	* display/fbdev/mode.c, display/fbdev/visual.c, include/ggi/display/fbdev.h:
+	Support for DB acquire/release when using async accel libs.
+
+	* include/ggi/display/glide.h, display/glide/box.c, display/glide/mode.c, display/glide/visual.c:
+	Added DirectBuffer support using the new acquire/release system.
+
+	* include/ggi/internal/Makefile.am:
+	Removed dlprotos.h from include list.
+
+	* include/ggi/ggi.h, include/ggi/internal/structs.h, include/ggi/internal/dltypes.h, ggi/db.c, ggi/stubs.c:
+	Implemented resource management and added resource field to 
+	ggi_directbuffer.
+
 1999-03-23 Marcus Sundberg [marcus@ggi-project.org] (20:57:40 CET)
 
 	* display/xf86dga/mode.c, display/xf86dga/visual.c:
