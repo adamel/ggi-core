@@ -129,7 +129,7 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
 
 
 
-/******************* Endian/bitorder swapping macros *******************
+/***************** Generic endian/bitorder swapping macros *******************
  * This being several millenia AFTER mankind invented the wheel,
  * one would THINK there would be a standard (or at least popular) 
  * header for this type of thing, but damned if I can find one... 
@@ -170,32 +170,6 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
 #define BO_SWAB8_2(v) (((v<<2) & 0xcc) | ((v>>2) & 0x33))
 #define BO_SWAB8_1(v) (((v<<1) & 0xaa) | ((v>>1) & 0x55))
 #define BO_BACKASS8(v) BO_SWAB8_1(BO_SWAB8_2(BO_SWAB8_4(v)))
-
-/* Coerced big-endian ops */
-#if __BYTE_ORDER == __LITTLE_ENDIAN
-#define BO_RAWOP_64(a, op, b) (BO_RE64(BO_RE64(a) op (b)))
-#define BO_RAWOP_32(a, op, b) (BO_RE32(BO_RE32(a) op (b)))
-#define BO_RAWOP_16(a, op, b) (BO_RE16(BO_RE16(a) op (b)))
-#define BO_RAWOP_DEFINED
-#endif
-
-#if __BYTE_ORDER == __BIG_ENDIAN
-#define BO_RAWOP_64(a, op, b) ((a) op (b))
-#define BO_RAWOP_32(a, op, b) ((a) op (b))
-#define BO_RAWOP_16(a, op, b) ((a) op (b))
-#define BO_RAWOP_DEFINED
-#endif
-
-#if __BYTE_ORDER == __PDP_ENDIAN
-#define BO_RAWOP_64(a, op, b) (BO_SWAB_64_16(BO_SWAB_64_16(a) op (b)))
-#define BO_RAWOP_32(a, op, b) (BO_SWAB_32_16(BO_SWAB_32_16(a) op (b)))
-#define BO_RAWOP_16(a, op, b) ((a) op (b))
-#define BO_RAWOP_DEFINED
-#endif
-
-#ifndef BO_RAWOP_DEFINED
-#error BO_RAWOPs not coded for your endianness
-#endif
 
 /* These defines apply to the parmtype members in struct batchparm.
  */
@@ -243,6 +217,84 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
 #define BO_EP_BACKASS_WORDS	0x00003c00 /* full Reverse bit order words */
 #define BO_EP_BACKASS_BYTES	0x00001c00 /* full Reverse bit order bytes */
 
+/* These operations are used to adjust endianness when 
+   reading/writing batchparm data. */
+
+#if __BYTE_ORDER == __LITTLE_ENDIAN
+
+#define BO_DO_BLOCKSWAB64(p, v) \
+	do {								\
+		if (!(p->access & BO_EB_RE_32)) v = BO_SWAB64_32(v);	\
+		if (!(p->access & BO_EB_RE_16)) v = BO_SWAB64_16(v);	\
+		if (!(p->access & BO_EB_RE_8))  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_BLOCKSWAB32(p, v) \
+	do {								\
+		if (!(p->access & BO_EB_RE_16)) v = BO_SWAB64_16(v);	\
+		if (!(p->access & BO_EB_RE_8))  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_BLOCKSWAB16(p, v) \
+	do {								\
+		if (!(p->access & BO_EB_RE_8))  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_BLOCKSWAB8(p, v) \
+	do {								\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+
+#define BO_DO_PARMSWAB64(p, v) \
+	do {								\
+		if (!(p->access & BO_EP_RE_32)) v = BO_SWAB64_32(v);	\
+		if (!(p->access & BO_EP_RE_16)) v = BO_SWAB64_16(v);	\
+		if (!(p->access & BO_EP_RE_8))  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_PARMSWAB32(p, v) \
+	do {								\
+		if (!(p->access & BO_EP_RE_16)) v = BO_SWAB64_16(v);	\
+		if (!(p->access & BO_EP_RE_8))  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_PARMSWAB16(p, v) \
+	do {								\
+		if (!(p->access & BO_EP_RE_8))  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_PARMSWAB8(p, v) \
+	do {								\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_ENDIANNESS_IMPLEMENTED
+#endif
+
+#if __BYTE_ORDER == __BIG_ENDIAN
 #define BO_DO_BLOCKSWAB64(p, v) \
 	do {								\
 		if (p->access & BO_EB_RE_32) v = BO_SWAB64_32(v);	\
@@ -255,26 +307,26 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
 
 #define BO_DO_BLOCKSWAB32(p, v) \
 	do {								\
-		if (p->access & BO_EB_RE_16) v = BO_SWAB32_16(v);	\
-		if (p->access & BO_EB_RE_8)  v = BO_SWAB32_8(v);	\
-		if (p->access & BO_EB_RE_4)  v = BO_SWAB32_4(v);	\
-		if (p->access & BO_EB_RE_2)  v = BO_SWAB32_2(v);	\
-		if (p->access & BO_EB_RE_1)  v = BO_SWAB32_1(v);	\
+		if (p->access & BO_EB_RE_16) v = BO_SWAB64_16(v);	\
+		if (p->access & BO_EB_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
 	} while (0);
 
 #define BO_DO_BLOCKSWAB16(p, v) \
 	do {								\
-		if (p->access & BO_EB_RE_8)  v = BO_SWAB16_8(v);	\
-		if (p->access & BO_EB_RE_4)  v = BO_SWAB16_4(v);	\
-		if (p->access & BO_EB_RE_2)  v = BO_SWAB16_2(v);	\
-		if (p->access & BO_EB_RE_1)  v = BO_SWAB16_1(v);	\
+		if (p->access & BO_EB_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
 	} while (0);
 
 #define BO_DO_BLOCKSWAB8(p, v) \
 	do {								\
-		if (p->access & BO_EB_RE_4)  v = BO_SWAB8_4(v);	\
-		if (p->access & BO_EB_RE_2)  v = BO_SWAB8_2(v);	\
-		if (p->access & BO_EB_RE_1)  v = BO_SWAB8_1(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
 	} while (0);
 
 
@@ -290,27 +342,105 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
 
 #define BO_DO_PARMSWAB32(p, v) \
 	do {								\
-		if (p->access & BO_EP_RE_16) v = BO_SWAB32_16(v);	\
-		if (p->access & BO_EP_RE_8)  v = BO_SWAB32_8(v);	\
-		if (p->access & BO_EP_RE_4)  v = BO_SWAB32_4(v);	\
-		if (p->access & BO_EP_RE_2)  v = BO_SWAB32_2(v);	\
-		if (p->access & BO_EP_RE_1)  v = BO_SWAB32_1(v);	\
+		if (p->access & BO_EP_RE_16) v = BO_SWAB64_16(v);	\
+		if (p->access & BO_EP_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
 	} while (0);
 
 #define BO_DO_PARMSWAB16(p, v) \
 	do {								\
-		if (p->access & BO_EP_RE_8)  v = BO_SWAB16_8(v);	\
-		if (p->access & BO_EP_RE_4)  v = BO_SWAB16_4(v);	\
-		if (p->access & BO_EP_RE_2)  v = BO_SWAB16_2(v);	\
-		if (p->access & BO_EP_RE_1)  v = BO_SWAB16_1(v);	\
+		if (p->access & BO_EP_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
 	} while (0);
 
 #define BO_DO_PARMSWAB8(p, v) \
 	do {								\
-		if (p->access & BO_EP_RE_4)  v = BO_SWAB8_4(v);	\
-		if (p->access & BO_EP_RE_2)  v = BO_SWAB8_2(v);	\
-		if (p->access & BO_EP_RE_1)  v = BO_SWAB8_1(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
 	} while (0);
+#define BO_ENDIANNESS_IMPLEMENTED
+#endif
+
+#if __BYTE_ORDER == __PDP_ENDIAN
+#define BO_DO_BLOCKSWAB64(p, v) \
+	do {								\
+		if (p->access & BO_EB_RE_32) v = BO_SWAB64_32(v);	\
+		if (!(p->access & BO_EB_RE_16)) v = BO_SWAB64_16(v);	\
+		if (p->access & BO_EB_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_BLOCKSWAB32(p, v) \
+	do {								\
+		if (!(p->access & BO_EB_RE_16)) v = BO_SWAB64_16(v);	\
+		if (p->access & BO_EB_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_BLOCKSWAB16(p, v) \
+	do {								\
+		if (p->access & BO_EB_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_BLOCKSWAB8(p, v) \
+	do {								\
+		if (p->access & BO_EB_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EB_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EB_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+
+#define BO_DO_PARMSWAB64(p, v) \
+	do {								\
+		if (p->access & BO_EP_RE_32) v = BO_SWAB64_32(v);	\
+		if (!(p->access & BO_EP_RE_16)) v = BO_SWAB64_16(v);	\
+		if (p->access & BO_EP_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_PARMSWAB32(p, v) \
+	do {								\
+		if (!(p->access & BO_EP_RE_16)) v = BO_SWAB64_16(v);	\
+		if (p->access & BO_EP_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_PARMSWAB16(p, v) \
+	do {								\
+		if (p->access & BO_EP_RE_8)  v = BO_SWAB64_8(v);	\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+
+#define BO_DO_PARMSWAB8(p, v) \
+	do {								\
+		if (p->access & BO_EP_RE_4)  v = BO_SWAB64_4(v);	\
+		if (p->access & BO_EP_RE_2)  v = BO_SWAB64_2(v);	\
+		if (p->access & BO_EP_RE_1)  v = BO_SWAB64_1(v);	\
+	} while (0);
+#define BO_ENDIANNESS_IMPLEMENTED
+#endif
+
+#ifndef BO_ENDIANNESS_IMPLEMENTED
+#error Code not available for your endianness
+#endif
 
 
 /* The following flags apply to the in.flags/out.flags members */
