@@ -34,11 +34,11 @@ endif # OS_WIN32_MINGW
 endif # OS_DARWIN
 
 
-if OS_WIN32
+if OS_WIN32_MINGW
 cleanup_src = cleanup_win32.c
 else
 cleanup_src = cleanup_stubs.c
-endif # OS_WIN32
+endif # OS_WIN32_MINGW
 
 
 if ARCH_ALPHA
