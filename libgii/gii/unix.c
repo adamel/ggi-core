@@ -300,7 +300,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 	fd_set	giifds;
 	gii_event_mask	tmpmask;
 	fd_set	allfds;
-	fd_set	fdcopyall, fdcopywrite, fdcopyexcept;
+	fd_set	fdcopyall, fdcopyread, fdcopywrite, fdcopyexcept;
 
 	if (mask == NULL || *mask == 0) {
 		if (timeout) {
@@ -336,7 +336,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 		return select(n, readfds, writefds, exceptfds, timeout);
 	}
 
-	allfds = *readfds;
+	allfds = fdcopyread = *readfds;
 	maxgiifd = fill_fdsets(inp, &giifds, &allfds, &haspolled);
 	
 	if (maxgiifd > n) {
@@ -391,7 +391,8 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			matched_fds = selectret;
 			for (i = 0; i < maxallfd && matched_fds; i++) {
 				if (FD_ISSET(i, &allfds)) {
-					if (FD_ISSET(i, &giifds)) {
+					if (FD_ISSET(i, &giifds) &&
+					    ! FD_ISSET(i, &fdcopyread)) {
 						/* fd belongs to gii source */
 						poll_for_gii_events = 1;
 						selectret--;
@@ -472,7 +473,8 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 		matched_fds = selectret;
 		for (i = 0; i < maxallfd && matched_fds; i++) {
 			if (FD_ISSET(i, &allfds)) {
-				if (FD_ISSET(i, &giifds)) {
+				if (FD_ISSET(i, &giifds) &&
+				    ! FD_ISSET(i, &fdcopyread)) {
 					/* fd belongs to gii source */
 					selectret--;
 				} else {
