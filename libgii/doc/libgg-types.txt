@@ -17,8 +17,8 @@ Synopsis
 Description
 -----------
 
-LibGG defines a few portable types used by othe GGI libraries.
-Application writer may use this types to avoid having to handle
+LibGG defines a few portable types used by other GGI libraries.
+Application writers may use these types to avoid having to handle
 os/platform specific types directly.
 
 The following types are defined:
