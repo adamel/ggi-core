@@ -169,6 +169,7 @@ Cleanup callback facilities
 .. manpage:: 3 ggRegisterCleanup ggUnregisterCleanup ggCleanupForceExit
 
 Synopsis
+--------
 
 ::
 
