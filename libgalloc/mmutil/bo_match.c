@@ -26,6 +26,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/mmutil.h>
 
 static int _bo_def_pt_callback (int srcpt, int dstpt) {

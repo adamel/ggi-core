@@ -29,6 +29,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/mmutil/rm.h>
 #include <ggi/internal/galloc_debug.h>
 
