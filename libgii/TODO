@@ -105,6 +105,7 @@ Due : ???
 - Port a lot of programs to use LibGII as their event loop.  This is
   the best sort of demo.  GPM, X, Wine are obvious targets.
 - enhance config file system: aliases, in-file option strings, wildcards
+  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
 - enhance dl system: allow single library to serve multiple suggest strings.
   When you load a DL, you get a GIIdlinit symbol which defines an 
   initialization hook at .init.  Pass two additional parameters to .init:
@@ -120,6 +121,7 @@ Due : ???
   when we get that part working).  To phrase it in a different way, this 
   allows the configuration file to alter the behavior of an .so by 
   referring to it with a different target name.
+  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
  
 - Long term plan
 
