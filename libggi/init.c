@@ -532,6 +532,15 @@ ggi_visual *ggiOpen(const char *driver,...)
 		inplist++;   /* skip ':' */
 	}
 
+	if (vis->input == NULL) {
+		/* Add dummy input source so we can use sendevent */
+		vis->input = giiOpen("null", NULL);
+		if (vis->input == NULL) {
+			/* Something is wrong here - bail out */
+			ggiClose(vis);
+			return NULL;
+		}
+	}
 	
 	return vis;
 }
