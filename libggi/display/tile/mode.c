@@ -308,8 +308,8 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
-	if(_GGIdomode(vis))
-		return -1;
+	err = _GGIdomode(vis);
+	if (err != 0) return err;
 
 	if(priv->use_db) {
 		for(i = 0; i<tm->frames; i++)
@@ -440,7 +440,7 @@ int GGI_tile_setorigin(ggi_visual *vis,int x,int y)
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x ||
 	     y<0 || y> mode->virt.y-mode->visible.y )
-	     return -1;
+	     return GGI_ENOSPACE;
 
 	vis->origin_x=x;
 	vis->origin_y=y;

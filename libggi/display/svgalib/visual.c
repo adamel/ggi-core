@@ -159,7 +159,7 @@ static int _GGIchecksvgamodes(ggi_visual *vis)
 	}
 
 	if (modes == 0) {
-		return -1;
+		return GGI_ENOMATCH;
 	} else {
 		priv->availmodes = realloc(priv->availmodes,
 					   (modes+1)*sizeof(ggi_modelistmode));
