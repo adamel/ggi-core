@@ -90,18 +90,12 @@ enum ggiGA_resource_type {
 	/* texture-buffer */
 	GA_RT_BUFFER_TBUFFER =	0x00020005,
 
-	/* left eye data */
-	GA_RT_BUFFER_LSTEREO =	0x00020006,
-
-	/* right eye data */
-	GA_RT_BUFFER_RSTEREO =	0x00020007,
-
 	/* generic drawing area in same format as the main fb */
-	GA_RT_BUFFER_SWATCH =	0x00020008,
+	GA_RT_BUFFER_SWATCH =	0x00020006,
 
 	/* Number of buffer subtypes.
            Be sure to adjust. */
-#define GA_RTBUFFERNUM          9
+#define GA_RTBUFFERNUM          7
 
 
 	/* Swatch -- no subtypes yet. */
@@ -210,8 +204,6 @@ enum ggiGA_resource_type {
         "Alpha",                    /* GA_RT_BUFFER_ABUFFER  */   \
         "Stencil",                  /* GA_RT_BUFFER_SBUFFER  */   \
         "Texture",                  /* GA_RT_BUFFER_TBUFFER  */   \
-        "Left Eye Stereo",          /* GA_RT_BUFFER_LSTEREO  */   \
-        "Right Eye Stereo",         /* GA_RT_BUFFER_RSTEREO  */   \
 	"Spare Drawing Space",      /* GA_RT_BUFFER_SWATCH   */
 
 #define GA_RTSWATCHSTRINGS \
@@ -696,11 +688,11 @@ struct ggiGA_carb_props {
 #define GA_FLAG_GET_BUF_FLAGS(props)		((GA_FLAG(props) & 0xFF00) >> 8)
 
 /* Bit 9 */
-#define GA_FLAG_SET_SIGNNESS(val)		(((uint32)(val) << 8) & 0x0100)
+#define GA_FLAG_SET_SIGNNESS(val)		(((uint32)(val) << 8) & 0x0100))
 #define GA_FLAG_GET_SIGNNESS(props)		((GA_FLAG(props) & 0x0100) >> 8)
 
 /* Bit 10-11 */
-#define GA_FLAG_SET_STEREO(val)			(((uint32)(val) << 8) & 0x0600)
+#define GA_FLAG_SET_STEREO(val)			(((uint32)(val) << 8) & 0x0600))
 #define GA_FLAG_GET_STEREO(props)		((GA_FLAG(props) & 0x0600) >> 8)
 
 /* Bit 12- */

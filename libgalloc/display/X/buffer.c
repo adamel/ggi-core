@@ -101,8 +101,6 @@ int check_buffer(ggi_visual_t vis,
 	case (GA_RT_BUFFER_ABUFFER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_SBUFFER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_TBUFFER & GA_RT_SUBTYPE_MASK):
-	case (GA_RT_BUFFER_LSTEREO & GA_RT_SUBTYPE_MASK):
-	case (GA_RT_BUFFER_RSTEREO & GA_RT_SUBTYPE_MASK):
 
 		if (storage_need & GA_STORAGE_RAM) goto buffer_err;
 
@@ -738,8 +736,6 @@ int set_buffer(ggi_visual_t vis,
 	case (GA_RT_BUFFER_ABUFFER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_SBUFFER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_TBUFFER & GA_RT_SUBTYPE_MASK):
-	case (GA_RT_BUFFER_LSTEREO & GA_RT_SUBTYPE_MASK):
-	case (GA_RT_BUFFER_RSTEREO & GA_RT_SUBTYPE_MASK):
 
 		if (storage_ok & GA_STORAGE_VRAM) {
 			int actype;
@@ -1004,8 +1000,6 @@ int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
 	case (GA_RT_BUFFER_ABUFFER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_SBUFFER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_TBUFFER & GA_RT_SUBTYPE_MASK):
-	case (GA_RT_BUFFER_LSTEREO & GA_RT_SUBTYPE_MASK):
-	case (GA_RT_BUFFER_RSTEREO & GA_RT_SUBTYPE_MASK):
 
 		if (storage_ok & GA_STORAGE_VRAM) {
 			if (buffer->db == NULL) {
