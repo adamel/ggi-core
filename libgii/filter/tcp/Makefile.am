@@ -9,6 +9,7 @@ tcp_la_SOURCES = filter.c $(top_builddir)/filter/tcp/libtcp.c
 $(top_builddir)/filter/tcp/libtcp.c:
 	rm -f $(top_builddir)/filter/tcp/libtcp.c
 	ln -s $(top_srcdir)/input/tcp/libtcp.c $(top_builddir)/filter/tcp/libtcp.c
+$(top_srcdir)/filter/tcp/libtcp.c:
 
 tcp_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
