@@ -1,16 +1,7 @@
 SUBDIRS = $(GGSUBDIRS)
-if PTLOCK
-TEMPSCHEDHACK = -DDO_SCHED
-else
-if WIN32LOCK
-TEMPSCHEDHACK = -DDO_SCHED
-else
-TEMPSCHEDHACK =
-endif
-endif
 
 INCLUDES = -DBUILDING_LIBGG -I$(top_srcdir)/include -I$(top_builddir)/include \
-	$(extra_includes) $(TEMPSCHEDHACK)
+	$(extra_includes)
 libgg_la_LIBADD = $(GGDLLIBS)
 
 
@@ -22,7 +13,7 @@ else
 if WIN32LOCK
 mutex_src = win32lock.c win32sched.c task.c
 else
-mutex_src = gglock.c dummytask.c
+mutex_src = gglock.c sigsched.c task.c
 endif # WIN32LOCK
 endif # PTLOCK
 
@@ -89,6 +80,6 @@ libgg_la_LDFLAGS = $(extra_libraries) \
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
 			dl_win32.c win32lock.c task.c ptsched.c win32sched.c \
-			cleanup_stubs.c cleanup_win32.c
+			sigsched.c cleanup_stubs.c cleanup_win32.c
 
 EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h cleanup.h

@@ -103,7 +103,7 @@ int main(void)
 	ggAddTask(&space);
 	ggAddTask(&World);
 	
-	ggUSleep(17000000);
+	ggUSlumber(17000000);
 	fprintf(stderr, "Dots should follow, with no exclamation points.\n");
 
 	foobar.pticks = 100;
@@ -119,22 +119,22 @@ int main(void)
 	/* Make sure adding same task twice fails */
 	if (ggAddTask(&foobar)) fprintf(stderr, "add failed!");
 	if (!ggAddTask(&foobar)) fprintf(stderr, "add should have failed!");;
-	ggUSleep(100000);
+	ggUSlumber(100000);
 	ggDelTask(&foobar);
 
 	/* Stress test Add/Del */
 
 	ggAddTask(&normal);
 	for (i = 0; i < 100; i++) {
-		for (j = 0; j < 1000; j++) {
+		for (j = 0; j < 10000; j++) {
 			ggAddTask(&foobar);
 			ggDelTask(&foobar);
 		}
-		ggUSleep(i * 4389);
+		ggUSlumber(i * 4389);
 	}
 
 	fprintf(stderr, "\nKill now to test ungraceful death, or wait\n");
-	ggUSleep(15000000);
+	ggUSlumber(15000000);
 
 	/* TODO: test manipulation of task period/ncalls from within handler */
 	/* TODO: test task addition from within handler */
