@@ -1,4 +1,4 @@
 SUBDIRS = $(INPUTSUBDIRS)
 
-EXTRA_SUBDIRS = fdselect file linux_joy linux_kbd linux_mouse mouse null \
-	pcjoy lk201 spaceorb stdin x xwin
+EXTRA_SUBDIRS = directx fdselect file linux_joy linux_kbd linux_mouse \
+	lk201 mouse null pcjoy spaceorb stdin x xwin

@@ -13,6 +13,7 @@ input-linux-mouse		input/linux_mouse.@DLLEXT@
 input-linux-kbd			input/linux_kbd.@DLLEXT@
 input-linux-joy			input/linux_joy.@DLLEXT@
 input-spaceorb			input/spaceorb.@DLLEXT@
+input-directx			input/directx.@DLLEXT@
 input-pcjoy			input/pcjoy.@DLLEXT@
 
 # Aliases
@@ -26,6 +27,7 @@ linux-mouse			input/linux_mouse.@DLLEXT@
 linux-kbd			input/linux_kbd.@DLLEXT@
 linux-joy			input/linux_joy.@DLLEXT@
 spaceorb			input/spaceorb.@DLLEXT@
+directx				input/directx.@DLLEXT@
 pcjoy				input/pcjoy.@DLLEXT@
 
 #

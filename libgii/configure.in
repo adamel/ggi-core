@@ -88,6 +88,9 @@ build_linux_joy_input=$enableval)
 AC_ARG_ENABLE(spaceorb,
 [  --disable-spaceorb      don't build the spaceorb inputlib],
 build_spaceorb_input=$enableval)
+AC_ARG_ENABLE(directx,
+[  --disable-directx       don't build the directx inputlib],
+build_directx_input=$enableval)
 AC_ARG_ENABLE(pcjoy,
 [  --enable-pcjoy          build the pcjoy inputlib],
 build_pcjoy_input=$enableval)
@@ -119,7 +122,7 @@ AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sched.h sys/types.h \
 	sys/stat.h sys/ioctl.h pthread.h asm/io.h sys/io.h \
 	linux/keyboard.h sys/kd.h sys/vt.h linux/kd.h linux/vt.h \
 	linux/joystick.h linux/kdev_t.h linux/major.h termios.h malloc.h \
-	windows.h \
+	windows.h dinput.h \
 	)
 
 
@@ -495,6 +498,15 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build directx inputlib)
+if test "x$build_directx_input" != "xno" -a \
+	"x$ac_cv_header_dinput_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS directx"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 AC_MSG_CHECKING(if we should build pcjoy inputlib)
 if test "x$build_pcjoy_input" = "xyes" -a \
 	"x$ac_cv_header_unistd_h" = "xyes" -a \
@@ -610,6 +622,7 @@ input/linux_mouse/Makefile
 input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/spaceorb/Makefile
+input/directx/Makefile
 input/fdselect/Makefile
 input/pcjoy/Makefile
 input/lk201/Makefile
