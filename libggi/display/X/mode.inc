@@ -613,7 +613,8 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 				     KeyPressMask | KeyReleaseMask |
 				     ButtonPressMask | ButtonReleaseMask |
 				     EnterWindowMask | LeaveWindowMask |
-				     ExposureMask | PointerMotionMask);
+				     ExposureMask | PointerMotionMask |
+				     ResizeRedirectMask);
 		}
 
 		if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {

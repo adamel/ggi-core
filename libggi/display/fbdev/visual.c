@@ -720,6 +720,23 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 #endif
 
+	{
+		int iskgi,rc;
+		iskgi=0;
+		rc=ioctl(LIBGGI_FD(vis), 0x800446e8, &iskgi);
+		if (!rc&&iskgi==0x0049474b) {
+			struct info {
+				char manuf[64],model[64];
+				int version;
+			} info;
+			GGIDPRINT("display-fbdev: Detected KGI driver.\n");
+			rc=ioctl(LIBGGI_FD(vis), 0x80840000, &info);
+			if (!rc)
+				GGIDPRINT("display-fbdev: KGI driver by %s, type %s, version %08x.\n",
+					info.manuf,info.model,info.version);
+		}
+	}
+
 	/* Read original mode on framebuffer */
 	if ((ioctl(LIBGGI_FD(vis),FBIOGET_FSCREENINFO,&priv->orig_fix) < 0) ||
 	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&priv->orig_var) < 0)) {
