@@ -30,6 +30,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef HAVE_STRINGS_H
+#include <strings.h>
+#endif
 #include <ctype.h>
 
 #include <ggi/gg.h>
@@ -215,8 +218,13 @@ const char *ggMatchConfig(const void *conf, const char *name,const char *ver)
 	dlc = (gg_dlconfig*) conf;
 
 	for (dtmp = dlc; dtmp != NULL; dtmp = dtmp->next) {
-		if (strcasecmp(name, dtmp->name)!=0)
+#ifdef HAVE_STRCASECMP
+		if (strcasecmp(name, dtmp->name) != 0) {
+#else
+		if (strcmp(name, dtmp->name) != 0) {
+#endif
 			continue;
+		}
 
 		if (dtmp->version == NULL) {
 			best = dtmp;
