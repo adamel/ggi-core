@@ -144,7 +144,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	if (! (GT_SUBSCHEME(LIBGGI_GT(vis)) & GT_SUB_PACKED_GETPUT)) {
-		switch ((GT_SIZE(LIBGGI_GT(vis)) + 7) / 8) {
+		switch (GT_ByPP(LIBGGI_GT(vis))) {
 		case 1: vis->opcolor->packcolors   = GGI_color_L1_packcolors;
 			vis->opcolor->unpackpixels = GGI_color_L1_unpackpixels;
 			break;
