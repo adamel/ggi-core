@@ -1,3 +1,8 @@
+1999-12-23 Steve Cheng [steve@ggi-project.org]
+
+	* doc/docbook/libggi-api.sgml, doc/man/ggiInit.3ggi
+	Fixed erroneous example in ggiInit man page.
+
 1999-12-21 Marcus Sundberg [marcus@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml, doc/man/ggiDrawPixel.3ggi:

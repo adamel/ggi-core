@@ -246,7 +246,7 @@ been done than <Function/ggiInit/ calls.
 <Example>
 <Title>Initialize and uninitialize LibGGI</Title>
 <ProgramListing>
-if (!ggiInit())
+if (ggiInit() != 0)
 {
         exit(1);  /* can't start! */
 }

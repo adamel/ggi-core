@@ -50,7 +50,7 @@ been done than \fBggiInit\fR calls.
 .SS "INITIALIZE AND UNINITIALIZE LIBGGI"
 .sp
 .nf
-if (!ggiInit())
+if (ggiInit() != 0)
 {
         exit(1);  /* can't start! */
 }
