@@ -6,6 +6,7 @@ Initialize and uninitialize LibGG
 
 .. manpage:: 3 ggInit ggExit
 
+
 Synopsis
 --------
 
@@ -121,6 +122,7 @@ Portable Time Routines
 
 .. manpage:: 3 ggCurTime ggUSleep ggUSlumber
 
+
 Synopsis
 --------
 
@@ -177,6 +179,7 @@ Get user home directory
 
 .. manpage:: 3 ggGetUserDir
 
+
 Synopsis
 --------
 
@@ -214,6 +217,7 @@ Lowest common denominator locking facilities
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggLockCreate ggLockDestroy ggLock ggUnlock ggTryLock
+
 
 Synopsis
 --------
@@ -481,6 +485,7 @@ Cleanup callback facilities
 
 .. manpage:: 3 ggRegisterCleanup ggUnregisterCleanup ggCleanupForceExit
 
+
 Synopsis
 --------
 
@@ -723,6 +728,7 @@ Portable code module loading facilities
 
 .. manpage:: 3 ggLoadModule ggFreeModule ggGetSymbolAddress
 
+
 Synopsis
 --------
 
@@ -805,6 +811,7 @@ Generic configuration file/registry extraction routines
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggParseOptions ggSystemOptions
+
 
 Synopsis
 --------
@@ -927,6 +934,7 @@ LibGG simple task scheduler routines
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggAddTask ggDelTask ggTimeBase
+
 
 Synopsis
 --------
@@ -1144,6 +1152,7 @@ Get CPU features
 
 .. manpage:: 3 ggGetSwarType
 
+
 Synopsis
 --------
 
@@ -1291,6 +1300,7 @@ size-bounded string copying and concatenation
 
 .. manpage:: 3 ggstrlcpy ggstrlcat
 
+
 Synopsis
 --------
 
@@ -1390,6 +1400,7 @@ See Also
 --------
 
 :man:`snprintf(3)` :man:`strncat(3)` :man:`strncpy(3)`
+
 
 
 History
