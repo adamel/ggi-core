@@ -242,7 +242,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		currvis->opdisplay->setmode(currvis, &sugmode);
 
 		ggiSetOrigin(currvis,0,0);
-		ggiSetSplitline(currvis,tm->visible.y*tm->dpp.y);
+/*		ggiSetSplitline(currvis,tm->visible.y*tm->dpp.y); */
 		ggiSetGCForeground(currvis,0);
 		ggiSetGCBackground(currvis,0);
 		ggiSetGCClipping(currvis,0,0,tm->virt.x,tm->virt.y);

@@ -22,6 +22,7 @@ display-trueemu			display/trueemu.DLLEXT
 display-sub			display/sub.DLLEXT
 display-fbdev			display/fbdev.DLLEXT
 display-monotext		display/monotext.DLLEXT
+display-tile			display/tile.DLLEXT
 
 # Display Abbreviations
 kgi				display/kgi.DLLEXT
@@ -38,6 +39,7 @@ trueemu				display/trueemu.DLLEXT
 sub				display/sub.DLLEXT
 fbdev				display/fbdev.DLLEXT
 monotext			display/monotext.DLLEXT
+tile				display/tile.DLLEXT
 
 # Stubs library - generic emulation code goes here
 generic-stubs			default/stubs.DLLEXT
@@ -69,6 +71,9 @@ generic-ioctl 			default/ioctl.DLLEXT
 
 # libGGImisc configuration
 .include CONFDIR/libggimisc.conf
+
+# libGGImesa support
+.include CONFDIR/ggimesa.conf
 
 # IBM VGA support
 vendor-IBM-vga-4bpp 		vendor/IBM/vga_4.DLLEXT
