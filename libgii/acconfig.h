@@ -34,6 +34,8 @@
 /*  Defines for optional host-dependent ifdefs */
 #undef COMPILING_FOR_X86
 #undef COMPILING_FOR_SPARC64
+#undef COMPILING_FOR_ALPHA
 
 /*  Defines if CC can compile various asm opcodes  */
 #undef CC_CAN_CPUID
+#undef CC_CAN_AMASK

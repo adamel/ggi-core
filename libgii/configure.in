@@ -53,6 +53,7 @@ dnl ========================================================================
 dnl tests for CPU type
 
 AC_CC_CAN_CPUID
+AC_CC_CAN_AMASK
 
 dnl ========================================================================
 dnl User selectable options
@@ -309,9 +310,11 @@ fi
 
 case "$host" in
 i386-* | i486-* | i586-* | i686-*)
-             AC_DEFINE(COMPILING_FOR_X86) ;;
+             AC_DEFINE(COMPILING_FOR_X86);;
 sparc64-*)
-             AC_DEFINE(COMPILING_FOR_SPARC64)
+             AC_DEFINE(COMPILING_FOR_SPARC64);;
+alpha-*)
+             AC_DEFINE(COMPILING_FOR_ALPHA);;
 esac
 
 AC_MSG_CHECKING([for TIOCMSET in termios.h or sys/ioctl.h])

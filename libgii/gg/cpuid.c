@@ -45,6 +45,33 @@ enum gg_swartype ggGetSwarType(void) {
 
 #endif
 
+#ifdef COMPILING_FOR_ALPHA
+#define HAVE_THIS_ARCH
+
+#ifndef CC_CAN_AMASK
+#warning Compiler must be able to test CPU capabilities with AMASK for SWAR.
+#else
+
+#define HAVE_SWARTYPE_IMPLEMENTATION
+
+enum gg_swartype ggGetSwarType(void) {
+	if (!cpuid_tested) {
+		unsigned long rvb, rc;
+
+		cpuid_tested = 1;
+		rvb = 0x0000000000000100; /* Bit 8 = MVI (a.k.a. MAX) */
+		__asm__ __volatile__("amask %1, %0" : "=r" (rc) : "rI" (rvb));
+		/* will clear bits representing features that ARE present. */
+		if (!rc) swars_detected |= GG_SWAR_MVI;
+	}
+	return (swars_enabled & 
+		(swars_detected | GG_SWAR_64BITC | GG_SWAR_NONE));
+}
+
+#endif
+#endif
+
+
 #ifdef	COMPILING_FOR_X86
 #define HAVE_THIS_ARCH
 
