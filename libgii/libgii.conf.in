@@ -16,7 +16,7 @@ input-linux-evdev		input/linux_evdev.@DLLEXT@
 input-vgl			input/vgl.@DLLEXT@
 input-spaceorb			input/spaceorb.@DLLEXT@
 input-tcp			input/tcp.@DLLEXT@
-input-directx			input/directx.@DLLEXT@
+input-directx			input/dxinput.@DLLEXT@
 input-pcjoy			input/pcjoy.@DLLEXT@
 
 # Aliases
@@ -33,7 +33,7 @@ linux-evdev			input/linux_evdev.@DLLEXT@
 vgl				input/vgl.@DLLEXT@
 spaceorb			input/spaceorb.@DLLEXT@
 tcp				input/tcp.@DLLEXT@
-directx				input/directx.@DLLEXT@
+directx				input/dxinput.@DLLEXT@
 pcjoy				input/pcjoy.@DLLEXT@
 
 #
