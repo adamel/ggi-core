@@ -558,24 +558,20 @@ int ggiClose(ggi_visual *visual)
 	if (!_ggiLibIsUp)
 		return -1;
 
-	ggLock(_ggiVisuals.mutex);
-
 	DPRINT_CORE("ggiClose: closing\n");
 
-	for (vis=_ggiVisuals.visual;vis!=NULL;pvis=vis,vis=vis->next)
-		if (vis==visual)
-			break;
-
-	if (vis==NULL) {
-		ggUnlock(_ggiVisuals.mutex);
-		return -1;
+	for (vis = _ggiVisuals.visual; vis != NULL; pvis=vis, vis=vis->next) {
+		if (vis == visual) break;
 	}
 
-	if (pvis == NULL) _ggiVisuals.visual=vis->next;
-	else pvis->next=vis->next;
+	if (vis == NULL) return -1;
+
+	ggLock(_ggiVisuals.mutex);
+
+	if (pvis == NULL) _ggiVisuals.visual = vis->next;
+	else pvis->next = vis->next;
 
 	_ggiVisuals.visuals--;
-	vis->next=NULL;
 	
 	ggUnlock(_ggiVisuals.mutex);
 
