@@ -100,10 +100,54 @@ struct ggiGA_carb_props {
 
 
 
-/* Convinient macros to simplify access to the flags member below.
+/* Flag value registry */
+enum ggiGA_flag_values {
+
+  /* These flags apply to all motors, but not to tanks/carbs. */
+  GA_FLAG_UNITS		=	0x0000,
+  GA_FLAG_SUBUNITS	=	0x0001,
+  GA_FLAG_UNITS_MASK	=	0x000E,
+
+  /* These flags apply to all tanks, but not to carbs. */
+  GA_FLAG_STEREO_NOT    =	0x0000,
+  GA_FLAG_STEREO_LEFT   =	0x0001,
+  GA_FLAG_STEREO_RIGHT  =	0x0002,
+
+  /* These flags apply to certain carbs, mostly buffers */
+  GA_FLAGS_UNSIGNED		=	0x0000,
+  GA_FLAGS_SIGNED		=	0x0001,
+  GA_FLAGS_REVERSE_SENSE	= 	0x0002, /* > vs <  */
+  GA_FLAGS_DEST_WINS		= 	0x0004, /* > vs >= */
+  GA_FLAGS_DISPOSE		= 	0x0008, /* Throw away src value */
+  GA_FLAGS_TOGGLE_SIGNED	=	0x0010, /* Can toggle from default */
+  GA_FLAGS_TOGGLE_REVERSE_SENSE	= 	0x0020,     
+  GA_FLAGS_TOGGLE_DEST_WINS	= 	0x0040,     
+  GA_FLAGS_TOGGLE_DISPOSE   	= 	0x0080,
+
+  /* These flags apply only to GA_RT_BUFFER_ABUFFER carbs */
+
+  GA_FLAGS_ALPHA_OVER		=	0x0100,
+  GA_FLAGS_ALPHA_UNDER		=	0x0200,
+  GA_FLAGS_ALPHA_IN		=	0x0400,
+  GA_FLAGS_ALPHA_OUT		=	0x0800,
+  GA_FLAGS_ALPHA_ATOP		=	0x1000,
+  GA_FLAGS_ALPHA_XOR		=	0x2000,
+  GA_FLAGS_ALPHA_PLUS		=	0x4000,
+  GA_FLAGS_ALPHA_PRECISE	=	0x8000,
+
+  /* This flag applies only to GA_RT_SPRITE_POINTER motors */
+  GA_FLAGS_AUTOTRACK		=	0x0100
+};
+
+
+/* Convenient macros to simplify access to the flags member below.
+
+   Christoph -- not sure I like these as macros, lotta mess, no
+   real code readability gain.  Decide whether to keep, and update to
+   the above enums if you still want them.
+
  */
 #define GA_FLAG(props)				props->flags
-
 
 /* Bit 1 */
 #define GA_FLAG_SET_UNIT(val)			(val & 0x0001)
