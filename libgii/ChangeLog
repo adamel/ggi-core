@@ -1,3 +1,8 @@
+2000-01-13 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	Made need_lib_prefix default to no.
+
 1999-12-25 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/x/input.c, input/xwin/input.c:
