@@ -1,9 +1,11 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
-   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
+   Copyright (C) 1995 Andreas Beck     [becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -22,11 +24,12 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include "ggi-dl.h"
 
-	
 /* Standard 16 colors */
 
 static ggi_color ansi_16_colors[16] =
@@ -49,7 +52,6 @@ static ggi_color ansi_16_colors[16] =
 	{ 0xffff, 0xffff, 0x5555 },
 	{ 0xffff, 0xffff, 0xffff }
 };
-
 
 extern int _ggi_match_palette(ggi_color *pal, int len, ggi_color *col);
 
