@@ -84,6 +84,10 @@ int check_buffer(ggi_visual_t vis,
 	LIB_ASSERT(buffer != NULL);
 
 
+	/* Set coordbase */
+	handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
+	handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_BUFFER_DONTCARE & GA_RT_SUBTYPE_MASK):

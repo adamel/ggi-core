@@ -81,6 +81,10 @@ int check_bob(ggi_visual_t vis,
 		goto err0;
 	}	/* if */
 
+	/* Set coordbase */
+	handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
+	handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+
 
 	/* Get maximum size the resource can have
 	 */

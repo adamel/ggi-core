@@ -58,7 +58,7 @@ int check_sprite(ggi_visual_t vis,
 		 * X-mouse-cursor-sprite and X-text-cursor-sprite.
 		 * But nothing is specified to allocate, so we fail here.
 		 */
-		rc = GALLOC_EUNAVAILABLE;
+		rc = GALLOC_ESPECIFY;
 		goto err0;
 
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
@@ -110,6 +110,11 @@ int check_sprite(ggi_visual_t vis,
 			 */
 			GA_FLAG(handle->props) = GA_FLAG_SET_AUTOTRACK(1);
 		}	/* if */
+
+
+		/* Set coordbase */
+		handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
+		handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
 
 
                 /* Get maximum size the resource can have

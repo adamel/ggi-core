@@ -428,21 +428,31 @@ enum ggiGA_resource_state {
  */
 
 enum ggiGA_coordbase {
-	/* all coordinates are given in pixels */
-	GA_COORDBASE_PIXEL	= 0x0000,
-	GA_COORDBASE_PIXELS	= 0x0000,
-
-	/* all coordinates are given in dots */
-	GA_COORDBASE_DOT	= 0x0001,
-	GA_COORDBASE_DOTS	= 0x0001,
-
 	/* all coordinates are given in units or sub-units,
 	 * where "unit" is either pixel or dot.
 	 */
-	GA_COORDBASE_UNIT	= 0x0000,
-	GA_COORDBASE_UNITS	= 0x0000,
-	GA_COORDBASE_SUBUNIT	= 0x0002,
-	GA_COORDBASE_SUBUNITS	= 0x0002,
+	GA_COORDBASE_UNIT       = 0x0000,
+	GA_COORDBASE_UNITS      = 0x0000,
+	GA_COORDBASE_SUBUNIT    = 0x0001,
+	GA_COORDBASE_SUBUNITS   = 0x0001,
+
+
+	/* all coordinates are given in pixels */
+	GA_COORDBASE_PIXEL      = 0x0000,
+	GA_COORDBASE_PIXELS     = 0x0000,
+
+	/* all coordinates are given in dots */
+	GA_COORDBASE_DOT        = 0x0002,
+	GA_COORDBASE_DOTS       = 0x0002,
+
+	/* all coordinates are given in millimeters */
+	GA_COORDBASE_MILLIMETER = 0x0004,
+
+	/* all coordinates are given in micrometers */
+	GA_COORDBASE_MICROMETER = 0x0006,
+
+	/* all coordinates are given in 1/64th inches */
+	GA_COORDBASE_1_64_INCH  = 0x0008,
 };
 
 
@@ -649,20 +659,23 @@ struct ggiGA_carb_props {
 };
 
 
+
+
+
 /* Convinient macros to simplify access to the flags member below.
  */
 #define GA_FLAG(props)				props->flags
 
 
 /* Bit 1 */
-#define GA_FLAG_SET_COORDBASE(val)		(val & 0x0001)
-#define GA_FLAG_GET_COORDBASE(props)		(GA_FLAG(props) & 0x0001)
+#define GA_FLAG_SET_UNIT(val)			(val & 0x0001)
+#define GA_FLAG_GET_UNIT(props)			(GA_FLAGS(props) & 0x0001)
 
-/* Bit 2 */
-#define GA_FLAG_SET_UNIT(val)			(val & 0x0002)
-#define GA_FLAG_GET_UNIT(props)			(GA_FLAGS(props) & 0x0002)
+/* Bit 2-4 */
+#define GA_FLAG_SET_COORDBASE(val)		(val & 0x000E)
+#define GA_FLAG_GET_COORDBASE(props)		(GA_FLAG(props) & 0x000E)
 
-/* Bit 3-8 */
+/* Bit 5-8 */
 /* reserved for future development */
 
 /* Bit 9 */
@@ -718,15 +731,13 @@ struct ggiGA_resource_props {
 
 	/* Bits of "flags":
 	 *
-	 * Bit 1: coordinate base (dot or pixel)
-	 * Bit 2: reserved for future development
-	 * Bit 3: reserved for future development
-	 * Bit 4: reserved for future development
-	 * Bit 5: reserved for future development
-	 * Bit 6 - 16: resource specific meaning
+	 * Bit 1: unit or subunit
+	 * Bit 2-4: coordinate base (dot, pixel, um, mm or 1/64th inches)
+	 * Bit 5-8: reserved for future development
+	 * Bit 9-16: resource specific meaning
 	 *
-	 * Bit 6: autotrack feature for GA_RT_SPRITE_POINTER
-	 * Bit 6: autotrack feature for GA_RT_SPRITE_CURSOR
+	 * Bit 9: autotrack feature for GA_RT_SPRITE_POINTER
+	 * Bit 9: autotrack feature for GA_RT_SPRITE_CURSOR
 	 */
 	uint16 flags;
 

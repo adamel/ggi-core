@@ -100,6 +100,12 @@ struct ggiGA_resource {
 	 */
 	int res_count;
 
+	/* Either (sub-)pixel or (sub-)dot. This is the coordbase
+	 * this resource is stored and handled internally through
+	 * all extensions.
+	 */
+	uint16 cb;
+
 	/* the properties of this resource */
 	struct ggiGA_resource_props *props;
 

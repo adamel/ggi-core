@@ -47,6 +47,11 @@ int check_frame(ggi_visual_t vis,
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 
 
+	/* Set coordbase */
+	handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
+	handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+
+
 	LIB_ASSERT(handle->priv != NULL);
 	LIB_ASSERT(handle->props == NULL);
 	frame_p = (struct ggiGA_mode *)handle->priv;

@@ -60,9 +60,12 @@ int check_misc(ggi_visual_t vis,
 
 	case (GA_RT_MISC_SPLITLINE & GA_RT_SUBTYPE_MASK):
 
-		/* Nothing todo here. Just
-		 * let's handle it libggmisc
-		 */
+		/* Set coordbase */
+		handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
+		handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+
+		/* Lets do libggimisc the rest */
+
 		rc = GALLOC_OK;
 		ggiGAFlagActive(handle);
 		break;
@@ -72,6 +75,15 @@ int check_misc(ggi_visual_t vis,
 		/* FIXME: Feel free to change this, when you
 		 * know, that X supports this!
 		 */
+
+#if 0
+		/* Feel free to correct this */
+
+		/* Set coordbase */
+		handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
+		handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+#endif
+
 		rc = GALLOC_EUNAVAILABLE;
 		ggiGAFlagFailed(handle);
 		break;
