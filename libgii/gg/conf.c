@@ -215,8 +215,13 @@ const char *ggMatchConfig(const void *conf, const char *name,const char *ver)
 	dlc = (gg_dlconfig*) conf;
 
 	for (dtmp = dlc; dtmp != NULL; dtmp = dtmp->next) {
-		if (strcasecmp(name, dtmp->name)!=0)
+#ifdef HAVE_STRCASECMP
+		if (strcasecmp(name, dtmp->name) != 0) {
+#else
+		if (strcmp(name, dtmp->name) != 0) {
+#endif
 			continue;
+		}
 
 		if (dtmp->version == NULL) {
 			best = dtmp;

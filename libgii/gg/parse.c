@@ -58,7 +58,11 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 			size_t len = strlen(optnames[i]);
 
 			SKIPWHITE(lineptr);
+#ifdef HAVE_STRCASECMP
 			if (strncasecmp(lineptr, optnames[i], len) != 0) {
+#else
+			if (strncmp(lineptr, optnames[i], len) != 0) {
+#endif
 				continue;
 			}
 			lineptr += len;
