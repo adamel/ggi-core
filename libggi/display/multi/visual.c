@@ -40,53 +40,59 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	ggi_multi_priv *mm;
+	ggi_multi_priv *priv;
+	MultiVis *cur;
 	char target[1024];
+	int err = GGI_ENOMEM;
 
 	if (!args || *args == '\0') {
 		fprintf(stderr, "display-multi: missing target names.\n");
 		return GGI_EARGREQ;
 	}
 
-	LIBGGI_PRIVATE(vis) = mm = _ggi_malloc(sizeof(ggi_multi_priv));
+	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(ggi_multi_priv));
+	if (priv == NULL) return GGI_ENOMEM;
 
-	mm->vis_num  = 0;
-	mm->vis_list = NULL;
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		goto out_freepriv;
+	}
 
+
+	priv->vis_num  = 0;
+	priv->vis_list = NULL;
+
+	err = GGI_EARGINVAL;
 	for (;;) {
-		MultiVis *cur;
-
 		args = ggParseTarget((char *) args, target, 1024);
 
 		if (args == NULL) {
-			/* error occurred */
-			free(mm);
-			return GGI_EARGINVAL;
+			goto out_freeall;
 		}
 
 		if (*target == 0) {
 			strcpy(target, "auto");
 		}
 		
-		cur = _ggi_malloc(sizeof(MultiVis));
+		cur = malloc(sizeof(MultiVis));
+		if (cur == NULL) continue;
 
 		GGIDPRINT("display-multi: opening sub #%d: %s\n",
-			mm->vis_num+1, target);
+			priv->vis_num+1, target);
 
 		cur->vis = ggiOpen(target, NULL);
-
 		if (cur->vis == NULL) {
 			fprintf(stderr, "display-multi: failed trying "
 				"to open: %s\n", target);
-			free(cur); free(mm);
-			return GGI_ENODEVICE;
+			free(cur);
+			continue;
 		}
 
 		/* add to head */
 
-		cur->next = mm->vis_list;
-		mm->vis_list = cur;
-		mm->vis_num++;
+		cur->next = priv->vis_list;
+		priv->vis_list = cur;
+		priv->vis_num++;
 
 		/* Add giiInputs, if we have them. */
 		if (cur->vis->input) {
@@ -105,15 +111,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		if (*args != ':') {
 			fprintf(stderr, "display-multi: expecting ':' "
 				"between targets.\n");
-			free(mm);
-			return GGI_EARGINVAL;
+			goto out_freeall;
 		}
 
 		args++;  /* skip ':' */
 	}
 	
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-
 	/* Has mode management */
 	vis->opdisplay->getmode		= GGI_multi_getmode;
 	vis->opdisplay->setmode		= GGI_multi_setmode;
@@ -167,6 +170,19 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	*dlret = GGI_DL_OPDISPLAY | GGI_DL_OPCOLOR
 		| GGI_DL_OPDRAW | GGI_DL_OPGC;
 	return 0;
+
+  out_freeall:
+	cur = priv->vis_list;
+	while (cur != NULL) {
+		MultiVis *temp;
+		temp = cur->next;
+		free(cur);	
+		cur = temp;
+	}
+  out_freepriv:
+	free(priv);
+
+	return err;
 }
 
 /* Destroy visuals in inverse order. This is a bit hard on singly linked lists.
