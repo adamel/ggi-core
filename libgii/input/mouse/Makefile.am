@@ -5,7 +5,8 @@ mouse_la_LIBADD = ${top_builddir}/gii/libgii.la \
 inputlib_LTLIBRARIES = mouse.la
 
 mouse_la_SOURCES = input.c packetparse.c
-mouse_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+mouse_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
+			-export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
