@@ -26,12 +26,16 @@
  *    and to throw out bad marks from task scheduling.
  */
 
+#include "config.h"
+#include <ggi/ggi.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-
-#include <ggi/ggi.h>
+#ifdef HAVE_GETOPT_H
+# include <getopt.h>
+#endif
 
 struct cbcstate_s;
 typedef struct cbcstate_s cbcstate;

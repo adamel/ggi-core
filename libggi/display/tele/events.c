@@ -25,14 +25,14 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 #include <ggi/display/tele.h>
+
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 
 #define MINSLEEPTIME  (20*1000)  /* microseconds */

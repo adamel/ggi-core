@@ -31,6 +31,10 @@
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/x.h>
+#ifdef __CYGWIN32__
+#define I_NEED_OS2_H
+#define long int
+#endif
 #include <X11/extensions/xf86vmode.h>
 
 /*

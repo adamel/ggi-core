@@ -34,11 +34,11 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
-
-#include <ggi/ggi.h>
 
 #include "monitest.h"
 #include "ggitext.h"

@@ -25,11 +25,12 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/trueemu.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include <ggi/display/trueemu.h>
 
 
 int GGI_trueemu_setreadframe(ggi_visual *vis, int num)

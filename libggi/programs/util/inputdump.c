@@ -24,12 +24,12 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-
-#include <ggi/ggi.h>
 
 #include "giik2str.h"
 

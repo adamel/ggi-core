@@ -15,12 +15,12 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-
-#include <ggi/ggi.h>
 
 
 /* If this flag is set, break out early when inconsitencies are detected.

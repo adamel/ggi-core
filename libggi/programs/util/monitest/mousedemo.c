@@ -13,15 +13,15 @@
 ******************************************************************************
 */
 
+/* Include the LibGGI declarations.
+ */
+#include <ggi/ggi.h>
+
 /* Include the necessary headers used for e.g. error-reporting.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-/* Include the LibGGI declarations.
- */
-#include <ggi/ggi.h>
 
 ggi_visual_t vis;
 

@@ -15,13 +15,17 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/ggi.h>
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
 #include <time.h>
-
-#include <ggi/ggi.h>
+#ifdef HAVE_UNISTD_H
+# include <unistd.h>
+#endif
 
 /* The time in minutes till activation
  */

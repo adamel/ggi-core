@@ -32,10 +32,10 @@
 # define srandom	srand
 #endif
 
+#include <ggi/ggi.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <ggi/ggi.h>
 #include <math.h>
 
 ggi_color black = { 0x0000, 0x0000, 0x0000 };

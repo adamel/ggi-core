@@ -35,11 +35,11 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
+
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/time.h>
-
-#include <ggi/ggi.h>
 
 #include "config.h"
 

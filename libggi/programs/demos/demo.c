@@ -30,6 +30,10 @@
 # define srandom	srand
 #endif
 
+/* Include the LibGGI declarations.
+ */
+#include <ggi/ggi.h>
+
 /* Include the necessary headers used for e.g. error-reporting.
  */
 #include <stdio.h>
@@ -37,10 +41,6 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-
-/* Include the LibGGI declarations.
- */
-#include <ggi/ggi.h>
 
 /* We are running on a single primary visual which is made accessible
  * globally so subroutines like "waitabit" can access it.

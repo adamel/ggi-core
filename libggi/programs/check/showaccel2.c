@@ -36,10 +36,10 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
+
 #include <stdlib.h>
 #include <unistd.h>
-
-#include <ggi/ggi.h>
 
 #include "config.h"
 

@@ -15,10 +15,14 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/ggi.h>
+
 #include <stdio.h>
 #include <string.h>
-
-#include <ggi/ggi.h>
+#ifdef HAVE_UNISTD_H
+# include <unistd.h>
+#endif
 
 ggi_visual_t vis;
 

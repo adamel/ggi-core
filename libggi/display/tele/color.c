@@ -25,15 +25,15 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 #include "libtele.h"
 #include <ggi/display/tele.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 
 #define MAX_COLORS  TELE_MAXIMUM_TLONG(TeleCmdSetPaletteData)

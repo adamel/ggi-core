@@ -25,10 +25,10 @@
 ******************************************************************************
 */
 
+#include <ggi/events.h>
+
 #include <stdio.h>
 #include <ctype.h>
-
-#include <ggi/events.h>
 
 #include "giik2str.h"
 

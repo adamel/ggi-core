@@ -15,6 +15,8 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,8 +25,6 @@
 #ifndef CLK_TCK
 #include <time.h>
 #endif
-
-#include <ggi/ggi.h>
 
 struct {
 	ggi_visual_t vis;

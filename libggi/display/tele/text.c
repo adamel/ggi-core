@@ -26,16 +26,16 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 #include "libtele.h"
 #include <ggi/display/tele.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 
 int GGI_tele_getcharsize(ggi_visual *vis, int *width, int *height)

@@ -22,9 +22,9 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
 #include <sys/types.h>
 #include <stdlib.h>
-#include <ggi/ggi.h>
 
 #include "rawpict.h"
 #include "warp.h"

@@ -23,9 +23,9 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <ggi/ggi.h>
 
 #include "rawpict.h"
 

@@ -26,10 +26,10 @@
 ******************************************************************************
 */
 
+#include <ggi/internal/internal.h>
+
 #include <stdio.h>
 #include <string.h>
-
-#include <ggi/internal/internal.h>
 
 #include "test1.h"
 

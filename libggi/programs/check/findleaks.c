@@ -15,11 +15,11 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <fcntl.h>
-#include <ggi/ggi.h>
 
 #define _get_ggi_alloced() 0
 

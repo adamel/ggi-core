@@ -16,6 +16,11 @@
 ******************************************************************************
 */
 
+/* Include the LibGGI declarations.
+ */
+#include <ggi/gii.h>
+#include <ggi/ggi.h>
+
 /* Include the necessary headers used for e.g. error-reporting.
  */
 #include <stdio.h>
@@ -27,11 +32,6 @@
 /* A little math for the 3d stuff not much ...
  */
 #include <math.h>
-
-/* Include the LibGGI declarations.
- */
-#include <ggi/gii.h>
-#include <ggi/ggi.h>
 
 /* We do shm here !
  */

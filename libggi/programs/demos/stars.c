@@ -35,12 +35,12 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <time.h>
 #include <math.h>
-#include <ggi/ggi.h>
 
 ggi_visual_t vis = NULL, dgavis = NULL;
 static ggi_pixel lookup[256];

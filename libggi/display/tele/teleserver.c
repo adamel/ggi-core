@@ -37,14 +37,14 @@
 */
 
 
+#include <ggi/ggi.h>
+
+#include "libtele.h"
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
-
-#include <ggi/ggi.h>
-
-#include "libtele.h"
 
 
 #define VERSION_STRING  "teleserver 0.8 (c) 1998 Andrew Apted"

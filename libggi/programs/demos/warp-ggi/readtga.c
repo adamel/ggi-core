@@ -24,10 +24,10 @@
 ******************************************************************************
 */
 
+#include <ggi/ggi.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ggi/ggi.h>
 #include "rawpict.h"
 
 #include "config.h"
