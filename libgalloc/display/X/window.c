@@ -119,6 +119,20 @@ int check_window(ggi_visual_t vis,
 
 
 
+		/* Is there a CAP ?
+		 */
+		if (ggiGAIsCAP(handle->next)) {
+			cap = handle->next;
+
+			GA_CHECK_CAPAUTO_2D(cap,
+				maxmode.virt.x,
+				maxmode.virt.y,
+				maxmode.graphtype);
+		}	/* if */
+
+
+
+
 		/* Get requested size
 		 */
 		/* top left corner */
@@ -161,6 +175,23 @@ int check_window(ggi_visual_t vis,
 				maxmode.graphtype);
 
 
+		if (mode.virt.x > maxmode.virt.x) {
+			mode.virt.x = maxmode.virt.x;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
+		if (mode.virt.y > maxmode.virt.y) {
+			mode.virt.y = maxmode.virt.y;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
+		if (mode.graphtype > maxmode.graphtype) {
+			mode.graphtype = maxmode.graphtype;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
+
+
+
+
+
 
 #define GA_CHECK_WINDOW_MM(exit, error)			\
 							\
@@ -173,49 +204,16 @@ if (rc != GGI_OK) {					\
 
 
 
-		/* Is there a CAP ?
-		 */
-		if (!ggiGAIsCAP(handle->next)) {
-			/* No cap */
-
-			if (mode.virt.x > maxmode.virt.x) {
-				mode.virt.x = maxmode.virt.x;
-				handle->res_state |= GA_STATE_MODIFIED;
-			}	/* if */
-			if (mode.virt.y > maxmode.virt.y) {
-				mode.virt.y = maxmode.virt.y;
-				handle->res_state |= GA_STATE_MODIFIED;
-			}	/* if */
-			if (mode.graphtype > maxmode.graphtype) {
-				mode.graphtype = maxmode.graphtype;
-				handle->res_state |= GA_STATE_MODIFIED;
-			}	/* if */
-
-			GA_CHECK_WINDOW_MM(win_mm_exit, win_mm_err);
-			if (rc < GALLOC_OK) goto win_mm_err;
-			goto win_mm_exit;
-		}	/* if */
-
-		/* Check CAP props */
-		cap = handle->next;
-
-
-#define GA_CHECK_CAP_AUTO(exit, error)				\
-								\
-if ((cap_width == GGI_AUTO) || (cap_width > maxmode.virt.x))	\
-        cap_width = maxmode.virt.x;				\
-if ((cap_height == GGI_AUTO) || (cap_height > maxmode.virt.y))	\
-        cap_height = maxmode.virt.y;				\
-if ((cap_depth == GGI_AUTO) || (cap_depth > maxmode.graphtype))	\
-        cap_depth = maxmode.graphtype;
-
-
-		GA_CHECK_CAP_2D(handle, cap,
-			GA_CHECK_CAP_AUTO, GA_CHECK_WINDOW_MM,
-			rc, win_mm_exit, win_mm_err);
+		GA_CHECK_WINDOW_MM(win_mm_exit, win_mm_err);
 
 #undef GA_CHECK_WINDOW_MM
-#undef GA_CHECK_CAP_AUTO
+
+
+		if (rc < GALLOC_OK) goto win_mm_err;
+		goto win_mm_exit;
+
+
+
 
 
 win_mm_exit:

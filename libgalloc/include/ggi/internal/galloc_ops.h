@@ -285,58 +285,47 @@ if (handle->props->sub.tank.gt == GT_AUTO) {				\
 
 
 
-#define GA_CHECK_CAP_1D(handle, cap, check_auto, check, rc, exit, error)\
+#define GA_CHECK_CAPAUTO_1D(cap, maxsize, maxdepth)			\
 									\
 {									\
 int cap_size = cap->props->size.linear;					\
 int cap_depth = cap->props->sub.tank.gt;				\
 									\
-check_auto(exit, error);						\
-									\
-if (handle->props->size.linear > cap_size) {				\
-	handle->props->size.linear = cap_size;				\
-	handle->res_state |= GA_STATE_MODIFIED;				\
+if ((cap_size == GGI_AUTO) || (cap_size > maxsize)) {			\
+	cap_size = maxsize;						\
 }	/* if */							\
-if (handle->props->sub.tank.gt > cap_depth) {				\
-	handle->props->sub.tank.gt = cap_depth;				\
-	handle->res_state |= GA_STATE_MODIFIED;				\
+if ((cap_depth == GGI_AUTO) || (cap_depth >  maxdepth)) {		\
+	cap_depth = maxdepth;						\
 }	/* if */							\
 									\
-check(exit, error);							\
-									\
-if (rc != GALLOC_OK) goto error;					\
-goto exit;								\
+maxsize = cap_size;							\
+maxdepth = cap_depth;							\
 }
 
 
 
-#define GA_CHECK_CAP_2D(handle, cap, check_auto, check, rc, exit, error)\
+#define GA_CHECK_CAPAUTO_2D(cap, maxwidth, maxheight, maxdepth)		\
 									\
 {									\
 int cap_width = cap->props->size.area.x;				\
 int cap_height = cap->props->size.area.y;				\
 int cap_depth = cap->props->sub.tank.gt;				\
 									\
-check_auto(exit, error);						\
-									\
-if (handle->props->size.area.x > cap_width) {				\
-	handle->props->size.area.x = cap_width;				\
-	handle->res_state |= GA_STATE_MODIFIED;				\
+if ((cap_width == GGI_AUTO) || (cap_width > maxwidth)) {		\
+	cap_width = maxwidth;						\
 }	/* if */							\
-if (handle->props->size.area.y > cap_height) {				\
-	handle->props->size.area.y = cap_height;			\
-	handle->res_state |= GA_STATE_MODIFIED;				\
+if ((cap_height == GGI_AUTO) || (cap_height > maxheight)) {		\
+	cap_height = maxheight;						\
 }	/* if */							\
-if (handle->props->sub.tank.gt > cap_depth) {				\
-	handle->props->sub.tank.gt = cap_depth;				\
-	handle->res_state |= GA_STATE_MODIFIED;				\
+if ((cap_depth == GGI_AUTO) || (cap_depth > maxdepth)) {		\
+	cap_depth = maxdepth;						\
 }	/* if */							\
 									\
-check(exit, error);							\
-									\
-if (rc != GALLOC_OK) goto error;					\
-goto exit;								\
+maxwidth = cap_width;							\
+maxheight = cap_height;							\
+maxdepth = cap_depth;							\
 }
+
 
 
 /* The "for internal use only" stubs.

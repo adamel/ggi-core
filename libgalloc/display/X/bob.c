@@ -159,6 +159,18 @@ int check_bob(ggi_visual_t vis,
 	}	/* if */
 
 
+
+	/* Is there a CAP ?
+	 */
+	if (ggiGAIsCAP(handle->next)) {
+		cap = handle->next;
+
+		GA_CHECK_CAPAUTO_2D(cap, maxwidth, maxheight, maxdepth);
+	}	/* if */
+
+
+
+
 	/* Get requested size
 	 */
 	handle_width = &(handle->props->size.area.x);
@@ -168,6 +180,25 @@ int check_bob(ggi_visual_t vis,
 
 	/* Check GGI_AUTO's */
 	GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth);
+
+
+
+	if (handle_width[0] > maxwidth) {
+		handle_width[0] = maxwidth;
+		handle->res_state |= GA_STATE_MODIFIED;
+	}	/* if */
+	if (handle_height[0] > maxheight) {
+		handle_height[0] = maxheight;
+		handle->res_state |= GA_STATE_MODIFIED;
+	}	/* if */
+	if (handle_depth[0] > maxdepth) {
+		handle_depth[0] = maxdepth;
+		handle->res_state |= GA_STATE_MODIFIED;
+	}	/* if */
+
+	LIB_ASSERT((handle_width[0] * handle_height[0] *
+		GT_ByPP(handle_depth[0])) > 0);
+
 
 
 
@@ -183,54 +214,15 @@ if (!bob->bobimage) {							\
 	rc = GALLOC_OK;							\
 }	/* if */
 
-
-
-	/* Is there a CAP ?
-	 */
-	if (!ggiGAIsCAP(handle->next)) {
-		/* No cap */
-
-		if (handle_width[0] > maxwidth) {
-			handle_width[0] = maxwidth;
-			handle->res_state |= GA_STATE_MODIFIED;
-		}	/* if */
-		if (handle_height[0] > maxheight) {
-			handle_height[0] = maxheight;
-			handle->res_state |= GA_STATE_MODIFIED;
-		}	/* if */
-		if (handle_depth[0] > maxdepth) {
-			handle_depth[0] = maxdepth;
-			handle->res_state |= GA_STATE_MODIFIED;
-		}	/* if */
-
-		LIB_ASSERT((handle_width[0] * handle_height[0] *
-			GT_ByPP(handle_depth[0])) > 0);
-
-		GA_CHECK_BOB(exit, err0);
-		if (rc < GALLOC_OK) goto err0;
-		goto exit;
-	}	/* if */
-
-	/* Check CAP props */
-	cap = handle->next;
-
-
-#define GA_CHECK_CAP_AUTO(exit, error)				\
-								\
-if ((cap_width == GGI_AUTO) || (cap_width > maxwidth))		\
-	cap_width = maxwidth;					\
-if ((cap_height == GGI_AUTO) || (cap_height > maxheight))	\
-	cap_height = maxheight;					\
-if ((cap_depth == GT_AUTO) || (cap_depth > maxdepth))		\
-	cap_depth = maxdepth;
-
-
-	GA_CHECK_CAP_2D(handle, cap,
-			GA_CHECK_CAP_AUTO, GA_CHECK_BOB,
-			rc, exit, err0);
+	GA_CHECK_BOB(exit, err0);
 
 #undef GA_CHECK_BOB
-#undef GA_CHECK_CAP_AUTO
+
+
+	if (rc < GALLOC_OK) goto err0;
+	goto exit;
+
+
 
 
 exit:

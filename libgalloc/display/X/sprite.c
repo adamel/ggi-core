@@ -140,6 +140,17 @@ int check_sprite(ggi_visual_t vis,
 		maxdepth = GT_1BIT;
 
 
+		/* Is there a CAP ?
+		 */
+		if (ggiGAIsCAP(handle->next)) {
+			/* Check CAP props */
+			cap = handle->next;
+
+			GA_CHECK_CAPAUTO_2D(cap,
+				maxwidth, maxheight, maxdepth);
+		}	/* if */
+
+
 		/* Get requested size
 		 */
 		width = &(handle->props->size.area.x);
@@ -149,6 +160,20 @@ int check_sprite(ggi_visual_t vis,
 		/* Check GGI_AUTO's */
 		GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth);
 				
+
+
+		if (width[0] > maxwidth) {
+			width[0] = maxwidth;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
+		if (height[0] > maxheight) {
+			height[0] = maxheight;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
+		if (depth[0] > maxdepth) {
+			depth[0] = maxdepth;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
 
 
 #define GA_CHECK_SPRITE(exit, error)				\
@@ -162,50 +187,13 @@ if ((width[0] == ret_width) && (height[0] == ret_height)) {	\
 }	/* if */
 
 
-		/* Is there a CAP ?
-		 */
-		if (!ggiGAIsCAP(handle->next)) {
-			/* No cap. */
+		GA_CHECK_SPRITE(sprite_cursor_exit, sprite_cursor_err);
 
-			if (width[0] > maxwidth) {
-				width[0] = maxwidth;
-				handle->res_state |= GA_STATE_MODIFIED;
-			}	/* if */
-			if (height[0] > maxheight) {
-				height[0] = maxheight;
-				handle->res_state |= GA_STATE_MODIFIED;
-			}	/* if */
-			if (depth[0] > maxdepth) {
-				depth[0] = maxdepth;
-				handle->res_state |= GA_STATE_MODIFIED;
-			}	/* if */
-
-			GA_CHECK_SPRITE(sprite_cursor_exit, sprite_cursor_err);
-			if (rc < GALLOC_OK) goto sprite_cursor_err;
-			goto sprite_cursor_exit;
-		}	/* if */
-
-
-		/* Check CAP props */
-		cap = handle->next;
-
-
-#define GA_CHECK_CAP_AUTO(exit, err0)				\
-								\
-if ((cap_width == GGI_AUTO) || (cap_width > maxwidth))		\
-	cap_width = maxwidth;					\
-if ((cap_height == GGI_AUTO) || (cap_height > maxheight))	\
-	cap_height = maxheight;					\
-if ((cap_depth == GGI_AUTO) || (cap_depth > maxdepth))		\
-	cap_depth = maxdepth;
-
-
-		GA_CHECK_CAP_2D(handle, cap,
-				GA_CHECK_CAP_AUTO, GA_CHECK_SPRITE,
-				rc, sprite_cursor_exit, sprite_cursor_err);
-
-#undef GA_CHECK_CAP_AUTO
 #undef GA_CHECK_SPRITE
+
+		if (rc < GALLOC_OK) goto sprite_cursor_err;
+		goto sprite_cursor_exit;
+
 
 
 
