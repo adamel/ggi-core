@@ -91,6 +91,10 @@ static int _GGI_xf86dga_getbpp(ggidga_priv *priv)
 	return bits_per_pixel;
 }
 
+/* X was designed before C++ ... */
+#if defined(__cplusplus) || defined(c_plusplus)
+#define private		c_private
+#endif
 
 static int do_cleanup(ggi_visual *vis)
 {

@@ -77,7 +77,7 @@ typedef struct {
 
 
 typedef union {
-	color_truepriv true;
+	color_truepriv truecol;
 	color_palpriv  pal;
 	color_greypriv grey;
 } color_priv;

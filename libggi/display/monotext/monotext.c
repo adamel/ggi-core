@@ -105,7 +105,7 @@ static inline int sum_of_squared_diffs(uint8 *ta, uint8 *tb,
 	return result;
 }
 
-static int find_closest_char(uint8 *template, ggi_coord accuracy)
+static int find_closest_char(uint8 *templ, ggi_coord accuracy)
 {
 	int a, val;
 
@@ -114,7 +114,7 @@ static int find_closest_char(uint8 *template, ggi_coord accuracy)
 
 	for (a=32; a <= 126; a++) {
 
-		val = sum_of_squared_diffs(template, 
+		val = sum_of_squared_diffs(templ, 
 				& ascii_template[(a-32)*16], accuracy);
 
 		if (val < min_result) {
@@ -144,77 +144,77 @@ static void setup_rgb2grey_table(uint8 *map)
 
 static void calc_accuracy_1x1(int index, ggi_coord acc)
 {
-	uint8 template[16];
+	uint8 templ[16];
 
-	template[0] = index;
+	templ[0] = index;
 
-	greyblock_to_ascii[index] = find_closest_char(template, acc);
+	greyblock_to_ascii[index] = find_closest_char(templ, acc);
 }
 
 static void calc_accuracy_1x2(int index, ggi_coord acc)
 {
-	uint8 template[16];
+	uint8 templ[16];
 
-	template[0] = index >> 8;
-	template[1] = index & 0xff;
+	templ[0] = index >> 8;
+	templ[1] = index & 0xff;
 
-	greyblock_to_ascii[index] = find_closest_char(template, acc);
+	greyblock_to_ascii[index] = find_closest_char(templ, acc);
 }
 
 static void calc_accuracy_2x2(int index, ggi_coord acc)
 {
-	uint8 template[16];
+	uint8 templ[16];
 
-	template[0] = ((index >> 12) & 0xf) * 255 / 15;
-	template[1] = ((index >>  8) & 0xf) * 255 / 15;
-	template[2] = ((index >>  4) & 0xf) * 255 / 15;
-	template[3] = ((index      ) & 0xf) * 255 / 15;
+	templ[0] = ((index >> 12) & 0xf) * 255 / 15;
+	templ[1] = ((index >>  8) & 0xf) * 255 / 15;
+	templ[2] = ((index >>  4) & 0xf) * 255 / 15;
+	templ[3] = ((index      ) & 0xf) * 255 / 15;
 
-	greyblock_to_ascii[index] = find_closest_char(template, acc);
+	greyblock_to_ascii[index] = find_closest_char(templ, acc);
 }
 
 static void calc_accuracy_2x4(int index, ggi_coord acc)
 {
-	uint8 template[16];
+	uint8 templ[16];
 
-	template[0] = ((index >> 14) & 0x3) * 255 / 3;
-	template[1] = ((index >> 12) & 0x3) * 255 / 3;
-	template[2] = ((index >> 10) & 0x3) * 255 / 3;
-	template[3] = ((index >>  8) & 0x3) * 255 / 3;
+	templ[0] = ((index >> 14) & 0x3) * 255 / 3;
+	templ[1] = ((index >> 12) & 0x3) * 255 / 3;
+	templ[2] = ((index >> 10) & 0x3) * 255 / 3;
+	templ[3] = ((index >>  8) & 0x3) * 255 / 3;
 
-	template[4] = ((index >>  6) & 0x3) * 255 / 3;
-	template[5] = ((index >>  4) & 0x3) * 255 / 3;
-	template[6] = ((index >>  2) & 0x3) * 255 / 3;
-	template[7] = ((index      ) & 0x3) * 255 / 3;
+	templ[4] = ((index >>  6) & 0x3) * 255 / 3;
+	templ[5] = ((index >>  4) & 0x3) * 255 / 3;
+	templ[6] = ((index >>  2) & 0x3) * 255 / 3;
+	templ[7] = ((index      ) & 0x3) * 255 / 3;
 
-	greyblock_to_ascii[index] = find_closest_char(template, acc);
+	greyblock_to_ascii[index] = find_closest_char(templ, acc);
 }
 
 static void calc_accuracy_4x4(int index, ggi_coord acc)
 {
-	uint8 template[16];
+	uint8 templ[16];
 
-	template[ 0] = (index & 0x8000) ? 255 : 0;
-	template[ 1] = (index & 0x4000) ? 255 : 0;
-	template[ 2] = (index & 0x2000) ? 255 : 0;
-	template[ 3] = (index & 0x1000) ? 255 : 0;
+	templ[ 0] = (index & 0x8000) ? 255 : 0;
+	templ[ 1] = (index & 0x4000) ? 255 : 0;
+	templ[ 2] = (index & 0x2000) ? 255 : 0;
+	templ[ 3] = (index & 0x1000) ? 255 : 0;
 
-	template[ 4] = (index & 0x0800) ? 255 : 0;
-	template[ 5] = (index & 0x0400) ? 255 : 0;
-	template[ 6] = (index & 0x0200) ? 255 : 0;
-	template[ 7] = (index & 0x0100) ? 255 : 0;
+	templ[ 4] = (index & 0x0800) ? 255 : 0;
+	templ[ 5] = (index & 0x0400) ? 255 : 0;
+	templ[ 6] = (index & 0x0200) ? 255 : 0;
+	templ[ 7] = (index & 0x0100) ? 255 : 0;
 
-	template[ 8] = (index & 0x0080) ? 255 : 0;
-	template[ 9] = (index & 0x0040) ? 255 : 0;
-	template[10] = (index & 0x0020) ? 255 : 0;
-	template[11] = (index & 0x0010) ? 255 : 0;
+	templ[ 8] = (index & 0x0080) ? 255 : 0;
+	templ[ 9] = (index & 0x0040) ? 255 : 0;
+	templ[10] = (index & 0x0020) ? 255 : 0;
+	templ[11] = (index & 0x0010) ? 255 : 0;
 
-	template[12] = (index & 0x0008) ? 255 : 0;
-	template[13] = (index & 0x0004) ? 255 : 0;
-	template[14] = (index & 0x0002) ? 255 : 0;
-	template[15] = (index & 0x0001) ? 255 : 0;
+	templ[12] = (index & 0x0008) ? 255 : 0;
+	templ[13] = (index & 0x0004) ? 255 : 0;
+	templ[14] = (index & 0x0002) ? 255 : 0;
+	templ[15] = (index & 0x0001) ? 255 : 0;
 
-	greyblock_to_ascii[index] = find_closest_char(template, acc);
+	greyblock_to_ascii[index] = find_closest_char(templ, acc);
 }
 
 static void blitter_1x1(MonotextHook *mt, void *dest, void *src, int w)

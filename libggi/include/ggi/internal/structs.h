@@ -31,7 +31,6 @@
 #define _GGI_INTERNAL_STRUCTS_H
 
 struct ggi_visual;
-struct ggi_directbuffer;
 struct ggi_resource;
 typedef struct ggi_visual *ggi_visual_t;
 typedef struct ggi_dlhandle *ggi_lib_id;

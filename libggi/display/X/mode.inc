@@ -117,6 +117,12 @@ static int _GGIgetbpp(ggi_x_priv *priv)
 	return bits_per_pixel;
 }
 
+
+/* X was designed before C++ ... */
+#if defined(__cplusplus) || defined(c_plusplus)
+#define class  c_class
+#endif
+
 static int _GGIbasiccheck(ggi_visual *vis, ggi_mode *tm, XVisualInfo *vinfo)
 {
 	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
