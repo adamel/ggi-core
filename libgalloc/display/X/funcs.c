@@ -318,7 +318,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		/* Increase usage-counter */
 		handle->res_count++;
 		handle->vis = vis;
-		handle->res_state |= GA_STATE_NORESET;
+		ggiGAFlagActive(handle);
 	}	/* if */
 
 	return rc;

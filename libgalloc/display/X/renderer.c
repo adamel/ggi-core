@@ -97,6 +97,7 @@ int check_renderer_tank(ggi_visual_t vis,
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_RENDERER_DONTCARE & GA_RT_SUBTYPE_MASK):
+
 		/* Not specified enough, what the user want to do.
 		 */
 		rc = GALLOC_ESPECIFY;
@@ -121,7 +122,6 @@ int check_renderer_tank(ggi_visual_t vis,
 		/* Set coordbase */
 		handle->cb = (GA_COORDBASE_UNIT & GA_FLAG_UNIT_MASK);
 		handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
-
 
                 /* Get maximum size the resource can have
                  */
@@ -174,14 +174,6 @@ int check_renderer_tank(ggi_visual_t vis,
 		}	/* if */
 #endif
 
-#define GA_CHECK_RENDERER(exit, error)
-
-
-		GA_CHECK_RENDERER(renderer_drawops_exit, renderer_drawops_err);
-
-#undef GA_CHECK_RENDERER
-
-		if (rc < GALLOC_OK) goto renderer_drawops_err;
 		goto renderer_drawops_exit;
 
 
@@ -195,6 +187,8 @@ renderer_drawops_exit:
 
 renderer_drawops_err:
 		goto err0;
+
+
 
 	}	/* switch */
 
@@ -302,13 +296,15 @@ int set_renderer_tank(ggi_visual_t vis,
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_RENDERER_DONTCARE & GA_RT_SUBTYPE_MASK):
-		rc = GALLOC_EUNAVAILABLE;
+
+		/* don't know, what you exactly want */
+		rc = GALLOC_ESPECIFY;
 		break;
 
 	case (GA_RT_RENDERER_DRAWOPS & GA_RT_SUBTYPE_MASK):
 
-		/* not implemented */
-		rc = GALLOC_EFAILED;
+		/* basic renderers are always available */
+		rc = GALLOC_OK;
 		break;
 
 	}	/* switch */
