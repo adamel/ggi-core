@@ -37,17 +37,10 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	TeleHook *th;
 
-	int display_num=0;
+	int err;
 
 	
 	LIBGGI_FD(vis)=-1;
-
-	if (args) {
-
-		/* !!! FIXME: need to parse a HOST address */
-		
-		sscanf(args, "%d", &display_num);
-	}
 
 	LIBGGI_PRIVATE(vis) = th = _ggi_malloc(sizeof(TeleHook));
 
@@ -69,7 +62,13 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	fprintf(stderr, "Connecting to the TeleServer...\n");
 
-	if (tclient_open(th->client, display_num) < 0) {
+	if (args) {
+		err = tclient_open(th->client, args);
+	} else {
+		err = tclient_open(th->client, "inet:127.0.0.1:27780");
+	}
+
+	if (err < 0) {
 		free(vis->gc);
 		free(th->client);
 		free(th);
