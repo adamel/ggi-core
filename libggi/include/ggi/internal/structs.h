@@ -89,6 +89,9 @@ typedef struct ggi_gammastate
 	/* maxwrite_* == -1 means only factors usable.  */
 	int		maxwrite_r, maxwrite_g, maxwrite_b;
 	int		maxread_r, maxread_g, maxread_b;
+
+	int start;	/* first index in .map */
+	int len;	/* number of map fields */
 } ggi_gammastate;
 
 /* Resource structure */
