@@ -1,0 +1,62 @@
+NEWS - list of user-visible changes between releases of LibGGI
+
+New in 2.0beta2: 1999-04-01;
+* Portability fixes for non-Linux platforms.
+* Lots of bugfixes.
+* Optimizations of the linear-* drawing libraries - now software drawing,
+  ggiCrossBlit() and ggiPutBox() is much faster.
+* Linux VT-switching now works with pthreads.
+* New environment variable GGI_NEWVT which will cause Linux-console based
+  targets to open a new VT instead of running on the current one.
+* API for requesting Linux-console based targets not to halt when switching
+  to another VT.
+* Documentaion updates.
+* New API functions ggiSetColorfulPalette(), ggiFlushRegion(),
+  ggiResourceAcquire(), ggiResourceRelease(), ggiResourceMustAcquire(),
+  ggiResourceFastAcquire(), ggiResourceFastRelease(), ggiEventsQueued(),
+  ggiEventSend() and ggiEventSelect().
+* ggiGetSelectFdSet() removed.
+* The config file is now stored in /usr/local/etc/ggi by default.
+* Support for setting the mansync framerate.
+* New configure option --with-uninst-gii, which makes it possible to
+  build LibGGI against an uninstalled copy of LibGII.
+* All targets should now be compatible with Linux devfs systems.
+* Support for targets using asynchronous acceleration.
+* Big improvements in the event handling code, see the LibGII docs and NEWS
+  file for info.
+
+* stars-demo
+  - Demonstrate how to runtime switch between X and DGA targets with help
+    from the application.
+* cube3d-demo
+  - New demo which lets you run one to six arbitrary LibGGI applications
+    on a rotating, zoomable, cube, which is displayed on any LibGGI target.
+
+* X-target
+  - Handle expose events internally.
+* X/Xlib-targets
+  - Much improved system for matching LibGGI graphtypes with X-visual types.
+  - Support for StaticColor X-visuals.
+  - Support for running in an already existing window or in the root window.
+  - Don't close and reopen the window when changing modes.
+* DGA-target
+  - Use our own client-side implementation of XFree86DGA to get better
+    stability and support for optionally mapping the video memory from
+    a framebuffer device (= no root privs required for DGA).
+  - Support for acceleration on X servers supporting DGA 1.1.
+* fbdev-target
+  - Fixed fatal bug which would cause segfault when stride != virtual x.
+* glide-target
+  - Improved GGI_AUTO handling, support for more resolutions.
+  - Support for more than one 3DFX card.
+  - Restrained refreshrates so you doesn't damage your monitor.
+* svgalib-target
+  - 32-bit modes should now work
+  - "return key causes quit" problem fixed.
+* vcsa-target
+  - Much improved color mapping algorithm.
+  - "-shade" option added, and made shading NOT be the default since it
+     screws up the colormapping for normal text.
+* file-target
+  - Support for saving movies of running GGI applications.
+
