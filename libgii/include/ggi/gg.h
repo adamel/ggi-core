@@ -135,7 +135,7 @@ typedef struct gg_option
 	char result[MAX_OPTION_RESULT];
 } gg_option;
 
-char *ggParseOptions(char *str, gg_option *optlist, int count);
+char *ggParseOptions(const char *str, gg_option *optlist, int count);
 
 
 /*

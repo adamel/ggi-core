@@ -172,7 +172,7 @@ char *ggParseTarget(const char *str, char *target, int max)
 ******************************************************************************
 
    char *
-   ggParseOptions(char *str, gg_option *optlist, int count);
+   ggParseOptions(const char *str, gg_option *optlist, int count);
 
  	Parses the target options out of the argument string.  Each
  	option begins with a '-' characters, and can be given a value
@@ -201,17 +201,18 @@ char *ggParseTarget(const char *str, char *target, int max)
 
 #define TERMINATOR(c)  (((c) == '\0') || isspace((int)c) || ((c) == ':'))
 
-static char *ggParseOptionValue(char *str, char *buf)
+static inline const char *
+ggParseOptionValue(const char *str, char *buf)
 {
 	int len = 0;
 	int quote_c = 0;
 
-	if ((*str != 0) && (strchr(QUOTE_CHARS, *str) != NULL)) {
+	if ((*str != '\0') && (strchr(QUOTE_CHARS, *str) != NULL)) {
 		/* get quote character */
 		quote_c = *str++;
 	}
 
-	for (; *str != 0; str++) {
+	for (; *str != '\0'; str++) {
 
 		if (quote_c) {
 			if (*str == quote_c) {
@@ -224,21 +225,21 @@ static char *ggParseOptionValue(char *str, char *buf)
 			}
 		}
 
-		if ((*str == '\\') && (str[1] != 0)) {
+		if ((*str == '\\') && (str[1] != '\0')) {
 			/* handle escapes */
 			str++;
 		}
 
-		if (len < MAX_OPTION_RESULT-1) { 
+		if (len < MAX_OPTION_RESULT-1) {
 			buf[len++] = *str;
 		}
 	}
 
-	buf[len] = 0;
+	buf[len] = '\0';
 	return str;
 }
 
-char *ggParseOptions(char *str, gg_option *optlist, int count)
+char *ggParseOptions(const char *str, gg_option *optlist, int count)
 {
 	char name[MAX_OPTION_NAME]; int len;
 
@@ -314,5 +315,5 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 			str++;
 	}
 
-	return str;
+	return (char *)str;
 }
