@@ -329,7 +329,7 @@ int ggiGASetTag(ggiGA_resource_handle handle, int tag)
 	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
 	LIB_ASSERT(tag >= 0);
 
-	handle->res_state |= tag;
+	handle->res_state |= (tag & GA_STATE_TAG_MASK);
 	return GALLOC_OK;
 }	/* ggiGASetTag */
 
