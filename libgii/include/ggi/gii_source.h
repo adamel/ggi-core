@@ -44,6 +44,7 @@ typedef struct gii_input {
 	struct gii_ev_queue_set	*queue;
 
 	gii_event_mask		(*GIIeventpoll)(struct gii_input *vis);
+	int			(*GIIsendevent)(struct gii_input *vis, gii_event *event);
 	int			(*GIIseteventmask)(struct gii_input *vis, gii_event_mask evm);
 	gii_event_mask		(*GIIgeteventmask)(struct gii_input *vis);
 	int			(*GIIgetselectfdset)(struct gii_input *vis, fd_set *readfds);

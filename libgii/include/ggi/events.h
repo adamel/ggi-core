@@ -153,6 +153,7 @@ typedef enum gii_modifier_keys {
 
 
 #define EV_ORIGIN_NONE		0x00000000	/* Anonymous */
+#define EV_ORIGIN_SENDEVENT	0x80000000	/* Event was due to SendEvent call */
 #define EV_ORIGIN(stackid)	(stackid)	/* Otherwise, it's a stackid */
 				
 #define EV_TARGET_NONE		0x00000000	/* Ignore this event */

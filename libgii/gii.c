@@ -48,6 +48,7 @@
 #define GII_COMPATIBLE_MASK	0xffffff00
 
 #include <ggi/internal/gii.h>
+#include <ggi/errno.h>
 
 #include "input/common/parse-source.inc"
 
@@ -330,6 +331,7 @@ struct gii_input	*_giiInputAlloc(void)
 	FD_ZERO(&(ret->fdset));
 
 	ret->GIIeventpoll=NULL;
+	ret->GIIsendevent=NULL;
 	ret->GIIseteventmask=_GIIstdseteventmask;
 	ret->GIIgeteventmask=_GIIstdgeteventmask;
 	ret->GIIgetselectfdset=_GIIstdgetselectfd;
@@ -357,6 +359,7 @@ struct gii_input *    giiOpen(const char *input,...)
 	/* I don't think we will wrap around - will we ? */
 	giiorigincount+=0x100;	/* Start at next boundary */
 	giiorigincount&=~0x0ff;
+	giiorigincount&=~EV_ORIGIN_SENDEVENT;
 
 	if (NULL==(ret=_giiInputAlloc())) return ret;
 
@@ -685,3 +688,20 @@ gii_event_mask giiGetEventMask(struct gii_input *inp)
 	return mask;
 }
 
+int		giiSendEvent(struct gii_input *inp, gii_event *event)
+{
+	struct gii_input *curr;
+
+	if (!(curr=inp)) return GGI_ENODEV;
+	event->any.origin|=EV_ORIGIN_SENDEVENT;
+	do {
+		/* Notify all clients that care */
+		if (curr->GIIsendevent)
+		{
+			inp->GIIsendevent(curr,event);
+		}
+		curr=curr->next;
+
+	} while(curr!=inp);	/* looped through once. */
+	return _giiEvQueueAdd(inp,event);
+}
