@@ -79,7 +79,13 @@ m2164w_idleaccel(ggi_visual *vis)
 static int do_cleanup(ggi_visual *vis)
 {
 	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
-	struct m2164w_priv *priv = M2164W_PRIV(vis);
+	struct m2164w_priv *priv = NULL;
+
+	GGIDPRINT_MISC("mga-2164w: Starting cleanup\n");
+
+	if (fbdevpriv != NULL) {
+		priv = M2164W_PRIV(vis);
+	}
 
 	/* We may be called more than once due to the LibGG cleanup stuff */
 	if (priv == NULL) return 0;
