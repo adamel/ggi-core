@@ -470,6 +470,7 @@ struct gii_input *_giiInputAlloc(void)
 	ret->mutex = NULL;
 	ret->next = ret->prev = ret;	/* Ring structure ... self<->self */
 	ret->dlhand = NULL;
+	ret->filters = NULL;
 
 	ret->origin = _gii_origin_count++;
 
@@ -736,8 +737,14 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 	 
 	GIIDPRINT_EVENTS("giiJoinInputs(%p, %p) called\n", inp, inp2);
 
-	if (!inp)  return inp2;
-	if (!inp2) return inp;
+	if (!inp) {
+		if (inp2) _giiUpdateCache(inp2);
+		return inp2;
+	}
+	if (!inp2) {
+		if (inp) _giiUpdateCache(inp);
+		return inp;
+	}
 	
 	/* Catch weird case */
 	if (inp == inp2) return inp;

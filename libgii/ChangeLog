@@ -1,3 +1,9 @@
+1999-02-24 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/gii.c:
+	Initialize ret->filters to NULL in _giiInputAlloc().
+	Update the cache when calling giiJoinInputs() with one arg == NULL.
+
 1999-02-23 Andrew Apted [andrew@ggi-project.org]
 
 	* input/file/input.c
