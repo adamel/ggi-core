@@ -497,6 +497,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	if (ggiGAIsCAP(rescurrent)) goto cleanup;
 
 
+	printf("%s:%s:%i: Check-Point A\n", DEBUG_INFO);
+
 	/* Decrease usage-counter */
 	rescurrent->res_count--;
 	if (rescurrent->res_count < 0) {
@@ -506,10 +508,11 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	/* Don't release if something is still using this. */
 	if (rescurrent->res_count) {
-		rc = GALLOC_EFAILED;
+		rc = GALLOC_OK;
 		goto install;
 	}	/* if */
 
+	printf("%s:%s:%i: Check-Point B\n", DEBUG_INFO);
 
 	/* If shared... */
 	if (ggiGAIsShared(rescurrent)) {
@@ -525,6 +528,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	}	/* if */
 
 
+	printf("%s:%s:%i: Check-Point C\n", DEBUG_INFO);
+
 	if (rescurrent->res_state & GA_STATE_TAG_MASK) {
 
 
@@ -532,6 +537,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 		 * to share it with other handles or resources
 		 * of various types.
 		 */ 
+
+		printf("%s:%s:%i: Check-Point D1\n", DEBUG_INFO);
 
 
 		/* If we release a compound head, then we release it together
@@ -549,6 +556,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			 * resources, too.
 			 */
 
+			printf("%s:%s:%i: Check-Point D11\n", DEBUG_INFO);
+
 			LIB_ASSERT(ggiGAIsCompoundHead(rescurrent));
 
 			restmp = rescurrent;
@@ -593,8 +602,15 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 				reqtmp = reqnext;
 				restmp = resnext;
 			}	/* while */
+
+			printf("%s:%s:%i: Check-Point D12\n", DEBUG_INFO);
+
 		} else {
+			printf("%s:%s:%i: Check-Point D2\n", DEBUG_INFO);
+
 			if (ggiGAIsLastTag(reslist, rescurrent)) {
+				printf("%s:%s:%i: Check-Point D3\n", DEBUG_INFO);
+
 				rc = release(vis, rescurrent);
 				LIB_ASSERT(rc == GALLOC_OK);
 			}	/* if */
@@ -604,6 +620,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 		goto install;
 	} else {
 
+
+		printf("%s:%s:%i: Check-Point E\n", DEBUG_INFO);
 
 		/* If we release a compound head, then we release it together
 		 * with all attached seeaboves (and CAPs).
@@ -617,6 +635,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 			LIB_ASSERT(ggiGAIsCompoundHead(rescurrent));
 
+			printf("%s:%s:%i: Check-Point E1\n", DEBUG_INFO);
+
 			restmp = rescurrent;
 			reqtmp = ggiGAHandle(
 					LIBGGI_GALLOCEXT(vis)->current_reslist,
@@ -625,6 +645,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			/* Now we allow the target to release internal state. */
 			rc = release(vis, rescurrent);
 			LIB_ASSERT(rc == GALLOC_OK);
+
+			printf("%s:%s:%i: Check-Point E2\n", DEBUG_INFO);
 
 			/* Remove CAP, if present */
 			if (ggiGAIsCAP(rescurrent->next)) {
@@ -639,6 +661,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 				restmp = resnext;
 				reqtmp = reqnext;
 			}	/* if */
+
+			printf("%s:%s:%i: Check-Point E3\n", DEBUG_INFO);
 
 			restmp = restmp->next;
 			reqtmp = reqtmp->next;
@@ -660,21 +684,27 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 				restmp = resnext;
 			}	/* while */
 		} else {
+			printf("%s:%s:%i: Check-Point E4\n", DEBUG_INFO);
+
 			rc = release(vis, rescurrent);
 			LIB_ASSERT(rc == GALLOC_OK);
 		}	/* if */
 	}	/* if */
 
+	printf("%s:%s:%i: Check-Point F\n", DEBUG_INFO);
 
 	if (rc != GALLOC_OK) {
 		rc = GALLOC_EFAILED;
 		goto cleanup;
 	}	/* if */
 
+	printf("%s:%s:%i: Check-Point G\n", DEBUG_INFO);
 
 
 	if ((reslast == NULL) || (reqlast == NULL) ) {
 		LIB_ASSERT((reslast == NULL) && (reqlast == NULL));
+
+		printf("%s:%s:%i: Check-Point H1\n", DEBUG_INFO);
 
 		/* This is the list head. */
 		reqlist = reqlist->next;
@@ -682,34 +712,54 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 		/* Remove cap if present. */
 		if (ggiGAIsCAP(reqlist)) {
+			printf("%s:%s:%i: Check-Point H2\n", DEBUG_INFO);
+
 			LIB_ASSERT(reslist != NULL);
 			LIB_ASSERT(ggiGAIsCAP(reslist));
 			reqlist = reqlist->next;
 			reslist = reslist->next;
 		}	/* if */
 
+		printf("%s:%s:%i: Check-Point H3\n", DEBUG_INFO);
 
 	} else {
-		if (rescurrent->next == NULL) goto install;
+		printf("%s:%s:%i: Check-Point H4\n", DEBUG_INFO);
+
+		if (rescurrent->next == NULL) {
+			LIB_ASSERT(reqcurrent->next == NULL);
+
+			ggiGARemove(&reqlist, &reqcurrent);
+			ggiGARemove(&reslist, &rescurrent);
+
+			goto install;
+		}	/* if */
+
+		printf("%s:%s:%i: Check-Point H5\n", DEBUG_INFO);
 
 		/* All GA_RT_FRAMES are kept, since in order to
 		 * change the mode you need to set() anyway.
 		 */
 		if (ggiGA_TYPE(rescurrent->next) == GA_RT_FRAME) goto install;
 
+		printf("%s:%s:%i: Check-Point H6\n", DEBUG_INFO);
+
 		reqlast->next = reqcurrent->next;
 		reslast->next = rescurrent->next;
 
 		/* Remove cap if present. */
 		if (ggiGAIsCAP(reqlist->next)) {
+			printf("%s:%s:%i: Check-Point H7\n", DEBUG_INFO);
 			LIB_ASSERT(reslast->next != NULL);
 			LIB_ASSERT(ggiGAIsCAP(reslast->next));
 			reqlast->next = reqlast->next->next;
 			reslast->next = reslast->next->next;
 		}	/* if */
 
+		printf("%s:%s:%i: Check-Point H8\n", DEBUG_INFO);
 	}	/* if */
 
+
+	printf("%s:%s:%i: Check-Point I\n", DEBUG_INFO);
 
 	reqcurrent->next = NULL; ggiGAEmptyList(&reqcurrent);
 	rescurrent->next = NULL; ggiGAEmptyList(&rescurrent);
@@ -717,6 +767,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 
  install:
+	printf("%s:%s:%i: Check-Point INSTALL\n", DEBUG_INFO);
 	LIB_ASSERT(rc == GALLOC_OK);
 	rc = ggiGAEmptyList(&(LIBGGI_GALLOCEXT(vis)->current_reslist));
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -724,11 +775,14 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	rc = ggiGACopyList(reslist,
 			   &(LIBGGI_GALLOCEXT(vis)->current_reslist));
 	LIB_ASSERT(rc == GALLOC_OK);
+	printf("%s:%s:%i: Check-Point INSTALL2\n", DEBUG_INFO);
 	return rc;
 
  cleanup:
+	printf("%s:%s:%i: Check-Point CLEANUP\n", DEBUG_INFO);
 	LIB_ASSERT(rc == GALLOC_OK);
 	ggiGAEmptyList(&reslist);
+	printf("%s:%s:%i: Check-Point CLEANUP2\n", DEBUG_INFO);
 	return rc;
 
 }	/* ggiGARelease_template */
