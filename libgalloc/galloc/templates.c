@@ -626,7 +626,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 			ggi_mode mode;
 
 			GALLOCDPRINT("Adding implicite GA_RT_FRAME\n");
-		
+
 			/* This is where the mode resource magically appears */
 			rc = ggiGetMode(vis, &mode);
 			LIB_ASSERT(rc == GALLOC_OK);
@@ -691,7 +691,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 #define CALLBACK_REQ(_cbflag) do_callback(vis, reqlist, _cbflag, \
 tmp2, compound, taghead, tmp2->master, state, privstate)
 
-#define CALLBACK_HAS(_cbflag) do_callback(vis, reqlist, _cbflag, \
+#define CALLBACK_HAS(_cbflag) do_callback(vis, haslist, _cbflag, \
 tmp1, compound, taghead, tmp2, state, privstate)
 
 	tmp1 = reqlist;
@@ -807,7 +807,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			if (ggiGAIsCap(tmp2)) tmp2 = tmp2->next;
 		}	/* while */
 
-		if (tmp2 == NULL) { /* No match */
+		if (tmp2 == NULL) {	/* No match */
 			if (at_farthest == 1) ggiGACopyList(reqlist, &reslist);
 			if (rc & 2) {
 				if (at_farthest) {
@@ -1067,7 +1067,8 @@ int ggiGASet_template(ggi_visual_t vis,
 		rc = (do_callback(vis, resultlist, GA_CB_SET,
 				  tmp, compound, taghead,
 				  tmp->master, state, privstate));
-		LIB_ASSERT(rc == GALLOC_OK);
+		GALLOCDPRINT("%s:%s:%d: do_callback() failed with rc = %i\n",
+				DEBUG_INFO, rc);
 		if (rc != GALLOC_OK) {
 			ggiGAFlagFailed(tmp);
 			break;
@@ -1101,7 +1102,6 @@ setact:
 		free(foo);
 	} while (0);
 
-
 	/* Clean up the result list for use by the caller, by removing parsed 
 	 * state and master links which they have no business touching.
 	 */
@@ -1120,7 +1120,7 @@ setact:
 		tmp = tmp->next;
 	}	/* while */
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	GALLOCDPRINT("%s:%s:%d: rc = %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) {
 		goto err0;
 	}	/* if */
