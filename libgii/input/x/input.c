@@ -25,14 +25,15 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
-#include <string.h>
-#include <X11/Xlib.h>
-
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include "xev.h"
+
+#include <stdlib.h>
+#include <string.h>
+#include <X11/Xlib.h>
+#include <ctype.h>
 
 enum {
 	X_DEV_KEY=0,
