@@ -31,6 +31,8 @@
 #include <ggi/events.h>
 #include <ggi/internal/gii_debug.h>
 
+#define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
+
 #define GII_QUEUE_SIZE      8192
 #define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - sizeof(ggi_event) - 1)
 

@@ -61,7 +61,7 @@ ggi_event_mask GII_stdin_poll(struct gii_input *inp)
 	return 0;
 }
 
-int GGIdlinit(gii_input *inp,const char *args)
+int GIIdlinit(gii_input *inp,const char *args)
 {
 	DPRINT_MISC("input-stdin starting.\n");
 

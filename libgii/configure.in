@@ -41,4 +41,5 @@ AC_OUTPUT([
 Makefile
 input/Makefile
 input/stdin/Makefile
+demos/Makefile
 ])
