@@ -37,84 +37,92 @@
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct genkgi_priv *priv;
-	int fd_gc;
-	int fd_kgicommand;
-	
-	fd_gc = open("/proc/kgi/gc", O_RDWR);
-	if (fd_gc == -1)
-	{
-		return GGI_DL_ERROR;
-	}
-	
-	fd_kgicommand = open("/proc/kgi/kgicommand", O_RDWR);
-	if (fd_kgicommand == -1)
-	{
-		return GGI_DL_ERROR;
-	}
-	
+	unsigned long gc_offset = 0;
+
 	priv = malloc(sizeof(struct genkgi_priv));
 	if (priv == NULL) {
 		return GGI_DL_ERROR;
 	}
 
-	if ((priv->mapped_gc = (ggi_gc *) mmap(NULL, getpagesize(), PROT_READ | PROT_WRITE, MAP_SHARED, fd_gc, 0))
-	    == MAP_FAILED) {
-		free(priv);
-		return GGI_DL_ERROR;
-	}
-
-	GGIDPRINT_MISC("gengki: Mapped GC at %p\n", priv->mapped_gc);
-	
+	priv->mapped_gc = NULL;
+	priv->gc_size = getpagesize();
+	priv->close_gc = 1;
+	priv->mapped_kgicommand = NULL;
+	priv->fd_kgicommand = -1;
 	/* FIXME: Need to handle this more intelligently */
 	priv->kgicommand_buffersize = getpagesize() * 1024;
-	
-	if ((priv->mapped_kgicommand = mmap(NULL, priv->kgicommand_buffersize, PROT_READ | PROT_WRITE, MAP_SHARED, fd_kgicommand, 0))
-	    == MAP_FAILED) {
-		free(priv);
+
+	GENKGI_PRIV(vis) = priv;
+
+	priv->fd_gc = open("/proc/kgi/gc", O_RDWR);
+	if (priv->fd_gc < 0) {
+		priv->fd_gc = LIBGGI_FD(vis);
+		priv->close_gc = 0;
+		gc_offset = MMAP_TYPE_GC;
+	}
+
+	priv->mapped_gc = (ggi_gc *) mmap(NULL, priv->gc_size,
+					  PROT_READ | PROT_WRITE,
+					  MAP_SHARED, priv->fd_gc,
+					  gc_offset);
+	if (priv->mapped_gc == MAP_FAILED) {
+		GGIdlcleanup(vis);
 		return GGI_DL_ERROR;
 	}
+	GGIDPRINT_MISC("gengki: Mapped GC at %p\n", priv->mapped_gc);
 	
-	priv->kgicommand_ptr = priv->mapped_kgicommand;
+	priv->fd_kgicommand = open("/proc/kgi/kgicommand", O_RDWR);
+	if (priv->fd_kgicommand >= 0 &&
+	    (priv->mapped_kgicommand = mmap(NULL, priv->kgicommand_buffersize,
+					   PROT_READ | PROT_WRITE, MAP_SHARED,
+					   priv->fd_kgicommand, 0))
+	    != MAP_FAILED) {
+		priv->kgicommand_ptr = priv->mapped_kgicommand;
+		GGIDPRINT_MISC("gengki: Mapped kgicommand pingpong FIFO at %p\n", 
+			       priv->mapped_kgicommand);
+	}
 
-	GGIDPRINT_MISC("gengki: Mapped kgicommand pingpong FIFO at %p\n", 
-		       priv->mapped_kgicommand);
-	
-	priv->fd_gc = fd_gc;
-	priv->fd_kgicommand = fd_kgicommand;
-	
 	LIBGGI_GC(vis) = priv->mapped_gc;
-	
+
 	priv->drawline = vis->opdraw->drawline;
 	priv->drawbox = vis->opdraw->drawbox;
 	priv->copybox = vis->opdraw->copybox;
 	priv->fillscreen = vis->opdraw->fillscreen;
 
-	GENKGI_PRIV(vis) = priv;
-	
 	vis->opdraw->drawline = GGI_genkgi_drawline;
 	vis->opdraw->drawbox = GGI_genkgi_drawbox;
 	vis->opdraw->copybox = GGI_genkgi_copybox;
 	vis->opdraw->fillscreen = GGI_genkgi_fillscreen;
-	
-//	vis->opdisplay->flush = GGI_genkgi_flush;
 
-//	return GGI_DL_OPDRAW | GGI_DL_OPDISPLAY;
 	return GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	munmap((void*) GENKGI_PRIV(vis)->mapped_gc, 4096);
+	struct genkgi_priv *priv;
 
-	GGIDPRINT_MISC("gengki: Unmapped GC\n");
-	
-	munmap((void*) GENKGI_PRIV(vis)->mapped_kgicommand, GENKGI_PRIV(vis)->kgicommand_buffersize);
+	priv = GENKGI_PRIV(vis);
 
-	GGIDPRINT_MISC("gengki: Unmapped kgicommand\n");
-	
-	free(GENKGI_PRIV(vis));
+	if (priv->mapped_kgicommand) {
+		munmap((void*) priv->mapped_kgicommand,
+		       priv->kgicommand_buffersize);
+		GGIDPRINT_MISC("gengki: Unmapped kgicommand\n");
+	}
+	if (priv->fd_kgicommand >= 0) {
+		close(priv->fd_kgicommand);
+	}
+
+	if (priv->mapped_gc) {
+		munmap((void*) priv->mapped_gc, priv->gc_size);
+		GGIDPRINT_MISC("gengki: Unmapped GC\n");
+	}
+	if (priv->close_gc) {
+		close(priv->fd_gc);
+	}
+
+	free(priv);
 	GENKGI_PRIV(vis) = NULL;
-                
+
 	return 0;
 }
 		

@@ -41,15 +41,17 @@
 
 struct genkgi_priv {
 	ggi_gc *mapped_gc;
-	char *mapped_kgicommand;
+	unsigned int gc_size;
 	ggifunc_drawline   *drawline;
 	ggifunc_drawbox    *drawbox;
 	ggifunc_copybox    *copybox;
 	ggifunc_fillscreen *fillscreen;
 	int fd_gc;
+	int close_gc;
 	int fd_kgicommand;
-	char *kgicommand_ptr;
-	int kgicommand_buffersize;
+	uint8 *mapped_kgicommand;
+	uint8 *kgicommand_ptr;
+	unsigned int kgicommand_buffersize;
 };
 
 #define GENKGI_PRIV(vis) ((struct genkgi_priv*)FBDEV_PRIV(vis)->accelpriv)
