@@ -460,7 +460,7 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 #ifdef HAVE_SNPRINTF
 		snprintf(fname, 2048, "%s%s", dirname, appendstr);
 #else
-		snprintf(fname, "%s%s", dirname, appendstr);
+		sprintf(fname, "%s%s", dirname, appendstr);
 #endif
 		if (fmouse_doload(fname,priv)
 		    == 0) {
