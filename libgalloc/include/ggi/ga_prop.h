@@ -428,11 +428,11 @@ enum ggiGA_resource_state {
  */
 
 enum ggiGA_coord_base {
-	/* all coordinates are given in dots */
-	GA_COORD_BASE_DOTS = 0,	
-
 	/* all coordinates are given in pixels */
-	GA_COORD_BASE_PIXELS = 1,
+	GA_COORD_BASE_PIXELS = 0,
+
+	/* all coordinates are given in dots */
+	GA_COORD_BASE_DOTS = 1,
 };
 
 
@@ -638,6 +638,13 @@ struct ggiGA_carb_props {
 	} left, middle, right;
 };
 
+
+/* Convinient macros to simplify access to the flags member below.
+ */
+#define GA_FLAG_COORD_BASE(props)	props->bit.cb
+#define GA_FLAG_AUTOTRACK(props)	props->bit.rsb01
+
+
 struct ggiGA_resource_props {
 
 	/* Must support types of storage */
@@ -678,7 +685,26 @@ struct ggiGA_resource_props {
 
 	/* Common attributes */
 	uint16 qty;
-	uint16 flags;
+
+	union {
+		uint16 flags;
+
+		int cb :1;	/* coord-base: dot or pixel */
+		int reserved :4;/* reserved for future development */
+
+		/* resource specific bits */
+		int rsb01 :1;
+		int rsb02 :1;
+		int rsb03 :1;
+		int rsb04 :1;
+		int rsb05 :1;
+		int rsb06 :1;
+		int rsb07 :1;
+		int rsb08 :1;
+		int rsb09 :1;
+		int rsb10 :1;
+		int rsb11 :1;
+	} bit;
 
 	/* On the way into a request, this is the desired size, 
 	   when returned back from gallocation, this is the
