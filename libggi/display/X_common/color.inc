@@ -85,12 +85,14 @@ int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
-                                                                                        	
+	
+	if (start == -1)
+		start = xhook->nocols - len;
 	DPRINT("X setpalette.\n");
-	if (colormap==NULL || start+len >XLIB_PRIV(vis)->nocols)
+	if (colormap==NULL || start+len > xhook->nocols || start < 0)
 		return -1;
 
-	memcpy(XLIB_PRIV(vis)->colormap+start,colormap,len*sizeof(ggi_color));
+	memcpy(xhook->colormap+start,colormap,len*sizeof(ggi_color));
 
 	if ( start     < xhook->cmap_first ) xhook->cmap_first = start;
 	if ( start+len > xhook->cmap_last  ) xhook->cmap_last  = start+len;
