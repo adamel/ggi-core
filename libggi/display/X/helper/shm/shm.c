@@ -157,9 +157,9 @@ void _ggi_xshm_free_ximage(ggi_visual *vis) {
 	LIBGGI_APPLIST(vis)->first_targetbuf = -1;
 }
 
-int _ggi_xshm_create_ximage(ggi_visual *vis) {
-
-	char target[256];
+static int _ggi_xshm_create_ximage(ggi_visual *vis)
+{
+	char target[GGI_MAX_APILEN];
 	ggi_mode tm;
 	ggi_x_priv *priv;
 	int i;
@@ -277,15 +277,25 @@ int _ggi_xshm_create_ximage(ggi_visual *vis) {
 	tm.size.x=tm.size.y=GGI_AUTO;
 
 	i = 0;
+#ifdef HAVE_SNPRINTF
+	i += snprintf(target, GGI_MAX_APILEN, "display-memory:-pixfmt=");
+#else
 	i += sprintf(target, "display-memory:-pixfmt=");
+#endif
 	memset(target+i, '\0', 64);
 	_ggi_pixfmtstr(vis, target + i, 1);
 	i = strlen(target);
+#ifdef HAVE_SNPRINTF
+	snprintf(target + i, GGI_MAX_APILEN, ":-layout=%iplb%i:-physz=%i,%i:pointer",
+		priv->ximage->bytes_per_line * LIBGGI_VIRTY(vis),
+		priv->ximage->bytes_per_line,
+		LIBGGI_MODE(vis)->size.x, LIBGGI_MODE(vis)->size.y);
+#else
 	sprintf(target + i, ":-layout=%iplb%i:-physz=%i,%i:pointer",
 		priv->ximage->bytes_per_line * vis->mode->virt.y,
 		priv->ximage->bytes_per_line,
-		vis->mode->size.x, vis->mode->size.y);
-
+		LIBGGI_MODE(vis)->size.x, LIBGGI_MODE(vis)->size.y);
+#endif
 	priv->slave = ggiOpen(target, priv->fb);
 	if (priv->slave == NULL || ggiSetMode(priv->slave, &tm)) {
 		_ggi_xshm_free_ximage(vis);
