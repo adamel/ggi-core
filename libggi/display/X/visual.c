@@ -545,7 +545,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	if (GGIX_PRIV(vis)->opmansync) MANSYNC_deinit(vis);	
+	if (vis && GGIX_PRIV(vis) && GGIX_PRIV(vis)->opmansync) {
+		MANSYNC_deinit(vis);
+	}
 	return 0;
 }
 
