@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
+#include <time.h>
 #include <ggi/ggi.h>
 
 // DOTDENSITY - Number of particles to generate per frame
@@ -138,14 +139,41 @@ void DoSource(void) {
   }
 }
 
+static int TimeDiff(struct timeval start, struct timeval end)
+{
+	return (end.tv_sec  - start.tv_sec)  * 1000 +
+	       (end.tv_usec - start.tv_usec) / 1000;
+}
+
 int main(int argc,char *argv[]) { 
   int i, j, x, y;
   int xmax, ymax;
   ggi_mode mode;
+  struct timeval start_time, end_time;
+  int cur_frame=0, total_time;
+  char *progname=argv[0];
 
-  if (argc>=2) NUMPARTICLES=atoi(argv[1]);
-  if (argc>=3) NUMSTREAMS  =atoi(argv[2]);
-  if (argc>=4) DOTDENSITY  =atoi(argv[3]);
+  argv++; argc--;
+
+  if (ggiInit() != 0) {
+	fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		progname);
+	exit(1);
+  }
+
+  ggiParseMode("", &mode);   /* sets all fields to GGI_AUTO */
+
+  if ((argc>=2) && 
+      ((strcmp(argv[0], "-m") == 0) ||
+       (strcmp(argv[0], "--mode") == 0))) {
+
+	ggiParseMode(argv[1], &mode);
+	argv += 2; argc -= 2;
+  }
+  
+  if (argc>=1) { NUMPARTICLES=atoi(*argv); argv++; argc--; }
+  if (argc>=1) { NUMSTREAMS  =atoi(*argv); argv++; argc--; }
+  if (argc>=1) { DOTDENSITY  =atoi(*argv); argv++; argc--; }
 
   if (! (Stream   =malloc(NUMSTREAMS  *sizeof(Stream   [0]))) ) exit(1);
   if (! (Grav     =malloc(NUMSTREAMS  *sizeof(Grav     [0]))) ) exit(1);
@@ -153,21 +181,17 @@ int main(int argc,char *argv[]) {
 
   if (! (Particles=malloc(NUMPARTICLES*sizeof(Particles[0]))) ) exit(1);
 
-  if (ggiInit() != 0) {
-	fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
-		argv[0]);
-	exit(1);
-  }
-
   if ((vis=ggiOpen(NULL)) == NULL) {
 	  fprintf(stderr,
 		  "%s: unable to open default visual, exiting.\n",
-		  argv[0]);
+		  progname);
 	  exit(1);
   }
+
   ggiSetFlags(vis, GGIFLAG_ASYNC);
-  if(ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO)) {
-    ggiPanic("Cannot set default mode!\n");
+  
+  if (ggiSetMode(vis, &mode) != 0) {
+    ggiPanic("dots: Cannot set mode!\n");
   }
 
   ggiGetMode(vis, &mode);
@@ -181,7 +205,14 @@ int main(int argc,char *argv[]) {
 
   memset(Particles, 0, sizeof(Particles[0])*NUMPARTICLES);
 
+  gettimeofday(&start_time, NULL);
+
   while (! ggiKbhit(vis)) {
+
+    cur_frame = FrameNum % mode.frames;
+    ggiSetReadFrame(vis, cur_frame);
+    ggiSetWriteFrame(vis, cur_frame);
+
     DoSource();
     j = 0;
     for (i = 0; (i < NUMPARTICLES) && (j < UsedParticles); i++) 
@@ -218,6 +249,7 @@ int main(int argc,char *argv[]) {
         }
 
     ggiFlush(vis);
+    ggiSetDisplayFrame(vis, cur_frame);
 
     FrameNum++;
     usleep(100);
@@ -226,6 +258,14 @@ int main(int argc,char *argv[]) {
   ggiGetc(vis);
   ggiClose(vis);
   ggiExit();
+
+  gettimeofday(&end_time, NULL);
+  total_time = TimeDiff(start_time, end_time);
+
+  printf("Time: %.2f s  Frames: %d  FPS: %.2f  TPF: %.2f ms\n", 
+	 (float) total_time / 1000.0, FrameNum, (total_time > 0) ?
+	 (float) FrameNum * 1000.0 / (float) total_time : 0.0, 
+	 (FrameNum > 0) ? (float) total_time / (float) FrameNum : 0.0);
 
   return 0;
 }
