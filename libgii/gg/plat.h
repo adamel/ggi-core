@@ -46,7 +46,7 @@ extern void	*_gg_global_mutex;
 # define inline __inline__
 #endif
 
-#if (defined(__SVR4) || defined(__svr4) || defined(SVR4) || defined(svr4)) && !defined(__svr4__)
+#if (defined(__SVR4) || defined(__svr4) || defined(SVR4) || defined(svr4) || defined(__SYSTYPE_SVR4)) && !defined(__svr4__)
 # define __svr4__	1
 #endif
 
