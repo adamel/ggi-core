@@ -1129,6 +1129,7 @@ default/common/Makefile
 default/kgi/Makefile
 default/kgi/ATI/Makefile
 default/kgi/ATI/Mach64/Makefile
+default/kgi/ATI/Radeon/Makefile
 default/linear_1/Makefile
 default/linear_1_r/Makefile
 default/linear_2/Makefile
