@@ -1,22 +1,29 @@
-/*
- 	L_common/keyboard.c
-	Linux keyboard handling code.
+/* $Id$
+***************************************************************************
 
-	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+   Linux_common/keyboard.c
+   Linux keyboard handling code.
 
-	This library is free software; you can redistribute it and/or
-	modify it under the terms of the GNU Library General Public
-	License as published by the Free Software Foundation; either
-	version 2, or (at your option) any later version.
+   Copyright (C) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
 
-	You should have received a copy of the GNU Library General
-	Public License along with this program; see the file
-	COPYING.LGPL.  If not, write to the Free Software Foundation,
-	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
-*/
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
 
-/* USAGE:
-   -----
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+   ---------------------------------------------------------------------
+
+   USAGE:
+
 	1. If vis->selectfd is not the keyboard file descriptor (it
 	usually will be), then just #define KEYBOARD_FD(vis) to
 	something appropriate.
@@ -36,6 +43,8 @@
 
 	5. When finished, call keyboard_exit(vis), which will restore
 	the keyboard to normal.  Then you can close the handle.  
+
+***************************************************************************
 */
 
 #include <unistd.h>

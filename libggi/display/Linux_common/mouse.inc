@@ -1,30 +1,29 @@
-/*
-	L_common/mouse.c
-	Linux mouse parsing code.
+/* $Id$
+***************************************************************************
 
-	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+   Linux_common/mouse.c
+   Linux mouse parsing code.
 
-	This library is free software; you can redistribute it and/or
-	modify it under the terms of the GNU Library General Public
-	License as published by the Free Software Foundation; either
-	version 2, or (at your option) any later version.
+   Copyright (C) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
 
-	You should have received a copy of the GNU Library General
-	Public License along with this program; see the file
-	COPYING.LGPL.  If not, write to the Free Software Foundation,
-	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
 
-	--------------------------------------------------------------
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
 
-	This code was derived from the following sources of information:
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
-	[1] gpm-Linux 1.0 (general purpose mouse)
-	Copyright 1993        ajh@gec-mrc.co.uk (Andrew Haylett)
-	Copyright 1994,1995   rubini@ipvvis.unipv.it (Alessandro Rubini)
-*/
+   ---------------------------------------------------------------------
 
-/* USAGE:
-   -----
+   USAGE:
+
 	1. Define MOUSE_FD(vis) to be a variable (type: int) which
 	can be used to hold the mouse file descriptor, and initialize
 	it to -1 for good measure.
@@ -43,6 +42,8 @@
 
 	5. When finished, call mouse_exit(vis), which will do any
 	restorations and close the mouse device.
+
+***************************************************************************
 */
 
 #include <unistd.h>
