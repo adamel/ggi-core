@@ -8,4 +8,26 @@ ggiGArtstrings
 ggiGArtsubstrings
 _gallocID
 
-
+ggiGAAdd
+ggiGAAppend
+ggiGAAttach
+ggiGAAttach2MotorGroup
+ggiGACheck
+ggiGAClearCarbProperties
+ggiGAClearMotorProperties
+ggiGAClearTankProperties
+ggiGADetach
+ggiGAEmptyList
+ggiGAExit
+ggiGAGetCoordBase
+ggiGAGetProperties
+ggiGAGetState
+ggiGAGetType
+ggiGAGetVisual
+ggiGAHandle
+ggiGAInit
+ggiGAIsFailed
+ggiGAMotorGetTank
+ggiGARelease
+ggiGASet
+ggiGASetState
