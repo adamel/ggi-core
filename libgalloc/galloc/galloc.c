@@ -410,52 +410,39 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 
 
 
-
-int ggiGATagMotorCarb(ggiGA_resource_list reslist,
-			ggiGA_resource_handle handle_motor,
-			ggiGA_resource_handle handle_carb)
+/* Attaches a resource (should be a carb or motor) to a motor using 
+ * a carb/motor tag group.  Tag group is autocreated if it does not 
+ * already exist (that is, if this is the first resource attached).
+ */
+int ggiGAAttach2MotorGroup(ggiGA_resource_list reslist,
+			   ggiGA_resource_handle motor,
+			   ggiGA_resource_handle handle)
 {
 	int rc = GALLOC_OK;
-	int tag_m, tag_c;
+	int tag;
 
-	tag_m = ggiGAGetTag(handle_motor);
-	tag_c = ggiGAGetTag(handle_carb);
+	tag = ggiGAGetTag(motor);
 
-	if ((tag_m != 0) && (tag_c != 0)) {
-		if (tag_m == tag_c) goto exit;
+	/* The attached resource should not have a positive 
+	 * tag value, but if it does, we just override it.
+	 */
 
-#warning Brian, is it still possible to tag them together?
-
-		/* fail here */
-		rc = GALLOC_EFAILED;
-		goto exit;
+	if (tag == 0) {
+		tag = ggiGASetAutoTag(reslist, motor);
+		LIB_ASSERT(tag != 0);
+		if (tag == 0) {
+			/* no more tag-numbers available */
+			rc = GALLOC_EFAILED;
+			goto exit;
+		}	/* if */
 	}	/* if */
 
-
-	if (tag_m != 0) {
-motor:
-		rc = ggiGASetTag(handle_carb, tag_m);
-		goto exit;
-	}	/* if */
-
-	if (tag_c != 0) {
-		rc = ggiGASetTag(handle_motor, tag_c);
-		goto exit;
-	}	/* if */
-
-	tag_m = ggiGASetAutoTag(reslist, handle_motor);
-	LIB_ASSERT(tag_m != 0);
-	if (tag_m == 0) {
-		/* no more tag-numbers available */
-		rc = GALLOC_EFAILED;
-		goto exit;
-	}	/* if */
-
-	goto motor;
+	rc = ggiGASetTag(handle, tag);
+	goto exit;
 
 exit:
 	return rc;
-}	/* ggiGATagMotorCarb */
+}	/* ggiGAAttach2MotorGroup */
 
 
 

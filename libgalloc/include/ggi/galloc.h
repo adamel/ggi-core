@@ -170,9 +170,9 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 				ggiGA_resource_handle carb);
 
 
-int ggiGATagMotorCarb(ggiGA_resource_list reslist,
-			ggiGA_resource_handle handle_motor,
-			ggiGA_resource_handle handle_carb);
+int ggiGAAttach2MotorGroup(ggiGA_resource_list reslist,
+			   ggiGA_resource_handle motor,
+			   ggiGA_resource_handle handle);
 
 
 /* See manual page ggiGAAddSimpleMode(3GGI) */
