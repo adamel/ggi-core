@@ -80,7 +80,7 @@ ggifunc_mapcolor	GGI_tile_mapcolor;
 ggifunc_unmappixel	GGI_tile_unmappixel;
 
 ggifunc_setpalvec	GGI_tile_setpalvec;
-ggifunc_setpalvec	GGI_tile_getpalvec;
+ggifunc_getpalvec	GGI_tile_getpalvec;
 
 #define MAX_VISUALS 256		/* This is an outrage! */
 
