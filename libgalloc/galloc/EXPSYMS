@@ -34,3 +34,15 @@ ggiGACopyIntoResource
 ggiGAAppendList
 ggiGARemove
 ggiGASetTag
+ggiGAFindCompoundHead
+ggiGAFindLastSeeabove
+ggiGASetAutoTag
+ggiGAFindLastMode
+ggiGAIsMotor
+ggiGAAddMutualCompound
+ggiGAAddSeeabove
+ggiGAIsCarb
+ggiGASpliceList
+ggiGAIsTank
+ggiGAIsCap
+ggiGATagOnto
