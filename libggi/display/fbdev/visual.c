@@ -180,7 +180,7 @@ int GGIdlcleanup(ggi_visual *vis)
 }
 
 
-int GGI_fbdev_flush(ggi_visual *vis)
+int GGI_fbdev_flush(ggi_visual *vis, int tryflag)
 {
 	return 0;
 }

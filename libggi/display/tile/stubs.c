@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include "tilevisual.h"
 
-int GGI_tile_flush(ggi_visual *vis)
+int GGI_tile_flush(ggi_visual *vis, int tryflag)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int i;

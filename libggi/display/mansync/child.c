@@ -84,7 +84,7 @@ static void _GGI_mansync_handler(int unused)
 	if(_GGI_mansync_state.nrsync) {
 		for(i = 0; i< _GGI_mansync_state.nrvisuals; i++) {
 			if(!MANSYNC_ISASYNC(_GGI_mansync_state.visuals[i]))
-				ggiFlush(_GGI_mansync_state.visuals[i]);
+				_ggiInternFlush(_GGI_mansync_state.visuals[i], 0);
 		}
 	}
 

@@ -61,9 +61,9 @@ typedef int (ggifunc_resetmode)(struct ggi_visual *vis);
 /* Flag settings */
 typedef int (ggifunc_setflags)(struct ggi_visual *vis,ggi_flags flags);
 
-/* Accel management 
+/* Flushing the display
  */
-typedef int (ggifunc_flush)(struct ggi_visual *vis);
+typedef int (ggifunc_flush)(struct ggi_visual *vis, int tryflag);
 
 /* Frame handling
  */

@@ -77,8 +77,8 @@ int GGI_sub_setflags(ggi_visual *vis,ggi_flags flags)
 	return 0;	
 }
 
-int GGI_sub_flush(ggi_visual *vis)
+int GGI_sub_flush(ggi_visual *vis, int tryflag)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
-	return ggiFlush(hook->parent);
+	return _ggiInternFlush(hook->parent, tryflag);
 }

@@ -74,8 +74,18 @@ int        ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments)
 /* Flush _all_ pending accel commands, and ready the visual for software 
  * drawing
  */
-int ggiFlush(ggi_visual *vis)
-{  return vis->opdisplay->flush(vis); }
+int
+ggiFlush(ggi_visual *vis)
+{
+	return vis->opdisplay->flush(vis, 1);
+}
+
+/* Internal flush function */
+int
+_ggiInternFlush(ggi_visual *vis, int tryflag)
+{
+	return vis->opdisplay->flush(vis, tryflag);
+}
 
 /* Directly call a KGI command. DONT DO THAT IN NORMAL PROGRAMS !
  */

@@ -87,5 +87,5 @@ struct Xhooks {
 #define XLIB_DOSYNC(vis) \
 {\
 	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))\
-		GGI_X_flush(vis);\
+		GGI_X_flush(vis, 1);\
 }

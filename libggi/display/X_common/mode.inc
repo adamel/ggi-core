@@ -605,7 +605,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	_ggiUnlock(xhook->XLibLock);
 
-	GGI_X_flush(vis);
+	GGI_X_flush(vis, 1);
 	
 	DPRINT_MODE("X: Flush\n");
 	

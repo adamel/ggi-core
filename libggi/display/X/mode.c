@@ -71,19 +71,21 @@ static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 }
 
 
-int GGI_X_flush(ggi_visual *vis)
+int GGI_X_flush(ggi_visual *vis, int tryflag)
 {
 	struct Xhooks *xhook = XLIB_PRIV(vis);
-	int x;
 
-	if ((x=_ggiTryLock(xhook->XLibLock)) != 0)
-	{
-		DPRINT("TRYLOCK fail %d !\n",x);
-		return 0;
+	if (tryflag == 0) {
+		int x;
+		if ((x=_ggiTryLock(xhook->XLibLock)) != 0) {
+			DPRINT("TRYLOCK fail %d !\n",x);
+			return 0;
+		}
+	} else {
+		_ggiLock(xhook->XLibLock);
 	}
 
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
-
 		int x;
 		XColor xcol;
 	       	for(x=xhook->cmap_first;x<xhook->cmap_last;x++)
@@ -101,8 +103,7 @@ int GGI_X_flush(ggi_visual *vis)
 	}
 
 #ifdef HAVE_SHM
-	if (xhook->have_shm)
-	{
+	if (xhook->have_shm) {
 		XShmPutImage(xhook->display, xhook->window, xhook->gc,
 			  xhook->ximage, 
 			  xhook->xoff, xhook->yoff, /* panning ! */
@@ -110,13 +111,14 @@ int GGI_X_flush(ggi_visual *vis)
 			  xhook->viswidth,
 			  xhook->ysplit, 0);
 
-		if (xhook->ysplit<xhook->visheight)
+		if (xhook->ysplit<xhook->visheight) {
 			XShmPutImage(xhook->display, xhook->window, xhook->gc,
 				  xhook->ximage, 
 				  0, 0,
 				  0, xhook->ysplit,
 				  xhook->viswidth,
 				  xhook->visheight-xhook->ysplit, 0);
+		}
 	} else 
 #endif
 		{

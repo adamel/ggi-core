@@ -413,7 +413,7 @@ int GGI_palemu_setflags(ggi_visual *vis, ggi_flags flags)
 	return 0;
 }
 
-int GGI_palemu_flush(ggi_visual *vis)
+int GGI_palemu_flush(ggi_visual *vis, int tryflag)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
@@ -426,7 +426,7 @@ int GGI_palemu_flush(ggi_visual *vis)
 	err = _ggi_palemu_Flush(vis);
 
 	if (! err) {
-		err = ggiFlush(ph->parent);
+		err = _ggiInternFlush(ph->parent, tryflag);
 	}
 
 	_ggiUnlock(ph->flush_lock);

@@ -46,7 +46,7 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	
-	DPRINT("X setpalette.\n");
+	DPRINT_COLOR("X setpalette.\n");
 
 	if (colormap==NULL)
 		return -1;

@@ -85,7 +85,7 @@ int GGI_terminfo_setsplitline(ggi_visual *vis, int line)
 }
 #endif
 
-int GGI_terminfo_flush(ggi_visual *vis)
+int GGI_terminfo_flush(ggi_visual *vis, int tryflag)
 {
 	struct TIhooks *tiinfo;
 	ggi_mode *mode;

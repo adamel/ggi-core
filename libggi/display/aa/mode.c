@@ -25,8 +25,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <signal.h>
 
 #include "aavisual.h"
 #include "../mansync/mansync.h"
@@ -85,12 +83,16 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 }
 
-int GGI_aa_flush(ggi_visual *vis)
+int GGI_aa_flush(ggi_visual *vis, int tryflag)
 {
 	struct AAhooks *aahook = AA_PRIV(vis);
 	
-	if (_ggiTryLock(aahook->aalock))
-		return -EAGAIN; 
+	if (tryflag == 0) {
+		if (_ggiTryLock(aahook->aalock))
+			return 0;
+	} else {
+		_ggiLock(aahook->aalock);
+	}
 	
 	aa_renderpalette(aahook->context,aahook->pal, &aa_defrenderparams, 0, 0, 
 			aa_scrwidth(aahook->context), aa_scrheight(aahook->context));

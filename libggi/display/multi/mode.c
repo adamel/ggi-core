@@ -81,7 +81,7 @@ int GGI_multi_setflags(ggi_visual *vis,ggi_flags flags)
 }
                 
 
-int GGI_multi_flush(ggi_visual *vis)
+int GGI_multi_flush(ggi_visual *vis, int tryflag)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -89,7 +89,7 @@ int GGI_multi_flush(ggi_visual *vis)
 	int err=0;
 
 	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
-		if (ggiFlush(cur->vis) != 0) err--;
+		if (_ggiInternFlush(cur->vis, tryflag) != 0) err--;
 	}
 
 	return err;

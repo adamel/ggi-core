@@ -51,7 +51,7 @@ int GGI_svga_setorigin(ggi_visual *vis,int x,int y)
 }
 #endif
 
-int GGI_svga_flush(ggi_visual *vis)
+int GGI_svga_flush(ggi_visual *vis, int tryflag)
 {
 	return 0;
 }

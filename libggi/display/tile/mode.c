@@ -29,7 +29,7 @@
 
 #include "tilevisual.h"
 
-int GGI_tile_flush_db(ggi_visual *vis)
+int GGI_tile_flush_db(ggi_visual *vis, int tryflag)
 {
 	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i, width, height;
@@ -77,7 +77,7 @@ int GGI_tile_flush_db(ggi_visual *vis)
 		} while(height--);
 #endif
 
-		ggiFlush(currvis);
+		_ggiInternFlush(currvis, tryflag);
 	}
 	
 	if(tilehook->use_db) {

@@ -124,11 +124,12 @@ void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
 void _ggiSetDefaultMode(const char *str);
 
 /* stubs.c */
-int _ggiPutPixelNC(ggi_visual_t vis,int x,int y,ggi_pixel p);
-int _ggiDrawPixelNC(ggi_visual_t vis,int x,int y);
-int _ggiDrawHLineNC(ggi_visual_t vis,int x,int y,int w);
-int _ggiDrawVLineNC(ggi_visual_t vis,int x,int y,int h);
-int _ggiSendKGICommand(ggi_visual_t vis,int cmd,void *arg);
+int _ggiInternFlush(ggi_visual *vis, int tryflag);
+int _ggiPutPixelNC(ggi_visual *vis,int x,int y,ggi_pixel p);
+int _ggiDrawPixelNC(ggi_visual *vis,int x,int y);
+int _ggiDrawHLineNC(ggi_visual *vis,int x,int y,int w);
+int _ggiDrawVLineNC(ggi_visual *vis,int x,int y,int h);
+int _ggiSendKGICommand(ggi_visual *vis,int cmd,void *arg);
 
 /* visual.c */
 void *_ggi_malloc(size_t siz);
