@@ -23,27 +23,49 @@
 #define GGI_GCCHANGED_CLIP	(1<<2)
 
 /* Stuff to support threads
- */
+
+   This stuff is almost perfect (providing that the libraries use it), but
+   the last vexing problem is that mansync must still be locked even without
+   USE_THREADS.  It gets really ugly if you try to make mansync-specific
+   locking, because code from mansync targets are shared with non-mansync
+   targets.  Do we get rid of the non-multi-threading option entirely (not
+   nice), or do integer locking for _everything_ even when multi-threading
+   is disabled?  Sigh... (-steve)
+*/
 #ifdef USE_THREADS
-  #include <pthread.h>
-  typedef pthread_mutex_t * ggi_mutex;
-  #define _ggiLockInit(x) \
-	do {	(x)->mutex=_ggi_malloc(sizeof(pthread_mutex_t)); \
-		pthread_mutex_init((x)->mutex, NULL); \
+
+#include <pthread.h>
+
+typedef pthread_mutex_t * ggi_mutex;
+
+#define _ggiLockInit(vis) \
+	do {	(vis)->mutex=_ggi_malloc(sizeof(pthread_mutex_t)); \
+		pthread_mutex_init((vis)->mutex, NULL); \
 	} while (0)
-  #define _ggiLockDestroy(x) \
-	do {	pthread_mutex_destroy((x)->mutex); \
-		free((x)->mutex); (x)->mutex=NULL; \
+
+#define _ggiLockDestroy(vis) \
+	do {	pthread_mutex_destroy((vis)->mutex); \
+		free((vis)->mutex); (vis)->mutex=NULL; \
 	} while (0)
-  #define _ggiLock(x)	 pthread_mutex_lock((x)->mutex)
-  #define _ggiUnlock(x)	 pthread_mutex_unlock((x)->mutex)
-#else
-  typedef void * ggi_mutex;
-  #define _ggiLockInit(x)  do { (x)->mutex=NULL; } while (0)
-  #define _ggiLockDestroy(x)
-  #define _ggiLock(x)
-  #define _ggiUnlock(x)
+
+#define _ggiLock(vis)	pthread_mutex_lock((vis)->mutex)
+#define _ggiUnlock(vis)	pthread_mutex_unlock((vis)->mutex)
+
+/* Returns non-zero if failed to lock. */
+#define _ggiTryLock(vis) pthread_mutex_trylock((vis)->mutex)
+
+#else	/* !defined(USE_THREADS)
+
+typedef void * ggi_mutex;
+
+#define _ggiLockInit(vis)	do { (vis)->mutex=NULL; } while (0)
+#define _ggiLockDestroy(vis)
+#define _ggiLock(vis)
+#define _ggiUnlock(vis)
+#define _ggiTryLock(vis)	(0)
+
 #endif /* USE_THREADS */
+
 
 struct ggi_visual;
 
