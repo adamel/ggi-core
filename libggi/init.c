@@ -51,8 +51,6 @@ static char          *ggiconffile=ggiconfstub+4;
 static int            numextensions=0;
 static ggi_extension *_ggiExtension;
 
-/* Global variables */
-void *_GGI_mansync_hook = NULL;	/* mansync structure */
 
 /*
  * Initalize the strutures for the library
