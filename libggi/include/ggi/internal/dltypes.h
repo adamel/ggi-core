@@ -3,7 +3,7 @@
 
    LibGGI - typedefs for internal API functions
 
-   Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -36,12 +36,16 @@
 ******************************************************************************
 */
 
+__BEGIN_DECLS
+
 /* 
  * Returns the mask of the `vis->op*' types it modified,
  * or GGI_DL_ERROR|errorcode if error 
  */
 int GGIdlinit(struct ggi_visual *vis,const char *arg, void *argptr);
 int GGIdlcleanup(struct ggi_visual *vis);
+
+__END_DECLS
 
 
 /*
