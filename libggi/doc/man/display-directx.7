@@ -1,12 +1,35 @@
 .TH "display-directx" 7 GGI
 .SH NAME
-display-directx, display-directxnt \- DirectX (WIN32)
+\fBdisplay-directx\fR, \fBdisplay-directxnt\fR : DirectX (WIN32)
 .SH SYNOPSIS
-\fBdisplay-directx\fR :
+.nb
+display-directx:      [ [-noinput] [-physz==<sizex>,<sizey>[dpi]] ]
 
-\fBdisplay-directxnt\fR :
+display-directxnt:    [ [-noinput] [-physz==<sizex>,<sizey>[dpi]] ]
+.fi
 .SH DESCRIPTION
 Used for Win32 DirectX port of libGGI.
 
-Use \fBdisplay-directxnt\fR on NT4 system.
-
+Use \fBdisplay-directxnt\fR on NT4 and Win2k systems.
+.SH OPTIONS
+.TP
+\fB-noinput\fR
+DirectX events sent to the window are not captured and merged with
+any other LibGII input sources. This allows one to take input from
+raw devices without receiving duplicate events should DirectX also
+be configured to use the device.
+.PP
+.TP
+\fB-physz==<sizex>,<sizey>[dpi]\fR
+This option will override the physical screen size reported by the
+DirectX, which affects applications which wish to remain resolution
+independent.  \fBsizex\fR,:p:\fBsizey\fR are the x,y size of the entire
+screen (not just the DirectX window containing the visual) in
+millimeters, unless the optional \fBdpi\fR string is affixed, in
+which case, they represent resolution in dots-per-inch. Yes, there
+are two equals signs there, for reasons of compatibility with
+other targets.
+.PP
+.SH FEATURES
+.IP \(bu 4
+DirectBuffer always available.
