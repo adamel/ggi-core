@@ -32,6 +32,11 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
+
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include "linmm_banked.h"
 
 /********************************/
@@ -40,7 +45,7 @@
 int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 {
 	uint8 *pixpt;
-	unsigned int w=LIBGGI_FB_WIDTH(vis);
+	unsigned int w=LIBGGI_FB_W_STRIDE(vis);
 	ggi_pixel color = LIBGGI_GC_FGCOLOR(vis);
 
 	/* Clipping */
@@ -55,7 +60,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 		h=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}  
 
-	pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	pixpt = BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
 	
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */ 
@@ -69,10 +74,10 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int h)
 {
 	uint8 *pixpt;
-	unsigned int w=LIBGGI_FB_WIDTH(vis);
+	unsigned int w=LIBGGI_FB_W_STRIDE(vis);
 	ggi_pixel color = LIBGGI_GC_FGCOLOR(vis);
 	
-	pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	pixpt = BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
 	
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */ 
@@ -88,7 +93,7 @@ int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int h)
 int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
   uint8 *pixpt, *buffer=(uint8 *)buff;
-  unsigned int w=LIBGGI_FB_WIDTH(vis);
+  unsigned int w=LIBGGI_FB_W_STRIDE(vis);
 
 
 	/* Clipping */
@@ -103,7 +108,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 		h=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}  
 
-  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */   
@@ -119,9 +124,9 @@ int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 int GGIputvline_nc(ggi_visual *vis,int x,int y,int h,void *buff)
 {
   uint8 *pixpt, *buffer=(uint8 *)buff;
-  unsigned int w=LIBGGI_FB_WIDTH(vis);
+  unsigned int w=LIBGGI_FB_W_STRIDE(vis);
 
-  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */   
@@ -136,11 +141,11 @@ int GGIputvline_nc(ggi_visual *vis,int x,int y,int h,void *buff)
 int GGIgetvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
   uint8 *pixpt,*buffer=(uint8 *)buff;
-  unsigned int w=LIBGGI_FB_WIDTH(vis);
+  unsigned int w=LIBGGI_FB_W_STRIDE(vis);
   
   CHECKXYH(vis,x,y,h);
   
-  pixpt = RBANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = RBANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */ 

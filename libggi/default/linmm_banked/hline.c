@@ -28,6 +28,10 @@
 
 #include <string.h>
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include <ggi/internal/ggi-dl.h>
 #include "linmm_banked.h"
 
@@ -68,7 +72,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	/* Bank shadowing or ASM may speed this up --
            cannot memcpy() strips because memcpy() aligns with the 
            write buffer, not the mmap region (ick.) */
-	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
 	pixpt = BANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 
@@ -121,7 +125,7 @@ int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 	/* Bank shadowing or ASM may speed this up --
            cannot memcpy() strips because memcpy() aligns with the 
            write buffer, not the mmap region (ick.) */
-	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
 	pixpt = BANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 
@@ -176,7 +180,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 	/* Hitting mapped banks first is silly for hline since banks
            are usually bigger than one line ==> single segv */
 
-	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
 	pixpt = BANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 
@@ -212,7 +216,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buff)
            cannot memcpy() strips because memcpy() aligns with the 
            write buffer, not the mmap region (ick.) */
 
-	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP);
 	pixpt = RBANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 

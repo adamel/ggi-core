@@ -38,6 +38,10 @@
 #include <ggi/internal/internal.h>
 //#include "debug.h"
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include <kgi/kgi_commands.h>
 #include "suidhook.h"
 #include "../Linux_common/vtswitch.inc"
@@ -137,8 +141,9 @@ static void _GGIgetmmio(ggi_visual *vis)
 	             regpstart);
 //	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
-	LIBGGI_FB_R_STRIDE(vis)=LIBGGI_FB_W_STRIDE(vis)=320;
-//		LIBGGI_MODE(vis)->virt.x;
+	LIBGGI_FB_R_STRIDE(vis)=LIBGGI_FB_W_STRIDE(vis)=
+		LIBGGI_MODE(vis)->virt.x*
+		(GT_SIZE(LIBGGI_MODE(vis)->graphtype)/8);
 
 	DPRINT("Linear FB=%p\n",LIBGGI_CURWRITE(vis));
 	if (LIBGGI_CURWRITE(vis) == (void *)(-1)) {
@@ -235,6 +240,10 @@ static void mode_ggi2kgi(ggi_mode *gm, kgi_modereq *km)
 		case GT_32BIT:
 			km->graphtype=KGIGT_32BIT;
 			break;
+		default:
+			km->graphtype=KGIGT_8BIT;
+			fprintf(stderr,"mode_ggi2kgi:Unknown graphtype\n");
+			break;
 	}
 }
 
@@ -278,6 +287,10 @@ static void mode_kgi2ggi(kgi_modereq *km, ggi_mode *gm)
 			break;
 		case KGIGT_32BIT:
 			gm->graphtype=GT_32BIT;
+			break;
+		default:
+			gm->graphtype=GT_8BIT;
+			fprintf(stderr,"mode_kgi2ggi:Unknown graphtype\n");
 			break;
 	}
 }

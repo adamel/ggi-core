@@ -11,4 +11,4 @@ INCS = -I../.. -I${top_srcdir}/display/svgalib
 
 include ${top_srcdir}/Makerules
 
-SHLIBLDLIBS=-lvga
+SHLIBLDLIBS=-lvga -lc

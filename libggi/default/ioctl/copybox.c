@@ -34,6 +34,11 @@
 #endif
 
 #include <ggi/internal/ggi-dl.h>
+
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include <kgi/kgi_commands.h>
 #include <kgi/errno.h>
 

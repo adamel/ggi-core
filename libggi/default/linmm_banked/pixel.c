@@ -28,6 +28,11 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
+
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include "linmm_banked.h"
 
 /*******************************/
@@ -41,7 +46,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */ 
-	memcpy(BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP),
+	memcpy(BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP),
 	       &LIBGGI_GC_FGCOLOR(vis), (1 << LOGBYTPP));
 
 	return 0;
@@ -51,7 +56,7 @@ int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */ 
-	memcpy(BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP),
+	memcpy(BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP),
 	       &LIBGGI_GC_FGCOLOR(vis), (1 << LOGBYTPP));
 
 	return 0;
@@ -61,7 +66,7 @@ int GGIputpixel_nc(ggi_visual *vis,int x, int y, ggi_pixel color)
 { 
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */ 
-	memcpy(BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP),
+	memcpy(BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP),
 	       &color, (1 << LOGBYTPP));
 
 	return 0;
@@ -73,7 +78,7 @@ int GGIputpixel(ggi_visual *vis,int x, int y, ggi_pixel color)
 
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */ 
-	memcpy(BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP),
+	memcpy(BANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP),
 	       &color, (1 << LOGBYTPP));
 
 	return 0;
@@ -84,7 +89,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */
 	*pixel = 0;
-	memcpy(pixel, RBANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP),
+	memcpy(pixel, RBANKFB + ((y * LIBGGI_FB_W_STRIDE(vis) + x) << LOGBYTPP),
 	       (1 << LOGBYTPP));
 
 	return 0;

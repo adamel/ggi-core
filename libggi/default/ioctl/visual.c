@@ -32,6 +32,11 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
+
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include <kgi/kgi_commands.h>
 
 #include "ioctllib.h"
@@ -40,7 +45,7 @@ struct ggi_visual_opdraw fallback_opdraw;
 
 int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
-	ggi_gc *mygc;
+//	ggi_gc *mygc;
 	
 	/* map the HW GC ! */
 //	mygc=(ggi_gc *)mmap(NULL,/*PAGE_SIZE*/4096,PROT_READ|PROT_WRITE,
@@ -71,14 +76,9 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 	/* Generic drawing
 	 */
 
-	if (mygc) /* These functions need the Gc and thus only work,
-		     when mapping it worked. */
-	{
-		visual->opdraw->drawline  =GGI_ioctl_drawline;
-		visual->opdraw->drawbox   =GGI_ioctl_drawbox;
-		visual->opdraw->fillscreen=GGI_ioctl_fillscreen;
-	}
-	
+	visual->opdraw->drawline  =GGI_ioctl_drawline;
+	visual->opdraw->drawbox   =GGI_ioctl_drawbox;
+	visual->opdraw->fillscreen=GGI_ioctl_fillscreen;
 	visual->opdraw->copybox=GGIcopybox;
 
 	return GGI_DL_OPDRAW;

@@ -33,6 +33,10 @@
 #include <sys/mman.h>
 #include <signal.h>
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include <kgi/kgi_commands.h>
 #include <ggi/internal/ggi-dl.h>
 //#include "debug.h"
@@ -66,9 +70,11 @@ int GGI_suidkgi_flush(ggi_visual *vis,int tryflag)
 
 extern ggi_uint law_base;
 
+int suidkgi_init_module(void);
+
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
-	int x,y;
+	int x;
 	ggi_mode mode;
 	void *memptr=NULL;
   	suid_hook *shark;
@@ -156,13 +162,15 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	sleep(1);
 
-	for(y=0;y<200;y++)
-	{ 
-		for(x=0;x<320;x++)
+	{ int y;
+		for(y=0;y<200;y++)
 		{ 
-			*((unsigned char *)memptr+x+y*320)=x+y; 
+			for(x=0;x<320;x++)
+			{ 
+				*((unsigned char *)memptr+x+y*320)=x+y; 
+			}
+			usleep(1);
 		}
-		usleep(1);
 	}
 	sleep(1);
 
@@ -199,17 +207,19 @@ int GGIdlcleanup(ggi_visual *vis)
 	}
 
 	if (shark->is_up) {
+#if 1
 		/* Not sure, if this is needed, but ... */
 		mode.frames=1;
 		mode.graphtype=GT_TEXT16;
 		mode.visible.x=mode.virt.x=80;
 		mode.visible.y=mode.virt.y=25;
-		mode.dpp.x = 8;mode.dpp.y =16;
+		mode.dpp.x = 9;mode.dpp.y =14;
 		x=GGI_suidkgi_checkmode(vis,&mode);
 		DPRINT("TESTMODE1 says %d.\n",x);
 		x=GGI_suidkgi_setmode(vis,&mode);
 		DPRINT("SETMODE1 says %d.\n",x);
-
+#endif
+		
 //		suidkgi_cleanup_module();
 
 		if (shark->vt_fd >= 0) {

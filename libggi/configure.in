@@ -187,7 +187,7 @@ dnl LibGII must be built
 gii_misssing_part=no
 
 AC_CHECK_LIB(gii,giiInit,foo=bar,
-  dynload_libs="-L../libgii/.libs $dynload_libs"
+  dynload_libs="-L../libgii/.libs -L../libgii/gg/.libs $dynload_libs"
   gii_misssing_part=yes
 )
 

@@ -33,6 +33,10 @@
 #include <sys/mman.h>
 #include <asm/page.h>
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include <kgi/kgi_commands.h>
 
 #define BANKFB __localafb

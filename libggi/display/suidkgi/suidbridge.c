@@ -30,6 +30,10 @@
 #include <sys/fcntl.h>
 #include <sys/mman.h>
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #include <kgi/module.h>
 
 #define	KGI_8x8_FONT
@@ -224,7 +228,7 @@ static int graph_driver_command(struct kgi_graphic *graph, kgi_uint cmd, kgi_uin
 {
 	int err,i;
 	struct kgi_mmio_region *mmio;
-	struct kgi_accel *accel;
+//	struct kgi_accel *accel;
 	struct kgi_mode helpkgimode;
 
 	switch(cmd) {
@@ -272,8 +276,10 @@ static int graph_driver_command(struct kgi_graphic *graph, kgi_uint cmd, kgi_uin
 					"%s:%i: mmio%i: '%s', @%.8lx,"\
 					" psize %lx, total %lx\n",
 						__FILE__,__LINE__, i,
-						MMIO[i]->name, MMIO[i]->pstart,
-						MMIO[i]->psize, MMIO[i]->size));
+						MMIO[i]->name, 
+						(unsigned long)MMIO[i]->pstart,
+						(unsigned long)MMIO[i]->psize, 
+						(unsigned long)MMIO[i]->size));
 				}
 			#endif
 		}
@@ -407,7 +413,6 @@ int graph_ioctl( unsigned int cmd, unsigned long arg)
 	}
 #endif
 
-unlock:
 	IO_LOCK--;
 	DEBUG2("%s:%i: ioctl finished.\n",__FILE__,__LINE__);
 	return result;
