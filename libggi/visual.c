@@ -158,7 +158,7 @@ ggi_visual *_ggiNewVisual(void)
 {
 	ggi_visual *vis;
 
-	vis=(ggi_visual *)calloc(1,sizeof(ggi_visual));
+	vis=(ggi_visual *)_ggi_malloc(sizeof(ggi_visual));
 
 	_ggiLockInit(vis);
 	vis->version=GGI_VERSION_VISUAL;
@@ -166,8 +166,8 @@ ggi_visual *_ggiNewVisual(void)
 	vis->extlist=NULL;
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
 	LIBGGI_DB(vis)=NULL;
-	LIBGGI_MODE(vis)=(ggi_mode *)calloc(1,sizeof(ggi_mode));
-	LIBGGI_GC(vis)=(ggi_gc *)calloc(1,sizeof(ggi_gc));
+	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
+	LIBGGI_GC(vis)=(ggi_gc *)_ggi_malloc(sizeof(ggi_gc));
  	LIBGGI_GC(vis)->version=0;
 	LIBGGI_EVMASK(vis)=emAll;
 
