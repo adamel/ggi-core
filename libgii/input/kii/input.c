@@ -45,8 +45,8 @@ static gii_cmddata_getdevinfo devinfo =
 	"Kernel Input Interface",
 	"kii",
 	emAll,
-	GII_NUM_UNKNOWN,
-	GII_NUM_UNKNOWN
+	0, //GII_NUM_UNKNOWN,
+	0//GII_NUM_UNKNOWN
 };
 
 static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
@@ -205,6 +205,27 @@ static gii_event_mask GII_kii_poll(gii_input *inp, void *arg)
 	gii_event_mask em = emZero;
 	gii_event ge;
 
+	/* FIXME: Maybe we should handle eof condition? -- ortalo */
+
+	if (arg == NULL) {
+
+		fd_set fds = inp->fdset;
+		struct timeval tv = { 0, 0 };
+		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
+
+			return emZero;
+		}
+	} else {
+
+		if (! FD_ISSET(kiiEventDeviceFD(KII_CTX(inp)), ((fd_set*)arg))) {
+
+			/* Nothing to read on the fd set */
+			GIIDPRINT_EVENTS("GII_kii_poll: dummy poll\n");
+			return emZero;
+		}
+	}
+
+	/* Now we are sure there is data. kiiEventAvailable() may block */
 	if (!kiiEventAvailable(KII_CTX(inp))) {
 	
 		return emZero;
@@ -319,6 +340,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->curreventmask = emAll;
     
 	inp->maxfd = kiiEventDeviceFD(KII_CTX(inp)) + 1;
+	FD_SET(kiiEventDeviceFD(KII_CTX(inp)), &inp->fdset);
+
+	send_devinfo(inp);
 
 	GIIDPRINT_MISC("kii fully up\n");
 
