@@ -269,6 +269,98 @@ static gii_event_mask GII_joystick_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static gii_cmddata_getdevinfo linux_joy_devinfo =
+{
+	"Linux Joystick",		/* long device name */
+	"ljoy",				/* shorthand */
+	emKey |	emValuator,		/* can_generate */
+	0, 0				/* filled in later */
+};
+
+static gii_cmddata_getvalinfo linux_joy_valinfo[3] =
+{
+    {	"Side to side",			/* long valuator name */
+	"x",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_LENGTH,			/* phystype */
+	0, 1, 1, -8			/* SI constants (approx.) */
+    },
+    {	"Forward and back",		/* long valuator name */
+	"y",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_LENGTH,			/* phystype */
+	0, 1, 1, -8			/* SI constants (approx.) */
+    },
+
+    /* This last one is used for all extra axes */
+
+    {	"Axis ",			/* appended to later */
+	"",				/* appended to later */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_LENGTH,			/* phystype */
+	0, 1, 1, -8			/* SI constants (approx.) */
+    },
+};
+
+
+static int GII_linux_joy_getdevinfo(gii_input *inp, gii_event *ev)
+{
+	JoystickHook *jj = JOYSTICK_HOOK(inp);
+	
+	gii_cmddata_getdevinfo *DI;
+	
+
+	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+		         sizeof(gii_cmddata_getdevinfo);
+	ev->cmd.type   = evCommand;
+	ev->cmd.origin = inp->origin;
+	ev->cmd.target = 0;
+	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;
+
+	*DI = linux_joy_devinfo;
+	
+	DI->num_axes    = jj->num_axes;
+	DI->num_buttons = jj->num_buttons;
+
+	return 0;
+}
+
+static int GII_linux_joy_getvalinfo(gii_input *inp, int val, gii_event *ev)
+{
+	JoystickHook *jj = JOYSTICK_HOOK(inp);
+	
+	gii_cmddata_getvalinfo *VI;
+	
+	char buf[20];
+	
+
+	if (val >= jj->num_axes) return -1;
+	
+	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+		         sizeof(gii_cmddata_getvalinfo);
+	ev->cmd.type   = evCommand;
+	ev->cmd.origin = inp->origin;
+	ev->cmd.target = 0;
+	ev->cmd.code   = GII_CMDCODE_GETVALINFO;
+
+	VI = (gii_cmddata_getvalinfo *) &ev->cmd.data;
+
+	*VI = linux_joy_valinfo[(val < 2) ? val : 2];
+	
+	sprintf(buf, "%d", val);
+
+	strcat(VI->longname,  buf);
+	strcat(VI->shortname, buf);
+
+	return 0;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
 static int GII_linux_joy_close(gii_input *inp)
 {
 	DPRINT_MISC("Linux_joy close\n");
@@ -283,6 +375,8 @@ static int GII_linux_joy_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *filename = "/dev/js0";
+
+	gii_event ev;
 	
 	DPRINT_MISC("linux_joy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
@@ -310,6 +404,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = JOYSTICK_HOOK(inp)->fd + 1;
 	FD_SET(JOYSTICK_HOOK(inp)->fd, &inp->fdset);
 
+	/* Send initial cmdDevInfo event */
+	GII_linux_joy_getdevinfo(inp, &ev);
+	_giiEvQueueAdd(inp, &ev);
+	
 	DPRINT_MISC("linux_joy fully up\n");
 
 	return 0;

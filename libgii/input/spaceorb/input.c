@@ -619,6 +619,92 @@ static gii_event_mask GII_spaceorb_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static gii_cmddata_getdevinfo spaceorb_devinfo =
+{
+	"SpaceOrb 360",			/* long device name */
+	"sorb",				/* shorthand */
+	emKey |	emValuator,		/* can_generate */
+	8,				/* num_buttons */
+	6				/* num_axes */
+};
+
+static gii_cmddata_getvalinfo spaceorb_valinfo[6] =
+{
+    {	"Side to side",			/* long valuator name */
+	"x",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_FORCE,			/* phystype */
+	0, 256, 328, -8			/* SI constants (bogus!) */
+    },
+    {	"Up and down",			/* long valuator name */
+	"y",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_FORCE,			/* phystype */
+	0, 256, 328, -8			/* SI constants (bogus!) */
+    },
+    {	"Forward and back",		/* long valuator name */
+	"z",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_FORCE,			/* phystype */
+	0, 256, 328, -8			/* SI constants (bogus!) */
+    },
+    {	"Rotate about z",		/* long valuator name */
+	"Rz",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_TORQUE,			/* phystype */
+	0, 256, 328, -8			/* SI constants (bogus!) */
+    },
+    {	"Rotate about x",		/* long valuator name */
+	"Rx",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_TORQUE,			/* phystype */
+	0, 256, 328, -8			/* SI constants (bogus!) */
+    },
+    {	"Rotate about y",		/* long valuator name */
+	"Ry",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_TORQUE,			/* phystype */
+	0, 256, 328, -8			/* SI constants (bogus!) */
+    }
+};
+
+
+static int GII_spaceorb_getdevinfo(gii_input *inp, gii_event *ev)
+{
+	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+		        sizeof(gii_cmddata_getdevinfo);
+	ev->cmd.type   = evCommand;
+	ev->cmd.origin = inp->origin;
+	ev->cmd.target = 0;
+	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	memcpy(ev->cmd.data, &spaceorb_devinfo, 
+	       sizeof(gii_cmddata_getdevinfo));
+
+	return 0;
+}
+
+static int GII_spaceorb_getvalinfo(gii_input *inp, int val, gii_event *ev)
+{
+	if (val > 5) return -1;
+
+	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+		        sizeof(gii_cmddata_getvalinfo);
+	ev->cmd.type   = evCommand;
+	ev->cmd.origin = inp->origin;
+	ev->cmd.target = 0;
+	ev->cmd.code   = GII_CMDCODE_GETVALINFO;
+
+	memcpy(ev->cmd.data, spaceorb_valinfo + val,
+	       sizeof(gii_cmddata_getvalinfo));
+
+	return 0;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
 static int GII_spaceorb_close(gii_input *inp)
 {
 	DPRINT_MISC("SpaceOrb cleanup\n");
@@ -633,6 +719,8 @@ static int GII_spaceorb_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *spec = "";
+
+	gii_event ev;
 
 	
 	DPRINT_MISC("SpaceOrb starting.(args=\"%s\",argptr=%p)\n",args,argptr);
@@ -662,6 +750,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = SPACEORB_HOOK(inp)->fd + 1;
 	FD_SET(SPACEORB_HOOK(inp)->fd, &inp->fdset);
 
+	/* Send initial cmdDevInfo event */
+	GII_spaceorb_getdevinfo(inp, &ev);
+	_giiEvQueueAdd(inp, &ev);
+	
 	DPRINT_MISC("SpaceOrb fully up\n");
 
 	return 0;
