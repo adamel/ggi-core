@@ -403,7 +403,12 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 
 	inp->queue->seen |= (1 << ev->any.type);
 
-	if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
+	if (_gii_threadsafe) {
+		/* Notify any other threads which may be blocking on
+		   this input */
+		_giiAsyncNotify(inp);
+		ggUnlock(inp->queue->mutex);
+	}
 
 	return 0;
 }
