@@ -368,6 +368,28 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			giiev.expose.h = xev.xexpose.height;
 			break;
 
+		case GraphicsExpose:
+			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Expose dest\n");
+			if (priv->exposefunc != NULL) {
+				if (!
+				    priv->exposefunc(priv->exposearg,
+						     xev.xgraphicsexpose.x,
+						     xev.xgraphicsexpose.y,
+						     xev.xgraphicsexpose.width,
+						     xev.xgraphicsexpose.height
+						     )) {
+					goto dont_queue_this_event;
+				}
+			}
+			giiev.any.size = sizeof(gii_expose_event);
+			giiev.any.type = evExpose;
+			giiev.any.origin = inp->origin;
+			giiev.expose.x = xev.xgraphicsexpose.x;
+			giiev.expose.y = xev.xgraphicsexpose.y;
+			giiev.expose.w = xev.xgraphicsexpose.width;
+			giiev.expose.h = xev.xgraphicsexpose.height;
+			break;
+
 		case ResizeRequest:
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Resize\n");
 			giiev.any.origin = inp->origin;
