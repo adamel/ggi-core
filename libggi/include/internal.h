@@ -99,8 +99,9 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGI_Y(vis)		(vis->mode->visible.y)
 #define LIBGGI_VIRTX(vis)	(vis->mode->virt.x)
 #define LIBGGI_VIRTY(vis)	(vis->mode->virt.y)
-#define LIBGGI_FB_SIZE(mode)	(((GT_SIZE(mode->graphtype)*mode->virt.x*mode->virt.y)+7)/8)
+#define LIBGGI_GT(vis)		(vis->mode->graphtype)
 
+#define LIBGGI_FB_SIZE(mode)	(((GT_SIZE(mode->graphtype)*mode->virt.x*mode->virt.y)+7)/8)
 #define LIBGGI_FB_R_STRIDE(vis)	(vis->r_frame->buffer.plb.stride)
 #define LIBGGI_FB_W_STRIDE(vis)	(vis->w_frame->buffer.plb.stride)
 
