@@ -211,4 +211,30 @@ static inline void GGIDPRINT_EVENTS(const char *form,...)
 #define LIBGGI_APPASSERT(x,str)	do{}while(0)
 #endif /* DEBUG */
 
+#ifdef DEBUG
+# define GGID0(x)	x
+#else
+# define GGID0(x)	/* empty */
+#endif
+
+#ifdef GGIDLEV
+# if GGIDLEV == 1
+#  define GGID1(x)	x
+#  define GGID2(x)	/* empty */
+#  define GGID3(x)	/* empty */
+# elif GGIDLEV == 2
+#  define GGID1(x)	x
+#  define GGID2(x)	x
+#  define GGID3(x)	/* empty */
+# elif GGIDLEV > 2
+#  define GGID1(x)	x
+#  define GGID2(x)	x
+#  define GGID3(x)	x
+# endif
+#else
+# define GGID1(x)	/* empty */
+# define GGID2(x)	/* empty */
+# define GGID3(x)	/* empty */
+#endif
+
 #endif /* _GGI_INTERNAL_DEBUG_H */
