@@ -522,7 +522,10 @@ static int do_setmode(ggi_visual *vis)
 	vis->accelactive = 0;
 
 	/* Set up palette */
-	if (vis->palette) free(vis->palette);
+	if (vis->palette) {
+		free(vis->palette);
+		vis->palette = NULL;
+	}
 	gt = LIBGGI_GT(vis);
 	if ((GT_SCHEME(gt) == GT_PALETTE) || (GT_SCHEME(gt) == GT_TEXT)) {
 	    	int nocols = 1 << GT_DEPTH(gt);

@@ -251,11 +251,15 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
+	if (vis->palette) {
+		free(vis->palette);
+		vis->palette = NULL;
+	}
+
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
 		priv->x.nocols = 1<< GT_DEPTH(tm->graphtype);
 		priv->activecmap=0;
 		
-		if (vis->palette) free(vis->palette);
 		vis->palette = _ggi_malloc(sizeof(ggi_color) * priv->x.nocols);
 	}
 

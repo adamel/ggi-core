@@ -223,9 +223,13 @@ static int _ggi_getmmap(ggi_visual *vis)
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = ff->fb_stride;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
-	/* set up palette */
+	/* Set up palette */
+	if (vis->palette) {
+		free(vis->palette);
+		vis->palette = NULL;
+	}
 	if (GT_SCHEME(gt) == GT_PALETTE) {
-		vis->palette=_ggi_malloc(sizeof(ggi_color) * ff->num_cols);
+		vis->palette = _ggi_malloc(sizeof(ggi_color) * ff->num_cols);
 	}
 	
 	return 0;

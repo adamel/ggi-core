@@ -578,7 +578,10 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 #endif
 
 		if (priv->xwin.x.cmap) XFreeColormap(priv->xwin.x.display,priv->xwin.x.cmap);
-		if (vis->palette) free(vis->palette);
+		if (vis->palette) {
+			free(vis->palette);
+			vis->palette = NULL;
+		}
 
 		if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
 		priv->xwin.x.gc = XCreateGC(priv->xwin.x.display, priv->xwin.window, 0, 0);
