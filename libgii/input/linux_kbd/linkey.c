@@ -29,19 +29,30 @@
 #include <ctype.h>
 
 static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
-			  uint32 label)
+			  uint32 label, int keycode)
 {
 	int typ = KTYP(sym);
 	int val = KVAL(sym);
-	
-	switch (typ) {
 
+	/* Handle some special cases */
+	switch (sym) {
+	case 0x1c:
+		return GIIK_PrintScreen;
+	}
+
+	/* Handle the rest */
+	switch (typ) {
 	case KT_LATIN: 
 	case KT_LETTER: 
-		if (val == 0x7f) {
-			/* For some odd reason, Linux considers
-			   backspace to be 0x7f (^?). */
-			return 0x08;  /* ^H */
+		if (islabel && (val == 0x7f || val == 0x08)) {
+			/* Backspace and delete mapping is a mess under Linux.
+			   We simply use the keycode to make it right.
+			*/
+#ifdef __i386__ /* Keycodes for other platforms are welcome. */
+			if (keycode == 0x0e) return GIIUC_BackSpace;
+			if (keycode == 0x6f) return GIIUC_Delete;
+#endif
+			return val;
 		}
 		if (islabel || (*modifiers & GII_MOD_CAPS)) {
 			if ((val >= 'a' && val <= 'z') ||
@@ -296,7 +307,8 @@ int _gii_linkey_trans(int keycode, int labelval, int symval, gii_key_event *ev)
 	case K_CTRLR_SLOCK:	ev->label = GIIK_CtrlR;		break;
 #endif
 	default:
-		ev->label = basic_trans(labelval, 1, &ev->modifiers, 0);
+		ev->label = basic_trans(labelval, 1, &ev->modifiers, 0,
+					keycode);
 		break;
 	}
 
@@ -333,8 +345,30 @@ int _gii_linkey_trans(int keycode, int labelval, int symval, gii_key_event *ev)
 	case K_CTRLR_SLOCK:	ev->sym = GIIK_Ctrl;	break;
 #endif
 	default:
-		ev->sym = basic_trans(symval, 0, &ev->modifiers, ev->label);
+		ev->sym = basic_trans(symval, 0, &ev->modifiers, ev->label,
+				      keycode);
 		break;
+	}
+
+	/* Handle keys not recognized by Linux keymaps */
+	if (ev->label == GIIK_VOID && ev->sym == GIIK_VOID) {
+		switch (keycode) {
+		case 0x7d:
+			/* Left Windows key */
+			ev->label = GIIK_MetaL;
+			ev->sym = GIIK_Meta;
+			break;
+		case 0x7e:
+			/* Right Windows key */
+			ev->label = GIIK_MetaR;
+			ev->sym = GIIK_Meta;
+			break;
+		case 0x7f:
+			/* Menu key */
+			ev->label = GIIK_Menu;
+			ev->sym = GIIK_Meta;
+			break;
+		}
 	}
 
 	return 0;
