@@ -135,11 +135,12 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	ggiSetFlags(ph->parent, GGIFLAG_ASYNC);
 
-	/* Add giiInputs, if we have them. */
+	/* add giiInputs, if we have them */
+
 	if (ph->parent->input)
 	{
-		vis->input=giiJoinInputs(vis->input,ph->parent->input);
-		ph->parent->input=NULL;	/* Destroy old reference */
+		vis->input=giiJoinInputs(vis->input, ph->parent->input);
+		ph->parent->input=NULL;	/* destroy old reference */
 	}
 
 	/* Has mode management */
@@ -172,6 +173,11 @@ int GGIdlcleanup(ggi_visual *vis)
 		GGI_palemu_resetmode(vis);
 	}
 
+	if (vis->input != NULL) {
+		giiClose(vis->input);
+		vis->input = NULL;
+	}
+	
 	if (ph->parent != NULL) {
 		ggiClose(ph->parent);
 		ph->parent = NULL;

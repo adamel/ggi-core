@@ -163,11 +163,11 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	ggiSetFlags(th->parent, GGIFLAG_ASYNC);
 
-	/* Add giiInputs, if we have them. */
-	if (th->parent->input)
-	{
-		vis->input=giiJoinInputs(vis->input,th->parent->input);
-		th->parent->input=NULL; /* Destroy old reference */
+	/* add giiInputs, if we have them */
+
+	if (th->parent->input) {
+		vis->input=giiJoinInputs(vis->input, th->parent->input);
+		th->parent->input=NULL; /* destroy old reference */
 	}
 
 	/* Mode management */
@@ -188,7 +188,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	return GGI_DL_OPDISPLAY;
 }
 
-
 int GGIdlcleanup(ggi_visual *vis)
 {
 	TrueemuHook *th = TRUEEMU_PRIV(vis);
@@ -199,6 +198,11 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	if (th->fb_ptr != NULL) {
 		GGI_trueemu_resetmode(vis);
+	}
+
+	if (vis->input != NULL) {
+		giiClose(vis->input);
+		vis->input = NULL;
 	}
 
 	if (th->parent != NULL) {
