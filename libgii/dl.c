@@ -76,7 +76,7 @@ gii_dlhandle *_giiLoadDL(const char *filename)
 	if (hand.handle==NULL) 
 		return NULL;
 
-	hand.init=(int (*)(struct gii_input *, const char *, void *argptr))  GIIGETSYM(hand.handle,GII_DLINIT_SYM);
+	hand.init = (giifunc_init*) GIIGETSYM(hand.handle,GII_DLINIT_SYM);
 
 	DPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||
@@ -84,7 +84,14 @@ gii_dlhandle *_giiLoadDL(const char *filename)
 		GIICLOSELIB(hand.handle);
 		return NULL;
 	}
+	hand.next = NULL;
 	memcpy(hp, &hand, sizeof(gii_dlhandle));
 
 	return hp;
+}
+
+int _giiCloseDL(gii_dlhandle *hand) {
+	GIICLOSELIB(hand->handle);
+
+	return 0;
 }

@@ -340,8 +340,6 @@ struct gii_input	*_giiInputAlloc(void)
  * ** Opening/Closing/Joining of sources **
  */
 
-extern gii_dlhandle *_giiLoadDL(const char *filename);
-
 struct gii_input *    giiOpen(const char *input,...)
 {
 	struct gii_input *ret;
@@ -410,6 +408,7 @@ struct gii_input *    giiOpen(const char *input,...)
 			free(ret);
 			return NULL;
 		}
+		ret->dlhand->input = ret;
 	} while(0);
 
 	if (ret->targetcan==0)
@@ -429,14 +428,20 @@ int	giiClose(struct gii_input *inp)
 	_giiEvQueueDestroy(inp);	/* This destroys _all_ queues ! */
 
 	do {
+		gii_dlhandle *dlh;
 		curr->queue=NULL;	/* For better error catching. */
 
-		if (curr->GIIclose)
-			rc=curr->GIIclose(curr);
-
-		curr=curr->next;
-		/* FIXME ! dlclose ! */
-		free(curr->dlhand);
+		if (curr->GIIclose) {
+			rc = curr->GIIclose(curr);
+		}
+		dlh = curr->dlhand;
+		while (dlh) {
+			gii_dlhandle *tmp = dlh;
+			_giiCloseDL(dlh);
+			dlh = dlh->next;
+			free(tmp);
+		}
+		curr = curr->next;
 		free(curr->prev);
 	} while(curr!=inp);	/* looped through once. */
 	return rc;
@@ -471,7 +476,7 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 {
 	struct gii_input *curr;
 	fd_set	hlpfd;
-	int x,xx,max;
+	int i,max;
 	
 	DPRINT_LIBS("giiGetSelectFdset called for %p.\n",inp);
 	FD_ZERO(readfds);max=0;
@@ -482,16 +487,16 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 
 		if (curr->GIIgetselectfdset)
 		{
-			xx=curr->GIIgetselectfdset(curr,&hlpfd);
-			if (haspolled && curr->maxfd==0) *haspolled=1;
-			for (x=0;x<xx;x++)
-				if (FD_ISSET(x,&hlpfd))
-					FD_SET(x,readfds);
-			if (xx>max) max=xx;
+			int xx = curr->GIIgetselectfdset(curr,&hlpfd);
+			if (haspolled && curr->maxfd == 0) *haspolled = 1;
+			for (i = 0; i < xx; i++)
+				if (FD_ISSET(i,&hlpfd))
+					FD_SET(i,readfds);
+			if (xx > max) max=xx;
 		}
-		curr=curr->next;
+		curr = curr->next;
 
-	} while(curr!=inp);	/* looped through once. */
+	} while(curr != inp);	/* looped through once. */
 	return max;
 }
 
@@ -750,15 +755,4 @@ void giiPanic(char *format, ...)
 
 	while(giiExit() > 0);	/* kill all instances ! */
 	exit(1);
-}
-
-void *_gii_malloc(size_t size)
-{
-	void *mem = calloc(1, size);
-	
-	if (mem == NULL) {
-		giiPanic("libgii: Out of memory !!\n");
-	}
-
-	return mem;
 }

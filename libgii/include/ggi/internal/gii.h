@@ -39,6 +39,18 @@ typedef struct gii_input *gii_input_t;
 /* Global variables */
 extern void                 *_giiconfhandle;
 
+typedef gii_event_mask	(giifunc_eventpoll)(struct gii_input *inp);
+typedef int		(giifunc_sendevent)(struct gii_input *inp,
+					    gii_event *event);
+typedef int		(giifunc_seteventmask)(struct gii_input *inp,
+					       gii_event_mask evm);
+typedef gii_event_mask	(giifunc_geteventmask)(struct gii_input *inp);
+typedef int		(giifunc_getselectfdset)(struct gii_input *inp,
+						 fd_set *readfds);
+typedef int		(giifunc_close)(struct gii_input *inp);
+typedef int		(giifunc_init)(struct gii_input *inp,
+				       const char *args, void *argptr);
+
 typedef struct gii_input {
 	unsigned int		version;
 /*	ggi_mutex		mutex;        Lock when changing. FIXME - later ! */
@@ -52,12 +64,12 @@ typedef struct gii_input {
 	gii_event_mask		curreventmask,targetcan;
 	struct gii_ev_queue_set	*queue;
 
-	gii_event_mask		(*GIIeventpoll)(struct gii_input *inp);
-	int			(*GIIsendevent)(struct gii_input *inp, gii_event *event);
-	int			(*GIIseteventmask)(struct gii_input *inp, gii_event_mask evm);
-	gii_event_mask		(*GIIgeteventmask)(struct gii_input *inp);
-	int			(*GIIgetselectfdset)(struct gii_input *inp, fd_set *readfds);
-	int			(*GIIclose)(struct gii_input *inp);
+	giifunc_eventpoll	*GIIeventpoll;
+	giifunc_sendevent	*GIIsendevent;
+	giifunc_seteventmask	*GIIseteventmask;
+	giifunc_geteventmask	*GIIgeteventmask;
+	giifunc_getselectfdset	*GIIgetselectfdset;
+	giifunc_close		*GIIclose;
 
 	void 			*priv;
 } gii_input;
@@ -92,13 +104,14 @@ typedef struct gii_dlhandle {
 	struct gii_dlhandle *next;	/* For correctly closing them all */
 	void   *handle;
 	struct gii_input *input;	/* For access to all other funcs. */
-	int     (*init)(struct gii_input *inp,const char *args,void *argptr);
+	giifunc_init *init;
 } gii_dlhandle;
 
 /* Internal API calls
  */
 
-void *_gii_malloc(size_t size);
+gii_dlhandle *_giiLoadDL(const char *filename);
+int _giiCloseDL(gii_dlhandle *hand);
 void giiPanic(char *format, ...);
 
 #endif /* _GGI_INTERNAL_GII_H */
