@@ -27,16 +27,6 @@
 #include "ggi-dl.h"
 
 	
-int GGIgetbpp(ggi_visual *vis)
-{
-	return 16;
-}	
-
-int GGIgetcpp(ggi_visual *vis)
-{
-	return 16;
-}	
-
 /* Standard 16 colors */
 
 static ggi_color ansi_16_colors[16] =
@@ -60,45 +50,21 @@ static ggi_color ansi_16_colors[16] =
 	{ 0xffff, 0xffff, 0xffff }
 };
 
-/* Do closest-match-mapping.
- * We use the sum of the squares for distance checking.
- */
+
+extern int _ggi_match_palette(ggi_color *pal, int len, ggi_color *col);
 
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 {
-	int i;
-	int closest=0;
+	int index;
 
-	uint32 curdist;
-
-
-	curdist = (1 << 24) * 4;
-	
-	for (i=0; i < 16; i++) {
-
-		int dr = (col->r - ansi_16_colors[i].r) >> 4;
-		int dg = (col->g - ansi_16_colors[i].g) >> 4;
-		int db = (col->b - ansi_16_colors[i].b) >> 4;
-
-		int dist = (dr*dr) + (dg*dg) + (db*db);
-
-		if (dist == 0) {
-			/* direct hit */
-			break;
-		}
-
-		if (dist < curdist) {
-			closest = i;
-			curdist = dist;
-		}
-	}
+	index = _ggi_match_palette(ansi_16_colors, 16, col);
 
 	/* Now put this color into the *foreground* part of the text
 	 * pixel, and choose a character that is as solid as possible.
 	 */
 
-	return (closest == 0) ? 0x20 /* space */ :
-		((closest << 8) | 0xdb /* block */ );
+	return (index == 0) ? 0x20 /* space */ :
+		((index << 8) | 0xdb /* block */ );
 }
 
 /* Map pixel to color

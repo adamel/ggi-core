@@ -17,7 +17,8 @@
 #
 # ----------------------------------------------------------------------------
 
-SOURCES= visual.c pixel.c gtext.c color.c ../common/frames.c
+SOURCES= visual.c pixel.c gtext.c color.c ../common/frames.c \
+	 ../common/match-color.c
 
 SUBLIB=$(DIR)
 
