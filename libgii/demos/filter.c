@@ -1,16 +1,30 @@
-/*
- * demo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
- *
- * This is a demonstration of LibGII's functions and can be used as a 
- * reference programming example.
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
+/* $Id$
+******************************************************************************
+
+   filter.c - sample code to demonstrate filter usage
+
+   Copyright (C) 1998	Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1999	Marcus Sundberg		[marcus@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
 
 /* Include the necessary headers used for e.g. error-reporting.
  */
@@ -26,9 +40,8 @@ void test_showevent(gii_event *ev)
 {
 	int y;
 	
-	printf("o:%8x ",ev->any.origin);
-	switch(ev->any.type)
-	{
+	printf("o:%8x ", ev->any.origin);
+	switch (ev->any.type) {
 		case evKeyPress:
 			printf("KeyPress    ");goto showkey;
 		case evKeyRepeat:
@@ -69,21 +82,19 @@ void test_gii_poll(gii_input_t inp, struct timeval *tval)
 	gii_event_mask	mask;
 	gii_event	event;
 
-	mask=giiEventPoll(inp,emAll,tval);
-	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n", mask, inp,
-	       (int)tval->tv_sec, (int)tval->tv_usec);
+	mask = giiEventPoll(inp, emAll, tval);
+	printf("0x%8x=giiEventPoll(%p,emAll,&{%ld,%ld});\n", mask, inp,
+	       tval->tv_sec, tval->tv_usec);
 	if (mask) 
 	{
 		printf("0x%8x ",mask);
 		giiEventRead(inp,&event,emAll);
 		test_showevent(&event);
 	}
-	while(mask)
-	{
+	while (mask) {
 		struct timeval	tv= {0,0};
-		mask=giiEventPoll(inp,emAll,&tv);
-		if (mask) 
-		{
+		mask = giiEventPoll(inp, emAll, &tv);
+		if (mask) {
 			printf("0x%8x ",mask);
 			giiEventRead(inp,&event,emAll);
 			test_showevent(&event);
@@ -104,6 +115,7 @@ int main(int argc, char **argv)
 	struct timeval tval;
 
  	gii_input_t inp;
+ 	gii_filter_t filt;
 	
 	/* Initialize the GII library. This must be called before any other 
 	 * GII function. 
@@ -116,44 +128,33 @@ int main(int argc, char **argv)
 
 	/* Open some input.
 	 */
-	if ((inp=giiOpen("input-stdin",NULL)) == NULL) {
-		fprintf(stderr,
-			"%s: unable to open stdin-source, exiting.\n",
+	inp = giiOpen("input-stdin", NULL);
+	if (inp == NULL) {
+		fprintf(stderr, "%s: unable to open stdin-source, exiting.\n",
 			argv[0]);
 		giiExit();
 		exit(1);
 	}
+
 	printf("Doing test of input-stdin.\n");
-	for(x=0;x<5;x++)
-	{
+	for(x = 0; x < 5; x++) {
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
-		test_gii_poll(inp,&tval);
+		test_gii_poll(inp, &tval);
 	}
-	printf("Now adding save filter.\n");
-	if ((inp=giiOpen("filter-save:test",inp)) == NULL) {
-		fprintf(stderr,
-			"%s: unable to open filter-save, exiting.\n",
+	printf("Now adding save and mouse filters.\n");
+	filt = giiFilterListOpen("(filter-mouse):(filter-save:evlog)");
+	if (filt == NULL) {
+		fprintf(stderr,	"%s: unable to open filter-save, exiting.\n",
 			argv[0]);
+		giiClose(inp);
 		giiExit();
 		exit(1);
 	}
-	for(x=0;x<10;x++)
-	{
-		tval.tv_sec = 0;
-		tval.tv_usec = 100000*x;
-		test_gii_poll(inp,&tval);
-	}
-	printf("Now adding mouse filter.\n");
-	if ((inp=giiOpen("filter-mouse",inp)) == NULL) {
-		fprintf(stderr,
-			"%s: unable to open filter-mouse, exiting.\n",
-			argv[0]);
-		giiExit();
-		exit(1);
-	}
-	for(x=0;x<10;x++)
-	{
+	/* Attach filters to input */
+	giiAttachFilter(inp, filt);
+
+	for (x = 0; x < 10; x++) {
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
 		test_gii_poll(inp,&tval);
