@@ -21,12 +21,12 @@ memdebug_src =
 endif
 
 if OS_DARWIN
-extra_src = dl_darwin.c
+dl_src = dl_darwin.c
 else
 if OS_WIN32_MINGW
-extra_src = dl_win32.c
+dl_src = dl_win32.c
 else
-extra_src =
+dl_src =
 endif # OS_WIN32_MINGW
 endif # OS_DARWIN
 
@@ -52,19 +52,20 @@ endif # ARCH_ALPHA
 
 EXTRA_DIST =
 
-if OS_SOLARIS
 include $(srcdir)/quad/quad.am
+if OS_SOLARIS
+extra_src = $(quad_src)
 else
 if OS_WIN32
-include $(srcdir)/quad/quad.am
+extra_src = $(quad_src)
 else
-quad_src =
+extra_src =
 endif # OS_WIN32
 endif # OS_SOLARIS
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
-	parse.c string.c $(quad_src) \
-	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src)
+	parse.c string.c \
+	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src) $(dl_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) \
 	-version-info 0:8:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
