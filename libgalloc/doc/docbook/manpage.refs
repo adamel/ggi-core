@@ -1,0 +1,14 @@
+{
+  'refentry:GGIGAGETTYPE' => 'ggiGAGetType(3)',
+  'refentry:GGIGAEMPTYLIST' => 'ggiGAEmptyList(3)',
+  'refentry:GGIGAADD' => 'ggiGAAdd(3)',
+  'refentry:GGIGAINIT' => 'ggiGAInit(3)',
+  'refentry:GGIGAISFAILED' => 'ggiGAIsFailed(3)',
+  'refentry:GGIGAGET' => 'ggiGAGet(3)',
+  'refentry:GGIGARELEASE' => 'ggiGARelease(3)',
+  'refentry:GGIGAANPRINTF' => 'ggiGAanprintf(3)',
+  'refentry:GGIGAGETPROPERTIES' => 'ggiGAGetProperties(3)',
+  'refentry:GGIGAGETSTATE' => 'ggiGAGetState(3)',
+  'refentry:GGIGAADDSIMPLEMODE' => 'ggiGAAddSimpleMode(3)',
+  '' => ''
+}

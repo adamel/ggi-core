@@ -1,0 +1,252 @@
+/*
+******************************************************************************
+
+   LibGalloc: extension API header file
+
+   Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+******************************************************************************
+*/
+
+#ifndef _GGI_GALLOC_H
+#define _GGI_GALLOC_H
+
+#include <ggi/ggi.h>
+
+__BEGIN_DECLS
+
+
+
+/* Extension management
+ */
+int ggiGAInit(void);
+int ggiGAExit(void);
+
+int ggiGAAttach(ggi_visual_t vis);
+int ggiGADetach(ggi_visual_t vis);
+
+
+/* Structure
+ */
+
+#ifdef HAVE_STRUCT_GALLOC
+typedef struct ggiGA_resource *ggiGA_resource_list;
+typedef struct ggiGA_resource *ggiGA_resource_handle;
+#else
+struct ggiGA_resource { };
+
+typedef struct ggiGA_resource *ggiGA_resource_list;
+typedef struct ggiGA_resource *ggiGA_resource_handle;
+#endif
+
+
+/* GAlloc error-codes */
+
+#include <ggi/errors.h>
+
+#define GALLOC_OK		GGI_OK
+#define GALLOC_EUNAVAILABLE	-1
+#define GALLOC_EFAILED		-2
+
+/* This means, that the resource wasn't specified enough
+ * for the target to handle. This should never happen, when
+ * the caller has the resource specified enough.
+ */
+#define GALLOC_ESPECIFY		-3
+
+
+
+/**********************************************************************
+ API functions
+ **********************************************************************/
+
+
+/* See manual page ggiGAGet(3GGI) */
+int ggiGACheck(ggi_visual_t vis, ggiGA_resource_list request,
+	       ggiGA_resource_list *result);
+
+int ggiGASet(ggi_visual_t vis, ggiGA_resource_list request,
+	     ggiGA_resource_list *result);
+
+#define ggiGAGet(vis, result)	ggiGACheck(vis, NULL, result);
+
+ggiGA_resource_handle ggiGAHandle(ggiGA_resource_list reslist,
+				  ggiGA_resource_list reqlist,
+				  ggiGA_resource_handle reqhandle);
+
+
+
+/* See manual page ggiGARelease */
+int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
+		 ggiGA_resource_handle *handle);
+
+int ggiGAReleaseVis(ggi_visual_t vis, ggiGA_resource_list *list,
+		    ggiGA_resource_handle *handle);
+
+int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list);
+
+
+
+/* See manual page ggiGAanprintf(3GGI) */
+int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list, 
+		  size_t size, char *format, char **out);
+
+
+
+#include <ggi/ga_prop.h>
+
+
+
+/* See manual page ggiGAEmptyList(3GGI) */
+int ggiGAEmptyList(ggiGA_resource_list *list);
+
+int ggiGAEmptyFailures(ggiGA_resource_list *list);
+
+
+/* See manual page ggiGAAdd(3GGI) */
+int ggiGAAdd(ggiGA_resource_list *reqlist,
+	     struct GA_ResourceProperties *props, 
+	     enum GA_resource_type t, ggiGA_resource_handle *handle);
+
+int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
+		 ggi_mode *mode, ggi_directbuffer *db,
+		 ggiGA_resource_handle *handle);
+
+
+
+
+/* See manual page ggiGAGetProperties(3GGI) */
+int ggiGAClearProperties(struct GA_ResourceProperties *prop);
+
+struct GA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle);
+
+ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
+
+ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle);
+
+
+
+/* See manual page ggiGAIsFailed(3GGI) */
+int ggiGAIsFailed(ggiGA_resource_handle handle);
+
+int ggiGAIsModified(ggiGA_resource_handle handle);
+
+int ggiGAIsMotor(ggiGA_resource_handle handle);
+
+ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle);
+
+
+
+/* See manual page ggiGAAddSimpleMode(3GGI) */
+int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+                       int xsize, int ysize,
+                       int frames,
+                       ggi_graphtype type,
+                       ggiGA_resource_handle *handle);
+
+int ggiGAAddTextMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+		     int cols,int rows,
+		     int vcols,int vrows,
+		     int fontsizex,int fontsizey,
+		     ggi_graphtype type,
+		     ggiGA_resource_handle *handle);
+
+int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+                      int xsize,int ysize,
+                      int xvirtual,int yvirtual,ggi_graphtype type,
+                      ggiGA_resource_handle *handle);
+
+
+/**********************************************************************
+   Gray Ops API
+
+   The "external" API encourages people to use "properties" to define 
+   resources, and will mask the extension users away from working
+   directly with resources and resource lists.  The following functions 
+   are "gray ops" functions.  They are mainly for use by extension 
+   authors who have included also the internal utility functions in 
+   internal/galloc.h in order to do some fancy managing of request lists,
+   but they are not so obscure that others may not have occasion to 
+   use them, and can be used without internal/galloc.h.  See ga_prop.h.
+ **********************************************************************/
+
+
+/* return-value GALLOC_OK indicates the present in the reslist.
+ * return-value of != 0 indicates an error.
+ */
+int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle);
+
+
+/* This function allows a new resource management structure to be 
+   created from "properties", without adding it to a request list.
+   The properties structure content is copied, so it may be reused
+   or freed without affecting the newly created resource.  */
+ggiGA_resource_handle ggiGAResourceFromProps(struct GA_ResourceProperties *p);
+
+
+/* Get the private structure, if any, out of a resource.  What is returned
+   is a copy of the private struct, not a pointer to it.  There is no way to
+   tell the size of the structure returned because, if you do not already
+   know it, you should not be touching it (hint: if your extension has
+   dynamically sized private structures, it should keep its own internal size
+   field.)
+ */
+void *ggiGAGetPriv(ggiGA_resource_handle handle);
+
+
+/* Returns the pointer of the next member of the list
+ */
+ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
+
+#if 0
+/* Set the private structure in a resource. Note: It frees, allocates, and
+   fills the private structure in the resource, so use ggiGAGetPriv if you
+   wanted to save the old values.  The size is mandatory and must be the
+   number of bytes to copy from the provided pointer.  
+ */
+int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size);
+#endif
+
+/* See manual page ggiGAGetType(3GGI) */
+enum GA_resource_type ggiGAGetType (ggiGA_resource_handle handle);
+enum GA_resource_type ggiGASetType (ggiGA_resource_handle handle, 
+				    enum GA_resource_type rt);
+
+/* See manual page ggiGAGetState(3GGI) */
+enum GA_resource_state ggiGAGetState (ggiGA_resource_handle handle);
+enum GA_resource_state ggiGASetState (ggiGA_resource_handle handle,
+				      enum GA_resource_state rs);
+
+enum GA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
+
+/* checks, if the given resource is shared and returns 0 for non-shared
+   and != 0 for shared.						      */
+int ggiGAIsShared(ggiGA_resource_handle handle);
+
+/* copies a shared resource. It fails, if it is NOT shared.
+   The caller has to use it, _before_ doing write-access to it,
+   except the caller KNOWS what he does!			      */
+int ggiGACopy2Write(ggiGA_resource_handle handle, ggiGA_resource_handle copy);
+
+
+__END_DECLS
+
+#endif /* _GGI_GALLOC_H */

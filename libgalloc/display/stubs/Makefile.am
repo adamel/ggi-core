@@ -1,0 +1,12 @@
+INCLUDES = -I$(top_srcdir)/include $(extra_includes)
+stubs_galloc_la_LIBADD = $(top_builddir)/galloc/libgalloc.la
+stubs_galloc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
+	-export-symbols $(srcdir)/EXPSYMS
+
+sublib_LTLIBRARIES = stubs_galloc.la
+
+stubs_galloc_la_SOURCES = init.c funcs.c
+
+sublibdir = $(libdir)/ggi/galloc/display
+
+EXTRA_DIST = EXPSYMS stubsgalloc.h

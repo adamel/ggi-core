@@ -1,0 +1,81 @@
+<!DOCTYPE set PUBLIC "-//OASIS//DTD DocBook V3.1//EN" [
+
+<!-- This file "includes" the source files for the documentation
+     of the LibGAlloc library. -->
+
+<!ENTITY libgalloc-book	SYSTEM "./libgalloc-book.sgml">
+<!ENTITY libgalloc-resource SYSTEM "./libgalloc-resource.sgml">
+<!ENTITY libgalloc-api SYSTEM "./libgalloc-api.sgml">
+<!ENTITY libgalloc-props SYSTEM "./libgalloc-props.sgml">
+<!-- ENTITY libgalloc-struct SYSTEM "./libgalloc-struct.sgml" -->
+<!ENTITY libgalloc-faq	SYSTEM "./libgalloc-faq.sgml">
+
+]>
+
+<set id="index" lang="en">
+<title>LibGAlloc Library Documentation</title>
+
+<setinfo>
+
+<authorgroup>
+ <editor>
+  <firstname/Brian/<surname/Julin/
+  <affiliation><address>
+   <email/bri@calyx.com/
+  </address></affiliation>
+  <contrib/Co-author of LibGAlloc/
+ </editor>
+
+ <editor>
+  <firstname/Christoph/<surname/Egger/
+  <contrib/Co-author of LibGAlloc/
+ </editor>
+
+ <collab>
+  <collabname/GGI Project/
+ </collab>
+</authorgroup>
+
+<legalnotice>
+<para>
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+</para>
+<para>
+LibGAlloc's official mascot animal is a Gerbil.  The concept of the use of
+a gerbil image in association with LibGAlloc is hereby released into the
+public domain.  Noone may trademark this association.
+</para>
+<para>
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+</para>
+
+<para>
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+</para>
+</legalnotice>
+
+<abstract>
+<para>This is a set of documents about the 
+<ulink url="http://www.ggi-project.org/">LibGAlloc</ulink> user-space library.
+</para>
+</abstract>
+
+</setinfo>
+
+<!-- These books automatically include their subordinate content -->
+&libgalloc-book;
+
+</set>
+
+

@@ -1,0 +1,667 @@
+/*
+******************************************************************************
+
+   LibGalloc: plain functions
+
+   Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2001 Brian S. Julin    [bri@calyx.com]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <ggi/internal/galloc.h>
+
+
+/* "external" API */
+
+int ggiGAAdd(ggiGA_resource_list *reqlist, 
+	     struct GA_ResourceProperties *props, 
+	     enum GA_resource_type rt, ggiGA_resource_handle *handle)
+{
+	int rc = GALLOC_OK;
+	ggiGA_resource_handle result;
+
+	if (reqlist == NULL) return GGI_EARGINVAL;
+	if (props == NULL) return GGI_EARGINVAL;
+
+	result = ggiGAResourceFromProps(props);
+	if (result == NULL) goto err1;
+
+	result->res_type = rt;
+
+	result->next = NULL;
+	rc = ggiGAAppendList(result, reqlist);
+
+	if (handle != NULL) handle[0] = result;
+
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	return GALLOC_OK;
+
+ err1:
+	if (handle != NULL) handle[0] = NULL;
+	return GGI_ENOMEM;
+}	/* ggiGAAdd */
+
+
+int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
+		 ggi_mode *mode, ggi_directbuffer *db,
+		 ggiGA_resource_handle *handle)
+{
+	int rc = GALLOC_OK;
+	ggiGA_resource_handle result;
+
+	if (reqlist == NULL) return GGI_EARGINVAL;
+	if (mode == NULL) return GGI_EARGINVAL;
+
+	result = calloc(1, sizeof(struct ggiGA_resource));
+	if (result == NULL) goto err0;
+
+	result->priv = calloc(1, sizeof(struct ggiGA_mode));
+	if (result == NULL) goto err1;
+
+	result->priv_size = sizeof(struct ggiGA_mode);
+	result->next = NULL;
+
+	/* GA_RT_FRAME resources don't have a properties structure. */
+	result->props = NULL;
+
+	memcpy(&(((struct ggiGA_mode *)result->priv)->mode), mode, 
+		sizeof(ggi_mode));
+
+	if (db != NULL) {
+		memcpy(&(((struct ggiGA_mode *)result->priv)->db), db, 
+			sizeof(ggi_directbuffer));
+	}	/* if */
+
+	ggiGA_Mode(vis, &result);
+
+	rc = ggiGAAppendList(result, reqlist);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	if (handle != NULL) handle[0] = result;
+
+	return rc;
+
+err1:
+	free(result);
+err0:
+	if (handle != NULL) handle[0] = NULL;
+	return GGI_ENOMEM;
+}	/* ggiGAAddMode */
+
+
+/* These are just rips from the corresponding GGI core Set* functions. */
+int ggiGAAddTextMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+		     int cols,int rows,
+		     int vcols,int vrows,
+		     int fontsizex,int fontsizey,
+		     ggi_graphtype type,
+		     ggiGA_resource_handle *handle) 
+{
+	ggi_mode mode;
+
+	mode.frames	= GGI_AUTO;
+	mode.visible.x	= cols;
+	mode.visible.y	= rows;
+	mode.virt.x	= vcols;
+	mode.virt.y	= vrows;
+	mode.size.x	= mode.size.y = GGI_AUTO;
+	mode.graphtype	= type;
+	mode.dpp.x	= fontsizex;
+	mode.dpp.y	= fontsizey;
+        
+	return ggiGAAddMode(vis, reqlist, &mode, NULL, handle);
+}	/* ggiGAAddTextMode */
+
+
+int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+		     int xsize,int ysize,
+		     int xvirtual,int yvirtual,ggi_graphtype type,
+		     ggiGA_resource_handle *handle)
+{
+	ggi_mode mode;
+        
+	mode.frames	= GGI_AUTO;
+	mode.visible.x	= xsize;
+	mode.visible.y	= ysize;
+	mode.virt.x	= xvirtual;
+	mode.virt.y	= yvirtual;
+	mode.size.x	= mode.size.y = GGI_AUTO;
+	mode.graphtype	= type;
+	mode.dpp.x	= mode.dpp.y = GGI_AUTO;
+
+	return ggiGAAddMode(vis, reqlist, &mode, NULL, handle);
+}	/* ggiGAAddGraphMode */
+
+
+int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+		       int xsize, int ysize, 
+		       int frames,
+		       ggi_graphtype type,
+		       ggiGA_resource_handle *handle) 
+{
+	ggi_mode mode;
+        
+	mode.frames	= frames;
+	mode.visible.x	= xsize;
+	mode.visible.y	= ysize;
+	mode.virt.x	= mode.virt.y = GGI_AUTO;
+	mode.size.x	= mode.size.y = GGI_AUTO;
+	mode.graphtype	= type;
+	mode.dpp.x	= mode.dpp.y = GGI_AUTO;
+
+	return ggiGAAddMode(vis, reqlist, &mode, NULL, handle);
+}	/* ggiGAAddSimpleMode */
+
+
+int ggiGAClearProperties(struct GA_ResourceProperties *prop)
+{
+	if (prop == NULL) return GGI_EARGINVAL;
+
+	memset(prop, 0, sizeof(*prop));
+
+	return GALLOC_OK;
+}	/* ggiGAClearProperties */
+
+
+struct GA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle)
+{
+	if (handle == NULL) {
+		return NULL;
+	}	/* if */
+
+	return handle->props;
+}	/* ggiGAGetProperties */
+
+
+
+int ggiGAIsFailed(ggiGA_resource_handle handle)
+{
+	int state;
+
+	if (handle == NULL) return GGI_EARGINVAL;
+
+	state = (handle->res_state & GA_STATE_FAILED);
+
+	if (state == GA_STATE_FAILED) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsFailed */
+
+
+int ggiGAIsModified(ggiGA_resource_handle handle)
+{
+	int state;
+
+	if (handle == NULL) return GGI_EARGINVAL;
+
+	state = (handle->res_state & GA_STATE_MODIFIED);
+
+	if (state == GA_STATE_MODIFIED) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsModified */
+
+
+int ggiGAIsMotor(ggiGA_resource_handle handle)
+{
+	unsigned int type;
+
+	if (handle == NULL) return GGI_EARGINVAL;
+
+	type = (handle->res_type & GA_RT_MOTOR);
+
+	if (type == GA_RT_MOTOR) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsMotor */
+
+
+ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle)
+{
+	if (handle == NULL) {
+		return NULL;
+	}	/* if */
+
+	/* When this assertion fails, then
+	 * there is either a bug or that resource failed
+	 * or whatever...
+	 */
+	LIB_ASSERT(handle->vis != NULL);
+	return handle->vis;
+}	/* ggiGAGetVisual */
+
+
+ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle)
+{
+	if (handle == NULL) {
+		/* handle not valid! */
+		return NULL;
+	}	/* if */
+
+	if (ggiGA_TYPE(handle) != GA_RT_FRAME) {
+		return NULL;
+	}	/* if */
+
+	LIB_ASSERT (handle->priv);
+	LIB_ASSERT (handle->priv_size == sizeof(struct ggiGA_mode));
+
+	return (&(((struct ggiGA_mode *)(handle->priv))->mode));
+}	/* ggiGAGetGGIMode */
+
+
+ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle)
+{
+	if (handle == NULL) {
+		/* handle not valid! */
+		return NULL;
+	}	/* if */
+
+	if (ggiGA_TYPE(handle) != GA_RT_FRAME) {
+		return NULL;
+	}	/* if */
+
+	LIB_ASSERT (handle->priv);
+	LIB_ASSERT (handle->priv_size == sizeof(struct ggiGA_mode));
+
+	return (&(((struct ggiGA_mode *)(handle->priv))->db));
+}	/* ggiGAGetGGIDB */
+
+
+ggiGA_resource_handle ggiGAHandle(ggiGA_resource_list reslist,
+				  ggiGA_resource_list reqlist,
+				  ggiGA_resource_handle reqhandle)
+{
+	ggiGA_resource_handle reqcurrent;
+	ggiGA_resource_handle rescurrent;
+
+	if (reqlist == NULL) return NULL;
+	if (reslist == NULL) return NULL;
+	if (reqhandle == NULL) return NULL;
+
+
+	reqcurrent = reqlist;
+	rescurrent = reslist;
+	while (reqcurrent != NULL) {
+		if (reqcurrent == reqhandle) return rescurrent;
+
+		reqcurrent = reqcurrent->next;
+		rescurrent = rescurrent->next;
+		if (rescurrent == NULL && reqcurrent != NULL) {
+			return NULL;
+		}	/* if */
+	}	/* while */
+
+	/* There was no such resource */
+	return NULL;
+}	/* ggiGAHandle */
+
+
+int ggiGAReleaseVis(ggi_visual_t vis,
+		ggiGA_resource_list *list,
+		ggiGA_resource_handle *handle)
+{
+	if (vis == NULL) return GGI_EARGINVAL;
+	if (list == NULL) return GGI_EARGINVAL;
+	if (handle == NULL) return GGI_EARGINVAL;
+
+
+	if (vis != ggiGAGetVisual(handle[0])) return GALLOC_EFAILED;
+
+	return ggiGARelease(vis, list, handle);
+}	/* ggiGAReleaseVis */
+
+
+int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
+{
+	int rc;
+	int ret = GALLOC_OK;
+	ggiGA_resource_handle lastmode = NULL;
+	ggiGA_resource_handle current = NULL;
+	ggiGA_resource_handle next_res = NULL;
+	char *str;
+
+	if (list == NULL) return GGI_EARGINVAL;
+
+	if (list[0] == NULL) {
+		/* obviously, that we can't release an empty list */
+		return GALLOC_OK;
+	}	/* if */
+
+
+	/* Pass 1: Start from the bottom of the list.  Skip caps (they
+	 * are freed when the one before them is freed).  If the
+	 * resource is not a tagged resource and does not have tagged
+	 * resources attached to it with seeabove, release it, otherwise
+	 * skip it.  This should not fail.
+	 */
+
+	list[0] = ggiGAReverseList(list[0]);
+	LIB_ASSERT(list[0] != NULL);
+
+
+	current = list[0];
+	while (current != NULL) {
+		next_res = current->next;
+
+		if (!ggiGAIsCompoundHead(current)) goto cont;
+
+		if (ggiGAIsCAP(current)) goto cont;
+		if (ggiGAHasAttachedSeeAboves(list[0], current)) goto cont;
+
+		if (current->res_state & GA_STATE_TAG_MASK) goto cont;
+
+		rc = ggiGARelease(vis, list, &current);
+		LIB_ASSERT(rc == GALLOC_OK);
+cont:
+		current = next_res;
+	}	/* while */
+
+	/* Pass2:  Start from the top of the list, but work every compound
+	 * resource from the bottom up. Free the end of the tag group when
+	 * you find a resource that is tagged; for non-tagged resources
+	 * just free that resource.
+	 */
+
+	list[0] = ggiGAReverseList(list[0]);
+	LIB_ASSERT(list[0] != NULL);
+
+
+	current = list[0];
+	while (current != NULL) {
+		next_res = current->next;
+
+		ggiGAanprintf(vis, list[0], 8192, "", &str);
+		GALLOCDPRINT("before release:\n%s\n", str);
+		free(str);
+		str = NULL;
+
+		ggiGAanprintf(vis, current, 8192, "", &str);
+		GALLOCDPRINT("releasing:\n%s\n", str);
+		free(str);
+		str = NULL;
+
+
+		/* Releases the resources. Handles compound and tagged
+		 * resources automatically as described above, so
+		 * we don't have to care about these issues here.
+		 */
+		rc = ggiGARelease(vis, list, &current);
+		LIB_ASSERT (rc == GALLOC_OK);
+		if (rc != GALLOC_OK) ret = rc;
+
+		ggiGAanprintf(vis, list[0], 8192, "", &str);
+		GALLOCDPRINT("after release:\n%s\n", str);
+		free(str);
+		str = NULL;
+
+		current = next_res;
+	}	/* while */
+
+
+	/* The list should now be clean, with the only time a resource
+	 * was not freed when asked being GA_RT_FRAMEs, but those should
+	 * have been silently ignored without errors from ggiGARelease.
+	 * Now by hand we Remove all the GA_RT_FRAME resources except
+	 * lastmode and its cap.
+	 */
+
+	lastmode = ggiGAFindLastMode(list[0], NULL);
+
+	current = list[0];
+	while (current != NULL) {
+		next_res = current->next;
+
+		LIB_ASSERT(ggiGA_TYPE(current) == GA_RT_FRAME);
+		if (current == lastmode) break;
+
+		rc = ggiGARemove(list, &current);
+		LIB_ASSERT(rc == GALLOC_OK);
+
+		current = next_res;
+	}	/* while */
+
+
+
+	/* There should be one resource remaining, that being the 
+	 * main video mode.
+	 */
+	LIB_ASSERT(list != NULL);
+	LIB_ASSERT(list[0]->res_type == GA_RT_FRAME);
+	LIB_ASSERT( (list[0]->next != NULL
+		 && list[0]->next->res_type == GA_RT_FRAME)
+		 || (list[0]->next == NULL));
+
+	if (list[0]->res_type != GA_RT_FRAME) ret = GALLOC_EFAILED;
+
+	return ret;
+
+}	/* ggiGAReleaseList */
+
+
+
+
+/* "gray area" API */
+
+
+ggiGA_resource_handle ggiGAResourceFromProps(struct GA_ResourceProperties *props) 
+{
+	ggiGA_resource_handle handle;
+
+	LIB_ASSERT(props != NULL);
+
+	handle = calloc(1, sizeof(handle[0]));
+	if (handle == NULL) goto err0;
+
+	handle->props = calloc(1, sizeof(struct GA_ResourceProperties));
+	if (handle->props == NULL) goto err1;
+	memcpy(handle->props, props, sizeof(struct GA_ResourceProperties));
+
+	handle->priv = handle->next = NULL;
+	return(handle);
+
+ err1:
+	free(handle);
+ err0:
+	return NULL;
+}	/* ggiGAResourceFromProps */
+
+
+void *ggiGAGetPriv(ggiGA_resource_handle handle)
+{
+	if (handle == NULL) {
+		GALLOCDPRINT("NULL passed to GetPriv\n"); 
+		return(NULL);
+	}	/* if */
+
+	return handle->priv;
+}	/* ggiGAGetPriv */
+
+
+/* Returns the pointer of the next member of the list
+ */
+ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list)
+{
+	if (list == NULL) return NULL;
+
+	return list->next;
+}	/* ggiGAGetNext */
+
+
+#if 0
+int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
+{
+	if (handle == NULL) return GGI_EARGINVAL;
+	if (priv == NULL && size == 0) {
+		if (handle->priv != NULL) free (handle->priv);
+		handle->priv = NULL;
+		return GALLOC_OK;
+	}	/* if */
+
+	if (priv == NULL) return GGI_EARGINVAL;
+	if (size == 0) return GGI_EARGINVAL;
+
+	if (handle->priv != NULL) free(handle->priv);
+	handle->priv_size = 0;
+
+	handle->priv = malloc(size);
+	if (handle->priv == NULL) return GGI_ENOMEM;
+
+	handle->priv_size = size;
+	memcpy(handle->priv, priv, size);
+
+	return GALLOC_OK;
+}	/* ggiGASetPriv */
+#endif
+
+
+enum GA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
+{
+	return (handle->res_type);
+}	/* ggiGAGetType */
+
+
+enum GA_resource_type ggiGASetType(ggiGA_resource_handle handle, 
+				   enum GA_resource_type rt)
+{
+	enum GA_resource_type tmp;
+
+	tmp = handle->res_type;
+	handle->res_type = rt;
+	return (tmp);
+}	/* ggiGASetType */
+
+
+enum GA_resource_state ggiGAGetState(ggiGA_resource_handle handle) 
+{
+	return (handle->res_state);
+}	/* ggiGAGetState */
+
+
+enum GA_resource_state ggiGASetState(ggiGA_resource_handle handle, 
+				enum GA_resource_state rs)
+{
+	enum GA_resource_state tmp;
+
+	tmp = handle->res_state;
+	handle->res_state = rs;
+	return (tmp);
+}	/* ggiGASetState */
+
+
+enum GA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
+{
+	return handle->storage_ok;
+}	/* ggiGAGetStorage */
+
+
+int ggiGAIsShared(ggiGA_resource_handle handle)
+{
+	return ((handle->storage_ok & GA_STORAGE_SHARED)
+		== GA_STORAGE_SHARED);
+}	/* ggiGAIsShared */
+
+
+int ggiGACopy2Write(ggiGA_resource_handle handle, ggiGA_resource_handle copy)
+{
+	ggiGA_resource_list list_tmp = NULL;
+	ggiGA_resource_list list_tmp2 = NULL;
+	ggiGA_resource_handle tmp = NULL;
+
+	int rc = GALLOC_OK;
+
+	ggiGA_resource_list list = NULL;
+
+
+	if (handle == NULL) return GGI_EARGINVAL;
+	if (copy == NULL) return GGI_EARGINVAL;
+
+
+	if (!ggiGAIsShared(handle)) {
+		rc = GALLOC_EFAILED;
+		goto err0;
+	}	/* if */
+
+
+	LIB_ASSERT(handle->priv == copy->priv);
+	LIB_ASSERT(handle->priv_size == copy->priv_size);
+
+
+	rc = ggiGAGet(copy->vis, &list);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) goto err0;
+
+
+	/* Work with a copy */
+	rc = ggiGACopyList(list, &list_tmp);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) goto err1;
+
+	tmp = ggiGAHandle(list, list_tmp, copy);
+	LIB_ASSERT(tmp != NULL);
+	if (rc != GALLOC_OK) goto err2;
+
+
+	rc = ggiGAUndoShare(list_tmp, tmp);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) goto err2;
+
+	LIB_ASSERT(tmp->priv == NULL);
+
+#warning We have to set (GA_STATE_NOCHANGE | GA_STATE_NORESET) to all list_tmp-members except tmp.
+
+	rc = ggiGACheck(tmp->vis, list_tmp, NULL);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) goto err2;
+
+	LIB_ASSERT(tmp->priv != NULL);
+
+	rc = ggiGASet(tmp->vis, list_tmp, &list_tmp2);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) goto err2;
+
+	LIB_ASSERT(tmp->priv != NULL);
+	LIB_ASSERT(copy->storage_ok == tmp->storage_ok);
+
+	tmp = ggiGAHandle(list_tmp, list_tmp2, tmp);
+	LIB_ASSERT(tmp != NULL);
+	if (rc != GALLOC_OK) goto err2;
+
+	LIB_ASSERT(tmp->priv != NULL);
+	LIB_ASSERT(copy->storage_ok == tmp->storage_ok);
+	copy->priv = tmp->priv;
+	rc = GALLOC_OK;
+
+err2:
+	ggiGAEmptyList(&list_tmp);
+err1:
+	ggiGAEmptyList(&list);
+
+err0:
+	return rc;
+}	/* ggiGACopy2Write */
+

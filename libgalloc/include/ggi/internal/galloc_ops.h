@@ -1,0 +1,205 @@
+/*
+******************************************************************************
+
+   LibGalloc: extension internals
+
+   Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#ifndef _GGI_GALLOC_INT_OPS_H
+#define _GGI_GALLOC_INT_OPS_H
+
+
+#include <ggi/internal/internal.h>
+
+
+
+/* The "for internal use only" stubs.
+ */
+int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
+int ggiGAIsShareable(ggi_visual_t vis, 
+		     ggiGA_resource_handle reshandle,
+		     ggiGA_resource_handle tocompare);
+
+
+/* "black-ops" section.  People who use these functions drive cars with
+ * tinted windows and duct-tape lethal weapons to their thigh.
+ */
+
+
+/* Compares handle1 and handle2, if their props and priv-fields are
+ * identical, even their own pointer is different...
+ * Returns GALLOC_OK, if true.
+ */
+int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2);
+
+
+/* Compares the two lists. Note, that list1 may have more list-members
+ * than list2. Returns GALLOC_OK, if successfull.
+ */
+int ggiGACompareList(ggiGA_resource_list list1, ggiGA_resource_list list2);
+
+
+/* Create a copy of a of a resource structure and any associated
+ * private data.
+ */
+int ggiGACopy(ggiGA_resource_list in, ggiGA_resource_list *out);
+
+
+/* Prepend handle to the "list". "List" is changed to point to the top of
+ * list (= handle) on success.
+ */
+int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
+
+
+/* Append handle to the list
+ */
+int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
+
+
+/* Remove the resource of a resource-list.
+ * The head of the list is position 0.
+ */
+int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
+
+
+/* Create a copy of a linked list of resource structures and any associated
+ * private data.
+ */
+int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out);
+
+/* Link "this" to the end of "tothis"
+ */
+int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis);
+
+/* Link "tothis" to the end of "this" (sugar) */
+#define ggiGAPrependResourceList(this, tothis)      \
+                ggiGAAppendList(tothis, this);
+
+/* Find the last successful GA_RT_FRAME resource before "handle" in "reslist",
+   or if "handle" is NULL the last in the entire list.  By "last successful"
+   we mean that if a failure is found before "handle", the search returns
+   NULL, not the last one that would have succeeded.
+ */
+ggiGA_resource_handle ggiGAFindLastMode(ggiGA_resource_list reslist,
+					ggiGA_resource_handle handle);
+
+
+ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
+
+
+
+
+/* Black ops - section: Utils for tagged groups manipulation
+ */
+
+
+int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
+
+int ggiGAIsCAP(ggiGA_resource_handle handle);
+
+int ggiGACompareTag(ggiGA_resource_handle handle1,
+		    ggiGA_resource_handle handle2);
+
+int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
+                              ggiGA_resource_handle handle);
+
+
+
+ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
+				       ggiGA_resource_handle handle);
+
+ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
+					ggiGA_resource_handle handle);
+
+ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
+				       ggiGA_resource_handle handle);
+
+
+/* Find last resource before "handle" in "reslist" with the same type and
+ * tag as "handle" has.  Or, if "handle" is not in "reslist", finds the
+ * last one in the entire list instead.  This function has asserts that
+ * flag suspicious calls from API functions, so if you need it for other
+ * purposes, dup it.
+ */
+ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
+				       ggiGA_resource_handle handle);
+
+/* Find the compound resource to which the first resource with the
+ * same type and tag belongs.
+ */
+ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
+					     ggiGA_resource_handle handle);
+
+
+/* Basic sanity check functions for resources and their caps. */
+int ggiGAModeCapSanity(ggiGA_resource_handle mode);
+int ggiGAMotorCapSanity(ggiGA_resource_handle res);
+int ggiGATankCapSanity(ggiGA_resource_handle res);
+int ggiGACarbCapSanity(ggiGA_resource_handle res);
+
+
+
+/* Some handy macros for dealing with caps/GGI_AUTO */
+
+/* Check if x is GGI_AUTO or x <op> y is true. */
+#define GA_AUTOCMP(x,op,y) ((y != GGI_AUTO) && (x op y))
+
+
+/* Check if either x or y are set to GGI_AUTO, or x <op> y is true. */ 
+#define GA_AUTO2CMP(x,op,y) \
+((x == GGI_AUTO) || (y == GGI_AUTO) || (x op y))
+
+
+/* Compare members in (struct *) "res" to those in (struct *) "cap".
+ * NOTE: Variable names "res" and "cap" must be used and must be of 
+ * correct type in order to use this. */
+#define GA_CAPCMP(member, op) \
+if (!GA_AUTO2CMP(cap->member, op, res->member)) return GALLOC_EFAILED;
+
+/* As above, but throw in an assertion. */
+#define GA_CAPCMP_ASSERT(member, op) \
+LIB_ASSERT(GA_AUTO2CMP(cap->member, op, res->member));                   \
+if (!GA_AUTO2CMP(cap->member, op, res->member)) return GALLOC_EFAILED;
+
+
+/* Change a value if the resource is not marked GA_STATE_NOCHANGE.
+ *  example: (res, props->qty = 2). */
+#define GA_CHANGE(r, asgn) \
+if (!(r->res_state & GA_STATE_NOCHANGE)) { \
+        r->asgn;                           \
+        r->res_state |= GA_STATE_MODIFIED; \
+}
+
+#define GA_LIMIT(r, x, op, y)              \
+if (r->x op y) {                           \
+        GA_CHANGE(r, x = y);               \
+        rc = GALLOC_EFAILED;               \
+}
+
+#define GA_AUTOLIMIT(r, x, op, y) \
+if (r->x == GGI_AUTO) {                    \
+        GA_CHANGE(r, x = y);               \
+} else GA_LIMIT(r, x, op, y)
+
+
+#endif /* _GGI_GALLOC_INT_OPS_H */

@@ -1,0 +1,167 @@
+<chapter id="props">
+<title>Resource Properties</title>
+
+<para>
+Most LibGalloc resources will contain a structure called the 
+properties, which is set when the resource is added to a list
+with ggiGAAdd, and a pointer to which can be retrieved with 
+ggiGAGetProperties.
+</para>
+<para>
+The properties structure contains commonly used parameters for the
+negotiation of a resource.  This chapter describes the meaning of
+the members of this structure.
+</para>
+<sect1 id="props-common">
+<title>Fields Common to Most Resources</title>
+<para>
+If a resource has a props structure, then it will probably use some
+of the following members.  An additional union member, sub, contains
+members specific to motor and tank resources, and is described in 
+the next two sections.
+</para>
+<para>
+The quantity member is a generic field for storing an integer attribute.
+For example, a GA_RT_SPRITE_SPRITE motor resource would use this field in 
+negotiation of how many sprites it can display on the screen simultaneuously.
+</para>
+<para>
+The flags field is a generic variable for holding flags.  For example, 
+most motor resources will use the the two flags GA_PIXEL_MODE or 
+GA_DOT_MODE to define what units the snap grid parameters are in
+(see below).
+</para>
+<para>
+The size member is used to define the size of the negotiated resource,
+if it has one.  GGI_AUTO (0) is considered to mean automatically
+find the maximum size possible for this resource.  The size member
+can be accessed as size.x,size.y for two dimensional objects, or
+size.linear for linear allocations. 
+</para>
+</sect1>
+
+<sect1 id="props-storage">
+<title>The Storage Type</title>
+<para>
+The two members storage_ok and storage_need check the capability
+to use certain types of data storage for the resource.  Storage_need 
+demands that a certain type of storage be available; storage_ok 
+says what types of storage are acceptable, and if the resource
+is a motor and not marked with GA_STATE_NOCHANGE, then the value 
+in this fields is altered during a call to ggiGACheck and contains
+the types of storage the feature supports.  In a tank resource, these
+fields are set to the particular type of storage desired for that
+particular tank.
+</para>
+<para>
+The flags used in this field are: GA_STORAGE_SECONDARY, which refers
+to storage on disk or some other slow or block-oriented device; 
+GA_STORAGE_VIRT, which is system RAM, but is not guaranteed against
+being swapped to disk; GA_STORAGE_RAM, which is real system RAM, 
+and will not be swapped onto disk; GA_STORAGE_TRANSFER, which means
+there is a way to get the data from the disk or ram into the card
+using hardware bus mastering, DMA, AGP, etc.; GA_STORAGE_DIRECT,
+which means the data can be accessed in the normal address space
+(i.e. directbuffer works); and GA_STORAGE_VRAM, which refers to
+video RAM onboard the graphics card.
+</para>
+</sect1>
+
+<sect1 id="props-motor">
+<title>Motor Resource Properties</title>
+
+<para>
+A motor resource is a chipset feature that moves data (hence the name).
+As such, the properties used by motor resources all involve limits and
+attributes concerning what capabilities the motor has to move the data.
+Motor properties area accessible through the union member sub.motor in
+the resource properties structure.
+</para>
+<sect2 id="motor-snapgrid">
+<title>The Snap Grid</title>
+<para>
+Most motor resources allow you to position something on the screen,
+but many have limitations about where on the screen you are able to
+position that something.  The snap grid defines the rules for positioning
+with a motor resource.  The grid_start and grid_size members offer
+x,y coordinates within which the motor can position things. 
+</para>
+<para>
+In addition, some motors can only place things on a grid (for example, 
+it might place things at 0,0 or 10,0 or 0,10 or 10,10 or 0,20 but not at
+3,5 or any other location whose coordinates are not divisible by 10.)  This 
+is a lot like the "snap-to-grid" feature in many common desktop publishing
+programs.
+</para>
+<para>
+The pos_snap member defines x and y snap intervals, and if they are set 
+to values other than 1, attempting to position the resource at coordinates 
+off the snap grid will result in your coordinates being rounded to the 
+nearest grid snap point.  Likewise, there is a size_snap member which 
+tells you if the motor has similar restrictions when it is resizing something.
+</para>
+</sect2>
+
+<sect2 id="motor-subpixel">
+<title>Sub-Pixel Accuracy and Scaling</title>
+<para>
+Many motor resources have a different resolution than the main framebuffer,
+or the capability to scale things.  In some cases, the motor is immune to
+the main framebuffer's double-scan and pixel-doubling settings, and is able to
+position and size with sub-pixel accuracy.  Even further, some motors use
+an entirely different pixel clock which is gated into the CRTC when the
+raster beam is traversing the object defined by the motor resource, so
+sub dot accuracy is possible.  In addition, many resources support their
+own pixel doubling or double-scan, allowing the motor to scale the object.
+</para>
+<para>
+The scaling factors possible are defined by four vectors contained in the
+mul_min, mul_max, div_min, and div_max members.  The base units that
+these members operate on are either known implicitly, or are determined by 
+flags.  The flag values GA_PIXEL_MODE and GA_DOT_MODE are provided for 
+this purpose, and specify that the scaling factors apply to pixels or 
+dots, respectively.  It is important to note that the snap grid described 
+in the last section uses units of 1/div_max pixels or dots, as indicated 
+by the presence of these flag values.  Users will generally be sheilded
+from this fact by an API using integer pixel coordinates or fixed-point
+sub-pixel coordinates, but extension authors are advised to check their
+units after negotiating a motor.
+</para>
+</sect2>
+
+<sect1 id="props-tank">
+<title>Tank Resource Properties</title>
+<para>
+A tank resource represents data to be moved by a motor.  The tank 
+properties describe the layout this data is stored with.  They
+are accessible under the union member sub.tank.
+</para>
+<sect2 id="tank-buf">
+<title>Buffer Layout</title>
+<para>
+A standard ggi_graphtype for the tank data is provided for in the
+gt member.  Also, a pointer to a standard ggi_directbuffer structure
+is provided for in the db member (this db structure is often shared
+between many resources, and so should not be freed.)  Separate pointers
+to access the data in the tank for read and write access are provided.
+These are to be used instead of the read and write pointers in the
+directbuffer structure.
+</para>
+</sect2>
+<sect2 id="tank-snap">
+<title>Buffer Snap</title>
+<para>
+Within the buffer space allocated for a tank, there may be a snap
+grid (as described above for motors) or linear alignment restriction 
+on operations performed on the data, such that those operations can
+only address data starting at certain locations in the buffer.  The
+buf_snap member provides an embelishment of the db member's alignment
+restrictions, and may be addressed as a vector 
+(sub.tank.buf_snap.area.x, sub.tank.buf_snap.area.y), or as a 
+linear quantity (sub.tank.buf_snap.linear).
+</para>
+</sect2>
+</sect1>
+</chapter>
+
+
