@@ -48,13 +48,13 @@
 
 /* Outcodes:
 +-> x
-|       |      | 
+|       |      |
 V  0101 | 0100 | 0110
 y ---------------------
    0001 | 0000 | 0010
   ---------------------
    1001 | 1000 | 1010
-        |      | 
+        |      |
  */
 #define outcode(code, xx, yy) \
 {\
@@ -97,7 +97,7 @@ static int FloorDiv(int a, int b)
 }
 
 /*
-  Calculates |^ a/b ^| with mathamatically correct floor
+  Calculates |^ a/b ^| with mathematically correct ceil
   */
 static int CeilDiv(int a, int b)
 {
