@@ -10,16 +10,14 @@
 <TitleAbbrev>LibGII API</TitleAbbrev>
 
 <BookInfo>
-<AuthorGroup>
-	<Author>
-		<FirstName>Steve</FirstName>
-		<SurName>Cheng</SurName>
-		<AuthorBlurb><Para>
-			Steve Cheng (<Email>steve@ggi-project.org</Email>)
-			likes to hack GGI.
-		</Para></AuthorBlurb>
-	</Author>
-</AuthorGroup>
+<Author>
+	<FirstName>Steve</FirstName>
+	<SurName>Cheng</SurName>
+	<AuthorBlurb><Para>
+		Steve Cheng (<Email>steve@ggi-project.org</Email>)
+		likes to hack GGI.
+	</Para></AuthorBlurb>
+</Author>
 
 <Abstract><Para>
 This document describes the application programming interface for LibGII, 
@@ -75,7 +73,7 @@ This manual is primarily written as a reference to the user-visible API
 of LibGII.  However, it is being expanded to cover basic graphics
 concepts as well.  It will not be a full tutorial, as actual working
 code serves that function better.  This manual is also not intended to
-be an LibGGI internals guide, although implementation hints are dropped
+be an LibGII internals guide, although implementation hints are dropped
 throughout the manual :)
 </Para>
 
@@ -93,7 +91,7 @@ automatically.
 <Title/Introduction/
 
 <Para>
-LibGII (General Input Interface Library) is a flexible library for handling
+<Application/LibGII/ (General Input Interface Library) is a flexible library for handling
 input from a variety of sources, including keyboards, mice, joysticks, etc.
 </Para>
 
@@ -241,6 +239,7 @@ giiExit();
 </RefEntry>
 
 <RefEntry>
+<BeginPage>
 
 <RefMeta>
 <RefEntryTitle>giiPanic</RefEntryTitle>
@@ -387,6 +386,14 @@ associated internal control structures. This will put back
 input streams to their default modes, etc.
 </Para>
 
+<important>
+<para>If you want to handle input while also using LibGGI, using LibGII
+functions such as <function/giiOpen/ is almost certainly <emphasis/not/
+what you want.  Use LibGGI functions such as
+<citerefentry><refentrytitle><function/ggiEventRead/</refentrytitle>
+<manvolnum/3/</citerefentry> with the LibGGI visual instead.</para>
+</important>
+
 </RefSect1>
 
 <RefSect1>
@@ -453,6 +460,7 @@ giiExit();
 </RefEntry>
 
 <RefEntry>
+<BeginPage>
 
 <RefMeta>
 <RefEntryTitle>giiSetEventMask</RefEntryTitle>
@@ -519,7 +527,9 @@ code otherwise.
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="giiEventPoll">
+<BeginPage>
 
 <RefMeta>
 <RefEntryTitle>giiEventPoll</RefEntryTitle>
@@ -612,7 +622,7 @@ available.  On error, a negative error code is returned.
 </Para>
 
 <Para>
-<Function/giiEventSelect/ returns the same values as &select;
+<Function/giiEventSelect/ returns the same values as &select;.
 Unlike other LibGGI/LibGII functions, it also uses <Symbol/errno/.
 It will update the timeout regardless of whether or not the system call
 does so.
@@ -630,6 +640,7 @@ does so.
 
 
 <RefEntry>
+<BeginPage>
 
 <RefMeta>
 <RefEntryTitle>giiEventSend</RefEntryTitle>
@@ -677,6 +688,14 @@ There are three main uses for this function:
 error code otherwise.
 </Para>
 </RefSect1>
+
+<RefSect1>
+<Title/See Also/
+<SimpleList Type=inline>
+<Member><XRef LinkEnd="giiEventPoll"></Member>
+</SimpleList>
+</RefSect1>
+
 </RefEntry>
 
 </Chapter>
@@ -842,7 +861,7 @@ typedef struct gii_key_event {
 
         COMMON_DATA;
 
-        uint32  effect;         /* current modifiers in effect  */
+        uint32  modifiers;      /* current modifiers in effect  */
         uint32  sym;            /* meaning of key       */
         uint32  label;          /* label on key         */
         uint32  button;         /* button number        */
