@@ -55,13 +55,13 @@
  * ** Internal standard handlers **
  */
 
-static int _GIIstdseteventmask(struct gii_input *inp, ggi_event_mask evm)
+static int _GIIstdseteventmask(struct gii_input *inp, gii_event_mask evm)
 {
 	inp->curreventmask=( evm & inp->targetcan );
 	return 0;
 }
 
-static ggi_event_mask _GIIstdgeteventmask(struct gii_input *vis)
+static gii_event_mask _GIIstdgeteventmask(struct gii_input *vis)
 {
 	return vis->curreventmask;
 }
@@ -131,7 +131,7 @@ static int _giiEvQueueAllocate(gii_input *inp)
 #if 0
 /* Check which queues (from mask) have at least 1 event.
  */
-static ggi_event_mask _giiEvQueueSeen(gii_input *inp, ggi_event_mask mask)
+static gii_event_mask _giiEvQueueSeen(gii_input *inp, gii_event_mask mask)
 {
 	DPRINT_EVENTS("_giiEvQueueSeen(%p, 0x%x) called\n", inp, mask);
 	return (inp->queue->seen & mask);
@@ -141,11 +141,11 @@ static ggi_event_mask _giiEvQueueSeen(gii_input *inp, ggi_event_mask mask)
 /* Release an event from the queue. Select the earliest one.
  * returns event-size. 0=fail.
  */
-static int _giiEvQueueRelease(gii_input *inp, ggi_event *ev,
-			      ggi_event_mask mask)
+static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
+			      gii_event_mask mask)
 {
 	gii_ev_queue *qp = NULL;
-	ggi_event_mask evm;
+	gii_event_mask evm;
 	struct timeval t_min;
 	int queue;
 
@@ -171,7 +171,7 @@ static int _giiEvQueueRelease(gii_input *inp, ggi_event *ev,
 		struct gii_ev_queue *qp_tmp = inp->queue->queues[queue];
 
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
-			ggi_event *e_tmp = (ggi_event *)
+			gii_event *e_tmp = (gii_event *)
 				(qp_tmp->buf + qp_tmp->tail);
 			struct timeval t_tmp = e_tmp->any.time;
 
@@ -231,19 +231,19 @@ static void	_giiSetQueue(struct gii_input *inp,gii_ev_queue_set *set)
  * ** These are externally callable by GII modules **
  */
 
-void _giiEventBlank(ggi_event *ev)
+void _giiEventBlank(gii_event *ev)
 {
-	memset(ev, 0, sizeof(ggi_event));
+	memset(ev, 0, sizeof(gii_event));
 	EV_TIMESTAMP(ev);
 }
 
 /* Add an event. Return 0 on either success or unrecognized event type,
  * and return -1 is the buffer is full
  */
-int _giiEvQueueAdd(gii_input *inp, ggi_event *ev)
+int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 {
 	gii_ev_queue *qp;
-	ggi_event_mask evm = 1 << ev->any.type;
+	gii_event_mask evm = 1 << ev->any.type;
 	int freespace;
 
 	DPRINT_EVENTS("_giiEvQueueAdd(%p, %p) called\n", inp, ev);
@@ -491,10 +491,10 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
  * polled sources for that mask, haspolled is set to true, if it is not NULL.
  * It returns a maks of all newly acquired events.
  */
-static ggi_event_mask giiPollall(struct gii_input *inp,ggi_event_mask mask)
+static gii_event_mask giiPollall(struct gii_input *inp,gii_event_mask mask)
 {
 	struct gii_input *curr;
-	ggi_event_mask	max,xx;
+	gii_event_mask	max,xx;
 	
 	DPRINT_LIBS("giiPollAll called for %p mask %08x.\n",inp,mask);
 	max=0;
@@ -516,11 +516,11 @@ static ggi_event_mask giiPollall(struct gii_input *inp,ggi_event_mask mask)
 	return max;
 }
 
-ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct timeval *t)
+gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct timeval *t)
 {
 	fd_set	readset;
 	int maxfd,haspolled;
-	ggi_event_mask rc;
+	gii_event_mask rc;
 
 	/* Do we have something already queued ? */
 	rc = mask & inp->queue->seen;
@@ -622,7 +622,7 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 	return 0;
 }
 
-int giiEventRead(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
+int giiEventRead(struct gii_input *inp,gii_event *ev,gii_event_mask mask)
 {
 	giiEventPoll(inp,mask,NULL);
 	return _giiEvQueueRelease(inp,ev,mask);
@@ -632,7 +632,7 @@ int giiEventRead(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
  * ** Event Masks **
  */
 
-int giiSetEventMask(struct gii_input *inp, ggi_event_mask evm)
+int giiSetEventMask(struct gii_input *inp, gii_event_mask evm)
 {
 	struct gii_input *curr;
 	int rc=-1;
@@ -664,10 +664,10 @@ int giiSetEventMask(struct gii_input *inp, ggi_event_mask evm)
 	return rc;
 }
 
-ggi_event_mask giiGetEventMask(struct gii_input *inp)
+gii_event_mask giiGetEventMask(struct gii_input *inp)
 {
 	struct gii_input *curr;
-	ggi_event_mask	mask,hlp;
+	gii_event_mask	mask,hlp;
 
 	mask=0;
 

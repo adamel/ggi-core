@@ -59,10 +59,10 @@ gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
 
 /* Event Handling */
 
-ggi_event_mask giiEventPoll(gii_input_t vis,ggi_event_mask mask,struct timeval *t);
-int giiEventRead(gii_input_t vis,ggi_event *ev,ggi_event_mask mask);
-int giiSetEventMask(gii_input_t vis, ggi_event_mask evm);
-ggi_event_mask giiGetEventMask(gii_input_t vis);
+gii_event_mask	giiEventPoll(gii_input_t vis,gii_event_mask mask,struct timeval *t);
+int 		giiEventRead(gii_input_t vis,gii_event *ev,gii_event_mask mask);
+int		giiSetEventMask(gii_input_t vis, gii_event_mask evm);
+gii_event_mask	giiGetEventMask(gii_input_t vis);
 
 #define giiAddEventMask(vis,mask)  \
 		giiSetEventMask((vis), giiGetEventMask(vis) | (mask))

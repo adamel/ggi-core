@@ -40,12 +40,12 @@ typedef struct gii_input {
 	uint32			origin;
 	int 			maxfd;
 	fd_set			fdset;
-	ggi_event_mask		curreventmask,targetcan;
+	gii_event_mask		curreventmask,targetcan;
 	struct gii_ev_queue_set	*queue;
 
-	ggi_event_mask		(*GIIeventpoll)(struct gii_input *vis);
-	int			(*GIIseteventmask)(struct gii_input *vis, ggi_event_mask evm);
-	ggi_event_mask		(*GIIgeteventmask)(struct gii_input *vis);
+	gii_event_mask		(*GIIeventpoll)(struct gii_input *vis);
+	int			(*GIIseteventmask)(struct gii_input *vis, gii_event_mask evm);
+	gii_event_mask		(*GIIgeteventmask)(struct gii_input *vis);
 	int			(*GIIgetselectfdset)(struct gii_input *vis, fd_set *readfds);
 	int			(*GIIclose)(struct gii_input *vis);
 
@@ -57,8 +57,8 @@ typedef struct gii_input *gii_input_t;
 /* Internal API calls
  */
 
-void			_giiEventBlank(ggi_event *ev);
-int			_giiEvQueueAdd(gii_input *inp, ggi_event *ev);
+void			_giiEventBlank(gii_event *ev);
+int			_giiEvQueueAdd(gii_input *inp, gii_event *ev);
 struct gii_input	*_giiInputAlloc(void);
 
 #include <ggi/gii.h>

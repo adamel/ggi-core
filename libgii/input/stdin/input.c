@@ -31,10 +31,10 @@
 #include <unistd.h>
 #endif
 
-ggi_event_mask GII_stdin_poll(struct gii_input *inp)
+gii_event_mask GII_stdin_poll(struct gii_input *inp)
 {
 	fd_set		readset;
-	ggi_event	ev;
+	gii_event	ev;
 	unsigned char	buf;
 	struct timeval	t={0,0};
 	
@@ -47,7 +47,7 @@ ggi_event_mask GII_stdin_poll(struct gii_input *inp)
 	{
 		read(0,&buf,sizeof(buf));
 		_giiEventBlank(&ev);
-		ev.key.size=sizeof(ggi_key_event);
+		ev.key.size=sizeof(gii_key_event);
 		ev.key.type=evKeyPress;
 		ev.key.origin=inp->origin;
 		ev.key.target=0;

@@ -1,7 +1,7 @@
 /* $Id$
 ***************************************************************************
 
-   LibGGI event definitions
+   LibGII event definitions
 
    Copyright (C) 1995-1997	Steffen Seeger	[seeger@ggi.project.org]
    Copyright (C) 1998		Andrew Apted	[andrew@ggi-project.org]
@@ -35,35 +35,35 @@
 #include <time.h>
 #endif
 
-typedef enum ggi_input_type
+typedef enum gii_input_type
 {
-	GGI_IC_NULL = 0,
+	GII_IC_NULL = 0,
 
-	GGI_IC_KEYBOARD = 0,		/* character input devices	*/
-		GGI_IT_KEYBOARD,	/* a simple keyboard		*/
-		GGI_IT_VOICE,		/* voice recognition 		*/
+	GII_IC_KEYBOARD = 0,		/* character input devices	*/
+		GII_IT_KEYBOARD,	/* a simple keyboard		*/
+		GII_IT_VOICE,		/* voice recognition 		*/
 
-	GGI_IC_2DPOINTER = 0x10000000,	/* simple 2D pointing devices	*/
-		GGI_IT_MOUSE,		/* all kinds of mice		*/
-		GGI_IT_TRACKBALL,	/* a mouse on it's back ;-)	*/
-		GGI_IT_DIGITIZER,	/* digitizer boards with pen	*/
-		GGI_IT_LIGHTPEN,	/* are there any left?		*/
-		GGI_IT_JOYSTICK,	/* the thing used for gaming	*/
+	GII_IC_2DPOINTER = 0x10000000,	/* simple 2D pointing devices	*/
+		GII_IT_MOUSE,		/* all kinds of mice		*/
+		GII_IT_TRACKBALL,	/* a mouse on it's back ;-)	*/
+		GII_IT_DIGITIZER,	/* digitizer boards with pen	*/
+		GII_IT_LIGHTPEN,	/* are there any left?		*/
+		GII_IT_JOYSTICK,	/* the thing used for gaming	*/
 
-	GGI_IC_3DPOINTER = 0x20000000,	/* 3D pointing devices	 	*/
-		GGI_IT_3DMOUSE,
+	GII_IC_3DPOINTER = 0x20000000,	/* 3D pointing devices	 	*/
+		GII_IT_3DMOUSE,
 
-	GGI_IC_CONTROLLER = 0x30000000,	/* any other stuff		*/
-		GGI_IT_DATAGLOVE,
-		GGI_IT_VR_HEAD,
+	GII_IC_CONTROLLER = 0x30000000,	/* any other stuff		*/
+		GII_IT_DATAGLOVE,
+		GII_IT_VR_HEAD,
 
-	GGI_IC_KEYPAD			/* character input but no kbd	*/
+	GII_IC_KEYPAD			/* character input but no kbd	*/
 
-} ggi_input_type;
+} gii_input_type;
 
-#define	GGI_IC_MASK	0xF0000000	/* avoid ANSI warning -- core	*/
+#define	GII_IC_MASK	0xF0000000	/* avoid ANSI warning -- core	*/
 
-typedef enum ggi_event_type {
+typedef enum gii_event_type {
 
 	evNothing = 0,	/* event is not valid. (must be zero)	*/
 
@@ -90,10 +90,10 @@ typedef enum ggi_event_type {
 
 	evLast		/* must be less than 33			*/
 
-}  ggi_event_type;
+}  gii_event_type;
 
 #define	EVMASK(x)	em ## x = (1 << ev ## x)
-typedef enum ggi_event_mask {
+typedef enum gii_event_mask {
 
 	EVMASK(Nothing),
 
@@ -125,7 +125,7 @@ typedef enum ggi_event_mask {
 	emZero  = 0,
 	emAll	= ((1 << evLast) - 1) & ~emNothing
 
-} ggi_event_mask;
+} gii_event_mask;
 #undef EVMASK
 
 
@@ -141,12 +141,12 @@ typedef enum ggi_event_mask {
 **	their names. They are unlikely to be extended, just because
 **	you normally have only ten fingers.
 */
-typedef enum ggi_modifier_keys {
+typedef enum gii_modifier_keys {
 
 	mkShift,	mkCtrl,		mkAlt,		mkAltGr,
 	mkShiftL,	mkShiftR,	mkCtrlL,	mkCtrlR
 
-} ggi_modifier_keys;
+} gii_modifier_keys;
 
 #define	MAX_NR_KEYMAPS		256
 #define	MAX_NR_USER_KEYMAPS	MAX_NR_KEYMAPS
@@ -199,57 +199,57 @@ typedef enum ggi_modifier_keys {
 
 
 /*	this information is reported with all events. Use the <any> field
-**	in a ggi_event structure to access these fields.
+**	in a gii_event structure to access these fields.
 */ 
-typedef struct ggi_any_event {
+typedef struct gii_any_event {
 
 	COMMON_DATA;
 
-} ggi_any_event;
+} gii_any_event;
 
 /*	These are used internally either to the application or the
 **	kernel. The recipient must not store references to the data.
 **	If the data information is needed afterwards, copy it!
 */
-typedef struct ggi_cmd_nodata_event {
+typedef struct gii_cmd_nodata_event {
 
 	COMMON_DATA;
 
 	uint32	code;		/* command/request code		*/
-} ggi_cmd_nodata_event;
+} gii_cmd_nodata_event;
 
-#define GGI_CMD_DATA_MAX  (255-sizeof(ggi_cmd_nodata_event))
+#define GII_CMD_DATA_MAX  (255-sizeof(gii_cmd_nodata_event))
 
 /*	These are used internally either to the application or the
  *	kernel. The same event is used for both Command and Information
  *	events. The recipient must not store references to the data. If
  *	the data information is needed afterwards, copy it!
  */
-typedef struct ggi_cmd_event {
+typedef struct gii_cmd_event {
 
 	COMMON_DATA;
 
 	uint32	code;			/* command/request code */
-	char	data[GGI_CMD_DATA_MAX];	/* command related data */ 
+	char	data[GII_CMD_DATA_MAX];	/* command related data */ 
 
-} ggi_cmd_event;
+} gii_cmd_event;
 
 /*	Exposure events give rectangles that need to be refreshed.
 */
-typedef struct ggi_expose_event {
+typedef struct gii_expose_event {
 
 	COMMON_DATA;
 
 	uint32	x,y;
 	uint32	h,w;
 
-} ggi_expose_event;
+} gii_expose_event;
 
 
 /*	key events should be used to report events obtained from keys and
 **	other switches. 
 */
-typedef struct ggi_key_event {
+typedef struct gii_key_event {
 
 	COMMON_DATA;
 	MODIFIER_DATA;		/* current state of modfiers	*/
@@ -258,13 +258,13 @@ typedef struct ggi_key_event {
 	uint32  label;		/* label on key			*/
 	uint32	code;		/* Target dependent,
 				   don't use in applications	*/
-} ggi_key_event;
+} gii_key_event;
 
 /*	This is used to report change of pointer position. 
 **	Depending on the event type, the values are either absolute
 **	or relative.
 */
-typedef struct ggi_pmove_event {
+typedef struct gii_pmove_event {
 
 	COMMON_DATA;
 	MODIFIER_DATA;		/* current state of modfiers	*/
@@ -272,20 +272,20 @@ typedef struct ggi_pmove_event {
 	sint32	x, y;		/* absolute/relative position	*/
 	sint32  z, wheel;
 
-} ggi_pmove_event;
+} gii_pmove_event;
 
 /*	Button events are sent to report a change in pointer button
 **	state.  Depending on the event type, the button is either being
 **	pressed or released.
 */
-typedef struct ggi_pbutton_event {
+typedef struct gii_pbutton_event {
 
 	COMMON_DATA;
 	MODIFIER_DATA;		/* current state of modfiers	*/
 
 	uint32	button;		/* button(s) that caused event	*/
 	uint32  state;		/* Previous button state	*/
-} ggi_pbutton_event;
+} gii_pbutton_event;
 
 /*	valuator events report a change of up to 32 of the
 **	input device valuators. Only a range of 32 valuators beginning
@@ -293,7 +293,7 @@ typedef struct ggi_pbutton_event {
 **	only changed values are reported in value[] thus you can't use
 **	(num-first) as index to get info for valuator (num).
 */
-typedef struct ggi_val_event {
+typedef struct gii_val_event {
 
 	COMMON_DATA;
 
@@ -301,20 +301,20 @@ typedef struct ggi_val_event {
 	uint32	changed;	/* modifiers reported		*/
 	sint32	value[32];	/* absolute/relative values	*/
 
-} ggi_val_event;
+} gii_val_event;
 
-typedef union ggi_event {
+typedef union gii_event {
 
 	uint8			size;		/* size of this event	*/
 
-	ggi_any_event		any;		/* access COMMON_DATA	*/
-	ggi_cmd_event		cmd;		/* command/information	*/
-	ggi_expose_event	expose;		/* exposure event	*/
-	ggi_val_event		val;		/* valuator change	*/
-	ggi_key_event		key;		/* key press/release	*/
-	ggi_pmove_event		pmove;		/* pointer move		*/
-	ggi_pbutton_event	pbutton;	/* pointer buttons	*/
+	gii_any_event		any;		/* access COMMON_DATA	*/
+	gii_cmd_event		cmd;		/* command/information	*/
+	gii_expose_event	expose;		/* exposure event	*/
+	gii_val_event		val;		/* valuator change	*/
+	gii_key_event		key;		/* key press/release	*/
+	gii_pmove_event		pmove;		/* pointer move		*/
+	gii_pbutton_event	pbutton;	/* pointer buttons	*/
 
-} ggi_event;
+} gii_event;
 
 #endif	/* #ifdef _GGI_EVENTS_H */

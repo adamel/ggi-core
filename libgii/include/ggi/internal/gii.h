@@ -35,7 +35,7 @@
 #define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
 
 #define GII_QUEUE_SIZE      8192
-#define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - sizeof(ggi_event) - 1)
+#define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - sizeof(gii_event) - 1)
 
 /* The threshold the point where events wrap back to the start of the
  * buffer.  Events are stored in the buffer in whole; they do not get
@@ -54,7 +54,7 @@ typedef struct gii_ev_queue {
 } gii_ev_queue;
 
 typedef struct gii_ev_queue_set {
-	ggi_event_mask seen;
+	gii_event_mask seen;
 	gii_ev_queue * queues[evLast];
 } gii_ev_queue_set;
 
