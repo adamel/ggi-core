@@ -81,8 +81,8 @@ static int do_dbstuff(ggi_visual *vis)
 	mt->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
 	mt->fb_ptr  = _ggi_malloc(mt->fb_size);
 	
-	GGIDPRINT("display-monotext: fb=%p size=%d\n", 
-		mt->fb_ptr, mt->fb_size);
+	GGIDPRINT_MODE("display-monotext: fb=%p size=%d\n", 
+		       mt->fb_ptr, mt->fb_size);
 
 	if (mt->fb_ptr == NULL) {
 		fprintf(stderr, "display-monotext: Out of memory.\n");
@@ -139,7 +139,8 @@ static int do_setmode(ggi_visual *vis)
 			return -1;
 		}
 
-		GGIDPRINT("Success in loading %s (%s)\n", libname, libargs);
+		GGIDPRINT_MODE("Success in loading %s (%s)\n", libname,
+			       libargs);
 	}
 
 
@@ -176,8 +177,8 @@ static int do_setmode(ggi_visual *vis)
 	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
-	GGIDPRINT("display-monotext: Attempting to setmode on parent "
-		"visual...\n");
+	GGIDPRINT_MODE("display-monotext: Attempting to setmode on parent "
+		       "visual...\n");
 
 	return _ggi_monotextOpen(vis);
 }
@@ -187,12 +188,12 @@ int GGI_monotext_setmode(ggi_visual *vis, ggi_mode *mode)
 	int err;
 
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
-		GGIDPRINT("display-monotext: vis/mode == NULL\n");
+		GGIDPRINT_MODE("display-monotext: vis/mode == NULL\n");
 		return -1;
 	}
 	
-	GGIDPRINT("display-monotext: setmode %dx%d (gt=%d)\n",
-		mode->visible.x, mode->visible.y, mode->graphtype);
+	GGIDPRINT_MODE("display-monotext: setmode %dx%d (gt=%d)\n",
+		       mode->visible.x, mode->visible.y, mode->graphtype);
 
 	if ((err = GGI_monotext_checkmode(vis, mode)) != 0) {
 		return err;
@@ -203,11 +204,12 @@ int GGI_monotext_setmode(ggi_visual *vis, ggi_mode *mode)
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 	
 	if ((err = do_setmode(vis)) != 0) {
-		GGIDPRINT("display-monotext: setmode failed (%d).\n", err);
+		GGIDPRINT_MODE("display-monotext: setmode failed (%d)\n",
+			       err);
 		return err;
 	}
 
-	GGIDPRINT("display-monotext: setmode succeeded.\n", vis, mode);
+	GGIDPRINT_MODE("display-monotext: setmode succeeded\n", vis, mode);
 
 	return 0;
 }
@@ -230,8 +232,8 @@ static int calc_squish(MonotextHook *mt, ggi_mode *mode,
 	if (((mode->visible.x % target_width)  != 0) ||
 	    ((mode->visible.y % target_height) != 0)) {
 	
-		GGIDPRINT("display-monotext: visible size is not a multible "
-			"of the target size.\n");
+		GGIDPRINT_MODE("display-monotext: visible size is not a "
+			       "multiple of the target size.\n");
 		return -1;
 	}
 	
@@ -240,8 +242,8 @@ static int calc_squish(MonotextHook *mt, ggi_mode *mode,
 
 	if ((sq_x <= 0) || (sq_y <= 0)) {
 	
-		GGIDPRINT("display-monotext: visible size is not a multible "
-			"of the target size.\n");
+		GGIDPRINT_MODE("display-monotext: visible size is not a "
+			       "multiple of the target size.\n");
 		return -1;
 	}
 
@@ -260,12 +262,12 @@ int GGI_monotext_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 
 	if ((vis == NULL) || (mode == NULL)) {
-		GGIDPRINT("display-monotext: vis/mode == NULL\n");
+		GGIDPRINT_MODE("display-monotext: vis/mode == NULL\n");
 		return -1;
 	}
 
-	GGIDPRINT("display-monotext: checkmode %dx%d (gt=%d)\n",
-		mode->visible.x, mode->visible.y, mode->graphtype);
+	GGIDPRINT_MODE("display-monotext: checkmode %dx%d (gt=%d)\n",
+		  mode->visible.x, mode->visible.y, mode->graphtype);
 
 
 	/* Handle GGI_AUTO */
@@ -321,16 +323,16 @@ int GGI_monotext_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	if (mode->graphtype != GT_8BIT) {
 
-		GGIDPRINT("display-monotext: checkmode: graphtype "
-			"not supported.\n");
+		GGIDPRINT_MODE("display-monotext: checkmode: graphtype "
+			       "not supported.\n");
 		return -1;
 	}
 
 	if ((mode->visible.x != mode->virt.x) ||
 	    (mode->visible.y != mode->virt.y)) {
 
-		GGIDPRINT("display-monotext: checkmode: "
-			"Larger virtual area not yet supported.\n");
+		GGIDPRINT_MODE("display-monotext: checkmode: "
+			       "Larger virtual area not yet supported.\n");
 		return -1;
 	}
 
@@ -343,8 +345,8 @@ int GGI_monotext_checkmode(ggi_visual *vis, ggi_mode *mode)
 	    ((mode->visible.y / mt->accuracy.y / mt->squish.y) != 
 		target_height)) {
 
-		GGIDPRINT("display-monotext: checkmode: "
-			"visible size not supported.");
+		GGIDPRINT_MODE("display-monotext: checkmode: "
+			       "visible size not supported.");
 		return -1;
 	}
 
@@ -353,7 +355,7 @@ int GGI_monotext_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_monotext_getmode(ggi_visual *vis, ggi_mode *mode)
 {
-	GGIDPRINT("display-monotext: getmode.\n");
+	GGIDPRINT_MODE("display-monotext: getmode.\n");
 
 	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 
@@ -364,7 +366,7 @@ int GGI_monotext_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 
-	return ggiFlush(vis);
+	return 0;
 }
 
 int

@@ -3,7 +3,8 @@
 
    Display-monotext: visual management
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundber	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,138 +33,101 @@
 
 #include <ggi/display/monotext.h>
 
-#define TERMINATOR(c)  (((c) == 0) || isspace((int)c) || ((c) == ':'))
-	
-#define SKIP_ARG  \
-	do { while (isspace((int)*args)) args++; if (*args == ':') args++;  \
-	} while (0)
-	
-static char *parse_arguments(MonotextHook *mt, char *args)
+
+static gg_option options[] =
 {
-	for (;;) {
-		while (isspace((int)*args)) args++;
-
-		if (args[0] != '-') {
-			break;
-		}
-		
-		if ((strncmp(args, "-a", 2) == 0) && isdigit((int)args[2]) &&
-		    TERMINATOR(args[3])) {
-		    
-			switch (args[2]) {
-
-				case '1': mt->accuracy.x = 1;
-				          mt->accuracy.y = 1; break;
-			
-				case '2': mt->accuracy.x = 1;
-				          mt->accuracy.y = 2; break;
-			
-				case '3': mt->accuracy.x = 2;
-				          mt->accuracy.y = 2; break;
-			
-				case '4': mt->accuracy.x = 2;
-				          mt->accuracy.y = 4; break;
-			
-				case '5': mt->accuracy.x = 4;
-				          mt->accuracy.y = 4; break;
-
-				default:
-					fprintf(stderr, "display-monotext: "
-						"Unknown accuracy '%c'.\n",
-						args[2]);
-					return NULL;
-			}
-
-			args += 3; SKIP_ARG;
-			continue;
-		}
-	
-		fprintf(stderr, "display-monotext: Unknown argument -%c "
-			"or syntax error.\n", args[1]);
-	}
-
-	return args;
-}
+	{ "a",	"0" },
+	{ "x",	"2" },
+	{ "y",	"4" }
+};
+#define OPT_A		0
+#define OPT_X		1
+#define OPT_Y		2
+#define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
 
 
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
-	MonotextHook *mt;
-
-	char target[1024];
-
+	MonotextHook *priv;
+	ggi_visual *parentvis;
+	char target[1024] = "";
+	int  val;
 
 	GGIDPRINT("display-monotext: GGIdlinit start.\n");
 
-	LIBGGI_FD(vis) = -1;
-
-	if ((args == NULL) || (*args == 0)) {
-		fprintf(stderr, "display-monotext: needs the real target "
-			"as argument.\n");
-		return -1;
+	if (args) {
+		args = ggParseOptions(args, options, NUM_OPTIONS);
+		if (args == NULL) {
+			fprintf(stderr,
+				"display-monotext: error in arguments\n");
+			return GGI_DL_ERROR;
+		}
 	}
-
-	mt = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(MonotextHook));
-
-	vis->gc = _ggi_malloc(sizeof(ggi_gc));
-
-
-	/* set defaults */
-
-	mt->parent_gt = GT_TEXT16;
-	mt->flags = 0;
-	mt->accuracy.x = 2; mt->accuracy.y = 4;
-	mt->squish.x = mt->squish.y = 1;
-	
-
-	/* handle arguments */
-
-	args = parse_arguments(mt, (char *) args);
-
-	if (args == NULL) {
-		free(mt);
-		return GGI_DL_ERROR;
-	}
-
 
 	/* open the parent visual */
-
 	GGIDPRINT("display-monotext: opening target: %s\n", args);
-
-	if (ggParseTarget((char *) args, target, 1024) == NULL) {
-		/* error occurred */
-		free(mt);
-		return GGI_DL_ERROR;
+	
+	if (args != NULL) {
+		if (ggParseTarget((char *) args, target, 1024) == NULL) {
+			/* error occurred */
+			return GGI_DL_ERROR;
+		}
 	}
 
-	if (*target == 0) {
+	if (*target == '\0') {
 		strcpy(target, "auto");
 	}
 
-	mt->parent = ggiOpen(target, NULL);
-
-	if (mt->parent == NULL) {
-		fprintf(stderr, "display-monotext: Failed to open "
-			"target: %s\n", target);
-		free(mt);
+	parentvis = ggiOpen(target, NULL);
+	if (parentvis == NULL) {
+		fprintf(stderr,
+			"display-monotext: Failed to open target: %s\n",
+			target);
 		return GGI_DL_ERROR;
 	}
-	
-	ggiSetFlags(mt->parent, GGIFLAG_ASYNC);
+	ggiSetFlags(parentvis, GGIFLAG_ASYNC);
 
-	/* add giiInputs, if we have them */
-
-	if (mt->parent->input) {
-		vis->input=giiJoinInputs(vis->input, mt->parent->input);
-		mt->parent->input=NULL; /* destroy old reference */
+	priv = malloc(sizeof(MonotextHook));
+	if (priv == NULL) {
+		ggiClose(parentvis);
+		return GGI_DL_ERROR;
 	}
 
-	vis->opdisplay->getmode = GGI_monotext_getmode;
-	vis->opdisplay->setmode = GGI_monotext_setmode;
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		free(priv);
+		ggiClose(parentvis);
+		return GGI_DL_ERROR;
+	}
+
+	/* set defaults */
+	priv->parent = parentvis;
+	priv->parent_gt = GT_TEXT16;
+	priv->flags = 0;
+	priv->squish.x = priv->squish.y = 1;
+
+	val = strtol(options[OPT_A].result, NULL, 0);
+	if (val != 0) {
+		priv->accuracy.x = priv->accuracy.y = val;
+	} else {
+		priv->accuracy.x = strtol(options[OPT_X].result, NULL, 0);
+		priv->accuracy.y = strtol(options[OPT_Y].result, NULL, 0);
+	}
+
+	/* add giiInputs, if we have them */
+	if (priv->parent->input) {
+		vis->input = giiJoinInputs(vis->input, priv->parent->input);
+		priv->parent->input = NULL; /* destroy old reference */
+	}
+	
+	LIBGGI_PRIVATE(vis) = priv;
+
+	vis->opdisplay->getmode   = GGI_monotext_getmode;
+	vis->opdisplay->setmode   = GGI_monotext_setmode;
 	vis->opdisplay->checkmode = GGI_monotext_checkmode;
-	vis->opdisplay->getapi = GGI_monotext_getapi;
-	vis->opdisplay->flush = GGI_monotext_flush;
-	vis->opdisplay->setflags = GGI_monotext_setflags;
+	vis->opdisplay->getapi    = GGI_monotext_getapi;
+	vis->opdisplay->flush     = GGI_monotext_flush;
+	vis->opdisplay->setflags  = GGI_monotext_setflags;
 	
 	GGIDPRINT("display-monotext: GGIdlinit succeeded.\n");
 
@@ -172,26 +136,24 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	MonotextHook *priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT("display-monotext: GGIdlcleanup start.\n");
 
-	if (mt->fb_ptr != NULL) {
+	if (priv->fb_ptr != NULL) {
 		_ggi_monotextClose(vis);
-		free(mt->fb_ptr);
-		mt->fb_ptr = NULL;
+		free(priv->fb_ptr);
 	}
 
-	if (mt->parent != NULL) {
-		ggiClose(mt->parent);
-		mt->parent = NULL;
+	if (priv->parent != NULL) {
+		ggiClose(priv->parent);
 
 		giiClose(vis->input);
 		vis->input = NULL;
 	}
 
-	free(mt);
-	LIBGGI_PRIVATE(vis) = NULL;
+	free(priv);
+	free(LIBGGI_GC(vis));
 
 	GGIDPRINT("display-monotext: GGIdlcleanup done.\n");
 

@@ -485,22 +485,19 @@ to automatic selection (just like using ggiOpen(NULL) when GGI_DISPLAY
 is not set).
 
 Additional Options:
--parent=<mode>
--accuracy=<accuracy>
+-a=<accuracy>
+-x=<accuracy>
+-y=<accuracy>
 
-      * <mode>       Force the parent target to use a specific mode
-      		     (standard LibGGI mode string expected).
-		  
-      * <accuracy>   A value between 1 and 5 which determines how
-       		     accurately to map the graphics to ASCII characters.
-		     Lower values are less accurate, but can represent
-		     a wider range of intensity levels.  Defaults to 4.
+      * <accuracy>   A value between 1 and 5 which determines how accurately
+		     to map the graphics to ASCII characters.
+		     Lower values are less accurate, but can represent a
+		     wider range of intensity levels. Defaults to x=2 and y=4.
 
 Hotkeys
 +++++++
 
-CTRL-ALT-a	- changes the accuracy level (the full range may not be
-		  available depending on the program's mode).
+None.
 
 DirectBuffer support
 ++++++++++++++++++++
@@ -517,7 +514,7 @@ Examples
 
 GGI_DISPLAY=monotext
 GGI_DISPLAY=monotext:vcsa
-GGI_DISPLAY=monotext:-parent=160x100[t]:-accuracy=2:fbdev
+GGI_DISPLAY=monotext:-a=2:fbdev
 
 
 ============
