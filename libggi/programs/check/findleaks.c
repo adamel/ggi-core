@@ -80,19 +80,16 @@ inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 
 #else
 
-void
-fill_info(void)
+static void fill_info(void)
 {
 }
 
-long
-get_size(void)
+static long get_size(void)
 {
 	return 0;
 }
 
-void
-inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
+static void inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 {
 	printf(info);
 	printf("Check memory stats now!\n");
