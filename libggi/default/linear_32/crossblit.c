@@ -92,9 +92,11 @@ crossblit_same(ggi_visual *src, int sx, int sy, int w, int h,
 
 	while (h--) {
 		tmpw = w;
+		uint32 *srcp32 = (uint32 *)srcp;
+		uint32 *dstp32 = (uint32 *)dstp;
 
 		while (tmpw--) {
-			*(((uint32*)dstp)++) = *(((uint32*)srcp)++);
+			*((dstp32)++) = *((srcp32)++);
 		}
 		srcp += srcstride;
 		dstp += dststride;
