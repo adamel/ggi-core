@@ -7,19 +7,36 @@ Status symbols
 ------------------------------------------
 Next release
 ------------------------------------------
-Version : 0.8.1
-Due : 2001-08-26
+Version : 0.8.2
+Due : ???
 
-* Move the build process to a 3-number versioning scheme. (eric)
-* Change makefile so that the sgml files don't go in the
-  tarballs. (eric)
-* Verify that 'man9' is not missing in dist/rpm/libgii.spec.in (thayne)
 - Get rid of the AC_TRY_RUN warning when running autogen.sh
   Note: This is related to endian detection done by a compiled and
   executed program AC_C_BIGENDIAN.  It might be better to create a catalog
   of endianess that is indexed by $host_cpu set by AC_CANONICAL_HOST.
+- Implement a per-device key/value hash (which is sent across the
+  communications channel, encapsulated in events, such that it is 
+  available via the gii_input handle even when using a remote device
+  e.g. via filter-tcp)  This will be general purpose, but in the short
+  term, the reason for it is to give device information strings
+  which are longer than what will fit in a gii_event structure.  This
+  hash is stateful, and must be updated when inputs are opened/closed 
+  or devices are added/removed from an input.  See 06/2001 thread on ml
+  entitled "device info"
+- Document using filters in the docbook.
+- Write a device driver/filter developers guide.
+- (wishlist) refactor the keytrans/mouse filters, make them configurable 
+  both by *optional* configuration file and via some sort of runtime 
+  control structure (using the abovementioned hash ?).  Add joystick axis 
+  sensitivity curve.  Write a neat GGI app that allows tuning 
+  keyboard/mouse/joystick.
+- Check that all drivers are giving a device name, not just name of driver.
+- Port a lot of programs to use LibGII as their event loop.  This is
+  the best sort of demo.  GPM, X, Wine are obvious targets.
 
 ------------------------------------------
 Long-term plan
 ------------------------------------------
 
+- Update our userspace drivers from other sources (GPM, linux-console) thus
+  porting the code from these projects to non-Linux platforms.
