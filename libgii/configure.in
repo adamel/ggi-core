@@ -815,7 +815,8 @@ case "${host}" in
 	OBJCCOMPILE="$CCCOMPILE"
 	AC_SUBST(OBJC)
 	AC_SUBST(OBJCFLAGS)
-	AC_SUBST(OBJCDEPMODE)
+	dnl automake 1.6.x complains about that
+	dnl AC_SUBST(OBJCDEPMODE)
 	AC_SUBST(OBJCCOMPILE)
 	os_darwin=yes
 	;;

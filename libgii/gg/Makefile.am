@@ -20,23 +20,26 @@ else
 memdebug_src =
 endif
 
-extra_src =
 if OS_DARWIN
-extra_src += dl_darwin.c
+extra_src = dl_darwin.c
+else
+extra_src =
 endif
 
-cpuid_src =
+
 if ARCH_ALPHA
-cpuid_src += cpuid_alpha.c
+cpuid_src = cpuid_alpha.c
 else
 if ARCH_IA32
-cpuid_src += cpuid_ia32.c
+cpuid_src = cpuid_ia32.c
 else
 if ARCH_PPC
-cpuid_src += cpuid_ppc.c
+cpuid_src = cpuid_ppc.c
 else
 if ARCH_SPARC
-cpuid_src += cpuid_sparc.c
+cpuid_src = cpuid_sparc.c
+else
+cpuid_src =   # no arch
 endif # ARCH_SPARC
 endif # ARCH_PPC
 endif # ARCH_IA32
