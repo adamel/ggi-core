@@ -45,10 +45,11 @@ typedef struct vcsa_hook
 
 #define VCSA_HOOK(vis) ((VcsaHook *) LIBGGI_PRIVATE(vis))
 
-#define VCSA_INP_KBD     0x01
-#define VCSA_INP_MOUSE   0x02
+#define VCSA_INP_KBD     0x0001
+#define VCSA_INP_MOUSE   0x0002
 
-#define VCSA_FLAG_ASCII  0x01
+#define VCSA_FLAG_ASCII  0x0100
+#define VCSA_FLAG_SHADE  0x0200
 
 
 /** 

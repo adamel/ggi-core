@@ -105,6 +105,17 @@ ggi_pixel GGI_vcsa_mapcolor(ggi_visual *vis, ggi_color *col)
 
 	int intens, index;
 
+	if (! (vv->flags & VCSA_FLAG_SHADE)) {
+		
+		index = _ggi_match_palette(ansi_16_colors, 16, col);
+
+		if (vv->flags & VCSA_FLAG_ASCII) {
+			return (index << 8) | '#';
+		}
+
+		return (index << 8) | 0xdb;
+	}
+	
 	outer.r = col->r >> 4;
 	outer.g = col->g >> 4;
 	outer.b = col->b >> 4;

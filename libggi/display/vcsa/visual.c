@@ -38,14 +38,15 @@
 #include <ggi/display/vcsa.h>
 
 
-#define VCSA_OPTIONS  4
+#define VCSA_OPTIONS  5
 
 static gg_option vcsa_options[VCSA_OPTIONS] =
 {
 	{ "noinput", "no" },
 	{ "nokbd",   "no" },
 	{ "nomouse", "no" },
-	{ "ascii",   "no" }
+	{ "ascii",   "no" },
+	{ "shade",   "no" }
 };
 
 static int which_console(void)
@@ -141,6 +142,9 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	if (toupper(vcsa_options[3].result[0]) != 'N') {
 		vv->flags |= VCSA_FLAG_ASCII;
+	}
+	if (toupper(vcsa_options[4].result[0]) != 'N') {
+		vv->flags |= VCSA_FLAG_SHADE;
 	}
 
 	/* work out which console we're on */
