@@ -88,7 +88,9 @@ build_mouse_filter="auto"
 build_save_filter="auto"
 build_tcp_filter="auto"
 
-
+dnl experimental features
+feature_gg_api="no"
+feature_gg_reactor="no"
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -236,6 +238,13 @@ mutextype="$enableval")
 AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
 use_debug=$enableval)
+
+AC_ARG_ENABLE(debug,
+[  --enable-gg-api        build with experimental gg api feature],
+feature_gg_api=$enableval)
+AC_ARG_ENABLE(debug,
+[  --enable-gg-reactor    build with experimental gg reactor feature],
+feature_gg_reactor=$enableval)
 
 GGI_EXTRA_PATHS
 
@@ -747,180 +756,310 @@ fi
 
 
 AC_MSG_CHECKING(if we should build null inputlib)
-if test "x$build_null_input" != "xno"; then
+if test "x$build_null_input" = "xno"; then
+  AC_MSG_RESULT(no)
+elif test "x$build_null_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_NULL, 1, [builtin input null])
+else
   INPUTSUBDIRS="$INPUTSUBDIRS null"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_NULL,
+	       test "x$build_null_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build file inputlib)
 if test "x$build_file_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_file_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_FILE, 1, [builtin input file])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS file"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_FILE,
+	       test "x$build_file_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build ipaq_touchscreen inputlib)
 if test "x$build_ipaq_ts_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_ipaq_ts_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_IPAQ_TS, 1, [builtin input ipaq_touchscreen])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS ipaq_touchscreen"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_IPAQ_TS,
+	       test "x$build_ipaq_ts_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build zaurus_touchscreen inputlib)
 if test "x$build_zaurus_ts_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_zaurus_ts_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_ZAURUS_TS, 1, [builtin input zaurus_touchscreen])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS touchscreen"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_ZAURUS_TS,
+	       test "x$build_zaurus_ts_input" = "xbuiltin")
 
 
 AC_MSG_CHECKING(if we should build tcp inputlib)
 if test "x$build_tcp_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_tcp_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_TCP, 1, [builtin input tcp])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS tcp"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_TCP,
+	       test "x$build_tcp_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build stdio inputlib)
 if test "x$build_stdin_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_stdin_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_STDIN, 1, [builtin input stdin])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_STDIN,
+	       test "x$build_stdin_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build x inputlib)
 if test "x$build_x_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_x_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_X, 1, [builtin input x])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS x"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_X,
+	       test "x$build_x_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build xwin inputlib)
 if test "x$build_xwin_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_xwin_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_XWIN, 1, [builtin input xwin])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS xwin"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_XWIN,
+	       test "x$build_xwin_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build xf86dga inputlib)
 if test "x$build_xf86dga_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_xf86dga_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_XF86DGA, 1, [builtin input xf86dga])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS xf86dga"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_XF86DGA,
+	       test "x$build_xf86dga_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build mouse inputlib)
 if test "x$build_mouse_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_mouse_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_MOUSE, 1, [builtin input mouse])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_MOUSE,
+	       test "x$build_mouse_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build linux-mouse inputlib)
 if test "x$build_linux_mouse_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_linux_mouse_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_LINUX_MOUSE, 1, [builtin input linux-mouse])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_LINUX_MOUSE,
+	       test "x$build_linux_mouse_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build linux-kbd inputlib)
 if test "x$build_linux_kbd_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_linux_kbd_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_LINUX_KBD, 1, [builtin input linux-kbd])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_LINUX_KBD,
+	       test "x$build_linux_kbd_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build linux-joy inputlib)
 if test "x$build_linux_joy_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_linux_joy_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_LINUX_JOY, 1, [builtin input linux-joy])
 else
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_LINUX_JOY,
+	       test "x$build_linux_joy_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build linux-evdev inputlib)
 if test "x$build_linux_evdev_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_linux_evdev_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_LINUX_EVDEV, 1, [builtin input linux-evdev])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS linux_evdev"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_LINUX_EVDEV,
+	       test "x$build_linux_evdev_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build spaceorb inputlib)
 if test "x$build_spaceorb_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_spaceorb_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_SPACEORB, 1, [builtin input spaceorb])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_SPACEORB,
+	       test "x$build_spaceorb_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build vgl inputlib)
 if test "x$build_vgl_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_vgl_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_VGL, 1, [builtin input vgl])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS vgl"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_VGL,
+	       test "x$build_vgl_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build directx inputlib)
 if test "x$build_directx_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_directx_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_DIRECTX, 1, [builtin input directx])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS directx"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_DIRECTX,
+	       test "x$build_directx_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build pcjoy inputlib)
 if test "x$build_pcjoy_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_pcjoy_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_PCJOY, 1, [builtin input pcjoy])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_PCJOY,
+	       test "x$build_pcjoy_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build lk201 inputlib)
 if test "x$build_lk201_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_lk201_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_LK201, 1, [builtin input lk201])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS lk201"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_LK201,
+	       test "x$build_lk201_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build kii inputlib)
 if test "x$build_kii_input" = "xno" ; then
   AC_MSG_RESULT(no)
+elif test "x$build_kii_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_KII, 1, [builtin input kii])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS kii"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_KII,
+	       test "x$build_kii_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build cocoa inputlib)
 if test "x$build_cocoa_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_cocoa_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_COCOA, 1, [builtin input cocoa])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS cocoa"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_COCOA,
+	       test "x$build_cocoa_input" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build quartz inputlib)
 if test "x$build_quartz_input" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_cocoa_input" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_INPUT_QUARTZ, 1, [builtin input quartz])
 else
   INPUTSUBDIRS="$INPUTSUBDIRS quartz"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_INPUT_QUARTZ,
+	       test "x$build_quartz_input" = "xbuiltin")
 
 
 dnl ========================================================================
@@ -929,35 +1068,57 @@ dnl Check for filterlibs
 AC_MSG_CHECKING(if we should build mouse emulation filterlib)
 if test "x$build_mouse_filter" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_mouse_filter" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_FILTER_MOUSE, 1, [builtin filter mouse])
 else
   FILTERSUBDIRS="$FILTERSUBDIRS mouse"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_FILTER_MOUSE,
+	       test "x$build_mouse_filter" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build key translation filterlib)
 if test "x$build_keytrans_filter" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_keytrans_filter" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_FILTER_KEYTRANS, 1, [builtin filter keytrans])
 else
   FILTERSUBDIRS="$FILTERSUBDIRS keytrans"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_FILTER_KEYTRANS,
+	       test "x$build_keytrans_filter" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build save filterlib)
 if test "x$build_save_filter" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_save_filter" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_FILTER_SAVE, 1, [builtin filter save])
 else
   FILTERSUBDIRS="$FILTERSUBDIRS save"
   AC_MSG_RESULT(yes)
 fi
+AM_CONDITIONAL(BUILTIN_FILTER_SAVE,
+	       test "x$build_save_filter" = "xbuiltin")
+
 
 AC_MSG_CHECKING(if we should build tcp filterlib)
 if test "x$build_tcp_filter" = "xno"; then
   AC_MSG_RESULT(no)
+elif test "x$build_tcp_filter" = "xbuiltin"; then
+  AC_MSG_RESULT(builtin)
+  AC_DEFINE(BUILTIN_FILTER_TCP, 1, [builtin filter tcp])
 else
   FILTERSUBDIRS="$FILTERSUBDIRS tcp"
   AC_MSG_RESULT(yes)
 fi
-
+AM_CONDITIONAL(BUILTIN_FILTER_TCP,
+	       test "x$build_tcp_filter" = "xbuiltin")
 
 dnl ===============================================================================
 dnl System specific things
@@ -976,33 +1137,29 @@ if test "$use_memdebug" = "yes"; then
   AC_DEFINE(GG_MEMDEBUG, 1, [Define if you want memory usage debugging code])
 fi
 
+
 dnl ========================================================================
-dnl builtin stuff
+dnl experimental feature
 
-AM_CONDITIONAL(BUILTIN_FILTER_MOUSE,    true)
-AC_DEFINE(BUILTIN_FILTER_MOUSE, 1, [builtin filter mouse])
-AM_CONDITIONAL(BUILTIN_FILTER_KEYTRANS, true)
-AC_DEFINE(BUILTIN_FILTER_KEYTRANS, 1, [builtin filter keytrans])
-AM_CONDITIONAL(BUILTIN_FILTER_SAVE,     true)
-AC_DEFINE(BUILTIN_FILTER_SAVE, 1, [builtin filter save])
-AM_CONDITIONAL(BUILTIN_FILTER_TCP,      true)
-AC_DEFINE(BUILTIN_FILTER_TCP, 1, [builtin filter tcp])
+AC_MSG_CHECKING(if we should build the experimental gg api feature)
+if test "x$feature_gg_api" = "xno"; then
+  AM_CONDITIONAL(FEATURE_GG_API,     false)
+  AC_MSG_RESULT(no)
+else
+  AM_CONDITIONAL(FEATURE_GG_API,     true)
+  AC_DEFINE(FEATURE_GG_API,   1, [enable gg api feature])
+  AC_MSG_RESULT(yes)
+fi
 
-AM_CONDITIONAL(BUILTIN_INPUT_NULL,      true)
-AC_DEFINE(BUILTIN_INPUT_NULL, 1, [builtin input null])
-AM_CONDITIONAL(BUILTIN_INPUT_FILE,      true)
-AC_DEFINE(BUILTIN_INPUT_FILE, 1, [builtin input file])
-AM_CONDITIONAL(BUILTIN_INPUT_STDIN,      true)
-AC_DEFINE(BUILTIN_INPUT_STDIN, 1, [builtin input stdin])
-AM_CONDITIONAL(BUILTIN_INPUT_FDSELECT,      true)
-AC_DEFINE(BUILTIN_INPUT_FDSELECT, 1, [builtin input fdselect])
-AM_CONDITIONAL(BUILTIN_INPUT_TCP,      true)
-AC_DEFINE(BUILTIN_INPUT_TCP, 1, [builtin input tcp])
-
-AM_CONDITIONAL(BUILTIN_INPUT_IPAQ_TOUCHSCREEN,      false)
-AM_CONDITIONAL(BUILTIN_INPUT_COCOA,   false)
-AM_CONDITIONAL(BUILTIN_INPUT_DIRECTX, false)
-AM_CONDITIONAL(BUILTIN_INPUT_KII,     false)
+AC_MSG_CHECKING(if we should build the experimental gg reactor feature)
+if test "x$feature_gg_reactor" = "xno"; then
+  AM_CONDITIONAL(FEATURE_GG_REACTOR,     false)
+  AC_MSG_RESULT(no)
+else
+  AM_CONDITIONAL(FEATURE_GG_REACTOR,     true)
+  AC_DEFINE(FEATURE_GG_REACTOR,   1, [enable gg reactor feature])
+  AC_MSG_RESULT(yes)
+fi
 
 dnl ========================================================================
 dnl Finally add some flags

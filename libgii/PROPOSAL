@@ -1,280 +1,175 @@
-========================
-Some proposals for LibGG
-========================
+============================
+The ggbundle branch overview
+============================
+
+This file was once a proposal for implementing the concept of
+bundles. Now it is just a space where I explain things I'm trying to
+do in libgg and libgii with this branch; that is experimental stuff
+that may one day enter the main branch.
+
+Most of the ideas implemented in this branch are orthogonal.  They
+tackle a particular problem each, but are provided independently of
+each other, at least for now.
+
+They more or less address the points described by skids in
+http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2 and
+could lead to define what GGI 3.0 would look like.
 
 
-New config file tools
-=====================
+I. Iterators
+============
 
-libgg has code for parsing config files used by libgii and libggi. The
-problem is than these files are really GGI specific, and hardly usable
-by user app. For roughly the same amount of code, it is good idea to
-provides libgg users with a much more generic and powerful config file
-parsing API.
+Before you run screaming, haunted by reminiscences of painful STL
+debugging in your early C++ year (the one you learn that C++ is not
+something to learn), this is nothing like this here.
 
-The proposition described here is to use a syntax inspired from
-s-expression syntax for such files. The advantages are many:
+There are situations when we would like to iterate over things, for
+example for choosing among candidates for input targets. The problem
+is that the iteration process itself may be complicated or it may
+require access to an internal data structure that we don't really want
+to expose to the user.  Also we do not want to bloat the APIs with yet
+another abstraction to browse our objects safely. This bit suggests a
+way to approach the problem in a elegant and reusable manner. It does
+not add symbols to libgg. It is more a macro-assisted general
+"way-of-doing-it" than a real API, just like the GG_LIST thing. This example
+shows how we could expose input target lists to the user::
 
-- data organised in tree
-- source readability and flexibility
-- lightweight parser code
-- easy to generate such files
-- scheme and lisp mode exist for most text editors
-- very well suited for declaritive constructs (what config files are)
-
-The proposed grammar for config files is::
-
-  :: NODES
-  
-  NODES:: ( NODE, NODES ) | nothing
-  
-  NODE::  '(', sep*, SYMBOL, ELEMENTS, ')', sep*
-  
-  ELEMENTS:: (sep+, ELEMENT, ELEMENTS) | sep*
-  
-  ELEMENT:: SYMBOL | STRING | NODE
-  
-  SYMBOL::  token
-  
-  STRING:: "'", escaped_string, "'"
-
-A few notes:
- 
-- All nodes must be tagged with a symbol.
-- At libgg level, symbols have no specific semantics. libgg
-  only provides infrastructure for retrieving the tree
-  from files and ensure syntax corrrectness. It is up to the code
-  using libgg to take appropriate action 
-- It can be expanded to allow binary data.
-- The parser is stackless and callback-based. No internal data
-  structure is used to store the tree in memory. It is up to the user
-  to construct the tree or any other data structure if needed.
-
-
-Library, bundles, modules
-=========================
-
-Terminology
------------
-
-bundle
-
-  An opaque libgg item from which symbols can be retrieved.  They can
-  be dynamic library or builtins symbol tables (other ideas?).  A
-  bundle is retrieved by libgg by a location.  Note they are not
-  called module because it is confusing with GGI input and display
-  target (see later).
-
-location
-
-  A string identifying a unique bundle.
-
-
-These are specific to libgg and do not know about the following
-concepts::
-
-library
-
-  libgii, libggi... everything lib<libname> developed
-  by the GGI project.
-  
-  They implement  <libname>Init() and <libname>Exit() pair.
-  
-  They may define a number of 'module interface', that is
-  basically a function signature and a well-known generic symbol name
-  for that function. This function allow pluggable code to provide
-  implementation for a service defined by the library.
-  
-  For example, in libgii, the main service is to provide inputs.
-  Thus, there is one module interface allowing different modules to
-  implement it, and whose generic symbol name is 'GIIdlinit'.
-
-module
-
-  The specific implementation of _one_ service of a library.
-  Basically, a source file with _one_ external symbol: the well-known
-  generic symbol name for that module interface. For example
-  libgii/input/file/input.c is a module.
-
-  Note that the way modules are packaged is not specified yet.
-
-hook function
-
-  The function used as an entry point to a module.
-
-module packaging
-
-  The way modules are built into bundles. All modules available to
-  a library will be found into bundles and retrieved through libgg.
-
-
-Modification to libgg
----------------------
-
-Replace (int the long term) the legacy gg_module interface with::
-
-  typedef void * gg_bundle;
-
-  gg_bundle ggLoadBundle(const char * location);
-  
-  gg_bundle ggFreeBundle(gg_bundle bundle);
-  
-  void    * ggSearchBundle(gg_bundle bundle, const char * symbol)
-
-
-
-Two functions allow to register and unregister *portable* symbol
-tables to libgg. These tables can then be used as bundles::
-
-  struct gg_symbol {
-	const char * name;
-	void *       addr;
+  /* ... in gii.h ... */
+  struct gii_target_match {
+	struct gg_iter  iter;      /* required                    */
+	char           *name;      /* target looked for           */
+	const char     *location;  /* suggested location          */
+	const char     *symbol;    /* suggested symbol            */
+	void           *state;     /* for internal iterator use   */
   };
-  
-  /* symbols must be a { NULL, NULL }-terminated array */
-  
-  int  ggNewSymtable(const char * name, struct gg_symbol * symbols);
-  
-  void ggDelSymtable(const char * name);
 
-
-
-Internal modification to the core libraries
--------------------------------------------
-
-The library should be given a chance to configure builtins, in this
-case by registering builtins bundles to libgg. So, each library
-expects a InitBuiltins/ExitBuiltins pair of function.  For example in
-libgii, the following changes are made to gii/init.c::
-
-  extern void _giiInitBuiltins(void); /* called in giiInit */
-  extern void _giiExitBuiltins(void); /* called in giiExit */
-
-It allows to decide at compile time how the 'InEx' will be resolved.
-Here are some 'deployement' scenarii example with libgii:
-
-- libgii.so with 'InEx' defined at compile time and including
-  all modules defined as static during the configuration. See later
-  for details regarding module packaging
-
-- libgii.o with unresolved 'InEx', leaving the possibility
-  to link 
-
-- libgii.so with 'InEx' linked to an interchangeable
-  'libgiibuiltins.so' defining it. The builtins modules can be
-  chosen at runtime.
-
-- libgii.so with unresolved 'InEx', but I'm not sure how that
-  could actually work.
-
-Concerned files::
-
-  libgii/gii/init.c
-  libggi/ggi/init.c
-  ...
-
-
-Packaging modules
------------------
-
-A module is defined as the entry point (function) for a service of a
-library. Core libraries only provides the mechanics and infrastructure
-for manipulating objects providing a specific interface, the concrete
-implementation of which are provided by external modules.
-
-In the current implementation of GGI, modules are individual shared
-libraries, exporting a standard symbol for retrieving the hook
-function.
-
-This is a problem for platforms that do not have dynamic linking
-capabilities; it also can be useful to build modules statically into
-the libraries, debian requires this. Secondly, the number of modules
-grows to much and it is becoming unconvenient, especially since
-modules relies on other more generic modules.
-
-In this proposal, the location of modules is further abstracted as
-bundle. The problem is to pack modules into libgg bundles to make them
-available to libraries. Here are the different possibilities to
-package modules:
-
-- One module as a dynamic library. This is the case in -current.
-  Basically, modules are built into .so (or .dll) and this so
-  contains one library hook, given by its well-known name.
-  Here the dynamic library forms a bundle containing only one
-  module and whose location is given by the path to the file.
-
-- Several modules in a dynamic library. In this case, more than
-  module (i.e. more than one hook) are packed into a .so file.
-  Here again the file is a bundle.
-
-- Several modules in a static symtable that will be available as a
-  builtin bundle.
-
-In the last two cases, the problem is to allow all hook functions to
-live in the same namespace. The proposed solution is to let the
-configure system rename the hook functions.
-
-Creating a bundle consist of
-  - specifying the bundle type (static or dynamic),
-  - choosing a name for the bundle,
-  - giving a list of modules that must be packaged together
-	(source files + module name in the bundle).
-
-  The configure process will
-  - rename the hook functions with a unique symbol,
-  - provide a mapping between choosen module name and their symbol.
-
-For example, let say we want to pack null/input.c and file/input.c
-modules together with module name 'one' and 'two' respectively, in
-bundle called 'thebundle'.
-
-In the dynamic case::
-
-  null/input.c:GIIdlinit -> null/input.c:GIIdlinit_one
-  file/input.c:GIIdlinit -> file/input.c:GIIdlinit_two
-
-All objects files are linked into 'thebundle.so'
-
-
-In the static case::
-
-  null/input.c:GIIdlinit  -> null/input.c:__ggsym_0
-  file/input.c:GIIdlinit  -> file/input.c:__ggsym_1
-
-A 'thebundle.c' is created with contents:
-
-  struct _thebundle_builtins {
-	{ "GIIdlinit_one", __ggsym_0 },
-	{ "GIIdlinit_two", __ggsym_1 },
-	{ NULL, NULL }
+  /* ... in gii.c ... */
+  void giiFindTarget(struct gii_target_match *match, char * name) {
+	GG_ITER_PREPARE(match, internal_next_func, NULL);
+        i->name = name;
+	i->state = NULL;
   }
 
-All objects must be linked together with the library or application
-the bundle is supposed to be part of.
+  /* ... in user code ... */
+
+  struct gii_target_match match;
+
+  giiFindTarget(&match, "input-x");
+  GG_ITER_FOREACH(&match) {
+	/* try the current suggestion */	
+  }
+  /* clean up the internal state */
+  GG_ITER_DONE(&match);
 
 
-Modification to the build system
---------------------------------
+II. From bundles to scopes
+==========================
 
-Different possibilities:
+The bundles were first thought to be used for loading dynamic or
+builtin libraries, the name "bundle" suggesting that more than one
+module could exist in the same library.  But what the bundle
+infrastructure really is is a generic way to retreive things given by
+their "well-known location" and name.  So basically a bundle is a
+namespace with seizable things in it. So we call them "scopes", and we
+use them for very much anything where that semantics makes
+sense. Another thing that comes to mind: retreiving configuration keys
+from registers. This could be a solution for point (III.1) of the 'GGI
+DL System Rewrite rational and TODO List'.
+
+The term bundle could still be used, but that clashes with MacOS-X
+bundles. Other suitable names: range, namespace, dict.
 
 
-- The most generic way to have builtins modules is to use a portable
-  symbol table infrastructure. At compile time, an entry is created for each
-  builtin module in a symbol table that is made available to libgg core.
+III. Reactor
+============
 
-- On system allowing it dlopen(0, ...) will return an handle to the
-  process image, allowing to look up symbols built in the executable.
-  It is not necessary to use on an intermediate symbol table.
+Libgg could provide a way to help user write event loops. The problem
+is that there are many API for handling events, and every one wants
+his own. libgg reactors should provide two things:
 
-- Modules are packed in system-dependent shared library.
+- a simple API for dealing with the most common cases (waiting on an
+  fd, setting timeouts...)
+- selection at runtime of the actual implementation. This allow
+  libgg to integrate transparently other event loop library. A ggi
+  program could use the gtk loop so that both the GGI and the Gtk
+  part work side by side.
 
-The configure system is also responsible for creating a
-viable configration file (see next section).
+Work on the reactor can be found in CVS in sandbox/soyt/ggev
 
-Proposed modification to the config file format
------------------------------------------------
 
-The file format used to specify bundle locations will of course make
-use of the config file infrastructure described above.
+IV. Realms (further down the road to total abstraction)
+=======================================================
 
+So the whole GGI project is really about being dynamic as hell.  So
+what I'd suggest is to push the concept further.  LibGG would provide
+a complete infrastructure for adding dynamic extensions to objects.
+Here is the big picture:
+
+The "realm" is the central authority that manages API registration and
+does the administrative work. The realm is able to produce "stem"
+objects on request. A stem object is a placeholder for "API"
+implementations. For libgg, it is an substanceless object, until it is
+'reified' by an API implementation.
+
+An API would correspond to what we call now libraries or extensions.
+They are registered to a realm dynamically. At startup, a realm
+has no API, so it cannot do anything useful except registering an API,
+thus giving potential behaviour to the stems it produces.
+
+With this scheme, the GGI libraries could be organized as
+follow: everything is structure around the stem concept.  libggi
+becomes an API (just like any other extension) that is registered to
+the realm so that stems can *become* visuals.  Now the funky stuff:
+libgii is just another API: So the same stem *can* become an input
+source if the libgii api is registered on the same realm. So the stem
+can now be used both as a visual and as an input source, without
+libggi depending on libgii.  Some API would require others to be
+available on the realm. For example
+libggibuf would require libggi. But in essence, they are both APIs,
+enriching a stem with a behaviour. For GGI application, stems can be
+seen as contexts on which API are made available.
+
+The idea arose when nsouch suggested that the drawing API of ggi
+becomes an extension, and the the root of GGI should focus on mode
+setting.
+
+Adding an API to the realm is not enough. When the API is attached to
+a stem, it will not become usable until an implementation for the API
+is actually bound to a particular stem. Those implementations are
+provided by 'modules'. This part needs to be further specified.
+
+As a side note, specific implementations could choose to "hardcode" an
+API to a realm.  The difference is that the API private data would be
+part of the stem structure itself, instead of being allocated in the
+API data array.  This is more or less the case with how libggi is
+implemented right now.
+
+
+V. Static modules
+=================
+
+The problem was to be able to build module along with gii.  The
+proposed solution is to make libgii (and later libggi) retrieve their
+modules through the scope interface. Libraries can register scopes
+dynamically. The steps are:
+
+1. find the location and symbol for the given target name
+2. retrieve the scope
+3. retrieve the hook function from the scope with the symbol
+4. call this function to initialize the object
+
+If any of this step fails, perform all necessary clean up and
+try the next candidate.
+
+5. close the scopes when the object is freed.
+
+Another solution would be that each library must try builtins module
+before any other, or try to fallback to those if everything else fails.
+
+The config file parser has been rewritten to allow module name to be
+wildcarded, so that more than one module can reside at the same
+location. The match function will also allow to iterate over potential
+candidate locations for a given target name.
+
+It fulfills some of the items described by skids, but this might be
+refactored to better fit the realm/api/stem model.

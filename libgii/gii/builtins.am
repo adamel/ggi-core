@@ -8,31 +8,56 @@ _helper_libtcp.c:
 
 _filter_mouse.c:
 	sed  "/GIIdlinit/s//filter_mouse/" $(filterdir)/mouse/filter.c > $@
+
 _filter_keytrans.c:
 	sed  "/GIIdlinit/s//filter_keytrans/" $(filterdir)/keytrans/filter.c > $@
+
 _filter_save.c:
 	sed  "/GIIdlinit/s//filter_save/" $(filterdir)/save/filter.c > $@
+
 _filter_tcp.c:
 	sed  "/GIIdlinit/s//filter_tcp/" $(filterdir)/tcp/filter.c > $@
 
 
 _input_null.c:
 	sed  "/GIIdlinit/s//input_null/" $(inputdir)/null/input.c > $@
-_input_fdselect.c:
-	sed  "/GIIdlinit/s//input_fdselect/" $(inputdir)/fdselect/input.c > $@
+
+#_input_fdselect.c:
+#	sed  "/GIIdlinit/s//input_fdselect/" $(inputdir)/fdselect/input.c > $@
+
 _input_file.c:
 	sed  "/GIIdlinit/s//input_file/" $(inputdir)/file/input.c > $@
+
 _input_ipaq_ts.c:
 	sed  "/GIIdlinit/s//input_ipaq_ts/" $(inputdir)/ipaq_touchscreen/input.c > $@
+
+# zaurus:
+
 _input_tcp.c:
 	sed  "/GIIdlinit/s//input_tcp/" $(inputdir)/tcp/input.c > $@
+
 _input_stdin.c:
 	sed  "/GIIdlinit/s//input_stdin/" $(inputdir)/stdin/input.c > $@
 
-_input_cocoa_cocoa.m:
-	cp $(inputdir)/cocoa/cocoa.m $@
-_input_cocoa_input.m:
-	sed  "/GIIdlinit/s//input_cocoa/" $(inputdir)/cocoa/input.m > $@
+# x
+
+# xwin
+
+# xf86dga
+
+# mouse
+
+# linux-mouse
+
+# linux-kbd
+
+# linux-joy
+
+# linux-evdev
+
+# spaceorb
+
+# vgl
 
 _input_directx_di.c:
 	cp $(inputdir)/directx/di.c $@
@@ -41,10 +66,28 @@ _input_directx_dxguid.c:
 _input_directx_input.c:
 	sed  "/GIIdlinit/s//input_directx/" $(inputdir)/directx/input.c > $@
 
+# pcjoy
+
+# lk201
+
 _input_kii_input.c:
 	sed  "/GIIdlinit/s//input_kii/" $(inputdir)/kii/input.c > $@
 _input_kii_kii.c:
 	cp $(inputdir)/kii/kii.c $@
+
+_input_cocoa_cocoa.m:
+	cp $(inputdir)/cocoa/cocoa.m $@
+_input_cocoa_input.m:
+	sed  "/GIIdlinit/s//input_cocoa/" $(inputdir)/cocoa/input.m > $@
+
+_input_quartz_input.c:
+	sed  "/GIIdlinit/s//input_quartz/" $(inputdir)/quartz/input.c > $@
+_input_quartz_quartz.c:
+	cp $(inputdir)/quartz/quartz.c $@
+_input_quartz_event.c:
+	cp $(inputdir)/quartz/event.c $@
+
+
 #
 # filters
 #
@@ -69,18 +112,23 @@ endif
 if BUILTIN_INPUT_NULL
 builtins_sources += _input_null.c
 endif
-if BUILTIN_INPUT_FDSELECT
-builtins_sources += _input_fdselect.c
-endif
+
+#if BUILTIN_INPUT_FDSELECT
+#builtins_sources += _input_fdselect.c
+#endif
+
 if BUILTIN_INPUT_FILE
 builtins_sources += _input_file.c
 endif
-if BUILTIN_INPUT_STDIN
-builtins_sources += _input_stdin.c
-endif
-if BUILTIN_INPUT_IPAQ_TOUCHSCREEN
+
+if BUILTIN_INPUT_IPAQ_TS
 builtins_sources += _input_ipaq_ts.c
 endif
+
+if BUILTIN_INPUT_ZAURUS_TS
+# XXX
+endif
+
 if BUILTIN_INPUT_TCP
 if BUILTIN_FILTER_TCP
 builtins_sources += _input_tcp.c
@@ -91,10 +139,48 @@ builtins_includes += -I$(top_srcdir)/input/tcp
 endif
 endif
 
-if BUILTIN_INPUT_COCOA
-builtins_sources += _input_cocoa_cocoa.m
-builtins_sources += _input_cocoa_input.m
-builtins_includes += -I$(top_srcdir)/input/cocoa
+if BUILTIN_INPUT_STDIN
+builtins_sources += _input_stdin.c
+endif
+
+if BUILTIN_INPUT_X
+# XXX
+endif
+
+if BUILTIN_INPUT_XWIN
+# XXX
+endif
+
+if BUILTIN_INPUT_XF86DGA
+# XXX
+endif
+
+if BUILTIN_INPUT_MOUSE
+# XXX
+endif
+
+if BUILTIN_INPUT_LINUX_MOUSE
+# XXX
+endif
+
+if BUILTIN_INPUT_LINUX_KBD
+# XXX
+endif
+
+if BUILTIN_INPUT_LINUX_JOY
+# XXX
+endif
+
+if BUILTIN_INPUT_LINUX_EVDEV
+# XXX
+endif
+
+if BUILTIN_INPUT_SPACEORB
+# XXX
+endif
+
+if BUILTIN_INPUT_VGL
+# XXX
 endif
 
 if BUILTIN_INPUT_DIRECTX
@@ -104,8 +190,29 @@ builtins_sources += _input_directx_dxinput.c
 builtins_includes += -I$(top_srcdir)/input/directx
 endif
 
+if BUILTIN_INPUT_PCJOY
+# XXX
+endif
+
+if BUILTIN_INPUT_LK201
+# XXX
+endif
+
 if BUILTIN_INPUT_KII
 builtins_sources += _input_kii_input.c
 builtins_sources += _input_kii_kii.c
 builtins_includes += -I$(top_srcdir)/input/kii
+endif
+
+if BUILTIN_INPUT_COCOA
+builtins_sources += _input_cocoa_cocoa.m
+builtins_sources += _input_cocoa_input.m
+builtins_includes += -I$(top_srcdir)/input/cocoa
+endif
+
+if BUILTIN_INPUT_QUARTZ
+builtins_sources += _input_quartz_quartz.c
+builtins_sources += _input_quartz_input.c
+builtins_sources += _input_quartz_event.c
+builtins_includes += -I$(top_srcdir)/input/quartz
 endif

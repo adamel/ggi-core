@@ -195,51 +195,55 @@ GGAPIFUNC int ggMatchConfig(gg_config, const char *name,
 
 /*
 ******************************************************************************
- Symtable for modules
+ Dynamic module and other scope look-up abstraction
 ******************************************************************************
 */
 
-typedef void * gg_bundle;
+typedef void * gg_scope;
 
-struct gg_symbol {
-	const char * name;
-	void *       addr;
+typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
+typedef   void (*ggfunc_scope_del)(void * handle);
+
+/* Get a scope by its location */
+GGAPIFUNC gg_scope ggGetScope(const char * location);
+
+/* Call when a scope is not used anymore */
+GGAPIFUNC void     ggDelScope(gg_scope scope);
+
+/* Get a symbol from the scope */
+GGAPIFUNC void   * ggFromScope(gg_scope scope, const char * symbol);
+
+/* Register a new custom scope */
+GGAPIFUNC gg_scope ggNewScope(const char * location, void * handle,
+			      ggfunc_scope_get get,
+			      ggfunc_scope_del del);
+
+/*
+******************************************************************************
+ Iterators definitions
+******************************************************************************
+*/
+
+struct gg_iter;
+
+typedef int  (*ggfunc_iter_next)(struct gg_iter *);
+typedef void (*ggfunc_iter_done)(struct gg_iter *);
+
+struct gg_iter {
+	ggfunc_iter_next  next;
+	ggfunc_iter_done  done;
 };
 
-GGAPIFUNC int  ggAddSymtable(const char * name, struct gg_symbol * symbols);
-GGAPIFUNC void ggDelSymtable(const char * name);
+#define ITER_DONE  0 /* end of iteration reached */
+#define ITER_YIELD 1 /* got a result             */
 
-/*
-******************************************************************************
- Dynamic module loading
-******************************************************************************
-*/
-
-typedef void *gg_module;
-
-#define GG_MODULE_NULL	NULL
-
-#define GG_MODULE_GLOBAL 1
-
-/* Dynamicly load file */
-GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
-
-/* Try to match name in conf and load the resulting filename */
-/*
-GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name, 
-				  const char *version, int flags);
-*/
-
-/* Get Address of symbol in module */
-GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
-
-/* Unload a module and free resources */
-GGAPIFUNC void ggFreeModule(gg_module module);
-
-
-GGAPIFUNC gg_bundle ggOpenBundle(const char *location);
-GGAPIFUNC void      ggCloseBundle(gg_bundle bundle);
-GGAPIFUNC void *    ggSearchBundle(gg_bundle bundle, const char * symbol);
+#define GG_AS_ITER(i) ((struct gg_iter *)i)
+#define GG_ITER_PREPARE(i, n, d) do {                 \
+	GG_AS_ITER(i)->next = (ggfunc_iter_next)n;    \
+	GG_AS_ITER(i)->done = (ggfunc_iter_done)d;    \
+} while(0)
+#define GG_ITER_FOREACH(i) while(GG_AS_ITER(i)->next(GG_AS_ITER(i)))
+#define GG_ITER_DONE(i) if(GG_AS_ITER(i)->done) GG_AS_ITER(i)->done(i)
 
 /*
 ******************************************************************************

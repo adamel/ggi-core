@@ -54,19 +54,19 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	hp = NULL;
 	while(ggMatchConfig(_giiconfhandle, name, &loc, &sym, &_)) {
 		DPRINT_LIBS("match: location=\"%s\" symbol=\"%s\"\n",loc, sym);
-		if ((hand.handle = ggOpenBundle(loc)) == NULL) {
+		if ((hand.handle = ggGetScope(loc)) == NULL) {
 			DPRINT_LIBS("cannot open bundle at \"%s\".\n",loc);
 			continue;
 		}
 		if (sym == NULL) sym = GII_DLINIT_SYM;
-		if ((hand.init = ggSearchBundle(hand.handle, sym)) == NULL) {
+		if ((hand.init = ggFromScope(hand.handle, sym)) == NULL) {
 			DPRINT_LIBS("symbol \"%s\" not found.\n");
-			ggCloseBundle(hand.handle);
+			ggDelScope(hand.handle);
 			continue;
 		}
 		if((hp = malloc(sizeof(*hp))) == NULL) {
 			DPRINT_LIBS("mem error.\n");
-			ggCloseBundle(hand.handle);
+			ggDelScope(hand.handle);
 			break;
 		}
 		memcpy(hp, &hand, sizeof(gii_dlhandle));
@@ -76,6 +76,6 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 }
 
 int _giiCloseDL(gii_dlhandle *hand) {
-	ggCloseBundle(hand->handle);
+	ggDelScope(hand->handle);
 	return 0;
 }

@@ -38,7 +38,13 @@
 #define DEBUG_MISC     (1<<2)	/*   4 */
 #define DEBUG_LOCK     (1<<3)	/*   8 */
 #define DEBUG_TASK     (1<<4)	/*  16 */
-#define DEBUG_BNDL     (1<<5)	/*  32 */
+#define DEBUG_SCOPE    (1<<5)	/*  32 */
+#ifdef  FEATURE_GG_API
+#define DEBUG_API      (1<<6)	/*  64 */
+#endif
+#ifdef  FEATURE_GG_REACTOR
+#define DEBUG_REACTOR  (1<<7)	/* 128 */
+#endif
 
 __BEGIN_DECLS
 
@@ -49,7 +55,13 @@ static inline void DPRINT_CORE(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_C
 static inline void DPRINT_MISC(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_MISC); }
 static inline void DPRINT_LOCK(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_LOCK); }
 static inline void DPRINT_TASK(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_TASK); }
-static inline void DPRINT_BNDL(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_BNDL); }
+static inline void DPRINT_SCOPE(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_SCOPE); }
+#ifdef _EXP_API
+static inline void DPRINT_API(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_API); }
+#endif
+#ifdef _EXP_REACTOR
+static inline void DPRINT_REACTOR(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_REACTOR); }
+#endif
 
 __END_DECLS
 

@@ -1,7 +1,7 @@
 #include <ggi/gg.h>
 
 int main(int ac, char **av) {
-	gg_bundle bundle;
+	gg_scope scope;
 	void * addr;
 	int i;
 
@@ -14,19 +14,19 @@ int main(int ac, char **av) {
 		return 0;
 	}
 	
-	bundle = ggOpenBundle(av[1]);
-	if (bundle == NULL) {
-		printf("ggGetBundle(\"%s\") failed.\n", av[1]);
+	scope = ggGetScope(av[1]);
+	if (scope == NULL) {
+		printf("ggGetScope(\"%s\") failed.\n", av[1]);
 		ggExit();
 		return 0;
 	}
 	
 	for(i=2;i<ac;i++) {
-		addr = ggSearchBundle(bundle, av[i]);
+		addr = ggFromScope(scope, av[i]);
 		printf("%s : %p\n", av[i], addr);
 	}
 	
-	ggCloseBundle(bundle);
+	ggDelScope(scope);
 	ggExit();
 	return 0;
 }
