@@ -33,8 +33,10 @@
 #endif
 
 #include <ggi/internal/ggi-dl.h>
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
 #include <kgi/errno.h>
+
+#include "ioctllib.h"
 
 #define SPEED_TRESHOLD 15
 
@@ -51,7 +53,7 @@ int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 	     ((abs(y2-y1) & ~SPEED_TRESHOLD) == 0) ) 
 		return fallback_opdraw.drawline(vis,x1,y1,x2,y2);
 
-	if ((RC=ioctl(vis->fd,(int)GRAPHICS_DRAWLINE,&x1))<0) 
+	if ((RC=ioctl(vis->fd,(int)ACCEL_DRAWLINE,&x1))<0) 
 	{ 
 		result = (RC == -1) ? errno : -RC;
 		if ((result&NOSUP_MASK)==NOSUP)

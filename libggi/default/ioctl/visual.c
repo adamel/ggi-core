@@ -32,19 +32,23 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
+
+#include "ioctllib.h"
+
+struct ggi_visual_opdraw fallback_opdraw;
 
 int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
 	ggi_gc *mygc;
 	
 	/* map the HW GC ! */
-	mygc=(ggi_gc *)mmap(NULL,/*PAGE_SIZE*/4096,PROT_READ|PROT_WRITE,
-			MAP_SHARED,LIBGGI_FD(visual),MMAP_TYPE_GC);
+//	mygc=(ggi_gc *)mmap(NULL,/*PAGE_SIZE*/4096,PROT_READ|PROT_WRITE,
+//			MAP_SHARED,LIBGGI_FD(visual),MMAP_TYPE_GC);
 
-	if (mygc==(void *)-1) mygc=NULL;
-	else LIBGGI_GC(visual)=mygc;
-	DPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
+// 	if (mygc==(void *)-1) mygc=NULL;
+//	else LIBGGI_GC(visual)=mygc;
+//	DPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
 
 	/* This is only an "override library". It will try to override
 	 * functions which it thinks the Accelerator can do better.
@@ -70,9 +74,9 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 	if (mygc) /* These functions need the Gc and thus only work,
 		     when mapping it worked. */
 	{
-		visual->opdraw->drawline=GGIdrawline;
-		visual->opdraw->drawbox=GGIdrawbox;
-		visual->opdraw->fillscreen=GGIfillscreen;
+		visual->opdraw->drawline  =GGI_ioctl_drawline;
+		visual->opdraw->drawbox   =GGI_ioctl_drawbox;
+		visual->opdraw->fillscreen=GGI_ioctl_fillscreen;
 	}
 	
 	visual->opdraw->copybox=GGIcopybox;
@@ -83,8 +87,8 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 int GGIdlcleanup(ggi_visual *visual)
 {
 	/* FIXME unmap GC. */
-	munmap((void*)LIBGGI_GC(visual), 4096);
-	LIBGGI_GC(visual) = NULL;
+//	munmap((void*)LIBGGI_GC(visual), 4096);
+//	LIBGGI_GC(visual) = NULL;
                 
 	return 0;
 }

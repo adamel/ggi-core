@@ -35,10 +35,10 @@
 #endif
 
 #include <ggi/internal/ggi-dl.h>
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
 
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_ramdac_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	int nocols = 256;
 
@@ -59,8 +59,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 	return _ggiSendKGICommand(vis, (int)RAMDAC_SETCLUT, vis->palette);
 }
 
-#if 0   /* we rely on generic-color's version */
-int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_ramdac_getpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	if (colormap==NULL || start+len > 256)
 		return -1;
@@ -69,7 +68,6 @@ int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 
 	return 0;
 }
-#endif
 
 /* !!! FIXME: add GGIsetgammmap and GGIgetgammamap here
  * (calling RAMDAC_SETCLUT and RAMDAC_GETCLUT respectively)

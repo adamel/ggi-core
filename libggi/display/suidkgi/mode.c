@@ -92,6 +92,8 @@ static void _GGIgetmmio(ggi_visual *vis)
 
 	long regsize,regpsize,regpstart;
 	int size=LIBGGI_MODE(vis)->virt.x*LIBGGI_MODE(vis)->virt.y;
+	
+	printf("Getmmio: %d %d\n",LIBGGI_MODE(vis)->virt.x,LIBGGI_MODE(vis)->virt.y);
 
 	if (LIBGGI_CURWRITE(vis)!=NULL) {
 		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
@@ -135,6 +137,9 @@ static void _GGIgetmmio(ggi_visual *vis)
 	             regpstart);
 //	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
+	LIBGGI_FB_R_STRIDE(vis)=LIBGGI_FB_W_STRIDE(vis)=320;
+//		LIBGGI_MODE(vis)->virt.x;
+
 	DPRINT("Linear FB=%p\n",LIBGGI_CURWRITE(vis));
 	if (LIBGGI_CURWRITE(vis) == (void *)(-1)) {
 		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
@@ -154,9 +159,16 @@ static int _GGIdomode(ggi_visual *vis)
 		fprintf(stderr,"display-suidkgi: Can't load the \"generic-stubs\" "
 			       "library\n");
 	}
+
+	err=(_ggiOpenDL(vis,"generic-color","",NULL)==NULL);
+	if (err) {
+		fprintf(stderr,"display-suidkgi: Can't load the \"generic-color\" "
+			       "library\n");
+	}
 		
 /*	vis->opdraw->setsplitline=GGI_suidkgi_setsplitline;*/
 	vis->opdraw->setorigin=GGI_suidkgi_setorigin;
+	printf("domode: %d %d\n",LIBGGI_MODE(vis)->virt.x,LIBGGI_MODE(vis)->virt.y);
 
 	sug.id=0;
 	do {
@@ -307,6 +319,7 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 		return err;
 	}
 	mode_kgi2ggi(&kgimode,tm);
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(*tm));
 
 	return _GGIdomode(vis);
 }

@@ -36,13 +36,18 @@
 #endif
 
 #include <ggi/internal/ggi-dl.h>
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
+
+int GGI_ramdac_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap);
+int GGI_ramdac_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap);
 
 int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
 	int err;
 
 	DPRINT("generic-ramdac: Init.\n");
+
+	vis->palette=_ggi_malloc(256*sizeof(ggi_color));
 
 	if ((GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR) &&
 	    (GT_DEPTH(LIBGGI_GT(vis)) > 8)) {
@@ -51,11 +56,8 @@ int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 		return -1;
 	}
 
-#if 0  /* default colormap ??? */
 	{
-		ggi_color testmap[256];
-
-		err=_ggiSendKGICommand(vis, (int)RAMDAC_GETCLUT, testmap);
+		err=_ggiSendKGICommand(vis, (int)RAMDAC_GETCLUT, vis->palette);
 
 		if (err<0) {
 			fprintf(stderr,"generic-ramdac: Can't get "
@@ -63,18 +65,18 @@ int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 			return -1;
 		}
 	}
-#endif
-		
+
 #if 0  /* rely on generic-color */
-	visual->opcolor->getpalvec=GGIgetpalvec;
+	vis->opcolor->getpalvec=GGI_ramdac_getpalvec;
 #endif
-	visual->opcolor->setpalvec=GGIsetpalvec;
+	vis->opcolor->setpalvec=GGI_ramdac_setpalvec;
 
 	return GGI_DL_OPCOLOR;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+int GGIdlcleanup(ggi_visual *vis)
 {
+	free(vis->palette);
 	return 0;
 }
 

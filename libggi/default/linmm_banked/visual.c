@@ -33,7 +33,7 @@
 #include <sys/mman.h>
 #include <asm/page.h>
 
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
 
 #define BANKFB __localafb
 #define BANKFB_LEN __localafb_len
@@ -149,10 +149,10 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 
 	/* Linear framebuffer setup */
 	if (LIBGGI_CURWRITE(visual) != NULL) {
-		munmap(LIBGGI_CURWRITE(visual), LIBGGI_FB_LINEAR_SIZE(visual));
+		munmap(LIBGGI_CURWRITE(visual), LIBGGI_FB_SIZE(LIBGGI_MODE(visual)));
 	}
 	LIBGGI_CURREAD(visual) = LIBGGI_CURWRITE(visual) = BANKFB;
-	LIBGGI_FB_LINEAR_SIZE(visual) = BANKFB_LEN;
+//	LIBGGI_FB_LINEAR_SIZE(visual) = BANKFB_LEN;
 
 
 	/* Generic drawing

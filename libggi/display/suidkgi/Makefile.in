@@ -11,5 +11,5 @@ SHLIBLDLIBS = ../../../../kgicon/kgi/suidkgi.o
 
 include ${top_srcdir}/Makerules
 
-suidbridge.o:	suidbridge.c $(SHLIBLDLIBS)
+suidbridge.o:	suidbridge.c
 	gcc -c -Wall -O2 -DDEBUG -DLINUX_SUID -o suidbridge.o suidbridge.c

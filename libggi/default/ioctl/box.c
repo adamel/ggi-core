@@ -33,8 +33,10 @@
 #endif
 
 #include <ggi/internal/ggi-dl.h>
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
 #include <kgi/errno.h>
+
+#include "ioctllib.h"
 
 #define SPEED_TRESHOLD 7
 
@@ -50,7 +52,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 	     ((length & ~SPEED_TRESHOLD) == 0) ) 
 		return fallback_opdraw.drawbox(vis,x,y,width,length);
 	    
-	if ((RC=ioctl(vis->fd,(int)GRAPHICS_DRAWBOX,&x))<0) 
+	if ((RC=ioctl(vis->fd,(int)ACCEL_DRAWBOX,&x))<0) 
 	{ 
 		/* linux glibc2: errors > 4095 are returned in RC and not in errno */
 		result = (RC == -1) ? errno : -RC;
@@ -78,7 +80,7 @@ int GGIfillscreen(ggi_visual *vis)
 	int RC;
 	int result;
 
-	if ( (RC=ioctl(vis->fd,(int)GRAPHICS_FILLSCREEN,NULL)) < 0 ) 
+	if ( (RC=ioctl(vis->fd,(int)ACCEL_FILLSCREEN,NULL)) < 0 ) 
 	{ 
 		result = (RC == -1) ? errno : -RC;
 		if ((result&NOSUP_MASK)==NOSUP)

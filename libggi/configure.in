@@ -426,6 +426,7 @@ if test "x$build_suidkgi_target" = "xno"; then
   AC_MSG_RESULT(no)
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS suidkgi"
+  DEFAULTSUBDIRS="$DEFAULTSUBDIRS linmm_banked ramdac ioctl"
   build_suidkgi_target="yes"
   AC_MSG_RESULT(yes)
 fi

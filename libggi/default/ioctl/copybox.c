@@ -34,8 +34,10 @@
 #endif
 
 #include <ggi/internal/ggi-dl.h>
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
 #include <kgi/errno.h>
+
+#include "ioctllib.h"
 
 /**********/
 /* BitBlt */
@@ -49,7 +51,7 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	CHECKXYWH(vis,x,y,w,h);
 	CHECKXYWH(vis,nx,ny,w,h);
 	
-	if ((RC=ioctl(vis->fd,(int)GRAPHICS_COPYBOX,&x))<0) 
+	if ((RC=ioctl(vis->fd,(int)ACCEL_COPYBOX,&x))<0) 
 	{ 
 		result = (RC == -1) ? errno : -RC;
 		if ((result&NOSUP_MASK)==NOSUP)

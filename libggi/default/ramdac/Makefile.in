@@ -5,6 +5,6 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c color.c
 
-SUBLIB = ramdac)
+SUBLIB = ramdac
 
 include ${top_srcdir}/Makerules

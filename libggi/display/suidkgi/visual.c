@@ -111,7 +111,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,shark->dev_mem,0xa0000);
 	DPRINT("Have mmap at %p.\n",memptr);
 
-	law_base=0xf3000000;
+//	law_base=0xf3000000;
 	if (suidkgi_init_module()) {DPRINT("Init has failed. Tough luck.\n");exit(1); }
 
 	DPRINT("Init was o.k.\n");
@@ -191,13 +191,26 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 int GGIdlcleanup(ggi_visual *vis)
 {
   	suid_hook *shark = SUIDHOOK(vis);
+	ggi_mode mode;
+	int x;
 	
 	if (! shark) {
 		return -1;
 	}
 
 	if (shark->is_up) {
-		suidkgi_cleanup_module();
+		/* Not sure, if this is needed, but ... */
+		mode.frames=1;
+		mode.graphtype=GT_TEXT16;
+		mode.visible.x=mode.virt.x=80;
+		mode.visible.y=mode.virt.y=25;
+		mode.dpp.x = 8;mode.dpp.y =16;
+		x=GGI_suidkgi_checkmode(vis,&mode);
+		DPRINT("TESTMODE1 says %d.\n",x);
+		x=GGI_suidkgi_setmode(vis,&mode);
+		DPRINT("SETMODE1 says %d.\n",x);
+
+//		suidkgi_cleanup_module();
 
 		if (shark->vt_fd >= 0) {
 			vtswitch_close(vis);
