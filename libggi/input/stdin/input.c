@@ -107,7 +107,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	queue->key.size=sizeof(ggi_key_event);
 	queue->key.type=evKeyPress;
-	queue->key.origin=0x1234;	/*	FIXME	*/
+	queue->key.origin=inp->origin;
 	queue->key.target=0;
 	queue->key.effect=queue->key.normal=
 	queue->key.locked=queue->key.sticky=0;

@@ -71,6 +71,7 @@ struct gii_input *    giiOpen(const char *input,...)
 	char *cp;
 	const char *fname;
 	int err;
+	static int giiorigincount=0;
 
 	if ((ret=malloc(sizeof(gii_input)))==NULL) return ret;
 
@@ -78,7 +79,11 @@ struct gii_input *    giiOpen(const char *input,...)
 	/* ret->mutex; ??? */
 	ret->next=ret->prev=ret;        /* Ring structure ... self<->self */
 
-	/*ret->dlhand*/			/* for closing */
+	giiorigincount+=0x100;
+	/* Leave space for up to 256 subsystems ... */
+	/* I don't think we will wrap around - will we ? */
+	ret->origin=giiorigincount;
+
 	ret->curreventmask=0;
 	ret->maxfd=0;
 	FD_ZERO(&(ret->fdset));
@@ -147,6 +152,7 @@ int	giiClose(struct gii_input *vis)
 		if (curr->GIIclose)
 			rc=curr->GIIclose(curr);
 		curr=curr->next;
+		/* FIXME ! dlclose ! */
 		free(curr->dlhand);
 		free(curr->prev);
 	} while(curr!=vis);	/* looped through once. */

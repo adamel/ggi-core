@@ -124,7 +124,7 @@ int GII_pcjoy_read(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
 			ev->key.type=(joy->new.button&(1<<x)) ?
 				evKeyPress : evKeyRelease;
 			DPRINT_MISC("input-pcjoy: read KEY\n");
-			ev->key.origin=0x45374575;	/* FIXME*/
+			ev->key.origin=inp->origin;
 			ev->key.target=0;
 			/*ev->key.time;*/
 			ev->key.effect=ev->key.normal=
@@ -140,7 +140,7 @@ int GII_pcjoy_read(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
 			ev->size=sizeof(ggi_val_event);
 			DPRINT_MISC("input-pcjoy: read VAL\n");
 			ev->val.type=evValAbsolute;
-			ev->val.origin=0x45374575;	/* FIXME*/
+			ev->val.origin=inp->origin;
 			ev->val.target=0;
 			/*ev->val.time;*/
 			ev->val.first=x;

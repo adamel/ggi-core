@@ -34,6 +34,7 @@ typedef struct gii_input {
 
 	ggi_dlhandle		*dlhand;	/* for closing */
 
+	uint32			origin;
 	int 			maxfd;
 	fd_set			fdset;
 	ggi_event_mask		curreventmask;

@@ -196,6 +196,7 @@ ggi_visual *_ggiNewVisual(void)
 	vis->origin_x = vis->origin_y = 0;
 	vis->gamma_red = vis->gamma_green = vis->gamma_blue = 1.0;
 	vis->palette = NULL;
+	vis->input = NULL;
 
 	_ggiZapMode(vis,~0);
 

@@ -187,6 +187,8 @@ typedef struct ggi_visual {
 	ggi_float	gamma_red;	/* Current gamma settings */
 	ggi_float	gamma_green;
 	ggi_float	gamma_blue;
+	
+	struct gii_input	*input;
 
 	void	*miscdummy[14];		/* For future expansion */
 } ggi_visual;

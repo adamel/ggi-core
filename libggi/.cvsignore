@@ -1,8 +1,13 @@
 .config
+config.log
+config.cache
+config.status
 libggi.so
 libggi.so.1
 libggi.so.1.4.0
+libggi.so.1.4.99
 patchlib
 libc.ver
 libggi.conf
 Makefile
+Makerules
