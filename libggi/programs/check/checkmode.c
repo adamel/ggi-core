@@ -54,7 +54,9 @@ struct resolution {
 	{800,600},
 	{1024,768},
 	{1152,864},
+	{1152,900}, /* STD Sparc graphics resolution */
 	{1200,1024},
+	{1280,854}, /* max. resolution for Apple PowerBook with 15.2" TFT displays */
 	{1600,1200},
 	{0,0}          /* End mark!! */
 };
