@@ -395,7 +395,7 @@ fi
 
 if test "x$build_directfb_renderer" != "xno"; then
   AC_CHECK_HEADER(directfb-internal/directfb_version.h,
-	foo=bar, build_directfb_target="no")
+	foo=bar, build_directfb_renderer="no")
 fi
 
 if test "x$build_genkgi_driver" != "xno"; then
