@@ -501,7 +501,7 @@ for(;;) {
 
 <para>
 <function/giiEventSend/ injects an event into the queue. Such events can be
-identified by <Literal>(event->any.origin == GII_EV_ORIGIN_SENDEVENT)</Literal>.
+identified by <Literal>(event->any.target == GII_EV_TARGET_QUEUE)</Literal>.
 There are three main uses for this function:
 
 <itemizedlist>
