@@ -62,10 +62,14 @@ static void _ggiCheck4Defaults(ggi_mode *tm)
 /********************************/
 /* set any mode (text/graphics) */
 /********************************/
+
 int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int retval;
 	ggi_mode oldmode;
+
+	LIBGGI_APPASSERT(vis != NULL, "ggiSetMode: vis != NULL");
+	LIBGGI_APPASSERT(tm != NULL,  "ggiSetMode: tm != NULL");
 
 #ifdef DEBUG
 	if ((_ggiDebugState & GGIDEBUG_CORE)
@@ -90,9 +94,9 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 
 	if (retval<0) {
 		fprintf(stderr, "libggi: Failed to set mode: ");
-		ggiFPrintMode(stderr, &oldmode);
-		fprintf(stderr, "\nlibggi: (Upgraded to: ");
 		ggiFPrintMode(stderr, tm);
+		fprintf(stderr, "\nlibggi: (Originally: ");
+		ggiFPrintMode(stderr, &oldmode);
 		fprintf(stderr, ")\n");
 		goto ender;
 	}
@@ -108,12 +112,14 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	ggiSetGCBackground(vis,0);
 	ggiSetGCClipping(vis,0,0,tm->virt.x,tm->virt.y);
 
+#if 0 /* This assumes PLB, but it could be BPLAN or IPLAN */
 	if(_ggi_db_find_frame(vis,0)) {
 		DPRINT_CORE(
 "DirectBuffer Info:\n"
 "  Stride:  %d\n"
 "  Address: 0x%x\n", LIBGGI_FB_W_STRIDE(vis), LIBGGI_CURWRITE(vis));
 	}
+#endif
 	
 	DPRINT_CORE("ggiSetMode: fillscreen\n");
 	ggiFillscreen(vis);
@@ -130,8 +136,12 @@ ender:
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
+
 int ggiCheckMode(ggi_visual *vis,ggi_mode *tm)
 {
+	LIBGGI_APPASSERT(vis != NULL, "ggiCheckMode: vis != NULL");
+	LIBGGI_APPASSERT(tm != NULL,  "ggiCheckMode: tm != NULL");
+
 	DPRINT_CORE("ggiCheckMode(%p, %p) called\n", vis, tm);
 
 	_ggiCheck4Defaults(tm);
@@ -141,8 +151,12 @@ int ggiCheckMode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 /* get the current mode */
 /************************/
+
 int ggiGetMode(ggi_visual *vis,ggi_mode *tm)
 {
+	LIBGGI_APPASSERT(vis != NULL, "ggiGetMode: vis != NULL");
+	LIBGGI_APPASSERT(tm != NULL,  "ggiGetMode: tm != NULL");
+
 	DPRINT_CORE("ggiGetMode(%p, %p) called\n", vis, tm);
 
 	return vis->opdisplay->getmode(vis,tm);
@@ -257,7 +271,9 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 /* print mode      */
 /*******************/
 
-#define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,GT_DEPTH(m->graphtype),GT_SIZE(m->graphtype)
+#define _SCHEMECHAR(s)  ("TCKP"[(((s) >> GT_SCHEME_SHIFT) - 1) & 0x03])
+
+#define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%c%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,_SCHEMECHAR(GT_SCHEME(m->graphtype)),GT_DEPTH(m->graphtype),GT_SIZE(m->graphtype)
 
 
 int ggiSPrintMode(char * s, ggi_mode * m)
