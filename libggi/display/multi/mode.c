@@ -3,8 +3,9 @@
 
    Display-multi: mode management
 
-   Copyright (C) 1997 Andreas Beck    [becka@ggi-project.org]
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,44 +38,75 @@
 
 int GGI_multi_setmode(ggi_visual *vis, ggi_mode *tm)
 { 
-	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	ggi_multi_priv *priv = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
+	int err;
 
-	int err=0;
+	err = ggiCheckMode(vis, tm);
+	if (err) return err;
 
-	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
+	for (cur = priv->vis_list; cur != NULL; cur = cur->next) {
+		err = ggiSetMode(cur->vis, tm);
+		if (err != 0) {
+			if (cur == priv->vis_list) return err;
+			return GGI_EFATAL;
+		}
 		if (ggiSetMode(cur->vis, tm) != 0) err = -1;
 	}
 
-	if (err) return err;
+	/* We hope that the pixelformat is the same on all child visuals */
+	memcpy(LIBGGI_PIXFMT(vis), ggiGetPixelFormat(priv->vis_list->vis),
+	       sizeof(ggi_pixelformat));
 
 	memcpy(LIBGGI_MODE(vis), tm, sizeof(ggi_mode));
 
 	return 0;
 }
 
+
+static int try_checkmode(ggi_visual *vis, ggi_mode *tm, int count)
+{
+	ggi_multi_priv *priv = LIBGGI_PRIVATE(vis);
+	MultiVis *cur;
+	int err;
+
+	count++;
+	if (count > 10) {
+		/* Can't find any mode useable by all child visuals */
+		return GGI_EFATAL;
+	}
+
+	for (cur = priv->vis_list; cur != NULL; cur = cur->next) {
+		err = ggiCheckMode(cur->vis, tm);
+		if (err) return try_checkmode(vis, tm, count);
+	}
+
+	return 0;
+}
+
+
 int GGI_multi_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
-	MultiHook *mm = LIBGGI_PRIVATE(vis);
-
-	return ggiCheckMode(mm->vis_list->vis, tm);
+	return try_checkmode(vis, tm, 0);
 }
+
 
 int GGI_multi_getmode(ggi_visual *vis, ggi_mode *tm)
 {
-	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	ggi_multi_priv *priv = LIBGGI_PRIVATE(vis);
 
-	return ggiGetMode(mm->vis_list->vis, tm);
+	return ggiGetMode(priv->vis_list->vis, tm);
 }
+
 
 int GGI_multi_setflags(ggi_visual *vis,ggi_flags flags)
 {
-	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	ggi_multi_priv *priv = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
 
 	int err=0;
 
-	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
+	for (cur=priv->vis_list; cur != NULL; cur=cur->next) {
 		if (ggiSetFlags(cur->vis, flags) != 0) err = -1;
 	}
 
@@ -86,11 +118,11 @@ int GGI_multi_setflags(ggi_visual *vis,ggi_flags flags)
 
 int GGI_multi_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	ggi_multi_priv *priv = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
 	int err = 0;
 
-	for (cur = mm->vis_list; cur != NULL; cur = cur->next) {
+	for (cur = priv->vis_list; cur != NULL; cur = cur->next) {
 		if (_ggiInternFlush(cur->vis, x, y, w, h, tryflag) != 0) {
 			err = -1;
 		}

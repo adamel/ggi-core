@@ -6,6 +6,7 @@
    Copyright (C) 1995 Andreas Beck    [becka@ggi-project.org]
    Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus SUndberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -41,7 +42,7 @@
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
-	MultiHook *mm;
+	ggi_multi_priv *mm;
 	char target[1024];
 
 	if (! args) {
@@ -49,7 +50,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	LIBGGI_PRIVATE(vis) = mm = _ggi_malloc(sizeof(MultiHook));
+	LIBGGI_PRIVATE(vis) = mm = _ggi_malloc(sizeof(ggi_multi_priv));
 
 	mm->vis_num  = 0;
 	mm->vis_list = NULL;
@@ -112,54 +113,58 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 		args++;  /* skip ':' */
 	}
-
+	
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	/* Has mode management */
-	vis->opdisplay->getmode=GGI_multi_getmode;
-	vis->opdisplay->setmode=GGI_multi_setmode;
-	vis->opdisplay->checkmode=GGI_multi_checkmode;
-	vis->opdisplay->flush=GGI_multi_flush;
-	vis->opdisplay->setflags=GGI_multi_setflags;
+	vis->opdisplay->getmode		= GGI_multi_getmode;
+	vis->opdisplay->setmode		= GGI_multi_setmode;
+	vis->opdisplay->checkmode	= GGI_multi_checkmode;
+	vis->opdisplay->flush		= GGI_multi_flush;
+	vis->opdisplay->setflags	= GGI_multi_setflags;
 
-	vis->opgc->gcchanged=GGI_multi_gcchanged;
+	vis->opgc->gcchanged		= GGI_multi_gcchanged;
 
-	vis->opdraw->fillscreen=GGI_multi_fillscreen;
-	vis->opdraw->setorigin=GGI_multi_setorigin;
+	vis->opdraw->fillscreen		= GGI_multi_fillscreen;
+	vis->opdraw->setorigin		= GGI_multi_setorigin;
 
-	vis->opdraw->putc=GGI_multi_putc;
-	vis->opdraw->puts=GGI_multi_puts;
-	vis->opdraw->getcharsize=GGI_multi_getcharsize;
+	vis->opdraw->putc		= GGI_multi_putc;
+	vis->opdraw->puts		= GGI_multi_puts;
+	vis->opdraw->getcharsize	= GGI_multi_getcharsize;
 
-	vis->opdraw->drawpixel_nc=GGI_multi_drawpixel;
-	vis->opdraw->drawpixel=GGI_multi_drawpixel;
-	vis->opdraw->putpixel_nc=GGI_multi_putpixel;
-	vis->opdraw->putpixel=GGI_multi_putpixel;
-	vis->opdraw->getpixel=GGI_multi_getpixel;
+	vis->opdraw->drawpixel_nc	= GGI_multi_drawpixel;
+	vis->opdraw->drawpixel		= GGI_multi_drawpixel;
+	vis->opdraw->putpixel_nc	= GGI_multi_putpixel;
+	vis->opdraw->putpixel		= GGI_multi_putpixel;
+	vis->opdraw->getpixel		= GGI_multi_getpixel;
 
-	vis->opdraw->drawline=GGI_multi_drawline;
-	vis->opdraw->drawhline=GGI_multi_drawhline;
-	vis->opdraw->puthline=GGI_multi_puthline;
-	vis->opdraw->gethline=GGI_multi_gethline;
+	vis->opdraw->drawline		= GGI_multi_drawline;
+	vis->opdraw->drawhline		= GGI_multi_drawhline;
+	vis->opdraw->puthline		= GGI_multi_puthline;
+	vis->opdraw->gethline		= GGI_multi_gethline;
 
-	vis->opdraw->drawvline=GGI_multi_drawvline;
-	vis->opdraw->putvline=GGI_multi_putvline;
-	vis->opdraw->getvline=GGI_multi_getvline;
+	vis->opdraw->drawvline		= GGI_multi_drawvline;
+	vis->opdraw->putvline		= GGI_multi_putvline;
+	vis->opdraw->getvline		= GGI_multi_getvline;
 
-	vis->opdraw->drawbox=GGI_multi_drawbox;
-	vis->opdraw->putbox=GGI_multi_putbox;
-	vis->opdraw->getbox=GGI_multi_getbox;
-	vis->opdraw->copybox=GGI_multi_copybox;
+	vis->opdraw->drawbox		= GGI_multi_drawbox;
+	vis->opdraw->putbox		= GGI_multi_putbox;
+	vis->opdraw->getbox		= GGI_multi_getbox;
+	vis->opdraw->copybox		= GGI_multi_copybox;
+	vis->opdraw->crossblit		= GGI_multi_crossblit;
 
-	vis->opcolor->getgamma=GGI_multi_getgamma;
-	vis->opcolor->setgamma=GGI_multi_setgamma;
-	vis->opcolor->getgammamap=GGI_multi_getgammamap;
-	vis->opcolor->setgammamap=GGI_multi_setgammamap;
+	vis->opcolor->getgamma		= GGI_multi_getgamma;
+	vis->opcolor->setgamma		= GGI_multi_setgamma;
+	vis->opcolor->getgammamap	= GGI_multi_getgammamap;
+	vis->opcolor->setgammamap	= GGI_multi_setgammamap;
 
-	vis->opcolor->mapcolor=GGI_multi_mapcolor;
-	vis->opcolor->unmappixel=GGI_multi_unmappixel;
-	vis->opcolor->setpalvec=GGI_multi_setpalvec;
-	vis->opcolor->getpalvec=GGI_multi_getpalvec;
+	vis->opcolor->mapcolor		= GGI_multi_mapcolor;
+	vis->opcolor->unmappixel	= GGI_multi_unmappixel;
+	vis->opcolor->packcolors	= GGI_multi_packcolors;
+	vis->opcolor->unpackpixels	= GGI_multi_unpackpixels;
+
+	vis->opcolor->setpalvec		= GGI_multi_setpalvec;
+	vis->opcolor->getpalvec		= GGI_multi_getpalvec;
 
 	return GGI_DL_OPDISPLAY | GGI_DL_OPCOLOR |
 	       GGI_DL_OPDRAW | GGI_DL_OPGC;
@@ -167,7 +172,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	ggi_multi_priv *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
 
 	giiClose(vis->input);

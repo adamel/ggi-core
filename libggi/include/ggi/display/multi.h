@@ -64,6 +64,7 @@ ggifunc_drawbox		GGI_multi_drawbox;
 ggifunc_putbox		GGI_multi_putbox;
 ggifunc_getbox		GGI_multi_getbox;
 ggifunc_copybox		GGI_multi_copybox;
+ggifunc_crossblit	GGI_multi_crossblit;
 
 ggifunc_getgamma	GGI_multi_getgamma;
 ggifunc_setgamma	GGI_multi_setgamma;
@@ -72,6 +73,8 @@ ggifunc_setgammamap	GGI_multi_setgammamap;
 
 ggifunc_mapcolor	GGI_multi_mapcolor;
 ggifunc_unmappixel	GGI_multi_unmappixel;
+ggifunc_packcolors	GGI_multi_packcolors;
+ggifunc_unpackpixels	GGI_multi_unpackpixels;
 ggifunc_setpalvec	GGI_multi_setpalvec;
 ggifunc_getpalvec	GGI_multi_getpalvec;
 
@@ -93,7 +96,8 @@ typedef struct multi_hook
 
 	/* ... global info here */
 
-} MultiHook;
+} ggi_multi_priv;
 
+#define GGIMULTI_PRIV(vis) ((ggi_multi_priv *)LIBGGI_PRIVATE(vis))
 
 #endif /* _GGI_DISPLAY_MULTI_H */
