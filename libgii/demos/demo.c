@@ -165,6 +165,7 @@ int main(int argc, char **argv)
 		fprintf(stderr,
 			"%s: unable to open pcjoy-source, exiting.\n",
 			argv[0]);
+		giiClose(inp);
 		giiExit();
 		exit(1);
 	}
