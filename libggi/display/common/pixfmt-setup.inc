@@ -79,10 +79,9 @@ static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
 		}
 	}
 
-	fprintf(stderr, "SETUP_PIXFMT: unsupported graphtype!"
-		" (0x%08x)\n", gt);
+	ggiPanic("SETUP_PIXFMT: called with unsupported graphtype!"
+		" (0x%08x)\n"
+		"Please report this error to the target maintainer", gt);
 
-	pixfmt->depth = pixfmt->size = 0;
-
-	return -1;
+	return -1; /* Avoid compiler warning */
 }
