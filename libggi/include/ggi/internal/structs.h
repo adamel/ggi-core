@@ -178,15 +178,12 @@ typedef struct ggi_visual {
 #define GGI_DLTYPE_EXTENSION	0x02
 #define GGI_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
 
-	/* int  GGIdlinit(ggi_visual *vis,const char *arg) 
-	 *  Returns the mask of the `vis->op*' types it modified,
+int GGIdlinit(ggi_visual *vis,const char *arg);
+	/*  Returns the mask of the `vis->op*' types it modified,
 	 * or GGI_DL_ERROR|errorcode if error 
 	 */
-#define GGI_DLINIT_SYM	"GGIdlinit"	
-	/* void GGIdlcleanup(ggi_visual *vis) */
-#define GGI_DLCLEANUP_SYM "GGIdlcleanup"	
+int GGIdlcleanup(ggi_visual *vis);
 	/* int (*)(...) GGIdlprivfunc(ggi_visual *vis,ggi_uint funcid) */
-#define GGI_DLPRIVFUNC_SYM "GGIdlprivfunc"
 
 /* Display and mode setting management
  * Increment the version number every time you change/add a function.

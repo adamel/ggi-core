@@ -36,18 +36,30 @@
 
 #include <dlfcn.h>
 #ifdef RTLD_LAZY
-#define GGIOPENLIB(filename)		dlopen((filename),RTLD_LAZY)
+#define GGIOPENLIB(filename)		dlopen((filename), RTLD_LAZY)
 #ifdef RTLD_GLOBAL
 #define GGIOPENLIBGLOBAL(filename)	dlopen((filename), RTLD_LAZY | RTLD_GLOBAL)
 #else
 #define GGIOPENLIBGLOBAL(filename)	dlopen((filename), RTLD_LAZY)
 #endif /* RTLD_GLOBAL */
+#elif defined(DL_LAZY)
+#define GGIOPENLIB(filename)		dlopen((filename), DL_LAZY)
+#define GGIOPENLIBGLOBAL(filename)	dlopen((filename), DL_LAZY)
 #else
 #error This system has an unknown dlopen() call !!!
 #endif /* RTLD_LAZY */
 #define GGIGETSYM(handle,sym)	dlsym((handle),(sym))
 #define GGICLOSELIB(handle)	dlclose((handle))
 #endif /* _WIN32 */
+
+#ifdef __OpenBSD__
+#define GGI_SYMPREFIX		"_"
+#else
+#define GGI_SYMPREFIX		""
+#endif
+
+#define GGI_DLINIT_SYM		GGI_SYMPREFIX##"GGIdlinit"
+#define GGI_DLCLEANUP_SYM	GGI_SYMPREFIX##"GGIdlcleanup" 
 
 #include <ggi/internal/internal.h>
 
