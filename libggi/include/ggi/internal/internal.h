@@ -120,7 +120,7 @@
 	} while (0)
 
 /* Returns non-zero if failed to lock. */
-static __inline int _ggiTryLock(ggi_mutex mutex) {
+static inline int _ggiTryLock(ggi_mutex mutex) {
 
 	if (++(*mutex.i) != 1) { 
 		(*mutex.i)--; 

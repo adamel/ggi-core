@@ -23,15 +23,9 @@
 
 #include "stublib.h"
 
-#ifdef __GNUC__
-#define INLINE __inline__
-#else
-#define INLINE
-#endif
-
 #define MAX_PIXELS  1024
 
-static INLINE int copy_one_line(ggi_visual *vis, int x, int y, int w,
+static inline int copy_one_line(ggi_visual *vis, int x, int y, int w,
 				int nx, int ny)
 {
 	uint8 buf[MAX_PIXELS * sizeof(ggi_pixel)];
