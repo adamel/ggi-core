@@ -3,8 +3,8 @@
 
    X to GII event conversion - implementation
 
-   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998	   Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -214,8 +214,28 @@ static uint32 basic_trans(KeySym sym, int islabel)
 	case XK_Hyper_L: return GIIK_HyperL;
 	case XK_Hyper_R: return GIIK_HyperR;
 
-		/* ISO 9995 Function and Modifier Keys missing */
-		/* 3270 Terminal Keys missing */
+#ifdef XK_XKB_KEYS
+	/* Most of theISO 9995 Function and Modifier Keys missing */
+	case XK_dead_grave:		return GIIK_DeadGrave;
+	case XK_dead_acute:		return GIIK_DeadAcute;
+	case XK_dead_circumflex:	return GIIK_DeadCircumflex;
+	case XK_dead_tilde:		return GIIK_DeadTilde;
+	case XK_dead_macron:		return GIIK_DeadMacron;
+	case XK_dead_breve:		return GIIK_DeadBreve;
+	case XK_dead_abovedot:		return GIIK_DeadAboveDot;
+	case XK_dead_diaeresis:		return GIIK_DeadDiaeresis;
+	case XK_dead_abovering:		return GIIK_DeadRing;
+	case XK_dead_doubleacute:	return GIIK_DeadDoubleAcute;
+	case XK_dead_caron:		return GIIK_DeadCaron;
+	case XK_dead_cedilla:		return GIIK_DeadCedilla;
+	case XK_dead_ogonek:		return GIIK_DeadOgonek;
+	case XK_dead_iota:		return GIIK_DeadIota;
+	case XK_dead_voiced_sound:	return GIIK_DeadVoicedSound;
+	case XK_dead_semivoiced_sound:	return GIIK_DeadSemiVoicedSound;
+	case XK_dead_belowdot:		return GIIK_DeadBelowDot;
+#endif
+
+	/* 3270 Terminal Keys missing */
 
 #ifdef XK_LATIN2
 	case XK_Aogonek		: return 0x0104;
@@ -672,17 +692,41 @@ static uint32 basic_trans(KeySym sym, int islabel)
 }
 
 
-int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev)
+int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
+		   XComposeStatus *compose_status, XIC xic,
+		   unsigned int *oldcode)
 {
-//	char buf[32];	/* We don't care about rebound keys */
 	KeySym xsym;
-	uint32 label, sym, modifiers = 0;
+	uint32 label, sym = GIIK_VOID, modifiers = 0;
 
+	if (xic) {
+		Status status;
+		char buf[32];
+		int n;
+
+		n = XmbLookupString(xic, xev, buf, 32, &xsym, &status);
+		switch (status) {
+		case XLookupKeySym:
+		case XLookupBoth:
+			sym = basic_trans(xsym, 0);
+			break;
+		case XLookupChars:
+			sym = *buf;
+			break;
+		}
+	} else {
+		XLookupString(xev, NULL, 0, &xsym, compose_status);
+		sym = basic_trans(xsym, 0);
+	}
+
+	if (xev->keycode == 0 && oldcode && *oldcode) {
+		/* Composed key */
+		xev->keycode = *oldcode;
+		giiev->button = *oldcode - 8;
+		*oldcode = 0;
+	}
 	label = basic_trans(XLookupKeysym(xev, 0), 1);
-
-	XLookupString(xev, NULL, 0, &xsym, NULL);
-	sym = basic_trans(xsym, 0);
-
+	
 	if (xev->state & ShiftMask) modifiers |= GII_MOD_SHIFT;
 	if (xev->state & LockMask)  modifiers |= GII_MOD_CAPS;
 	if (xev->state & ControlMask) {
@@ -709,6 +753,8 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev)
 		if (GII_KVAL(sym) < 0x80) {
 			sym = GII_KVAL(sym);
 		}
+	} else if (GII_KTYP(sym) == GII_KT_DEAD) {
+		sym = GIIK_VOID;
 	}
 
 	giiev->label = label;

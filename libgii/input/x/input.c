@@ -3,7 +3,7 @@
 
    Standalone X inputlib
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,9 +32,13 @@
 #include "xev.h"
 
 typedef struct {
-	int      fd;
-	Display *disp;
-	Window   win;
+	Display	       *disp;
+	Window		win;
+	XComposeStatus	compose_status;
+	XIM		xim;
+	XIC		xic;
+	unsigned int    oldcode;
+	uint32		symstat[0x60];
 	int      width, height;
 	int      oldx, oldy;
 } x_priv;
@@ -99,10 +103,18 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 	while (n) {
 		XEvent xev;
 		gii_event giiev;
+		unsigned int keycode;
 		
 		n--;
 
 		XNextEvent(priv->disp, &xev);
+		keycode = xev.xkey.keycode;
+
+		if (XFilterEvent(&xev, None)) {
+			priv->oldcode = keycode;
+			if (xev.xkey.keycode == 0) continue;
+		}
+
 		_giiEventBlank(&giiev, sizeof(gii_event));
 
 		switch(xev.type) { 
@@ -110,7 +122,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			giiev.any.size = sizeof(gii_key_event);
 			giiev.any.type = evKeyPress;
 			giiev.any.origin = inp->origin;
-			giiev.key.button = xev.xkey.keycode;
+			giiev.key.button = keycode - 8;
 
 			if (havecached &&
 			    releasecache.key.button == giiev.key.button) {
@@ -126,7 +138,13 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			} else {
 				rc |= emKeyPress;
 			}
-			_gii_xev_trans(&xev.xkey, &giiev.key);
+			_gii_xev_trans(&xev.xkey, &giiev.key,
+				       &priv->compose_status, priv->xic,
+				       &priv->oldcode);
+			if (giiev.key.label < 0x60) {
+				priv->symstat[giiev.key.label] = giiev.key.sym;
+			}
+
 			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyPress\n");
 			break;
 
@@ -136,14 +154,22 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 				rc |= emKeyRelease;
 			}
 			_giiEventBlank(&releasecache, sizeof(gii_key_event));
-			releasecache.any.origin = inp->origin;
-			releasecache.any.type = evKeyRelease;
 			releasecache.any.size = sizeof(gii_key_event);
-			releasecache.key.button = xev.xkey.keycode;
+			releasecache.any.type = evKeyRelease;
+			releasecache.any.origin = inp->origin;
+			releasecache.key.button = keycode - 8;
 
-			_gii_xev_trans(&xev.xkey, &releasecache.key);
+			_gii_xev_trans(&xev.xkey, &releasecache.key,
+				       &priv->compose_status, NULL, NULL);
+			if (releasecache.key.label < 0x60 &&
+			    priv->symstat[releasecache.key.label] != 0) {
+				releasecache.key.sym
+				      = priv->symstat[releasecache.key.label];
+				priv->symstat[releasecache.key.label] = 0;
+			}
 			havecached = 1;
 			releasetime = xev.xkey.time;
+
 			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyRelease\n");
 			break;
 
@@ -226,6 +252,10 @@ static int GII_x_close(gii_input *inp)
 {
 	x_priv  *priv = X_PRIV(inp);
 	
+	if (priv->xim) {
+		XDestroyIC(priv->xic);
+		XCloseIM(priv->xim);
+	}
 	XDestroyWindow(priv->disp, priv->win);
 	XCloseDisplay(priv->disp);
 	free(priv);
@@ -365,11 +395,15 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		XCloseDisplay(disp);
 		return GGI_ENOMEM;
 	}
-	
-	priv->fd = ConnectionNumber(disp);
+
 	priv->disp = disp;
-	priv->win = win;
-	
+	priv->win  = win;
+	priv->xim = NULL;
+	priv->xic = NULL;
+	priv->oldcode = 0;
+	priv->compose_status = (XComposeStatus) { NULL, 0 };
+	memset(priv->symstat, 0, sizeof(priv->symstat));
+
 	{
 		Window dummywin;
 		unsigned int w, h;
@@ -384,8 +418,23 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		center_pointer(priv);
 	}
 
+	priv->xim = XOpenIM(priv->disp, NULL, NULL, NULL);
+	if (priv->xim) {
+		priv->xic = XCreateIC(priv->xim, XNInputStyle,
+				      XIMPreeditNothing | XIMStatusNothing,
+				      XNClientWindow, priv->win,
+				      XNFocusWindow, priv->win,
+				      NULL);
+		if (!priv->xic) {
+			XCloseIM(priv->xim);
+			priv->xim = NULL;
+		}
+	} else {
+		priv->xic = NULL;
+	}
+
 	inp->priv = priv;
-	
+
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_x_eventpoll;
 	inp->GIIclose = GII_x_close;
@@ -393,8 +442,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->targetcan = emKey | emPointer;
 	inp->curreventmask = emKey | emPointer;
 
-	inp->maxfd = priv->fd + 1;
-	FD_SET(priv->fd, &inp->fdset);
+	inp->maxfd = ConnectionNumber(disp) + 1;
+	FD_SET(ConnectionNumber(disp), &inp->fdset);
 
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);

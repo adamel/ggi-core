@@ -3,7 +3,7 @@
 
    Xwin inputlib - use an existing X window as a LibGII input source
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,9 +37,14 @@
 #define RELPTR_NUMKEYS  3
 
 typedef struct {
-	Display *disp;
-	Window   win;
-	Cursor   cursor;
+	Display	       *disp;
+	Window		win;
+	XComposeStatus	compose_status;
+	XIM		xim;
+	XIC		xic;
+	Cursor		cursor;
+	unsigned int    oldcode;
+	uint32		symstat[0x60];
 	int      width, height;
 	int      oldx, oldy;
 	int	 alwaysrel;
@@ -120,6 +125,24 @@ static inline void update_winparam(xwin_priv *priv)
 		priv->oldx = w/2;
 		priv->oldy = h/2;
 	}
+	if (priv->xim) {
+		XDestroyIC(priv->xic);
+		XCloseIM(priv->xim);
+	}
+	priv->xim = XOpenIM(priv->disp, NULL, NULL, NULL);
+	if (priv->xim) {
+		priv->xic = XCreateIC(priv->xim, XNInputStyle,
+				      XIMPreeditNothing | XIMStatusNothing,
+				      XNClientWindow, priv->win,
+				      XNFocusWindow, priv->win,
+				      NULL);
+		if (!priv->xic) {
+			XCloseIM(priv->xim);
+			priv->xim = NULL;
+		}
+	} else {
+		priv->xic = NULL;
+	}
 }
 
 static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
@@ -140,10 +163,18 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 	while (n) {
 		XEvent xev;
 		gii_event giiev;
+		unsigned int keycode;
 		
 		n--;
 
 		XNextEvent(priv->disp, &xev);
+		keycode = xev.xkey.keycode;
+
+		if (XFilterEvent(&xev, None)) {
+			priv->oldcode = keycode;
+			if (xev.xkey.keycode == 0) continue;
+		}
+
 		_giiEventBlank(&giiev, sizeof(gii_event));
 
 		switch(xev.type) {
@@ -151,7 +182,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			giiev.any.size = sizeof(gii_key_event);
 			giiev.any.type = evKeyPress;
 			giiev.any.origin = inp->origin;
-			giiev.key.button = xev.xkey.keycode - 8;
+			giiev.key.button = keycode - 8;
 
 			if (havecached &&
 			    releasecache.key.button == giiev.key.button) {
@@ -167,7 +198,12 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			} else {
 				rc |= emKeyPress;
 			}
-			_gii_xev_trans(&xev.xkey, &giiev.key);
+			_gii_xev_trans(&xev.xkey, &giiev.key,
+				       &priv->compose_status, priv->xic,
+				       &priv->oldcode);
+			if (giiev.key.label < 0x60) {
+				priv->symstat[giiev.key.label] = giiev.key.sym;
+			}
 
 			if (!priv->alwaysrel) {
 				uint32 relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
@@ -190,11 +226,19 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 				rc |= emKeyRelease;
 			}
 			_giiEventBlank(&releasecache, sizeof(gii_key_event));
-			releasecache.any.origin = inp->origin;
-			releasecache.any.type = evKeyRelease;
 			releasecache.any.size = sizeof(gii_key_event);
-			_gii_xev_trans(&xev.xkey, &releasecache.key);
-			releasecache.key.button = xev.xkey.keycode - 8;
+			releasecache.any.type = evKeyRelease;
+			releasecache.any.origin = inp->origin;
+			releasecache.key.button = keycode - 8;
+
+			_gii_xev_trans(&xev.xkey, &releasecache.key,
+				       &priv->compose_status, NULL, NULL);
+			if (releasecache.key.label < 0x60 &&
+			    priv->symstat[releasecache.key.label] != 0) {
+				releasecache.key.sym
+				      = priv->symstat[releasecache.key.label];
+				priv->symstat[releasecache.key.label] = 0;
+			}
 
 			havecached = 1;
 			releasetime = xev.xkey.time;
@@ -330,6 +374,11 @@ static int GII_xwin_close(gii_input *inp)
 	xwin_priv  *priv = XWIN_PRIV(inp);
 	
 	if (priv->cursor != None) XFreeCursor(priv->disp, priv->cursor);
+
+	if (priv->xim) {
+		XDestroyIC(priv->xic);
+		XCloseIM(priv->xim);
+	}
 	
 	free(priv);
 	
@@ -447,7 +496,12 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	
 	priv->disp = xwinarg->disp;
-	priv->win = xwinarg->win;
+	priv->win  = xwinarg->win;
+	priv->compose_status = (XComposeStatus) { NULL, 0 };
+	priv->xim = NULL;
+	priv->xic = NULL;
+	priv->oldcode = 0;
+	memset(priv->symstat, 0, sizeof(priv->symstat));
 
 	priv->alwaysrel = xwinarg->ptralwaysrel;
 	priv->relptr = 0;

@@ -3,7 +3,7 @@
 
    X to GII event conversion - API
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -26,8 +26,11 @@
 */
 
 #include <X11/Xlib.h>
+#include <X11/Xutil.h>
 #include <ggi/internal/gii.h>
 
-int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev);
+int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
+		   XComposeStatus *compose_status, XIC xic,
+		   unsigned int *oldcode);
 
 uint32 _gii_xev_buttontrans(unsigned int button);

@@ -1,3 +1,16 @@
+1999-03-11 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/gii.c:
+	Added _giiPeekEvent() and _giiDeleteEvent().
+	Removed _giiPushBackEvent().
+	Small optimization in _giiGetEvent().
+
+	* include/ggi/keyboard.h:
+	Added dead keys.
+
+	* input/x/*, input/xwin/input.c:
+	Added support for dead keys.
+
 1999-03-11 Andreas Beck [becka@ggi-project.org]
 
 	* filter/mouse/filter.c:
