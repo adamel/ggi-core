@@ -143,6 +143,7 @@ static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 	/* change in button state ? */
 
 	for (i=0; i < 6; i++)
+
 	if (changed_buttons & (1 << i)) {
 
 		int state = (buttons & (1 << i));
@@ -156,7 +157,7 @@ static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 		ev.key.effect = 0;
 		ev.key.sym    = GIIK_VOID;
 		ev.key.label  = GIIK_VOID;
-		ev.key.button = i;
+		ev.key.button = 1 + i;
 
 		_giiEvQueueAdd(inp, &ev);
 
