@@ -3,7 +3,6 @@
 #
 # suggest_name			library_name			      versions
 # ------------			-------------------------------	      --------
-input-joystick			input/joystick.@DLLEXT@
 input-stdin			input/stdin.@DLLEXT@
 input-pcjoy			input/pcjoy.@DLLEXT@
 input-null			input/null.@DLLEXT@
