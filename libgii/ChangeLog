@@ -1,5 +1,8 @@
 1999-03-05 Marcus Sundberg [marcus@ggi-project.org]
 
+	* demos/mhub.1:
+	Added info about how to select the "default device".
+
 	* input/fdselect/input.c:
 	Some minor cleanups.
 
