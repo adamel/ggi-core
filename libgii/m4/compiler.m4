@@ -46,7 +46,7 @@ AC_DEFUN([GGI_CHECK_IMPLICIT_DECLARATIONS],
 [
 
 dnl First check, if we _have_ -Werror-implicit-function-declaration
-AC_CC_CHECK4_OPTION([Werror-implicit-function-declaration], 0)
+GGI_CC_CHECK4_OPTION([Werror-implicit-function-declaration], 0)
 
 if test "$cc_has_werror_implicit_function_declaration" = "yes"; then
 
