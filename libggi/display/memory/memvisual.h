@@ -22,16 +22,12 @@
 ***************************************************************************
 */
 
-#if defined(__CYGWIN32__) || defined (_AIX) || defined(__MINGW32__)
-#define NO_SHM
-#endif
+#include <ggi/internal/ggi-dl.h>
 
-#ifndef NO_SHM
-#include <sys/ipc.h>
+#ifdef HAVE_SYS_SHM_H
+#define HAVE_SHM
 #include <sys/shm.h>
 #endif
-
-#include <ggi/internal/ggi-dl.h>
 
 enum memtype { 
 	MT_MALLOC, 		/* No parameters  : memory is malloced */
@@ -43,7 +39,7 @@ enum memtype {
 struct memhooks { 
 	enum memtype memtype;
 	void *memptr;
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 	int	shmid;
 #endif
 };

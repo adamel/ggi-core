@@ -43,7 +43,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	if (args && *args)	/* We have parameters. Analyze them. */
 	{
 		DPRINT("display-memory has args.\n");
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 		if (strncmp(args,"shmid:",6)==0)
 		{
 			sscanf(args+6,"%i",&(MEMLIB_PRIV(vis)->shmid));
@@ -78,8 +78,11 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		else
 #endif
 		{
-			sscanf(args,"%p",&(MEMLIB_PRIV(vis)->memptr));
-			if (MEMLIB_PRIV(vis)->memptr) 
+			/* Hack to work around a bug in gcc 2.8.1 */
+			void *tmpptr = MEMLIB_PRIV(vis)->memptr;
+			sscanf(args,"%p",&tmpptr);
+			MEMLIB_PRIV(vis)->memptr = tmpptr;
+			if (MEMLIB_PRIV(vis)->memptr)
 				MEMLIB_PRIV(vis)->memtype=MT_EXTERN;
 		}
 	}
@@ -97,15 +100,18 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	GGIresetmode(vis);
 
-	switch(MEMLIB_PRIV(vis)->memtype)
-	{
-	  case MT_MALLOC:
-	  case MT_EXTERN:	/* Nothing to be done. */
+	switch(MEMLIB_PRIV(vis)->memtype) {
+	case MT_MALLOC:
+	case MT_EXTERN:	/* Nothing to be done. */
 	  	break;
-	  case MT_SHMKEYFILE: /* FIXME ? Should we RMID the area ? */
-	  case MT_SHMID: 
+#ifdef HAVE_SHM		
+	case MT_SHMKEYFILE: /* FIXME ? Should we RMID the area ? */
+	case MT_SHMID: 
 	  	shmdt(MEMLIB_PRIV(vis)->memptr);
 	  	break;
+#endif	
+	default:
+		break;
 	}
 
 	free(LIBGGI_PRIVATE(vis));

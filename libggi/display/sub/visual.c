@@ -22,7 +22,6 @@
 ***************************************************************************
 */
 
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -45,7 +44,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_GC(vis)=_ggi_malloc(sizeof(ggi_gc));
 
 	subinfo->parent=NULL;
-	sscanf(args,"%p",&subinfo->parent);
+	/* Hack to work around a bug in gcc 2.8.1 */
+	{
+		void *tmpptr = subinfo->parent;
+		sscanf(args,"%p",&tmpptr);
+		subinfo->parent = tmpptr;
+	}
 	subinfo->position.x=subinfo->position.y=0;
 	subinfo->botright.x=subinfo->botright.y=0;
 
