@@ -511,6 +511,10 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 		return NULL;
 	}	/* if */
 
+	if (toshare->storage_share & GA_SHARE_FORCEDONTSHARE) {
+		return NULL;
+	}	/* if */
+
 	/* Note: You can't use ggiGAHandle() here */
 
 	/* Note: the "handle" -resource is in reqlist, but not in reslist
@@ -520,6 +524,11 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 
 	/* Init... */
 	res_current = reslist;
+
+	state_unmask |= GA_STATE_NORESET;
+	state_unmask |= GA_STATE_NOCHANGE;
+	state_unmask |= GA_STATE_MODIFIED;
+	state_unmask |= GA_STATE_SEEABOVE;
 
 	storage_unmask |= GA_STORAGE_READONLY;
 	storage_unmask |= GA_STORAGE_TRANSFER;
@@ -611,6 +620,7 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 
 	LIB_ASSERT(ggiGAIsShareable(shareable));
 	LIB_ASSERT(ggiGAIsShareable(toshare));
+	LIB_ASSERT(!(toshare->storage_share & GA_SHARE_FORCEDONTSHARE));
 
 	/* We have to take care of some flags and other
 	 * property stuff like the storage_ok -flag, we
