@@ -684,6 +684,12 @@ enum ggiGA_resource_state ggiGASetState(ggiGA_resource_handle handle,
 }	/* ggiGASetState */
 
 
+unsigned int ggiGAGetCoordBase(ggiGA_resource_handle handle)
+{
+	return handle->cb;
+}	/* ggiGAGetCoordBase */
+
+
 enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
 {
 	return (handle->storage_ok & GA_STORAGE_RESPONSE_MASK);

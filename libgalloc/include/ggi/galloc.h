@@ -310,6 +310,9 @@ enum ggiGA_resource_state ggiGASetState (ggiGA_resource_handle handle,
 #define ggiGARemoveStateFlag(handle, flag)	\
 	ggiGASetState(handle, ggiGAGetState(handle) & ~(flag))
 
+unsigned int ggiGAGetCoordBase(ggiGA_resource_handle handle);
+
+
 enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
 enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle);
 enum ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
