@@ -25,6 +25,7 @@
 
 #include "mansync.h"
 
+#include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <signal.h>
@@ -222,11 +223,12 @@ int _GGI_mansync_deinit(ggi_visual *vis)
 			i++;
 
 			if(--_GGI_mansync_state.nrvisuals) {
-				memcpy(_GGI_mansync_state.visuals+i-1,
+				memmove(_GGI_mansync_state.visuals+i-1,
 					_GGI_mansync_state.visuals+i,
 					sizeof(ggi_visual*) * (nrvisuals-i));
 
-				realloc(_GGI_mansync_state.visuals,
+				_GGI_mansync_state.visuals = realloc(
+					_GGI_mansync_state.visuals,
 					sizeof(ggi_visual*) * (nrvisuals-1));
 			} else {
 				free(_GGI_mansync_state.visuals);

@@ -46,18 +46,18 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	aainfo->lock=0;
 	aainfo->context=0;
-	aahook->lx=0;
-	aahook->ly=0;
-	aahook->lb=0;
-	aahook->lastkey=0;
-	aahook->lastkeyticks=0;
+	aainfo->lx=0;
+	aainfo->ly=0;
+	aainfo->lb=0;
+	aainfo->lastkey=0;
+	aainfo->lastkeyticks=0;
 	
 	/* Get options from environment variable AAOPTS */
 	if(!aa_parseoptions(NULL, NULL, NULL, NULL))
 		fprintf(stderr, "display-aa: warning: parsing AAOPTS failed\n");
 
 
-	if(!_ggiAddDL(vis, "helper-mansync", (char*) aainfo->opmansync, GGI_DLTYPE_GLOBAL)) {
+	if(!_ggiAddDL(vis, "helper-mansync", (char*) aainfo->opmansync, 0)) {
 		fprintf(stderr, "display-aa: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}

@@ -109,7 +109,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	DPRINT("X-lib has screen.\n");
 	DPRINT("X-lib fully up.\n");
 
-	if(!_ggiAddDL(vis, "helper-mansync", (char*) xinfo->opmansync, GGI_DLTYPE_GLOBAL)) {
+	if(!_ggiAddDL(vis, "helper-mansync", (char*) xinfo->opmansync, 0)) {
 		fprintf(stderr, "display-X: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
