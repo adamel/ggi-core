@@ -44,7 +44,7 @@
 #define FB_KLUDGE_FONTX  8
 #define FB_KLUDGE_FONTY  16
 #define FB_KLUDGE_TEXTMODE  13
-
+#define TIMINGFILE "/etc/fb.modes"
 
 static void _GGI_free_dbs(ggi_visual *vis) 
 {
@@ -113,6 +113,86 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
+static int get_timing(const char *file,struct fb_var_screeninfo *var)
+{
+	FILE *infile;
+	char buffer[1024],*bufp;
+	struct timing {
+		uint32 xres;			/* visible resolution		*/
+		uint32 yres;
+		uint32 xres_virtual;		/* virtual resolution		*/
+		uint32 yres_virtual;
+		uint32 bits_per_pixel;		/* guess what			*/
+
+		uint32 pixclock;		/* pixel clock in ps (pico seconds) */
+		uint32 left_margin;		/* time from sync to picture	*/
+		uint32 right_margin;		/* time from picture to sync	*/
+		uint32 upper_margin;		/* time from sync to picture	*/
+		uint32 lower_margin;
+		uint32 hsync_len;		/* length of horizontal sync	*/
+		uint32 vsync_len;		/* length of vertical sync	*/
+	} timing;
+
+	/* open the fb.modes file 
+	 */
+	if (NULL==(infile=fopen(file,"r"))) 
+		return GGI_ENOFILE;
+	
+	/* Scan for the wanted mode.
+	 */
+	while(!feof(infile)) {
+
+		/* EOF ? */
+		if (NULL==fgets(buffer,sizeof(buffer),infile)) 
+			break;
+
+		/* Kill comments */
+		if (strchr(buffer,'#')) *strchr(buffer,'#')='\0';
+
+		/* Skip whitespace */
+		bufp=buffer;
+		while(*bufp==' '||*bufp=='\t'||*bufp=='\n') 
+			bufp++;
+
+		/* parse keywords 
+		 */
+		if (0==strncmp(bufp,"mode",4)) {
+			memset(&timing,0,sizeof(timing));
+		} else if (0==strncmp(bufp,"geometry",8)) {
+			sscanf(bufp+8," %d %d %d %d %d",
+				&timing.xres        ,&timing.yres,
+				&timing.xres_virtual,&timing.yres_virtual,
+				&timing.bits_per_pixel);
+		} else if (0==strncmp(bufp,"timings",7)) {
+			sscanf(bufp+7," %d %d %d %d %d %d %d",
+				&timing.pixclock    ,
+				/* Apparently the documentation for fb.modes is wrong here ! 
+				   It says <right> <left> <upper> <lower> <hs> <vs> */
+				&timing.left_margin,&timing.right_margin,
+				&timing.upper_margin,&timing.lower_margin,
+				&timing.hsync_len   ,&timing.vsync_len);
+		} else if (0==strncmp(bufp,"endmode",7)) {
+			if (timing.pixclock &&	/* Have a valid timings entry ? */
+			    timing.xres          ==var->xres &&
+			    timing.yres          ==var->yres &&
+			    timing.bits_per_pixel==var->bits_per_pixel) {
+				if (timing.xres_virtual!=var->xres_virtual ||
+				    timing.yres_virtual!=var->yres_virtual ) {
+					GGIDPRINT_MODE("display-fbdev: virtual doesn't match for timing. Hope this doesn't matter.\n");
+				}
+				var->pixclock    =timing.pixclock;
+				var->right_margin=timing.right_margin;
+				var->left_margin =timing.left_margin;
+				var->upper_margin=timing.upper_margin;
+				var->lower_margin=timing.lower_margin;
+				var->hsync_len   =timing.hsync_len;
+				var->vsync_len   =timing.vsync_len;
+				return 0;
+			}
+		}
+	}
+	return GGI_ENOTFOUND;	
+}
 
 static int do_change_mode(ggi_visual *vis)
 {
@@ -158,6 +238,12 @@ static int do_change_mode(ggi_visual *vis)
 		var.accel_flags = 0;
 	}
 
+
+	/* Try to get the timing from the standard database */
+	if (get_timing(TIMINGFILE,&var)) {
+		GGIDPRINT_MODE("display-fbdev: cannot get timing from "TIMINGFILE". Just hoping it works.\n");
+	}
+	
 	/* tell framebuffer to change mode */
 	if (ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &var) < 0) {
 		perror("display-fbdev: FBIOPUT_VSCREENINFO");

@@ -1,3 +1,10 @@
+1999-04-08 Andreas Beck [becka@ggi-project.org]
+
+	* display/fbdev/mode.c:
+	Added parsing of /etc/fb.modes to allow for nice mode-switching
+	with "dumb" fbcon devices that do not autocalc their modes like
+	kgicon does.
+
 1999-04-01 Steve Cheng [steve@ggi-project.org]
 
 	* doc/man/ggiResourceAcquire.3ggi, doc/man/ggiSetColorfulPalette, doc/docbook/libggi-api.sgml, doc/man/ggiResourceMustAcquire.3ggi, doc/man/Makefile.am
