@@ -42,7 +42,7 @@ void testpattern(ggi_visual_t vis)
 
 	int xleft;
 	int xright;
-	int reddish, bluish, greenish, grey;
+	ggi_pixel reddish, bluish, greenish, grey;
 	int x, c;
 
 	char s[255];

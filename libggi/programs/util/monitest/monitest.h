@@ -22,3 +22,9 @@ extern ggi_pixel white, black, red, green, blue, yellow, magenta, cyan;
 
 /* Returns non-zero when the user requested 'break' */
 int waitabit(ggi_visual_t vis);
+
+
+void testpattern(ggi_visual_t vis);
+void resolution(ggi_visual_t vis);
+void flatpanel(ggi_visual_t vis);
+

@@ -16,6 +16,7 @@
 */
 
 #include <ggi/ggi.h>
+#include "drawlib.h"
 
 #define ASSERT(x) do {}while (0)
 
