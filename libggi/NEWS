@@ -3,6 +3,7 @@ NEWS - list of user-visible changes between releases of LibGGI
 New in 2.0beta2: 1999-04-01;
 * Portability fixes for non-Linux platforms.
 * Lots of bugfixes.
+* Documentaion updates.
 * Optimizations of the linear-* drawing libraries - now software drawing,
   ggiCrossBlit() and ggiPutBox() is much faster.
 * Linux VT-switching now works with pthreads.
@@ -10,7 +11,6 @@ New in 2.0beta2: 1999-04-01;
   targets to open a new VT instead of running on the current one.
 * API for requesting Linux-console based targets not to halt when switching
   to another VT.
-* Documentaion updates.
 * New API functions ggiSetColorfulPalette(), ggiFlushRegion(),
   ggiResourceAcquire(), ggiResourceRelease(), ggiResourceMustAcquire(),
   ggiResourceFastAcquire(), ggiResourceFastRelease(), ggiEventsQueued(),
