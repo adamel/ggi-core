@@ -52,3 +52,5 @@ int _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port);
 int _gii_tcp_listen(gii_tcp_priv *priv, int port);
 
 int _gii_tcp_accept(gii_tcp_priv *priv);
+
+int _gii_tcp_close(int fd);
