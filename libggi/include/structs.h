@@ -81,6 +81,7 @@ typedef struct {
 typedef struct {
 	int			num;
 	ggi_directbuffer	**bufs;
+	int			first_targetbuf, last_targetbuf;
 } ggi_db_list;
 
 /* Increment the version number every time you add 
