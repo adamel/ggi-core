@@ -1,3 +1,26 @@
+1999-09-07 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Added John Fortin's initial (cleaned up by me - hope I didn't break
+	anything) DirectX target. For now it is	only enabled by
+	--enable-directx
+
+	* display/Makefile.am:
+	Added directx to EXTRA_SUBDIRS.
+
+	* display/directx:
+	New directory.
+
+	* display/directx/*, include/ggi/display/directx.h:
+	Added John Fortin's [fortinj@ibm.net] initial (cleaned up by me - hope
+	I didn't break anything) DirectX target.
+
+	* include/ggi/display/Makefile.am:
+	Added directx.h to ggiinclude_HEADERS.
+
+	* programs/demos/cube3d.c:
+	No C++ comments in GGI.
+
 1999-09-05 Marcus Sundberg [marcus@ggi-project.org]
 
 	* README:
