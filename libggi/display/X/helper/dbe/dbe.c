@@ -33,6 +33,18 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
+	ggi_x_priv *priv = GGIX_PRIV(vis);
+	int major_version, minor_version;
+	Status rc;
+
+	/* Check if DBE is present before initialising */
+	rc = XdbeQueryExtension(priv->disp, &major_version, &minor_version);
+	if (rc != True) return GGI_ENOFUNC;
+
+	GGIDPRINT_LIBS("X: DOUBLE-BUFFER: DBE version %i.%i\n",
+			major_version, minor_version);
+
+
 	*dlret = 0;
 	return GGI_OK;
 }
