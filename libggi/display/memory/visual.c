@@ -24,10 +24,9 @@
 */
 
 #include <stdlib.h>
+#include <string.h>
 
-#include "ggi-dl.h"
-
-extern int GGIresetmode(ggi_visual *vis);
+#include "memvisual.h"
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
@@ -37,6 +36,49 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	DPRINT("display-memory coming up.\n");
 	
+	/* Allocate descriptor for screen memory */
+	LIBGGI_PRIVATE(vis)=malloc(sizeof(struct memhooks));
+	MEMLIB_PRIV(vis)->memtype=MT_MALLOC;	/* Default to mallocing. */
+
+	if (args && *args)	/* We have parameters. Analyze them. */
+	{
+		DPRINT("display-memory has args.\n");
+#ifndef NO_SHM
+		if (strncmp(args,"shmid:",6)==0)
+		{
+			sscanf(args+6,"%i",&(MEMLIB_PRIV(vis)->shmid));
+			DPRINT("display-memory has shmid-arg:%d.\n",
+				MEMLIB_PRIV(vis)->shmid);
+			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
+			DPRINT("display-memory: shmat at %p.\n",
+				MEMLIB_PRIV(vis)->memptr);
+			if (MEMLIB_PRIV(vis)->memptr!=-1) 
+				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
+		}
+		else if (strncmp(args,"keyfile:",8)==0)
+		{
+			DPRINT("display-memory has keyfile-arg:%c:%s. FIXME ! NOT IMPLEMENTED !\n",
+				args[8],args+10);
+#if 0
+			sscanf(args+6,"%i",&(MEMLIB_PRIV(vis)->shmid);
+			DPRINT("display-memory has shmid-arg:%d.\n",
+				MEMLIB_PRIV(vis)->shmid);
+			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
+			DPRINT("display-memory: shmat at %p.\n",
+				MEMLIB_PRIV(vis)->memptr);
+			if (MEMLIB_PRIV(vis)->memptr) 
+				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
+#endif
+		}
+		else
+#endif
+		{
+			sscanf(args,"%p",&(MEMLIB_PRIV(vis)->memptr));
+			if (MEMLIB_PRIV(vis)->memptr) 
+				MEMLIB_PRIV(vis)->memtype=MT_EXTERN;
+		}
+	}
+
 	vis->opdisplay->getmode=GGIgetmode;
 	vis->opdisplay->setmode=GGIsetmode;
 	vis->opdisplay->getapi=GGIgetapi;
@@ -50,6 +92,19 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	GGIresetmode(vis);
 
+	switch(MEMLIB_PRIV(vis)->memtype)
+	{
+	  case MT_MALLOC:
+	  case MT_EXTERN:	/* Nothing to be done. */
+	  	break;
+	  case MT_SHMID: 
+	  	shmdt(MEMLIB_PRIV(vis)->memptr);
+	  	break;
+	  case MT_SHMKEYFILE: /* FIXME !*/
+	  	break;
+	}
+
+	free(LIBGGI_PRIVATE(vis));
 	free(LIBGGI_GC(vis));
 
 	return 0;

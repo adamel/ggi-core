@@ -32,7 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "ggi-dl.h"
+#include "memvisual.h"
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/ggi-auto.inc"
@@ -43,7 +43,8 @@ static void _GGIfreedbs(ggi_visual *vis)
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
-		free(LIBGGI_APPBUFS(vis)[i]->write);
+		if (MEMLIB_PRIV(vis)->memtype==MT_MALLOC)
+			free(LIBGGI_APPBUFS(vis)[i]->write);
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
@@ -59,7 +60,10 @@ static int _GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 
 	_GGIfreedbs(vis);
 
-	fbaddr = _ggi_malloc(LIBGGI_FB_SIZE(mode));
+	if (MEMLIB_PRIV(vis)->memtype==MT_MALLOC)
+		fbaddr = _ggi_malloc(LIBGGI_FB_SIZE(mode));
+	else
+		fbaddr = MEMLIB_PRIV(vis)->memptr;
 
 	setup_pixfmt(LIBGGI_PIXFMT(vis), mode->graphtype);
 

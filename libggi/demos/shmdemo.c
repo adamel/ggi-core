@@ -1,0 +1,341 @@
+/*
+ * shmdemo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ *
+ * This is a demonstration of LibGGI's functions and can be used as a 
+ * reference programming example.
+ *
+ * Permission is granted to use this source as a reference for your own
+ * applications. 
+ *
+ */
+
+/* Include the necessary headers used for e.g. error-reporting.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+/* Include the LibGGI declarations.
+ */
+#include <ggi/ggi.h>
+
+/* We do shm here !
+ */
+#include <sys/ipc.h>
+#include <sys/shm.h>
+                     
+/* In case we were called with wrong parameters, give an explanation.
+ */
+void usage(const char *prog)
+{
+	fprintf(stderr, "Usage:\n\n"
+		        "%s [<xsize>x<ysize>[#<virtx>x<virty>]"
+			"['['<bpp>']']\n\n"
+		       "Example: %s 320x200[8]\n"
+		"For textmode, try %s 80x25T\n",prog,prog,prog);
+	exit(1);
+}
+
+static void Setup_Palette(ggi_visual_t vis,ggi_color *palette)
+{
+	ggi_mode mode;
+
+	int depth, numcols;
+
+	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+	ggi_color white  = { 0xffff, 0xffff, 0xffff };
+	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
+	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+
+
+	ggiGetMode(vis, &mode);
+
+	depth = GT_DEPTH(mode.graphtype);
+	numcols = 1 << depth;
+
+	if (depth < 3) {
+
+		palette[0] = black;
+		palette[1] = white;
+		palette[2] = blue;
+		palette[3] = yellow;
+
+	} else {
+		int i;
+
+		int rnum = (depth+1) / 3;
+		int gnum = (depth+2) / 3;
+		int bnum = (depth)   / 3;
+
+		int rmask = (1 << rnum) - 1;
+		int gmask = (1 << gnum) - 1;
+		int bmask = (1 << bnum) - 1;
+
+		for (i=0; i < numcols; i++) {
+
+			int j=i, r, g, b;
+			
+			b = j & bmask;  j >>= bnum;
+			g = j & gmask;  j >>= gnum;
+			r = j & rmask;
+
+			palette[i].r = r * 0xffff / rmask;
+			palette[i].g = g * 0xffff / gmask;
+			palette[i].b = b * 0xffff / bmask;
+		}
+        }
+
+        ggiSetPalette(vis, 0, numcols, palette);
+}
+
+
+/* The main routine.
+ * It will set up a graphics mode as requested on the commandline and 
+ * do an extensive test using about all graphics primitives LibGGI
+ * knows.
+ */
+int main(int argc, char **argv)
+{
+	/* First we define a bunch of variables we will access throughout the
+	 * main() function. Most of them are pretty meaningless loop-counters
+	 * and helper-variables.
+	 */
+
+	const char *prog;	/* Make an alias for the program name */
+	
+	/* This is an enum holding the requested type of graphics mode.
+	 * See the mode setting code below for details.
+	 */
+	 
+	ggi_graphtype type;
+
+	/* This holds the palette we will soon set for GT_8BIT type
+	 * graphics modes
+	 */
+	 
+	ggi_color pal[256];
+
+	/* The depth is used for chosing a graphics type.  it is mapped
+	 * to the right GT_* by a switch-statement.
+	 */
+	 
+	int depth=0;
+
+	/* These holde the visible screen size (sx,sy) and
+	 * the virtual size (vx,vy). On most targets you can 
+	 * request a certain larger area on which the visible
+	 * area can be placed.
+	 */
+
+	int sx,sy,vx,vy;
+	
+	/* Pretty meaningless helpers used everywhere. */
+
+	int err;
+	char text[128];
+
+ 	ggi_visual_t vis,memvis,memvis2;
+ 	
+ 	int shmid;
+
+	/* This is a struct containing visual and virtual screen size as
+	 * well as the bpp/textmode information 
+	 */
+
+	ggi_mode mode = { /* This will cause the default mode to be set */
+		1,                      /* 1 frame [???] */
+		{GGI_AUTO,GGI_AUTO},    /* Default size */
+		{GGI_AUTO,GGI_AUTO},    /* Virtual */
+		{0,0},                  /* size in mm don't care */
+		GT_AUTO,               /* Mode */
+		{GGI_AUTO,GGI_AUTO}     /* Font size */
+	};
+
+	/* Get the arguments from the command line. 
+	 * Set defaults for optional arguments.
+	 */
+
+	prog=*argv; argv++; argc--;
+	if (strrchr(prog, '/') != NULL) prog=strrchr(prog, '/')+1;
+
+	if ((argc > 0) &&
+	    ((strcmp(*argv, "-h")==0) || 
+	     (strcmp(*argv, "--help")==0))) {
+
+		usage(prog);	/* This is not an allowed call format. */
+		return 1;	/* Tell the user how to call and fail. */
+	}
+
+	if (argc > 1) {
+		usage(prog);	/* This is not an allowed call format. */
+		return 1;	/* Tell the user how to call and fail. */
+	}
+	
+	/* Set up the random number generator. */
+	srandom(time(NULL));
+
+	shmid=shmget(ftok("/dev/null",'G'), 1024*1024, IPC_CREAT|0666);
+	printf("shmid=%d\n",shmid);	                     
+
+	/* Initialize the GGI library. This must be called before any other 
+	 * GGI function. Otherwise behaviour is undefined.
+	 */
+	if (ggiInit() != 0) {
+		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+			prog);
+		exit(1);
+	}
+
+	/* Open the default visual. This is automatically selected depending
+	 * on the calling environment (Linux console, X, ...). You can 
+	 * explicitly set this in the LIBGGI_DISPLAY environment variable.
+	 */
+	if ((vis=ggiOpen(NULL)) == NULL) {
+		fprintf(stderr,
+			"%s: unable to open default visual, exiting.\n",
+			prog);
+		ggiExit();
+		exit(1);
+	}
+
+	if (argc == 1) { /* A mode-string was given - so we parse it */
+		if (ggiParseMode(*argv, &mode) != 0) {
+			/* Error parsing mode */
+			fprintf(stderr,
+				"Error parsing mode: %s\n"
+				"Valid modes are:\n"
+"  X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames (T) [bpp] + XOFF + YOFF\n"
+"  X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames [graphtype] + XOFF + YOFF\n\n"
+"  Everything (!) can be omitted, all ommitted values default to GGI_AUTO,\n"
+"  with the exception of a textmode with unspecified size which defaults\n"
+"  to TEXT16.\n  Whitespace is ignored.\n"
+				, *argv);
+			exit(1);
+		}
+		/* mode now holds the requested visible 
+		 * and virtual size of the screen.
+		 */
+	}
+
+	/* that's what we try. See what we get ... */
+	printf("Trying mode ");
+	ggiPrintMode(&mode);
+	printf("\n");
+
+	/* Is the mode possible ? If not, a better one will be
+	 * suggested. 
+	 */
+
+	ggiCheckMode(vis,&mode);
+
+	printf("Suggested mode ");
+	ggiPrintMode(&mode);
+	printf("\n");
+
+	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
+	
+	/* Check if there were errors. Almost all LibGGI functions
+	 * return 0 on success and an error code otherwise. No messing
+	 * with errno, as this is not thread- friendly. The functions
+	 * that are supposed to return a pointer normally return NULL on
+	 * error.
+	 */
+
+	if (err) {
+		fprintf(stderr,"Can't set mode\n");
+		ggiClose(vis);
+		ggiExit();
+		return 2;
+	}
+
+
+	/* Now we read back the set mode, as it might have been
+	 * autoselected or changed.
+	 */
+
+	type=mode.graphtype;
+	vx=mode.virt.x;    vy=mode.virt.y;
+	sx=mode.visible.x; sy=mode.visible.y;
+	depth=GT_DEPTH(mode.graphtype);
+
+	/* Set a colorful palette for the tests.
+	 */
+	 
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		Setup_Palette(vis,pal);
+	}
+	
+
+	/* Open a "memory-visual" which is simply a simulated display
+	 * in memory. You can draw on it as you would on a screen.
+	 * Nifty for preparing things in the background.
+	 */
+	sprintf(text,"display-memory:shmid:%d",shmid);
+
+	if ((memvis=ggiOpen(text, NULL)) == NULL) {
+		ggiPanic("Ouch - can't open the shmem target !");
+	}
+
+	/* Set it to the same mode as the main visual */
+	err=ggiSetMode(memvis,&mode);
+		
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		Setup_Palette(memvis,pal);
+	}
+
+	/* Check for errors */
+	if (err) ggiPanic("Ouch - can't setmode on shmem target !");
+
+	printf("about to fork() - shmid=%d\n",shmid);
+	if (fork())
+	{
+		while(1)
+		{
+			ggiCrossBlit(memvis,0,0,vx,vy,vis,0,0);
+			ggiFlush(vis);
+		}
+	} else {
+#if 1
+		/* Open the same "memory-visual" again. */
+		sprintf(text,"display-memory:shmid:%d",shmid);
+		setenv("GGI_DISPLAY",text,1);
+		ggiSPrintMode(text,&mode);
+		setenv("GGI_DEFMODE",text,1);
+		printf("mode: %s\n",text);
+		system("./flying_ggis");
+#else
+		/* Open the same "memory-visual" again. */
+		sprintf(text,"display-memory:shmid:%d",shmid);
+
+		if ((memvis2=ggiOpen(text, NULL)) == NULL) {
+			ggiPanic("Ouch - can't open the shmem target in child !");
+		}
+
+		/* Set it to the same mode as the main visual */
+		err=ggiSetMode(memvis2,&mode);
+		
+		if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+			Setup_Palette(memvis2,pal);
+		}
+
+		/* Check for errors */
+		if (err) ggiPanic("Ouch - can't setmode on shmem target in child !");
+
+		while(1)
+		{
+			ggiPutPixel(memvis2,rand()%vx,rand()%vy,rand());
+		}
+#endif
+	}
+
+	ggiClose(memvis);
+	ggiClose(vis);
+	
+	/* Now close down LibGGI. */
+	ggiExit();	
+
+	/* Terminate the program.*/
+	return 0;
+}

@@ -15,7 +15,7 @@ INCS=-I../include
 
 SUBDIRS = titler vr
 SHBINS = findleaks demo saver showaccel mandel dots testpattern texttest \
-stars subdemo checkmode te_demo flying_ggis rds pageflip speed
+stars subdemo checkmode te_demo flying_ggis rds pageflip speed shmdemo
 
 ifeq ($(OS),OSF1)
 starsSHBINLDLIBS=-lm
