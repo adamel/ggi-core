@@ -25,7 +25,7 @@
 
 /* FIXME: Should we adjust parent clipping for "get" calls ? */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "SubVisual.h"
 
 #define IS_SAVING_GC	ggi_pixel _foreground, _background; \

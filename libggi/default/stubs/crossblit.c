@@ -28,7 +28,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 /* Cross blitting of a rectangular area.
  */

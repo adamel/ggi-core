@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 /* FILE FORMAT

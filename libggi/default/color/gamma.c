@@ -30,7 +30,7 @@
 #include <unistd.h>
 #endif
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 #if 0  /* REDUNDANT */

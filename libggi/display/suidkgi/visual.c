@@ -29,7 +29,7 @@
 #include <signal.h>
 
 #include <ggi/ggi_commands.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "debug.h"
 
 int _suidtarget_dev_mem=-1;
@@ -185,4 +185,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 		
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

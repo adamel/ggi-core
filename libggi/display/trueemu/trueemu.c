@@ -27,7 +27,7 @@
 #include <unistd.h>
 #include <signal.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "trueemu.h"
 
 

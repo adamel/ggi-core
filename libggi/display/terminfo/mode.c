@@ -29,7 +29,7 @@
 #include <errno.h>
 
 #include "TIvisual.h"
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include "../common/pixfmt-setup.inc"
 

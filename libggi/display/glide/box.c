@@ -23,7 +23,7 @@
 */
 
 #include <stdlib.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "glidevisual.h"
 
 int

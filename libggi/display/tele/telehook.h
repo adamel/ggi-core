@@ -22,7 +22,7 @@
 
 #include "libtele.h"
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 typedef struct tele_hook

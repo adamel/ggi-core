@@ -33,7 +33,7 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include "fbdev.h"
 
@@ -190,4 +190,4 @@ int GGIflush(ggi_visual *vis)
 }
 
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

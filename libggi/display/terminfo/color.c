@@ -29,7 +29,7 @@
 #include <errno.h>
 
 #include "TIvisual.h"
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #define GGI_COLOR_COMPONENT_TYPE uint16
 

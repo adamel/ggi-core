@@ -26,7 +26,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 /*
   This is a line-clipper using the algorithm by cohen-sutherland.

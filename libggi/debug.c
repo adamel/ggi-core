@@ -36,7 +36,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-#include "debug.h"
+#include <ggi/internal/internal.h>
 
 /* Global variables */
 uint32 _ggiDebugState=0;

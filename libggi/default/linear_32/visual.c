@@ -25,7 +25,7 @@
 
 #include <stdlib.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
@@ -65,4 +65,4 @@ int GGIdlcleanup(ggi_visual *visual)
 	return 0;
 }
 		
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

@@ -29,7 +29,7 @@
 #include <signal.h>
 
 #include <kgi/kgi_commands.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 void _ignore_SIGBUS(int unused)
 { 
@@ -71,4 +71,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 		
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

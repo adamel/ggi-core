@@ -27,7 +27,7 @@
 #include <unistd.h>
 #include <signal.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "vgavisual.h"
 
 char *_GGIkeystate;
@@ -218,4 +218,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

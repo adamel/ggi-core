@@ -36,7 +36,7 @@
 #include <linux/vt.h>
 
 #include "debug.h"
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */

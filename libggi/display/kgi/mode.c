@@ -31,7 +31,7 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include <kgi/ioctl.h>
 

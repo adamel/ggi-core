@@ -25,7 +25,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #define PIXEL_RADDR(vis, x, y)  \
 	((uint32 *) LIBGGI_CURREAD(vis) + y*LIBGGI_FB_R_STRIDE(vis)/sizeof(uint32) + x)

@@ -32,7 +32,7 @@
 #include <sys/stat.h>
 #include <sys/mman.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include "filehook.h"
 

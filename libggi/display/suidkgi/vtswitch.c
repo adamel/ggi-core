@@ -38,8 +38,8 @@
 
 #include <ggi/ggi.h>
 
-#include "ggi-dl.h"
-#include "internal.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/internal.h>
 #include "debug.h"
 
 

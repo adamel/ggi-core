@@ -21,7 +21,7 @@
 
 #include <string.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 /*************************************/
 /* fill (erase) the (virtual) screen */

@@ -28,7 +28,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 extern int L1_puthline(ggi_visual *vis, int x, int y, int w, void *buffer);
 extern int L2_puthline(ggi_visual *vis, int x, int y, int w, void *buffer);
@@ -112,4 +112,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 		
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

@@ -30,7 +30,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "../common/evqueue.inc"
 
 /************************** GGI Functions ***************************/

@@ -23,7 +23,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "vgavisual.h"
 
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap) {

@@ -43,7 +43,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "../common/modelist.h"
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>

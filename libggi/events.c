@@ -23,7 +23,7 @@
 ***************************************************************************
 */
 
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 ggi_event_mask ggiEventPoll(ggi_visual *vis,ggi_event_mask mask,
 			    struct timeval *t)

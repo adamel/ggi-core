@@ -23,7 +23,7 @@
 #include <fcntl.h>
 #include <sys/mman.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include "libtele.h"
 #include "telehook.h"
@@ -125,4 +125,4 @@ int GGIflush(ggi_visual *vis)
 	return err;
 }
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

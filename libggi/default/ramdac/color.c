@@ -31,7 +31,7 @@
 #include <unistd.h>
 #endif
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include <kgi/ioctl.h>
 
 

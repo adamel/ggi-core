@@ -23,7 +23,7 @@
 */
 
 #include <string.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
 /*************************************/

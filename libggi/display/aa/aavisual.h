@@ -26,7 +26,7 @@
 #define _GGI_AAVISUAL_H
 
 #include <aalib.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "../mansync/mansync.h"
 
 #define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))

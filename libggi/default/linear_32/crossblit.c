@@ -24,7 +24,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 int (*fallback_crossblit) (ggi_visual *src,int sx,int sy,int w, int h,
 			   ggi_visual *dst,int dx,int dy);

@@ -31,8 +31,8 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 
-#include "ggi-dl.h"
-#include "internal.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/internal.h>
 #include "debug.h"
 
 int graph_ioctl( unsigned int cmd,...);

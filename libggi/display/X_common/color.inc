@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 #ifndef GGI_DGA_TARGET

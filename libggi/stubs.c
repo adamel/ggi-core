@@ -23,7 +23,7 @@
 */
 
 #include <string.h>
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 #undef putc
 

@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 {

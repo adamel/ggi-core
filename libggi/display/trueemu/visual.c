@@ -29,7 +29,7 @@
 #include <signal.h>
 #include <sys/wait.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include "../common/parse-target.inc"
 #include "../common/parse-options.inc"
@@ -194,4 +194,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

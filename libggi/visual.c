@@ -25,7 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 static int _default_error(void)
 {

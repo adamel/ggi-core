@@ -38,7 +38,7 @@
 #endif
 
 #include <ggi/keyboard.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #define WANT__NewEvent
 #include "../common/evqueue.inc"
 

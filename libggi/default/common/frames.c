@@ -26,7 +26,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 int GGIsetreadframe(ggi_visual *vis, int num)
 {

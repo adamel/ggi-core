@@ -41,7 +41,7 @@
 #include <ctype.h>
 #include <string.h>
 
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 /* Private structures */
 typedef struct ggi_string_list {

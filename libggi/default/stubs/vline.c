@@ -24,7 +24,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 int GGIdrawvline(ggi_visual *vis, int x, int y, int h)

@@ -28,7 +28,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 	
 int GGIgetbpp(ggi_visual *vis)

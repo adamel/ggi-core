@@ -114,4 +114,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

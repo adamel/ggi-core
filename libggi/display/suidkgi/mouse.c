@@ -45,7 +45,7 @@
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
 
 #include "debug.h"
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */

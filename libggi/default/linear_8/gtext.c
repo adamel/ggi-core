@@ -22,9 +22,9 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
-#include "font/8x8"
+#include <ggi/internal/font/8x8>
 
 int GGIputc(ggi_visual *vis, int x, int y, char c)
 {

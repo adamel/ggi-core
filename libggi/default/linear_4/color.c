@@ -26,8 +26,8 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
-#include "color-magic.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/color-magic.h>
 
 /* The magic numbers are calculated like so:
  *   2^14+2^12+..2^4+2^2+1

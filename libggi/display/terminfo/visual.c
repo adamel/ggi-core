@@ -28,7 +28,7 @@
 #include <limits.h>
 
 #include "TIvisual.h"
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #ifdef USE_THREADS
 	#include <pthread.h>
@@ -252,4 +252,4 @@ int GGIdlcleanup(ggi_visual *vis) {
 	return 0;
 }
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

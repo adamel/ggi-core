@@ -31,7 +31,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-#include "internal.h"
+#include <ggi/internal/internal.h>
 #include "display/common/parse-target.inc"
 
 /* Static variables */
@@ -573,4 +573,4 @@ int ggiIndicateChange(ggi_visual_t vis, int whatchanged)
 	return 0;
 }
 
-#include "ggilibinit.h"
+#include <ggi/internal/ggilibinit.h>

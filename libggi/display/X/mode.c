@@ -30,7 +30,7 @@
 #include <unistd.h>
 #include <string.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
 int GGIsetorigin(ggi_visual *vis,int x,int y)

@@ -29,7 +29,7 @@
 #include <linux/vt.h>
 #include <linux/kd.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "glidevisual.h"
 
 #include "../common/parse-options.inc"
@@ -149,4 +149,4 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

@@ -24,7 +24,7 @@
 
 #include <string.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 /*****************************************/
 /* 4-bpp screen->screen rectangular copy */

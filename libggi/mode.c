@@ -28,7 +28,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 
 /* Static variables */

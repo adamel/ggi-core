@@ -26,8 +26,8 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 
-#include "ggi-dl.h"
-#include "font/8x8"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/font/8x8>
 
 #include "libtele.h"
 #include "telehook.h"

@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #define PIXEL_WADDR(vis,x,y)  \
 	((uint16 *) ((uint8 *) LIBGGI_CURWRITE(vis) +  \

@@ -95,7 +95,7 @@
 #ifndef MANSYNC_H
 #define MANSYNC_H
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #define MANSYNC_FPS	20	/* Number of frames per second */
 

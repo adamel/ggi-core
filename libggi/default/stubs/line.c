@@ -28,7 +28,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 extern int _ggi_clip2d(ggi_visual *vis,
 		  int *_x0, int *_y0, int *_x1, int *_y1,

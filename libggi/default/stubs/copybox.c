@@ -25,7 +25,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #ifdef __GNUC__
 #define INLINE __inline__

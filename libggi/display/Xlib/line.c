@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
 int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)

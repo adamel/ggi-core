@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <ncurses.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 struct TIhooks {
 	SCREEN *scr;

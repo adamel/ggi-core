@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
 int GGIputc(ggi_visual *vis,int x,int y,char c)

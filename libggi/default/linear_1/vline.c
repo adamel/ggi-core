@@ -21,7 +21,7 @@
 
 #include <string.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 
 int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)

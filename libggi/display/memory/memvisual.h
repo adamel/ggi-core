@@ -31,7 +31,7 @@
 #include <sys/shm.h>
 #endif
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 enum memtype { 
 	MT_MALLOC, 		/* No parameters  : memory is malloced */

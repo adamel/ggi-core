@@ -19,7 +19,7 @@
 */
 
 #include <glide.h>
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
 

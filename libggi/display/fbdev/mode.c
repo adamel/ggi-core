@@ -38,7 +38,7 @@
 #include <linux/vt.h>
 #include <linux/kd.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include "fbdev.h"
 

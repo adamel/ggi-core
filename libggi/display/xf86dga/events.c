@@ -23,7 +23,7 @@
 */
 
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
 #define GGI_DGA_TARGET

@@ -28,7 +28,7 @@
 #include <fcntl.h>
 #include <errno.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 #include "palemu.h"
 

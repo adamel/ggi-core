@@ -31,7 +31,7 @@
 #include <linux/kd.h>
 #include <linux/keyboard.h>
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "vgavisual.h"
 #define WANT__NewEvent
 #include "../common/evqueue.inc"

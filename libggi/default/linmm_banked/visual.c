@@ -34,7 +34,7 @@
 
 #define BANKFB __localafb
 #define BANKFB_LEN __localafb_len
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 
 /* 
  * We are guaranteed to have been checked already...
@@ -205,4 +205,4 @@ int GGIdlcleanup(ggi_visual *visual)
 	return 0;
 }
 		
-#include "ggidlinit.h"
+#include <ggi/internal/ggidlinit.h>

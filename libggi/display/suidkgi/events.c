@@ -36,7 +36,7 @@
 #include <linux/vt.h>
 
 #include "debug.h"
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "../common/evqueue.inc"
 
 

@@ -24,7 +24,7 @@
 
 #include <string.h>
 #include <stdlib.h>
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 /* Internal functions */
 

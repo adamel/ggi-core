@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "SubVisual.h"
 
 int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)

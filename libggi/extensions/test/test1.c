@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../../include/internal.h"
+#include <ggi/internal/internal.h>
 
 #include "test1.h"
 

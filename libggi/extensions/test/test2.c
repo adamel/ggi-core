@@ -19,7 +19,7 @@
 
 #include <stdio.h>
 
-#include "../../include/internal.h"
+#include <ggi/internal/internal.h>
 
 #include "test1.h"
 #include "test2.h"

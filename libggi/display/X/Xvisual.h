@@ -40,7 +40,7 @@
 extern int XShmQueryExtension(Display *);
 #endif
 
-#include "ggi-dl.h"
+#include <ggi/internal/ggi-dl.h>
 #include "../mansync/mansync.h"
 
 struct Xhooks { 

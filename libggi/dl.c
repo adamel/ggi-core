@@ -49,7 +49,7 @@
 #define GGICLOSELIB(handle)	dlclose((handle))
 #endif /* _WIN32 */
 
-#include "internal.h"
+#include <ggi/internal/internal.h>
 
 /* Open the dynamic libary requested
  */
