@@ -2,8 +2,9 @@
 .SH NAME
 gii_event, gii_any_event, gii_event_type, gii_event_mask \- LibGII event structures
 .SH SYNOPSIS
-\fB#include <ggi/events.h>\fR
+#include <ggi/events.h>
 .SH DESCRIPTION
+.nf
 
 typedef union gii_event {
 
@@ -18,7 +19,10 @@ typedef union gii_event {
         gii_pbutton_event       pbutton;
 
 } gii_event;
-   
+
+.fi
+.nf
+
 #define COMMON_DATA  \
         uint8   size;           /* size of event in bytes       */\
         uint8   type;           /* type of this event           */\
@@ -26,18 +30,22 @@ typedef union gii_event {
         uint32  origin;         /* origin device (etc)          */\
         uint32  target;         /* target device (etc)          */\
         struct  timeval time     /* timestamp                    */
-  
+
+.fi
+.nf
+
 typedef struct {
 
- COMMON_DATA;
+	COMMON_DATA;
 
 } gii_any_event;
 
-Events are of type \fBgii_event\fR. It is a     union of all of the structures for each specific type of event.
+.fi
+Events are of type \fBgii_event\fR. It is a union of all of the structures for each specific type of event.
 .SH STRUCTURE MEMBERS
-All of the event structures contains housekeeping information at the     beginning, as defined by \fBCOMMON_DATA\fR.
+All of the event structures contains housekeeping information at the beginning, as defined by \fBCOMMON_DATA\fR.
 
-Thus, by analyzing the contents of     \fBany.type\fR, you can determine what the     given event is, and select the appropriate member of the     \fBgii_event\fR union to access to get at the     event data.
+Thus, by analyzing the contents of \fBany.type\fR, you can determine what the given event is, and select the appropriate member of the \fBgii_event\fR union to access to get at the event data.
 
 The comon fields found in any event structure are:
 .TP
@@ -66,6 +74,7 @@ Indicates when the event in question has been generated. See \fBgettimeofday\fR 
 .PP
 .SH EVENT TYPES
 The different types of events are defined as an enumeration.
+.nf
 
 typedef enum gii_event_type {
 
@@ -94,8 +103,9 @@ typedef enum gii_event_type {
 
 } gii_event_type;
 
+.fi
 .SH EVENT MASKS
-gii_event_mask is passed to various event handling     functions to indicate which types of events the program is     interested in. The list below sums the available event masks:
+gii_event_mask is passed to various event handling functions to indicate which types of events the program is interested in. The list below sums the available event masks:
 .RS
 .IP \(bu 4
 \fBemCommand\fR : \fBevCommand\fR
@@ -137,4 +147,4 @@ gii_event_mask is passed to various event handling     functions to indicate whi
 \fBemNothing\fR : Matches no event type
 .RE
 .SH SEE ALSO
-\fBgii_key_event\fR (3), \fBgii_pmove_event\fR (3), \fBgii_pbutton_event\fR (3), \fBgii_cmd_event\fR (3), \fBgii_val_event\fR (3), \fBgii_expose_event\fR (3)  
+\fBgii_key_event\fR (3), \fBgii_pmove_event\fR (3), \fBgii_pbutton_event\fR (3), \fBgii_cmd_event\fR (3), \fBgii_val_event\fR (3), \fBgii_expose_event\fR (3) 

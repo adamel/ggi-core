@@ -4,34 +4,35 @@ giiOpen, giiJoinInputs, giiSplitInputs, giiClose \- Open, join, split and close 
 .SH SYNOPSIS
 \fB#include <ggi/gii.h>\fR
 
-gii_input_t \fBgiiOpen\fR( const char *\fIinput\fR,  \fI...\fR );
+gii_input_t \fBgiiOpen\fR( const char *\fIinput\fR, \fI...\fR );
 
-gii_input_t \fBgiiJoinInputs\fR( gii_input_t \fIinp\fR,  gii_input_t \fIinp2\fR );
+gii_input_t \fBgiiJoinInputs\fR( gii_input_t \fIinp\fR, gii_input_t \fIinp2\fR );
 
-int \fBgiiSplitInputs\fR( gii_input_t \fIinp\fR,  gii_input_t *\fInewhand\fR,  uint32 \fIorigin\fR,  uint32 \fIflags\fR );
+int \fBgiiSplitInputs\fR( gii_input_t \fIinp\fR, gii_input_t *\fInewhand\fR, uint32 \fIorigin\fR, uint32 \fIflags\fR );
 
 int \fBgiiClose\fR( gii_input_t \fIinp\fR );
 .SH DESCRIPTION
-\fBgiiOpen\fR opens an input. This function is     given the name of an input driver to load. Passing     \fBNULL\fR here results in an auto-select mechanism,     which currently means examining the contents of     \fBGII_INPUT\fR.
+\fBgiiOpen\fR opens an input. This function is given the name of an input driver to load. Passing \fBNULL\fR here results in an auto-select mechanism, which currently means examining the contents of \fBGII_INPUT\fR.
 
-The optional arguments are a \fBNULL\fR-terminated list     of pointers, which are used to give additional information to the     targets.  Currently only the first pointer is specified:     void *\fIargptr\fR, a pointer to a     library-specific struct. It is used to pass parameters that     are not easily transferable in textual form.
+The optional arguments are a \fBNULL\fR-terminated list of pointers, which are used to give additional information to the targets. Currently only the first pointer is specified: void *\fIargptr\fR, a pointer to a library-specific struct. It is used to pass parameters that are not easily transferable in textual form.
 
-Parameters which can be represented in text format are usually     transfered in the \fIinput\fR parameter, in the     format:             \fIlibrary_name\fR:       \fIarguments\fR
+Parameters which can be represented in text format are usually transfered in the \fIinput\fR parameter, in the format: \fIlibrary_name\fR: \fIarguments\fR
 
-\fBgiiJoinInputs\fR joins two inputs into one. From     a programmers' point of view, this closes both     \fIinp\fR and \fIinp2\fR and     opens an new input that combines both inputs into one. That is,     after \fBgiiJoinInputs\fR has completed, there is     no need to \fBgiiClose\fR     \fIinp\fR and \fIinp2\fR any     more. When cleaning up, you need to close the returned input     instead. See the example for details. However the inputs are not     actually closed or reopened internally. That is, you will not get     any startup-events or similar the driver generates, though pending     events of both old inputs are transferred to the newly created     input.
+\fBgiiJoinInputs\fR joins two inputs into one. From a programmers' point of view, this closes both \fIinp\fR and \fIinp2\fR and opens an new input that combines both inputs into one. That is, after \fBgiiJoinInputs\fR has completed, there is no need to \fBgiiClose\fR \fIinp\fR and \fIinp2\fR any more. When cleaning up, you need to close the returned input instead. See the example for details. However the inputs are not actually closed or reopened internally. That is, you will not get any startup-events or similar the driver generates, though pending events of both old inputs are transferred to the newly created input.
 
-\fBgiiSplitInputs\fR splits one of the inputs from     a group of joined inputs and returns the handle. The parameter     \fIorigin\fR can be used to choose which input to     detach (use \fBGGI_EV_ORIGIN_NONE\fR to match any     input.)  The detached handle is returned in newhand. Note, though,     that if the detached input is the same one given in     \fIinp\fR, then the handle returned in     \fInewhand\fR will be that of the rest of the     joined inputs instead.  You can tell whether this happened by     checking the return code.  Events queued in the joined input for     the newly split input are not transferred automatically.  You must     drain them out yourself. The parameter     \fIflags\fR is reserved for future use and should     be set to 0.
+\fBgiiSplitInputs\fR splits one of the inputs from a group of joined inputs and returns the handle. The parameter \fIorigin\fR can be used to choose which input to detach (use \fBGGI_EV_ORIGIN_NONE\fR to match any input.) The detached handle is returned in newhand. Note, though, that if the detached input is the same one given in \fIinp\fR, then the handle returned in \fInewhand\fR will be that of the rest of the joined inputs instead. You can tell whether this happened by checking the return code. Events queued in the joined input for the newly split input are not transferred automatically. You must drain them out yourself. The parameter \fIflags\fR is reserved for future use and should be set to 0.
 
-\fBgiiClose\fR releases and destroys an open input     and its associated internal control structures. This will put back     input streams to their default modes, etc.
+\fBgiiClose\fR releases and destroys an open input and its associated internal control structures. This will put back input streams to their default modes, etc.
 
-If you want to handle input while also using LibGGI, using       LibGII functions such as \fBgiiOpen\fR is almost       certainly not what you want.  Use LibGGI       functions such as  with the LibGGI       visual instead.
+If you want to handle input while also using LibGGI, using LibGII functions such as \fBgiiOpen\fR is almost certainly not what you want. Use LibGGI functions such as with the LibGGI visual instead.
 .SH RETURN VALUE
-\fBgiiOpen\fR and \fBgiiJoin\fR     return the opened or joined input (gii_input_t), or     \fBNULL\fR for error.
+\fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input (gii_input_t), or \fBNULL\fR for error.
 
-\fBgiiClose\fR returns     \fBGGI_OK\fR (== 0) for OK, otherwise     an error code.
+\fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an error code.
 
-\fBgiiSplitInputs\fR returns     \fBGGI_OK\fR (== 0) for normal     success, or \fB1\fR if the input which was     split off was the same as the one passed in     \fIinp\fR (in which case, newhand may contain     a handle to a joined set of visuals.)  Otherwise, it returns an     error code.
+\fBgiiSplitInputs\fR returns \fBGGI_OK\fR (== 0) for normal success, or \fB1\fR if the input which was split off was the same as the one passed in \fIinp\fR (in which case, newhand may contain a handle to a joined set of visuals.) Otherwise, it returns an error code.
 .SH EXAMPLES
+.nf
 
 gii_input_t inp, inp2, inp3;
 
@@ -68,11 +69,11 @@ inp=giiJoinInputs(inp,inp3);
 /* Split one of them back out of the join. */
 res = ggiSplitInputs(inp, &inp2, GII_EV_ORIGIN_NONE, 0);
 if (res == 1) {
- gii_input_t tmp;
- tmp = imp2;
- imp2 = imp1;
- imp1 = tmp;
- }
+	gii_input_t tmp;
+	tmp = imp2;
+	imp2 = imp1;
+	imp1 = tmp;
+	}
 else if (res < 0) fprintf(stderr, "Failed to split inputs\\n");
 
 /* Close the single input */
@@ -84,5 +85,6 @@ giiClose(inp);
 /* Now close down LibGII. */
 giiExit();
 
+.fi
 .SH SEE ALSO
-\fBgiiInit\fR (3)  
+\fBgiiInit\fR (3) 

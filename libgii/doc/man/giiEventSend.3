@@ -4,12 +4,12 @@ giiEventSend \- Inject an event into the input
 .SH SYNOPSIS
 \fB#include <ggi/gii.h>\fR
 
-int \fBgiiEventSend\fR( gii_input_t \fIinp\fR,  gii_event *\fIev\fR );
+int \fBgiiEventSend\fR( gii_input_t \fIinp\fR, gii_event *\fIev\fR );
 .SH DESCRIPTION
-\fBgiiEventSend\fR injects an event into the     queue. Such events can be identified by     (event->any.target == GII_EV_TARGET_QUEUE).     There are three main uses for this function:
+\fBgiiEventSend\fR injects an event into the queue. Such events can be identified by (event->any.target == GII_EV_TARGET_QUEUE). There are three main uses for this function:
 .RS
 .RE
 .SH RETURN VALUE
-\fBgiiEventSend\fR returns     \fB0\fR on success, or an error code     otherwise.
+\fBgiiEventSend\fR returns \fB0\fR on success, or an error code otherwise.
 .SH SEE ALSO
 \fBgiiEventPoll\fR (3) 

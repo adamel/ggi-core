@@ -2,8 +2,9 @@
 .SH NAME
 gii_pbutton_event \- LibGII pointer button events
 .SH SYNOPSIS
-\fB#include <ggi/events.h>\fR
+#include <ggi/events.h>
 .SH DESCRIPTION
+.nf
 
 typedef struct gii_pbutton_event {
 
@@ -13,13 +14,16 @@ typedef struct gii_pbutton_event {
 
 } gii_pbutton_event;
 
-Button events are sent to report a change in pointer button     state. Depending on the event type, the button is either being     pressed or released.
+.fi
+Button events are sent to report a change in pointer button state. Depending on the event type, the button is either being pressed or released.
 .SH GENERATED EVENTS
-This structure is used for \fBevPtrButtonPress\fR and     \fBevPtrButtonRelease\fR events.
+This structure is used for \fBevPtrButtonPress\fR and \fBevPtrButtonRelease\fR events.
 .SH STRUCTURE MEMBERS
-\fBgii_pbutton_event\fR simply specifies that the     \fBbutton\fR is pressed or released.
+\fBgii_pbutton_event\fR simply specifies that the \fBbutton\fR is pressed or released.
 
-Pointer buttons are specified in order of common usage, with 1     being the primary button:      
+Pointer buttons are specified in order of common usage, with 1 being the primary button:
+.nf
+
 #define GII_PBUTTON_LEFT        1
 #define GII_PBUTTON_PRIMARY     1
 #define GII_PBUTTON_FIRST       1
@@ -31,7 +35,8 @@ Pointer buttons are specified in order of common usage, with 1     being the pri
 #define GII_PBUTTON_MIDDLE      3
 #define GII_PBUTTON_TERTIARY    3
 #define GII_PBUTTON_THIRD       3
-
+    
+.fi
 
 Of course, applications should avoid hardcoding mouse button values.
 .SH SEE ALSO

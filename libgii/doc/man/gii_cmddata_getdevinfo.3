@@ -2,17 +2,19 @@
 .SH NAME
 gii_cmddata_getdevinfo \- GII device capabilities description
 .SH SYNOPSIS
-\fB#include <ggi/events.h> \fR
+#include <ggi/events.h>
 .SH DESCRIPTION
+.nf
 
 typedef struct {
- char  longname[75];
- char  shortname[5];
- gii_event_mask can_generate;
- uint32  num_button;
- uint32  num_axes;
+	char		longname[75];
+	char		shortname[5];
+	gii_event_mask	can_generate;
+	uint32		num_button;
+	uint32		num_axes;
 } gii_cmddata_getdevinfo;
 
+.fi
 .SH STRUCTURE MEMBERS
 .TP
 \fBlongname\fR

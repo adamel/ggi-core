@@ -2,8 +2,9 @@
 .SH NAME
 gii_pmove_event \- LibGII pointer movement events
 .SH SYNOPSIS
-\fB#include <ggi/events.h>\fR
+#include <ggi/events.h>
 .SH DESCRIPTION
+.nf
 
 typedef struct gii_pmove_event {
 
@@ -14,15 +15,17 @@ typedef struct gii_pmove_event {
 
 } gii_pmove_event;
 
+.fi
 The \fBgii_pmove_event\fR structure is used to report change of pointer position. Depending on the event type, the values are either absolute or relative.
 .SH GENERATED EVENTS
 This structure is used for \fBevPtrRelative\fR and \fBevPtrAbsolute\fR events.
 .SH STRUCTURE MEMBERS
-The \fBgii_pmove_event\fR structure describes     pointer (mice, etc.) motion in terms of the     \fBx\fR, \fBy\fR,     \fBz\fR coordinates and the     \fBwheel\fR values of the device.  The motion     described may be relative (offset from the current location) or     absolute (a specific location on the 'screen'), depending on     whether the event is of type \fBevPtrRelative\fR or     \fBevPtrAbsolute\fR, respectively.
+The \fBgii_pmove_event\fR structure describes pointer (mice, etc.) motion in terms of the \fBx\fR, \fBy\fR, \fBz\fR coordinates and the \fBwheel\fR values of the device. The motion described may be relative (offset from the current location) or absolute (a specific location on the 'screen'), depending on whether the event is of type \fBevPtrRelative\fR or \fBevPtrAbsolute\fR, respectively.
 
-LibGII does not attempt to interpolate or keep track of the     'current' pointer position.  (This is the application's     responsability.)  LibGII may also report both relative and     absolute pointer motion for the same input, which may happen when     the mouse is being emulated using a keyboard on an input/target     that is normally reports absolute motion.
+LibGII does not attempt to interpolate or keep track of the 'current' pointer position. (This is the application's responsability.) LibGII may also report both relative and absolute pointer motion for the same input, which may happen when the mouse is being emulated using a keyboard on an input/target that is normally reports absolute motion.
 .SH EXAMPLES
 .SS Example : Input handling for applications expecting absolute pointer position
+.nf
 
 {
   static int mousex,mousey;
@@ -64,5 +67,6 @@ LibGII does not attempt to interpolate or keep track of the     'current' pointe
   } /* while */
 }
 
+.fi
 .SH SEE ALSO
 \fBgii_event\fR (3) 

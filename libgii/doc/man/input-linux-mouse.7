@@ -2,20 +2,20 @@
 .SH NAME
 input-linux-mouse \- Direct mouse input
 .SH SYNOPSIS
- \fBinput-linux-mouse\fR : \fImousetype\fR ,\fIfile\fR , b\fIbaud\fR r\fIrts\fR d\fIdtr\fR 
+\fBinput-linux-mouse\fR : \fImousetype\fR ,\fIfile\fR , b\fIbaud\fR r\fIrts\fR d\fIdtr\fR
 .SH DESCRIPTION
-This input opens a file (usually a device file or pipe) and reads     mouse protocol data from it.
+This input opens a file (usually a device file or pipe) and reads mouse protocol data from it.
 .SH OPTIONS
 .TP
 \fImousetype\fR
-Indicates what type of mouse is attached.  The following  types are supported:
+Indicates what type of mouse is attached. The following types are supported:
 .TP
 ms, Microsoft
 Two button Microsoft compatible mice.
 .PP
 .TP
 ms3, IntelliMouse, mman+
-Serial Intellimouse or compatible. Supports four buttons        for mice like the Logitech MouseMan+.
+Serial Intellimouse or compatible. Supports four buttons for mice like the Logitech MouseMan+.
 .PP
 .TP
 MouseSystems, msc
@@ -31,7 +31,7 @@ MM series mice.
 .PP
 .TP
 Sun
-Sun mice. The protocol is the same as 'msc' protocol        except it used only 3 bytes per packet.
+Sun mice. The protocol is the same as 'msc' protocol except it used only 3 bytes per packet.
 .PP
 .TP
 MouseMan, mman
@@ -51,20 +51,20 @@ PS/2 mice (most non-serial mice use this protocol)
 .PP
 .TP
 imps2, IMPS/2
-PS/2 IntelliMouse and compatible (not USB, see lnxusb for        that.)
+PS/2 IntelliMouse and compatible (not USB, see lnxusb for that.)
 .PP
 .TP
 mmanps2, MouseManPlusPS/2
 PS/2 Logitech MouseMan+ and compatible.
 .PP
 
-Most of the strings supported by GPM, SVGAlib and XFree can be         specified.  If you find one that isn't, please report.
+Most of the strings supported by GPM, SVGAlib and XFree can be specified. If you find one that isn't, please report.
 
-The special value auto tells         input-linux-mouse to read         \fB~/.ggi/input/linux-mouse\fR, and if that         fails,\fB$sysconfdir  /ggi/input/linux-mouse\fR.   If none of the two files are found,         input-linux-mouse tries to         auto-detect the mouse, and as a last resort uses the mouse         information specified in         \fB/etc/vga/libvga.config\fR.
+The special value auto tells input-linux-mouse to read \fB~/.ggi/input/linux-mouse\fR, and if that fails,\fB$sysconfdir /ggi/input/linux-mouse\fR. If none of the two files are found, input-linux-mouse tries to auto-detect the mouse, and as a last resort uses the mouse information specified in \fB/etc/vga/libvga.config\fR.
 .PP
 .TP
 \fIfile\fR
-The file to read mouse protocol data from; defaults to         \fB/dev/mouse\fR.
+The file to read mouse protocol data from; defaults to \fB/dev/mouse\fR.
 .PP
 .TP
 b\fIbaud\fR
@@ -72,11 +72,11 @@ Baud rate of mouse device.
 .PP
 .TP
 r\fIrts\fR
-Turns off RTS if set to 0; turns RTS on if  set to a number greater than 0.
+Turns off RTS if set to 0; turns RTS on if set to a number greater than 0.
 .PP
 .TP
 r\fIdtr\fR
-Turns off DTR if set to 0; turns DTR on if set  to a number greater than 0.
+Turns off DTR if set to 0; turns DTR on if set to a number greater than 0.
 .PP
 .SH FEATURES
 .RS
@@ -84,5 +84,7 @@ Turns off DTR if set to 0; turns DTR on if set  to a number greater than 0.
 Generates evPtr* events.
 .RE
 .SH FILES
-\fB~/.ggi/input/linux-mouse\fR and      \fB$sysconfdir     /ggi/input/linux-mouse\fR consists of the following     entries:      \fB     mouse \fImousetype\fR     mdev \fIfile\fR     \fR      where \fImousetype\fR and     \fIfile\fR has the same semantics as the     invocation options of the same names.
+\fB~/.ggi/input/linux-mouse\fR and \fB$sysconfdir /ggi/input/linux-mouse\fR consists of the following entries:
+mouse \fImousetype\fR mdev \fIfile\fR
+where \fImousetype\fR and \fIfile\fR has the same semantics as the invocation options of the same names.
 

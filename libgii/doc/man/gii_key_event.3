@@ -2,8 +2,9 @@
 .SH NAME
 gii_key_event \- LibGII key events
 .SH SYNOPSIS
-\fB#include <ggi/events.h>\fR
+#include <ggi/events.h>
 .SH DESCRIPTION
+.nf
 
 typedef struct gii_key_event {
 
@@ -16,7 +17,8 @@ typedef struct gii_key_event {
 
 } gii_key_event;
 
-The \fBgii_key_event\fR structure represents     key/button events from keyboards and other devices.
+.fi
+The \fBgii_key_event\fR structure represents key/button events from keyboards and other devices.
 .SH GENERATED EVENTS
 .TP
 \fBevKeyPress\fR
@@ -65,7 +67,7 @@ The 'symbol' of the key, which is the resultant character produced by the key. T
 .PP
 .TP
 \fBlabel\fR
-The actual label visible on the key in question.  This is either the symbol produced when there are no modifiers or it is the 'most prominent' symbol on that key.  For example:
+The actual label visible on the key in question. This is either the symbol produced when there are no modifiers or it is the 'most prominent' symbol on that key. For example:
 .RS
 .RE
 
@@ -73,18 +75,18 @@ The actual label visible on the key in question.  This is either the symbol prod
 .PP
 .TP
 \fBbutton\fR
-The button number distinguishing between the different buttons on the device.  For example, on a keyboard it is a number from 0 to 127 (i.e. a scancode), on a joystick it might be 1 to 4, and on a spaceorb it will be 1 to 8.
+The button number distinguishing between the different buttons on the device. For example, on a keyboard it is a number from 0 to 127 (i.e. a scancode), on a joystick it might be 1 to 4, and on a spaceorb it will be 1 to 8.
 .PP
-If an application is interested in what physical keys are     pressed and released (most games for example), read the     \fBlabel\fR field. Usually the modifiers in     effect are irrelevant for these applications
-However, for non-alphanumeric symbols like +     and -, it is wise to check the     \fBsym\fR field instead of     \fBlabel\fR as they are accessed using     shifts on some keyboard configurations.
-.          If an application wants a stream of characters (for text input),     read the \fBsym\fR field.
+If an application is interested in what physical keys are pressed and released (most games for example), read the \fBlabel\fR field. Usually the modifiers in effect are irrelevant for these applications
+However, for non-alphanumeric symbols like + and -, it is wise to check the \fBsym\fR field instead of \fBlabel\fR as they are accessed using shifts on some keyboard configurations.
+. If an application wants a stream of characters (for text input), read the \fBsym\fR field.
 .SH GGI KEYSYM SYSTEM
-In GGI, key values are defined in     \fBggi/keyboard.h\fR. They are basically Unicode     characters with some extensions:
+In GGI, key values are defined in \fBggi/keyboard.h\fR. They are basically Unicode characters with some extensions:
 
-Keys which are not represented by codepoints in the Unicode     standard (such as the numeric keypad keys) are assigned codepoints     in the private range. Applications should use the     \fBGIIK_\fR #defines for representing these keys.     These codepoints are used in \fBlabel\fR, but     they can also occur in \fBsym\fR when the     symbol is not any character (e.g. arrow keys, function keys).
+Keys which are not represented by codepoints in the Unicode standard (such as the numeric keypad keys) are assigned codepoints in the private range. Applications should use the \fBGIIK_\fR #defines for representing these keys. These codepoints are used in \fBlabel\fR, but they can also occur in \fBsym\fR when the symbol is not any character (e.g. arrow keys, function keys).
 
-The \fBGIIUC_\fR #defines represent normal Unicode     characters. The #defines are interchangeable with their     corresponding codepoint scalars and their use is     optional. However, it is recommended to use them for the symbols     \fBGIIUC_BackSpace\fR, \fBGIIUC_Return\fR,      \fBGIIUC_Escape\fR and \fBGIIUC_Delete\fR.
+The \fBGIIUC_\fR #defines represent normal Unicode characters. The #defines are interchangeable with their corresponding codepoint scalars and their use is optional. However, it is recommended to use them for the symbols \fBGIIUC_BackSpace\fR, \fBGIIUC_Return\fR, \fBGIIUC_Escape\fR and \fBGIIUC_Delete\fR.
 
-In the LibGII system, no key is guaranteed to exist; the key       values are for identification only.  Particularly, applications       should not rely on their presence.  Also,       because not all keyboards are configured in the same way,       applications are encouraged to allow user configuration of the       keys used and not hard-code their values.
+In the LibGII system, no key is guaranteed to exist; the key values are for identification only. Particularly, applications should not rely on their presence. Also, because not all keyboards are configured in the same way, applications are encouraged to allow user configuration of the keys used and not hard-code their values.
 .SH SEE ALSO
 \fBgii_event\fR (3) 

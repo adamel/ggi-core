@@ -8,13 +8,13 @@ int \fBgiiInit\fR( void );
 
 int \fBgiiExit\fR( void );
 .SH DESCRIPTION
-\fBgiiInit\fR initalizes the library. This function     must be called before using other LibGII functions; otherwise the     results will be undefined.
+\fBgiiInit\fR initalizes the library. This function must be called before using other LibGII functions; otherwise the results will be undefined.
 
-\fBgiiExit\fR uninitializes the library (after     being initalized by \fBgiiInit\fR) and     automatically cleanup if necessary.  This should be called after     an application is finished with the library.  If any GGI functions     are called after the library has been uninitialized, the results     will be undefined.
+\fBgiiExit\fR uninitializes the library (after being initalized by \fBgiiInit\fR) and automatically cleanup if necessary. This should be called after an application is finished with the library. If any GGI functions are called after the library has been uninitialized, the results will be undefined.
 
-\fBgiiInit\fR allows multiple invocations.  A     reference count is maintained, and to completely uninitialize the     library, \fBgiiExit\fR must be called as many times     as \fBgiiInit\fR has been called beforehand.
+\fBgiiInit\fR allows multiple invocations. A reference count is maintained, and to completely uninitialize the library, \fBgiiExit\fR must be called as many times as \fBgiiInit\fR has been called beforehand.
 .SH RETURN VALUE
-\fBgiiInit\fR returns \fB0\fR     for OK, otherwise an error code.
+\fBgiiInit\fR returns \fB0\fR for OK, otherwise an error code.
 
 \fBgiiExit\fR returns:
 .TP
@@ -23,7 +23,7 @@ after successfully cleaning up,
 .PP
 .TP
 \fB> 0\fR
-the number of 'open' \fBgiiInit\fR calls, if there has been more than one call to \fBgiiInit\fR.  As \fBgiiInit\fR and \fBgiiExit\fR must be used in properly nested pairs, e.g. the first \fBgiiExit\fR after two \fBgiiInit\fRs will return 1.
+the number of 'open' \fBgiiInit\fR calls, if there has been more than one call to \fBgiiInit\fR. As \fBgiiInit\fR and \fBgiiExit\fR must be used in properly nested pairs, e.g. the first \fBgiiExit\fR after two \fBgiiInit\fRs will return 1.
 .PP
 .TP
 \fB< 0\fR
@@ -31,6 +31,7 @@ error, especially if more \fBgiiExit\fR calls have been done than \fBgiiInit\fR 
 .PP
 .SH EXAMPLES
 .SS Example : Initialize and uninitialize LibGII
+.nf
 
 if (!giiInit())
 {
@@ -38,4 +39,6 @@ if (!giiInit())
 }
 /* Do some libgii stuff */
 giiExit();
-     
+  
+.fi
+

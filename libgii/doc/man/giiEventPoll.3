@@ -4,36 +4,37 @@ giiEventPoll, giiEventSelect, giiEventsQueued, giiEventRead \- Wait for and rece
 .SH SYNOPSIS
 \fB#include <ggi/gii.h>\fR
 
-gii_event_mask \fBgiiEventPoll\fR( gii_input_t \fIinp\fR,  gii_event_mask \fImask\fR,  struct timeval *\fIt\fR );
+gii_event_mask \fBgiiEventPoll\fR( gii_input_t \fIinp\fR, gii_event_mask \fImask\fR, struct timeval *\fIt\fR );
 
-int \fBgiiEventSelect\fR( gii_input_t \fIinp\fR,  gii_event_mask *\fImask\fR,  int \fIn\fR,  fd_set *\fIreadfds\fR,  fd_set *\fIwritefds\fR,  fd_set *\fIexceptfds\fR,  struct timeval *\fItimeout\fR );
+int \fBgiiEventSelect\fR( gii_input_t \fIinp\fR, gii_event_mask *\fImask\fR, int \fIn\fR, fd_set *\fIreadfds\fR, fd_set *\fIwritefds\fR, fd_set *\fIexceptfds\fR, struct timeval *\fItimeout\fR );
 
-int \fBgiiEventsQueued\fR( gii_input_t \fIinp\fR,  gii_event_mask \fImask\fR );
+int \fBgiiEventsQueued\fR( gii_input_t \fIinp\fR, gii_event_mask \fImask\fR );
 
-int \fBgiiEventRead\fR( gii_input_t \fIinp\fR,  gii_event *\fIev\fR,  gii_event_mask \fImask\fR );
+int \fBgiiEventRead\fR( gii_input_t \fIinp\fR, gii_event *\fIev\fR, gii_event_mask \fImask\fR );
 .SH DESCRIPTION
-\fBgiiEventPoll\fR waits for specific events to     become available on an input. This call somewhat resembles the     Unix     \fBselect\fR (2)     call, but only for LibGII events and is more portable.  The     function returns after an event matching the given  is available or after     the amount of time specified by \fIt\fR has     elapsed, whichever occurs first.  If \fIt\fR is     \fBNULL\fR, there is no timeout.
+\fBgiiEventPoll\fR waits for specific events to become available on an input. This call somewhat resembles the Unix \fBselect\fR (2) call, but only for LibGII events and is more portable. The function returns after an event matching the given is available or after the amount of time specified by \fIt\fR has elapsed, whichever occurs first. If \fIt\fR is \fBNULL\fR, there is no timeout.
 
-The timeout value on return is updated to the time that would have     been remaining. So make sure to re-setup this value when calling     \fBgiiEventPoll\fR in a loop.
+The timeout value on return is updated to the time that would have been remaining. So make sure to re-setup this value when calling \fBgiiEventPoll\fR in a loop.
 
-\fBgiiEventSelect\fR is the combination of     \fBgiiEventPoll\fR and      \fBselect\fR (2)     allowing to wait for both LibGII events and arbitrary file     descriptors in any of the three states.  However, this function is     not available if the operating system does     not support the     \fBselect\fR (2)     call, not even as a stub.
+\fBgiiEventSelect\fR is the combination of \fBgiiEventPoll\fR and \fBselect\fR (2) allowing to wait for both LibGII events and arbitrary file descriptors in any of the three states. However, this function is not available if the operating system does not support the \fBselect\fR (2) call, not even as a stub.
 
-\fBgiiEventsQueued\fR returns the number of events     matching the specified event mask that are currently queued in the     input.
+\fBgiiEventsQueued\fR returns the number of events matching the specified event mask that are currently queued in the input.
 
-\fBgiiEventRead\fR blocks for and transfers an     event from the given input to the location pointed to by     \fIev\fR. The event with the earliest timestamp     that matches the given mask is returned to the application.
+\fBgiiEventRead\fR blocks for and transfers an event from the given input to the location pointed to by \fIev\fR. The event with the earliest timestamp that matches the given mask is returned to the application.
 .SH RETURN VALUE
-\fBgiiEventPoll\fR returns a mask of available     events (constrained by the given mask).  It is     \fB0\fR if no events are available.  On     error, a negative error code is returned.
+\fBgiiEventPoll\fR returns a mask of available events (constrained by the given mask). It is \fB0\fR if no events are available. On error, a negative error code is returned.
 
-\fBgiiEventSelect\fR returns the same values as      \fBselect\fR (2)     . Unlike other LibGGI/LibGII functions, it also uses     \fBerrno\fR. It will update the timeout regardless of     whether or not the system call does so.
+\fBgiiEventSelect\fR returns the same values as \fBselect\fR (2) . Unlike other LibGGI/LibGII functions, it also uses \fBerrno\fR. It will update the timeout regardless of whether or not the system call does so.
 
 \fBgiiEventsQueued\fR returns the number of events.
 
-\fBgiiEventRead\fR returns the size of event on     success, and \fB0\fR on error.
+\fBgiiEventRead\fR returns the size of event on success, and \fB0\fR on error.
 .SH EXAMPLES
 .SS Example : Event-polling loop
 This is one of the various ways of coding an event-polling loop.
-This code uses the LibGGI functions and types instead of the  LibGII ones, since the former is the more common case.
+This code uses the LibGGI functions and types instead of the LibGII ones, since the former is the more common case.
 
+.nf
 
 for(;;) {
         tv.tv_sec = 0;
@@ -52,4 +53,6 @@ for(;;) {
 
         /* Do other stuff */
 }
-    
+  
+.fi
+

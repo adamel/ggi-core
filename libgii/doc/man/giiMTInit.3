@@ -6,11 +6,11 @@ giiMTInit \- Make LibGII thread-safe
 
 int \fBgiiMTInit\fR( void );
 .SH DESCRIPTION
-\fBgiiMTInit\fR sets up LibGII so that it is fully     thread-safe. This allows the application to call LibGII functions     (on the same input) without doing its own locking. This will     enable extra checks and locks that are off by default to avoid     overhead.
+\fBgiiMTInit\fR sets up LibGII so that it is fully thread-safe. This allows the application to call LibGII functions (on the same input) without doing its own locking. This will enable extra checks and locks that are off by default to avoid overhead.
 
-This function does not replace \fBgiiInit\fR, which must     still be called at least once.
+This function does not replace \fBgiiInit\fR, which must still be called at least once.
 .SH RETURN VALUE
-\fBgiiMTInit\fR returns     \fB0\fR on sucessful execution.
+\fBgiiMTInit\fR returns \fB0\fR on sucessful execution.
 .SH KNOWN BUGS
 This function has not been well tested.
 
