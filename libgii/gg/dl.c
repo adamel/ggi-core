@@ -44,8 +44,7 @@ gg_module ggLoadModule(const char *filename, int flags)
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err) {
-			ggDPrintf(1, "LibGG", "unable to open %s: %s",
-				  filename, err);
+			ggDPrintf(1, "LibGG", "unable to open lib: %s\n", err);
 		}
 	}
 	
