@@ -30,16 +30,18 @@
 #include "ggi-dl.h"
 #include "vgavisual.h"
 
-/*int GGIsetorigin(ggi_visual *vis,int x,int y)
+#if 0 /* Doesn't work yet */
+int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
 	if (x != 0 || y<0 || y> LIBGGI_MODE(vis)->virt.y )
 		return -EINVAL;
-
+	
 	vga_setdisplaystart(y * (LIBGGI_FB_BPP(vis)*LIBGGI_MODE(vis)->virt.x)/8
-						+ (x * LIBGGI_FB_BPP(vis))/8);
+			    + (x * LIBGGI_FB_BPP(vis))/8);
 	
 	return 0;
-}*/
+}
+#endif
 
 int GGIflush(ggi_visual *vis)
 {
@@ -205,31 +207,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		GGIsetpalvec(vis,0,256,SVGA_PRIV(vis)->colormap);
 	}
 
-#if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
-	{
-#define	MISCr	0x03CC
-#define	MISCw	0x03C2
-#define	CRTIm	0x03B4
-#define CRTIc	0x03D4
-#define CRTDm	0x03B5
-#define	CRTDc	0x03D5
-#define	MISC_COLOR_IO	0x01
-		int tmp = inb(MISCr);
-		outb(tmp, MISCw);
-		if (tmp & MISC_COLOR_IO) { 
-			visinfo->CRTI = CRTIc;
-			visinfo->CRTD = CRTDc; 
-		} else {
-			visinfo->CRTI = CRTIm;
-			visinfo->CRTD = CRTDm;
-		}
-	}
-	vis->op2d->setsplitline=GGIsetsplitline;
-#endif
 	/* Doesn't work correct */
 	/*vis->op2d->setorigin=GGIsetorigin;*/
 	
-	vis->op2d->waitraypos=GGIwaitraypos;
 	if (visinfo->ismodex) {
 		vis->op2d->drawpixel=GGIdrawpixel;
 		vis->op2d->putpixel=GGIputpixel;
