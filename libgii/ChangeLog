@@ -1,3 +1,13 @@
+1999-12-25 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/x/input.c, input/xwin/input.c:
+	When all available X events are read we must check for events
+	pending in the X connection to prevent them from lagging behind
+	there.
+
+	* input/xwin/input.c:
+	We can release the X lock as soon as we have exited the event loop.
+
 1999-11-05 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/mouse/*.[ch]:
