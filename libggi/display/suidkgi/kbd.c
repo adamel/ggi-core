@@ -9,15 +9,10 @@
  *	License as published by the Free Software Foundation; either
  *	version 2, or (at your option) any later version.
  *
- *	This library is distributed in the hope that it will be useful,
- *	but WITHOUT ANY WARRANTY; without even the implied warranty of
- *	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *	GNU Library General Public License for more details.
- *
  *	You should have received a copy of the GNU Library General
- *	Public License along with this library; see the file
+ *	Public License along with this program; see the file
  *	COPYING.LGPL.  If not, write to the Free Software Foundation,
- *	675 Mass Ave, Cambridge, MA 02139, USA.
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
  *
  * ------------------------------------------------------------------------
  */
@@ -37,10 +32,11 @@
 
 #include "debug.h"
 #include "ggi-dl.h"
-#include "../common/evqueue.inc"
 
 
-static int kbd_fd;
+extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */
+
+static int kbd_fd = -1;
 static int kbd_mode;
 static struct termios kbd_termios;
 
@@ -86,9 +82,10 @@ void fbdev_init_keyboard(ggi_visual *vis, int fd)
 
 void fbdev_exit_keyboard(ggi_visual *vis)
 {
-	ioctl(kbd_fd, KDSKBMODE, kbd_mode);
-
-	tcsetattr(kbd_fd, TCSANOW, &kbd_termios);
+	if (kbd_fd >= 0) {
+		ioctl(kbd_fd, KDSKBMODE, kbd_mode);
+		tcsetattr(kbd_fd, TCSANOW, &kbd_termios);
+	}
 
 	DPRINT("display-fbdev: kbd exit OK.\n");
 }
@@ -146,7 +143,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	}
 
 	switch (entry.kb_value) {
-		case K_NOSUCHMAP: case K_HOLE: /*case K_VOID:*/
+		case K_NOSUCHMAP: case K_VOID:
 			return;
 	}
 
@@ -174,9 +171,10 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	/* finally queue the key event */
 
 	kbd_event.key.size   = sizeof(ggi_key_event);
-	kbd_event.key.focus  = 0;
-	kbd_event.key.device = 0;
-	kbd_event.key.time   = 0;   /* !!! FIXME */
+	kbd_event.key.origin = EV_ORIGIN_NONE;
+	kbd_event.key.target = EV_TARGET_NONE;
 
-	_ggiEvQueueAdd(vis, &kbd_event);
+	EV_TIMESTAMP(& kbd_event);
+
+	GGIevqueueadd(vis, &kbd_event);
 }

@@ -9,15 +9,10 @@
  *	License as published by the Free Software Foundation; either
  *	version 2, or (at your option) any later version.
  *
- *	This library is distributed in the hope that it will be useful,
- *	but WITHOUT ANY WARRANTY; without even the implied warranty of
- *	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *	GNU Library General Public License for more details.
- *
  *	You should have received a copy of the GNU Library General
- *	Public License along with this library; see the file
+ *	Public License along with this program; see the file
  *	COPYING.LGPL.  If not, write to the Free Software Foundation,
- *	675 Mass Ave, Cambridge, MA 02139, USA.
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
  *
  * ------------------------------------------------------------------------
  */
@@ -52,7 +47,7 @@ static int vt_fd = -1;   /* same as kbd_fd used elsewhere */
 /* Variables for the signal handlers of the horrible VT_PROCESS thingy
  */
 
-static int __vt_back;
+static volatile int __vt_back;
 static ggi_visual * __vt_vis;
 
 
@@ -81,11 +76,11 @@ static void release_vt_handler(int n)
 
 	/* Lock the console while we reset the graphics hardware */
 
-	ioctl(vt_fd, VT_LOCKSWITCH);
+/* !!!	ioctl(vt_fd, VT_LOCKSWITCH);  */
 	{
 		handle_switched_away(__vt_vis);
 	}
-	ioctl(vt_fd, VT_UNLOCKSWITCH);
+/* !!!	ioctl(vt_fd, VT_UNLOCKSWITCH);  */
 
 	/* now release the VT */
 
@@ -120,11 +115,11 @@ static void acquire_vt_handler(int n)
 	 * what we had before the console switch.
 	 */
 
-	ioctl(vt_fd, VT_LOCKSWITCH);
+/* !!!	ioctl(vt_fd, VT_LOCKSWITCH);   */
 	{
 		handle_switched_back(__vt_vis);
 	}
-	ioctl(vt_fd, VT_UNLOCKSWITCH);
+/* !!!	ioctl(vt_fd, VT_UNLOCKSWITCH);   */
 
 	__vt_back=1;
 
@@ -172,9 +167,9 @@ int vtswitch_open(ggi_visual *vis)
 	DPRINT("display-fbdev: free VT=%d, current VT=%d\n", our_vt, last_vt);
 	
 
-	/* detach from current tty ??? */
+	/* detach from current tty */
 
-	if (0)
+	if (1)
 	{
 		qry_fd = open("/dev/tty", O_WRONLY);
 
@@ -267,7 +262,7 @@ int vtswitch_close(ggi_visual *vis)
 	close(vt_fd);
 		
 
-	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
+	LIBGGI_SELECT_FD(vis) = -1;
 	LIBGGI_FB_LINEAR(vis) = NULL;
 
 	DPRINT("display-fbdev: vtswitch_close Success.\n");

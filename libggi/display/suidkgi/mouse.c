@@ -28,16 +28,23 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <termios.h>
 #include <fcntl.h>
 
 #include <sys/time.h>
 #include <sys/types.h>
 #include <sys/ioctl.h>
+#include <sys/stat.h>
+
+#include <linux/kdev_t.h>   /* only needed for MAJOR() macro */
+#include <linux/major.h>    /* only needed for MISC_MAJOR */
 
 #include "debug.h"
 #include "ggi-dl.h"
-#include "../common/evqueue.inc"
+
+
+extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */
 
 
 #define DPRINT1  DPRINT
@@ -115,14 +122,15 @@ static void mouse_send_movement(MouseState *mstate, int dx, int dy)
 
 		mouse_event.pmove.size   = sizeof(ggi_pmove_event);
 		mouse_event.pmove.type   = evPtrRelative;
-		mouse_event.pmove.focus  = 0;
-		mouse_event.pmove.device = 0;
-		mouse_event.pmove.time   = 0;   /* !!! FIXME */
+		mouse_event.pmove.origin = EV_ORIGIN_NONE;
+		mouse_event.pmove.target = EV_TARGET_NONE;
+
+		EV_TIMESTAMP(& mouse_event);
 
 		mouse_event.pmove.x = dx;
 		mouse_event.pmove.y = dy;
 
-		_ggiEvQueueAdd(mstate->vis, &mouse_event);
+		GGIevqueueadd(mstate->vis, &mouse_event);
 	}
 }
 
@@ -145,14 +153,15 @@ static void mouse_send_buttons(MouseState *mstate, int buttons, int last)
 		mouse_event.pbutton.size = sizeof(ggi_pbutton_event);
 		mouse_event.pbutton.type = state ?
 			evPtrButtonPress : evPtrButtonRelease;
-		mouse_event.pbutton.focus  = 0;
-		mouse_event.pbutton.device = 0;
-		mouse_event.pbutton.time   = 0;   /* !!! FIXME */
+		mouse_event.pmove.origin = EV_ORIGIN_NONE;
+		mouse_event.pmove.target = EV_TARGET_NONE;
+
+		EV_TIMESTAMP(& mouse_event);
 
 		mouse_event.pbutton.button = mask;
 		mouse_event.pbutton.state  = 0;	 /* deprecated */
 
-		_ggiEvQueueAdd(mstate->vis, &mouse_event);
+		GGIevqueueadd(mstate->vis, &mouse_event);
 	}
 }
 
@@ -435,7 +444,7 @@ static MouseType T_mmseries =
 
 static MouseType T_busmouse =
 {
-	{ "BusMouse", "bm", NULL, },
+	{ "BusMouse", "bus", "bm", NULL, },
 	-1, 0, 0, 0, 0,
 	M_sun, 3
 };
@@ -528,10 +537,6 @@ static int find_mouse(char *name)
 {
 	int m, n;
 
-	if (name == NULL) {
-		return DEFAULT_MOUSE;
-	}
-
 	for (m=0; (m < MAX_MOUSE_TYPES) && 
 	          (mice_types[m]->names[0] != NULL); m++) {
 
@@ -547,9 +552,10 @@ static int find_mouse(char *name)
 		}
 	}
 
-	fprintf(stderr, "Unknown bloody mouse type '%s'\n", name);
+	fprintf(stderr, "Unknown mouse type '%s' -- using the default.\n", 
+		name);
 
-	return DEFAULT_MOUSE;  /* !!! */
+	return DEFAULT_MOUSE;
 }
 
 
@@ -652,23 +658,130 @@ static void do_mouse_close(void)
 }
 
 
+static char *parse_field(char *dst, int max, char *src)
+{
+	int len=1;   /* includes trailing NUL */
+
+	for (; *src && (*src != ':'); src++) {
+		if (len < max) {
+			*dst++ = *src;
+			len++;
+		}
+	}
+
+	*dst = 0;
+
+	if (*src == ':') {
+		src++;
+	}
+	return src;
+}
+
+
+static void parse_mouse_specifier(char *spec, char *protname,
+				  char *devname, char *options)
+{
+	*protname = *devname = *options = 0;
+
+	/* LISP haters should shut their eyes now :) */
+
+	if (spec) 
+	parse_field(options, 255,
+		    parse_field(devname, 255,
+				parse_field(protname, 255, spec)));
+
+	/* supply defaults for missing bits */
+
+	if (*devname == 0) {
+		strcpy(devname, "/dev/mouse");
+	}
+
+	if (*protname == 0) {
+
+		/* Protocol hasn't been specified. So try statting the
+		 * file to see if it is a char device with Major == 10.
+		 * In this case, the protocol is most likely BusMouse.
+		 */
+
+		struct stat m_stat;
+
+		strcpy(protname, "microsoft");
+
+		if ((stat(devname, &m_stat) == 0) &&
+		    S_ISCHR(m_stat.st_mode) &&
+		    (MAJOR(m_stat.st_rdev) == MISC_MAJOR)) {
+		    
+			strcpy(protname, "busmouse");
+		}
+	}
+}
+
+
+static inline char *parse_opt_int(char *opt, int *val)
+{
+	*val = 0;
+
+	for (; *opt && isdigit(*opt); opt++) {
+		*val = ((*val) * 10) + ((*opt) - '0');
+	}
+
+	return opt;
+}
+
+
+static void parse_options(char *opt, int *baud, int *dtr, int *rts)
+{
+	while (*opt)
+	switch (*opt++) {
+
+		case 'b': case 'B':    /* baud */
+		{
+			opt = parse_opt_int(opt, baud);
+			break;
+		}
+
+		case 'd': case 'D':    /* dtr */
+		{
+			opt = parse_opt_int(opt, dtr);
+			break;
+		}
+
+		case 'r': case 'R':    /* rts */
+		{
+			opt = parse_opt_int(opt, rts);
+			break;
+		}
+
+		default:
+		{
+			fprintf(stderr, "Unknown mouse option "
+				"'%c' -- rest ignored.\n", *opt);
+			return;
+		}
+	}
+}
+
+
 /* ---------------------------------------------------------------------- */
 
 
 int fbdev_init_mouse(ggi_visual *vis, char *typename)
 {
+	char protname[256];
 	char devname[256];
+	char options[256];
 
 	int mindex;
 	int dtr=-1, rts=-1, baud=-1;
 
 
-	/* parse mouse specifier string */
+	/* parse the mouse specifier (LIBGGI_MOUSE) */
+	parse_mouse_specifier(typename, protname, devname, options);
 
-	mindex = find_mouse(typename);
+	mindex = find_mouse(protname);
 
-	strcpy(devname, "/dev/mouse");  /* !!!! */
-
+	parse_options(options, &baud, &dtr, &rts);
+	
 
  	/* open mouse */
 
