@@ -16,7 +16,6 @@ dnl Set some defaults
 PATHTAG="pAtHTAg"
 TAGLEN="7"
 gii_conffile="libgii.conf"
-DLLEXT="so"
 
 use_debug="yes"
 use_memdebug="no"
@@ -212,6 +211,8 @@ AC_EGREP_CPP(giitiocmset,
 #endif
 ], HAVE_TIOCMSET=yes; AC_DEFINE(HAVE_TIOCMSET), HAVE_TIOCMSET=no)
 AC_MSG_RESULT($HAVE_TIOCMSET)
+
+GGI_DLLEXT
 
 
 dnl ========================================================================
@@ -582,7 +583,6 @@ AC_SUBST(GGI_ENDIAN)
 AC_SUBST(GG_USLEEP)
 AC_SUBST(GG_CURTIME)
 
-AC_SUBST(DLLEXT)
 AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(FILTERSUBDIRS)
 AC_SUBST(DEMOS)
