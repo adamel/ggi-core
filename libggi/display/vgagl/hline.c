@@ -3,9 +3,7 @@
 
    SVGAlib target vgagl helper: horizontal lines
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg   [marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,56 +28,38 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
-/**********************************/
-/* draw/get/put a horizontal line */
-/**********************************/
 
-int GGI_vgagl_drawhline(ggi_visual *vis,int x,int y,int width)
+int GGI_vgagl_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		width-=diff;
-	}
-	if (x+width>(LIBGGI_GC(vis)->clipbr.x)) {
-		width=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (width>0) {
-		gl_hline(x,y,x+width-1,LIBGGI_GC_FGCOLOR(vis));
-	}
+	LIBGGICLIP_XYW(vis, x, y, w);
+
+	gl_hline(x, y, x+w-1, LIBGGI_GC_FGCOLOR(vis));
+
 	return 0;
 }
 
-int GGI_vgagl_drawhline_nc(ggi_visual *vis,int x,int y,int width)
+int GGI_vgagl_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
-	gl_hline(x,y,x+width-1,LIBGGI_GC_FGCOLOR(vis));
+	gl_hline(x, y, x+w-1, LIBGGI_GC_FGCOLOR(vis));
+
 	return 0;
 }
 
-int GGI_vgagl_puthline(ggi_visual *vis,int x,int y,int width,void *buffer)
+int GGI_vgagl_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		width-=diff;
-		buffer=((char *)buffer)+diff;
-	}
-	if (x+width>(LIBGGI_GC(vis)->clipbr.x)) {
-		width=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (width>0) {
-        gl_putbox(x, y, width, 1, buffer);
-	}
+	int pixelsize = (LIBGGI_PIXFMT(vis)->size+7)/8;
+	uint8 *buf = buffer;
+
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf, *pixelsize);
+
+        gl_putbox(x, y, w, 1, buffer);
+
 	return 0;
 }
 
-int GGI_vgagl_gethline(ggi_visual *vis,int x,int y,int width,void *buffer)
+int GGI_vgagl_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
-	gl_getbox(x, y, width, 1, buffer);
-	
+	gl_getbox(x, y, w, 1, buffer);
+
 	return 0;
 }

@@ -3,9 +3,7 @@
 
    SVGAlib target: horizontal lines
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,62 +28,43 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/svgalib.h>
 
-/**********************************/
-/* draw/get/put a horizontal line */
-/**********************************/
 
-int GGI_svga_drawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_svga_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y))
-		return 0;
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		w-=diff;
-	}
-	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (w>0) {
-		vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
-		vga_drawline(x,y,x+w-1,y);
-	}
+	LIBGGICLIP_XYW(vis, x, y, w);
+
+	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
+	vga_drawline(x,y,x+w-1,y);
+
 	return 0;
 }
 
-int GGI_svga_drawhline_nc(ggi_visual *vis,int x,int y,int w)
+int GGI_svga_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
 	vga_drawline(x,y,x+w-1,y);
+
 	return 0;
 }
 
 int GGI_svga_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
-{ 
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) {
-		return 0;
-	}
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		w-=diff;
-		buffer=((char *)buffer)+diff;
-	}
-	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (w>0) {
-		if (SVGA_PRIV(vis)->ismodex && x%4 != 0) {
-			for (;x%4 != 0;x++) {
-				ggiPutPixel(vis, x, y, *((char*)buffer));
-				buffer = ((char*)buffer)+1;
-			}
-			for (;w%4 != 0;w--)
-				ggiPutPixel(vis, x, y, *((char*)buffer+w));	
+{
+	int pixelsize = (LIBGGI_PIXFMT(vis)->size+7)/8;
+	uint8 *buf = buffer;
+
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf, *pixelsize);
+
+	if (SVGA_PRIV(vis)->ismodex && x%4 != 0) {
+		/* ModeX is always 8bpp */
+		for (;x%4 != 0; x++,w--) {
+			ggiPutPixel(vis, x, y, *buf);
+			buf++;
 		}
-        vga_drawscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
+		for (;w%4 != 0; w--) {
+			ggiPutPixel(vis, x, y, *(buf+w));
+		}
 	}
+        vga_drawscansegment(buf, x, y, w*pixelsize);
+
 	return 0;
 }

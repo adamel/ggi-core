@@ -3,9 +3,7 @@
 
    SVGAlib target vgagl helper: box stubs
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg   [marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -31,67 +29,31 @@
 #include "vgaglvis.h"
 
 
-/**********************/
-/* draw/get/put a box */
-/**********************/
-int GGI_vgagl_drawbox(ggi_visual *vis,int x,int y,int width,int height)
+int GGI_vgagl_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
-		y     +=diff;
-		height-=diff;
-	}
-	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
-		height=(LIBGGI_GC(vis)->clipbr.y)-y;
-	}
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x     +=diff;
-		width-=diff;
-	}
-	if (x+width>(LIBGGI_GC(vis)->clipbr.x)) {
-		width=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
+	LIBGGICLIP_XYWH(vis, x, y, w, h);
 
-	if (height<=0 || width<=0 ) 
-		return 0;
+	gl_fillbox(x, y, w, h, LIBGGI_GC_FGCOLOR(vis));
 
-	gl_fillbox(x,y,width,height,LIBGGI_GC_FGCOLOR(vis));
 	return 0;
 }
 
-int GGI_vgagl_putbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
+int GGI_vgagl_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
-	int rowadd = LIBGGI_FB_W_STRIDE(vis);
-	ggi_coord  tl=LIBGGI_GC(vis)->cliptl, br=LIBGGI_GC(vis)->clipbr;
+	int pixelsize = (LIBGGI_PIXFMT(vis)->size+7)/8;
+	int rowadd = w * pixelsize;
+	uint8 *buf = buffer;
 
-	/* Pre-Clipping, so we don't call PutHline without need. */
-	if (y< tl.y) {
-		int diff=tl.y-y;
-		y     +=diff;
-		height-=diff;
-		buffer = (uint8 *)(buffer)+rowadd*diff; 
-	}
-	if (y+height>=br.y) {
-		height=br.y-y;
-	}
-	if (x< tl.x) {
-		int diff=tl.x-x;
-		x     +=diff;
-		width -=diff;
-		buffer = (uint8 *)(buffer)+diff;
-		}
-	if (x+width>=br.x) {
-		width=br.x-x;
-	}
-	if (height>0&&width>0)
-		gl_putbox(x,y,width,height,buffer);
+	LIBGGICLIP_PUTBOX(vis, x, y, w, h, buf, rowadd, * pixelsize);
+
+	gl_putbox(x, y, w, h, buf);
+
 	return 0;
 }
 
-int GGI_vgagl_getbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
+int GGI_vgagl_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
-	/* Unclipped - get */
-	gl_getbox(x,y,width,height,buffer);
+	gl_getbox(x, y, w, h, buffer);
+
 	return 0;
 }
