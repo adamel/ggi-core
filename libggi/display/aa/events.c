@@ -170,13 +170,13 @@ if (t==NULL) {
 			switch(ggievent.key.code)
 			{ 
 			  case AA_UP:
-			  	ggievent.key.sym=GGI_KEY_UP;break;
+			  	ggievent.key.sym=GIIK_UP;break;
 			  case AA_DOWN:
-			  	ggievent.key.sym=GGI_KEY_DOWN;break;
+			  	ggievent.key.sym=GIIK_DOWN;break;
 			  case AA_LEFT:
-			  	ggievent.key.sym=GGI_KEY_LEFT;break;
+			  	ggievent.key.sym=GIIK_LEFT;break;
 			  case AA_RIGHT:
-			  	ggievent.key.sym=GGI_KEY_RIGHT;break;
+			  	ggievent.key.sym=GIIK_RIGHT;break;
 			  case AA_BACKSPACE:
 			  	ggievent.key.sym=LATIN_KEY(8);break;
 			  case AA_ESC:

@@ -65,7 +65,7 @@ static int _GGIdomode(ggi_visual *vis)
 		vis->palette = _ggi_malloc(256*sizeof(ggi_color));
 
 	for(id=1;0==GGI_aa_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		err = (_ggiOpenDL(vis, sugname, args, NULL) == NULL);
 		if (err) {
 			fprintf(stderr,"display-aa: Can't open the %s (%s) library.\n",
 				sugname,args);

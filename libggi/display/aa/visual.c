@@ -62,7 +62,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		fprintf(stderr, "display-aa: warning: parsing AAOPTS failed\n");
 
 
-	if(!_ggiAddDL(vis, "helper-mansync", (char*) aainfo->opmansync, 0)) {
+	if(!_ggiAddDL(vis, "helper-mansync", (char*) aainfo->opmansync, NULL, 0)) {
 		fprintf(stderr, "display-aa: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
