@@ -136,8 +136,8 @@ int ggiInit(void)
 
 
 	confdir = ggiGetConfDir();
-	/* 2 additional bytes for \0 and one more for the slash */
-	conffile = malloc(strlen(confdir) + 1 + strlen(GGICONFFILE)+1 + 1);
+	/* two extra bytes needed. One for the slash and one for the terminator (\0) */
+	conffile = malloc(strlen(confdir) + 1 + strlen(GGICONFFILE)+1);
 	if (!conffile) {
 		fprintf(stderr, "LibGGI: unable to allocate memory for config filename.\n");
 		err = GGI_ENOMEM;
