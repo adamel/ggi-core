@@ -102,6 +102,12 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->visheight=0;
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
+
+	/* autorepeat stuff */
+	xinfo->initial_key_delay = 500; /* delay until the first repeat */
+	xinfo->key_delay = 50;
+	xinfo->last_repeating=0;
+	xinfo->last_sym=0;
 	
 	DPRINT_MISC("X-target wants display %s\n",args);
 	xinfo->display = XOpenDisplay(args);
@@ -109,6 +115,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return GGI_DL_ERROR;
 
 	DPRINT_MISC("X-target has display %s\n",args);
+
+	/* autorepeat stuff */
+	XAutoRepeatOff(xinfo->display);
 
 #ifdef HAVE_SHM
 	if (XShmQueryExtension(xinfo->display)) {
@@ -201,7 +210,10 @@ int GGIdlcleanup(ggi_visual *vis)
 			XDestroyWindow(xinfo->display,xinfo->window);
 		XSync(xinfo->display,0);
 		if (xinfo->display)
+		{
+			XAutoRepeatOn(xinfo->display);
 			XCloseDisplay(xinfo->display);
+		}
 		free(xinfo->opmansync);
 	
 		ggLockDestroy(xinfo->XLibLock);

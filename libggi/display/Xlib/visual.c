@@ -59,6 +59,11 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->visheight=0;
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
+	/* autorepeat stuff */
+	xinfo->initial_key_delay = 500; /* delay until the first repeat */
+	xinfo->key_delay = 50;
+	xinfo->last_repeating=0;
+	xinfo->last_sym=0;
  	
 	DPRINT("X-lib wants display %s.\n",args);
 	xinfo->display = XOpenDisplay(args);
@@ -66,6 +71,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return GGI_DL_ERROR;
 
 	DPRINT("X-lib has display %s.\n",args);
+
+	/* autorepeat stuff */
+	XAutoRepeatOff(xinfo->display);
 
 	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xinfo->display);
 
@@ -141,7 +149,10 @@ int GGIdlcleanup(ggi_visual *vis)
 			XDestroyWindow(xinfo->display,xinfo->window);
 		XSync(xinfo->display,0);
 		if (xinfo->display)
+		{
+			XAutoRepeatOn(xinfo->display);
 			XCloseDisplay(xinfo->display);
+		}
 
 		ggLockDestroy(xinfo->XLibLock);
 

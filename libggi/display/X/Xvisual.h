@@ -28,6 +28,9 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
+#ifdef XF86MISC
+#include <X11/extensions/xf86misc.h>
+#endif
 
 #ifdef HAVE_SYS_SHM_H
 #define HAVE_SHM
@@ -76,12 +79,31 @@ struct Xhooks {
 	short   red_shift;
 	short   green_shift;
 	short   blue_shift;
+
+	/* default kbd rates: */
+	int  initial_key_delay;
+	int  key_delay;
+
+	struct timeval last_tv;
+	int  last_time;
+	int  last_repeating;
+
+	uint32 last_sym;
+	uint32 last_label;
+	uint32 last_button;
+
 #ifdef HAVE_SHM
 	XShmSegmentInfo shminfo[8];               /* Segment info.  */
 	int     have_shm;
 	int	shmerror;
 	int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
 #endif
+
+	/* Optional: To get kbd repeat rate settings: */
+#ifdef XF86MISC
+	XF86MiscKbdSettings kbdinfo;
+#endif
+
 	void   *XLibLock;
 	_ggi_opmansync *opmansync;
 };

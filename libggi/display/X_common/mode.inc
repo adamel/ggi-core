@@ -543,8 +543,9 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	/* Select input events to listen for */
 	XSelectInput(xhook->display, xhook->window, 
-		     KeyPressMask|KeyReleaseMask|
-		     ButtonPressMask|ButtonReleaseMask|
+		     KeyPressMask | KeyReleaseMask |
+		     ButtonPressMask | ButtonReleaseMask |
+		     EnterWindowMask | LeaveWindowMask |
 #ifndef GGI_DGA_TARGET
 		     ExposureMask |
 #endif

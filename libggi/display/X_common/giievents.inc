@@ -800,6 +800,23 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			}
 			ggievent.key.button=event.xkey.keycode;
 			ggievent.key.label = translate_key(sym);
+
+			/* WHS: autorepeat */
+			if (event.xkey.time>xhook->last_time) { 
+				/* New key press, is it a repeat-allowed one? */
+				if (sym<256 || sym==XK_Tab || sym==XK_Delete) { /* or allow repeats for verything but Ctrl,Shift, Alt? */
+					struct timeval tod;
+
+					gettimeofday(&tod,NULL);
+					xhook->last_sym   =ggievent.key.sym;
+					xhook->last_label =ggievent.key.label;
+					xhook->last_button=ggievent.key.button;
+					xhook->last_time=event.xkey.time;
+					xhook->last_tv=tod;
+					xhook->last_repeating=0;
+				}
+				else xhook->last_sym=0;
+			}
 			break;
 		}
 		case KeyRelease: 
@@ -823,7 +840,13 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			}
 			ggievent.key.button=event.xkey.keycode;
 			ggievent.key.label=translate_key(sym);
-			DPRINT_EVENTS("GIIeventpoll: KeyRelease\n"); break;
+
+			if (xhook->last_sym==sym) {
+				xhook->last_sym=0;
+				xhook->last_repeating=0;
+			}
+			DPRINT_EVENTS("GIIeventpoll: KeyRelease\n"); 
+			break;
 		}
 		case ButtonPress:
 			ggievent.any.type=evPtrButtonPress;
@@ -887,6 +910,22 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			DPRINT_EVENTS("GIIeventpoll: MouseMove %d,%d\n",
 			       ggievent.pmove.x,ggievent.pmove.y); 
 			break;
+
+		case EnterNotify:
+			/* Adjust settings (may have changed while we were away) */
+#ifdef XF86MISC
+			XF86MiscGetKbdSettings(xhook->display, &kbdinfo);
+			initial_key_delay = kbdinfo.delay;
+			key_delay = 1000/kbdinfo.rate;
+#endif
+			XAutoRepeatOff(xhook->display);
+			xhook->last_sym=0;
+			break;
+
+		case LeaveNotify:
+			XAutoRepeatOn(xhook->display);
+			xhook->last_sym=0;
+			break;
 #ifndef GGI_DGA_TARGET
 		case Expose:
 			ggievent.any.type=evExpose;
@@ -928,6 +967,47 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 		   Well, this makes GCC happy at least... */
 		{};
 #endif /* !GGI_DGA_TARGET */
+	}
+
+	/* WHS: autorepeat stuff */
+	if (xhook->last_sym) {
+		long sec_diff, usec_diff, total_diff;
+		struct timeval tod;
+
+		gettimeofday(&tod,NULL);
+		sec_diff = tod.tv_sec-xhook->last_tv.tv_sec;
+		usec_diff = tod.tv_usec-xhook->last_tv.tv_usec;
+		total_diff = (sec_diff-1)*1000+((usec_diff+1000000)/1000); /*approx milliseconds */
+
+		_giiEventBlank(&ggievent);
+		ggievent.any.type=evKeyRepeat;
+		ggievent.key.sym=xhook->last_sym;
+		ggievent.key.label=xhook->last_label;
+		ggievent.key.button=xhook->last_button;
+
+		ggievent.any.size=sizeof(ggi_key_event);
+		ggievent.key.effect=0;
+
+		while (total_diff>xhook->key_delay) { /* assume initial_key_delay>key_delay */
+			if (!xhook->last_repeating) {
+				if (total_diff>xhook->initial_key_delay) {	/* First repeat */
+					xhook->last_repeating=1;
+					_giiEvQueueAdd(inp,&ggievent);
+					xhook->last_tv.tv_usec +=xhook->initial_key_delay*1000;
+					if (xhook->last_tv.tv_usec >1000000) { xhook->last_tv.tv_usec -=1000000; xhook->last_tv.tv_sec++; }
+					total_diff -=xhook->initial_key_delay;
+				}
+				else { /* Not time yet for first repeat */
+					break;
+				}
+			}
+			else { /* 2+ repeat */
+				_giiEvQueueAdd(inp,&ggievent);
+				xhook->last_tv.tv_usec +=xhook->key_delay*1000;
+				if (xhook->last_tv.tv_usec >1000000) { xhook->last_tv.tv_usec -=1000000; xhook->last_tv.tv_sec++; }
+				total_diff -=xhook->key_delay;
+			}
+		}
 	}
 
 	return rc;
