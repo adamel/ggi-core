@@ -638,8 +638,12 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = 0;
 
 	/* protname length is (guaranteed to have been) checked above */
+#ifdef HAVE_SNPRINTF
 	snprintf(argstring, MAX_OPTLEN+1+128,
 		"input-mouse:%d,%s", mhook->fd, mhook->type->name);
+#else
+	sprintf(argstring, "input-mouse:%d,%s", mhook->fd, mhook->type->name);
+#endif
 	if ((mouseinp = giiOpen(argstring, NULL)) == NULL) {
 		GII_mouse_close(inp);
 		return GGI_ENODEVICE;

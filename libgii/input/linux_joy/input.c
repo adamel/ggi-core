@@ -377,8 +377,13 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, int val)
 		sprintf(buf, "%d", val);
 
 		VI->number = val;
+#ifdef HAVE_STRNCAT
 		strncat(VI->longname,  buf, 75);
 		strncat(VI->shortname, buf, 5);
+#else
+		strcat(VI->longname,  buf);
+		strcat(VI->shortname, buf);
+#endif
 	}
 
 	return _giiEvQueueAdd(inp, &ev);
