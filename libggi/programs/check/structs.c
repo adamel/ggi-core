@@ -119,16 +119,45 @@ parse_args(int argc,char **argv)
 	return 0;
 }
 
+void
+print_pixfmt(const ggi_pixelformat *pixfmt)
+{
+	int i;
+
+	printf("  depth = %2d, size = %2d, flags = 0x%08x\n"
+	       "  stdformat = 0x%08x\n"
+	       "  red_mask     = 0x%08x, red_shift     = %2d\n"
+	       "  green_mask   = 0x%08x, green_shift   = %2d\n"
+	       "  blue_mask    = 0x%08x, blue_shift    = %2d\n"
+	       "  alpha_mask   = 0x%08x, alpha_shift   = %2d\n"
+	       "  clut_mask    = 0x%08x, clut_shift    = %2d\n"
+	       "  fg_mask      = 0x%08x, fg_shift      = %2d\n"
+	       "  bg_mask      = 0x%08x, bg_shift      = %2d\n"
+	       "  texture_mask = 0x%08x, texture_shift = %2d\n",
+	       pixfmt->depth, pixfmt->size, pixfmt->flags,
+	       pixfmt->stdformat,
+	       pixfmt->red_mask, pixfmt->red_shift,
+	       pixfmt->green_mask, pixfmt->green_shift,
+	       pixfmt->blue_mask, pixfmt->blue_shift,
+	       pixfmt->alpha_mask, pixfmt->alpha_shift,
+	       pixfmt->clut_mask, pixfmt->clut_shift,
+	       pixfmt->fg_mask, pixfmt->fg_shift,
+	       pixfmt->bg_mask, pixfmt->bg_shift,
+	       pixfmt->texture_mask, pixfmt->texture_shift);
+	for (i = 0; i < pixfmt->size; i++) {
+		printf("Bit %d: %08x\n", i, pixfmt->bitmeaning[i]);
+	}
+}
+
 /* Set the default mode and do all the work. We might want to split 
  * that later ...
  */
 int
 setup_mode(void)
 {
-	int err, i, j;
+	int err, i;
 	ggi_color map[256];
 	const ggi_directbuffer *buf;
-	const ggi_pixelformat *pixfmt;
 	ggi_mode gmode;
 
 	if ((visual=ggiOpen(NULL)) == NULL) {
@@ -154,14 +183,8 @@ setup_mode(void)
 	white_pixel=ggiMapColor(visual, &map[0]);
 	printf("white=%d\n",white_pixel);
 
-	pixfmt = ggiGetPixelFormat(visual);
-
-	printf("Pixel format: depth=%d, size=%d\n"
-		"red_mask=%x, green_mask=%x, blue_mask=%x, alpha_mask=%x\n"
-		"clut_mask=%x, fg_mask=%x, bg_mask=%x, texture_mask=%x\n\n",
-		pixfmt->depth, pixfmt->size, 
-		pixfmt->red_mask, pixfmt->green_mask, pixfmt->blue_mask, pixfmt->alpha_mask,
-		pixfmt->clut_mask, pixfmt->fg_mask, pixfmt->bg_mask, pixfmt->texture_mask);
+	printf("Pixelformat for Get/Put buffers:\n");
+	print_pixfmt(ggiGetPixelFormat(visual));
 
 	for (i = 0; ; i++) {
 		buf = ggiDBGetBuffer(visual, i);
@@ -176,38 +199,8 @@ setup_mode(void)
 			case blPixelLinearBuffer: 
 				printf("Layout: Linear Pixel Buffer\n");
 				printf("Stride=%d\n", buf->buffer.plb.stride);
-				printf("Pixelformat: (%d/%d bits) flags=%x stdform=%x\n",
-					buf->buffer.plb.pixelformat->depth,
-					buf->buffer.plb.pixelformat->size,
-					buf->buffer.plb.pixelformat->flags,
-					buf->buffer.plb.pixelformat->stdformat);
-				printf("Mask red   : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->red_mask,
-					buf->buffer.plb.pixelformat->red_shift);
-				printf("Mask green : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->green_mask,
-					buf->buffer.plb.pixelformat->green_shift);
-				printf("Mask blue  : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->blue_mask,
-					buf->buffer.plb.pixelformat->blue_shift);
-				printf("Mask alpha : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->alpha_mask,
-					buf->buffer.plb.pixelformat->alpha_shift);
-				printf("Mask clut  : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->clut_mask,
-					buf->buffer.plb.pixelformat->clut_shift);
-				printf("Mask fg    : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->fg_mask,
-					buf->buffer.plb.pixelformat->fg_shift);
-				printf("Mask bg    : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->bg_mask,
-					buf->buffer.plb.pixelformat->bg_shift);
-				printf("Mask textur: %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->texture_mask,
-					buf->buffer.plb.pixelformat->texture_shift);
-				for(j=0;j<buf->buffer.plb.pixelformat->size;j++)
-					printf("Bit %d: %08x\n",j,
-						buf->buffer.plb.pixelformat->bitmeaning[j]);
+				printf("Pixelformat:\n");
+				print_pixfmt(buf->buffer.plb.pixelformat);
 				break;
 			default: 
 				printf("Layout: Unknown\n");
