@@ -80,11 +80,15 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	DPRINT("setmode trying2 (vis %dx%d virt %dx%d)\n",
 		tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 	DPRINT("setmode calling %p\n",vis->opdisplay->setmode);
+
 	retval=vis->opdisplay->setmode(vis,tm);
+
 	if (retval<0) {
 		fprintf(stderr, "libggi: Failed to set mode: ");
 		ggiFPrintMode(stderr, &oldmode);
-		fprintf(stderr, "\n");
+		fprintf(stderr, "\nlibggi: (Upgraded to: ");
+		ggiFPrintMode(stderr, tm);
+		fprintf(stderr, ")\n");
 		goto ender;
 	}
 
