@@ -139,6 +139,10 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 
 	GIIDPRINT_EVENTS("giiEventPoll(%p, 0x%x, %p) called\n",
 			 inp, mask, timeout);
+
+	if (inp->cache->havesafe) {
+		_giiSafeMove(inp, inp);
+	}
 	
 	/* Do we have something already queued ? */
 	tmpmask = (mask & inp->queue->seen);
@@ -195,13 +199,18 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 				}
 				return 0;
 			} else if (selectret < 0) {
-				/* Error */
-				if (timeout) {
-					if (sub_tv_diff(timeout, &origtv)) {
-						return 0;
+				/* Error - check if we got something in the
+				   safequeue */
+				if (inp->cache->havesafe) {
+					_giiSafeMove(inp, inp);
+				} else {
+					if (timeout) {
+						if (sub_tv_diff(timeout,
+								&origtv)) {
+							return 0;
+						}
 					}
 				}
-				continue;
 			}
 
 			/* Give the sources a try. */
@@ -247,13 +256,17 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			return 0;
 		}
 		if (selectret < 0) {
-			/* Error */
-			if (timeout) {
-				if (sub_tv_diff(timeout, &origtv)) {
-					return 0;
+			/* Error - check if we got something in the
+			   safequeue */
+			if (inp->cache->havesafe) {
+				_giiSafeMove(inp, inp);
+			} else {
+				if (timeout) {
+					if (sub_tv_diff(timeout, &origtv)) {
+						return 0;
+					}
 				}
 			}
-			continue;
 		}
 
 		/* Time is up or we have something */
@@ -295,6 +308,10 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 
 	if (mask == NULL || *mask == 0) {
 		return gii_select(n, readfds, writefds, exceptfds, timeout);
+	}
+
+	if (inp->cache->havesafe) {
+		_giiSafeMove(inp, inp);
 	}
 
 	/* Do we have something already queued ? */
@@ -368,14 +385,19 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 				}
 				return 0;
 			} else if (selectret < 0) {
-				/* Error */
-				*mask = 0;
-				if (timeout) {
-					int err = errno;
-					sub_tv_diff(timeout, &origtv);
-					errno = err;
+				/* Error - check if we got something in the
+				   safequeue */
+				if (inp->cache->havesafe) {
+					_giiSafeMove(inp, inp);
+				} else {
+					*mask = 0;
+					if (timeout) {
+						int err = errno;
+						sub_tv_diff(timeout, &origtv);
+						errno = err;
+					}
+					return -1;
 				}
-				return -1;
 			}
 
 			poll_for_gii_events = 0;
@@ -451,14 +473,19 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			return 0;
 		}
 		if (selectret < 0) {
-			/* Error */
-			*mask = 0;
-			if (timeout) {
-				int err = errno;
-				sub_tv_diff(timeout, &origtv);
-				errno = err;
+			/* Error - check if we got something in the
+			   safequeue */
+			if (inp->cache->havesafe) {
+				_giiSafeMove(inp, inp);
+			} else {
+				*mask = 0;
+				if (timeout) {
+					int err = errno;
+					sub_tv_diff(timeout, &origtv);
+					errno = err;
+				}
+				return -1;
 			}
-			return -1;
 		}
 
 		/* Time is up or we have something */

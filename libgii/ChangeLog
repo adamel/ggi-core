@@ -1,3 +1,32 @@
+1999-02-21 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/events.h:
+	Added GII_CMDFLAG_EXTERNAL.
+
+	* include/ggi/gii.h:
+	Fixed up prototypes a bit.
+
+	* gii/gii.c, gii/init.c, gii/unix.c, include/ggi/internal/gii.h:
+	Implemented a special thread and async-signal safe queue, in which
+	events can be queued from signal handlers.
+	Optimized event queue/dequeue operations a bit.
+	Changed _giiEventBlank() to take a size argument.
+
+	* include/ggi/internal/gii-dl.h:
+	Don't duplicate _giiEventBlank() prototype.
+
+	* input/*/*.c, filter/mouse/filter.c:
+	Updated for new _giiEventBlank().
+
+	* gg/dl.c, gg/plat.h:
+	Print error message when we can't open a module.
+
+	* configure.in:
+	Check for sigprocmask.
+
+	* demos/filter.c:
+	Updated for new filter system.
+
 1999-02-20 Marcus Sundberg [marcus@ggi-project.org]
 
 	* */*:

@@ -33,7 +33,6 @@
 /* Internal API calls
  */
 
-void			_giiEventBlank(gii_event *ev);
 int			_giiEvQueueAdd(gii_input *inp, gii_event *ev);
 struct gii_input	*_giiInputAlloc(void);
 

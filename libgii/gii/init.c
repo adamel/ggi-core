@@ -36,9 +36,10 @@
 
 /* Global variables */
 uint32                _giiDebugState = 0;
-int                   _giiDebugSync = 0;
-void                 *_giiconfhandle = NULL;
+int                   _giiDebugSync  = 0;
+void                 *_giiconfhandle    = NULL;
 struct gii_filter    *_giiglobalfilters = NULL;
+void                 *_gii_safe_lock    = NULL;
 
 /* Static variables */
 static int 	      _giiLibIsUp =0 ;
@@ -66,8 +67,15 @@ int giiInit(void)
 		return err;
 	}
 
+	if ((_gii_safe_lock = ggLockCreate()) == NULL) {
+		fprintf(stderr,"LibGII: unable to initialize safe mutex.\n");
+		ggExit();
+		return GGI_EUNKNOWN;
+	}
+
 	err = ggLoadConfig(giiconffile, &_giiconfhandle);
 	if (err != GGI_OK) {
+		ggLockDestroy(_gii_safe_lock);
 		ggExit();
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
 			giiconffile);
@@ -121,6 +129,7 @@ int giiExit(void)
 	}
 	
 	ggFreeConfig(_giiconfhandle);
+	ggLockDestroy(_gii_safe_lock);
 	ggExit();
 	_giiLibIsUp=0;
 

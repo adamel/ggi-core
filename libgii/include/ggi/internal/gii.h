@@ -43,6 +43,7 @@ typedef struct gii_filter *gii_filter_t;
 /* Global variables */
 extern void                 *_giiconfhandle;
 extern struct gii_filter    *_giiglobalfilters;
+extern void                 *_gii_safe_lock;
 
 typedef int		(giifunc_handler)(struct gii_filter *filt,
 					  struct gii_input *inp,
@@ -84,6 +85,7 @@ typedef struct {
 	fd_set		fdset;
 	gii_event_mask	eventmask, inputcan;
 	uint32		flags;
+	int		havesafe;
 } gii_inputchain_cache;
 
 typedef struct gii_input {
@@ -101,6 +103,7 @@ typedef struct gii_input {
 	uint32			flags;
 
 	struct gii_ev_queue_set	*queue;
+	struct gii_ev_queue	*safequeue;
 
 	giifunc_eventpoll	*GIIeventpoll;
 	giifunc_sendevent	*GIIsendevent;
@@ -155,11 +158,14 @@ typedef struct gii_dlhandle {
 gii_dlhandle *_giiLoadDL(const char *name, const char *version);
 int _giiCloseDL(gii_dlhandle *hand);
 
-void _giiEventBlank(gii_event *ev);
-int _giiEvQueueAdd(gii_input *inp, gii_event *ev);
+void _giiEventBlank(gii_event *ev, int size);
+int  _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
 gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask, void *arg);
 
 void _giiUpdateCache(gii_input *inp);
+
+int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
+int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
 
 #endif /* _GGI_INTERNAL_GII_H */
