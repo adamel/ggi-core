@@ -31,6 +31,13 @@ typedef struct {
 	Display *disp;		/* Display to use */
 	Window   win;		/* Window to use */
 	int	 ptralwaysrel;	/* Pointer events are always relative */
-	int	 norepeat;	/* Turn off autorepeat when window is
-				   in focus */
+	int	 wait;		/* Wait for SETPARAM event before being
+				   usable */
 } gii_inputxwin_arg;
+
+/* Send this event to change parameters on the fly */
+#define GII_CMDCODE_XWINSETPARAM (0x01 | GII_CMDFLAG_PRIVATE)
+typedef struct {
+	Window	 win;
+	int	 ptralwaysrel;
+} gii_xwin_cmddata_setparam;
