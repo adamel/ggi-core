@@ -1,28 +1,32 @@
 .TH "gii_val_event" 3 GGI
 .SH NAME
-gii_val_event \- LibGII valuator events
+\fBgii_val_event\fR : LibGII valuator events
 .SH SYNOPSIS
+.nb
 #include <ggi/events.h>
-.SH DESCRIPTION
-.nf
 
 typedef struct {
 
-        COMMON_DATA;
+    COMMON_DATA;
 
-        uint32  first;          /* first valuator reported      */
-        uint32  count;          /* number reported              */
-        sint32  value[32];      /* absolute/relative values     */
+    uint32  first;          /* first valuator reported      */
+    uint32  count;          /* number reported              */
+    sint32  value[32];      /* absolute/relative values     */
 
 } gii_val_event;
-
 .fi
-A valuator is a representation of the state of an input device in terms of a physical quantity such as length. A valuator event, of type \fBgii_val_event\fR, reports a change in any of those quantities.
+.SH DESCRIPTION
+A valuator is a representation of the state of an input device in
+terms of a physical quantity such as length.  A valuator event, of
+type \fBgii_val_event\fR, reports a change in any of those quantities.
 .SH GENERATED EVENTS
-This structure is used for the \fBevValRelative\fR and \fBevValAbsolute\fR events.
+This structure is used for the \fBevValRelative\fR and \fBevValAbsolute\fR
+events.
 .SH STRUCTURE MEMBERS
-A valuator may be either absolute or relative, like pointer motion events.
+A valuator may be either absolute or relative, like pointer motion
+events.
 
-To interpret the numbers, query valuator device info with the \fBGII_CMDCODE_GETVALINFO\fR command code.
+To interpret the numbers, query valuator device info with the
+\fBGII_CMDCODE_GETVALINFO\fR command code.
 .SH SEE ALSO
-\fBgii_event\fR (3), \fBgii_cmddata_getvalinfo\fR (3) 
+\fBgii_event(3)\fR, \fBgii_cmddata_getvalinfo(3)\fR

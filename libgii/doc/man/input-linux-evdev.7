@@ -1,18 +1,22 @@
 .TH "input-linux-evdev" 7 GGI
 .SH NAME
-input-linux-evdev \- Linux event interface input
+\fBinput-linux-evdev\fR : Linux event interface input
 .SH SYNOPSIS
-\fBinput-linux-evdev\fR : [\fIdevice\fR]
+.nb
+input-linux-evdev: [<device>]
+.fi
 .SH DESCRIPTION
-Reads events from the Linux event interface (\fB/dev/input/eventX\fR) and converts them to LibGII events.
+Reads events from the Linux event interface (\fB/dev/input/eventX\fR) and
+converts them to LibGII events.
 .SH OPTIONS
 .TP
 \fBdevice\fR
-Specifies the device to use, the default is \fB/dev/input/event0\fR.
+Specifies the device to use, the default is
+\fB/dev/input/event0\fR.
 .PP
 .SH BUGS/TODO
 .IP \(bu 4
-Key repeat messages are not sent, which can annoy users who want to use the cursor keys.
+Key repeat messages are not sent, which can annoy users who want
+to use the cursor keys.
 .IP \(bu 4
 Handles setting of keyclick and bell, which can also annoy users.
-

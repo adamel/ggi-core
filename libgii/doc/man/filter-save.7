@@ -1,12 +1,15 @@
 .TH "filter-save" 7 GGI
 .SH NAME
-filter-save \- Event saver
+\fBfilter-save\fR : Event saver
 .SH SYNOPSIS
-\fBfilter-save\fR : [\fIfile\fR]
+.nb
+filter-save: [<file>]
 
-\fBfilter-save\fR : [|\fIcmd\fR]
+filter-save: |[cmd]
+.fi
 .SH DESCRIPTION
-\fBfilter-save\fR writes all events to a file. This can be useful to repeat the same event flow later.
+\fBfilter-save\fR writes all events to a file. This can be useful to
+repeat the same event flow later.
 .SH OPTIONS
 .TP
 \fBfile\fR
@@ -14,7 +17,9 @@ Name of the destination file; the default is the standard output.
 .PP
 .TP
 \fBcmd\fR
-If the specified name starts with a "|", the following string is executed as a command and the filter output is piped into the new process' stdin.
+If the specified name starts with a \fB|\fR, the following
+string is executed as a command and the filter output is
+piped into the new process' stdin.
 .PP
 .SH SEE ALSO
-\fBinput-file\fR (7) 
+\fBinput-file(7)\fR

@@ -1,47 +1,49 @@
 .TH "gii_expose_event" 3 GGI
 .SH NAME
-gii_expose_event \- LibGII expose events
+\fBgii_expose_event\fR : LibGII expose events
 .SH SYNOPSIS
+.nb
 #include <ggi/events.h>
-.SH DESCRIPTION
-.nf
 
 typedef struct gii_expose_event {
 
-        COMMON_DATA;
+    COMMON_DATA;
 
-        uint32  x,y;
-        uint32  h,w;
+    uint32  x,y;
+    uint32  h,w;
 
 } gii_expose_event;
-
 .fi
-If an application loses the focus and is not physically displayed (e.g. console switching, iconifying), it may be stopped. Some targets may implement a backbuffer and allow continuing, though.
+.SH DESCRIPTION
+If an application loses the focus and is not physically displayed
+(e.g. console switching, iconifying), it may be stopped. Some targets
+may implement a backbuffer and allow continuing, though.
 
-After reactivation, the application will receive a redraw event, \fBevExpose\fR.
+After reactivation, the application will receive a redraw event,
+\fBevExpose\fR.
 .SH GENERATED EVENTS
 The \fBgii_expose_event\fR is used for the \fBevExpose\fR event.
 .SH STRUCTURE MEMBERS
 The fields describe the region which needs to be redrawn.
 .SH EXAMPLES
-.SS evExpose handling skeleton
-.nf
+\fBevExpose\fR handling skeleton:
 
-    ggi_visual_t vis;
-    ggi_event ev;
+.nb
+ggi_visual_t vis;
+ggi_event ev;
 
-    /* ... wait and get the event... */
+/* ... wait and get the event... */
 
-    if (ev.any.type == evExpose) {
-        /* We might not be able to render partially ... */
-	render_screen(vis);
-                
-        /* but flush only the region needed */
-        ggiFlushRegion(vis, ev.expose.x, ev.expose.y,
-			    ev.expose.w, ev.expose.h);
-        }
-        /* ... etc ... */
-    
+if (ev.any.type == evExpose) {
+    /* We might not be able to render partially ... */
+    render_screen(vis);
+              
+    /* but flush only the region needed */
+    ggiFlushRegion(vis, ev.expose.x, ev.expose.y,
+                        ev.expose.w, ev.expose.h);
+}
+
+/* ... etc ... */
 .fi
 .SH SEE ALSO
-\fBgii_event\fR (3) 
+\fBgii_event(3)\fR

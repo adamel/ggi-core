@@ -1,71 +1,91 @@
 .TH "input-linux-mouse" 7 GGI
 .SH NAME
-input-linux-mouse \- Direct mouse input
+\fBinput-linux-mouse\fR : Direct mouse input
 .SH SYNOPSIS
-\fBinput-linux-mouse\fR : [\fImousetype\fR] [,\fIfile\fR] [, [b\fIbaud\fR] [r\fIrts\fR] [d\fIdtr\fR] ]
+.nb
+input-linux-mouse: [<mousetype>] [,<file>] [,[b<bauds>][r<rts>][d<dtr>]]
+.fi
 .SH DESCRIPTION
-This input opens a file (usually a device file or pipe) and reads mouse protocol data from it.
+This input opens a file (usually a device file or pipe) and reads
+mouse protocol data from it.
 .SH OPTIONS
 .TP
 \fBmousetype\fR
-Indicates what type of mouse is attached. The following types are supported:
+Indicates what type of mouse is attached.  The following
+types are supported:
 .RS
 .IP \(bu 4
 \fBms\fR, \fBMicrosoft\fR : Two button Microsoft compatible mice.
 .IP \(bu 4
-\fBms3\fR, \fBIntelliMouse\fR, \fBmman+\fR : Serial Intellimouse or compatible. Supports four buttons for mice like the Logitech MouseMan+.
+\fBms3\fR, \fBIntelliMouse\fR, \fBmman+\fR : Serial Intellimouse or
+compatible. Supports four buttons for mice like the Logitech
+MouseMan+.
 .IP \(bu 4
-\fBMouseSystems\fR, \fBmsc\fR : MouseSystems compatible (used in most 3-button mice).
+\fBMouseSystems\fR, \fBmsc\fR : MouseSystems compatible (used in
+most 3-button mice).
 .IP \(bu 4
-\fBLogitech\fR, \fBlogi\fR : Used in older Logitech serial mice.
+\fBLogitech\fR, \fBlogi\fR :  Used in older Logitech serial mice.
 .IP \(bu 4
-\fBmm\fR, \fBMMSeries\fR : MM series mice.
+\fBmm\fR, \fBMMSeries\fR :    MM series mice.
 .IP \(bu 4
-\fBSun\fR : Sun mice. The protocol is the same as 'msc' protocol except it used only 3 bytes per packet.
+\fBSun\fR : Sun mice. The protocol is the same as 'msc' protocol
+except it used only 3 bytes per packet.
 .IP \(bu 4
-\fBMouseMan\fR, \fBmman\fR : MouseMan protocol.
+\fBMouseMan\fR, \fBmman\fR :  MouseMan protocol.
 .IP \(bu 4
 \fBBusMouse\fR, \fBbm\fR : Non-PS/2 busmice.
 .IP \(bu 4
-\fBLinuxUSB\fR, \fBlnxusb\fR : IMPS2 that doesn't choke on USB (no init attempted).
+\fBLinuxUSB\fR, \fBlnxusb\fR : IMPS2 that doesn't choke on USB (no
+init attempted).
 .IP \(bu 4
-\fBps2\fR, \fBPS/2\fR : PS/2 mice (most non-serial mice use this protocol)
+\fBps2\fR, \fBPS/2\fR : PS/2 mice (most non-serial mice use this
+protocol)
 .IP \(bu 4
-\fBimps2\fR, \fBIMPS/2\fR : PS/2 IntelliMouse and compatible (not USB, see lnxusb for that.)
+\fBimps2\fR, \fBIMPS/2\fR : PS/2 IntelliMouse and compatible (not
+USB, see lnxusb for that.)
 .IP \(bu 4
-\fBmmanps2\fR, \fBMouseManPlusPS/2\fR : PS/2 Logitech MouseMan+ and compatible.
+\fBmmanps2\fR, \fBMouseManPlusPS/2\fR : PS/2 Logitech MouseMan+ and
+compatible.
 .RE
+Most of the strings supported by GPM, SVGAlib and XFree can be
+specified.  If you find one that isn't, please report.
 
-Most of the strings supported by GPM, SVGAlib and XFree can be specified. If you find one that isn't, please report.
-
-The special value \fBauto\fR tells \fBinput-linux-mouse\fR to read \fB~/.ggi/input/linux-mouse\fR, and if that fails,\fB$sysconfdir/ggi/input/linux-mouse\fR. If none of the two files are found, \fBinput-linux-mouse\fR tries to auto-detect the mouse, and as a last resort uses the mouse information specified in \fB/etc/vga/libvga.config\fR.
+The special value \fBauto\fR tells \fBinput-linux-mouse\fR to read
+\fB~/.ggi/input/linux-mouse\fR, and if that fails,
+\fB$sysconfdir/ggi/input/linux-mouse\fR.  If none of the two files are
+found, \fBinput-linux-mouse\fR tries to auto-detect the mouse, and as
+a last resort uses the mouse information specified in
+\fB/etc/vga/libvga.config\fR.
 .PP
 .TP
 \fBfile\fR
-The file to read mouse protocol data from; defaults to \fB/dev/mouse\fR.
+The file to read mouse protocol data from; defaults to
+\fB/dev/mouse\fR.
 .PP
 .TP
-\fBbbaud\fR
+\fBbaud\fR
 Baud rate of mouse device.
 .PP
 .TP
-\fBrrts\fR
-Turns off RTS if set to \fB0\fR; turns RTS on if set to a number greater than 0.
+\fBrts\fR
+Turns off RTS if set to \fB0\fR; turns RTS on if
+set to a number greater than 0.
 .PP
 .TP
-\fBrdtr\fR
-Turns off DTR if set to \fB0\fR; turns DTR on if set to a number greater than 0.
+\fBdtr\fR
+Turns off DTR if set to \fB0\fR; turns DTR on if set
+to a number greater than 0.
 .PP
 .SH FEATURES
 .IP \(bu 4
 Generates evPtr* events.
 .SH FILES
-\fB~/.ggi/input/linux-mouse\fR and \fB$sysconfdir /ggi/input/linux-mouse\fR consists of the following entries:
-.nf
+\fB~/.ggi/input/linux-mouse\fR and \fB$sysconfdir/ggi/input/linux-mouse\fR
+consists of the following entries:
 
-    mouse mousetype
-    mdev file
-    
+.nb
+mouse mousetype
+mdev file
 .fi
-where \fImousetype\fR and \fIfile\fR has the same semantics as the invocation options of the same names.
-
+where \fBmousetype\fR and \fBfile\fR has the same semantics as the
+invocation options of the same names.
