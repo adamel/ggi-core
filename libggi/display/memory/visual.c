@@ -170,6 +170,14 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	if (MEMLIB_PRIV(vis)->inputbuffer)
 	{
 		gii_input *inp;
+
+		MEMLIB_PRIV(vis)->inputbuffer->visx=
+		MEMLIB_PRIV(vis)->inputbuffer->visy=
+		MEMLIB_PRIV(vis)->inputbuffer->virtx=
+		MEMLIB_PRIV(vis)->inputbuffer->virty=
+		MEMLIB_PRIV(vis)->inputbuffer->frames=
+		MEMLIB_PRIV(vis)->inputbuffer->visframe=0;
+
 		GGIDPRINT_MISC("Adding gii to shmem-memtarget\n");
 
 		/* First allocate a new gii_input descriptor. */

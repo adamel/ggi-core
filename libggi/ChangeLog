@@ -1,3 +1,8 @@
+1999-03-28 Andreas Beck [becka@ggi-project.org]
+
+	* display/memory/*.c:
+	Added geometry negotiation across shmem visuals.
+
 1999-03-27 Marcus Sundberg [marcus@ggi-project.org]
 
 	* libtool.m4:

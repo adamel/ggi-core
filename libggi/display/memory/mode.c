@@ -190,6 +190,16 @@ int GGI_memory_setmode(ggi_visual *vis, ggi_mode *mode)
 	if (err)
 		return err;
 
+	if (MEMLIB_PRIV(vis)->inputbuffer) {
+		MEMLIB_PRIV(vis)->inputbuffer->visx=mode->visible.x;
+		MEMLIB_PRIV(vis)->inputbuffer->visy=mode->visible.y;
+		MEMLIB_PRIV(vis)->inputbuffer->virtx=mode->virt.x;
+		MEMLIB_PRIV(vis)->inputbuffer->virty=mode->virt.y;
+		MEMLIB_PRIV(vis)->inputbuffer->frames=mode->frames;
+		MEMLIB_PRIV(vis)->inputbuffer->type=mode->graphtype;
+		MEMLIB_PRIV(vis)->inputbuffer->visframe=0;
+	}
+
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 	GGIDPRINT("display-memory:GGIsetmode: change indicated\n",err);
 
@@ -243,12 +253,22 @@ int GGI_memory_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_memory_getmode(ggi_visual *vis, ggi_mode *mode)
 {
+	ggi_mode mymode;
 	GGIDPRINT("display-memory: GGIgetmode(%p,%p)\n", vis, mode);
 
 	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL)
 		return -1;
 
-	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
+	memcpy(&mymode, LIBGGI_MODE(vis), sizeof(ggi_mode));
+	if (MEMLIB_PRIV(vis)->inputbuffer) {
+		mymode.visible.x=MEMLIB_PRIV(vis)->inputbuffer->visx;
+		mymode.visible.y=MEMLIB_PRIV(vis)->inputbuffer->visy;
+		mymode.virt.x   =MEMLIB_PRIV(vis)->inputbuffer->virtx;
+		mymode.virt.y   =MEMLIB_PRIV(vis)->inputbuffer->virty;
+		mymode.frames   =MEMLIB_PRIV(vis)->inputbuffer->frames;
+		mymode.graphtype=MEMLIB_PRIV(vis)->inputbuffer->type;
+	}
+	memcpy(mode, &mymode, sizeof(ggi_mode));
 
 	return 0;
 }

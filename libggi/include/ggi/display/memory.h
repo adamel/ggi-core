@@ -57,6 +57,7 @@ enum memtype {
 
 typedef struct {
 	int writeoffset;	/* We should lock access to that one ... */
+	int visx,visy,virtx,virty,frames,visframe,type;
 	char buffer[1];		/* This index will be used "overflowing" */
 } inpbuffer;
 
