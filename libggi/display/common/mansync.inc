@@ -86,13 +86,19 @@
 	#define MANSYNC_SIGNAL	SIGPROF
 #endif
 
-void _mansync_handler(int unused)
-{ 
+static void _mansync_dummy(int unused)
+{
+	signal(MANSYNC_SIGNAL, _mansync_dummy);
+}
+
+static void _mansync_handler(int unused)
+{
+	signal(MANSYNC_SIGNAL, _mansync_dummy);
 	MANSYNC_DOFLUSH;
 	signal(MANSYNC_SIGNAL,_mansync_handler);
 }
 
-void _mansync_start(ggi_visual *vis)
+static void _mansync_start(ggi_visual *vis)
 {
         switch (MANSYNC_CHILDPID = fork()) {
 	        case 0: {
@@ -112,7 +118,7 @@ void _mansync_start(ggi_visual *vis)
 	}
 }
 
-void _mansync_stop(ggi_visual *vis)
+static void _mansync_stop(ggi_visual *vis)
 {
 	signal(MANSYNC_SIGNAL, MANSYNC_OLDHANDLER);
 	kill(MANSYNC_CHILDPID, SIGKILL);
@@ -120,12 +126,12 @@ void _mansync_stop(ggi_visual *vis)
 	MANSYNC_ISASYNC = 1;
 }
 
-void _mansync_ignore(ggi_visual *vis)
+static void _mansync_ignore(ggi_visual *vis)
 {
-	signal(MANSYNC_SIGNAL, SIG_IGN);
+	signal(MANSYNC_SIGNAL, _mansync_dummy);
 }
 
-void _mansync_cont(ggi_visual *vis)
+static void _mansync_cont(ggi_visual *vis)
 {
 	signal(MANSYNC_SIGNAL, _mansync_handler);
 }
@@ -140,7 +146,7 @@ void _mansync_cont(ggi_visual *vis)
 #include <pthread.h>
 
 
-void _mansync_thread(ggi_visual *vis)
+static void _mansync_thread(ggi_visual *vis)
 {
 	while(!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
 		usleep(1000000/MANSYNC_FPS);
@@ -148,24 +154,24 @@ void _mansync_thread(ggi_visual *vis)
 	}
 }
 
-void _mansync_start(ggi_visual *vis)
+static void _mansync_start(ggi_visual *vis)
 {
 	pthread_t p;
 	pthread_create(&p, NULL, _mansync_thread, vis);
 	MANSYNC_ISASYNC = 0;
 }
 
-void _mansync_stop(ggi_visual *vis)
+static void _mansync_stop(ggi_visual *vis)
 {
 	/* Thread should die automatically */
 	MANSYNC_ISASYNC = 1;
 }
 
-void _mansync_ignore(ggi_visual *vis)
+static void _mansync_ignore(ggi_visual *vis)
 {
 }
 
-void _mansync_cont(ggi_visual *vis)
+static void _mansync_cont(ggi_visual *vis)
 {
 }
 
@@ -177,38 +183,49 @@ void _mansync_cont(ggi_visual *vis)
 
 #ifdef MANSYNC_ALARM
 
+#ifndef MANSYNC_OLDHANDLER
+	#error Target must provide MANSYNC_OLDHANDLER!
+#endif
+
 #ifdef _AIX
 int setitimer (int Which, const struct itimerval *value, struct itimerval *ovalue);
 #endif
 
-void _mansync_handler(int unused)
-{ 
+static void _mansync_dummy(int unused)
+{
 	struct itimerval tval={{0,00000},{0,200000}};
-	signal(SIGALRM, _mansync_handler);
-	MANSYNC_DOFLUSH;
+	signal(SIGALRM, _mansync_dummy);
 	setitimer(ITIMER_REAL,&tval,NULL);
 }
 
-void _mansync_start(ggi_visual *vis)
-{
+static void _mansync_handler(int unused)
+{ 
+	MANSYNC_DOFLUSH;
+	struct itimerval tval={{0,00000},{0,200000}};
 	signal(SIGALRM, _mansync_handler);
+	setitimer(ITIMER_REAL,&tval,NULL);
+}
+
+static void _mansync_start(ggi_visual *vis)
+{
+	MANSYNC_OLDHANDLER = signal(SIGALRM, _mansync_handler);
 	alarm(1);
 	MANSYNC_ISASYNC = 0;
 }
 
-void _mansync_stop(ggi_visual *vis)
+static void _mansync_stop(ggi_visual *vis)
 {
 	alarm(0);
-	signal(SIGALRM, SIG_DFL);
+	signal(SIGALRM, MANSYNC_OLDHANDLER);
 	MANSYNC_ISASYNC = 1;
 }
 
-void _mansync_ignore(ggi_visual *vis)
+static void _mansync_ignore(ggi_visual *vis)
 {
-	signal(SIGALRM, SIG_IGN);
+	signal(SIGALRM, _mansync_dummy);
 }
 
-void _mansync_cont(ggi_visual *vis)
+static void _mansync_cont(ggi_visual *vis)
 {
 	signal(SIGALRM, _mansync_handler);
 }

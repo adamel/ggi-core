@@ -42,7 +42,6 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 
 	xhook->xoff=x;
 	xhook->yoff=y;
-	ggiFlush(vis);
 	
 	return 0;
 }
@@ -249,7 +248,7 @@ static int shmerrorhandler (Display * disp, XErrorEvent * event)
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	struct Xhooks *xhook;
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	XSizeHints hint;
 	unsigned int fg, bg;
 	XVisualInfo vinfo;
@@ -257,13 +256,12 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	
 	if ((rc=GGIcheckmode(vis,tm))) return rc;
 
-	xhook=LIBGGI_PRIVATE(vis);
-
 	if (XLIB_PRIV(vis)->XLibLock++!=0) 
 		{XLIB_PRIV(vis)->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
-	if (!(xhook->isasync))
-		_mansync_ignore(vis);
 	
+	if (!(MANSYNC_ISASYNC))
+		_mansync_ignore(vis);
+
 	_GGIbasiccheck(vis,tm,&vinfo);
 	
 	xhook->xoff=xhook->yoff=0;
@@ -446,10 +444,10 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	
 	DPRINT("X: Flush.\n");
 	
-	if (!(xhook->isasync))
-		_mansync_cont(vis);
-
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
+
+	if (!(MANSYNC_ISASYNC))
+		_mansync_cont(vis);
 
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 
