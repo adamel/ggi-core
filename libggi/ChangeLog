@@ -1,4 +1,13 @@
-Mon Feb 01 1999 Marcus Sundberg [marcus@ggi-project.org]
+1999-02-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Added linear_2 to DEFAULTSUBDIRS.
+
+	* ltconfig, ltmain.sh, */Makefile.am:
+	Upgraded to current libtool and changed Makefiles accordingly.
+	Now libggi.so gets linked properly into sublibs.
+
+1999-02-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ggi/EXPSYMS, ggi/Makefile.am, ggi/unix.c, include/ggi/Makefile.am, include/ggi/ggi-unix.h
 	Added UNIX-specific ggiEventSelect() function.
