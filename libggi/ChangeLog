@@ -3,6 +3,9 @@
 	* display/glide/mode.c, display/glide/pixel.c:
 	Updated for new generic-color lib.
 
+	* display/glide/mode.c, display/glide/visual.c:
+	Added DirectBuffer support. Now you can run XGGI on 3DFX cards!
+
 1999-05-23 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/internal/debug.h:
