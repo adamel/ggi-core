@@ -933,23 +933,34 @@ else
 fi
 
 if test "x$ac_cv_func_snprintf" != "xyes"; then
-	AC_LIBOBJ([snprintf])
-	AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
-	GG_EXTRA_SYMBOLS="ggsnprintf
+	AC_CHECK_FUNC(_snprintf)
+	if test "x$ac_cv_func__snprintf" = "xyes"; then
+		AC_SUBST(REPLACE_SNPRINTF, ["#define snprintf _snprintf"])
+	else
+		AC_LIBOBJ([snprintf])
+		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
+		GG_EXTRA_SYMBOLS="ggsnprintf
 $GG_EXTRA_SYMBOLS"
-	gg_link_with_replace=yes
+		gg_link_with_replace=yes
+	fi
 else
 	AC_SUBST(REPLACE_SNPRINTF, ["/* using system snprintf */"])
 fi
 
 if test "x$ac_cv_func_vsnprintf" != "xyes"; then
-	if test "x$ac_cv_func_snprintf" = "xyes"; then
-		AC_LIBOBJ([snprintf])
-	fi
-	AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
-	GG_EXTRA_SYMBOLS="ggvsnprintf
+	AC_CHECK_FUNC(_vsnprintf)
+	if test "x$ac_cv_func__vsnprintf" = "xyes"; then
+		AC_SUBST(REPLACE_VSNPRINTF, ["#define vsnprintf _vsnprintf"])
+	else
+		if test "x$ac_cv_func_snprintf" = "xyes" -o
+			"x$ac_cv_func__snprintf" = "xyes"; then
+			AC_LIBOBJ([snprintf])
+		fi
+		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
+		GG_EXTRA_SYMBOLS="ggvsnprintf
 $GG_EXTRA_SYMBOLS"
-	gg_link_with_replace=yes
+		gg_link_with_replace=yes
+	fi
 else
 	AC_SUBST(REPLACE_VSNPRINTF, ["/* using system vsnprintf */"])
 fi
