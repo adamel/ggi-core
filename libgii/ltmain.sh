@@ -3090,15 +3090,8 @@ func_mode_link ()
 
       -mt|-mthreads|-kthread|-Kthread|-pthread|-pthreads|--thread-safe)
 	compiler_flags="$compiler_flags $arg"
-	if test "$linkmode" = lib ; then
-	    case $"new_inherited_linker_flags " in
-		*" $deplib "*) ;;
-		* ) new_inherited_linker_flags="$new_inherited_linker_flags $deplib" ;;
-	    esac
-	else
-	    compile_command="$compile_command $arg"
-	    finalize_command="$finalize_command $arg"
-	fi
+	compile_command="$compile_command $arg"
+	finalize_command="$finalize_command $arg"
 	continue
 	;;
 
