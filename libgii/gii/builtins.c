@@ -9,48 +9,47 @@
 void _giiInitBuiltins(void);
 void _giiExitBuiltins(void);
 
+#ifdef BUILTIN_FILTER_MOUSE
+extern void * filter_mouse;
+#endif
+#ifdef BUILTIN_FILTER_KEYTRANS
+extern void * filter_keytrans;
+#endif
+#ifdef BUILTIN_FILTER_SAVE
+extern void * filter_save;
+#endif
+#ifdef BUILTIN_FILTER_TCP
+extern void * filter_tcp;
+#endif
 
-static int _ggbi__(gii_input *inp,const char *args,void *argptr)
+static struct gg_symbol filters[] = {
+#ifdef BUILTIN_FILTER_MOUSE
+  { "mouse", &filter_mouse },
+#endif
+#ifdef BUILTIN_FILTER_KEYTRANS
+  { "keytrans", &filter_keytrans },
+#endif
+#ifdef BUILTIN_FILTER_SAVE
+  { "save", &filter_save },
+#endif
+#ifdef BUILTIN_FILTER_TCP
+  { "tcp", &filter_tcp },
+#endif
+  { NULL, NULL }
+};
+
+static struct gg_symbol inputs[] = {
+  { NULL, NULL }
+};
+
+void _giiInitBuiltins(void)
 {
-	GIIDPRINT_MISC("input-fake starting. (args=%s,argptr=%p)\n",
-		       args, argptr);
-	inp->targetcan=emAll;		/* This should actually be 0. */
-	inp->GIIseteventmask(inp,emAll);
-	inp->maxfd = 0;
-	inp->flags = 0;
-	GIIDPRINT_MISC("input-null fully up\n");
-
-	return 0;
+	ggAddSymtable("filters", filters);
+	ggAddSymtable("inputs",  inputs);
 }
 
-static struct gg_symbol _filters_builtins[] = {
-  { "GIIdlinit_mouse", &_ggbi__ },
-  { "GIIdlinit_keytrans", &_ggbi__ },
-  { "GIIdlinit_save", &_ggbi__ },
-  { "GIIdlinit_tcp", &_ggbi__ },
-  { NULL, NULL }
-};
-
-
-static struct gg_symbol _inputs_builtins[] = {
-  { "GIIdlinit_null", &_ggbi__ },
-  { "GIIdlinit_file", &_ggbi__ },
-  { "GIIdlinit_tcp", &_ggbi__ },
-  { "GIIdlinit_stdin", &_ggbi__ },
-  { "GIIdlinit_x", &_ggbi__ },
-  { "GIIdlinit_xwin", &_ggbi__ },
-  { "GIIdlinit_mouse", &_ggbi__ },
-  { "GIIdlinit_linux_mouse", &_ggbi__ },
-  { "GIIdlinit_spaceorb", &_ggbi__ },
-  { NULL, NULL }
-};
-
-void _giiInitBuiltins(void) {
-    ggAddSymtable("filters", _filters_builtins);
-    ggAddSymtable("inputs",  _inputs_builtins);
-}
-
-void _giiExitBuiltins(void) {
-    ggDelSymtable("filters");
-    ggDelSymtable("inputs");
+void _giiExitBuiltins(void)
+{
+	ggDelSymtable("filters");
+	ggDelSymtable("inputs");
 }

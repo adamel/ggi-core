@@ -166,6 +166,22 @@ GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
 
 /*
 ******************************************************************************
+ Symtable for modules
+******************************************************************************
+*/
+
+typedef void * gg_bundle;
+
+struct gg_symbol {
+	const char * name;
+	void *       addr;
+};
+
+GGAPIFUNC int  ggAddSymtable(const char * name, struct gg_symbol * symbols);
+GGAPIFUNC void ggDelSymtable(const char * name);
+
+/*
+******************************************************************************
  Dynamic module loading
 ******************************************************************************
 */

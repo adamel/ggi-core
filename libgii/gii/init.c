@@ -59,6 +59,8 @@ static int 	      _giiLibIsUp =0 ;
 static char           giiconfstub[512] = GIICONFDIR;
 static char          *giiconfdir = giiconfstub + GIITAGLEN;
 
+void _giiInitBuiltins();
+void _giiExitBuiltins();
 
 /* 
  * Returns the directory where global config files are kept
@@ -154,6 +156,8 @@ int giiInit(void)
 			    _giiDebug);
 	}
 	
+	_giiInitBuiltins();
+	
 	_giiLibIsUp++;
 	
 	return 0;
@@ -182,6 +186,8 @@ int giiExit(void)
 	}
 	
 	DPRINT_CORE("giiExit: really destroying.\n");
+	
+	_giiExitBuiltins();
 	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);

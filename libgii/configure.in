@@ -977,6 +977,18 @@ if test "$use_memdebug" = "yes"; then
 fi
 
 dnl ========================================================================
+dnl builtin stuff
+
+AM_CONDITIONAL(BUILTIN_FILTER_MOUSE,    true)
+AC_DEFINE(BUILTIN_FILTER_MOUSE, 1, [builtin filter mouse])
+AM_CONDITIONAL(BUILTIN_FILTER_KEYTRANS, true)
+AC_DEFINE(BUILTIN_FILTER_KEYTRANS, 1, [builtin filter keytrans])
+AM_CONDITIONAL(BUILTIN_FILTER_SAVE,     true)
+AC_DEFINE(BUILTIN_FILTER_SAVE, 1, [builtin filter save])
+AM_CONDITIONAL(BUILTIN_FILTER_TCP,      true)
+AC_DEFINE(BUILTIN_FILTER_TCP, 1, [builtin filter tcp])
+
+dnl ========================================================================
 dnl Finally add some flags
 
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems

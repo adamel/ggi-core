@@ -1,0 +1,15 @@
+# filters
+if BUILTIN_FILTER_MOUSE
+builtins_sources += $(srcdir)/builtins/filter_mouse.c
+endif
+if BUILTIN_FILTER_KEYTRANS
+builtins_sources += $(srcdir)/builtins/filter_keytrans.c
+endif
+if BUILTIN_FILTER_SAVE
+builtins_sources += $(srcdir)/builtins/filter_save.c
+endif
+if BUILTIN_FILTER_TCP
+builtins_sources += $(srcdir)/builtins/libtcp.c
+builtins_sources += $(srcdir)/builtins/filter_tcp.c
+endif
+#

@@ -42,18 +42,6 @@
 **
 */
 
-typedef void * gg_bundle;
-
-struct gg_symbol {
-	const char * name;
-	void *       addr;
-};
-
-/* GGAPIFUNC */
-int  ggAddSymtable(const char * name, struct gg_symbol * symbols);
-/* GGAPIFUNC */
-void ggDelSymtable(const char * name);
-
 /* GGAPIFUNC */
 gg_bundle ggOpenBundle(const char *location);
 /* GGAPIFUNC */
