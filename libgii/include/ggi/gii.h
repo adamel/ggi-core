@@ -34,7 +34,7 @@
 extern "C" {
 #endif /* __cplusplus */
 
-#ifndef _BUILDING_LIBGII
+#ifndef _INTERNAL_LIBGII
 typedef void *gii_input_t;
 typedef void *gii_filter_t;
 #endif
