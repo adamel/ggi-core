@@ -120,7 +120,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* handle arguments */
 
-	args = parse_arguments(mt, args);
+	args = parse_arguments(mt, (char *) args);
 
 	if (args == NULL) {
 		free(mt);
