@@ -328,7 +328,7 @@ fi
 AC_CC_CAN_EMMS
 if test "$do_mmx" = "yes"; then 
    if test "$ac_cc_can_emms" != "yes"; then
-      AC_MSG_ERROR(MMX explicitly requested, but compiler cannot compile MMX!)
+      AC_MSG_ERROR(MMX explicitly requested but compiler cannot compile MMX!)
       do_mmx=no
    fi
 fi
@@ -354,7 +354,7 @@ fi
 AC_CC_CAN_FEMMS
 if test "$do_mmx" = "yes"; then 
    if test "$ac_cc_can_femms" != "yes"; then
-      AC_MSG_ERROR(MMX explicitly requested, but compiler cannot compile MMX!)
+      AC_MSG_ERROR(MMX explicitly requested but compiler cannot compile MMX!)
       do_mmx=no
    fi
 fi
