@@ -150,7 +150,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	/* Retrieve the current keymap */
 	if (ioctl(0, GIO_KEYMAP, &priv->kbd_keymap) < 0) {
-		free(priv)
+		free(priv);
 		error = GGI_ENODEVICE;
 		goto error;
 	}
