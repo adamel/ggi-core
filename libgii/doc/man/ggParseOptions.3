@@ -1,4 +1,4 @@
-.TH "ggParseOptions" 3 "2004-11-17" "libgg-current" GGI
+.TH "ggParseOptions" 3 "2004-11-28" "libgg-current" GGI
 .SH NAME
 \fBggParseOptions\fR, \fBggSystemOptions\fR : Generic configuration file/registry extraction routines
 .SH SYNOPSIS
@@ -6,13 +6,13 @@
 .nf
 #include <ggi/gg.h>
 
-int ggSystemOpts(char **rls, gg_option *optlist, int count);
+int ggSystemOptions(char **rls, gg_option *optlist, int count);
 
-char *ggParseOpts(const char *str, gg_option *optlist, int count, int flag);
+char *ggParseOptions(const char *str, gg_option *optlist, int count, int flag);
 .fi
 
 .SH DESCRIPTION
-\fBggSystemOpts\fR is a front-end for various utilities to retrieve
+\fBggSystemOptions\fR is a front-end for various utilities to retrieve
 configuration information from configuration files/registries/etc
 present in the operating system environment.  What utility is used is
 determined by the first part of each of the strings in \fIrls\fR, which
@@ -37,12 +37,12 @@ be searched (For example, to search for an option named "useaccel"
 without respect to section globally in a file, one would specify
 \fB'basicfile:||/path/to/file||useaccel'\fR in the \fIrls\fR string.)
 
-\fBggParseOpts\fR parses a string \fIstr\fR of options in LibGG's option 
+\fBggParseOptions\fR parses a string \fIstr\fR of options in LibGG's option 
 format and places the results in the ".name" members of the \fIoptlist\fR.  
 The parameter \fIcount\fR specifies the length of optlist.  The parameter
 \fIflags\fR is a bitwise or of values that alter behavior, the only
 one defined at this time being GG_PARSEOPTS_ALLOW_UNKNOWN, which, if
-present, will cause ggParseOpts to ignore options found in the string
+present, will cause ggParseOptions to ignore options found in the string
 for which there are no matching entries in optlist (normally this 
 generates a failure and a warning message).
 
@@ -101,10 +101,10 @@ Option names and values in \fIstr\fR are limited in length to
 GG_MAX_OPTION_NAME and GG_MAX_OPTION_RESULT bytes, respectively, including 
 one byte for a terminating NULL character.
 .SH RETURN VALUE
-\fBggSystemOpts\fR returns \fB0\fR on success and an \fBgg-error(3)\fR code on
+\fBggSystemOptions\fR returns \fB0\fR on success and an \fBgg-error(3)\fR code on
 failure.
 
-\fBggParseOpts\fR returns the position in \fIstr\fR after the last character
+\fBggParseOptions\fR returns the position in \fIstr\fR after the last character
 of a valid option string, or NULL if \fIstr\fR was determined not to be
 a valid option string.  Even on failure, the contents of \fIoptlist\fR 
 may have been altered.
