@@ -1,3 +1,10 @@
+1999-12-28 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/X/mode.c:
+	Not calling XSync() directly after XShmPutImage() can give significant
+	performance improvements on SMP machines. Instead we call it before,
+	to prevent the X server from being flooded by ShmPut requests.
+
 1999-12-23 Steve Cheng [steve@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml, doc/man/ggiInit.3ggi
