@@ -194,7 +194,7 @@ void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
 			break;
 		}
 		if (pixfmt->red_mask	== 0x7c00 &&
-		    pixfmt->green_mask	== 0x03f0 &&
+		    pixfmt->green_mask	== 0x03e0 &&
 		    pixfmt->blue_mask	== 0x001f) {
 			if (revendian) {
 				pixfmt->stdformat
