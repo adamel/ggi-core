@@ -70,6 +70,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	fprintf(stderr, "Connecting to the TeleServer...\n");
 
 	if (tclient_open(th->client, display_num) < 0) {
+		free(vis->gc);
 		free(th->client);
 		free(th);
 		return -1;
@@ -95,6 +96,8 @@ int GGIdlcleanup(ggi_visual *vis)
 		th->connected = 0;
 	}
 
+	free(vis->gc);
+	free(th->client);
 	free(th);
 
 	return 0;
