@@ -642,7 +642,6 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 		ev.cmd.code = GII_CMDCODE_XWINSETPARAM;
 		data->win = xhook->window;
 		data->ptralwaysrel = 0;
-		data->norepeat = 1;
 
 		giiEventSend(xhook->inp, &ev);
 	}
