@@ -29,6 +29,7 @@ static void testcase1(const char *desc)
 	int i, j;
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
+	if (dontrun) return;
 
 	_giiEventBlank(&ev, sizeof(gii_any_event));
 

@@ -43,6 +43,7 @@ static void testcase1(const char *desc)
 	uint32 step_estimate;
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
+	if (dontrun) return;
 
 	/* Testcase: Check if time goes forward for over one minute.
 	 */
@@ -90,6 +91,7 @@ static void testcase2(const char *desc)
 	time_t t2, t4;
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
+	if (dontrun) return;
 
 	/* Testcase: Check if time() and ggCurTime() agrees.
 	 */

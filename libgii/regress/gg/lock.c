@@ -28,6 +28,7 @@ static void testcase1(const char *desc)
 	int result;
 	
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
+	if (dontrun) return;
 
 	lock = ggLockCreate();
 	if(lock == NULL) {
