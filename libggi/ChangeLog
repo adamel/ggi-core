@@ -1,3 +1,8 @@
+1999-06-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* extensions/misc/ggimisc/Makefile.am, extensions/misc/ggimisc/misc_int.h:
+	Fixed proper usage of IMPORTVAR.
+
 1999-05-31 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/svgalib/box.c, display/svgalib/hline.c, display/vgagl/box.c, display/vgagl/hline.c:
