@@ -94,12 +94,11 @@ static long get_size(void)
 static void inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 {
 	printf(info);
-#if 0
-	printf("Check memory stats now!\n");
-#endif
 	fprintf(stderr, "inform_mem(): not implemented for your platform\n");
+	printf("Check memory stats now, then press any key\n");
 	fflush(stdout);
 	fflush(stderr);
+	getchar();
 }
 #endif
 
