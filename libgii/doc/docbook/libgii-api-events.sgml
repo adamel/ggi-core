@@ -175,78 +175,116 @@ typedef enum gii_event_type {
 indicate which types of events the program is interested in.  The chart
 below sums the available event masks:
 
-<segmentedlist>
-<segtitle/Event mask/
-<segtitle/Event type/
 
-<seglistitem>
-<seg><symbol/emCommand/</seg><seg><symbol/evCommand/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emInformation/</seg><seg><symbol/evInformation/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emExpose/</seg><seg><symbol/evExpose/</seg>
-</seglistitem>
+<table><title>Event masks</title>
+<tgroup cols="2">
+<thead>
+<row>
+<entry>Event mask</entry>
+<entry>Event type</entry>
+</row>
+</thead>
 
-<seglistitem>
-<seg><symbol/emKeyPress/</seg><seg><symbol/evKeyPress/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emKeyRelease/</seg><seg><symbol/evKeyRelease/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emKeyRepeat/</seg><seg><symbol/evKeyRepeat/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emKey/</seg>
-<seg>Any of <symbol/evKeyPress/, <symbol/evKeyRelease/, <symbol/evKeyRepeat/</seg>
-</seglistitem>
+<tbody>
 
-<seglistitem>
-<seg><symbol/emPtrRelative/</seg><seg><symbol/evPtrRelative/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emPtrAbsolute/</seg><seg><symbol/evPtrAbsolute/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emPtrButtonPress/</seg><seg><symbol/evPtrButtomPress/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emPtrButtonRelease/</seg><seg><symbol/evPtrButtomRelease/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emPtrMove/</seg>
-<seg>Any of <symbol/evPtrRelative/, <symbol/evPtrAbsolute/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emPtrButton/</seg>
-<seg>Any of <symbol/evPtrButtonPress/, <symbol/evPtrButtonRelease/</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emPointer/</seg>
-<seg>All pointer events</seg>
-</seglistitem>
+<row>
+<entry><symbol/emCommand/</entry>
+<entry><symbol/evCommand/</entry>
+</row>
 
-<seglistitem>
-<seg><symbol/emValRelative/</seg><seg>evValRelative</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emValAbsolute/</seg><seg>evValAbsolute</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emValuator/</seg>
-<seg>Any of <symbol/evValRelative/ or <symbol/evValAbsolute/</seg>
-</seglistitem>
+<row>
+<entry><symbol/emInformation/</entry>
+<entry><symbol/evInformation/</entry>
+</row>
 
-<seglistitem>
-<seg><symbol/emAll/</seg><seg>Any event type</seg>
-</seglistitem>
-<seglistitem>
-<seg><symbol/emNothing/</seg><seg>Matches no event type</seg>
-</seglistitem>
+<row>
+<entry><symbol/emExpose/</entry>
+<entry><symbol/evExpose/</entry>
+</row>
 
-</segmentedlist>
+<row>
+<entry><symbol/emKeyPress/</entry>
+<entry><symbol/evKeyPress/</entry>
+</row>
+
+<row>
+<entry><symbol/emKeyRelease/</entry>
+<entry><symbol/evKeyRelease/</entry>
+</row>
+
+<row>
+<entry><symbol/emKeyRepeat/</entry>
+<entry><symbol/evKeyRepeat/</entry>
+</row>
+
+<row>
+<entry><symbol/emKey/</entry>
+<entry>Any of <symbol/evKeyPress/, <symbol/evKeyRelease/, <symbol/evKeyRepeat/</entry>
+</row>
+
+<row>
+<entry><symbol/emPtrRelative/</entry>
+<entry><symbol/evPtrRelative/</entry>
+</row>
+
+<row>
+<entry><symbol/emPtrAbsolute/</entry>
+<entry><symbol/evPtrAbsolute/</entry>
+</row>
+
+<row>
+<entry><symbol/emPtrButtonPress/</entry>
+<entry><symbol/evPtrButtomPress/</entry>
+</row>
+
+<row>
+<entry><symbol/emPtrButtonRelease/</entry>
+<entry><symbol/evPtrButtomRelease/</entry>
+</row>
+
+<row>
+<entry><symbol/emPtrMove/</entry>
+<entry>Any of <symbol/evPtrRelative/, <symbol/evPtrAbsolute/</entry>
+</row>
+
+<row>
+<entry><symbol/emPtrButton/</entry>
+<entry>Any of <symbol/evPtrButtonPress/, <symbol/evPtrButtonRelease/</entry>
+</row>
+
+<row>
+<entry><symbol/emPointer/</entry>
+<entry>All pointer events</entry>
+</row>
+
+<row>
+<entry><symbol/emValRelative/</entry>
+<entry><symbol/evValRelative/</entry>
+</row>
+
+<row>
+<entry><symbol/emValAbsolute/</entry>
+<entry><symbol/evValAbsolute/</entry>
+</row>
+
+<row>
+<entry><symbol/emValuator/</entry>
+<entry>Any of <symbol/evValRelative/ or <symbol/evValAbsolute/</entry>
+</row>
+
+<row>
+<entry><symbol/emAll/</entry>
+<entry>Any event type</entry>
+</row>
+
+<row>
+<entry><symbol/emNothing/</entry>
+<entry>Matches no event type</entry>
+</row>
+
+</tbody>
+</tgroup>
+</table>
 </para>
 
 </refsect1>
