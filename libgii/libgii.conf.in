@@ -1,5 +1,5 @@
 # Mapping file for suggest-strings to libraries
-.root: @static_libdir@/@gii_subdir@
+.root: @static_libdir@/@ggi_subdir@
 #
 # suggest_name			library_name			      versions
 # ------------			-------------------------------	      --------

@@ -16,7 +16,7 @@ dnl Set some defaults
 PATHTAG="pAtHTAg"
 TAGLEN="7"
 gii_conffile="libgii.conf"
-gii_subdir="ggi"
+ggi_subdir="ggi"
 
 use_debug="yes"
 use_memdebug="no"
@@ -650,22 +650,36 @@ AC_SUBST(NETLIBS)
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
-test "x$exec_prefix" = xNONE && exec_prefix=$ac_default_prefix
+test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 
-dnl use static_* to substitute into files where values shouldn't
+dnl Use static_* to substitute into files where values shouldn't
 dnl dynamicly change.  Makefiles need to be able to dynamicly change
-dnl paths between build and install.  Files that are installed must
-dnl always show the final location and should use these static_* values.
-static_libdir=`eval echo $libdir`
-static_sysconfdir=`eval echo $sysconfdir`
+dnl paths between build and install and shouldn't use these static_*.
+dnl Files that will be installed must always show the final location where
+dnl they will reside and should use these static_* values.
+dnl Ensure that all static_* are fully expanded.
 
-AC_SUBST(gii_subdir)
+eval static_libdir="$libdir"
+old_val=""
+until test "$static_libdir" = "$old_val"; do
+	old_val="$static_libdir"
+	eval static_libdir="$static_libdir"
+done
+
+eval static_sysconfdir="$sysconfdir"
+old_val=""
+until test "$static_sysconfdir" = "$old_val"; do
+      old_val="$static_sysconfdir"
+      eval static_sysconfdir="$static_sysconfdir"
+done
+
+AC_SUBST(ggi_subdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
 AC_DEFINE_UNQUOTED(GIITAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GIIPATHTAG,"$PATHTAG")
 AC_DEFINE_UNQUOTED(GIICONFFILE,"$gii_conffile")
-AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$gii_subdir")
+AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir")
 
 AM_CONFIG_HEADER(config.h)
 
