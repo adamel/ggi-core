@@ -1,3 +1,10 @@
+1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/input/xwin.h, input/xwin/input.c:
+	Added new members to the arg struct: exposefunc and exposearg.
+	These can be used to have a function called when we recieve
+	expose events, instead of generating GII expose events.
+
 1999-02-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig, ltmain.sh, */Makefile.am:
