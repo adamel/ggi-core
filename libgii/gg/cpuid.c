@@ -215,7 +215,7 @@ void dointel(int maxi){
 	/* for 486 system */
 	break;
       case 4:
-	/* MMX */
+	swars_detected |= GG_SWAR_MMX;
 	break;
       }
       break;
@@ -366,9 +366,12 @@ void doamd(int maxi){
 	      break;
 	    case 30:
 	      swars_detected |= GG_SWAR_3DNOW;
+	      swars_detected |= GG_SWAR_MMX;
 	      break;
 	    case 31:
 	      swars_detected |= GG_SWAR_ADV3DNOW;
+	      swars_detected |= GG_SWAR_3DNOW;
+	      swars_detected |= GG_SWAR_MMX;
 	      break;
 	    }
 	  }
@@ -396,22 +399,27 @@ void doamd(int maxi){
       if(family == 5 && model == 0 && i == 9){
 	/* Global Paging Extensions\n */
       } else {
-	switch (i) {
-	case 24: 
-	  /* Extra MMX instructions will have flag elsewhere later. */
-	  break;
-	case 25:
-	  swars_detected |= GG_SWAR_MMX;
-	  break;
-	case 26:
-	  /* "FXSAVE/FXRSTOR" */
-	  break;
-	case 30:
-	  swars_detected |= GG_SWAR_3DNOW;
-	  break;
-	case 31:
-	  swars_detected |= GG_SWAR_ADV3DNOW;
-	  break;
+	if(edx & (1<<i)){	
+	  switch (i) {
+	  case 24: 
+	    /* Extra MMX instructions will have flag elsewhere later. */
+	    break;
+	  case 25:
+	    swars_detected |= GG_SWAR_MMX;
+	    break;
+	  case 26:
+	    /* "FXSAVE/FXRSTOR" */
+	    break;
+	  case 30:
+	    swars_detected |= GG_SWAR_3DNOW;
+	    swars_detected |= GG_SWAR_MMX;
+	    break;
+	  case 31:
+	    swars_detected |= GG_SWAR_ADV3DNOW;
+	    swars_detected |= GG_SWAR_3DNOW;
+	    swars_detected |= GG_SWAR_MMX;
+	    break;
+	  }
 	}
       }
     }
