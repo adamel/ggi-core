@@ -1,4 +1,4 @@
-.TH "ggLockCreate" 3 "2004-11-15" "libgg-current" GGI
+.TH "ggLockCreate" 3 "2004-11-17" "libgg-current" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Lowest common denominator locking facilities
 .SH SYNOPSIS
@@ -109,11 +109,11 @@ multiple environments) and should be a last resort.
 \fBggLockCreate\fR returns a non-NULL opaque pointer to a mutex, hiding 
 its internal implementation.  On failure, ggLockCreate returns NULL.
 
-\fBggTryLock\fR returns \fB0\fR if the lock was unlocked, or some non-zero 
-value if the lock was already locked.
+\fBggTryLock\fR returns \fB0\fR if the lock was unlocked, or GGI_EBUSY 
+if the lock was already locked.
 
-ggLockDestroy returns \fB0\fR on success, or some non-zero value if
-something went wrong.
+\fBggLockDestroy\fR returns \fB0\fR on success, otherwise
+an \fBgg-error(3)\fR code.
 .SH EXAMPLES
 One use of gglocks is to protect a critical section, for example access
 to a global variable, such that the critical section is never entered

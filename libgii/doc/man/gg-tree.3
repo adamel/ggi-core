@@ -1,4 +1,4 @@
-.TH "gg-tree" 3 "2004-11-15" "libgg-current" GGI
+.TH "gg-tree" 3 "2004-11-17" "libgg-current" GGI
 .SH NAME
 \fBgg-tree\fR, \fBGG_SPLAY_PROTOTYPE\fR, \fBGG_SPLAY_GENERATE\fR, \fBGG_SPLAY_ENTRY\fR, \fBGG_SPLAY_HEAD\fR, \fBGG_SPLAY_INITIALIZER\fR, \fBGG_SPLAY_ROOT\fR, \fBGG_SPLAY_EMPTY\fR, \fBGG_SPLAY_NEXT\fR, \fBGG_SPLAY_MIN\fR, \fBGG_SPLAY_MAX\fR, \fBGG_SPLAY_FIND\fR, \fBGG_SPLAY_LEFT\fR, \fBGG_SPLAY_RIGHT\fR, \fBGG_SPLAY_FOREACH\fR, \fBGG_SPLAY_INIT\fR, \fBGG_SPLAY_INSERT\fR, \fBGG_SPLAY_REMOVE\fR, \fBGG_RB_PROTOTYPE\fR, \fBGG_RB_GENERATE\fR, \fBGG_RB_ENTRY\fR, \fBGG_RB_HEAD\fR, \fBGG_RB_INITIALIZER\fR, \fBGG_RB_ROOT\fR, \fBGG_RB_EMPTY\fR, \fBGG_RB_NEXT\fR, \fBGG_RB_MIN\fR, \fBGG_RB_MAX\fR, \fBGG_RB_FIND\fR, \fBGG_RB_LEFT\fR, \fBGG_RB_RIGHT\fR, \fBGG_RB_PARENT\fR, \fBGG_RB_FOREACH\fR, \fBGG_RB_INIT\fR, \fBGG_RB_INSERT\fR, \fBGG_RB_REMOVE\fR : implementations of splay and red-black trees
 .SH SYNOPSIS
@@ -107,8 +107,8 @@ trees and red-black trees.
 In the macro definitions, \fITYPE\fR is the name tag of a user defined structure
 that must contain a field of type \fBGG_SPLAY_ENTRY\fR, or \fBGG_RB_ENTRY\fR, named
 \fIENTRYNAME\fR. The argument \fIHEADNAME\fR is the name tag of a user defined
-structure that must be declared using the macros \fBGG_SPLAY_HEAD()\fR or
-\fBGG_RB_HEAD()\fR. The argument \fINAME\fR has to be a unique name prefix for every
+structure that must be declared using the macros \fBGG_SPLAY_HEAD\fR or
+\fBGG_RB_HEAD\fR. The argument \fINAME\fR has to be a unique name prefix for every
 tree that is defined.
 
 The function prototypes are declared with either \fBGG_SPLAY_PROTOTYPE\fR or
@@ -128,7 +128,7 @@ The Balance Theorem bounds the total access time for m operations and n
 inserts on an initially empty tree as O((m + n)lg n).  The amortized cost
 for a sequence of m accesses to a splay tree is O(lg n).
 
-A splay tree is headed by a structure defined by the \fBSPLAY_HEAD()\fR macro.
+A splay tree is headed by a structure defined by the \fBSPLAY_HEAD\fR macro.
 A \fBGG_SPLAY_HEAD\fR structure is declared as follows:
 
 .nb
@@ -139,17 +139,17 @@ GG_SPLAY_HEAD(HEADNAME, TYPE) head;
 where \fIHEADNAME\fR is the name of the structure to be defined, and struct
 \fITYPE\fR is the type of the elements to be inserted into the tree.
 
-The \fBGG_SPLAY_ENTRY()\fR macro declares a structure that allows elements to be
+The \fBGG_SPLAY_ENTRY\fR macro declares a structure that allows elements to be
 connected in the tree.
 
 In order to use the functions that manipulate the tree structure, their
-prototypes need to be declared with the \fBGG_SPLAY_PROTOTYPE()\fR macro, where
+prototypes need to be declared with the \fBGG_SPLAY_PROTOTYPE\fR macro, where
 \fINAME\fR is a unique identifier for this particular tree.  The \fITYPE\fR
 argument is the type of the structure that is being managed by the tree.
-The \fIFIELD\fR argument is the name of the element defined by \fBGG_SPLAY_ENTRY()\fR.
+The \fIFIELD\fR argument is the name of the element defined by \fBGG_SPLAY_ENTRY\fR.
 
-The function bodies are generated with the \fBGG_SPLAY_GENERATE()\fR macro. It
-takes the same arguments as the \fBGG_SPLAY_PROTOTYPE()\fR macro, but should be
+The function bodies are generated with the \fBGG_SPLAY_GENERATE\fR macro. It
+takes the same arguments as the \fBGG_SPLAY_PROTOTYPE\fR macro, but should be
 used only once.
 
 Finally, the \fICMP\fR argument is the name of a function used to compare trees
@@ -159,22 +159,22 @@ returns a value smaller than zero.  If they are equal, the function
 returns zero.  Otherwise, it should return a value greater than zero.
 The compare function defines the order of the tree elements.
 
-The \fBGG_SPLAY_INIT()\fR macro initializes the tree referenced by head.
+The \fBGG_SPLAY_INIT\fR macro initializes the tree referenced by head.
 
 The splay tree can also be initialized statically by using the
-\fBGG_SPLAY_INITIALIZER()\fR macro like this:
+\fBGG_SPLAY_INITIALIZER\fR macro like this:
 
 .nb
 .nf
 GG_SPLAY_HEAD(HEADNAME, TYPE) head = GG_SPLAY_INITIALIZER(&head);
 .fi
 
-The \fBGG_SPLAY_INSERT()\fR macro inserts the new element elm into the tree.
+The \fBGG_SPLAY_INSERT\fR macro inserts the new element elm into the tree.
 
-The \fBGG_SPLAY_REMOVE()\fR macro removes the element elm from the tree pointed by
+The \fBGG_SPLAY_REMOVE\fR macro removes the element elm from the tree pointed by
 head.
 
-The \fBGG_SPLAY_FIND()\fR macro can be used to find a particular element in the
+The \fBGG_SPLAY_FIND\fR macro can be used to find a particular element in the
 tree.:
 
 .nb
@@ -184,7 +184,7 @@ find.key = 30;
 res = GG_SPLAY_FIND(NAME, head, &find);
 .fi
 
-The \fBGG_SPLAY_ROOT()\fR, \fBGG_SPLAY_MIN()\fR, \fBGG_SPLAY_MAX()\fR, and \fBGG_SPLAY_NEXT()\fR
+The \fBGG_SPLAY_ROOT\fR, \fBGG_SPLAY_MIN\fR, \fBGG_SPLAY_MAX\fR, and \fBGG_SPLAY_NEXT\fR
 macros can be used to traverse the tree:
 
 .nb
@@ -192,14 +192,14 @@ macros can be used to traverse the tree:
 for (np = GG_SPLAY_MIN(NAME, &head); np != NULL; np = GG_SPLAY_NEXT(NAME, &head, np))
 .fi
 
-Or, for simplicity, one can use the \fBGG_SPLAY_FOREACH()\fR macro:
+Or, for simplicity, one can use the \fBGG_SPLAY_FOREACH\fR macro:
 
 .nb
 .nf
 GG_SPLAY_FOREACH(np, NAME, head)
 .fi
 
-The \fBGG_SPLAY_EMPTY()\fR macro should be used to check whether a splay tree is
+The \fBGG_SPLAY_EMPTY\fR macro should be used to check whether a splay tree is
 empty.
 .SH RED-BLACK TREES
 A red-black tree is a binary search tree with the node color as an extra
@@ -215,7 +215,7 @@ each leaf node is black.
 Every operation on a red-black tree is bounded as O(lg n).  The maximum
 height of a red-black tree is 2lg (n+1).
 
-A red-black tree is headed by a structure defined by the \fBGG_RB_HEAD()\fR macro.
+A red-black tree is headed by a structure defined by the \fBGG_RB_HEAD\fR macro.
 A \fBGG_RB_HEAD\fR structure is declared as follows:
 
 .nb
@@ -226,17 +226,17 @@ GG_RB_HEAD(HEADNAME, TYPE) head;
 where \fIHEADNAME\fR is the name of the structure to be defined, and struct
 \fITYPE\fR is the type of the elements to be inserted into the tree.
 
-The \fBGG_RB_ENTRY()\fR macro declares a structure that allows elements to be
+The \fBGG_RB_ENTRY\fR macro declares a structure that allows elements to be
 connected in the tree.
 
 In order to use the functions that manipulate the tree structure, their
-prototypes need to be declared with the \fBGG_RB_PROTOTYPE()\fR macro, where
+prototypes need to be declared with the \fBGG_RB_PROTOTYPE\fR macro, where
 \fINAME\fR is a unique identifier for this particular tree. The \fITYPE\fR
 argument is the type of the structure that is being managed by the tree.
-The \fIFIELD\fR argument is the name of the element defined by \fBGG_RB_ENTRY()\fR.
+The \fIFIELD\fR argument is the name of the element defined by \fBGG_RB_ENTRY\fR.
 
-The function bodies are generated with the \fBGG_RB_GENERATE()\fR macro. It
-takes the same arguments as the \fBGG_RB_PROTOTYPE()\fR macro, but should be
+The function bodies are generated with the \fBGG_RB_GENERATE\fR macro. It
+takes the same arguments as the \fBGG_RB_PROTOTYPE\fR macro, but should be
 used only once.
 
 Finally, the \fICMP\fR argument is the name of a function used to compare trees
@@ -246,22 +246,22 @@ returns a value smaller than zero. If they are equal, the function
 returns zero.  Otherwise, it should return a value greater than zero.
 The compare function defines the order of the tree elements.
 
-The \fBGG_RB_INIT()\fR macro initializes the tree referenced by head.
+The \fBGG_RB_INIT\fR macro initializes the tree referenced by head.
 
 The redblack tree can also be initialized statically by using the
-\fBGG_RB_INITIALIZER()\fR macro like this:
+\fBGG_RB_INITIALIZER\fR macro like this:
 
 .nb
 .nf
 GG_RB_HEAD(HEADNAME, TYPE) head = GG_RB_INITIALIZER(&head);
 .fi
 
-The \fBGG_RB_INSERT()\fR macro inserts the new element elm into the tree.
+The \fBGG_RB_INSERT\fR macro inserts the new element elm into the tree.
 
-The \fBGG_RB_REMOVE()\fR macro removes the element elm from the tree pointed by
+The \fBGG_RB_REMOVE\fR macro removes the element elm from the tree pointed by
 head.
 
-The \fBGG_RB_FIND()\fR macro can be used to find a particular element in the tree.:
+The \fBGG_RB_FIND\fR macro can be used to find a particular element in the tree.:
 
 .nb
 .nf
@@ -270,7 +270,7 @@ find.key = 30;
 res = GG_RB_FIND(NAME, head, &find);
 .fi
 
-The GG_RB_ROOT()`, \fBGG_RB_MIN()\fR, \fBGG_RB_MAX()\fR, and \fBGG_RB_NEXT()\fR macros can be used to
+The \fBGG_RB_ROOT\fR, \fBGG_RB_MIN\fR, \fBGG_RB_MAX\fR, and \fBGG_RB_NEXT\fR macros can be used to
 traverse the tree:
 
 .nb
@@ -278,14 +278,14 @@ traverse the tree:
 for (np = RB_MIN(NAME, &head); np != NULL; np = RB_NEXT(NAME, &head, np))
 .fi
 
-Or, for simplicity, one can use the RB_FOREACH() macro:
+Or, for simplicity, one can use the \fBRB_FOREACH\fR macro:
 
 .nb
 .nf
 GG_RB_FOREACH(np, NAME, head)
 .fi
 
-The GG_RB_EMPTY() macro should be used to check whether a red-black tree is
+The \fBGG_RB_EMPTY\fR macro should be used to check whether a red-black tree is
 empty.
 .SH NOTES
 Trying to free a tree in the following way is a common error:
@@ -299,7 +299,7 @@ GG_SPLAY_FOREACH(var, NAME, head) {
 free(head);
 .fi
 
-Since var is free'd, the \fBFOREACH()\fR macro refers to a pointer that may
+Since var is free'd, the \fBFOREACH\fR macro refers to a pointer that may
 have been reallocated already.  Proper code needs a second variable.:
 
 .nb
@@ -311,11 +311,11 @@ for (var = GG_SPLAY_MIN(NAME, head); var != NULL; var = nxt) {
 }
 .fi
 
-Both \fBGG_RB_INSERT()\fR and \fBGG_SPLAY_INSERT()\fR return NULL if the element was
+Both \fBGG_RB_INSERT\fR and \fBGG_SPLAY_INSERT\fR return NULL if the element was
 inserted in the tree successfully, otherwise they return a pointer to the
 element with the colliding key.
 
-Accordingly, \fBGG_RB_REMOVE()\fR and \fBGG_SPLAY_REMOVE()\fR return the pointer to the
+Accordingly, \fBGG_RB_REMOVE\fR and \fBGG_SPLAY_REMOVE\fR return the pointer to the
 removed element, otherwise they return NULL to indicate an error.
 .SH SEE ALSO
 \fBgg-queue(3)\fR
