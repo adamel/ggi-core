@@ -20,6 +20,8 @@ OS = @OS@
 cpu = @cpu@
 release = @release@
 
+DEFCC = @DEFCC@
+
 THREADLIBS = @THREADLIBS@
 THREADFLAGS = @THREADFLAGS@
 
@@ -82,6 +84,8 @@ AS      =as
 LD      =ld
 ifneq ($($(OS)CC),)
 CC      =$($(OS)CC)
+else
+CC	=${DEFCC}
 endif
 ifeq ($($(OS)CPP),)
 CPP	=$(CC) -E

@@ -489,6 +489,9 @@ dnl fi
 dnl ========================================================================
 dnl Write output
 
+DEFCC="$CC"
+
+AC_SUBST(DEFCC)
 AC_SUBST(LIBGGIVERSION)
 AC_SUBST(LIBGGIMAJOR)
 AC_SUBST(LIBGGIMINOR)
