@@ -45,7 +45,7 @@ static void testcase1(const char *desc)
 
 	vis = ggiOpen(DISPLAYSTR, NULL);
 	if (vis == NULL) {
-		printfailure("Couldn't open DISPLAYSTR");
+		printfailure("Couldn't open %s", DISPLAYSTR);
 		return;
 	}
 
