@@ -32,10 +32,14 @@
 
 #include <ggi/display/memory.h>
 
-static gg_option memory_options[1] =
+static gg_option options[] =
 {
 	{ "input", "" }
 };
+
+#define OPT_INPUT	0
+
+#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
 
 ggi_event_mask GII_memory_poll(gii_input_t inp, void *arg)
 {
@@ -96,7 +100,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	MEMLIB_PRIV(vis)->inputoffset=0;	/* Setup offset. */
 
 	if (args) {
-		args = ggParseOptions((char *) args, memory_options, 1);
+		args = ggParseOptions((char *) args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-memory: error in "
 				"arguments.\n");
@@ -118,7 +122,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
 			{
 				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
-				if (memory_options[0].result[0])
+				if (options[OPT_INPUT].result[0])
 				{
 					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
 					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;
@@ -147,7 +151,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
 			{
 				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
-				if (memory_options[0].result[0])
+				if (options[OPT_INPUT].result[0])
 				{
 					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
 					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;

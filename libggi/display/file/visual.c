@@ -34,7 +34,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/file.h>
 
-static gg_option file_options[] =
+static gg_option options[] =
 {
 	{ "flushcmd", "" },
 	{ "flushframe",  "0" },
@@ -45,7 +45,7 @@ static gg_option file_options[] =
 #define OPT_FLUSHFRAME	1
 #define OPT_FLUSHTIME	2
 
-#define NUM_OPTS	(sizeof(file_options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
@@ -72,7 +72,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/* Handle arguments */
 	if (getenv("GGI_FILE_OPTIONS") != NULL) {
 		if (ggParseOptions(getenv("GGI_FILE_OPTIONS"),
-			file_options, NUM_OPTS) == NULL) {
+			options, NUM_OPTS) == NULL) {
 			
 			fprintf(stderr, "display-file: error in "
 				"$GGI_FILE_OPTIONS.\n");
@@ -81,7 +81,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 	}
 
-	args = ggParseOptions((char *) args, file_options, NUM_OPTS);
+	args = ggParseOptions((char *) args, options, NUM_OPTS);
 
 	if (args == NULL) {
 		fprintf(stderr, "display-file: error in "
@@ -91,10 +91,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	ff->filename   = strdup(args);
-	ff->flushcmd   = file_options[OPT_FLUSHCMD].result[0]
-		? strdup(file_options[OPT_FLUSHCMD].result) : NULL;
-	ff->flushevery = atoi(file_options[OPT_FLUSHFRAME].result);
-	fltime         = atof(file_options[OPT_FLUSHTIME].result);
+	ff->flushcmd   = options[OPT_FLUSHCMD].result[0]
+		? strdup(options[OPT_FLUSHCMD].result) : NULL;
+	ff->flushevery = atoi(options[OPT_FLUSHFRAME].result);
+	fltime         = atof(options[OPT_FLUSHTIME].result);
 	ff->flushcnt   = 0;
 	ff->flushtotal = 0;
 	gettimeofday(&ff->flushlast,NULL);

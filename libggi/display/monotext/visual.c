@@ -40,10 +40,12 @@ static gg_option options[] =
 	{ "x",	"2" },
 	{ "y",	"4" }
 };
+
 #define OPT_A		0
 #define OPT_X		1
 #define OPT_Y		2
-#define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
+
+#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
@@ -57,7 +59,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	GGIDPRINT("display-monotext: GGIdlinit start.\n");
 
 	if (args) {
-		args = ggParseOptions(args, options, NUM_OPTIONS);
+		args = ggParseOptions(args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr,
 				"display-monotext: error in arguments\n");

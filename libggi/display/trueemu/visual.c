@@ -34,12 +34,19 @@
 #include <ggi/display/trueemu.h>
 
 
-static gg_option trueemu_options[3] =
+static gg_option options[] =
 {
 	{ "parent", ""    },
 	{ "dither", "4"   },
 	{ "model",  "rgb" }
 };
+
+#define OPT_PARENT	0
+#define OPT_DITHER	1
+#define OPT_MODEL	2
+
+#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
+
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
@@ -67,7 +74,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/* handle arguments */
 	if (getenv("GGI_TRUEEMU_OPTIONS") != NULL) {
 		if (ggParseOptions(getenv("GGI_TRUEEMU_OPTIONS"),
-			trueemu_options, 3) == NULL) {
+			options, NUM_OPTS) == NULL) {
 			
 			fprintf(stderr, "display-trueemu: error in "
 				"$GGI_TRUEEMU_OPTIONS.\n");
@@ -77,7 +84,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	if (args) {
-		args = ggParseOptions((char *) args, trueemu_options, 3);
+		args = ggParseOptions((char *) args, options, NUM_OPTS);
 
 		if (args == NULL) {
 			fprintf(stderr, "display-trueemu: error in "
@@ -88,30 +95,30 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	/* parse the results */
-	GGIDPRINT("trueemu: parent is '%s'.\n", trueemu_options[0].result);
-	GGIDPRINT("trueemu: dither is '%s'.\n", trueemu_options[1].result);
-	GGIDPRINT("trueemu: model  is '%s'.\n", trueemu_options[2].result);
+	GGIDPRINT("trueemu: parent is '%s'.\n", options[OPT_PARENT].result);
+	GGIDPRINT("trueemu: dither is '%s'.\n", options[OPT_DITHER].result);
+	GGIDPRINT("trueemu: model  is '%s'.\n", options[OPT_MODEL].result);
 
-	ggiParseMode(trueemu_options[0].result, &priv->mode);
+	ggiParseMode(options[OPT_PARENT].result, &priv->mode);
 
-	switch (trueemu_options[1].result[0]) {
+	switch (options[OPT_DITHER].result[0]) {
 		case '0': priv->flags |= TRUEEMU_F_DITHER_0; break;
 		case '2': priv->flags |= TRUEEMU_F_DITHER_2; break;
 		case '4': priv->flags |= TRUEEMU_F_DITHER_4; break;
 
 		default:
 			fprintf(stderr, "display-trueemu: Unknown dither "
-				"'%s'.\n", trueemu_options[1].result);
+				"'%s'.\n", options[OPT_DITHER].result);
 	}
 
-	switch (trueemu_options[2].result[0]) {
+	switch (options[OPT_MODEL].result[0]) {
 		case 'r': priv->flags |= TRUEEMU_F_RGB;    break;
 		case 'c': priv->flags |= TRUEEMU_F_CUBE;   break;
 		case 'p': priv->flags |= TRUEEMU_F_PASTEL; break;
 
 		default:
 			fprintf(stderr, "display-trueemu: Unknown model "
-				"'%s'.\n", trueemu_options[2].result);
+				"'%s'.\n", options[OPT_MODEL].result);
 	}
 
 	/* setup mansync */

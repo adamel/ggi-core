@@ -43,9 +43,7 @@
 #include <ggi/display/vcsa.h>
 
 
-#define VCSA_OPTIONS  5
-
-static gg_option vcsa_options[VCSA_OPTIONS] =
+static gg_option options[] =
 {
 	{ "noinput", "no" },
 	{ "nokbd",   "no" },
@@ -53,6 +51,15 @@ static gg_option vcsa_options[VCSA_OPTIONS] =
 	{ "ascii",   "no" },
 	{ "shade",   "no" }
 };
+
+#define OPT_NOINPUT	0
+#define OPT_NOKBD	1
+#define OPT_NOMOUSE	2
+#define OPT_ASCII	3
+#define OPT_SHADE	4
+
+#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
+
 
 static int which_console(void)
 {
@@ -92,7 +99,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	if (getenv("GGI_VCSA_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_VCSA_OPTIONS"),
-			vcsa_options, VCSA_OPTIONS) == NULL) {
+			options, NUM_OPTS) == NULL) {
 			fprintf(stderr, "display-vcsa: error in "
 				"$GGI_VCSA_OPTIONS.\n");
 			return GGI_EARGINVAL;
@@ -100,8 +107,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	if (args) {
-		args = ggParseOptions((char *)args, vcsa_options,
-				VCSA_OPTIONS);
+		args = ggParseOptions((char *)args, options,
+				NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-vcsa: error in "
 				"arguments.\n");
@@ -160,20 +167,20 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->inputs = VCSA_INP_KBD | VCSA_INP_MOUSE;
 	priv->flags = 0;
 
-	if (toupper(vcsa_options[0].result[0]) != 'N') {
+	if (toupper(options[OPT_NOINPUT].result[0]) != 'N') {
 		priv->inputs = 0;
 	}
-	if (toupper(vcsa_options[1].result[0]) != 'N') {
+	if (toupper(options[OPT_NOKBD].result[0]) != 'N') {
 		priv->inputs &= ~VCSA_INP_KBD;
 	}
-	if (toupper(vcsa_options[2].result[0]) != 'N') {
+	if (toupper(options[OPT_NOMOUSE].result[0]) != 'N') {
 		priv->inputs &= ~VCSA_INP_MOUSE;
 	}
 	
-	if (toupper(vcsa_options[3].result[0]) != 'N') {
+	if (toupper(options[OPT_ASCII].result[0]) != 'N') {
 		priv->flags |= VCSA_FLAG_ASCII;
 	}
-	if (toupper(vcsa_options[4].result[0]) != 'N') {
+	if (toupper(options[OPT_SHADE].result[0]) != 'N') {
 		priv->flags |= VCSA_FLAG_SHADE;
 	}
 

@@ -34,10 +34,14 @@
 #include <ggi/display/palemu.h>
 
 
-static gg_option palemu_options[1] =
+static gg_option options[] =
 {
 	{ "parent", "[]" }
 };
+
+#define OPT_PARENT	0
+
+#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
@@ -68,7 +72,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	if (getenv("GGI_PALEMU_OPTIONS") != NULL) {
 		if (ggParseOptions(getenv("GGI_PALEMU_OPTIONS"),
-			palemu_options, 1) == NULL) {
+			options, NUM_OPTS) == NULL) {
 			
 			fprintf(stderr, "display-palemu: error in "
 				"$GGI_PALEMU_OPTIONS.\n");
@@ -78,8 +82,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 	
 	if (args) {
-		args = ggParseOptions((char *) args, palemu_options, 3);
-			
+		args = ggParseOptions((char *) args, options, NUM_OPTS);
+
 		if (args == NULL) {
 			fprintf(stderr, "display-palemu: error in "
 				"arguments.\n");
@@ -89,9 +93,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	GGIDPRINT("display-palemu: parent mode is '%s'\n",
-		palemu_options[0].result);
+		options[OPT_PARENT].result);
 
-	ggiParseMode(palemu_options[0].result, &ph->mode);
+	ggiParseMode(options[OPT_PARENT].result, &ph->mode);
 	
 	/* Setup mansync */
 	err = _ggiAddDL(vis, "helper-mansync", NULL, ph->opmansync, 0);
