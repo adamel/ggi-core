@@ -72,7 +72,7 @@ ggi_pixel GGI_t32_mapcolor(ggi_visual *vis, ggi_color *col)
 		int dg = (col->g - ansi_16_colors[i].g) >> 4;
 		int db = (col->b - ansi_16_colors[i].b) >> 4;
 
-		int dist = (dr*dr) + (dg*dg) + (db*db);
+		uint32 dist = (dr*dr) + (dg*dg) + (db*db);
 
 		if (dist == 0) {
 			/* direct hit */
