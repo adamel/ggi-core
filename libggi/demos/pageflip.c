@@ -18,9 +18,16 @@ int main(int argc, char *argv[])
 {
 	ggi_visual_t	vis;
 	ggi_mode	mode;
-	ggi_color	col;
+	/* Table of foreground colors */
+	ggi_color	col[7] = { {0xffff, 0, 0},
+				   {0, 0xffff, 0},
+				   {0, 0, 0xffff},
+				   {0xffff, 0xffff, 0},
+				   {0, 0xffff, 0xffff},
+				   {0xffff, 0, 0xffff},
+				   {0xffff, 0xffff, 0xffff} };
 	int		frames = 4;
-	int		i;
+	int		i, c;
 	char		buf[80];
 
 	if(argc>1) {
@@ -63,16 +70,8 @@ int main(int argc, char *argv[])
 	   the real number of frames (usually 1 though) */
 	frames = mode.frames;
 
-	/* Set foreground color to green (don't ask me why) */
-	col.r = 0;
-	col.g = 0x7FFF;
-	col.b = 0;
-	col.a = 0;
-
-	ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-
 	/* Write something into each frame */
-	for(i = 0; i<frames; i++) {
+	for (i = 0; i<frames; i++) {
 
 		if(ggiSetWriteFrame(vis, i)) {
 			fprintf(stderr, "Cannot set write frame!\n");
@@ -80,36 +79,31 @@ int main(int argc, char *argv[])
 			ggiExit();
 			return EXIT_FAILURE;
 		}
-
-		sprintf(buf, "Hello World #%d!", i);
+		/* Use different colors for different frames */
+		ggiSetGCForeground(vis, ggiMapColor(vis, col + i%8));
+		sprintf(buf, "Hello World #%d!       Press 'q' to quit.", i);
 		ggiPuts(vis, 0, 0, buf);
 	}	
 
 	/* Cycle through frames */
-	for(i = 0; i<frames; i++) {
-		int c;
-
+	i = 0;
+	do {
 		if(ggiSetDisplayFrame(vis, i)) {
 			fprintf(stderr, "Cannot set display frame!\n");
 			ggiClose(vis);
 			ggiExit();
 			return EXIT_FAILURE;
 		}
+		i++;
+		if (i == frames) i = 0;
 
 		/* Wait */
 		c = ggiGetc(vis);
 
-		/* Q key is quit. */
-		if(GGI_KTYP(c)==GGI_KT_LATIN1 &&
-			(GGI_KVAL(c)=='q' || GGI_KVAL(c)=='Q')) {
-			ggiClose(vis);
-			ggiExit();
-			return EXIT_SUCCESS;
-		}
-	}
+		/* Q key or escape is quit. */
+	} while (c != 'q' && c != 'Q' && c != 27 /* Escape */);
 	
 	ggiClose(vis);
 	ggiExit();
 	return EXIT_SUCCESS;
 }
-
