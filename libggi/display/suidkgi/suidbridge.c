@@ -37,7 +37,6 @@
 #include "../../../../patches/Linux/linux/drivers/char/default/font.inc"
 #include "../../../../patches/Linux/linux/drivers/char/default/clut.inc"
 
-extern int _suidtarget_dev_mem;
 kgi_fb_ops text16_color_io, text16_color_mem;
 
 static struct kgi_graphic mygraphic;
