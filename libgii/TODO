@@ -19,6 +19,7 @@ Due : ???
 - Check that all drivers are giving a device name, not just name of driver.
 * BUGFIX: Make devinfo related structures exist per-input (Eric)
 - Verify, if devinfo related structures per-input BUGFIX works.
+* BUGFIX: Make libgii working in a multi-threaded environment (Andreas Beck)
 - Enumerate all devices in input-linux-evdev
 
 ------------------------------------------
