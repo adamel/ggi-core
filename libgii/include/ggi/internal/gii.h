@@ -172,6 +172,10 @@ int _giiCloseDL(gii_dlhandle *hand);
 void _giiEventBlank(gii_event *ev, size_t size);
 int  _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
+int _giiStdSendDevInfo(gii_input *inp, gii_cmddata_getdevinfo *data);
+int _giiStdSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
+			int val, int maxval);
+
 gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask, void *arg);
 
 gii_inputchain_cache *_giiCacheAlloc(void);
