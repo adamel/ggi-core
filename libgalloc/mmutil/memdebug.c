@@ -33,7 +33,7 @@
 #include <ggi/mmutil.h>
 
 int main (void) {
-  u_int64_t inblock[2], outblock[2], stamp1, stamp2;
+  u_int64_t inblock[2], outblock[2];
   batchop_t inbo, outbo;
   batchparm_t bp;
 
@@ -75,9 +75,7 @@ int main (void) {
   bo_match(inbo, outbo, NULL);
   bo_set_in_idx(inbo, 0);
   bo_set_out_idx(outbo, 0);
-  __asm__("rdtsc" : "=A" (stamp1));
   bo_go(inbo, outbo, 1);
-  __asm__("rdtsc" : "=A" (stamp2));
 
   printf("yeilds  %16.16llx %16.16llx.\n", outblock[0], outblock[1]);
 
@@ -85,8 +83,6 @@ int main (void) {
   printf("That might not be obvious to the naked eye, as you are not\n"
 	 "running on a big-endian machine.\n");
 #endif
-
-  printf("%lli cycles\n", stamp2 - stamp1);
 
 }
 
