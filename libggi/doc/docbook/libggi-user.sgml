@@ -14,6 +14,8 @@
 
 
 
+
+
 <RefSect1>
 <Title>Description</Title>
 
@@ -36,7 +38,6 @@ which display through another target, such as
 <SystemItem class=resource/multi/ to display simultaneously on multiple
 displays at once, and <SystemItem class=resource/tile/ to tile your
 display to different monitors.
-
 </Para>
 
 <Para>
@@ -51,6 +52,8 @@ on about every platform that has remotely heard of
 </Para>
 
 </RefSect1>
+
+
 
 
 
@@ -111,7 +114,7 @@ which affect the behaviour of LibGGI:
   <ListItem>
   <Para>Specifies extra LibGII input sources for all <FirstTerm/visuals/
   (an opened display).
-  See <CiteRefEntry><RefEntryTitle/libgii/<ManVolNum/7/</CiteRefEntry>
+  See <CiteRefEntry><RefEntryTitle><Application/libgii/</RefEntryTitle><ManVolNum/7/</CiteRefEntry>
   for details on the format.
   </Para>
   
@@ -121,8 +124,8 @@ which affect the behaviour of LibGGI:
   example:
   <InformalExample>
   <Screen>
-  <Prompt/$ /<UserInput>export <EnVar/GGI_INPUT/=linux-mouse:auto/</>	<LineAnnotation/# all targets/
-  <Prompt/$ /<Userinput>export <EnVar/GGI_INPUT_multi/=linux-mouse:auto/</>	<LineAnnotation/# for multi-target only/
+  <Prompt/$ /<UserInput>export <EnVar/GGI_INPUT/=linux-mouse:auto</><LineAnnotation/	# all targets/
+  <Prompt/$ /<Userinput>export <EnVar/GGI_INPUT_multi/=linux-mouse:auto</><LineAnnotation/	# for multi-target only/
   </Screen>
   </InformalExample>
   </Para>
@@ -396,8 +399,14 @@ which affect the behaviour of LibGGI:
 
 
 
+
+
 <RefSect1>
 <Title>Display Targets</Title>
+
+
+
+
 
 <RefSect2>
 <Title>Primary Targets</Title>
@@ -798,14 +807,320 @@ which affect the behaviour of LibGGI:
 
 </RefSect2>
 
+
+
+
+
 <RefSect2>
 <Title>Emulation targets</Title>
 
 <Para>
-Still need to do.</Para>
+Emulation targets are those that run on top of one or more other targets.
+</Para>
+
+<VariableList>
+
+<VarListEntry>
+<Term><SystemItem class=resource/monotext/</Term>
+  <ListItem>
+  <Para>Emulates palettized modes (GT_PALETTE) on another target which
+  can only do text modes, by representing the graphics as ASCII characters.
+  The effect is the much the same as the <SystemItem class=resource/AAlib/
+  target, but does not depend on any external libraries.</Para>
+
+  <Para>
+  <CmdSynopsis>
+  <Command/display-monotext/ <Arg choice=plain/:/
+                      <Group>
+		        <Arg><Option>-a=<Replaceable/accuracy/</Option></Arg>
+                        <Group choice=optmult>
+		             <Arg><Option>-x=<Replaceable/accuracy/</Option></Arg>
+                             <Arg><Option>-y=<Replaceable/accuracy/</Option></Arg>
+	                </Group>
+	              </Group>
+                      <Arg><Replaceable/target-spec/</Arg>
+  </CmdSynopsis>
+
+  <VariableList>
+  <VarListEntry>
+  <Term><Option>-x=<Replaceable/accuracy/</Option></Term>
+  <Term><Option>-y=<Replaceable/accuracy/</Option></Term>
+    <ListItem><Para>A value between 1 and 5 which
+    determines how accurately to map the graphics to ASCII characters.
+    Lower values are less accurate, but can represent a wider range
+    of intensity levels.</Para>
+    
+    <Para>The default is X=2 and Y=4.</Para>
+    </ListItem>
+  </VarListEntry>
+  <VarListEntry>
+  <Term><Option>-a=<Replaceable/accuracy/</Option></Term>
+    <ListItem><Para>Same as above, but sets both the X and Y accuracy to
+    the specified value.</Para></ListItem>
+  </VarListEntry>
+  </VariableList>
+  </Para>
+  
+  <Para>Other features:
+  <SimpleList>
+  <Member>DirectBuffer never supported.</Member>
+  <Member>Unaccelerated.</Member>
+  </SimpleList>
+  </Para>
+  </ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><SystemItem class=resource/multi/</Term>
+  <ListItem>
+  <Para>Duplicates all drawing operations onto multiple `child' targets,
+  producing identical output on multiple visuals.</Para>
+
+  <Para>
+  <CmdSynopsis>
+  <Command/display-multi/ <Arg choice=plain/:/
+	<Arg choice=req rep=repeat><Replaceable/target-spec/:</Arg>
+  </CmdSynopsis>
+
+  Required: A colon (`:') separated list of target specs to draw on.
+  Because target specs can (and often do) contain colons, they need to be
+  enclosed in parentheses.</Para>
+  
+  <Para>Other features:
+  <SimpleList>
+  <Member>DirectBuffer never supported.</Member>
+  <Member>Unaccelerated.</Member>
+  </SimpleList>
+  </Para>
+  </ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><SystemItem class=resource/palemu/</Term>
+  <ListItem>
+  <Para>Emulates palettized modes (<Symbol/GT_PALETTE/) on another target which
+  can only do truecolor/greyscale/text modes or palettized modes of 
+  higher depth.</Para>
+
+  <Para>
+  <CmdSynopsis>
+  <Command/display-palemu/ <Arg choice=plain/:/
+	<Arg><Option>-parent=<Replaceable/mode/</Option></Arg>
+        <Arg choice=req><Replaceable/target-spec/</Arg>
+  </CmdSynopsis>
+
+  <VariableList>
+  <VarListEntry>
+  <Term><Option>-parent=<Replaceable/mode/</Option></Term>
+    <ListItem><Para>Force the parent target to use a specific mode
+    (standard LibGGI mode string expected).</Para></ListItem>
+  </VarListEntry>
+  <VarListEntry>
+  <Term><Replaceable/target-spec/</Term>
+    <ListItem><Para>Specifies the target which to draw on (the `parent'
+    target).  This defaults to automatic selection (just like using 
+    <Function/ggiOpen/(<Symbol/NULL/) when <EnVar/GGI_DISPLAY/
+    is not set).</Para></ListItem>
+  </VarListEntry>
+  </VariableList>
+  </Para>
+  
+  <Para>Other features:
+  <SimpleList>
+  <Member>DirectBuffer never supported.</Member>
+  <Member>Unaccelerated.</Member>
+  </SimpleList>
+  </Para>
+  </ListItem>
+</VarListEntry>
+  
+<VarListEntry>
+<Term><SystemItem class=resource/tile/</Term>
+  <ListItem>
+  <Para>Emulates one big target, splitting it up into `tiles' where each
+  tile is drawn on separate targets (the `children').</Para>
+
+  <Para>
+  <CmdSynopsis>
+  <Command/display-tile/ <Arg choice=plain/:/
+	<Group>
+	  <Arg><Option/-usedb/</Arg>
+	  <Arg><Option/-nodb/</Arg>
+	</Group>
+<Arg rep=repeat choice=req><Replaceable/offset-x/,<Replaceable/offset-y/,<Replaceable/size-x/,<Replaceable/size-y/,<Replaceable/child-target-spec/:</Arg>
+  </CmdSynopsis>
+
+  <VariableList>
+  <VarListEntry>
+  <Term><Replaceable/offset-x/</Term>
+  <Term><Replaceable/offset-y/</Term>
+    <ListItem><Para>decimal values of the coordinates at which the tile
+    begins within the whole visual.</Para></ListItem>
+  </VarListEntry>
+
+  <VarListEntry>
+  <Term><Replaceable/size-x/</Term>
+  <Term><Replaceable/size-y/</Term>
+    <ListItem><Para>are decimal values for the size of the
+    tile within the whole visual.</Para></ListItem>
+  </VarListEntry>
+
+  <VarListEntry>
+  <Term><Replaceable/child-target-spec/</Term>
+    <ListItem><Para>a target spec.  Since target specs can (and often
+    do) contain colons, it needs to be enclosed in parentheses.
+    </Para></ListItem>
+  </VarListEntry>
+  
+  <VarListEntry>
+  <Term><Option/-usedb/</Term>
+    <ListItem>
+    <Para>enables the DirectBuffer emulation. This is the default.
+    DirectBuffer emulation works regardless of whether the child visuals
+    support DirectBuffer or not.
+    </Para></ListItem>
+  </VarListEntry>
+  <VarListEntry>
+  <Term><Option/-nodb/</Term>
+    <ListItem><Para>disables the DirectBuffer emulation.
+    Instead, <Application/LibGGI/ primitives are passed to each of the
+    child visuals with the necessary clipping and translation.  Thus,
+    if a child visual supports acceleration, then the operation on that
+    area will be accelerated.
+    </Para></ListItem>
+  </VarListEntry>
+
+  </VariableList>
+  </Para>
+  </ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><SystemItem class=resource/trueemu/</Term>
+  <ListItem>
+  <Para>Emulates tes truecolor modes (<Symbol/GT_TRUECOLOR/) on another target which can only
+  do palette modes or truecolor modes of different sizes/depths.  Uses
+  dithering and special palettes to get the highest possible quality.
+  </Para>
+
+  <Para>
+  <CmdSynopsis>
+  <Command/display-trueemu/ <Arg choice=plain/:/
+	<Arg><Option>-parent=<Replaceable/mode/</Option></Arg>
+	<Arg><Option>-dither=<Replaceable/dither/</Option></Arg>
+	<Arg><Option>-model=<Replaceable/model/</Option></Arg>
+	<Arg choice=req><Replaceable/target-spec/</Arg>
+  </CmdSynopsis>
+
+  <VariableList>
+  <VarListEntry>
+  <Term><Option>-parent=<Replaceable/mode/</Option></Term>
+    <ListItem><Para>Force the parent target to use a specific mode
+    (standard LibGGI mode string expected).</Para></ListItem>
+  </VarListEntry>
+
+  <VarListEntry>
+  <Term><Option>-dither=<Replaceable/dither/</Option></Term>
+    <ListItem>
+    <Para>Specifies the amount of dithering.
+    Legal values are 0, 2 and 4, defaulting to 4.</Para>
+
+    <Para>When the target is running,
+    <KeyCombo><KeyCap/Ctrl/<KeyCap/Alt/<KeyCap/d/</KeyCombo> changes the dithering
+    level.</Para>
+    </ListItem>
+  </VarListEntry>
+  
+  <VarListEntry>
+  <Term><Option>-model=<Replaceable/model/</Option></Term>
+    <ListItem>
+
+    <Para>Color model to use (only when the parent is
+    palettized).  Legal values are rgb, cube and pastel.
+    Default depends on the parent mode.</Para>
+
+    <Para>When the target is running,
+    <KeyCombo><KeyCap/Ctrl/<KeyCap/Alt/<KeyCap/p/</KeyCombo> changes the current 
+    color model.</Para>
+    </ListItem>
+  </VarListEntry>
+
+  <VarListEntry>
+  <Term><Replaceable/target-spec/</Term>
+    <ListItem><Para>Specifies the target which to draw on (the `parent'
+    target).  This defaults to automatic selection (just like using 
+    <Function/ggiOpen/(<Symbol/NULL/) when <EnVar/GGI_DISPLAY/
+    is not set).</Para></ListItem>
+  </VarListEntry>
+  </VariableList>
+  </Para>
+  
+  <Para>Other features:
+  <SimpleList>
+  <Member>DirectBuffer never supported.</Member>
+  <Member>Unaccelerated.</Member>
+  </SimpleList>
+  </Para>
+  </ListItem>
+</VarListEntry>
+</VariableList>
+
+</RefSect2>
+
+
+
+
+
+<RefSect2>
+<Title>Special targets</Title>
+
+<Para>
+These targets can only be opened explicitly by applications;
+setting <EnVar/GGI_DISPLAY/ to one of these causes undefined behaviour.
+</Para>
+
+<VariableList>
+<VarListEntry>
+<Term><SystemItem class=resource/sub/</Term>
+  <ListItem>
+  <Para>Creates a `child' visual within a "parent". This can be thought
+  of as a window and the <SystemItem class=resource/sub/ target is intended
+  for simple windowing systems.
+  </Para>
+
+  <Para>
+  No textual arguments.  <Parameter/argptr/ must contain the parent
+  visual.
+  </Para>
+
+  <Para>Other features:
+  <SimpleList>
+  <Member>DirectBuffer not supported.</Member>
+
+  <Member>Accelerated to the point of the parent. Calls are mapped
+  through with modified clipping and coordinates..</Member>
+
+  <Member>
+  The sub target behaves a bit special with respect to the setmode call.
+  It uses the "visible" size for the top left corner position of the window
+  within the visual, and the "virtual" size for window width and height.
+  Note, that moving/resizing the window does _not_ cause any drawing action.
+  You have to perform those yourself. All it does for you is providing a
+  virtual visual within an existing one, which is convenient to allow for
+  window system canvases to be about any GGI program.
+  </Member>
+  </SimpleList>
+  </Para>
+  </ListItem>
+</VarListEntry>
+</VariableList>
 </RefSect2>
 
 </RefSect1>
+
+
+
+
 
 <RefSect1>
 <Title>Author</Title>
@@ -823,7 +1138,7 @@ Still need to do.</Para>
 <SimpleList TYPE=vert>
 <Member><Filename/env.txt/ and <Filename/targets.txt/ from the LibGGI distribution
 for any updates to the information here.</Member>
-<Member><CiteRefEntry><RefEntryTitle/libgii/<ManVolNum/7/</CiteRefEntry></Member>
+<Member><CiteRefEntry><RefEntryTitle><Application/libgii/</RefEntryTitle><ManVolNum/7/</CiteRefEntry></Member>
 <Member><CiteTitle>The LibGGI API Manual</CiteTitle></Member>
 </SimpleList>
 

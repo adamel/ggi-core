@@ -1,3 +1,11 @@
+1999-07-04 Steve Cheng [steve@ggi-project.org]
+
+	* doc/docbook/libggi-api.sgml
+	A few formatting changes.
+
+	* doc/docbook/libgii-user.sgml, doc/man/libggi.7ggi
+	Added the rest of the targets to the libggi(7) man page.
+
 1999-07-03 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/util/monitest/flatpanel.c:
