@@ -27,6 +27,7 @@
 
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
+#include <ggi/internal/galloc_int.h>
 
 #include <string.h>
 
@@ -35,7 +36,7 @@
  */
 
 
-/* Functions on single resources.  (move to another file?) */
+/* Functions on single resources. */
 
 
 /* Fill out a mmutil rm_range_t based on a ggi_mode.   All frames
@@ -51,7 +52,7 @@ void ggiGA_mode2rm (ggi_mode *resmode, rm_range_t *rm, int falign, int lalign)
 	memset(rm, 0, sizeof(rm));
 
 	/* We do not need to worry about math overflow;
-	 * That's a higher layer's responsibility. 
+	 * That's a higher layer's responsibility.
 	 */
 	rm->attribute.width = mode.virt.y * mode.virt.x;
 	rm->attribute.width *= (GT_SIZE(mode.graphtype));
@@ -67,7 +68,8 @@ void ggiGA_mode2rm (ggi_mode *resmode, rm_range_t *rm, int falign, int lalign)
 
 	rm->constraint.start_min = 0;
 	rm->constraint.start_max = 0;
-}
+}	/* ggiGA_mode2rm */
+
 
 /* Fill out a mmutil rm_range_t based on an active ggi visual that
  * has directbuffer.  Note this only handles the common case of plb
@@ -89,7 +91,7 @@ void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb)
 		rm->attribute.stride =
 		  (char *)(LIBGGI_APPBUFS(vis)[1]->write) -
 		  (char *)(LIBGGI_APPBUFS(vis)[0]->write);
-	}
+	}	/* if */
 	rm->attribute.height = vis->mode->frames;
 
 	rm->constraint.stride_align = 1;
@@ -99,4 +101,4 @@ void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb)
 	  (char *)(LIBGGI_APPBUFS(vis)[0]->write) - fb;
 	rm->constraint.start_max = rm->constraint.start_min;
         rm->attribute.flags = RANGE_START_MIN | RANGE_START_MAX;
-}
+}	/* ggiGA_visdb2rm */
