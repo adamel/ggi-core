@@ -66,6 +66,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	visual->op2d->putbox=GGIputbox;
 	visual->op2d->getbox=GGIgetbox;
 	visual->op2d->crossblit=GGIcrossblit;
+	visual->op2d->copybox=GGIcopybox;
 
 	return GGI_DL_OPCOLOR|GGI_DL_OP2D;
 }
