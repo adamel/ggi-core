@@ -1,3 +1,7 @@
+1999-06-17 Andreas Beck [becka@ggi-project.org]
+
+	* Added doc/bdgtgp.txt
+
 1999-06-11 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/Xlib/pixel.c, display/glide/pixel.c, display/sub/stubs.c, display/suidkgi/visual.c, display/tele/box.c, display/tile/stubs.c:
