@@ -1,3 +1,34 @@
+'				===================                 Updated:
+				Inputlibs in LibGII                 990124
+				===================
+
+
+=========
+linux-kbd
+=========
+
+Description
++++++++++++
+
+Puts the Linux console into mediumraw mode and reads keyboard events from
+it. Generates evKey* events.
+
+Arguments
++++++++++
+
+Required:
+None.
+
+Optional.
+<filename>
+	* <filenme> - which tty to open, the default is /dev/tty.
+
+Environment variables
++++++++++++++++++++++
+
+GII_CTRLALT_VTSWITCH - use Ctrl-Alt-Fn to switch VTs. The default is Alt-Fn.
+
+
 ===========
 linux-mouse
 ===========
