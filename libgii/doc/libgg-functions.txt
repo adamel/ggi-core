@@ -96,7 +96,7 @@ See the `ggAddTask` manpage for more detail on that subject.
 Return value
 ------------
 
-`ggInit` returns `0` for OK, otherwise an error code.
+`ggInit` returns `0` for OK, otherwise an :man:`gg-error(3)` code.
 
 
 ggExit returns:
@@ -113,7 +113,7 @@ ggExit returns:
     
 
 `<0`
-    If there was an error, including the case where `ggExit` has been 
+    If there was an :man:`gg-error(3)`, including the case where `ggExit` has been 
     invoked more times than `ggInit` has.
 
 
@@ -167,8 +167,8 @@ as LibGG task handlers, signal handlers and asyncronous procedure calls.
 Return value
 ------------
 
-`ggCurTime` returns `0` on success, or a non-zero value if there
-was an error.
+`ggCurTime` returns `0` on success, or an :man:`gg-error(3)` code
+on failure.
 
 `ggUSleep` returns `0` when the alloted time interval has elapsed,
 or a non-zero value if the sleep was interrupted.
@@ -567,8 +567,8 @@ from inside a LibGG cleanup handler.
 Return value
 ------------
 
-`ggRegisterCleanup` and `ggUnregisterCleanup` return `0` on success, a
-negative error code otherwise.
+`ggRegisterCleanup` and `ggUnregisterCleanup` return `0` on success, an
+:man:`gg-error(3)` code on failure.
 
 
 Interaction with UNIX signals
@@ -920,7 +920,7 @@ one byte for a terminating NULL character.
 Return value
 ------------
 
-`ggSystemOpts` returns `0` on success and a negative error code on
+`ggSystemOpts` returns `0` on success and an :man:`gg-error(3)` code on
 failure.
 
 `ggParseOpts` returns the position in :p:`str` after the last character
@@ -1104,8 +1104,8 @@ a library that uses LibGG.
 Return value
 ------------
 
-`ggAddTask` and `ggDelTask` return `0` on success, a negative error 
-code otherwise.
+`ggAddTask` and `ggDelTask` return `0` on success, an :man:`gg-error(3)` 
+code on failure.
 
 `ggTimeBase` returns an integer between 1 and 1000000, inclusive, which
 represents the number on microseconds between each tick of the LibGG
