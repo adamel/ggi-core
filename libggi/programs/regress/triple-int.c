@@ -16,6 +16,7 @@
 */
 
 
+#include "time.h"
 #include "config.h"
 #include <ggi/ggi.h>
 #include <ggi/errors.h>
@@ -704,10 +705,11 @@ badluck:
 
 int main(int argc, char * const argv[])
 {
+	unsigned tmp_rand = RAND_MAX;
+
 	parseopts(argc, argv);
 	printdesc("Regression testsuite triple precision int math\n\n");
 
-	unsigned tmp_rand = RAND_MAX;
 	while (tmp_rand < (unsigned)INT_MIN) {
 		++random_shift;
 		tmp_rand <<= 1;
