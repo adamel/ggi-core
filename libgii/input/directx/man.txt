@@ -24,9 +24,6 @@ DirectX 7 is required.
 Bugs
 ----
 
-- Key repeat messages are not sent, which can annoy users who want
-  to use the cursor keys.
-
 - When using the dinput.h header found in the DirectX SDK version 8.0a
   through 9.0c (at least) there are some types that are redefined.
   This causes problems for gcc, and unfortunately I can't see any other
