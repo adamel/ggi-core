@@ -97,16 +97,13 @@ void _ggi_file_write_byte(ggi_visual *vis, int val)
 	ff->buf_len++;
 }
 
-void _ggi_file_write_BE_word(ggi_visual *vis, int val)
+void _ggi_file_write_word(ggi_visual *vis, int val)
 {
-	_ggi_file_write_byte(vis, (val >> 8) & 0xff);
+#ifdef GGI_BIG_ENDIAN
+	val = GGI_BYTEREV16(val);
+#endif
+	_ggi_file_write_byte(vis, val >> 8);
 	_ggi_file_write_byte(vis, val & 0xff);
-}
-
-void _ggi_file_write_LE_word(ggi_visual *vis, int val)
-{
-	_ggi_file_write_byte(vis, val & 0xff);
-	_ggi_file_write_byte(vis, (val >> 8) & 0xff);
 }
 
 void _ggi_file_write_string(ggi_visual *vis, char *str)

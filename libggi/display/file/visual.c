@@ -47,17 +47,12 @@ static gg_option file_options[] =
 #define NUM_OPTS	(sizeof(file_options)/sizeof(gg_option))
 
 
-
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	FileHook *ff;
 	double fltime;
-	
-	LIBGGI_FD(vis) = -1;
 
-
-	/* initialize */
-
+	/* Initialize */
 	if (!args || !args[0]) {
 		fprintf(stderr, "display-file: Missing filename.\n");
 		return GGI_DL_ERROR;
@@ -72,7 +67,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	ff->writer = (file_writer_func *) NULL;
 	ff->fb_ptr = ff->file_mmap = NULL;
 
-	/* handle arguments */
+	/* Handle arguments */
 	if (getenv("GGI_FILE_OPTIONS") != NULL) {
 		if (ggParseOptions(getenv("GGI_FILE_OPTIONS"),
 			file_options, NUM_OPTS) == NULL) {
@@ -83,9 +78,9 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			return GGI_DL_ERROR;
 		}
 	}
-	
+
 	args = ggParseOptions((char *) args, file_options, NUM_OPTS);
-			
+
 	if (args == NULL) {
 		fprintf(stderr, "display-file: error in "
 			"arguments.\n");
@@ -94,7 +89,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	ff->filename   = strdup(args);
-	ff->flushcmd   = file_options[OPT_FLUSHCMD].result[0] ? strdup(file_options[OPT_FLUSHCMD].result) : NULL;
+	ff->flushcmd   = file_options[OPT_FLUSHCMD].result[0]
+		? strdup(file_options[OPT_FLUSHCMD].result) : NULL;
 	ff->flushevery = atoi(file_options[OPT_FLUSHFRAME].result);
 	fltime         = atof(file_options[OPT_FLUSHTIME].result);
 	ff->flushcnt   = 0;
@@ -102,21 +98,19 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	gettimeofday(&ff->flushlast,NULL);
 	ff->flushstep.tv_sec  = fltime;
 	ff->flushstep.tv_usec = (fltime-ff->flushstep.tv_sec)*1000000;
-                                                	
-	
+
 	if (_ggi_file_ppm_detect(ff->filename)) {
 		ff->writer = &_ggi_file_ppm_write;
 	} else {
 		ff->flags |= FILEFLAG_RAW;
 	}
 
-
 	vis->opdisplay->getmode=GGI_file_getmode;
 	vis->opdisplay->setmode=GGI_file_setmode;
 	vis->opdisplay->getapi=GGI_file_getapi;
 	vis->opdisplay->checkmode=GGI_file_checkmode;
 	vis->opdisplay->setflags=GGI_file_setflags;
-	
+
 	return GGI_DL_OPDISPLAY;
 }
 
@@ -125,7 +119,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	FileHook *ff = FILE_PRIV(vis);
 
 	GGIDPRINT("display-file: going down.\n");
-	
+
 	if (ff->fb_ptr != NULL) {
 		GGI_file_resetmode(vis);
 	}
