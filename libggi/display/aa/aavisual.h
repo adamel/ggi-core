@@ -30,9 +30,6 @@
 
 #define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
 
-#define MANSYNC_DOFLUSH(vis) GGIflush(vis)
-#define MANSYNC_ISASYNC(vis) ((AA_PRIV(vis))->isasync)
-
 struct AAhooks { 
 	aa_context *context;
 	aa_palette pal;

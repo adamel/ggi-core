@@ -171,8 +171,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = xhook->fb;
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = 
-		(GT_SIZE(tm->graphtype)+7)/8 * xhook->stride;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = GT_SIZE(tm->graphtype) * xhook->stride;
 
 	/* Fill in ggi_pixelformat; FIXME shifts, get from X */
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);

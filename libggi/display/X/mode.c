@@ -112,7 +112,7 @@ int GGIflush(ggi_visual *vis)
 	return 0;
 }
 
-#include "../common/mansync.inc"
+#include "../mansync/mansync.h"
 
 #ifndef NO_SHM
 /* Hack to fall back when shm is not working. */

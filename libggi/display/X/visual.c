@@ -24,11 +24,12 @@
 */
 
 #include <stdlib.h>
+#include <dlfcn.h>
 
 #include "ggi-dl.h"
 #include "Xvisual.h"
 
-#include "../common/mansync.inc"	/* FIXME: we include all the mansync stuff twice */
+#include "../mansync/mansync.h"
 
 
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
@@ -71,7 +72,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	xinfo->XLibLock=0;
 	xinfo->viswidth=0;
 	xinfo->visheight=0;
-	xinfo->isasync=1;  /* Yes, this SHOULD be initialized to 1. */
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
 	xinfo->colormap=NULL;
@@ -99,9 +99,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	DPRINT("X-lib has screen.\n");
 	DPRINT("X-lib fully up.\n");
 
-#ifdef MANSYNC_CHILD
-	MANSYNC_CHILD_INIT(vis);
-#endif
+	if(!_ggiAddDL(vis, "helper-mansync", "", GGI_DLTYPE_GLOBAL)) {
+		fprintf(stderr, "display-X: Cannot load required helper-mansync!\n");
+		return GGI_DL_ERROR;
+	}
+
+	_GGI_mansync_init(vis);
 	
 	/* Has mode management */
 	vis->opdisplay->flush=GGIflush;
@@ -123,8 +126,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	struct Xhooks *xinfo;
 
-	/* prevents a soon-to-be unloaded function from being called */
-	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	_GGI_mansync_deinit(vis);
 
 	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
 		if (xinfo->cmap)
@@ -140,10 +142,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		XSync(xinfo->display,0);
 		if (xinfo->display)
 			XCloseDisplay(xinfo->display);
-
-#ifdef MANSYNC_CHILD
-		MANSYNC_CHILD_DEINIT(vis);
-#endif
 
 		free(xinfo);
 	}

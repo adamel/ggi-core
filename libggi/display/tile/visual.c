@@ -30,7 +30,7 @@
 
 #include "tilevisual.h"
 #include "../common/parsing.inc"
-#include "../common/mansync.inc"
+#include "../mansync/mansync.h"
 
 
 void _GGIfreedbs(ggi_visual *vis) {
@@ -163,10 +163,14 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	LIBGGI_SELECT_FD(vis) = LIBGGI_SELECT_FD(tilehook->vislist[0]);
 
-#ifdef MANSYNC_CHILD
-	if(tilehook->use_db)
-		MANSYNC_CHILD_INIT(vis);
-#endif
+	if(tilehook->use_db) {
+		if(!_ggiAddDL(vis, "helper-mansync", "", GGI_DLTYPE_GLOBAL)) {
+			fprintf(stderr, "display-tile: Cannot load required helper-mansync! (for DB mode)\n");
+			return GGI_DL_ERROR;
+		}
+
+		_GGI_mansync_init(vis);
+	}
 
 	/* Has mode management */
 	vis->opdisplay->getmode=GGIgetmode;
@@ -193,10 +197,8 @@ int GGIdlcleanup(ggi_visual *vis)
 	int i;
 
 	if(tilehook->use_db) {
-		ggiSetFlags(vis, GGIFLAG_ASYNC);
-#ifdef MANSYNC_CHILD
-		MANSYNC_CHILD_DEINIT(vis);
-#endif
+		_GGI_mansync_deinit(vis);
+
 		_GGIfreedbs(vis);
 	}
 

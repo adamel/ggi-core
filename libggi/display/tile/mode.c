@@ -26,7 +26,7 @@
 #include <string.h>
 
 #include "tilevisual.h"
-#include "../common/mansync.inc"
+#include "../mansync/mansync.h"
 
 int GGIflush_db(ggi_visual *vis)
 {
@@ -44,8 +44,8 @@ int GGIflush_db(ggi_visual *vis)
 		height = tilehook->vis_sizes[i].y;
 		
 		ggiGetBox(vis, 
-			tilehook->vis_origins[i].x+tilehook->xoff, 
-			tilehook->vis_origins[i].y+tilehook->yoff,
+			tilehook->vis_origins[i].x+vis->origin_x, 
+			tilehook->vis_origins[i].y+vis->origin_y,
 			width, height, tilehook->buf);
 		ggiPutBox(currvis, 0, 0, width, height, tilehook->buf);
 
@@ -69,8 +69,8 @@ int GGIflush_db(ggi_visual *vis)
 		height = tilehook->vis_sizes[i].y - 1;
 
 		buf = (uint8*)LIBGGI_CURWRITE(vis) +
-				stride * (tilehook->vis_origins[i].y + tilehook->yoff + height) +
-				rowadd * (tilehook->vis_origins[i].x + tilehook->xoff);
+				stride * (tilehook->vis_origins[i].y + vis->origin_y + height) +
+				rowadd * (tilehook->vis_origins[i].x + vis->origin_x);
 
 		do {
 			ggiPutHLine(currvis, 0, height, width, buf);
@@ -105,8 +105,6 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 			switch(LIBGGI_MODE(vis)->graphtype)
 			{
-			  case GT_1BIT : depth=1;break;
-			  case GT_4BIT : depth=4;break;
 			  case GT_8BIT : depth=8;break;
 			  case GT_15BIT: depth=15;break;
 			  case GT_16BIT: depth=16;break;
@@ -215,8 +213,6 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	/* Use ggiGT2BPP() ? It doesn't do text modes. */
 	switch(tm->graphtype)
 	{
-	  case GT_1BIT : depth=1;break;
-	  case GT_4BIT : depth=4;break;
 	  case GT_8BIT : depth=8;break;
 	  case GT_15BIT: depth=16;break;
 	  case GT_16BIT: depth=16;break;
@@ -225,7 +221,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	  case GT_TEXT16: depth=16;break;
 	  case GT_TEXT32: depth=32;break;
 	  default:
-	  	fprintf(stderr, "display-tile: Unknown graphtype!\n");
+	  	fprintf(stderr, "display-tile: Unsupported graphtype!\n");
 	  	return GGI_DL_ERROR;
 	}
 
@@ -233,10 +229,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		char *fbaddr;
 		int size;
 
-		if (!MANSYNC_ISASYNC(vis))
-			_mansync_ignore(vis);
-
-		tilehook->xoff=tilehook->yoff=0;
+		_GGI_mansync_ignore(vis);
 
 		_GGIfreedbs(vis);
 
@@ -309,18 +302,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if(tilehook->use_db) {
 		LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
-		if(!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-#ifdef MANSYNC_CHILD
-			if (_GGI_mansync_hook->nrsync)
-				_mansync_cont(vis);
-			else {
-				_GGI_mansync_hook->nrsync++;
-				_mansync_start(vis);
-			}
-#else
-			_mansync_start(vis);
-#endif
-		}
+		_GGI_mansync_cont(vis);
 	}
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
@@ -432,15 +414,11 @@ int GGIsetflags(ggi_visual *vis,ggi_flags flags)
 
 int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
-	struct TileHooks *tilehook=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x ||
 	     y<0 || y> mode->virt.y-mode->visible.y )
 	     return -EINVAL;
-
-	tilehook->xoff=x;
-	tilehook->yoff=y;
 
 	vis->origin_x=x;
 	vis->origin_y=y;

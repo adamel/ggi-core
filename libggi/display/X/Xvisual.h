@@ -40,11 +40,6 @@ extern int XShmQueryExtension(Display *);
 
 #include "ggi-dl.h"
 
-#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
-
-#define MANSYNC_DOFLUSH(vis) GGIflush(vis)
-#define MANSYNC_ISASYNC(vis) (XLIB_PRIV(vis)->isasync)
-
 struct Xhooks { 
 	Display *display;
 	int screen;
@@ -59,7 +54,6 @@ struct Xhooks {
 	ggi_color *colormap;
 	int        nocols;   /* Number of colors in the colormap */
 	int viswidth, visheight;
-	int  isasync;
 	int  relptr;
 	unsigned int relptr_keymask;
 	sint32 oldmousex;
@@ -72,6 +66,8 @@ struct Xhooks {
 	int have_shm;
 #endif
 };
+
+#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
 
 #define RELPTR_KEYS { XK_Control_L, XK_Alt_L, 'm' }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))

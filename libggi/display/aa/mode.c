@@ -28,7 +28,7 @@
 #include <signal.h>
 
 #include "aavisual.h"
-#include "../common/mansync.inc"
+#include "../mansync/mansync.h"
 
 int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
@@ -122,8 +122,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	aahook=LIBGGI_PRIVATE(vis);
 
-	if (!MANSYNC_ISASYNC(vis))
-		_mansync_ignore(vis);
+	_GGI_mansync_ignore(vis);
 
 	_GGIfreedbs(vis);
 
@@ -155,18 +154,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
 	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);
 	
-	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-#ifdef MANSYNC_CHILD
-		if (_GGI_mansync_hook->nrsync)
-			_mansync_cont(vis);
-		else {
-			_GGI_mansync_hook->nrsync++;
-			_mansync_start(vis);
-		}
-#else
-		_mansync_start(vis);
-#endif
-	}
+	_GGI_mansync_cont(vis);
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 

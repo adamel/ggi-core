@@ -124,7 +124,7 @@ int GGIdrawbox(ggi_visual *vis, int _x, int _y, int _width, int _length)
 int GGIputbox(ggi_visual *vis, int _x, int _y, int _width, int _length, void *buffer)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, y, width, length, diff;
 
@@ -170,7 +170,7 @@ int GGIputbox(ggi_visual *vis, int _x, int _y, int _width, int _length, void *bu
 int GGIgetbox(ggi_visual *vis, int _x, int _y, int _width, int _length, void *buffer)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, y, width, length, diff;
 
@@ -242,7 +242,7 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int width,int height,int nx,int ny)
 	/* ARGGH!!! */
 	if(!tilehook->buf)
 		tilehook->buf = _ggi_malloc(
-			(LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8)*width*height);
+			(LIBGGI_PIXFMT(vis)->size+7)/8*width*height);
 	ggiGetBox(vis, x, y, width, height, tilehook->buf);
 	ggiPutBox(vis, nx, ny, width, height, tilehook->buf);
 
@@ -350,7 +350,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 int GGIputhline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 { 
 	struct TileHooks *tilehook = TILE_PRIV(vis);
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, width, diff;
 
@@ -388,7 +388,7 @@ int GGIputhline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 int GGIgethline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 { 
 	struct TileHooks *tilehook = TILE_PRIV(vis);
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, width, diff;
 
@@ -480,7 +480,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 int GGIputvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, y, length, diff;
 
@@ -518,7 +518,7 @@ int GGIputvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 int GGIgetvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
-	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, y, length, diff;
 

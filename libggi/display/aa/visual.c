@@ -28,7 +28,7 @@
 #include <signal.h>
 
 #include "aavisual.h"
-#include "../common/mansync.inc"
+#include "../mansync/mansync.h"
 
 void _GGIfreedbs(ggi_visual *vis) {
 	int i;
@@ -57,9 +57,13 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	if(!aa_parseoptions(NULL, NULL, NULL, NULL))
 		fprintf(stderr, "display-aa: warning: parsing AAOPTS failed\n");
 
-#ifdef MANSYNC_CHILD
-	MANSYNC_CHILD_INIT(vis);
-#endif
+
+	if(!_ggiAddDL(vis, "helper-mansync", "", GGI_DLTYPE_GLOBAL)) {
+		fprintf(stderr, "display-aa: Cannot load required helper-mansync!\n");
+		return GGI_DL_ERROR;
+	}
+
+	_GGI_mansync_init(vis);
 
 	/* Has mode management */
 	vis->opdisplay->flush=GGIflush;
@@ -80,8 +84,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	struct AAhooks *aainfo;
 
-	/* prevents a soon-to-be unloaded function from being called */
-	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	_GGI_mansync_deinit(vis);
 
 	_GGIfreedbs(vis);
 
@@ -97,10 +100,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		if(aainfo->colormap)
 			free(aainfo->colormap);
 		
-#ifdef MANSYNC_CHILD
-		MANSYNC_CHILD_DEINIT(vis);
-#endif
-
 		free(LIBGGI_PRIVATE(vis));
 	}
 	

@@ -46,7 +46,4 @@ struct TileHooks {
 
 #define TILE_PRIV(vis)	((struct TileHooks *)LIBGGI_PRIVATE(vis))
 
-#define MANSYNC_DOFLUSH(vis) GGIflush_db(vis)
-#define MANSYNC_ISASYNC(vis) (TILE_PRIV(vis)->isasync)
-
 int GGIflush_db(ggi_visual *vis);       /* Prototype */
