@@ -322,15 +322,43 @@ static void parse_mouse_specifier(char *spec, char *protname,
 	}
 
 	if (*protname == '\0' || strcmp(protname, "auto") == 0) {
-		/* Protocol hasn't been specified. So try statting the
-		 * file to see if it is a char device with Major == 10.
-		 * In this case, the protocol is most likely BusMouse.
-		 */
-		strcpy(protname, "ms");
+		/* Protocol hasn't been specified. First try to read from
+		   config file, then try autodetecting.
+		*/
+
+		/* Make sure we fail if nothing is found */
+		*protname = '\0';
+
+		do {
+			const char *dirname;
+			char fname[2048];
+			char appendstr[] = "/input/linux-mouse";
+
+			dirname = ggGetUserDir();
+			if (strlen(dirname) + sizeof(appendstr) < 2040) {
+				sprintf(fname, "%s/.ggi%s", dirname,appendstr);
+				if (get_from_file(fname, protname, devname)
+				    == 0) {
+					return;
+				}
+			}
+
+			dirname = giiGetConfDir();
+			if (strlen(dirname) + sizeof(appendstr) < 2048) {
+				sprintf(fname, "%s%s", dirname, appendstr);
+				if (get_from_file(fname, protname, devname)
+				    == 0) {
+					return;
+				}
+			}
+		} while (0);
+
 		if (strcmp(devname, "/dev/gpm") == 0) {
 			strcpy(protname, "msc");
-		} else {
+			return;
+		}
 #ifdef HAVE_LINUX_DEVICE_CHECK
+		do {
 			struct stat m_stat;
 
 			if ((stat(devname, &m_stat) == 0) &&
@@ -339,32 +367,31 @@ static void parse_mouse_specifier(char *spec, char *protname,
 				switch (MINOR(m_stat.st_rdev)) {
 				case 1:
 					strcpy(protname, "ps2");
-					break;
+					return;
 				default:
 					strcpy(protname, "bm");
-					break;
+					return;
 				}
 			}
+		} while (0);
 #endif
-		}
-	} else if (strcmp(protname, "file") == 0) {
-		char fname[2048];
-		const char *udir = ggGetUserDir();
-		char *appendstr = "/.ggi/input-linux-mouse";
-		
-		/* Make sure we fail if no file is found */
-		*protname = '\0';
- 		if (strlen(udir) + strlen(appendstr) < 2048) {
-			strcpy(fname, udir);
-			strcat(fname, appendstr);
-			if (get_from_file(fname, protname, devname) == 0) {
-				return;
+#ifdef HAVE_READLINK
+		do {
+			char buf[1024];
+			int len;
+			
+			len = readlink(devname, buf, 1024);
+			if (len > 0 && len < 1024) {
+				buf[len] = '\0';
+				if (strcmp(buf, "/dev/gpm") == 0) {
+					strcpy(protname, "msc");
+					return;
+				}
 			}
-		}
-
-		/* FIXME - try <confdir>/input-linux-mouse when we have a 
-		   way to get <confdir> */
-		   
+		} while (0);
+#endif
+		
+		/* Try to parse SVGAlib config file as a last resort */
 		if (get_from_file("/etc/vga/libvga.config",
 				  protname, devname) == 0) {
 			if (strlen(options) == 0) {

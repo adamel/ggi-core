@@ -1,5 +1,22 @@
 1999-03-05 Marcus Sundberg [marcus@ggi-project.org]
 
+	* acconfig.h, configure.in:
+	Added GIICONFDIR #define
+
+	* configure.in:
+	Added check for readlink()
+
+	* gii/Makefile.am:
+	Added ${top_srcdir}/gg to include dirs for plat.h.
+
+	* gii/init.c, include/ggi/gii.h:
+	New giiGetConfDir() function.
+
+	* input/linux_mouse/input.c:
+	Removed "file" pseudo-protocol and improved the "auto" pseudo-protocol.
+	We now try to read first ~/.ggi/input/linux-mouse and then
+	$gii_confdir/input/linux-mouse.
+
 	* demos/mhub.1:
 	Added info about how to select the "default device".
 
