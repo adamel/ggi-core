@@ -73,7 +73,7 @@
 #endif
 
 #ifndef MAX
-#define MAX(a, b) (a)<(b)?(b):(a)
+#define MAX(a, b) (((a)<(b))?(b):(a))
 #endif
 
 static void dopr(char *buffer, size_t maxlen, size_t *retlen,
