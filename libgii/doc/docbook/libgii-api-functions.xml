@@ -2,7 +2,7 @@
 <!DOCTYPE reference
   PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
-<reference id="libgii-api-functions"><title>LibGII API Functions</title>
+<reference id="libgii-api-functions"><title>LibGII Functions</title>
 
 <refentry id="api-giiinit">
 
@@ -834,7 +834,7 @@ for(;;) {
 
 </refentry>
 
-<refentry id="api-giidevice">
+<refentry id="api-giiquerydeviceinfo">
 
 <refmeta>
 <refentrytitle><function>giiQueryDeviceInfo</function></refentrytitle>
@@ -1083,7 +1083,7 @@ for(;;) {
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-giidevice"/></member>
+<member><xref linkend="api-giiquerydeviceinfo"/></member>
 </simplelist>
 </refsect1>
 

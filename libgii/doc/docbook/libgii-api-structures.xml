@@ -2,7 +2,7 @@
 <!DOCTYPE reference
   PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
-<reference id="libgii-api-structures"><title>LibGII API Structures</title>
+<reference id="libgii-api-structures"><title>LibGII Structures</title>
 
 <refentry id="ref-struct-gii-event">
 
@@ -14,6 +14,7 @@
 
 <refnamediv>
 <refname>gii_event</refname>
+<refname>gii_any_event</refname>
 <refname>gii_event_type</refname>
 <refname>gii_event_mask</refname>
 <refpurpose>LibGII event structures</refpurpose>
@@ -25,11 +26,6 @@
 
 <refsect1>
 <title>Description</title>
-
-<para>
-    Events are of type <structname>gii_event</structname>. It is a
-    union of all of the structures for each specific type of event.
-</para>
 
 <programlisting>
 typedef union gii_event {
@@ -47,15 +43,6 @@ typedef union gii_event {
 } gii_event;
 </programlisting>
 
-</refsect1>
-
-<refsect1>
-<title>Structure Members</title>
-
-<para>
-    All of the event structures contains housekeeping information at the
-    beginning, as defined by <symbol>COMMON_DATA</symbol>.
-</para>
 
 <programlisting>
 #define COMMON_DATA  \
@@ -76,6 +63,21 @@ typedef struct {
 </programlisting>
 
 <para>
+    Events are of type <structname>gii_event</structname>. It is a
+    union of all of the structures for each specific type of event.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title>Structure Members</title>
+
+<para>
+    All of the event structures contains housekeeping information at the
+    beginning, as defined by <symbol>COMMON_DATA</symbol>.
+</para>
+
+<para>
     Thus, by analyzing the contents of
     <structfield>any.type</structfield>, you can determine what the
     given event is, and select the appropriate member of the
@@ -85,6 +87,7 @@ typedef struct {
 
 <para>
     The comon fields found in any event structure are:
+</para>
 
 <variablelist>
 
@@ -139,8 +142,6 @@ Indicates when the event in question has been generated. See
 </varlistentry>
 
 </variablelist>
-
-</para>
 
 </refsect1>
 
@@ -323,6 +324,19 @@ typedef enum gii_event_type {
 
 <refsect1><title>Description</title>
 
+<programlisting>
+typedef struct gii_key_event {
+
+        COMMON_DATA;
+
+        uint32  modifiers;
+        uint32  sym;
+        uint32  label;
+        uint32  button;
+
+} gii_key_event;
+</programlisting>
+
 <para>
     The <structname>gii_key_event</structname> structure represents
     key/button events from keyboards and other devices.  
@@ -331,9 +345,6 @@ typedef enum gii_event_type {
 </refsect1>
 
 <refsect1><title>Generated Events</title>
-
-<para>
-    This structure is used for these event types:
 
 <variablelist>
 
@@ -365,27 +376,9 @@ and depends on the user's environment.
 
 </variablelist>
 
-</para>
-
 </refsect1>
 
 <refsect1><title>Structure Members</title>
-
-<programlisting>
-typedef struct gii_key_event {
-
-        COMMON_DATA;
-
-        uint32  modifiers;      /* current modifiers in effect  */
-        uint32  sym;            /* meaning of key       */
-        uint32  label;          /* label on key         */
-        uint32  button;         /* button number        */
-
-} gii_key_event;
-</programlisting>
-
-<para>
-    The fields are defined as follow:
 
 <variablelist>
 
@@ -463,8 +456,6 @@ might be 1 to 4, and on a spaceorb it will be 1 to 8.
 </varlistentry>
 
 </variablelist>
-
-</para>
 
 <para>
     If an application is interested in what physical keys are
@@ -553,6 +544,20 @@ might be 1 to 4, and on a spaceorb it will be 1 to 8.
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
+
+
+<programlisting>
+typedef struct gii_pmove_event {
+
+        COMMON_DATA;
+
+        sint32  x, y;           /* absolute/relative position   */
+        sint32  z, wheel;
+
+} gii_pmove_event;
+</programlisting>
+
+
 <para>
 The <structname>gii_pmove_event</structname> structure is used to
 report change of pointer position. Depending on the event type,
@@ -568,17 +573,6 @@ This structure is used for <symbol>evPtrRelative</symbol> and
 </refsect1>
 
 <refsect1><title>Structure Members</title>
-
-<programlisting>
-typedef struct gii_pmove_event {
-
-        COMMON_DATA;
-
-        sint32  x, y;           /* absolute/relative position   */
-        sint32  z, wheel;
-
-} gii_pmove_event;
-</programlisting>
 
 <para>
     The <structname>gii_pmove_event</structname> structure describes
@@ -649,6 +643,7 @@ typedef struct gii_pmove_event {
 }
 </programlisting>
 </example>
+
 </refsect1>
 
 <refsect1><title>See Also</title>
@@ -678,6 +673,16 @@ typedef struct gii_pmove_event {
 
 <refsect1><title>Description</title>
 
+<programlisting>
+typedef struct gii_pbutton_event {
+
+        COMMON_DATA;
+
+        uint32  button;
+
+} gii_pbutton_event;
+</programlisting>
+
 <para>
     Button events are sent to report a change in pointer button
     state. Depending on the event type, the button is either being
@@ -697,16 +702,6 @@ typedef struct gii_pmove_event {
 
 <refsect1><title>Structure Members</title>
 
-<programlisting>
-typedef struct gii_pbutton_event {
-
-        COMMON_DATA;
-
-        uint32  button;  /* button number. This is a number, NOT a mask */
-
-} gii_pbutton_event;
-</programlisting>
-
 <para>
     <structname>gii_pbutton_event</structname> simply specifies that the
     <structfield>button</structfield> is pressed or released.
@@ -717,15 +712,15 @@ typedef struct gii_pbutton_event {
     being the primary button:
 
     <programlisting>
-#define GII_PBUTTON_LEFT        1       /* Left or primary button */
+#define GII_PBUTTON_LEFT        1
 #define GII_PBUTTON_PRIMARY     1
 #define GII_PBUTTON_FIRST       1
 
-#define GII_PBUTTON_RIGHT       2       /* Right/Secondary button */
+#define GII_PBUTTON_RIGHT       2
 #define GII_PBUTTON_SECONDARY   2
 #define GII_PBUTTON_SECOND      2
 
-#define GII_PBUTTON_MIDDLE      3       /* Middle or tertiary  */
+#define GII_PBUTTON_MIDDLE      3
 #define GII_PBUTTON_TERTIARY    3
 #define GII_PBUTTON_THIRD       3
     </programlisting>
@@ -764,11 +759,25 @@ typedef struct gii_pbutton_event {
 
 <refsect1><title>Description</title>
 
+<programlisting>
+#define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
+</programlisting>
+
+<programlisting>
+typedef struct gii_cmd_event {
+
+        COMMON_DATA;
+
+        uint32  code;
+        uint8   data[GII_CMD_DATA_MAX];
+
+} gii_cmd_event;
+</programlisting>
+
 <para>
     These are used internally either to the application or the
     kernel. The same event is used for both Command and Information
-    events. The recipient must not store references to the data. If
-    the data information is needed afterwards, copy it!
+    events.
 </para>
 
 </refsect1>
@@ -785,54 +794,35 @@ typedef struct gii_pbutton_event {
 </refsect1>
 
 <refsect1><title>Structure Members</title>
-<programlisting>
-#define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
 
-typedef struct gii_cmd_event {
+<variablelist>
 
-        COMMON_DATA;
+<varlistentry><term><structfield>code</structfield></term>
+<listitem><para>
+The command or request code.
+</para></listitem>
+</varlistentry>
 
-        uint32  code;                   /* command/request code */
-        uint8   data[GII_CMD_DATA_MAX]; /* command related data */
+<varlistentry><term><structfield>data</structfield></term>
+<listitem><para>
+Provides raw access to the device and/or command
+specific data. The recipient must not store references to the data. If
+the data information is needed afterwards, copy it!
+</para>
+</listitem>
+</varlistentry>
 
-} gii_cmd_event;
-</programlisting>
+</variablelist>
+
 </refsect1>
 
 <refsect1><title>Device information</title>
 
 <para>
     One use of <symbol>evCommand</symbol> is to convey some
-    capabilities of a GII device:
-    <programlisting>
-#define GII_CMDCODE_GETDEVINFO  (0x01)
-typedef struct gii_cmddata_getdevinfo {
-
-        char            longname[75];
-        char            shortname[5];
-
-        gii_event_mask  can_generate;
-
-        int             num_buttons;    /* Maximum number of buttons. */
-        int             num_axes;       /* Maximum number of axes. */
-
-} gii_cmddata_getdevinfo;
-    </programlisting>
-</para>
-
-<para>
-    This event is guaranteed to be generated immediately after opening
-    an input source. Devices automatically report (detectable) state
-    changes via devinfo. But you need to re-query the valinfo records.
-</para>
-
-<para>
-    <structfield>can_generate</structfield> is a mask of all events
-    that the device can generate.
-    <structfield>num_buttons</structfield> and
-    <structfield>num_axes</structfield> are the number of buttons and
-    axes that the device can report on. If both are 0, the device is
-    inactive, unplugged, or whatever
+    capabilities of a GII device, via the
+    <symbol>GII_CMDCODE_GETDEVINFO</symbol>
+    command code.
 </para>
 
 </refsect1>
@@ -840,6 +830,7 @@ typedef struct gii_cmddata_getdevinfo {
 <refsect1><title>See Also</title>
 <simplelist type="inline">
 <member><xref linkend="ref-struct-gii-event"/></member>
+<member><xref linkend="ref-struct-gii-cmddata-getdevinfo"/></member>
 </simplelist>
 </refsect1>
 
@@ -867,10 +858,22 @@ typedef struct gii_cmddata_getdevinfo {
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
+
+<programlisting>
+typedef struct {
+
+        COMMON_DATA;
+
+        uint32  first;          /* first valuator reported      */
+        uint32  count;          /* number reported              */
+        sint32  value[32];      /* absolute/relative values     */
+
+} gii_val_event;
+</programlisting>
   
 <para>
     A valuator is a representation of the state of an input device in
-    terms of a physical quantity like length.  A valuator event, of
+    terms of a physical quantity such as length.  A valuator event, of
     type <symbol>gii_val_event</symbol>, reports a change in any of
     those quantities.
 </para>
@@ -888,18 +891,6 @@ typedef struct gii_cmddata_getdevinfo {
 
 <refsect1><title>Structure Members</title>
 
-<programlisting>
-typedef struct {
-
-        COMMON_DATA;
-
-        uint32  first;          /* first valuator reported      */
-        uint32  count;          /* number reported              */
-        sint32  value[32];      /* absolute/relative values     */
-
-} gii_val_event;
-</programlisting>
-
 <para>
     A valuator may be either absolute or relative, like pointer motion
     events.
@@ -907,7 +898,7 @@ typedef struct {
 
 <para>
     To interpret the numbers, query valuator device info with 
-    <symbol>GII_CMDCODE_GETVALINFO</symbol>.
+    the <symbol>GII_CMDCODE_GETVALINFO</symbol> command code.
 </para>
 
 </refsect1>
@@ -915,6 +906,7 @@ typedef struct {
 <refsect1><title>See Also</title>
 <simplelist type="inline">
 <member><xref linkend="ref-struct-gii-event"/></member>
+<member><xref linkend="ref-struct-gii-cmddata-getvalinfo"/></member>
 </simplelist>
 </refsect1>
 
@@ -941,6 +933,17 @@ typedef struct {
 
 <refsect1><title>Description</title>
 
+<programlisting>
+typedef struct gii_expose_event {
+
+        COMMON_DATA;
+
+        uint32  x,y;
+        uint32  h,w;
+
+} gii_expose_event;
+</programlisting>
+
 <para>
     If an application loses the focus and is not physically displayed
     (e.g. console switching, iconifying), it may be stopped. Some
@@ -964,17 +967,6 @@ typedef struct {
 </refsect1>
 
 <refsect1><title>Structure Members</title>
-
-<programlisting>
-typedef struct gii_expose_event {
-
-        COMMON_DATA;
-
-        uint32  x,y;
-        uint32  h,w;
-
-} gii_expose_event;
-</programlisting>
 
 <para>
     The fields describe the region which needs to be redrawn.
@@ -1008,6 +1000,227 @@ typedef struct gii_expose_event {
 <refsect1><title>See Also</title>
 <simplelist type="inline">
 <member><xref linkend="ref-struct-gii-event"/></member>
+</simplelist>
+</refsect1>
+
+</refentry>
+
+
+<refentry id="ref-struct-gii-cmddata-getdevinfo">
+<refmeta>
+<refentrytitle><structname>gii_cmddata_getdevinfo</structname></refentrytitle>
+<manvolnum>9gii</manvolnum>
+<refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+<refname>gii_cmddata_getdevinfo</refname>
+<refpurpose>GII device capabilities description</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<synopsis>#include &lt;ggi/events.h&gt;
+</synopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<programlisting>
+typedef struct {
+	char		longname[75];
+	char		shortname[5];
+	gii_event_mask	can_generate;
+	uint32		num_button;
+	uint32		num_axes;
+} gii_cmddata_getdevinfo;
+</programlisting>
+
+</refsect1>
+
+<refsect1><title>Structure Members</title>
+
+<variablelist>
+
+<varlistentry>
+<term><structfield>longname</structfield></term>
+<listitem><para>
+A human-redable NULL terminated string identifying the device.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>shortname</structfield></term>
+<listitem><para>
+A 4 chars(+null) identifier for the device.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>can_generate</structfield></term>
+<listitem><para>
+This mask tells what kind of events this device can generate.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>num_button</structfield></term>
+<listitem><para>
+The number of button this device has.
+<symbol>GII_NUM_UNKNOWN</symbol> means that the number of button is
+not known.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>num_axes</structfield></term>
+<listitem><para>
+???
+</para></listitem>
+</varlistentry>
+
+</variablelist>
+
+</refsect1>
+
+<refsect1><title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="api-giiquerydeviceinfo"/></member>
+</simplelist>
+</refsect1>
+
+
+</refentry>
+
+<refentry id="ref-struct-gii-cmddata-getvalinfo">
+<refmeta>
+<refentrytitle><structname>gii_cmddata_getvalinfo</structname></refentrytitle>
+<manvolnum>9gii</manvolnum>
+<refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+<refname>gii_phystype</refname>
+<refname>gii_valrange</refname>
+<refname>gii_cmddata_getvalinfo</refname>
+
+<refpurpose>GII valuators description</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<synopsis>#include &lt;ggi/events.h&gt;
+</synopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title>Description</title>
+
+<programlisting>
+typedef struct gii_valrange {
+	sint32		min, center, max;
+} gii_valrange;
+</programlisting>
+
+<programlisting>
+typedef enum { 
+	GII_PT_UNKNOWN,			/* unknown */
+	GII_PT_TIME, 			/* base unit s */
+	GII_PT_FREQUENCY,		/* base unit 1/s (Hz) */
+	GII_PT_LENGTH, 			/* base unit m */
+	GII_PT_VELOCITY, 		/* base unit m/s */
+	GII_PT_ACCELERATION, 		/* base unit m/s^2 */
+	GII_PT_ANGLE,			/* base unit radian */
+	GII_PT_ANGVELOCITY,		/* base unit radian/s */
+	GII_PT_ANGACCELERATION,		/* base unit radian/s^2 */
+	GII_PT_AREA, 			/* base unit m^2 */
+	GII_PT_VOLUME, 			/* base unit m^3 */
+	GII_PT_MASS, 			/* base unit kg */
+	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
+	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
+	GII_PT_TORQUE,	 		/* base unit Nm */
+	GII_PT_ENERGY,			/* base unit Nm, VAs, J */
+	GII_PT_POWER,			/* base unit Nm/s, VA, W */
+	GII_PT_TEMPERATURE,		/* base unit K */
+	GII_PT_CURRENT,			/* base unit A */
+	GII_PT_VOLTAGE,			/* base unit V (kg*m^2/(As^3)) */
+	GII_PT_RESISTANCE, 		/* base unit V/A (Ohm) */
+	GII_PT_CAPACITY, 		/* base unit As/V (Farad) */
+	GII_PT_INDUCTIVITY, 		/* base unit Vs/A (Henry) */
+	GGI_PT_LAST
+} gii_phystype;
+</programlisting>
+
+<programlisting>
+typedef struct {
+	char		longname[75];
+	char		shortname[5];
+	gii_valrange	range;
+	gii_phystype	phystype;
+       	sint32	SI_add,SI_mul,SI_div,SI_shift;
+} gii_cmddata_getvalinfo;
+</programlisting>
+
+</refsect1>
+
+<refsect1><title>Structure Members</title>
+
+<variablelist>
+
+<varlistentry>
+<term><structfield>longname</structfield></term>
+<listitem><para>
+A human-redable NULL terminated string identifying the valuator.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>shortname</structfield></term>
+<listitem><para>
+A 4 chars(+null) identifier for the valuator.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>range</structfield></term>
+<listitem><para>
+???
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>phystype</structfield></term>
+<listitem><para>
+This field states what kind of physical value (if any) this valuator
+is reporting.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term><structfield>SI_add</structfield>,
+      <structfield>SI_mul</structfield>,
+      <structfield>SI_div</structfield>,
+      <structfield>SI_shift</structfield>
+</term>
+<listitem><para>
+The data reported in valuator events are given as integer. The
+corresponding floating point quantity, expressed in the unit
+given in <structfield>phystype</structfield>, can be computed from
+these values by the following formula:
+</para>
+<programlisting>
+        float SI;
+	SI = (float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);
+</programlisting>
+</listitem>
+</varlistentry>
+
+</variablelist>
+
+</refsect1>
+
+<refsect1><title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="api-giiqueryvalinfo"/></member>
 </simplelist>
 </refsect1>
 
