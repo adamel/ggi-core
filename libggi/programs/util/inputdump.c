@@ -44,9 +44,10 @@ static ggi_coord vis_ch;
 static int placement = 0;
 
 
-#define MAX_NR_DEV  128
-#define MAX_NR_VAL  128
-#define MAX_NR_BUT  512
+#define MAX_NR_DEV	128
+#define MAX_NR_VAL	128
+#define MAX_DRAW_VAL	 24
+#define MAX_NR_BUT	512
 
 typedef struct mydev_info
 {
@@ -65,6 +66,8 @@ typedef struct mydev_info
 	sint32 cur_x, cur_y, cur_z, cur_w;
 
 } mydev_info;
+
+static gii_valrange default_range = { -200, 0, 200 };
 
 static mydev_info *InputDevices[MAX_NR_DEV] = { NULL, };
 
@@ -127,11 +130,17 @@ static void draw_bar(int x, int y, sint32 val, gii_valrange *range)
 
 static void draw_inp_valuator(mydev_info *M, int n)
 {
-	if (! M->VI[n]) return;
+	gii_valrange *range;
+
+	if (M->VI[n]) {
+		range = &M->VI[n]->range;
+	} else {
+		range = &default_range;
+	}
 
 	draw_bar(M->top.x + vis_ch.x * 5,
 		 M->top.y + vis_ch.y * (n+1),
-		 M->axes[n], & M->VI[n]->range);
+		 M->axes[n], range);
 }
 
 static void draw_inp_mouserel(mydev_info *M, int n, int change)
@@ -485,6 +494,10 @@ static void show_devinfo(gii_cmd_event *ev)
 		}
 
 		cur_dev->val_h = cur_dev->DI.num_axes;
+		if (cur_dev->val_h > MAX_DRAW_VAL) {
+			/* Only draw this many valuators. */
+			cur_dev->val_h = MAX_DRAW_VAL;
+		}
 
 		if (cur_dev->DI.can_generate & emPtrMove) {
 			cur_dev->ptr_h = 4;
