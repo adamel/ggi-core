@@ -275,12 +275,10 @@ GGI_directx_setmode(ggi_visual *vis, ggi_mode *mode)
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), mode->graphtype);
 
-	priv->BPP = GT_ByPP(mode->graphtype);
-
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	DDChangeMode(priv, mode->frames, mode->virt.x, mode->virt.y,
-		     mode->visible.x, mode->visible.y, priv->BPP * 8);
+		     mode->visible.x, mode->visible.y);
 
 	vis->d_frame_num = 0;
 	vis->r_frame_num = 0;

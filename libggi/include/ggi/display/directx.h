@@ -87,7 +87,6 @@ typedef struct directx_priv
 	long maxX;
 	long maxY;
 	DWORD ColorDepth;
-	char BPP;
 
 	/* resizing info */
 	CRITICAL_SECTION sizingcs;

@@ -45,6 +45,6 @@ void DDRedraw(ggi_visual *vis, int x, int y, int w, int h);
 void DDRedrawAll(ggi_visual *vis);
 int DDChangeMode(directx_priv *priv, int frames,
 		 DWORD virtw, DWORD virth,
-		 DWORD width, DWORD height, DWORD BPP);
+		 DWORD width, DWORD height);
 
 __END_DECLS
