@@ -1,3 +1,11 @@
+1999-05-16 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/linux_joy/input.c, input/linux_kbd/input.c, input/mouse/packetparse.c:
+	Don't set ev->target in inputlibs - _giiEventBlank() does that.
+
+	* input/pcjoy/input.c:
+	Synced with rest of LibGII.
+
 1999-05-15 Marcus Sundberg [marcus@ggi-project.org]
 
 	* demos/demo.c:
