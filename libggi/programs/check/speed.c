@@ -72,15 +72,15 @@ time_stop(void)
 
 /* The pixelvalue for the color white.
  */
-ggi_uint white_pixel;
+ggi_pixel white_pixel;
 
 /* Print the name of the currently excuting test in the top left corner.
  */
 void
 TestName(const char *name)
 {
-	ggiSetGCForeground(mode.vis,white_pixel);
-	ggiPuts(mode.vis,0,0,name);
+	ggiSetGCForeground(mode.vis, white_pixel);
+	ggiPuts(mode.vis, 0, 0, name);
 }
 
 /* This is an empty function that is used for calibration.
@@ -95,13 +95,14 @@ nothing(ggi_visual_t vis, int foo, int bar, int foo2, int bar2)
 int
 getnumpixels(int x1,int y1,int x2,int y2)
 {
-	int x,y,c; 
-	ggi_uint i;
-	c=0;
-	for (y=y1; y<=y2; y++) {
-		for (x=x1; x<=x2; x++) {
-	  		ggiGetPixel(mode.vis,x,y,&i);
-	  		if (i != 0) c++;
+	int x, y, c; 
+	ggi_pixel pix;
+
+	c = 0;
+	for (y=y1; y <= y2; y++) {
+		for (x=x1; x <= x2; x++) {
+	  		ggiGetPixel(mode.vis, x, y, &pix);
+	  		if (pix != 0) c++;
 		}
 	}
 	return c;
@@ -128,13 +129,14 @@ drawrandom(int x1,int y1,int x2,int y2)
 int
 checkrandom(int x1,int y1,int x2,int y2)
 {
-	int x,y; 
-	ggi_uint i;
+	int x, y; 
+	ggi_pixel pix;
+
 	srand(RANDSEED);
-	for (y=y1; y<=y2; y++) {
-		for (x=x1; x<=x2; x++) {
-	  		ggiGetPixel(mode.vis,x,y,&i);
-	  		if ( ! i != !(rand()&1) ) return 1;
+	for (y=y1; y <= y2; y++) {
+		for (x = x1; x <= x2; x++) {
+	  		ggiGetPixel(mode.vis, x, y, &pix);
+	  		if (!pix != !(rand()&1)) return 1;
 		}
 	}
 	return 0;

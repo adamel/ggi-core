@@ -40,7 +40,7 @@ struct {
 
 /* The pixelvalue of the color "white".
  */
-ggi_uint white_pixel;
+ggi_pixel white_pixel, black_pixel;
 
 /* Print the name of the currently running test in the top left corner
  */
@@ -58,12 +58,12 @@ int
 getnumpixels(int x1,int y1,int x2,int y2)
 {
 	int x,y,c; 
-	ggi_uint i;
+	ggi_pixel pix;
 	c=0;
-	for (y=y1; y<=y2; y++) {
-		for (x=x1; x<=x2; x++) {
-	  		ggiGetPixel(mode.vis,x,y,&i);
-	  		if (i != 0) c++;
+	for (y=y1; y <= y2; y++) {
+		for (x=x1; x <= x2; x++) {
+	  		ggiGetPixel(mode.vis, x, y, &pix);
+	  		if (pix != 0) c++;
 		}
 	}
 	return c;
@@ -94,13 +94,14 @@ drawrandom(int x1,int y1,int x2,int y2)
 int
 checkrandom(int x1,int y1,int x2,int y2)
 {
-	int x,y; 
-	ggi_uint i;
+	int x, y;
+	ggi_pixel pix;
+
 	srand(RANDSEED);
 	for (y=y1; y<=y2; y++) {
 		for (x=x1; x<=x2; x++) {
-	  		ggiGetPixel(mode.vis,x,y,&i);
-	  		if ( ! i != !(rand()&1) ) return 1;
+	  		ggiGetPixel(mode.vis, x, y, &pix);
+	  		if (!pix != !(rand()&1)) return 1;
 		}
 	}
 	return 0;
@@ -114,44 +115,42 @@ BasicConsistency(void)
 {
 	int c,x,y,pass;
 	ggi_pixel rc;
-	ggi_uint i;
+	ggi_pixel pix;
 
 	fprintf(stderr,"Consistency: Testing GC color get/set ... ");
 
 	pass=1; 
-	for(x=1;x!=0;x<<=1)
-	{
+	for(x=1;x!=0;x<<=1) {
 		ggiSetGCForeground(mode.vis,x);
 		ggiGetGCForeground(mode.vis,&rc);
-		if (x!=rc)
-		{
+		if (x!=rc) {
 			pass=0;break;
 		}
 	}
 	if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 
 	/* Get/Put/DrawPixel consistency test */
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	/* The screen should now be all zero. */
 	c=0;
-	for (y=0;y<mode.vy;y++)
-		for (x=0;x<mode.vx;x++)
-		{
-	  		ggiGetPixel(mode.vis,x,y,&i);
-	  		if ( i != 0 ) 
-	  		{
-	  			fprintf(stderr,"Warning: Screen not blank at %d,%d (%x)\n",x,y,i);
+	for (y=0;y<mode.vy;y++) {
+		for (x=0;x<mode.vx;x++)	{
+	  		ggiGetPixel(mode.vis, x, y, &pix);
+	  		if (pix != 0) {
+	  			fprintf(stderr,
+					"Warning: Screen not blank at %d,%d (%x)\n",
+					x,y,pix);
 	  			c++;
-	  			if (c>16)
-	  			{
-		  			fprintf(stderr,"Error: Screen not blank or GetPixel not working. Consitency checks useless.\n");
+	  			if (c > 16) {
+		  			fprintf(stderr, "Error: Screen not blank or GetPixel not working. Consitency checks useless.\n");
 					y=mode.vy;
 		  			break;
 	  			}
 	  		}
 		}
+	}
 }
 
 /* Most targets have a continuous range of possible color values, and loop
@@ -163,19 +162,18 @@ BasicConsistency(void)
 void
 ColorWrap(void)
 {
-	ggi_uint i,c;
+	ggi_pixel pix, pix2;
 	/* Now we check when we have a color wraparound. */
-	fprintf(stderr,"Consistency: Testing color wraparound ... ");
-	for (i=0;i!=0xffffffff;i++)
-	{
-		ggiPutPixel(mode.vis,0,0,i);
-		ggiGetPixel(mode.vis,0,0,&c);
-		if ( i != c ) 
-		{	fprintf(stderr,"at %08x.\n",i);
+	fprintf(stderr, "Consistency: Testing color wraparound ... ");
+	for (pix=0; pix != 0xffffffff; pix++) {
+		ggiPutPixel(mode.vis, 0, 0, pix);
+		ggiGetPixel(mode.vis, 0, 0, &pix2);
+		if (pix != pix2) {
+			fprintf(stderr, "at %08x.\n", pix);
 			break;
 		}
 	}
-	if (i==0xffffffff) fprintf(stderr,"none\n");
+	if (pix == 0xffffffff) fprintf(stderr,"none\n");
 }
 
 /* Test horizontal lines.
@@ -186,7 +184,7 @@ Hline(void)
 	int x,y,c,pass;
 
 	TestName("Hline");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 	pass=1;
 	fprintf(stderr,"Consistency: Testing HLine ... ");
@@ -194,7 +192,7 @@ Hline(void)
 		for (y=0;y<=mode.vx-x;y++) {
 			ggiSetGCForeground(mode.vis,white_pixel);
 			ggiDrawHLine(mode.vis,x,0,y);
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			/* for speed reasons, we hope for no stray pixels far away ... */
 			if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y ) {
 				ggiFillscreen(mode.vis);
@@ -220,7 +218,7 @@ Vline(void)
 	fprintf(stderr,"Consistency: Testing VLine ... ");
 	for (y=0;y<mode.vy;y++)
 	{
-		ggiSetGCForeground(mode.vis,0);
+		ggiSetGCForeground(mode.vis, black_pixel);
 		ggiFillscreen(mode.vis);
 		ggiSetGCForeground(mode.vis,white_pixel);
 		for (x=0;x<=mode.vy-y;x++)
@@ -246,30 +244,32 @@ int
 CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 {
 	int xx,max,cx,cy,fail;
-	ggi_uint c;
+	ggi_pixel pix;
 
 	fail=0;
 	ggiSetGCForeground(vis,white_pixel);
 	ggiDrawLine(vis,x1,y1,x2,y2);
-	ggiSetGCForeground(vis,0);
+	ggiSetGCForeground(vis, black_pixel);
 	max=abs(x2-x1);if (abs(y2-y1)>max) max=abs(y2-y1);
 	if (max==0) return 0;
 	for (xx=0;xx<=max;xx++)
 	{
 		cx=(x1*xx+x2*(max-xx)+max/2)/max;
 		cy=(y1*xx+y2*(max-xx)+max/2)/max;
-		ggiGetPixel (vis,cx,cy,&c);
-	  	if (c==0) { 
-	  		fprintf(stderr,"Line: Unset pixel %d,%d in line(%d,%d,%d,%d).\n",
-	  			  cx,cy,x1,y1,x2,y2);
-			fail=1;
+		ggiGetPixel (vis, cx, cy, &pix);
+	  	if (pix == 0) { 
+	  		fprintf(stderr,
+				"Line: Unset pixel %d,%d in line(%d,%d,%d,%d).\n",
+				cx,cy,x1,y1,x2,y2);
+			fail = 1;
 			if (flags&BREAK_UNCONSISTENT) break;
 	  	}
 		ggiDrawPixel(vis,cx,cy);
 	}
-	if ((c=getnumpixels(0,0,120,120))!=0)
-	{	fprintf(stderr,"Line: %d surplus pixels in line(%d,%d,%d,%d).\n",
-  			  c,x1,y1,x2,y2);
+	if ((pix = getnumpixels(0,0,120,120)) != black_pixel) {
+		fprintf(stderr,
+			"Line: %d surplus pixels in line(%d,%d,%d,%d).\n",
+			pix,x1,y1,x2,y2);
 		ggiFillscreen(vis);
 		fail=1;
 	}
@@ -289,7 +289,7 @@ Line(void)
 	fprintf(stderr,"Consistency: Testing Line ... ");
 	failcnt=0;
 	
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	for (x=10;x<110;x++)
@@ -323,7 +323,7 @@ Box(void)
 
 	pass=1;
 	fprintf(stderr,"Consistency: Testing box height=0 ... ");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	/* Degenerate case - height=0 */
@@ -331,7 +331,7 @@ Box(void)
 		for (y=0;y<=mode.vx-x;y++) {
 			ggiSetGCForeground(mode.vis,white_pixel);
 			ggiDrawBox(mode.vis,x,0,y,0);
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			/* for speed reasons, we hope for no stray pixels far away ... */
 			if ((c=getnumpixels(0,0,mode.vx-1,1))!=0) {
 				ggiFillscreen(mode.vis);
@@ -350,7 +350,7 @@ Box(void)
 		for (y=0;y<=mode.vx-x;y++) {
 			ggiSetGCForeground(mode.vis,white_pixel);
 			ggiDrawBox(mode.vis,x,0,y,1);
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			/* for speed reasons, we hope for no stray pixels far away ... */
 			if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y) {
 				ggiFillscreen(mode.vis);
@@ -369,7 +369,7 @@ Box(void)
 		for (y=0;y<=32;y++) {
 			ggiSetGCForeground(mode.vis,white_pixel);
 			ggiDrawBox(mode.vis,0,0,x,y);
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			/* for speed reasons, we hope for no stray pixels far away ... */
 			if ((c=getnumpixels(0,0,120,120))!=x*y || getnumpixels(0,0,x-1,y-1)!=x*y) {
 				ggiFillscreen(mode.vis);
@@ -391,7 +391,7 @@ Box(void)
 				for (y1=0;y1<=15;y1++) {
 					ggiSetGCForeground(mode.vis,white_pixel);
 					ggiDrawBox(mode.vis,x,y,x1,y1);
-					ggiSetGCForeground(mode.vis,0);
+					ggiSetGCForeground(mode.vis, black_pixel);
 					/* for speed reasons, we hope for no stray pixels far away ... */
 					if ((c=getnumpixels(0,0,40,40))!=x1*y1 || getnumpixels(x,y,x+x1-1,y+y1-1)!=x1*y1) {
 						ggiFillscreen(mode.vis);
@@ -419,12 +419,12 @@ CopyBox(void)
 
 	pass=1;
 	fprintf(stderr,"Consistency: Testing copybox - no overlap ... ");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	for (x=0;x<32;x++) {
 		for (y=0;y<32;y++) { 
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			ggiFillscreen(mode.vis);
 			ggiSetGCForeground(mode.vis,white_pixel);
 			drawrandom(10,10,x+10-1,y+10-1);
@@ -438,12 +438,12 @@ CopyBox(void)
 
 	pass=1;
 	fprintf(stderr,"Consistency: Testing copybox - full overlap ... ");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	for (x=0;x<32;x++) {
 		for (y=0;y<32;y++) { 
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			ggiFillscreen(mode.vis);
 			ggiSetGCForeground(mode.vis,white_pixel);
 			drawrandom(10,10,x+10-1,y+10-1);
@@ -457,12 +457,12 @@ CopyBox(void)
 
 	pass=1;
 	fprintf(stderr,"Consistency: Testing copybox - rightdown overlap ... ");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	for (x=0;x<32;x++) {
 		for (y=0;y<32;y++) { 
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			ggiFillscreen(mode.vis);
 			ggiSetGCForeground(mode.vis,white_pixel);
 			drawrandom(10,10,x+10-1,y+10-1);
@@ -476,12 +476,12 @@ CopyBox(void)
 
 	pass=1;
 	fprintf(stderr,"Consistency: Testing copybox - leftdown overlap ... ");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	for (x=0;x<32;x++) {
 		for (y=0;y<32;y++) { 
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			ggiFillscreen(mode.vis);
 			ggiSetGCForeground(mode.vis,white_pixel);
 			drawrandom(10+x/2,10,x+x/2+10-1,y+10-1);
@@ -495,12 +495,12 @@ CopyBox(void)
 
 	pass=1;
 	fprintf(stderr,"Consistency: Testing copybox - rightup overlap ... ");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	for (x=0;x<32;x++) {
 		for (y=0;y<32;y++) { 
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			ggiFillscreen(mode.vis);
 			ggiSetGCForeground(mode.vis,white_pixel);
 			drawrandom(10,10+y/2,x+10-1,y+y/2+10-1);
@@ -514,12 +514,12 @@ CopyBox(void)
 
 	pass=1;
 	fprintf(stderr,"Consistency: Testing copybox - leftup overlap ... ");
-	ggiSetGCForeground(mode.vis,0);
+	ggiSetGCForeground(mode.vis, black_pixel);
 	ggiFillscreen(mode.vis);
 
 	for (x=0;x<32;x++) {
 		for (y=0;y<32;y++) { 
-			ggiSetGCForeground(mode.vis,0);
+			ggiSetGCForeground(mode.vis, black_pixel);
 			ggiFillscreen(mode.vis);
 			ggiSetGCForeground(mode.vis,white_pixel);
 			drawrandom(10+x/2,10+y/2,x+x/2+10-1,y+10-1+y/2);
@@ -650,11 +650,14 @@ setup_mode(void)
 		return 1;
 	}
 
-	map[0].r=0xFFFF;
-	map[0].g=0xFFFF;
-	map[0].b=0xFFFF;
-	white_pixel=ggiMapColor(mode.vis, &map[0]);
-	printf("white=%d\n",white_pixel);
+	map[0].r = 0x0000;
+	map[0].g = 0x0000;
+	map[0].b = 0x0000;
+	black_pixel = ggiMapColor(mode.vis, &map[0]);
+	map[0].r = 0xFFFF;
+	map[0].g = 0xFFFF;
+	map[0].b = 0xFFFF;
+	white_pixel = ggiMapColor(mode.vis, &map[0]);
 
 	return 0;
 }
