@@ -109,7 +109,7 @@ ggExit returns:
     the number of *open* `ggInit` calls, if there has been more than
     one call to `ggInit`.  As `ggInit` and `ggExit` must be used in
     properly nested pairs, for example, the first `ggExit` after two
-    `giiInit`\ s will return 1.
+    `giiInit`\ s will return `1`
     
 
 `<0`
@@ -1792,7 +1792,7 @@ in the simple queue.
 
 The macro `GG_SIMPLEQ_HEAD_INITIALIZER` provides a value which can be used to
 initialize a simple queue head at compile time, and is used at the point
-that the simple queue head variable is declared, like:
+that the simple queue head variable is declared, like::
 
   struct HEADNAME head = GG_SIMPLEQ_HEAD_INITIALIZER(head);
 
@@ -1970,7 +1970,7 @@ the tail queue.
 
 The macro `GG_TAILQ_HEAD_INITIALIZER` provides a value which can be used to
 initialize a tail queue head at compile time, and is used at the point
-that the tail queue head variable is declared, like:
+that the tail queue head variable is declared, like::
 
   struct HEADNAME head = GG_TAILQ_HEAD_INITIALIZER(head);
 

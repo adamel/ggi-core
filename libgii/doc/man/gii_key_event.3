@@ -1,4 +1,4 @@
-.TH "gii_key_event" 3 "2003-03-30" "libgii-current" GGI
+.TH "gii_key_event" 3 "2004-10-27 16:46:58 CEST" "libgii-current" GGI
 .SH NAME
 \fBgii_key_event\fR : LibGII key events
 .SH SYNOPSIS
@@ -88,15 +88,15 @@ The numeric keys on top of the letter keys on a standard PC
 keyboard have \fBlabel\fR values which are the digit characters in
 ASCII.
 .IP \(bu 4
-The English letter keys on a keyboard are represented by \fBA\fR
-through \fBZ\fR in \fBlabel\fR. Although in their unshifted state
+The English letter keys on a keyboard are represented by \fB'A'\fR
+through \fB'Z'\fR in \fBlabel\fR. Although in their unshifted state
 these keys produce lowercase letters, the keycaps are printed
 with uppercase by convention, so this is what LibGII returns.
 .PP
 \fBlabel\fR can be used as a generalized, portable keycode or scancode
 of the key (That is, if the documentation for an applications says
-that something is is mapped to key \fBy\fR, it is, even for German
-keyboard, where \fBy\fR and \fBz\fR are swapped)
+that something is is mapped to key \fB'y'\fR, it is, even for German
+keyboard, where \fB'y'\fR and \fB'z'\fR are swapped)
 
 .RE
 .TP
@@ -110,7 +110,7 @@ spaceorb it will be 1 to 8.
 If an application is interested in what physical keys are pressed and
 released (most games for example), read the \fBlabel\fR field. Usually the
 modifiers in effect are irrelevant for these applications (however,
-for non-alphanumeric symbols like \fB+\fR and \fB-\fR, it is wise to check
+for non-alphanumeric symbols like \fB'+'\fR and \fB'-'\fR, it is wise to check
 the \fBsym\fR field instead of \fBlabel\fR as they are accessed using shifts
 on some keyboard configurations).
 
