@@ -9,8 +9,22 @@
 	* libggi.conf.in, extensions/misc/libggimisc.conf.in:
 	Use @ggi_libdir@ instead of @prefix@/lib in .root
 
+	* libggi.conf.in:
+	Removed inclusion of external extension configs.
+
 	* display/glide/mode.c, display/glide/visual.c:
 	Disabled non-working DirectBuffer support for the release.
+
+	* ggi/dl.c, include/ggi/internal/internal.h:
+	New internal function _ggiAddExtDL().
+	Changed _ggiLoadDL() to take a filename instead of a suggest-string.
+
+	* ggi/stubs.c, include/ggi/ggi.h:
+	New function ggiExtensionLoadDL() to load extension sublibs into a
+	visual.	Removed ggiLoadLibrary() and friends.
+
+	* include/ggi/internal/structs.h:
+	Removed privfunc from ggi_dlhandle struct.
 
 	* programs/util/inputdump.c:
 	Don't pass invalid argv[0] to fprintf().
