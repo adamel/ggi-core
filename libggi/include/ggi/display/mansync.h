@@ -143,6 +143,6 @@ do {									\
 	/* From sync to async */					\
 	else if(!MANSYNC_ISASYNC(vis) && (flags & GGIFLAG_ASYNC))	\
 		MANSYNC_stop(vis);					\
-} while(0);
+} while(0)
 
 #endif /* _GGI_DISPLAY_MANSYNC_H */
