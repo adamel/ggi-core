@@ -190,7 +190,7 @@ GII_joystick_handle_data(gii_input *inp)
 		GIIDPRINT_EVENTS("JOY-AXIS[%d] -> %d.\n", js.number,
 				js.value);
 
-		_giiEventBlank(&ev);
+		_giiEventBlank(&ev, sizeof(gii_val_event));
 
 		ev.any.type   = evValAbsolute;
 		ev.any.size   = sizeof(gii_val_event);
@@ -220,7 +220,7 @@ GII_joystick_handle_data(gii_input *inp)
 		GIIDPRINT_EVENTS("JOY-BUTTON[%d] -> %d.\n", js.number,
 				js.value);
 
-		_giiEventBlank(&ev);
+		_giiEventBlank(&ev, sizeof(gii_key_event));
 
 		ev.any.type   = js.value ? evKeyPress : evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
@@ -325,7 +325,8 @@ static int GII_linux_joy_senddevinfo(gii_input *inp)
 	gii_event ev;
 
 
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
+		       sizeof(gii_cmddata_getdevinfo));
 	
 	ev.any.size   = sizeof(gii_cmd_nodata_event) +
 		        sizeof(gii_cmddata_getdevinfo);
@@ -354,7 +355,8 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, int val)
 
 	if (val >= priv->num_axes) return -1;
 	
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
+		       sizeof(gii_cmddata_getvalinfo));
 	
 	ev.any.size   = sizeof(gii_cmd_nodata_event) +
 		         sizeof(gii_cmddata_getvalinfo);

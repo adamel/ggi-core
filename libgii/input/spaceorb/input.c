@@ -101,7 +101,7 @@ orb_send_axes(gii_input *inp, int axes[6], int last_axes[6], int wobble)
 	int i, num_changed=0;
 	
 
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_val_event));
 
 	ev.any.size   = sizeof(gii_val_event);
 	ev.any.type   = evValAbsolute;
@@ -143,7 +143,7 @@ orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 		if (changed_buttons & (1 << i)) {
 			int state = (buttons & (1 << i));
 			
-			_giiEventBlank(&ev);
+			_giiEventBlank(&ev, sizeof(gii_key_event));
 			
 			ev.any.size   = sizeof(gii_key_event);
 			ev.any.type   = state ? evKeyPress : evKeyRelease;
@@ -679,7 +679,8 @@ static int GII_spaceorb_senddevinfo(gii_input *inp)
 	
 	gii_event ev;
 
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
+		       sizeof(gii_cmddata_getdevinfo));
 
 	ev.any.size   = sizeof(gii_cmd_nodata_event) +
 			sizeof(gii_cmddata_getdevinfo);
@@ -702,7 +703,8 @@ static int GII_spaceorb_sendvalinfo(gii_input *inp, int val)
 
 	if (val > 5) return -1;
 
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
+		       sizeof(gii_cmddata_getvalinfo));
 
 	ev.any.size   = sizeof(gii_cmd_nodata_event) +
 		         sizeof(gii_cmddata_getvalinfo);

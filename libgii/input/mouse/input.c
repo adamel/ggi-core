@@ -83,8 +83,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_mouse_poll;
 	inp->GIIclose = NULL;
 
-	inp->targetcan = emPointer;
-	inp->curreventmask = emPointer;
+	inp->targetcan = emPointer | emCommand;
+	inp->curreventmask = emPointer | emCommand;
 
 	inp->maxfd = fd + 1;
 	FD_SET(fd, &inp->fdset);

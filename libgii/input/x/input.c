@@ -103,7 +103,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 		n--;
 
 		XNextEvent(priv->disp, &xev);
-		_giiEventBlank(&giiev);
+		_giiEventBlank(&giiev, sizeof(gii_event));
 
 		switch(xev.type) { 
 		case KeyPress:
@@ -134,7 +134,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 				_giiEvQueueAdd(inp, &releasecache);
 				rc |= emKeyRelease;
 			}
-			_giiEventBlank(&releasecache);
+			_giiEventBlank(&releasecache, sizeof(gii_key_event));
 			releasecache.any.origin = inp->origin;
 			releasecache.any.type = evKeyRelease;
 			releasecache.any.size = sizeof(gii_key_event);

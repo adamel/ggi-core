@@ -67,7 +67,7 @@ static gii_event_mask GII_send_key(gii_input *inp, uint32 sym)
 {
 	gii_event ev;
 	
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_key_event));
 
 	ev.any.size=sizeof(gii_key_event);
 	ev.any.type=evKeyPress;
@@ -273,7 +273,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = 1;			/* Show it */
 	inp->GIIeventpoll = GII_stdin_poll;
 
-	_giiEventBlank(&diev);
+	_giiEventBlank(&diev, sizeof(gii_cmd_nodata_event)
+		       + sizeof(gii_cmddata_getdevinfo));
 	diev.cmd.size=sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 	diev.cmd.type=evCommand;
 	diev.cmd.origin=inp->origin;

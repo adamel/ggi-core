@@ -186,7 +186,7 @@ GII_keyboard_flush_keys(gii_input *inp)
 
 		/* Send a key-release event */
 
-		_giiEventBlank(&ev);
+		_giiEventBlank(&ev, sizeof(gii_key_event));
 		
 		ev.any.type   = evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
@@ -275,7 +275,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 	struct kbentry entry;
 	int symval, labelval;
 
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_key_event));
 
 	if (code & 0x80) {
 		code &= 0x7f;
@@ -474,7 +474,8 @@ static int GII_lin_kbd_getdevinfo(gii_input *inp, gii_event *ev)
 {
 	gii_cmddata_getdevinfo *DI;
 
-	_giiEventBlank(ev);
+	_giiEventBlank(ev, sizeof(gii_cmd_nodata_event) +
+		       sizeof(gii_cmddata_getdevinfo));
 	
 	ev->any.size   = sizeof(gii_cmd_nodata_event) +
 		         sizeof(gii_cmddata_getdevinfo);
@@ -555,8 +556,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_keyboard_poll;
 	inp->GIIclose = GII_lin_kbd_close;
 
-	inp->targetcan = emKey | emExpose;
-	inp->GIIseteventmask(inp, emKey | emExpose);
+	inp->targetcan = emKey | emCommand;
+	inp->GIIseteventmask(inp, inp->targetcan);
 
 	inp->maxfd = LINKBD_PRIV(inp)->fd + 1;
 	FD_SET(LINKBD_PRIV(inp)->fd, &inp->fdset);

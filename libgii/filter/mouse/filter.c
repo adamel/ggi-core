@@ -116,7 +116,7 @@ fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 {
 	gii_event ev;
 
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_pbutton_event));
 	ev.pbutton.type = type;
 	ev.pbutton.size = sizeof(gii_pbutton_event);
 	ev.pbutton.origin = inp->origin;
@@ -130,7 +130,7 @@ fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
 {
 	gii_event ev;
 
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_pmove_event));
 	ev.pmove.type = type;
 	ev.pmove.size = sizeof(gii_pmove_event);
 	ev.pmove.origin = inp->origin;

@@ -40,7 +40,7 @@ static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
 	gii_event ev;
 
 	if (dx || dy || dz || wheel) {
-		_giiEventBlank(&ev);
+		_giiEventBlank(&ev, sizeof(gii_pmove_event));
 
 		ev.pmove.size   = sizeof(gii_pmove_event);
 		ev.pmove.type   = evPtrRelative;
@@ -67,7 +67,7 @@ static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
 
 	for (nr = 1, mask = 1; mask != 0; nr++, mask <<= 1) {
 		if (changed & mask) {
-			_giiEventBlank(&ev);
+			_giiEventBlank(&ev, sizeof(gii_pbutton_event));
 
 			if (buttons & mask) {
 				ev.pbutton.type = evPtrButtonPress;
