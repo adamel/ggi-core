@@ -309,6 +309,9 @@ GGI_GLIDE_MAXFREQ - specifies the maximum update frequency your monitor can
 GGI_GLIDE_MAXHFREQ - specifies the maximum horizontal frequency your monitor
 	  can handle (in kHz). Default is 48kHz.
 
+GGI_GLIDE_HALTONSWITCH - if this is set applications will be halted on console
+	  switchaway. The default is to continue running.
+
 Hotkeys
 +++++++
 
