@@ -130,7 +130,7 @@
 #define GIIK_VOID		GII_KEY(GII_KT_SPEC, 0)
 
 #define GIIK_Enter		GIIUC_Return
-#define GIIK_Remove		GIIUC_Delete
+#define GIIK_Delete		GIIUC_Delete
 #define GIIK_ShowRegs		GII_KEY(GII_KT_SPEC, 2)
 #define GIIK_ShowMem		GII_KEY(GII_KT_SPEC, 3)
 #define GIIK_ShowStat		GII_KEY(GII_KT_SPEC, 4)

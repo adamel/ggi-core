@@ -64,7 +64,7 @@ static uint32 basic_trans(int sym)
 		case K_FIND:		return GIIK_Home;
 		case K_SELECT:		return GIIK_End;
 		case K_INSERT:		return GIIK_Insert;
-		case K_REMOVE:		return GIIK_Remove;
+		case K_REMOVE:		return GIIK_Delete;
 		case K_PGUP:		return GIIK_PageUp;
 		case K_PGDN:		return GIIK_PageDown;
 		case K_MACRO:		return GIIK_Macro;
