@@ -34,6 +34,12 @@ mga_out8(volatile uint8 *mmioaddr, uint8 value, uint32 reg)
 }
 
 static inline void
+mga_out16(volatile uint8 *mmioaddr, uint16 value, uint32 reg)
+{
+	*((uint16*)(mmioaddr+reg)) = value;
+}
+
+static inline void
 mga_out32(volatile uint8 *mmioaddr, uint32 value, uint32 reg)
 {
 	*((uint32*)(mmioaddr+reg)) = value;
@@ -43,6 +49,12 @@ static inline volatile uint8
 mga_in8(volatile uint8 *mmioaddr, uint32 reg)
 {
 	return *((uint8*)(mmioaddr+reg));
+}
+
+static inline volatile uint16
+mga_in16(volatile uint8 *mmioaddr, uint32 reg)
+{
+	return *((uint16*)(mmioaddr+reg));
 }
 
 static inline volatile uint32
@@ -120,4 +132,14 @@ mga_setclip(volatile uint8 *mmioaddr, ggi_gc *gc, int virtx, int yadd)
 		  & 0x00FFFFFF, YTOP);
 	mga_out32(mmioaddr, (virtx * boty)
 		  & 0x00FFFFFF, YBOT);
+}
+
+
+/* Set dwgctl */
+static inline void
+mga_setdwgctl(volatile uint8 *mmioaddr, struct m2164w_priv *priv,
+	      uint32 dwgctl)
+{
+	mga_out32(mmioaddr, dwgctl, DWGCTL);
+	priv->dwgctl = dwgctl;
 }
