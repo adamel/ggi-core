@@ -147,7 +147,7 @@ int fbdev_framebuf_open(ggi_visual *vis)
 
 	if (ff->fb_fd < 0) {
 		fprintf(stderr, "display-fbdev: Couldn't open "
-			"framebuffer device.\n");
+			"framebuffer device: %s\n", ff->devfilename);
 		return -1;
 	}
 
