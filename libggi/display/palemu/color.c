@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "palemu.h"
+#include <ggi/display/palemu.h>
 
 
 int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)

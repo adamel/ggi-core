@@ -31,11 +31,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <errno.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/x.h>
+#include <ggi/display/mansync.h>
+
 
 static int GGI_X_setorigin(ggi_visual *vis,int x,int y)
 {
@@ -147,8 +147,6 @@ int GGI_X_flush(ggi_visual *vis, int tryflag)
 
 	return 0;
 }
-
-#include "../mansync/mansync.h"
 
 #ifdef HAVE_SHM
 /* Hack to fall back when shm is not working. */

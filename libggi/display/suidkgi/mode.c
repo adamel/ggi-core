@@ -35,12 +35,6 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include <ggi/internal/internal.h>
-//#include "debug.h"
-
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
 
 #include <kgi/kgi_commands.h>
 #include "suidhook.h"

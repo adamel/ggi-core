@@ -36,8 +36,7 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "filehook.h"
+#include <ggi/display/file.h>
 
 
 int _ggi_file_create_file(ggi_visual *vis, char *filename)

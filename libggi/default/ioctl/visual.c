@@ -1,10 +1,10 @@
 /* $Id$
 ******************************************************************************
 
-  Graphics library for GGI.
+   Graphics library for GGI.
 
-  Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
-  Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,11 +32,6 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
-
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
-
 #include <kgi/kgi_commands.h>
 
 #include "ioctllib.h"
@@ -45,16 +40,17 @@ struct ggi_visual_opdraw fallback_opdraw;
 
 int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
-//	ggi_gc *mygc;
+#if 0
+	ggi_gc *mygc;
 	
 	/* map the HW GC ! */
-//	mygc=(ggi_gc *)mmap(NULL,/*PAGE_SIZE*/4096,PROT_READ|PROT_WRITE,
-//			MAP_SHARED,LIBGGI_FD(visual),MMAP_TYPE_GC);
+	mygc=(ggi_gc *)mmap(NULL,/*PAGE_SIZE*/4096,PROT_READ|PROT_WRITE,
+			MAP_SHARED,LIBGGI_FD(visual),MMAP_TYPE_GC);
 
-// 	if (mygc==(void *)-1) mygc=NULL;
-//	else LIBGGI_GC(visual)=mygc;
-//	DPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
-
+ 	if (mygc==(void *)-1) mygc=NULL;
+	else LIBGGI_GC(visual)=mygc;
+	DPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
+#endif
 	/* This is only an "override library". It will try to override
 	 * functions which it thinks the Accelerator can do better.
 	 */
@@ -87,8 +83,10 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 int GGIdlcleanup(ggi_visual *visual)
 {
 	/* FIXME unmap GC. */
-//	munmap((void*)LIBGGI_GC(visual), 4096);
-//	LIBGGI_GC(visual) = NULL;
+#if 0
+	munmap((void*)LIBGGI_GC(visual), 4096);
+	LIBGGI_GC(visual) = NULL;
+#endif
                 
 	return 0;
 }

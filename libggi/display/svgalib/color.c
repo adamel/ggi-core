@@ -27,7 +27,7 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "vgavisual.h"
+#include <ggi/display/svgalib.h>
 
 int GGI_svga_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap) {
 	int i;

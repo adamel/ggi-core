@@ -31,8 +31,7 @@
 #include <ctype.h>
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "filehook.h"
+#include <ggi/display/file.h>
 
 
 #if 0  /* This may come in handy later on */

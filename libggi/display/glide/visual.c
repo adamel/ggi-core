@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "glidevisual.h"
+#include <ggi/display/glide.h>
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {

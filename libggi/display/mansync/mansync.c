@@ -26,7 +26,8 @@
 ******************************************************************************
 */
 
-#include "mansync.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/mansync.h>
 
 #ifdef USE_THREADS
 #include "pthread.c"

@@ -26,14 +26,12 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/xlib.h>
 
 int GGI_Xlib_drawhline(ggi_visual *vis,int x,int y,int w)
 {
-	XDrawLine(XLIB_PRIV(vis)->display, 
-			  XLIB_PRIV(vis)->window,
-			  XLIB_PRIV(vis)->gc,
-			  x, y, x+w, y);
+	XDrawLine(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window,
+		  XLIB_PRIV(vis)->gc, x, y, x+w, y);
 	
 	XLIB_DOSYNC(vis);
 	return 0;     
@@ -44,12 +42,12 @@ int GGI_Xlib_puthline(ggi_visual *vis, int x, int y, int w, void *data)
 	XImage *ximg;
 	
 	ximg=XCreateImage(XLIB_PRIV(vis)->display,
-					  DefaultVisual(XLIB_PRIV(vis)->display, 0),
-					  LIBGGI_PIXFMT(vis)->size, ZPixmap, 0,
-					  data, w, 1, 8, 0);
+			  DefaultVisual(XLIB_PRIV(vis)->display, 0),
+			  LIBGGI_PIXFMT(vis)->size, ZPixmap, 0,
+			  data, w, 1, 8, 0);
 	XPutImage(XLIB_PRIV(vis)->display, 
-			  XLIB_PRIV(vis)->window,
-			  XLIB_PRIV(vis)->gc,
+		  XLIB_PRIV(vis)->window,
+		  XLIB_PRIV(vis)->gc,
 			  ximg, 0, 0, x, y, w, 1);
 	XFree(ximg);
 

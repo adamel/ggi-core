@@ -31,7 +31,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "palemu.h"
+#include <ggi/display/palemu.h>
 
 
 /**************************************************

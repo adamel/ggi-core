@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _DISPLAY_MONOTEXT_H
-#define _DISPLAY_MONOTEXT_H
+#ifndef _GGI_DISPLAY_MONOTEXT_H
+#define _GGI_DISPLAY_MONOTEXT_H
 
 #include <ggi/internal/ggi-dl.h>
 
@@ -105,12 +105,10 @@ typedef struct monotext_hook
 	ggi_coord squish;
 
 	/* framebuffer */
-
 	void *fb_ptr;
 	long  fb_size;
 	
 	/* color info */
-	
 	uint8 *greymap;
 	ggi_color *colormap;
 
@@ -121,17 +119,14 @@ typedef struct monotext_hook
 	ggi_float blue_gamma;
 
 	/* 2D operations on memory buffer */
-
 	struct ggi_visual_opdraw *mem_opdraw;
 
 	ggi_coord dirty_tl;
 	ggi_coord dirty_br;
 	
 	/* blitter function */
-
 	void (* do_blit) (struct monotext_hook *mt, void *dest, 
 			  void *src, int w);
-
 } MonotextHook;
 
 
@@ -147,5 +142,4 @@ extern int _ggi_monotextClose(ggi_visual *vis);
 extern int _ggi_monotextUpdate(ggi_visual*vis, int x, int y, int w, int h);
 extern int _ggi_monotextFlush(ggi_visual*vis);
  
-
-#endif  /* _DISPLAY_MONOTEXT_H */
+#endif /* _GGI_DISPLAY_MONOTEXT_H */

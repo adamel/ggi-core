@@ -28,10 +28,6 @@
 
 #include <string.h>
 
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
-
 #include <ggi/internal/ggi-dl.h>
 #include "linmm_banked.h"
 

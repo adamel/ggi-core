@@ -25,12 +25,11 @@
 ******************************************************************************
 */
 
-#ifndef _DISPLAY_TRUEEMU_H
-#define _DISPLAY_TRUEEMU_H
+#ifndef _GGI_DISPLAY_TRUEEMU_H
+#define _GGI_DISPLAY_TRUEEMU_H
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "../mansync/mansync.h"
+#include <ggi/display/mansync.h>
 
 
 /**************************************************
@@ -269,4 +268,4 @@ ggifunc_setwriteframe	GGI_trueemu_setwriteframe;
 #define MANSYNC_cont(vis)    TRUEEMU_PRIV(vis)->opmansync->cont(vis)
 
 
-#endif  /* _DISPLAY_TRUEEMU_H */
+#endif /* _GGI_DISPLAY_TRUEEMU_H */

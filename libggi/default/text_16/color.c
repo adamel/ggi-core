@@ -7,10 +7,6 @@
    Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
    Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation

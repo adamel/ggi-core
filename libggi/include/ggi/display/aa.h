@@ -25,12 +25,13 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_AAVISUAL_H
-#define _GGI_AAVISUAL_H
+#ifndef _GGI_DISPLAY_AA_H
+#define _GGI_DISPLAY_AA_H
 
 #include <aalib.h>
 #include <ggi/internal/ggi-dl.h>
-#include "../mansync/mansync.h"
+#include <ggi/display/mansync.h>
+
 
 ggifunc_flush		GGI_aa_flush;
 ggifunc_getmode		GGI_aa_getmode;
@@ -71,5 +72,4 @@ struct AAhooks {
 
 void _GGI_aa_freedbs(ggi_visual *vis);
 
-#endif
-
+#endif /* _GGI_DISPLAY_AA_H */

@@ -26,5 +26,7 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/xlib.h>
+
+#define GGI_X_setpalvec	GGI_Xlib_setpalvec
 #include "../X_common/color.inc"

@@ -3,7 +3,7 @@
 
    XF86DGA display target.
 
-   Copyright (C) 1997,1998 Steve Cheng   [steve@ggi-project.org]
+   Copyright (C) 1997-1998 Steve Cheng	[steve@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -25,12 +25,15 @@
 ******************************************************************************
 */
 
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/xf86dga.h>
 
-#include <unistd.h>
 #include <stdlib.h>
-#include <signal.h>
+#include <unistd.h>
 
-#include "Xvisual.h"
+#ifdef HAVE_SIGNAL_H
+#include <signal.h>
+#endif
 
 void _GGI_xf86dga_freedbs(ggi_visual *vis)
 {

@@ -28,7 +28,7 @@
 #include <unistd.h>
 #include <ggi/internal/ggi-dl.h>
 
-#include "vcsahook.h"
+#include <ggi/display/vcsa.h>
 
 
 #define VCSA_SEEK(vis, vv, x, y)  \

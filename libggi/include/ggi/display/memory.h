@@ -25,7 +25,11 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_MEMORY_H
+#define _GGI_DISPLAY_MEMORY_H
+
 #include <ggi/internal/ggi-dl.h>
+
 
 #define INPBUFSIZE	8192
 #define MEMINPMAGIC	'M'
@@ -43,10 +47,12 @@ ggifunc_setflags	GGI_memory_setflags;
 ggifunc_setpalvec	GGI_memory_setpalvec;
 
 enum memtype { 
-	MT_MALLOC, 		/* No parameters  : memory is malloced */
-	MT_EXTERN, 		/* only a pointer : draw there. Take care it is big enough. */
-	MT_SHMID, 		/* "shmid:%i"     : map shared memory at shmid */
-	MT_SHMKEYFILE 		/* "keyfile:%c:%s": create and map shared mem corresponding to keyfile see ftok */
+	MT_MALLOC, 	/* No parameters  : memory is malloced */
+	MT_EXTERN, 	/* only a pointer : draw there. Take care it
+			   is big enough. */
+	MT_SHMID, 	/* "shmid:%i"     : map shared memory at shmid */
+	MT_SHMKEYFILE 	/* "keyfile:%c:%s": create and map shared mem
+			   corresponding to keyfile see ftok */
 };
 
 typedef struct {
@@ -67,3 +73,5 @@ struct memhooks {
 #define MEMLIB_PRIV(vis) ((struct memhooks *)LIBGGI_PRIVATE(vis))
 
 int _GGI_memory_resetmode(ggi_visual *vis);
+
+#endif /* _GGI_DISPLAY_MEMORY_H */

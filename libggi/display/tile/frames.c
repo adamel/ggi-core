@@ -26,7 +26,7 @@
 ******************************************************************************
 */
 
-#include "tilevisual.h"
+#include <ggi/display/tile.h>
 
 
 int GGI_tile_setdisplayframe_db(ggi_visual *vis, int num)

@@ -37,8 +37,7 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "fbdev.h"
+#include <ggi/display/fbdev.h>
 
 
 #define FBDEV_OPTIONS  3

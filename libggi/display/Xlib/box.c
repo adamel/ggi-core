@@ -25,8 +25,10 @@
 ******************************************************************************
 */
 
+#include <string.h>
+
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/xlib.h>
 
 int GGI_Xlib_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {

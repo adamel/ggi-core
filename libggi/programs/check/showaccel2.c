@@ -28,32 +28,17 @@ ggi_visual_t vis;
 int randnum(int max)
 { return (rand()%max); }
 
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
 
 /* Draw a box from individual horizontal lines. This effectively disables
  * acceleration code for boxes to some extent. Depending on the underlying
  * implementation, this may not be a good solution.
  */
 
-#ifdef  __sgi
-/* SGI default compiler doesn't know inline
- */
-static int slow_drawbox(int x,int y,int w,int h)
-{ 
-	while(h--) 
-		ggiDrawHLine(vis,x,y++,w); 
-	return 0;
-}
-#else
 static inline int slow_drawbox(int x,int y,int w,int h)
 {
-	while(h--) 
-		ggiDrawHLine(vis,x,y++,w); 
+	while(h--) ggiDrawHLine(vis,x,y++,w); 
 	return 0;
 }
-#endif
 
 /* The main function. Draw boxes with two different methods from two different
  * processes.
@@ -95,7 +80,8 @@ int main(int argc, char *argv[])
 
         /* If mode setup fails, fall through to the end.
          */
-	if (ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO)==0) {
+	if (ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO)
+	    ==0) {
 
 		/* We asked for automatic setup. So we better ask what we got.
 		 * We will need the visible dimensions.

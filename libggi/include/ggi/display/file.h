@@ -25,6 +25,9 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_FILE_H
+#define _GGI_DISPLAY_FILE_H
+
 #include <ggi/internal/ggi-dl.h>
 
 
@@ -49,7 +52,6 @@ typedef struct file_hook
 	int num_cols;
 
 	/* raw mode */
-
 	int offset_pal;
 	int offset_image;
 
@@ -57,7 +59,6 @@ typedef struct file_hook
 	uint8 *file_mmap;
 
 	/* output buffering */
-
 	int buf_len;
 	uint8 buffer[FILE_BUFFER_SIZE];
 
@@ -128,3 +129,5 @@ RAW FILE FORMAT
    image = <image byte>...
 
 **************************************************************************/
+
+#endif /* _GGI_DISPLAY_FILE_H */

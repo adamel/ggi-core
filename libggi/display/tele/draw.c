@@ -28,7 +28,7 @@
 #include <ggi/internal/ggi-dl.h>
 
 #include "libtele.h"
-#include "telehook.h"
+#include <ggi/display/tele.h>
 
 
 int GGI_tele_drawpixel_nc(ggi_visual *vis, int x, int y)

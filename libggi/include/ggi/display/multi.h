@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _DISPLAY_MULTI_H
-#define _DISPLAY_MULTI_H
+#ifndef _GGI_DISPLAY_MULTI_H
+#define _GGI_DISPLAY_MULTI_H
 
 #include <ggi/internal/ggi-dl.h>
 
@@ -96,4 +96,4 @@ typedef struct multi_hook
 } MultiHook;
 
 
-#endif /* _DISPLAY_MULTI_H */
+#endif /* _GGI_DISPLAY_MULTI_H */

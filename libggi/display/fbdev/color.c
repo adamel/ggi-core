@@ -36,8 +36,7 @@
 #include <linux/fb.h>
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "fbdev.h"
+#include <ggi/display/fbdev.h>
 
 
 void _GGI_fbdev_save_palette(ggi_visual *vis)

@@ -31,7 +31,7 @@
 */
 
 #include <stdlib.h>
-#include "tilevisual.h"
+#include <ggi/display/tile.h>
 
 int GGI_tile_flush(ggi_visual *vis, int tryflag)
 {

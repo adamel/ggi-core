@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _DISPLAY_FBDEV_H
-#define _DISPLAY_FBDEV_H
+#ifndef _GGI_DISPLAY_FBDEV_H
+#define _GGI_DISPLAY_FBDEV_H
 
 #include <unistd.h>
 #include <termios.h>
@@ -52,7 +52,6 @@ ggifunc_setdisplayframe	GGI_fbdev_setdisplayframe;
 typedef struct fbdev_hook
 {	
 	/* Framebuffer info */
-
 	int   vtswitchfd;
 	void *fb_ptr;
 	long  fb_size;
@@ -69,7 +68,6 @@ typedef struct fbdev_hook
 	uint16 blues[256];
 	
 	/* Original mode on framebuffer */
-
 	struct fb_var_screeninfo orig_var;
 	struct fb_fix_screeninfo orig_fix;
 	
@@ -78,12 +76,10 @@ typedef struct fbdev_hook
 	uint16 orig_blues[256];
 
 	/* Miscellaneous */
-
 	int inputs;
 	int need_redraw;
 	
 	/* Kgicon specific */
-	
 	ggi_gc *normalgc;
 	int have_kgi;
 
@@ -111,4 +107,4 @@ extern void _GGI_fbdev_restore_palette(ggi_visual *vis);
 extern void _GGI_fbdev_restore_panning(ggi_visual *vis);
 
 
-#endif  /* _DISPLAY_FBDEV_H */
+#endif /* _GGI_DISPLAY_FBDEV_H */

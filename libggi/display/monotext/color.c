@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "monotext.h"
+#include <ggi/display/monotext.h>
 
 
 int GGI_monotext_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)

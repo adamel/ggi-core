@@ -25,13 +25,12 @@
 ******************************************************************************
 */
 
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
-#include "Xvisual.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/xf86dga.h>
 
 static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
 {
@@ -138,9 +137,8 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	/* Set XF86VidMode */
 	XF86VidModeSwitchToMode(priv->display, priv->screen,
-		priv->dgamodes[
-			_GGI_xf86dga_findmode(vis, tm->visible.x, tm->visible.y)
-		]);
+		priv->dgamodes[_GGI_xf86dga_findmode(vis, tm->visible.x,
+						     tm->visible.y)]);
 
 /* 
  * Not needed. We already have the information.

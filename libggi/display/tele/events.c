@@ -31,7 +31,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "telehook.h"
+#include <ggi/display/tele.h>
 
 
 #define MINSLEEPTIME  (20*1000)  /* microseconds */

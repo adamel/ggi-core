@@ -25,8 +25,12 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_TILE_H
+#define _GGI_DISPLAY_TILE_H
+
 #include <ggi/internal/ggi-dl.h>
-#include "../mansync/mansync.h"
+#include <ggi/display/mansync.h>
+
 
 ggifunc_getmode		GGI_tile_getmode;
 ggifunc_setmode		GGI_tile_setmode;
@@ -94,9 +98,6 @@ struct TileHooks {
 	_ggi_opmansync *opmansync;
 };
 
-#define SYNCFPS		20
-#define SYNCSIGNAL	SIGPROF
-
 #define TILE_PRIV(vis)	((struct TileHooks *)LIBGGI_PRIVATE(vis))
 
 #define MANSYNC_init(vis)   TILE_PRIV(vis)->opmansync->init(vis)
@@ -108,3 +109,5 @@ struct TileHooks {
 
 /* Prototypes */
 void _GGI_tile_freedbs(ggi_visual *vis);
+
+#endif /* _GGI_DISPLAY_TILE_H */

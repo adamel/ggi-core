@@ -3,7 +3,7 @@
 
    Functions to handle GGI_AUTO for targets with a list of modes.
 
-   Copyright (C) 1998 Marcus Sundberg - marcus@ggi-project.org
+   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -25,9 +25,16 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_MODELIST_H
+#define _GGI_DISPLAY_MODELIST_H
+
+#include <ggi/internal/ggi-dl.h>
+
 typedef struct {
 	short          x, y;
 	ggi_graphtype  gt;
 	short          bpp;
 	char           ismodex;
 } ggi_modelistmode;
+
+#endif /* _GGI_DISPLAY_MODELIST_H */

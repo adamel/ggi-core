@@ -29,7 +29,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "tilevisual.h"
+#include <ggi/display/tile.h>
 
 void _GGI_tile_freedbs(ggi_visual *vis) {
 	int i;

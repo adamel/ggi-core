@@ -28,7 +28,7 @@
 
 /* FIXME: Should we adjust parent clipping for "get" calls ? */
 
-#include "subtarget.h"
+#include <ggi/display/sub.h>
 
 #define IS_SAVING_GC	ggi_pixel _foreground, _background; \
 			int _l,_t,_r,_b;

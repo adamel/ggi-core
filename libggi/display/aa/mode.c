@@ -29,8 +29,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "aavisual.h"
-#include "../mansync/mansync.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/aa.h>
+
 
 int GGI_aa_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {

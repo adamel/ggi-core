@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _DISPLAY_SUB_H
-#define _DISPLAY_SUB_H
+#ifndef _GGI_DISPLAY_SUB_H
+#define _GGI_DISPLAY_SUB_H
 
 #include <ggi/internal/ggi-dl.h>
 
@@ -72,4 +72,4 @@ ggifunc_setorigin	GGI_sub_setorigin;
 ggifunc_setpalvec	GGI_sub_setpalvec;
 ggifunc_unmappixel	GGI_sub_unmappixel;
 
-#endif  /* _DISPLAY_SUB_H */
+#endif /* _GGI_DISPLAY_SUB_H */

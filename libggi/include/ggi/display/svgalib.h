@@ -51,8 +51,8 @@
 ******************************************************************************
 */
 
-#ifndef _LIBGGI_DISPLAY_SVGALIB_H
-#define _LIBGGI_DISPLAY_SVGALIB_H
+#ifndef _GGI_DISPLAY_SVGALIB_H
+#define _GGI_DISPLAY_SVGALIB_H
 
 /*
  * ------------------------------------------------------------------------
@@ -74,7 +74,7 @@
 #include <vga.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "../common/modelist.h"
+#include <ggi/display/modelist.h>
 
 ggifunc_flush		GGI_svga_flush;
 ggifunc_getmode		GGI_svga_getmode;
@@ -109,4 +109,4 @@ struct svga_priv {
 
 #define SVGA_PRIV(vis) ((struct svga_priv*)LIBGGI_PRIVATE(vis))
 
-#endif /* _LIBGGI_DISPLAY_SVGALIB_H */
+#endif /* _GGI_DISPLAY_SVGALIB_H */

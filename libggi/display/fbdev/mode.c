@@ -42,12 +42,10 @@
 #include <linux/kd.h>
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "fbdev.h"
+#include <ggi/display/fbdev.h>
 
 #include "../common/ggi-auto.inc"
 #include "../common/gt-auto.inc"
-
 #include "../Linux_common/vtswitch.inc"
 
 #define FB_KLUDGE_FONTX  8

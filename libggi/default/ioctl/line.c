@@ -1,10 +1,10 @@
 /* $Id$
 ******************************************************************************
 
-  Graphics library for GGI.
+   Graphics library for GGI.
 
-  Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
-  Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -26,17 +26,7 @@
 ******************************************************************************
 */
 
-#ifdef _AIX
-#include <sys/ioctl.h>
-#include <sys/types.h>
-#include <unistd.h>
-#endif
-
 #include <ggi/internal/ggi-dl.h>
-
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
 
 #include <kgi/kgi_commands.h>
 #include <kgi/errno.h>
@@ -45,9 +35,6 @@
 
 #define SPEED_TRESHOLD 15
 
-/**********************
- * Drawline via IOCTL *
- **********************/
 
 int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 {

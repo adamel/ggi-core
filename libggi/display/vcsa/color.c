@@ -27,7 +27,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "vcsahook.h"
+#include <ggi/display/vcsa.h>
 
 static ggi_color ansi_16_colors[16] =
 {

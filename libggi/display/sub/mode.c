@@ -27,7 +27,7 @@
 
 #include <string.h>
 
-#include "subtarget.h"
+#include <ggi/display/sub.h>
 
 int GGI_sub_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {

@@ -27,7 +27,7 @@
 
 #include <stdlib.h>
 #include <ggi/internal/ggi-dl.h>
-#include "glidevisual.h"
+#include <ggi/display/glide.h>
 
 int
 GGI_glide_fillscreen(ggi_visual *vis)

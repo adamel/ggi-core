@@ -26,31 +26,28 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
-
-/*************************************/
-/* fill (erase) the (virtual) screen */
-/*************************************/
+#include <ggi/display/xlib.h>
 
 int GGI_Xlib_fillscreen(ggi_visual *vis)
 {
 	XSetWindowBackground(XLIB_PRIV(vis)->display,
-						 XLIB_PRIV(vis)->window,
-						 LIBGGI_GC(vis)->fg_color);
+			     XLIB_PRIV(vis)->window,
+			     LIBGGI_GC(vis)->fg_color);
 	if (LIBGGI_GC(vis)->cliptl.x > 0
-		|| LIBGGI_GC(vis)->cliptl.y > 0
-		|| LIBGGI_GC(vis)->clipbr.x < LIBGGI_MODE(vis)->virt.x
-		|| LIBGGI_GC(vis)->clipbr.y < LIBGGI_MODE(vis)->virt.x) 
+	    || LIBGGI_GC(vis)->cliptl.y > 0
+	    || LIBGGI_GC(vis)->clipbr.x < LIBGGI_MODE(vis)->virt.x
+	    || LIBGGI_GC(vis)->clipbr.y < LIBGGI_MODE(vis)->virt.x) {
 		XClearArea(XLIB_PRIV(vis)->display,
-				   XLIB_PRIV(vis)->window,
-				   LIBGGI_GC(vis)->cliptl.x,
-				   LIBGGI_GC(vis)->cliptl.y,
-				   LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x,
-				   LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y,
-				   False);
-	else
+			   XLIB_PRIV(vis)->window,
+			   LIBGGI_GC(vis)->cliptl.x,
+			   LIBGGI_GC(vis)->cliptl.y,
+			   LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x,
+			   LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y,
+			   False);
+	} else {
 		XClearWindow(XLIB_PRIV(vis)->display,
-					 XLIB_PRIV(vis)->window);
+			     XLIB_PRIV(vis)->window);
+	}
 
 	return 0;
 }

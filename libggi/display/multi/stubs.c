@@ -29,7 +29,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "multi_defs.h"
+#include <ggi/display/multi.h>
 
 
 int GGI_multi_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)

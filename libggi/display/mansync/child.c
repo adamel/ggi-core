@@ -1,9 +1,6 @@
 /* $Id$
 ******************************************************************************
 
-   Helper library for the implementation of SYNC mode on targets which are
-   inherently ASYNC (e.g. X) and require manual flushes of the framebuffer.
-
    MANSYNC_CHILD implementation.
 
    Copyright (C) 1998 Steve Cheng      [steve@ggi-project.org]
@@ -27,9 +24,14 @@
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ******************************************************************************
+
+   Helper library for the implementation of SYNC mode on targets which are
+   inherently ASYNC (e.g. X) and require manual flushes of the framebuffer.
+
+******************************************************************************
 */
 
-#include "mansync.h"
+#include <ggi/display/mansync.h>
 
 #include <stdio.h>
 #include <string.h>

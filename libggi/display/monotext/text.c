@@ -28,7 +28,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "monotext.h"
+#include <ggi/display/monotext.h>
 
 #undef putc
 

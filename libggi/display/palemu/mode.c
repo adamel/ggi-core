@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "palemu.h"
+#include <ggi/display/palemu.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/gt-auto.inc"

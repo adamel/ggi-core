@@ -29,9 +29,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "aavisual.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/aa.h>
 
-#define LATIN_KEY(x)    (x)
 
 static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 {
@@ -48,17 +48,17 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 		case AA_DOWN:		key = GIIK_Down;
 		case AA_LEFT:		key = GIIK_Left;
 		case AA_RIGHT:		key = GIIK_Right;
-		case AA_BACKSPACE:	key = LATIN_KEY(8);
-		case AA_ESC:		key = LATIN_KEY(27);
+		case AA_BACKSPACE:	key = GIIUC_BackSpace;
+		case AA_ESC:		key = GIIUC_Esacape;
 		/*default:		key = LATIN_KEY(key);*/
 	}
 
 	ggievent.any.size = sizeof(ggi_key_event);
 	ggievent.any.type = type;
 
-	ggievent.key.sym = 
-	ggievent.key.label = 
-	ggievent.key.button = key;
+	ggievent.key.sym
+		= ggievent.key.label
+		= ggievent.key.button = key;
 	
 	_giiEvQueueAdd(inp, &ggievent);
 }

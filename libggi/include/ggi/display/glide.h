@@ -26,6 +26,9 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_GLIDE_H
+#define _GGI_DISPLAY_GLIDE_H
+
 #include <glide.h>
 #include <ggi/internal/ggi-dl.h>
 
@@ -86,3 +89,4 @@ struct glide_hooks
 extern int  vtswitch_open(ggi_visual *vis);
 extern void vtswitch_close(ggi_visual *vis);
 
+#endif /* _GGI_DISPLAY_GLIDE_H */

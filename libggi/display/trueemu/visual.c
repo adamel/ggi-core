@@ -29,7 +29,9 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "trueemu.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/trueemu.h>
+
 
 static gg_option trueemu_options[3] =
 {
@@ -121,8 +123,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 
 	/* setup mansync */
-
-	if (! _ggiAddDL(vis, "helper-mansync", (char *) th->opmansync, NULL, 0)) {
+	if (! _ggiAddDL(vis, "helper-mansync", NULL, th->opmansync, 0)) {
 		fprintf(stderr, "display-trueemu: Cannot load "
 			"helper-mansync!\n");
 		return GGI_DL_ERROR;
@@ -130,9 +131,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	MANSYNC_init(vis);
 
-
 	/* open the parent visual */
-
 	while (args && *args && isspace((unsigned char) *args)) {
 		args++;
 	}

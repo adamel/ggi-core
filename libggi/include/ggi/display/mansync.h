@@ -95,8 +95,8 @@
 ******************************************************************************
 */
 
-#ifndef MANSYNC_H
-#define MANSYNC_H
+#ifndef _GGI_DISPLAY_MANSYNC_H
+#define _GGI_DISPLAY_MANSYNC_H
 
 #include <ggi/internal/ggi-dl.h>
 
@@ -147,4 +147,4 @@ int _GGI_mansync_cont(ggi_visual *vis);
 		MANSYNC_stop(vis);					\
 }
 
-#endif /* MANSYNC_H armor */
+#endif /* _GGI_DISPLAY_MANSYNC_H */

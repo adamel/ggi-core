@@ -28,7 +28,7 @@
 #include <ggi/internal/ggi-dl.h>
 
 #include "libtele.h"
-#include "telehook.h"
+#include <ggi/display/tele.h>
 
 
 /* !!! FIXME for pixels != 8 bit wide */

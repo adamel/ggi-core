@@ -30,7 +30,7 @@
 #include <string.h>
 #include <errno.h>
 
-#include "trueemu.h"
+#include <ggi/display/trueemu.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/gt-auto.inc"

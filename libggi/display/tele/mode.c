@@ -40,7 +40,7 @@
 #include "../common/gt-auto.inc"
 
 #include "libtele.h"
-#include "telehook.h"
+#include <ggi/display/tele.h>
 
 
 int GGI_tele_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)

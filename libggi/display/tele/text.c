@@ -38,7 +38,7 @@
 #include <ggi/internal/font/8x8>
 
 #include "libtele.h"
-#include "telehook.h"
+#include <ggi/display/tele.h>
 
 
 int GGI_tele_getcharsize(ggi_visual *vis, int *width, int *height)

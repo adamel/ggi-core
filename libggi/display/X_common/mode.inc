@@ -404,7 +404,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 		XDestroyWindow(xhook->display,xhook->window);
 
 #ifdef GGI_X_TARGET
-	_GGIfreedbs(vis, xhook);
+	_GGI_X_freedbs(vis, xhook);
 #endif /* GGI_X_TARGET */
 
 	xhook->window = XCreateSimpleWindow (xhook->display,

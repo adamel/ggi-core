@@ -41,7 +41,7 @@
 
 #include "../common/ggi-auto.inc"
 
-#include "vcsahook.h"
+#include <ggi/display/vcsa.h>
 
 
 int GGI_vcsa_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)

@@ -29,7 +29,7 @@
 #include <stdlib.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/xlib.h>
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
@@ -55,8 +55,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->tempgc=0;
 	xinfo->viswidth=0;
 	xinfo->visheight=0;
-	xinfo->relptr=0;
-	xinfo->relptr_keymask = RELPTR_KEYINUSE;
 
 	DPRINT("X-lib wants display %s.\n",args);
 	xinfo->display = XOpenDisplay(args);
@@ -70,11 +68,11 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	DPRINT("X-lib fully up.\n");
 
 	/* Has mode management */
-	vis->opdisplay->flush=GGI_X_flush;
-	vis->opdisplay->getmode=GGI_X_getmode;
-	vis->opdisplay->setmode=GGI_X_setmode;
-	vis->opdisplay->checkmode=GGI_X_checkmode;
-	vis->opdisplay->getapi =GGI_X_getapi;
+	vis->opdisplay->flush=GGI_Xlib_flush;
+	vis->opdisplay->getmode=GGI_Xlib_getmode;
+	vis->opdisplay->setmode=GGI_Xlib_setmode;
+	vis->opdisplay->checkmode=GGI_Xlib_checkmode;
+	vis->opdisplay->getapi =GGI_Xlib_getapi;
 	vis->opdisplay->setflags=GGI_Xlib_setflags;
 
 	{

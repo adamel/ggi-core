@@ -25,24 +25,24 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_XLIB_H
+#define _GGI_DISPLAY_XLIB_H
+
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
-#ifdef XF86MISC
-#include <X11/extensions/xf86misc.h>
-#endif
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/input/xwin.h>
 
-ggifunc_flush		GGI_X_flush;
-ggifunc_getmode		GGI_X_getmode;
-ggifunc_setmode		GGI_X_setmode;
-ggifunc_checkmode	GGI_X_checkmode;
-ggifunc_getapi 		GGI_X_getapi;
+ggifunc_flush		GGI_Xlib_flush;
+ggifunc_getmode		GGI_Xlib_getmode;
+ggifunc_setmode		GGI_Xlib_setmode;
+ggifunc_checkmode	GGI_Xlib_checkmode;
+ggifunc_getapi 		GGI_Xlib_getapi;
 ggifunc_setflags	GGI_Xlib_setflags;
 
-ggifunc_setpalvec	GGI_X_setpalvec;
+ggifunc_setpalvec	GGI_Xlib_setpalvec;
 
 ggifunc_drawpixel	GGI_Xlib_drawpixel;
 ggifunc_putpixel	GGI_Xlib_putpixel;
@@ -71,10 +71,6 @@ struct Xhooks {
 	int screen;
 	int        nocols;   /* Number of colors in the colormap */
 	int viswidth, visheight;
-	int  relptr;
-	unsigned int relptr_keymask;
-	sint32 oldmousex;
-	sint32 oldmousey;
 	unsigned long red_mask;
 	unsigned long green_mask;
 	unsigned long blue_mask;
@@ -87,12 +83,10 @@ struct Xhooks {
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
 
-#define RELPTR_KEYS { XK_Control_L, XK_Alt_L, 'm' }
-#define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
-#define RELPTR_NUMKEYS  3
-
 #define XLIB_DOSYNC(vis) \
 {\
 	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))\
-		GGI_X_flush(vis, 1);\
+		GGI_Xlib_flush(vis, 1);\
 }
+
+#endif /* _GGI_DISPLAY_XLIB_H */

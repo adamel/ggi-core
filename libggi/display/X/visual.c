@@ -29,9 +29,9 @@
 #include <stdlib.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/x.h>
 
-void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
+void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
 	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
 	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
@@ -48,7 +48,7 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 #ifdef HAVE_SHM
 		if (xhook->shminfo[i].shmid!=-1) {	
 			XShmDetach(xhook->display, &(xhook->shminfo[i]));
-			DPRINT_MISC("_GGIfreedbs: XShmDetach(%p, %d)\n",
+			DPRINT_MISC("_GGI_X_freedbs: XShmDetach(%p, %d)\n",
 			       xhook->display, xhook->shminfo[i]);
 			if (LIBGGI_APPLIST(vis)->bufs[i]->write!=NULL)
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
@@ -98,8 +98,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	xinfo->viswidth=0;
 	xinfo->visheight=0;
-	xinfo->relptr=0;
-	xinfo->relptr_keymask = RELPTR_KEYINUSE;
 
 	DPRINT_MISC("X-target wants display %s\n",args);
 	xinfo->display = XOpenDisplay(args);
@@ -119,8 +117,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->screen = DefaultScreen (xinfo->display);
 	DPRINT_MISC("X-target has screen %d\n", xinfo->screen);
 
-	if(!_ggiAddDL(vis, "helper-mansync", (char*) xinfo->opmansync,0 , 0)) {
-		fprintf(stderr, "display-X: Cannot load required helper-mansync!\n");
+	if(!_ggiAddDL(vis, "helper-mansync", NULL, xinfo->opmansync, 0)) {
+		fprintf(stderr,
+			"display-X: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
 
@@ -169,7 +168,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
 		if (xinfo->cmap)
 			XFreeColormap(xinfo->display,xinfo->cmap);
-		_GGIfreedbs(vis, xinfo);
+		_GGI_X_freedbs(vis, xinfo);
 		if (xinfo->gc)
 			XFreeGC(xinfo->display,xinfo->gc);
 		if (xinfo->window)

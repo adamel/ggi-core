@@ -32,7 +32,7 @@
 #include <string.h>
 #include <math.h>
 
-#include "monotext.h"
+#include <ggi/display/monotext.h>
 #include "font_data.h"
 
 

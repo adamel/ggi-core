@@ -1,4 +1,4 @@
-SUBDIRS = internal
+SUBDIRS = internal display
 
 ggiincludedir = ${includedir}/ggi
 ggiinclude_HEADERS = types.h ggi.h ggi_ext.h

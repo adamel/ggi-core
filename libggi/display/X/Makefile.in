@@ -78,7 +78,6 @@ THREADLIBS = @THREADLIBS@
 VERSION = @VERSION@
 dynload_libs = @dynload_libs@
 extra_includes = @extra_includes@
-extra_libraries = @extra_libraries@
 ggi_confdir = @ggi_confdir@
 sublib_libs = @sublib_libs@
 
@@ -116,7 +115,7 @@ DIST_COMMON =  Makefile.am Makefile.in
 
 DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
-TAR = tar
+TAR = gtar
 GZIP = --best
 DEP_FILES =  .deps/color.P .deps/mode.P .deps/visual.P
 SOURCES = $(X_la_SOURCES)

@@ -46,9 +46,12 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_XF86DGA_H
+#define _GGI_DISPLAY_XF86DGA_H
+
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/input/xwin.h>
-#include "../common/modelist.h"
+#include <ggi/display/modelist.h>
 
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -67,8 +70,8 @@
    regular setuid() does not allow regaining root privs when they have
    already been given up. */
 
-#define GET_ROOT	seteuid(0)
-#define GIVE_UP_ROOT	seteuid(getuid())
+#define GET_ROOT		seteuid(0)
+#define GIVE_UP_ROOT		seteuid(getuid())
 #define PERM_GIVE_UP_ROOT	setuid(getuid())
 
 /* LIBGGI_PRIVATE info */
@@ -115,3 +118,5 @@ ggifunc_setwriteframe	GGI_xf86dga_setwriteframe;
 void _GGI_xf86dga_freedbs(ggi_visual *);
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
+
+#endif /* _GGI_DISPLAY_XF86DGA_H */

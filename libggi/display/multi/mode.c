@@ -32,7 +32,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "multi_defs.h"
+#include <ggi/display/multi.h>
 
 
 int GGI_multi_setmode(ggi_visual *vis, ggi_mode *tm)

@@ -25,7 +25,7 @@
 ******************************************************************************
 */
 
-#include "tilevisual.h"
+#include <ggi/display/tile.h>
 
 ggi_pixel GGI_tile_mapcolor(ggi_visual *vis,ggi_color *col)
 {

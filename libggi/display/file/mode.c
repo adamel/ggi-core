@@ -36,8 +36,7 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "filehook.h"
+#include <ggi/display/file.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/ggi-auto.inc"

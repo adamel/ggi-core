@@ -26,14 +26,12 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/xlib.h>
 
 int GGI_Xlib_putc(ggi_visual *vis,int x,int y,char c)
 {
-	XDrawString(XLIB_PRIV(vis)->display,
-				XLIB_PRIV(vis)->window,
-				XLIB_PRIV(vis)->gc,
-				x,y+8,&c,1);
+	XDrawString(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window,
+		    XLIB_PRIV(vis)->gc, x,y+8,&c,1);
 	
 	XLIB_DOSYNC(vis);
 	return 0;

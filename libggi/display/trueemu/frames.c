@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "trueemu.h"
+#include <ggi/display/trueemu.h>
 
 
 int GGI_trueemu_setreadframe(ggi_visual *vis, int num)

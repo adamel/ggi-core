@@ -34,7 +34,7 @@
 #include <ggi/internal/ggi-dl.h>
 
 #include "libtele.h"
-#include "telehook.h"
+#include <ggi/display/tele.h>
 
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)

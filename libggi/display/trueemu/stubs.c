@@ -28,7 +28,7 @@
 #include <string.h>
 #include <ggi/internal/ggi-dl.h>
 
-#include "trueemu.h"
+#include <ggi/display/trueemu.h>
 
 
 /* The following operations update the 'dirty region', which is used to

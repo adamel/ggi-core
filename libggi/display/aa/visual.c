@@ -25,11 +25,11 @@
 ******************************************************************************
 */
 
-#include <unistd.h>
 #include <stdlib.h>
-#include <signal.h>
 
-#include "aavisual.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/aa.h>
+
 
 void _GGI_aa_freedbs(ggi_visual *vis) {
 	int i;
@@ -69,8 +69,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		fprintf(stderr, "display-aa: warning: parsing AAOPTS failed\n");
 
 
-	if(!_ggiAddDL(vis, "helper-mansync", (char*) aainfo->opmansync, NULL, 0)) {
-		fprintf(stderr, "display-aa: Cannot load required helper-mansync!\n");
+	if(!_ggiAddDL(vis, "helper-mansync", NULL, aainfo->opmansync, 0)) {
+		fprintf(stderr, 
+			"display-aa: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
 

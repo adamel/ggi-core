@@ -25,6 +25,5 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/x.h>
 #include "../X_common/color.inc"

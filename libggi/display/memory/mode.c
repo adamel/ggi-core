@@ -31,7 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "memvisual.h"
+#include <ggi/display/memory.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/ggi-auto.inc"

@@ -33,15 +33,11 @@
 #include <sys/mman.h>
 #include <asm/page.h>
 
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
-
+#include <ggi/internal/ggi-dl.h>
 #include <kgi/kgi_commands.h>
 
 #define BANKFB __localafb
 #define BANKFB_LEN __localafb_len
-#include <ggi/internal/ggi-dl.h>
 
 /* 
  * We are guaranteed to have been checked already...

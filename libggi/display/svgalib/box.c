@@ -28,7 +28,7 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "vgavisual.h"
+#include <ggi/display/svgalib.h>
 
 /**********************/
 /* draw/get/put a box */

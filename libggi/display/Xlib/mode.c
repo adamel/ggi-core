@@ -27,11 +27,10 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
 #include <string.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "Xvisual.h"
+#include <ggi/display/xlib.h>
 
 static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 {
@@ -39,31 +38,33 @@ static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 		XRectangle xrect;
 		xrect.x = LIBGGI_GC(vis)->cliptl.x;
 		xrect.y = LIBGGI_GC(vis)->cliptl.y;
-		xrect.width = LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x;
-		xrect.height = LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y;
+		xrect.width 
+			= LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x;
+		xrect.height 
+			= LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y;
 		XSetClipRectangles(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
-						   0, 0, &xrect, 1, Unsorted);
-		XSetClipRectangles(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->tempgc,
-						   0, 0, &xrect, 1, Unsorted);
+				   0, 0, &xrect, 1, Unsorted);
+		XSetClipRectangles(XLIB_PRIV(vis)->display, 
+				   XLIB_PRIV(vis)->tempgc,
+				   0, 0, &xrect, 1, Unsorted);
 	}
 	if ((mask & GGI_GCCHANGED_FG)) {
 		XSetForeground(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
-					   LIBGGI_GC(vis)->fg_color);
+			       LIBGGI_GC(vis)->fg_color);
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
 		XSetBackground(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
-					   LIBGGI_GC(vis)->fg_color);
+			       LIBGGI_GC(vis)->fg_color);
 	}
 }
 
-int GGI_X_flush(ggi_visual *vis, int tryflag)
+int GGI_Xlib_flush(ggi_visual *vis, int tryflag)
 {
 	struct Xhooks *xhook=(struct Xhooks *)LIBGGI_PRIVATE(vis);
 	
 	ggLock(xhook->XLibLock);
 
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
-		
 		int x;
 		XColor xcol;
 		for(x=xhook->cmap_first;x<xhook->cmap_last;x++)	{
@@ -94,6 +95,13 @@ int GGI_Xlib_setflags(ggi_visual *vis,ggi_flags flags)
 	LIBGGI_FLAGS(vis)=flags;
 	return 0;
 }
+
+#define GGI_X_flush	GGI_Xlib_flush
+#define GGI_X_getmode	GGI_Xlib_getmode
+#define GGI_X_setmode	GGI_Xlib_setmode
+#define GGI_X_checkmode	GGI_Xlib_checkmode
+#define GGI_X_getapi	GGI_Xlib_getapi
+#define GGI_X_setpalvec	GGI_Xlib_setpalvec
 
 #define GGI_XLIB_TARGET
 #include "../X_common/mode.inc"

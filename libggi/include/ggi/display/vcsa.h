@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _DISPLAY_VCSA_H
-#define _DISPLAY_VCSA_H
+#ifndef _GGI_DISPLAY_VCSA_H
+#define _GGI_DISPLAY_VCSA_H
 
 #include <ggi/internal/ggi-dl.h>
 
@@ -75,5 +75,4 @@ ggifunc_gethline	GGI_vcsa_gethline;
 ggifunc_mapcolor	GGI_vcsa_mapcolor;
 ggifunc_unmappixel	GGI_vcsa_unmappixel;
 
-
-#endif  /* _DISPLAY_VCSA_H */
+#endif /* _GGI_DISPLAY_VCSA_H */

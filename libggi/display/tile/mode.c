@@ -30,7 +30,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "tilevisual.h"
+#include <ggi/display/tile.h>
 
 int GGI_tile_flush_db(ggi_visual *vis, int tryflag)
 {

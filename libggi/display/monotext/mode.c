@@ -31,7 +31,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "monotext.h"
+#include <ggi/display/monotext.h>
 
 
 static void _GGIfreedbs(ggi_visual *vis) 

@@ -26,17 +26,7 @@
 ******************************************************************************
 */
 
-#ifdef _AIX
-#include <sys/ioctl.h>
-#include <sys/types.h>
-#include <unistd.h>
-#endif
-
 #include <ggi/internal/ggi-dl.h>
-
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
 
 #include <kgi/kgi_commands.h>
 #include <kgi/errno.h>
@@ -45,9 +35,7 @@
 
 #define SPEED_TRESHOLD 7
 
-/**************/
-/* draw a box */
-/**************/
+
 int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 {
 	int RC;
@@ -78,8 +66,6 @@ static int lower_fillscreen(ggi_visual *vis)
 	return GGIdrawbox(vis,0,0,LIBGGI_VIRTX(vis),LIBGGI_VIRTY(vis));
 }
 
-/* Fill the screen.
- */
 int GGIfillscreen(ggi_visual *vis)
 {
 	int RC;

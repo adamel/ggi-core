@@ -39,7 +39,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "vcsahook.h"
+#include <ggi/display/vcsa.h>
 
 
 #define VCSA_OPTIONS  4

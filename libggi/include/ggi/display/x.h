@@ -25,12 +25,16 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_X_H
+#define _GGI_DISPLAY_X_H
+
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/input/xwin.h>
+#include "ggi/display/mansync.h"
+
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
-#ifdef XF86MISC
-#include <X11/extensions/xf86misc.h>
-#endif
 
 #ifdef HAVE_SYS_SHM_H
 #define HAVE_SHM
@@ -42,10 +46,6 @@
 extern int XShmQueryExtension(Display *);
 #endif
 
-#include <ggi/internal/ggi-dl.h>
-#include <ggi/input/xwin.h>
-#include "../mansync/mansync.h"
-
 ggifunc_flush		GGI_X_flush;
 ggifunc_getmode		GGI_X_getmode;
 ggifunc_setmode		GGI_X_setmode;
@@ -55,44 +55,40 @@ ggifunc_setflags	GGI_X_setflags;
 
 ggifunc_setpalvec	GGI_X_setpalvec;
 
-struct Xhooks { 
+struct Xhooks {
 	Display *display;
 	int     screen;
 	Window  window;
-	XImage *ximage;      /* Current frame */
-	XImage *ximage_list[8]; /* List of frames */
+	XImage *ximage;		/* Current frame */
+	XImage *ximage_list[8];	/* List of frames */
 	GC      gc;
 	Colormap cmap;
 	int     cmap_first,cmap_last;
-	int     xoff,yoff;   /* We can pan, too */
-	int     ysplit;      /* Emulating Splitline ;-) */
+	int     xoff,yoff;	/* We can pan, too */
+	int     ysplit;		/* Emulating Splitline ;-) */
 
-	int     nocols;      /* Number of colors in the colormap */
+	int     nocols;		/* Number of colors in the colormap */
 	int     viswidth, visheight;
-	int     relptr;
-	unsigned int relptr_keymask;
-	sint32  oldmousex;
-	sint32  oldmousey;
 	short   red_shift;
 	short   green_shift;
 	short   blue_shift;
 
 	gii_input *inp;
 
+	void   *XLibLock;
+	_ggi_opmansync *opmansync;
+
 #ifdef HAVE_SHM
-	XShmSegmentInfo shminfo[8];               /* Segment info.  */
+	XShmSegmentInfo shminfo[8];	/* Segment info. */
 	int     have_shm;
 	int	shmerror;
 	int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
 #endif
-
-	void   *XLibLock;
-	_ggi_opmansync *opmansync;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
 
-void _GGIfreedbs(ggi_visual *, struct Xhooks *);
+void _GGI_X_freedbs(ggi_visual *, struct Xhooks *);
 
 
 #define MANSYNC_init(vis)   XLIB_PRIV(vis)->opmansync->init(vis)
@@ -102,6 +98,4 @@ void _GGIfreedbs(ggi_visual *, struct Xhooks *);
 #define MANSYNC_ignore(vis) XLIB_PRIV(vis)->opmansync->ignore(vis)
 #define MANSYNC_cont(vis)   XLIB_PRIV(vis)->opmansync->cont(vis)
 
-#define RELPTR_KEYS { XK_Control_L, XK_Alt_L, 'm' }
-#define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
-#define RELPTR_NUMKEYS  3
+#endif /* _GGI_DISPLAY_X_H */

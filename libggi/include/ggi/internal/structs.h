@@ -163,7 +163,7 @@ typedef struct ggi_visual {
 	void	*opdummy[6];			/* For future expansion */
 
 	/*
-	  Other pointers [37/37] (Adding stuff to the end of the visual is no
+	  Other pointers [36/36] (Adding stuff to the end of the visual is no
 	  			  problem as all dynamic libraries only handles
 				  pointers to visuals)
 	*/
@@ -190,7 +190,6 @@ typedef struct ggi_visual {
 	/* Obsolete { */
 	void		*helperpriv;	/* Helper private data */
 	void		*genericpriv;	/* Generic library private data */
-	void		*hwdrvpriv;	/* HW-driver private data */
 	void		*colorpriv;	/* Color library private data */
 	/* } */
 } ggi_visual;

@@ -29,7 +29,9 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "palemu.h"
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/palemu.h>
+
 
 static gg_option palemu_options[1] =
 {
@@ -93,8 +95,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 
 	/* setup mansync */
-
-	if (! _ggiAddDL(vis, "helper-mansync", (char *) ph->opmansync, NULL, 0)) {
+	if (! _ggiAddDL(vis, "helper-mansync", NULL, ph->opmansync, 0)) {
 		fprintf(stderr, "display-palemu: Cannot load "
 			"helper-mansync!\n");
 		return GGI_DL_ERROR;
@@ -104,7 +105,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 
 	/* open the parent visual */
-
 	while (args && *args && isspace((unsigned char) *args)) {
 		args++;
 	}

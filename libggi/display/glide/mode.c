@@ -31,7 +31,7 @@
 #include <unistd.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "glidevisual.h"
+#include <ggi/display/glide.h>
 #include "../../default/color/color.h"
 
 #include "../Linux_common/vtswitch.inc"

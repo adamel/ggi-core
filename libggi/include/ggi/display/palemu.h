@@ -25,12 +25,11 @@
 ******************************************************************************
 */
 
-#ifndef _DISPLAY_PALEMU_H
-#define _DISPLAY_PALEMU_H
+#ifndef _GGI_DISPLAY_PALEMU_H
+#define _GGI_DISPLAY_PALEMU_H
 
 #include <ggi/internal/ggi-dl.h>
-
-#include "../mansync/mansync.h"
+#include <ggi/display/mansync.h>
 
 
 /**************************************************
@@ -181,4 +180,4 @@ ggifunc_setwriteframe	GGI_palemu_setwriteframe;
 #define MANSYNC_cont(vis)    PALEMU_PRIV(vis)->opmansync->cont(vis)
 
 
-#endif  /* _DISPLAY_PALEMU_H */
+#endif /* _GGI_DISPLAY_PALEMU_H */

@@ -29,8 +29,6 @@
 #include <string.h>
 
 
-#ifndef GGI_DGA_TARGET
-
 /* Minimum number of colors needed before we use the `smart allocation'
  * method for choosing where to put colors with GGI_PALETTE_DONTCARE.
  */
@@ -80,48 +78,3 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	return 0;
 }
-
-#else /* GGI_DGA_TARGET */
-
-int GGI_X_setpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) 
-{
-	int i;
-	XColor xcol;
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
-
-	if (start == GGI_PALETTE_DONTCARE)
-		start = 0;
-
-	if (colormap==NULL || start+len >XLIB_PRIV(vis)->nocols)
-		return -1;
-
-	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
-
-	ggLock(xhook->XLibLock);
-
-	for(i = start; i<start+len; i++) {
-		xcol.red  =vis->palette[i].r;
-		xcol.green=vis->palette[i].g;
-		xcol.blue =vis->palette[i].b;
-		xcol.pixel=i;
-		xcol.flags= DoRed | DoGreen | DoBlue ;
-		XStoreColor(xhook->display, xhook->cmap,&xcol);
-		XStoreColor(xhook->display, xhook->cmap2,&xcol);
-	}
-
-	/* Work around a nasty DGA bug */
-	if (xhook->activecmap)
-		XF86DGAInstallColormap(xhook->display,
-				       xhook->screen, xhook->cmap);
-	else
-		XF86DGAInstallColormap(xhook->display,
-				       xhook->screen, xhook->cmap2);
-
-	xhook->activecmap = !xhook->activecmap;
-
-	ggUnlock(xhook->XLibLock);
-
-	return 0;
-}
-
-#endif

@@ -30,7 +30,7 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "monotext.h"
+#include <ggi/display/monotext.h>
 
 #define TERMINATOR(c)  (((c) == 0) || isspace((int)c) || ((c) == ':'))
 	

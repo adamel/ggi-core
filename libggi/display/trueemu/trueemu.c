@@ -30,7 +30,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "trueemu.h"
+#include <ggi/display/trueemu.h>
 
 
 /**************************************************

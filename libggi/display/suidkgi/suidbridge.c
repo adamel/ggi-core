@@ -30,10 +30,6 @@
 #include <sys/fcntl.h>
 #include <sys/mman.h>
 
-#if defined(__GNUC__) && !defined(inline)
-#define inline __inline__
-#endif
-
 #include <kgi/module.h>
 
 #define	KGI_8x8_FONT

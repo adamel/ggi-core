@@ -25,13 +25,16 @@
 ******************************************************************************
 */
 
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/svgalib.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#ifdef HAVE_SIGNAL_H
 #include <signal.h>
+#endif
 
-#include <ggi/internal/ggi-dl.h>
-#include "vgavisual.h"
 
 /* SVGAlib's signal handlers */
 static int vga_signals[] = {

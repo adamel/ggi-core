@@ -28,7 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "subtarget.h"
+#include <ggi/display/sub.h>
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {

@@ -32,7 +32,7 @@
 #include <errno.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "vgavisual.h"
+#include <ggi/display/svgalib.h>
 
 #include "../common/pixfmt-setup.inc"
 

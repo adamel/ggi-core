@@ -27,17 +27,24 @@
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ******************************************************************************
+
+   Helper library for the implementation of SYNC mode on targets which are
+   inherently ASYNC (e.g. X) and require manual flushes of the framebuffer.
+
+******************************************************************************
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "mansync.h"
+#include <ggi/display/mansync.h>
 
-int GGIdlinit(ggi_visual *visual,const char *args,void *argptr)
+
+int GGIdlinit(ggi_visual *visual, const char *args, void *argptr)
 {
-	_ggi_opmansync *ops = (_ggi_opmansync *) args;
+	_ggi_opmansync *ops = (_ggi_opmansync *) argptr;
 	
-	if (ops == NULL)
+	if (ops == NULL) {
 		ggiPanic("Target tried to use mansync helper in a wrong way!\n");
+	}
 
 	ops->init   = _GGI_mansync_init;
 	ops->deinit = _GGI_mansync_deinit;

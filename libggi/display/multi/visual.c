@@ -33,7 +33,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-#include "multi_defs.h"
+#include <ggi/display/multi.h>
 
 /*
  * We are guaranteed to have been checked already...

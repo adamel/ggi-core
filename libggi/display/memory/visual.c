@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "memvisual.h"
+#include <ggi/display/memory.h>
 
 static gg_option memory_options[1] =
 {

@@ -25,7 +25,7 @@
 ******************************************************************************
 */
 
-#include "monotext.h"
+#include <ggi/display/monotext.h>
 
 
 /* The following operations update the 'dirty region', which is used to
