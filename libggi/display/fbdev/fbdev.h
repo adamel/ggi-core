@@ -57,13 +57,15 @@ typedef struct fbdev_hook
 	int fb_fd;
 	int kbd_fd;
 	int mouse_fd;
+	int joystick_fd;
 
 	void *fb_ptr;
 	long  fb_size;
 	long  mmap_size;
 
-	char *devfilename;
-	char *mousetypename;
+	char *devicetype;
+	char *mousetype;
+	char *joysticktype;
 	
 	struct fb_var_screeninfo var;
 

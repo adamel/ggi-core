@@ -661,7 +661,7 @@ static char *parse_field(char *dst, int max, char *src)
 {
 	int len=1;   /* includes trailing NUL */
 
-	for (; *src && (*src != ':'); src++) {
+	for (; *src && (*src != ','); src++) {
 		if (len < max) {
 			*dst++ = *src;
 			len++;
@@ -670,7 +670,7 @@ static char *parse_field(char *dst, int max, char *src)
 
 	*dst = 0;
 
-	if (*src == ':') {
+	if (*src == ',') {
 		src++;
 	}
 	return src;
@@ -682,7 +682,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 {
 	*protname = *devname = *options = 0;
 
-	/* LISP haters should shut their eyes now :) */
+	/* LISP-haters should shut their eyes now :) */
 
 	if (spec) 
 	parse_field(options, 255,
@@ -774,20 +774,23 @@ int fbdev_init_mouse(ggi_visual *vis, char *typename)
 	int dtr=-1, rts=-1, baud=-1;
 
 
-	/* parse the mouse specifier (LIBGGI_MOUSE) */
-	parse_mouse_specifier(typename, protname, devname, options);
-
-	mindex = find_mouse(protname);
-
-	parse_options(options, &baud, &dtr, &rts);
+	/* parse the mouse specifier */
 	
+	parse_mouse_specifier(typename, protname, devname, options);
+	parse_options(options, &baud, &dtr, &rts);
+
+	if (strcmp(protname, "none") == 0) {
+		return 0;
+	}
+
 
  	/* open mouse */
+
+	mindex = find_mouse(protname);
 
 	motype = mice_types[mindex];
 
 	if (do_mouse_open(motype, devname, dtr, rts, baud) < 0) {
-
 		fprintf(stderr, "display-fbdev: Couldn't open mouse.\n");
 		return -1;
 	}

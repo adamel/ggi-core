@@ -213,11 +213,11 @@ int fbdev_framebuf_open(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	ff->fb_fd = open(ff->devfilename, O_RDWR);
+	ff->fb_fd = open(ff->devicetype, O_RDWR);
 
 	if (ff->fb_fd < 0) {
 		fprintf(stderr, "display-fbdev: Couldn't open "
-			"framebuffer device %s: %s\n", ff->devfilename,
+			"framebuffer device %s: %s\n", ff->devicetype,
 			strerror(errno));
 		return -1;
 	}
@@ -302,12 +302,37 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	/* setup input devices */
 
 	fbdev_init_keyboard(vis, ff->kbd_fd);
-	ff->mouse_fd = fbdev_init_mouse(vis, ff->mousetypename);
+	ff->mouse_fd = fbdev_init_mouse(vis, ff->mousetype);
 
 
 	DPRINT("display-fbdev: setmode Success.\n");
 
 	return 0;
+}
+
+
+void GGIresetmode(ggi_visual *vis)
+{
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+
+	if (ff->fb_ptr != NULL) {
+		munmap(ff->fb_ptr, ff->mmap_size);
+		ff->fb_ptr = NULL;
+	}
+
+	if (ff->fb_fd >= 0) {
+		fbdev_restore_palette(vis);
+		fbdev_framebuf_close(vis);
+	}
+
+	if (ff->kbd_fd >= 0) {
+		fbdev_exit_keyboard(vis);
+		fbdev_exit_mouse(vis);
+
+		vtswitch_close(vis);
+
+		ff->kbd_fd = -1;
+	}
 }
 
 
