@@ -27,17 +27,18 @@
 ******************************************************************************
 */
 
+#include <sys/types.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <errno.h>
-#include <sys/types.h>
 #include <signal.h>
-
-#include "../time.c"
+#include <errno.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif
+
+#include "../time.c"
+
 
 int main (int argc, char **argv) {
 	unsigned long parm;
