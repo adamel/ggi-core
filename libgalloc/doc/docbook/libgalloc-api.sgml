@@ -349,7 +349,7 @@ resource will become invalid.
 <paramdef>ggi_visual_t <parameter/vis/</paramdef>
 </funcprototype>
 <funcprototype>
-<funcdef>int <function/ggiGExit/</funcdef>
+<funcdef>int <function/ggiGAExit/</funcdef>
 <void>
 </funcprototype>
 </funcsynopsis>
@@ -380,7 +380,7 @@ providing the named visual with the LibGAlloc API.
 </para>
 
 <para>
-ggiGAInit will free all resources associated with an instance of
+ggiGAExit will free all resources associated with an instance of
 LibGAlloc.
 </para>
 
