@@ -66,6 +66,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 				&mode, NULL, &current);
 
 			current->res_state |= (GA_STATE_NORESET | GA_STATE_NOCHANGE);
+			current->vis = vis;
 
 			LIB_ASSERT(rc == GALLOC_OK);
 			if (rc != GALLOC_OK) rc_stat = rc;
