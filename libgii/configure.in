@@ -360,7 +360,6 @@ GGI_CHECKOS
 dnl ========================================================================
 dnl Checks for library functions.
 
-AC_PROG_GCC_TRADITIONAL
 dnl XXX quickfix; newer autotools will have this...
 
 AC_EGREP_CPP([__INTEL_COMPILER], [], blah_prog_cc_is_icc="yes", blah_prog_cc_is_icc="no")
