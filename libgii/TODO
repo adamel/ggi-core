@@ -17,7 +17,8 @@ Due : ???
 * Document using filters in the docbook (May need double check)
 - Write a device driver/filter developers guide.
 - Check that all drivers are giving a device name, not just name of driver.
-- BUGFIX: Make devinfo related structures exist per-input
+* BUGFIX: Make devinfo related structures exist per-input (Eric)
+- Verify, if devinfo related structures per-input BUGFIX works.
 - Enumerate all devices in input-linux-evdev
 
 ------------------------------------------
