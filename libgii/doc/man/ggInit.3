@@ -10,83 +10,40 @@ int ggInit();
 int ggExit();
 .fi
 .SH DESCRIPTION
-\fBggInit\fR initializes LibGG for use, allocates resources, examines
-the runtime environment for options, and performs initializations 
-necessary to provide the LibGG API.  This function must be called 
-by the application (or by proxy by another library used by the 
-application) and must return successfully before using any other 
-LibGG function; otherwise the results of invoking LibGG API functions 
-will be undefined.
+\fBggInit\fR initializes the library. This function must be called before
+using other LibGG functions; otherwise the results will be undefined.
 
-\fBggInit\fR allows multiple invocations.  Unless \fBggExit\fR is called 
-as described below, subsequent calls to \fBggInit\fR will do nothing 
-other than increment a reference counter which LibGG uses to keep 
-track of how many times it has been initialized.  This allows using
-multiple libraries which call \fBggInit\fR together without conflict.
+\fBggExit\fR uninitializes the library (after being initialized by
+\fBggInit\fR) and automatically cleanup if necessary.  This should be
+called after an application is finished with the library.  If any GG
+functions are called after the library has been uninitialized, the
+results will be undefined.
 
-\fBggExit\fR decrements the reference counter which \fBggInit\fR increments.
-Until this counter indicates that \fBggExit\fR has been called as many
-times as \fBggInit\fR it will do nothing else.
+ggInit allows multiple invocations.  A reference count is maintained,
+and to completely uninitialize the library, \fBggExit\fR must be called as
+many times as \fBggInit\fR has been called beforehand.
 
-That is, to free resources used by LibGG, \fBggExit\fR must be called as
-many times as \fBggInit\fR has been called beforehand (including any
-calls made by libraries that depend on LibGG.)  After \fBggExit\fR returns
-\fB0\fR, indicating LibGG is deinitialized, \fBggInit\fR may be called again 
-to reinitialize LibGG.
-
-When \fBggExit\fR determines that it has been called as many times as
-\fBggInit\fR it performs the following actions (order is not guaranteed.)  
-Any tasks scheduled with \fBggAddTask\fR are canceled (no task handlers
-will be called after \fBggExit\fR returns.)  Any cleanup handlers 
-registered with \fBggRegisterCleanup\fR are invoked (no cleanup handlers
-will be called after \fBggExit\fR returns.)  If any cleanup handlers 
-invoked \fBggCleanupForceExit\fR, the current process will be terminated
-before \fBggExit\fR returns.  Otherwise, all resources used by LibGG
-are released for use by the application or operating system before 
-\fBggExit\fR returns.  After the "last" \fBggExit\fR is so invoked, any GG 
-functions (including \fBggExit\fR and \fBggInit\fR) invoked will result 
-in undefined, and probably undesirable, behavior.  After \fBggExit\fR 
-returns \fB0\fR, it is again safe to invoke \fBggInit\fR.
-
-\fBggInit\fR and \fBggExit\fR are threadsafe functions with a few small 
-exceptions.  First, do not call ggInit at the same time from two 
-threads unless LibGG is already initialized.  This is easily 
-avoided by calling \fBggInit\fR once before threads that might call 
-it are started.  Secondly, it is illegal to call \fBggExit\fR after 
-the "last" \fBggExit\fR is invoked (note specifically, "invoked," not
-"has returned").  Naturally you must prevent threads from doing 
-so, which is easy if you never call \fBggExit\fR more times than
-\fBggInit\fR.  Finally, it is not safe to cancel a thread while
-it is calling either of the two functions.
-
-\fBggInit\fR and \fBggExit\fR are not guaranteed to be safe to call in any
-special context, such as a signal handler or asyncronous procedure call.
-They are not safe to use in LibGG task handlers.
-
-Note that, if \fBggInit\fR is used in a library (like LibGII or LibGGI) 
-and the application also calls \fBggInit\fR itself, cleanup handlers 
-installed by \fBggRegisterCleanup\fR may not execute when expected.  See 
-the \fBggRegisterCleanup\fR manpage for more detail on this subject.
-The same applies to cancelation of tasks scheduled with \fBggAddTask\fR.  
-See the \fBggAddTask\fR manpage for more detail on that subject.
+These functions must only be called if neither libgii nor libggi is
+used. These libraries make use of libgg internally, so it will be
+properly initialized by \fBgiiInit\fR and \fBggiInit\fR.
 .SH RETURN VALUE
 \fBggInit\fR returns \fB0\fR for OK, otherwise an error code.
 
 ggExit returns:
 .TP
 \fB0\fR
-when LibGG has been completely, successfully, deinitialized,
+after successfully cleaning up,
 
 .TP
 \fB>0\fR
 the number of \fIopen\fR \fBggInit\fR calls, if there has been more than
 one call to \fBggInit\fR.  As \fBggInit\fR and \fBggExit\fR must be used in
-properly nested pairs, for example, the first \fBggExit\fR after two
+properly nested pairs, e.g. the first \fBggExit\fR after two
 \fBgiiInit\fRs will return 1.
 
 .TP
 \fB<0\fR
-If there was an error, including the case where \fBggExit\fR has been 
-invoked more times than \fBggInit\fR has.
+error, especially if more \fBggExit\fR calls have been done than
+\fBggInit\fR calls.
 
 .PP

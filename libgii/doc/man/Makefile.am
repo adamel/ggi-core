@@ -47,6 +47,19 @@ input-linux-mouse.7 \
 input-lk201.7 \
 input-mouse.7 \
 input-tcp.7 \
-libgii.7
+libgii.7 \
+ggCleanupForceExit.3 \
+ggExit.3 \
+ggGetSwarType.3 \
+ggGetUserDir.3 \
+ggInit.3 \
+ggLock.3 \
+ggLockCreate.3 \
+ggLockDestroy.3 \
+ggRegisterCleanup.3 \
+ggTryLock.3 \
+ggUnlock.3 \
+ggUnregisterCleanup.3 \
+libgg.7
 
 EXTRA_DIST = $(man_MANS)
