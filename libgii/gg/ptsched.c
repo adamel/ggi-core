@@ -28,6 +28,7 @@
 
 #include "plat.h"
 #include <ggi/internal/gg.h>
+#include <ggi/internal/gg_replace.h>
 
 #include <stdlib.h>
 #ifdef HAVE_UNISTD_H
