@@ -3,6 +3,12 @@
 	* config.guess, config.sub:
 	Updated from autoconf CVS.
 
+	* ggi/dl.c:
+	Zap GGI_DL_EXTENSION sublibs first and GGI_DL_OPDISPLAY sublibs last.
+
+	* default/fbdev/mga/2164w/visual.c:
+	do_cleanup(): Check fbdevpriv != NULL before setting priv.
+
 1999-09-13 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
