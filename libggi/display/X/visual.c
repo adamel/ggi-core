@@ -363,6 +363,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	GGIDPRINT_MISC("X: Sort/complete visual list.\n");
 	_ggi_x_build_vilist(vis);	/* Sorts/completes vilist */
 
+	/* Get Modelist from DGA or VidMode helper */
+	if (priv->mlfuncs.getlist != NULL) priv->mlfuncs.getlist(vis);
+
 
 	/* Parse physical size options */
 	err = _ggi_parse_physz(options[OPT_PHYSZ].result, 
