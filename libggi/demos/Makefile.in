@@ -13,7 +13,7 @@ SUBDIRS = titler vr warp-ggi monitest
 
 SHBINS = demo saver showaccel mandel dots testpattern textdemo \
 slimy stars subdemo checkmode te_demo flying_ggis rds pageflip speed \
-shmdemo giidemo
+shmdemo giidemo inputdump
 
 SOURCES=$(SHBINS:%=%.c)
 
