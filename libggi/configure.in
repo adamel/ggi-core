@@ -161,12 +161,11 @@ AC_FUNC_ALLOCA
 AC_FUNC_MEMCMP
 AC_FUNC_MMAP
 AC_FUNC_VPRINTF
-AC_CHECK_FUNCS(gettimeofday select strdup strerror)
+AC_CHECK_FUNCS(gettimeofday usleep select strdup strerror)
 
 if test "x$use_threads" != "xno"; then
   AC_MSG_CHECKING(for pthread library)
   TMP_SAVE_LIBS=$LIBS
-  # Workaround for bug in Digital Unix headers
   LIBS="$LIBS -lpthread"
   AC_TRY_LINK([
 #include "confdefs.h"
