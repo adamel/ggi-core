@@ -107,7 +107,7 @@ bindist::
 	cat $(TARBALL).gz >> $(BINPACKAGE)
 	chmod +x $(BINPACKAGE)
 
-.PHONY:	demos
+.PHONY:	demos config
 
 demos:
 	$(MAKE) -C demos $(MFLAGS)
