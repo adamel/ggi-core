@@ -124,7 +124,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	ff->mousetype    = strdup(fbdev_options[0].result);
 	ff->joysticktype = strdup(fbdev_options[1].result);
 
-	vis->gc = _ggi_malloc(sizeof(ggi_gc));
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 
 	/* Mode management */
@@ -155,12 +155,8 @@ int GGIdlcleanup(ggi_visual *vis)
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
 	if (LIBGGI_FD(vis) >= 0) {
-		
 		_GGIresetmode(vis);
-
 		close(LIBGGI_FD(vis));
-
-		LIBGGI_FD(vis) = -1;
 	}
 
 	if (ff->devicetype)   free(ff->devicetype);
@@ -169,7 +165,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	free(ff);
 
-	LIBGGI_PRIVATE(vis) = NULL;
+	free(LIBGGI_GC(vis));
 
 	DPRINT("display-fbdev: GGIdlcleanup done.\n");
 
