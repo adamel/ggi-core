@@ -8,7 +8,8 @@
    if using DirectBuffer, operations are done to the linear framebuffer by
    generic-linear-*, instead of using these functions.
 
-   Copyright (C) 1998 Steve Cheng    [steve@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,11 +38,11 @@ int GGI_tile_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
-	
+
 	for (i=0; i < priv->numvis; i++) {
 		ggiFlushRegion(priv->vislist[i], x, y, w, h);
 	}
-	
+
 	return 0;
 }
 
@@ -53,7 +54,7 @@ void GGI_tile_gcchanged(ggi_visual *vis, int mask)
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
 	ggi_visual *currvis;
-	
+
 	/* Irrelevant. */
 	if(mask & GGI_GCCHANGED_CLIP)
 		mask &= ~GGI_GCCHANGED_CLIP;
@@ -217,44 +218,45 @@ int GGI_tile_getbox(ggi_visual *vis, int _x, int _y, int _width, int _length, vo
 	return 0;
 }
 
-int GGI_tile_copybox(ggi_visual *vis,int x,int y,int width,int height,int nx,int ny)
+int GGI_tile_copybox(ggi_visual *vis, int x, int y, int width, int height,
+		     int nx,int ny)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
+	char *buf;
 	int i;
 
 	/* We check if both the source and destination of the copy are wholely
 	   contained in one of the tile visuals.
 	*/
-
-	for(i=0; i<priv->numvis; i++) {
+	for (i=0; i < priv->numvis; i++) {
 		cliptl = priv->vis_origins[i];
 		clipbr = priv->vis_clipbr[i];
 
-		if (	x < cliptl.x || y < cliptl.y ||
-			x + width > clipbr.x || y + height > clipbr.y ||
-			nx < cliptl.x || ny < cliptl.y ||
-			nx + width > clipbr.x || ny + height > clipbr.y)
+		if (x < cliptl.x || y < cliptl.y ||
+		    x + width > clipbr.x || y + height > clipbr.y ||
+		    nx < cliptl.x || ny < cliptl.y ||
+		    nx + width > clipbr.x || ny + height > clipbr.y) {
 			continue;
+		}
 
 		return ggiCopyBox(priv->vislist[i],
-			x - cliptl.x, y - cliptl.y, width, height,
-			nx - cliptl.x, ny - cliptl.y);
+				  x - cliptl.x, y - cliptl.y, width, height,
+				  nx - cliptl.x, ny - cliptl.y);
 	}
 
-
 	/* ARGGH!!! */
-	if(!priv->buf)
-		priv->buf = _ggi_malloc(
-			(LIBGGI_PIXFMT(vis)->size+7)/8*width*height);
-	ggiGetBox(vis, x, y, width, height, priv->buf);
-	ggiPutBox(vis, nx, ny, width, height, priv->buf);
+	buf = malloc((LIBGGI_PIXFMT(vis)->size+7)/8*width*height);
+	if (buf == NULL) {
+		/* Tough luck kid... */
+		return GGI_ENOMEM;
+	}
 
+	ggiGetBox(vis, x, y, width, height, buf);
+	ggiPutBox(vis, nx, ny, width, height, buf);
 
-	/* Or leave buffer allocated for later copybox? */
-	free(priv->buf);
-	priv->buf=NULL;
-	
+	free(buf);
+
 	return 0;
 }
 
@@ -262,8 +264,8 @@ int GGI_tile_fillscreen(ggi_visual *vis)
 {
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
-	
-	for(i = 0; i<priv->numvis; i++) 
+
+	for(i = 0; i<priv->numvis; i++)
 		ggiFillscreen(priv->vislist[i]);
 
 	return 0;
@@ -290,7 +292,7 @@ int GGI_tile_puts(ggi_visual *vis,int x,int y,const char *str)
 }
 
 int GGI_tile_drawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
-{ 
+{
 	int err=EOK;
 	ggi_visual_t *vislist=TILE_PRIV(vis);
 	while(*vislist) err=ggiDrawLine(*vislist++,x1,y1,x2,y2);
@@ -352,7 +354,7 @@ int GGI_tile_drawhline(ggi_visual *vis,int x,int y,int w)
 }
 
 int GGI_tile_puthline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
-{ 
+{
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
@@ -390,7 +392,7 @@ int GGI_tile_puthline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 }
 
 int GGI_tile_gethline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
-{ 
+{
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
@@ -454,7 +456,7 @@ int GGI_tile_drawvline_nc(ggi_visual *vis,int x,int _y,int _height)
 		if (length <= 0)
 			continue;
 
-		_ggiDrawVLineNC(priv->vislist[i], 
+		_ggiDrawVLineNC(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, length);
  	}
 
@@ -511,7 +513,7 @@ int GGI_tile_putvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 		if (length <= 0)
 			continue;
 
-		ggiPutVLine(priv->vislist[i], 
+		ggiPutVLine(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, length,
 			((uint8*)buffer + diff*rowadd));
  	}
@@ -549,7 +551,7 @@ int GGI_tile_getvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 		if (length <= 0)
 			continue;
 
-		ggiGetVLine(priv->vislist[i], 
+		ggiGetVLine(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, length,
 			((uint8*)buffer + diff*rowadd));
  	}
@@ -572,10 +574,10 @@ int GGI_tile_drawpixel_nc(ggi_visual *vis,int x,int y)
 			continue;
 
 		/* Do we disallow overlapping tiles? */
-		_ggiDrawPixelNC(priv->vislist[i], 
+		_ggiDrawPixelNC(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y);
 	}
-	
+
 	return 0;
 }
 
@@ -586,7 +588,7 @@ int GGI_tile_drawpixel(ggi_visual *vis,int x,int y)
 }
 
 int GGI_tile_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
-{ 
+{
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i;
@@ -600,10 +602,10 @@ int GGI_tile_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 			continue;
 
 		/* Do we disallow overlapping tiles? */
-		ggiPutPixel(priv->vislist[i], 
+		ggiPutPixel(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, col);
 	}
-	
+
 	return 0;
 }
 
@@ -614,7 +616,7 @@ int GGI_tile_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 }
 
 int GGI_tile_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
-{ 
+{
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i;
@@ -627,9 +629,9 @@ int GGI_tile_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 			x >= clipbr.x || y >= clipbr.y)
 			continue;
 
-		return ggiGetPixel(priv->vislist[i], 
+		return ggiGetPixel(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, col);
 	}
-	
+
 	return -1;
 }

@@ -35,7 +35,7 @@
 void _GGI_tile_freedbs(ggi_visual *vis)
 {
 	int i;
-        
+
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
 		free(LIBGGI_APPBUFS(vis)[i]->write);
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
@@ -44,12 +44,13 @@ void _GGI_tile_freedbs(ggi_visual *vis)
 }
 
 
-#define ARGUMENT_FORMAT  "display-tile:\n\
+static const char argument_format[] = "display-tile:\n\
     The argument format is `offx,offy,sizex,sizey,(subdisplay):...',\n\
     where offx and offy are the tile's offset from the main display,\n\
     sizex and sizey are the size of the tile,\n\
     subdisplay is the display string to open for the tile,\n\
-    and ... is more tiles following the same format as above...\n"
+    and ... is more tiles following the same format as above...\n";
+
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
@@ -57,24 +58,32 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	ggi_tile_priv *priv;
 	char target[1024];
 	int sx, sy, vx, vy, n, i=0;
+	int err = GGI_ENOMEM;
 
 	if (!args || *args == '\0') {
 		fprintf(stderr, "display-tile needs the real targets as arguments.\n");
-		fprintf(stderr, ARGUMENT_FORMAT);
+		fprintf(stderr, argument_format);
 		return GGI_EARGREQ;
 	}
 
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(ggi_tile_priv));
+	if (priv == NULL) return GGI_ENOMEM;
 
-	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(ggi_tile_priv));
-	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		goto out_freepriv;
+	}
 
-	priv->buf=NULL;
-	priv->use_db=1;
+	priv->opmansync = malloc(sizeof(_ggi_opmansync));
+	if (priv->opmansync == NULL) {
+		goto out_freegc;
+	}
+
+	priv->buf = NULL;
+	priv->use_db = 1;
 
 	/* parse each visual */
 	for (;;) {
-
 		sx = sy = vx = vy = 0;
 
 		while (*args && isspace((int)*args)) args++;
@@ -98,20 +107,19 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			ggiPanic("display-tile: FIXME: visual limit reached!\n");
 		}
 
-		if ((sscanf(args, "%d , %d , %d , %d %n", &sx, &sy,
-			    &vx, &vy, &n) != 4) || 
-		    (args += n, *args++ != ',')) {
+		err = GGI_EARGINVAL;
 
-			fprintf(stderr, ARGUMENT_FORMAT);
-			free(priv);
-			return GGI_EARGINVAL;
+		if ((sscanf(args, "%d , %d , %d , %d %n", &sx, &sy,
+			    &vx, &vy, &n) != 4) ||
+		    (args += n, *args++ != ',')) {
+			fprintf(stderr, argument_format);
+			goto out_freeopmansync;
 		}
-		
+
 		/* Empty tile! */
 		if(vx<=0 || vy<=0 || sx<0 || sy<0) {
 			fprintf(stderr, "display-tile: erroneous coordinates for tile #%d!\n", i);
-			free(priv);
-			return GGI_EARGINVAL;
+			goto out_freeopmansync;
 		}
 
 		priv->vis_origins[i].x = sx;
@@ -123,43 +131,41 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 		if (! args) {
 			fprintf(stderr,"display-tile: parsetarget error.\n");
-			free(priv);
-			return GGI_EARGINVAL;
+			goto out_freeopmansync;
 		}
 
-		if (*target == 0) {
+		if (*target == '\0') {
 			strcpy(target, "auto");
 		}
-		
+
 		GGIDPRINT_MISC("display-tile: visual #%d is %s (%d,%d)[%dx%d]\n",
 			i, target, sx, sy, vx, vy);
 
 		if (! (priv->vislist[i]=ggiOpen(target,NULL)) ) {
 			fprintf(stderr,"display-tile: Opening of target %s failed.\n", target);
-			free(priv);
-			return GGI_ENODEVICE;
+			err = GGI_ENODEVICE;
+			goto out_freeopmansync;
 		}
 
 		/* Add giiInputs, if we have them. */
-		if (priv->vislist[i]->input)
-		{
+		if (priv->vislist[i]->input) {
 			vis->input=giiJoinInputs(vis->input,priv->vislist[i]->input);
 			priv->vislist[i]->input=NULL;	/* Destroy old reference */
 		}
 
-		if(priv->use_db) {
+		if (priv->use_db) {
 			/* Don't need SYNC mode, we do it ourselves */
 			ggiSetFlags(priv->vislist[i], GGIFLAG_ASYNC);
 		}
 
 		/* check for ':' separator */
-		
+
 		while (*args && isspace((int)*args)) args++;
-		
+
 		if (*args && (*args != ':')) {
 			fprintf(stderr, "display-tile: expecting ':' between targets.\n");
-			free(priv);
-			return GGI_EARGINVAL;
+			err = GGI_EARGINVAL;
+			goto out_closevisuals;
 		}
 
 		if (*args == ':') args++;
@@ -169,9 +175,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->numvis=i;
 
 	if (priv->numvis == 0) {
-		fprintf(stderr, "display-tile needs the real targets as arguments.\n");
-		free(priv);
-		return GGI_EARGINVAL;
+		fprintf(stderr, "display-tile needs the real targets as arguments.\n")
+;
+		err = GGI_EARGINVAL;
+		goto out_freeopmansync;
 	}
 
 	if (priv->use_db) {
@@ -179,26 +186,41 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 				    priv->opmansync, 0);
 		if (err) {
 			fprintf(stderr, "display-tile: Cannot load required helper-mansync! (for DB mode)\n");
-			return err;
+			goto out_closevisuals;
+
 		}
 
 		MANSYNC_init(vis);
 	}
 
-	/* Has mode management */
 	vis->opdisplay->getmode=GGI_tile_getmode;
 	vis->opdisplay->setmode=GGI_tile_setmode;
 	vis->opdisplay->checkmode=GGI_tile_checkmode;
 	vis->opdisplay->getapi=GGI_tile_getapi;
 	vis->opdisplay->setflags=GGI_tile_setflags;
-	
-	if(priv->use_db)
+
+	if (priv->use_db) {
 		vis->opdisplay->flush=GGI_tile_flush_db;
-	else
+	} else {
 		vis->opdisplay->flush=GGI_tile_flush;
+	}
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
+
+  out_closevisuals:
+	/* Close opened visuals. */
+	while (i--) {
+		ggiClose(priv->vislist[i]);
+	}
+  out_freeopmansync:
+	free(priv->opmansync);
+  out_freegc:
+	free(LIBGGI_GC(vis));
+  out_freepriv:
+	free(priv);
+
+	return err;
 }
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
@@ -210,15 +232,15 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 		_GGI_tile_freedbs(vis);
 	}
 
-	if (priv->buf) 
-		free(priv->buf);
+	if (priv->buf) free(priv->buf);
 
 	/* Shut down targets in reverse order to avoid any nesting problems,
 	 * if external dependencies (like saving/restoring state on subsystems
 	 * that are used by multiple targets).
 	 */
-	for(i = priv->numvis; i>=0; i--)
+	for (i = priv->numvis; i>=0; i--) {
 		ggiClose(priv->vislist[i]);
+	}
 
 	free(priv->opmansync);
 	free(priv);
