@@ -31,7 +31,7 @@
 
 /* Pack the colors into an array
  */
-int GGI_lin1_packcolors(ggi_visual *vis, void *outbuf, ggi_color *cols,int len)
+int GGI_lin1_packcolors(ggi_visual *vis, void *outbuf, const ggi_color *cols,int len)
 {
 	uint8 tmp=0,*obuf=(uint8 *)outbuf;
 	int mask,i;
@@ -51,7 +51,7 @@ int GGI_lin1_packcolors(ggi_visual *vis, void *outbuf, ggi_color *cols,int len)
 	
 /* Unpack into the ggi_color array the values of the pixels
  */
-int GGI_lin1_unpackpixels(ggi_visual *vis,void *inbuf,ggi_color *cols,int len)
+int GGI_lin1_unpackpixels(ggi_visual *vis,const void *inbuf,ggi_color *cols,int len)
 {
 	uint8 *ibuf=(uint8 *)inbuf;
 	int i,mask;

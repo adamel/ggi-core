@@ -85,8 +85,8 @@ typedef int (ggifunc_setwriteframe)(struct ggi_visual *vis, int num);
 
 typedef ggi_pixel (ggifunc_mapcolor)(struct ggi_visual *vis,const ggi_color *color);
 typedef int (ggifunc_unmappixel)(struct ggi_visual *vis,ggi_pixel pixel,ggi_color *color);
-typedef int (ggifunc_packcolors)(struct ggi_visual *vis,void *buf,ggi_color *colors,int len);
-typedef int (ggifunc_unpackpixels)(struct ggi_visual *vis,void *buf,ggi_color *colors,int len);
+typedef int (ggifunc_packcolors)(struct ggi_visual *vis,void *buf,const ggi_color *colors,int len);
+typedef int (ggifunc_unpackpixels)(struct ggi_visual *vis,const void *buf,ggi_color *colors,int len);
 
 typedef int (ggifunc_setpalvec)(struct ggi_visual *vis,int start,int len,const ggi_color *colormap);
 typedef int (ggifunc_getpalvec)(struct ggi_visual *vis,int start,int len,ggi_color *colormap);
