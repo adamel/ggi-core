@@ -676,14 +676,6 @@ static gii_cmddata_getvalinfo spaceorb_valinfo[6] =
     }
 };
 
-static gii_deviceinfo xdevinfo =
-{
-	NULL,
-	0,
-	&spaceorb_devinfo,
-	spaceorb_valinfo
-};
-
 static int GII_spaceorb_senddevinfo(gii_input *inp)
 {
 	gii_cmddata_getdevinfo *DI;
@@ -793,6 +785,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if (args && *args) {
 		spec = (char *) args;
 	}
+	
+	if(_giiRegisterDevice(inp,&spaceorb_devinfo,spaceorb_valinfo)==0) {
+		return GGI_ENOMEM;
+	}
 
 	if ((ret = GII_spaceorb_init(inp, spec)) < 0) {
 		return ret;
@@ -807,8 +803,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_spaceorb_poll;
 	inp->GIIclose = GII_spaceorb_close;
 	inp->GIIsendevent = GII_spaceorb_sendevent;
-	inp->devinfo    = &xdevinfo;
-	xdevinfo.origin = inp->origin;
 
 	inp->targetcan = emKey | emValuator;
 	inp->GIIseteventmask(inp, emKey | emValuator);

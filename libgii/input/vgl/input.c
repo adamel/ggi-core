@@ -40,14 +40,6 @@ static gii_cmddata_getdevinfo devinfo =
 	GII_NUM_UNKNOWN,/* num_axes */
 };
 
-static gii_deviceinfo xdevinfo =
-{
-	NULL,
-	0,
-	&devinfo,
-	NULL
-};
-
 #define MAX_INPUTS 64
 
 gii_event_mask
@@ -148,8 +140,16 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	memset((void *)priv, 0, sizeof(*priv));
 
+	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+		free(priv);
+		error = GGI_ENOMEM;
+		goto error;
+	}
+
+
 	/* Retrieve the current keymap */
 	if (ioctl(0, GIO_KEYMAP, &priv->kbd_keymap) < 0) {
+		free(priv)
 		error = GGI_ENODEVICE;
 		goto error;
 	}
@@ -160,8 +160,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_vgl_poll;
 	inp->GIIclose = GIIclose;
-	inp->devinfo    = &xdevinfo;
-	xdevinfo.origin = inp->origin;
 
 	inp->targetcan = emAll;
 	inp->curreventmask = emAll;

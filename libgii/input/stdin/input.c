@@ -221,14 +221,6 @@ static gii_cmddata_getdevinfo devinfo =
 	0				/* no valuators */
 };
 
-static gii_deviceinfo xdevinfo =
-{
-	NULL,
-	0,
-	&devinfo,
-	NULL
-};
-
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
@@ -303,6 +295,12 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if ((priv = malloc(sizeof(stdin_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
+
+	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+		free(priv);
+		return GGI_ENOMEM;
+	}
+
 	inp->priv = priv;
         
 	if (tolower((int)stdin_options[1].result[0]) != 'n') {
@@ -327,8 +325,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_stdin_poll;
 	inp->GIIclose = GII_stdin_close;
-	inp->devinfo    = &xdevinfo;
-	xdevinfo.origin = inp->origin;
 
 	send_devinfo(inp);
 

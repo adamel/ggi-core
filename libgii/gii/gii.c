@@ -542,6 +542,12 @@ void _giiInputFree(struct gii_input *inp)
 			_giiCacheFree(inp->cache);
 		}
 	}
+
+	/* Free the associated device info structures */
+	while(inp->devinfo) {
+		_giiUnregisterDevice(inp,inp->devinfo->origin);
+	}
+
 	free(inp);
 }
 
@@ -576,6 +582,57 @@ _giiPollall(struct gii_input *inp, gii_event_mask mask, void *arg)
 	return retmask;
 }
 
+/*
+ * ** Add a new device to an input source **
+ * Return it's origin, or 0 if not valid.
+ */
+uint32 _giiRegisterDevice(gii_input *inp,
+			  gii_cmddata_getdevinfo  *dev,
+			  gii_cmddata_getvalinfo  *val) {
+	gii_deviceinfo * ret;
+	
+	if(ret=calloc(1,sizeof(*ret))) {
+		ret->dev=dev;
+		ret->val=val;
+		/* The first dev always has the highest origin */
+		if(inp->devinfo==NULL)
+			ret->origin=input->origin;
+		else
+			ret->origin=devinfo->origin+1;
+		ret->next=inp->devinfo;
+		inp->devinfo=ret;
+		return ret->origin;
+	}
+	return 0;
+}
+
+/*
+ * ** Remove a device given by it's origin
+ */
+int _giiUnregisterDevice(gii_input *inp, uint32 origin) {
+
+	gii_deviceinfo * t,curr;
+	
+	if(inp->devinfo==NULL) return -1;
+	
+	if(inp->devinfo->origin==origin) {
+		t=inp->devinfo;
+		inp->devinfo=inp->devinfo->next;
+		free(t);
+		return 0;
+	}
+	curr=inp->devinfo;
+	while(curr->next) {
+		if(curr->next->origin==origin) {
+			t=curr->next;
+			curr->next=curr->next->next;
+			free(t);
+			return 0;
+		}
+		curr=curr->next;
+	}
+	return -1;
+}
 
 /*
  * ** Opening/Closing/Joining of sources **

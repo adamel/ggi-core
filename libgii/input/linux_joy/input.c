@@ -318,14 +318,6 @@ static gii_cmddata_getvalinfo linux_joy_valinfo[MAX_NR_JAXES] =
     },
 };
 
-static gii_deviceinfo xdevinfo =
-{
-	NULL,
-	0,
-	&linux_joy_devinfo,
-	linux_joy_valinfo
-};
-
 static int GII_linux_joy_senddevinfo(gii_input *inp)
 {
 	JoystickHook *priv = JOYSTICK_HOOK(inp);
@@ -458,6 +450,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		filename = (char *) args;
 	}
 
+	if(_giiRegisterDevice(inp,&linux_joy_devinfo,linux_joy_valinfo)==0) {
+		return GGI_ENOMEM;
+	}
+
 	if ((ret = GII_joystick_init(inp, filename)) < 0) {
 		return ret;
 	}
@@ -473,8 +469,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->targetcan = emKey | emValuator;
 	inp->GIIseteventmask(inp, emKey | emValuator);
-	inp->devinfo    = &xdevinfo;	/* FIXME ! Length ! */
-	xdevinfo.origin = inp->origin;
+
+	/*
+	  inp->devinfo    = &xdevinfo;	 FIXME ! Length ! 
+	  xdevinfo.origin = inp->origin;
+	*/
 
 	inp->maxfd = JOYSTICK_HOOK(inp)->fd + 1;
 	FD_SET(JOYSTICK_HOOK(inp)->fd, &inp->fdset);

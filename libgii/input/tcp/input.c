@@ -42,14 +42,6 @@ static gii_cmddata_getdevinfo devinfo =
 	GII_NUM_UNKNOWN,		/* all valuators */
 };
 
-static gii_deviceinfo xdevinfo =
-{
-	NULL,
-	0,
-	&devinfo,
-	NULL
-};
-
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
@@ -249,6 +241,12 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
+
+	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	  free(priv);
+	  return GGI_ENOMEM;
+	}
+
 	priv->lock = ggLockCreate();
 	if (priv->lock == NULL) {
 		free(priv);
@@ -277,9 +275,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIsendevent = GII_tcp_sendevent;
 	inp->GIIeventpoll = GII_tcp_poll;
 	inp->GIIclose     = GII_tcp_close;
-	inp->devinfo      = &xdevinfo;
-	xdevinfo.origin   = inp->origin;
-
+	
 	send_devinfo(inp);
 
 	GIIDPRINT_LIBS("input-tcp fully up\n");

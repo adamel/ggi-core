@@ -103,14 +103,6 @@ static gii_cmddata_getdevinfo devinfo =
 
 static gii_cmddata_getvalinfo valinfo[KEY_MAX];
 
-static gii_deviceinfo xdevinfo =
-{
-  NULL,
-  0,
-  &devinfo,
-  valinfo
-};
-
 static void init_devinfo(gii_input *inp)
 {
   int i, n = 0;
@@ -276,12 +268,17 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
       close(fd);
       return GGI_ENOMEM;
     }
+
+  if(_giiRegisterDevice(inp,&devinfo,valinfo)==0) {
+    free(priv);
+    close(fd);
+    return GGI_ENOMEM;
+  }
+
   
   inp->GIIsendevent = GIIsendevent;
   inp->GIIeventpoll = GII_levdev_poll;
   inp->GIIclose = GIIclose;
-  inp->devinfo    = &xdevinfo;
-  xdevinfo.origin = inp->origin;
   
   inp->targetcan = emAll;
   inp->curreventmask = emAll;

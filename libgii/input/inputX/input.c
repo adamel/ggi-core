@@ -585,14 +585,6 @@ static gii_cmddata_getdevinfo devinfo =
 	0				/* num_axes */
 };
 
-static gii_deviceinfo xdevinfo =
-{
-	NULL,
-	0,
-	&devinfo,
-	NULL
-};
-
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
@@ -691,6 +683,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENODEVICE;
 	}
 
+	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+		return GGI_ENOMEM;
+	}
+
 	/* Make sure the keyboard is reset when the app terminates */
 	ggRegisterCleanup((ggcleanup_func *)GII_lin_kbd_close, inp);
 
@@ -700,8 +696,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->targetcan = emKey;
 	inp->GIIseteventmask(inp, inp->targetcan);
-	inp->devinfo    = &xdevinfo;
-	xdevinfo.origin = inp->origin;
 
 	inp->maxfd = LINKBD_PRIV(inp)->fd + 1;
 	FD_SET(LINKBD_PRIV(inp)->fd, &inp->fdset);

@@ -56,13 +56,6 @@ static gii_cmddata_getdevinfo touchscreen_devinfo = {
     2 /* no. of axes */
 };
 
-static gii_deviceinfo xdevinfo = {
-    NULL,
-    0,
-    &touchscreen_devinfo,
-    NULL
-};
-
 /* ---------------------------------------------------------------------- */
 
 static void GII_touchscreen_send_devinfo(gii_input *inp) {
@@ -273,6 +266,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	return GGI_ENOMEM;
     }
 
+    if(_giiRegisterDevice(inp,&touchscreen_devinfo,NULL)==0) {
+	    free(tshook);
+	    return GGI_ENOMEM;
+    }
+
     if ((ret = do_touchscreen_open(inp, devname)) < 0) {
 	free(tshook);
 	return ret;
@@ -281,9 +279,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
     inp->GIIsendevent = GII_touchscreen_send_event;
     inp->GIIeventpoll = GII_touchscreen_poll;
     inp->GIIclose     = GII_touchscreen_close;
-    inp->devinfo      = &xdevinfo;
-    xdevinfo.origin   = inp->origin;
-    
+   
     inp->targetcan = emPointer;
     inp->GIIseteventmask(inp, emPointer);
 

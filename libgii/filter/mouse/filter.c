@@ -293,14 +293,6 @@ static gii_cmddata_getdevinfo devinfo =
 	0		/* num_axes 	(only for valuators) */
 };
 
-static gii_deviceinfo xdevinfo =
-{
-	NULL,
-	0,
-	&devinfo,
-	NULL
-};
-
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
@@ -469,6 +461,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
+	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	  free(priv);
+	  return GGI_ENOMEM;
+	}
+
 	priv->entry = NULL;
 	priv->modifiers = 0;
         fmouse_loadmap(args,priv);
@@ -476,8 +473,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->priv       = priv;
 	inp->GIIhandler = GII_fmouse_handler;
 	inp->GIIclose   = GII_fmouse_close;
-	inp->devinfo    = &xdevinfo;
-	xdevinfo.origin = inp->origin;
 
 	GIIDPRINT_MISC("filter-mouse fully up\n");
 
