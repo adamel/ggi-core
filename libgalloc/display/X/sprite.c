@@ -86,10 +86,18 @@ int check_sprite(ggi_visual_t vis,
 		}	/* if */
 
 
-		if ( !(storage_need & GA_STORAGE_VIRT)
+		if  ( (storage_need & GA_STORAGE_NOVIRT)
+		   && (storage_need & GA_STORAGE_NOVRAM))
+		{
+			rc = GALLOC_EFAILED;
+			goto sprite_cursor_err;
+		}	/* if */
+
+	
+		if (  !(storage_need & GA_STORAGE_VIRT)
 		   && !(storage_need & GA_STORAGE_VRAM)
-		   && (storage_need & ~GA_STORAGE_DONTCARE)
-			!= GA_STORAGE_DONTCARE)
+		   && ((storage_need & GA_STORAGE_STORAGE_MASK)
+			!= GA_STORAGE_DONTCARE) )
 		{
 			rc = GALLOC_EFAILED;
 			goto sprite_cursor_err;

@@ -106,8 +106,9 @@ int check_bob(ggi_visual_t vis,
 	LIB_ASSERT(bob != NULL);
 
 
-	if ( !(storage_need & GA_STORAGE_VIRT)
-	   && (storage_need & ~GA_STORAGE_DONTCARE) != GA_STORAGE_DONTCARE)
+	if ( (storage_need & GA_STORAGE_NOVIRT) ||
+	   ( !(storage_need & GA_STORAGE_VIRT)
+	   && (storage_need & ~GA_STORAGE_DONTCARE) != GA_STORAGE_DONTCARE))
 	{
 		rc = GALLOC_EFAILED;
 		goto err0;
@@ -143,6 +144,7 @@ int check_bob(ggi_visual_t vis,
 		 * If not, then we must convert it, otherwise you
 		 * get a wrong behaviour here.
 		 */
+		/* FIXME: Handle GT_TEXT16 and GT_TEXT32 here as well */
 		switch (priv->visual.depth) {
 		case 1:
 			maxdepth = GT_1BIT;

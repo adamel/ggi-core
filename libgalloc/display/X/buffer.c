@@ -180,9 +180,21 @@ if (storage_need != GA_STORAGE_DONTCARE) try = 2;		\
 								\
 for (; try <= 2; try++) {					\
 								\
-if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
+if (  (((storage_need & GA_STORAGE_STORAGE_MASK)		\
+	== GA_STORAGE_DONTCARE) && (try == 0))			\
    || (storage_need & GA_STORAGE_VRAM) )			\
 {								\
+	if (storage_need == GA_STORAGE_NOVRAM) {		\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
+			continue;				\
+		} else {					\
+			rc = GALLOC_EFAILED;			\
+			goto error;				\
+		}	/* if */				\
+	}	/* if */					\
+								\
 	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
 			DEBUG_INFO);				\
 	dbnum = ggiDBGetNumBuffers(vis);			\
@@ -190,7 +202,9 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 		GALLOCDPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
 			DEBUG_INFO);				\
 		/* no directbuffer available */			\
-		if (storage_need == GA_STORAGE_DONTCARE) {	\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+		   == GA_STORAGE_DONTCARE)			\
+		{						\
 			continue;	/* Try next */		\
 		}	/* if */				\
 								\
@@ -207,7 +221,9 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 	if (rc < GALLOC_OK) {					\
 		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
 			DEBUG_INFO);				\
-		if (storage_need == GA_STORAGE_DONTCARE) {	\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
 			continue;	/* Try next */		\
 		}	/* if */				\
 								\
@@ -221,9 +237,21 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 }	/* if */						\
 								\
 								\
-if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
+if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
+	== GA_STORAGE_DONTCARE) && (try == 1))			\
    || (storage_need & GA_STORAGE_VIRT) )			\
 {								\
+	if (storage_need == GA_STORAGE_NOVIRT) {		\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
+			continue;				\
+		} else {					\
+			rc = GALLOC_EFAILED;			\
+			goto error;				\
+		}	/* if */				\
+	}	/* if */					\
+								\
 	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%ix%i\n",	\
 		DEBUG_INFO, width[0], height[0], GT_ByPP(depth[0]));	\
 	buffer->buf = malloc(width[0] * height[0] *		\
@@ -233,7 +261,9 @@ if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
 			DEBUG_INFO);				\
 								\
 		/* not enough memory available */		\
-		if (storage_need == GA_STORAGE_DONTCARE) {	\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
 			buffer->buf = NULL;			\
 			continue;	/* Try next */		\
 		}	/* if */				\
@@ -252,10 +282,22 @@ if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
 }	/* if */						\
 								\
 								\
-if ( ((storage_need & GA_STORAGE_DONTCARE) && (try == 2))	\
+if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
+	== GA_STORAGE_DONTCARE) && (try == 2))			\
    || (storage_need & GA_STORAGE_SECONDARY) )			\
 {								\
 	/* int fd; */						\
+								\
+	if (storage_need == GA_STORAGE_NOSECONDARY) {		\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
+			continue;				\
+		} else {					\
+			rc = GALLOC_EFAILED;			\
+			goto error;				\
+		}	/* if */				\
+	}	/* if */					\
 								\
 	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
 			DEBUG_INFO);				\
@@ -359,6 +401,7 @@ buffer_err:
 
 
 
+
 	case (GA_RT_BUFFER_SWATCH & GA_RT_SUBTYPE_MASK):
 
 		if (storage_need & GA_STORAGE_RAM) goto swatch_buffer_err;
@@ -434,9 +477,21 @@ if (storage_need != GA_STORAGE_DONTCARE) try = 2;		\
 								\
 for (; try <= 2; try++) {					\
 								\
-if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
+if (  (((storage_need & GA_STORAGE_STORAGE_MASK)		\
+	== GA_STORAGE_DONTCARE) && (try == 0))			\
    || (storage_need & GA_STORAGE_VRAM) )			\
 {								\
+	if (storage_need == GA_STORAGE_NOVRAM) {		\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
+			continue;				\
+		} else {					\
+			rc = GALLOC_EFAILED;			\
+			goto error;				\
+		}	/* if */				\
+	}	/* if */					\
+								\
 	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
 			DEBUG_INFO);				\
 	dbnum = ggiDBGetNumBuffers(vis);			\
@@ -444,7 +499,9 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 		GALLOCDPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
 			DEBUG_INFO);				\
 		/* no directbuffer available */			\
-		if (storage_need == GA_STORAGE_DONTCARE) {	\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
 			continue;	/* Try next */		\
 		}	/* if */				\
 								\
@@ -461,7 +518,9 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 	if (rc < GALLOC_OK) {					\
 		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
 			DEBUG_INFO);				\
-		if (storage_need == GA_STORAGE_DONTCARE) {	\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
 			continue;	/* Try next */		\
 		}	/* if */				\
 								\
@@ -475,9 +534,21 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 }	/* if */						\
 								\
 								\
-if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
+if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
+	== GA_STORAGE_DONTCARE) && (try == 1))			\
    || (storage_need & GA_STORAGE_VIRT) )			\
 {								\
+	if (storage_need == GA_STORAGE_VIRT) {			\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
+			continue;				\
+		} else {					\
+			rc = GALLOC_EFAILED;			\
+			goto error;				\
+		}	/* if */				\
+	}	/* if */					\
+								\
 	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%i\n",	\
 		DEBUG_INFO, linear_size[0], GT_ByPP(depth[0]));	\
 	buffer->buf = malloc(linear_size[0] * GT_ByPP(depth[0]));	\
@@ -486,7 +557,9 @@ if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
 			DEBUG_INFO);				\
 								\
 		/* not enough memory available */		\
-		if (storage_need == GA_STORAGE_DONTCARE) {	\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
 			buffer->buf = NULL;			\
 			continue;	/* Try next */		\
 		}	/* if */				\
@@ -505,10 +578,22 @@ if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
 }	/* if */						\
 								\
 								\
-if ( ((storage_need & GA_STORAGE_DONTCARE) && (try == 2))	\
+if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
+	== GA_STORAGE_DONTCARE) && (try == 2))			\
    || (storage_need & GA_STORAGE_SECONDARY) )			\
 {								\
 	/* int fd; */						\
+								\
+	if (storage_need == GA_STORAGE_NOSECONDARY) {		\
+		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
+			== GA_STORAGE_DONTCARE)			\
+		{						\
+			continue;				\
+		} else {					\
+			rc = GALLOC_EFAILED;			\
+			goto error;				\
+		}	/* if */				\
+	}	/* if */					\
 								\
 	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
 			DEBUG_INFO);				\
@@ -591,7 +676,7 @@ if (linear_size[0] != maxdepth) {				\
 
 		GA_CHECK_CAP_1D(handle, cap,
 				GA_CHECK_CAP_AUTO, GA_CHECK_BUFFER,
-				rc, buffer_exit, buffer_err);
+				rc, swatch_buffer_exit, swatch_buffer_err);
 
 #undef GA_CHECK_BUFFER
 #undef GA_CHECK_CAP_AUTO

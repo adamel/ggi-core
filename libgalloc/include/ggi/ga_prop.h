@@ -283,7 +283,7 @@ extern char ***ggiGArtsubstrings;
 enum ggiGA_storage_type {
 
 	/* Bits that are used to talk to Galloc */
-	GA_STORAGE_REQUEST_MASK =	0x0000007F,
+	GA_STORAGE_REQUEST_MASK =	0x00001F7F,
 
 	/* Bits Galloc uses to talk back to caller. */
 	GA_STORAGE_RESPONSE_MASK =	0xFFFFFFFF,
@@ -318,7 +318,27 @@ enum ggiGA_storage_type {
 	 * so it has at least one, but that's it!
 	 */
 	GA_STORAGE_READONLY =		0x00000040,
+
+
+	/* Don't store resource on disk */
+	GA_STORAGE_NODISK =		0x00000100,
+
+	/* Don't store resource anywhere else in the world */
+	GA_STORAGE_NONETWORK =		0x00000200,
+
+	/* Don't store resource on any slow device */
+	GA_STORAGE_NOSECONDARY = (GA_STORAGE_NODISK | GA_STORAGE_NONETWORK),
+
+	/* Don't store resource in virtual ram */
+	GA_STORAGE_NOVIRT =		0x00000400,
+
+	/* Don't store resource in physical ram */
+	GA_STORAGE_NORAM =		0x00000800,
+
+	/* Don't store resource onboard */
+	GA_STORAGE_NOVRAM =		0x00001000,
 };
+
 
 enum ggiGA_storage_share {
 	GA_SHARE_REQUEST_MASK	= 0x0000000F,

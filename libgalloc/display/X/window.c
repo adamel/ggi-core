@@ -56,15 +56,13 @@ int check_window(ggi_visual_t vis,
 		/* Oops! Don't know, what to do here. So fail!
 		 */
 		rc = GALLOC_ESPECIFY;
-		handle->res_state |= GA_STATE_FAILED;
-		break;
+		goto err0;
 
 	case (GA_RT_WINDOW_YUV & GA_RT_SUBTYPE_MASK):
 
 		/* not implemented yet */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
-		break;
+		goto err0;
 
 	case (GA_RT_WINDOW_MM & GA_RT_SUBTYPE_MASK):
 		{
@@ -88,13 +86,18 @@ int check_window(ggi_visual_t vis,
 
 		LIB_ASSERT(window != NULL);
 
+		if (storage_need & GA_STORAGE_NOVIRT) {
+			rc = GALLOC_EFAILED;
+			goto win_mm_err;
+		}	/* if */
+
 
 		if ( !(storage_need & GA_STORAGE_VIRT)
 		   && (storage_need & ~GA_STORAGE_DONTCARE)
 			!= GA_STORAGE_DONTCARE)
 		{
 			rc = GALLOC_EFAILED;
-			goto err0;
+			goto win_mm_err;
 		}	/* if */
 
 
@@ -127,7 +130,7 @@ int check_window(ggi_visual_t vis,
 		if (!subvis) {
 			rc = GALLOC_EUNAVAILABLE;
 			handle->res_state = GA_STATE_FAILED;
-			goto err0;
+			goto win_mm_err;
 		}	/* if */
 
 
@@ -193,7 +196,7 @@ if (rc != GGI_OK) {					\
 
 			GA_CHECK_WINDOW_MM(win_mm_exit, win_mm_err);
 			if (rc < GALLOC_OK) goto win_mm_err;
-			goto exit;
+			goto win_mm_exit;
 		}	/* if */
 
 		/* Check CAP props */
