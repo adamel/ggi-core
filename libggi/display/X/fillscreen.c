@@ -54,9 +54,10 @@ int GGI_X_fillscreen_slave(ggi_visual *vis) {
 int GGI_X_fillscreen_slave_draw(ggi_visual *vis)
 {
 	ggi_x_priv *priv;
-	priv = GGIX_PRIV(vis);
 	XGCValues gcValue;
 	GC gc;
+
+	priv = GGIX_PRIV(vis);
 
 	DPRINT("X_fillscreen_slave_draw enter!\n");
 
