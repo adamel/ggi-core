@@ -507,15 +507,16 @@ int main(int argc, char **argv)
 
 			if (ev.any.type == evKeyPress) {
 				switch (ev.key.sym) {
-					case GIIUC_Escape:
-					case 'q': case 'Q':
-					case 'x': case 'X':
-						done=1;
-						break;
-					case 's': case 'S':
-						async = !async;
-						ggiSetFlags(vis, async ? GGIFLAG_ASYNC : 0);
-						break;
+				case GIIUC_Escape:
+				case 'q': case 'Q':
+				case 'x': case 'X':
+					done=1;
+					break;
+				case 's': case 'S':
+					async = !async;
+					ggiSetFlags(vis,
+						async ? GGIFLAG_ASYNC : 0);
+					break;
 				}
 			}
 
