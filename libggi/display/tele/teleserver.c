@@ -494,7 +494,7 @@ static void perf_GETBOX(TeleUser *u, TeleEvent *ev)
 	}	/* if */
 
 	if ((d->width * d->height * d->bpp) >
-	    ((ev->size - ev->rawstart) * sizeof(long)))
+	    ((ev->size - ev->rawstart) * (signed)sizeof(long)))
 	{
 		fprintf(stderr, "teleserver: NOT ENOUGH ROOM FOR GETBOX.\n");
 		return;
