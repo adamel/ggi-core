@@ -250,11 +250,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			priv->buffer.plan.next_plane = strtoul(idx, &idx, 10);
 			if (*idx != ',') {
 				priv->buffer.plan.next_line = 0;
-				goto skiprest;
+			} 
+			else {
+				idx++;
+				priv->buffer.plan.next_line = 
+				  strtoul(idx, &idx, 10);
 			}
-			idx++;
-			priv->buffer.plan.next_line = strtoul(idx, &idx, 10);
-		skiprest:
 		}
 		else { 
 			if (*idx != '\0') 
