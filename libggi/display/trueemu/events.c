@@ -149,49 +149,29 @@ ggi_event_mask GGI_trueemu_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 		ggi_event_mask par_mask;
 
-		struct timeval before, after;
-		
+		par_mask = ggiEventPoll(th->parent,
+					mask | emKeyPress | emExpose, t);
 
-		if (t) gettimeofday(&before, NULL);
-
-		par_mask = ggiEventPoll(th->parent, emAll, t);
-
-		if (par_mask == 0) {
-			/* parent must have timed out */
-			return 0;
-		}
-
-		/* update timeout */
-
-		if (t) {
-			gettimeofday(&after, NULL);
-
-			t->tv_sec  += (after.tv_sec  - before.tv_sec);
-			t->tv_usec += (after.tv_usec - before.tv_usec);
-
-			if (t->tv_usec < 0) {
-				t->tv_sec--;
-				t->tv_usec += 1000000;
-			}
-			if (t->tv_usec >= 1000000) {
-				t->tv_sec++;
-				t->tv_usec -= 1000000;
-			}
-
-			DPRINT("timeout->(%d,%d)\n", t->tv_sec, t->tv_usec);
-		}
-		
 		/* handle event */
 
-		ggiEventRead(th->parent, &ev, emAll);
-
-		if (handle_special_events(vis, &ev)) {
-			continue;
+		if (par_mask) {
+			ggiEventRead(th->parent, &ev,
+				     mask | emKeyPress | emExpose);
+			if (!handle_special_events(vis, &ev)) {
+				_ggiEvQueueAdd(vis, &ev);
+			}
+			if (!(par_mask & mask) 
+			    && (t->tv_sec < 0
+				|| (t->tv_usec <= 0 && t->tv_sec == 0))) {
+				/* timeout */
+				return 0;
+			}
+		} else {
+			/* timeout */
+			return 0;
 		}
-
-		_ggiEvQueueAdd(vis, &ev);
 	}
-
+	
 	return evmask;
 }
 

@@ -88,23 +88,26 @@ ggi_event_mask GGI_palemu_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 		ggi_event_mask par_mask;
 
+		par_mask = ggiEventPoll(ph->parent, mask | emKeyPress | emExpose, t);
 
-		/* !!!! FIXME: doesn't decrement timeout */
+		/* handle event */
 
-		par_mask = ggiEventPoll(ph->parent, emAll, t);
-
-		if (par_mask == 0) {
-			/* parent must have timed out */
+		if (par_mask) {
+			ggiEventRead(ph->parent, &ev,
+				     mask | emKeyPress | emExpose);
+			if (!handle_special_events(vis, &ev)) {
+				_ggiEvQueueAdd(vis, &ev);
+			}
+			if (!(par_mask & mask) 
+			    && (t->tv_sec < 0
+				|| (t->tv_usec <= 0 && t->tv_sec == 0))) {
+				/* timeout */
+				return 0;
+			}
+		} else {
+			/* timeout */
 			return 0;
 		}
-
-		ggiEventRead(ph->parent, &ev, emAll);
-
-		if (handle_special_events(vis, &ev)) {
-			continue;
-		}
-
-		_ggiEvQueueAdd(vis, &ev);
 	}
 
 	return evmask;
