@@ -85,17 +85,17 @@ int GGI_X_flush(ggi_visual *vis, int tryflag)
 		ggLock(xhook->XLibLock);
 	}
 
-	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
+	if (xhook->cmap && xhook->cmap_first < xhook->cmap_last) {
 		int x;
 		XColor xcol;
 	       	for(x=xhook->cmap_first;x<xhook->cmap_last;x++)
        		{
-       			xcol.red  =vis->palette[x].r;
-	       		xcol.green=vis->palette[x].g;
-       			xcol.blue =vis->palette[x].b;
-       			xcol.pixel=x;
-	       		xcol.flags= DoRed | DoGreen | DoBlue ;
-       			XStoreColor(xhook->display, xhook->cmap,&xcol);
+       			xcol.red   = vis->palette[x].r;
+	       		xcol.green = vis->palette[x].g;
+       			xcol.blue  = vis->palette[x].b;
+       			xcol.pixel = x;
+	       		xcol.flags = DoRed | DoGreen | DoBlue;
+       			XStoreColor(xhook->display, xhook->cmap, &xcol);
 	       	}
 		xhook->cmap_first=256;
 		xhook->cmap_last=0;
@@ -148,14 +148,14 @@ int GGI_X_flush(ggi_visual *vis, int tryflag)
 
 #ifdef HAVE_SHM
 /* Hack to fall back when shm is not working. */
-static ggi_visual *curvis = NULL;
+static int	shmerror;
+static int	(*oldshmerrorhandler)(Display *, XErrorEvent *);
 
 static int shmerrorhandler (Display * disp, XErrorEvent * event)
 {
-	if (event->error_code == BadAccess)
-		XLIB_PRIV(curvis)->shmerror = 1;
-	else
-		XLIB_PRIV(curvis)->oldshmerrorhandler(disp, event);
+	if (event->error_code == BadAccess) shmerror = 1;
+	else oldshmerrorhandler(disp, event);
+
 	return 0;
 }
 #endif

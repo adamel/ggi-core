@@ -54,12 +54,12 @@ int GGI_Xlib_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 }
 
 /* Hack to fall back when shm is not working. */
-static int	geterror = -1;
+static int	geterror;
 
 static int errorhandler (Display * disp, XErrorEvent * event)
 {
-	if (event->error_code == BadMatch)
-		geterror = 1;
+	if (event->error_code == BadMatch) geterror = 1;
+
 	return 0;
 }
 
@@ -71,10 +71,8 @@ int GGI_Xlib_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	
 	XLIB_DOSYNC(vis);
 
-	/* FIXME: This is a nasty hack to do global locking */
-	while (geterror != -1) {
-		ggUSleep(10000);
-	}
+	ggLock(_ggi_global_lock);
+
 	geterror = 0;
 	olderrorhandler = XSetErrorHandler(errorhandler);
 	/* This will cause a BadMatch error when the window is
@@ -89,7 +87,7 @@ int GGI_Xlib_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	} else {
 		ret = -1;
 	}
-	geterror = -1;
+	ggUnlock(_ggi_global_lock);
 
 	return ret;
 }

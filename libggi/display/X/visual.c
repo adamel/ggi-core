@@ -56,7 +56,7 @@ void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *priv) {
 		}
 
 #ifdef HAVE_SHM
-		if (priv->shminfo[i].shmid != -1) {	
+		if (priv->shminfo[i].shmid != -1) {
 			XShmDetach(priv->display, &(priv->shminfo[i]));
 			DPRINT_MISC("_GGI_X_freedbs: XShmDetach(%p, %d)\n",
 			       priv->display, priv->shminfo[i]);
@@ -102,11 +102,29 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv = _ggi_malloc(sizeof(struct Xhooks));
 
 	priv->display = disp;
-	priv->window = RootWindow(priv->display, priv->screen);
+	priv->window = DefaultRootWindow(disp);
 	priv->ximage = NULL;
 	priv->cmap = 0;
 	priv->gc = 0;
 	priv->XLibLock = lock;
+
+	priv->screen = DefaultScreen(priv->display);
+	DPRINT_MISC("X: has screen %d\n", priv->screen);
+
+	/* Get size of root window */
+	{
+		Window dummywin;
+		int dummy;
+		unsigned int w, h, udummy;
+
+		XGetGeometry(disp, DefaultRootWindow(disp), &dummywin,
+			     &dummy, &dummy, &w, &h,
+			     &udummy, &udummy);
+		if (w > 640) w = 640;
+		if (h > 480) h = 480;
+		priv->defsize.x = w;
+		priv->defsize.y = h;
+	}
 
 	if (x_options[0].result[0] != 'n') {
 		priv->wintype = GGIX_ROOT;
@@ -118,9 +136,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	} else {
 		priv->wintype = GGIX_NORMAL;
 	}
-
-	priv->screen = DefaultScreen(priv->display);
-	DPRINT_MISC("X: has screen %d\n", priv->screen);
 
 	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 

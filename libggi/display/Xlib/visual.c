@@ -76,6 +76,24 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv->wintype = GGIX_NORMAL;
 	priv->XLibLock = lock;
 
+	priv->screen = DefaultScreen(priv->display);
+	DPRINT_MISC("X: has screen %d\n", priv->screen);
+
+	/* Get size of root window */
+	{
+		Window dummywin;
+		int dummy;
+		unsigned int w, h, udummy;
+
+		XGetGeometry(disp, DefaultRootWindow(disp), &dummywin,
+			     &dummy, &dummy, &w, &h,
+			     &udummy, &udummy);
+		if (w > 640) w = 640;
+		if (h > 480) h = 480;
+		priv->defsize.x = w;
+		priv->defsize.y = h;
+	}
+
 	if (x_options[0].result[0] != 'n') {
 		priv->wintype = GGIX_ROOT;
 		DPRINT_MISC("X: using root window\n");
@@ -86,9 +104,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	} else {
 		priv->wintype = GGIX_NORMAL;
 	}
-
-	priv->screen = DefaultScreen(priv->display);
-	DPRINT_MISC("X: has screen %d\n", priv->screen);
 
 	LIBGGI_PRIVATE(vis) = priv;
 
