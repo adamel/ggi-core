@@ -423,6 +423,7 @@ if test "x$build_fbdev_target" = "xno"; then
   AC_MSG_RESULT(no)
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS fbdev"
+  DEFAULTSUBDIRS="$DEFAULTSUBDIRS fbdev"
   build_fbdev_target="yes"
   AC_MSG_RESULT(yes)
 fi
