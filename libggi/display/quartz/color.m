@@ -55,8 +55,6 @@ int GGI_quartz_setpalvec(ggi_visual *vis,int start,int len,const ggi_color *colo
 
 	fprintf(stderr, "setpalvec (2)\n");
 
-	if (colormap == NULL) return GGI_EARGINVAL;
-
 	if (start+len > priv->ncols || start < 0)
 		return GGI_ENOSPACE;
 

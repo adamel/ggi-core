@@ -126,9 +126,6 @@ GGI_vgl_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *colormap
 	int maxlen = 1 << GT_DEPTH(LIBGGI_GT(vis));
 	int i;
 
-	APP_ASSERT(colormap != NULL,
-			 "ggiSetPalette() called with NULL colormap!");
-
 	if (start == GGI_PALETTE_DONTCARE) start = 0;
 
 	if (maxlen > 256) {

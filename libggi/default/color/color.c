@@ -45,8 +45,7 @@ int GGI_color_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *co
 {
 		if (start == GGI_PALETTE_DONTCARE) start = 0;
 		
-		if ((colmap == NULL)
-		   || (start < 0)
+		if (  (start < 0)
 		   || (start+len > COLOR_PALPRIV(vis)->numcols)) 
 		{
 			return GGI_ENOSPACE;
