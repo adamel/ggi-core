@@ -40,7 +40,7 @@ int GGIdlinit(ggi_visual *vis, const char *version, void *argptr)
 		if (idx < 0) {
 			return GGI_DL_ERROR;
 		}
-		
+		_ggi_genkgi_prividx = idx;
 	}
 	
 	priv = _ggi_malloc(sizeof(struct genkgi_priv));
@@ -61,7 +61,6 @@ int GGIdlinit(ggi_visual *vis, const char *version, void *argptr)
 	}
 	
 	LIBGGI_GC(vis) = priv->mapped_gc;
-	_ggi_genkgi_prividx = idx;
 	refcount++;
 	
 	priv->drawline = vis->opdraw->drawline;
