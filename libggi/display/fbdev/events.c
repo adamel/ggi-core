@@ -119,7 +119,7 @@ int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 }
 
 
-/* !!! temporary -- FIXME */
+/* !!! temporary */
 
 int GGIevqueueadd(ggi_visual *vis, ggi_event *ev)
 {

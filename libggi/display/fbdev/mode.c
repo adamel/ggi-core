@@ -127,7 +127,7 @@ static int do_setmode(ggi_visual *vis)
 	vis->opcolor->setpalvec  = GGIsetpalvec;
 	vis->opcolor->getpalvec  = GGIgetpalvec;
 
-	/* !!! This is a hack */
+	/* !!! This is a temporary hack */
 	if (LIBGGI_MODE(vis)->graphtype != GT_TEXT16) {
 		vis->opcolor->mapcolor   = GGImapcolor;
 		vis->opcolor->unmappixel = GGIunmappixel;
@@ -147,7 +147,16 @@ int fbdev_framebuf_open(ggi_visual *vis)
 
 	if (ff->fb_fd < 0) {
 		fprintf(stderr, "display-fbdev: Couldn't open "
-			"framebuffer device: %s\n", ff->devfilename);
+			"framebuffer device %s: %s\n", ff->devfilename,
+			strerror(errno));
+		return -1;
+	}
+
+	if ((ioctl(ff->fb_fd, FBIOGET_FSCREENINFO, &ff->orig_fix) < 0) ||
+	    (ioctl(ff->fb_fd, FBIOGET_VSCREENINFO, &ff->orig_var) < 0)) {
+		perror("display-fbdev: GET_SCREENINFO");
+		close(ff->fb_fd);
+		ff->fb_fd = -1;
 		return -1;
 	}
 
@@ -201,14 +210,16 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	
 	/* setup VT, framebuffer, and mmapping */
 
+	if (fbdev_framebuf_open(vis) != 0) {
+		return -1;
+	}
+
 	ff->kbd_fd = vtswitch_open(vis); if (ff->kbd_fd < 0) {
+		fbdev_framebuf_close(vis);
 		return ff->kbd_fd;
 	}
 
-	if (fbdev_framebuf_open(vis) != 0) {
-		vtswitch_close(vis);
-		return -1;
-	}
+	fbdev_save_palette(vis);
 
 	if (do_setmode(vis) != 0) {
 		fbdev_framebuf_close(vis);
@@ -233,11 +244,6 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	struct fb_fix_screeninfo fb_fix;
-	struct fb_var_screeninfo fb_var;
-
-	int already_open=0;
-
 
 	if ((vis == NULL) || (mode == NULL)) {
 		DPRINT("display-fbdev: vis/mode == NULL\n");
@@ -248,41 +254,24 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		mode->visible.x, mode->visible.y,
 		mode->virt.x, mode->virt.y, mode->graphtype);
 
-
-	/* Read information about framebuffer */
-
-	if (ff->fb_fd >= 0) {
-		already_open = 1;
-	}
-
-	if (! already_open && (fbdev_framebuf_open(vis) < 0)) {
-		return -1;
-	}
-
-	if (ioctl(ff->fb_fd, FBIOGET_FSCREENINFO, &fb_fix) < 0) {
-		perror("display-fbdev: FSCREENINFO");
-		return -1;
-	}
-
-	if (ioctl(ff->fb_fd, FBIOGET_VSCREENINFO, &fb_var) < 0) {
-		perror("display-fbdev: VSCREENINFO");
-		return -1;
-	}
-
-	if (! already_open) {
+	
+	/* Read framebuffer info */
+	
+	if (ff->fb_fd < 0) {
+		fbdev_framebuf_open(vis);
 		fbdev_framebuf_close(vis);
 	}
-
 	
+
 	/* Handle GGI_AUTO */
 
 	if (mode->graphtype == GGI_AUTO)
 
-	switch (fb_fix.type) {
+	switch (ff->orig_fix.type) {
 
 		case FB_TYPE_PACKED_PIXELS:
 
-		switch (fb_var.bits_per_pixel) {
+		switch (ff->orig_var.bits_per_pixel) {
 			case  1: mode->graphtype = GT_1BIT;  break;
 			case  4: mode->graphtype = GT_4BIT;  break;
 			case  8: mode->graphtype = GT_8BIT;  break;
@@ -293,7 +282,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 			default:
 				fprintf(stderr, "display-fbdev: fb "
 					"type (bpp=%d) not supported.\n",
-					fb_var.bits_per_pixel);
+					ff->orig_var.bits_per_pixel);
 				return -1;
 		}
 		break;
@@ -305,14 +294,14 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 #endif
 		default:
 			fprintf(stderr, "display-fbdev: fb type (type=%d) "
-				"not supported.\n", fb_fix.type);
+				"not supported.\n", ff->orig_fix.type);
 			return -1;
 	}
 
 	if ((mode->visible.x == GGI_AUTO) &&
 	    (mode->virt.x    == GGI_AUTO)) {
 
-	    mode->visible.x = mode->virt.x = fb_var.xres;
+	    mode->visible.x = mode->virt.x = ff->orig_var.xres;
 	    
 	} else if (mode->virt.x == GGI_AUTO) {
 
@@ -327,7 +316,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	if ((mode->visible.y == GGI_AUTO) &&
 	    (mode->virt.y == GGI_AUTO)) {
 
-	    mode->visible.y = mode->virt.y = fb_var.yres;
+	    mode->visible.y = mode->virt.y = ff->orig_var.yres;
 	    
 	} else if (mode->virt.y == GGI_AUTO) {
 
@@ -376,8 +365,6 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
 	if ((vis == NULL) || (mode == NULL)) {
 		DPRINT("display-fbdev: vis/mode == NULL\n");
 		return -1;

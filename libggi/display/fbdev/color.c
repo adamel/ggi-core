@@ -36,6 +36,62 @@
 #include "fbdev.h"
 
 
+void fbdev_save_palette(ggi_visual *vis)
+{
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+
+	struct fb_cmap cmap;
+
+	if ((ff->orig_var.bits_per_pixel < 1) || 
+	    (ff->orig_var.bits_per_pixel > 8)) {
+		return;
+	}
+
+	cmap.start  = 0;
+	cmap.len    = 1 << ff->orig_var.bits_per_pixel;
+	cmap.red    = ff->orig_reds;
+	cmap.green  = ff->orig_greens;
+	cmap.blue   = ff->orig_blues;
+	cmap.transp = NULL;
+
+	if (ioctl(ff->fb_fd, FBIOGETCMAP, &cmap) < 0) {
+		DPRINT("display-fbdev: GETCMAP failed.\n");
+		return;
+	}
+
+	DPRINT("display-fbdev: Saved palette (len=%d).\n", cmap.len);
+}
+
+void fbdev_restore_palette(ggi_visual *vis)
+{
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+
+	struct fb_cmap cmap;
+
+	if ((ff->orig_var.bits_per_pixel < 1) || 
+	    (ff->orig_var.bits_per_pixel > 8)) {
+		return;
+	}
+
+	cmap.start  = 0;
+	cmap.len    = 1 << ff->orig_var.bits_per_pixel;
+	cmap.red    = ff->orig_reds;
+	cmap.green  = ff->orig_greens;
+	cmap.blue   = ff->orig_blues;
+	cmap.transp = NULL;
+
+	if (ioctl(ff->fb_fd, FBIOPUTCMAP, &cmap) < 0) {
+		DPRINT("display-fbdev: PUTCMAP failed.\n");
+		return;
+	}
+
+	DPRINT("display-fbdev: Restored palette (len=%d).\n", cmap.len);
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
 int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
@@ -49,11 +105,11 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		return -1;
 	}
 
-	cmap.start = start;
-	cmap.len   = len;
-	cmap.red   = & ff->reds[start];
-	cmap.green = & ff->greens[start];
-	cmap.blue  = & ff->blues[start];
+	cmap.start  = start;
+	cmap.len    = len;
+	cmap.red    = & ff->reds[start];
+	cmap.green  = & ff->greens[start];
+	cmap.blue   = & ff->blues[start];
 	cmap.transp = NULL;
 
 	for (; len > 0; start++, colormap++, len--) {
@@ -94,7 +150,7 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 }
 
 /* Do closest-match-mapping.
- * This little fishie uses the actual distance.
+ * This uses the sum of the squares for distance checking.
  */
 
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)

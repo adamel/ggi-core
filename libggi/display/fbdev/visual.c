@@ -136,6 +136,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	}
 
 	if (ff->fb_fd >= 0) {
+		fbdev_restore_palette(vis);
 		fbdev_framebuf_close(vis);
 	}
 
@@ -164,7 +165,7 @@ int GGIdlcleanup(ggi_visual *vis)
 int GGIflush(ggi_visual *vis)
 {
 	/* !!! Call GGIpollevent here.  This is so that stupid
-	 * applications (or maybe very slow ones) that don't call
+	 * applications (or maybe very slow ones :) that don't call
 	 * GGIpollevent very often (but *do* call ggiFlush) don't
 	 * prevent console switching.
 	 */

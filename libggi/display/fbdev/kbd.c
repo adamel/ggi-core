@@ -40,6 +40,27 @@ static int kbd_fd = -1;
 static int kbd_mode;
 static struct termios kbd_termios;
 
+static keydown_buf[256];
+
+
+static int translate_shift(int shift)
+{
+	return shift;
+}
+
+static int translate_sym(int sym, int shift)
+{
+	return sym ^ 0xF000;   /* undo some Linux braindamage */
+}
+
+static int translate_label(int sym, int shift)
+{
+	return sym ^ 0xF000;   /* undo some Linux braindamage */
+}
+
+
+/* ---------------------------------------------------------------------- */
+
 
 void fbdev_init_keyboard(ggi_visual *vis, int fd)
 {
@@ -48,8 +69,8 @@ void fbdev_init_keyboard(ggi_visual *vis, int fd)
 	kbd_fd = fd;
 
 	/* Put tty into "straight through" mode.  Note that the keyboard
-	 * file-descriptor 'kbd_fd' has already been opened for us
-	 * (by mode.c).
+	 * file-descriptor 'kbd_fd' has already been opened for us by
+	 * mode.c.
 	 */
 
 	tcgetattr(kbd_fd, &kbd_termios);
@@ -76,6 +97,8 @@ void fbdev_init_keyboard(ggi_visual *vis, int fd)
 
 	ioctl(kbd_fd, KDSKBMODE, K_MEDIUMRAW);
 	
+	memset(keydown_buf, 0, sizeof(keydown_buf));
+
 	DPRINT("display-fbdev: kbd init OK.\n");
 }
 
@@ -99,6 +122,8 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 
 	unsigned char buf[32];
 
+	int code, shift;
+
 
 	/* first get the keycode */
 
@@ -107,18 +132,26 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 		return;
 	}
 
-	kbd_event.key.code = buf[0];
+	code = buf[0];
 
-	if (kbd_event.key.code & 0x80) {
+	if (code & 0x80) {
+		code &= 0x7f;
 		kbd_event.key.type = evKeyRelease;
-		kbd_event.key.code &= 0x7f;
-	} else {
+		keydown_buf[code] = 0;
+
+	} else if (keydown_buf[code] == 0) {
 		kbd_event.key.type = evKeyPress;
+		keydown_buf[code] = 1;
+
+	} else {
+		kbd_event.key.type = evKeyRepeat;
 	}
+
+	kbd_event.key.code = code;
 	
 	
-	/* Get the kernel's shift state.  This is easier than keeping
-	 * track of it ourselves.
+	/* Get the kernel's shift state.  This way is easier than
+	 * keeping track of it ourselves.
 	 */
 
 	buf[0] = 6;
@@ -128,14 +161,17 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 		entry.kb_table = 0;
 	}
 
-	kbd_event.key.effect = kbd_event.key.normal = buf[0];
+	shift = buf[0];
+
+	kbd_event.key.effect = translate_shift(shift);
+	kbd_event.key.normal = kbd_event.key.effect;
 	kbd_event.key.locked = kbd_event.key.sticky = 0;
 	
 
 	/* look up the keysym in the kernel's table */
 
-	entry.kb_table = kbd_event.key.effect;
-	entry.kb_index = kbd_event.key.code;
+	entry.kb_table = shift;
+	entry.kb_index = code;
 	
 	if (ioctl(kbd_fd, KDGKBENT, &entry) < 0) {
 		DPRINT("display-fbdev: ioctl(KDGKBENT) failed.\n");
@@ -147,9 +183,28 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 			return;
 	}
 
-	kbd_event.key.sym = 0xF000 ^ entry.kb_value;  /* ick !!! */
+	kbd_event.key.sym = translate_sym(entry.kb_value, shift);
 
-	DPRINT("KEYBOARD 0x%04x\n", kbd_event.key.sym);
+
+	/* Now look up the keysym without modifiers which will give us
+	 * the key label (more or less).
+	 */
+
+	entry.kb_table = 0;
+	entry.kb_index = code;
+	
+	if (ioctl(kbd_fd, KDGKBENT, &entry) < 0) {
+		DPRINT("display-fbdev: ioctl(KDGKBENT) failed.\n");
+		return;
+	}
+
+	kbd_event.key.label = translate_label(entry.kb_value, shift);
+
+
+	DPRINT("KEY%s code=0x%02x shift=0x%02x sym=0x%04x label=0x%04x\n",
+		(kbd_event.key.type == evKeyRelease) ? "UP" : "DOWN",
+		kbd_event.key.code, kbd_event.key.effect, 
+		kbd_event.key.sym,  kbd_event.key.label);
 
 
 	/* Check for console switch.  Unfortunately, the kernel doesn't

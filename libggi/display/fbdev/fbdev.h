@@ -60,12 +60,21 @@ typedef struct fbdev_hook
 
 	void *fb_ptr;
 
+	char *devfilename;
+	char *mousetypename;
+	
+	struct fb_var_screeninfo var;
+
+	struct fb_var_screeninfo orig_var;
+	struct fb_fix_screeninfo orig_fix;
+
 	uint16 reds[256];
 	uint16 greens[256];
 	uint16 blues[256];
 	
-	char *devfilename;
-	char *mousetypename;
+	uint16 orig_reds[256];
+	uint16 orig_greens[256];
+	uint16 orig_blues[256];
 	
 } fbdev_hook;
 
@@ -86,6 +95,9 @@ extern void fbdev_exit_mouse(ggi_visual *vis);
 
 extern void fbdev_handle_kbd_data(ggi_visual *vis);
 extern void fbdev_handle_mouse_data(ggi_visual *vis);
+
+extern void fbdev_save_palette(ggi_visual *vis);
+extern void fbdev_restore_palette(ggi_visual *vis);
 
 
 #endif  /* _DISPLAY_DEVFB_H */

@@ -39,13 +39,11 @@
 #include "debug.h"
 
 
-static int our_vt  = -1;
-static int last_vt = -1;
-
-static int vt_fd = -1;   /* same as kbd_fd used elsewhere */
+static int our_vt = -1;
+static int vt_fd = -1;   /* same as kbd_fd which is used elsewhere */
 
 
-/* Variables for the signal handlers of the horrible VT_PROCESS thingy
+/* Variables for the signal handlers of the horrible VT_PROCESS beasty
  */
 
 static volatile int __vt_back;
@@ -75,13 +73,7 @@ static void release_vt_handler(int n)
 
 	DPRINT("release_vt_handler START\n");
 
-	/* Lock the console while we reset the graphics hardware */
-
-/* !!!	ioctl(vt_fd, VT_LOCKSWITCH);  */
-	{
-		handle_switched_away(__vt_vis);
-	}
-/* !!!	ioctl(vt_fd, VT_UNLOCKSWITCH);  */
+	handle_switched_away(__vt_vis);
 
 	/* now release the VT */
 
@@ -112,15 +104,7 @@ static void acquire_vt_handler(int n)
 
 	ioctl(vt_fd, VT_RELDISP, VT_ACKACQ);
 
-	/* Lock the console while we restore the graphic hardware to
-	 * what we had before the console switch.
-	 */
-
-/* !!!	ioctl(vt_fd, VT_LOCKSWITCH);   */
-	{
-		handle_switched_back(__vt_vis);
-	}
-/* !!!	ioctl(vt_fd, VT_UNLOCKSWITCH);   */
+	handle_switched_back(__vt_vis);
 
 	__vt_back=1;
 
@@ -148,11 +132,13 @@ int vtswitch_open(ggi_visual *vis)
 		return -1;
 	}
 
+#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
 	if (ioctl(qry_fd, VT_OPENQRY, &our_vt) != 0) {
 		perror("display-fbdev: VT_OPENQRY failed");
 		close(qry_fd);
 		return -1;
 	}
+#endif
 	
 	if (ioctl(qry_fd, VT_GETSTATE, &qry_stat) != 0) {
 		perror("display-fbdev: VT_GETSTATE failed");
@@ -160,12 +146,12 @@ int vtswitch_open(ggi_visual *vis)
 		return -1;
 	}
 	
-	last_vt = qry_stat.v_active;
+	our_vt = qry_stat.v_active;
 
 	close(qry_fd);
 
+#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
 	DPRINT("display-fbdev: old VT=%d, new VT=%d\n", last_vt, our_vt);
-	
 
 	/* We jump through a few hoops here so when we open /dev/ttyN,
 	 * it becomes our controlling terminal and we are allowed to
@@ -179,6 +165,7 @@ int vtswitch_open(ggi_visual *vis)
 	if (setsid() < 0) {
 		perror("display-fbdev: setsid failed");
 	}
+#endif
 
 
 	/* open new VT */
@@ -194,6 +181,7 @@ int vtswitch_open(ggi_visual *vis)
 	fprintf(stderr, "display-fbdev: Using VT %d.\n", our_vt);
 	
 	
+#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
 	if ((ioctl(vt_fd, VT_ACTIVATE,   our_vt) < 0) ||
 	    (ioctl(vt_fd, VT_WAITACTIVE, our_vt) < 0)) {
 
@@ -201,6 +189,7 @@ int vtswitch_open(ggi_visual *vis)
 		close(vt_fd);
 		return -1;
 	}
+#endif
 
 	/* Disable normal text on the console */
 
@@ -255,8 +244,10 @@ int vtswitch_close(ggi_visual *vis)
 	signal(SIGUSR1, SIG_DFL);
 	signal(SIGUSR2, SIG_DFL);
 
+#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
 	ioctl(vt_fd, VT_ACTIVATE,   last_vt);
 	ioctl(vt_fd, VT_WAITACTIVE, last_vt);
+#endif
 
 	close(vt_fd);
 		
