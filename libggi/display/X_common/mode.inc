@@ -386,19 +386,11 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 	_GGIbasiccheck(vis, tm, &vinfo);
 	
-	/* Fill in ggi_pixelformat shifts */
+	/* Fill in ggi_pixelformat */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	LIBGGI_PIXFMT(vis)->red_mask   = vinfo.red_mask;
 	LIBGGI_PIXFMT(vis)->green_mask = vinfo.green_mask;
 	LIBGGI_PIXFMT(vis)->blue_mask  = vinfo.blue_mask;
-
-	/* How much to shift _down_ a 32 bit value.*/
-	LIBGGI_PIXFMT(vis)->red_shift 
-		= _ggi_mask2shift(LIBGGI_PIXFMT(vis)->red_mask);
-	LIBGGI_PIXFMT(vis)->green_shift
-		= _ggi_mask2shift(LIBGGI_PIXFMT(vis)->green_mask);
-	LIBGGI_PIXFMT(vis)->blue_shift
-		= _ggi_mask2shift(LIBGGI_PIXFMT(vis)->blue_mask);
 
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size  = GT_SIZE(tm->graphtype);
@@ -411,24 +403,39 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 	}
 
 	LIBGGI_PIXFMT(vis)->stdformat = 0;
-	/* FIXME ! check prerequisites right ! */
-	switch(tm->graphtype)
-	{
-		case GT_CONSTRUCT(8, GT_PALETTE, 8):
-			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_8a8i8;
-			break;
-		case GT_CONSTRUCT(15, GT_TRUECOLOR, 16):
-			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_16a16r5g5b5A1;
-			break;
-		case GT_CONSTRUCT(16, GT_TRUECOLOR, 16):
+	switch (tm->graphtype) {
+	case GT_CONSTRUCT(8, GT_PALETTE, 8):
+		LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_8a8i8;
+		break;
+	case GT_CONSTRUCT(15, GT_TRUECOLOR, 16):
+		if (LIBGGI_PIXFMT(vis)->red_mask   == 0x7c00 &&
+		    LIBGGI_PIXFMT(vis)->green_mask == 0x03e0 &&
+		    LIBGGI_PIXFMT(vis)->blue_mask  == 0x001f) {
 			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_16a16r5g6b5;
-			break;
-		case GT_CONSTRUCT(24, GT_TRUECOLOR, 24):
+		}			
+		LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_16a16r5g5b5A1;
+		break;
+	case GT_CONSTRUCT(16, GT_TRUECOLOR, 16):
+		if (LIBGGI_PIXFMT(vis)->red_mask   == 0xf800 &&
+		    LIBGGI_PIXFMT(vis)->green_mask == 0x07e0 &&
+		    LIBGGI_PIXFMT(vis)->blue_mask  == 0x001f) {
+			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_16a16r5g6b5;
+		}
+		break;
+	case GT_CONSTRUCT(24, GT_TRUECOLOR, 24):
+		if (LIBGGI_PIXFMT(vis)->red_mask   == 0xff0000 &&
+		    LIBGGI_PIXFMT(vis)->green_mask == 0x00ff00 &&
+		    LIBGGI_PIXFMT(vis)->blue_mask  == 0x0000ff) {
 			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_24a8b8g8r8;
-			break;
-		case GT_CONSTRUCT(24, GT_TRUECOLOR, 32):
+		}
+		break;
+	case GT_CONSTRUCT(24, GT_TRUECOLOR, 32):
+		if (LIBGGI_PIXFMT(vis)->red_mask   == 0xff0000 &&
+		    LIBGGI_PIXFMT(vis)->green_mask == 0x00ff00 &&
+		    LIBGGI_PIXFMT(vis)->blue_mask  == 0x0000ff) {
 			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_32a32b8g8r8A8;
-			break;
+		}
+		break;
 	}
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
