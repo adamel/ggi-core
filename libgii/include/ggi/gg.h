@@ -92,19 +92,11 @@ const char *ggMatchConfig(const void *conf, const char *name,
 ******************************************************************************
 */
 
-#ifdef _WIN32
-typedef HMODULE gg_module;
-#else
 typedef void *gg_module;
-#endif
+
+#define GG_MODULE_NULL	NULL
 
 #define GG_MODULE_GLOBAL 1
-
-#ifdef _WIN32
-#define GG_MODULE_NULL NULL /* FIXME ??? */
-#else
-#define GG_MODULE_NULL NULL
-#endif 
 
 /* Dynamicly load file */
 gg_module ggLoadModule(const char *filename, int flags);
