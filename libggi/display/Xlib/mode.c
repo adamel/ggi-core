@@ -3,7 +3,8 @@
 
    Graphics library for GGI. Mode management.
 
-   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
+   Copyright (C) 1997      Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -34,6 +35,8 @@
 
 static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 {
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
+
 	if ((mask & GGI_GCCHANGED_CLIP)) {
 		XRectangle xrect;
 		xrect.x = LIBGGI_GC(vis)->cliptl.x;
@@ -42,47 +45,47 @@ static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 			= LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x;
 		xrect.height 
 			= LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y;
-		XSetClipRectangles(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
+		XSetClipRectangles(priv->x.display, priv->x.gc,
 				   0, 0, &xrect, 1, Unsorted);
-		XSetClipRectangles(XLIB_PRIV(vis)->display, 
-				   XLIB_PRIV(vis)->tempgc,
+		XSetClipRectangles(priv->x.display, 
+				   priv->tempgc,
 				   0, 0, &xrect, 1, Unsorted);
 	}
 	if ((mask & GGI_GCCHANGED_FG)) {
-		XSetForeground(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
+		XSetForeground(priv->x.display, priv->x.gc,
 			       LIBGGI_GC(vis)->fg_color);
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
-		XSetBackground(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
+		XSetBackground(priv->x.display, priv->x.gc,
 			       LIBGGI_GC(vis)->fg_color);
 	}
 }
 
 int GGI_Xlib_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	struct Xhooks *xhook=(struct Xhooks *)LIBGGI_PRIVATE(vis);
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	
-	ggLock(xhook->XLibLock);
+	ggLock(priv->x.xliblock);
 
-	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
+	if (priv->x.cmap && priv->xwin.cmap_first<priv->xwin.cmap_last) {
 		int x;
 		XColor xcol;
-		for(x=xhook->cmap_first;x<xhook->cmap_last;x++)	{
+		for(x=priv->xwin.cmap_first;x<priv->xwin.cmap_last;x++)	{
 			xcol.red  =vis->palette[x].r;
 			xcol.green=vis->palette[x].g;
 			xcol.blue =vis->palette[x].b;
 			xcol.pixel=x;
 			xcol.flags= DoRed | DoGreen | DoBlue ;
-			XStoreColor(xhook->display, xhook->cmap,&xcol);
+			XStoreColor(priv->x.display, priv->x.cmap,&xcol);
 		}
-		xhook->cmap_first=256;
-		xhook->cmap_last=0;
-		XSetWindowColormap(xhook->display, xhook->window, xhook->cmap);
+		priv->xwin.cmap_first=256;
+		priv->xwin.cmap_last=0;
+		XSetWindowColormap(priv->x.display, priv->xwin.window, priv->x.cmap);
 	}
 	
-	XFlush(xhook->display);
+	XFlush(priv->x.display);
 
-	ggUnlock(xhook->XLibLock);
+	ggUnlock(priv->x.xliblock);
 	
 	return 0;
 }
@@ -92,7 +95,7 @@ int GGI_Xlib_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 /*************************/
 int GGI_Xlib_setflags(ggi_visual *vis,ggi_flags flags)
 {
-	LIBGGI_FLAGS(vis)=flags;
+	LIBGGI_FLAGS(vis) = flags;
 	return 0;
 }
 
@@ -102,6 +105,7 @@ int GGI_Xlib_setflags(ggi_visual *vis,ggi_flags flags)
 #define GGI_X_checkmode	GGI_Xlib_checkmode
 #define GGI_X_getapi	GGI_Xlib_getapi
 #define GGI_X_setpalvec	GGI_Xlib_setpalvec
+#define ggi_x_priv	ggi_xlib_priv
 
 #define GGI_XLIB_TARGET
 #include "../X/mode.inc"

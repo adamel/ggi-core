@@ -3,10 +3,10 @@
 
    Mode management for display-X and display-Xlib.
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
-   Copyright (C) 1998 Steve Cheng       [steve@ggi-project.org]
-   Copyright (C) 1998 Andreas Beck      [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 1997      Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998      Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1998      Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -102,16 +102,16 @@ _class2scheme(int cls)
 	return ret;
 }
 
-static int _GGIgetbpp(ggi_visual *vis)
+static int _GGIgetbpp(ggi_x_priv *priv)
 {
 	XImage *bppcheckimage;
-	unsigned int bits_per_pixel=0;
-	
-	if ((bppcheckimage=XGetImage(XLIB_PRIV(vis)->display,
-				     RootWindow(XLIB_PRIV(vis)->display,
-						XLIB_PRIV(vis)->screen),
-				     0, 0, 1, 1, AllPlanes, ZPixmap)) != NULL) {
-		bits_per_pixel=bppcheckimage->bits_per_pixel;
+	unsigned int bits_per_pixel = 0;
+
+	bppcheckimage = XGetImage(priv->x.display,
+				  RootWindow(priv->x.display, priv->x.screen),
+				  0, 0, 1, 1, AllPlanes, ZPixmap);
+	if (bppcheckimage != NULL) {
+		bits_per_pixel = bppcheckimage->bits_per_pixel;
 		XDestroyImage(bppcheckimage);
 	}
 	return bits_per_pixel;
@@ -119,7 +119,7 @@ static int _GGIgetbpp(ggi_visual *vis)
 
 static int _GGIbasiccheck(ggi_visual *vis, ggi_mode *tm, XVisualInfo *vinfo)
 {
-	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
+	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
 	int err = 0;
 	int bpp, nret;
 	XVisualInfo *retvis;
@@ -127,9 +127,9 @@ static int _GGIbasiccheck(ggi_visual *vis, ggi_mode *tm, XVisualInfo *vinfo)
 	long vismask = 0;
 	ggi_graphtype defgt;
 
-	bpp = _GGIgetbpp(vis);
-	_get_visual(priv->display,
-		    DefaultVisual(priv->display, priv->screen)->visualid,
+	bpp = _GGIgetbpp(priv);
+	_get_visual(priv->x.display,
+		    DefaultVisual(priv->x.display, priv->x.screen)->visualid,
 		    vinfo);
 	defgt = GT_CONSTRUCT(vinfo->depth, _class2scheme(vinfo->class), bpp);
 	
@@ -150,7 +150,7 @@ static int _GGIbasiccheck(ggi_visual *vis, ggi_mode *tm, XVisualInfo *vinfo)
 	argvis.depth = GT_DEPTH(tm->graphtype);
 	argvis.class = _scheme2class(GT_SCHEME(tm->graphtype));
 
-	retvis = XGetVisualInfo(priv->display, vismask, &argvis, &nret);
+	retvis = XGetVisualInfo(priv->x.display, vismask, &argvis, &nret);
 	if (retvis == NULL) {
 		tm->graphtype = defgt;
 		err = -1;
@@ -190,7 +190,7 @@ static int _GGIbasiccheck(ggi_visual *vis, ggi_mode *tm, XVisualInfo *vinfo)
 int GGI_X_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
 	XVisualInfo vinfo;      /* Dummy here */
-	struct Xhooks *priv;
+	ggi_x_priv *priv;
 	int err = 0;
 
 	LIBGGI_APPASSERT(vis != NULL, "GGIcheckmode: Visual == NULL");
@@ -199,11 +199,11 @@ int GGI_X_checkmode(ggi_visual *vis, ggi_mode *tm)
 
 	if (tm->visible.x == GGI_AUTO) {
 		tm->visible.x = tm->virt.x == GGI_AUTO
-			? priv->defsize.x : tm->virt.x;
+			? priv->xwin.defsize.x : tm->virt.x;
 	}
 	if (tm->visible.y == GGI_AUTO) {
 		tm->visible.y = tm->virt.y == GGI_AUTO
-			? priv->defsize.y : tm->virt.y;
+			? priv->xwin.defsize.y : tm->virt.y;
 	}
 	if (tm->virt.x == GGI_AUTO) tm->virt.x = (tm->visible.x+3) & ~3;
 	if (tm->virt.y == GGI_AUTO) tm->virt.y = tm->visible.y;
@@ -356,7 +356,7 @@ static int _GGIdomode(ggi_visual *vis)
 		/* text */
 #if 0
 	/* Not operational yet */
-	if (XLIB_PRIV(vis)->textfont) {
+	if (GGIXLIB_PRIV(vis)->textfont) {
 		GGIDPRINT_MODE("Xlib: using XDrawString() for text\n");
 		vis->opdraw->getcharsize=GGI_Xlib_getcharsize;
 		vis->opdraw->putc=GGI_Xlib_putc;
@@ -371,14 +371,14 @@ static int _GGIdomode(ggi_visual *vis)
 
 int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 {
-	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
+	ggi_x_priv *priv=LIBGGI_PRIVATE(vis);
 	XVisualInfo vinfo;
 	int newwin = 1;
 	int rc, i;
 	
 	if ((rc=GGI_X_checkmode(vis,tm))) return rc;
 
-	ggLock(priv->XLibLock);
+	ggLock(priv->x.xliblock);
 
 #ifdef GGI_X_TARGET
 	MANSYNC_ignore(vis);
@@ -448,28 +448,28 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 	_GGI_X_freedbs(vis, priv);
 #endif /* GGI_X_TARGET */
 
-	if (priv->wintype == GGIX_NORMAL) {
-		if (priv->window != RootWindow(priv->display, priv->screen)) {
-			if (vinfo.visualid == priv->visual.visualid) {
+	if (priv->xwin.wintype == GGIX_NORMAL) {
+		if (priv->xwin.window != RootWindow(priv->x.display, priv->x.screen)) {
+			if (vinfo.visualid == priv->xwin.visual.visualid) {
 				newwin = 0;
 			} else {
-				XDestroyWindow(priv->display, priv->window);
+				XDestroyWindow(priv->x.display, priv->xwin.window);
 			}
 		}
-		priv->visual.visualid = vinfo.visualid;
+		priv->xwin.visual.visualid = vinfo.visualid;
 		if (newwin) {
-			priv->window = XCreateWindow(priv->display,
-				RootWindow(priv->display,priv->screen),
+			priv->xwin.window = XCreateWindow(priv->x.display,
+				RootWindow(priv->x.display,priv->x.screen),
 				0, 0, tm->visible.x, tm->visible.y, 0,
-				priv->visual.depth, priv->visual.class,
-				priv->visual.visual, 0, NULL);
-			XDefineCursor(priv->display, priv->window,
-				      priv->cursor);
+				priv->xwin.visual.depth, priv->xwin.visual.class,
+				priv->xwin.visual.visual, 0, NULL);
+			XDefineCursor(priv->x.display, priv->xwin.window,
+				      priv->xwin.cursor);
 		}
 	}
-	GGIDPRINT_MODE("X: has window 0x%x\n", priv->window);
+	GGIDPRINT_MODE("X: has window 0x%x\n", priv->xwin.window);
 
-	if (priv->wintype == GGIX_NORMAL) {
+	if (priv->xwin.wintype == GGIX_NORMAL) {
 		XSizeHints hint;
 		char *name = "GGI-on-X";
 
@@ -484,9 +484,9 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 		hint.max_height = tm->visible.y;
 
 		/* Set WM hints and titles */
-		XSetStandardProperties(priv->display, priv->window, name, name,
+		XSetStandardProperties(priv->x.display, priv->xwin.window, name, name,
 				       None, NULL, 0, &hint);
-		XResizeWindow(priv->display, priv->window,
+		XResizeWindow(priv->x.display, priv->xwin.window,
 			      tm->visible.x, tm->visible.y);
 		GGIDPRINT_MODE("X: Resize\n");
 	}
@@ -499,7 +499,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 			GGIDPRINT_MODE("X: Creating shm image #%d\n", i);
 			
 			priv->ximage = XShmCreateImage(
-				priv->display, vinfo.visual, 
+				priv->x.display, vinfo.visual, 
 				vinfo.depth,
 				ZPixmap, NULL, 
 				&(priv->shminfo[i]),
@@ -524,9 +524,9 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 						     section */
 			shmerror = 0;
 			oldshmerrorhandler = XSetErrorHandler(shmerrorhandler);
-			XShmAttach(priv->display, &(priv->shminfo[i]));
+			XShmAttach(priv->x.display, &(priv->shminfo[i]));
 
-			XSync(priv->display, 0);
+			XSync(priv->x.display, 0);
 			XSetErrorHandler(oldshmerrorhandler);
 
 			if (shmerror) {
@@ -561,7 +561,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 			GGIDPRINT_MODE("X: Buffer allocated %p\n", fbaddr);
 
 			priv->ximage_list[i] = XCreateImage(
-				priv->display, vinfo.visual, vinfo.depth,
+				priv->x.display, vinfo.visual, vinfo.depth,
 				ZPixmap, /* format */
 				0, 	 /* offset */
 				fbaddr,	 /* data */
@@ -606,33 +606,33 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 		XSetWindowAttributes attrib;
 #endif
 
-		if (priv->cmap) XFreeColormap(priv->display,priv->cmap);
+		if (priv->x.cmap) XFreeColormap(priv->x.display,priv->x.cmap);
 		if (vis->palette) free(vis->palette);
 
-		if (priv->gc) XFreeGC(priv->display, priv->gc);
-		priv->gc = XCreateGC(priv->display, priv->window, 0, 0);
+		if (priv->x.gc) XFreeGC(priv->x.display, priv->x.gc);
+		priv->x.gc = XCreateGC(priv->x.display, priv->xwin.window, 0, 0);
 #ifdef GGI_XLIB_TARGET
 		if (priv->textfont) {
-			XSetFont(priv->display, priv->gc, priv->textfont->fid);
+			XSetFont(priv->x.display, priv->x.gc, priv->textfont->fid);
 		}
 #endif
 		GGIDPRINT_MODE("X GC allocated.\n");
 		
-		XSync(priv->display, 0);
+		XSync(priv->x.display, 0);
 
-		if (priv->wintype == GGIX_NORMAL) {
+		if (priv->xwin.wintype == GGIX_NORMAL) {
 			GGIDPRINT_MODE("X: About to map\n");
 			/* Map window. */
-			XSelectInput(priv->display, priv->window,
+			XSelectInput(priv->x.display, priv->xwin.window,
 				     ExposureMask);
-			XMapRaised(priv->display, priv->window);
+			XMapRaised(priv->x.display, priv->xwin.window);
 
 			/* Wait for window to become mapped */
-			XNextEvent (priv->display, &event);
+			XNextEvent (priv->x.display, &event);
 			GGIDPRINT_MODE("X: Window Mapped\n");
 			
 			/* Select input events to listen for */
-			XSelectInput(priv->display, priv->window, 
+			XSelectInput(priv->x.display, priv->xwin.window, 
 				     KeyPressMask | KeyReleaseMask |
 				     ButtonPressMask | ButtonReleaseMask |
 				     EnterWindowMask | LeaveWindowMask |
@@ -641,31 +641,31 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 		if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
 			/* Create X colormap */
-			priv->cmap
-				= XCreateColormap(priv->display, priv->window, 
+			priv->x.cmap
+				= XCreateColormap(priv->x.display, priv->xwin.window, 
 						  vinfo.visual, AllocAll);
 		} else {
-			priv->cmap
-				= XCreateColormap(priv->display, priv->window,
+			priv->x.cmap
+				= XCreateColormap(priv->x.display, priv->xwin.window,
 						  vinfo.visual, AllocNone);
 		}
 		if (GT_SCHEME(tm->graphtype) == GT_PALETTE ||
 		    GT_SCHEME(tm->graphtype) == GT_STATIC_PALETTE) {
-			priv->nocols = 1 << GT_DEPTH(tm->graphtype);
+			priv->x.nocols = 1 << GT_DEPTH(tm->graphtype);
 			
 			vis->palette = _ggi_malloc(sizeof(ggi_color)
-						   * priv->nocols);
+						   * priv->x.nocols);
 		}
 
 
 #ifdef GGI_XLIB_TARGET
-		if (priv->tempgc) XFreeGC(priv->display, priv->tempgc);
-		priv->tempgc = XCreateGC(priv->display, priv->window, 0, 0);
+		if (priv->tempgc) XFreeGC(priv->x.display, priv->tempgc);
+		priv->tempgc = XCreateGC(priv->x.display, priv->xwin.window, 0, 0);
 		GGIDPRINT_MODE("X-lib temp GC allocated.\n");
 
 		/* Turn on backing store */
 		attrib.backing_store = Always;
-		XChangeWindowAttributes(priv->display, priv->window,
+		XChangeWindowAttributes(priv->x.display, priv->xwin.window,
 					CWBackingStore, &attrib);
 #endif /* GGI_XLIB_TARGET */
 	}
@@ -678,15 +678,15 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 		/* get the deafult color map (i.e. the shared one) 
 		   (minimize color flashing between windows) 
 		   (Thanks to Wouter for this code.) */
-		defcmap = DefaultColormap(priv->display, priv->screen);
+		defcmap = DefaultColormap(priv->x.display, priv->x.screen);
 
 		/* Fill the colormap with the original colors */
-		for (i=0; i<priv->nocols; i++) {
+		for (i=0; i<priv->x.nocols; i++) {
 			color_cell.pixel = i;
 			color_cell.flags = DoRed | DoGreen | DoBlue;
-			XQueryColor(priv->display, defcmap, &color_cell);
+			XQueryColor(priv->x.display, defcmap, &color_cell);
 			if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
-				XStoreColor(priv->display, priv->cmap,
+				XStoreColor(priv->x.display, priv->x.cmap,
 					    &color_cell);
 			}
 
@@ -695,17 +695,17 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 			vis->palette[i].b = color_cell.blue;
 		}
 
-		priv->cmap_first=256;
-		priv->cmap_last=0;
+		priv->xwin.cmap_first=256;
+		priv->xwin.cmap_last=0;
 		 
 		GGIDPRINT_MODE("X: copied default colormap into private colormap (%x)\n",
-			    priv->cmap);
+			    priv->x.cmap);
 	}
 
-	ggUnlock(priv->XLibLock);
+	ggUnlock(priv->x.xliblock);
 
 	GGIDPRINT_MODE("X: Sync\n");
-	XSync(priv->display, 0);	
+	XSync(priv->x.display, 0);	
 	GGIDPRINT_MODE("X: Sync done\n");
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
@@ -719,12 +719,12 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 			= (gii_xwin_cmddata_setparam *) ev.cmd.data;
 		ev.cmd.size = sizeof(gii_cmd_event);
 		ev.cmd.type = evCommand;
-		ev.cmd.target = priv->inp->origin;
+		ev.cmd.target = priv->x.inp->origin;
 		ev.cmd.code = GII_CMDCODE_XWINSETPARAM;
-		data->win = priv->window;
+		data->win = priv->xwin.window;
 		data->ptralwaysrel = 0;
 
-		giiEventSend(priv->inp, &ev);
+		giiEventSend(priv->x.inp, &ev);
 	}
 
 #ifdef GGI_X_TARGET

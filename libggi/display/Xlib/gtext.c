@@ -30,18 +30,22 @@
 
 int GGI_Xlib_getcharsize(ggi_visual *vis, int *width, int *height)
 {
-	*width = XLIB_PRIV(vis)->textfont->max_bounds.width;
-	*height = XLIB_PRIV(vis)->textfont->max_bounds.ascent
-		+ XLIB_PRIV(vis)->textfont->max_bounds.descent;
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
+
+	*width = priv->textfont->max_bounds.width;
+	*height = priv->textfont->max_bounds.ascent
+		+ priv->textfont->max_bounds.descent;
 
 	return 0;
 }
 
 int GGI_Xlib_putc(ggi_visual *vis, int x, int y, char c)
 {
-	XDrawString(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window,
-		    XLIB_PRIV(vis)->gc,
-		    x, y+XLIB_PRIV(vis)->textfont->max_bounds.ascent, &c, 1);
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
+
+	XDrawString(priv->x.display, priv->xwin.window,
+		    priv->x.gc,
+		    x, y+priv->textfont->max_bounds.ascent, &c, 1);
 	
 	XLIB_DOSYNC(vis);
 	return 0;

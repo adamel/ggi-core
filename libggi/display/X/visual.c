@@ -3,8 +3,9 @@
 
    Display-X: initialization
 
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 1995      Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1997      Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -40,7 +41,7 @@ static gg_option x_options[NUM_OPTS] =
 };
 
 
-void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *priv) {
+void _GGI_X_freedbs(ggi_visual *vis, ggi_x_priv *priv) {
 	int i;
 	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
 	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
@@ -57,9 +58,9 @@ void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *priv) {
 
 #ifdef HAVE_SHM
 		if (priv->shminfo[i].shmid != -1) {
-			XShmDetach(priv->display, &(priv->shminfo[i]));
+			XShmDetach(priv->x.display, &(priv->shminfo[i]));
 			GGIDPRINT_MISC("_GGI_X_freedbs: XShmDetach(%p, %d)\n",
-			       priv->display, priv->shminfo[i]);
+			       priv->x.display, priv->shminfo[i]);
 			if (LIBGGI_APPLIST(vis)->bufs[i]->write != NULL)
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
 			priv->shminfo[i].shmid = -1;
@@ -97,7 +98,7 @@ static inline Cursor make_cursor(Display *disp)
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
-	struct Xhooks *priv;
+	ggi_x_priv *priv;
 	Display *disp;
 	void *lock;
 	int i;
@@ -122,17 +123,17 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	priv = _ggi_malloc(sizeof(struct Xhooks));
+	priv = _ggi_malloc(sizeof(ggi_x_priv));
 
-	priv->display = disp;
-	priv->window = DefaultRootWindow(disp);
+	priv->x.display = disp;
+	priv->xwin.window = DefaultRootWindow(disp);
 	priv->ximage = NULL;
-	priv->cmap = 0;
-	priv->gc = 0;
-	priv->XLibLock = lock;
+	priv->x.cmap = 0;
+	priv->x.gc = 0;
+	priv->x.xliblock = lock;
 
-	priv->screen = DefaultScreen(priv->display);
-	GGIDPRINT_MISC("X: has screen %d\n", priv->screen);
+	priv->x.screen = DefaultScreen(priv->x.display);
+	GGIDPRINT_MISC("X: has screen %d\n", priv->x.screen);
 
 	/* Get size of root window */
 	{
@@ -145,19 +146,19 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			     &udummy, &udummy);
 		if (w > 640) w = 640;
 		if (h > 480) h = 480;
-		priv->defsize.x = w;
-		priv->defsize.y = h;
+		priv->xwin.defsize.x = w;
+		priv->xwin.defsize.y = h;
 	}
 
 	if (x_options[0].result[0] != 'n') {
-		priv->wintype = GGIX_ROOT;
+		priv->xwin.wintype = GGIX_ROOT;
 		GGIDPRINT_MISC("X: using root window\n");
 	} else if (x_options[1].result[0] != 'n') {
-		priv->wintype = GGIX_WIN;
-		priv->window = strtol(x_options[1].result, NULL, 0);
-		GGIDPRINT_MISC("X: using window id 0x%x\n", priv->window);
+		priv->xwin.wintype = GGIX_WIN;
+		priv->xwin.window = strtol(x_options[1].result, NULL, 0);
+		GGIDPRINT_MISC("X: using window id 0x%x\n", priv->xwin.window);
 	} else {
-		priv->wintype = GGIX_NORMAL;
+		priv->xwin.wintype = GGIX_NORMAL;
 	}
 
 	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
@@ -170,7 +171,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	priv->cursor = make_cursor(disp);
+	priv->xwin.cursor = make_cursor(disp);
 
 	for(i = 0; i<8; i++) {
 		priv->ximage_list[i] = NULL;
@@ -180,7 +181,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 
 #ifdef HAVE_SHM
-	if (XShmQueryExtension(priv->display)) {
+	if (XShmQueryExtension(priv->x.display)) {
 		
 		GGIDPRINT_MISC("X: Enabling use of XSHM extension\n");
 		priv->have_shm = 1;
@@ -205,7 +206,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
-		args.disp = priv->display;
+		args.disp = priv->x.display;
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		args.exposefunc = (gii_inputxwin_exposefunc*)_ggi_x_do_blit;
@@ -218,7 +219,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			return GGI_DL_ERROR;
 		}
 
-		priv->inp = inp;
+		priv->x.inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
@@ -232,22 +233,26 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
+	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
 
 	MANSYNC_deinit(vis);
 
-	if (priv->cmap)	XFreeColormap(priv->display, priv->cmap);
+	if (priv->x.cmap)	XFreeColormap(priv->x.display, priv->x.cmap);
 	_GGI_X_freedbs(vis, priv);
-	if (priv->gc) XFreeGC(priv->display, priv->gc);
-	if (priv->window) XDestroyWindow(priv->display, priv->window);
-	if (priv->cursor != None) XFreeCursor(priv->display, priv->cursor);
-	XSync(priv->display,0);
-	if (priv->display) {
-		XCloseDisplay(priv->display);
+	if (priv->x.gc) XFreeGC(priv->x.display, priv->x.gc);
+	if (priv->xwin.window) {
+		XDestroyWindow(priv->x.display, priv->xwin.window);
+	}
+	if (priv->xwin.cursor != None) {
+		XFreeCursor(priv->x.display, priv->xwin.cursor);
+	}
+	XSync(priv->x.display,0);
+	if (priv->x.display) {
+		XCloseDisplay(priv->x.display);
 	}
 	free(priv->opmansync);
 	
-	ggLockDestroy(priv->XLibLock);
+	ggLockDestroy(priv->x.xliblock);
 	
 	free(priv);
 

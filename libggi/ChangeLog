@@ -1,3 +1,8 @@
+1999-06-07 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/X/*, display/Xlib/*, extensions/misc/display/X/init.c, include/ggi/display/x.h, include/ggi/display/xcommon.h, include/ggi/display/xlib.h:
+	Moved common data of X-based targets into their own structures.
+
 1999-06-06 Steve Cheng [steve@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml, doc/docbook/man/*

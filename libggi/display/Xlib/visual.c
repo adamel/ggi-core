@@ -64,7 +64,7 @@ static inline Cursor make_cursor(Display *disp)
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
-	struct Xhooks *priv;
+	ggi_xlib_priv *priv;
 	Display *disp;
 	void *lock;
 
@@ -87,18 +87,18 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	priv = _ggi_malloc(sizeof(struct Xhooks));
+	priv = _ggi_malloc(sizeof(ggi_xlib_priv));
 
-	priv->display = disp;
-	priv->window = RootWindow(priv->display, priv->screen);
-	priv->cmap = 0;
-	priv->gc = 0;
+	priv->x.display = disp;
+	priv->xwin.window = RootWindow(priv->x.display, priv->x.screen);
+	priv->x.cmap = 0;
+	priv->x.gc = 0;
 	priv->tempgc = 0;
-	priv->wintype = GGIX_NORMAL;
-	priv->XLibLock = lock;
+	priv->xwin.wintype = GGIX_NORMAL;
+	priv->x.xliblock = lock;
 
-	priv->screen = DefaultScreen(priv->display);
-	GGIDPRINT_MISC("Xlib: has screen %d\n", priv->screen);
+	priv->x.screen = DefaultScreen(priv->x.display);
+	GGIDPRINT_MISC("Xlib: has screen %d\n", priv->x.screen);
 
 	/* Get size of root window */
 	{
@@ -111,22 +111,22 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			     &udummy, &udummy);
 		if (w > 640) w = 640;
 		if (h > 480) h = 480;
-		priv->defsize.x = w;
-		priv->defsize.y = h;
+		priv->xwin.defsize.x = w;
+		priv->xwin.defsize.y = h;
 	}
 
 	if (x_options[0].result[0] != 'n') {
-		priv->wintype = GGIX_ROOT;
+		priv->xwin.wintype = GGIX_ROOT;
 		GGIDPRINT_MISC("Xlib: using root window\n");
 	} else if (x_options[1].result[0] != 'n') {
-		priv->wintype = GGIX_WIN;
-		priv->window = strtol(x_options[1].result, NULL, 0);
-		GGIDPRINT_MISC("Xlib: using window id 0x%x\n", priv->window);
+		priv->xwin.wintype = GGIX_WIN;
+		priv->xwin.window = strtol(x_options[1].result, NULL, 0);
+		GGIDPRINT_MISC("Xlib: using window id 0x%x\n", priv->xwin.window);
 	} else {
-		priv->wintype = GGIX_NORMAL;
+		priv->xwin.wintype = GGIX_NORMAL;
 	}
 
-	priv->cursor = make_cursor(disp);
+	priv->xwin.cursor = make_cursor(disp);
 
 	/* This doesn't work yet... */
 #if 0
@@ -155,7 +155,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
-		args.disp = priv->display;
+		args.disp = priv->x.display;
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		args.exposefunc = args.exposearg = NULL;
@@ -167,7 +167,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			return GGI_DL_ERROR;
 		}
 
-		priv->inp = inp;
+		priv->x.inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
@@ -181,18 +181,18 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	if (priv->cmap) XFreeColormap(priv->display, priv->cmap);
-	if (priv->textfont) XUnloadFont(priv->display, priv->textfont->fid);
-	if (priv->gc) XFreeGC(priv->display, priv->gc);
-	if (priv->tempgc) XFreeGC(priv->display, priv->tempgc);
-	if (priv->window) XDestroyWindow(priv->display, priv->window);
-	if (priv->cursor != None) XFreeCursor(priv->display, priv->cursor);
-	XSync(priv->display, 0);
-	if (priv->display) XCloseDisplay(priv->display);
+	if (priv->x.cmap) XFreeColormap(priv->x.display, priv->x.cmap);
+	if (priv->textfont) XUnloadFont(priv->x.display, priv->textfont->fid);
+	if (priv->x.gc) XFreeGC(priv->x.display, priv->x.gc);
+	if (priv->tempgc) XFreeGC(priv->x.display, priv->tempgc);
+	if (priv->xwin.window) XDestroyWindow(priv->x.display, priv->xwin.window);
+	if (priv->xwin.cursor != None) XFreeCursor(priv->x.display, priv->xwin.cursor);
+	XSync(priv->x.display, 0);
+	if (priv->x.display) XCloseDisplay(priv->x.display);
 	
-	ggLockDestroy(priv->XLibLock);
+	ggLockDestroy(priv->x.xliblock);
 	
 	free(LIBGGI_PRIVATE(vis));
 

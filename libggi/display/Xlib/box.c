@@ -3,7 +3,7 @@
 
    Display-Xlib: copying boxes
 
-   Copyright (C) 1998 Marcus Sundberg    [marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,10 +32,10 @@
 
 int GGI_Xlib_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	XFillRectangle(XLIB_PRIV(vis)->display,
-				   XLIB_PRIV(vis)->window,
-				   XLIB_PRIV(vis)->gc,
-				   x, y, w, h);
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
+
+	XFillRectangle(priv->x.display, priv->xwin.window, priv->x.gc,
+		       x, y, w, h);
 
 	XLIB_DOSYNC(vis);
 	return 0;
@@ -43,14 +43,14 @@ int GGI_Xlib_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_Xlib_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	XImage *ximg;
 	
-	ximg = XCreateImage(XLIB_PRIV(vis)->display,
-			    XLIB_PRIV(vis)->visual.visual,
+	ximg = XCreateImage(priv->x.display, priv->xwin.visual.visual,
 			    LIBGGI_PIXFMT(vis)->depth, ZPixmap, 0,
 			    data, w, h, 8, 0);
-	XPutImage(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window,
-		  XLIB_PRIV(vis)->gc, ximg, 0, 0, x, y, w, h);
+	XPutImage(priv->x.display, priv->xwin.window, priv->x.gc, ximg,
+		  0, 0, x, y, w, h);
 	XFree(ximg);
 
 	XLIB_DOSYNC(vis);
@@ -60,11 +60,9 @@ int GGI_Xlib_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 int GGI_Xlib_copybox(ggi_visual *vis, int x, int y, 
 			   int w, int h, int nx, int ny)
 {
-	XCopyArea(XLIB_PRIV(vis)->display, 
-			  XLIB_PRIV(vis)->window,
-			  XLIB_PRIV(vis)->window,
-			  XLIB_PRIV(vis)->gc,
-			  x, y, w, h, nx, ny);
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
+	XCopyArea(priv->x.display,  priv->xwin.window, priv->xwin.window,
+		  priv->x.gc, x, y, w, h, nx, ny);
 
 	XLIB_DOSYNC(vis);
 	return 0;
@@ -72,9 +70,10 @@ int GGI_Xlib_copybox(ggi_visual *vis, int x, int y,
 
 int GGI_Xlib_getbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	XImage *ximg;
 
-	ximg = XGetImage(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window, x, y,
+	ximg = XGetImage(priv->x.display, priv->xwin.window, x, y,
 			 w, h, AllPlanes, ZPixmap);
 	memcpy(data, ximg->data, w*h*LIBGGI_PIXFMT(vis)->size/8);
 	XFree(ximg);

@@ -3,7 +3,8 @@
 
    Display-Xlib: data
 
-   Copyright (C) 1997 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,6 +31,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/input/xwin.h>
+
 
 #include <ggi/display/xcommon.h>
 
@@ -62,28 +64,16 @@ ggifunc_fillscreen	GGI_Xlib_fillscreen;
 ggifunc_getcharsize	GGI_Xlib_getcharsize;
 ggifunc_putc		GGI_Xlib_putc;
 
-struct Xhooks { 
-	Display	   *display;
-	int	    screen;
-	XVisualInfo visual;
-	Window      window;
-	Cursor      cursor;
+typedef struct {
+	ggi_x_common     x;
+	ggi_xwin_common	 xwin;
 
-	int       wintype;
-	ggi_coord defsize;
-
-	GC       gc;
-	Colormap cmap;
-	int      cmap_first, cmap_last, nocols; /* Info for palettized modes */
-
-	gii_input *inp;
-	void   *XLibLock;
-
+	/* xlib only data */
 	GC           tempgc;
 	XFontStruct *textfont;
-};
+} ggi_xlib_priv;
 
-#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
+#define GGIXLIB_PRIV(vis) ((ggi_xlib_priv *)LIBGGI_PRIVATE(vis))
 
 #define XLIB_DOSYNC(vis) \
 {\

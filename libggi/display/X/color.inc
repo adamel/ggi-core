@@ -37,28 +37,27 @@
 
 static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
 {
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
-	
-	ggi_color X_pal[256]; int i;
+	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
+	ggi_color X_pal[256];
 	ggi_color G_pal[256];
+	int i;
 	
 	if (len > 256) return -1;
 
 	/* read X's palette */
 
 	for (i=0; i < len; i++) {
-		
 		XColor xcol;
 
-		ggLock(xhook->XLibLock);
+		ggLock(priv->x.xliblock);
 
 		xcol.pixel = i;
 
-		XQueryColor(xhook->display,
-			DefaultColormap(xhook->display, xhook->screen), 
-			&xcol);
+		XQueryColor(priv->x.display,
+			    DefaultColormap(priv->x.display, priv->x.screen), 
+			    &xcol);
 
-		ggUnlock(xhook->XLibLock);
+		ggUnlock(priv->x.xliblock);
 
 		X_pal[i].r = xcol.red;
 		X_pal[i].g = xcol.green;
@@ -79,45 +78,46 @@ static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
 			     G_pal[i].b >> 8);
 	}
 
-	xhook->cmap_first = 0;
-	xhook->cmap_last  = len;
+	priv->xwin.cmap_first = 0;
+	priv->xwin.cmap_last  = len;
 
 	return 0;
 }
 
 int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
 	
-	GGIDPRINT_COLOR("GGI_X_setpalvec(%p, %d, %d, {%d, %d, %d}) called\n", vis,
-		     start, len, colormap->r,colormap->g ,colormap->b);
+	GGIDPRINT_COLOR("GGI_X_setpalvec(%p, %d, %d, {%d, %d, %d}) called\n",
+			vis, start, len, colormap->r,colormap->g ,colormap->b);
 
-	if (colormap==NULL)
-		return -1;
+	LIBGGI_APPASSERT(colormap != NULL,
+			 "ggiSetPalette() called with NULL colormap!");
 
 	if (start == GGI_PALETTE_DONTCARE) {
-
-		if (len > xhook->nocols) {
+		if (len > priv->x.nocols) {
 			return -1;
 		}
 
-		if (COLOR_THRESHOLD(len, xhook->nocols)) {
+		if (COLOR_THRESHOLD(len, priv->x.nocols)) {
 			return _ggi_smart_allocate(vis, len, colormap);
 		}
 
-		start = xhook->nocols - len;
+		start = priv->x.nocols - len;
 	}
 
-	if (start+len > xhook->nocols || start < 0)
-		return -1;
+	if (start+len > priv->x.nocols || start < 0) return -1;
 
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
-	if ( start     < xhook->cmap_first ) xhook->cmap_first = start;
-	if ( start+len > xhook->cmap_last  ) xhook->cmap_last  = start+len;
+	if (start < priv->xwin.cmap_first) {
+		priv->xwin.cmap_first = start;
+	}
+	if (start+len > priv->xwin.cmap_last) {
+		priv->xwin.cmap_last  = start+len;
+	}
 
 	GGIDPRINT_COLOR("X setpalvec success\n");
-	
 
 	return 0;
 }

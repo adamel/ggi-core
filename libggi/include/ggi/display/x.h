@@ -3,7 +3,8 @@
 
    Display-X: data
 
-   Copyright (C) 1997 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -53,23 +54,11 @@ ggifunc_setflags	GGI_X_setflags;
 
 ggifunc_setpalvec	GGI_X_setpalvec;
 
-struct Xhooks {
-	Display	   *display;
-	int	    screen;
-	XVisualInfo visual;
-	Window      window;
-	Cursor      cursor;
+typedef struct {
+	ggi_x_common     x;
+	ggi_xwin_common	 xwin;
 
-	int       wintype;
-	ggi_coord defsize;
-
-	GC       gc;
-	Colormap cmap;
-	int      cmap_first, cmap_last, nocols; /* Info for palettized modes */
-
-	gii_input *inp;
-	void   *XLibLock;
-
+	/* x only data */
 	int      xoff, yoff;	/* We can pan, too */
 	int      ysplit;	/* Emulating Splitline ;-) */
 	int      viswidth, visheight;
@@ -81,22 +70,20 @@ struct Xhooks {
 	XShmSegmentInfo shminfo[8];	/* Segment info. */
 	int     have_shm;
 #endif
-};
+} ggi_x_priv;
+
+#define GGIX_PRIV(vis) ((ggi_x_priv *)LIBGGI_PRIVATE(vis))
 
 /* Defined in mode.c */
-int _ggi_x_do_blit(struct Xhooks *priv, int x, int y, int w, int h);
+int _ggi_x_do_blit(ggi_x_priv *priv, int x, int y, int w, int h);
+/* Defined in visual.c */
+void _GGI_X_freedbs(ggi_visual *, ggi_x_priv *);
 
-
-#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
-
-void _GGI_X_freedbs(ggi_visual *, struct Xhooks *);
-
-
-#define MANSYNC_init(vis)   XLIB_PRIV(vis)->opmansync->init(vis)
-#define MANSYNC_deinit(vis) XLIB_PRIV(vis)->opmansync->deinit(vis)
-#define MANSYNC_start(vis)  XLIB_PRIV(vis)->opmansync->start(vis)
-#define MANSYNC_stop(vis)   XLIB_PRIV(vis)->opmansync->stop(vis)
-#define MANSYNC_ignore(vis) XLIB_PRIV(vis)->opmansync->ignore(vis)
-#define MANSYNC_cont(vis)   XLIB_PRIV(vis)->opmansync->cont(vis)
+#define MANSYNC_init(vis)   GGIX_PRIV(vis)->opmansync->init(vis)
+#define MANSYNC_deinit(vis) GGIX_PRIV(vis)->opmansync->deinit(vis)
+#define MANSYNC_start(vis)  GGIX_PRIV(vis)->opmansync->start(vis)
+#define MANSYNC_stop(vis)   GGIX_PRIV(vis)->opmansync->stop(vis)
+#define MANSYNC_ignore(vis) GGIX_PRIV(vis)->opmansync->ignore(vis)
+#define MANSYNC_cont(vis)   GGIX_PRIV(vis)->opmansync->cont(vis)
 
 #endif /* _GGI_DISPLAY_X_H */

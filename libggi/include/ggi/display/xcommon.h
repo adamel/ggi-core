@@ -3,7 +3,7 @@
 
    Common data for X based targets
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,6 +28,31 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 
+/* wintypes */
 #define GGIX_NORMAL	0x01
 #define GGIX_WIN	0x02
 #define GGIX_ROOT	0x03
+
+/* x/xlib/dga common data */
+typedef struct {
+	Display	   *display;
+	int	    screen;
+	GC          gc;
+	Colormap    cmap;
+	int         nocols;	/* Number of colors in the colormap */
+
+	void       *xliblock;
+	gii_input  *inp;
+} ggi_x_common;
+
+/* x/xlib common data */
+typedef struct {
+	XVisualInfo visual;
+	Window      window;
+	Cursor      cursor;
+
+	int       wintype;
+	ggi_coord defsize;
+
+	int      cmap_first, cmap_last; /* Info for palettized modes */
+} ggi_xwin_common;
