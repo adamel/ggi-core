@@ -138,8 +138,8 @@ static int _GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 	
 	/* Map the file into memory 
 	 */
-	ff->file_mmap = mmap(0, ff->file_size, PROT_READ | PROT_WRITE,
-			     MAP_SHARED, LIBGGI_FD(vis), 0);
+	ff->file_mmap = (uint8 *)mmap(0, ff->file_size, PROT_READ | PROT_WRITE,
+				      MAP_SHARED, LIBGGI_FD(vis), 0);
 
 	DPRINT("display-fbdev: File mmap'd at 0x%x.\n", ff->file_mmap);
 
@@ -346,7 +346,7 @@ int GGI_file_resetmode(ggi_visual *vis)
 
 	DPRINT("display-file: GGIresetmode(%p)\n", vis);
 
-	munmap(ff->file_mmap, ff->file_size);
+	munmap((void*)ff->file_mmap, ff->file_size);
 
 	_GGIfreedbs(vis);
 
