@@ -60,3 +60,8 @@ int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	return 0;
 }
 #endif
+
+
+/* !!! FIXME: add GGIsetgammmap and GGIgetgammamap here
+ * (calling RAMDAC_SETCLUT and RAMDAC_GETCLUT respectively
+ */
