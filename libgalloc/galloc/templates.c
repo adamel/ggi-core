@@ -1059,8 +1059,22 @@ int ggiGASet_template(ggi_visual_t vis,
 		tmp = tmp->next;
 		appendat = appendat->next;
 	};
+	if (appendat != NULL) {
 #warning release instead of just truncate here.
-	if (appendat != NULL) ggiGATruncateList(GA_RESLIST(vis), &appendat);
+#warning Note, that truncation frees non-malloced memory, thus leads to undefined behaviour
+		fprintf(stderr, "FIXME: %s:%s:%d: Release instead of just truncate here!\n"
+			"This truncation here frees non-malloced memory, thus "
+			"leads to undefined behaviour\n",
+			DEBUG_INFO);
+		ggiGATruncateList(GA_RESLIST(vis), &appendat);
+#if 0
+#warning Fix up the release code.
+		fprintf(stderr, "FIXME: %s:%s:%d: The current release code frees "
+			"non-malloced memory here, thus leading to undefined behaviour\n",
+			DEBUG_INFO);
+		ggiGAReleaseList(vis, GA_RESLIST(vis), &appendat);
+#endif
+	}	/* if */
 
 #if 0
 	do {
