@@ -27,7 +27,7 @@
 #include "ggi-dl.h"
 
 
-int GGIdrawbox(ggi_visual *vis,int x,int y,int w,int h)
+int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	/* Do correct clipping so we can use faster ggiDrawHLineNC */
   
@@ -58,11 +58,10 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int w,int h)
 	return 0;
 }
 
-int GGIputbox(ggi_visual *vis,int x,int y,int w,int h,void *buffer)
+int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	uint8 *src = (uint8 *) buffer;
-
-	int rowadd = (GT_SIZE(LIBGGI_GT(vis))*w + 7) / 8;
+	int rowadd;
 
 
 	/* Pre-clipping, so we don't call PutHline without need */
@@ -78,8 +77,17 @@ int GGIputbox(ggi_visual *vis,int x,int y,int w,int h,void *buffer)
 
 	if ((h < 0) ||
 	    (x >= LIBGGI_GC(vis)->clipbr.x) ||
-	    (x+w <= LIBGGI_GC(vis)->cliptl.x)) return 0;
+	    (x+w <= LIBGGI_GC(vis)->cliptl.x)) {
 
+		return 0;
+	}
+
+	if (LIBGGI_GT(vis) & GT_SUB_PACKED_GETPUT) {
+		rowadd = (w * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+	} else {
+		rowadd = w * ((GT_SIZE(LIBGGI_GT(vis))+7)/8);
+	}
+	
 	for (; h > 0; h--, y++, src += rowadd) {
 		ggiPutHLine(vis, x, y, w, src);
 	}
@@ -90,11 +98,16 @@ int GGIputbox(ggi_visual *vis,int x,int y,int w,int h,void *buffer)
 int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	uint8 *dest = (uint8 *) buffer;
-
-	int rowadd = (GT_SIZE(LIBGGI_GT(vis))*w + 7) / 8;
+	int rowadd;
 
 	/* Unclipped */
 
+	if (LIBGGI_GT(vis) & GT_SUB_PACKED_GETPUT) {
+		rowadd = (w * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+	} else {
+		rowadd = w * ((GT_SIZE(LIBGGI_GT(vis))+7)/8);
+	}
+	
 	for (; h > 0; h--, y++, dest += rowadd) {
 		ggiGetHLine(vis, x, y, w, dest);
 	}
