@@ -226,9 +226,10 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 	rc=giiPollall(inp,mask,&haspolled,NULL);
 	if (rc) return rc;	/* we have something ! */
 
+	maxfd=giiGetSelectFdset(inp,&readset);
+
 	if (!haspolled)	
 	{
-		maxfd=giiGetSelectFdset(inp,&readset);
 		if (maxfd<=0)	/* Nothing here at all ... */
 			return 0;
 		select(maxfd,&readset,NULL,NULL,t);
@@ -238,6 +239,37 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 	}
 	/* We have polled drivers, so we have to split the select and
 	   poll at regular intervals. FIXME ! do this :-) */
+#define POLLINT 10000	/* Poll in 10ms intervals */
+	while(1)
+	{
+		struct timeval tv;
+		
+		tv.tv_sec=0;tv.tv_usec=POLLINT;
+
+		if (t && t->tv_sec==0 && t->tv_usec < tv.tv_usec) tv=*t;
+
+		/* does that work if empty ? */
+		select(maxfd,&readset,NULL,NULL,&tv);	
+
+		/* Time is up or we have something ... return */
+		/* FIXME - check the type and retry ... ! */
+		rc=giiPollall(inp,mask,&haspolled,NULL);
+		if (rc&mask) return rc;
+		if (t)
+		{
+			if (t->tv_usec>=POLLINT) 
+			{
+				t->tv_usec-=POLLINT;
+				if (t->tv_usec==0&&t->tv_sec==0) return rc;
+			}
+			else 
+			{
+				t->tv_usec+=1000000-POLLINT;
+				if (t->tv_sec) t->tv_sec--;
+				else return rc;
+			}
+		}
+	}
 	return 0;
 }
 

@@ -5,6 +5,8 @@ top_srcdir = @top_srcdir@
 
 saverSHBINLDLIBS=-lm
 dotsSHBINLDLIBS=-lm
+starsSHBINLDLIBS=-lm
+flying_ggisSHBINLDLIBS=-lm
 
 INCS=-I../include
 
@@ -26,8 +28,6 @@ include ${top_srcdir}/Makerules
 SHBINLDLIBS = $(GGILIBS)
 
 ifeq ($(OS),OSF1)
-starsSHBINLDLIBS=-lm
-flying_ggisSHBINLDLIBS=-lm
 endif
 
 ifeq ($(OS),SunOS)

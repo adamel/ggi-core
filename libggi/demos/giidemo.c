@@ -25,6 +25,63 @@
 #include <ggi/ggi.h>
 #include <ggi/gii.h>
 
+void test_gii_showevent(ggi_event *ev)
+{
+	int y;
+	
+	switch(ev->any.type)
+	{
+		case evKeyPress:
+			printf("KeyPress    ");goto showkey;
+		case evKeyRelease:
+			printf("KeyRelease  ");
+			showkey:
+			printf("sym=%4x label=%4x code=%4x\n",
+				ev->key.sym,ev->key.label,ev->key.code);
+			break;
+		case evValAbsolute:
+			printf("ValAbsolute ");goto showval;
+		case evValRelative:
+			printf("ValAbsolute ");
+			showval:
+			for(y=0;y<ev->val.changed;y++)
+				printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
+			printf("\n");
+			break;
+		default:
+			printf("event: type=%d\n",ev->any.type);
+			for(y=0;y<ev->any.size;y++)
+				printf("%02x  ",((unsigned char *)ev)[y]);
+			printf("\n");
+	}
+}
+
+void test_gii_poll(gii_input_t inp, struct timeval *tval)
+{
+	ggi_event_mask	mask;
+	ggi_event	event;
+	struct timeval	tv= {0,0};
+
+	mask=giiEventPoll(inp,emAll,tval);
+	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,inp,tval->tv_sec,tval->tv_usec);
+	if (mask) 
+	{
+		printf("0x%8x ",mask);
+		giiEventRead(inp,&event,emAll);
+		test_gii_showevent(&event);
+	}
+	while(mask)
+	{
+		mask=giiEventPoll(inp,emAll,&tv);
+		if (mask) 
+		{
+			printf("0x%8x ",mask);
+			giiEventRead(inp,&event,emAll);
+			test_gii_showevent(&event);
+		}
+	}
+}
+
 /* The main routine.
  * It will just open a gii_input and do some basic tests.
  */
@@ -35,12 +92,10 @@ int main(int argc, char **argv)
 	 * and helper-variables.
 	 */
 	int x,y,err;
-	ggi_event_mask	mask;
-	ggi_event	event;
 	char text[128];
 	struct timeval tval;
 
- 	gii_input_t inp;
+ 	gii_input_t inp,inp2;
 
 	
 	/* Initialize the GGI library. This must be called before any other 
@@ -56,7 +111,22 @@ int main(int argc, char **argv)
 	 */
 	if ((inp=giiOpen("input-stdin",NULL)) == NULL) {
 		fprintf(stderr,
-			"%s: unable to open default visual, exiting.\n",
+			"%s: unable to open stdin-source, exiting.\n",
+			argv[0]);
+		ggiExit();
+		exit(1);
+	}
+	printf("Doing test of input-stdin.\n");
+	for(x=0;x<10;x++)
+	{
+		tval.tv_sec = 0;
+		tval.tv_usec = 100000*x;
+		test_gii_poll(inp,&tval);
+	}
+	printf("Doing test of input-pcjoy.\n");
+	if ((inp2=giiOpen("input-pcjoy",NULL)) == NULL) {
+		fprintf(stderr,
+			"%s: unable to open pcjoy-source, exiting.\n",
 			argv[0]);
 		ggiExit();
 		exit(1);
@@ -65,16 +135,17 @@ int main(int argc, char **argv)
 	{
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
-		mask=giiEventPoll(inp,emAll,&tval);
-		printf("0x%8x=giiEventPoll(%p,emAll,&{0,%d});\n",mask,inp,tval.tv_usec);
-		if (mask) 
-		{
-			giiEventRead(inp,&event,emAll);
-			printf("event: type=%d\n",event.any.type);
-			for(y=0;y<event.any.size;y++)
-				printf("%02x ",((unsigned char *)&event)[y]);
-			printf("\n");
-		}
+		test_gii_poll(inp2,&tval);
+	}
+	printf("Joining inputs.\n");
+	giiJoinInputs(inp,inp2);
+	/* Note that this mend inp2 into inp. That is you may not call
+	   giiClose(inp2) - this happens together with giiClose(inp) ! */
+	for(x=0;x<10;x++)
+	{
+		tval.tv_sec = 1*x;
+		tval.tv_usec = 0;
+		test_gii_poll(inp,&tval);
 	}
 
 	giiClose(inp);
