@@ -239,7 +239,7 @@ Structure Members
     `label` can be used as a generalized, portable keycode or scancode
     of the key (That is, if the documentation for an applications says
     that something is is mapped to key ``y``, it is, even for German
-    keyboard, where ``y`` and `z`` are swapped)
+    keyboard, where ``y`` and ``z`` are swapped)
     
 `button`
     The button number distinguishing between the different buttons on
