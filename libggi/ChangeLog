@@ -1,3 +1,6 @@
+1999-02-11 Andreas Beck [becka@ggi-project.org]
+	* libggi/include/ggi/internal/dlprotos.h added to files to install.
+
 1999-02-11 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/util/Makefile.am, programs/util/inputdump.c, programs/util/giik2str.c
@@ -27,6 +30,7 @@
 	* configure.in:
 	Added code for tunemode functionality of monitest.
 
+>>>>>>> 1.14
 1999-02-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
