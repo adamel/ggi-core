@@ -41,6 +41,11 @@
 #define GII_POLLINTERVAL 10000	/* Poll in 10ms intervals */
 
 
+#ifdef HAVE_PIPE
+#define USE_ASYNCPIPES
+#endif
+
+
 /*
   Helper functions
 */
@@ -50,7 +55,7 @@ sub_tv_diff(struct timeval *timeout, struct timeval *origtv)
 {
 	struct timeval newtv;
 
-	gettimeofday(&newtv, NULL);
+	ggCurTime(&newtv);
 	timeout->tv_usec -=
 		(newtv.tv_usec - origtv->tv_usec);
 	timeout->tv_sec -=
@@ -88,7 +93,7 @@ gii_select(int n, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 		if (timeout->tv_usec == 0 && timeout->tv_sec == 0) {
 			zero_timeout = 1;
 		} else {
-			gettimeofday(&origtv, NULL);
+			ggCurTime(&origtv);
 		}
 		/* We need to use a copy ... */
 		tmptv = *timeout;
@@ -154,7 +159,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 		if (timeout->tv_usec == 0 && timeout->tv_sec == 0) {
 			zero_timeout = 1;
 		} else {
-			gettimeofday(&origtv, NULL);
+			ggCurTime(&origtv);
 		}
 	}
 
@@ -215,6 +220,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 				continue;
 			}
 
+#ifdef USE_ASYNCPIPES
 			if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
 				/* Got async event */
 				char dummy;
@@ -223,6 +229,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 				tmpmask = (inp->queue->seen & mask);
 				if (tmpmask) return tmpmask;
 			}
+#endif
 
 			/* Give the sources a try. */
 			tmpmask = _giiPollall(inp, mask, &allfds);
@@ -285,6 +292,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			continue;
 		}
 
+#ifdef USE_ASYNCPIPES
 		if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
 			/* Got async event */
 			char dummy;
@@ -293,6 +301,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			tmpmask = (inp->queue->seen & mask);
 			if (tmpmask) return tmpmask;
 		}
+#endif
 
 		/* Time is up or we have something */
 		tmpmask = _giiPollall(inp, mask,
@@ -354,7 +363,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 		if (timeout->tv_usec == 0 && timeout->tv_sec == 0) {
 			zero_timeout = 1;
 		} else {
-			gettimeofday(&origtv, NULL);
+			ggCurTime(&origtv);
 		}
 	}
 
@@ -470,6 +479,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 				}
 			}
 
+#ifdef USE_ASYNCPIPES
 			if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
 				/* Got async event */
 				char dummy;
@@ -481,6 +491,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 					return selectret;
 				}
 			}
+#endif
 			
 			if (poll_for_gii_events) {
 				/* Give the sources a try. */
@@ -576,6 +587,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			}
 		}
 		
+#ifdef USE_ASYNCPIPES
 		if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
 			/* Got async event */
 			char dummy;
@@ -587,6 +599,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 				return selectret;
 			}
 		}
+#endif
 
 		tmpmask = _giiPollall(inp, *mask, have_fds ? &allfds : NULL);
 		
@@ -621,10 +634,12 @@ gii_inputchain_cache *_giiCacheAlloc(void)
 	ret = malloc(sizeof(gii_inputchain_cache));
 	if (ret == NULL) return NULL;
 
+#ifdef HAVE_PIPE
 	if (pipe(ret->asyncpipes) != 0) {
 		free(ret);
 		return NULL;
 	}
+#endif
 
 	ret->count = 1;		/* Usage count */
 	ret->maxfd = 0;
@@ -641,14 +656,17 @@ gii_inputchain_cache *_giiCacheAlloc(void)
 
 void _giiCacheFree(gii_inputchain_cache *cache)
 {
+#ifdef HAVE_PIPE
 	close(cache->asyncpipes[0]);
 	close(cache->asyncpipes[1]);
+#endif
 	free(cache);
 }	
 
 
 void _giiAsyncNotify(gii_input *inp)
 {
+#ifdef USE_ASYNCPIPES
 	char dummy;
 
 	if (inp->cache->haveasync) {
@@ -658,6 +676,7 @@ void _giiAsyncNotify(gii_input *inp)
 
 	inp->cache->haveasync = 1;
 	write(inp->cache->asyncpipes[1], &dummy, 1);
+#endif
 }
 
 
@@ -672,8 +691,12 @@ void _giiUpdateCache(gii_input *inp)
 	GIIDPRINT_CORE("_giiUpdateCache(%p) called\n", inp);
 
 	FD_ZERO(&inp->cache->fdset);
+#ifdef USE_ASYNCPIPES
 	FD_SET(inp->cache->asyncpipes[0], &inp->cache->fdset);
 	inp->cache->maxfd = inp->cache->asyncpipes[0] + 1;
+#else
+	inp->cache->maxfd = 0;
+#endif
 	inp->cache->eventmask = 0;
 	inp->cache->inputcan  = 0;
 	inp->cache->flags     = 0;
