@@ -170,7 +170,7 @@ int ggiGAInit(void)
 
 
 	conffile = malloc(strlen(ggiGAGetConfDir()) + 1
-			  + strlen(GALLOCCONFDIR) +1);
+			  + strlen(GALLOCCONFFILE) +1);
 	if (conffile == NULL) {
 		fprintf(stderr,"LibGAlloc: unable to allocate memory for config filename.\n");
 		return GGI_ENOMEM;
