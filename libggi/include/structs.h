@@ -224,7 +224,7 @@ struct ggi_visual_opdisplay {
 
 	void	*dummy_mode[2];	/* Place holder */
 
-/*------- Section: Event management (2/5 slots) ------------*/
+/*------- Section: Event management (3/5 slots) ------------*/
 	/* Poll for events */
 	ggi_event_mask (*eventpoll)(ggi_visual *vis,
 				    ggi_event_mask mask, 
@@ -302,19 +302,14 @@ struct ggi_visual_opdraw {
 	void		*dummy;	/* For future expansion */
 	void		*null;	/* Start of functions */
 
-/*------- Section: Framebuffer (3/10 slots) -------------*/
-	/* Open fb */
-	int (*openfb)(ggi_visual *vis);
-	/* Close fb */
-	int (*closefb)(ggi_visual *vis);
-
+/*------- Section: Framebuffer (4/10 slots) -------------*/
 	int (*setorigin)(ggi_visual *vis,int x,int y);	
 
 	int (*setdisplayframe)(ggi_visual *vis, int num);
 	int (*setreadframe)(ggi_visual *vis, int num);
 	int (*setwriteframe)(ggi_visual *vis, int num);
 
-	void	*dummy_fb[4];		/* Place holders */
+	void	*dummy_fb[6];		/* Place holders */
 
 /*------- Section: Misc graphics (4/10 slots) -------------*/
 	int (*fillscreen)(ggi_visual *vis);
@@ -325,7 +320,7 @@ struct ggi_visual_opdraw {
 
 	void	*dummy_misc[6];		/* Place holders */
 
-/*------- Section: Pixel graphics (4/10 slots) -------------*/
+/*------- Section: Pixel graphics (5/10 slots) -------------*/
 	int (*drawpixel)(ggi_visual *vis,int x,int y);
 	int (*putpixel)(ggi_visual *vis,int x,int y,ggi_pixel pixel);
 	int (*getpixel)(ggi_visual *vis,int x,int y,ggi_pixel *pixel);
