@@ -85,7 +85,10 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			if (*name == '/')
+			/* The .root '*' is special and denotes an alias
+			 * expansion section.
+			 */
+			if (*name == '/' || *name == '*')
 				ggstrlcpy(root, name, (size_t)(cp - name + 1));
 			else {
 				fp = strrchr(file, '/');
