@@ -36,71 +36,12 @@
 #include <ggi/display/fbdev.h>
 
 
-void _GGI_fbdev_save_palette(ggi_visual *vis)
+int
+GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
 	struct fb_cmap cmap;
-
-	if ((ff->orig_var.bits_per_pixel < 1) || 
-	    (ff->orig_var.bits_per_pixel > 8)) {
-		return;
-	}
-
-	cmap.start  = 0;
-	cmap.len    = 1 << ff->orig_var.bits_per_pixel;
-	cmap.red    = ff->orig_reds;
-	cmap.green  = ff->orig_greens;
-	cmap.blue   = ff->orig_blues;
-	cmap.transp = NULL;
-
-	if (ioctl(LIBGGI_FD(vis), FBIOGETCMAP, &cmap) < 0) {
-		GGIDPRINT_COLOR("display-fbdev: GETCMAP failed.\n");
-		return;
-	}
-
-	GGIDPRINT_COLOR("display-fbdev: Saved palette (len=%d).\n", cmap.len);
-}
-
-void _GGI_fbdev_restore_palette(ggi_visual *vis)
-{
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
-	struct fb_cmap cmap;
-
-	if ((ff->orig_var.bits_per_pixel < 1) || 
-	    (ff->orig_var.bits_per_pixel > 8)) {
-		return;
-	}
-
-	cmap.start  = 0;
-	cmap.len    = 1 << ff->orig_var.bits_per_pixel;
-	cmap.red    = ff->orig_reds;
-	cmap.green  = ff->orig_greens;
-	cmap.blue   = ff->orig_blues;
-	cmap.transp = NULL;
-
-	if (ioctl(LIBGGI_FD(vis), FBIOPUTCMAP, &cmap) < 0) {
-		GGIDPRINT_COLOR("display-fbdev: PUTCMAP failed.\n");
-		return;
-	}
-
-	GGIDPRINT_COLOR("display-fbdev: Restored palette (len=%d).\n", 
-			cmap.len);
-}
-
-
-/* ---------------------------------------------------------------------- */
-
-
-int GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
-{
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
-	struct fb_cmap cmap;
-
 	int nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
-
 
 	GGIDPRINT_COLOR("display-fbdev: SetPalVec(%d,%d)\n", start, len);
 	
@@ -122,7 +63,6 @@ int GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap
 	cmap.transp = NULL;
 
 	for (; len > 0; start++, colormap++, len--) {
-	
 		ff->reds[start]   = colormap->r;
 		ff->greens[start] = colormap->g;
 		ff->blues[start]  = colormap->b;

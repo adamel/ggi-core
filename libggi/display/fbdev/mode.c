@@ -50,7 +50,7 @@ static void _GGI_free_dbs(ggi_visual *vis)
 {
 	int i;
 
-	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+	for (i = LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
@@ -58,7 +58,7 @@ static void _GGI_free_dbs(ggi_visual *vis)
 
 int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 
 	strcpy(arguments, "");
 
@@ -79,14 +79,14 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			return 0;
 		} 
 		
-		if (ff->fix.type == FB_TYPE_PLANES) {
+		if (priv->fix.type == FB_TYPE_PLANES) {
 			strcpy(apiname, "generic-planar");
 			return 0;
 		}
 		
-		if (ff->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
+		if (priv->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
 			sprintf(apiname, "generic-%s",
-				(ff->fix.type_aux == 2) ? 
+				(priv->fix.type_aux == 2) ? 
 				"iplanar-2p" : "ilbm");
 			return 0;
 		}
@@ -96,7 +96,7 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		return 0;
 		
 	case 4:
-		if (ff->have_kgi) {
+		if (priv->have_kgi) {
 			strcpy(apiname, "generic-kgi");
 			return 0;
 		}
@@ -109,104 +109,96 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 static int do_change_mode(ggi_visual *vis)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 	ggi_mode *mode = LIBGGI_MODE(vis);
 	ggi_graphtype gt = mode->graphtype;
-
+	struct fb_var_screeninfo var;
 	int err;
 
-
 	/* setup var structure */
+	var = priv->orig_var;
 
-	ff->var = ff->orig_var;
-
-	ff->var.xres = mode->visible.x * mode->dpp.x;
-	ff->var.yres = mode->visible.y * mode->dpp.y;
-	ff->var.xres_virtual = mode->virt.x * mode->dpp.x;
-	ff->var.yres_virtual = mode->virt.y * mode->dpp.y * mode->frames;
+	var.xres = mode->visible.x * mode->dpp.x;
+	var.yres = mode->visible.y * mode->dpp.y;
+	var.xres_virtual = mode->virt.x * mode->dpp.x;
+	var.yres_virtual = mode->virt.y * mode->dpp.y * mode->frames;
 	
-	ff->var.activate = FB_ACTIVATE_NOW;
-	ff->var.nonstd = 0;
-	ff->var.grayscale = (GT_SCHEME(gt) == GT_GREYSCALE) ? 1 : 0;
+	var.activate = FB_ACTIVATE_NOW;
+	var.nonstd = 0;
+	var.grayscale = (GT_SCHEME(gt) == GT_GREYSCALE) ? 1 : 0;
 
 	switch (GT_SCHEME(gt)) {
-
 		case GT_GREYSCALE:
 		case GT_PALETTE:
-			ff->var.bits_per_pixel = GT_DEPTH(gt);
+			var.bits_per_pixel = GT_DEPTH(gt);
 			break;
 			
 		case GT_TRUECOLOR:
 			if (GT_DEPTH(gt) <= 16) {
-				ff->var.bits_per_pixel = GT_DEPTH(gt);
+				var.bits_per_pixel = GT_DEPTH(gt);
 			} else {
-				ff->var.bits_per_pixel = GT_SIZE(gt);
+				var.bits_per_pixel = GT_SIZE(gt);
 			}
 			break;
 
 		case GT_TEXT: /* Oh this is such a hack */
-			ff->var.bits_per_pixel = FB_KLUDGE_TEXTMODE;
+			var.bits_per_pixel = FB_KLUDGE_TEXTMODE;
 			break;
 	}
-	
 
 	/* tell framebuffer to change mode */
-
-	if (ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &ff->var) < 0) {
+	if (ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &var) < 0) {
 		perror("display-fbdev: FBIOPUT_VSCREENINFO");
 		return -1;
 	}
+	priv->var = var;
 
-	if (ioctl(LIBGGI_FD(vis), FBIOGET_FSCREENINFO, &ff->fix) < 0) {
+	if (ioctl(LIBGGI_FD(vis), FBIOGET_FSCREENINFO, &priv->fix) < 0) {
 		perror("display-fbdev: FBIOGET_FSCREENINFO");
-		return -1;
+		return GGI_EFATAL;
 	}
 
-
 	/* check whether we got what we asked for */
-
 	err = 0;
-
 	switch (GT_SCHEME(gt)) {
 
 		case GT_GREYSCALE:
-			if (! ff->var.grayscale ||
-			    GT_DEPTH(gt) != ff->var.bits_per_pixel ||
+			if (! priv->var.grayscale ||
+			    GT_DEPTH(gt) != priv->var.bits_per_pixel ||
 #ifdef FB_TYPE_TEXT
-			    ff->fix.type == FB_TYPE_TEXT ||
+			    priv->fix.type == FB_TYPE_TEXT ||
 #endif
-			    ff->fix.visual == FB_VISUAL_TRUECOLOR ||
-			    ff->fix.visual == FB_VISUAL_DIRECTCOLOR)
-				err--;
+			    priv->fix.visual == FB_VISUAL_TRUECOLOR ||
+			    priv->fix.visual == FB_VISUAL_DIRECTCOLOR)
+				err = GGI_EFATAL;
 			break;
 	
 		case GT_PALETTE:
-			if (GT_DEPTH(gt) != ff->var.bits_per_pixel ||
+			if (GT_DEPTH(gt) != priv->var.bits_per_pixel ||
 #ifdef FB_TYPE_TEXT
-			    ff->fix.type == FB_TYPE_TEXT ||
+			    priv->fix.type == FB_TYPE_TEXT ||
 #endif
-			    ff->fix.visual == FB_VISUAL_TRUECOLOR ||
-			    ff->fix.visual == FB_VISUAL_DIRECTCOLOR)
-				err--;
+			    priv->fix.visual == FB_VISUAL_TRUECOLOR ||
+			    priv->fix.visual == FB_VISUAL_DIRECTCOLOR)
+				err = GGI_EFATAL;
 			break;
 
 		case GT_TRUECOLOR:
-			if ((GT_SIZE(gt)  != ff->var.bits_per_pixel &&
-			     GT_DEPTH(gt) != ff->var.bits_per_pixel) ||
+			if ((GT_SIZE(gt)  != priv->var.bits_per_pixel &&
+			     GT_DEPTH(gt) != priv->var.bits_per_pixel) ||
 #ifdef FB_TYPE_TEXT
-			    ff->fix.type  == FB_TYPE_TEXT ||
+			    priv->fix.type  == FB_TYPE_TEXT ||
 #endif
-			    (ff->fix.visual != FB_VISUAL_TRUECOLOR &&
-			     ff->fix.visual != FB_VISUAL_DIRECTCOLOR))
-				err--;
+			    (priv->fix.visual != FB_VISUAL_TRUECOLOR &&
+			     priv->fix.visual != FB_VISUAL_DIRECTCOLOR))
+				err = GGI_EFATAL;
 			break;
 		
 #ifdef FB_TYPE_TEXT
 		case GT_TEXT:
-			if (ff->fix.type != FB_TYPE_TEXT)
+			if (priv->fix.type != FB_TYPE_TEXT)
 #endif
-				err--;
+				err = GGI_EFATAL;
 	}
 	
 	if (err) {
@@ -215,11 +207,14 @@ static int do_change_mode(ggi_visual *vis)
 		GGIDPRINT_MODE("display-fbdev: Change mode OK.\n");
 	}
 	
-	if (! err && (ff->fix.ypanstep == 0) && (mode->frames > 1)) {
+	if (! err && (priv->fix.ypanstep == 0) && (mode->frames > 1)) {
 		mode->frames = 1;
 		GGIDPRINT_MODE("display-fbdev: cannot do vertical panning "
 				"-- frames reduced to 1.\n");
 	}
+
+	/* Reset panning and frames */
+        vis->d_frame_num = vis->origin_x = vis->origin_y = 0;
 
 	return err;
 }
@@ -227,39 +222,69 @@ static int do_change_mode(ggi_visual *vis)
 
 static int do_mmap(ggi_visual *vis)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 	ggi_graphtype gt;
-
+	int xres_in_bytes;
 	int i;
 
+	/* Unmap previous mapping */
+	if (priv->fb_ptr != NULL) {
+		_GGI_free_dbs(vis);
+		/* Clear old contents */
+		memset(priv->fb_ptr, 0, priv->mmap_size);
+		munmap(priv->fb_ptr, priv->mmap_size);
+	}
 
         /* calculate framebuffer size */
-	
 	gt = LIBGGI_MODE(vis)->graphtype;
 
-	ff->frame_size = LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis);
-	ff->frame_size = (ff->frame_size * GT_SIZE(gt) + 7) / 8;
+	switch (priv->fix.type) {
+	case FB_TYPE_PLANES:
+		if (priv->fix.line_length) {
+			xres_in_bytes = priv->fix.line_length * GT_SIZE(gt);
+		} else {
+			xres_in_bytes = priv->var.xres_virtual * GT_SIZE(gt)/8;
+		}
+		break;
+	case FB_TYPE_INTERLEAVED_PLANES:
+		if (priv->fix.line_length) {
+			xres_in_bytes = priv->fix.line_length *
+				priv->var.bits_per_pixel * GT_SIZE(gt);
+		} else {
+			xres_in_bytes = priv->var.xres_virtual *
+				priv->var.bits_per_pixel * GT_SIZE(gt) / 8;
+		}
+		break;
+	default:
+		if (priv->fix.line_length) {
+			xres_in_bytes = priv->fix.line_length;
+		} else {
+			xres_in_bytes = priv->var.xres_virtual *
+				priv->var.bits_per_pixel/8;
+		}
+		break;
+	}
 
-	ff->fb_size = ff->frame_size * LIBGGI_MODE(vis)->frames;
-	ff->mmap_size = (ff->fb_size + 0x0fff) & ~0x0fff;
+	priv->frame_size = xres_in_bytes * LIBGGI_VIRTY(vis);
+	priv->fb_size = priv->frame_size * LIBGGI_MODE(vis)->frames;
+	priv->mmap_size = (priv->fb_size + 0x0fff) & ~0x0fff;
 	
 	GGIDPRINT_MODE("display-fbdev: frame_size=0x%x fb_size=0x%x "
-		    "mmap_size=0x%x\n", ff->frame_size,
-		    ff->fb_size, ff->mmap_size);
+		    "mmap_size=0x%x\n", priv->frame_size,
+		    priv->fb_size, priv->mmap_size);
 
-	ff->fb_ptr = mmap(NULL, ff->mmap_size, PROT_READ | PROT_WRITE, 
-			  MAP_SHARED, LIBGGI_FD(vis), 0);
+	priv->fb_ptr = mmap(NULL, priv->mmap_size, PROT_READ | PROT_WRITE, 
+			    MAP_SHARED, LIBGGI_FD(vis), 0);
 
-	GGIDPRINT_MODE("display-fbdev: FB_PTR=%p\n", ff->fb_ptr);
+	GGIDPRINT_MODE("display-fbdev: FB_PTR=%p\n", priv->fb_ptr);
 
-	if (ff->fb_ptr == (void *)(-1)) {
-		ff->fb_ptr = NULL;
-		return -1;
+	if (priv->fb_ptr == MAP_FAILED) {
+		priv->fb_ptr = NULL;
+		return GGI_EFATAL;
 	}
 
 	/* clear all frames */
-	memset(ff->fb_ptr, 0, ff->fb_size);
+	memset(priv->fb_ptr, 0, priv->fb_size);
 
 	/* Set up pixel format */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -275,18 +300,18 @@ static int do_mmap(ggi_visual *vis)
 
 	case GT_TRUECOLOR:
 		GGIDPRINT_MODE("fbdev: RGB %d:%d:%d offsets %d:%d:%d\n",
-			ff->var.red.length, ff->var.green.length,
-			ff->var.blue.length, ff->var.red.offset,
-			ff->var.green.offset, ff->var.blue.offset);
+			priv->var.red.length, priv->var.green.length,
+			priv->var.blue.length, priv->var.red.offset,
+			priv->var.green.offset, priv->var.blue.offset);
 
 		LIBGGI_PIXFMT(vis)->red_mask =
-		((1 << ff->var.red.length) - 1) << ff->var.red.offset;
+		((1 << priv->var.red.length) - 1) << priv->var.red.offset;
 			
 		LIBGGI_PIXFMT(vis)->green_mask =
-		((1 << ff->var.green.length) - 1) << ff->var.green.offset;
+		((1 << priv->var.green.length) - 1) << priv->var.green.offset;
 			
 		LIBGGI_PIXFMT(vis)->blue_mask =
-		((1 << ff->var.blue.length) - 1) << ff->var.blue.offset;
+		((1 << priv->var.blue.length) - 1) << priv->var.blue.offset;
 		break;
 
 	case GT_TEXT:
@@ -300,7 +325,6 @@ static int do_mmap(ggi_visual *vis)
 
 	/* set up direct buffers */
 	for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
-
 		ggi_directbuffer *buf;
 
 		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
@@ -309,52 +333,33 @@ static int do_mmap(ggi_visual *vis)
 
 		buf->frame = i;
 		buf->type  = GGI_DB_NORMAL;
-		buf->read  = (uint8 *) ff->fb_ptr + i * ff->frame_size;
+		buf->read  = (uint8 *) priv->fb_ptr + i * priv->frame_size;
 		buf->write = buf->read;
 
-		if (ff->fix.type == FB_TYPE_PLANES) {
+		if (priv->fix.type == FB_TYPE_PLANES) {
 		
 			buf->layout = blPixelPlanarBuffer;
 
-			if (ff->fix.line_length) {
-				buf->buffer.plan.next_line = 
-					ff->fix.line_length;
-			} else {
-				buf->buffer.plan.next_line = 
-					ff->var.xres_virtual/8;
-			}
+			buf->buffer.plan.next_line =
+				xres_in_bytes /	GT_SIZE(gt);
 			buf->buffer.plan.next_plane = 
-				ff->fix.line_length * LIBGGI_VIRTY(vis);
+				buf->buffer.plan.next_line * LIBGGI_VIRTY(vis);
 			buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
 
-		} else if (ff->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
+		} else if (priv->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
 
 			buf->layout = blPixelPlanarBuffer;
 
-			if (ff->fix.line_length) {
-				buf->buffer.plan.next_line = 
-					ff->fix.line_length *
-					ff->var.bits_per_pixel;
-			} else {
-				buf->buffer.plan.next_line = 
-					ff->var.xres_virtual *
-					ff->var.bits_per_pixel/8;
-			}
-			buf->buffer.plan.next_plane = ff->fix.type_aux;
+			buf->buffer.plan.next_line =
+				xres_in_bytes / GT_SIZE(gt);
+			buf->buffer.plan.next_plane = priv->fix.type_aux;
 			buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
 
 		} else {
 			buf->type  |= GGI_DB_SIMPLE_PLB;
 			buf->layout = blPixelLinearBuffer;
 
-			if (ff->fix.line_length) {
-				buf->buffer.plb.stride =
-					ff->fix.line_length;
-			} else {
-				buf->buffer.plb.stride =
-					ff->var.xres_virtual *
-					ff->var.bits_per_pixel/8;
-			}
+			buf->buffer.plb.stride = xres_in_bytes;
 			buf->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 		}
 	}
@@ -365,57 +370,51 @@ static int do_mmap(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 	int err, id;
-
 	char libname[256], libargs[256];
-
 	ggi_graphtype gt;
 
-
 	err = do_change_mode(vis);
-
 	if (err) {
 		return err;
 	}
 
 	err = do_mmap(vis); 
-	
 	if (err) {
 		return err;
 	}
 
+	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 	for(id=1; GGI_fbdev_getapi(vis, id, libname, libargs) == 0; id++) {
-
 		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
-
 			fprintf(stderr,"display-fbdev: Error opening the "
 				"%s (%s) library.\n", libname, libargs);
-			return -1;
+			return GGI_EFATAL;
 		}
 
-		GGIDPRINT_LIBS("Success in loading %s (%s)\n", 
-			    libname, libargs);
+		GGIDPRINT_LIBS("Success in loading %s (%s)\n",
+			       libname, libargs);
 	}
 
 	if (_ggiOpenDL(vis, "generic-kgi", NULL, NULL) != NULL) {
-		ff->have_kgi = 1;
+		priv->have_kgi = 1;
 	} else {
-		LIBGGI_GC(vis) = ff->normalgc;
-		ff->have_kgi = 0;
+		LIBGGI_GC(vis) = priv->normalgc;
+		priv->have_kgi = 0;
 	}
 
 	/* set up palette */
+	if (vis->palette) free(vis->palette);
 
 	gt = LIBGGI_GT(vis);
-
 	if ((GT_SCHEME(gt) == GT_PALETTE) || (GT_SCHEME(gt) == GT_TEXT)) {
-
 	    	int nocols = 1 << GT_DEPTH(gt);
 
 		vis->palette = _ggi_malloc(nocols * sizeof(ggi_color));
-
 		vis->opcolor->setpalvec = GGI_fbdev_setpalvec;
+		/* Initialize palette */
+		ggiSetColorfulPalette(vis);
 	}
 	
 	vis->opdraw->setorigin = GGI_fbdev_setorigin;
@@ -431,22 +430,11 @@ static int do_setmode(ggi_visual *vis)
 
 int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
 	int err;
-
 
         if ((err = ggiCheckMode(vis, mode)) != 0) {
 		return err;
 	}
-
-	_GGI_free_dbs(vis);
-
-	if (ff->fb_ptr != NULL) {
-		munmap(ff->fb_ptr, ff->mmap_size);
-		ff->fb_ptr = NULL;
-	}
-	
 
 	GGIDPRINT_MODE("display-fbdev: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
@@ -455,15 +443,10 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
-
-	/* Setup framebuffer, and mmapping */
-	_GGI_fbdev_save_palette(vis);
-	_GGI_fbdev_save_panning(vis);
-
 	/* Now actually set the mode */
-	if (do_setmode(vis) != 0) {
-		return -1;
+	err = do_setmode(vis);
+	if (err != 0) {
+		return err;
 	}
 
 	GGIDPRINT_MODE("display-fbdev: setmode Success.\n");
@@ -474,20 +457,16 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_fbdev_resetmode(ggi_visual *vis)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 
-	if (ff->fb_ptr != NULL) {
-	
+	if (priv->fb_ptr != NULL) {
 		_GGI_free_dbs(vis);
-
-		munmap(ff->fb_ptr, ff->mmap_size);
-		ff->fb_ptr = NULL;
+		/* Clear framebuffer */
+		memset(priv->fb_ptr, 0, priv->mmap_size);
+		munmap(priv->fb_ptr, priv->mmap_size);
 	}
-
-	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &ff->orig_var);
-
-	_GGI_fbdev_restore_palette(vis);
-	_GGI_fbdev_restore_panning(vis);
+	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &priv->orig_var);
+	ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &priv->orig_var);
 
 	return 0;
 }
@@ -495,29 +474,23 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 
 int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 	ggi_graphtype gt = mode->graphtype;
-
 	int err;
-
 
 	GGIDPRINT_MODE("display-fbdev: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
-
 	
 	/* handle GT_AUTO in graphtype */
-
 	if (gt == GT_AUTO) {
-
 #ifdef FB_TYPE_TEXT
-		if (ff->orig_fix.type == FB_TYPE_TEXT)
+		if (priv->orig_fix.type == FB_TYPE_TEXT)
 			GT_SETSCHEME(gt, GT_TEXT);
 		else
 #endif
-		switch (ff->orig_fix.visual) {
+		switch (priv->orig_fix.visual) {
 
 		case FB_VISUAL_MONO01:
 		case FB_VISUAL_MONO10:
@@ -526,7 +499,7 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 		case FB_VISUAL_PSEUDOCOLOR:
 		case FB_VISUAL_STATIC_PSEUDOCOLOR:
-			GT_SETSCHEME(gt, ff->orig_var.grayscale ? 
+			GT_SETSCHEME(gt, priv->orig_var.grayscale ? 
 				GT_GREYSCALE : GT_PALETTE);
 			break;
 
@@ -538,7 +511,7 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 		default:
 			fprintf(stderr, "display-fbdev: WARNING: unknown "
 				"visual (0x%02x) of framebuffer.\n",
-				ff->orig_fix.visual);
+				priv->orig_fix.visual);
 			break;
 		}
 	}
@@ -546,22 +519,20 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	if (GT_DEPTH(gt) == GT_AUTO) {
 
 		if ((GT_SCHEME(gt) == GT_TRUECOLOR) &&
-		    (ff->orig_fix.visual == FB_VISUAL_TRUECOLOR ||
-		     ff->orig_fix.visual == FB_VISUAL_TRUECOLOR)) {
+		    (priv->orig_fix.visual == FB_VISUAL_TRUECOLOR ||
+		     priv->orig_fix.visual == FB_VISUAL_TRUECOLOR)) {
 
-			GT_SETDEPTH(gt, ff->orig_var.red.length   +
-					ff->orig_var.green.length +
-					ff->orig_var.blue.length);
+			GT_SETDEPTH(gt, priv->orig_var.red.length   +
+					priv->orig_var.green.length +
+					priv->orig_var.blue.length);
 		} else {
-			GT_SETDEPTH(gt, ff->orig_var.bits_per_pixel);
+			GT_SETDEPTH(gt, priv->orig_var.bits_per_pixel);
 		}
 	}
 
 	mode->graphtype = _GGIhandle_gtauto(gt);
 
-
 	/* handle GGI_AUTO in ggi_mode */
-
 	if (mode->dpp.x == GGI_AUTO) {
 		mode->dpp.x = (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
 		     FB_KLUDGE_FONTX : 1;
@@ -572,14 +543,11 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 		     FB_KLUDGE_FONTY : 1;
 	}
 
-	_GGIhandle_ggiauto(mode, ff->orig_var.xres / mode->dpp.x,
-				 ff->orig_var.yres / mode->dpp.y);
-
+	_GGIhandle_ggiauto(mode, priv->orig_var.xres / mode->dpp.x,
+				 priv->orig_var.yres / mode->dpp.y);
 
 	/* now check stuff */
-
 	err = 0;
-
 	if ((mode->visible.x <= 0) || (mode->visible.y <= 0) ||
 	    (mode->virt.x    <= 0) || (mode->virt.y    <= 0) ||
 	    (GT_SIZE(mode->graphtype) < GT_DEPTH(mode->graphtype))) {
@@ -590,19 +558,17 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	if (mode->virt.x < mode->visible.x) {
 		mode->virt.x = mode->visible.x;
-		err--;
+		err = -1;
 	}
 		
 	if (mode->virt.y < mode->visible.y) {
 		mode->virt.y = mode->visible.y;
-		err--;
+		err = -1;
 	}
-	
 
 	/* Now use FB_ACTIVATE_TEST to let the framebuffer driver check
 	 * & upgrade the mode.  !!! IMPLEMENT ME
 	 */
-
 	GGIDPRINT_MODE("display-fbdev: result %d %dx%d#%dx%dF%d[0x%02x]\n",
 			err, mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 

@@ -36,31 +36,12 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
 
-void _GGI_fbdev_save_panning(ggi_visual *vis)
-{
-}
-
-void _GGI_fbdev_restore_panning(ggi_visual *vis)
-{
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
-	if ((ff->var.xoffset != 0) && (ff->var.yoffset != 0)) {
-		ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, 
-			&FBDEV_PRIV(vis)->orig_var);
-	}
-}
-
-
-/* ---------------------------------------------------------------------- */
-
 
 int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
 	int max_x = LIBGGI_VIRTX(vis) - LIBGGI_X(vis);
 	int max_y = LIBGGI_VIRTY(vis) - LIBGGI_Y(vis);
-
 	int err=0;
 
 	if ((ff->fix.xpanstep == 0) && (ff->fix.ypanstep == 0)) {

@@ -56,8 +56,6 @@ typedef struct fbdev_hook
 	long  mmap_size;
 	long  frame_size;
 
-	char *devicetype;
-
 	struct fb_var_screeninfo var;
 	struct fb_fix_screeninfo fix;
 
@@ -69,9 +67,10 @@ typedef struct fbdev_hook
 	struct fb_var_screeninfo orig_var;
 	struct fb_fix_screeninfo orig_fix;
 	
-	uint16 orig_reds[256];
-	uint16 orig_greens[256];
-	uint16 orig_blues[256];
+	/* Save original palette here if it exists */
+	uint16 *orig_reds;
+	uint16 *orig_greens;
+	uint16 *orig_blues;
 
 	/* Miscellaneous */
 	int dohalt;
@@ -92,13 +91,5 @@ typedef struct fbdev_hook
 #define FBDEV_INP_KBD    0x01
 #define FBDEV_INP_MOUSE  0x02
 #define FBDEV_INP_VT     0x04   /* not really an input. too bad */
-
-/* Internal routines */
-void _GGI_fbdev_save_palette(ggi_visual *vis);
-void _GGI_fbdev_save_panning(ggi_visual *vis);
-
-void _GGI_fbdev_restore_palette(ggi_visual *vis);
-void _GGI_fbdev_restore_panning(ggi_visual *vis);
-
 
 #endif /* _GGI_DISPLAY_FBDEV_H */

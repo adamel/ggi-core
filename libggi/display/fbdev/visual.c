@@ -156,6 +156,69 @@ GGI_fbdev_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 	return 0;
 }
 
+
+static void 
+save_palette(ggi_visual *vis)
+{
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	struct fb_cmap cmap;
+	int len;
+
+	if ((priv->orig_var.bits_per_pixel < 1) || 
+	    (priv->orig_var.bits_per_pixel > 8)) {
+		priv->orig_reds = NULL;
+		return;
+	}
+	len = 1 << priv->orig_var.bits_per_pixel;
+	
+	priv->orig_reds = malloc(sizeof(uint16)*len*3);
+	if (priv->orig_reds == NULL) {
+		return;
+	}
+
+	cmap.start = 0;
+	cmap.len   = len;
+	cmap.red   = priv->orig_reds;
+	cmap.green = priv->orig_greens = priv->orig_reds + len;
+	cmap.blue  = priv->orig_blues  = priv->orig_greens + len;
+	cmap.transp = NULL;
+
+	if (ioctl(LIBGGI_FD(vis), FBIOGETCMAP, &cmap) < 0) {
+		GGIDPRINT_COLOR("display-fbdev: GETCMAP failed.\n");
+	} else {
+		GGIDPRINT_COLOR("display-fbdev: Saved palette (len=%d).\n",
+				cmap.len);
+	}
+}
+
+
+static void 
+restore_palette(ggi_visual *vis)
+{
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	struct fb_cmap cmap;
+
+	if (priv->orig_reds == NULL) return;
+	
+	cmap.start  = 0;
+	cmap.len    = 1 << priv->orig_var.bits_per_pixel;
+	cmap.red    = priv->orig_reds;
+	cmap.green  = priv->orig_greens;
+	cmap.blue   = priv->orig_blues;
+	cmap.transp = NULL;
+
+	if (ioctl(LIBGGI_FD(vis), FBIOPUTCMAP, &cmap) < 0) {
+		GGIDPRINT_COLOR("display-fbdev: PUTCMAP failed.\n");
+	} else {
+		GGIDPRINT_COLOR("display-fbdev: Restored palette (len=%d).\n", 
+				cmap.len);
+	}
+
+	free(priv->orig_reds);
+	priv->orig_reds = NULL;
+}
+
+
 static int do_cleanup(ggi_visual *vis)
 {
 	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
@@ -166,8 +229,8 @@ static int do_cleanup(ggi_visual *vis)
 	GGIDPRINT("display-fbdev: GGIdlcleanup start.\n");
 
 	if (LIBGGI_FD(vis) >= 0) {
-
 		GGI_fbdev_resetmode(vis);
+		restore_palette(vis);
 
 		if (vis->input != NULL) {
 			giiClose(vis->input);
@@ -176,8 +239,6 @@ static int do_cleanup(ggi_visual *vis)
 
 		close(LIBGGI_FD(vis));
 	}
-
-	if (priv->devicetype) free(priv->devicetype);
 
 	free(priv->normalgc);
 	free(priv);
@@ -189,53 +250,44 @@ static int do_cleanup(ggi_visual *vis)
 	return 0;
 }
 
-char *determine_default_FB(ggi_visual *vis)
+static int
+get_fbdev(char *devname)
 {
 #ifdef FBIOGET_CON2FBMAP
-
-	/*  fbdev_hook *priv = LIBGGI_PRIVATE(vis);  */
-
 	struct vt_stat qry_stat;  
 	struct fb_con2fbmap map;
-
 	int fb, fd;
-
-	static char devname[40];
-
+	int devfs = 0;
 
 	/* determine VT number */
-
 	fd = open("/dev/tty", O_RDONLY);
 
 	if (fd < 0) {
 		perror("display-fbdev: failed to open tty");
-		return "/dev/fb0";
+		return -1;
 	}
 
 	if (ioctl(fd, VT_GETSTATE, &qry_stat) == 0) {
-	
 		map.console = qry_stat.v_active;
-		
 		GGIDPRINT_MISC("display-fbdev: Using VT %d.\n", map.console);
 	} else {
 		perror("display-fbdev: ioctl(VT_GETSTATE) failed");
 		close(fd);
-
-		return "/dev/fb0";
+		return -1;
 	}
-
 	close(fd);
 
-
 	/* find a framebuffer to open */
-
 	for (fb=0; fb < 32; fb++) {
-		
 		sprintf(devname, "/dev/fb%d", fb);
-
 		fd = open(devname, O_RDONLY);
-
 		if (fd >= 0) {
+			break;
+		}
+		sprintf(devname, "/dev/fb/%d", fb);
+		fd = open(devname, O_RDONLY);
+		if (fd >= 0) {
+			devfs = 1;
 			break;
 		}
 	}
@@ -243,37 +295,60 @@ char *determine_default_FB(ggi_visual *vis)
 	if (fb >= 32) {
 		/* not found */
 		GGIDPRINT_MISC("display-fbdev: Could not find a framebuffer "
-			"device with read permission.\n");
-		return "/dev/fb0";
+			       "device with read permission.\n");
+		return -1;
 	}
 
 	if (ioctl(fd, FBIOGET_CON2FBMAP, &map) != 0) {
-		
 		perror("display-fbdev: ioctl(FBIOGET_CON2FBMAP) failed");
 		close(fd);
-
-		return "/dev/fb0";
+		return -1;
 	}
 
 	close(fd);
 
-	sprintf(devname, "/dev/fb%d", map.framebuffer);
+	if (devfs) {
+		sprintf(devname, "/dev/fb/%d", map.framebuffer);
+	} else {
+		sprintf(devname, "/dev/fb%d", map.framebuffer);
+	}
 
 	GGIDPRINT_MISC("display-fbdev: Determined VT %d is on FB %d\n",
-		    map.console, map.framebuffer);
+		       map.console, map.framebuffer);
 
-	return devname;
+	return 0;
 #else
-	return "/dev/fb0";
+	return -1;
 #endif
 }
 
 
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+#define MAX_DEV_LEN	63
+
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
+	char  devicename[MAX_DEV_LEN+1];
 	fbdev_hook *priv;
 
 	GGIDPRINT("display-fbdev: GGIdlinit start.\n");
+
+	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
+		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
+				   fbdev_options, FBDEV_OPTIONS) == NULL) {
+			fprintf(stderr, "display-fbdev: error in "
+				"$GGI_FBDEV_OPTIONS\n");
+			return GGI_DL_ERROR;
+		}
+	}
+	
+	if (args) {
+		args = ggParseOptions(args, fbdev_options, FBDEV_OPTIONS);
+		if (args == NULL) {
+			fprintf(stderr, "display-fbdev: error in "
+				"arguments.\n");
+			return GGI_DL_ERROR;
+		}
+	}
 
 	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(fbdev_hook));
 	
@@ -283,42 +358,20 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	priv->autoswitch = 1;
 	priv->switchpending = 0;
 
-	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
-		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
-			fbdev_options, FBDEV_OPTIONS) == NULL) {
-			
-			fprintf(stderr, "display-fbdev: error in "
-				"$GGI_FBDEV_OPTIONS.\n");
-			free(priv);
-			return GGI_DL_ERROR;
-		}
-	}
-	
-	if (args) {
-		args = ggParseOptions((char *)args, fbdev_options,
-				FBDEV_OPTIONS);
-
-		if (args == NULL) {
-			
-			fprintf(stderr, "display-fbdev: error in "
-				"arguments.\n");
-			free(priv);
-			return GGI_DL_ERROR;
-		}
-	}
-
-
 	/* handle args */
-
 	while (args && *args && isspace(*args)) args++;
 
 	if (args && *args) {
-		priv->devicetype = strdup(args);
+		strncpy(devicename, args, MAX_DEV_LEN);
 	} else if (getenv("FRAMEBUFFER") != NULL) {
-		priv->devicetype = strdup(getenv("FRAMEBUFFER"));
+		strncpy(devicename, getenv("FRAMEBUFFER"), MAX_DEV_LEN);
 	} else {
-		priv->devicetype = strdup(determine_default_FB(vis));
+		if (get_fbdev(devicename) != 0) {
+			*devicename = '\0';
+		}
 	}
+	/* Make sure string is terminated */
+	devicename[MAX_DEV_LEN] = '\0';
 	
 	priv->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE | FBDEV_INP_VT;
 
@@ -335,34 +388,37 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		priv->inputs &= ~FBDEV_INP_VT;
 	}
 	
-
 	/* now open the framebuffer device */
-
-	LIBGGI_FD(vis) = open(priv->devicetype, O_RDWR);
+	strdup("/dev/fb0");
+	if (*devicename != '\0') {
+		LIBGGI_FD(vis) = open(devicename, O_RDWR);
+	} else {
+		LIBGGI_FD(vis) = open("/dev/fb0", O_RDWR);
+		if (LIBGGI_FD(vis) < 0) {
+			LIBGGI_FD(vis) = open("/dev/fb/0", O_RDWR);
+		}
+	}
 
 	if (LIBGGI_FD(vis) < 0) {
 		fprintf(stderr, "display-fbdev: Couldn't open "
-			"framebuffer device %s: %s\n", priv->devicetype,
+			"framebuffer device %s: %s\n", devicename,
 			strerror(errno));
 
-		free(priv->devicetype); free(priv);
+		free(priv);
 		return GGI_DL_ERROR;
 	}
 
 	/* read original mode on framebuffer */
-
 	if ((ioctl(LIBGGI_FD(vis),FBIOGET_FSCREENINFO,&priv->orig_fix) < 0) ||
 	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&priv->orig_var) < 0)) {
-	    
 		perror("display-fbdev: GET_SCREENINFO");
-
-		close(LIBGGI_FD(vis)); LIBGGI_FD(vis) = -1;
-		free(priv->devicetype); free(priv);
+		close(LIBGGI_FD(vis));
+		LIBGGI_FD(vis) = -1;
+		free(priv);
 		return GGI_DL_ERROR;
 	}
+	save_palette(vis);
 
-	LIBGGI_GC(vis) = priv->normalgc = _ggi_malloc(sizeof(ggi_gc));
-	
 	/* Open keyboard and mouse input */
 	if (priv->inputs & FBDEV_INP_KBD) {
 		ggi_linvtsw_arg vtswarg;
@@ -387,25 +443,30 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		} else {
 			priv->doswitch = NULL;
 		}
-
 		if (vtnum != -1) {
-			sprintf(strbuf, "%s:/dev/tty%d", inputstr, vtnum);
+			sprintf(strbuf, "linux-kbd:/dev/tty%d", vtnum);
 			inputstr = strbuf;
 		}
-		vis->input = giiOpen(inputstr, NULL);
 
+		vis->input = giiOpen(inputstr, NULL);
 		if (vis->input == NULL) {
-			fprintf(stderr,
-"display-fbdev: Unable to open linux-kbd, trying stdin input.\n");
-			/* We're on the Linux console so we want ansikey. */
-			vis->input = giiOpen("stdin:ansikey", NULL);
+			if (vtnum != -1) {
+				sprintf(strbuf, "linux-kbd:/dev/vc/%d", vtnum);
+				vis->input = giiOpen(inputstr, NULL);
+			}
 			if (vis->input == NULL) {
 				fprintf(stderr,
+"display-fbdev: Unable to open linux-kbd, trying stdin input.\n");
+				/* We're on the Linux console so we want
+				   ansikey. */
+				vis->input = giiOpen("stdin:ansikey", NULL);
+				if (vis->input == NULL) {
+					fprintf(stderr,
 "display-fbdev: Unable to open stdin input, try running with '-nokbd'.\n");
-				close(LIBGGI_FD(vis));
-				free(priv->normalgc);
-				free(priv);
-				return GGI_DL_ERROR;
+					close(LIBGGI_FD(vis));
+					free(priv);
+					return GGI_DL_ERROR;
+				}
 			}
 		}
 	}
@@ -415,6 +476,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
 	}
+
+	LIBGGI_GC(vis) = priv->normalgc = _ggi_malloc(sizeof(ggi_gc));
 
 	/* Mode management */
 	vis->opdisplay->getmode   = GGI_fbdev_getmode;
