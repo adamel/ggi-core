@@ -72,7 +72,7 @@ if test -n "$GGI_64"; then
    have_64bit_int="yes"
 fi
 
-if test "x$ac_cc_can_int64" = "xno"; then 
+if test "x$have_64bit_int" = "xno"; then 
   GGI_DEFINE_INT64="#undef"
   AC_MSG_RESULT([No working 64-bit integers.  64-bit code will be disabled.])
 else
