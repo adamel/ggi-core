@@ -42,10 +42,6 @@ ifeq ($(OS),IRIX)
 demoSHBINLDLIBS=-lm
 endif
 
-ifeq ($(OS),Linux)
-SHBINS += sndshow
-endif
-
 ifeq ($(TARG_kgi),on)
 SHBINS += tunemode 
 endif
