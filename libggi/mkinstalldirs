@@ -26,6 +26,10 @@ do
 
         mkdir "$pathcomp" || lasterr=$?
 
+	if test "$?" = "0"; then
+	  chmod 0755 "$pathcomp"
+ 	fi
+	
         if test ! -d "$pathcomp"; then
   	  errstatus=$lasterr
         fi
