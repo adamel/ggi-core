@@ -144,7 +144,7 @@ int ggInit(void)
 #endif
 #else
 /* No SIGPROF signal! Ok on Win32 as there is structured exception handling */
-#ifndef (__WIN32__)
+#ifndef __WIN32__
 #warning The SIGPROF signal is not available, what to do?
 #endif
 #endif /* SIGPROF */
