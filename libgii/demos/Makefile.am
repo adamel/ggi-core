@@ -1,5 +1,6 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
+man_MANS = mhub.1
 noinst_PROGRAMS = demo filter
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes} \
