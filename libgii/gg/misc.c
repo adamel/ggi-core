@@ -61,11 +61,11 @@ const char *ggGetUserDir(void)
 		ptr = malloc(strlen(uid) + strlen("/tmp//Temporary Items")+1);
 		sprintf(ptr, "/tmp/%s/Temporary Items", uid);
 
-#else if defined(__USE_POSIX) || defined(__USE_POSIX2)
+#elif defined(__USE_POSIX) || defined(__USE_POSIX2)
 		/* this hopefully catches all unix environments */
 		ptr = "/tmp";
 
-#else if defined(__WIN32__) && !defined(__CYGWIN__)
+#elif defined(__WIN32__) && !defined(__CYGWIN__)
 		/* Should catch all win32 platforms */
 #error Set ptr to an appropriate common default path for win32 platforms.
 #else 

@@ -58,7 +58,7 @@ extern void	*_gg_global_mutex;
 # define GGCLOSELIB(handle)	FreeLibrary((handle))
 # define GGDLERROR()		NULL
 
-#else if defined(MAC_OS) || defined(MAC_OS_X_SERVER) || defined(DARWIN)
+#elif defined(MAC_OS) || defined(MAC_OS_X_SERVER) || defined(DARWIN)
 # ifdef HAVE_MACH_O_DYLD_H
 #  include <mach-o/dyld.h>
 # endif
