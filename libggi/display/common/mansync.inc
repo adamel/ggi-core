@@ -86,6 +86,8 @@
 	#define MANSYNC_SIGNAL	SIGPROF
 #endif
 
+static void _mansync_ignore(ggi_visual *vis);
+
 static void _mansync_dummy(int unused)
 {
 	signal(MANSYNC_SIGNAL, _mansync_dummy);
@@ -120,9 +122,10 @@ static void _mansync_start(ggi_visual *vis)
 
 static void _mansync_stop(ggi_visual *vis)
 {
-	signal(MANSYNC_SIGNAL, MANSYNC_OLDHANDLER);
+	_mansync_ignore(vis);
 	kill(MANSYNC_CHILDPID, SIGKILL);
 	waitpid(MANSYNC_CHILDPID, NULL, 0);
+	signal(MANSYNC_SIGNAL, MANSYNC_OLDHANDLER);
 	MANSYNC_ISASYNC = 1;
 }
 
