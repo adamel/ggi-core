@@ -84,7 +84,7 @@ bindist::
 demos:
 	$(MAKE) -C demos $(MFLAGS)
 
-clean::
+basicclean::
 	$(RM) $(PATCHLIB) $(PATCHLIBOBJS) ${ggi_conffile} \
 		$(SHLIBGGI) $(SHLIBGGI_A) libggi.$(DLLEXT)
 
