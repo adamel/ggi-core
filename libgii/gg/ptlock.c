@@ -92,6 +92,13 @@ busy:
 /* Cleanup handler to decrement lock->users if cancelled when waiting. */
 static void dec(void *thing) { if (*((int *)thing) > 1) (*((int *)thing))--; }
 
+/* This silences some compiler warnings by providing the correct typecasts
+ * for using pthread_cleanup_push with _pthread_mutex_unlock.
+ */
+static void _gg_unlock_pt_void(void *arg) { 
+  pthread_mutex_unlock((pthread_mutex_t *)arg);
+}
+
 void ggLock(void *lock) {
 	pthread_mutex_t *l = &((struct _gg_pthread_lock *)lock)->mtx;
 	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
@@ -99,7 +106,7 @@ void ggLock(void *lock) {
 	int ct;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
-	pthread_cleanup_push(pthread_mutex_unlock, (void *)l);
+	pthread_cleanup_push(_gg_unlock_pt_void, (void *)(l));
 	if (pthread_mutex_lock(l)) _gg_death_spiral();
 	(*users)++;
 	if (*users > 1) {
@@ -118,7 +125,7 @@ void ggUnlock(void *lock) {
 	int ct;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
-	pthread_cleanup_push(pthread_mutex_unlock, (void *)l);
+	pthread_cleanup_push(_gg_unlock_pt_void, (void *)l);
 	if (pthread_mutex_lock(l)) _gg_death_spiral();
 	if (*users && --(*users) && pthread_cond_signal(c)) _gg_death_spiral();
 	pthread_cleanup_pop(1);
@@ -133,7 +140,7 @@ int ggTryLock(void *lock) {
 	int ct;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
-	pthread_cleanup_push(pthread_mutex_unlock, (void *)l);
+	pthread_cleanup_push(_gg_unlock_pt_void, (void *)l);
 	if (pthread_mutex_lock(l)) _gg_death_spiral();
 	if (!*users) (*users)++;
 	else ret = -1;
