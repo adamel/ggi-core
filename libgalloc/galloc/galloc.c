@@ -661,8 +661,17 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
 		break;
 		}
 
+	case GA_COORDBASE_DOT:
+
+		return ggiGADot2Pixel(vis, coord, pixel);
+
+	case GA_COORDBASE_PIXEL:
+
+		pixel[0] = coord;
+		break;
+
 	default:
-		/* Sorry, no natural meassure */
+		/* Sorry, no supported meassure */
 		return GALLOC_EFAILED;
 	}	/* switch */
 
@@ -722,6 +731,15 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 		coord->y = (int)(mmpp_y * tmp_y);
 		break;
 		}
+
+	case GA_COORDBASE_DOT:
+
+		return ggiGAPixel2Dot(vis, pixel, coord);
+
+	case GA_COORDBASE_PIXEL:
+
+		coord[0] = pixel;
+		break;
 
 	default:
 		/* Sorry, no natural meassure */
