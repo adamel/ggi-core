@@ -75,14 +75,11 @@ int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
 	if (vis==NULL || LIBGGI_GC(vis)==NULL || LIBGGI_MODE(vis)==NULL)
 		return -1;
 
-	/* ++Andrew: Limit the clip region to the screen */
-
-	if (left < 0) left = 0;
-	if (top  < 0) top  = 0;
-	if (right  > LIBGGI_MODE(vis)->virt.x) 
-		right  = LIBGGI_MODE(vis)->virt.x;
-	if (bottom > LIBGGI_MODE(vis)->virt.y) 
-		bottom = LIBGGI_MODE(vis)->virt.y;
+	if ((left < 0) || (top < 0) || 
+	    (right  > LIBGGI_MODE(vis)->virt.x) || 
+	    (bottom > LIBGGI_MODE(vis)->virt.y)) {
+		return -1;
+	}
 
 	LIBGGI_GC(vis)->cliptl.x = left;
 	LIBGGI_GC(vis)->cliptl.y = top;
