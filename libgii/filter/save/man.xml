@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE refentry PUBLIC
+  "-//OASIS//DTD DocBook XML V4.1.2//EN"
+  "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<refentry id="ref-filter-save">
+
+  <refmeta>
+    <refentrytitle><systemitem>filter-save</systemitem></refentrytitle>
+    <manvolnum>7gii</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname><systemitem>filter-save</systemitem></refname>
+    <refpurpose>Event saver</refpurpose>
+  </refnamediv>
+
+  <refsynopsisdiv>
+    <cmdsynopsis>
+      <command>filter-save</command>
+      <arg choice="plain">:</arg>
+      <arg><replaceable>file</replaceable></arg>
+    </cmdsynopsis>
+    <cmdsynopsis>
+      <command>filter-save</command>
+      <arg choice="plain">:</arg>
+      <arg>|<replaceable>cmd</replaceable></arg>
+    </cmdsynopsis>
+  </refsynopsisdiv>
+
+<refsect1><title>Description</title>
+  <para>
+    <systemitem>filter-save</systemitem> writes all events to a
+    file. This can be useful to repeat the same event flow later.
+  </para>
+</refsect1>
+
+<refsect1><title>Options</title>
+  <variablelist>
+    <varlistentry>
+      <term><replaceable>file</replaceable></term>
+      <listitem>
+        <para>
+	Name of the destination file; the default is the standard output.
+	</para>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term><replaceable>cmd</replaceable></term>
+      <listitem>
+        <para>
+	  If the specified name starts with a "|", the following
+	  string is executed as a command and the filter output is
+	  piped into the new process' stdin.
+	</para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+</refsect1>
+
+</refentry>

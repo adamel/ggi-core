@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE refentry PUBLIC
+  "-//OASIS//DTD DocBook XML V4.1.2//EN"
+  "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<refentry id="ref-filter-tcp">
+
+  <refmeta>
+    <refentrytitle><systemitem>filter-tcp</systemitem></refentrytitle>
+    <manvolnum>7gii</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname><systemitem>filter-tcp</systemitem></refname>
+    <refpurpose>TCP/IP event repeater</refpurpose>
+  </refnamediv>
+
+  <refsynopsisdiv>
+    <cmdsynopsis>
+      <command>filter-tcp</command>
+      <arg choice="plain">:</arg>
+      <arg choice="req"><replaceable>host</replaceable></arg>
+      <arg choice="plain">:</arg>
+      <arg choice="req"><replaceable>port</replaceable></arg>
+    </cmdsynopsis>
+  </refsynopsisdiv>
+
+<refsect1><title>Description</title>
+  <para>
+    This filter send all events on a TCP socket.
+  </para>
+</refsect1>
+
+<refsect1><title>Options</title>
+  <variablelist>
+    <varlistentry>
+      <term><replaceable>host</replaceable></term>
+      <listitem>
+        <para>
+	The name of the host to connect to. If it is set to
+	<literal>listen</literal>, the filter will instead wait for a
+	TCP connection.
+	</para>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term><replaceable>port</replaceable></term>
+      <listitem>
+        <para>
+	The port number to connect to on the remote host. If the
+	filter is waiting for a connection, this is the port number on
+	wich it listens.
+	</para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+</refsect1>
+
+<refsect1><title>See Also</title>
+  <simplelist type="inline">
+    <member><link linkend="ref-input-tcp">input-tcp</link></member>
+  </simplelist>
+</refsect1>
+
+</refentry>
