@@ -58,10 +58,10 @@ variants be reworked to use the LibGAlloc method for setting modes.  More
 on that later.
 </para>
 <para>
-The function ggiAddMode can be used to add a framebuffer resource to the
+The function ggiGAAddMode can be used to add a framebuffer resource to the
 request list.  You can use ggiGAGetGGIMode() and ggiGAGetGGIDB()  to get a
 pointer to the ggi_mode and ggi_directbuffer structures in the framebuffer
-resources, just rember if the resource is destroyed that this pointer
+resources, just remember if the resource is destroyed that this pointer
 becomes invalid.  Also, resource structures are treated differently when
 they are of this type, as explained in the next section.
 </para>
