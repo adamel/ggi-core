@@ -59,7 +59,7 @@ const char *ggGetUserDir(void)
 
 #ifndef HAVE_TMP_PATH
 
-#if defined(macintosh) || (defined(__MACH__) && defined(__APPLE__))
+#if defined(macintosh) || defined(__darwin__)
 #define HAVE_TMP_PATH
 		/* Darwin 6.x */
 		const char *uid = getenv("UID");
