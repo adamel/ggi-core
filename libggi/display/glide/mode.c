@@ -35,14 +35,13 @@ extern ggi_color *_GGIcolormap;
 
 int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
-	
-	return E(DRIVER,NOSUP_ALWAYS_CANT);
+	return -1;
 }
 
 int GGIsetsplitline(ggi_visual *vis, int y)
 {
 	
-	return E(DRIVER,NOSUP_ALWAYS_CANT);
+	return -1;
 }
 
 int GGIdoflush(struct glide_hooks *glidehook)
@@ -54,6 +53,7 @@ int GGIdoflush(struct glide_hooks *glidehook)
 	       glidehook->src_format, glidehook->width, glidehook->height);
 	DPRINT("stride_in_bytes = %d, data = %p",
 	       glidehook->stride_in_bytes, glidehook->data);
+	
 	
 	grLfbWriteRegion(glidehook->buffer, glidehook->x_start, 
 			 glidehook->y_start, glidehook->src_format,
@@ -302,13 +302,13 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
                 { err = -1; }
         tm->dpp.x = tm->dpp.y = 1;
 
-	switch(tm->graphmode) {
+	switch(tm->graphtype) {
 		case GT_15BIT:
 		case GT_16BIT:
 		case GT_24BIT:
 		case GT_32BIT: break;
-		case GGI_AUTO: tm->graphmode=GT_16BIT; break;
-		default: tm->graphmode=GT_16BIT; err = -1;
+		case GGI_AUTO: tm->graphtype=GT_16BIT; break;
+		default: tm->graphtype=GT_16BIT; err = -1;
 	}
 
         return err;

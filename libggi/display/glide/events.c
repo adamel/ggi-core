@@ -33,10 +33,10 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 {
 
 #define BUFFER_SIZE (sizeof(ggi_event)*4)
-	int err, n, x, y, b;
+//	int err, n, x, y, b;
 	char c;
-	struct timeval *timeout, t_zero = {0, 0};
-	static int lx = 0, ly = 0, lb = 0, lastkey = 0;
+//	struct timeval *timeout, t_zero = {0, 0};
+//	static int lx = 0, ly = 0, lb = 0, lastkey = 0;
 	ggi_event_mask evmask;
 	ggi_event ggievent;
 
@@ -61,9 +61,9 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	do 
 	{
 		
-		ggievent.any.focus = 0;
-		ggievent.any.device = 0;
-		ggievent.any.time = 0;	/* FIXME! */
+//		ggievent.any.focus = 0;
+//		ggievent.any.device = 0;
+//		ggievent.any.time = 0;	/* FIXME! */
 		ggievent.any.type = 0;
 		
 		if (!lin_kbhit && t &&

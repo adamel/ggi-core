@@ -17,7 +17,7 @@
 #
 # ----------------------------------------------------------------------------
 
-include $(LIBGGI_TOPLEVEL)/rules/defs
+#include $(LIBGGI_TOPLEVEL)/rules/defs
 
 SOURCES= visual.c mode.c events.c
 
