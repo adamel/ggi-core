@@ -47,7 +47,7 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
-static inline Cursor make_cursor(Display *disp)
+static inline Cursor make_cursor(Display *disp, Window root)
 {
 	char data[] = { 0xf8, 0xfa, 0xf8 };
 	char mask[] = { 0xfa, 0xff, 0xfa };
@@ -56,10 +56,8 @@ static inline Cursor make_cursor(Display *disp)
 	       white = { 0, 0xffff, 0xffff, 0xffff };
 	Cursor mycrsr;
 
-	crsrpix = XCreateBitmapFromData(disp, DefaultRootWindow(disp),
-					data, 3, 3);
-	crsrmask = XCreateBitmapFromData(disp, DefaultRootWindow(disp),
-					mask, 3, 3);
+	crsrpix = XCreateBitmapFromData(disp, root, data, 3, 3);
+	crsrmask = XCreateBitmapFromData(disp, root, mask, 3, 3);
 	mycrsr = XCreatePixmapCursor(disp, crsrpix, crsrmask,
 				     &black, &white, 1, 1);
 	XFreePixmap(disp, crsrpix);
@@ -92,12 +90,14 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 	free(LIBGGI_GC(vis));
 
+	GGIDPRINT_MISC("Xlib-target closed\n");
+
 	return 0;
 }
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_xlib_priv *priv;
 	Display *disp;
@@ -108,8 +108,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	memcpy(options, optlist, sizeof(options));
 
 	if (args) {
-		args = ggParseOptions((char *)args, options,
-				      NUM_OPTS);
+		args = ggParseOptions((char *)args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-xlib: error in arguments.\n");
 			return GGI_EARGINVAL;
@@ -137,15 +136,16 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	priv->xwin.x.display = disp;
-	priv->xwin.window = RootWindow(priv->xwin.x.display, priv->xwin.x.screen);
+	priv->xwin.x.screen = DefaultScreen(priv->xwin.x.display);
+	GGIDPRINT_MISC("Xlib: has screen %d\n", priv->xwin.x.screen);
+
+	priv->xwin.window = RootWindow(priv->xwin.x.display,
+				       priv->xwin.x.screen);
 	priv->xwin.x.cmap = 0;
 	priv->xwin.x.gc = 0;
 	priv->tempgc = 0;
 	priv->xwin.wintype = GGIX_NORMAL;
 	priv->xwin.x.xliblock = lock;
-
-	priv->xwin.x.screen = DefaultScreen(priv->xwin.x.display);
-	GGIDPRINT_MISC("Xlib: has screen %d\n", priv->xwin.x.screen);
 
 	/* Get size of root window */
 	{
@@ -153,8 +153,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		int dummy;
 		unsigned int w, h, udummy;
 
-		XGetGeometry(disp, DefaultRootWindow(disp), &dummywin,
-			     &dummy, &dummy, &w, &h,
+		XGetGeometry(disp, RootWindow(priv->xwin.x.display,
+					      priv->xwin.x.screen),
+			     &dummywin, &dummy, &dummy, &w, &h,
 			     &udummy, &udummy);
 		if (w > 640) w = 640;
 		if (h > 480) h = 480;
@@ -174,7 +175,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->xwin.wintype = GGIX_NORMAL;
 	}
 
-	priv->xwin.cursor = make_cursor(disp);
+	priv->xwin.cursor = make_cursor(disp, RootWindow(priv->xwin.x.display,
+							 priv->xwin.x.screen));
 
 	/* This doesn't work yet... */
 #if 0
