@@ -21,6 +21,11 @@ Due : ???
 * Verify, if devinfo related structures per-input BUGFIX works. (Andreas Beck)
 * BUGFIX: Make libgii working in a multi-threaded environment (Andreas Beck)
 - Enumerate all devices in input-linux-evdev
+- BUGFIX: Input targets that callback to functions in a LibGGI .so should 
+  be able to sense when the visual has been closed/unloaded, and not call any
+  backhooks (thus causing segv's).  They should remain inertly loaded (because 
+  they can now be detached via ggiDetachInput and may be closed separately.)  
+  Mainly this pertains to input-x/xwin but there are likely others.
 
 ------------------------------------------
 Next release
