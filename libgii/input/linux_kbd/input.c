@@ -440,11 +440,11 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	switch (entry.kb_value) {
 
 		case K_HOLE:
-			DPRINT_EVENTS("Linux_kbd: NOSUCHKEY\n");
+			GIIDPRINT_EVENTS("Linux_kbd: NOSUCHKEY\n");
 			break;
 
 		case K_NOSUCHMAP:
-			DPRINT_EVENTS("Linux_kbd: NOSUCHMAP\n");
+			GIIDPRINT_EVENTS("Linux_kbd: NOSUCHMAP\n");
 			entry.kb_value = K_HOLE;
 			break;
 	}
