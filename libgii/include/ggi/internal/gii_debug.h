@@ -59,11 +59,11 @@ __END_DECLS
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GIIDPRINT(form,args...)	    if (_giiDebugState) { ggDPrintf(_giiDebugSync,"LibGII",form, ##args); }
-#define GIIDPRINT_CORE(form,args...)   if (_giiDebugState & GIIDEBUG_CORE) { ggDPrintf(_giiDebugSync,"LibGII",form, ##args); }
-#define GIIDPRINT_MISC(form,args...)   if (_giiDebugState & GIIDEBUG_MISC) { ggDPrintf(_giiDebugSync,"LibGII",form, ##args); }
-#define GIIDPRINT_LIBS(form,args...)   if (_giiDebugState & GIIDEBUG_LIBS) { ggDPrintf(_giiDebugSync,"LibGII",form, ##args); }
-#define GIIDPRINT_EVENTS(form,args...) if (_giiDebugState & GIIDEBUG_EVENTS) { ggDPrintf(_giiDebugSync,"LibGII",form, ##args); }
+#define GIIDPRINT(args...)        if (_giiDebugState) { ggDPrintf(_giiDebugSync,"LibGII",args); }
+#define GIIDPRINT_CORE(args...)   if (_giiDebugState & GIIDEBUG_CORE) { ggDPrintf(_giiDebugSync,"LibGII",args); }
+#define GIIDPRINT_MISC(args...)   if (_giiDebugState & GIIDEBUG_MISC) { ggDPrintf(_giiDebugSync,"LibGII",args); }
+#define GIIDPRINT_LIBS(args...)   if (_giiDebugState & GIIDEBUG_LIBS) { ggDPrintf(_giiDebugSync,"LibGII",args); }
+#define GIIDPRINT_EVENTS(args...) if (_giiDebugState & GIIDEBUG_EVENTS) { ggDPrintf(_giiDebugSync,"LibGII",args); }
 #else /* DEBUG */
 #define GIIDPRINT(form,args...)		do{}while(0)
 #define GIIDPRINT_CORE(form,args...)	do{}while(0)
