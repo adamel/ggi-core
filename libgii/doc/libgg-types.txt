@@ -39,7 +39,7 @@ The following types are defined:
 GGI error definitions
 ~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 gg-errors gii-errors ggi-errors
+.. manpage:: 3 gg-error gii-error ggi-error
 
 Synopsis
 --------
@@ -92,3 +92,6 @@ The following error codes are defined:
 
   GGI_EUNKNOWN		-99	/* Unknown error */
 
+
+The values -1 to -19 are reserved for extensions. See their error manpage
+for the details.
