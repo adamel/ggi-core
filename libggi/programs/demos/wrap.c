@@ -131,7 +131,7 @@ void init_client(client_t *client, ggi_mode *mode, const char *command)
 		perror("fork");
 		exit(-1);
 	} else if (client->pid == 0) {
-		execlp("/bin/sh","/bin/sh","-c", command, NULL);
+		execlp("/bin/sh","/bin/sh","-c", command, (void *)NULL);
 		_exit(-1);
 	}	/* if */
 
