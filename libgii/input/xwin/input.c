@@ -505,6 +505,7 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
+	XComposeStatus dummyxcs = { NULL, 0 };
 	gii_inputxwin_arg *xwinarg = argptr;
 	xwin_priv  *priv;
 	int minkey, maxkey;
@@ -521,7 +522,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	priv->disp = xwinarg->disp;
 	priv->win  = xwinarg->win;
-	priv->compose_status = (XComposeStatus) { NULL, 0 };
+	priv->compose_status = dummyxcs;
 	priv->xim = NULL;
 	priv->xic = NULL;
 	priv->cursor = None;

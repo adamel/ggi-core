@@ -374,6 +374,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	Window   win;
 	Screen  *sc;
 	XSetWindowAttributes attr;
+	XComposeStatus dummyxcs = { NULL, 0 };
 	int      scr;
 	Cursor   crsr;
 	XEvent   xev;
@@ -424,7 +425,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->xim = NULL;
 	priv->xic = NULL;
 	priv->oldcode = 0;
-	priv->compose_status = (XComposeStatus) { NULL, 0 };
+	priv->compose_status = dummyxcs;
 	memset(priv->symstat, 0, sizeof(priv->symstat));
 
 	{

@@ -1,3 +1,8 @@
+1999-05-09 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/x/input.c, input/xwin/input.c:
+	Casting structs doesn't work on all compilers.
+
 1999-05-04 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gii/unix.c:
