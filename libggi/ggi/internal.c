@@ -27,6 +27,89 @@
 
 #include <ggi/internal/internal.h>
 
+
+int _ggi_mask2shift(uint32 mask)
+{
+	int shift;
+	for (shift = 32; mask != 0; mask >>= 1) {
+		shift--;
+	}
+	if (shift == 32) shift = 0;
+
+	return shift;
+}
+
+void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
+{
+	int i, j = 0, bmsub = 0, oldbmsub = 0, bmtype = 0, oldbmtype = 0;
+
+	for (i = 0; i < pixfmt->depth; i++) {
+		int colsize = 0, h;
+		if (pixfmt->clut_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_CLUT;
+			bmtype = GGI_BM_TYPE_COLOR;
+			for (colsize = 0, h = i; (pixfmt->clut_mask & (1<<h));
+			     h++, colsize++) ;
+		} else if (pixfmt->red_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_RED;
+			bmtype = GGI_BM_TYPE_COLOR;
+			for (colsize = 0, h = i; (pixfmt->red_mask & (1<<h));
+			     h++, colsize++) ;
+		} else if (pixfmt->green_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_GREEN;
+			bmtype = GGI_BM_TYPE_COLOR;
+			for (colsize = 0, h = i; (pixfmt->green_mask & (1<<h));
+			     h++, colsize++) ;
+		} else if (pixfmt->blue_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_BLUE;
+			bmtype = GGI_BM_TYPE_COLOR;
+			for (colsize = 0, h = i; (pixfmt->blue_mask & (1<<h));
+			     h++, colsize++) ;
+		} else if (pixfmt->alpha_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_ALPHA;
+			bmtype = GGI_BM_TYPE_ATTRIB;
+			for (colsize = 0, h = i; (pixfmt->alpha_mask & (1<<h));
+			     h++, colsize++) ;
+		} else if (pixfmt->fg_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_FGCOL;
+			bmtype = GGI_BM_TYPE_ATTRIB;
+			for (colsize = 0, h = i; (pixfmt->fg_mask & (1<<h));
+			     h++, colsize++) ;
+		} else if (pixfmt->bg_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_BGCOL;
+			bmtype = GGI_BM_TYPE_ATTRIB;
+			for (colsize = 0, h = i; (pixfmt->bg_mask & (1<<h));
+			     h++, colsize++) ;
+		} else if (pixfmt->texture_mask & (1<<i)) {
+			bmsub = GGI_BM_SUB_TEXNUM;
+			bmtype = GGI_BM_TYPE_ATTRIB;
+			for (colsize = 0, h = i;
+			     (pixfmt->texture_mask & (1<<h)); h++, colsize++) ;
+		} else {
+			bmsub = 0;
+		}
+		if (bmsub != oldbmsub || bmtype != oldbmtype) {
+			j = 256-colsize;
+			oldbmsub = bmsub;
+			oldbmtype = bmtype;
+		}
+		if (bmsub) {
+			pixfmt->bitmeaning[i]
+				= bmtype | bmsub | j;
+			j++;
+		}
+	}
+	pixfmt->red_shift = _ggi_mask2shift(pixfmt->red_mask);
+	pixfmt->green_shift = _ggi_mask2shift(pixfmt->green_mask);
+	pixfmt->blue_shift = _ggi_mask2shift(pixfmt->blue_mask);
+	pixfmt->alpha_shift = _ggi_mask2shift(pixfmt->alpha_mask);
+	pixfmt->clut_shift = _ggi_mask2shift(pixfmt->clut_mask);
+	pixfmt->fg_shift = _ggi_mask2shift(pixfmt->fg_mask);
+	pixfmt->bg_shift = _ggi_mask2shift(pixfmt->bg_mask);
+	pixfmt->texture_shift = _ggi_mask2shift(pixfmt->texture_mask);
+}
+
+
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 {
 	int i, closest=0;
