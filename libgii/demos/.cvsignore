@@ -1,0 +1,6 @@
+Makefile
+Makefile.in
+.deps
+.libs
+demo
+*.lo
