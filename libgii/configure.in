@@ -189,7 +189,7 @@ dnl ========================================================================
 dnl Checks for library functions.
 
 AC_CHECK_FUNCS(gettimeofday select strdup usleep Sleep dlopen fcntl signal \
-	sigaction readlink)
+	sigaction readlink _exit)
 
 USLEEP_INCLUDE1=""
 if test "x$ac_cv_func_usleep" = "xyes"; then
