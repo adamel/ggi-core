@@ -43,7 +43,6 @@ int GGI_tele_getcharsize(ggi_visual *vis, int *width, int *height)
 	TeleEvent ev;
 	int err;
 
-
         p = tclient_new_event(priv->client, &ev, TELE_CMD_GETCHARSIZE,
 				sizeof(TeleCmdGetCharSizeData), 0);
 

@@ -54,7 +54,6 @@ int GGI_tele_drawline(struct ggi_visual *vis, int x,int y, int xe,int ye)
 
 	int err;
 
-
 	p = tclient_new_event(priv->client, &ev, TELE_CMD_DRAWLINE,
 			      sizeof(TeleCmdDrawLineData), 0);
 	p->x = x;
@@ -110,9 +109,7 @@ int GGI_tele_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 	int err;
 
-
 	LIBGGICLIP_XYWH(vis, x, y, w, h);
-
 
 	p = tclient_new_event(priv->client, &ev, TELE_CMD_DRAWBOX,
 			      sizeof(TeleCmdDrawBoxData), 0);
@@ -141,9 +138,7 @@ int GGI_tele_copybox(ggi_visual *vis, int x, int y, int w, int h,
 
 	int err;
 
-
 	LIBGGICLIP_COPYBOX(vis, x,y,w,h, nx,ny);
-
 
 	p = tclient_new_event(priv->client, &ev, TELE_CMD_COPYBOX,
 			      sizeof(TeleCmdCopyBoxData), 0);
