@@ -67,6 +67,7 @@ typedef int		(giifunc_inputinit)(struct gii_input *inp,
 /* Deviceinfo */
 typedef struct gii_deviceinfo {
 	struct gii_deviceinfo	*next;	/* For multi-device libs */
+	uint32                  origin;	/* Multi-device libs */
 	gii_cmddata_getdevinfo  *dev;	/* Info about device */
 	gii_cmddata_getvalinfo  *val;	/* Array of valuator info */
 } gii_deviceinfo;

@@ -160,7 +160,7 @@ int GIIdlinit(gii_input *inp,const char *args, void *argptr)
 {
 	struct joyinfo *joy;
 
-	GIIDPRINT_MISC("input-pcjoy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	GIIDPRINT_MISC("input-pcjoy starting.(args=\"%s\",argptr=%p)\n",args ? args : "(nil)",argptr);
 
 	if (NULL==(inp->priv=joy=malloc(sizeof(struct joyinfo))))
 	{

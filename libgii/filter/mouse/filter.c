@@ -302,6 +302,7 @@ static gii_cmddata_getdevinfo devinfo =
 static gii_deviceinfo xdevinfo =
 {
 	NULL,
+	0,
 	&devinfo,
 	NULL
 };
@@ -347,6 +348,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIhandler = GII_fmouse_handler;
 	inp->GIIclose   = GII_fmouse_close;
 	inp->devinfo    = &xdevinfo;
+	xdevinfo.origin = inp->origin;
 
 	GIIDPRINT_MISC("filter-mouse fully up\n");
 

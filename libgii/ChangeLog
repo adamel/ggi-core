@@ -1,3 +1,8 @@
+1999-03-20 Andreas Beck [becka@ggi-project.org]
+
+        * almost all files:
+        Added devinfo querying functions.
+
 1999-03-17 Andreas Beck [becka@ggi-project.org]
 
 	* demos/filter.c, filter/mouse/filter.c, filter/save/filter.c, gii/gii.c, gii/init.c, include/ggi/gii.h, include/ggi/internal/gii.h, input/mouse/input.c:

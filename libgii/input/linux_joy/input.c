@@ -315,6 +315,13 @@ static gii_cmddata_getvalinfo linux_joy_valinfo[3] =
     },
 };
 
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	0,
+	&linux_joy_devinfo,
+	linux_joy_valinfo
+};
 
 static int GII_linux_joy_senddevinfo(gii_input *inp)
 {
@@ -463,6 +470,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->targetcan = emKey | emValuator;
 	inp->GIIseteventmask(inp, emKey | emValuator);
+	inp->devinfo    = &xdevinfo;	/* FIXME ! Length ! */
+	xdevinfo.origin = inp->origin;
 
 	inp->maxfd = JOYSTICK_HOOK(inp)->fd + 1;
 	FD_SET(JOYSTICK_HOOK(inp)->fd, &inp->fdset);

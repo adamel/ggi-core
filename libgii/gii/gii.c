@@ -363,19 +363,6 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 		curr = curr->next;
 	} while (curr != inp);	/* looped through once. */
 
-#ifdef HAVE_GLOBAL_FILTERS
-	if (_giiglobalfilters) {
-		struct gii_filter *filt = _giiglobalfilters;
-		do {
-			if (filt->GIIhandler(inp, ev)) {
-				/* Event eaten by filter */
-				return 0;
-			}
-			filt = filt->next;
-		} while (filt);
-	}
-#endif
-
 	if (inp->queue->queues[ev->any.type]) {
 		qp = inp->queue->queues[ev->any.type];
 	} else {
@@ -889,24 +876,6 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 	/* FIXME! We should alow this to be or-ed in */
 	event->any.origin = GII_EV_ORIGIN_SENDEVENT;
 
-#ifdef HAVE_GLOBAL_FILTERS
-	/* Pass to global filters */
-	if (_giiglobalfilters) {
-		struct gii_filter *filt = _giiglobalfilters;
-		do {
-			/* Notify all filtes that care */
-			if (filt->sendevent) {
-				if (event->any.target == GII_EV_TARGET_ALL) {
-					filt->sendevent(curr, event);
-				} else if ((event->any.target&GII_MAINMASK) 
-						== (curr->origin&GII_MAINMASK)) {
-					return filt->sendevent(curr, event);
-				}
-			}
-			filt = filt->next;
-		} while (filt);
-	}
-#endif
 	do {
 		/* Notify all clients that care */
 		if (curr->GIIsendevent) {
@@ -939,231 +908,18 @@ void giiPanic(char *format, ...)
 	exit(1);
 }
 
-#if 0
-struct gii_filter *
-giiFilterOpen(const char *filter, const char *args, void *argptr)
-{
-	struct gii_filter  *ret;
-	giifunc_filterinit *init;
-	int err;
-
-	GIIDPRINT_LIBS("_giiFilterLoad(\"%s\", \"%s\", %p) called\n",
-		       filter, args, argptr);
-	
-	ret = malloc(sizeof(struct gii_filter));
-	if (ret == NULL) return NULL;
-
-	ret->version = 0;
-	ret->next    = NULL;
-	ret->prev    = NULL;
-	ret->sendevent = NULL;
-                                                                                   
-	ret->dlhand = _giiLoadDL(filter, NULL);
-	GIIDPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
-	if (ret->dlhand == NULL) {
-		free(ret);
-		return NULL;
-	}
-	ret->origin  = _gii_origin_count++;
-	/* Leave space for up to GII_MAXSUBLIBS subsystems ...
-	   I don't think we will wrap around - will we ? */
-	_gii_origin_count += GII_MAXSUBLIBS;     /* Start at next boundary */
-	_gii_origin_count &= GII_MAINMASK;
-	_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
-	
-	init = ret->dlhand->init;
-	err = init(ret, args, argptr);
-	GIIDPRINT_LIBS("_giiFilterLoad: %d = init(%p, \"%s\", %p) - %s\n",
-		       err, ret, args, argptr, filter);
-	if (err) {
-		_giiCloseDL(ret->dlhand);
-		free(ret->dlhand);
-		free(ret);
-		return NULL;
-	}
-	ret->dlhand->identifier = ret;
-	
-	ret->count = 0;
-
-	return ret;
-}
-
-
-int giiFilterClose(struct gii_filter *filt)
-{
-	int rc = 0;
-
-	GIIDPRINT_LIBS("giiFilterClose(%p) called \n", filt);
-
-	if (filt->close) {
-		rc = filt->close(filt);
-	}
-	if (filt->dlhand) {
-		_giiCloseDL(filt->dlhand);
-		free(filt->dlhand);
-	}
-	free(filt);
-
-	return rc;
-}
-
-
-struct gii_filter *
-giiFilterListOpen(const char *str)
-{
-	struct gii_filter *curr = NULL, *ret = NULL;
-	char target[1024];
-	char *args;
-
-	if (str == NULL) return NULL;
-
-	GIIDPRINT_CORE("giiFilterListOpen(\"%s\") called\n", str);
-
-	while (1) {
-		struct gii_filter *filt;
-		
-		str = ggParseTarget(str, target, 1024);
-
-		if (str == NULL) return ret;
-
-		if (*target == '\0') {
-			fprintf(stderr, "giiFilterListOpen: Missing filter descriptor !\n");
-			return ret;
-		}
-
-		args = strchr(target, ':');
-
-		if (args != NULL) {
-			*args++ = '\0';
-		} else {
-			args = "";
-		}
-
-		GIIDPRINT_LIBS("giiFilterListOpen adding \"%s\", \"%s\")\n",
-			       target, args);
-
-		filt = giiFilterOpen(target, args, NULL);
-		
-		if (filt != NULL) {
-			if (ret == NULL) {
-				ret = curr = filt;
-			} else {
-				curr->next = filt;
-				curr = filt;
-			}
-		}
-
-		while (*str && isspace((int)*str)) str++;
-
-		if (*str == '\0') {
-			break;
-		}
-
-		if (*str != ':') {
-			fprintf(stderr, "giiFilterListOpen: expecting ':' "
-				"between targets.\n");
-			return ret;
-		}
-
-		str++;  /* skip ':' */
-	}
-
-	return ret;
-}
-
-
-int giiAttachFilter(struct gii_input *inp, struct gii_filter *filt)
-{
-	struct gii_input *curr = inp;
-	
-	do {
-		if (curr->filters == NULL) {
-			curr->filters = filt;
-		} else {
-			struct gii_filter *currfilt = curr->filters;
-			while (currfilt->next != NULL) {
-				currfilt = currfilt->next;
-			}
-			currfilt->next = filt;
-		}
-		filt->count++;
-
-		curr = curr->next;
-	} while (curr != inp);
-
-	return 0;
-}
-
-
-/* Detach all filters from an input source.
-   Returns number of filters detached.
-*/
-int giiDetachFilters(struct gii_input *inp)
-{
-	struct gii_input *currinp = inp;
-	int count = 0;
-	
-	do {
-		struct gii_filter *currfilt = currinp->filters;
-		
-		while (currfilt != NULL) {
-			struct gii_filter *next = currfilt->next;
-			currfilt->count--;
-			if (currfilt->count == 0) {
-				giiFilterClose(currfilt);
-				count++;
-			}
-			currfilt = next;
-		}
-		currinp->filters = NULL;
-		currinp = currinp->next;
-	} while (currinp != inp);
-
-	return count;
-}
-
-#endif
-
 static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
 {
 	struct gii_input *curr = inp;
-#if 0
-	/* Pass to filters if any */
-	if (inp->filters) {
-		struct gii_filter *filt = inp->filters;
-		do {
-			/* Notify all filtes that care */
-			if (filt->sendevent) {
-				if (event->any.target == GII_EV_TARGET_ALL) {
-					filt->sendevent(curr, event);
-				} else if ((event->any.target&GII_MAINMASK) 
-						== (curr->origin&GII_MAINMASK)) {
-					return filt->sendevent(curr, event);
-				}
-			}
-			filt = filt->next;
-		} while (filt);
-	}
-	if (_giiglobalfilters) {
-		struct gii_filter *filt = _giiglobalfilters;
-		do {
-			/* Notify all filtes that care */
-			if (filt->sendevent) {
-				if (event->any.target == GII_EV_TARGET_ALL) {
-					filt->sendevent(curr, event);
-				} else if ((event->any.target&GII_MAINMASK) 
-						== (curr->origin&GII_MAINMASK)) {
-					return filt->sendevent(curr, event);
-				}
-			}
-			filt = filt->next;
-		} while (filt);
-	}
-#endif
+	gii_deviceinfo   *di;
 
 	do {
-		if (curr->origin==origin)
-			return curr->devinfo;
+		if ( (curr->origin&GII_MAINMASK) == (origin&GII_MAINMASK) ) {
+			for(di=curr->devinfo;di;di=di->next)
+				if (di->origin==origin)
+					return di;
+			break;	/* The queried device _must_ be in that queue. */
+		}
 		curr = curr->next;
 	} while(curr != inp);	/* looped through once. */
 	return NULL;

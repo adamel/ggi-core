@@ -68,6 +68,7 @@ void test_gii_poll(gii_input_t inp, struct timeval *tval)
 {
 	gii_event_mask	mask;
 	gii_event	event;
+ 	gii_cmddata_getdevinfo devinfo;
 
 	mask=giiEventPoll(inp,emAll,tval);
 	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,inp,
@@ -87,6 +88,10 @@ void test_gii_poll(gii_input_t inp, struct timeval *tval)
 			printf("0x%8x ",mask);
 			giiEventRead(inp,&event,emAll);
 			test_showevent(&event);
+			printf("getdevinfo returned: %d\n",giiQueryDeviceInfo(inp,event.any.origin,&devinfo));
+			printf("%s (%s): %x %x %x\n",devinfo.longname,
+				devinfo.shortname,devinfo.can_generate,
+				devinfo.num_buttons,devinfo.num_axes);
 		}
 	}
 }
@@ -104,7 +109,6 @@ int main(int argc, char **argv)
 	struct timeval tval;
 
  	gii_input_t inp,inp2;
- 	gii_cmddata_getdevinfo devinfo;
 	gii_event	event;
 	
 	/* Initialize the GII library. This must be called before any other 
@@ -138,10 +142,6 @@ int main(int argc, char **argv)
 		tval.tv_usec = 100000*x;
 		test_gii_poll(inp,&tval);
 	}
-	printf("getdevinfo returned: %d\n",giiQueryDeviceInfo(inp,event.any.origin,&devinfo));
-	printf("%s (%s): %x %x %x\n",devinfo.longname,
-		devinfo.shortname,devinfo.can_generate,
-		devinfo.num_buttons,devinfo.num_axes);
 	giiClose(inp);
 
 	/* Open some input.

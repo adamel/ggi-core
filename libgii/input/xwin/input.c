@@ -412,6 +412,23 @@ static gii_cmddata_getdevinfo key_devinfo =
 	0		/* num_axes 	(only for valuators) */
 };
 
+
+static gii_deviceinfo xdevinfo[2] =
+{
+	{
+		NULL,
+		0,
+		&key_devinfo,
+		NULL
+	},
+	{
+		NULL,
+		0,
+		&mouse_devinfo,
+		NULL
+	}
+};
+
 /* dev 0 is keyboard, dev 1 is mouse */
 static void send_devinfo(gii_input *inp, int dev)
 {
@@ -527,6 +544,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_xwin_eventpoll;
 	inp->GIIclose = GII_xwin_close;
+	inp->devinfo    = &xdevinfo;
+	xdevinfo[0].origin = inp->origin;
+	xdevinfo[1].origin = inp->origin+1;
+	xdevinfo[0].next   = &xdevinfo[1];
 
 	inp->targetcan = emKey | emPointer | emExpose;
 	inp->curreventmask = emKey | emPointer | emExpose;

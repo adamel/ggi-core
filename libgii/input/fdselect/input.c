@@ -101,6 +101,14 @@ static gii_cmddata_getdevinfo devinfo =
 	0				/* no valuators */
 };
 
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	0,
+	&devinfo,
+	NULL
+};
+
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
@@ -224,6 +232,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIsendevent = GII_fd_sendevent;
 	inp->GIIeventpoll = GII_fd_poll;
 	inp->GIIclose = GII_fd_close;
+	inp->devinfo    = &xdevinfo;
+	xdevinfo.origin = inp->origin;
 
 	send_devinfo(inp);
 
