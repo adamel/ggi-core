@@ -32,8 +32,7 @@
 
 #include "multi_defs.h"
 
-#define NO_GGIparseoptions
-#include "../common/parsing.inc"
+#include "../common/parse-target.inc"
 
 
 /* 

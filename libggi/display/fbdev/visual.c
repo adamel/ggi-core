@@ -31,11 +31,10 @@
 
 #include "fbdev.h"
 
-#define NO_GGIparsetarget
-#include "../common/parsing.inc"
+#include "../common/parse-options.inc"
 
 
-extern void _GGIresetmode(ggi_visual *vis);
+extern int _GGIresetmode(ggi_visual *vis);
 
 static ggi_option fbdev_options[2] = {
 	{ "-mouse",    "none" },
@@ -109,11 +108,10 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		"joystick='%s'.\n", ff->devicetype, 
 		ff->mousetype, ff->joysticktype);
 
-
-	/* Has mode management */
-
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 
+
+	/* Mode management */
 	vis->opdisplay->getmode   = GGIgetmode;
 	vis->opdisplay->setmode   = GGIsetmode;
 	vis->opdisplay->checkmode = GGIcheckmode;
@@ -121,7 +119,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	vis->opdisplay->flush     = GGIflush;
 	vis->opdisplay->setflags  = GGIsetflags;
 		
-	/* Has Event management */
+	/* Event management */
 	vis->opdisplay->eventpoll = GGIeventpoll;
 	vis->opdisplay->eventread = GGIeventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;

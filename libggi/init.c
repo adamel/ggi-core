@@ -35,8 +35,7 @@
 #include <fcntl.h>
 
 #include "internal.h"
-#define NO_GGIparseoptions
-#include "display/common/parsing.inc"
+#include "display/common/parse-target.inc"
 
 /* Static variables */
 static struct {

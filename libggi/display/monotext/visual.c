@@ -27,8 +27,8 @@
 
 #include "monotext.h"
 
-#define NO_GGIparseoptions
-#include "../common/parsing.inc"
+#include "../common/parse-target.inc"
+/* futurum: #include "../common/parse-options.inc" */
 
 
 #define TERMINATOR(c)  (((c) == 0) || isspace(c) || ((c) == ':'))

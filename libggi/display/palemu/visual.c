@@ -27,8 +27,8 @@
 
 #include "palemu.h"
 
-#define NO_GGIparseoptions
-#include "../common/parsing.inc"
+#include "../common/parse-target.inc"
+/* faciturum: #include "../common/parse-options.inc" */
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
