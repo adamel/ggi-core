@@ -77,7 +77,7 @@ static ggi_color green  = { 0x0000, 0xffff, 0x0000 };
 static ggi_color cyan   = { 0x0000, 0xffff, 0xffff };
 static ggi_color red    = { 0xffff, 0x0000, 0x0000 };
 static ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
-static ggi_color orange = { 0xffff, 0xaaaa, 0x0000 };
+static ggi_color orange = { 0xffff, 0x8888, 0x0000 };
 static ggi_color white  = { 0xffff, 0xffff, 0xffff };
 
 
@@ -565,6 +565,25 @@ static void show_command(gii_cmd_event *ev)
 	if (s) fprintf(stderr, "code=%0x08x\n", ev->code);
 }
 
+static void show_expose(gii_expose_event *ev)
+{
+	int i, s = (do_show != SHOW_NIL);
+
+	if (s) fprintf(stderr, "Expose: from=(%d,%d) size=(%d,%d)\n", 
+			ev->x, ev->y, ev->w, ev->h);
+
+	/* update display */
+
+	ggiSetGCForeground(vis, ggiMapColor(vis, &black));
+	ggiFillscreen(vis);
+	
+	for (i=0; i < MAX_NR_DEV; i++) {
+		if (InputDevices[i]) {
+			draw_inp_device(InputDevices[i]);
+		}
+	}
+}
+
 static void show_event(gii_event *ev)
 {
 	int s = (do_show != SHOW_NIL);
@@ -617,10 +636,7 @@ static void show_event(gii_event *ev)
 			break;
 
 		case evExpose:
-			if (s) fprintf(stderr, "Expose: from=(%d,%d) "
-					"size=(%d,%d)\n",
-					ev->expose.x, ev->expose.y,
-					ev->expose.w, ev->expose.h);
+			show_expose(&ev->expose);
 			break;
 
 		case evCommand:
