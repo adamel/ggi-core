@@ -30,23 +30,14 @@
 #include "genkgi.h"
 
 
-static int refcount = 0;
-int _ggi_genkgi_prividx = -1;
-
-int GGIdlinit(ggi_visual *vis, const char *version, void *argptr)
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
-	int idx = -1;
 	struct genkgi_priv *priv;
 	
-	if (refcount == 0) {
-		idx = _ggi_alloc_drvpriv();
-		if (idx < 0) {
-			return GGI_DL_ERROR;
-		}
-		_ggi_genkgi_prividx = idx;
+	priv = malloc(sizeof(struct genkgi_priv));
+	if (priv == NULL) {
+		return GGI_DL_ERROR;
 	}
-	
-	priv = _ggi_malloc(sizeof(struct genkgi_priv));
 
 	priv->fd = LIBGGI_FD(vis);
 		
@@ -57,28 +48,24 @@ int GGIdlinit(ggi_visual *vis, const char *version, void *argptr)
 	    == (void *)-1) {
 		/* Can't mmap() GC - assume we are not on a KGI driver */
 		free(priv);
-		if (idx > -1) {
-			_ggi_free_drvpriv(idx);
-		}
 		return GGI_DL_ERROR;
 	}
 
 	GGIDPRINT_MISC("gengki: Mapped GC at %p\n", priv->mapped_gc);
 	
 	LIBGGI_GC(vis) = priv->mapped_gc;
-	refcount++;
 	
 	priv->drawline = vis->opdraw->drawline;
 	priv->drawbox = vis->opdraw->drawbox;
 	priv->copybox = vis->opdraw->copybox;
 	priv->fillscreen = vis->opdraw->fillscreen;
+
+	GENKGI_PRIV(vis) = priv;
 	
 	vis->opdraw->drawline = GGI_genkgi_drawline;
 	vis->opdraw->drawbox = GGI_genkgi_drawbox;
 	vis->opdraw->copybox = GGI_genkgi_copybox;
 	vis->opdraw->fillscreen = GGI_genkgi_fillscreen;
-
-	LIBGGI_DRVPRIV(vis, _ggi_genkgi_prividx) = priv;
 
 	return GGI_DL_OPDRAW;
 }
@@ -90,12 +77,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	GGIDPRINT_MISC("gengki: Unmapped GC\n");
 	
 	free(GENKGI_PRIV(vis));
-		
-	refcount--;
-	if (refcount == 0) {
-		_ggi_free_drvpriv(_ggi_genkgi_prividx);
-		_ggi_genkgi_prividx = -1;
-	}
+	GENKGI_PRIV(vis) = NULL;
                 
 	return 0;
 }

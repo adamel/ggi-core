@@ -96,8 +96,8 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		return 0;
 		
 	case 4:
-		if (priv->have_kgi) {
-			strcpy(apiname, "generic-kgi");
+		if (priv->have_accel) {
+			strcpy(apiname, priv->accel);
 			return 0;
 		}
 		break;
@@ -144,6 +144,11 @@ static int do_change_mode(ggi_visual *vis)
 		case GT_TEXT: /* Oh this is such a hack */
 			var.bits_per_pixel = FB_KLUDGE_TEXTMODE;
 			break;
+	}
+
+	if (priv->accel) {
+		/* Enable user space acceleration */
+		var.accel_flags = 0;
 	}
 
 	/* tell framebuffer to change mode */
@@ -397,11 +402,12 @@ static int do_setmode(ggi_visual *vis)
 			       libname, libargs);
 	}
 
-	if (_ggiOpenDL(vis, "generic-kgi", NULL, NULL) != NULL) {
-		priv->have_kgi = 1;
+	if (priv->accel &&
+	    _ggiOpenDL(vis, priv->accel, NULL, NULL) != NULL) {
+		priv->have_accel = 1;
 	} else {
 		LIBGGI_GC(vis) = priv->normalgc;
-		priv->have_kgi = 0;
+		priv->have_accel = 0;
 	}
 
 	/* set up palette */

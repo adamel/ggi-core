@@ -76,15 +76,15 @@ generic-planar			default/planar.@DLLEXT@
 generic-ilbm			default/ilbm.@DLLEXT@
 generic-iplanar-2p		default/iplanar_2p.@DLLEXT@
 
-# KGIcon
-generic-kgi			default/genkgi.@DLLEXT@
-
 # Ramdac support via IOCTL
 generic-ramdac			default/ramdac.@DLLEXT@
 # MMIO ping-pong commands
 generic-mmio 			default/mmio.@DLLEXT@
 # IOCTL interface
 generic-ioctl 			default/ioctl.@DLLEXT@
+
+# Fbdev accels
+.include @ggi_confdir@/targets/fbdev.conf
 
 # libGGI2D configuration
 .include @ggi_confdir@/libggi2d.conf
@@ -100,4 +100,3 @@ generic-ioctl 			default/ioctl.@DLLEXT@
 
 # libGGImesa support
 .include @ggi_confdir@/ggimesa.conf
-

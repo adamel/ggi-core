@@ -30,11 +30,9 @@
 #include <sys/mman.h>
 
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/display/fbdev.h>
 #include <kgi/kgi.h>
 
-struct ggiarg_genkgi {
-	int fd;
-};
 
 struct genkgi_priv {
 	int     fd;
@@ -45,9 +43,7 @@ struct genkgi_priv {
 	ggifunc_fillscreen *fillscreen;
 };
 
-extern int _ggi_genkgi_prividx;
-
-#define GENKGI_PRIV(vis) ((struct genkgi_priv*)LIBGGI_DRVPRIV(vis,_ggi_genkgi_prividx))
+#define GENKGI_PRIV(vis) ((struct genkgi_priv*)FBDEV_PRIV(vis)->accelpriv)
 
 ggifunc_drawline	GGI_genkgi_drawline;
 ggifunc_drawbox		GGI_genkgi_drawbox;

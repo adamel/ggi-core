@@ -684,6 +684,9 @@ default/text_32/Makefile
 default/ilbm/Makefile
 default/planar/Makefile
 default/iplanar_2p/Makefile
+default/fbdev/Makefile
+default/fbdev/mga/Makefile
+default/fbdev/mga/2164w/Makefile
 extensions/Makefile
 extensions/misc/Makefile
 extensions/misc/ggimisc/Makefile
@@ -701,6 +704,7 @@ programs/check/Makefile
 doc/Makefile
 doc/man/Makefile
 libggi.conf
+display/fbdev/fbdev.conf
 extensions/misc/libggimisc.conf
 )
 

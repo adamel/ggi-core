@@ -80,10 +80,12 @@ typedef struct fbdev_hook
 	int inputs;
 	gii_input *inp;
 	
-	/* Kgicon specific */
+	/* Acceleration */
 	ggi_gc *normalgc;
-	int have_kgi;
-
+	char   *accel;
+	int	have_accel;
+	void   *accelpriv;	/* Accel lib private data */
+	uint8  *mmioaddr;	/* Faster access for accel lib */
 } fbdev_hook;
 
 #define FBDEV_PRIV(vis) ((fbdev_hook *)LIBGGI_PRIVATE(vis))

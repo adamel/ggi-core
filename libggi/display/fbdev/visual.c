@@ -43,9 +43,7 @@
 #include <ggi/display/linvtsw.h>
 
 
-#define FBDEV_OPTIONS  4
-
-static gg_option fbdev_options[FBDEV_OPTIONS] =
+static gg_option options[] =
 {
 	{ "nokbd",   "no" },
 	{ "nomouse", "no" },
@@ -53,6 +51,44 @@ static gg_option fbdev_options[FBDEV_OPTIONS] =
 	{ "novt",    "no" }
 };
 
+#define OPT_NOKBD	0
+#define OPT_NOMOUSE	1
+#define OPT_NOINPUT	2
+#define OPT_NOVT	3
+
+#define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
+
+
+static char accel_prefix[] = "tgt-fbdev-";
+#define PREFIX_LEN	(sizeof(accel_prefix))
+
+static char *accel_strings[] = {
+	"kgicon-generic",	/* no accel - check for KGIcon	*/
+	NULL,			/* Atari Blitter		*/
+	NULL,			/* Amiga Blitter                */
+	NULL,			/* Cybervision64 (S3 Trio64)    */
+	NULL,			/* RetinaZ3 (NCR 77C32BLT)      */
+	NULL,			/* Cybervision64/3D (S3 ViRGE)	*/
+	NULL,			/* ATI Mach 64GX family		*/
+	NULL,			/* DEC 21030 TGA		*/
+	NULL,			/* ATI Mach 64CT family		*/
+	NULL,			/* ATI Mach 64CT family VT class */
+	NULL,			/* ATI Mach 64CT family GT class */
+	NULL,			/* Sun Creator/Creator3D	*/
+	NULL,			/* Sun cg6			*/
+	NULL,			/* Sun leo/zx			*/
+	NULL,			/* IMS Twin Turbo		*/
+	NULL,			/* 3Dlabs Permedia 2		*/
+	NULL,			/* Matrox MGA2064W (Millenium)	*/
+	NULL,			/* Matrox MGA1064SG (Mystique)	*/
+	"mga-2164w",		/* Matrox MGA2164W (Millenium II) */
+	"mga-2164w",		/* Matrox MGA2164W (Millenium II AGP)*/
+	NULL,			/* Matrox G100 (Productiva G100) */
+	NULL,			/* Matrox G200 (Myst, Mill, ...) */
+};
+
+
+#define NUM_ACCELS	(sizeof(accel_strings)/sizeof(char *))
 
 static void
 switched_away(void *arg)
@@ -228,19 +264,22 @@ static int do_cleanup(ggi_visual *vis)
 
 	GGIDPRINT("display-fbdev: GGIdlcleanup start.\n");
 
-	if (LIBGGI_FD(vis) >= 0) {
-		GGI_fbdev_resetmode(vis);
-		restore_palette(vis);
+	GGI_fbdev_resetmode(vis);
+	restore_palette(vis);
 
-		if (vis->input != NULL) {
-			giiClose(vis->input);
-			vis->input = NULL;
-		}
-
-		close(LIBGGI_FD(vis));
+	if (vis->input != NULL) {
+		giiClose(vis->input);
+		vis->input = NULL;
 	}
 
-	free(priv->normalgc);
+	close(LIBGGI_FD(vis));
+
+	if (priv->normalgc) {
+		free(priv->normalgc);
+	}
+	if (priv->accel) {
+		free(priv->accel);
+	}
 	free(priv);
 
 	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
@@ -334,7 +373,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
-				   fbdev_options, FBDEV_OPTIONS) == NULL) {
+				   options, NUM_OPTIONS) == NULL) {
 			fprintf(stderr, "display-fbdev: error in "
 				"$GGI_FBDEV_OPTIONS\n");
 			return GGI_DL_ERROR;
@@ -342,7 +381,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 	
 	if (args) {
-		args = ggParseOptions(args, fbdev_options, FBDEV_OPTIONS);
+		args = ggParseOptions(args, options, NUM_OPTIONS);
 		if (args == NULL) {
 			fprintf(stderr, "display-fbdev: error in "
 				"arguments.\n");
@@ -350,13 +389,19 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 	}
 
-	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(fbdev_hook));
+	LIBGGI_PRIVATE(vis) = priv = malloc(sizeof(fbdev_hook));
+	if (priv == NULL) {
+		return GGI_DL_ERROR;
+	}
 	
 	priv->fb_ptr = NULL;
-	priv->have_kgi = 0;
 	priv->dohalt = 1;
 	priv->autoswitch = 1;
 	priv->switchpending = 0;
+	priv->accel = NULL;
+	priv->have_accel = 0;
+	priv->accelpriv = NULL;
+	priv->mmioaddr = NULL;
 
 	/* handle args */
 	while (args && *args && isspace(*args)) args++;
@@ -375,16 +420,16 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	
 	priv->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE | FBDEV_INP_VT;
 
-	if (toupper(fbdev_options[0].result[0]) != 'N') {
+	if (toupper(options[OPT_NOKBD].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_KBD;
 	}
-	if (toupper(fbdev_options[1].result[0]) != 'N') {
+	if (toupper(options[OPT_NOMOUSE].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_MOUSE;
 	}
-	if (toupper(fbdev_options[2].result[0]) != 'N') {
+	if (toupper(options[OPT_NOINPUT].result[0]) != 'N') {
 		priv->inputs &= ~(FBDEV_INP_KBD | FBDEV_INP_MOUSE);
 	}
-	if (toupper(fbdev_options[3].result[0]) != 'N') {
+	if (toupper(options[OPT_NOVT].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_VT;
 	}
 	
@@ -413,7 +458,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&priv->orig_var) < 0)) {
 		perror("display-fbdev: GET_SCREENINFO");
 		close(LIBGGI_FD(vis));
-		LIBGGI_FD(vis) = -1;
 		free(priv);
 		return GGI_DL_ERROR;
 	}
@@ -467,8 +511,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 				if (vis->input == NULL) {
 					fprintf(stderr,
 "display-fbdev: Unable to open stdin input, try running with '-nokbd'.\n");
-					close(LIBGGI_FD(vis));
-					free(priv);
+					do_cleanup(vis);
 					return GGI_DL_ERROR;
 				}
 			}
@@ -481,7 +524,29 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 	}
 
-	LIBGGI_GC(vis) = priv->normalgc = _ggi_malloc(sizeof(ggi_gc));
+	LIBGGI_GC(vis) = priv->normalgc = malloc(sizeof(ggi_gc));
+	if (priv->normalgc == NULL) {
+		do_cleanup(vis);
+		return GGI_DL_ERROR;
+	}
+
+	GGIDPRINT_MISC("display-fbdev: accel: %d, supported: %d\n",
+		       priv->orig_fix.accel, NUM_ACCELS);
+	if (priv->orig_fix.accel >= 0 && priv->orig_fix.accel < NUM_ACCELS &&
+	    accel_strings[priv->orig_fix.accel] != NULL) {
+		priv->accel
+			= malloc(strlen(accel_strings[priv->orig_fix.accel])
+				 + PREFIX_LEN);
+		if (priv->accel == NULL) {
+			do_cleanup(vis);
+			return GGI_DL_ERROR;
+		}
+			
+		sprintf(priv->accel, "%s%s", accel_prefix,
+			accel_strings[priv->orig_fix.accel]);
+		GGIDPRINT_MISC("display-fbdev: Has accel: \"%s\"\n",
+			       accel_strings[priv->orig_fix.accel]);
+	}
 
 	/* Mode management */
 	vis->opdisplay->getmode   = GGI_fbdev_getmode;
