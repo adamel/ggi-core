@@ -27,7 +27,7 @@
 
 #include <ggi/internal/internal.h>
 
-ggi_event_mask ggiEventPoll(ggi_visual *vis, ggi_event_mask mask,
+gii_event_mask ggiEventPoll(ggi_visual *vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
 	return giiEventPoll(vis->input, mask, t);
@@ -43,7 +43,7 @@ int ggiSetEventMask(ggi_visual *vis, ggi_event_mask evm)
 	return giiSetEventMask(vis->input, evm);
 }
 
-ggi_event_mask ggiGetEventMask(ggi_visual *vis)
+gii_event_mask ggiGetEventMask(ggi_visual *vis)
 {
 	return giiGetEventMask(vis->input);
 }
