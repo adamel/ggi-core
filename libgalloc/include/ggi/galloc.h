@@ -270,18 +270,22 @@ enum ggiGA_resource_state ggiGASetState (ggiGA_resource_handle handle,
 
 enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
 enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle);
+enum ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
+						enum ggiGA_storage_share ss);
 
 /* checks, if the given resource is shared and returns 0 for non-shared
-   and != 0 for shared.						      */
+ * and != 0 for shared.
+ */
 int ggiGAIsShared(ggiGA_resource_handle handle);
 int ggiGAIsShareable(ggiGA_resource_handle handle);
 int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle);
 int ggiGAIsReadOnly(ggiGA_resource_handle handle);
 
 /* copies a shared resource. It fails, if it is NOT shared.
-   The caller has to use it, _before_ doing write-access to it,
-   except the caller KNOWS what he does!			      */
-int ggiGACopy2Write(ggiGA_resource_handle handle);
+ * The caller has to use it, _before_ doing write-access to it,
+ * except the caller KNOWS what he does!
+ */
+int ggiGACopy2Write(ggiGA_resource_handle *handle);
 
 
 __END_DECLS
