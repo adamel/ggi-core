@@ -32,6 +32,7 @@
 #define GGIOPENLIBGLOBAL(filename) GGIOPENLIB(filename)
 #define GGIGETSYM(handle,sym)	GetProcAddress((handle),(sym))
 #define GGICLOSELIB(handle)	FreeLibrary((handle))
+#define GGILIBERROR()		((char*)NULL)
 #else /* _WIN32 */
 
 #include <dlfcn.h>
@@ -50,6 +51,7 @@
 #endif /* RTLD_LAZY */
 #define GGIGETSYM(handle,sym)	dlsym((handle),(sym))
 #define GGICLOSELIB(handle)	dlclose((handle))
+#define GGILIBERROR()		dlerror()
 #endif /* _WIN32 */
 
 #ifdef __OpenBSD__
@@ -81,8 +83,10 @@ ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 		hand.handle=GGIOPENLIB(filename);
 
 	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
-	if (hand.handle==NULL) 
+	if (hand.handle == NULL) {
+		DPRINT_LIBS("Error: %s\n", GGILIBERROR());
 		return NULL;
+	}
 
 	hand.init=(int (*)(struct ggi_visual *, const char *,void *))  GGIGETSYM(hand.handle,GGI_DLINIT_SYM);
 	hand.cleanup=(int (*)(struct ggi_visual *)) GGIGETSYM(hand.handle,GGI_DLCLEANUP_SYM);
