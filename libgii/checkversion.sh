@@ -6,12 +6,12 @@ have_version=`$TOOL --version | head -1 | sed -e 's;[A-Za-z() ]*; ;'`
 wanted_version=$2
 required_version=$wanted_version
 
-have_version=`echo $have_version | tr '[A-Za-z]' '.'`
-wanted_version=`echo $wanted_version | tr '[A-Za-z]' '.'`
+have_version=`echo $have_version | tr -s '[\-A-Za-z]' '.'`
+wanted_version=`echo $wanted_version | tr -s '[\-A-Za-z]' '.'`
 
 # debug
-echo "have version: $have_version"
-echo "wanted version: $wanted_version"
+##echo "have version: $have_version"
+##echo "wanted version: $wanted_version"
 
 # Test major version
 have_major_version=`echo $have_version | cut -d"." -f1`
@@ -43,16 +43,16 @@ fi
 have_patch_version=`echo $have_version | cut -d"." -f3`
 wanted_patch_version=`echo $wanted_version | cut -d"." -f3`
 
-# debug
-echo "have_patch_version: $have_patch_version"
-echo "wanted_patch_version: $wanted_patch_version"
-
 if test -z "$have_patch_version"; then
 	have_patch_version=0
 fi
 if test -z "$wanted_patch_version"; then
 	wanted_patch_version=0
 fi
+
+# debug
+##echo "have_patch_version: $have_patch_version"
+##echo "wanted_patch_version: $wanted_patch_version"
 
 if test $have_patch_version -lt $wanted_patch_version; then
 	echo "$TOOL $required_version is required"
