@@ -47,7 +47,6 @@ extern int __svgalib_tty_fd;
 
 int _ggi_svgalib_setmode(int mode)
 {
-	extern int __svgalib_tty_fd;
 	struct termios temp_term;
 	int dorestore = 1;
 	int ret;
