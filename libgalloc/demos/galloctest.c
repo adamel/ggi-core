@@ -62,10 +62,10 @@ static int do_demo(ggi_visual_t vis)
 
 	/* Add 5 elements using the regular API. */
 	ggiGAAdd(&r1, &p, GA_RT_WINDOW_YUV, &res1);
-	ggiGAAdd(&r1, &p, GA_RT_VIDEO_MOTION, &res2);
+	ggiGAAdd(&r1, &p, GA_RT_MOTOR | GA_RT_VIDEO_MOTION, &res2);
 	ggiGAAdd(&r1, &p, GA_RT_SPRITE_SPRITE, &res3);
 	ggiGAAdd(&r1, &p, GA_RT_SPRITE_POINTER, &res4);
-	ggiGAAdd(&r1, &p, GA_RT_MISC_RAYPOS, &res5);
+	ggiGAAdd(&r1, &p, GA_RT_MOTOR | GA_RT_MISC_RAYPOS, &res5);
 	printf("ggiGAanprintf of a six element list:\n");
 	ggiGAanprintf(vis, r1, 8192, NULL, &pr);
 	printf("%s", pr);	    
