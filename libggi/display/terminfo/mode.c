@@ -96,11 +96,10 @@ int GGI_terminfo_flush(ggi_visual *vis, int tryflag)
 	tiinfo = LIBGGI_PRIVATE(vis);
 	mode = LIBGGI_MODE(vis);
 
-	lock_ncurses();
-	set_term(tiinfo->scr);
+	_terminfo_select_screen(tiinfo->scr);
 	paint_ncurses_window(vis, stdscr, COLS, LINES);
 	refresh();
-	unlock_ncurses();
+	_terminfo_release_screen();
 	
 	return 0;
 }
@@ -178,11 +177,10 @@ static int _GGI_terminfo_domode(ggi_visual *vis)
 	vis->origin_x = vis->origin_y = 0;
 	tiinfo->splitline = LIBGGI_MODE(vis)->visible.y;
 
-	lock_ncurses();
-	set_term(tiinfo->scr);
+	_terminfo_select_screen(tiinfo->scr);
 	wclear(stdscr);
 	refresh();
-	unlock_ncurses();
+	_terminfo_release_screen();
 	return 0;
 } 
 
@@ -235,8 +233,7 @@ int GGI_terminfo_checkmode(ggi_visual *vis, ggi_mode *tm)
 
 	tiinfo = LIBGGI_PRIVATE(vis);
 
-	lock_ncurses();
-	set_term(tiinfo->scr);
+	_terminfo_select_screen(tiinfo->scr);
 	if ( tm->dpp.x == GGI_AUTO ) tm->dpp.x = 8;
 	if ( tm->dpp.y == GGI_AUTO ) tm->dpp.y = 8;
 	if ( ( tm->visible.x > COLS  )
@@ -245,7 +242,7 @@ int GGI_terminfo_checkmode(ggi_visual *vis, ggi_mode *tm)
 	/* FIXME we should also take into account the number of pages desired */
 	tm->visible.x = COLS;
 	tm->visible.y = LINES;
-	unlock_ncurses();
+	_terminfo_release_screen();
 	if ( tm->virt.x < tm->visible.x ) tm->virt.x = tm->visible.x;
 	if ( tm->virt.y < tm->visible.y ) tm->virt.y = tm->visible.y;
 	tm->frames = ( tm->virt.x / tm->visible.x ) * ( tm->virt.y / tm->visible.y );

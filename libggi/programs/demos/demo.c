@@ -398,9 +398,9 @@ int main(int argc, char **argv)
 	}
 
 	/* that's what we try. See what we get ... */
-	printf("Trying mode ");
-	ggiPrintMode(&mode);
-	printf("\n");
+	fprintf(stderr,"Trying mode ");
+	ggiFPrintMode(stderr,&mode);
+	fprintf(stderr,"\n");
 
 	/* Is the mode possible ? If not, a better one will be
 	 * suggested. 
@@ -408,9 +408,9 @@ int main(int argc, char **argv)
 
 	ggiCheckMode(vis,&mode);
 
-	printf("Suggested mode ");
-	ggiPrintMode(&mode);
-	printf("\n");
+	fprintf(stderr,"Suggested mode ");
+	ggiFPrintMode(stderr,&mode);
+	fprintf(stderr,"\n");
 
 	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
 	
@@ -467,11 +467,11 @@ int main(int argc, char **argv)
 	map[0].b=0xFFFF;
 	
 	white=ggiMapColor(vis, &map[0]);
-	printf("white=%d\n", white);
+	fprintf(stderr,"white=%d\n", white);
 
 	map[0].r= map[0].g= map[0].b= 0x0;
 	black=ggiMapColor(vis, &map[0]);
-	printf("black=%d\n", black);
+	fprintf(stderr,"black=%d\n", black);
 
 	/* Set the drawing color to white and display some text at 0/0. 
 	 */
@@ -674,7 +674,7 @@ int main(int argc, char **argv)
 		if (y>=(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
 		if (ggiKbhit(vis)) break;
 	}
-	printf("DrawBox(): %d boxes\n", i);
+	fprintf(stderr,"DrawBox(): %d boxes\n", i);
 
 	/* SetOrigin is for panning around a larger virtual screen.
 	 * There are no guarantees this works. Just as with splitline.
@@ -861,7 +861,7 @@ int main(int argc, char **argv)
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
-	printf("DrawLine(): %d lines\n", i);
+	fprintf(stderr,"DrawLine(): %d lines\n", i);
 		
 	/* CopyBox tests */
 
@@ -882,7 +882,7 @@ int main(int argc, char **argv)
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
-	printf("CopyBox(): %d seconds\n", TestTime());
+	fprintf(stderr,"CopyBox(): %d seconds\n", TestTime());
 
 	/* Check color packing i.e. converting an array of ggi_color to
 	 * somethat that ggiPutHline() etc. can use.

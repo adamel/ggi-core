@@ -59,13 +59,19 @@ struct TIhooks {
 	int virgin;
 	chtype color16_table[256];
 	chtype charmap[256];
+	ggi_visual *vis;
 };
-
-#define lock_ncurses()
-#define unlock_ncurses()
 
 /* Prototypes
  */
+
+void _terminfo_init_ncurses(void);
+void _terminfo_finalize_ncurses(void);
+
+SCREEN *_terminfo_new_screen(const char *term_type, FILE *out, FILE *in);
+void _terminfo_select_screen(SCREEN *scr);
+void _terminfo_release_screen(void);
+void _terminfo_destroy_screen(void);
 
 ggifunc_flush		GGI_terminfo_flush;
 ggifunc_getmode		GGI_terminfo_getmode;
@@ -73,8 +79,8 @@ ggifunc_setmode		GGI_terminfo_setmode;
 ggifunc_checkmode	GGI_terminfo_checkmode;
 ggifunc_getapi		GGI_terminfo_getapi;
 ggifunc_setflags	GGI_terminfo_setflags;
-ggifunc_eventpoll	GGI_terminfo_eventpoll;
-ggifunc_eventread	GGI_terminfo_eventread;
-ggifunc_seteventmask	GGIseteventmask;
+
+giifunc_eventpoll	GII_terminfo_eventpoll;
+giifunc_sendevent	GII_terminfo_sendevent;
 
 extern int paint_ncurses_window(ggi_visual *, WINDOW *, int, int);

@@ -4,6 +4,6 @@ LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = terminfo.la
 
-terminfo_la_SOURCES = color.c events.c mode.c visual.c
+terminfo_la_SOURCES = color.c input.c mode.c visual.c ncurses.c
 
 sublibdir = ${libdir}/ggi/display

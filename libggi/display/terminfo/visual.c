@@ -41,8 +41,7 @@ void _GGI_terminfo_freedbs(ggi_visual *vis) {
 	}
 }
 
-
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct TIhooks *tiinfo;
 	int i;
@@ -57,22 +56,13 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		*term_path = '\000';
 	} else {
 		term_path = alloca(strlen(args) + 1);
-		if ( term_path == NULL ) return GGI_DL_ERROR;
 	}
 
 	for ( finger = term_path ; *finger != '\000' ; finger++ ) {
-		if ( *finger == ',' ) {
+		if ( *finger == ':' ) {
 			*finger = '\000';
 			term_type = finger + 1;
 			break;
-		}
-	}
-
-	if ( term_type == NULL ) {
-		term_type = getenv("TERM");
-		if ( term_type == NULL ) {
-			term_type = alloca(6);
-			strcpy(term_type, "vt100"); 
 		}
 	}
 
@@ -85,34 +75,26 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	tiinfo->virgin = 1;
 
 	if ( *term_path == '\000' ) {
-		tiinfo->f_private = 0;
-		tiinfo->f_in = stdin;
-		tiinfo->f_out = stdout;
+		tiinfo->f_in = fdopen(fileno(stdin), "r");
+		tiinfo->f_out = fdopen(fileno(stdout), "w");
 	} else {
-		tiinfo->f_private = 1;
 		tiinfo->f_in = tiinfo->f_out = fopen(term_path, "rw");
 	}
 
-	lock_ncurses();
+	_terminfo_init_ncurses();
 
-	tiinfo->scr = newterm(term_type, tiinfo->f_out, tiinfo->f_in);
+	tiinfo->scr = _terminfo_new_screen(term_type, tiinfo->f_out, tiinfo->f_in);
 	if ( tiinfo->scr == NULL ) {
 		fprintf(stderr, "display-terminfo: error creating ncurses"
 				" SCREEN\n");
-		unlock_ncurses();
-		if ( tiinfo->f_private ) {
-			fclose(tiinfo->f_in);
-			fclose(tiinfo->f_out);
-		}
+		fclose(tiinfo->f_in);
+		fclose(tiinfo->f_out);
 		free(tiinfo);
 		return GGI_DL_ERROR;
 	}
 
-	LIBGGI_SELECT_FD(vis) = fileno(tiinfo->f_in);
 	LIBGGI_FD(vis) = fileno(tiinfo->f_out);
 
-	set_term(tiinfo->scr);
-	start_color();
 	if ( has_colors() ) {
 		static const int vga_color[8] = {
 			COLOR_BLACK,
@@ -151,7 +133,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	/* FIXME mapping needs to be more complete; i.e. 'fake'
 	   double-line versions of ACS_??CORNER and friends with the
 	   single-line version we know through terminfo */
-	/* mapping is IBM-ASCII; really only applicable for text16 */
 	tiinfo->charmap[219] = ACS_BLOCK;
 	tiinfo->charmap[218] = ACS_ULCORNER;
 	tiinfo->charmap[192] = ACS_LLCORNER;
@@ -177,12 +158,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	tiinfo->charmap[227] = ACS_PI;
 	tiinfo->charmap[155] = ACS_NEQUAL; /* is this right? */
 	tiinfo->charmap[156] = ACS_STERLING;
-	cbreak();
-	noecho();
-	nonl();
-	timeout(0);
-	meta(stdscr, TRUE);
-	keypad(stdscr, TRUE);
 #if ( NCURSES_MOUSE_VERSION == 1 ) 
 	DPRINT("display-terminfo: mouse support is enabled\n");
 	mousemask(REPORT_MOUSE_POSITION | BUTTON1_PRESSED | BUTTON1_RELEASED |
@@ -192,8 +167,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 #else
 	DPRINT("display-terminfo: mouse support is disabled\n");
 #endif
-	unlock_ncurses();
- 
 	LIBGGI_PRIVATE(vis) = tiinfo;
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
@@ -206,10 +179,37 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->setflags  = GGI_terminfo_setflags;
 
 	/* event management */
-	vis->opdisplay->eventpoll = GGI_terminfo_eventpoll;
-	vis->opdisplay->eventread = GGI_terminfo_eventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
+	{
+		gii_input *inp;
+		inp = _giiInputAlloc();
 
+		if ( inp == NULL ) {
+			fprintf(stderr, "display-terminfo: error allocating gii_input\n");
+			_terminfo_destroy_screen();
+			return GGI_DL_ERROR;
+		}
+
+#if ( NCURSES_MOUSE_VERSION == 1 )
+		inp->targetcan =emKey | emPtrButton | emPtrAbsolute,
+#else
+		inp->targetcan =emKey, /* without mouse support */
+#endif
+		inp->GIIseteventmask(inp,inp->targetcan);
+
+		inp->GIIeventpoll = GII_terminfo_eventpoll;
+		inp->GIIsendevent = GII_terminfo_sendevent;
+
+		tiinfo->vis = vis;
+		inp->priv = (void *)tiinfo;
+
+		inp->maxfd=0;   /* This is polled. */
+		inp->flags|=GII_FLAGS_HASPOLLED;
+
+		vis->input = giiJoinInputs(vis->input, inp);
+	}
+
+	_terminfo_release_screen();
+ 
 	return GGI_DL_OPDISPLAY;
 }
 
@@ -219,23 +219,18 @@ int GGIdlcleanup(ggi_visual *vis) {
 	tiinfo = LIBGGI_PRIVATE(vis);
 	if ( tiinfo != NULL ) {
 		if ( tiinfo->scr != NULL ) {
-			lock_ncurses();
-			set_term(tiinfo->scr);
+			_terminfo_select_screen(tiinfo->scr);
 			if ( !tiinfo->virgin ) {
 				wclear(stdscr);
 				refresh();
 			}
-			endwin();
-			delscreen(tiinfo->scr);
-			unlock_ncurses();
+			_terminfo_destroy_screen();
 		}
-		if ( tiinfo->f_private ) {
-			if ( tiinfo->f_in != NULL ) {
-				fclose(tiinfo->f_in);
-			}
-			if ( ( tiinfo->f_out != NULL ) && ( tiinfo->f_out != tiinfo->f_in ) ) {
-				fclose(tiinfo->f_out);
-			}
+		if ( tiinfo->f_in != NULL ) {
+			fclose(tiinfo->f_in);
+		}
+		if ( ( tiinfo->f_out != NULL ) && ( tiinfo->f_out != tiinfo->f_in ) ) {
+			fclose(tiinfo->f_out);
 		}
 
 		_GGI_terminfo_freedbs(vis);
@@ -244,6 +239,8 @@ int GGIdlcleanup(ggi_visual *vis) {
 	}	
 
 	free(LIBGGI_GC(vis));
+
+	_terminfo_finalize_ncurses();
 
 	return 0;
 }
