@@ -454,6 +454,8 @@ DDEventLoop(LPVOID lpParm)
 
   SetEvent(priv->hInit);
 
+  SetForegroundWindow(priv->hWnd);
+
   while (GetMessage(&msg, priv->hWnd, 0, 0)) {
     TranslateMessage(&msg);
     DispatchMessage(&msg);
