@@ -1,3 +1,13 @@
+1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/display/x.h, display/X/mode.c, display/X/visual.c, display/Xlib/visual.c, display/xf86dga/visual.c:
+	Updated to handle the new exposefunc stuff in input-xwin.
+
+	* programs/util/monitest/*:
+	Cleaned up the code a bit.
+	Don't poll for unused pointer events in the menu loop.
+	You can now break an ongoing test by pressing Escape or 'b'.
+
 1999-02-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
