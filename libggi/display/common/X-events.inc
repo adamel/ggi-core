@@ -69,7 +69,18 @@ static uint32 translate_key(KeySym sym)
 		case XK_Down    : return U(K_DOWN);
 		case XK_Prior	: return U(K_PGUP);
 		case XK_Next	: return U(K_PGDN);
-		case XK_End	: break;
+		case XK_End	:
+/* 
+ * An el cheapo backdoor. Immediately kills the program when End
+ * is pressed. Could be useful when XF86DGA program hangs, but
+ * won't work most of the time because the hung program probably
+ * won't be reading any input.
+ */
+#if defined(GGI_DGA_TARGET) && defined(DGA_ABORT_HOTKEY)
+		ggiPanic("display-XF86DGA: Abort hotkey pressed\n");
+#else
+		break;
+#endif
 		case XK_Begin	: break;
 
 		/* Misc Functions */
@@ -85,7 +96,7 @@ static uint32 translate_key(KeySym sym)
 		case XK_Find	: break;
 		case XK_Cancel	: break;
 		case XK_Help	: return U(K_HELP);
-		case XK_Break	: break;
+		case XK_Break	: return U(K_BREAK);
 		case XK_Mode_switch : break;
 		case XK_Num_Lock: break;
 
@@ -699,10 +710,12 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 #define XlibWaitLock	while(xhook->XLibLock++!=0) \
 	{xhook->XLibLock--;usleep(1000);}     /* FIXME use spinlocks here !*/
 #define	XlibReleaseLock	xhook->XLibLock--
-	
+
+#ifndef GGI_DGA_TARGET	
 	KeySym relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
+#endif
 	fd_set fds;
-	int err,n;
+	int err,n,i;
 	struct timeval tod,tnew;
 	ggi_event_mask evmask;
 	ggi_event ggievent;
@@ -773,162 +786,175 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			ggievent.any.type=0;
 
 			switch(event.type) { 
-				case KeyPress:
-				{
-					int i;
-					KeySym sym=get_keysym((XKeyEvent*)&event);
-					DPRINT("KeyPress.\n");
-					for (i=0; i < RELPTR_NUMKEYS; i++) {
-						if (sym == relsyms[i]) {
-							xhook->relptr_keymask &= ~(1<<i);
-							break;
-						}
+			case KeyPress:
+			{
+				KeySym sym=get_keysym((XKeyEvent*)&event);
+				DPRINT("KeyPress.\n");
+#ifndef GGI_DGA_TARGET	
+				for (i=0; i < RELPTR_NUMKEYS; i++) {
+					if (sym == relsyms[i]) {
+						xhook->relptr_keymask &= ~(1<<i);
+						break;
 					}
-					if (xhook->relptr_keymask == 0) {
-						if (xhook->relptr) {
-							XUngrabPointer(xhook->display, CurrentTime);
-							XUndefineCursor(xhook->display,
-											xhook->window);
-							xhook->relptr=0;
-							DPRINT("Using absolute pointerevents.\n");
-						} else {
-							char emptybm[] = {0};
-							Pixmap crsrpix;
-							XColor nocol;
-							Cursor mycrsr;
-							crsrpix=XCreateBitmapFromData(xhook->display,
-													   xhook->window,
-													   emptybm, 1, 1);
-							mycrsr=XCreatePixmapCursor(xhook->display,
-												crsrpix, crsrpix,
-												&nocol, &nocol,
-												0, 0);
-							XFreePixmap(xhook->display, crsrpix);
-							XGrabPointer(xhook->display, xhook->window, 1, 0,
-										 GrabModeAsync,
-										 GrabModeAsync,
-										 xhook->window,
-										 mycrsr,
-										 CurrentTime);
-							XWarpPointer(xhook->display, None,
-										 xhook->window,
-										 0, 0, 0, 0,
-										 xhook->viswidth/2, xhook->visheight/2);
-							xhook->relptr=1;
-							xhook->oldmousex=xhook->viswidth/2;
-							xhook->oldmousey=xhook->visheight/2;
-							DPRINT("Using relative pointerevents.\n");
-						}
-					}
-					ggievent.any.type=evKeyPress;
-					XlibWaitLock;
-					ggievent.key.sym=translate_key(sym);
-					XlibReleaseLock;
-					ggievent.key.code=event.xkey.keycode;
-					break;
 				}
-				case KeyRelease: 
-				{
-					int i;
-					KeySym sym=get_keysym((XKeyEvent*)&event);
-					for (i=0; i < RELPTR_NUMKEYS; i++) {
-						if (sym == relsyms[i]) {
-							xhook->relptr_keymask |= (1<<i);
-							break;
-						}
-					}
-					ggievent.any.type=evKeyRelease;
-					XlibWaitLock;
-					ggievent.key.sym=translate_key(sym);
-					XlibReleaseLock;
-					ggievent.key.code=event.xkey.keycode;
-					DPRINT("KeyRelease.\n"); break;
-				}
-				case ButtonPress:
-					ggievent.any.type=evPtrButtonPress;
-					ggievent.pbutton.state=event.xbutton.state;
-					ggievent.pbutton.button=translate_button(event.xbutton.button);
-					DPRINT("ButtonPress %x,%x.\n",event.xbutton.state,ggievent.pbutton.button); 
-					break;
-				case ButtonRelease:
-					ggievent.any.type=evPtrButtonRelease;
-					ggievent.pbutton.state=event.xbutton.state;
-					ggievent.pbutton.button=translate_button(event.xbutton.button);
-					DPRINT("ButtonRelease %x,%x.\n",event.xbutton.state,ggievent.pbutton.button); 
-					break;
-				case MotionNotify:
+				if (xhook->relptr_keymask == 0) {
 					if (xhook->relptr) {
-						int realmove=0;
-						if (!event.xmotion.send_event) {
-							ggievent.pmove.x =
-								event.xmotion.x-xhook->oldmousex;
-							ggievent.pmove.y =
-								event.xmotion.y-xhook->oldmousey;
-							ggievent.any.type=evPtrRelative;
-							realmove=1;
+						XUngrabPointer(xhook->display, CurrentTime);
+						XUndefineCursor(xhook->display,
+								xhook->window);
+						xhook->relptr=0;
+						DPRINT("Using absolute pointerevents.\n");
+					} else {
+						char emptybm[] = {0};
+						Pixmap crsrpix;
+						XColor nocol;
+						Cursor mycrsr;
+						crsrpix=XCreateBitmapFromData(xhook->display,
+									      xhook->window,
+									      emptybm, 1, 1);
+						mycrsr=XCreatePixmapCursor(xhook->display,
+									   crsrpix, crsrpix,
+									   &nocol, &nocol,
+									   0, 0);
+						XFreePixmap(xhook->display, crsrpix);
+						XGrabPointer(xhook->display, xhook->window, 1, 0,
+							     GrabModeAsync,
+							     GrabModeAsync,
+							     xhook->window,
+							     mycrsr,
+							     CurrentTime);
+						XWarpPointer(xhook->display, None,
+							     xhook->window,
+							     0, 0, 0, 0,
+							     xhook->viswidth/2, xhook->visheight/2);
+						xhook->relptr=1;
+						xhook->oldmousex=xhook->viswidth/2;
+						xhook->oldmousey=xhook->visheight/2;
+						DPRINT("Using relative pointerevents.\n");
+					}
+				}
+#endif /* !GGI_DGA_TARGET */
+				ggievent.any.type=evKeyPress;
+				XlibWaitLock;
+				ggievent.key.sym=translate_key(sym);
+				XlibReleaseLock;
+				ggievent.key.code=event.xkey.keycode;
+				break;
+			}
+			case KeyRelease: 
+			{
+				KeySym sym=get_keysym((XKeyEvent*)&event);
+#ifndef GGI_DGA_TARGET
+				for (i=0; i < RELPTR_NUMKEYS; i++) {
+					if (sym == relsyms[i]) {
+						xhook->relptr_keymask |= (1<<i);
+						break;
+					}
+				}
+#endif /* !GGI_DGA_TARGET */
+				ggievent.any.type=evKeyRelease;
+				XlibWaitLock;
+				ggievent.key.sym=translate_key(sym);
+				XlibReleaseLock;
+				ggievent.key.code=event.xkey.keycode;
+				DPRINT("KeyRelease.\n"); break;
+			}
+			case ButtonPress:
+				ggievent.any.type=evPtrButtonPress;
+				ggievent.pbutton.state=event.xbutton.state;
+				ggievent.pbutton.button=translate_button(event.xbutton.button);
+				DPRINT("ButtonPress %x,%x.\n",event.xbutton.state,ggievent.pbutton.button); 
+				break;
+			case ButtonRelease:
+				ggievent.any.type=evPtrButtonRelease;
+				ggievent.pbutton.state=event.xbutton.state;
+				ggievent.pbutton.button=translate_button(event.xbutton.button);
+				DPRINT("ButtonRelease %x,%x.\n",event.xbutton.state,ggievent.pbutton.button); 
+				break;
+			case MotionNotify:
+#ifndef GGI_DGA_TARGET
+				if (xhook->relptr) {
+					int realmove=0;
+					if (!event.xmotion.send_event) {
+						ggievent.pmove.x =
+							event.xmotion.x-xhook->oldmousex;
+						ggievent.pmove.y =
+							event.xmotion.y-xhook->oldmousey;
+						ggievent.any.type=evPtrRelative;
+						realmove=1;
 #undef ABS
 #define ABS(a) (((a)<0) ? -(a) : (a) )
-							if (ABS(xhook->viswidth/2 - event.xmotion.x)
-								> 3 * xhook->viswidth / 8
-								|| ABS(xhook->visheight/2 - event.xmotion.y)
-								> 3 * xhook->visheight / 8) {
-#undef ABS							
-								XEvent event;
-								event.type = MotionNotify;
-								event.xmotion.display = xhook->display;
-								event.xmotion.window = xhook->window;
-								event.xmotion.x = xhook->viswidth/2;
-								event.xmotion.y = xhook->visheight/2;
-								XSendEvent(xhook->display, xhook->window, False, PointerMotionMask, &event);
-								XWarpPointer(xhook->display, None,
-											 xhook->window,
-											 0, 0, 0, 0,
-											 xhook->viswidth/2, xhook->visheight/2);
-							}
+						if (ABS(xhook->viswidth/2 - event.xmotion.x)
+						    > 3 * xhook->viswidth / 8
+						    || ABS(xhook->visheight/2 - event.xmotion.y)
+						    > 3 * xhook->visheight / 8) {
+#undef ABS								
+							XEvent event;
+							event.type = MotionNotify;
+							event.xmotion.display = xhook->display;
+							event.xmotion.window = xhook->window;
+							event.xmotion.x = xhook->viswidth/2;
+							event.xmotion.y = xhook->visheight/2;
+							XSendEvent(xhook->display, xhook->window, False, PointerMotionMask, &event);
+							XWarpPointer(xhook->display, None,
+								     xhook->window,
+								     0, 0, 0, 0,
+								     xhook->viswidth/2, xhook->visheight/2);
 						}
-						xhook->oldmousex=event.xmotion.x;
-						xhook->oldmousey=event.xmotion.y;
-						if (!realmove)
-							goto dont_queue_this_event;
-					} else {
-						ggievent.any.type=evPtrAbsolute;
-						ggievent.pmove.x=event.xmotion.x;
-						ggievent.pmove.y=event.xmotion.y;
 					}
-					DPRINT("MouseMove %d,%d.\n",
-						   event.xmotion.x,event.xmotion.y); 
-					break;
-				default: 
-					DPRINT("Other Event (%d).\n",event.type); break;
+					xhook->oldmousex=event.xmotion.x;
+					xhook->oldmousey=event.xmotion.y;
+					if (!realmove)
+						goto dont_queue_this_event;
+				} else {
+					ggievent.any.type=evPtrAbsolute;
+					ggievent.pmove.x=event.xmotion.x;
+					ggievent.pmove.y=event.xmotion.y;
+				}
+#else
+				ggievent.any.type=evPtrRelative;
+				ggievent.pmove.x=event.xmotion.x_root;
+				ggievent.pmove.y=event.xmotion.y_root;
+#endif /* !GGI_DGA_TARGET */
+				DPRINT("MouseMove %d,%d.\n",
+				       ggievent.pmove.x,ggievent.pmove.y); 
+				break;
+			default: 
+				DPRINT("Other Event (%d).\n",event.type); break;
 			}      
 			switch(ggievent.any.type) {
-				case evKeyPress:
-				case evKeyRelease:
-					ggievent.any.size=sizeof(ggi_key_event);
-					ggievent.key.effect=
+			case evKeyPress:
+			case evKeyRelease:
+				ggievent.any.size=sizeof(ggi_key_event);
+				ggievent.key.effect=
 					ggievent.key.normal=translate_modifier(event.xkey.state);
-					ggievent.key.locked=0;
-					ggievent.key.sticky=0;
-					break;
-				case evPtrButtonPress:
-				case evPtrButtonRelease:
-					ggievent.any.size=sizeof(ggi_pbutton_event);
-					ggievent.pbutton.effect=
+				ggievent.key.locked=0;
+				ggievent.key.sticky=0;
+				break;
+			case evPtrButtonPress:
+			case evPtrButtonRelease:
+				ggievent.any.size=sizeof(ggi_pbutton_event);
+				ggievent.pbutton.effect=
 					ggievent.pbutton.normal=translate_modifier(event.xbutton.state);
-					ggievent.pbutton.locked=0;
-					ggievent.pbutton.sticky=0;
-					break;
-				case evPtrAbsolute:
-					ggievent.any.size=sizeof(ggi_pmove_event);
-					ggievent.pmove.effect=
+				ggievent.pbutton.locked=0;
+				ggievent.pbutton.sticky=0;
+				break;
+			case evPtrRelative:
+#ifndef GGI_DGA_TARGET
+			case evPtrAbsolute:
+#endif /* !GGI_DGA_TARGET */
+				ggievent.any.size=sizeof(ggi_pmove_event);
+				ggievent.pmove.effect=
 					ggievent.pmove.normal=translate_modifier(event.xmotion.state);
-					ggievent.pmove.locked=0;
-					ggievent.pmove.sticky=0;
-					break;
+				ggievent.pmove.locked=0;
+				ggievent.pmove.sticky=0;
+				break;
 			}
 			if (ggievent.any.type) _ggiEvQueueAdd(vis,&ggievent);
 			evmask = _ggiEvQueueSeen(vis,mask);
+#ifndef GGI_DGA_TARGET
 			dont_queue_this_event:
+#endif /* !GGI_DGA_TARGET */
 		}
 	} while (evmask==0);
 
