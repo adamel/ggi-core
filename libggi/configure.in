@@ -753,6 +753,10 @@ fix->accel = 0;
 fi
 
 if test "x$build_directfb_renderer" != "xno"; then
+  AC_CHECK_HEADER(directfb.h,
+	AC_DEFINE(HAVE_DIRECTFB_H),
+	build_directfb_renderer="no")
+
   AC_CHECK_HEADER(directfb-internal/directfb_version.h,
 	foo=bar, build_directfb_renderer="no")
 fi
