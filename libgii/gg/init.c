@@ -209,4 +209,20 @@ int ggExit(void)
 	return 0;
 }
 
+#ifdef __WIN32__
 
+EXPORTFUNC
+BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD dwReason, LPVOID lpvReserved);
+
+BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD dwReason, LPVOID lpvReserved)
+{
+	if(dwReason == DLL_PROCESS_DETACH)
+		/* This is perhaps a wee bit late?
+		 * Might be worth a shot though.
+		 */
+		_gg_do_graceful_cleanup();
+
+	return TRUE;
+}
+
+#endif /* __WIN32__ */
