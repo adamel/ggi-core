@@ -184,6 +184,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
         vis->opdisplay->flush = GGI_directx_flush;
         vis->opdisplay->getapi = GGI_directx_getapi;
         vis->opdraw->setorigin = GGI_directx_setorigin;
+	vis->opdraw->setdisplayframe = GGI_directx_setdisplayframe;
 
 	*dlret = GGI_DL_OPDISPLAY | GGI_DL_OPDRAW;
 	return GGI_OK;

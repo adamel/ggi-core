@@ -41,7 +41,7 @@ int DDInit(ggi_visual *vis);
 void DDShutdown(directx_priv *priv);
 void DDRedraw(ggi_visual *vis, int x, int y, int w, int h);
 void DDRedrawAll(ggi_visual *vis);
-int DDChangeMode(directx_priv *priv,
+int DDChangeMode(directx_priv *priv, int frames,
 	DWORD virtw, DWORD virth,
 	DWORD width, DWORD height, DWORD BPP);
 
