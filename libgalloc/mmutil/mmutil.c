@@ -62,13 +62,13 @@ int
 rm_chunk_init(rm_chunk_list_t ** cl, size_t size)
 {
 
-	*cl = calloc(1, sizeof(**cl));
+	*cl = calloc((size_t)1, sizeof(**cl));
 
 	if (*cl == NULL)
 		return RM_ENOMEM;
 
 	(*cl)->chunk =
-		calloc(RM_ALLOC_STEP, sizeof(*((*cl)->chunk)));
+		calloc((size_t)RM_ALLOC_STEP, sizeof(*((*cl)->chunk)));
 
 	if ((*cl)->chunk == NULL) {
 		free(*cl);
@@ -391,13 +391,13 @@ int
 rm_list_init(rm_range_list_t ** rl)
 {
 
-	*rl = calloc(1, sizeof(**rl));
+	*rl = calloc((size_t)1, sizeof(**rl));
 
 	if (*rl == NULL)
 		return RM_ENOMEM;
 
 	(*rl)->range =
-		calloc(RM_ALLOC_STEP, sizeof(*((*rl)->range)));
+		calloc((size_t)RM_ALLOC_STEP, sizeof(*((*rl)->range)));
 
 	if ((*rl)->range == NULL) {
 		free(*rl);
@@ -666,7 +666,7 @@ rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max)
 	
 	*/
 
-	qsort(req->range, (unsigned)req->count, sizeof(*req->range),
+	qsort(req->range, (size_t)req->count, sizeof(*req->range),
 		compare_setfirst);
 
 	/*
@@ -832,7 +832,7 @@ bo_calloc(size_t numparms, uint64_t * defblock)
 	batchop_t       res;
 	int             idx;
 
-	res = calloc(1, sizeof(struct batchop));
+	res = calloc((size_t)1, sizeof(struct batchop));
 	if (res == NULL)
 		return NULL;
 
