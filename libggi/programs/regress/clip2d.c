@@ -27,7 +27,7 @@
 
 #include "../../default/common/clip.c"
 
-#include "common.inc.c"
+#include "testsuite.inc.c"
 #include "clipdb.inc.c"
 
 #define MIN(a, b)	(a < b) ? (a) : (b)

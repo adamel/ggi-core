@@ -22,7 +22,7 @@
 
 #include <string.h>
 
-#include "common.inc.c"
+#include "testsuite.inc.c"
 
 
 static void testcase1(const char *desc)
