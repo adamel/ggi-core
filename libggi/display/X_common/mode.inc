@@ -40,6 +40,7 @@
  *   int GGI_X_getmode(ggi_visual *vis,ggi_mode *tm);
  */  
 
+
 static int 
 _get_visual(Display *disp, VisualID id, XVisualInfo *vinfo)
 {
@@ -455,6 +456,8 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 				0, 0, tm->visible.x, tm->visible.y, 0,
 				priv->visual.depth, priv->visual.class,
 				priv->visual.visual, 0, NULL);
+			XDefineCursor(priv->display, priv->window,
+				      priv->cursor);
 		}
 	}
 	GGIDPRINT_MODE("X: has window 0x%x\n", priv->window);

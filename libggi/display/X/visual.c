@@ -72,6 +72,29 @@ void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *priv) {
 	priv->ximage = NULL;
 }
 
+
+static inline Cursor make_cursor(Display *disp)
+{
+	char data[] = { 0xf8, 0xfa, 0xf8 };
+	char mask[] = { 0xfa, 0xff, 0xfa };
+	Pixmap crsrpix, crsrmask;
+	XColor black = { 0, 0x0, 0x0, 0x0 },
+	       white = { 0, 0xffff, 0xffff, 0xffff };
+	Cursor mycrsr;
+
+	crsrpix = XCreateBitmapFromData(disp, DefaultRootWindow(disp),
+					data, 3, 3);
+	crsrmask = XCreateBitmapFromData(disp, DefaultRootWindow(disp),
+					mask, 3, 3);
+	mycrsr = XCreatePixmapCursor(disp, crsrpix, crsrmask,
+				     &black, &white, 1, 1);
+	XFreePixmap(disp, crsrpix);
+	XFreePixmap(disp, crsrmask);
+
+	return mycrsr;
+}
+
+
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct Xhooks *priv;
@@ -147,6 +170,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
+	priv->cursor = make_cursor(disp);
+
 	for(i = 0; i<8; i++) {
 		priv->ximage_list[i] = NULL;
 #ifdef HAVE_SHM
@@ -215,6 +240,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	_GGI_X_freedbs(vis, priv);
 	if (priv->gc) XFreeGC(priv->display, priv->gc);
 	if (priv->window) XDestroyWindow(priv->display, priv->window);
+	if (priv->cursor != None) XFreeCursor(priv->display, priv->cursor);
 	XSync(priv->display,0);
 	if (priv->display) {
 		XCloseDisplay(priv->display);
