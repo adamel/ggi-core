@@ -715,8 +715,8 @@ struct batchop {
 
 batchop_t bo_calloc(size_t numparms, uint64 *defblock);
 void bo_free(batchop_t this);
-bo_match_func	bo_def_match;
-bo_go_func	bo_def_go;
+MMUTILAPIFUNC bo_match_func	bo_def_match;
+MMUTILAPIFUNC bo_go_func	bo_def_go;
 
 /* Use of ternary gives us return code and sanity check. */
 #define bo_match(src, dest, cmp) \
