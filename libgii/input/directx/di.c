@@ -30,6 +30,145 @@
 #include "config.h"
 #include <dxinput.h>
 
+static BOOL CALLBACK
+_gii_dx_dev_obj_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
+{
+	gii_di_priv_dev *dev = pvRef;
+	gii_di_priv_obj **curr = &dev->objs;
+	DIPROPRANGE dipr;
+	HRESULT hr;
+
+	dipr.diph.dwSize = sizeof(dipr);
+	dipr.diph.dwHeaderSize = sizeof(dipr.diph);
+	dipr.diph.dwObj = lpddoi->dwOfs;
+	dipr.diph.dwHow = DIPH_BYOFFSET;
+	hr = IDirectInputDevice2_GetProperty(dev->dev, DIPROP_RANGE,
+						&dipr.diph);
+
+	if(FAILED(hr))
+		return DIENUM_CONTINUE;
+
+	while(*curr)
+		curr = (gii_di_priv_obj **)&((*curr)->next);
+
+	*curr = calloc(1, sizeof(**curr));
+	(*curr)->type = lpddoi->dwType;
+	(*curr)->ofs = lpddoi->dwOfs;
+	(*curr)->valinfo.number = dev->devinfo.num_axes++;
+	ggstrlcpy((*curr)->valinfo.longname,
+		lpddoi->tszName,
+		sizeof((*curr)->valinfo.longname));
+	ggstrlcpy((*curr)->valinfo.shortname,
+		lpddoi->tszName,
+		sizeof((*curr)->valinfo.shortname));
+	(*curr)->valinfo.range.min = dipr.lMin;
+	(*curr)->valinfo.range.max = dipr.lMax;
+	(*curr)->valinfo.range.center = (dipr.lMin + dipr.lMax) / 2;
+	(*curr)->valinfo.phystype = GII_PT_UNKNOWN;
+
+	return DIENUM_CONTINUE;
+}
+	
+static BOOL CALLBACK
+_gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
+{
+	gii_di_priv *priv = pvRef;
+	gii_di_priv_dev **curr = &priv->devs;
+	HRESULT hr;
+	IDirectInputDevice *tmpdev;
+	IDirectInputDevice2 *dev;
+	DIPROPDWORD dipdw;
+	DIDEVCAPS dicaps;
+	int devnum = 0;
+
+	hr = IDirectInput2_CreateDevice(priv->pDI, &lpddi->guidInstance,
+					     &tmpdev, NULL);
+	if (FAILED(hr))
+		goto fail_next;
+
+	hr = IDirectInput2_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
+						(LPVOID *)&dev);
+	IDirectInput2_Release(tmpdev);
+	tmpdev = NULL;
+	if (FAILED(hr))
+		goto fail_next;
+
+	hr = IDirectInputDevice2_SetDataFormat(dev, &c_dfDIJoystick);
+	if (FAILED(hr))
+		goto fail_release;
+
+	hr = IDirectInputDevice2_SetCooperativeLevel(dev, priv->hWnd,
+				  DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
+	if (FAILED(hr))
+		goto fail_release;
+
+	dipdw.diph.dwSize = sizeof(DIPROPDWORD);
+	dipdw.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+	dipdw.diph.dwObj = 0;
+	dipdw.diph.dwHow = DIPH_DEVICE;
+	dipdw.dwData = GII_DX_BUFFER_SIZE;
+
+	hr = IDirectInputDevice2_SetProperty(dev, DIPROP_BUFFERSIZE,
+					    &dipdw.diph);
+	if (FAILED(hr))
+		goto fail_release;
+
+	dicaps.dwSize = sizeof(dicaps);
+	hr = IDirectInputDevice2_GetCapabilities(dev, &dicaps);
+	if (FAILED(hr))
+		goto fail_release;
+
+	if(!dicaps.dwButtons && !dicaps.dwAxes)
+		goto fail_release;
+
+	while(*curr) {
+		curr = (gii_di_priv_dev **)&((*curr)->next);
+		++devnum;
+	}
+
+	*curr = calloc(1, sizeof(**curr));
+	if(!*curr)
+		goto fail_release;
+	(*curr)->dev = dev;
+	ggstrlcpy((*curr)->devinfo.longname,
+		lpddi->tszInstanceName,
+		sizeof((*curr)->devinfo.longname));
+	if(++devnum < 10)
+		sprintf((*curr)->devinfo.shortname, "joy%d", devnum);
+	else if(devnum < 100)
+		sprintf((*curr)->devinfo.shortname, "jo%d", devnum);
+	else if(devnum < 1000)
+		sprintf((*curr)->devinfo.shortname, "j%d", devnum);
+	else
+		goto fail_free;
+	if(dicaps.dwButtons)
+		(*curr)->devinfo.can_generate |= emKey;
+	if(dicaps.dwAxes)
+		(*curr)->devinfo.can_generate |= emValAbsolute;
+	(*curr)->devinfo.num_buttons = dicaps.dwButtons;
+	(*curr)->devinfo.num_axes = 0;
+
+	hr = IDirectInputDevice2_EnumObjects(dev, _gii_dx_dev_obj_callback,
+						*curr, DIDFT_ABSAXIS);
+	if(!dicaps.dwButtons && !(*curr)->devinfo.num_axes)
+		goto fail_free;
+
+	if(dicaps.dwButtons) {
+		(*curr)->btn = calloc(dicaps.dwButtons, 1);
+		if(!(*curr)->btn)
+			goto fail_free;
+	}
+
+	return DIENUM_CONTINUE;
+
+fail_free:
+	free(*curr);
+	*curr = NULL;
+fail_release:
+	IDirectInputDevice2_Release(dev);
+fail_next:
+	return DIENUM_CONTINUE;
+}
 
 HRESULT
 _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
@@ -37,19 +176,28 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 	HRESULT hr;
 	DIPROPDWORD dipdw_k;
 	DIPROPDWORD dipdw_m;
+	IDirectInputDevice *tmpdev;
 
-	hr = DirectInputCreate(hInstance, 0x0300, &priv->pDI, NULL);
+	hr = DirectInputCreateEx(hInstance, DIRECTINPUT_VERSION,
+				&IID_IDirectInput2, (void**)&priv->pDI,
+				NULL);
 	if (FAILED(hr))	return hr;
 
-	hr = priv->pDI->lpVtbl->CreateDevice(priv->pDI, &GUID_SysKeyboard,
-					     &priv->pKeyboard, NULL);
+	hr = IDirectInput2_CreateDevice(priv->pDI, &GUID_SysKeyboard,
+					&tmpdev, NULL);
 	if (FAILED(hr))	return hr;
 
-	hr = IDirectInputDevice_SetDataFormat(priv->pKeyboard,
+	hr = IDirectInput2_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
+					(void**)&priv->pKeyboard);
+	IDirectInput2_Release(tmpdev);
+	tmpdev = NULL;
+	if (FAILED(hr)) return hr;
+
+	hr = IDirectInputDevice2_SetDataFormat(priv->pKeyboard,
 					      &c_dfDIKeyboard);
 	if (FAILED(hr))	return hr;
 
-	hr = IDirectInputDevice_SetCooperativeLevel(priv->pKeyboard, hWnd,
+	hr = IDirectInputDevice2_SetCooperativeLevel(priv->pKeyboard, hWnd,
 				  DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
 	if (FAILED(hr))	return hr;
 
@@ -59,35 +207,42 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 	dipdw_k.diph.dwHow = DIPH_DEVICE;
 	dipdw_k.dwData = GII_DX_BUFFER_SIZE;
 
-	hr = IDirectInputDevice_SetProperty(priv->pKeyboard, DIPROP_BUFFERSIZE,
-					    &dipdw_k.diph);
+	hr = IDirectInputDevice2_SetProperty(priv->pKeyboard,
+						DIPROP_BUFFERSIZE,
+						&dipdw_k.diph);
+	if (FAILED(hr)) return hr;
 
-	hr = priv->pDI->lpVtbl->CreateDevice(priv->pDI, &GUID_SysMouse,
-					     &priv->pMouse, NULL);
-	if (FAILED(hr)) {
-		return hr;
-	}
-	hr = IDirectInputDevice_SetDataFormat(priv->pMouse, &c_dfDIMouse);
-	if (FAILED(hr)) {
-		return hr;
-	}
-	hr = IDirectInputDevice_SetCooperativeLevel(priv->pMouse, hWnd,
+	hr = IDirectInput2_CreateDevice(priv->pDI, &GUID_SysMouse,
+					     &tmpdev, NULL);
+	if (FAILED(hr)) return hr;
+
+	hr = IDirectInput2_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
+						(void**)&priv->pMouse);
+	IDirectInput2_Release(tmpdev);
+	tmpdev = NULL;
+	if (FAILED(hr)) return hr;
+
+	hr = IDirectInputDevice2_SetDataFormat(priv->pMouse, &c_dfDIMouse);
+	if (FAILED(hr)) return hr;
+	
+	hr = IDirectInputDevice2_SetCooperativeLevel(priv->pMouse, hWnd,
 				  DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
-	if (FAILED(hr)) {
-		return hr;
-	}
+	if (FAILED(hr)) return hr;
+	
 	dipdw_m.diph.dwSize = sizeof(DIPROPDWORD);
 	dipdw_m.diph.dwHeaderSize = sizeof(DIPROPHEADER);
 	dipdw_m.diph.dwObj = 0;
 	dipdw_m.diph.dwHow = DIPH_DEVICE;
 	dipdw_m.dwData = GII_DX_BUFFER_SIZE;
 
-	hr = IDirectInputDevice_SetProperty(priv->pMouse, DIPROP_BUFFERSIZE,
+	hr = IDirectInputDevice2_SetProperty(priv->pMouse, DIPROP_BUFFERSIZE,
 					    &dipdw_m.diph);
+	if (FAILED(hr)) return hr;
 
-	if (FAILED(hr)) {
-		return hr;
-	}
+	hr = IDirectInput_EnumDevices(priv->pDI, DIDEVTYPE_JOYSTICK,
+				(LPDIENUMDEVICESCALLBACK)_gii_dx_dev_callback,
+				priv, DIEDFL_ALLDEVICES);
+	if (FAILED(hr)) return hr;
 
 	return S_OK;
 }
@@ -96,10 +251,15 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 HRESULT
 _gii_dx_SetAcquire(gii_di_priv *priv)
 {
+	gii_di_priv_dev *dev = priv->devs;
+
 	if (NULL == priv->pKeyboard) return S_FALSE;
 
-	IDirectInputDevice_Acquire(priv->pKeyboard);
-	IDirectInputDevice_Acquire(priv->pMouse);
+	IDirectInputDevice2_Acquire(priv->pKeyboard);
+	IDirectInputDevice2_Acquire(priv->pMouse);
+
+	for(dev = priv->devs; dev; dev = dev->next)
+		IDirectInputDevice2_Acquire(dev->dev);
 
 	return S_OK;
 }
@@ -119,7 +279,7 @@ _gii_dx_GetKBInput(gii_di_priv *priv, DWORD *dwElements, char *kb_buff)
 	do {
 		short state;
 		*dwElements = GII_DX_BUFFER_SIZE;
-		hr = IDirectInputDevice_GetDeviceData(priv->pKeyboard,
+		hr = IDirectInputDevice2_GetDeviceData(priv->pKeyboard,
 				sizeof(DIDEVICEOBJECTDATA),
 				didod, dwElements, 0);
 		if(hr == DI_OK)
@@ -127,7 +287,7 @@ _gii_dx_GetKBInput(gii_di_priv *priv, DWORD *dwElements, char *kb_buff)
 
 		*dwElements = 0;
 
-		hr = IDirectInputDevice_Acquire(priv->pKeyboard);
+		hr = IDirectInputDevice2_Acquire(priv->pKeyboard);
 		if(FAILED(hr))
 			return hr;
 		if(hr != DI_OK)
@@ -181,7 +341,6 @@ _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 	DWORD i, hr;
 	DIDEVICEOBJECTDATA didod[GII_DX_BUFFER_SIZE];
 	int start = 0;
-	DIMOUSESTATE dims;
 
 	if (NULL == priv->pMouse) {
 		*dwElements = 0;
@@ -190,7 +349,7 @@ _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 	
 	do {
 		*dwElements = GII_DX_BUFFER_SIZE;
-		hr = IDirectInputDevice_GetDeviceData(priv->pMouse,
+		hr = IDirectInputDevice2_GetDeviceData(priv->pMouse,
 					sizeof(DIDEVICEOBJECTDATA),
 					didod, dwElements, 0);
 		if(SUCCEEDED(hr))
@@ -199,7 +358,7 @@ _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 		/* Failed, assume no elements returned */
 		*dwElements = 0;
 
-		hr = IDirectInputDevice_Acquire(priv->pMouse);
+		hr = IDirectInputDevice2_Acquire(priv->pMouse);
 		if(FAILED(hr))
 			return hr;
 		if(hr != DI_OK)
@@ -211,11 +370,10 @@ _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 		int btn;
 		ptr_buff[2 * (start + i)] = didod[i].dwOfs;
 		ptr_buff[2 * (start + i) + 1] = didod[i].dwData;
-		if(didod[i].dwOfs <
-		   ((char *)dims.rgbButtons - (char *)&dims))
+		if((int)didod[i].dwOfs < DIMOFS_BUTTON0)
 			continue;
 	   	/* button, handle double events */
-		btn = didod[i].dwOfs-((char *)dims.rgbButtons-(char *)&dims);
+		btn = didod[i].dwOfs - DIMOFS_BUTTON0;
 		if(priv->ptrbtn[btn] == didod[i].dwData) {
 			if(didod[i].dwData) {
 				/* btn down *again*, fake up first */
@@ -226,12 +384,68 @@ _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 			else
 				/* btn up *again*, ignore */
 				--start;
-			/*fprintf(stderr, "double-");*/
 		}
 		priv->ptrbtn[btn] = didod[i].dwData;
-		/*fprintf(stderr, "btn %d=%d\n",
-			btn, didod[i].dwData);
-		fflush(stderr);*/
+	}
+	*dwElements += start;
+
+	return hr;
+}
+
+HRESULT
+_gii_dx_GetJoyInput(gii_di_priv_dev *dev, DWORD *dwElements, DWORD *joy_buff)
+{
+	DWORD i, hr;
+	DIDEVICEOBJECTDATA didod[GII_DX_BUFFER_SIZE];
+	int start = 0;
+
+	if (!dev->dev) {
+		*dwElements = 0;
+		return DI_OK;
+	}
+	
+	do {
+		IDirectInputDevice2_Poll(dev->dev);
+		*dwElements = GII_DX_BUFFER_SIZE;
+		hr = IDirectInputDevice2_GetDeviceData(dev->dev,
+					sizeof(DIDEVICEOBJECTDATA),
+					didod, dwElements, 0);
+		if(SUCCEEDED(hr))
+			break;
+
+		/* Failed, assume no elements returned */
+		*dwElements = 0;
+
+		hr = IDirectInputDevice2_Acquire(dev->dev);
+		if(FAILED(hr))
+			return hr;
+		if(hr != DI_OK)
+			/* was already acquired, don't retry */
+			return hr;
+	} while(hr != DI_OK);
+
+	for (i = 0; i < *dwElements; i++) {
+		int btn;
+		joy_buff[2 * (start + i)] = didod[i].dwOfs;
+		joy_buff[2 * (start + i) + 1] = didod[i].dwData;
+		if(didod[i].dwOfs < DIJOFS_BUTTON(0))
+			continue;
+		if(didod[i].dwOfs > sizeof(DIJOYSTATE))
+			continue;
+	   	/* button, handle double events */
+		btn = didod[i].dwOfs - DIJOFS_BUTTON(0);
+		if(dev->btn[btn] == (uint8)didod[i].dwData) {
+			if(didod[i].dwData) {
+				/* btn down *again*, fake up first */
+				joy_buff[2*(start+i)+1] = 0;
+				joy_buff[2*(++start+i)] = didod[i].dwOfs;
+				joy_buff[2*(start+i)+1] = didod[i].dwData;
+			}
+			else
+				/* btn up *again*, ignore */
+				--start;
+		}
+		dev->btn[btn] = (uint8)didod[i].dwData;
 	}
 	*dwElements += start;
 
@@ -242,15 +456,23 @@ _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 HRESULT
 _gii_dx_FreeDirectInput(gii_di_priv *priv)
 {
+	gii_di_priv_dev *dev;
 	if (NULL != priv->pKeyboard) {
-		IDirectInputDevice_Unacquire(priv->pKeyboard);
-		IDirectInputDevice_Release(priv->pKeyboard);
+		IDirectInputDevice2_Unacquire(priv->pKeyboard);
+		IDirectInputDevice2_Release(priv->pKeyboard);
 		priv->pKeyboard = NULL;
 	}
 	if (NULL != priv->pMouse) {
-		IDirectInputDevice_Unacquire(priv->pMouse);
-		IDirectInputDevice_Release(priv->pMouse);
+		IDirectInputDevice2_Unacquire(priv->pMouse);
+		IDirectInputDevice2_Release(priv->pMouse);
 		priv->pMouse = NULL;
+	}
+	for (dev = priv->devs; dev; dev = dev->next) {
+		if (dev->dev) {
+			IDirectInputDevice2_Unacquire(dev->dev);
+			IDirectInputDevice2_Release(dev->dev);
+			dev->dev = NULL;
+		}
 	}
 	if (NULL != priv->pDI) {
 		IDirectInput2_Release(priv->pDI);

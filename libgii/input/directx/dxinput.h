@@ -30,8 +30,13 @@
 #include <stdlib.h>
 #include <windows.h>
 
-#define DIRECTINPUT_VERSION         0x0300
+#define DIRECTINPUT_VERSION         0x0700
 #include <dinput.h>
+#ifdef DIRECTINPUT_HEADER_VERSION
+#if DIRECTINPUT_HEADER_VERSION < DIRECTINPUT_VERSION
+#error dinput.h too old
+#endif
+#endif
 
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
@@ -42,14 +47,34 @@
 #define GII_DX_BUFFER_SIZE 1024	/* number of buffer elements */
 
 typedef struct {
+	DWORD			type;
+	DWORD			ofs;
+	gii_cmddata_getvalinfo  valinfo;
+	void			*next;
+} gii_di_priv_obj;
+
+typedef struct {
+	IDirectInputDevice2	*dev;
+	DIJOYSTATE		dij;
+	int			dij_filled;
+	gii_di_priv_obj		*objs;
+	gii_cmddata_getdevinfo  devinfo;
+	uint32			origin;
+	BYTE			*btn;
+	void			*next;
+} gii_di_priv_dev;
+
+typedef struct {
 	HWND			hWnd;
-	IDirectInput		*pDI;
-	IDirectInputDevice	*pKeyboard;
-	IDirectInputDevice	*pMouse;
+	IDirectInput2		*pDI;
+	IDirectInputDevice2	*pKeyboard;
+	IDirectInputDevice2	*pMouse;
+	gii_di_priv_dev		*devs;
+	uint32			origin;
 	uint32			modifiers;
 	uint32			di_modifiers;
 	uint32			symlabel[256][2];
-	BYTE			ptrbtn[4];
+	BYTE			ptrbtn[8];
 	int			dead;
 	UINT			dead_vk;
 	uint32			dead_scan;
@@ -65,6 +90,8 @@ HRESULT _gii_dx_GetKBInput(gii_di_priv *priv, DWORD * dwElements,
 			   char *kb_buff);
 HRESULT _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD * dwElements,
 			    DWORD *ptr_buff);
+HRESULT _gii_dx_GetJoyInput(gii_di_priv_dev *dev, DWORD * dwElements,
+			    DWORD *joy_buff);
 HRESULT _gii_dx_DDMessageBox(HWND hWnd, LPCTSTR text, LPCTSTR caption);
 
 #define DI_PRIV(inp)  ((gii_di_priv *)(inp)->priv)

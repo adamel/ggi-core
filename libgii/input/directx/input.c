@@ -31,6 +31,7 @@
 #include <ggi/internal/gii_target.h>
 
 #include <dxinput.h>
+#include <wctype.h>
 #include <ctype.h>
 
 #include "dxinputkb.h"
@@ -101,12 +102,12 @@ utf16_to_utf32(WCHAR *utf16, int count16, uint32 *utf32)
 static gii_event_mask
 send_synthetic_key(gii_input *inp, uint32 sym)
 {
-	gii_di_priv *priv = inp->priv;
+	gii_di_priv *priv = DI_PRIV(inp);
 	gii_event ev;
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.size      = sizeof(gii_key_event);
-	ev.any.origin    = inp->origin;
+	ev.any.origin    = priv->origin;
 	ev.key.modifiers = priv->modifiers;
 	ev.key.button    = GII_BUTTON_NIL;
 	ev.key.type      = evKeyPress;
@@ -116,7 +117,7 @@ send_synthetic_key(gii_input *inp, uint32 sym)
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 	ev.any.size      = sizeof(gii_key_event);
-	ev.any.origin    = inp->origin;
+	ev.any.origin    = priv->origin;
 	ev.key.modifiers = priv->modifiers;
 	ev.key.button    = GII_BUTTON_NIL;
 	ev.key.type      = evKeyRelease;
@@ -140,7 +141,7 @@ send_synthetic_key(gii_input *inp, uint32 sym)
 static gii_event_mask
 map_key(gii_input *inp, uint32 scan, uint32 *sym, uint32 *label)
 {
-	gii_di_priv *priv = inp->priv;
+	gii_di_priv *priv = DI_PRIV(inp);
 	UINT vk;
 	static BYTE keystate[256];
 	WCHAR utf16[6];
@@ -250,7 +251,8 @@ map_key(gii_input *inp, uint32 scan, uint32 *sym, uint32 *label)
 #ifdef MYWAY
 				*sym = GII_KEY(GII_KT_DEAD, GII_KVAL(*sym));
 #else
-				*label = GII_KEY(GII_KT_DEAD, GII_KVAL(*label));
+				*label = GII_KEY(GII_KT_DEAD,
+						 GII_KVAL(*label));
 				*sym = GIIK_VOID;
 #endif
 				break;
@@ -274,14 +276,14 @@ map_key(gii_input *inp, uint32 scan, uint32 *sym, uint32 *label)
 static gii_event_mask
 GII_send_key(gii_input *inp, uint32 scan, uint8 press)
 {
-	gii_di_priv *priv = inp->priv;
+	gii_di_priv *priv = DI_PRIV(inp);
 	gii_event ev;
 	gii_event_mask ret = 0;
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 
 	ev.any.size = sizeof(gii_key_event);
-	ev.any.origin = inp->origin;
+	ev.any.origin = priv->origin;
 	ev.key.modifiers = priv->modifiers;
 	ev.key.button = scan;
 	if (press) {
@@ -319,6 +321,7 @@ GII_send_ptr(gii_input *inp, int relative,
 	     uint32 type,  uint32 data,
 	     uint32 type2, uint32 data2)
 {
+	gii_di_priv *priv = DI_PRIV(inp);
 	gii_event ev;
 
 	switch (type) {
@@ -328,7 +331,7 @@ GII_send_ptr(gii_input *inp, int relative,
 		_giiEventBlank(&ev, sizeof(gii_pmove_event));
 		ev.any.size = sizeof(gii_pmove_event);
 		ev.any.type = relative ? evPtrRelative : evPtrAbsolute;
-		ev.any.origin = inp->origin;
+		ev.any.origin = priv->origin;
 		if(type == DIMOFS_X)
 			ev.pmove.x = data;
 		else if(type == DIMOFS_Y)
@@ -353,7 +356,7 @@ GII_send_ptr(gii_input *inp, int relative,
 		_giiEventBlank(&ev, sizeof(gii_pbutton_event));
 		ev.any.size = sizeof(gii_pbutton_event);
 		ev.any.type = data ? evPtrButtonPress : evPtrButtonRelease;
-		ev.any.origin = inp->origin;
+		ev.any.origin = priv->origin;
 		ev.pbutton.button = GII_PBUTTON_(1 + type - DIMOFS_BUTTON0);
 		_giiEvQueueAdd(inp, &ev);
 		return data ? emPtrButtonPress : emPtrButtonRelease;
@@ -364,16 +367,50 @@ GII_send_ptr(gii_input *inp, int relative,
 
 
 static gii_event_mask
+GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32 type, uint32 data)
+{
+	gii_event ev;
+
+	if (type >= DIJOFS_BUTTON(0) && type <= DIJOFS_BUTTON(31)) {
+		_giiEventBlank(&ev, sizeof(gii_key_event));
+		ev.any.size = sizeof(gii_key_event);
+		ev.any.type = data ? evKeyPress : evKeyRelease;
+		ev.any.origin = dev->origin;
+		ev.key.modifiers = 0;
+		ev.key.button = 1 + type - DIJOFS_BUTTON(0);
+		ev.key.sym = GIIK_VOID;
+		ev.key.label = GIIK_VOID;
+		_giiEvQueueAdd(inp, &ev);
+		return data ? emKeyPress : emKeyRelease;
+	}
+
+	_giiEventBlank(&ev, sizeof(gii_val_event));
+	ev.any.size = sizeof(gii_val_event);
+	ev.any.type = evValAbsolute;
+	ev.any.origin = dev->origin;
+	ev.val.first = type;
+	ev.val.count = 1;
+	ev.val.value[0] = data;
+	_giiEvQueueAdd(inp, &ev);
+	return emValAbsolute;
+}
+
+
+static gii_event_mask
 GII_di_poll(gii_input *inp, void *arg)
 {
-	gii_di_priv *priv = inp->priv;
+	gii_di_priv *priv = DI_PRIV(inp);
+	gii_di_priv_dev *dev;
+	gii_di_priv_obj *obj;
 	DWORD KB_Elements;
 	DWORD Ptr_Elements;
+	DWORD Joy_Elements;
 	POINT CurPos;
 	RECT WinSize;
-	uint32 i;
+	uint32 i, j;
 	uint8 KB_Buffer[2 * GII_DX_BUFFER_SIZE];
 	DWORD Ptr_Buffer[2 * GII_DX_BUFFER_SIZE];
+	DWORD Joy_Buffer[2 * GII_DX_BUFFER_SIZE];
 	gii_event_mask return_mask = 0;
 
 	_gii_dx_GetKBInput(priv, &KB_Elements, (char *) KB_Buffer);
@@ -508,6 +545,25 @@ GII_di_poll(gii_input *inp, void *arg)
 		}
 	}
 
+	for(dev = priv->devs; dev; dev = dev->next) {
+		_gii_dx_GetJoyInput(dev, &Joy_Elements, Joy_Buffer);
+		for (i = 0; i < Joy_Elements; i++) {
+			DWORD ofs = Joy_Buffer[2 * i];
+			if (ofs >= DIJOFS_BUTTON(0)
+			    && ofs <= DIJOFS_BUTTON(31)) {
+				/* Button */
+				return_mask |= GII_send_joy(inp, dev, ofs,
+						Joy_Buffer[2 * i + 1] & 0x80);
+				continue;
+			}
+			for (j = 0, obj = dev->objs; obj; ++j, obj = obj->next) {
+				if (ofs != obj->ofs)
+					continue;
+				return_mask |= GII_send_joy(inp, dev, j,
+						Joy_Buffer[2 * i + 1]);
+			}
+		}
+	}
 	return return_mask;
 }
 
@@ -515,8 +571,21 @@ GII_di_poll(gii_input *inp, void *arg)
 static int
 GII_di_close(gii_input *inp)
 {
-	gii_di_priv *priv = inp->priv;
+	gii_di_priv *priv = DI_PRIV(inp);
+	gii_di_priv_dev *dev;
+	gii_di_priv_obj *obj;
+	void *tmp;
 
+	for (dev = priv->devs; dev; dev = tmp) {
+		if (dev->btn)
+			free(dev->btn);
+		for (obj = dev->objs; obj; obj = tmp) {
+			tmp = obj->next;
+			free(obj);
+		}
+		tmp = dev->next;
+		free(dev);
+	}
 	free(priv);
 
 	GIIDPRINT_MISC("input-directx: closed\n");
@@ -525,7 +594,7 @@ GII_di_close(gii_input *inp)
 }
 
 
-static gii_cmddata_getdevinfo devinfo =
+static gii_cmddata_getdevinfo di_devinfo =
 {
 	"MS Direct Input",	/* long device name */
 	"di",			/* shorthand */
@@ -537,7 +606,7 @@ static gii_cmddata_getdevinfo devinfo =
 };
 
 static void
-send_devinfo(gii_input * inp)
+send_devinfo(gii_input *inp, uint32 origin, gii_cmddata_getdevinfo *devinfo)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
@@ -548,29 +617,107 @@ send_devinfo(gii_input * inp)
 
 	ev.any.size = size;
 	ev.any.type = evCommand;
-	ev.any.origin = inp->origin;
+	ev.any.origin = origin;
 	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
 
 	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
-	*dinfo = devinfo;
+	*dinfo = *devinfo;
 
 	_giiEvQueueAdd(inp, &ev);
 }
 
+static int
+send_valinfo(gii_input *inp, uint32 origin, gii_di_priv_dev *dev, uint32 val)
+{
+	gii_event ev;
+	gii_cmddata_getvalinfo *vinfo;
+	gii_di_priv_obj *obj;
+	uint32 i;
+
+	if (val == GII_VAL_QUERY_ALL) {
+		for (i = 0; i < dev->devinfo.num_axes; ++i)
+			send_valinfo(inp, origin, dev, i);
+		return 0;
+	}
+
+	if (val >= dev->devinfo.num_axes)
+		return -1;
+
+	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
+		       sizeof(gii_cmddata_getvalinfo));
+	
+	ev.any.size   = sizeof(gii_cmd_nodata_event) +
+		         sizeof(gii_cmddata_getvalinfo);
+	ev.any.type   = evCommand;
+	ev.any.origin = origin;
+	ev.cmd.code   = GII_CMDCODE_GETVALINFO;
+
+	vinfo = (gii_cmddata_getvalinfo *) ev.cmd.data;
+
+	obj = dev->objs;
+	for (i = 0, obj = dev->objs; obj; ++i, obj = obj->next) {
+		if (i == val)
+			break;
+	}
+	if (!obj)
+		return -1;
+
+	*vinfo = obj->valinfo;
+
+	return _giiEvQueueAdd(inp, &ev);
+}
+
 
 static int
-GIIsendevent(gii_input * inp, gii_event * ev)
+GIIsendevent(gii_input *inp, gii_event *ev)
 {
-	if (ev->any.target != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
-		/* not for us */
-		return GGI_EEVNOTARGET;
-	}
+	gii_di_priv *priv = DI_PRIV(inp);
+	gii_di_priv_dev *dev = NULL;
+
+	do {
+		if (ev->any.target == GII_EV_TARGET_ALL)
+			break;
+		if (ev->any.target == priv->origin)
+			break;
+
+		for (dev = priv->devs; dev; dev = dev->next) {
+			if(ev->any.target == dev->origin)
+				break;
+		}
+		if (!dev)
+			/* not for us */
+			return -1;
+	} while(0);
+
 	if (ev->any.type != evCommand) {
 		return GGI_EEVUNKNOWN;
 	}
 	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
-		send_devinfo(inp);
+		if (ev->any.target == priv->origin) {
+			send_devinfo(inp, priv->origin, &di_devinfo);
+			return 0;
+		}
+		if (dev) {
+			send_devinfo(inp, dev->origin, &dev->devinfo);
+			return 0;
+		}
+		/* GII_EV_TARGET_ALL */
+		send_devinfo(inp, priv->origin, &di_devinfo);
+		for(dev = priv->devs; dev; dev = dev->next)
+			send_devinfo(inp, dev->origin, &dev->devinfo);
+		return 0;
+	}
+	if (ev->cmd.code == GII_CMDCODE_GETVALINFO) {
+		gii_cmddata_getvalinfo *vi;
+		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;
+		if (ev->any.target == priv->origin)
+			return -1;
+		if (dev)
+			return send_valinfo(inp,
+					dev->origin, dev, vi->number);
+		/* GII_EV_TARGET_ALL */
+		for (dev = priv->devs; dev; dev = dev->next)
+			send_valinfo(inp, dev->origin, dev, vi->number);
 		return 0;
 	}
 	return GGI_EEVUNKNOWN;	/* Unknown command */
@@ -581,6 +728,7 @@ int
 GIIdlinit(gii_input * inp, const char *args, void *argptr)
 {
 	gii_di_priv *priv;
+	gii_di_priv_dev *dev;
 	lpDIGII digii = (lpDIGII) argptr;
 	int ret;
 	int i;
@@ -593,12 +741,14 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
+	priv->origin = _giiRegisterDevice(inp, &di_devinfo, NULL);
+	if(priv->origin == 0) {
 		free(priv);
 		return GGI_ENOMEM;
 	}
 
 	priv->hWnd = digii->hWnd;
+	priv->devs = NULL;
 	priv->pDI = NULL;
 	priv->pKeyboard = NULL;
 	priv->pMouse = NULL;
@@ -618,17 +768,46 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 		return GGI_ENODEVICE;
 	}
 
+	inp->targetcan = 0;
+	inp->curreventmask = 0;
+
+	for (dev = priv->devs; dev; dev = dev->next) {
+		gii_cmddata_getvalinfo *vinfos = NULL;
+		gii_di_priv_obj *obj;
+
+		if (dev->objs) {
+			vinfos = calloc(dev->devinfo.num_axes,
+					sizeof(*vinfos));
+			if(!vinfos)
+				continue;
+		}
+
+		for (i = 0, obj = dev->objs; obj; ++i, obj = obj->next)
+			vinfos[i] = obj->valinfo;
+
+		dev->origin = _giiRegisterDevice(inp, &dev->devinfo, vinfos);
+		if (dev->origin == 0) {
+			if (vinfos)
+				free(vinfos);
+			free(priv);
+			return GGI_ENOMEM;
+		}
+
+		inp->targetcan |= dev->devinfo.can_generate;
+		inp->curreventmask |= dev->devinfo.can_generate;
+	}
+
 	inp->priv = priv;
 
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_di_poll;
 	inp->GIIclose = GII_di_close;
 
-	inp->targetcan = emKeyPress | emKeyRelease |
+	inp->targetcan |= emKeyPress | emKeyRelease |
 	    emPointer;
 
 	/* Don't say both emPtrRelative and emPtrAbsolute... */
-	inp->curreventmask = emKeyPress | emKeyRelease |
+	inp->curreventmask |= emKeyPress | emKeyRelease |
 	    emPtrRelative |
 	    emPtrButtonPress | emPtrButtonRelease;
 
@@ -636,7 +815,9 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	inp->maxfd = 0;
 
 	initkb();
-	send_devinfo(inp);
+	send_devinfo(inp, priv->origin, &di_devinfo);
+	for (dev = priv->devs; dev; dev = dev->next)
+		send_devinfo(inp, dev->origin, &dev->devinfo);
 
 	return 0;
 }
