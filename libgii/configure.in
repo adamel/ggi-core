@@ -354,8 +354,8 @@ fi
 
 AC_MSG_CHECKING(if we should build linux-mouse inputlib)
 if test "x$build_linux_mouse_input" != "xno" -a \
-	"x$ac_cv_header_linux_kdev_t_h" = "xyes" -a \
-	"x$ac_cv_header_linux_major_h" = "xyes"; then
+	"x$ac_cv_header_sys_ioctl_h" = "xyes" -a \
+	"x$ac_cv_header_termios_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
   AC_MSG_RESULT(yes)
 else

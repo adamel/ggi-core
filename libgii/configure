@@ -3510,8 +3510,8 @@ fi
 echo $ac_n "checking if we should build linux-mouse inputlib""... $ac_c" 1>&6
 echo "configure:3512: checking if we should build linux-mouse inputlib" >&5
 if test "x$build_linux_mouse_input" != "xno" -a \
-	"x$ac_cv_header_linux_kdev_t_h" = "xyes" -a \
-	"x$ac_cv_header_linux_major_h" = "xyes"; then
+	"x$ac_cv_header_sys_ioctl_h" = "xyes" -a \
+	"x$ac_cv_header_termios_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
   echo "$ac_t""yes" 1>&6
 else
