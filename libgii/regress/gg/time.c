@@ -17,6 +17,17 @@
 
 #include "config.h"
 
+#if TIME_WITH_SYS_TIME
+# include <sys/time.h>
+# include <time.h>
+#else
+# if HAVE_SYS_TIME_H
+#  include <sys/time.h>
+# else
+#  include <time.h>
+# endif
+#endif
+
 #include <ggi/internal/gg.h>
 
 #include "../common.inc.c"
@@ -66,9 +77,60 @@ static void testcase1(void)
 }
 
 
+static void testcase2(void)
+{
+	struct timeval tv1, tv3;
+	time_t t2, t4;
+
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+
+	/* Testcase: Check if time() and ggCurTime() agrees.
+	 */
+
+	ggCurTime(&tv1);
+	t2 = time(NULL);
+	ggCurTime(&tv3);
+	t4 = time(NULL);
+
+	if(tv1.tv_sec == t2)
+		goto success;
+	if(tv1.tv_sec > t2) {
+		printfailure("Time went backwards\n");
+		return;
+	}
+	/* Double check if the second happened to change
+	 * between the calls.
+	 */
+	if(t2 == tv3.tv_sec)
+		goto success;
+	if(t2 > tv3.tv_sec) {
+		printfailure("Time went backwards\n");
+		return;
+	}
+	/* Tripple check if the second happened to change
+	 * between the calls twice in a row (loaded machine?).
+	 */
+	if(tv3.tv_sec == t4)
+		goto success;
+	if(tv3.tv_sec > t4) {
+		printfailure("Time went backwards\n");
+		return;
+	}
+
+	/* Not very likely to get here, but at least time did not go
+	 * backwards, so succeed.
+	 */
+	 
+success:
+	printsuccess();
+	return;
+}
+
+
 int main(void)
 {
 	testcase1();
+	testcase2();
 
 	printsummary();
 
