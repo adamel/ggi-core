@@ -557,6 +557,9 @@ static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	LIBGGI_ASSERT(GGIX_PRIV(vis) != NULL, "GGIexit: GGIX_PRIV(vis) == NULL");
 
 	if (GGIX_PRIV(vis)->opmansync) {
+		if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+			MANSYNC_stop(vis);
+		}
 		MANSYNC_deinit(vis);
 	}
 	return 0;

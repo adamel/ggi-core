@@ -199,8 +199,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	if (PALEMU_PRIV(vis) && PALEMU_PRIV(vis)->opmansync)
+	if (PALEMU_PRIV(vis) && PALEMU_PRIV(vis)->opmansync) {
+		if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+			MANSYNC_stop(vis);
+		}
 		MANSYNC_deinit(vis);
+	}
 
 	return 0;
 }
