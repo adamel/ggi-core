@@ -5,17 +5,17 @@ xwin_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la \
 
 inputlib_LTLIBRARIES = xwin.la
 
-xwin_la_SOURCES = input.c xev.c
+xwin_la_SOURCES = input.c ${top_builddir}/input/xwin/xev.c
 xwin_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 	-export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-xev.c:	${srcdir}/../x/xev.c xev.h
-	rm -f xev.c
-	ln -s ${srcdir}/../x/xev.c .
-xev.h: ${srcdir}/../x/xev.h
-	rm -f xev.h
-	ln -s ${srcdir}/../x/xev.h .
+${top_builddir}/input/xwin/xev.c: ${top_srcdir}/input/x/xev.c ${top_builddir}/input/xwin/xev.h
+	rm -f ${top_builddir}/input/xwin/xev.c
+	ln -s ${top_srcdir}/input/x/xev.c ${top_builddir}/input/xwin/xev.c
+${top_builddir}/input/xwin/xev.h: ${top_srcdir}/input/x/xev.h
+	rm -f ${top_builddir}/input/xwin/xev.h
+	ln -s ${top_srcdir}/input/x/xev.h ${top_builddir}/input/xwin/xev.h
 
 EXTRA_DIST = EXPSYMS
