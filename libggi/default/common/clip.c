@@ -114,8 +114,8 @@ static int _ggi_clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1,
 	int xmajor;
 	int slope;
 
-	first = 0;
-	last = 0;
+	*clip_first = first = 0;
+	*clip_last = last = 0;
 	outcode(first,*_x0,*_y0);
 	outcode(last,*_x1,*_y1);
 
