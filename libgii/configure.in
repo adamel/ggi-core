@@ -840,6 +840,8 @@ if test "x$use_debug" != "xno"; then
   fi
 fi
 
+dnl the gcc-builtin __PRETTY_FUNCTION__ is a non portable GNU extension
+dnl but is used throughout the regression tests.
 dnl only a few gcc-compatible compilers support __PRETTY_FUNCTION__
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <stdio.h>
