@@ -1,0 +1,30 @@
+.TH giiSetEventMask 3gii "December 1998" "GGI" "LibGGI DocBook"
+
+.SH NAME
+giiSetEventMask, giiGetEventMask, giiAddEventMask, ggiRemoveEventMask \- set the types of events you want to see
+
+.SH SYNOPSIS
+.B #include <ggi/gii.h>
+
+.BI "int giiSetEventMask" "(gii_input_t vis, gii_event_mask evm);"
+
+.BI "gii_event_mask giiGetEventMask" "(gii_input_t vis);"
+
+.BI "int giiAddEventMask" "(gii_input_t vis, gii_event_mask mask);"
+
+.BI "int giiRemoveEventMask" "(gii_input_t vis, gii_event_mask maskk);"
+
+.SH DESCRIPTION
+
+\fBgiiSetEventMask\fP sets the mask of events you want to receive. Keep that down to those you really handle, as this allows to save time and memory by skipping checks and not allocating queues for events you will never read out.
+
+\fBgiiGetEventMask\fP lets you query the currently set mask.
+
+\fBgiiAddEventMask\fP and \fBgiiRemoveEventMask\fP are macros that set or delete individual bits in the bitmask.
+
+.SH RETURN VALUE
+
+\fBgiiSetEventMask\fP, \fBggiAddEventMask\fP and \fBgiiRemoveEventMask\fP return 0 on success or an error code otherwise.
+
+\fBgiiGetEventMask\fP returns the currently set mask.
+

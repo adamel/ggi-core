@@ -1,0 +1,683 @@
+<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
+
+
+
+
+
+
+
+
+<Book>
+	<Title>LibGII API Documentation
+	<TitleAbbrev>LibGII DocBook
+
+	<BookInfo>
+	<AuthorGroup>
+		<Author>
+			<FirstName>Steve</>
+			<SurName>Cheng</>
+			<AuthorBlurb><Para>
+				Steve Cheng (<Email>steve@ggi-project.org</Email>)
+				likes to hack GGI.
+			</AuthorBlurb>
+		</Author>
+
+	</AuthorGroup>
+
+	<Abstract><Para>
+	This document describes the application programming interface for LibGII, 
+	a flexible library for input.  It is used by LibGGI.
+	</Abstract>
+
+	<ReleaseInfo/For libggi 2.0, imminent release/
+
+	<LegalNotice>
+
+	<Para>
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+	<Para>
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+	<Para>
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+	</LegalNotice>
+
+	</BookInfo>
+
+<Preface>
+<Title/Preface/
+
+<Para>
+As of this writing, there may be a few changes to the LibGGI API which
+are being implemented and tested.  However, if you
+encounter any differences between this documentation and the implementation,
+or have any other questions or comments on this documentation, please mail us
+at <Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
+
+<Para>
+You are now looking at the DocBook version of the LibGII documentation,
+This SGML source can be used to generate Unix manpages, HTML and text
+automatically.
+</Para>
+
+</Preface>
+
+
+
+
+
+
+
+
+
+<Chapter>
+<Title/Introduction/
+
+<Para>
+LibGII (General Input Interface Library) is a flexible library for handling
+input from a variety of sources, including keyboards, mice, joysticks, etc.
+
+<Para>
+LibGII consists of a main library (<Filename/libgii.so/) and a multitude of
+dynamic drivers. The library then loads the necessary "drivers" for the
+requested input.
+
+
+
+<Chapter>
+<Title/General/
+
+<Para>To use LibGII, #include <Filename>ggi/gii.h</FileName> in a C program.
+
+<Para>Most LibGII functions return <ReturnValue/0/ to indicate success, and
+a negative error code to indicate errors.  <ReturnValue/Return codes greater than
+0/ are usually additional hints or other non-negative integer data.
+
+<Para>A list of error codes and descriptions can be found in the
+<Filename>ggi/errors.h</Filename> file, which is part of the
+<Application>LibGGI/LibGG</> package.
+ 
+<Chapter>
+<Title/Library control/
+
+<RefEntry>
+
+<RefMeta>
+<RefEntryTitle>giiInit
+<ManVolNum>3gii
+<RefMiscInfo/LibGII/
+</RefMeta>
+
+<RefNameDiv>
+<RefName/giiInit/
+<RefName/giiExit/
+<RefPurpose/Initialize and uninitialize LibGII/
+</RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
+<FuncPrototype>
+<FuncDef/int giiInit/
+<Void>
+<FuncPrototype>
+<FuncDef/int giiExit/
+<Void>
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+<Function/giiInit/ initalizes the library. This function must be called
+before using other LibGII functions; otherwise the results will be undefined.
+
+<Para>
+<Function/giiExit/ uninitializes the library (after being initalized by
+<Function/giiInit/) and automatically cleanup if necessary.  This should be
+called after an application is finished with the library.  If any GGI
+functions are called after the library has been uninitialized, the results
+will be undefined.
+
+<Para>
+<Function/giiInit/ allows multiple invocations.  A reference count is
+maintained, and to completely uninitialize the library, <Function/giiExit/
+must be called as many times as <Function/giiInit/ has been called
+beforehand.
+
+<RefSect1>
+<Title/Return value/
+
+<Para>
+<Function/giiInit/ returns <ReturnValue/0/ for OK, otherwise an error code.
+
+<Para>
+<Function/giiExit/ returns:
+
+<VariableList>
+<VarListEntry><Term><ReturnValue/0/
+	<ListItem><Para>
+		after successfully cleaning up,
+<VarListEntry><Term><ReturnValue/&gt; 0/
+	<ListItem><Para>
+		the number of 'open' <Function/giiInit/ calls,
+		if there has been more than one call to <Function/giiInit/.
+		As <Function/giiInit/ and <Function/giiExit/ must be used in
+		properly nested pairs, e.g. the first <Function/giiExit/
+		after two <Function/giiInit/s will return 1.
+<VarListEntry><Term><ReturnValue/&lt; 0/
+	<ListItem><Para>
+		error, especially if more <Function/giiExit/ calls have
+		been done than <Function/giiInit/ calls.
+</VariableList>
+
+<RefSect1>
+<Title/Examples/
+
+<Example>
+<Title/Initialize and uninitialize LibGII/
+<ProgramListing>
+if (!giiInit())
+{
+        exit(EXIT_FAILURE);  /* can't start! */
+}
+
+<Replaceable>/* Do some libgii stuff */</Replaceable>
+
+giiExit();
+</ProgramListing>
+</Example>
+
+
+
+
+
+<RefEntry>
+
+<RefMeta><RefEntryTitle>giiPanic<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefNameDiv><RefName/giiPanic/<RefPurpose/Exit LibGII programs for fatal
+errors/</RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
+<FuncPrototype>
+<FuncDef/int giiPanic/
+<ParamDef/const char *format, .../
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+<Function/giiPanic/ does a graceful shutdown, with
+<CiteRefEntry><RefEntryTitle><Function/printf/<ManVolNum/3/</>-style
+reporting, taking a format string and any additional variables. It will
+close all inputs, print the given error message to stderr, and
+then exit the application.
+
+<Para>
+<Function/giiPanic/ should only be used by usermode programs when something
+is really screwed, and they do not know what to do. The same applies for
+libraries, but might be used in rare situations such as corruption of
+critical data structures.
+
+<RefSect1>
+<Title/Return value/
+<Para>Never returns.
+
+<RefSect1>
+<Title/Examples/
+
+<Example>
+<Title/An unrecoverable error/
+<ProgramListing>
+
+if (my_important_struct->magic != MAGIC) {
+	giiPanic("Fatal error: magic corrupted\n");
+}
+</ProgramListing></Example>
+
+
+
+
+
+
+
+<Chapter>
+<Title/Input management/
+
+<RefEntry>
+
+<RefMeta><RefEntryTitle>giiOpen<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefNameDiv>
+<RefName/giiOpen/
+<RefName/giiJoinInputs/
+<RefName/giiClose/
+<RefPurpose/Open, join and close inputs/
+</RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
+<FuncPrototype>
+<FuncDef/gii_input_t giiOpen/
+<ParamDef/const char *input, .../
+<FuncPrototype>
+<FuncDef/gii_input_t giiJoinInputs/
+<ParamDef/gii_input_t inp, gii_input_t inp2/
+<FuncPrototype>
+<FuncDef/int giiClose/
+<ParamDef/gii_visual_t vis/
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>  
+<Function/giiOpen/ opens an input. This function is given the name of an
+input driver to load. Passing <Symbol/NULL/ here results in an autoselect
+mechanism, which currently means examining the contents of
+<EnVar/GII_INPUT/.
+
+<Para>
+The optional arguments are a <Symbol/NULL/-terminated list of
+pointers, which are used to give additional information to the targets.
+Currently only the first pointer is specified. It is the <Parameter/void
+*argptr/, a pointer to a library-specific struct. It is used to pass
+parameters that are not easily transferable in textual form.
+
+<Para> Parameters which can be represented in ascii are usually transfered
+in the <Parameter/input/ parameter which has the format: libname:arguments
+<!-- FIXME formatting here! -->
+
+<Para>
+<Function/giiJoinInputs/ joins two inputs into one. From a programmers'
+point of view, this closes both <Parameter/inp/ and <Parameter/inp2/ and
+opens an new input that combines both inputs into one. That is: After
+<Function/giiJoinInputs/ has completed, there is no need to
+<Function/giiClose/ <Parameter/inp/ and <Parameter/inp2/ any more. When
+cleaning up, you need to close the returned input instead. See the example
+for details. However the inputs are not actually closed or reopened
+internally. That is, you will not get any startup-events or similar the
+driver generates, though pending events of both old inputs are transferred
+to the newly created input.
+
+<Para>
+<Function/giiClose/ releases and destroys an open input and its
+associated internal control structures. This will put back
+input streams to their default modes, etc.
+
+<RefSect1>
+<Title/Return value/
+
+<Para><Function/giiOpen/ and <Function/giiJoin/ return the
+opened or joined input (<Type/gii_input_t/), or <Symbol/NULL/ for error.
+
+<Para><Function/giiClose/ returns <ReturnValue/0/ for OK, otherwise an error
+code.
+
+
+<RefSect1>
+<Title/Examples/
+
+<InformalExample>
+<ProgramListing>
+        gii_input_t inp,inp2;
+
+        /* Initialize the GII library. This must be called before any other
+         * GII function. */
+        if (giiInit() != 0) exit(1);
+
+        /* Open the nulldevice for testing ... */
+        if ((inp=giiOpen("input-null",NULL)) == NULL) {
+                giiExit();
+                exit(1);
+        }
+        /* Open stdin for testing ... */
+        if ((inp2=giiOpen("input-stdin",NULL)) == NULL) {
+                giiExit();
+                exit(1);
+        }
+        /* Now join them. Note the usage of _i_n_p_=_giiJoin(inp,inp2);
+         * This is the recommended way to do this. */
+        inp=giiJoinInputs(inp,inp2);
+        /* Note that this mends inp2 into inp. That is you may not call
+           giiClose(inp2) - this happens together with giiClose(inp) ! */
+
+        <Replaceable>... do the real work here ...</>
+
+        /* Close the joined input */
+        giiClose(inp);
+
+        /* Now close down LibGII. */
+        giiExit();
+</ProgramListing>
+</InformalExample>
+
+<RefSect1>
+<Title/See Also/
+<Para><CiteRefEntry><RefEntryTitle><Function/giiInit/<ManVolNum/3/</>
+
+
+<RefEntry>
+<RefMeta><RefEntryTitle>giiGetSelectFdset<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefNameDiv>
+<RefName/giiGetSelectFdset/
+<RefPurpose/get the fdset from an input/
+</RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
+<FuncPrototype>
+<FuncDef/int giiGetSelectFdset/
+<ParamDef/gii_input_t vis, fd_set *readfds, int *haspolled/
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+<Function/giiGetSelectFdset/ retrieves the file descriptors an input is
+using. This may contain multiple file descriptors, as inputs may be joined
+and some inputs might use multiple sources of input. The descriptors are
+returned in the <Type/fd_set/ (see
+<CiteRefEntry><RefEntryTitle><Function/select/<ManVolNum/2/</> for a
+detailed description on how to use this structure). The max_fd (the highest
+fd in the set+1), i.e. the first <Function/select/ argument is the return
+value. A <ReturnValue/0/ indicates the input uses no fds. If the
+<Parameter/haspolled/ argument is not <Symbol/NULL/, the integer it is
+pointing to is filled with a boolean at return, indicating that there are
+polled devices present in the input, and one should call <Function/giiEventPoll/
+from time to time in addition to just monitoring the fds.
+
+<Para>
+The use of <Function/giiGetSelectFdset/ is discouraged for normal user
+programs. It is there for quick porting, but we rather recommend
+to include the other sources you want to monitor as a LibGII
+inputlib. At worst, you can make it send rawdata type events.
+
+<RefSect1>
+<Title/Return value/
+
+<Para>
+<Function/giiGetSelectFdset/ returns the highest fd number in the set + 1
+(!), i.e. the first parameter of <Function/select/. <ReturnValue/0/
+indicates that there are no <Function/select/able devices in the input, and
+negative values indicate an error.
+
+
+<RefEntry>
+
+<RefMeta><RefEntryTitle>giiSetEventMask<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefNameDiv>
+<RefName/giiSetEventMask/
+<RefName/giiGetEventMask/
+<RefName/giiAddEventMask/
+<RefName/ggiRemoveEventMask/
+<RefPurpose/set the types of events you want to see/
+</RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
+<FuncPrototype>
+<FuncDef/int giiSetEventMask/
+<ParamDef/gii_input_t vis, gii_event_mask evm/
+<FuncPrototype>
+<FuncDef/gii_event_mask giiGetEventMask/
+<ParamDef/gii_input_t vis/
+<FuncPrototype>
+<FuncDef/int giiAddEventMask/
+<ParamDef/gii_input_t vis, gii_event_mask mask/
+<FuncPrototype>
+<FuncDef/int giiRemoveEventMask/
+<ParamDef/gii_input_t vis, gii_event_mask maskk/
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+<Function/giiSetEventMask/ sets the mask of events you want to receive.
+Keep that down to those you really handle, as this allows to save
+time and memory by skipping checks and not allocating queues for
+events you will never read out.
+
+<Para>
+<Function/giiGetEventMask/ lets you query the currently set mask.
+
+<Para>
+<Function/giiAddEventMask/ and <Function/giiRemoveEventMask/ are macros that
+set or delete individual bits in the bitmask.
+
+<RefSect1>
+<Title/Return value/
+
+<Para><Function/giiSetEventMask/, <Function/ggiAddEventMask/ and
+<Function/giiRemoveEventMask/ return <ReturnValue/0/ on success or an error
+code otherwise.
+
+<Para><Function/giiGetEventMask/ returns the currently set mask.
+
+
+<RefEntry>
+
+
+
+<RefMeta><RefEntryTitle>giiEventPoll<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefNameDiv>
+<RefName/giiEventPoll/
+<RefName/giiEventRead/
+<RefName/giiEventSend/
+<RefPurpose/receive, send and wait for events/
+</RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
+<FuncPrototype>
+<FuncDef/int giiEventPoll/
+<ParamDef/gii_input_t vis, gii_event_mask mask, struct timeval *t/
+<FuncPrototype>
+<FuncDef/int giiEventRead/
+<ParamDef/gii_input_t vis, gii_event *ev, gii_event_mask mask/
+<FuncPrototype>
+<FuncDef/int giiEventSend/
+<ParamDef/gii_input_t vis, gii_event *ev/
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+        <Function/giiEventPoll/ waits for specific events to become available on
+        an input. This call basically resembles the Unix
+<CiteRefEntry><RefEntryTitle><Function/select/<ManVolNum/2/</> function,
+        though in a more portable manner. It is preferred to add inputs to
+        LibGII instead of using giiGetSelectFdset.
+        This function is given the input to wait on, a mask of events, any of which
+        will terminate the waiting, and a timeout <Parameter/t/, after which the
+        waiting will cease anyway. In case an event arrives, the timeout
+        value is updated to the time that would have been remaining.
+        So make sure to re-setup this value, when calling
+<Function/giiEventPoll/
+        in a loop.
+
+<Para>
+        <Function/giiEventRead/ transfers (and blocks for) an event from the given input to the struct
+        pointed to by <Parameter/ev/. The event with the earliest timestamp that matches
+        the given mask is returned to the application.
+
+<Para>
+        <Function/giiEventSend/ injects an event into the queue. Such events can be
+        identified by ( event->any.origin == GII_EV_ORIGIN_SENDEVENT ).
+        There are three main uses for this function:
+<ItemizedList>
+<ListItem><Para>"Simulating" input for independent subprograms.
+<ListItem><Para>Sending events to externally attached programs via specialized
+           "inputs", that are actually rather "outputs".
+<ListItem><Para>Sending command events to inputs, like querying the axis of a
+           valuator device.
+</ItemizedList>
+
+<RefSect1>
+<Title/Return value/
+
+<Para><Function/ggiEventPoll/ returns <ReturnValue/0/ on success, or an
+error code otherwise.
+
+<Para><Function/giiEventRead/ returns the size of event on success, and
+<ReturnValue/0/ on error.
+
+<Para><Function/giiEventPoll/ returns a mask of available events
+(constrained by the given mask).  It is <ReturnValue/0/ if no events are
+available.  On error, a negative error code is returned.
+
+
+
+
+<Chapter>
+<Title/Event handling/
+
+<Comment>THIS IS OLD STUFF~!!!</>
+
+<Para>
+For a complete treatment of event handling, please see the LibGII
+documentation.
+
+
+<Para>
+Events are of type <StructName/gii_event/.  It is a union of all possible
+event structures:
+
+<ProgramListing>
+typedef union gii_event {
+
+        uint8                   size;           /* size of this event   */
+
+        gii_any_event           any;            /* access COMMON_DATA   */
+        gii_cmd_event           cmd;            /* command/information  */
+        gii_expose_event        expose;         /* exposure event       */
+        gii_val_event           val;            /* valuator change      */
+        gii_key_event           key;            /* key press/release    */
+        gii_pmove_event         pmove;          /* pointer move         */
+        gii_pbutton_event       pbutton;        /* pointer buttons      */
+
+} gii_event;
+</ProgramListing>
+
+<Para>
+The first element, <StructField/size/,
+is the size of the given event (in bytes).  COMMON_DATA is general data
+found in all events:
+
+<ProgramListing>
+        uint8   size;           /* size of event in bytes       */
+        uint8   type;           /* type of this event           */
+        uint32  origin;         /* Origin stack/device          */
+        uint32  target;         /* Target VT/head/stack         */
+        struct timeval  time;   /* timestamp                   */
+</ProgramListing>
+
+<Para>
+<StructField/type/ is the type of event, which may be the following:
+
+<ProgramListing>
+typedef enum gii_event_type {
+
+        evNothing = 0,  /* event is not valid. (must be zero)   */
+
+        evCommand,      /* report command/do action             */
+        evInformation,  /* notification of new information      */
+
+        evExpose,       /* exposure event                       */
+        /* empty slot */
+
+        evKeyPress=5,   /* key has been pressed                 */
+        evKeyRelease,   /* key has been released                */
+        evKeyRepeat,    /* automatically repeated keypress      */
+        evKeyState,     /* resynchronize keys state             */
+
+        evPtrRelative,  /* pointer movements reported relative  */
+        evPtrAbsolute,  /* pointer movements reported absolute  */
+        evPtrButtonPress,       /* pointer button pressed       */
+        evPtrButtonRelease,     /* pointer button released      */
+        evPtrState,     /* resynchronize pointer state          */
+
+        evValRelative,  /* valuator change (reported relative)  */
+        evValAbsolute,  /* valuator change (reported absolute)  */
+        evValState,     /* resynchronize valuator state         */
+
+        evLast          /* must be less than 33                 */
+
+}  gii_event_type;
+</ProgramListing>
+
+<Para>
+Use the appropriate member from the gii_event union to access the event
+data, depending on the given type. See <Filename>gii/event.h</> and
+<Filename>gii/keyboard.h</> for more details. For example:
+</Para>
+
+<Comment>FIXME!!!</>
+<InformalExample>
+<ProgramListing>
+        gii_event ev;
+
+        /* ... get the event... */
+
+        switch(ev.any.type) {
+                case evKeyPress:
+                case evKeyRepeat:
+                        printf("Received key symbol: %x\n", ev.key.sym);
+                        break;
+                case evKeyRelease:
+                        /* ... ignore ... */ break;
+                case evPtrRelative:
+                case evPtrAbsolute:
+                        printf("Moved the mouse! x: %d, y: %d\n",
+                                ev.pmove.x, ev.pmove.y);
+
+                /* ... etc ... */
+</ProgramListing>
+</InformalExample>
+
+<Para>
+There is also <Type/gii_event_mask/ which may be passed to various event
+handling functions to indicate which types of events the program is
+interested in.  They are similar to event types, but have a different
+prefix.  See <Filename>gii/gii.h</> for possible masks.
+
+
+
+
+
+
+
+
+
+</Chapter>
+</Book>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
