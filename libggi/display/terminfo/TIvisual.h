@@ -60,6 +60,8 @@ struct TIhooks {
 	chtype color16_table[256];
 	chtype charmap[256];
 	ggi_visual *vis;
+	int physzflags;
+	ggi_coord physz;
 };
 
 /* Prototypes
