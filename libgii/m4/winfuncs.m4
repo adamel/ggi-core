@@ -1,5 +1,5 @@
 dnl AC_CHECK_WINFUNC(FUNCTION, [ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND]])
-AC_DEFUN(AC_CHECK_WINFUNC,
+AC_DEFUN([AC_CHECK_WINFUNC],
 [
 AC_MSG_CHECKING([for $1 (winfunc)])
 if eval "test \"`echo 'x$ac_cv_func_'$1`\" = xno"; then
@@ -61,7 +61,7 @@ fi
 ])
 
 dnl AC_CHECK_WINFUNCS(FUNCTION... [, ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND]])
-AC_DEFUN(AC_CHECK_WINFUNCS,
+AC_DEFUN([AC_CHECK_WINFUNCS],
 [AC_CHECK_FUNCS([$1],[$2],[$3])
 if test "x$ac_cv_header_windows_h" = "xyes"; then
 for ac_func in $1
