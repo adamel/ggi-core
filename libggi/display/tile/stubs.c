@@ -35,7 +35,7 @@
 
 int GGI_tile_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	struct TileHooks *priv = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
 	
 	for (i=0; i < priv->numvis; i++) {
@@ -50,7 +50,7 @@ int GGI_tile_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 
 void GGI_tile_gcchanged(ggi_visual *vis, int mask)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
 	ggi_visual *currvis;
 	
@@ -58,8 +58,8 @@ void GGI_tile_gcchanged(ggi_visual *vis, int mask)
 	if(mask & GGI_GCCHANGED_CLIP)
 		mask &= ~GGI_GCCHANGED_CLIP;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		currvis = tilehook->vislist[i];
+	for(i=0; i<priv->numvis; i++) {
+		currvis = priv->vislist[i];
 
 #if 0	/* Don't blindly copy the GC. */
 		memcpy(LIBGGI_GC(currvis), LIBGGI_GC(vis), sizeof(ggi_gc));
@@ -85,13 +85,13 @@ void GGI_tile_gcchanged(ggi_visual *vis, int mask)
 
 int GGI_tile_drawbox(ggi_visual *vis, int _x, int _y, int _width, int _length)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i, x, y, width, length, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		x = _x;
 		y = _y;
 		width = _width;
@@ -118,7 +118,7 @@ int GGI_tile_drawbox(ggi_visual *vis, int _x, int _y, int _width, int _length)
 		if (length <= 0 || width <= 0 )
 			continue;
 
-		ggiDrawBox(tilehook->vislist[i],
+		ggiDrawBox(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, width, length);
 	}
 
@@ -127,14 +127,14 @@ int GGI_tile_drawbox(ggi_visual *vis, int _x, int _y, int _width, int _length)
 
 int GGI_tile_putbox(ggi_visual *vis, int _x, int _y, int _width, int _length, void *buffer)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, y, width, length, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		x = _x;
 		y = _y;
 		width = _width;
@@ -162,7 +162,7 @@ int GGI_tile_putbox(ggi_visual *vis, int _x, int _y, int _width, int _length, vo
 			continue;
 
 		while(length--) {
-			ggiPutHLine(tilehook->vislist[i],
+			ggiPutHLine(priv->vislist[i],
 				x - cliptl.x, y - cliptl.y + length, width,
 				((uint8*)buffer + rowadd*_width*(y-_y+length) + rowadd*(x-_x)));
 		}
@@ -173,14 +173,14 @@ int GGI_tile_putbox(ggi_visual *vis, int _x, int _y, int _width, int _length, vo
 
 int GGI_tile_getbox(ggi_visual *vis, int _x, int _y, int _width, int _length, void *buffer)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, y, width, length, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		x = _x;
 		y = _y;
 		width = _width;
@@ -208,7 +208,7 @@ int GGI_tile_getbox(ggi_visual *vis, int _x, int _y, int _width, int _length, vo
 			continue;
 
 		while(length--) {
-			ggiGetHLine(tilehook->vislist[i],
+			ggiGetHLine(priv->vislist[i],
 				x - cliptl.x, y - cliptl.y + length, width,
 				((uint8*)buffer + rowadd*_width*(y-_y+length) + rowadd*(x-_x)));
 		}
@@ -219,7 +219,7 @@ int GGI_tile_getbox(ggi_visual *vis, int _x, int _y, int _width, int _length, vo
 
 int GGI_tile_copybox(ggi_visual *vis,int x,int y,int width,int height,int nx,int ny)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i;
 
@@ -227,9 +227,9 @@ int GGI_tile_copybox(ggi_visual *vis,int x,int y,int width,int height,int nx,int
 	   contained in one of the tile visuals.
 	*/
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 
 		if (	x < cliptl.x || y < cliptl.y ||
 			x + width > clipbr.x || y + height > clipbr.y ||
@@ -237,34 +237,34 @@ int GGI_tile_copybox(ggi_visual *vis,int x,int y,int width,int height,int nx,int
 			nx + width > clipbr.x || ny + height > clipbr.y)
 			continue;
 
-		return ggiCopyBox(tilehook->vislist[i],
+		return ggiCopyBox(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, width, height,
 			nx - cliptl.x, ny - cliptl.y);
 	}
 
 
 	/* ARGGH!!! */
-	if(!tilehook->buf)
-		tilehook->buf = _ggi_malloc(
+	if(!priv->buf)
+		priv->buf = _ggi_malloc(
 			(LIBGGI_PIXFMT(vis)->size+7)/8*width*height);
-	ggiGetBox(vis, x, y, width, height, tilehook->buf);
-	ggiPutBox(vis, nx, ny, width, height, tilehook->buf);
+	ggiGetBox(vis, x, y, width, height, priv->buf);
+	ggiPutBox(vis, nx, ny, width, height, priv->buf);
 
 
 	/* Or leave buffer allocated for later copybox? */
-	free(tilehook->buf);
-	tilehook->buf=NULL;
+	free(priv->buf);
+	priv->buf=NULL;
 	
 	return 0;
 }
 
 int GGI_tile_fillscreen(ggi_visual *vis)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
 	
-	for(i = 0; i<tilehook->numvis; i++) 
-		ggiFillscreen(tilehook->vislist[i]);
+	for(i = 0; i<priv->numvis; i++) 
+		ggiFillscreen(priv->vislist[i]);
 
 	return 0;
 }
@@ -301,13 +301,13 @@ int GGI_tile_drawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 
 int GGI_tile_drawhline_nc(ggi_visual *vis,int _x,int y,int _width)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i, x, width, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		x = _x;
 		width = _width;
 
@@ -326,7 +326,7 @@ int GGI_tile_drawhline_nc(ggi_visual *vis,int _x,int y,int _width)
 		if (width <= 0)
 			continue;
 
-		_ggiDrawHLineNC(tilehook->vislist[i],
+		_ggiDrawHLineNC(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, width);
 	}
 
@@ -353,14 +353,14 @@ int GGI_tile_drawhline(ggi_visual *vis,int x,int y,int w)
 
 int GGI_tile_puthline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 { 
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, width, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		x = _x;
 		width = _width;
 
@@ -381,7 +381,7 @@ int GGI_tile_puthline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 		if (width <= 0)
 			continue;
 
-		ggiPutHLine(tilehook->vislist[i],
+		ggiPutHLine(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, width,
 			((uint8*)buffer + diff*rowadd));
 	}
@@ -391,14 +391,14 @@ int GGI_tile_puthline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 
 int GGI_tile_gethline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 { 
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, x, width, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		x = _x;
 		width = _width;
 
@@ -419,7 +419,7 @@ int GGI_tile_gethline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 		if (width <= 0)
 			continue;
 
-		ggiGetHLine(tilehook->vislist[i],
+		ggiGetHLine(priv->vislist[i],
 			x - cliptl.x, y - cliptl.y, width,
 			((uint8*)buffer + diff*rowadd));
 	}
@@ -429,13 +429,13 @@ int GGI_tile_gethline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 
 int GGI_tile_drawvline_nc(ggi_visual *vis,int x,int _y,int _height)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i, y, length, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		y = _y;
 		length = _height;
 
@@ -454,7 +454,7 @@ int GGI_tile_drawvline_nc(ggi_visual *vis,int x,int _y,int _height)
 		if (length <= 0)
 			continue;
 
-		_ggiDrawVLineNC(tilehook->vislist[i], 
+		_ggiDrawVLineNC(priv->vislist[i], 
 			x - cliptl.x, y - cliptl.y, length);
  	}
 
@@ -483,14 +483,14 @@ int GGI_tile_drawvline(ggi_visual *vis,int x,int y,int height)
 
 int GGI_tile_putvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, y, length, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		y = _y;
 		length = _height;
 
@@ -511,7 +511,7 @@ int GGI_tile_putvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 		if (length <= 0)
 			continue;
 
-		ggiPutVLine(tilehook->vislist[i], 
+		ggiPutVLine(priv->vislist[i], 
 			x - cliptl.x, y - cliptl.y, length,
 			((uint8*)buffer + diff*rowadd));
  	}
@@ -521,14 +521,14 @@ int GGI_tile_putvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 
 int GGI_tile_getvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	ggi_coord cliptl, clipbr;
 	int i, y, length, diff;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 		y = _y;
 		length = _height;
 
@@ -549,7 +549,7 @@ int GGI_tile_getvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 		if (length <= 0)
 			continue;
 
-		ggiGetVLine(tilehook->vislist[i], 
+		ggiGetVLine(priv->vislist[i], 
 			x - cliptl.x, y - cliptl.y, length,
 			((uint8*)buffer + diff*rowadd));
  	}
@@ -559,20 +559,20 @@ int GGI_tile_getvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 
 int GGI_tile_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 
 		if (x < cliptl.x || y < cliptl.y ||
 			x >= clipbr.x || y >= clipbr.y)
 			continue;
 
 		/* Do we disallow overlapping tiles? */
-		_ggiDrawPixelNC(tilehook->vislist[i], 
+		_ggiDrawPixelNC(priv->vislist[i], 
 			x - cliptl.x, y - cliptl.y);
 	}
 	
@@ -587,20 +587,20 @@ int GGI_tile_drawpixel(ggi_visual *vis,int x,int y)
 
 int GGI_tile_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 
 		if (x < cliptl.x || y < cliptl.y ||
 			x >= clipbr.x || y >= clipbr.y)
 			continue;
 
 		/* Do we disallow overlapping tiles? */
-		ggiPutPixel(tilehook->vislist[i], 
+		ggiPutPixel(priv->vislist[i], 
 			x - cliptl.x, y - cliptl.y, col);
 	}
 	
@@ -615,19 +615,19 @@ int GGI_tile_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 
 int GGI_tile_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 { 
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
 	int i;
 
-	for(i=0; i<tilehook->numvis; i++) {
-		cliptl = tilehook->vis_origins[i];
-		clipbr = tilehook->vis_clipbr[i];
+	for(i=0; i<priv->numvis; i++) {
+		cliptl = priv->vis_origins[i];
+		clipbr = priv->vis_clipbr[i];
 
 		if (x < cliptl.x || y < cliptl.y ||
 			x >= clipbr.x || y >= clipbr.y)
 			continue;
 
-		return ggiGetPixel(tilehook->vislist[i], 
+		return ggiGetPixel(priv->vislist[i], 
 			x - cliptl.x, y - cliptl.y, col);
 	}
 	

@@ -31,17 +31,17 @@
 #include <ggi/display/vcsa.h>
 
 
-#define VCSA_SEEK(vis, vv, x, y)  \
-	lseek(LIBGGI_FD(vis), 4 + (y)*(vv)->width*2 + (x)*2, SEEK_SET)
+#define VCSA_SEEK(vis, priv, x, y)  \
+	lseek(LIBGGI_FD(vis), 4 + (y)*(priv)->width*2 + (x)*2, SEEK_SET)
 
 
 int GGI_vcsa_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel p)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 
 	unsigned short buf[4];
 	
-	if (VCSA_SEEK(vis, vv, x, y) < 0) {
+	if (VCSA_SEEK(vis, priv, x, y) < 0) {
 		GGIDPRINT_DRAW("display-vcsa: seek failed.\n");
 		return -1;
 	}
@@ -58,7 +58,7 @@ int GGI_vcsa_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel p)
 
 int GGI_vcsa_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 
 	unsigned short buf[256];
 
@@ -71,7 +71,7 @@ int GGI_vcsa_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 	if (w > 256)	    /* yeah, right */
 		w = 256;
 
-	if (VCSA_SEEK(vis, vv, x, y) < 0) {
+	if (VCSA_SEEK(vis, priv, x, y) < 0) {
 		GGIDPRINT_DRAW("display-vcsa: seek failed.\n");
 		return -1;
 	}
@@ -96,7 +96,7 @@ int GGI_vcsa_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 
 int GGI_vcsa_puthline(ggi_visual *vis, int x, int y, int w, void *buf)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 
 	int diff;
 
@@ -121,7 +121,7 @@ int GGI_vcsa_puthline(ggi_visual *vis, int x, int y, int w, void *buf)
 		return 0;
 
 
-	if (VCSA_SEEK(vis, vv, x, y) < 0) {
+	if (VCSA_SEEK(vis, priv, x, y) < 0) {
 		GGIDPRINT_DRAW("display-vcsa: seek failed.\n");
 		return -1;
 	}
@@ -138,7 +138,7 @@ int GGI_vcsa_puthline(ggi_visual *vis, int x, int y, int w, void *buf)
 
 int GGI_vcsa_gethline(ggi_visual *vis, int x, int y, int w, void *buf)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 
 	int diff;
 
@@ -163,7 +163,7 @@ int GGI_vcsa_gethline(ggi_visual *vis, int x, int y, int w, void *buf)
 		return 0;
 
 
-	if (VCSA_SEEK(vis, vv, x, y) < 0) {
+	if (VCSA_SEEK(vis, priv, x, y) < 0) {
 		GGIDPRINT_DRAW("display-vcsa: seek failed.\n");
 		return -1;
 	}
@@ -184,11 +184,11 @@ int GGI_vcsa_gethline(ggi_visual *vis, int x, int y, int w, void *buf)
 
 int GGI_vcsa_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *p)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 
 	unsigned short buf[4];
 	
-	if (VCSA_SEEK(vis, vv, x, y) < 0) {
+	if (VCSA_SEEK(vis, priv, x, y) < 0) {
 		GGIDPRINT_DRAW("display-vcsa: seek failed.\n");
 		return -1;
 	}

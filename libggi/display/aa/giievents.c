@@ -62,7 +62,7 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 }
 
 static inline ggi_event_mask
-do_mouse(gii_input_t inp, struct AAhooks *priv)
+do_mouse(gii_input_t inp, ggi_aa_priv *priv)
 {
 	ggi_event_mask ret = 0;
 	ggi_event ggievent;
@@ -124,7 +124,7 @@ do_mouse(gii_input_t inp, struct AAhooks *priv)
 ggi_event_mask GII_aa_poll(gii_input_t inp, void *arg)
 {
 
-	struct AAhooks *priv = inp->priv;
+	ggi_aa_priv *priv = inp->priv;
 	ggi_event_mask evmask = 0;
 	int aatype;
 

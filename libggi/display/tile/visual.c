@@ -54,7 +54,7 @@ void _GGI_tile_freedbs(ggi_visual *vis)
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
-	struct TileHooks *priv;
+	ggi_tile_priv *priv;
 	char target[1024];
 	int sx, sy, vx, vy, n, i=0;
 
@@ -66,7 +66,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(struct TileHooks));
+	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(ggi_tile_priv));
 	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
 	priv->buf=NULL;
@@ -203,7 +203,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	struct TileHooks *priv = LIBGGI_PRIVATE(vis);
+	ggi_tile_priv *priv = LIBGGI_PRIVATE(vis);
 	int i;
 
 	if (priv->use_db) {
@@ -230,7 +230,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	struct TileHooks *priv = LIBGGI_PRIVATE(vis);
+	ggi_tile_priv *priv = LIBGGI_PRIVATE(vis);
 
 	if (priv->use_db) {
 		MANSYNC_deinit(vis);

@@ -37,23 +37,22 @@
 
 int GGI_palemu_putc(ggi_visual *vis, int x, int y, char c)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
-
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 	int char_w;
 	int char_h;
-	
+
 	ggiGetCharSize(vis, &char_w, &char_h);
 
 	UPDATE_MOD(vis, x, y, char_w, char_h);
-	
-	return ph->mem_opdraw->putc(vis, x, y, c);
+
+	return priv->mem_opdraw->putc(vis, x, y, c);
 }
 
 #if 0
 int GGI_palemu_getcharsize(ggi_visual *vis, int *width, int *height)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	ggi_palemu_priv *priv = LIBGGI_PRIVATE(vis);
 
-	return ggiGetCharSize(ph->parent, width, height);
+	return ggiGetCharSize(priv->parent, width, height);
 }
 #endif

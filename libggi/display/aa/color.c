@@ -31,24 +31,23 @@
 
 int GGI_aa_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
+        ggi_aa_priv *priv = LIBGGI_PRIVATE(vis);
 	int x;
-        struct AAhooks *AAhook=LIBGGI_PRIVATE(vis);
-                                                                                        	
 
-	GGIDPRINT("AA setpalette.\n");
+	GGIDPRINT_COLOR("AA setpalette.\n");
 
 	if (start == GGI_PALETTE_DONTCARE) start = 0;
 
-	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
+	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis)))) {
 		return -1;
+	}
 
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
-       	for(x=start; x<start+len; x++)
-	{
-		aa_setpalette(AAhook->pal, x, vis->palette[x].r>>8,
-       				 vis->palette[x].g>>8, 
-       				 vis->palette[x].b>>8 );
+       	for (x=start; x<start+len; x++) {
+		aa_setpalette(priv->pal, x, vis->palette[x].r>>8,
+			      vis->palette[x].g>>8, 
+			      vis->palette[x].b>>8 );
 	}
 
 	return 0;

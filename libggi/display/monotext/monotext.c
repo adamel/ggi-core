@@ -25,8 +25,6 @@
 ******************************************************************************
 */
 
-#define MAINTAINER  "Andrew Apted <andrew@ggi-project.org>"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,12 +33,6 @@
 #include <ggi/display/monotext.h>
 #include "font_data.h"
 
-
-/**************************************************
- ***
- ***  Various Defines
- ***
- **************************************************/
 
 /**************************************************
  ***
@@ -217,7 +209,7 @@ static void calc_accuracy_4x4(int index, ggi_coord acc)
 	greyblock_to_ascii[index] = find_closest_char(templ, acc);
 }
 
-static void blitter_1x1(MonotextHook *mt, void *dest, void *src, int w)
+static void blitter_1x1(ggi_monotext_priv *priv, void *dest, void *src, int w)
 {
 	uint8  *s = (uint8 *)  src;
 	uint16 *d = (uint16 *) dest;
@@ -225,19 +217,19 @@ static void blitter_1x1(MonotextHook *mt, void *dest, void *src, int w)
 	for (; w > 0; w--, s++) {
 	
 		if (greyblock_to_ascii[*s] == 255) {
-			calc_accuracy_1x1(*s, mt->accuracy);
+			calc_accuracy_1x1(*s, priv->accuracy);
 		}
 
 		*d++ = 0x0700 | greyblock_to_ascii[*s]; 
 	}
 }
 
-static void blitter_1x2(MonotextHook *mt, void *dest, void *src, int w)
+static void blitter_1x2(ggi_monotext_priv *priv, void *dest, void *src, int w)
 {
 	uint8  *s = (uint8 *)  src;
 	uint16 *d = (uint16 *) dest;
 
-	int stride = mt->size.x * mt->accuracy.x * mt->squish.x;
+	int stride = priv->size.x * priv->accuracy.x * priv->squish.x;
 	int index;
 
 	for (; w > 0; w--, s++) {
@@ -245,19 +237,19 @@ static void blitter_1x2(MonotextHook *mt, void *dest, void *src, int w)
 		index = (s[0] << 8) | s[stride];
 		
 		if (greyblock_to_ascii[index] == 255) {
-			calc_accuracy_1x2(index, mt->accuracy);
+			calc_accuracy_1x2(index, priv->accuracy);
 		}
 
 		*d++ = 0x0700 | greyblock_to_ascii[index]; 
 	}
 }
 
-static void blitter_2x2(MonotextHook *mt, void *dest, void *src, int w)
+static void blitter_2x2(ggi_monotext_priv *priv, void *dest, void *src, int w)
 {
 	uint8  *s = (uint8 *)  src;
 	uint16 *d = (uint16 *) dest;
 
-	int stride = mt->size.x * mt->accuracy.x * mt->squish.x;
+	int stride = priv->size.x * priv->accuracy.x * priv->squish.x;
 	int index;
 
 	for (; w > 1; w -= 2, s += 2) {
@@ -268,19 +260,19 @@ static void blitter_2x2(MonotextHook *mt, void *dest, void *src, int w)
 		        ((s[stride*1 + 1] & 0xf0) >> 4);
 		
 		if (greyblock_to_ascii[index] == 255) {
-			calc_accuracy_2x2(index, mt->accuracy);
+			calc_accuracy_2x2(index, priv->accuracy);
 		}
 
 		*d++ = 0x0700 | greyblock_to_ascii[index];
 	}
 }
 
-static void blitter_2x4(MonotextHook *mt, void *dest, void *src, int w)
+static void blitter_2x4(ggi_monotext_priv *priv, void *dest, void *src, int w)
 {
 	uint8  *s = (uint8 *)  src;
 	uint16 *d = (uint16 *) dest;
 
-	int stride = mt->size.x * mt->accuracy.x * mt->squish.x;
+	int stride = priv->size.x * priv->accuracy.x * priv->squish.x;
 	int index;
 
 	for (; w > 1; w -= 2, s += 2) {
@@ -296,19 +288,19 @@ static void blitter_2x4(MonotextHook *mt, void *dest, void *src, int w)
 		        ((s[stride*3 + 1] & 0xc0) >> 6);
 		
 		if (greyblock_to_ascii[index] == 255) {
-			calc_accuracy_2x4(index, mt->accuracy);
+			calc_accuracy_2x4(index, priv->accuracy);
 		}
 
 		*d++ = 0x0700 | greyblock_to_ascii[index];
 	}
 }
 
-static void blitter_4x4(MonotextHook *mt, void *dest, void *src, int w)
+static void blitter_4x4(ggi_monotext_priv *priv, void *dest, void *src, int w)
 {
 	uint8  *s = (uint8 *)  src;
 	uint16 *d = (uint16 *) dest;
 
-	int stride = mt->size.x * mt->accuracy.x * mt->squish.x;
+	int stride = priv->size.x * priv->accuracy.x * priv->squish.x;
 	int index;
 
 	for (; w > 3; w -= 4, s += 4) {
@@ -334,7 +326,7 @@ static void blitter_4x4(MonotextHook *mt, void *dest, void *src, int w)
 		        ((s[stride*3 + 3] & 0x80) >> 7);
 
 		if (greyblock_to_ascii[index] == 255) {
-			calc_accuracy_4x4(index, mt->accuracy);
+			calc_accuracy_4x4(index, priv->accuracy);
 		}
 
 		*d++ = 0x0700 | greyblock_to_ascii[index];
@@ -356,29 +348,29 @@ static uint8 dest_buf[8192];
 static inline void get_source_lines(ggi_visual *vis, int x, int y, int w,
 				   uint8 *src)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
-	int stride = mt->size.x * mt->accuracy.x * mt->squish.x;
+	int stride = priv->size.x * priv->accuracy.x * priv->squish.x;
 
-	int num_w  = w / mt->squish.x;
+	int num_w  = w / priv->squish.x;
 	int i, j;
 
-	for (j=0; j < mt->accuracy.y; j++, y+=mt->squish.y, src+=stride) {
+	for (j=0; j < priv->accuracy.y; j++, y+=priv->squish.y, src+=stride) {
 
 		ggiGetHLine(vis, x, y, w, src);
 		
 		for (i=0; i < num_w; i++) {
-			src[i] = mt->greymap[src[i * mt->squish.x]];
+			src[i] = priv->greymap[src[i * priv->squish.x]];
 		}
 	}
 }
 
 int _ggi_monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
-	int step_x = mt->accuracy.x * mt->squish.x;
-	int step_y = mt->accuracy.y * mt->squish.y;
+	int step_x = priv->accuracy.x * priv->squish.x;
+	int step_y = priv->accuracy.y * priv->squish.y;
 	
 	/* round */
 
@@ -398,14 +390,14 @@ int _ggi_monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 
 		get_source_lines(vis, x, y, w, src_buf);
 
-		(* mt->do_blit)(mt, dest_buf, src_buf, w);
+		(* priv->do_blit)(priv, dest_buf, src_buf, w);
 
-		ggiPutHLine(mt->parent, x / step_x, y / step_y, w / step_x, 
+		ggiPutHLine(priv->parent, x / step_x, y / step_y, w / step_x, 
 			    dest_buf);
 	}
 
 	if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		ggiFlush(mt->parent);
+		ggiFlush(priv->parent);
 	}
 	
 	return 0;
@@ -413,21 +405,21 @@ int _ggi_monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 
 int _ggi_monotextFlush(ggi_visual *vis)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
-	int sx = MAX(mt->dirty_tl.x, vis->gc->cliptl.x);
-	int sy = MAX(mt->dirty_tl.y, vis->gc->cliptl.y);
+	int sx = MAX(priv->dirty_tl.x, vis->gc->cliptl.x);
+	int sy = MAX(priv->dirty_tl.y, vis->gc->cliptl.y);
 
-	int ex = MIN(mt->dirty_br.x, vis->gc->clipbr.x);
-	int ey = MIN(mt->dirty_br.y, vis->gc->clipbr.y);
+	int ex = MIN(priv->dirty_br.x, vis->gc->clipbr.x);
+	int ey = MIN(priv->dirty_br.y, vis->gc->clipbr.y);
 
 
 	/* clear the 'dirty region' */
 
-	mt->dirty_tl.x = mt->size.x;
-	mt->dirty_tl.y = mt->size.y;
-	mt->dirty_br.x = 0;
-	mt->dirty_br.y = 0;
+	priv->dirty_tl.x = priv->size.x;
+	priv->dirty_tl.y = priv->size.y;
+	priv->dirty_br.x = 0;
+	priv->dirty_br.y = 0;
 
 
 	if ((sx < ex) && (sy < ey)) {
@@ -439,64 +431,59 @@ int _ggi_monotextFlush(ggi_visual *vis)
 
 int _ggi_monotextOpen(ggi_visual *vis)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
 	ggi_coord child_size;
 
-	mt->size = LIBGGI_MODE(vis)->visible;
+	priv->size = LIBGGI_MODE(vis)->visible;
 
 	GGIDPRINT("display-monotext: Open (size=%dx%d accuracy=%dx%d "
-		"squish=%dx%d)\n", mt->size.x, mt->size.y,
-		mt->accuracy.x, mt->accuracy.y, mt->squish.x, mt->squish.y);
+		"squish=%dx%d)\n", priv->size.x, priv->size.y,
+		priv->accuracy.x, priv->accuracy.y,
+		  priv->squish.x, priv->squish.y);
 
-	mt->colormap    = _ggi_malloc(256 * sizeof(ggi_color));
-	mt->greymap     = _ggi_malloc(256);
-	mt->rgb_to_grey = _ggi_malloc(32 * 32 * 32);
+	priv->colormap    = _ggi_malloc(256 * sizeof(ggi_color));
+	priv->greymap     = _ggi_malloc(256);
+	priv->rgb_to_grey = _ggi_malloc(32 * 32 * 32);
 
-	child_size.x = mt->size.x / mt->accuracy.x / mt->squish.x;
-	child_size.y = mt->size.y / mt->accuracy.y / mt->squish.y;
+	child_size.x = priv->size.x / priv->accuracy.x / priv->squish.x;
+	child_size.y = priv->size.y / priv->accuracy.y / priv->squish.y;
 
-	mt->red_gamma = mt->green_gamma = mt->blue_gamma = 1.0;
-
+	priv->red_gamma = priv->green_gamma = priv->blue_gamma = 1.0;
 
 	/* set the parent mode */
-
-	if (ggiSetTextMode(mt->parent, child_size.x, child_size.y, 
+	if (ggiSetTextMode(priv->parent, child_size.x, child_size.y, 
 		child_size.x, child_size.y, GGI_AUTO, GGI_AUTO,
-		mt->parent_gt) < 0) {
+		priv->parent_gt) < 0) {
 
 		GGIDPRINT("Couldn't set child graphic mode.\n");
 		return -1;
 	}
 
-
   	/* now calculate the conversion */
-
-	setup_rgb2grey_table(mt->rgb_to_grey);
-	setup_templates(mt->accuracy);
-
+	setup_rgb2grey_table(priv->rgb_to_grey);
+	setup_templates(priv->accuracy);
 
 	/* setup tables and choose blitter function */
-
-	if ((mt->accuracy.x == 1) && (mt->accuracy.y == 1)) {
-		mt->do_blit = &blitter_1x1;
+	if ((priv->accuracy.x == 1) && (priv->accuracy.y == 1)) {
+		priv->do_blit = &blitter_1x1;
 		
-	} else if ((mt->accuracy.x == 1) && (mt->accuracy.y == 2)) {
-		mt->do_blit = &blitter_1x2;
+	} else if ((priv->accuracy.x == 1) && (priv->accuracy.y == 2)) {
+		priv->do_blit = &blitter_1x2;
 		
-	} else if ((mt->accuracy.x == 2) && (mt->accuracy.y == 2)) {
-		mt->do_blit = &blitter_2x2;
+	} else if ((priv->accuracy.x == 2) && (priv->accuracy.y == 2)) {
+		priv->do_blit = &blitter_2x2;
 		
-	} else if ((mt->accuracy.x == 2) && (mt->accuracy.y == 4)) {
-		mt->do_blit = &blitter_2x4;
+	} else if ((priv->accuracy.x == 2) && (priv->accuracy.y == 4)) {
+		priv->do_blit = &blitter_2x4;
 		
-	} else if ((mt->accuracy.x == 4) && (mt->accuracy.y == 4)) {
-		mt->do_blit = &blitter_4x4;
+	} else if ((priv->accuracy.x == 4) && (priv->accuracy.y == 4)) {
+		priv->do_blit = &blitter_4x4;
 
 	} else {
 		ggiPanic("display-monotext: INTERNAL ERROR: "
 			"ACCURACY %dx%d not supported.\n", 
-			mt->accuracy.x, mt->accuracy.y);
+			priv->accuracy.x, priv->accuracy.y);
 		exit(1);
 	}
 
@@ -512,29 +499,29 @@ int _ggi_monotextOpen(ggi_visual *vis)
 
 	/* clear the 'dirty region' */
 
-	mt->dirty_tl.x = mt->size.x;
-	mt->dirty_tl.y = mt->size.y;
-	mt->dirty_br.x = 0;
-	mt->dirty_br.y = 0;
+	priv->dirty_tl.x = priv->size.x;
+	priv->dirty_tl.y = priv->size.y;
+	priv->dirty_br.x = 0;
+	priv->dirty_br.y = 0;
 
 	return 0;
 }
 
 int _ggi_monotextClose(ggi_visual *vis)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
-	if (mt->colormap != NULL) {
-		free(mt->colormap);
+	if (priv->colormap != NULL) {
+		free(priv->colormap);
 	}
-	if (mt->greymap != NULL) {
-		free(mt->greymap);
+	if (priv->greymap != NULL) {
+		free(priv->greymap);
 	}
-	if (mt->rgb_to_grey != NULL) {
-		free(mt->rgb_to_grey);
+	if (priv->rgb_to_grey != NULL) {
+		free(priv->rgb_to_grey);
 	}
 
-	ggiClose(mt->parent);
+	ggiClose(priv->parent);
 
 	return 0;
 }

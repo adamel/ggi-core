@@ -34,7 +34,7 @@
 
 int GGI_monotext_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT("display-monotext: SetPalVec(%d,%d)\n", start, len);
 	
@@ -49,7 +49,7 @@ int GGI_monotext_setpalvec(ggi_visual *vis, int start, int len, ggi_color *color
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 	
 	if (len > 0) {
-		UPDATE_MOD(mt, 0, 0, mt->size.x, mt->size.y);
+		UPDATE_MOD(priv, 0, 0, priv->size.x, priv->size.y);
 	}
 
 	for (; len > 0; len--, start++, colormap++) {
@@ -58,10 +58,10 @@ int GGI_monotext_setpalvec(ggi_visual *vis, int start, int len, ggi_color *color
 		int g = (colormap->g >> 11) & 0x1f;
 		int b = (colormap->b >> 11) & 0x1f;
 
-		mt->colormap[start] = *colormap;
+		priv->colormap[start] = *colormap;
 
-		mt->greymap[start] = 
-			mt->rgb_to_grey[(r << 10) | (g << 5) | b];
+		priv->greymap[start] = 
+			priv->rgb_to_grey[(r << 10) | (g << 5) | b];
 	}
 	
 	UPDATE_SYNC;

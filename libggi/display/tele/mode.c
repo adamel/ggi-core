@@ -66,7 +66,7 @@ int GGI_tele_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 int GGI_tele_resetmode(ggi_visual *vis)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleEvent ev;
 
 	if (vis->palette) {
@@ -74,16 +74,16 @@ int GGI_tele_resetmode(ggi_visual *vis)
 		vis->palette = NULL;
 	}
 
-	tclient_new_event(th->client, &ev, TELE_CMD_CLOSE, 0, 0);
+	tclient_new_event(priv->client, &ev, TELE_CMD_CLOSE, 0, 0);
 
-	th->mode_up = 0;
+	priv->mode_up = 0;
 
-	return tclient_write(th->client, &ev);
+	return tclient_write(priv->client, &ev);
 }
 
 int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdOpenData *w;
 	TeleEvent ev;
 
@@ -91,7 +91,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 	int id, err;
 
 	/* if window already open, close it */
-	if (th->mode_up) {
+	if (priv->mode_up) {
 		GGI_tele_resetmode(vis);
 	}
 
@@ -157,7 +157,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	GGIDPRINT("display-tele: Sending open request...\n");
 
-	w = tclient_new_event(th->client, &ev, TELE_CMD_OPEN,
+	w = tclient_new_event(priv->client, &ev, TELE_CMD_OPEN,
 			      sizeof(TeleCmdOpenData), 0);
 
 	w->graphtype      = (T_Long) mode->graphtype;
@@ -169,7 +169,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 	w->dot.width      = (T_Long) mode->dpp.x;
 	w->dot.height     = (T_Long) mode->dpp.y;
 
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;
@@ -188,7 +188,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 	GGIDPRINT("display-tele: REPLY %d...\n", (int) w->error);
 
 	if (! w->error) {
-		th->mode_up = 1;
+		priv->mode_up = 1;
 	}
 
 	mode->graphtype = (uint32) w->graphtype;
@@ -200,15 +200,15 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 	mode->dpp.x     = (sint16) w->dot.width;
 	mode->dpp.y     = (sint16) w->dot.height;
 
-	th->width  = mode->virt.x;
-	th->height = mode->virt.y;
+	priv->width  = mode->virt.x;
+	priv->height = mode->virt.y;
 
 	return w->error;
 }
 
 int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdOpenData *w;
 	TeleEvent ev;
 
@@ -248,7 +248,7 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	GGIDPRINT("display-tele: Sending check request...\n");
 
-	w = tclient_new_event(th->client, &ev, TELE_CMD_CHECK,
+	w = tclient_new_event(priv->client, &ev, TELE_CMD_CHECK,
 			      sizeof(TeleCmdOpenData), 0);
 
 	w->graphtype      = (T_Long) mode->graphtype;
@@ -260,7 +260,7 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 	w->dot.width      = (T_Long) mode->dpp.x;
 	w->dot.height     = (T_Long) mode->dpp.y;
 
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;
@@ -292,9 +292,9 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_tele_getmode(ggi_visual *vis, ggi_mode *mode)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 
-	if (! th->mode_up) {
+	if (! priv->mode_up) {
 		return -1;
 	}
 
@@ -305,7 +305,7 @@ int GGI_tele_getmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_tele_setorigin(ggi_visual *vis, int x, int y)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdSetOriginData *d;
 	TeleEvent ev;
 
@@ -321,12 +321,12 @@ int GGI_tele_setorigin(ggi_visual *vis, int x, int y)
 		return -1;
 	}
 
-	d = tclient_new_event(th->client, &ev, TELE_CMD_SETORIGIN,
+	d = tclient_new_event(priv->client, &ev, TELE_CMD_SETORIGIN,
 			      sizeof(TeleCmdSetOriginData), 0);
 	d->x = x;
 	d->y = y;
 
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;

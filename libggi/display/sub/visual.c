@@ -34,14 +34,14 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	SubHook *priv;
+	ggi_sub_priv *priv;
 
 	if (! argptr) {
 		fprintf(stderr, "display-sub needs pointer to real visual as argument.\n");
 		return -1;
 	}
 
-	priv = malloc(sizeof(SubHook));
+	priv = malloc(sizeof(ggi_sub_priv));
 	if (!priv) return GGI_ENOMEM;
 
 	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));

@@ -99,9 +99,7 @@ int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 	vis->opcolor->mapcolor    = GGI_vcsa_mapcolor;
 	vis->opcolor->unmappixel  = GGI_vcsa_unmappixel;
 
-
 	/* indicate API change */
-
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
 	GGIDPRINT_MODE("display-vcsa: setmode Success.\n");
@@ -118,19 +116,15 @@ int GGI_vcsa_resetmode(ggi_visual *vis)
 	
 int GGI_vcsa_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
-
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 	int err;
 
-	
 	GGIDPRINT_MODE("display-vcsa: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
 
-
 	/* handle GT_AUTO in graphtype */
-
 	if (GT_SCHEME(mode->graphtype) == GT_AUTO) {
 		GT_SETSCHEME(mode->graphtype, GT_TEXT);
 	}
@@ -151,7 +145,7 @@ int GGI_vcsa_checkmode(ggi_visual *vis, ggi_mode *mode)
 		mode->dpp.y = 1;
 	}
 
-	_GGIhandle_ggiauto(mode, vv->width, vv->height);
+	_GGIhandle_ggiauto(mode, priv->width, priv->height);
 
 
 	/* now check stuff */
@@ -171,20 +165,20 @@ int GGI_vcsa_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 
-	if (mode->visible.x != vv->width) {
-		mode->visible.x = vv->width;
+	if (mode->visible.x != priv->width) {
+		mode->visible.x = priv->width;
 		err--;
 	}
-	if (mode->visible.y != vv->height) {
-		mode->visible.y = vv->height;
+	if (mode->visible.y != priv->height) {
+		mode->visible.y = priv->height;
 		err--;
 	}
-	if (mode->virt.x != vv->width) {
-		mode->virt.x = vv->width;
+	if (mode->virt.x != priv->width) {
+		mode->virt.x = priv->width;
 		err--;
 	}
-	if (mode->virt.y != vv->height) {
-		mode->virt.y = vv->height;
+	if (mode->virt.y != priv->height) {
+		mode->virt.y = priv->height;
 		err--;
 	}
 

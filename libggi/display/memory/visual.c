@@ -43,25 +43,25 @@ static const gg_option optlist[] =
 
 ggi_event_mask GII_memory_poll(gii_input_t inp, void *arg)
 {
-	struct memhooks *hook=inp->priv;
+	ggi_memory_priv *priv=inp->priv;
 	ggi_event ev;
 	int rc=0;
 	
-	while(hook->inputoffset!=hook->inputbuffer->writeoffset)
+	while(priv->inputoffset!=priv->inputbuffer->writeoffset)
 	{
-		if (hook->inputbuffer->buffer[hook->inputoffset++]!=MEMINPMAGIC)
+		if (priv->inputbuffer->buffer[priv->inputoffset++]!=MEMINPMAGIC)
 		{
 			GGIDPRINT_MISC("OUT OF SYNC in meminput !\n");
-			hook->inputoffset=0;	/* Try to resync */
+			priv->inputoffset=0;	/* Try to resync */
 			return 0;
 		}
-		memcpy(&ev, &(hook->inputbuffer->buffer[hook->inputoffset]),
-		       hook->inputbuffer->buffer[hook->inputoffset]);
+		memcpy(&ev, &(priv->inputbuffer->buffer[priv->inputoffset]),
+		       priv->inputbuffer->buffer[priv->inputoffset]);
 		_giiEvQueueAdd(inp, &ev);
-		hook->inputoffset += ev.any.size;
+		priv->inputoffset += ev.any.size;
 		rc |= 1<<ev.any.type;
-		if (hook->inputoffset >= INPBUFSIZE-sizeof(ggi_event)-sizeof(hook->inputbuffer->writeoffset)-10) {
-			hook->inputoffset=0;
+		if (priv->inputoffset >= INPBUFSIZE-sizeof(ggi_event)-sizeof(priv->inputbuffer->writeoffset)-10) {
+			priv->inputoffset=0;
 		}
 	}
 	return rc;
@@ -69,16 +69,16 @@ ggi_event_mask GII_memory_poll(gii_input_t inp, void *arg)
 
 int GII_memory_send(gii_input_t inp, ggi_event *event)
 {
-	struct memhooks *hook=inp->priv;
+	ggi_memory_priv *priv=inp->priv;
 	int size;
 	
-	hook->inputbuffer->buffer[hook->inputbuffer->writeoffset++]=MEMINPMAGIC;
-	memcpy(&(hook->inputbuffer->buffer[hook->inputbuffer->writeoffset]),
+	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset++]=MEMINPMAGIC;
+	memcpy(&(priv->inputbuffer->buffer[priv->inputbuffer->writeoffset]),
 		event,size=event->any.size);
-	hook->inputbuffer->writeoffset+=size;
-	if (hook->inputbuffer->writeoffset>=INPBUFSIZE-sizeof(ggi_event)-sizeof(hook->inputbuffer->writeoffset)-10)
-		hook->inputbuffer->writeoffset=0;
-	hook->inputbuffer->buffer[hook->inputbuffer->writeoffset]=MEMINPMAGIC-1;	/* "break"-symbol */
+	priv->inputbuffer->writeoffset+=size;
+	if (priv->inputbuffer->writeoffset>=INPBUFSIZE-sizeof(ggi_event)-sizeof(priv->inputbuffer->writeoffset)-10)
+		priv->inputbuffer->writeoffset=0;
+	priv->inputbuffer->buffer[priv->inputbuffer->writeoffset]=MEMINPMAGIC-1;	/* "break"-symbol */
 
 	return 0;
 }
@@ -87,19 +87,26 @@ int GII_memory_send(gii_input_t inp, ggi_event *event)
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
+	ggi_memory_priv *priv;
 	gg_option options[NUM_OPTS];
+
+	GGIDPRINT_MISC("display-memory coming up.\n");
 
 	memcpy(options, optlist, sizeof(options));
 
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (!LIBGGI_GC(vis)) return GGI_ENOMEM;
 
-	GGIDPRINT("display-memory coming up.\n");
-	
 	/* Allocate descriptor for screen memory */
-	LIBGGI_PRIVATE(vis)=malloc(sizeof(struct memhooks));
-	MEMLIB_PRIV(vis)->memtype=MT_MALLOC;	/* Default to mallocing. */
-	MEMLIB_PRIV(vis)->inputbuffer=NULL;	/* Default to no input */
-	MEMLIB_PRIV(vis)->inputoffset=0;	/* Setup offset. */
+	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(ggi_memory_priv));
+	if (!priv) {
+		free(LIBGGI_GC(vis));
+		return GGI_ENOMEM;
+	}
+
+	priv->memtype = MT_MALLOC;	/* Default to mallocing. */
+	priv->inputbuffer = NULL;	/* Default to no input */
+	priv->inputoffset = 0;		/* Setup offset. */
 
 	if (args) {
 		args = ggParseOptions((char *) args, options, NUM_OPTS);
@@ -115,21 +122,21 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 #ifdef HAVE_SHM
 		if (strncmp(args,"shmid:",6)==0)
 		{
-			sscanf(args+6,"%i",&(MEMLIB_PRIV(vis)->shmid));
+			sscanf(args+6,"%i",&(priv->shmid));
 			GGIDPRINT("display-memory has shmid-arg:%d.\n",
-				MEMLIB_PRIV(vis)->shmid);
-			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
+				priv->shmid);
+			priv->memptr=shmat(priv->shmid,NULL,0);
 			GGIDPRINT("display-memory: shmat at %p.\n",
-				MEMLIB_PRIV(vis)->memptr);
-			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
+				priv->memptr);
+			if (priv->memptr!=(void *)-1) 
 			{
-				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
+				priv->memtype=MT_SHMID;
 				if (options[OPT_INPUT].result[0])
 				{
-					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
-					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;
+					priv->inputbuffer=priv->memptr;
+					priv->memptr=(char *)priv->memptr+INPBUFSIZE;
 					GGIDPRINT("display-memory: moved mem to %p for input-buffer.\n",
-						MEMLIB_PRIV(vis)->memptr);
+						priv->memptr);
 				}
 			}
 		}
@@ -143,31 +150,31 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			GGIDPRINT("display-memory has keyfile-arg:%d:%c:%s.\n",
 				size,id,filename);
 
-			MEMLIB_PRIV(vis)->shmid=shmget(ftok(filename,id), size, IPC_CREAT|0666);
+			priv->shmid=shmget(ftok(filename,id), size, IPC_CREAT|0666);
 			GGIDPRINT("display-memory has shmid:%d.\n",
-				MEMLIB_PRIV(vis)->shmid);
+				priv->shmid);
 
-			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
+			priv->memptr=shmat(priv->shmid,NULL,0);
 			GGIDPRINT("display-memory: shmat at %p.\n",
-				MEMLIB_PRIV(vis)->memptr);
-			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
+				priv->memptr);
+			if (priv->memptr!=(void *)-1) 
 			{
-				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
+				priv->memtype=MT_SHMID;
 				if (options[OPT_INPUT].result[0])
 				{
-					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
-					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;
+					priv->inputbuffer=priv->memptr;
+					priv->memptr=(char *)priv->memptr+INPBUFSIZE;
 					GGIDPRINT("display-memory: moved mem to %p for input-buffer.\n",
-						MEMLIB_PRIV(vis)->memptr);
+						priv->memptr);
 				}
 			}
 		} else 
 #endif
 		if (strncmp(args,"pointer",7)==0)
 		{
-			MEMLIB_PRIV(vis)->memptr = argptr;
-			if (MEMLIB_PRIV(vis)->memptr)
-				MEMLIB_PRIV(vis)->memtype=MT_EXTERN;
+			priv->memptr = argptr;
+			if (priv->memptr)
+				priv->memtype=MT_EXTERN;
 		}
 	}
 
@@ -177,16 +184,16 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->opdisplay->checkmode=GGI_memory_checkmode;
 	vis->opdisplay->setflags=GGI_memory_setflags;
 
-	if (MEMLIB_PRIV(vis)->inputbuffer)
+	if (priv->inputbuffer)
 	{
 		gii_input *inp;
 
-		MEMLIB_PRIV(vis)->inputbuffer->visx=
-		MEMLIB_PRIV(vis)->inputbuffer->visy=
-		MEMLIB_PRIV(vis)->inputbuffer->virtx=
-		MEMLIB_PRIV(vis)->inputbuffer->virty=
-		MEMLIB_PRIV(vis)->inputbuffer->frames=
-		MEMLIB_PRIV(vis)->inputbuffer->visframe=0;
+		priv->inputbuffer->visx=
+		priv->inputbuffer->visy=
+		priv->inputbuffer->virtx=
+		priv->inputbuffer->virty=
+		priv->inputbuffer->frames=
+		priv->inputbuffer->visframe=0;
 
 		GGIDPRINT_MISC("Adding gii to shmem-memtarget\n");
 
@@ -201,8 +208,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 		/* Now fill in the blanks. */
 
-		inp->priv=MEMLIB_PRIV(vis);	/* We need that in poll() */
-		MEMLIB_PRIV(vis)->inputbuffer->writeoffset=0;	/* Not too good, but ... */
+		inp->priv=priv;	/* We need that in poll() */
+		priv->inputbuffer->writeoffset=0;	/* Not too good, but ... */
 		inp->targetcan= emAll;
 		inp->GIIseteventmask(inp,inp->targetcan);
 		inp->maxfd=0;	/* This is polled. */
@@ -226,14 +233,14 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	_GGI_memory_resetmode(vis);
 
-	switch(MEMLIB_PRIV(vis)->memtype) {
+	switch(MEMORY_PRIV(vis)->memtype) {
 	case MT_MALLOC:
 	case MT_EXTERN:	/* Nothing to be done. */
 	  	break;
 #ifdef HAVE_SHM		
 	case MT_SHMKEYFILE: /* FIXME ? Should we RMID the area ? */
 	case MT_SHMID: 
-	  	shmdt(MEMLIB_PRIV(vis)->memptr);
+	  	shmdt(MEMORY_PRIV(vis)->memptr);
 	  	break;
 #endif	
 	default:

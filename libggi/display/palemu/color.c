@@ -34,7 +34,7 @@
 
 int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 	GGIDPRINT("display-palemu: SetPalVec(%d,%d)\n", start, len);
 	
@@ -54,8 +54,8 @@ int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colorma
 
 	for (; len > 0; len--, start++, colormap++) {
 
-		ph->palette[start] = *colormap;
-		ph->lookup[start] = ggiMapColor(ph->parent, colormap);
+		priv->palette[start] = *colormap;
+		priv->lookup[start] = ggiMapColor(priv->parent, colormap);
 	}
 	
 	return 0;

@@ -44,10 +44,13 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
+extern int GGI_palemu_resetmode(ggi_visual *vis);
+
+
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32 *dlret)
 {
-	PalemuHook *ph;
+	ggi_palemu_priv *priv;
 	gg_option options[NUM_OPTS];
 	char target[1024];
 	int err;
@@ -57,18 +60,18 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	memcpy(options, optlist, sizeof(options));
 
-	LIBGGI_PRIVATE(vis) = ph = _ggi_malloc(sizeof(PalemuHook));
+	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(ggi_palemu_priv));
 
-	if ((ph->flush_lock = ggLockCreate()) == NULL) {
-		free(ph);
+	if ((priv->flush_lock = ggLockCreate()) == NULL) {
+		free(priv);
 		return GGI_ENOMEM;
 	}
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
-	ph->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
+	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
-	ph->flags  = 0;
-	ph->fb_ptr = NULL;
+	priv->flags  = 0;
+	priv->fb_ptr = NULL;
 
 
 	/* handle arguments */
@@ -79,7 +82,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			
 			fprintf(stderr, "display-palemu: error in "
 				"$GGI_PALEMU_OPTIONS.\n");
-			free(ph);
+			free(priv);
 			return GGI_EARGINVAL;
 		}
 	}
@@ -90,7 +93,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		if (args == NULL) {
 			fprintf(stderr, "display-palemu: error in "
 				"arguments.\n");
-			free(ph);
+			free(priv);
 			return GGI_EARGINVAL;
 		}
 	}
@@ -98,10 +101,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	GGIDPRINT("display-palemu: parent mode is '%s'\n",
 		options[OPT_PARENT].result);
 
-	ggiParseMode(options[OPT_PARENT].result, &ph->mode);
+	ggiParseMode(options[OPT_PARENT].result, &priv->mode);
 	
 	/* Setup mansync */
-	err = _ggiAddDL(vis, "helper-mansync", NULL, ph->opmansync, 0);
+	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
 	if (err) {
 		fprintf(stderr, "display-palemu: Cannot load "
 			"helper-mansync!\n");
@@ -123,7 +126,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (args) {
 		if (ggParseTarget((char *) args, target, 1024) == NULL) {
 			/* error occurred */
-			free(ph);
+			free(priv);
 			return GGI_EARGINVAL;
 		}
 	}
@@ -132,23 +135,23 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		strcpy(target, "auto");
 	}
 
-	ph->parent = ggiOpen(target, NULL);
+	priv->parent = ggiOpen(target, NULL);
 
-	if (ph->parent == NULL) {
+	if (priv->parent == NULL) {
 		fprintf(stderr, "display-palemu: Failed to open "
 			"target: '%s'\n", target);
-		free(ph);
+		free(priv);
 		return GGI_ENODEVICE;
 	}
 	
-	ggiSetFlags(ph->parent, GGIFLAG_ASYNC);
+	ggiSetFlags(priv->parent, GGIFLAG_ASYNC);
 
 	/* add giiInputs, if we have them */
 
-	if (ph->parent->input)
+	if (priv->parent->input)
 	{
-		vis->input=giiJoinInputs(vis->input, ph->parent->input);
-		ph->parent->input=NULL;	/* destroy old reference */
+		vis->input=giiJoinInputs(vis->input, priv->parent->input);
+		priv->parent->input=NULL;	/* destroy old reference */
 	}
 
 	/* Has mode management */
@@ -167,26 +170,26 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 	GGIDPRINT("display-palemu: GGIdlcleanup start.\n");
 
-	if (ph->fb_ptr != NULL) {
+	if (priv->fb_ptr != NULL) {
 		GGI_palemu_resetmode(vis);
 	}
 
-	if (ph->parent != NULL) {
-		ggiClose(ph->parent);
-		ph->parent = NULL;
+	if (priv->parent != NULL) {
+		ggiClose(priv->parent);
+		priv->parent = NULL;
 	}
 
 	LIBGGI_PRIVATE(vis) = NULL;
 
-	ggLockDestroy(ph->flush_lock);
+	ggLockDestroy(priv->flush_lock);
 
-	free(ph->opmansync);
+	free(priv->opmansync);
 	free(vis->gc);
-	free(ph);
+	free(priv);
 
 	GGIDPRINT("display-palemu: GGIdlcleanup done.\n");
 

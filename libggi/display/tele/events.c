@@ -37,13 +37,13 @@
 #define MINSLEEPTIME  (20*1000)  /* microseconds */
 
 
-static void handle_telecmd_event(TeleHook *th, TeleEvent *ev)
+static void handle_telecmd_event(ggi_tele_priv *priv, TeleEvent *ev)
 {
 	/* handle TELE_CMD_CLOSE ??? */
 
-	if ((th->wait_event == NULL) ||
-	    (th->wait_type != ev->type) ||
-	    (th->wait_sequence != ev->sequence)) {
+	if ((priv->wait_event == NULL) ||
+	    (priv->wait_type != ev->type) ||
+	    (priv->wait_sequence != ev->sequence)) {
 		
 		GGIDPRINT_MISC("display-tele: UNEXPECTED CMD EVENT "
 		            "(type=0x%08x seq=0x%08x)\n",
@@ -54,13 +54,13 @@ static void handle_telecmd_event(TeleHook *th, TeleEvent *ev)
 	GGIDPRINT_EVENTS("display-tele: GOT REPLY (type=0x%08lx "
 		      "seq=0x%08lx)\n", ev->type, ev->sequence);
 
-	memcpy(th->wait_event, ev, ev->size * sizeof(long));
+	memcpy(priv->wait_event, ev, ev->size * sizeof(long));
 }
 
 
 static int translate_to_ggi(gii_input *inp, gii_event *ev, TeleEvent *tv)
 {
-	TeleHook *th = (TeleHook *) inp->priv;
+	ggi_tele_priv *priv = (ggi_tele_priv *) inp->priv;
 	
 	if ((tv->type & TELE_EVENT_TYPE_MASK) != TELE_INP_BASE) {
 		GGIDPRINT_MISC("display-tele: unrecognised event from "
@@ -157,8 +157,8 @@ static int translate_to_ggi(gii_input *inp, gii_event *ev, TeleEvent *tv)
 
 			ev->expose.x = 0;
 			ev->expose.y = 0;
-			ev->expose.w = th->width;
-			ev->expose.h = th->height;
+			ev->expose.w = priv->width;
+			ev->expose.h = priv->height;
 
 			return 0;
 		}
@@ -175,7 +175,7 @@ static int translate_to_ggi(gii_input *inp, gii_event *ev, TeleEvent *tv)
 
 gii_event_mask GII_tele_poll(gii_input *inp, void *arg)
 {
-	TeleHook *th = (TeleHook *) inp->priv;
+	ggi_tele_priv *priv = (ggi_tele_priv *) inp->priv;
 
 	gii_event_mask evmask = 0;
 	gii_event ev;
@@ -186,13 +186,13 @@ gii_event_mask GII_tele_poll(gii_input *inp, void *arg)
 
 	GGIDPRINT_EVENTS("display-tele: poll event.\n");
 
-  	if (! th->connected) {
+  	if (! priv->connected) {
   		return 0;
   	}
 
-	if (tclient_poll(th->client)) {
+	if (tclient_poll(priv->client)) {
 		
-		err = tclient_read(th->client, &th_ev);
+		err = tclient_read(priv->client, &th_ev);
 
 		if (err == TELE_ERROR_SHUTDOWN) {
 			TELE_HANDLE_SHUTDOWN;
@@ -207,7 +207,7 @@ gii_event_mask GII_tele_poll(gii_input *inp, void *arg)
 			(int) th_ev.sequence);
 
 		if ((th_ev.type & TELE_EVENT_TYPE_MASK) == TELE_CMD_BASE) {
-			handle_telecmd_event(th, &th_ev);
+			handle_telecmd_event(priv, &th_ev);
 
 		} else if (translate_to_ggi(inp, &ev, &th_ev) == 0) {
 			evmask |= (1 << ev.any.type);
@@ -225,13 +225,13 @@ gii_event_mask GII_tele_poll(gii_input *inp, void *arg)
 int tele_receive_reply(ggi_visual *vis, TeleEvent *ev, 
 			   long type, long seq)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 
 	ev->size = 0;
 
-	th->wait_event = ev;
-	th->wait_type  = type;
-	th->wait_sequence = seq;
+	priv->wait_event = ev;
+	priv->wait_type  = type;
+	priv->wait_sequence = seq;
 
 	GGIDPRINT_EVENTS("display-tele: WAITING FOR (type=0x%08lx "
 	              "seq=0x%08lx)\n", type, seq);
@@ -241,7 +241,7 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 
 		tv.tv_sec = tv.tv_usec = 0;
 
-		GII_tele_poll(th->input, NULL);
+		GII_tele_poll(priv->input, NULL);
 
 		if (ev->size != 0) {
 			break;
@@ -253,7 +253,7 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 	GGIDPRINT_EVENTS("display-tele: WAIT OVER (type=0x%08lx "
 	              "seq=0x%08lx)\n", type, seq);
 
-	th->wait_event = NULL;
+	priv->wait_event = NULL;
 
 	return 0;
 }

@@ -55,54 +55,54 @@
 
 static void dowritefile(ggi_visual *vis)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 	char cmdbuf[1024];
 
-       	if (!(ff->flags & FILEFLAG_RAW)) {
+       	if (!(priv->flags & FILEFLAG_RAW)) {
 		_ggi_file_rewind(vis);
-		(* ff->writer)(vis);
+		(* priv->writer)(vis);
 	}
 
-	sprintf(cmdbuf,ff->flushcmd,
-		ff->flushcnt,ff->flushcnt,ff->flushcnt,
-		ff->flushcnt,ff->flushcnt,ff->flushcnt,
-		ff->flushcnt,ff->flushcnt,ff->flushcnt,
-		ff->flushcnt,ff->flushcnt,ff->flushcnt);
+	sprintf(cmdbuf,priv->flushcmd,
+		priv->flushcnt,priv->flushcnt,priv->flushcnt,
+		priv->flushcnt,priv->flushcnt,priv->flushcnt,
+		priv->flushcnt,priv->flushcnt,priv->flushcnt,
+		priv->flushcnt,priv->flushcnt,priv->flushcnt);
 	system(cmdbuf);
-	ff->flushcnt++;
+	priv->flushcnt++;
 }
 
 int GGI_file_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 	struct timeval now;
 
-	if (ff->flushcmd) { 
-		if ( ff->flushevery && (ff->flushtotal%ff->flushevery) == 0) {
+	if (priv->flushcmd) { 
+		if ( priv->flushevery && (priv->flushtotal%priv->flushevery) == 0) {
 			dowritefile(vis);
 		}
-		if (ff->flushstep.tv_sec || ff->flushstep.tv_usec) {
+		if (priv->flushstep.tv_sec || priv->flushstep.tv_usec) {
 			gettimeofday(&now,NULL);
-			if (   now.tv_sec >  ff->flushlast.tv_sec || 
-			     ( now.tv_sec == ff->flushlast.tv_sec &&
-			       now.tv_usec > ff->flushlast.tv_usec) ) {
-				ff->flushlast.tv_sec +=ff->flushstep.tv_sec;
-				ff->flushlast.tv_usec+=ff->flushstep.tv_usec;
-				if (ff->flushlast.tv_usec    >=1000000) {
-					ff->flushlast.tv_usec-=1000000;
-					ff->flushlast.tv_sec++;
+			if (   now.tv_sec >  priv->flushlast.tv_sec || 
+			     ( now.tv_sec == priv->flushlast.tv_sec &&
+			       now.tv_usec > priv->flushlast.tv_usec) ) {
+				priv->flushlast.tv_sec +=priv->flushstep.tv_sec;
+				priv->flushlast.tv_usec+=priv->flushstep.tv_usec;
+				if (priv->flushlast.tv_usec    >=1000000) {
+					priv->flushlast.tv_usec-=1000000;
+					priv->flushlast.tv_sec++;
 				}
 				dowritefile(vis);
 			}
 		}
 	}
-	ff->flushtotal++;
+	priv->flushtotal++;
 	return 0;
 }
 
 static int _ggi_rawstuff(ggi_visual *vis)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 
 	ggi_graphtype gt = LIBGGI_GT(vis);
 
@@ -111,21 +111,21 @@ static int _ggi_rawstuff(ggi_visual *vis)
 
 	/* Calculate stuff
 	 */
-	ff->offset_pal = 8+2+2+4+2+2;
+	priv->offset_pal = 8+2+2+4+2+2;
 
-	ff->offset_image = ff->offset_pal + ff->num_cols * 3;
-	ff->offset_image += ff->fb_stride-1;
-	ff->offset_image -= (ff->offset_image % ff->fb_stride);
+	priv->offset_image = priv->offset_pal + priv->num_cols * 3;
+	priv->offset_image += priv->fb_stride-1;
+	priv->offset_image -= (priv->offset_image % priv->fb_stride);
 
-	ff->file_size = ff->offset_image + ff->fb_size;
-	ff->file_size += ROUND_UP_SIZE-1;
-	ff->file_size -= (ff->file_size % ROUND_UP_SIZE);
+	priv->file_size = priv->offset_image + priv->fb_size;
+	priv->file_size += ROUND_UP_SIZE-1;
+	priv->file_size -= (priv->file_size % ROUND_UP_SIZE);
 
-	padding = ff->offset_image - ff->offset_pal - ff->num_cols*3;
+	padding = priv->offset_image - priv->offset_pal - priv->num_cols*3;
 	
 	GGIDPRINT("display-file: stride=0x%x padding=0x%x "
-		"offset_image=0x%x file_size=0x%x", ff->fb_stride, 
-		padding, ff->offset_image, ff->file_size);
+		"offset_image=0x%x file_size=0x%x", priv->fb_stride, 
+		padding, priv->offset_image, priv->file_size);
 		
 
 	/* Write initial file contents 
@@ -140,69 +140,69 @@ static int _ggi_rawstuff(ggi_visual *vis)
 	write_byte(vis, (gt & GT_SIZE_MASK)  >> GT_SIZE_SHIFT);
 	write_byte(vis, (gt & GT_DEPTH_MASK) >> GT_DEPTH_SHIFT);
 
-	write_word(vis, ff->fb_stride);		/* stride */
+	write_word(vis, priv->fb_stride);		/* stride */
 	write_word(vis, padding);		/* padsize */
 
-	write_zeros(vis, ff->num_cols * 3);	/* palette */
+	write_zeros(vis, priv->num_cols * 3);	/* palette */
 	write_zeros(vis, padding);		/* padding */
 
 	/* image */
-	write_zeros(vis, ff->file_size - ff->offset_image);
+	write_zeros(vis, priv->file_size - priv->offset_image);
 	write_flush(vis);
 
 
 	/* Map the file into memory
 	 */
-	ff->file_mmap = (uint8 *) mmap(0, ff->file_size, 
+	priv->file_mmap = (uint8 *) mmap(0, priv->file_size, 
 		PROT_READ | PROT_WRITE, MAP_SHARED, LIBGGI_FD(vis), 0);
 
-	GGIDPRINT("display-file: File mmap'd at 0x%x.\n", ff->file_mmap);
+	GGIDPRINT("display-file: File mmap'd at 0x%x.\n", priv->file_mmap);
 
-	if (ff->file_mmap == MAP_FAILED) {
+	if (priv->file_mmap == MAP_FAILED) {
 		perror("display-file: mmap failed");
 		close(LIBGGI_FD(vis));
 		return -1;
 	}
 
-	ff->fb_ptr = ff->file_mmap + ff->offset_image;
+	priv->fb_ptr = priv->file_mmap + priv->offset_image;
 
 	return 0;
 }
 
 static int _ggi_getmmap(ggi_visual *vis)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 
 	ggi_graphtype gt = LIBGGI_GT(vis);
 
 
-	ff->fb_stride = ((GT_SIZE(gt) * LIBGGI_VIRTX(vis)) + 7) / 8;
-	ff->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
+	priv->fb_stride = ((GT_SIZE(gt) * LIBGGI_VIRTX(vis)) + 7) / 8;
+	priv->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
 
 	if (GT_SCHEME(gt) == GT_PALETTE) {
-		ff->num_cols = 1 << GT_DEPTH(gt);
+		priv->num_cols = 1 << GT_DEPTH(gt);
 	} else {
-		ff->num_cols = 0;
+		priv->num_cols = 0;
 	}
 
 
 	/* create file */
 	
-	if (_ggi_file_create_file(vis, ff->filename) < 0) {
+	if (_ggi_file_create_file(vis, priv->filename) < 0) {
 		return -1;
 	}
 
 
 	/* map the file into memory */
 
-	if (ff->flags & FILEFLAG_RAW) {
+	if (priv->flags & FILEFLAG_RAW) {
 		if (_ggi_rawstuff(vis) < 0) {
 			return -1;
 		}
 	} else {
-		ff->fb_ptr = malloc(ff->fb_size);
+		priv->fb_ptr = malloc(priv->fb_size);
 
-		if (ff->fb_ptr == NULL) {
+		if (priv->fb_ptr == NULL) {
 			GGIDPRINT_MODE("display-file: Out of memory!");
 			return -1;
 		}
@@ -218,10 +218,10 @@ static int _ggi_getmmap(ggi_visual *vis)
 
 	LIBGGI_APPBUFS(vis)[0]->frame = 0;
 	LIBGGI_APPBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-	LIBGGI_APPBUFS(vis)[0]->read  = ff->fb_ptr;
-	LIBGGI_APPBUFS(vis)[0]->write = ff->fb_ptr;
+	LIBGGI_APPBUFS(vis)[0]->read  = priv->fb_ptr;
+	LIBGGI_APPBUFS(vis)[0]->write = priv->fb_ptr;
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = ff->fb_stride;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = priv->fb_stride;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	/* Set up palette */
@@ -230,7 +230,7 @@ static int _ggi_getmmap(ggi_visual *vis)
 		vis->palette = NULL;
 	}
 	if (GT_SCHEME(gt) == GT_PALETTE) {
-		vis->palette = _ggi_malloc(sizeof(ggi_color) * ff->num_cols);
+		vis->palette = _ggi_malloc(sizeof(ggi_color) * priv->num_cols);
 	}
 	
 	return 0;
@@ -319,7 +319,7 @@ static int _ggi_domode(ggi_visual *vis)
 
 int GGI_file_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 	int err;
 
 	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL) {
@@ -347,29 +347,29 @@ int GGI_file_setmode(ggi_visual *vis, ggi_mode *mode)
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 	GGIDPRINT("display-file: change indicated\n",err);
 
-	ff->flushtotal = 0;
-	gettimeofday(&ff->flushlast,NULL);
+	priv->flushtotal = 0;
+	gettimeofday(&priv->flushlast,NULL);
 	return 0;
 }
 
 int GGI_file_resetmode(ggi_visual *vis)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 
 	GGIDPRINT("display-file: GGIresetmode(%p)\n", vis);
 
-	if (ff->flags & FILEFLAG_RAW) {
-		munmap((void *)ff->file_mmap, ff->file_size);
+	if (priv->flags & FILEFLAG_RAW) {
+		munmap((void *)priv->file_mmap, priv->file_size);
 	} else {
 		/* This is where we write the non-raw file */
 
        		_ggi_file_rewind(vis);
-		(* ff->writer)(vis);
+		(* priv->writer)(vis);
 
-		free((void *)ff->fb_ptr);
+		free((void *)priv->fb_ptr);
 	}
 
-	ff->file_mmap = ff->fb_ptr = NULL;
+	priv->file_mmap = priv->fb_ptr = NULL;
 
 	_ggi_freedbs(vis);
 	_ggi_file_close_file(vis);
@@ -379,7 +379,7 @@ int GGI_file_resetmode(ggi_visual *vis)
 
 int GGI_file_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	/* FileHook *ff = FILE_PRIV(vis); */
+	/* ggi_file_priv *priv = FILE_PRIV(vis); */
 
 	int err = 0;
 
@@ -462,9 +462,9 @@ int GGI_file_setflags(ggi_visual *vis, ggi_flags flags)
 
 int GGI_file_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 
-	uint8 *file_pal = ff->file_mmap + ff->offset_pal;
+	uint8 *file_pal = priv->file_mmap + priv->offset_pal;
 
 
 	GGIDPRINT("display-file: setpalette.\n");
@@ -476,7 +476,7 @@ int GGI_file_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		start = 0;
 	}
 
-	if (colormap==NULL || (start+len) > ff->num_cols) {
+	if (colormap==NULL || (start+len) > priv->num_cols) {
 		return -1;
 	}
                         
@@ -486,7 +486,7 @@ int GGI_file_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 		vis->palette[start] = *colormap;
 		
-		if (ff->flags & FILEFLAG_RAW) {
+		if (priv->flags & FILEFLAG_RAW) {
 			*file_pal++ = colormap->r >> 8;
 			*file_pal++ = colormap->g >> 8;
 			*file_pal++ = colormap->b >> 8;

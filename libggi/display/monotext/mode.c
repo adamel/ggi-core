@@ -80,7 +80,7 @@ int GGI_monotext_getapi(ggi_visual *vis, int num, char *apiname, char *arguments
 
 static int do_dbstuff(ggi_visual *vis)
 {
-	MonotextHook *priv = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
 	priv->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
 	priv->fb_ptr  = malloc(priv->fb_size);
@@ -120,7 +120,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis, ggi_mode *mode)
 {
-	MonotextHook *priv = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 	char libname[256], libargs[256];
 	int err, id;
 
@@ -224,7 +224,7 @@ int GGI_monotext_setmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-static int calc_squish(MonotextHook *priv, ggi_mode *mode, 
+static int calc_squish(ggi_monotext_priv *priv, ggi_mode *mode, 
 		       int target_width, int target_height)
 {
 	int sq_x, sq_y;
@@ -264,7 +264,7 @@ static int calc_squish(MonotextHook *priv, ggi_mode *mode,
 
 int GGI_monotext_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	MonotextHook *priv = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 	int err = 0;
 
 	if ((vis == NULL) || (mode == NULL)) {
@@ -355,7 +355,7 @@ int GGI_monotext_setflags(ggi_visual *vis, ggi_flags flags)
 int
 GGI_monotext_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	MonotextHook *priv = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 	int err;
 
 	if ((err = _ggi_monotextFlush(vis)) < 0) {

@@ -48,10 +48,13 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
+extern int GGI_trueemu_resetmode(ggi_visual *vis);
+
+
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	TrueemuHook *priv;
+	ggi_trueemu_priv *priv;
 	gg_option options[NUM_OPTS];
 	char target[1024];
 	int err;
@@ -61,7 +64,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	memcpy(options, optlist, sizeof(options));
 
-	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
+	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(ggi_trueemu_priv));
 
 	if ((priv->flush_lock = ggLockCreate()) == NULL) {
 		free(priv);
@@ -188,7 +191,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	TrueemuHook *priv = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	GGIDPRINT("display-trueemu: GGIdlcleanup start.\n");
 

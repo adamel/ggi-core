@@ -40,7 +40,7 @@
 
 int GGI_tele_setpalvec(ggi_visual *vis, int start, int len, ggi_color *cols)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdSetPaletteData *c;
 	TeleEvent ev;
 
@@ -77,7 +77,7 @@ int GGI_tele_setpalvec(ggi_visual *vis, int start, int len, ggi_color *cols)
 			num = MAX_COLORS;
 		}
 
-		c = tclient_new_event(th->client, &ev, TELE_CMD_SETPALETTE,
+		c = tclient_new_event(priv->client, &ev, TELE_CMD_SETPALETTE,
 				sizeof(TeleCmdSetPaletteData) + num*4, 0);
 				
 		c->start = start;
@@ -90,7 +90,7 @@ int GGI_tele_setpalvec(ggi_visual *vis, int start, int len, ggi_color *cols)
 			cols++; start++; len--;
 		}
 
-		err = tclient_write(th->client, &ev);
+		err = tclient_write(priv->client, &ev);
 
 		if (err == TELE_ERROR_SHUTDOWN) {
 			TELE_HANDLE_SHUTDOWN;

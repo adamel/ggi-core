@@ -42,7 +42,7 @@ int GGI_sub_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 int GGI_sub_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	SubHook *subinfo=LIBGGI_PRIVATE(vis);
+	ggi_sub_priv *subinfo=LIBGGI_PRIVATE(vis);
 	subinfo->position.x=tm->visible.x;
 	subinfo->position.y=tm->visible.y;
 	subinfo->botright.x=tm->virt.x+tm->visible.x;
@@ -79,17 +79,18 @@ int GGI_sub_getmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 int GGI_sub_setflags(ggi_visual *vis,ggi_flags flags)
 {
-	SubHook *hook=LIBGGI_PRIVATE(vis);
-	if(ggiSetFlags(hook->parent, flags))
-		return -1;
-	
-	LIBGGI_FLAGS(vis)=flags;
+	ggi_sub_priv *priv=LIBGGI_PRIVATE(vis);
+
+	if (ggiSetFlags(priv->parent, flags)) return -1;
+
+	LIBGGI_FLAGS(vis) = flags;
+
 	return 0;	
 }
 
 int GGI_sub_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	SubHook *priv = LIBGGI_PRIVATE(vis);
+	ggi_sub_priv *priv = LIBGGI_PRIVATE(vis);
 	return _ggiInternFlush(priv->parent, x+priv->position.x, 
 				y+priv->position.y, w, h, tryflag);
 }

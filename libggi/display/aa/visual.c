@@ -43,7 +43,7 @@ void _GGI_aa_freedbs(ggi_visual *vis) {
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	struct AAhooks *priv;
+	ggi_aa_priv *priv;
 
 	_GGI_aa_freedbs(vis);
 
@@ -68,7 +68,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	struct AAhooks *priv;
+	ggi_aa_priv *priv;
 	void *lock;
 	int err;
 
@@ -78,7 +78,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_ENOMEM;
 	}
 
-	priv = _ggi_malloc(sizeof(struct AAhooks));
+	priv = _ggi_malloc(sizeof(ggi_aa_priv));
 	priv->aalock = lock;
 	priv->context = 0;
 	priv->lx = 0;

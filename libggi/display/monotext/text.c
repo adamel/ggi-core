@@ -35,16 +35,16 @@
 
 int GGI_monotext_putc(ggi_visual *vis, int x, int y, char c)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
 	int char_w, char_h;
 	int err;
 	
 	ggiGetCharSize(vis, &char_w, &char_h);
 
-	UPDATE_MOD(mt, x, y, char_w, char_h);
+	UPDATE_MOD(priv, x, y, char_w, char_h);
 	
-	if ((err = mt->mem_opdraw->putc(vis, x, y, c)) < 0) {
+	if ((err = priv->mem_opdraw->putc(vis, x, y, c)) < 0) {
 		return err;
 	}
 

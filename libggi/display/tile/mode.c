@@ -37,22 +37,22 @@
 
 int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
+	ggi_tile_priv *priv = LIBGGI_PRIVATE(vis);
 	int i, width, height;
 	int nx, ny, nw, nh;
 	ggi_visual_t currvis;
 
 #if 0
-	for(i = 0; i<tilehook->numvis; i++) {
-		currvis = tilehook->vislist[i];
-		width = tilehook->vis_sizes[i].x;
-		height = tilehook->vis_sizes[i].y;
+	for(i = 0; i<priv->numvis; i++) {
+		currvis = priv->vislist[i];
+		width = priv->vis_sizes[i].x;
+		height = priv->vis_sizes[i].y;
 		
 		ggiGetBox(vis, 
-			tilehook->vis_origins[i].x+vis->origin_x, 
-			tilehook->vis_origins[i].y+vis->origin_y,
-			width, height, tilehook->buf);
-		ggiPutBox(currvis, 0, 0, width, height, tilehook->buf);
+			priv->vis_origins[i].x+vis->origin_x, 
+			priv->vis_origins[i].y+vis->origin_y,
+			width, height, priv->buf);
+		ggiPutBox(currvis, 0, 0, width, height, priv->buf);
 
 #else
 
@@ -62,21 +62,21 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 	int rowadd, stride;
 	uint8 *buf;
 		
-	if(tilehook->use_db) {
+	if(priv->use_db) {
 		MANSYNC_ignore(vis);
 	}
                         
 	rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
-	stride = tilehook->d_frame->buffer.plb.stride;
+	stride = priv->d_frame->buffer.plb.stride;
 	
-	for(i = 0; i<tilehook->numvis; i++) {
-		currvis = tilehook->vislist[i];
-		width = tilehook->vis_sizes[i].x;
-		height = tilehook->vis_sizes[i].y - 1;
+	for(i = 0; i<priv->numvis; i++) {
+		currvis = priv->vislist[i];
+		width = priv->vis_sizes[i].x;
+		height = priv->vis_sizes[i].y - 1;
 
-		buf = (uint8*)tilehook->d_frame->read +
-				stride * (tilehook->vis_origins[i].y + vis->origin_y + height) +
-				rowadd * (tilehook->vis_origins[i].x + vis->origin_x);
+		buf = (uint8*)priv->d_frame->read +
+				stride * (priv->vis_origins[i].y + vis->origin_y + height) +
+				rowadd * (priv->vis_origins[i].x + vis->origin_x);
 
 		do {
 			ggiPutHLine(currvis, 0, height, width, buf);
@@ -84,10 +84,10 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 		} while(height--);
 #endif
 
-		nx = x - tilehook->vis_origins[i].x;
-		nw = w - tilehook->vis_origins[i].x;
-		ny = y - tilehook->vis_origins[i].y;
-		nh = h - tilehook->vis_origins[i].y;
+		nx = x - priv->vis_origins[i].x;
+		nw = w - priv->vis_origins[i].x;
+		ny = y - priv->vis_origins[i].y;
+		nh = h - priv->vis_origins[i].y;
 		if (nx < 0) nx = 0;
 		else if (nx > LIBGGI_X(currvis)) continue;
 		if (ny < 0) ny = 0;
@@ -98,7 +98,7 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 		_ggiInternFlush(currvis, nx, ny, nw, nh, tryflag);
 	}
 	
-	if(tilehook->use_db) {
+	if(priv->use_db) {
 		MANSYNC_cont(vis);
 	}
 
@@ -210,7 +210,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	struct TileHooks *tilehook;
+	ggi_tile_priv *priv;
 	/*int, currbuf, maxbuf=0;*/
 	ggi_visual_t currvis;
 	ggi_mode sugmode;
@@ -219,11 +219,11 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 	err = GGI_tile_checkmode(vis, tm);
 	if (err) return err;
 	
-	tilehook=LIBGGI_PRIVATE(vis);
+	priv=LIBGGI_PRIVATE(vis);
 
 	depth = GT_SIZE(tm->graphtype);
 
-	if (tilehook->use_db) {
+	if (priv->use_db) {
 		char *fbaddr;
 
 		MANSYNC_ignore(vis);
@@ -250,15 +250,15 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 		}
 	}
 	
-	for(i = 0; i<tilehook->numvis; i++) {
-		currvis = tilehook->vislist[i];
+	for(i = 0; i<priv->numvis; i++) {
+		currvis = priv->vislist[i];
 		sugmode = *tm;
-		sugmode.visible.x = tilehook->vis_sizes[i].x;
-		sugmode.visible.y = tilehook->vis_sizes[i].y;
+		sugmode.visible.x = priv->vis_sizes[i].x;
+		sugmode.visible.y = priv->vis_sizes[i].y;
 		sugmode.virt.x=sugmode.virt.y=GGI_AUTO;
 
 		/* Multiple buffering is handled by us in DB mode */
-		if(tilehook->use_db)
+		if(priv->use_db)
 			sugmode.frames = 1;
 
 		GGIDPRINT("Setting mode for visual #%d...\n", i);
@@ -288,38 +288,38 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 
 		GGIDPRINT("Success setting mode for visual #%d\n", i);
 
-		if(!tilehook->use_db) {
+		if(!priv->use_db) {
 			/* Adjust clipping rectangle for mode dimensions. */
 		
-			tilehook->vis_clipbr[i].x = tilehook->vis_origins[i].x + tilehook->vis_sizes[i].x;
-			if(tilehook->vis_clipbr[i].x > tm->virt.x)
-				tilehook->vis_clipbr[i].x = tm->virt.x;
+			priv->vis_clipbr[i].x = priv->vis_origins[i].x + priv->vis_sizes[i].x;
+			if(priv->vis_clipbr[i].x > tm->virt.x)
+				priv->vis_clipbr[i].x = tm->virt.x;
 
-			tilehook->vis_clipbr[i].y = tilehook->vis_origins[i].y + tilehook->vis_sizes[i].y;
-			if(tilehook->vis_clipbr[i].y > tm->virt.y)
-				tilehook->vis_clipbr[i].y = tm->virt.y;
+			priv->vis_clipbr[i].y = priv->vis_origins[i].y + priv->vis_sizes[i].y;
+			if(priv->vis_clipbr[i].y > tm->virt.y)
+				priv->vis_clipbr[i].y = tm->virt.y;
 		}
 
 #if 0
 		/* This is to determine the largest buffer size needed for copybox */
-		currbuf = tilehook->vis_sizes[i].x * tilehook->vis_sizes[i].y;
+		currbuf = priv->vis_sizes[i].x * priv->vis_sizes[i].y;
 		if(currbuf > maxbuf) maxbuf=currbuf;
 	}
 
-	if (tilehook->buf) {
-		free(tilehook->buf);
-		tilehook->buf=NULL;
+	if (priv->buf) {
+		free(priv->buf);
+		priv->buf=NULL;
 	}
 	
-	tilehook->buf = malloc(maxbuf*depth/8);
-	if (!tilehook->buf) {
+	priv->buf = malloc(maxbuf*depth/8);
+	if (!priv->buf) {
 		fprintf(stderr, "display-tile: Out of memory for copybox buffer\n");
 		return GGI_ENOMEM;
 #endif
 	}
 
 	/* Assume first visual's pixelformat properties */
-	memcpy(LIBGGI_PIXFMT(vis), LIBGGI_PIXFMT(tilehook->vislist[0]), 
+	memcpy(LIBGGI_PIXFMT(vis), LIBGGI_PIXFMT(priv->vislist[0]), 
 		sizeof(ggi_pixelformat));
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
@@ -327,11 +327,11 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 	if(_GGIdomode(vis))
 		return -1;
 
-	if(tilehook->use_db) {
+	if(priv->use_db) {
 		for(i = 0; i<tm->frames; i++)
 			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
-		tilehook->d_frame = LIBGGI_APPBUFS(vis)[0];
+		priv->d_frame = LIBGGI_APPBUFS(vis)[0];
 
 		MANSYNC_cont(vis);
 	}
@@ -344,7 +344,7 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
-	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
+	ggi_tile_priv *priv = LIBGGI_PRIVATE(vis);
 	ggi_mode sugmode;
 	int err, i;
 
@@ -352,18 +352,18 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 	if (tm->virt.x==GGI_AUTO) {
 		int x;
 		tm->virt.x=0;
-		for (i = 0; i<tilehook->numvis; i++) {
-			x = tilehook->vis_origins[i].x
-				+ tilehook->vis_sizes[i].x;
+		for (i = 0; i<priv->numvis; i++) {
+			x = priv->vis_origins[i].x
+				+ priv->vis_sizes[i].x;
 			if (x > tm->virt.x) tm->virt.x = x;
 		}
 	}
 	if (tm->virt.y==GGI_AUTO) {
 		int y;
 		tm->virt.y=0;
-		for(i = 0; i<tilehook->numvis; i++) {
-			y = tilehook->vis_origins[i].y
-				+ tilehook->vis_sizes[i].y;
+		for(i = 0; i<priv->numvis; i++) {
+			y = priv->vis_origins[i].y
+				+ priv->vis_sizes[i].y;
 			if (y > tm->virt.y) tm->virt.y = y;
 		}
 	}
@@ -377,19 +377,19 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 	if(tm->frames==GGI_AUTO)
 		tm->frames = 1;
 
-	for(i = 0; i < tilehook->numvis; i++) {
+	for(i = 0; i < priv->numvis; i++) {
 		/* Note that we don't use ggiCheckMode() since we don't want 
 		   GGI_AUTO to be substituted by GGI_DEFMODE values */
 		   
-		sugmode.frames = tilehook->use_db ? 1 : tm->frames;
-		sugmode.visible.x=tilehook->vis_sizes[i].x;
-		sugmode.visible.y=tilehook->vis_sizes[i].y;
+		sugmode.frames = priv->use_db ? 1 : tm->frames;
+		sugmode.visible.x=priv->vis_sizes[i].x;
+		sugmode.visible.y=priv->vis_sizes[i].y;
 		sugmode.virt.x=sugmode.virt.y=GGI_AUTO;
 		sugmode.size.x=sugmode.size.y=GGI_AUTO;
 		sugmode.graphtype=tm->graphtype;
 		sugmode.dpp=tm->dpp;
 
-		err = ggiCheckMode(tilehook->vislist[i], &sugmode);
+		err = ggiCheckMode(priv->vislist[i], &sugmode);
 		if (err) {
 			/* Forget searching all visuals for the source of
 			   error, it's way too complicated. Just say fail
@@ -425,16 +425,16 @@ int GGI_tile_getmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 int GGI_tile_setflags(ggi_visual *vis,ggi_flags flags)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 
 	LIBGGI_FLAGS(vis) = flags;
 
-	if (tilehook->use_db) {
+	if (priv->use_db) {
 		MANSYNC_SETFLAGS(vis, flags);
 	} else {
 		int i;
-		for (i = 0; i<tilehook->numvis; i++) {
-			ggiSetFlags(tilehook->vislist[i], flags);
+		for (i = 0; i<priv->numvis; i++) {
+			ggiSetFlags(priv->vislist[i], flags);
 		}
 	}	
 

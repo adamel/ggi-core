@@ -34,24 +34,22 @@
 
 int GGI_palemu_setreadframe(ggi_visual *vis, int num)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 	
-	return ph->mem_opdraw->setreadframe(vis, num);
+	return priv->mem_opdraw->setreadframe(vis, num);
 }
 
 int GGI_palemu_setwriteframe(ggi_visual *vis, int num)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 	/* !!! probably some stuff needed WRT the dirty region */
 
-	return ph->mem_opdraw->setwriteframe(vis, num);
+	return priv->mem_opdraw->setwriteframe(vis, num);
 }
 
 int GGI_palemu_setdisplayframe(ggi_visual *vis, int num)
 {
-	/* PalemuHook *ph = PALEMU_PRIV(vis); */
-
         ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
         if (db == NULL) {

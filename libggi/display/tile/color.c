@@ -39,10 +39,10 @@ int GGI_tile_unmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 
 int GGI_tile_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	ggi_tile_priv *priv = TILE_PRIV(vis);
 	int i;
-	for(i = 0; i<tilehook->numvis; i++)
-		if(ggiSetPalette(tilehook->vislist[i], start, len, colormap))
+	for(i = 0; i<priv->numvis; i++)
+		if(ggiSetPalette(priv->vislist[i], start, len, colormap))
 			return -1;
 
 	return 0;

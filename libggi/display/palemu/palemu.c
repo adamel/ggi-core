@@ -41,33 +41,33 @@
  **************************************************/
 
 
-static void blitter_1(PalemuHook *ph, void *dest, void *src, int w)
+static void blitter_1(ggi_palemu_priv *priv, void *dest, void *src, int w)
 {
 	uint8 *s = (uint8 *) src;
 	uint8 *d = (uint8 *) dest;
 
 	for (; w > 0; w--) {
-		*d++ = ph->lookup[*s++];
+		*d++ = priv->lookup[*s++];
 	}
 }
 
-static void blitter_2(PalemuHook *ph, void *dest, void *src, int w)
+static void blitter_2(ggi_palemu_priv *priv, void *dest, void *src, int w)
 {
 	uint8  *s = (uint8  *) src;
 	uint16 *d = (uint16 *) dest;
 
 	for (; w > 0; w--) {
-		*d++ = ph->lookup[*s++];
+		*d++ = priv->lookup[*s++];
 	}
 }
 
-static void blitter_3(PalemuHook *ph, void *dest, void *src, int w)
+static void blitter_3(ggi_palemu_priv *priv, void *dest, void *src, int w)
 {
 	uint8 *s = (uint8 *) src;
 	uint8 *d = (uint8 *) dest;
 
 	for (; w > 0; w--) {
-		ggi_pixel pix = ph->lookup[*s++];
+		ggi_pixel pix = priv->lookup[*s++];
 
 		*d++ = pix; pix >>= 8;
 		*d++ = pix; pix >>= 8;
@@ -75,13 +75,13 @@ static void blitter_3(PalemuHook *ph, void *dest, void *src, int w)
 	}
 }
 
-static void blitter_4(PalemuHook *ph, void *dest, void *src, int w)
+static void blitter_4(ggi_palemu_priv *priv, void *dest, void *src, int w)
 {
 	uint8  *s = (uint8  *) src;
 	uint32 *d = (uint32 *) dest;
 
 	for (; w > 0; w--) {
-		*d++ = ph->lookup[*s++];
+		*d++ = priv->lookup[*s++];
 	}
 }
 
@@ -103,11 +103,11 @@ static uint8 dest_buf[8192];
 		
 int _ggi_palemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 	int old_r_frame = vis->r_frame_num;
 
-	ph->mem_opdraw->setreadframe(vis, vis->d_frame_num);
+	priv->mem_opdraw->setreadframe(vis, vis->d_frame_num);
 
 	
 	/* do transfer */
@@ -116,30 +116,30 @@ int _ggi_palemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 
 		ggiGetHLine(vis, x, y, w, src_buf);
 			
-		(* ph->do_blit)(ph, dest_buf, src_buf, w);
+		(* priv->do_blit)(priv, dest_buf, src_buf, w);
 
-		ggiPutHLine(ph->parent, x, y, w, dest_buf);
+		ggiPutHLine(priv->parent, x, y, w, dest_buf);
 	}
 
-	ph->mem_opdraw->setreadframe(vis, old_r_frame);
+	priv->mem_opdraw->setreadframe(vis, old_r_frame);
 
 	return 0;
 }
 
 int _ggi_palemu_Flush(ggi_visual *vis)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
-	int sx = ph->dirty_tl.x; int sy = ph->dirty_tl.y;
-	int ex = ph->dirty_br.x; int ey = ph->dirty_br.y;
+	int sx = priv->dirty_tl.x; int sy = priv->dirty_tl.y;
+	int ex = priv->dirty_br.x; int ey = priv->dirty_br.y;
 
 
 	/* clear the `dirty region' */
 
-	ph->dirty_tl.x = LIBGGI_VIRTX(vis);
-	ph->dirty_tl.y = LIBGGI_VIRTY(vis);
-	ph->dirty_br.x = 0;
-	ph->dirty_br.y = 0;
+	priv->dirty_tl.x = LIBGGI_VIRTX(vis);
+	priv->dirty_tl.y = LIBGGI_VIRTY(vis);
+	priv->dirty_br.x = 0;
+	priv->dirty_br.y = 0;
 
 
 	/* When write_frame != display_frame, then there is no need to
@@ -157,7 +157,7 @@ int _ggi_palemu_Flush(ggi_visual *vis)
 
 int _ggi_palemu_Open(ggi_visual *vis)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 
 	GGIDPRINT("display-palemu: Open %dx%d#%dx%d\n", LIBGGI_X(vis), 
@@ -166,67 +166,67 @@ int _ggi_palemu_Open(ggi_visual *vis)
 
 	/* set the parent mode */
 	
-	if (ggiSetMode(ph->parent, &ph->mode) < 0) {
+	if (ggiSetMode(priv->parent, &priv->mode) < 0) {
 
 		GGIDPRINT("display-palemu: Couldn't set parent mode.\n");
 		return -1;
 	}
 
 	GGIDPRINT("display-palemu: parent is %d/%d\n",
-		GT_DEPTH(ph->mode.graphtype), 
-		GT_SIZE(ph->mode.graphtype));
+		GT_DEPTH(priv->mode.graphtype), 
+		GT_SIZE(priv->mode.graphtype));
 	
 
 	/* setup tables and choose blitter function */
 
-	switch ((GT_SIZE(ph->mode.graphtype) + 7) / 8) {
+	switch ((GT_SIZE(priv->mode.graphtype) + 7) / 8) {
 
-	case 1: ph->do_blit = &blitter_1;
+	case 1: priv->do_blit = &blitter_1;
 		break;
 		
-	case 2: ph->do_blit = &blitter_2;
+	case 2: priv->do_blit = &blitter_2;
 		break;
 		
-	case 3: ph->do_blit = &blitter_3;
+	case 3: priv->do_blit = &blitter_3;
 		break;
 		
-	case 4: ph->do_blit = &blitter_4;
+	case 4: priv->do_blit = &blitter_4;
 		break;
 		
 	default:
 		GGIDPRINT("Unsupported pixel size '%d'.\n",
-			GT_SIZE(ph->mode.graphtype));
+			GT_SIZE(priv->mode.graphtype));
 		return -1;
 	}
 
 
-	ph->palette = _ggi_malloc(256 * sizeof(ggi_color));
-	ph->lookup  = _ggi_malloc(256 * sizeof(ggi_pixel));
+	priv->palette = _ggi_malloc(256 * sizeof(ggi_color));
+	priv->lookup  = _ggi_malloc(256 * sizeof(ggi_pixel));
 
-	ph->red_gamma = ph->green_gamma = ph->blue_gamma = 1.0;
+	priv->red_gamma = priv->green_gamma = priv->blue_gamma = 1.0;
 
 	
 	/* clear the 'dirty region' */
 
-	ph->dirty_tl.x = LIBGGI_VIRTX(vis);
-	ph->dirty_tl.y = LIBGGI_VIRTY(vis);
-	ph->dirty_br.x = 0;
-	ph->dirty_br.y = 0;
+	priv->dirty_tl.x = LIBGGI_VIRTX(vis);
+	priv->dirty_tl.y = LIBGGI_VIRTY(vis);
+	priv->dirty_br.x = 0;
+	priv->dirty_br.y = 0;
 
 	return 0;
 }
 
 int _ggi_palemu_Close(ggi_visual *vis)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
-	if (ph->palette != NULL) {
-		free(ph->palette);
-		ph->palette = NULL;
+	if (priv->palette != NULL) {
+		free(priv->palette);
+		priv->palette = NULL;
 	}
-	if (ph->lookup != NULL) {
-		free(ph->lookup);
-		ph->lookup = NULL;
+	if (priv->lookup != NULL) {
+		free(priv->lookup);
+		priv->lookup = NULL;
 	}
 
 	return 0;

@@ -47,13 +47,13 @@ int GGI_tele_drawpixel(ggi_visual *vis, int x, int y)
 
 int GGI_tele_drawbox_nc(ggi_visual *vis, int x, int y, int w, int h)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdDrawBoxData *p;
 	TeleEvent ev;
 
 	int err;
 
-	p = tclient_new_event(th->client, &ev, TELE_CMD_DRAWBOX,
+	p = tclient_new_event(priv->client, &ev, TELE_CMD_DRAWBOX,
 			      sizeof(TeleCmdDrawBoxData), 0);
 	p->x = x;
 	p->y = y;
@@ -61,7 +61,7 @@ int GGI_tele_drawbox_nc(ggi_visual *vis, int x, int y, int w, int h)
 	p->height = h;
 	p->pixel  = LIBGGI_GC_FGCOLOR(vis);
 	
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;
@@ -72,7 +72,7 @@ int GGI_tele_drawbox_nc(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_tele_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdDrawBoxData *p;
 	TeleEvent ev;
 
@@ -99,7 +99,7 @@ int GGI_tele_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 		return -1;
 	}
 
-	p = tclient_new_event(th->client, &ev, TELE_CMD_DRAWBOX,
+	p = tclient_new_event(priv->client, &ev, TELE_CMD_DRAWBOX,
 			      sizeof(TeleCmdDrawBoxData), 0);
 	p->x = x;
 	p->y = y;
@@ -107,7 +107,7 @@ int GGI_tele_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	p->height = h;
 	p->pixel  = LIBGGI_GC_FGCOLOR(vis);
 	
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;
@@ -118,7 +118,7 @@ int GGI_tele_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_tele_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdCopyBoxData *p;
 	TeleEvent ev;
 
@@ -155,7 +155,7 @@ int GGI_tele_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny
 		return -1;
 	}
 
-	p = tclient_new_event(th->client, &ev, TELE_CMD_COPYBOX,
+	p = tclient_new_event(priv->client, &ev, TELE_CMD_COPYBOX,
 			      sizeof(TeleCmdCopyBoxData), 0);
 	p->sx = x;
 	p->sy = y;
@@ -164,7 +164,7 @@ int GGI_tele_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny
 	p->dx = nx;
 	p->dy = ny;
 	
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;

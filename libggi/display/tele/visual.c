@@ -38,11 +38,11 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
-	TeleHook *priv;
+	ggi_tele_priv *priv;
 	int err;
 	
 	/* initialize */
-	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(TeleHook));
+	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(ggi_tele_priv));
 
 	priv->client = _ggi_malloc(sizeof(TeleClient));
 	priv->connected = 0;
@@ -111,7 +111,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	TeleHook *priv = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 
 	if (priv->mode_up) {
 		GGI_tele_resetmode(vis);
@@ -136,7 +136,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 int GGI_tele_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	TeleHook *priv = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleEvent ev;
 
 	int err;

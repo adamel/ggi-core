@@ -220,13 +220,12 @@ static int _ggi_clip2d(
 
 int GGI_tile_drawline(ggi_visual *vis, int _x, int _y, int _xe, int _ye)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
-#define cliptl	(tilehook->vis_origins[i])
-#define clipbr	(tilehook->vis_clipbr[i])
-
+	ggi_tile_priv *priv = TILE_PRIV(vis);
+#define cliptl	(priv->vis_origins[i])
+#define clipbr	(priv->vis_clipbr[i])
 	int i, x, y, xe, ye;
 
-	for(i=0; i<tilehook->numvis; i++) {
+	for(i=0; i<priv->numvis; i++) {
 		x = _x;
 		y = _y;
 		xe = _xe;
@@ -235,7 +234,7 @@ int GGI_tile_drawline(ggi_visual *vis, int _x, int _y, int _xe, int _ye)
 		if(_ggi_clip2d(cliptl, clipbr, &x, &y, &xe, &ye))
 		{
 			/* Clipped */
-			ggiDrawLine(tilehook->vislist[i], 
+			ggiDrawLine(priv->vislist[i], 
 				x - cliptl.x, y - cliptl.y, 
 				xe - cliptl.x, ye - cliptl.y);
 		}

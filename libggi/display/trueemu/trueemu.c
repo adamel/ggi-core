@@ -280,44 +280,44 @@ static void load_121_palette(ggi_color *colormap)
 
 static void setup_palette(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	ggi_color colormap[256];
 
 	
-	if (GT_SCHEME(th->mode.graphtype) != GT_PALETTE) {
+	if (GT_SCHEME(priv->mode.graphtype) != GT_PALETTE) {
 		return;
 	}
 	
-	switch (GT_DEPTH(th->mode.graphtype))
+	switch (GT_DEPTH(priv->mode.graphtype))
 	{
 		case 8:
 		{
-			if (th->flags & TRUEEMU_F_PASTEL) {
+			if (priv->flags & TRUEEMU_F_PASTEL) {
 				load_pastel_palette(colormap);
 
-			} else if (th->flags & TRUEEMU_F_CUBE) {
+			} else if (priv->flags & TRUEEMU_F_CUBE) {
 				load_cube_palette(colormap);
 
 			} else {
 				load_332_palette(colormap);
 			}
 
-			ggiSetPalette(th->parent, 0, 256, colormap);
-			ggiFlush(th->parent);
+			ggiSetPalette(priv->parent, 0, 256, colormap);
+			ggiFlush(priv->parent);
 			return;
 		}
 
 		case 4:
 		{
-			if (th->flags & TRUEEMU_F_PASTEL) {
+			if (priv->flags & TRUEEMU_F_PASTEL) {
 				load_col16_palette(colormap);
 			} else {
 				load_121_palette(colormap);
 			}
 
-			ggiSetPalette(th->parent, 0, 16, colormap);
-			ggiFlush(th->parent);
+			ggiSetPalette(priv->parent, 0, 16, colormap);
+			ggiFlush(priv->parent);
 			return;
 		}
 	}
@@ -411,7 +411,7 @@ static int lookup_pastel(int r, int g, int b)
 }
 
 
-static void calc_hi16_dither(TrueemuHook *th, int shift)
+static void calc_hi16_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int i, n;
 
@@ -424,10 +424,10 @@ static void calc_hi16_dither(TrueemuHook *th, int shift)
 	
 	/* allocate lookup tables */
 		
-	if (th->R == NULL) {
-		th->R = _ggi_malloc(256 * 4 * 2);
-		th->G = _ggi_malloc(256 * 4 * 2);
-		th->B = _ggi_malloc(256 * 4 * 2);
+	if (priv->R == NULL) {
+		priv->R = _ggi_malloc(256 * 4 * 2);
+		priv->G = _ggi_malloc(256 * 4 * 2);
+		priv->B = _ggi_malloc(256 * 4 * 2);
 	}
 
 
@@ -442,14 +442,14 @@ static void calc_hi16_dither(TrueemuHook *th, int shift)
 		hg = (hg < 0) ? 0 : (hg >> shift);
 		hb = (hb < 0) ? 0 : (hb >> shift);
 
-		th->R[i][n] = (hr << 11);
-		th->G[i][n] = (hg << 5);
-		th->B[i][n] = (hb);
+		priv->R[i][n] = (hr << 11);
+		priv->G[i][n] = (hg << 5);
+		priv->B[i][n] = (hb);
 	}
 }
 
 
-static void calc_hi15_dither(TrueemuHook *th, int shift)
+static void calc_hi15_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int i, n;
 
@@ -459,10 +459,10 @@ static void calc_hi15_dither(TrueemuHook *th, int shift)
 	
 	/* allocate lookup tables */
 		
-	if (th->R == NULL) {
-		th->R = _ggi_malloc(256 * 4 * 2);
-		th->G = _ggi_malloc(256 * 4 * 2);
-		th->B = _ggi_malloc(256 * 4 * 2);
+	if (priv->R == NULL) {
+		priv->R = _ggi_malloc(256 * 4 * 2);
+		priv->G = _ggi_malloc(256 * 4 * 2);
+		priv->B = _ggi_malloc(256 * 4 * 2);
 	}
 
 
@@ -473,14 +473,14 @@ static void calc_hi15_dither(TrueemuHook *th, int shift)
 
 		h = (h < 0) ? 0 : (h >> shift);
 
-		th->R[i][n] = (h << 10);
-		th->G[i][n] = (h << 5);
-		th->B[i][n] = (h << 0);
+		priv->R[i][n] = (h << 10);
+		priv->G[i][n] = (h << 5);
+		priv->B[i][n] = (h << 0);
 	}
 }
 
 
-static void calc_332_dither(TrueemuHook *th, int shift)
+static void calc_332_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int r, g, b, n;
 
@@ -492,8 +492,8 @@ static void calc_332_dither(TrueemuHook *th, int shift)
 	
 	/* allocate lookup table */
 		
-	if (th->T == NULL) {
-		th->T = _ggi_malloc(32768 * 4);
+	if (priv->T == NULL) {
+		priv->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -507,13 +507,13 @@ static void calc_332_dither(TrueemuHook *th, int shift)
 		int cg = (((g * G_bands) >> 5) + n) >> shift;
 		int cb = (((b * B_bands) >> 5) + n) >> shift;
 
-		th->T[(r << 10) | (g << 5) | b][n] =
+		priv->T[(r << 10) | (g << 5) | b][n] =
 			(cr << 5) | (cg << 2) | cb;
 	}
 }
 
 
-static void calc_cube_dither(TrueemuHook *th, int shift)
+static void calc_cube_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int r, g, b, n;
 
@@ -523,8 +523,8 @@ static void calc_cube_dither(TrueemuHook *th, int shift)
 	
 	/* allocate lookup table */
 		
-	if (th->T == NULL) {
-		th->T = _ggi_malloc(32768 * 4);
+	if (priv->T == NULL) {
+		priv->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -538,13 +538,13 @@ static void calc_cube_dither(TrueemuHook *th, int shift)
 		int cg = (((g * bands) >> 5) + n) >> shift;
 		int cb = (((b * bands) >> 5) + n) >> shift;
 
-		th->T[(r << 10) | (g << 5) | b][n] =
+		priv->T[(r << 10) | (g << 5) | b][n] =
 			(cr * CUBE_LEVELS + cg) * CUBE_LEVELS + cb;
 	}
 }
 
 
-static void calc_pastel_dither(TrueemuHook *th, int shift)
+static void calc_pastel_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int r, g, b, n;
 
@@ -556,8 +556,8 @@ static void calc_pastel_dither(TrueemuHook *th, int shift)
 
 	/* allocate lookup table */
 		
-	if (th->T == NULL) {
-		th->T = _ggi_malloc(32768 * 4);
+	if (priv->T == NULL) {
+		priv->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -578,14 +578,14 @@ static void calc_pastel_dither(TrueemuHook *th, int shift)
 
 			int pl = (((max * bands) >> 5) + n) >> shift;
 
-			th->T[index][n] = (pl == 0) ? 0 : 
+			priv->T[index][n] = (pl == 0) ? 0 : 
 				1 + (pastel * PASTEL_LEVELS) + (pl - 1);
 		}
 	}
 }
 
 
-static void calc_col16_dither(TrueemuHook *th, int shift)
+static void calc_col16_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int r, g, b, n;
 
@@ -599,8 +599,8 @@ static void calc_col16_dither(TrueemuHook *th, int shift)
 
 	/* allocate lookup table */
 		
-	if (th->T == NULL) {
-		th->T = _ggi_malloc(32768 * 4);
+	if (priv->T == NULL) {
+		priv->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -618,7 +618,7 @@ static void calc_col16_dither(TrueemuHook *th, int shift)
 		int pl;
 
 		if (max == 0) {
-			th->T[index][n] = 0;
+			priv->T[index][n] = 0;
 			continue;
 		}
 
@@ -633,7 +633,7 @@ static void calc_col16_dither(TrueemuHook *th, int shift)
 
 			pl = (((max * green_bands) >> 5) + n) >> shift;
 					
-			th->T[index][n] = col16_greens[pl];
+			priv->T[index][n] = col16_greens[pl];
 			continue;
 		}
 
@@ -645,7 +645,7 @@ static void calc_col16_dither(TrueemuHook *th, int shift)
 
 			pl = (((max * brown_bands) >> 5) + n) >> shift;
 					
-			th->T[index][n] = col16_browns[pl];
+			priv->T[index][n] = col16_browns[pl];
 			continue;
 		}
 		
@@ -658,7 +658,7 @@ static void calc_col16_dither(TrueemuHook *th, int shift)
 
 			pl = (((max * grey_bands) >> 5) + n) >> shift;
 					
-			th->T[index][n] = col16_greys[pl];
+			priv->T[index][n] = col16_greys[pl];
 			continue;
 		}
 		
@@ -669,12 +669,12 @@ static void calc_col16_dither(TrueemuHook *th, int shift)
 		cg = (((g * cube_bands) >> 5) + n) >> shift;
 		cb = (((b * cube_bands) >> 5) + n) >> shift;
 
-		th->T[index][n] = ((cr*2) + cg)*2 + cb;
+		priv->T[index][n] = ((cr*2) + cg)*2 + cb;
 	}
 }
 
 
-static void calc_121_dither(TrueemuHook *th, int shift)
+static void calc_121_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int r, g, b, n;
 
@@ -686,8 +686,8 @@ static void calc_121_dither(TrueemuHook *th, int shift)
 	
 	/* allocate lookup table */
 		
-	if (th->T == NULL) {
-		th->T = _ggi_malloc(32768 * 4);
+	if (priv->T == NULL) {
+		priv->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -701,13 +701,13 @@ static void calc_121_dither(TrueemuHook *th, int shift)
 		int cg = (((g * G_bands) >> 5) + n) >> shift;
 		int cb = (((b * B_bands) >> 5) + n) >> shift;
 
-		th->T[(r << 10) | (g << 5) | b][n] =
+		priv->T[(r << 10) | (g << 5) | b][n] =
 			(cr << 3) | (cg << 1) | cb;
 	}
 }
 
 #if 0
-static void calc_bw_dither(TrueemuHook *th, int shift)
+static void calc_bw_dither(ggi_trueemu_priv *priv, int shift)
 {
 	int r, g, b, n;
 
@@ -717,8 +717,8 @@ static void calc_bw_dither(TrueemuHook *th, int shift)
 	
 	/* allocate lookup table */
 		
-	if (th->T == NULL) {
-		th->T = _ggi_malloc(32768 * 4);
+	if (priv->T == NULL) {
+		priv->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -731,14 +731,14 @@ static void calc_bw_dither(TrueemuHook *th, int shift)
 		int max = MAX(r, MAX(g, b));
 		int lev = (((max * bands) >> 5) + n) >> shift;
 
-		th->T[(r << 10) | (g << 5) | b][n] = lev;
+		priv->T[(r << 10) | (g << 5) | b][n] = lev;
 	}
 }
 #endif
 
 static void setup_dithering(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	TrueemuBlits *B;
 
 	int shift=0;
@@ -750,92 +750,92 @@ static void setup_dithering(ggi_visual *vis)
 		B = &_ggi_trueemu_blit24_table;
 	}
 
-	if (th->flags & TRUEEMU_F_DITHER_2) {
+	if (priv->flags & TRUEEMU_F_DITHER_2) {
 		shift=1;
-	} else if (th->flags & TRUEEMU_F_DITHER_4) {
+	} else if (priv->flags & TRUEEMU_F_DITHER_4) {
 		shift=2;
 	}
 
-	switch (GT_SIZE(th->mode.graphtype)) {
+	switch (GT_SIZE(priv->mode.graphtype)) {
 
 		case 32:
-			th->blitter_even = B->blitter_b32_d0;
-			th->blitter_odd  = B->blitter_b32_d0;
+			priv->blitter_even = B->blitter_b32_d0;
+			priv->blitter_odd  = B->blitter_b32_d0;
 			return;
 
 		case 24:
-			th->blitter_even = B->blitter_b24_d0;
-			th->blitter_odd  = B->blitter_b24_d0;
+			priv->blitter_even = B->blitter_b24_d0;
+			priv->blitter_odd  = B->blitter_b24_d0;
 			return;
 
 		case 16:
 			if (shift == 1) {
-				th->blitter_even = B->blitter_b16_d2_ev;
-				th->blitter_odd  = B->blitter_b16_d2_od;
+				priv->blitter_even = B->blitter_b16_d2_ev;
+				priv->blitter_odd  = B->blitter_b16_d2_od;
 				
 			} else if (shift == 2) {
-				th->blitter_even = B->blitter_b16_d4_ev;
-				th->blitter_odd  = B->blitter_b16_d4_od;
+				priv->blitter_even = B->blitter_b16_d4_ev;
+				priv->blitter_odd  = B->blitter_b16_d4_od;
 				
 			} else {
-				th->blitter_even = B->blitter_b16_d0;
-				th->blitter_odd  = B->blitter_b16_d0;
+				priv->blitter_even = B->blitter_b16_d0;
+				priv->blitter_odd  = B->blitter_b16_d0;
 			}
 
-			if (GT_DEPTH(th->mode.graphtype) == 15) {
-				calc_hi15_dither(th, shift);
+			if (GT_DEPTH(priv->mode.graphtype) == 15) {
+				calc_hi15_dither(priv, shift);
 			} else {
-				calc_hi16_dither(th, shift);
+				calc_hi16_dither(priv, shift);
 			}
 			return;
 
 		case 8:
 			if (shift == 1) {
-				th->blitter_even = B->blitter_b8_d2_ev;
-				th->blitter_odd  = B->blitter_b8_d2_od;
+				priv->blitter_even = B->blitter_b8_d2_ev;
+				priv->blitter_odd  = B->blitter_b8_d2_od;
 
 			} else if (shift == 2) {
-				th->blitter_even = B->blitter_b8_d4_ev;
-				th->blitter_odd  = B->blitter_b8_d4_od;
+				priv->blitter_even = B->blitter_b8_d4_ev;
+				priv->blitter_odd  = B->blitter_b8_d4_od;
 
 			} else {
-				th->blitter_even = B->blitter_b8_d0;
-				th->blitter_odd  = B->blitter_b8_d0;
+				priv->blitter_even = B->blitter_b8_d0;
+				priv->blitter_odd  = B->blitter_b8_d0;
 			}
 
 			/* !!! assumes palette */
 
-			if (th->flags & TRUEEMU_F_PASTEL) {
-				calc_pastel_dither(th, shift);
+			if (priv->flags & TRUEEMU_F_PASTEL) {
+				calc_pastel_dither(priv, shift);
 
-			} else if (th->flags & TRUEEMU_F_CUBE) {
-				calc_cube_dither(th, shift);
+			} else if (priv->flags & TRUEEMU_F_CUBE) {
+				calc_cube_dither(priv, shift);
 
 			} else {
-				calc_332_dither(th, shift);
+				calc_332_dither(priv, shift);
 			}
 			return;
 
 		case 4:
 			if (shift == 1) {
-				th->blitter_even = B->blitter_b4_d2_ev;
-				th->blitter_odd  = B->blitter_b4_d2_od;
+				priv->blitter_even = B->blitter_b4_d2_ev;
+				priv->blitter_odd  = B->blitter_b4_d2_od;
 
 			} else if (shift == 2) {
-				th->blitter_even = B->blitter_b4_d4_ev;
-				th->blitter_odd  = B->blitter_b4_d4_od;
+				priv->blitter_even = B->blitter_b4_d4_ev;
+				priv->blitter_odd  = B->blitter_b4_d4_od;
 			
 			} else {
-				th->blitter_even = B->blitter_b4_d0;
-				th->blitter_odd  = B->blitter_b4_d0;
+				priv->blitter_even = B->blitter_b4_d0;
+				priv->blitter_odd  = B->blitter_b4_d0;
 			}
 
 			/* !!! assumes palette */
 
-			if (th->flags & TRUEEMU_F_PASTEL) {
-				calc_col16_dither(th, shift);
+			if (priv->flags & TRUEEMU_F_PASTEL) {
+				calc_col16_dither(priv, shift);
 			} else {
-				calc_121_dither(th, shift);
+				calc_121_dither(priv, shift);
 			}
 			return;
 	}
@@ -853,7 +853,7 @@ static void setup_dithering(ggi_visual *vis)
 
 int _ggi_trueemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	
 	/* round down x if odd */
@@ -868,15 +868,17 @@ int _ggi_trueemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 
 		/* !!! FIX for FRAMES */
 
-		ggiGetHLine(vis, x, y, w, th->src_buf);
+		ggiGetHLine(vis, x, y, w, priv->src_buf);
 
 		if (y & 1) {
-			th->blitter_odd(th,  th->dest_buf, th->src_buf, w);
+			priv->blitter_odd(priv,  priv->dest_buf,
+					  priv->src_buf, w);
 		} else {
-			th->blitter_even(th, th->dest_buf, th->src_buf, w);
+			priv->blitter_even(priv, priv->dest_buf,
+					   priv->src_buf, w);
 		}
 
-		ggiPutHLine(th->parent, x, y, w, th->dest_buf);
+		ggiPutHLine(priv->parent, x, y, w, priv->dest_buf);
 	}
 
 	return 0;
@@ -884,22 +886,17 @@ int _ggi_trueemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 
 int _ggi_trueemu_Flush(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
-
-	int sx = th->dirty_tl.x; int sy = th->dirty_tl.y;
-	int ex = th->dirty_br.x; int ey = th->dirty_br.y;
-
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
+	int sx = priv->dirty_tl.x; int sy = priv->dirty_tl.y;
+	int ex = priv->dirty_br.x; int ey = priv->dirty_br.y;
 
 	/* clear the 'dirty region' */
+	priv->dirty_tl.x = LIBGGI_VIRTX(vis);
+	priv->dirty_tl.y = LIBGGI_VIRTY(vis);
+	priv->dirty_br.x = 0;
+	priv->dirty_br.y = 0;
 
-	th->dirty_tl.x = LIBGGI_VIRTX(vis);
-	th->dirty_tl.y = LIBGGI_VIRTY(vis);
-	th->dirty_br.x = 0;
-	th->dirty_br.y = 0;
-
-	
 	/* !!! optimization when write_frame != display_frame */
-
 	if ((sx < ex) && (sy < ey)) {
 
 		return _ggi_trueemu_Transfer(vis, sx, sy, ex-sx, ey-sy);
@@ -910,18 +907,16 @@ int _ggi_trueemu_Flush(ggi_visual *vis)
 
 int _ggi_trueemu_Open(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
-
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	int bufsize;
 
+	priv->flags = calc_default_flags(priv->flags, priv->mode.graphtype);
 
-	th->flags = calc_default_flags(th->flags, th->mode.graphtype);
+	priv->src_buf  = NULL;
+	priv->dest_buf = NULL;
 
-	th->src_buf  = NULL;
-	th->dest_buf = NULL;
-
-	th->R = th->G = th->B = NULL;
-	th->T = NULL;
+	priv->R = priv->G = priv->B = NULL;
+	priv->T = NULL;
 
 
 	/* NOTE: Going straight through to the parent when parent_gt ==
@@ -930,58 +925,52 @@ int _ggi_trueemu_Open(ggi_visual *vis)
 
 
 	/* set the parent mode */
-	
-	if (ggiSetMode(th->parent, &th->mode) < 0) {
+	if (ggiSetMode(priv->parent, &priv->mode) < 0) {
 
 		GGIDPRINT("display-trueemu: Couldn't set parent mode.\n");
 		return -1;
 	}
 
 	GGIDPRINT("display-trueemu: parent is %d/%d\n",
-		GT_DEPTH(th->mode.graphtype), 
-		GT_SIZE(th->mode.graphtype));
+		GT_DEPTH(priv->mode.graphtype), 
+		GT_SIZE(priv->mode.graphtype));
 
 	
 	/* allocate buffers */
-
 	bufsize = LIBGGI_VIRTX(vis) * 4;
 
-	th->src_buf  = _ggi_malloc(bufsize);
-	th->dest_buf = _ggi_malloc(bufsize);
-
+	priv->src_buf  = _ggi_malloc(bufsize);
+	priv->dest_buf = _ggi_malloc(bufsize);
 
 	/* now sort out the dither/palette mode */
-
 	setup_dithering(vis);
 	setup_palette(vis);
 
-
 	/* clear the 'dirty region' */
-
-	th->dirty_tl.x = LIBGGI_VIRTX(vis);
-	th->dirty_tl.y = LIBGGI_VIRTY(vis);
-	th->dirty_br.x = 0;
-	th->dirty_br.y = 0;
+	priv->dirty_tl.x = LIBGGI_VIRTX(vis);
+	priv->dirty_tl.y = LIBGGI_VIRTY(vis);
+	priv->dirty_br.x = 0;
+	priv->dirty_br.y = 0;
 
 	return 0;
 }
 
 int _ggi_trueemu_Close(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
-	if (th->src_buf != NULL) {
-		free(th->src_buf);
+	if (priv->src_buf != NULL) {
+		free(priv->src_buf);
 	}
 
-	if (th->dest_buf != NULL) {
-		free(th->dest_buf);
+	if (priv->dest_buf != NULL) {
+		free(priv->dest_buf);
 	}
 
-	if (th->R != NULL) free(th->R);
-	if (th->G != NULL) free(th->G);
-	if (th->B != NULL) free(th->B);
-	if (th->T != NULL) free(th->T);
+	if (priv->R != NULL) free(priv->R);
+	if (priv->G != NULL) free(priv->G);
+	if (priv->B != NULL) free(priv->B);
+	if (priv->T != NULL) free(priv->T);
 
 
 	return 0;
@@ -989,22 +978,22 @@ int _ggi_trueemu_Close(ggi_visual *vis)
 
 int _ggi_trueemu_NewMode(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
-	th->flags = calc_default_flags(th->flags, th->mode.graphtype);
+	priv->flags = calc_default_flags(priv->flags, priv->mode.graphtype);
 
 	/* For palettized modes, we first blank the parent visual to
 	 * prevent a nasty colored image during the transition.
 	 */
 
-	if (GT_SCHEME(th->mode.graphtype) == GT_PALETTE) {
+	if (GT_SCHEME(priv->mode.graphtype) == GT_PALETTE) {
 
 		ggi_color black = { 0,0,0 };
 
-		ggiSetGCForeground(th->parent, 
-			ggiMapColor(th->parent, &black));
-		ggiFillscreen(th->parent);
-		ggiFlush(th->parent);
+		ggiSetGCForeground(priv->parent, 
+			ggiMapColor(priv->parent, &black));
+		ggiFillscreen(priv->parent);
+		ggiFlush(priv->parent);
 	}
 
 	setup_dithering(vis);
@@ -1018,24 +1007,24 @@ int _ggi_trueemu_NewMode(ggi_visual *vis)
 #if 0
 static void cycle_dither(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
-	int old_dith = th->flags & TE_DITHER_MASK;
+	int old_dith = priv->flags & TE_DITHER_MASK;
 
-	th->flags &= ~TE_DITHER_MASK;
+	priv->flags &= ~TE_DITHER_MASK;
 
 	switch (old_dith)
 	{
 		case TRUEEMU_F_DITHER_0:
-			th->flags |= TRUEEMU_F_DITHER_2;
+			priv->flags |= TRUEEMU_F_DITHER_2;
 			break;
 
 		case TRUEEMU_F_DITHER_2:
-			th->flags |= TRUEEMU_F_DITHER_4;
+			priv->flags |= TRUEEMU_F_DITHER_4;
 			break;
 
 		default:
-			th->flags |= TRUEEMU_F_DITHER_0;
+			priv->flags |= TRUEEMU_F_DITHER_0;
 			break;
 	}
 
@@ -1044,24 +1033,24 @@ static void cycle_dither(ggi_visual *vis)
 
 static void cycle_palette(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
-	int old_pal = th->flags & TE_PALETTE_MASK;
+	int old_pal = priv->flags & TE_PALETTE_MASK;
 
-	th->flags &= ~TE_PALETTE_MASK;
+	priv->flags &= ~TE_PALETTE_MASK;
 
 	switch (old_pal)
 	{
 		case TRUEEMU_F_RGB:
-			th->flags |= TRUEEMU_F_CUBE;
+			priv->flags |= TRUEEMU_F_CUBE;
 			break;
 
 		case TRUEEMU_F_CUBE:
-			th->flags |= TRUEEMU_F_PASTEL;
+			priv->flags |= TRUEEMU_F_PASTEL;
 			break;
 
 		default:
-			th->flags |= TRUEEMU_F_RGB;
+			priv->flags |= TRUEEMU_F_RGB;
 			break;
 	}
 

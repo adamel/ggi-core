@@ -43,7 +43,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
-		if (MEMLIB_PRIV(vis)->memtype==MT_MALLOC)
+		if (MEMORY_PRIV(vis)->memtype==MT_MALLOC)
 			free(LIBGGI_APPBUFS(vis)[i]->write);
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
@@ -60,7 +60,7 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 
 	_GGIfreedbs(vis);
 
-	if (MEMLIB_PRIV(vis)->memtype==MT_MALLOC) {
+	if (MEMORY_PRIV(vis)->memtype==MT_MALLOC) {
 
 		fbaddr = malloc(LIBGGI_FB_SIZE(mode));
 
@@ -69,7 +69,7 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 			return -1;
 		}
 	} else {
-		fbaddr = MEMLIB_PRIV(vis)->memptr;
+		fbaddr = MEMORY_PRIV(vis)->memptr;
 	}
 
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -188,14 +188,14 @@ int GGI_memory_setmode(ggi_visual *vis, ggi_mode *mode)
 	if (err)
 		return err;
 
-	if (MEMLIB_PRIV(vis)->inputbuffer) {
-		MEMLIB_PRIV(vis)->inputbuffer->visx=mode->visible.x;
-		MEMLIB_PRIV(vis)->inputbuffer->visy=mode->visible.y;
-		MEMLIB_PRIV(vis)->inputbuffer->virtx=mode->virt.x;
-		MEMLIB_PRIV(vis)->inputbuffer->virty=mode->virt.y;
-		MEMLIB_PRIV(vis)->inputbuffer->frames=mode->frames;
-		MEMLIB_PRIV(vis)->inputbuffer->type=mode->graphtype;
-		MEMLIB_PRIV(vis)->inputbuffer->visframe=0;
+	if (MEMORY_PRIV(vis)->inputbuffer) {
+		MEMORY_PRIV(vis)->inputbuffer->visx=mode->visible.x;
+		MEMORY_PRIV(vis)->inputbuffer->visy=mode->visible.y;
+		MEMORY_PRIV(vis)->inputbuffer->virtx=mode->virt.x;
+		MEMORY_PRIV(vis)->inputbuffer->virty=mode->virt.y;
+		MEMORY_PRIV(vis)->inputbuffer->frames=mode->frames;
+		MEMORY_PRIV(vis)->inputbuffer->type=mode->graphtype;
+		MEMORY_PRIV(vis)->inputbuffer->visframe=0;
 	}
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
@@ -258,13 +258,13 @@ int GGI_memory_getmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 
 	memcpy(&mymode, LIBGGI_MODE(vis), sizeof(ggi_mode));
-	if (MEMLIB_PRIV(vis)->inputbuffer) {
-		mymode.visible.x=MEMLIB_PRIV(vis)->inputbuffer->visx;
-		mymode.visible.y=MEMLIB_PRIV(vis)->inputbuffer->visy;
-		mymode.virt.x   =MEMLIB_PRIV(vis)->inputbuffer->virtx;
-		mymode.virt.y   =MEMLIB_PRIV(vis)->inputbuffer->virty;
-		mymode.frames   =MEMLIB_PRIV(vis)->inputbuffer->frames;
-		mymode.graphtype=MEMLIB_PRIV(vis)->inputbuffer->type;
+	if (MEMORY_PRIV(vis)->inputbuffer) {
+		mymode.visible.x=MEMORY_PRIV(vis)->inputbuffer->visx;
+		mymode.visible.y=MEMORY_PRIV(vis)->inputbuffer->visy;
+		mymode.virt.x   =MEMORY_PRIV(vis)->inputbuffer->virtx;
+		mymode.virt.y   =MEMORY_PRIV(vis)->inputbuffer->virty;
+		mymode.frames   =MEMORY_PRIV(vis)->inputbuffer->frames;
+		mymode.graphtype=MEMORY_PRIV(vis)->inputbuffer->type;
 	}
 	memcpy(mode, &mymode, sizeof(ggi_mode));
 

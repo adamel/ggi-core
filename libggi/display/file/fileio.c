@@ -40,7 +40,7 @@
 
 int _ggi_file_create_file(ggi_visual *vis, char *filename)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 
 	LIBGGI_FD(vis) = open(filename, O_CREAT | O_TRUNC | O_RDWR, 0600);
 
@@ -49,7 +49,7 @@ int _ggi_file_create_file(ggi_visual *vis, char *filename)
 		return -1;
 	}
 
-	ff->buf_len = 0;
+	priv->buf_len = 0;
 
 	return 0;
 }
@@ -72,29 +72,29 @@ void _ggi_file_rewind(ggi_visual *vis)
 
 void _ggi_file_flush(ggi_visual *vis)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 
-	if (ff->buf_len <= 0) {
+	if (priv->buf_len <= 0) {
 		return;
 	}
 
-	if (write(LIBGGI_FD(vis), ff->buffer, ff->buf_len) < 0) {
+	if (write(LIBGGI_FD(vis), priv->buffer, priv->buf_len) < 0) {
 		perror("display-file: write error");
 	}
 
-	ff->buf_len = 0;
+	priv->buf_len = 0;
 }
 
 void _ggi_file_write_byte(ggi_visual *vis, int val)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 	
-	if (ff->buf_len >= FILE_BUFFER_SIZE) {
+	if (priv->buf_len >= FILE_BUFFER_SIZE) {
 		_ggi_file_flush(vis);
 	}
 
-	ff->buffer[ff->buf_len] = (uint8) val;
-	ff->buf_len++;
+	priv->buffer[priv->buf_len] = (uint8) val;
+	priv->buf_len++;
 }
 
 void _ggi_file_write_word(ggi_visual *vis, int val)

@@ -76,27 +76,24 @@ int GGI_palemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 static int do_dbstuff(ggi_visual *vis)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
-
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 	int i;
 
-
 	/* allocate memory */
-
-	ph->frame_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
-	ph->fb_size = ph->frame_size * LIBGGI_MODE(vis)->frames;
-	ph->fb_ptr  = malloc(ph->fb_size);
+	priv->frame_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
+	priv->fb_size = priv->frame_size * LIBGGI_MODE(vis)->frames;
+	priv->fb_ptr  = malloc(priv->fb_size);
 	
 	GGIDPRINT_MODE("display-palemu: fb=%p size=%d frame=%d\n", 
-		ph->fb_ptr, ph->fb_size, ph->frame_size);
+		priv->fb_ptr, priv->fb_size, priv->frame_size);
 
-	if (ph->fb_ptr == NULL) {
+	if (priv->fb_ptr == NULL) {
 		fprintf(stderr, "display-palemu: Out of memory.\n");
 		return -1;
 	}
 
         /* clear all frames */
-	memset(ph->fb_ptr, 0, ph->fb_size);
+	memset(priv->fb_ptr, 0, priv->fb_size);
 
 	/* set up pixel format */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -113,7 +110,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 		buf->frame = i;
 		buf->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-		buf->read  = (char *) ph->fb_ptr + i * ph->frame_size;
+		buf->read  = (char *) priv->fb_ptr + i * priv->frame_size;
 		buf->write = buf->read;
 		buf->layout = blPixelLinearBuffer;
 
@@ -137,7 +134,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 	char libname[256], libargs[256];
 
@@ -171,9 +168,9 @@ static int do_setmode(ggi_visual *vis)
 	 * own (which then call on these backups to do the work).
 	 */
 
-	ph->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
+	priv->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
 
-	*ph->mem_opdraw = *vis->opdraw;
+	*priv->mem_opdraw = *vis->opdraw;
 
 	vis->opdraw->drawpixel_nc=GGI_palemu_drawpixel_nc;
 	vis->opdraw->drawpixel=GGI_palemu_drawpixel;
@@ -207,15 +204,15 @@ static int do_setmode(ggi_visual *vis)
 
 	/* set initial frames */
 
-	ph->mem_opdraw->setreadframe(vis, 0);
-	ph->mem_opdraw->setwriteframe(vis, 0);
+	priv->mem_opdraw->setreadframe(vis, 0);
+	priv->mem_opdraw->setwriteframe(vis, 0);
 
 	return 0;
 }
 
 int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 	int err;
 
@@ -240,10 +237,10 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	*LIBGGI_MODE(vis) = *mode;
 	
-	ph->mode.visible = mode->visible;
-	ph->mode.virt    = mode->virt;
-	ph->mode.dpp     = mode->dpp;
-	ph->mode.frames  = 1;
+	priv->mode.visible = mode->visible;
+	priv->mode.virt    = mode->virt;
+	priv->mode.dpp     = mode->dpp;
+	priv->mode.frames  = 1;
 
 	if ((err = do_setmode(vis)) != 0) {
 		GGIDPRINT_MODE("display-palemu: setmode failed (%d).\n", err);
@@ -266,18 +263,18 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_palemu_resetmode(ggi_visual *vis)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 	GGIDPRINT("display-palemu: GGIresetmode(%p)\n", vis);
 
-	if (ph->fb_ptr != NULL) {
+	if (priv->fb_ptr != NULL) {
 
 		_ggi_palemu_Close(vis);
 
 		_GGI_palemu_freedbs(vis);
 
-		free(ph->fb_ptr);
-		ph->fb_ptr = NULL;
+		free(priv->fb_ptr);
+		priv->fb_ptr = NULL;
 	}
 
 	return 0;
@@ -285,12 +282,9 @@ int GGI_palemu_resetmode(ggi_visual *vis)
 
 int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
-
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 	ggi_mode par_mode;
-
 	int err = 0;
-
 
 	if ((vis == NULL) || (mode == NULL)) {
 		GGIDPRINT_MODE("display-palemu: vis/mode == NULL\n");
@@ -330,22 +324,22 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	/* Handle geometry */
 	
 	if (mode->visible.x == GGI_AUTO) {
-		mode->visible.x = ph->mode.visible.x;
+		mode->visible.x = priv->mode.visible.x;
 	}
 	if (mode->visible.y == GGI_AUTO) {
-		mode->visible.y = ph->mode.visible.y;
+		mode->visible.y = priv->mode.visible.y;
 	}
 	if (mode->virt.x == GGI_AUTO) {
-		mode->virt.x = ph->mode.virt.x;
+		mode->virt.x = priv->mode.virt.x;
 	}
 	if (mode->virt.y == GGI_AUTO) {
-		mode->virt.y = ph->mode.virt.y;
+		mode->virt.y = priv->mode.virt.y;
 	}
 	if (mode->dpp.x == GGI_AUTO) {
-		mode->dpp.x = ph->mode.dpp.x;
+		mode->dpp.x = priv->mode.dpp.x;
 	}
 	if (mode->dpp.y == GGI_AUTO) {
-		mode->dpp.y = ph->mode.dpp.y;
+		mode->dpp.y = priv->mode.dpp.y;
 	}
 	if ((sint32) mode->frames == GGI_AUTO) {
 		mode->frames = 1;
@@ -358,9 +352,9 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	par_mode = *mode;
 
-	par_mode.graphtype = ph->mode.graphtype;
+	par_mode.graphtype = priv->mode.graphtype;
 
-	if (ggiCheckMode(ph->parent, &par_mode) != 0) {
+	if (ggiCheckMode(priv->parent, &par_mode) != 0) {
 		err--;
 	}
 
@@ -416,21 +410,20 @@ int GGI_palemu_setflags(ggi_visual *vis, ggi_flags flags)
 
 int GGI_palemu_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	PalemuHook *ph = PALEMU_PRIV(vis);
-
+	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 	int err;
 
 	MANSYNC_ignore(vis);
 
-	ggLock(ph->flush_lock);
+	ggLock(priv->flush_lock);
 
 	err = _ggi_palemu_Flush(vis);
 
 	if (! err) {
-		err = _ggiInternFlush(ph->parent, x, y, w, h, tryflag);
+		err = _ggiInternFlush(priv->parent, x, y, w, h, tryflag);
 	}
 
-	ggUnlock(ph->flush_lock);
+	ggUnlock(priv->flush_lock);
 
 	MANSYNC_cont(vis);
 

@@ -61,6 +61,9 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
+extern int GGI_vcsa_resetmode(ggi_visual *vis);
+
+
 static int which_console(void)
 {
 	int fd; 
@@ -87,9 +90,9 @@ static int which_console(void)
 }
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32 *dlret)
 {
-	VcsaHook *priv;
+	ggi_vcsa_priv *priv;
 	gg_option options[NUM_OPTS];
 	char filename[80];
 	unsigned char buf[4];
@@ -163,7 +166,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_ENODEVICE;
 	}
 
- 	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(VcsaHook));
+ 	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(ggi_vcsa_priv));
 
 	priv->width  = buf[1];
 	priv->height = buf[0];
@@ -229,7 +232,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	VcsaHook *priv = VCSA_HOOK(vis);
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 
 	GGIDPRINT("display-vcsa: GGIdlcleanup start.\n");
 

@@ -48,10 +48,12 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
+extern int GGI_file_resetmode(ggi_visual *vis);
+
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	FileHook *ff;
+	ggi_file_priv *priv;
 	gg_option options[NUM_OPTS];
 	double fltime;
 
@@ -65,12 +67,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	GGIDPRINT("display-file: coming up (filename='%s').\n", args);
 	
-	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(FileHook));
+	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(ggi_file_priv));
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	ff->flags = 0;
-	ff->writer = (file_writer_func *) NULL;
-	ff->fb_ptr = ff->file_mmap = NULL;
+	priv->flags = 0;
+	priv->writer = (file_writer_func *) NULL;
+	priv->fb_ptr = priv->file_mmap = NULL;
 
 	/* Handle arguments */
 	if (getenv("GGI_FILE_OPTIONS") != NULL) {
@@ -79,7 +81,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			
 			fprintf(stderr, "display-file: error in "
 				"$GGI_FILE_OPTIONS.\n");
-			free(ff);
+			free(priv);
 			return GGI_EARGINVAL;
 		}
 	}
@@ -89,25 +91,25 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (args == NULL) {
 		fprintf(stderr, "display-file: error in "
 			"arguments.\n");
-		free(ff);
+		free(priv);
 		return GGI_EARGINVAL;
 	}
 
-	ff->filename   = strdup(args);
-	ff->flushcmd   = options[OPT_FLUSHCMD].result[0]
+	priv->filename   = strdup(args);
+	priv->flushcmd   = options[OPT_FLUSHCMD].result[0]
 		? strdup(options[OPT_FLUSHCMD].result) : NULL;
-	ff->flushevery = atoi(options[OPT_FLUSHFRAME].result);
+	priv->flushevery = atoi(options[OPT_FLUSHFRAME].result);
 	fltime         = atof(options[OPT_FLUSHTIME].result);
-	ff->flushcnt   = 0;
-	ff->flushtotal = 0;
-	gettimeofday(&ff->flushlast,NULL);
-	ff->flushstep.tv_sec  = fltime;
-	ff->flushstep.tv_usec = (fltime-ff->flushstep.tv_sec)*1000000;
+	priv->flushcnt   = 0;
+	priv->flushtotal = 0;
+	gettimeofday(&priv->flushlast,NULL);
+	priv->flushstep.tv_sec  = fltime;
+	priv->flushstep.tv_usec = (fltime-priv->flushstep.tv_sec)*1000000;
 
-	if (_ggi_file_ppm_detect(ff->filename)) {
-		ff->writer = &_ggi_file_ppm_write;
+	if (_ggi_file_ppm_detect(priv->filename)) {
+		priv->writer = &_ggi_file_ppm_write;
 	} else {
-		ff->flags |= FILEFLAG_RAW;
+		priv->flags |= FILEFLAG_RAW;
 	}
 
 	vis->opdisplay->getmode=GGI_file_getmode;
@@ -122,16 +124,16 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	FileHook *ff = FILE_PRIV(vis);
+	ggi_file_priv *priv = FILE_PRIV(vis);
 
 	GGIDPRINT("display-file: going down.\n");
 
-	if (ff->fb_ptr != NULL) {
+	if (priv->fb_ptr != NULL) {
 		GGI_file_resetmode(vis);
 	}
 
-	free(ff->filename);
-	free(ff->flushcmd);
+	free(priv->filename);
+	free(priv->flushcmd);
 
 	free(FILE_PRIV(vis));
 	free(LIBGGI_GC(vis));

@@ -36,11 +36,11 @@
 
 
 #define HICOL_DITHER(dn)  \
-	th->R[src[R_OFF]][dn] | th->G[src[G_OFF]][dn] |  \
-	th->B[src[B_OFF]][dn]
+	priv->R[src[R_OFF]][dn] | priv->G[src[G_OFF]][dn] |  \
+	priv->B[src[B_OFF]][dn]
 
 #define PAL_DITHER(dn,off)  \
-	th->T[(((int) src[R_OFF+(off)] & 0xf8) << 7) |  \
+	priv->T[(((int) src[R_OFF+(off)] & 0xf8) << 7) |  \
 	      (((int) src[G_OFF+(off)] & 0xf8) << 2) |  \
 	      (((int) src[B_OFF+(off)] & 0xf8) >> 3)] [dn]
 

@@ -37,43 +37,43 @@
 
 int GGI_trueemu_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, 1, 1);
 	
-	return th->mem_opdraw->putpixel_nc(vis, x, y, col);
+	return priv->mem_opdraw->putpixel_nc(vis, x, y, col);
 }
 
 int GGI_trueemu_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, 1, 1);
 	
-	return th->mem_opdraw->putpixel(vis, x, y, col);
+	return priv->mem_opdraw->putpixel(vis, x, y, col);
 }
 
 int GGI_trueemu_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, 1, 1);
 	
-	return th->mem_opdraw->drawpixel_nc(vis, x, y);
+	return priv->mem_opdraw->drawpixel_nc(vis, x, y);
 }
 
 int GGI_trueemu_drawpixel(ggi_visual *vis, int x, int y)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, 1, 1);
 	
-	return th->mem_opdraw->drawpixel(vis, x, y);
+	return priv->mem_opdraw->drawpixel(vis, x, y);
 }
 
 int GGI_trueemu_drawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 { 
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	int sx=MIN(x1,x2);
 	int sy=MIN(y1,y2);
@@ -83,41 +83,41 @@ int GGI_trueemu_drawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 
 	UPDATE_MOD(vis, sx, sy, ex-sx, ey-sy);
 
-	return th->mem_opdraw->drawline(vis, x1, y1, x2, y2);
+	return priv->mem_opdraw->drawline(vis, x1, y1, x2, y2);
 }
 
 int GGI_trueemu_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, 1, h);
 	
-	return th->mem_opdraw->drawvline_nc(vis, x, y, h);
+	return priv->mem_opdraw->drawvline_nc(vis, x, y, h);
 }
 
 int GGI_trueemu_drawvline(ggi_visual *vis, int x, int y, int h)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, 1, h);
 	
-	return th->mem_opdraw->drawvline(vis, x, y, h);
+	return priv->mem_opdraw->drawvline(vis, x, y, h);
 }
 
 int GGI_trueemu_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, 1, h);
 	
-	return th->mem_opdraw->putvline(vis, x, y, h, buffer);
+	return priv->mem_opdraw->putvline(vis, x, y, h, buffer);
 }
 
 #undef putc
 
 int GGI_trueemu_putc(ggi_visual *vis, int x, int y, char c)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	int char_w;
 	int char_h;
@@ -126,7 +126,7 @@ int GGI_trueemu_putc(ggi_visual *vis, int x, int y, char c)
 
 	UPDATE_MOD(vis, x, y, char_w, char_h);
 	
-	return th->mem_opdraw->putc(vis, x, y, c);
+	return priv->mem_opdraw->putc(vis, x, y, c);
 }
 
 
@@ -135,56 +135,56 @@ int GGI_trueemu_putc(ggi_visual *vis, int x, int y, char c)
 
 int GGI_trueemu_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, w, 1);
 
-	return th->mem_opdraw->drawhline_nc(vis, x, y, w);
+	return priv->mem_opdraw->drawhline_nc(vis, x, y, w);
 }
 
 int GGI_trueemu_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, w, 1);
 
-	return th->mem_opdraw->drawhline(vis, x, y, w);
+	return priv->mem_opdraw->drawhline(vis, x, y, w);
 }
 
 int GGI_trueemu_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, w, 1);
 
-	return th->mem_opdraw->puthline(vis, x, y, w, buffer);
+	return priv->mem_opdraw->puthline(vis, x, y, w, buffer);
 }
 
 int GGI_trueemu_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, w, h);
 
-	return th->mem_opdraw->putbox(vis, x, y, w, h, buffer);
+	return priv->mem_opdraw->putbox(vis, x, y, w, h, buffer);
 }
 
 int GGI_trueemu_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, x, y, w, h);
 
-	return th->mem_opdraw->drawbox(vis, x, y, w, h);
+	return priv->mem_opdraw->drawbox(vis, x, y, w, h);
 }
 
 int GGI_trueemu_fillscreen(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 
-	return th->mem_opdraw->fillscreen(vis);
+	return priv->mem_opdraw->fillscreen(vis);
 }
 
 
@@ -194,21 +194,21 @@ int GGI_trueemu_fillscreen(ggi_visual *vis)
 int GGI_trueemu_copybox(ggi_visual *vis, int x, int y, int w, int h, 
 			int nx, int ny)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, nx, ny, w, h);
 
-	return th->mem_opdraw->copybox(vis, x, y, w, h, nx, ny);
+	return priv->mem_opdraw->copybox(vis, x, y, w, h, nx, ny);
 }
 
 int GGI_trueemu_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
                 	  ggi_visual *vis, int dx, int dy)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	UPDATE_MOD(vis, dx, dy, w, h);
 	
-	return th->mem_opdraw->crossblit(src, sx, sy, w, h, vis, dx, dy);
+	return priv->mem_opdraw->crossblit(src, sx, sy, w, h, vis, dx, dy);
 }
 
 
@@ -223,18 +223,18 @@ int GGI_trueemu_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 
 int GGI_trueemu_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	int err;
 	
-	if ((err = ggiCopyBox(th->parent, x, y, w, h, nx, ny)) < 0) {
+	if ((err = ggiCopyBox(priv->parent, x, y, w, h, nx, ny)) < 0) {
 		return err;
 	}
 
 	if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		ggiFlush(th->parent);
+		ggiFlush(priv->parent);
 	}
 
-	return th->mem_opdraw->copybox(vis, x, y, w, h, nx, ny);
+	return priv->mem_opdraw->copybox(vis, x, y, w, h, nx, ny);
 }
 #endif
 
@@ -247,11 +247,11 @@ int GGI_trueemu_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int
 
 int GGI_trueemu_setorigin(ggi_visual *vis, int x, int y)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	int err;
 
-	if ((err = ggiSetOrigin(th->parent, x, y)) < 0) {
+	if ((err = ggiSetOrigin(priv->parent, x, y)) < 0) {
 		return err;
 	}
 
@@ -264,8 +264,8 @@ int GGI_trueemu_setorigin(ggi_visual *vis, int x, int y)
 #if 0
 int GGI_trueemu_getcharsize(ggi_visual *vis, int *width, int *height)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
-	return ggiGetCharSize(th->parent, width, height);
+	return ggiGetCharSize(priv->parent, width, height);
 }
 #endif

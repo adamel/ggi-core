@@ -38,13 +38,13 @@
 
 int GGI_tele_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
 	TeleEvent ev;
 
 	int err;
 
-	p = tclient_new_event(th->client, &ev, TELE_CMD_PUTBOX,
+	p = tclient_new_event(priv->client, &ev, TELE_CMD_PUTBOX,
 			      sizeof(TeleCmdGetPutData)-4, 1);
 	p->x = x;
 	p->y = y;
@@ -53,7 +53,7 @@ int GGI_tele_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	
 	((uint8 *) p->pixel)[0] = col;
 	
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;
@@ -64,7 +64,7 @@ int GGI_tele_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 
 int GGI_tele_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
 	TeleEvent ev;
 
@@ -78,14 +78,14 @@ int GGI_tele_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 		return -1;
 	}
 
-	p = tclient_new_event(th->client, &ev, TELE_CMD_GETBOX,
+	p = tclient_new_event(priv->client, &ev, TELE_CMD_GETBOX,
 			      sizeof(TeleCmdGetPutData)-4, 1);
 	p->x = x;
 	p->y = y;
 	p->width  = 1;
 	p->height = 1;
 	
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;
@@ -106,7 +106,7 @@ int GGI_tele_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 
 int GGI_tele_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 { 
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
 	TeleEvent ev;
 
@@ -157,7 +157,7 @@ int GGI_tele_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 
 		uint8 *dest;
 
-		p = tclient_new_event(th->client, &ev, TELE_CMD_PUTBOX,
+		p = tclient_new_event(priv->client, &ev, TELE_CMD_PUTBOX,
 				      sizeof(TeleCmdGetPutData)-4, ww*hh);
 		p->x = x + curx;
 		p->y = y;
@@ -171,7 +171,7 @@ int GGI_tele_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 			dest[j*ww + i] = src[j*stride + curx + i];
 		}
 
-		err = tclient_write(th->client, &ev);
+		err = tclient_write(priv->client, &ev);
 
 		if (err == TELE_ERROR_SHUTDOWN) {
 			TELE_HANDLE_SHUTDOWN;
@@ -199,7 +199,7 @@ int GGI_tele_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 
 int GGI_tele_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 { 
-	TeleHook *th = TELE_PRIV(vis);
+	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
 	TeleEvent ev;
 
@@ -237,14 +237,14 @@ int GGI_tele_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 
 		uint8 *src;
 
-		p = tclient_new_event(th->client, &ev, TELE_CMD_GETBOX,
+		p = tclient_new_event(priv->client, &ev, TELE_CMD_GETBOX,
 				      sizeof(TeleCmdGetPutData)-4, ww*hh);
 		p->x = x + curx;
 		p->y = y;
 		p->width  = ww;
 		p->height = hh;
 
-		err = tclient_write(th->client, &ev);
+		err = tclient_write(priv->client, &ev);
 
 		if (err == TELE_ERROR_SHUTDOWN) {
 			TELE_HANDLE_SHUTDOWN;

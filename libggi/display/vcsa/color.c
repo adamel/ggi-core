@@ -99,17 +99,15 @@ static ggi_pixel vcsa_ascii_pixels[7 * NUM_INTENS] =
 
 ggi_pixel GGI_vcsa_mapcolor(ggi_visual *vis, ggi_color *col)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
-
+	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 	ggi_color outer;
-
 	int intens, index;
 
-	if (! (vv->flags & VCSA_FLAG_SHADE)) {
+	if (! (priv->flags & VCSA_FLAG_SHADE)) {
 		
 		index = _ggi_match_palette(ansi_16_colors, 16, col);
 
-		if (vv->flags & VCSA_FLAG_ASCII) {
+		if (priv->flags & VCSA_FLAG_ASCII) {
 			return (index << 8) | '#';
 		}
 
@@ -135,7 +133,7 @@ ggi_pixel GGI_vcsa_mapcolor(ggi_visual *vis, ggi_color *col)
 
 	intens = intens * NUM_INTENS / 0x1000;
 
-	if (vv->flags & VCSA_FLAG_ASCII) {
+	if (priv->flags & VCSA_FLAG_ASCII) {
 		return vcsa_ascii_pixels[index * NUM_INTENS + intens];
 	}
 

@@ -72,7 +72,7 @@ int GGI_trueemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 static int do_dbstuff(ggi_visual *vis)
 {
-	TrueemuHook *priv = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	int i;
 
 	/* allocate memory */
@@ -120,7 +120,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	TrueemuHook *priv = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	char libname[256], libargs[256];
 	int err, id;
 
@@ -188,7 +188,7 @@ static int do_setmode(ggi_visual *vis)
 
 int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	TrueemuHook *priv = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	int err;
 
@@ -239,7 +239,7 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	TrueemuHook *priv = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	ggi_mode par_mode;
 
@@ -309,7 +309,7 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* Now let the parent target have it's say in the checkmode
 	 * process.  It can deal with any remaining GGI_AUTO or GT_AUTO
-	 * values that came from th->mode.
+	 * values that came from priv->mode.
 	 */
 
 	par_mode = *mode;
@@ -349,7 +349,7 @@ int GGI_trueemu_getmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_trueemu_resetmode(ggi_visual *vis)
 {
-	TrueemuHook *priv = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	_ggi_trueemu_Close(vis);
 
@@ -372,7 +372,7 @@ int GGI_trueemu_setflags(ggi_visual *vis, ggi_flags flags)
 
 int GGI_trueemu_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	TrueemuHook *priv = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
 	int err;
 

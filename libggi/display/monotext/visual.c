@@ -51,7 +51,7 @@ static const gg_option optlist[] =
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
-	MonotextHook *priv;
+	ggi_monotext_priv *priv;
 	ggi_visual *parentvis;
 	gg_option options[NUM_OPTS];
 	char target[1024] = "";
@@ -93,7 +93,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 	ggiSetFlags(parentvis, GGIFLAG_ASYNC);
 
-	priv = malloc(sizeof(MonotextHook));
+	priv = malloc(sizeof(ggi_monotext_priv));
 	if (priv == NULL) {
 		ggiClose(parentvis);
 		return GGI_ENOMEM;
@@ -143,7 +143,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	MonotextHook *priv = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT("display-monotext: GGIdlcleanup start.\n");
 

@@ -34,23 +34,23 @@
 
 int GGI_trueemu_setreadframe(ggi_visual *vis, int num)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 	
-	return th->mem_opdraw->setreadframe(vis, num);
+	return priv->mem_opdraw->setreadframe(vis, num);
 }
 
 int GGI_trueemu_setwriteframe(ggi_visual *vis, int num)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
 	/* !!! probably some stuff needed WRT the dirty region */
 
-	return th->mem_opdraw->setwriteframe(vis, num);
+	return priv->mem_opdraw->setwriteframe(vis, num);
 }
 
 int GGI_trueemu_setdisplayframe(ggi_visual *vis, int num)
 {
-	/* TrueemuHook *th = TRUEEMU_PRIV(vis); */
+	/* ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis); */
 
         ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 

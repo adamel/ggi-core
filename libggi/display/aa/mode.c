@@ -90,7 +90,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	struct AAhooks *priv = AA_PRIV(vis);
+	ggi_aa_priv *priv = AA_PRIV(vis);
 	
 	if (tryflag == 0) {
 		if (ggTryLock(priv->aalock))
@@ -110,12 +110,12 @@ int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 
 int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	struct AAhooks *aahook; 
+	ggi_aa_priv *priv; 
 	
 	if(GGI_aa_checkmode(vis, tm))
 		return -1;
 
-	aahook=LIBGGI_PRIVATE(vis);
+	priv=LIBGGI_PRIVATE(vis);
 
 	MANSYNC_ignore(vis);
 
@@ -124,15 +124,15 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	aa_defparams.width  = tm->virt.x/2;
 	aa_defparams.height = tm->virt.y/2;
 	
-    	if(aahook->context)
-    		aa_close(aahook->context);
+    	if(priv->context)
+    		aa_close(priv->context);
     	
-	aahook->context = aa_autoinit(&aa_defparams);
-	if(!aahook->context)
+	priv->context = aa_autoinit(&aa_defparams);
+	if(!priv->context)
 		return -1;
 
-	tm->visible.x = tm->virt.x=aa_imgwidth (aahook->context);
-	tm->visible.y = tm->virt.y=aa_imgheight(aahook->context);
+	tm->visible.x = tm->virt.x=aa_imgwidth (priv->context);
+	tm->visible.y = tm->virt.y=aa_imgheight(priv->context);
 
 	/* Set up pixelformat */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -144,14 +144,14 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPBUFS(vis)[0]->frame = 0;
 	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 	LIBGGI_APPBUFS(vis)[0]->read = 
-	LIBGGI_APPBUFS(vis)[0]->write = aa_image(aahook->context);
+	LIBGGI_APPBUFS(vis)[0]->write = aa_image(priv->context);
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = tm->virt.x;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
-	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
-	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);
+	aa_autoinitkbd(priv->context,AA_SENDRELEASE);
+	aa_autoinitmouse(priv->context,AA_MOUSEALLMASK);
 	
 	MANSYNC_cont(vis);
 	
