@@ -384,7 +384,10 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 		qp = inp->queue->queues[ev->any.type];
 	} else {
 		qp = _giiEvQueueSetup();
-		if (qp == NULL) return GGI_ENOMEM;
+		if (qp == NULL) {
+			if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
+			return GGI_ENOMEM;
+		}
 		inp->queue->queues[ev->any.type] = qp;
 	}
 
@@ -392,7 +395,10 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 			 ev->any.type, ev->size, qp->count);
 
 	ret = _giiAddEvent(qp, ev);
-	if (ret != 0) return ret;
+	if (ret != 0) {
+		if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
+		return ret;
+	}
 
 	inp->queue->seen |= (1 << ev->any.type);
 
