@@ -349,7 +349,7 @@ static int _gg_task_thread_exit(void) {
 	if(_gg_task_thread.ssmtx_valid) {
 		pthread_mutex_unlock(&_gg_task_thread.ssmtx);
 		_gg_task_thread.ssmtx_valid = 0;
-		pthread_mutex_destroy(&_gg_task_thread.mtx);
+		pthread_mutex_destroy(&_gg_task_thread.ssmtx);
 	}
 	return 0;
 }
