@@ -20,6 +20,11 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.11  1998/08/21 12:29:26  marcus
+ *	Fixed some bugs, added descriptions for internal functions.
+ *	Changed _ggi_db_add_buffer to return the position of the added buffer
+ *	instead of the total number of buffers.
+ *	
  *	Revision 1.10  1998/08/15 15:14:52  steve
  *	Changed ggiDBGetBuffer() to take a bufnum starting at 0 instead of 1.
  *	
@@ -95,6 +100,9 @@
 
 /* Internal functions */
 
+/* _ggi_db_get_new
+   Returns a pointer to a newly allocated ggi_directbuffer structure.
+*/
 ggi_directbuffer *_ggi_db_get_new(void)
 {
 	ggi_directbuffer *db = _ggi_malloc(sizeof(ggi_directbuffer));
@@ -108,21 +116,29 @@ ggi_directbuffer *_ggi_db_get_new(void)
 }
 
 
+/* _ggi_db_add_buffer
+   Adds a buffer at the end of the list.
+   Returns the position of the buffer (starting with 0).
+*/
 int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf)
 {
 	dbl->num++;
 	dbl->bufs = _ggi_realloc(dbl->bufs, sizeof(ggi_directbuffer *) * dbl->num);
 	dbl->bufs[dbl->num-1] = buf;
 
-	return dbl->num;
+	return dbl->num-1;
 }
 
 
+/* _ggi_db_del_buffer
+   Deletes the buffer at position idx from the list.
+   Returns the number of buffers left in the list.
+*/
 int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 {
 	dbl->num--;
 	free(dbl->bufs[idx]);
-	memcpy(dbl->bufs+idx, dbl->bufs+idx+1, dbl->num-idx);
+	memcpy(dbl->bufs+idx, dbl->bufs+idx+1, (dbl->num-idx)*sizeof(ggi_directbuffer));
 	if (dbl->num == 0) {
 		free(dbl->bufs);
 		dbl->bufs = NULL;
@@ -133,17 +149,16 @@ int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 	return dbl->num;
 }
 
-
+/* _ggi_db_move_buffer
+   Moves the buffer at position idx in src to the end of dst.
+   Returns the position of the buffer in dst.
+*/
 int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx)
 {
-	dst->num++;
-	dst->bufs = _ggi_realloc(dst->bufs, sizeof(ggi_directbuffer *) * dst->num);
-	dst->bufs[dst->num-1] = src->bufs[idx];
-	src->num--;
-	memcpy(src->bufs+idx, src->bufs+idx+1, src->num-idx);
-	src->bufs = _ggi_realloc(src->bufs, sizeof(ggi_directbuffer *) * src->num);
+	int pos = _ggi_db_add_buffer(dst, src->bufs[idx]);
+	_ggi_db_del_buffer(src, idx);
 
-	return dst->num;
+	return pos;
 }
 
 
