@@ -74,7 +74,7 @@ typedef struct gii_input {
 	void 			*priv;
 } gii_input;
 
-#define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
+#define GII_EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
 
 #define GII_QUEUE_SIZE      8192
 #define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - sizeof(gii_event) - 1)

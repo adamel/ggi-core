@@ -231,7 +231,7 @@ static void	_giiSetQueue(struct gii_input *inp,gii_ev_queue_set *set)
 void _giiEventBlank(gii_event *ev)
 {
 	memset(ev, 0, sizeof(gii_event));
-	EV_TIMESTAMP(ev);
+	GII_EV_TIMESTAMP(ev);
 }
 
 /* Add an event. Return 0 on either success or unrecognized event type,
