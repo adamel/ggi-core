@@ -40,7 +40,8 @@
 
 #define        GGI_AUTO     (0)
 
-typedef struct { sint16   x, y; }				ggi_coord;
+typedef struct { sint16	x, y; }					ggi_coord;
+typedef struct { long	x, y; }					ggi_subcoord;	
 typedef	uint32							ggi_pixel;
 
 typedef	uint32							ggi_attr;
