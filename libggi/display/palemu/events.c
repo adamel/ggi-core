@@ -27,12 +27,11 @@
 
 #define SHIFT_MODS  ((1 << GGI_KM_SHIFT) | (1 << GGI_KM_SHIFTL) | (1 << GGI_KM_SHIFTR))
 #define CTRL_MODS  ((1 << GGI_KM_CTRL) | (1 << GGI_KM_CTRLL) | (1 << GGI_KM_CTRLR))
-#define ALT_MODS   ((1 << GGI_KM_ALT) | (1 << GGI_KM_ALTGR))
+#define ALT_MODS   ((1 << GGI_KM_ALTL) | (1 << GGI_KM_ALTR))
 
 
 static void cycle_accuracy(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	
 	/* ... */
 
