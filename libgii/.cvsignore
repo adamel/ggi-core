@@ -8,3 +8,5 @@ config.cache
 config.status
 config.log
 config.h
+stamp-h
+stamp-h.in
