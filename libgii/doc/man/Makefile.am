@@ -1,4 +1,17 @@
 man_MANS = \
+           ggInit.3 \
+           ggExit.3 \
+           ggGetUserDir.3 \
+           ggLockCreate.3 \
+           ggLockDestroy.3 \
+           ggLock.3 \
+           ggUnlock.3 \
+           ggTryLock.3 \
+           ggRegisterCleanup.3 \
+           ggUnregisterCleanup.3 \
+           ggCleanupForceExit.3 \
+           ggGetSwarType.3 \
+           libgg.7 \
            giiInit.3 \
            giiExit.3 \
            giiMTInit.3 \
