@@ -38,6 +38,7 @@
 #include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii-dl.h>
 
 #ifdef HAVE_SIGNAL_H
 #include <signal.h>
