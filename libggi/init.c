@@ -206,6 +206,11 @@ int ggiInit(void)
 		DPRINT_CORE("Debugging=%d\n",_ggiDebugState);
 	}
 
+	str=getenv("GGI_DEBUGSYNC");
+	if (str!=NULL) {
+		_ggiDebugSync=1;
+	}
+		
 	str=getenv("GGI_DEFMODE");
 	if (str!=NULL) {
 		_ggiSetDefaultMode(str);

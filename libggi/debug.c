@@ -40,6 +40,7 @@
 
 /* Global variables */
 uint32 _ggiDebugState=0;
+int _ggiDebugSync=0;
 
 #ifndef __GNUC__
 void DPRINT(const char *form,...)
@@ -62,7 +63,9 @@ void _ggi_dprint(uint32 type, const char *file, int line, const char *form,...)
 		va_start(args, form);
 		fprintf(stderr,"libggi: %s:%i: ",file,line);
 		vfprintf(stderr,form,args);
-		fflush(stderr);
+		if (_ggiDebugSync) {
+			fflush(stderr);
+		}
 		va_end(args);
 	}
 }
