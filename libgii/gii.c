@@ -514,19 +514,19 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 	if (!(curr=inp)) return 0;
 	do {
 
+		if (haspolled && (curr->flags&GII_FLAGS_HASPOLLED)) 
+			*haspolled = 1;
+
 		if (curr->GIIgetselectfdset)
 		{
 			int xx = curr->GIIgetselectfdset(curr,&hlpfd);
-			if (haspolled && (curr->flags&GII_FLAGS_HASPOLLED)) {
-				*haspolled = 1;
-			}
-			for (i = 0; i < xx; i++) {
-				if (FD_ISSET(i,&hlpfd))	{
+
+			for (i = 0; i < xx; i++)
+				if (FD_ISSET(i,&hlpfd)) {
 					DPRINT_EVENTS("Found fd: %d in: %p\n",
 						      i, curr);
 					FD_SET(i,readfds);
 				}
-			}
 			if (xx > max) max=xx;
 		}
 		curr = curr->next;
