@@ -209,6 +209,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		args.exposefunc = args.exposearg = NULL;
+		args.resizefunc = (gii_inputxwin_resizefunc*)_ggi_x_resize;
+		args.resizearg = vis;
 		args.gglock = lock;
 		
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
