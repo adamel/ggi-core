@@ -1,6 +1,0 @@
-INCLUDES = -I${top_srcdir}/include
-LDADD = ${top_builddir}/ggi/libggi.la -lm
-
-noinst_PROGRAMS = warp
-
-warp_SOURCES = color.c dowarp.c main.c readpcx.c readtga.c
