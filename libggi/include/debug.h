@@ -9,12 +9,33 @@ extern int ggiDebugState;
 #ifdef __GNUC__
 
 void _DPRINT(const char *file,int line,const char *format,...);
-#define DPRINT(form,args...)  _DPRINT(__FILE__,__LINE__,form, ##args)
 
-#else
+#ifdef DEBUG
+#define DPRINT(form,args...)  _DPRINT(__FILE__,__LINE__,form, ##args)
+#define LIBGGI_ASSERT(x,str) \
+{ if (x) { \
+		fprintf(stderr,"LIBGGI:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
+		exit(1); \
+} }
+#else /* DEBUG */
+#define DPRINT(form,args...) {}
+#define LIBGGI_ASSERT(x,str) {}
+#endif /* DEBUG */
+
+#else /* __GNUC__ */
 
 extern void DPRINT(const char *format,...);
 
-#endif
+#ifdef DEBUG
+#define LIBGGI_ASSERT(x,str) \
+{ if (x) { \
+		fprintf(stderr,"LIBGGI:INTERNAL ERROR:%s\n",str); \
+		exit(1); \
+} }
+#else /* DEBUG */
+#define LIBGGI_ASSERT(x,str) {}
+#endif /* DEBUG */
+
+#endif /* __GNUC__ */
 
 #endif /* _debug_h_ */
