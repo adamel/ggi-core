@@ -218,8 +218,14 @@ int main(int argc, char **argv)
 	 * well as the bpp/textmode information 
 	 */
 
-	ggi_mode mode;		
-
+	ggi_mode mode = { /* This will cause the default mode to be set */
+		1,                      /* 1 frame [???] */
+		{GGI_AUTO,GGI_AUTO},    /* Default size */
+		{GGI_AUTO,GGI_AUTO},    /* Virtual */
+		{0,0},                  /* size in mm don't care */
+		GT_AUTO,               /* Mode */
+		{GGI_AUTO,GGI_AUTO}     /* Font size */
+	};
 
 	/* Get the arguments from the command line. 
 	 * Set defaults for optional arguments.
@@ -244,20 +250,11 @@ int main(int argc, char **argv)
 		doclip=1; argv++; argc--;
 	}
 	
-	if (argc == 0) {	
-		/* No info given. Let the driver select. */
-		mode=ggiDefaultMode;
-	} else if (argc == 1) {
-		ggiParseMode(*argv, &mode);    /* parse the mode-string */
-	} else {
+	if (argc > 1) {
 		usage(prog);	/* This is not an allowed call format. */
 		return 1;	/* Tell the user how to call and fail. */
 	}
 	
-	/* mode now holds the requested visible 
-	 * and virtual size of the screen.
-	 */
-
 	/* Set up the random number generator. */
 	srandom(time(NULL));
 
@@ -282,6 +279,25 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
+	if (argc == 1) { /* A mode-string was given - so we parse it */
+		if (ggiParseMode(*argv, &mode) != 0) {
+			/* Error parsing mode */
+			fprintf(stderr,
+				"Error parsing mode: %s\n"
+				"Valid modes are:\n"
+"  X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames (T) [bpp] + XOFF + YOFF\n"
+"  X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames [graphtype] + XOFF + YOFF\n\n"
+"  Everything (!) can be omitted, all ommitted values default to GGI_AUTO,\n"
+"  with the exception of a textmode with unspecified size which defaults\n"
+"  to TEXT16.\n  Whitespace is ignored.\n"
+				, *argv);
+			exit(1);
+		}
+		/* mode now holds the requested visible 
+		 * and virtual size of the screen.
+		 */
+	}
+
 	/* that's what we try. See what we get ... */
 	printf("Trying mode ");
 	ggiPrintMode(&mode);
@@ -290,6 +306,7 @@ int main(int argc, char **argv)
 	/* Is the mode possible ? If not, a better one will be
 	 * suggested. 
 	 */
+
 	ggiCheckMode(vis,&mode);
 
 	printf("Suggested mode ");
