@@ -39,8 +39,10 @@ AS_VAR_SET(AS_TR_SH(m4_tolower([cc_has_$1])), $cc_tmp)
 
 dnl Check if -Werror-implicit-function-declaration kills the build.
 
-dnl AIX 4.2 is missing a prototype for (at least) snprintf
+dnl AIX 4.2 is missing a prototype for (at least) snprintf.
 dnl Cygwin 1.5.11 is missing a prototype for (at least) siginterrupt.
+dnl HP/UX 11.11 is missing a prototype for (at least) strtoull.
+dnl True64 (version?) is missing a prototype for (at least) strtoull.
 
 AC_DEFUN([GGI_CHECK_IMPLICIT_DECLARATIONS],
 [
@@ -49,37 +51,43 @@ dnl First check, if we _have_ -Werror-implicit-function-declaration
 GGI_CC_CHECK4_OPTION([Werror-implicit-function-declaration], 0)
 
 if test "$cc_has_werror_implicit_function_declaration" = "yes"; then
-
-	AC_MSG_CHECKING([if the system is missing declarations])
+	ggi_test_funcs="strncasecmp snprintf siginterrupt strtoull"
 
 	dnl Now check for some headers ...
 	AC_CHECK_HEADERS([string.h strings.h signal.h])
 
 	dnl ... for the declarations
-	AC_CHECK_DECLS([strncasecmp, snprintf, siginterrupt],[],[],
-			[#ifdef HAVE_SIGNAL_H
-			#include <signal.h>
-			#endif])
+	for func in $ggi_test_funcs; do
+		AC_CHECK_DECLS($func,[],[],
+			[$ac_includes_default
+			 #ifdef HAVE_SIGNAL_H
+			 #include <signal.h>
+			 #endif])
+	done
 
 	dnl ... and for the symbols.
-	AC_CHECK_FUNCS([strncasecmp snprintf siginterrupt])
+	AC_CHECK_FUNCS($ggi_test_funcs)
 
-	if test "x$ac_cv_have_decl_strncasecmp" = "xno" -a \
-		"x$ac_cv_func_strncasecmp" = "xyes"; then
-	  cc_has_werror_implicit_function_declaration="no"
+	AC_MSG_CHECKING([if the system is missing declarations])
+
+	for func in $ggi_test_funcs; do
+		decl_var=AS_TR_SH([ac_cv_have_decl_$func])
+		func_var=AS_TR_SH([ac_cv_func_$func])
+
+		if eval "test \"x\${$decl_var}\" = \"xno\" -a \
+			      \"x\${$func_var}\" = \"xyes\""; then
+		  cc_has_werror_implicit_function_declaration="no"
+		fi
+	done
+
+	dnl When we can use -Werror-implicit-function-declaration, then
+	dnl there are no declarations missing. Thus the result output
+	dnl must be inverted!
+	if test $cc_has_werror_implicit_function_declaration = "yes"; then
+		AC_MSG_RESULT(no)
+	else
+		AC_MSG_RESULT(yes)
 	fi
-
-	if test "x$ac_cv_have_decl_snprintf" = "xno" -a \
-		"x$ac_cv_func_snprintf" = "xyes"; then
-	  cc_has_werror_implicit_function_declaration="no"
-	fi
-
-	if test "x$ac_cv_have_decl_siginterrupt" = "xno" -a \
-		"x$ac_cv_func_siginterrupt" = "xyes"; then
-	  cc_has_werror_implicit_function_declaration="no"
-	fi
-
-	AC_MSG_RESULT($cc_has_werror_implicit_function_declaration)
 fi
 
 ])
