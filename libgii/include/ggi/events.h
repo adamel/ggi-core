@@ -33,7 +33,7 @@
 #include <ggi/system.h>
 #include <ggi/keyboard.h>
 
-typedef enum gii_event_type {
+typedef enum {
 
 	evNothing = 0,	/* event is not valid. (must be zero)	*/
 
@@ -60,7 +60,7 @@ typedef enum gii_event_type {
 }  gii_event_type;
 
 #define	EVMASK(x)	em ## x = (1 << ev ## x)
-typedef enum gii_event_mask {
+typedef enum {
 
 	EVMASK(Nothing),
 
@@ -111,7 +111,7 @@ typedef enum gii_event_mask {
 /*	this information is reported with all events. Use the <any> field
 **	in a gii_event structure to access these fields.
 */ 
-typedef struct gii_any_event {
+typedef struct {
 
 	COMMON_DATA;
 
@@ -130,11 +130,14 @@ typedef struct gii_any_event {
 #define GII_CMDFLAG_EXTERNAL	(1<<29)	/* Event is sent to/from an external
 					   system (like LibGGI) */
 
-/*	These are used internally either to the application or the
-**	kernel. The recipient must not store references to the data.
-**	If the data information is needed afterwards, copy it!
+
+/*	These are used internally or to/from the application.
+	The same event is used for both Command and Information	events.
+	The recipient must not store references to the data. If	the data
+	information is needed afterwards, copy it!
 */
-typedef struct gii_cmd_nodata_event {
+
+typedef struct {
 
 	COMMON_DATA;
 
@@ -142,14 +145,9 @@ typedef struct gii_cmd_nodata_event {
 
 } gii_cmd_nodata_event;
 
-#define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
 
-/*	These are used internally either to the application or the
- *	kernel. The same event is used for both Command and Information
- *	events. The recipient must not store references to the data. If
- *	the data information is needed afterwards, copy it!
- */
-typedef struct gii_cmd_event {
+#define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
+typedef struct {
 
 	COMMON_DATA;
 
@@ -170,15 +168,15 @@ typedef struct gii_cmd_event {
  * changes via devinfo. But you need to re-query the valinfo records.
  */
 #define GII_CMDCODE_GETDEVINFO	(0x01)
-typedef struct gii_cmddata_getdevinfo {
+typedef struct {
 	
 	char		longname[75];
 	char		shortname[5];
 	
 	gii_event_mask	can_generate;
 
-	int 		num_buttons;	/* Maximum number of buttons. */
-	int		num_axes;	/* Maximum number of axes. */
+	uint32		num_buttons;	/* Maximum number of buttons. */
+	uint32		num_axes;	/* Maximum number of axes. */
 
 } gii_cmddata_getdevinfo;
 
@@ -186,7 +184,7 @@ typedef struct gii_valrange {
 	sint32		min, center, max;
 } gii_valrange;
 
-typedef enum gii_physical_quantity_measured { 
+typedef enum { 
 	GII_PT_UNKNOWN,			/* unknown */
 	GII_PT_TIME, 			/* base unit s */
 	GII_PT_FREQUENCY,		/* base unit 1/s (Hz) */
@@ -217,7 +215,7 @@ typedef enum gii_physical_quantity_measured {
  * axis.
  */
 #define GII_CMDCODE_GETVALINFO	(0x02)
-typedef struct gii_cmddata_getvalinfo {
+typedef struct {
 	
 	uint32		number;		/* Number of the valuator */
 /* You may send this to get all valuators at once. Not recommended. */
@@ -252,7 +250,7 @@ typedef struct gii_cmddata_getvalinfo {
 
 /*	Exposure events give rectangles that need to be refreshed.
 */
-typedef struct gii_expose_event {
+typedef struct {
 
 	COMMON_DATA;
 
@@ -265,7 +263,7 @@ typedef struct gii_expose_event {
 /*	key events should be used to report events obtained from keys and
 **	other switches. 
 */
-typedef struct gii_key_event {
+typedef struct {
 
 	COMMON_DATA;
 
@@ -280,7 +278,7 @@ typedef struct gii_key_event {
 **	Depending on the event type, the values are either absolute
 **	or relative.
 */
-typedef struct gii_pmove_event {
+typedef struct {
 
 	COMMON_DATA;
 
@@ -293,7 +291,7 @@ typedef struct gii_pmove_event {
 **	state.  Depending on the event type, the button is either being
 **	pressed or released.
 */
-typedef struct gii_pbutton_event {
+typedef struct {
 
 	COMMON_DATA;
 
@@ -321,7 +319,7 @@ typedef struct gii_pbutton_event {
 **	input device valuators. Only a range of 32 valuators beginning
 **	from first can be reported with one event.
 */
-typedef struct gii_val_event {
+typedef struct {
 
 	COMMON_DATA;
 
@@ -331,7 +329,7 @@ typedef struct gii_val_event {
 
 } gii_val_event;
 
-typedef union gii_event {
+typedef union {
 
 	uint8			size;		/* size of this event	*/
 
