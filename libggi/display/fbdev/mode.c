@@ -53,30 +53,23 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 	switch(num) {
 
-	case 0:
-		strcpy(apiname, "display-fbdev");
+	case 0: strcpy(apiname, "display-fbdev");
 		return 0;
 
-	case 1:
-		strcpy(apiname, "generic-stubs");
+	case 1: strcpy(apiname, "generic-stubs");
 		return 0;
 
-	case 2:
-		if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_TEXT) {
+	case 2: strcpy(apiname, "generic-color");
+		return 0;
+
+	case 3: if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
 			sprintf(apiname, "generic-text-%d",
-				GT_SIZE(LIBGGI_MODE(vis)->graphtype));
+				GT_SIZE(LIBGGI_GT(vis)));
 			return 0;
 		} 
 		
 		sprintf(apiname, "generic-linear-%d", 
-			GT_SIZE(LIBGGI_MODE(vis)->graphtype));
-		return 0;
-
-	case 3:
-		if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_TEXT)
-			return -1;
-
-		strcpy(apiname, "generic-color");
+			GT_SIZE(LIBGGI_GT(vis)));
 		return 0;
 	}
 
@@ -164,12 +157,6 @@ static int do_getmmap(ggi_visual *vis)
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = ff->orig_fix.line_length;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
-	/* set up palette */
-
-	if (GT_SCHEME(gt) == GT_PALETTE) {
-		vis->palette = _ggi_malloc((1 << GT_DEPTH(gt))*sizeof(ggi_color));
-	}
-	
 	return 0;
 }
 
@@ -181,6 +168,9 @@ static int do_setmode(ggi_visual *vis)
 	int err, id;
 
 	char libname[256], libargs[256];
+
+	ggi_graphtype gt;
+
 
 	err = do_getmmap(vis); if (err) {
 		return err;
@@ -198,9 +188,20 @@ static int do_setmode(ggi_visual *vis)
 		DPRINT("Success in loading %s (%s)\n", libname, libargs);
 	}
 
-	vis->opdraw->setorigin  = GGIsetorigin;
-	vis->opcolor->setpalvec = GGIsetpalvec;
+	/* set up palette */
 
+	gt = LIBGGI_GT(vis);
+
+	if ((GT_SCHEME(gt) == GT_PALETTE) || (GT_SCHEME(gt) == GT_TEXT)) {
+
+	    	int nocols = 1 << GT_DEPTH(gt);
+
+		vis->palette = _ggi_malloc(nocols * sizeof(ggi_color));
+
+		vis->opcolor->setpalvec = GGIsetpalvec;
+	}
+	
+	vis->opdraw->setorigin  = GGIsetorigin;
 
 	DPRINT("display-fbdev: do_setmode SUCCESS\n");
 
