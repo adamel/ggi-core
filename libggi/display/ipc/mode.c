@@ -115,13 +115,13 @@ int GGI_ipc_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 		return 0;
 
 	case 3: if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT)
-			return -1;
+			return GGI_ENOMATCH;
 
 		strcpy(apiname, "generic-color");
 		return 0;
 	}
 
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
