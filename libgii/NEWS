@@ -13,8 +13,9 @@ New in 0.7: 2000-*;
 * Support compiler type checking on gii_input_t.
 * New command events GII_CMDCODE_PREFER_ABSPTR and GII_CMDCODE_PREFER_RELPTR.
 
-* input-directx
-  - New inputlib for DirectInput on Win32.
+* input-linux-evdev
+  - new target to support the new evdev input API present in Linux 2.4 and
+    2.2.18. Should handle mice, joysticks and keyboards.
 * input-linux-mouse
   - Improved autodetection of mousetype.
 * input-mouse
@@ -23,6 +24,10 @@ New in 0.7: 2000-*;
 * input-x/input-xwin
   - Prevent events from lagging in the socket queue in apps that don't call
     XFLush/XSync frequently.
+* input-directx
+  - New inputlib for DirectInput on Win32.
+* filter-keytrans
+  - Added new filter to arbitrarily remap key events.
 
 
 New in 0.6: 1999-05-17;
