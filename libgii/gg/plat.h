@@ -33,6 +33,8 @@
 
 /* gg_dlhand is only needed for dl_win32 and dl_darwin */
 typedef void * gg_dlhand;
+/* XXX this is just here not to break the darwin build. */
+#define GG_MODULE_GLOBAL 1
 
 #ifdef HAVE_UNISTD_H
 # include <unistd.h>
