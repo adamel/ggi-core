@@ -23,11 +23,11 @@
 
 #define PIXEL_WADDR(vis,x,y)  \
 	((uint16 *) ((uint8 *) LIBGGI_CURWRITE(vis) +  \
-		y*LIBGGI_W_BPLAN(vis).stride) + (x>>4))
+		(y) * LIBGGI_W_PLAN(vis).next_line) + ((x) >> 4))
 
 #define PIXEL_RADDR(vis,x,y)  \
 	((uint16 *) ((uint8 *) LIBGGI_CURREAD(vis) +  \
-		y*LIBGGI_R_BPLAN(vis).stride) + (x>>4))
+		(y) * LIBGGI_R_PLAN(vis).next_line) + ((x) >> 4))
 
 
 int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
@@ -35,7 +35,7 @@ int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	uint16 *dest = PIXEL_WADDR(vis, x, y);
 	uint16 mask = 0x8000 >> (x & 15);
 
-	int plane_add = LIBGGI_W_BPLAN(vis).plane_stride;
+	int plane_add = LIBGGI_W_PLAN(vis).next_plane / 2;
 	int i;
 
 	for (i=GT_DEPTH(LIBGGI_GT(vis)); i > 0; i--) {
@@ -52,6 +52,7 @@ int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
+
 int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	ggi_pixel col = 0;
@@ -59,7 +60,7 @@ int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 	uint16 *dest = PIXEL_RADDR(vis, x, y);
 	uint16 shift = 15 - (x & 15);
 
-	int plane_add = LIBGGI_R_BPLAN(vis).plane_stride;
+	int plane_add = LIBGGI_R_PLAN(vis).next_plane / 2;
 	int i, depth = GT_DEPTH(LIBGGI_GT(vis));
 
 	for (i=0; i < depth; i++) {

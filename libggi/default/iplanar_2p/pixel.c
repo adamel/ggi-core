@@ -23,11 +23,13 @@
 
 #define PIXEL_WADDR(vis,x,y)  \
 	((uint16 *) ((uint8 *) LIBGGI_CURWRITE(vis) +  \
-		y*LIBGGI_W_IPLAN(vis).stride) + (x>>4))
+		(y) * LIBGGI_W_PLAN(vis).next_line) +  \
+		((x) >> 4) * GT_DEPTH(LIBGGI_GT(vis)))
 
 #define PIXEL_RADDR(vis,x,y)  \
-	((uint16 *) ((uint8 *) LIBGGI_CURREAD(vis) +  \
-		y*LIBGGI_R_IPLAN(vis).stride) + (x>>4))
+	((uint16 *) ((uint8 *) LIBGGI_CURREAD(vis)  +  \
+		(y) * LIBGGI_R_PLAN(vis).next_line) +  \
+		((x) >> 4) * GT_DEPTH(LIBGGI_GT(vis)))
 
 
 int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
