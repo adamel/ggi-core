@@ -38,10 +38,6 @@
  **
  **************************************************/
 
-#ifndef NULL
-#define NULL  ((void *) 0L)
-#endif
-
 #ifndef MIN
 #define MIN(a, b)  ((a) < (b) ? (a) : (b))
 #endif
@@ -78,24 +74,18 @@ typedef struct fbdev_hook
 
 	void *kbd_priv;
 	
-	/* Mouse info */
-
-	int mouse_fd;
-	void *mouse_priv;
-	char *mousetype;
-	
 	/* Joystick info */
 	
 	int joy_fd;
 	void *joy_priv;
 	char *joysticktype;
 
-	/* Spaceorb info */
-		
-	int orb_fd;
-	void *orb_priv;
-	char *orbtype;
+	/* Mouse info */
 
+	int mouse_fd;
+	void *mouse_priv;
+	char *mousetype;
+	
 	/* Framebuffer info */
 
 	void *fb_ptr;
@@ -124,6 +114,11 @@ typedef struct fbdev_hook
 	/* Miscellaneous */
 
 	int need_redraw;
+	
+	/* Kgicon specific */
+	
+	ggi_gc *normalgc;
+	int have_kgi;
 
 } fbdev_hook;
 

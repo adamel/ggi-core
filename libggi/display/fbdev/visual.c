@@ -53,11 +53,12 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 
 	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(fbdev_hook));
-
+	
 	ff->fb_ptr = NULL;
 	ff->mouse_fd = -1;
 	ff->need_redraw = 0;
-
+	ff->have_kgi = 0;
+		
 	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
 
 	
@@ -128,7 +129,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	ff->mousetype    = strdup(fbdev_options[0].result);
 	ff->joysticktype = strdup(fbdev_options[1].result);
 
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	LIBGGI_GC(vis) = ff->normalgc = _ggi_malloc(sizeof(ggi_gc));
 
 
 	/* Mode management */
@@ -167,9 +168,9 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (ff->mousetype)    free(ff->mousetype);
 	if (ff->joysticktype) free(ff->joysticktype);
 
-	free(ff);
+	free(ff->normalgc);
 
-	free(LIBGGI_GC(vis));
+	free(ff);
 
 	DPRINT("display-fbdev: GGIdlcleanup done.\n");
 

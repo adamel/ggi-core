@@ -99,6 +99,13 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		sprintf(apiname, "generic-linear-%d", 
 			GT_SIZE(LIBGGI_GT(vis)));
 		return 0;
+		
+	case 4:
+		if (ff->have_kgi) {
+			strcpy(apiname, "generic-kgi");
+			return 0;
+		}
+		break;
 	}
 
 	return -1;
@@ -355,6 +362,7 @@ static int do_mmap(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 	int err, id;
 
 	char libname[256], libargs[256];
@@ -385,6 +393,13 @@ static int do_setmode(ggi_visual *vis)
 
 		DPRINT_LIBS("Success in loading %s (%s)\n", 
 			    libname, libargs);
+	}
+
+	if (_ggiOpenDL(vis, "generic-kgi", NULL, NULL) != NULL) {
+		ff->have_kgi = 1;
+	} else {
+		LIBGGI_GC(vis) = ff->normalgc;
+		ff->have_kgi = 0;
 	}
 
 	/* set up palette */
