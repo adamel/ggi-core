@@ -1,18 +1,25 @@
 .TH "input-tcp" 7 GGI
 .SH NAME
-input-tcp \- TCP event filter input
+\fBinput-tcp\fR : TCP event filter input
 .SH SYNOPSIS
-\fBinput-tcp\fR : {\fIhost\fR} : {\fIport\fR}
+.nb
+input-tcp: <host>:<port>
+.fi
 .SH DESCRIPTION
-Reads events from a TCP-socket who's peer end is the filter-tcp filter, also included in LibGII. The filter-tcp filter takes the same arguments as the tcp inputlib, and anyone of the sublibs can be the listening end.
+Reads events from a TCP-socket who's peer end is the filter-tcp
+filter, also included in LibGII. The filter-tcp filter takes the same
+arguments as the tcp inputlib, and anyone of the sublibs can be the
+listening end.
 .SH OPTIONS
 .TP
-\fBhost\fR
-The hostname to connect to. If this is set to "listen" the sublib will enter listening mode and wait for the corresponding sublib to connect.
+\fBhost\fR 
+The hostname to connect to. If this is set to \fBlisten\fR the
+sublib will enter listening mode and wait for the corresponding
+sublib to connect.
 .PP
 .TP
 \fBport\fR
 Specifies the port to connect to/listen on.
 .PP
 .SH SEE ALSO
-\fBfilter-tcp\fR (7) 
+\fBfilter-tcp(7)\fR

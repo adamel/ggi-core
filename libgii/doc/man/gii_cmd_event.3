@@ -1,40 +1,36 @@
 .TH "gii_cmd_event" 3 GGI
 .SH NAME
-gii_cmd_event, gii_cmd_nodata_event \- LibGII commands and information events
+\fBgii_cmd_event\fR, \fBgii_cmd_nodata_event\fR : LibGII commands and information events
 .SH SYNOPSIS
+.nb
 #include <ggi/events.h>
-.SH DESCRIPTION
-.nf
 
 typedef struct {
 
-	COMMON_DATA;
+    COMMON_DATA;
 
-	uint32	code;
+    uint32    code;
 
 } gii_cmd_nodata_event;
 
-.fi
-.nf
-
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
-
-.fi
-.nf
 
 typedef struct gii_cmd_event {
 
-        COMMON_DATA;
+    COMMON_DATA;
 
-        uint32  code;
-        uint8   data[GII_CMD_DATA_MAX];
+    uint32  code;
+    uint8   data[GII_CMD_DATA_MAX];
 
 } gii_cmd_event;
-
 .fi
-These are used internally either to the application or the kernel. The same event is used for both Command and Information events.
+.SH DESCRIPTION
+These are used internally either to the application or the kernel. The
+same event is used for both Command and Information events.
 .SH GENERATED EVENTS
-\fBgii_cmd_event\fR is the basic structure for \fBevCommand\fR and \fBevInformation\fR events. It may need to be casted to some other structure (depending on \fBcode\fR) to access the data.
+\fBgii_cmd_event\fR is the basic structure for \fBevCommand\fR and
+\fBevInformation\fR events.  It may need to be casted to some other
+structure (depending on \fBcode\fR) to access the data.
 .SH STRUCTURE MEMBERS
 .TP
 \fBcode\fR
@@ -42,9 +38,12 @@ The command or request code.
 .PP
 .TP
 \fBdata\fR
-Provides raw access to the device and/or command specific data. The recipient must not store references to the data. If the data information is needed afterwards, copy it!
+Provides raw access to the device and/or command specific
+data. The recipient must not store references to the data. If the
+data information is needed afterwards, copy it!
 .PP
 .SH DEVICE INFORMATION
-One use of \fBevCommand\fR is to convey some capabilities of a GII device, via the \fBGII_CMDCODE_GETDEVINFO\fR command code.
+One use of \fBevCommand\fR is to convey some capabilities of a GII device,
+via the \fBGII_CMDCODE_GETDEVINFO\fR command code.
 .SH SEE ALSO
-\fBgii_event\fR (3), \fBgii_cmddata_getdevinfo\fR (3) 
+\fBgii_event(3)\fR, \fBgii_cmddata_getdevinfo(3)\fR

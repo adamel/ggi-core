@@ -1,20 +1,20 @@
 .TH "gii_cmddata_getdevinfo" 3 GGI
 .SH NAME
-gii_cmddata_getdevinfo \- GII device capabilities description
+\fBgii_cmddata_getdevinfo\fR : GII device capabilities description
 .SH SYNOPSIS
+.nb
 #include <ggi/events.h>
-.SH DESCRIPTION
-.nf
 
 typedef struct {
-	char		longname[75];
-	char		shortname[5];
-	gii_event_mask	can_generate;
-	uint32		num_button;
-	uint32		num_axes;
+    char              longname[75];
+    char              shortname[5];
+    gii_event_mask    can_generate;
+    uint32            num_button;
+    uint32            num_axes;
 } gii_cmddata_getdevinfo;
-
 .fi
+.SH DESCRIPTION
+This structure describe an input device.
 .SH STRUCTURE MEMBERS
 .TP
 \fBlongname\fR
@@ -30,11 +30,12 @@ This mask tells what kind of events this device can generate.
 .PP
 .TP
 \fBnum_buttons\fR
-The number of button this device has. \fBGII_NUM_UNKNOWN\fR means that the number of button is not known.
+The number of button this device has.  \fBGII_NUM_UNKNOWN\fR
+means that the number of button is not known.
 .PP
 .TP
 \fBnum_axes\fR
 The number of axes this device has.
 .PP
 .SH SEE ALSO
-\fBgiiQueryDeviceInfo\fR (3) 
+\fBgiiQueryDeviceInfo(3)\fR

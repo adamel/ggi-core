@@ -1,10 +1,13 @@
 .TH "input-linux-kbd" 7 GGI
 .SH NAME
-input-linux-kbd \- Linux console keyboard input
+\fBinput-linux-kbd\fR : Linux console keyboard input
 .SH SYNOPSIS
-\fBinput-linux-kbd\fR : [\fIdevice\fR]
+.nb
+input-linux-kbd: [<device>]
+.fi
 .SH DESCRIPTION
-\fBinput-linux-kbd\fR puts the Linux console into mediumraw mode and reads keyboard events from it.
+\fBinput-linux-kbd\fR puts the Linux console
+into mediumraw mode and reads keyboard events from it.
 .SH OPTIONS
 .TP
 \fBdevice\fR
@@ -13,9 +16,9 @@ Names the tty to open; the default is \fB/dev/tty\fR.
 .SH ENVIRONMENT VARIABLES
 .TP
 \fBGII_CTRLALT_VTSWITCH\fR
-If set, the key combination to switch VTs is [\fBCtrl\fR+\fBAlt\fR+\fBFn\fR] . Otherwise, [\fBAlt\fR+\fBFn\fR] is used.
+If set, the key combination to switch VTs is
+\fBCtrl-Alt-Fn\fR. Otherwise \fBAlt-Fn\fR is used.
 .PP
 .SH FEATURES
 .IP \(bu 4
 Generates evKey* events.
-

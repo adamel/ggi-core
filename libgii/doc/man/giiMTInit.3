@@ -1,17 +1,22 @@
 .TH "giiMTInit" 3 GGI
 .SH NAME
-giiMTInit \- Make LibGII thread-safe
+\fBgiiMTInit\fR : Make LibGII thread-safe
 .SH SYNOPSIS
-\fB#include <ggi/gii.h>\fR
+.nb
+#include <ggi/gii.h>
 
-int \fBgiiMTInit\fR( void );
+int giiMTInit(void);
+.fi
 .SH DESCRIPTION
-\fBgiiMTInit\fR sets up LibGII so that it is fully thread-safe. This allows the application to call LibGII functions (on the same input) without doing its own locking. This will enable extra checks and locks that are off by default to avoid overhead.
-
-This function does not replace \fBgiiInit\fR, which must still be called at least once.
+\fBgiiMTInit\fR sets up LibGII so that it is fully thread-safe. This
+allows the application to call LibGII functions (on the same input)
+without doing its own locking. This will enable extra checks and locks
+that are off by default to avoid overhead.
+This function does not replace \fBgiiInit\fR, which must still be called
+at least once.
 .SH RETURN VALUE
 \fBgiiMTInit\fR returns \fB0\fR on sucessful execution.
 .SH KNOWN BUGS
 This function has not been well tested.
 .SH SEE ALSO
-\fBgiiInit\fR (3) 
+\fBgiiInit(3)\fR

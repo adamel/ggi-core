@@ -1,21 +1,31 @@
 .TH "giiEventSend" 3 GGI
 .SH NAME
-giiEventSend \- Inject an event into the input
+\fBgiiEventSend\fR : Inject an event into the input
 .SH SYNOPSIS
-\fB#include <ggi/gii.h>\fR
+.nb
+#include <ggi/gii.h>
 
-int \fBgiiEventSend\fR( gii_input_t \fIinp\fR, gii_event *\fIev\fR );
+int giiEventSend(gii_input_t inp, gii_event *ev);
+.fi
 .SH DESCRIPTION
-\fBgiiEventSend\fR injects an event into the queue. Such events can be identified by \fB(event->any.target == GII_EV_TARGET_QUEUE)\fR. There are three main uses for this function:
+\fBgiiEventSend\fR injects an event into the queue. Such events can be
+identified by \fB(event->any.target == GII_EV_TARGET_QUEUE)\fR.  There
+are three main uses for this function:
+.IP 1 4
+\fISimulating\fR input for independent subprograms.
+.IP 2 4
 .RS
-.IP \(bu 4
-"Simulating" input for independent subprograms.
-.IP \(bu 4
-Sending events to externally attached programs via specialized "inputs", that are actually rather "outputs".
-.IP \(bu 4
-Sending command events to inputs, like querying the axis of a valuator device.
-.RE
+.TP
+Sending events to externally attached programs via specialized
+\fIinputs\fR, that are actually rather \fIoutputs\fR.
+.PP
+.IP 3 4
+.RS
+.TP
+Sending command events to inputs, like querying the axis
+of a valuator device.
+.PP
 .SH RETURN VALUE
 \fBgiiEventSend\fR returns \fB0\fR on success, or an error code otherwise.
 .SH SEE ALSO
-\fBgiiEventPoll\fR (3) 
+\fBgiiEventPoll(3)\fR

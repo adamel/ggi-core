@@ -1,17 +1,28 @@
 .TH "giiQueryValInfo" 3 GGI
 .SH NAME
-giiQueryValInfo \- Get data about valuators
+\fBgiiQueryValInfo\fR : Get data about valuators
 .SH SYNOPSIS
-\fB#include <ggi/gii.h>\fR
+.nb
+#include <ggi/gii.h>
 
-int \fBgiiQueryValInfo\fR( gii_input_t *\fIinp\fR, uint32 \fIorigin\fR, uint32 \fIvalnumber\fR, gii_cmddata_getvalinfo *\fIinfo\fR );
+int giiQueryValInfo(gii_input_t inp, uint32 origin,
+                    uint32 valnumber, gii_cmddata_getvalinfo *info);
+.fi
 .SH DESCRIPTION
-Though when using GII inputs the exact type of device is fully transparent to the program, information about the device that is actually attached to a given gii input and origin id can be queried, e.g. for configuration interfaces.
+Though when using GII inputs the exact type of device is fully
+transparent to the program, information about the device that is
+actually attached to a given gii input and origin id can be queried,
+e.g. for configuration interfaces.
 
-For \fBgiiQueryValInfo\fR is used on devices, where \fBgiiQueryDeviceInfo\fR has indicated that the device has one or more valuator axes and you want to gather additional info about the physical equivalent of each axis.The parameters \fIinp\fR and \fIorigin\fR select the input to query and \fIvalnumber\fR selects the specific valuator (an input can have multiple valuators).
-
-The queried data is put into \fIinfo\fR. See \fBgii_cmddata_getvalinfo\fR (3) for the description of the structure.
+For \fBgiiQueryValInfo\fR is used on devices, where \fBgiiQueryDeviceInfo\fR
+has indicated that the device has one or more valuator axes and you
+want to gather additional info about the physical equivalent of each
+axis.The parameters \fBinp\fR and \fBorigin\fR select the input to query
+and \fBvalnumber\fR selects the specific valuator (an input can have
+multiple valuators).
+The queried data is put into \fBinfo\fR.  See
+\fBgii_cmddata_getvalinfo(3)\fR for the description of the structure.
 .SH RETURN VALUE
-Returns \fB0\fR on success (\fIinfo\fR is valid, then) or \fB-1\fR otherwise.
+Returns \fB0\fR on success (\fBinfo\fR is valid, then) or \fB-1\fR otherwise.
 .SH SEE ALSO
-\fBgiiQueryDeviceInfo\fR (3) 
+\fBgiiQueryDeviceInfo(3)\fR
