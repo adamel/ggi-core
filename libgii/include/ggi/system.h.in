@@ -40,6 +40,11 @@
 # endif
 #endif /* ! __WIN32__ */
 
+/* EXPORTVAR and IMPORTVAR are supposed to be used in
+ * declarations of exported and imported variables
+ * respectively.
+ */
+
 #ifdef __WIN32__
 # define EXPORTVAR	extern __declspec(dllexport)
 # define IMPORTVAR	extern __declspec(dllimport)
