@@ -135,7 +135,7 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 		goto fail_next;
 
 	hr = IDirectInputDevice_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
-						(LPVOID *)&dev);
+						(LPVOID *)(void *)&dev);
 	IDirectInputDevice_Release(tmpdev);
 	tmpdev = NULL;
 	if (FAILED(hr))
