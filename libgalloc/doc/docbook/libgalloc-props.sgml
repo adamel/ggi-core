@@ -21,7 +21,7 @@ members specific to the three resource variants: "tank", "motor", and
 "carb" resources, and is described in the next three sections.
 </para>
 <para>
-The quantity member is a generic field for storing an integer attribute.
+The qty member is a generic field for storing an integer attribute.
 For example, a GA_RT_SPRITE_SPRITE motor resource would use this field in 
 negotiation of how many sprites it can display on the screen simultaneuously.
 </para>
@@ -322,7 +322,7 @@ flag indicates the ability to gamma correct or adjust between colorspaces
 <sect2 id="carb-members">
 <title>Organization of the carb resource</title>
 <para>
-The carb properties members named must and can contain each a ggiGA_rop
+The carb properties members named "must" and "can" contain each a ggiGA_rop
 named rop, a ggiGA_adjuster named adj, and a ggiGA_storage_type named
 tostorage.  The former are described above; the latter refer to the type
 of storage of the destination resource, which the carb and the motor that
@@ -358,3 +358,4 @@ the addresses of internal CLUT/ILUT/TLUT tables stored in VRAM.
 </sect2>
 </sect1>
 </chapter>
+

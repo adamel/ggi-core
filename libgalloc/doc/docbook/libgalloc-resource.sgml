@@ -33,7 +33,7 @@ that no nested data structures are allowed in a private data area.
 <title>Types of Resources</title>
 
 <para>
-The Type indicates to LibGAlloc the general type of feature that the
+The res_type indicates to LibGAlloc the general type of feature that the
 resource represents.  It is used by LibGAlloc targets to route the feature
 to code in the target or in a helper library that is designed specifically
 to handle resources of that type.  There are families of types and,
@@ -76,8 +76,7 @@ to other features.  There are many kinds.  A buffer is usually attached to
 another resource with the <symbol/GA_STATE_SEEABOVE/ state flag described
 later in this chapter.  That is because anciliary buffers usually define
 extra data for each pixel in a resource that contains pixel data, and
-would be meaningless without a resource to be associated with.  The
-exception to this rule of thumb is the texture buffer sub-type.
+would be meaningless without a resource to be associated with.
 </para>
 <para>
 Resource of sub-type <symbol/GA_RT_BUFFER_ZBUFFER/ represent a 3D
@@ -99,10 +98,14 @@ buffers.  These are a popular software rendering technique that may some
 day find itself with hardware assistance.
 </para>
 <para>
-Resources of sub-type <symbol/GA_RT_BUFFER_TBUFFER/ are how we classify
-BLT, pattern, and 3D texture buffers.  These contain data meant to be fed
-into a graphics engine which will transform it before sending it to the
-screen, and they can be of any size or shape.
+Resources of type <symbol/GA_RT_BUFFER_SWATCH/ will result in the
+allocation of onboard or offboard areas where you can draw in the same
+pixel format as the main framebuffer.  The swatch is different than 
+simply allocating off-screen area by adjusting virtual resolution, because 
+on double and triple buffered displays (where the ggi_mode's "frame" 
+element is > 1), the virtual area exists once for each frame.  On-board 
+swatch resources are kept only one per visual, and so they are more efficient.
+(And, unlike virtual area, they can also be requested as off-board buffers.)
 </para>
 <para>
 Resources of sub-types <symbol/GA_RT_BUFFER_LSTEREO/ and
@@ -111,19 +114,6 @@ the display data for the user's left and right eyes when using 3D viewing
 devices.  (We put them in for Steffen, author of KGI, he knows more.)
 </para>
 </sect2>
-
-<sect2 id="swatch-resource">
-<title>Swatch, scratch space, or spare resources</title>
-<para>
-Requesting resources of type <symbol/GA_RT_SWATCH/ will result in the
-allocation of onboard or offboard areas where you can draw in the same
-pixel format as the main framebuffer.  There are no sub-types for this
-type of feature.  The swatch is different than simply allocating
-off-screen area by adjusting virtual resolution, because on double and
-triple buffers (where the ggi_mode's "frame" element is > 1), the virtual
-area exists once for each frame.  On-board swatch resources are kept only
-one per visual, and so they are more efficient.
-</para>
 
 <sect2 id="sprite-resource">
 <title>Sprite Resources</title>
@@ -166,7 +156,7 @@ screen.
 <title/Video related resources/
 <para>
 Resources of type <symbol/GA_RT_VIDEO/ represent areas of the screen which
-may be fed data from a TV tuner or hardware DVD/MPEG/H.32x source.
+may be fed data from a TV tuner or hardware DVD/MPEG1/H.32x source.
 </para>
 </sect2>
 
@@ -187,9 +177,9 @@ Resources of sub-type <symbol/GA_RT_WINDOW_MM/ are hardware address
 translation windows which cause some of the IO space of the target to
 refer to the contents of a region of the screen with the origin and stride
 of the data being that of the window. If you understand modern CPUs, this
-can be thought of as a virtual memory layer for rectangles in graphics
-memory.  If you've ever used the display-sub LibGGI target, then this
-would be a hardware accelerated display-sub with directbuffer.
+can be thought of as an MMU for rectangles in graphics memory.  If you've 
+ever used the display-sub LibGGI target, then this would be a hardware 
+accelerated display-sub with directbuffer.
 </para>
 </sect2>
 
@@ -231,9 +221,9 @@ you to read or modify the images of the characters.
 <sect1 id="resource-variant">
 <title>Variants: Motors, Tanks, and Carbs</title>
 <para>
-The flag GA_RT_MOTOR, if set, indicates that the resource is a motor
+The flag GA_RT_MOTOR, if set, indicates that the resource is a "motor"
 resource; The flag GA_RT_CARB, if set, indicates that the resource is
-a carb resource;  if neither flag is set, the resource is a tank resource.
+a "carb" resource;  if neither flag is set, the resource is a "tank" resource.
 </para>
 <para>
 Motor resources represent the capabilities of the target to perform
@@ -434,7 +424,7 @@ resource. (In rare cases, this can be LibGAlloc.)  It is not altered after
 the resource is created.  This flag designates the resource to represent a
 feature that is currently being used, and cannot be reallocated.  Any
 feature anywhere in the request list which would force this resource to be
-reallocated or interrupted in any way will fail.
+reallocated or use of it to be interrupted in any way will fail.
 </para>
 </sect2>
 

@@ -31,13 +31,13 @@ to be coded with as high a quality as the recommended mode; it is an
 essential part of LibGAlloc even if it is not recommended.
 </para>
 <para>
-Before we get into the differences in the way LibGAlloc code is written
-versus regular LibGGI code, we will look at the the way LibGGI
-applications set a video mode and the way LibGAlloc does, so that we are
-familiar with the functions.  A normal LibGGI Application would set a mode
-like this (we have removed the error checking to keep the examples
-simple.)  You should refer to the LibGGI documentation if you are new to
-LibGGI, to understand the below listing.
+Before we get into the differences in the way LibGAlloc application code 
+is written versus regular LibGGI application code, we will look at the 
+the way LibGGI applications set a video mode and the way LibGAlloc 
+applications do, so that we are familiar with the functions.  A normal 
+LibGGI Application would set a mode like this (we have removed the error 
+checking to keep the examples simple.)  You should refer to the LibGGI 
+documentation if you are new to LibGGI, to understand the below listing.
 </para>
 <programlisting>
 
@@ -79,7 +79,7 @@ this:
 In the above listing, we see that we have an additional step.  The
 function <function/ggiGAAddSimpleMode/ is a lot like
 <function/ggiSetSimpleMode/, except that it puts a request for a video
-mode into a request list, rather than checking it right away.  There 
+mode into a request list, rather than checking/setting it right away.  There 
 are also ggiGAAdd* functions that look like the other ggiSet* functions.  
 The variable <symbol/reqlist/ is what is then checked and set.
 It is sort of the same thing as the variable <symbol/mode/ in the first
@@ -219,7 +219,8 @@ and then ask for more features, and so on.
 </para>
 <para>
 (There is a way to do this for other resources, as well, and it is
-called a "tag", but that is an advanced feature, for another chapter.) 
+called a "tag", but that is an advanced feature, left for discussion
+later in another chapter.) 
 </para>
 </sect2>
 <sect2 id="libgalloc-listhandling">
@@ -271,13 +272,13 @@ result handle correctly, the reslist must have been gotten from the
 reqlist with ggiGACheck or ggiGAGet and/or ggiGASet, and the handle
 must be transferred before the reqlist is altered.  (By "altering the 
 reqlist", we mean adding any resources to it or using it to release 
-in-use resources.  It is fine to alter the properties of individual 
-resources.)
+in-use resources.  Altering the properties of individual resources
+will not confuse ggiGAHandle.)
 </para>
 <para>
 Similarly, you should not call ggiGARelease on a request list that
 has been altered since it was created by an API call.  It is strongly
-advised to make sure your handles and lists are valid before calling 
+advised to be sure your handles and lists are valid before calling 
 ggiGARelease or ggiGASet, since these affect the running visual.
 </para>
 <para>
@@ -308,8 +309,8 @@ Once resources are in use, the ggiGARelease command can be used to free
 them; it is usually not called directly but is called by an extension
 library function named something like "GerbilRelease" instead, so that
 other things can be deallocated along with the resource. When ggiGARelease
-is (successfully) called, the resource will deleted from the request list, 
-the handle passed will be set to NULL, and any other handle to that 
+is (successfully) called, the resource will be deleted from the request 
+list, the handle passed will be set to NULL, and any other handle to that 
 resource will become invalid.
 </para>
 </sect2>
