@@ -51,6 +51,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	*_vis = _GGI_auto_findOptimalTarget(priv);
 	GGIDPRINT("display-auto: Found optimal target: %p\n", *_vis);
 
+	free(priv);
+
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
 }
