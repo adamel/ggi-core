@@ -19,7 +19,7 @@ Reference (used for collection of RefEntries, but I just stick them in a
 RefEntry (corresponds to a manpage entry)
 
 Synopsis
-Arg (argument in CmdSynopsis)
+Arg (argument in CmdSynopsis (?))
 FuncSynopsis
 
 Emphasis
@@ -45,11 +45,8 @@ Hardware (I say you'd use this if you defining what a 'trackball' is or somethin
 MouseButton (!) (oh, and there are KeyCaps/Syms too...)
 Option (in a command)
 
-Literal (literal strings, used in-line.  Any sort of string data you'd feed
-         to a target, etc.)
-Symbol (name that is replaced by a value before processing - e.g. NULL)
-       (note that Arg is only valid in certain elements, so we use Symbol
-        for function arguments...)
+Literal (literal strings, used in-line.  Any sort of string data you'd feed to a target, etc.)
+Symbol (name that is replaced by a value before processing - e.g. NULL=0, and other defines.)
 Type (a typedef such as ggi_visual_t)
 Property (Any property, e.g. the dimensions of a ggi_mode)
 StructName (ok, if you typedef your structs you'd use this too)
@@ -70,6 +67,7 @@ Warning
 Caution
 Tip
 
-Comment (content normally suppressed during rendering)
+Comment (editorial content, etc. suppressed in final version)
 
-
+Parameter (use when talking about args in functions)
+Application (<Application>LibGGI</>)

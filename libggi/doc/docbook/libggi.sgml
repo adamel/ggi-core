@@ -48,11 +48,6 @@
 
 	</BookInfo>
 
-<!--<Comment>Just playing around with DocBook ;-)  Replace with copyright
-statement and standard disclaimer?</>
-<Comment>Finish events section.  Do char I/O and 'tips'
-section.</Comment>-->
-
 <Preface>
 <Title/Preface/
 
@@ -63,6 +58,12 @@ encounter any differences between this documentation and the implementation,
 or have any other questions or comments on this documentation, please mail us
 at <Email/niemann@cip.e-technik.uni-erlangen.de/, or
 <Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
+
+<Comment>Just playing around with DocBook ;-)  Replace above with copyright
+statement and standard disclaimer?</>
+<Comment>Finish events section.  Do char I/O and 'tips'
+section.</>
+
 
 <Para>
 You are now looking at the DocBook version of the LibGGI documentation,
@@ -855,12 +856,12 @@ graphics) will work on the visual.
 
 <Para>
 If <Symbol/GGI_AUTO/ (or <Symbol/GT_AUTO/ for the graphtype) is specified
-for any of the members of <Symbol/*tm/, these are filled in with the
+for any of the members of <Parameter/*tm/, these are filled in with the
 'recommended' parameters.  
 
 <Para>
 For <Function/ggiSetMode/, if the mode cannot be set, a mode is
-suggested in <Symbol/*tm/, but it will not be silently set.
+suggested in <Parameter/*tm/, but it will not be silently set.
 However, you'll probably want to use the convenience functions
 <Function/ggiSetTextMode/ and <Function/ggiSetGraphMode/ instead of
 <Function/ggiSetMode/.
@@ -882,7 +883,7 @@ is given cannot be set.  (But the modified mode passed back to the
 application <Emphasis/should/ work.
 
 <Para>
-<Function/ggiGetMode/ gets the current mode.  <Symbol/tm/ will be filled with
+<Function/ggiGetMode/ gets the current mode.  <Parameter/tm/ will be filled with
 the current mode on return.
 
 
@@ -945,7 +946,7 @@ virtual columns and rows and a font of the given size.
 
 <Para>
 <Function/ggiSetGraphMode/ sets a graphics mode with a visible area of size
-<Symbol/x,y/ and a virtual area of size <Symbol/xv,yv/ and the specified
+<Parameter/x,y/ and a virtual area of size <Parameter/xv,yv/ and the specified
 graphics type. (You can pan around the virtual area using
 <Function/ggiSetOrigin/.)
 
@@ -956,10 +957,10 @@ features.
 <Para>
 For <Function/ggiCheckTextMode/ and <Function/ggiCheckGraphMode/, the
 arguments <Emphasis/must/ be <Symbol/NULL/-terminated.  Also, if
-<Symbol/suggested_mode/ is not <Symbol/NULL/, then it will be filled with
+<Parameter/suggested_mode/ is not <Symbol/NULL/, then it will be filled with
 the suggested mode, as documented under <Function/ggiCheckMode/. In the
 future, there may be more arguments, but currently there is nothing that may
-be put between the final <Symbol/NULL/ and <Symbol/suggested_mode/.
+be put between the final <Symbol/NULL/ and <Parameter/suggested_mode/.
 
 <Para>
 In text modes, the font size is the size of the pixel
@@ -971,7 +972,7 @@ In text modes, the font size is the size of the pixel
 For <Function/ggiCheckTextMode/ and <Function/ggiCheckGraphMode/, a return
 of <ReturnValue/0/ means that a <Function/ggiSet*Mode/ call for this mode
 would succeed. Otherwise, the mode given cannot be set. In this case,
-<Symbol/suggested_mode/ is changed to the suggested mode.
+<Parameter/suggested_mode/ is changed to the suggested mode.
 
 <Para>
 For <Function/ggiSetTextMode/ and <Function/ggiSetGraphMode/, a return of
@@ -1071,19 +1072,19 @@ be <Literal/T/ also (or e.g. <Symbol/GT_TEXT16/, of course).
 		However, errors involving <Symbol/GT_*/, position
 		information, or mismatched brackets do not make it fail;
 		these errors are simply ignored.
-<!--
+<Comment>
 		(even a double T in [T16T]) do not make it fail a missing ]
 		from the bitdepth field is ignored, no failure
--->
+</Comment>
 <VarListEntry><Term><ReturnValue/-1/
 	<ListItem><Para>
 		if there is text that can not be parsed.
 		This text is printed to stderr.
-		All parameters parsed so far are written into <Symbol/m/.
+		All parameters parsed so far are written into <Parameter/m/.
 </VariableList>
 
 <Para>
-So <Symbol/m/ contains all parameters that have been successfully parsed.
+So <Parameter/m/ contains all parameters that have been successfully parsed.
 For most applications there will be no need for testing
 <Function/ggiParseMode/ for failure.
 
@@ -1296,13 +1297,13 @@ defined in <XREF LINKEND="pixelformat">.
 pixelvalue.
 
 <Para>
-<Function/ggiPackColors/ converts the colors in <Symbol/cols/ to pixelvalues
-in <Symbol/buf/.  The output from this function is suitable for input to the
+<Function/ggiPackColors/ converts the colors in <Parameter/cols/ to pixelvalues
+in <Parameter/buf/.  The output from this function is suitable for input to the
 <Function/ggiPut{HLine,VLine,Box}/ functions.
 
 <Para>
-<Function/ggiUnpackPixels/ converts the pixelvalues in <Symbol/buf/ to
-individual elements of <Symbol/cols/.  This function maybe used to convert
+<Function/ggiUnpackPixels/ converts the pixelvalues in <Parameter/buf/ to
+individual elements of <Parameter/cols/.  This function maybe used to convert
 buffers output by the <Function/ggiGet{HLine,VLine,Box}/ functions from the
 pixelvalue representation to their actual colors.
 
@@ -1351,15 +1352,15 @@ known as a colormap or CLUT).
 
 <Para>
 <Function/ggiSetPalette/ sets a range of palette values, of length
-<Symbol/len/, starting at index number <Symbol/s/.  The index can be -1 to
+<Parameter/len/, starting at index number <Parameter/s/.  The index can be -1 to
 indicate to indicate that the palette can be installed anywhere in the CLUT. 
 This allows optimised use in windowing environments (to minimize color
 flashing between windows) and should be used if possible.
 
 <Para>
 <Function/ggiGetPalette/ copies the specified colors (starting from
-<Symbol/s/, for <Symbol/len/ colors) from the visual's palette to the array
-pointed by <Symbol/cmap/.
+<Parameter/s/, for <Parameter/len/ colors) from the visual's palette to the array
+pointed by <Parameter/cmap/.
 
 
 <RefSect1>
@@ -1411,7 +1412,7 @@ map", but it could be used for other things e.g. special effects in games.
 
 <Para>
 <Function/ggiSetGammaMap/ and <Function/ggiGetGammaMap/ sets or gets the
-gamma map, for <Symbol/len/ colors starting at <Symbol/s/.
+gamma map, for <Parameter/len/ colors starting at <Parameter/s/.
 
 <Para>
 <Function/ggiSetGamma/ and <Function/ggiGetGamma/ sets or gets the gamma
@@ -1651,7 +1652,7 @@ error code.
 
 <Para>
 <Function/ggiSetGCClipping/ sets the the current clipping rectangle to
-(left,top)-(right,bottom).  <Symbol/right/ and <Symbol/bottom/ are the
+(left,top)-(right,bottom).  <Parameter/right/ and <Parameter/bottom/ are the
 bottom right corner of the rectangle + 1.
 
 <Para>Initially the clipping rectangle is the whole virtual screen.
@@ -1767,7 +1768,7 @@ Does the stride need to be an integral byte count?
 <Title/Description/
 
 <Para>
-Draw, put, or get a single pixelvalue at (<Symbol/x/,<Symbol/y/).
+Draw, put, or get a single pixelvalue at (<Parameter/x/,<Parameter/y/).
  
 <RefSect1>
 <Title/Return value/
@@ -1800,8 +1801,8 @@ Any other value indicates an error.
 <Title/Description/
 
 <Para>
-Draw, put, or get a horizontal line from (<Symbol/x/,<Symbol/y/), extending
-<Symbol/w/ pixels in the positive x direction (normally right).  The height
+Draw, put, or get a horizontal line from (<Parameter/x/,<Parameter/y/), extending
+<Parameter/w/ pixels in the positive x direction (normally right).  The height
 is one pixel.
  
 <RefSect1>
@@ -1835,8 +1836,8 @@ Any other value indicates an error.
 <Title/Description/
 
 <Para>
-Draw, put, or get a vertical line from (<Symbol/x/,<Symbol/y/), extending
-<Symbol/h/ pixels in the positive y direction (normally down).
+Draw, put, or get a vertical line from (<Parameter/x/,<Parameter/y/), extending
+<Parameter/h/ pixels in the positive y direction (normally down).
 The width of the line is one pixel.
  
 <RefSect1>
@@ -1870,8 +1871,8 @@ Any other value indicates an error.
 <Title/Description/
 
 <Para>
-Draw, put, or get a rectangle at (<Symbol/x/,<Symbol/y/), extending
-<Symbol/w/ pixels in the positive x direction and <Symbol/h/ pixels in the
+Draw, put, or get a rectangle at (<Parameter/x/,<Parameter/y/), extending
+<Parameter/w/ pixels in the positive x direction and <Parameter/h/ pixels in the
 positive y direction.
 
 <!-- This is hardware dependent.
@@ -1936,7 +1937,7 @@ Any other value indicates an error.
 
 <Para>
 Draws any line, using the current foreground color, from
-(<Symbol/x/,<Symbol/y/) to (<Symbol/xe/,<Symbol/ye/). The line is exact; the
+(<Parameter/x/,<Parameter/y/) to (<Parameter/xe/,<Parameter/ye/). The line is exact; the
 pixel set is no more than 0.5 pixels off the place it should be.
 
 <RefSect1>
@@ -2557,7 +2558,7 @@ This function does not perform stretching.
 
 <Para>
 <Function/ggiSetOrigin/ sets the top-left corner of the displayed area to
-(<Symbol/x/, <Symbol/y/).
+(<Parameter/x/, <Parameter/y/).
 
 <Para>
 When using a larger virtual area, you can pan the visible area over the
@@ -2577,7 +2578,7 @@ coordinates as the drawing primitives do. This makes a difference in text
 mode.
 
 <Function/ggiGetOrigin/ gets the current top-left corner of the displayed
-area into (<Symbol/x/, <Symbol/y/).
+area into (<Parameter/x/, <Parameter/y/).
 
 <Para>
 Note that due to rounding to the hardware's capabilities, the values
