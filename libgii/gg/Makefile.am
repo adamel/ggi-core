@@ -48,7 +48,8 @@ endif # ARCH_ALPHA
 
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
-	parse.c $(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src)
+	parse.c string.c \
+	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:8:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS

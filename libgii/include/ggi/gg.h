@@ -72,6 +72,42 @@ void ggCleanupForceExit(void);
    system we are running on. */
 const char *ggGetUserDir(void);
 
+/*
+******************************************************************************
+ Safe string handling functions
+******************************************************************************
+*/
+
+/*
+ * Copy src to string dst of size siz.  At most siz-1 characters
+ * will be copied.  Always NUL terminates (unless siz == 0).
+ * Returns strlen(src); if retval >= siz, truncation occurred.
+ */
+size_t ggstrlcpy(char *dst, const char *src, size_t siz);
+
+/*
+ * Appends src to string dst of size siz (unlike strncat, siz is the
+ * full size of dst, not space left).  At most siz-1 characters
+ * will be copied.  Always NUL terminates (unless siz <= strlen(dst)).
+ * Returns strlen(src) + MIN(siz, strlen(initial dst)).
+ * If retval >= siz, truncation occurred.
+ */
+size_t ggstrlcat(char *dst, const char *src, size_t siz);
+
+/* Allows us to assume we have always snprintf() like function
+ * available.
+ */
+int ggsnprintf(char *str, size_t n, char const *fmt, ...);
+
+/*
+ * Set *str to be a pointer to a buffer sufficiently large to hold
+ * the formatted string.  This pointer should be passed to free(3)
+ * to release the allocated storage when it is no longer needed.
+ *  If sufficient space cannot be allocated, it will return -1 and
+ * set str to be a NULL pointer. 
+ */
+int ggasprintf(char **str, char const *fmt, ...);
+
 
 /*
 ******************************************************************************
