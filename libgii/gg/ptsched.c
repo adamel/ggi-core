@@ -338,7 +338,7 @@ static int _gg_task_thread_exit(void) {
 		_gg_task_thread.mtx_valid = 0;
 		pthread_mutex_destroy(&_gg_task_thread.mtx);
 	}
-	/* TODO: make this unlock unecessary */
+	/* TODO: make this unlock unnecessary */
 	ggUnlock(_gg_global_mutex);
 	ggUnregisterCleanup(_gg_task_thread_signal, NULL);
 	ggLock(_gg_global_mutex);
