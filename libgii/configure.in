@@ -364,8 +364,13 @@ return 1;
       fi
      ,
       AC_MSG_RESULT(no)
-      AC_MSG_CHECKING(for pthread_mutex_init in -lc_r)
-      LIBS="$TMP_SAVE_LIBS -lc_r"
+      if test "$host_os" = "openbsd3.0"; then
+	_pthread="-pthread"
+      else
+	_pthread="-lc_r"
+      fi
+      AC_MSG_CHECKING(for pthread_mutex_init in $_pthread)
+      LIBS="$TMP_SAVE_LIBS $_pthread"
       AC_TRY_RUN([
 #include <pthread.h>
 pthread_mutex_t mtex;
@@ -377,7 +382,11 @@ return 1;
         AC_MSG_RESULT(yes) 
         if test "$mutextype" != "dynpthread"; then
           mutextype=pthread
-          GGDLLIBS="$GGDLLIBS -lc_r"
+	  if test "$host_os" = "openbsd3.0"; then
+		GGDLLIBS="$GGDLLIBS -pthread"
+	  else
+          	GGDLLIBS="$GGDLLIBS -lc_r"
+	  fi
         fi
        ,
         AC_MSG_RESULT(no)
