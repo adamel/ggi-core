@@ -113,37 +113,6 @@ until the lock is released, because the visual does not know that a
 certain area of the backbuffer contains new (dirty) data.  Even
 explicitly calling \fBggiFlushRegion(3)\fR on the affected area may
 not cause the data to be sent to the screen.
-.IP \(bu 4
-In tidy-buffering mode, which is set by raising the flag
-GGIFLAG_TIDYBUF, visuals do not synchronize the screen at all when
-the write frame's directbuffer lock is held or upon its release.
-However, in this mode, \fBggiFlushRegion(3)\fR will always cause
-the requested region of the screen to be updated.
-
-Note that this means that, as long as the lock is held, affected
-regions may also have to be flushed (and thus, should be flushed)
-after normal drawing primitives are called.
-
-Before releasing the lock, applications should be sure to flush all
-affected regions, because the visual may revert to its default
-dirty-region management behavior after the lock is released.
-
-Do note, also, that in multi-frame displays \fBggiFlushRegion\fR affects
-only the current write frame, so even though it is possible to use a
-directbuffer to alter a different frame, you must call
-\fBggiSetWriteFrame(3)\fR to tell the visual that you will be
-altering the frame.
 .PP
-The GGIFLAG_TIDYBUF flag is not available on all visuals, but it is
-safe to attempt to set it whether or not it is available.  Code
-written for the tidy-buffering mode will display correctly on visuals
-which do not have a tidy-buffering mode (but not visa-versa), so it is
-not necessary to adapt program behavior to its non-presence.
-
-It is recommended that, if an application must use directbuffer, the
-application should attempt to place the visual in tidy-buffered mode.
-Do note, though, that many applications that use the directbuffer do
-not actually need to do so and probably should not, as it reduces
-portability.
 .SH SEE ALSO
 \fBggiFlush(3)\fR, \fBggiFlushRegion(3)\fR
