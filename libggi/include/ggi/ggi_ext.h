@@ -50,8 +50,8 @@ ggi_lib_id   ggiExtensionLoadDL(ggi_visual_t vis, const char *filename,
 				const char *args, void *argptr,
 				const char *symprefix);
 
-int ggiExtensionIsAttached2VisByName(ggi_visual_t vis, const char *name);
-int ggiExtensionIsAttached2VisByID(ggi_visual_t vis, ggi_extid id);
+int ggiExtensionIsAttachedByName(ggi_visual_t vis, const char *name);
+int ggiExtensionIsAttachedByID(ggi_visual_t vis, ggi_extid id);
 
 __END_DECLS
 
