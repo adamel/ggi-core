@@ -23,27 +23,22 @@ prepareModule() {
 
 makeStaticBundle() {
     local _cwd
-    local _name=$1
-    local _libdeps=$2
-    shift; shift;
+    local _destination=$1
+    local _name=$2
+    local _libdeps=$3
+    shift; shift; shift;
     local _modules=$*
     
-    local _destination=`pwd`/bundle.${_name}
-    local _builtins=${_destination}/builtins.c
-    local _symbols=${_destination}/symbols
-    local _objs=${_destination}/objects
-    local _bundleobj=${_destination}/bundle.o
+    local _builtins=${_destination}/builtins.${_name}.c
+    local _symbols=${_destination}/symbols.${_name}
+    local _objs=${_destination}/objects.${_name}
+    local _bundleobj=${_destination}/bundle.${_name}.o
+    local _archives=${_destination}/archives.${_name}
     local _prefix=_ggbi__
     
     local _path
     
     echo building bundle ${_name}...
-
-    if [ -e ${_destination} ]; then
-	echo ${_destination} must not exist
-	exit 0
-    fi
-    mkdir -p ${_destination}
     
     cat > ${_builtins} <<EOF
 
@@ -54,103 +49,86 @@ EOF
     for _path in ${_modules}; do
 	echo packaging ${_path}...
         # cleanup
-	rm -f ${_path}/KEEPSYMBOL ${_path}/config.h _bundle.o bundle.o
+	rm -f ${_path}/KEEPSYMBOL ${_path}/config.h
 	touch KEEPSYMBOL
 	# process module
 	prepareModule ${_path} `basename ${_path}` ${BASEDIR} \
-	              ${_symbols} ${_builtins} ${_prefix}
+	    ${_symbols} ${_builtins} ${_prefix}
 	cd ${_path}
 	# build
 	make clean; make > /dev/null
+	for I in `ls *.la`; do echo ${_path}/${I} >> ${_archives}; done
 	# gather .o into bundle.o and export only requried symbols
-	ld -r -o _bundle.o *.o
+	#ld -r -o _bundle.o *.o
 	# Here I want to hide all other symbols....
 	#objcopy -x `cat KEEPSYMBOL` _bundle.o bundle.o 
-	cp _bundle.o bundle.o 
+	#cp _bundle.o bundle.o 
 	# list this into the bundle objects list
-	echo ${_path}/bundle.o >> ${_objs}
+	#echo ${_path}/bundle.o >> ${_objs}
 	cd ${BASEDIR}
     done
     cat >> ${_builtins} <<EOF
   { NULL, NULL }
 };
 
-void _${_name}Install(void) {
-	ggAddSymtable("${_name}", _${_name}_builtins);
-}
-
-void _${_name}Uninstall(void) {
-	ggDelSymtable("${_name}");
-}
 EOF
     
-    echo making builtin bundle...
-    ld -o ${_bundleobj} -r `cat ${_objs}` # ${_libdeps}
+    #echo making builtin bundle...
+    #ld -o ${_bundleobj} -r `cat ${_objs}` # ${_libdeps}
     echo done
 }
 
-# global
+# XXX this should go ointo giibundle/COUNT
 COUNT=0
 
-# First, build the libraries once
 BASEDIR=`pwd`
 rm -rf bundle.*
-cd gg; make; cd ${BASEDIR} 
-cd gii; make; cd ${BASEDIR} 
+rm -rf giibundle
+rm filter/*/config.h input/*/config.h filter/*/KEEPSYMBOL input/*/KEEPSYMBOL
 
+# Make sure the lib are built
 
-#ALL=""
-#for I in @INPUTSUBDIRS@; do
-#    ALL="${ALL} input/${I}"
-#done
-#for I in @FILTERSUBDIRS@; do
-#    ALL="${ALL} filter/${I}"
-#done
-#makeStaticBundle gii gii/libgii.la ${ALL}
+make
 
 # Build static bundles
+mkdir giibundle
 ALL=""
 for I in @INPUTSUBDIRS@; do
     ALL="${ALL} input/${I}"
 done
-makeStaticBundle inputs gii/libgii.la ${ALL}
+makeStaticBundle `pwd`/giibundle inputs gii/libgii.la ${ALL}
 
 ALL=""
 for I in @FILTERSUBDIRS@; do
     ALL="${ALL} filter/${I}"
 done
-makeStaticBundle filters gii/libgii.la ${ALL}
+makeStaticBundle `pwd`/giibundle filters gii/libgii.la ${ALL}
 
 # Write new builtins.c
 
-cat > nbuiltins.c <<EOF
+cat > giibundle/giibuiltins.c <<EOF
 #include "config.h"
 #include <ggi/gg.h>
 
 EOF
 
-cat bundle.filters/symbols  bundle.inputs/symbols >> nbuiltins.c
-cat bundle.filters/builtins.c  bundle.inputs/builtins.c >> nbuiltins.c
+cat giibundle/symbols.* >> giibundle/giibuiltins.c
+cat giibundle/builtins.*.c >> giibundle/giibuiltins.c
 
-cat >> nbuiltins.c <<EOF
+cat >> giibundle/giibuiltins.c <<EOF
 void _giiInitBuiltins(void) {
-    _filtersInstall();
-    _inputsInstall();
+    ggAddSymtable("filters", _filters_builtins);
+    ggAddSymtable("inputs",  _inputs_builtins);
 }
 
 void _giiExitBuiltins(void) {
-    _filtersUninstall();
-    _inputsUninstall();
+    ggDelSymtable("filters");
+    ggDelSymtable("inputs");
 }
 
 EOF
 
-echo building new builtins.o
-gcc -Wall -W -o nbuiltins.o -c nbuiltins.c -I. -Iinclude
+echo building new builtins.a
+gcc -I. -Iinclude -c -o giibundle/giibuiltins.o -c giibundle/giibuiltins.c
 
-echo replacing older
-ld -r -o gii/builtins.lo nbuiltins.o bundle.filters/bundle.o bundle.inputs/bundle.o 
-# Rebuild libgii
-cd gii
-make
-make install
+/bin/sh ./libtool --mode=link gcc -static -g -O2 -D_REENTRANT -D_THREAD_SAFE -DDEBUG -g -o `cat giibundle/archives.*`

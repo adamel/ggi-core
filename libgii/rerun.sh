@@ -4,4 +4,4 @@ make distclean;
     --disable-x        \
     --disable-tcp      \
 
-make
+sh giibuiltins.sh
