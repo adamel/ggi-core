@@ -29,7 +29,9 @@
  */
 
 #ifdef HAVE_NON_GG_SLEEP
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 #endif
 
 #ifdef GG_USLEEP_USE_W32SLEEP
