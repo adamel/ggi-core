@@ -133,6 +133,9 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 					_giiEvQueueAdd(inp, &releasecache);
 					rc |= emKeyRelease;
 					rc |= emKeyPress;
+					if (releasecache.key.label < 0x60) {
+						priv->symstat[releasecache.key.label] = 0;
+					}
 				}
 				havecached = 0;
 			} else {
@@ -141,7 +144,8 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			_gii_xev_trans(&xev.xkey, &giiev.key,
 				       &priv->compose_status, priv->xic,
 				       &priv->oldcode);
-			if (giiev.key.label < 0x60) {
+			if (giiev.any.type == evKeyPress &&
+			    giiev.key.label < 0x60) {
 				priv->symstat[giiev.key.label] = giiev.key.sym;
 			}
 
@@ -165,7 +169,6 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			    priv->symstat[releasecache.key.label] != 0) {
 				releasecache.key.sym
 				      = priv->symstat[releasecache.key.label];
-				priv->symstat[releasecache.key.label] = 0;
 			}
 			havecached = 1;
 			releasetime = xev.xkey.time;
@@ -243,6 +246,9 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 	if (havecached) {
 		_giiEvQueueAdd(inp, &releasecache);
 		rc |= emKeyRelease;
+		if (releasecache.key.label < 0x60) {
+			priv->symstat[releasecache.key.label] = 0;
+		}
 	}
 
 	return rc;
