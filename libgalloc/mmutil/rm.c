@@ -29,7 +29,7 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/galloc.h>
+#include <ggi/internal/rm.h>
 #include <ggi/internal/galloc_debug.h>
 
 /* The function will fit nochange and juggle into the spare space left
