@@ -1440,6 +1440,7 @@ display/svgalib/Makefile
 display/vgl/Makefile
 display/wsfb/Makefile
 display/tele/Makefile
+display/tele/server/Makefile
 display/terminfo/Makefile
 display/tile/Makefile
 display/trueemu/Makefile
