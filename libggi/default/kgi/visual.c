@@ -62,6 +62,8 @@ int GGIdlinit(ggi_visual *vis, const char *version, void *argptr)
 		}
 		return GGI_DL_ERROR;
 	}
+
+	GGIDPRINT_MISC("gengki: Mapped GC at %p\n", priv->mapped_gc);
 	
 	LIBGGI_GC(vis) = priv->mapped_gc;
 	refcount++;
@@ -84,6 +86,8 @@ int GGIdlinit(ggi_visual *vis, const char *version, void *argptr)
 int GGIdlcleanup(ggi_visual *vis)
 {
 	munmap((void*) GENKGI_PRIV(vis)->mapped_gc, 4096);
+
+	GGIDPRINT_MISC("gengki: Unmapped GC\n");
 	
 	free(GENKGI_PRIV(vis));
 		

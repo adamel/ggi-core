@@ -31,6 +31,7 @@
 
 int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
+	GGIDPRINT_DRAW("GGI_genkgi_drawbox() called\n");
 	if (1) {
 		struct kgi_box arg;
 		arg.x = x;
@@ -40,6 +41,7 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 		
 		if (ioctl(GENKGI_PRIV(vis)->fd, (int)ACCEL_DRAWBOX, &arg)
 		    == 0) {
+			GGIDPRINT_DRAW("GGI_genkgi_drawbox() success!\n");
 			return GGI_OK;
 		}
 		vis->opdraw->drawbox = GENKGI_PRIV(vis)->drawbox;
