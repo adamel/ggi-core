@@ -42,6 +42,7 @@ gii_event_mask GII_stdin_poll(struct gii_input *inp)
 
 	DPRINT_MISC("input-stdin: poll(%p);\n",inp);
 	
+	/* FIXME !!! doesn't handle -EINTR */
 	if (select(1,&readset,NULL,NULL,&t)>0)
 	{
 		read(0,&buf,sizeof(buf));

@@ -111,6 +111,22 @@ AC_MSG_CHECKING(if we should build null inputlib)
 INPUTSUBDIRS="$INPUTSUBDIRS null"
 AC_MSG_RESULT(yes)
 
+AC_MSG_CHECKING(if we should build linux_kbd inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+AC_MSG_CHECKING(if we should build mouse inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS mouse"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 dnl ========================================================================
 dnl Write output
 
@@ -135,6 +151,8 @@ input/Makefile
 input/stdin/Makefile
 input/pcjoy/Makefile
 input/null/Makefile
+input/linux_kbd/Makefile
+input/mouse/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/Makefile
