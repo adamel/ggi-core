@@ -19,19 +19,9 @@ case "${host}" in
 	AC_CHECK_FUNCS([dlopen])
 
 	if test "x$ac_cv_func_dlopen" = "xno"; then
-		AC_MSG_CHECKING([for dlopen in -ldl])
-		save_LDFLAGS="$LDFLAGS"
-		LDFLAGS="$LDFLAGS -ldl"
-		AC_TRY_LINK([
-			#include <dlfcn.h>
-			#include <link.h>
-			#include <stdio.h>
-		],[
-			dlopen(NULL, 0777);
-		],
-		[ac_cv_func_dlopen="yes"])
-		LDFLAGS="$save_LDFLAGS"
-		AC_MSG_RESULT($ac_cv_func_dlopen)
+		AC_CHECK_LIB(dl, dlopen,
+			ac_cv_func_dlopen="yes"
+			GGDLLIBS="$GGDLLIBS -ldl")
 	fi
 
 	if test "x$ac_cv_func_dlopen" = "xyes"; then
