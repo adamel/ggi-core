@@ -48,9 +48,9 @@ ggi_dlhandle *_ggiLoadDL(const char *name, const char *version, int type)
 	hand.use=0;
 
 	if(type & GGI_DLTYPE_GLOBAL)
-		hand.handle=ggLoadModule(_ggiConfigHandle, name, version, GG_MODULE_GLOBAL);
+		hand.handle=ggMLoadModule(_ggiConfigHandle, name, version, GG_MODULE_GLOBAL);
 	else
-		hand.handle=ggLoadModule(_ggiConfigHandle, name, version, 0);
+		hand.handle=ggMLoadModule(_ggiConfigHandle, name, version, 0);
 	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle == NULL) {
 		DPRINT_LIBS("Error loading module %s\n", name);
@@ -90,7 +90,8 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 		return NULL;
 	
 	err=dlh->init(vis,args,argptr);
-	DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",err,vis,args,argptr,driver);
+	DPRINT_LIBS("%d = dlh->init(%p,\"%s\",%p) - %s\n",
+		    err, vis, args, argptr, driver);
 	if (err & GGI_DL_ERROR) {
 		ggFreeModule(dlh->handle);
 		free(dlh);
