@@ -34,7 +34,7 @@
 
 #include "config.h"
 
-void print_usage(char *fname)
+static void print_usage(char *fname)
 {
         fprintf(stderr, "Usage : %s libggi.so-filename [new_path_to_patch_in]\n", fname);
         fprintf(stderr, "        Output will be located in libggi.so.patched\n");
