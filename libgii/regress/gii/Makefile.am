@@ -9,4 +9,4 @@ EXTRA_DIST = $(man_MANS)
 
 LIBGII = ${top_builddir}/gii/libgii.la
 
-LDADD = ${LIBGII}
+LDADD = ${LIBGII} ${GGDLLIBS}

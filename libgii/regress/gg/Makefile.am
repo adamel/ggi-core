@@ -9,5 +9,5 @@ EXTRA_DIST = $(man_MANS)
 
 LIBGG = ${top_builddir}/gg/libgg.la
 
-LDADD = ${LIBGG}
+LDADD = ${LIBGG} ${GGDLLIBS}
 
