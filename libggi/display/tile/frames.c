@@ -50,7 +50,7 @@ int GGI_tile_setdisplayframe(ggi_visual *vis, int num)
 	int rc;
 
 	for(i = 0; i < priv->numvis; i++) {
-		rc = ggiSetDisplayFrame(priv->vislist[i].vis, num);
+		rc = ggiSetDisplayFrame(priv->vislist[i], num);
 		if (rc < 0) return rc;
 	}
 
@@ -64,7 +64,7 @@ int GGI_tile_setreadframe(ggi_visual *vis, int num)
 	int rc;
 
 	for(i = 0; i < priv->numvis; i++) {
-		rc = ggiSetReadFrame(priv->vislist[i].vis, num);
+		rc = ggiSetReadFrame(priv->vislist[i], num);
 		if (rc < 0) return rc;
 	}
 
@@ -78,7 +78,7 @@ int GGI_tile_setwriteframe(ggi_visual *vis, int num)
 	int rc;
 
 	for(i = 0; i < priv->numvis; i++) {
-		rc = ggiSetWriteFrame(priv->vislist[i].vis, num);
+		rc = ggiSetWriteFrame(priv->vislist[i], num);
 		if (rc < 0) return rc;
 	}
 
