@@ -3,39 +3,6 @@
  *
  * Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
  *
- * Tile is a target that allows you to lay a (large) display area over
- * multiple displays.  It is like those large screens on the wall that are
- * actually composed of rows of monitors each displaying a smaller part of
- * the image, but this target is probably less efficient because it's done
- * by software rather than hardware.  Howvever it is more flexible because
- * the tiles are not restricted to any grid; in fact, the "tiles" can be
- * mapped to any area of the display, and some areas can even be unmapped!
- *
- * The target requires arguments in the form of 
- * 
- * 	"offx,offy,sizex,sizey,(subdisplay):..."
- *
- * where offx and offy are the tile's offset from the main display,
- *       sizex and sizey are the size of the tile,
- *       subdisplay is the display name to open for the tile,
- *
- *   and ... is more tiles following the same format as above.
- *
- * The subdisplay name must be in parantheses.  A colon separates the
- * individual tiles. offx,offy,sizex,sizey are integers.
- *
- * For example, this makes an equal 4x4 tile display of 320x200:
- *
- *        "display-tile:0,0,320,200,(display-x),
- *                      320,0,320,200,(display-x),
- *                      0,200,320,200,(display-x),
- *                      320,200,320,200,(display-x)" (on one line)
- *
- * Finally, visible.{x/y} passed to ggiSetMode() is ignored, because
- * the physical dimensions are already specified in the arguments.
- *
- *
- *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU Library General Public License as 
  * published by the Free Software Foundation; either version 2, or 
@@ -53,18 +20,28 @@
  *
  */ 
 
+#define MAX_VISUALS 256		/* This is an outrage! */
+
 struct TileHooks {
+	int use_db;			/* Emulate DirectBuffer ? */
+
 	int numvis;
-	ggi_visual_t *vislist;
-	ggi_coord *vis_origins;
-	ggi_coord *vis_sizes;
-	void *buf;
-	void (*oldsynchandler) (int);
+	ggi_visual_t vislist[MAX_VISUALS];
+	ggi_coord vis_origins[MAX_VISUALS];	/* Start of tile.  Also clip area topleft. */
+	ggi_coord vis_clipbr[MAX_VISUALS];	/* Clip area bottom right. */
+	ggi_coord vis_sizes[MAX_VISUALS];	/* Dimensions of tile. */
+
+	void *buf;			/* Blitting buffer */
+
+	void (*oldsynchandler) (int);	/* Mansync stuff */
 	int isasync;
 	int syncpid;
 	int flushlock;
-	int xoff, yoff;
+
+	int xoff, yoff;			/* Set origin when emulating DB */
 };
 
 #define SYNCFPS		20
 #define SYNCSIGNAL	SIGPROF
+
+#define TILE_PRIV(vis)	((struct TileHooks *)LIBGGI_PRIVATE(vis))

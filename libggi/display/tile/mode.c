@@ -71,7 +71,7 @@ static void _doflush_SYNC(int unused)
 	_GGIdoflush(_vis);
 }
 
-int GGIflush(ggi_visual *vis)
+int db_GGIflush(ggi_visual *vis)
 {
 	struct TileHooks *tilehook=LIBGGI_PRIVATE(vis);
 
@@ -115,6 +115,9 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			strcpy(arguments, "");
 			return 0;
 		case 2:
+			if(!TILE_PRIV(vis)->use_db)
+				return -1;
+
 			switch(LIBGGI_MODE(vis)->graphtype)
 			{
 			  case GT_1BIT : depth=1;break;
@@ -164,6 +167,44 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	}
 
+	if(!TILE_PRIV(vis)->use_db) {
+		vis->op2d->_drawpixel=
+		vis->op2d->drawpixel=GGIdrawpixel;
+		vis->op2d->putpixel=GGIputpixel;
+		vis->op2d->getpixel=GGIgetpixel;
+
+		vis->op2d->_drawhline=
+		vis->op2d->drawhline=GGIdrawhline;
+		vis->op2d->puthline=GGIputhline;
+		vis->op2d->gethline=GGIgethline;
+
+		vis->op2d->_drawvline=
+		vis->op2d->drawvline=GGIdrawvline;
+		vis->op2d->putvline=GGIputvline;
+		vis->op2d->getvline=GGIgetvline;
+
+		vis->op2d->drawbox=GGIdrawbox;
+
+		vis->op2d->copybox=GGIcopybox;
+		vis->op2d->fillscreen=GGIfillscreen;
+
+#if 0
+		vis->op2d->drawline=GGIdrawline;
+		vis->op2d->putc=GGIputc;
+		vis->op2d->puts=GGIputs;
+#endif
+
+		vis->opgc->gcchanged=GGIgcchanged;
+	} 
+	else {
+		vis->op2d->setorigin=GGIsetorigin;
+	}
+
+	vis->opcolor->mapcolor=GGImapcolor;
+	vis->opcolor->unmappixel=GGIunmappixel;
+	vis->opcolor->setpalvec=GGIsetpalvec;
+	vis->opcolor->getpalvec=GGIgetpalvec;
+
 	/* This is just to trigger the initial setup. */
 	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 		int x;
@@ -181,16 +222,13 @@ static int _GGIdomode(ggi_visual *vis)
 		free(_GGIcolormap);
 	}
 
-	vis->opcolor->unmappixel=GGIunmappixel;
-	vis->op2d->setorigin=GGIsetorigin;
-
 	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct TileHooks *tilehook;
-	int depth = 1, i, currbuf, maxbuf=0;
+	int depth, i, currbuf, maxbuf=0;
 	ggi_visual_t currvis;
 	ggi_mode sugmode;
 
@@ -199,11 +237,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		
 	tilehook=LIBGGI_PRIVATE(vis);
 
-	if (!(tilehook->isasync))
-		signal(SYNCSIGNAL, SIG_IGN);
-		
-	tilehook->xoff=tilehook->yoff=0;
-
+	/* Use ggiGT2BPP() ? It doesn't do text modes. */
 	switch(tm->graphtype)
 	{
 	  case GT_1BIT : depth=1;break;
@@ -220,16 +254,24 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	  	return GGI_DL_ERROR;
 	}
 
-	if (LIBGGI_FB_LINEAR(vis)) {
-		free(LIBGGI_FB_LINEAR(vis));
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
-	}
-	LIBGGI_FB_LINEAR_SIZE(vis) = tm->virt.x * tm->virt.y * depth/8;
-	LIBGGI_FB_LINEAR(vis) = malloc(LIBGGI_FB_LINEAR_SIZE(vis));
-	if(!LIBGGI_FB_LINEAR(vis)) {
-		fprintf(stderr, "display-tile: Out of memory for framebuffer\n");
-		return GGI_DL_ERROR;
+	if(tilehook->use_db) {
+		if (!(tilehook->isasync))
+			signal(SYNCSIGNAL, SIG_IGN);
+		
+		tilehook->xoff=tilehook->yoff=0;
+
+		if (LIBGGI_FB_LINEAR(vis)) {
+			free(LIBGGI_FB_LINEAR(vis));
+			LIBGGI_FB_LINEAR(vis)=NULL;
+			LIBGGI_FB_LINEAR_SIZE(vis)=0;
+		}
+
+		LIBGGI_FB_LINEAR_SIZE(vis) = tm->virt.x * tm->virt.y * depth/8;
+		LIBGGI_FB_LINEAR(vis) = malloc(LIBGGI_FB_LINEAR_SIZE(vis));
+		if(!LIBGGI_FB_LINEAR(vis)) {
+			fprintf(stderr, "display-tile: Out of memory for framebuffer\n");
+			return GGI_DL_ERROR;
+		}
 	}
 	
 	for(i = 0; i<tilehook->numvis; i++) {
@@ -242,12 +284,29 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		currvis->opdisplay->setmode(currvis, &sugmode);
 
 		ggiSetOrigin(currvis,0,0);
-/*		ggiSetSplitline(currvis,tm->visible.y*tm->dpp.y); */
-		ggiSetGCForeground(currvis,0);
-		ggiSetGCBackground(currvis,0);
-		ggiSetGCClipping(currvis,0,0,tm->virt.x,tm->virt.y);
-		ggiFillscreen(currvis);
 
+		if(tilehook->use_db) {
+			ggiSetGCForeground(currvis,0);
+			ggiSetGCBackground(currvis,0);
+
+			/* We use visible x/y to avoid GGI_AUTO bugs...
+			   doesn't matter much anyway. */
+			ggiSetGCClipping(currvis,0,0,sugmode.visible.x,sugmode.visible.y);
+
+			ggiFillscreen(currvis);
+		}
+		else {
+			/* Adjust clipping rectangle for mode dimensions. */
+		
+			tilehook->vis_clipbr[i].x = tilehook->vis_origins[i].x + tilehook->vis_sizes[i].x;
+			if(tilehook->vis_clipbr[i].x > tm->virt.x)
+				tilehook->vis_clipbr[i].x = tm->virt.x;
+
+			tilehook->vis_clipbr[i].y = tilehook->vis_origins[i].y + tilehook->vis_sizes[i].y;
+			if(tilehook->vis_clipbr[i].y > tm->virt.y)
+				tilehook->vis_clipbr[i].y = tm->virt.y;
+		}
+		
 		/* This is to determine the largest buffer size needed for copybox */
 		currbuf = tilehook->vis_sizes[i].x * tilehook->vis_sizes[i].y;
 		if(currbuf > maxbuf) maxbuf=currbuf;
@@ -257,18 +316,23 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		free(tilehook->buf);
 		tilehook->buf=NULL;
 	}
+	
+	/* Even when not emulating DB, we might still need a buffer to
+	   optimize things...
+	*/
 	tilehook->buf = malloc(maxbuf*depth/8);
 	if(!tilehook->buf) {
 		fprintf(stderr, "display-tile: Out of memory for copybox buffer\n");
 		return GGI_DL_ERROR;
 	}
 
-	_GGIdoflush(_vis=vis);
+	if(tilehook->use_db) {
+		_GGIdoflush(_vis=vis);
 	
-	if (!(tilehook->isasync)) {
-		signal(SYNCSIGNAL,_doflush_SYNC);
+		if (!(tilehook->isasync))
+			signal(SYNCSIGNAL,_doflush_SYNC);
 	}
-
+	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	return _GGIdomode(vis);

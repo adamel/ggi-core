@@ -33,7 +33,7 @@
 #include "tilevisual.h"
 #include "../common/parsing.inc"
 
-#define MAX_VISUALS	256	/* This is an outrage! */
+int db_GGIflush(ggi_visual *vis);	/* Prototype */
 
 /* by the way, the argument format is "sx,sy,vx,vy,(target)" */
 
@@ -54,14 +54,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		return GGI_DL_ERROR;
 	}
 
-	tilehook->vislist = malloc(MAX_VISUALS*sizeof(ggi_visual_t));
-	tilehook->vis_origins = malloc(MAX_VISUALS*sizeof(ggi_coord));
-	tilehook->vis_sizes = malloc(MAX_VISUALS*sizeof(ggi_coord));
-	if (!tilehook->vislist || !tilehook->vis_origins || !tilehook->vis_sizes) {
-		fprintf(stderr,"display-tile: Out of memory allocating vislist.\n");
-		free(tilehook);
-		return GGI_DL_ERROR;
-	}
+	/* This should be runtime-configurable option */
+	tilehook->use_db=0;
 
 	tilehook->buf=NULL;
 	tilehook->isasync=1;  /* Yes, this SHOULD be initialized to 1. */
@@ -92,9 +86,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 		if (! args) {
 			fprintf(stderr,"display-tile: parsetarget error.\n");
-			free(tilehook->vislist);
-			free(tilehook->vis_origins);
-			free(tilehook->vis_sizes);
 			free(tilehook);
 			return GGI_DL_ERROR;
 		}
@@ -104,22 +95,18 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 		if (! (tilehook->vislist[i]=ggiOpen(target,NULL)) ) {
 			fprintf(stderr,"display-tile: Opening of target %s failed.\n", target);
-			free(tilehook->vislist);
-			free(tilehook->vis_origins);
-			free(tilehook->vis_sizes);
 			free(tilehook);
 			return GGI_DL_ERROR;
 		}
 
-		/* Don't need SYNC mode */
-		ggiSetFlags(tilehook->vislist[i], GGIFLAG_ASYNC);
+		if(tilehook->use_db) {
+			/* Don't need SYNC mode, we do it ourselves */
+			ggiSetFlags(tilehook->vislist[i], GGIFLAG_ASYNC);
+		}
 
 		/* check for ':' separator */
 		if (*args && (*args != ':')) {
 			fprintf(stderr, "display-tile: expecting ':' between targets.\n");
-			free(tilehook->vislist);
-			free(tilehook->vis_origins);
-			free(tilehook->vis_sizes);
 			free(tilehook);
 			return GGI_DL_ERROR;
 		}
@@ -138,7 +125,11 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->setmode=GGIsetmode;
 		vis->opdisplay->checkmode=GGIcheckmode;
 		vis->opdisplay->getapi=GGIgetapi;
-		vis->opdisplay->flush=GGIflush;
+		
+		if(tilehook->use_db)
+			vis->opdisplay->flush=db_GGIflush;
+		else
+			vis->opdisplay->flush=GGIflush;
 	}
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
 		/* Has event management */
@@ -157,7 +148,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	ggiFlush(vis);
 
 	/* prevents a soon-to-be unloaded function from being called */
-	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
+	if (tilehook->use_db && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
 		signal(SYNCSIGNAL, SIG_IGN);
 
 	if(tilehook->buf)
@@ -170,9 +161,6 @@ int GGIdlcleanup(ggi_visual *vis)
 	for(i = 0; i<tilehook->numvis; i++)
 		ggiClose(tilehook->vislist[i]);
 
-	free(tilehook->vislist);
-	free(tilehook->vis_origins);
-	free(tilehook->vis_sizes);
 	free(tilehook);
 
 	return 0;

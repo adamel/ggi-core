@@ -1,6 +1,6 @@
 # $Id$
 
-SHLIBSRC=visual.c mode.c events.c color.c
+SHLIBSRC=visual.c mode.c events.c color.c stubs.c
 
 SUBLIB=$(DIR)
 

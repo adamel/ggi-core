@@ -28,10 +28,10 @@
 ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			    struct timeval *t)
 {
-	return ggiEventPoll( ((struct TileHooks *)LIBGGI_PRIVATE(vis))->vislist[0], mask, t);
+	return ggiEventPoll(TILE_PRIV(vis)->vislist[0], mask, t);
 }
 
 int GGIeventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
 {
-	return ggiEventRead( ((struct TileHooks *)LIBGGI_PRIVATE(vis))->vislist[0], ev, mask);
+	return ggiEventRead(TILE_PRIV(vis)->vislist[0], ev, mask);
 }
