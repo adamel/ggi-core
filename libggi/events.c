@@ -3,8 +3,7 @@
 
    Graphics library for GGI. Events handling.
 
-   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
-   Copyright (C) 1998 Hartmut Niemann
+   Copyright (C) 1998 Andreas Beck      [becka@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,47 +27,30 @@
 
 #include <ggi/internal/internal.h>
 
-ggi_event_mask ggiEventPoll(ggi_visual *vis,ggi_event_mask mask,
+ggi_event_mask ggiEventPoll(ggi_visual *vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
-	/* FIXME - when all targets are converted - remove the branch */
-	if (vis->input) return giiEventPoll(vis->input,mask,t);
-	return vis->opdisplay->eventpoll(vis,mask,t);
+	return giiEventPoll(vis->input, mask, t);
 }
 
-int ggiEventRead(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
+int ggiEventRead(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 {
-	if (vis->input) return giiEventRead(vis->input,ev,mask);
-	return vis->opdisplay->eventread(vis,ev,mask);
+	return giiEventRead(vis->input, ev, mask);
 }
 
 int ggiSetEventMask(ggi_visual *vis, ggi_event_mask evm)
 {
-	if (vis->input) return giiSetEventMask(vis->input,evm);
-	return vis->opdisplay->seteventmask(vis, evm);
+	return giiSetEventMask(vis->input, evm);
 }
 
 ggi_event_mask ggiGetEventMask(ggi_visual *vis)
 {
-	if (vis->input) return giiGetEventMask(vis->input);
-	return vis->evmask;
+	return giiGetEventMask(vis->input);
 }
 
-int     ggiGetSelectFdset(ggi_visual *vis, fd_set *readfds,int *haspolled)
+int ggiGetSelectFdset(ggi_visual *vis, fd_set *readfds, int *haspolled)
 {
-	/* We have a GII-Style target. Nice. */
-	if (vis->input) return giiGetSelectFdset(vis->input,readfds,haspolled);
-
-	/* We haven't one. */
-	FD_ZERO(readfds);	/* Clear the table*/
-	if (haspolled) *haspolled=1;	/* Assume polled operation */
-	if (vis->select_fd) { 	/* Have a select_fd */
-
-		FD_SET(vis->select_fd,readfds); /* Set it */
-		return vis->select_fd+1;	/* Highest FD+1 ... */
-	}
-
-	return 0;	/* No select_fd. Polled only. */
+	return giiGetSelectFdset(vis->input, readfds, haspolled);
 }
 
 /* This can also be used to query the vis->input member.
@@ -85,15 +67,16 @@ int ggiKbhit(ggi_visual_t vis)
 {
 	struct timeval t={0,0};
 
-	return (ggiEventPoll(vis, emKeyPress|emKeyRepeat, &t) != emZero);
+	return (giiEventPoll(vis->input, emKeyPress | emKeyRepeat, &t)
+		!= emZero);
 }
 
 int ggiGetc(ggi_visual_t vis)
 {
-	ggi_event ev;
+	gii_event ev;
 
 	/* Block until we get a key. */
-	ggiEventRead(vis, &ev, emKeyPress|emKeyRepeat);
+	giiEventRead(vis->input, &ev, emKeyPress | emKeyRepeat);
 
 	return ev.key.sym;
 }
