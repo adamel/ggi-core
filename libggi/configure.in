@@ -177,7 +177,11 @@ dnl LibGII must be built
 
 gii_misssing_part=no
 
-AC_CHECK_LIB(gii,giiInit,foo=bar,
+AC_CHECK_LIB(gii,giiInit,
+  AC_CHECK_LIB(gii,giiEventsQueued,
+	foo=bar,
+	AC_MSG_ERROR(You have an obsolete LibGII version installed!)
+  )
   gii_misssing_part=yes
 )
 
@@ -191,7 +195,7 @@ dnl Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
 AC_C_INLINE
 AC_TYPE_SIZE_T
-AC_STRUCT_ST_RDEV
+
 
 dnl ========================================================================
 dnl Checks for library functions.

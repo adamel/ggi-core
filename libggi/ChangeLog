@@ -1,3 +1,19 @@
+1999-02-22 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Bail out when trying to compile against an old LibGII.
+	No need to check for AC_STRUCT_ST_RDEV here.
+
+	* display/fbdev/visual.c:
+	Don't send more switch request events if there's a switch pending.
+
+	* display/linvtsw/visual.c:
+	Make sure the signal we're waiting for is not blocked.
+
+	* programs/util/inputdump.c:
+	Use ggiEventsQueued() so we don't have to ggiFlush() for every single
+	event.
+
 1999-02-21 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/fbdev/visual.c, display/glide/visual.c, display/linvtsw/visual.c, include/ggi/types.h, include/ggi/display/fbdev.h, include/ggi/display/glide.h, include/ggi/display/linvtsw.h, include/ggi/internal/dltypes.h, include/ggi/internal/structs.h:
