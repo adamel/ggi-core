@@ -130,7 +130,7 @@ int main(void)
 			ggAddTask(&foobar);
 			ggDelTask(&foobar);
 		}
-		ggUSleep(14000);
+		ggUSleep(i * 4389);
 	}
 
 	fprintf(stderr, "\nKill now to test ungraceful death, or wait\n");
