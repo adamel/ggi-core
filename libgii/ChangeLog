@@ -1,3 +1,11 @@
+2000-01-16 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/gii.h:
+	Added some simple type checking to opaque pointer types.
+
+	* demos/mhub.c:
+	It's gii_input_t inp, not gii_input_t *inp...
+
 2000-01-13 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
