@@ -121,6 +121,6 @@ ggi_samplelinearbuffer.3 \
 ggi_sampleplanarbuffer.3 \
 ggiteleserver.1 \
 libggi.7 \
-monitest.1 \
+monitest.1
 
 EXTRA_DIST = $(man_MANS)
