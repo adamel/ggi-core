@@ -6,21 +6,17 @@ What works:
 
 * 800x600, 640x480, and 512x384 resolutions (Exactly those and no others)
 * 15, 16, 24 and 32 bpp modes
+* Drawing primitives are hardware accelerated
 
 What doesn't (yet)
 ------------------
 
-* 24- and 32-bpp modes look wierd, maybe the RGB layout
-* Any acceleration - dumb framebuffer only for right now
 * XGGI.  I always get a black screen, no idea why yet
 
 Known bugs:
 -----------
 
-* Always segfaults on application exit
-
-
-	Send questions, suggestions, patches, ideas, etc. to
+Send questions, suggestions, patches, ideas, etc. to
 taylorj@ecs.csus.edu.
 
 Jon Taylor

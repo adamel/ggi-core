@@ -20,28 +20,42 @@
 
 #include <glide.h>
 #include "ggi-dl.h"
-#include "../mansync/mansync.h"
 
 #define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
 
-#define MANSYNC_init(vis)   GLIDE_PRIV(vis)->opmansync->init(vis)
-#define MANSYNC_deinit(vis) GLIDE_PRIV(vis)->opmansync->deinit(vis)
-#define MANSYNC_start(vis)  GLIDE_PRIV(vis)->opmansync->start(vis)
-#define MANSYNC_stop(vis)   GLIDE_PRIV(vis)->opmansync->stop(vis)
-#define MANSYNC_ignore(vis) GLIDE_PRIV(vis)->opmansync->ignore(vis)
-#define MANSYNC_cont(vis)   GLIDE_PRIV(vis)->opmansync->cont(vis)
+#define VTSWITCH_VT_FD(vis)	(GLIDE_PRIV(vis)->kbd_fd)
+#define VTSWITCH_PRIV(vis)	(GLIDE_PRIV(vis)->vt_priv)
+#define KEYBOARD_FD(vis)	(GLIDE_PRIV(vis)->kbd_fd)
+#define KEYBOARD_PRIV(vis)	(GLIDE_PRIV(vis)->kbd_priv)
+#define MOUSE_FD(vis)		(GLIDE_PRIV(vis)->mouse_fd)
+#define MOUSE_PRIV(vis)		(GLIDE_PRIV(vis)->mouse_priv)
 
 struct glide_hooks
 {
-	GrBuffer_t buffer;
-	FxU32 x_start, y_start, width, height;
+	GrVertex   fgvertex;
+	GrVertex   bgvertex;
 	GrLfbSrcFmt_t src_format;
-	FxI32 stride_in_bytes;
-	void *data;
+	FxI32 bytes_per_pixel;
+	int kbd_fd;
 	void *kbd_priv;
 	void *mouse_priv;
-	int flushlock;
+	void *vt_priv;
 	int mouse_fd;
-	int need_redraw;
-	_ggi_opmansync *opmansync;
+	int setmodesuccess;
+	char *mousetype;
 };
+
+extern void _GGIfreedbs(ggi_visual *vis);
+
+/* Linux_common routines */
+
+extern int  vtswitch_open(ggi_visual *vis);
+extern void vtswitch_close(ggi_visual *vis);
+
+extern int  keyboard_init(ggi_visual *vis);
+extern void keyboard_exit(ggi_visual *vis);
+extern void keyboard_handle_data(ggi_visual *vis);
+
+extern int  mouse_init(ggi_visual *vis, char *typename);
+extern void mouse_exit(ggi_visual *vis);
+extern void mouse_handle_data(ggi_visual *vis);

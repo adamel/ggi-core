@@ -1,95 +1,47 @@
-/* ------------------------------------------------------------------------ 
- *	events.c  :  Display-Glide
- * ------------------------------------------------------------------------
- *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
- *
- *	This library is free software; you can redistribute it and/or
- *	modify it under the terms of the GNU Library General Public
- *	License as published by the Free Software Foundation; either
- *	version 2, or (at your option) any later version.
- *
- *	You should have received a copy of the GNU Library General
- *	Public License along with this program; see the file
- *	COPYING.LGPL.  If not, write to the Free Software Foundation,
- *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
- *
- * ------------------------------------------------------------------------
- */
+/*
+   LibGGI GLIDE target - event management
 
-#include <unistd.h>
+   Copyright (C) 1998  Andrew Apted  [andrew@ggi-project.org]
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*/
+
 #include <stdlib.h>
 #include <string.h>
-#include <termios.h>
-#include <fcntl.h>
-
-#include <sys/time.h>
-#include <sys/types.h>
-#include <sys/ioctl.h>
-
-#include <linux/kd.h>
-#include <linux/vt.h>
-#include <linux/keyboard.h>
 
 #include "ggi-dl.h"
-
 #include "glidevisual.h"
 
-
 #include "../common/evqueue.inc"
-
-
-#define VTSWITCH_PRIV(vis)	(GLIDE_PRIV(vis)->vtswitch_priv)
-#define KEYBOARD_PRIV(vis)	(GLIDE_PRIV(vis)->kbd_priv)
-#define MOUSE_FD(vis)		(GLIDE_PRIV(vis)->mouse_fd)
-#define MOUSE_PRIV(vis)		(GLIDE_PRIV(vis)->mouse_priv)
-#define JOYSTICK_FD(vis)	(GLIDE_PRIV(vis)->joy_fd)
-#define JOYSTICK_PRIV(vis)	(GLIDE_PRIV(vis)->joy_priv)
-#define SPACEORB_FD(vis)	(GLIDE_PRIV(vis)->orb_fd)
-#define SPACEORB_PRIV(vis)	(GLIDE_PRIV(vis)->orb_priv)
-
 #include "../Linux_common/vtswitch.inc"
 #include "../Linux_common/key_trans.inc"
 #include "../Linux_common/keyboard.inc"
 #include "../Linux_common/mouse.inc"
 
-/* #include "../Linux_common/joystick.inc" */
-/* #include "../Linux_common/spaceorb.inc" */
-
 
 /* ---------------------------------------------------------------------- */
 
 
-static void glide_send_expose_event(ggi_visual *vis)
+ggi_event_mask
+GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
+	     struct timeval *t)
 {
-	ggi_event ev;
-
-	ev.any.size   = sizeof(ggi_expose_event);
-	ev.any.type   = evExpose;
-	ev.any.origin = EV_ORIGIN_NONE;
-	ev.any.target = EV_TARGET_NONE;
-
-	EV_TIMESTAMP(& ev);
-
-	ev.expose.x = ev.expose.y = 0;
-	ev.expose.w = ev.expose.h = 0;   /* i.e. the whole screen */
-
-	_ggiEvQueueAdd(vis, &ev);
-
-	DPRINT_EVENTS("display-fbdev: EXPOSE sent.\n");
-}
-
-
-ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
-			    struct timeval *t)
-{
-	struct glide_hooks *ff = LIBGGI_PRIVATE(vis);
-
 	ggi_event_mask evmask;
 
 	int err;
 	
-
 	DPRINT_EVENTS("display-glide: eventpoll mask=0x%08x ", mask);
 
 	if (t == NULL) {
@@ -108,24 +60,15 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 		FD_ZERO(&fds);
 		
-		FD_SET(LIBGGI_SELECT_FD(vis), &fds);
-		fdmax = LIBGGI_SELECT_FD(vis);
+		FD_SET(KEYBOARD_FD(vis), &fds);
+		fdmax = KEYBOARD_FD(vis)+1;
 
-		if (ff->mouse_fd >= 0) {
-			FD_SET(ff->mouse_fd, &fds);
-			if (ff->mouse_fd > fdmax) {
-				fdmax = ff->mouse_fd;
+		if (MOUSE_FD(vis) >= 0) {
+			FD_SET(MOUSE_FD(vis), &fds);
+			if (MOUSE_FD(vis) > fdmax) {
+				fdmax = MOUSE_FD(vis)+1;
 			}
 		}
-
-
-		/* check for VT switch-back */
-
-		if (ff->need_redraw) {
-			glide_send_expose_event(vis);
-			ff->need_redraw = 0;
-		}
-
 
 		/* NB: The following EINTR handling assumes the Linux
 		 * behaviour of select(), which modifies the timeout to
@@ -147,11 +90,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 		}
 
 
-		if (FD_ISSET(LIBGGI_SELECT_FD(vis), &fds)) {
+		if (FD_ISSET(KEYBOARD_FD(vis), &fds)) {
 			keyboard_handle_data(vis);
 
-		} else if ((ff->mouse_fd >= 0) &&
-		           FD_ISSET(ff->mouse_fd, &fds)) {
+		} else if ((MOUSE_FD(vis) >= 0) &&
+		           FD_ISSET(MOUSE_FD(vis), &fds)) {
 			mouse_handle_data(vis);
 		}
 	}

@@ -22,48 +22,85 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include <dlfcn.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <sys/ioctl.h>
-#include <sys/mman.h>
-#include <signal.h>
-#include <string.h>
 
 #include "ggi-dl.h"
 #include "glidevisual.h"
+#include "../../default/color/color.h"
 
-extern void _GGIfreedbs(ggi_visual *vis);
+#define DOSHIFT(val, shift)  \
+	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
+void
+GGIgcchanged(ggi_visual *vis, int mask)
+{
+	if ((mask & GGI_GCCHANGED_CLIP)) {
+		int 
+			tlx = LIBGGI_GC(vis)->cliptl.x,
+			tly = LIBGGI_GC(vis)->cliptl.y,
+			brx = LIBGGI_GC(vis)->clipbr.x,
+			bry = LIBGGI_GC(vis)->clipbr.y;
+		if (tlx > 0) tlx--;
+		if (tly > 0) tly--;
+		if (brx < LIBGGI_VIRTX(vis)) brx--;
+		if (bry < LIBGGI_VIRTY(vis)) bry--;
+
+		grClipWindow(tlx, tly, brx, bry);
+	}
+	if ((mask & GGI_GCCHANGED_FG)) {
+		color_hook *ck = (color_hook *) vis->colorpriv;
+		GLIDE_PRIV(vis)->fgvertex.r
+			= DOSHIFT(LIBGGI_GC(vis)->fg_color
+				  & LIBGGI_PIXFMT(vis)->red_mask,
+				  8 - ck->red_total);
+		GLIDE_PRIV(vis)->fgvertex.g
+			= DOSHIFT(LIBGGI_GC(vis)->fg_color
+				  & LIBGGI_PIXFMT(vis)->green_mask,
+				  8 - ck->green_total);
+		GLIDE_PRIV(vis)->fgvertex.b =
+			DOSHIFT(LIBGGI_GC(vis)->fg_color
+				& LIBGGI_PIXFMT(vis)->blue_mask,
+				8 - ck->blue_total);
+		GLIDE_PRIV(vis)->fgvertex.a = 255;
+	}
+	if ((mask & GGI_GCCHANGED_BG)) {
+		color_hook *ck = (color_hook *) vis->colorpriv;
+		GLIDE_PRIV(vis)->bgvertex.r
+			= DOSHIFT(LIBGGI_GC(vis)->bg_color
+				  & LIBGGI_PIXFMT(vis)->red_mask,
+				  8 - ck->red_total);
+		GLIDE_PRIV(vis)->bgvertex.g
+			= DOSHIFT(LIBGGI_GC(vis)->bg_color
+				  & LIBGGI_PIXFMT(vis)->green_mask,
+				  8 - ck->green_total);
+		GLIDE_PRIV(vis)->bgvertex.b =
+			DOSHIFT(LIBGGI_GC(vis)->bg_color
+				& LIBGGI_PIXFMT(vis)->blue_mask,
+				8 - ck->blue_total);
+		GLIDE_PRIV(vis)->bgvertex.a = 255;
+	}
+}
 
 int GGIflush(ggi_visual *vis)
 {
+#if 0 /* Don't use DirectBuffer */
 	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 
-	DPRINT_MISC("buffer = %d, x_start = %d, y_start = %d\n"
-		    "  src_format = %d, width = %d, height = %d,\n"
-		    "  stride_in_bytes = %d, data = %p\n", 
-		    glidehook->buffer, glidehook->x_start, glidehook->y_start, 
-		    glidehook->src_format, glidehook->width, glidehook->height, 
-		    glidehook->stride_in_bytes, glidehook->data);
-	
-	
 	grLfbWriteRegion(glidehook->buffer, glidehook->x_start, 
 			 glidehook->y_start, glidehook->src_format,
 			 glidehook->width, glidehook->height, 
 			 glidehook->stride_in_bytes, glidehook->data);
-	
+#endif
 	return 0;
 }
 
+#if 0 /* Don't use DirectBuffer */
 static int do_getmmap(ggi_visual *vis)
 {
 	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 	int size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
 	
 	glidehook->data = malloc(size);
-	
 	DPRINT("display-glide: fb=%p size=%d\n", glidehook->data, size);
-	
+
 	if (glidehook->data == NULL)
 	{
 		fprintf(stderr, "display-glide: Out of memory\n");
@@ -82,17 +119,11 @@ static int do_getmmap(ggi_visual *vis)
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
 		= glidehook->stride_in_bytes;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
 	   
-	/* Set up palette */
-	
-	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) 
-	{
-		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis))) *
-					   sizeof(ggi_color));
-	}
-	
 	return 0;
 }
+#endif
 
 int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
@@ -110,10 +141,12 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		strcpy(apiname, "generic-color");
 		strcpy(arguments, "");
 		return 0;
+#if 0 /* Don't use DirectBuffer */
 	case 3:
 		sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_MODE(vis)->graphtype));
 		strcpy(arguments, "");
 		return 0;
+#endif
 	}
 	
 	return -1;
@@ -124,20 +157,12 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 {
 	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 	char libname[256], libargs[256];
-	int id, err;
+	int id;
 
 	GrScreenResolution_t resolution;
 	
 	if(GGIcheckmode(vis, mode))
 		return -1;
-	
-	MANSYNC_ignore(vis);
-
-	glidehook->buffer = GR_BUFFER_FRONTBUFFER;
-	glidehook->x_start = 0;
-	glidehook->y_start = 0;
-	glidehook->width = mode->visible.x;
-	glidehook->height = mode->visible.y;
 	
 	/* Fill in ggi_pixelformat */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -151,7 +176,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+5);
 
 		glidehook->src_format = GR_LFB_SRC_FMT_555;
-		glidehook->stride_in_bytes = mode->virt.x * 2;
+		glidehook->bytes_per_pixel = 2;
 		break;
 		
 	case GT_16BIT:
@@ -160,7 +185,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+6);
 
 		glidehook->src_format = GR_LFB_SRC_FMT_565;
-		glidehook->stride_in_bytes = mode->virt.x * 2;
+		glidehook->bytes_per_pixel = 2;
 		break;
 		
 	case GT_24BIT:
@@ -169,7 +194,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
 		glidehook->src_format = GR_LFB_SRC_FMT_8888;
-		glidehook->stride_in_bytes = mode->virt.x * 3;
+		glidehook->bytes_per_pixel = 3;
 		break;
 		
 	case GT_32BIT:
@@ -178,52 +203,53 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
 		glidehook->src_format = GR_LFB_SRC_FMT_8888;
-		glidehook->stride_in_bytes = mode->virt.x * 4;
+		glidehook->bytes_per_pixel = 4;
 		break;
 	default:
-		DPRINT("Illegal mode!");
-		return GGI_DL_ERROR;
+		LIBGGI_ASSERT(0, "Glide: Illegal mode!");
+		return -1;
 	}
 	
 	if (mode->visible.x == 640 && mode->visible.y == 480)
 	{
-		
 		resolution = GR_RESOLUTION_640x480;
 	}
 	else if (mode->visible.x == 800 && mode->visible.y == 600)
 	{
-		
 		resolution = GR_RESOLUTION_800x600;
 	}
 	else if (mode->visible.x == 512 && mode->visible.y == 384)
 	{
-		
 		resolution = GR_RESOLUTION_512x384;
 	}
 	else 
 	{
-		DPRINT("Invalid Glide resolution (%dx%d)", mode->visible.x,
-		       mode->visible.y);
-		return GGI_DL_ERROR;
+		LIBGGI_ASSERT(0, "Invalid Glide resolution!");
+		return -1;
 	}
 
+	if (glidehook->setmodesuccess) {
+		mouse_exit(vis);
+		keyboard_exit(vis);
+		vtswitch_close(vis);
+		grSstWinClose();
+	}
 	
-	grSstWinOpen(0, resolution, GR_REFRESH_60Hz,
-		     GR_COLORFORMAT_ABGR, GR_ORIGIN_UPPER_LEFT, 2, 1);
-	grBufferClear(0xff0000, 0, GR_WDEPTHVALUE_FARTHEST);
-	grBufferSwap(1);
-	grClipWindow(0,0, (FxU32) mode->visible.x, (FxU32) mode->visible.y);
+	grSstWinOpen(0, resolution, GR_REFRESH_70Hz,
+		     GR_COLORFORMAT_ABGR, GR_ORIGIN_UPPER_LEFT, 2, 0);
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 	
+#if 0 /* Don't use DirectBuffer */
 	_GGIfreedbs(vis);
 	
 	if((err = do_getmmap(vis)) != 0) 
 	{
 		return err;
 	}
+#endif
 
 	for (id = 1; GGIgetapi(vis, id, libname, libargs) == 0; id++)
 	{
@@ -236,26 +262,55 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		DPRINT ("Success in loading %s (%s)\n", libname, libargs);
 	}
 	
+	/* Drawing functions */
+		/* pixels */
+	vis->opdraw->drawpixel_nc = GGIdrawpixel;
+	vis->opdraw->drawpixel    = GGIdrawpixel;
+	vis->opdraw->putpixel_nc  = GGIputpixel;
+	vis->opdraw->putpixel     = GGIputpixel;
+	vis->opdraw->getpixel     = GGIgetpixel;
+		/* lines */
+	vis->opdraw->drawline     = GGIdrawline;
+	vis->opdraw->drawhline_nc = GGIdrawhline;
+	vis->opdraw->drawhline    = GGIdrawhline;
+	vis->opdraw->drawvline_nc = GGIdrawvline;
+	vis->opdraw->drawvline    = GGIdrawvline;
+	vis->opdraw->puthline     = GGIputhline;
+	vis->opdraw->putvline     = GGIputvline;
+	vis->opdraw->gethline     = GGIgethline;
+	vis->opdraw->getvline     = GGIgetvline;
+		/* boxes */
+	vis->opdraw->drawbox=GGIdrawbox;
+/*	vis->opdraw->copybox=GGIcopybox;*/
+	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->getbox=GGIgetbox;
+	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->putpixel_nc = GGIputpixel;
+	vis->opdraw->putpixel    = GGIputpixel;
+
+	/* GC management */
+	vis->opgc->gcchanged = GGIgcchanged;
+	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
-	MANSYNC_cont(vis);
+	if (vtswitch_open(vis) < 0) {
+		return -1;
+	}
+
+	keyboard_init(vis);
+	mouse_init(vis, GLIDE_PRIV(vis)->mousetype);
+
+	glidehook->setmodesuccess = 1;
 
 	return 0;
 }
 
-/*
-** Check any mode (text/graphics)
-*/
 int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 {
 	int err = 0;
 
 	LIBGGI_APPASSERT(vis != NULL, "glide: Visual NULL in GGIcheckmode");
 
-	/* FIXME: There are some hardcoded values here; probably it should
-	   check memory available, etc., as well as being smarter when
-	   resetting GGI_AUTO */
-	
 	if (tm->frames != 1) {
 		tm->frames = 1;
 		if (tm->frames != GGI_AUTO) {
@@ -381,14 +436,13 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 	return 0;
 }
 
-/*************************/
-/* set the current flags */
-/*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+void handle_switched_away(ggi_visual *vis)
 {
-	LIBGGI_FLAGS(vis)=flags;
+	grSstControl(GR_CONTROL_DEACTIVATE);
+}
 
-	MANSYNC_SETFLAGS(vis,flags);
 
-	return 0;
+void handle_switched_back(ggi_visual *vis)
+{
+	grSstControl(GR_CONTROL_ACTIVATE);
 }

@@ -18,14 +18,23 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
-#include <unistd.h>
-#include <sys/fcntl.h>
 #include <stdlib.h>
-#include <signal.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <string.h>
 
-#include "glidevisual.h"
+#include <sys/ioctl.h>
+
+#include <linux/vt.h>
+#include <linux/kd.h>
+
 #include "ggi-dl.h"
+#include "glidevisual.h"
 
+#include "../common/parse-options.inc"
+
+#if 0 /* Don't use DirectBuffer */
 void _GGIfreedbs(ggi_visual *vis)
 {
 	int i;
@@ -40,27 +49,57 @@ void _GGIfreedbs(ggi_visual *vis)
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
 }
+#endif
+
+static ggi_option glide_options[1] = 
+{
+	{ "mouse",  "" }
+};
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
-	struct glide_hooks *glideinfo;
+	struct glide_hooks *glidehook;
 	
 	DPRINT("GLIDE-lib starting\n");
 
+	LIBGGI_PRIVATE(vis) = glidehook
+		= _ggi_malloc(sizeof(struct glide_hooks));
+
+	glidehook->setmodesuccess = 0;
+
+	MOUSE_FD(vis) = LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
+
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-	LIBGGI_PRIVATE(vis) = glideinfo = _ggi_malloc(sizeof(struct glide_hooks));
-	glideinfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
-	
-	glideinfo->flushlock = 0;
-	glideinfo->mouse_fd = -1;
-	
-	if (!_ggiAddDL(vis, "helper-mansync", (char *)glideinfo->opmansync, 0))
-	{
-		fprintf(stderr, "display-glide: Could not load required helper-mansync!\n");
-		return GGI_DL_ERROR;
+
+	/* handle args */
+
+	if (getenv("GGI_GLIDE_OPTIONS") != 0) {
+		if (_GGIparseoptions(getenv("GGI_GLIDE_OPTIONS"),
+			glide_options, 1) == NULL) {
+			fprintf(stderr, "display-glide: error in "
+				"$GGI_GLIDE_OPTIONS.\n");
+			free(glidehook);
+			return GGI_DL_ERROR;
+		}
 	}
 	
-	MANSYNC_init(vis);
+	if (args) {
+		if (_GGIparseoptions((char *)args, glide_options, 1)==NULL) {
+			
+			fprintf(stderr, "display-glide: error in "
+				"arguments.\n");
+			free(glidehook);
+			return GGI_DL_ERROR;
+		}
+	}
+	
+	if (*glide_options[0].result) {
+		glidehook->mousetype = glide_options[0].result;
+	} else {
+		glidehook->mousetype = glide_options[1].result;
+	}
+
+	fprintf(stderr, "display-glide: mouse='%s'\n", glidehook->mousetype);
 
 	/* Prevent 3DFX splash-screen from being displayed */
 	if (getenv("FX_GLIDE_NO_SPLASH") == NULL)
@@ -76,37 +115,37 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	vis->opdisplay->checkmode = GGIcheckmode;
 	vis->opdisplay->getapi = GGIgetapi;
 	vis->opdisplay->flush = GGIflush;	
-	vis->opdisplay->setflags = GGIsetflags;
 
 	/* Has Event management */
 	vis->opdisplay->eventpoll = GGIeventpoll;
 	vis->opdisplay->eventread = GGIeventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
-	
+
 	return GGI_DL_OPDISPLAY;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct glide_hooks *glideinfo = LIBGGI_PRIVATE(vis);
+	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 
-	MANSYNC_deinit(vis);
-
-	LIBGGI_ASSERT(glideinfo != NULL,
+	LIBGGI_ASSERT(glidehook != NULL,
 		      "glide: Visual NULL in GGIdlcleanup!");
 
+#if 0 /* Don't use DirectBuffer */
 	_GGIfreedbs(vis);
-	free(glideinfo->opmansync);
-	free(glideinfo);
+#endif
+	if (glidehook->setmodesuccess) {
+		mouse_exit(vis);
+		keyboard_exit(vis);
+		vtswitch_close(vis);
+	}
+
+	free(glidehook);
 
 	free(LIBGGI_GC(vis));
 	
 	grGlideShutdown();
 
-#ifdef ALWAYS_SEGFAULT_ON_EXIT
-	if(!_ggiDebugState)
-		signal(SIGSEGV,_exit);
-#endif
 	return 0;
 }
 
