@@ -400,7 +400,7 @@ static int ggi_xvidmode_validate_mode(ggi_visual * vis, int num,
       err = _GGI_generic_checkmode_finish(cm, mode, &num );
       _GGI_generic_checkmode_destroy(cm);
 
-      return num-1;
+      return num;
     }
   }
   
