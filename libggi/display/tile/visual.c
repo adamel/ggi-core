@@ -22,11 +22,9 @@
 ***************************************************************************
 */
 
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <signal.h>
 
 #include "tilevisual.h"
 #include "../common/parse-target.inc"

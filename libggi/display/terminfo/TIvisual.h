@@ -19,8 +19,14 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#include <ncurses.h>
+
 #include <ggi/internal/ggi-dl.h>
+
+#ifdef HAVE_NCURSES_H
+#include <ncurses.h>
+#else
+#include <ncurses/ncurses.h>
+#endif
 
 struct TIhooks {
 	SCREEN *scr;

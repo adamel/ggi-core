@@ -25,10 +25,7 @@
 #ifndef _DISPLAY_MULTI_H
 #define _DISPLAY_MULTI_H
 
-#include <unistd.h>
-
 #include <ggi/internal/ggi-dl.h>
-
 
 typedef struct multi_vis
 {
