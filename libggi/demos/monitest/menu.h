@@ -77,6 +77,7 @@ int center_menu(struct menu * m);
 /* moves menu to center of screen */
 
 int do_menu(struct menu * m , int selected);
+/* returns -1 for `quit' */
 
 
 #endif

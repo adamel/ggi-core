@@ -104,6 +104,7 @@ void flatpanel(ggi_visual_t vis)
 				}
 				break;
 			case evKeyPress:
+			case evKeyRepeat:
 				switch (event.key.sym){
 				case ' ':
 					fgcol++;if (fgcol>4) fgcol=0;
@@ -138,6 +139,7 @@ void flatpanel(ggi_visual_t vis)
 
 				/*default:*/
 				case 'q':
+				case GIIUC_Escape:
 					keeprunning=0;
 					break;
 				}

@@ -399,7 +399,8 @@ int changeresmenu(void)
 			xres=resolutions[resindex].x;
 			yres=resolutions[resindex].y;
 			break;
-		case 8:
+		case 8: case -1:
+			testpattern(vis); /* clear menu */
 			return(0);
 		default:
 			ggiPanic("Internal error, wrong menu selection");
@@ -479,7 +480,7 @@ int mainmenu(void)
 		case 5:
 			flatpanel(vis);
 			break;
-		case 6:
+		case 6: case -1:
 			return(0);
 			break;
 		default:

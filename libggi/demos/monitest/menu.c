@@ -222,7 +222,7 @@ int do_menu(struct menu * m , int selected)
 
 		/* get a keypress */
 		/* taken from demos/vr.c */
-		evmask=emKeyPress |emKeyRepeat|emKeyRelease|emPointer;
+		evmask=emKey | emPointer;
 		ggiEventPoll(m->w.vis,evmask,NULL);
 		while (ggiEventPoll(m->w.vis,evmask,&t)){
 			do {
@@ -262,6 +262,10 @@ int do_menu(struct menu * m , int selected)
 					return (selected);
 					/* never get here */
 					break;
+				case GIIUC_Escape:
+					ggiFlush(m->w.vis); 
+					/* just to make sure */
+					return (-1);
 				default: 
 /*printf("unknown sym=%4x code=%4x\n",ev.key.sym,ev.key.code);*/
 					break;
