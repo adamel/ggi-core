@@ -44,8 +44,10 @@ int check_sprite(ggi_visual_t vis,
 	int rc = GALLOC_EUNAVAILABLE;
 
 	int res_state;
+	int storage_need;
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
+	storage_need = (handle->props->storage_need & GA_STORAGE_REQUEST_MASK);
 
 
 	LIB_ASSERT(handle != NULL);
@@ -65,114 +67,10 @@ int check_sprite(ggi_visual_t vis,
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_SPRITE_CURSOR & GA_RT_SUBTYPE_MASK):
 		{
-		int width, height;
-		int maxwidth, maxheight;
-
-#warning Make sure, the coords are in pixels here
-
-		width = handle->props->size.area.x;
-		height = handle->props->size.area.y;
-
-		if ((width == GGI_AUTO) || (height == GGI_AUTO)) {
-			res_state &= ~GA_STATE_NOCHANGE;
-		}	/* if */
-
-		/* Handle GGI_AUTO */
-		if (lastmode != NULL) {
-			struct ggiGA_mode *ga_mode = NULL;
-
-			ga_mode = (struct ggiGA_mode *)lastmode->priv;
-
-			if (width == GGI_AUTO)
-				width = ga_mode->mode.visible.x;
-			if (height == GGI_AUTO)
-				height = ga_mode->mode.visible.y;
-		} else {
-			/* maxsize */
-			if (width == GGI_AUTO) width = priv->defsize.x;
-			if (height == GGI_AUTO) height = priv->defsize.y;
-		}	/* if */
-
-		XQueryBestCursor(priv->x.display, priv->window,
-				 width, height,
-				 &maxwidth, &maxheight);
-
-		if (handle->props->size.area.x == GGI_AUTO) {
-			handle->props->size.area.x = maxwidth;
-		}	/* if */
-		if (handle->props->size.area.y == GGI_AUTO) {
-			handle->props->size.area.y = maxheight;
-		}	/* if */
-
-		if ((maxwidth != width) || (maxheight != height)) {
-			if (res_state & GA_STATE_NOCHANGE) {
-				handle->res_state |= GA_STATE_FAILED;
-				rc = GALLOC_EFAILED;
-				goto exit;
-			} else {
-				rc = GALLOC_OK;
-				handle->res_state |= GA_STATE_MODIFIED;
-			}	/* if */
-		}	/* if */
-
-
-		/* Is there a cap? */
-		if (!ggiGAIsCAP(handle->next)) {
-
-			/* No cap. */
-
-			/* Already handled */
-			goto cont;
-		}	/* if */
-
-		cap = handle->next;
-
-#warning Make sure, the coords are in pixels here
-
-		width = cap->props->size.area.x;
-		height = cap->props->size.area.y;
-
-		/* Handle GGI_AUTO */
-		if (lastmode != NULL) {
-			struct ggiGA_mode *ga_mode = NULL;
-
-			ga_mode = (struct ggiGA_mode *)lastmode->priv;
-
-			if (width == GGI_AUTO)
-				width = ga_mode->mode.visible.x;
-			if (height == GGI_AUTO)
-				height = ga_mode->mode.visible.y;
-		} else {
-			/* maxsize */
-			if (width == GGI_AUTO) width = priv->defsize.x;
-			if (height == GGI_AUTO) height = priv->defsize.y;
-		}	/* if */
-
-		XQueryBestCursor(priv->x.display, priv->window,
-				 width, height,
-				 &maxwidth, &maxheight);
-
-		/* check adjusted values */
-		width = maxwidth;
-		height = maxheight;
-
-		XQueryBestCursor(priv->x.display, priv->window,
-				 width, height,
-				 &maxwidth, &maxheight);
-
-		if ((width == maxwidth) && (height == maxheight)) {
-			rc = GALLOC_OK;
-		}	/* if */
-
-
-cont:
-		if ((maxwidth != handle->props->size.area.x)
-		   || (maxheight != handle->props->size.area.y))
-		{
-			handle->res_state |= GA_STATE_MODIFIED;
-			handle->props->size.area.x = maxwidth;
-			handle->props->size.area.y = maxheight;
-		}	/* if */
+		sint16 *width, *height;
+		ggi_graphtype *depth;
+		int ret_width, ret_height;
+		int maxwidth, maxheight, maxdepth;
 
 
 		if (handle->priv == NULL) {
@@ -188,11 +86,135 @@ cont:
 			sprite = (struct GA_x_sprite *)handle->priv;
 		}	/* if */
 
-		LIB_ASSERT(sprite != NULL);
 
-		rc = GALLOC_OK;
-		handle->storage_ok = (GA_STORAGE_RAM | GA_STORAGE_VRAM);
-		break;
+		if ( !(storage_need & GA_STORAGE_VIRT)
+		   && !(storage_need & GA_STORAGE_VRAM)
+		   && (storage_need & ~GA_STORAGE_DONTCARE)
+			!= GA_STORAGE_DONTCARE)
+		{
+			rc = GALLOC_EFAILED;
+			goto sprite_cursor_err;
+		}	/* if */
+
+
+                /* Get maximum size the resource can have
+                 */
+		if (lastmode != NULL) {
+			struct ggiGA_mode *ga_mode = NULL;
+
+			ga_mode = (struct ggiGA_mode *)lastmode->priv;
+
+			maxwidth = ga_mode->mode.visible.x;
+			maxheight = ga_mode->mode.visible.y;
+		} else {
+			/* maxsize */
+			maxwidth = priv->defsize.x;
+			maxheight = priv->defsize.y;
+		}	/* if */
+
+		XQueryBestCursor(priv->x.display, priv->window,
+				 maxwidth, maxheight,
+				 &ret_width, &ret_height);
+		maxwidth = ret_width;
+		maxheight = ret_height;
+		maxdepth = GT_1BIT;
+
+
+		/* Get requested size
+		 */
+		width = &(handle->props->size.area.x);
+		height = &(handle->props->size.area.y);
+		depth = &(handle->props->sub.tank.gt);
+
+		/* Check GGI_AUTO's */
+		GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth);
+				
+
+
+#define GA_CHECK_SPRITE(exit, error)				\
+								\
+XQueryBestCursor(priv->x.display, priv->window,			\
+		 width[0], height[0], &ret_width, &ret_height);	\
+if ((width[0] == ret_width) && (height[0] == ret_height)) {	\
+	rc = GALLOC_OK;						\
+} else {							\
+	rc = GALLOC_EFAILED;					\
+}	/* if */
+
+
+		/* Handle GA_STATE_NOCHANGE */
+		if (res_state & GA_STATE_NOCHANGE) {
+			if ((width[0] > maxwidth)
+			   || (height[0] > maxheight)
+			   || (depth[0] > maxdepth))
+			{
+				rc = GALLOC_EFAILED;
+				goto sprite_cursor_err;
+			}	/* if */
+
+			GA_CHECK_SPRITE(sprite_cursor_exit, sprite_cursor_err);
+			if (rc < GALLOC_OK) goto sprite_cursor_err;
+			goto sprite_cursor_exit;
+		}	/* if */
+
+
+
+		/* Is there a CAP ?
+		 */
+		if (!ggiGAIsCAP(handle->next)) {
+			/* No cap. */
+
+			if (width[0] > maxwidth) {
+				width[0] = maxwidth;
+				handle->res_state |= GA_STATE_MODIFIED;
+			}	/* if */
+			if (height[0] > maxheight) {
+				height[0] = maxheight;
+				handle->res_state |= GA_STATE_MODIFIED;
+			}	/* if */
+			if (depth[0] > maxdepth) {
+				depth[0] = maxdepth;
+				handle->res_state |= GA_STATE_MODIFIED;
+				goto err0;
+			}	/* if */
+
+			GA_CHECK_SPRITE(sprite_cursor_exit, sprite_cursor_err);
+			if (rc < GALLOC_OK) goto sprite_cursor_err;
+			goto exit;
+		}	/* if */
+
+
+		/* Check CAP props */
+		cap = handle->next;
+
+
+#define GA_CHECK_CAP_AUTO(exit, err0)				\
+								\
+if ((cap_width == GGI_AUTO) || (cap_width > maxwidth))		\
+	cap_width = maxwidth;					\
+if ((cap_height == GGI_AUTO) || (cap_height > maxheight))	\
+	cap_height = maxheight;					\
+if ((cap_depth == GGI_AUTO) || (cap_depth > maxdepth))		\
+	cap_depth = maxdepth;
+
+
+		GA_CHECK_CAP_2D(handle, cap,
+				GA_CHECK_CAP_AUTO, GA_CHECK_SPRITE,
+				rc, sprite_cursor_exit, sprite_cursor_err);
+
+#undef GA_CHECK_CAP_AUTO
+#undef GA_CHECK_SPRITE
+
+
+
+
+sprite_cursor_exit:
+		LIB_ASSERT(sprite != NULL);
+		handle->storage_ok = (GA_STORAGE_VIRT | GA_STORAGE_VRAM);
+		goto exit;
+
+sprite_cursor_err:
+		goto err0;
 		}
 
 	case (GA_RT_SPRITE_SPRITE & GA_RT_SUBTYPE_MASK):
@@ -204,7 +226,16 @@ cont:
 
 	}	/* switch */
 
+
 exit:
+	LIB_ASSERT(handle->priv != NULL);
+	rc = GALLOC_OK;
+	return rc;
+
+err0:
+	handle->res_state &= ~GA_STATE_MODIFIED;
+	handle->res_state |= GA_STATE_FAILED;
+	LIB_ASSERT(handle->priv != NULL);
 	return rc;
 }	/* check_sprite */
 
