@@ -29,8 +29,8 @@
 #ifndef _GG_INTERNAL_CPUID_H
 #define _GG_INTERNAL_CPUID_H
 
-#include <ggi/gg.h>
 #include "config.h"
+#include <ggi/gg.h>
 
 
 #endif	/* _GG_INTERNAL_CPUID_H */
