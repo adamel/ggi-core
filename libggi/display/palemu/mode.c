@@ -118,6 +118,7 @@ static int do_dbstuff(ggi_visual *vis)
 		buf->read  = (char *) ph->fb_ptr + i * ph->frame_size;
 		buf->write = buf->read;
 		buf->layout = blPixelLinearBuffer;
+
 		buf->buffer.plb.stride = 
 			(LIBGGI_VIRTX(vis) * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
 		buf->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
@@ -202,6 +203,12 @@ static int do_setmode(ggi_visual *vis)
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
+
+	/* set initial frames */
+
+	ph->mem_opdraw->setreadframe(vis, 0);
+	ph->mem_opdraw->setwriteframe(vis, 0);
+
 	return 0;
 }
 
@@ -210,7 +217,6 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	int err;
-
 
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
 		DPRINT_MODE("display-palemu: vis/mode == NULL\n");
@@ -246,18 +252,18 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT_MODE("display-palemu: Attempting to setmode on parent "
 		"visual...\n");
 
-	if ((err = palemuOpen(vis)) != 0) {
+	if ((err = _ggi_palemu_Open(vis)) != 0) {
 		return err;
 	}
 	
 	MANSYNC_cont(vis);
 
-	DPRINT_MODE("display-palemu: setmode succeeded.\n", vis, mode);
+	DPRINT_MODE("display-palemu: setmode succeeded.\n");
 
 	return 0;
 }
 
-int _GGI_palemu_resetmode(ggi_visual *vis)
+int GGI_palemu_resetmode(ggi_visual *vis)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
@@ -265,7 +271,7 @@ int _GGI_palemu_resetmode(ggi_visual *vis)
 
 	if (ph->fb_ptr != NULL) {
 
-		palemuClose(vis);
+		_ggi_palemu_Close(vis);
 
 		_GGI_palemu_freedbs(vis);
 
@@ -417,7 +423,7 @@ int GGI_palemu_flush(ggi_visual *vis)
 
 	_ggiLock(ph->flush_lock);
 
-	err = palemuFlush(vis);
+	err = _ggi_palemu_Flush(vis);
 
 	if (! err) {
 		err = ggiFlush(ph->parent);
@@ -429,5 +435,3 @@ int GGI_palemu_flush(ggi_visual *vis)
 
 	return err;
 }
-
-

@@ -57,7 +57,7 @@ int GGI_palemu_setdisplayframe(ggi_visual *vis, int num)
 
         vis->d_frame_num = num;
 
-	palemuTransfer(vis, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
+	_ggi_palemu_Transfer(vis, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 
 	/* !!! probably some stuff needed WRT the dirty region */
 

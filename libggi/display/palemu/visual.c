@@ -34,8 +34,6 @@
 #include "palemu.h"
 
 
-extern int _GGI_palemu_resetmode(ggi_visual *vis);
-
 static ggi_option palemu_options[3] =
 {
 	{ "parent", "[C]" },
@@ -49,6 +47,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	char target[1024];
 
 
+	/* initialize */
+
 	DPRINT("display-palemu: GGIdlinit start.\n");
 
 	LIBGGI_FD(vis) = -1;
@@ -60,12 +60,13 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	_ggiLockInit(ph->flush_lock);
 
+	ph->flags  = 0;
+	ph->fb_ptr = NULL;
+
 
 	/* handle arguments */
 
-	ph->flags = 0;
-
-	if (getenv("GGI_PALEMU_OPTIONS") != 0) {
+	if (getenv("GGI_PALEMU_OPTIONS") != NULL) {
 		if (_GGIparseoptions(getenv("GGI_PALEMU_OPTIONS"),
 			palemu_options, 1) == NULL) {
 			
@@ -77,9 +78,9 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	}
 	
 	if (args) {
-		if (_GGIparseoptions((char *)args, 
-			palemu_options, 3) == NULL) {
+		args = _GGIparseoptions((char *) args, palemu_options, 3);
 			
+		if (args == NULL) {
 			fprintf(stderr, "display-palemu: error in "
 				"arguments.\n");
 			free(ph);
@@ -128,7 +129,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	if (ph->parent == NULL) {
 		fprintf(stderr, "display-palemu: Failed to open "
-			"target: %s\n", target);
+			"target: '%s'\n", target);
 		free(ph);
 		return GGI_DL_ERROR;
 	}
@@ -163,7 +164,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	MANSYNC_deinit(vis);
 
 	if (ph->fb_ptr != NULL) {
-		_GGI_palemu_resetmode(vis);
+		GGI_palemu_resetmode(vis);
 	}
 
 	if (ph->parent != NULL) {

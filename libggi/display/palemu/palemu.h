@@ -61,13 +61,13 @@
 		int y2=(y1)+(h);                               \
                                                                \
 		if ((x1) < ph->dirty_tl.x) ph->dirty_tl.x =    \
-			MAX((x1), vis->gc->cliptl.x);          \
+			MAX((x1), (vis)->gc->cliptl.x);        \
 		if ((y1) < ph->dirty_tl.y) ph->dirty_tl.y =    \
-			MAX((y1), vis->gc->cliptl.y);          \
+			MAX((y1), (vis)->gc->cliptl.y);        \
 		if ((x2) > ph->dirty_br.x) ph->dirty_br.x =    \
-			MIN((x2), vis->gc->clipbr.x);          \
+			MIN((x2), (vis)->gc->clipbr.x);        \
 		if ((y2) > ph->dirty_br.y) ph->dirty_br.y =    \
-			MIN((y2), vis->gc->clipbr.y);          \
+			MIN((y2), (vis)->gc->clipbr.y);        \
 	} while (0)
 
 
@@ -130,10 +130,10 @@ typedef struct palemu_hook
  ****************************************************/
  
   
-extern int palemuOpen(ggi_visual *vis);
-extern int palemuClose(ggi_visual *vis);
-extern int palemuTransfer(ggi_visual*vis, int x, int y, int w, int h);
-extern int palemuFlush(ggi_visual*vis);
+extern int _ggi_palemu_Open(ggi_visual *vis);
+extern int _ggi_palemu_Close(ggi_visual *vis);
+extern int _ggi_palemu_Transfer(ggi_visual*vis, int x, int y, int w, int h);
+extern int _ggi_palemu_Flush(ggi_visual*vis);
 
 
 /****************************************************
@@ -145,6 +145,7 @@ extern int palemuFlush(ggi_visual*vis);
   
 ggifunc_getmode         GGI_palemu_getmode;
 ggifunc_setmode         GGI_palemu_setmode;
+ggifunc_resetmode       GGI_palemu_resetmode;
 ggifunc_checkmode       GGI_palemu_checkmode;
 ggifunc_getapi          GGI_palemu_getapi;
 ggifunc_flush           GGI_palemu_flush;
@@ -163,6 +164,7 @@ ggifunc_drawvline	GGI_palemu_drawvline;
 ggifunc_drawline	GGI_palemu_drawline;
 
 ggifunc_putc		GGI_palemu_putc;
+ggifunc_getcharsize	GGI_palemu_getcharsize;
 ggifunc_putpixel_nc	GGI_palemu_putpixel_nc;
 ggifunc_putpixel	GGI_palemu_putpixel;
 ggifunc_puthline	GGI_palemu_puthline;

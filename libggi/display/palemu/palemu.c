@@ -111,7 +111,7 @@ static uint8 dest_buf[8192];
  * (Y/N), and (b) direct access to destination (Y/N).
  */
 		
-int palemuTransfer(ggi_visual *vis, int x, int y, int w, int h)
+int _ggi_palemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
@@ -136,14 +136,12 @@ int palemuTransfer(ggi_visual *vis, int x, int y, int w, int h)
 	return 0;
 }
 
-int palemuFlush(ggi_visual *vis)
+int _ggi_palemu_Flush(ggi_visual *vis)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
-	int sx, sy, ex, ey;
-
-	sx = ph->dirty_tl.x; sy = ph->dirty_tl.y;
-	ex = ph->dirty_br.x; ey = ph->dirty_br.y;
+	int sx = ph->dirty_tl.x; int sy = ph->dirty_tl.y;
+	int ex = ph->dirty_br.x; int ey = ph->dirty_br.y;
 
 
 	/* clear the `dirty region' */
@@ -161,13 +159,13 @@ int palemuFlush(ggi_visual *vis)
 	if ((vis->w_frame_num == vis->d_frame_num) && 
 	    (sx < ex) && (sy < ey)) {
 
-		return palemuTransfer(vis, sx, sy, ex-sx, ey-sy);
+		return _ggi_palemu_Transfer(vis, sx, sy, ex-sx, ey-sy);
 	}
 
 	return 0;
 }
 
-int palemuOpen(ggi_visual *vis)
+int _ggi_palemu_Open(ggi_visual *vis)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
@@ -228,7 +226,7 @@ int palemuOpen(ggi_visual *vis)
 	return 0;
 }
 
-int palemuClose(ggi_visual *vis)
+int _ggi_palemu_Close(ggi_visual *vis)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
