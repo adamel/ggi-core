@@ -1,3 +1,8 @@
+1999-03-11 Andreas Beck [becka@ggi-project.org]
+
+	* filter/mouse/filter.c:
+	Mouse acceleration added to mouse filter.
+
 1999-03-09 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gg/conf.c:
