@@ -1,0 +1,43 @@
+/* 
+   Graphics library for GGI. Pixel Stubs.
+
+   Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
+
+   If you do any modifications, I would like you to send diffs to me
+   to allow for collecting a more and more complete set of drivers and
+   to improve existing ones.
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*/
+
+#include <string.h>
+
+#include "ggi-dl.h"
+
+/****************/
+/* draw a pixel */
+/****************/
+
+int _GGIdrawpixel(ggi_visual *vis, int x, int y)
+{
+	/* This will clip... oh well... */
+
+	return ggiPutPixel(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+}
+
+int GGIdrawpixel(ggi_visual *vis, int x, int y)
+{
+	return ggiPutPixel(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+}
