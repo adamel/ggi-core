@@ -53,6 +53,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 	FILE *inf;
 	char root[2048], line[2048], buff[2048], *cp, *bp;
 	char *name, *fname;
+	size_t fname_len;
 	gg_dlconfig *dltmp, *dlconf;
 	root[0] = '\0';
 
@@ -62,8 +63,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 	dlconf = *list;
 
 	if (oldroot) {
-		strncpy(root, oldroot, 2047);
-		root[2047] = '\0';
+		ggstrlcpy(root, oldroot, sizeof(root));
 	}
 
 	while (fgets(line, 2048, inf)) {
@@ -78,8 +78,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			strncpy(root, name, (unsigned) (cp - name));
-			root[cp-name] = '\0';
+			ggstrlcpy(root, name, sizeof(root));
 			continue;
 		}
 		if (strncmp(cp, ".include", 8) == 0) {
@@ -87,8 +86,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			strncpy(buff, name, (unsigned) (cp - name));
-			buff[cp-name] = '\0';
+			ggstrlcpy(buff, name, sizeof(buff));
 			if (incl+1 < 20) {
 				*list = dlconf;
 				_ggDoLoad(buff, list, incl+1,
@@ -117,16 +115,15 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 		}
 		*(bp) = '\0';
 		if (buff[0] != CHAR_DIRDELIM) {
-			if ((fname = (char *) malloc(strlen(buff)
-						     +strlen(root)
-						     +strlen(STRING_DIRDELIM)
-						     +1))
-			    == NULL) {
+			fname_len = strlen(buff) + strlen(root)
+				+ strlen(STRING_DIRDELIM) + 1;
+			fname = (char *) malloc(fname_len);
+			if (fname == NULL) {
 				return GGI_ENOMEM;
 			}
-			strcpy(fname,root);
-			strcat(fname,STRING_DIRDELIM);
-			strcat(fname,buff);
+			ggstrlcpy(fname, root, strlen(root));
+			ggstrlcat(fname,STRING_DIRDELIM, fname_len);
+			ggstrlcat(fname,buff, fname_len);
 		} else {
 			if ((fname = strdup(buff)) == NULL) {
 				return GGI_ENOMEM;

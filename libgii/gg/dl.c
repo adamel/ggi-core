@@ -68,9 +68,12 @@ void *ggGetSymbolAddress(gg_module module, const char *symbol)
 #ifdef GG_SYMPREFIX
 	void *ret;
 	char *buffer;
-	buffer = malloc(strlen(GG_SYMPREFIX) + strlen(symbol) + 1);
-	strcpy(buffer, GG_SYMPREFIX);
-	strcat(buffer, symbol);
+	int buffer_len;
+
+	buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
+	buffer = malloc(buffer_len);
+	ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
+	ggstrlcat(buffer, symbol, buffer_len);
 	ret = GGGETSYM(module, buffer);
 	free(buffer);
 	return ret;

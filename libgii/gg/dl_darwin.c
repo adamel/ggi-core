@@ -133,11 +133,7 @@ gg_module ggDarwinDLOpen(const char *filename, int flags)
 	splitstring(filename, &pathname, &modulename);
 
 	dlerror_code = NSCreateObjectFileImageFromFile(pathname, &darwin_ret->objectFileImage);
-	if ((strlen(filename)+1) < PATH_MAX) {
-		strncpy(dlerror_filename, filename, strlen(filename)+1);
-	} else {
-		strncpy(dlerror_filename, filename, PATH_MAX);
-	}	/* if */
+	ggstrlcpy(dlerror_filename, filename, sizeof(dlerror_filename));
 
 	switch (dlerror_code) {
 	case NSObjectFileImageSuccess:

@@ -30,6 +30,10 @@
 #include <string.h>
 #include <ctype.h>
 
+#ifdef HAVE_STRINGS_H
+#include <strings.h>
+#endif
+
 #include <ggi/gg.h>
 
 #define MAX_LINELEN	2048
@@ -52,7 +56,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 		for (i = 0; optnames[i] != NULL; i++) {
 			char *tmpptr, *endptr, *lineptr = line;
 			size_t len = strlen(optnames[i]);
-			
+
 			SKIPWHITE(lineptr);
 			if (strncasecmp(lineptr, optnames[i], len) != 0) {
 				continue;
@@ -75,8 +79,8 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 			if ((endptr - lineptr) + 1 > ressize) {
 				return GGI_ENOMEM;
 			}
-			strcpy(results[i], lineptr);
-			
+			ggstrlcpy(results[i], lineptr, MAX_LINELEN);
+
 			return i;
 		}
 	}

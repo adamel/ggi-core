@@ -104,8 +104,8 @@ const char *ggGetUserDir(void)
 
 	/* Must lock here */
 	ggLock(_gg_global_mutex);
-	strcpy(curpath, ptr);
-	strcpy(curpath+len, APPENDNAME);
+	ggstrlcpy(curpath, ptr, sizeof(curpath));
+	ggstrlcpy(curpath+len, APPENDNAME, sizeof(curpath) - len);
 	ggUnlock(_gg_global_mutex);
 
 	return curpath;
