@@ -206,18 +206,24 @@ int ggiGAAttach(ggi_visual_t vis)
 	GALLOCDPRINT_CORE("ggiGAAttach(%p) called\n", vis);
 
 	rc = ggiExtensionAttach(vis, _gallocID);
-	if (rc != GGI_OK) return rc;
+	if (rc < 0) {
+		GALLOCDPRINT("ggiExtensionAttach() failed with error: %i!\n", rc);
+		goto err0;
+	}	/* if */
 
-	/* We are actually creating the primary instance. */
-	memset(LIBGGI_GALLOCEXT(vis), 0, sizeof(gallocpriv));
-	LIBGGI_GALLOCEXT(vis)->priv = NULL;
-	LIBGGI_GALLOCEXT(vis)->current_reslist = NULL;
-	LIBGGI_GALLOCEXT(vis)->dummy = (void *)dummyfunc;
+	if (rc == 0) {
+		/* We are actually creating the primary instance. */
+		memset(LIBGGI_GALLOCEXT(vis), 0, sizeof(gallocpriv));
+		LIBGGI_GALLOCEXT(vis)->priv = NULL;
+		LIBGGI_GALLOCEXT(vis)->current_reslist = NULL;
+		LIBGGI_GALLOCEXT(vis)->dummy = (void *)dummyfunc;
 
-	/* Now fake an "API change" so the right libs get loaded */
-	changed(vis, GGI_CHG_APILIST);
+		/* Now fake an "API change" so the right libs get loaded */
+		changed(vis, GGI_CHG_APILIST);
+	}	/* if */
 
-	return GALLOC_OK;
+err0:
+	return rc;
 }	/* ggiGAAttach */
 
 
@@ -225,7 +231,12 @@ int ggiGAAttach(ggi_visual_t vis)
  */
 int ggiGADetach(ggi_visual_t vis)
 {
+	int rc;
 	GALLOCDPRINT_CORE("ggiGADetach(%p) called\n", vis);
+
+	rc = ggiExtensionDetach(vis, _gallocID);
+	if (rc != 0) return rc;
+
 
 	/* Free the currently active request structure
 	 * if not already.
@@ -247,7 +258,7 @@ int ggiGADetach(ggi_visual_t vis)
 		free (LIBGGI_GALLOCEXT(vis));
 	}	/* if */
 
-	return ggiExtensionDetach(vis, _gallocID);
+	return rc;
 }	/* ggiGADetach */
 
 #define COMPILING_GALLOC_C
