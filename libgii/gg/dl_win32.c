@@ -26,8 +26,6 @@
 ***************************************************************************
 */
 
-#ifndef __CYGWIN__
-
 #include <stdlib.h>
 #include <string.h>
 
@@ -87,7 +85,3 @@ const char *ggWin32DLError(void)
 
 	return error_str;
 }	/* ggWin32DLError */
-
-#else
-static int nonempty_file;
-#endif

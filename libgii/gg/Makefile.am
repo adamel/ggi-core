@@ -23,11 +23,11 @@ endif
 if OS_DARWIN
 extra_src = dl_darwin.c
 else
-if OS_WIN32
+if OS_WIN32_MINGW
 extra_src = dl_win32.c
 else
 extra_src =
-endif # OS_WIN32
+endif # OS_WIN32_MINGW
 endif # OS_DARWIN
 
 
