@@ -3,8 +3,8 @@
 
    LibGGI initialization.
 
-   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan		[jmcc@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -35,11 +35,14 @@
 #include <ggi/internal/internal.h>
 #include <ggi/gg.h>
 
+
+/* Exported variables */
+EXPORTVAR uint32      _ggiDebugState   = 0;
+EXPORTVAR int         _ggiDebugSync    = 0;
+EXPORTVAR void       *_ggi_global_lock = NULL;
+
 /* Global variables */
-uint32                _ggiDebugState = 0;
-int                   _ggiDebugSync = 0;
-void                 *_ggiConfigHandle;
-void                 *_ggi_global_lock = NULL;
+void                 *_ggiConfigHandle = NULL;
 
 /* Static variables */
 static struct {
@@ -48,11 +51,11 @@ static struct {
 	ggi_visual	*visual;	/* Linked list of all visuals */
 } _ggiVisuals;	/* This is for remembering visuals. */
 
-static int 	      _ggiLibIsUp=0;
-static char           ggiconfstub[512]=GGICONFFILE;
-static char          *ggiconffile=ggiconfstub+GGITAGLEN;
-static int            numextensions=0;
-static ggi_extension *_ggiExtension;
+static int            _ggiLibIsUp      = 0;
+static char           ggiconfstub[512] = GGICONFFILE;
+static char          *ggiconffile      = ggiconfstub+GGITAGLEN;
+static int            numextensions    = 0;
+static ggi_extension *_ggiExtension    = NULL;
 
 /*
  * Initalize the strutures for the library
