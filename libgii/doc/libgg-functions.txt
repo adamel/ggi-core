@@ -843,7 +843,7 @@ space.  Otherwise it returns NULL.
 Generic configuration file/registry extraction routines
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggParseOptions ggSystemOptions
+.. manpage:: 3 ggParseOptions
 
 
 Synopsis
@@ -853,38 +853,11 @@ Synopsis
 
    #include <ggi/gg.h>
 
-   int ggSystemOptions(char **rls, gg_option *optlist, int count);
-
    char *ggParseOptions(const char *str, gg_option *optlist, int count, int flag);
 
 
 Description
 -----------
-
-`ggSystemOptions` is a front-end for various utilities to retrieve
-configuration information from configuration files/registries/etc
-present in the operating system environment.  What utility is used is
-determined by the first part of each of the strings in :p:`rls`, which
-use a URL-like syntax.  Currently the only supported utility
-``basicfile://`` is one that extracts an option value from some of the
-more basic UNIX configuration file formats.  Each string in :p:`rls`
-corresponds to the respective name/result pair in the array
-:p:`optlist` (:p:`count` indicates how many options are being looked
-for).  The general form of the strings in :p:`rls` is
-``method://[rname]/[section]/[subsection]/config_optname``, which
-looks for a variable named :p:`config_optname` in the subsection named
-:p:`subsection` of the section named :p:`section` of the resource
-(usually a file name) named :p:`rname` using the utility that
-corresponds to the :p:`method`.
-
-In the above any character (other than ``\0``) may be substituted for
-the slashes, to avoid conflict with resource, section, or variable
-names The section/subsection parts may be omitted or more subsections
-added as needed.  If a blank section is given before the
-:p:`config_optname` then all sections on the most specific level will
-be searched (For example, to search for an option named "useaccel"
-without respect to section globally in a file, one would specify
-``basicfile:||/path/to/file||useaccel`` in the :p:`rls` string.)
 
 `ggParseOptions` parses a string :p:`str` of options in LibGG's option 
 format and places the results in the ".name" members of the :p:`optlist`.  
@@ -952,9 +925,6 @@ one byte for a terminating NULL character.
 
 Return value
 ------------
-
-`ggSystemOptions` returns `0` on success and an :man:`gg-error(3)` code on
-failure.
 
 `ggParseOptions` returns the position in :p:`str` after the last character
 of a valid option string, or NULL if :p:`str` was determined not to be
