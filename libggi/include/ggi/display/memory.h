@@ -67,6 +67,7 @@ typedef struct {
 	void *memptr;
 	inpbuffer *inputbuffer;
 	int  inputoffset;
+	ggi_pixel r_mask, g_mask, b_mask;
 #ifdef HAVE_SHM
 	int	shmid;
 #endif
