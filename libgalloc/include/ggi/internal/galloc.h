@@ -382,6 +382,8 @@ struct ggiGA_shareable_types {
 };
 
 
+#if 0
+
 /* Search for a matching resource that can share with the given one.
  * ret_handle is NULL on failure.
  * If return value is > 0, then we have to allocate
@@ -406,5 +408,6 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 int ggiGAUndoShare(ggiGA_resource_list list,
 		   ggiGA_resource_handle handle);
 
+#endif
 
 #endif /* _GGI_GALLOC_INT_H */

@@ -326,7 +326,8 @@ int ggiGAAddMutual(ggiGA_resource_list list,
 		    ggiGA_resource_handle *handle);
 
 /* As above, but duplicates a whole compound.  Naturally, the first resource
- * in the new compound and the first on the old one are "mutual resources", and+ * the second resource (if any) in the new compound and the second one in the
+ * in the new compound and the first on the old one are "mutual resources",
+ * and+ * the second resource (if any) in the new compound and the second one in the
  * old one are "mutual resources" and so on.
  */
 int ggiGAAddMutualCompound(ggiGA_resource_list list,
@@ -380,13 +381,14 @@ int ggiGAIsShareable(ggiGA_resource_handle handle);
 int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle);
 int ggiGAIsReadOnly(ggiGA_resource_handle handle);
 
+#if 0
 /* copies a shared resource. It fails, if it is NOT shared or
  * is NOT flagged with GA_SHARE_COPYONWRITE.
  * The caller has to use it, _before_ doing write-access to it,
  * except the caller KNOWS what he does!
  */
 int ggiGACopy2Write(ggiGA_resource_handle *handle);
-
+#endif
 
 __END_DECLS
 
