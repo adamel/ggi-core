@@ -62,6 +62,7 @@ build_tele_target="auto"
 build_terminfo_target="auto"
 build_tile_target="auto"
 build_truemu_target="auto"
+build_vcsa_target="auto"
 build_vgagl_helper="auto"
 build_dga_target="auto"
 
@@ -139,6 +140,9 @@ build_tile_target=$enableval)
 AC_ARG_ENABLE(trueemu,
 [  --disable-trueemu       don't build the trueemu target],
 build_trueemu_target=$enableval)
+AC_ARG_ENABLE(vcsa,
+[  --disable-vcsa          don't build the vcsa target],
+build_vcsa_target=$enableval)
 AC_ARG_ENABLE(dga,
 [  --disable-dga           don't build the dga target],
 build_dga_target=$enableval)
@@ -480,6 +484,15 @@ if test "x$build_trueemu_target" = "xno"; then
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS trueemu"
   build_trueemu_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build vcsa     target)
+if test "x$build_vcsa_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS vcsa"
+  build_vcsa_target="yes"
   AC_MSG_RESULT(yes)
 fi
 
