@@ -67,7 +67,7 @@ static int translate_key(int key, uint32 *modifiers)
 		case KEY_RIGHT:		return GIIK_Right;
 		case KEY_BACKSPACE:	return 8;
 
-		case KEY_DC:		return GIIK_Remove;
+		case KEY_DC:		return GIIK_Delete;
 		case KEY_IC:		return GIIK_Insert;
 		case KEY_EIC:		return GIIK_Insert;  /* ??? */
 		case KEY_SF:		return GIIK_ScrollForw;
