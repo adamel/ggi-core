@@ -107,7 +107,7 @@ static void _giiEvQueueDestroy(gii_input *inp)
 	GIIDPRINT_CORE("_giiEvQueueDestroy(%p) called\n", inp);
 	
 	if (inp->queue) {
-		GIIDPRINT_CORE("Desttroying %p, %p\n",
+		GIIDPRINT_CORE("Destroying %p, %p\n",
 			       inp->queue, inp->queue->queues);
 		for (queue=0; queue < evLast; queue++) {
 			GIID2(GIIDPRINT_CORE(
