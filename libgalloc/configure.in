@@ -46,7 +46,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-LT_INIT([disable-static dlopen win32-dll])
+LT_INIT([disable-static win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool

@@ -46,6 +46,6 @@ AM_INIT_AUTOMAKE(libggigalloc,1.0.0,-)
 
 AM_MAINTAINER_MODE
 
-LT_INIT([disable-static dlopen win32-dll])
+LT_INIT([disable-static win32-dll])
 
 AC_OUTPUT
