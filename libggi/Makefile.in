@@ -46,7 +46,7 @@ endef
 endif
 
 $(LIBGGICONF):: templates/$(LIBGGICONF).templ
-	cat templates/$(LIBGGICONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGICONF)
+	cat templates/$(LIBGGICONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|${libdir}/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGICONF)
 
 $(SHLIBGGI):: $(SHLIBOBJECTS)
 ifndef HOST_LIBGGI_RULE
@@ -61,14 +61,13 @@ endif
 install::
 	$(MKDIRTREE) $(INST_CONFIG)
 	rm -rf $(INST_INCLUDE)/*.h $(INST_INCLUDE)/internal
-	$(MKDIRTREE) $(INST_INCLUDE)/internal/libggi
+	$(MKDIRTREE) $(INST_INCLUDE)/internal
 	$(INSTALL) libggi.conf $(INST_CONFIG)
 	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
-	$(INSTALL) -m 0644 ../../include/ggi/*.h $(INST_INCLUDE)
-	$(INSTALL) -m 0644 include/ggi/*.h $(INST_INCLUDE)
-	$(INSTALL) -m 0644 include/*.h $(INST_INCLUDE)/internal/libggi
+	$(INSTALL) -m 0644 ${top_srcdir}/include/ggi/*.h $(INST_INCLUDE)
+	$(INSTALL) -m 0644 ${top_srcdir}/include/ggi/internal/*.h $(INST_INCLUDE)/internal
 	$(LDCONFIG)
 
 bindist::

@@ -40,6 +40,73 @@ build_dga_target="auto"
 
 
 dnl ========================================================================
+dnl User selectable options
+
+AC_ARG_ENABLE(ggi-confdir,
+[  --enable-ggi-confdir=NAME
+                          specify the directory where to put libggi.conf
+                          [default=/etc/ggi]],
+ggi_confdir="$enable_ggi_confdir")
+
+dnl TARGETS:
+
+AC_ARG_ENABLE(x,
+[  --disable-x             don't build the X target],
+build_x_target=$enableval)
+AC_ARG_ENABLE(xlib,
+[  --disable-xlib          don't build the Xlib target],
+build_xlib_target=$enableval)
+AC_ARG_ENABLE(aa,
+[  --disable-aa            don't build the aa target],
+build_aa_target=$enableval)
+AC_ARG_ENABLE(fbdev,
+[  --disable-fbdev         don't build the fbdev target],
+build_fbdev_target=$enableval)
+AC_ARG_ENABLE(file,
+[  --disable-file          don't build the file target],
+build_file_target=$enableval)
+AC_ARG_ENABLE(glide,
+[  --disable-glide         don't build the glide target],
+build_glide_target=$enableval)
+dnl AC_ARG_ENABLE(kgi,
+dnl [  --disable-kgi           don't build the kgi target],
+dnl build_kgi_target=$enableval)
+AC_ARG_ENABLE(memory,
+[  --disable-memory        don't build the memory target],
+build_memory_target=$enableval)
+AC_ARG_ENABLE(monotext,
+[  --disable-monotext      don't build the monotext target],
+build_monotext_target=$enableval)
+AC_ARG_ENABLE(multi,
+[  --disable-multi         don't build the multi target],
+build_multi_target=$enableval)
+AC_ARG_ENABLE(palemu,
+[  --disable-palemu        don't build the palemu target],
+build_palemu_target=$enableval)
+AC_ARG_ENABLE(sub,
+[  --disable-sub           don't build the sub target],
+build_sub_target=$enableval)
+AC_ARG_ENABLE(svga,
+[  --disable-svga          don't build the svga target],
+build_svga_target=$enableval)
+AC_ARG_ENABLE(tele,
+[  --disable-tele          don't build the tele target],
+build_tele_target=$enableval)
+AC_ARG_ENABLE(terminfo,
+[  --disable-terminfo      don't build the terminfo target],
+build_terminfo_target=$enableval)
+AC_ARG_ENABLE(tile,
+[  --disable-tile          don't build the tile target],
+build_tile_target=$enableval)
+AC_ARG_ENABLE(trueemu,
+[  --disable-trueemu       don't build the trueemu target],
+build_trueemu_target=$enableval)
+AC_ARG_ENABLE(dga,
+[  --disable-dga           don't build the dga target],
+build_dga_target=$enableval)
+
+
+dnl ========================================================================
 dnl Checks for programs.
 
 AC_PROG_CC
@@ -52,32 +119,45 @@ dnl Checks for header files.
 AC_HEADER_DIRENT
 AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS(fcntl.h limits.h sys/ioctl.h sys/time.h unistd.h)
+AC_CHECK_HEADERS(limits.h strings.h unistd.h fcntl.h sys/select.h \
+sys/ioctl.h sys/time.h sys/shm.h \
+linux/vt.h linux/joystick.h)
+
+dnl ========================================================================
+dnl Checks for typedefs, structures, and compiler characteristics.
+AC_C_CONST
+AC_C_INLINE
+AC_TYPE_SIZE_T
+AC_STRUCT_ST_RDEV
+
+dnl ========================================================================
+dnl Checks for library functions.
+AC_FUNC_ALLOCA
+AC_FUNC_MEMCMP
+AC_FUNC_MMAP
+AC_FUNC_VPRINTF
+AC_CHECK_FUNCS(gettimeofday select strdup strerror)
 
 
 dnl ========================================================================
-dnl User selectable options
+dnl Checks for target-specific libraries and headers
 
-dnl AC_ARG_ENABLE(ggi-conf,
-dnl [  --enable-ggi-conf=NAME  set the name of the ggi configfile to NAME
-dnl                          [default=libggi.conf]],
-dnl ggi_conffile="$enable_ggi_conf")
-
-
-dnl ========================================================================
-dnl Checks for target-specific libraries.
+DISPLAYSUBDIRS=""
+DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r	linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
+DISPMISCEXTSUBDIRS=""
 
 mansync_dependent="x aa glide tile"
 AC_MSG_CHECKING(if we should build mansync helper)
 if test "x$build_mansync_helper" = "xno"; then
   AC_MSG_RESULT(no)
   AC_MSG_WARN(the following targets depend on the mansync helper)
-  AC_MSG_WARN(and wont be built: $mansync_dependent)
+  AC_MSG_WARN(and won't be built: $mansync_dependent)
   build_x_target="no"
   build_aa_target="no"
   build_glide_target="no"
   build_tile_target="no"
 else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS mansync"
   build_mansync_helper="yes"
   AC_MSG_RESULT(yes)
 fi
@@ -98,6 +178,21 @@ if test "x$build_aa_target" != "xno"; then
 	build_aa_target="no")
 fi
 
+if test "x$ac_cv_func_mmap_fixed_mapped" != "xyes"; then 
+  build_fbdev_target="no"
+  build_file_target="no"
+  build_kgi_target="no"
+fi
+
+if test "x$build_fbdev_target" != "xno"; then
+  AC_CHECK_HEADER(linux/fb.h, ,build_fbdev_target="no")
+fi
+
+if test "x$build_glide_target" != "xno"; then
+  AC_CHECK_LIB(glide2x, grGlideInit, foo=bar,
+	build_glide_target="no")
+fi
+
 if test "x$build_svga_target" != "xno"; then
   AC_CHECK_LIB(vga, vga_init, foo=bar,
 	build_svga_target="no"; build_vgagl_helper="no")
@@ -106,6 +201,11 @@ if test "x$build_svga_target" != "xno"; then
 	build_vgagl_helper="no",
 	[ -lvga ])
   fi
+fi
+
+if test "x$build_terminfo_target" != "xno"; then
+  AC_CHECK_HEADER(ncurses.h, ,
+  AC_CHECK_HEADER(ncurses/ncurses.h, , build_terminfo_target="no"))
 fi
 
 if test "x$build_dga_target" != "xno"; then
@@ -120,34 +220,11 @@ if test "x$build_dga_target" != "xno"; then
   LIBS=$TMP_SAVE_LIBS
 fi
 
-
-if test "1" = "2"; then
 dnl ========================================================================
-dnl Checks for typedefs, structures, and compiler characteristics.
-AC_C_CONST
-AC_C_INLINE
-AC_TYPE_SIZE_T
-AC_STRUCT_ST_RDEV
-AC_HEADER_TIME
-AC_STRUCT_TM
-
-dnl ========================================================================
-dnl Checks for library functions.
-AC_FUNC_MEMCMP
-AC_FUNC_MMAP
-AC_FUNC_VPRINTF
-AC_CHECK_FUNCS(gettimeofday select strcspn strdup strerror strspn)
-fi
-
-dnl ========================================================================
-dnl Check for targets and libraries
-
-DISPLAYSUBDIRS=""
-DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r	linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
-DISPMISCEXTSUBDIRS=""
+dnl Check for targets
 
 AC_MSG_CHECKING(if we should build x        target)
-if test "x$build_xlib_target" = "xno"; then
+if test "x$build_x_target" = "xno"; then
   AC_MSG_RESULT(no)
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS X"
@@ -165,14 +242,50 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build kgi      target)
-if test "x$build_kgi_target" = "xno"; then
+dnl AC_MSG_CHECKING(if we should build kgi      target)
+dnl if test "x$build_kgi_target" = "xno"; then
+dnl   AC_MSG_RESULT(no)
+dnl else
+dnl   DISPLAYSUBDIRS="$DISPLAYSUBDIRS kgi"
+dnl   DEFAULTSUBDIRS="$DEFAULTSUBDIRS linmm_banked ramdac ioctl"
+dnl   DISPMISCEXTSUBDIRS="$DISPMISCEXTSUBDIRS kgi"
+dnl   build_kgi_target="yes"
+dnl   AC_MSG_RESULT(yes)
+dnl fi
+
+AC_MSG_CHECKING(if we should build aa       target)
+if test "x$build_aa_target" = "xno"; then
   AC_MSG_RESULT(no)
 else
-  DISPLAYSUBDIRS="$DISPLAYSUBDIRS kgi"
-  DEFAULTSUBDIRS="$DEFAULTSUBDIRS linmm_banked ramdac ioctl"
-  DISPMISCEXTSUBDIRS="$DISPMISCEXTSUBDIRS kgi"
-  build_kgi_target="yes"
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS aa"
+  build_aa_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build fbdev    target)
+if test "x$build_fbdev_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS fbdev"
+  build_fbdev_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build file     target)
+if test "x$build_file_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS file"
+  build_file_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build glide    target)
+if test "x$build_glide_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS glide"
+  build_glide_target="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -185,12 +298,30 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+AC_MSG_CHECKING(if we should build monotext target)
+if test "x$build_monotext_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS monotext"
+  build_monotext_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
 AC_MSG_CHECKING(if we should build multi    target)
 if test "x$build_multi_target" = "xno"; then
   AC_MSG_RESULT(no)
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS multi"
   build_multi_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build palemu   target)
+if test "x$build_palemu_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS palemu"
+  build_palemu_target="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -219,6 +350,42 @@ if test "x$build_vgagl_helper" = "xno"; then
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS vgagl"
   build_vgagl_helper="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build tele     target)
+if test "x$build_tele_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS tele"
+  build_tele_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build terminfo target)
+if test "x$build_terminfo_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS terminfo"
+  build_terminfo_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build tile     target)
+if test "x$build_tile_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS tile"
+  build_tile_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build trueemu target)
+if test "x$build_trueemu_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS trueemu"
+  build_trueemu_target="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -259,7 +426,7 @@ AC_SUBST(DISPMISCEXTSUBDIRS)
 dnl CFLAGS="$CFLAGS -DGGICONFFILE=\\\"$TAG1$ggi_confdir/$ggi_conffile\\\""
 dnl AC_DEFINE(GGICONFFILE,[$ggi_confdir/$ggi_conffile])
 
-AC_CONFIG_HEADER(include/config.h)
+AC_CONFIG_HEADER(include/ggi/config.h)
 
 DISPLAYSUBMAKEFILES=""
 for mfil in $DISPLAYSUBDIRS; do
@@ -283,6 +450,9 @@ display/Makefile
 default/Makefile
 $DISPLAYSUBMAKEFILES
 $DEFAULTSUBMAKEFILES
+demos/Makefile
+demos/titler/Makefile
+demos/vr/Makefile
 extensions/Makefile
 extensions/misc/Makefile
 extensions/misc/display/Makefile

@@ -20,18 +20,9 @@ ifndef _DEFS_MH_
 include ${top_confdir}/rules/defs
 endif
 
-define empty
-endef
-
-ifndef PREFIX
-ifeq (${top_srcdir}/.config,$(wildcard ${top_srcdir}/.config))
-include ${top_srcdir}/.config
-endif
-endif
-
 GGILIBS=-lggi
 
-INST_CONFIG=${ggi_instconfig}
+INST_CONFIG=${ggi_confdir}
 INST_LIB=${libdir}
 INST_DLL=${libdir}/ggi
 INST_INCLUDE=${includedir}/ggi
@@ -58,7 +49,7 @@ COPTS =$($(compilertype)COPTS)
 DFLAGS=$($(compilertype)DFLAGS) -DGGICONFFILE=\"$(TAG1)${ggi_instconfig}\"
 
 define _INCS
-$($(OS)INCS) $(INCS) -I${top_srcdir}/include -I${top_srcdir}/../../include -I${top_srcdir}/../../driver/include $($(OS)I_THREADS)
+$($(OS)INCS) $(INCS) -I${top_srcdir}/include $($(OS)I_THREADS)
 endef
 
 # Switch the following to compile shared libs and binaries in the same subdir
@@ -163,7 +154,8 @@ rmfiles+=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
 	  $(wildcard so_locations *.ii *.lreg)
 
 distclean:: clean
-	$(RM) $(wildcard $(BINPACKAGE) $(TARBALL) $(TARBALL).gz .config )
+	$(RM) $(wildcard $(BINPACKAGE) $(TARBALL) $(TARBALL).gz .config \
+		Makefile config.cache config.status config.log)
 
 clean:: SUBDIRS-clean
 ifneq ($(strip $(rmfiles)),)
