@@ -84,8 +84,8 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	APP_ASSERT(tm != NULL,  "ggiSetMode: tm == NULL");
 
 #ifdef DEBUG
-	if ((_ggiDebug & GGIDEBUG_CORE)
-	    || (_ggiDebug & GGIDEBUG_MODE)) {
+	if ((_ggiDebug & DEBUG_CORE)
+	    || (_ggiDebug & DEBUG_MODE)) {
 		fprintf(stderr, "LibGGI: ggiSetMode(%p, ", (void *)vis);
 		ggiFPrintMode(stderr, tm);
 		fprintf(stderr, ") called\n");
