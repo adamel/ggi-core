@@ -1,9 +1,26 @@
 NEWS - list of user-visible changes between releases of LibGII
 
+New in 0.6: 1999-05-16;
+* Portability fixes for non-Linux platforms.
+* Misc bugfixes (see ChangeLog).
+* Minor documentation updates.
+* New API function giiQueryDeviceInfoByNumber().
+* New GII_EV_TARGET_QUEUE value for "target" in giiSendEvent().
+* Thread fixes for event queues - now it's possible to have one thread
+  block with giiEventPoll/Read, feed events with giiSendEvent() from another
+  thread, and have the first thread unblock.
+* Fixes and improvements for the cleanup stuff in LibGG.
+
+* input-linux-kbd
+  - Fixed to compile on pre 2.2 kernels.
+  - Pressing dead key+space now works properly.
+
+
+
 New in 0.5: 1999-04-01;
 * Portability fixes for non-Linux platforms.
 * Lots of bugfixes.
-* Documentaion updates.
+* Documentation updates.
 * Optimized the event handling.
 * Option values in ggParseOption() are allowed to be quoted (with ") and have
   escapes (using \) (but no special escapes like \n yet).
