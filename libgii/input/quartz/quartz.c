@@ -32,6 +32,7 @@
 
 static const EventTypeSpec defaultWindowEvents[] = {
 	{ kEventClassWindow, kEventWindowClosed },
+	{ kEventClassWindow, kEventWindowBoundsChanging },
 };
 
 

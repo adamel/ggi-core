@@ -96,6 +96,8 @@ static int send_devinfo(gii_input *inp, enum quartz_devtype devtype)
 
 static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
 {
+	quartz_priv *priv = QUARTZ_PRIV(inp);
+
 	if ((ev->any.target & 0xffffff00) != inp->origin &&
 	    ev->any.target != GII_EV_TARGET_ALL)
 	{
@@ -107,13 +109,13 @@ static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
 		return GGI_EEVUNKNOWN;
 	}
 
-	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+	switch (ev->cmd.code) {
+	case GII_CMDCODE_GETDEVINFO:
 		if (ev->any.target == GII_EV_TARGET_ALL) {
 			send_devinfo(inp, QZ_DEV_KEY);
 			send_devinfo(inp, QZ_DEV_MOUSE);
 			return GGI_OK;
 		} else {
-			quartz_priv *priv = QUARTZ_PRIV(inp);
 			if (ev->any.target == priv->origin[QZ_DEV_KEY]) {
 				send_devinfo(inp, QZ_DEV_KEY);
 				return GGI_OK;
@@ -124,18 +126,30 @@ static int GII_quartz_send_event(gii_input *inp, gii_event *ev)
 			}
 			return GGI_EEVNOTARGET;
 		}
+		break;
 
-	} else if (ev->cmd.code == GII_CMDCODE_QZSETPARAM) {
-		quartz_priv *priv = QUARTZ_PRIV(inp);
-		gii_quartz_cmddata_setparam data;
+	case GII_CMDCODE_QZSETPARAM:
+		do {
+			int err = GGI_OK;
+			gii_quartz_cmddata_setparam data;
 
-		/* Assure aligned memory access. */
-		memcpy(&data, (gii_quartz_cmddata_setparam *)ev->cmd.data,
-			sizeof(gii_quartz_cmddata_setparam));
+			/* Assure aligned memory access. */
+			memcpy(&data, (gii_quartz_cmddata_setparam *)ev->cmd.data,
+				sizeof(gii_quartz_cmddata_setparam));
 
-		priv->theWindow = data.theWindow;
+			if (data.flags & GII_QZFLAG_UPDATE_WINDOW) {
+				priv->theWindow = data.theWindow;
 
-		return update_winparam(inp);
+				err = update_winparam(inp);
+			} else if (data.flags & GII_QZFLAG_UPDATE_RESIZEFUNC) {
+				priv->resizefunc = data.resizefunc;
+			}
+			return err;
+		} while(0);
+		break;
+
+	default:
+		break;
 	}
 
 	return GGI_EEVUNKNOWN;

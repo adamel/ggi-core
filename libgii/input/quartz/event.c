@@ -296,6 +296,8 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 	OSStatus result = noErr;
 	uint32 eventClass = GetEventClass(event);
 	uint32 eventKind = GetEventKind(event);
+	gii_input *inp = (gii_input *)userData;
+	quartz_priv *priv = QUARTZ_PRIV(inp);
 
 	result = CallNextEventHandler(nextHandler, event);
 
@@ -311,6 +313,30 @@ OSStatus DefaultWindowEventHandler(EventHandlerCallRef nextHandler,
 				GetEventParameter(event, kEventParamDirectObject, typeWindowRef,
 					NULL, sizeof(WindowRef), NULL, &window);
 
+			} while (0);
+			break;
+
+		case kEventWindowBoundsChanging:
+		case kEventWindowBoundsChanged:
+			do {
+				WindowRef window;
+				Rect origRect, prevRect, curRect;
+
+				DPRINT("Received kEventClassWindow::kEventWindowBoundsChanging\n");
+
+				if (priv->resizefunc == NULL) break;
+
+				GetEventParameter(event, kEventParamDirectObject, typeWindowRef,
+					NULL, sizeof(WindowRef), NULL, &window);
+
+				GetEventParameter(event, kEventParamOriginalBounds, typeQDRectangle,
+					NULL, sizeof(Rect), NULL, &origRect);
+				GetEventParameter(event, kEventParamPreviousBounds, typeQDRectangle,
+					NULL, sizeof(Rect), NULL, &prevRect);
+				GetEventParameter(event, kEventParamCurrentBounds, typeQDRectangle,
+					NULL, sizeof(Rect), NULL, &curRect);
+
+				priv->resizefunc(window, origRect, prevRect, curRect);
 			} while (0);
 			break;
 

@@ -44,6 +44,7 @@ typedef struct {
 
 	EventHandlerRef windowHandler;
 	EventHandlerRef applicationHandler;
+	int (*resizefunc)(WindowRef theWindow, Rect orig, Rect prev, Rect cur);
 } quartz_priv;
 
 #define QUARTZ_PRIV(inp)  ((quartz_priv *)inp->priv)
