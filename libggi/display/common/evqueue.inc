@@ -50,7 +50,7 @@ typedef struct ev_queue {
 	struct _queue val;*/
 } ev_queue;
 
-static inline void __NewEvent(ggi_event *ev)
+static void __NewEvent(ggi_event *ev)
 {
 	memset(ev,0,sizeof(ggi_event));
 	gettimeofday(&ev->any.time,NULL);
