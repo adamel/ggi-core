@@ -87,6 +87,7 @@ void display_grid(ggi_pixel color, int max) {
 	ggiSetGCForeground(vis,color);
 	
 	count=max;
+	x = MIN(mode.visible.x, 0);
 	y=0;
 	while(count>0) {
 		y+=LINEHEIGHT;
