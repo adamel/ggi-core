@@ -61,6 +61,14 @@ void _GGI_xf86dga_freedbs(ggi_visual *vis)
 		return;
 	}
 	for (i = (last - first); i >= 0; i--) {
+		if (LIBGGI_APPBUFS(vis)[i+first]->resource) {
+			while (LIBGGI_APPBUFS(vis)[i+first]->resource->count
+			       > 0) {
+				ggiResourceRelease(LIBGGI_APPBUFS(vis)[i+first]
+						   ->resource);
+			}
+			free(LIBGGI_APPBUFS(vis)[i+first]->resource);
+		}
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i+first]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i+first);
 	}
@@ -175,13 +183,13 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	priv = _ggi_malloc(sizeof(dga_priv));
 
-	priv->display = disp;
-	priv->screen  = DefaultScreen(priv->display);
-	priv->dgafeat = dgafeat;
-	priv->gc      = 0;
-	priv->cmap    = 0;
-	priv->cmap2   = 0;
-	priv->nocols  = 0;
+	priv->display	= disp;
+	priv->screen	= DefaultScreen(priv->display);
+	priv->dgafeat	= dgafeat;
+	priv->gc	= 0;
+	priv->cmap	= 0;
+	priv->cmap2	= 0;
+	priv->nocols	= 0;
 
 	if (!_ggi_XF86DGAGetVideo(priv->display, priv->screen,
 				  (char**) &priv->fb, &priv->stride,
@@ -242,15 +250,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 	priv->modes[priv->num_modes].bpp = 0;
 
-	/* Has mode management */
-	vis->opdisplay->getmode   = GGI_xf86dga_getmode;
-	vis->opdisplay->setmode   = GGI_xf86dga_setmode;
-	vis->opdisplay->checkmode = GGI_xf86dga_checkmode;
-	vis->opdisplay->getapi    = GGI_xf86dga_getapi;
-	vis->opdisplay->setflags  = GGI_xf86dga_setflags;
-	vis->opdisplay->flush     = GGI_xf86dga_flush;
-	vis->opdisplay->idleaccel = GGI_xf86dga_idleaccel;
-
 	LIBGGI_PRIVATE(vis) = priv;
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
@@ -288,6 +287,15 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
+
+	/* Has mode management */
+	vis->opdisplay->getmode   = GGI_xf86dga_getmode;
+	vis->opdisplay->setmode   = GGI_xf86dga_setmode;
+	vis->opdisplay->checkmode = GGI_xf86dga_checkmode;
+	vis->opdisplay->getapi    = GGI_xf86dga_getapi;
+	vis->opdisplay->setflags  = GGI_xf86dga_setflags;
+	vis->opdisplay->flush     = GGI_xf86dga_flush;
+	vis->opdisplay->idleaccel = GGI_xf86dga_idleaccel;
 
 	return GGI_DL_OPDISPLAY;
 }

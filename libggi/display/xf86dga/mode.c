@@ -118,6 +118,38 @@ static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
+static int xf86dga_acquire(ggi_resource *res, uint32 actype)
+{
+	ggi_visual *vis;
+
+	if (actype & ~(GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) {
+		return GGI_EARGINVAL;
+	}
+
+	res->count++;
+	res->curactype |= actype;
+	if (res->count > 1) return 0;
+
+	vis = res->priv;
+	LIBGGIIdleAccel(vis);
+
+	return 0;
+}
+
+
+static int xf86dga_release(ggi_resource *res)
+{
+	if (res->count < 1) return GGI_ENOTALLOC;
+
+	res->count--;
+	if (res->count == 0) {
+		res->curactype = 0;
+	}
+
+	return 0;
+}
+
+
 /*
 ** Finds the appropriate XF86VidMode modeline for x/y.
 */
@@ -175,32 +207,16 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	int flags, i, err, id;
 	char sugname[256],args[256];
 
-
 	/* First, check if the mode can be set */
-	if(GGI_xf86dga_checkmode(vis, tm))
-		return -1;
+	if (GGI_xf86dga_checkmode(vis, tm)) return -1;
 
-	priv=LIBGGI_PRIVATE(vis);
-
-	_GGI_xf86dga_freedbs(vis);
+	priv = LIBGGI_PRIVATE(vis);
 
 	/* Set XF86VidMode */
 	_ggi_XF86VidModeSwitchToMode(priv->display, priv->screen,
 		priv->dgamodes[_GGI_xf86dga_findmode(vis, tm->visible.x,
 						     tm->visible.y)]);
 
-/* 
- * Not needed. We already have the information.
- *
- * However, for the paranoid, the fields in priv can be checked 
- * against the information here, and panic if they don't match.
- */
-#if 0
-	_ggi_XF86DGAGetViewPortSize(priv->display, priv->screen, 
-		(int*) &tm->visible.x, (int*) &tm->visible.y);
-	GGIDPRINT("viewport: %dx%d\n", tm->visible.x, tm->visible.y);
-#endif	
-	
 	if (priv->cmap)	 XFreeColormap(priv->display,priv->cmap);
 	if (priv->cmap2) XFreeColormap(priv->display,priv->cmap2);
 	if (priv->gc) XFreeGC(priv->display, priv->gc);
@@ -236,36 +252,58 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
-		DGA_PRIV(vis)->nocols
-			= 1<< GT_DEPTH(tm->graphtype);
-		DGA_PRIV(vis)->activecmap=0;
+		priv->nocols = 1<< GT_DEPTH(tm->graphtype);
+		priv->activecmap=0;
 		
 		if (vis->palette) free(vis->palette);
-		vis->palette = _ggi_malloc(sizeof(ggi_color) * DGA_PRIV(vis)->nocols);
+		vis->palette = _ggi_malloc(sizeof(ggi_color) * priv->nocols);
 	}
 
 	priv->pixperframe = ((GT_SIZE(tm->graphtype)*priv->stride + 7)/8)
 		* tm->virt.y;
 	vis->d_frame_num = 0;
 	
+	_GGI_xf86dga_freedbs(vis);
+
 	/* Set up directbuffers */
-	for(i = 0; i < tm->frames; i++) {
-		LIBGGI_APPLIST(vis)->last_targetbuf = _ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+	for (i = 0; i < tm->frames; i++) {
+		LIBGGI_APPLIST(vis)->last_targetbuf
+			= _ggi_db_add_buffer(LIBGGI_APPLIST(vis),
+					     _ggi_db_get_new());
+		if ((priv->dgafeat & XF86DGAAccelPresent)) {
+			ggi_resource *res;
+
+			res = malloc(sizeof(ggi_resource));
+			if (res == NULL) return GGI_EFATAL;
+			LIBGGI_APPBUFS(vis)[i]->resource = res;
+			LIBGGI_APPBUFS(vis)[i]->resource->acquire
+				= xf86dga_acquire;
+			LIBGGI_APPBUFS(vis)[i]->resource->release
+				= xf86dga_release;
+			LIBGGI_APPBUFS(vis)[i]->resource->self
+				= LIBGGI_APPBUFS(vis)[i];
+			LIBGGI_APPBUFS(vis)[i]->resource->priv = vis;
+			LIBGGI_APPBUFS(vis)[i]->resource->count = 0;
+			LIBGGI_APPBUFS(vis)[i]->resource->curactype = 0;
+		}
+
 		LIBGGI_APPBUFS(vis)[i]->frame = i;
 		LIBGGI_APPBUFS(vis)[i]->type
 			= GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-		LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write
-			= (unsigned char*)(priv->fb) + priv->pixperframe * i;
+		LIBGGI_APPBUFS(vis)[i]->read
+			= LIBGGI_APPBUFS(vis)[i]->write
+			= (uint8*)priv->fb + priv->pixperframe * i;
 		LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
 		LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
 			= (GT_SIZE(tm->graphtype) * priv->stride + 7)/8;
 		LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat
 			= LIBGGI_PIXFMT(vis);
 		GGIDPRINT_MODE("DB: %d, addr: %p, stride: %d\n", i, 
-			    LIBGGI_APPBUFS(vis)[i]->read, 
-			    LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride);
+			       LIBGGI_APPBUFS(vis)[i]->read,
+			       LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride);
 	}
-	LIBGGI_APPLIST(vis)->first_targetbuf = LIBGGI_APPLIST(vis)->last_targetbuf - (tm->frames-1);
+	LIBGGI_APPLIST(vis)->first_targetbuf
+		= LIBGGI_APPLIST(vis)->last_targetbuf - (tm->frames-1);
 	
 	vis->origin_x=0;
 	vis->origin_y=0;
@@ -366,7 +404,7 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 	
 	/* Try to find a suitable XF86DGA mode. */
 #if 1
-	if (_GGI_xf86dga_checkonebpp(vis, tm, DGA_PRIV(vis)->modes))
+	if (_GGI_xf86dga_checkonebpp(vis, tm, priv->modes))
 		err = -1;
 #else
 	if(_GGI_xf86dga_findmode(vis, tm->visible.x, tm->visible.y)==-1) {
