@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#include "genkgi.h"
+#include <ggi/default/genkgi.h>
 
 int GGI_genkgi_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {

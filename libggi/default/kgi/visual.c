@@ -31,7 +31,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <fcntl.h>
-#include "genkgi.h"
+#include <ggi/default/genkgi.h>
 
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)

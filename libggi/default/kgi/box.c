@@ -26,7 +26,7 @@
 ******************************************************************************
 */
 
-#include "genkgi.h"
+#include <ggi/default/genkgi.h>
 
 
 int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
