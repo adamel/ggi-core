@@ -328,7 +328,7 @@ static int GII_terminfo_senddevinfo(gii_input *inp) {
 	ev.any.origin = inp->origin;
 	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
 
-	memcpy((void *)&ev.cmd.data, (void *)&terminfo_devinfo,
+	memcpy((void *)&ev.cmd.data, (void *)terminfo_devinfo,
 	       sizeof(gii_cmddata_getdevinfo));
 
 	return _giiEvQueueAdd(inp, &ev);

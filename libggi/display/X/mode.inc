@@ -59,7 +59,7 @@ int _ggi_x_resize(ggi_visual_t vis, int w, int h, ggi_event *ev)
 	ev->any.type=	evCommand;
 	ev->cmd.code=	GGICMD_REQUEST_SWITCH;
 
-	swreq = (ggi_cmddata_switchrequest *) &(ev->cmd.data);
+	swreq = (ggi_cmddata_switchrequest *) ev->cmd.data;
 	swreq->request = GGI_REQSW_MODE;
 	ggiGetMode(vis, &swreq->mode);
 	swreq->mode.visible.x = w;
