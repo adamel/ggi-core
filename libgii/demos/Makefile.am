@@ -8,12 +8,12 @@ INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
 LIBGII = ${top_builddir}/gii/libgii.la
 LIBGG = ${top_builddir}/gg/libgg.la
 
-LDADD = ${LIBGII} ${GGDLLIBS}
+LDADD = ${LIBGII}
 
-cpuinfo_LDADD = ${LIBGG} ${GGDLLIBS}
-tasksched_LDADD = ${LIBGG} ${GGDLLIBS}
+cpuinfo_LDADD = ${LIBGG}
+tasksched_LDADD = ${LIBGG}
 
-xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS} ${GGDLLIBS}
+xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 
 EXTRA_DIST = mhub.txt xsendbut.txt
 
