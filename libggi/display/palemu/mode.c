@@ -201,9 +201,7 @@ static int do_setmode(ggi_visual *vis)
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
-
 	/* set initial frames */
-
 	priv->mem_opdraw->setreadframe(vis, 0);
 	priv->mem_opdraw->setwriteframe(vis, 0);
 
@@ -247,6 +245,9 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	if ((err = _ggi_palemu_Open(vis)) != 0) {
 		return err;
 	}
+
+	/* Initialize palette */
+	ggiSetColorfulPalette(vis);
 	
 	MANSYNC_cont(vis);
 
