@@ -930,6 +930,37 @@ static gii_event_mask GII_mouse_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static gii_cmddata_getdevinfo mouse_devinfo =
+{
+	"Mouse",		/* long device name */
+	"maus",			/* shorthand */
+	emPointer,		/* can_generate */
+	4,			/* num_buttons (ambit) */
+	0			/* num_axes */
+};
+
+static int GII_mouse_getdevinfo(gii_input *inp, gii_event *ev)
+{
+	gii_cmddata_getdevinfo *DI;
+
+	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+		         sizeof(gii_cmddata_getdevinfo);
+	ev->cmd.type   = evCommand;
+	ev->cmd.origin = inp->origin;
+	ev->cmd.target = 0;
+	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;
+
+	*DI = mouse_devinfo;
+
+	return 0;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
 static int GII_mouse_close(gii_input *inp)
 {
 	DPRINT_MISC("Mouse cleanup\n");
@@ -945,6 +976,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *spec = "";
 	
+	gii_event ev;
+
+
 	DPRINT_MISC("mouse starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
@@ -972,6 +1006,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = MOUSE_HOOK(inp)->fd + 1;
 	FD_SET(MOUSE_HOOK(inp)->fd, &inp->fdset);
 
+	/* Send initial cmdDevInfo event */
+	GII_mouse_getdevinfo(inp, &ev);
+	_giiEvQueueAdd(inp, &ev);
+	
 	DPRINT_MISC("mouse fully up\n");
 
 	return 0;

@@ -326,6 +326,37 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static gii_cmddata_getdevinfo linux_kbd_devinfo =
+{
+	"Linux Keyboard",		/* long device name */
+	"lkbd",				/* shorthand */
+	emKey,				/* can_generate */
+	128,				/* num_buttons */
+	0				/* num_axes */
+};
+
+static int GII_linux_kbd_getdevinfo(gii_input *inp, gii_event *ev)
+{
+	gii_cmddata_getdevinfo *DI;
+	
+	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+		         sizeof(gii_cmddata_getdevinfo);
+	ev->cmd.type   = evCommand;
+	ev->cmd.origin = inp->origin;
+	ev->cmd.target = 0;
+	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;
+
+	*DI = linux_kbd_devinfo;
+	
+	return 0;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
 static int GII_linux_kbd_close(gii_input *inp)
 {
 	DPRINT_MISC("Linux_kbd cleanup\n");
@@ -340,6 +371,8 @@ static int GII_linux_kbd_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *filename = "/dev/tty";
+
+	gii_event ev;
 
 	
 	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",args,argptr);
@@ -369,6 +402,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = KEYBOARD_HOOK(inp)->fd + 1;
 	FD_SET(KEYBOARD_HOOK(inp)->fd, &inp->fdset);
 
+	/* Send initial cmdDevInfo event */
+	GII_linux_kbd_getdevinfo(inp, &ev);
+	_giiEvQueueAdd(inp, &ev);
+	
 	DPRINT_MISC("linux_kbd fully up\n");
 
 	return 0;
