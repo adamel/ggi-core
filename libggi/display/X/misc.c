@@ -41,7 +41,7 @@
  */
 int _ggi_x_is_better_fmt(XVisualInfo *than, XVisualInfo *cthis)
 {
-	DPRINT_MODE( "_ggi_x_is_better_fmt() entered.\n");
+	/* DPRINT_MODE( "_ggi_x_is_better_fmt() entered.\n"); */
 
 	/* prefer color to grayscale */
 	if (((than->class==StaticGray) || (than->class==GrayScale))
