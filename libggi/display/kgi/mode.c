@@ -222,6 +222,10 @@ int GGI_kgi_setmode(ggi_visual *vis, ggi_mode *tm)
 
 	_ggiZapMode(vis, 0);
 
+	/* TODO: Do not assume that an accelerator is always present */
+	vis->needidleaccel = 1; /* Temp hack until we work out the */
+	vis->accelactive = 0;   /* new changed() traversal for renderers */
+
 	for(id = 1; 0 == GGI_kgi_getapi(vis, id, sugname, args); ++id){
 		if(_ggiOpenDL(vis, sugname, args, NULL)){
 			GGIDPRINT_LIBS("kgi: can't open %s\n", sugname);
