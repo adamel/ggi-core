@@ -1,10 +1,10 @@
 /* $Id$
 ******************************************************************************
 
-   LibGG - Mutex implementation using win32 critical sections
+   LibGG - Mutex implementation using win32 semaphores
 
    Copyright (C) 2004 Peter Ekberg	[peda@lysator.liu.se]
-   
+
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
@@ -31,13 +31,13 @@
 
 void *ggLockCreate(void)
 {
-	CRITICAL_SECTION *ret;
+	HANDLE *ret;
 
-	ret = malloc(sizeof(CRITICAL_SECTION));
-	if (ret == NULL)
+	ret = CreateSemaphore(NULL, 1, 1, NULL);
+	if (ret == INVALID_HANDLE_VALUE)
+		/* Extra precaution, should not happen */
 		return NULL;
 
-	InitializeCriticalSection(ret);
 	return (void *) ret;
 }
 
@@ -45,29 +45,28 @@ int ggLockDestroy(void *lock)
 {
 	/* If lock is locked, or NULL, it's better to crash hard than allow
 	   a broken app continue to run. */
-	DeleteCriticalSection((CRITICAL_SECTION *)lock);
-	free(lock);
+	CloseHandle((HANDLE)lock);
 	return 0;
 }
 	
 int ggLock(void *lock)
 {
-	EnterCriticalSection((CRITICAL_SECTION *)lock);
+	WaitForSingleObject((HANDLE)lock, INFINITE);
 	return 0;
 }
 
 int ggUnlock(void *lock)
 {
-	LeaveCriticalSection((CRITICAL_SECTION *)lock);
+	ReleaseSemaphore((HANDLE)lock, 1, NULL);
 	return 0;
 }
 
 int ggTryLock(void *lock)
 {
-	if (TryEnterCriticalSection((CRITICAL_SECTION *)lock))
-		return 0;
-	else
+	if (WaitForSingleObject((HANDLE)lock, 0) == WAIT_TIMEOUT)
 		return GGI_EBUSY;
+
+	return 0;
 }
 
 int _ggInitLocks(void)
