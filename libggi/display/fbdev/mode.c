@@ -572,7 +572,9 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 		munmap(priv->fb_ptr, priv->mmap_size);
 	}
 	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &priv->orig_var);
-	ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &priv->orig_var);
+	if (priv->fix.xpanstep != 0 || priv->fix.ypanstep != 0) {
+		ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &priv->orig_var);
+	}
 
 	return 0;
 }
