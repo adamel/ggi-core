@@ -1,56 +1,54 @@
+/* $Id$
+***************************************************************************
+
+   LibGGI internal functions and macros
+
+   ??? Add yourself in ???
+   Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
+  
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+ 
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+ 
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
+*/
+
 #ifndef _GGI_INTERNAL_H
 #define _GGI_INTERNAL_H
 
 #define _BUILDING_LIBGGI
 
 #include <ggi/types.h>
-
-struct ggi_visual;
-struct ggi_directbuffer;
-typedef struct ggi_visual *ggi_visual_t;
-typedef struct ggi_dlhandle *ggi_lib_id;
-
+#include <ggi/events.h>
+#include <ggi/internal/plat.h>
 #include <ggi/internal/debug.h>
 #include <ggi/internal/structs.h>
 
-#ifdef _WIN32
-#define CHAR_DIRDELIM '\\'
-#define STRING_DIRDELIM "\\"
-#else
-#define CHAR_DIRDELIM '/'
-#define STRING_DIRDELIM "/"
-#endif
+/*
+***************************************************************************
+ Locking functions for thread-safety
 
-/* platemu.c */
-
-#ifdef HAVE_UNISTD_H
-#include <unistd.h>
-#endif
-
-#ifdef HAVE_USLEEP
-#define _ggi_usleep	usleep
-#else
-void _ggi_usleep(unsigned int);
-#endif
-
-#ifdef HAVE_GETTIMEOFDAY
-#define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
-#else
-#error This system does not have gettimeofday(), please define EV_TIMESTAMP()
-#endif
-
-/* Stuff to support threads
-
-   This stuff is almost perfect (providing that the libraries use it), but
-   the last vexing problem is that mansync must still be locked even without
-   USE_THREADS.  It gets really ugly if you try to make mansync-specific
-   locking, because code from mansync targets are shared with non-mansync
-   targets.  Do we get rid of the non-multi-threading option entirely (not
-   nice), or do integer locking for _everything_ even when multi-threading
-   is disabled?  Sigh... (-steve)
+  This stuff is almost perfect (providing that the libraries use it), but
+  the last vexing problem is that mansync must still be locked even without
+  USE_THREADS.  It gets really ugly if you try to make mansync-specific
+  locking, because code from mansync targets are shared with non-mansync
+  targets.  Do we get rid of the non-multi-threading option entirely (not
+  nice), or do integer locking for _everything_ even when multi-threading
+  is disabled?  Sigh... (-steve)
+***************************************************************************
 */
-#ifdef USE_THREADS
 
+#ifdef USE_THREADS
 #define _ggiLockInit(mutex) \
 	do { \
 		(mutex).m = _ggi_malloc(sizeof(pthread_mutex_t)); \
@@ -93,13 +91,20 @@ static inline int _ggiTryLock(ggi_mutex mutex) {
 
 	if (++(*mutex.i) != 1) { 
 		(*mutex.i)--; 
-		return -EBUSY;
+		return -1;
 	} else {
 		return 0;
 	}
 }
 
 #endif /* USE_THREADS */
+
+
+/*
+***************************************************************************
+ Library internal functions
+***************************************************************************
+*/
 
 /* conf.c */
 int         _ggiLoadConfig(const char *filename);
@@ -141,6 +146,14 @@ void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 ggi_visual *_ggiNewVisual(void);
 void _ggiDestroyVisual(ggi_visual *vis);
 
+
+/*
+***************************************************************************
+ Macros to access members of LibGGI structures.
+ Please use these instead of directly reference the members.
+***************************************************************************
+*/
+
 #define LIBGGI_EXT(vis,extid)	(vis->extlist[(extid)].private)
 
 #define LIBGGI_FLAGS(vis)	(vis->flags)
@@ -177,5 +190,6 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGI_R_PLAN(vis)	(vis->r_frame->buffer.plan)
 #define LIBGGI_W_PLAN(vis)	(vis->w_frame->buffer.plan)
+
 
 #endif /* _GGI_INTERNAL_H */

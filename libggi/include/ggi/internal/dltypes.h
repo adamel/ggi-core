@@ -27,6 +27,26 @@
 
 #include <ggi/types.h>
 
+/*
+***************************************************************************
+ Exported functions
+***************************************************************************
+*/
+
+/* 
+ * Returns the mask of the `vis->op*' types it modified,
+ * or GGI_DL_ERROR|errorcode if error 
+ */
+int GGIdlinit(struct ggi_visual *vis,const char *arg);
+int GGIdlcleanup(struct ggi_visual *vis);
+
+
+/*
+***************************************************************************
+ Typedef internal funtion types
+***************************************************************************
+*/
+
 /* Event handling routines */
 typedef ggi_event_mask (ggifunc_eventpoll)(struct ggi_visual *vis, ggi_event_mask mask, struct timeval *tv);
 typedef int (ggifunc_eventread)(struct ggi_visual *vis,ggi_event *ev,ggi_event_mask mask);

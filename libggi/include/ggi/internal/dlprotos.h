@@ -1,3 +1,9 @@
+/* $Id$
+***************************************************************************
+   THIS FILE IS A NASTY TEMPORARY HACK, PLEASE FIX ALL SUBLIBS ASAP
+***************************************************************************
+*/
+
 #ifndef _GGI_INTERNAL_DLPROTOS_H_
 #define _GGI_INTERNAL_DLPROTOS_H_
 

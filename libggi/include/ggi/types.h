@@ -5,6 +5,7 @@
 
    Copyright (C) 1995-1996	Andreas Beck	[becka@ggi-project.org]
    Copyright (C) 1995-1996	Steffen Seeger	[seeger@ggi-project.org]
+   Copyright (C) 1998		Marcus Sundberg	[marcus@ggi-project.org]
   
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -26,162 +27,93 @@
 #ifndef	_GGI_TYPES_H
 #define	_GGI_TYPES_H
 
-/*	NOTE: The following definitions allow for compiling libggi on
- *	      many platforms, and will hopefully help porting KGI in
- *            the future.
- *
- *            POSIX 1003.1g then GCC 2.7 extensions for specifying a particular
- *	      integer size are used if available, then we revert to
- *	      arch-checking if not. Hopefully all new platforms will use gcc
- *	      as a compiler anyway. --Emmanuel
- */
-
 #include <ggi/config.h>
 
-#if defined (__GNUC__) && (__GNUC__ >= 2) && (__GNUC_MINOR__ >= 7)
-#define __GGI_GNUC_TYPES__
-#endif
-
-#if \
-!defined(__BIT_TYPES_DEFINED__) && \
-!defined(__GGI_GNUC_TYPES__) && \
-!defined(__alpha__) && !defined(__alpha) && \
-!defined(__mips) && \
-!defined(__hp9000s800) && \
-!(defined(__i386__) && (defined(__linux__) || \
-			defined(__CYGWIN32__))) && \
-!defined(__MINGW32__)
-	#error non-supported platform, please check this code!
-#endif
-
-/* -----------------------------------------------------------------------------
-**	Basic data types
-** -----------------------------------------------------------------------------
-**
-**	integer types
-**		naming convention: (unsigned ? 'u' : 's') ## <base type>
-**		where <base type> is one of the following
-**
-**		int		fastest, depends on architecture >= 32 bit
-**		intl		highest precision int, depends on architecture
-**		int{8,16,32,64}	{8,16,32,64} bit integer
-**
+/*
+***************************************************************************
+ Integer data-types
+	ggi_[s|u]int		fastest >= 32 bit
+	[s|u]int{8,16,32}	{8,16,32} bit integer
+***************************************************************************
 */
 
-#include <errno.h>
-#include <sys/types.h>
-
-#if     defined(__BIT_TYPES_DEFINED__)
-
-typedef int8_t			sint8;
-typedef u_int8_t		uint8;
-
-typedef int16_t			sint16;
-typedef u_int16_t		uint16;
-
-typedef int32_t			sint32;
-typedef u_int32_t		uint32;
-
-typedef int64_t			sint64;
-typedef u_int64_t		uint64;
-
-/* highest precision integer */
-typedef sint64			ggi_sintl;
-typedef uint64			ggi_uintl;
-
-#elif   defined(__GGI_GNUC_TYPES__)
-
-typedef signed int		sint8	__attribute__ ((__mode__ (QI)));
-typedef unsigned int		uint8	__attribute__ ((__mode__ (QI)));
-
-typedef signed int		sint16	__attribute__ ((__mode__ (HI)));
-typedef unsigned int		uint16	__attribute__ ((__mode__ (HI)));
-
-typedef signed int		sint32	__attribute__ ((__mode__ (SI)));
-typedef unsigned int		uint32	__attribute__ ((__mode__ (SI)));
-
-typedef signed int		sint64	__attribute__ ((__mode__ (DI)));
-typedef unsigned int		uint64	__attribute__ ((__mode__ (DI)));
-
-/* highest precision integer */
-typedef sint64			ggi_sintl;
-typedef uint64			ggi_uintl;
-
-#elif defined(__alpha__) || defined(__alpha) || (_MIPS_SZLONG == 64)
-
+#if SIZEOF_CHAR == 1
 typedef signed char		sint8;
 typedef unsigned char		uint8;
-
-typedef	signed short		sint16;
-typedef	unsigned short		uint16;
-
-typedef signed int		sint32;
-typedef unsigned int		uint32;
-
-typedef signed long		sint64;
-typedef unsigned long		uint64;
-
-/* highest precision integer	*/
-typedef signed long		ggi_sintl;
-typedef unsigned long		ggi_uintl;
-
-#elif defined(__hp9000s800) || defined(__mips) || \
-      (defined(__i386__) && (defined(__linux__) || \
-			     defined(__CYGWIN32__))) || \
-      defined(__MINGW32__)
-
-typedef signed char		sint8;
-typedef unsigned char		uint8;
-
-typedef	signed short		sint16;
-typedef	unsigned short		uint16;
-
-typedef signed int		sint32;
-typedef unsigned int		uint32;
-
-#ifdef USE_LONGLONG
-typedef signed long long	sint64;
-typedef unsigned long long	uint64;
-
-/* highest precision integer	*/
-typedef signed long long	ggi_sintl;
-typedef unsigned long long	ggi_uintl;
-
+#elif SIZEOF_SHORT == 1
+typedef signed short		sint8;
+typedef unsigned short		uint8;
+#elif SIZEOF_INT == 1
+typedef signed int		sint8;
+typedef unsigned int		uint8;
 #else
-
-typedef signed long		ggi_sintl;
-typedef unsigned long		ggi_uintl;
-
+#error No 8-bit datatype on this system???
 #endif
 
+#if SIZEOF_CHAR == 2
+typedef signed char		sint16;
+typedef unsigned char		uint16;
+#elif SIZEOF_SHORT == 2
+typedef signed short		sint16;
+typedef unsigned short		uint16;
+#elif SIZEOF_INT == 2
+typedef signed int		sint16;
+typedef unsigned int		uint16;
+#elif SIZEOF_LONG == 2
+typedef signed long		sint16;
+typedef unsigned long		uint16;
 #else
-	#error	please define data types for this architecture.
+#error No 16-bit datatype on this system???
 #endif
 
-/* fastest integer */
+#if SIZEOF_CHAR == 4
+typedef signed char		sint16;
+typedef unsigned char		uint16;
+#elif SIZEOF_SHORT == 4
+typedef signed short		sint32;
+typedef unsigned short		uint32;
+#elif SIZEOF_INT == 4
+typedef signed int		sint32;
+typedef unsigned int		uint32;
+#elif SIZEOF_LONG == 4
+typedef signed long		sint32;
+typedef unsigned long		uint32;
+#elif SIZEOF_LONG_LONG == 4
+typedef signed long long	sint32;
+typedef unsigned long long	uint32;
+#else
+#error No 32-bit datatype on this system???
+#endif
+
+#if SIZEOF_INT >= 4
 typedef	signed int		ggi_sint;
 typedef unsigned int		ggi_uint;
-
-#define	BITS_PER(x)	(sizeof(x)*8)
-
-/* Endianess */
-#if defined(__i386) || defined(__i386__) || defined(__alpha) || defined(__alpha__)
-#define GGI_LITTLE_ENDIAN	1
-#elif defined(__sparc__) || defined(__sparcc_v9__) || defined(__mc68000) || defined(__mc68000__) || defined(__mc68020) || defined(__mc68020__)
-#define GGI_BIG_ENDIAN		1
+#elif SIZEOF_LONG >= 4
+typedef	signed long		ggi_sint;
+typedef unsigned long		ggi_uint;
+#elif SIZEOF_LONG_LONG >= 4
+typedef	signed long long	ggi_sint;
+typedef unsigned long long	ggi_uint;
 #else
-#error Unknown endianess, please check ggi/types.h!
+/* If we get here something is really, _really_ broken */
+#error 32-bit datatype only exists sometimes?!?
 #endif
 
-/*\
-|*|	includes
-\*/
 
-#include <ggi/events.h>
+/* Endianess */
+#ifdef WORDS_BIGENDIAN
+#define GGI_BIG_ENDIAN		1
+#undef GGI_LITTLE_ENDIAN
+#else
+#define GGI_LITTLE_ENDIAN	1
+#undef GGI_BIG_ENDIAN
+#endif
 
-/*\
-|*|	generic data types
-\*/
+/*
+***************************************************************************
+ LibGGI datatypes and structures
+***************************************************************************
+*/
 
 #define        GGI_AUTO     (0)
 
@@ -205,12 +137,12 @@ typedef	uint32							ggi_attr;
 
 typedef struct { uint16 r,g,b,a; }				ggi_color;
 typedef struct { uint16	size; ggi_color	*data; }		ggi_clut;
+
 #define	GGI_COLOR_PRECISION 16	/* 16 bit per R,G, B value	*/
 
-/*\
-|*|	Graphtypes
-\*/
-
+/*
+ * Graphtypes
+ */
 typedef uint32 ggi_graphtype;
 
 #define GT_DEPTH_SHIFT		(0)
@@ -254,7 +186,6 @@ typedef uint32 ggi_graphtype;
 #define GT_CONSTRUCT(depth,scheme,size) \
 	((depth) | (scheme) | ((size) << GT_SIZE_SHIFT))
 
-
 /* Common graphtypes */
 #define GT_TEXT16	GT_CONSTRUCT(4, GT_TEXT, 16)
 #define GT_TEXT32	GT_CONSTRUCT(8, GT_TEXT, 32)
@@ -269,10 +200,9 @@ typedef uint32 ggi_graphtype;
 #define GT_AUTO		(0)
 #define GT_INVALID	(0xffffffff)
 
-/*\
-|*|	ggi_mode structure
-\*/
-
+/*
+ * ggi_mode structure
+ */
 typedef struct		/* requested by user and changed by driver    */
 {
 	sint32		frames;		/* frames needed		    */
@@ -283,27 +213,4 @@ typedef struct		/* requested by user and changed by driver    */
 	ggi_coord	dpp;		/* dots per pixel		    */
 } ggi_mode;
 
-/*\
-|*|	drawables and displays
-\*/
-
-typedef struct ggi_gc
-{
-	ggi_uint	version;
-
-	ggi_pixel	fg_color;	/* foreground pixel value	*/
-	ggi_pixel	bg_color;	/* background pixel value	*/
-
-	ggi_coord	cliptl, clipbr;	/* clipping rectangle		*/
-	ggi_pixel	plane_mask;	/* plane mask bits		*/
-
-} ggi_gc;
-
-typedef struct ggi_suggest {
-	int	id;
-	char	name[256];
-	char	args[256];
-} ggi_suggest;
-
-
-#endif	/* #ifdef _GGI_TYPES_H */
+#endif /* _GGI_TYPES_H */

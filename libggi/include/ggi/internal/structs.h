@@ -1,42 +1,101 @@
-/* Internal, non user-visible structures in libggi-dynamic
- */
+/* $Id$
+***************************************************************************
+
+   LibGGI internal functions and macros
+
+   ??? Add yourself in ???
+   Copyright (C) 1998	Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
+  
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+ 
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+ 
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
+*/
 
 #ifndef _GGI_INTERNAL_STRUCTS_H
 #define _GGI_INTERNAL_STRUCTS_H
+
+struct ggi_visual;
+struct ggi_directbuffer;
+typedef struct ggi_visual *ggi_visual_t;
+typedef struct ggi_dlhandle *ggi_lib_id;
 
 #include <ggi/types.h>
 #include <ggi/ggi_ext.h>
 
 #include <ggi/internal/dltypes.h>
 
-#define GGI_VERSION_DLL	2
+#define GGI_VERSION_DLL	1
 
-/* Create a OP version number from the revision
- * (ABI compatability) and number of functions
+/* Create a OP version number from the library and structure revisions
+ * for (ABI compatability)
  */
-#define	GGI_VERSION_MK(num_funcs)	((GGI_VERSION_DLL<<16)|num_funcs)
-#define GGI_VERSION_REV(vers)		(((unsigned int)vers)>>16)
-#define GGI_VERSION_FUNCS(vers)		((vers) & 0xFFFF)
+#define	GGI_VERSION_MK(st_rev)		((GGI_VERSION_DLL<<16)|st_rev)
+#define GGI_LIBRARY_REVISION(vers)	(((uint32)vers)>>16)
+#define GGI_STRUCTURE_REVISION(vers)	((vers) & 0xFFFF)
 
+/*
+***************************************************************************
+ Misc internal structures
+***************************************************************************
+*/
+
+/* Direct Buffer container */
+typedef struct {
+	int			num;
+	ggi_directbuffer	**bufs;
+	int			first_targetbuf, last_targetbuf;
+} ggi_db_list;
+
+/* GC structure */
 #define GGI_GCCHANGED_FG	(1<<0)
 #define GGI_GCCHANGED_BG	(1<<1)
 #define GGI_GCCHANGED_CLIP	(1<<2)
 
+typedef struct ggi_gc
+{
+	ggi_uint	version;
+
+	ggi_pixel	fg_color;	/* foreground pixel value	*/
+	ggi_pixel	bg_color;	/* background pixel value	*/
+
+	ggi_coord	cliptl, clipbr;	/* clipping rectangle		*/
+	ggi_pixel	plane_mask;	/* plane mask bits		*/
+
+} ggi_gc;
+
+/* ggi_mutex */
 #ifdef USE_THREADS
 #include <pthread.h>
-
 typedef union {
 	pthread_mutex_t *m;
 	void *dummy;
 } ggi_mutex;
-
 #else /* USE_THREADS */
-
 typedef union {
 	int *i;
 	void *dummy;
 } ggi_mutex;
 #endif /* USE_THREADS */
+
+
+/*
+***************************************************************************
+ Structures to manage dynamicly loaded modules
+***************************************************************************
+*/
 
 typedef struct ggi_dlhandle {
 	void   *handle;
@@ -68,16 +127,17 @@ typedef struct {
 	void *private;
 } ggi_extlist;
 
-/* Direct Buffer stuff */
-typedef struct {
-	int			num;
-	ggi_directbuffer	**bufs;
-	int			first_targetbuf, last_targetbuf;
-} ggi_db_list;
+/*
+***************************************************************************
+ ggi_visual structure and operations
+***************************************************************************
+*/
 
-/* Increment the version number every time you add 
+/* 
+ * Increment the version number every time you add 
  * new features.
  */
+
 #define GGI_VERSION_VISUAL	GGI_VERSION_MK(1)
 typedef struct ggi_visual {
 	unsigned int      version;
@@ -150,13 +210,6 @@ typedef struct ggi_visual {
 #define GGI_DLTYPE_INTERNAL 	0x01
 #define GGI_DLTYPE_EXTENSION	0x02
 #define GGI_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
-
-int GGIdlinit(ggi_visual *vis,const char *arg);
-	/*  Returns the mask of the `vis->op*' types it modified,
-	 * or GGI_DL_ERROR|errorcode if error 
-	 */
-int GGIdlcleanup(ggi_visual *vis);
-	/* int (*)(...) GGIdlprivfunc(ggi_visual *vis,ggi_uint funcid) */
 
 /* Display and mode setting management
  * Increment the version number every time you change/add a function.
