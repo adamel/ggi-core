@@ -25,6 +25,7 @@ GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
 FD_INCLUDE=""
+TOPLEVELSUBDIRS="include gg gii input filter regress demos doc m4 dist"
 GGSUBDIRS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
@@ -360,6 +361,8 @@ fi
 AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
 	connect gethostbyname)
+
+AC_REPLACE_FUNCS(strtoul)
 
 case "${host}" in
  *-*-mingw | *-*-cygwin)
@@ -821,6 +824,19 @@ esac
 
 
 dnl ========================================================================
+dnl Check if we need to build the missing convinience library
+
+dnl Just testing if LIBOBJS is non-empty, so allow it!
+m4_pattern_allow(LIBOBJS)
+
+if test -n "$LIBOBJS"; then
+	TOPLEVELSUBDIRS="lib $TOPLEVELSUBDIRS"
+	MISSINGLIB="-L\$(top_builddir)/lib -lmissing"
+	AC_SUBST(MISSINGLIB)
+fi
+
+
+dnl ========================================================================
 dnl Write output
 
 AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",
@@ -835,6 +851,7 @@ AC_SUBST(GGI_DEFINE_INT64)
 AC_SUBST(GGI_ENDIAN)
 AC_SUBST(GG_ATEXIT)
 
+AC_SUBST(TOPLEVELSUBDIRS)
 AC_SUBST(GGSUBDIRS)
 AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(FILTERSUBDIRS)
@@ -900,6 +917,7 @@ AM_CONFIG_HEADER(config.h)
 
 AC_OUTPUT(
 Makefile
+lib/Makefile
 gg/Makefile
 gg/ggtick/Makefile
 gii/Makefile
