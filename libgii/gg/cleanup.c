@@ -27,7 +27,7 @@
 
 #include "plat.h"
 #include <stdlib.h>
-#include <ggi/gg.h>
+#include <ggi/internal/gg.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -61,6 +61,12 @@ static void do_cleanup(void)
 		/* Make sure we don't call the function again */
 		ggUnregisterCleanup(prev->func, prev->arg);
 	}
+}
+
+/* Wrapper to call from ggExit for graceful library de-initialization */
+int _gg_cleanup_graceful(void) {
+	do_cleanup();
+	return force_exit;
 }
 
 static void cleanup_function(void)

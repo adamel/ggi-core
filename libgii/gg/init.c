@@ -65,6 +65,13 @@ int ggExit(void)
 		return _ggLibIsUp;
 	}
 
+        _gg_cleanup_graceful() 
+#if HAVE_EXIT
+          && exit(0);
+#else
+        ;
+#endif
+
 	ggLockDestroy(_gg_global_mutex);
 	_ggExitLocks();
 
