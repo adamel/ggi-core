@@ -110,7 +110,7 @@ static void _giiEvQueueDestroy(gii_input *inp)
 
 /* Allocate the queue for that input. Individual queues are created on demand.
  */
-static int _giiEvQueueAllocate(gii_input *inp)
+/*static */int _giiEvQueueAllocate(gii_input *inp)
 {
 	DPRINT_EVENTS("_giiEvQueueAllocate(%p) called\n", inp);
 

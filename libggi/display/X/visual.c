@@ -23,11 +23,20 @@
 ***************************************************************************
 */
 
+#undef USE_GII
+#undef _BUILDING_LIBGII
+
 #include <stdlib.h>
 #include <dlfcn.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
+
+#ifdef USE_GII
+#include <ggi/internal/gii.h>
+#include "../X_common/giievents.inc"
+#endif
+
 
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
@@ -129,11 +138,49 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opdisplay->getapi =GGI_X_getapi;
 	vis->opdisplay->setflags=GGI_X_setflags;
 
+#ifdef USE_GII
+	{
+		gii_input *inp;
+		DPRINT_MISC("gii starting\n");
+		if (NULL==(inp=_giiInputAlloc()))
+		{
+			DPRINT_MISC("giiInputAlloc failure.\n");
+			goto out;
+		}
+		DPRINT_MISC("gii starting %p\n",inp);
+		if (_giiEvQueueAllocate(inp))
+		{	
+			free(inp);
+			DPRINT_MISC("giiInputAlloc failure.\n");
+			goto out;
+		}
+		DPRINT_MISC("gii up\n");
+		inp->priv=xinfo;
+		DPRINT_MISC("gii up 2\n");
+		inp->targetcan= emKeyPress | emKeyRelease |
+				emPtrButtonPress | emPtrButtonRelease |
+				emPtrRelative    | emPtrAbsolute ;
+		DPRINT_MISC("gii up 3\n");
+		inp->GIIseteventmask(inp,inp->targetcan);
+		DPRINT_MISC("gii up 4\n");
+#if 0
+		FD_SET(inp->maxfd-1,&(inp->fdset));        	/* Add stdin */
+		DPRINT_MISC("gii up 5\n");
+		inp->maxfd=1+ConnectionNumber(xinfo->display);	/* Show it */
+		DPRINT_MISC("gii up 6\n");
+#endif
+		inp->GIIeventpoll=GII_X_poll;
+		DPRINT_MISC("gii up 7\n");
+		vis->input=giiJoinInputs(vis->input,inp);
+        }
+#endif
+
 	/* Has Event management */
 	vis->opdisplay->eventpoll=GGI_X_eventpoll;
 	vis->opdisplay->eventread=GGI_X_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
 
+	out:
 	DPRINT_MISC("X-target fully up\n");
 
 	return GGI_DL_OPDISPLAY;
