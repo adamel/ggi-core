@@ -32,7 +32,6 @@
 #include <stdio.h>
 #include <string.h>
 
-
 int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			ggiGA_resource_list *result, GACheck_callback *check)
 {
@@ -88,27 +87,6 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 	rc = ggiGACopyList(request, &reqlist_tmp);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	{
-	char *str;
-
-	ggiGAanprintf(vis, request, 8092, NULL, &str);
-	printf("%s:%s:%i: request\n%s\n", DEBUG_INFO, str);
-	free(str);
-
-	ggiGAanprintf(vis, reqlist_tmp, 8092, NULL, &str);
-	printf("%s:%s:%i: reqlist_tmp\n%s\n", DEBUG_INFO, str);
-	free(str);
-	}
-
-	lastmode = ggiGAFindLastMode(reqlist_tmp, NULL);
-	LIB_ASSERT(lastmode != NULL);
-
-	if (lastmode == NULL) {
-		ggiGAEmptyList(&reqlist_tmp);
-		return GALLOC_ESPECIFY;
-	}       /* if */
-
-	GALLOCDPRINT("Looks like a good reqlist, proceeding with check\n");
 
 	/* First we give the check function a chance to malloc *checkstate
 	 * and do other initialization.
@@ -118,14 +96,13 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 	current = reqlist_tmp;
 	while (current != NULL) {
 
-		/* Any failures mean we skip checking the rest of the list,
-		   but we still must copy the rest of it to the results. */
 		if (rc_stat != GALLOC_OK) goto skip;
 
 		if (ggiGAIsCAP(current)) {
 			/* Resource caps will have been processed by a 
 			 * lookahead in the check callback.  So we merely
-			 * append them to the result and continue. */
+			 * append them to the result and continue.
+			 */
 			LIB_ASSERT(current != reqlist_tmp);
 			goto skip;
 		}	/* if */
@@ -137,47 +114,26 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 		/* It would be invalid for a list to begin with a seeabove. */
 		LIB_ASSERT(compound != NULL);
-		
-		/* Check if this resource has been tagged in order
-		 * to renegotiate a previous one of same subtype.
-		 */
-		if (current->res_state & GA_STATE_TAG_MASK) {
-			ggiGA_resource_handle tcomp;
+		lastmode = ggiGAFindLastMode(reqlist_tmp, current);
 
-			tcomp = ggiGAFindCompoundByTag(reqlist_tmp,current);
-			LIB_ASSERT(tcomp != NULL);
+		rc = check(vis, current, compound, lastmode, &checkstate);
 
-			lastmode = ggiGAFindLastMode(reqlist_tmp, current);
-			rc = check(vis, current, tcomp,
-				   lastmode, &checkstate);
-
-		} else {
-			ggiGA_resource_handle lastmode;
-
-			lastmode = ggiGAFindLastMode(reqlist_tmp, current);
-			rc = check(vis, current, compound, 
-				   lastmode, &checkstate);
-		}	/* if */
 		if (rc != GALLOC_OK) rc_stat = rc;
 	skip:
-
 		rc = ggiGAAppend(current, &reslist_tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
 
 		current = current->next;
 	}	/* while */
 
-	{
-	char *str;
-
-	ggiGAanprintf(vis, reslist_tmp, 8092, NULL, &str);
-	printf("%s:%s:%i: reslist_tmp\n%s\n", DEBUG_INFO, str);
-	free(str);
-	}
+	/* Make sure the list had a GA_RT_FRAME in it. */
+	lastmode = ggiGAFindLastMode(reqlist_tmp, NULL);
+	if (lastmode == NULL) rc_stat = GALLOC_EFAILED;
 
 	/* Call to allow target to clean up *checkstate.  It 
-	   also has an opportunity to fail the mode for any
-	   reason not related to an individual resource. */
+	 * also has an opportunity to fail the reqlist for any
+	 * reason not related to an individual resource.
+	 */
 	rc = check(vis, NULL, NULL, NULL, &checkstate);
 	if (rc != GALLOC_OK) rc_stat = rc;
 	/* Make sure target didn't leak */
@@ -239,35 +195,19 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 	LIB_ASSERT(rc == GALLOC_OK);
 
-
-#if 0
-	/* We assume, that the user has already called
-	 * ggiGAGet() before. But note: reqlist_tmp may have
-	 * more list-members than the internal list.
-	 * So we check, if the first list-member of the internal
-	 * list are equally to the reqlist_tmp -ones.
+	/* We are only concerned with the last GA_RT_FRAME resource. 
+	 * Since we know that this reqlist passed CheckMode, we 
+	 * know that all the resources have succeeded, so then 
+	 * ggiGAFindLastMode must find the last mode in the list. 
 	 */
-	rc = ggiGACompareList(reqlist_tmp,
-			      LIBGGI_GALLOCEXT(vis)->current_reslist);
-	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) {
-		/* wrong order of elements in reqlist_tmp
-		 * or incomplete
-		 */
-
-		printf("%s:%s:%i: ggiGACompareList() failed!\n",
-			DEBUG_INFO);
-
-		return GALLOC_ESPECIFY;
-	}	/* if */
-#endif
-
-	/* We are only concerned with the last GA_RT_FRAME resource. */
 	lastmode = ggiGAFindLastMode(reqlist_tmp, NULL);
 	LIB_ASSERT(lastmode != NULL);
 
 	/* Give the target a first whack at/sneak preview of lastmode.
-	 * Also, this is usually where *setstate gets malloced.
+	 * Also, this is usually where *setstate gets malloced, and the
+	 * target is welcome to look ahead in the list to see any NORESET
+	 * resources and factor them into the setstate, because those 
+	 * will NOT be sent to the callback.
 	 */
 	rc = set(vis, lastmode, NULL, lastmode, &setstate);
 	if (rc != GALLOC_OK) {
@@ -280,44 +220,30 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 		/* Has this resource already been activated? */
 		if (current->res_state & GA_STATE_NORESET) goto cont;
 
-		if (ggiGAIsCAP(current)) goto cont;
-
-		/* Resource caps should have been flagged as active
-		 * and discarded above.
-		 */
-		LIB_ASSERT(!ggiGAIsCAP(current));
-
 		/* GA_RT_FRAMEs will be dealt with last, below. 
-		 * We take care of flagging these as nonresettable,
-		 * but we cannot change the flags on lastmode because
-		 * it still has to be set.
+		 * We take care of flagging them as active here,
+		 * but we don't change the flags on the last one
+		 * in case there is some sort of failure.
 		 */
 		if (current == lastmode) goto cont;
-		if (ggiGAIsCAP(lastmode->next)) {
+		if (current == lastmode->next && ggiGAIsCAP(lastmode->next)) {
 			goto cont;
 		}	/* if */
+		if (ggiGA_TYPE(current) == GA_RT_FRAME) goto setact;
 
-
-		if (ggiGA_TYPE(current) == GA_RT_FRAME) {
-			/* Make below code into ggiGAFlagActive
-			 * (including the CAP stuff.)  Similar code
-			 * fragments appear many times.
-			 */
-			ggiGAFlagActive(current);
-
-			/* we also need to do this to a cap, if there is one */
-			if (!ggiGAIsCAP(current->next)) {
-				goto cont;
-			}	/* if */
-
-			ggiGAFlagActive(current->next);
-			goto cont;
-		}	/* if */
+		/* Sanity check -- CAPs should not get here, because the
+		 * CAP should already have been flagged NORESET.
+		 */
+		LIB_ASSERT(!ggiGAIsCAP(current));
+		if (ggiGAIsCAP(current)) goto setact;
 
 		/* Have we found a new compound? */
 		if (ggiGAIsCompoundHead(current)) {
 			compound = current;
 		}	/* if */
+
+		rc = set(vis, current, compound, lastmode, &setstate);
+		LIB_ASSERT(rc == GALLOC_OK);
 
 #if 0
 		/* Is resource shareable? */
@@ -356,36 +282,7 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 set:
 #endif
-		if (current->res_state & GA_STATE_TAG_MASK) {
-			ggiGA_resource_handle lasttag, tcomp;
 
-			/* This resource has been tagged in order to
-			 * renegotiate a previous one of same subtype.  We
-			 * only need to set the last one of these, but we
-			 * need to "activate" them all so they don't get
-			 * re-checked.
-			 */
-			lasttag = ggiGAFindLastTag(reqlist_tmp, current);
-			LIB_ASSERT(lasttag != NULL);
-			if (current != lasttag) {
-				/* Get the cap, too, if there is one. */
-				if (!ggiGAIsCAP(current->next)) {
-					goto cont;
-				}	/* if */
-
-				goto cont;
-			}	/* if */
-
-			/* This is the one we need to set. */
-			tcomp = ggiGAFindCompoundByTag(reqlist_tmp,current);
-			LIB_ASSERT(tcomp != NULL);
-			rc = set(vis, current, tcomp, lastmode, &setstate);
-
-			LIB_ASSERT(rc == GALLOC_OK);
-		} else {
-			rc = set(vis, current, compound, lastmode, &setstate);
-			LIB_ASSERT(rc == GALLOC_OK);
-		}	/* if */
 
 		if (rc != GALLOC_OK) {
 			/* This should never happen. */
@@ -393,9 +290,13 @@ set:
 			continue;
 		}	/* if */
 
-cont:
+setact:
 		ggiGAFlagActive(current);
+		if (ggiGAIsCAP(current->next)) {
+			ggiGAFlagActive(current->next);
+		}	/* if */
 
+cont:
 		/* tack this onto the future internal resource-list */
 		rc = ggiGAAppend(current, &reslist_tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
@@ -415,9 +316,7 @@ cont:
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	ggiGAFlagActive(lastmode);
-
 	if (ggiGAIsCAP(lastmode->next)) ggiGAFlagActive(lastmode->next);
-
 
 	rc = ggiGAEmptyList(&reqlist_tmp);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -452,10 +351,11 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 {
 	ggiGA_resource_list reslist = NULL;
 	ggiGA_resource_list reqlist = NULL;
-	ggiGA_resource_handle reqcurrent = NULL, reqlast = NULL;
-	ggiGA_resource_handle rescurrent = NULL, reslast = NULL;
+	ggiGA_resource_handle res = NULL;
 	ggiGA_resource_handle req = NULL;
 	int rc = GALLOC_OK;
+
+	printf("%s:%s:%i: check-point A\n", DEBUG_INFO);
 
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
@@ -469,64 +369,24 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	GALLOCDPRINT("reslist = %p\n", reslist);
 
+	printf("%s:%s:%i: check-point B\n", DEBUG_INFO);
+
 	rc = ggiGAIsPresent(reqlist, req);
 	if (rc != GALLOC_OK) {
 		/* not in this list! */
-		return GALLOC_EUNAVAILABLE;
+		rc = GALLOC_EUNAVAILABLE;
+		goto cleanup;
 	}	/* if */
 
-	reqcurrent = reqlist;
-	rescurrent = reslist;
-	reslast = reqlast = NULL;
-	while (reqcurrent != NULL) {
+	res = ggiGAHandle(reslist, reqlist, req);
 
-		if (rescurrent == NULL) {
-			/* That happens, when releasing a
-			 * failed resource...
-			 */
-			rc = GALLOC_EFAILED;
-			goto cleanup;
-		}	/* if */
+	printf("%s:%s:%i: check-point C\n", DEBUG_INFO);
 
-		if (reqcurrent == req) break;
-
-		reqlast = reqcurrent;
-		reslast = rescurrent;
-		reqcurrent = reqcurrent->next;
-		rescurrent = rescurrent->next;
-
-	}	/* while */
-
-	/* When this fails, then there is a bug in ggiGAIsPresent() */
-	LIB_ASSERT(reqcurrent != NULL);
-	LIB_ASSERT(reqcurrent == req);
-
-
-	/* All GA_RT_FRAMES are kept, since in order to
-	 * change the mode you need to set() anyway.
-	 */
-	if (ggiGA_TYPE(rescurrent) == GA_RT_FRAME) goto cleanup;
-
-	/* Caps cannot be freed separately; free the one above instead. */
-	if (ggiGAIsCAP(rescurrent)) goto cleanup;
-
-
-	printf("%s:%s:%i: Check-Point A\n", DEBUG_INFO);
-
-	/* Decrease usage-counter */
-	rescurrent->res_count--;
-	if (rescurrent->res_count < 0) {
-		/* Never allocated...?? */
-		rescurrent->res_count = 0;
+	/* We have option of doing more thorough sanity checking here. */
+	if (res == NULL) {
+		rc = GALLOC_EFAILED;
+		goto cleanup;
 	}	/* if */
-
-	/* Don't release if something is still using this. */
-	if (rescurrent->res_count) {
-		rc = GALLOC_OK;
-		goto install;
-	}	/* if */
-
-	printf("%s:%s:%i: Check-Point B\n", DEBUG_INFO);
 
 #if 0
 	/* If shared... */
@@ -543,261 +403,120 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	}	/* if */
 #endif
 
-	printf("%s:%s:%i: Check-Point C\n", DEBUG_INFO);
+	printf("%s:%s:%i: check-point D\n", DEBUG_INFO);
 
-	if (rescurrent->res_state & GA_STATE_TAG_MASK) {
+	/* All GA_RT_FRAMES are kept, since in order to
+	 * change the mode you need to set() anyway.
+	 */
+	if (ggiGA_TYPE(res) == GA_RT_FRAME) goto cleanup;
+
+	printf("%s:%s:%i: check-point E\n", DEBUG_INFO);
+
+	/* Caps cannot be freed separately; user must free the one above. */
+	if (ggiGAIsCAP(res)) goto cleanup;
+
+	printf("%s:%s:%i: check-point F\n", DEBUG_INFO);
+
+	/* If we release a compound head, then we release it together
+	 * with all attached seeaboves (and CAPs).  We release from the
+	 * bottom of the compound upwards.
+	 */
+	if (ggiGAHasAttachedSeeAboves(reslist, res)) {
+		ggiGA_resource_handle resnext = NULL;
+		ggiGA_resource_handle tmp = NULL;
 
 
-		/* This resource has been tagged in order
-		 * to share it with other handles or resources
-		 * of various types.
-		 */ 
+		printf("%s:%s:%i: check-point G1\n", DEBUG_INFO);
 
-		printf("%s:%s:%i: Check-Point D1\n", DEBUG_INFO);
+		LIB_ASSERT(ggiGAIsCompoundHead(res));
 
+		while (resnext != res) {
+			printf("%s:%s:%i: check-point G2\n", DEBUG_INFO);
 
-		/* If we release a compound head, then we release it together
-		 * with all attached seeaboves (and CAPs).
-		 */
-		if (ggiGAHasAttachedSeeAboves(reslist, rescurrent)) {
-			ggiGA_resource_handle resnext = NULL;
-			ggiGA_resource_handle reqnext = NULL;
-			ggiGA_resource_handle restmp = NULL;
-			ggiGA_resource_handle reqtmp = NULL;
-
-
-			/* FIXME: This is a tagged compound resource!
-			 * That means, we have to remove the other tagged
-			 * resources, too.
-			 */
-
-			printf("%s:%s:%i: Check-Point D11\n", DEBUG_INFO);
-
-			LIB_ASSERT(ggiGAIsCompoundHead(rescurrent));
-
-			restmp = rescurrent;
-			reqtmp = ggiGAHandle(
+			resnext = ggiGAFindLastSeeabove(
 					LIBGGI_GALLOCEXT(vis)->current_reslist,
-					reqlist, rescurrent);
+					res);
 
-			/* Now we allow the target to release internal state. */
-			rc = release(vis, rescurrent);
-			LIB_ASSERT(rc == GALLOC_OK);
+			printf("%s:%s:%i: check-point G3\n", DEBUG_INFO);
 
-			/* Remove CAP, if present */
-			if (ggiGAIsCAP(rescurrent->next)) {
-				resnext = restmp->next->next;
-				reqnext = reqtmp->next->next;
-
-				rc = ggiGARemove(&reslist, &restmp->next);
-				LIB_ASSERT(rc == GALLOC_OK);
-				rc = ggiGARemove(&reqlist, &reqtmp->next);
-				LIB_ASSERT(rc == GALLOC_OK);
-
-				restmp = resnext;
-				reqtmp = reqnext;
-			}	/* if */
-
-			restmp = restmp->next;
-			reqtmp = reqtmp->next;
-			while (ggiGAIsSeeabove(restmp)) {
-				resnext = restmp->next;
-				reqnext = reqtmp->next;
-
-				if (ggiGAIsLastTag(reslist, restmp)) {
-					rc = release(vis, restmp);
-					LIB_ASSERT(rc == GALLOC_OK);
-				}	/* if */
-
-				rc = ggiGARemove(&reslist, &restmp);
-				LIB_ASSERT(rc == GALLOC_OK);
-				rc = ggiGARemove(&reqlist, &reqtmp);
-				LIB_ASSERT(rc == GALLOC_OK);
-
-				reqtmp = reqnext;
-				restmp = resnext;
-			}	/* while */
-
-			printf("%s:%s:%i: Check-Point D12\n", DEBUG_INFO);
-
-		} else {
-			printf("%s:%s:%i: Check-Point D2\n", DEBUG_INFO);
-
-			if (ggiGAIsLastTag(reslist, rescurrent)) {
-				printf("%s:%s:%i: Check-Point D3\n", DEBUG_INFO);
-
-				rc = release(vis, rescurrent);
-				LIB_ASSERT(rc == GALLOC_OK);
-			}	/* if */
-		}	/* if */
-
-		list[0] = reqlist;
-		goto install;
-	} else {
-
-
-		printf("%s:%s:%i: Check-Point E\n", DEBUG_INFO);
-
-		/* If we release a compound head, then we release it together
-		 * with all attached seeaboves (and CAPs).
-		 */
-		if (ggiGAHasAttachedSeeAboves(reslist, rescurrent)) {
-			ggiGA_resource_handle resnext = NULL;
-			ggiGA_resource_handle reqnext = NULL;
-			ggiGA_resource_handle restmp = NULL;
-			ggiGA_resource_handle reqtmp = NULL;
-
-
-			LIB_ASSERT(ggiGAIsCompoundHead(rescurrent));
-
-			printf("%s:%s:%i: Check-Point E1\n", DEBUG_INFO);
-
-			restmp = rescurrent;
-			reqtmp = ggiGAHandle(
+			tmp = ggiGAHandle(
 					LIBGGI_GALLOCEXT(vis)->current_reslist,
-					reqlist, rescurrent);
+					reslist, resnext);
 
-			/* Now we allow the target to release internal state. */
-			rc = release(vis, rescurrent);
+			printf("%s:%s:%i: check-point G4\n", DEBUG_INFO);
+
+			rc = release(vis, tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
 
-			printf("%s:%s:%i: Check-Point E2\n", DEBUG_INFO);
+			printf("%s:%s:%i: check-point G5\n", DEBUG_INFO);
 
-			/* Remove CAP, if present */
-			if (ggiGAIsCAP(rescurrent->next)) {
-				resnext = restmp->next->next;
-				reqnext = reqtmp->next->next;
-
-				rc = ggiGARemove(&reslist, &restmp->next);
-				LIB_ASSERT(rc == GALLOC_OK);
-				rc = ggiGARemove(&reqlist, &reqtmp->next);
-				LIB_ASSERT(rc == GALLOC_OK);
-
-				restmp = resnext;
-				reqtmp = reqnext;
-			}	/* if */
-
-			printf("%s:%s:%i: Check-Point E3\n", DEBUG_INFO);
-
-			restmp = restmp->next;
-			reqtmp = reqtmp->next;
-			while (ggiGAIsSeeabove(restmp)) {
-				resnext = restmp->next;
-				reqnext = reqtmp->next;
-
-				if (ggiGAIsLastTag(reslist, restmp)) {
-					rc = release(vis, restmp);
-					LIB_ASSERT(rc == GALLOC_OK);
-				}	/* if */
-
-				rc = ggiGARemove(&reslist, &restmp);
-				LIB_ASSERT(rc == GALLOC_OK);
-				rc = ggiGARemove(&reqlist, &reqtmp);
-				LIB_ASSERT(rc == GALLOC_OK);
-
-				reqtmp = reqnext;
-				restmp = resnext;
-			}	/* while */
-		} else {
-			printf("%s:%s:%i: Check-Point E4\n", DEBUG_INFO);
-
-			rc = release(vis, rescurrent);
+			tmp = ggiGAHandle(reqlist, reslist, resnext);
+			rc = ggiGARemoveWithCAP(&reqlist, &tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
-		}	/* if */
-	}	/* if */
 
-	printf("%s:%s:%i: Check-Point F\n", DEBUG_INFO);
+			printf("%s:%s:%i: check-point G6\n", DEBUG_INFO);
 
-	if (rc != GALLOC_OK) {
-		rc = GALLOC_EFAILED;
-		goto cleanup;
-	}	/* if */
+			tmp = resnext;
+			rc = ggiGARemoveWithCAP(&reslist, &tmp);
+			LIB_ASSERT(rc == GALLOC_OK);
 
-	printf("%s:%s:%i: Check-Point G\n", DEBUG_INFO);
-
-
-	if ((reslast == NULL) || (reqlast == NULL) ) {
-		LIB_ASSERT((reslast == NULL) && (reqlast == NULL));
-
-		printf("%s:%s:%i: Check-Point H1\n", DEBUG_INFO);
-
-		/* This is the list head. */
-		reqlist = reqlist->next;
-		reslist = reslist->next;
-
-		/* Remove cap if present. */
-		if (ggiGAIsCAP(reqlist)) {
-			printf("%s:%s:%i: Check-Point H2\n", DEBUG_INFO);
-
-			LIB_ASSERT(reslist != NULL);
-			LIB_ASSERT(ggiGAIsCAP(reslist));
-			reqlist = reqlist->next;
-			reslist = reslist->next;
-		}	/* if */
-
-		printf("%s:%s:%i: Check-Point H3\n", DEBUG_INFO);
+			printf("%s:%s:%i: check-point G7\n", DEBUG_INFO);
+		}	/* while */
 
 	} else {
-		printf("%s:%s:%i: Check-Point H4\n", DEBUG_INFO);
+		ggiGA_resource_handle tmp;
 
-		if (rescurrent->next == NULL) {
-			LIB_ASSERT(reqcurrent->next == NULL);
+		printf("%s:%s:%i: check-point H1\n", DEBUG_INFO);
 
-			ggiGARemove(&reqlist, &reqcurrent);
-			ggiGARemove(&reslist, &rescurrent);
+		tmp = ggiGAHandle(LIBGGI_GALLOCEXT(vis)->current_reslist,
+				reslist, res);
 
-			goto install;
-		}	/* if */
+		printf("%s:%s:%i: check-point H2\n", DEBUG_INFO);
 
-		printf("%s:%s:%i: Check-Point H5\n", DEBUG_INFO);
+		rc = release(vis, tmp);
+		LIB_ASSERT(rc == GALLOC_OK);
 
-		/* All GA_RT_FRAMES are kept, since in order to
-		 * change the mode you need to set() anyway.
-		 */
-		if (ggiGA_TYPE(rescurrent->next) == GA_RT_FRAME) goto install;
+		printf("%s:%s:%i: check-point H3\n", DEBUG_INFO);
 
-		printf("%s:%s:%i: Check-Point H6\n", DEBUG_INFO);
+		rc = ggiGARemoveWithCAP(&reslist, &res);
+		LIB_ASSERT(rc == GALLOC_OK);
 
-		reqlast->next = reqcurrent->next;
-		reslast->next = rescurrent->next;
+		printf("%s:%s:%i: check-point H4\n", DEBUG_INFO);
 
-		/* Remove cap if present. */
-		if (ggiGAIsCAP(reqlist->next)) {
-			printf("%s:%s:%i: Check-Point H7\n", DEBUG_INFO);
-			LIB_ASSERT(reslast->next != NULL);
-			LIB_ASSERT(ggiGAIsCAP(reslast->next));
-			reqlast->next = reqlast->next->next;
-			reslast->next = reslast->next->next;
-		}	/* if */
+		rc = ggiGARemoveWithCAP(&reqlist, &req);
+		LIB_ASSERT(rc == GALLOC_OK);
 
-		printf("%s:%s:%i: Check-Point H8\n", DEBUG_INFO);
+		printf("%s:%s:%i: check-point H5\n", DEBUG_INFO);
 	}	/* if */
-
-
-	printf("%s:%s:%i: Check-Point I\n", DEBUG_INFO);
-
-	reqcurrent->next = NULL; ggiGAEmptyList(&reqcurrent);
-	rescurrent->next = NULL; ggiGAEmptyList(&rescurrent);
-	list[0] = reqlist;
 
 
  install:
-	printf("%s:%s:%i: Check-Point INSTALL\n", DEBUG_INFO);
+	printf("%s:%s:%i: check-point INSTALL\n", DEBUG_INFO);
+
 	LIB_ASSERT(rc == GALLOC_OK);
+
+	rc = ggiGAEmptyList(&reqlist);
+	LIB_ASSERT(rc == GALLOC_OK);
+
 	rc = ggiGAEmptyList(&(LIBGGI_GALLOCEXT(vis)->current_reslist));
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	rc = ggiGACopyList(reslist,
 			   &(LIBGGI_GALLOCEXT(vis)->current_reslist));
 	LIB_ASSERT(rc == GALLOC_OK);
-	printf("%s:%s:%i: Check-Point INSTALL2\n", DEBUG_INFO);
+
+	list[0] = reslist;
+
+	printf("%s:%s:%i: check-point INSTALL2\n", DEBUG_INFO);
 	return rc;
 
  cleanup:
-	printf("%s:%s:%i: Check-Point CLEANUP\n", DEBUG_INFO);
+	printf("%s:%s:%i: check-point CLEANUP\n", DEBUG_INFO);
+
 	LIB_ASSERT(rc == GALLOC_OK);
 	ggiGAEmptyList(&reslist);
-	printf("%s:%s:%i: Check-Point CLEANUP2\n", DEBUG_INFO);
+
+	printf("%s:%s:%i: check-point CLEANUP2\n", DEBUG_INFO);
 	return rc;
 
 }	/* ggiGARelease_template */

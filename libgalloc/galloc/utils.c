@@ -39,8 +39,6 @@ int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
 
@@ -54,36 +52,47 @@ int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle)
 	return GALLOC_EUNAVAILABLE;
 }	/* ggiGAIsPresent */
 
+
 ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list, 
 				       ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	if (handle == NULL) return NULL;
+
 	current = list;
 	while (current != NULL) {
 		if (current->props == handle->props) break;
 		current = current->next;
 	}	/* while */
 
-	printf("%s:%s:%i: leave\n", DEBUG_INFO);
 	return current;
 }	/* ggiGAPropsHandle */
 
-void ggiGAFreeDetachedHandle(ggiGA_resource_list list, 
+
+int ggiGAFreeDetachedHandle(ggiGA_resource_list list, 
 			     ggiGA_resource_handle *handle) 
 {
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
+	int rc = 0;
 
 	if (ggiGAPropsHandle(list, handle[0]) == NULL) {
-		if (handle[0]->props) free(handle[0]->props);
-		if (handle[0]->priv)  free(handle[0]->priv);
-	}
+		if (handle[0]->props) {
+			free(handle[0]->props);
+			rc |= 1;
+		}	/* if */
+
+		if (handle[0]->priv) {
+			free(handle[0]->priv);
+			rc |= 2;
+		}	/* if */
+	}	/* if */
+
 	free(handle[0]);
 	handle[0] = NULL;
+
+	return rc;
 }	/* ggiGAFreeDetachedHandle */
+
 
 int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 {
@@ -91,26 +100,26 @@ int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	ggiGA_resource_handle current = NULL;
 	int rc;
 
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
-        if (handle == NULL) return GGI_EARGINVAL;
-        if (handle[0] == NULL) return GGI_EARGINVAL;
+	if (handle == NULL) return GGI_EARGINVAL;
+	if (handle[0] == NULL) return GGI_EARGINVAL;
 
 	/* ggiGAIsPresent will check that list != NULL */
 	rc = ggiGAIsPresent(list, handle[0]);
-	if (rc  != GALLOC_OK) return rc;
+	if (rc != GALLOC_OK) return rc;
 
 	current = handle[0];
-	while (current) {
+	while (current != NULL) {
 		if (ggiGAPropsHandle(list, current) == current) {
 			if (current->props) free(current->props);
 			if (current->priv)  free(current->priv);
-		}
+		}	/* if */
+
 		current = current->next;
-	}
+	}	/* while */
 
 	current = handle[0];
-	while (current) {
+	while (current != NULL) {
+
 		next = current->next;
 		free(current);
 		current = next;
@@ -124,18 +133,15 @@ int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 
 int ggiGAEmptyList(ggiGA_resource_list *list)
 {
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	if (list[0] == NULL) return 0; /* Already an empty list */
 	return ggiGATruncateList(list[0], list);
 }	/* ggiGAEmptyList */
+
 
 int ggiGAEmptyFailures(ggiGA_resource_list *list)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle current = NULL;
-
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	if (list == NULL) return GGI_EARGINVAL;
 	if (list[0] == NULL) return GGI_EARGINVAL;
@@ -163,8 +169,6 @@ int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 {
 	ggiGA_resource_handle tmp = NULL;
 
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	if (out == NULL) return GGI_EARGINVAL;
 
 	if (in == out[0]) {
@@ -191,7 +195,6 @@ int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 		memcpy(tmp->props, in->props, sizeof(*(tmp->props)));
 	}	/* if */
 
-	printf("%s:%s:%i: leave successful\n", DEBUG_INFO);
 	return GALLOC_OK;
 
 err2:
@@ -200,7 +203,6 @@ err1:
 	free(tmp);
 	out[0] = NULL;
 err0:
-	printf("%s:%s:%i: leave with error\n", DEBUG_INFO);
 	return GGI_ENOMEM;
 }	/* ggiGACopy */
 
@@ -208,8 +210,6 @@ err0:
 int ggiGACopyNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 {
 	ggiGA_resource_handle tmp = NULL;
-
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	if (out == NULL) return GGI_EARGINVAL;
 
@@ -227,7 +227,6 @@ int ggiGACopyNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 	tmp->props = NULL;
 	tmp->priv  = NULL;
 
-	printf("%s:%s:%i: leave successful\n", DEBUG_INFO);
 	return GALLOC_OK;
 }	/* ggiGACopyNoProps */
 
@@ -236,8 +235,6 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle result;
-
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	if (ggiGAIsPresent(list, handle[0]) != GALLOC_OK)
 		return GGI_EARGINVAL;
@@ -277,8 +274,6 @@ int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
         ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle tmp = NULL;
 
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
         if (list == NULL) return GGI_EARGINVAL;
 
 	LIB_ASSERT(handle != NULL);
@@ -308,8 +303,6 @@ int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
 {
 	ggiGA_resource_handle tmp = NULL;
 
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	if (list == NULL) return GGI_EARGINVAL;
 
 	LIB_ASSERT(handle != NULL);
@@ -338,13 +331,12 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle curr = NULL;
 
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
 
 	/* Obviously, you cannot remove anything from empty list */
 	if (list[0] == NULL) return GALLOC_EUNAVAILABLE;
+
 
 	rc = ggiGAIsPresent(list[0], handle[0]);
 	if (rc != GALLOC_OK) {
@@ -355,13 +347,9 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 	curr = list[0];
 
 	/* Special case so below code will work. */
-	if (handle[0] == list[0]) {	
-	        /* They want to remove the head */
-		if (ggiGAIsCAP(curr->next)) {
-			list[0] = curr->next->next;
-			curr->next->next = NULL;
-			ggiGAFreeDetachedHandle(list[0], &(curr->next));
-		} else list[0] = curr->next;
+	if (handle[0] == list[0]) {
+		/* They want to remove the head */
+		list[0] = curr->next;
 		curr->next = NULL;
 		ggiGAFreeDetachedHandle(list[0], &curr);
 		goto exit;
@@ -369,31 +357,70 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 
 
 	/* We know at this point that the head will stay. */
-	while (curr->next != NULL) {	/* There are at least two left. */
-		if (handle[0] == curr->next) {
-			if (curr->next->next != NULL &&
-			    ggiGAIsCAP(curr->next->next)) {
-				curr->next = handle[0]->next->next;
-				handle[0]->next->next = NULL;
-				ggiGAFreeDetachedHandle(list[0], 
-							&(handle[0]->next));
-			} else curr->next = handle[0]->next;
-			handle[0]->next = NULL;
-			ggiGAFreeDetachedHandle(list[0], handle);
+	while (curr->next != NULL) {
 
-			goto exit;
-		}	/* if */
+		/* There are at least two left. */
+		if (handle[0] == curr->next) goto cont;
 
 		curr = curr->next;
 	}	/* while */
 
-	/* resource wasn't there to remove */
-	return GALLOC_EUNAVAILABLE;
+	goto err0;
+
+ cont:
+	/* Perform bypass operation */
+	curr->next = handle[0]->next;
+
+	/* Make into one member list */
+	handle[0]->next = NULL;
+
+	/* Flushhh. */
+	ggiGAFreeDetachedHandle(list[0], handle);
+
 
  exit:
 	return GALLOC_OK;
 
+ err0:
+	/* resource wasn't there to remove */
+	return GALLOC_EUNAVAILABLE;
 }	/* ggiGARemove */
+
+
+int ggiGARemoveWithCAP(ggiGA_resource_list *list,
+			ggiGA_resource_handle *handle)
+{
+	int rc = GALLOC_OK;
+
+	LIB_ASSERT(list != NULL);
+	LIB_ASSERT(list[0] != NULL);
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle[0] != NULL);
+
+	if (list == NULL) return GGI_EARGINVAL;
+	if (handle == NULL) return GGI_EARGINVAL;
+
+	/* Obviously, you cannot remove anything from empty list */
+	if (list[0] == NULL) return GALLOC_EUNAVAILABLE;
+
+	rc = ggiGAIsPresent(list[0], handle[0]);
+	if (rc != GALLOC_OK) {
+		/* not present in list */
+		rc = GALLOC_EUNAVAILABLE;
+		goto exit;
+	}	/* if */
+
+	if (ggiGAIsCAP(handle[0]->next)) {
+		rc = ggiGARemove(list, &(handle[0]->next));
+		LIB_ASSERT(rc == GALLOC_OK);
+	}	/* if */
+
+	rc = ggiGARemove(list, handle);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+exit:
+	return rc;
+}	/* ggiGARemoveWithCAP */
 
 
 int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
@@ -402,8 +429,6 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 
 	ggiGA_resource_handle res = NULL;
 	ggiGA_resource_handle tail = NULL;
-
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	if (out == NULL) return GGI_EARGINVAL;
 
@@ -439,6 +464,7 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 		LIB_ASSERT(tmp1 != NULL);
 		if (tmp1 != res) {
 			ggiGA_resource_handle tmp2;
+
 			tmp2 = ggiGAHandle(out[0], in, tmp1);
 			LIB_ASSERT(tmp2 != NULL);
 			rc = ggiGACopyNoProps(res, &(tail->next));
@@ -460,14 +486,12 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 	}	/* while */
 
  exit:
-	printf("%s:%s:%i: leave successful\n", DEBUG_INFO);
 	return GALLOC_OK;
 
  err2:
 	ggiGAEmptyList(out);
 
  err1:
-	printf("%s:%s:%i: leave with error\n", DEBUG_INFO);
 	return GGI_ENOMEM;
 }	/* ggiGACopyList */
 
@@ -475,8 +499,6 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis)
 {
 	ggiGA_resource_handle tmp;
-
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	if (tothis == NULL) return GGI_EARGINVAL;
 
@@ -494,26 +516,30 @@ int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis)
 
 
 ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
-					    ggiGA_resource_handle handle) 
+					    ggiGA_resource_handle handle)
 {
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	if (handle == NULL) return NULL;
 	if (ggiGAIsCAP(handle)) return NULL;
 
 	while (1) {
 		/* ggiGAIsCAP also checks for the NULL case */
 		if (ggiGAIsCAP(handle->next)) {
+
 			/* ggiGAIsSeeabove also checks for the NULL case. */
-			if (!ggiGAIsSeeabove(handle->next->next)) 
+			if (!ggiGAIsSeeabove(handle->next->next)) {
 				return handle;
+			}	/* if */
 			handle = handle->next->next;
+
 		} else {
 			/* ggiGAIsSeeabove also checks for the NULL case. */
-			if (!ggiGAIsSeeabove(handle->next)) return handle;
+			if (!ggiGAIsSeeabove(handle->next)) {
+				return handle;
+			}	/* if */
+
 			handle = handle->next;
-		}
-	}
+		}	/* if */
+	}	/* while */
 
 	/* Yes, we do not use the "list" parameter, we know. */
 
@@ -530,8 +556,6 @@ ggiGA_resource_handle ggiGAFindLastMode(ggiGA_resource_list reslist,
 {
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle result = NULL;
-
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	LIB_ASSERT(reslist != NULL);
 
@@ -559,25 +583,35 @@ finish:
 
 /* Check that the values in a GA_RT_FRAME resource are not ridiculous,
    including comparing to those in its resource cap if present. */
-int ggiGAModeCapSanity(ggiGA_resource_handle r)
+int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 {
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
+	LIB_ASSERT(handle != NULL);
 
-	LIB_ASSERT (r->priv != NULL);
-	if (r->priv == NULL) return GALLOC_ESPECIFY;
+	LIB_ASSERT (handle->priv != NULL);
+	if (handle->priv == NULL) {
+		return GALLOC_ESPECIFY;
+	}	/* if */
 
 	/* Do we have a cap? */
-	if ((r->next == NULL) || !(r->res_state & GA_STATE_CAP))
-		return GALLOC_OK; /* Nope. */
+	if (!ggiGAIsCAP(handle->next)) {
+		/* Nope. */
+		return GALLOC_OK;
+	}	/* if */
 
-	LIB_ASSERT (ggiGAIsMotor(r->next));
-	if (!ggiGAIsMotor(r->next)) return GALLOC_EUNAVAILABLE;
-	LIB_ASSERT (r->next->props != NULL);
-	if (r->next->props == NULL) return GALLOC_ESPECIFY;
+	LIB_ASSERT (ggiGAIsMotor(handle->next));
+	if (!ggiGAIsMotor(handle->next)) {
+		return GALLOC_EUNAVAILABLE;
+	}	/* if */
+
+	LIB_ASSERT (handle->next->props != NULL);
+	if (handle->next->props == NULL) {
+		return GALLOC_ESPECIFY;
+	}	/* if */
+
 	{
 		struct ggiGA_mode *res, *cap;
-		res = (struct ggiGA_mode *)(r->priv);
-		cap = (struct ggiGA_mode *)(r->next->priv);
+		res = (struct ggiGA_mode *)(handle->priv);
+		cap = (struct ggiGA_mode *)(handle->next->priv);
 		GA_CAPCMP_ASSERT(mode.visible.x, >=);
 		GA_CAPCMP_ASSERT(mode.visible.y, >=);
 		GA_CAPCMP_ASSERT(mode.virt.x, >=);
@@ -587,7 +621,6 @@ int ggiGAModeCapSanity(ggiGA_resource_handle r)
 	}	/* if */
 
 	return GALLOC_OK;
-
 }	/* ggiGAModeCapSanity */
 
 
@@ -596,8 +629,6 @@ int ggiGAModeCapSanity(ggiGA_resource_handle r)
 int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 {
 	ggiGA_resource_handle cap = NULL;
-
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	/* If this was called on a tank, then we presume this is a
 	 * motor-only resource, and the caller will want to return
@@ -610,8 +641,10 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 	/* More to check here?  Feilds that cannot be GGI_AUTO? */
 
 	/* Now, do we have a cap? */
-	if ((res->next == NULL) || !(res->res_state & GA_STATE_CAP))
-		return GALLOC_OK; /* Nope. */
+	if (!ggiGAIsCAP(res->next)) {
+		/* Nope. */
+		return GALLOC_OK;
+	}	/* if */
 
 	cap = res->next;
 	LIB_ASSERT (ggiGAIsMotor(cap));
@@ -645,21 +678,20 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 
 
 /* Check that the values in a tank resource are not ridiculous,
-   including comparing to those in its resource cap if present. */
+ * including comparing to those in its resource cap if present.
+ */
 int ggiGATankCapSanity(ggiGA_resource_handle res)
 {
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	/* TODO */
 	return GALLOC_OK;
 }	/* ggiGATankCapSanity */
 
+
 /* Check that the values in a carb resource are not ridiculous,
-   including comparing to those in its resource cap if present. */
+ * including comparing to those in its resource cap if present.
+ */
 int ggiGACarbCapSanity(ggiGA_resource_handle res)
 {
-	printf("%s:%s:%i: entered\n", DEBUG_INFO);
-
 	/* TODO */
 	return GALLOC_OK;
 }	/* ggiGACarbCapSanity */
@@ -706,11 +738,9 @@ int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2)
 
 	if (rc != GALLOC_OK) goto fail;
 
-	printf("%s:%s:%i: success!\n", DEBUG_INFO);
 	return GALLOC_OK;
 
 fail:
-	printf("%s:%s:%i: failed!\n", DEBUG_INFO);
 	return GALLOC_EFAILED;
 }	/* ggiGACompare */
 

@@ -64,19 +64,29 @@ int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
  */
 int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
 
+
 /* Removes (and frees) the resource pointed to by "handle" out of the 
- * resource-list pointed to by "*list", including the cap, if present.
- * "list" is passed by reference, as this may change the pointer to the
+ * resource-list pointed to by "*list". if present, "list" is passed by
+ * reference, as this may change the pointer to the
  * list (e.g. to NULL to indicate that the list is now empty.)
  */
 int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
+
+
+/* Removes (and frees) the resource pointed to by "handle" out of the 
+ * resource-list pointed to by "*list", INCLUDING the cap, if present.
+ * "list" is passed by reference, as this may change the pointer to the
+ * list (e.g. to NULL to indicate that the list is now empty.)
+ */
+int ggiGARemoveWithCAP(ggiGA_resource_list *list,
+			ggiGA_resource_handle *handle);
 
 /* Frees a handle, setting the handle to NULL when done, but takes
  * care not to free any mutual props.  The handle should of course 
  * NOT be present in the list at the time.
  */
-void ggiGAFreeDetachedHandle(ggiGA_resource_list list, 
-                             ggiGA_resource_handle *handle);
+int ggiGAFreeDetachedHandle(ggiGA_resource_list list, 
+			    ggiGA_resource_handle *handle);
 
 
 /* Create a copy of a linked list of resource structures and any associated
