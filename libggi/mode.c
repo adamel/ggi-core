@@ -76,8 +76,8 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	int retval;
 	ggi_mode oldmode;
 
-	LIBGGI_APPASSERT(vis != NULL, "ggiSetMode: vis != NULL");
-	LIBGGI_APPASSERT(tm != NULL,  "ggiSetMode: tm != NULL");
+	LIBGGI_APPASSERT(vis != NULL, "ggiSetMode: vis == NULL");
+	LIBGGI_APPASSERT(tm != NULL,  "ggiSetMode: tm == NULL");
 
 #ifdef DEBUG
 	if ((_ggiDebugState & GGIDEBUG_CORE)
@@ -136,8 +136,8 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 
 int ggiCheckMode(ggi_visual *vis,ggi_mode *tm)
 {
-	LIBGGI_APPASSERT(vis != NULL, "ggiCheckMode: vis != NULL");
-	LIBGGI_APPASSERT(tm != NULL,  "ggiCheckMode: tm != NULL");
+	LIBGGI_APPASSERT(vis != NULL, "ggiCheckMode: vis == NULL");
+	LIBGGI_APPASSERT(tm != NULL,  "ggiCheckMode: tm == NULL");
 
 	DPRINT_CORE("ggiCheckMode(%p, %p) called\n", vis, tm);
 
@@ -198,7 +198,8 @@ int ggiCheckTextMode(ggi_visual *vis,int cols,int rows,
 	ggi_mode tim;
         
 	DPRINT_CORE("ggiCheckTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x, %p) called\n",
-		    cols, rows, vcols, vrows, fontsizex, fontsizey, mode, md);
+		    vis, cols, rows, vcols, vrows, fontsizex, fontsizey,
+		    mode, md);
 	
 	tim.frames    = GGI_AUTO;
 	tim.visible.x = cols;
@@ -248,7 +249,7 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 	ggi_mode tim;
 	
 	DPRINT_CORE("ggiCheckGraphMode(%p, %d, %d, %d, %d, 0x%x, %p) called\n",
-		    xsize, ysize, xvirtual, yvirtual, type, md);
+		    visual, xsize, ysize, xvirtual, yvirtual, type, md);
 	
 	tim.frames    = GGI_AUTO;
 	tim.visible.x = xsize;
