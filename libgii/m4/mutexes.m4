@@ -82,4 +82,6 @@ if test "$mutextype" = "builtin" -a "$ac_cv_header_pthread_h" = "yes"; then
 	fi
 fi
 
+AC_SUBST(THREADLIB)
+
 ])
