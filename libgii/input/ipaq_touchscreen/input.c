@@ -179,10 +179,10 @@ static int GII_touchscreen_send_event(gii_input *inp, gii_event *ev) {
     if ((ev->any.target != inp->origin) &&
 	(ev->any.target != GII_EV_TARGET_ALL))
 	/* not for us */
-	return -1;
+	return GGI_EEVNOTARGET;
     
     if (ev->any.type != evCommand)
-	return -1;
+	return GGI_EEVUNKNOWN;
 
     if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
 	GII_touchscreen_send_devinfo(inp);
@@ -207,7 +207,7 @@ static int GII_touchscreen_send_event(gii_input *inp, gii_event *ev) {
     
     GIIDPRINT_MISC("ipaq_touchscreen: event sent.\n");
 
-    return -1; /* unknown command */
+    return GGI_EEVUNKNOWN; /* unknown command */
 }
 
 /* ---------------------------------------------------------------------- */
