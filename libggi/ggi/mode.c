@@ -26,14 +26,13 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/internal/internal.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-
-#include "config.h"
-#include <ggi/internal/internal.h>
-
 
 /* Static variables */
 static ggi_mode _ggiDefaultMode =
