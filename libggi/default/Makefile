@@ -33,7 +33,7 @@ else
 SUBDIRS +=
 endif
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 
 install::
 ifeq ($(OS),IRIX)

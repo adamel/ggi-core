@@ -22,4 +22,4 @@ SOURCES= visual.c box.c fillscreen.c gtext.c vline.c hline.c \
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

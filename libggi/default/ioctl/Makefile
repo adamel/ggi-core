@@ -21,4 +21,4 @@ SOURCES= visual.c line.c box.c copybox.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

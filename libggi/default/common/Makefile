@@ -19,6 +19,6 @@
 
 SOURCES= visual.c
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 
 all:: $(SHLIBOBJECTS)

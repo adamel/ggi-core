@@ -21,4 +21,4 @@ SOURCES= fillscreen.c hline.c pixel.c vline.c copybox.c color.c visual.c db.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
