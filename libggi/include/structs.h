@@ -18,12 +18,7 @@
 #define GGI_VERSION_REV(vers)		  (((unsigned int)vers)>>16)
 #define GGI_VERSION_FUNCS(vers)	  ((vers) & 0xFFFF)
 
-/* Increment the version number every time you add 
- * new features.
- */
-#define GGI_GC_FLAG_DIRTY	0x0001	
-
-#define GGI_GCCHANGED_FG	1
+#define GGI_GCCHANGED_FG	(1<<0)
 #define GGI_GCCHANGED_BG	(1<<1)
 #define GGI_GCCHANGED_CLIP	(1<<2)
 
@@ -82,6 +77,9 @@ typedef struct {
 	void *private;
 } ggi_extlist;
 
+/* Increment the version number every time you add 
+ * new features.
+ */
 #define GGI_VERSION_VISUAL	GGI_VERSION_MK(20)
 typedef struct ggi_visual {
 	ggi_uint version;		
