@@ -172,7 +172,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	}
 
 	if(tilehook->use_db) {
-		if(!_ggiAddDL(vis, "helper-mansync", (char*) tilehook->opmansync, NULL, 0)) {
+		if(!_ggiAddDL(vis, "helper-mansync", NULL, tilehook->opmansync, 0)) {
 			fprintf(stderr, "display-tile: Cannot load required helper-mansync! (for DB mode)\n");
 			return GGI_DL_ERROR;
 		}
