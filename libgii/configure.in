@@ -566,6 +566,19 @@ CGDirectDisplayID id;
 fi
 
 
+if test "x$build_kii_input" != "xno" ; then
+  AC_TRY_COMPILE([
+#include "kgi/config.h"
+#include <kgi/system.h>
+#include <kii/kii.h>
+  ],[
+__kgi_u64_t i;
+  ],build_kii_input=yes,build_kii_input=no
+  )
+fi
+
+
+
 dnl ========================================================================
 dnl Check for inputlibs
 
@@ -755,16 +768,6 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build kii inputlib)
-if test "x$build_kii_input" != "xno" ; then
-  AC_TRY_COMPILE([
-#include "kgi/config.h"
-#include <kgi/system.h>
-#include <kii/kii.h>
-  ],[
-__kgi_u64_t i;
-  ],build_kii_input=yes,build_kii_input=no
-  )
-fi
 if test "x$build_kii_input" != "xno" ; then
   INPUTSUBDIRS="$INPUTSUBDIRS kii"
   AC_MSG_RESULT(yes)
