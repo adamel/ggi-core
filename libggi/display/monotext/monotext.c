@@ -2,7 +2,7 @@
  *	MonoText  :  graphics emulation on text modes
  * ------------------------------------------------------------------------
  *
- * 	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
+ * 	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -446,7 +446,7 @@ int monotextOpen(ggi_visual *vis)
 
 	ggi_coord child_size;
 
-	mt->size     = LIBGGI_MODE(vis)->visible;
+	mt->size = LIBGGI_MODE(vis)->visible;
 
 	DPRINT("display-monotext: Open (size=%dx%d accuracy=%dx%d "
 		"squish=%dx%d)\n", mt->size.x, mt->size.y,
@@ -464,8 +464,9 @@ int monotextOpen(ggi_visual *vis)
 
 	/* set the parent mode */
 
-	if (ggiSetGraphMode(mt->parent, child_size.x, child_size.y, 
-		child_size.x, child_size.y, mt->parent_gt) < 0) {
+	if (ggiSetTextMode(mt->parent, child_size.x, child_size.y, 
+		child_size.x, child_size.y, GGI_AUTO, GGI_AUTO,
+		mt->parent_gt) < 0) {
 
 		DPRINT("Couldn't set child graphic mode.\n");
 		return -1;

@@ -2,7 +2,7 @@
  *	MonoText  :  graphics emulation on text modes
  * ------------------------------------------------------------------------
  *
- * 	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
+ * 	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
