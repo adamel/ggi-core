@@ -3,8 +3,9 @@
 
    Display-Xlib initialization.
 
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan		[jmcc@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,17 +28,23 @@
 */
 
 #include <stdlib.h>
+#include <ctype.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xlib.h>
 
-#define NUM_OPTS 2
-
-static gg_option x_options[NUM_OPTS] =
+static gg_option options[] =
 {
 	{ "inroot", "no" },
-	{ "inwin",  "no" }
+	{ "inwin",  "no" },
+	{ "noinput", "no" }
 };
+
+#define OPT_INROOT	0
+#define OPT_INWIN	1
+#define OPT_NOINPUT	2
+
+#define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
 
 
 static inline Cursor make_cursor(Display *disp)
@@ -69,8 +76,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	void *lock;
 
 	if (args) {
-		args = ggParseOptions((char *)args, x_options,
-				      NUM_OPTS);
+		args = ggParseOptions((char *)args, options,
+				      NUM_OPTIONS);
 		if (args == NULL) {
 			fprintf(stderr, "display-xlib: error in arguments.\n");
 			return GGI_DL_ERROR;
@@ -115,13 +122,14 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		priv->xwin.defsize.y = h;
 	}
 
-	if (x_options[0].result[0] != 'n') {
+	if (options[OPT_INROOT].result[0] != 'n') {
 		priv->xwin.wintype = GGIX_ROOT;
 		GGIDPRINT_MISC("Xlib: using root window\n");
-	} else if (x_options[1].result[0] != 'n') {
+	} else if (options[OPT_INWIN].result[0] != 'n') {
 		priv->xwin.wintype = GGIX_WIN;
-		priv->xwin.window = strtol(x_options[1].result, NULL, 0);
-		GGIDPRINT_MISC("Xlib: using window id 0x%x\n", priv->xwin.window);
+		priv->xwin.window = strtol(options[OPT_INWIN].result, NULL, 0);
+		GGIDPRINT_MISC("Xlib: using window id 0x%x\n",
+			       priv->xwin.window);
 	} else {
 		priv->xwin.wintype = GGIX_NORMAL;
 	}
@@ -151,7 +159,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdisplay->getapi =GGI_Xlib_getapi;
 	vis->opdisplay->setflags=GGI_Xlib_setflags;
 
-	{
+	if (tolower((int)options[OPT_NOINPUT].result[0]) == 'n') {
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
@@ -170,7 +178,9 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		priv->xwin.x.inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
-        }
+        } else {
+		priv->xwin.x.inp = NULL;
+	}
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
