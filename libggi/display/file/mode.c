@@ -42,6 +42,9 @@
 #include "../common/ggi-auto.inc"
 #include "../common/gt-auto.inc"
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
 
 #define write_byte    _ggi_file_write_byte
 #define write_word    _ggi_file_write_word
@@ -154,7 +157,7 @@ static int _ggi_rawstuff(ggi_visual *vis)
 
 	GGIDPRINT("display-file: File mmap'd at 0x%x.\n", ff->file_mmap);
 
-	if (ff->file_mmap == (uint8 *) -1) {
+	if (ff->file_mmap == MAP_FAILED) {
 		perror("display-file: mmap failed");
 		close(LIBGGI_FD(vis));
 		return -1;

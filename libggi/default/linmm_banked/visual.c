@@ -36,6 +36,10 @@
 #include <ggi/internal/ggi-dl.h>
 #include <kgi/kgi_commands.h>
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
+
 #define BANKFB __localafb
 #define BANKFB_LEN __localafb_len
 
@@ -86,7 +90,7 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 4);
-  if ((long)(__localafb) == -1) { __localafb = (uint8 *)NULL; }; 
+  if ((long)(__localafb) == MAP_FAILED) { __localafb = (uint8 *)NULL; }; 
 
 
   __localdfb=(uint8 *)mmap(NULL,
@@ -97,7 +101,7 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 8);
-  if ((long)(__localdfb) == -1) { __localdfb = (uint8 *)NULL; }; 
+  if ((long)(__localdfb) == MAP_FAILED) { __localdfb = (uint8 *)NULL; }; 
   
   
   __localrfb=(uint8 *)mmap(NULL,
@@ -108,7 +112,7 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 16);
-  if ((long)(__localrfb) == -1) { __localrfb = (uint8 *)NULL; }; 
+  if ((long)(__localrfb) == MAP_FAILED) { __localrfb = (uint8 *)NULL; }; 
   
   
   __localwfb=(uint8 *)mmap(NULL,
@@ -119,7 +123,7 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 32);
-  if ((long)(__localwfb) == -1) { __localwfb = (uint8 *)NULL; }; 
+  if ((long)(__localwfb) == MAP_FAILED) { __localwfb = (uint8 *)NULL; }; 
   
 
   /* Now attempt make-do with whatever the graphics hardware provided. */

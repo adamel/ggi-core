@@ -38,6 +38,10 @@
 #include "regs.h"
 #include "mmio.h"
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
+
 
 struct m2164w_priv {
 	int	oldgcversion;

@@ -36,6 +36,11 @@
 
 #include "ioctllib.h"
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
+
+
 struct ggi_visual_opdraw fallback_opdraw;
 
 int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
@@ -47,8 +52,8 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 	mygc=(ggi_gc *)mmap(NULL,/*PAGE_SIZE*/4096,PROT_READ|PROT_WRITE,
 			MAP_SHARED,LIBGGI_FD(visual),MMAP_TYPE_GC);
 
- 	if (mygc==(void *)-1) mygc=NULL;
-	else LIBGGI_GC(visual)=mygc;
+ 	if (mygc == MAP_FAILED) mygc = NULL;
+	else LIBGGI_GC(visual) = mygc;
 	GGIDPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
 #endif
 	/* This is only an "override library". It will try to override

@@ -308,6 +308,10 @@ Bool _ggi_XF86DGAFillRectangle(Display* dpy, int screen, Drawable d, GC gc,
 # endif
 #endif
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
+
 #if defined(SVR4) && !defined(sun) && !defined(SCO325)
 #define DEV_MEM "/dev/pmem"
 #else
@@ -406,7 +410,7 @@ int _ggi_XF86DGAGetVideo(Display *dis, int screen, char **addr,
    /* This requires linux-0.99.pl10 or above */
    *addr = (void *)mmap(NULL, *bank, PROT_READ,
                         MAP_FILE | MAP_SHARED, memory_fd, (off_t)offset);
-   if (*addr == (char *) -1) {
+   if (*addr == MAP_FAILED) {
         fprintf(stderr, "_ggi_XF86DGAGetVideo: failed to mmap %s (%s)\n",
                            devname, strerror(errno));
 #endif /* !Lynx */

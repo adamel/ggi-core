@@ -41,10 +41,15 @@
 #include "../common/ggi-auto.inc"
 #include "../common/gt-auto.inc"
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
+
 #define FB_KLUDGE_FONTX  8
 #define FB_KLUDGE_FONTY  16
 #define FB_KLUDGE_TEXTMODE  13
 #define TIMINGFILE "/etc/fb.modes"
+
 
 static void _GGI_free_dbs(ggi_visual *vis) 
 {

@@ -3,6 +3,10 @@
 	* configure.in:
 	Check for aalib.h in addition to libaa.
 
+	* default/fbdev/mga/2164w/m2164w.h, default/ioctl/visual.c, default/kgi/genkgi.h, default/kgi/visual.c, default/linmm_banked/visual.c, display/fbdev/mode.c, display/file/fileio.c, display/file/mode.c, display/kgi/mode.c, display/kgi/visual.c, display/suidkgi/suidbridge.c, display/tele/mode.c, display/tele/visual.c, display/xf86dga/XF86DGA.c:
+	Use MAP_FAILED instead of -1 when checking mmap() returncode.
+	Define MAP_FAILED to -1 if not defined.
+
 1999-04-08 Andreas Beck [becka@ggi-project.org]
 
 	* display/fbdev/mode.c:

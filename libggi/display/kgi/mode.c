@@ -36,6 +36,11 @@
 
 #include <kgi/ioctl.h>
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
+
+
 int GGIkgicommand(ggi_visual *vis,int cmd,void *args)
 {
 	return ioctl(LIBGGI_FD(vis),cmd,args);
@@ -97,7 +102,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
 	GGIDPRINT("Linear FB=%p\n",LIBGGI_FB_LINEAR(vis));
-	if (LIBGGI_FB_LINEAR(vis) == (void *)(-1)) {
+	if (LIBGGI_FB_LINEAR(vis) == MAP_FAILED) {
 		LIBGGI_FB_LINEAR(vis)=NULL;
 		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}

@@ -45,7 +45,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 					       PROT_READ|PROT_WRITE,
 					       MAP_SHARED, priv->fd,
 					       MMAP_TYPE_GC))
-	    == (void *)-1) {
+	    == MAP_FAILED) {
 		/* Can't mmap() GC - assume we are not on a KGI driver */
 		free(priv);
 		return GGI_DL_ERROR;

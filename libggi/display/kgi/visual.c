@@ -28,7 +28,6 @@
 
 #include <unistd.h>
 #include <fcntl.h>
-#include <sys/mman.h>
 #include <signal.h>
 
 #include <kgi/kgi_commands.h>

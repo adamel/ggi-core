@@ -33,6 +33,9 @@
 #include <ggi/display/fbdev.h>
 #include <kgi/kgi.h>
 
+#ifndef MAP_FAILED
+#define MAP_FAILED ((void*)-1)
+#endif
 
 struct genkgi_priv {
 	int     fd;
