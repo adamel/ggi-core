@@ -80,6 +80,7 @@ Bool _ggi_XF86DGAQueryExtension(Display *dpy, int *event_basep,
 				int *error_basep);
 Bool _ggi_XF86DGAQueryVersion(Display* dpy, int* majorVersion,
 			      int* minorVersion);
+Bool _ggi_XF86VidModeSetClientVersion(Display *dpy);
 Bool _ggi_XF86DGASetViewPort(Display* dpy, int screen, int x, int y);
 Bool _ggi_XF86DGAInstallColormap(Display* dpy, int screen, Colormap cmap);
 Bool _ggi_XF86DGAQueryDirectVideo(Display *dpy, int screen, int *flags);
