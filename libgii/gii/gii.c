@@ -392,13 +392,14 @@ int _giiSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
 {
 	gii_cmddata_getvalinfo *VI = NULL;
 	gii_event ev;
+	size_t size;
 
 	GIIDPRINT_EVENTS("_giiSendValEvent(%p, %p, %i, %i) called\n",
 			inp, VI, val, maxval);
 
 	if (val >= maxval) return -1;
 
-	int size = sizeof(gii_cmd_nodata_event) +
+	size = sizeof(gii_cmd_nodata_event) +
 			sizeof(gii_cmddata_getvalinfo);
 
 	_giiEventBlank(&ev, size);
