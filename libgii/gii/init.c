@@ -26,17 +26,18 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
+
+#include "plat.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 #include <stdarg.h>
 
-#include "config.h"
-#include <ggi/internal/gii.h>
-#include <ggi/internal/gii_debug.h>
-
-#include "plat.h"
 
 
 /* Exported variables */
