@@ -47,7 +47,7 @@ int _ggi_file_create_file(ggi_visual *vis, char *filename)
 
 	if (LIBGGI_FD(vis) < 0) {
 		perror("display-file: Unable to create file");
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	priv->buf_len = 0;
