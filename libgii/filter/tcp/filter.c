@@ -77,7 +77,11 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 	}
 
 	cnt = write(priv->fd, &ev, ev.any.size);
-	if (cnt != ev.any.size) {
+
+	/* Note, casting cnt to unsigned is wrong here, since
+	 * write() can return negative value.
+	 */
+	if (cnt != (signed)(ev.any.size)) {
 		if (cnt >= 0) {
 			fprintf(stderr,
 				"filter-tcp: only wrote %d of %d bytes\n",
