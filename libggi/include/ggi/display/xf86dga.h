@@ -3,7 +3,8 @@
 
    XFree86 Direct Graphics Access target for LibGGI
 
-   Copyright (C) 1998 Steve Cheng   [steve@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -21,13 +22,6 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-   ---------------------------------------------------------------------
-   README:
-
-   Programs need SUID root. You really should use KGI :-)
-
-   See source for miscellaneous stuff.
 
 ******************************************************************************
 */
@@ -93,10 +87,19 @@ Bool _ggi_XF86DGAQueryVersion(Display* dpy, int* majorVersion,
 Bool _ggi_XF86DGASetViewPort(Display* dpy, int screen, int x, int y);
 Bool _ggi_XF86DGAInstallColormap(Display* dpy, int screen, Colormap cmap);
 Bool _ggi_XF86DGAQueryDirectVideo(Display *dpy, int screen, int *flags);
-int _ggi_XF86DGADirectVideo(Display *dis, int screen, int enable);
-int _ggi_XF86DGAGetVideo(Display *dis, int screen, char **addr,
-			 int *width, int *bank, int *ram);
+int  _ggi_XF86DGADirectVideo(Display *dis, int screen, int enable);
+int  _ggi_XF86DGAGetVideo(Display *dis, int screen, char **addr,
+			  int *width, int *bank, int *ram);
 void _ggi_XF86DGAUnmap(void);
+
+Bool _ggi_XF86VidModeQueryExtension(Display *dpy, int *event_basep,
+				    int *error_basep);
+Bool _ggi_XF86VidModeQueryVersion(Display* dpy, int* majorVersion,
+				  int* minorVersion);
+Bool _ggi_XF86VidModeGetAllModeLines(Display* dpy, int screen, int* modecount,
+				     XF86VidModeModeInfo ***modelinesPtr);
+Bool _ggi_XF86VidModeSwitchToMode(Display* dpy, int screen,
+			     XF86VidModeModeInfo* modeline);
 #else
 #define _ggi_XF86DGAQueryExtension	XF86DGAQueryExtension
 #define _ggi_XF86DGAQueryVersion	XF86DGAQueryVersion
@@ -106,6 +109,11 @@ void _ggi_XF86DGAUnmap(void);
 #define _ggi_XF86DGADirectVideo		XF86DGADirectVideo
 #define _ggi_XF86DGAGetVideo		XF86DGAGetVideo
 #define _ggi_XF86DGAUnmap()		do{}while(0)
+
+#define _ggi_XF86VidModeQueryExtension	XF86VidModeQueryExtension
+#define _ggi_XF86VidModeQueryVersion	XF86VidModeQueryVersion
+#define _ggi_XF86VidModeGetAllModeLines	XF86VidModeGetAllModeLines
+#define _ggi_XF86VidModeSwitchToMode	XF86VidModeSwitchToMode
 #endif
 
 

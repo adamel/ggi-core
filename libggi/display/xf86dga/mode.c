@@ -136,7 +136,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	_GGI_xf86dga_freedbs(vis);
 
 	/* Set XF86VidMode */
-	XF86VidModeSwitchToMode(priv->display, priv->screen,
+	_ggi_XF86VidModeSwitchToMode(priv->display, priv->screen,
 		priv->dgamodes[_GGI_xf86dga_findmode(vis, tm->visible.x,
 						     tm->visible.y)]);
 

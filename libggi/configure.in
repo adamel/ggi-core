@@ -317,9 +317,9 @@ fi
 if test "x$build_dga_target" != "xno"; then
   AC_CHECK_HEADER(X11/extensions/xf86dga.h,[
   if true; then
-    xf86dga_extra="XF86DGA.c"
-    xf86dga_extraobj="XF86DGA.lo"
-    xf86dga_libs="-lXxf86vm"
+    xf86dga_extra="XF86DGA.c XF86VMode.c"
+    xf86dga_extraobj="XF86DGA.lo XF86VMode.lo"
+    xf86dga_libs=""
     AC_DEFINE(GGI_INTERNAL_XF86DGA)
   else
     AC_CHECK_LIB(Xxf86dga, XF86DGAQueryVersion, foo=bar,

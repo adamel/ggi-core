@@ -317,22 +317,26 @@ int _ggi_XF86DGAGetVideo(Display *dis, int screen, char **addr,
 			 int *width, int *bank, int *ram)
 {
    int offset;
+   char *devname;
 
    _ggi_XF86DGAGetVideoLL(dis, screen , &offset, width, bank, ram);
 
 #ifndef Lynx
 #if defined(ISC) && defined(HAS_SVR3_MMAP)
-   if ((memory_fd = open("/dev/mmap", O_RDWR)) < 0)
-   {
-        fprintf(stderr, "_ggi_XF86DGAGetVideo: failed to open /dev/mmap (%s)\n",
-                           strerror(errno));
+   devname = "/dev/mmap";
 #else
-   if ((memory_fd = open(DEV_MEM, O_RDWR)) < 0)
-   {
-        fprintf(stderr, "_ggi_XF86DGAGetVideo: failed to open %s (%s)\n",
-                           DEV_MEM, strerror(errno));
+   devname = getenv("GGI_DGA_FBDEV");
+   if (devname == NULL) {
+	   devname = DEV_MEM;
+   } else {
+	   /* Framebuffer devices always have offset 0 */
+	   offset = 0;
+   }
 #endif
-        exit (-1);
+   if ((memory_fd = open(devname, O_RDWR)) < 0) {
+        fprintf(stderr, "_ggi_XF86DGAGetVideo: failed to open %s (%s)\n",
+                           devname, strerror(errno));
+        return 0;
    }
 #endif
 
@@ -363,10 +367,10 @@ int _ggi_XF86DGAGetVideo(Display *dis, int screen, char **addr,
                         MAP_FILE | MAP_SHARED, memory_fd, (off_t)offset);
    if (*addr == (char *) -1) {
         fprintf(stderr, "_ggi_XF86DGAGetVideo: failed to mmap %s (%s)\n",
-                           DEV_MEM, strerror(errno));
+                           devname, strerror(errno));
 #endif /* !Lynx */
 #endif /* !ISC && !HAS_SVR3_MMAP */
-        exit (-2);
+        return 0;
    }
    _XFree86size = *bank;
    _XFree86addr = *addr;

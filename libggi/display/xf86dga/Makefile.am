@@ -7,7 +7,7 @@ sublib_LTLIBRARIES = xf86dga.la
 
 xf86dga_la_SOURCES = color.c mode.c visual.c ${xf86dga_extra}
 
-EXTRA_xf86dga_la_SOURCES = XF86DGA.c
+EXTRA_xf86dga_la_SOURCES = XF86DGA.c XF86VMode.c
 
 sublibdir = ${libdir}/ggi/display
 

@@ -3,7 +3,8 @@
 
    XF86DGA display target.
 
-   Copyright (C) 1997-1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1997-1998 Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1999      Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -84,8 +85,8 @@ static int do_cleanup(ggi_visual *vis)
 	if (priv->cmap2) XFreeColormap(priv->display,priv->cmap2);
 
 	if (priv->dgamodes) {
-		XF86VidModeSwitchToMode(priv->display, priv->screen,
-					priv->dgamodes[0]);
+		_ggi_XF86VidModeSwitchToMode(priv->display, priv->screen,
+					     priv->dgamodes[0]);
 		/* Free the modelines */
 		for (i = 0; i < priv->num_modes; i++) {
 			if (priv->dgamodes[i]->privsize > 0)
@@ -116,72 +117,74 @@ static int do_cleanup(ggi_visual *vis)
 }
 
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct Xhooks *priv;
-
+	Display *disp;
 	/* Just dummy variables */
 	int x, y;
 	unsigned z;
 	Window root;
 
-	if (geteuid()) {
-		fprintf(stderr, "display-DGA: need root privs!\n");
-	        return GGI_DL_ERROR;
+	DPRINT_MISC("display-DGA starting.\n");
+
+	DPRINT_MISC("display-DGA wants display %s.\n", args);
+	disp = XOpenDisplay(args);
+	if (disp == NULL) {
+		return GGI_DL_ERROR;
+	}
+	DPRINT("display-DGA has display %s.\n",args);
+
+	_ggi_XF86DGAQueryVersion(disp, &x, &y);
+	DPRINT("display-DGA version %d.%d\n", x, y);
+	if (x < 1) {
+		fprintf(stderr, "Your XF86DGA is too old (%d.%d).\n", x, y);
+		XCloseDisplay(disp);
+		return GGI_DL_ERROR;
 	}
 
-	GIVE_UP_ROOT;
+	_ggi_XF86VidModeQueryVersion(disp, &x, &y);
+	DPRINT("XF86VidMode version %d.%d\n", x, y);
+	
+	_ggi_XF86DGAQueryDirectVideo(disp, DefaultScreen(disp), &x);
+	if (!(x && XF86DGADirectPresent)) {
+		fprintf(stderr, "display-DGA: No direct video capability available!\n");
+		XCloseDisplay(disp);
+		return GGI_DL_ERROR;
+	}
 
 	priv = _ggi_malloc(sizeof(struct Xhooks));
 
-	if ((priv->XLibLock = ggLockCreate()) == NULL) {
-		free(priv);
-		return GGI_DL_ERROR;
-	}
-
-	DPRINT("display-DGA starting.\n");
-
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-	
-	priv->cmap=0;
-	priv->cmap2=0;
-	priv->nocols=0;
-
-	DPRINT("display-DGA wants display %s.\n",args);
-	priv->display = XOpenDisplay(args);
-	if (priv->display == NULL)
-		return GGI_DL_ERROR;
-
-	DPRINT("display-DGA has display %s.\n",args);
-
+	priv->display = disp;
 	priv->screen = DefaultScreen(priv->display);
+	priv->cmap   = 0;
+	priv->cmap2  = 0;
+	priv->nocols = 0;
 
-	_ggi_XF86DGAQueryVersion(priv->display, &x, &y);
-	DPRINT("display-DGA version %d.%d\n", x, y);
-	if(x < 1) {
-		fprintf(stderr, "Your XF86DGA is too old (%d.%d).\n", x, y);
+	if (!_ggi_XF86DGAGetVideo(priv->display, priv->screen,
+				  (char**) &priv->fb, &priv->stride,
+				  &priv->bank_size, &priv->mem_size)) {
+		fprintf(stderr, "display-DGA: Unable to map video memory!\n");
+		free(priv);
+		XCloseDisplay(disp);
 		return GGI_DL_ERROR;
 	}
-
-	XF86VidModeQueryVersion(priv->display, &x, &y);
-	DPRINT("XF86VidMode version %d.%d\n", x, y);
-	
-	_ggi_XF86DGAQueryDirectVideo(priv->display, priv->screen, &x);
-	if (!(x && XF86DGADirectPresent)) {
-		fprintf(stderr, "display-DGA: No direct video capability available!\n");
-		return GGI_DL_ERROR;
-	}
-
-	GET_ROOT;
-	_ggi_XF86DGAGetVideo(priv->display, priv->screen, (char**) &priv->fb,
-		&priv->stride, &priv->bank_size, &priv->mem_size);
-	PERM_GIVE_UP_ROOT;
 
 	DPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
 	       priv->fb, priv->stride, priv->bank_size, priv->mem_size);
 
 	if (priv->bank_size != priv->mem_size*1024) {
 		fprintf(stderr, "display-DGA: Sorry, banked framebuffer layout not supported.\n");
+		_ggi_XF86DGAUnmap();
+		free(priv);
+		XCloseDisplay(disp);
+		return GGI_DL_ERROR;
+	}
+
+	if ((priv->XLibLock = ggLockCreate()) == NULL) {
+		_ggi_XF86DGAUnmap();
+		XCloseDisplay(disp);
+		free(priv);
 		return GGI_DL_ERROR;
 	}
 
@@ -195,12 +198,12 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	
 	priv->size = _GGI_xf86dga_getbpp(priv);
 
-	DPRINT("Virtwidth: %d, depth: %d, size: %d\n", 
-		priv->width, priv->depth, priv->size);
+	DPRINT_MISC("Virtwidth: %d, depth: %d, size: %d\n", 
+		    priv->width, priv->depth, priv->size);
 
 	/* Get XF86VidMode modelines */
-	XF86VidModeGetAllModeLines(priv->display, priv->screen,
-		&priv->num_modes, &priv->dgamodes);
+	_ggi_XF86VidModeGetAllModeLines(priv->display, priv->screen,
+				   &priv->num_modes, &priv->dgamodes);
 
 	priv->modes = _ggi_malloc((priv->num_modes+1)*sizeof(ggi_modelistmode));
 	
@@ -211,18 +214,25 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		priv->modes[x].gt = GT_CONSTRUCT(priv->depth,
 			(priv->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
 			priv->size);
-		DPRINT("Found mode: %dx%d\n",
-			priv->modes[x].x,
-			priv->modes[x].y);
+		DPRINT_MISC("Found mode: %dx%d\n",
+			    priv->modes[x].x,
+			    priv->modes[x].y);
 	}
-	priv->modes[priv->num_modes].bpp=0;
+	priv->modes[priv->num_modes].bpp = 0;
 
 	/* Has mode management */
-	vis->opdisplay->getmode=GGI_xf86dga_getmode;
-	vis->opdisplay->setmode=GGI_xf86dga_setmode;
-	vis->opdisplay->checkmode=GGI_xf86dga_checkmode;
-	vis->opdisplay->getapi=GGI_xf86dga_getapi;
-	vis->opdisplay->setflags=GGI_xf86dga_setflags;
+	vis->opdisplay->getmode   = GGI_xf86dga_getmode;
+	vis->opdisplay->setmode   = GGI_xf86dga_setmode;
+	vis->opdisplay->checkmode = GGI_xf86dga_checkmode;
+	vis->opdisplay->getapi    = GGI_xf86dga_getapi;
+	vis->opdisplay->setflags  = GGI_xf86dga_setflags;
+
+	LIBGGI_PRIVATE(vis) = priv;
+
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+
+	/* Register cleanup handler */
+	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
 	{
 		gii_inputxwin_arg args;
@@ -242,11 +252,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
-
-	/* Register cleanup handler */
-	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
-
-	LIBGGI_PRIVATE(vis) = priv;
 
 	return GGI_DL_OPDISPLAY;
 }
