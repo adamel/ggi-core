@@ -120,7 +120,7 @@ typedef struct fbdev_hook
 	uint16 orig_reds[256];
 	uint16 orig_greens[256];
 	uint16 orig_blues[256];
-	
+
 	/* Miscellaneous */
 
 	int need_redraw;
@@ -145,8 +145,11 @@ extern void mouse_handle_data(ggi_visual *vis);
 
 /* internal routines */
 
-void _GGI_fbdev_save_palette(ggi_visual *vis);
-void _GGI_fbdev_restore_palette(ggi_visual *vis);
+extern void _GGI_fbdev_save_palette(ggi_visual *vis);
+extern void _GGI_fbdev_save_panning(ggi_visual *vis);
+
+extern void _GGI_fbdev_restore_palette(ggi_visual *vis);
+extern void _GGI_fbdev_restore_panning(ggi_visual *vis);
 
 
 #endif  /* _DISPLAY_FBDEV_H */

@@ -39,6 +39,21 @@
 #include "fbdev.h"
 
 
+void _GGI_fbdev_save_panning(ggi_visual *vis)
+{
+}
+
+void _GGI_fbdev_restore_panning(ggi_visual *vis)
+{
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+
+	ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->orig_var); 
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
 int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);

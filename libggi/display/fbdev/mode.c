@@ -448,6 +448,7 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	_GGI_fbdev_save_palette(vis);
+	_GGI_fbdev_save_panning(vis);
 
 
 	/* now actually set the mode */
@@ -491,6 +492,7 @@ void _GGI_fbdev_resetmode(ggi_visual *vis)
 	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &ff->orig_var);
 
 	_GGI_fbdev_restore_palette(vis);
+	_GGI_fbdev_restore_panning(vis);
 }
 
 
