@@ -350,7 +350,7 @@ res2glideres(glide_priv *priv, ggi_mode *mode,
 		
 int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 {
-	glide_priv *priv = LIBGGI_PRIVATE(vis);
+	glide_priv *priv = GLIDE_PRIV(vis);
 	char libname[GGI_MAX_APILEN], libargs[GGI_MAX_APILEN];
 	GrScreenResolution_t resolution;
 	GrScreenRefresh_t    freq;
