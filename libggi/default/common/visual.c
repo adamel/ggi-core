@@ -23,10 +23,6 @@
 ***************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-
 #include "ggi-dl.h"
 
 int GGIdlinit(ggi_visual *visual,const char *version)
