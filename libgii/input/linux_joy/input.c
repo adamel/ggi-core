@@ -316,11 +316,12 @@ static int GII_linux_joy_getdevinfo(gii_input *inp, gii_event *ev)
 	gii_cmddata_getdevinfo *DI;
 	
 
-	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+	_giiEventBlank(ev);
+	
+	ev->any.size   = sizeof(gii_cmd_nodata_event) +
 		         sizeof(gii_cmddata_getdevinfo);
-	ev->cmd.type   = evCommand;
-	ev->cmd.origin = inp->origin;
-	ev->cmd.target = 0;
+	ev->any.type   = evCommand;
+	ev->any.origin = inp->origin;
 	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
 
 	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;
@@ -339,26 +340,29 @@ static int GII_linux_joy_getvalinfo(gii_input *inp, int val, gii_event *ev)
 	
 	gii_cmddata_getvalinfo *VI;
 	
-	char buf[20];
-	
 
 	if (val >= jj->num_axes) return -1;
 	
-	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+	_giiEventBlank(ev);
+	
+	ev->any.size   = sizeof(gii_cmd_nodata_event) +
 		         sizeof(gii_cmddata_getvalinfo);
-	ev->cmd.type   = evCommand;
-	ev->cmd.origin = inp->origin;
-	ev->cmd.target = 0;
+	ev->any.type   = evCommand;
+	ev->any.origin = inp->origin;
 	ev->cmd.code   = GII_CMDCODE_GETVALINFO;
 
 	VI = (gii_cmddata_getvalinfo *) &ev->cmd.data;
 
 	*VI = linux_joy_valinfo[(val < 2) ? val : 2];
 	
-	sprintf(buf, "%d", val);
+	if (val >= 2) {
+		char buf[20];
+	
+		sprintf(buf, "%d", val);
 
-	strcat(VI->longname,  buf);
-	strcat(VI->shortname, buf);
+		strcat(VI->longname,  buf);
+		strcat(VI->shortname, buf);
+	}
 
 	return 0;
 }

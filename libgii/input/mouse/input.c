@@ -121,12 +121,11 @@ static void mouse_send_movement(gii_input *inp, int dx, int dy)
 
 	if (dx || dy) {
 
-		ev.pmove.size   = sizeof(gii_pmove_event);
-		ev.pmove.type   = evPtrRelative;
-		ev.pmove.origin = inp->origin;
-		ev.pmove.target = GII_EV_TARGET_ALL;
+		_giiEventBlank(&ev);
 
-		GII_EV_TIMESTAMP(&ev);
+		ev.any.size   = sizeof(gii_pmove_event);
+		ev.any.type   = evPtrRelative;
+		ev.any.origin = inp->origin;
 
 		ev.pmove.x = dx;
 		ev.pmove.y = dy;
@@ -144,7 +143,6 @@ static void mouse_send_buttons(gii_input *inp, int buttons, int last)
 	int mask;
 	int changed = buttons ^ last;
 	int num;
-
 	
 	/* change in button state ? */
 
@@ -154,13 +152,11 @@ static void mouse_send_buttons(gii_input *inp, int buttons, int last)
 
 		int state = buttons & mask;
 
-		ev.pbutton.size = sizeof(gii_pbutton_event);
-		ev.pbutton.type = state ?
-			evPtrButtonPress : evPtrButtonRelease;
-		ev.pmove.origin = inp->origin;
-		ev.pmove.target = GII_EV_TARGET_ALL;
+		_giiEventBlank(&ev);
 
-		GII_EV_TIMESTAMP(&ev);
+		ev.any.size = sizeof(gii_pbutton_event);
+		ev.any.type = state ? evPtrButtonPress : evPtrButtonRelease;
+		ev.any.origin = inp->origin;
 
 		ev.pbutton.button = num;
 
@@ -943,11 +939,13 @@ static int GII_mouse_getdevinfo(gii_input *inp, gii_event *ev)
 {
 	gii_cmddata_getdevinfo *DI;
 
-	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+
+	_giiEventBlank(ev);
+
+	ev->any.size   = sizeof(gii_cmd_nodata_event) +
 		         sizeof(gii_cmddata_getdevinfo);
-	ev->cmd.type   = evCommand;
-	ev->cmd.origin = inp->origin;
-	ev->cmd.target = 0;
+	ev->any.type   = evCommand;
+	ev->any.origin = inp->origin;
 	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
 
 	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;

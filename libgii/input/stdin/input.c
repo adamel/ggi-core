@@ -50,7 +50,6 @@ gii_event_mask GII_stdin_poll(struct gii_input *inp)
 		ev.key.size=sizeof(gii_key_event);
 		ev.key.type=evKeyPress;
 		ev.key.origin=inp->origin;
-		ev.key.target=0;
 		ev.key.effect=0;
 		ev.key.sym=ev.key.label=ev.key.button=(uint32)buf;
 		_giiEvQueueAdd(inp,&ev);
@@ -92,10 +91,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd=1;			/* Show it */
 	inp->GIIeventpoll=GII_stdin_poll;
 
+	_giiEventBlank(&diev);
 	diev.cmd.size=sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 	diev.cmd.type=evCommand;
 	diev.cmd.origin=inp->origin;
-	diev.cmd.target=0;
 	diev.cmd.code=GII_CMDCODE_GETDEVINFO;
 	memcpy(diev.cmd.data,&stdin_devinfo,sizeof(gii_cmddata_getdevinfo));
 	_giiEvQueueAdd(inp,&diev);

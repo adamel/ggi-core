@@ -231,6 +231,10 @@ static void	_giiSetQueue(struct gii_input *inp,gii_ev_queue_set *set)
 void _giiEventBlank(gii_event *ev)
 {
 	memset(ev, 0, sizeof(gii_event));
+
+	ev->any.origin = GII_EV_ORIGIN_NONE;
+	ev->any.target = GII_EV_TARGET_ALL;
+
 	GII_EV_TIMESTAMP(ev);
 }
 
@@ -732,6 +736,8 @@ gii_event_mask giiGetEventMask(struct gii_input *inp)
 int giiEventSend(struct gii_input *inp, gii_event *event)
 {
 	struct gii_input *curr = inp;
+
+	EV_TIMESTAMP(event);
 
 	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
 

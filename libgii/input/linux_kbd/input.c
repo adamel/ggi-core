@@ -284,8 +284,6 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	ev.any.origin = inp->origin;
 	ev.any.target = GII_EV_TARGET_ALL;
 
-	GII_EV_TIMESTAMP(&ev);
-
 	_giiEvQueueAdd(inp, &ev);
 
 	return (1 << ev.any.type);
@@ -339,11 +337,13 @@ static int GII_linux_kbd_getdevinfo(gii_input *inp, gii_event *ev)
 {
 	gii_cmddata_getdevinfo *DI;
 	
-	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
+
+	_giiEventBlank(ev);
+	
+	ev->any.size   = sizeof(gii_cmd_nodata_event) +
 		         sizeof(gii_cmddata_getdevinfo);
-	ev->cmd.type   = evCommand;
-	ev->cmd.origin = inp->origin;
-	ev->cmd.target = 0;
+	ev->any.type   = evCommand;
+	ev->any.origin = inp->origin;
 	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
 
 	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;

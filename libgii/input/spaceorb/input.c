@@ -101,7 +101,7 @@ static void orb_send_axes(gii_input *inp, int axes[6], int last_axes[6],
 	ev.any.size   = sizeof(gii_val_event);
 	ev.any.type   = evValAbsolute;
 	ev.any.origin = inp->origin;
-	ev.any.target = 0;
+
 	ev.val.first  = 0;
 	ev.val.count  = 6;
 
@@ -147,7 +147,7 @@ static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 		ev.any.size   = sizeof(gii_key_event);
 		ev.any.type   = state ? evKeyPress : evKeyRelease;
 		ev.any.origin = inp->origin;
-		ev.any.target = 0;
+
 		ev.key.effect = 0;
 		ev.key.sym    = GIIK_VOID;
 		ev.key.label  = GIIK_VOID;
@@ -667,32 +667,40 @@ static gii_cmddata_getvalinfo spaceorb_valinfo[6] =
 
 static int GII_spaceorb_getdevinfo(gii_input *inp, gii_event *ev)
 {
-	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
-		        sizeof(gii_cmddata_getdevinfo);
-	ev->cmd.type   = evCommand;
-	ev->cmd.origin = inp->origin;
-	ev->cmd.target = 0;
+	gii_cmddata_getdevinfo *DI;
+	
+	_giiEventBlank(ev);
+
+	ev->any.size   = sizeof(gii_cmd_nodata_event) +
+		         sizeof(gii_cmddata_getdevinfo);
+	ev->any.type   = evCommand;
+	ev->any.origin = inp->origin;
 	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
 
-	memcpy(ev->cmd.data, &spaceorb_devinfo, 
-	       sizeof(gii_cmddata_getdevinfo));
+	DI = (gii_cmddata_getdevinfo *) ev->cmd.data;
+
+	*DI = spaceorb_devinfo;
 
 	return 0;
 }
 
 static int GII_spaceorb_getvalinfo(gii_input *inp, int val, gii_event *ev)
 {
+	gii_cmddata_getvalinfo *VI;
+
 	if (val > 5) return -1;
 
-	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
-		        sizeof(gii_cmddata_getvalinfo);
-	ev->cmd.type   = evCommand;
-	ev->cmd.origin = inp->origin;
-	ev->cmd.target = 0;
+	_giiEventBlank(ev);
+
+	ev->any.size   = sizeof(gii_cmd_nodata_event) +
+		         sizeof(gii_cmddata_getvalinfo);
+	ev->any.type   = evCommand;
+	ev->any.origin = inp->origin;
 	ev->cmd.code   = GII_CMDCODE_GETVALINFO;
 
-	memcpy(ev->cmd.data, spaceorb_valinfo + val,
-	       sizeof(gii_cmddata_getvalinfo));
+	VI = (gii_cmddata_getvalinfo *) ev->cmd.data;
+
+	*VI = spaceorb_valinfo[val];
 
 	return 0;
 }
