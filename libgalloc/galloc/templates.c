@@ -805,7 +805,9 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			rc = CALLBACK_HAS(GA_CB_POSTCHECK);
 			if (rc) goto nexthas;
 			ggiGAFlagSuccess(tmp1);
-			if (ggiGAIsCap(tmp1->next)) ggiGAFlagSuccess(tmp1->next);
+			if (ggiGAIsCap(tmp1->next)) {
+				ggiGAFlagSuccess(tmp1->next);
+			}	/* if */
 			tmp1->master = tmp2;
 			break;
 
@@ -841,8 +843,14 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			if (tmp1 != reqlist) {
 				tmp1->master = NULL;
 				tmp2 = reqlist;
-				while (tmp2->next != tmp1) tmp2 = tmp2->next;
+				while (tmp2->next != tmp1 &&
+					(!ggiGAIsCap(tmp2->next) ||
+					tmp2->next->next != tmp1))
+				{
+					tmp2 = tmp2->next;
+				}	/* while */
 			}	/* if */
+
 
 			fprintf(stderr, "rolling back to %p\n", tmp2);
 			tmp1 = tmp2;
@@ -1187,12 +1195,16 @@ int ggiGA_default_match(CALLBACK_ARGS)
 
 int ggiGA_default_motor_precheck (CALLBACK_ARGS)
 {
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 	return 0;
 }	/* ggiGA_default_motor_precheck */
 
 
 int ggiGA_default_carb_precheck(CALLBACK_ARGS)
 {
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 	return 0;
 }	/* ggiGA_default_carb_precheck */
 
@@ -1494,8 +1506,6 @@ int ggiGA_default_carb_check(CALLBACK_ARGS)
 	/* For now, we should not be getting any rechecks. */
 	LIB_ASSERT (command != GA_CB_RECHECK);
 
-	fprintf(stderr, "carb check called\n");
-
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
 
@@ -1513,6 +1523,9 @@ int ggiGA_default_tank_check (CALLBACK_ARGS)
 	 * same exact storage location as it is using in the
 	 * in-service storage state.
 	 */
+
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 
 	if (command != GA_CB_POSTCHECK) return GALLOC_OK;
 
