@@ -1,3 +1,8 @@
+1999-05-11 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/dl.c:
+	Make sure we don't pass NULL pointers as strings to DPRINT.
+
 1999-05-10 Marcus Sundberg [marcus@ggi-project.org]
 
 	* demos/mhub.c:

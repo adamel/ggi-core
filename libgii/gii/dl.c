@@ -39,7 +39,8 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
 
-	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name, version);
+	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
+		       version ? version : "(NULL)");
 
 	hand.handle=ggMLoadModule(_giiconfhandle, name, version, 0);
 
