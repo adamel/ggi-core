@@ -135,7 +135,7 @@ err0:
 }
 
 
-static int GGIclose(ggi_visual * vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	directx_priv *priv = DIRECTX_PRIV(vis);
 
