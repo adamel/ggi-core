@@ -184,9 +184,10 @@ static int task_handler(struct gg_task *task) {
               * it to do one more.
               *
               * If this is a threaded environment, we may spin here for
-              * while in the rare case that the main application unlocked
-              * s and locked l between the above ggTryLock(s) and the
-              * below ggLock(l).  However we will get control back eventually.
+              * while in the rare case that the main application
+              * unlocked s and locked l between the above ggTryLock(s)
+              * and the below ggLock(l).  However we will get control
+              * back eventually.
               *
               * In a non-threaded environment, the below ggLock cannot 
               * wedge, because the main application is stuck inside the 
@@ -195,7 +196,7 @@ static int task_handler(struct gg_task *task) {
              ggLock(l);
              do_something_else();
              ggUnlock(l);
-             return();
+             return;
       }
 
       /* now we know it is safe to run do_something_else() as 
