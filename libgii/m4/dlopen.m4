@@ -16,7 +16,7 @@ case "${host}" in
 
   *)
 	AC_CHECK_HEADERS(dlfcn.h link.h)
-	AC_CHECK_FUNCS([dlopen])
+	AC_CHECK_LIB(c, dlopen, ac_cv_func_dlopen="yes")
 
 	if test "x$ac_cv_func_dlopen" = "xno"; then
 		AC_CHECK_LIB(dl, dlopen,
