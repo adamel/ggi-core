@@ -134,9 +134,9 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 	if (FAILED(hr))
 		goto fail_next;
 
-	hr = IDirectInput2_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
+	hr = IDirectInputDevice_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
 						(LPVOID *)&dev);
-	IDirectInput2_Release(tmpdev);
+	IDirectInputDevice_Release(tmpdev);
 	tmpdev = NULL;
 	if (FAILED(hr))
 		goto fail_next;
@@ -242,9 +242,9 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 					&tmpdev, NULL);
 	if (FAILED(hr))	return hr;
 
-	hr = IDirectInput2_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
+	hr = IDirectInputDevice_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
 					(void**)&priv->pKeyboard);
-	IDirectInput2_Release(tmpdev);
+	IDirectInputDevice_Release(tmpdev);
 	tmpdev = NULL;
 	if (FAILED(hr)) return hr;
 
@@ -271,9 +271,9 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 					     &tmpdev, NULL);
 	if (FAILED(hr)) return hr;
 
-	hr = IDirectInput2_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
+	hr = IDirectInputDevice_QueryInterface(tmpdev, &IID_IDirectInputDevice2,
 						(void**)&priv->pMouse);
-	IDirectInput2_Release(tmpdev);
+	IDirectInputDevice_Release(tmpdev);
 	tmpdev = NULL;
 	if (FAILED(hr)) return hr;
 
