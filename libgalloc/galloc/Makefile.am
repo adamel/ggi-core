@@ -3,8 +3,9 @@ libggigalloc_la_LIBADD = $(top_builddir)/mmutil/libmmutil.la -lggi -lgg
 
 lib_LTLIBRARIES = libggigalloc.la
 
-libggigalloc_la_SOURCES = init.c compound.c galloc.c rescmp.c reslist_ops.c \
-		res_ops.c storage.c stubs.c tag.c taggroup.c templates.c
+libggigalloc_la_SOURCES = init.c compound.c coordbase.c galloc.c rescmp.c \
+		reslist_ops.c res_ops.c storage.c stubs.c tag.c taggroup.c \
+		templates.c
 
 libggigalloc_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS

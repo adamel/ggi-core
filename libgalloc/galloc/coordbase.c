@@ -1,0 +1,299 @@
+/*
+******************************************************************************
+
+   LibGalloc: Coordbase conversion functions
+
+   Copyright (C) 2001-2003 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2001 Brian S. Julin    [bri@calyx.com]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_debug.h>
+
+
+/*******************************************************
+ * "gray area" API
+ */
+
+int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
+                      ggi_coord subunit, ggi_coord *unit)
+{
+	ggi_coord div_max;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(unit != NULL);
+
+	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
+
+	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0);
+	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0);
+
+	div_max = handle->props->sub.motor.div_max;
+
+	unit->x = subunit.x / div_max.x;
+	unit->y = subunit.y / div_max.y;
+
+	return GALLOC_OK;
+}	/* ggiGASubUnit2Unit */
+
+
+int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
+                      ggi_coord unit, ggi_coord *subunit)
+{
+	ggi_coord div_max;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(subunit != NULL);
+
+	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
+
+	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0);
+	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0);
+
+	div_max = handle->props->sub.motor.div_max;
+
+	subunit->x = unit.x * div_max.x;
+	subunit->y = unit.y * div_max.y;
+
+	return GALLOC_OK;
+}	/* ggiGAUnit2SubUnit */
+
+
+
+int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
+{
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(dot != NULL);
+
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
+
+	dot->x = pixel.x / LIBGGI_MODE(vis)->dpp.x;
+	dot->y = pixel.y / LIBGGI_MODE(vis)->dpp.y;
+
+	return GALLOC_OK;
+}	/* ggiGAPixel2Dot */
+
+
+int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
+{
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(pixel != NULL);
+
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
+
+	pixel->x = LIBGGI_MODE(vis)->dpp.x * dot.x;
+	pixel->y = LIBGGI_MODE(vis)->dpp.y * dot.y;
+
+	return GALLOC_OK;
+}	/* ggiGADot2Pixel */
+
+
+/* Convert any nature measure to pixels and vice versa.
+ */
+int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+		    ggi_coord coord, ggi_coord *pixel)
+{
+	ggi_float mmpp_x;	/* mm per pixel */
+	ggi_float mmpp_y;	/* mm per pixel */
+	ggi_coord size;
+
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(pixel != NULL);
+
+	/* We know, this size is always given in mm */
+	size = LIBGGI_MODE(vis)->size;
+
+	if ((size.x == 0) || (size.y == 0)) {
+		/* Ooops! Unknown or invalid physical size!
+		 * Can't support natural maesures. We fail!
+		 */
+
+		return GALLOC_EFAILED;
+	}	/* if */
+
+	mmpp_x = (ggi_float)(size.x / LIBGGI_MODE(vis)->visible.x);
+	mmpp_y = (ggi_float)(size.y / LIBGGI_MODE(vis)->visible.y);
+
+
+	switch (cb) {
+	case LL_COORDBASE_MILLIMETER:
+		pixel->x = (int)(mmpp_x * coord.x);
+		pixel->y = (int)(mmpp_y * coord.y);
+		break;
+
+	case LL_COORDBASE_MICROMETER:
+		{
+		ggi_float tmp_x, tmp_y;
+
+		/* convert um to mm */
+		tmp_x = (ggi_float)(coord.x / 1000);
+		tmp_y = (ggi_float)(coord.y / 1000);
+
+		pixel->x = (int)(mmpp_x * tmp_x);
+		pixel->y = (int)(mmpp_y * tmp_y);
+		break;
+		}
+
+	case LL_COORDBASE_1_64_INCH:
+		{
+		ggi_float tmp_x, tmp_y;
+
+		/* convert 1/64th inch to mm */
+		tmp_x = (ggi_float)(coord.x / 0.396875);
+		tmp_y = (ggi_float)(coord.y / 0.396875);
+
+		pixel->x = (int)(mmpp_x * tmp_x);
+		pixel->y = (int)(mmpp_y * tmp_y);
+		break;
+		}
+
+	case LL_COORDBASE_DOT:
+
+		return ggiGADot2Pixel(vis, coord, pixel);
+
+	case LL_COORDBASE_PIXEL:
+
+		pixel[0] = coord;
+		break;
+
+	default:
+		/* Sorry, no supported meassure */
+		return GALLOC_EFAILED;
+	}	/* switch */
+
+	return GALLOC_OK;
+}	/* ggiGAConv2Pixel */
+
+
+int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+		    ggi_coord pixel, ggi_coord *coord)
+{
+	ggi_float mmpp_x;	/* mm per pixel */
+	ggi_float mmpp_y;	/* mm per pixel */
+	ggi_coord size;
+
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(coord != NULL);
+
+	/* We know, this size is always given in mm */
+	size = LIBGGI_MODE(vis)->size;
+
+	if ((size.x == 0) || (size.y == 0)) {
+		/* Ooops! Unknown or invalid physical size!
+		 * Can't support natural maesures. We fail!
+		 */
+
+		return GALLOC_EFAILED;
+	}	/* if */
+
+	mmpp_x = (ggi_float)(LIBGGI_MODE(vis)->visible.x / size.x);
+	mmpp_y = (ggi_float)(LIBGGI_MODE(vis)->visible.y / size.y);
+
+
+	switch (cb) {
+	case LL_COORDBASE_MILLIMETER:
+		coord->x = (int)(mmpp_x * pixel.x);
+		coord->y = (int)(mmpp_y * pixel.y);
+		break;
+
+	case LL_COORDBASE_MICROMETER:
+		coord->x = (int)(mmpp_x * pixel.x);
+		coord->y = (int)(mmpp_y * pixel.y);
+
+		/* convert mm to um */
+		coord->x *= 1000;
+		coord->y *= 1000;
+		break;
+
+	case LL_COORDBASE_1_64_INCH:
+		{
+		ggi_float tmp_x, tmp_y;
+
+		/* convert mm to 1/64th inch */
+		tmp_x = (ggi_float)(pixel.x * 0.396875);
+		tmp_y = (ggi_float)(pixel.y * 0.396875);
+
+		coord->x = (int)(mmpp_x * tmp_x);
+		coord->y = (int)(mmpp_y * tmp_y);
+		break;
+		}
+
+	case LL_COORDBASE_DOT:
+
+		return ggiGAPixel2Dot(vis, pixel, coord);
+
+	case LL_COORDBASE_PIXEL:
+
+		coord[0] = pixel;
+		break;
+
+	default:
+		/* Sorry, no natural meassure */
+		return GALLOC_EFAILED;
+	}	/* switch */
+
+	return GALLOC_OK;
+}	/* ggiGAConvPixel2 */
+
+
+/* Convert any nature measure to pixels and vice versa.
+ */
+int ggiGAConv2Dot(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+		  ggi_coord coord, ggi_coord *dot)
+{
+	int rc;
+	ggi_coord pixel;
+
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(dot != NULL);
+
+	rc = ggiGAConv2Pixel(vis, cb, coord, &pixel);
+	LIB_ASSERT(rc != GALLOC_OK);
+	if (rc != GALLOC_OK) goto exit;
+
+	rc = ggiGAPixel2Dot(vis, pixel, dot);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+exit:
+	return rc;
+}	/* ggiGAConv2Dot */
+
+
+int ggiGAConvDot2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
+		  ggi_coord dot, ggi_coord *coord)
+{
+	int rc;
+	ggi_coord pixel;
+
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(coord != NULL);
+
+	rc = ggiGADot2Pixel(vis, dot, &pixel);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	rc = ggiGAConvPixel2(vis, cb, pixel, coord);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiGAConvDot2 */
