@@ -65,6 +65,13 @@ ggifunc_putbox		GGI_lin16_putbox;
 ggifunc_crossblit	GGI_lin16_crossblit_mmx;
 #endif
 
+#ifdef DO_SWAR_64BITC
+# ifndef HAVE_LIN16_SWAR
+# define HAVE_LIN16_SWAR
+# endif
+ggifunc_crossblit	GGI_lin16_crossblit_64bitc;
+#endif
+
 #ifndef HAVE_LIN16_SWAR
 /* Define DO_SWAR_NONE locally for this sublib */
 # ifndef DO_SWAR_NONE

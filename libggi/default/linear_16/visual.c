@@ -78,6 +78,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (swar & GG_SWAR_NONE) 
 		vis->opdraw->crossblit	= GGI_lin16_crossblit;
 #endif
+#ifdef DO_SWAR_64BITC
+	if (swar & GG_SWAR_64BITC)
+		vis->opdraw->crossblit	= GGI_lin16_crossblit_64bitc;
+#endif
 #ifdef DO_SWAR_MMX
 	if (swar & GG_SWAR_MMX) 
 		vis->opdraw->crossblit	= GGI_lin16_crossblit_mmx;
