@@ -23,6 +23,8 @@
 */
 
 #include <stdlib.h>
+#include <ctype.h>
+#include <string.h>
 #include <unistd.h>
 #include <termios.h>
 
@@ -43,19 +45,14 @@
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
 #endif
 
+#define MAX_PROTNAME_LEN	255
+#define MAX_MOUSE_NAMES		8
+
 
 /* ---------------------------------------------------------------------- */
 
 
-#define MAX_MOUSE_NAMES  8
-#define MAX_MOUSE_TYPES  32
-
-#define MAX_PACKET_BUF	128
-
-struct mouse_hook;
-
-typedef struct mouse_type
-{
+typedef struct {
 	const char *names[MAX_MOUSE_NAMES];
 
 	/* Serial parameters.  If the mouse is not a serial mouse
@@ -66,42 +63,17 @@ typedef struct mouse_type
 	int cflag;  int iflag;
 	int oflag;  int lflag;
 
-	/* The parser function.
-	 *
-	 * This returns the number of bytes used by the packet.  It
-	 * should return 0 when the packet is too short, and return 1
-	 * when the packet is invalid (to resync).  len is guaranteed
-	 * to be >= minimum_packet_size.
-	 */
+	char *name;
 
-	int (* parse_func)(gii_input *inp, uint8 *buf, int len);
-
-	int minimum_packet_len;
-	
 } MouseType;
 
-typedef struct mouse_hook
-{
-	MouseType *type;
-
+typedef struct {
 	int fd;
-
-	int button_state;
-	int parse_state;
-	int left_hand;
-
 	struct termios old_termios;
-
-	/* mouse packet buffer */
-	
-	int packet_len;
-	uint8 packet_buf[MAX_PACKET_BUF];
-
-	gii_event_mask sent;
-
+	MouseType *type;
 } MouseHook;
 
-#define MOUSE_HOOK(inp)  ((MouseHook *) inp->priv)
+#define L_MOUSE_HOOK(inp)  ((MouseHook *) inp->priv)
 
 
 #define C_NORM	(CREAD | CLOCAL | HUPCL)
@@ -111,407 +83,66 @@ typedef struct mouse_hook
 /* ---------------------------------------------------------------------- */
 
 
-/**
- **  Event dispatching routines
- **/
-
-static void mouse_send_movement(gii_input *inp, int dx, int dy)
-{
-	gii_event ev;
-
-	if (dx || dy) {
-
-		ev.pmove.size   = sizeof(gii_pmove_event);
-		ev.pmove.type   = evPtrRelative;
-		ev.pmove.origin = inp->origin;
-		ev.pmove.target = GII_EV_TARGET_ALL;
-
-		GII_EV_TIMESTAMP(&ev);
-
-		ev.pmove.x = dx;
-		ev.pmove.y = dy;
-
-		_giiEvQueueAdd(inp, &ev);
-
-		MOUSE_HOOK(inp)->sent |= emPtrRelative;
-	}
-}
-
-static void mouse_send_buttons(gii_input *inp, int buttons, int last)
-{
-	gii_event ev;
-
-	int mask;
-	int changed = buttons ^ last;
-	int num;
-
-	
-	/* change in button state ? */
-
-	for (mask=1, num=0; mask > 0; mask <<= 1, num++)
-
-	if (changed & mask) {
-
-		int state = buttons & mask;
-
-		ev.pbutton.size = sizeof(gii_pbutton_event);
-		ev.pbutton.type = state ?
-			evPtrButtonPress : evPtrButtonRelease;
-		ev.pmove.origin = inp->origin;
-		ev.pmove.target = GII_EV_TARGET_ALL;
-
-		GII_EV_TIMESTAMP(&ev);
-
-		ev.pbutton.button = num;
-
-		_giiEvQueueAdd(inp, &ev);
-
-		MOUSE_HOOK(inp)->sent |= (1 << ev.any.type);
-	}
-}
-
-
-/**
- **  Mouse Packet Parsers
- **/
-
-static int B_microsoft[16] =
-{	0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7,
-	0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7
-};
-
-static int M_microsoft(gii_input *inp, uint8 *buf, int len)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int dx, dy, buttons;
-	int hand = mhook->left_hand ? 8 : 0;
-
-	/* check header */
-
-	if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
-
-		DPRINT_EVENTS("Invalid microsoft packet\n");
-		return 1;
-	}
-
-	buttons = B_microsoft[hand | ((buf[0] & 0x30) >> 4)];
-
-	dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
-	dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
-
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mhook->button_state);
-
-	mhook->button_state = buttons;
-
-	DPRINT_EVENTS("Got microsoft packet\n");
-
-	return 3;
-} 
-
 static MouseType T_microsoft =
 {
 	{ "Microsoft", "ms", NULL, },
 	B1200, C_NORM | CS7, I_NORM, 0, 0,
-	M_microsoft, 3 
+	"ms"
 };
-
-
-static int B_mousesys[16] =
-{	0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7,
-	0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x7
-};
-
-static int M_mousesys(gii_input *inp, uint8 *buf, int len)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int dx, dy, buttons;
-	int hand = mhook->left_hand ? 8 : 0;
-
-	/* check header */
-
-	if ((buf[0] & 0xf8) != 0x80) {
-
-		DPRINT_EVENTS("Invalid mousesys packet\n");
-		return 1;
-	}
-
-	buttons = B_mousesys[hand | (~buf[0] & 0x07)];
-
-	dx =  (sint8) buf[1] + (sint8) buf[3];
-	dy = -(sint8) buf[2] - (sint8) buf[4];
-
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mhook->button_state);
-
-	mhook->button_state = buttons;
-
-	DPRINT_EVENTS("Got mousesys packet\n");
-
-	return 5;
-}
 
 static MouseType T_mousesys =
 {
-	{ "MouseSystems", "mousesystem", "mousesys", "msc", NULL, },
+	{ "MouseSystems", "msc", NULL, },
 	B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
-	M_mousesys, 5
+	"msc"
 };
-
-
-static int B_logitech[16] =
-{	0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7,
-	0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x7
-};
-
-static int M_logitech(gii_input *inp, uint8 *buf, int len)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int dx, dy, buttons;
-	int hand = mhook->left_hand ? 8 : 0;
-
-	/* check header */
-
-	if (((buf[0] & 0xe0) != 0x80) || ((buf[1] & 0x80) != 0x00)) {
-
-		DPRINT_EVENTS("Invalid logitech packet\n");
-		return 1;
-	}
-
-	buttons = B_logitech[hand | (buf[0] & 0x07)];
-
-	dx = (buf[0] & 0x10) ?	(sint8)buf[1] : -(sint8)buf[1];
-	dy = (buf[0] & 0x08) ? -(sint8)buf[2] :  (sint8)buf[2];
-
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mhook->button_state);
-
-	mhook->button_state = buttons;
-
-	DPRINT_EVENTS("Got logitech packet\n");
-
-	return 3;
-}
 
 static MouseType T_logitech = 
 {
-	{ "Logitech", "logi", "log", "Logitech", NULL, },
+	{ "Logitech", "logi", NULL, },
 	B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
-	M_logitech, 3
+	"logi"
 };
-
-
-static int B_sun[16] =
-{	0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7,
-	0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x7
-};
-
-static int M_sun(gii_input *inp, uint8 *buf, int len)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int dx, dy, buttons;
-	int hand = mhook->left_hand ? 8 : 0;
-
-	/* check header */
-
-	if ((buf[0] & 0xf8) != 0x80) {
-
-		DPRINT_EVENTS("Invalid sun packet\n");
-		return 1;
-	}
-
-	buttons = B_sun[hand | (~buf[0] & 0x07)];
-
-	dx =  (sint8) buf[1];
-	dy = -(sint8) buf[2];
-
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mhook->button_state);
-
-	mhook->button_state = buttons;
-
-	DPRINT_EVENTS("Got sun packet\n");
-
-	return 3;
-}
-
-static MouseType T_sun =
-{
-	{ "Sun", NULL, },
-	B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
-	M_sun, 3
-};
-
-
-static int B_mouseman[16] =
-{	0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7,
-	0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7
-};
-
-static int M_mouseman(gii_input *inp, uint8 *buf, int len)
-{
-	/*  The damned MouseMan has 3/4 byte packets.  The extra byte
-	 *  is only there if the middle button is active.
-	 *
-	 *  This is what we do: when we get the first 3 bytes, we parse
-	 *  the info and send off the events, and set a flag to say we
-	 *  have seen the first three bytes.
-	 * 
-	 *  When we get the fourth byte (maybe with the first three,
-	 *  or maybe later on), we check if it is a header byte.
-	 *  If so, we return 3, otherwise we parse the buttons in it,
-	 *  send off the events, and return 4.
-	 *
-	 *  Note also that unlike the other mices, the mouseman parser
-	 *  stores the RAW buttons in priv->button_state.
-	 */
-
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int dx, dy, buttons;
-	int hand = mhook->left_hand ? 8 : 0;
-
-	/* check header */
-
-	if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
-
-		DPRINT_EVENTS("Invalid mouseman packet\n");
-		return 1;
-	}
-
-	/* handle the common 3 bytes */
-
-	if (mhook->parse_state == 0) {
-
-		buttons = (mhook->button_state & 0x4) |
-			((buf[0] & 0x30) >> 4);
-
-		dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
-		dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
-
-		mouse_send_movement(inp, dx, dy);
-		mouse_send_buttons(inp, B_mouseman[hand | buttons],
-			B_mouseman[hand | mhook->button_state]);
-
-		mhook->button_state = buttons;
-		mhook->parse_state  = 1;
-
-		DPRINT_EVENTS("Got mouseman base packet\n");
-	}
-
-
-	/* now look for extension byte */
-
-	if (len < 4) {
-		return 0;
-	}
-
-	mhook->parse_state = 0;
-
-	if ((buf[3] & 0xc0) != 0) {
-	
-		/* 4th byte must be a header byte */
-		
-		return 3;
-	}
-
-	/* handle the extension byte */
-
-	buttons = (mhook->button_state & 0x3) | ((buf[3] & 0x20) >> 3);
-
-	mouse_send_buttons(inp, B_mouseman[hand | buttons],
-		B_mouseman[hand | mhook->button_state]);
-
-	mhook->button_state = buttons;
-
-	DPRINT_EVENTS("Got mouseman extension packet\n");
-
-	return 4;
-}
-
-static MouseType T_mouseman =
-{
-	{  "MouseMan", "mman", NULL, },
-	B1200, C_NORM | CS7, I_NORM, 0, 0,
-	M_mouseman, 3
-};
-
-
-/* 
- * MMSeries mice use the same protocal as Logitech (and vice-versa)
- */
 
 static MouseType T_mmseries =
 {
 	{ "MMSeries", "mm", NULL, },
 	B1200, C_NORM | CS8 | PARENB | PARODD, I_NORM, 0, 0,
-	M_logitech, 3
+	"logi"
 };
 	
-
-/*
- * BusMice use the same protocal as Sun
- */
+static MouseType T_sun =
+{
+	{ "sun", NULL, },
+	B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
+	"sun"
+};
 
 static MouseType T_busmouse =
 {
-	{ "BusMouse", "bus", "bm", NULL, },
+	{ "BusMouse", "bm", NULL, },
 	-1, 0, 0, 0, 0,
-	M_sun, 3
+	"sun"
 };
 
-static int B_ps2[16] =
-{	0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7,
-	0x0, 0x2, 0x1, 0x3, 0x4, 0x5, 0x6, 0x7
-};
-
-static int M_ps2(gii_input *inp, uint8 *buf, int len)
+static MouseType T_mouseman =
 {
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int dx, dy, buttons;
-	int hand = mhook->left_hand ? 8 : 0;
-
-	/* Check header byte. */
-	if ((buf[0] & 0xc0) != 0) {
-		DPRINT_EVENTS("Invalid PS2 packet\n");
-		return 1;
-	}
-
-	buttons = B_ps2[hand | (buf[0] & 0x07)];
-
-	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
-	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
-
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mhook->button_state);
-
-	mhook->button_state = buttons;
-
-	DPRINT_EVENTS("Got PS2 packet\n");
-
-	return 3;
-}
+	{  "MouseMan", "mman", NULL, },
+	B1200, C_NORM | CS7, I_NORM, 0, 0,
+	"mman"
+};
 
 static MouseType T_ps2 =
 {
- 	{ "PS2", "ps", NULL, },
+ 	{ "PS/2", "ps2", NULL, },
 	-1, 0, 0, 0, 0,
- 	M_ps2, 3
+ 	"ps2"
 };
-
-
-/* ---------------------------------------------------------------------- */
-
 
 /* The Holy Table of Mouse Parsers
 */
 
-static MouseType *mice_types[MAX_MOUSE_TYPES] =
+static MouseType *mice_types[] =
 {
 	& T_microsoft, 
 	& T_mousesys,
@@ -531,52 +162,15 @@ static MouseType *mice_types[MAX_MOUSE_TYPES] =
 /* ---------------------------------------------------------------------- */
 
 
-/* Parse one packet
- */
- 
-static int do_parse_packet(gii_input *inp)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int used;
-
-#if 0
-	{	int i;
-
-		fprintf(stderr, "Mouse: do_parse_packet [");
-
-		for (i=0; i < (MOUSE_HOOK(inp)->packet_len - 1); i++) {
-			fprintf(stderr, "%02x ", 
-				MOUSE_HOOK(inp)->packet_buf[i]);
-		}
-
-		fprintf(stderr, "%02x]\n", MOUSE_HOOK(inp)->packet_buf[i]);
-	}
-#endif
-
-	/* call parser function */
-	
-	used = mhook->type->parse_func(inp, mhook->packet_buf, 
-					    mhook->packet_len);
-
-	DPRINT_EVENTS("packet used %d bytes\n", used);
-
-	return used;
-}
-
 static int find_mouse(char *name)
 {
 	int m, n;
 
-	for (m=0; (m < MAX_MOUSE_TYPES) && (mice_types[m] != NULL); m++) {
-
+	for (m=0; mice_types[m] != NULL; m++) {
 		MouseType *mtype = mice_types[m];
-
 		for (n=0; (n < MAX_MOUSE_NAMES) && 
-		          (mtype->names[n] != NULL); n++) {
-
+			     (mtype->names[n] != NULL); n++) {
 			if (strcasecmp(mtype->names[n], name) == 0) {
-			
 				return m;  /* found it */
 			}
 		}
@@ -608,7 +202,7 @@ static int find_baud(char *baudname)
 static int do_mouse_open(gii_input *inp, char *filename,
 			 int dtr, int rts, int baud)
 {
-	MouseHook *mhook = MOUSE_HOOK(inp);
+	MouseHook *mhook = L_MOUSE_HOOK(inp);
 
 	struct termios new;
 
@@ -616,7 +210,7 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	mhook->fd = open(filename, O_RDWR | O_NOCTTY);
 
 	if (mhook->fd < 0) {
-		DPRINT("Mouse: Failed to open '%s'.\n", filename);
+		DPRINT("linux_mouse: Failed to open '%s'.\n", filename);
 		return GGI_ENODEVICE;
 	}
 
@@ -701,38 +295,42 @@ static char *parse_field(char *dst, int max, char *src)
 static void parse_mouse_specifier(char *spec, char *protname,
 				  char *devname, char *options)
 {
-	*protname = *devname = *options = 0;
+	*protname = *devname = *options = '\0';
 
 	/* LISP-haters should shut their eyes now :) */
-
-	if (spec) 
-	parse_field(options, 255,
-		    parse_field(devname, 255,
-				parse_field(protname, 255, spec)));
+	if (spec) {
+		parse_field(options, 255,
+			    parse_field(devname, 255,
+					parse_field(protname, MAX_PROTNAME_LEN,
+						    spec)));
+	}
 
 	/* supply defaults for missing bits */
-
-	if (*devname == 0) {
+	if (*devname == '\0') {
 		strcpy(devname, "/dev/mouse");
 	}
 
-	if (*protname == 0) {
+	if (*protname == '\0') {
+		struct stat m_stat;
 
 		/* Protocol hasn't been specified. So try statting the
 		 * file to see if it is a char device with Major == 10.
 		 * In this case, the protocol is most likely BusMouse.
 		 */
+		strcpy(protname, "ms");
 
-		struct stat m_stat;
-
-		strcpy(protname, "microsoft");
-
-#ifdef /* !!! */ __linux__
+#ifdef __linux__ /* FIXME */
 		if ((stat(devname, &m_stat) == 0) &&
 		    S_ISCHR(m_stat.st_mode) &&
 		    (MAJOR(m_stat.st_rdev) == MISC_MAJOR)) {
-		    
-			strcpy(protname, "busmouse");
+			switch (MINOR(m_stat.st_rdev)) {
+			case 1:
+				strcpy(protname, "ps2");
+				break;
+			default:
+				strcpy(protname, "bm");
+				break;
+			}
 		}
 #endif
 	}
@@ -776,21 +374,52 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 /* ---------------------------------------------------------------------- */
 
 
-static int GII_mouse_init(gii_input *inp, char *typename)
+static int GII_mouse_close(gii_input *inp)
 {
-	MouseHook *mhook = MOUSE_HOOK(inp);
-	char protname[256];
+	MouseHook *mhook = L_MOUSE_HOOK(inp);
+
+	DPRINT_MISC("linux_mouse cleanup\n");
+	
+	if (tcsetattr(mhook->fd, TCSANOW, &mhook->old_termios) < 0) {
+		DPRINT("tcsetattr failed.\n");
+	}
+
+	close(mhook->fd);
+	free(mhook);
+
+	DPRINT("linux_mouse: exit OK.\n");
+
+	return 0;
+}
+
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+{
+	MouseHook *mhook;
+	char protname[MAX_PROTNAME_LEN+1];
 	char devname[256];
 	char options[256];
+	char argstring[MAX_PROTNAME_LEN+1+128];
 	int mindex, ret;
 	int dtr=-1, rts=-1, baud=-1;
 
+	gii_input *mouseinp;
+	char *spec = "";
+	
+	DPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+
+	/* Initialize */
+
+	if (args && *args) {
+		spec = (char *) args;
+	}
+
 	/* parse the mouse specifier */
 	
-	parse_mouse_specifier(typename, protname, devname, options);
+	parse_mouse_specifier(spec, protname, devname, options);
 	parse_options(options, &baud, &dtr, &rts);
 
-	if (strcmp(protname, "none") == 0) {
+	if (strcmp(protname, "none") == 0
+	    || strlen(protname) > MAX_PROTNAME_LEN) {
 		return GGI_ENODEVICE;
 	}
 
@@ -807,210 +436,31 @@ static int GII_mouse_init(gii_input *inp, char *typename)
 	mhook->type = mice_types[mindex];
 
 	if ((ret = do_mouse_open(inp, devname, dtr, rts, baud)) < 0) {
-
-		fprintf(stderr, "Mouse: Couldn't open mouse.\n");
 		free(mhook);
 		return ret;
 	}
 
-	
-	DPRINT("Mouse: init OK.\n");
-
-	return 0;
-}
-
-static void GII_mouse_exit(gii_input *inp)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	if (tcsetattr(mhook->fd, TCSANOW, &mhook->old_termios) < 0) {
-		DPRINT("tcsetattr failed.\n");
-	}
-
-	close(mhook->fd);
-	mhook->fd = -1;
-
-	free(mhook);
-	inp->priv = NULL;
-
-	DPRINT("Mouse: exit OK.\n");
-}
-
-
-static gii_event_mask GII_mouse_handle_data(gii_input *inp)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-
-	int read_len;
-
-
-	mhook->sent = 0;
-
-	/* read the mouse data */
-
-	read_len = MAX_PACKET_BUF - mhook->packet_len - 1;
-
-	/* ASSERT(read_len >= 1) */
-
-	read_len = read(mhook->fd, mhook->packet_buf + mhook->packet_len, 
-			read_len);
-
-	if (read_len < 1) {
-		perror("Mouse: Error reading mouse");
-		return 0;
-	}
-
-	mhook->packet_len += read_len;
-	
-
-	/* parse any packets */
-
-	while (mhook->packet_len >= mhook->type->minimum_packet_len) {
-
-		int used;
-
-		used = do_parse_packet(inp);
-
-		if (used <= 0) {
-			break;	 /* not enough data yet */
-		}
-
-		mhook->packet_len -= used;
-
-		if (mhook->packet_len > 0) {
-		
-			memmove(mhook->packet_buf, mhook->packet_buf + used,
-				mhook->packet_len);
-		} else {
-			mhook->packet_len = 0;
-		}
-	}
-
-	DPRINT_EVENTS("mouse_handle_data() done.\n");
-
-	return mhook->sent;
-}
-
-
-/* ---------------------------------------------------------------------- */
-
-
-static gii_event_mask GII_mouse_poll(gii_input *inp)
-{
-	MouseHook *mhook = MOUSE_HOOK(inp);
-	
-	gii_event_mask result = 0;
-
-
-	DPRINT_MISC("mouse: poll(%p)\n", inp);
-	
-	for (;;) {
-
-		fd_set readset;
-
-		struct timeval t = {0,0};
-		int rc;
-
-		FD_ZERO(&readset);
-		FD_SET(mhook->fd, &readset);
-
-		/* FIXME !!! doesn't handle -EINTR */
-		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
-
-		if (rc <= 0)
-			break;
-
-		result |= GII_mouse_handle_data(inp);
-	}
-
-	return result;
-}
-
-
-/* ---------------------------------------------------------------------- */
-
-
-static gii_cmddata_getdevinfo mouse_devinfo =
-{
-	"Mouse",		/* long device name */
-	"maus",			/* shorthand */
-	emPointer,		/* can_generate */
-	4,			/* num_buttons (ambit) */
-	0			/* num_axes */
-};
-
-static int GII_mouse_getdevinfo(gii_input *inp, gii_event *ev)
-{
-	gii_cmddata_getdevinfo *DI;
-
-	ev->cmd.size   = sizeof(gii_cmd_nodata_event) +
-		         sizeof(gii_cmddata_getdevinfo);
-	ev->cmd.type   = evCommand;
-	ev->cmd.origin = inp->origin;
-	ev->cmd.target = 0;
-	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;
-
-	*DI = mouse_devinfo;
-
-	return 0;
-}
-
-
-/* ---------------------------------------------------------------------- */
-
-
-static int GII_mouse_close(gii_input *inp)
-{
-	DPRINT_MISC("Mouse cleanup\n");
-
-	if (MOUSE_HOOK(inp)) {
-		GII_mouse_exit(inp);
-	}
-
-	return 0;
-}
-
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
-{
-	char *spec = "";
-	
-	gii_event ev;
-
-
-	DPRINT_MISC("mouse starting.(args=\"%s\",argptr=%p)\n",args,argptr);
-
-	/* Initialize */
-
-	if (args && *args) {
-		spec = (char *) args;
-	}
-
-	if (GII_mouse_init(inp, spec) < 0) {
-		return -1;
-	}
-	
-	/* We leave these on the default handlers
-	 *	inp->GIIseteventmask = _GIIstdseteventmask;
-	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
-	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 */
-
-	inp->GIIeventpoll = GII_mouse_poll;
+	inp->GIIeventpoll = NULL;
 	inp->GIIclose = GII_mouse_close;
 
-	inp->targetcan = emPointer;
-	inp->GIIseteventmask(inp, emPointer);
+	inp->targetcan = 0;
+	inp->curreventmask = 0;
 
-	inp->maxfd = MOUSE_HOOK(inp)->fd + 1;
-	FD_SET(MOUSE_HOOK(inp)->fd, &inp->fdset);
+	inp->maxfd = 0;
+	FD_ZERO(&inp->fdset);
 
-	/* Send initial cmdDevInfo event */
-	GII_mouse_getdevinfo(inp, &ev);
-	_giiEvQueueAdd(inp, &ev);
-	
-	DPRINT_MISC("mouse fully up\n");
+	/* protname length is (guaranteed to have been) checked above */
+	sprintf(argstring, "input-mouse:%d,%s", mhook->fd, mhook->type->name);
+	if ((mouseinp = giiOpen(argstring, NULL)) == NULL) {
+		GII_mouse_close(inp);
+		free(mhook);
+		return GGI_ENODEVICE;
+	}
+
+	inp = giiJoinInputs(inp, mouseinp);
+
+	DPRINT_MISC("linux_mouse fully up\n");
 
 	return 0;
 }
+
