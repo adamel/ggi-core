@@ -215,6 +215,15 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 				continue;
 			}
 
+			if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
+				/* Got async event */
+				char dummy;
+				read(inp->cache->asyncpipes[0], &dummy, 1);
+				inp->cache->haveasync = 0;
+				tmpmask = (inp->queue->seen & mask);
+				if (tmpmask) return tmpmask;
+			}
+
 			/* Give the sources a try. */
 			tmpmask = _giiPollall(inp, mask, &allfds);
 			
@@ -274,6 +283,15 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			}
 			if (time_up) return 0;
 			continue;
+		}
+
+		if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
+			/* Got async event */
+			char dummy;
+			read(inp->cache->asyncpipes[0], &dummy, 1);
+			inp->cache->haveasync = 0;
+			tmpmask = (inp->queue->seen & mask);
+			if (tmpmask) return tmpmask;
 		}
 
 		/* Time is up or we have something */
@@ -448,6 +466,18 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 					matched_fds--;
 				}
 			}
+
+			if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
+				/* Got async event */
+				char dummy;
+				read(inp->cache->asyncpipes[0], &dummy, 1);
+				inp->cache->haveasync = 0;
+				tmpmask = (inp->queue->seen & *mask);
+				if (tmpmask) {
+					*mask = tmpmask;
+					return selectret;
+				}
+			}
 			
 			if (poll_for_gii_events) {
 				/* Give the sources a try. */
@@ -548,6 +578,18 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			}
 		}
 		
+		if (FD_ISSET(inp->cache->asyncpipes[0], &allfds)) {
+			/* Got async event */
+			char dummy;
+			read(inp->cache->asyncpipes[0], &dummy, 1);
+			inp->cache->haveasync = 0;
+			tmpmask = (inp->queue->seen & *mask);
+			if (tmpmask) {
+				*mask = tmpmask;
+				return selectret;
+			}
+		}
+
 		tmpmask = _giiPollall(inp, *mask,
 				      (selectret > 0) ? &allfds : NULL);
 		
@@ -572,4 +614,101 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 
 	/* Never reached, but makes compilers happy */
 	return 0;
+}
+
+
+gii_inputchain_cache *_giiCacheAlloc(void)
+{
+	gii_inputchain_cache *ret;
+
+	ret = malloc(sizeof(gii_inputchain_cache));
+	if (ret == NULL) return NULL;
+
+	if (pipe(ret->asyncpipes) != 0) {
+		free(ret);
+		return NULL;
+	}
+
+	ret->count = 1;		/* Usage count */
+	ret->maxfd = 0;
+	FD_ZERO(&ret->fdset);
+	ret->eventmask = 0;
+	ret->inputcan  = 0;
+	ret->flags     = 0;
+	ret->havesafe  = 0;
+	ret->haveasync = 0;
+
+	return ret;
+}
+
+
+void _giiCacheFree(gii_inputchain_cache *cache)
+{
+	close(cache->asyncpipes[0]);
+	close(cache->asyncpipes[1]);
+	free(cache);
+}	
+
+
+void _giiAsyncNotify(gii_input *inp)
+{
+	char dummy;
+
+	if (inp->cache->haveasync) {
+		/* Only having one byte in the pipe will make things easier */
+		return;
+	}
+
+	inp->cache->haveasync = 1;
+	write(inp->cache->asyncpipes[1], &dummy, 1);
+}
+
+
+/* Update cache data for an input chain
+ */
+void _giiUpdateCache(gii_input *inp)
+{
+	struct gii_input *curr = inp;
+	fd_set	hlpfd;
+	int i;
+	
+	GIIDPRINT_CORE("_giiUpdateCache(%p) called\n", inp);
+
+	inp->cache->maxfd = 0;
+	FD_ZERO(&inp->cache->fdset);
+	FD_SET(inp->cache->asyncpipes[0], &inp->cache->fdset);
+	inp->cache->eventmask = 0;
+	inp->cache->inputcan  = 0;
+	inp->cache->flags     = 0;
+	inp->cache->havesafe  = 0;
+
+	do {
+		if (curr->GIIgetselectfdset) {
+			int sourcemax = curr->GIIgetselectfdset(curr, &hlpfd);
+
+			for (i = 0; i < sourcemax; i++) {
+				if (FD_ISSET(i, &hlpfd)) {
+					GIIDPRINT_EVENTS("Found fd: %d \n", i);
+					FD_SET(i, &inp->cache->fdset);
+				}
+			}
+			if (sourcemax > inp->cache->maxfd) {
+				inp->cache->maxfd = sourcemax;
+			}
+		}
+
+		if (curr->GIIgeteventmask) {
+			inp->cache->eventmask 
+				|= curr->GIIgeteventmask(curr);
+		}
+
+		inp->cache->inputcan |= curr->targetcan;
+		inp->cache->flags |= curr->flags;
+
+		if (curr->safequeue && curr->safequeue->count) {
+			inp->cache->havesafe = 1;
+		}
+
+		curr = curr->next;
+	} while (curr != inp);	/* looped through once. */
 }
