@@ -307,7 +307,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	/* Assume first visual's pixelformat properties */
-	LIBGGI_PIXFMT(vis) = LIBGGI_PIXFMT(tilehook->vislist[0]);
+	memcpy(LIBGGI_PIXFMT(vis), LIBGGI_PIXFMT(tilehook->vislist[0]), 
+		sizeof(ggi_pixelformat));
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
@@ -367,6 +368,9 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		tm->visible.x=tm->virt.x;
 	if(tm->visible.y==GGI_AUTO)
 		tm->visible.y=tm->virt.y;
+
+	if(tm->frames==GGI_AUTO)
+		tm->frames = 1;
 
 	for(i = 0; i<tilehook->numvis; i++) {
 		/* Note that we don't use ggiCheckGraphMode() since we don't want 
