@@ -3,7 +3,7 @@
 
    Test for the Range Manager.
 
-   Authors:     2001 Eric Faurot     [eric.faurot@info.unicaen.fr]
+   Authors:     2001 Eric Faurot     [eric.faurot@gmail.com]
   
    This code is placed in the public domain and may be used freely for any
    purpose.

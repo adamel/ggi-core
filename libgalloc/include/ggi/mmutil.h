@@ -5,7 +5,7 @@
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
    Copyright (C) 2001 Brian S. Julin    [bri@calyx.com]
-   Copyright (C) 2001 Eric Faurot       [eric.faurot@info.unicaen.fr]
+   Copyright (C) 2001 Eric Faurot       [eric.faurot@gmail.com]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
