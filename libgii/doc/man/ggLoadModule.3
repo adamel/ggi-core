@@ -1,4 +1,4 @@
-.TH "ggLoadModule" 3 "2004-08-05" "libgg-current" GGI
+.TH "ggLoadModule" 3 "2004-10-29 13:21:32 CEST" "libgg-current" GGI
 .SH NAME
 \fBggLoadModule\fR, \fBggFreeModule\fR, \fBggGetSymbolAddress\fR : Portable code module loading facilities
 .SH SYNOPSIS
@@ -27,17 +27,17 @@ is also provided as part of the LibGG configuration abstraction system
 (see \fBggMLoadModule\fR.)
 
 \fBggLoadModule\fR finds a loadable collection of code symbols known by
-the name \fBname\fR through whatever system is available on the operating
+the name \fIname\fR through whatever system is available on the operating
 system.  The symbols are loaded into the address space of the caller.
-If the \fBflags\fR parameter contains the bitflag GG_MODULE_GLOBAL, then
+If the \fIflags\fR parameter contains the bitflag GG_MODULE_GLOBAL, then
 certain symbols in the collection are also made accessible to any modules
 also loaded through \fBggLoadModule\fR.  This may happen even if the bitflag
 is not supplied, depending on the underlying system, but to guarantee
 it you must use the bitflag.
 
 \fBggFreeModule\fR unloads the symbol collection represented by the 
-handle \fBmodule\fR, which must have been previously loaded with 
-\fBggLoadModule\fR  (\fBmodule\fR should be a return value from a previous 
+handle \fImodule\fR, which must have been previously loaded with 
+\fBggLoadModule\fR  (\fImodule\fR should be a return value from a previous 
 call to \fBggLoadModule\fR.)  Reference counts are kept to ensure that 
 redundantly loaded symbol collections are not discarded until their 
 last owner releases them.  Calling \fBggFreeModule\fR on a handle too
@@ -46,10 +46,10 @@ Accessing symbols after the collections they were contained in are
 unloaded will produce undesirable and undefined results.
 
 \fBggGetSymbolAddress\fR searches the symbol collection represented by the 
-handle \fBmodule\fR, which has been loaded with \fBggLoadModule\fR (and
+handle \fImodule\fR, which has been loaded with \fBggLoadModule\fR (and
 not yet unloaded with \fBggFreeModule\fR, of course) for a symbol named
-\fBsymbol\fR, so that the application may use the item associated with the
-symbol.  The parameter \fBmodule\fR should be a return value from 
+\fIsymbol\fR, so that the application may use the item associated with the
+symbol.  The parameter \fImodule\fR should be a return value from 
 a previous call to \fBggLoadModule\fR.   As \fBggGetSymbolAddress\fR may 
 have no way of knowing what the symbol represents, the application 
 must take the responsibility for assigning the item a correct C type.

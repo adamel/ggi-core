@@ -519,7 +519,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->targetcan = emKey | emPointer;
 	inp->curreventmask = emKey | emPointer;
 
-	if (tolower(options[OPT_NOKEYFOCUS].result[0]) == 'n') {
+	if (tolower((uint8)options[OPT_NOKEYFOCUS].result[0]) == 'n') {
 		priv->keyfocus = 1;
 	} else {
 		priv->keyfocus = 0;

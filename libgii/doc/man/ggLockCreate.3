@@ -1,4 +1,4 @@
-.TH "ggLockCreate" 3 "2004-08-05" "libgg-current" GGI
+.TH "ggLockCreate" 3 "2004-10-29 13:21:32 CEST" "libgg-current" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Lowest common denominator locking facilities
 .SH SYNOPSIS
@@ -48,7 +48,7 @@ that when coding for both environments, there are only two situations
 where locks are appropriate to use.  These two situations are 
 described in the examples below.
 
-Cleanup handlers created with \fBggRegisterCleanup\fR should not 
+Cleanup handlers created with \fBggRegisterCleanup(3)\fR should not 
 call any of these functions.
 
 LibGG must be compiled with threading support if multiple threads 
@@ -62,45 +62,45 @@ place.)
 
 \fBggLockCreate\fR creates a new lock.  The new lock is initially unlocked.
 
-\fBggLockDestroy\fR destroys a \fBlock\fR, and should only be called when
-\fBlock\fR is unlocked, otherwise the results are undefined and probably
+\fBggLockDestroy\fR destroys a \fIlock\fR, and should only be called when
+\fIlock\fR is unlocked, otherwise the results are undefined and probably
 undesirable.
 
-\fBggLock\fR will lock the \fBlock\fR and return immediately, but only
-if the \fBlock\fR is unlocked.  If the \fBlock\fR is locked, \fBggLock\fR will
-not return until the \fBlock\fR gets unlocked by a later call to 
-\fBggUnlock\fR.  In either case \fBlock\fR will be locked when \fBggLock\fR returns.  
+\fBggLock\fR will lock the \fIlock\fR and return immediately, but only
+if the \fIlock\fR is unlocked.  If the \fIlock\fR is locked, \fBggLock\fR will
+not return until the \fIlock\fR gets unlocked by a later call to 
+\fBggUnlock\fR.  In either case \fIlock\fR will be locked when \fBggLock\fR returns.  
 \fBggLock\fR is "atomic," such that only one waiting call to \fBggLock\fR will 
 return (or one call to \fBggTryLock\fR will return successfully) each 
-time \fBlock\fR is unlocked.  Order is \*fBnot*\fR guaranteed by LibGG -- 
+time \fIlock\fR is unlocked.  Order is \*fBnot*\fR guaranteed by LibGG -- 
 if two calls to \fBggLock\fR are made at different times on the same 
-\fBlock\fR, either one may return when the \fBlock\fR is unlocked 
+\fIlock\fR, either one may return when the \fIlock\fR is unlocked 
 regardless of which call was made first.  (It is even possible 
-for a call to \fBggTrylock\fR to grab the \fBlock\fR right after it is 
+for a call to \fBggTrylock\fR to grab the \fIlock\fR right after it is 
 unlocked, even though a call to \fBggLock\fR was already waiting on the 
-\fBlock\fR.)
+\fIlock\fR.)
 
-\fBggTryLock\fR attempts to lock the \fBlock\fR, but unlike \fBggLock\fR it
-always returns immediately whether or not the \fBlock\fR was locked 
-to begin with.  The return value indicates whether the \fBlock\fR was 
-locked at the time \fBggTryLock\fR was invoked.  In either case \fBlock\fR 
+\fBggTryLock\fR attempts to lock the \fIlock\fR, but unlike \fBggLock\fR it
+always returns immediately whether or not the \fIlock\fR was locked 
+to begin with.  The return value indicates whether the \fIlock\fR was 
+locked at the time \fBggTryLock\fR was invoked.  In either case \fIlock\fR 
 will be locked when \fBggTryLock\fR returns.
 
-\fBggUnlock\fR unlocks the \fBlock\fR.  If any calls to \fBggLock\fR or \fBggTryLock\fR
+\fBggUnlock\fR unlocks the \fIlock\fR.  If any calls to \fBggLock\fR or \fBggTryLock\fR
 are subsequently invoked, or have previously been invoked on 
-the \fBlock\fR, one of the calls will lock \fBlock\fR and return.
+the \fIlock\fR, one of the calls will lock \fIlock\fR and return.
 As noted above, which \fBggLock\fR call returns is not specified by LibGG
 and any observed behavior should not be relied upon.  Immediacy is 
 also \*fBnot*\fR guaranteed; a waiting call to \fBggLock\fR may take some time 
-to return.  \fBggUnlock\fR may be called, successfully, even if \fBlock\fR 
+to return.  \fBggUnlock\fR may be called, successfully, even if \fIlock\fR 
 is already unlocked, in which case, nothing will happen (other than
 a memory barrier.)
 
-In all the above functions, where required, the \fBlock\fR parameter 
+In all the above functions, where required, the \fIlock\fR parameter 
 \*fBmust*\fR be a valid lock, or the results are undefined, may contradict 
 what is written here, and, in general, bad and unexpected things might
 happen to you and your entire extended family.  The functions do 
-\*fBnot*\fR validate the \fBlock\fR; It is the responsibility of the calling 
+\*fBnot*\fR validate the \fIlock\fR; It is the responsibility of the calling 
 code to ensure it is valid before it is used.
 
 Remember, locking is a complicated issue (at least, when coding for
@@ -143,7 +143,7 @@ somehow known that increment_foo is not being executed by any code outside
 the task handler.)
 
 Another use of gglocks is to delay or skip execution of a task handler
-registered with \fBggAddTask\fR.  It is important for developers working 
+registered with \fBggAddTask(3)\fR.  It is important for developers working 
 in a multi-threaded environment to consider this when they use tasks,
 because in single-threaded environments tasks interrupt the flow of control
 and may in fact themselves be immune to interruption.  As such they 

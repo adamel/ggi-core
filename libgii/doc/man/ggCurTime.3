@@ -1,4 +1,4 @@
-.TH "ggCurTime" 3 "2004-08-05" "libgg-current" GGI
+.TH "ggCurTime" 3 "2004-10-29 13:21:32 CEST" "libgg-current" GGI
 .SH NAME
 \fBggCurTime\fR, \fBggUSleep\fR, \fBggUSlumber\fR : Portable Time Routines
 .SH SYNOPSIS
@@ -14,10 +14,10 @@ void ggUSlumber(sint32 usecs);
 .fi
 
 .SH DESCRIPTION
-\fBggCurTime\fR fills the timeval structure pointed to by \fBtv\fR with 
+\fBggCurTime\fR fills the timeval structure pointed to by \fItv\fR with 
 the current time to the best precision available on the executing platform.
 
-\fBggUSleep\fR sleeps for at least \fBusec\fR microseconds, to the best 
+\fBggUSleep\fR sleeps for at least \fIusec\fR microseconds, to the best 
 precision available on the executing platform, but may be woken up by
 a signal or other unspecified condition.  It is not guaranteed that
 ggUSleep will wake up prematurely for any specific reason.  It is mainly

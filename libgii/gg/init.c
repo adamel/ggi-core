@@ -32,6 +32,9 @@
 #include <signal.h>
 
 #include <ggi/internal/gg.h>
+#include <ggi/internal/gg_debug.h>
+
+uint32           _ggDebug   = 0;
 
 void		*_gg_global_mutex = NULL;
 static int	 _ggLibIsUp = 0;
@@ -62,7 +65,8 @@ gg_option _gg_optlist[] =
 int ggInit(void)
 {
 	int ret;
-
+	char * str;
+	
 	/* Initialize only at first call. */
 	if (_ggLibIsUp > 0) {
 		/* Lock serves as memory write barrier for increment. */
@@ -71,7 +75,20 @@ int ggInit(void)
 		ggUnlock(_gg_global_mutex);
 		return 0;
 	}
-
+	
+	str = getenv("GG_DEBUGSYNC");
+	if (str != NULL) {
+		_ggDebug |= GGDEBUG_SYNC;
+	}
+	
+	str = getenv("GG_DEBUG");
+	if (str != NULL) {
+		_ggDebug |= atoi(str) & GGDEBUG_ALL;
+		GGDPRINT_CORE("%s Debugging=%d\n",
+			      GGDEBUG_ISSYNC ? "sync" : "async",
+			      _ggDebug);
+	}
+	
 	/* We don't need to lock here because it is illegal to use
 	 * LibGG API until the first call to ggInit() returns, and
 	 * specifically illegal to call two overlapping ggInit() calls

@@ -13,6 +13,7 @@ AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
 AM_MAINTAINER_MODE
 AM_ENABLE_STATIC
 
+
 dnl ========================================================================
 dnl Set some defaults
 

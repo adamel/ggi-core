@@ -145,7 +145,7 @@ static int GII_fd_sendevent(gii_input *inp, gii_event *ev)
 	return GGI_EEVUNKNOWN;	/* Unknown command */
 }
 
-#define SKIPNONNUM(str)	while(!isdigit((int)(*str)) && (*str) != '\0'){str++;}
+#define SKIPNONNUM(str)	while(!isdigit((uint8)(*str)) && (*str) != '\0'){str++;}
 static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 {
 	SKIPNONNUM(result);

@@ -1,4 +1,4 @@
-.TH "giiQueryDeviceInfo" 3 "2003-03-30" "libgii-current" GGI
+.TH "giiQueryDeviceInfo" 3 "2004-10-27 16:46:56 CEST" "libgii-current" GGI
 .SH NAME
 \fBgiiQueryDeviceInfo\fR, \fBgiiQueryDeviceInfoByNumber\fR : Get information about input sources
 .SH SYNOPSIS
@@ -19,16 +19,16 @@ transparent to the program, information about the device that is
 actually attached to a given gii input and origin id can be queried,
 e.g. for configuration interfaces.
 
-For \fBgiiQueryDeviceInfo\fR the parameters \fBinp\fR and \fBorigin\fR
+For \fBgiiQueryDeviceInfo\fR the parameters \fIinp\fR and \fIorigin\fR
 select the input to query. This version is usually used, if you want
 to identify a device after getting an event from it.
 
-For \fBgiiQueryDeviceInfoByNumber\fR the parameters \fBinp\fR and
-\fBnumber\fR select the input to query - \fBorigin\fR gets set to the
+For \fBgiiQueryDeviceInfoByNumber\fR the parameters \fIinp\fR and
+\fInumber\fR select the input to query - \fIorigin\fR gets set to the
 origin ID the queried device has. This version is used, when you want
 to query all known devices.
 
-The queried data is put into \fBinfo\fR.  See
+The queried data is put into \fIinfo\fR.  See
 \fBgii_cmddata_getdevinfo(3)\fR for the description of the structure.
 .SH RETURN VALUE
 Returns \fB0\fR on success (info is valid, then) or \fB-1\fR otherwise.

@@ -91,22 +91,23 @@ the format.
 Environment Variable:
 ---------------------
 
-LibGG uses the environment variable $GG_OPTS, and expects it to contain
-a valid option string as documented in the manpage for `ggParseOpts`.
-The available options are documented along with the LibGG API functions 
-which they most affect.
+LibGG uses the environment variable :var:`GG_OPTS`, and expects it to
+contain a valid option string as documented in the manpage for
+`ggParseOpts`.  The available options are documented along with the
+LibGG API functions which they most affect.
 
 
 Reserved Signal:
 ----------------
 
-LibGG requires the exclusive use of one signal under certain environments.
-This signal defaults to SIGPROF, where available, but may be configured 
-through the GG_OPTS option "-signum=n" where :p:`n` represents the 
-numerical value of the signal to use.  This signal should not be one of 
-the fatal signals handled by the LibGG cleanup facilities, and must be 
-a signal onto which a handler may be assigned.  Applications should not 
-install handlers or alter the signal handler in any way for this signal.
+LibGG requires the exclusive use of one signal under certain
+environments.  This signal defaults to SIGPROF, where available, but
+may be configured through the GG_OPTS option ``-signum=n`` where
+:p:`n` represents the numerical value of the signal to use.  This
+signal should not be one of the fatal signals handled by the LibGG
+cleanup facilities, and must be a signal onto which a handler may be
+assigned.  Applications should not install handlers or alter the
+signal handler in any way for this signal.
 
 
 BUGS:

@@ -31,6 +31,7 @@
 #include <string.h>
 
 #include <ggi/gg.h>
+#include <ggi/internal/gg_debug.h>
 
 typedef enum {
 	GG_BUNDLE_DYNAMIC,
@@ -214,7 +215,7 @@ gg_bundle ggLoadBundle(const char *location) {
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
-			ggDPrintf(1, "LibGG", "unable to open lib: %s\n", err);
+			GGDPRINT_BNDL("unable to open lib: %s\n", err);
 		}
 		return NULL;
 	}

@@ -37,7 +37,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#define SKIPWHITE(str)	while (isspace((int)*(str))) (str)++
+#define SKIPWHITE(str)	while (isspace((uint8)*(str))) (str)++
 
 static char *events[EV_MAX + 1] =
     { "Reset", "Key", "Relative", "Absolute", NULL, NULL, NULL, NULL, NULL,
