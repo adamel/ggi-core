@@ -1311,6 +1311,7 @@ if test "x$use_debug" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
   if test "$ac_cv_c_compiler_gnu" = "yes"; then
+    CFLAGS="$CFLAGS -pedantic"
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
