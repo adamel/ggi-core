@@ -27,7 +27,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <errno.h>
 
 #include "Xvisual.h"
 
@@ -57,7 +56,7 @@ static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 
 	if (x<0 || x > mode->virt.x - mode->visible.x ||
 	    y<0 || y > mode->virt.y - mode->visible.y)
-	     return -EINVAL;
+	     return -1;
 
 	XF86DGASetViewPort(xhook->display, xhook->screen,
 			   x, mode->virt.y*vis->d_frame_num + y);
