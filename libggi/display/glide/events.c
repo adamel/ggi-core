@@ -1,91 +1,170 @@
-/* 
-   LibGGI GLIDE target - Event handling
+/* ------------------------------------------------------------------------ 
+ *	events.c  :  Display-Glide
+ * ------------------------------------------------------------------------
+ *
+ *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *
+ *	This library is free software; you can redistribute it and/or
+ *	modify it under the terms of the GNU Library General Public
+ *	License as published by the Free Software Foundation; either
+ *	version 2, or (at your option) any later version.
+ *
+ *	You should have received a copy of the GNU Library General
+ *	Public License along with this program; see the file
+ *	COPYING.LGPL.  If not, write to the Free Software Foundation,
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
+ *
+ * ------------------------------------------------------------------------
+ */
 
-   Copyright (C) 1997-1998 Jon Taylor	[taylorj@ecs.csus.edu]
-
-   This library is free software; you can redistribute it and/or
-   modify it under the terms of the GNU Library General Public
-   License as published by the Free Software Foundation; either
-   version 2 of the License, or (at your option) any later version.
-
-   This library is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-   Library General Public License for more details.
-
-   You should have received a copy of the GNU Library General Public
-   License along with this library; if not, write to the Free
-   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-*/
+#include <unistd.h>
+#include <stdlib.h>
+#include <string.h>
+#include <termios.h>
+#include <fcntl.h>
 
 #include <sys/time.h>
 #include <sys/types.h>
-#include <unistd.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <linutil.h>
+#include <sys/ioctl.h>
+
+#include <linux/kd.h>
+#include <linux/vt.h>
+#include <linux/keyboard.h>
+
+#include "ggi-dl.h"
 
 #include "glidevisual.h"
-#include "ggi-dl.h"
+
+
 #include "../common/evqueue.inc"
 
-/************************** GGI Functions ***************************/
-/* Event Handling */
+
+#define VTSWITCH_PRIV(vis)	(GLIDE_PRIV(vis)->vtswitch_priv)
+#define KEYBOARD_PRIV(vis)	(GLIDE_PRIV(vis)->kbd_priv)
+#define MOUSE_FD(vis)		(GLIDE_PRIV(vis)->mouse_fd)
+#define MOUSE_PRIV(vis)		(GLIDE_PRIV(vis)->mouse_priv)
+#define JOYSTICK_FD(vis)	(GLIDE_PRIV(vis)->joy_fd)
+#define JOYSTICK_PRIV(vis)	(GLIDE_PRIV(vis)->joy_priv)
+#define SPACEORB_FD(vis)	(GLIDE_PRIV(vis)->orb_fd)
+#define SPACEORB_PRIV(vis)	(GLIDE_PRIV(vis)->orb_priv)
+
+#include "../Linux_common/vtswitch.inc"
+#include "../Linux_common/key_trans.inc"
+#include "../Linux_common/keyboard.inc"
+#include "../Linux_common/mouse.inc"
+
+/* #include "../Linux_common/joystick.inc" */
+/* #include "../Linux_common/spaceorb.inc" */
+
+
+/* ---------------------------------------------------------------------- */
+
+
+static void glide_send_expose_event(ggi_visual *vis)
+{
+	ggi_event ev;
+
+	ev.any.size   = sizeof(ggi_expose_event);
+	ev.any.type   = evExpose;
+	ev.any.origin = EV_ORIGIN_NONE;
+	ev.any.target = EV_TARGET_NONE;
+
+	EV_TIMESTAMP(& ev);
+
+	ev.expose.x = ev.expose.y = 0;
+	ev.expose.w = ev.expose.h = 0;   /* i.e. the whole screen */
+
+	_ggiEvQueueAdd(vis, &ev);
+
+	DPRINT_EVENTS("display-fbdev: EXPOSE sent.\n");
+}
+
+
 ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
+	struct glide_hooks *ff = LIBGGI_PRIVATE(vis);
 
-#define BUFFER_SIZE (sizeof(ggi_event)*4)
-//	int err, n, x, y, b;
-	char c;
-//	struct timeval *timeout, t_zero = {0, 0};
-//	static int lx = 0, ly = 0, lb = 0, lastkey = 0;
 	ggi_event_mask evmask;
-	ggi_event ggievent;
 
-	if (t==NULL) {
-		DPRINT_EVENTS("glide: GGIeventpoll(%p, 0x%.8x, NULL)\n",
-			      vis,mask);
+	int err;
+	
+
+	DPRINT_EVENTS("display-glide: eventpoll mask=0x%08x ", mask);
+
+	if (t == NULL) {
+		DPRINT_EVENTS("timeout=NULL\n");
 	} else {
-		DPRINT_EVENTS("glide: GGIeventpoll(%p, 0x%.8x, {%d,%d})\n",
-			      vis,mask, t->tv_sec,t->tv_usec);
+		DPRINT_EVENTS("timeout=(%d,%d)\n", t->tv_sec, t->tv_usec);
 	}
 
-	evmask = _ggiEvQueueSeen(vis, mask);
-	if (evmask != 0) return evmask;
 
-	do {
-//		__NewEvent(&ggievent);
-		
-		ggievent.any.type = 0;
-		
-		/* FIXME! Timeout's aren't possble here! */
-		if (!lin_kbhit() && t != NULL)	break;
-		
-		while (!lin_kbhit()) ;
-		c = lin_getch();
-		DPRINT("got event %d", c);
+	for (evmask = _ggiEvQueueSeen(vis, mask);
+	     evmask == 0;
+	     evmask = _ggiEvQueueSeen(vis, mask)) {
 
-		ggievent.any.type = evKeyPress;
-		ggievent.any.size = sizeof(ggi_key_event);
-		ggievent.key.sym = c;
-		ggievent.key.label = c;
-		ggievent.key.code = c;
-		EV_TIMESTAMP(&ggievent);
+		fd_set fds;
+		int fdmax;
 
-		_ggiEvQueueAdd(vis, &ggievent);
+		FD_ZERO(&fds);
 		
-		evmask = _ggiEvQueueSeen(vis, mask);
+		FD_SET(LIBGGI_SELECT_FD(vis), &fds);
+		fdmax = LIBGGI_SELECT_FD(vis);
+
+		if (ff->mouse_fd >= 0) {
+			FD_SET(ff->mouse_fd, &fds);
+			if (ff->mouse_fd > fdmax) {
+				fdmax = ff->mouse_fd;
+			}
+		}
+
+
+		/* check for VT switch-back */
+
+		if (ff->need_redraw) {
+			glide_send_expose_event(vis);
+			ff->need_redraw = 0;
+		}
+
+
+		/* NB: The following EINTR handling assumes the Linux
+		 * behaviour of select(), which modifies the timeout to
+		 * indicate the time not slept.
+		 */
+
+		err = select(fdmax+1, &fds, NULL, NULL, t);
+
+		if ((err < 0) && (errno == EINTR)) {
+			continue;
 		
-	} while (evmask == 0 && t == NULL);
-	
+		} else if (err < 0) {
+			DPRINT_EVENTS("display-glide: select error.\n");
+			return 0;
+
+		} if (err == 0) {   /* select timed-out */
+			DPRINT_EVENTS("display-glide: eventpoll timed out.\n");
+			return 0;
+		}
+
+
+		if (FD_ISSET(LIBGGI_SELECT_FD(vis), &fds)) {
+			keyboard_handle_data(vis);
+
+		} else if ((ff->mouse_fd >= 0) &&
+		           FD_ISSET(ff->mouse_fd, &fds)) {
+			mouse_handle_data(vis);
+		}
+	}
+
 	return evmask;
 }
+
 
 int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 {
 	/* Block if we don't have anything queued... */
+	
 	GGIeventpoll(vis, mask, NULL);
+
 	return _ggiEvQueueRelease(vis, ev, mask);
 }

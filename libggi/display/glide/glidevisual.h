@@ -38,6 +38,10 @@ struct glide_hooks
 	GrLfbSrcFmt_t src_format;
 	FxI32 stride_in_bytes;
 	void *data;
+	void *kbd_priv;
+	void *mouse_priv;
 	int flushlock;
+	int mouse_fd;
+	int need_redraw;
 	_ggi_opmansync *opmansync;
 };

@@ -52,7 +52,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	glideinfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
 	
 	glideinfo->flushlock = 0;
-
+	glideinfo->mouse_fd = -1;
+	
 	if (!_ggiAddDL(vis, "helper-mansync", (char *)glideinfo->opmansync, 0))
 	{
 		fprintf(stderr, "display-glide: Could not load required helper-mansync!\n");
@@ -73,6 +74,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	vis->opdisplay->getmode = GGIgetmode;
 	vis->opdisplay->setmode = GGIsetmode;
 	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->getapi = GGIgetapi;
+	vis->opdisplay->flush = GGIflush;	
 	vis->opdisplay->setflags = GGIsetflags;
 
 	/* Has Event management */
@@ -80,7 +83,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	vis->opdisplay->eventread = GGIeventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
 	
-	return GGI_DL_OPDISPLAY | GGI_DL_OPDRAW;
+	return GGI_DL_OPDISPLAY;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
