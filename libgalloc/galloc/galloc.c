@@ -527,36 +527,6 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
  * "gray area" API
  */
 
-int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
-{
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(dot != NULL);
-
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
-
-	dot->x = pixel.x / LIBGGI_MODE(vis)->dpp.x;
-	dot->y = pixel.y / LIBGGI_MODE(vis)->dpp.y;
-
-	return GALLOC_OK;
-}	/* ggiGAPixel2Dot */
-
-
-int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
-{
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(pixel != NULL);
-
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
-
-	pixel->x = LIBGGI_MODE(vis)->dpp.x * dot.x;
-	pixel->y = LIBGGI_MODE(vis)->dpp.y * dot.y;
-
-	return GALLOC_OK;
-}	/* ggiGADot2Pixel */
-
-
 int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
                       ggi_coord subunit, ggi_coord *unit)
 {
@@ -599,6 +569,163 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 
 	return GALLOC_OK;
 }	/* ggiGAUnit2SubUnit */
+
+
+
+int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
+{
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(dot != NULL);
+
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
+
+	dot->x = pixel.x / LIBGGI_MODE(vis)->dpp.x;
+	dot->y = pixel.y / LIBGGI_MODE(vis)->dpp.y;
+
+	return GALLOC_OK;
+}	/* ggiGAPixel2Dot */
+
+
+int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
+{
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(pixel != NULL);
+
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
+
+	pixel->x = LIBGGI_MODE(vis)->dpp.x * dot.x;
+	pixel->y = LIBGGI_MODE(vis)->dpp.y * dot.y;
+
+	return GALLOC_OK;
+}	/* ggiGADot2Pixel */
+
+
+/* Convert any nature measure to pixels and vice versa.
+ */
+int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		    ggi_coord coord, ggi_coord *pixel)
+{
+	ggi_float mmpp_x;	/* mm per pixel */
+	ggi_float mmpp_y;	/* mm per pixel */
+	ggi_coord size;
+	LIB_ASSERT(vis != NULL);
+
+	/* We know, this size is always given in mm */
+	size = LIBGGI_MODE(vis)->size;
+
+	if ((size.x == 0) || (size.y == 0)) {
+		/* Ooops! Unknown or invalid physical size!
+		 * Can't support natural maesures. We fail!
+		 */
+
+		return GALLOC_EFAILED;
+	}	/* if */
+
+	mmpp_x = (ggi_float)(size.x / LIBGGI_MODE(vis)->visible.x);
+	mmpp_y = (ggi_float)(size.y / LIBGGI_MODE(vis)->visible.y);
+
+
+	switch (cb) {
+	case GA_COORDBASE_MILLIMETER:
+		pixel->x = (int)(mmpp_x * coord.x);
+		pixel->y = (int)(mmpp_y * coord.y);
+		break;
+
+	case GA_COORDBASE_MICROMETER:
+		{
+		ggi_float tmp_x, tmp_y;
+
+		/* convert um to mm */
+		tmp_x = (ggi_float)(coord.x / 1000);
+		tmp_y = (ggi_float)(coord.y / 1000);
+
+		pixel->x = (int)(mmpp_x * tmp_x);
+		pixel->y = (int)(mmpp_y * tmp_y);
+		break;
+		}
+
+	case GA_COORDBASE_1_64_INCH:
+		{
+		ggi_float tmp_x, tmp_y;
+
+		/* convert 1/64th inch to mm */
+		tmp_x = (ggi_float)(coord.x / 0.396875);
+		tmp_y = (ggi_float)(coord.y / 0.396875);
+
+		pixel->x = (int)(mmpp_x * tmp_x);
+		pixel->y = (int)(mmpp_y * tmp_y);
+		break;
+		}
+
+	default:
+		/* Sorry, no natural meassure */
+		return GALLOC_EFAILED;
+	}	/* switch */
+
+	return GALLOC_OK;
+}	/* ggiGAConv2Pixel */
+
+
+int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		    ggi_coord pixel, ggi_coord *coord)
+{
+	ggi_float mmpp_x;	/* mm per pixel */
+	ggi_float mmpp_y;	/* mm per pixel */
+	ggi_coord size;
+	LIB_ASSERT(vis != NULL);
+
+	/* We know, this size is always given in mm */
+	size = LIBGGI_MODE(vis)->size;
+
+	if ((size.x == 0) || (size.y == 0)) {
+		/* Ooops! Unknown or invalid physical size!
+		 * Can't support natural maesures. We fail!
+		 */
+
+		return GALLOC_EFAILED;
+	}	/* if */
+
+	mmpp_x = (ggi_float)(LIBGGI_MODE(vis)->visible.x / size.x);
+	mmpp_y = (ggi_float)(LIBGGI_MODE(vis)->visible.y / size.y);
+
+
+	switch (cb) {
+	case GA_COORDBASE_MILLIMETER:
+		coord->x = (int)(mmpp_x * pixel.x);
+		coord->y = (int)(mmpp_y * pixel.y);
+		break;
+
+	case GA_COORDBASE_MICROMETER:
+		coord->x = (int)(mmpp_x * pixel.x);
+		coord->y = (int)(mmpp_y * pixel.y);
+
+		/* convert mm to um */
+		coord->x *= 1000;
+		coord->y *= 1000;
+		break;
+
+	case GA_COORDBASE_1_64_INCH:
+		{
+		ggi_float tmp_x, tmp_y;
+
+		/* convert mm to 1/64th inch */
+		tmp_x = (ggi_float)(pixel.x * 0.396875);
+		tmp_y = (ggi_float)(pixel.y * 0.396875);
+
+		coord->x = (int)(mmpp_x * tmp_x);
+		coord->y = (int)(mmpp_y * tmp_y);
+		break;
+		}
+
+	default:
+		/* Sorry, no natural meassure */
+		return GALLOC_EFAILED;
+	}	/* switch */
+
+	return GALLOC_OK;
+}	/* ggiGAConvPixel2 */
 
 
 

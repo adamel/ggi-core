@@ -203,13 +203,6 @@ int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 /* Unit conversion. Unit can be either (sub-)pixels or (sub-)dots
  */
 
-/* Converts pixel to dots and vice versa.
- * Make sure, that you don't use subpixels or subdots.
- */
-int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot); 
-int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel); 
-
-
 /* Converts subunit 2 unit and vice versa. (Sub-)Unit can be either
  * (sub-)pixel or (sub-)dot.
  */
@@ -218,6 +211,20 @@ int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
 int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 		      ggi_coord unit, ggi_coord *subunit);
 
+
+/* Converts pixel to dots and vice versa.
+ * Make sure, that you don't use subpixels or subdots.
+ */
+int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot); 
+int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel); 
+
+
+/* Convert any nature measure to pixels and vice versa.
+ */
+int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		    ggi_coord coord, ggi_coord *pixel);
+int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		    ggi_coord pixel, ggi_coord *coord);
 
 
 /* return-value GALLOC_OK indicates the present in the reslist.
