@@ -43,6 +43,8 @@ fallback(ggi_visual *src, int sx, int sy, int w, int h,
 	uint8 *dstptr;
 	int stride;
 
+	GGIDPRINT_DRAW("linear-8: fallback to slow crossblit.\n");
+
 	LIBGGIGetPixel(src, sx, sy, &cur_src);
 	cur_src++; /* assure safe init */
 	
