@@ -10,4 +10,4 @@ noinst_PROGRAMS = patchlib
 
 DISTCLEANFILES = libggi.conf
 
-EXTRA_DIST = INSTALL.autoconf autogen.sh
+EXTRA_DIST = ChangeLog.1999 INSTALL.autoconf autogen.sh
