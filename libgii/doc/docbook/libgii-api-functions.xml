@@ -7,33 +7,33 @@
 <refentry id="api-giiinit">
 
 <refmeta>
-<refentrytitle><function>giiInit</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiInit</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiInit</refname>
-<refname>giiExit</refname>
-<refpurpose>Initialize and uninitialize LibGII</refpurpose>
+    <refname id="giiInit">giiInit</refname>
+    <refname id="giiExit">giiExit</refname>
+    <refpurpose>Initialize and uninitialize LibGII</refpurpose>
 </refnamediv>
-
+   
 <refsynopsisdiv>
 <funcsynopsis>
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>int <function>giiInit</function></funcdef>
-<void/>
-</funcprototype>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>int <function>giiExit</function></funcdef>
-<void/>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiInit</function></funcdef>
+    <void/>
+    </funcprototype>
+
+    <funcprototype>
+    <funcdef>int <function>giiExit</function></funcdef>
+    <void/>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -72,37 +72,35 @@
 <para>
     <function>giiExit</function> returns:
 
-<variablelist>
-<varlistentry>
-<term><returnvalue>0</returnvalue></term>
-<listitem><para>
-after successfully cleaning up,
-</para></listitem>
-</varlistentry>
+    <variablelist>
+    <varlistentry>
+    <term><returnvalue>0</returnvalue></term>
+    <listitem><para>
+    after successfully cleaning up,
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><returnvalue>&gt; 0</returnvalue></term>
-<listitem><para>
-the number of 'open' <function>giiInit</function> calls,
-if there has been more than one call to
-<function>giiInit</function>.  As
-<function>giiInit</function> and
-<function>giiExit</function> must be used in properly
-nested pairs, e.g. the first <function>giiExit</function>
-after two <function>giiInit</function>s will return 1.
-</para></listitem>
-</varlistentry>
+    <varlistentry>
+    <term><returnvalue>&gt; 0</returnvalue></term>
+    <listitem><para>
+    the number of 'open' <function>giiInit</function> calls,
+    if there has been more than one call to
+    <function>giiInit</function>.  As <function>giiInit</function> and
+    <function>giiExit</function> must be used in properly nested
+    pairs, e.g. the first <function>giiExit</function> after two
+    <function>giiInit</function>s will return 1.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><returnvalue>&lt; 0</returnvalue></term>
-<listitem><para>
-error, especially if more <function>giiExit</function>
-calls have been done than <function>giiInit</function>
-calls.
-</para></listitem>
-</varlistentry>
-
-</variablelist>
+    <varlistentry>
+    <term><returnvalue>&lt; 0</returnvalue></term>
+    <listitem><para>
+    error, especially if more <function>giiExit</function>
+    calls have been done than <function>giiInit</function>
+    calls.
+    </para></listitem>
+    </varlistentry>
+    </variablelist>
 
 </para>
 
@@ -112,46 +110,50 @@ calls.
 
 <example>
 <title>Initialize and uninitialize LibGII</title>
-  <programlisting>
-if (!giiInit())
-{
+<programlisting>
+if (!giiInit()) {
         exit(EXIT_FAILURE);  /* can't start! */
 }
 <replaceable>/* Do some libgii stuff */</replaceable>
 giiExit();
-  </programlisting>
+</programlisting>
 </example>
 
 </refsect1>
 
-</refentry>
+<refsect1><title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="giiMTInit"/></member>
+<member><xref linkend="giiOpen"/></member>
+</simplelist>
+</refsect1>
 
+</refentry>
+<!-- ******************************************************** -->
 <refentry id="api-giimtinit">
 
 <refmeta>
-<refentrytitle><function>giiMTInit</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiMTInit</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname><function>giiMTInit</function></refname>
-<refpurpose>Make LibGII thread-safe</refpurpose>
+    <refname id="giiMTInit">giiMTInit</refname>
+    <refpurpose>Make LibGII thread-safe</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>int <function>giiMTInit</function></funcdef>
-<void/>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiMTInit</function></funcdef>
+    <void/>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -165,8 +167,8 @@ giiExit();
 </para>
 
 <para>
-    This function does not replace <function>giiInit</function>, which must
-    still be called at least once.
+    This function does not replace <function>giiInit</function>, which
+    must still be called at least once.
 </para>
 
 </refsect1>
@@ -188,35 +190,39 @@ giiExit();
 
 </refsect1>
 
-</refentry>
+<refsect1><title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="giiInit"/></member>
+</simplelist>
+</refsect1>
 
+</refentry>
+<!-- ******************************************************** -->
 <refentry id="api-giipanic">
 
 <refmeta>
-<refentrytitle><function>giiPanic</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiPanic</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiPanic</refname>
-<refpurpose>Exit LibGII programs for fatal errors</refpurpose>
+    <refname id="giiPanic">giiPanic</refname>
+    <refpurpose>Exit LibGII programs for fatal errors</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>void <function>giiPanic</function></funcdef>
-<paramdef>const char *<parameter>format</parameter></paramdef>
-<paramdef><replaceable>...</replaceable></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>void <function>giiPanic</function></funcdef>
+    <paramdef>const char *<parameter>format</parameter></paramdef>
+    <paramdef><replaceable>...</replaceable></paramdef>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -240,7 +246,7 @@ giiExit();
 
 </refsect1>
 
-<refsect1><title>examples</title>
+<refsect1><title>Examples</title>
 
 <example><title>An unrecoverable error</title>
 <programlisting>
@@ -253,61 +259,59 @@ if (my_important_struct->magic != MAGIC) {
 </refsect1>
 
 </refentry>
-
+<!-- ******************************************************** -->
 <refentry id="api-giiopen">
 
 <refmeta>
-<refentrytitle><function>giiOpen</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiOpen</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiOpen</refname>
-<refname>giiJoinInputs</refname>
-<refname>giiSplitInputs</refname>
-<refname>giiClose</refname>
-<refpurpose>Open, join, split and close inputs</refpurpose>
+    <refname id="giiOpen">giiOpen</refname>
+    <refname id="giiJoinInputs">giiJoinInputs</refname>
+    <refname id="giiSplitInputs">giiSplitInputs</refname>
+    <refname id="giiClose">giiClose</refname>
+    <refpurpose>Open, join, split and close inputs</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
 <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>gii_input_t <function>giiOpen</function></funcdef>
-<paramdef>const char *<parameter>input</parameter></paramdef>
-<paramdef><replaceable>...</replaceable></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>gii_input_t <function>giiOpen</function></funcdef>
+    <paramdef>const char *<parameter>input</parameter></paramdef>
+    <paramdef><replaceable>...</replaceable></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>gii_input_t <function>giiJoinInputs</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_input_t <parameter>inp2</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>gii_input_t <function>giiJoinInputs</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_input_t <parameter>inp2</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiSplitInputs</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_input_t *<parameter>newhand</parameter></paramdef>
-<paramdef>uint32 <parameter>origin</parameter></paramdef>
-<paramdef>uint32 <parameter>flags</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiSplitInputs</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_input_t *<parameter>newhand</parameter></paramdef>
+    <paramdef>uint32 <parameter>origin</parameter></paramdef>
+    <paramdef>uint32 <parameter>flags</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiClose</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiClose</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
 
-<para>  
+<para>
     <function>giiOpen</function> opens an input. This function is
     given the name of an input driver to load. Passing
     <symbol>NULL</symbol> here results in an auto-select mechanism,
@@ -328,10 +332,7 @@ if (my_important_struct->magic != MAGIC) {
     Parameters which can be represented in text format are usually
     transfered in the <parameter>input</parameter> parameter, in the
     format: 
-    <literal>
-      <token><replaceable>library_name</replaceable></token>:
-      <token><replaceable>arguments</replaceable></token>
-    </literal>
+    <literal><replaceable>library_name</replaceable>:<replaceable>arguments</replaceable></literal>
 </para>
 
 <para>
@@ -378,8 +379,7 @@ if (my_important_struct->magic != MAGIC) {
       If you want to handle input while also using LibGGI, using
       LibGII functions such as <function>giiOpen</function> is almost
       certainly <emphasis>not</emphasis> what you want.  Use LibGGI
-      functions such as <link
-      linkend="api-ggieventpoll">ggiEventRead</link> with the LibGGI
+      functions such as <xref linkend="ggiEventRead"/> with the LibGGI
       visual instead.
     </para>
 </important>
@@ -390,8 +390,10 @@ if (my_important_struct->magic != MAGIC) {
 
 <para>
     <function>giiOpen</function> and <function>giiJoin</function>
-    return the opened or joined input (<type>gii_input_t</type>), or
-    <symbol>NULL</symbol> for error.
+    return the opened or joined input, or
+    <returnvalue>NULL</returnvalue> for error.
+    The <type>gii_input_t</type> type is opaque to the programmer
+    and can only be used through GGI functions.
 </para>
 
 <para>
@@ -405,16 +407,17 @@ if (my_important_struct->magic != MAGIC) {
     <returnvalue>GGI_OK</returnvalue> (== 0) for normal
     success, or <returnvalue>1</returnvalue> if the input which was
     split off was the same as the one passed in
-    <parameter>inp</parameter> (in which case, newhand may contain
-    a handle to a joined set of visuals.)  Otherwise, it returns an
-    error code.
+    <parameter>inp</parameter> (in which case,
+    <parameter>newhand</parameter> may contain a handle to a joined
+    set of visuals.)  Otherwise, it returns an error code.
 </para>
 
 </refsect1>
 
 <refsect1><title>Examples</title>
 
-<informalexample><programlisting>
+<example><title>GII input management</title>
+<programlisting>
 gii_input_t inp, inp2, inp3;
 
 /* Initialize the GII library. This must be called before any other
@@ -465,67 +468,64 @@ giiClose(inp);
 
 /* Now close down LibGII. */
 giiExit();
-</programlisting></informalexample>
+</programlisting>
+</example>
 
 </refsect1>
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-giiinit"/></member>
+<member><xref linkend="giiInit"/></member>
 </simplelist>
-
 </refsect1>
 
 </refentry>
-
-
+<!-- ******************************************************** -->
 <refentry id="api-giiseteventmask">
 
 <refmeta>
-<refentrytitle><function>giiSetEventMask</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiSetEventMask</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiSetEventMask</refname>
-<refname>giiGetEventMask</refname>
-<refname>giiAddEventMask</refname>
-<refname>giiRemoveEventMask</refname>
-<refpurpose>Set the types of events queued</refpurpose>
+    <refname id="giiSetEventMask">giiSetEventMask</refname>
+    <refname id="giiGetEventMask">giiGetEventMask</refname>
+    <refname id="giiAddEventMask">giiAddEventMask</refname>
+    <refname id="giiRemoveEventMask">giiRemoveEventMask</refname>
+    <refpurpose>Set the types of events queued</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>int <function>giiSetEventMask</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event_mask <parameter>evm</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiSetEventMask</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event_mask <parameter>evm</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>gii_event_mask <function>giiGetEventMask</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>gii_event_mask <function>giiGetEventMask</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiAddEventMask</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiAddEventMask</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiRemoveEventMask</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiRemoveEventMask</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -574,67 +574,67 @@ giiExit();
 
 </refsect1>
 
+<refsect1><title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="gii_event_mask"/></member>
+</simplelist>
+</refsect1>
+
 </refentry>
-
-
-
-
-
+<!-- ******************************************************** -->
 <refentry id="api-giieventpoll">
 
 <refmeta>
-<refentrytitle><function>giiEventPoll</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiEventPoll</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiEventPoll</refname>
-<refname>giiEventSelect</refname>
-<refname>giiEventsQueued</refname>
-<refname>giiEventRead</refname>
-<refpurpose>Wait for and receive events</refpurpose>
+    <refname id="giiEventPoll">giiEventPoll</refname>
+    <refname id="giiEventSelect">giiEventSelect</refname>
+    <refname id="giiEventsQueued">giiEventsQueued</refname>
+    <refname id="giiEventRead">giiEventRead</refname>
+    <refpurpose>Wait for and receive events</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>gii_event_mask <function>giiEventPoll</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
-<paramdef>struct timeval *<parameter>t</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>gii_event_mask <function>giiEventPoll</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
+    <paramdef>struct timeval *<parameter>t</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiEventSelect</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event_mask *<parameter>mask</parameter></paramdef>
-<paramdef>int <parameter>n</parameter></paramdef>
-<paramdef>fd_set *<parameter>readfds</parameter></paramdef>
-<paramdef>fd_set *<parameter>writefds</parameter></paramdef>
-<paramdef>fd_set *<parameter>exceptfds</parameter></paramdef>
-<paramdef>struct timeval *<parameter>timeout</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiEventSelect</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event_mask *<parameter>mask</parameter></paramdef>
+    <paramdef>int <parameter>n</parameter></paramdef>
+    <paramdef>fd_set *<parameter>readfds</parameter></paramdef>
+    <paramdef>fd_set *<parameter>writefds</parameter></paramdef>
+    <paramdef>fd_set *<parameter>exceptfds</parameter></paramdef>
+    <paramdef>struct timeval *<parameter>timeout</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiEventsQueued</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiEventsQueued</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiEventRead</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event *<parameter>ev</parameter></paramdef>
-<paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiEventRead</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event *<parameter>ev</parameter></paramdef>
+    <paramdef>gii_event_mask <parameter>mask</parameter></paramdef>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -708,10 +708,9 @@ giiExit();
     <citerefentry>
       <refentrytitle><function>select</function></refentrytitle>
       <manvolnum>2</manvolnum>
-    </citerefentry>
-    . Unlike other LibGGI/LibGII functions, it also uses
-    <symbol>errno</symbol>. It will update the timeout regardless of
-    whether or not the system call does so.
+    </citerefentry>. Unlike other LibGGI/LibGII functions, it also
+    uses <symbol>errno</symbol>. It will update the timeout regardless
+    of whether or not the system call does so.
 </para>
 
 <para>
@@ -755,40 +754,37 @@ for(;;) {
 
         <replaceable>/* Do other stuff */</replaceable>
 }
-  </programlisting>
+</programlisting>
 </example>
 </refsect1>
 
 </refentry>
-
-
+<!-- ******************************************************** -->
 <refentry id="api-giieventsend">
 
 <refmeta>
-<refentrytitle><function>giiEventSend</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiEventSend</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiEventSend</refname>
-<refpurpose>Inject an event into the input</refpurpose>
+    <refname id="giiEventSend">giiEventSend</refname>
+    <refpurpose>Inject an event into the input</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>int <function>giiEventSend</function></funcdef>
-<paramdef>gii_input_t <parameter>inp</parameter></paramdef>
-<paramdef>gii_event *<parameter>ev</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiEventSend</function></funcdef>
+    <paramdef>gii_input_t <parameter>inp</parameter></paramdef>
+    <paramdef>gii_event *<parameter>ev</parameter></paramdef>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -828,49 +824,47 @@ for(;;) {
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-giieventpoll"/></member>
+<member><xref linkend="giiEventPoll"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
+<!-- ******************************************************** -->
 <refentry id="api-giiquerydeviceinfo">
 
 <refmeta>
-<refentrytitle><function>giiQueryDeviceInfo</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiQueryDeviceInfo</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiQueryDeviceInfo</refname>
-<refname>giiQueryDeviceInfoByNumber</refname>
-<refpurpose>Get information about a given GII input source</refpurpose>
+    <refname id="giiQueryDeviceInfo">giiQueryDeviceInfo</refname>
+    <refname id="giiQueryDeviceInfoByNumber">giiQueryDeviceInfoByNumber</refname>
+    <refpurpose>Get information about a given GII input source</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>int <function>giiQueryDeviceInfo</function></funcdef>
-<paramdef>gii_input_t *<parameter>inp</parameter></paramdef>
-<paramdef>uint32 <parameter>origin</parameter></paramdef>
-<paramdef>gii_cmddata_getdevinfo *<parameter>info</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiQueryDeviceInfo</function></funcdef>
+    <paramdef>gii_input_t *<parameter>inp</parameter></paramdef>
+    <paramdef>uint32 <parameter>origin</parameter></paramdef>
+    <paramdef>gii_cmddata_getdevinfo *<parameter>info</parameter></paramdef>
+    </funcprototype>
 
-<funcprototype>
-<funcdef>int <function>giiQueryDeviceInfoByNumber</function></funcdef>
-<paramdef>gii_input_t *<parameter>inp</parameter></paramdef>
-<paramdef>uint32 <parameter>number</parameter></paramdef>
-<paramdef>uint32 *<parameter>origin</parameter></paramdef>
-<paramdef>gii_cmddata_getdevinfo *<parameter>info</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiQueryDeviceInfoByNumber</function></funcdef>
+    <paramdef>gii_input_t *<parameter>inp</parameter></paramdef>
+    <paramdef>uint32 <parameter>number</parameter></paramdef>
+    <paramdef>uint32 *<parameter>origin</parameter></paramdef>
+    <paramdef>gii_cmddata_getdevinfo *<parameter>info</parameter></paramdef>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -898,40 +892,9 @@ for(;;) {
 </para>
 
 <para>
-    The queried data is put into <parameter>info</parameter>, which
-    has the following fields:
-      <variablelist>
-        <varlistentry>
-	  <term><replaceable>longname</replaceable></term>
-	  <listitem><para>
-	  Name of the device (string, 74+\0 chars max)
-	  </para></listitem>
-	</varlistentry>
-	<varlistentry>
-	<term><replaceable>shortname</replaceable></term>
-	<listitem><para>
-	Abbreviated devicename (string, 4+\0 chars max)
-	</para></listitem>
-      </varlistentry>
-      <varlistentry>
-        <term>gii_event_mask <replaceable>can_generate</replaceable></term>
-	<listitem><para>
-	Events this device can generate
-	</para></listitem>
-      </varlistentry>
-      <varlistentry>
-        <term><replaceable>num_buttons</replaceable></term>
-	<listitem><para>
-	  Number of keys/buttons this device has
-	  </para></listitem>
-      </varlistentry>
-      <varlistentry>
-        <term><replaceable>num_axes</replaceable></term>
-	<listitem><para>
-	  Number of valuator axes the device has
-	  </para></listitem>
-      </varlistentry>
-    </variablelist>
+    The queried data is put into <parameter>info</parameter>.
+    See <xref linkend="gii_cmddata_getdevinfo"/> for the description
+    of the structure.
 </para>
 
 </refsect1>
@@ -947,41 +910,39 @@ for(;;) {
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-giiqueryvalinfo"/></member>
+<member><xref linkend="giiQueryValInfo"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
+<!-- ******************************************************** -->
 <refentry id="api-giiqueryvalinfo">
 
 <refmeta>
-<refentrytitle><function>giiQueryValInfo</function></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>giiQueryValInfo</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname>giiQueryValInfo</refname>
-<refpurpose>Get data about valuators</refpurpose>
+    <refname id="giiQueryValInfo">giiQueryValInfo</refname>
+    <refpurpose>Get data about valuators</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-
 <funcsynopsis>
 
-<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+    <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
-<funcprototype>
-<funcdef>int <function>giiQueryValInfo</function></funcdef>
-<paramdef>gii_input_t *<parameter>inp</parameter></paramdef>
-<paramdef>uint32 <parameter>origin</parameter></paramdef>
-<paramdef>uint32 <parameter>valnumber</parameter></paramdef>
-<paramdef>gii_cmddata_getdevinfo *<parameter>info</parameter></paramdef>
-</funcprototype>
+    <funcprototype>
+    <funcdef>int <function>giiQueryValInfo</function></funcdef>
+    <paramdef>gii_input_t *<parameter>inp</parameter></paramdef>
+    <paramdef>uint32 <parameter>origin</parameter></paramdef>
+    <paramdef>uint32 <parameter>valnumber</parameter></paramdef>
+    <paramdef>gii_cmddata_getvalinfo *<parameter>info</parameter></paramdef>
+    </funcprototype>
 
 </funcsynopsis>
-
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -1005,69 +966,9 @@ for(;;) {
 </para>
 
 <para>
-    The queried data is put into <parameter>info</parameter>, which
-    has the following fields:
-    <variablelist>
-      <varlistentry>
-        <term><replaceable>number</replaceable></term>
-	<listitem><para>
-	  Number of the queried valuator.
-	  </para></listitem>
-      </varlistentry>
-      <varlistentry>
-        <term><replaceable>longname</replaceable></term>
-	<listitem><para>
-	  Name of the device (string, 74+\0 chars max)
-	  </para></listitem>
-      </varlistentry>
-      <varlistentry>
-        <term><replaceable>shortname</replaceable></term>
-	<listitem><para>
-	  Abbreviated devicename (string, 4+\0 chars max)
-	  </para></listitem>
-      </varlistentry>
-      <varlistentry>
-      <term>gii_valrange <replaceable>range</replaceable></term>
-      <listitem><para>
-	struct with <type>sint32</type>
-	<structfield>min</structfield>,
-	<structfield>center</structfield>, <structfield>max</structfield>;
-	Contains the minimum, center and maximum values for this
-	valuator. Note, that this range may change on some devices due
-	to calibration, but it is usually not expected that a device
-	recalibrates while in use. You should react gracefully to
-	values received from the valuator that are outside the
-	specified range, though.
-	</para></listitem>
-    </varlistentry>
-    <varlistentry>
-      <term>gii_phystype <replaceable>phystype</replaceable></term>
-      <listitem><para>
-	gives the physical quantity the device measures. The idea is
-	to report the thing the user actually controls. I.e. a
-	Joystick actually measures resistance, but should report
-	GII_PT_ANGLE or GII_PT_FORCE, as that is what the user does to
-	the stick and what results in the changed resistance.
-	</para></listitem>
-    </varlistentry>
-    <varlistentry>
-      <term>sint32 <replaceable>SI_add</replaceable>,
-        <replaceable>SI_mul</replaceable>,
-	<replaceable>SI_div</replaceable>,
-	<replaceable>SI_shift</replaceable>
-      </term>
-      <listitem><para>
-	Using these values, it is possible to give calibration data to
-	the application. In gii.h there is a base unit (according to
-	SI) specified for each phystype. The SI value can be computed
-	using these values and the following formula (unless SI_mul is
-	0, which means the device is non-linear or the factor is
-	unknown).
-
-	SI = (float) (SI_add + value[n]) * (float) SI_mul / (float) SI_div * pow(2.0, SI_shift);
-	</para></listitem>
-    </varlistentry>
-    </variablelist>
+    The queried data is put into <parameter>info</parameter>.
+    See <xref linkend="gii_cmddata_getvalinfo"/> for the description
+    of the structure.
 </para>
 
 </refsect1>
@@ -1075,15 +976,16 @@ for(;;) {
 <refsect1><title>Return value</title>
 
 <para>
-    Returns <returnvalue>0</returnvalue> on success (info is valid,
-    then) or <returnvalue>-1</returnvalue> otherwise. 
+    Returns <returnvalue>0</returnvalue> on success
+    (<parameter>info</parameter> is valid, then) or
+    <returnvalue>-1</returnvalue> otherwise.
 </para>
 
 </refsect1>
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-giiquerydeviceinfo"/></member>
+<member><xref linkend="giiQueryDeviceInfo"/></member>
 </simplelist>
 </refsect1>
 

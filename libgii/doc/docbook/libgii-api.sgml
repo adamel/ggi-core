@@ -1,6 +1,0 @@
-<reference id="libgii-api"><title>LibGII API</title>
-&libgii-api-control;
-&libgii-api-input;
-&libgii-api-device;
-&libgii-api-events;
-</reference>

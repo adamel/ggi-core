@@ -4,62 +4,65 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-filter-tcp">
 
-  <refmeta>
-    <refentrytitle><systemitem>filter-tcp</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>filter-tcp</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>filter-tcp</systemitem></refname>
+<refnamediv>
+    <refname id="filter-tcp">filter-tcp</refname>
     <refpurpose>TCP/IP event repeater</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>filter-tcp</command>
-      <arg choice="plain">:</arg>
-      <arg choice="req"><replaceable>host</replaceable></arg>
-      <arg choice="plain">:</arg>
-      <arg choice="req"><replaceable>port</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>filter-tcp</command>
+    <arg choice="plain">:</arg>
+    <arg choice="req"><replaceable>host</replaceable></arg>
+    <arg choice="plain">:</arg>
+    <arg choice="req"><replaceable>port</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
 
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     This filter send all events on a TCP socket.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+
     <varlistentry>
-      <term><replaceable>host</replaceable></term>
-      <listitem>
-        <para>
-	The name of the host to connect to. If it is set to
-	<literal>listen</literal>, the filter will instead wait for a
-	TCP connection.
-	</para>
-      </listitem>
+    <term><option><replaceable>host</replaceable></option></term>
+    <listitem><para>
+    The name of the host to connect to. If it is set to
+    <literal>listen</literal>, the filter will instead wait for a
+    TCP connection.
+    </para></listitem>
     </varlistentry>
+
     <varlistentry>
-      <term><replaceable>port</replaceable></term>
-      <listitem>
-        <para>
-	The port number to connect to on the remote host. If the
-	filter is waiting for a connection, this is the port number on
-	wich it listens.
-	</para>
-      </listitem>
+    <term><option><replaceable>port</replaceable></option></term>
+    <listitem><para>
+    The port number to connect to on the remote host. If the
+    filter is waiting for a connection, this is the port number on
+    wich it listens.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
 </refsect1>
 
 <refsect1><title>See Also</title>
-  <simplelist type="inline">
-    <member><link linkend="ref-input-tcp">input-tcp</link></member>
-  </simplelist>
+<simplelist type="inline">
+<member><xref linkend="input-tcp"/></member>
+</simplelist>
 </refsect1>
 
 </refentry>

@@ -4,72 +4,76 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-input-linux-kbd">
 
-  <refmeta>
-    <refentrytitle><systemitem>input-linux-kbd</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>input-linux-kbd</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>input-linux-kbd</systemitem></refname>
+<refnamediv>
+    <refname id="input-linux-kbd">input-linux-kbd</refname>
     <refpurpose>Linux console keyboard input</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>input-linux-kbd</command>
-      <arg choice="plain">:</arg>
-      <arg><replaceable>device</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>input-linux-kbd</command>
+    <arg choice="plain">:</arg>
+    <arg><replaceable>device</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
 
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     <systemitem>input-linux-kbd</systemitem> puts the Linux console
     into mediumraw mode and reads keyboard events from it. 
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><replaceable>device</replaceable></term>
-      <listitem>
-        <para>
-	Names the tty to open; the default is
-	<filename>/dev/tty</filename>.
-	</para>
-      </listitem>
+    <term><option><replaceable>device</replaceable></option></term>
+    <listitem><para>
+    Names the tty to open; the default is <filename>/dev/tty</filename>.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
  </refsect1>
 
 <refsect1><title>Environment variables</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><envar>GII_CTRLALT_VTSWITCH</envar></term>
-      <listitem>
-        <para>
-	If set, the key combination to switch VTs is
-	<keycombo>
-	  <keycap>Ctrl</keycap>
-	  <keycap>Alt</keycap>
-	  <keycap>F<replaceable>n</replaceable></keycap>
-	</keycombo>. Otherwise,
-	<keycombo>
-	  <keycap>Alt</keycap>
-	  <keycap>F<replaceable>n</replaceable></keycap>
-	</keycombo> is used.
-	</para>
-      </listitem>
+    <term><envar>GII_CTRLALT_VTSWITCH</envar></term>
+    <listitem><para>
+    If set, the key combination to switch VTs is
+    <keycombo>
+      <keycap>Ctrl</keycap>
+      <keycap>Alt</keycap>
+      <keycap>F<replaceable>n</replaceable></keycap>
+    </keycombo>. Otherwise,
+    <keycombo>
+      <keycap>Alt</keycap>
+      <keycap>F<replaceable>n</replaceable></keycap>
+    </keycombo> is used.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
-</refsect1>  
+
+    </variablelist>
+</refsect1>
 
 <refsect1><title>Features</title>
-  <simplelist>
-    <member>Generates evKey* events.</member>
-  </simplelist>
+<simplelist>
+<member>Generates evKey* events.</member>
+</simplelist>
 </refsect1>
 
 </refentry>

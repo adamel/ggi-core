@@ -4,122 +4,128 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-filter-keytrans">
 
-  <refmeta>
-    <refentrytitle><systemitem>filter-keytrans</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>filter-keytrans</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>filter-key</systemitem></refname>
-    <refname><systemitem>filter-keytrans</systemitem></refname>
+<refnamediv>
+    <refname id="filter-key">filter-key</refname>
+    <refname id="filter-keytrans">filter-keytrans</refname>
     <refpurpose>Generic key event translator</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
+<refsynopsisdiv>
+<cmdsynopsis>
       <command>filter-key</command>
       <arg choice="plain">:</arg>
       <arg><replaceable>file</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+</cmdsynopsis>
+
+<cmdsynopsis>
+      <command>filter-keytrans</command>
+      <arg choice="plain">:</arg>
+      <arg><replaceable>file</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
 
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     This filter translates key events according to a set of
     translation rules. This can be used to remap a keyboard.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+
     <varlistentry>
-      <term><replaceable>file</replaceable></term>
-      <listitem>
-        <para>
-	The name of the configuration file. If none given, the filter
-	will first look for the file
-	<filename>filter/keytrans</filename> in the user GGI directory
-	(<filename class="directory">$HOME/.ggi/</filename> on UNIX),
-	then in the base GGI directory if not found.
-	</para>
-      </listitem>
+    <term><option><replaceable>file</replaceable></option></term>
+    <listitem><para>
+    The name of the configuration file. If none given, the filter
+    will first look for the file
+    <filename>filter/keytrans</filename> in the user GGI directory
+    (<filename class="directory">$HOME/.ggi/</filename> on UNIX),
+    then in the base GGI directory if not found.</para>
+    </listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
 </refsect1>
 
 <refsect1><title>Configuration</title>
-  <para>
+
+<para>
     The mapping is specified through a simple text file, each line
     being a translation rule. A line starting with a
     <literal>#</literal> is a comment. Each line must contain 10
     values in the following order:
 
     <variablelist>
-      <varlistentry>
-        <term>modifier_mask</term>
-	<listitem>
-	  <para>
-	  Consider only the bits set here.
-	  </para>
-	</listitem>
-      </varlistentry>
-      <varlistentry>
-        <term>modifier_value</term>
-	<listitem>
-	  <para>
-	  The bits set above must match this value.
-	  </para>
-	</listitem>
-      </varlistentry>
-      <varlistentry>
-        <term>button_in,label_in,symbol_in</term>
-	<listitem>
-	  <para>
-	  If this is not KEY_UNMAPPED==0xffff, the button/label/symbol
-	  of the incoming key must match these fields.
-	  </para>
-	</listitem>
-      </varlistentry>
-      <varlistentry>
-        <term>modifier_changemask</term>
-	<listitem>
-	  <para>
-	  Change these bits from the original modifiers...
-	  </para>
-	</listitem>
-      </varlistentry>
-      <varlistentry>
-        <term>modifier_ormask</term>
-	<listitem>
-	  <para>
-	  ... set them to these - one shouldn't use that.
-	  </para>
-	</listitem>
-      </varlistentry>
-      <varlistentry>
-        <term>button_out,label_out,symbol_out</term>
-	<listitem>
-	  <para>
-	  The data that is then sent by the keymapper. Any fields set
-	  to KEY_UNMAPPED==0xffff will be copied from the incoming
-	  event.
-	  </para>
-	</listitem>
-      </varlistentry>
+
+    <varlistentry>
+    <term>modifier_mask</term>
+    <listitem><para>
+    Consider only the bits set here.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term>modifier_value</term>
+    <listitem><para>
+    The bits set above must match this value.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term>button_in</term><term>label_in</term><term>symbol_in</term>
+    <listitem><para>
+    If this is not KEY_UNMAPPED==0xffff, the button/label/symbol
+    of the incoming key must match these fields.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term>modifier_changemask</term>
+    <listitem><para>
+    Change these bits from the original modifiers...
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term>modifier_ormask</term>
+    <listitem><para>
+    ... set them to these - one shouldn't use that.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term>button_out</term><term>label_out</term><term>symbol_out</term>
+    <listitem><para>
+    The data that is then sent by the keymapper. Any fields set
+    to <literal>KEY_UNMAPPED==0xffff</literal> will be copied from the
+    incoming event.
+    </para></listitem>
+    </varlistentry>
+    
     </variablelist>
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Example</title>
   <example><title>Mapping a symbol</title>
-    <para>
-    Take any key that produces a symbol of 0x41 ('A') map it to ESC
-    </para>
-    <screen>
+  <screen>
+# Take any key that produces a symbol of 0x41 ('A') map it to ESC
+#
 # modmsk modval buttin lablin symin  modchg modor  butout labout symout
   0x0000 0x0000 0xffff 0xffff 0x0041 0x0000 0x0000 0xffff 0xffff 0x001b
-    </screen>
+  </screen>
   </example>
 </refsect1>
 

@@ -4,28 +4,30 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-input-directx">
 
-  <refmeta>
-    <refentrytitle><systemitem>input-directx</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>input-directx</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>input-directx</systemitem></refname>
+<refnamediv>
+    <refname id="input-directx">input-directx</refname>
     <refpurpose>Win32 DirectX input</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>input-directx</command>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>input-directx</command>
+</cmdsynopsis>
+</refsynopsisdiv>
  
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     Used for Win32 DirectX port of libGGI.  This target cannot be used
     without the DirectX display target, which loads this automatically.
-  </para>
+</para>
+
 </refsect1>
 
 </refentry>

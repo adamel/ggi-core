@@ -4,32 +4,34 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-input-lk201">
 
-  <refmeta>
-    <refentrytitle><systemitem>input-lk201</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>input-lk201</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>input-lk201</systemitem></refname>
+<refnamediv>
+    <refname id="input-lk201">input-lk201</refname>
     <refpurpose>LK201/LK401 keyboard input</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>input-lk201</command>
-      <arg choice="plain">:</arg>
-      <arg><replaceable>file</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>input-lk201</command>
+    <arg choice="plain">:</arg>
+    <arg><replaceable>file</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
  
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     The lk201 and lk401 devices are keyboards made by Digital
     Equipment Corporation for some of there older micro computer
     systems and terminals.
-  </para>
-  <para>
+</para>
+
+<para>
     They connect via a 4 pin RJ connector, which carries 11.8V (+/-
     6%), GND, and two bidirectional async RS423 (RS232 Compatible)
     serial lines, which are Receive and Transmit.
@@ -50,43 +52,48 @@
           |       |
            -------
     </literallayout>
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><replaceable>file</replaceable></term>
-      <listitem>
-        <para>
-	Specifies the serial port device to use
-	(e.g. <filename>/dev/ttyS1</filename>).  If this argument is
-	not specified as part of the input's arguments, then the
-	device named in the environment variable
-	<envar>GII_LK201_OPTIONS</envar> is used.
-	</para>
-      </listitem>
+    <term><option><replaceable>file</replaceable></option></term>
+    <listitem><para>
+    Specifies the serial port device to use
+    (e.g. <filename>/dev/ttyS1</filename>).  If this argument is
+    not specified as part of the input's arguments, then the
+    device named in the environment variable
+    <envar>GII_LK201_OPTIONS</envar> is used.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
 </refsect1>
 
 <refsect1><title>Environment variables</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><envar>GII_LK201_OPTIONS</envar></term>
-      <listitem>
-        <para>
-	File name of serial port.
-	</para>
-      </listitem>
+    <term><envar>GII_LK201_OPTIONS</envar></term>
+    <listitem><para>
+    File name of serial port.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
 </refsect1>  
 
 <refsect1><title>Features</title>
-  <simplelist>
-    <member>Generates evKey* events.</member>
-  </simplelist>
+<simplelist>
+<member>Generates evKey* events.</member>
+</simplelist>
 </refsect1>
 
 </refentry>

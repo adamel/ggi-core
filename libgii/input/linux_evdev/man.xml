@@ -4,58 +4,63 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-input-linux-evdev">
 
-  <refmeta>
-    <refentrytitle><systemitem>input-linux-evdev</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>input-linux-evdev</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>input-linux-evdev</systemitem></refname>
+<refnamediv>
+    <refname id="input-linux-evdev">input-linux-evdev</refname>
     <refpurpose>Linux event interface input</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>input-linux-evdev</command>
-      <arg choice="plain">:</arg>
-      <arg><replaceable>device</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>input-linux-evdev</command>
+    <arg choice="plain">:</arg>
+    <arg><replaceable>device</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
  
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     Reads events from the Linux event interface
     (<filename>/dev/input/eventX</filename>) and converts them to
     LibGII events.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><replaceable>device</replaceable></term>
-      <listitem>
-        <para>
-	Specifies the device to use, the default is
-	<filename>/dev/input/event0</filename>.
-	</para>
-      </listitem>
+    <term><option><replaceable>device</replaceable></option></term>
+    <listitem><para>
+    Specifies the device to use, the default is
+    <filename>/dev/input/event0</filename>.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
 </refsect1>
 
 
 <refsect1><title>Bugs/TODO</title>
-  <simplelist>
-    <member>
-    Key repeat messages are not sent, which can annoy users who want
-    to use the cursor keys.
-    </member>
-    <member>
-    Handles setting of keyclick and bell, which can also annoy users.
-    </member>
-  </simplelist>
+
+<simplelist>
+<member>
+Key repeat messages are not sent, which can annoy users who want
+to use the cursor keys.
+</member>
+<member>
+Handles setting of keyclick and bell, which can also annoy users.
+</member>
+</simplelist>
 </refsect1>
 
 </refentry>

@@ -4,66 +4,68 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-input-mouse">
 
-  <refmeta>
-    <refentrytitle><systemitem>input-mouse</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>input-mouse</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>input-mouse</systemitem></refname>
+<refnamediv>
+    <refname id="input-mouse">input-mouse</refname>
     <refpurpose>Read mouse protocol data from file</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>input-mouse</command>
-      <arg choice="plain">:</arg>
-      <arg choice="req"><replaceable>fd</replaceable></arg>
-      <arg choice="plain">,</arg>
-      <arg choice="req"><replaceable>proto</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>input-mouse</command>
+    <arg choice="plain">:</arg>
+    <arg choice="req"><replaceable>fd</replaceable></arg>
+    <arg choice="plain">,</arg>
+    <arg choice="req"><replaceable>proto</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
 
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     <systemitem>mouse</systemitem> reads mouse protocol data from the
     specified file  descriptor. This input is mainly designed to be
     opened automatically by
     <systemitem>input-linux-mouse</systemitem>, but can also be used
     stand alone.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><replaceable>fd</replaceable></term>
-      <listitem>
-        <para>
-	Specifies the file descriptor to read from.
-	</para>
-      </listitem>
+    <term><option><replaceable>fd</replaceable></option></term>
+    <listitem><para>
+    Specifies the file descriptor to read from.
+    </para></listitem>
     </varlistentry>
+    
     <varlistentry>
-      <term><replaceable>proto</replaceable></term>
-      <listitem>
-        <para>
-	Specifies the mouse protocol to use.  This argument takes the
-	same values as <link linkend="input-mouse-mousetypes">
-	<replaceable>mousetypes</replaceable> in
-	<systemitem>input-linux-mouse</systemitem></link>, except
-	auto-detection is not supported.
-	</para>
-      </listitem>
+    <term><option><replaceable>proto</replaceable></option></term>
+    <listitem><para>
+    Specifies the mouse protocol to use.  This argument takes the
+    same values as <replaceable>mousetypes</replaceable> in
+    <xref linkend="input-linux-mouse"/>, except
+    auto-detection is not supported.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
 </refsect1>
 
 <refsect1><title>Features</title>
-  <simplelist>
-    <member>Generates evPtr* events.</member>
-  </simplelist>
+<simplelist>
+<member>Generates evPtr* events.</member>
+</simplelist>
 </refsect1>
 
 </refentry>
