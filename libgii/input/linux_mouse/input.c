@@ -25,23 +25,30 @@
 ******************************************************************************
 */
 
+#include <ggi/internal/gii-dl.h>
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+
 #include <unistd.h>
 #include <termios.h>
 
-#include <sys/time.h>
 #include <sys/types.h>
-#include <sys/ioctl.h>
+#ifdef HAVE_SYS_STAT_H
 #include <sys/stat.h>
+#endif
+#include <sys/ioctl.h>
+#ifdef HAVE_FCNTL_H
 #include <fcntl.h>
+#endif
 
-#include <ggi/internal/gii.h>
-
-#ifdef __linux__  /* !!! Autoconf me */
+#ifdef HAVE_LINUX_KDEV_T_H
+#ifdef HAVE_LINUX_MAJOR_H
+#define HAVE_LINUX_DEVICE_CHECK
 #include <linux/kdev_t.h>   /* only needed for MAJOR() macro */
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
+#endif
 #endif
 
 #define MAX_OPTLEN	255
@@ -300,28 +307,31 @@ static void parse_mouse_specifier(char *spec, char *protname,
 	}
 
 	if (*protname == '\0' || strcmp(protname, "auto") == 0) {
-		struct stat m_stat;
-
 		/* Protocol hasn't been specified. So try statting the
 		 * file to see if it is a char device with Major == 10.
 		 * In this case, the protocol is most likely BusMouse.
 		 */
 		strcpy(protname, "ms");
+		if (strcmp(devname, "/dev/gpm") == 0) {
+			strcpy(protname, "msc");
+		} else {
+#ifdef HAVE_LINUX_DEVICE_CHECK
+			struct stat m_stat;
 
-#ifdef __linux__ /* FIXME */
-		if ((stat(devname, &m_stat) == 0) &&
-		    S_ISCHR(m_stat.st_mode) &&
-		    (MAJOR(m_stat.st_rdev) == MISC_MAJOR)) {
-			switch (MINOR(m_stat.st_rdev)) {
-			case 1:
-				strcpy(protname, "ps2");
-				break;
-			default:
-				strcpy(protname, "bm");
-				break;
+			if ((stat(devname, &m_stat) == 0) &&
+			    S_ISCHR(m_stat.st_mode) &&
+			    (MAJOR(m_stat.st_rdev) == MISC_MAJOR)) {
+				switch (MINOR(m_stat.st_rdev)) {
+				case 1:
+					strcpy(protname, "ps2");
+					break;
+				default:
+					strcpy(protname, "bm");
+					break;
+				}
 			}
-		}
 #endif
+		}
 	} else if (strcmp(protname, "file") == 0) {
 		char fname[2048];
 		const char *udir = ggGetUserDir();
@@ -354,7 +364,7 @@ static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 
-	for (; *opt != '\0' && isdigit(*opt); opt++) {
+	for (; *opt != '\0' && isdigit((int)*opt); opt++) {
 		*val = ((*val) * 10) + ((*opt) - '0');
 	}
 
