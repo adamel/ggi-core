@@ -1,0 +1,399 @@
+2001-07-10 13:39  soyt
+
+	* doc/man/: input-linux-evdev.7gii, input-linux-kbd.7gii,
+	input-linux-mouse.7gii, input-lk201.7gii, input-mouse.7gii,
+	input-tcp.7gii: added input-*.7gii
+
+2001-07-10 13:31  soyt
+
+	* doc/man/: Makefile.am, giiEventPoll.3gii, giiEventSend.3gii,
+	giiInit.3gii, giiMTInit.3gii, giiOpen.3gii, giiPanic.3gii,
+	giiQueryDeviceInfo.3gii, giiQueryDeviceInfoByNumber.3gii,
+	giiQueryValInfo.3gii, giiSetEventMask.3gii: updated manpages
+
+2001-07-10 09:33  soyt
+
+	* doc/docbook/libgii-ref-inputs.sgml: Manpages fixes
+
+2001-07-10 05:22  thayne
+
+	* configure.in: AM_PROG_LIBTOOL and AM_DISABLE_STATIC are
+	deprecated - use 'AC_' names.
+
+2001-07-09 14:49  thayne
+
+	* ltconfig, m4/libtool.m4: libtool 1.4 has moved tests from
+	ltconfig to libtool.m4.  Delete unecessary ltconfig and update
+	libtool.m4.
+
+2001-07-09 03:02  fortinj
+
+	* doc/README.directx: 
+	New file describing the compilation and installation of libGII for
+	Win32.
+
+2001-07-08 18:30  soyt
+
+	* doc/docbook/libgii-ref-inputs.sgml: added input and target
+	reference.
+
+2001-07-07 19:55  cegger
+
+	* filter/save/Makefile.am, filter/tcp/Makefile.am,
+	input/directx/Makefile.am, input/fdselect/Makefile.am,
+	input/file/Makefile.am, input/inputX/Makefile.am,
+	input/linux_evdev/Makefile.am, input/linux_joy/Makefile.am,
+	input/linux_mouse/Makefile.am, input/lk201/Makefile.am,
+	input/mouse/Makefile.am, input/null/Makefile.am,
+	input/pcjoy/Makefile.am, input/spaceorb/Makefile.am,
+	input/stdin/Makefile.am, input/tcp/Makefile.am,
+	input/x/Makefile.am, input/xwin/Makefile.am: replace /ggi/ by //
+
+2001-07-07 15:02  thayne
+
+	* ltmain.sh: Fixing bug in libtool 1.4 where it won't find
+	interdependency libraries during install to a packaging dir
+
+2001-07-07 11:23  thayne
+
+	* demos/Makefile.am, gii/Makefile.am: Fix more problems linking
+	against uninstalled libraries.
+
+2001-07-07 09:42  thayne
+
+	* Makefile.am, configure.in, libgii.conf.in,
+	filter/keytrans/Makefile.am, filter/mouse/Makefile.am: Closed one
+	more bug that I introduced into configure.in.  This should now
+	allow late substitution of vars during build and install, staticly
+	code paths where they should be, maintain variables like
+	${exec_libdir} derived from other variables such as ${prefix},
+	fully expand recursive variables - such as ${exec_libdir}, peel
+	grapes, and change the furnace filter when required.
+
+2001-07-06 22:14  thayne
+
+	* Makefile.am, configure.in, libgii.conf.in,
+	filter/keytrans/Makefile.am, filter/mouse/Makefile.am: Fixed the
+	autoconf mess I created.  ./configure will now do the correct thing
+	expanding paths while maintaining everything truly relocateable for
+	packaging systems to install to a temp dir.
+	
+	PS Of course things should have never been touched in the first
+	place because everything was initially relocateable with
+	${DESTDIR}, but not everyone uses an up to date automake utility
+	and rpm doesn't do ${DESTDIR} relocation - that's why this mess was
+	started.
+
+2001-07-06 17:15  thayne
+
+	* config.guess, config.sub, ltmain.sh, gii/Makefile.am: Updated
+	libtool to 1.4 and gii/Makefile so that libgg is found in the build
+	tree instead of system lib directories.
+
+2001-07-06 11:46  cegger
+
+	* input/vgl/key2event.c: merged build fix from David J. Hughes
+
+2001-07-06 07:33  cegger
+
+	* gii/Makefile.am: fixed linking path to libgg for libtool 1.4
+
+2001-07-05 00:03  uid30830
+
+	* gii/Makefile.am: fix "cannot find -lgg" -linking error
+
+2001-07-03 15:34  cegger
+
+	* Makefile.am, configure.in, libgii.conf.in, doc/inputs.txt,
+	doc/docbook/libgii-inputs.sgml, filter/keytrans/Makefile.am,
+	filter/mouse/Makefile.am, gii/Makefile.am: merged link and confdir
+	fixes from Thayne Harbaugh
+
+2001-06-30 09:56  soyt
+
+	* gii/gii.c, include/ggi/gii.h: changed giiPanic prototype
+
+2001-06-30 09:52  soyt
+
+	* doc/docbook/: libgii-api-control.sgml, libgii-api-input.sgml:
+	reference fixes
+
+2001-06-29 15:32  soyt
+
+	* doc/docbook/libgii-api-input.sgml: documentation fixes
+	(validation+bug)
+
+2001-06-28 16:53  soyt
+
+	* doc/docbook/libgii-api-device.sgml: validation fixes in
+	libgii-api-device.sgml
+
+2001-06-28 16:32  soyt
+
+	* doc/docbook/: libgii-api-device.sgml, libgii-api.sgml: Added
+	reference for giiQueryDeviceInfo,giiQueryDeviceInfoByNumber and
+	giiQueryValInfo
+
+2001-06-27 16:35  stefan
+
+	* input/linux_evdev/input.c: report device name instead of device
+	driver name
+
+2001-06-26 02:18  fortinj
+
+	* libgii.conf.in: 
+	Correct path for Direct-X target is input/dxinput.
+
+2001-06-26 02:16  fortinj
+
+	* gg/plat.h: 
+	Handle differences btwn Windows/Cygwin and Windows.  Cygwin expects
+	'/' as directory separator.  Windows expects '\' as directory
+	separator.
+
+2001-06-22 16:57  soyt
+
+	* doc/docbook/libgii-api.sgml: doc update : fixes + propagation of
+	Brian's changes
+
+2001-06-17 08:34  cegger
+
+	* filter/keytrans/filter.c, filter/mouse/filter.c,
+	filter/save/filter.c, gii/dl.c, gii/gii.c, gii/init.c, gii/unix.c,
+	include/ggi/internal/Makefile.am, include/ggi/internal/gii.h,
+	input/directx/dxinput.h, input/fdselect/input.c,
+	input/file/input.c, input/inputX/linkey.h,
+	input/linux_evdev/linux_evdev.h, input/linux_joy/input.c,
+	input/linux_kbd/linkey.h, input/linux_mouse/input.c,
+	input/lk201/input.c, input/mouse/mouse.h, input/null/input.c,
+	input/pcjoy/input.c, input/spaceorb/input.c, input/stdin/input.c,
+	input/tcp/input.c, input/tcp/libtcp.c, input/vgl/input-vgl.h,
+	input/x/input.c, input/x/xev.h, input/xwin/input.c: don't install
+	gii_debug.h; fixed all compiler errors
+
+2001-06-16 18:55  cegger
+
+	* filter/tcp/: filter.c, libtcp.c: remove auto-copied file during
+	make
+
+2001-06-15 09:47  soyt
+
+	* doc/docbook/: libgii-api-input.sgml, libgii-api.sgml: several
+	fixes
+
+2001-06-13 19:04  skids
+
+	* demos/demo.c, doc/docbook/libgii-input.sgml, doc/man/Makefile.am,
+	doc/man/giiSplitInputs.3gii, filter/tcp/libtcp.c, gii/EXPSYMS,
+	gii/gii.c, include/ggi/gii.h, input/linux_evdev/input.c,
+	input/tcp/libtcp.c: 
+	Added ggiSplitInputs, other minor fixes.
+
+2001-06-13 18:00  cegger
+
+	* include/ggi/internal/Makefile.am: don't install debug headers
+
+2001-06-13 12:02  soyt
+
+	* doc/docbook/: libgii-api-control.sgml, libgii-api-input.sgml,
+	libgii-api.sgml, libgii.sgml: Added libgii-api-... and libgii.sgml
+	for the new doc
+
+2001-06-04 02:22  skids
+
+	* gii/Makefile.am: 
+	Fixed libgii.la dependency_libs
+
+2001-05-31 21:51  skids
+
+	* gg/parse.c: 
+	Added unified unnamed/ordered options support.
+
+2001-05-22 21:44  skids
+
+	* gg/parse.c: 
+	Fixed typo in comments
+
+2001-05-13 01:06  stefan
+
+	* input/linux_evdev/input.c: add the necessary meta info so the
+	client can actually interpret the event
+
+2001-05-12 22:59  cegger
+
+	* install-sh, missing, mkinstalldirs, INSTALL.autoconf,
+	config.guess, config.sub, .cvsignore, ltmain.sh, ChangeLog.1999,
+	INSTALL, Makefile.am, NEWS, autogen.sh, ltconfig, README,
+	acconfig.h, configure.in, libgii.conf.in, ChangeLog, FAQ,
+	demos/mhub.c, demos/.cvsignore, demos/Makefile.am, demos/demo.c,
+	demos/filter.c, demos/mhub.1, demos/xsendbut.c, doc/Makefile.am,
+	doc/.cvsignore, doc/env.txt, doc/inputs.txt,
+	doc/docbook/libgii-book.sgml, doc/docbook/libgii-events.sgml,
+	doc/docbook/libgii-control.sgml, doc/docbook/libgii-env.sgml,
+	doc/docbook/libgii-faq.sgml, doc/docbook/.cvsignore,
+	doc/docbook/Makefile.am, doc/docbook/libgii-input.sgml,
+	doc/docbook/libgii-inputs.sgml, doc/docbook/libgii-masks.sgml,
+	doc/man/.cvsignore, doc/man/Makefile.am,
+	doc/man/giiAddEventMask.3gii, doc/man/giiClose.3gii,
+	doc/man/giiEventRead.3gii, doc/man/giiExit.3gii,
+	doc/man/giiGetEventMask.3gii, doc/man/giiJoinInputs.3gii,
+	doc/man/giiOpen.3gii, doc/man/giiRemoveEventMask.3gii,
+	doc/man/giiEventPoll.3gii, doc/man/giiEventSelect.3gii,
+	doc/man/giiEventSend.3gii, doc/man/giiEventsQueued.3gii,
+	doc/man/giiInit.3gii, doc/man/giiPanic.3gii,
+	doc/man/giiSetEventMask.3gii, doc/man/libgii.7gii,
+	filter/.cvsignore, filter/Makefile.am, filter/keytrans/keytrans,
+	filter/keytrans/.cvsignore, filter/keytrans/EXPSYMS,
+	filter/keytrans/Makefile.am, filter/keytrans/filter.c,
+	filter/mouse/.cvsignore, filter/mouse/EXPSYMS,
+	filter/mouse/Makefile.am, filter/mouse/filter.c,
+	filter/mouse/mouse, filter/save/.cvsignore, filter/save/EXPSYMS,
+	filter/save/Makefile.am, filter/save/filter.c,
+	filter/tcp/.cvsignore, filter/tcp/EXPSYMS, filter/tcp/Makefile.am,
+	filter/tcp/filter.c, filter/tcp/libtcp.c, gg/.cvsignore, gg/conf.c,
+	gg/debug.c, gg/dlptlock.c, gg/gglock.c, gg/init.c, gg/intlock.c,
+	gg/memdebug.c, gg/plat.h, gg/ptlock.c, gg/EXPSYMS, gg/Makefile.am,
+	gg/cleanup.c, gg/dl.c, gg/misc.c, gg/parse.c, gg/gglock.h,
+	gii/.cvsignore, gii/init.c, gii/Makefile.am, gii/gii.c,
+	gii/EXPSYMS, gii/dl.c, gii/unix.c, include/.cvsignore,
+	include/Makefile.am, include/ggi/.cvsignore, include/ggi/errors.h,
+	include/ggi/gii.h, include/ggi/keyboard.h, include/ggi/events.h,
+	include/ggi/gg.h, include/ggi/system.h.in, include/ggi/Makefile.am,
+	include/ggi/gii-unix.h, include/ggi/input/.cvsignore,
+	include/ggi/input/Makefile.am, include/ggi/input/lin_kbd.h,
+	include/ggi/input/xwin.h, include/ggi/internal/.cvsignore,
+	include/ggi/internal/Makefile.am, include/ggi/internal/gii-dl.h,
+	include/ggi/internal/gii.h, include/ggi/internal/gii_debug.h,
+	input/.cvsignore, input/Makefile.am, input/directx/.cvsignore,
+	input/directx/EXPSYMS, input/directx/Makefile.am,
+	input/directx/di.c, input/directx/dxinput.h,
+	input/directx/dxinputkb.h, input/directx/input.c,
+	input/fdselect/.cvsignore, input/fdselect/EXPSYMS,
+	input/fdselect/Makefile.am, input/fdselect/input.c,
+	input/file/.cvsignore, input/file/EXPSYMS, input/file/Makefile.am,
+	input/file/input.c, input/inputX/.cvsignore, input/inputX/EXPSYMS,
+	input/inputX/Makefile.am, input/inputX/input.c,
+	input/inputX/linkey.c, input/inputX/linkey.h,
+	input/linux_evdev/.cvsignore, input/linux_evdev/EXPSYMS,
+	input/linux_evdev/Makefile.am, input/linux_evdev/eventparse.c,
+	input/linux_evdev/input.c, input/linux_evdev/key.c,
+	input/linux_evdev/linux_evdev.h, input/linux_joy/.cvsignore,
+	input/linux_joy/EXPSYMS, input/linux_joy/Makefile.am,
+	input/linux_joy/input.c, input/linux_kbd/.cvsignore,
+	input/linux_kbd/EXPSYMS, input/linux_kbd/Makefile.am,
+	input/linux_kbd/input.c, input/linux_kbd/linkey.c,
+	input/linux_kbd/linkey.h, input/linux_mouse/.cvsignore,
+	input/linux_mouse/EXPSYMS, input/linux_mouse/Makefile.am,
+	input/linux_mouse/input.c, input/lk201/.cvsignore,
+	input/lk201/EXPSYMS, input/lk201/Makefile.am, input/lk201/input.c,
+	input/lk201/keysymShift.dat, input/lk201/keytable.dat,
+	input/lk201/lk201.h, input/mouse/.cvsignore, input/mouse/EXPSYMS,
+	input/mouse/Makefile.am, input/mouse/input.c, input/mouse/mouse.h,
+	input/mouse/packetparse.c, input/null/.cvsignore,
+	input/null/EXPSYMS, input/null/Makefile.am, input/null/input.c,
+	input/pcjoy/.cvsignore, input/pcjoy/EXPSYMS,
+	input/pcjoy/Makefile.am, input/pcjoy/input.c,
+	input/spaceorb/.cvsignore, input/spaceorb/EXPSYMS,
+	input/spaceorb/Makefile.am, input/spaceorb/input.c,
+	input/stdin/.cvsignore, input/stdin/EXPSYMS,
+	input/stdin/Makefile.am, input/stdin/input.c, input/x/.cvsignore,
+	input/x/EXPSYMS, input/x/input.c, input/x/Makefile.am,
+	input/x/xev.c, input/x/xev.h, input/xwin/.cvsignore,
+	input/xwin/EXPSYMS, input/tcp/.cvsignore, input/tcp/EXPSYMS,
+	input/tcp/Makefile.am, input/tcp/input.c, input/tcp/libtcp.c,
+	input/tcp/libtcp.h, input/vgl/.cvsignore, input/vgl/EXPSYMS,
+	input/vgl/Makefile.am, input/vgl/README, input/vgl/input-vgl.h,
+	input/xwin/Makefile.am, input/xwin/input.c, input/vgl/input.c,
+	input/vgl/key2event.c, input/vgl/keycodes.h, m4/.cvsignore,
+	m4/Makefile.am, m4/dllext.m4, m4/extrapaths.m4, m4/libtool.m4,
+	m4/winfuncs.m4: Initial revision
+
+2001-05-12 22:59  cegger
+
+	* install-sh, missing, mkinstalldirs, INSTALL.autoconf,
+	config.guess, config.sub, .cvsignore, ltmain.sh, ChangeLog.1999,
+	INSTALL, Makefile.am, NEWS, autogen.sh, ltconfig, README,
+	acconfig.h, configure.in, libgii.conf.in, ChangeLog, FAQ,
+	demos/mhub.c, demos/.cvsignore, demos/Makefile.am, demos/demo.c,
+	demos/filter.c, demos/mhub.1, demos/xsendbut.c, doc/Makefile.am,
+	doc/.cvsignore, doc/env.txt, doc/inputs.txt,
+	doc/docbook/libgii-book.sgml, doc/docbook/libgii-events.sgml,
+	doc/docbook/libgii-control.sgml, doc/docbook/libgii-env.sgml,
+	doc/docbook/libgii-faq.sgml, doc/docbook/.cvsignore,
+	doc/docbook/Makefile.am, doc/docbook/libgii-input.sgml,
+	doc/docbook/libgii-inputs.sgml, doc/docbook/libgii-masks.sgml,
+	doc/man/.cvsignore, doc/man/Makefile.am,
+	doc/man/giiAddEventMask.3gii, doc/man/giiClose.3gii,
+	doc/man/giiEventRead.3gii, doc/man/giiExit.3gii,
+	doc/man/giiGetEventMask.3gii, doc/man/giiJoinInputs.3gii,
+	doc/man/giiOpen.3gii, doc/man/giiRemoveEventMask.3gii,
+	doc/man/giiEventPoll.3gii, doc/man/giiEventSelect.3gii,
+	doc/man/giiEventSend.3gii, doc/man/giiEventsQueued.3gii,
+	doc/man/giiInit.3gii, doc/man/giiPanic.3gii,
+	doc/man/giiSetEventMask.3gii, doc/man/libgii.7gii,
+	filter/.cvsignore, filter/Makefile.am, filter/keytrans/keytrans,
+	filter/keytrans/.cvsignore, filter/keytrans/EXPSYMS,
+	filter/keytrans/Makefile.am, filter/keytrans/filter.c,
+	filter/mouse/.cvsignore, filter/mouse/EXPSYMS,
+	filter/mouse/Makefile.am, filter/mouse/filter.c,
+	filter/mouse/mouse, filter/save/.cvsignore, filter/save/EXPSYMS,
+	filter/save/Makefile.am, filter/save/filter.c,
+	filter/tcp/.cvsignore, filter/tcp/EXPSYMS, filter/tcp/Makefile.am,
+	filter/tcp/filter.c, filter/tcp/libtcp.c, gg/.cvsignore, gg/conf.c,
+	gg/debug.c, gg/dlptlock.c, gg/gglock.c, gg/init.c, gg/intlock.c,
+	gg/memdebug.c, gg/plat.h, gg/ptlock.c, gg/EXPSYMS, gg/Makefile.am,
+	gg/cleanup.c, gg/dl.c, gg/misc.c, gg/parse.c, gg/gglock.h,
+	gii/.cvsignore, gii/init.c, gii/Makefile.am, gii/gii.c,
+	gii/EXPSYMS, gii/dl.c, gii/unix.c, include/.cvsignore,
+	include/Makefile.am, include/ggi/.cvsignore, include/ggi/errors.h,
+	include/ggi/gii.h, include/ggi/keyboard.h, include/ggi/events.h,
+	include/ggi/gg.h, include/ggi/system.h.in, include/ggi/Makefile.am,
+	include/ggi/gii-unix.h, include/ggi/input/.cvsignore,
+	include/ggi/input/Makefile.am, include/ggi/input/lin_kbd.h,
+	include/ggi/input/xwin.h, include/ggi/internal/.cvsignore,
+	include/ggi/internal/Makefile.am, include/ggi/internal/gii-dl.h,
+	include/ggi/internal/gii.h, include/ggi/internal/gii_debug.h,
+	input/.cvsignore, input/Makefile.am, input/directx/.cvsignore,
+	input/directx/EXPSYMS, input/directx/Makefile.am,
+	input/directx/di.c, input/directx/dxinput.h,
+	input/directx/dxinputkb.h, input/directx/input.c,
+	input/fdselect/.cvsignore, input/fdselect/EXPSYMS,
+	input/fdselect/Makefile.am, input/fdselect/input.c,
+	input/file/.cvsignore, input/file/EXPSYMS, input/file/Makefile.am,
+	input/file/input.c, input/inputX/.cvsignore, input/inputX/EXPSYMS,
+	input/inputX/Makefile.am, input/inputX/input.c,
+	input/inputX/linkey.c, input/inputX/linkey.h,
+	input/linux_evdev/.cvsignore, input/linux_evdev/EXPSYMS,
+	input/linux_evdev/Makefile.am, input/linux_evdev/eventparse.c,
+	input/linux_evdev/input.c, input/linux_evdev/key.c,
+	input/linux_evdev/linux_evdev.h, input/linux_joy/.cvsignore,
+	input/linux_joy/EXPSYMS, input/linux_joy/Makefile.am,
+	input/linux_joy/input.c, input/linux_kbd/.cvsignore,
+	input/linux_kbd/EXPSYMS, input/linux_kbd/Makefile.am,
+	input/linux_kbd/input.c, input/linux_kbd/linkey.c,
+	input/linux_kbd/linkey.h, input/linux_mouse/.cvsignore,
+	input/linux_mouse/EXPSYMS, input/linux_mouse/Makefile.am,
+	input/linux_mouse/input.c, input/lk201/.cvsignore,
+	input/lk201/EXPSYMS, input/lk201/Makefile.am, input/lk201/input.c,
+	input/lk201/keysymShift.dat, input/lk201/keytable.dat,
+	input/lk201/lk201.h, input/mouse/.cvsignore, input/mouse/EXPSYMS,
+	input/mouse/Makefile.am, input/mouse/input.c, input/mouse/mouse.h,
+	input/mouse/packetparse.c, input/null/.cvsignore,
+	input/null/EXPSYMS, input/null/Makefile.am, input/null/input.c,
+	input/pcjoy/.cvsignore, input/pcjoy/EXPSYMS,
+	input/pcjoy/Makefile.am, input/pcjoy/input.c,
+	input/spaceorb/.cvsignore, input/spaceorb/EXPSYMS,
+	input/spaceorb/Makefile.am, input/spaceorb/input.c,
+	input/stdin/.cvsignore, input/stdin/EXPSYMS,
+	input/stdin/Makefile.am, input/stdin/input.c, input/x/.cvsignore,
+	input/x/EXPSYMS, input/x/input.c, input/x/Makefile.am,
+	input/x/xev.c, input/x/xev.h, input/xwin/.cvsignore,
+	input/xwin/EXPSYMS, input/tcp/.cvsignore, input/tcp/EXPSYMS,
+	input/tcp/Makefile.am, input/tcp/input.c, input/tcp/libtcp.c,
+	input/tcp/libtcp.h, input/vgl/.cvsignore, input/vgl/EXPSYMS,
+	input/vgl/Makefile.am, input/vgl/README, input/vgl/input-vgl.h,
+	input/xwin/Makefile.am, input/xwin/input.c, input/vgl/input.c,
+	input/vgl/key2event.c, input/vgl/keycodes.h, m4/.cvsignore,
+	m4/Makefile.am, m4/dllext.m4, m4/extrapaths.m4, m4/libtool.m4,
+	m4/winfuncs.m4: initial import
+
