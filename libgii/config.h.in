@@ -19,6 +19,9 @@
    byte first (like Motorola and SPARC, unlike Intel and VAX).  */
 #undef WORDS_BIGENDIAN
 
+/* Define if the X Window System is missing or not being used.  */
+#undef X_DISPLAY_MISSING
+
 /* Tag plus full path to libgii.conf */
 #define GIICONFFILE "TaG2/etc/ggi/libgii.conf"
 
