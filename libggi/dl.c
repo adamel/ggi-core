@@ -65,7 +65,7 @@
 
 /* Open the dynamic libary requested
  */
-static ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
+ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 {
 	ggi_dlhandle hand,*hp;
 

@@ -30,7 +30,7 @@ BUILDINGDLL=YES
 SUBDIRS=display default extensions
 
 SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c \
-	visual.c debug.c db.c
+	visual.c debug.c db.c gii.c
 
 MFLAGS += GGILIBS=$(GGILIBS)
 
