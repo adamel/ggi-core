@@ -27,7 +27,7 @@
 
 #include <ggi/display/tile.h>
 
-ggi_pixel GGI_tile_mapcolor(ggi_visual *vis,ggi_color *col)
+ggi_pixel GGI_tile_mapcolor(ggi_visual *vis, const ggi_color *col)
 {
 	return ggiMapColor(TILE_PRIV(vis)->vislist[0].vis, col);
 }

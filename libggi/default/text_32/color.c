@@ -56,7 +56,7 @@ static ggi_color ansi_16_colors[16] =
  * !!! FIXME: TEXT32 can really do 256 colors.
  */
 
-ggi_pixel GGI_t32_mapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_t32_mapcolor(ggi_visual *vis, const ggi_color *col)
 {
 	int i;
 	int closest=0;

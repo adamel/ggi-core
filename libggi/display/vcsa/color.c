@@ -96,7 +96,7 @@ static ggi_pixel vcsa_ascii_pixels[7 * NUM_INTENS] =
 };
 
 
-ggi_pixel GGI_vcsa_mapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_vcsa_mapcolor(ggi_visual *vis, const ggi_color *col)
 {
 	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 	ggi_color outer;
