@@ -320,6 +320,31 @@ _gii_dx_SetAcquire(gii_di_priv *priv)
 }
 
 
+void
+_gii_dx_release(gii_di_priv *priv)
+{
+	gii_di_priv_dev *dev;
+	for (dev = priv->devs; dev; dev = dev->next) {
+		if (!dev->dev)
+			continue;
+		IDirectInputDevice2_Release(dev->dev);
+		dev->dev = NULL;
+	}
+	if (priv->pMouse) {
+		IDirectInputDevice2_Release(priv->pMouse);
+		priv->pMouse = NULL;
+	}
+	if (priv->pKeyboard) {
+		IDirectInputDevice2_Release(priv->pKeyboard);
+		priv->pKeyboard = NULL;
+	}
+	if (priv->pDI) {
+		IDirectInput2_Release(priv->pDI);
+		priv->pDI = NULL;
+	}
+}
+
+
 HRESULT
 _gii_dx_GetKBInput(gii_di_priv *priv, DWORD *dwElements, char *kb_buff)
 {

@@ -60,6 +60,7 @@ typedef struct {
 	int			dij_filled;
 	gii_di_priv_obj		*objs;
 	gii_cmddata_getdevinfo  devinfo;
+	gii_cmddata_getvalinfo  *allvalinfos;
 	uint32			origin;
 	int			povs;
 	BYTE			*btn;
@@ -102,5 +103,6 @@ HRESULT _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD * dwElements,
 HRESULT _gii_dx_GetJoyInput(gii_di_priv_dev *dev, DWORD * dwElements,
 			    DWORD *joy_buff);
 HRESULT _gii_dx_DDMessageBox(HWND hWnd, LPCTSTR text, LPCTSTR caption);
+void _gii_dx_release(gii_di_priv *priv);
 
 #define DI_PRIV(inp)  ((gii_di_priv *)(inp)->priv)

@@ -708,6 +708,7 @@ GII_di_close(gii_input *inp)
 	gii_di_priv_obj *obj;
 	void *tmp;
 
+	_gii_dx_release(priv);
 	for (dev = priv->devs; dev; dev = tmp) {
 		if (dev->btn)
 			free(dev->btn);
@@ -715,6 +716,13 @@ GII_di_close(gii_input *inp)
 			tmp = obj->next;
 			free(obj);
 		}
+		/* AIEE! The allvalinfos memory is still referred to by the
+		 * gii core. Pretty rude/dangerous to free it, but there are
+		 * no later notifications so this is the last point at which
+		 * it can be freed.
+		 */
+		if (dev->allvalinfos)
+			free(dev->allvalinfos);
 		tmp = dev->next;
 		free(dev);
 	}
@@ -939,23 +947,23 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	inp->curreventmask = 0;
 
 	for (dev = priv->devs; dev; dev = dev->next) {
-		gii_cmddata_getvalinfo *vinfos = NULL;
 		gii_di_priv_obj *obj;
 
 		if (dev->objs) {
-			vinfos = calloc(dev->devinfo.num_axes,
-					sizeof(*vinfos));
-			if(!vinfos)
+			dev->allvalinfos = calloc(dev->devinfo.num_axes,
+					sizeof(*dev->allvalinfos));
+			if(!dev->allvalinfos)
 				continue;
 		}
 
 		for (i = 0, obj = dev->objs; obj; ++i, obj = obj->next)
-			vinfos[i] = obj->valinfo;
+			dev->allvalinfos[i] = obj->valinfo;
 
-		dev->origin = _giiRegisterDevice(inp, &dev->devinfo, vinfos);
+		dev->origin = _giiRegisterDevice(inp, &dev->devinfo,
+						 dev->allvalinfos);
 		if (dev->origin == 0) {
-			if (vinfos)
-				free(vinfos);
+			if (dev->allvalinfos)
+				free(dev->allvalinfos);
 			free(priv);
 			return GGI_ENOMEM;
 		}
