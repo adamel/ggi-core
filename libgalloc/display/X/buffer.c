@@ -663,13 +663,13 @@ int set_buffer(ggi_visual_t vis,
 
 			dbnum = ggiDBGetNumBuffers(vis);
 			if (dbnum == 0) {
-				goto fail_dontcare;
+				goto buffer_fail;
 			}	/* if */
 
 			buffer->db = ggiDBGetBuffer(vis, dbnum);
 
 			if (!(buffer->db->type & GGI_DB_SIMPLE_PLB)) {
-				goto fail_dontcare;
+				goto buffer_fail;
 			}	/* if */
 
 			if (handle->props->storage_need & GA_STORAGE_READONLY) {
@@ -681,7 +681,7 @@ int set_buffer(ggi_visual_t vis,
 			rc = ggiResourceAcquire(buffer->db->resource, actype);
 			LIB_ASSERT(rc == GALLOC_OK);
 			if (rc != GALLOC_OK) {
-				goto fail_dontcare;
+				goto buffer_fail;
 			}	/* if */
 
 			buffer->buf = NULL;
@@ -690,7 +690,7 @@ int set_buffer(ggi_visual_t vis,
 			buffer->write = buffer->db->write;
 
 			rc = GALLOC_OK;
-			goto exit;
+			goto buffer_exit;
 		}	/* if */
 
 
@@ -699,11 +699,11 @@ int set_buffer(ggi_visual_t vis,
 
 			size = handle->props->size.area.x *
 				handle->props->size.area.y *
-				GT_SIZE(handle->props->sub.tank.gt);
+				GT_ByPP(handle->props->sub.tank.gt);
 
 			buffer->buf = malloc(size);
 			if (!buffer->buf) {
-				goto fail_dontcare;
+				goto buffer_fail;
 			}	/* if */
 
 			buffer->buf_size = size;
@@ -711,7 +711,7 @@ int set_buffer(ggi_visual_t vis,
 			buffer->write = buffer->buf;
 
 			rc = GALLOC_OK;
-			goto exit;
+			goto buffer_exit;
 		}	/* if */
 
 
@@ -721,10 +721,10 @@ int set_buffer(ggi_visual_t vis,
 			int prot, flags;
 			int filesize;
 
-			if (!buffer->filename) goto fail_dontcare;
+			if (!buffer->filename) goto buffer_fail;
 			fd = open(buffer->filename,
 					O_CREAT | O_TRUNC | O_RDWR, 0600);
-			if (fd < 0) goto fail_dontcare;
+			if (fd < 0) goto buffer_fail;
 
 
 			flags = MAP_FIXED | MAP_PRIVATE;
@@ -741,27 +741,138 @@ int set_buffer(ggi_visual_t vis,
 
 			if (buffer->buf == MAP_FAILED) {
 				buffer->buf = NULL;
-				goto fail_dontcare;
+				goto buffer_fail;
 			}	/* if */
 
 			rc = GALLOC_OK;
-			goto exit;
+			goto buffer_exit;
 #else
-			goto fail;
+			goto buffer_fail;
 #endif
 		}	/* if */
 
 
+buffer_exit:
+		GALLOCDPRINT_TARGET("%s:%s:%i: point EXIT\n",
+				DEBUG_INFO);
+		goto exit;
 
-fail_dontcare:
-		GALLOCDPRINT_TARGET("%s:%s:%i: point FAIL_DONTCARE\n",
+buffer_fail:
+		GALLOCDPRINT_TARGET("%s:%s:%i: point FAIL\n",
 				DEBUG_INFO);
 		goto fail;
 
 
+
 	case (GA_RT_BUFFER_SWATCH & GA_RT_SUBTYPE_MASK):
 
-		/* not implemented yet */
+		if (storage_ok & GA_STORAGE_VRAM) {
+			int actype;
+
+			dbnum = ggiDBGetNumBuffers(vis);
+			if (dbnum == 0) {
+				goto swatch_buffer_fail;
+			}	/* if */
+
+			buffer->db = ggiDBGetBuffer(vis, dbnum);
+
+			if (!(buffer->db->type & GGI_DB_SIMPLE_PLB)) {
+				goto swatch_buffer_fail;
+			}	/* if */
+
+			if (handle->props->storage_need & GA_STORAGE_READONLY) {
+				actype = GGI_ACTYPE_READ;
+			} else {
+				actype = (GGI_ACTYPE_READ | GGI_ACTYPE_WRITE);
+			}	/* if */
+
+			rc = ggiResourceAcquire(buffer->db->resource, actype);
+			LIB_ASSERT(rc == GALLOC_OK);
+			if (rc != GALLOC_OK) {
+				goto swatch_buffer_fail;
+			}	/* if */
+
+			buffer->buf = NULL;
+			buffer->buf_size = 0;
+			buffer->read = buffer->db->read;
+			buffer->write = buffer->db->write;
+
+#warning Check here, if swatch has same pixelformat as the mode
+
+			rc = GALLOC_OK;
+			goto swatch_buffer_exit;
+		}	/* if */
+
+
+		if (storage_ok & GA_STORAGE_VIRT) {
+			size_t size;
+
+			size = handle->props->size.linear *
+				GT_ByPP(handle->props->sub.tank.gt);
+
+			buffer->buf = malloc(size);
+			if (!buffer->buf) {
+				goto swatch_buffer_fail;
+			}	/* if */
+
+			buffer->buf_size = size;
+			buffer->read = buffer->buf;
+			buffer->write = buffer->buf;
+
+#warning Check here, if swatch has same pixelformat as the mode
+
+			rc = GALLOC_OK;
+			goto swatch_buffer_exit;
+		}	/* if */
+
+
+		if (storage_ok & GA_STORAGE_SECONDARY) {
+#if 0
+			int fd;
+			int prot, flags;
+			int filesize;
+
+			if (!buffer->filename) goto swatch_buffer_fail;
+			fd = open(buffer->filename,
+					O_CREAT | O_TRUNC | O_RDWR, 0600);
+			if (fd < 0) goto swatch_buffer_fail;
+
+
+			flags = MAP_FIXED | MAP_PRIVATE;
+			prot = PROT_READ;
+			if (!(storage_ok & GA_STORAGE_READONLY)) {
+				prot |= PROT_WRITE;
+			}	/* if */
+
+#warning Set the filesize here
+
+			buffer->buf = mmap(0, filesize, prot, flags, fd, 0);
+
+			close(fd);
+
+			if (buffer->buf == MAP_FAILED) {
+				buffer->buf = NULL;
+				goto swatch_buffer_fail;
+			}	/* if */
+
+#warning Check here, if swatch has same pixelformat as the mode
+
+			rc = GALLOC_OK;
+			goto swatch_buffer_exit;
+#else
+			goto swatch_buffer_fail;
+#endif
+		}	/* if */
+
+
+swatch_buffer_exit:
+		GALLOCDPRINT_TARGET("%s:%s:%i: point swatch EXIT\n",
+				DEBUG_INFO);
+		goto exit;
+
+swatch_buffer_fail:
+		GALLOCDPRINT_TARGET("%s:%s:%i: point swatch FAIL\n",
+				DEBUG_INFO);
 		goto fail;
 
 
@@ -809,14 +920,11 @@ int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
 	case (GA_RT_BUFFER_LSTEREO & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_RSTEREO & GA_RT_SUBTYPE_MASK):
 
-		if ( (storage_ok & GA_STORAGE_TRANSFER)
-		  || (storage_ok & GA_STORAGE_DIRECT)
-		  || (storage_ok & GA_STORAGE_VRAM) )
-		{
+		if (storage_ok & GA_STORAGE_VRAM) {
 			if (buffer->db == NULL) {
 				/* never allocated */
 				rc = GALLOC_OK;
-				goto exit;
+				goto buffer_exit;
 			}	/* if */
 
 			rc = ggiResourceRelease(buffer->db->resource);
@@ -827,7 +935,7 @@ int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
 			buffer->write = NULL;
 
 			rc = GALLOC_OK;
-			goto exit;
+			goto buffer_exit;
 		}	/* if */
 
 
@@ -842,33 +950,84 @@ int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
 			buffer->write = NULL;
 
 			rc = GALLOC_OK;
-			goto exit;
+			goto buffer_exit;
 		}	/* if */
 
 
-		if ( (storage_ok & GA_STORAGE_DONTCARE)
-		  || (storage_ok & GA_STORAGE_SECONDARY) )
-		{
+		if (storage_ok & GA_STORAGE_SECONDARY) {
 			LIB_ASSERT(buffer->buf != NULL);
 
 			rc = munmap(buffer->buf, buffer->buf_size);
 			if (rc < 0) {
-				goto fail_dontcare;
+				goto buffer_fail;
 			}	/* if */
 
 			rc = GALLOC_OK;
-			goto exit;
+			goto buffer_exit;
 		}	/* if */
 
-fail_dontcare:
+buffer_exit:
 		goto fail;
+
+buffer_fail:
+		goto fail;
+
 
 
 	case (GA_RT_BUFFER_SWATCH & GA_RT_SUBTYPE_MASK):
 
-		/* not implemented yet */
-		goto fail;
+		if (storage_ok & GA_STORAGE_VRAM) {
+			if (buffer->db == NULL) {
+				/* never allocated */
+				rc = GALLOC_OK;
+				goto swatch_buffer_exit;
+			}	/* if */
 
+			rc = ggiResourceRelease(buffer->db->resource);
+			LIB_ASSERT(rc == GALLOC_OK);
+
+			buffer->db = NULL;
+			buffer->read = NULL;
+			buffer->write = NULL;
+
+			rc = GALLOC_OK;
+			goto swatch_buffer_exit;
+		}	/* if */
+
+
+		if (storage_ok & GA_STORAGE_VIRT) {
+			LIB_ASSERT(buffer->buf != NULL);
+
+			free(buffer->buf);
+
+			buffer->buf = NULL;
+			buffer->buf_size = 0;
+			buffer->read = NULL;
+			buffer->write = NULL;
+
+			rc = GALLOC_OK;
+			goto swatch_buffer_exit;
+		}	/* if */
+
+
+		if (storage_ok & GA_STORAGE_SECONDARY) {
+			LIB_ASSERT(buffer->buf != NULL);
+
+			rc = munmap(buffer->buf, buffer->buf_size);
+			if (rc < 0) {
+				goto swatch_buffer_fail;
+			}	/* if */
+
+			rc = GALLOC_OK;
+			goto swatch_buffer_exit;
+		}	/* if */
+
+
+swatch_buffer_exit:
+		goto exit;
+
+swatch_buffer_fail:
+		goto fail;
 
 	}	/* switch */
 
