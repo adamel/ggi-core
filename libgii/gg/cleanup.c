@@ -257,7 +257,7 @@ static void register_sighandler(void)
 
 static void unregister_sighandler(void)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < SIGLIST_LEN; i++) {
 		ggsighandler *oldfunc;
@@ -275,7 +275,7 @@ static void unregister_sighandler(void)
 
 static void register_sighandler(void)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < SIGLIST_LEN; i++) {
 		ggsighandler *oldfunc;
