@@ -56,7 +56,7 @@ void _ggi_mem_error(void) {
 void *_ggi_malloc(size_t siz)
 {
 	void *mem = calloc(1, siz);
-	
+
 	if (mem == NULL) {
 		_ggi_mem_error();
 	}
@@ -66,7 +66,7 @@ void *_ggi_malloc(size_t siz)
 void *_ggi_calloc(size_t siz)
 {
 	void *mem = calloc(1, siz);
-	
+
 	if (mem == NULL) {
 		_ggi_mem_error();
 	}
@@ -76,7 +76,7 @@ void *_ggi_calloc(size_t siz)
 void *_ggi_realloc(void *ptr, size_t siz)
 {
 	void *mem = realloc(ptr, siz);
-	
+
 	if (mem == NULL) {
 		_ggi_mem_error();
 	}
@@ -95,7 +95,7 @@ static uint32 _ggi_drvpriv_inuse = 0;
 int _ggi_alloc_drvpriv(void)
 {
 	int idx, v;
-	
+
 	for (idx = 0, v = 1; idx < _GGI_NROF_HELPERS; idx++, v<<=1) {
 		if ((_ggi_drvpriv_inuse & v) == 0) {
 			_ggi_drvpriv_inuse |= v;
@@ -119,14 +119,16 @@ void _ggi_free_drvpriv(int idx)
 
 typedef int   (*__simp_int)(void);
 
+static void *_ggi_alloc_op(int numfuncs)
+{
+	return malloc(sizeof(struct ggi_op_head)
+		      + sizeof(__simp_int*) * numfuncs);
+}
+
 static void *_ggi_init_op(struct ggi_op_head *head, int numfuncs)
 {
 	__simp_int *funcarr;
 	int i;
-
-	if (!head) {
-		head = _ggi_malloc(sizeof(*head) + sizeof(funcarr)*numfuncs);
-	}
 
 	head->dlhandle = NULL;
 	head->dummy = NULL;
@@ -141,19 +143,15 @@ static void *_ggi_init_op(struct ggi_op_head *head, int numfuncs)
 
 static void _ggi_init_allops(ggi_visual *vis, int initall)
 {
-	vis->opdraw	= _ggi_init_op((struct ggi_op_head *)vis->opdraw,
-				       GGI_OPDRAW_NUMFUNCS);
+	_ggi_init_op((struct ggi_op_head *)vis->opdraw, GGI_OPDRAW_NUMFUNCS);
 	vis->opdraw->head.version	= GGI_VERSION_VISUAL_OPDRAW;
-	vis->opcolor	= _ggi_init_op((struct ggi_op_head *)vis->opcolor,
-				       GGI_OPCOLOR_NUMFUNCS);
+	_ggi_init_op((struct ggi_op_head *)vis->opcolor, GGI_OPCOLOR_NUMFUNCS);
 	vis->opcolor->head.version	= GGI_VERSION_VISUAL_OPCOLOR;
-	vis->opgc	= _ggi_init_op((struct ggi_op_head *)vis->opgc,
-				       GGI_OPGC_NUMFUNCS);
+	_ggi_init_op((struct ggi_op_head *)vis->opgc, GGI_OPGC_NUMFUNCS);
 	vis->opgc->head.version		= GGI_VERSION_VISUAL_OPGC;
 	if (initall) {
-		vis->opdisplay
-			= _ggi_init_op((struct ggi_op_head *)vis->opdisplay,
-				       GGI_OPDISPLAY_NUMFUNCS);
+		_ggi_init_op((struct ggi_op_head *)vis->opdisplay,
+			     GGI_OPDISPLAY_NUMFUNCS);
 		vis->opdisplay->head.version = GGI_VERSION_VISUAL_OPDISPLAY;
 	}
 }
@@ -183,23 +181,45 @@ ggi_visual *_ggiNewVisual(void)
 {
 	ggi_visual *vis;
 
-	if ((vis = (ggi_visual *)malloc(sizeof(ggi_visual))) == NULL) {
-		return NULL;
-	}
+	vis = malloc(sizeof(*vis));
+	if (vis == NULL) return NULL;
 
-	if ((vis->mutex = ggLockCreate()) == NULL) {
-		free(vis);
-		return NULL;
-	}
+	vis->mutex = ggLockCreate();
+	if (vis->mutex == NULL) goto out_freevis;
 
 	vis->version = GGI_VERSION_VISUAL;
 	vis->numknownext = 0;
 	vis->extlist = NULL;
 
-	LIBGGI_MODE(vis)	= _ggi_calloc(sizeof(ggi_mode));
-	LIBGGI_PIXFMT(vis)	= _ggi_calloc(sizeof(ggi_pixelformat));
-	LIBGGI_APPLIST(vis)	= _ggi_calloc(sizeof(ggi_db_list));
-	LIBGGI_PRIVLIST(vis)	= _ggi_calloc(sizeof(ggi_db_list));
+	LIBGGI_MODE(vis) = calloc(1, sizeof(ggi_mode));
+	if (LIBGGI_MODE(vis) == NULL) {
+		goto out_destroylock;
+	}
+
+	LIBGGI_PIXFMT(vis) = calloc(1, sizeof(ggi_pixelformat));
+	if (LIBGGI_PIXFMT(vis) == NULL) {
+		goto out_freemode;
+	}
+
+	LIBGGI_APPLIST(vis) = calloc(1, sizeof(ggi_db_list));
+	if (LIBGGI_APPLIST(vis) == NULL) {
+		goto out_freepixfmt;
+	}
+
+	LIBGGI_PRIVLIST(vis) = calloc(1, sizeof(ggi_db_list));
+	if (LIBGGI_PRIVLIST(vis) == NULL) {
+		goto out_freeapplist;
+	}
+
+	vis->opdraw = _ggi_alloc_op(GGI_OPDRAW_NUMFUNCS);
+	if (!vis->opdraw) goto out_freeprivlist;
+	vis->opcolor = _ggi_alloc_op(GGI_OPCOLOR_NUMFUNCS);
+	if (!vis->opcolor) goto out_freeopdraw;
+	vis->opgc = _ggi_alloc_op(GGI_OPGC_NUMFUNCS);
+	if (!vis->opgc) goto out_freeopcolor;
+	vis->opdisplay = _ggi_alloc_op(GGI_OPDISPLAY_NUMFUNCS);
+	if (!vis->opdisplay) goto out_freeopgc;
+
 	LIBGGI_APPLIST(vis)->num = LIBGGI_PRIVLIST(vis)->num = 0;
 	LIBGGI_APPLIST(vis)->first_targetbuf
 		= LIBGGI_PRIVLIST(vis)->first_targetbuf = -1;
@@ -210,11 +230,6 @@ ggi_visual *_ggiNewVisual(void)
 
 	LIBGGI_DLHANDLE(vis) = NULL;
 	vis->extlib = NULL;
-
-	vis->opdisplay = NULL;
-	vis->opcolor = NULL;
-	vis->opdraw = NULL;
-	vis->opgc = NULL;
 
 	vis->d_frame_num = vis->r_frame_num = vis->w_frame_num = 0;
 	vis->r_frame = vis->w_frame = NULL;
@@ -227,6 +242,28 @@ ggi_visual *_ggiNewVisual(void)
 	_ggi_init_allops(vis, 1);
 
 	return vis;
+
+	/* Error occured. */
+  out_freeopgc:
+	free(vis->opgc);
+  out_freeopcolor:
+	free(vis->opcolor);
+  out_freeopdraw:
+	free(vis->opdraw);
+  out_freeprivlist:
+	free(LIBGGI_PRIVLIST(vis));
+  out_freeapplist:
+	free(LIBGGI_APPLIST(vis));
+  out_freepixfmt:
+	free(LIBGGI_PIXFMT(vis));
+  out_freemode:
+	free(LIBGGI_MODE(vis));
+  out_destroylock:
+	ggLockDestroy(vis->mutex);
+  out_freevis:
+	free(vis);
+
+	return NULL;
 }
 
 
@@ -237,15 +274,15 @@ void _ggiDestroyVisual(ggi_visual *vis)
 		vis->input=NULL;
 	}
 	_ggiCloseDL(vis, 1);
+	if (vis->palette) free(vis->palette);
 	free(vis->opdisplay);
+	free(vis->opgc);
 	free(vis->opcolor);
 	free(vis->opdraw);
-	free(vis->opgc);
-	if (vis->palette) free(vis->palette);
-	free(LIBGGI_MODE(vis));
-	free(LIBGGI_PIXFMT(vis));
-	free(LIBGGI_APPLIST(vis));
 	free(LIBGGI_PRIVLIST(vis));
+	free(LIBGGI_APPLIST(vis));
+	free(LIBGGI_PIXFMT(vis));
+	free(LIBGGI_MODE(vis));
 	ggLockDestroy(vis->mutex);
 	free(vis);
 }
