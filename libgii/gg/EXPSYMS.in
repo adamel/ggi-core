@@ -8,13 +8,11 @@ ggDelSymtable
 ggDelTask
 ggDPrintf
 ggExit
-ggFreeBundle
 ggFreeConfig
 ggGetFileOpt
 ggGetSwarType
 ggGetUserDir
 ggInit
-ggLoadBundle
 ggLoadConfig
 ggLock
 ggLockCreate
@@ -23,7 +21,6 @@ ggMatchConfig
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
-ggSearchBundle
 ggTimeBase
 ggTryLock
 ggUSleep

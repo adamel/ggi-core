@@ -56,8 +56,8 @@ EOF
 	    ${_symbols} ${_builtins} ${_prefix}
 	cd ${_path}
 	# build
-	make clean; make > /dev/null
-	for I in `ls *.la`; do echo ${_path}/${I} >> ${_archives}; done
+	###make clean; make > /dev/null
+	###for I in `ls *.la`; do echo ${_path}/${I} >> ${_archives}; done
 	# gather .o into bundle.o and export only requried symbols
 	#ld -r -o _bundle.o *.o
 	# Here I want to hide all other symbols....
@@ -79,45 +79,32 @@ EOF
     echo ${COUNT} > ${_destination}/COUNT
 }
 
-# XXX this should go ointo giibundle/COUNT
-
 
 BASEDIR=`pwd`
-rm -rf bundle.*
-rm -rf giibundle
+BDIR=${BASEDIR}/builtins.gii
+
+# Clean up all builtin framework files
+rm -rf ${BDIR}
 rm filter/*/config.h input/*/config.h filter/*/KEEPSYMBOL input/*/KEEPSYMBOL
 
-# Make sure the lib are built
-
-make
-
-# Build static bundles
-mkdir giibundle
-echo 0 > giibundle/COUNT
-ALL=""
-for I in @INPUTSUBDIRS@; do
-    ALL="${ALL} input/${I}"
-done
-makeStaticBundle `pwd`/giibundle inputs gii/libgii.la ${ALL}
-
-ALL=""
-for I in @FILTERSUBDIRS@; do
-    ALL="${ALL} filter/${I}"
-done
-makeStaticBundle `pwd`/giibundle filters gii/libgii.la ${ALL}
+# Prepare all 
+mkdir ${BDIR}
+echo 0 > ${BDIR}/COUNT
+makeStaticBundle ${BDIR} inputs gii/libgii.la `cat inputs.conf`
+makeStaticBundle ${BDIR} filters gii/libgii.la `cat filters.conf`
 
 # Write new builtins.c
 
-cat > giibundle/giibuiltins.c <<EOF
+cat > ${BDIR}/giibuiltins.c <<EOF
 #include "config.h"
 #include <ggi/gg.h>
 
 EOF
 
-cat giibundle/symbols.* >> giibundle/giibuiltins.c
-cat giibundle/builtins.*.c >> giibundle/giibuiltins.c
+cat ${BDIR}/symbols.* >> ${BDIR}/giibuiltins.c
+cat ${BDIR}/builtins.*.c >> ${BDIR}/giibuiltins.c
 
-cat >> giibundle/giibuiltins.c <<EOF
+cat >> ${BDIR}/giibuiltins.c <<EOF
 void _giiInitBuiltins(void) {
     ggAddSymtable("filters", _filters_builtins);
     ggAddSymtable("inputs",  _inputs_builtins);
@@ -130,7 +117,7 @@ void _giiExitBuiltins(void) {
 
 EOF
 
-echo building new builtins.a
-gcc -I. -Iinclude -c -o giibundle/giibuiltins.o -c giibundle/giibuiltins.c
-
-/bin/sh ./libtool --mode=link gcc -static -g -O2 -D_REENTRANT -D_THREAD_SAFE -DDEBUG -g -o giibundle/giibuiltins.a `cat giibundle/archives.*`
+#echo building new builtins.a
+#gcc -I. -Iinclude -c -o giibundle/giibuiltins.o -c giibundle/giibuiltins.c
+#
+#/bin/sh ./libtool --mode=link gcc -static -g -O2 -D_REENTRANT -D_THREAD_SAFE -DDEBUG -g -o giibundle/giibuiltins.a `cat giibundle/archives.*`
