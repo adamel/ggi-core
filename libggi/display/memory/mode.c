@@ -71,7 +71,9 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 		fbaddr = MEMLIB_PRIV(vis)->memptr;
 	}
 
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), mode->graphtype);
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	/* Set up directbuffer */
 	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());

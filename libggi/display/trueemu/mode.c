@@ -92,17 +92,15 @@ static int do_dbstuff(ggi_visual *vis)
 
 	
         /* clear all frames */
-
 	memset(th->fb_ptr, 0, th->fb_size);
 
 
 	/* set up pixel format */
-
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), LIBGGI_GT(vis));
-
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 	
 	/* set up direct buffers */
-
         for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
 
 		ggi_directbuffer *buf;

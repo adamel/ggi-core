@@ -156,7 +156,9 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 		}
 	}
 	
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), tm->graphtype);
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	if (visinfo->islinear) {
 		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());

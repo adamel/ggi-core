@@ -332,7 +332,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	_GGIbasiccheck(vis,tm,&vinfo);
 	
-	/* Fill in ggi_pixelformat and shifts */
+	/* Fill in ggi_pixelformat shifts */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	xhook->red_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
 	xhook->green_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
@@ -370,6 +370,8 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_32a32b8g8r8A8;
 			break;
 	}
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
+
 	
 	DPRINT_MODE("X: Red,   shift: %ld, mask: 0x%x\n", xhook->red_shift,
 		    LIBGGI_PIXFMT(vis)->red_mask);

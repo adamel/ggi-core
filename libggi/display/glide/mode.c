@@ -175,6 +175,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_ASSERT(0, "Glide: Illegal mode!");
 		return -1;
 	}
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 	
 	if (mode->visible.x == 640 && mode->visible.y == 480)
 	{

@@ -133,7 +133,8 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	tm->visible.x = tm->virt.x=aa_imgwidth (aahook->context);
 	tm->visible.y = tm->virt.y=aa_imgheight(aahook->context);
 
-	/* Fill in ggi_pixelformat */
+	/* Set up pixelformat */
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->clut_mask = 0xFF;
@@ -146,6 +147,7 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = tm->virt.x;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
 	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);

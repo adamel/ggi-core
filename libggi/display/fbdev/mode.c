@@ -261,14 +261,11 @@ static int do_mmap(ggi_visual *vis)
 		return -1;
 	}
 
-	
 	/* clear all frames */
-
 	memset(ff->fb_ptr, 0, ff->fb_size);
-	
 
-	/* set up pixel format */
-
+	/* Set up pixel format */
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	LIBGGI_PIXFMT(vis)->size  = GT_SIZE(gt);
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(gt);
 
@@ -302,10 +299,9 @@ static int do_mmap(ggi_visual *vis)
 		LIBGGI_PIXFMT(vis)->bg_mask = 0xf000;
 		break;
 	}
-
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	/* set up direct buffers */
-
 	for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
 
 		ggi_directbuffer *buf;

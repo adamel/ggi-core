@@ -109,8 +109,9 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 	
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), mode->graphtype);
-
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	/* load libraries */
 

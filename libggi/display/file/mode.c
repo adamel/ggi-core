@@ -158,11 +158,12 @@ static int _ggi_getmmap(ggi_visual *vis)
 		}
 	}
 
+	/* set up pixel format */
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
+	setup_pixfmt(LIBGGI_PIXFMT(vis), gt);
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	/* set up DirectBuffer */
-
-	setup_pixfmt(LIBGGI_PIXFMT(vis), gt);
-
 	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 
 	LIBGGI_APPBUFS(vis)[0]->frame = 0;
@@ -174,7 +175,6 @@ static int _ggi_getmmap(ggi_visual *vis)
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	/* set up palette */
-
 	if (GT_SCHEME(gt) == GT_PALETTE) {
 		vis->palette=_ggi_malloc(sizeof(ggi_color) * ff->num_cols);
 	}

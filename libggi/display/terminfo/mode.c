@@ -200,7 +200,9 @@ int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 
 	_GGI_terminfo_freedbs(vis);
 
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), tm->graphtype);
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	/* These are private or public buffers ? (-steve) */
 

@@ -230,33 +230,17 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	/* Fill in ggi_pixelformat */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
-
-	LIBGGI_PIXFMT(vis)->red_shift  =
-		16 + _GGI_xf86dga_maskgetshift(
-			LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
-	LIBGGI_PIXFMT(vis)->green_shift  =
-		16 + _GGI_xf86dga_maskgetshift(
-			LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
-	LIBGGI_PIXFMT(vis)->blue_shift  =
-		16 + _GGI_xf86dga_maskgetshift(
-			LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
+	LIBGGI_PIXFMT(vis)->red_mask = vinfo.red_mask;
+	LIBGGI_PIXFMT(vis)->green_mask = vinfo.green_mask;
+	LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask;
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
 
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
-		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(tm->graphtype)) - 1;
-	else
-		LIBGGI_PIXFMT(vis)->clut_mask = 0;
+		LIBGGI_PIXFMT(vis)->clut_mask
+			= (1 << GT_DEPTH(tm->graphtype)) - 1;
 
-	DPRINT_MODE("X: Red,   shift: %ld, mask: 0x%x\n",
-		    LIBGGI_PIXFMT(vis)->red_shift,
-		    LIBGGI_PIXFMT(vis)->red_mask);
-	DPRINT_MODE("X: Green, shift: %ld, mask: 0x%x\n",
-		    LIBGGI_PIXFMT(vis)->green_shift,
-		    LIBGGI_PIXFMT(vis)->green_mask);
-	DPRINT_MODE("X: Blue,  shift: %ld, mask: 0x%x\n",
-		    LIBGGI_PIXFMT(vis)->blue_shift,
-		    LIBGGI_PIXFMT(vis)->blue_mask);
+	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
