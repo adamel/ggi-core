@@ -33,6 +33,12 @@ typedef struct ggi_dlhandle *ggi_lib_id;
 void _ggi_usleep(unsigned int);
 #endif
 
+#ifdef HAVE_GETTIMEOFDAY
+#define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
+#else
+#error This system does not have gettimeofday(), please define EV_TIMESTAMP()
+#endif
+
 /* Stuff to support threads
 
    This stuff is almost perfect (providing that the libraries use it), but

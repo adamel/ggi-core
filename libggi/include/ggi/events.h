@@ -318,6 +318,4 @@ typedef union ggi_event {
 
 } ggi_event;
 
-#define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
-
 #endif	/* #ifdef _GGI_EVENTS_H */
