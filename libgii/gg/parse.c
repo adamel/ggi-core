@@ -34,6 +34,7 @@
 
 #define MAX_LINELEN	2048
 #define COMMENT_CHAR	'#'
+#define QUOTE_CHARS     "'\""
 
 #define SKIPWHITE(str)	{while (isspace((int)*(str)) && *(str) != '\0' \
 				&& *(str) != COMMENT_CHAR) { (str)++; }}
@@ -200,6 +201,43 @@ char *ggParseTarget(char *str, char *target, int max)
 
 #define TERMINATOR(c)  (((c) == '\0') || isspace((int)c) || ((c) == ':'))
 
+static char *ggParseOptionValue(char *str, char *buf)
+{
+	int len = 0;
+	int quote_c = 0;
+
+	if ((*str != 0) && (strchr(QUOTE_CHARS, *str) != NULL)) {
+		/* get quote character */
+		quote_c = *str++;
+	}
+
+	for (; *str != 0; str++) {
+
+		if (quote_c) {
+			if (*str == quote_c) {
+				str++;
+				break;
+			}
+		} else {
+			if (TERMINATOR(*str)) {
+				break;
+			}
+		}
+
+		if ((*str == '\\') && (str[1] != 0)) {
+			/* handle escapes */
+			str++;
+		}
+
+		if (len < MAX_OPTION_RESULT-1) { 
+			buf[len++] = *str;
+		}
+	}
+
+	buf[len] = 0;
+	return str;
+}
+
 char *ggParseOptions(char *str, gg_option *optlist, int count)
 {
 	char name[MAX_OPTION_NAME]; int len;
@@ -236,11 +274,11 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 		/* EXPERIMENTAL FEATURE: shows config */
 
 		if (strcmp(name, "showconfig") == 0) {
-			fprintf(stderr, "libgg: CONFIG %d options.\n",
-				count);
+			fprintf(stderr, "libgg: CONFIG has %d options%s\n",
+				count, count ? ":" : ".");
 			for (i=0; i < count; i++) {
-				fprintf(stderr, "libgg: CONFIG `%s' "
-					"VALUE `%s'.\n", optlist[i].name, 
+				fprintf(stderr, "libgg: CONFIG option -%s "
+					"= \"%s\".\n", optlist[i].name, 
 					optlist[i].result);
 			}
 			return NULL;
@@ -269,16 +307,8 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 			strcpy(cur->result, "y");
 			
 		} else {
-			len = 0;
-
-			for (str++; ! TERMINATOR(*str); str++) {
-				if (len < MAX_OPTION_RESULT-1) {
-					cur->result[len++] = *str;
-				}
-			}
+			str = ggParseOptionValue(str+1, cur->result);
 		}
-
-		cur->result[len] = '\0';
 
 		if (*str == ':')
 			str++;
