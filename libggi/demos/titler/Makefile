@@ -8,4 +8,4 @@ INCS=-I../../include
 
 SHBIN=titler
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

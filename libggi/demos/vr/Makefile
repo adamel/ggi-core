@@ -10,4 +10,4 @@ INCS=-I../../include
 
 SHBIN=vr
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
