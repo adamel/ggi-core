@@ -41,8 +41,8 @@
 
 
 /* Exported variables */
-uint32                _giiDebugState   = 0;
-int                   _giiDebugSync    = 0;
+uint32                _giiDebug  = 0;
+
 int                   _gii_threadsafe  = 0;
 void                 *_gii_global_lock = NULL;
 
@@ -140,19 +140,19 @@ int giiInit(void)
 
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL) {
-		_giiDebugSync = 1;
+		_giiDebug |= GIIDEBUG_SYNC;
 	}
-
+	
 	str = getenv("GGI_DEBUG");
 	if (str != NULL) {
-		_giiDebugState = atoi(str);
+		_giiDebug |= atoi(str) & GIIDEBUG_ALL;
 		GIIDPRINT_CORE("%s Debugging=%d\n",
-				_giiDebugSync ? "sync" : "async",
-				_giiDebugState);
+			       GIIDEBUG_ISSYNC ? "sync" : "async",
+			       _giiDebug);
 	}
-
+	
 	_giiLibIsUp++;
-
+	
 	return 0;
 
   out_destroy_global:
