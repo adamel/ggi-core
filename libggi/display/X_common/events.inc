@@ -39,6 +39,7 @@
 
 #include <ggi/keyboard.h>
 #include "ggi-dl.h"
+#define WANT__NewEvent
 #include "../common/evqueue.inc"
 
 #include <X11/cursorfont.h>
@@ -715,9 +716,10 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 
 #ifndef GGI_DGA_TARGET	
 	KeySym relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
+	int i;
 #endif
 	fd_set fds;
-	int err,n,i;
+	int err,n;
 	struct timeval tod,tnew;
 	ggi_event_mask evmask;
 	ggi_event ggievent;
@@ -792,7 +794,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			{
 				KeySym sym=XLookupKeysym((XKeyEvent*)&event, 0);
 				DPRINT("KeyPress.\n");
-#ifndef GGI_DGA_TARGET	
+#ifndef GGI_DGA_TARGET
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
 					if (sym == relsyms[i]) {
 						xhook->relptr_keymask &= ~(1<<i);
@@ -950,6 +952,9 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			evmask = _ggiEvQueueSeen(vis,mask);
 #ifndef GGI_DGA_TARGET
 			dont_queue_this_event:
+			/* "ANSI C forbids label at end of compound statement"
+			   Well, this makes GCC happy at least... */
+			{};
 #endif /* !GGI_DGA_TARGET */
 		}
 	} while (evmask==0);

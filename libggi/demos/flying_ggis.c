@@ -339,7 +339,8 @@ static void show_usage(char *progname)
 		progname);
 }
 
-void main(int argc, char **argv)
+int
+main(int argc, char **argv)
 { 
         int gen_millis;
 
@@ -540,6 +541,7 @@ void main(int argc, char **argv)
 
         ggiClose(vis);
         ggiExit();
+	return 0;
 }
 
 

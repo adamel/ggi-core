@@ -144,7 +144,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	for(i = 0; i<sizeof(vga_signals); i++)
 		sigaction(vga_signals[i], NULL, old_signals+i);
 
-	if(!ggiDebugState)
+	if(!_ggiDebugState)
 		vga_disabledriverreport();
 
 	vga_safety_fork(_GGIexitfunc);
@@ -194,7 +194,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		sigaction(vga_signals[i], old_signals+i, NULL);
 
 #ifndef ALWAYS_SEGFAULT_ON_EXIT
-	if(!ggiDebugState)
+	if(!_ggiDebugState)
 		signal(SIGSEGV,_exit);
 #endif
 

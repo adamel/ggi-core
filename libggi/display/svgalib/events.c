@@ -29,6 +29,7 @@
 
 #include "ggi-dl.h"
 #include "vgavisual.h"
+#define WANT__NewEvent
 #include "../common/evqueue.inc"
 
 extern char *_GGIkeystate;

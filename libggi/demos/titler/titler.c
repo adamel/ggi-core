@@ -266,45 +266,45 @@ void copyrec(int x1,int y1,int br,int ho,int x2,int y2,char *type,char **para)
 }
 
 void pathto(int x1,int y1,int br,int ho,int x2,int y2,char **para)
-{ void *src;
-  int del,xx,yy,max,c;
+{
+	int del,max,c;
 
 #if 0
-  if ((src   =malloc(br*ho))==NULL) return;
+	if ((src   =malloc(br*ho))==NULL) return;
   
-  ggiGetBox(vis,xx=x1,yy=y1,br,ho,src);
-  del=getint(para);
-  max=abs(x1-x2);if (max<abs(y1-y2)) max=abs(y1-y2);
+	ggiGetBox(vis,xx=x1,yy=y1,br,ho,src);
+	del=getint(para);
+	max=abs(x1-x2);if (max<abs(y1-y2)) max=abs(y1-y2);
 
-  for(c=0;c<=max;c++)
-  { ggiPutBox(vis,x1+(x2-x1)*c/max,y1+(y2-y1)*c/max,br,ho,src);
-    delay(del);
-  }
-  free(src);
+	for(c=0;c<=max;c++)
+		{ ggiPutBox(vis,x1+(x2-x1)*c/max,y1+(y2-y1)*c/max,br,ho,src);
+		delay(del);
+		}
+	free(src);
 #else
-  del=getint(para);
-  max=abs(x1-x2);if (max<abs(y1-y2)) max=abs(y1-y2);
+	del=getint(para);
+	max=abs(x1-x2);if (max<abs(y1-y2)) max=abs(y1-y2);
 
-  for(c=1;c<=max;c++)
-  { ggiCopyBox(vis,x1+(x2-x1)*(c-1)/max,y1+(y2-y1)*(c-1)/max,br,ho,x1+(x2-x1)*c/max,y1+(y2-y1)*c/max);
-    delay(del);
-  }
-  #endif
+	for(c=1;c<=max;c++)
+		{ ggiCopyBox(vis,x1+(x2-x1)*(c-1)/max,y1+(y2-y1)*(c-1)/max,br,ho,x1+(x2-x1)*c/max,y1+(y2-y1)*c/max);
+		delay(del);
+		}
+#endif
 }
 
 void glidestart(int x1,int y1,int x2,int y2,int dela)
 { int dx,dy,sx,sy,cc;
-  dx=x2-x1;dy=y2-y1;sx=1;sy=1;
-  if (dx<0) {dx=-dx;sx=-1;}
-  if (dy<0) {dy=-dy;sy=-1;}
-  cc=(dx-dy)/2;
-  while(1)
-  { ggiSetOrigin(vis,x1,y1);
-    if (x1==x2&&y1==y2) break;
-    if (cc<0) {y1+=sy;cc+=dx;}
-    else      {x1+=sx;cc-=dy;}
-    delay(dela);
-  }  
+ dx=x2-x1;dy=y2-y1;sx=1;sy=1;
+ if (dx<0) {dx=-dx;sx=-1;}
+ if (dy<0) {dy=-dy;sy=-1;}
+ cc=(dx-dy)/2;
+ while(1)
+	 { ggiSetOrigin(vis,x1,y1);
+	 if (x1==x2&&y1==y2) break;
+	 if (cc<0) {y1+=sy;cc+=dx;}
+	 else      {x1+=sx;cc-=dy;}
+	 delay(dela);
+	 }  
 }
 
 
@@ -312,92 +312,92 @@ void glidestart(int x1,int y1,int x2,int y2,int dela)
 
 int getint(char **str)
 { int x,y;
-  x=0;if (sscanf(*str," %d%n",&x,&y)==1) *str+=y;
-  return(x);}
+ x=0;if (sscanf(*str," %d%n",&x,&y)==1) *str+=y;
+ return(x);}
 
 char *getstr(char **str)
 { int x;char *old;
-  if ((x=strspn(*str,",; \t\r\n"))) old=(*str+=x);
-  if ((x=strcspn(old=*str,",; \t\r\n"))) {old[x]='\0';*str+=x+1;}return(old); }
+ if ((x=strspn(*str,",; \t\r\n"))) old=(*str+=x);
+ if ((x=strcspn(old=*str,",; \t\r\n"))) {old[x]='\0';*str+=x+1;}return(old); }
 
 int main(int argc,char *argv[])
 { char script[120],*scp,*hlp;
-  FILE *scrip;
-  int x,y,br,h,x1,y1,col;
-  if (argc!=2) {puts("USAGE : TITLER Scriptfile");return 1;}
-  strcpy(script,argv[1]);/*strcat(script,".scr");*/
-  if ((scrip=fopen(script,"rt"))==NULL) {puts("Can't find Scriptfile.");return 1;}
-  if (ggiInit() != 0) {
-	  fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
-		  argv[0]);
-	  exit(1);
-  }
-  if ((vis=ggiOpen(NULL)) == NULL) {
-	  fprintf(stderr, "%s: unable to open default visual, exiting.\n",
-		  argv[0]);
-	  exit(1);
-  }
+ FILE *scrip;
+ int x,y,br,h,x1,y1,col;
+ if (argc!=2) {puts("USAGE : TITLER Scriptfile");return 1;}
+ strcpy(script,argv[1]);/*strcat(script,".scr");*/
+ if ((scrip=fopen(script,"rt"))==NULL) {puts("Can't find Scriptfile.");return 1;}
+ if (ggiInit() != 0) {
+	 fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		 argv[0]);
+	 exit(1);
+ }
+ if ((vis=ggiOpen(NULL)) == NULL) {
+	 fprintf(stderr, "%s: unable to open default visual, exiting.\n",
+		 argv[0]);
+	 exit(1);
+ }
   
-  while(!feof(scrip))
-  { fgets(scp=script,100,scrip);		/* Get one line */
-    if (*scp=='#') continue;			/* Ignore comments */
+ while(!feof(scrip))
+	 { fgets(scp=script,100,scrip);		/* Get one line */
+	 if (*scp=='#') continue;			/* Ignore comments */
 
-    if (ggiKbhit(vis)) switch(ggiGetc(vis))
-    {case 27:strcpy(scp,"stop");break;
-     case 32:ggiGetc(vis);break;}
+	 if (ggiKbhit(vis)) switch(ggiGetc(vis))
+		 {case 27:strcpy(scp,"stop");break;
+		 case 32:ggiGetc(vis);break;}
      
 	 if (cmpstr("grafmode"))   {x =getint(&scp);y =getint(&scp);x1=x;y1=y;
-	 			    x1=getint(&scp);y1=getint(&scp);
-	 			    if (ggiSetGraphMode(vis,x,y,x1,y1,GT_8BIT))
-	 			     ggiPanic("Requested mode unavailable.");
-	 			    ggiSetGCForeground(vis,0);
-	 			    ggiFillscreen(vis);}
-    else if (cmpstr("loadgifpal")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
-				    loadgif(hlp,x,y,1);}
-    else if (cmpstr("loadgifcon")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
-				    loadgif(hlp,x,y,2);}
-    else if (cmpstr("loadgifvis")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
-				    loadgif(hlp,x,y,3);}
-    else if (cmpstr("loadgif")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
-				 stdconv();loadgif(hlp,x,y,0);}
+	 x1=getint(&scp);y1=getint(&scp);
+	 if (ggiSetGraphMode(vis,x,y,x1,y1,GT_8BIT))
+		 ggiPanic("Requested mode unavailable.");
+	 ggiSetGCForeground(vis,0);
+	 ggiFillscreen(vis);}
+	 else if (cmpstr("loadgifpal")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
+	 loadgif(hlp,x,y,1);}
+	 else if (cmpstr("loadgifcon")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
+	 loadgif(hlp,x,y,2);}
+	 else if (cmpstr("loadgifvis")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
+	 loadgif(hlp,x,y,3);}
+	 else if (cmpstr("loadgif")) {hlp=getstr(&scp);x=getint(&scp);y=getint(&scp);
+	 stdconv();loadgif(hlp,x,y,0);}
 /*    else if (cmpstr("textmode")) ggi_startupmode();*/
-    else if (cmpstr("conv2pal")) palconv(getint(&scp));
-    else if (cmpstr("wait")) delay(getint(&scp));
-    else if (cmpstr("copy")) {x=getint(&scp);y= getint(&scp);br=getint(&scp);
-			      h=getint(&scp);x1=getint(&scp);y1=getint(&scp);
-			      copyrec(x,y,br,h,x1,y1,getstr(&scp),&scp);}
-    else if (cmpstr("pathto")) {x=getint(&scp);y= getint(&scp);br=getint(&scp);
-			      h=getint(&scp);x1=getint(&scp);y1=getint(&scp);
-			      pathto(x,y,br,h,x1,y1,&scp);}
-    else if (cmpstr("fill")) {x=getint(&scp);y=getint(&scp);br=getint(&scp);
-			      h=getint(&scp);col=getint(&scp);fill(x,y,br,h,col);}
-    else if (cmpstr("savepal")) memcpy(&colregs[getint(&scp)],&locregs,sizeof(locregs));
-    else if (cmpstr("loadpal")) memcpy(&locregs,&colregs[getint(&scp)],sizeof(locregs));
-    else if (cmpstr("showpal")) ggiSetpalvec2(0,256,locregs);
-    else if (cmpstr("fade2pal")) {x=getint(&scp);
-				  fade2pal(&colregs[x],getint(&scp));}
-    else if (cmpstr("fade2col")) {x=getint(&scp);y=getint(&scp);br=getint(&scp);
-				  for(h=0;h<256;h++)
-				  {hlpregs[h].r=x;hlpregs[h].g=y;hlpregs[h].b=br;}
-				  fade2pal(&hlpregs,getint(&scp));}
-    else if (cmpstr("fade3pal")) {x=getint(&scp);
-				  fade3pal(&colregs[x],getint(&scp));}
-    else if (cmpstr("fade3col")) {x=getint(&scp);y=getint(&scp);br=getint(&scp);
-				  for(h=0;h<256;h++)
-				  {hlpregs[h].r=x;hlpregs[h].g=y;
-				   hlpregs[h].b=br;}
-				  fade3pal(&hlpregs,getint(&scp));}
-    else if (cmpstr("startpos")) {x=getint(&scp);y=getint(&scp);
-    				  ggiSetOrigin(vis,x,y); }
-    else if (cmpstr("glidepos")) {x =getint(&scp);y =getint(&scp);
-    				  x1=getint(&scp);y1=getint(&scp);
-    				  glidestart(x,y,x1,y1,getint(&scp));
-    				 }
-    else if (cmpstr("stop")) break;
-    else if (cmpstr("system")) system(scp);
-    else if (cmpstr("key")) { ggiGetc(vis); }
-  }
-  ggiClose(vis);
-  ggiExit();
-  return(0);
+	 else if (cmpstr("conv2pal")) palconv(getint(&scp));
+	 else if (cmpstr("wait")) delay(getint(&scp));
+	 else if (cmpstr("copy")) {x=getint(&scp);y= getint(&scp);br=getint(&scp);
+	 h=getint(&scp);x1=getint(&scp);y1=getint(&scp);
+	 copyrec(x,y,br,h,x1,y1,getstr(&scp),&scp);}
+	 else if (cmpstr("pathto")) {x=getint(&scp);y= getint(&scp);br=getint(&scp);
+	 h=getint(&scp);x1=getint(&scp);y1=getint(&scp);
+	 pathto(x,y,br,h,x1,y1,&scp);}
+	 else if (cmpstr("fill")) {x=getint(&scp);y=getint(&scp);br=getint(&scp);
+	 h=getint(&scp);col=getint(&scp);fill(x,y,br,h,col);}
+	 else if (cmpstr("savepal")) memcpy(&colregs[getint(&scp)],&locregs,sizeof(locregs));
+	 else if (cmpstr("loadpal")) memcpy(&locregs,&colregs[getint(&scp)],sizeof(locregs));
+	 else if (cmpstr("showpal")) ggiSetpalvec2(0,256,locregs);
+	 else if (cmpstr("fade2pal")) {x=getint(&scp);
+	 fade2pal(&colregs[x],getint(&scp));}
+	 else if (cmpstr("fade2col")) {x=getint(&scp);y=getint(&scp);br=getint(&scp);
+	 for(h=0;h<256;h++)
+		 {hlpregs[h].r=x;hlpregs[h].g=y;hlpregs[h].b=br;}
+	 fade2pal(&hlpregs,getint(&scp));}
+	 else if (cmpstr("fade3pal")) {x=getint(&scp);
+	 fade3pal(&colregs[x],getint(&scp));}
+	 else if (cmpstr("fade3col")) {x=getint(&scp);y=getint(&scp);br=getint(&scp);
+	 for(h=0;h<256;h++)
+		 {hlpregs[h].r=x;hlpregs[h].g=y;
+		 hlpregs[h].b=br;}
+	 fade3pal(&hlpregs,getint(&scp));}
+	 else if (cmpstr("startpos")) {x=getint(&scp);y=getint(&scp);
+	 ggiSetOrigin(vis,x,y); }
+	 else if (cmpstr("glidepos")) {x =getint(&scp);y =getint(&scp);
+	 x1=getint(&scp);y1=getint(&scp);
+	 glidestart(x,y,x1,y1,getint(&scp));
+	 }
+	 else if (cmpstr("stop")) break;
+	 else if (cmpstr("system")) system(scp);
+	 else if (cmpstr("key")) { ggiGetc(vis); }
+	 }
+ ggiClose(vis);
+ ggiExit();
+ return(0);
 }

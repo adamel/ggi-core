@@ -27,14 +27,13 @@
 
 #include "palemu.h"
 
+#define NO_GGIparseoptions
 #include "../common/parsing.inc"
-
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
 	PalemuHook *ph;
 
-	char buf[256];
 	char target[1024];
 
 

@@ -155,13 +155,13 @@ int ggiFillscreen(ggi_visual *vis)
 { return vis->opdraw->fillscreen(vis); }
 
 
-int ggiDrawPixelNC(ggi_visual *vis,int x,int y)
+int _ggiDrawPixelNC(ggi_visual *vis,int x,int y)
 { return vis->opdraw->drawpixel_nc(vis,x,y); }
 
 int ggiDrawPixel(ggi_visual *vis,int x,int y)
 { return vis->opdraw->drawpixel(vis,x,y); }
 
-int ggiPutPixelNC(ggi_visual *vis,int x,int y,ggi_pixel col)
+int _ggiPutPixelNC(ggi_visual *vis,int x,int y,ggi_pixel col)
 { return vis->opdraw->putpixel_nc(vis,x,y,col); }
 
 int ggiPutPixel(ggi_visual *vis,int x,int y,ggi_pixel col)
@@ -175,7 +175,7 @@ int ggiGetPixel(ggi_visual *vis,int x,int y,ggi_pixel *col)
 int ggiDrawLine(ggi_visual *vis,int x,int y,int xe,int ye)
 { return vis->opdraw->drawline(vis,x,y,xe,ye); }
 
-int ggiDrawHLineNC(ggi_visual *vis,int x,int y,int w)
+int _ggiDrawHLineNC(ggi_visual *vis,int x,int y,int w)
 { return vis->opdraw->drawhline_nc(vis,x,y,w); }
 
 int ggiDrawHLine(ggi_visual *vis,int x,int y,int w)
@@ -188,7 +188,7 @@ int ggiGetHLine(ggi_visual *vis,int x,int y,int w,void *buf)
 { return vis->opdraw->gethline(vis,x,y,w,buf); }
 
 
-int ggiDrawVLineNC(ggi_visual *vis,int x,int y,int h)
+int _ggiDrawVLineNC(ggi_visual *vis,int x,int y,int h)
 { return vis->opdraw->drawvline_nc(vis,x,y,h); }
 
 int ggiDrawVLine(ggi_visual *vis,int x,int y,int h)

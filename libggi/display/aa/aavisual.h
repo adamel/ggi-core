@@ -43,6 +43,8 @@ struct AAhooks {
 	aa_palette pal;
 	int lock;
 	_ggi_opmansync *opmansync;
+	int lx, ly, lb;
+	unsigned int lastkey, lastkeyticks;
 };
 
 #endif

@@ -208,9 +208,6 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
-
-
 	if ((vis == NULL) || (mode == NULL)) {
 		DPRINT("display-palemu: vis/mode == NULL\n");
 		return -1;

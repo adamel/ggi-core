@@ -93,10 +93,10 @@ ggiDBGetBuffer
 
 ggiGetPixelFormat
 
-ggiPutPixelNC
-ggiDrawPixelNC
-ggiDrawHLineNC
-ggiDrawVLineNC
+_ggiPutPixelNC
+_ggiDrawPixelNC
+_ggiDrawHLineNC
+_ggiDrawVLineNC
 
 _ggiOpenDL
 _ggiAddDL

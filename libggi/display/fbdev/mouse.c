@@ -41,7 +41,7 @@
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
 
 #include "ggi-dl.h"
-
+#include "fbdev.h"
 
 extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */
 
@@ -50,60 +50,15 @@ extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */
 #define DPRINT2  DPRINT
 #define DPRINT3  DPRINT
 
-
-static int mouse_fd = -1;
-static struct termios mouse_termios;
-
-
 /* ---------------------------------------------------------------------- */
 
 
-#define MAX_MOUSE_NAMES  8
 #define MAX_MOUSE_TYPES  32
 
-#define MAX_PACKET_BUF	128
 #define MAX_USER_BUF	128
 
 #define C_NORM	(CREAD | CLOCAL | HUPCL)
 #define I_NORM	(IGNBRK)
-
-
-typedef struct mouse_state
-{
-	int button_state;
-	int parse_state;
-	int left_hand;
-
-	ggi_visual *vis;
-
-} MouseState;
-
-
-typedef struct mouse_type
-{
-	const char *names[MAX_MOUSE_NAMES];
-
-	/* Serial parameters.  If the mouse is not a serial mouse
-	 * (for example, a busmouse), then default_baud should be < 0.
-	 */
-
-	int default_baud;
-	int cflag;  int iflag;
-	int oflag;  int lflag;
-
-	/* The parser function.
-	 *
-	 * This returns the number of bytes used by the packet.  It
-	 * should return 0 when the packet is too short, and return 1
-	 * when the packet is invalid (to resync).  len is guaranteed
-	 * to be >= minimum_packet_size.
-	 */
-
-	int (* parse_func)(MouseState *mstate, uint8 *buf, int len);
-
-	int minimum_packet_len;
-	
-} MouseType;
 
 
 /* ---------------------------------------------------------------------- */
@@ -483,27 +438,13 @@ static MouseType *mice_types[MAX_MOUSE_TYPES] =
 
 #define DEFAULT_MOUSE  0
 
-
-typedef struct mouse_buffer 
-{
-	int packet_len;
-	uint8 packet_buf[MAX_PACKET_BUF];
-
-} MouseBuffer;
-
-
-static MouseType  *motype;
-static MouseState  mostate;
-static MouseBuffer mobuf;
-
-
 /* ---------------------------------------------------------------------- */
 
 
 /* Parse one packet
  */
  
-static int do_parse_packet(void)
+static int do_parse_packet(ggi_visual *vis)
 {
 	int used;
 
@@ -513,18 +454,20 @@ static int do_parse_packet(void)
 
 		fprintf(stderr, "fbdev-mouse: do_parse_packet [");
 
-		for (i=0; i < (mobuf.packet_len - 1); i++) {
-			fprintf(stderr, "%02x ", mobuf.packet_buf[i]);
+		for (i=0; i < (FBDEV_PRIV(vis)->mobuf.packet_len - 1); i++) {
+			fprintf(stderr, "%02x ", FBDEV_PRIV(vis)->mobuf.packet_buf[i]);
 		}
 
-		fprintf(stderr, "%02x]\n", mobuf.packet_buf[i]);
+		fprintf(stderr, "%02x]\n", FBDEV_PRIV(vis)->mobuf.packet_buf[i]);
 	}
 #endif
 
 	/* call parser function */
 	
-	used = motype->parse_func(&mostate, mobuf.packet_buf, 
-				  mobuf.packet_len);
+	used = FBDEV_PRIV(vis)->motype
+		->parse_func(&(FBDEV_PRIV(vis)->mostate),
+			     FBDEV_PRIV(vis)->mobuf.packet_buf,
+			     FBDEV_PRIV(vis)->mobuf.packet_len);
 
 	DPRINT3("packet used %d bytes\n", used);
 
@@ -558,6 +501,7 @@ static int find_mouse(char *name)
 }
 
 
+#if 0
 static int find_baud(char *baudname)
 {
 	switch (atoi(baudname))
@@ -572,9 +516,9 @@ static int find_baud(char *baudname)
 	
 	return B1200;  /* !!! */
 }
+#endif
 
-
-static int do_mouse_open(MouseType *mtype, char *filename,
+static int do_mouse_open(ggi_visual *vis, char *filename,
 			 int dtr, int rts, int baud)
 {
 	int fd;
@@ -589,28 +533,28 @@ static int do_mouse_open(MouseType *mtype, char *filename,
 		return -1;
 	}
 
-	if (mtype->default_baud >= 0) {
+	if (FBDEV_PRIV(vis)->motype->default_baud >= 0) {
 
 		/* set up the termios state and baud rate */
 	
 		tcflush(fd, TCIOFLUSH);
 
-		if (tcgetattr(fd, &mouse_termios) < 0) {
+		if (tcgetattr(fd, &(FBDEV_PRIV(vis)->mouse_termios)) < 0) {
 			DPRINT("tcgetattr failed.\n");
 			close(fd);
 			return -1;
 		}
 
-		new = mouse_termios;
+		new = FBDEV_PRIV(vis)->mouse_termios;
 
 		if (baud < 0) {
-			baud = mtype->default_baud;
+			baud = FBDEV_PRIV(vis)->motype->default_baud;
 		}
 		
-		new.c_cflag = mtype->cflag | baud;
-		new.c_iflag = mtype->iflag;
-		new.c_oflag = mtype->oflag;
-		new.c_lflag = mtype->lflag;
+		new.c_cflag = FBDEV_PRIV(vis)->motype->cflag | baud;
+		new.c_iflag = FBDEV_PRIV(vis)->motype->iflag;
+		new.c_oflag = FBDEV_PRIV(vis)->motype->oflag;
+		new.c_lflag = FBDEV_PRIV(vis)->motype->lflag;
 		new.c_cc[VMIN]  = 1;
 		new.c_cc[VTIME] = 0;
 
@@ -639,21 +583,19 @@ static int do_mouse_open(MouseType *mtype, char *filename,
 		}
 	}
 
-	mouse_fd = fd;
-
-	return 0;
+	return fd;
 }
 
 
-static void do_mouse_close(void)
+static void do_mouse_close(ggi_visual *vis)
 {
-	if (tcsetattr(mouse_fd, TCSANOW, &mouse_termios) < 0) {
+	if (tcsetattr(FBDEV_PRIV(vis)->mouse_fd,
+		      TCSANOW, &(FBDEV_PRIV(vis)->mouse_termios)) < 0) {
 		DPRINT("tcsetattr failed.\n");
 	}
 
-	close(mouse_fd);
-
-	mouse_fd = -1;
+	close(FBDEV_PRIV(vis)->mouse_fd);
+	FBDEV_PRIV(vis)->mouse_fd = -1;
 }
 
 
@@ -764,7 +706,7 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 /* ---------------------------------------------------------------------- */
 
 
-int fbdev_init_mouse(ggi_visual *vis, char *typename)
+void fbdev_init_mouse(ggi_visual *vis, char *typename)
 {
 	char protname[256];
 	char devname[256];
@@ -780,7 +722,8 @@ int fbdev_init_mouse(ggi_visual *vis, char *typename)
 	parse_options(options, &baud, &dtr, &rts);
 
 	if (strcmp(protname, "none") == 0) {
-		return 0;
+		FBDEV_PRIV(vis)->mouse_fd=0;
+		return;
 	}
 
 
@@ -788,29 +731,27 @@ int fbdev_init_mouse(ggi_visual *vis, char *typename)
 
 	mindex = find_mouse(protname);
 
-	motype = mice_types[mindex];
+	FBDEV_PRIV(vis)->motype = mice_types[mindex];
 
-	if (do_mouse_open(motype, devname, dtr, rts, baud) < 0) {
+	if ((FBDEV_PRIV(vis)->mouse_fd = do_mouse_open(vis, devname, dtr, rts, baud)) < 0) {
 		fprintf(stderr, "display-fbdev: Couldn't open mouse.\n");
-		return -1;
+		return;
 	}
 
-	memset(&mostate, 0, sizeof(MouseState));
-	memset(&mobuf,   0, sizeof(MouseBuffer));
+	memset(&(FBDEV_PRIV(vis)->mostate), 0, sizeof(MouseState));
+	memset(&(FBDEV_PRIV(vis)->mobuf),   0, sizeof(MouseBuffer));
 
-	mostate.vis = vis;
+	FBDEV_PRIV(vis)->mostate.vis = vis;
 
 	
 	DPRINT("display-fbdev: mouse init OK.\n");
-
-	return mouse_fd;
 }
 
 
 void fbdev_exit_mouse(ggi_visual *vis)
 {
-	if (mouse_fd >= 0) {
-		do_mouse_close();
+	if (FBDEV_PRIV(vis)->mouse_fd >= 0) {
+		do_mouse_close(vis);
 	}
 
 	DPRINT("display-fbdev: mouse exit OK.\n");
@@ -824,41 +765,43 @@ void fbdev_handle_mouse_data(ggi_visual *vis)
 
 	/* read the mouse data */
 
-	read_len = MAX_PACKET_BUF - mobuf.packet_len - 1;
+	read_len = MAX_PACKET_BUF - FBDEV_PRIV(vis)->mobuf.packet_len - 1;
 
 	/* ASSERT(read_len >= 1) */
 
-	read_len = read(mouse_fd, mobuf.packet_buf + mobuf.packet_len,
-			read_len);
+	read_len = read(FBDEV_PRIV(vis)->mouse_fd,
+			FBDEV_PRIV(vis)->mobuf.packet_buf
+			+ FBDEV_PRIV(vis)->mobuf.packet_len, read_len);
 
 	if (read_len < 1) {
 		DPRINT("display-fbdev: Error reading mouse.\n");
 		return;
 	}
 
-	mobuf.packet_len += read_len;
+	FBDEV_PRIV(vis)->mobuf.packet_len += read_len;
 	
 
 	/* parse any packets */
 
-	while (mobuf.packet_len >= motype->minimum_packet_len) {
+	while (FBDEV_PRIV(vis)->mobuf.packet_len >= FBDEV_PRIV(vis)->motype->minimum_packet_len) {
 
 		int used;
 
-		used = do_parse_packet();
+		used = do_parse_packet(vis);
 
 		if (used <= 0) {
 			break;	 /* not enough data yet */
 		}
 
-		mobuf.packet_len -= used;
+		FBDEV_PRIV(vis)->mobuf.packet_len -= used;
 
-		if (mobuf.packet_len > 0) {
+		if (FBDEV_PRIV(vis)->mobuf.packet_len > 0) {
 		
-			memmove(mobuf.packet_buf, mobuf.packet_buf + used,
-				mobuf.packet_len);
+			memmove(FBDEV_PRIV(vis)->mobuf.packet_buf,
+				FBDEV_PRIV(vis)->mobuf.packet_buf + used,
+				FBDEV_PRIV(vis)->mobuf.packet_len);
 		} else {
-			mobuf.packet_len = 0;
+			FBDEV_PRIV(vis)->mobuf.packet_len = 0;
 		}
 	}
 

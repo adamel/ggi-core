@@ -135,15 +135,14 @@ int GGIflush(ggi_visual *vis)
 
 #ifndef NO_SHM
 /* Hack to fall back when shm is not working. */
-static int	shmerror;
-static int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
+static ggi_visual *curvis = NULL;
 
 static int shmerrorhandler (Display * disp, XErrorEvent * event)
 {
 	if (event->error_code == BadAccess)
-		shmerror=1;
+		XLIB_PRIV(curvis)->shmerror = 1;
 	else
-		(*oldshmerrorhandler) (disp, event);
+		XLIB_PRIV(curvis)->oldshmerrorhandler(disp, event);
 	return 0;
 }
 #endif

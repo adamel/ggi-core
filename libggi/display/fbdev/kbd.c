@@ -32,16 +32,9 @@
 #include <linux/keyboard.h>
 
 #include "ggi-dl.h"
-
+#include "fbdev.h"
 
 extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */
-
-static int kbd_fd = -1;
-static int kbd_mode;
-static struct termios kbd_termios;
-
-static keydown_buf[256];
-
 
 static int translate_shift(int shift)
 {
@@ -53,27 +46,25 @@ static int translate_shift(int shift)
 /* ---------------------------------------------------------------------- */
 
 
-void fbdev_init_keyboard(ggi_visual *vis, int fd)
+void fbdev_init_keyboard(ggi_visual *vis)
 {
 	struct termios new;
 
-	kbd_fd = fd;
-
 	/* Put tty into "straight through" mode.  Note that the keyboard
-	 * file-descriptor 'kbd_fd' has already been opened for us by
-	 * mode.c.
+	 * file-descriptor 'FBDEV_PRIV(vis)->kbd_fd' has already been opened
+	 * for us by mode.c.
 	 */
 
-	tcgetattr(kbd_fd, &kbd_termios);
+	tcgetattr(FBDEV_PRIV(vis)->kbd_fd, &(FBDEV_PRIV(vis)->kbd_termios));
 
-	new = kbd_termios;
+	new = FBDEV_PRIV(vis)->kbd_termios;
 
 	new.c_lflag &= ~(ICANON | ECHO | ISIG);
 	new.c_iflag &= ~(ISTRIP | IGNCR | ICRNL | INLCR | IXOFF | IXON);
 	new.c_cc[VMIN]  = 0;
 	new.c_cc[VTIME] = 0;
 
-	tcsetattr(kbd_fd, TCSANOW, &new);
+	tcsetattr(FBDEV_PRIV(vis)->kbd_fd, TCSANOW, &new);
 
 	/* Now set the tty into mediumraw mode.  Despite the name, this
 	 * is really "mostly raw", with the kernel just taking care of
@@ -81,14 +72,14 @@ void fbdev_init_keyboard(ggi_visual *vis, int fd)
 	 * keycodes.
 	 */
 
-	if (ioctl(kbd_fd, KDGKBMODE, &kbd_mode) < 0) {
+	if (ioctl(FBDEV_PRIV(vis)->kbd_fd, KDGKBMODE, &(FBDEV_PRIV(vis)->kbd_mode)) < 0) {
 		DPRINT("display-fbdev: couldn't get keyboard mode.\n");
-		kbd_mode = K_XLATE;
+		FBDEV_PRIV(vis)->kbd_mode = K_XLATE;
 	}
 
-	ioctl(kbd_fd, KDSKBMODE, K_MEDIUMRAW);
+	ioctl(FBDEV_PRIV(vis)->kbd_fd, KDSKBMODE, K_MEDIUMRAW);
 	
-	memset(keydown_buf, 0, sizeof(keydown_buf));
+	memset(FBDEV_PRIV(vis)->keydown_buf, 0, sizeof(FBDEV_PRIV(vis)->keydown_buf));
 
 	DPRINT("display-fbdev: kbd init OK.\n");
 }
@@ -96,9 +87,9 @@ void fbdev_init_keyboard(ggi_visual *vis, int fd)
 
 void fbdev_exit_keyboard(ggi_visual *vis)
 {
-	if (kbd_fd >= 0) {
-		ioctl(kbd_fd, KDSKBMODE, kbd_mode);
-		tcsetattr(kbd_fd, TCSANOW, &kbd_termios);
+	if (FBDEV_PRIV(vis)->kbd_fd >= 0) {
+		ioctl(FBDEV_PRIV(vis)->kbd_fd, KDSKBMODE, FBDEV_PRIV(vis)->kbd_mode);
+		tcsetattr(FBDEV_PRIV(vis)->kbd_fd, TCSANOW, &(FBDEV_PRIV(vis)->kbd_termios));
 	}
 
 	DPRINT("display-fbdev: kbd exit OK.\n");
@@ -118,7 +109,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 
 	/* first get the keycode */
 
-	if (read(kbd_fd, buf, 1) < 1) {
+	if (read(FBDEV_PRIV(vis)->kbd_fd, buf, 1) < 1) {
 		DPRINT("display-fbdev: Error reading keyboard.\n");
 		return;
 	}
@@ -128,11 +119,11 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	if (code & 0x80) {
 		code &= 0x7f;
 		kbd_event.key.type = evKeyRelease;
-		keydown_buf[code] = 0;
+		FBDEV_PRIV(vis)->keydown_buf[code] = 0;
 
-	} else if (keydown_buf[code] == 0) {
+	} else if (FBDEV_PRIV(vis)->keydown_buf[code] == 0) {
 		kbd_event.key.type = evKeyPress;
-		keydown_buf[code] = 1;
+		FBDEV_PRIV(vis)->keydown_buf[code] = 1;
 
 	} else {
 		kbd_event.key.type = evKeyRepeat;
@@ -147,7 +138,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 
 	buf[0] = 6;
 
-	if (ioctl(kbd_fd, TIOCLINUX, buf) < 0) {
+	if (ioctl(FBDEV_PRIV(vis)->kbd_fd, TIOCLINUX, buf) < 0) {
 		DPRINT("display-fbdev: Couldn't read shift state.\n");
 		entry.kb_table = 0;
 	}
@@ -166,7 +157,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	entry.kb_table = 0;
 	entry.kb_index = code;
 	
-	if (ioctl(kbd_fd, KDGKBENT, &entry) < 0) {
+	if (ioctl(FBDEV_PRIV(vis)->kbd_fd, KDGKBENT, &entry) < 0) {
 		DPRINT("display-fbdev: ioctl(KDGKBENT) failed.\n");
 		return;
 	}
@@ -179,7 +170,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	entry.kb_table = shift;
 	entry.kb_index = code;
 	
-	if (ioctl(kbd_fd, KDGKBENT, &entry) < 0) {
+	if (ioctl(FBDEV_PRIV(vis)->kbd_fd, KDGKBENT, &entry) < 0) {
 		DPRINT("display-fbdev: ioctl(KDGKBENT) failed.\n");
 		return;
 	}
@@ -209,7 +200,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 
 		DPRINT("Switching to console %d.\n", new_cons);
 		
-		if (ioctl(kbd_fd, VT_ACTIVATE, new_cons) < 0) {
+		if (ioctl(FBDEV_PRIV(vis)->kbd_fd, VT_ACTIVATE, new_cons) < 0) {
 			  perror("ioctl(VT_ACTIVATE)");
 		}
 		

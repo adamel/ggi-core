@@ -31,20 +31,17 @@
 
 #include "fbdev.h"
 
+#define NO_GGIparsetarget
 #include "../common/parsing.inc"
 
-
-static ggi_option fbdev_options[2] =
-{
-	{ "-mouse",    "none" },
-	{ "-joystick", "none" },
-};
-
-extern void GGIresetmode(ggi_visual *vis);
-
+extern void _GGIresetmode(ggi_visual *vis);
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
+	ggi_option fbdev_options[2] = {
+		{ "-mouse",    "none" },
+		{ "-joystick", "none" },
+	};
 	int fd;
 	fbdev_hook *ff;
 
@@ -140,9 +137,9 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
-	GGIresetmode(vis);
+	_GGIresetmode(vis);
 
-#if 0  /* NOTE: moved to GGIresetmode() */
+#if 0  /* NOTE: moved to _GGIresetmode() */
 
 	if (ff->fb_ptr != NULL) {
 		munmap(ff->fb_ptr, ff->mmap_size);

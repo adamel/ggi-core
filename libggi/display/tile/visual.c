@@ -25,6 +25,7 @@
 #include <signal.h>
 
 #include "tilevisual.h"
+#define NO_GGIparseoptions
 #include "../common/parsing.inc"
 
 void _GGIfreedbs(ggi_visual *vis) {

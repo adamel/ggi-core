@@ -56,11 +56,13 @@ typedef struct ev_queue_set {
 	ev_queue * queues[evLast];
 } ev_queue_set;
 
+#ifdef WANT__NewEvent
 static void __NewEvent(ggi_event *ev)
 {
 	memset(ev, 0, sizeof(ggi_event));
 	EV_TIMESTAMP(ev);
 }
+#endif /* WANT__NewEvent */
 
 /* Set up an inital, blank queue if none is there
  */

@@ -25,6 +25,7 @@
 #include <sys/wait.h>
 
 #include "ggi-dl.h"
+#define NO_GGIparseoptions
 #include "../common/parsing.inc"
 
 #include "trueemu.h"

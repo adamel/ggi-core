@@ -322,7 +322,7 @@ int GGIdrawhline_nc(ggi_visual *vis,int _x,int y,int _width)
 		if (width <= 0)
 			continue;
 
-		ggiDrawHLineNC(tilehook->vislist[i],
+		_ggiDrawHLineNC(tilehook->vislist[i],
 			x - cliptl.x, y - cliptl.y, width);
 	}
 
@@ -450,7 +450,7 @@ int GGIdrawvline_nc(ggi_visual *vis,int x,int _y,int _height)
 		if (length <= 0)
 			continue;
 
-		ggiDrawVLineNC(tilehook->vislist[i], 
+		_ggiDrawVLineNC(tilehook->vislist[i], 
 			x - cliptl.x, y - cliptl.y, length);
  	}
 
@@ -568,7 +568,7 @@ int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 			continue;
 
 		/* Do we disallow overlapping tiles? */
-		ggiDrawPixelNC(tilehook->vislist[i], 
+		_ggiDrawPixelNC(tilehook->vislist[i], 
 			x - cliptl.x, y - cliptl.y);
 	}
 	

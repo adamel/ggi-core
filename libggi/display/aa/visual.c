@@ -46,6 +46,11 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	aainfo->lock=0;
 	aainfo->context=0;
+	aahook->lx=0;
+	aahook->ly=0;
+	aahook->lb=0;
+	aahook->lastkey=0;
+	aahook->lastkeyticks=0;
 	
 	/* Get options from environment variable AAOPTS */
 	if(!aa_parseoptions(NULL, NULL, NULL, NULL))

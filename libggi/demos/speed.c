@@ -25,17 +25,18 @@
 
 /* What to test : */
 
-enum flags { CONSISTENCY=1,		/* Check if the functions work "right" */
-             BREAK_UNCONSISTENT=2,	/* Stop consistency tests, when a few failures have been recorded */
-             SPEED=4,			/* Check speed */
-             VERBOSE=8			/* Verbose messages */
-           } flags=0;
+enum flags {
+	CONSISTENCY=1,		/* Check if the functions work "right" */
+	BREAK_UNCONSISTENT=2,	/* Stop consistency tests, when a few failures have been recorded */
+	SPEED=4,			/* Check speed */
+	VERBOSE=8			/* Verbose messages */
+} flags = 0;
 
 struct {
 	ggi_visual_t vis;
 	int sx,sy,vx,vy,fx,fy;
 	ggi_graphtype type;
-	} mode;
+} mode;
 
 /**********************************************************************/
 
@@ -49,58 +50,69 @@ void waitabit(void)
 
 	key=ggiGetc(mode.vis);
 
-	if ((key == 'q') || (key == 'Q'))  /* Q pressed */
+	if ((key == 'q') || (key == 'Q')) { /* Q pressed */
 		ggiExit();
-	
+	}
 }
 
 struct tms timer;
 double u_time,s_time;
 
-void time_start(void)
-{ times(&timer); }
-
-void time_offset(void)
-{ struct tms end; 
-  times(&end);
-  u_time=-(end.tms_utime-timer.tms_utime)/(double)CLOCKS_PER_SEC;
-  s_time=-(end.tms_stime-timer.tms_stime)/(double)CLOCKS_PER_SEC;
-  time_start();
+void
+time_start(void)
+{
+	times(&timer);
 }
 
-void time_stop(void)
-{ struct tms end; 
-  times(&end);
-  u_time+=(end.tms_utime-timer.tms_utime)/(double)CLOCKS_PER_SEC;
-  s_time+=(end.tms_stime-timer.tms_stime)/(double)CLOCKS_PER_SEC;
+void
+time_offset(void)
+{
+	struct tms end; 
+	times(&end);
+	u_time=-(end.tms_utime-timer.tms_utime)/(double)CLOCKS_PER_SEC;
+	s_time=-(end.tms_stime-timer.tms_stime)/(double)CLOCKS_PER_SEC;
+	time_start();
+}
+
+void
+time_stop(void)
+{
+	struct tms end; 
+	times(&end);
+	u_time+=(end.tms_utime-timer.tms_utime)/(double)CLOCKS_PER_SEC;
+	s_time+=(end.tms_stime-timer.tms_stime)/(double)CLOCKS_PER_SEC;
 }
 
 ggi_uint white_pixel;
 
-void TestName(const char *name)
+void
+TestName(const char *name)
 {
 	ggiSetGCForeground(mode.vis,white_pixel);
 	ggiPuts(mode.vis,0,0,name);
 }
 
-void nothing()
+void
+nothing(ggi_visual_t vis, int foo, int bar, int foo2, int bar2)
 {}
 
-int getnumpixels(int x1,int y1,int x2,int y2)
+int
+getnumpixels(int x1,int y1,int x2,int y2)
 {
 	int x,y,c; 
 	ggi_uint i;
 	c=0;
-	for(y=y1;y<=y2;y++)
-		for(x=x1;x<=x2;x++)
-		{
+	for (y=y1; y<=y2; y++) {
+		for (x=x1; x<=x2; x++) {
 	  		ggiGetPixel(mode.vis,x,y,&i);
-	  		if ( i != 0 ) c++;
+	  		if (i != 0) c++;
 		}
+	}
 	return c;
 }
 
-void BasicConsistency(void)
+void
+BasicConsistency(void)
 {
 	int c,x,y;
 	ggi_uint i;
@@ -111,8 +123,8 @@ void BasicConsistency(void)
 
 	/* The screen should now be all zero. */
 	c=0;
-	for(y=0;y<mode.vy;y++)
-		for(x=0;x<mode.vx;x++)
+	for (y=0;y<mode.vy;y++)
+		for (x=0;x<mode.vx;x++)
 		{
 	  		ggiGetPixel(mode.vis,x,y,&i);
 	  		if ( i != 0 ) 
@@ -130,12 +142,13 @@ void BasicConsistency(void)
 		}
 }
 
-void ColorWrap(void)
+void
+ColorWrap(void)
 {
 	ggi_uint i,c;
 	/* Now we check when we have a color wraparound. */
 	if (flags&CONSISTENCY)
-		for(i=0;i!=0xffffffff;i++)
+		for (i=0;i!=0xffffffff;i++)
 		{
 			ggiPutPixel(mode.vis,0,0,i);
 			ggiGetPixel(mode.vis,0,0,&c);
@@ -146,43 +159,44 @@ void ColorWrap(void)
 		}
 }
 
-void Hline(void)
+void
+Hline(void)
 {
 	int x,y,c;
 
 	TestName("Hline");
 	ggiSetGCForeground(mode.vis,0);
 	ggiFillscreen(mode.vis);
-	if (flags&CONSISTENCY)
-		for(x=0;x<mode.vx;x++)
-		{
-			for(y=0;y<=mode.vx-x;y++)
-			{
+	if (flags&CONSISTENCY) {
+		for (x=0;x<mode.vx;x++) {
+			for (y=0;y<=mode.vx-x;y++) {
 				ggiSetGCForeground(mode.vis,white_pixel);
 				ggiDrawHLine(mode.vis,x,0,y);
 				ggiSetGCForeground(mode.vis,0);
 				/* for speed reasons, we hope for no stray pixels far away ... */
-				if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y )
-				{
+				if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y ) {
 					ggiFillscreen(mode.vis);
 					fprintf(stderr,"Error:Hline(%d,0,%d); consistency failed (%d pixels measured).\n",x,y,c);
-				} else
+				} else {
 					ggiDrawHLine(mode.vis,x,0,y);
+				}
 			}
 		}
+	}
 }
 
-void Vline(void)
+void
+Vline(void)
 {
 	int x,y,c;
 
 	if (flags&CONSISTENCY)
-		for(y=0;y<mode.vy;y++)
+		for (y=0;y<mode.vy;y++)
 		{
 			ggiSetGCForeground(mode.vis,0);
 			ggiFillscreen(mode.vis);
 			ggiSetGCForeground(mode.vis,white_pixel);
-			for(x=0;x<=mode.vy-y;x++)
+			for (x=0;x<=mode.vy-y;x++)
 			{
 				ggiDrawVLine(mode.vis,0,y,x);
 				/* for speed reasons, we hope for no stray pixels far away ... */
@@ -194,7 +208,8 @@ void Vline(void)
 		}
 }
 
-void CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
+void
+CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 {
 	int xx,max,cx,cy;
 	ggi_uint c;
@@ -203,7 +218,7 @@ void CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 	ggiSetGCForeground(vis,0);
 	max=abs(x2-x1);if (abs(y2-y1)>max) max=abs(y2-y1);
 	if (max==0) return;
-	for(xx=0;xx<=max;xx++)
+	for (xx=0;xx<=max;xx++)
 	{
 		cx=(x1*xx+x2*(max-xx)+max/2)/max;
 		cy=(y1*xx+y2*(max-xx)+max/2)/max;
@@ -219,7 +234,8 @@ void CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 	}
 }
 
-void Line(void)
+void
+Line(void)
 {
 	int x,c,mxcnt;
 
@@ -228,60 +244,58 @@ void Line(void)
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis, 10, 10,x,110);
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis, 10, 10,110,x);
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis,110, 10,x,110);
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis,110, 10, 10,x);
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis, 10,110,x, 10);
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis, 10,110,110,x);
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis,110,110,x, 10);
-		for(x=10;x<110;x++)
+		for (x=10;x<110;x++)
 			CheckLine(mode.vis,110,110, 10,x);
 	}
-	if (flags&SPEED)
-	{
-		for(mxcnt=1000;mxcnt<1000000000;mxcnt*=10)
-		{
+	if (flags&SPEED) {
+		for (mxcnt=1000;mxcnt<1000000000;mxcnt*=10) {
 			time_start();
-			for(c=mxcnt;c>0;c--)
+			for (c=mxcnt;c>0;c--)
 				nothing(mode.vis,10,10,10,10);
 			time_offset();
-			for(c=mxcnt;c>0;c--)
+			for (c=mxcnt;c>0;c--)
 				ggiDrawLine(mode.vis,10,10,10,10);
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
 		printf("Line   1: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
-		for(mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
-			for(c=mxcnt/10;c>0;c--)
-				for(x=10;x<20;x++)
+			for (c=mxcnt/10;c>0;c--)
+				for (x=10;x<20;x++)
 					nothing(mode.vis,10,10,19,x);
 			time_offset();
-			for(c=mxcnt/10;c>0;c--)
-				for(x=10;x<20;x++)
+			for (c=mxcnt/10;c>0;c--)
+				for (x=10;x<20;x++)
 					ggiDrawLine(mode.vis,10,10,19,x);
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
 		printf("Line  10: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
-		for(mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
-			for(c=mxcnt/100;c>0;c--)
-				for(x=10;x<110;x++)
+			for (c=mxcnt/100;c>0;c--)
+				for (x=10;x<110;x++)
 					nothing(mode.vis,10,10,109,x);
 			time_offset();
-			for(c=mxcnt/100;c>0;c--)
-				for(x=10;x<110;x++)
+			for (c=mxcnt/100;c>0;c--)
+				for (x=10;x<110;x++)
 					ggiDrawLine(mode.vis,10,10,109,x);
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
@@ -290,51 +304,52 @@ void Line(void)
 	}
 }
 
-void Box(void)
+void
+Box(void)
 {
 	int x,y,c,mxcnt;
 
-	if (flags&CONSISTENCY)
-	{
+	if (flags&CONSISTENCY) {
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for(x=10;x<110;x++)
-			for(y=10;y<110;y++) ;	/* Fixme go through all alignments */
+		for (x=10;x<110;x++) {
+			for (y=10;y<110;y++) ;	/* Fixme go through all alignments */
+		}
 	}
-	if (flags&SPEED)
-	{
-		for(mxcnt=1;mxcnt<1000000000;mxcnt*=10)
-		{
+	if (flags&SPEED) {
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
 			time_start();
-			for(c=0;c<mxcnt;c++)
+			for (c=0;c<mxcnt;c++) {
 					nothing(mode.vis,10,10,1,1);
+			}
 			time_offset();
-			for(c=0;c<mxcnt;c++)
+			for (c=0;c<mxcnt;c++) {
 					ggiDrawBox(mode.vis,10,10,1,1);
+			}
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
 		printf("Box    1: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
-		for(mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
-			for(c=0;c<mxcnt;c++)
+			for (c=0;c<mxcnt;c++)
 				nothing(mode.vis,10,10,10,10);
 			time_offset();
-			for(c=0;c<mxcnt;c++)
+			for (c=0;c<mxcnt;c++)
 				ggiDrawBox(mode.vis,10,10,10,10);
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
 		printf("Box   10: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
-		for(mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
-			for(c=0;c<mxcnt;c++)
+			for (c=0;c<mxcnt;c++)
 				nothing(mode.vis,10,10,100,100);
 			time_offset();
-			for(c=0;c<mxcnt;c++)
+			for (c=0;c<mxcnt;c++)
 				ggiDrawBox(mode.vis,10,10,100,100);
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
@@ -359,7 +374,8 @@ struct test
 	{ NULL,NULL,0 }
 };
 
-void usage(const char *prog)
+void
+usage(const char *prog)
 {
 	fprintf(stderr,"Usage:\n\n"
 		       "%s [-flags] <bpp> <xsize> <ysize> [<virtx> <virty>]\n\n"
@@ -375,19 +391,21 @@ void usage(const char *prog)
 	exit(1);
 }
 
-void list_tests(void)
+void
+list_tests(void)
 {
 	int testnum;
 	
 	fprintf(stderr,"Available tests are :\n");
 	
-	for(testnum=0;tests[testnum].name;testnum++)
+	for (testnum=0;tests[testnum].name;testnum++)
 	{
 		fprintf(stderr,"--%s\n",tests[testnum].name);
 	}
 }
 
-int parse_args(int argc,char **argv)
+int
+parse_args(int argc,char **argv)
 {
 	int x,testnum;
 	enum numstate { GET_DEPTH,GET_VISX,GET_VISY,GET_VIRX,GET_VIRY,GOT_ALL }
@@ -399,7 +417,7 @@ int parse_args(int argc,char **argv)
 	mode.fx=8;mode.fy=16;	/* default font. */
 	mode.type=GT_AUTO;
 	
-	for(x=1;x<argc;x++) {
+	for (x=1;x<argc;x++) {
 
 		if ( *argv[x]>='0' && *argv[x]<='9' ) { /* a number ... */
 
@@ -466,7 +484,7 @@ int parse_args(int argc,char **argv)
 				case 'v': flags|=VERBOSE;break;
 				case '?': list_tests();return 1;
 				case '-':
-					for(testnum=0;tests[testnum].name;testnum++)
+					for (testnum=0;tests[testnum].name;testnum++)
 					{
 						if (strcmp(tests[testnum].name,argv[x]+2)==0 ||
 						    strcmp("all",              argv[x]+2)==0 )
@@ -491,7 +509,8 @@ int parse_args(int argc,char **argv)
 
 }
 
-int setup_mode(void)
+int
+setup_mode(void)
 {
 	int err, i;
 	ggi_color map[256];
@@ -536,7 +555,7 @@ int setup_mode(void)
 		pixfmt->red_mask, pixfmt->green_mask, pixfmt->blue_mask, pixfmt->alpha_mask,
 		pixfmt->clut_mask, pixfmt->fg_mask, pixfmt->bg_mask, pixfmt->texture_mask);
 
-	for(i = 0; ; i++) {
+	for (i = 0; ; i++) {
 		buf = ggiDBGetBuffer(mode.vis, i);
 		
 		if (buf==NULL)
@@ -565,7 +584,8 @@ int setup_mode(void)
 	return 0;
 }
 
-int main(int argc,char **argv)
+int
+main(int argc,char **argv)
 {
 	int testnum;
 
@@ -580,8 +600,7 @@ int main(int argc,char **argv)
 
 	if (setup_mode()) return 2;
 	
-	for(testnum=0;tests[testnum].name;testnum++)
-	{
+	for (testnum=0;tests[testnum].name;testnum++) {
 		if (!tests[testnum].active) continue;
 		TestName(tests[testnum].name);
 		tests[testnum].func();

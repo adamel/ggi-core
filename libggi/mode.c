@@ -29,7 +29,8 @@
 
 #include "internal.h"
 
-ggi_mode _ggiDefaultMode={
+/* Static variables */
+static ggi_mode _ggiDefaultMode={
 	1,                      /* 1 frame */
 	{GGI_AUTO,GGI_AUTO},    /* Default size */
 	{GGI_AUTO,GGI_AUTO},    /* Virtual */
@@ -38,7 +39,14 @@ ggi_mode _ggiDefaultMode={
 	{GGI_AUTO,GGI_AUTO},    /* Font size */
 	/*0*/
 };
-                                                                                                                                                  
+
+
+void _ggiSetDefaultMode(const char *str)
+{
+	ggiParseMode(str, &_ggiDefaultMode);
+}
+
+
 static void _ggiCheck4Defaults(ggi_mode *tm)
 {
 #define DOCHECK(what)  \

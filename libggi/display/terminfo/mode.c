@@ -28,6 +28,8 @@
 
 #include "../common/pixfmt-setup.inc"
 
+extern void _GGIfreedbs(ggi_visual *);
+
 int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
 	struct TIhooks *tiinfo;

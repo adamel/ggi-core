@@ -4,7 +4,8 @@
 #include <string.h>
 ggi_visual_t *vis;
 
-void main(int argc, char *argv[]) {
+int
+main(int argc, char *argv[]) {
 	const char hex[] = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
 	int a, b;
 	char *hello = "Hello World";
@@ -116,4 +117,5 @@ void main(int argc, char *argv[]) {
 
 	ggiClose(vis);
 	ggiExit();
+	return 0;
 }

@@ -23,10 +23,11 @@
 
 */
 
-#include "ggi-dl.h"
-#include "Xvisual.h"
+#include <unistd.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include "ggi-dl.h"
+#include "Xvisual.h"
 
 /*******************************/
 /* draw/get/put a single pixel */
@@ -58,37 +59,42 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 }
 
 /* Hack to fall back when shm is not working. */
-static int	geterror;
+static int	geterror = -1;
 
 static int errorhandler (Display * disp, XErrorEvent * event)
 {
 	if (event->error_code == BadMatch)
-		geterror=1;
+		geterror = 1;
 	return 0;
 }
 
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 {
+	int ret = 0;
 	XImage *ximg;
 	int	(*olderrorhandler) (Display *, XErrorEvent *);
 	
 	XLIB_DOSYNC(vis);
 
-	if (XLIB_PRIV(vis)->XLibLock++!=0) 
-		{XLIB_PRIV(vis)->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
-	geterror=0;
+	/* FIXME: This is a nasty hack to do global locking */
+	while (geterror != -1) {
+		usleep(10000);
+	}
+	geterror = 0;
 	olderrorhandler = XSetErrorHandler(errorhandler);
 		/* This will cause a BadMatch error when the window is
 		   iconified or on another virtual screen... */
 	ximg = XGetImage(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window, x, y,
 			  1, 1, AllPlanes, ZPixmap);
 	XSetErrorHandler(olderrorhandler);
-	XLIB_PRIV(vis)->XLibLock--;	/* FIXME Spinlocks ... */
-	*pixel=0;
-	if (geterror)
-		return -1;
-	memcpy(pixel, ximg->data, LIBGGI_PIXFMT(vis)->size/8);
-	XDestroyImage(ximg);
+	*pixel = 0;
+	if (!geterror) {
+		memcpy(pixel, ximg->data, LIBGGI_PIXFMT(vis)->size/8);
+		XDestroyImage(ximg);
+	} else {
+		ret = -1;
+	}
+	geterror = -1;
 
-	return 0;
+	return ret;
 }

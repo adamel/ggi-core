@@ -30,15 +30,6 @@
 #define ALT_MODS   ((1 << GGI_KM_ALTL) | (1 << GGI_KM_ALTR))
 
 
-static void cycle_accuracy(ggi_visual *vis)
-{
-	
-	/* ... */
-
-	/* palemuNewMode(vis); */
-}
-
-
 static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 {
 	/* returns: 1 if swallows event, 0 otherwise */

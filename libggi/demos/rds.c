@@ -3,99 +3,105 @@
 
 ggi_visual_t *vis;
 
-void main(int argc, char *argv[])
-{ int maxz,x,y,xz,last;
+int
+main(int argc, char *argv[])
+{
+	int maxz,x,y,xz,last;
 
-  ggi_mode mode;
-  int xmax, ymax, colorsmax;
-  ggi_pixel z;
+	ggi_mode mode;
+	int xmax, ymax, colorsmax;
+	ggi_pixel z;
 
-  if (ggiInit() != 0) {
-	fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
-		argv[0]);
-	exit(1);
-  }
-  if ((vis=ggiOpen(NULL)) == NULL) {
-	  fprintf(stderr,
-		  "%s: unable to open default visual, exiting.\n",
-		  argv[0]);
-	  exit(1);
-  }
-  ggiSetFlags(vis, GGIFLAG_ASYNC);
+	if (ggiInit() != 0) {
+		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+	if ((vis=ggiOpen(NULL)) == NULL) {
+		fprintf(stderr,
+			"%s: unable to open default visual, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
-  if(ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO))
-        ggiPanic("Cannot set default mode!\n");
+	if (ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO))
+		ggiPanic("Cannot set default mode!\n");
 
-  ggiGetMode(vis, &mode);
-  xmax = mode.virt.x;
-  ymax = mode.virt.y;
+	ggiGetMode(vis, &mode);
+	xmax = mode.virt.x;
+	ymax = mode.virt.y;
 
-  colorsmax = 1 << GT_DEPTH(mode.graphtype);
+	colorsmax = 1 << GT_DEPTH(mode.graphtype);
 
-  if(mode.graphtype == GT_8BIT) {
-    int i;
-    ggi_color colormap[256];		
+	if (mode.graphtype == GT_8BIT) {
+		int i;
+		ggi_color colormap[256];		
 
-    for(i=0; i<256; i++) {
-      colormap[i].r=((i&0xe0)>>5)*0x2492;
-      colormap[i].g=((i&0x1c)>>2)*0x2492;
-      colormap[i].b=((i&0x03)   )*0x5555;
-    }
+		for (i=0; i<256; i++) {
+			colormap[i].r=((i&0xe0)>>5)*0x2492;
+			colormap[i].g=((i&0x1c)>>2)*0x2492;
+			colormap[i].b=((i&0x03)   )*0x5555;
+		}
 
-    ggiSetPalette(vis, 0, 256, colormap);
-  }
+		ggiSetPalette(vis, 0, 256, colormap);
+	}
 
 #if 1
-  for(y=0;y<ymax;y++)
-   for(x=0;x<xmax;x++)
-    ggiPutPixel(vis,x,y,((x+y)/25)&15);
+	for (y=0; y<ymax; y++) {
+		for (x=0; x<xmax; x++) {
+			ggiPutPixel(vis,x,y,((x+y)/25)&15);
+		}
+	}
 #endif
 
-  ggiSetGCForeground(vis,15);
-  ggiSetGCBackground(vis, 0);
+	ggiSetGCForeground(vis,15);
+	ggiSetGCBackground(vis, 0);
 
-  if(mode.graphtype==GT_TEXT16 || mode.graphtype==GT_TEXT32) {
-    ggiPuts(vis,10, 7,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
-    ggiPuts(vis,10, 8,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,10, 9,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,10,10,"\x20\xdb\x20\x20\x20\x20\x20\x20\x20\xdb\x20\x20\x20\x20\x20\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,10,11,"\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,10,12,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,10,13,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,10,14,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
-  } else {
-    ggiPuts(vis,xmax/2-80,ymax/2-48,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
-    ggiPuts(vis,xmax/2-80,ymax/2-40,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,xmax/2-80,ymax/2-32,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,xmax/2-80,ymax/2-24,"\x20\xdb\x20\x20\x20\x20\x20\x20\x20\xdb\x20\x20\x20\x20\x20\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,xmax/2-80,ymax/2-16,"\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,xmax/2-80,ymax/2- 8,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,xmax/2-80,ymax/2   ,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
-    ggiPuts(vis,xmax/2-80,ymax/2+ 8,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
-  }
+	if (mode.graphtype==GT_TEXT16 || mode.graphtype==GT_TEXT32) {
+		ggiPuts(vis,10, 7,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
+		ggiPuts(vis,10, 8,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,10, 9,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,10,10,"\x20\xdb\x20\x20\x20\x20\x20\x20\x20\xdb\x20\x20\x20\x20\x20\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,10,11,"\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,10,12,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,10,13,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,10,14,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
+	} else {
+		ggiPuts(vis,xmax/2-80,ymax/2-48,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
+		ggiPuts(vis,xmax/2-80,ymax/2-40,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,xmax/2-80,ymax/2-32,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,xmax/2-80,ymax/2-24,"\x20\xdb\x20\x20\x20\x20\x20\x20\x20\xdb\x20\x20\x20\x20\x20\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,xmax/2-80,ymax/2-16,"\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\xdb\x20\x20\x20\xdb\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,xmax/2-80,ymax/2- 8,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,xmax/2-80,ymax/2   ,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
+		ggiPuts(vis,xmax/2-80,ymax/2+ 8,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
+	}
 
-  for(y=0;y<ymax;y++)
-   for(x=0;x<xmax/5;x++)
-    ggiPutPixel(vis,x,y,random()%colorsmax/*(x+y)&15*/);
+	for (y=0; y<ymax; y++) {
+		for (x=0; x<xmax/5; x++)
+			ggiPutPixel(vis,x,y,random()%colorsmax/*(x+y)&15*/);
+	}
 
-  for(y=0;y<ymax;y++)
-  {
-   maxz=-1;last=0;
-   for(x=xmax/5;x<xmax;x++)
-   {
-     ggiGetPixel(vis,x,y,&z);
-     xz=(x-xmax/5)+z;
-     if (xz<=maxz)
-       xz=random()%(xmax/5)/*last*/;
-     else
-       maxz=xz;
-
-     ggiGetPixel(vis,last=xz,y,&z);
-     ggiPutPixel(vis,x,y,z);
-   }
-  }
-  ggiFlush(vis);
-  ggiGetc(vis);
-  ggiClose(vis);
-  ggiExit();
+	for (y=0; y<ymax; y++) {
+		maxz = -1;
+		last = 0;
+		for (x=xmax/5; x<xmax; x++) {
+				ggiGetPixel(vis, x, y, &z);
+				xz = (x-xmax/5)+z;
+				if (xz<=maxz) {
+					xz=random()%(xmax/5)/*last*/;
+				} else {
+					maxz=xz;
+				}
+				
+				ggiGetPixel(vis,last=xz,y,&z);
+				ggiPutPixel(vis,x,y,z);
+			}
+	}
+	ggiFlush(vis);
+	ggiGetc(vis);
+	ggiClose(vis);
+	ggiExit();
+	return 0;
 }

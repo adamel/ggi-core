@@ -188,7 +188,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 #ifndef ALWAYS_SEGFAULT_ON_EXIT
 		/* prevent-segfault hack */
-		if(!ggiDebugState)
+		if(!_ggiDebugState)
 			signal(SIGSEGV, _exit);
 #endif
 

@@ -35,26 +35,28 @@
 #include <fcntl.h>
 
 #include "internal.h"
+#define NO_GGIparseoptions
 #include "display/common/parsing.inc"
 
-/*
- * Initalize the strutures for the library
- */
+/* Static variables */
 static struct {
 	ggi_mutex	mutex;	/* Lock when changing.. */
 	int visuals;		/* # of visuals active */
 	ggi_visual *visual;	/* Linked list of all visuals */
 } _ggiVisuals;	/* This is for remembering visuals. */
-static int 		_ggiLibIsUp=0;
 
-static char  ggiconfstub[512]=GGICONFFILE;
-static char *ggiconffile=ggiconfstub+4;
+static int 	      _ggiLibIsUp=0;
+static char           ggiconfstub[512]=GGICONFFILE;
+static char          *ggiconffile=ggiconfstub+4;
+static int            numextensions=0;
+static ggi_extension *_ggiExtension;
 
-int ggiDebugState=0;
-
-ggi_extension *_ggiExtension;
-
+/* Global variables */
 void *_GGI_mansync_hook = NULL;	/* mansync structure */
+
+/*
+ * Initalize the strutures for the library
+ */
 
 int ggiInit(void)
 {
@@ -70,14 +72,13 @@ int ggiInit(void)
 
 	str=getenv("GGI_DEBUG");
 	if (str!=NULL) {
-		ggiDebugState=atoi(str);
-		DPRINT("Debugging=%d\n",ggiDebugState);
+		_ggiDebugState=atoi(str);
+		DPRINT("Debugging=%d\n",_ggiDebugState);
 	}
 
 	str=getenv("GGI_DEFMODE");
-
-	if (str) {
-		ggiParseMode(str,&_ggiDefaultMode);
+	if (str!=NULL) {
+		_ggiSetDefaultMode(str);
 	}
 
 	err=_ggiLoadConfig(ggiconffile);
@@ -258,8 +259,6 @@ int ggiClose(ggi_visual *visual)
 /*
  * Extension handling.
  */
-
-static int numextensions=0;
 
 /*
  * Register an Extension for usage. It will return an extension ID 

@@ -65,11 +65,16 @@ struct Xhooks {
 #ifndef NO_SHM
 	XShmSegmentInfo shminfo[8];               /* Segment info.  */
 	int     have_shm;
+	int	shmerror;
+	int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
 #endif
 	_ggi_opmansync *opmansync;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
+
+void _GGIfreedbs(ggi_visual *, struct Xhooks *);
+
 
 #define MANSYNC_init(vis)   XLIB_PRIV(vis)->opmansync->init(vis)
 #define MANSYNC_deinit(vis) XLIB_PRIV(vis)->opmansync->deinit(vis)

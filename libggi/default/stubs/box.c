@@ -29,7 +29,7 @@
 
 int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	/* Do correct clipping so we can use faster ggiDrawHLineNC */
+	/* Do correct clipping so we can use faster _ggiDrawHLineNC */
   
 	if (y < LIBGGI_GC(vis)->cliptl.y) {
 		int diff = LIBGGI_GC(vis)->cliptl.y - y;
@@ -52,7 +52,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 		return 0;
 
 	for (; h > 0; h--, y++) {
-		ggiDrawHLineNC(vis, x, y, w);
+		_ggiDrawHLineNC(vis, x, y, w);
 	}
 
 	return 0;

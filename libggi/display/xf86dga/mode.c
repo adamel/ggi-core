@@ -25,6 +25,8 @@
 
 #include "Xvisual.h"
 
+extern void _GGIfreedbs(ggi_visual *);
+
 int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);

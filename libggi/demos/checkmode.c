@@ -199,8 +199,6 @@ int main(int argc, char **argv)
 	char * myself = argv[0];
 	int op;
 
-	int x,y;
-	
 	setmod=0;
 	verbose=0;
 	autof=0;

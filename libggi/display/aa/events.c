@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include "aavisual.h"
+#define WANT__NewEvent
 #include "../common/evqueue.inc"
 
 #define LATIN_KEY(x)    (x)
@@ -42,13 +43,15 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 #define BUFFER_SIZE (sizeof(ggi_event)*4)
 	unsigned int n;
 	int x,y,b;
-	static int lx=0;
-	static int ly=0;
-	static int lb=0;
-	static unsigned int lastkey=0,lastkeyticks=0;
 	ggi_event_mask evmask;
 	ggi_event ggievent;
 	struct AAhooks *aahook=LIBGGI_PRIVATE(vis);
+	int lx = aahook->lx;
+	int ly = aahook->ly;
+	int lb = aahook->lb;
+	unsigned int lastkey = aahook->lastkey;
+	unsigned int lastkeyticks = aahook->lastkeyticks;
+
 
 DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
 if (t==NULL) {

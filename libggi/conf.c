@@ -47,7 +47,23 @@
 
 #include "internal.h"
 
-ggi_dlconfig *_ggiMasterConfig=NULL;
+/* Private structures */
+typedef struct ggi_string_list {
+	const char *str;
+	struct ggi_string_list *next;
+} ggi_string_list;
+
+typedef struct ggi_dlconfig {
+	const char *name;
+	const char *filename;
+	ggi_string_list *version;
+	struct ggi_dlconfig *next;
+} ggi_dlconfig;
+
+
+/* Static variables */
+static ggi_dlconfig   *_ggiMasterConfig=NULL;
+
 
 int _ggiLoadConfig(const char *file)
 {

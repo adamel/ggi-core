@@ -423,14 +423,21 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 			DPRINT("X: shmat success at %p.\n", fbaddr);
 
 			/* Check if XShm is available */
-			shmerror = 0;
-			oldshmerrorhandler = XSetErrorHandler(shmerrorhandler);
+			/* FIXME: This is a nasty hack to do global locking */
+			while (curvis != NULL) {
+				usleep(10000);
+			}
+			curvis = vis;
+
+			xhook->shmerror = 0;
+			xhook->oldshmerrorhandler
+				= XSetErrorHandler(shmerrorhandler);
 			XShmAttach(xhook->display, &(xhook->shminfo[i]));
 
 			XSync(xhook->display,0);
-			XSetErrorHandler(oldshmerrorhandler);
+			XSetErrorHandler(xhook->oldshmerrorhandler);
 
-			if (shmerror) {
+			if (xhook->shmerror) {
 				if (fbaddr!=NULL) {
 					shmdt(fbaddr);
 				}
@@ -447,6 +454,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				DPRINT("X: ShmImage #%d allocated.\n", i);
 				xhook->ximage_list[i] = xhook->ximage;
 			}
+			curvis = NULL;
 		}
 	}
 

@@ -32,8 +32,6 @@
 
 static void cycle_accuracy(ggi_visual *vis)
 {
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
-	
 	/* ... */
 
 	/* monotextNewMode(vis); */

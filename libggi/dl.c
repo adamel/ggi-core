@@ -47,8 +47,6 @@
 
 #include "internal.h"
 
-extern ggi_extension *_ggiExtension;
-
 /* Open the dynamic libary requested
  */
 static ggi_dlhandle *_ggiLoadDL(const char *filename, int type)

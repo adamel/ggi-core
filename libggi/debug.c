@@ -38,7 +38,8 @@
 
 #include "debug.h"
 
-extern int ggiDebugState;
+/* Global variables */
+int _ggiDebugState=0;
 
 #if !defined(__GNUC__)
 
@@ -47,7 +48,7 @@ extern int ggiDebugState;
 void PASSERT(int x, char *arg, ...) {
 	va_list args;
 
-	if (!ggiDebugState) return;
+	if (!_ggiDebugState) return;
 
 	if (!x) {
 		va_start(args, arg);
@@ -60,7 +61,7 @@ void PASSERT(int x, char *arg, ...) {
 void DEBUG0(char *arg, ...) {
 	va_list args;
 
-	if (!ggiDebugState) return;
+	if (!_ggiDebugState) return;
 
 	va_start(args, arg);
 	vfprintf (stderr, arg, args);
@@ -69,7 +70,7 @@ void DEBUG0(char *arg, ...) {
 void DEBUG1(char *arg, ...) {
 	va_list args;
 
-	if (!ggiDebugState) return;
+	if (!_ggiDebugState) return;
 
 	va_start(args, arg);
 	vfprintf (stderr, arg, args);
@@ -78,7 +79,7 @@ void DEBUG1(char *arg, ...) {
 void DEBUG2(char *arg, ...) {
 	va_list args;
 
-	if (!ggiDebugState) return;
+	if (!_ggiDebugState) return;
 
 	va_start(args, arg);
 	vfprintf (stderr, arg, args);
@@ -87,7 +88,7 @@ void DEBUG2(char *arg, ...) {
 void DEBUG3(char *arg, ...) {
 	va_list args;
 
-	if (!ggiDebugState) return;
+	if (!_ggiDebugState) return;
 
 	va_start(args, arg);
 	vfprintf (stderr, arg, args);
@@ -96,7 +97,7 @@ void DEBUG3(char *arg, ...) {
 void DEBUG4(char *arg, ...) {
 	va_list args;
 
-	if (!ggiDebugState) return;
+	if (!_ggiDebugState) return;
 
 	va_start(args, arg);
 	vfprintf (stderr, arg, args);
@@ -105,7 +106,7 @@ void DEBUG4(char *arg, ...) {
 void NOTICE(char *arg, ...) {
 	va_list args;
 
-	if (!ggiDebugState) return;
+	if (!_ggiDebugState) return;
 
 	va_start(args, arg);
 	vfprintf (stderr, arg, args);
@@ -133,7 +134,7 @@ void debug_printf (char *form, ...) {
 void DPRINT(const char *form, ...) {
 	va_list args;
 
-	if (ggiDebugState>0) {
+	if (_ggiDebugState>0) {
 		va_start(args, form);
 		vfprintf(stderr,form,args);
 		va_end(args);
@@ -145,7 +146,7 @@ void DPRINT(const char *form, ...) {
 void _DPRINT(const char *file,int line, const char *form,...) {
 	va_list args;
 
-	if (ggiDebugState>0) {
+	if (_ggiDebugState>0) {
 		va_start(args, form);
 		fprintf(stderr,"%s:%i: ",file,line);
 		vfprintf(stderr,form,args);

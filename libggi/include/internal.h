@@ -1,5 +1,5 @@
-#ifndef _ggi_internal_h_
-#define _ggi_internal_h_
+#ifndef _GGI_INTERNAL_H
+#define _GGI_INTERNAL_H
 
 #define _BUILDING_LIBGGI
 
@@ -18,20 +18,6 @@ typedef struct ggi_dlhandle *ggi_lib_id;
 #define CHAR_DIRDELIM '/'
 #define STRING_DIRDELIM "/"
 #endif
-
-/* conf.c */
-
-typedef struct ggi_string_list {
-	const char *str;
-	struct ggi_string_list *next;
-} ggi_string_list;
-
-typedef struct ggi_dlconfig {
-	const char *name;
-	const char *filename;
-	ggi_string_list *version;
-	struct ggi_dlconfig *next;
-} ggi_dlconfig;
 
 /* conf.c */
 int         _ggiLoadConfig(const char *filename);
@@ -53,13 +39,13 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *,const char *drv,const char *args,int type);
 void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
 
 /* mode.c */
-extern	ggi_mode _ggiDefaultMode;
+void _ggiSetDefaultMode(const char *str);
 
 /* stubs.c */
-int ggiPutPixelNC(ggi_visual_t vis,int x,int y,ggi_pixel p);
-int ggiDrawPixelNC(ggi_visual_t vis,int x,int y);
-int ggiDrawHLineNC(ggi_visual_t vis,int x,int y,int w);
-int ggiDrawVLineNC(ggi_visual_t vis,int x,int y,int h);
+int _ggiPutPixelNC(ggi_visual_t vis,int x,int y,ggi_pixel p);
+int _ggiDrawPixelNC(ggi_visual_t vis,int x,int y);
+int _ggiDrawHLineNC(ggi_visual_t vis,int x,int y,int w);
+int _ggiDrawVLineNC(ggi_visual_t vis,int x,int y,int h);
 int _ggiSendKGICommand(ggi_visual_t vis,int cmd,void *arg);
 
 /* visual.c */
@@ -112,4 +98,4 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGI_W_IPLAN(vis)	(vis->w_frame->buffer.iplan)
 
 
-#endif /* _ggi_internal_h_ */
+#endif /* _GGI_INTERNAL_H */

@@ -167,8 +167,6 @@ static int do_getmmap(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
 	int err, id;
 
 	char libname[256], libargs[256];
@@ -305,8 +303,8 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* setup input devices */
 
-	fbdev_init_keyboard(vis, ff->kbd_fd);
-	ff->mouse_fd = fbdev_init_mouse(vis, ff->mousetype);
+	fbdev_init_keyboard(vis);
+	fbdev_init_mouse(vis, FBDEV_PRIV(vis)->mousetype);
 
 
 	DPRINT("display-fbdev: setmode Success.\n");
@@ -315,7 +313,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
-void GGIresetmode(ggi_visual *vis)
+void _GGIresetmode(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 

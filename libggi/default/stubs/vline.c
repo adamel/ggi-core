@@ -35,7 +35,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	for (; h > 0; h--, y++) {
-		ggiDrawPixelNC(vis, x, y);
+		_ggiDrawPixelNC(vis, x, y);
 	}
 	
 	return 0;

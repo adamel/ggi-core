@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-extern int ggiDebugState;
+extern int _ggiDebugState;
 
 #ifdef __GNUC__
 

@@ -37,6 +37,7 @@
 #include "TIvisual.h"
 
 #include "ggi-dl.h"
+#define WANT__NewEvent
 #include "../common/evqueue.inc"
 
 #define LATIN_KEY(n)  (n)
