@@ -146,7 +146,7 @@ AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(limits.h strings.h unistd.h fcntl.h sys/select.h \
 sys/ioctl.h sys/time.h sys/shm.h \
-linux/vt.h linux/joystick.h)
+linux/vt.h linux/joystick.h asm/io.h)
 
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
@@ -201,7 +201,7 @@ dnl Checks for target-specific libraries and headers
 
 DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r	linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
-INPUTSUBDIRS="pcjoy stdin"
+INPUTSUBDIRS=""
 DISPMISCEXTSUBDIRS=""
 
 mansync_dependent="x aa tile"
@@ -277,6 +277,24 @@ fi
 
 dnl ========================================================================
 dnl Check for targets
+
+AC_MSG_CHECKING(if we should build stdio inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS stdin"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+AC_MSG_CHECKING(if we should build pcjoy inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes" \
+     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 
 AC_MSG_CHECKING(if we should build x        target)
 if test "x$build_x_target" = "xno"; then
@@ -539,5 +557,3 @@ extensions/misc/display/Makefile
 $DISPMISCEXTSUBMAKEFILES
 extensions/test/Makefile
 )
-
-set > foo

@@ -33,7 +33,7 @@
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif
-#ifdef __linux__
+#ifdef HAVE_ASM_IO_H
 #include <asm/io.h>
 #endif
 
