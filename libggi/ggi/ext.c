@@ -38,7 +38,7 @@
 
 static int numextensions = 0;
 
-static GG_TAILQ_HEAD(, ggi_extension) _ggiExtension
+static GG_TAILQ_HEAD(_ggiExtension, ggi_extension) _ggiExtension
 		= GG_TAILQ_HEAD_INITIALIZER(_ggiExtension);
 
 

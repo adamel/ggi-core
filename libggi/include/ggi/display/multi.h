@@ -92,7 +92,7 @@ typedef struct multi_vis
 typedef struct {
 	int vis_num;
 
-	GG_SLIST_HEAD(, multi_vis) vis_list;
+	GG_SLIST_HEAD(vis_list, multi_vis) vis_list;
 
 	/* ... global info here */
 
