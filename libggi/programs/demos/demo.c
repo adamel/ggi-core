@@ -129,7 +129,7 @@ void TestName(const char *name)
 	ggiSetGCForeground(vis, white);
 	ggiPuts(vis, 0, 0, name);
 
-	/* Take care all gets rendered.
+	/* Flush commands.
 	 */
 	ggiFlush(vis);
 
@@ -323,6 +323,11 @@ int main(int argc, char **argv)
 		ggiExit();
 		exit(1);
 	}
+	/* Using ASYNC mode can give great performance improvements on
+	   some targets so it should be used as much as possible.
+	   Turning ASYNC mode on right after ggiOpen() ensures best operation
+	*/
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
 	if (argc == 1) { /* A mode-string was given - so we parse it */
 		if (ggiParseMode(*argv, &mode) != 0) {
@@ -444,6 +449,12 @@ int main(int argc, char **argv)
 	}
 
 
+	/* Here we turn on SYNC mode again beacuse we want to make sure
+	   the user sees the drawing as it happens.
+	   Note that in SYNC mode no ggiFlush() calls are necessary.
+	*/
+	ggiRemoveFlags(vis, GGIFLAG_ASYNC);
+
 	/* Now for the first test. Put some text at random places. 
 	 * ggiPuts and friends are very simple and always use a small
 	 * pixmap font.   Scalable and outline fonts are found in
@@ -451,40 +462,27 @@ int main(int argc, char **argv)
 	 */
 	TestStart();
 	for (i=0; TestTime() < 3; i++) {
-
 		ggi_color col;
 
 		/* Set the foreground color to some random value */
-
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
+		col.r = random();
+		col.g = random();
+		col.b = random();
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 
 		/* Set the background color to some random value */
-
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
+		col.r = random();
+		col.g = random();
+		col.b = random();
 
 		ggiSetGCBackground(vis, ggiMapColor(vis, &col));
 
 		/* Get some random starting point on the virtual screen. */
-		x=random() % vx;
-		y=random() % vy;
+		x = random() % vx;
+		y = random() % vy;
 		
-		ggiPuts(vis,x,y,"ggiPuts test!");
-
-		/* Calling ggiFlush() makes sure the drawing on the
-		 * screen is synced with what the programs thinks it
-		 * should look like.  This is not strictly necessary
-		 * here, as LibGGI normally comes up in SYNC_MODE which
-		 * does this automatically if necessary. But it is a
-		 * good idea to get used to ASYNC mode, as it brings big
-		 * performance advantages on some targets, as e.g. X.
-		 */
-		ggiFlush(vis);
+		ggiPuts(vis, x, y, "ggiPuts test!");
 
 		/* If the user hits a key abort this demo. The key will
 		 * be available for fetching with ggiGetc() what will
@@ -557,11 +555,14 @@ int main(int argc, char **argv)
 
 	/* Set it to a small 32 bit mode. 
 	 */
-	err=ggiSetSimpleMode(memvis, 160, 20, 1, GT_32BIT);
+	err = ggiSetSimpleMode(memvis, 160, 20, 1, GT_32BIT);
 		
 	/* Check for errors
 	 */
-	if (err) fprintf(stderr,"memvisual error ...\n");
+	if (err) {
+		fprintf(stderr, "memvisual error ...\n");
+		goto no_mem_targ;
+	}
 
 	/* Now draw some string in the truecolor visual and blit
 	 * it across. 
@@ -569,9 +570,9 @@ int main(int argc, char **argv)
 	TestStart();
 	for (i=0; TestTime() < 3; i++) {
 		ggi_color col;
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
+		col.r = random();
+		col.g = random();
+		col.b = random();
 
 		x=random() % sx;
 		y=random() % (sy-8);
@@ -582,11 +583,9 @@ int main(int argc, char **argv)
 		/* Note: This automatically converts colorspace. 
 		 * Take care, this might be expensive ...
 		 */
-		ggiCrossBlit(memvis,0,0,80,8, vis,x,y);
-		if ((i % 100) == 0) ggiFlush(vis);
+		ggiCrossBlit(memvis, 0, 0, 80, 8, vis, x, y);
 		if (ggiKbhit(vis)) break;
 	}
-	ggiFlush(vis);
 
 	ggiClose(memvis);
 	
@@ -613,10 +612,9 @@ int main(int argc, char **argv)
 		
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis, x, y, sy_5, sy_5);
-		if ((i % 100) == 0) ggiFlush(vis);
 		
-		x+=dx;
-		y+=dy;
+		x += dx;
+		y += dy;
 		
 		if (x<0) { x=0; dx=-dx; }
 		if (y<0) { y=0; dy=-dy; }
@@ -624,7 +622,7 @@ int main(int argc, char **argv)
 		if (y>(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
 		if (ggiKbhit(vis)) break;
 	}
-	fprintf(stderr,"DrawBox(): %d boxes\n", i);
+	fprintf(stderr, "DrawBox(): %d boxes\n", i);
 
 	/* SetOrigin is for panning around a larger virtual screen.
 	 * There are no guarantees this works. Just as with splitline.
@@ -692,7 +690,6 @@ int main(int argc, char **argv)
 			 */
 			ggiDrawHLine(vis, i, i, sx/2);
 		}
-		ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -721,7 +718,6 @@ int main(int argc, char **argv)
 			 */
 			ggiDrawVLine(vis, vx-i-1, i, sy_5);
 		}
-		ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -772,18 +768,17 @@ int main(int argc, char **argv)
 
 	for (i=0; TestTime() < 3; i++) {
 		ggi_color col;
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
+		col.r = random();
+		col.g = random();
+		col.b = random();
 
-		x=random() % vx;
-		y=random() % vy;
-		w=random() % (vx-x) + 1;
-		h=random() % (vy-y) + 1;
+		x = random() % vx;
+		y = random() % vy;
+		w = random() % (vx-x) + 1;
+		h = random() % (vy-y) + 1;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-		ggiDrawBox(vis,x,y,w,h);
-		if ((i % 100) == 0) ggiFlush(vis);
+		ggiDrawBox(vis, x, y, w, h);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -797,18 +792,18 @@ int main(int argc, char **argv)
 	TestStart();
 	for (i=0; TestTime() < 3; i++) {
 		ggi_color col;
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
 
-		x=random() % vx;
-		y=random() % vy;
-		w=random() % vx;	/* really x2, y2 */
-		h=random() % vy;
+		col.r = random();
+		col.g = random();
+		col.b = random();
+
+		x = random() % vx;
+		y = random() % vy;
+		w = random() % vx;	/* really x2, y2 */
+		h = random() % vy;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawLine(vis, x, y, w, h);
-		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 	fprintf(stderr,"DrawLine(): %d lines\n", i);
@@ -822,14 +817,12 @@ int main(int argc, char **argv)
 	for (i=0; (i < sy_5*2) && (TestTime() < 2); i++) {
 		ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
 			   /* to */ sx_5*2, sy_5*2 - 1);
-		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 
 	for (i=0; (i < sx_5*2) && (TestTime() < 4); i++) {
 		ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
 			   /* to */ sx_5 - 1, sy_5);
-		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 	fprintf(stderr,"CopyBox(): %d seconds\n", TestTime());
@@ -883,14 +876,15 @@ int main(int argc, char **argv)
 	TestStart();
 	for (i=0; TestTime() < 3; i++) {
 		ggi_color col;
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
 
-		x=random() % vx;
-		y=random() % vy;
-		w=random() % (vx-x) + 1;
-		h=random() % (vy-y) + 1;
+		col.r = random();
+		col.g = random();
+		col.b = random();
+
+		x = random() % vx;
+		y = random() % vy;
+		w = random() % (vx-x) + 1;
+		h = random() % (vy-y) + 1;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis, x, y, w, h);
@@ -900,11 +894,6 @@ int main(int argc, char **argv)
 		if ((i & 0x3ff)==0x3ff) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
-
-	/* Back to sync mode. One should ggiFlush() here. This
-	 * happens in waitabit(), so no explicit call here.
-	 */
-	ggiRemoveFlags(vis,GGIFLAG_ASYNC);
 
 	/* Palette Test. We do some colorcycling here.
 	 */
@@ -944,7 +933,7 @@ int main(int argc, char **argv)
 
 	/* Now close down LibGGI. Every LibGGI call except ggiInit has 
 	 * undefined behaviour now. It is not recommended to needlessly
-	 * deinit-reinit LibGGI, but it should work.
+	 * deinit-reinit LibGGI, but it's possible.
 	 */
 	ggiExit();	
 
