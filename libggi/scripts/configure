@@ -64,6 +64,7 @@ TARG_Xlib=off
 TARG_xf86dga=off
 TARG_svgalib=off
 TARG_vgagl=off
+TARG_mansync=off
 TARG_memory=off
 TARG_multi=off
 TARG_sub=off
@@ -88,19 +89,19 @@ read_config () {
 
     grep -q -w "kgi" /tmp/libggicurr && TARG_kgi=on
     grep -q -w "fbdev" /tmp/libggicurr && TARG_fbdev=on
-    grep -q -w "X" /tmp/libggicurr && TARG_X=on
+    grep -q -w "X" /tmp/libggicurr && TARG_X=on && TARG_mansync=on
     grep -q -w "Xlib" /tmp/libggicurr && TARG_Xlib=on
     grep -q -w "xf86dga" /tmp/libggicurr && TARG_xf86dga=on
     grep -q -w "svgalib" /tmp/libggicurr && TARG_svgalib=on && TARG_vgagl=on
     grep -q -w "memory" /tmp/libggicurr && TARG_memory=on
     grep -q -w "multi" /tmp/libggicurr && TARG_multi=on
     grep -q -w "sub" /tmp/libggicurr && TARG_sub=on
-    grep -q -w "tile" /tmp/libggicurr && TARG_tile=on
+    grep -q -w "tile" /tmp/libggicurr && TARG_tile=on && TARG_mansync=on
     grep -q -w "terminfo" /tmp/libggicurr && TARG_terminfo=on
     grep -q -w "trueemu" /tmp/libggicurr && TARG_trueemu=on
     grep -q -w "palemu" /tmp/libggicurr && TARG_palemu=on
     grep -q -w "monotext" /tmp/libggicurr && TARG_monotext=on
-    grep -q -w "aa" /tmp/libggicurr && TARG_aa=on
+    grep -q -w "aa" /tmp/libggicurr && TARG_aa=on && TARG_mansync=on
     grep -q -w "glide" /tmp/libggicurr && TARG_glide=on
 
     rm -f /tmp/libggicurr
@@ -136,6 +137,7 @@ config_auto () {
     if [ -d /usr/local/glide ]; then
 	TARG_glide=on
     fi
+    TARG_mansync=on
     TARG_memory=on
     TARG_multi=on
     TARG_sub=on
@@ -176,6 +178,7 @@ targ_on aa
 targ_on fbdev
 targ_on glide
 targ_on kgi
+targ_on mansync
 targ_on memory
 targ_on monotext
 targ_on multi
@@ -307,6 +310,7 @@ display target Glide: $TARG_glide" 21 60
 	    TARG_xf86dga=off
 	    TARG_svgalib=off
 	    TARG_vgagl=off
+	    TARG_mansync=off
 	    TARG_memory=off
 	    TARG_multi=off
 	    TARG_sub=off
@@ -325,6 +329,7 @@ display target Glide: $TARG_glide" 21 60
 	    fi
 	    if { cat /tmp/libggiselect | grep XSERV - > /dev/null ; } ; then
 		TARG_X=on
+		TARG_mansync=on
 	    fi
 	    if { cat /tmp/libggiselect | grep XLIB - > /dev/null ; } ; then
 		TARG_Xlib=on
@@ -347,6 +352,7 @@ display target Glide: $TARG_glide" 21 60
 	    fi
 	    if { cat /tmp/libggiselect | grep TILE - > /dev/null ; } ; then
 		TARG_tile=on
+		TARG_mansync=on
 	    fi
 	    if { cat /tmp/libggiselect | grep TERMINFO - > /dev/null ; } ; then
 		TARG_terminfo=on
@@ -362,6 +368,7 @@ display target Glide: $TARG_glide" 21 60
 	    fi
 	    if { cat /tmp/libggiselect | grep AA - > /dev/null ; } ; then
 		TARG_aa=on
+		TARG_mansync=on
 	    fi
 	    if { cat /tmp/libggiselect | grep GLIDE - > /dev/null ; } ; then
 		TARG_glide=on
@@ -445,6 +452,7 @@ the libggi.conf file be placed in $CONFDIR
 		TARG_xf86dga=off
 		TARG_svgalib=off
 		TARG_vgagl=off
+		TARG_mansync=off
 		TARG_memory=off
 		TARG_multi=off
 		TARG_sub=off
@@ -469,6 +477,7 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_X=on
+		    TARG_mansync=on
 		fi
 		$ECHON "Enable alternate Xlib-display-target [y/N] "
 		read REPLY
@@ -505,6 +514,7 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_tile=on
+		    TARG_mansync=on
 		fi
 		$ECHON "Enable terminfo-display-target [y/N] "
 		read REPLY
@@ -530,6 +540,7 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_aa=on
+		    TARG_mansync=on
 		fi
 		$ECHON "Enable Glide-display-target [y/N] "
 		read REPLY
