@@ -1,5 +1,5 @@
 /*
- * tunemode.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ * tunemode.c - Author 1998 Andreas Beck   becka@ggi-project.org
  *
  * User mode program for timing-list-driver. Allows interactive adjust-
  * ment of modes.
