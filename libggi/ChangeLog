@@ -3,6 +3,10 @@
 	* include/ggi/ggi.h, include/ggi/ggi_ext.h:
 	Added some simple type checking to opaque pointer types.
 
+	* acconfig.h, configure.in, ggi/init.c, include/ggi/ggi.h:
+	Added ggiGetConfDir() and use that to get the location of the config
+	file in ggi/init.c.
+
 2000-01-13 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
