@@ -98,7 +98,8 @@ typedef struct directx_priv
 	int xstep;
 	int ystep;
 
-	HANDLE hThreadID, hInit;
+	HANDLE hThread, hInit;
+	DWORD nThreadID;
 	LPDIRECTDRAW lpdd;
 	LPDIRECTDRAW2 lpddext;
 	LPDIRECTDRAWSURFACE lppdds;
