@@ -33,7 +33,7 @@
 #include <ggi/types.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/plat.h>
-#include <ggi/internal/debug.h>
+#include <ggi/internal/ggi_debug.h>
 #include <ggi/internal/structs.h>
 #include <ggi/ggi-defs.h>
 
