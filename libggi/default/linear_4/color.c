@@ -27,7 +27,6 @@
 */
 
 #include "lin4lib.h"
-#include <ggi/internal/color-magic.h>
 
 /* The magic numbers are calculated like so:
  *   2^14+2^12+..2^4+2^2+1
@@ -35,6 +34,8 @@
  *  Where the differece between the powers is equal to
  * the number of bits of color. Pretty spiff stuff...
  */
+# define MAGIC_1	0xffff
+# define MAGIC_2	0x5555
 
 /*********************************************
  * Let's pretend we have a 1:2:1 color cube! *
