@@ -1,5 +1,8 @@
 1999-02-04 Marcus Sundberg [marcus@ggi-project.org]
 
+	* display/fbdev/visual.c, display/glide/visual.c
+	Updated for the new linux-vtswitch args.
+	
 	* display/linvtsw/Makefile.am, display/linvtsw/visual.c, include/ggi/display/linvtsw.h
 	Added new 'forcenew' flag in the arg struct. If this is set a new VT
 	will always be allocated.
