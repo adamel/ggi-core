@@ -143,7 +143,7 @@ int ggTryLock(void *lock) {
 	pthread_cleanup_push(_gg_unlock_pt_void, (void *)l);
 	if (pthread_mutex_lock(l)) _gg_death_spiral();
 	if (!*users) (*users)++;
-	else ret = -1;
+	else ret = GGI_EBUSY;
 	pthread_cleanup_pop(1);
 	pthread_setcanceltype(ct, NULL);
 
