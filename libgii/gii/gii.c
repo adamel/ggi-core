@@ -617,7 +617,6 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 				rc = select(maxfd, &readset, NULL, NULL,
 					    ptmptv);
 				if (t && t->tv_usec != 0 && t->tv_sec != 0) {
-					long tmp;
 					gettimeofday(&new, NULL);
 					t->tv_usec -=
 						(new.tv_usec - origtv.tv_usec);
