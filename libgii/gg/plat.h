@@ -77,7 +77,7 @@ extern void	*_gg_global_mutex;
 # define GGDLERROR()		dlerror()
 #endif /* __WIN32__ */
 
-#if defined(SYMBOL_UNDERSCORE) || defined(__OpenBSD__)
+#if defined(SYMBOL_UNDERSCORE) || defined(__OpenBSD__) || defined(__NetBSD__)
 # define GG_SYMPREFIX		"_"
 #endif
 
