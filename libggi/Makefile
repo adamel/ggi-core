@@ -46,10 +46,6 @@ CONFLEVEL=$(TOPLEVEL)/config
 
 include $(CONFLEVEL)/rules/defs
 
-#ifeq (${OS},Linux)
-#SUBDIRS+= vendor
-#endif
-
 MFLAGS += GGILIBS=$(GGILIBS)
 
 # make config the default target if no configuration file exists
