@@ -66,7 +66,10 @@ static struct _gg_bundle   * _bundles   = NULL;
 int ggAddSymtable(const char * name, struct gg_symbol * symbols) {
 	struct _gg_symtable * n;
 	
+	GGDPRINT_BNDL("Addind symtable '%s'\n",name);
+	
 	n = _symtables;
+	
 	while(n) {
 		if (!strcmp(n->name, name))
 			break;
@@ -74,13 +77,13 @@ int ggAddSymtable(const char * name, struct gg_symbol * symbols) {
 	}
 	
 	if(n) {
-		ggDPrintf(1,"LibGG","symtable '%s' already registered\n",name);
+		GGDPRINT_BNDL("Symtable '%s' already registered\n",name);
 		return GGI_EBUSY;
 	}
 	
 	n = malloc(sizeof(*n));
 	if (n == NULL) {
-		ggDPrintf(1, "LibGG", "out of memory in _ggSymtable()\n");
+		GGDPRINT_BNDL("Out of memory in _ggSymtable\n");
 		return GGI_ENOMEM;
 	}
 	
@@ -96,6 +99,8 @@ int ggAddSymtable(const char * name, struct gg_symbol * symbols) {
 void ggDelSymtable(const char * name) {
 	struct _gg_symtable ** n;
 	
+	GGDPRINT_BNDL("Removing symtable '%s'\n",name);
+	
 	n = &_symtables;
 	while(*n) {
 		if (!strcmp((*n)->name, name))
@@ -104,7 +109,7 @@ void ggDelSymtable(const char * name) {
 	}
 	
 	if (*n == NULL) {
-		ggDPrintf(1, "LibGG", "symtable '%s' not registered\n",name);
+		GGDPRINT_BNDL("Symtable '%s' not registered\n",name);
 		return ;
 	}
 	
@@ -116,6 +121,9 @@ void ggDelSymtable(const char * name) {
 static
 void * _ggSearchSymtable(struct _gg_symtable * symtable, const char * symbol) {
 	struct gg_symbol * res;
+	
+	GGDPRINT_BNDL("Searching '%s' in symtable '%s'\n",symtable->name,
+		      symbol);
 	
 	res = symtable->symbols;
 	while(res->name) {
@@ -155,17 +163,20 @@ static struct _gg_bundle * _ggNewBundle(gg_bundle_type_t type,
 					const char * location, void * hand) {
 	struct _gg_bundle   * res;
 	
+	GGDPRINT_BNDL("New bunble type='%i' location='%s' hand=%p\n",
+		      type, location, hand);
+	
 	res = malloc(sizeof(*res));
 	
 	if (res == NULL) {
-		ggDPrintf(1, "LibGG", "out of memory in _ggNewBundle()\n");
+		GGDPRINT_BNDL("Out of memory in _ggNewBundle\n");
 		return NULL;
 	}
 	
 	res->name  = strdup(location);
 	
 	if (res->name == NULL) {
-		ggDPrintf(1, "LibGG", "out of memory in _ggNewBundle()\n");
+		GGDPRINT_BNDL("Out of memory in _ggNewBundle\n");
 		free(res);
 		return NULL;
 	}
@@ -186,10 +197,8 @@ gg_bundle ggLoadBundle(const char *location) {
 	struct _gg_bundle   * res;
 	struct _gg_symtable * symtable;
 	void   * ret;
-
 	
-	/* XXX we really need a GGDPRINT_DL() */
-	ggDPrintf(1, "LibGG", "ggGetBundle(\"%s\")\n", location);
+	GGDPRINT_BNDL("ggLoadBundle(location='%s')\n", location);
 	
 	/* See if it is already there */
 	
@@ -215,7 +224,7 @@ gg_bundle ggLoadBundle(const char *location) {
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
-			GGDPRINT_BNDL("unable to open lib: %s\n", err);
+			GGDPRINT_BNDL("Unable to open lib: %s\n", err);
 		}
 		return NULL;
 	}
