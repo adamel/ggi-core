@@ -556,8 +556,6 @@ dnl System specific things
 
 AC_CHECK_LIB(c, malloc, \
 dynload_libs="$dynload_libs -lc"; sublib_libs="-lc $sublib_libs")
-AC_CHECK_LIB(c, dlopen, foo=bar, \
-  AC_CHECK_LIB(dl, dlopen, dynload_libs="$dynload_libs -ldl"))
 
 AC_CHECK_LIB(c, __malloc_hook, libc_malloc_hook="yes")
 
