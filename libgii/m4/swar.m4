@@ -31,7 +31,11 @@ AC_DEFUN([AC_CC_CAN_INT64],
 AC_DEFUN([AC_CC_CAN_CPUID],
 [AC_CACHE_CHECK([whether $CC can assemble cpuid instruction], ac_cc_can_cpuid,
         [ AC_TRY_LINK(,[unsigned long a,b,c,d,in; 
+	#ifdef _MSC_VER
+	__asm cpuid
+	#else
 	asm("cpuid": "=a" (a), "=b" (b), "=c" (c), "=d" (d) : "a" (in));
+	#endif
 	return d;],
 	ac_cc_can_cpuid="yes", ac_cc_can_cpuid="no")])
 	if test "x$ac_cc_can_cpuid" = "xyes"; then

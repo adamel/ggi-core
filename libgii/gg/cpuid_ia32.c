@@ -74,6 +74,25 @@ static void docyrix(unsigned long);
  * you should NOT have two asm statements in a row like this because GCC
  * may reorder them.  In this case, it reordering doesn't matter.
  */
+#ifdef _MSC_VER
+#define cpuid(in,a,b,c,d)           \
+__asm {                             \
+	__asm mov	eax, in     \
+	__asm xor	edx, edx    \
+	__asm xor	ecx, ecx    \
+	__asm push	ebx         \
+	__asm cpuid                 \
+	__asm mov	c, ecx      \
+	__asm mov	d, edx      \
+	__asm mov	eax, in     \
+	__asm cpuid                 \
+	__asm push	ebx         \
+	__asm pop	ecx         \
+	__asm pop	ebx         \
+	__asm mov	a, eax      \
+	__asm mov	b, ecx      \
+}
+#else
 #define cpuid(in,a,b,c,d) do { \
 __asm__ __volatile__ ("push %%ebx\t\ncpuid\t\npop %%ebx" :                    \
                       "=a" (a), "=c" (c), "=d" (d) :                          \
@@ -83,6 +102,7 @@ __asm__ __volatile__ ("push %%ebx\t\ncpuid\t\npush %%ebx\t\n"                 \
                       "=a" (a), "=c" (b) : "a" (in) :                         \
                       "edx", "cc");                                           \
 } while(0);
+#endif
 
 static void x86cpuid(void)
 {
