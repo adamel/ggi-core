@@ -31,6 +31,7 @@
 
 static struct ggi_auto_Target targetList[] =
 {
+	{ "display-quartz", NULL, probe_QUARTZ },
 	{ "display-x", NULL, probe_X  },
 	{ "display-aa", NULL, probe_AA },
 };

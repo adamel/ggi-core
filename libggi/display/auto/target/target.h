@@ -46,6 +46,9 @@ extern struct ggi_auto_TargetOption probe_FBDEV[];
 /* KGI-target */
 extern struct ggi_auto_TargetOption probe_KGI[];
 
+/* Quartz-target */
+extern struct ggi_auto_TargetOption probe_QUARTZ[];
+
 /* SVGALIB-target */
 extern struct ggi_auto_TargetOption probe_SVGALIB[];
 
