@@ -50,7 +50,7 @@ static char *_GGIparsetarget(char *str, char *target, int max)
 	int bracketized=0;
 	int bracket_count=0;
 
-	while (*str && isspace(*str)) str++;
+	while (*str && isspace((int)*str)) str++;
 
 	if (*str == 0) {
 		fprintf(stderr, "libggi: Missing target descriptor !\n");
