@@ -59,19 +59,6 @@ int GALLOC_terminfo_check_callback(ggi_visual_t vis,
 			free(checkstate[0]);
 			checkstate[0] = NULL;
 		}	/* if */
-
-
-		if (*checkstate == NULL) {
-			*checkstate = malloc(sizeof(struct ggiGA_container_t));
-			checkstate[0]->state = 1;
-			checkstate[0]->target = NULL;
-		} else {
-			if (checkstate[0]->target != NULL) {
-				free(checkstate[0]->target);
-			}	/* if */
-			free(*checkstate);
-			*checkstate = NULL;
-		}	/* if */
 		return GALLOC_OK;
 	}	/* if */
 
