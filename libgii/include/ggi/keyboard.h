@@ -55,7 +55,7 @@
 #define GII_KM_SCROLL	0x09
 
 #define GII_KM_MASK	0x0f
-#define GII_KM_RIGHT	0x10	/* additive */
+#define GII_KM_RIGHT	0x40	/* additive */
 #define GII_KM_LOCK	0x80	/*  - " -   (only used for labels) */
 
 /* Bits in the "modifiers" field */
