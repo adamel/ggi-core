@@ -69,7 +69,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		} 
 		
 		sprintf(apiname, "generic-linear-%d", 
-			GT_DEPTH(LIBGGI_MODE(vis)->graphtype));
+			GT_SIZE(LIBGGI_MODE(vis)->graphtype));
 		return 0;
 	}
 
