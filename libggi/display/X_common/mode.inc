@@ -158,12 +158,27 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		err = -1;
 	}
 
+	if(tm->frames==GGI_AUTO)
+		tm->frames = 1;
+
+#ifdef GGI_X_TARGET
+	if(tm->frames>8) {
+		tm->frames = 8;
+#endif
+#ifdef GGI_XLIB_TARGET
+	if(tm->frames>1) {
+		tm->frames = 1;
+#endif
+		err = -1;
+	}
+
+	
 	if(	(tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
 		(tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO)) {
 		err = -1;
 	}
 	tm->dpp.x = tm->dpp.y = 1;
-	
+
 	if (_GGIbasiccheck(vis,tm,&vinfo) != 0) err = -1;
 
 	return err;
@@ -262,6 +277,9 @@ static int _GGIdomode(ggi_visual *vis)
 #ifdef GGI_X_TARGET
 	/* X can pan on a larger bitmap ;-) */
 	vis->opdraw->setorigin=GGIsetorigin;
+
+	/* X can also page flip ;-) */
+	vis->opdraw->setdisplayframe=GGIsetdisplayframe;
 #endif
 #ifdef GGI_XLIB_TARGET
 	vis->opgc->gcchanged=GGIgcchanged;
@@ -361,8 +379,6 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		XDestroyWindow(xhook->display,xhook->window);
 
 #ifdef GGI_X_TARGET
-	if (xhook->ximage)
-		XDestroyImage(xhook->ximage);
 	_GGIfreedbs(vis, xhook);
 #endif /* GGI_X_TARGET */
 
@@ -387,90 +403,110 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #ifdef GGI_X_TARGET
 	DPRINT("X-lib GC allocated.\n");
 
-#ifndef NO_SHM
 	if (xhook->have_shm)
 	{
-		DPRINT("X: mode setting\n");
-		xhook->ximage = XShmCreateImage(
-			xhook->display, vinfo.visual, vinfo.depth,
-			ZPixmap, 
-			0, 
-			&(xhook->shminfo),
-			tm->virt.x,tm->virt.y);
+		for(i = 0; i<tm->frames; i++) {
+
+			DPRINT("X: Creating shm image #%d\n", i);
+
+			xhook->ximage = XShmCreateImage(
+				xhook->display, vinfo.visual, vinfo.depth,
+				ZPixmap, 
+				0, 
+				&(xhook->shminfo[i]),
+				tm->virt.x,tm->virt.y);
 
 #ifdef LITTLE_ENDIAN_ARCHITECTURE
-		xhook->ximage->byte_order = LSBFirst;
-		xhook->ximage->bitmap_bit_order = LSBFirst;
+			xhook->ximage->byte_order = LSBFirst;
+			xhook->ximage->bitmap_bit_order = LSBFirst;
 #else
-		xhook->ximage->byte_order = MSBFirst;
-		xhook->ximage->bitmap_bit_order = MSBFirst;
+			xhook->ximage->byte_order = MSBFirst;
+			xhook->ximage->bitmap_bit_order = MSBFirst;
 #endif
 
-		xhook->shminfo.shmid = 
-			shmget(IPC_PRIVATE, (unsigned int) 
-				tm->virt.x*tm->virt.y*vinfo.depth,
-				IPC_CREAT | 0777);
+			xhook->shminfo[i].shmid = 
+				shmget(IPC_PRIVATE, (unsigned int) 
+					tm->virt.x*tm->virt.y*vinfo.depth,
+					IPC_CREAT | 0777);
 
-		fbaddr = xhook->shminfo.shmaddr
-			= xhook->ximage->data =
-			(char *) shmat(xhook->shminfo.shmid,0,0);
-		xhook->shminfo.readOnly=False;
+			fbaddr = xhook->shminfo[i].shmaddr
+				= xhook->ximage->data =
+				(char *) shmat(xhook->shminfo[i].shmid,0,0);
+			xhook->shminfo[i].readOnly=False;
 	
-		DPRINT("X: shmat success at %p.\n", fbaddr);
+			DPRINT("X: shmat success at %p.\n", fbaddr);
 
-		/* Check if XShm is available */
-		shmerror = 0;
-		oldshmerrorhandler = XSetErrorHandler(shmerrorhandler);
-		XShmAttach(xhook->display, &(xhook->shminfo));
+			/* Check if XShm is available */
+			shmerror = 0;
+			oldshmerrorhandler = XSetErrorHandler(shmerrorhandler);
+			XShmAttach(xhook->display, &(xhook->shminfo[i]));
 
-		XSync(xhook->display,0);
-		XSetErrorHandler(oldshmerrorhandler);
+			XSync(xhook->display,0);
+			XSetErrorHandler(oldshmerrorhandler);
 
-		if (shmerror) {
-			if (fbaddr!=NULL) {
-				shmdt(fbaddr);
+			if (shmerror) {
+				if (fbaddr!=NULL) {
+					shmdt(fbaddr);
+				}
+				if (xhook->ximage) {
+					XDestroyImage(xhook->ximage);
+					xhook->ximage=NULL;
+				}
+				xhook->shminfo[i].shmid = -1;
+				xhook->have_shm = 0;
+				DPRINT("X: XShmAttach failed - trying without shm.\n");
+				break;
+			} else {
+				shmctl(xhook->shminfo[i].shmid, IPC_RMID, 0);
+				DPRINT("X: ShmAllDone.\n");
 			}
-			if (xhook->ximage) {
-				XDestroyImage(xhook->ximage);
-				xhook->ximage=NULL;
-			}
-			xhook->shminfo.shmid = -1;
-			xhook->have_shm = 0;
-			DPRINT("X: XShmAttach failed - trying without shm.\n");
-		} else {
-			shmctl(xhook->shminfo.shmid, IPC_RMID, 0);
-			DPRINT("X: ShmAllDone.\n");
+
+			/* Set up directbuffer */
+			_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+			LIBGGI_APPBUFS(vis)[i]->frame = i;
+			LIBGGI_APPBUFS(vis)[i]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+			LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write = fbaddr;
+			LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
+				= xhook->ximage->bytes_per_line;
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
+			xhook->ximage_list[i] = xhook->ximage;
 		}
 	}
 
 	if (! xhook->have_shm)
-#endif /* ! NO_SHM */
 	{
-		fbaddr = (char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
-		DPRINT("X: Buffer allocated %p.\n", fbaddr);
+		for(i = 0; tm->frames; i++) {
+			fbaddr = (char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
+			DPRINT("X: Buffer allocated %p.\n", fbaddr);
 
-		xhook->ximage = XCreateImage(
-			xhook->display, vinfo.visual, vinfo.depth,
-			ZPixmap, /* format */
-			0, 	 /* offset */
-			fbaddr,	/* data */
-			tm->virt.x,tm->virt.y, /* size */
-			8,	/* bitmap_pad*/
-			0 
-			);
+			xhook->ximage_list[i] = XCreateImage(
+				xhook->display, vinfo.visual, vinfo.depth,
+				ZPixmap, /* format */
+				0, 	 /* offset */
+				fbaddr,	/* data */
+				tm->virt.x,tm->virt.y, /* size */
+				8,	/* bitmap_pad*/
+				0 
+				);
 
-		DPRINT("X: Image allocated.\n");
+			/* Set up directbuffer */
+			_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+			LIBGGI_APPBUFS(vis)[i]->frame = i;
+			LIBGGI_APPBUFS(vis)[i]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+			LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write = fbaddr;
+			LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
+				= xhook->ximage->bytes_per_line;
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
+			DPRINT("X: Image #%d allocated.\n", i);
+		}
 	}
 
-	/* Set up directbuffer */
-	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
-	LIBGGI_APPBUFS(vis)[0]->frame = 0;
-	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
-	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
-		= xhook->ximage->bytes_per_line;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+	xhook->ximage = xhook->ximage_list[0];
+
 #endif /* GGI_X_TARGET */
 
 	XResizeWindow(xhook->display, xhook->window, tm->visible.x, tm->visible.y);

@@ -44,6 +44,25 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
+
+int GGIsetdisplayframe(ggi_visual *vis, ggi_frame num)
+{
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
+
+	if (db == NULL) {
+		return -1;
+	}
+
+	vis->d_frame_num = num;
+	xhook->ximage = xhook->ximage_list[num];
+
+	ggiFlush(vis);
+
+	return 0;
+}
+
+
 int GGIflush(ggi_visual *vis)
 {
 	struct Xhooks *xhook = XLIB_PRIV(vis);

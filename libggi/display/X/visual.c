@@ -36,22 +36,30 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+
+		if (xhook->ximage_list[i])
+			XDestroyImage(xhook->ximage_list[i]);
+		xhook->ximage_list[i] = NULL;
+
 #ifndef NO_SHM
-		if (xhook->shminfo.shmid!=-1) {	
-			XShmDetach(xhook->display, &(xhook->shminfo));
+		if (xhook->shminfo[i].shmid!=-1) {	
+			XShmDetach(xhook->display, &(xhook->shminfo[i]));
 			DPRINT("Detach\n");
-			if (LIBGGI_APPLIST(vis)->bufs[i]->write!=NULL) {
+			if (LIBGGI_APPLIST(vis)->bufs[i]->write!=NULL)
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
-			}
 		}
 #endif
+
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
+	
+	xhook->ximage = NULL;
 }
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	struct Xhooks *xinfo;
+	int i;
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
@@ -65,10 +73,13 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	xinfo->cmap_last=0;
 	xinfo->window=0;
 	xinfo->gc=0;
+	for(i = 0; i<8; i++) {
+		xinfo->ximage_list[i]=NULL;
 #ifndef NO_SHM
-	xinfo->have_shm=0;
-	xinfo->shminfo.shmid=-1;
+		xinfo->shminfo[i].shmid=-1;
 #endif
+	}
+	xinfo->have_shm=0;
 	xinfo->XLibLock=0;
 	xinfo->viswidth=0;
 	xinfo->visheight=0;
@@ -131,10 +142,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
 		if (xinfo->cmap)
 			XFreeColormap(xinfo->display,xinfo->cmap);
-		if (xinfo->ximage) {
-			XDestroyImage(xinfo->ximage);
-			_GGIfreedbs(vis, xinfo);
-		}
+		_GGIfreedbs(vis, xinfo);
 		if (xinfo->gc)
 			XFreeGC(xinfo->display,xinfo->gc);
 		if (xinfo->window)

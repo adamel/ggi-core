@@ -44,7 +44,8 @@ struct Xhooks {
 	Display *display;
 	int screen;
 	Window window;
-	XImage *ximage;
+	XImage *ximage;      /* Current frame */
+	XImage *ximage_list[8]; /* List of frames */
 	GC gc;
 	Colormap cmap;
 	int cmap_first,cmap_last;
@@ -62,7 +63,7 @@ struct Xhooks {
 	short green_shift;
 	short blue_shift;
 #ifndef NO_SHM
-	XShmSegmentInfo shminfo;               /* Segment info.  */
+	XShmSegmentInfo shminfo[8];               /* Segment info.  */
 	int have_shm;
 #endif
 };
