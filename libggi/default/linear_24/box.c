@@ -38,10 +38,6 @@ int GGI_lin24_drawbox(ggi_visual *vis, int origx, int y, int origw, int h)
 	
 	LIBGGICLIP_XYWH(vis, origx, y, origw, h);
 
-	if (origw <= 0 || h <= 0) {
-		return 0;
-	}
-
 	colp = (uint8*) colors;
 	for (i = 0; i < 4; i++) {
 		*colp++ = LIBGGI_GC_FGCOLOR(vis)      ;

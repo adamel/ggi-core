@@ -62,9 +62,7 @@ int GGI_lin4_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	LIBGGICLIP_XYW(vis, x, y, w);
 
-	if (w > 0) {
-		do_drawhline(vis, x, y, w);
-	}
+	do_drawhline(vis, x, y, w);
 		
 	return 0;
 }

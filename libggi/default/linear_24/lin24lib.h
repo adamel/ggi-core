@@ -43,6 +43,7 @@ ggifunc_drawvline	GGI_lin24_drawvline;
 ggifunc_putvline	GGI_lin24_putvline;
 ggifunc_getvline	GGI_lin24_getvline;
 
+ggifunc_crossblit	GGI_lin24_crossblit;
 ggifunc_copybox		GGI_lin24_copybox;
 ggifunc_drawbox		GGI_lin24_drawbox;
 ggifunc_putbox		GGI_lin24_putbox;

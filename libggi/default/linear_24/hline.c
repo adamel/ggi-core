@@ -73,9 +73,7 @@ int GGI_lin24_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	LIBGGICLIP_XYW(vis, x, y, w);
 
-	if (w > 0) {
-		do_drawhline(vis, x, y, w);
-	}
+	do_drawhline(vis, x, y, w);
 
 	return 0;
 }
@@ -93,10 +91,8 @@ int GGI_lin24_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf8, *3);
 
-	if (w > 0) {
-		memcpy((uint8 *)LIBGGI_CURWRITE(vis)
-		       + y*LIBGGI_FB_W_STRIDE(vis) + x*3, buf8, w*3);
-	}
+	memcpy((uint8 *)LIBGGI_CURWRITE(vis)
+	       + y*LIBGGI_FB_W_STRIDE(vis) + x*3, buf8, w*3);
 
 	return 0;
 }

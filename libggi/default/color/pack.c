@@ -36,7 +36,7 @@ int GGI_color_L1_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len
         uint8 *dest = (uint8 *) buf;
 		
         for (; len > 0; len--, cols++) {
-		*dest++ = (uint8) ggiMapColor(vis, cols);
+		*dest++ = (uint8) LIBGGIMapColor(vis, cols);
  	}
 
 	return 0;
@@ -47,7 +47,7 @@ int GGI_color_L2_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len
         uint16 *dest = (uint16 *) buf;
 		
         for (; len > 0; len--, cols++) {
-		*dest++ = (uint16) ggiMapColor(vis, cols);
+		*dest++ = (uint16) LIBGGIMapColor(vis, cols);
  	}
 
 	return 0;
@@ -58,7 +58,7 @@ int GGI_color_L3_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len
         uint8 *dest = (uint8 *) buf;
 		
         for (; len > 0; len--, cols++) {
-		ggi_pixel pix = ggiMapColor(vis, cols);
+		ggi_pixel pix = LIBGGIMapColor(vis, cols);
 
 		*dest++ = (uint8) pix;  pix >>= 8;
 		*dest++ = (uint8) pix;  pix >>= 8;
@@ -73,7 +73,7 @@ int GGI_color_L4_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len
         uint32 *dest = (uint32 *) buf;
 		
         for (; len > 0; len--, cols++) {
-		*dest++ = (uint32) ggiMapColor(vis, cols);
+		*dest++ = (uint32) LIBGGIMapColor(vis, cols);
  	}
 
 	return 0;
@@ -90,7 +90,7 @@ int GGI_color_L1_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int l
         uint8 *src = (uint8 *) buf;
 		
         for (; len > 0; len--, src++, cols++) {
-		ggiUnmapPixel(vis, (ggi_pixel) *src, cols);
+		LIBGGIUnmapPixel(vis, (ggi_pixel) *src, cols);
  	}
 
 	return 0;
@@ -101,7 +101,7 @@ int GGI_color_L2_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int l
         uint16 *src = (uint16 *) buf;
 		
         for (; len > 0; len--, src++, cols++) {
-		ggiUnmapPixel(vis, (ggi_pixel) *src, cols);
+		LIBGGIUnmapPixel(vis, (ggi_pixel) *src, cols);
  	}
 
 	return 0;
@@ -115,7 +115,7 @@ int GGI_color_L3_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int l
 
 		ggi_pixel pix = src[0] | (src[1] << 8) | (src[2] << 16);
 
-		ggiUnmapPixel(vis, pix, cols);
+		LIBGGIUnmapPixel(vis, pix, cols);
  	}
 
 	return 0;
@@ -126,7 +126,7 @@ int GGI_color_L4_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int l
         uint32 *src = (uint32 *) buf;
 		
         for (; len > 0; len--, src++, cols++) {
-		ggiUnmapPixel(vis, (ggi_pixel) *src, cols);
+		LIBGGIUnmapPixel(vis, (ggi_pixel) *src, cols);
  	}
 
 	return 0;
@@ -155,7 +155,7 @@ GGIpackcolors(...)
 		
 		mask=7;
 		for (i=0;i<len;i++) {
-			tmp |= ggiMapColor(vis,(cols++)) << mask--;
+			tmp |= LIBGGIMapColor(vis,(cols++)) << mask--;
 			if (mask<0) {
 				*(obuf++)=tmp;
 				tmp=0;
@@ -169,11 +169,11 @@ GGIpackcolors(...)
         uint8 *obuf=(uint8 *)outbuf;
 		
         for (i=0;i<len/2;i++)
-			*(obuf++)=(uint8)(ggiMapColor(vis,(cols++)) << 4)
-				| (uint8)(ggiMapColor(vis,(cols++)));
+			*(obuf++)=(uint8)(LIBGGIMapColor(vis,(cols++)) << 4)
+				| (uint8)(LIBGGIMapColor(vis,(cols++)));
 		
         if (len & 1) {
-			*obuf = ggiMapColor(vis, cols) << 4;
+			*obuf = LIBGGIMapColor(vis, cols) << 4;
         }
  	}
 	break;
@@ -182,7 +182,7 @@ GGIpackcolors(...)
         uint8 *obuf=(uint8 *)outbuf;
 		
         for (i=0;i<len;i++)
-			*(obuf++)=(uint8)(ggiMapColor(vis,(cols++)));
+			*(obuf++)=(uint8)(LIBGGIMapColor(vis,(cols++)));
  	}
 	break;
 	case GT_15BIT:
@@ -191,7 +191,7 @@ GGIpackcolors(...)
 		uint16 *obuf=(uint16 *)outbuf;
 		
 		for (i=0;i<len;i++) 
-			*(obuf++)=(uint16)(ggiMapColor(vis,(cols++)));
+			*(obuf++)=(uint16)(LIBGGIMapColor(vis,(cols++)));
 	}
 	break;
 	case GT_24BIT:
@@ -200,7 +200,7 @@ GGIpackcolors(...)
         uint32 color;
 		
         for (i=0;i<len;i++) {
-			color=ggiMapColor(vis,(cols++));
+			color=LIBGGIMapColor(vis,(cols++));
 			obuf[0]=color      &0xff;
 			obuf[1]=(color>>8) &0xff;
 			obuf[2]=(color>>16)&0xff;
@@ -213,7 +213,7 @@ GGIpackcolors(...)
         uint32 *obuf=(uint32 *)outbuf;
 		
         for (i=0;i<len;i++)
-			*(obuf++)=(uint32)(ggiMapColor(vis,(cols++)));
+			*(obuf++)=(uint32)(LIBGGIMapColor(vis,(cols++)));
 	}
 	break;
 	default:
@@ -234,7 +234,7 @@ GGIunpackpixels(...)
 		mask=7;
 		for (i=0;i<len;i++) {
 			tmp=((*ibuf) >> mask--)&1;
-			ggiUnmapPixel(vis,tmp,(cols++));
+			LIBGGIUnmapPixel(vis,tmp,(cols++));
 			if (mask<0) {
 				ibuf++;
 				mask=7;
@@ -249,14 +249,14 @@ GGIunpackpixels(...)
 		
         for (i=0;i<len/2;i++) {
 			tmp = *obuf >> 4;
-			ggiUnmapPixel(vis,tmp,cols++);
+			LIBGGIUnmapPixel(vis,tmp,cols++);
 			tmp = *(obuf++) & 0x0F;
-			ggiUnmapPixel(vis,tmp,cols++);
+			LIBGGIUnmapPixel(vis,tmp,cols++);
         }
 		
         if (len & 1) {
 			tmp = *obuf >> 4;
-			ggiUnmapPixel(vis,tmp,cols++);
+			LIBGGIUnmapPixel(vis,tmp,cols++);
         }
   	}
 	break;
@@ -265,7 +265,7 @@ GGIunpackpixels(...)
         uint8 *obuf=(uint8 *)outbuf;
 		
         for (i=0;i<len;i++)
-			ggiUnmapPixel(vis,*(obuf++),(cols++));
+			LIBGGIUnmapPixel(vis,*(obuf++),(cols++));
 	}
 	break;
 	case 16:
@@ -273,7 +273,7 @@ GGIunpackpixels(...)
 		uint16 *obuf=(uint16 *)outbuf;
 		
 		for (i=0;i<len;i++) 
-			ggiUnmapPixel(vis,*(obuf++),(cols++));
+			LIBGGIUnmapPixel(vis,*(obuf++),(cols++));
 	}
 	break;
 	case 24:
@@ -284,7 +284,7 @@ GGIunpackpixels(...)
         for (i=0;i<len;i++) {
 			color=obuf[0]+(obuf[1]<<8)+(obuf[2]<<16);
 			obuf+=3;
-			ggiUnmapPixel(vis,color,(cols++));
+			LIBGGIUnmapPixel(vis,color,(cols++));
 		}
 	}
 	break;
@@ -293,7 +293,7 @@ GGIunpackpixels(...)
         uint32 *obuf=(uint32 *)outbuf;
 		
         for (i=0;i<len;i++)
-			ggiUnmapPixel(vis,*(obuf++),(cols++));
+			LIBGGIUnmapPixel(vis,*(obuf++),(cols++));
 	}
 	break;
 	default:

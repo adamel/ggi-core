@@ -38,10 +38,6 @@ int GGI_lin8_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 	LIBGGICLIP_XYWH(vis, x, y, w, h);
 
-	if (w <= 0 || h <= 0) {
-		return 0;
-	}
-
 	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x);
 
 	/* Optimized full-width case */

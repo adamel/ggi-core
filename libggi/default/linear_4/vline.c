@@ -53,9 +53,7 @@ int GGI_lin4_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	LIBGGICLIP_XYH(vis, x, y, h);
 	
-	if (h > 0) {
-		do_drawvline(vis, x, y, h);
-	}
+	do_drawvline(vis, x, y, h);
 
 	return 0;
 }

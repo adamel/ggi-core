@@ -38,10 +38,6 @@ int GGI_lin32_drawbox(ggi_visual *vis, int x, int y, int origw, int h)
 
 	LIBGGICLIP_XYWH(vis, x, y, origw, h);
 
-	if (origw <= 0 || h <= 0) {
-		return 0;
-	}
-
 	buf32 = (uint32*)((uint8*)LIBGGI_CURWRITE(vis)
 			  + y*LIBGGI_FB_W_STRIDE(vis) + x*4);
 	linediff = LIBGGI_FB_W_STRIDE(vis) - origw*4;

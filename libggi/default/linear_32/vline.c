@@ -48,9 +48,7 @@ int GGI_lin32_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	LIBGGICLIP_XYH(vis, x, y, h);
 	
-	if (h > 0) {
-		do_drawvline(vis, x, y, h);
-	}
+	do_drawvline(vis, x, y, h);
 	
 	return 0;
 }
@@ -68,8 +66,6 @@ int GGI_lin32_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	int stride = LIBGGI_FB_W_STRIDE(vis)/4;
 
 	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf32, );
-
-	if (h <= 0) return 0;
 
 	ptr = ((uint32 *)LIBGGI_CURWRITE(vis)) + y*stride + x;
 

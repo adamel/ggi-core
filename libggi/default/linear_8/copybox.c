@@ -39,9 +39,6 @@ GGI_lin8_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 
 	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
 
-	/* Check if there's anything to copy */
-	if (w <= 0 || h <= 0) return 0;
-
 	if (ny < y) {
 		src  = (uint8 *)LIBGGI_CURREAD(vis)  + y*stride  + x;
 		dest = (uint8 *)LIBGGI_CURWRITE(vis) + ny*stride + nx;

@@ -49,9 +49,7 @@ int GGI_lin32_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	LIBGGICLIP_XYW(vis, x, y, w);
 
-	if (w > 0) {
-		do_drawhline(vis, x, y, w);
-	}
+	do_drawhline(vis, x, y, w);
 
 	return 0;
 }
@@ -68,14 +66,13 @@ int GGI_lin32_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 int GGI_lin32_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint32 *buf32 = buffer;
+	uint8  *mem;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf32, );
 
-	if (w > 0) {
-		uint8 *mem = (uint8 *)LIBGGI_CURWRITE(vis)
-			+ y*LIBGGI_FB_W_STRIDE(vis) + x*4;
-		memcpy(mem, buf32, w*4);
-	}
+	mem = (uint8 *)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x*4;
+	memcpy(mem, buf32, w*4);
+
 	return 0;
 }
 

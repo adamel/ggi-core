@@ -34,11 +34,8 @@ int GGI_lin8_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	LIBGGICLIP_XYW(vis, x, y, w);
 
-	if (w > 0) {
-		memset((uint8*)LIBGGI_CURWRITE(vis)
-		       + y*LIBGGI_FB_W_STRIDE(vis) + x,
-		       LIBGGI_GC_FGCOLOR(vis), w);
-	}
+	memset((uint8*)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x,
+	       LIBGGI_GC_FGCOLOR(vis), w);
 
 	return 0;
 }
@@ -53,15 +50,12 @@ int GGI_lin8_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 
 int GGI_lin8_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 {
-	uint8 *buf8 = buffer;
+	uint8 *buf8 = buffer, *mem;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf8, );
 
-	if (w > 0) {
-		uint8 *mem = (uint8*)LIBGGI_CURWRITE(vis)
-			+ y*LIBGGI_FB_W_STRIDE(vis) + x;
-		memcpy(mem, buf8, w);
-	}
+	mem = (uint8*)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x;
+	memcpy(mem, buf8, w);
 
 	return 0;
 }

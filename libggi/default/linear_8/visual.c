@@ -61,6 +61,7 @@ int GGIdlinit(ggi_visual *visual, const char *args, void *argptr)
 	visual->opdraw->drawbox	 	= GGI_lin8_drawbox;
 	visual->opdraw->putbox	 	= GGI_lin8_putbox;
 	visual->opdraw->copybox 	= GGI_lin8_copybox;
+	visual->opdraw->crossblit	= GGI_lin8_crossblit;
 
 	return GGI_DL_OPDRAW;
 }

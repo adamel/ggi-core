@@ -29,10 +29,12 @@
 #include "stublib.h"
 
 
-int GGI_stubs_drawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_stubs_drawhline(ggi_visual *vis, int x, int y, int w)
 {
+	LIBGGICLIP_XYW(vis, x, y, w);
+
 	for (; w > 0; w--, x++) {
-		ggiDrawPixel(vis, x, y);
+		LIBGGIDrawPixelNC(vis, x, y);
 	}
 
 	return 0;
@@ -41,22 +43,21 @@ int GGI_stubs_drawhline(ggi_visual *vis,int x,int y,int w)
 int GGI_stubs_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	for (; w > 0; w--, x++) {
-		_ggiDrawPixelNC(vis, x, y);
+		LIBGGIDrawPixelNC(vis, x, y);
 	}
 
 	return 0;
 }
 
 
-/* ---------------------------------------------------------------------- */
-
-
 int _GGI_stubs_L1_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *src = (uint8 *) buffer;
 
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, /**/);
+
 	for (; w > 0; w--, x++, src++) {
-		ggiPutPixel(vis, x, y, *src);
+		LIBGGIPutPixelNC(vis, x, y, *src);
 	}
 
 	return 0;
@@ -66,8 +67,10 @@ int _GGI_stubs_L2_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint16 *src = (uint16 *) buffer;
 
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, /**/);
+
 	for (; w > 0; w--, x++, src++) {
-		ggiPutPixel(vis, x, y, *src);
+		LIBGGIPutPixelNC(vis, x, y, *src);
 	}
 
 	return 0;
@@ -77,11 +80,11 @@ int _GGI_stubs_L3_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *src = (uint8 *) buffer;
 
-	for (; w > 0; w--, x++, src+=3) {
-		
-		ggi_pixel pix = src[0] | (src[1] << 8) | (src[2] << 16);
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, *3);
 
-		ggiPutPixel(vis, x, y, pix);
+	for (; w > 0; w--, x++, src += 3) {
+		LIBGGIPutPixelNC(vis, x, y,
+				 src[0] | (src[1] << 8) | (src[2] << 16));
 	}
 
 	return 0;
@@ -91,27 +94,24 @@ int _GGI_stubs_L4_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint32 *src = (uint32 *) buffer;
 
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, /**/);
+
 	for (; w > 0; w--, x++, src++) {
-		ggiPutPixel(vis, x, y, *src);
+		LIBGGIPutPixelNC(vis, x, y, *src);
 	}
 
 	return 0;
 }
 
 
-/* ---------------------------------------------------------------------- */
-
 
 int _GGI_stubs_L1_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *dest = (uint8 *) buffer;
-
 	ggi_pixel pix;
 		
 	for (; w > 0; w--, x++) {
-		
-		ggiGetPixel(vis, x, y, &pix);
-
+		LIBGGIGetPixel(vis, x, y, &pix);
 		*dest++ = (uint8) pix;
 	}
 
@@ -121,13 +121,10 @@ int _GGI_stubs_L1_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 int _GGI_stubs_L2_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint16 *dest = (uint16 *) buffer;
-
 	ggi_pixel pix;
 
 	for (; w > 0; w--, x++) {
-		
-		ggiGetPixel(vis, x, y, &pix);
-
+		LIBGGIGetPixel(vis, x, y, &pix);
 		*dest++ = (uint16) pix;
 	}
 
@@ -137,13 +134,10 @@ int _GGI_stubs_L2_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 int _GGI_stubs_L3_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *dest = (uint8 *) buffer;
-
 	ggi_pixel pix;
 
 	for (; w > 0; w--, x++) {
-		
-		ggiGetPixel(vis, x, y, &pix);
-
+		LIBGGIGetPixel(vis, x, y, &pix);
 		*dest++ = (uint8) pix; pix >>= 8;
 		*dest++ = (uint8) pix; pix >>= 8;
 		*dest++ = (uint8) pix;
@@ -155,13 +149,10 @@ int _GGI_stubs_L3_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 int _GGI_stubs_L4_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint32 *dest = (uint32 *) buffer;
-
 	ggi_pixel pix;
 
 	for (; w > 0; w--, x++) {
-
-		ggiGetPixel(vis, x, y, &pix);
-
+		LIBGGIGetPixel(vis, x, y, &pix);
 		*dest++ = (uint32) pix;
 	}
 
