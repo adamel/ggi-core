@@ -17,8 +17,8 @@
  */
 
 #include <stdlib.h>
-#include <unistd.h>
 #include <ggi/ggi.h>
+#include "config.h"
 
 ggi_visual_t vis;
 
