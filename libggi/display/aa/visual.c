@@ -28,7 +28,7 @@
 
 #include "aavisual.h"
 
-void _GGIfreedbs(ggi_visual *vis) {
+void _GGI_aa_freedbs(ggi_visual *vis) {
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
@@ -69,16 +69,16 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	MANSYNC_init(vis);
 
 	/* Has mode management */
-	vis->opdisplay->flush=GGIflush;
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->getapi =GGIgetapi;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->flush=GGI_aa_flush;
+	vis->opdisplay->getmode=GGI_aa_getmode;
+	vis->opdisplay->setmode=GGI_aa_setmode;
+	vis->opdisplay->checkmode=GGI_aa_checkmode;
+	vis->opdisplay->getapi =GGI_aa_getapi;
+	vis->opdisplay->setflags=GGI_aa_setflags;
 
 	/* Has Event management */
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->eventpoll=GGI_aa_eventpoll;
+	vis->opdisplay->eventread=GGI_aa_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
@@ -90,7 +90,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	MANSYNC_deinit(vis);
 
-	_GGIfreedbs(vis);
+	_GGI_aa_freedbs(vis);
 
 	/* FIXME !!! */
 	if ((aainfo=LIBGGI_PRIVATE(vis)) != NULL)

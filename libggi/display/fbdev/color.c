@@ -37,7 +37,7 @@
 #include "fbdev.h"
 
 
-void fbdev_save_palette(ggi_visual *vis)
+void _GGI_fbdev_save_palette(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -63,7 +63,7 @@ void fbdev_save_palette(ggi_visual *vis)
 	DPRINT_COLOR("display-fbdev: Saved palette (len=%d).\n", cmap.len);
 }
 
-void fbdev_restore_palette(ggi_visual *vis)
+void _GGI_fbdev_restore_palette(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -94,7 +94,7 @@ void fbdev_restore_palette(ggi_visual *vis)
 /* ---------------------------------------------------------------------- */
 
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 

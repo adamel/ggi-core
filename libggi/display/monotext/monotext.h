@@ -70,6 +70,39 @@
  **
  ****************************************************/
 
+ggifunc_getmode		GGI_monotext_getmode;
+ggifunc_setmode		GGI_monotext_setmode;
+ggifunc_checkmode	GGI_monotext_checkmode;
+ggifunc_getapi		GGI_monotext_getapi;
+ggifunc_flush		GGI_monotext_flush;
+ggifunc_setflags	GGI_monotext_setflags;
+	
+ggifunc_eventpoll	GGI_monotext_eventpoll;
+ggifunc_eventread	GGI_monotext_eventread;
+ggifunc_seteventmask	GGIseteventmask;
+
+ggifunc_drawpixel	GGI_monotext_drawpixel_nc;
+ggifunc_drawpixel	GGI_monotext_drawpixel;
+ggifunc_drawhline	GGI_monotext_drawhline_nc;
+ggifunc_drawhline	GGI_monotext_drawhline;
+ggifunc_drawvline	GGI_monotext_drawvline_nc;
+ggifunc_drawvline	GGI_monotext_drawvline;
+ggifunc_drawline	GGI_monotext_drawline;
+
+ggifunc_putc		GGI_monotext_putc;
+ggifunc_putpixel	GGI_monotext_putpixel_nc;
+ggifunc_putpixel	GGI_monotext_putpixel;
+ggifunc_puthline	GGI_monotext_puthline;
+ggifunc_putvline	GGI_monotext_putvline;
+ggifunc_putbox		GGI_monotext_putbox;
+
+ggifunc_drawbox		GGI_monotext_drawbox;
+ggifunc_copybox		GGI_monotext_copybox;
+ggifunc_crossblit	GGI_monotext_crossblit;
+ggifunc_fillscreen	GGI_monotext_fillscreen;
+
+ggifunc_setorigin	GGI_monotext_setorigin;
+ggifunc_setpalvec	GGI_monotext_setpalvec;
 
 typedef struct monotext_hook
 {

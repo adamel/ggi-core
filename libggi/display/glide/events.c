@@ -35,8 +35,8 @@
 
 
 ggi_event_mask
-GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
-	     struct timeval *t)
+GGI_glide_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
+		    struct timeval *t)
 {
 	ggi_event_mask evmask;
 
@@ -103,11 +103,11 @@ GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 }
 
 
-int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
+int GGI_glide_eventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 {
 	/* Block if we don't have anything queued... */
 	
-	GGIeventpoll(vis, mask, NULL);
+	GGI_glide_eventpoll(vis, mask, NULL);
 
 	return _ggiEvQueueRelease(vis, ev, mask);
 }

@@ -40,7 +40,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 	}
 }
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_monotext_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	strcpy(arguments, "");
 
@@ -126,7 +126,7 @@ static int do_setmode(ggi_visual *vis)
 
 	/* load libraries */
 
-	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
+	for(id=1; GGI_monotext_getapi(vis, id, libname, libargs) == 0; id++) {
 
 		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
 
@@ -147,28 +147,28 @@ static int do_setmode(ggi_visual *vis)
 
 	*mt->mem_opdraw = *vis->opdraw;
 
-	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-	vis->opdraw->drawhline=GGIdrawhline;
-	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->drawline=GGIdrawline;
+	vis->opdraw->drawpixel_nc=GGI_monotext_drawpixel_nc;
+	vis->opdraw->drawpixel=GGI_monotext_drawpixel;
+	vis->opdraw->drawhline_nc=GGI_monotext_drawhline_nc;
+	vis->opdraw->drawhline=GGI_monotext_drawhline;
+	vis->opdraw->drawvline_nc=GGI_monotext_drawvline_nc;
+	vis->opdraw->drawvline=GGI_monotext_drawvline;
+	vis->opdraw->drawline=GGI_monotext_drawline;
 
-	vis->opdraw->putc=GGIputc;
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->puthline=GGIputhline;
-	vis->opdraw->putvline=GGIputvline;
-	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->putc=GGI_monotext_putc;
+	vis->opdraw->putpixel_nc=GGI_monotext_putpixel_nc;
+	vis->opdraw->putpixel=GGI_monotext_putpixel;
+	vis->opdraw->puthline=GGI_monotext_puthline;
+	vis->opdraw->putvline=GGI_monotext_putvline;
+	vis->opdraw->putbox=GGI_monotext_putbox;
 
-	vis->opdraw->drawbox=GGIdrawbox;
-	vis->opdraw->copybox=GGIcopybox;
-	vis->opdraw->crossblit=GGIcrossblit;
-	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->drawbox=GGI_monotext_drawbox;
+	vis->opdraw->copybox=GGI_monotext_copybox;
+	vis->opdraw->crossblit=GGI_monotext_crossblit;
+	vis->opdraw->fillscreen=GGI_monotext_fillscreen;
 
-	vis->opdraw->setorigin=GGIsetorigin;
-	vis->opcolor->setpalvec=GGIsetpalvec;
+	vis->opdraw->setorigin=GGI_monotext_setorigin;
+	vis->opcolor->setpalvec=GGI_monotext_setpalvec;
 	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
@@ -178,7 +178,7 @@ static int do_setmode(ggi_visual *vis)
 	return _ggi_monotextOpen(vis);
 }
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_monotext_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	int err;
 
@@ -190,7 +190,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT("display-monotext: setmode %dx%d (gt=%d)\n",
 		mode->visible.x, mode->visible.y, mode->graphtype);
 
-	if ((err = GGIcheckmode(vis, mode)) != 0) {
+	if ((err = GGI_monotext_checkmode(vis, mode)) != 0) {
 		return err;
 	}
 
@@ -247,7 +247,7 @@ static int calc_squish(MonotextHook *mt, ggi_mode *mode,
 	return 0;
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_monotext_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
@@ -347,13 +347,8 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_monotext_getmode(ggi_visual *vis, ggi_mode *mode)
 {
-	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
-		DPRINT("display-monotext: vis/mode == NULL\n");
-		return -1;
-	}
-	
 	DPRINT("display-monotext: getmode.\n");
 
 	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
@@ -361,14 +356,14 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+int GGI_monotext_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 
 	return ggiFlush(vis);
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_monotext_flush(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;

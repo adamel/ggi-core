@@ -27,14 +27,14 @@
 #include "glidevisual.h"
 
 int
-GGIfillscreen(ggi_visual *vis)
+GGI_glide_fillscreen(ggi_visual *vis)
 {
 	grBufferClear(LIBGGI_GC(vis)->fg_color, 0, GR_WDEPTHVALUE_FARTHEST);
 	
 	return 0;
 }
 
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_glide_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	GrVertex br = GLIDE_PRIV(vis)->fgvertex;
 	GrVertex var = GLIDE_PRIV(vis)->fgvertex;
@@ -55,7 +55,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 }
 
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
+int GGI_glide_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
 	int rowadd = GLIDE_PRIV(vis)->bytes_per_pixel*w;
 
@@ -88,7 +88,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	return 0;
 }
 
-int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
+int GGI_glide_getbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
 	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
 			w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
@@ -96,7 +96,7 @@ int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 }
 
 #if 0 /* Doesn't seem to make any difference... */
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGI_glide_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	void *chunkbuf;
 

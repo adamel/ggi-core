@@ -5,6 +5,8 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c mode.c events.c draw.c color.c text.c monotext.c
 
+SHLIBLDLIBS = -lm
+
 SUBLIB = monotext
 
 include ${top_srcdir}/Makerules

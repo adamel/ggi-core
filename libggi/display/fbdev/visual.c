@@ -40,7 +40,7 @@
 #include "../common/parse-options.inc"
 
 
-extern int _GGIresetmode(ggi_visual *vis);
+int _GGI_aa_resetmode(ggi_visual *vis);
 
 static ggi_option fbdev_options[2] = 
 {
@@ -134,17 +134,17 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* Mode management */
 
-	vis->opdisplay->getmode   = GGIgetmode;
-	vis->opdisplay->setmode   = GGIsetmode;
-	vis->opdisplay->checkmode = GGIcheckmode;
-	vis->opdisplay->getapi    = GGIgetapi;
-	vis->opdisplay->flush     = GGIflush;
-	vis->opdisplay->setflags  = GGIsetflags;
+	vis->opdisplay->getmode   = GGI_fbdev_getmode;
+	vis->opdisplay->setmode   = GGI_fbdev_setmode;
+	vis->opdisplay->checkmode = GGI_fbdev_checkmode;
+	vis->opdisplay->getapi    = GGI_fbdev_getapi;
+	vis->opdisplay->flush     = GGI_fbdev_flush;
+	vis->opdisplay->setflags  = GGI_fbdev_setflags;
 		
 	/* Event management */
 	
-	vis->opdisplay->eventpoll = GGIeventpoll;
-	vis->opdisplay->eventread = GGIeventread;
+	vis->opdisplay->eventpoll = GGI_fbdev_eventpoll;
+	vis->opdisplay->eventread = GGI_fbdev_eventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
 
 	DPRINT("display-fbdev: GGIdlinit success.\n");
@@ -160,7 +160,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
 	if (LIBGGI_FD(vis) >= 0) {
-		_GGIresetmode(vis);
+		_GGI_aa_resetmode(vis);
 		close(LIBGGI_FD(vis));
 	}
 

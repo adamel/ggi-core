@@ -31,7 +31,7 @@
 
 /* (!!! FIXME some of these are confused) */
 
-int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
+int GGI_monotext_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -46,7 +46,7 @@ int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGI_monotext_drawpixel(ggi_visual *vis, int x, int y)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -61,7 +61,7 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_monotext_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -261,7 +261,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 	return _ggi_monotextUpdate(vis, dx, dy, w, h);
 }
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_monotext_fillscreen(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -281,7 +281,7 @@ int GGIfillscreen(ggi_visual *vis)
 /* The following functions are just pass-throughs to the parent visual.
  */
 
-int GGIsetorigin(ggi_visual *vis, int x, int y)
+int GGI_monotext_setorigin(ggi_visual *vis, int x, int y)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 

@@ -81,7 +81,7 @@ static void fbdev_send_expose_event(ggi_visual *vis)
 }
 
 
-ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
+ggi_event_mask GGI_fbdev_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
@@ -161,11 +161,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 }
 
 
-int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
+int GGI_fbdev_eventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 {
 	/* Block if we don't have anything queued... */
 	
-	GGIeventpoll(vis, mask, NULL);
+	GGI_fbdev_eventpoll(vis, mask, NULL);
 
 	return _ggiEvQueueRelease(vis, ev, mask);
 }

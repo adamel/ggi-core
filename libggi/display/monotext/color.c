@@ -28,7 +28,7 @@
 #include "monotext.h"
 
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_monotext_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 

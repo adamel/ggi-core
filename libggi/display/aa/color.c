@@ -24,7 +24,7 @@
 
 #include "aavisual.h"
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_aa_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	int x;
         struct AAhooks *AAhook=LIBGGI_PRIVATE(vis);

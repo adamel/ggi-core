@@ -29,6 +29,19 @@
 #include <ggi/internal/ggi-dl.h>
 #include "../mansync/mansync.h"
 
+ggifunc_flush		GGI_aa_flush;
+ggifunc_getmode		GGI_aa_getmode;
+ggifunc_setmode		GGI_aa_setmode;
+ggifunc_checkmode	GGI_aa_checkmode;
+ggifunc_getapi 		GGI_aa_getapi;
+ggifunc_setflags	GGI_aa_setflags;
+
+ggifunc_eventpoll	GGI_aa_eventpoll;
+ggifunc_eventread	GGI_aa_eventread;
+ggifunc_seteventmask	GGIseteventmask;
+
+ggifunc_setpalvec	GGI_aa_setpalvec;
+
 #define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
 
 #define MANSYNC_init(vis)   AA_PRIV(vis)->opmansync->init(vis)
@@ -47,4 +60,7 @@ struct AAhooks {
 	unsigned int lastkey, lastkeyticks;
 };
 
+void _GGI_aa_freedbs(ggi_visual *vis);
+
 #endif
+

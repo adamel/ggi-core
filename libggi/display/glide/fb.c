@@ -27,7 +27,7 @@
 
 
 int
-GGIsetdisplayframe(ggi_visual *vis, int num)
+GGI_glide_setdisplayframe(ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return -1;
@@ -53,7 +53,7 @@ GGIsetdisplayframe(ggi_visual *vis, int num)
 }
 
 int
-GGIsetreadframe(ggi_visual *vis, int num)
+GGI_glide_setreadframe(ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return -1;
@@ -69,7 +69,7 @@ GGIsetreadframe(ggi_visual *vis, int num)
 }
 
 int
-GGIsetwriteframe(ggi_visual *vis, int num)
+GGI_glide_setwriteframe(ggi_visual *vis, int num)
 {
 	if (num < 0 || num >= LIBGGI_MODE(vis)->frames) {
 		return -1;

@@ -31,7 +31,7 @@
 #include "aavisual.h"
 #include "../mansync/mansync.h"
 
-int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+int GGI_aa_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	switch(num) {
 		case 0: strcpy(apiname, "display-aa");
@@ -66,7 +66,7 @@ static int _GGIdomode(ggi_visual *vis)
 	if(!vis->palette)
 		vis->palette = _ggi_malloc(256*sizeof(ggi_color));
 
-	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+	for(id=1;0==GGI_aa_getapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
 			fprintf(stderr,"display-aa: Can't open the %s (%s) library.\n",
@@ -78,14 +78,14 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	}
 
-	vis->opcolor->setpalvec=GGIsetpalvec;
+	vis->opcolor->setpalvec=GGI_aa_setpalvec;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
 	return 0;
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_aa_flush(ggi_visual *vis)
 {
 	struct AAhooks *aahook = AA_PRIV(vis);
 	
@@ -101,18 +101,18 @@ int GGIflush(ggi_visual *vis)
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct AAhooks *aahook; 
 	
-	if(GGIcheckmode(vis, tm))
+	if(GGI_aa_checkmode(vis, tm))
 		return -1;
 
 	aahook=LIBGGI_PRIVATE(vis);
 
 	MANSYNC_ignore(vis);
 
-	_GGIfreedbs(vis);
+	_GGI_aa_freedbs(vis);
 
 	aa_defparams.width  = tm->virt.x/2;
 	aa_defparams.height = tm->virt.y/2;
@@ -154,7 +154,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_aa_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	int err = 0;
 
@@ -199,9 +199,9 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 /* get the current mode */
 /************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_aa_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
+	DPRINT("In GGI_aa_getmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 	
@@ -214,7 +214,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_aa_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
 

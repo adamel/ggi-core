@@ -33,8 +33,8 @@
 
 #define DOSHIFT(val, shift)  \
 	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
-void
-GGIgcchanged(ggi_visual *vis, int mask)
+static void
+GGI_glide_gcchanged(ggi_visual *vis, int mask)
 {
 	if ((mask & GGI_GCCHANGED_CLIP)) {
 		int 
@@ -83,55 +83,14 @@ GGIgcchanged(ggi_visual *vis, int mask)
 	}
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_glide_flush(ggi_visual *vis)
 {
-#if 0 /* Don't use DirectBuffer */
-	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
-
-	grLfbWriteRegion(glidehook->buffer, glidehook->x_start, 
-			 glidehook->y_start, glidehook->src_format,
-			 glidehook->width, glidehook->height, 
-			 glidehook->stride_in_bytes, glidehook->data);
-#endif
 	grSstIdle();
 	
 	return 0;
 }
 
-#if 0 /* Don't use DirectBuffer */
-static int do_dbstuff(ggi_visual *vis)
-{
-	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
-	int size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
-	
-	glidehook->data = _ggi_malloc(size);
-	DPRINT("display-glide: fb=%p size=%d\n", glidehook->data, size);
-
-	if (glidehook->data == NULL)
-	{
-		fprintf(stderr, "display-glide: Out of memory\n");
-		return -1;
-	}
-	
-	/* Set up direct buffers */
-	
-	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
-	
-	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-	LIBGGI_APPBUFS(vis)[0]->frame = 0;
-	LIBGGI_APPBUFS(vis)[0]->read = glidehook->data;
-	LIBGGI_APPBUFS(vis)[0]->write = glidehook->data;
-	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
-		= glidehook->stride_in_bytes;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
-
-	   
-	return 0;
-}
-#endif
-
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_glide_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	switch(num)
 	{
@@ -147,19 +106,13 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		strcpy(apiname, "generic-color");
 		strcpy(arguments, "");
 		return 0;
-#if 0 /* Don't use DirectBuffer */
-	case 3:
-		sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_MODE(vis)->graphtype));
-		strcpy(arguments, "");
-		return 0;
-#endif
 	}
 	
 	return -1;
 }
 
 		
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 {
 	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 	char libname[256], libargs[256];
@@ -167,7 +120,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 	GrScreenResolution_t resolution;
 	
-	if(GGIcheckmode(vis, mode))
+	if(GGI_glide_checkmode(vis, mode))
 		return -1;
 	
 	/* Fill in ggi_pixelformat */
@@ -254,16 +207,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 	
-#if 0 /* Don't use DirectBuffer */
-	_GGIfreedbs(vis);
-	
-	if((err = do_dbstuff(vis)) != 0) 
-	{
-		return err;
-	}
-#endif
-
-	for (id = 1; GGIgetapi(vis, id, libname, libargs) == 0; id++)
+	for (id = 1; GGI_glide_getapi(vis, id, libname, libargs) == 0; id++)
 	{
 		if (_ggiOpenDL(vis, libname, libargs) == NULL) 
 		{
@@ -276,35 +220,35 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	
 	/* Drawing functions */
 		/* framebuffer */
-	vis->opdraw->setreadframe=GGIsetreadframe;
-	vis->opdraw->setwriteframe=GGIsetwriteframe;
-	vis->opdraw->setdisplayframe=GGIsetdisplayframe;
+	vis->opdraw->setreadframe=GGI_glide_setreadframe;
+	vis->opdraw->setwriteframe=GGI_glide_setwriteframe;
+	vis->opdraw->setdisplayframe=GGI_glide_setdisplayframe;
 		/* misc */
-	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->fillscreen=GGI_glide_fillscreen;
 		/* pixels */
-	vis->opdraw->drawpixel_nc = GGIdrawpixel;
-	vis->opdraw->drawpixel    = GGIdrawpixel;
-	vis->opdraw->putpixel_nc  = GGIputpixel;
-	vis->opdraw->putpixel     = GGIputpixel;
-	vis->opdraw->getpixel     = GGIgetpixel;
+	vis->opdraw->drawpixel_nc = GGI_glide_drawpixel;
+	vis->opdraw->drawpixel    = GGI_glide_drawpixel;
+	vis->opdraw->putpixel_nc  = GGI_glide_putpixel;
+	vis->opdraw->putpixel     = GGI_glide_putpixel;
+	vis->opdraw->getpixel     = GGI_glide_getpixel;
 		/* lines */
-	vis->opdraw->drawline     = GGIdrawline;
-	vis->opdraw->drawhline_nc = GGIdrawhline;
-	vis->opdraw->drawhline    = GGIdrawhline;
-	vis->opdraw->drawvline_nc = GGIdrawvline;
-	vis->opdraw->drawvline    = GGIdrawvline;
-	vis->opdraw->puthline     = GGIputhline;
-	vis->opdraw->putvline     = GGIputvline;
-	vis->opdraw->gethline     = GGIgethline;
-	vis->opdraw->getvline     = GGIgetvline;
+	vis->opdraw->drawline     = GGI_glide_drawline;
+	vis->opdraw->drawhline_nc = GGI_glide_drawhline;
+	vis->opdraw->drawhline    = GGI_glide_drawhline;
+	vis->opdraw->drawvline_nc = GGI_glide_drawvline;
+	vis->opdraw->drawvline    = GGI_glide_drawvline;
+	vis->opdraw->puthline     = GGI_glide_puthline;
+	vis->opdraw->putvline     = GGI_glide_putvline;
+	vis->opdraw->gethline     = GGI_glide_gethline;
+	vis->opdraw->getvline     = GGI_glide_getvline;
 		/* boxes */
-	vis->opdraw->drawbox=GGIdrawbox;
-/*	vis->opdraw->copybox=GGIcopybox;*/
-	vis->opdraw->putbox=GGIputbox;
-	vis->opdraw->getbox=GGIgetbox;
+	vis->opdraw->drawbox=GGI_glide_drawbox;
+/*	vis->opdraw->copybox=GGI_glide_copybox;*/
+	vis->opdraw->putbox=GGI_glide_putbox;
+	vis->opdraw->getbox=GGI_glide_getbox;
 
 	/* GC management */
-	vis->opgc->gcchanged = GGIgcchanged;
+	vis->opgc->gcchanged = GGI_glide_gcchanged;
 	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
@@ -320,7 +264,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_glide_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
 	int err = 0;
 
@@ -445,7 +389,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 /*
 ** Get the current mode
 */
-int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_glide_getmode(ggi_visual *vis, ggi_mode *tm)
 {
 	LIBGGI_APPASSERT(vis != NULL, "glide: GGIgetmode: Visual == NULL");
 	

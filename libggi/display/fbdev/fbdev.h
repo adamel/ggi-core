@@ -54,6 +54,21 @@
 #define ABS(n)  (((n) < 0) ? -(n) : (n))
 #endif
 
+ggifunc_getmode		GGI_fbdev_getmode;
+ggifunc_setmode		GGI_fbdev_setmode;
+ggifunc_checkmode	GGI_fbdev_checkmode;
+ggifunc_getapi		GGI_fbdev_getapi;
+ggifunc_flush		GGI_fbdev_flush;
+ggifunc_setflags	GGI_fbdev_setflags;
+		
+ggifunc_eventpoll	GGI_fbdev_eventpoll;
+ggifunc_eventread	GGI_fbdev_eventread;
+ggifunc_seteventmask	GGIseteventmask;
+
+ggifunc_setpalvec	GGI_fbdev_setpalvec;
+	
+ggifunc_setorigin	GGI_fbdev_setorigin;
+ggifunc_setdisplayframe	GGI_fbdev_setdisplayframe;
 
 /* Visual-specific private data */
 

@@ -27,7 +27,7 @@
 
 
 int
-GGIdrawline(ggi_visual *vis,int x,int y,int xe,int ye)
+GGI_glide_drawline(ggi_visual *vis,int x,int y,int xe,int ye)
 {
 	GrVertex end = GLIDE_PRIV(vis)->fgvertex;
 	
@@ -42,7 +42,7 @@ GGIdrawline(ggi_visual *vis,int x,int y,int xe,int ye)
 }
 
 int
-GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+GGI_glide_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	GrVertex end = GLIDE_PRIV(vis)->fgvertex;
 	
@@ -57,7 +57,7 @@ GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 }
 
 int
-GGIdrawvline(ggi_visual *vis,int x,int y,int h)
+GGI_glide_drawvline(ggi_visual *vis,int x,int y,int h)
 {
 	GrVertex end = GLIDE_PRIV(vis)->fgvertex;
 	
@@ -72,7 +72,7 @@ GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 }
 
 int
-GGIputhline(ggi_visual *vis, int x, int y, int w, void *data)
+GGI_glide_puthline(ggi_visual *vis, int x, int y, int w, void *data)
 {
 	/* Clipping */
 	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) {
@@ -97,7 +97,7 @@ GGIputhline(ggi_visual *vis, int x, int y, int w, void *data)
 }
 
 int
-GGIputvline(ggi_visual *vis, int x, int y, int h, void *data)
+GGI_glide_putvline(ggi_visual *vis, int x, int y, int h, void *data)
 {
 	/* Clipping */
 	if (x<(LIBGGI_GC(vis)->cliptl.x) || x>=(LIBGGI_GC(vis)->clipbr.x)) {
@@ -122,7 +122,7 @@ GGIputvline(ggi_visual *vis, int x, int y, int h, void *data)
 }
 
 int
-GGIgethline(ggi_visual *vis, int x, int y, int w, void *data)
+GGI_glide_gethline(ggi_visual *vis, int x, int y, int w, void *data)
 {
 	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
 			 w, 1, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
@@ -130,7 +130,7 @@ GGIgethline(ggi_visual *vis, int x, int y, int w, void *data)
 }
 
 int
-GGIgetvline(ggi_visual *vis, int x, int y, int h, void *data)
+GGI_glide_getvline(ggi_visual *vis, int x, int y, int h, void *data)
 {
 	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
 			 1, h, GLIDE_PRIV(vis)->bytes_per_pixel, data);

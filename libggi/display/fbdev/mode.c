@@ -61,7 +61,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 	}
 }
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -375,7 +375,7 @@ static int do_setmode(ggi_visual *vis)
 		return err;
 	}
 
-	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
+	for(id=1; GGI_fbdev_getapi(vis, id, libname, libargs) == 0; id++) {
 
 		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
 
@@ -398,11 +398,11 @@ static int do_setmode(ggi_visual *vis)
 
 		vis->palette = _ggi_malloc(nocols * sizeof(ggi_color));
 
-		vis->opcolor->setpalvec = GGIsetpalvec;
+		vis->opcolor->setpalvec = GGI_fbdev_setpalvec;
 	}
 	
-	vis->opdraw->setorigin = GGIsetorigin;
-	vis->opdraw->setdisplayframe = GGIsetdisplayframe;
+	vis->opdraw->setorigin = GGI_fbdev_setorigin;
+	vis->opdraw->setdisplayframe = GGI_fbdev_setdisplayframe;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
@@ -412,14 +412,14 @@ static int do_setmode(ggi_visual *vis)
 }
 
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	int err;
 
 
-        if ((err = ggiCheckMode(vis, mode)) != 0) {
+        if ((err = GGI_fbdev_checkmode(vis, mode)) != 0) {
 		return err;
 	}
 
@@ -471,7 +471,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
-void _GGIresetmode(ggi_visual *vis)
+void _GGI_fbdev_resetmode(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -495,7 +495,7 @@ void _GGIresetmode(ggi_visual *vis)
 }
 
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -592,7 +592,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_fbdev_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	DPRINT_MODE("display-fbdev: getmode\n");
 	
@@ -602,7 +602,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
-int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+int GGI_fbdev_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 

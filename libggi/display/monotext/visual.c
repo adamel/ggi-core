@@ -22,6 +22,7 @@
 ***************************************************************************
 */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -154,19 +155,17 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	ggiSetFlags(mt->parent, GGIFLAG_ASYNC);
 
 
-	/* override stuff */
-	
 	/* Has mode management */
 	
-	vis->opdisplay->getmode = GGIgetmode;
-	vis->opdisplay->setmode = GGIsetmode;
-	vis->opdisplay->checkmode = GGIcheckmode;
-	vis->opdisplay->getapi = GGIgetapi;
-	vis->opdisplay->flush = GGIflush;
-	vis->opdisplay->setflags = GGIsetflags;
+	vis->opdisplay->getmode = GGI_monotext_getmode;
+	vis->opdisplay->setmode = GGI_monotext_setmode;
+	vis->opdisplay->checkmode = GGI_monotext_checkmode;
+	vis->opdisplay->getapi = GGI_monotext_getapi;
+	vis->opdisplay->flush = GGI_monotext_flush;
+	vis->opdisplay->setflags = GGI_monotext_setflags;
 	
-	vis->opdisplay->eventpoll = GGIeventpoll;
-	vis->opdisplay->eventread = GGIeventread;
+	vis->opdisplay->eventpoll = GGI_monotext_eventpoll;
+	vis->opdisplay->eventread = GGI_monotext_eventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
 	
 	DPRINT("display-monotext: GGIdlinit succeeded.\n");

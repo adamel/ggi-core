@@ -1,55 +1,34 @@
-/* 
-   LibGGI GLIDE target
+/* $Id$
+***************************************************************************
 
-   Copyright (C) 1997-1998 Jon Taylor	[taylorj@ecs.csus.edu]
+   GLIDE target - Initialization
+
+   Copyright (C) 1997-1998	Jon Taylor	[taylorj@ecs.csus.edu]
+   Copyright (C) 1998		Marcus Sundberg	[marcus@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
    version 2 of the License, or (at your option) any later version.
-
+ 
    This library is distributed in the hope that it will be useful,
    but WITHOUT ANY WARRANTY; without even the implied warranty of
    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
    Library General Public License for more details.
-
+ 
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
+#include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <string.h>
 
-#include <sys/ioctl.h>
-
-#include <linux/vt.h>
-#include <linux/kd.h>
-
-#include <ggi/internal/ggi-dl.h>
 #include "glidevisual.h"
 
 #include "../common/parse-options.inc"
-
-#if 0 /* Don't use DirectBuffer */
-void _GGIfreedbs(ggi_visual *vis)
-{
-	int i;
-	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
-	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
-	
-	if (first < 0) {
-		return;
-	}
-	for (i = (last - first); i >= 0; i--) {
-		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
-		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
-	}
-}
-#endif
 
 static ggi_option glide_options[1] = 
 {
@@ -109,16 +88,16 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	grSstSelect(0);
 	
 	/* Has mode management */
-	vis->opdisplay->flush = GGIflush;
-	vis->opdisplay->getmode = GGIgetmode;
-	vis->opdisplay->setmode = GGIsetmode;
-	vis->opdisplay->checkmode = GGIcheckmode;
-	vis->opdisplay->getapi = GGIgetapi;
-	vis->opdisplay->flush = GGIflush;	
+	vis->opdisplay->flush = GGI_glide_flush;
+	vis->opdisplay->getmode = GGI_glide_getmode;
+	vis->opdisplay->setmode = GGI_glide_setmode;
+	vis->opdisplay->checkmode = GGI_glide_checkmode;
+	vis->opdisplay->getapi = GGI_glide_getapi;
+	vis->opdisplay->flush = GGI_glide_flush;	
 
 	/* Has Event management */
-	vis->opdisplay->eventpoll = GGIeventpoll;
-	vis->opdisplay->eventread = GGIeventread;
+	vis->opdisplay->eventpoll = GGI_glide_eventpoll;
+	vis->opdisplay->eventread = GGI_glide_eventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
@@ -131,9 +110,6 @@ int GGIdlcleanup(ggi_visual *vis)
 	LIBGGI_ASSERT(glidehook != NULL,
 		      "glide: Visual NULL in GGIdlcleanup!");
 
-#if 0 /* Don't use DirectBuffer */
-	_GGIfreedbs(vis);
-#endif
 	if (glidehook->setmodesuccess) {
 		mouse_exit(vis);
 		keyboard_exit(vis);

@@ -30,7 +30,7 @@
 #undef putc
 
 
-int GGIputc(ggi_visual *vis, int x, int y, char c)
+int GGI_monotext_putc(ggi_visual *vis, int x, int y, char c)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
