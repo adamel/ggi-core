@@ -3,6 +3,9 @@
 	* gg/misc.c:
 	Append "/.ggi" to ggGetUserDir().
 
+	* gii/gii.c:
+	Fixed possible deadlocks in _giiEvQueueAdd().
+
 	* input/linux_mouse/input.c:
 	No need to append "/.ggi" to ggGetUserDir() anymore.
 
