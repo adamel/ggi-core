@@ -1,3 +1,9 @@
+1999-03-22 Andreas Beck [becka@ggi-project.org]
+
+	* ggi/visual.c:
+	The linker workaround caused a segfault due to erraneously closing
+        the GII sources twice. Fixed.
+
 1999-03-20 Marcus Sundberg [marcus@ggi-project.org]
 
 	* default/common/linear-line.c, default/linear_16:

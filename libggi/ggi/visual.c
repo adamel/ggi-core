@@ -278,6 +278,7 @@ void _ggiDestroyVisual(ggi_visual *vis)
 {
 	if (vis->input) {
 		giiClose(vis->input);
+		vis->input=NULL;
 	}
 	_ggiCloseDL(vis,~0);
 	free(vis->opdisplay);
