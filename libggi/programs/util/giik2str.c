@@ -107,20 +107,9 @@ giik2str(uint32 giik, int issym)
 
 	case GIIK_Enter:	return "GIIK_Enter";
 	case GIIK_Delete:	return "GIIK_Delete";
-#ifdef GIIK_ShowRegs
-	case GIIK_ShowRegs:	return "GIIK_ShowRegs";
-	case GIIK_ShowMem:	return "GIIK_ShowMem";
-	case GIIK_ShowStat:	return "GIIK_ShowStat";
-	case GIIK_LastConsole:	return "GIIK_LastConsole";
-	case GIIK_PrevConsole:	return "GIIK_PrevConsole";
-	case GIIK_NextConsole:	return "GIIK_NextConsole";
-	case GIIK_SpawnConsole:	return "GIIK_SpawnConsole";
-	case GIIK_TextScreen:	return "GIIK_TextScreen";
-	case GIIK_GraphScreen:	return "GIIK_GraphScreen";
-	case GIIK_ToggleScreen:	return "GIIK_ToggleScreen";
 	case GIIK_ScrollForw:	return "GIIK_ScrollForw";
 	case GIIK_ScrollBack:	return "GIIK_ScrollBack";
-#endif
+
 	case GIIK_Break:	return "GIIK_Break";
 	case GIIK_Boot:		return "GIIK_Boot";
 	case GIIK_Compose:	return "GIIK_Compose";
