@@ -39,7 +39,7 @@ static void err(char *s,...)
 	exit(1);
 }
 
-#ifdef __linux__
+#if defined(__linux__ ) || defined(__CYGWIN__)
 static int pid;
 static char statpath[1024];
 
