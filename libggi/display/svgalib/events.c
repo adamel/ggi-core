@@ -1,12 +1,8 @@
 /* 
    Graphics library for GGI. Events for SVGAlib.
 
-   Copyright (C) 1997 Steve Cheng <steve@ggi-project.org>
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1997 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -38,22 +34,7 @@
 extern char *_GGIkeystate;
 extern ggi_visual_t _GGI_ev_vis;
 
-static int translate_sym(int sym)
-{
-	if ((KTYP(sym) == KT_LATIN) || (KTYP(sym) == KT_LETTER)) {
-		return sym & 0xff;
-	}
-	/* maybe more stuff to come ... */
-
-	sym ^= 0xf000;   /* undo some Linux braindamage */
-
-	return sym;
-}
-
-static int translate_label(int sym, int shift)
-{
-	return translate_sym(sym);
-}
+#include "../common/linux2ggi_keysym.inc"
 
 void _GGIkeyboardhandler(int scancode, int press)
 {

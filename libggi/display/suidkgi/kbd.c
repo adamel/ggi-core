@@ -40,6 +40,7 @@ static int kbd_fd = -1;
 static int kbd_mode;
 static struct termios kbd_termios;
 
+#include "../common/linux2ggi_keysym.inc"
 
 void fbdev_init_keyboard(ggi_visual *vis, int fd)
 {
@@ -147,8 +148,8 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 			return;
 	}
 
-	kbd_event.key.sym = 0xF000 ^ entry.kb_value;  /* ick !!! */
-
+	kbd_event.key.sym = translate_sym(entry.kb_value);
+	
 	DPRINT("KEYBOARD 0x%04x\n", kbd_event.key.sym);
 
 

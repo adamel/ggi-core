@@ -48,23 +48,7 @@ static int translate_shift(int shift)
 	return shift;
 }
 
-static int translate_sym(int sym)
-{
-	if ((KTYP(sym) == KT_LATIN) || (KTYP(sym) == KT_LETTER)) {
-		return sym & 0xff;
-	}
-	/* maybe more stuff to come ... */
-
-	sym ^= 0xf000;   /* undo some Linux braindamage */
-
-	return sym;
-}
-
-static int translate_label(int sym, int shift)
-{
-	return translate_sym(sym);
-}
-
+#include "../common/linux2ggi_keysym.inc"
 
 /* ---------------------------------------------------------------------- */
 
