@@ -1,3 +1,43 @@
+1999-08-29 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Added include/ggi/default and default/linear_4_r directories.
+
+	* libggi.conf.in:
+	Added generic-linear-4-r
+
+	* include/ggi/Makefile.am, include/ggi/default/Makefile.am, include/ggi/default/.cvsignore:
+	Added new include dir ggi/default.
+
+	* include/ggi/display/multi.h, display/multi/mode.c, display/multi/stubs.c, display/multi/visual.c:
+	Added missing functions, optimized some stuff, better mode handling,
+	code cleanup.
+
+	* include/ggi/display/fbdev.h, display/fbdev/mode.c, display/fbdev/visual.c:
+	New private entry 'flags'. For now we use it to know whether we should
+	use the *-r versions of linear libs.
+
+	* include/ggi/Makefile.am, default/kgi/box.c, default/kgi/copybox.c, default/kgi/line.c, default/kgi/mode.c, default/kgi/visual.c, include/ggi/default/.cvsignore, include/ggi/default/Makefile.am, include/ggi/default/genkgi.h, default/kgi/genkgi.h:
+	Moved "genkgi.h" to <ggi/default/genkgi.h>
+
+	* default/linear_4/visual.c:
+	Removed broken mapcolor and unmappixel.
+
+	* default/linear_4/color.c:
+	Removed broken mapcolor and unmappixel (we use the ones in
+	generic-color).
+	Optimized packcolors and unpackpixels.
+
+	* default/Makefile, default/linear_4_r/*
+	Added linear_4_r sublib. Both this and the normal linear_4 sublib need
+	to be fixed.
+
+	* default/stubs/copybox.c:
+	Always use a big enough temporary buffer so we can copy whole lines.
+
+	* programs/demo/demo.c:
+	Test copybox in all four directions.
+
 1999-08-17 Marcus Sundberg [marcus@ggi-project.org]
 
 	* default/kgi/genkgi.h, default/kgi/visual.c:
