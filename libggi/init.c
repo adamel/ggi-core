@@ -196,7 +196,7 @@ int ggiInit(void)
 		_ggi_memdebug_init = 1;
 	}
 #endif
-	_ggiLockInit(&_ggiVisuals);
+	_ggiLockInit(_ggiVisuals.mutex);
 	_ggiVisuals.visuals=0;
 	_ggiVisuals.visual=NULL;
 
@@ -217,7 +217,7 @@ int ggiInit(void)
 
 	fprintf(stderr,"LibGGI: couldn't open %s", ggiconffile );
 
-	_ggiLockDestroy(&_ggiVisuals);
+	_ggiLockDestroy(_ggiVisuals.mutex);
 	_ggiLibIsUp--;
 	return err;
 }
@@ -239,7 +239,7 @@ int ggiExit(void)
 	while (_ggiVisuals.visual!=NULL) 
 		ggiClose(_ggiVisuals.visual);
 
-	_ggiLockDestroy(&_ggiVisuals);
+	_ggiLockDestroy(_ggiVisuals.mutex);
 	
 	for (tmp=_ggiExtension;tmp;tmp=next)
 	{
@@ -347,7 +347,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 		}
 	}
 	
-	_ggiLock(&_ggiVisuals);
+	_ggiLock(_ggiVisuals.mutex);
 
 	if (success) {
 		vis->next=_ggiVisuals.visual;
@@ -360,7 +360,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 		DPRINT_CORE("ggiOpen: failure\n");
 	}
 	
-	_ggiUnlock(&_ggiVisuals);
+	_ggiUnlock(_ggiVisuals.mutex);
 
 	va_end(drivers);
 
@@ -380,7 +380,7 @@ int ggiClose(ggi_visual *visual)
 	if (!_ggiLibIsUp)
 		return -1;
 
-	_ggiLock(&_ggiVisuals);
+	_ggiLock(_ggiVisuals.mutex);
 
 	DPRINT_CORE("ggiClose: closing\n");
 
@@ -389,7 +389,7 @@ int ggiClose(ggi_visual *visual)
 			break;
 
 	if (vis==NULL) {
-		_ggiUnlock(&_ggiVisuals);
+		_ggiUnlock(_ggiVisuals.mutex);
 		return -1;
 	}
 
@@ -402,7 +402,7 @@ int ggiClose(ggi_visual *visual)
 
 	vis->next=NULL;
 	
-	_ggiUnlock(&_ggiVisuals);
+	_ggiUnlock(_ggiVisuals.mutex);
 	_ggiDestroyVisual(vis);
 
 	DPRINT_CORE("ggiClose: done!\n");

@@ -54,7 +54,8 @@ static void _ggiCheck4Defaults(ggi_mode *tm)
 {
 #define DOCHECK(what)  \
 	if (tm->what == GGI_AUTO) tm->what=_ggiDefaultMode.what
-
+	
+	DOCHECK(frames);
 	DOCHECK(visible.x);
 	DOCHECK(visible.y);
 	DOCHECK(virt.x);
@@ -86,7 +87,7 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		fprintf(stderr, ") called\n");
 	}
 #endif
-	_ggiLock(vis);
+	_ggiLock(vis->mutex);
 
 	DPRINT_MODE("ggiSetMode: trying (vis %dx%d virt %dx%d)\n",
 		    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
@@ -105,29 +106,27 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		fprintf(stderr, "\nlibggi: (Originally: ");
 		ggiFPrintMode(stderr, &oldmode);
 		fprintf(stderr, ")\n");
-		goto ender;
+	} else {
+		DPRINT_CORE("ggiSetMode: setframes\n");
+		ggiSetDisplayFrame(vis, 0);
+		ggiSetReadFrame(vis, 0);
+		ggiSetWriteFrame(vis, 0);
+		DPRINT_CORE("ggiSetMode: setorigin\n");
+		ggiSetOrigin(vis,0,0);
+		DPRINT_CORE("ggiSetMode: set GC\n");
+		ggiSetGCForeground(vis,0);
+		ggiSetGCBackground(vis,0);
+		ggiSetGCClipping(vis,0,0,tm->virt.x,tm->virt.y);
+
+		DPRINT_CORE("ggiSetMode: fillscreen\n");
+		ggiFillscreen(vis);
+		DPRINT_CORE("ggiSetMode: success (vis %dx%d virt %dx%d)\n",
+			    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 	}
 
-	DPRINT_CORE("ggiSetMode: setframes\n");
-	ggiSetDisplayFrame(vis, 0);
-	ggiSetReadFrame(vis, 0);
-	ggiSetWriteFrame(vis, 0);
-	DPRINT_CORE("ggiSetMode: setorigin\n");
-	ggiSetOrigin(vis,0,0);
-	DPRINT_CORE("ggiSetMode: set GC\n");
-	ggiSetGCForeground(vis,0);
-	ggiSetGCBackground(vis,0);
-	ggiSetGCClipping(vis,0,0,tm->virt.x,tm->virt.y);
-
-	DPRINT_CORE("ggiSetMode: fillscreen\n");
-	ggiFillscreen(vis);
-	DPRINT_CORE("ggiSetMode: success (vis %dx%d virt %dx%d)\n",
-		    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
-
-ender:
-
 	DPRINT_CORE("ggiSetMode: done!\n");
-	_ggiUnlock(vis);
+	_ggiUnlock(vis->mutex);
+
 	return retval;
 }
 

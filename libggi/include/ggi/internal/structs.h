@@ -36,33 +36,54 @@
 
 #include <pthread.h>
 
-typedef pthread_mutex_t * ggi_mutex;
+/* We hope pthread_mutex_t* is never larger than void* */
+typedef union {
+	pthread_mutex_t *m;
+	void *dummy;
+} ggi_mutex;
 
-#define _ggiLockInit(vis) \
-	do {	(vis)->mutex=_ggi_malloc(sizeof(pthread_mutex_t)); \
-		pthread_mutex_init((vis)->mutex, NULL); \
+#define _ggiLockInit(mutex) \
+	do { \
+		(mutex).m = _ggi_malloc(sizeof(pthread_mutex_t)); \
+		pthread_mutex_init((mutex).m, NULL); \
 	} while (0)
 
-#define _ggiLockDestroy(vis) \
-	do {	pthread_mutex_destroy((vis)->mutex); \
-		free((vis)->mutex); (vis)->mutex=NULL; \
+#define _ggiLockDestroy(mutex) \
+	do { \
+		pthread_mutex_destroy((mutex).m); \
+		free((mutex).m); (mutex).m=NULL; \
 	} while (0)
 
-#define _ggiLock(vis)	pthread_mutex_lock((vis)->mutex)
-#define _ggiUnlock(vis)	pthread_mutex_unlock((vis)->mutex)
+#define _ggiLock(mutex)		pthread_mutex_lock((mutex).m)
+#define _ggiUnlock(mutex)	pthread_mutex_unlock((mutex).m)
 
 /* Returns non-zero if failed to lock. */
-#define _ggiTryLock(vis) pthread_mutex_trylock((vis)->mutex)
+#define _ggiTryLock(mutex)	pthread_mutex_trylock((mutex).m)
 
 #else	/* !defined(USE_THREADS) */
 
-typedef void * ggi_mutex;
+/* We hope int is never larger than void* */
+typedef union {
+	int i;
+	void *dummy;
+} ggi_mutex;
 
-#define _ggiLockInit(vis)	do { (vis)->mutex=NULL; } while (0)
-#define _ggiLockDestroy(vis)
-#define _ggiLock(vis)
-#define _ggiUnlock(vis)
-#define _ggiTryLock(vis)	(0)
+#define _ggiLockInit(mutex)	do { (mutex).i=0; } while (0)
+#define _ggiLockDestroy(mutex)	
+#define _ggiLock(mutex)	\
+	while (++(mutex).i != 1) { (mutex).i--; usleep(10000); }
+#define _ggiUnlock(mutex)	(mutex).i--
+
+/* Returns non-zero if failed to lock. */
+static inline int _ggiTryLock(ggi_mutex mutex) {
+
+	if (++mutex.i != 1) { 
+		mutex.i--; 
+		return 1;
+	} else {
+		return 0;
+	}
+}
 
 #endif /* USE_THREADS */
 
