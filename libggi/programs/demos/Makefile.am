@@ -1,4 +1,4 @@
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 LDADD = ${top_builddir}/ggi/libggi.la
 
 SUBDIRS = warp-ggi

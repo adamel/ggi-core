@@ -1,4 +1,4 @@
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 noinst_PROGRAMS = exttest1
 

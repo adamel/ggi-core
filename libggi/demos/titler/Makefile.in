@@ -82,7 +82,7 @@ ggi_confdir = @ggi_confdir@
 ggi_conffile = @ggi_conffile@
 sublib_libs = @sublib_libs@
 
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 LDADD = ${top_builddir}/ggi/libggi.la -lgg
 
 noinst_PROGRAMS = titler
@@ -94,7 +94,7 @@ PROGRAMS =  $(noinst_PROGRAMS)
 
 DEFS = @DEFS@ -I. -I$(srcdir) -I../..
 CPPFLAGS = @CPPFLAGS@
-LDFLAGS = @LDFLAGS@
+LDFLAGS = ${extra_libraries} @LDFLAGS@
 LIBS = @LIBS@
 X_CFLAGS = @X_CFLAGS@
 X_LIBS = @X_LIBS@
@@ -104,7 +104,7 @@ titler_SOURCES = titler.c
 titler_OBJECTS =  titler.o
 titler_LDADD = $(LDADD)
 titler_DEPENDENCIES =  ${top_builddir}/ggi/libggi.la
-titler_LDFLAGS = 
+titler_LDFLAGS = ${extra_libraries} 
 CFLAGS = @CFLAGS@
 COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)

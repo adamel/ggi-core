@@ -1,6 +1,6 @@
-INCLUDES = -I${top_srcdir}/include -DLINUX_SUID
+INCLUDES = -I${top_srcdir}/include ${extra_includes} -DLINUX_SUID
 suidkgi_la_LIBADD = ${top_builddir}/ggi/libggi.la suidkgi.o
-LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
+LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = suidkgi.la
 

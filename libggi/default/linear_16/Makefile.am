@@ -1,6 +1,6 @@
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 LDADD = ${top_builddir}/ggi/libggi.la
-LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
+LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = linear_16.la
 

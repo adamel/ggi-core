@@ -78,12 +78,13 @@ THREADLIBS = @THREADLIBS@
 VERSION = @VERSION@
 dynload_libs = @dynload_libs@
 extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 ggi_confdir = @ggi_confdir@
 sublib_libs = @sublib_libs@
 
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 LDADD = ${top_builddir}/ggi/libggi.la
-LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
+LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = iplanar_2p.la
 

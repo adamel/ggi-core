@@ -1,6 +1,6 @@
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 terminfo_la_LIBADD = ${top_builddir}/ggi/libggi.la -lncurses
-LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
+LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = terminfo.la
 

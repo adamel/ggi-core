@@ -78,16 +78,17 @@ THREADLIBS = @THREADLIBS@
 VERSION = @VERSION@
 dynload_libs = @dynload_libs@
 extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 ggi_confdir = @ggi_confdir@
 sublib_libs = @sublib_libs@
 
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include ${extra_includes}
 
 lib_LTLIBRARIES = libggi.la
 
 libggi_la_SOURCES = db.c dl.c events.c gc.c init.c internal.c mode.c stubs.c \
 		visual.c
-libggi_la_LDFLAGS = -version-info 2:0
+libggi_la_LDFLAGS = ${extra_libraries} -version-info 2:0
 libggi_la_LIBADD = -lgii -lgg
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = ../config.h
