@@ -6,6 +6,6 @@ inputlib_LTLIBRARIES = mouse.la
 mouse_la_SOURCES = input.c packetparse.c
 mouse_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
-inputlibdir = ${libdir}/ggi/input
+inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS mouse.h

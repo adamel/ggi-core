@@ -6,6 +6,6 @@ inputlib_LTLIBRARIES = linux_evdev.la
 linux_evdev_la_SOURCES = eventparse.c key.c input.c
 linux_evdev_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
-inputlibdir = ${libdir}/ggi/input
+inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS linux_evdev.h

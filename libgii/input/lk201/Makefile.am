@@ -7,6 +7,6 @@ inputlib_LTLIBRARIES = lk201.la
 lk201_la_SOURCES = input.c
 lk201_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
-inputlibdir = ${libdir}/ggi/input
+inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS keytable.dat keysymShift.dat

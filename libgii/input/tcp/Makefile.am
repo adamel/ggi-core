@@ -8,6 +8,6 @@ tcp_la_SOURCES = input.c libtcp.c
 tcp_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
 
-inputlibdir = $(libdir)/ggi/input
+inputlibdir = $(libdir)/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS libtcp.h

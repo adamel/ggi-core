@@ -12,6 +12,6 @@ libtcp.c: $(top_srcdir)/input/tcp/libtcp.c
 tcp_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
 
-filterlibdir = $(libdir)/ggi/filter
+filterlibdir = $(libdir)/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS

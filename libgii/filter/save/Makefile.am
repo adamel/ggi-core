@@ -7,6 +7,6 @@ save_la_SOURCES = filter.c
 save_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 	-export-symbols ${srcdir}/EXPSYMS
 
-filterlibdir = ${libdir}/ggi/filter
+filterlibdir = ${libdir}/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS
