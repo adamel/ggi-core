@@ -42,7 +42,9 @@ extern void	*_gg_global_mutex;
 #endif
 
 #if  defined(__CYGWIN32__) \
-  || defined(__MINGW32__)
+  || defined(__MINGW32__) \
+  || defined(__CYGWIN__) \
+  || defined(__MINGW__)
 #ifndef __WIN32__
 #define __WIN32__
 #endif
