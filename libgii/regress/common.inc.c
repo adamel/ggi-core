@@ -28,9 +28,9 @@ static int num_failedtests = 0;
 static int num_asserterrors = 0;
 
 
-static void printteststart(const char *funcname)
+static void printteststart(const char *file, const char *funcname)
 {
-	printf("%s: Run %s...", __FILE__, funcname);
+	printf("%s: Run %s...", file, funcname);
 	fflush(stdout);
 
 	num_tests++;

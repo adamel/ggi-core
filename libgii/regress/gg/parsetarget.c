@@ -30,7 +30,7 @@ static void testcase1(void)
 	char *retstr;
 	char *expected = "";
 
-	printteststart(__PRETTY_FUNCTION__);
+	printteststart(__FILE__, __PRETTY_FUNCTION__);
 
 	/* Testcase: Passing a string with whitespaces only
 	 * expects to return \0
@@ -57,7 +57,7 @@ static void testcase2(void)
 	char *retstr;
 	char *expected = "d";
 
-	printteststart(__PRETTY_FUNCTION__);
+	printteststart(__FILE__, __PRETTY_FUNCTION__);
 
 	/* Testcase: Passing a string with an too short
 	 * target buffer expects to fill out the buffer
@@ -93,7 +93,7 @@ static void testcase3(void)
 	char *retstr;
 	char *expected = "display-x:-noshm";
 
-	printteststart(__PRETTY_FUNCTION__);
+	printteststart(__FILE__, __PRETTY_FUNCTION__);
 
 	/* Testcase: Passing a string with valid arguments
 	 * expects to return ":"
@@ -128,7 +128,7 @@ static void testcase4(void)
 	char *retstr;
 	char *expected = "display-multi:(display-x:-noshm)";
 
-	printteststart(__PRETTY_FUNCTION__);
+	printteststart(__FILE__, __PRETTY_FUNCTION__);
 
 	/* Testcase: Passing a string with syntax errors
 	 */
@@ -161,7 +161,7 @@ static void testcase5(void)
 	char *retstr;
 	char *expected = "display-multi:((display-x:-noshm):()display-aa)";
 
-	printteststart(__PRETTY_FUNCTION__);
+	printteststart(__FILE__, __PRETTY_FUNCTION__);
 
 	/* Testcase: Passing a string with syntax errors
 	 */
