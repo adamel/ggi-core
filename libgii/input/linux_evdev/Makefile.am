@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libgii:input:linux_evdev"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.linux_evdev"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 linux_evdev_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 

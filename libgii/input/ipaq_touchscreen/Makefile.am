@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libgii:input:ipaq_touchscreen"'
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.ipaq_touchscreen"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 
 ipaq_touchscreen_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la

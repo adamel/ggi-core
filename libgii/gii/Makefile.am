@@ -1,4 +1,4 @@
-AM_CFLAGS = -DBUILDING_LIBGII -DDEBUG_NAMESPACE='"libgii"'
+AM_CPPFLAGS = -DBUILDING_LIBGII -DDEBUG_NAMESPACE='"libgii"'
 INCLUDES  = -I$(top_srcdir)/include -I$(top_srcdir)/gg \
 		-I$(top_builddir)/include $(extra_includes)
 libgii_la_LIBADD = $(top_builddir)/gg/libgg.la $(SELECTLIBS)
