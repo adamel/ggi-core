@@ -35,7 +35,6 @@ typedef struct {
 	int      fd;
 	Display *disp;
 	Window   win;
-	Cursor   cursor;
 	int      width, height;
 	int      oldx, oldy;
 } x_priv;
@@ -64,7 +63,7 @@ static int do_grab(Display *disp, Window win, Cursor crsr)
 	    != GrabSuccess ||
 	    XGrabPointer(disp, win, True,
 			 PointerMotionMask|ButtonPressMask|ButtonReleaseMask,
-			 GrabModeAsync, GrabModeAsync, None, None, CurrentTime)
+			 GrabModeAsync, GrabModeAsync, win, crsr, CurrentTime)
 	    != GrabSuccess) {
 		DPRINT_LIBS("input-X: Unable to grab input\n");
 		return -1;
@@ -190,7 +189,10 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp)
 			}
 			priv->oldx = xev.xmotion.x;
 			priv->oldy = xev.xmotion.y;
-			if (!realmove) goto dont_queue_this_event;
+			if (!realmove
+			    || (giiev.pmove.x == 0 && giiev.pmove.y == 0)) {
+				goto dont_queue_this_event;
+			}
 			giiev.any.size = sizeof(gii_pmove_event);
 			giiev.any.type = evPtrRelative;
 			DPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
@@ -243,6 +245,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	XSetWindowAttributes attr;
 	int      scr;
 	Cursor   crsr;
+	XEvent   xev;
 	x_priv  *priv;
 
 	if ((disp = XOpenDisplay(NULL)) == NULL) {
@@ -254,14 +257,22 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	attr.event_mask =
 		KeyPressMask | KeyReleaseMask |
-		ButtonPressMask | ButtonReleaseMask | PointerMotionMask;
+		ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
+		ExposureMask;
 	win = XCreateWindow(disp, RootWindow(disp, scr), 0, 0,
-			    WidthOfScreen(sc),  HeightOfScreen(sc), 0, 0,
-			    InputOnly, DefaultVisual(disp, scr),
+			    WidthOfScreen(sc)/2,  HeightOfScreen(sc)/2, 0,
+			    CopyFromParent,
+			    InputOutput, DefaultVisual(disp, scr),
 			    CWEventMask , &attr);
 
 	XMapRaised(disp, win);
 	XSync(disp, 0);
+	
+	/* Wait until window is mapped */
+	XNextEvent(disp, &xev);
+	
+	/* Move to top left corner in case the WM uses interactive placement */
+	XMoveWindow(disp, win, 0, 0);
 
 	crsr = make_cursor(disp, win);
 
@@ -280,7 +291,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->fd = ConnectionNumber(disp);
 	priv->disp = disp;
 	priv->win = win;
-	priv->cursor = crsr;
 	
 	{
 		Window dummywin;
