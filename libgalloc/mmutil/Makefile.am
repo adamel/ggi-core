@@ -10,7 +10,7 @@ else
 memdebug_src =
 endif
 
-libmmutil_la_SOURCES = rm.c mmutil.c \
+libmmutil_la_SOURCES = rm.c mmutil.c bo_match.c bo_idx.c bo_go.c \
        $(memdebug_src)
 
 libmmutil_la_LDFLAGS = $(extra_libraries) -version-info 0:1 -no-undefined \

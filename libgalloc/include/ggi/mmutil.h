@@ -25,6 +25,10 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_MMUTIL_H
+#define _GGI_MMUTIL_H
+
+
 #include <sys/types.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -316,7 +320,7 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
 
 /**************** batchparm and batchop structures ***************************/
 
-typedef struct batchparm {
+struct batchparm {
         u_int64_t *block;       /* 64bit aligned address of block data */
         int offset;             /* Offset in block in bits of first value */
 #define BO_BP_OFFSET_MAX 32767
@@ -352,30 +356,32 @@ typedef struct batchparm {
                 int parmtype;   /* Cached data adjustment */
                 int size;       /* Cached size adjustment */
         } match;
-} batchparm;
+};
 
-typedef struct batchop batchop;
-typedef void (bo_match_func)(batchop *src, batchop *dest);
-typedef void (bo_go_func)(batchop *src, batchop *dest, int n);
+
+typedef struct batchop *batchop_t;
+typedef void (bo_match_func)(batchop_t src, batchop_t dest);
+typedef void (bo_go_func)(batchop_t src, batchop_t dest, int n);
 
 struct batchop {
-	batchparm *parms;	/* Pointer to batchparms contained here. */
+	struct batchparm *parms;/* Pointer to batchparms contained here. */
 	int numparms;		/* Number of batchparms contained here. */
 
 	bo_match_func *match;	/* Function to match to a source batchop */
-	batchop *lastmatch;     /* Last source batchop we matched to */
+	struct batchop *lastmatch;   /* Last source batchop we matched to */
 
 	bo_go_func *go;		/* Function to transfer data from lastmatch */
 	struct {		/* Current row of transfer from lastmatch */
-	  int idx;
+		int idx;
 	} in, out;		
 #define BO_IDX_MAX 32767
 #define BO_IDX_MIN 0
 };
 
+
 void *bo_calloc(int numparms, u_int64_t *defblock);
-int bo_def_match(batchop *src, batchop *dest);
-int bo_def_go(batchop *src, batchop *dest, int num);
+int bo_def_match(batchop_t src, batchop_t dest);
+int bo_def_go(batchop_t src, batchop_t dest, int num);
 
 /* Use of ternary gives us return code and sanity check. */
 #define bo_match(src, dest) \
@@ -515,7 +521,7 @@ do {                                                            	\
 		     _bo_matchparm_cur->datasize) &&			\
 		    (_bo_matchparm_try->datasize < p.datasize))		\
 			continue;					\
-
+									\
                  _bo_matchparm_lcv++;					\
         }                                                       	\
 } while (0);
@@ -535,3 +541,5 @@ do {                                                            	\
         } while (0);
 
 
+
+#endif	/* _GGI_MMUTIL_H */
