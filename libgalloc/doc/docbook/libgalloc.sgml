@@ -7,8 +7,8 @@
 <!ENTITY libgalloc-resource SYSTEM "./libgalloc-resource.sgml">
 <!ENTITY libgalloc-api SYSTEM "./libgalloc-api.sgml">
 <!ENTITY libgalloc-props SYSTEM "./libgalloc-props.sgml">
-<!-- ENTITY libgalloc-struct SYSTEM "./libgalloc-struct.sgml" -->
 <!ENTITY libgalloc-faq	SYSTEM "./libgalloc-faq.sgml">
+<!ENTITY mmutils-book SYSTEM "./mmutils-book.sgml">
 
 ]>
 
@@ -75,7 +75,9 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 <!-- These books automatically include their subordinate content -->
 &libgalloc-book;
+&mmutils-book;
 
 </set>
+
 
 
