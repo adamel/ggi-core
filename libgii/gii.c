@@ -57,7 +57,7 @@
 static int _GIIstdseteventmask(struct gii_input *inp, gii_event_mask evm)
 {
 	inp->curreventmask=( evm & inp->targetcan );
-	return GGI_OK;
+	return 0;
 }
 
 static gii_event_mask _GIIstdgeteventmask(struct gii_input *inp)
@@ -236,7 +236,7 @@ void _giiEventBlank(gii_event *ev)
 {
 	memset(ev, 0, sizeof(gii_event));
 
-	ev->any.error  = GGI_OK;
+	ev->any.error  = 0;
 	ev->any.origin = GII_EV_ORIGIN_NONE;
 	ev->any.target = GII_EV_TARGET_ALL;
 
@@ -244,7 +244,7 @@ void _giiEventBlank(gii_event *ev)
 }
 
 /* Add an event. Return 0 on either success or unrecognized event type,
- * and return -1 is the buffer is full
+ * and return GGI_EEVOVERFLOW if the buffer is full
  */
 int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 {
@@ -288,7 +288,7 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	if (! freespace) {
 		DPRINT_EVENTS("_giiEvQueueAdd: Queue overflow\n");
 		/* FIXME ! Queue a CMD_EVENTLOST event here ! */
-		return -1;
+		return GGI_EEVOVERFLOW;
 	}
 
 	DPRINT_EVENTS("_giiEvQueueAdd: Adding event type %d (0x%08x), size %d at pos %d.\n", 
@@ -412,7 +412,8 @@ struct gii_input *    giiOpen(const char *input,...)
 		}
 	
 		err=ret->dlhand->init((void *)ret,cp,argptr);
-		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",err,ret,cp,argptr,target);
+		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
+			    err, ret, cp, argptr, target);
 		if (err) {
 			free(ret->queue);
 			_giiCloseDL(ret->dlhand);
@@ -421,8 +422,12 @@ struct gii_input *    giiOpen(const char *input,...)
 			return NULL;
 		}
 		ret->dlhand->input = ret;
-		if ( (ret->flags&GII_FLAGS_HASPOLLED)==0 && ret->maxfd==0 )
+#if 0
+		if ( (ret->flags&GII_FLAGS_HASPOLLED)==0 && ret->maxfd==0 ) {
 			DPRINT_LIBS("Inputlib %s is BROKEN. Neither polled nor select()able.\n",target);
+			/* No, it is not /Marcus */
+		}
+#endif
 	} while(0);
 
 	return ret;
@@ -502,8 +507,9 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 	int i,max;
 	
 	DPRINT_EVENTS("giiGetSelectFdset called for %p.\n",inp);
-	FD_ZERO(readfds);max=0;
-	if (haspolled) *haspolled=0;
+	FD_ZERO(readfds);
+	max = 0;
+	if (haspolled) *haspolled = 0;
 
 	if (!(curr=inp)) return 0;
 	do {
@@ -511,11 +517,16 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 		if (curr->GIIgetselectfdset)
 		{
 			int xx = curr->GIIgetselectfdset(curr,&hlpfd);
-			if (haspolled && (curr->flags&GII_FLAGS_HASPOLLED)) 
+			if (haspolled && (curr->flags&GII_FLAGS_HASPOLLED)) {
 				*haspolled = 1;
-			for (i = 0; i < xx; i++)
-				if (FD_ISSET(i,&hlpfd))
+			}
+			for (i = 0; i < xx; i++) {
+				if (FD_ISSET(i,&hlpfd))	{
+					DPRINT_EVENTS("Found fd: %d in: %p\n",
+						      i, curr);
 					FD_SET(i,readfds);
+				}
+			}
 			if (xx > max) max=xx;
 		}
 		curr = curr->next;
@@ -758,17 +769,24 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 	GII_EV_TIMESTAMP(event);
 
 	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
-
-	event->any.origin |= GII_EV_ORIGIN_SENDEVENT;
+	
+	/* FIXME! We should alow this to be or-ed in */
+	event->any.origin = GII_EV_ORIGIN_SENDEVENT;
 	do {
 		/* Notify all clients that care */
-		if (curr->GIIsendevent)
-		{
-			curr->GIIsendevent(curr, event);
+		if (curr->GIIsendevent) {
+			if (event->any.target == GII_EV_TARGET_ALL) {
+				curr->GIIsendevent(curr, event);
+			} else if (event->any.target == curr->origin) {
+				return curr->GIIsendevent(curr, event);
+			}
 		}
 		curr = curr->next;
-
 	} while(curr != inp);	/* looped through once. */
+
+	if (event->any.target != GII_EV_TARGET_ALL) {
+		return GGI_EEVNOTARGET;
+	}
 	return _giiEvQueueAdd(inp, event);
 }
 
