@@ -619,7 +619,13 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 		mode->virt.y = mode->visible.y;
 		err--;
 	}
-		
+	
+#ifndef VESAFB_IS_NO_LONGER_BROKEN
+	if (mode->frames > 1) {
+		mode->frames = 1;
+		err--;
+	}
+#endif
 
 	/* Now use FB_ACTIVATE_TEST to let the framebuffer driver check
 	 * & upgrade the mode.  !!! IMPLEMENT ME
