@@ -85,6 +85,7 @@ typedef int (*_gg_task_fn)(void);
 
 int _gg_task_tock(void);
 int _gg_task_tick(void);
+int _gg_task_tick_finish(void);
 int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop, 
 			 _gg_task_fn *xit, int rate);
 
