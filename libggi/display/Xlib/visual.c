@@ -50,16 +50,15 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		args = ggParseOptions((char *)args, x_options,
 				      NUM_OPTS);
 		if (args == NULL) {
-			fprintf(stderr, "display-x: error in "
-				"arguments.\n");
+			fprintf(stderr, "display-xlib: error in arguments.\n");
 			return GGI_DL_ERROR;
 		}
 	}
 
-	GGIDPRINT_MISC("X-target wants display %s\n", args);
+	GGIDPRINT_MISC("Xlib-target wants display %s\n", args);
 	disp = XOpenDisplay(args);
 	if (disp == NULL) return GGI_DL_ERROR;
-	GGIDPRINT_MISC("X: has display %s\n", args);
+	GGIDPRINT_MISC("Xlib: has display %s\n", args);
 
 	if ((lock = ggLockCreate()) == NULL) {
 		XCloseDisplay(disp);
@@ -77,7 +76,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv->XLibLock = lock;
 
 	priv->screen = DefaultScreen(priv->display);
-	GGIDPRINT_MISC("X: has screen %d\n", priv->screen);
+	GGIDPRINT_MISC("Xlib: has screen %d\n", priv->screen);
 
 	/* Get size of root window */
 	{
@@ -96,14 +95,27 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	if (x_options[0].result[0] != 'n') {
 		priv->wintype = GGIX_ROOT;
-		GGIDPRINT_MISC("X: using root window\n");
+		GGIDPRINT_MISC("Xlib: using root window\n");
 	} else if (x_options[1].result[0] != 'n') {
 		priv->wintype = GGIX_WIN;
 		priv->window = strtol(x_options[1].result, NULL, 0);
-		GGIDPRINT_MISC("X: using window id 0x%x\n", priv->window);
+		GGIDPRINT_MISC("Xlib: using window id 0x%x\n", priv->window);
 	} else {
 		priv->wintype = GGIX_NORMAL;
 	}
+
+	/* This doesn't work yet... */
+#if 0
+	if ((priv->textfont = XLoadQueryFont(disp, "fixed")) != NULL) {
+		GGIDPRINT_MISC("Xlib: using font with "
+			       "dimension %dx%d\n",
+			       priv->textfont->max_bounds.width,
+			       priv->textfont->max_bounds.ascent
+			       + priv->textfont->max_bounds.descent);
+	}
+#else
+	priv->textfont = NULL;
+#endif
 
 	LIBGGI_PRIVATE(vis) = priv;
 
@@ -123,6 +135,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		args.exposefunc = args.exposearg = NULL;
+		args.gglock = lock;
 		
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
 			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
@@ -137,7 +150,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	GGIDPRINT("X-lib fully up.\n");
+	GGIDPRINT("Xlib fully up.\n");
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -147,6 +160,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
 
 	if (priv->cmap) XFreeColormap(priv->display, priv->cmap);
+	if (priv->textfont) XUnloadFont(priv->display, priv->textfont->fid);
 	if (priv->gc) XFreeGC(priv->display, priv->gc);
 	if (priv->tempgc) XFreeGC(priv->display, priv->tempgc);
 	if (priv->window) XDestroyWindow(priv->display, priv->window);
