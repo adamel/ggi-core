@@ -1,3 +1,12 @@
+1999-05-19 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/linux_mouse/input.c:
+	Autodetection should now work when the device is a symlink to
+	/dev/gpmdata.
+
+	* input/mouse/packetparse.c:
+	Don't print warning when read() returns with EAGAIN.
+
 1999-05-17 Steve Cheng [steve@ggi-project.org]
 
 	* doc/libgii-api.sgml, doc/man/giiEventPoll.3ggi
