@@ -59,8 +59,8 @@ static int 	      _giiLibIsUp =0 ;
 static char           giiconfstub[512] = GIICONFDIR;
 static char          *giiconfdir = giiconfstub + GIITAGLEN;
 
-void _giiInitBuiltins();
-void _giiExitBuiltins();
+void _giiInitBuiltins(void);
+void _giiExitBuiltins(void);
 
 /* 
  * Returns the directory where global config files are kept
