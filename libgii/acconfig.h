@@ -32,7 +32,6 @@
 #undef HAVE_SCHED_YIELD
 
 /*  Defines for optional host-dependent ifdefs */
-#undef GG_USE_64BIT
 #undef COMPILING_FOR_X86
 #undef COMPILING_FOR_SPARC64
 

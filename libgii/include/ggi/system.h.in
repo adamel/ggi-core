@@ -61,6 +61,13 @@ typedef unsigned @GGI_32@		uint32;
 typedef	signed @GGI_32@		ggi_sint;
 typedef unsigned @GGI_32@		ggi_uint;
 
+@GGI_DEFINE_INT64@ GG_HAVE_INT64
+
+#ifdef GG_HAVE_INT64
+typedef signed @GGI_64@		uint64;
+typedef unsigned @GGI_64@		sint64;
+#endif
+
 @GGI_ENDIAN@
 
 __BEGIN_DECLS

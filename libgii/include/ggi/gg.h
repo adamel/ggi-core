@@ -184,18 +184,21 @@ enum gg_swartype {
 	GG_SWAR_ADV3DNOW=	0x00000100, /* Implies MMX enhancements */
 	GG_SWAR_MAX	=	0x00000200,
 	GG_SWAR_SIGD	=	0x00000400, /* 32b or 64b?? */
-	GG_SWAR_VIS	=	0x00000800,
 
-#ifdef GG_USE_64BIT
+#ifdef GG_HAVE_INT64
+
 	GG_SWAR_64BITC	=	0x0000000100000000, /* Fast 64b math vs 32b */
 	GG_SWAR_MVI	=	0x0000000200000000, /* available in 32b mode?*/
 	GG_SWAR_MAX2	=	0x0000000400000000,
 	GG_SWAR_MDMX	=	0x0000000800000000, /* available in 32b mode?*/
 	GG_SWAR_MAJC	=	0x0000001000000000,
+	GG_SWAR_VIS	=	0x0000002000000000,
+
 
 	GG_SWAR_ALL = 0xffffffffffffffff
 #else
 	GG_SWAR_ALL = 0xffffffff
+
 #endif
 
 };

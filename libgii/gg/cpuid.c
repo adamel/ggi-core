@@ -25,8 +25,8 @@
 ***************************************************************************
 */
 
-#include "config.h"
 #include <ggi/gg.h>
+#include "config.h"
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
@@ -583,5 +583,15 @@ enum gg_swartype ggGetSwarType(void) {
 #endif
 
 #ifndef HAVE_SWARTYPE_IMPLEMENTATION
-enum gg_swartype ggGetSwarType(void) { return GG_SWAR_NONE; };
+enum gg_swartype ggGetSwarType(void) { 
+  /* By default we assume the C SWARs all are faster if the arch has the types.
+   * This may not be true everywhere, but those archs can define their
+   * own implementation.
+   */
+  return GG_SWAR_NONE | GG_SWAR_32BITC /* This needs ifdeffing too */
+# ifdef GG_HAVE_INT64
+    | GG_SWAR_64BITC
+# endif
+    ;
+};
 #endif

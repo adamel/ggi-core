@@ -260,6 +260,47 @@ else
   AC_MSG_ERROR(No 32-bit datatype on this system???)
 fi
 
+
+ac_cc_can_int64="no"
+if test "$ac_cv_sizeof_int" = "8"; then
+  GGI_64="int"
+  AC_CC_CAN_INT64
+fi
+if test "x$ac_cc_can_int64" = "xno"; then
+  if test "$ac_cv_sizeof_long" = "8"; then
+    GGI_64="long"
+    AC_CC_CAN_INT64
+  fi
+fi
+if test "x$ac_cc_can_int64" = "xno"; then
+  if test "$ac_cv_sizeof_char" = "8"; then
+    GGI_64="char"
+    AC_CC_CAN_INT64
+  fi
+fi
+if test "x$ac_cc_can_int64" = "xno"; then
+  if test "$ac_cv_sizeof_short" = "8"; then
+    GGI_64="short"
+    AC_CC_CAN_INT64
+  fi
+fi
+if test "x$ac_cc_can_int64" = "xno"; then
+  if test "$ac_cv_sizeof_long_LONG" = "8"; then
+    GGI_64="long long"
+    AC_CC_CAN_INT64
+  fi
+fi
+
+if test "x$ac_cc_can_int64" = "xno"; then
+  GGI_DEFINE_INT64="#undef"
+  AC_MSG_RESULT([No working 64-bit integers.  64-bit code will be disabled.])
+else
+  GGI_DEFINE_INT64="#define"
+  AC_MSG_RESULT(Using type $GGI_64 for 64-bit integers)
+fi
+
+
+
 if test "x$ac_cv_c_bigendian" = "xyes"; then 
   GGI_ENDIAN="#define GGI_BIG_ENDIAN		1"
 else
@@ -271,7 +312,6 @@ i386-* | i486-* | i586-* | i686-*)
              AC_DEFINE(COMPILING_FOR_X86) ;;
 sparc64-*)
              AC_DEFINE(COMPILING_FOR_SPARC64)
-	     AC_DEFINE(GG_USE_64BIT)          ;;
 esac
 
 AC_MSG_CHECKING([for TIOCMSET in termios.h or sys/ioctl.h])
@@ -764,6 +804,8 @@ AC_SUBST(USLEEP_INCLUDE2)
 AC_SUBST(GGI_8)
 AC_SUBST(GGI_16)
 AC_SUBST(GGI_32)
+AC_SUBST(GGI_64)
+AC_SUBST(GGI_DEFINE_INT64)
 AC_SUBST(GGI_ENDIAN)
 AC_SUBST(GG_USLEEP)
 AC_SUBST(GG_CURTIME)

@@ -33,7 +33,6 @@
 
 
 #include <stdio.h>
-#include "config.h"
 #include <ggi/gg.h>
 
 int main(void)
@@ -89,11 +88,8 @@ int main(void)
 		printf("- SWAR SIGD\n");
 	}	/* if */
 
-	if (swar & GG_SWAR_VIS) {
-		printf("- Sparc VIS\n");
-	}	/* if */
+#ifdef GG_HAVE_INT64
 
-#ifdef GG_USE_64BIT
 	if (swar & GG_SWAR_64BITC) {
 		printf("- Fast 64b math vs 32b\n");
 	}	/* if */
@@ -113,6 +109,11 @@ int main(void)
 	if (swar & GG_SWAR_MAJC) {
 		printf("- SWAR MAJC\n");
 	}	/* if */
+
+	if (swar & GG_SWAR_VIS) {
+		printf("- Sparc VIS\n");
+	}	/* if */
+
 #endif
 
 	return 0;
