@@ -34,12 +34,14 @@
 #include <unistd.h>
 #endif
 
-#include <termios.h>  /* !!! autoconf this ? */
-
+#ifdef HAVE_TERMIOS_H
+#include <termios.h>
+#define USE_TERMIOS
+#endif
 
 #define STDIN_OPTIONS  2
 
-static gg_option stdin_options[STDIN_OPTIONS] =
+static gg_option stdin_options[] =
 {
 	{ "noraw",   "no" },
 	{ "ansikey", "no" },
@@ -49,11 +51,12 @@ typedef struct stdin_hook
 {
 	int rawmode, ansikey;
 
+#ifdef USE_TERMIOS
 	struct termios old_termios;
-	
-} StdinHook;
+#endif
+} stdin_priv;
 
-#define STDIN_HOOK(inp)  ((StdinHook *) inp->priv)
+#define STDIN_PRIV(inp)  ((stdin_priv *) inp->priv)
 
 
 /* ---------------------------------------------------------------------- */
@@ -82,7 +85,7 @@ static gii_event_mask GII_send_key(gii_input *inp, uint32 sym)
 
 static gii_event_mask GII_stdin_poll(gii_input *inp)
 {
-	StdinHook	*ss = STDIN_HOOK(inp);
+	stdin_priv	*priv = STDIN_PRIV(inp);
 	fd_set		readset;
 	struct timeval	t={0,0};
 	unsigned char	buf[6];
@@ -90,16 +93,15 @@ static gii_event_mask GII_stdin_poll(gii_input *inp)
 	FD_ZERO(&readset);
 	FD_SET(0,&readset);
 
-	DPRINT_MISC("input-stdin: poll(%p);\n",inp);
+	DPRINT_EVENTS("input-stdin: poll(%p);\n",inp);
 	
-	/* FIXME !!! doesn't handle -EINTR */
 	if (select(1, &readset, NULL, NULL, &t) <= 0) {
 		return 0;
 	}
 
 	read(0, buf, 1);
 
-	if (! ss->ansikey || (buf[0] != 27 /* escape */)) {
+	if (! priv->ansikey || (buf[0] != 27 /* escape */)) {
 		return GII_send_key(inp, (uint32) buf[0]);
 	}
 
@@ -166,20 +168,19 @@ static gii_cmddata_getdevinfo stdin_devinfo={
 	0				/* no valuators */
 };
 
+#ifdef USE_TERMIOS
 static void GII_stdin_setraw(gii_input *inp)
 {
-	StdinHook *ss = STDIN_HOOK(inp);
+	stdin_priv *priv = STDIN_PRIV(inp);
 
 	struct termios newt;
 
-	/* put the tty into "straight through" mode.
-	 */
-
-	if (tcgetattr(0, &ss->old_termios) < 0) {
+	/* put the tty into "straight through" mode. */
+	if (tcgetattr(0, &priv->old_termios) < 0) {
 		perror("input-stdin: tcgetattr failed");
 	}
 
-	newt = ss->old_termios;
+	newt = priv->old_termios;
 
 	newt.c_lflag &= ~(ICANON | ECHO  | ISIG);
 	newt.c_iflag &= ~(ISTRIP | IGNCR | ICRNL | INLCR | IXOFF | IXON);
@@ -190,47 +191,39 @@ static void GII_stdin_setraw(gii_input *inp)
 		perror("input-stdin: tcsetattr failed");
 	}
 }
+#endif
 
 static int GII_stdin_close(gii_input *inp)
 {
-	StdinHook *ss = STDIN_HOOK(inp);
+	stdin_priv *priv = STDIN_PRIV(inp);
 
-	if (ss && ss->rawmode) {
-		if (tcsetattr(0, TCSANOW, &ss->old_termios) < 0) {
+#ifdef USE_TERMIOS
+	if (priv->rawmode) {
+		if (tcsetattr(0, TCSANOW, &priv->old_termios) < 0) {
 			perror("input-stdin: tcsetattr failed");
 		}
 	}
+#endif
+	free(priv);
 
-	free(ss); 
-	inp->priv = NULL;
+	DPRINT_MISC("input-stdin: closed\n");
 
 	return 0;
 }
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
+	char *str;
 	gii_event diev;
+	stdin_priv *priv;
 
-	StdinHook *ss;
-
-	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
+		    args, argptr);
 	
-	/* allocate private stuff */
-
-	if ((ss = malloc(sizeof(StdinHook))) == NULL) {
-		return GGI_ENOMEM;
-	}
-	ss->rawmode = 1;
-	ss->ansikey = 0;
-	
-	inp->priv = ss;
-        
 	/* handle args */
-	
-	if (getenv("GII_STDIN_OPTIONS") != 0) {
-		if (ggParseOptions(getenv("GII_STDIN_OPTIONS"),
-			stdin_options, STDIN_OPTIONS) == NULL) {
-			
+	if ((str = getenv("GII_STDIN_OPTIONS")) != 0) {
+		if (ggParseOptions(str, stdin_options, STDIN_OPTIONS)
+		    == NULL) {
 			fprintf(stderr, "input-stdin: error in "
 				"$GII_STDIN_OPTIONS.\n");
 			return -1;
@@ -247,36 +240,32 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		}
 	}
 
-	if (tolower(stdin_options[0].result[0]) != 'n') {
-		ss->rawmode=0;
+	/* allocate private stuff */
+	if ((priv = malloc(sizeof(stdin_priv))) == NULL) {
+		return GGI_ENOMEM;
 	}
+	inp->priv = priv;
+        
 	if (tolower(stdin_options[1].result[0]) != 'n') {
-		ss->ansikey=1;
+		priv->ansikey=1;
+	} else {
+		priv->ansikey = 0;
 	}
 
-	/* turn on `raw' mode (i.e. non-canonical mode) */
-
-	if (ss->rawmode) {
-	    GII_stdin_setraw(inp);
+	priv->rawmode = 0;
+#ifdef USE_TERMIOS
+	if (tolower(stdin_options[0].result[0]) == 'n') {
+		/* turn on `raw' mode (i.e. non-canonical mode) */
+		priv->rawmode = 1;
+		GII_stdin_setraw(inp);
 	}
+#endif
+	inp->curreventmask = inp->targetcan = emKeyPress | emKeyRelease;
+	inp->GIIclose = GII_stdin_close;
 
-	/* We leave these on the default handlers
-	 *	inp->GIIseteventmask=_GIIstdseteventmask;
-	 *	inp->GIIgeteventmask=_GIIstdgeteventmask;
-	 *	inp->GIIgetselectfdset=_GIIstdgetselectfd;
-	 */
-
-	inp->GIIclose=GII_stdin_close;
-
-	/* They are already set, so we can as well use them instead of
-	 * accessing the curreventmask member directly.
-	 */
-	inp->targetcan=emKeyPress | emKeyRelease;
-	inp->GIIseteventmask(inp,emKeyPress | emKeyRelease);
-
-	FD_SET(0,&(inp->fdset));	/* Add stdin */
-	inp->maxfd=1;			/* Show it */
-	inp->GIIeventpoll=GII_stdin_poll;
+	FD_SET(0, &(inp->fdset));	/* Add stdin */
+	inp->maxfd = 1;			/* Show it */
+	inp->GIIeventpoll = GII_stdin_poll;
 
 	_giiEventBlank(&diev);
 	diev.cmd.size=sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
