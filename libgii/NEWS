@@ -2,7 +2,7 @@ NEWS - list of user-visible changes between releases of LibGII
 
 New in 0.7: 2000-*;
 * Portability fixes for non-Linux platforms.
-* Win32 support!
+* Preliminary Win32 support.
 * All headers should be C++ compatible now.
 * Misc bugfixes (see ChangeLog).
 * Documentation updates.
@@ -10,7 +10,7 @@ New in 0.7: 2000-*;
 * New LibGG functions ggCurTime() and ggConfigExpandAlias().
 * LibGG now uses it's own mutexes when compiled with gcc - no more
   pthreads and dynamic linker bugs.
-* Support compiler Type checking on gii_input_t.
+* Support compiler type checking on gii_input_t.
 * New command events GII_CMDCODE_PREFER_ABSPTR and GII_CMDCODE_PREFER_RELPTR.
 
 * input-directx
