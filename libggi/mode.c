@@ -4,6 +4,7 @@
    LibGGI Mode management.
 
    Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998 Hartmut Niemann
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -24,19 +25,22 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
 
 #include "internal.h"
 
+
 /* Static variables */
-static ggi_mode _ggiDefaultMode={
-	GGI_AUTO,               /* 1 frame */
-	{GGI_AUTO,GGI_AUTO},    /* Default size */
-	{GGI_AUTO,GGI_AUTO},    /* Virtual */
-	{GGI_AUTO,GGI_AUTO},    /* mm don't care */
-	GT_AUTO,                /* Mode */
-	{GGI_AUTO,GGI_AUTO},    /* Font size */
-	/*0*/
+static ggi_mode _ggiDefaultMode =
+{
+	GGI_AUTO,               /* frames */
+	{GGI_AUTO,GGI_AUTO},    /* visible size */
+	{GGI_AUTO,GGI_AUTO},    /* virtual size */
+	{GGI_AUTO,GGI_AUTO},    /* size in mm (don't care) */
+	GT_AUTO,                /* graphtype */
+	{GGI_AUTO,GGI_AUTO},    /* dots per pixel */
+	/* 0 */
 };
 
 
@@ -115,15 +119,6 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	ggiSetGCBackground(vis,0);
 	ggiSetGCClipping(vis,0,0,tm->virt.x,tm->virt.y);
 
-#if 0 /* This assumes PLB, but it could be BPLAN or IPLAN */
-	if(_ggi_db_find_frame(vis,0)) {
-		DPRINT_CORE(
-"DirectBuffer Info:\n"
-"  Stride:  %d\n"
-"  Address: 0x%x\n", LIBGGI_FB_W_STRIDE(vis), LIBGGI_CURWRITE(vis));
-	}
-#endif
-	
 	DPRINT_CORE("ggiSetMode: fillscreen\n");
 	ggiFillscreen(vis);
 	DPRINT_CORE("ggiSetMode: success (vis %dx%d virt %dx%d)\n",
@@ -270,13 +265,14 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 	return rc;
 }
 
+
 /*******************/
 /* print mode      */
 /*******************/
 
 #define _SCHEMECHAR(s)  ("TCKP"[(((s) >> GT_SCHEME_SHIFT) - 1) & 0x03])
 
-#define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%c%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,_SCHEMECHAR(GT_SCHEME(m->graphtype)),GT_DEPTH(m->graphtype),GT_SIZE(m->graphtype)
+#define _MODESTRING "%dx%d#%dx%d D%dx%d F%d [%c%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,_SCHEMECHAR(GT_SCHEME(m->graphtype)),GT_DEPTH(m->graphtype),GT_SIZE(m->graphtype)
 
 
 int ggiSPrintMode(char * s, ggi_mode * m)
@@ -290,65 +286,68 @@ int ggiFPrintMode(FILE * s, ggi_mode * m)
 }
 
 
+/*******************/
+/* parse mode      */
+/*******************/
 
 /*
-** parse a (commandline) mode string to a mode
-** (c) Hartmut Niemann 1998 
-**
-** definition:
-**
-** X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames (T) [bpp] + XOFF + YOFF
-** X x Y # XVIRT x YVIRT D dpp.x x dpp.y F frames [graphtype] + XOFF + YOFF
-**
-** Everything (!) can be omitted, all ommitted values default to GGI_AUTO,
-** with the exception of a textmode with unspecified size which defaults
-** to TEXT16.
-** Whitespace is ignored.
-**
-** Please give full specs until the drivers understand GGI_AUTO:
-**  320x200#320x200D1x1[8]
-**
-** this is is a full (AFAIK) superset of what the X geometry parser supports. 
-**
-** examples include:
-** 640x480           just a visible size
-** 640x480#640x960   same size, but double-height virtual screen
-** #1024x768         only virtual size defined
-**
-** 80x40T            (default-bitsized) text mode with 80x40 characters
-** #x100T            text mode with 100 virtual lines
-** #x100[T]          same
-** 640x400[8]        640x400 at 8 bits per pixel
-** 640x400[8bpp]  640x400[8BIT]  640x400[GT_8BIT] all the same 
-** [T32] [32T] [GT_TEXT32] [TEXT32]   32bit text mode
-**
-** currently unsupported by GGI, but prepared in the parser:
-** 640x400+2+2       position window at upper left corner 
-**                   like X does it.
-**
-** The only way of specifying GGI_AUTO is omitting the parameter;
-**
-** (You can do  x#x[]+-6 to specify only y position :-)
-**
-** Returncode:
-**  0 on success, i.e. the string was correct.
-**    ignored characters, like GT_ and a position information
-**    (even a double T in [T16T]) do not make it fail
-**    a missing ] from the bitdepth field is ignored, no failure
-** -1 if there is text that can not be parsed. 
-**    This text is printed to stderr.
-**    All paramters parsed so far are written into m!
-** So m contains all parameters that have been successfully parsed.
-** For most applications there will be no need for testing parsemode
-** for failure.
-*/
+ * format = size virt dpp frames graphtype position.
+ *
+ * size = X 'x' Y    virt = '#' X 'x' Y    dpp = 'D' X 'x' Y
+ * frames = 'F' num   position = '+'|'-' XOFF '+'|'-' YOFF
+ * graphtype = '[' scheme depth '/' size ']'
+ * scheme = 'C' | 'P' | 'K' | 'T'.
+ *
+ * Anything and Everything (!) can be omitted, all ommitted values
+ * default to GGI_AUTO (and GT_AUTO for the graphtype).  
+ * Whitespace is ignored.  Case insensitive.
+ *
+ * Please give full specs until the drivers understand GGI_AUTO:
+ *    320x200#320x200D1x1F1[8]
+ *
+ * This is is a full (AFAIK) superset of what the X geometry parser supports. 
+ *
+ * Examples include:
+ * 640x480           just a visible size
+ * 640x480#640x960   same size, but double-height virtual screen
+ * #1024x768         only virtual size defined
+ *
+ * 80x40[T]          (default-bitsized) text mode with 80x40 characters
+ * #x100[T]          text mode with 100 virtual lines
+ * 640x400[8]        640x400 at 8 bits per pixel
+ * 640x400[GT_8BIT]  same as above, but palettized
+ *
+ * 320x200[C15]      320x200 with 32768 colors (hicolor)
+ * 320x200[C/16]     320x200 with 16 bit pixels (also hicolor)
+ * 320x200[C24/32]   320x200, 32 bit pixels, 16777216 colors (truecolor)
+ * 320x200[GT_32BIT] same as above
+ *
+ * Currently unsupported by GGI, but prepared in the parser:
+ * 640x400+2+2       position window at upper left corner 
+ *                   like X does it.
+ *
+ * The only way of specifying GGI_AUTO is omitting the parameter;
+ *
+ * (You can do: x#x[]+-6 to specify only y position :-)
+ *
+ * Returncode:
+ *  0 on success, i.e. the string was correct.
+ *    ignored characters, like GT_ and a position information
+ *    do not make it fail, and a missing ] from the bitdepth field
+ *    is ignored, no failure
+ * -1 if there is text that can not be parsed. 
+ *    This text is printed to stderr.
+ *    All paramters parsed so far are written into m!
+ *
+ * So m contains all parameters that have been successfully parsed.
+ * For most applications there will be no need for testing parsemode
+ * for failure.
+ */
 
 
 int ggiParseMode(const char * s, ggi_mode * m)
 {
-	/* FIXME ! no range checking yet. */
 	int bitdepth=0;
-	int textmode=0;
 	int negative=0;  /* negative flag for positions */
 
 	int xposition=0;
@@ -356,100 +355,107 @@ int ggiParseMode(const char * s, ggi_mode * m)
 	
 	DPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
 
-	*m=_ggiDefaultMode;
+	*m = _ggiDefaultMode;
 
-	/* skipping leading text before the first number can't be easily done*/
-	/* think   -geometryx50 : is 50 visible.x or visible.y??*/
-	/*
-	** while ( (*s != '\000') && (!isdigit(*s)) ){
-	**   s++;
-	** }
-	*/
 #define SKIPSPACE   while ( (*s!='\000') && (isspace(*s)) ) s++;
  
 /* scan the integer from the string pointer s */
-#define SCANINT(x)  SKIPSPACE;\
-		    if (isdigit(*s)){\
-		       x=*s-'0';\
-	               s++;\
-		       while (isdigit(*s)){\
-			  x = x*10+ (*s) -'0';\
-			  s++;\
-		       }\
-		    }\
+#define SCANINT(x)  SKIPSPACE;                 \
+		    if (isdigit(*s)){          \
+		       x=*s-'0';               \
+	               s++;                    \
+		       while (isdigit(*s)){    \
+			  x = x*10+ (*s) -'0'; \
+			  s++;                 \
+		       }                       \
+		    }                          \
 		    SKIPSPACE
 
 	/* first number is visible-x: */
 	SCANINT(m->visible.x);
-	if (*s== 'x'){ /* now for the y */
+	if (tolower(*s) == 'x') { /* now for the y */
 		s++;
 		SCANINT(m->visible.y);
 	}
 	if (*s == '#'){ /* virtual starts here */
 		s++;
 		SCANINT(m->virt.x);
-		if (*s== 'x'){ /* now for the y */
+		if (tolower(*s) == 'x') { /* now for the y */
 			s++;
 			SCANINT(m->virt.y);
 		}
 	}
-	if (*s == 'D'){ /* dpp starts here */
+	if (tolower(*s) == 'd') { /* dpp starts here */
 		s++;
 		SCANINT(m->dpp.x);
-		if (*s== 'x'){ /* now for the y */
+		if (tolower(*s) == 'x') { /* now for the y */
 			s++;
 			SCANINT(m->dpp.y);
 		}
 	}
-	if (*s == 'F'){ /* frames starts here */
+	if (tolower(*s) == 'f') { /* frames starts here */
 		s++;
 		SCANINT(m->frames);
 	}
-	if (*s=='T'){
+
+	if (*s == '[') { /* graphtype starts here */
 		s++;
-		textmode=1;
-	} 
-	if (*s == '['){ /* resolution starts here */
-		s++;
-		if ((*s=='G')&&(*(s+1)=='T')&&(*(s+2)=='_')){
-			s +=3; /* skip a GT_ */
-		}
-		if ((*s=='T')&&(*(s+1)=='E')&&(*(s+2)=='X')&&(*(s+3)=='T')){
-			s +=4; /* TEXT */
-			if (textmode) {
-				fprintf(stderr,
-				     "ggiParseMode: warning: double Textmode identifier\n");
+
+#define CHECKGTMODE(str,len,val)  \
+	if (strncasecmp(s,(str),(len)) == 0)  \
+		{ m->graphtype = (val); s += len; }
+
+		CHECKGTMODE("GT_1BIT]",   8,  GT_1BIT)   else
+		CHECKGTMODE("GT_2BIT]",   8,  GT_2BIT)   else
+		CHECKGTMODE("GT_4BIT]",   8,  GT_4BIT)   else
+		CHECKGTMODE("GT_8BIT]",   8,  GT_8BIT)   else
+		CHECKGTMODE("GT_15BIT]",  9,  GT_15BIT)  else
+		CHECKGTMODE("GT_16BIT]",  9,  GT_16BIT)  else
+		CHECKGTMODE("GT_24BIT]",  9,  GT_24BIT)  else
+		CHECKGTMODE("GT_32BIT]",  9,  GT_32BIT)  else
+		CHECKGTMODE("GT_TEXT16]", 10, GT_TEXT16) else
+		CHECKGTMODE("GT_TEXT32]", 10, GT_TEXT32) else
+		{
+			/* scheme */
+			if (tolower(*s) == 't') {  /* text mode */
+				GT_SETSCHEME(m->graphtype, GT_TEXT);
+				s++;
+			} else
+			if (tolower(*s) == 'p') {  /* palette mode */
+				GT_SETSCHEME(m->graphtype, GT_PALETTE);
+				s++;
+			} else
+			if (tolower(*s) == 'c') {  /* truecolor mode */
+				GT_SETSCHEME(m->graphtype, GT_TRUECOLOR);
+				s++;
+			} else
+			if (tolower(*s) == 'k') {  /* greyscale mode */
+				GT_SETSCHEME(m->graphtype, GT_GREYSCALE);
+				s++;
 			}
-			textmode=1;
-		} else if (*s=='T'){
-			s++;
-			if (textmode) {
-				fprintf(stderr,
-				     "ggiParseMode: warning: double Textmode identifier\n");
+			
+			bitdepth = GT_AUTO;
+			SCANINT(bitdepth);
+			GT_SETDEPTH(m->graphtype, bitdepth);
+
+			if (*s == '/') {
+				s++;
+				bitdepth = GT_AUTO;
+				SCANINT(bitdepth);
+				GT_SETSIZE(m->graphtype, bitdepth);
 			}
-			textmode=1;
-		}
-		SCANINT(bitdepth);
-		if ((*s=='B')&&(*(s+1)=='I')&&(*(s+2)=='T')){
-			s +=3; /* skip a BIT */
-		} else if ((*s=='b')&&(*(s+1)=='p')&&(*(s+2)=='p')){
-			s +=3; /* skip bpp */
-		} 
-		if (*s=='T'){
-			s++;
-			if (textmode) {
-				fprintf(stderr,
-				     "ggiParseMode: warning: double Textmode identifier\n");
+
+			if (*s == ']') {
+				s++;
+			} else {
+				fprintf(stderr,"ggiParseMode: warning: ] "
+					"missing or bad graphtype\n.");
 			}
-			textmode=1;
 		}
-		if (*s == ']'){
-			s++;
-		} else {
-			fprintf(stderr,"ggiParseMode: warning: ] missing.");
-		}
+#undef CHECKGTMODE
 	}
-	if ((*s=='-')||(*s=='+')){ /* x position starts */
+
+	if ((*s=='-') || (*s=='+')){ /* x position starts */
 		if (*s=='-'){
 			negative=1;
 		}
@@ -461,7 +467,7 @@ int ggiParseMode(const char * s, ggi_mode * m)
 		}
 		fprintf(stderr,"X position %d ignored.\n",xposition);
 	}
-       	if ((*s=='-')||(*s=='+')){ /* y position starts */
+       	if ((*s=='-') || (*s=='+')){ /* y position starts */
 		if (*s=='-'){
 			negative=1;
 		}
@@ -478,56 +484,9 @@ int ggiParseMode(const char * s, ggi_mode * m)
 			"parsed mode is ",s);
 		ggiFPrintMode(stderr,m);
 		fprintf(stderr,"\n");
+		return -1;
 	}
-	
 #undef SCANINT
-	/*printf("mode: %d %s ",bitdepth,textmode?"T":"");*/
-	/* parse bitdepth and textmode to graphtype */
-	if (textmode){
-		switch (bitdepth){
-		case 0:
-		case 16:
-			m->graphtype=GT_TEXT16; /* default type */
-			break;
-		case 32:
-			m->graphtype=GT_TEXT32;
-			break;
-		default:
-			fprintf(stderr,"ggiParseMode: warning: unsupported bpp, assuming TEXT16\n");
-			m->graphtype=GT_TEXT16;
-			break;
-		} 
-	} else {
-		switch (bitdepth){
-		case 1:
-			m->graphtype=GT_1BIT;
-			break;
-		case 4:
-			m->graphtype=GT_4BIT;
-			break;
-		case 8:
-			m->graphtype=GT_8BIT;
-			break;
-		case 15:
-			m->graphtype=GT_15BIT;
-			break;
-		case 16:
-			m->graphtype=GT_16BIT;
-			break;
-		case 24:
-			m->graphtype=GT_24BIT;
-			break;
-		case 32:
-			m->graphtype=GT_32BIT;
-			break;
-		case 0:
-			m->graphtype=GGI_AUTO;
-			break;
-		default:
-			fprintf(stderr,"ggiParseMode: warning: unsupported bpp, assuming GGI_AUTO\n");
-			m->graphtype=GGI_AUTO;
-			break;
-		} 
-	}
-	return (*s=='\000')?0:-1;
+	
+	return 0;
 }
