@@ -64,7 +64,9 @@ EOF
 	make clean; make > /dev/null
 	# gather .o into bundle.o and export only requried symbols
 	ld -r -o _bundle.o *.o
-	objcopy -x `cat KEEPSYMBOL` _bundle.o bundle.o 
+	# Here I want to hide all other symbols....
+	#objcopy -x `cat KEEPSYMBOL` _bundle.o bundle.o 
+	cp _bundle.o bundle.o 
 	# list this into the bundle objects list
 	echo ${_path}/bundle.o >> ${_objs}
 	cd ${BASEDIR}
