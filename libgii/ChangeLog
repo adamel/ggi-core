@@ -1,3 +1,8 @@
+1999-03-27 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/x/input.c, input/xwin/input.c
+	include string.h for memset().
+
 1999-03-24 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/errors.h:
