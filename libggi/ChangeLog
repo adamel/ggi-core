@@ -1,4 +1,9 @@
-1999-06-06 Steve Cheng [steve@ggi-project.org
+1999-06-06 Steve Cheng [steve@ggi-project.org]
+
+	* doc/docbook/libggi-api.sgml, doc/docbook/man/*
+	Added input functions, and fixed some doc errors.
+
+1999-06-06 Steve Cheng [steve@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml
 	Revised parts of documentation which became inconsistent as the LibGGI API changed.

@@ -1,6 +1,6 @@
 .TH "ggiDrawPixel" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiDrawPixel, ggiPutPixel, ggiDrawPixel \- Draw, put, and get a single pixel from a visual
+ggiDrawPixel, ggiPutPixel, ggiGetPixel \- Draw, put, and get a single pixel from a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

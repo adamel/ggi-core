@@ -1,6 +1,6 @@
 .TH "ggiParseMode" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiParseMode, ggiPrintMode, ggiSPrintMode, ggiParseMode \- Operate on formatted strings specifying LibGGI modes
+ggiParseMode, ggiPrintMode, ggiSPrintMode, ggiFPrintMode \- Operate on formatted strings specifying LibGGI modes
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

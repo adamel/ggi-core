@@ -1,6 +1,6 @@
 .TH "ggiPutc" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiPutc, ggiPutc \- Draw one or more characters on visual
+ggiPutc, ggiPuts \- Draw one or more characters on visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp
@@ -12,10 +12,12 @@ int \fBggiPuts\fB(ggi_visual_t \fIvis\fB,
 int \fIx\fB, int \fIy\fB, 
 const char *\fIstr\fB);
 .br
+int \fBggiGetCharSize\fB(ggi_visual_t \fIvis\fB, int *\fIwidth\fB,int *\fIheight\fB);
+.br
 \fR
 .SH DESCRIPTION
 .PP
-LibGGI provides two functions to do basic character output. They are
+LibGGI provides a few functions to do basic character output. They are
 intended for debugging and simple GUI applications. They are simple on
 purpose: there is only one fixed-width font and its size cannot be
 changed.  Only the standard ASCII character set (\\0x20 to \\0x7f) is
@@ -30,12 +32,18 @@ characters like CR or LF.  The associated glyph for control characters
 will be displayed. \fBggiPuts\fR also only clips text at
 the clipping rectangle and does not wrap text.  
 .PP
-Because of the above limitations, the application must position the text
-itself.  The size of the font being used can be found by querying the
-\fBdpp\fR member of the current ggi_mode\fR.
+\fBggiGetCharSize\fR obtains the size of the character cell, in
+pixels.  This function allows the application to position the text
+output accurately.  
 .PP
-(In graphics modes, \fBggiPutc\fR and \fBggiPuts\fR use at least 8x8
-character fonts.  In text mode, (by definition) the character cell is 1x1.)
+.B Note: 
+The values returned by \fBggiGetCharSize\fR is not the
+same as the values of \fBdpp\fR of the current
+ggi_mode\fR, which is in dots.  In graphics modes are 1x1 dpp
+by definition and use at least 8x8-pixel fonts.  In text mode, the
+character cell is 1x1 pixels by definition and the \fIdpp\fR value
+is the actual size of the font.
+.sp
 .SH RETURN VALUE
 .PP
 0 for OK, otherwise an error code.

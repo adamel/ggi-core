@@ -1,6 +1,6 @@
 .TH "ggiSetGraphMode" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode, ggiSetSimpleMode, ggiSetTextMode \- Set and check a text/graphics mode on a visual
+ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode, ggiSetSimpleMode, ggiCheckSimpleMode \- Set and check a text/graphics mode on a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

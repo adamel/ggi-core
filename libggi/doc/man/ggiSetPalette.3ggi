@@ -1,6 +1,6 @@
 .TH "ggiSetPalette" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiSetPalette, ggiSetPalette \- Manipulate the palette of a visual
+ggiSetPalette, ggiGetPalette \- Manipulate the palette of a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

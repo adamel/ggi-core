@@ -1,6 +1,6 @@
 .TH "ggiSetFlags" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiSetFlags \- Set or get flags affecting operation on a visual
+ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiRemoveFlags \- Set or get flags affecting operation on a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

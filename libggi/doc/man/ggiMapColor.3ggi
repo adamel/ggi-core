@@ -1,6 +1,6 @@
 .TH "ggiMapColor" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiMapColor, ggiUnmapPixel, ggiPackColors, ggiMapColor \- Convert from ggi_color(s) to ggi_pixel(s) and vice versa
+ggiMapColor, ggiUnmapPixel, ggiPackColors, ggiUnpackPixels \- Convert from ggi_color(s) to ggi_pixel(s) and vice versa
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

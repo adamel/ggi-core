@@ -1,6 +1,6 @@
 .TH "ggiDBGetBuffer" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiDBGetNumBuffers, ggiDBGetNumBuffers \- Get DirectBuffers from a visual
+ggiDBGetNumBuffers, ggiDBGetBuffer \- Get DirectBuffers from a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp
@@ -22,7 +22,7 @@ n-1, where n is the number returned by \fBggiDBGetNumBuffers\fR.
 Pixel-linear buffers have type==GGI_DB_SIMPLE_PLB | GGI_DB_NORMAL.
 You're on your own now.
 .PP
-Note that DirectBuffers where
+DirectBuffers where
 \fB\fBggiResourceMustAcquire\fB\fR(3)
 is true need to be 'acquired' (i.e. locked) before using.  An acquire is done by using
 \fB\fBggiResourceAcquire\fB\fR(3)

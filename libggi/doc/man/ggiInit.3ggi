@@ -1,6 +1,6 @@
 .TH "ggiInit" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiInit, ggiInit \- Initialize and uninitialize LibGGI
+ggiInit, ggiExit \- Initialize and uninitialize LibGGI
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

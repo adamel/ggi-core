@@ -1,6 +1,6 @@
 .TH "ggiSetDisplayFrame" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiSetDisplayFrame, ggiSetWriteFrame, ggiSetReadFrame, ggiGetDisplayFrame, ggiGetWriteFrame, ggiSetDisplayFrame \- Set or get the current frame for display, writing and reading
+ggiSetDisplayFrame, ggiSetWriteFrame, ggiSetReadFrame, ggiGetDisplayFrame, ggiGetWriteFrame, ggiGetReadFrame \- Set or get the current frame for display, writing and reading
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

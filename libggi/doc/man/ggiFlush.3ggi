@@ -1,6 +1,6 @@
 .TH "ggiFlush" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiFlush, ggiFlush \- Flush pending output
+ggiFlush, ggiFlushRegion \- Flush pending output
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

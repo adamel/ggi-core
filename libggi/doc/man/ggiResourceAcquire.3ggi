@@ -1,6 +1,6 @@
 .TH "ggiResourceAcquire" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiResourceAcquire, ggiResourceRelease, ggiResourceAcquire \- Acquire and release a LibGGI resource
+ggiResourceAcquire, ggiResourceRelease, ggiResourceMustAcquire \- Acquire and release a LibGGI resource
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

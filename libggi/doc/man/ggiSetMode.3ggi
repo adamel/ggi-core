@@ -1,6 +1,6 @@
 .TH "ggiSetMode" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiSetMode, ggiCheckMode, ggiSetMode \- Set, check or get a mode on a visual
+ggiSetMode, ggiCheckMode, ggiGetMode \- Set, check or get a mode on a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

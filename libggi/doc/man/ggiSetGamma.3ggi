@@ -1,6 +1,6 @@
 .TH "ggiSetGamma" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiSetGammaMap, ggiGetGammaMap, ggiSetGamma, ggiSetGammaMap \- Manipulate the gamma maps and the gamma correction of a visual
+ggiSetGammaMap, ggiGetGammaMap, ggiSetGamma, ggiGetGamma \- Manipulate the gamma maps and the gamma correction of a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

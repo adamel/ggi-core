@@ -559,7 +559,7 @@ modes, it is 1 (<StructField/x/ and <StructField/y/) by definition.  In text
 modes, it is the font size (each character in text modes is a pixel).
 </Para>
 <Para>
-Please note that both the visible and virtual size are given in
+Both the visible and virtual size are given in
 <Emphasis>pixels</Emphasis>, not dots. This makes a difference for text
 modes, because a character is treated as one pixel, but consists of a
 <Property/dpp.x/ * <Property/dpp.y/ sized matrix of dots.
@@ -764,8 +764,8 @@ mode is acceptable or suggest a better one,</Para>
 <ListItem>
 <Para>The <Function/ggiSet*Mode/ functions try to set the
 specified mode and fail if that is impossible. <Function/ggiSetMode/
-then returns a better suggestion, as ggiCheck*Mode do.  (Note that
-the suggested mode is not silently set.)</Para>
+then returns a better suggestion, as ggiCheck*Mode do. 
+(The suggested mode is not silently set.)</Para>
 </ListItem>
 
 <ListItem>
@@ -800,12 +800,12 @@ virtual size.
 </ListItem>
 
 <ListItem>
-<Para>Note that the adjustment of one value do not normally
-affect other values. For example, if (visible) 320x100 (virtual 320x200) is requested, the
-visible size may be adjusted to 320x200, but virtual size will be left
-alone. Of course, if the virtual size becomes less than visible size, then
-it will be adjusted as well. A good rule of thumb is that anything returned
-by <Function/ggiCheckMode/ is minimally valid.
+<Para>Note that the adjustment of one value do not normally affect other
+values. For example, if (visible) 320x100 (virtual 320x200) is
+requested, the visible size may be adjusted to 320x200, but virtual size
+will be left alone. Of course, if the virtual size becomes less than
+visible size, then it will be adjusted as well. A good rule of thumb is
+that anything returned by <Function/ggiCheckMode/ is minimally valid.
 </Para>
 </ListItem>
 
@@ -844,7 +844,7 @@ modes are available, the type is adjusted down.
 specific parameter). The display target will reset <Symbol/GGI_AUTO/
 parameter to a default, such as the maximum, preferred, or
 <EnVar>GGI_DEFMODE</EnVar> resolution, while being compatible with the other
-settings. Note that the presence of <Symbol/GGI_AUTO/ is <Emphasis>not</Emphasis>
+settings.  The presence of <Symbol/GGI_AUTO/ is <Emphasis>not</Emphasis>
 flagged as an error. </Para>
 
 <Para>
@@ -2822,7 +2822,7 @@ You're on your own now.
 </Para>
 
 <Para>
-Note that DirectBuffers where
+DirectBuffers where
 <CiteRefEntry><RefEntryTitle><Function/ggiResourceMustAcquire/</RefEntryTitle><ManVolNum>3</ManVolNum></>
 is true need to be 'acquired' (i.e. locked) before using.  An acquire is done by using
 <CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum>3</ManVolNum></>
@@ -3425,7 +3425,7 @@ Large virtual areas are also commonly used for buffering the display
 contents, but that is usually more easily accomplished by requesting a
 specific number of <Property/frames/ when setting a mode.
 <Para>
-Note that this call takes <Emphasis>dot</Emphasis> coordinates, not
+This call takes <Emphasis>dot</Emphasis> coordinates, not
 pixel coordinates as all other drawing primitives do.  There is no
 difference in graphics modes because by definition <Property/dpp/ is
 1x1, in text modes the application can do smooth scrolling.
@@ -3435,7 +3435,7 @@ difference in graphics modes because by definition <Property/dpp/ is
 area into (<Parameter/x/, <Parameter/y/).
 </Para>
 <Para>
-Note that due to rounding to the hardware's capabilities, the values
+Due to rounding to the hardware's capabilities, the values
 retrieved by a subsequent <Function/ggiGetOrigin/ may not necessarily match
 those passed to <Function/ggiSetOrigin/ previously.
 </Para>
@@ -3499,6 +3499,11 @@ int <Parameter/x/, int <Parameter/y/,
 const char *<Parameter/str/</ParamDef>
 </FuncPrototype>
 
+<FuncPrototype>
+<FuncDef>int <Function/ggiGetCharSize/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, int *<Parameter/width/,int *<Parameter/height/</ParamDef>
+</FuncPrototype>
+
 </FuncSynopsis>
 </RefSynopsisDiv>
 
@@ -3506,7 +3511,7 @@ const char *<Parameter/str/</ParamDef>
 <Title>Description</Title>
 
 <Para>
-LibGGI provides two functions to do basic character output. They are
+LibGGI provides a few functions to do basic character output. They are
 intended for debugging and simple GUI applications. They are simple on
 purpose: there is only one fixed-width font and its size cannot be
 changed.  Only the standard ASCII character set (\0x20 to \0x7f) is
@@ -3517,8 +3522,8 @@ character functions go beyond the scope of this base library.
 <Para>
 <Function/ggiPutc/ puts a single character on a graphical visual. 
 </Para>
-<Para>
 
+<Para>
 <Function/ggiPuts/ puts multiple characters (of a C-style <Symbol/NULL/-terminated
 string) at once. No special handling is applied to control
 characters like CR or LF.  The associated glyph for control characters
@@ -3526,15 +3531,22 @@ will be displayed. <Function/ggiPuts/ also only clips text at
 the clipping rectangle and does not wrap text.  
 
 <Para>
-Because of the above limitations, the application must position the text
-itself.  The size of the font being used can be found by querying the
-<StructField/dpp/ member of the current <StructName/ggi_mode/.
+<Function/ggiGetCharSize/ obtains the size of the character cell, in
+pixels.  This function allows the application to position the text
+output accurately.  
+
+<Note>
+<Para>
+The values returned by <Function/ggiGetCharSize/ is not the
+same as the values of <StructField/dpp/ of the current
+<StructName/ggi_mode/, which is in dots.  In graphics modes are 1x1 dpp
+by definition and use at least 8x8-pixel fonts.  In text mode, the
+character cell is 1x1 pixels by definition and the <Property/dpp/ value
+is the actual size of the font.
+</Para>
+</Note>
 </Para>
 
-<Para>
-(In graphics modes, <Function/ggiPutc/ and <Function/ggiPuts/ use at least 8x8
-character fonts.  In text mode, (by definition) the character cell is 1x1.)
-</Para>
 </RefSect1>
 
 <RefSect1>
@@ -3546,13 +3558,208 @@ character fonts.  In text mode, (by definition) the character cell is 1x1.)
 </RefEntry>
 </Chapter>
 
+
+
 <Chapter>
 <Title>Event handling</Title>
 
+<RefEntry>
+
+<RefMeta>
+<RefEntryTitle>ggiEventPoll</RefEntryTitle>
+<ManVolNum>3ggi</ManVolNum>
+<RefMiscInfo>GGI</RefMiscInfo>
+</RefMeta>
+
+<RefNameDiv>
+<RefName>ggiJoinInputs</RefName>
+
+<RefName>ggiEventPoll</RefName>
+<RefName>ggiEventsQueued</RefName>
+<RefName>ggiEventRead</RefName>
+<RefName>ggiEventSend</RefName>
+
+<RefName>ggiSetEventMask</RefName>
+<RefName>ggiGetEventMask</RefName>
+<RefName>ggiAddEventMask</RefName>
+<RefName>ggiRemoveEventMask</RefName>
+
+<RefPurpose/Event management for LibGGI visual</RefPurpose>
+</RefNameDiv>
+
+<RefSynopsisDiv>
+<FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;</FuncSynopsisInfo>
+
+<FuncPrototype>
+<FuncDef>gii_input_t <Function/ggiJoinInputs/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, gii_input_t <Parameter/inp/</ParamDef>
+</FuncPrototype>
+
+<FuncPrototype>
+<FuncDef>gii_event_mask <Function/ggiEventPoll/</FuncDef>
+<ParamDef>
+ggi_visual_t <Parameter/vis/, gii_event_mask <Parameter/mask/, struct timeval *<Parameter/t/
+</ParamDef>
+</FuncPrototype>
+
+<FuncPrototype>
+<FuncDef>int <Function/ggiEventsQueued/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, gii_event_mask <Parameter/mask/</ParamDef>
+</FuncPrototype>
+
+<FuncPrototype>
+<FuncDef>int <Function/ggiEventRead/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, gii_event *<Parameter/ev/, gii_event_mask <Parameter/mask/</ParamDef>
+</FuncPrototype>
+
+<FuncPrototype>
+<FuncDef>int <Function/ggiEventSend/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, gii_event *<Parameter/ev/</ParamDef>
+</FuncPrototype>
+
+<FuncPrototype>
+<FuncDef>int <Function/ggiSetEventMask/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, gii_event_mask <Parameter/evm/</ParamDef>
+</FuncPrototype>
+<FuncPrototype>
+<FuncDef>gii_event_mask <Function/ggiGetEventMask/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/</ParamDef>
+</FuncPrototype>
+<FuncPrototype>
+<FuncDef>int <Function/giiAddEventMask/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, gii_event_mask <Parameter/mask/</ParamDef>
+</FuncPrototype>
+<FuncPrototype>
+<FuncDef>int <Function/giiRemoveEventMask/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/, gii_event_mask <Parameter/mask/</ParamDef>
+</FuncPrototype>
+
+</FuncSynopsis>
+</RefSynopsisDiv>
+
+<RefSect1>
+<Title>Description</Title>
+
 <Para>
-For a complete treatment of event handling, please see the LibGII
-documentation. (FIXME!)
+LibGGI provides input facilities through an auxiliary library, LibGII.
+Each LibGGI visual internally contains a <Type/gii_input_t/ input, and
+all LibGII functions are available to manipulate and process inputs.
+The LibGGI version of LibGII functions simply take a <Type/ggi_visual_t/
+rather than <Type/gii_input_t/.  Events are LibGII types.  All other
+semantics are the same; see the LibGII API manual for details.
 </Para>
+</RefSect1>
+
+<RefSect1>
+<Title>See Also</Title>
+<SimpleList TYPE=inline>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiJoinInputs/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiEventPoll/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiEventsQueued/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiEventRead/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiEventSend/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiSetEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiGetEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiAddEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Function/giiRemoveEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+</Member>
+</SimpleList>
+</RefSect1>
+
+</RefEntry>
+
+<RefEntry>
+
+<RefMeta>
+<RefEntryTitle>ggiGetc</RefEntryTitle>
+<ManVolNum>3ggi</ManVolNum>
+<RefMiscInfo>GGI</RefMiscInfo>
+</RefMeta>
+
+<RefNameDiv>
+<RefName>ggiGetc</RefName>
+<RefName>ggiKbhit</RefName>
+<RefPurpose>Convenience functions for simplistic keyboard input</RefPurpose>
+</RefNameDiv>
+
+<RefSynopsisDiv>
+<FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;</FuncSynopsisInfo>
+<FuncPrototype>
+<FuncDef>int ggiGetc</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/</ParamDef>
+</FuncPrototype>
+<FuncPrototype>
+<FuncDef>int <Function/ggiKbhit/</FuncDef>
+<ParamDef>ggi_visual_t <Parameter/vis/</ParamDef>
+</FuncPrototype>
+</FuncSynopsis>
+</RefSynopsisDiv>
+
+<RefSect1>
+<Title>Description</Title>
+
+<Para>
+<Function/ggiGetc/ gets a character from the keyboard, 
+and blocks if there is no key immediately available.
+</Para>
+
+<Para>
+<Function/ggiKbhit/ checks if a key has been hit on the keyboard.  This
+does not consume the key.  It is used for easy porting of old DOS
+applications.
+
+<Important>
+<Para>
+<Emphasis/Do not/ poll like this: <Literal/do while( ! ggiKbhit(vis) );/. 
+On a multitasking OS you would be wasting a lot of resources which could be
+available to other processes.  If you want to wait for a key, use the 
+<Function/ggiGetc/ call.
+</Para>
+</Important>
+
+</Para>
+</RefSect1>
+
+<RefSect1>
+<Title>Return value</Title>
+
+<Para>
+<Function/ggiKbhit/ returns <ReturnValue/0/ if no key has been received
+yet, otherwise there is a key to be consumed.
+</Para>
+
+<Para>
+<Function/ggiGetc/ returns a Unicode character in canonical form.
+</Para>
+
+<Para>
+For a fuller definition of characters, please consult at 
+<Filename>ggi/keyboard.h</Filename> and the LibGII API Manual.
+</Para>
+
+</RefSect1>
+
+</RefEntry>
+
 </Chapter>
 </Book>
 

@@ -1,6 +1,6 @@
 .TH "ggiDrawHLine" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiDrawHLine, ggiPutHLine, ggiDrawHLine \- Draw, put, and get a horizontal line from a visual
+ggiDrawHLine, ggiPutHLine, ggiGetHLine \- Draw, put, and get a horizontal line from a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

@@ -1,6 +1,6 @@
 .TH "ggiSetGCClipping" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiSetGCClipping, ggiSetGCClipping \- Set or get the clipping rectangle for a visual
+ggiSetGCClipping, ggiGetGCClipping \- Set or get the clipping rectangle for a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp

@@ -1,6 +1,6 @@
 .TH "ggiOpen" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
 .SH NAME
-ggiOpen, ggiOpen \- Open and close a visual
+ggiOpen, ggiClose \- Open and close a visual
 .SH SYNOPSIS
 \fB#include <ggi/ggi.h>
 .sp
