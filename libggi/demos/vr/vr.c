@@ -194,7 +194,7 @@ int get_input(void) {
 		    case GGI_KEY_PMINUS:
 			pdt.phi/=1.1;calc_line();break;
 
-		    case GGI_KEY_NORMAL_SHIFT:
+		    case GGI_KEY_SHIFT:
 		  	break;
 
 		    default: printf("sym=%4x code=%4x\n",ev.key.sym,ev.key.code);break;

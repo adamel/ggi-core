@@ -182,17 +182,17 @@ static uint32 translate_key(KeySym sym)
 		
 		/* Modifiers */
 
-		case XK_Shift_L: return GGI_KEY_NORMAL_SHIFTL;
-		case XK_Shift_R: return GGI_KEY_NORMAL_SHIFTR;
-		case XK_Control_L: return GGI_KEY_NORMAL_CTRLL;
-		case XK_Control_R: return GGI_KEY_NORMAL_CTRLR;
+		case XK_Shift_L: return GGI_KEY_SHIFTL;
+		case XK_Shift_R: return GGI_KEY_SHIFTR;
+		case XK_Control_L: return GGI_KEY_CTRLL;
+		case XK_Control_R: return GGI_KEY_CTRLR;
 		case XK_Caps_Lock: return GGI_KEY_STICKY_SHIFT;
 		case XK_Shift_Lock: return GGI_KEY_LOCKED_SHIFT;
 
-		case XK_Meta_L: return GGI_KEY_NORMAL_ALT;
-		case XK_Meta_R: return GGI_KEY_NORMAL_ALTGR;
-		case XK_Alt_L: return GGI_KEY_NORMAL_ALT;
-		case XK_Alt_R: return GGI_KEY_NORMAL_ALTGR;
+		case XK_Meta_L: return GGI_KEY_ALTL;
+		case XK_Meta_R: return GGI_KEY_ALTR;
+		case XK_Alt_L: return GGI_KEY_ALTL:
+		case XK_Alt_R: return GGI_KEY_ALTR;
 		case XK_Super_L: break;
 		case XK_Super_R: break;
 		case XK_Hyper_L: break;
