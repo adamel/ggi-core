@@ -63,8 +63,7 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 
 	int err=0;
 
-	if ((ff->fix.xpanstep == 0) && (ff->fix.ypanstep == 0) &&
-	    (ff->fix.ywrapstep == 0)) {
+	if ((ff->fix.xpanstep == 0) && (ff->fix.ypanstep == 0)) {
 		GGIDPRINT("display-fbdev: panning not supported.\n");
 		return -1;
 	}
@@ -78,7 +77,7 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 	if (ff->fix.xpanstep == 0) {
 		x = 0;
 	}
-	if ((ff->fix.ypanstep == 0) || (ff->fix.ywrapstep == 0)) {
+	if (ff->fix.ypanstep == 0) {
 		y = 0;
 	}
 
