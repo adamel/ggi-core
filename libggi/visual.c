@@ -47,6 +47,16 @@ static void *_default_null(void)	/* currently unused. Might come in handy again 
 	return NULL;
 }
 
+void *_ggi_malloc(size_t siz)
+{
+	void *mem=calloc(1, siz);
+	
+	if (mem == NULL) {
+		ggiPanic("LibGGI is out of memory!\n");
+	}
+	return mem;
+}
+
 /***************************************
  * Creation and destruction of visuals *
  ***************************************/
