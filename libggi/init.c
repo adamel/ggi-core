@@ -24,6 +24,10 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.12  1998/08/20 09:51:08  marcus
+ *	We'll try to open fbdev even if FRAMEBUFFER isn't set.
+ *	Fix fbdev target to check for fb device in GGIinitdl()
+ *	
  *	Revision 1.11  1998/08/10 01:49:45  marcus
  *	Continued adding the new DirectBuffer and pixelformat scheme.
  *	Changed email-addresses to @ggi-project.org ones
@@ -389,11 +393,9 @@ ggi_visual *ggiOpen(const char *driver,...)
 		}
 
 		/* Try the framebuffer console.. */
-		if (getenv("FRAMEBUFFER") != NULL) {
-			ret = ggiOpen("display-fbdev", NULL);
-			if (ret != NULL)
-				return ret;
-		}
+		ret = ggiOpen("display-fbdev", NULL);
+		if (ret != NULL)
+			return ret;
 
 		/* Try the KGI console.. */
 		ret=ggiOpen("display-KGI:/dev/graphic",NULL);

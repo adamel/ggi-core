@@ -45,6 +45,7 @@ extern void GGIresetmode(ggi_visual *vis);
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
+	int fd;
 	fbdev_hook *ff;
 
 	DPRINT("display-fbdev: GGIdlinit start.\n");
@@ -69,6 +70,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 			
 			fprintf(stderr, "display-fbdev: error in "
 				"$GGI_FBDEV_OPTIONS.\n");
+			free(ff);
 			return GGI_DL_ERROR;
 		}
 	}
@@ -78,6 +80,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 			
 			fprintf(stderr, "display-fbdev: error in "
 				"arguments.\n");
+			free(ff);
 			return GGI_DL_ERROR;
 		}
 	}
@@ -92,6 +95,13 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		ff->devicetype = strdup("/dev/fb0");
 	}
 	
+	if ((fd = open(ff->devicetype, O_RDONLY)) < 0) {
+		fprintf(stderr, "display-fbdev: unable to open framebuffer "
+			"device: %s\n", ff->devicetype);
+		free(ff->devicetype);
+		free(ff);
+		return GGI_DL_ERROR;
+	}
 	ff->mousetype    = strdup(fbdev_options[0].result);
 	ff->joysticktype = strdup(fbdev_options[1].result);
 
