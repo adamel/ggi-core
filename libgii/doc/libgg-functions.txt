@@ -1,0 +1,298 @@
+LibGG Function
+==============
+
+Initialize and uninitialize LibGG
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg.h>
+
+  int ggInit();
+
+  int ggExit();
+
+
+Description
+-----------
+
+
+`ggInit` initalizes the library. This function must be called before
+using other LibGG functions; otherwise the results will be undefined.
+
+
+`ggExit` uninitializes the library (after being initalized by
+`ggInit`) and automatically cleanup if necessary.  This should be
+called after an application is finished with the library.  If any GG
+functions are called after the library has been uninitialized, the
+results will be undefined.
+
+
+ggInit allows multiple invocations.  A reference count is maintained,
+and to completely uninitialize the library, `ggExit` must be called as
+many times as `ggInit` has been called beforehand.
+
+
+These functions must only be called if neither libgii nor libggi is
+used. These libraries make use of libgg internally, so it will be
+properly initialized by `giiInit` and `ggiInit`.
+
+
+Return value
+------------
+
+`ggInit` returns `0` for OK, otherwise an error code.
+
+
+ggExit returns:
+
+`0`
+    after successfully cleaning up,
+
+`>0`
+    the number of *open* `ggInit` calls, if there has been more than
+    one call to `ggInit`.  As `ggInit` and `ggExit` must be used in
+    properly nested pairs, e.g. the first `ggExit` after two
+    `giiInit`\ s will return 1.
+    
+
+`<0`
+    error, especially if more `ggExit` calls have been done than
+    `ggInit` calls.
+
+
+Get user home directory
+~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggGetUserDir
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg.h>
+
+  const char * ggGetUserDir(void);
+
+
+Description
+-----------
+
+`ggGetUserDir` returns a path to the user's home directory, whatever
+it can be on a given system.  On unix systems it will be the `HOME`
+environment variable.
+
+
+Return value
+------------
+
+`ggGetUserDir` returns a NULL-terminated string holding the path the
+the current user home directory.  This string is just a reference and
+**must not** be freed.
+
+
+Mutex facilities
+~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggLockCreate ggLockDestroy ggLock ggUnlock ggTryLock
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg.h>
+
+  void *ggLockCreate(void);
+
+  int ggLockDestroy(void *lock);
+
+  int ggLock(void *lock);
+
+  int ggUnlock(void *lock);
+
+  int ggTryLock(void *lock);
+
+
+Description
+-----------
+
+These functions allow sensitive resources protection in a threaded
+environmment, by ensuring exclusive access to them by a thread or
+process.
+
+
+`ggLockCreate` creates a new open lock. `ggLockDestroy` destroys a lock.
+
+`ggLock` blocks until the :p:`lock` becomes available and acquire it
+before returning. This operation is atomic, so it guarantees that no
+other thread or process hold the lock after this function returns.
+
+`ggUnlock` releases the :p:`lock`, waking up a process that is
+currently waiting for this :p:`lock` in `ggLock`.
+
+`ggTryLock` attempts to acquire the :p:`lock`, but unlike `ggLock` it
+will not block it the lock is not available.
+
+
+Return value
+------------
+
+
+`ggLockCreate` returns an opaque pointer to a mutex, hiding its internal implementation.
+
+`ggLock` returns `0` when the lock is acquired.
+
+`ggUnlock` returns `0` on success.
+
+
+`ggTryLock` returns `0` on success, or `GGI_EBUSY` if the lock could
+not be acquired.
+
+
+See Also
+--------
+
+:man:`pthread_mutex_init(3)`
+
+
+
+Cleanup callback facilities
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggRegisterCleanup ggUnregisterCleanup ggCleanupForceExit
+
+Synopsis
+
+::
+
+  #include <ggi/gg.h>
+
+  typedef void (ggcleanup_func)(void *);
+
+  int ggRegisterCleanup(ggcleanup_func *func, void *arg);
+
+  int ggUnregisterCleanup(ggcleanup_func *func, void *arg);
+
+  void ggCleanupForceExit(void);
+
+
+Description
+-----------
+
+`ggRegisterCleanup` registers a callback to be executed on exit. The
+:p:`func`\ tion will be called with its :p:`arg`\ ument.
+
+
+`ggUnregisterCleanup` cancels a callback installed with
+`ggRegisterCleanup`.
+
+
+Once `ggCleanupForceExit` is called, :man:`_exit(2)` will be
+explicitly called after all cleanup callbacks.
+
+
+Return value
+------------
+
+`ggRegisterCleanup` and `ggUnregisterCleanup` return `0` on success, a
+negative error code otherwise.
+
+
+
+
+Get CPU features
+~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggGetSwarType
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg.h>
+
+  enum gg_swartype ggGetSwarType(void);
+
+
+Description
+-----------
+
+
+`ggGetSwarType` tells which specifc instruction sets the CPU
+handle. This is useful to choose at runtime a specific implementation
+of a very time-consuming routine.
+
+
+Return value
+------------
+
+`ggGetSwarType` returns an integer in which each bit set means that a
+specific SWAR is available.
+
+
+Recognized SWARs
+----------------
+
+
+The following flags are defined for all architectures.  All of thess
+flags can be OR'ed and are exclusive even between architecture.
+
+`GG_SWAR_NONE`
+    the CPU can run a vanilla C program. (hopefully!)
+    
+`GG_SWAR_32BITC`
+    Fast 32b math vs 16b
+
+`GG_SWAR_ALTIVEC`
+    TODO
+
+`GG_SWAR_SSE`
+    TODO
+
+`GG_SWAR_SSE2`
+    TODO
+
+`GG_SWAR_MMX`
+    TODO
+
+`GG_SWAR_MMXPLUS`
+    Cyrix
+
+`GG_SWAR_3DNOW`
+    Implies MMX enhancements
+
+`GG_SWAR_ADV3DNOW`
+    Implies MMX enhancements
+
+`GG_SWAR_MAX`
+    TODO
+
+`GG_SWAR_SIGD`
+    TODO
+
+
+Additionnaly, 64 bits architectures defines the following flags:
+
+`GG_SWAR_64BITC`
+    TODO
+
+`GG_SWAR_MVI`
+    TODO
+
+`GG_SWAR_MAX2`
+    TODO
+
+`GG_SWAR_MDMX`
+    TODO
+
+`GG_SWAR_MAJC`
+    TODO
+
+`GG_SWAR_VIS`
+    TODO
