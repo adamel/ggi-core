@@ -73,11 +73,11 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
-		= ((GT_SIZE(mode->graphtype) * mode->virt.x)+7) / 8;
+		= GT_ByPPP(mode->virt.x, GT_SIZE(mode->graphtype));
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	/* Set up palette */
-	if(LIBGGI_PAL(vis)->clut.data) {
+	if (LIBGGI_PAL(vis)->clut.data) {
  		free(LIBGGI_PAL(vis)->clut.data);
  		LIBGGI_PAL(vis)->clut.data = NULL;
 	}

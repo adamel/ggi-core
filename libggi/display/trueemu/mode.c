@@ -119,7 +119,7 @@ static int do_dbstuff(ggi_visual *vis)
 		buf->layout = blPixelLinearBuffer;
 
 		buf->buffer.plb.stride = 
-			(LIBGGI_VIRTX(vis) * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+			GT_ByPPP(LIBGGI_VIRTX(vis), LIBGGI_GT(vis));
 		buf->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 	}
 
