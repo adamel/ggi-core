@@ -29,9 +29,14 @@ teleserver.
 Options
 -------
 
-The first argument to `display-tele` is the hostname to connect to
-(the display server). The second optional argument is the port on
-which the server is listening. The default port is 27780.
+The argument to `display-tele` is the display to connect to, it
+has the format <type>:<specifier>. The available types are inet
+and unix. The specifier for type inet has the format hostname:port,
+and for type unix, it is a file. Some examples::
+
+  - GGI_DISPLAY=tele:inet:localhost:27780
+  - GGI_DISPLAY=tele::192.168.1.2:27780 (inet is the default)
+  - GGI_DISPLAY=tele:unix:/tmp/.tele0
 
 
 Features
@@ -66,9 +71,9 @@ Description
 -----------
 
 `ggiteleserver` starts a display server for GGI and listen for display
-operations on a TCP socket. A GGI application can then forward display
-operations to this server with the `display-tele` target. The server
-will use the default output.
+operations on a TCP socket or a Unix domain socket. A GGI application
+can then forward display operations to this server with the
+`display-tele` target. The server will use the default output.
 
 
 Options
