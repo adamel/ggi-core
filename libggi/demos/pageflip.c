@@ -1,39 +1,85 @@
 /* 
    pageflip.c
 
-   Usage: ./pageflip [number_of_frames]
+   Usage: ./pageflip [mode-spec]
+
+   Example: ./pageflip F2
+   Example: ./pageflip 320x200F8[8]
 
    Test new multiple buffering functions of libGGI.
 
    by Steve Cheng <steve@ggi-project.org>
    This is placed into the public domain.  Use for anything you want.
-   
  */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <ggi/ggi.h>
 
+ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+ggi_color white  = { 0xffff, 0xffff, 0xffff };
+ggi_color blue   = { 0x0000, 0x0000, 0xffff };
+ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+
+/* Palette helper function
+ */
+static void setup_palette(ggi_visual_t vis)
+{
+	ggi_mode mode;
+
+	int depth, numcols;
+
+	ggi_color palette[256];
+
+	ggiGetMode(vis, &mode);
+
+	depth = GT_DEPTH(mode.graphtype);
+	numcols = 1 << depth;
+
+	if (depth < 3) {
+
+		palette[0] = black;
+		palette[1] = white;
+		palette[2] = blue;
+		palette[3] = yellow;
+
+	} else {
+		int i;
+
+		int rnum = (depth+1) / 3;
+		int gnum = (depth+2) / 3;
+		int bnum = (depth)   / 3;
+
+		int rmask = (1 << rnum) - 1;
+		int gmask = (1 << gnum) - 1;
+		int bmask = (1 << bnum) - 1;
+
+		for (i=0; i < numcols; i++) {
+
+			int j=i, r, g, b;
+			
+			b = j & bmask;  j >>= bnum;
+			g = j & gmask;  j >>= gnum;
+			r = j & rmask;
+
+			palette[i].r = r * 0xffff / rmask;
+			palette[i].g = g * 0xffff / gmask;
+			palette[i].b = b * 0xffff / bmask;
+		}
+        }
+
+        ggiSetPalette(vis, 0, numcols, palette);
+}
+
 int main(int argc, char *argv[])
 {
 	ggi_visual_t	vis;
 	ggi_mode	mode;
-	/* Table of foreground colors */
-	ggi_color	col[7] = { {0xffff, 0, 0},
-				   {0, 0xffff, 0},
-				   {0, 0, 0xffff},
-				   {0xffff, 0xffff, 0},
-				   {0, 0xffff, 0xffff},
-				   {0xffff, 0, 0xffff},
-				   {0xffff, 0xffff, 0xffff} };
-	int		frames = 4;
-	int		i, c;
+	int		i, j, cx, cy, c;
 	char		buf[80];
 
-	if(argc>1) {
-		if(!sscanf(argv[1], "%d", &frames))
-			fprintf(stderr, "Invalid argument.\n");
-	}
+	/* Set up the random number generator */
+	srandom(time(NULL));
 
 	/* Initialize libGGI */
 	if(ggiInit()) {
@@ -53,25 +99,29 @@ int main(int argc, char *argv[])
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
 	/* Set default mode, but with multiple buffering */
-	mode.frames = frames;
-	mode.visible.x = mode.visible.y = GGI_AUTO;
-	mode.virt.x = mode.virt.y = GGI_AUTO;
-	mode.graphtype = GT_AUTO;
-	mode.dpp.x = mode.dpp.y = GGI_AUTO;
-	
-	if(ggiSetMode(vis, &mode)) {
+	if (argc>1) {
+		ggiParseMode(argv[1], &mode);
+	} else {
+		ggiParseMode("", &mode);
+		mode.frames = 2;
+	}
+
+	if (ggiSetMode(vis, &mode)) {
 		fprintf(stderr, "Cannot set mode!\n");
 		ggiClose(vis);
 		ggiExit();
 		return EXIT_FAILURE;
 	}
+
+	ggiGetCharSize(vis, &cx, &cy);
 	
-	/* Frames may have been GGI_AUTO, and gets changed to 
-	   the real number of frames (usually 1 though) */
-	frames = mode.frames;
+	/* Setup palette */
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		setup_palette(vis);
+	}
 
 	/* Write something into each frame */
-	for (i = 0; i<frames; i++) {
+	for(i = 0; i < mode.frames; i++) {
 
 		if(ggiSetWriteFrame(vis, i)) {
 			fprintf(stderr, "Cannot set write frame!\n");
@@ -79,10 +129,30 @@ int main(int argc, char *argv[])
 			ggiExit();
 			return EXIT_FAILURE;
 		}
-		/* Use different colors for different frames */
-		ggiSetGCForeground(vis, ggiMapColor(vis, col + i%7));
-		sprintf(buf, "Hello World #%d!       Press 'q' to quit.", i);
-		ggiPuts(vis, 0, 0, buf);
+		
+		ggiSetGCForeground(vis, ggiMapColor(vis, &black));
+		ggiFillscreen(vis);
+
+		sprintf(buf, "Hello World #%d!", i);
+
+		for (j=0; j < mode.virt.y; j += cy) {
+
+			ggi_color col;
+
+			int x = random() % mode.virt.x;
+			int k = random() & 0xffff;
+
+			/* Use different colors for different frames */
+			col.r = (i&1) ? 0 : k;
+			col.g = (i&2) ? 0 : k;
+			col.b = (i&4) ? 0 : k;
+
+			ggiSetGCForeground(vis, ggiMapColor(vis, &col));
+			ggiSetGCBackground(vis, ggiMapColor(vis,
+				((i&7) == 7) ? &white : &black));
+
+			ggiPuts(vis, x, j, buf);
+		}
 	}	
 
 	/* Cycle through frames */
@@ -94,14 +164,15 @@ int main(int argc, char *argv[])
 			ggiExit();
 			return EXIT_FAILURE;
 		}
-		i++;
-		if (i == frames) i = 0;
 
 		/* Wait */
 		c = ggiGetc(vis);
 
-		/* Q key or escape is quit. */
-	} while (c != 'q' && c != 'Q' && c != 27 /* Escape */);
+		i = (i+1) % mode.frames;
+		fprintf(stderr, "%d (%d)\n", i, mode.frames);
+
+	} while (c != 'q' && c != 'Q' && c != 'x' && c != 'X' && 
+		 c != GGI_KV_Escape);
 	
 	ggiClose(vis);
 	ggiExit();
