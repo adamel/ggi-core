@@ -378,7 +378,7 @@ enum ggiGA_storage_share {
 enum ggiGA_resource_state {
 
 	/* Bits that are used to talk to Galloc */
-	GA_STATE_REQUEST_MASK =		0x00001300,
+	GA_STATE_REQUEST_MASK =		0x00003300,
 
 	/* Bits Galloc uses to talk back to caller. */
 	GA_STATE_RESPONSE_MASK =	0xFFFFFF00,
