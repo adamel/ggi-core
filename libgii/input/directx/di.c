@@ -5,6 +5,7 @@
 
    Copyright (C) 1999-2000 John Fortin		[fortinj@ibm.net]
    Copyright (C) 2000      Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 2004      Peter Ekberg		[peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -84,6 +85,10 @@ _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hWnd, HINSTANCE hInstance)
 	hr = IDirectInputDevice_SetProperty(priv->pMouse, DIPROP_BUFFERSIZE,
 					    &dipdw_m.diph);
 
+	if (FAILED(hr)) {
+		return hr;
+	}
+
 	return S_OK;
 }
 
@@ -106,70 +111,131 @@ _gii_dx_GetKBInput(gii_di_priv *priv, DWORD *dwElements, char *kb_buff)
 	DWORD i, hr;
 	DIDEVICEOBJECTDATA didod[GII_DX_BUFFER_SIZE];
 
-	if (NULL != priv->pKeyboard) {
-		hr = DIERR_INPUTLOST;
-
-		while (hr != DI_OK) {
-
-			*dwElements = GII_DX_BUFFER_SIZE;
-			hr = IDirectInputDevice_GetDeviceData(priv->pKeyboard,
-					sizeof(DIDEVICEOBJECTDATA),
-					didod, dwElements, 0);
-			if (hr != DI_OK) {
-				hr = IDirectInputDevice_Acquire(priv->pKeyboard);
-				hr = DIERR_INPUTLOST;
-				if (FAILED(hr)) {
-					*dwElements = 0;
-					return hr;
-				}
-			}
-		}
-
-		for (i = 0; i < *dwElements; i++) {
-			kb_buff[2 * i] = didod[i].dwOfs;
-			kb_buff[2 * i + 1]
-				= (didod[i].dwData & 0x80) ? 'D' : 'U';
-		}
-		kb_buff[2 * i] = 0;	/* Terminate the string */
-
+	if (NULL == priv->pKeyboard) {
+		*dwElements = 0;
+		return S_OK;
 	}
+
+	do {
+		short state;
+		*dwElements = GII_DX_BUFFER_SIZE;
+		hr = IDirectInputDevice_GetDeviceData(priv->pKeyboard,
+				sizeof(DIDEVICEOBJECTDATA),
+				didod, dwElements, 0);
+		if(hr == DI_OK)
+			break;
+
+		*dwElements = 0;
+
+		hr = IDirectInputDevice_Acquire(priv->pKeyboard);
+		if(FAILED(hr))
+			return hr;
+		if(hr != DI_OK)
+			/* was already acquired, don't retry */
+			return hr;
+
+		/* Keyboard was not acquired previously. */
+		priv->di_modifiers = 0;
+		priv->modifiers = 0;
+
+		state = GetKeyState(VK_CAPITAL);
+		if(state & 1)
+			priv->modifiers |= GII_MOD_CAPS;
+		if(state & 0x80)
+			/* Toggle the modifier so that the state will be
+			 * correct when the keypress is received that is
+			 * generated for keys pressed down at the time the
+			 * keyboard is acquired.
+			 */
+			priv->modifiers ^= GII_MOD_CAPS;
+
+		for(i=0; i<255; ++i) {
+			if(priv->symlabel[i][0] == GIIK_NIL)
+				/* Not recorded down, ignore */
+				continue;
+
+			/* fake key release */
+			kb_buff[2 * *dwElements] = i;
+			kb_buff[2 * (*dwElements)++ + 1] = 'U';
+		}
+		/* GetDeviceData returns strange stuff if
+		 * called immediately, return and wait for next
+		 * poll.
+		 */
+		return DI_OK;
+	} while (hr != DI_OK);
+
+	for (i = 0; i < *dwElements; i++) {
+		kb_buff[2 * i] = didod[i].dwOfs;
+		kb_buff[2 * i + 1]
+			= (didod[i].dwData & 0x80) ? 'D' : 'U';
+	}
+
 	return S_OK;
 }
 
 
 HRESULT
-_gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, char *ptr_buff)
+_gii_dx_GetPtrInput(gii_di_priv *priv, DWORD *dwElements, DWORD *ptr_buff)
 {
 	DWORD i, hr;
 	DIDEVICEOBJECTDATA didod[GII_DX_BUFFER_SIZE];
+	int start = 0;
+	DIMOUSESTATE dims;
 
-	if (NULL != priv->pMouse) {
-		hr = DIERR_INPUTLOST;
-
-		while (hr != DI_OK) {
-
-			*dwElements = GII_DX_BUFFER_SIZE;
-			hr = IDirectInputDevice_GetDeviceData(priv->pMouse,
-						sizeof(DIDEVICEOBJECTDATA),
-						didod, dwElements, 0);
-			if (hr != DI_OK) {
-				hr = IDirectInputDevice_Acquire(priv->pMouse);
-				if (FAILED(hr)) {
-					*dwElements = 0;
-					return hr;
-				}
-			}
-		}
-
-		for (i = 0; i < *dwElements; i++) {
-			ptr_buff[2 * i] = didod[i].dwOfs;
-			ptr_buff[2 * i + 1] = didod[i].dwData;
-		}
-		ptr_buff[2 * i] = 0;	/* Terminate the string */
-
+	if (NULL == priv->pMouse) {
+		*dwElements = 0;
+		return DI_OK;
 	}
+	
+	do {
+		*dwElements = GII_DX_BUFFER_SIZE;
+		hr = IDirectInputDevice_GetDeviceData(priv->pMouse,
+					sizeof(DIDEVICEOBJECTDATA),
+					didod, dwElements, 0);
+		if(SUCCEEDED(hr))
+			break;
 
-	return 0;
+		/* Failed, assume no elements returned */
+		*dwElements = 0;
+
+		hr = IDirectInputDevice_Acquire(priv->pMouse);
+		if(FAILED(hr))
+			return hr;
+		if(hr != DI_OK)
+			/* was already acquired, don't retry */
+			return hr;
+	} while(hr != DI_OK);
+
+	for (i = 0; i < *dwElements; i++) {
+		int btn;
+		ptr_buff[2 * (start + i)] = didod[i].dwOfs;
+		ptr_buff[2 * (start + i) + 1] = didod[i].dwData;
+		if(didod[i].dwOfs <
+		   ((char *)dims.rgbButtons - (char *)&dims))
+			continue;
+	   	/* button, handle double events */
+		btn = didod[i].dwOfs-((char *)dims.rgbButtons-(char *)&dims);
+		if(priv->ptrbtn[btn] == didod[i].dwData) {
+			if(didod[i].dwData) {
+				/* btn down *again*, fake up first */
+				ptr_buff[2*(start+i)+1] = 0;
+				ptr_buff[2*(++start+i)] = didod[i].dwOfs;
+				ptr_buff[2*(start+i)+1] = didod[i].dwData;
+			}
+			else
+				/* btn up *again*, ignore */
+				--start;
+			/*fprintf(stderr, "double-");*/
+		}
+		priv->ptrbtn[btn] = didod[i].dwData;
+		/*fprintf(stderr, "btn %d=%d\n",
+			btn, didod[i].dwData);
+		fflush(stderr);*/
+	}
+	*dwElements += start;
+
+	return hr;
 }
 
 

@@ -5,6 +5,7 @@
 
    Copyright (C) 1999-2000 John Fortin		[fortinj@ibm.net]
    Copyright (C) 2000      Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 2004      Peter Ekberg		[peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,9 +31,19 @@
 #include <ggi/internal/gii_target.h>
 
 #include <dxinput.h>
+#include <ctype.h>
 
 #include "dxinputkb.h"
 
+#define GII_DI_LSHIFT (1<<0)
+#define GII_DI_RSHIFT (1<<1)
+#define GII_DI_LCTRL  (1<<2)
+#define GII_DI_RCTRL  (1<<3)
+#define GII_DI_LALT   (1<<4)
+#define GII_DI_RALT   (1<<5)
+#define GII_DI_SHIFT (GII_DI_LSHIFT | GII_DI_RSHIFT)
+#define GII_DI_CTRL  (GII_DI_LCTRL  | GII_DI_RCTRL)
+#define GII_DI_ALT   (GII_DI_LALT   | GII_DI_RALT)
 
 typedef struct digii
 {
@@ -41,109 +52,313 @@ typedef struct digii
 } DIGII, *lpDIGII;		/* End structure */
 
 
-static gii_event_mask
-GII_send_key(gii_input *inp, uint32 sym, uint8 press)
+/* Caps lock does not seem to work. Why the h*ll not? */
+
+static void
+set_key_state(BYTE *keystate, uint32 modifiers)
 {
+	keystate[VK_SHIFT]   = (modifiers & GII_MOD_SHIFT) ? 0x80 : 0;
+	keystate[VK_CONTROL] = (modifiers & GII_MOD_CTRL)  ? 0x80 : 0;
+	keystate[VK_MENU]    = (modifiers & GII_MOD_ALT)   ? 0x80 : 0;
+	keystate[VK_CAPITAL] = (modifiers & GII_MOD_CAPS)  ? 0x81 : 0;
+}
+
+/* Eliminate UTF-16 surrogate pairs. */
+
+static int
+utf16_to_utf32(WCHAR *utf16, int count16, uint32 *utf32)
+{
+	int count32 = 0;
+
+	if(count16 <= 0)
+		return count16;
+
+	while(count16 > 0) {
+		if((*utf16 & 0xf800) != 0xd800)
+			*utf32++ = *utf16++;
+		else if((*utf16 & 0xfc00) == 0xd800) {
+			/* high surrogate */
+			*utf32 = (*utf16++ & 0x3ff) << 10;
+			if(--count16 < 1)
+				/* no low surrogate */
+				return 0;
+			if((*utf16 & 0xfc00) != 0xdc00)
+				/* not a low surrogate */
+				return 0;
+			*utf32++ |= *utf16++ & 0x3ff;
+		}
+		else /* if((*utf16 & 0xfc00) == 0xdc00) */
+			/* unexpected low surrogate */
+			return 0;
+
+		--count16;
+		++count32;
+	}
+
+	return count32;
+}
+
+static gii_event_mask
+send_synthetic_key(gii_input *inp, uint32 sym)
+{
+	gii_di_priv *priv = inp->priv;
 	gii_event ev;
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
+	ev.any.size      = sizeof(gii_key_event);
+	ev.any.origin    = inp->origin;
+	ev.key.modifiers = priv->modifiers;
+	ev.key.button    = GII_BUTTON_NIL;
+	ev.key.type      = evKeyPress;
+	ev.key.sym       = sym;
+	ev.key.label     = GIIK_VOID;
+	_giiEvQueueAdd(inp, &ev);
 
-	if (press) {
-		ev.any.size = sizeof(gii_key_event);
-		ev.any.type = evKeyPress;
-		ev.any.origin = inp->origin;
-		ev.key.modifiers = DI_PRIV(inp)->modifiers;
-		ev.key.sym = dx_kb[sym];
-		ev.key.label = dx_kb[sym];
-		ev.key.button = sym;
-		_giiEvQueueAdd(inp, &ev);
+	_giiEventBlank(&ev, sizeof(gii_key_event));
+	ev.any.size      = sizeof(gii_key_event);
+	ev.any.origin    = inp->origin;
+	ev.key.modifiers = priv->modifiers;
+	ev.key.button    = GII_BUTTON_NIL;
+	ev.key.type      = evKeyRelease;
+	ev.key.sym       = sym;
+	ev.key.label     = GIIK_VOID;
+	_giiEvQueueAdd(inp, &ev);
 
-		return emKeyPress;
-	} else {
-		ev.any.size = sizeof(gii_key_event);
-		ev.any.type = evKeyRelease;
-		ev.any.origin = inp->origin;
-		ev.key.modifiers = DI_PRIV(inp)->modifiers;
-		ev.key.sym = dx_kb[sym];
-		ev.key.label = dx_kb[sym];
-		ev.key.button = sym;
-		_giiEvQueueAdd(inp, &ev);
+	return emKeyPress | emKeyRelease;
+}
 
-		return emKeyRelease;
+/* A mess since ToUnicode keeps state with regard to dead keys,
+ * and is also used by the windows message translation code.
+ */
+
+/* Define MYWAY to get dead keys with unmodified not dead variant
+ * in label and dead key in sym, instead of unmodified dead variant
+ * in label and GIIK_VOID in sym.
+ */
+/*#define MYWAY*/
+
+static gii_event_mask
+map_key(gii_input *inp, uint32 scan, uint32 *sym, uint32 *label)
+{
+	gii_di_priv *priv = inp->priv;
+	UINT vk;
+	static BYTE keystate[256];
+	WCHAR utf16[6];
+	uint32 utf32[2];
+	int res;
+	gii_event_mask ret = 0;
+
+	set_key_state(keystate, priv->modifiers);
+
+	vk = MapVirtualKey(scan, 1);
+	res = ToUnicode(vk, scan, keystate, utf16, 5, 0);
+	res = utf16_to_utf32(utf16, res, utf32);
+	switch(res) {
+	case 0: /* fall back to hard coded values... */
+		/*printf("no unicode translation\n");fflush(stdout);*/
+		*sym = dx_kb[scan];
+		*label = dx_kb[scan];
+		break;
+	case -1: /* We're not in sync. Sync up. */
+		res = ToUnicode(vk, scan, keystate, utf16, 5, 0);
+		res = utf16_to_utf32(utf16, res, utf32);
+		/*if(res <= 0) {
+			if(res == 0)
+				printf("What? Suddenly no translation\n");
+			else
+				printf("What? Dead followed by dead...\n");
+			fflush(stdout);
+		}*/
+		/* Should be in sync now. */
+		/* Fall through... */
+	default: /* We're in sync. Good. */
+		if(priv->dead) {
+			/* former key was dead. Don't trust initial call. */
+			/* Replay the dead key. */
+			set_key_state(keystate, priv->dead_mod);
+			res = ToUnicode(priv->dead_vk, priv->dead_scan,
+					keystate, utf16, 5, 0);
+			res = utf16_to_utf32(utf16, res, utf32);
+			/*if(res != -1) {
+				printf("not dead, racy as hell.\n");
+				fflush(stdout);
+			}*/
+
+			/* And restore the keystate for this key. */
+			set_key_state(keystate, priv->modifiers);
+		}
+		/* We're in sync, and any former dead key is replayed */
+		priv->dead = 0;
+		res = ToUnicode(vk, scan, keystate, utf16, 5, 0);
+		res = utf16_to_utf32(utf16, res, utf32);
+		switch(res) {
+		case -1: /* Dead */
+			priv->dead = 1;
+			priv->dead_vk = vk;
+			priv->dead_scan = scan;
+			priv->dead_mod = priv->modifiers;
+			*sym = GIIK_VOID;
+			break;
+		case 0: /* Aiee, suddely no translation */
+			/*printf("What? Suddely no translation.\n");
+			fflush(stdout);*/
+			*sym = GIIK_VOID;
+			break;
+		case 2:
+			ret |= send_synthetic_key(inp, utf32[0]);
+			/* fall through */
+		case 1:
+			*sym = utf32[res - 1];
+			break;
+		}
+		/* again to get unshifted variant / no dead key variant. */
+		set_key_state(keystate, 0);
+		res = ToUnicode(vk, scan, keystate, utf16, 5, 0);
+		res = utf16_to_utf32(utf16, res, utf32);
+		if(res == -1) {
+			/* dead, do it once more... */
+			res = ToUnicode(vk, scan, keystate, utf16, 5, 0);
+			res = utf16_to_utf32(utf16, res, utf32);
+		}
+		if(res <= 0) {
+			/*if(res == 0)
+				printf("What? Suddenly no translation...\n");
+			else
+				printf("What? Dead followed by dead.\n");
+			fflush(stdout);*/
+			*label = GIIK_VOID;
+			break;
+		}
+		*label = towupper(utf32[res - 1]);
+
+		if(priv->dead) {
+#ifdef MYWAY
+			*sym = utf32[0];
+			switch(*sym)
+#else
+//			*label = utf32[res - 1];
+			switch(*label)
+#endif
+			{
+			case GIIUC_Acute:
+			case GIIUC_Cedilla:
+			case GIIUC_Circumflex:
+			case GIIUC_Diaeresis:
+			case GIIUC_Grave:
+			case GIIUC_Tilde:
+			case GIIUC_Macron:
+#ifdef MYWAY
+				*sym = GII_KEY(GII_KT_DEAD, GII_KVAL(*sym));
+#else
+				*label = GII_KEY(GII_KT_DEAD, GII_KVAL(*label));
+				*sym = GIIK_VOID;
+#endif
+				break;
+			}
+		}
+		break;
 	}
+
+	/* Don't care whether modifier syms are left or right */
+	if(GII_KTYP(*sym) == GII_KT_MOD)
+		*sym &= ~GII_KM_RIGHT;
+
+	/* Fix caps lock modifier */
+	if(!(priv->modifiers & GII_MOD_CAPS)
+	   ^ !(priv->modifiers & GII_MOD_SHIFT))
+		*sym = towupper(*sym);
+
+	return ret;
+}
+
+static gii_event_mask
+GII_send_key(gii_input *inp, uint32 scan, uint8 press)
+{
+	gii_di_priv *priv = inp->priv;
+	gii_event ev;
+	gii_event_mask ret = 0;
+
+	_giiEventBlank(&ev, sizeof(gii_key_event));
+
+	ev.any.size = sizeof(gii_key_event);
+	ev.any.origin = inp->origin;
+	ev.key.modifiers = priv->modifiers;
+	ev.key.button = scan;
+	if (press) {
+		ev.any.type = evKeyPress;
+		/* Store sym & label for release event */
+		ret |= map_key(inp, scan, &ev.key.sym, &ev.key.label);
+		priv->symlabel[scan][0] = ev.key.sym;
+		priv->symlabel[scan][1] = ev.key.label;
+
+		if(ev.key.label == GIIK_CapsLock)
+			priv->modifiers ^= GII_MOD_CAPS;
+		ret |= emKeyPress;
+	} else {
+		ev.any.type = evKeyRelease;
+		if(priv->symlabel[scan][0] != GIIK_NIL) {
+			/* Retreive stored sym & label */
+			ev.key.sym   = priv->symlabel[scan][0];
+			ev.key.label = priv->symlabel[scan][1];
+			priv->symlabel[scan][0] = GIIK_NIL;
+			priv->symlabel[scan][1] = GIIK_NIL;
+			ret |= emKeyRelease;
+		}
+		/* else, Eeek, double release */
+	}
+
+	if(ret)
+		_giiEvQueueAdd(inp, &ev);
+
+	return ret;
 }
 
 
 static gii_event_mask
-GII_send_ptr(gii_input * inp, uint32 type, LPPOINT CurPos, uint32 data)
+GII_send_ptr(gii_input *inp, int relative,
+	     uint32 type,  uint32 data,
+	     uint32 type2, uint32 data2)
 {
 	gii_event ev;
-
-	_giiEventBlank(&ev, sizeof(gii_key_event));
 
 	switch (type) {
 	case DIMOFS_X:		/* Mouse X movement */
 	case DIMOFS_Y:		/* Mouse Y Movement */
-		{
-			ev.any.size = sizeof(gii_pmove_event);
-			ev.any.type = evPtrAbsolute;
-			ev.any.origin = inp->origin;
-			ev.pmove.x = CurPos->x;
-			ev.pmove.y = CurPos->y;
-			_giiEvQueueAdd(inp, &ev);
-			return emPtrAbsolute;
-		}
-	case DIMOFS_BUTTON0:
-		{		/* Key Release */
-			ev.any.size = sizeof(gii_pmove_event);
-			ev.any.type = evPtrAbsolute;
-			ev.any.origin = inp->origin;
-			ev.pmove.x = CurPos->x;
-			ev.pmove.y = CurPos->y;
-			_giiEvQueueAdd(inp, &ev);
+	case DIMOFS_Z:		/* Mouse Z Movement (wheel?) */
+		_giiEventBlank(&ev, sizeof(gii_pmove_event));
+		ev.any.size = sizeof(gii_pmove_event);
+		ev.any.type = relative ? evPtrRelative : evPtrAbsolute;
+		ev.any.origin = inp->origin;
+		if(type == DIMOFS_X)
+			ev.pmove.x = data;
+		else if(type == DIMOFS_Y)
+			ev.pmove.y = data;
+		else
+			ev.pmove.wheel = data;
+		if((type == DIMOFS_X) && (type2 == DIMOFS_Y))
+			ev.pmove.y = data2;
+		_giiEvQueueAdd(inp, &ev);
+		return relative ? emPtrRelative : emPtrAbsolute;
 
-			ev.any.size = sizeof(gii_pbutton_event);
-			if (data) {
-				ev.any.type = evPtrButtonPress;
-			} else {
-				ev.any.type = evPtrButtonRelease;
-			}	/* End if */
-			ev.any.origin = inp->origin;
-			ev.pbutton.button = GII_PBUTTON_LEFT;
-			_giiEvQueueAdd(inp, &ev);
-			if (data) {
-				return emPtrButtonPress | emPtrAbsolute;
-			} else {
-				return emPtrButtonRelease | emPtrAbsolute;
-			}	/* End if */
-		}
-
+	case DIMOFS_BUTTON0:	/* Key Press/Release */
 	case DIMOFS_BUTTON1:
-		{		/* Key Release */
-			ev.any.size = sizeof(gii_pmove_event);
-			ev.any.type = evPtrAbsolute;
-			ev.any.origin = inp->origin;
-			ev.pmove.x = CurPos->x;
-			ev.pmove.y = CurPos->y;
-			_giiEvQueueAdd(inp, &ev);
-
-			ev.any.size = sizeof(gii_pbutton_event);
-			if (data) {
-				ev.any.type = evPtrButtonPress;
-			} else {
-				ev.any.type = evPtrButtonRelease;
-			}	/* End if */
-			ev.any.origin = inp->origin;
-			ev.pbutton.button = GII_PBUTTON_RIGHT;
-			_giiEvQueueAdd(inp, &ev);
-			if (data) {
-				return emPtrButtonPress | emPtrAbsolute;
-			} else {
-				return emPtrButtonRelease | emPtrAbsolute;
-			}	/* End if */
-		}
-
+	case DIMOFS_BUTTON2:
+	case DIMOFS_BUTTON3:
+#ifdef DIMOFS_BUTTON4
+	case DIMOFS_BUTTON4:
+	case DIMOFS_BUTTON5:
+	case DIMOFS_BUTTON6:
+	case DIMOFS_BUTTON7:
+#endif /* DIMOFS_BUTTON4 */
+		_giiEventBlank(&ev, sizeof(gii_pbutton_event));
+		ev.any.size = sizeof(gii_pbutton_event);
+		ev.any.type = data ? evPtrButtonPress : evPtrButtonRelease;
+		ev.any.origin = inp->origin;
+		ev.pbutton.button = GII_PBUTTON_(1 + type - DIMOFS_BUTTON0);
+		_giiEvQueueAdd(inp, &ev);
+		return data ? emPtrButtonPress : emPtrButtonRelease;
 	}			/* End switch */
+
 	return 0;		/* Should never get here */
 }
 
@@ -158,72 +373,137 @@ GII_di_poll(gii_input *inp, void *arg)
 	RECT WinSize;
 	uint32 i;
 	uint8 KB_Buffer[2 * GII_DX_BUFFER_SIZE];
-	sint8 Ptr_Buffer[2 * GII_DX_BUFFER_SIZE];
+	DWORD Ptr_Buffer[2 * GII_DX_BUFFER_SIZE];
 	gii_event_mask return_mask = 0;
 
 	_gii_dx_GetKBInput(priv, &KB_Elements, (char *) KB_Buffer);
 	for (i = 0; i < KB_Elements; i++) {
-		if ((dx_kb[KB_Buffer[2 * i]] == GIIK_ShiftR) ||
-		    (dx_kb[KB_Buffer[2 * i]] == GIIK_ShiftL)) {
-			if (KB_Buffer[2 * i + 1] == 'D') {
-				priv->modifiers |= GII_MOD_SHIFT;
-				return_mask |= GII_send_key(inp,
-							KB_Buffer[2 * i], 1);
-			} else {
-				priv->modifiers &= 0xE;
-				return_mask |= GII_send_key(inp,
-							KB_Buffer[2 * i], 0);
-			}
-		} else if (dx_kb[KB_Buffer[2 * i]] == GIIK_CtrlR ||
-			   dx_kb[KB_Buffer[2 * i]] == GIIK_CtrlL) {
-			if (KB_Buffer[2 * i + 1] == 'D') {
-				priv->modifiers |= GII_MOD_CTRL;
-				return_mask |= GII_send_key(inp,
-							KB_Buffer[2 * i], 1);
-			} else {
-				priv->modifiers &= 0xD;
-				return_mask |= GII_send_key(inp,
-							KB_Buffer[2 * i], 0);
-			}
-		} else if (dx_kb[KB_Buffer[2 * i]] == GIIK_AltR ||
-			   dx_kb[KB_Buffer[2 * i]] == GIIK_AltL) {
-			if (KB_Buffer[2 * i + 1] == 'D') {
-				priv->modifiers |= GII_MOD_ALT;
-				return_mask |= GII_send_key(inp,
-							KB_Buffer[2 * i], 1);
-			} else {
-				priv->modifiers &= 0xB;
-				return_mask |= GII_send_key(inp,
-							KB_Buffer[2 * i], 0);
-			}
-		} else if (KB_Buffer[2 * i + 1] == 'D') {
+		if (KB_Buffer[2 * i + 1] == 'D') {
 			GIIDPRINT("gii_send_key: poll(%p);\n", inp);
 			return_mask |= GII_send_key(inp, KB_Buffer[2 * i], 1);
+			
+			switch (dx_kb[KB_Buffer[2 * i]]) {
+			case GIIK_ShiftR: priv->di_modifiers |= GII_DI_RSHIFT;
+				break;
+			case GIIK_ShiftL: priv->di_modifiers |= GII_DI_LSHIFT;
+				break;
+			case GIIK_CtrlR:  priv->di_modifiers |= GII_DI_RCTRL;
+				break;
+			case GIIK_CtrlL:  priv->di_modifiers |= GII_DI_LCTRL;
+				break;
+			case GIIK_AltR:   priv->di_modifiers |= GII_DI_RALT;
+				break;
+			case GIIK_AltL:   priv->di_modifiers |= GII_DI_LALT;
+				break;
+			}
 		} else {
 			return_mask |= GII_send_key(inp, KB_Buffer[2 * i], 0);
+
+			switch (dx_kb[KB_Buffer[2 * i]]) {
+			case GIIK_ShiftR: priv->di_modifiers &= ~GII_DI_RSHIFT;
+				break;
+			case GIIK_ShiftL: priv->di_modifiers &= ~GII_DI_LSHIFT;
+				break;
+			case GIIK_CtrlR:  priv->di_modifiers &= ~GII_DI_RCTRL;
+				break;
+			case GIIK_CtrlL:  priv->di_modifiers &= ~GII_DI_LCTRL;
+				break;
+			case GIIK_AltR:   priv->di_modifiers &= ~GII_DI_RALT;
+				break;
+			case GIIK_AltL:   priv->di_modifiers &= ~GII_DI_LALT;
+				break;
+			}
 		}
+
+		if(priv->di_modifiers & GII_DI_SHIFT)
+			priv->modifiers |= GII_MOD_SHIFT;
+		else
+			priv->modifiers &= ~GII_MOD_SHIFT;
+		if(priv->di_modifiers & GII_DI_CTRL)
+			priv->modifiers |= GII_MOD_CTRL;
+		else
+			priv->modifiers &= ~GII_MOD_CTRL;
+		if(priv->di_modifiers & GII_DI_ALT)
+			priv->modifiers |= GII_MOD_ALT;
+		else
+			priv->modifiers &= ~GII_MOD_ALT;
 	}
 
-	_gii_dx_GetPtrInput(priv, &Ptr_Elements, (char *) Ptr_Buffer);
+	_gii_dx_GetPtrInput(priv, &Ptr_Elements, Ptr_Buffer);
+	if(Ptr_Elements && (inp->curreventmask & emPtrAbsolute)) {
+		GetCursorPos(&CurPos);
+		ScreenToClient(priv->hWnd, &CurPos);
+		GetClientRect(priv->hWnd, &WinSize);
+		if (CurPos.x < 0)
+			CurPos.x = 0;
+		if (CurPos.y < 0)
+			CurPos.y = 0;
+		if (CurPos.x >= WinSize.right)
+			CurPos.x = WinSize.right - 1;
+		if (CurPos.y >= WinSize.bottom)
+			CurPos.y = WinSize.bottom - 1;
+	}
 	for (i = 0; i < Ptr_Elements; i++) {
 		switch (Ptr_Buffer[2 * i]) {
 		case DIMOFS_X:
 		case DIMOFS_Y:
+			if(inp->curreventmask & emPtrAbsolute) {
+				/* abs; must send both x and y */
+				return_mask |= GII_send_ptr(inp, 0,
+					DIMOFS_X, CurPos.x,
+					DIMOFS_Y, CurPos.y);
+				if((i+1 < Ptr_Elements)
+				   && (Ptr_Buffer[2*i  ] == DIMOFS_X)
+				   && (Ptr_Buffer[2*i+2] == DIMOFS_Y))
+				   	/* already sent y, silence the
+				   	 * double notification
+				   	 */
+					++i;
+			}
+
+			if(!(inp->curreventmask & emPtrRelative))
+				break;
+			if((i+1 < Ptr_Elements)
+			   && (Ptr_Buffer[2*i] == DIMOFS_X)
+			   && (Ptr_Buffer[2*i+2] == DIMOFS_Y)) {
+			   	/* consolidate dx and dy */
+				return_mask |= GII_send_ptr(inp, 1,
+					DIMOFS_X, Ptr_Buffer[2*i+1],
+					DIMOFS_Y, Ptr_Buffer[2*i+3]);
+				++i;
+			}
+			else
+				return_mask |= GII_send_ptr(inp, 1,
+					Ptr_Buffer[2*i], Ptr_Buffer[2*i+1],
+					DIMOFS_X, 0);
+			break;
+		case DIMOFS_Z:
+			if(inp->curreventmask & emPtrRelative) {
+				return_mask |= GII_send_ptr(inp, 1,
+					DIMOFS_Z, Ptr_Buffer[2*i+1],
+					DIMOFS_X, 0);
+			}
+			break;
 		case DIMOFS_BUTTON0:
 		case DIMOFS_BUTTON1:
-			GetCursorPos(&CurPos);
-			ScreenToClient(priv->hWnd, &CurPos);
-			GetClientRect(priv->hWnd, &WinSize);
-			if (CurPos.x < 0)
-				CurPos.x = 0;
-			if (CurPos.y < 0)
-				CurPos.y = 0;
-			if (CurPos.x > WinSize.right)
-				CurPos.x = WinSize.right;
-			if (CurPos.y > WinSize.bottom)
-				CurPos.y = WinSize.bottom;
-			return_mask |= GII_send_ptr(inp, Ptr_Buffer[2 * i],
-					&CurPos, Ptr_Buffer[2 * i + 1] & 0x80);
+		case DIMOFS_BUTTON2:
+		case DIMOFS_BUTTON3:
+#ifdef DIMOFS_BUTTON4
+		case DIMOFS_BUTTON4:
+		case DIMOFS_BUTTON5:
+		case DIMOFS_BUTTON6:
+		case DIMOFS_BUTTON7:
+#endif /* DIMOFS_BUTTON4 */
+			if(Ptr_Buffer[2 * i + 1] & 0x80) {
+				if(!(inp->curreventmask & emPtrButtonPress))
+					break;
+			}
+			else
+				if(!(inp->curreventmask & emPtrButtonRelease))
+					break;
+			return_mask |= GII_send_ptr(inp, 0, Ptr_Buffer[2 * i],
+					Ptr_Buffer[2 * i + 1] & 0x80,
+					DIMOFS_Z, 0);
 			break;
 		}
 	}
@@ -297,12 +577,13 @@ GIIsendevent(gii_input * inp, gii_event * ev)
 }
 
 
-EXPORTFUNC int
+int
 GIIdlinit(gii_input * inp, const char *args, void *argptr)
 {
 	gii_di_priv *priv;
 	lpDIGII digii = (lpDIGII) argptr;
 	int ret;
+	int i;
 
 	GIIDPRINT_LIBS("DXINPUT HWND=%ld hInstance=%ld\n",
 		       (long)digii->hWnd, (long)digii->hInstance);
@@ -322,6 +603,11 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	priv->pKeyboard = NULL;
 	priv->pMouse = NULL;
 	priv->modifiers = 0;
+	priv->di_modifiers = 0;
+	for(i = 0; i < 256; ++i) {
+		priv->symlabel[i][0] = GIIK_NIL;
+		priv->symlabel[i][1] = GIIK_NIL;
+	}
 
 	ret = _gii_dx_InitDirectInput(priv, digii->hWnd, digii->hInstance);
 	if (ret != 0) {
@@ -339,12 +625,12 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	inp->GIIclose = GII_di_close;
 
 	inp->targetcan = emKeyPress | emKeyRelease |
-	    emPtrRelative | emPtrButtonPress |
-	    emPtrButtonRelease;
+	    emPointer;
 
+	/* Don't say both emPtrRelative and emPtrAbsolute... */
 	inp->curreventmask = emKeyPress | emKeyRelease |
-	    emPtrRelative | emPtrButtonPress |
-	    emPtrButtonRelease;
+	    emPtrRelative |
+	    emPtrButtonPress | emPtrButtonRelease;
 
 	inp->flags = GII_FLAGS_HASPOLLED;
 	inp->maxfd = 0;

@@ -4,6 +4,7 @@
    DirectX inputlib keyboard mapping
 
    Copyright (C) 1999-2000 John Fortin		[fortinj@ibm.net]
+   Copyright (C) 2004      Peter Ekberg		[peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -95,9 +96,9 @@ initkb(void)
 	dx_kb[DIK_RCONTROL] = (uint16) GIIK_CtrlR;
 	dx_kb[DIK_LMENU] = (uint16) GIIK_AltL;
 	dx_kb[DIK_RMENU] = (uint16) GIIK_AltR;
-	dx_kb[DIK_CAPITAL] = (uint16) GIIK_Caps;
-	dx_kb[DIK_NUMLOCK] = (uint16) GIIK_Num;
-	dx_kb[DIK_SCROLL] = (uint16) GIIK_Scroll;
+	dx_kb[DIK_CAPITAL] = (uint16) GIIK_CapsLock;
+	dx_kb[DIK_NUMLOCK] = (uint16) GIIK_NumLock;
+	dx_kb[DIK_SCROLL] = (uint16) GIIK_ScrollLock;
 	dx_kb[DIK_SUBTRACT] = (uint16) GIIK_PMinus;
 	dx_kb[DIK_ADD] = (uint16) GIIK_PPlus;
 	dx_kb[DIK_MULTIPLY] = (uint16) GIIK_PAsterisk;

@@ -5,6 +5,7 @@
 
    Copyright (C) 1999-2000 John Fortin		[fortinj@ibm.net]
    Copyright (C) 2000      Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 2004      Peter Ekberg		[peda@lysator.liu.se]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -46,6 +47,13 @@ typedef struct {
 	IDirectInputDevice	*pKeyboard;
 	IDirectInputDevice	*pMouse;
 	uint32			modifiers;
+	uint32			di_modifiers;
+	uint32			symlabel[256][2];
+	BYTE			ptrbtn[4];
+	int			dead;
+	UINT			dead_vk;
+	uint32			dead_scan;
+	uint32			dead_mod;
 } gii_di_priv;
 
 
@@ -54,9 +62,9 @@ HRESULT _gii_dx_InitDirectInput(gii_di_priv *priv, HWND hDlg,
 HRESULT _gii_dx_SetAcquire(gii_di_priv *priv);
 HRESULT _gii_dx_FreeDirectInput(gii_di_priv *priv);
 HRESULT _gii_dx_GetKBInput(gii_di_priv *priv, DWORD * dwElements,
-			   char *kb_buffer);
+			   char *kb_buff);
 HRESULT _gii_dx_GetPtrInput(gii_di_priv *priv, DWORD * dwElements,
-			    char *kb_buffer);
+			    DWORD *ptr_buff);
 HRESULT _gii_dx_DDMessageBox(HWND hWnd, LPCTSTR text, LPCTSTR caption);
 
 #define DI_PRIV(inp)  ((gii_di_priv *)(inp)->priv)
