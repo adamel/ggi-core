@@ -80,14 +80,14 @@ typedef struct directx_priv
 	CRITICAL_SECTION redrawcs;
 	int redraw;
 
-        HANDLE hWnd, hParent;
-        HANDLE hInstance;
-        ATOM wndclass;
-        long pitch;
-        long maxX;
-        long maxY;
-        DWORD ColorDepth;
-        char BPP;
+	HANDLE hWnd, hParent;
+	HANDLE hInstance;
+	ATOM wndclass;
+	long pitch;
+	long maxX;
+	long maxY;
+	DWORD ColorDepth;
+	char BPP;
 
 	/* resizing info */
 	CRITICAL_SECTION sizingcs;
