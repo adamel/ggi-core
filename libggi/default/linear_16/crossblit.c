@@ -377,6 +377,7 @@ if (stmp <= 15) {						\
 		  SETMASK(bshift);
 		  break;
 		default:
+		  break;
 		}
 
 #undef SETMASK
@@ -869,6 +870,7 @@ int GGI_lin16_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		else goto fallback;
 		return 0;
 	default:
+		break;
 	}
 	
  fallback:
