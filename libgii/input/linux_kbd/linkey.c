@@ -28,7 +28,8 @@
 #include "linkey.h"
 #include <ctype.h>
 
-static uint32 basic_trans(int sym, int islabel, uint32 *modifiers)
+static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
+			  uint32 label)
 {
 	int typ = KTYP(sym);
 	int val = KVAL(sym);
@@ -43,24 +44,114 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers)
 				 */
 				return 0x08;  /* ^H */
 			}
+			if (islabel || (*modifiers & GII_MOD_CAPS)) {
+				if ((val >= 'a' && val <= 'z') ||
+				    (val >= GIIUC_agrave &&
+				     val <= GIIUC_ydiaeresis &&
+				     val !=  GIIUC_Division)) {
+					return (val - 0x20);
+				}
+			}
 			return val;
 
 		case KT_FN:
 			if (val < 20) {
 				return GII_KEY(GII_KT_FN, val+1);
 			} else if (val >= 30) {
+#ifdef K_UNDO
+				if (val == K_UNDO) return GIIK_Undo;
+#endif
 				return GII_KEY(GII_KT_FN, val-9);
 			}
 			break;
 
-		case KT_CONS:
-			printf("KT_CONS detected: 0x%x\n", val);
-			return GIIK_VOID;
 		case KT_META:
 			*modifiers = *modifiers | GII_MOD_META;
 			return val;
-		case KT_SPEC:
 		case KT_PAD:
+			if (val <= 9) {
+				if (islabel) {
+					return GII_KEY(GII_KT_PAD, '0' + val);
+				} else if ((*modifiers & GII_MOD_NUM)) {
+					return '0' + val;
+				}
+				switch (val) {
+				case 0:
+					return GIIK_Insert;
+				case 1:
+					return GIIK_End;
+				case 2:
+					return GIIK_Down;
+				case 3:
+					return GIIK_PageDown;
+				case 4:
+					return GIIK_Left;
+				case 5:
+					/* X does this, so why not...*/
+					return GIIK_Begin;
+				case 6:
+					return GIIK_Right;
+				case 7:
+					return GIIK_Home;
+				case 8:
+					return GIIK_Up;
+				case 9:
+					return GIIK_PageUp;
+				}
+			}
+			switch (sym) {
+			case K_PPLUS:
+				if (islabel)	return GIIK_PPlus;
+				else 		return GIIUC_Plus;
+			case K_PMINUS:
+				if (islabel)	return GIIK_PMinus;
+				else 		return GIIUC_Minus;
+			case K_PSTAR:
+				if (islabel)	return GIIK_PAsterisk;
+				else 		return GIIUC_Asterisk;
+			case K_PSLASH:
+				if (islabel)	return GIIK_PSlash;
+				else 		return GIIUC_Slash;
+			case K_PENTER:
+				if (islabel)	return GIIK_PEnter;
+				else 		return GIIUC_Return;
+			/* Label won't work on keyboards which has both, but
+			   it's the best we can do. */
+			case K_PCOMMA:
+				if (islabel)	return GIIK_PDecimal;
+				else if ((*modifiers & GII_MOD_NUM)) {
+					return GIIUC_Comma;
+				} else {
+					return GIIUC_Delete;
+				}
+			case K_PDOT:
+				if (islabel)	return GIIK_PDecimal;
+				else if ((*modifiers & GII_MOD_NUM)) {
+					return GIIUC_Period;
+				} else {
+					return GIIUC_Delete;
+				}
+			case K_PPLUSMINUS:
+				if (islabel)	return GIIK_PPlusMinus;
+				else 		return GIIUC_PlusMinus;
+#ifdef K_PPARENL
+			case K_PPARENL:
+				if (islabel)	return GIIK_PParenLeft;
+				else 		return GIIUC_ParenLeft;
+			case K_PPARENR:
+				if (islabel)	return GIIK_PParenRight;
+				else 		return GIIUC_ParenRight;
+#endif
+			default:
+				/* Unhandled PAD key */
+				return GIIK_VOID;
+			}
+			break;
+
+		case KT_CONS:
+			return GIIK_VOID;
+
+		case KT_SPEC:
 		case KT_CUR:
 			break;
 
@@ -81,10 +172,6 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers)
 		case K_HELP:		return GIIK_Help;
 		case K_DO:		return GIIK_Do;
 		case K_PAUSE:		return GIIK_Pause;
-#ifdef K_UNDO
-		case K_UNDO:		return GIIK_Undo;
-#endif
-
 		case K_ENTER:		return GIIK_Enter;
 #ifdef GIIK_ShowRegs
 		case K_SH_REGS:		return GIIK_ShowRegs;
@@ -104,41 +191,22 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers)
 		case K_COMPOSE:		return GIIK_Compose;
 		case K_SAK:		return GIIK_SAK;
 #ifdef K_CAPSSHIFT
-		case K_CAPSSHIFT:	return GIIK_CapsLock;
+		case K_CAPSSHIFT: 	return GIIK_CapsLock;
 #endif
 
-		case K_SCROLLFORW:	return GIIK_ScrollForw;
-		case K_SCROLLBACK:	return GIIK_ScrollBack;
-		case K_BARENUMLOCK:	return GIIK_NumLock;
-
-		case K_P0:		return GIIK_P0;
-		case K_P1:		return GIIK_P1;
-		case K_P2:		return GIIK_P2;
-		case K_P3:		return GIIK_P3;
-		case K_P4:		return GIIK_P4;
-		case K_P5:		return GIIK_P5;
-		case K_P6:		return GIIK_P6;
-		case K_P7:		return GIIK_P7;
-		case K_P8:		return GIIK_P8;
-		case K_P9:		return GIIK_P9;
-		case K_PPLUS:		return GIIK_PPlus;
-		case K_PMINUS:		return GIIK_PMinus;
-		case K_PSTAR:		return GIIK_PStar;
-		case K_PSLASH:		return GIIK_PSlash;
-		case K_PENTER:		return GIIK_PEnter;
-		case K_PPLUSMINUS:	return GIIK_PPlusMinus;
-		/* Won't work on a keyboard which has both, but it's the
-		   best we can do. */
-		case K_PCOMMA:
-			if (islabel)	return GIIK_PDecimal;
-			else return GIIUC_Comma;
-		case K_PDOT:
-			if (islabel)	return GIIK_PDecimal;
-			else return GIIUC_Period;
-#ifdef K_PPARENL
-		case K_PPARENL:		return GIIK_PParenLeft;
-		case K_PPARENR:		return GIIK_PParenRight;
-#endif
+		case K_SCROLLFORW:
+			if (!islabel && label == GIIK_PageDown &&
+			    (*modifiers & GII_MOD_SHIFT)) {
+				return GIIK_PageDown;
+			}
+			return GIIK_ScrollForw;
+		case K_SCROLLBACK:
+			if (!islabel && label == GIIK_PageUp &&
+			    (*modifiers & GII_MOD_SHIFT)) {
+				return GIIK_PageUp;
+			}
+			return GIIK_ScrollBack;
+		case K_BARENUMLOCK: 	return GIIK_NumLock;
 
 		case K_DOWN:		return GIIK_Down;
 		case K_LEFT:		return GIIK_Left;
@@ -156,20 +224,38 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers)
 }
 	
 
-int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev)
+int _gii_linkey_trans(int keycode, int labelval, int symval, gii_key_event *ev)
 {
 	/* Set label field */
 	switch (labelval) {
 	case K_ALT:		ev->label = GIIK_AltL;		break;
 	case K_ALTGR:		ev->label = GIIK_AltR;		break;
 	case K_SHIFT:
+#ifdef __i386__
+		/* If you map shift keys to K_SHIFTL and K_SHIFTR they won't
+		   work as shift keys, aieee what braindamage!
+		   We try using the keycode to detect whether the user
+		   actually pressed right shift.
+		   (Non-ix86 platforms are very probably just as broken, but
+		   they	are likely to have other keycodes) */
+		if (keycode == 0x36) {
+				ev->label = GIIK_ShiftR;	break;
+		}
+#endif
 	case K_SHIFTL:		ev->label = GIIK_ShiftL;	break;
 	case K_SHIFTR:		ev->label = GIIK_ShiftR;	break;
 	case K_CTRL:
+#ifdef __i386__
+		/* Same thing with control keys... */
+		if (keycode == 0x61) {
+				ev->label = GIIK_CtrlR;		break;
+		}
+#endif
 	case K_CTRLL:		ev->label = GIIK_CtrlL;		break;
 	case K_CTRLR:		ev->label = GIIK_CtrlR;		break;
 		
 #ifdef K_SHIFTLOCK
+		/* What are these things??? */
 	case K_ALTLOCK:		ev->label = GIIK_AltL;		break;
 	case K_ALTGRLOCK:	ev->label = GIIK_AltR;		break;
 	case K_SHIFTLOCK:
@@ -181,6 +267,7 @@ int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev)
 #endif
 
 #ifdef K_SHIFT_SLOCK
+		/* What are these things??? */
 	case K_ALT_SLOCK:	ev->label = GIIK_AltL;		break;
 	case K_ALTGR_SLOCK:	ev->label = GIIK_AltR;		break;
 	case K_SHIFT_SLOCK:
@@ -191,21 +278,14 @@ int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev)
 	case K_CTRLR_SLOCK:	ev->label = GIIK_CtrlR;		break;
 #endif
 	default:
-		{
-			uint32 label = basic_trans(labelval, 1,
-						   &ev->modifiers);
-			if (label < 256) {
-				label = toupper(label);
-			}
-			ev->label = label;
-		}
+		ev->label = basic_trans(labelval, 1, &ev->modifiers, 0);
 		break;
 	}
 
 	/* Set sym field */
 	switch (symval) {
-	case K_ALT:
-	case K_ALTGR:		ev->sym = GIIK_Alt;	break;
+	case K_ALT:		ev->sym = GIIK_Alt;	break;
+	case K_ALTGR:		ev->sym = GIIK_AltGr;	break;
 	case K_SHIFT:
 	case K_SHIFTL:
 	case K_SHIFTR:		ev->sym = GIIK_Shift;	break;
@@ -214,8 +294,8 @@ int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev)
 	case K_CTRLR:		ev->sym = GIIK_Ctrl;	break;
 		
 #ifdef K_SHIFTLOCK
-	case K_ALTLOCK:
-	case K_ALTGRLOCK:	ev->sym = GIIK_Alt;	break;
+	case K_ALTLOCK:		ev->sym = GIIK_Alt;	break;
+	case K_ALTGRLOCK:	ev->sym = GIIK_AltGr;	break;
 	case K_SHIFTLOCK:
 	case K_SHIFTLLOCK:
 	case K_SHIFTRLOCK:	ev->sym = GIIK_Shift;	break;
@@ -225,8 +305,8 @@ int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev)
 #endif
 
 #ifdef K_SHIFT_SLOCK
-	case K_ALT_SLOCK:
-	case K_ALTGR_SLOCK:	ev->sym = GIIK_Alt;	break;
+	case K_ALT_SLOCK:	ev->sym = GIIK_Alt;	break;
+	case K_ALTGR_SLOCK:	ev->sym = GIIK_AltGr;	break;
 	case K_SHIFT_SLOCK:
 	case K_SHIFTL_SLOCK:
 	case K_SHIFTR_SLOCK:	ev->sym = GIIK_Shift;	break;
@@ -235,7 +315,8 @@ int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev)
 	case K_CTRLR_SLOCK:	ev->sym = GIIK_Ctrl;	break;
 #endif
 	default:
-		ev->sym = basic_trans(symval, 0, &ev->modifiers);	break;
+		ev->sym = basic_trans(symval, 0, &ev->modifiers, ev->label);
+		break;
 	}
 
 	return 0;
