@@ -35,6 +35,7 @@
 #include <errno.h>
 #include <assert.h>
 
+int siginterrupt(int,int);
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif
