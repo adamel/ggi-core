@@ -144,7 +144,7 @@ typedef struct rm_range {
 	rm_range_constraint_t constraint;
 } rm_range_t;
 </programlisting>
-
+</para>
 <para>
 The attributes are described as follows:
 <variablelist>
@@ -245,7 +245,7 @@ Setting it to 2 means that the range must be allocated on even address.
 </para></listitem>
 </varlistentry>
 
-<varlistentry><term><symbol/stride_align</term>
+<varlistentry><term><symbol/stride_align/</term>
 <listitem><para>
 This is the alignement factor for the stride of this range.
 </para></listitem>
@@ -260,23 +260,23 @@ This is the alignement factor for the stride of this range.
 	rm_range_t r;
 
 	/* initialize the list */
-	rm_list_init(&rm1);
+	rm_list_init(&amp;rm1);
 
 	r.attribute.width=100;
 	r.attribute.height=50;
 	r.constraint.stride_align=17;
 	r.attribute.flags=RANGE_STRIDE_ALIGN;
-	rm_list_add(rm1,&r);
+	rm_list_add(rm1,&amp;r);
 	
 	r.attribute.width=70;
 	r.attribute.height=20;
 	r.attribute.flags=0;
-	rm_list_add(rm1,&r);
+	rm_list_add(rm1,&amp;r);
 	
 	r.attribute.width=200;
 	r.attribute.height=20;
 	r.attribute.flags=0;
-	rm_list_add(rm1,&r);
+	rm_list_add(rm1,&amp;r);
 	
 	r.attribute.width=40;
 	r.attribute.height=30;
@@ -284,7 +284,7 @@ This is the alignement factor for the stride of this range.
 	r.constraint.start_max=0;
 	r.constraint.stride_align=3;
 	r.attribute.flags= RANGE_START_MIN | RANGE_START_MAX | RANGE_STRIDE_ALIGN ;
-	rm_list_add(rm1,&r);
+	rm_list_add(rm1,&amp;r);
 	
 </programlisting>
 </example>
@@ -313,9 +313,9 @@ the ranges in a list. Some can only be read.
 <programlisting>
 #define RM_FLAGS(r,i)             (r->range[i].attribute.flags)
 #define RM_SET_FLAGS(r,i,f)       (RM_FLAGS(r,i)|=f)
-#define RM_UNSET_FLAGS(r,i,f)     (RM_FLAGS(r,i)&=~f)
-#define RM_CHECK_ALL_FLAGS(r,i,f) (RM_FLAGS(r,i)&f==f)
-#define RM_CHECK_FLAGS(r,i,f)     (RM_FLAGS(r,i)&f)
+#define RM_UNSET_FLAGS(r,i,f)     (RM_FLAGS(r,i)&amp;=~f)
+#define RM_CHECK_ALL_FLAGS(r,i,f) (RM_FLAGS(r,i)&amp;f==f)
+#define RM_CHECK_FLAGS(r,i,f)     (RM_FLAGS(r,i)&amp;f)
 
 #define RM_OWNER(r,i)        (r->range[i].attribute.owner)
 #define RM_WIDTH(r,i)        (r->range[i].attribute.width)
@@ -338,7 +338,7 @@ the ranges in a list. Some can only be read.
 </para>
 
 <para>Note that the main list <parameter/rl/ is not altered by this
-call. It means that <funtion/rm_list_fit/ can be called multiple
+call. It means that <function/rm_list_fit/ can be called multiple
 times with different request lists.
 When a request list is choosen for allocation,
 <function/rm_list_alloc(rm_range_list_t * rl, rm_range_list_t * req)/
