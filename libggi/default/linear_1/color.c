@@ -1,7 +1,8 @@
 /* 
-   Graphics library for GGI. Pixels.
+   Linear 1 pixel handling
 
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -20,28 +21,6 @@
 
 #include "ggi-dl.h"
 
-/* Return `BW' mapping
- */
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
-{
-	/* If the average intensity is more
-	 * than one third, turn on the bit..
- 	 */
-
-	return ((ggi_pixel)(col->r)+col->b+col->g)>=0x10000;
-}
-
-/* Map `BW' pixel to color
- */
-int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
-{
-	if ((pixel>1) || (col==NULL))
-		return -1;
-
-	col->r=col->g=col->b=-pixel;
-
-	return 0;
-}
 
 /* Pack the colors into an array
  */
@@ -82,5 +61,3 @@ int GGIunpackpixels(ggi_visual *vis,void *inbuf,ggi_color *cols,int len)
 	}
 	return 0;
 }	
-	
-  

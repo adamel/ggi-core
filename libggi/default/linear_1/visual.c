@@ -1,8 +1,9 @@
 /* 
-   Graphics library for GGI.
+  Linear 1 bit graphics
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+  Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
+  Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
+  Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
 
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Library General Public
@@ -24,48 +25,59 @@
 
 #include "ggi-dl.h"
 
-int GGIdlinit(ggi_visual *visual,const char *version)
+
+extern int HBL_putc(ggi_visual *vis, int x, int y, char c);
+extern int HBR_putc(ggi_visual *vis, int x, int y, char c);
+
+
+int GGIdlinit(ggi_visual *vis, const char *version)
 {
 	/* Color mapping 
 	 */
-	visual->opcolor->mapcolor=GGImapcolor;
-	visual->opcolor->unmappixel=GGIunmappixel;
-	visual->opcolor->packcolors=GGIpackcolors;
-	visual->opcolor->unpackpixels=GGIunpackpixels;
+	vis->opcolor->packcolors=GGIpackcolors;
+	vis->opcolor->unpackpixels=GGIunpackpixels;
 
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe=GGIsetreadframe;
-	visual->opdraw->setwriteframe=GGIsetwriteframe;
+	vis->opdraw->setreadframe=GGIsetreadframe;
+	vis->opdraw->setwriteframe=GGIsetwriteframe;
 	
 	/* Generic drawing
 	 */
-	visual->opdraw->putc=GGIputc;
+	vis->opdraw->getcharsize=GGIgetcharsize;
 	/* puts is inherited from the generic stubs */
 
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->putpixel_nc=GGIputpixel_nc;
-	visual->opdraw->getpixel=GGIgetpixel;
+	if (LIBGGI_GT(vis) & GT_SUB_HIGHBIT_RIGHT) {
+		vis->opdraw->putc = HBR_putc;
+	} else {
+		vis->opdraw->putc = HBL_putc;
+	}
 
-	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
-	visual->opdraw->puthline=GGIputhline;
-	visual->opdraw->gethline=GGIgethline;
+	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
+	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->putpixel_nc=GGIputpixel_nc;
+	vis->opdraw->putpixel=GGIputpixel;
+	vis->opdraw->getpixel=GGIgetpixel;
 
-	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
-	visual->opdraw->putvline=GGIputvline;
-	visual->opdraw->getvline=GGIgetvline;
+	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
+	vis->opdraw->drawhline=GGIdrawhline;
+	vis->opdraw->puthline=GGIputhline;
+	vis->opdraw->gethline=GGIgethline;
 
-	visual->opdraw->copybox=GGIcopybox;
+	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
+	vis->opdraw->drawvline=GGIdrawvline;
+	vis->opdraw->putvline=GGIputvline;
+	vis->opdraw->getvline=GGIgetvline;
 
-	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
+	/* Not implemented yet:
+	 *   vis->opdraw->copybox=GGIcopybox; 
+	 */
+
+	return GGI_DL_OPCOLOR | GGI_DL_OPDRAW;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+int GGIdlcleanup(ggi_visual *vis)
 {
 	return 0;
 }

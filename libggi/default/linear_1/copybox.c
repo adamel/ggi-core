@@ -33,5 +33,5 @@
 
 int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
-	return -1;
+	return -1;   /* FIXME !!! */
 }
