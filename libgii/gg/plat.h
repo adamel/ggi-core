@@ -61,7 +61,8 @@ extern void	*_gg_global_mutex;
 #endif
 
 
-#ifndef _POSIX_SOURCE
+#if !defined(_POSIX_SOURCE)
+
 /* *BSD system */
 # if defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__)
 #   define _POSIX_C_SOURCE	199506L
@@ -83,8 +84,11 @@ extern void	*_gg_global_mutex;
 #   define _POSIX_SOURCE
 # endif
 
-#endif
+#endif	/* _POSIX_SOURCE && _POSIX_C_SOURCE */
 
+#if defined(_POSIX_C_SOURCE)
+#   define _XOPEN_SOURCE	600
+#endif
 
 
 #ifndef HAVE_ARCH
