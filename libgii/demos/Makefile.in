@@ -1,4 +1,4 @@
-# Makefile.in generated automatically by automake 1.3 from Makefile.am
+# Makefile.in generated automatically by automake 1.3b from Makefile.am
 
 # Copyright (C) 1994, 1995, 1996, 1997, 1998 Free Software Foundation, Inc.
 # This Makefile.in is free software; the Free Software Foundation
@@ -32,7 +32,7 @@ mandir = @mandir@
 includedir = @includedir@
 oldincludedir = /usr/include
 
-DISTDIR =
+DESTDIR =
 
 pkgdatadir = $(datadir)/@PACKAGE@
 pkglibdir = $(libdir)/@PACKAGE@
@@ -59,8 +59,10 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 host_alias = @host_alias@
 host_triplet = @host@
+AS = @AS@
 CC = @CC@
 DLLEXT = @DLLEXT@
+DLLTOOL = @DLLTOOL@
 FILTERSUBDIRS = @FILTERSUBDIRS@
 GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
@@ -84,13 +86,17 @@ VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
-check_PROGRAMS = demo filter
+check_PROGRAMS = demo filter mhub xsendbut
 
 INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/../libggi/include
 
 DEPS = ../libgii.la
 demo_LDADD = $(DEPS)
 filter_LDADD = $(DEPS)
+mhub_LDADD = $(DEPS)
+
+xsendbut_INCLUDES = ${X_CFLAGS}
+xsendbut_LDADD = ${X_LIBS} -lX11
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = ../config.h
 CONFIG_CLEAN_FILES = 
@@ -111,10 +117,18 @@ filter_SOURCES = filter.c
 filter_OBJECTS =  filter.o
 filter_DEPENDENCIES =  ../libgii.la
 filter_LDFLAGS = 
+mhub_SOURCES = mhub.c
+mhub_OBJECTS =  mhub.o
+mhub_DEPENDENCIES =  ../libgii.la
+mhub_LDFLAGS = 
+xsendbut_SOURCES = xsendbut.c
+xsendbut_OBJECTS =  xsendbut.o
+xsendbut_DEPENDENCIES = 
+xsendbut_LDFLAGS = 
 CFLAGS = @CFLAGS@
-COMPILE = $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
-LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
-LINK = $(LIBTOOL) --mode=link $(CC) $(CFLAGS) $(LDFLAGS) -o $@
+COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+LINK = $(LIBTOOL) --mode=link $(CC) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@
 DIST_COMMON =  Makefile.am Makefile.in
 
 
@@ -122,9 +136,9 @@ DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
 TAR = tar
 GZIP = --best
-DEP_FILES =  .deps/demo.P .deps/filter.P
-SOURCES = demo.c filter.c
-OBJECTS = demo.o filter.o
+DEP_FILES =  .deps/demo.P .deps/filter.P .deps/mhub.P .deps/xsendbut.P
+SOURCES = demo.c filter.c mhub.c xsendbut.c
+OBJECTS = demo.o filter.o mhub.o xsendbut.o
 
 all: Makefile
 
@@ -186,6 +200,14 @@ demo: $(demo_OBJECTS) $(demo_DEPENDENCIES)
 filter: $(filter_OBJECTS) $(filter_DEPENDENCIES)
 	@rm -f filter
 	$(LINK) $(filter_LDFLAGS) $(filter_OBJECTS) $(filter_LDADD) $(LIBS)
+
+mhub: $(mhub_OBJECTS) $(mhub_DEPENDENCIES)
+	@rm -f mhub
+	$(LINK) $(mhub_LDFLAGS) $(mhub_OBJECTS) $(mhub_LDADD) $(LIBS)
+
+xsendbut: $(xsendbut_OBJECTS) $(xsendbut_DEPENDENCIES)
+	@rm -f xsendbut
+	$(LINK) $(xsendbut_LDFLAGS) $(xsendbut_OBJECTS) $(xsendbut_LDADD) $(LIBS)
 
 tags: TAGS
 
@@ -255,7 +277,6 @@ maintainer-clean-depend:
 info:
 dvi:
 check: all $(check_PROGRAMS)
-	$(MAKE)
 installcheck:
 install-exec: 
 	@$(NORMAL_INSTALL)
@@ -269,24 +290,19 @@ install: install-exec install-data all
 uninstall: 
 
 install-strip:
-	$(MAKE) INSTALL_PROGRAM='$(INSTALL_PROGRAM) -s' INSTALL_SCRIPT='$(INSTALL_PROGRAM)' install
+	$(MAKE) $(AM_MAKEFLAGS) INSTALL_PROGRAM='$(INSTALL_PROGRAM) -s' INSTALL_SCRIPT='$(INSTALL_PROGRAM)' install
 installdirs:
 
 
 mostlyclean-generic:
-	-test -z "$(MOSTLYCLEANFILES)" || rm -f $(MOSTLYCLEANFILES)
 
 clean-generic:
-	-test -z "$(CLEANFILES)" || rm -f $(CLEANFILES)
 
 distclean-generic:
-	-rm -f Makefile $(DISTCLEANFILES)
+	-rm -f Makefile $(CONFIG_CLEAN_FILES)
 	-rm -f config.cache config.log stamp-h stamp-h[0-9]*
-	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 
 maintainer-clean-generic:
-	-test -z "$(MAINTAINERCLEANFILES)" || rm -f $(MAINTAINERCLEANFILES)
-	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
 mostlyclean:  mostlyclean-checkPROGRAMS mostlyclean-compile \
 		mostlyclean-libtool mostlyclean-tags mostlyclean-depend \
 		mostlyclean-generic
