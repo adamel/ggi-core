@@ -34,20 +34,17 @@
 
 static int _GGIgetbpp(ggi_visual *vis)
 {
-	XVisualInfo vinfo;
-	XVisualInfo *vinfos;
-	int nitems;
-	int bpp=0;
+	XImage *bppcheckimage;
+	unsigned int bits_per_pixel=0;
 	
-	vinfos = XGetVisualInfo(XLIB_PRIV(vis)->display, VisualNoMask,
-				&vinfo, &nitems);
-	while (nitems--) {
-		if (vinfos[nitems].depth > bpp)
-			bpp = vinfos[nitems].depth;
+	if ((bppcheckimage=XGetImage(XLIB_PRIV(vis)->display,
+				     RootWindow(XLIB_PRIV(vis)->display,
+						XLIB_PRIV(vis)->screen),
+				     0, 0, 1, 1, AllPlanes, ZPixmap)) != NULL) {
+		bits_per_pixel=bppcheckimage->bits_per_pixel;
+		XDestroyImage(bppcheckimage);
 	}
-	XFree(vinfos);
-	
-	return bpp;
+	return bits_per_pixel;
 }
 
 static int _GGIbasiccheck(ggi_visual *vis,ggi_mode *tm, XVisualInfo *vinfo)
@@ -203,15 +200,9 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 			return 0;
 #ifdef GGI_X_TARGET
                 case 2:
-		{
-			int depth;
-			if ((depth = ggiGT2BPP(LIBGGI_MODE(vis)->graphtype)) == GT_INVALID) {
-				return -1;
-			}
-			sprintf(apiname, "generic-linear-%d", depth);
+			sprintf(apiname, "generic-linear-%d",  GT_ACCESS(LIBGGI_MODE(vis)->graphtype));
                 	strcpy(arguments,"");
 			return 0;
-		}
 #endif /* GGI_X_TARGET */
 	}
 
@@ -326,9 +317,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	xhook->red_shift=_GGImaskgetshift(xhook->red_mask=vinfo.red_mask);
 	xhook->green_shift=_GGImaskgetshift(xhook->green_mask=vinfo.green_mask);
 	xhook->blue_shift=_GGImaskgetshift(xhook->blue_mask=vinfo.blue_mask);
-	DPRINT("Red,   shift: %lu, mask: %d\n", xhook->red_shift, xhook->red_mask);
-	DPRINT("Green, shift: %lu, mask: %d\n", xhook->green_shift, xhook->green_mask);
-	DPRINT("Blue,  shift: %lu, mask: %d\n", xhook->blue_shift, xhook->blue_mask);
+	DPRINT("Red,   shift: %ld, mask: 0x%x\n", xhook->red_shift, xhook->red_mask);
+	DPRINT("Green, shift: %ld, mask: 0x%x\n", xhook->green_shift, xhook->green_mask);
+	DPRINT("Blue,  shift: %ld, mask: 0x%x\n", xhook->blue_shift, xhook->blue_mask);
 	
 #ifdef GGI_X_TARGET
 	xhook->xoff=xhook->yoff=0;
