@@ -604,6 +604,7 @@ struct batchparm {
 			int32_t   *s32; /* 32bit-aligned signed */
 			int16_t   *s16; /* 16bit-aligned signed */
 			int8_t    *s8;  /* 8bit-aligned  signed */
+			void	  *v;
 		} ptr;
                 int boff; 		/* Bit offset from ptr */
 		int flags;		/* Other transfer state */
@@ -618,8 +619,11 @@ struct batchparm {
 
 typedef struct batchparm *batchparm_t;
 typedef struct batchop *batchop_t;
-typedef int (bo_match_func)(batchop_t src, batchop_t dest);
-typedef int (bo_go_func)(batchop_t src, batchop_t dest, int n);
+typedef int (bo_pt_callback)(int srcpt, int destpt);
+typedef int (bo_match_func)(batchop_t src, batchop_t dest, 
+			    bo_pt_callback *cmp);
+typedef int (bo_go_func)(batchop_t src, batchop_t dest, int numrows);
+
 
 struct batchop {
 
@@ -639,12 +643,13 @@ struct batchop {
 
 batchop_t bo_calloc(int numparms, u_int64_t *defblock);
 void bo_free(batchop_t this);
-int bo_def_match(batchop_t src, batchop_t dest);
-int bo_def_go(batchop_t src, batchop_t dest, int num);
+bo_match_func	bo_def_match;
+bo_go_func	bo_def_go;
 
 /* Use of ternary gives us return code and sanity check. */
-#define bo_match(src, dest) \
-((dest->match == NULL) ? bo_def_match(src, dest) : dest->match(src, dest))
+#define bo_match(src, dest, cmp) \
+((dest->match == NULL) ? \
+bo_def_match(src, dest, cmp) : dest->match(src, dest, cmp))
 
 #define bo_go(src, dest, n) \
 ((dest->go == NULL)    ? bo_def_go(src, dest, n) : dest->go(src, dest, n))
