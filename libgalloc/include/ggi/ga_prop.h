@@ -689,21 +689,21 @@ struct ggiGA_resource_props {
 	union {
 		uint16 flags;
 
-		int cb :1;	/* coord-base: dot or pixel */
-		int reserved :4;/* reserved for future development */
+		unsigned int cb :1;	/* coord-base: dot or pixel */
+		unsigned int reserved :4;/* reserved for future development */
 
 		/* resource specific bits */
-		int rsb01 :1;
-		int rsb02 :1;
-		int rsb03 :1;
-		int rsb04 :1;
-		int rsb05 :1;
-		int rsb06 :1;
-		int rsb07 :1;
-		int rsb08 :1;
-		int rsb09 :1;
-		int rsb10 :1;
-		int rsb11 :1;
+		unsigned int rsb01 :1;
+		unsigned int rsb02 :1;
+		unsigned int rsb03 :1;
+		unsigned int rsb04 :1;
+		unsigned int rsb05 :1;
+		unsigned int rsb06 :1;
+		unsigned int rsb07 :1;
+		unsigned int rsb08 :1;
+		unsigned int rsb09 :1;
+		unsigned int rsb10 :1;
+		unsigned int rsb11 :1;
 	} bit;
 
 	/* On the way into a request, this is the desired size, 
