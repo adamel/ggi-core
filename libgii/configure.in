@@ -201,7 +201,8 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
 	[#ifdef HAVE_WINDOWS_H
 	 # include <windows.h>
-	 #endif])
+	 #endif
+	 #define DIRECTINPUT_VERSION 0x0300])
 
 
 dnl ========================================================================
