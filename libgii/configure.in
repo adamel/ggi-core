@@ -928,6 +928,7 @@ ggoptopt
 ggoptreset
 ggoptarg
 $GG_EXTRA_SYMBOLS"
+	gg_link_with_replace=yes
 else
 	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
 fi
