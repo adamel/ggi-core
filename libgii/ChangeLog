@@ -1,3 +1,8 @@
+1999-02-13 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for pthread stuff in -lc_r too as that's what FreeBSD uses.
+	
 1999-02-12 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/xwin/input.c:
