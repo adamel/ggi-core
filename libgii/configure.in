@@ -20,21 +20,16 @@ gii_confdir="/etc/ggi"
 gii_libdir="/usr/local/lib/ggi"
 gii_conffile="libgii.conf"
 DLLEXT="so"
+
 use_debug="yes"
+
+use_pthreads="no"
+THREADLIBS=""
+MUTEXSRC=""
+MUTEXOBJ=""
+
 GIIDLLIBS=""
-
-
-dnl ========================================================================
-dnl User selectable options
-
-AC_ARG_ENABLE(confdir,
-[  --enable-confdir=NAME   specify the directory where to put libgii.conf
-                          [default=/etc/ggi]],
-gii_confdir="$enable_confdir")
-AC_ARG_ENABLE(debug,
-[  --disable-debug         build without run-time debugging (speed freaks)],
-use_debug=$enableval)
-
+INPUTSUBDIRS=""
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -44,15 +39,31 @@ AM_PROG_LIBTOOL
 
 
 dnl ========================================================================
+dnl User selectable options
+
+AC_ARG_ENABLE(confdir,
+[  --enable-confdir=NAME   specify the directory where to put libgii.conf
+                          [default=/etc/ggi]],
+gii_confdir="$enable_confdir")
+AC_ARG_ENABLE(pthread_mutex,
+[  --enable-pthread-mutex  use pthread mutexes for locking],
+use_pthreads=$enableval)
+AC_ARG_ENABLE(debug,
+[  --disable-debug         build without run-time debugging (speed freaks)],
+use_debug=$enableval)
+
+
+dnl ========================================================================
 dnl Checks for libraries.
 
 
 dnl ========================================================================
 dnl Checks for header files.
+
 AC_HEADER_STDC
 AC_HEADER_TIME
-AC_CHECK_HEADERS(sys/time.h unistd.h asm/io.h sys/io.h linux/keyboard.h \
-	linux/joystick.h)
+AC_CHECK_HEADERS(sys/time.h unistd.h pthread.h asm/io.h sys/io.h \
+	linux/keyboard.h linux/joystick.h)
 
 
 dnl ========================================================================
@@ -77,16 +88,22 @@ fi
 
 dnl ========================================================================
 dnl Checks for library functions.
-AC_CHECK_FUNCS(gettimeofday select strdup usleep)
 
-AC_CHECK_LIB(c, dlopen, foo=bar, \
-  AC_CHECK_LIB(dl, dlopen, GIIDLLIBS="$GIIDLLIBS -ldl"))
+AC_CHECK_FUNCS(gettimeofday select strdup usleep dlopen)
+
+if test "x$ac_cv_func_dlopen" = "xno"; then
+  AC_CHECK_LIB(dl, dlopen, GIIDLLIBS="$GIIDLLIBS -ldl")
+fi
+
+if test "x$use_phreads" = "xyes"; then
+  AC_CHECK_LIB(pthread,pthread_mutex_init, foo=bar, \
+    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_phreads=no))
+fi
 
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
 
-INPUTSUBDIRS=""
 
 dnl ========================================================================
 dnl Check for inputlibs
@@ -145,14 +162,37 @@ else
 fi
 
 dnl ========================================================================
+dnl Finally add some flags
+
+dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
+CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
+
+dnl ========================================================================
 dnl Write output
 
 AC_SUBST(gii_confdir)
 AC_SUBST(gii_libdir)
 AC_SUBST(gii_conffile)
 AC_SUBST(DLLEXT)
-AC_SUBST(GIIDLLIBS)
 AC_SUBST(INPUTSUBDIRS)
+
+AC_SUBST(GIIDLLIBS)
+AC_SUBST(THREADLIBS)
+AC_SUBST(MUTEXSRC)
+AC_SUBST(MUTEXOBJ)
+
+AC_MSG_CHECKING(if we should use pthread mutexes)
+if test "x$use_phreads" = "xyes"; then
+  THREADLIBS="-lpthread"
+  MUTEXSRC="$MUTEXOBJ ptlock.c"
+  MUTEXOBJ="$MUTEXOBJ ptlock.lo"
+  AC_MSG_RESULT(yes)
+else
+  MUTEXSRC="$MUTEXOBJ intlock.c"
+  MUTEXOBJ="$MUTEXOBJ intlock.lo"
+  AC_MSG_RESULT(no)
+fi
+
 
 AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")
 if test "x$use_debug" = "xyes"; then
