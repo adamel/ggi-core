@@ -66,7 +66,11 @@ int GGI_sub_checkmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGI_sub_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	return -1;
+        memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
+	tm->visible.x=tm->virt.x;
+	tm->visible.y=tm->virt.y;
+	tm->frames=1;
+	return 0;
 }
 
 /*************************/
