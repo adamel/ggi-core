@@ -59,6 +59,7 @@ do { \
 	if ((cx)+(w) > LIBGGI_GC(vis)->clipbr.x) { \
 		(w) = LIBGGI_GC(vis)->clipbr.x - (cx); \
 	} \
+	if ((w) <= 0) return 0; \
 } while (0);
 
 
@@ -77,6 +78,7 @@ do { \
 	if ((cx)+(w) > LIBGGI_GC(vis)->clipbr.x) { \
 		(w) = LIBGGI_GC(vis)->clipbr.x - (cx); \
 	} \
+	if ((w) <= 0) return 0; \
 } while (0);
 
 
@@ -94,6 +96,7 @@ do { \
 	if ((cy)+(h) > LIBGGI_GC(vis)->clipbr.y) { \
 		(h) = LIBGGI_GC(vis)->clipbr.y - (cy); \
 	} \
+	if ((h) <= 0) return 0; \
 } while (0);
 
 
@@ -112,6 +115,7 @@ do { \
 	if ((cy)+(h) > LIBGGI_GC(vis)->clipbr.y) { \
 		(h) = LIBGGI_GC(vis)->clipbr.y - (cy); \
 	} \
+	if ((h) <= 0) return 0; \
 } while (0);
 
 
@@ -125,6 +129,7 @@ do {  \
 	if ((cx)+(w) >= LIBGGI_GC((vis))->clipbr.x) { \
 		(w) = LIBGGI_GC((vis))->clipbr.x - (cx); \
 	} \
+	if ((w) <= 0) return 0; \
 	if ((cy) < LIBGGI_GC((vis))->cliptl.y) { \
 		int diff = LIBGGI_GC((vis))->cliptl.y - (cy); \
 		(cy) += diff; \
@@ -133,6 +138,7 @@ do {  \
 	if ((cy)+(h) > LIBGGI_GC((vis))->clipbr.y) { \
 		(h) = LIBGGI_GC((vis))->clipbr.y - (cy); \
 	} \
+	if ((h) <= 0) return 0; \
 } while (0);
 
 
@@ -173,6 +179,7 @@ do {  \
 	if ((xdest)+(w) >= LIBGGI_GC((vis))->clipbr.x) { \
 		(w) = LIBGGI_GC((vis))->clipbr.x - (xdest); \
 	} \
+	if ((w) <= 0) return 0; \
 	if ((ydest) < LIBGGI_GC((vis))->cliptl.y) { \
 		int diff = LIBGGI_GC((vis))->cliptl.y - (ydest); \
 		(ydest) += diff; \
@@ -182,6 +189,7 @@ do {  \
 	if ((ydest)+(h) > LIBGGI_GC((vis))->clipbr.y) { \
 		(h) = LIBGGI_GC((vis))->clipbr.y - (ydest); \
 	} \
+	if ((h) <= 0) return 0; \
 } while (0);
 
 #endif /* _GGI_INTERNAL_GGI_DL_H */
