@@ -507,6 +507,25 @@ enum ggiGA_flags {
   /* priority flag (motors only) */
   GA_FLAG_ALWAYS_ON_TOP		= 0x00000200,
 
+  /* video formats */
+  GA_FLAG_VIDEO_MPEG_1		= 0x00001000,
+  GA_FLAG_VIDEO_MPEG_2		= 0x00002000,
+  GA_FLAG_VIDEO_MPEG_4		= 0x00003000,
+  GA_FLAG_VIDEO_AVI		= 0x00004000,
+  GA_FLAG_VIDEO_QUICKTIME	= 0x00005000,
+  GA_FLAG_VIDEO_H261		= 0x00006000,
+  GA_FLAG_VIDEO_H263		= 0x00007000,
+
+  /* operations during display */
+  GA_FLAG_VIDEO_INTERPOLATE	= 0x00010000,
+  GA_FLAG_VIDEO_DECOMPRESS	= 0x00020000,
+
+  /* framerate */
+  GA_FLAG_VIDEO_CURFRAMERATE	= 0x00040000,	/* current framerate */
+  GA_FLAG_VIDEO_AVGFRAMERATE	= 0x00080000,	/* average framerate */
+
+
+
   /* CARBS */
 
   /* TANKS */
