@@ -121,6 +121,8 @@ int check_buffer(ggi_visual_t vis,
 
 		LIB_ASSERT(buffer != NULL);
 
+		if (storage_need & GA_STORAGE_RAM) goto fail;
+
 		if ( (storage_need == GA_STORAGE_DONTCARE)
 		  || (storage_need & GA_STORAGE_VRAM) )
 		{
