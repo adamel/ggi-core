@@ -1,6 +1,8 @@
 dnl $Id$
 dnl Process this file with autoconf to produce a configure script.
 
+AC_PREREQ(2.13)
+
 AC_INIT(input/stdin/input.c)
 
 AM_INIT_AUTOMAKE(libgii,0.1,-)
@@ -24,9 +26,6 @@ have_pthreads="no"
 use_pthreads="no"
 use_dlpthreads="yes"
 mutextype="auto"
-MUTEXLIBS=""
-GGEXTRASRC=""
-GGEXTRAOBJ=""
 
 GGDLLIBS=""
 DEMOS=""
@@ -264,21 +263,12 @@ return 1;
 fi
 
 AC_MSG_CHECKING(what kind of mutexes to use)
-case "$mutextype" in
-	pthread)
-		MUTEXLIBS="-lpthread"
-		GGEXTRASRC="$GGEXTRASRC ptlock.c"
-		GGEXTRAOBJ="$GGEXTRAOBJ ptlock.lo"
-		;;
-	dynpthread)
-		GGEXTRASRC="$GGEXTRASRC dlptlock.c"
-		GGEXTRAOBJ="$GGEXTRAOBJ dlptlock.lo"
-		;;
-	int)
-		GGEXTRASRC="$GGEXTRASRC intlock.c"
-		GGEXTRAOBJ="$GGEXTRAOBJ intlock.lo"
-		;;
-esac
+if test "$mutextype" = "pthread"; then
+  GGDLLIBS="$GGDLLIBS -lpthread"
+fi
+AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
+AM_CONDITIONAL(DLPTLOCK, test "$mutextype" = "dynpthread")
+AM_CONDITIONAL(INTLOCK, test "$mutextype" = "int")
 AC_MSG_RESULT($mutextype)
 
 
@@ -423,10 +413,9 @@ if test "x$USE_SYMBOL_UNDERSCORE" = "xyes"; then
   AC_DEFINE(SYMBOL_UNDERSCORE)
 fi
 
+AM_CONDITIONAL(MEMDEBUG, test "$use_memdebug" = "yes")
 if test "$use_memdebug" = "yes"; then
   AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
-  GGEXTRASRC="$GGEXTRASRC memdebug.c"
-  GGEXTRAOBJ="$GGEXTRAOBJ memdebug.lo"
 fi
 
 
@@ -463,9 +452,6 @@ AC_SUBST(FILTERSUBDIRS)
 AC_SUBST(DEMOS)
 
 AC_SUBST(GGDLLIBS)
-AC_SUBST(MUTEXLIBS)
-AC_SUBST(GGEXTRASRC)
-AC_SUBST(GGEXTRAOBJ)
 
 AC_DEFINE_UNQUOTED(GIITAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GIIPATHTAG,"$PATHTAG")
