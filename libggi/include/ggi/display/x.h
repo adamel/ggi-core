@@ -330,7 +330,7 @@ ggifunc_getcharsize	GGI_X_getcharsize_font;
 
 /* color.c protos */
 int _ggi_x_flush_cmap (ggi_visual *vis);
-ggifunc_setpalvec	GGI_X_setpalvec;
+ggifunc_setPalette	GGI_X_setPalette;
 ggifunc_setgammamap	GGI_X_setgammamap;
 ggifunc_getgammamap	GGI_X_getgammamap;
 
