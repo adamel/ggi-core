@@ -133,28 +133,28 @@ typedef struct {
 } fmouse_priv;
 
 static void
-fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
+fmouse_send_pbutton(gii_filter *filt,gii_input *inp, uint8 type, uint32 nr)
 {
 	gii_event ev;
 
 	_giiEventBlank(&ev, sizeof(gii_pbutton_event));
 	ev.pbutton.type = type;
 	ev.pbutton.size = sizeof(gii_pbutton_event);
-	ev.pbutton.origin = inp->origin;
+	ev.pbutton.origin = filt->origin;
 	ev.pbutton.target = GII_EV_TARGET_ALL;
 	ev.pbutton.button = nr;
 	_giiEvQueueAdd(inp, &ev);
 }
 
 static void
-fmouse_send_pmoveall(gii_input *inp, uint8 type, sint32 x, sint32 y, sint32 z, sint32 w)
+fmouse_send_pmoveall(gii_filter *filt,gii_input *inp, uint8 type, sint32 x, sint32 y, sint32 z, sint32 w)
 {
 	gii_event ev;
 
 	_giiEventBlank(&ev, sizeof(gii_pmove_event));
 	ev.pmove.type = type;
 	ev.pmove.size = sizeof(gii_pmove_event);
-	ev.pmove.origin = inp->origin;
+	ev.pmove.origin = filt->origin;
 	ev.pmove.target = GII_EV_TARGET_ALL;
 	ev.pmove.x = x;
 	ev.pmove.y = y;
@@ -164,7 +164,7 @@ fmouse_send_pmoveall(gii_input *inp, uint8 type, sint32 x, sint32 y, sint32 z, s
 }
 
 static void
-fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
+fmouse_send_pmove(gii_filter *filt,gii_input *inp, uint8 type, uint32 nr, sint32 speed)
 {
 	int x,y,z,w;
 	x=y=z=w=0;
@@ -179,19 +179,16 @@ fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
 	  case 3:
 		w = speed;break;
 	}
-	fmouse_send_pmoveall(inp, type, x, y, z, w);
+	fmouse_send_pmoveall(filt, inp, type, x, y, z, w);
 }
 
 #define abs(x) (x<0 ? -x : x)
 
-int doaccel(gii_input *inp,gii_event *event,struct accel *acc)
+void doaccel(gii_filter *filt,gii_input *inp,gii_event *event,struct accel *acc)
 {
-	static int inaccel=0;
 	int x,w,erg[4];
 	
-	if (inaccel) return 0;
-	inaccel=1;
-
+	return;
 	for (x=0;x<4;x++) {
 		w=0;
 		switch(x) {
@@ -204,9 +201,9 @@ int doaccel(gii_input *inp,gii_event *event,struct accel *acc)
 		       (double)w*acc[x].linear/100.0 +
 		       (double)w*abs(w)*acc[x].quadratic/10000.0;
 	}
-	fmouse_send_pmoveall(inp, evPtrRelative, erg[0], erg[1], erg[2], erg[3]);
-	inaccel=0;
-	return 1;
+	fmouse_send_pmoveall(filt, inp, evPtrRelative, 
+				erg[0], erg[1], erg[2], erg[3]);
+	return;
 }
 
 static int
@@ -216,6 +213,12 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 	mapping_entry *entry;
 	int ret = 0;
 	
+	return 0;
+	GIIDPRINT_MISC("filter-mouse: Filt check.\n");
+	if (event->any.origin==filt->origin) 
+		return 0;	/* avoid recursion ! */
+	GIIDPRINT_MISC("filter-mouse: Real check.\n");
+
 	entry = priv->entry;
 	while (entry) {
 		switch (entry->type) {
@@ -225,12 +228,12 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 			    event->key.sym==entry->number &&
 			    (event->key.modifiers & entry->modifier_mask)
 			    == entry->modifier_value) {
-				fmouse_send_pbutton(inp, event->any.type
+				fmouse_send_pbutton(filt, inp, event->any.type
 						    == evKeyRelease
 						    ? evPtrButtonRelease
 						    : evPtrButtonPress,
 						    entry->to);
-				GIIDPRINT_MISC("Have Key-to-button.\n");
+				GIIDPRINT_MISC("filter-mouse:Have Key-to-button.\n");
 			}
 			break;
 		case MAP_KEY_TO_REL:
@@ -239,9 +242,9 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 			    event->key.sym==entry->number &&
 			    (event->key.modifiers & entry->modifier_mask)
 			    == entry->modifier_value) {
-				fmouse_send_pmove(inp, evPtrRelative,
+				fmouse_send_pmove(filt, inp, evPtrRelative,
 						  entry->to, entry->speed);
-				GIIDPRINT_MISC("Have Key-to-Rel Press.\n");
+				GIIDPRINT_MISC("filter-mouse:Have Key-to-Rel Press.\n");
 			}
 			break;
 		case MAP_KEY_TO_ABS:
@@ -250,17 +253,18 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 			    event->key.sym==entry->number &&
 			    (event->key.modifiers & entry->modifier_mask) 
 			    == entry->modifier_value ) {
-				fmouse_send_pmove(inp, evPtrAbsolute,
+				fmouse_send_pmove(filt, inp, evPtrAbsolute,
 						  entry->to, entry->speed);
-				GIIDPRINT_MISC("Have Key-to-Abs Press.\n");
+				GIIDPRINT_MISC("filter-mouse:Have Key-to-Abs Press.\n");
 			}
 			break;
 		case MAP_ACCELERATE:
 			{
 				if ((event->any.type==evPtrRelative)) {
 	
-					ret=doaccel(inp, event, entry->priv.accel);
-					GIIDPRINT_MISC("Have accelerate.\n");
+					GIIDPRINT_MISC("filter-mouse:Have accelerate.\n");
+					doaccel(filt, inp, event, entry->priv.accel);
+					ret=1; /* Eat old event */
 				}
 			}
 			break;

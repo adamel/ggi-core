@@ -71,7 +71,9 @@ typedef struct gii_filter {
 	struct gii_dlhandle	*dlhand;
 
 	int			count;
+	uint32			origin;
 	giifunc_handler		*handler;
+	giifunc_sendevent	*sendevent;
 	giifunc_filterclose	*close;
 
 	void 			*priv;
@@ -87,6 +89,13 @@ typedef struct {
 	uint32		flags;
 	int		havesafe;
 } gii_inputchain_cache;
+
+/* Deviceinfo */
+typedef struct gii_deviceinfo {
+	struct gii_deviceinfo	*next;	/* For multi-device libs */
+	gii_cmddata_getdevinfo  *dev;	/* Info about device */
+	gii_cmddata_getvalinfo  *val;	/* Array of valuator info */
+} gii_deviceinfo;
 
 typedef struct gii_input {
 	unsigned int		version;
@@ -115,6 +124,7 @@ typedef struct gii_input {
 	void 			*priv;
 
 	gii_inputchain_cache	*cache;
+	gii_deviceinfo		*devinfo;
 } gii_input;
 
 #define GII_FLAGS_HASPOLLED	0x00000001

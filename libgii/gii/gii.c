@@ -47,7 +47,7 @@
 
 
 /* Static variables */
-static uint32	_gii_origin_count = 0x100;
+static uint32	_gii_origin_count = GII_MAXSUBLIBS;
 
 
 /*
@@ -479,6 +479,7 @@ struct gii_input *_giiInputAlloc(void)
 	ret->next = ret->prev = ret;	/* Ring structure ... self<->self */
 	ret->dlhand = NULL;
 	ret->filters = NULL;
+	ret->devinfo = NULL;
 
 	ret->origin = _gii_origin_count++;
 
@@ -655,8 +656,8 @@ struct gii_input *giiOpen(const char *input,...)
 		
 		/* Leave space for up to 256 subsystems ...
 		   I don't think we will wrap around - will we ? */
-		_gii_origin_count += 0x100;	/* Start at next boundary */
-		_gii_origin_count &= ~0x0ff;
+		_gii_origin_count += GII_MAXSUBLIBS;	/* Start at next boundary */
+		_gii_origin_count &= GII_MAINMASK;
 		_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
 
 		inp->dlhand = _giiLoadDL(target, NULL);
@@ -879,12 +880,57 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 	
 	/* FIXME! We should alow this to be or-ed in */
 	event->any.origin = GII_EV_ORIGIN_SENDEVENT;
+
+	/* Pass to filters if any */
+	if (inp->filters) {
+		struct gii_filter *filt = inp->filters;
+		do {
+			/* Notify all filtes that care */
+			if (filt->sendevent) {
+				if (event->any.target == GII_EV_TARGET_ALL) {
+					filt->sendevent(curr, event);
+#if 0
+				} else if ((event->any.target&GII_MAINMASK) 
+						== (curr->origin&GII_MAINMASK)) {
+#else
+				} else if (event->any.target == curr->origin) {
+#endif
+					return filt->sendevent(curr, event);
+				}
+			}
+			filt = filt->next;
+		} while (filt);
+	}
+	if (_giiglobalfilters) {
+		struct gii_filter *filt = _giiglobalfilters;
+		do {
+			/* Notify all filtes that care */
+			if (filt->sendevent) {
+				if (event->any.target == GII_EV_TARGET_ALL) {
+					filt->sendevent(curr, event);
+#if 0
+				} else if ((event->any.target&GII_MAINMASK) 
+						== (curr->origin&GII_MAINMASK)) {
+#else
+				} else if (event->any.target == curr->origin) {
+#endif
+					return filt->sendevent(curr, event);
+				}
+			}
+			filt = filt->next;
+		} while (filt);
+	}
 	do {
 		/* Notify all clients that care */
 		if (curr->GIIsendevent) {
 			if (event->any.target == GII_EV_TARGET_ALL) {
 				curr->GIIsendevent(curr, event);
-			} else if ((event->any.target&0x100) == curr->origin) {
+#if 0
+				} else if ((event->any.target&GII_MAINMASK) 
+						== (curr->origin&GII_MAINMASK)) {
+#else
+				} else if (event->any.target == curr->origin) {
+#endif
 				return curr->GIIsendevent(curr, event);
 			}
 		}
@@ -927,13 +973,20 @@ giiFilterOpen(const char *filter, const char *args, void *argptr)
 	ret->version = 0;
 	ret->next    = NULL;
 	ret->prev    = NULL;
-
+	ret->sendevent = NULL;
+                                                                                   
 	ret->dlhand = _giiLoadDL(filter, NULL);
 	GIIDPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
 	if (ret->dlhand == NULL) {
 		free(ret);
 		return NULL;
 	}
+	ret->origin  = _gii_origin_count++;
+	/* Leave space for up to GII_MAXSUBLIBS subsystems ...
+	   I don't think we will wrap around - will we ? */
+	_gii_origin_count += GII_MAXSUBLIBS;     /* Start at next boundary */
+	_gii_origin_count &= GII_MAINMASK;
+	_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
 	
 	init = ret->dlhand->init;
 	err = init(ret, args, argptr);
@@ -1085,3 +1138,75 @@ int giiDetachFilters(struct gii_input *inp)
 
 	return count;
 }
+
+static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
+{
+	struct gii_input *curr = inp;
+#if 0
+	/* Pass to filters if any */
+	if (inp->filters) {
+		struct gii_filter *filt = inp->filters;
+		do {
+			/* Notify all filtes that care */
+			if (filt->sendevent) {
+				if (event->any.target == GII_EV_TARGET_ALL) {
+					filt->sendevent(curr, event);
+#if 0
+				} else if ((event->any.target&GII_MAINMASK) 
+						== (curr->origin&GII_MAINMASK)) {
+#else
+				} else if (event->any.target == curr->origin) {
+#endif
+					return filt->sendevent(curr, event);
+				}
+			}
+			filt = filt->next;
+		} while (filt);
+	}
+	if (_giiglobalfilters) {
+		struct gii_filter *filt = _giiglobalfilters;
+		do {
+			/* Notify all filtes that care */
+			if (filt->sendevent) {
+				if (event->any.target == GII_EV_TARGET_ALL) {
+					filt->sendevent(curr, event);
+#if 0
+				} else if ((event->any.target&GII_MAINMASK) 
+						== (curr->origin&GII_MAINMASK)) {
+#else
+				} else if (event->any.target == curr->origin) {
+#endif
+					return filt->sendevent(curr, event);
+				}
+			}
+			filt = filt->next;
+		} while (filt);
+	}
+#endif
+
+	do {
+		if (curr->origin==origin)
+			return curr->devinfo;
+		curr = curr->next;
+	} while(curr != inp);	/* looped through once. */
+	return NULL;
+}
+
+int	     giiQueryDeviceInfo(gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info)
+{
+	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);
+	if (di) {
+		*info=*di->dev;return 0;
+	}
+	return -1;
+}
+
+int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info)
+{
+	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);
+	if (di) {
+		*info=di->val[valnumber];return 0;
+	}
+	return -1;
+}
+

@@ -445,7 +445,7 @@ static void send_devinfo(gii_input *inp, int dev)
 static int
 GIIsendevent(gii_input *inp, gii_event *ev)
 {
-	if ((ev->any.target & 0x100) != inp->origin &&
+	if ((ev->any.target & 0xffffff00) != inp->origin &&
 	    ev->any.target != GII_EV_TARGET_ALL) {
 		/* not for us */
 		return GGI_EEVNOTARGET;

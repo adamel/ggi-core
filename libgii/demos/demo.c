@@ -104,6 +104,8 @@ int main(int argc, char **argv)
 	struct timeval tval;
 
  	gii_input_t inp,inp2;
+ 	gii_cmddata_getdevinfo devinfo;
+	gii_event	event;
 	
 	/* Initialize the GII library. This must be called before any other 
 	 * GII function. 
@@ -126,7 +128,6 @@ int main(int argc, char **argv)
 	printf("Doing test of input-null.\n");
 	for(x=0;x<5;x++)
 	{
-		gii_event	event;
 		event.any.type=evKeyPress;
 		event.any.size=sizeof(gii_key_event);
 		event.key.label=x;
@@ -137,6 +138,10 @@ int main(int argc, char **argv)
 		tval.tv_usec = 100000*x;
 		test_gii_poll(inp,&tval);
 	}
+	printf("getdevinfo returned: %d\n",giiQueryDeviceInfo(inp,event.any.origin,&devinfo));
+	printf("%s (%s): %x %x %x\n",devinfo.longname,
+		devinfo.shortname,devinfo.can_generate,
+		devinfo.num_buttons,devinfo.num_axes);
 	giiClose(inp);
 
 	/* Open some input.

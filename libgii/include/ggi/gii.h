@@ -39,6 +39,10 @@ typedef void *gii_input_t;
 typedef void *gii_filter_t;
 #endif
 
+#define GII_MAXSUBLIBS 256
+#define GII_SUBLIBMASK 0x000000ff
+#define GII_MAINMASK   0xffffff00
+
 /*
 ******************************************************************************
  libGII function definitions
@@ -88,6 +92,11 @@ int	     giiFilterClose(gii_filter_t filt);
 gii_filter_t giiFilterListOpen(const char *str);
 int 	     giiAttachFilter(gii_input_t inp, gii_filter_t filt);
 int	     giiDetachFilters(gii_input_t inp);
+
+/* Deviceinfo stuff */
+
+int	     giiQueryDeviceInfo(gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info);
+int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info);
 
 #ifdef __cplusplus
 }
