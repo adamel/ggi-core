@@ -540,8 +540,8 @@ switch(ggiGAGetType(resource)) {
 </funcprototype>
 <funcprototype>
 <funcdef>enum GA_resource_state <function/ggiGASetState/</funcdef>
-<paramdef>ggiGA_resource_handle <parameter/res/</paramdef>
-<paramdef>enum GA_resource_state <parameter/state/</paramdef>
+<paramdef>ggiGA_resource_handle <parameter/res/,
+enum GA_resource_state <parameter/state/</paramdef>
 </funcprototype>
 </funcsynopsis>
 </refsynopsisdiv>
