@@ -59,6 +59,7 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
+#if 0
 int GGIsetsplitline(ggi_visual *vis, int line)
 {
 	struct TIhooks *tiinfo;
@@ -80,6 +81,7 @@ int GGIsetsplitline(ggi_visual *vis, int line)
 
 	return 0;
 }
+#endif
 
 int GGIflush(ggi_visual *vis)
 {
@@ -137,7 +139,9 @@ static int _GGIdomode(ggi_visual *vis)
 	_GGIloadstub(vis, &sug);
 
 	vis->op2d->setorigin = GGIsetorigin;
+#if 0
 	vis->op2d->setsplitline = GGIsetsplitline;
+#endif
 	vis->opcolor->mapcolor = GGImapcolor;
 	vis->opcolor->unmappixel = GGIunmappixel;
 

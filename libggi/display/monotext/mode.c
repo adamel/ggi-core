@@ -160,7 +160,9 @@ static int do_setmode(ggi_visual *vis)
 	vis->op2d->crossblit=GGIcrossblit;
 	vis->op2d->fillscreen=GGIfillscreen;
 
+#if 0
 	vis->op2d->setsplitline=GGIsetsplitline;
+#endif
 	vis->op2d->setorigin=GGIsetorigin;
 
 	vis->opcolor->setpalvec=GGIsetpalvec;
