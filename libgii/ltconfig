@@ -1596,7 +1596,7 @@ version_type=none
 dynamic_linker="$host_os ld.so"
 sys_lib_search_path_spec="/lib /usr/lib /usr/local/lib"
 file_magic_command=
-deplibs_check_method='unknown'
+deplibs_check_method='pass_all'
 # Need to set the preceding variable on all platforms that support
 # interlibrary dependencies.
 # 'none' -- dependencies not supported.
