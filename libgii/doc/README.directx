@@ -7,6 +7,7 @@ Quick Installation Guide for Cygwin
 ===================================
 
 I) Software needed:
+
 	- Cygwin for Win32 (www.cygwin.com)
 	    (Installing all packages from setup.exe is recommended)	
 	- Automake (Select from cygwin install)
@@ -44,6 +45,7 @@ IV) Notes:
 	- The version numbers for WANT_AUTOMAKE_VER and WANT_AUTOCONF_VER
 	  can be determined by running automake and autoconf with the
 	  --version switch. Use the latest available version.
+	- The file C:\foo can by default be accessed as /cygdrive/c/foo
 
 
 
@@ -57,12 +59,20 @@ I) Software needed:
 	- MSYS and MinGW (http://www.mingw.org/)
 	- DirectX SDK 7.0 or newer
 
+	The DirectX 9.0c (- Summer 2004) SDK could be downloaded from
+	http://msdn.microsoft.com/library/default.asp?url=/downloads/list/directx.asp
+	at the time of this writing. Beware, it's more than 200MB, but all
+	you need from it is a couple of header files. Exactly which ones have
+	not been determined at the time of this writing.
+
 II) Patching:
-	- The dinput.h file in the DirectX SDK is broken, so there is a patch
-	  that needs to be applied to it.
-	  See libgii/display/directx/man.txt for details.
+
+	The dinput.h file in the DirectX SDK is broken, so there is a patch
+	that needs to be applied to it. More details are available here:
+	http://www.ggi-project.org/documentation/libgii/current/input-directx.7.html
 
 III) Compilation:
+
 	- from libgii directory (the configure script needs to have been
 	  created with autogen.sh, see section I)
 		./configure --prefix=/usr --with-extra-includes=/path-to-directx-sdk/include
@@ -74,6 +84,7 @@ III) Compilation:
 	  /usr/etc/ggi.
 
 IV) Notes:
+
 	- libGII must be build prior to libGGI
 	- The input-directx target cannot be used without libGGI
 	- If MSYS was installed in c:\msys\1.0, you need to look in the
@@ -81,3 +92,4 @@ IV) Notes:
 	  MSYS by default maps /usr to /. E.g. the core dlls can by
 	  default be found in c:\msys\1.0\bin (and not the expected
 	  c:\msys\1.0\usr\bin).
+	- The file C:\foo can by default be accessed as /c/foo in MSYS.
