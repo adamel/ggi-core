@@ -98,11 +98,11 @@ static inline parser_type *match_mtype(char *mtype) {
 	if (*mtype == ',') mtype++;
 	SKIPWHITE(mtype);
 
-	for (i = 0; _gii_mouse_parsers[i].parser != NULL; i++) {
-		for (j = 0; _gii_mouse_parsers[i].names[j] != NULL; j++) {
+	for (i = 0; _gii_mouse_parsers[i] != NULL; i++) {
+		for (j = 0; _gii_mouse_parsers[i]->names[j] != NULL; j++) {
 			if (strcasecmp(mtype,
-				       _gii_mouse_parsers[i].names[j]) == 0) {
-				return &_gii_mouse_parsers[i];
+				       _gii_mouse_parsers[i]->names[j]) == 0) {
+				return _gii_mouse_parsers[i];
 			}
 		}
 	}
@@ -112,10 +112,10 @@ static inline parser_type *match_mtype(char *mtype) {
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	int fd;
 	char *mtype;
 	parser_type *parser;
 	mouse_priv *mpriv;
+	int fd, fallback_parser = 0;
 	
 	if (! (args && *args
 	       && (fd = strtol(args, &mtype, 0)) >= 0 && mtype != args
@@ -129,8 +129,16 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	if (parser->init_data) {
 		if (write(fd, parser->init_data, parser->init_len)
-		    != parser->init_len && parser->must_init) {
-			return GGI_ENODEVICE;
+		    != parser->init_len) {
+			switch(parser->init_type) {
+			case GII_MIT_DONTCARE:
+				break;
+			case GII_MIT_MUST:
+				return GGI_ENODEVICE;
+			case GII_MIT_FALLBACK:
+				fallback_parser = 1;
+				break;
+			}
 		}
 	}
 
@@ -150,7 +158,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->maxfd = fd + 1;
 	FD_SET(fd, &inp->fdset);
 
-	mpriv->parser = parser->parser;
+	if (fallback_parser) {
+		mpriv->parser = parser->fbparser->parser;
+	} else {
+		mpriv->parser = parser->parser;
+	}
 	mpriv->min_packet_len = parser->min_packet_len;
 	mpriv->fd = fd;
 	mpriv->eof = 0;
