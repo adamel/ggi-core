@@ -65,6 +65,10 @@ of whether --disable-debug is used or not. To compile with other flags
 simply set the environment variable CFLAGS to the desired value when running
 configure.
 
+On the contrary, you can slow down your machine if you think it's too fast
+
+  --enable-memdebug       include memory usage debugging code in LibGG
+
 In case you do not want some input libraries to be built, or want to force
 experimental or wrongly undetected inputlibs to be build, you can use:
 
@@ -82,3 +86,11 @@ experimental or wrongly undetected inputlibs to be build, you can use:
   --disable-spaceorb      don't build the spaceorb inputlib
   --enable-pcjoy          build the pcjoy inputlib
 
+  --disable-filter-keytrans  don't build the key translation filterlib
+  --disable-filter-tcp    don't build the tcp filterlib
+  --disable-file          don't build the file inputlib
+  --disable-tcp           don't build the tcp inputlib
+  --disable-linux-evdev   don't build the linux-evdev inputlib
+  --disable-directx       don't build the directx inputlib
+  --disable-vgl           don't build the vgl inputlib
+  --enable-lk201          build the lk201 DEC serial terminal inputlib
