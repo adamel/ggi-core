@@ -858,8 +858,8 @@ esac
 dnl ========================================================================
 dnl Write output
 
-INSTALL_PREFIX=${prefix}
-AC_SUBST(INSTALL_PREFIX)
+AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",
+		[Set to install path])
 
 AC_SUBST(TIMEVAL_INCLUDE)
 AC_SUBST(GGI_8)
@@ -919,7 +919,6 @@ AM_CONFIG_HEADER(config.h)
 AC_OUTPUT(
 Makefile
 gg/Makefile
-gg/plat.h
 gg/ggtick/Makefile
 gii/Makefile
 input/Makefile
