@@ -39,8 +39,7 @@
 #endif
 #ifdef HAVE_SYS_IO_H
 #include <sys/io.h>
-#endif
-#ifdef HAVE_ASM_IO_H
+#else if defined HAVE_ASM_IO_H
 #include <asm/io.h>
 #endif
 
