@@ -54,10 +54,9 @@ int check_sprite(ggi_visual_t vis,
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
-		/* Oops! We know, X can handle three kinds of sprites:
-		 * X-mouse-cursor-sprite, X-text-cursor-sprite
-		 * and pixmap-sprites. But nothing is specified to
-		 * allocate, so we fail here.
+		/* Oops! We know, X can handle kind of sprites:
+		 * X-mouse-cursor-sprite and X-text-cursor-sprite.
+		 * But nothing is specified to allocate, so we fail here.
 		 */
 		rc = GALLOC_EUNAVAILABLE;
 		goto err0;
