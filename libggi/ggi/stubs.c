@@ -120,6 +120,29 @@ int ggiUnpackPixels(ggi_visual *vis,void *buf,ggi_color *cols,int len)
 { return vis->opcolor->unpackpixels(vis,buf,cols,len); }
 
 
+int ggiSetColorfulPalette(ggi_visual *vis)
+{
+	int err;
+	int numcols = 1 << GT_DEPTH(LIBGGI_GT(vis));
+	ggi_color *pal;
+
+	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_PALETTE) return GGI_EARGINVAL;
+
+	pal = malloc(sizeof(ggi_color) * numcols);
+	if (pal == NULL) {
+		return GGI_ENOMEM;
+	}
+
+	_ggi_build_palette(pal, numcols);
+
+	err = ggiSetPalette(vis, GGI_PALETTE_DONTCARE, numcols, pal);
+
+	free(pal);
+
+	return err;
+}
+
+
 /* Gamma mapping ...
  */
 

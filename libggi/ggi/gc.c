@@ -94,24 +94,3 @@ int ggiGetGCClipping(ggi_visual_t vis,int *left,int *top,int *right,int *bottom)
 
 	return 0;
 }
-
-
-int ggiSetColorfulPalette(ggi_visual *vis)
-{
-	int err;
-	int numcols = 1 << GT_DEPTH(LIBGGI_GT(vis));
-
-	ggi_color *pal = malloc(sizeof(ggi_color) * numcols);
-
-	if (pal == NULL) {
-		return GGI_ENOMEM;
-	}
-
-	_ggi_build_palette(pal, numcols);
-
-	err = ggiSetPalette(vis, GGI_PALETTE_DONTCARE, numcols, pal);
-
-	free(pal);
-
-	return err;
-}
