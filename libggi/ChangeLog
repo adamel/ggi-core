@@ -1,3 +1,13 @@
+1999-06-25 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/X/mode.inc, display/common/pixfmt-setup.inc, ggi/internal.c, include/ggi/internal/structs.h:
+	Made stdformat names more consistent.
+	Set stdformat in _ggi_build_pixelformat() if we recognize it.
+
+	* display/monotext/mode.x:
+	Set proper pixelformat.
+	Fixed the most severe brokenness of CheckMode.
+
 1999-06-21 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/internal/internal.h, include/ggi/internal/structs.h, ggi/init.c, extensions/misc/ggimisc/misc_int.h, extensions/misc/display/svgalib/visual.c, extensions/misc/display/svgalib/svgamisc.h:
