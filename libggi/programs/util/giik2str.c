@@ -233,6 +233,26 @@ giik2str(uint32 giik, int issym)
 	case GIIUC_Tab:		return "GIIUC_Tab";
 	case GIIUC_Linefeed:	return "GIIUC_Linefeed";
 	case GIIUC_Escape:	return "GIIUC_Escape";
+
+#ifdef GIIK_DeadRing
+	case GIIK_DeadRing:		return "GIIK_DeadRing";
+	case GIIK_DeadCaron:		return "GIIK_DeadCaron";
+	case GIIK_DeadOgonek:		return "GIIK_DeadOgonek";
+	case GIIK_DeadIota:		return "GIIK_DeadIota";
+	case GIIK_DeadDoubleAcute:	return "GIIK_DeadDoubleAcute";
+	case GIIK_DeadBreve:		return "GIIK_DeadBreve";
+	case GIIK_DeadAboveDot:		return "GIIK_DeadAboveDot";
+	case GIIK_DeadBelowDot:		return "GIIK_DeadBelowDot";
+	case GIIK_DeadVoicedSound:	return "GIIK_DeadVoicedSound";
+	case GIIK_DeadSemiVoicedSound:	return "GIIK_DeadSemiVoicedSound";
+	case GIIK_DeadAcute:		return "GIIK_DeadAcute";
+	case GIIK_DeadCedilla:		return "GIIK_DeadCedilla";
+	case GIIK_DeadCircumflex:	return "GIIK_DeadCircumflex";
+	case GIIK_DeadDiaeresis:	return "GIIK_DeadDiaeresis";
+	case GIIK_DeadGrave:		return "GIIK_DeadGrave";
+	case GIIK_DeadTilde:		return "GIIK_DeadTilde";
+	case GIIK_DeadMacron:		return "GIIK_DeadMacron";
+#endif
 		
 	default:
 		if (giik >= 32 && giik < 256) {

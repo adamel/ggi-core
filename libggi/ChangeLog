@@ -1,5 +1,10 @@
 1999-03-10 Marcus Sundberg [marcus@ggi-project.org]
 
+	* programs/util/giik2str.c:
+	Added dead keys.
+
+1999-03-10 Marcus Sundberg [marcus@ggi-project.org]
+
 	* configure.in, libggi.conf.in, default/kgi/*, display/fbdev/*, include/ggi/display/fbdev.h:
 	Added new infrastructure for accelerated fbdev sublibs, and changed
 	the generic-kgi sublib to use this.
