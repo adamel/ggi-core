@@ -79,7 +79,7 @@ typedef struct fbdev_hook
 
 	/* Miscellaneous */
 
-	int no_input;
+	int inputs;
 	int need_redraw;
 	
 	/* Kgicon specific */
@@ -91,6 +91,9 @@ typedef struct fbdev_hook
 
 #define FBDEV_PRIV(vis) ((fbdev_hook *)LIBGGI_PRIVATE(vis))
 #define VTSWITCH_VT_FD(vis) (FBDEV_PRIV(vis)->vtswitchfd)
+
+#define FBDEV_INP_KBD    0x01
+#define FBDEV_INP_MOUSE  0x02
 
 
 /* Linux_common routines */

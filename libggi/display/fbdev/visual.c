@@ -41,9 +41,13 @@
 #include "fbdev.h"
 
 
-static gg_option fbdev_options[1] =
+#define FBDEV_OPTIONS  3
+
+static gg_option fbdev_options[FBDEV_OPTIONS] =
 {
-	{ "noinput", "no" }
+	{ "noinput", "no" },
+	{ "nokbd",   "no" },
+	{ "nomouse", "no" }
 };
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
@@ -62,7 +66,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
-			fbdev_options, 2) == NULL) {
+			fbdev_options, FBDEV_OPTIONS) == NULL) {
 			
 			fprintf(stderr, "display-fbdev: error in "
 				"$GGI_FBDEV_OPTIONS.\n");
@@ -72,7 +76,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 	
 	if (args) {
-		args = ggParseOptions((char *)args, fbdev_options, 1);
+		args = ggParseOptions((char *)args, fbdev_options,
+				FBDEV_OPTIONS);
 
 		if (args == NULL) {
 			
@@ -96,10 +101,16 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		ff->devicetype = strdup("/dev/fb0");
 	}
 	
-	ff->no_input = 0;
+	ff->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE;
 
 	if (toupper(fbdev_options[0].result[0]) != 'N') {
-		ff->no_input = 1;
+		ff->inputs = 0;
+	}
+	if (toupper(fbdev_options[1].result[0]) != 'N') {
+		ff->inputs &= ~FBDEV_INP_KBD;
+	}
+	if (toupper(fbdev_options[2].result[0]) != 'N') {
+		ff->inputs &= ~FBDEV_INP_MOUSE;
 	}
 	
 
@@ -132,7 +143,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 
 	/* Open keyboard and mouse input */
-	if (! ff->no_input) {
+
+	if (ff->inputs & FBDEV_INP_KBD) {
 		vis->input = giiOpen("input-linux-kbd", NULL);
 
 		if (vis->input == NULL) {
@@ -141,6 +153,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			free(ff->normalgc); free(ff);
 			return GGI_DL_ERROR;
 		}
+	}
+	if (ff->inputs & FBDEV_INP_MOUSE) {
 		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
@@ -169,7 +183,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 		GGI_fbdev_resetmode(vis);
 
-		if (! ff->no_input) {
+		if (vis->input != NULL) {
 			giiClose(vis->input);
 			vis->input = NULL;
 		}

@@ -42,6 +42,15 @@
 #include "vcsahook.h"
 
 
+#define VCSA_OPTIONS  3
+
+static gg_option vcsa_options[VCSA_OPTIONS] =
+{
+	{ "noinput", "no" },
+	{ "nokbd",   "no" },
+	{ "nomouse", "no" }
+};
+
 static int which_console(void)
 {
 	int fd; 
@@ -81,7 +90,34 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
+
+	if (getenv("GGI_VCSA_OPTIONS") != 0) {
+		if (ggParseOptions(getenv("GGI_VCSA_OPTIONS"),
+			vcsa_options, VCSA_OPTIONS) == NULL) {
+			
+			fprintf(stderr, "display-vcsa: error in "
+				"$GGI_VCSA_OPTIONS.\n");
+			free(vv);
+			return GGI_DL_ERROR;
+		}
+	}
+	
+	if (args) {
+		args = ggParseOptions((char *)args, vcsa_options,
+				VCSA_OPTIONS);
+
+		if (args == NULL) {
+			
+			fprintf(stderr, "display-vcsa: error in "
+				"arguments.\n");
+			free(vv);
+			return GGI_DL_ERROR;
+		}
+	}
+
+
 	/* handle args */
+	
 	filename[0] = 0;
 	while (args && *args && isspace(*args)) {
 		args++;
@@ -90,6 +126,18 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	if (args && *args) {
 		filename[79] = 0;
 		strncpy(filename, args, 79);
+	}
+	
+	vv->inputs = VCSA_INP_KBD | VCSA_INP_MOUSE;
+
+	if (toupper(vcsa_options[0].result[0]) != 'N') {
+		vv->inputs = 0;
+	}
+	if (toupper(vcsa_options[1].result[0]) != 'N') {
+		vv->inputs &= ~VCSA_INP_KBD;
+	}
+	if (toupper(vcsa_options[2].result[0]) != 'N') {
+		vv->inputs &= ~VCSA_INP_MOUSE;
 	}
 	
 	/* work out which console we're on */
@@ -131,16 +179,22 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	write(LIBGGI_FD(vis), buf, 4);
 
 	/* Open keyboard and mouse input */
-	vis->input = giiOpen("input-linux-kbd", NULL);
 
-	if (vis->input == NULL) {
-		fprintf(stderr, "display-vcsa: Couldn't open kbd.\n");
-		close(LIBGGI_FD(vis));
-		free(vv);
-		return GGI_DL_ERROR;
+	if (vv->inputs & VCSA_INP_KBD) {
+		vis->input = giiOpen("input-linux-kbd", NULL);
+
+		if (vis->input == NULL) {
+			fprintf(stderr, "display-vcsa: Couldn't open kbd.\n");
+			close(LIBGGI_FD(vis));
+			free(vv);
+			return GGI_DL_ERROR;
+		}
 	}
-	if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
-		vis->input = giiJoinInputs(vis->input, inp);
+	if (vv->inputs & VCSA_INP_MOUSE) {
+		inp = giiOpen("linux-mouse:file", &args, NULL);
+		if (inp != NULL) {
+			vis->input = giiJoinInputs(vis->input, inp);
+		}
 	}
 	
 	/* mode management */
@@ -166,8 +220,10 @@ int GGIdlcleanup(ggi_visual *vis)
 
 		GGI_vcsa_resetmode(vis);
 		
-		giiClose(vis->input);
-		vis->input = NULL;
+		if (vis->input != NULL) {
+			giiClose(vis->input);
+			vis->input = NULL;
+		}
 
 		close(LIBGGI_FD(vis));
 		LIBGGI_FD(vis) = -1;

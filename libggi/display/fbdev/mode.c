@@ -466,7 +466,7 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	/* setup VT, framebuffer, and mmapping */
 
-	if (! ff->no_input) {
+	if (ff->inputs & FBDEV_INP_KBD) {
 		err = vtswitch_open(vis); 
 		
 		if (err < 0) {
@@ -502,7 +502,7 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 		munmap(ff->fb_ptr, ff->mmap_size);
 		ff->fb_ptr = NULL;
 
-		if (! ff->no_input) {
+		if (ff->inputs & FBDEV_INP_KBD) {
 			vtswitch_close(vis);
 		}
 	}
