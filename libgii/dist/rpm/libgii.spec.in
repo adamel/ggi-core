@@ -49,7 +49,7 @@ gmake
 
 %files
 %defattr(-,root,root)
-%doc ChangeLog ChangeLog.1999 FAQ NEWS README
+%doc ChangeLog ChangeLog.1999 FAQ NEWS README TODO
 %doc doc/env.txt doc/inputs.txt doc/docbook/*.sgml
 %config %{_sysconfdir}/ggi
 %{_bindir}/*
@@ -65,9 +65,13 @@ gmake
 %{_libdir}/*.so
 %{_includedir}/*
 %{_mandir}/man3/*
+%{_mandir}/man9/*
 
 
 %changelog
+* Wed Aug 22 2001 Thayne Harbaugh <thayne@plug.org>
+- added missing man9 and TODO files
+
 * Mon Jul 02 2001 Thayne Harbaugh <thayne@plug.org>
-- initial libggi.spec
+- initial libgii.spec
 
