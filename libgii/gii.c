@@ -738,10 +738,9 @@ gii_event_mask giiGetEventMask(struct gii_input *inp)
 
 	if (!(curr=inp)) return 0;
 	do {
-
 		if (curr->GIIgeteventmask)
 		{
-			hlp=inp->GIIgeteventmask(curr);
+			hlp=curr->GIIgeteventmask(curr);
 			mask|=hlp;
 		}
 		curr=curr->next;
@@ -763,7 +762,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 		/* Notify all clients that care */
 		if (curr->GIIsendevent)
 		{
-			inp->GIIsendevent(curr, event);
+			curr->GIIsendevent(curr, event);
 		}
 		curr = curr->next;
 
