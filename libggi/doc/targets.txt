@@ -430,6 +430,15 @@ Optional:
 The filename of the device file, defaulting to "/dev/vcsa" which draws
 on the current virtual console.
 
+The "-shade" option turns on `shading mode', which changes the color
+mapping so that it chooses characters which emulate a shading effect.
+This makes a big improvement if using (some might say abusing :) the
+vcsa target for graphical purposes.
+
+The "-ascii" option limits the color mapping to only using ASCII
+characters.  The default mode uses IBM special characters (the solid
+block mainly, and others when using -shade).
+
 Hotkeys
 +++++++
 
@@ -450,6 +459,7 @@ Examples
 
 GGI_DISPLAY=vcsa
 GGI_DISPLAY=vcsa:/dev/vcsa1
+GGI_DISPLAY=vcsa:-shade:-ascii
 
 
 ===============
