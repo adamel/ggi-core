@@ -58,10 +58,10 @@ int GGI_lin32_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	if (w > diff) w = diff;
 	if (w <= 0) return 0;
 	
-	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x);
+	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x*4);
 
 	/* Width should be in bytes */
-	w <<= 2;
+	w *= 4;
 
 	/* Optimized full-width case */
 	if (w == destwidth && x == 0) {
