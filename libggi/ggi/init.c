@@ -79,7 +79,7 @@ enum gg_swartype _ggiGetSwarType(void) {
 }
 
 /*
- * Initalize the strutures for the library
+ * Initialize the structures for the library
  */
 
 int ggiInit(void)
