@@ -389,7 +389,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		  (ptr->res_state & GA_STATE_SEEABOVE) ? "^" : "*",
 		  count++, 
 		  ggiGAIsMotor(ptr) ? "motor" : 
-			(ggiGAIsCarb(ptr) ? "tank" : "carb"),
+			(ggiGAIsCarb(ptr) ? "carb" : "tank"),
 		  GA_RTSTRING(ptr->res_type),
 		  GA_RTSUBSTRING(ptr->res_type),
 		  (ptr->res_state & GA_STATE_TAG_MASK), 
