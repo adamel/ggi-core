@@ -3,7 +3,7 @@
 
    LibGGI - fbdev mga2164w acceleration
 
-   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -78,7 +78,7 @@ m2164w_idleaccel(ggi_visual *vis)
 
 static int do_cleanup(ggi_visual *vis)
 {
-	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
+	ggi_fbdev_priv *fbdevpriv = FBDEV_PRIV(vis);
 	struct m2164w_priv *priv = NULL;
 	int i;
 
@@ -122,7 +122,7 @@ static int do_cleanup(ggi_visual *vis)
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
+	ggi_fbdev_priv *fbdevpriv = FBDEV_PRIV(vis);
 	struct m2164w_priv *priv;
 	unsigned long usedmemend;
 	int fontlen;
