@@ -60,14 +60,14 @@ void waitabit(void)
          */
 	{
 		struct timeval tv={5,0};
-		key=ggiEventPoll(vis,emKeyPress,&tv);
-		if (key&emKeyPress) key=ggiGetc(vis);
+		key = ggiEventPoll(root, emKeyPress,&tv);
+		if (key&emKeyPress) key = ggiGetc(root);
 	}
 
 #else
 	/* ggiGetc will blocking-wait for a keypress. 
 	 */
-	key = ggiGetc(vis);
+	key = ggiGetc(root);
 
 	if (key == 'q') /* Q pressed */
 	{	ggiExit();
