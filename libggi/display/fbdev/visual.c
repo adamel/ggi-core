@@ -91,8 +91,6 @@ static int do_cleanup(ggi_visual *vis)
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	fbdev_hook *priv;
-	gii_input *inp;
-	int vtnum = -1;
 
 	DPRINT("display-fbdev: GGIdlinit start.\n");
 
@@ -178,9 +176,12 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	LIBGGI_GC(vis) = priv->normalgc = _ggi_malloc(sizeof(ggi_gc));
 	
-	/* Try to open VT switching helper if possible */
-	{
+	/* Open keyboard and mouse input */
+	if (priv->inputs & FBDEV_INP_KBD) {
 		ggi_linvtsw_arg vtswarg;
+		int  vtnum = -1;
+		char strbuf[64];
+		char *inputstr = "input-linux-kbd";
 
 		/* Fbcon handles the hw on console switch */
 		vtswarg.switchaway = vtswarg.switchback = NULL;
@@ -193,13 +194,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		    != NULL) {
 			vtnum = vtswarg.vtnum;
 		}
-	}
-	
-	/* Open keyboard and mouse input */
-	if (priv->inputs & FBDEV_INP_KBD) {
-		char strbuf[64];
-		char *inputstr = "input-linux-kbd";
-
 		if (vtnum != -1) {
 			sprintf(strbuf, "%s:/dev/tty%d", inputstr, vtnum);
 			inputstr = strbuf;
@@ -214,6 +208,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		}
 	}
 	if (priv->inputs & FBDEV_INP_MOUSE) {
+		gii_input *inp;
 		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
