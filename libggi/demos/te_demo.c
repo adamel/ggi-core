@@ -83,7 +83,8 @@ static void parse_size(char *size, int *w, int *h, int *gt)
 }
 
 
-void main(int argc, char **argv, char **envp)
+int
+main(int argc, char **argv)
 { 
 	ggi_visual_t vis;
 
@@ -130,7 +131,7 @@ void main(int argc, char **argv, char **envp)
 
 	sprintf(target_buf, "display-trueemu:%s:%s", mode, target);
 
-	vis = ggiOpen(target_buf);
+	vis = ggiOpen(target_buf, NULL);
 
 	if (vis == NULL) {
 		fprintf(stderr, "te_demo: Failed to open visual '%s'.\n", 
