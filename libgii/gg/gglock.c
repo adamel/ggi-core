@@ -100,7 +100,7 @@ int ggTryLock(void *lock)
 {
 	int *lck = lock;
 
-	if (testandset(lck)) return GGI_ELOCKBUSY;
+	if (testandset(lck)) return GGI_EBUSY;
 
 	return 0;
 }
