@@ -17,13 +17,15 @@
  * ------------------------------------------------------------------------
  */
 
-#include <unistd.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <signal.h>
+#include <errno.h>
 
-#include <ggi/ggi_commands.h>
 #include "ggi-dl.h"
 #include "debug.h"
 
@@ -156,7 +158,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-fbdev: GGIdlcleanup done.\n");
 
-	return EOK;
+	return 0;
 }
 
 

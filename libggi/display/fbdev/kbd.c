@@ -143,7 +143,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	}
 
 	switch (entry.kb_value) {
-		case K_NOSUCHMAP: case K_HOLE: case K_VOID:
+		case K_NOSUCHMAP: case K_VOID:
 			return;
 	}
 
@@ -171,9 +171,10 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	/* finally queue the key event */
 
 	kbd_event.key.size   = sizeof(ggi_key_event);
-	kbd_event.key.focus  = 0;
-	kbd_event.key.device = 0;
-	kbd_event.key.time   = 0;   /* !!! FIXME */
+	kbd_event.key.origin = EV_ORIGIN_NONE;
+	kbd_event.key.target = EV_TARGET_NONE;
+
+	EV_TIMESTAMP(& kbd_event);
 
 	GGIevqueueadd(vis, &kbd_event);
 }

@@ -69,7 +69,7 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 		return err;
 	}
 
-	return EOK;
+	return 0;
 }
 
 

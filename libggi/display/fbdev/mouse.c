@@ -122,9 +122,10 @@ static void mouse_send_movement(MouseState *mstate, int dx, int dy)
 
 		mouse_event.pmove.size   = sizeof(ggi_pmove_event);
 		mouse_event.pmove.type   = evPtrRelative;
-		mouse_event.pmove.focus  = 0;
-		mouse_event.pmove.device = 0;
-		mouse_event.pmove.time   = 0;   /* !!! FIXME */
+		mouse_event.pmove.origin = EV_ORIGIN_NONE;
+		mouse_event.pmove.target = EV_TARGET_NONE;
+
+		EV_TIMESTAMP(& mouse_event);
 
 		mouse_event.pmove.x = dx;
 		mouse_event.pmove.y = dy;
@@ -152,9 +153,10 @@ static void mouse_send_buttons(MouseState *mstate, int buttons, int last)
 		mouse_event.pbutton.size = sizeof(ggi_pbutton_event);
 		mouse_event.pbutton.type = state ?
 			evPtrButtonPress : evPtrButtonRelease;
-		mouse_event.pbutton.focus  = 0;
-		mouse_event.pbutton.device = 0;
-		mouse_event.pbutton.time   = 0;   /* !!! FIXME */
+		mouse_event.pmove.origin = EV_ORIGIN_NONE;
+		mouse_event.pmove.target = EV_TARGET_NONE;
+
+		EV_TIMESTAMP(& mouse_event);
 
 		mouse_event.pbutton.button = mask;
 		mouse_event.pbutton.state  = 0;	 /* deprecated */
@@ -705,7 +707,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 
 		strcpy(protname, "microsoft");
 
-		if ((stat(devname, &m_stat) == EOK) &&
+		if ((stat(devname, &m_stat) == 0) &&
 		    S_ISCHR(m_stat.st_mode) &&
 		    (MAJOR(m_stat.st_rdev) == MISC_MAJOR)) {
 		    

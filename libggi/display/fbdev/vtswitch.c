@@ -267,5 +267,5 @@ int vtswitch_close(ggi_visual *vis)
 
 	DPRINT("display-fbdev: vtswitch_close Success.\n");
 
-	return EOK;
+	return 0;
 }

@@ -77,7 +77,7 @@ static int do_trymmap(ggi_visual *vis)
 		}
 	}
 
-	return EOK;
+	return 0;
 }
 
 
@@ -132,7 +132,7 @@ static int do_setmode(ggi_visual *vis)
 
 	DPRINT("display-fbdev: do_setmode SUCCESS\n");
 
-	return EOK;
+	return 0;
 }
 
 
@@ -150,7 +150,7 @@ int fbdev_framebuf_open(ggi_visual *vis)
 
 	VIS_FD(vis) = ff->fb_fd;
 
-	return EOK;
+	return 0;
 }
 
 
@@ -176,7 +176,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-        if ((err = GGIcheckmode(vis, mode)) != EOK) {
+        if ((err = GGIcheckmode(vis, mode)) != 0) {
 		return err;
 	}
 
@@ -202,12 +202,12 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return ff->kbd_fd;
 	}
 
-	if (fbdev_framebuf_open(vis) != EOK) {
+	if (fbdev_framebuf_open(vis) != 0) {
 		vtswitch_close(vis);
 		return -1;
 	}
 
-	if (do_setmode(vis) != EOK) {
+	if (do_setmode(vis) != 0) {
 		fbdev_framebuf_close(vis);
 		vtswitch_close(vis);
 		return -1;
@@ -222,7 +222,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 	DPRINT("display-fbdev: setmode Success.\n");
 
-	return EOK;
+	return 0;
 }
 
 
@@ -366,7 +366,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	return EOK;
+	return 0;
 }
 
 
@@ -383,7 +383,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	
 	memcpy(mode, VIS_MODE(vis), sizeof(ggi_mode));
 
-	return EOK;
+	return 0;
 }
 
 
