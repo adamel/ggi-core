@@ -5,6 +5,10 @@ top_srcdir = @top_srcdir@
 
 SOURCES=init.c crt.c
 
+INCS = @X_CFLAGS@
+
+SHLIBLDLIBS = @X_LIBS@ -lX11 -lXext
+
 SUBLIB = X-misc
 
 include ${top_srcdir}/Makerules
