@@ -68,7 +68,7 @@
 /* Get LLONG_MIN and LLONG_MAX defined
  * in <limits.h>
  */
-#if definded(__WIN32__) && defined(__CYGWIN__)
+#if defined(__WIN32__) && defined(__CYGWIN__)
 #define __STDC_VERSION__	199901L
 #endif
 
