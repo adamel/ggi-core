@@ -1,5 +1,5 @@
 /* 
- *  Graphics library for GGI. DirectBuffer
+ *  DirectBuffer handling.
  *
  *  Copyright (C) 1998 Marcus Sundberg  [marcus@ggi-project.org]
  *
@@ -19,85 +19,9 @@
  *
  * ---------------------------------------------------------------------
  *	
- *	$Log$
- *	Revision 1.12  1998/08/23 14:21:11  marcus
- *	Added some LIBGGI_ASSERT checks.
- *	
- *	Revision 1.11  1998/08/21 12:29:26  marcus
- *	Fixed some bugs, added descriptions for internal functions.
- *	Changed _ggi_db_add_buffer to return the position of the added buffer
- *	instead of the total number of buffers.
- *	
- *	Revision 1.10  1998/08/15 15:14:52  steve
- *	Changed ggiDBGetBuffer() to take a bufnum starting at 0 instead of 1.
- *	
- *	Revision 1.9  1998/08/13 19:48:45  marcus
- *	Changed ggi_frame -> int
- *	
- *	Revision 1.8  1998/08/13 05:00:58  steve
- *	Calls to _ggi_realloc() were not multipled by sizeof(ggi_directbuffer *)!
- *	DirectBuffer was not freed by _ggi_db_del_buffer().  Fixed.
- *	
- *	Revision 1.7  1998/08/11 12:04:56  ajapted
- *	Overhauled the visual structure for [drw]_frame_num and [rw]_frame, and
- *	LIBGGI_CUR{READ,WRITE} handling.  Added support for ggi{Get,Set}
- *	{Display,Read,Write}Frame functions, but no target handles more than 1
- *	frame yet.  Added the ggiGetOrigin function to complement ggiSetOrigin.
- *	Added the internal function "seteventmask" which now gets passed on like
- *	"setflags" does.  Updated fbdev target to handle all the new changes and
- *	to implement the "ggiGetAPI" function.
- *	
- *	Revision 1.6  1998/08/10 01:49:40  marcus
- *	Continued adding the new DirectBuffer and pixelformat scheme.
- *	Changed email-addresses to @ggi-project.org ones
- *	Changed LIBGGI_* environment variables to GGI_*
- *	Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
- *	and made the default libs use those.
- *	Added _ggi_calloc() and _ggi_realloc()
- *	General cleanups
- *	
- *	Revision 1.5  1998/08/08 17:10:20  marcus
- *	General cleanup of structures.
- *	
- *	Revision 1.4  1998/08/08 11:48:19  marcus
- *	Added new DirectBuffer scheme and ggi_pixelformat
- *	Removed all messing with ggi_gc from the generic driverlibs,
- *	 it should be done in the targets.
- *	Removed many static/global variables from driverlibs.
- *	Misc cleanups.
- *	Check libggi/TODO file for info about what still has to be done.
- *	
- *	Revision 1.3  1998/07/04 01:02:23  marcus
- *	Changed ggi.h -> types.h and libggi.h -> ggi.h
- *	
- *	Revision 1.2  1998/06/19 22:22:10  marcus
- *	Merged libggi.h + libggi_db.h -> libggi.h
- *	
- *	Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
- *	Degas initial checkin
- *	
- *	Revision 1.1.1.1  1998/06/06 20:31:04  ggiscvs
- *	Degas initial checkin
+ *  $Id$
  *
- *	Revision 1.1.1.1  1998/06/04 06:11:48  cvsggi
- *	Initial Degas checkin
- *
- *	Revision 1.3  1998/02/26 01:11:40  msundberg
- *	Changed return of ggiDBGetLayout from ggi_buffer_layout to
- *	enum ggi_buffer_layout.
- *	
- *	Revision 1.2  1997/11/15 01:13:16  willie
- *	Changed GPL to LGPL License
- *	
- *	Revision 1.1  1997/10/26 23:46:22  becka
- *	Restructured default visuals.
- *	Added some X keysyms
- *	Added some cards
- *	
- *
- * ---------------------------------------------------------------------
  */
-
 #include <stdlib.h>
 #include "internal.h"
 
