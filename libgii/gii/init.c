@@ -161,7 +161,7 @@ int giiExit(void)
 {
 	GIIDPRINT_CORE("giiExit() called\n");
 	if (!_giiLibIsUp)
-		return -1;
+		return GGI_ENOTALLOC;
 
 	if (_giiLibIsUp > 1) {
 		_giiLibIsUp--;
