@@ -261,7 +261,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-        if ((err = GGIcheckmode(vis, mode)) != 0) {
+        if ((err = ggiCheckMode(vis, mode)) != 0) {
 		return err;
 	}
 
