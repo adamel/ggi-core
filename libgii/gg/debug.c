@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   LibGG - Debug output
+   LibGG - Debug output and other cruft
 
    Copyright (C) 1997 Todd Fries	[toddf@acm.org]
    
@@ -25,7 +25,7 @@
 ******************************************************************************
 */
 
-#include <ggi/gg.h>
+#include <ggi/internal/gg.h>
 #include "plat.h"
 
 #include <stdio.h>
@@ -41,4 +41,23 @@ void ggDPrintf(int _sync, const char *subsys, const char *form,...)
 	vfprintf(stderr, form, args);
 	va_end(args);
 	if (_sync) fflush(stderr);
+}
+
+
+/* This function tries to stop or spin execution of the program 
+ * to make a tricky (usually locking related) bug easy to find with 
+ * a debugger stack trace.
+ */
+int _gg_death;
+void _gg_death_spiral(void) {
+
+	fprintf(stderr, "Code condemned to the spiral of death.\n");
+
+	/* First we try to segfault.   Assignment to a global avoids 
+	 * being optimized out at compile time.
+	 */
+	_gg_death = *((int *)NULL);
+	
+	/* If that somehow gets ignored we do a friendly infinite loop. */
+	while(1) ggUSleep(100000);
 }

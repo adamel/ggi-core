@@ -67,6 +67,8 @@ int _ggInitLocks(void);
 
 void _ggExitLocks(void);
 
+void _gg_death_spiral(void);
+
 __END_DECLS
 
 #endif /* _GGI_INTERNAL_GG_H */

@@ -1,9 +1,10 @@
 /* $Id$
 ******************************************************************************
 
-   LibGG - Mutex implementation using pthreads
+   LibGG - simple locking API implementation using pthreads
 
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 2004 Brian S. Julin	[skids@users.sourceforge.net]
    
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -35,49 +36,111 @@
 #include <pthread.h>
 #endif
 
+struct _gg_pthread_lock {
+	pthread_cond_t cond;
+	pthread_mutex_t mtx;
+	int users;
+	int canceled;
+};
+
+/* General note: while the LibGG API specifies that cancelling a thread
+ * while it is inside one of the locking functions has undefined 
+ * consequences, the below code makes a slight effort to behave well in 
+ * such instances.  It's actually a bit silly, but I was bored and still
+ * hadn't thought through that part of the API definition.  Anyway, it 
+ * just might pull us out of a badly written cleanupfunc nosedive so I 
+ * figured I'd just leave it this way -- BSJ.
+ */
+
 void  *ggLockCreate(void)
 {
-	pthread_mutex_t *ret;
-	
-	if ((ret = malloc(sizeof(pthread_mutex_t))) != NULL) {
-		if (pthread_mutex_init(ret, NULL) != 0) {
-			free((void*)ret);
-			return (void *) NULL;
-		}
+	struct _gg_pthread_lock *ret;
+	int ct;
+
+	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
+	if ((ret = calloc(1, sizeof(struct _gg_pthread_lock))) != NULL) {
+		if (pthread_mutex_init(&ret->mtx, NULL) != 0) goto bail0;
+		if (pthread_cond_init(&ret->cond, NULL) != 0) goto bail1;
 	}
+	pthread_setcanceltype(ct, NULL);
 	return (void *) ret;
+
+bail1:
+	pthread_mutex_destroy(&ret->mtx);
+bail0:
+	free((void*)ret);
+	pthread_setcanceltype(ct, NULL);
+	return (void *) NULL;
 }
 
 int ggLockDestroy(void *lock) {
-	if (pthread_mutex_destroy((pthread_mutex_t*)lock) != 0) {
-		return GGI_EBUSY;
-	}
+	pthread_mutex_t *l = &((struct _gg_pthread_lock *)lock)->mtx;
+	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
+	int ct;
+
+	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
+	if (pthread_mutex_destroy(l) != 0) goto busy;
+	if (pthread_cond_destroy(c) != 0) goto busy;
 	free(lock);
+	pthread_setcanceltype(ct, NULL);
 	return 0;
-}
-	
-int ggLock(void *lock) {
-	if (pthread_mutex_lock((pthread_mutex_t*)lock) != 0) {
-		return GGI_EUNKNOWN;
-	}
-	return 0;
+busy:
+	pthread_setcanceltype(ct, NULL);
+	return GGI_EBUSY;
 }
 
-int ggUnlock(void *lock) {
-	if (pthread_mutex_unlock((pthread_mutex_t*)lock) != 0) {
-		return GGI_EUNKNOWN;
+/* Cleanup handler to decrement lock->users if cancelled when waiting. */
+static void dec(void *thing) { if (*((int *)thing) > 1) (*((int *)thing))--; }
+
+void ggLock(void *lock) {
+	pthread_mutex_t *l = &((struct _gg_pthread_lock *)lock)->mtx;
+	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
+	int *users = &((struct _gg_pthread_lock *)lock)->users;
+	int ct;
+
+	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
+	pthread_cleanup_push(pthread_mutex_unlock, (void *)l);
+	if (pthread_mutex_lock(l)) _gg_death_spiral();
+	(*users)++;
+	if (*users > 1) {
+		pthread_cleanup_push(dec, (void *)users);
+		if (pthread_cond_wait(c, l)) _gg_death_spiral();
+		pthread_cleanup_pop(0);
 	}
-	return 0;
+	pthread_cleanup_pop(1);
+	pthread_setcanceltype(ct, NULL);
+}
+
+void ggUnlock(void *lock) {
+	pthread_mutex_t *l = &((struct _gg_pthread_lock *)lock)->mtx;
+	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
+	int *users = &((struct _gg_pthread_lock *)lock)->users;
+	int ct;
+
+	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
+	pthread_cleanup_push(pthread_mutex_unlock, (void *)l);
+	if (pthread_mutex_lock(l)) _gg_death_spiral();
+	if (*users && --(*users) && pthread_cond_signal(c)) _gg_death_spiral();
+	pthread_cleanup_pop(1);
+	pthread_setcanceltype(ct, NULL);
 }
 
 
 int ggTryLock(void *lock) {
-	switch (pthread_mutex_trylock((pthread_mutex_t*)lock)) {
-	case 0:	return 0;
+	pthread_mutex_t *l = &((struct _gg_pthread_lock *)lock)->mtx;
+	int *users = &((struct _gg_pthread_lock *)lock)->users;
+	int ret = 0;
+	int ct;
 
-	case EBUSY: return GGI_EBUSY;
-	}
-	return GGI_EUNKNOWN;
+	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
+	pthread_cleanup_push(pthread_mutex_unlock, (void *)l);
+	if (pthread_mutex_lock(l)) _gg_death_spiral();
+	if (!*users) (*users)++;
+	else ret = -1;
+	pthread_cleanup_pop(1);
+	pthread_setcanceltype(ct, NULL);
+
+	return ret;
 }
 
 int _ggInitLocks(void) {

@@ -185,9 +185,9 @@ GGAPIFUNC void *ggLockCreate(void);
 
 GGAPIFUNC int ggLockDestroy(void *lock);
 
-GGAPIFUNC int ggLock(void *lock);
+GGAPIFUNC void ggLock(void *lock);
 
-GGAPIFUNC int ggUnlock(void *lock);
+GGAPIFUNC void ggUnlock(void *lock);
 
 GGAPIFUNC int ggTryLock(void *lock);
 
