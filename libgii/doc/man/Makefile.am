@@ -108,7 +108,7 @@ man_MANS = \
  filter-mouse.7	\
  filter-save.7	\
  filter-tcp.7	\
- gg-errors.3	\
+ gg-error.3	\
  gg-queue.3	\
  gg-tree.3	\
  gg-types.3	\
@@ -135,10 +135,10 @@ man_MANS = \
  ggUSlumber.3	\
  ggUnlock.3	\
  ggUnregisterCleanup.3	\
- ggi-errors.3	\
+ ggi-error.3	\
  ggstrlcat.3	\
  ggstrlcpy.3	\
- gii-errors.3	\
+ gii-error.3	\
  giiAddEventMask.3	\
  giiClose.3	\
  giiEventPoll.3	\

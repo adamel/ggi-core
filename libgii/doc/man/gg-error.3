@@ -1,6 +1,6 @@
-.TH "gg-errors" 3 "2004-11-14" "libgg-current" GGI
+.TH "gg-error" 3 "2004-11-15" "libgg-current" GGI
 .SH NAME
-\fBgg-errors\fR, \fBgii-errors\fR, \fBggi-errors\fR : GGI error definitions
+\fBgg-error\fR, \fBgii-error\fR, \fBggi-error\fR : GGI error definitions
 .SH SYNOPSIS
 .nb
 .nf
@@ -52,3 +52,5 @@ GGI_EEVOVERFLOW       -42     /* Overflow when queuing event */
 GGI_EUNKNOWN          -99     /* Unknown error */
 .fi
 
+The values -1 to -19 are reserved for extensions. See their error manpage
+for the details.
