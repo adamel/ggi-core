@@ -171,7 +171,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->opcolor->getgammamap	= GGI_quartz_getgammamap;
 
 
-	if (tolower((int)options[OPT_NOINPUT].result[0]) == 'n') {
+	if (tolower((uint8)options[OPT_NOINPUT].result[0]) == 'n') {
 		gii_input *inp;
 		gii_inputcocoa_arg _args;
 

@@ -101,7 +101,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 							 the subvisual */
 		}
 
-		while (*args && isspace((int)*args)) args++;
+		while (*args && isspace((uint8)*args)) args++;
 
 		if (*args == 0) {
 			break;

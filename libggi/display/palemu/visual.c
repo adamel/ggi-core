@@ -101,7 +101,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	/* Find out the parent target. */
-	while (args && *args && isspace((int)*args)) {
+	while (args && *args && isspace((uint8)*args)) {
 		args++;
 	}
 

@@ -101,7 +101,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	 * behaviour of KGI display: let GGI open the input. Otherwise,
 	 * try to open the /dev/event corresponding to ower /dev/graphic
 	 */
-	if (tolower((int)options[KGI_OPT_NOINPUT].result[0]) == 'n') {
+	if (tolower((uint8)options[KGI_OPT_NOINPUT].result[0]) == 'n') {
 #ifdef HAVE_SNPRINTF
 		snprintf(eventname, 32, "kii:-device=/dev/event%i",
 			 KGI_CTX(vis).mapper.graphic);
