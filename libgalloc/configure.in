@@ -9,7 +9,7 @@ dnl Put the name and version of the package here
 AM_INIT_AUTOMAKE(libgalloc,1.0,-)
 
 AM_MAINTAINER_MODE
-AM_DISABLE_STATIC
+AC_DISABLE_STATIC
 
 
 dnl ========================================================================
@@ -39,7 +39,7 @@ dnl Tell the build system that this is a well-written extension from which
 dnl it is possible to build Win32 DLLs
 AC_LIBTOOL_WIN32_DLL
 dnl Configure libtool
-AM_PROG_LIBTOOL
+AC_PROG_LIBTOOL
 dnl Check for the 'install' program
 AC_PROG_INSTALL
 
