@@ -95,5 +95,9 @@ generic-ioctl 			default/ioctl.@DLLEXT@
 # libGGImisc configuration
 .include @ggi_confdir@/libggimisc.conf
 
+# libGGIwmh extension
+.include @ggi_confdir@/libggiwmh.conf
+
 # libGGImesa support
 .include @ggi_confdir@/ggimesa.conf
+
