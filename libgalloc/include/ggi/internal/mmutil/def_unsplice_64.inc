@@ -49,7 +49,7 @@
     if (bP->out.boff + bP->datasize > 64) 
     *((u_int64_t *)bB + 1) =
       (0xffffffffffffffff << (128 - (bP->out.boff + bP->datasize))) &
-      (*((u_int64_t *)bB) << ((bP->out.boff + bP->datasize) - 64));
+      (*((u_int64_t *)bB) << (64 - bP->out.boff));
     *((u_int64_t *)bB) >>= bP->out.boff;
     if (bP->out.boff + bP->datasize < 64) 
     *((u_int64_t *)bB) &= 
@@ -72,3 +72,5 @@
   /* Adapt to the endianness of the block */
   BO_DO_BLOCKSWAB64(bP, *((u_int64_t *)bB));
   BO_DO_BLOCKSWAB64(bP, *((u_int64_t *)bB + 1));
+
+

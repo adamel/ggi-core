@@ -48,24 +48,44 @@ int main (void) {
 
   bp = &(inbo->parms[0]);
 
-  bp->in.boff = 32;
+  bp->offset = 32;
   bp->datasize = 32;
+  bp->step = 64;
   bp->access = 0;
   bp->parmtype = BO_PT_JUSTIFY_MS | 1;
   bp->arg.s64 = 1;
 
   bp = &(outbo->parms[0]);
 
-  bp->out.boff = 50;
+  bp->offset = 50;
   bp->datasize = 16;
+  bp->step = 16;
   bp->access = 0;
   bp->parmtype = 1;
   bp->arg.s64 = 1;
+
+  printf("Copying %16.16llx %16.16llx:%i-%i\n", 
+	 inblock[0], inblock[1], inbo->parms[0].offset, 
+	 inbo->parms[0].offset + inbo->parms[0].datasize);
+
+  printf("...into %16.16llx %16.16llx:%i-%i\n", 
+	 outblock[0], outblock[1], outbo->parms[0].offset, 
+	 outbo->parms[0].offset + outbo->parms[0].datasize);
 
   bo_match(inbo, outbo);
   bo_set_in_idx(inbo, 0);
   bo_set_out_idx(outbo, 0);
   bo_go(inbo, outbo, 1);
 
+  printf("yeilds  %16.16llx %16.16llx.\n", outblock[0], outblock[1]);
+
+#if __BYTE_ORDER != __BIG_ENDIAN
+  printf("That might not be obvious to the naked eye, as you are not\n"
+	 "running on a big-endian machine.\n");
+#endif
+
 }
+
+
+
 

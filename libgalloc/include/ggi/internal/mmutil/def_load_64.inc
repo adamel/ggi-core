@@ -26,6 +26,7 @@
         are loading an input parameter or preloading an output parameter.
 */
 
+
   bM = (0xffff << (16 - (bP->bDir.boff + bP->datasize + 7) / 8)) 
 	& (0xffff >> (bP->bDir.boff / 8));
   if (bP->access & BO_EB_RE_32) 

@@ -21,7 +21,6 @@
         type (batchparm *)
 */
 
-
   /* Make it native-endian so we can shift the bitfield around correctly */
   BO_DO_BLOCKSWAB64(bP, *((u_int64_t *)bB));
   BO_DO_BLOCKSWAB64(bP, *((u_int64_t *)bB + 1));
@@ -58,17 +57,17 @@
     }
     /* Fill out least signifigant bits. */
     if (bP->datasize < 64) 
-      *((u_int64_t *)bB) |= *((u_int64_t *)bB + 1) >> bP->datasize;
+      *((u_int64_t *)bB) |= *((u_int64_t *)bB) >> bP->datasize;
     if (bP->datasize < 32) 
-      *((u_int64_t *)bB) |= *((u_int64_t *)bB + 1) >> (bP->datasize * 2);
+      *((u_int64_t *)bB) |= *((u_int64_t *)bB) >> (bP->datasize * 2);
     if (bP->datasize < 16) 
-      *((u_int64_t *)bB) |= *((u_int64_t *)bB + 1) >> (bP->datasize * 4);
+      *((u_int64_t *)bB) |= *((u_int64_t *)bB) >> (bP->datasize * 4);
     if (bP->datasize < 8)
-      *((u_int64_t *)bB) |= *((u_int64_t *)bB + 1) >> (bP->datasize * 8);
+      *((u_int64_t *)bB) |= *((u_int64_t *)bB) >> (bP->datasize * 8);
     if (bP->datasize < 4)
-      *((u_int64_t *)bB) |= *((u_int64_t *)bB + 1) >> (bP->datasize * 16);
+      *((u_int64_t *)bB) |= *((u_int64_t *)bB) >> (bP->datasize * 16);
     if (bP->datasize < 2)
-      *((u_int64_t *)bB) |= *((u_int64_t *)bB + 1) >> 32;
+      *((u_int64_t *)bB) |= *((u_int64_t *)bB) >> 32;
   }
   else {
     if ((bP->in.boff + bP->datasize) < 64)
