@@ -33,7 +33,8 @@ LibGGI versions provided of most LibGII functions simply take a
 \fBggi_visual_t\fR rather than \fBgii_input_t\fR for convenience during
 everyday usage.  Events are LibGII types.  All other semantics are the
 same; see \fBlibgii(7)\fR for details.
-BImprotant:R
+.RS
+\fBImprotant:\fR
 By default LibGGI visuals autodetect and open the appropriate
 inputs, including mouse and keyboard and any other inputs that are
 'intrinsic' to the visual e.g. any registered X11 input device
@@ -43,6 +44,7 @@ because an input device is already open).  The LibGGI \fBggiEvent*\fR
 functions \fImust\fR be used to do event handling with LibGGI visuals,
 and provide adequate support for most everyday, single-visual
 usage.
+
 Advanced management of input sources is accomplished by detaching
 the input from the visual and using LibGII functions on the
 separate visual handle (see \fBggiDetachInput(3)\fR).  This is
@@ -51,5 +53,6 @@ visuals, because when two visuals share the same joined input, you
 cannot ggiClose both of the visuals (a fatal error will result,
 because closing the first visual closes both of the joined inputs
 and leaves the second closed visual with a stale input handle.)
+.RE
 .SH SEE ALSO
 \fBgiiSetEventMask(3)\fR, \fBgiiEventPoll(3)\fR, \fBggiGetInput(3)\fR
