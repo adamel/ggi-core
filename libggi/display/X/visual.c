@@ -43,7 +43,7 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 			XDestroyImage(xhook->ximage_list[i]);
 		xhook->ximage_list[i] = NULL;
 
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 		if (xhook->shminfo[i].shmid!=-1) {	
 			XShmDetach(xhook->display, &(xhook->shminfo[i]));
 			DPRINT_MISC("_GGIfreedbs: XShmDetach(%p, %d)\n",
@@ -79,7 +79,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	xinfo->gc=0;
 	for(i = 0; i<8; i++) {
 		xinfo->ximage_list[i]=NULL;
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 		xinfo->shminfo[i].shmid=-1;
 	}
 	xinfo->have_shm=0;
@@ -101,7 +101,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	DPRINT_MISC("X-target has display %s\n",args);
 
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 	if (XShmQueryExtension(xinfo->display)) {
 		
 		DPRINT_MISC("X-target: Enabling use of XSHM extension\n");
@@ -122,16 +122,16 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	MANSYNC_init(vis);
 	
 	/* Has mode management */
-	vis->opdisplay->flush=GGIflush;
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->getapi =GGIgetapi;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->flush=GGI_X_flush;
+	vis->opdisplay->getmode=GGI_X_getmode;
+	vis->opdisplay->setmode=GGI_X_setmode;
+	vis->opdisplay->checkmode=GGI_X_checkmode;
+	vis->opdisplay->getapi =GGI_X_getapi;
+	vis->opdisplay->setflags=GGI_X_setflags;
 
 	/* Has Event management */
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->eventpoll=GGI_X_eventpoll;
+	vis->opdisplay->eventread=GGI_X_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	DPRINT_MISC("X-target fully up\n");

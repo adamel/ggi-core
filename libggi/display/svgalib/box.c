@@ -30,7 +30,7 @@
 /**********************/
 /* draw/get/put a box */
 /**********************/
-int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
+int GGI_svga_drawbox(ggi_visual *vis,int x,int y,int width,int length)
 {
 	int x2;
   
@@ -63,7 +63,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 	return 0;
 }
 
-int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
+int GGI_svga_putbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
 	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8 * width;
 	ggi_coord  tl=LIBGGI_GC(vis)->cliptl, br=LIBGGI_GC(vis)->clipbr;

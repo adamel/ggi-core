@@ -26,22 +26,31 @@
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 
-#if defined(__CYGWIN32__) || defined (_AIX) || defined(__MINGW32__)
-#define NO_SHM
-#endif
-
-#ifndef NO_SHM
-#include <sys/ipc.h>
+#ifdef HAVE_SYS_SHM_H
+#define HAVE_SHM
 #include <sys/shm.h>
 #include <X11/extensions/XShm.h>
 #endif
 
-#if defined(__osf__) && !defined(XShmQueryExtension)
+#if defined(__osf__)
 extern int XShmQueryExtension(Display *);
 #endif
 
 #include <ggi/internal/ggi-dl.h>
 #include "../mansync/mansync.h"
+
+ggifunc_flush		GGI_X_flush;
+ggifunc_getmode		GGI_X_getmode;
+ggifunc_setmode		GGI_X_setmode;
+ggifunc_checkmode	GGI_X_checkmode;
+ggifunc_getapi 		GGI_X_getapi;
+ggifunc_setflags	GGI_X_setflags;
+
+ggifunc_eventpoll	GGI_X_eventpoll;
+ggifunc_eventread	GGI_X_eventread;
+ggifunc_seteventmask	GGIseteventmask;
+
+ggifunc_setpalvec	GGI_X_setpalvec;
 
 struct Xhooks { 
 	Display *display;
@@ -64,7 +73,7 @@ struct Xhooks {
 	short   red_shift;
 	short   green_shift;
 	short   blue_shift;
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 	XShmSegmentInfo shminfo[8];               /* Segment info.  */
 	int     have_shm;
 	int	shmerror;

@@ -215,7 +215,7 @@ static int _ggi_clip2d(
   }
 }
 
-int GGIdrawline(ggi_visual *vis, int _x, int _y, int _xe, int _ye)
+int GGI_tile_drawline(ggi_visual *vis, int _x, int _y, int _xe, int _ye)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 #define cliptl	(tilehook->vis_origins[i])

@@ -25,7 +25,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_Xlib_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	XDrawLine(XLIB_PRIV(vis)->display, 
 			  XLIB_PRIV(vis)->window,
@@ -36,7 +36,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;     
 }
 
-int GGIputhline(ggi_visual *vis, int x, int y, int w, void *data)
+int GGI_Xlib_puthline(ggi_visual *vis, int x, int y, int w, void *data)
 {
 	XImage *ximg;
 	

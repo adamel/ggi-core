@@ -31,7 +31,7 @@
  * just the head one.
  */
 
-ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
+ggi_event_mask GGI_multi_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
@@ -39,7 +39,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	return ggiEventPoll(mm->vis_list->vis, mask, t);
 }
 
-int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
+int GGI_multi_eventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 

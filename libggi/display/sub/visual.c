@@ -26,7 +26,7 @@
 #include <string.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "SubVisual.h"
+#include "subtarget.h"
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
@@ -35,7 +35,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_FD(vis)=-1;
 
 	if (! args) {
-	
+
 		fprintf(stderr,"display-multi needs pointer to real visual as argument.\n");
 		return -1;
 	}
@@ -44,7 +44,10 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_GC(vis)=_ggi_malloc(sizeof(ggi_gc));
 
 	subinfo->parent=NULL;
-	/* Hack to work around a bug in gcc 2.8.1 */
+	/* Hack to work around a bug in gcc 2.8.1
+	   Should be:
+	   sscanf(args,"%p",&(subinfo->parent));
+	*/
 	{
 		void *tmpptr = subinfo->parent;
 		sscanf(args,"%p",&tmpptr);
@@ -54,55 +57,55 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	subinfo->botright.x=subinfo->botright.y=0;
 
 	/* Has mode management */
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->flush=GGIflush;                                 
-	vis->opdisplay->getapi=GGIgetapi;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->getmode=GGI_sub_getmode;
+	vis->opdisplay->setmode=GGI_sub_setmode;
+	vis->opdisplay->checkmode=GGI_sub_checkmode;
+	vis->opdisplay->flush=GGI_sub_flush;
+	vis->opdisplay->getapi=GGI_sub_getapi;
+	vis->opdisplay->setflags=GGI_sub_setflags;
 
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->eventpoll=GGI_sub_eventpoll;
+	vis->opdisplay->eventread=GGI_sub_eventread;
 
-	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->fillscreen=GGI_sub_fillscreen;
 
-	vis->opdraw->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGI_sub_setorigin;
 
-	vis->opdraw->putc=GGIputc;
-	vis->opdraw->puts=GGIputs;
+	vis->opdraw->putc=GGI_sub_putc;
+	vis->opdraw->puts=GGI_sub_puts;
 
-	vis->opdraw->drawpixel_nc=GGIdrawpixel;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->putpixel_nc=GGIputpixel;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->getpixel=GGIgetpixel;
+	vis->opdraw->drawpixel_nc=GGI_sub_drawpixel;
+	vis->opdraw->drawpixel=GGI_sub_drawpixel;
+	vis->opdraw->putpixel_nc=GGI_sub_putpixel;
+	vis->opdraw->putpixel=GGI_sub_putpixel;
+	vis->opdraw->getpixel=GGI_sub_getpixel;
 
-	vis->opdraw->drawhline=GGIdrawhline;
-	vis->opdraw->puthline=GGIputhline;
-	vis->opdraw->gethline=GGIgethline;
+	vis->opdraw->drawhline=GGI_sub_drawhline;
+	vis->opdraw->puthline=GGI_sub_puthline;
+	vis->opdraw->gethline=GGI_sub_gethline;
 
-	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->putvline=GGIputvline;
-	vis->opdraw->getvline=GGIgetvline;
+	vis->opdraw->drawvline=GGI_sub_drawvline;
+	vis->opdraw->putvline=GGI_sub_putvline;
+	vis->opdraw->getvline=GGI_sub_getvline;
 
-	vis->opdraw->drawbox=GGIdrawbox;
-	vis->opdraw->putbox=GGIputbox;
-	vis->opdraw->getbox=GGIgetbox;
+	vis->opdraw->drawbox=GGI_sub_drawbox;
+	vis->opdraw->putbox=GGI_sub_putbox;
+	vis->opdraw->getbox=GGI_sub_getbox;
 
-	vis->opdraw->drawline=GGIdrawline;
-	vis->opdraw->copybox=GGIcopybox;
+	vis->opdraw->drawline=GGI_sub_drawline;
+	vis->opdraw->copybox=GGI_sub_copybox;
 
-	vis->opdraw->crossblit=GGIcrossblit;
+	vis->opdraw->crossblit=GGI_sub_crossblit;
 
-	vis->opcolor->getgamma=GGIgetgamma;                                  
-	vis->opcolor->setgamma=GGIsetgamma;                                  
-	vis->opcolor->getgammamap=GGIgetgammamap;                            
-	vis->opcolor->setgammamap=GGIsetgammamap;                            
+	vis->opcolor->getgamma=GGI_sub_getgamma;
+	vis->opcolor->setgamma=GGI_sub_setgamma;
+	vis->opcolor->getgammamap=GGI_sub_getgammamap;
+	vis->opcolor->setgammamap=GGI_sub_setgammamap;
 
-	vis->opcolor->mapcolor=GGImapcolor;                                  
-	vis->opcolor->unmappixel=GGIunmappixel;                              
-	vis->opcolor->setpalvec=GGIsetpalvec;                                
-	vis->opcolor->getpalvec=GGIgetpalvec;                                
+	vis->opcolor->mapcolor=GGI_sub_mapcolor;
+	vis->opcolor->unmappixel=GGI_sub_unmappixel;
+	vis->opcolor->setpalvec=GGI_sub_setpalvec;
+	vis->opcolor->getpalvec=GGI_sub_getpalvec;
 
 	return GGI_DL_OPDISPLAY;
 }

@@ -26,13 +26,13 @@
 
 /************************** GGI Functions ***************************/
 /* Event Handling */
-ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
+ggi_event_mask GGI_tile_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			    struct timeval *t)
 {
 	return ggiEventPoll(TILE_PRIV(vis)->vislist[0], mask, t);
 }
 
-int GGIeventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
+int GGI_tile_eventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
 {
 	return ggiEventRead(TILE_PRIV(vis)->vislist[0], ev, mask);
 }

@@ -30,7 +30,7 @@
 #include "filehook.h"
 
 
-extern int GGIresetmode(ggi_visual *vis);
+int GGI_file_resetmode(ggi_visual *vis);
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
@@ -50,11 +50,11 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	ff->filename = strdup(args);
 	
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->getapi=GGIgetapi;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->getmode=GGI_file_getmode;
+	vis->opdisplay->setmode=GGI_file_setmode;
+	vis->opdisplay->getapi=GGI_file_getapi;
+	vis->opdisplay->checkmode=GGI_file_checkmode;
+	vis->opdisplay->setflags=GGI_file_setflags;
 	
 	return GGI_DL_OPDISPLAY;
 }
@@ -65,7 +65,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-file: going down.\n");
 	
-	GGIresetmode(vis);
+	GGI_file_resetmode(vis);
 
 	free(ff->filename);
 

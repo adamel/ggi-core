@@ -26,6 +26,35 @@
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 
+ggifunc_flush		GGI_X_flush;
+ggifunc_getmode		GGI_X_getmode;
+ggifunc_setmode		GGI_X_setmode;
+ggifunc_checkmode	GGI_X_checkmode;
+ggifunc_getapi 		GGI_X_getapi;
+ggifunc_setflags	GGI_Xlib_setflags;
+
+ggifunc_eventpoll	GGI_X_eventpoll;
+ggifunc_eventread	GGI_X_eventread;
+ggifunc_seteventmask	GGIseteventmask;
+
+ggifunc_setpalvec	GGI_X_setpalvec;
+
+ggifunc_drawpixel	GGI_Xlib_drawpixel;
+ggifunc_putpixel	GGI_Xlib_putpixel;
+ggifunc_getpixel	GGI_Xlib_getpixel;
+
+ggifunc_drawline	GGI_Xlib_drawline;
+ggifunc_drawhline	GGI_Xlib_drawhline;
+ggifunc_puthline	GGI_Xlib_puthline;
+ggifunc_drawvline	GGI_Xlib_drawvline;
+ggifunc_putvline	GGI_Xlib_putvline;
+	 
+ggifunc_drawbox		GGI_Xlib_drawbox;
+ggifunc_putbox		GGI_Xlib_putbox;
+ggifunc_copybox		GGI_Xlib_copybox;
+ggifunc_getbox		GGI_Xlib_getbox;
+ggifunc_fillscreen	GGI_Xlib_fillscreen;
+
 struct Xhooks { 
 	Display *display;
 	Colormap cmap;
@@ -58,5 +87,5 @@ struct Xhooks {
 #define XLIB_DOSYNC(vis) \
 {\
 	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))\
-		GGIflush(vis);\
+		GGI_X_flush(vis);\
 }

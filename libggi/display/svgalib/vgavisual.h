@@ -48,10 +48,6 @@
 ***************************************************************************
 */
 
-#include <vga.h>
-#include <vgakeyboard.h>
-#include <vgamouse.h>
-
 /*
  * ------------------------------------------------------------------------
  * Things you might want to change.
@@ -74,7 +70,39 @@
  * ------------------------------------------------------------------------
  */ 
 
+#include <vga.h>
+#include <vgakeyboard.h>
+#include <vgamouse.h>
+
+#include <ggi/internal/ggi-dl.h>
 #include "../common/modelist.h"
+
+ggifunc_flush		GGI_svga_flush;
+ggifunc_getmode		GGI_svga_getmode;
+ggifunc_setmode		GGI_svga_setmode;
+ggifunc_getapi		GGI_svga_getapi;
+ggifunc_checkmode	GGI_svga_checkmode;
+ggifunc_setflags	GGI_svga_setflags;
+
+ggifunc_eventpoll	GGI_svga_eventpoll;
+ggifunc_eventread	GGI_svga_eventread;
+ggifunc_seteventmask	GGIseteventmask;
+
+ggifunc_putpixel	GGI_svga_putpixel;
+ggifunc_putpixel	GGI_svga_putpixel_nc;
+ggifunc_getpixel	GGI_svga_getpixel;
+ggifunc_drawpixel	GGI_svga_drawpixel;
+ggifunc_drawpixel	GGI_svga_drawpixel_nc;
+ggifunc_drawhline	GGI_svga_drawhline;
+ggifunc_drawhline	GGI_svga_drawhline_nc;
+ggifunc_drawvline	GGI_svga_drawvline;
+ggifunc_drawvline	GGI_svga_drawvline_nc;
+ggifunc_drawbox		GGI_svga_drawbox;
+ggifunc_puthline	GGI_svga_puthline;
+ggifunc_gethline	GGI_svga_gethline;
+ggifunc_putbox		GGI_svga_putbox;
+
+ggifunc_setpalvec	GGI_svga_setpalvec;
 
 struct svga_priv {
 	ggi_modelistmode  *availmodes;

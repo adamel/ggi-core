@@ -44,7 +44,7 @@ static struct sigaction old_signals[sizeof(vga_signals)];
 
 
 
-void _GGIfreedbs(ggi_visual *vis) {
+void _GGI_svga_freedbs(ggi_visual *vis) {
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
@@ -171,16 +171,16 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	_GGIchecksvgamodes(vis);
 
 	/* Has mode management */
-	vis->opdisplay->flush=GGIflush;
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->getapi=GGIgetapi;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->flush=GGI_svga_flush;
+	vis->opdisplay->getmode=GGI_svga_getmode;
+	vis->opdisplay->setmode=GGI_svga_setmode;
+	vis->opdisplay->getapi=GGI_svga_getapi;
+	vis->opdisplay->checkmode=GGI_svga_checkmode;
+	vis->opdisplay->setflags=GGI_svga_setflags;
 
 	/* Has Event management */
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->eventpoll=GGI_svga_eventpoll;
+	vis->opdisplay->eventread=GGI_svga_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
@@ -192,7 +192,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	_GGIexitfunc();
 
-	_GGIfreedbs(vis);
+	_GGI_svga_freedbs(vis);
 
 	/* Get rid of SVGAlib's signal handlers */
 	for(i = 0; i<sizeof(vga_signals); i++)

@@ -32,7 +32,7 @@
 /* draw/get/put a single pixel */
 /*******************************/
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGI_Xlib_drawpixel(ggi_visual *vis,int x,int y)
 {
 	XDrawPoint(XLIB_PRIV(vis)->display,
 			   XLIB_PRIV(vis)->window,
@@ -43,7 +43,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_Xlib_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	XSetForeground(XLIB_PRIV(vis)->display,
 				   XLIB_PRIV(vis)->tempgc,
@@ -67,7 +67,7 @@ static int errorhandler (Display * disp, XErrorEvent * event)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
+int GGI_Xlib_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 {
 	int ret = 0;
 	XImage *ximg;

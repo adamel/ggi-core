@@ -29,6 +29,13 @@
 #include <sys/shm.h>
 #endif
 
+ggifunc_getmode		GGI_memory_getmode;
+ggifunc_setmode		GGI_memory_setmode;
+ggifunc_getapi		GGI_memory_getapi;
+ggifunc_checkmode	GGI_memory_checkmode;
+ggifunc_setflags	GGI_memory_setflags;
+ggifunc_setpalvec	GGI_memory_setpalvec;
+
 enum memtype { 
 	MT_MALLOC, 		/* No parameters  : memory is malloced */
 	MT_EXTERN, 		/* only a pointer : draw there. Take care it is big enough. */
@@ -46,4 +53,4 @@ struct memhooks {
 
 #define MEMLIB_PRIV(vis) ((struct memhooks *)LIBGGI_PRIVATE(vis))
 
-extern int GGIresetmode(ggi_visual *vis);
+int _GGI_memory_resetmode(ggi_visual *vis);

@@ -32,10 +32,10 @@
 
 #include "../common/pixfmt-setup.inc"
 
-extern void _GGIfreedbs(ggi_visual *);
+void _GGI_svga_freedbs(ggi_visual *);
 
 #if 0 /* Doesn't work yet */
-int GGIsetorigin(ggi_visual *vis,int x,int y)
+int GGI_svga_setorigin(ggi_visual *vis,int x,int y)
 {
 	if (x != 0 || y<0 || y> LIBGGI_MODE(vis)->virt.y )
 		return -EINVAL;
@@ -50,12 +50,12 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 }
 #endif
 
-int GGIflush(ggi_visual *vis)
+int GGI_svga_flush(ggi_visual *vis)
 {
 	return 0;
 }
 	
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_svga_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	switch(num) {
 		case 0:
@@ -89,7 +89,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	char modestr[64], *colors;
 	int modenum;
@@ -105,10 +105,10 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	}
 
-	if(GGIcheckmode(vis, tm))
+	if(GGI_svga_checkmode(vis, tm))
 		return -1;
 	
-	/* See GGIcheckmode() for details... */
+	/* See GGI_svga_checkmode() for details... */
 	switch(tm->graphtype) {
 	case GT_1BIT : colors = "2"; break;
 	case GT_4BIT : colors = "16"; break;
@@ -120,7 +120,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	default: return -EINVAL;
 	}
 
-	_GGIfreedbs(vis);
+	_GGI_svga_freedbs(vis);
 
 	/* Form a SVGAlib mode number */
 	sprintf(modestr, "G%dx%dx%s", tm->visible.x, tm->visible.y, colors);
@@ -176,7 +176,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		vis->palette = _ggi_malloc((1 << GT_DEPTH(tm->graphtype))*
 					sizeof(ggi_color));
 
-		vis->opcolor->setpalvec=GGIsetpalvec;
+		vis->opcolor->setpalvec=GGI_svga_setpalvec;
 
 		/* Load current palette */
 		for(;i>=0;i--) {
@@ -198,7 +198,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+	for(id=1;0==GGI_svga_getapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 
 		if (err) {
@@ -214,23 +214,23 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	/*vis->opdraw->setorigin=GGIsetorigin;*/
 	
 	if (visinfo->ismodex) {
-		vis->opdraw->putpixel_nc=GGIputpixel_nc;
-		vis->opdraw->putpixel=GGIputpixel;
-		vis->opdraw->getpixel=GGIgetpixel;
-		vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-		vis->opdraw->drawpixel=GGIdrawpixel;
-		vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-		vis->opdraw->drawhline=GGIdrawhline;
-		vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-		vis->opdraw->drawvline=GGIdrawvline;
-		vis->opdraw->drawbox=GGIdrawbox;
-		vis->opdraw->puthline=GGIputhline;
-		vis->opdraw->gethline=GGIgethline;
-		vis->opdraw->putbox=GGIputbox;
+		vis->opdraw->putpixel_nc=GGI_svga_putpixel_nc;
+		vis->opdraw->putpixel=GGI_svga_putpixel;
+		vis->opdraw->getpixel=GGI_svga_getpixel;
+		vis->opdraw->drawpixel_nc=GGI_svga_drawpixel_nc;
+		vis->opdraw->drawpixel=GGI_svga_drawpixel;
+		vis->opdraw->drawhline_nc=GGI_svga_drawhline_nc;
+		vis->opdraw->drawhline=GGI_svga_drawhline;
+		vis->opdraw->drawvline_nc=GGI_svga_drawvline_nc;
+		vis->opdraw->drawvline=GGI_svga_drawvline;
+		vis->opdraw->drawbox=GGI_svga_drawbox;
+		vis->opdraw->puthline=GGI_svga_puthline;
+		vis->opdraw->gethline=GGI_svga_gethline;
+		vis->opdraw->putbox=GGI_svga_putbox;
 	}
 
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
-		vis->opcolor->setpalvec=GGIsetpalvec;
+		vis->opcolor->setpalvec=GGI_svga_setpalvec;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
@@ -243,7 +243,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_svga_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	int ret, err = 0;
 
@@ -298,7 +298,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 /* get the current mode */
 /************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_svga_getmode(ggi_visual *vis,ggi_mode *tm)
 {
 	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
@@ -311,7 +311,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_svga_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
 	return 0;

@@ -1,13 +1,11 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Display memory : mode management
 
    Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
    Copyright (C) 1998 Steve Cheng    [steve@ggi-project.org]
    Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -23,9 +21,7 @@
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
-   ----------------------------------------------------------------------
-
-   $Id$
+***************************************************************************
 */
 
 #include <stdio.h>
@@ -87,7 +83,7 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+int GGI_memory_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	ggi_mode *mode = LIBGGI_MODE(vis);
 
@@ -138,7 +134,7 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 
 	DPRINT("display-memory: _GGIdomode: got framebuffer memory\n");
 
-	for(sug.id=1;0==GGIgetapi(vis,sug.id,sug.name,sug.args);sug.id++) {
+	for(sug.id=1;0==GGI_memory_getapi(vis,sug.id,sug.name,sug.args);sug.id++) {
 
 		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
 
@@ -153,13 +149,13 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
-		vis->opcolor->setpalvec = GGIsetpalvec;
+		vis->opcolor->setpalvec = GGI_memory_setpalvec;
 	}
 	
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_memory_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	int err;
 
@@ -187,7 +183,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_memory_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	int err=0;
 
@@ -232,7 +228,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	return err;	
 }
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_memory_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	DPRINT("display-memory: GGIgetmode(%p,%p)\n", vis, mode);
 
@@ -244,7 +240,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIresetmode(ggi_visual *vis)
+int _GGI_memory_resetmode(ggi_visual *vis)
 {
 	DPRINT("display-memory: GGIresetmode(%p)\n", vis);
 
@@ -253,13 +249,13 @@ int GGIresetmode(ggi_visual *vis)
 	return 0;
 }
 
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_memory_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
 	return 0;
 }
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_memory_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	DPRINT("memory setpalette.\n");
 	if (start == -1) start = 0;

@@ -87,18 +87,18 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		}
 	}
 
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->getapi=GGIgetapi;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->getmode=GGI_memory_getmode;
+	vis->opdisplay->setmode=GGI_memory_setmode;
+	vis->opdisplay->getapi=GGI_memory_getapi;
+	vis->opdisplay->checkmode=GGI_memory_checkmode;
+	vis->opdisplay->setflags=GGI_memory_setflags;
 	
 	return GGI_DL_OPDISPLAY;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	GGIresetmode(vis);
+	_GGI_memory_resetmode(vis);
 
 	switch(MEMLIB_PRIV(vis)->memtype) {
 	case MT_MALLOC:

@@ -28,7 +28,7 @@
 
 #include "tilevisual.h"
 
-int GGIflush_db(ggi_visual *vis)
+int GGI_tile_flush_db(ggi_visual *vis)
 {
 	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i, width, height;
@@ -86,7 +86,7 @@ int GGIflush_db(ggi_visual *vis)
 	return 0;
 }
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_tile_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	int depth;
 
@@ -136,7 +136,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+	for(id=1;0==GGI_tile_getapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 
 		if (err) {
@@ -149,57 +149,57 @@ static int _GGIdomode(ggi_visual *vis)
 	}
 
 	if(!TILE_PRIV(vis)->use_db) {
-		vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-		vis->opdraw->drawpixel=GGIdrawpixel;
-		vis->opdraw->putpixel_nc=GGIputpixel_nc;
-		vis->opdraw->putpixel=GGIputpixel;
-		vis->opdraw->getpixel=GGIgetpixel;
+		vis->opdraw->drawpixel_nc=GGI_tile_drawpixel_nc;
+		vis->opdraw->drawpixel=GGI_tile_drawpixel;
+		vis->opdraw->putpixel_nc=GGI_tile_putpixel_nc;
+		vis->opdraw->putpixel=GGI_tile_putpixel;
+		vis->opdraw->getpixel=GGI_tile_getpixel;
 
-		vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-		vis->opdraw->drawhline=GGIdrawhline;
-		vis->opdraw->puthline=GGIputhline;
-		vis->opdraw->gethline=GGIgethline;
+		vis->opdraw->drawhline_nc=GGI_tile_drawhline_nc;
+		vis->opdraw->drawhline=GGI_tile_drawhline;
+		vis->opdraw->puthline=GGI_tile_puthline;
+		vis->opdraw->gethline=GGI_tile_gethline;
 
-		vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-		vis->opdraw->drawvline=GGIdrawvline;
-		vis->opdraw->putvline=GGIputvline;
-		vis->opdraw->getvline=GGIgetvline;
+		vis->opdraw->drawvline_nc=GGI_tile_drawvline_nc;
+		vis->opdraw->drawvline=GGI_tile_drawvline;
+		vis->opdraw->putvline=GGI_tile_putvline;
+		vis->opdraw->getvline=GGI_tile_getvline;
 
-		vis->opdraw->drawbox=GGIdrawbox;
-		vis->opdraw->putbox=GGIputbox;
-		vis->opdraw->getbox=GGIgetbox;
+		vis->opdraw->drawbox=GGI_tile_drawbox;
+		vis->opdraw->putbox=GGI_tile_putbox;
+		vis->opdraw->getbox=GGI_tile_getbox;
 
-		vis->opdraw->copybox=GGIcopybox;
-		vis->opdraw->fillscreen=GGIfillscreen;
+		vis->opdraw->copybox=GGI_tile_copybox;
+		vis->opdraw->fillscreen=GGI_tile_fillscreen;
 
-		vis->opdraw->setdisplayframe=GGIsetdisplayframe;
-		vis->opdraw->setreadframe=GGIsetreadframe;
-		vis->opdraw->setwriteframe=GGIsetwriteframe;
+		vis->opdraw->setdisplayframe=GGI_tile_setdisplayframe;
+		vis->opdraw->setreadframe=GGI_tile_setreadframe;
+		vis->opdraw->setwriteframe=GGI_tile_setwriteframe;
 
-		vis->opdraw->drawline=GGIdrawline;
+		vis->opdraw->drawline=GGI_tile_drawline;
 #if 0	/* Not implemented */
-		vis->opdraw->putc=GGIputc;
-		vis->opdraw->puts=GGIputs;
+		vis->opdraw->putc=GGI_tile_putc;
+		vis->opdraw->puts=GGI_tile_puts;
 #endif
 
-		vis->opgc->gcchanged=GGIgcchanged;
+		vis->opgc->gcchanged=GGI_tile_gcchanged;
 	} 
 	else {
-		vis->opdraw->setdisplayframe=GGIsetdisplayframe_db;
-		vis->opdraw->setorigin=GGIsetorigin;
+		vis->opdraw->setdisplayframe=GGI_tile_setdisplayframe_db;
+		vis->opdraw->setorigin=GGI_tile_setorigin;
 	}
 
-	vis->opcolor->mapcolor=GGImapcolor;
-	vis->opcolor->unmappixel=GGIunmappixel;
-	vis->opcolor->setpalvec=GGIsetpalvec;
-	vis->opcolor->getpalvec=GGIgetpalvec;
+	vis->opcolor->mapcolor=GGI_tile_mapcolor;
+	vis->opcolor->unmappixel=GGI_tile_unmappixel;
+	vis->opcolor->setpalvec=GGI_tile_setpalvec;
+	vis->opcolor->getpalvec=GGI_tile_getpalvec;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct TileHooks *tilehook;
 	int depth, i;
@@ -207,7 +207,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	ggi_visual_t currvis;
 	ggi_mode sugmode;
 
-	if(GGIcheckmode(vis, tm))
+	if(GGI_tile_checkmode(vis, tm))
 		return -1;
 		
 	tilehook=LIBGGI_PRIVATE(vis);
@@ -333,7 +333,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	int i;
 	struct TileHooks *tilehook;
@@ -409,7 +409,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 /* get the current mode */
 /************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_tile_getmode(ggi_visual *vis,ggi_mode *tm)
 {
 	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
@@ -422,7 +422,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_tile_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 
@@ -439,7 +439,7 @@ int GGIsetflags(ggi_visual *vis,ggi_flags flags)
 	return 0;
 }
 
-int GGIsetorigin(ggi_visual *vis,int x,int y)
+int GGI_tile_setorigin(ggi_visual *vis,int x,int y)
 {
 	ggi_mode *mode=LIBGGI_MODE(vis);
 

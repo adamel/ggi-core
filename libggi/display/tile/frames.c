@@ -26,7 +26,7 @@
 #include "tilevisual.h"
 
 
-int GGIsetdisplayframe_db(ggi_visual *vis, int num)
+int GGI_tile_setdisplayframe_db(ggi_visual *vis, int num)
 {
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
@@ -42,7 +42,7 @@ int GGIsetdisplayframe_db(ggi_visual *vis, int num)
 	return 0;
 }
 
-int GGIsetdisplayframe(ggi_visual *vis, int num)
+int GGI_tile_setdisplayframe(ggi_visual *vis, int num)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int i;
@@ -53,7 +53,7 @@ int GGIsetdisplayframe(ggi_visual *vis, int num)
 	return 0;
 }
 
-int GGIsetreadframe(ggi_visual *vis, int num)
+int GGI_tile_setreadframe(ggi_visual *vis, int num)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int i;
@@ -64,7 +64,7 @@ int GGIsetreadframe(ggi_visual *vis, int num)
 	return 0;
 }
 
-int GGIsetwriteframe(ggi_visual *vis, int num)
+int GGI_tile_setwriteframe(ggi_visual *vis, int num)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int i;

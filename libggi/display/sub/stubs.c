@@ -26,7 +26,7 @@
 /* FIXME: Should we adjust parent clipping for "get" calls ? */
 
 #include <ggi/internal/ggi-dl.h>
-#include "SubVisual.h"
+#include "subtarget.h"
 
 #define IS_SAVING_GC	ggi_pixel _foreground, _background; \
 			int _l,_t,_r,_b;
@@ -71,7 +71,7 @@
 */
 
 /* NB: Here the src is not directly translated... */
-int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+int GGI_sub_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		 ggi_visual *vis, int dx, int dy)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis); // Destination is subvisual
@@ -85,7 +85,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 	return err;
 }
 
-int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
+int GGI_sub_drawbox(ggi_visual *vis,int x,int y,int width,int length)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -97,7 +97,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 	return err;
 }
 
-int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
+int GGI_sub_putbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -109,7 +109,7 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 	return err;
 }
 
-int GGIgetbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
+int GGI_sub_getbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -121,7 +121,7 @@ int GGIgetbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 	return err;
 }
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_sub_fillscreen(ggi_visual *vis)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -135,7 +135,7 @@ int GGIfillscreen(ggi_visual *vis)
 	return err;
 }
 
-int GGIputc(ggi_visual *vis,int x,int y,char c)
+int GGI_sub_putc(ggi_visual *vis,int x,int y,char c)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -148,7 +148,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 }
 
 
-int GGIputs(ggi_visual *vis,int x,int y,const char *str)
+int GGI_sub_puts(ggi_visual *vis,int x,int y,const char *str)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -160,7 +160,7 @@ int GGIputs(ggi_visual *vis,int x,int y,const char *str)
 	return err;
 }
 
-int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_sub_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -172,7 +172,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return err;
 }
 
-int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
+int GGI_sub_drawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 { 
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -185,7 +185,7 @@ int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 	return err;
 }
 
-int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
+int GGI_sub_drawvline(ggi_visual *vis,int x,int y,int height)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -197,7 +197,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	return err;
 }
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGI_sub_drawpixel(ggi_visual *vis,int x,int y)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -209,7 +209,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return err;
 }
 
-int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_sub_putpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 { 
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -221,7 +221,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 	return err;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *col)
+int GGI_sub_getpixel(ggi_visual *vis,int x,int y,ggi_uint *col)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -233,7 +233,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *col)
 	return err;
 }
 
-int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_sub_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -245,7 +245,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	return err;
 }
 
-int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_sub_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -257,7 +257,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	return err;
 }
 
-int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_sub_putvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -269,7 +269,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	return err;
 }
 
-int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_sub_getvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -281,7 +281,7 @@ int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	return err;
 }
 
-int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int GGI_sub_copybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -297,7 +297,7 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 **	Simple "call parent" functions
 */
 
-int GGIsetgammamap(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_sub_setgammamap(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
@@ -305,7 +305,7 @@ int GGIsetgammamap(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	return ggiSetGammaMap(hook->parent,start,len,colormap);
 }
 
-int GGIgetgammamap(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_sub_getgammamap(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
@@ -313,14 +313,14 @@ int GGIgetgammamap(ggi_visual *vis,int start,int len,ggi_color *colormap)
 }
 
 
-int GGIgetgamma(ggi_visual *vis,ggi_float *r,ggi_float *g,ggi_float *b)
+int GGI_sub_getgamma(ggi_visual *vis,ggi_float *r,ggi_float *g,ggi_float *b)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
 	return ggiGetGamma(hook->parent,r,g,b);
 }
 
-int GGIsetgamma(ggi_visual *vis,ggi_float r,ggi_float g,ggi_float b)
+int GGI_sub_setgamma(ggi_visual *vis,ggi_float r,ggi_float g,ggi_float b)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
@@ -328,21 +328,21 @@ int GGIsetgamma(ggi_visual *vis,ggi_float r,ggi_float g,ggi_float b)
 	return ggiSetGamma(hook->parent,r,g,b);
 } 
 
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
+ggi_pixel GGI_sub_mapcolor(ggi_visual *vis,ggi_color *col)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
 	return ggiMapColor(hook->parent,col);
 }
 
-int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
+int GGI_sub_unmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
 	return ggiUnmapPixel(hook->parent,pixel,col);
 }
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_sub_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
@@ -350,22 +350,22 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	return ggiSetPalette(hook->parent,start,len,colormap);
 }
 
-int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_sub_getpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
 	return ggiGetPalette(hook->parent,start,len,colormap);
 }
 
-ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
-			    struct timeval *t)
+ggi_event_mask GGI_sub_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
+				 struct timeval *t)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
 	return ggiEventPoll(hook->parent,mask,t);
 }
 
-int GGIeventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
+int GGI_sub_eventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
@@ -376,7 +376,7 @@ int GGIeventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
 **	Functions that are deactivated !
 */ 
 
-int GGIsetorigin(ggi_visual *vis,int x,int y)
+int GGI_sub_setorigin(ggi_visual *vis,int x,int y)
 {
 	return -1;
 }

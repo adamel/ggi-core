@@ -29,7 +29,7 @@
 #include "tilevisual.h"
 #include "../common/parse-target.inc"
 
-void _GGIfreedbs(ggi_visual *vis) {
+void _GGI_tile_freedbs(ggi_visual *vis) {
 	int i;
         
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
@@ -73,17 +73,17 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 		sx = sy = vx = vy = 0;
 
-		while (*args && isspace(*args)) args++;
+		while (*args && isspace((int)*args)) args++;
 
 		if (! *args) break;
 
 		if (strncmp(args, "-usedb:", 7) == 0) {
-			DPRINT("display-tile: Enabling DB\n");
+			DPRINT_MISC("display-tile: Enabling DB\n");
 			tilehook->use_db = 1;
 			args += 7; continue;
 		}
 		if (strncmp(args, "-nodb:", 6) == 0) {
-			DPRINT("display-tile: Disabling DB\n");
+			DPRINT_MISC("display-tile: Disabling DB\n");
 			tilehook->use_db = 0;
 			args += 6; continue;
 		}
@@ -122,7 +122,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			return GGI_DL_ERROR;
 		}
 
-		DPRINT("display-tile: visual #%d is %s (%d,%d)[%dx%d]\n",
+		DPRINT_MISC("display-tile: visual #%d is %s (%d,%d)[%dx%d]\n",
 			i, target, sx, sy, vx, vy);
 
 		if (! (tilehook->vislist[i]=ggiOpen(target,NULL)) ) {
@@ -138,7 +138,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 		/* check for ':' separator */
 		
-		while (*args && isspace(*args)) args++;
+		while (*args && isspace((int)*args)) args++;
 		
 		if (*args && (*args != ':')) {
 			fprintf(stderr, "display-tile: expecting ':' between targets.\n");
@@ -170,20 +170,20 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	}
 
 	/* Has mode management */
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->getapi=GGIgetapi;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->getmode=GGI_tile_getmode;
+	vis->opdisplay->setmode=GGI_tile_setmode;
+	vis->opdisplay->checkmode=GGI_tile_checkmode;
+	vis->opdisplay->getapi=GGI_tile_getapi;
+	vis->opdisplay->setflags=GGI_tile_setflags;
 	
 	if(tilehook->use_db)
-		vis->opdisplay->flush=GGIflush_db;
+		vis->opdisplay->flush=GGI_tile_flush_db;
 	else
-		vis->opdisplay->flush=GGIflush;
+		vis->opdisplay->flush=GGI_tile_flush;
 
 	/* Has event management */
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->eventpoll=GGI_tile_eventpoll;
+	vis->opdisplay->eventread=GGI_tile_eventread;
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -196,7 +196,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	if(tilehook->use_db) {
 		MANSYNC_deinit(vis);
 
-		_GGIfreedbs(vis);
+		_GGI_tile_freedbs(vis);
 	}
 
 	if(tilehook->buf)

@@ -26,7 +26,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgavisual.h"
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap) {
+int GGI_svga_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap) {
 	int i;
 
 	if (start == GGI_PALETTE_DONTCARE) start = 0;

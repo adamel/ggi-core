@@ -30,7 +30,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-void GGIgcchanged(ggi_visual *vis, int mask)
+static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 {
 	if ((mask & GGI_GCCHANGED_CLIP)) {
 		XRectangle xrect;
@@ -53,7 +53,7 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 	}
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_X_flush(ggi_visual *vis)
 {
 	struct Xhooks *xhook=(struct Xhooks *)LIBGGI_PRIVATE(vis);
 	
@@ -86,7 +86,7 @@ int GGIflush(ggi_visual *vis)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_Xlib_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
 	return 0;

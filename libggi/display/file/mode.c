@@ -167,7 +167,7 @@ static int _GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+int GGI_file_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	ggi_graphtype gt = LIBGGI_GT(vis);
 
@@ -227,7 +227,7 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 
 	DPRINT("display-file: _GGIdomode: got mmap\n");
 
-	for(sug.id=1;0==GGIgetapi(vis,sug.id,sug.name,sug.args);sug.id++) {
+	for(sug.id=1;0==GGI_file_getapi(vis,sug.id,sug.name,sug.args);sug.id++) {
 
 		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
 
@@ -242,13 +242,13 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
-		vis->opcolor->setpalvec = GGIsetpalvec;
+		vis->opcolor->setpalvec = GGI_file_setpalvec;
 	}
 	
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_file_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	/* FileHook *ff = FILE_PRIV(vis); */
 
@@ -279,7 +279,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_file_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	/* FileHook *ff = FILE_PRIV(vis); */
 
@@ -327,7 +327,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	return err;	
 }
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_file_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	DPRINT("display-file: GGIgetmode(%p,%p)\n", vis, mode);
 
@@ -340,7 +340,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIresetmode(ggi_visual *vis)
+int GGI_file_resetmode(ggi_visual *vis)
 {
 	FileHook *ff = FILE_PRIV(vis);
 
@@ -355,14 +355,14 @@ int GGIresetmode(ggi_visual *vis)
 	return 0;
 }
 
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_file_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 
 	return 0;
 }
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_file_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	FileHook *ff = FILE_PRIV(vis);
 

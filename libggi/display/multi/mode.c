@@ -31,7 +31,7 @@
 #include "multi_defs.h"
 
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_multi_setmode(ggi_visual *vis, ggi_mode *tm)
 { 
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -49,21 +49,21 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 	return 0;
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_multi_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiCheckMode(mm->vis_list->vis, tm);
 }
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_multi_getmode(ggi_visual *vis, ggi_mode *tm)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetMode(mm->vis_list->vis, tm);
 }
 
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_multi_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -80,7 +80,7 @@ int GGIsetflags(ggi_visual *vis,ggi_flags flags)
 }
                 
 
-int GGIflush(ggi_visual *vis)
+int GGI_multi_flush(ggi_visual *vis)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;

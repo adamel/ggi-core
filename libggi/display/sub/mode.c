@@ -23,9 +23,9 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "SubVisual.h"
+#include "subtarget.h"
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_sub_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	if(num==0) {
 		strcpy(apiname, "display-sub");
@@ -36,7 +36,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_sub_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	SubHook *subinfo=LIBGGI_PRIVATE(vis);
 	subinfo->position.x=tm->visible.x;
@@ -50,7 +50,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_sub_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	return -1;
 }
@@ -58,7 +58,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 /* get the current mode */
 /************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_sub_getmode(ggi_visual *vis,ggi_mode *tm)
 {
 	return -1;
 }
@@ -66,7 +66,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_sub_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	if(ggiSetFlags(hook->parent, flags))
@@ -76,7 +76,7 @@ int GGIsetflags(ggi_visual *vis,ggi_flags flags)
 	return 0;	
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_sub_flush(ggi_visual *vis)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	return ggiFlush(hook->parent);

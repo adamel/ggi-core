@@ -29,7 +29,7 @@
 /* fill (erase) the (virtual) screen */
 /*************************************/
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_Xlib_fillscreen(ggi_visual *vis)
 {
 	XSetWindowBackground(XLIB_PRIV(vis)->display,
 						 XLIB_PRIV(vis)->window,

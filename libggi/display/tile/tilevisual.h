@@ -25,6 +25,58 @@
 #include <ggi/internal/ggi-dl.h>
 #include "../mansync/mansync.h"
 
+ggifunc_getmode		GGI_tile_getmode;
+ggifunc_setmode		GGI_tile_setmode;
+ggifunc_checkmode	GGI_tile_checkmode;
+ggifunc_getapi		GGI_tile_getapi;
+ggifunc_setflags	GGI_tile_setflags;
+	
+ggifunc_flush		GGI_tile_flush_db;
+ggifunc_flush		GGI_tile_flush;
+
+ggifunc_eventpoll	GGI_tile_eventpoll;
+ggifunc_eventread	GGI_tile_eventread;
+
+ggifunc_drawpixel	GGI_tile_drawpixel_nc;
+ggifunc_drawpixel	GGI_tile_drawpixel;
+ggifunc_putpixel	GGI_tile_putpixel_nc;
+ggifunc_putpixel	GGI_tile_putpixel;
+ggifunc_getpixel	GGI_tile_getpixel;
+
+ggifunc_drawhline	GGI_tile_drawhline_nc;
+ggifunc_drawhline	GGI_tile_drawhline;
+ggifunc_puthline	GGI_tile_puthline;
+ggifunc_gethline	GGI_tile_gethline;
+
+ggifunc_drawvline	GGI_tile_drawvline_nc;
+ggifunc_drawvline	GGI_tile_drawvline;
+ggifunc_putvline	GGI_tile_putvline;
+ggifunc_getvline	GGI_tile_getvline;
+
+ggifunc_drawbox		GGI_tile_drawbox;
+ggifunc_putbox		GGI_tile_putbox;
+ggifunc_getbox		GGI_tile_getbox;
+
+ggifunc_copybox		GGI_tile_copybox;
+ggifunc_fillscreen	GGI_tile_fillscreen;
+
+ggifunc_setdisplayframe	GGI_tile_setdisplayframe;
+ggifunc_setreadframe	GGI_tile_setreadframe;
+ggifunc_setwriteframe	GGI_tile_setwriteframe;
+
+ggifunc_drawline	GGI_tile_drawline;
+
+ggifunc_gcchanged	GGI_tile_gcchanged;
+
+ggifunc_setdisplayframe	GGI_tile_setdisplayframe_db;
+ggifunc_setorigin	GGI_tile_setorigin;
+
+ggifunc_mapcolor	GGI_tile_mapcolor;
+ggifunc_unmappixel	GGI_tile_unmappixel;
+ggifunc_setpalvec	GGI_tile_setpalvec;
+ggifunc_getpalvec	GGI_tile_getpalvec;
+
+
 #define MAX_VISUALS 256		/* This is an outrage! */
 
 struct TileHooks {

@@ -31,7 +31,7 @@
 /* draw/get/put a horizontal line */
 /**********************************/
 
-int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_svga_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	/* Clipping */
 	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y))
@@ -51,14 +51,14 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
+int GGI_svga_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
 	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
 	vga_drawline(x,y,x+w-1,y);
 	return 0;
 }
 
-int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_svga_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	/* Clipping */
 	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
@@ -85,7 +85,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	return 0;
 }
 
-int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_svga_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	vga_getscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
 	

@@ -32,7 +32,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-int GGIsetorigin(ggi_visual *vis,int x,int y)
+static int GGI_X_setorigin(ggi_visual *vis,int x,int y)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
@@ -51,7 +51,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 }
 
 
-int GGIsetdisplayframe(ggi_visual *vis, int num)
+static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
@@ -69,7 +69,7 @@ int GGIsetdisplayframe(ggi_visual *vis, int num)
 }
 
 
-int GGIflush(ggi_visual *vis)
+int GGI_X_flush(ggi_visual *vis)
 {
 	struct Xhooks *xhook = XLIB_PRIV(vis);
 	
@@ -94,7 +94,7 @@ int GGIflush(ggi_visual *vis)
 		XSetWindowColormap(xhook->display, xhook->window, xhook->cmap);
 	}
 
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 	if (xhook->have_shm)
 	{
 		XShmPutImage(xhook->display, xhook->window, xhook->gc,
@@ -139,7 +139,7 @@ int GGIflush(ggi_visual *vis)
 
 #include "../mansync/mansync.h"
 
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 /* Hack to fall back when shm is not working. */
 static ggi_visual *curvis = NULL;
 
@@ -156,7 +156,7 @@ static int shmerrorhandler (Display * disp, XErrorEvent * event)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_X_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
 

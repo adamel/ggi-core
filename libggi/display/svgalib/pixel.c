@@ -31,7 +31,7 @@
 /* draw/get/put a single pixel */
 /*******************************/
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGI_svga_drawpixel(ggi_visual *vis,int x,int y)
 {
 	/* This already clips right. */
 	CHECKXY(vis,x,y);
@@ -42,7 +42,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
+int GGI_svga_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	vga_setcolor(vis->gc->fg_color);
 	vga_drawpixel(x,y);
@@ -50,7 +50,7 @@ int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_svga_putpixel_nc(ggi_visual *vis,int x,int y,ggi_uint col)
 { 
 	vga_setcolor(col);
 	vga_drawpixel(x,y);
@@ -58,7 +58,7 @@ int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_uint col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_svga_putpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 { 
 	CHECKXY(vis,x,y);
 
@@ -68,7 +68,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
+int GGI_svga_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 { 
 	*pixel=vga_getpixel(x,y);
 

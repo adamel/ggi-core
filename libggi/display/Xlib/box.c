@@ -25,7 +25,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_Xlib_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	XFillRectangle(XLIB_PRIV(vis)->display,
 				   XLIB_PRIV(vis)->window,
@@ -36,7 +36,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return 0;
 }
 
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
+int GGI_Xlib_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
 	XImage *ximg;
 	
@@ -54,7 +54,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	return 0;
 }
 
-int GGIcopybox(ggi_visual *vis, int x, int y, 
+int GGI_Xlib_copybox(ggi_visual *vis, int x, int y, 
 			   int w, int h, int nx, int ny)
 {
 	XCopyArea(XLIB_PRIV(vis)->display, 
@@ -67,7 +67,7 @@ int GGIcopybox(ggi_visual *vis, int x, int y,
 	return 0;
 }
 
-int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
+int GGI_Xlib_getbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
 	XImage *ximg;
 

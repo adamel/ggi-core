@@ -700,7 +700,7 @@ static KeySym get_keysym(XKeyEvent *event)
 
 /************************** GGI Functions ***************************/
 /* Event Handling */
-ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
+ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			    struct timeval *t)
 {
 #define BUFFER_SIZE (sizeof(ggi_event)*4)
@@ -961,9 +961,9 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	return evmask;
 }
 
-int GGIeventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
+int GGI_X_eventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
 {
 	/* Block if we don't have anything queued... */
-	GGIeventpoll(vis,mask,NULL);
+	GGI_X_eventpoll(vis,mask,NULL);
 	return _ggiEvQueueRelease(vis,ev,mask);
 }

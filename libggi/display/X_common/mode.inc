@@ -132,7 +132,7 @@ static int _GGImaskgetshift(int mask)
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_X_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	XVisualInfo vinfo;      /* Dummy here */
 	struct Xhooks *xhook;
@@ -190,7 +190,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 /* get the current mode */
 /************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_X_getmode(ggi_visual *vis,ggi_mode *tm)
 {
 	LIBGGI_APPASSERT(vis != NULL, "GGIgetmode: Visual == NULL");
 
@@ -200,7 +200,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	return 0;
 }
 
-int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+int GGI_X_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	switch(num) {
 		case 0:
@@ -236,7 +236,7 @@ static int _GGIdomode(ggi_visual *vis)
 	
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+	for(id=1;0==GGI_X_getapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
 #ifdef GGI_X_TARGET
@@ -258,43 +258,43 @@ static int _GGIdomode(ggi_visual *vis)
 	/*vis->opcolor->mapcolor=GGImapcolor;*/
 	/*vis->opcolor->unmappixel=GGIunmappixel;*/
 	if(GT_SCHEME(LIBGGI_GT(vis))==GT_PALETTE)
-		vis->opcolor->setpalvec=GGIsetpalvec;
+		vis->opcolor->setpalvec=GGI_X_setpalvec;
 
 #ifdef GGI_X_TARGET
 	/* X can pan on a larger bitmap ;-) */
-	vis->opdraw->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGI_X_setorigin;
 
 	/* X can also page flip ;-) */
-	vis->opdraw->setdisplayframe=GGIsetdisplayframe;
+	vis->opdraw->setdisplayframe=GGI_X_setdisplayframe;
 #endif
 #ifdef GGI_XLIB_TARGET
-	vis->opgc->gcchanged=GGIgcchanged;
+	vis->opgc->gcchanged=GGI_Xlib_gcchanged;
 	 
 		/* pixels */
-	vis->opdraw->drawpixel_nc=GGIdrawpixel;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->putpixel_nc=GGIputpixel;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->getpixel=GGIgetpixel;
+	vis->opdraw->drawpixel_nc=GGI_Xlib_drawpixel;
+	vis->opdraw->drawpixel=GGI_Xlib_drawpixel;
+	vis->opdraw->putpixel_nc=GGI_Xlib_putpixel;
+	vis->opdraw->putpixel=GGI_Xlib_putpixel;
+	vis->opdraw->getpixel=GGI_Xlib_getpixel;
 
 		/* lines */
-	vis->opdraw->drawline=GGIdrawline;
-	vis->opdraw->drawhline_nc=GGIdrawhline;
-	vis->opdraw->drawhline=GGIdrawhline;
-	vis->opdraw->puthline=GGIputhline;
-	vis->opdraw->drawvline_nc=GGIdrawvline;
-	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->putvline=GGIputvline;
+	vis->opdraw->drawline=GGI_Xlib_drawline;
+	vis->opdraw->drawhline_nc=GGI_Xlib_drawhline;
+	vis->opdraw->drawhline=GGI_Xlib_drawhline;
+	vis->opdraw->puthline=GGI_Xlib_puthline;
+	vis->opdraw->drawvline_nc=GGI_Xlib_drawvline;
+	vis->opdraw->drawvline=GGI_Xlib_drawvline;
+	vis->opdraw->putvline=GGI_Xlib_putvline;
 	 
 		/* boxes */
-	vis->opdraw->drawbox=GGIdrawbox;
-	vis->opdraw->putbox=GGIputbox;
-	vis->opdraw->copybox=GGIcopybox;
-	vis->opdraw->getbox=GGIgetbox;
-	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->drawbox=GGI_Xlib_drawbox;
+	vis->opdraw->putbox=GGI_Xlib_putbox;
+	vis->opdraw->copybox=GGI_Xlib_copybox;
+	vis->opdraw->getbox=GGI_Xlib_getbox;
+	vis->opdraw->fillscreen=GGI_Xlib_fillscreen;
 		/* text */
 /*	Not operational yet. */
-/*	vis->opdraw->putc=GGIputc; */
+/*	vis->opdraw->putc=GGI_Xlib_putc; */
 #endif /* GGI_XLIB_TARGET */
         
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
@@ -302,7 +302,7 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	XSizeHints hint;
@@ -314,7 +314,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #endif
 	int i;
 	
-	if ((rc=GGIcheckmode(vis,tm))) return rc;
+	if ((rc=GGI_X_checkmode(vis,tm))) return rc;
 
 	if (xhook->XLibLock++!=0) 
 		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
@@ -393,7 +393,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #ifdef GGI_X_TARGET
 	DPRINT_MODE("X-lib GC allocated.\n");
 
-#ifndef NO_SHM
+#ifdef HAVE_SHM
 	if (xhook->have_shm) {
 		for(i = 0; i<tm->frames; i++) {
 
@@ -463,7 +463,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	if (! xhook->have_shm)
-#endif	/* ! NO_SHM */
+#endif	/* HAVE_SHM */
 	{
 		for(i = 0; i < tm->frames; i++) {
 			fbaddr = (char *) _ggi_malloc(tm->virt.x*tm->virt.y*vinfo.depth);
@@ -575,7 +575,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 									  AllocNone);
 	}
 
-	GGIflush(vis);
+	GGI_X_flush(vis);
 	
 	DPRINT_MODE("X: Flush\n");
 	

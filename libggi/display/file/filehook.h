@@ -53,6 +53,13 @@
    The header is padded to be a multible of the stride.
 */
 
+ggifunc_getmode		GGI_file_getmode;
+ggifunc_setmode		GGI_file_setmode;
+ggifunc_getapi		GGI_file_getapi;
+ggifunc_checkmode	GGI_file_checkmode;
+ggifunc_setflags	GGI_file_setflags;
+
+ggifunc_setpalvec	GGI_file_setpalvec;
 
 #define ROUND_UP_SIZE  4096   /* !!! FIXME: depends on page size */
 

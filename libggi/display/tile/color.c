@@ -24,17 +24,17 @@
 
 #include "tilevisual.h"
 
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
+ggi_pixel GGI_tile_mapcolor(ggi_visual *vis,ggi_color *col)
 {
 	return ggiMapColor(TILE_PRIV(vis)->vislist[0], col);
 }
 
-int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
+int GGI_tile_unmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 {
 	return ggiUnmapPixel(TILE_PRIV(vis)->vislist[0], pixel, col);
 }
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_tile_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int i;
@@ -45,7 +45,7 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	return 0;
 }
 
-int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_tile_getpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	return ggiGetPalette(TILE_PRIV(vis)->vislist[0], start, len, colormap);
 }

@@ -29,70 +29,70 @@
 #include "multi_defs.h"
 
 
-int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_uint *col)
+int GGI_multi_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetPixel(mm->vis_list->vis, x, y, col);
 }
 
-int GGIgethline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_multi_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetHLine(mm->vis_list->vis, x, y, w, buffer);
 }
 
-int GGIgetvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int GGI_multi_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetVLine(mm->vis_list->vis, x, y, h, buffer);
 }
 
-int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_multi_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetBox(mm->vis_list->vis, x, y, w, h, buffer);
 }
 
-int GGIgetgamma(ggi_visual *vis, ggi_float *r, ggi_float *g, ggi_float *b)
+int GGI_multi_getgamma(ggi_visual *vis, ggi_float *r, ggi_float *g, ggi_float *b)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetGamma(mm->vis_list->vis, r, g, b);
 }
 
-int GGIgetgammamap(ggi_visual *vis, int start, int len, ggi_color *cmap)
+int GGI_multi_getgammamap(ggi_visual *vis, int start, int len, ggi_color *cmap)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetGammaMap(mm->vis_list->vis, start, len, cmap);
 }
 
-int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
+int GGI_multi_getcharsize(ggi_visual *vis, int *width, int *height)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiGetCharSize(mm->vis_list->vis, width, height);
 }
 
-ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_multi_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiMapColor(mm->vis_list->vis, col);
 }
 
-int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
+int GGI_multi_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
 	return ggiUnmapPixel(mm->vis_list->vis, pixel, col);
 }
 
-int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *cmap)
+int GGI_multi_getpalvec(ggi_visual *vis, int start, int len, ggi_color *cmap)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
@@ -101,7 +101,7 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *cmap)
 
 /* ---------------------------------------------------------------------- */
 
-void GGIgcchanged(ggi_visual *vis, int mask)
+void GGI_multi_gcchanged(ggi_visual *vis, int mask)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -114,13 +114,13 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 		ggi_color tmp;
 
 		if (mask & GGI_GCCHANGED_FG) {
-			GGIunmappixel(vis, gc->fg_color, &tmp);
+			GGI_multi_unmappixel(vis, gc->fg_color, &tmp);
 			ggiSetGCForeground(cur->vis,
 				ggiMapColor(cur->vis, &tmp));
 		}
 		
 		if (mask & GGI_GCCHANGED_BG) {
-			GGIunmappixel(vis, gc->bg_color, &tmp);
+			GGI_multi_unmappixel(vis, gc->bg_color, &tmp);
 			ggiSetGCBackground(cur->vis,
 				ggiMapColor(cur->vis, &tmp));
 		}
@@ -133,7 +133,7 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 	}
 }
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_uint col)
+int GGI_multi_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -147,7 +147,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_uint col)
 	return err;
 }
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGI_multi_drawpixel(ggi_visual *vis, int x, int y)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -161,7 +161,7 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 	return err;
 }
 
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_multi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -175,7 +175,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return err;
 }
 
-int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_multi_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -189,7 +189,7 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return err;
 }
 
-int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int GGI_multi_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -203,7 +203,7 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	return err;
 }
 
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_multi_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -217,7 +217,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	return err;
 }
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_multi_fillscreen(ggi_visual *vis)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -231,7 +231,7 @@ int GGIfillscreen(ggi_visual *vis)
 	return err;
 }
 
-int GGIputc(ggi_visual *vis, int x, int y, char c)
+int GGI_multi_putc(ggi_visual *vis, int x, int y, char c)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -245,7 +245,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 	return err;
 }
 
-int GGIputs(ggi_visual *vis, int x, int y, const char *str)
+int GGI_multi_puts(ggi_visual *vis, int x, int y, const char *str)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -259,7 +259,7 @@ int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 	return err;
 }
 
-int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+int GGI_multi_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -273,7 +273,7 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	return err;
 }
 
-int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
+int GGI_multi_drawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 { 
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -287,7 +287,7 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 	return err;
 }
 
-int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_multi_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -301,7 +301,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 	return err;
 }
 
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGI_multi_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -315,7 +315,7 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 	return err;
 }
 
-int GGIsetgamma(ggi_visual *vis, ggi_float r, ggi_float g, ggi_float b)
+int GGI_multi_setgamma(ggi_visual *vis, ggi_float r, ggi_float g, ggi_float b)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -329,7 +329,7 @@ int GGIsetgamma(ggi_visual *vis, ggi_float r, ggi_float g, ggi_float b)
 	return err;
 } 
 
-int GGIsetgammamap(ggi_visual *vis, int start, int len, ggi_color *cmap)
+int GGI_multi_setgammamap(ggi_visual *vis, int start, int len, ggi_color *cmap)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -343,7 +343,7 @@ int GGIsetgammamap(ggi_visual *vis, int start, int len, ggi_color *cmap)
 	return err;
 }
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *cmap)
+int GGI_multi_setpalvec(ggi_visual *vis, int start, int len, ggi_color *cmap)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
@@ -357,7 +357,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *cmap)
 	return err;
 }
 
-int GGIsetorigin(ggi_visual *vis, int x, int y)
+int GGI_multi_setorigin(ggi_visual *vis, int x, int y)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;

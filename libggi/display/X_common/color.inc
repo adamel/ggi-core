@@ -42,7 +42,7 @@ static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
 }
 #endif
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	
@@ -79,7 +79,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 #else /* GGI_DGA_TARGET */
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) 
+int GGI_X_setpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) 
 {
 	int i;
 	XColor xcol;

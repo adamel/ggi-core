@@ -25,7 +25,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-int GGIputc(ggi_visual *vis,int x,int y,char c)
+int GGI_Xlib_putc(ggi_visual *vis,int x,int y,char c)
 {
 	XDrawString(XLIB_PRIV(vis)->display,
 				XLIB_PRIV(vis)->window,

@@ -66,16 +66,16 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	DPRINT("X-lib fully up.\n");
 
 	/* Has mode management */
-	vis->opdisplay->flush=GGIflush;
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->getapi =GGIgetapi;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->flush=GGI_X_flush;
+	vis->opdisplay->getmode=GGI_X_getmode;
+	vis->opdisplay->setmode=GGI_X_setmode;
+	vis->opdisplay->checkmode=GGI_X_checkmode;
+	vis->opdisplay->getapi =GGI_X_getapi;
+	vis->opdisplay->setflags=GGI_Xlib_setflags;
 
 	/* Has Event management */
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->eventpoll=GGI_X_eventpoll;
+	vis->opdisplay->eventread=GGI_X_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
