@@ -55,6 +55,8 @@ int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx);
 ggi_directbuffer *_ggi_db_find_frame(ggi_visual *vis, int frameno);
 
 /* dl.c */
+ggi_dlhandle *_ggiAddExtDL(ggi_visual *vis, const char *filename,
+			   const char *args, void *argptr);
 ggi_dlhandle *_ggiOpenDL(ggi_visual *vis, const char *driver, 
 			 const char *args,void *argptr);
 void _ggiCloseDL(ggi_visual *vis,ggi_uint types);
