@@ -82,6 +82,7 @@ typedef struct directx_priv
 
         HANDLE hWnd, hParent;
         HANDLE hInstance;
+        ATOM wndclass;
         long pitch;
         long maxX;
         long maxY;
