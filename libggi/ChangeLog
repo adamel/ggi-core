@@ -3,6 +3,9 @@
 	* display/linvtsw/visual.c:
 	Fixed to work when SA_NOMASK doesn't exist, and with glibc 2.1.
 
+	* default/kgi/*:
+	Added some debugging messages.
+
 1999-02-15 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/util/monitest/monitest.c:
