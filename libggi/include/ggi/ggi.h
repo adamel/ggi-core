@@ -155,6 +155,9 @@ typedef struct {
 	/* The actual buffer info. Depends on layout. */
 	union {
 		ggi_pixellinearbuffer plb;
+		ggi_bitplanarbuffer bplan;
+		ggi_interleavedplanarbuffer iplan;
+
 		void *extended;
 	} buffer;
 } ggi_directbuffer;
