@@ -255,7 +255,6 @@ GII_keyboard_flush_keys(gii_input *inp)
 		ev.any.type   = evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
 		ev.any.origin = inp->origin;
-		ev.any.target = GII_EV_TARGET_ALL;
 
 		ev.key.button = code;
 		ev.key.sym    = priv->keydown_sym[code];
@@ -502,7 +501,6 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 	/* finally queue the key event */
 	ev.any.size   = sizeof(gii_key_event);
 	ev.any.origin = inp->origin;
-	ev.any.target = GII_EV_TARGET_ALL;
 
 	_giiEvQueueAdd(inp, &ev);
 

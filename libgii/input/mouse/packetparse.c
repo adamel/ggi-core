@@ -46,7 +46,6 @@ static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
 		ev.pmove.size   = sizeof(gii_pmove_event);
 		ev.pmove.type   = evPtrRelative;
 		ev.pmove.origin = inp->origin;
-		ev.pmove.target = GII_EV_TARGET_ALL;
 
 		ev.pmove.x = dx;
 		ev.pmove.y = dy;
@@ -88,7 +87,6 @@ static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
 
 			ev.pbutton.size = sizeof(gii_pbutton_event);
 			ev.pmove.origin = inp->origin;
-			ev.pmove.target = GII_EV_TARGET_ALL;
 			ev.pbutton.button = nr;
 			
 			_giiEvQueueAdd(inp, &ev);

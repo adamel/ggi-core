@@ -199,7 +199,6 @@ GII_joystick_handle_data(gii_input *inp)
 		ev.any.type   = evValAbsolute;
 		ev.any.size   = sizeof(gii_val_event);
 		ev.any.origin = inp->origin;
-		ev.any.target = 0;
 		ev.val.first  = 0;
 		ev.val.count  = priv->num_axes;
 
@@ -229,7 +228,6 @@ GII_joystick_handle_data(gii_input *inp)
 		ev.any.type   = js.value ? evKeyPress : evKeyRelease;
 		ev.any.size   = sizeof(gii_key_event);
 		ev.any.origin = inp->origin;
-		ev.any.target = 0;
 		ev.key.modifiers = 0;
 		ev.key.button = 1 + js.number;
 		ev.key.sym    = GIIK_VOID;
