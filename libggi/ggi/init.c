@@ -306,96 +306,39 @@ ggi_visual *ggiOpen(const char *driver,...)
 		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
-	if (inplist) for (;;) {
-
-		gii_input *inp;
-
-		inplist = ggParseTarget(inplist, target, 1024);
-
-		if (inplist == NULL) {
-			break;
-		}
-
-		if (strlen(target) == 0) {
-			fprintf(stderr,"LibGGI: Missing input descriptor !\n");
-			break;
-		}
-		
-		inp = giiOpen(target, NULL);
+	if (inplist) {
+		gii_input *inp = giiOpen(inplist, NULL);
 
 		if (inp == NULL) {
 			fprintf(stderr, "LibGGI: failed to load input: %s\n",
-				target);
+				inplist);
 		} else {
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
-
-		while (*inplist != '\0' && isspace((int) *inplist)) {
-			inplist++;
-		}
-
-		if (*inplist != ':') {
-			break;
-		}
-
-		inplist++;   /* skip ':' */
 	}
 
-	GGIDPRINT_CORE("Loading input filters for %s\n",driver);
+	GGIDPRINT_CORE("Loading input filters for %s\n", driver);
 
 	inplist=NULL;
 
-	sprintf(str,"GGI_FILTER_%s_%d",target,globalopencount);
+	sprintf(str,"GGI_FILTER_%s_%d", target, globalopencount);
 	if (!inplist) {
 		inplist = getenv(str);
 		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
-	sprintf(str,"GGI_FILTER_%s",target);
+	sprintf(str,"GGI_FILTER_%s", target);
 	if (!inplist) {
 		inplist = getenv(str);
 		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
-	strcpy(str,"GGI_FILTER");
-	if (!inplist) {
-		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
-	}
-
-	if (inplist) for (;;) {
-
-		gii_input *inp;
-
-		inplist = ggParseTarget(inplist, target, 1024);
-
-		if (inplist == NULL) {
-			break;
-		}
-
-		if (strlen(target) == 0) {
-			fprintf(stderr,"LibGGI: Missing filter descriptor !\n");
-			break;
-		}
+	if (inplist) {
+		gii_filter_t filters = giiFilterListOpen(inplist);
 		
-		inp = giiOpen(target, vis->input);
-
-		if (inp == NULL) {
-			fprintf(stderr, "LibGGI: failed to load filter: %s\n",
-				target);
-		} else {
-			vis->input = inp;
+		if (filters != NULL) {
+			giiAttachFilter(vis->input, filters);
 		}
-
-		while (*inplist != '\0' && isspace((int) *inplist)) {
-			inplist++;
-		}
-
-		if (*inplist != ':') {
-			break;
-		}
-
-		inplist++;   /* skip ':' */
 	}
 
 	if (vis->input == NULL) {
