@@ -1,3 +1,16 @@
+1999-02-15 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/keyboard.h:
+	GIIK_PF* KVALs should be hex, not decimal.
+
+	* input/x/xev.c:
+	Map XK_Multi_key ==> GIIK_Compose. Fixed XK_KP_F3.
+
+	* input/xwin/input.c:
+	We need to unlock the mutex before calling exposefunc.
+	Use the label when checking for RELPTR_KEYS.
+	Don't send PtrRelative events with no movement.
+
 1999-02-14 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/events.h, include/ggi/keyboard.h, input/*/*, filter/mouse/filter.c:
