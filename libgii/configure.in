@@ -25,7 +25,6 @@ ggi_subdir="ggi"
 
 use_debug="yes"
 use_memdebug="no"
-implicit_declarations="no"
 
 GGDLLIBS=""
 SELECTLIBS=""
