@@ -65,25 +65,6 @@ AC_PROG_LN_S
 dnl ========================================================================
 dnl User selectable options
 
-AC_ARG_WITH(gii,
-[  --with-gii=DIR          use the LibGII installed with prefix DIR],
-CFLAGS="$CFLAGS -I$withval/include"
-CPPFLAGS="$CPPFLAGS -I$withval/include"
-LDFLAGS="$LDFLAGS -L$withval/lib")
-
-AC_ARG_ENABLE(confdir,
-[  --enable-confdir=NAME   specify the directory where to put libggi.conf
-                          [default=/etc/ggi]],
-ggi_confdir="$enable_confdir")
-
-AC_ARG_ENABLE(threads,
-[  --enable-threads        use threads for mansync],
-use_threads=$enableval)
-
-AC_ARG_ENABLE(debug,
-[  --disable-debug         don't build with run-time debugging (speed freaks)],
-use_debug=$enableval)
-
 dnl TARGETS:
 
 AC_ARG_ENABLE(x,
@@ -156,11 +137,33 @@ AC_ARG_ENABLE(linvtsw,
 [  --disable-linvtsw       don't build the linvtsw helper],
 build_linvtsw_helper=$enableval)
 
+AC_ARG_WITH(gii,
+[  --with-gii=DIR          use the LibGII installed with prefix DIR],
+CFLAGS="$CFLAGS -I$withval/include"
+CPPFLAGS="$CPPFLAGS -I$withval/include"
+LDFLAGS="$LDFLAGS -L$withval/lib")
+AC_ARG_WITH(uninst-gii,
+[  --with-uninst-gii=DIR   use uninstalled copy of LibGII found in DIR],
+absval=`(cd "$withval"; pwd)`
+CFLAGS="$CFLAGS -I$absval/include"
+CPPFLAGS="$CPPFLAGS -I$absval/include"
+LDFLAGS="$LDFLAGS -L$absval/gg/.libs -L$absval/gii/.libs")
+
+AC_ARG_ENABLE(confdir,
+[  --enable-confdir=NAME   specify the directory where to put libggi.conf
+                          [default=/etc/ggi]],
+ggi_confdir="$enable_confdir")
+
+AC_ARG_ENABLE(threads,
+[  --enable-threads        use threads for mansync],
+use_threads=$enableval)
+
+AC_ARG_ENABLE(debug,
+[  --disable-debug         don't build with run-time debugging (speed freaks)],
+use_debug=$enableval)
+
 GGI_EXTRA_PATHS
 
-dnl Use the include paths we might have gotten from --with-extra-includes
-ORIGCPPFLAGS="$CPPFLAGS"
-CPPFLAGS="$CPPFLAGS $extra_includes"
 
 dnl ========================================================================
 dnl Checks for header files.
@@ -582,9 +585,6 @@ fi
 
 dnl ========================================================================
 dnl Finally add some flags
-
-dnl Reset CPPFLAGS
-CPPFLAGS="$ORIGCPPFLAGS"
 
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
