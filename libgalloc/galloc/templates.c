@@ -1037,6 +1037,10 @@ int ggiGASet_template(ggi_visual_t vis,
 		appendat = appendat->next;
 	};
 	if (appendat != NULL) {
+#warning Major BUG: GA_RESLIST(vis) is a broken pointer after the first mode has been set
+		fprintf(stderr, "fixme: %s:%s:%d: Major BUG: GA_RESLIST(vis) is a broken pointer"
+			"after the first mode has been set\n",
+			DEBUG_INFO);
 		ggiGAReleaseList(vis, GA_RESLIST(vis), &appendat);
 	}	/* if */
 
