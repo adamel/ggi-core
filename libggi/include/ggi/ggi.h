@@ -27,9 +27,7 @@
 #define _GGI_H_
 
 #include <ggi/types.h>
-#ifndef _BUILDING_LIBGII
 #include <ggi/gii.h>
-#endif
 
 #include <stdio.h>     /* need FILE for ggiFPrintMode */
 
@@ -44,6 +42,24 @@ typedef double ggi_float;
 typedef void *ggi_visual_t;
 typedef void *ggi_lib_id;
 #endif
+
+/*
+ * Convenience typedefs for compatibility with pre-GII applications.
+ */
+
+typedef gii_input_type		ggi_input_type;
+typedef gii_event_type		ggi_event_type;
+typedef gii_event_mask		ggi_event_mask;
+typedef gii_modifier_keys	ggi_modifier_keys;
+typedef gii_any_event		ggi_any_event;
+typedef gii_cmd_nodata_event	ggi_cmd_nodata_event;
+typedef gii_cmd_event		ggi_cmd_event;
+typedef gii_expose_event	ggi_expose_event;
+typedef gii_key_event		ggi_key_event;
+typedef gii_pmove_event		ggi_pmove_event;
+typedef gii_pbutton_event	ggi_pbutton_event;
+typedef gii_val_event		ggi_val_event;
+typedef gii_event		ggi_event;
 
 /***********************************************************
  * Misc macros
@@ -431,10 +447,10 @@ int ggiGetCharSize(ggi_visual_t vis,int *width,int *height);
 
 /* Event Handling */
 
-ggi_event_mask	ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval *t);
-int		ggiEventRead(ggi_visual_t vis,ggi_event     *ev  ,ggi_event_mask mask);
-int		ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
-ggi_event_mask	ggiGetEventMask(ggi_visual_t vis);
+gii_event_mask	ggiEventPoll(ggi_visual_t vis,gii_event_mask mask,struct timeval *t);
+int		ggiEventRead(ggi_visual_t vis,gii_event     *ev  ,gii_event_mask mask);
+int		ggiSetEventMask(ggi_visual_t vis, gii_event_mask evm);
+gii_event_mask	ggiGetEventMask(ggi_visual_t vis);
 int		ggiGetSelectFdset(ggi_visual_t vis, fd_set *readfds,int *haspolled);
 #ifndef _BUILDING_LIBGII
 gii_input_t	ggiJoinInputs    (ggi_visual_t vis, gii_input_t inp);

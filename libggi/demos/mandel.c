@@ -199,11 +199,11 @@ int waehle_aus(void)
    case '9': l=81;break;
    case 'h': x=y=0;break;
    case 'e':x=xs-1;y=ys-1;/* End */break;
-   case GGI_KEY_UP   :if (y>=l) y-=l;break;
-   case GGI_KEY_LEFT :if (x>=l) x-=l;break;
-   case GGI_KEY_RIGHT:if (x<xs-l) x+=l;break;
-   case GGI_KEY_DOWN :if (y<ys-l) y+=l;break;
-   case GGI_KV_Return:
+   case GII_KEY_UP   :if (y>=l) y-=l;break;
+   case GII_KEY_LEFT :if (x>=l) x-=l;break;
+   case GII_KEY_RIGHT:if (x<xs-l) x+=l;break;
+   case GII_KEY_DOWN :if (y<ys-l) y+=l;break;
+   case GII_KV_Return:
 	   switch(mode++)
 		   {case 0:vline(x,64);hline(y,64);x_1=x;y_1=y;break;
 		   case 1:vline(x,64);hline(y,64);x_2=x;y_2=y;

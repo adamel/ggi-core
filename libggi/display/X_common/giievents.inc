@@ -52,29 +52,29 @@ static uint32 translate_key(KeySym sym)
 	}
 		
 	switch(sym) { 
-		case XK_VoidSymbol: return GGI_KEY_VOID;
+		case XK_VoidSymbol: return GII_KEY_VOID;
 
-		case XK_BackSpace : return GGI_KV_BackSpace;
-		case XK_Tab       : return GGI_KV_Tab;
-		case XK_Clear	  : return GGI_KEY_CLEAR;
-		case XK_Linefeed  : return GGI_KV_Linefeed;
-		case XK_Return    : return GGI_KV_Return;
-		case XK_Pause	  : return GGI_KEY_PAUSE;
-		case XK_Scroll_Lock: return GGI_KEY_SCROLLLOCK;
-		case XK_Sys_Req   : return GGI_KEY_SYSREQ;
-		case XK_Escape  : return GGI_KV_Escape;
-		case XK_Delete	: return GGI_KV_Delete;
+		case XK_BackSpace : return GII_KV_BackSpace;
+		case XK_Tab       : return GII_KV_Tab;
+		case XK_Clear	  : return GII_KEY_CLEAR;
+		case XK_Linefeed  : return GII_KV_Linefeed;
+		case XK_Return    : return GII_KV_Return;
+		case XK_Pause	  : return GII_KEY_PAUSE;
+		case XK_Scroll_Lock: return GII_KEY_SCROLLLOCK;
+		case XK_Sys_Req   : return GII_KEY_SYSREQ;
+		case XK_Escape  : return GII_KV_Escape;
+		case XK_Delete	: return GII_KV_Delete;
 
 		/* Japanese Language shifts not yet */
 
 		/* Cursor control & motion */
-		case XK_Home	: return GGI_KEY_HOME;
-		case XK_Left    : return GGI_KEY_LEFT;
-		case XK_Up      : return GGI_KEY_UP;
-		case XK_Right   : return GGI_KEY_RIGHT;
-		case XK_Down    : return GGI_KEY_DOWN;
-		case XK_Prior	: return GGI_KEY_PGUP;
-		case XK_Next	: return GGI_KEY_PGDN;
+		case XK_Home	: return GII_KEY_HOME;
+		case XK_Left    : return GII_KEY_LEFT;
+		case XK_Up      : return GII_KEY_UP;
+		case XK_Right   : return GII_KEY_RIGHT;
+		case XK_Down    : return GII_KEY_DOWN;
+		case XK_Prior	: return GII_KEY_PGUP;
+		case XK_Next	: return GII_KEY_PGDN;
 /* 
  * An el cheapo backdoor. Immediately kills the program when End
  * is pressed. Could be useful when XF86DGA program hangs, but
@@ -85,118 +85,118 @@ static uint32 translate_key(KeySym sym)
 #if defined(GGI_DGA_TARGET) && defined(DGA_ABORT_HOTKEY)
 		ggiPanic("display-XF86DGA: Abort hotkey pressed\n");
 #else
-		return GGI_KEY_END;
+		return GII_KEY_END;
 #endif
-		case XK_Begin	: return GGI_KEY_BEGIN;
+		case XK_Begin	: return GII_KEY_BEGIN;
 
 		/* Misc Functions */
-		case XK_Select	: return GGI_KEY_SELECT;
-		case XK_Print	: return GGI_KEY_PRINTSCREEN;
-		case XK_Execute	: return GGI_KEY_EXECUTE;
-		case XK_Insert	: return GGI_KEY_INSERT;
-		case XK_Undo	: return GGI_KEY_UNDO;
-		case XK_Redo	: return GGI_KEY_REDO;
-		case XK_Menu	: return GGI_KEY_MENU;
-		case XK_Cancel	: return GGI_KEY_CANCEL;
-		case XK_Find	: return GGI_KEY_FIND;
-		case XK_Help	: return GGI_KEY_HELP;
-		case XK_Break	: return GGI_KEY_BREAK;
-		case XK_Mode_switch : return GGI_KEY_MODESWITCH;
-		case XK_Num_Lock: return GGI_KEY_NUMLOCK;
+		case XK_Select	: return GII_KEY_SELECT;
+		case XK_Print	: return GII_KEY_PRINTSCREEN;
+		case XK_Execute	: return GII_KEY_EXECUTE;
+		case XK_Insert	: return GII_KEY_INSERT;
+		case XK_Undo	: return GII_KEY_UNDO;
+		case XK_Redo	: return GII_KEY_REDO;
+		case XK_Menu	: return GII_KEY_MENU;
+		case XK_Cancel	: return GII_KEY_CANCEL;
+		case XK_Find	: return GII_KEY_FIND;
+		case XK_Help	: return GII_KEY_HELP;
+		case XK_Break	: return GII_KEY_BREAK;
+		case XK_Mode_switch : return GII_KEY_MODESWITCH;
+		case XK_Num_Lock: return GII_KEY_NUMLOCK;
 
 		/* Keypad Functions */
 
-		case XK_KP_Space : return GGI_KEY_PSPACE;
-		case XK_KP_Tab	 : return GGI_KEY_PTAB;
-		case XK_KP_Enter : return GGI_KEY_PENTER;
-		case XK_KP_F1	 : return GGI_KEY_PF1;
-		case XK_KP_F2	 : return GGI_KEY_PF2;
-		case XK_KP_F3	 : return GGI_KEY_PF2;
-		case XK_KP_F4	 : return GGI_KEY_PF4;
-		case XK_KP_Home	 : return GGI_KEY_P7;
-		case XK_KP_Left  : return GGI_KEY_P4;
-		case XK_KP_Up	 : return GGI_KEY_P8;
-		case XK_KP_Right : return GGI_KEY_P6;
-		case XK_KP_Down  : return GGI_KEY_P2;
-		case XK_KP_Prior : return GGI_KEY_P9;
-		case XK_KP_Next	 : return GGI_KEY_P3;
-		case XK_KP_End	 : return GGI_KEY_P1;
-		case XK_KP_Begin : return GGI_KEY_PBEGIN;
-		case XK_KP_Insert: return GGI_KEY_PINSERT;
-		case XK_KP_Delete: return GGI_KEY_PDOT;
-		case XK_KP_Equal : return GGI_KEY_PEQUAL;
-		case XK_KP_Multiply : return GGI_KEY_PSTAR;
-		case XK_KP_Add	    : return GGI_KEY_PPLUS;
-		case XK_KP_Separator: return GGI_KEY_PSEPARATOR;
-		case XK_KP_Subtract : return GGI_KEY_PMINUS;
-		case XK_KP_Decimal  : return GGI_KEY_PDOT;
-		case XK_KP_Divide: return GGI_KEY_PSLASH;
+		case XK_KP_Space : return GII_KEY_PSPACE;
+		case XK_KP_Tab	 : return GII_KEY_PTAB;
+		case XK_KP_Enter : return GII_KEY_PENTER;
+		case XK_KP_F1	 : return GII_KEY_PF1;
+		case XK_KP_F2	 : return GII_KEY_PF2;
+		case XK_KP_F3	 : return GII_KEY_PF2;
+		case XK_KP_F4	 : return GII_KEY_PF4;
+		case XK_KP_Home	 : return GII_KEY_P7;
+		case XK_KP_Left  : return GII_KEY_P4;
+		case XK_KP_Up	 : return GII_KEY_P8;
+		case XK_KP_Right : return GII_KEY_P6;
+		case XK_KP_Down  : return GII_KEY_P2;
+		case XK_KP_Prior : return GII_KEY_P9;
+		case XK_KP_Next	 : return GII_KEY_P3;
+		case XK_KP_End	 : return GII_KEY_P1;
+		case XK_KP_Begin : return GII_KEY_PBEGIN;
+		case XK_KP_Insert: return GII_KEY_PINSERT;
+		case XK_KP_Delete: return GII_KEY_PDOT;
+		case XK_KP_Equal : return GII_KEY_PEQUAL;
+		case XK_KP_Multiply : return GII_KEY_PSTAR;
+		case XK_KP_Add	    : return GII_KEY_PPLUS;
+		case XK_KP_Separator: return GII_KEY_PSEPARATOR;
+		case XK_KP_Subtract : return GII_KEY_PMINUS;
+		case XK_KP_Decimal  : return GII_KEY_PDOT;
+		case XK_KP_Divide: return GII_KEY_PSLASH;
 
-		case XK_KP_0	: return GGI_KEY_P0;
-		case XK_KP_1	: return GGI_KEY_P1;
-		case XK_KP_2	: return GGI_KEY_P2;
-		case XK_KP_3	: return GGI_KEY_P3;
-		case XK_KP_4	: return GGI_KEY_P4;
-		case XK_KP_5	: return GGI_KEY_P5;
-		case XK_KP_6	: return GGI_KEY_P6;
-		case XK_KP_7	: return GGI_KEY_P7;
-		case XK_KP_8	: return GGI_KEY_P8;
-		case XK_KP_9	: return GGI_KEY_P9;
+		case XK_KP_0	: return GII_KEY_P0;
+		case XK_KP_1	: return GII_KEY_P1;
+		case XK_KP_2	: return GII_KEY_P2;
+		case XK_KP_3	: return GII_KEY_P3;
+		case XK_KP_4	: return GII_KEY_P4;
+		case XK_KP_5	: return GII_KEY_P5;
+		case XK_KP_6	: return GII_KEY_P6;
+		case XK_KP_7	: return GII_KEY_P7;
+		case XK_KP_8	: return GII_KEY_P8;
+		case XK_KP_9	: return GII_KEY_P9;
 
 		/* function keys */
-		case XK_F1	: return GGI_KEY_F1;
-		case XK_F2	: return GGI_KEY_F2;
-		case XK_F3	: return GGI_KEY_F3;
-		case XK_F4	: return GGI_KEY_F4;
-		case XK_F5	: return GGI_KEY_F5;
-		case XK_F6	: return GGI_KEY_F6;
-		case XK_F7	: return GGI_KEY_F7;
-		case XK_F8	: return GGI_KEY_F8;
-		case XK_F9	: return GGI_KEY_F9;
-		case XK_F10	: return GGI_KEY_F10;
-		case XK_F11	: return GGI_KEY_F11;
-		case XK_F12	: return GGI_KEY_F12;
-		case XK_F13	: return GGI_KEY_F13;
-		case XK_F14	: return GGI_KEY_F14;
-		case XK_F15	: return GGI_KEY_F15;
-		case XK_F16	: return GGI_KEY_F16;
-		case XK_F17	: return GGI_KEY_F17;
-		case XK_F18	: return GGI_KEY_F18;
-		case XK_F19	: return GGI_KEY_F19;
-		case XK_F20	: return GGI_KEY_F20;
-		case XK_F21	: return GGI_KEY_F21;
-		case XK_F22	: return GGI_KEY_F22;
-		case XK_F23	: return GGI_KEY_F23;
-		case XK_F24	: return GGI_KEY_F24;
-		case XK_F25	: return GGI_KEY_F25;
-		case XK_F26	: return GGI_KEY_F26;
-		case XK_F27	: return GGI_KEY_F27;
-		case XK_F28	: return GGI_KEY_F28;
-		case XK_F29	: return GGI_KEY_F29;
-		case XK_F30	: return GGI_KEY_F30;
-		case XK_F31	: return GGI_KEY_F31;
-		case XK_F32	: return GGI_KEY_F32;
-		case XK_F33	: return GGI_KEY_F33;
-		case XK_F34	: return GGI_KEY_F34;
-		case XK_F35	: return GGI_KEY_F35;
+		case XK_F1	: return GII_KEY_F1;
+		case XK_F2	: return GII_KEY_F2;
+		case XK_F3	: return GII_KEY_F3;
+		case XK_F4	: return GII_KEY_F4;
+		case XK_F5	: return GII_KEY_F5;
+		case XK_F6	: return GII_KEY_F6;
+		case XK_F7	: return GII_KEY_F7;
+		case XK_F8	: return GII_KEY_F8;
+		case XK_F9	: return GII_KEY_F9;
+		case XK_F10	: return GII_KEY_F10;
+		case XK_F11	: return GII_KEY_F11;
+		case XK_F12	: return GII_KEY_F12;
+		case XK_F13	: return GII_KEY_F13;
+		case XK_F14	: return GII_KEY_F14;
+		case XK_F15	: return GII_KEY_F15;
+		case XK_F16	: return GII_KEY_F16;
+		case XK_F17	: return GII_KEY_F17;
+		case XK_F18	: return GII_KEY_F18;
+		case XK_F19	: return GII_KEY_F19;
+		case XK_F20	: return GII_KEY_F20;
+		case XK_F21	: return GII_KEY_F21;
+		case XK_F22	: return GII_KEY_F22;
+		case XK_F23	: return GII_KEY_F23;
+		case XK_F24	: return GII_KEY_F24;
+		case XK_F25	: return GII_KEY_F25;
+		case XK_F26	: return GII_KEY_F26;
+		case XK_F27	: return GII_KEY_F27;
+		case XK_F28	: return GII_KEY_F28;
+		case XK_F29	: return GII_KEY_F29;
+		case XK_F30	: return GII_KEY_F30;
+		case XK_F31	: return GII_KEY_F31;
+		case XK_F32	: return GII_KEY_F32;
+		case XK_F33	: return GII_KEY_F33;
+		case XK_F34	: return GII_KEY_F34;
+		case XK_F35	: return GII_KEY_F35;
 		
 		/* Modifiers */
 
-		case XK_Shift_L   : return GGI_KEY_SHIFTL;
-		case XK_Shift_R   : return GGI_KEY_SHIFTR;
-		case XK_Control_L : return GGI_KEY_CTRLL;
-		case XK_Control_R : return GGI_KEY_CTRLR;
-		case XK_Caps_Lock : return GGI_KEY_CAPSLOCK;
-		case XK_Shift_Lock: return GGI_KEY_SHIFTLOCK;
+		case XK_Shift_L   : return GII_KEY_SHIFTL;
+		case XK_Shift_R   : return GII_KEY_SHIFTR;
+		case XK_Control_L : return GII_KEY_CTRLL;
+		case XK_Control_R : return GII_KEY_CTRLR;
+		case XK_Caps_Lock : return GII_KEY_CAPSLOCK;
+		case XK_Shift_Lock: return GII_KEY_SHIFTLOCK;
 
-		case XK_Meta_L : return GGI_KEY_ALTL;
-		case XK_Meta_R : return GGI_KEY_ALTR;
-		case XK_Alt_L  : return GGI_KEY_ALTL;
-		case XK_Alt_R  : return GGI_KEY_ALTR;
-		case XK_Super_L: return GGI_KEY_SUPERL;
-		case XK_Super_R: return GGI_KEY_SUPERR;
-		case XK_Hyper_L: return GGI_KEY_HYPERL;
-		case XK_Hyper_R: return GGI_KEY_HYPERR;
+		case XK_Meta_L : return GII_KEY_ALTL;
+		case XK_Meta_R : return GII_KEY_ALTR;
+		case XK_Alt_L  : return GII_KEY_ALTL;
+		case XK_Alt_R  : return GII_KEY_ALTR;
+		case XK_Super_L: return GII_KEY_SUPERL;
+		case XK_Super_R: return GII_KEY_SUPERR;
+		case XK_Hyper_L: return GII_KEY_HYPERL;
+		case XK_Hyper_R: return GII_KEY_HYPERR;
 
 		/* ISO 9995 Function and Modifier Keys missing */
 		/* 3270 Terminal Keys missing */
@@ -654,7 +654,7 @@ static uint32 translate_key(KeySym sym)
 		case XK_space   : return LATIN_KEY(' ');
 	}
 
-	return GGI_KEY_VOID;
+	return GII_KEY_VOID;
 }
 
 static uint16 translate_modifier(unsigned int state)
@@ -662,13 +662,13 @@ static uint16 translate_modifier(unsigned int state)
 	uint16 mask = 0;
 
 	if(state & ShiftMask)
-		mask |= 1 << GGI_KM_SHIFT;
+		mask |= 1 << GII_KM_SHIFT;
 	
 	if(state & ControlMask)
-		mask |= 1 << GGI_KM_CTRL;
+		mask |= 1 << GII_KM_CTRL;
 		
 	if(state & Mod1Mask)	/* No name, but it appears to be Alt */
-		mask |= 1 << GGI_KM_ALTL;
+		mask |= 1 << GII_KM_ALTL;
 
 	return mask;
 }

@@ -30,9 +30,9 @@
 #include "palemu.h"
 
 
-#define SHIFT_MODS  ((1 << GGI_KM_SHIFT) | (1 << GGI_KM_SHIFTL) | (1 << GGI_KM_SHIFTR))
-#define CTRL_MODS  ((1 << GGI_KM_CTRL) | (1 << GGI_KM_CTRLL) | (1 << GGI_KM_CTRLR))
-#define ALT_MODS   ((1 << GGI_KM_ALTL) | (1 << GGI_KM_ALTR))
+#define SHIFT_MODS  ((1 << GII_KM_SHIFT) | (1 << GII_KM_SHIFTL) | (1 << GII_KM_SHIFTR))
+#define CTRL_MODS  ((1 << GII_KM_CTRL) | (1 << GII_KM_CTRLL) | (1 << GII_KM_CTRLR))
+#define ALT_MODS   ((1 << GII_KM_ALTL) | (1 << GII_KM_ALTR))
 
 
 static int handle_special_events(ggi_visual *vis, ggi_event *ev)

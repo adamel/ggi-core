@@ -165,7 +165,7 @@ typedef struct ggi_visual {
 	int		fd;	/* File descriptor of device/fifo/file */
 	int		select_fd;/* Filedescriptor that apps can 
 				     select() on */
-	ggi_event_mask	evmask;
+	gii_event_mask	evmask;
 
 	ggi_mode	*mode;		/* Current mode */
 	ggi_pixelformat	*pixfmt;	/* Format of the pixels */

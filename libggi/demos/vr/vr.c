@@ -145,7 +145,7 @@ int get_input(void) {
 			case 'T':pdt.z-=10;break;
 			case 'w':pdt.range++;calc_line();break;
 			case 'W':pdt.range--;calc_line();break;
-			case GGI_KV_Return: /* enter */
+			case GII_KV_Return: /* enter */
 				break;
 
 			default: printf("latin sym=%4x code=%4x (%c)\n",ev.key.sym,ev.key.code,ev.key.sym);break;
@@ -153,8 +153,8 @@ int get_input(void) {
 		  	break;
 		} else {
 			switch(ev.key.sym) {
-			case GGI_KEY_UP: /* CrSr up */
-			case GGI_KEY_P8: /* Keypad 8 */
+			case GII_KEY_UP: /* CrSr up */
+			case GII_KEY_P8: /* Keypad 8 */
 				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
 					{ xh=pdt.x; yh=pdt.y; }
 				while( pdt.x==(int)xh && pdt.y==(int)yh )
@@ -164,8 +164,8 @@ int get_input(void) {
 				     field[(int)yh][(int)xh] < pdt.z ) 
 					{ pdt.x=xh;pdt.y=yh; }
 				break;
-			case GGI_KEY_DOWN: /* CrSr down */
-			case GGI_KEY_P2: /* Keypad 2 */
+			case GII_KEY_DOWN: /* CrSr down */
+			case GII_KEY_P2: /* Keypad 2 */
 				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
 					{ xh=pdt.x;yh=pdt.y; }
 				while( pdt.x==(int)xh && pdt.y==(int)yh )
@@ -175,31 +175,31 @@ int get_input(void) {
 				     field[(int)yh][(int)xh] < pdt.z ) 
 					{ pdt.x=xh;pdt.y=yh; }
 				break;
-			case GGI_KEY_RIGHT: /* CrSr right */
-			case GGI_KEY_P6: /* CrSr right */
+			case GII_KEY_RIGHT: /* CrSr right */
+			case GII_KEY_P6: /* CrSr right */
 				pdt.alpha-=0.08;calc_line();
 				break;
-			case GGI_KEY_LEFT: /* CrSr left */
-			case GGI_KEY_P4: /* CrSr left */
+			case GII_KEY_LEFT: /* CrSr left */
+			case GII_KEY_P4: /* CrSr left */
 				pdt.alpha+=0.08;calc_line();
 				break;
 	
-			case GGI_KEY_P7:
+			case GII_KEY_P7:
 				pdt.vvz+=10;calc_line();break;
-			case GGI_KEY_P9:
+			case GII_KEY_P9:
 				pdt.z++;break;
-			case GGI_KEY_P3:
+			case GII_KEY_P3:
 				pdt.z--;break;
-			case GGI_KEY_P1:
+			case GII_KEY_P1:
 				pdt.vvz-=10;calc_line();break;
-			case GGI_KEY_PPLUS:
+			case GII_KEY_PPLUS:
 				pdt.phi*=1.1;calc_line();break;
-			case GGI_KEY_PMINUS:
+			case GII_KEY_PMINUS:
 				pdt.phi/=1.1;calc_line();break;
 
-			case GGI_KEY_SHIFT:
-			case GGI_KEY_SHIFTL:
-			case GGI_KEY_SHIFTR:
+			case GII_KEY_SHIFT:
+			case GII_KEY_SHIFTL:
+			case GII_KEY_SHIFTR:
 				break;
 
 			default: printf("sym=%4x code=%4x\n",ev.key.sym,ev.key.code);break;
@@ -251,7 +251,7 @@ int main(int argc,char *argv[])
 	  exit(1);
   }
   
-  if ( ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO) )
+  if ( ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO) )
     ggiPanic(vis,"Defaultmode not available. Patch me !\n");
 
   ggiSetFlags(vis, GGIFLAG_ASYNC);

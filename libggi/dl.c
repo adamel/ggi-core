@@ -83,7 +83,7 @@ ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 	if (hand.handle==NULL) 
 		return NULL;
 
-	hand.init=(int (*)(struct ggi_visual *, const char *))  GGIGETSYM(hand.handle,GGI_DLINIT_SYM);
+	hand.init=(int (*)(struct ggi_visual *, const char *,void *))  GGIGETSYM(hand.handle,GGI_DLINIT_SYM);
 	hand.cleanup=(int (*)(struct ggi_visual *)) GGIGETSYM(hand.handle,GGI_DLCLEANUP_SYM);
 
 	DPRINT_LIBS("hand.init=%p\n",hand.init);

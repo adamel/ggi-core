@@ -81,7 +81,7 @@ int main(int argc, char **argv)
 	  exit(1);
   }
          
-  if (ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO))
+  if (ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO))
     ggiPanic("Cannot open default mode.");
     
   map.r=map.g=map.b=0;

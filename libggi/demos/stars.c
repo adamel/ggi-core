@@ -158,7 +158,7 @@ void InitGraphics(void)
 
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	if (ggiSetGraphMode(vis, GGI_AUTO, GGI_AUTO, 
-			    GGI_AUTO, GGI_AUTO , GGI_AUTO) != 0) {
+			    GGI_AUTO, GGI_AUTO , GT_AUTO) != 0) {
 		ggiPanic("Cannot set default mode!\n");
 	}
 

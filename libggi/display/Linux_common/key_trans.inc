@@ -33,8 +33,8 @@ static uint32 translate_sym(uint32 sym)
 	/* Keys that we treat specially */
 
 	switch (sym) {
-		case K_ENTER: return GGI_KV_Return;
-		case K_CAPS:  return GGI_KEY_CAPSLOCK;
+		case K_ENTER: return GII_KV_Return;
+		case K_CAPS:  return GII_KEY_CAPSLOCK;
 	}
 
 	return sym ^ 0xf000;   /* undo some Linux braindamage */
