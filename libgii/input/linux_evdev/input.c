@@ -120,7 +120,9 @@ static char *keys[KEY_MAX + 1] =
 	"Touch", "Stylus", "Stylus2"
 };
 
+#if 0	/* defined but not used */
 static char *absval[5] = { "Value", "Min  ", "Max  ", "Fuzz ", "Flat " };
+#endif
 static char *relatives[REL_MAX + 1] =
     { "X", "Y", "Z", NULL, NULL, NULL, "HWheel", "Dial", "Wheel" };
 static char *absolutes[ABS_MAX + 1] =
