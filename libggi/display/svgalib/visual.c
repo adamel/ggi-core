@@ -35,6 +35,10 @@
 #include <unistd.h>
 #include <sys/ioctl.h>
 
+#ifdef HAVE_STRING_H
+#include <string.h>	/* memcpy */
+#endif
+
 #ifdef HAVE_SIGNAL_H
 #include <signal.h>
 #endif
