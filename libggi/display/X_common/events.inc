@@ -33,6 +33,9 @@
 #ifdef HAVE_STRINGS_H
 #include <strings.h>
 #endif
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 
 #include <ggi/internal/ggi-dl.h>
 #define WANT__NewEvent
