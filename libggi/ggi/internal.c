@@ -126,11 +126,11 @@ int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 #undef ABS
 
 		if (dist < closest_dist) {
+			closest = i;
 			if (dist == 0) {
 				/* Exact match */
 				break;
 			}
-			closest = i;
 			closest_dist = dist;
 		}
 	}
