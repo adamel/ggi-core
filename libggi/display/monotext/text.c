@@ -36,7 +36,7 @@
 
 int GGI_monotext_putc(ggi_visual *vis, int x, int y, char c)
 {
-	ggi_monotext_priv *priv = LIBGGI_PRIVATE(vis);
+	ggi_monotext_priv *priv = MONOTEXT_PRIV(vis);
 
 	int char_w, char_h;
 	int err;
