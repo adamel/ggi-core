@@ -77,6 +77,13 @@ int _ggi_x_do_blit(ggi_x_priv *priv, int x, int y, int w, int h)
 	GGIDPRINT_DRAW("_ggi_x_do_blit(%p, %dx%d, %dx%d) called\n",
 		       priv, x, y, w, h);
 
+	/* Expose event may be queued from a previous (larger) mode.
+	   In that case we just ignore it and return.
+	   (Calls from ggiFlush* are guaranteed to have been checked
+	    already) */
+	if (x+w > priv->viswidth || y+h > priv->visheight) return 0;
+
+	/* Handle ysplit */
 	if (y+h > priv->ysplit) {
 		h = priv->ysplit - y;
 		if (h < 0) h = 0;
