@@ -27,7 +27,7 @@
 */
 
 
-/* This code has been copied from NetBSD-current 2003-12-29 */
+/* This code has been imported to GGI from NetBSD-current 2003-12-29 */
 
 /*-
  * Copyright (c) 1992, 1993
