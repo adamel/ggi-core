@@ -586,7 +586,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if(0==(priv->origin[XWIN_DEV_KEY]=
 	       _giiRegisterDevice(inp,&key_devinfo,NULL))) {
 		
-		GII_x_close(inp);
+		GII_xwin_close(inp);
 		return GGI_ENOMEM;
 		
 	}
