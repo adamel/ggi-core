@@ -63,6 +63,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *, const char *drv, const char *args,
 void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
 
 /* internal.c */
+void _ggi_build_pixfmt(ggi_pixelformat *pixfmt);
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col);
 ggifunc_setreadframe _ggi_default_setreadframe;
 ggifunc_setwriteframe _ggi_default_setwriteframe;
