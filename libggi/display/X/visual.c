@@ -25,12 +25,6 @@
 
 #include <stdlib.h>
 
-#ifdef _AIX
-int setitimer (int Which, const struct itimerval *value, struct itimerval *ovaue);
-#endif
-
-#include <signal.h>
-
 #include "ggi-dl.h"
 #include "Xvisual.h"
 
