@@ -167,7 +167,7 @@ typedef enum gii_event_type {
 
 </refsect1>
 
-<refsect1>
+<refsect1 id="gii-event-masks">
 <title/Event masks/
 
 <para>

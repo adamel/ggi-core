@@ -258,7 +258,7 @@ giiExit();
 <para>
 Calling <function/giiSetEventMask/ indicates to LibGII that only the
 types of events that match the specified <link
-linkend="gii-event-masks"> event mask</link> will be read by the
+linkend="gii-event-masks">event mask</link> will be read by the
 application in subsequent <function/giiEventPoll/ or
 <function/giiEventRead/ calls.  LibGII can then save time and memory by
 skipping checks and not allocating queues for events that will never be

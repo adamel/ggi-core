@@ -253,7 +253,7 @@ struct with <type/sint32/ <symbol/min/,<symbol/center/, <symbol/max/;
 <title/See Also/
 <simplelist TYPE=inline>
 <member>
-<XRef LinkEnd="giiQueryDeviceInfo">
+<link LinkEnd="giiDevice">giiQueryDeviceInfo</link>
 </member>
 </simplelist>
 
