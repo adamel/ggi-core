@@ -35,6 +35,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.3  1998/07/04 01:02:23  marcus
+ *	Changed ggi.h -> types.h and libggi.h -> ggi.h
+ *	
  *	Revision 1.2  1998/06/19 22:22:10  marcus
  *	Merged libggi.h + libggi_db.h -> libggi.h
  *	
@@ -64,7 +67,7 @@
  */
 
 #include "internal.h"
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 /************** DirectBuffer calls ****************/
 
