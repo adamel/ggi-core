@@ -1,4 +1,4 @@
-AM_CFLAGS = -DDEBUG_NAMESPACE='"libgalloc"' -DBUILDING_LIBGALLOC
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgalloc"' -DBUILDING_LIBGALLOC
 INCLUDES  = -I$(top_srcdir)/include $(extra_includes)
 libggigalloc_la_LIBADD = $(top_builddir)/mmutil/libmmutil.la -lggi -lgg
 
