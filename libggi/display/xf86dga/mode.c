@@ -30,7 +30,26 @@
 
 #include "Xvisual.h"
 
-int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
+static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
+{
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
+
+	if (db == NULL) {
+		return -1;
+	}
+
+	vis->d_frame_num = num;
+
+	XF86DGASetViewPort(xhook->display, xhook->screen,
+			   vis->origin_x, LIBGGI_MODE(vis)->virt.y 
+			   * vis->d_frame_num + vis->origin_y);
+
+	return 0;
+}
+
+
+static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
@@ -39,7 +58,8 @@ int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 	    y<0 || y > mode->virt.y - mode->visible.y)
 	     return -EINVAL;
 
-	XF86DGASetViewPort(xhook->display, xhook->screen, x, y);
+	XF86DGASetViewPort(xhook->display, xhook->screen,
+			   x, mode->virt.y*vis->d_frame_num + y);
 
 	vis->origin_x=x;
 	vis->origin_y=y;
@@ -97,55 +117,13 @@ static int _GGI_xf86dga_maskgetshift(int mask)
 }
 
 
-static int _GGI_xf86dga_domode(ggi_visual *vis)
-{
-	int err,id;
-	char sugname[256],args[256];
-
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
-
-	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE) {
-		XLIB_PRIV(vis)->nocols
-			= 1<< GT_DEPTH(LIBGGI_MODE(vis)->graphtype);
-		XLIB_PRIV(vis)->activecmap=0;
-		
-		if(vis->palette)
-			free(vis->palette);
-		vis->palette = _ggi_malloc(sizeof(ggi_color) * XLIB_PRIV(vis)->nocols);
-	}
-
-	for(id=1;0==GGI_xf86dga_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args)==NULL);
-		if (err) {
-			fprintf(stderr,"display-dga: Can't open the %s (%s) library.\n",
-				sugname,args);
-			/* In our special case, fail is always fatal. */
-			return err;
-		} else {
-			DPRINT("Success in loading %s (%s)\n",sugname,args);
-		}
-	}
-
-	vis->opdraw->setorigin=GGI_xf86dga_setorigin;
-
-	/* color */
-	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE)
-		vis->opcolor->setpalvec=GGI_xf86dga_setpalvec;
-#if 0	/* generic-color does this for us */
-	vis->opcolor->mapcolor=GGI_xf86dga_mapcolor;
-	vis->opcolor->unmappixel=GGI_xf86dga_unmappixel;
-#endif
-
-	ggiIndicateChange(vis, GGI_CHG_APILIST);
-
-	return 0;
-}
-
 int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct Xhooks *xhook;
 	XVisualInfo    vinfo;
-	int flags;
+	int flags, i, err, id;
+	char sugname[256],args[256];
+
 
 	/* First, check if the mode can be set */
 	if(GGI_xf86dga_checkmode(vis, tm))
@@ -160,43 +138,6 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 		xhook->dgamodes[
 			_GGI_xf86dga_findmode(vis, tm->visible.x, tm->visible.y)
 		]);
-
-	DPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
-	       xhook->fb, xhook->stride, xhook->bank_size, xhook->mem_size);
-
-	if (xhook->bank_size != xhook->mem_size*1024) {
-		fprintf(stderr, "Sorry, banked framebuffer layout not supported.\n");
-		return GGI_DL_ERROR;
-	}
-
-	/* Yay! DirectBuffer is here! */
-	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
-	LIBGGI_APPBUFS(vis)[0]->frame = 0;
-	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = xhook->fb;
-	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
-		= (GT_SIZE(tm->graphtype) * xhook->stride + 7)/8;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
-
-
-	XMatchVisualInfo(xhook->display, xhook->screen,
-			 GT_DEPTH(tm->graphtype),
-			 GT_SCHEME(tm->graphtype) == GT_PALETTE ? PseudoColor
-			 : TrueColor, &vinfo);
-
-	/* Fill in ggi_pixelformat */
-	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
-	xhook->red_shift = _GGI_xf86dga_maskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
-	xhook->green_shift = _GGI_xf86dga_maskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
-	xhook->blue_shift = _GGI_xf86dga_maskgetshift(LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
-	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
-	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
-
-	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
-		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(tm->graphtype)) - 1;
-	else
-		LIBGGI_PIXFMT(vis)->clut_mask = 0;
 
 /* 
  * Not needed. We already have the information.
@@ -223,9 +164,12 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	if (xhook->cmap2)
 		XFreeColormap(xhook->display,xhook->cmap2);
 
+	XMatchVisualInfo(xhook->display, xhook->screen,
+			 GT_DEPTH(tm->graphtype),
+			 GT_SCHEME(tm->graphtype) == GT_PALETTE ? PseudoColor
+			 : TrueColor, &vinfo);
+
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
-		XMatchVisualInfo(xhook->display, xhook->screen,
-				 GT_DEPTH(tm->graphtype), PseudoColor, &vinfo);
 		xhook->cmap = XCreateColormap(xhook->display,
 				DefaultRootWindow(xhook->display),
 				vinfo.visual, AllocAll);
@@ -245,9 +189,102 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	flags = XF86DGADirectGraphics | XF86DGADirectMouse | XF86DGADirectKeyb;
 	XF86DGADirectVideo(xhook->display, xhook->screen, flags);
 
+	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		XLIB_PRIV(vis)->nocols
+			= 1<< GT_DEPTH(tm->graphtype);
+		XLIB_PRIV(vis)->activecmap=0;
+		
+		if(vis->palette)
+			free(vis->palette);
+		vis->palette = _ggi_malloc(sizeof(ggi_color) * XLIB_PRIV(vis)->nocols);
+	}
+
+	xhook->pixperframe = ((GT_SIZE(tm->graphtype)*xhook->stride + 7)/8)
+		* tm->virt.y;
+	vis->d_frame_num = 0;
+	
+	/* Set up directbuffers */
+	for(i = 0; i < tm->frames; i++) {
+		LIBGGI_APPLIST(vis)->last_targetbuf = _ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+		LIBGGI_APPBUFS(vis)[i]->frame = i;
+		LIBGGI_APPBUFS(vis)[i]->type
+			= GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+		LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write
+			= (unsigned char*)(xhook->fb) + xhook->pixperframe * i;
+		LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
+		LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
+			= (GT_SIZE(tm->graphtype) * xhook->stride + 7)/8;
+		LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat
+			= LIBGGI_PIXFMT(vis);
+		DPRINT_MODE("DB: %d, addr: %p, stride: %d\n", i, 
+			    LIBGGI_APPBUFS(vis)[i]->read, 
+			    LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride);
+	}
+	LIBGGI_APPLIST(vis)->first_targetbuf = LIBGGI_APPLIST(vis)->last_targetbuf - (tm->frames-1);
+	
+	vis->origin_x=0;
+	vis->origin_y=0;
+
+	/* Fill in ggi_pixelformat */
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
+
+	LIBGGI_PIXFMT(vis)->red_shift  =
+		16 + _GGI_xf86dga_maskgetshift(
+			LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
+	LIBGGI_PIXFMT(vis)->green_shift  =
+		16 + _GGI_xf86dga_maskgetshift(
+			LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
+	LIBGGI_PIXFMT(vis)->blue_shift  =
+		16 + _GGI_xf86dga_maskgetshift(
+			LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
+	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
+
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
+		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(tm->graphtype)) - 1;
+	else
+		LIBGGI_PIXFMT(vis)->clut_mask = 0;
+
+	DPRINT_MODE("X: Red,   shift: %ld, mask: 0x%x\n",
+		    LIBGGI_PIXFMT(vis)->red_shift,
+		    LIBGGI_PIXFMT(vis)->red_mask);
+	DPRINT_MODE("X: Green, shift: %ld, mask: 0x%x\n",
+		    LIBGGI_PIXFMT(vis)->green_shift,
+		    LIBGGI_PIXFMT(vis)->green_mask);
+	DPRINT_MODE("X: Blue,  shift: %ld, mask: 0x%x\n",
+		    LIBGGI_PIXFMT(vis)->blue_shift,
+		    LIBGGI_PIXFMT(vis)->blue_mask);
+
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
-	return _GGI_xf86dga_domode(vis);
+	for(id=1;0==GGI_xf86dga_getapi(vis,id,sugname,args);id++) {
+		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		if (err) {
+			fprintf(stderr,"display-dga: Can't open the %s (%s) library.\n",
+				sugname,args);
+			/* In our special case, fail is always fatal. */
+			return err;
+		} else {
+			DPRINT_MODE("Success in loading %s (%s)\n",sugname,args);
+		}
+	}
+
+	vis->opdraw->setorigin=GGI_xf86dga_setorigin;
+	vis->opdraw->setdisplayframe=GGI_xf86dga_setdisplayframe;
+
+	/* color */
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
+		vis->opcolor->setpalvec=GGI_xf86dga_setpalvec;
+#if 0	/* generic-color does this for us */
+	vis->opcolor->mapcolor=GGI_xf86dga_mapcolor;
+	vis->opcolor->unmappixel=GGI_xf86dga_unmappixel;
+#endif
+
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
+	return 0;
 }
 
 #define WANT_CHECKONEBPP
@@ -353,6 +390,20 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 		tm->virt.y = tm->visible.y;
 		err = -1;
 	}	
+	
+	if (tm->frames * ((GT_SIZE(tm->graphtype)*xhook->stride + 7)/8) 
+	    * tm->virt.y > xhook->mem_size*1024) {
+		tm->frames = xhook->mem_size*1024 /
+			(((GT_SIZE(tm->graphtype)*xhook->stride + 7)/8)
+			 * tm->virt.y);
+		err = -1;
+	}
+	if (tm->frames < 1) {
+		if (tm->frames != GGI_AUTO) {
+			err = -1;
+		}
+		tm->frames = 1;
+	}
 
 	return err;	
 }

@@ -29,13 +29,20 @@
 
 #include "Xvisual.h"
 
-void _GGI_xf86dga_freedbs(ggi_visual *vis) {
+void _GGI_xf86dga_freedbs(ggi_visual *vis)
+{
 	int i;
-
-	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
-		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
-		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
+	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
+	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
+	
+	if (first < 0) {
+		return;
 	}
+	for (i = (last - first); i >= 0; i--) {
+		_ggi_db_free(LIBGGI_APPBUFS(vis)[i+first]);
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i+first);
+	}
+	LIBGGI_APPLIST(vis)->first_targetbuf = -1;
 }
 
 
@@ -121,6 +128,14 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	XF86DGAGetVideo(xhook->display, xhook->screen, (char**) &xhook->fb,
 		&xhook->stride, &xhook->bank_size, &xhook->mem_size);
 	PERM_GIVE_UP_ROOT;
+
+	DPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
+	       xhook->fb, xhook->stride, xhook->bank_size, xhook->mem_size);
+
+	if (xhook->bank_size != xhook->mem_size*1024) {
+		fprintf(stderr,"DGA-target: Sorry, banked framebuffer layout not supported.\n");
+		return GGI_DL_ERROR;
+	}
 
 	/* Get virtual dimensions */
 	XGetGeometry(xhook->display,

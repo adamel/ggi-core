@@ -81,16 +81,14 @@ struct Xhooks {
 	Colormap cmap;
 	Colormap cmap2; /* We need two colormaps to work around a bug
 			   in XFree86 DGA... */
-	int      activecmap;
-	int XLibLock;	/* SpinLock would probably be more secure, but ... */
-        int nocols;	/* Number of colors in the colormap */
+	int     activecmap;
+	int     XLibLock;   /* SpinLock would probably be more secure... */
+        int     nocols;	    /* Number of colors in the colormap */
+	int     pixperframe;
 	void   *fb;
 	int     stride;
 	int     bank_size;
 	int     mem_size;
-	short   red_shift;
-	short   green_shift;
-	short   blue_shift;
 };
 
 /* prototypes
@@ -104,6 +102,8 @@ ggifunc_eventpoll	GGI_xf86dga_eventpoll;
 ggifunc_eventread	GGI_xf86dga_eventread;
 ggifunc_seteventmask	GGIseteventmask;
 ggifunc_setpalvec	GGI_xf86dga_setpalvec;
+ggifunc_setreadframe	GGI_xf86dga_setreadframe;
+ggifunc_setwriteframe	GGI_xf86dga_setwriteframe;
 
 void _GGI_xf86dga_freedbs(ggi_visual *);
 
