@@ -41,8 +41,8 @@ static void test_showevent(ggi_visual_t *vis,ggi_event *ev)
 		case evKeyRelease:
 			str+=sprintf(str,"KeyRelease  ");
 			showkey:
-			str+=sprintf(str,"sym=%4x label=%4x code=%4x",
-				ev->key.sym,ev->key.label,ev->key.code);
+			str+=sprintf(str,"sym=%4x label=%4x button=%4x",
+				ev->key.sym,ev->key.label,ev->key.button);
 			ggiPuts(vis,0,10,buffer);
 			break;
 		case evValAbsolute:
@@ -50,7 +50,7 @@ static void test_showevent(ggi_visual_t *vis,ggi_event *ev)
 		case evValRelative:
 			str+=sprintf(str,"ValAbsolute ");
 			showval:
-			for(y=0;y<ev->val.changed;y++)
+			for(y=0;y<ev->val.count;y++)
 				str+=sprintf(str,"[%2d]=%d",ev->val.first+y,ev->val.value[y]);
 			ggiPuts(vis,0,10,buffer);
 			break;
@@ -78,7 +78,8 @@ static void test_ggi_poll(ggi_visual_t vis, struct timeval *tval)
 	char text[256];
 
 	mask=ggiEventPoll(vis,emAll,tval);
-	sprintf(text,"0x%8x=ggiEventPoll(%p,emAll,&{%d,%d});",mask,vis,tval->tv_sec,tval->tv_usec);
+	sprintf(text, "0x%8x=ggiEventPoll(%p,emAll,&{%d,%d});",
+		mask, vis, (int)tval->tv_sec, (int)tval->tv_usec);
 	ggiPuts(vis,0,20,text);
 	if (mask) 
 	{

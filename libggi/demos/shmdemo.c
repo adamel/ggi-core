@@ -141,7 +141,7 @@ int main(int argc, char **argv)
 	
 	/* Pretty meaningless helpers used everywhere. */
 
-	int err,x,y,dy,keeprunning,is_escape;
+	int err, x, keeprunning, is_escape;
 	char text[128];
 
  	ggi_visual_t vis;
@@ -154,7 +154,7 @@ int main(int argc, char **argv)
 	 */
 
 	ggi_mode mode = { /* This will cause the default mode to be set */
-		1,                      /* 1 frame [???] */
+		1,                      /* 1 frame */
 		{GGI_AUTO,GGI_AUTO},    /* Default size */
 		{GGI_AUTO,GGI_AUTO},    /* Virtual */
 		{0,0},                  /* size in mm don't care */
