@@ -83,7 +83,7 @@ static void display_wait(void) {
 	ggiGetc(vis);
 }
 
-static void display_grid(ggi_pixel color, unsigned int max) {
+static void display_grid(ggi_pixel color, size_t max) {
 	int x,y, i;
 	int count;
 
