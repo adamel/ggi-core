@@ -23,13 +23,13 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin4lib.h"
 
 /*******************************/
 /* draw/get/put a single pixel */
 /*******************************/
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGI_lin4_drawpixel(ggi_visual *vis,int x,int y)
 {
 	uint8 pel;
 /*	uint8 clr;*/
@@ -55,7 +55,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
+int GGI_lin4_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	uint8 pel;
 /*	uint8 clr;*/
@@ -79,7 +79,7 @@ int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin4_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	uint8 pel;
 	uint8 *fb;
@@ -95,7 +95,7 @@ int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin4_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	uint8 pel;
 	uint8 *fb;
@@ -113,7 +113,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int GGI_lin4_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	int pel;
 	uint8 xs;

@@ -5,10 +5,6 @@
 
    Copyright (C) 1998 Andrew Apted  [andrew.apted@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -26,25 +22,23 @@
 ***************************************************************************
 */
 
-#include <string.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
 /****************/
 /* draw a pixel */
 /****************/
 
-int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
+int GGI_stubs_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	return _ggiPutPixelNC(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
 }
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGI_stubs_drawpixel(ggi_visual *vis, int x, int y)
 {
 	return ggiPutPixel(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
 }
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_stubs_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	CHECKXY(vis, x, y);
 

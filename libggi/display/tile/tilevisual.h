@@ -108,6 +108,4 @@ struct TileHooks {
 #define MANSYNC_cont(vis)   TILE_PRIV(vis)->opmansync->cont(vis)
 
 /* Prototypes */
-int GGIflush_db(ggi_visual *vis);
-int GGIsetdisplayframe_db(ggi_visual *vis, int num);
-void _GGIfreedbs(ggi_visual *vis);
+void _GGI_tile_freedbs(ggi_visual *vis);

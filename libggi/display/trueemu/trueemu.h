@@ -222,6 +222,8 @@ extern int trueemuNewMode(ggi_visual *vis);
 /* Prototypes
  */  
 
+ggifunc_seteventmask	GGIseteventmask;
+
 ggifunc_getmode		GGI_trueemu_getmode;
 ggifunc_setmode		GGI_trueemu_setmode;
 ggifunc_checkmode	GGI_trueemu_checkmode;
@@ -230,7 +232,6 @@ ggifunc_flush		GGI_trueemu_flush;
 ggifunc_setflags	GGI_trueemu_setflags;
 ggifunc_eventpoll	GGI_trueemu_eventpoll;
 ggifunc_eventread	GGI_trueemu_eventread;
-ggifunc_seteventmask	GGI_trueemu_seteventmask;
 ggifunc_drawpixel_nc	GGI_trueemu_drawpixel_nc;
 ggifunc_drawpixel	GGI_trueemu_drawpixel;
 ggifunc_drawhline_nc	GGI_trueemu_drawhline_nc;

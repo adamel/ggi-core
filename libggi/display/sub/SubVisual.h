@@ -22,6 +22,8 @@
 ***************************************************************************
 */
 
+#include <ggi/internal/ggi-dl.h>
+
 typedef struct SubHooks { 
 	ggi_visual	*parent;
 	ggi_coord	position;

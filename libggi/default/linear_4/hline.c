@@ -24,13 +24,13 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin4lib.h"
 
 /**********************************/
 /* draw/get/put a horizontal line */
 /**********************************/
 
-int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_lin4_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	uint8 *fb;
 	uint8 fg;
@@ -56,7 +56,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
+int GGI_lin4_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
 	uint8 *fb;
 	uint8 fg;
@@ -80,7 +80,7 @@ int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin4_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	uint8 *fb;
 	uint16 color;
@@ -121,7 +121,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 }
 
 
-int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin4_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	uint8 *fb;
 	uint16 color;

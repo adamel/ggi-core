@@ -95,7 +95,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		}
 	}
 
-	while (args && *args && isspace(*args)) args++;
+	while (args && *args && isspace((int)*args)) args++;
 
 
 	/* parse the results */
@@ -172,7 +172,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	/* Event management */
 	vis->opdisplay->eventpoll = GGI_trueemu_eventpoll;
 	vis->opdisplay->eventread = GGI_trueemu_eventread;
-	vis->opdisplay->seteventmask = GGI_trueemu_seteventmask;
+	vis->opdisplay->seteventmask = GGIseteventmask;
 
 	DPRINT("display-trueemu: GGIdlinit succeeded.\n");
 

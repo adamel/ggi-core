@@ -219,7 +219,7 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 
 		MANSYNC_ignore(vis);
 
-		_GGIfreedbs(vis);
+		_GGI_tile_freedbs(vis);
 
 		/* Set up DirectBuffer(s) */
 

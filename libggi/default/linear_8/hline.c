@@ -24,13 +24,13 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin8lib.h"
 
 /**********************************/
 /* draw/get/put a horizontal line */
 /**********************************/
 
-int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_lin8_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	/* Clipping */
 	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
@@ -50,14 +50,14 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
+int GGI_lin8_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
         memset((char *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+x,
 	       LIBGGI_GC_FGCOLOR(vis),w);
 	return 0;
 }
 
-int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin8_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	char *mem;
 
@@ -79,7 +79,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	return 0;
 }
 
-int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin8_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	memcpy(buffer,(char *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_R_STRIDE(vis)+x,w);
 

@@ -33,22 +33,22 @@
 /* futurum: #include "../common/parse-options.inc" */
 
 
-#define TERMINATOR(c)  (((c) == 0) || isspace(c) || ((c) == ':'))
+#define TERMINATOR(c)  (((c) == 0) || isspace((int)c) || ((c) == ':'))
 	
 #define SKIP_ARG  \
-	do { while (isspace(*args)) args++; if (*args == ':') args++;  \
+	do { while (isspace((int)*args)) args++; if (*args == ':') args++;  \
 	} while (0)
 	
 static char *parse_arguments(MonotextHook *mt, char *args)
 {
 	for (;;) {
-		while (isspace(*args)) args++;
+		while (isspace((int)*args)) args++;
 
 		if (args[0] != '-') {
 			break;
 		}
 		
-		if ((strncmp(args, "-a", 2) == 0) && isdigit(args[2]) &&
+		if ((strncmp(args, "-a", 2) == 0) && isdigit((int)args[2]) &&
 		    TERMINATOR(args[3])) {
 		    
 			switch (args[2]) {

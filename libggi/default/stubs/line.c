@@ -7,10 +7,6 @@
    Copyright (C) 1997 Jason McMullan      [jmcc@ggi-project.org]
    Copyright (C) 1998 Alexander Larsson   [alla@lysator.liu.se]
    
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -28,7 +24,7 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
 extern int _ggi_clip2d(ggi_visual *vis,
 		  int *_x0, int *_y0, int *_x1, int *_y1,
@@ -38,7 +34,7 @@ extern int _ggi_clip2d(ggi_visual *vis,
  * Drawline, Bresenham *
  ***********************/
 #if 0
-int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
+int GGI_stubs_drawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 { 
 	int dx,dy,sx,sy,st,bla;
 	
@@ -80,7 +76,7 @@ int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
    run-lengths when they are clipped to get pixel-perfect rasterization.
    */
 
-int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
+int GGI_stubs_drawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 {
   int orig_dx,orig_dy,sx,sy;
   int dx,dy;

@@ -24,13 +24,13 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin4lib.h"
 
 /*****************************************/
 /* 4-bpp screen->screen rectangular copy */
 /*****************************************/
 
-int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int GGI_lin4_copybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
 	uint8 *obox,*nbox;
 	int linew=LIBGGI_FB_W_STRIDE(vis);

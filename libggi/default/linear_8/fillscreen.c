@@ -25,13 +25,13 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin8lib.h"
 
 /*************************************/
 /* fill (erase) the (virtual) screen */
 /*************************************/
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_lin8_fillscreen(ggi_visual *vis)
 {
 	DPRINT("fillscreen: fb=%p, fg=0x%.2x, width=%d, height=%d\n",
 	       LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),

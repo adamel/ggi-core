@@ -24,8 +24,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include <string.h>
 
 #include "palemu.h"
 

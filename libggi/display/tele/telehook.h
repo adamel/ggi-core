@@ -70,7 +70,7 @@ ggifunc_checkmode	GGI_tele_checkmode;
 ggifunc_flush		GGI_tele_flush;
 ggifunc_eventpoll	GGI_tele_eventpoll;
 ggifunc_eventread	GGI_tele_eventread;
-ggifunc_seteventmask	GGI_tele_seteventmask;
+ggifunc_seteventmask	GGIseteventmask;
 
 ggifunc_setpalvec	GGI_tele_setpalvec;
 ggifunc_putpixel_nc	GGI_tele_putpixel_nc;

@@ -23,41 +23,39 @@
 ***************************************************************************
 */
 
-#include <stdlib.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include "lin8lib.h"
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe=GGIsetreadframe;
-	visual->opdraw->setwriteframe=GGIsetwriteframe;
+	visual->opdraw->setreadframe=GGI_default_setreadframe;
+	visual->opdraw->setwriteframe=GGI_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-        visual->opdraw->putc=GGIputc;
+        visual->opdraw->putc=GGI_lin8_putc;
         /* puts is inherited from the generic stubs */
 
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->putpixel_nc=GGIputpixel_nc;
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->getpixel=GGIgetpixel;
+	visual->opdraw->drawpixel_nc=GGI_lin8_drawpixel_nc;
+	visual->opdraw->drawpixel=GGI_lin8_drawpixel;
+	visual->opdraw->putpixel_nc=GGI_lin8_putpixel_nc;
+	visual->opdraw->putpixel=GGI_lin8_putpixel;
+	visual->opdraw->getpixel=GGI_lin8_getpixel;
 
-	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
-	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->puthline=GGIputhline;
-	visual->opdraw->gethline=GGIgethline;
+	visual->opdraw->drawhline_nc=GGI_lin8_drawhline_nc;
+	visual->opdraw->drawhline=GGI_lin8_drawhline;
+	visual->opdraw->puthline=GGI_lin8_puthline;
+	visual->opdraw->gethline=GGI_lin8_gethline;
 
-	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
-	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->putvline=GGIputvline;
-	visual->opdraw->getvline=GGIgetvline;
+	visual->opdraw->drawvline_nc=GGI_lin8_drawvline_nc;
+	visual->opdraw->drawvline=GGI_lin8_drawvline;
+	visual->opdraw->putvline=GGI_lin8_putvline;
+	visual->opdraw->getvline=GGI_lin8_getvline;
 
-	visual->opdraw->drawline=GGIdrawline;
-	visual->opdraw->copybox=GGIcopybox;
+	visual->opdraw->drawline=GGI_lin8_drawline;
+	visual->opdraw->copybox=GGI_lin8_copybox;
 
 	return GGI_DL_OPDRAW;
 }

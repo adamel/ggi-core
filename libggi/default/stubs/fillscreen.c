@@ -6,10 +6,6 @@
    Copyright (C) 1995 Andreas Beck     [becka@ggi-project.org]
    Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -27,13 +23,13 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
 /*************************************/
 /* fill (erase) the (virtual) screen */
 /*************************************/
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_stubs_fillscreen(ggi_visual *vis)
 {
 	/* Clipping is simple here */
 	return ggiDrawBox(vis,

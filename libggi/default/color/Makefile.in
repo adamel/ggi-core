@@ -5,6 +5,8 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c color.c pack.c gamma.c ../common/match-color.c
 
+SHLIBLDLIBS = -lm
+
 SUBLIB = color
 
 include ${top_srcdir}/Makerules

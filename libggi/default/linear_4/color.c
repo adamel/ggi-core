@@ -26,7 +26,7 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin4lib.h"
 #include <ggi/internal/color-magic.h>
 
 /* The magic numbers are calculated like so:
@@ -42,7 +42,7 @@
 
 /* Return `1:2:1' mapping
  */
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
+ggi_pixel GGI_lin4_mapcolor(ggi_visual *vis,ggi_color *col)
 {
 	return	((col->r>>(GGI_COLOR_PRECISION-1))<<3)|
 		((col->g>>(GGI_COLOR_PRECISION-2))<<1)|
@@ -51,7 +51,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 
 /* Map `1:2:1' pixel to color
  */
-int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
+int GGI_lin4_unmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 {
 	if (pixel>255 || col==NULL) 
 		return -1;
@@ -65,7 +65,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 
 /* Pack the colors into an array
  */
-int GGIpackcolors(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
+int GGI_lin4_packcolors(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 {
 	uint8 *obuf=(uint8 *)outbuf;
 	int i;
@@ -83,7 +83,7 @@ int GGIpackcolors(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 	
 /* Unpack into the ggi_color array the values of the pixels
  */
-int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
+int GGI_lin4_unpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 {
 	uint8 *obuf=(uint8 *)outbuf;
 	int i;

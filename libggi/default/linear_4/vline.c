@@ -23,12 +23,12 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin4lib.h"
 
 /********************************/
 /* draw/get/put a vertical line */
 /********************************/
-int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
+int GGI_lin4_drawvline(ggi_visual *vis,int x,int y,int height)
 {
 	uint8 *ptr;
 	int w=LIBGGI_FB_W_STRIDE(vis);
@@ -46,7 +46,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	return 0;
 }
 
-int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
+int GGI_lin4_drawvline_nc(ggi_visual *vis,int x,int y,int height)
 {
 	uint8 *ptr;
 	int w=LIBGGI_FB_W_STRIDE(vis);
@@ -62,7 +62,7 @@ int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
 	return 0;
 }
 
-int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_lin4_putvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	uint8 *ptr,*pixels=(uint8 *)buffer;
 	int w=LIBGGI_FB_W_STRIDE(vis);
@@ -86,7 +86,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	return 0;
 }
 
-int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_lin4_getvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	uint8 *ptr,*pixels=(uint8 *)buffer;
 	int w=LIBGGI_FB_W_STRIDE(vis);

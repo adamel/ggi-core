@@ -24,10 +24,10 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
 
-int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_stubs_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	for (; h > 0; h--, y++) {
 		ggiDrawPixel(vis, x, y);
@@ -36,7 +36,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 	return 0;
 }
 
-int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
+int GGI_stubs_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	for (; h > 0; h--, y++) {
 		_ggiDrawPixelNC(vis, x, y);
@@ -49,7 +49,7 @@ int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 /* ---------------------------------------------------------------------- */
 
 
-int L1_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L1_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *src = (uint8 *) buffer;
 
@@ -60,7 +60,7 @@ int L1_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L2_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L2_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint16 *src = (uint16 *) buffer;
 
@@ -71,7 +71,7 @@ int L2_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L3_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L3_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *src = (uint8 *) buffer;
 
@@ -85,7 +85,7 @@ int L3_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L4_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L4_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint32 *src = (uint32 *) buffer;
 
@@ -100,7 +100,7 @@ int L4_putvline(ggi_visual *vis, int x, int y, int w, void *buffer)
 /* ---------------------------------------------------------------------- */
 
 
-int L1_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int _GGI_stubs_L1_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	uint8 *dest = (uint8 *) buffer;
 
@@ -116,7 +116,7 @@ int L1_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	return 0;
 }
 
-int L2_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int _GGI_stubs_L2_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	uint16 *dest = (uint16 *) buffer;
 
@@ -132,7 +132,7 @@ int L2_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	return 0;
 }
 
-int L3_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int _GGI_stubs_L3_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	uint8 *dest = (uint8 *) buffer;
 
@@ -150,7 +150,7 @@ int L3_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	return 0;
 }
 
-int L4_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int _GGI_stubs_L4_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	uint32 *dest = (uint32 *) buffer;
 

@@ -7,10 +7,6 @@
    Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
    Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -28,10 +24,9 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
-
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_stubs_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	/* Do correct clipping so we can use faster _ggiDrawHLineNC */
   
@@ -62,7 +57,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return 0;
 }
 
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_stubs_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	uint8 *src = (uint8 *) buffer;
 	int rowadd;
@@ -99,7 +94,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	return 0;
 }
 
-int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_stubs_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	uint8 *dest = (uint8 *) buffer;
 	int rowadd;

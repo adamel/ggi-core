@@ -4,10 +4,6 @@
 
    Copyright (C) 1998 Andrew Apted  [andrew.apted@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -25,7 +21,7 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
 #ifdef __GNUC__
 #define INLINE __inline__
@@ -69,7 +65,7 @@ static INLINE int copy_one_line(ggi_visual *vis, int x, int y, int w,
 	return 0;
 }
 
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGI_stubs_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	/* Clipping */
 

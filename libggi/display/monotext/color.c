@@ -24,6 +24,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "monotext.h"
 
@@ -63,3 +64,6 @@ int GGI_monotext_setpalvec(ggi_visual *vis, int start, int len, ggi_color *color
 	UPDATE_SYNC;
 	return 0;
 }
+
+
+

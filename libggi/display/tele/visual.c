@@ -63,7 +63,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	vis->opdisplay->eventpoll=GGI_tele_eventpoll;
 	vis->opdisplay->eventread=GGI_tele_eventread;
-	vis->opdisplay->seteventmask=GGI_tele_seteventmask;
+	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	fprintf(stderr, "Connecting to the TeleServer...\n");
 

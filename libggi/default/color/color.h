@@ -21,6 +21,29 @@
 #ifndef _LIBGGI_DEFAULT_COLOR_H
 #define _LIBGGI_DEFAULT_COLOR_H
 
+#include <ggi/internal/ggi-dl.h>
+
+ggifunc_mapcolor	GGI_color_PAL_mapcolor;
+ggifunc_mapcolor	GGI_color_TRUE_mapcolor;
+ggifunc_mapcolor	GGI_color_GREY_mapcolor;
+
+ggifunc_unmappixel	GGI_color_PAL_unmappixel;
+ggifunc_unmappixel	GGI_color_TRUE_unmappixel;
+ggifunc_unmappixel	GGI_color_GREY_unmappixel;
+
+ggifunc_packcolors	GGI_color_L1_packcolors;
+ggifunc_packcolors	GGI_color_L2_packcolors;
+ggifunc_packcolors	GGI_color_L3_packcolors;
+ggifunc_packcolors	GGI_color_L4_packcolors;
+
+ggifunc_unpackpixels	GGI_color_L1_unpackpixels;
+ggifunc_unpackpixels	GGI_color_L2_unpackpixels;
+ggifunc_unpackpixels	GGI_color_L3_unpackpixels;
+ggifunc_unpackpixels	GGI_color_L4_unpackpixels;
+
+ggifunc_getpalvec	GGI_color_getpalvec;
+ggifunc_getgamma	GGI_color_getgamma;	
+ggifunc_setgamma	GGI_color_setgamma;	
 
 typedef struct color_hook
 {

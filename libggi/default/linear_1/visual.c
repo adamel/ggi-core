@@ -36,8 +36,8 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 	/* Frame handling
 	 */
 
-	vis->opdraw->setreadframe=GGIsetreadframe;
-	vis->opdraw->setwriteframe=GGIsetwriteframe;
+	vis->opdraw->setreadframe=GGI_default_setreadframe;
+	vis->opdraw->setwriteframe=GGI_default_setwriteframe;
 	
 	/* Generic drawing
 	 */

@@ -6,10 +6,6 @@
    Copyright (C) 1995 Andreas Beck  [becka@ggi-project.org]
    Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -27,10 +23,10 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
 
-int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGI_stubs_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	for (; w > 0; w--, x++) {
 		ggiDrawPixel(vis, x, y);
@@ -39,7 +35,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
+int GGI_stubs_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	for (; w > 0; w--, x++) {
 		_ggiDrawPixelNC(vis, x, y);
@@ -52,7 +48,7 @@ int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
 /* ---------------------------------------------------------------------- */
 
 
-int L1_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L1_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *src = (uint8 *) buffer;
 
@@ -63,7 +59,7 @@ int L1_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L2_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L2_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint16 *src = (uint16 *) buffer;
 
@@ -74,7 +70,7 @@ int L2_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L3_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L3_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *src = (uint8 *) buffer;
 
@@ -88,7 +84,7 @@ int L3_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L4_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L4_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint32 *src = (uint32 *) buffer;
 
@@ -103,7 +99,7 @@ int L4_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 /* ---------------------------------------------------------------------- */
 
 
-int L1_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L1_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *dest = (uint8 *) buffer;
 
@@ -119,7 +115,7 @@ int L1_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L2_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L2_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint16 *dest = (uint16 *) buffer;
 
@@ -135,7 +131,7 @@ int L2_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L3_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L3_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *dest = (uint8 *) buffer;
 
@@ -153,7 +149,7 @@ int L3_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return 0;
 }
 
-int L4_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int _GGI_stubs_L4_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint32 *dest = (uint32 *) buffer;
 

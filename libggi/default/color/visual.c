@@ -5,10 +5,6 @@
 
    Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -28,28 +24,7 @@
 
 #include <stdlib.h>
 
-#include <ggi/internal/ggi-dl.h>
 #include "color.h"
-
-
-extern ggi_pixel PAL_mapcolor(ggi_visual *vis, ggi_color *col);
-extern ggi_pixel TRUE_mapcolor(ggi_visual *vis, ggi_color *col);
-extern ggi_pixel GREY_mapcolor(ggi_visual *vis, ggi_color *col);
-
-extern int PAL_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
-extern int TRUE_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
-extern int GREY_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
-
-extern int L1_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-extern int L2_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-extern int L3_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-extern int L4_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-
-extern int L1_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-extern int L2_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-extern int L3_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-extern int L4_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
-
 
 static int _GGIcalctotal(ggi_pixel mask)
 {
@@ -85,18 +60,18 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 	switch (GT_SCHEME(LIBGGI_GT(vis))) {
 
 		case GT_PALETTE:
-			vis->opcolor->mapcolor=PAL_mapcolor;
-			vis->opcolor->unmappixel=PAL_unmappixel;
+			vis->opcolor->mapcolor=GGI_color_PAL_mapcolor;
+			vis->opcolor->unmappixel=GGI_color_PAL_unmappixel;
 			break;
 
 		case GT_TRUECOLOR:
-			vis->opcolor->mapcolor=TRUE_mapcolor;
-			vis->opcolor->unmappixel=TRUE_unmappixel;
+			vis->opcolor->mapcolor=GGI_color_TRUE_mapcolor;
+			vis->opcolor->unmappixel=GGI_color_TRUE_unmappixel;
 			break;
 
 		case GT_GREYSCALE:
-			vis->opcolor->mapcolor=GREY_mapcolor;
-			vis->opcolor->unmappixel=GREY_unmappixel;
+			vis->opcolor->mapcolor=GGI_color_GREY_mapcolor;
+			vis->opcolor->unmappixel=GGI_color_GREY_unmappixel;
 			break;
 	}
 
@@ -104,32 +79,32 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 
 	switch ((GT_SIZE(LIBGGI_GT(vis)) + 7) / 8) {
 
-		case 1: vis->opcolor->packcolors=L1_packcolors;
-			vis->opcolor->unpackpixels=L1_unpackpixels;
+		case 1: vis->opcolor->packcolors=GGI_color_L1_packcolors;
+			vis->opcolor->unpackpixels=GGI_color_L1_unpackpixels;
 			break;
 
-		case 2: vis->opcolor->packcolors=L2_packcolors;
-			vis->opcolor->unpackpixels=L2_unpackpixels;
+		case 2: vis->opcolor->packcolors=GGI_color_L2_packcolors;
+			vis->opcolor->unpackpixels=GGI_color_L2_unpackpixels;
 			break;
 
-		case 3: vis->opcolor->packcolors=L3_packcolors;
-			vis->opcolor->unpackpixels=L3_unpackpixels;
+		case 3: vis->opcolor->packcolors=GGI_color_L3_packcolors;
+			vis->opcolor->unpackpixels=GGI_color_L3_unpackpixels;
 			break;
 
-		case 4: vis->opcolor->packcolors=L4_packcolors;
-			vis->opcolor->unpackpixels=L4_unpackpixels;
+		case 4: vis->opcolor->packcolors=GGI_color_L4_packcolors;
+			vis->opcolor->unpackpixels=GGI_color_L4_unpackpixels;
 			break;
 	}
 
 	/* Palette handling
 	 */
-	vis->opcolor->getpalvec=GGIgetpalvec;
+	vis->opcolor->getpalvec=GGI_color_getpalvec;
 
 	/* Gamma mapping 
 	 */
 	
-	vis->opcolor->getgamma=GGIgetgamma;	
-	vis->opcolor->setgamma=GGIsetgamma;	
+	vis->opcolor->getgamma=GGI_color_getgamma;	
+	vis->opcolor->setgamma=GGI_color_setgamma;	
 
 	return GGI_DL_OPCOLOR;
 }

@@ -34,7 +34,7 @@
 
 
 #if 0  /* REDUNDANT */
-int GGIsetgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_color_setgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR)
 		return -2;
@@ -42,7 +42,7 @@ int GGIsetgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
 	return ggiSetPalette(vis, start, len, colormap);
 }
 
-int GGIgetgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_color_getgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR)
 		return -2;
@@ -52,7 +52,7 @@ int GGIgetgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
 #endif
 
 
-int GGIgetgamma(ggi_visual *vis, ggi_float *r, ggi_float *g, ggi_float *b)
+int GGI_color_getgamma(ggi_visual *vis, ggi_float *r, ggi_float *g, ggi_float *b)
 {
 	*r = vis->gamma_red;
 	*g = vis->gamma_green;
@@ -61,7 +61,7 @@ int GGIgetgamma(ggi_visual *vis, ggi_float *r, ggi_float *g, ggi_float *b)
 	return 0;
 }
 
-int GGIsetgamma(ggi_visual *vis, ggi_float r, ggi_float g, ggi_float b)
+int GGI_color_setgamma(ggi_visual *vis, ggi_float r, ggi_float g, ggi_float b)
 {
 	int err, i;
 	

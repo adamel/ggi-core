@@ -76,7 +76,7 @@ int GGI_monotext_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_monotext_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -91,7 +91,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
+int GGI_monotext_drawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -112,7 +112,7 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 	return 0;
 }
 
-int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
+int GGI_monotext_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -127,7 +127,7 @@ int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
 	return err;
 }
 
-int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+int GGI_monotext_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -142,7 +142,7 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	return err;
 }
 
-int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_monotext_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -157,7 +157,7 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return err;
 }
 
-int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
+int GGI_monotext_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -172,7 +172,7 @@ int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 	return 0;
 }
 
-int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_monotext_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -187,7 +187,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 	return 0;
 }
 
-int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int GGI_monotext_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -211,7 +211,7 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
  * the affected area is relatively large. 
  */
  
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_monotext_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -223,7 +223,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	return _ggi_monotextUpdate(vis, x, y, w, h);
 }
 
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_monotext_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -235,7 +235,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return _ggi_monotextUpdate(vis, x, y, w, h);
 }
 
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGI_monotext_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -247,7 +247,7 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 	return _ggi_monotextUpdate(vis, nx, ny, w, h);
 }
 
-int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+int GGI_monotext_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
                  ggi_visual *vis, int dx, int dy)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);

@@ -5,10 +5,6 @@
 
    Copyright (C) 1998 Alexander Larsson   [alla@lysator.liu.se]
    
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -26,6 +22,8 @@
 ***************************************************************************
 */
 
+#include "lin8lib.h"
 #define FBTYPE uint8
+#define GGIdrawline	GGI_lin8_drawline
 #include "../common/linear-line.c"
 

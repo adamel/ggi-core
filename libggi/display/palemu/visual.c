@@ -112,7 +112,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	
 	vis->opdisplay->eventpoll = GGI_palemu_eventpoll;
 	vis->opdisplay->eventread = GGI_palemu_eventread;
-	vis->opdisplay->seteventmask = GGI_palemu_seteventmask;
+	vis->opdisplay->seteventmask = GGIseteventmask;
 	
 	DPRINT("display-palemu: GGIdlinit succeeded.\n");
 

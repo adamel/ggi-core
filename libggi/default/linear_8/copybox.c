@@ -24,13 +24,13 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin8lib.h"
 
 /*******************************/
 /* draw/get/put a single pixel */
 /*******************************/
 
-int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int GGI_lin8_copybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
 	uint8 *obox,*nbox;
 	int linew=LIBGGI_FB_W_STRIDE(vis);

@@ -8,10 +8,6 @@
    Copyright (C) 1998 MenTaLguY        [mentalg@geocities.com]
    Copyright (C) 1998 Andrew Apted     [andrew.apted@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -29,11 +25,11 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "stublib.h"
 
 #include <ggi/internal/font/8x8>
 
-int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
+int GGI_stubs_getcharsize(ggi_visual *vis, int *width, int *height)
 {
 	/* The stubs' font is 8x8, so that is what we return */
 
@@ -64,7 +60,7 @@ static int GGIblit2c(ggi_visual *vis,int x,int y,
 	return 0;
 }
 
-int GGIputc(ggi_visual *vis,int x,int y,char c)
+int GGI_stubs_putc(ggi_visual *vis,int x,int y,char c)
 {
 	int char_w, char_h;
 
@@ -86,7 +82,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
  * characters at least partially displayed 
  */
 
-int GGIputs(ggi_visual *vis, int x, int y, const char *str)
+int GGI_stubs_puts(ggi_visual *vis, int x, int y, const char *str)
 {
 	int count;
 	int char_w, char_h;

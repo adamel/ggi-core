@@ -22,50 +22,42 @@
 ***************************************************************************
 */
 
-#include <stdlib.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include "lin4lib.h"
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
 	/* Color mapping 
 	 */
-	visual->opcolor->mapcolor=GGImapcolor;
-	visual->opcolor->unmappixel=GGIunmappixel;
-	visual->opcolor->packcolors=GGIpackcolors;
-	visual->opcolor->unpackpixels=GGIunpackpixels;
-
-	/* Positioning is not supported...
-	 */
-
-	/* Sprites aren't supported...
-	 */
+	visual->opcolor->mapcolor=GGI_lin4_mapcolor;
+	visual->opcolor->unmappixel=GGI_lin4_unmappixel;
+	visual->opcolor->packcolors=GGI_lin4_packcolors;
+	visual->opcolor->unpackpixels=GGI_lin4_unpackpixels;
 
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe=GGIsetreadframe;
-	visual->opdraw->setwriteframe=GGIsetwriteframe;
+	visual->opdraw->setreadframe=GGI_default_setreadframe;
+	visual->opdraw->setwriteframe=GGI_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->putpixel_nc=GGIputpixel_nc;
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->getpixel=GGIgetpixel;
+	visual->opdraw->drawpixel_nc=GGI_lin4_drawpixel_nc;
+	visual->opdraw->drawpixel=GGI_lin4_drawpixel;
+	visual->opdraw->putpixel_nc=GGI_lin4_putpixel_nc;
+	visual->opdraw->putpixel=GGI_lin4_putpixel;
+	visual->opdraw->getpixel=GGI_lin4_getpixel;
 
-	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
-	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->puthline=GGIputhline;
-	visual->opdraw->gethline=GGIgethline;
+	visual->opdraw->drawhline_nc=GGI_lin4_drawhline_nc;
+	visual->opdraw->drawhline=GGI_lin4_drawhline;
+	visual->opdraw->puthline=GGI_lin4_puthline;
+	visual->opdraw->gethline=GGI_lin4_gethline;
 
-	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
-	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->putvline=GGIputvline;
-	visual->opdraw->getvline=GGIgetvline;
+	visual->opdraw->drawvline_nc=GGI_lin4_drawvline_nc;
+	visual->opdraw->drawvline=GGI_lin4_drawvline;
+	visual->opdraw->putvline=GGI_lin4_putvline;
+	visual->opdraw->getvline=GGI_lin4_getvline;
 
-	visual->opdraw->copybox=GGIcopybox;
+	visual->opdraw->copybox=GGI_lin4_copybox;
 
 	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
 }

@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include <string.h>
 #include "color.h"
 
 
@@ -30,7 +30,7 @@
 	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
 
 
-int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
+int GGI_color_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 {
 	int nocols = 256;
 	
@@ -55,7 +55,7 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 
 extern int _ggi_match_palette(ggi_color *pal, int len, ggi_color *col);
 
-ggi_pixel PAL_mapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	ggi_pixel ret;
 
@@ -76,7 +76,7 @@ ggi_pixel PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 	return ret;
 }
 
-ggi_pixel TRUE_mapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_color_TRUE_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	ggi_pixel ret;
 	color_hook *ck = (color_hook *) vis->colorpriv;
@@ -98,7 +98,7 @@ ggi_pixel TRUE_mapcolor(ggi_visual *vis, ggi_color *col)
 	return ret;
 }
 
-ggi_pixel GREY_mapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_color_GREY_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	ggi_pixel ret;
 
@@ -120,7 +120,7 @@ ggi_pixel GREY_mapcolor(ggi_visual *vis, ggi_color *col)
 /* ---------------------------------------------------------------------- */
 
 
-int PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+int GGI_color_PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	if (col == NULL)
 		return -1;
@@ -137,7 +137,7 @@ int PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 	return 0;
 }
 
-int TRUE_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+int GGI_color_TRUE_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	color_hook *ck = (color_hook *) vis->colorpriv;
 
@@ -154,7 +154,7 @@ int TRUE_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 	return 0;
 }
 
-int GREY_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+int GGI_color_GREY_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	int intensity;
 	
