@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   parsetarget - Regression test
+   parsetarget - Regression test for ggParseTarget
 
    Copyright (C) 2004 Christoph Egger
 
@@ -18,38 +18,9 @@
 #include "config.h"
 
 #include <ggi/internal/gg.h>
-#include <stdarg.h>
-#include <stdio.h>
 #include <string.h>
 
-
-static void printteststart(const char *funcname)
-{
-	printf("%s: Run %s...", __FILE__, funcname);
-	fflush(stdout);
-}
-
-
-static void printsuccess(void)
-{
-	printf("passed\n");
-	fflush(stdout);
-}
-
-
-static void printfailure(const char *fmt, ...)
-{
-	va_list ap;
-
-	va_start(ap, fmt);
-
-	printf("failed!\n");
-	vprintf(fmt, ap);
-	fflush(stdout);
-
-	va_end(ap);
-}
-
+#include "common.inc.c"
 
 
 static void testcase1(void)
@@ -225,6 +196,8 @@ int main(void)
 	testcase3();
 	testcase4();
 	testcase5();
+
+	printsummary();
 
 	return 0;
 }
