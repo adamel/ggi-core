@@ -779,7 +779,7 @@ case "${host}" in
 	os_darwin=yes
 	;;
   *)
-	os_darin=no
+	os_darwin=no
 	;;
 esac
 AM_CONDITIONAL(OS_DARWIN, test "$os_darwin" = "yes" )
