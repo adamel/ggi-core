@@ -81,7 +81,7 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 				cnt, ev.any.size);
 			return 0;
 		}
-		close(priv->fd);
+		_gii_tcp_close(priv->fd);
 		priv->fd = -1;
 		if (priv->listenfd != -1) {
 			priv->state = GIITCP_LISTEN;
@@ -104,8 +104,8 @@ GII_tcp_close(gii_input *inp)
 
 	GIIDPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
 
-	if (priv->fd != -1) close(priv->fd);
-	if (priv->listenfd != -1) close(priv->listenfd);
+	if (priv->fd != -1) _gii_tcp_close(priv->fd);
+	if (priv->listenfd != -1) _gii_tcp_close(priv->listenfd);
 	if (priv->lock) ggLockDestroy(priv->lock);
 	free(priv);
 

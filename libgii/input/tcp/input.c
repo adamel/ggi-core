@@ -175,7 +175,7 @@ GII_tcp_poll(gii_input *inp, void *arg)
 	if (read_len <= 0) {
 		if (read_len == 0) {
 			/* Connection has probably been broken. */
-			close(priv->fd);
+			_gii_tcp_close(priv->fd);
 			FD_CLR(priv->fd, &inp->fdset);
 			if (priv->listenfd != -1) {
 				/* Start listening again. */
@@ -208,8 +208,8 @@ GII_tcp_close(gii_input *inp)
 
 	GIIDPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
 
-	if (priv->fd != -1) close(priv->fd);
-	if (priv->listenfd != -1) close(priv->listenfd);
+	if (priv->fd != -1) _gii_tcp_close(priv->fd);
+	if (priv->listenfd != -1) _gii_tcp_close(priv->listenfd);
 	if (priv->lock) ggLockDestroy(priv->lock);
 	free(priv);
 
