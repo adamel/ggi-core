@@ -446,7 +446,7 @@ static int tclient_open_inet(TeleClient *c, const char *addr)
 	/* Find a colon: this is the port to use
 	   FIXME: allow TELE_PORT_BASE + display_num
 	*/
-	while (*port++ != ':') n++;
+	while (*port && *port++ != ':') n++;
 
 	sscanf(port, "%u", &display_num);
 
@@ -499,7 +499,7 @@ int tclient_open(TeleClient *c, const char *addrspec)
 	const char *addr = addrspec;
 
 	/* Find a colon: this is the type of socket to use */
-	while (*addr++ != ':') n++;
+	while (*addr && *addr++ != ':') n++;
 
 	/* Select type of socket depending on first field */
 
