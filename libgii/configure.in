@@ -579,7 +579,7 @@ AC_MSG_CHECKING(if we should build the mhub program)
 if test "x$ac_cv_header_unistd_h" = "xyes" \
 	-a "x$ac_cv_func_fcntl" = "xyes" \
 	-a "x$ac_cv_func_signal" = "xyes"; then
-  DEMOS="$DEMOS mhub"
+  DEMOS="$DEMOS mhub\$(EXEEXT)"
   AC_MSG_RESULT(yes)
 else
   AC_MSG_RESULT(no)
@@ -587,7 +587,7 @@ fi
 
 AC_MSG_CHECKING(if we should build the xsendbut program)
 if test "x$no_x" != "xyes"; then
-  DEMOS="$DEMOS xsendbut"
+  DEMOS="$DEMOS xsendbut\$(EXEEXT)"
   AC_MSG_RESULT(yes)
 else
   AC_MSG_RESULT(no)
