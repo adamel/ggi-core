@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   LibGGI wsfb(3) target
+   LibGGI wsconsole(4) wsfb target
 
    Copyright (C) 2003 Todd T. Fries <todd@openbsd.org>
 
@@ -48,6 +48,7 @@ ggifunc_getmode		GGI_wsfb_getmode;
 ggifunc_setmode		GGI_wsfb_setmode;
 ggifunc_getapi		GGI_wsfb_getapi;
 ggifunc_checkmode	GGI_wsfb_checkmode;
+ggifunc_setpalvec	GGI_wsfb_setpalvec;
 
 typedef struct wsfb_priv {
 	ggi_modelistmode *availmodes;
