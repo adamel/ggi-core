@@ -13,3 +13,5 @@ X_galloc_la_SOURCES = init.c funcs.c sprite.c misc.c buffer.c \
 sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 
 EXTRA_DIST = EXPSYMS xgalloc.h
+
+MAINTAINERCLEANFILES = Makefile.in

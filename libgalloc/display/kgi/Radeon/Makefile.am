@@ -11,3 +11,5 @@ kgi_Radeon_galloc_la_SOURCES = init.c funcs.c haslist.c
 sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 
 EXTRA_DIST = EXPSYMS kgi_Radeon_galloc.h
+
+MAINTAINERCLEANFILES = Makefile.in

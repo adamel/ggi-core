@@ -11,3 +11,5 @@ stubs_galloc_la_SOURCES = init.c funcs.c haslist.c
 sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 
 EXTRA_DIST = EXPSYMS stubsgalloc.h
+
+MAINTAINERCLEANFILES = Makefile.in

@@ -6,3 +6,5 @@ interninclude_HEADERS = rm.h \
 	def_splice_64.inc def_store_64.inc def_unsplice_64.inc
 
 noinst_HEADERS = 
+
+MAINTAINERCLEANFILES = Makefile.in

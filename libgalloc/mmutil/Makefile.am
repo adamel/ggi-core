@@ -19,3 +19,5 @@ libmmutil_la_LDFLAGS = $(extra_libraries) -version-info 0:1:0 -no-undefined \
 EXTRA_libmmutil_la_SOURCES = memdebug.c
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in

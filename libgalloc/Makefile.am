@@ -8,3 +8,6 @@ ggiconfdata_DATA = galloc.conf
 DISTCLEANFILES = galloc.conf
 
 EXTRA_DIST = autogen.sh checkversion.sh genlibtool.in genlibtool
+
+MAINTAINERCLEANFILES = Makefile.in config.h.in aclocal.m4 acinclude.m4 \
+	configure genlibtool

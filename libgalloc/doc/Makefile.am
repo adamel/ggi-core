@@ -2,3 +2,5 @@
 # when you run 'make dist'.
 SUBDIRS = man
 EXTRA_DIST = PORTABILITY
+
+MAINTAINERCLEANFILES = Makefile.in

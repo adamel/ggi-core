@@ -1,3 +1,5 @@
 SUBDIRS = Radeon
 
 DIST_SUBDIRS = Radeon
+
+MAINTAINERCLEANFILES = Makefile.in

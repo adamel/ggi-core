@@ -40,3 +40,5 @@ man_MANS = \
            libgalloc-usage.7
 
 EXTRA_DIST = $(man_MANS)
+
+MAINTAINERCLEANFILES = Makefile.in
