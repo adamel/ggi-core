@@ -790,7 +790,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			switch(event.type) { 
 			case KeyPress:
 			{
-				KeySym sym=get_keysym((XKeyEvent*)&event);
+				KeySym sym=XLookupKeysym((XKeyEvent*)&event, 0);
 				DPRINT("KeyPress.\n");
 #ifndef GGI_DGA_TARGET	
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
@@ -838,14 +838,15 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 #endif /* !GGI_DGA_TARGET */
 				ggievent.any.type=evKeyPress;
 				XlibWaitLock;
-				ggievent.key.sym=translate_key(sym);
+				ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
 				XlibReleaseLock;
 				ggievent.key.code=event.xkey.keycode;
+				ggievent.key.label=translate_key(sym);
 				break;
 			}
 			case KeyRelease: 
 			{
-				KeySym sym=get_keysym((XKeyEvent*)&event);
+				KeySym sym=XLookupKeysym((XKeyEvent*)&event, 0);
 #ifndef GGI_DGA_TARGET
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
 					if (sym == relsyms[i]) {
@@ -856,9 +857,10 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 #endif /* !GGI_DGA_TARGET */
 				ggievent.any.type=evKeyRelease;
 				XlibWaitLock;
-				ggievent.key.sym=translate_key(sym);
+				ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
 				XlibReleaseLock;
 				ggievent.key.code=event.xkey.keycode;
+				ggievent.key.label=translate_key(sym);
 				DPRINT("KeyRelease.\n"); break;
 			}
 			case ButtonPress:
