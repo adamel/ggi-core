@@ -654,6 +654,7 @@ int main(int argc, char **argv)
 		if (y>=(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
 		if (ggiKbhit(vis)) break;
 	}
+	printf("DrawBox(): %d boxes\n", i);
 
 	/* SetOrigin is for panning around a larger virtual screen.
 	 * There are no guarantees this works. Just as with splitline.
@@ -840,6 +841,7 @@ int main(int argc, char **argv)
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
+	printf("DrawLine(): %d lines\n", i);
 		
 	/* CopyBox tests */
 
@@ -860,7 +862,8 @@ int main(int argc, char **argv)
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
-	
+	printf("CopyBox(): %d seconds\n", TestTime());
+
 	/* Check color packing i.e. converting an array of ggi_color to
 	 * somethat that ggiPutHline() etc. can use.
 	 */
