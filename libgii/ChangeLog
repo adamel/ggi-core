@@ -1,3 +1,11 @@
+1999-05-23 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/internal/gii_debug.h:
+	New macros to support different debug levels at compile time.
+
+	* gii/gii.c:
+	Wrap some frequently called stuff in GIID2().
+
 1999-05-22 Andreas Beck [becka@ggi-project.org]
 	
 	* filter/keytrans.c:
