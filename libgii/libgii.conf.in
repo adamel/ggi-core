@@ -12,6 +12,7 @@ input-mouse			input/mouse.@DLLEXT@
 input-linux-mouse		input/linux_mouse.@DLLEXT@
 input-linux-kbd			input/linux_kbd.@DLLEXT@
 input-linux-joy			input/linux_joy.@DLLEXT@
+input-linux-evdev		input/linux_evdev.@DLLEXT@
 input-spaceorb			input/spaceorb.@DLLEXT@
 input-directx			input/directx.@DLLEXT@
 input-pcjoy			input/pcjoy.@DLLEXT@
@@ -26,6 +27,7 @@ mouse				input/mouse.@DLLEXT@
 linux-mouse			input/linux_mouse.@DLLEXT@
 linux-kbd			input/linux_kbd.@DLLEXT@
 linux-joy			input/linux_joy.@DLLEXT@
+linux-evdev			input/linux_evdev.@DLLEXT@
 spaceorb			input/spaceorb.@DLLEXT@
 directx				input/directx.@DLLEXT@
 pcjoy				input/pcjoy.@DLLEXT@

@@ -51,7 +51,8 @@ AC_ARG_ENABLE(filter_mouse,
 [  --disable-filter-mouse  don't build the mouse filterlib],
 build_mouse_filter=$enableval)
 AC_ARG_ENABLE(filter_keytrans,
-[  --disable-filter-keytrans  don't build the key translation filterlib],
+[  --disable-filter-keytrans
+                          don't build the key translation filterlib],
 build_keytrans_filter=$enableval)
 AC_ARG_ENABLE(filter_save,
 [  --disable-filter-save   don't build the save filterlib],
@@ -84,6 +85,9 @@ build_linux_kbd_input=$enableval)
 AC_ARG_ENABLE(linux_joy,
 [  --disable-linux-joy     don't build the linux-joy inputlib],
 build_linux_joy_input=$enableval)
+AC_ARG_ENABLE(linux_evdev,
+[  --disable-linux-evdev   don't build the linux-evdev inputlib],
+build_linux_evdev_input=$enableval)
 AC_ARG_ENABLE(spaceorb,
 [  --disable-spaceorb      don't build the spaceorb inputlib],
 build_spaceorb_input=$enableval)
@@ -120,7 +124,8 @@ AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sched.h sys/types.h \
 	sys/stat.h sys/ioctl.h pthread.h asm/io.h sys/io.h \
 	linux/keyboard.h sys/kd.h sys/vt.h linux/kd.h linux/vt.h \
-	linux/joystick.h linux/kdev_t.h linux/major.h termios.h malloc.h \
+	linux/joystick.h linux/input.h linux/kdev_t.h linux/major.h \
+	termios.h malloc.h \
 	windows.h dinput.h \
 	)
 
@@ -489,6 +494,15 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build linux-evdev inputlib)
+if test "x$build_linux_evdev_input" != "xno" -a \
+	"x$ac_cv_header_linux_input_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS linux_evdev"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 AC_MSG_CHECKING(if we should build spaceorb inputlib)
 if test "x$build_spaceorb_input" != "xno" -a \
 	"x$ac_cv_header_sys_ioctl_h" = "xyes" -a \
@@ -621,6 +635,7 @@ input/mouse/Makefile
 input/linux_mouse/Makefile
 input/linux_kbd/Makefile
 input/linux_joy/Makefile
+input/linux_evdev/Makefile
 input/spaceorb/Makefile
 input/directx/Makefile
 input/fdselect/Makefile
