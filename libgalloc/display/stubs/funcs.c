@@ -41,11 +41,12 @@
 
 #define COMPILING_GALLOC_STUB_FUNCTIONS
 #define COMPILING_GALLOC_C
-#include <ggi/internal/galloc.h>
+
+#include "stubsgalloc.h"
+
 #include <ggi/ga_prop.h>
 #include <stdio.h>
 #include <string.h>
-#include "stubsgalloc.h"
 
 
 /* _All_ non-local (ie not declared 'static') functions and variables _must_
