@@ -36,15 +36,15 @@ build_terminfo_target="no"
 dnl ========================================================================
 dnl Checks for programs.
 
-dnl Check for C compiler
+AC_PROG_AWK
 AC_PROG_CC
-dnl Tell the build system that this is a well-written extension from which
-dnl it is possible to build Win32 DLLs
-AC_LIBTOOL_WIN32_DLL
-dnl Configure libtool
-AM_PROG_LIBTOOL
-dnl Check for the 'install' program
+AC_PROG_CPP
 AC_PROG_INSTALL
+AC_PROG_LN_S
+AC_PROG_MAKE_SET
+
+AC_LIBTOOL_WIN32_DLL
+AM_PROG_LIBTOOL
 
 
 dnl ========================================================================
@@ -295,7 +295,6 @@ display/stubs/Makefile
 display/X/Makefile
 display/fbdev/Makefile
 display/libkgi/Makefile
-display/stubs/Makefile
 display/terminfo/Makefile
 demos/Makefile
 doc/Makefile
