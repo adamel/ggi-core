@@ -39,7 +39,7 @@ static gg_option memory_options[1] =
 ggi_event_mask GII_memory_poll(gii_input_t inp, void *arg)
 {
 	struct memhooks *hook=inp->priv;
-	ggi_event *ev;
+	ggi_event ev;
 	int rc=0;
 	
 	while(hook->inputoffset!=hook->inputbuffer->writeoffset)
@@ -50,12 +50,14 @@ ggi_event_mask GII_memory_poll(gii_input_t inp, void *arg)
 			hook->inputoffset=0;	/* Try to resync */
 			return 0;
 		}
-		ev=(ggi_event *)&(hook->inputbuffer->buffer[hook->inputoffset]);
-		_giiEvQueueAdd(inp,ev);
-		hook->inputoffset+=ev->any.size;
-		rc|=1<<ev->any.type;
-		if (hook->inputoffset>=INPBUFSIZE-sizeof(ggi_event)-sizeof(hook->inputbuffer->writeoffset)-10)
+		memcpy(&ev, &(hook->inputbuffer->buffer[hook->inputoffset]),
+		       hook->inputbuffer->buffer[hook->inputoffset]);
+		_giiEvQueueAdd(inp, &ev);
+		hook->inputoffset += ev.any.size;
+		rc |= 1<<ev.any.type;
+		if (hook->inputoffset >= INPBUFSIZE-sizeof(ggi_event)-sizeof(hook->inputbuffer->writeoffset)-10) {
 			hook->inputoffset=0;
+		}
 	}
 	return rc;
 }

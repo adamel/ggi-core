@@ -15,6 +15,9 @@
 	* display/glide/mode.c, display/glide/visual.c:
 	Disabled non-working DirectBuffer support for the release.
 
+	* display/memory.c:
+	Fixed unaligned acesses in event code.
+
 	* ggi/dl.c, include/ggi/internal/internal.h:
 	New internal function _ggiAddExtDL().
 	Changed _ggiLoadDL() to take a filename instead of a suggest-string.
