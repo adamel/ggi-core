@@ -53,9 +53,9 @@ int GGI_color_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 
 /* ---------------------------------------------------------------------- */
 
-/* This could be optimized using TINN:
-compgeo.math.uwaterloo.ca/~cccg01/proceedings/short/chang-53914.ps.gz
-*/
+/* This could be much optimized using the hybrid K-D tree:
+ * http://www5.informatik.uni-erlangen.de/vampire/stuff/zinsser_vmv03.pdf
+ */
 
 ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 {
