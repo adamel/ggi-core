@@ -141,13 +141,25 @@ int main(int argc, char **argv)
 	
 	/* Pretty meaningless helpers used everywhere. */
 
-	int err, x, keeprunning, is_escape;
+	int err, x;
 	char text[128];
 
  	ggi_visual_t vis;
  	
  	ggi_visual_t memvis[NUMSHMEM];
  	int shmid[NUMSHMEM];
+
+	enum effect { STEADY, SLIDE_LEFT, SLIDE_RIGHT, SLIDE_UP, SLIDE_DOWN,
+			JAL, BLEND };
+	struct {
+		enum effect effect;
+		int speed;
+		int position;
+		int currcons;
+		int wantcons;
+		int keeprunning;
+		int is_escape;
+	} scrstate;
 
 	/* This is a struct containing visual and virtual screen size as
 	 * well as the bpp/textmode information 
@@ -339,8 +351,13 @@ int main(int argc, char **argv)
 		usleep(50000);
 	}
 #else
-	x=0;keeprunning=1;is_escape=0;
-	while(keeprunning)
+	scrstate.effect=JAL;
+	scrstate.speed=10;
+	scrstate.currcons=0;
+	scrstate.wantcons=-1;
+	scrstate.keeprunning=1;
+	scrstate.is_escape=0;
+	while(scrstate.keeprunning)
 	{
 		struct timeval t={0,50000};
 		
@@ -352,37 +369,115 @@ int main(int argc, char **argv)
 			{
 				switch(event.key.sym)
 				{
-					case '#': is_escape=!is_escape;
-						  if (!is_escape) goto sendit;
+					case '#': scrstate.is_escape=!scrstate.is_escape;
+						  if (!scrstate.is_escape) goto sendit;
 						  break;
-					case '0': if (is_escape) x=0;else goto sendit;
-						is_escape=0;break;
-					case '1': if (is_escape) x=1;else goto sendit;
-						is_escape=0;break;
-					case '2': if (is_escape) x=2;else goto sendit;
-						is_escape=0;break;
-					case '3': if (is_escape) x=3;else goto sendit;
-						is_escape=0;break;
-					case '4': if (is_escape) x=4;else goto sendit;
-						is_escape=0;break;
-					case '5': if (is_escape) x=5;else goto sendit;
-						is_escape=0;break;
-					case '+': if (!is_escape) goto sendit;
-						  is_escape=0;x++;if (x>=NUMSHMEM)  x=0;break;
-					case '-': if (!is_escape) goto sendit;
-						  is_escape=0;x--;if (x<0) x=NUMSHMEM-1;break;
-					case 'r': if (!is_escape) goto sendit;
-						  is_escape=0;x=rand()%NUMSHMEM;break;
-					case 'q': if (!is_escape) goto sendit;
-						  is_escape=0;keeprunning=0;break;
+					case '0': if (scrstate.is_escape) {
+							scrstate.wantcons=0;
+							scrstate.position=0;
+						  }
+						  else goto sendit;
+						scrstate.is_escape=0;break;
+					case '1': if (scrstate.is_escape) {
+							scrstate.wantcons=1;
+							scrstate.position=0;
+						  }
+						  else goto sendit;
+						scrstate.is_escape=0;break;
+					case '2': if (scrstate.is_escape) {
+							scrstate.wantcons=2;
+							scrstate.position=0;
+						  }
+						  else goto sendit;
+						scrstate.is_escape=0;break;
+					case '3': if (scrstate.is_escape) {
+							scrstate.wantcons=3;
+							scrstate.position=0;
+						  }
+						  else goto sendit;
+						scrstate.is_escape=0;break;
+					case '4': if (scrstate.is_escape) {
+							scrstate.wantcons=4;
+							scrstate.position=0;
+						  }
+						  else goto sendit;
+						scrstate.is_escape=0;break;
+					case '5': if (scrstate.is_escape) {
+							scrstate.wantcons=5;
+							scrstate.position=0;
+						  }
+						  else goto sendit;
+						scrstate.is_escape=0;break;
+					case '+': if (!scrstate.is_escape) goto sendit;
+						  scrstate.is_escape=0;
+						  scrstate.wantcons++;
+						  if (scrstate.wantcons>=NUMSHMEM)  
+						  	scrstate.wantcons=0;
+						  scrstate.position=0;
+						  break;
+					case '-': if (!scrstate.is_escape) goto sendit;
+						  scrstate.is_escape=0;
+						  scrstate.wantcons--;
+						  if (scrstate.wantcons<0) scrstate.wantcons=NUMSHMEM-1;
+						  scrstate.position=0;
+						  break;
+					case 'r': if (!scrstate.is_escape) goto sendit;
+						  scrstate.is_escape=0;
+						  scrstate.wantcons=rand()%NUMSHMEM;
+						  scrstate.position=0;
+						  break;
+					case 'q': if (!scrstate.is_escape) goto sendit;
+						  scrstate.is_escape=0;
+						  scrstate.keeprunning=0;
+						  break;
 					default:
 					sendit:
-						giiEventSend(ggiJoinInputs(memvis[x],NULL),&event);
-						is_escape=0;break;
+						giiEventSend(ggiJoinInputs(memvis[scrstate.currcons],NULL),&event);
+						scrstate.is_escape=0;break;
 				}
 			}
 		}
-		ggiCrossBlit(memvis[x],0,0,vx,vy,vis,0,0);
+		if (scrstate.wantcons>=0)
+		{
+		  switch(scrstate.effect)
+		  { case STEADY:
+		  		scrstate.currcons=scrstate.wantcons;
+		  		scrstate.wantcons=-1;
+				ggiCrossBlit(memvis[scrstate.currcons],0,0,vx,vy,vis,0,0);
+		  		break;
+		    case SLIDE_LEFT: 
+		    		if (scrstate.position<vx) {
+					ggiCrossBlit(memvis[scrstate.currcons],scrstate.position,0,vx-scrstate.position-1,vy,vis,0,0);
+					ggiCrossBlit(memvis[scrstate.wantcons],0,0,scrstate.position,vy,vis,vx-scrstate.position-1,0);
+					scrstate.position+=scrstate.speed;
+		    		} else {
+			  		scrstate.currcons=scrstate.wantcons;
+			  		scrstate.wantcons=-1;
+		    		}
+		    		break;
+		    case BLEND:
+		    case SLIDE_RIGHT:
+		    case SLIDE_UP:
+		    case SLIDE_DOWN:	/*left as excercise to the reader */
+		  		scrstate.currcons=scrstate.wantcons;
+		  		scrstate.wantcons=-1;
+				ggiCrossBlit(memvis[scrstate.currcons],0,0,vx,vy,vis,0,0);
+		  		break;
+		    	break;
+		    case JAL:
+		    		if (scrstate.position<scrstate.speed) {
+		    			for(x=0;x<vy;x++)
+						ggiCrossBlit(memvis[((x%scrstate.speed)<scrstate.position) ? scrstate.wantcons : scrstate.currcons ],0,x,vx,1,vis,0,x);
+					scrstate.position++;
+		    		} else {
+			  		scrstate.currcons=scrstate.wantcons;
+			  		scrstate.wantcons=-1;
+		    		}
+		    		break;
+		  }
+		}
+		else
+			ggiCrossBlit(memvis[scrstate.currcons],0,0,vx,vy,vis,0,0);
 		ggiFlush(vis);
 	}
 #endif
