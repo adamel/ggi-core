@@ -1,3 +1,12 @@
+1999-03-27 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ggi/stubs.c, include/ggi/ggi.h:
+	Implemented ggiResourceAcquire(), ggiResourceRelease() and
+	ggiResourceMustAcquire() as macros for speed in the no-op case.
+
+	* programs/check/structs.c, programs/demos/slimy.c, programs/demos/warp-ggi/main.c:
+	Acquire DirectBuffers before using them.
+
 1999-03-24 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/xf86dga/mode.c, display/xf86dga/visual.c:
