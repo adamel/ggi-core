@@ -51,12 +51,12 @@ details.
 Requirements
 ============
 
+* LibGII 0.5 or later.
 * Most likely GNU Make.
-* dlopen() function in -lc or -ldl
-* GGI Linux kernel if using display-fbdev target.
+* Fbcon Linux kernel if using display-fbdev target.
 * X Window System if using display-X/Xlib target.
 * XFree86 if using display-DGA target.
-* and other libraries for other targets such as aalib and SVGAlib.
+* other libraries for other targets such as aalib and SVGAlib.
 
 
 How to install and use
@@ -64,8 +64,8 @@ How to install and use
 
 See the files INSTALL and INSTALL.autoconf for installation instructions.
 
-Demos are found in the programs/demos sub directory.  They are built
-automatically.
+Demos and some utilities are found in the programs/demos and programs/util
+directories respectively. They are built automatically.
 
 LibGGI will automatically default to the most suitable display target (the
 method through which LibGGI displays on). However, this can be overridden
