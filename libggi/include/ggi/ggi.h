@@ -88,7 +88,7 @@ typedef unsigned int ggi_flags;
 	((x)<<24 | ((x)&0xff00)<<8 | ((x)&0xff0000)>>8 | (x)>>24)
 
 /* Swap the bitgroups in an 8 bit unsigned number */
-#define GGI_BITREV4(x) ((x)>>4) | (x)<<4)
+#define GGI_BITREV4(x) (((x)>>4) | ((x)<<4))
 #define GGI_BITREV2(x)  \
 	((x)>>6 | ((x)&0x30)>>2 | ((x)&0x0c)<<2 | (x)<<6)
 #define GGI_BITREV1(x)  \
