@@ -177,8 +177,8 @@ dnl Checks for platform specificas
 
 GGI_CHECK_DLOPEN
 GGI_CHECK_STRING_FUNCS
-GGI_CHECK_IMPLICIT_DECLARATIONS
 GGI_CC_CHECKS
+GGI_CHECK_IMPLICIT_DECLARATIONS
 
 dnl font-lock-mode prettyfier '
 dnl ========================================================================
@@ -831,10 +831,6 @@ if test "x$use_debug" != "xno"; then
 
     # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-    CFLAGS="$CFLAGS -pedantic"
-    if test "$have_stdc99" = "yes"; then
-       CFLAGS="$CFLAGS -std=c99"
-    fi
     if test "x$implicit_declarations" != "xyes"; then
       CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
     fi
