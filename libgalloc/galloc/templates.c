@@ -38,25 +38,29 @@
 int ggiGA_basic_parse_list(ggiGA_resource_list list)
 {
 	ggiGA_resource_handle cur, last, grep;
-	
+
 	cur = list;
 	last = NULL;
 	while (cur) {
 		int variant_cur;
+
 		/* Initialize resource by making it a 1-member list */
 		cur->left = cur->right = cur;
+
 		/* Also initialize second link in Tag Group Heads */
 		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
 			((ggiGA_taghead_t)cur)->left2 =
 			  ((ggiGA_taghead_t)cur)->right2 = cur;
 		}	/* if */
+
 		/* Caps get pointed to their owners. */
 		if (ggiGAIsCap(cur)) {
-		  cur->left = cur->right = last;
-		  goto nextres1;
+			cur->left = cur->right = last;
+			goto nextres1;
 		}	/* if */
 		variant_cur = 
 			ggiGAIsMotor(cur) ? 1 : (ggiGAIsCarb(cur) ? 2 : 0);
+
 		/* Pass # 1: Make double linked lists,
 		 * one per variant, per tag, e.g. all motors
 		 * with tag == 2 are put in a list, all carbs
@@ -69,7 +73,8 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 
 			if (ggiGAIsCap(grep)) goto nextgrep1;
 			variant_grep = ggiGAIsMotor(grep) ? 1 : 
-			  (ggiGAIsCarb(grep) ? 2 : 0);
+					(ggiGAIsCarb(grep) ? 2 : 0);
+
 			/* Tag group heads link into the doubly linked list
 			 * via their second set of pointers if their second
 			 * tag matches.
@@ -79,6 +84,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			    (((ggiGA_taghead_t)grep)->tag2 == ggiGA_TAG(cur)))
 			{
 				ggiGA_taghead_t th;
+
 				th = (ggiGA_taghead_t)grep;
 				cur->left = grep;
 				cur->right = th->right2;
@@ -86,8 +92,10 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				th->right2 = cur;
 				break;
 			}	/* if */
+
 			if ((variant_cur == variant_grep) &&
-			    ggiGA_TAG(cur) == ggiGA_TAG(grep)) {
+			    ggiGA_TAG(cur) == ggiGA_TAG(grep))
+			{
 				cur->left = grep;
 				cur->right = grep->right;
 				grep->right->left = cur;
@@ -95,29 +103,30 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				break;
 			}	/* if */
 		nextgrep1:
-				grep = grep->next;
+			grep = grep->next;
 		}	/* while */
+
 	taghead:
 		/* More or less repeat of the above code using the
 		 * second link in the tag head as the starting point.
 		 */
 		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
 			ggiGA_taghead_t th;
-		  
+
 			th = (ggiGA_taghead_t)cur;
 			if (!th->tag2) break;
 
 			grep = list;
-		
 			while (grep && (grep != cur)) {
 				int variant_grep;
 
-				if (ggiGAIsCap(cur)) goto nextgrep2;
+				if (ggiGAIsCap(grep)) goto nextgrep2;
 				variant_grep = ggiGAIsMotor(grep) ? 1 : 
-				  (ggiGAIsCarb(grep) ? 2 : 0);
+					(ggiGAIsCarb(grep) ? 2 : 0);
 
 				if ((variant_cur == variant_grep) &&
-				    th->tag2 == ggiGA_TAG(grep)) {
+				    th->tag2 == ggiGA_TAG(grep))
+				{
 					th->left2 = grep;
 					th->right2 = grep->right;
 					grep->right->left = cur;
@@ -163,14 +172,14 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				ggiGA_taghead_t th;
 
 				th = (ggiGA_taghead_t)grep->right;
-			 	LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
+				LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
 				LIB_ASSERT(th->left2 == grep);
 				LIB_ASSERT(th->tag2 == ggiGA_TAG(cur));
 				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(cur));
 
 				found = 1;
 				break;
-			}
+			}	/* if */
 			grep = grep->right;
 		} while (grep != cur);
 
@@ -245,20 +254,25 @@ static inline void reset_haslist(ggi_visual_t vis,
 	master = GA_HASLIST(vis);
 	while (master) {
 		memcpy(&res, haslist, sizeof(struct ggiGA_resource));
-		if (haslist->props != NULL)
+		if (haslist->props != NULL) {
 			memcpy(haslist->props, master->props, 
 			       sizeof(struct ggiGA_resource_props));
-		if (haslist->priv != NULL)
+		}	/* if */
+		if (haslist->priv != NULL) {
 			memcpy(haslist->priv, master->priv, 
 			       haslist->priv_size);
+		}	/* if */
+
 		memcpy(haslist, master, sizeof(struct ggiGA_resource));
 		haslist->master = master;
 		haslist->props  = res.props;
 		haslist->priv   = res.priv;
 		haslist->left   = res.left;
 		haslist->right  = res.right;
+
 		if ((res.res_type & GA_RT_FULLTYPE_MASK)
-		    == GA_RT_RESLIST_TAGHEAD) {
+		    == GA_RT_RESLIST_TAGHEAD)
+		{
 			((ggiGA_taghead_t)haslist)->left2 =
 			  ((ggiGA_taghead_t)&res)->left2;
 			((ggiGA_taghead_t)haslist)->right2 =
@@ -443,7 +457,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	do {
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
-		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
 		}	/* if */
@@ -454,10 +468,11 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	if (req_tmp == req) goto alone;
 	has_tmp = has;
 	do {
-		if (req_tmp->master == has_tmp) break; 
+		if (req_tmp->master == has_tmp) break;
+
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
-		  LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
 			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
 			continue;
 		}	/* if */
@@ -478,9 +493,10 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	req_tmp = req->left;
 	do {
 		if (req_tmp == req) return GALLOC_OK; /* ring is 2-way */
+
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
-		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
 		}	/* if */
@@ -506,7 +522,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	 * give the requested resource the benefit of the doubt.
 	 *
 	 * However, right now this case is not handled elsewhere in the code, 
-	 * so we complain. 
+	 * so we complain.
 	 */
 	LIB_ASSERT(req_tmp != req->left /* beware: unchecked ring! */);
 	if (req_tmp == req->left) return GALLOC_OK;
@@ -525,7 +541,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		has_tmp = has_tmp->right;
 	} while (has_tmp != has->left);
 	if (req_tmp->master != has_tmp) return -1;
-	
+
 	return GALLOC_OK;
 }	/* do_fit */
 
@@ -638,6 +654,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 	rc = ggiGACopyList(GA_HASLIST(vis), &haslist);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return rc;
+
 	ggiGA_basic_parse_list(haslist);
 	reset_haslist(vis, haslist);
 	reset_state(vis, state, privstate);
@@ -661,11 +678,11 @@ int ggiGACheck_template (ggi_visual_t vis,
 	do {
 		char *foo = NULL;
 
-		ggiGAanprintf(vis, haslist, 9000, "", &foo); 
+		ggiGAanprintf(vis, haslist, 9000, "", &foo);
 		fprintf(stderr, "haslist = \n%s\n", foo);
 		free(foo);
 		foo = NULL;
-		ggiGAanprintf(vis, reqlist, 9000, "", &foo); 
+		ggiGAanprintf(vis, reqlist, 9000, "", &foo);
 		fprintf(stderr, "reqlist = \n%s\n", foo);
 		free(foo);
 	} while (0);
@@ -678,7 +695,7 @@ tmp2, compound, taghead, tmp2->master, state, privstate)
 tmp1, compound, taghead, tmp2, state, privstate)
 
 	tmp1 = reqlist;
-	reset_reqlist(request, reqlist);  
+	reset_reqlist(request, reqlist);
 	reset_haslist(vis, haslist);
 
 	while (tmp1 != NULL) {
@@ -741,9 +758,10 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		rc = 0;
 		while (tmp2 != NULL) {
 			if (rc & 2) {
-				if (at_farthest) 
-				  /* Take a snapshot for the result */
-				  ggiGACopyList(reqlist, &reslist);
+				if (at_farthest) {
+					/* Take a snapshot for the result */
+					ggiGACopyList(reqlist, &reslist);
+				}	/* if */
 				reset_reqres(request, reqlist, tmp1);
 				at_farthest = 2;
 			}	/* if */
@@ -792,9 +810,10 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		if (tmp2 == NULL) { /* No match */
 			if (at_farthest == 1) ggiGACopyList(reqlist, &reslist);
 			if (rc & 2) {
-				if (at_farthest) 
-				  /* Take a snapshot for the result */
-				  ggiGACopyList(reqlist, &reslist);
+				if (at_farthest) {
+					/* Take a snapshot for the result */
+					ggiGACopyList(reqlist, &reslist);
+				}	/* if */
 				reset_reqres(request, reqlist, tmp1);
 				at_farthest = 2;
 			}	/* if */
@@ -917,7 +936,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 	do {
 		char *foo = NULL;
 		ggiGAanprintf(vis, reslist, 9000, "", &foo);
-		fprintf(stderr, "reslist = \n%s\n", foo);
+		fprintf(stderr, "internal res(ult)list = \n%s\n", foo);
 		free(foo);
 	} while (0);
 
