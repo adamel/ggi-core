@@ -22,9 +22,6 @@
 /* Define if sys/ioctl.h defines TIOCMSET */
 #undef HAVE_TIOCMSET
 
-/* Undefine to disable run-time debugging */
-#define DEBUG
-
 /* Define if your libc has a __malloc_hook */
 #undef HAVE_MALLOC_HOOK
 
