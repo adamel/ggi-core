@@ -178,13 +178,13 @@ inp=giiJoinInputs(inp,inp3);
 <replaceable>... do the real work here ...</replaceable>
 
 /* Split one of them back out of the join. */
-res = ggiSplitInputs(inp, &inp2, GII_EV_ORIGIN_NONE, 0);
+res = ggiSplitInputs(inp, &and;inp2, GII_EV_ORIGIN_NONE, 0);
 if (res == 1) {
 	gii_input_t tmp;
 	tmp = imp2;
 	imp2 = imp1;
 	imp1 = tmp;
-	} 
+	}
 else if (res < 0) fprintf(stderr, "Failed to split inputs\n");
 
 /* Close the single input */
