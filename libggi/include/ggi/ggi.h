@@ -352,13 +352,6 @@ int ggiParseMode(const char * s, ggi_mode * m);
  */
 int ggiFlush(ggi_visual_t visual);
 
-
-/* Utility functions
- */
-
-ggi_graphtype	ggiBPP2GT(int bpp);
-int		ggiGT2BPP(ggi_graphtype graphtype);
-
 /* Graphics context
  */
 int ggiSetGCForeground(ggi_visual_t vis,ggi_pixel  color);

@@ -70,9 +70,9 @@ static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 #ifdef WANT_GETHIGHBPP
 static int _GGIgethighbpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 {
-	int i=0, bestw=0, besth=0, bestbpp=0;
+	int i=0, bestw=0, besth=0, bestbpp=0, bestgt=GT_AUTO;
 	int wantw=tm->visible.x, wanth=tm->visible.y,
-		wantbpp=ggiGT2BPP(tm->graphtype);
+		wantbpp=GT_DEPTH(tm->graphtype);
 	for (i=0; gm[i].bpp != 0; i++) {
 		if (((gm[i].x >= bestw &&
 		      bestw <= wantw) || wantw == GGI_AUTO) &&
@@ -82,12 +82,13 @@ static int _GGIgethighbpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 			bestw = gm[i].x;
 			besth = gm[i].y;
 			bestbpp = gm[i].bpp;
+			bestgt = gm[i].gt;
 			continue;
 		}
 	}
 	tm->visible.x=bestw;
 	tm->visible.y=besth;
-	tm->graphtype=ggiBPP2GT(bestbpp);
+	tm->graphtype=bestgt;
 	
 	return 0;
 
@@ -97,7 +98,7 @@ static int _GGIgethighbpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 #ifdef WANT_CHECKAUTOBPP
 static int _GGIcheckautobpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 {
-	int i=0, ret=0, bestw=0, besth=0, bestbpp=0, gotmode=0;
+	int i=0, ret=0, bestw=0, besth=0, bestbpp=0, bestgt=GT_AUTO, gotmode=0;
 	int wantw=tm->visible.x, wanth=tm->visible.y;
 	for (i=0; gm[i].bpp != 0; i++) {
 		if ((gm[i].x == wantw || wantw == GGI_AUTO) &&
@@ -106,6 +107,7 @@ static int _GGIcheckautobpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 				bestw = gm[i].x;
 				besth = gm[i].y;
 				bestbpp = gm[i].bpp;
+				bestgt = gm[i].gt;
 				gotmode=1;
 			}
 		}
@@ -119,15 +121,17 @@ static int _GGIcheckautobpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 			bestw = gm[i].x;
 			besth = gm[i].y;
 			bestbpp = gm[i].bpp;
+			bestgt = gm[i].gt;
 		}
 	}
 	if (gotmode) {
 		ret = 0;
-	} else
+	} else {
 		ret = -1;
+	}
 	tm->visible.x=bestw;
 	tm->visible.y=besth;
-	tm->graphtype=ggiBPP2GT(bestbpp);
+	tm->graphtype=bestgt;
 	
 	return ret;
 }

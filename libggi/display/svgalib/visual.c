@@ -73,31 +73,32 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 		if (vga_hasmode(i)) {
 			vga_modeinfo *modeinfo;
 			ggi_modelistmode *sgmode;
-			int bpp;
+			int bpp, size;
 			modeinfo = vga_getmodeinfo(i);
 			switch(modeinfo->colors) {
 			case 2:
 				continue; /* 1 bpp doesn't work */
-				bpp = 1;
+				bpp = size = 1;
 				break;
 			case 16:
 				continue; /* 4 bpp doesn't work */
-				bpp = 4;
+				bpp = size = 4;
 				break;
 			case 256:
-				bpp = 8;
+				bpp = size = 8;
 				break;
 			case 1<<15:
-				bpp = 15;
+				bpp = size = 15;
 				break;
 			case 1<<16:
-				bpp = 16;
+				bpp = size = 16;
 				break;
 			case 1<<24:
+				bpp = 24;
 				if (modeinfo->bytesperpixel==3) {
-					bpp = 24;
+					size = 24;
 				} else {
-					bpp = 32;
+					size = 32;
 				}
 				break;
 			default:
@@ -108,7 +109,8 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 			sgmode->x = modeinfo->width;
 			sgmode->y = modeinfo->height;
 			sgmode->bpp = bpp;
-			sgmode->gt = ggiBPP2GT(bpp);
+			sgmode->gt = GT_CONSTRUCT(bpp, (bpp <= 8) ?
+			      GT_PALETTE : GT_TRUECOLOR, size);
 			if ((modeinfo->flags & IS_MODEX))
 				sgmode->ismodex = 1;
 			else

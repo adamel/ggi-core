@@ -222,32 +222,3 @@ int _ggiGetVisualFD(ggi_visual *vis)
 {
 	return vis->fd;
 }
-
-/* !!! The following two functions are deprecated */
-ggi_graphtype ggiBPP2GT(int bpp)
-{
-	switch (bpp) {
-	case 1:  return GT_1BIT;
-	case 4:  return GT_4BIT;
-	case 8:  return GT_8BIT;
-	case 15: return GT_15BIT;
-	case 16: return GT_16BIT;
-	case 24: return GT_24BIT;
-	case 32: return GT_32BIT;
-	default: return GT_INVALID;
-	}
-}
-
-int ggiGT2BPP(ggi_graphtype graphtype)
-{
-	switch (graphtype) {
-	case GT_1BIT:  return 1;
-	case GT_4BIT:  return 4;
-	case GT_8BIT:  return 8;
-	case GT_15BIT: return 15;
-	case GT_16BIT: return 16;
-	case GT_24BIT: return 24;
-	case GT_32BIT: return 32;
-	default:       return -1;
-	}
-}

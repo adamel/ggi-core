@@ -145,7 +145,9 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		xhook->modes[x].x = xhook->dgamodes[x]->hdisplay;
 		xhook->modes[x].y = xhook->dgamodes[x]->vdisplay;
 		xhook->modes[x].bpp = xhook->depth;
-		xhook->modes[x].gt = ggiBPP2GT(xhook->size);
+		xhook->modes[x].gt = GT_CONSTRUCT(xhook->depth,
+			(xhook->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
+			xhook->size);
 		DPRINT("Found mode: %dx%d\n",
 			xhook->modes[x].x,
 			xhook->modes[x].y);

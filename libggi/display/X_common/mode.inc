@@ -58,9 +58,14 @@ static int _GGIbasiccheck(ggi_visual *vis,ggi_mode *tm, XVisualInfo *vinfo)
 	int err = 0;
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	unsigned int bits_per_pixel = _GGIgetbpp(vis);
+	ggi_graphtype good_gt;
 	
+	good_gt = GT_CONSTRUCT((bits_per_pixel > 24) ? 24 : bits_per_pixel,
+	      (bits_per_pixel <= 8) ? GT_PALETTE : GT_TRUECOLOR, 
+	      bits_per_pixel);
+
 	if (tm->graphtype == GT_AUTO) {
-		tm->graphtype = ggiBPP2GT(bits_per_pixel);
+		tm->graphtype = good_gt;
 	}
 
 	switch(tm->graphtype) {
@@ -114,7 +119,7 @@ static int _GGIbasiccheck(ggi_visual *vis,ggi_mode *tm, XVisualInfo *vinfo)
 		err = -1;
 	}
 	if (err) {
-		tm->graphtype = ggiBPP2GT(bits_per_pixel);
+		tm->graphtype = good_gt;
 	}		
 		
 	return err;

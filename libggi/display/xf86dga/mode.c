@@ -279,12 +279,13 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 	tm->dpp.x = 1;
 	tm->dpp.y = 1;
 
-	/* FIXME, should handle other gts than the predefined ones */
 	if (GT_DEPTH(tm->graphtype) != xhook->depth 
 	    || GT_SIZE(tm->graphtype) != xhook->size) {
 		if (tm->graphtype != GT_AUTO)
 			err = -1;
-		tm->graphtype = ggiBPP2GT(xhook->depth);
+		tm->graphtype = GT_CONSTRUCT(xhook->depth,
+		      (xhook->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
+		      xhook->size);
 	}
 	
 	/* Try to find a suitable XF86DGA mode. */
