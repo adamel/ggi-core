@@ -32,17 +32,52 @@
 /* Minimum number of colors needed before we use the `smart allocation'
  * method for choosing where to put colors with GGI_PALETTE_DONTCARE.
  */
-#define COLOR_THRESHOLD(num,max)  ((num)*4 >= (max)*3)
+#define COLOR_THRESHOLD(num,max)  1   /*  ((num)*4 >= (max)*3)  */
 
 
-#if 0  /* not yet implemented */
 static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	
-	/* ... */
+	ggi_color X_pal[256]; int i;
+	ggi_color G_pal[256];
+	
+	if (len > 256) return -1;
+
+	for (i=0; i < len; i++) {
+		
+		XColor xcol;
+
+		xcol.pixel = i;
+
+		XQueryColor(xhook->display,
+			DefaultColormap(xhook->display, xhook->screen), 
+			&xcol);
+		
+		X_pal[i].r = xcol.red;
+		X_pal[i].g = xcol.green;
+		X_pal[i].b = xcol.blue;
+
+		vis->palette[i] = G_pal[i] = cols[i];
+	}
+
+	_ggi_smart_match_palettes(vis->palette, len, X_pal, len);
+
+	for (i=0; i < len; i++) {
+		DPRINT_COLOR("Smart alloc %03d: X=%02x%02x%02x "
+		             " GGI=%02x%02x%02x  (orig: %02x%02x%02x)\n", i, 
+			     X_pal[i].r >> 8, X_pal[i].g >> 8, 
+			     X_pal[i].b >> 8, vis->palette[i].r >> 8, 
+			     vis->palette[i].g >> 8, vis->palette[i].b >> 8,
+			     G_pal[i].r >> 8, G_pal[i].g >> 8, 
+			     G_pal[i].b >> 8);
+	}
+
+	xhook->cmap_first = 0;
+	xhook->cmap_last  = len;
+
+	return 0;
 }
-#endif
 
 int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
@@ -60,11 +95,9 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 			return -1;
 		}
 
-#if 0  /* not yet implemented */
 		if (COLOR_THRESHOLD(len, xhook->nocols)) {
 			return _ggi_smart_allocate(vis, len, colormap);
 		}
-#endif
 
 		start = xhook->nocols - len;
 	}
