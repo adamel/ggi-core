@@ -195,7 +195,7 @@ int GGI_X_gethline_draw(ggi_visual *vis, int x, int y, int w, void *data)
 	if (ximg->bits_per_pixel == 16) {
 		int j;
 		uint8 *ximgptr;
-		ximgptr = ximg->data +(ximg->xoffset * ximg->bits_per_pixel)/8;
+		ximgptr = (uint8 *)(ximg->data) +(ximg->xoffset * ximg->bits_per_pixel)/8;
 		for (j = 0; j < w * 2; j += 2) {
 		  *((uint8 *)data + j) = *(ximgptr + j + 1);
 		  *((uint8 *)data + j + 1) = *(ximgptr + j);
@@ -204,7 +204,7 @@ int GGI_X_gethline_draw(ggi_visual *vis, int x, int y, int w, void *data)
 	else if (ximg->bits_per_pixel == 32) {	
 		int j;
 		uint8 *ximgptr;
-		ximgptr = ximg->data +(ximg->xoffset * ximg->bits_per_pixel)/8;
+		ximgptr = (uint8 *)(ximg->data) +(ximg->xoffset * ximg->bits_per_pixel)/8;
 		for (j = 0; j < w * 4; j += 4) {
 			*((uint8 *)data + j) = *(ximgptr + j + 3);
 			*((uint8 *)data + j + 1) = *(ximgptr + j + 2);

@@ -85,7 +85,7 @@ int GGI_X_putc_slave_draw(ggi_visual *vis, int x, int y, char c)
        		memcpy(colors + i, &gccolor, sizeof(ggi_color));
 	priv->slave->opcolor->packcolors(priv->slave, databg, colors, w * h);
 	free(colors);
-	ptr = priv->fontimg->data + 
+	ptr = (uint8 *)(priv->fontimg->data) + 
 	  (w * (unsigned int)(unsigned char)c + priv->fontimg->xoffset) * 
 	  priv->fontimg->bits_per_pixel / 8;
 	for (i = 0; i < h; i++) {
