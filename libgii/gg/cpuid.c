@@ -355,13 +355,13 @@ void doamd(int maxi){
 	} else {
 	  if(edx & (1<<i)){
 	    switch (i) {
-	    case 24: 
+	    case 22: 
 	      /* Extra MMX instructions will have flag elsewhere later. */
 	      break;
-	    case 25:
+	    case 23:
 	      swars_detected |= GG_SWAR_MMX;
 	      break;
-	    case 26:
+	    case 24:
 	      /* "FXSAVE/FXRSTOR" */
 	      break;
 	    case 30:
@@ -401,13 +401,13 @@ void doamd(int maxi){
       } else {
 	if(edx & (1<<i)){	
 	  switch (i) {
-	  case 24: 
+	  case 22: 
 	    /* Extra MMX instructions will have flag elsewhere later. */
 	    break;
-	  case 25:
+	  case 23:
 	    swars_detected |= GG_SWAR_MMX;
 	    break;
-	  case 26:
+	  case 24:
 	    /* "FXSAVE/FXRSTOR" */
 	    break;
 	  case 30:
