@@ -67,21 +67,21 @@ struct kii_context_s
 
 typedef struct kii_context_s kii_context_t;
 
-extern kii_error_t kiiInit(kii_context_t *ctx, const gg_option *options);
-extern kii_error_t kiiMapDevice(kii_context_t *ctx);
-extern int kiiEventDeviceFD(kii_context_t *ctx);
+GIIAPIFUNC kii_error_t kiiInit(kii_context_t *ctx, const gg_option *options);
+GIIAPIFUNC kii_error_t kiiMapDevice(kii_context_t *ctx);
+GIIAPIFUNC int kiiEventDeviceFD(kii_context_t *ctx);
 
 #define	KII_DEVICE_KEYBOARD	1
 #define	KII_DEVICE_POINTER	2
-extern kii_u_t kiiLegalModifier(kii_context_t *ctx, kii_u_t device, kii_u32_t key);
+GIIAPIFUNC kii_u_t kiiLegalModifier(kii_context_t *ctx, kii_u_t device, kii_u32_t key);
 
-extern void kiiGetu(kii_context_t *ctx, kii_enum_t var, kii_u_t *val);
-extern kii_error_t kiiGetKeymap(kii_context_t *ctx, kii_unicode_t *map,
+GIIAPIFUNC void kiiGetu(kii_context_t *ctx, kii_enum_t var, kii_u_t *val);
+GIIAPIFUNC kii_error_t kiiGetKeymap(kii_context_t *ctx, kii_unicode_t *map,
 	kii_u_t keymap, kii_u_t keymin, kii_u_t keymax);
 
-extern kii_u_t kiiEventAvailable(kii_context_t *ctx);
-extern const kii_event_t *kiiNextEvent(kii_context_t *ctx);
+GIIAPIFUNC kii_u_t kiiEventAvailable(kii_context_t *ctx);
+GIIAPIFUNC const kii_event_t *kiiNextEvent(kii_context_t *ctx);
 
-extern void kiiPrintEvent(kii_context_t *ctx, FILE *f, const kii_event_t *ev);
+GIIAPIFUNC void kiiPrintEvent(kii_context_t *ctx, FILE *f, const kii_event_t *ev);
 
 #endif /* _GGI_INPUT_KII_H */
