@@ -95,8 +95,6 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	_ggiSetupMode(vis);
-
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
@@ -151,11 +149,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	xhook=LIBGGI_PRIVATE(vis);
 
-	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
-		XF86DGADirectVideo(xhook->display, xhook->screen, 0);
-	}
+	_GGIfreedbs(vis);
 
 	/* Set XF86VidMode */
 	XF86VidModeSwitchToMode(xhook->display, xhook->screen,
@@ -170,10 +164,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		fprintf(stderr, "Sorry, banked framebuffer layout not supported.\n");
 		return GGI_DL_ERROR;
 	}
-	/* FIXME: Stride is ignored. Need DirectBuffer... */
 
-	LIBGGI_FB_LINEAR(vis) = xhook->fb;
-	LIBGGI_FB_LINEAR_SIZE(vis) = xhook->bank_size;
+	/* Yay! DirectBuffer is here! */
+	_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+	LIBGGI_APPBUFS(vis)[0]->frame = 0;
+	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = xhook->fb;
+	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = xhook->stride;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 /* 
  * Not needed. We already have the information.

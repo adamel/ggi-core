@@ -33,6 +33,16 @@
 #include "../common/mansync.inc"
 
 
+void _GGIfreedbs(ggi_visual *vis) {
+	int i;
+        
+	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+		free(LIBGGI_APPBUFS(vis)[i]->write);
+		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+	}
+}
+
+
 #define ARGUMENT_FORMAT  "display-tile:\n\
     The argument format is `offx,offy,sizex,sizey,(subdisplay):...',\n\
     where offx and offy are the tile's offset from the main display,\n\
@@ -51,6 +61,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		fprintf(stderr, ARGUMENT_FORMAT);
 		return -1;
 	}
+
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	LIBGGI_PRIVATE(vis) = tilehook = _ggi_malloc(sizeof(struct TileHooks));
 
@@ -173,19 +185,19 @@ int GGIdlcleanup(ggi_visual *vis)
 #ifdef MANSYNC_CHILD
 		MANSYNC_CHILD_DEINIT(vis);
 #endif
+		_GGIfreedbs(vis);
 	}
 
 	if(tilehook->buf)
 		free(tilehook->buf);
-	if(LIBGGI_FB_LINEAR(vis)) {
-		free(LIBGGI_FB_LINEAR(vis));
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
-	}
 
 	for(i = 0; i<tilehook->numvis; i++)
 		ggiClose(tilehook->vislist[i]);
 
 	free(tilehook);
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }
+
+

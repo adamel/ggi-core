@@ -60,15 +60,15 @@ int GGIflush_db(ggi_visual *vis)
 	if (tilehook->flushlock++!=0)
 		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
 
-	rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
-	stride = LIBGGI_MODE(vis)->virt.x * rowadd;
+	rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
+	stride = LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride;
 
 	for(i = 0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
 		width = tilehook->vis_sizes[i].x;
 		height = tilehook->vis_sizes[i].y;
 
-		buf = (uint8*)LIBGGI_FB_LINEAR(vis) +
+		buf = (uint8*)LIBGGI_CURWRITE(vis) +
 				stride * (tilehook->vis_origins[i].y + tilehook->yoff + height - 1) +
 				rowadd * (tilehook->vis_origins[i].x + tilehook->xoff);
 
@@ -138,8 +138,6 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	_ggiSetupMode(vis);
-
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 
@@ -204,7 +202,8 @@ static int _GGIdomode(ggi_visual *vis)
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct TileHooks *tilehook;
-	int depth, i, currbuf, maxbuf=0;
+	int depth, i;
+	/*int, currbuf, maxbuf=0;*/
 	ggi_visual_t currvis;
 	ggi_mode sugmode;
 
@@ -231,23 +230,31 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	if(tilehook->use_db) {
+		char *fbaddr;
+		int size;
+
 		if (!MANSYNC_ISASYNC(vis))
 			_mansync_ignore(vis);
 
 		tilehook->xoff=tilehook->yoff=0;
 
-		if (LIBGGI_FB_LINEAR(vis)) {
-			free(LIBGGI_FB_LINEAR(vis));
-			LIBGGI_FB_LINEAR(vis)=NULL;
-			LIBGGI_FB_LINEAR_SIZE(vis)=0;
-		}
+		_GGIfreedbs(vis);
 
-		LIBGGI_FB_LINEAR_SIZE(vis) = tm->virt.x * tm->virt.y * depth/8;
-		LIBGGI_FB_LINEAR(vis) = _ggi_malloc(LIBGGI_FB_LINEAR_SIZE(vis));
-		if(!LIBGGI_FB_LINEAR(vis)) {
-			fprintf(stderr, "display-tile: Out of memory for framebuffer\n");
+		size = (GT_SIZE(tm->graphtype)+7)/8 * tm->virt.x * tm->virt.y;
+		if(!(fbaddr = malloc(size))) {
+			fprintf(stderr, "display-tile: Out of memory for framebuffer!\n");
 			return GGI_DL_ERROR;
 		}
+
+		/* Set up a DirectBuffer */
+		_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+		LIBGGI_APPBUFS(vis)[0]->frame = 0;
+		LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+		LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
+		LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+		LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
+			= (GT_SIZE(tm->graphtype)+7)/8 * tm->virt.x;
+		LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 	}
 	
 	for(i = 0; i<tilehook->numvis; i++) {
@@ -279,6 +286,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				tilehook->vis_clipbr[i].y = tm->virt.y;
 		}
 
+#if 0
 		/* This is to determine the largest buffer size needed for copybox */
 		currbuf = tilehook->vis_sizes[i].x * tilehook->vis_sizes[i].y;
 		if(currbuf > maxbuf) maxbuf=currbuf;
@@ -289,12 +297,11 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		tilehook->buf=NULL;
 	}
 	
-	/* Might be able to optimize better with a buffer ...
-	*/
 	tilehook->buf = _ggi_malloc(maxbuf*depth/8);
 	if(!tilehook->buf) {
 		fprintf(stderr, "display-tile: Out of memory for copybox buffer\n");
 		return GGI_DL_ERROR;
+#endif
 	}
 
 	if(tilehook->use_db && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {

@@ -29,6 +29,16 @@
 
 #include "Xvisual.h"
 
+void _GGIfreedbs(ggi_visual *vis) {
+	int i;
+
+	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+		free(LIBGGI_APPBUFS(vis)[i]->write);
+		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+	}
+}
+
+
 static int _GGIgetbpp(ggi_visual *vis)
 {
 	XImage *bppcheckimage;
@@ -71,6 +81,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		sigaction(dga_signals[x], NULL, old_signals+x);
 
 	DPRINT("XF86DGA starting.\n");
+
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 	LIBGGI_PRIVATE(vis)=xhook=_ggi_malloc(sizeof(struct Xhooks));
 
 	xhook->cmap=0;
@@ -162,10 +174,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	struct Xhooks *xhook;
 	int i;
 
-	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
-	}
+	_GGIfreedbs(vis);
 
 	if ((xhook=LIBGGI_PRIVATE(vis)) != NULL)
 	{
@@ -206,6 +215,8 @@ int GGIdlcleanup(ggi_visual *vis)
 
 		free(LIBGGI_PRIVATE(vis));
 	}
+
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }
