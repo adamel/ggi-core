@@ -31,7 +31,7 @@
 
 int GGI_xf86dga_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	dga_priv *priv = LIBGGI_PRIVATE(vis);
+	ggidga_priv *priv = LIBGGI_PRIVATE(vis);
 	int add = vis->w_frame_num*LIBGGI_VIRTY(vis);
 
 	/* We can't draw outside the root window :-( */
@@ -39,9 +39,9 @@ int GGI_xf86dga_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	
 	y += add;
 
-	_ggi_XF86DGAFillRectangle(priv->display, priv->screen,
-				  DefaultRootWindow(priv->display),
-				  priv->gc, x, y, w, h);
+	_ggi_XF86DGAFillRectangle(priv->x.display, priv->x.screen,
+				  DefaultRootWindow(priv->x.display),
+				  priv->x.gc, x, y, w, h);
 
 	vis->accelactive = 1;
 
@@ -53,7 +53,7 @@ int GGI_xf86dga_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 int GGI_xf86dga_copybox(ggi_visual *vis, int x, int y, int w, int h,
 			int nx, int ny)
 {
-	dga_priv *priv = LIBGGI_PRIVATE(vis);
+	ggidga_priv *priv = LIBGGI_PRIVATE(vis);
 	int add = vis->w_frame_num*LIBGGI_VIRTY(vis);
 
 	y  += vis->r_frame_num*LIBGGI_VIRTY(vis);
@@ -65,8 +65,8 @@ int GGI_xf86dga_copybox(ggi_visual *vis, int x, int y, int w, int h,
 
 	ny += add;
 
-	_ggi_XF86DGACopyArea(priv->display, priv->screen,
-			     DefaultRootWindow(priv->display), priv->gc,
+	_ggi_XF86DGACopyArea(priv->x.display, priv->x.screen,
+			     DefaultRootWindow(priv->x.display), priv->x.gc,
 			     x, y, w, h, nx, ny);
 
 	vis->accelactive = 1;

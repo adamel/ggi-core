@@ -34,7 +34,7 @@
 
 static int GGI_xf86dga_idleaccel(ggi_visual *vis)
 {
-	XSync(DGA_PRIV(vis)->display, 0);
+	XSync(DGA_PRIV(vis)->x.display, 0);
 
 	vis->accelactive = 0;
 	
@@ -44,7 +44,7 @@ static int GGI_xf86dga_idleaccel(ggi_visual *vis)
 static int GGI_xf86dga_flush(ggi_visual *vis, int x, int y, int w, int h,
 			     int tryflag)
 {
-	XSync(DGA_PRIV(vis)->display, 0);
+	XSync(DGA_PRIV(vis)->x.display, 0);
 
 	vis->accelactive = 0;
 	
@@ -76,13 +76,13 @@ void _GGI_xf86dga_freedbs(ggi_visual *vis)
 }
 
 
-static int _GGI_xf86dga_getbpp(dga_priv *priv)
+static int _GGI_xf86dga_getbpp(ggidga_priv *priv)
 {
 	XImage *bppcheckimage;
 	unsigned int bits_per_pixel = 0;
 	
-	if ((bppcheckimage = XGetImage(priv->display,
-				       RootWindow(priv->display, priv->screen),
+	if ((bppcheckimage = XGetImage(priv->x.display,
+				       RootWindow(priv->x.display, priv->x.screen),
 				       0, 0, 1, 1, AllPlanes, ZPixmap))
 	    != NULL) {
 		bits_per_pixel = bppcheckimage->bits_per_pixel;
@@ -94,7 +94,7 @@ static int _GGI_xf86dga_getbpp(dga_priv *priv)
 
 static int do_cleanup(ggi_visual *vis)
 {
-	dga_priv *priv = LIBGGI_PRIVATE(vis);
+	ggidga_priv *priv = LIBGGI_PRIVATE(vis);
 	int i;
 
 	/* We may be called more than once due to the LibGG cleanup stuff */
@@ -102,17 +102,17 @@ static int do_cleanup(ggi_visual *vis)
 
 	_GGI_xf86dga_freedbs(vis);
 
-	_ggi_XF86DGADirectVideo(priv->display, priv->screen, 0);
-	XSync(priv->display, False);
+	_ggi_XF86DGADirectVideo(priv->x.display, priv->x.screen, 0);
+	XSync(priv->x.display, False);
 
-	XUngrabPointer(priv->display, CurrentTime);
-	XUngrabKeyboard(priv->display, CurrentTime);
+	XUngrabPointer(priv->x.display, CurrentTime);
+	XUngrabKeyboard(priv->x.display, CurrentTime);
 
-	if (priv->cmap)	XFreeColormap(priv->display,priv->cmap);
-	if (priv->cmap2) XFreeColormap(priv->display,priv->cmap2);
+	if (priv->x.cmap)XFreeColormap(priv->x.display,priv->x.cmap);
+	if (priv->cmap2) XFreeColormap(priv->x.display,priv->cmap2);
 
 	if (priv->dgamodes) {
-		_ggi_XF86VidModeSwitchToMode(priv->display, priv->screen,
+		_ggi_XF86VidModeSwitchToMode(priv->x.display, priv->x.screen,
 					     priv->dgamodes[0]);
 		/* Free the modelines */
 		for (i = 0; i < priv->num_modes; i++) {
@@ -125,10 +125,10 @@ static int do_cleanup(ggi_visual *vis)
 	
 	_ggi_XF86DGAUnmap();
 
-	XSync(priv->display, False);
-	XCloseDisplay(priv->display);
+	XSync(priv->x.display, False);
+	XCloseDisplay(priv->x.display);
 
-	ggLockDestroy(priv->XLibLock);
+	ggLockDestroy(priv->x.xliblock);
 
 	free(LIBGGI_PRIVATE(vis));
 
@@ -146,7 +146,7 @@ static int do_cleanup(ggi_visual *vis)
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
-	dga_priv *priv;
+	ggidga_priv *priv;
 	Display *disp;
 	int dgafeat;
 	/* Just dummy/temp variables */
@@ -181,17 +181,17 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	priv = _ggi_malloc(sizeof(dga_priv));
+	priv = _ggi_malloc(sizeof(ggidga_priv));
 
-	priv->display	= disp;
-	priv->screen	= DefaultScreen(priv->display);
+	priv->x.display	= disp;
+	priv->x.screen	= DefaultScreen(priv->x.display);
 	priv->dgafeat	= dgafeat;
-	priv->gc	= 0;
-	priv->cmap	= 0;
+	priv->x.gc	= 0;
+	priv->x.cmap	= 0;
 	priv->cmap2	= 0;
-	priv->nocols	= 0;
+	priv->x.nocols	= 0;
 
-	if (!_ggi_XF86DGAGetVideo(priv->display, priv->screen,
+	if (!_ggi_XF86DGAGetVideo(priv->x.display, priv->x.screen,
 				  (char**) &priv->fb, &priv->stride,
 				  &priv->bank_size, &priv->mem_size)) {
 		fprintf(stderr, "display-DGA: Unable to map video memory!\n");
@@ -211,7 +211,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	if ((priv->XLibLock = ggLockCreate()) == NULL) {
+	if ((priv->x.xliblock = ggLockCreate()) == NULL) {
 		_ggi_XF86DGAUnmap();
 		XCloseDisplay(disp);
 		free(priv);
@@ -219,8 +219,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 
 	/* Get virtual dimensions */
-	XGetGeometry(priv->display,
-		RootWindow(priv->display, priv->screen),
+	XGetGeometry(priv->x.display,
+		RootWindow(priv->x.display, priv->x.screen),
 		&root, &x, &y,
 		&priv->width, &priv->height,
 		(unsigned int*)&z,
@@ -232,7 +232,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		    priv->width, priv->depth, priv->size);
 
 	/* Get XF86VidMode modelines */
-	_ggi_XF86VidModeGetAllModeLines(priv->display, priv->screen,
+	_ggi_XF86VidModeGetAllModeLines(priv->x.display, priv->x.screen,
 				   &priv->num_modes, &priv->dgamodes);
 
 	priv->modes = _ggi_malloc((priv->num_modes+1)*sizeof(ggi_modelistmode));
@@ -255,10 +255,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	/* Get all the events */
-	XGrabKeyboard(priv->display, DefaultRootWindow(priv->display), 
+	XGrabKeyboard(priv->x.display, DefaultRootWindow(priv->x.display), 
 		      True, GrabModeAsync, GrabModeAsync, CurrentTime);
 
-	XGrabPointer(priv->display, DefaultRootWindow(priv->display), True,
+	XGrabPointer(priv->x.display, DefaultRootWindow(priv->x.display), True,
 		     ButtonPressMask | ButtonReleaseMask | PointerMotionMask,
 		     GrabModeAsync, GrabModeAsync,
 		     None, None, CurrentTime);
@@ -270,12 +270,12 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
-		args.disp = priv->display;
-		args.win = DefaultRootWindow(priv->display);
+		args.disp = priv->x.display;
+		args.win = DefaultRootWindow(priv->x.display);
 		args.ptralwaysrel = 1;
 		args.wait = 0;
 		args.exposefunc = args.exposearg = NULL;
-		args.gglock = priv->XLibLock;
+		args.gglock = priv->x.xliblock;
 
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
 			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
@@ -283,7 +283,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			return GGI_DL_ERROR;
 		}
 
-		priv->inp = inp;
+		priv->x.inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }

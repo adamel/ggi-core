@@ -31,11 +31,8 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/input/xwin.h>
+#include <ggi/display/xcommon.h>
 #include <ggi/display/modelist.h>
-
-#include <X11/Xlib.h>
-#include <X11/Xutil.h>
-#include <X11/keysym.h>
 
 #include <X11/extensions/xf86vmode.h>
 
@@ -51,9 +48,8 @@
 /* LIBGGI_PRIVATE info */
 
 typedef struct {
-	void    *XLibLock;
-	Display *display;
-	int screen;
+	ggi_x_common x;
+
 	XF86VidModeModeInfo **dgamodes;
 	ggi_modelistmode *modes;
 	int num_modes;
@@ -63,12 +59,9 @@ typedef struct {
 	unsigned depth;
 	unsigned size;
 
-	GC	 gc;
-	Colormap cmap;
 	Colormap cmap2; /* We need two colormaps to work around a bug
 			   in XFree86 DGA... */
 	int     activecmap;
-        int     nocols;	    /* Number of colors in the colormap */
 	int     pixperframe;
 	void   *fb;
 	int     stride;
@@ -76,12 +69,10 @@ typedef struct {
 	int     mem_size;
 	int	deinited;
 
-	gii_input *inp;
-
 	/* Non accelerated functions */
 	ggifunc_drawbox	*drawbox;
 	ggifunc_copybox	*copybox;
-} dga_priv;
+} ggidga_priv;
 
 /* The XF86DGA functions */
 #ifdef GGI_INTERNAL_XF86DGA
@@ -146,10 +137,10 @@ ggifunc_copybox		GGI_xf86dga_copybox;
 
 void _GGI_xf86dga_freedbs(ggi_visual *);
 
-#define DGA_PRIV(vis) ((dga_priv *)LIBGGI_PRIVATE(vis))
+#define DGA_PRIV(vis) ((ggidga_priv *)LIBGGI_PRIVATE(vis))
 
 #define DGA_DOSYNC(priv) \
 { if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) { \
-	XFlush(priv->display); } }
+	XFlush(priv->x.display); } }
 
 #endif /* _GGI_DISPLAY_XF86DGA_H */

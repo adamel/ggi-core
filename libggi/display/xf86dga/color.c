@@ -3,7 +3,8 @@
 
    XF86DGA target: color
 
-   Copyright (C) 1998 Steve Cheng   [steve@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -31,19 +32,17 @@
 int GGI_xf86dga_setpalvec(ggi_visual *vis, int start, int len,
 			  ggi_color *colormap) 
 {
-	int i;
+	ggidga_priv *priv = LIBGGI_PRIVATE(vis);
 	XColor xcol;
-	dga_priv *xhook=LIBGGI_PRIVATE(vis);
+	int i;
 
-	if (start == GGI_PALETTE_DONTCARE)
-		start = 0;
+	if (start == GGI_PALETTE_DONTCARE) start = 0;
 
-	if (colormap==NULL || start+len >DGA_PRIV(vis)->nocols)
-		return -1;
+	if (colormap == NULL || start+len > DGA_PRIV(vis)->x.nocols) return -1;
 
-	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
-	ggLock(xhook->XLibLock);
+	ggLock(priv->x.xliblock);
 
 	for(i = start; i<start+len; i++) {
 		xcol.red  =vis->palette[i].r;
@@ -51,21 +50,22 @@ int GGI_xf86dga_setpalvec(ggi_visual *vis, int start, int len,
 		xcol.blue =vis->palette[i].b;
 		xcol.pixel=i;
 		xcol.flags= DoRed | DoGreen | DoBlue ;
-		XStoreColor(xhook->display, xhook->cmap,&xcol);
-		XStoreColor(xhook->display, xhook->cmap2,&xcol);
+		XStoreColor(priv->x.display, priv->x.cmap,&xcol);
+		XStoreColor(priv->x.display, priv->cmap2,&xcol);
 	}
 
 	/* Work around a nasty DGA bug */
-	if (xhook->activecmap)
-		_ggi_XF86DGAInstallColormap(xhook->display,
-				       xhook->screen, xhook->cmap);
-	else
-		_ggi_XF86DGAInstallColormap(xhook->display,
-				       xhook->screen, xhook->cmap2);
+	if (priv->activecmap) {
+		_ggi_XF86DGAInstallColormap(priv->x.display,
+					    priv->x.screen, priv->x.cmap);
+	} else {
+		_ggi_XF86DGAInstallColormap(priv->x.display,
+					    priv->x.screen, priv->cmap2);
+	}
 
-	xhook->activecmap = !xhook->activecmap;
+	priv->activecmap = !priv->activecmap;
 
-	ggUnlock(xhook->XLibLock);
+	ggUnlock(priv->x.xliblock);
 
 	return 0;
 }
