@@ -1,0 +1,259 @@
+<!DOCTYPE article PUBLIC "-//OASIS//DTD DocBook V3.1//EN">
+
+<article>
+
+<artheader>
+<title>How to use the DocBook documentation for GGI</title>
+
+<authorgroup>
+<editor>
+<firstname>Steve</firstname>
+<surname>Cheng</surname>
+<affiliation>
+<address><email>steve@ggi-project.org</email></address>
+</affiliation>
+<contrib>Maintainer of GGI documentation</contrib>
+</editor>
+
+<collab>
+<collabname>GGI Project</collabname>
+</collab>
+</authorgroup>
+
+<releaseinfo>
+$Id$
+</releaseinfo>
+</artheader>
+
+<para>
+This documentation is written in DocBook.  The SGML source can be used
+to generate man pages, Texinfo, TeX, HTML and text formats automatically.
+</para>
+
+<para>
+Your operating system or distribution may already include the tools that
+are needed to process DocBook.  For those who are not experts in SGML
+systems, I recommend using them instead of installing the tools
+yourself.  (DocBook is not one single integrated package.)
+</para>
+
+<para>
+This document suggests a number of alternatives for using DocBook.
+Questions and comments on this and GGI documentation are of course
+welcome.
+</para>
+
+<para>
+I have already automatically generated manpages in the
+<filename>../man</filename> directory.  
+Other formats can be found at <ulink url="ftp://ftp.ggi-project.org/pub/ggi/doc/">
+ftp.ggi-project.org:/pub/ggi/doc</ulink>.
+They should all be auto-generated soon.
+</para>
+
+
+<simplesect id="dtd">
+<title>Getting the DTD (document type definition)</title>
+
+<para>
+For anything more complicated than editing the SGML source with a text
+editor, you need to install the <ulink
+url="http://www.oasis-open.org/docbook/">DocBook DTD</ulink>.
+</para>
+
+</simplesect>
+
+
+<simplesect id="man">
+<title>To generate man pages</title>
+
+<para>
+Use <application/docbook2man-spec.pl/ from 
+<ulink url="http://docbook2x.sourceforge.net/">docbook2X</ulink>.
+</para>
+
+</simplesect>
+
+<simplesect id="texinfo">
+<title>To generate Texinfo</title>
+
+<para>
+<link linkend="xml-convert">Convert to XML</link>, then use 
+<application/docbook2texi-xslt/ from 
+<ulink url="http://docbook2x.sourceforge.net/">docbook2X</ulink>.
+</para>
+
+</simplesect>
+
+<simplesect id="html">
+<title>To generate HTML</title>
+
+<itemizedlist>
+
+<listitem>
+
+<para>
+Use <ulink url="http://www.jclark.com/jade/"><application/Jade/
+</ulink> with the <ulink url="http://nwalsh.com/docbook/dsssl/">
+<application/DocBook Modular Stylesheets/</ulink>.
+</para>
+
+<informalexample>
+<para>
+Assuming that <application/Jade/ and the <application/DocBook Modular Stylesheets/
+are properly installed, the following command:
+
+<screen>
+<prompt/$ /<userinput>jade -t sgml -d ggi.dsl ggi.sgml</userinput>
+</screen>
+
+will produce HTML files in the current directory.  Switch to a different
+directory before running <command>jade</command> if necessary.
+</para>
+
+</informalexample>
+
+</listitem>
+
+<listitem>
+<para>
+Or, <link linkend="xml-convert">convert to XML</link>, then use
+a XSL processor such as <ulink url="http://www.jclark.com/xml/xt.html">
+<application/XT/</ulink>
+or <ulink url="http://users.iclway.co.uk/mhkay/saxon/index.html">
+<application/SAXON/</ulink>
+with the <ulink url="http://www.nwalsh.com/docbook/xsl/index.html">
+<application/XSL DocBook stylesheets/</ulink>.
+</para>
+
+<para>
+The <application/XSL DocBook stylesheets/ are not yet
+mature, so using the Jade method is recommended.
+</para>
+</listitem>
+
+<listitem>
+<para>
+Or, <link linkend="texinfo">Convert to Texinfo</link>, then use
+<command>texi2html</command>.
+</para>
+
+<para>
+This method theoretically produces the worst output (since information
+is lost through the Texinfo conversion), but some people may find
+using Texinfo easier.
+</para>
+
+</listitem>
+
+</itemizedlist>
+
+</simplesect>
+
+
+<simplesect id="tex">
+<title>TeX</title>
+
+<itemizedlist>
+
+<listitem>
+<para>
+Use <ulink url="http://www.jclark.com/jade/"><application/Jade/
+</ulink> with the <ulink url="http://nwalsh.com/docbook/dsssl/">
+<application/DocBook Modular Stylesheets/</ulink>.
+You also need <ulink url="http://www.tug.org/applications/jadetex/">
+<application/JadeTeX/</ulink>. 
+</para>
+
+<para>
+GGI documentation currently does not include print stylesheet
+customizations, so the commands to produce the final result would be:
+
+<informalexample>
+<screen>
+<prompt/$ /<userinput>jade -t tex -d /usr/share/sgml/stylesheet/dsssl/docbook/nwalsh/print/docbook.dsl ggi.sgml</userinput>
+<prompt/$ /<userinput>jadetex ggi.tex</userinput>
+</screen>
+</informalexample>
+
+</para>
+</listitem>
+
+
+<listitem>
+<para>
+Or, <link linkend="texinfo">Convert to Texinfo</link>, then use
+<command>texi2dvi</command>.
+</para>
+</listitem>
+
+</itemizedlist>
+
+</simplesect>
+
+
+<simplesect id="text">
+<title>Text</title>
+
+<itemizedlist>
+
+<listitem>
+<para>
+<link linkend="html">Convert to HTML</link> first, then use
+<command>lynx -dump</command>, <command>html2txt</command>, etc.
+</para>
+</listitem>
+
+<listitem>
+<para>
+Or, <link linkend="texinfo">convert to Texinfo</link> and use
+<command>makeinfo --no-headers</command>.
+</para>
+</listitem>
+
+</itemizedlist>
+
+</simplesect>
+
+<simplesect id="changing">
+<title>Changing the documentation</title>
+
+<para>
+A short DocBook guide will be written later.
+Alternatively, you can email the maintainer any documentation
+changes you make and he will gladly format and merge.
+</para>
+
+</simplesect>
+
+
+<simplesect id="validate">
+<title>Validating the documentation</title>
+
+<para>
+After changing the documentation, use <command>nsgmls -s</command>
+to validate it (to ensure there are no markup errors).
+<command>nsgmls</command> is included in both the <application/Jade/
+distribution as well as <ulink url="http://www.jclark.com/sp/"><application/sp/
+</ulink>.  This command also requires the <link linkend="dtd">DocBook DTD
+</link>.
+</para>
+
+</simplesect>
+
+<simplesect id="xml-convert">
+<title>Converting to XML</title>
+
+<para>
+Unfortunately this currently requires some human intervention.  
+Basically, you run <command>sx -x lower</command> on
+<filename>ggi.sgml</filename>, and then manually insert
+the document type declaration for the XML DocBook DTD to the result.
+</para>
+
+</simplesect>
+
+
+</article>
+
+

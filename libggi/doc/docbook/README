@@ -1,44 +1,118 @@
+How to use the DocBook documentation for GGI
+********************************************
+
+   This documentation is written in DocBook. The SGML source can be used
+to generate man pages, Texinfo, TeX, HTML and text formats
+automatically.
+
+   Your operating system or distribution may already include the tools
+that are needed to process DocBook. For those who are not experts in
+SGML systems, I recommend using them instead of installing the tools
+yourself. (DocBook is not one single integrated package.)
+
+   This document suggests a number of alternatives for using DocBook.
+Questions and comments on this and GGI documentation are of course
+welcome.
+
+   I have already automatically generated manpages in the `../man'
+directory.  Other formats can be found at
+ftp.ggi-project.org:/pub/ggi/doc
+(ftp://ftp.ggi-project.org/pub/ggi/doc/).  They should all be
+auto-generated soon.
+
+Getting the DTD (document type definition)
+******************************************
+
+   For anything more complicated than editing the SGML source with a
+text editor, you need to install the DocBook DTD
+(http://www.oasis-open.org/docbook/).
+
+To generate man pages
+*********************
+
+   Use docbook2man-spec.pl from docbook2X
+(http://docbook2x.sourceforge.net/).
+
+To generate Texinfo
+*******************
+
+   Convert to XML, then use docbook2texi-xslt from
+docbook2X (http://docbook2x.sourceforge.net/).
+
+To generate HTML
+****************
+
+   * Use Jade (http://www.jclark.com/jade/) with the DocBook Modular
+     Stylesheets (http://nwalsh.com/docbook/dsssl/).
+
+     Assuming that Jade and the DocBook Modular Stylesheets are
+     properly installed, the following command:
+
+          $ jade -t sgml -d ggi.dsl ggi.sgml
+
+     will produce HTML files in the current directory. Switch to a
+     different directory before running `jade' if necessary.
+
+   * Or, convert to XML, then use a XSL processor
+     such as XT (http://www.jclark.com/xml/xt.html) or SAXON
+     (http://users.iclway.co.uk/mhkay/saxon/index.html) with the XSL
+     DocBook stylesheets (http://www.nwalsh.com/docbook/xsl/index.html).
+
+     The XSL DocBook stylesheets are not yet mature, so using the Jade
+     method is recommended.
+
+   * Or, Convert to Texinfo, then use `texi2html'.
+
+     This method theoretically produces the worst output (since
+     information is lost through the Texinfo conversion), but some
+     people may find using Texinfo easier.
+
+TeX
+***
+
+   * Use Jade (http://www.jclark.com/jade/) with the DocBook Modular
+     Stylesheets (http://nwalsh.com/docbook/dsssl/).  You also need
+     JadeTeX (http://www.tug.org/applications/jadetex/).
+
+     GGI documentation currently does not include print stylesheet
+     customizations, so the commands to produce the final result would
+     be:
+
+          $ jade -t tex -d /usr/share/sgml/stylesheet/dsssl/docbook/nwalsh/print/docbook.dsl ggi.sgml
+          $ jadetex ggi.tex
+
+   * Or, Convert to Texinfo, then use `texi2dvi'.
+
+Text
+****
+
+   * Convert to HTML first, then use `lynx -dump',
+     `html2txt', etc.
+
+   * Or, convert to Texinfo and use `makeinfo --no-headers'.
+
+Changing the documentation
+**************************
+
+   A short DocBook guide will be written later.  Alternatively, you can
+email the maintainer any documentation changes you make and he will
+gladly format and merge.
+
+Validating the documentation
+****************************
+
+   After changing the documentation, use `nsgmls -s' to validate it (to
+ensure there are no markup errors).  `nsgmls' is included in both the
+Jade distribution as well as sp (http://www.jclark.com/sp/). This
+command also requires the DocBook DTD.
+
+Converting to XML
+*****************
+
+   Unfortunately this currently requires some human intervention.
+Basically, you run `sx -x lower' on `ggi.sgml', and then manually insert
+the document type declaration for the XML DocBook DTD to the result.
+
 $Id$
-
-Software requirements to process the DocBook stuff here:
-
-	FOR WRITING:
-	(well, you obviously just need an editor, but
-	 probably want to validate when you're finished :-)
-	* (n)sgmls
-	* Docbook 3.0 DTD
-
-	Or just mail me blurbs or diffs in ASCII and 
-	I'll format and merge.
-
-	FOR HTML OUTPUT:
-	* Jade 
-	* Norman Walsh's Modular DocBook Stylesheets
-	
-	FOR MAN, TEXINFO OUTPUT:
-
-	* docbook2X
-	  See <URL:http://shell.ipoline.com/~elmert/hacks/docbook2X/>
-
-
-Assuming nsgmls and the DocBook DTD has been installed correctly,
-the following command validates the document:
-
-	nsgmls -s ggi.sgml
-
-
-To output a HTML version, do:
-
-	jade -t sgml -d ggi.dsl ggi.sgml
-
-I have already automatically generated manpages in the ../man directory.  
-Other formats can be found at <URL:ftp://ftp.ggi-project.org/pub/ggi/doc/>.
-
-Diffs, comments, and advice on manpage writing greatly appreciated.
-Or just go write some docs already :)
-If you need me to validate or run through the conversions, anything, etc.
-just ask.
-
-- Steve Cheng <steve@ggi-project.org>
-
+-- Steve Cheng <steve@ggi-project.org> (GGI documentation maintainer)
 
