@@ -38,6 +38,7 @@
 int bo_def_go(batchop_t src, batchop_t dest, int num)
 {
 	int idx, boidx;
+	u_int64_t stamp1, stamp2;
 	for (boidx = 0; boidx < num; boidx++) {
 		for (idx = 0; idx < dest->numparms; idx++) {
 			u_int64_t inbuf[2], outbuf[2], mask[2];
@@ -49,12 +50,30 @@ int bo_def_go(batchop_t src, batchop_t dest, int num)
 #define bP inbp
 #define bB inbuf
 #define bDir in
+			__asm__("rdtsc" : "=A" (stamp1));
 #include "ggi/internal/mmutil/def_load_64.inc"
+			__asm__("rdtsc" : "=A" (stamp2));
+			printf("load = %lli cycles\n", stamp2 - stamp1);
+			stamp1 = stamp2 = 0;
+			__asm__("rdtsc" : "=A" (stamp1));
 #include "ggi/internal/mmutil/def_splice_64.inc"
+			__asm__("rdtsc" : "=A" (stamp2));
+			printf("splice = %lli cycles\n", stamp2 - stamp1);
+			stamp1 = stamp2 = 0;
+			__asm__("rdtsc" : "=A" (stamp1));
 #include "ggi/internal/mmutil/def_in_ops_64.inc"
+			__asm__("rdtsc" : "=A" (stamp2));
+			printf("ops = %lli cycles\n", stamp2 - stamp1);
+			stamp1 = stamp2 = 0;
+
 #undef bP
 #define bP outbp
+			__asm__("rdtsc" : "=A" (stamp1));
 #include "ggi/internal/mmutil/def_out_ops_64.inc"
+			__asm__("rdtsc" : "=A" (stamp2));
+			printf("ops = %lli cycles\n", stamp2 - stamp1);
+			stamp1 = stamp2 = 0;
+
 #define WANT_MSB \
 (src->parms[dest->parms[idx].match.src].parmtype & BO_PT_JUSTIFY_MS)
 #include "ggi/internal/mmutil/def_unsplice_64.inc"
@@ -63,13 +82,23 @@ int bo_def_go(batchop_t src, batchop_t dest, int num)
 
 #undef bB
 #define bB mask
+			__asm__("rdtsc" : "=A" (stamp1));
 #include "ggi/internal/mmutil/def_unsplice_64.inc"
+			__asm__("rdtsc" : "=A" (stamp2));
+			printf("unspl = %lli cycles\n", stamp2 - stamp1);
+			stamp1 = stamp2 = 0;
+
 #undef WANT_MSB
 #undef bB
 #define bB outbuf
 #undef bDir
 #define bDir out
+			__asm__("rdtsc" : "=A" (stamp1));
 #include "ggi/internal/mmutil/def_load_64.inc"
+			__asm__("rdtsc" : "=A" (stamp2));
+			printf("load = %lli cycles\n", stamp2 - stamp1);
+			stamp1 = stamp2 = 0;
+
 #undef bDir
 
 			outbuf[0] &= ~(mask[0]);
@@ -77,7 +106,12 @@ int bo_def_go(batchop_t src, batchop_t dest, int num)
 			outbuf[0] |= inbuf[0];
 			outbuf[1] |= inbuf[1];
 
+			__asm__("rdtsc" : "=A" (stamp1));
 #include "ggi/internal/mmutil/def_store_64.inc"
+			__asm__("rdtsc" : "=A" (stamp2));
+			printf("load = %lli cycles\n", stamp2 - stamp1);
+			stamp1 = stamp2 = 0;
+
 #undef bP
 #undef bB			
 		}	/* for */

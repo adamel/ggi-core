@@ -73,7 +73,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	checkstate_t = checkstate[0];
 
 	/* We should never be called directly on a cap. */
-	LIB_ASSERT(!ggiGAIsCAP(handle));
+	LIB_ASSERT(!ggiGAIsCap(handle));
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 

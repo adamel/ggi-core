@@ -185,7 +185,7 @@ int check_sprite_tank(ggi_visual_t vis,
 
 		/* Is there a CAP ?
 		 */
-		if (ggiGAIsCAP(handle->next)) {
+		if (ggiGAIsCap(handle->next)) {
 			/* Check CAP props */
 			cap = handle->next;
 

@@ -188,10 +188,14 @@ int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop)
 
 	/* Set useful default flags here */
 	prop->qty = 1;
-	prop->mul_max = 1;
-	prop->mul_min = 1;
-	prop->div_max = 1;
-	prop->div_min = 1;
+	prop->sub.motor.mul_max.x = 1;
+	prop->sub.motor.mul_min.x = 1;
+	prop->sub.motor.div_max.x = 1;
+	prop->sub.motor.div_min.x = 1;
+	prop->sub.motor.mul_max.y = 1;
+	prop->sub.motor.mul_min.y = 1;
+	prop->sub.motor.div_max.y = 1;
+	prop->sub.motor.div_min.y = 1;
 
 	return GALLOC_OK;
 }	/* ggiGAClearMotorProperties */
@@ -386,7 +390,7 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 	if (carb == NULL) {
 		tmp = tank->next;
 	
-		if (ggiGAIsCAP(tmp)) {
+		if (ggiGAIsCap(tmp)) {
 			tmp = tmp->next;
 		}	/* if */
 	} else {

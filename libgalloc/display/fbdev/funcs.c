@@ -384,7 +384,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
        but we still must copy the rest of it to the results. */
     if (rc_stat != GALLOC_OK) goto skip;
 
-    if (ggiGAIsCAP(current)) {
+    if (ggiGAIsCap(current)) {
       /* Resource caps will have been lookahead processed.
        * Append them to the result and continue. */
       LIB_ASSERT(current != reqlist_tmp);

@@ -96,7 +96,7 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
  * "list" is passed by reference, as this may change the pointer to the
  * list (e.g. to NULL to indicate that the list is now empty.)
  */
-int ggiGARemoveWithCAP(ggiGA_resource_list *list,
+int ggiGARemoveWithCap(ggiGA_resource_list *list,
 			ggiGA_resource_handle *handle);
 
 /* Frees a handle, setting the handle to NULL when done, but takes
@@ -166,22 +166,26 @@ ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
 
 
 
-/* Black ops - section: Utils for tagged groups manipulation
+/* Black ops - section: Utils for compound resource manipulation
  */
 
 int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
 
-int ggiGAIsCAP(ggiGA_resource_handle handle);
+int ggiGAIsCap(ggiGA_resource_handle handle);
+
+ggiGA_resource_handle ggiGAFindCompoundHead(ggiGA_resource_list list,
+					    ggiGA_resource_handle handle);
 
 int ggiGAIsSeeabove(ggiGA_resource_handle handle);
-
-int ggiGACompareTag(ggiGA_resource_handle handle1,
-		    ggiGA_resource_handle handle2);
 
 int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
                               ggiGA_resource_handle handle);
 
+/* Black ops - section: Utils for tagged groups manipulation
+ */
 
+int ggiGACompareTag(ggiGA_resource_handle handle1,
+		    ggiGA_resource_handle handle2);
 
 ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 				       ggiGA_resource_handle handle);

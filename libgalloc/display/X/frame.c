@@ -99,7 +99,7 @@ int check_frame_tank(ggi_visual_t vis,
 	LIB_ASSERT(frame_p != NULL);
 
 	/* Is there a cap? */
-	if (!ggiGAIsCAP(handle->next)) {
+	if (!ggiGAIsCap(handle->next)) {
 		rc = ggiCheckMode(vis, &(frame_p->mode));
 
 		if (rc != GGI_OK) {

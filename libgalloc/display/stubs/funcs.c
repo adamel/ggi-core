@@ -95,7 +95,7 @@ int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
 	LIB_ASSERT(handle != NULL);
 
 	/* We should never be called directly on a cap. */
-	LIB_ASSERT(!ggiGAIsCAP(handle));
+	LIB_ASSERT(!ggiGAIsCap(handle));
 
         res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 
@@ -126,7 +126,7 @@ int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
 	}	/* if */
 
 	/* Is there a cap? */
-	if (!ggiGAIsCAP(handle->next)) {
+	if (!ggiGAIsCap(handle->next)) {
 
 		/* No cap. */
 		rc = ggiCheckMode(vis, ggiGAGetGGIMode(handle));
@@ -259,7 +259,7 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 
 		/* Do we have a cap?   If so, flag it so template doesn't
 		   send it back to us. */
-		if (ggiGAIsCAP(handle->next)) {
+		if (ggiGAIsCap(handle->next)) {
 			ggiGAFlagActive(handle);
 		}	/* if */
         }       /* if */

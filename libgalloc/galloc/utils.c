@@ -52,7 +52,6 @@ int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle)
 	return GALLOC_EUNAVAILABLE;
 }	/* ggiGAIsPresent */
 
-
 ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list, 
 				       ggiGA_resource_handle handle)
 {
@@ -485,7 +484,7 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 }	/* ggiGARemove */
 
 
-int ggiGARemoveWithCAP(ggiGA_resource_list *list,
+int ggiGARemoveWithCap(ggiGA_resource_list *list,
 			ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
@@ -508,7 +507,7 @@ int ggiGARemoveWithCAP(ggiGA_resource_list *list,
 		goto exit;
 	}	/* if */
 
-	if (ggiGAIsCAP(handle[0]->next)) {
+	if (ggiGAIsCap(handle[0]->next)) {
 		rc = ggiGARemove(list, &(handle[0]->next));
 		LIB_ASSERT(rc == GALLOC_OK);
 	}	/* if */
@@ -518,7 +517,7 @@ int ggiGARemoveWithCAP(ggiGA_resource_list *list,
 
 exit:
 	return rc;
-}	/* ggiGARemoveWithCAP */
+}	/* ggiGARemoveWithCap */
 
 
 int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
@@ -613,38 +612,6 @@ int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis)
 }	/* ggiGAAppendList */
 
 
-ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
-					    ggiGA_resource_handle handle)
-{
-	if (handle == NULL) return NULL;
-	if (ggiGAIsCAP(handle)) return NULL;
-
-	while (1) {
-		/* ggiGAIsCAP also checks for the NULL case */
-		if (ggiGAIsCAP(handle->next)) {
-
-			/* ggiGAIsSeeabove also checks for the NULL case. */
-			if (!ggiGAIsSeeabove(handle->next->next)) {
-				return handle;
-			}	/* if */
-			handle = handle->next->next;
-
-		} else {
-			/* ggiGAIsSeeabove also checks for the NULL case. */
-			if (!ggiGAIsSeeabove(handle->next)) {
-				return handle;
-			}	/* if */
-
-			handle = handle->next;
-		}	/* if */
-	}	/* while */
-
-	/* Yes, we do not use the "list" parameter, we know. */
-
-}	/* ggiGAFindLastSeeabove */
-
-
-
 /* Finds and returns the handle of the first (successful) GA_RT_FRAME
  * resource. If the returned "handle" is NULL, then there is _no_
  * GA_RT_FRAME in the list, which should never happen.
@@ -664,7 +631,7 @@ ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist)
 		LIB_ASSERT(!(current->res_state & GA_STATE_SEEABOVE));
 
 		/* GA_RT_FRAME might be a CAP, when the previous one failed */
-		if (ggiGAIsCAP(current)) goto onward;
+		if (ggiGAIsCap(current)) goto onward;
 		if (ggiGAIsFailed(current)) goto onward;
 
 		break;
@@ -703,7 +670,7 @@ ggiGA_resource_handle ggiGAFindLastMode(ggiGA_resource_list reslist,
 		/* GA_RT_FRAMEs don't come in "seeabove" flavor */
 		LIB_ASSERT(!(current->res_state & GA_STATE_SEEABOVE));
 
-		if (ggiGAIsCAP(current)) goto onward;
+		if (ggiGAIsCap(current)) goto onward;
 
 		result = current;
 	onward:
@@ -727,7 +694,7 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 	}	/* if */
 
 	/* Do we have a cap? */
-	if (!ggiGAIsCAP(handle->next)) {
+	if (!ggiGAIsCap(handle->next)) {
 		/* Nope. */
 		return GALLOC_OK;
 	}	/* if */
@@ -775,7 +742,7 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 	/* More to check here?  Feilds that cannot be GGI_AUTO? */
 
 	/* Now, do we have a cap? */
-	if (!ggiGAIsCAP(res->next)) {
+	if (!ggiGAIsCap(res->next)) {
 		/* Nope. */
 		return GALLOC_OK;
 	}	/* if */
@@ -916,7 +883,7 @@ int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
 	LIB_ASSERT(!ggiGAIsShared(handle));
 
 	if (!ggiGAIsShareable(handle)
-	   || ggiGAIsCAP(handle) || ggiGAIsCarb(handle))
+	   || ggiGAIsCap(handle) || ggiGAIsCarb(handle))
 	{
 		GALLOCDPRINT_SHARE("%s:%s:%i: handle is notshare, a cap or a carb\n", DEBUG_INFO);
 		goto exit;

@@ -94,7 +94,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 	while (current != NULL) {
 		if (rc_stat != GALLOC_OK) goto skip;
 
-		if (ggiGAIsCAP(current)) {
+		if (ggiGAIsCap(current)) {
 			/* Resource caps will have been processed by a 
 			 * lookahead in the check callback.  So we merely
 			 * append them to the result and continue.
@@ -252,7 +252,7 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 		 * in case there is some sort of failure.
 		 */
 		if (current == lastmode) goto cont;
-		if (current == lastmode->next && ggiGAIsCAP(lastmode->next)) {
+		if (current == lastmode->next && ggiGAIsCap(lastmode->next)) {
 			goto cont;
 		}	/* if */
 		if (ggiGA_TYPE(current) == GA_RT_FRAME) goto setact;
@@ -260,8 +260,8 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 		/* Sanity check -- CAPs should not get here, because the
 		 * CAP should already have been flagged NORESET.
 		 */
-		LIB_ASSERT(!ggiGAIsCAP(current));
-		if (ggiGAIsCAP(current)) goto setact;
+		LIB_ASSERT(!ggiGAIsCap(current));
+		if (ggiGAIsCap(current)) goto setact;
 
 		/* Have we found a new compound? */
 		if (ggiGAIsCompoundHead(current)) {
@@ -318,7 +318,7 @@ set:
 
 setact:
 		ggiGAFlagActive(current);
-		if (ggiGAIsCAP(current->next)) {
+		if (ggiGAIsCap(current->next)) {
 			ggiGAFlagActive(current->next);
 		}	/* if */
 
@@ -342,7 +342,7 @@ cont:
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	ggiGAFlagActive(lastmode);
-	if (ggiGAIsCAP(lastmode->next)) ggiGAFlagActive(lastmode->next);
+	if (ggiGAIsCap(lastmode->next)) ggiGAFlagActive(lastmode->next);
 
 	rc = ggiGAEmptyList(&reqlist_tmp);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -423,7 +423,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 #endif
 
 	/* Caps cannot be freed separately; user must free the one above. */
-	if (ggiGAIsCAP(res)) goto cleanup;
+	if (ggiGAIsCap(res)) goto cleanup;
 
 	/* If we release a compound head, then we release it together
 	 * with all attached seeaboves (and CAPs).  We release from the
@@ -451,11 +451,11 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			LIB_ASSERT(rc == GALLOC_OK);
 
 			tmp = ggiGAHandle(reqlist, reslist, resnext);
-			rc = ggiGARemoveWithCAP(&reqlist, &tmp);
+			rc = ggiGARemoveWithCap(&reqlist, &tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
 
 			tmp = resnext;
-			rc = ggiGARemoveWithCAP(&reslist, &tmp);
+			rc = ggiGARemoveWithCap(&reslist, &tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
 		}	/* while */
 
@@ -472,10 +472,10 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 		rc = release(vis, tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
 
-		rc = ggiGARemoveWithCAP(&reslist, &res);
+		rc = ggiGARemoveWithCap(&reslist, &res);
 		LIB_ASSERT(rc == GALLOC_OK);
 
-		rc = ggiGARemoveWithCAP(&reqlist, &req);
+		rc = ggiGARemoveWithCap(&reqlist, &req);
 		LIB_ASSERT(rc == GALLOC_OK);
 	}	/* if */
 

@@ -66,7 +66,7 @@ int GALLOC_terminfo_check_callback(ggi_visual_t vis,
 	LIB_ASSERT(handle != NULL);
 
 	/* We should never be called directly on a cap. */
-	LIB_ASSERT(!ggiGAIsCAP(handle));
+	LIB_ASSERT(!ggiGAIsCap(handle));
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 

@@ -30,58 +30,6 @@
 #include <ggi/internal/galloc_debug.h>
 
 
-int ggiGAIsCompoundHead(ggiGA_resource_handle handle)
-{
-	int state;
-
-	if (handle == NULL) return 0;
-
-	state = (handle->res_state & (GA_STATE_SEEABOVE | GA_STATE_CAP));
-
-	if (state == 0) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
-}	/* ggiGAIsCompoundHead */
-
-
-/* true, if it returns non-zero
- */
-int ggiGAIsCAP(ggiGA_resource_handle handle)
-{
-	int state;
-
-	if (handle == NULL) return 0;
-
-	state = (handle->res_state & GA_STATE_CAP);
-
-	if (state != 0) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
-}	/* ggiGAIsCAP */
-
-
-/* true, if it returns non-zero
- */
-int ggiGAIsSeeabove(ggiGA_resource_handle handle)
-{
-	int state;
-
-	if (handle == NULL) return 0;
-
-	state = (handle->res_state & GA_STATE_SEEABOVE);
-
-	if (state != 0) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
-}	/* ggiGAIsSeeabove */
-
-
 /* true, if it returns non-zero
  */
 int ggiGACompareTag(ggiGA_resource_handle handle1,
@@ -94,52 +42,6 @@ int ggiGACompareTag(ggiGA_resource_handle handle1,
 
 	return 1;
 }	/* ggiGACompareTag */
-
-
-/* true, if it returns non-zero
- */
-int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
-			      ggiGA_resource_handle handle)
-{
-	int rc;
-
-	if (handle == NULL) return 0;
-	rc = ggiGAIsPresent(list, handle);
-	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) return 0;
-
-	if (handle->next == NULL) return 0;
-	if (ggiGAIsCAP(handle->next)) {
-		handle = handle->next;
-		if (handle->next == NULL) return 0;
-	}	/* if */
-	if (ggiGAIsSeeabove(handle->next)) return 1;
-
-	return 0;
-}	/* ggiGAHasAttachedSeeAboves */
-
-
-int ggiGAAddMutualCompound(ggiGA_resource_list list,
-			   ggiGA_resource_handle *handle) {
-	ggiGA_resource_handle current;
-	int rc;
-
-	current = handle[0];
-
-	rc = ggiGAIsPresent(list, handle[0]);
-	if (rc != GALLOC_OK) return rc;
-	if (!ggiGAIsCompoundHead(handle[0])) return GALLOC_EFAILED;
-
-	while (ggiGAHasAttachedSeeAboves(list, current)) {
-		rc = ggiGAAddMutual(list, handle);
-		LIB_ASSERT(rc == GALLOC_OK);
-		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
-		current = current->next;
-	}	/* while */
-
-	return GALLOC_OK;
-}	/* ggiGAAddMutualCompound */
-
 
 /* Find last resource before "handle" in "reslist" with the same 
  * tag as "handle" has.  This function has asserts that flag 
@@ -420,3 +322,5 @@ int ggiGASetAutoTagCompound(ggiGA_resource_list reslist,
 
 	return rc;
 }	/* ggiGASetAutoTagCompound */
+
+

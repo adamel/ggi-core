@@ -204,7 +204,7 @@ int check_bob_tank(ggi_visual_t vis,
 
 	/* Is there a CAP ?
 	 */
-	if (ggiGAIsCAP(handle->next)) {
+	if (ggiGAIsCap(handle->next)) {
 		cap = handle->next;
 
 		GA_CHECK_CAPAUTO_2D(cap, maxwidth, maxheight, maxdepth);

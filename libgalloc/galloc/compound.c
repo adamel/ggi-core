@@ -1,0 +1,184 @@
+/*
+******************************************************************************
+
+   LibGAlloc: utility functions for manipulation of compound resources
+
+   Copyright (C) 2001 Brian S. Julin	[bri@tull.umassp.edu]
+   Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_debug.h>
+
+
+/* Determine if the resource is a cap.
+ * Note: returns 0 on error, or 1 if the resource is a cap.
+ */
+int ggiGAIsCap(ggiGA_resource_handle handle)
+{
+	int state;
+
+	if (handle == NULL) return 0;
+
+	state = (handle->res_state & GA_STATE_CAP);
+
+	if (state != 0) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsCap */
+
+
+/* Determine if the resource is a subordinate member of a compound.
+ * Note: returns 0 on error, or 1 if the resource is attached to a compound.
+ */
+int ggiGAIsSeeabove(ggiGA_resource_handle handle)
+{
+	int state;
+
+	if (handle == NULL) return 0;
+
+	state = (handle->res_state & GA_STATE_SEEABOVE);
+
+	if (state != 0) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsSeeabove */
+
+
+/* Determine if the resource is a compound head.
+ * Note: returns 0 on error, or 1 if the resource is a compound head.
+ */
+int ggiGAIsCompoundHead(ggiGA_resource_handle handle)
+{
+	int state;
+
+	if (handle == NULL) return 0;
+
+	state = (handle->res_state & (GA_STATE_SEEABOVE | GA_STATE_CAP));
+
+	if (state == 0) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsCompoundHead */
+
+/* Determine if the resource has members below it in a compound resource.
+ * Note: returns 0 on error, or 1 if the resource has members attached to it.
+ */
+int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
+			      ggiGA_resource_handle handle)
+{
+	int rc;
+
+	if (handle == NULL) return 0;
+	rc = ggiGAIsPresent(list, handle);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) return 0;
+
+	if (handle->next == NULL) return 0;
+	if (ggiGAIsCap(handle->next)) {
+		handle = handle->next;
+		if (handle->next == NULL) return 0;
+	}	/* if */
+	if (ggiGAIsSeeabove(handle->next)) return 1;
+
+	return 0;
+}	/* ggiGAHasAttachedSeeAboves */
+
+/* Finds the head if the compound of the resource pointed to by handle */
+ggiGA_resource_handle ggiGAFindCompound(ggiGA_resource_list list,
+					ggiGA_resource_handle handle) {
+	int rc;
+	ggiGA_resource_handle cur, comp;
+
+	rc = ggiGAIsPresent(list, handle);
+	if (rc != GALLOC_OK) return NULL;
+
+	cur = comp = list;
+	while (cur != handle) {
+		if (ggiGAIsCompoundHead(cur)) comp = cur;
+		cur = cur->next;
+	}
+	if (ggiGAIsCompoundHead(cur)) comp = cur;
+	return comp;
+}
+
+/* Finds the last member of a compound resource */
+ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
+					    ggiGA_resource_handle handle)
+{
+	if (handle == NULL) return NULL;
+	if (ggiGAIsCap(handle)) return NULL;
+
+	while (1) {
+		/* ggiGAIsCap also checks for the NULL case */
+		if (ggiGAIsCap(handle->next)) {
+
+			/* ggiGAIsSeeabove also checks for the NULL case. */
+			if (!ggiGAIsSeeabove(handle->next->next)) {
+				return handle;
+			}	/* if */
+			handle = handle->next->next;
+
+		} else {
+			/* ggiGAIsSeeabove also checks for the NULL case. */
+			if (!ggiGAIsSeeabove(handle->next)) {
+				return handle;
+			}	/* if */
+
+			handle = handle->next;
+		}	/* if */
+	}	/* while */
+
+	/* Yes, we do not use the "list" parameter, we know. */
+
+}	/* ggiGAFindLastSeeabove */
+
+
+/* Replicate an entire compound resource onto the end of the list 
+ * using mutual resources.
+ */
+int ggiGAAddMutualCompound(ggiGA_resource_list list,
+			   ggiGA_resource_handle *handle) {
+	ggiGA_resource_handle current;
+	int rc;
+
+	current = handle[0];
+
+	rc = ggiGAIsPresent(list, handle[0]);
+	if (rc != GALLOC_OK) return rc;
+	if (!ggiGAIsCompoundHead(handle[0])) return GALLOC_EFAILED;
+
+	while (ggiGAHasAttachedSeeAboves(list, current)) {
+		rc = ggiGAAddMutual(list, handle);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
+		current = current->next;
+	}	/* while */
+
+	return GALLOC_OK;
+}	/* ggiGAAddMutualCompound */
