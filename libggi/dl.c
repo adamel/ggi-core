@@ -29,75 +29,41 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-#include <windows.h> 
-#define GGIOPENLIB(filename)	LoadLibrary((filename))
-#define GGIOPENLIBGLOBAL(filename) GGIOPENLIB(filename)
-#define GGIGETSYM(handle,sym)	GetProcAddress((handle),(sym))
-#define GGICLOSELIB(handle)	FreeLibrary((handle))
-#define GGILIBERROR()		((char*)NULL)
-#else /* _WIN32 */
-
-#include <dlfcn.h>
-#ifdef RTLD_LAZY
-#define GGIOPENLIB(filename)		dlopen((filename), RTLD_LAZY)
-#ifdef RTLD_GLOBAL
-#define GGIOPENLIBGLOBAL(filename)	dlopen((filename), RTLD_LAZY | RTLD_GLOBAL)
-#else
-#define GGIOPENLIBGLOBAL(filename)	dlopen((filename), RTLD_LAZY)
-#endif /* RTLD_GLOBAL */
-#elif defined(DL_LAZY)
-#define GGIOPENLIB(filename)		dlopen((filename), DL_LAZY)
-#define GGIOPENLIBGLOBAL(filename)	dlopen((filename), DL_LAZY)
-#else
-#error This system has an unknown dlopen() call !!!
-#endif /* RTLD_LAZY */
-#define GGIGETSYM(handle,sym)	dlsym((handle),(sym))
-#define GGICLOSELIB(handle)	dlclose((handle))
-#define GGILIBERROR()		dlerror()
-#endif /* _WIN32 */
-
-#ifdef __OpenBSD__
-#define GGI_SYMPREFIX		"_"
-#else
-#define GGI_SYMPREFIX		""
-#endif
-
-#define GGI_DLINIT_SYM		GGI_SYMPREFIX##"GGIdlinit"
-#define GGI_DLCLEANUP_SYM	GGI_SYMPREFIX##"GGIdlcleanup" 
-
 #include <ggi/internal/internal.h>
 #include <ggi/gg.h>
 
+#define GGI_DLINIT_SYM          "GGIdlinit"
+#define GGI_DLCLEANUP_SYM       "GGIdlcleanup"
+
 /* Open the dynamic libary requested
  */
-ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
+ggi_dlhandle *_ggiLoadDL(const char *name, const char *version, int type)
 {
 	ggi_dlhandle hand,*hp;
 
-	DPRINT_LIBS("_ggiLoadDL(\"%s\", 0x%x) called \n", filename, type);
+	DPRINT_LIBS("_ggiLoadDL(\"%s\",\"%s\", 0x%x) called \n", 
+			name, version, type);
 
 	hand.name=NULL;
 	hand.use=0;
 
 	if(type & GGI_DLTYPE_GLOBAL)
-		hand.handle=GGIOPENLIBGLOBAL(filename);
+		hand.handle=ggLoadModule(_ggiConfigHandle, name, version, GG_MODULE_GLOBAL);
 	else
-		hand.handle=GGIOPENLIB(filename);
-
+		hand.handle=ggLoadModule(_ggiConfigHandle, name, version, 0);
 	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle == NULL) {
-		DPRINT_LIBS("Error: %s\n", GGILIBERROR());
+		DPRINT_LIBS("Error loading module %s\n", name);
 		return NULL;
 	}
 
-	hand.init=(int (*)(struct ggi_visual *, const char *,void *))  GGIGETSYM(hand.handle,GGI_DLINIT_SYM);
-	hand.cleanup=(int (*)(struct ggi_visual *)) GGIGETSYM(hand.handle,GGI_DLCLEANUP_SYM);
+	hand.init=(int (*)(struct ggi_visual *, const char *,void *))  ggGetSymbolAddress(hand.handle,GGI_DLINIT_SYM);
+	hand.cleanup=(int (*)(struct ggi_visual *)) ggGetSymbolAddress(hand.handle,GGI_DLCLEANUP_SYM);
 
 	DPRINT_LIBS("hand.init=%p\n",hand.init);
 	DPRINT_LIBS("hand.cleanup=%p\n",hand.cleanup);
 	if (hand.init==NULL || hand.cleanup==NULL) {
-		GGICLOSELIB(hand.handle);
+		ggFreeModule(hand.handle);
 		return NULL;
 	}
 
@@ -111,7 +77,6 @@ ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 		const char *args,void *argptr,int type)
 {
-	const char *fname;
 	ggi_dlhandle *dlh;
 	ggi_dlhandle_l *tmp;
 	int err;
@@ -119,22 +84,15 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	DPRINT_LIBS("_ggiAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
 		    vis, driver, args, type);
 	
-	fname = ggMatchConfig(_ggiConfigHandle, driver, args);
-
-	if (fname == NULL) {
-		fprintf(stderr, "LibGGI: libggi.conf doesn't have an entry for: %s\n", driver);
-		return NULL;
-	}
-
-	dlh=_ggiLoadDL(fname, type);
+	dlh=_ggiLoadDL(driver, NULL, type);
 	DPRINT_LIBS("_ggiLoadDL returned %p\n", dlh);
 	if (dlh==NULL)
 		return NULL;
 	
 	err=dlh->init(vis,args,argptr);
-	DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s %s\n",err,vis,args,argptr,driver,fname);
+	DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",err,vis,args,argptr,driver);
 	if (err & GGI_DL_ERROR) {
-		GGICLOSELIB(dlh->handle);
+		ggFreeModule(dlh->handle);
 		free(dlh);
 		return NULL;
 	}
@@ -181,7 +139,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 
 	if (dlh->use==0) {
 		fprintf(stderr, "LibGGI: %s (%s) -> 0x%.8x - no operations in this library\n",driver,args,err);
-		GGICLOSELIB(dlh->handle);
+		ggFreeModule(dlh->handle);
 		free(dlh);
 		return NULL;
 	} else {
@@ -213,7 +171,7 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 			*libprev=libtmp->next;
 			libtmp->handle->cleanup(vis);
 			DPRINT_LIBS("Closing handle: 0x%x\n", libtmp->handle->handle);
-			GGICLOSELIB(libtmp->handle->handle);
+			ggFreeModule(libtmp->handle->handle);
 			
 			/* Now, clean up the master visual */
 			prev=&LIBGGI_DLHANDLE(vis);

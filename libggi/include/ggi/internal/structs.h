@@ -87,7 +87,7 @@ typedef struct ggi_gc
 */
 
 typedef struct ggi_dlhandle {
-	void   *handle;
+	gg_module *handle;
 	char   *name;
 	int	use;
 	int 	type;
