@@ -1,3 +1,7 @@
+1888-02-14 Andreas Beck [becka@ggi-project.org]
+
+	* Implemented GetMode for Sub target.
+
 1999-02-12 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/X*/visual.c, display/X_common/mode.inc:
