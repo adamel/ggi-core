@@ -94,6 +94,14 @@ typedef unsigned @GGI_64@		uint64;
 #define ssize_t @SSIZE_T@
 #endif
 
+#ifndef intptr_t
+#define intptr_t @INTPTR_T@
+#endif
+
+#ifndef uintptr_t
+#define uintptr_t @UINTPTR_T@
+#endif
+
 @GG_ATEXIT@
 
 #endif /* _GGI_SYSTEM_H */
