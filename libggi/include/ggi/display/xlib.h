@@ -67,6 +67,7 @@ struct Xhooks {
 	int	    screen;
 	XVisualInfo visual;
 	Window      window;
+	Cursor      cursor;
 
 	int       wintype;
 	ggi_coord defsize;
