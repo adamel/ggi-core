@@ -57,7 +57,9 @@ struct xgalloc_priv {
 
 struct xgalloc_container_t {
 	int state;
-	ggi_mode mode;
+
+	ggi_mode *mode;
+	ggiGA_resource_handle mode_handle;
 };
 
 

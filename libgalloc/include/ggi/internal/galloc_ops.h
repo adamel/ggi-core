@@ -123,6 +123,14 @@ ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list,
 ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
 					    ggiGA_resource_handle handle);
 
+
+/* Finds and returns the handle of the first (successful) GA_RT_FRAME
+ * resource. If the returned "handle" is NULL, then there is _no_ 
+ * GA_RT_FRAME in the list, which should never happen.
+ */
+ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist);
+
+
 /* Find the last successful GA_RT_FRAME resource before "handle" in
  * "reslist", or if "handle" is NULL the last in the entire list.  By "last
  * successful" we mean that if a failure is found before "handle", the search

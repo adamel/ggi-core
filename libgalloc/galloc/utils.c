@@ -547,6 +547,42 @@ ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
 }	/* ggiGAFindLastSeeabove */
 
 
+
+/* Finds and returns the handle of the first (successful) GA_RT_FRAME
+ * resource. If the returned "handle" is NULL, then there is _no_
+ * GA_RT_FRAME in the list, which should never happen.
+ */
+ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist)
+{
+	ggiGA_resource_handle current = NULL;
+
+	LIB_ASSERT(reslist != NULL);
+
+	current = reslist;
+	while (current != NULL) {
+
+		if (ggiGA_TYPE(current) != GA_RT_FRAME) goto onward;
+
+		/* GA_RT_FRAMEs don't come in "seeabove" flavor */
+		LIB_ASSERT(!(current->res_state & GA_STATE_SEEABOVE));
+
+		/* GA_RT_FRAME might be a CAP, when the previous one failed */
+		if (ggiGAIsCAP(current)) goto onward;
+		if (ggiGAIsFailed(current)) goto onward;
+
+		break;
+onward:
+		current = current->next;
+	}	/* while */
+
+	/* Should never fail. */
+	LIB_ASSERT(current != NULL);
+
+	return current;
+}	/* ggiGAFindFirstMode */
+
+
+
 /* Find the last successful GA_RT_FRAME resource before "handle" in
  * "reslist", or if "handle" is NULL the last in the entire list.  By "last
  * successful" we mean that if a failure is found before "handle", the search

@@ -56,6 +56,8 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 			checkstate_t = checkstate[0];
 			checkstate_t->state = 1;
+			checkstate_t->mode_handle = NULL;
+			checkstate_t->mode = NULL;
 		} else {
 			free(checkstate[0]);
 			checkstate[0] = NULL;
@@ -63,20 +65,54 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		return GALLOC_OK;
 	}	/* if */
 
+	LIB_ASSERT(checkstate != NULL);
+	LIB_ASSERT(checkstate[0] != NULL);
 	LIB_ASSERT(compound != NULL);
 	LIB_ASSERT(handle != NULL);
+
+	checkstate_t = checkstate[0];
 
 	/* We should never be called directly on a cap. */
 	LIB_ASSERT(!ggiGAIsCAP(handle));
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 
-        /* Resources which are already active have already been checked. */
+	/* Resources which are already active have already been checked. */
 	if ((res_state & GA_STATE_NORESET) == GA_STATE_NORESET) {
 		rc = GALLOC_OK;
 		return rc;
 	}	/* if */
 
+
+	if (lastmode == NULL) {
+		/* We can assume here, that there was no GA_RT_FRAME
+		 * before. So we can start searching for it from the
+		 * current handle
+		 */
+		checkstate_t->mode_handle = ggiGAFindFirstMode(handle);
+
+		/* If this fails, then this is a invalid list */
+		LIB_ASSERT(checkstate_t->mode_handle != NULL);
+
+		/* X always requires a mode as the _first_ resource
+		 * to be able to open a window
+		 */
+		GALLOCDPRINT("%s:%s:%i: check frames\n", DEBUG_INFO);
+		rc = check_frame(vis, checkstate_t->mode_handle,
+				 compound, lastmode);
+
+		checkstate_t->mode = ggiGAGetGGIMode(checkstate_t->mode_handle);
+	} else {
+		if (lastmode == checkstate_t->mode_handle) {
+			goto handle_restype;
+		}	/* if */
+
+		checkstate_t->mode_handle = lastmode;
+		checkstate_t->mode = ggiGAGetGGIMode(checkstate_t->mode_handle);
+	}	/* if */
+
+
+handle_restype:
 	switch (handle->res_type & GA_RT_TYPE_MASK) {
 	case (GA_RT_FRAME & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props == NULL);
