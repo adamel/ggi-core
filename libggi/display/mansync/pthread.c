@@ -1,11 +1,12 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Helper library for the implementation of SYNC mode on targets which are
    inherently ASYNC (e.g. X) and require manual flushes of the framebuffer.
 
    MANSYNC_PTHREAD implementation.
 
-   Copyright (C) 1998 Steve Cheng      [steve@ggi-project.org]
-   Copyright (C) 1998 Marcus Sundberg  [marcus@ggi-project.org]
+   Copyright (C) 1998  Steve Cheng   [steve@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -20,8 +21,9 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-*/
 
+***************************************************************************
+*/
 
 #include "mansync.h"
 

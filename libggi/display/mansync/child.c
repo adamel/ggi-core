@@ -1,4 +1,6 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Helper library for the implementation of SYNC mode on targets which are
    inherently ASYNC (e.g. X) and require manual flushes of the framebuffer.
 
@@ -20,8 +22,9 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-*/
 
+***************************************************************************
+*/
 
 #include "mansync.h"
 
