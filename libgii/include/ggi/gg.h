@@ -28,8 +28,20 @@
 #ifndef _GGI_GG_H
 #define _GGI_GG_H
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <ggi/errors.h>
+
+/*
+******************************************************************************
+ Misc functions
+******************************************************************************
+*/
+
+/* Get the users "home" directory, or whatever the equivalent is under the
+   system we are running on. */
+const char *ggGetUserDir(void);
+
 
 /*
 ******************************************************************************
@@ -77,11 +89,16 @@ void *ggGetSymbolAddress(gg_module module, const char *symbol);
 /* Unload a module and free resources */
 void ggFreeModule(gg_module module);
 
+
 /*
 ******************************************************************************
  Parsing functions
 ******************************************************************************
 */
+
+/* Read the first matching option from an option file into the corresponding
+   result entry */
+int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize);
 
 char *ggParseTarget(char *str, char *target, int max);
 
