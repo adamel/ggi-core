@@ -6,7 +6,7 @@ tcp_la_LIBADD = $(top_builddir)/gii/libgii.la $(top_builddir)/gg/libgg.la \
 filterlib_LTLIBRARIES = tcp.la
 
 tcp_la_SOURCES = filter.c $(top_builddir)/filter/tcp/libtcp.c
-$(top_builddir)/filter/tcp/libtcp.c: $(top_srcdir)/input/tcp/libtcp.c
+$(top_builddir)/filter/tcp/libtcp.c:
 	rm -f $(top_builddir)/filter/tcp/libtcp.c
 	ln -s $(top_srcdir)/input/tcp/libtcp.c $(top_builddir)/filter/tcp/libtcp.c
 
