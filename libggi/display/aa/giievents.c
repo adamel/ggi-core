@@ -43,12 +43,12 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 	if (type == evKeyRelease) key &= ~AA_RELEASE;
 	
 	switch (key) {
-		case AA_UP: 		key = GIIK_Up;
-		case AA_DOWN:		key = GIIK_Down;
-		case AA_LEFT:		key = GIIK_Left;
-		case AA_RIGHT:		key = GIIK_Right;
-		case AA_BACKSPACE:	key = GIIUC_BackSpace;
-		case AA_ESC:		key = GIIUC_Escape;
+		case AA_UP: 		key = GIIK_Up; break;
+		case AA_DOWN:		key = GIIK_Down; break;
+		case AA_LEFT:		key = GIIK_Left; break;
+		case AA_RIGHT:		key = GIIK_Right; break;
+		case AA_BACKSPACE:	key = GIIUC_BackSpace; break;
+		case AA_ESC:		key = GIIUC_Escape; break;
 		/*default:		key = LATIN_KEY(key);*/
 	}
 
