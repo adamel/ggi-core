@@ -83,6 +83,5 @@ else
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggimisc.$(DLLEXT)
 	install -m 0644 misc.h $(INST_INCLUDE)/ext/
-	$(LDCONFIG)
 endif
 
