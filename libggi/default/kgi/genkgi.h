@@ -38,7 +38,6 @@
 #endif
 
 struct genkgi_priv {
-	int     fd;
 	ggi_gc *mapped_gc;
 	ggifunc_drawline   *drawline;
 	ggifunc_drawbox    *drawbox;

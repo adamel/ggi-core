@@ -39,7 +39,7 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 		arg.w = w;
 		arg.h = h;
 		
-		if (ioctl(GENKGI_PRIV(vis)->fd, (int)ACCEL_DRAWBOX, &arg)
+		if (fbdev_doioctl(vis, (int)ACCEL_DRAWBOX, &arg)
 		    == 0) {
 			GGIDPRINT_DRAW("GGI_genkgi_drawbox() success!\n");
 			return GGI_OK;
@@ -53,7 +53,7 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_genkgi_fillscreen(ggi_visual *vis)
 {
-	if (ioctl(GENKGI_PRIV(vis)->fd, (int)ACCEL_FILLSCREEN, NULL) != 0) { 
+	if (fbdev_doioctl(vis, (int)ACCEL_FILLSCREEN, NULL) != 0) { 
 		vis->opdraw->fillscreen = GENKGI_PRIV(vis)->fillscreen;
 		return vis->opdraw->fillscreen(vis);
 	}

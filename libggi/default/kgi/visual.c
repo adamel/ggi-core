@@ -39,11 +39,9 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	priv->fd = LIBGGI_FD(vis);
-		
 	if ((priv->mapped_gc = (ggi_gc *) mmap(NULL, 4096,
 					       PROT_READ|PROT_WRITE,
-					       MAP_SHARED, priv->fd,
+					       MAP_SHARED, LIBGGI_FD(vis),
 					       MMAP_TYPE_GC))
 	    == MAP_FAILED) {
 		/* Can't mmap() GC - assume we are not on a KGI driver */

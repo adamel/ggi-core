@@ -38,8 +38,7 @@ int GGI_genkgi_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 		arg.x2 = x2;
 		arg.y2 = y2 + vis->w_frame_num*LIBGGI_VIRTY(vis);
 		
-		if (ioctl(GENKGI_PRIV(vis)->fd, (int)ACCEL_DRAWLINE, &arg)
-		    == 0) {
+		if (fbdev_doioctl(vis, (int)ACCEL_DRAWLINE, &arg) == 0) {
 			return GGI_OK;
 		}
 		vis->opdraw->drawline = GENKGI_PRIV(vis)->drawline;
