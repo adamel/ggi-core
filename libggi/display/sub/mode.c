@@ -31,9 +31,9 @@
 
 int GGI_sub_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
+	*arguments = '\0';
 	if(num==0) {
 		strcpy(apiname, "display-sub");
-		strcpy(arguments, "");
 		return 0;
 	}
 
