@@ -6,7 +6,7 @@
  * This is a demonstration of LibGGI's functions and can be used as a
  * reference programming example.
  *
- *   This software is placed in the public domain and can be used freely
+ *   This program is placed in the public domain and can be used freely
  *   for any purpose. It comes without any kind of warranty, either
  *   expressed or implied, including, but not limited to the implied
  *   warranties of merchantability or fitness for a particular purpose.
@@ -176,7 +176,9 @@ int main(int argc, char *argv[])
 		}
 
 		/* Wait */
-		c = ggiGetc(vis);
+		do {
+			c = ggiGetc(vis);
+		} while (c==GGI_KEY_VOID || GGI_KTYP(c)==GGI_KT_SHIFT);
 
 		i = (i+1) % mode.frames;
 
