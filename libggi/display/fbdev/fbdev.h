@@ -53,39 +53,20 @@
 ggifunc_getmode		GGI_fbdev_getmode;
 ggifunc_setmode		GGI_fbdev_setmode;
 ggifunc_checkmode	GGI_fbdev_checkmode;
+ggifunc_resetmode	GGI_fbdev_resetmode;
 ggifunc_getapi		GGI_fbdev_getapi;
 ggifunc_flush		GGI_fbdev_flush;
 ggifunc_setflags	GGI_fbdev_setflags;
 		
-ggifunc_eventpoll	GGI_fbdev_eventpoll;
-ggifunc_eventread	GGI_fbdev_eventread;
-ggifunc_seteventmask	GGIseteventmask;
-
 ggifunc_setpalvec	GGI_fbdev_setpalvec;
-	
 ggifunc_setorigin	GGI_fbdev_setorigin;
 ggifunc_setdisplayframe	GGI_fbdev_setdisplayframe;
+
 
 /* Visual-specific private data */
 
 typedef struct fbdev_hook
 {	
-	/* Keyboard info */
-
-	void *kbd_priv;
-	
-	/* Joystick info */
-	
-	int joy_fd;
-	void *joy_priv;
-	char *joysticktype;
-
-	/* Mouse info */
-
-	int mouse_fd;
-	void *mouse_priv;
-	char *mousetype;
-	
 	/* Framebuffer info */
 
 	void *fb_ptr;
@@ -130,15 +111,8 @@ typedef struct fbdev_hook
 extern int  vtswitch_open(ggi_visual *vis);
 extern void vtswitch_close(ggi_visual *vis);
 
-extern int  keyboard_init(ggi_visual *vis);
-extern void keyboard_exit(ggi_visual *vis);
-extern void keyboard_handle_data(ggi_visual *vis);
 
-extern int  mouse_init(ggi_visual *vis, char *typename);
-extern void mouse_exit(ggi_visual *vis);
-extern void mouse_handle_data(ggi_visual *vis);
-
-/* internal routines */
+/* Internal routines */
 
 extern void _GGI_fbdev_save_palette(ggi_visual *vis);
 extern void _GGI_fbdev_save_panning(ggi_visual *vis);

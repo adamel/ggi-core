@@ -45,6 +45,7 @@
 #include "../common/ggi-auto.inc"
 #include "../common/gt-auto.inc"
 
+#include "../Linux_common/vtswitch.inc"
 
 #define FB_KLUDGE_FONTX  8
 #define FB_KLUDGE_FONTY  16
@@ -474,20 +475,13 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-
-	/* setup input devices */
-
-	keyboard_init(vis);
-	mouse_init(vis, FBDEV_PRIV(vis)->mousetype);
-
-
 	DPRINT_MODE("display-fbdev: setmode Success.\n");
 
 	return 0;
 }
 
 
-void _GGI_fbdev_resetmode(ggi_visual *vis)
+int GGI_fbdev_resetmode(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -497,21 +491,16 @@ void _GGI_fbdev_resetmode(ggi_visual *vis)
 
 		munmap(ff->fb_ptr, ff->mmap_size);
 		ff->fb_ptr = NULL;
-	}
 
-	if (LIBGGI_SELECT_FD(vis) >= 0) {
-	
-		keyboard_exit(vis);
-		mouse_exit(vis);
 		vtswitch_close(vis);
-
-		LIBGGI_SELECT_FD(vis) = -1;
 	}
 
 	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &ff->orig_var);
 
 	_GGI_fbdev_restore_palette(vis);
 	_GGI_fbdev_restore_panning(vis);
+
+	return 0;
 }
 
 
