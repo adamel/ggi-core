@@ -209,19 +209,19 @@ static void _ggiZapOpGC(ggi_visual *vis)
 		funcarr[i]=NULL;
 }
 
-void _ggiZapMode(ggi_visual *vis,ggi_uint type)
+void _ggiZapMode(ggi_visual *vis, ggi_uint type)
 {
-	if (type & GGI_DL_OPDISPLAY)
-		_ggiZapOpDisplay(vis);
+	if (type & GGI_DL_OPDRAW)
+		_ggiZapOpDraw(vis);
 
 	if (type & GGI_DL_OPCOLOR)
 		_ggiZapOpColor(vis);
 
-	if (type & GGI_DL_OPDRAW)
-		_ggiZapOpDraw(vis);
-
 	if (type & GGI_DL_OPGC)
 		_ggiZapOpGC(vis);
+
+	if (type & GGI_DL_OPDISPLAY)
+		_ggiZapOpDisplay(vis);
 }
 
 ggi_visual *_ggiNewVisual(void)

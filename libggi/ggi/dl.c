@@ -240,7 +240,7 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 	}
 }
 
-static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
+static void _ggiZapDL(ggi_visual *vis, ggi_dlhandle_l **lib)
 {
 	ggi_dlhandle_l *tmp,*next;
 
@@ -259,36 +259,32 @@ static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 	*lib=NULL;
 }
 
-void _ggiCloseDL(ggi_visual *vis,ggi_uint type)
+void _ggiCloseDL(ggi_visual *vis, ggi_uint type)
 {
 	LIBGGI_ASSERT(vis != NULL, "vis == NULL");
-
-	if ((type & GGI_DL_EXTENSION)
-	    && vis->extlib) {
-		_ggiZapDL(vis,&vis->extlib);
-	}
-
-	if ((type & GGI_DL_OPCOLOR)
-	    && vis->opcolor
-	    && vis->opcolor->dlhandle) {
-		_ggiZapDL(vis,&vis->opcolor->dlhandle);
-	}
 
 	if ((type & GGI_DL_OPDRAW)
 	    && vis->opdraw
 	    && vis->opdraw->dlhandle) {
 		_ggiZapDL(vis,&vis->opdraw->dlhandle);
 	}
-
+	if ((type & GGI_DL_OPCOLOR)
+	    && vis->opcolor
+	    && vis->opcolor->dlhandle) {
+		_ggiZapDL(vis,&vis->opcolor->dlhandle);
+	}
 	if ((type & GGI_DL_OPGC)
 	    && vis->opgc
 	    && vis->opgc->dlhandle) {
 		_ggiZapDL(vis,&vis->opgc->dlhandle);
 	}
-
 	if ((type & GGI_DL_OPDISPLAY)
 	    && vis->opdisplay
 	    && vis->opdisplay->dlhandle) {
 		_ggiZapDL(vis,&vis->opdisplay->dlhandle);
+	}
+	if ((type & GGI_DL_EXTENSION)
+	    && vis->extlib) {
+		_ggiZapDL(vis,&vis->extlib);
 	}
 }
