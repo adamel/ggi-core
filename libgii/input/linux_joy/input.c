@@ -374,8 +374,11 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, int val)
 	if (val >= 2) {
 		char buf[20];
 	
-		sprintf(buf, "%d", val);
-
+#ifdef HAVE_SNPRINTF
+		snprintf(buf, 20, "%u", val);
+#else
+		sprintf(buf, "%u", val);
+#endif
 		VI->number = val;
 #ifdef HAVE_STRNCAT
 		strncat(VI->longname,  buf, 75);
