@@ -315,7 +315,8 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 					if (ABS(priv->width/2 - xev.xmotion.x)
 					    > priv->width / 4 ||
 					    ABS(priv->height/2 - xev.xmotion.y)
-					    > priv->height / 4) {
+					    > priv->height / 4)
+					{
 						center_pointer(priv);
 					}
 #undef ABS			
@@ -346,6 +347,13 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 
 		case EnterNotify:
 		case LeaveNotify:
+			/* active window get the input focus */
+			XSetInputFocus(priv->disp, priv->win,
+					RevertToParent, CurrentTime);
+			break;
+
+		case FocusIn:
+		case FocusOut:
 			break;
 
 		case Expose:
@@ -355,7 +363,8 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 						       xev.xexpose.x,
 						       xev.xexpose.y,
 						       xev.xexpose.width,
-						       xev.xexpose.height)) {
+						       xev.xexpose.height))
+				{
 					goto dont_queue_this_event;
 				}
 			}
@@ -371,13 +380,13 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 		case GraphicsExpose:
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Expose dest\n");
 			if (priv->exposefunc != NULL) {
-				if (!
-				    priv->exposefunc(priv->exposearg,
+				if (! priv->exposefunc(priv->exposearg,
 						     xev.xgraphicsexpose.x,
 						     xev.xgraphicsexpose.y,
 						     xev.xgraphicsexpose.width,
 						     xev.xgraphicsexpose.height
-						     )) {
+						     ))
+				{
 					goto dont_queue_this_event;
 				}
 			}
@@ -504,11 +513,11 @@ static void send_devinfo(gii_input *inp, int dev)
 }
 
 
-static int
-GIIsendevent(gii_input *inp, gii_event *ev)
+static int GIIsendevent(gii_input *inp, gii_event *ev)
 {
 	if ((ev->any.target & 0xffffff00) != inp->origin &&
-	    ev->any.target != GII_EV_TARGET_ALL) {
+	    ev->any.target != GII_EV_TARGET_ALL)
+	{
 		/* not for us */
 		return GGI_EEVNOTARGET;
 	}
@@ -534,14 +543,14 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 			}
 			return GGI_EEVNOTARGET;
 		}
-		
+
 	} else if (ev->cmd.code == GII_CMDCODE_XWINSETPARAM) {
 		xwin_priv  *priv = XWIN_PRIV(inp);
 		gii_xwin_cmddata_setparam *data	= (void *) ev->cmd.data;
 
 		priv->win = data->win;
 		priv->alwaysrel = data->ptralwaysrel;
-		
+
 		update_winparam(priv);
 
 		return 0;
@@ -571,11 +580,16 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if (xwinarg == NULL || xwinarg->disp == NULL) {
 		return GGI_EARGREQ;
 	}
-	
+
 	if ((priv = malloc(sizeof(xwin_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
-	
+
+
+	/* Attention: priv->win is NOT valid at this
+	 * point. It becomes valid once a mode has
+	 * been set up by libggi's X-target.
+	 */
 	priv->disp = xwinarg->disp;
 	priv->win  = xwinarg->win;
 	priv->compose_status = dummyxcs;
@@ -593,34 +607,32 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->resizefunc	= xwinarg->resizefunc;
 	priv->resizearg		= xwinarg->resizearg;
 	priv->lock		= xwinarg->gglock;
-	
+
 	if (!xwinarg->wait) {
 		update_winparam(priv);
 	} else {
 		priv->cursor = None;
 	}
-	
+
 	inp->priv = priv;
 
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_xwin_eventpoll;
 	inp->GIIclose = GII_xwin_close;
-	
-	if(0==(priv->origin[XWIN_DEV_KEY]=
-	       _giiRegisterDevice(inp,&key_devinfo,NULL))) {
-		
-		GII_xwin_close(inp);
-		return GGI_ENOMEM;
-		
-	}
-	
-	if(0==(priv->origin[XWIN_DEV_MOUSE]=
-	       _giiRegisterDevice(inp,&mouse_devinfo,NULL))) {
-		
+
+	if (0 == (priv->origin[XWIN_DEV_KEY] =
+		_giiRegisterDevice(inp,&key_devinfo,NULL)))
+	{
 		GII_xwin_close(inp);
 		return GGI_ENOMEM;
 	}
 
+	if (0 == (priv->origin[XWIN_DEV_MOUSE] =
+		_giiRegisterDevice(inp,&mouse_devinfo,NULL)))
+	{
+		GII_xwin_close(inp);
+		return GGI_ENOMEM;
+	}
 
 
 	inp->targetcan = emKey | emPointer | emExpose;
@@ -632,7 +644,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
 	key_devinfo.num_buttons = (maxkey - minkey) + 1;
-	
+
 	send_devinfo(inp, XWIN_DEV_KEY);
 	send_devinfo(inp, XWIN_DEV_MOUSE);
 
