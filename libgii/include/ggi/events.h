@@ -258,6 +258,22 @@ typedef struct gii_pbutton_event {
 
 } gii_pbutton_event;
 
+#define GII_PBUTTON_(x)		(x)	/* Generic button access */
+
+#define GII_PBUTTON_NONE	0	/* Dummy */
+
+#define GII_PBUTTON_LEFT	1	/* Left or primary button */
+#define GII_PBUTTON_PRIMARY	1
+#define GII_PBUTTON_FIRST	1
+
+#define GII_PBUTTON_RIGHT	2	/* Right/Secondary button */
+#define GII_PBUTTON_SECONDARY	2
+#define GII_PBUTTON_SECOND	2
+
+#define GII_PBUTTON_MIDDLE	3	/* Middle or tertiary  */
+#define GII_PBUTTON_TERTIARY	3
+#define GII_PBUTTON_THIRD	3
+
 /*	Valuator events report a change of up to 32 of the
 **	input device valuators. Only a range of 32 valuators beginning
 **	from first can be reported with one event.
