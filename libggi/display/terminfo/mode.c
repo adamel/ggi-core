@@ -225,7 +225,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 	if ( tm->virt.y < tm->visible.y ) tm->virt.y = tm->visible.y;
 	tm->frames = ( tm->virt.x / tm->visible.x ) * ( tm->virt.y / tm->visible.y );
 	if ( ( tm->graphtype != GT_TEXT16 ) && ( tm->graphtype != GT_TEXT32 ) ) {
-		tm->graphtype = GT_TEXT32;
+		tm->graphtype = GT_TEXT16;
 		status = GGI_DL_ERROR;
 	}
 	return status;

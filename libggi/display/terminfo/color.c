@@ -37,6 +37,7 @@ extern ggi_color *_GGIcolormap;
 #define THREE_THIRDS (GGI_COLOR_COMPONENT_TYPE)((1<<(GGI_COLOR_PRECISION+1))-1)
 #define TWO_THIRDS (GGI_COLOR_COMPONENT_TYPE)((1<<(GGI_COLOR_PRECISION+2))/3)
 #define ONE_THIRD (GGI_COLOR_COMPONENT_TYPE)((1<<(GGI_COLOR_PRECISION+1))/3) 
+
 static const ggi_color vga16_palette[16] = {
 	{ 0, 0, 0 },
 	{ 0, 0, TWO_THIRDS },
@@ -76,12 +77,10 @@ static inline chtype get_color_pair(ggi_visual *vis, int fg, int bg) {
 
 static inline chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
 {
-	int fg, bg;
-	struct TIhooks *tiinfo;
-	tiinfo = LIBGGI_PRIVATE(vis);
+	struct TIhooks *tiinfo = LIBGGI_PRIVATE(vis);
 
-	fg = (pixel >> 8)  & 0x0F;
-	bg = (pixel >> 12) & 0x0F;
+	int fg = (pixel >> 8)  & 0x0F;
+	int bg = (pixel >> 12) & 0x0F;
 
 	return map_char_to_chtype(vis, pixel & 0xFF)
 		| tiinfo->color16_table[fg+(bg<<4)];
@@ -90,6 +89,9 @@ static inline chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
 static inline chtype map_text32_to_ncurses(ggi_visual *vis, uint32 pixel)
 {
 	chtype attributes = A_NORMAL;
+
+	int fg = (pixel & ATTR_FGCOLOR) >> 8;
+	int bg = (pixel & ATTR_BGCOLOR);
 
 	attributes |= ( pixel & ATTR_HALF )      ? A_DIM : 0;
 	attributes |= ( pixel & ATTR_BRIGHT )    ? A_STANDOUT : 0;
@@ -100,10 +102,8 @@ static inline chtype map_text32_to_ncurses(ggi_visual *vis, uint32 pixel)
 	attributes |= ( pixel & ATTR_BLINK )     ? A_BLINK : 0;
 	attributes |= ( ( 1 << 23 ) & pixel )    ? A_ALTCHARSET : 0;
 
-	return ( ( pixel >> 24 ) & 0xFF) | attributes
-		| get_color_pair(vis, (ATTR_FGCOLOR & pixel)>>8,
-			ATTR_BGCOLOR & pixel);
-		
+	return map_char_to_chtype(vis, (pixel & ATTR_FONT) >> 24) | 
+		attributes | get_color_pair(vis, fg, bg);
 }
 
 static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
@@ -167,10 +167,10 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
                                   int height)
 {
-	unsigned char *fb_walk;
+	uint32 *fb_walk;
 	int splitline;
 	int x_limit, y_limit;
-	int fb_pad;
+	int fb_width;
 	int x, y;
 	chtype *linebuffer;
 	size_t buffer_size;
@@ -178,7 +178,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 	{
 		struct TIhooks *tiinfo;
 		ggi_mode *mode;
-		int fb_width, fb_height, vis_width, vis_height;
+		int fb_height, vis_width, vis_height;
 
 		fb_walk = LIBGGI_FB_LINEAR(vis);
 		fb_width = LIBGGI_FB_WIDTH(vis);
@@ -193,9 +193,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 		x_limit = ( width < vis_width ) ? width : vis_width;
 		y_limit = ( height < vis_height ) ? height : vis_height;
 
-		fb_walk += ( tiinfo->origin.x + tiinfo->origin.y * fb_width ) << 1;
-		fb_pad = ( fb_width - x_limit ) << 2;
-
+		fb_walk += tiinfo->origin.x + tiinfo->origin.y * fb_width;
 		splitline = tiinfo->splitline;
 
 		buffer_size = sizeof(chtype) * width;
@@ -207,13 +205,15 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 		if ( y == splitline ) {
 			fb_walk = LIBGGI_FB_LINEAR(vis);
 		}
-		for ( x = 0 ; x < x_limit ; x++, fb_walk += 4 ) {
-			linebuffer[x] = map_text32_to_ncurses(vis, *((uint32 *)fb_walk));
+		for ( x = 0 ; x < x_limit ; x++ ) {
+			linebuffer[x] = map_text32_to_ncurses(vis,
+					fb_walk[x]);
 		}
-		fb_walk += fb_pad;
+		fb_walk += fb_width;
 		mvwaddchnstr(win, y, 0, linebuffer, width);
 	}
-	if ( y < width ) {
+
+	if ( y < height ) {
 		memset(linebuffer, 0, buffer_size);
 		for ( ; y < height ; y++ ) {
 			mvwaddchnstr(win, y, 0, linebuffer, width);
