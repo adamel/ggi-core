@@ -65,6 +65,8 @@ struct TIhooks {
 	ggi_coord physz;
 };
 
+#define TERMINFO_PRIV(vis)	((struct TIhooks *)LIBGGI_PRIVATE(vis))
+
 /* Prototypes
  */
 
