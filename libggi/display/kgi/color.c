@@ -53,7 +53,7 @@ GGI_kgi_setPalette(ggi_visual *vis, size_t start, size_t len, const ggi_color *c
 	}
 
 	if ((start < 0) || (len < 0) || (start+len > nocols)) {
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	memcpy(LIBGGI_PAL(vis)->clut.data, colormap, len*sizeof(ggi_color));

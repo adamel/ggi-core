@@ -79,7 +79,7 @@ int GGI_tele_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 	  || (y >= LIBGGI_VIRTY(vis)))
 	{
 	    	/* illegal coordinates */
-		return -1;
+		return GGI_ENOSPACE;
 	}	/* if */
 
 
@@ -201,7 +201,7 @@ int GGI_tele_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 	    (w <= 0) || (h <= 0)) {
 
 	    	/* invalid request */
-		return -1;
+		return GGI_ENOSPACE;
 	}	/* if */
 
 	xstep = w;
