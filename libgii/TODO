@@ -17,7 +17,8 @@ Due : ???
 * Document using filters in the docbook (May need double check)
 - Write a device driver/filter developers guide.
 - Check that all drivers are giving a device name, not just name of driver.
-
+- BUGFIX: Make devinfo related structures exist per-input
+- Enumerate all devices in input-linux-evdev
 
 ------------------------------------------
 Next release
@@ -42,7 +43,8 @@ Due : ???
   keyboard/mouse/joystick.
 - Port a lot of programs to use LibGII as their event loop.  This is
   the best sort of demo.  GPM, X, Wine are obvious targets.
-
+- Allow an input/filter to destroy/remove itself in response to an 
+  event, leaving the rest of the inputs in a joined input intact.
 
 ------------------------------------------
 Long-term plan
