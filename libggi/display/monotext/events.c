@@ -2,7 +2,7 @@
  *	events.c  - part of the MonoText target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -23,34 +23,61 @@
  */
 
 #include "ggi-dl.h"
-#include "debug.h"
 
 #include "monotext.h"
 
 
+#define SHIFT_MODS  ((1 << GGI_KM_SHIFT) | (1 << GGI_KM_SHIFTL) | (1 << GGI_KM_SHIFTR))
+#define CTRL_MODS  ((1 << GGI_KM_CTRL) | (1 << GGI_KM_CTRLL) | (1 << GGI_KM_CTRLR))
+#define ALT_MODS   ((1 << GGI_KM_ALT) | (1 << GGI_KM_ALTGR))
+
+
+static void cycle_accuracy(ggi_visual *vis)
+{
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+
+	/* ... */
+}
+
 ggi_event_mask GGIeventpoll(ggi_visual *vis, ggi_event_mask mask,
 			    struct timeval *tv)
 {
-	MonotextHook *th = LIBGGI_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	
-	return ggiEventPoll(th->parent, mask, tv);
+	return ggiEventPoll(mt->parent, mask, tv);
 }
 
 int GGIeventread(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 {
-	MonotextHook *th = LIBGGI_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
-	int err;
+	int num;
 
 	for (;;) {
-		err = ggiEventRead(th->parent, ev, mask);
+		num = ggiEventRead(mt->parent, ev, mask);
 		
-		if (err < 0) {
-			return err;
+		if (num < 0) {
+			return num;
 		}
 
-		/* handle any hotkeys here ... */
+		/* handle hot-keys */
 		
-		return err;
+		if ((ev->any.type != evKeyPress) ||
+		    ((ev->key.effect & CTRL_MODS) == 0) ||
+		    ((ev->key.effect & ALT_MODS) == 0)) {
+
+			return num;
+		}
+		
+		switch (ev->key.label) {
+			
+			case 'a':
+				cycle_accuracy(vis);
+				break;
+			
+			default:
+				/* unknown hot-key */
+				return num;
+		}
 	}
 }

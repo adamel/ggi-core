@@ -2,7 +2,7 @@
  *	visual.c  - part of the MonoText target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -35,64 +35,59 @@
 #include "../common/parsing.inc"
 
 
-static void syncer_process(ggi_visual *vis)
+#define TERMINATOR(c)  (((c) == 0) || isspace(c) || ((c) == ':'))
+	
+#define SKIP_ARG  \
+	do { while (isspace(*args)) args++; if (*args == ':') args++;  \
+	} while (0)
+	
+static char *parse_arguments(MonotextHook *mt, char *args)
 {
-	/* The child sends a SYNCSIGNAL signal to tell the
-	 * parent to do a flush.
-	 */
-	 
-	pid_t ppid = getppid();
-
-	DPRINT("display-monotext: Sync process started.\n");
-
-	signal(SYNCSIGNAL, SIG_IGN);
-
 	for (;;) {
-		struct timeval tv;
+		while (isspace(*args)) args++;
 
-		tv.tv_sec  = 0;
-		tv.tv_usec = 1000000 / SYNCFPS;
-
-		while (select(0, NULL, NULL, NULL, &tv) == EINTR) {
+		if (args[0] != '-') {
+			break;
 		}
-
-		if (kill(ppid, SYNCSIGNAL) != 0) {
-			_exit(0);
-		}
-	}
-}
-
-static int parse_mode(MonotextHook *mt, char *mode)
-{
-	if (*mode == 0) {
-		return 0;
-	}
-
-	if (isdigit(mode[0]) && (mode[1] == 'x') && isdigit(mode[2])) {
-
-		mt->accuracy.x = mode[0] - '0';
-		mt->accuracy.y = mode[2] - '0';
-
-		if ((mt->accuracy.x == 0) || (mt->accuracy.y == 0)) {
-			
-			fprintf(stderr, "display-monotext: Illegal "
-				"accuracy value '%s'.\n", mode);
-			return -1;
-		}
-
-		return 0;
-	}
 		
-	fprintf(stderr, "display-monotext: Bad mode string '%s'.\n", 
-		mode);
+		if ((strncmp(args, "-a", 2) == 0) && isdigit(args[2]) &&
+		    TERMINATOR(args[3])) {
+		    
+			switch (args[2]) {
 
-	return -1;
+				case '1': mt->accuracy.x = 1;
+				          mt->accuracy.y = 1; break;
+			
+				case '2': mt->accuracy.x = 1;
+				          mt->accuracy.y = 2; break;
+			
+				case '3': mt->accuracy.x = 2;
+				          mt->accuracy.y = 2; break;
+			
+				case '4': mt->accuracy.x = 2;
+				          mt->accuracy.y = 4; break;
+			
+				case '5': mt->accuracy.x = 4;
+				          mt->accuracy.y = 4; break;
+
+				default:
+					fprintf(stderr, "display-monotext: "
+						"Unknown accuracy '%c'.\n",
+						args[2]);
+					return NULL;
+			}
+
+			args += 3; SKIP_ARG;
+			continue;
+		}
+	
+		fprintf(stderr, "display-trueemu: Unknown argument -%c "
+			"or syntax error.\n", args[1]);
+	}
+
+	return args;
 }
 
-
-/*
- * We are guaranteed to have been checked already...
- */
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
@@ -100,7 +95,6 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	char buf[256];
 	char target[1024];
-	char *s;
 
 
 	DPRINT("display-monotext: GGIdlinit start.\n");
@@ -120,35 +114,17 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	mt->parent_gt = GT_TEXT16;
 	mt->flags = 0;
-	mt->sync_process = 0;
-	mt->accuracy.x = mt->accuracy.y = 1;
+	mt->accuracy.x = 2; mt->accuracy.y = 4;
 	mt->squish.x = mt->squish.y = 1;
 	
 
-	/* handle mode string (e.g. '2x2') */
+	/* handle arguments */
 
-	s = buf;
+	args = parse_arguments(mt, args);
 
-	while (*args && (*args != ':')) {
-		*s++ = *args++;
-	}
-	
-	*s = 0;
-
-	if (*args == ':') {
-		args++;
-	}
-	
-	if ((buf[0] == 0) || (strcmp(buf, "*") == 0)) {
-
-		/* no mode string specified */
-
-	} else {
-		if (parse_mode(mt, buf) < 0) {
-			/* error occurred */
-			free(mt);
-			return -1;
-		}
+	if (args == NULL) {
+		free(mt);
+		return GGI_DL_ERROR;
 	}
 
 
@@ -159,47 +135,26 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
 		/* error occurred */
 		free(mt);
-		return -1;
+		return GGI_DL_ERROR;
 	}
 
 	if (*target == 0) {
 		fprintf(stderr, "display-monotext: missing target.\n");
 		free(mt);
-		return -1;
+		return GGI_DL_ERROR;
 	}
-DPRINT("ggiOpen('%s')\n", target);
+
 	mt->parent = ggiOpen(target, NULL);
 
 	if (mt->parent == NULL) {
 		fprintf(stderr, "display-monotext: Failed to open "
 			"target: %s\n", target);
 		free(mt);
-		return -1;
+		return GGI_DL_ERROR;
 	}
 	
 	ggiSetFlags(mt->parent, GGIFLAG_ASYNC);
 
-
-	/* start syncer process */
-
-	signal(SIGPROF, SIG_IGN);
-
-	mt->sync_process = fork();
-
-	if (mt->sync_process < 0) {
-		fprintf(stderr, "display-monotext: Fork of sync process "
-			"failed.\n");
-		ggiClose(mt->parent);
-		free(mt);
-		return -1;
-	}
-DPRINT("fork() == %d\n", mt->sync_process);
-
-	if (mt->sync_process == 0) {
-		/* we are the child */
-		syncer_process(vis);
-	}
-	
 
 	/* override stuff */
 	
@@ -232,8 +187,6 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-monotext: GGIdlcleanup start.\n");
 
-	signal(SIGPROF, SIG_IGN);
-
 	if (LIBGGI_FB_LINEAR(vis) != NULL) {
 		
 		monotextClose(vis);
@@ -246,12 +199,6 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (mt->parent != NULL) {
 		ggiClose(mt->parent);
 		mt->parent = NULL;
-	}
-
-	if (mt->sync_process > 0) {
-		kill(mt->sync_process, SIGKILL);
-		waitpid(mt->sync_process, NULL, WNOHANG);
-		mt->sync_process = 0;
 	}
 
 	free(mt);

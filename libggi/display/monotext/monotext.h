@@ -2,7 +2,7 @@
  *	MonoText - 8 bit emulation on text modes
  * ------------------------------------------------------------------------
  *
- * 	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ * 	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -54,17 +54,16 @@
 #endif
 
 
-/* Info for SYNC helper process */
+#define UPDATE_MOD(mh, xx, yy, w, h)  \
+	if ((xx) < mh->dirty_tl.x) mh->dirty_tl.x = (xx);  \
+	if ((yy) < mh->dirty_tl.y) mh->dirty_tl.y = (yy);  \
+	if ((xx)+(w) > mh->dirty_br.x) mh->dirty_br.x = (xx)+(w);  \
+	if ((yy)+(h) > mh->dirty_br.y) mh->dirty_br.y = (yy)+(h);
 
-#define SYNCFPS		10	/* must be >= 2 */
-#define SYNCSIGNAL	SIGPROF
-
-
-#define UPDATE_MOD(mh, xx, yy, ww, hh)  \
-	if ((xx) < mh->modified_tl.x) mh->modified_tl.x = (xx);  \
-	if ((yy) < mh->modified_tl.y) mh->modified_tl.y = (yy);  \
-	if ((xx)+(ww) > mh->modified_br.x) mh->modified_br.x = (xx)+(ww);  \
-	if ((yy)+(hh) > mh->modified_br.y) mh->modified_br.y = (yy)+(hh);
+#define UPDATE_SYNC  \
+	do { if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))  \
+		ggiFlush(vis);  \
+	} while (0)
 
 
 /**************************************************** 
@@ -79,9 +78,7 @@ typedef struct monotext_hook
 	ggi_visual_t parent;
 
 	int flags;
-
 	int parent_gt;
-	int child_gt;
 
 	ggi_coord size;
 	ggi_coord accuracy;
@@ -102,18 +99,14 @@ typedef struct monotext_hook
 
 	struct ggi_visual_op2d *mem_op2d;
 
-	ggi_coord modified_tl;
-	ggi_coord modified_br;
+	ggi_coord dirty_tl;
+	ggi_coord dirty_br;
 	
 	/* blitter function */
 
 	void (* do_blit) (struct monotext_hook *mt, void *dest, 
 			  void *src, int w);
 
-	/* Child process when in GGIFLAG_SYNC mode */
-
-	pid_t sync_process;
-	
 } MonotextHook;
 
 

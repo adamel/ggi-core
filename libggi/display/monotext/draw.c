@@ -2,7 +2,7 @@
  *	draw.c  - part of the MonoText target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -23,39 +23,63 @@
  */
 
 #include "ggi-dl.h"
-#include "debug.h"
-#include "structs.h"
 
 #include "monotext.h"
-
-#undef putc
 
 
 /* The following operations update the 'dirty region', which is used to
  * limit the area blit to the parent at ggiFlush() time.
  */
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int _GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
 	
 	UPDATE_MOD(mt, x, y, 1, 1);
 	
-	return mt->mem_op2d->drawpixel(vis, x, y);
+	if ((err = mt->mem_op2d->_drawpixel(vis, x, y)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIdrawpixel(ggi_visual *vis, int x, int y)
+{
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(mt, x, y, 1, 1);
+	
+	if ((err = mt->mem_op2d->drawpixel(vis, x, y)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
 }
 
 int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
 	
 	UPDATE_MOD(mt, x, y, 1, 1);
 	
-	return mt->mem_op2d->putpixel(vis, x, y, col);
+	if ((err = mt->mem_op2d->putpixel(vis, x, y, col)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
 }
 
 int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
 
 	int sx = MIN(x1, x2);
 	int sy = MIN(y1, y2);
@@ -65,32 +89,30 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 
 	UPDATE_MOD(mt, sx, sy, ex-sx, ey-sy);
 
-	return mt->mem_op2d->drawline(vis, x1, y1, x2, y2);
+	if ((err = mt->mem_op2d->drawline(vis, x1, y1, x2, y2)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
 }
 
-int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int _GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
 	
-	UPDATE_MOD(mt, x, y, 1, h);
-	
-	return mt->mem_op2d->drawvline(vis, x, y, h);
+	err = mt->mem_op2d->_drawhline(vis, x, y, w);
+
+	if (! err) {
+		monotextUpdate(vis, x, y, w, 1);
+	}
+	return err;
+
+	UPDATE_SYNC;
+	return 0;
 }
 
-int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
-{
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
-	
-	UPDATE_MOD(mt, x, y, 1, h);
-	
-	return mt->mem_op2d->putvline(vis, x, y, h, buffer);
-}
-
-
-/* The following operations DON'T update the 'dirty region', instead
- * they simply perform the blit to the parent.
- */
- 
 int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
@@ -102,6 +124,9 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 		monotextUpdate(vis, x, y, w, 1);
 	}
 	return err;
+
+	UPDATE_SYNC;
+	return 0;
 }
 
 int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
@@ -115,19 +140,75 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 		monotextUpdate(vis, x, y, w, 1);
 	}
 	return err;
+
+	UPDATE_SYNC;
+	return 0;
 }
 
+int _GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+{
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(mt, x, y, 1, h);
+	
+	if ((err = mt->mem_op2d->_drawvline(vis, x, y, h)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+{
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(mt, x, y, 1, h);
+	
+	if ((err = mt->mem_op2d->drawvline(vis, x, y, h)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(mt, x, y, 1, h);
+	
+	if ((err = mt->mem_op2d->putvline(vis, x, y, h, buffer)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+/* The following operations DON'T update the 'dirty region', instead
+ * they simply perform the blit to the parent.  Note: it is assumed that
+ * the affected area is relatively large. 
+ */
+ 
 int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->putbox(vis, x, y, w, h, buffer);
-
-	if (! err) {
-		monotextUpdate(vis, x, y, w, h);
+	if ((err = mt->mem_op2d->putbox(vis, x, y, w, h, buffer)) < 0) {
+		return err;
 	}
-	return err;
+
+	return monotextUpdate(vis, x, y, w, h);
 }
 
 int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
@@ -135,25 +216,23 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->drawbox(vis, x, y, w, h);
-
-	if (! err) {
-		monotextUpdate(vis, x, y, w, h);
+	if ((err = mt->mem_op2d->drawbox(vis, x, y, w, h)) < 0) {
+		return err;
 	}
-	return err;
+
+	return monotextUpdate(vis, x, y, w, h);
 }
 
-int GGIfillscreen(ggi_visual *vis)
+int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->fillscreen(vis);
-
-	if (! err) {
-		monotextUpdate(vis, 0, 0, mt->size.x, mt->size.y);
+	if ((err = mt->mem_op2d->copybox(vis, x, y, w, h, nx, ny)) < 0) {
+		return err;
 	}
-	return err;
+
+	return monotextUpdate(vis, nx, ny, w, h);
 }
 
 int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
@@ -162,40 +241,37 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->crossblit(src, sx, sy, w, h, vis, dx, dy);
-
-	if (! err) {
-		monotextUpdate(vis, dx, dy, w, h);
+	if ((err = mt->mem_op2d->crossblit(src, sx, sy, w, h, 
+					   vis, dx, dy)) < 0) {
+		return err;
 	}
-	return err;
+
+	return monotextUpdate(vis, dx, dy, w, h);
 }
 
-
-/* The following routine is treated specially.  We assume that copybox
- * on the parent will be faster than performing the conversion blit
- * (especially when the parent uses acceleration).
- */
-
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGIfillscreen(ggi_visual *vis)
 {
-	MonotextHook *th = LIBGGI_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-//!!!!	err = ggiCopyBox(th->parent, x, y, w, h, nx, ny);
-
-	if (! err) {
-		return th->mem_op2d->copybox(vis, x, y, w, h, nx, ny);
+	if ((err = mt->mem_op2d->fillscreen(vis)) < 0) {
+		return err;
 	}
-	return err;
+
+	return monotextUpdate(vis, 0, 0,
+		LIBGGI_MODE(vis)->virt.x, LIBGGI_MODE(vis)->virt.y);
 }
+
+
+/* ---------------------------------------------------------------------- */
 
 
 /* The following functions are just pass-throughs to the parent visual.
-*/
+ */
 
 int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
-	MonotextHook *th = LIBGGI_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
-	return ggiSetOrigin(th->parent, x, y);
+	return ggiSetOrigin(mt->parent, x, y);
 }

@@ -2,7 +2,7 @@
  *	text.c  :  Part of the MonoText target of GGI
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -31,23 +31,21 @@
 #undef putc
 
 
-/* FIXME: this seems broken. we are emulating graphics, but parent
- * is text.
- */
-
-int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
-{
-	MonotextHook *fh = LIBGGI_PRIVATE(vis);
-
-	return ggiGetCharSize(fh->parent, width, height);
-}
-
 int GGIputc(ggi_visual *vis, int x, int y, char c)
 {
-	MonotextHook *fh = LIBGGI_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
-	ggiSetGCForeground(fh->parent, LIBGGI_GC_FGCOLOR(vis) & 7);
-	ggiSetGCBackground(fh->parent, LIBGGI_GC_BGCOLOR(vis) & 7);
+	int char_w, char_h;
+	int err;
+	
+	ggiGetCharSize(vis, &char_w, &char_h);
 
-	return ggiPutc(fh->parent, x, y, c);
+	UPDATE_MOD(mt, x, y, char_w, char_h);
+	
+	if ((err = mt->mem_op2d->putc(vis, x, y, c)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
 }

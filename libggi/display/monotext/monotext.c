@@ -2,7 +2,7 @@
  *	MonoText - 8 bit emulation on text modes
  * ------------------------------------------------------------------------
  *
- * 	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ * 	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -44,7 +44,11 @@
  ***
  **************************************************/
 
-#define INLINE    /* FIXME !!! */
+#ifdef __GNUC__
+#define INLINE __inline__
+#else
+#define INLINE
+#endif
 
 
 /**************************************************
@@ -409,6 +413,10 @@ int monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 			    dest_buf);
 	}
 
+	if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+		ggiFlush(mt->parent);
+	}
+	
 	return 0;
 }
 
@@ -416,53 +424,26 @@ int monotextFlush(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
-	int sx = MAX(mt->modified_tl.x, vis->gc->cliptl.x);
-	int sy = MAX(mt->modified_tl.y, vis->gc->cliptl.y);
+	int sx = MAX(mt->dirty_tl.x, vis->gc->cliptl.x);
+	int sy = MAX(mt->dirty_tl.y, vis->gc->cliptl.y);
 
-	int ex = MIN(mt->modified_br.x, vis->gc->clipbr.x);
-	int ey = MIN(mt->modified_br.y, vis->gc->clipbr.y);
-
-	int err = 0;
+	int ex = MIN(mt->dirty_br.x, vis->gc->clipbr.x);
+	int ey = MIN(mt->dirty_br.y, vis->gc->clipbr.y);
 
 
-	/* clear 'dirty region' */
+	/* clear the 'dirty region' */
 
-	mt->modified_tl.x = mt->size.x;
-	mt->modified_tl.y = mt->size.y;
-	mt->modified_br.x = 0;
-	mt->modified_br.y = 0;
+	mt->dirty_tl.x = mt->size.x;
+	mt->dirty_tl.y = mt->size.y;
+	mt->dirty_br.x = 0;
+	mt->dirty_br.y = 0;
 
-	
+
 	if ((sx < ex) && (sy < ey)) {
-		err = monotextUpdate(vis, sx, sy, ex-sx, ey-sy);
+		return monotextUpdate(vis, sx, sy, ex-sx, ey-sy);
 	}
 
-	ggiFlush(mt->parent);
-
-	return err;
-}
-
-
-static ggi_visual *_sync_vis = NULL;
-
-static void do_flush_SYNC(int unused)
-{
-	signal(SYNCSIGNAL, SIG_IGN);
-
-	if (_sync_vis != NULL) {
-		monotextFlush(_sync_vis);
-	}
-
-	signal(SYNCSIGNAL, do_flush_SYNC);
-
-#ifdef NO_GAME_OF_PING_PONG
-	if (_sync_vis != NULL) {
-
-		MonotextHook *mt = LIBGGI_PRIVATE(_sync_vis);
-
-		kill(mt->sync_process, SYNCSIGNAL);
-	}
-#endif
+	return 0;
 }
 
 int monotextOpen(ggi_visual *vis)
@@ -471,8 +452,6 @@ int monotextOpen(ggi_visual *vis)
 
 	ggi_coord child_size;
 
-
-	mt->child_gt = LIBGGI_MODE(vis)->graphtype;
 	mt->size     = LIBGGI_MODE(vis)->visible;
 
 	DPRINT("display-monotext: Open (size=%dx%d accuracy=%dx%d "
@@ -523,12 +502,10 @@ int monotextOpen(ggi_visual *vis)
 		mt->do_blit = &blitter_4x4;
 
 	} else {
-		fprintf(stderr, "display-monotext: ACCURACY %dx%d not "
-			"supported.\n", mt->accuracy.x, mt->accuracy.y);
-		
-		/* !!! free stuff */
-		
-		return -1;
+		ggiPanic("display-monotext: INTERNAL ERROR: "
+			"ACCURACY %dx%d not supported.\n", 
+			mt->accuracy.x, mt->accuracy.y);
+		exit(1);
 	}
 
 	
@@ -540,21 +517,13 @@ int monotextOpen(ggi_visual *vis)
 
 	 memset(greyblock_to_ascii, 255, sizeof(greyblock_to_ascii));
 
+
 	/* clear the 'dirty region' */
 
-	mt->modified_tl.x = mt->size.x;
-	mt->modified_tl.y = mt->size.y;
-	mt->modified_br.x = 0;
-	mt->modified_br.y = 0;
-
-	
-	/* Start making use of the syncer process, by setting the
-	 * SYNCSIGNAL handler to a routine which flushes any changes in
-	 * the framebuffer to the parent.
-	 */
-
-	_sync_vis = vis;
-	signal(SYNCSIGNAL, do_flush_SYNC);
+	mt->dirty_tl.x = mt->size.x;
+	mt->dirty_tl.y = mt->size.y;
+	mt->dirty_br.x = 0;
+	mt->dirty_br.y = 0;
 
 	return 0;
 }
@@ -562,9 +531,6 @@ int monotextOpen(ggi_visual *vis)
 int monotextClose(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
-
-	signal(SYNCSIGNAL, SIG_IGN);
-	_sync_vis = NULL;
 
 	if (mt->colormap != NULL) {
 		free(mt->colormap);

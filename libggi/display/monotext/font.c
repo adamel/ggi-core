@@ -2,7 +2,7 @@
  *	font.c  - part of the MonoText target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -20,11 +20,10 @@
  *	675 Mass Ave, Cambridge, MA 02139, USA.
  *
  * ------------------------------------------------------------------------
- *
- *	Note: this font has been slightly mangled in order to get better
- *	      mappings to the ASCII characters.
- *
- * ------------------------------------------------------------------------
+ */
+ 
+/* Note: this font has been mangled slightly in order to get better
+ * mappings to the ASCII characters.
  */
 
 unsigned char font_data[127*8] = 

@@ -2,7 +2,7 @@
  *	mode.c  - part of the MonoText target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -140,14 +140,15 @@ static int do_setmode(ggi_visual *vis)
 
 	*mt->mem_op2d = *vis->op2d;
 
+	vis->op2d->_drawpixel=_GGIdrawpixel;
+	vis->op2d->_drawhline=_GGIdrawhline;
+	vis->op2d->_drawvline=_GGIdrawvline;
 	vis->op2d->drawpixel=GGIdrawpixel;
-	vis->op2d->drawline=GGIdrawline;
 	vis->op2d->drawhline=GGIdrawhline;
 	vis->op2d->drawvline=GGIdrawvline;
+	vis->op2d->drawline=GGIdrawline;
 
 	vis->op2d->putc=GGIputc;
-	vis->op2d->getcharsize=GGIgetcharsize;
-
 	vis->op2d->putpixel=GGIputpixel;
 	vis->op2d->puthline=GGIputhline;
 	vis->op2d->putvline=GGIputvline;
@@ -360,5 +361,12 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGIflush(ggi_visual *vis)
 {
-	return monotextFlush(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
+	int err;
+
+	if ((err = monotextFlush(vis)) < 0) {
+		return err;
+	}
+
+	return ggiFlush(mt->parent);
 }

@@ -2,7 +2,7 @@
 MonoText README
 ===============
 
-Last updated 8th June 1998.
+Last updated 25th July 1998.
 
 
 Introduction
@@ -14,39 +14,30 @@ essentially the same thing (but has been written from scratch).
 
 Here's how it works:
 
-    1)	First you specify in the ggiOpen() call (or the LIBGGI_DISPLAY
-        environment variable) two things: 1) an accuracy value, and 2)
-	the parent display target.  The accuracy value determines the
-	grid used to match the screen data with the characters.  1x1 is
-	least accurate (1 pixel -> 1 character), whereas 4x4 is most
-	accurate (16 pixels -> 1 character).  Only certain accuracies
-	are supported, currently: 1x1, 1x2, 2x2, 2x4, and 4x4.
+    1)  First specify the target as "monotext", for example:
 
-	For example:
+        export LIBGGI_DISPLAY=monotext
 
-		export LIBGGI_DISPLAY=monotext:1x1:(fbdev)
+	You can also specify the parent target, as in :
 
-    2)	Next, run a program that uses GT_8BIT mode.  Other graphtypes
+	export LIBGGI_DISPLAY=monotext:terminfo
+	
+    2)  There is an optional argument "-a" which specifies the Accuracy
+        of the mapping from graphics -> text characters.  There are
+	currently five values, "1" .. "5".  For example:
+
+	export LIBGGI_DISPLAY=monotext:-a4:terminfo
+
+    3)	Next, run a program that uses GT_8BIT mode.  Other graphtypes
 	are currently not supported (but planned).  The width and height
 	must be a multible of the parent size (e.g. 80x25) and the
-	accuracy (e.g. 2x4).  So in that example, the size must be a
-	multible of 160x100.
+	accuracy size (e.g. accuracy "4" is 2x4).  So in that example,
+	the size must be a multible of 160x100.
 
-    3)	It is planned to be able to change the accuracy level
-        "on-the-fly" with a single hotkey: CTRL+ALT+a.  Higher
-	accuracies are only available when the emulated fb size is big
-	enough.  EG. running something at 80x50 means only 1x1 and 1x2
-	accuracies are available (assuming parent is 80x25).
+    4)	It is planned to be able to change the accuracy level
+        "on-the-fly" with a hotkey: CTRL+ALT+a.
 
-Notes
------
-
-    o	SYNC mode is currently always ON, which is probably not optimal
-        for some applications/targets.  This will be fixed soon.
-
-    o   ggiPutc() and ggiPuts() currently don't work properly.
-    
 
 Have fun,
 
-    Andrew Apted.   andrew@ggi-project.org
+	Andrew Apted   <andrew.apted@ggi-project.org>

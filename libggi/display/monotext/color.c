@@ -2,7 +2,7 @@
  *	color.c  :  Part of the MonoText target of GGI
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -54,6 +54,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 			mt->rgb_to_grey[(r << 10) | (g << 5) | b];
 	}
 	
+	UPDATE_SYNC;
 	return 0;
 }
 
@@ -75,7 +76,7 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 }
 
 /* Do closest-match-mapping.
- * This little fishie uses the actual distance.
+ * Note we use the sum of the squares for distance checking.
  */
 
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
