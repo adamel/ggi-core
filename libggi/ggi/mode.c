@@ -108,12 +108,12 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		ggiFPrintMode(stderr, &oldmode);
 		fprintf(stderr, "\n");
 	} else {
+		int i;
 		ggi_color col;
-		DPRINT_CORE("ggiSetMode: setframes\n");
+
+		DPRINT_CORE("ggiSetMode: set to frame 0, origin = {0,0}\n");
 		ggiSetDisplayFrame(vis, 0);
 		ggiSetReadFrame(vis, 0);
-		ggiSetWriteFrame(vis, 0);
-		DPRINT_CORE("ggiSetMode: setorigin\n");
 		ggiSetOrigin(vis,0,0);
 		DPRINT_CORE("ggiSetMode: set GC\n");
 		/* Set clipping rectangle to the full (virtual) screen */
@@ -126,9 +126,13 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		col.b = 0;
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiSetGCBackground(vis, ggiMapColor(vis, &col));
-		/* Fill the screen (using foreground color) */
-		DPRINT_CORE("ggiSetMode: fillscreen\n");
-		ggiFillscreen(vis);
+		/* Clear frames to black */
+		for (i = 0; i < tm->frames; i++) {
+			DPRINT_CORE("ggiSetMode: fillscreen %d\n", i);
+			ggiSetWriteFrame(vis, i);
+			ggiFillscreen(vis);
+		}
+		ggiSetWriteFrame(vis, 0);
 	}
 
 	DPRINT_CORE("ggiSetMode: done!\n");
