@@ -1,3 +1,8 @@
+1999-03-08 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/fbdev...:
+	Checked in directory structure for fbdev acceleration.
+
 1999-03-06 Marcus Sundberg [marcus@ggi-project.org]
 
 	* doc/target.txt:
