@@ -46,7 +46,7 @@ static int placement = 0;
 
 #define MAX_NR_DEV	128
 #define MAX_NR_VAL	128
-#define MAX_DRAW_VAL	 24
+#define MAX_DRAW_VAL	 12
 #define MAX_NR_BUT	512
 
 typedef struct mydev_info
