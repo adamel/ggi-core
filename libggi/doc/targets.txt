@@ -170,16 +170,16 @@ Description
 +++++++++++
 
 Emulates a linear framebuffer in main memory. This memory area can be
-a shared memory segement, an area specified by the application, or be
+a shared memory segemnt, an area specified by the application, or be
 malloc()ed by the memory-target itself.
 
 Arguments
 +++++++++
 
-[shmid:<sid>|keyfile:<size>:<id>:<fname>|pointer]
+[-input:][shmid:<sid>|keyfile:<size>:<id>:<fname>|pointer]
 	* shmid		- use existing shmid <sid>
 	* keyfile	- create a new shm segment with id ftok(<fname>, <id>)
-		of size <size>
+		of size <size> (preferred method !)
 	* pointer	- use the memory pointed to by argptr.
 
 IMPORTANT NOTE: If you specify a memory area to use - be sure it's big enough
@@ -197,6 +197,13 @@ Always.
 
 Other features
 ++++++++++++++
+
+If the "-input" option is set, an input buffer of INPBUFSIZE as #define'd
+in ggi/display/memory.h (default is 8192 bytes) is allocated at the start
+of the requested memory area. This is useful, when running on shared memory,
+because it enables you to use SendEvent to give input to other processes
+sharing that segment. This is demonstrated in shmdemo and can be used for
+things like GGI-multiplexers.
 
 Unaccelerated.
 
@@ -269,8 +276,8 @@ multi-target
 Description
 +++++++++++
 
-Duplicates all drawing operations on multible `child' targets, producing
-multible indentical visuals.
+Duplicates all drawing operations on multiple `child' targets, producing
+multiple indentical visuals.
 
 Arguments
 +++++++++
@@ -612,4 +619,43 @@ Examples
 GGI_DISPLAY=file:/tmp/file1.raw
 GGI_DISPLAY=multi:(file:/tmp/file2.ppm):(X)
 GGI_DISPLAY=file:/dev/fb1
+
+==========
+sub-target
+==========
+
+Description
++++++++++++
+
+Creates a `child' visual within a "parent". This can be thought of as a
+window and the sub target is intended for simple windowing systems.
+
+Arguments
++++++++++
+
+None. The Argptr must contain the parent visual.
+
+Hotkeys
++++++++
+
+None.
+
+DirectBuffer support
+++++++++++++++++++++
+
+Never. Maybe we add that some day ... but it's a bit dangerous ...
+
+Other features
+++++++++++++++
+
+Accelerated to the point of the parent. Calls are mapped through with
+modified clipping and coordinates.
+
+The sub target behaves a bit special with respect to the setmode call.
+It uses the "visible" size for the top left corner position of the window
+within the visual, and the "virtual" size for window width and height.
+Note, that moving/resizing the window does _not_ cause any drawing action.
+You have to perform those yourself. All it does for you is providing a
+virtual visual within an existing one, which is convenient to allow for
+window system canvases to be about any GGI program.
 
