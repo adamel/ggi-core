@@ -70,7 +70,7 @@ AC_ARG_ENABLE(ggi-confdir,
 ggi_confdir="$enable_ggi_confdir")
 
 AC_ARG_ENABLE(threads,
-[  --disable-threads       don't use threads for locking, even if available],
+[  --disable-threads       don't use pthreads for locking, even if available],
 use_threads=$enableval)
 
 dnl TARGETS:
@@ -165,24 +165,35 @@ AC_CHECK_FUNCS(gettimeofday select strdup strerror)
 
 if test "x$use_threads" != "xno"; then
   AC_MSG_CHECKING(for pthread library)
-  TMP_SAVE_CFLAGS=$CFLAGS
   TMP_SAVE_LIBS=$LIBS
   # Workaround for bug in Digital Unix headers
-  CFLAGS="$CFLAGS -D__C_ASM_H"
   LIBS="$LIBS -lpthread"
   AC_TRY_LINK([
 #include "confdefs.h"
+#define __C_ASM_H /* fix for retarded Digital Unix headers */
 #include <pthread.h>],[
 void foo(void)
 {
 pthread_exit (0);
-}],
-use_threads="pthread"
-AC_MSG_RESULT(yes),
-use_threads="no"
-AC_MSG_RESULT(no))
-  CFLAGS=$TMP_SAVE_CFLAGS
+}
+],
+    use_threads="pthread"
+    AC_MSG_RESULT(yes),
+    use_threads="no"
+    AC_MSG_RESULT(no))
   LIBS=$TMP_SAVE_LIBS
+fi
+if test "x$use_threads" != "xno"; then
+  AC_MSG_CHECKING(if we should use pthreads by default)
+  AC_TRY_CPP([
+#include <features.h>
+if !defined(__linux__) || __GNU_LIBRARY__ != 1
+#error We're not on a bad system - this line makes compilation fail...
+#endif
+],
+    use_threads="disabled"
+    AC_MSG_RESULT("no - see doc/THREADS for info"),
+    AC_MSG_RESULT(yes))
 fi
 
 dnl ========================================================================
