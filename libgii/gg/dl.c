@@ -34,7 +34,6 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gg_debug.h>
 
-
 /*
 **
 ** PUBLIC API
@@ -170,21 +169,37 @@ void * _ggSearchSymtable(struct _gg_symtable * symtable, const char * symbol) {
 	return NULL;
 }
 
-
-
-static struct _gg_symtable * _trySymtables(const char * name) {
-	struct _gg_symtable * n;
-	
-	FOREACH_SYMTABLE(n)
-		if (!strcmp(n->name, name))
-			return n;
-	
-	return NULL;
-}
-
 /*
 ** Bundles
 */
+
+static void _incUsage (struct _gg_bundle *bundle) {
+	
+	bundle->usage += 1;
+	
+	switch(bundle->type) {
+	case GG_BUNDLE_DYNAMIC:
+		break;
+	case GG_BUNDLE_BUILTIN:
+		((struct _gg_symtable *)(bundle->hand))->usage += 1;
+	default:
+		break;
+	}
+}
+
+static void _decUsage (struct _gg_bundle *bundle) {
+	
+	bundle->usage -= 1;
+	
+	switch(bundle->type) {
+	case GG_BUNDLE_DYNAMIC:
+		break;
+	case GG_BUNDLE_BUILTIN:
+		((struct _gg_symtable *)(bundle->hand))->usage -= 1;
+	default:
+		break;
+	}
+}
 
 static struct _gg_bundle * _ggNewBundle(gg_bundle_type_t type,
 					const char * location, void * hand) {
@@ -206,7 +221,7 @@ static struct _gg_bundle * _ggNewBundle(gg_bundle_type_t type,
 	}
 	
 	res->type  = type;
-	res->usage = 1;
+	res->usage = 0;
 	res->hand  = hand;
 	
 	APPEND_BUNDLE(res);
@@ -226,23 +241,19 @@ gg_bundle ggOpenBundle(const char *location) {
 	FOREACH_BUNDLE(bundle) {
 		if (strcmp(bundle->name, location) == 0) {
 			DPRINT_BNDL("bundle \"%s\") already loaded\n", location);
-			bundle->usage++;
-			if(bundle->type == GG_BUNDLE_BUILTIN) {
-				symtable = (struct _gg_symtable *)(bundle->hand);
-				symtable->usage += 1;
-			}
-			return (gg_bundle)bundle;
+			goto ok;
 		}
 	}
 	
 	/* Try builtins */
 	
-	symtable = _trySymtables(location);
-	if(symtable) {
-		DPRINT_BNDL("new bundle \"%s\" from symtable \"%s\"\n", location, symtable->name);
-		bundle = _ggNewBundle(GG_BUNDLE_BUILTIN, location, symtable);
-		symtable->usage += 1;
-	}
+	FOREACH_SYMTABLE(symtable)
+		if (!strcmp(symtable->name, location)) {
+			DPRINT_BNDL("new bundle \"%s\" from symtable \"%s\"\n",
+				    location, symtable->name);
+			bundle = _ggNewBundle(GG_BUNDLE_BUILTIN, location, symtable);
+			goto ok;
+		}
 	
 	/* Fallback to system dl */
 	
@@ -259,23 +270,25 @@ gg_bundle ggOpenBundle(const char *location) {
 	}
 	
 	DPRINT_BNDL("new bundle \"%s\" from library\n", location);
-	
 	bundle = _ggNewBundle(GG_BUNDLE_DYNAMIC, location, ret);
+	if (bundle) goto ok;
 	
-	if(bundle == NULL) GGCLOSELIB(ret);
+	GGCLOSELIB(ret);
 	
+	/* Failed */
+	
+	return NULL;
+	
+ok:
+	if(bundle) _incUsage(bundle);
 	return (gg_bundle)bundle;
 }
 
+
 void ggCloseBundle(gg_bundle _bundle) {
-	struct _gg_symtable *symtable;
 	struct _gg_bundle *bundle = (struct _gg_bundle *)_bundle;
 	
-	bundle->usage--;
-	if(bundle->type == GG_BUNDLE_BUILTIN) {
-		symtable = (struct _gg_symtable *)(bundle->hand);
-		symtable->usage -= 1;
-	}
+	_decUsage(bundle);
 	
 	if(bundle->usage == 0) {
 		switch(bundle->type) {
