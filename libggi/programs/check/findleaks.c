@@ -111,10 +111,14 @@ int
 main(int argc, char *argv[])
 {
 	int i;
+	long binit, a_binit;
 	long prev, curr;
-	long aprev, acurr
-;
+	long aprev, acurr;
+
 	fill_info();
+
+	binit = get_size();
+	a_binit = _get_ggi_alloced();
 	if (ggiInit() != 0)
 		err("first ggiInit() failed!\n");
 
@@ -147,7 +151,42 @@ main(int argc, char *argv[])
 	acurr = _get_ggi_alloced();
 	inform_mem("\nggiOpen()\n", prev, curr, aprev, acurr);
 
+	prev = get_size();
+	aprev = _get_ggi_alloced();
+	for (i=2; i < 20; i++) {
+		putchar('.');
+		fflush(stdout);
+		ggiCheckSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO,
+				   NULL);
+	}
+	curr = get_size();
+	acurr = _get_ggi_alloced();
+	inform_mem("\nggiCheckSimpleMode()\n", prev, curr, aprev, acurr);
+
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
+
+	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) != 0) {
+		err("Unable to set default mode!\n");
+	}
+	prev = get_size();
+	aprev = _get_ggi_alloced();
+	for (i=2; i < 20; i++) {
+		putchar('.');
+		fflush(stdout);
+		if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO)
+		    != 0) {
+			err("Unable to set default mode %d!\n", i);
+		}
+	}
+	curr = get_size();
+	acurr = _get_ggi_alloced();
+	inform_mem("\nggiSetSimpleMode()\n", prev, curr, aprev, acurr);
+
 	ggiExit();
+
+	curr = get_size();
+	acurr = _get_ggi_alloced();
+	inform_mem("\nggiExit()\n", binit, curr, a_binit, acurr);
 
 	return 0;
 }
