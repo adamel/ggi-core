@@ -608,8 +608,8 @@ typedef struct gii_pmove_event {
 
 <para>
 The <structname/gii_pmove_event/ structure describes pointer (mice,
-etc.) motion in terms of the <replaceable/x/, <replaceable/y/,
-<replaceable/z/ coordinates and the <replaceable/wheel/ values of the
+etc.) motion in terms of the <structfield/x/, <structfield/y/,
+<structfield/z/ coordinates and the <structfield/wheel/ values of the
 device.  The motion described may be relative (offset from the current
 location) or absolute (a specific location on the 'screen'), depending
 on whether the event is of type <symbol/evPtrRelative/ or
