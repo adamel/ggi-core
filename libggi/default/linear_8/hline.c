@@ -55,7 +55,7 @@ int GGI_lin8_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 {
 	uint8 *buf8 = buffer, *mem;
 
-	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf8, );
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf8, *1);
 	PREPARE_FB(vis);
 
 	mem = (uint8*)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x;
