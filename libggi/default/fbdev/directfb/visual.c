@@ -253,7 +253,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->corebuffer.policy = CSP_VIDEOONLY;
 	priv->corebuffer.video.health = CSH_STORED;
 	priv->corebuffer.video.pitch = 
-	  LIBGGI_VIRTX(vis) * GT_SIZE(LIBGGI_GT(vis)) / 8;
+		GT_ByPPP(LIBGGI_VIRTX(vis), LIBGGI_GT(vis));
 	priv->corebuffer.video.offset = 0;
 	priv->corebuffer.surface = &(priv->coresurface);
 
