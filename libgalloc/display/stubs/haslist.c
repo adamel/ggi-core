@@ -31,6 +31,7 @@
 */
 
 #include "stubsgalloc.h"
+#include <string.h>
 
 static struct ggiGA_resource_props drawcarb_props = {
   storage_ok:   GA_STORAGE_SWAP,
