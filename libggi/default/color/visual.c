@@ -63,6 +63,8 @@ static void do_setup_color_info(ggi_visual *vis)
 		color_palpriv *priv = vis->colorpriv;
 
 		priv->numcols = 1 << GT_DEPTH(LIBGGI_GT(vis));
+		/* prev_col doesn't need to be initialized */
+		priv->prev_val = 0;
 	} else if (GT_SCHEME(LIBGGI_GT(vis)) == GT_GREYSCALE) {
 		color_greypriv *priv = vis->colorpriv;
 

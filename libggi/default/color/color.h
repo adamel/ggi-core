@@ -69,6 +69,8 @@ typedef struct {
 
 typedef struct {
 	int numcols;
+	ggi_color prev_col;
+	ggi_pixel prev_val;
 } color_palpriv;
 
 typedef struct {

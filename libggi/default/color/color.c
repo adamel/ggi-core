@@ -49,6 +49,7 @@ int GGI_color_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 
 ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 {
+	color_palpriv *priv = COLOR_PALPRIV(vis);
 	ggi_color *pal;
 	ggi_pixel closest = 0;
 	uint32 closest_dist;
@@ -61,7 +62,18 @@ ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 	r = col->r;
 	g = col->g;
 	b = col->b;
-	pal_len = COLOR_PALPRIV(vis)->numcols;
+
+	/* Check cached value */
+	if (priv->prev_col.r == r &&
+	    priv->prev_col.g == g &&
+	    priv->prev_col.b == b &&
+	    pal[priv->prev_val].r == r &&
+	    pal[priv->prev_val].g == g &&
+	    pal[priv->prev_val].b == b) {
+		return priv->prev_val;
+	}
+
+	pal_len = priv->numcols;
 	closest_dist = (1 << 31);
 
 	for (i=0; i < pal_len; i++) {
@@ -77,6 +89,10 @@ ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 			closest = i;
 			if (dist == 0) {
 				/* Exact match */
+				priv->prev_col.r = r;
+				priv->prev_col.g = g;
+				priv->prev_col.b = b;
+				priv->prev_val = closest;
 				break;
 			}
 			closest_dist = dist;
@@ -85,8 +101,7 @@ ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 
 	GGID2(GGIDPRINT_COLOR(
 		"PAL_mapcolor(%p): %04x%04x%04x -> %04x%04x%04x (%d)\n",
-		vis, r, g, b,
-		pal[closest].r, pal[closest].g,	pal[closest].b,
+		vis, r, g, b, pal[closest].r, pal[closest].g, pal[closest].b,
 		closest));
 
 	return closest;
