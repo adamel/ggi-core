@@ -6,6 +6,21 @@
 	* ggi/mode.c:
 	Improved debug output for mode setting.
 
+	* display/X/visual.c:
+	Updated to use gglock argument of input-xwin.
+
+	* display/Xlib/visual.c:
+	Updated to use gglock argument of input-xwin.
+
+	* display/Xlib/*, display/X_common/mode.inc, include/ggi/display/xlib.h:
+	Added some yet non-functional code for text drawing.
+
+	* default/stubs/gtext.c:
+	Removed a pretty useless check from GGI_stubs_putc(), for more speed.
+
+	* configure.in:
+	Added code for tunemode functionality of monitest.
+
 1999-02-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
