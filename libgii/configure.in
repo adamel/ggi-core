@@ -30,6 +30,7 @@ MUTEXOBJ=""
 
 GIIDLLIBS=""
 INPUTSUBDIRS=""
+FILTERSUBDIRS=""
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -229,6 +230,16 @@ else
   AC_MSG_RESULT(no)
 fi
 
+dnl ========================================================================
+dnl Check for filterlibs
+
+AC_MSG_CHECKING(if we should build mouse emulation filterlib)
+FILTERSUBDIRS="$FILTERSUBDIRS mouse"
+AC_MSG_RESULT(yes)
+
+AC_MSG_CHECKING(if we should build save filterlib)
+FILTERSUBDIRS="$FILTERSUBDIRS save"
+AC_MSG_RESULT(yes)
 
 dnl ========================================================================
 dnl Finally add some flags
@@ -249,6 +260,7 @@ AC_SUBST(gii_confdir)
 AC_SUBST(gii_conffile)
 AC_SUBST(DLLEXT)
 AC_SUBST(INPUTSUBDIRS)
+AC_SUBST(FILTERSUBDIRS)
 
 AC_SUBST(GIIDLLIBS)
 AC_SUBST(THREADLIBS)
@@ -291,6 +303,9 @@ input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/spaceorb/Makefile
 input/pcjoy/Makefile
+filter/Makefile
+filter/mouse/Makefile
+filter/save/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/system.h

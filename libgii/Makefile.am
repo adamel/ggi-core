@@ -1,6 +1,6 @@
 AUTOMAKE_OPTIONS = foreign
 
-SUBDIRS = gg include input demos
+SUBDIRS = gg include input filter demos
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 

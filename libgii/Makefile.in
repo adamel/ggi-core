@@ -61,6 +61,7 @@ host_alias = @host_alias@
 host_triplet = @host@
 CC = @CC@
 DLLEXT = @DLLEXT@
+FILTERSUBDIRS = @FILTERSUBDIRS@
 GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
 GGI_8 = @GGI_8@
@@ -82,11 +83,10 @@ TIMEVAL_INCLUDE = @TIMEVAL_INCLUDE@
 VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
-gii_libdir = @gii_libdir@
 
 AUTOMAKE_OPTIONS = foreign
 
-SUBDIRS = gg include input demos
+SUBDIRS = gg include input filter demos
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 

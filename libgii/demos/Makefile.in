@@ -61,6 +61,7 @@ host_alias = @host_alias@
 host_triplet = @host@
 CC = @CC@
 DLLEXT = @DLLEXT@
+FILTERSUBDIRS = @FILTERSUBDIRS@
 GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
 GGI_8 = @GGI_8@
@@ -82,14 +83,14 @@ TIMEVAL_INCLUDE = @TIMEVAL_INCLUDE@
 VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
-gii_libdir = @gii_libdir@
 
-check_PROGRAMS = demo
+check_PROGRAMS = demo filter
 
 INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/../libggi/include
 
 DEPS = ../libgii.la
-demo_LDADD = $(DEPS) -ldl
+demo_LDADD = $(DEPS)
+filter_LDADD = $(DEPS)
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = ../config.h
 CONFIG_CLEAN_FILES = 
@@ -106,6 +107,10 @@ demo_SOURCES = demo.c
 demo_OBJECTS =  demo.o
 demo_DEPENDENCIES =  ../libgii.la
 demo_LDFLAGS = 
+filter_SOURCES = filter.c
+filter_OBJECTS =  filter.o
+filter_DEPENDENCIES =  ../libgii.la
+filter_LDFLAGS = 
 CFLAGS = @CFLAGS@
 COMPILE = $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
 LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
@@ -117,9 +122,9 @@ DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
 TAR = tar
 GZIP = --best
-DEP_FILES =  .deps/demo.P
-SOURCES = demo.c
-OBJECTS = demo.o
+DEP_FILES =  .deps/demo.P .deps/filter.P
+SOURCES = demo.c filter.c
+OBJECTS = demo.o filter.o
 
 all: Makefile
 
@@ -177,6 +182,10 @@ maintainer-clean-libtool:
 demo: $(demo_OBJECTS) $(demo_DEPENDENCIES)
 	@rm -f demo
 	$(LINK) $(demo_LDFLAGS) $(demo_OBJECTS) $(demo_LDADD) $(LIBS)
+
+filter: $(filter_OBJECTS) $(filter_DEPENDENCIES)
+	@rm -f filter
+	$(LINK) $(filter_LDFLAGS) $(filter_OBJECTS) $(filter_LDADD) $(LIBS)
 
 tags: TAGS
 
