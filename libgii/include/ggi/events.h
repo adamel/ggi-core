@@ -9,8 +9,8 @@
 ***************************************************************************
 */
 
-#ifndef _GGI_EVENTS_H
-#define	_GGI_EVENTS_H
+#ifndef _GII_EVENTS_H
+#define	_GII_EVENTS_H
 
 #include <ggi/system.h>
 #include <ggi/keyboard.h>
@@ -109,29 +109,6 @@ typedef enum gii_event_mask {
 #undef EVMASK
 
 
-/*	Symbolic names for the keyboard LEDs. A keyboard driver should just
-**	set the ones that are possible and ignore the rest.
-*/
-#define	KBD_LED_SCROLLOCK	0
-#define	KBD_LED_NUMLOCK		1
-#define	KBD_LED_CAPSLOCK	2
-
-/*	We allow for up to eight modifier keys, the names below have no
-**	meaning at all, but it is recommended to map them according to
-**	their names. They are unlikely to be extended, just because
-**	you normally have only ten fingers.
-*/
-typedef enum gii_modifier_keys {
-
-	mkShift,	mkCtrl,		mkAlt,		mkAltGr,
-	mkShiftL,	mkShiftR,	mkCtrlL,	mkCtrlR
-
-} gii_modifier_keys;
-
-#define	MAX_NR_KEYMAPS		256
-#define	MAX_NR_USER_KEYMAPS	MAX_NR_KEYMAPS
-
-
 #define EV_ORIGIN_NONE		0x00000000	/* Anonymous */
 #define EV_ORIGIN_SENDEVENT	0x80000000	/* Event was due to SendEvent call */
 #define EV_ORIGIN(stackid)	(stackid)	/* Otherwise, it's a stackid */
@@ -173,10 +150,7 @@ typedef enum gii_modifier_keys {
 	struct timeval	time	/* timestamp			*/
 
 #define	MODIFIER_DATA  \
-	uint16	effect;		/* current modifiers in effect	*/\
-	uint16	normal;		/* normal modifiers		*/\
-	uint16	locked;		/* locked modifiers		*/\
-	uint16	sticky		/* sticky modifiers		*/
+	uint16	effect		/* current modifiers in effect	*/
 
 
 /*	this information is reported with all events. Use the <any> field
@@ -197,6 +171,7 @@ typedef struct gii_cmd_nodata_event {
 	COMMON_DATA;
 
 	uint32	code;		/* command/request code		*/
+
 } gii_cmd_nodata_event;
 
 #define GII_CMD_DATA_MAX  (255-sizeof(gii_cmd_nodata_event))
@@ -235,10 +210,10 @@ typedef struct gii_key_event {
 	COMMON_DATA;
 	MODIFIER_DATA;		/* current state of modfiers	*/
 
-	uint32	sym;		/* meaning of key (action)	*/
-	uint32  label;		/* label on key			*/
-	uint32	code;		/* Target dependent,
-				   don't use in applications	*/
+	uint32	sym;		/* meaning of key	*/
+	uint32  label;		/* label on key		*/
+	uint32  button;		/* button number	*/
+
 } gii_key_event;
 
 /*	This is used to report change of pointer position. 
@@ -248,7 +223,7 @@ typedef struct gii_key_event {
 typedef struct gii_pmove_event {
 
 	COMMON_DATA;
-	MODIFIER_DATA;		/* current state of modfiers	*/
+	MODIFIER_DATA;	/* DEPRECATED */
 
 	sint32	x, y;		/* absolute/relative position	*/
 	sint32  z, wheel;
@@ -262,24 +237,23 @@ typedef struct gii_pmove_event {
 typedef struct gii_pbutton_event {
 
 	COMMON_DATA;
-	MODIFIER_DATA;		/* current state of modfiers	*/
+	MODIFIER_DATA;	/* DEPRECATED */
 
-	uint32	button;		/* button(s) that caused event	*/
-	uint32  state;		/* Previous button state	*/
+	uint32	button;		/* button number	*/
+	uint32	state;		/* DEPRECATED */
+
 } gii_pbutton_event;
 
-/*	valuator events report a change of up to 32 of the
+/*	Valuator events report a change of up to 32 of the
 **	input device valuators. Only a range of 32 valuators beginning
-**	from first can be reported with one event. For performance reasons,
-**	only changed values are reported in value[] thus you can't use
-**	(num-first) as index to get info for valuator (num).
+**	from first can be reported with one event.
 */
 typedef struct gii_val_event {
 
 	COMMON_DATA;
 
 	uint32	first;		/* first valuator reported	*/
-	uint32	changed;	/* modifiers reported		*/
+	uint32	count;		/* number reported		*/
 	sint32	value[32];	/* absolute/relative values	*/
 
 } gii_val_event;
@@ -298,4 +272,4 @@ typedef union gii_event {
 
 } gii_event;
 
-#endif	/* #ifdef _GGI_EVENTS_H */
+#endif	/* #ifdef _GII_EVENTS_H */

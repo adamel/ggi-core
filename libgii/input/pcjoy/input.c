@@ -113,10 +113,9 @@ gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
 			DPRINT_MISC("input-pcjoy: read KEY\n");
 			ev.key.origin=inp->origin;
 			ev.key.target=0;
-			ev.key.effect=ev.key.normal=
-			ev.key.locked=ev.key.sticky=0;
-			ev.key.sym=ev.key.label=
-			ev.key.code=GII_KEY(GII_KT_FN, x);
+			ev.key.effect=0;
+			ev.key.sym=ev.key.label=GIIK_VOID;
+			ev.key.button=x;
 			_giiEvQueueAdd(inp,&ev);
 		}
 	for(x=0;x<4;x++)
@@ -130,14 +129,14 @@ gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
 			ev.val.origin=inp->origin;
 			ev.val.target=0;
 			ev.val.first=x;
-			ev.val.changed=1;
+			ev.val.count=1;
 			ev.val.value[0]=joy->new.axis[x];
-			for(;x<4;x++)
-				if (joy->last.axis[x]!=joy->new.axis[x])
-				{
-					ev.val.value[ev.val.changed]=joy->new.axis[x];
-					ev.val.changed++;
-				}
+//--			for(;x<4;x++)
+//--			if (joy->last.axis[x]!=joy->new.axis[x])
+//--			{
+//--				ev.val.value[ev.val.changed]=joy->new.axis[x];
+//--				ev.val.changed++;
+//--			}
 			_giiEvQueueAdd(inp,&ev);
 		}
 

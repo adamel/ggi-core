@@ -50,9 +50,8 @@ gii_event_mask GII_stdin_poll(struct gii_input *inp)
 		ev.key.type=evKeyPress;
 		ev.key.origin=inp->origin;
 		ev.key.target=0;
-		ev.key.effect=ev.key.normal=
-		ev.key.locked=ev.key.sticky=0;
-		ev.key.sym =ev.key.label=ev.key.code=(uint32)buf;
+		ev.key.effect=0;
+		ev.key.sym=ev.key.label=ev.key.button=(uint32)buf;
 		_giiEvQueueAdd(inp,&ev);
 		ev.key.type=evKeyRelease;
 		_giiEvQueueAdd(inp,&ev);
