@@ -56,20 +56,21 @@ void  *ggLockCreate(void)
 {
 	struct _gg_pthread_lock *ret;
 	int ct;
+	int dummy;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
 	if ((ret = calloc(1, sizeof(struct _gg_pthread_lock))) != NULL) {
 		if (pthread_mutex_init(&ret->mtx, NULL) != 0) goto bail0;
 		if (pthread_cond_init(&ret->cond, NULL) != 0) goto bail1;
 	}
-	pthread_setcanceltype(ct, NULL);
+	pthread_setcanceltype(ct, &dummy);
 	return (void *) ret;
 
 bail1:
 	pthread_mutex_destroy(&ret->mtx);
 bail0:
 	free((void*)ret);
-	pthread_setcanceltype(ct, NULL);
+	pthread_setcanceltype(ct, &dummy);
 	return (void *) NULL;
 }
 
@@ -77,15 +78,16 @@ int ggLockDestroy(void *lock) {
 	pthread_mutex_t *l = &((struct _gg_pthread_lock *)lock)->mtx;
 	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
 	int ct;
+	int dummy;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
 	if (pthread_mutex_destroy(l) != 0) goto busy;
 	if (pthread_cond_destroy(c) != 0) goto busy;
 	free(lock);
-	pthread_setcanceltype(ct, NULL);
+	pthread_setcanceltype(ct, &dummy);
 	return 0;
 busy:
-	pthread_setcanceltype(ct, NULL);
+	pthread_setcanceltype(ct, &dummy);
 	return GGI_EBUSY;
 }
 
@@ -104,6 +106,7 @@ void ggLock(void *lock) {
 	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
 	int *users = &((struct _gg_pthread_lock *)lock)->users;
 	int ct;
+	int dummy;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
 	pthread_cleanup_push(_gg_unlock_pt_void, (void *)(l));
@@ -115,7 +118,7 @@ void ggLock(void *lock) {
 		pthread_cleanup_pop(0);
 	}
 	pthread_cleanup_pop(1);
-	pthread_setcanceltype(ct, NULL);
+	pthread_setcanceltype(ct, &dummy);
 }
 
 void ggUnlock(void *lock) {
@@ -123,13 +126,14 @@ void ggUnlock(void *lock) {
 	pthread_cond_t  *c = &((struct _gg_pthread_lock *)lock)->cond;
 	int *users = &((struct _gg_pthread_lock *)lock)->users;
 	int ct;
+	int dummy;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
 	pthread_cleanup_push(_gg_unlock_pt_void, (void *)l);
 	if (pthread_mutex_lock(l)) _gg_death_spiral();
 	if (*users && --(*users) && pthread_cond_signal(c)) _gg_death_spiral();
 	pthread_cleanup_pop(1);
-	pthread_setcanceltype(ct, NULL);
+	pthread_setcanceltype(ct, &dummy);
 }
 
 
@@ -138,6 +142,7 @@ int ggTryLock(void *lock) {
 	int *users = &((struct _gg_pthread_lock *)lock)->users;
 	int ret = 0;
 	int ct;
+	int dummy;
 
 	pthread_setcanceltype(PTHREAD_CANCEL_DEFERRED, &ct);
 	pthread_cleanup_push(_gg_unlock_pt_void, (void *)l);
@@ -145,7 +150,7 @@ int ggTryLock(void *lock) {
 	if (!*users) (*users)++;
 	else ret = GGI_EBUSY;
 	pthread_cleanup_pop(1);
-	pthread_setcanceltype(ct, NULL);
+	pthread_setcanceltype(ct, &dummy);
 
 	return ret;
 }
