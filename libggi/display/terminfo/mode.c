@@ -142,8 +142,14 @@ static int _GGIdomode(ggi_visual *vis)
 #if 0
 	vis->op2d->setsplitline = GGIsetsplitline;
 #endif
+
+#if 0   /* ++Andrew: The generic-text-* libraries supply versions of
+	 * these functions which do the job.
+	 */
+	 
 	vis->opcolor->mapcolor = GGImapcolor;
 	vis->opcolor->unmappixel = GGIunmappixel;
+#endif
 
 	tiinfo->virgin = 0;
 	tiinfo->origin.x = tiinfo->origin.y = 0;

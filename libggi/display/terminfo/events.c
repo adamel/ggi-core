@@ -34,10 +34,129 @@
 #include <time.h>
 #include <ctype.h>
 
+#include <ggi/keyboard.h>
 #include "TIvisual.h"
 
 #include "ggi-dl.h"
 #include "../common/evqueue.inc"
+
+static int translate_key(int key, uint16 *modifiers)
+{
+	DPRINT("terminfo: TRANSLATEKEY %04x\n", key);
+
+	*modifiers = 0;
+
+	if ((0x00 <= key) && (key <= 0x7f)) {
+		return K(KT_LATIN, key);
+	}
+
+	if ((KEY_F0+1 <= key) && (key <= KEY_F0+63)) {
+		return K(KT_FN, key-1);
+	}
+	
+	switch (key) {
+
+		case KEY_BREAK:		return K_BREAK;
+		case KEY_DOWN:		return K_DOWN;
+		case KEY_UP:		return K_UP;
+		case KEY_LEFT:		return K_LEFT;
+		case KEY_RIGHT:		return K_RIGHT;
+		case KEY_BACKSPACE:	return K(KT_LATIN, 8);
+
+		case KEY_DC:		return K_REMOVE;
+		case KEY_IC:		return K_INSERT;
+		case KEY_EIC:		return K_INSERT;  /* ??? */
+		case KEY_SF:		return K_SCROLLFORW;
+		case KEY_SR:		return K_SCROLLBACK;
+		case KEY_NPAGE:		return K_PGDN;
+		case KEY_PPAGE:		return K_PGUP;
+		case KEY_ENTER:		return K_ENTER;
+		case KEY_SRESET:	return K_SAK;   /* ??? */
+		case KEY_RESET:		return K_BOOT;  /* ??? */
+		case KEY_A1:		return K_HOME;
+		case KEY_A3:		return K_PGUP;
+		case KEY_C1:		return K_END;
+		case KEY_C3:		return K_PGDN;
+
+		case KEY_END:		return K_END;
+		case KEY_FIND:		return K_FIND;
+		case KEY_HELP:		return K_HELP;
+		case KEY_UNDO:		return K_UNDO;
+		case KEY_NEXT:		return K_NEXT;
+		case KEY_PREVIOUS:	return K_PRIOR;
+		case KEY_SELECT:	return K_SELECT;
+		case KEY_SUSPEND:	return K_PAUSE;  /* ??? */
+
+		/*** NOT DONE :
+
+		case KEY_HOME           Home key (upward+left arrow)
+		case KEY_DL             Delete line
+		case KEY_IL             Insert line
+		case KEY_CLEAR:		Clear
+		case KEY_EOS:		Clear to end of screen
+		case KEY_EOL:		Clear to end of line
+		case KEY_STAB:		Set tab
+		case KEY_CTAB:		Clear tab
+		case KEY_CATAB:		Clear all tabs
+		case KEY_PRINT:		Print or copy
+		case KEY_LL:		Home down or bottom (lower left).
+		case KEY_B2:		Centre of keypad
+
+		case KEY_BTAB:		Back tab key
+		case KEY_BEG:		Beg(inning) key
+		case KEY_CANCEL		Cancel key
+		case KEY_CLOSE:		Close key
+		case KEY_COMMAND:	Cmd (command) key
+		case KEY_COPY:		Copy key
+		case KEY_CREATE:	Create key
+		case KEY_EXIT:		Exit key
+		case KEY_MARK:		Mark key
+		case KEY_MESSAGE:	Message key
+		case KEY_MOVE:		Move key
+		case KEY_OPEN:		Open key
+		case KEY_OPTIONS:	Options key
+		case KEY_REDO:		Redo key
+		case KEY_REFERENCE:	Ref(erence) key
+		case KEY_REFRESH:	Refresh key
+		case KEY_REPLACE:	Replace key
+		case KEY_RESTART:	Restart key
+		case KEY_RESUME:	Resume key
+		case KEY_SAVE:		Save key
+
+		case KEY_SBEG:		Shifted beginning key
+		case KEY_SCANCEL:	Shifted cancel key
+		case KEY_SCOMMAND:	Shifted command key
+		case KEY_SCOPY:		Shifted copy key
+		case KEY_SCREATE:	Shifted create key
+		case KEY_SDC:		Shifted delete char key
+		case KEY_SDL:		Shifted delete line key
+		case KEY_SEND:		Shifted end key
+		case KEY_SEOL:		Shifted clear line key
+		case KEY_SEXIT:		Shifted exit key
+		case KEY_SFIND:		Shifted find key
+		case KEY_SHELP:		Shifted help key
+		case KEY_SHOME:		Shifted home key
+		case KEY_SIC:		Shifted input key
+		case KEY_SLEFT:		Shifted left arrow key
+		case KEY_SMESSAGE:	Shifted message key
+		case KEY_SMOVE:		Shifted move key
+		case KEY_SNEXT:		Shifted next key
+		case KEY_SOPTIONS:	Shifted options key
+		case KEY_SPREVIOUS:	Shifted prev key
+		case KEY_SPRINT:	Shifted print key
+		case KEY_SREDO:		Shifted redo key
+		case KEY_SREPLACE:	Shifted replace key
+		case KEY_SRIGHT:	Shifted right arrow
+		case KEY_SRSUME:	Shifted resume key
+		case KEY_SSAVE:		Shifted save key
+		case KEY_SSUSPEND:	Shifted suspend key
+		case KEY_SUNDO:		Shifted undo key
+
+		***/
+	}
+
+	return K_VOID;   /* unknown */
+}
 
 static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 {

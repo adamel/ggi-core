@@ -62,12 +62,12 @@ static const ggi_color vga16_palette[16] = {
 
 #undef GGI_COLOR_COMPONENT_TYPE
 
-static inline chtype map_char_to_chtype(ggi_visual *vis, char c) {
+static inline chtype map_char_to_chtype(ggi_visual *vis, int c) {
 	struct TIhooks *tiinfo;
 	tiinfo = LIBGGI_PRIVATE(vis);
 	switch (c) {
-		case '\000': return ' ';
-		default:     return tiinfo->charmap[(int)c];
+		case 0x00: return ' ';
+		default:   return tiinfo->charmap[c];
 	}
 }
 
@@ -82,8 +82,8 @@ static inline chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
 	struct TIhooks *tiinfo;
 	tiinfo = LIBGGI_PRIVATE(vis);
 
-	fg = pixel >> 8 & 0x0F;
-	bg = pixel >> 12 & 0x0F;
+	fg = (pixel >> 8)  & 0x0F;
+	bg = (pixel >> 12) & 0x0F;
 
 	return map_char_to_chtype(vis, pixel & 0xFF)
 		| tiinfo->color16_table[fg+(bg<<4)];
@@ -91,16 +91,16 @@ static inline chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
 
 static inline chtype map_text32_to_ncurses(ggi_visual *vis, uint32 pixel)
 {
-	chtype attributes;
+	chtype attributes = A_NORMAL;
 
-	attributes = ( pixel & ATTR_HALF ) ? A_DIM : A_NORMAL;
-	attributes |= ( pixel & ATTR_BRIGHT ) ? A_STANDOUT : A_NORMAL;
-	attributes |= ( pixel & ATTR_UNDERLINE ) ? A_UNDERLINE : A_NORMAL;
-	attributes |= ( pixel & ATTR_BOLD ) ? A_BOLD : A_NORMAL;
-	attributes |= ( pixel & ATTR_ITALIC ) ? A_STANDOUT : A_NORMAL;
-	attributes |= ( pixel & ATTR_REVERSE ) ? A_REVERSE : A_NORMAL;
-	attributes |= ( pixel & ATTR_BLINK ) ? A_BLINK : A_NORMAL;
-	attributes |= ( ( 1 << 23 ) & pixel ) ? A_ALTCHARSET : A_NORMAL;
+	attributes |= ( pixel & ATTR_HALF )      ? A_DIM : 0;
+	attributes |= ( pixel & ATTR_BRIGHT )    ? A_STANDOUT : 0;
+	attributes |= ( pixel & ATTR_UNDERLINE ) ? A_UNDERLINE : 0;
+	attributes |= ( pixel & ATTR_BOLD )      ? A_BOLD : 0;
+	attributes |= ( pixel & ATTR_ITALIC )    ? A_STANDOUT : 0;
+	attributes |= ( pixel & ATTR_REVERSE )   ? A_REVERSE : 0;
+	attributes |= ( pixel & ATTR_BLINK )     ? A_BLINK : 0;
+	attributes |= ( ( 1 << 23 ) & pixel )    ? A_ALTCHARSET : 0;
 
 	return ( ( pixel >> 24 ) & 0xFF) | attributes
 		| get_color_pair(vis, (ATTR_FGCOLOR & pixel)>>8,
@@ -111,10 +111,10 @@ static inline chtype map_text32_to_ncurses(ggi_visual *vis, uint32 pixel)
 static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
                                   int height)
 {
-	unsigned char *fb_walk;
+	uint16 *fb_walk;
 	int splitline;
 	int x_limit, y_limit;
-	int fb_pad;
+	int fb_width;
 	int x, y;
 	chtype *linebuffer;
 	size_t buffer_size;
@@ -122,7 +122,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 	{
 		struct TIhooks *tiinfo;
 		ggi_mode *mode;
-		int fb_width, fb_height, vis_width, vis_height;
+		int fb_height, vis_width, vis_height;
 
 		fb_walk = LIBGGI_FB_LINEAR(vis);
 		fb_width = LIBGGI_FB_WIDTH(vis);
@@ -137,8 +137,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		x_limit = ( width < vis_width ) ? width : vis_width;
 		y_limit = ( height < vis_height ) ? height : vis_height;
 
-		fb_walk += ( tiinfo->origin.x + tiinfo->origin.y * fb_width ) << 1;
-		fb_pad = ( fb_width - x_limit ) << 1;
+		fb_walk += ( tiinfo->origin.x + tiinfo->origin.y * fb_width );
 
 		splitline = tiinfo->splitline;
 
@@ -151,13 +150,14 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		if ( y == splitline ) {
 			fb_walk = LIBGGI_FB_LINEAR(vis);
 		}
-		for ( x = 0 ; x < x_limit ; x++, fb_walk += 2 ) {
-			linebuffer[x] = map_text16_to_ncurses(vis, *((uint16 *)fb_walk));
+		for ( x = 0 ; x < x_limit ; x++ ) {
+			linebuffer[x] = map_text16_to_ncurses(vis, fb_walk[x]);
 		}
-		fb_walk += fb_pad;
+		fb_walk += fb_width;
 		mvwaddchnstr(win, y, 0, linebuffer, width);
 	}
-	if ( y < width ) {
+
+	if ( y < height ) {
 		memset(linebuffer, 0, buffer_size);
 		for ( ; y < height ; y++ ) {
 			mvwaddchnstr(win, y, 0, linebuffer, width);
@@ -233,6 +233,7 @@ int paint_ncurses_window(ggi_visual *vis, WINDOW *win, int width, int height)
 	}
 }
 
+#if 0
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 {
 	switch (LIBGGI_MODE(vis)->graphtype) {
@@ -268,3 +269,4 @@ int GGIunmappixel(ggi_visual *vis, ggi_pixel pix, ggi_color *col)
 		default: return -ENOSYS;
 	}
 }
+#endif
