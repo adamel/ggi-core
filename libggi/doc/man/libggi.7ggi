@@ -264,7 +264,7 @@ periodicly in the background (with the framerate specified by
 for maximum speed.
 
 .sp
-\fBdisplay-x\fR \fB:\fR [ \fB [ -inroot ]  [ -inwin \fIwinid\fB ] \fR ]  [ \fB\fIdisplay\fB\fR ] 
+\fBdisplay-x\fR \fB:\fR [ \fB [ -inroot ]  [ -inwin=\fIwinid\fB ] \fR ]  [ \fB\fIdisplay\fB\fR ] 
 .RS
 .TP
 \fB\fIdisplay\fB\fR
@@ -274,7 +274,7 @@ the display specified in \fBDISPLAY\fR
 \fB-inroot\fR
 Run in root window
 .TP
-\fB-inwin \fIwinid\fB\fR
+\fB-inwin=\fIwinid\fB\fR
 Run in already-existing window with id \fIwinid\fR
 .PP
 .RE

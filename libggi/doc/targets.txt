@@ -40,7 +40,7 @@ environment variable.
 
 Flags:
 -inroot		- run in root window
--inwin <winid>	- run in allready existing window with id <winid>
+-inwin=<winid>	- run in allready existing window with id <winid>
 
 Hotkeys
 +++++++
@@ -89,7 +89,7 @@ environment variable.
 
 Flags:
 -inroot		- run in root window
--inwin <winid>	- run in allready existing window with id <winid>
+-inwin=<winid>	- run in allready existing window with id <winid>
 
 Hotkeys
 +++++++
@@ -338,6 +338,9 @@ GGI_GLIDE_MAXHFREQ - specifies the maximum horizontal frequency your monitor
 
 GGI_GLIDE_HALTONSWITCH - if this is set applications will be halted on console
 	  switchaway. The default is to continue running.
+
+GGI_GLIDE_NOPASSTROUGH - if this is set pass through will not be enabled on
+	  switchaway. The default is to enable it.
 
 Hotkeys
 +++++++

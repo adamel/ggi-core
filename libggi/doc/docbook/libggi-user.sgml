@@ -429,7 +429,7 @@ which affect the behaviour of LibGGI:
   <CmdSynopsis>
   <Command/display-x/ <Arg choice=plain/:/
                       <Group><Arg><Option>-inroot</Option></Arg>
-                             <Arg><Option>-inwin <Replaceable/winid/</Option></Arg></Group>
+                             <Arg><Option>-inwin=<Replaceable/winid/</Option></Arg></Group>
                       <Arg><Replaceable/display/</Arg>
   </CmdSynopsis>
   
@@ -444,7 +444,7 @@ which affect the behaviour of LibGGI:
     <ListItem><Para>Run in root window</Para></ListItem>
   </VarListEntry>
   <VarListEntry>
-  <Term><Option>-inwin <Replaceable/winid/</Option></Term>
+  <Term><Option>-inwin=<Replaceable/winid/</Option></Term>
     <ListItem><Para>Run in already-existing window with id <Replaceable/winid/</Para></ListItem>
   </VarListEntry>
   </VariableList>
