@@ -76,6 +76,10 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	size = (GT_SIZE(mode->graphtype)+7)/8*mode->virt.x*mode->virt.y;
 	fbaddr = _ggi_malloc(size);
 
+	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(mode->graphtype);
+	LIBGGI_PIXFMT(vis)->size = GT_SIZE(mode->graphtype);
+
+
 	/* Set up directbuffer */
 	_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
 	LIBGGI_APPBUFS(vis)[0]->frame = 0;
@@ -83,7 +87,7 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
-		= (GT_SIZE(mode->graphtype)+7)/8*mode->virt.x;
+		= ((GT_SIZE(mode->graphtype) * mode->virt.x)+7) / 8;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	return cp;
