@@ -28,13 +28,16 @@
 #ifndef _GG_INTERNAL_PLAT_H
 #define _GG_INTERNAL_PLAT_H
 
-#include <ggi/system.h>
 #include "config.h"
+#include <ggi/system.h>
 
 #ifdef HAVE_UNISTD_H
 # include <unistd.h>
 #endif
 
+#ifdef HAVE_LIMITS_H
+# include <limits.h>
+#endif
 
 /* Mutex for protecting LibGG global data */
 extern void	*_gg_global_mutex;
@@ -61,7 +64,7 @@ extern void	*_gg_global_mutex;
 #endif
 
 
-#ifndef PATH_MAX
+#if !defined(PATH_MAX)
 # ifdef _POSIX_PATH_MAX
 #  define PATH_MAX _POSIX_PATH_MAX
 # else
