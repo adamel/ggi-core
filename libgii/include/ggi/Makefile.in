@@ -59,8 +59,10 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 host_alias = @host_alias@
 host_triplet = @host@
+AS = @AS@
 CC = @CC@
 DLLEXT = @DLLEXT@
+DLLTOOL = @DLLTOOL@
 FILTERSUBDIRS = @FILTERSUBDIRS@
 GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
@@ -84,7 +86,7 @@ VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
-SUBDIRS = internal
+SUBDIRS = internal input
 
 giiincludedir = ${includedir}/ggi
 giiinclude_HEADERS = errors.h gg.h system.h events.h keyboard.h gii.h
