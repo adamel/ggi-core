@@ -262,11 +262,10 @@ static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 void _ggiCloseDL(ggi_visual *vis,ggi_uint type)
 {
 	LIBGGI_ASSERT(vis != NULL, "vis == NULL");
-	
-	if ((type & GGI_DL_OPDISPLAY)
-	    && vis->opdisplay
-	    && vis->opdisplay->dlhandle) {
-		_ggiZapDL(vis,&vis->opdisplay->dlhandle);
+
+	if ((type & GGI_DL_EXTENSION)
+	    && vis->extlib) {
+		_ggiZapDL(vis,&vis->extlib);
 	}
 
 	if ((type & GGI_DL_OPCOLOR)
@@ -287,9 +286,9 @@ void _ggiCloseDL(ggi_visual *vis,ggi_uint type)
 		_ggiZapDL(vis,&vis->opgc->dlhandle);
 	}
 
-	if ((type & GGI_DL_EXTENSION)
-	    && vis->extlib) {
-		_ggiZapDL(vis,&vis->extlib);
+	if ((type & GGI_DL_OPDISPLAY)
+	    && vis->opdisplay
+	    && vis->opdisplay->dlhandle) {
+		_ggiZapDL(vis,&vis->opdisplay->dlhandle);
 	}
-
 }
