@@ -166,7 +166,7 @@ int ggCurTime(struct timeval *tv) {
 
 #endif
 
-#ifdef GG_CURTIME_USE_GETSYSTEMTIME
+#ifdef GG_CURTIME_USE_GETSYSTEMTIMEASFILETIME
 
 /* windows.h included above on w32.
  * Other headers already included by gg.h since struct timeval needed there. 
@@ -174,11 +174,12 @@ int ggCurTime(struct timeval *tv) {
 
 #define GG_CURTIME_OK
 int ggCurTime(struct timeval *tv) { 
-	SYSTEMTIME stim;
+	FILETIME ftim;
 
-        GetSystemTime(&stim); \
-        (tv)->tv_sec = stim.wSecond;
-        (tv)->tv_usec = stim.wMilliseconds * 1000;
+        GetSystemTimeAsFileTime(&ftim);
+
+        (tv)->tv_sec =  (((LARGE_INTEGER *)(&ftim))->QuadPart - 116444736000000000) / 10000000;
+        (tv)->tv_usec = (((LARGE_INTEGER *)(&ftim))->QuadPart % 10000000) / 10;
 
 	return 0;
 }

@@ -364,7 +364,7 @@ dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
 
 AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
-		  Sleep GetSystemTime)
+		  Sleep GetSystemTimeAsFileTime)
 
 if test "x$ac_cv_func_usleep" = "xyes"; then
   AC_DEFINE(GG_USLEEP_USE_USLEEP, 1,
@@ -386,9 +386,9 @@ fi
 if test "x$ac_cv_func_gettimeofday" = "xyes"; then
   AC_DEFINE(GG_CURTIME_USE_GETTIMEOFDAY, 1,
             [Define to 1 to use `gettimeofday' for ggCurTime.])
-elif test "x$ac_cv_func_GetSystemTime" = "xyes"; then
-  AC_DEFINE(GG_CURTIME_USE_GETSYSTEMTIME, 1,
-            [Define to 1 to use win32 `GetSystemTime' for ggCurTime.])
+elif test "x$ac_cv_func_GetSystemTimeAsFileTime" = "xyes"; then
+  AC_DEFINE(GG_CURTIME_USE_GETSYSTEMTIMEASFILETIME, 1,
+            [Define to 1 to use win32 `GetSystemTimeAsFileTime' for ggCurTime.])
 else
   AC_MSG_ERROR([Could not find a usable function for ggCurTime.])
 fi
