@@ -24,7 +24,7 @@ input-kii			input/kii.@DLLEXT@
 input-cocoa			input/cocoa.@DLLEXT@
 
 # builtin test
-input-null-static               /!builtin/gii
+input-null-static               /!builtin:gii
 
 # Aliases
 null				input/null.@DLLEXT@

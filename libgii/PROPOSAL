@@ -69,9 +69,8 @@ Replace (int the long term) the legacy gg_module interface with::
   void    * ggBundleLookup(gg_bundle bundle, const char * symbol)
 
 
-
-Two functions allow to register and unregister symbol tables to
-libgg. These tables can then be used as bundles::
+Two functions allow to register and unregister 'portable' symbol
+tables to libgg. These tables can then be used as bundles::
 
   struct gg_symbol {
 	const char * name;
@@ -86,49 +85,36 @@ libgg. These tables can then be used as bundles::
 Concerned files::
 
   libgii/include/ggi/gg.h
-  libgii/gg/dl
+  libgii/gg/dl.c
 
 
 Internal modification to the core libraries
 -------------------------------------------
 
-We want to be able to provide modules that are build with the
-library. i.e. the hook functions will be found in buitlins bundles.
-These hook functions will all live in a single symbol table and
-retrieved from a static bundle named after the library. For libgii:
+The library should be given a chance to configure builtins, in this
+case by registering builtins bundles to libgg. So, each library
+expects a InitBuiltins/ExitBuiltins pair of function.  For example in
+libgii, the following changes are made to gii/init.c::
 
-  extern struct gg_symbol * _gii_builtins
+  extern void _giiInitBuiltins(void); /* called in giiInit */
+  extern void _giiExitBuiltins(void); /* called in giiExit */
 
-Then in giiInit:
+It allows to decide at compile time how the 'InEx' will be resolved.
+Here are some 'deployement' scenarii example with libgii:
 
-  /* In giiInit */
+- libgii.so with 'InEx' defined at compile time and including
+  all modules defined as static during the configuration. See later
+  for details regarding module packaging
 
-  ggNewSymtable("gii", _gii_builtins);
-
-  /* ... */
-
-  /* In giiExit */
-
-  ggDelSymtable("gii");
-
-So the only requirement is to have '_gii_builtins' resolvable.  This
-can allow different 'deployement' scenarii. Here are example with
-libgii:
-
-- libgii.so with '_gii_builtins' defined at compile time and including
-  all modules defined as static during the configuration. The
-  configure script will generate a gii/builtins.c file. See later
-  for module packaging
-
-- libgii.a with unresolved _gii_builtins, leaving the possibility
+- libgii.o with unresolved 'InEx', leaving the possibility
   to link 
 
-- libgii.so with '_gii_builtins' linked to an interchangeable
+- libgii.so with 'InEx' linked to an interchangeable
   'libgiibuiltins.so' defining it. The builtins modules can be
   chosen at runtime.
 
-- libgii.so with unresolved '_gii_builtins', but I'm not sure how that
-  could actually work
+- libgii.so with unresolved 'InEx', but I'm not sure how that
+  could actually work.
 
 Concerned files::
 
@@ -139,6 +125,9 @@ Concerned files::
 
 Packaging modules
 -----------------
+
+NOTE: This is very likely to change (for the best) due to skids'
+      investigation on object twisting.
 
 The problem is to pack modules into bundles to make them available to
 libraries. Here are the different possibilities to package modules:
@@ -204,16 +193,18 @@ Modification to the build system
 
 TODO
 
-Proposed modification to the conf file format
----------------------------------------------
 
-The purpose of the config file (at least the one we are concerned
-with) is to tell libraries where to find hook functions for services
-their provide.
+Proposed modification to the config file format
+-----------------------------------------------
 
-The proposed format uses the following notation::
+The purpose (at least the one we are concerned with) of the config
+file is to tell libraries where (i.e. in which bundle) to find hook
+functions for services their provide. The proposed format uses
+the following notation::
 
   module_name      location		version
+
+- Version remains here for compatibility with current format.
 
 - Locations begining with '/!' are called 'directives'. (This allows to
   escape the effect of '.root')
@@ -226,8 +217,10 @@ The proposed format uses the following notation::
 
     directive_parameter := ":", parameter | NOTHING
 
-- The 'alias' directive takes a single parameter, which is an
-  existing common_name (becareful of cycling references).
+- The 'alias' directive first parameter, is an existing common_name
+  (becareful of cycling references). Additionaly,
+  other arguments can be given and will be used as argument to
+  the hook.
 
 - The 'builtin' directive specifies that the bundle has been compiled
   as static, so no dlopen is required. It takes one parameter which
@@ -255,5 +248,3 @@ For example, in libgii.conf::
   # look for the symbol 'GIIdlinit_static' in symbol table named 'inputs'
   
   input-file-static	/!builtin:inputs:static
-
-Note that current config files will still work as expected.

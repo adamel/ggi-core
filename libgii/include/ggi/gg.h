@@ -195,6 +195,7 @@ GGAPIFUNC void ggFreeModule(gg_module module);
 ******************************************************************************
 */
 
+/* This might move to internal */
 struct gg_symbol {
 	const char * name;
 	void *       addr;

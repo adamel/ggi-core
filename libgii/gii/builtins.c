@@ -23,7 +23,15 @@ static int _null(gii_input *inp,const char *args,void *argptr)
 }
 
 
-struct gg_symbol * _gii_builtins = {
+static struct gg_symbol * _gii_builtins = {
 	{ "GIIdlinit", _null },
 	{ NULL, NULL } 
 };
+
+void _giiInitBuiltins(void) {
+	ggNewSymtable("gii", _gii_builtins);
+}
+
+void _giiExitBuiltins(void) {
+	ggDelSymtable("gii");
+}

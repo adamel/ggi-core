@@ -40,7 +40,8 @@
 
 #include <ggi/gg.h>
 
-extern struct gg_symbol * _gii_builtins;
+extern void _giiInitBuiltins(void);
+extern void _giiExitBuiltins(void);
 
 /* Exported variables */
 uint32                _giiDebugState   = 0;
@@ -153,9 +154,7 @@ int giiInit(void)
 				_giiDebugState);
 	}
 	
-	if (_gii_builtins) {
-		ggNewSymtable("gii", _gii_builtins);
-	}
+	_giiInitBuiltins();
 	
 	_giiLibIsUp++;
 
@@ -186,7 +185,7 @@ int giiExit(void)
 
 	GIIDPRINT_CORE("giiExit: really destroying.\n");
 	
-	ggDelSymtable("gii");
+	_giiExitBuiltins();
 	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);
