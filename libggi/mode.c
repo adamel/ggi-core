@@ -178,19 +178,16 @@ int ggiCheckTextMode(ggi_visual *vis,int cols,int rows,
 int ggiSetGraphMode(ggi_visual *vis,int xsize,int ysize,
 		    int xvirtual,int yvirtual,ggi_graphtype type)
 {
-  ggi_mode tim={ 1,
-		 { 800, 600},
-	         {1024,1024},
-	         { 300, 220},
-	         GT_8BIT,
-	         {1,1},
-	         /*0*/      };
+  ggi_mode tim;
+
+  tim.frames = 1
   tim.visible.x=xsize;
   tim.visible.y=ysize;
   tim.virt.x=xvirtual;
-  tim.virt.y=yvirtual;                       
-  tim.dpp.x = tim.dpp.y = 1;
+  tim.virt.y=yvirtual;
+  tim.size.x = tim.size.y = 0;
   tim.graphtype=type;
+  tim.dpp.x = tim.dpp.y = 1;
 
   return ggiSetMode(vis,&tim);
 }
