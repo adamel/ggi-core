@@ -1,4 +1,4 @@
-<refentry id="giiDevice">
+<refentry id="api-giidevice">
 
 <refmeta>
 <refentrytitle><function/giiQueryDeviceInfo/</refentrytitle>
@@ -111,9 +111,7 @@ Returns <returnvalue/0/ on success (info is valid, then) or <returnvalue/-1/ oth
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member>
-<XRef LinkEnd="giiQueryValInfo">
-</member>
+<member><xref linkend="api-giiqueryvalinfo"></member>
 </simplelist>
 
 </refsect1>
@@ -121,7 +119,7 @@ Returns <returnvalue/0/ on success (info is valid, then) or <returnvalue/-1/ oth
 
 
 
-<refentry id="giiQueryValInfo">
+<refentry id="api-giiqueryvalinfo">
 
 <refmeta>
 <refentrytitle><function/giiQueryValInfo/</refentrytitle>
@@ -252,9 +250,7 @@ struct with <type/sint32/ <symbol/min/,<symbol/center/, <symbol/max/;
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member>
-<link LinkEnd="giiDevice">giiQueryDeviceInfo</link>
-</member>
+<member><xref linkend="api-giidevice"></member>
 </simplelist>
 
 </refsect1>

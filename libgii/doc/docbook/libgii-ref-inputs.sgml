@@ -1,4 +1,4 @@
-<refentry id="input-linux-kbd">
+<refentry id="ref-input-linux-kbd">
 
 <refmeta>
 <refentrytitle><systemitem/input-linux-kbd/</refentrytitle>
@@ -71,7 +71,7 @@ and reads keyboard events from it.
 </refentry>
 
 
-<refentry id="input-linux-mouse">
+<refentry id="ref-input-linux-mouse">
 
 <refmeta>
 <refentrytitle><systemitem/input-linux-mouse/</refentrytitle>
@@ -300,7 +300,7 @@ semantics as the invocation options of the same names.
 
 
 
-<refentry id="input-mouse">
+<refentry id="ref-input-mouse">
 
 <refmeta>
 <refentrytitle><systemitem/input-mouse/</refentrytitle>
@@ -371,7 +371,7 @@ descriptor. This input is mainly designed to be opened automatically by
 
 
 
-<refentry id="input-lk201">
+<refentry id="ref-input-lk201">
 
 <refmeta>
 <refentrytitle><systemitem/input-lk201/</refentrytitle>
@@ -455,7 +455,7 @@ which are Receive and Transmit.  For the pin diagram, please consult
 
 </refentry>
 
-<refentry id="input-linux-evdev">
+<refentry id="ref-input-linux-evdev">
 
 <refmeta>
 <refentrytitle><systemitem/input-linux-evdev/</refentrytitle>
@@ -528,7 +528,7 @@ Handles setting of keyclick and bell, which can also annoy users.
 </refentry>
 
 
-<refentry id="input-tcp">
+<refentry id="ref-input-tcp">
 
 <refmeta>
 <refentrytitle><systemitem/input-tcp/</refentrytitle>

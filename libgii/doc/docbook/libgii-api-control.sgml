@@ -1,4 +1,4 @@
-<refentry id="giiInit">
+<refentry id="api-giiinit">
 
 <refmeta>
 <refentrytitle><function/giiInit/</refentrytitle>
@@ -112,7 +112,7 @@ giiExit();
 </refsect1>
 </refentry>
 
-<refentry id="giiMTInit">
+<refentry id="api-giimtinit">
 
 <refmeta>
 <refentrytitle><function/giiMTInit/</refentrytitle>
@@ -159,7 +159,7 @@ This function has not been well tested.
 
 </refentry>
 
-<refentry id="giiPanic">
+<refentry id="api-giipanic">
 
 <refmeta>
 <refentrytitle><function/giiPanic/</refentrytitle>
