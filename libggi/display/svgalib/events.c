@@ -254,8 +254,8 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 
 /************************** GGI Functions ***************************/
 /* Event Handling */
-ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
-			    struct timeval *t)
+ggi_event_mask GGI_svga_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
+				  struct timeval *t)
 {
 	fd_set fds;
 	int err;
@@ -300,9 +300,9 @@ if (t==NULL) {
 	return evmask;
 }
 
-int GGIeventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
+int GGI_svga_eventread(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
 {
 	/* Block if we don't have anything queued... */
-	GGIeventpoll(vis,mask,NULL);
+	GGI_svga_eventpoll(vis,mask,NULL);
 	return _ggiEvQueueRelease(vis,ev,mask);
 }
