@@ -31,7 +31,7 @@
 #include <dxinput.h>
 
 static BOOL CALLBACK
-_gii_dx_dev_obj_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
+_gii_dx_dev_axis_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
 {
 	gii_di_priv_dev *dev = pvRef;
 	gii_di_priv_obj **curr = &dev->objs;
@@ -52,6 +52,8 @@ _gii_dx_dev_obj_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
 		curr = (gii_di_priv_obj **)&((*curr)->next);
 
 	*curr = calloc(1, sizeof(**curr));
+	if(!*curr)
+		return DIENUM_CONTINUE;
 	(*curr)->type = lpddoi->dwType;
 	(*curr)->ofs = lpddoi->dwOfs;
 	(*curr)->valinfo.number = dev->devinfo.num_axes++;
@@ -68,7 +70,53 @@ _gii_dx_dev_obj_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
 
 	return DIENUM_CONTINUE;
 }
-	
+
+static BOOL CALLBACK
+_gii_dx_dev_pov_callback(LPCDIDEVICEOBJECTINSTANCE lpddoi, void *pvRef)
+{
+	gii_di_priv_dev *dev = pvRef;
+	gii_di_priv_obj **curr = &dev->objs;
+
+	while(*curr)
+		curr = (gii_di_priv_obj **)&((*curr)->next);
+
+	*curr = calloc(1, sizeof(**curr));
+	if(!*curr)
+		goto fail_next;
+	(*curr)->type = lpddoi->dwType;
+	(*curr)->ofs = lpddoi->dwOfs;
+	(*curr)->valinfo.number = dev->devinfo.num_axes++;
+	sprintf((*curr)->valinfo.longname, "POV %d (btn %d)",
+		++dev->povs, ++dev->devinfo.num_buttons);
+	if(dev->devinfo.num_buttons < 10)
+		sprintf((*curr)->valinfo.shortname, "pov%d",
+			dev->devinfo.num_buttons);
+	else if(dev->devinfo.num_buttons < 100)
+		sprintf((*curr)->valinfo.shortname, "pv%d",
+			dev->devinfo.num_buttons);
+	else if(dev->devinfo.num_buttons < 1000)
+		sprintf((*curr)->valinfo.shortname, "p%d",
+			dev->devinfo.num_buttons);
+	else
+		goto fail_free;
+	(*curr)->valinfo.range.min = 0;
+	(*curr)->valinfo.range.max = 35999;
+	(*curr)->valinfo.range.center = 18000;
+	(*curr)->valinfo.phystype = GII_PT_ANGLE;
+	(*curr)->valinfo.SI_add = 0;
+	/* FIXME: Find a better fraction of pi/18000 */
+	(*curr)->valinfo.SI_mul = 1686629713;
+	(*curr)->valinfo.SI_div = 18000;
+	(*curr)->valinfo.SI_shift = -29;
+	return DIENUM_CONTINUE;
+
+fail_free:
+	free(*curr);
+	*curr = NULL;
+fail_next:
+	return DIENUM_CONTINUE;
+}
+
 static BOOL CALLBACK
 _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 {
@@ -118,7 +166,7 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 	if (FAILED(hr))
 		goto fail_release;
 
-	if(!dicaps.dwButtons && !dicaps.dwAxes)
+	if(!dicaps.dwButtons && !dicaps.dwAxes && !dicaps.dwPOVs)
 		goto fail_release;
 
 	while(*curr) {
@@ -141,15 +189,19 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 		sprintf((*curr)->devinfo.shortname, "j%d", devnum);
 	else
 		goto fail_free;
-	if(dicaps.dwButtons)
-		(*curr)->devinfo.can_generate |= emKey;
-	if(dicaps.dwAxes)
-		(*curr)->devinfo.can_generate |= emValAbsolute;
 	(*curr)->devinfo.num_buttons = dicaps.dwButtons;
 	(*curr)->devinfo.num_axes = 0;
 
-	hr = IDirectInputDevice2_EnumObjects(dev, _gii_dx_dev_obj_callback,
+	hr = IDirectInputDevice2_EnumObjects(dev, _gii_dx_dev_axis_callback,
 						*curr, DIDFT_ABSAXIS);
+	if(FAILED(hr))
+		goto fail_free;
+
+	hr = IDirectInputDevice2_EnumObjects(dev, _gii_dx_dev_pov_callback,
+						*curr, DIDFT_POV);
+	if(FAILED(hr))
+		goto fail_free;
+
 	if(!dicaps.dwButtons && !(*curr)->devinfo.num_axes)
 		goto fail_free;
 
@@ -157,7 +209,10 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 		(*curr)->btn = calloc(dicaps.dwButtons, 1);
 		if(!(*curr)->btn)
 			goto fail_free;
+		(*curr)->devinfo.can_generate |= emKey;
 	}
+	if((*curr)->devinfo.num_axes)
+		(*curr)->devinfo.can_generate |= emValAbsolute;
 
 	return DIENUM_CONTINUE;
 

@@ -60,6 +60,7 @@ typedef struct {
 	gii_di_priv_obj		*objs;
 	gii_cmddata_getdevinfo  devinfo;
 	uint32			origin;
+	int			povs;
 	BYTE			*btn;
 	void			*next;
 } gii_di_priv_dev;

@@ -384,6 +384,52 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32 type, uint32 data)
 		return data ? emKeyPress : emKeyRelease;
 	}
 
+	if (type >= DIJOFS_POV(0) && type <= DIJOFS_POV(3)) {
+		gii_event_mask first = 0;
+		int povnr = (type - DIJOFS_POV(0)) / sizeof(DWORD);
+		int povbtn = dev->devinfo.num_buttons - dev->povs + povnr;
+		int povaxis = dev->devinfo.num_axes - dev->povs + povnr;
+		if ((data & 0xffff) == 0xffff) {
+			/* POV released */
+			if (!dev->btn[povbtn])
+				return 0;
+			dev->btn[povbtn] = 0;
+			_giiEventBlank(&ev, sizeof(gii_key_event));
+			ev.any.size = sizeof(gii_key_event);
+			ev.any.type = evKeyRelease;
+			ev.any.origin = dev->origin;
+			ev.key.modifiers = 0;
+			ev.key.button = 1 + povbtn;
+			ev.key.sym = GIIK_VOID;
+			ev.key.label = GIIK_VOID;
+			_giiEvQueueAdd(inp, &ev);
+			return emKeyRelease;
+		}
+		_giiEventBlank(&ev, sizeof(gii_val_event));
+		ev.any.size = sizeof(gii_val_event);
+		ev.any.type = evValAbsolute;
+		ev.any.origin = dev->origin;
+		ev.val.first = povaxis;
+		ev.val.count = 1;
+		ev.val.value[0] = data;
+		_giiEvQueueAdd(inp, &ev);
+		if (!dev->btn[povbtn]) {
+			/* First POV direction */
+			dev->btn[povbtn] = 128;
+			_giiEventBlank(&ev, sizeof(gii_key_event));
+			ev.any.size = sizeof(gii_key_event);
+			ev.any.type = evKeyPress;
+			ev.any.origin = dev->origin;
+			ev.key.modifiers = 0;
+			ev.key.button = 1 + povbtn;
+			ev.key.sym = GIIK_VOID;
+			ev.key.label = GIIK_VOID;
+			_giiEvQueueAdd(inp, &ev);
+			return emValAbsolute | emKeyPress;
+		}
+		return emValAbsolute;
+	}
+
 	_giiEventBlank(&ev, sizeof(gii_val_event));
 	ev.any.size = sizeof(gii_val_event);
 	ev.any.type = evValAbsolute;
@@ -559,7 +605,10 @@ GII_di_poll(gii_input *inp, void *arg)
 			for (j = 0, obj = dev->objs; obj; ++j, obj = obj->next) {
 				if (ofs != obj->ofs)
 					continue;
-				return_mask |= GII_send_joy(inp, dev, j,
+				if (ofs < DIJOFS_POV(0)
+				    || ofs > DIJOFS_POV(3))
+					ofs = j;
+				return_mask |= GII_send_joy(inp, dev, ofs,
 						Joy_Buffer[2 * i + 1]);
 			}
 		}
