@@ -33,10 +33,9 @@ static int _GGIcalctotal(ggi_pixel mask)
 {
 	int total;
 
-fprintf(stderr, "MASK 0x%04x = ", mask);
 	for (total=0; mask != 0; mask >>= 1, total++) {
 	}
-fprintf(stderr, "TOTAL %d.\n", total);
+
 	return total;
 }
 
