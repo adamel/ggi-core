@@ -1,7 +1,7 @@
 .TH ggiSetGraphMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode - Set and check a text/graphics mode on a visual
+ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode, ggiSetSimpleMode, ggiCheckSimpleMode \- Set and check a text/graphics mode on a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -14,7 +14,13 @@ ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode - Set and c
 
 .BI "int ggiCheckGraphMode" "(ggi_visual_t visual, int x, int y, int xv, int yv, ggi_graphtype type, ggi_mode *suggested_mode, ...);"
 
+.BI "int ggiSetSimpleMode" "(ggi_visual_t visual, int x, int y, int frames, ggi_graphtype type);"
+
+.BI "int ggiCheckSimpleMode" "(ggi_visual_t visual, int x, int y, int frames, ggi_graphtype type, ggi_mode *suggested_mode);"
+
 .SH DESCRIPTION
+
+The \fBggiCheck{Text,Graph,Simple}Mode\fP and \fBggiSet{Text,Graph,Simple}Mode\fP are convenient versions of \fBggiSetMode\fP. They accept the mode parameters as integer arguments rather than as a \fBggi_mode\fP struct that the application has to fill out. Otherwise, they are functionally equivalent to the 'master' \fBggiCheckMode\fP and \fBggiSetMode\fP functions, and the same mode-setting rules apply.
 
 \fBggiSetTextMode\fP sets a textmode with given columns and rows, virtual columns and rows and a font of the given size.
 
@@ -24,9 +30,16 @@ ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode - Set and c
 
 \fBggiCheckGraphMode\fP checks a graphics mode with the specified mode features.
 
-For \fBggiCheckTextMode\fP and \fBggiCheckGraphMode\fP, the arguments \fBmust\fP be \fBNULL\fP-terminated. Also, if suggested_mode is not \fBNULL\fP, then it will be filled with the suggested mode, as documented under \fBggiCheckMode\fP. In the future, there may be more arguments, but currently there is nothing that may be put between the final \fBNULL\fP and suggested_mode.
+\fBggiSetSimpleMode\fP sets a graphics mode with a visible area of size x,y and frames number of frames and the specified graphics type.
+
+\fBggiCheckSimpleMode\fP checks a graphics mode with the specified mode features.
+
+If suggested_mode is not \fBNULL\fP, then it will be filled with the suggested mode, as documented under \fBggiCheckMode\fP.
 
 In text modes, the font size is the size of the pixel (\fBggi_mode.dpp\fP).
+
+NOTE:
+Multiple buffering cannot be specified with these functions; for that, use \fBggiSetMode\fP or \fBggiSetSimpleMode\fP.
 
 .SH RETURN VALUE
 
@@ -70,4 +83,8 @@ ggiSetMode(&sug_mode);
 .LP
 .RE
 .fi
+
+.SH SEE ALSO
+
+\fBggiOpen\fP 3, \fBggiSetMode\fP 3
 

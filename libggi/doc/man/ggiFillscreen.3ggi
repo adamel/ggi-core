@@ -1,7 +1,7 @@
 .TH ggiFillscreen 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiFillscreen - Fills the entire virtual screen
+ggiFillscreen \- Fills the entire virtual screen
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>

@@ -1,7 +1,7 @@
 .TH ggiSetGCClipping 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiSetGCClipping, ggiGetGCClipping - Set or get the clipping rectangle for a visual
+ggiSetGCClipping, ggiGetGCClipping \- Set or get the clipping rectangle for a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -17,8 +17,6 @@ ggiSetGCClipping, ggiGetGCClipping - Set or get the clipping rectangle for a vis
 Initially the clipping rectangle is the whole virtual screen.
 
 All libGGI drawing primitives obey the clipping rectangle.
-
-For more advanced clipping please use libggi2d.
 
 \fBggiGetGCClipping\fP reads the coordinates of the current clipping rectangle.
 

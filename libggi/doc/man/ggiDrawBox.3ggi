@@ -1,7 +1,7 @@
 .TH ggiDrawBox 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiDrawBox, ggiPutBox, ggiGetBox - Draw, put, and get a rectangle from a visual
+ggiDrawBox, ggiPutBox, ggiGetBox \- Draw, put, and get a rectangle from a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -19,4 +19,8 @@ Draw, put, or get a rectangle at (x,y), extending w pixels in the positive x dir
 .SH RETURN VALUE
 
 All three functions return 0 to indicate success. Any other value indicates an error.
+
+.SH SEE ALSO
+
+\fBggiDrawHLine\fP 3, \fBggiDrawVLine\fP 3, \fBggiDrawLine\fP 3
 

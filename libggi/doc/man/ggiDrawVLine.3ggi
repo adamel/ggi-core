@@ -1,7 +1,7 @@
 .TH ggiDrawVLine 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiDrawVLine, ggiPutVLine, ggiGetVLine - Draw, put, and get a vertical line from a visual
+ggiDrawVLine, ggiPutVLine, ggiGetVLine \- Draw, put, and get a vertical line from a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -19,4 +19,8 @@ Draw, put, or get a vertical line from (x,y), extending h pixels in the positive
 .SH RETURN VALUE
 
 All three functions return 0 to indicate success. Any other value indicates an error.
+
+.SH SEE ALSO
+
+\fBggiDrawHLine\fP 3, \fBggiDrawBox\fP 3, \fBggiDrawLine\fP 3
 

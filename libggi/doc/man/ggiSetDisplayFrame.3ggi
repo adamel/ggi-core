@@ -1,7 +1,7 @@
 .TH ggiSetDisplayFrame 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiSetDisplayFrame, ggiSetWriteFrame, ggiSetReadFrame, ggiGetDisplayFrame, ggiGetWriteFrame, ggiGetReadFrame - Set or get the current frame for display, writing and reading
+ggiSetDisplayFrame, ggiSetWriteFrame, ggiSetReadFrame, ggiGetDisplayFrame, ggiGetWriteFrame, ggiGetReadFrame \- Set or get the current frame for display, writing and reading
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -31,8 +31,6 @@ ggiSetDisplayFrame, ggiSetWriteFrame, ggiSetReadFrame, ggiGetDisplayFrame, ggiGe
 \fBggiGetWriteFrame\fP reports the frame currently written to.
 
 \fBggiSetReadFrame\fP reports the frame currently read from.
-
-Side note: setting different frames for reading and writing the screen is necessary to be able to copy across the frames. Separating that into two function calls makes the Get function easier - a ggiSetDrawingFrames(vis, src,dest) would lead to a ggiGetDrawingFrames(vis,&src,&dest) ... I like this better (HN).
 
 .SH RETURN VALUE
 

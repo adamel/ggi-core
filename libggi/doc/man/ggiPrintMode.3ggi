@@ -1,7 +1,7 @@
 .TH ggiPrintMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiPrintMode, ggiSPrintMode, ggiFPrintMode - Print ggi_mode in human-readable form
+ggiPrintMode, ggiSPrintMode, ggiFPrintMode \- Print ggi_mode in human-readable form
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -14,5 +14,9 @@ ggiPrintMode, ggiSPrintMode, ggiFPrintMode - Print ggi_mode in human-readable fo
 
 .SH DESCRIPTION
 
-These functions print all the members of \fBggi_mode\fP in a human-readable form. \fBggiSPrintMode\fP outputs to a preallocated string buffer, \fBggiFPrintMode\fP outputs to a stdio FILE, and \fBggiPrintMode\fP outputs to standard output. These functions correspond to \fBsprintf\fP, \fBfprintf\fP, and \fBprintf\fP respectively.
+These functions print all the members of \fBggi_mode\fP in a human-readable form. \fBggiSPrintMode\fP outputs to a preallocated string buffer, \fBggiFPrintMode\fP outputs to a stdio FILE, and \fBggiPrintMode\fP outputs to standard output. These functions correspond to \fBsprintf\fP 3, \fBfprintf\fP 3, \fBprintf\fP 3, respectively.
+
+.SH SEE ALSO
+
+\fBggiParseMode\fP 3
 

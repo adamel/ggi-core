@@ -1,7 +1,7 @@
 .TH ggiSetGCForeground 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiSetGCForeground, ggiGetGCForeground, ggiSetGCBackground, ggiGetGCBackground - Set or get the foreground and background colors used in drawing operations in a visual
+ggiSetGCForeground, ggiGetGCForeground, ggiSetGCBackground, ggiGetGCBackground \- Set or get the foreground and background colors used in drawing operations in a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>

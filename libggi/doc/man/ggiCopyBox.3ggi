@@ -1,7 +1,7 @@
 .TH ggiCopyBox 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiCopyBox - Copy a rectangular area
+ggiCopyBox \- Copy a rectangular area
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -17,4 +17,8 @@ This is a area-to-area-blit, all in the same visual. Copy the box described by x
 .SH RETURN VALUE
 
 0 for OK, otherwise an error code.
+
+.SH SEE ALSO
+
+\fBggiCrossBlit\fP 3
 

@@ -1,7 +1,7 @@
 .TH ggiSetFlags 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiRemoveFlags - Set or get flags affecting operation on a visual
+ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiRemoveFlags \- Set or get flags affecting operation on a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -65,5 +65,5 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 
 .SH SEE ALSO
 
-ggiFlush(3).
+\fBggiFlush\fP 3
 

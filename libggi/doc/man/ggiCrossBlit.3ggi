@@ -1,7 +1,7 @@
 .TH ggiCrossBlit 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiCrossBlit - Copy a rectangular area between two visuals
+ggiCrossBlit \- Copy a rectangular area between two visuals
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -19,4 +19,8 @@ This function does not perform stretching.
 .SH RETURN VALUE
 
 0 for OK, otherwise an error code.
+
+.SH SEE ALSO
+
+\fBggiCopyBox\fP 3
 

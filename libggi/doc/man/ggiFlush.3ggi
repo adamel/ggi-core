@@ -1,7 +1,7 @@
 .TH ggiFlush 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiFlush - Flush all pending output
+ggiFlush \- Flush all pending output
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>

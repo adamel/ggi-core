@@ -1,7 +1,7 @@
 .TH ggiInit 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiInit, ggiExit - Initialize and uninitialize LibGGI
+ggiInit, ggiExit \- Initialize and uninitialize LibGGI
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -49,7 +49,7 @@ INITIALIZE AND UNINITIALIZE LIBGGI
 .sp
 if (!ggiInit())
 {
-        exit(EXIT_FAILURE);  /* can't start! */
+        exit(1);  /* can't start! */
 }
 
 \fI /* Do some libggi stuff */\fP

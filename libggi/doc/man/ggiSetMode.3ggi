@@ -1,7 +1,7 @@
 .TH ggiSetMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiSetMode, ggiCheckMode, ggiGetMode - Set, check or get a mode on a visual
+ggiSetMode, ggiCheckMode, ggiGetMode \- Set, check or get a mode on a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -31,4 +31,8 @@ For \fBggiSetMode\fP, if the mode cannot be set, a mode is suggested in *tm, but
 For \fBggiCheckMode\fP, a return of 0 means that a \fBggiSetMode\fP call for the given mode mode would succeed. Otherwise, the mode given cannot be set. (But the modified mode passed back to the application \fBshould\fP work.)
 
 \fBggiGetMode\fP gets the current mode. tm will be filled with the current mode on return.
+
+.SH SEE ALSO
+
+\fBggiOpen\fP 3, \fBggiSetGraphMode\fP 3
 

@@ -1,7 +1,7 @@
 .TH ggiSetPalette 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiSetPalette, ggiGetPalette - Manipulate the palette of a visual
+ggiSetPalette, ggiGetPalette \- Manipulate the palette of a visual
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>

@@ -1,7 +1,7 @@
 .TH ggiParseMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
-ggiParseMode - Parse a text mode-string into a mode
+ggiParseMode \- Parse a text mode-string into a mode
 
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
@@ -79,7 +79,7 @@ text mode with 100 virtual lines
 .TP
 .B 0
 
-on success, i.e. the string was correct. However, errors involving \fBGT_*\fP, position information, or mismatched brackets do not make it fail; these errors are simply ignored. (even a double T in [T16T]) do not make it fail a missing ] from the bitdepth field is ignored, no failure
+on success, i.e. the string was correct. However, errors involving \fBGT_*\fP, position information, or mismatched brackets do not make it fail; these errors are simply ignored.
 
 .TP
 .B -1
@@ -87,4 +87,8 @@ on success, i.e. the string was correct. However, errors involving \fBGT_*\fP, p
 if there is text that can not be parsed. This text is printed to stderr. All parameters parsed so far are written into m.
 
 So m contains all parameters that have been successfully parsed. For most applications there will be no need for testing \fBggiParseMode\fP for failure.
+
+.SH SEE ALSO
+
+\fBggiPrintMode\fP 3
 
