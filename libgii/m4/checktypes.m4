@@ -8,6 +8,7 @@ AC_CHECK_SIZEOF(short, 2)
 AC_CHECK_SIZEOF(int, 4)
 AC_CHECK_SIZEOF(long, 4)
 AC_CHECK_SIZEOF(long long, 8)
+AC_CHECK_SIZEOF(__int64)
 
 if test "x$cross_compiling" = "xyes"; then
   AC_MSG_WARN([
@@ -49,7 +50,7 @@ elif test "$ac_cv_sizeof_char" = "4"; then
   GGI_32="char"
 elif test "$ac_cv_sizeof_short" = "4"; then
   GGI_32="short"
-elif test "$ac_cv_sizeof_long_LONG" = "4"; then
+elif test "$ac_cv_sizeof_long_long" = "4"; then
   GGI_32="long long"
 else
   AC_MSG_ERROR(No 32-bit datatype on this system???)
@@ -65,6 +66,8 @@ elif test "$ac_cv_sizeof_short" = "8"; then
   GGI_64="short"
 elif test "$ac_cv_sizeof_long_long" = "8"; then
   GGI_64="long long"
+elif test "$ac_cv_sizeof___int64" = "8"; then
+  GGI_64="__int64"
 fi
 
 have_64bit_int="no"
