@@ -796,7 +796,7 @@ if test "x$build_svga_target" != "xno"; then
 		[ -lvga ]),
 	build_vgagl_helper="no")
 else
-	build_vgagl_helper="no")
+	build_vgagl_helper="no"
 fi
 
 if test "x$build_terminfo_target" != "xno"; then
