@@ -184,11 +184,13 @@ typedef struct gii_cmddata_getvalinfo {
 	gii_valrange	range;
 	gii_phystype	phystype;
 
+#if 0
 	ggi_float SI_base,SI_factor;
 	/* So that the SI value can be computed as follows:
 	 * SI = valinfo.SI_base + SI_factor * (ggi_float) event.value[N]; 
 	 * SI_factor == 0.0 means "factor unknown or nonlinear" 
 	 */
+#endif
 
 } gii_cmddata_getvalinfo;
 
