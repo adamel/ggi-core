@@ -1,12 +1,18 @@
 SUBDIRS = $(GGSUBDIRS)
+if PTLOCK
+TEMPSCHEDHACK = -DDO_SCHED
+else
+TEMPSCHEDHACK =
+endif
+
 INCLUDES = -DBUILDING_LIBGG -I$(top_srcdir)/include -I$(top_builddir)/include \
-	$(extra_includes)
+	$(extra_includes) $(TEMPSCHEDHACK)
 libgg_la_LIBADD = $(GGDLLIBS)
 
 lib_LTLIBRARIES = libgg.la
 
 if PTLOCK
-mutex_src = ptlock.c
+mutex_src = ptlock.c ptsched.c task.c
 else
 if DLPTLOCK
 mutex_src = dlptlock.c

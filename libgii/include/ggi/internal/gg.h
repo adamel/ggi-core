@@ -73,6 +73,22 @@ void _ggExitLocks(void);
 
 void _gg_death_spiral(void);
 
+
+/*
+******************************************************************************
+ Task scheduler
+******************************************************************************
+*/
+int _ggTaskInit(void);
+void _ggTaskExit(void);
+typedef int (*_gg_task_fn)(void);
+
+int _gg_task_tock(void);
+int _gg_task_tick(void);
+int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop, 
+			 _gg_task_fn *xit, int rate);
+
+
 __END_DECLS
 
 #endif /* _GGI_INTERNAL_GG_H */

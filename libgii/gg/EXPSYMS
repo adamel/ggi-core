@@ -1,5 +1,7 @@
+ggAddTask
 ggCleanupForceExit
 ggConfigExpandAlias
+ggDelTask
 ggDPrintf
 ggExit
 ggFreeConfig
@@ -19,6 +21,7 @@ ggMatchConfig
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
+ggTimeBase
 ggTryLock
 ggUnlock
 ggUnregisterCleanup

@@ -67,6 +67,44 @@ GGAPIFUNC void ggCleanupForceExit(void);
 
 /*
 ******************************************************************************
+ Functions and structures for using the task scheduler
+******************************************************************************
+*/
+
+/* Scheduler tick counter wraps at this value */
+#define GG_SCHED_TICK_WRAP      32768
+
+struct gg_task;
+typedef int (gg_task_callback_fn)(struct gg_task *task);
+
+struct gg_task {
+	gg_task_callback_fn	*cb;    /* Function to call to run task	     */
+	void			*hook;  /* Task data can be hung here        */
+	int                     pticks; /* Run once every pticks ticks.      */
+	int                     ncalls; /* Run ncalls times (0 = infinite)   */
+
+/* The rest of this structure is private/internal, do not touch.
+ * It should be initialized to all NULL before adding the task.
+ */
+	void                    *exelock;   /* Prevents reentry              */
+	int                     lasttick;   /* # of tick when task last run  */
+
+/* Double-linked, reorderable ring-list of all registered tasks.             */
+	struct gg_task          *next;
+	struct gg_task          *last;
+
+/* Double-linked ordered linear-list of tasks with expired deadlines         */
+	struct gg_task          *nextdl;
+	struct gg_task          *lastdl;
+};
+
+GGAPIFUNC int ggAddTask(struct gg_task *task);
+GGAPIFUNC int ggDelTask(struct gg_task *task);
+GGAPIFUNC int ggTimeBase(void);
+
+
+/*
+******************************************************************************
  Misc functions
 ******************************************************************************
 */
@@ -215,10 +253,10 @@ enum gg_swartype {
 
 #ifdef GG_HAVE_INT64
 
-	GG_SWAR_64BITC	=	0x0000000100000000LL, /* Fast 64b math vs 32b */
-	GG_SWAR_MVI	=	0x0000000200000000LL, /* available in 32b mode?*/
+	GG_SWAR_64BITC	=	0x0000000100000000LL, /* Fast 64b vs 32b    */
+	GG_SWAR_MVI	=	0x0000000200000000LL, /* avail in 32b mode? */
 	GG_SWAR_MAX2	=	0x0000000400000000LL,
-	GG_SWAR_MDMX	=	0x0000000800000000LL, /* available in 32b mode?*/
+	GG_SWAR_MDMX	=	0x0000000800000000LL, /* avail in 32b mode? */
 	GG_SWAR_MAJC	=	0x0000001000000000LL,
 	GG_SWAR_VIS	=	0x0000002000000000LL,
 
@@ -236,3 +274,4 @@ GGAPIFUNC enum gg_swartype ggGetSwarType(void);
 __END_DECLS
 
 #endif /* _GGI_GG_H */
+

@@ -116,7 +116,7 @@ int ggInit(void)
 	if (_gg_optlist[_GG_OPT_SIGNUM].result[0] != 'n') {
 		int res;
 		errno = 0;
-		res = (int)strtoul(_gg_optlist[_GG_OPT_SIGNUM].result,NULL,16);
+		res = (int)strtoul(_gg_optlist[_GG_OPT_SIGNUM].result,NULL,10);
 #ifdef HAVE_SIGACTION
 		do {
 			struct sigaction sa;
@@ -156,6 +156,9 @@ int ggInit(void)
 	/* Lock serves as memory barrier for everything above. */
 	ggLock(_gg_global_mutex);
 	_gg_init_cleanups();
+#ifdef DO_SCHED
+	_ggTaskInit();
+#endif
 	_ggLibIsUp++;
 	ggUnlock(_gg_global_mutex);
 	
@@ -182,6 +185,9 @@ int ggExit(void)
 	 * functions, including ggExit(), so it is not our fault
 	 * if things blow up, but we do our best.
 	 */
+#ifdef DO_SCHED
+	_ggTaskExit();
+#endif
         _gg_do_graceful_cleanup()
 #if HAVE_EXIT
           && _exit(0);
