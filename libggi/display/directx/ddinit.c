@@ -206,7 +206,7 @@ static int CreateBackup(directx_priv * priv)
 	rc = IDirectDraw_CreateSurface(priv->lpddext, &bddsd, &priv->lpbdds, NULL);
 	if (rc) {
 #ifdef HAVE_SNPRINTF
-		sprintf(message, 100, "CreateBackup error : %ld. Exiting", rc & 0xffff);
+		snprintf(message, 100, "CreateBackup error : %ld. Exiting", rc & 0xffff);
 #else
 		sprintf(message, "CreateBackup error : %ld. Exiting", rc & 0xffff);
 #endif
