@@ -523,17 +523,12 @@ static int tclient_connect(int fd, struct sockaddr *serv_addr, int addrlen)
 	}
 
 	do {
-		struct timeval tv;
-
 		FD_ZERO(&wfds);
 		FD_SET(fd, &wfds);
 		FD_ZERO(&efds);
 		FD_SET(fd, &efds);
 
-		tv.tv_sec = 1;
-		tv.tv_usec = 0;
-
-		err = select(fd+1, NULL, &wfds, &efds, &tv);
+		err = select(fd+1, NULL, &wfds, &efds, NULL);
 	} while ((err < 0) && (errno == EINTR));
 
 	if (err < 0) {
