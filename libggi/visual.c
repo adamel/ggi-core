@@ -160,15 +160,15 @@ ggi_visual *_ggiNewVisual(void)
 	vis->version=GGI_VERSION_VISUAL;
 	vis->numknownext=0;
 	vis->extlist=NULL;
+	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
 	LIBGGI_PIXFMT(vis)=_ggi_malloc(sizeof(ggi_pixelformat));
-	LIBGGI_DBS(vis)=_ggi_malloc(sizeof(ggi_db_internal));
-	LIBGGI_DBS(vis)->app.num=LIBGGI_DBS(vis)->priv.num=0;
-	LIBGGI_DBS(vis)->app.bufs=LIBGGI_DBS(vis)->priv.bufs=NULL;
+
+	LIBGGI_DBLIST(vis)=_ggi_malloc(sizeof(ggi_db_internal));
+	LIBGGI_DBLIST(vis)->app.num=LIBGGI_DBLIST(vis)->priv.num=0;
+	LIBGGI_DBLIST(vis)->app.bufs=LIBGGI_DBLIST(vis)->priv.bufs=NULL;
+
 	LIBGGI_FLAGS(vis)=0;
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
-	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
-	LIBGGI_GC(vis)=(ggi_gc *)_ggi_malloc(sizeof(ggi_gc));
- 	LIBGGI_GC(vis)->version=0;
 	LIBGGI_EVMASK(vis)=emAll;
 
 	_ggiZapMode(vis,~0);
@@ -184,9 +184,8 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	free(vis->opdraw);
 	free(vis->opgc);
 	free(LIBGGI_MODE(vis));
-	free(LIBGGI_GC(vis));
 	free(LIBGGI_PIXFMT(vis));
-	free(LIBGGI_DBS(vis));
+	free(LIBGGI_DBLIST(vis));
 	free(vis);
 }
 

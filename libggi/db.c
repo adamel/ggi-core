@@ -20,6 +20,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.5  1998/08/08 17:10:20  marcus
+ *	General cleanup of structures.
+ *	
  *	Revision 1.4  1998/08/08 11:48:19  marcus
  *	Added new DirectBuffer scheme and ggi_pixelformat
  *	Removed all messing with ggi_gc from the generic driverlibs,
@@ -121,12 +124,12 @@ int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx)
 
 int  ggiDBGetNumBuffers(ggi_visual_t vis)
 {
-	return LIBGGI_DBS(vis)->app.num;
+	return LIBGGI_DBLIST(vis)->app.num;
 }
 
 const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum)
 {
-	if (bufnum > 0 && bufnum <= LIBGGI_DBS(vis)->app.num)
-		return LIBGGI_DBS(vis)->app.bufs[bufnum-1];
+	if (bufnum > 0 && bufnum <= LIBGGI_DBLIST(vis)->app.num)
+		return LIBGGI_DBLIST(vis)->app.bufs[bufnum-1];
 	return NULL;
 }
