@@ -174,6 +174,8 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->opcolor->setpalvec = GGI_memory_setpalvec;
 	}
+
+	vis->opgc->gcchanged = NULL; /* kick _default_error off hook. */
 	
 	return 0;
 }
