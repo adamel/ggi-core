@@ -8,6 +8,9 @@
 	* display/fbdev/visual.c:
 	Set LIBGGI_PRIVATE(vis) = NULL when done with do_cleanup().
 
+	* default/color/color.c, default/color/color.h, default/color/visual.c:
+	GGI_color_PAL_mapcolor(): cache previous value for faster lookup.
+
 	* default/linear_32/crossblit.c:
 	Calling memcpy() in crossblit_same() gives crappy performance.
 	Use our own C code instead.
