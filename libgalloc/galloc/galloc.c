@@ -640,6 +640,11 @@ int ggiGACopy2Write(ggiGA_resource_handle handle, ggiGA_resource_handle copy)
 		goto err0;
 	}	/* if */
 
+	if (handle->storage_ok & GA_STORAGE_READONLY) {
+		rc = GALLOC_EFAILED;
+		goto err0;
+	}	/* if */
+
 
 	LIB_ASSERT(handle->priv == copy->priv);
 	LIB_ASSERT(handle->priv_size == copy->priv_size);
