@@ -50,9 +50,28 @@ ggifunc_setdisplayframe	GGI_fbdev_setdisplayframe;
 ggifunc_kgicommand	GGI_fbdev_kgicommand;
 
 
+typedef struct ggi_fbdev_timing {
+	uint32 xres;		/* visible resolution		*/
+	uint32 yres;
+	uint32 xres_virtual;	/* virtual resolution		*/
+	uint32 yres_virtual;
+	uint32 bits_per_pixel;	/* guess what			*/
+
+	uint32 pixclock;	/* pixel clock in ps (pico seconds) */
+	uint32 left_margin;	/* time from sync to picture	*/
+	uint32 right_margin;	/* time from picture to sync	*/
+	uint32 upper_margin;	/* time from sync to picture	*/
+	uint32 lower_margin;
+	uint32 hsync_len;	/* length of horizontal sync	*/
+	uint32 vsync_len;	/* length of vertical sync	*/
+	uint32 sync;		/* see FB_SYNC_*		*/
+	uint32 vmode;		/* see FB_VMODE_*		*/
+
+	struct ggi_fbdev_timing *next; /* pointer to next mode	*/
+} ggi_fbdev_timing;
+
 /* Visual-specific private data */
-typedef struct fbdev_hook
-{	
+typedef struct {	
 	/* Framebuffer info */
 	void *fb_ptr;
 	long  fb_size;
@@ -61,7 +80,8 @@ typedef struct fbdev_hook
 	int   fbnum;
 	int   vtnum;
 	int   visidx;
-	int   need_modedb;
+	int   need_timings;
+	ggi_fbdev_timing *timings;
 	int   flags;
 #define		GGI_FBDEV_1BPP_REV	1 /* 1bpp uses high-bit right */
 #define		GGI_FBDEV_4BPP_REV	1 /* 4bpp uses high-bit right */
@@ -97,23 +117,23 @@ typedef struct fbdev_hook
 	char   *accel;
 	int	have_accel;
 	void   *accelpriv;		/* Accel lib private data */
-	volatile uint8  *mmioaddr;	/* Faster access for accel lib */
+	volatile uint8    *mmioaddr;	/* Faster access for accel lib */
 	ggifunc_flush	  *flush;
 	ggifunc_idleaccel *idleaccel;
 
 	/* Misc */
 	void	*lock;		/* Pointer to the fbdev common lock */
 	int	*refcount;	/* Pointer to the refcount */
-} fbdev_hook;
+} ggi_fbdev_priv;
 
-#define FBDEV_PRIV(vis) ((fbdev_hook *)LIBGGI_PRIVATE(vis))
+#define FBDEV_PRIV(vis) ((ggi_fbdev_priv *)LIBGGI_PRIVATE(vis))
 
 /* Multihead safe ioctls */
 #ifdef FBDEV_MH
 static inline int fbdev_doioctl(ggi_visual *vis, int req, void *arg)
 {
 	struct fb_con2fbmap conmap;
-	fbdev_hook *priv = FBDEV_PRIV(vis);
+	ggi_fbdev_priv *priv = FBDEV_PRIV(vis);
 	int ret;
 	int err; /* In case ggUnlock modifies errno */
 
