@@ -48,33 +48,42 @@
 ***************************************************************************
 */
 
-#ifdef USE_THREADS
+#ifdef USE_BROKEN_THREADS	/* Was USE_THREADS, bus as long as this doesn't work ... */
+#warning using pthreads mutex implementation this is know to cause problems
 #define _ggiLockInit(mutex) \
 	do { \
+		int _lock_temp_status; \
 		(mutex).m = _ggi_malloc(sizeof(pthread_mutex_t)); \
-		pthread_mutex_init((mutex).m, NULL); \
-		DPRINT("Created Lock %p from %ld.\n",mutex.m,pthread_self()); \
+		_lock_temp_status=pthread_mutex_init((mutex).m, NULL); \
+		DPRINT("Created Lock %p from %ld RC=%d.\n",mutex.m,pthread_self(),_lock_temp_status); \
+		_lock_temp_status; \
 	} while (0)
 
 #define _ggiLockDestroy(mutex) \
 	do { \
-		DPRINT("Destryoing Lock %p from %ld.\n",mutex.m,pthread_self()); \
-		pthread_mutex_destroy((mutex).m); \
+		int _lock_temp_status; \
+		_lock_temp_status=pthread_mutex_destroy((mutex).m); \
+		DPRINT("Destryoing Lock %p from %ld RC=%d.\n",mutex.m,pthread_self(),_lock_temp_status); \
 		free((mutex).m); (mutex).m=NULL; \
+		_lock_temp_status; \
 	} while (0)
 
 #define _ggiLock(mutex)		\
 	do { \
+		int _lock_temp_status; \
 		DPRINT("Before Locking %p from %ld.\n",mutex.m,pthread_self()); \
-		pthread_mutex_lock((mutex).m); \
-		DPRINT("After  Locking %p from %ld.\n",mutex.m,pthread_self()); \
+		_lock_temp_status=pthread_mutex_lock((mutex).m); \
+		DPRINT("After  Locking %p from %ld RC=%d.\n",mutex.m,pthread_self(),_lock_temp_status); \
+		_lock_temp_status; \
 	} while(0)
 
 #define _ggiUnlock(mutex)	\
 	do { \
+		int _lock_temp_status; \
 		DPRINT("Before UnLocking %p from %ld.\n",mutex.m,pthread_self()); \
-		pthread_mutex_unlock((mutex).m); \
-		DPRINT("After  UnLocking %p from %ld.\n",mutex.m,pthread_self()); \
+		_lock_temp_status=pthread_mutex_unlock((mutex).m); \
+		DPRINT("After  UnLocking %p from %ld RC=%d.\n",mutex.m,pthread_self(),_lock_temp_status); \
+		_lock_temp_status; \
 	} while(0)
 
 /* Returns non-zero if failed to lock. */
@@ -86,26 +95,39 @@
 	do { \
 		(mutex).i = _ggi_malloc(sizeof(int)); \
 		*(mutex).i = 0; \
+		DPRINT("Created Lock %p from %ld State=%d.\n",mutex.i,getpid(),*(mutex).i); \
 	} while (0)
 
 #define _ggiLockDestroy(mutex) \
 	do { \
+		DPRINT("Destroying Lock %p from %ld State=%d.\n",mutex.i,getpid(),*(mutex).i); \
 		free((mutex).i); (mutex).i=NULL; \
 	} while (0)
 
 #define _ggiLock(mutex)	\
-	while (++(*(mutex).i) != 1) { (*(mutex).i)--; _ggi_usleep(10000); }
+	do { \
+	while (++(*(mutex).i) != 1) { \
+		 (*(mutex).i)--; \
+		 DPRINT("Lock %p is waiting from %ld State=%d.\n",mutex.i,getpid(),*(mutex).i); \
+		 _ggi_usleep(10000); \
+	} \
+	 DPRINT("Lock %p is o.k. from %ld State=%d.\n",mutex.i,getpid(),*(mutex).i); \
+	}while(0)
 
 #define _ggiUnlock(mutex) \
-	do { (*(mutex).i)--; } while (0)
+	do { (*(mutex).i)--; \
+	     DPRINT("UnLock %p from %ld State=%d.\n",mutex.i,getpid(),*(mutex).i); \
+	} while (0)
 
 /* Returns non-zero if failed to lock. */
 static __inline int _ggiTryLock(ggi_mutex mutex) {
 
 	if (++(*mutex.i) != 1) { 
 		(*mutex.i)--; 
+		DPRINT("TryLock failed  for %p from %ld State=%d.\n",mutex.i,getpid(),*(mutex).i);
 		return -1;
 	} else {
+		DPRINT("TryLock success for %p from %ld State=%d.\n",mutex.i,getpid(),*(mutex).i);
 		return 0;
 	}
 }

@@ -77,7 +77,7 @@ typedef struct ggi_gc
 } ggi_gc;
 
 /* ggi_mutex */
-#ifdef USE_THREADS
+#ifdef USE_BROKEN_THREADS	/* FIXME PLEASE !*/
 #include <pthread.h>
 typedef union {
 	pthread_mutex_t *m;
