@@ -4,58 +4,68 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-filter-save">
 
-  <refmeta>
-    <refentrytitle><systemitem>filter-save</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>filter-save</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>filter-save</systemitem></refname>
+<refnamediv>
+    <refname id="filter-save">filter-save</refname>
     <refpurpose>Event saver</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>filter-save</command>
-      <arg choice="plain">:</arg>
-      <arg><replaceable>file</replaceable></arg>
-    </cmdsynopsis>
-    <cmdsynopsis>
-      <command>filter-save</command>
-      <arg choice="plain">:</arg>
-      <arg>|<replaceable>cmd</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+     <command>filter-save</command>
+    <arg choice="plain">:</arg>
+    <arg><replaceable>file</replaceable></arg>
+</cmdsynopsis>
+
+<cmdsynopsis>
+    <command>filter-save</command>
+    <arg choice="plain">:</arg>
+    <arg>|<replaceable>cmd</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
 
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     <systemitem>filter-save</systemitem> writes all events to a
     file. This can be useful to repeat the same event flow later.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+
     <varlistentry>
-      <term><replaceable>file</replaceable></term>
-      <listitem>
-        <para>
-	Name of the destination file; the default is the standard output.
-	</para>
-      </listitem>
+    <term><replaceable>file</replaceable></term>
+    <listitem><para>
+    Name of the destination file; the default is the standard output.
+    </para></listitem>
     </varlistentry>
+
     <varlistentry>
-      <term><replaceable>cmd</replaceable></term>
-      <listitem>
-        <para>
-	  If the specified name starts with a "|", the following
-	  string is executed as a command and the filter output is
-	  piped into the new process' stdin.
-	</para>
-      </listitem>
+    <term><replaceable>cmd</replaceable></term>
+    <listitem><para>
+    If the specified name starts with a "|", the following
+    string is executed as a command and the filter output is
+    piped into the new process' stdin.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+
+    </variablelist>
+
+</refsect1>
+
+<refsect1><title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="input-file"/></member>
+</simplelist>
 </refsect1>
 
 </refentry>

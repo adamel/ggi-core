@@ -21,22 +21,15 @@ This structure is used for \fBevPtrButtonPress\fR and \fBevPtrButtonRelease\fR e
 .SH STRUCTURE MEMBERS
 \fBgii_pbutton_event\fR simply specifies that the \fBbutton\fR is pressed or released.
 
-Pointer buttons are specified in order of common usage, with 1 being the primary button:
-.nf
-
-#define GII_PBUTTON_LEFT        1
-#define GII_PBUTTON_PRIMARY     1
-#define GII_PBUTTON_FIRST       1
-
-#define GII_PBUTTON_RIGHT       2
-#define GII_PBUTTON_SECONDARY   2
-#define GII_PBUTTON_SECOND      2
-
-#define GII_PBUTTON_MIDDLE      3
-#define GII_PBUTTON_TERTIARY    3
-#define GII_PBUTTON_THIRD       3
-    
-.fi
+Pointer buttons are specified in order of common usage, with 1 being the primary button. The following values are defined:
+.RS
+.IP \(bu 4
+\fBGII_PBUTTON_LEFT\fR, \fBGII_PBUTTON_PRIMARY\fR, \fBGGI_PBUTTON_FIRST\fR equal 1.
+.IP \(bu 4
+\fBGII_PBUTTON_RIGHT\fR, \fBGII_PBUTTON_SECONDARY\fR, \fBGGI_PBUTTON_SECOND\fR equal 2.
+.IP \(bu 4
+\fBGII_PBUTTON_MIDDLE\fR, \fBGII_PBUTTON_TERTIARY\fR, \fBGGI_PBUTTON_THIRD\fR equal 3.
+.RE
 
 Of course, applications should avoid hardcoding mouse button values.
 .SH SEE ALSO

@@ -23,12 +23,12 @@ typedef union gii_event {
 .fi
 .nf
 
-#define COMMON_DATA  \
-        uint8   size;           /* size of event in bytes       */\
-        uint8   type;           /* type of this event           */\
-        sint16  error;          /* error (for replies)          */\
-        uint32  origin;         /* origin device (etc)          */\
-        uint32  target;         /* target device (etc)          */\
+#define COMMON_DATA  \\
+        uint8   size;           /* size of event in bytes       */\\
+        uint8   type;           /* type of this event           */\\
+        sint16  error;          /* error (for replies)          */\\
+        uint32  origin;         /* origin device (etc)          */\\
+        uint32  target;         /* target device (etc)          */\\
         struct  timeval time     /* timestamp                    */
 
 .fi
@@ -41,13 +41,14 @@ typedef struct {
 } gii_any_event;
 
 .fi
-Events are of type \fBgii_event\fR. It is a union of all of the structures for each specific type of event.
+Events are of type \fBgii_event\fR. It is an union of all of the structures for each specific type of event.
 .SH STRUCTURE MEMBERS
 All of the event structures contains housekeeping information at the beginning, as defined by \fBCOMMON_DATA\fR.
 
 Thus, by analyzing the contents of \fBany.type\fR, you can determine what the given event is, and select the appropriate member of the \fBgii_event\fR union to access to get at the event data.
 
 The comon fields found in any event structure are:
+.RS
 .TP
 \fBsize\fR
 Specifies the size of the given event (in bytes).
@@ -66,44 +67,43 @@ A device handle: it distinguishes one input device from another. Other than that
 .PP
 .TP
 \fBtarget\fR
-Also a device handle, but for distinguishes input devices when sending events to an input device via .
+Also a device handle, but for distinguishes input devices when sending events to an input device via \fBgiiEventSend\fR (3).
 .PP
 .TP
 \fBtime\fR
 Indicates when the event in question has been generated. See \fBgettimeofday\fR (2) for more info on the \fBtimeval\fR structure.
 .PP
+.RE
 .SH EVENT TYPES
-The different types of events are defined as an enumeration.
-.nf
-
-typedef enum gii_event_type {
-
-        evNothing = 0,  /* event is not valid. (must be zero)   */
-
-        evCommand,      /* report command/do action             */
-        evInformation,  /* notification of new information      */
-
-        evExpose,       /* exposure event                       */
-
-        /* empty slot */
-
-        evKeyPress=5,   /* key has been pressed                 */
-        evKeyRelease,   /* key has been released                */
-        evKeyRepeat,    /* automatically repeated keypress      */
-
-        evPtrRelative,  /* pointer movements reported relative  */
-        evPtrAbsolute,  /* pointer movements reported absolute  */
-        evPtrButtonPress,       /* pointer button pressed       */
-        evPtrButtonRelease,     /* pointer button released      */
-
-        evValRelative,  /* valuator change (reported relative)  */
-        evValAbsolute,  /* valuator change (reported absolute)  */
-
-        evLast          /* must be less than 33                 */
-
-} gii_event_type;
-
-.fi
+The different types of events are defined as an enumeration of type gii_event_type. The possible values are:
+.RS
+.IP \(bu 4
+\fBevNothing\fR : event is not valid.
+.IP \(bu 4
+\fBevCommand\fR : report command or do action.
+.IP \(bu 4
+\fBevInformation\fR : notification of new information.
+.IP \(bu 4
+\fBevExposure\fR : exposure event.
+.IP \(bu 4
+\fBevKeyPress\fR : a key has been pressed.
+.IP \(bu 4
+\fBevKeyRelease\fR : a key has been released.
+.IP \(bu 4
+\fBevKeyRepeat\fR : automatically repeated keypress.
+.IP \(bu 4
+\fBevPtrRelative\fR : pointer movement reported in relative coordinates.
+.IP \(bu 4
+\fBevPtrAbsolute\fR : pointer movement reported in absolute coordinates.
+.IP \(bu 4
+\fBevPtrButtonPress\fR : a pointer button has been pressed.
+.IP \(bu 4
+\fBevPtrButtonRelease\fR : a pointer button has been released.
+.IP \(bu 4
+\fBevValRelative\fR : valuator change reported as a relative value.
+.IP \(bu 4
+\fBevValAbsolute\fR : valuator change reported as an absolute value.
+.RE
 .SH EVENT MASKS
 gii_event_mask is passed to various event handling functions to indicate which types of events the program is interested in. The list below sums the available event masks:
 .RS

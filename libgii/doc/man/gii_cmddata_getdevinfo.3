@@ -16,6 +16,7 @@ typedef struct {
 
 .fi
 .SH STRUCTURE MEMBERS
+.RS
 .TP
 \fBlongname\fR
 A human-redable NULL terminated string identifying the device.
@@ -29,12 +30,13 @@ A 4 chars(+null) identifier for the device.
 This mask tells what kind of events this device can generate.
 .PP
 .TP
-\fBnum_button\fR
+\fBnum_buttons\fR
 The number of button this device has. \fBGII_NUM_UNKNOWN\fR means that the number of button is not known.
 .PP
 .TP
 \fBnum_axes\fR
-???
+The number of axes this device has.
 .PP
+.RE
 .SH SEE ALSO
 \fBgiiQueryDeviceInfo\fR (3) 

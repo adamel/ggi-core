@@ -16,7 +16,7 @@ int \fBgiiClose\fR( gii_input_t \fIinp\fR );
 
 The optional arguments are a \fBNULL\fR-terminated list of pointers, which are used to give additional information to the targets. Currently only the first pointer is specified: void *\fIargptr\fR, a pointer to a library-specific struct. It is used to pass parameters that are not easily transferable in textual form.
 
-Parameters which can be represented in text format are usually transfered in the \fIinput\fR parameter, in the format: \fIlibrary_name\fR: \fIarguments\fR
+Parameters which can be represented in text format are usually transfered in the \fIinput\fR parameter, in the format: \fBlibrary_name:arguments\fR
 
 \fBgiiJoinInputs\fR joins two inputs into one. From a programmers' point of view, this closes both \fIinp\fR and \fIinp2\fR and opens an new input that combines both inputs into one. That is, after \fBgiiJoinInputs\fR has completed, there is no need to \fBgiiClose\fR \fIinp\fR and \fIinp2\fR any more. When cleaning up, you need to close the returned input instead. See the example for details. However the inputs are not actually closed or reopened internally. That is, you will not get any startup-events or similar the driver generates, though pending events of both old inputs are transferred to the newly created input.
 
@@ -24,14 +24,18 @@ Parameters which can be represented in text format are usually transfered in the
 
 \fBgiiClose\fR releases and destroys an open input and its associated internal control structures. This will put back input streams to their default modes, etc.
 
-If you want to handle input while also using LibGGI, using LibGII functions such as \fBgiiOpen\fR is almost certainly not what you want. Use LibGGI functions such as with the LibGGI visual instead.
+.RS
+\fBImportant:\fR
+If you want to handle input while also using LibGGI, using LibGII functions such as \fBgiiOpen\fR is almost certainly not what you want. Use LibGGI functions such as \fBggiEventRead\fR (3) with the LibGGI visual instead.
+.RE
 .SH RETURN VALUE
-\fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input (gii_input_t), or \fBNULL\fR for error.
+\fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input, or \fBNULL\fR for error. The gii_input_t type is opaque to the programmer and can only be used through GGI functions.
 
 \fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an error code.
 
-\fBgiiSplitInputs\fR returns \fBGGI_OK\fR (== 0) for normal success, or \fB1\fR if the input which was split off was the same as the one passed in \fIinp\fR (in which case, newhand may contain a handle to a joined set of visuals.) Otherwise, it returns an error code.
+\fBgiiSplitInputs\fR returns \fBGGI_OK\fR (== 0) for normal success, or \fB1\fR if the input which was split off was the same as the one passed in \fIinp\fR (in which case, \fInewhand\fR may contain a handle to a joined set of visuals.) Otherwise, it returns an error code.
 .SH EXAMPLES
+.SS GII input management
 .nf
 
 gii_input_t inp, inp2, inp3;

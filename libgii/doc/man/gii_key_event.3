@@ -20,6 +20,7 @@ typedef struct gii_key_event {
 .fi
 The \fBgii_key_event\fR structure represents key/button events from keyboards and other devices.
 .SH GENERATED EVENTS
+.RS
 .TP
 \fBevKeyPress\fR
 The key specified in the structure is pressed. Not repeatedly produced while holding down the key.
@@ -34,7 +35,9 @@ Makes sense when dealing with character input. A key is being held down and the 
 
 The key repeat rate and the delay before repeat is unspecified and depends on the user's environment.
 .PP
+.RE
 .SH STRUCTURE MEMBERS
+.RS
 .TP
 \fBmodifiers\fR
 Result of bitwise-or of the following flags, indicating certain shift states:
@@ -69,6 +72,10 @@ The 'symbol' of the key, which is the resultant character produced by the key. T
 \fBlabel\fR
 The actual label visible on the key in question. This is either the symbol produced when there are no modifiers or it is the 'most prominent' symbol on that key. For example:
 .RS
+.IP \(bu 4
+The numeric keys on top of the letter keys on a standard PC keyboard have \fBlabel\fRs which are the digit characters in ASCII.
+.IP \(bu 4
+The English letter keys on a keyboard are represented by \fBA\fR through \fBZ\fR in \fBlabel\fR. Although in their unshifted state these keys produce lowercase letters, the keycaps are printed with uppercase by convention, so this is what LibGII returns.
 .RE
 
 \fBlabel\fR can be used as a generalized, portable keycode or scancode of the key (That is, if the documentation for an applications says that something is is mapped to key y, it is, even for German keyboard, where y and z are swapped)
@@ -77,9 +84,10 @@ The actual label visible on the key in question. This is either the symbol produ
 \fBbutton\fR
 The button number distinguishing between the different buttons on the device. For example, on a keyboard it is a number from 0 to 127 (i.e. a scancode), on a joystick it might be 1 to 4, and on a spaceorb it will be 1 to 8.
 .PP
-If an application is interested in what physical keys are pressed and released (most games for example), read the \fBlabel\fR field. Usually the modifiers in effect are irrelevant for these applications
-However, for non-alphanumeric symbols like + and -, it is wise to check the \fBsym\fR field instead of \fBlabel\fR as they are accessed using shifts on some keyboard configurations.
-. If an application wants a stream of characters (for text input), read the \fBsym\fR field.
+.RE
+If an application is interested in what physical keys are pressed and released (most games for example), read the \fBlabel\fR field. Usually the modifiers in effect are irrelevant for these applications (however, for non-alphanumeric symbols like + and -, it is wise to check the \fBsym\fR field instead of \fBlabel\fR as they are accessed using shifts on some keyboard configurations).
+
+If an application wants a stream of characters (for text input), it should read the \fBsym\fR field.
 .SH GGI KEYSYM SYSTEM
 In GGI, key values are defined in \fBggi/keyboard.h\fR. They are basically Unicode characters with some extensions:
 
@@ -87,6 +95,9 @@ Keys which are not represented by codepoints in the Unicode standard (such as th
 
 The \fBGIIUC_\fR #defines represent normal Unicode characters. The #defines are interchangeable with their corresponding codepoint scalars and their use is optional. However, it is recommended to use them for the symbols \fBGIIUC_BackSpace\fR, \fBGIIUC_Return\fR, \fBGIIUC_Escape\fR and \fBGIIUC_Delete\fR.
 
+.RS
+\fBImportant:\fR
 In the LibGII system, no key is guaranteed to exist; the key values are for identification only. Particularly, applications should not rely on their presence. Also, because not all keyboards are configured in the same way, applications are encouraged to allow user configuration of the keys used and not hard-code their values.
+.RE
 .SH SEE ALSO
 \fBgii_event\fR (3) 

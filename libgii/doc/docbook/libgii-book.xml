@@ -11,7 +11,7 @@
 <reference><title>Input Modules</title>
 <xi:include href="../../input/directx/man.xml"/>
 <!--<xi:include href="../../input/fdselect/man.xml"/>-->
-<!--<xi:include href="../../input/file/man.xml"/>-->
+<xi:include href="../../input/file/man.xml"/>
 <!--<xi:include href="../../input/inputX/man.xml"/>-->
 <!--<xi:include href="../../input/ipaq_touchscreen/man.xml"/>-->
 <xi:include href="../../input/linux_evdev/man.xml"/>

@@ -6,8 +6,14 @@ giiEventSend \- Inject an event into the input
 
 int \fBgiiEventSend\fR( gii_input_t \fIinp\fR, gii_event *\fIev\fR );
 .SH DESCRIPTION
-\fBgiiEventSend\fR injects an event into the queue. Such events can be identified by (event->any.target == GII_EV_TARGET_QUEUE). There are three main uses for this function:
+\fBgiiEventSend\fR injects an event into the queue. Such events can be identified by \fB(event->any.target == GII_EV_TARGET_QUEUE)\fR. There are three main uses for this function:
 .RS
+.IP \(bu 4
+"Simulating" input for independent subprograms.
+.IP \(bu 4
+Sending events to externally attached programs via specialized "inputs", that are actually rather "outputs".
+.IP \(bu 4
+Sending command events to inputs, like querying the axis of a valuator device.
 .RE
 .SH RETURN VALUE
 \fBgiiEventSend\fR returns \fB0\fR on success, or an error code otherwise.

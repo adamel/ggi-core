@@ -2,12 +2,13 @@
 .SH NAME
 filter-save \- Event saver
 .SH SYNOPSIS
-\fBfilter-save\fR : \fIfile\fR
+\fBfilter-save\fR : [\fIfile\fR]
 
-\fBfilter-save\fR : |\fIcmd\fR
+\fBfilter-save\fR : [|\fIcmd\fR]
 .SH DESCRIPTION
 filter-save writes all events to a file. This can be useful to repeat the same event flow later.
 .SH OPTIONS
+.RS
 .TP
 \fIfile\fR
 Name of the destination file; the default is the standard output.
@@ -16,4 +17,6 @@ Name of the destination file; the default is the standard output.
 \fIcmd\fR
 If the specified name starts with a "|", the following string is executed as a command and the filter output is piped into the new process' stdin.
 .PP
-
+.RE
+.SH SEE ALSO
+\fBinput-file\fR (7) 

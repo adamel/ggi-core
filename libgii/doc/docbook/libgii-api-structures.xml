@@ -2,30 +2,30 @@
 <!DOCTYPE reference
   PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
-<reference id="libgii-api-structures"><title>LibGII Structures</title>
+<reference id="libgii-api-structures">
+    <title>LibGII types and structures</title>
 
 <refentry id="ref-struct-gii-event">
 
 <refmeta>
-<refentrytitle><structname>gii_event</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_event</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_event">gii_event</refname>
-<refname id="gii_any_event">gii_any_event</refname>
-<refname id="gii_event_type">gii_event_type</refname>
-<refname id="gii_event_mask">gii_event_mask</refname>
-<refpurpose>LibGII event structures</refpurpose>
+    <refname id="gii_event">gii_event</refname>
+    <refname id="gii_any_event">gii_any_event</refname>
+    <refname id="gii_event_type">gii_event_type</refname>
+    <refname id="gii_event_mask">gii_event_mask</refname>
+    <refpurpose>LibGII event structures</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
-<refsect1>
-<title>Description</title>
+<refsect1><title>Description</title>
 
 <programlisting>
 typedef union gii_event {
@@ -42,7 +42,6 @@ typedef union gii_event {
 
 } gii_event;
 </programlisting>
-
 
 <programlisting>
 #define COMMON_DATA  \
@@ -63,14 +62,13 @@ typedef struct {
 </programlisting>
 
 <para>
-    Events are of type <structname>gii_event</structname>. It is a
+    Events are of type <structname>gii_event</structname>. It is an
     union of all of the structures for each specific type of event.
 </para>
 
 </refsect1>
 
-<refsect1>
-<title>Structure Members</title>
+<refsect1><title>Structure Members</title>
 
 <para>
     All of the event structures contains housekeeping information at the
@@ -87,187 +85,229 @@ typedef struct {
 
 <para>
     The comon fields found in any event structure are:
+    
+    <variablelist>
+    <varlistentry>
+    <term><structfield>size</structfield></term>
+    <listitem><para>
+    Specifies the size of the given event (in bytes).
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><structfield>type</structfield></term>
+    <listitem><para>
+    An enumeration of the possible types of LibGII events (see next section).
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><structfield>error</structfield></term>
+    <listitem><para>
+    Mainly there to round things up to a 32-bit boundary, but could be
+    used to signal an error in a send-reply sequence.
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><structfield>origin</structfield></term>
+    <listitem><para>
+    A device handle: it distinguishes one input device from another.
+    Other than that there's no real meaning to the number.
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><structfield>target</structfield></term>
+    <listitem><para>
+    Also a device handle, but for distinguishes input devices when sending
+    events <emphasis>to</emphasis> an input device via <xref
+    linkend="giiEventSend"/>.
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><structfield>time</structfield></term>
+    <listitem><para>
+    Indicates when the event in question has been generated. See
+    <citerefentry>
+    <refentrytitle><function>gettimeofday</function></refentrytitle>
+    <manvolnum>2</manvolnum></citerefentry> for more info on the
+    <structname>timeval</structname> structure.
+    </para></listitem>
+    </varlistentry>
+    </variablelist>
 </para>
-
-<variablelist>
-
-<varlistentry>
-<term><structfield>size</structfield></term>
-<listitem><para>
-Specifies the size of the given event (in bytes).
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>type</structfield></term>
-<listitem><para>
-An enumeration of the possible types of LibGII events (see next section).
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>error</structfield></term>
-<listitem><para>
-Mainly there to round things up to a 32-bit boundary, but could be
-used to signal an error in a send-reply sequence.
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>origin</structfield></term>
-<listitem><para>
-A device handle: it distinguishes one input device from another.
-Other than that there's no real meaning to the number.
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>target</structfield></term>
-<listitem><para>
-Also a device handle, but for distinguishes input devices when sending
-events <emphasis>to</emphasis> an input device via <link
-linkend="api-giieventsend"> <function>giiEventSend</function></link>.
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>time</structfield></term>
-<listitem><para>
-Indicates when the event in question has been generated. See
-<citerefentry>
-<refentrytitle><function>gettimeofday</function></refentrytitle>
-<manvolnum>2</manvolnum></citerefentry> for more info on the
-<structname>timeval</structname> structure.
-</para></listitem>
-</varlistentry>
-
-</variablelist>
 
 </refsect1>
 
 <refsect1><title>Event types</title>
 
 <para>
-    The different types of events are defined as an enumeration.
+    The different types of events are defined as an enumeration of
+    type <type>gii_event_type</type>. The possible values are:
+
+    <simplelist>
+
+    <member><symbol>evNothing</symbol> :
+    event is not valid.
+    </member>
+
+    <member><symbol>evCommand</symbol> :
+    report command or do action.
+    </member>
+
+    <member><symbol>evInformation</symbol> :
+    notification of new information.
+    </member>
+
+    <member><symbol>evExposure</symbol> :
+    exposure event.
+    </member>
+
+    <member><symbol>evKeyPress</symbol> :
+    a key has been pressed.
+    </member>
+    
+    <member><symbol>evKeyRelease</symbol> :
+    a key has been released.
+    </member>
+
+    <member><symbol>evKeyRepeat</symbol> :
+    automatically repeated keypress.
+    </member>
+
+    <member><symbol>evPtrRelative</symbol> :
+    pointer movement reported in relative coordinates.
+    </member>
+
+    <member><symbol>evPtrAbsolute</symbol> :
+    pointer movement reported in absolute coordinates.
+    </member>
+
+    <member><symbol>evPtrButtonPress</symbol> :
+    a pointer button has been pressed.
+    </member>
+
+    <member><symbol>evPtrButtonRelease</symbol> :
+    a pointer button has been released.
+    </member>
+
+
+    <member><symbol>evValRelative</symbol> :
+    valuator change reported as a relative value.
+    </member>
+
+    <member><symbol>evValAbsolute</symbol> :
+    valuator change reported as an absolute value.
+    </member>
+    </simplelist>
 </para>
-
-<programlisting>
-typedef enum gii_event_type {
-
-        evNothing = 0,  /* event is not valid. (must be zero)   */
-
-        evCommand,      /* report command/do action             */
-        evInformation,  /* notification of new information      */
-
-        evExpose,       /* exposure event                       */
-
-        /* empty slot */
-
-        evKeyPress=5,   /* key has been pressed                 */
-        evKeyRelease,   /* key has been released                */
-        evKeyRepeat,    /* automatically repeated keypress      */
-
-        evPtrRelative,  /* pointer movements reported relative  */
-        evPtrAbsolute,  /* pointer movements reported absolute  */
-        evPtrButtonPress,       /* pointer button pressed       */
-        evPtrButtonRelease,     /* pointer button released      */
-
-        evValRelative,  /* valuator change (reported relative)  */
-        evValAbsolute,  /* valuator change (reported absolute)  */
-
-        evLast          /* must be less than 33                 */
-
-} gii_event_type;
-</programlisting>
 
 </refsect1>
 
-<refsect1 id="gii-event-masks"><title>Event masks</title>
+<refsect1><title>Event masks</title>
 
 <para>
     <type>gii_event_mask</type> is passed to various event handling
     functions to indicate which types of events the program is
     interested in. The list below sums the available event masks:
+
+    <simplelist>
+        <member><symbol>emCommand</symbol> :
+        <symbol>evCommand</symbol></member>
+	
+	<member><symbol>emInformation</symbol> :
+	<symbol>evInformation</symbol></member>
+
+	<member><symbol>emExpose</symbol> :
+	<symbol>evExpose</symbol></member>
+
+	<member><symbol>emKeyPress</symbol> :
+	<symbol>evKeyPress</symbol></member>
+
+	<member><symbol>emKeyRelease</symbol> :
+	<symbol>evKeyRelease</symbol></member>
+
+	<member><symbol>emKeyRepeat</symbol> :
+	<symbol>evKeyRepeat</symbol></member>
+
+	<member><symbol>emKey</symbol> :
+	Any of <symbol>evKeyPress</symbol>,
+	<symbol>evKeyRelease</symbol> or
+	<symbol>evKeyRepeat</symbol></member>
+
+	<member><symbol>emPtrRelative</symbol> :
+	<symbol>evPtrRelative</symbol></member>
+
+	<member><symbol>emPtrAbsolute</symbol> :
+        <symbol>evPtrAbsolute</symbol></member>
+
+	<member><symbol>emPtrButtonPress</symbol> :
+        <symbol>evPtrButtonPress</symbol></member>
+	
+	<member><symbol>emButtonRelease</symbol> :
+        <symbol>evButtonRelease</symbol></member>
+
+	<member><symbol>emPtrMove</symbol> :
+        Any of <symbol>evPtrRelative</symbol>,
+	<symbol>evPtrAbsolute</symbol></member>
+
+	<member><symbol>emPtrButton</symbol> :
+        Any of <symbol>evPtrButtonPress</symbol> or
+	<symbol>evPtrButtonRelease</symbol></member>
+
+	<member><symbol>emPointer</symbol> :
+        All pointer events</member>
+
+	<member><symbol>emValRelative</symbol> :
+        <symbol>evValRelative</symbol></member>
+
+	<member><symbol>emValAbsolute</symbol> :
+        <symbol>evValAbsolute</symbol></member>
+
+	<member><symbol>emValuator</symbol> :
+        Any of <symbol>evValRelative</symbol> or
+	<symbol>evValAbsolute</symbol></member>
+
+	<member><symbol>emAll</symbol> :
+	Any event type</member>
+
+	<member><symbol>emNothing</symbol> :
+	Matches no event type</member>
+    </simplelist>
 </para>
-
-<!-- support for simplelist in manpages xsl is weird. -->
-<!-- Do not change the formating -->
-
-<simplelist>
-    <member>
-<symbol>emCommand</symbol> : <symbol>evCommand</symbol>
-    </member><member>
-<symbol>emInformation</symbol> : <symbol>evInformation</symbol>
-    </member><member>
-<symbol>emExpose</symbol> : <symbol>evExpose</symbol>
-    </member><member>
-<symbol>emKeyPress</symbol> : <symbol>evKeyPress</symbol>
-    </member><member>
-<symbol>emKeyRelease</symbol> : <symbol>evKeyRelease</symbol>
-    </member><member>
-<symbol>emKeyRepeat</symbol> : <symbol>evKeyRepeat</symbol>
-    </member><member>
-<symbol>emKey</symbol> : Any of <symbol>evKeyPress</symbol>, <symbol>evKeyRelease</symbol> or <symbol>evKeyRepeat</symbol>
-    </member><member>
-<symbol>emPtrRelative</symbol> : <symbol>evPtrRelative</symbol>
-    </member><member>
-<symbol>emPtrAbsolute</symbol> : <symbol>evPtrAbsolute</symbol>
-    </member><member>
-<symbol>emPtrButtonPress</symbol> : <symbol>evPtrButtonPress</symbol>
-    </member><member>
-<symbol>emButtonRelease</symbol> : <symbol>evButtonRelease</symbol>
-    </member><member>
-<symbol>emPtrMove</symbol> : Any of <symbol>evPtrRelative</symbol>, <symbol>evPtrAbsolute</symbol>
-    </member><member>
-<symbol>emPtrButton</symbol> : Any of <symbol>evPtrButtonPress</symbol> or <symbol>evPtrButtonRelease</symbol>
-    </member><member>
-<symbol>emPointer</symbol> : All pointer events
-    </member><member>
-<symbol>emValRelative</symbol> : <symbol>evValRelative</symbol>
-    </member><member>
-<symbol>emValAbsolute</symbol> : <symbol>evValAbsolute</symbol>
-    </member><member>
-<symbol>emValuator</symbol> : Any of <symbol>evValRelative</symbol> or <symbol>evValAbsolute</symbol>
-    </member><member>
-<symbol>emAll</symbol> : Any event type
-    </member><member>
-<symbol>emNothing</symbol> : Matches no event type
-    </member>
-</simplelist>
 
 </refsect1>
 
 <refsect1><title>See Also</title>
-
 <simplelist type="inline">
-<member><xref linkend="ref-struct-gii-key-event"/></member>
-<member><xref linkend="ref-struct-gii-pmove-event"/></member>
-<member><xref linkend="ref-struct-gii-pbutton-event"/></member>
-<member><xref linkend="ref-struct-gii-cmd-event"/></member>
-<member><xref linkend="ref-struct-gii-valuator-event"/></member>
-<member><xref linkend="ref-struct-gii-expose-event"/></member>
+<member><xref linkend="gii_key_event"/></member>
+<member><xref linkend="gii_pmove_event"/></member>
+<member><xref linkend="gii_pbutton_event"/></member>
+<member><xref linkend="gii_cmd_event"/></member>
+<member><xref linkend="gii_val_event"/></member>
+<member><xref linkend="gii_expose_event"/></member>
 </simplelist>
-
 </refsect1>
 
 </refentry>
-
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-key-event">
 
 <refmeta>
-<refentrytitle><structname>gii_key_event</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_key_event</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_key_event">gii_key_event</refname>
-<refpurpose>LibGII key events</refpurpose>
+    <refname id="gii_key_event">gii_key_event</refname>
+    <refpurpose>LibGII key events</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -294,86 +334,86 @@ typedef struct gii_key_event {
 
 <refsect1><title>Generated Events</title>
 
-<variablelist>
+    <variablelist>
+    <varlistentry>
+    <term><symbol>evKeyPress</symbol></term>
+    <listitem><para>
+    The key specified in the structure is pressed. Not
+    repeatedly produced while holding down the key.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><symbol>evKeyPress</symbol></term>
-<listitem><para>
-The key specified in the structure is pressed. Not
-repeatedly produced while holding down the key.
-</para></listitem>
-</varlistentry>
+    <varlistentry>
+    <term><symbol>evKeyRelease</symbol></term>
+    <listitem><para>
+    A key specified in the structure is released.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><symbol>evKeyRelease</symbol></term>
-<listitem><para>
-A key specified in the structure is released.
-</para></listitem>
-</varlistentry>
+    <varlistentry>
+    <term><symbol>evKeyRepeat</symbol></term>
+    <listitem><para>
+    Makes sense when dealing with character input. A key is being
+    held down and the character should be processed at intervals
+    when the key is held down.</para>
+    <para>The key repeat rate and the delay before repeat is unspecified
+    and depends on the user's environment.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><symbol>evKeyRepeat</symbol></term>
-<listitem><para>
-Makes sense when dealing with character input. A key is being
-held down and the character should be processed at intervals
-when the key is held down.</para>
-<para>The key repeat rate and the delay before repeat is unspecified
-and depends on the user's environment.
-</para></listitem>
-</varlistentry>
-
-</variablelist>
+    </variablelist>
 
 </refsect1>
 
 <refsect1><title>Structure Members</title>
 
-<variablelist>
+    <variablelist>
 
-<varlistentry>
-<term><structfield>modifiers</structfield></term>
-<listitem><para>
-Result of bitwise-or of the following flags, indicating certain shift
-states:
-<simplelist>
-<member><symbol>GII_MOD_SHIFT</symbol></member>
-<member><symbol>GII_MOD_CTRL</symbol></member>
-<member><symbol>GII_MOD_ALT</symbol></member>
-<member><symbol>GII_MOD_META</symbol></member>
-<member><symbol>GII_MOD_SUPER</symbol></member>
-<member><symbol>GII_MOD_HYPER</symbol></member>
-<member><symbol>GII_MOD_ALTGR</symbol></member>
-<member><symbol>GII_MOD_CAPS</symbol></member>
-<member><symbol>GII_MOD_NUM</symbol></member>
-<member><symbol>GII_MOD_SCROLL</symbol></member>
-</simplelist>
-</para></listitem>
-</varlistentry>
+    <varlistentry>
+    <term><structfield>modifiers</structfield></term>
+    <listitem><para>
+    Result of bitwise-or of the following flags, indicating certain shift
+    states:
+    <simplelist>
+        <member><symbol>GII_MOD_SHIFT</symbol></member>
+	<member><symbol>GII_MOD_CTRL</symbol></member>
+	<member><symbol>GII_MOD_ALT</symbol></member>
+	<member><symbol>GII_MOD_META</symbol></member>
+	<member><symbol>GII_MOD_SUPER</symbol></member>
+	<member><symbol>GII_MOD_HYPER</symbol></member>
+	<member><symbol>GII_MOD_ALTGR</symbol></member>
+	<member><symbol>GII_MOD_CAPS</symbol></member>
+	<member><symbol>GII_MOD_NUM</symbol></member>
+	<member><symbol>GII_MOD_SCROLL</symbol></member>
+    </simplelist>
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><structfield>sym</structfield></term>
-<listitem><para>
-The 'symbol' of the key, which is the resultant character
-produced by the key. This is roughly a transformation of the
-<structfield>label</structfield> with the current
-<structfield>modifiers</structfield>. It also depends on the
-user's key configuration.
-</para></listitem>
-</varlistentry>
+    <varlistentry>
+    <term><structfield>sym</structfield></term>
+    <listitem><para>
+    The 'symbol' of the key, which is the resultant character
+    produced by the key. This is roughly a transformation of the
+    <structfield>label</structfield> with the current
+    <structfield>modifiers</structfield>. It also depends on the
+    user's key configuration.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><structfield>label</structfield></term>
-<listitem><para>
-The actual label visible on the key in question.  This is
-either the symbol produced when there are no modifiers or it
-is the 'most prominent' symbol on that key.  For example:
-<itemizedlist>
-<listitem><para>
+    <varlistentry>
+    <term><structfield>label</structfield></term>
+    <listitem><para>
+    The actual label visible on the key in question.  This is
+    either the symbol produced when there are no modifiers or it
+    is the 'most prominent' symbol on that key.  For example:
+    <itemizedlist>
+        <listitem><para>
 	The numeric keys on top of the letter keys on a standard
 	PC keyboard have <structfield>label</structfield>s which
 	are the digit characters in ASCII.
-</para></listitem>
-<listitem><para>
+	</para></listitem>
+	
+	<listitem><para>
 	 The English letter keys on a keyboard are
 	 represented by <literal>A</literal> through
 	 <literal>Z</literal> in
@@ -381,46 +421,44 @@ is the 'most prominent' symbol on that key.  For example:
 	 unshifted state these keys produce lowercase letters,
 	 the keycaps are printed with uppercase by convention, so
 	 this is what LibGII returns.
-</para></listitem>
-</itemizedlist>
-</para><para>
-<structfield>label</structfield> can be used as a
-generalized, portable keycode or scancode of the key
-(That is, if the documentation for an applications says that
-something is is mapped to key <keysym>y</keysym>, it is,
-even for German keyboard, where <keysym>y</keysym> and
-<keysym>z</keysym> are swapped)
-</para></listitem>
-</varlistentry>
+	 </para></listitem>
+    </itemizedlist>
+    </para><para>
+    <structfield>label</structfield> can be used as a
+    generalized, portable keycode or scancode of the key
+    (That is, if the documentation for an applications says that
+    something is is mapped to key <keysym>y</keysym>, it is,
+    even for German keyboard, where <keysym>y</keysym> and
+    <keysym>z</keysym> are swapped)
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><structfield>button</structfield></term>
-<listitem><para>
-The button number distinguishing between the different
-buttons on the device.  For example, on a keyboard it is a
-number from 0 to 127 (i.e. a scancode), on a joystick it
-might be 1 to 4, and on a spaceorb it will be 1 to 8.
-</para></listitem>
-</varlistentry>
+    <varlistentry>
+    <term><structfield>button</structfield></term>
+    <listitem><para>
+    The button number distinguishing between the different
+    buttons on the device.  For example, on a keyboard it is a
+    number from 0 to 127 (i.e. a scancode), on a joystick it
+    might be 1 to 4, and on a spaceorb it will be 1 to 8.
+    </para></listitem>
+    </varlistentry>
 
-</variablelist>
+    </variablelist>
 
 <para>
     If an application is interested in what physical keys are
     pressed and released (most games for example), read the
     <structfield>label</structfield> field. Usually the modifiers in
     effect are irrelevant for these applications
-    
-    <footnote><para>
-    However, for non-alphanumeric symbols like <keysym>+</keysym>
+    (however, for non-alphanumeric symbols like <keysym>+</keysym>
     and <keysym>-</keysym>, it is wise to check the
     <structfield>sym</structfield> field instead of
     <structfield>label</structfield> as they are accessed using
-    shifts on some keyboard configurations.
-    </para></footnote>.
-    
+    shifts on some keyboard configurations).
+</para>
+<para>    
     If an application wants a stream of characters (for text input),
-    read the <structfield>sym</structfield> field.
+    it should read the <structfield>sym</structfield> field.
 </para>
 
 </refsect1>
@@ -467,32 +505,30 @@ might be 1 to 4, and on a spaceorb it will be 1 to 8.
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="ref-struct-gii-event"/></member>
+<member><xref linkend="gii_event"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-pmove-event">
 
 <refmeta>
-<refentrytitle><structname>gii_pmove_event</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_pmove_event</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_pmove_event">gii_pmove_event</refname>
-<refpurpose>LibGII pointer movement events</refpurpose>
+    <refname id="gii_pmove_event">gii_pmove_event</refname>
+    <refpurpose>LibGII pointer movement events</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
-
 
 <programlisting>
 typedef struct gii_pmove_event {
@@ -505,19 +541,20 @@ typedef struct gii_pmove_event {
 } gii_pmove_event;
 </programlisting>
 
-
 <para>
-The <structname>gii_pmove_event</structname> structure is used to
-report change of pointer position. Depending on the event type,
-the values are either absolute or relative.
+    The <structname>gii_pmove_event</structname> structure is used to
+    report change of pointer position. Depending on the event type,
+    the values are either absolute or relative.
 </para>
 </refsect1>
 
 <refsect1><title>Generated Events</title>
+
 <para>
-This structure is used for <symbol>evPtrRelative</symbol> and
-<symbol>evPtrAbsolute</symbol> events.
+    This structure is used for <symbol>evPtrRelative</symbol> and
+    <symbol>evPtrAbsolute</symbol> events.
 </para>
+
 </refsect1>
 
 <refsect1><title>Structure Members</title>
@@ -596,27 +633,27 @@ This structure is used for <symbol>evPtrRelative</symbol> and
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="ref-struct-gii-event" /></member>
+<member><xref linkend="gii_event" /></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-pbutton-event">
 
 <refmeta>
-<refentrytitle><structname>gii_pbutton_event</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_pbutton_event</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_pbutton_event">gii_pbutton_event</refname>
-<refpurpose>LibGII pointer button events</refpurpose>
+    <refname id="gii_pbutton_event">gii_pbutton_event</refname>
+    <refpurpose>LibGII pointer button events</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -657,21 +694,27 @@ typedef struct gii_pbutton_event {
 
 <para>
     Pointer buttons are specified in order of common usage, with 1
-    being the primary button:
+    being the primary button. The following values are defined:
 
-    <programlisting>
-#define GII_PBUTTON_LEFT        1
-#define GII_PBUTTON_PRIMARY     1
-#define GII_PBUTTON_FIRST       1
+    <simplelist>
+    <member>
+    <symbol>GII_PBUTTON_LEFT</symbol>,
+    <symbol>GII_PBUTTON_PRIMARY</symbol>,
+    <symbol>GGI_PBUTTON_FIRST</symbol> equal 1.
+    </member>
 
-#define GII_PBUTTON_RIGHT       2
-#define GII_PBUTTON_SECONDARY   2
-#define GII_PBUTTON_SECOND      2
+    <member>
+    <symbol>GII_PBUTTON_RIGHT</symbol>,
+    <symbol>GII_PBUTTON_SECONDARY</symbol>,
+    <symbol>GGI_PBUTTON_SECOND</symbol> equal 2.
+    </member>
 
-#define GII_PBUTTON_MIDDLE      3
-#define GII_PBUTTON_TERTIARY    3
-#define GII_PBUTTON_THIRD       3
-    </programlisting>
+    <member>
+    <symbol>GII_PBUTTON_MIDDLE</symbol>,
+    <symbol>GII_PBUTTON_TERTIARY</symbol>,
+    <symbol>GGI_PBUTTON_THIRD</symbol> equal 3.
+    </member>
+    </simplelist>
 </para>
 
 <para>
@@ -682,30 +725,41 @@ typedef struct gii_pbutton_event {
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="ref-struct-gii-event"/></member>
+<member><xref linkend="gii_event"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-cmd-event">
 
 <refmeta>
-<refentrytitle><structname>gii_cmd_event</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_cmd_event</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_cmd_event">gii_cmd_event</refname>
-<refpurpose>LibGII commands and information events</refpurpose>
+    <refname id="gii_cmd_event">gii_cmd_event</refname>
+    <refname id="gii_cmd_nodata_event">gii_cmd_nodata_event</refname>
+    <refpurpose>LibGII commands and information events</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
+
+<programlisting>
+typedef struct {
+
+	COMMON_DATA;
+
+	uint32	code;
+
+} gii_cmd_nodata_event;
+</programlisting>
 
 <programlisting>
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
@@ -743,24 +797,23 @@ typedef struct gii_cmd_event {
 
 <refsect1><title>Structure Members</title>
 
-<variablelist>
+    <variablelist>
 
-<varlistentry><term><structfield>code</structfield></term>
-<listitem><para>
-The command or request code.
-</para></listitem>
-</varlistentry>
+    <varlistentry><term><structfield>code</structfield></term>
+    <listitem><para>
+    The command or request code.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry><term><structfield>data</structfield></term>
-<listitem><para>
-Provides raw access to the device and/or command
-specific data. The recipient must not store references to the data. If
-the data information is needed afterwards, copy it!
-</para>
-</listitem>
-</varlistentry>
-
-</variablelist>
+    <varlistentry><term><structfield>data</structfield></term>
+    <listitem><para>
+    Provides raw access to the device and/or command
+    specific data. The recipient must not store references to the data. If
+    the data information is needed afterwards, copy it!
+    </para></listitem>
+    </varlistentry>
+    
+    </variablelist>
 
 </refsect1>
 
@@ -777,32 +830,28 @@ the data information is needed afterwards, copy it!
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="ref-struct-gii-event"/></member>
-<member><xref linkend="ref-struct-gii-cmddata-getdevinfo"/></member>
+<member><xref linkend="gii_event"/></member>
+<member><xref linkend="gii_cmddata_getdevinfo"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
-
-
-
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-valuator-event">
 
 <refmeta>
-<refentrytitle><structname>gii_val_event</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_val_event</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_val_event">gii_val_event</refname>
-<refpurpose>LibGII valuator events</refpurpose>
+    <refname id="gii_val_event">gii_val_event</refname>
+    <refpurpose>LibGII valuator events</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -822,7 +871,7 @@ typedef struct {
 <para>
     A valuator is a representation of the state of an input device in
     terms of a physical quantity such as length.  A valuator event, of
-    type <symbol>gii_val_event</symbol>, reports a change in any of
+    type <type>gii_val_event</type>, reports a change in any of
     those quantities.
 </para>
 
@@ -853,30 +902,28 @@ typedef struct {
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="ref-struct-gii-event"/></member>
-<member><xref linkend="ref-struct-gii-cmddata-getvalinfo"/></member>
+<member><xref linkend="gii_event"/></member>
+<member><xref linkend="gii_cmddata_getvalinfo"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
-
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-expose-event">
 
 <refmeta>
-<refentrytitle><structname>gii_expose_event</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle><structname>gii_expose_event</structname></refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_expose_event">gii_expose_event</refname>
-<refpurpose>LibGII expose events</refpurpose>
+    <refname id="gii_expose_event">gii_expose_event</refname>
+    <refpurpose>LibGII expose events</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
 <refsect1><title>Description</title>
@@ -947,32 +994,30 @@ typedef struct gii_expose_event {
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="ref-struct-gii-event"/></member>
+<member><xref linkend="gii_event"/></member>
 </simplelist>
 </refsect1>
 
 </refentry>
-
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-cmddata-getdevinfo">
+
 <refmeta>
-<refentrytitle><structname>gii_cmddata_getdevinfo</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_cmddata_getdevinfo</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_cmddata_getdevinfo">gii_cmddata_getdevinfo</refname>
-<refpurpose>GII device capabilities description</refpurpose>
+    <refname id="gii_cmddata_getdevinfo">gii_cmddata_getdevinfo</refname>
+    <refpurpose>GII device capabilities description</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;
-</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
-<refsect1>
-<title>Description</title>
+<refsect1><title>Description</title>
 
 <programlisting>
 typedef struct {
@@ -988,80 +1033,77 @@ typedef struct {
 
 <refsect1><title>Structure Members</title>
 
-<variablelist>
 
-<varlistentry>
-<term><structfield>longname</structfield></term>
-<listitem><para>
-A human-redable NULL terminated string identifying the device.
-</para></listitem>
-</varlistentry>
 
-<varlistentry>
-<term><structfield>shortname</structfield></term>
-<listitem><para>
-A 4 chars(+null) identifier for the device.
-</para></listitem>
-</varlistentry>
+    <variablelist>
+    <varlistentry>
+    <term><structfield>longname</structfield></term>
+    <listitem><para>
+    A human-redable NULL terminated string identifying the device.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><structfield>can_generate</structfield></term>
-<listitem><para>
-This mask tells what kind of events this device can generate.
-</para></listitem>
-</varlistentry>
+    <varlistentry>
+    <term><structfield>shortname</structfield></term>
+    <listitem><para>
+    A 4 chars(+null) identifier for the device.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><structfield>num_button</structfield></term>
-<listitem><para>
-The number of button this device has.
-<symbol>GII_NUM_UNKNOWN</symbol> means that the number of button is
-not known.
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>num_axes</structfield></term>
-<listitem><para>
-???
-</para></listitem>
-</varlistentry>
-
-</variablelist>
+    <varlistentry>
+    <term><structfield>can_generate</structfield></term>
+    <listitem><para>
+    This mask tells what kind of events this device can generate.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term><structfield>num_buttons</structfield></term>
+    <listitem><para>
+    The number of button this device has.
+    <symbol>GII_NUM_UNKNOWN</symbol> means that the number of button
+    is not known.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term><structfield>num_axes</structfield></term>
+    <listitem><para>
+    The number of axes this device has.
+    </para></listitem>
+    </varlistentry>
+    </variablelist>
 
 </refsect1>
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-giiquerydeviceinfo"/></member>
+<member><xref linkend="giiQueryDeviceInfo"/></member>
 </simplelist>
 </refsect1>
 
-
 </refentry>
-
+<!-- ******************************************************** -->
 <refentry id="ref-struct-gii-cmddata-getvalinfo">
+
 <refmeta>
-<refentrytitle><structname>gii_cmddata_getvalinfo</structname></refentrytitle>
-<manvolnum>3</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+    <refentrytitle>gii_cmddata_getvalinfo</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
 <refnamediv>
-<refname id="gii_phystype">gii_phystype</refname>
-<refname id="gii_valrange">gii_valrange</refname>
-<refname id="gii_cmddata_getvalinfo">gii_cmddata_getvalinfo</refname>
-
-<refpurpose>GII valuators description</refpurpose>
+    <refname id="gii_phystype">gii_phystype</refname>
+    <refname id="gii_valrange">gii_valrange</refname>
+    <refname id="gii_cmddata_getvalinfo">gii_cmddata_getvalinfo</refname>
+    <refpurpose>GII valuators description</refpurpose>
 </refnamediv>
 
 <refsynopsisdiv>
-<synopsis>#include &lt;ggi/events.h&gt;
-</synopsis>
+    <synopsis>#include &lt;ggi/events.h&gt;</synopsis>
 </refsynopsisdiv>
 
-<refsect1>
-<title>Description</title>
+<refsect1><title>Description</title>
 
 <programlisting>
 typedef struct gii_valrange {
@@ -1070,36 +1112,8 @@ typedef struct gii_valrange {
 </programlisting>
 
 <programlisting>
-typedef enum { 
-	GII_PT_UNKNOWN,			/* unknown */
-	GII_PT_TIME, 			/* base unit s */
-	GII_PT_FREQUENCY,		/* base unit 1/s (Hz) */
-	GII_PT_LENGTH, 			/* base unit m */
-	GII_PT_VELOCITY, 		/* base unit m/s */
-	GII_PT_ACCELERATION, 		/* base unit m/s^2 */
-	GII_PT_ANGLE,			/* base unit radian */
-	GII_PT_ANGVELOCITY,		/* base unit radian/s */
-	GII_PT_ANGACCELERATION,		/* base unit radian/s^2 */
-	GII_PT_AREA, 			/* base unit m^2 */
-	GII_PT_VOLUME, 			/* base unit m^3 */
-	GII_PT_MASS, 			/* base unit kg */
-	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
-	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
-	GII_PT_TORQUE,	 		/* base unit Nm */
-	GII_PT_ENERGY,			/* base unit Nm, VAs, J */
-	GII_PT_POWER,			/* base unit Nm/s, VA, W */
-	GII_PT_TEMPERATURE,		/* base unit K */
-	GII_PT_CURRENT,			/* base unit A */
-	GII_PT_VOLTAGE,			/* base unit V (kg*m^2/(As^3)) */
-	GII_PT_RESISTANCE, 		/* base unit V/A (Ohm) */
-	GII_PT_CAPACITY, 		/* base unit As/V (Farad) */
-	GII_PT_INDUCTIVITY, 		/* base unit Vs/A (Henry) */
-	GGI_PT_LAST
-} gii_phystype;
-</programlisting>
-
-<programlisting>
 typedef struct {
+	uint32		number;
 	char		longname[75];
 	char		shortname[5];
 	gii_valrange	range;
@@ -1112,63 +1126,141 @@ typedef struct {
 
 <refsect1><title>Structure Members</title>
 
-<variablelist>
+<para>
+    <structname>gii_cmddata_getvalinfo</structname> fields are
+    defined as follow:
 
-<varlistentry>
-<term><structfield>longname</structfield></term>
-<listitem><para>
-A human-redable NULL terminated string identifying the valuator.
-</para></listitem>
-</varlistentry>
+    <variablelist>
+    <varlistentry>
+    <term><structfield>number</structfield></term>
+    <listitem><para>
+    Number of the queried valuator.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term><structfield>longname</structfield></term>
+    <listitem><para>
+    A human-redable NULL terminated string identifying the valuator.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term><structfield>shortname</structfield></term>
+    <listitem><para>
+    A NULL terminated abbreviated name for this valuator.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term><structfield>range</structfield></term>
+    <listitem><para>
+    Contains the minimum, center and maximum values for this
+    valuator. Note that this range may change on some devices due
+    to calibration, but it is usually not expected that a device
+    recalibrates while in use. You should react gracefully to
+    values received from the valuator that are outside the
+    specified range, though.
+    </para></listitem>
+    </varlistentry>
 
-<varlistentry>
-<term><structfield>shortname</structfield></term>
-<listitem><para>
-A 4 chars(+null) identifier for the valuator.
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>range</structfield></term>
-<listitem><para>
-???
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>phystype</structfield></term>
-<listitem><para>
-This field states what kind of physical value (if any) this valuator
-is reporting.
-</para></listitem>
-</varlistentry>
-
-<varlistentry>
-<term><structfield>SI_add</structfield>,
-      <structfield>SI_mul</structfield>,
-      <structfield>SI_div</structfield>,
-      <structfield>SI_shift</structfield>
-</term>
-<listitem><para>
-The data reported in valuator events are given as integer. The
-corresponding floating point quantity, expressed in the unit
-given in <structfield>phystype</structfield>, can be computed from
-these values by the following formula:
+    <varlistentry>
+    <term><structfield>phystype</structfield></term>
+    <listitem><para>
+    Gives the physical quantity the device measures. The idea is to
+    report the thing the user actually controls. I.e. a Joystick
+    actually measures resistance, but should report
+    <symbol>GII_PT_ANGLE</symbol> or <symbol>GII_PT_FORCE</symbol>, as
+    that is what the user does to the stick and what results in the
+    changed resistance.
+    </para></listitem>
+    </varlistentry>
+    
+    <varlistentry>
+    <term><structfield>SI_add</structfield>,
+        <structfield>SI_mul</structfield>,
+	<structfield>SI_div</structfield>,
+	<structfield>SI_shift</structfield>
+     </term>
+     <listitem><para>
+     Using these values, it is possible to give calibration data to
+     the application or to compute the actual floating point value
+     (in the unit expressed in <structfield>phystype</structfield>)
+     reported by the valuator with the followinf formula:
+     </para>
+     <para>
+     <literal>(float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);</literal>
+     </para>
+     </listitem>
+    </varlistentry>
+    </variablelist>
 </para>
-<programlisting>
-        float SI;
-	SI = (float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);
-</programlisting>
-</listitem>
-</varlistentry>
 
-</variablelist>
+</refsect1>
+
+<refsect1><title>Physical units</title>
+
+<para>
+    The following physical units are defined for
+    <type>gii_phystype</type>:
+
+    <simplelist>
+
+	<member><symbol>GII_PT_UNKNOWN</symbol> :
+			unknown</member>
+	<member><symbol>GII_PT_TIME</symbol> :
+ 			base unit s (second)</member>
+	<member><symbol>GII_PT_FREQUENCY</symbol> :
+		base unit 1/s (Hz)</member>
+	<member><symbol>GII_PT_LENGTH</symbol> :
+ 			base unit m (meter)</member>
+	<member><symbol>GII_PT_VELOCITY</symbol> :
+ 		base unit m/s</member>
+	<member><symbol>GII_PT_ACCELERATION</symbol> :
+ 		base unit m/s^2</member>
+	<member><symbol>GII_PT_ANGLE</symbol> :
+			base unit radian</member>
+	<member><symbol>GII_PT_ANGVELOCITY</symbol> :
+		base unit radian/s</member>
+	<member><symbol>GII_PT_ANGACCELERATION</symbol> :
+		base unit radian/s^2</member>
+	<member><symbol>GII_PT_AREA</symbol> :
+ 			base unit m^2</member>
+	<member><symbol>GII_PT_VOLUME</symbol> :
+ 			base unit m^3</member>
+	<member><symbol>GII_PT_MASS</symbol> :
+ 			base unit kg</member>
+	<member><symbol>GII_PT_FORCE</symbol> :
+ 			base unit N (kg*m/s^2)</member>
+	<member><symbol>GII_PT_PRESSURE</symbol> :
+ 		base unit N/m^2 (Pa)</member>
+	<member><symbol>GII_PT_TORQUE</symbol> :
+	 		base unit Nm</member>
+	<member><symbol>GII_PT_ENERGY</symbol> :
+			base unit Nm, VAs, J</member>
+	<member><symbol>GII_PT_POWER</symbol> :
+			base unit Nm/s, VA, W</member>
+	<member><symbol>GII_PT_TEMPERATURE</symbol> :
+		        base unit K</member>
+	<member><symbol>GII_PT_CURRENT</symbol> :
+			base unit A</member>
+	<member><symbol>GII_PT_VOLTAGE</symbol> :
+			base unit V (kg*m^2/(As^3))</member>
+	<member><symbol>GII_PT_RESISTANCE</symbol> :
+		        base unit V/A (Ohm)</member>
+	<member><symbol>GII_PT_CAPACITY</symbol> :
+		        base unit As/V (Farad)</member>
+	<member><symbol>GII_PT_INDUCTIVITY</symbol> :
+		        base unit Vs/A (Henry)</member>
+    </simplelist>
+
+</para>
 
 </refsect1>
 
 <refsect1><title>See Also</title>
 <simplelist type="inline">
-<member><xref linkend="api-giiqueryvalinfo"/></member>
+<member><xref linkend="giiQueryValInfo"/></member>
 </simplelist>
 </refsect1>
 

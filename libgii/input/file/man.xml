@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE refentry PUBLIC
+  "-//OASIS//DTD DocBook XML V4.1.2//EN"
+  "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<refentry id="ref-input-file">
+
+<refmeta>
+    <refentrytitle>input-file</refentrytitle>
+    <manvolnum>7</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+    <refname id="input-file">input-file</refname>
+    <refpurpose>File input</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<cmdsynopsis>
+     <command>input-file</command>
+    <arg choice="plain">:</arg>
+    <arg><replaceable>file</replaceable></arg>
+</cmdsynopsis>
+
+<cmdsynopsis>
+    <command>input-file</command>
+    <arg choice="plain">:</arg>
+    <arg>|<replaceable>cmd</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
+ 
+<refsect1><title>Description</title>
+
+<para>
+    Reads and generates events from a file such as one created by
+    <xref linkend="filter-save"/>.
+</para>
+
+</refsect1>
+
+<refsect1><title>Options</title>
+
+    <variablelist>
+    
+    <varlistentry>
+    <term><replaceable>file</replaceable></term>
+    <listitem><para>
+    The file events are read from. The standard input is used by default.
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><replaceable>cmd</replaceable></term>
+    <listitem><para>
+    If the file name starts with a "|", it is interpreted as a
+    command wich is run. The process stdout is used as input file
+    for <systemitem>input-file</systemitem>.
+    </para></listitem>
+    </varlistentry>
+
+    </variablelist>
+
+</refsect1>
+
+<refsect1><title>See Also</title>
+<simplelist type="inline">
+<member><xref linkend="filter-save"/></member>
+</simplelist>
+</refsect1>
+
+</refentry>

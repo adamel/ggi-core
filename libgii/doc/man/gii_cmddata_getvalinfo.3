@@ -13,37 +13,8 @@ typedef struct gii_valrange {
 .fi
 .nf
 
-typedef enum { 
-	GII_PT_UNKNOWN,			/* unknown */
-	GII_PT_TIME, 			/* base unit s */
-	GII_PT_FREQUENCY,		/* base unit 1/s (Hz) */
-	GII_PT_LENGTH, 			/* base unit m */
-	GII_PT_VELOCITY, 		/* base unit m/s */
-	GII_PT_ACCELERATION, 		/* base unit m/s^2 */
-	GII_PT_ANGLE,			/* base unit radian */
-	GII_PT_ANGVELOCITY,		/* base unit radian/s */
-	GII_PT_ANGACCELERATION,		/* base unit radian/s^2 */
-	GII_PT_AREA, 			/* base unit m^2 */
-	GII_PT_VOLUME, 			/* base unit m^3 */
-	GII_PT_MASS, 			/* base unit kg */
-	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
-	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
-	GII_PT_TORQUE,	 		/* base unit Nm */
-	GII_PT_ENERGY,			/* base unit Nm, VAs, J */
-	GII_PT_POWER,			/* base unit Nm/s, VA, W */
-	GII_PT_TEMPERATURE,		/* base unit K */
-	GII_PT_CURRENT,			/* base unit A */
-	GII_PT_VOLTAGE,			/* base unit V (kg*m^2/(As^3)) */
-	GII_PT_RESISTANCE, 		/* base unit V/A (Ohm) */
-	GII_PT_CAPACITY, 		/* base unit As/V (Farad) */
-	GII_PT_INDUCTIVITY, 		/* base unit Vs/A (Henry) */
-	GGI_PT_LAST
-} gii_phystype;
-
-.fi
-.nf
-
 typedef struct {
+	uint32		number;
 	char		longname[75];
 	char		shortname[5];
 	gii_valrange	range;
@@ -53,31 +24,84 @@ typedef struct {
 
 .fi
 .SH STRUCTURE MEMBERS
+\fBgii_cmddata_getvalinfo\fR fields are defined as follow:
+.RS
+.TP
+\fBnumber\fR
+Number of the queried valuator.
+.PP
 .TP
 \fBlongname\fR
 A human-redable NULL terminated string identifying the valuator.
 .PP
 .TP
 \fBshortname\fR
-A 4 chars(+null) identifier for the valuator.
+A NULL terminated abbreviated name for this valuator.
 .PP
 .TP
 \fBrange\fR
-???
+Contains the minimum, center and maximum values for this valuator. Note that this range may change on some devices due to calibration, but it is usually not expected that a device recalibrates while in use. You should react gracefully to values received from the valuator that are outside the specified range, though.
 .PP
 .TP
 \fBphystype\fR
-This field states what kind of physical value (if any) this valuator is reporting.
+Gives the physical quantity the device measures. The idea is to report the thing the user actually controls. I.e. a Joystick actually measures resistance, but should report \fBGII_PT_ANGLE\fR or \fBGII_PT_FORCE\fR, as that is what the user does to the stick and what results in the changed resistance.
 .PP
 .TP
 \fBSI_add\fR, \fBSI_mul\fR, \fBSI_div\fR, \fBSI_shift\fR
-The data reported in valuator events are given as integer. The corresponding floating point quantity, expressed in the unit given in \fBphystype\fR, can be computed from these values by the following formula:
-.nf
+Using these values, it is possible to give calibration data to the application or to compute the actual floating point value (in the unit expressed in \fBphystype\fR) reported by the valuator with the followinf formula:
 
-        float SI;
-	SI = (float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);
-
-.fi
+\fB(float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);\fR
 .PP
+.RE
+.SH PHYSICAL UNITS
+The following physical units are defined for gii_phystype:
+.RS
+.IP \(bu 4
+\fBGII_PT_UNKNOWN\fR : unknown
+.IP \(bu 4
+\fBGII_PT_TIME\fR : base unit s (second)
+.IP \(bu 4
+\fBGII_PT_FREQUENCY\fR : base unit 1/s (Hz)
+.IP \(bu 4
+\fBGII_PT_LENGTH\fR : base unit m (meter)
+.IP \(bu 4
+\fBGII_PT_VELOCITY\fR : base unit m/s
+.IP \(bu 4
+\fBGII_PT_ACCELERATION\fR : base unit m/s^2
+.IP \(bu 4
+\fBGII_PT_ANGLE\fR : base unit radian
+.IP \(bu 4
+\fBGII_PT_ANGVELOCITY\fR : base unit radian/s
+.IP \(bu 4
+\fBGII_PT_ANGACCELERATION\fR : base unit radian/s^2
+.IP \(bu 4
+\fBGII_PT_AREA\fR : base unit m^2
+.IP \(bu 4
+\fBGII_PT_VOLUME\fR : base unit m^3
+.IP \(bu 4
+\fBGII_PT_MASS\fR : base unit kg
+.IP \(bu 4
+\fBGII_PT_FORCE\fR : base unit N (kg*m/s^2)
+.IP \(bu 4
+\fBGII_PT_PRESSURE\fR : base unit N/m^2 (Pa)
+.IP \(bu 4
+\fBGII_PT_TORQUE\fR : base unit Nm
+.IP \(bu 4
+\fBGII_PT_ENERGY\fR : base unit Nm, VAs, J
+.IP \(bu 4
+\fBGII_PT_POWER\fR : base unit Nm/s, VA, W
+.IP \(bu 4
+\fBGII_PT_TEMPERATURE\fR : base unit K
+.IP \(bu 4
+\fBGII_PT_CURRENT\fR : base unit A
+.IP \(bu 4
+\fBGII_PT_VOLTAGE\fR : base unit V (kg*m^2/(As^3))
+.IP \(bu 4
+\fBGII_PT_RESISTANCE\fR : base unit V/A (Ohm)
+.IP \(bu 4
+\fBGII_PT_CAPACITY\fR : base unit As/V (Farad)
+.IP \(bu 4
+\fBGII_PT_INDUCTIVITY\fR : base unit Vs/A (Henry)
+.RE
 .SH SEE ALSO
 \fBgiiQueryValInfo\fR (3) 

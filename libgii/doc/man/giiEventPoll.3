@@ -24,16 +24,18 @@ The timeout value on return is updated to the time that would have been remainin
 .SH RETURN VALUE
 \fBgiiEventPoll\fR returns a mask of available events (constrained by the given mask). It is \fB0\fR if no events are available. On error, a negative error code is returned.
 
-\fBgiiEventSelect\fR returns the same values as \fBselect\fR (2) . Unlike other LibGGI/LibGII functions, it also uses \fBerrno\fR. It will update the timeout regardless of whether or not the system call does so.
+\fBgiiEventSelect\fR returns the same values as \fBselect\fR (2). Unlike other LibGGI/LibGII functions, it also uses \fBerrno\fR. It will update the timeout regardless of whether or not the system call does so.
 
 \fBgiiEventsQueued\fR returns the number of events.
 
 \fBgiiEventRead\fR returns the size of event on success, and \fB0\fR on error.
 .SH EXAMPLES
-.SS Example : Event-polling loop
+.SS Event-polling loop
 This is one of the various ways of coding an event-polling loop.
+.RS
+\fBNote:\fR
 This code uses the LibGGI functions and types instead of the LibGII ones, since the former is the more common case.
-
+.RE
 .nf
 
 for(;;) {
@@ -53,6 +55,6 @@ for(;;) {
 
         /* Do other stuff */
 }
-  
+
 .fi
 

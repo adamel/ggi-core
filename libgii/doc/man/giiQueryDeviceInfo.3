@@ -14,27 +14,7 @@ For \fBgiiQueryDeviceInfo\fR the parameters \fIinp\fR and \fIorigin\fR select th
 
 For \fBgiiQueryDeviceInfoByNumber\fR the parameters \fIinp\fR and \fInumber\fR select the input to query - \fIorigin\fR gets set to the origin ID the queried device has. This version is used, when you want to query all known devices.
 
-The queried data is put into \fIinfo\fR, which has the following fields:
-.TP
-\fIlongname\fR
-Name of the device (string, 74+\0 chars max)
-.PP
-.TP
-\fIshortname\fR
-Abbreviated devicename (string, 4+\0 chars max)
-.PP
-.TP
-gii_event_mask \fIcan_generate\fR
-Events this device can generate
-.PP
-.TP
-\fInum_buttons\fR
-Number of keys/buttons this device has
-.PP
-.TP
-\fInum_axes\fR
-Number of valuator axes the device has
-.PP
+The queried data is put into \fIinfo\fR. See \fBgii_cmddata_getdevinfo\fR (3) for the description of the structure.
 .SH RETURN VALUE
 Returns \fB0\fR on success (info is valid, then) or \fB-1\fR otherwise.
 .SH SEE ALSO

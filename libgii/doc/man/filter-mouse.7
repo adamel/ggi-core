@@ -2,18 +2,20 @@
 .SH NAME
 filter-mouse \- Generic mouse event translator
 .SH SYNOPSIS
-\fBfilter-mouse\fR : \fIfile\fR
+\fBfilter-mouse\fR : [\fIfile\fR]
 .SH DESCRIPTION
 This filter translates mouse events according to a set of translation rules.
 .SH OPTIONS
+.RS
 .TP
 \fIfile\fR
 The name of the configuration file. If none given, the filter will first look for the file \fBfilter/mouse\fR in the user GGI directory (\fB$HOME/.ggi/\fR on UNIX), then in the base GGI directory if not found.
 .PP
+.RE
 .SH CONFIGURATION
-The translation rules are specified through a simple text file. The following example gives a good idea of the mouse filter usage. A # marks the rest of the line as a comment.
+The translation rules are specified through a simple text file. The following example gives a good idea of the mouse filter usage. A \fB#\fR marks the rest of the line as a comment.
 .SH EXAMPLE
-.SS Example : A set of mouse translation rules
+.SS A set of mouse translation rules
 .nf
 
 # Syntax is:
@@ -78,6 +80,6 @@ KEY 0x0004 0x0004 0xffff 0xE038 0xffff TO ABS Y 0	# Alt-Home
 # Invert mouse buttons
 BUT 0x0004 0x0004 1 TO BUT 2
 BUT 0x0004 0x0004 2 TO BUT 1
-  
+
 .fi
 

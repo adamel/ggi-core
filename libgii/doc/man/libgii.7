@@ -9,19 +9,22 @@ LibGII is based on the concept of input streams, which virtualize access to the 
 LibGII is a separate component from LibGGI, although LibGGI depends on LibGII for input purposes. (LibGGI's input functions are simply wrappers for LibGII functions.)
 .SH ENVIRONMENT VARIABLES
 The following outlines the environment variables, intended for the user, which affect the behaviour of LibGII:
+.RS
 .TP
 \fBGII_INPUT\fR
-The default input source to use. The format is:
-\fIinput\fR :\fIinputargs\fR
+The default input source to use. The format is: \fBinput:inputargs\fR
 
-Multiple inputs can be specified by this notation:
-(\fIi1\fR) : (\fIi2\fR) ...
+Multiple inputs can be specified by this notation: \fB(i1):(i2) ... \fR
 
+.RS
+\fBNote:\fR
 This setting does not affect LibGGI visuals automatically opening inputs. Use the instead.
+.RE
 .PP
 .TP
 \fBGGI_DEBUG\fR
-The debug level for \fBLibGII\fR:
+The debug level for LibGII:
+.RS
 .TP
 0 or unset
 debug output is off; debugging is off
@@ -30,8 +33,10 @@ debug output is off; debugging is off
 255
 all debug output is on
 .PP
+.RE
 
 You may also bitwise 'or' any of the following together:
+.RS
 .TP
 2
 debug core
@@ -48,9 +53,11 @@ debug dynamic library handling
 128
 debug event handling
 .PP
+.RE
 .PP
 .TP
 \fBGGI_DEBUGSYNC\fR
 Turn on synchronous debug output, flushing the output buffers before returning from \fBDPRINT\fR calls.
 .PP
+.RE
 

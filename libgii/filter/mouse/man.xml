@@ -4,60 +4,66 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-filter-mouse">
 
-  <refmeta>
-    <refentrytitle><systemitem>filter-mouse</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>filter-mouse</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
   
-  <refnamediv>
-    <refname><systemitem>filter-mouse</systemitem></refname>
+<refnamediv>
+    <refname id="filter-mouse">filter-mouse</refname>
     <refpurpose>Generic mouse event translator</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>filter-mouse</command>
-      <arg choice="plain">:</arg>
-      <arg><replaceable>file</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>filter-mouse</command>
+    <arg choice="plain">:</arg>
+    <arg><replaceable>file</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
 
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     This filter translates mouse events according to a set of
     translation rules.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><replaceable>file</replaceable></term>
-      <listitem>
-        <para>
-	The name of the configuration file. If none given, the filter
-	will first look for the file <filename>filter/mouse</filename>
-	in the user GGI directory (<filename
-	class="directory">$HOME/.ggi/</filename> on UNIX), then in the
-	base GGI directory if not found.
-	</para>
-      </listitem>
+    <term><replaceable>file</replaceable></term>
+    <listitem><para>
+    The name of the configuration file. If none given, the filter
+    will first look for the file <filename>filter/mouse</filename>
+    in the user GGI directory (<filename
+    class="directory">$HOME/.ggi/</filename> on UNIX), then in the
+    base GGI directory if not found.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+    
+    </variablelist>
+
 </refsect1>
 
 <refsect1><title>Configuration</title>
-  <para>
+
+<para>
     The translation rules are specified through a simple text
     file. The following example gives a good idea of the mouse filter
     usage. A <literal>#</literal> marks the rest of the line as a comment.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Example</title>
-  <example><title>A set of mouse translation rules</title>
-  <screen>
+<example><title>A set of mouse translation rules</title>
+<screen>
 # Syntax is:
 # incoming-type [type-specifics] TO outgoing type [type-specifics]
 
@@ -120,8 +126,8 @@ KEY 0x0004 0x0004 0xffff 0xE038 0xffff TO ABS Y 0	# Alt-Home
 # Invert mouse buttons
 BUT 0x0004 0x0004 1 TO BUT 2
 BUT 0x0004 0x0004 2 TO BUT 1
-  </screen>
-  </example>
+</screen>
+</example>
 </refsect1>
 
 </refentry>

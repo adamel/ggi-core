@@ -4,38 +4,14 @@ giiQueryValInfo \- Get data about valuators
 .SH SYNOPSIS
 \fB#include <ggi/gii.h>\fR
 
-int \fBgiiQueryValInfo\fR( gii_input_t *\fIinp\fR, uint32 \fIorigin\fR, uint32 \fIvalnumber\fR, gii_cmddata_getdevinfo *\fIinfo\fR );
+int \fBgiiQueryValInfo\fR( gii_input_t *\fIinp\fR, uint32 \fIorigin\fR, uint32 \fIvalnumber\fR, gii_cmddata_getvalinfo *\fIinfo\fR );
 .SH DESCRIPTION
 Though when using GII inputs the exact type of device is fully transparent to the program, information about the device that is actually attached to a given gii input and origin id can be queried, e.g. for configuration interfaces.
 
 For \fBgiiQueryValInfo\fR is used on devices, where \fBgiiQueryDeviceInfo\fR has indicated that the device has one or more valuator axes and you want to gather additional info about the physical equivalent of each axis.The parameters \fIinp\fR and \fIorigin\fR select the input to query and \fIvalnumber\fR selects the specific valuator (an input can have multiple valuators).
 
-The queried data is put into \fIinfo\fR, which has the following fields:
-.TP
-\fInumber\fR
-Number of the queried valuator.
-.PP
-.TP
-\fIlongname\fR
-Name of the device (string, 74+\0 chars max)
-.PP
-.TP
-\fIshortname\fR
-Abbreviated devicename (string, 4+\0 chars max)
-.PP
-.TP
-gii_valrange \fIrange\fR
-struct with sint32 \fBmin\fR, \fBcenter\fR, \fBmax\fR; Contains the minimum, center and maximum values for this valuator. Note, that this range may change on some devices due to calibration, but it is usually not expected that a device recalibrates while in use. You should react gracefully to values received from the valuator that are outside the specified range, though.
-.PP
-.TP
-gii_phystype \fIphystype\fR
-gives the physical quantity the device measures. The idea is to report the thing the user actually controls. I.e. a Joystick actually measures resistance, but should report GII_PT_ANGLE or GII_PT_FORCE, as that is what the user does to the stick and what results in the changed resistance.
-.PP
-.TP
-sint32 \fISI_add\fR, \fISI_mul\fR, \fISI_div\fR, \fISI_shift\fR
-Using these values, it is possible to give calibration data to the application. In gii.h there is a base unit (according to SI) specified for each phystype. The SI value can be computed using these values and the following formula (unless SI_mul is 0, which means the device is non-linear or the factor is unknown). SI = (float) (SI_add + value[n]) * (float) SI_mul / (float) SI_div * pow(2.0, SI_shift);
-.PP
+The queried data is put into \fIinfo\fR. See \fBgii_cmddata_getvalinfo\fR (3) for the description of the structure.
 .SH RETURN VALUE
-Returns \fB0\fR on success (info is valid, then) or \fB-1\fR otherwise.
+Returns \fB0\fR on success (\fIinfo\fR is valid, then) or \fB-1\fR otherwise.
 .SH SEE ALSO
 \fBgiiQueryDeviceInfo\fR (3) 

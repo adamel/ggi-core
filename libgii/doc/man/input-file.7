@@ -1,0 +1,22 @@
+.TH "input-file" 7 GGI
+.SH NAME
+input-file \- File input
+.SH SYNOPSIS
+\fBinput-file\fR : [\fIfile\fR]
+
+\fBinput-file\fR : [|\fIcmd\fR]
+.SH DESCRIPTION
+Reads and generates events from a file such as one created by \fBfilter-save\fR (7).
+.SH OPTIONS
+.RS
+.TP
+\fIfile\fR
+The file events are read from. The standard input is used by default.
+.PP
+.TP
+\fIcmd\fR
+If the file name starts with a "|", it is interpreted as a command wich is run. The process stdout is used as input file for input-file.
+.PP
+.RE
+.SH SEE ALSO
+\fBfilter-save\fR (7) 

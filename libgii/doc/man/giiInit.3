@@ -17,6 +17,7 @@ int \fBgiiExit\fR( void );
 \fBgiiInit\fR returns \fB0\fR for OK, otherwise an error code.
 
 \fBgiiExit\fR returns:
+.RS
 .TP
 \fB0\fR
 after successfully cleaning up,
@@ -29,16 +30,17 @@ the number of 'open' \fBgiiInit\fR calls, if there has been more than one call t
 \fB< 0\fR
 error, especially if more \fBgiiExit\fR calls have been done than \fBgiiInit\fR calls.
 .PP
+.RE
 .SH EXAMPLES
-.SS Example : Initialize and uninitialize LibGII
+.SS Initialize and uninitialize LibGII
 .nf
 
-if (!giiInit())
-{
+if (!giiInit()) {
         exit(EXIT_FAILURE);  /* can't start! */
 }
 /* Do some libgii stuff */
 giiExit();
-  
-.fi
 
+.fi
+.SH SEE ALSO
+\fBgiiMTInit\fR (3), \fBgiiOpen\fR (3) 

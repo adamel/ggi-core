@@ -4,63 +4,65 @@
   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
 <refentry id="ref-input-tcp">
 
-  <refmeta>
-    <refentrytitle><systemitem>input-tcp</systemitem></refentrytitle>
+<refmeta>
+    <refentrytitle>input-tcp</refentrytitle>
     <manvolnum>7</manvolnum>
     <refmiscinfo>GGI</refmiscinfo>
-  </refmeta>
+</refmeta>
 
-  <refnamediv>
-    <refname><systemitem>input-tcp</systemitem></refname>
+<refnamediv>
+    <refname id="input-tcp">input-tcp</refname>
     <refpurpose>TCP event filter input</refpurpose>
-  </refnamediv>
+</refnamediv>
 
-  <refsynopsisdiv>
-    <cmdsynopsis>
-      <command>input-tcp</command>
-      <arg choice="plain">:</arg>
-      <arg choice="req"><replaceable>host</replaceable></arg>
-      <arg choice="plain">:</arg>
-      <arg choice="req"><replaceable>port</replaceable></arg>
-    </cmdsynopsis>
-  </refsynopsisdiv>
+<refsynopsisdiv>
+<cmdsynopsis>
+    <command>input-tcp</command>
+    <arg choice="plain">:</arg>
+    <arg choice="req"><replaceable>host</replaceable></arg>
+    <arg choice="plain">:</arg>
+    <arg choice="req"><replaceable>port</replaceable></arg>
+</cmdsynopsis>
+</refsynopsisdiv>
  
 <refsect1><title>Description</title>
-  <para>
+
+<para>
     Reads events from a TCP-socket who's peer end is the filter-tcp
     filter, also included in LibGII. The filter-tcp filter takes the
     same arguments as the tcp inputlib, and anyone of the sublibs can
     be the listening end.
-  </para>
+</para>
+
 </refsect1>
 
 <refsect1><title>Options</title>
-  <variablelist>
+
+    <variablelist>
+    
     <varlistentry>
-      <term><replaceable>host</replaceable></term>
-      <listitem>
-        <para>
-	The hostname to connect to. If this is set to "listen"
-	the sublib will enter listening mode and wait for the
-        corresponding sublib to connect.
-	</para>
-      </listitem>
+    <term><replaceable>host</replaceable></term>
+    <listitem><para>
+    The hostname to connect to. If this is set to "listen"
+    the sublib will enter listening mode and wait for the
+    corresponding sublib to connect.
+    </para></listitem>
     </varlistentry>
+
     <varlistentry>
-      <term><replaceable>port</replaceable></term>
-      <listitem>
-        <para>
-	Specifies the port to connect to/listen on.
-	</para>
-      </listitem>
+    <term><replaceable>port</replaceable></term>
+    <listitem><para>
+    Specifies the port to connect to/listen on.
+    </para></listitem>
     </varlistentry>
-  </variablelist>
+    
+    </variablelist>
 </refsect1>
 
 <refsect1><title>See Also</title>
-  <simplelist type="inline">
-    <member><xref linkend="ref-filter-tcp"/></member>
-  </simplelist>
+<simplelist type="inline">
+<member><xref linkend="filter-tcp"/></member>
+</simplelist>
 </refsect1>
 
 </refentry>

@@ -1,9 +1,20 @@
 .TH "gii_cmd_event" 3 GGI
 .SH NAME
-gii_cmd_event \- LibGII commands and information events
+gii_cmd_event, gii_cmd_nodata_event \- LibGII commands and information events
 .SH SYNOPSIS
 #include <ggi/events.h>
 .SH DESCRIPTION
+.nf
+
+typedef struct {
+
+	COMMON_DATA;
+
+	uint32	code;
+
+} gii_cmd_nodata_event;
+
+.fi
 .nf
 
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
@@ -25,6 +36,7 @@ These are used internally either to the application or the kernel. The same even
 .SH GENERATED EVENTS
 \fBgii_cmd_event\fR is the basic structure for \fBevCommand\fR and \fBevInformation\fR events. It may need to be casted to some other structure (depending on \fBcode\fR) to access the data.
 .SH STRUCTURE MEMBERS
+.RS
 .TP
 \fBcode\fR
 The command or request code.
@@ -33,6 +45,7 @@ The command or request code.
 \fBdata\fR
 Provides raw access to the device and/or command specific data. The recipient must not store references to the data. If the data information is needed afterwards, copy it!
 .PP
+.RE
 .SH DEVICE INFORMATION
 One use of \fBevCommand\fR is to convey some capabilities of a GII device, via the \fBGII_CMDCODE_GETDEVINFO\fR command code.
 .SH SEE ALSO
