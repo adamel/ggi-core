@@ -181,7 +181,7 @@ AC_CHECK_LIB(gii,giiInit,
   AC_CHECK_LIB(gii,giiEventsQueued,
 	foo=bar,
 	AC_MSG_ERROR(You have an obsolete LibGII version installed!)
-  )
+  ),
   gii_misssing_part=yes
 )
 
