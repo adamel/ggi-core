@@ -9,5 +9,5 @@ EXTRA_DIST = $(man_MANS) common.inc.c
 
 LIBGG = ${top_builddir}/gg/libgg.la
 
-LDADD = ${LIBGG} ${THREADLIBS}
+LDADD = ${LIBGG}
 
