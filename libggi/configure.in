@@ -16,7 +16,6 @@ dnl Set some defaults
 PATHTAG="pAtHTAg"
 TAGLEN="7"
 ggi_conffile="libggi.conf"
-DLLEXT="so"
 
 use_debug="yes"
 
@@ -203,9 +202,12 @@ AC_C_CONST
 AC_C_INLINE
 AC_TYPE_SIZE_T
 
+GGI_DLLEXT
+
 
 dnl ========================================================================
 dnl Checks for library functions.
+
 AC_FUNC_ALLOCA
 AC_FUNC_MEMCMP
 AC_FUNC_MMAP
@@ -216,6 +218,7 @@ AC_CHECK_FUNCS(gettimeofday select strdup strerror setenv getopt random \
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
+
 
 if test "x$ac_cv_func_connect" = "xno"; then
   AC_MSG_CHECKING([for connect in -lwsock32])
@@ -687,7 +690,6 @@ fi
 dnl ========================================================================
 dnl Write output
 
-AC_SUBST(DLLEXT)
 AC_SUBST(THREADLIBS)
 AC_SUBST(sublib_libs)
 AC_SUBST(dynload_libs)
