@@ -36,7 +36,7 @@ will gladly format and include it for you.
 
 </preface>
 
-
+<part id="libgalloc-part-introduction"><title>Introduction</title>
 <chapter id="libgalloc-chapter-intro">
 <title/Introduction/
 
@@ -87,11 +87,16 @@ instructions on how to compile and install LibGAlloc.
 </para>
 
 </chapter>
-
+</part>
+<part id='libgalloc-part-doc'><title>LibGAlloc Documentation</title>
 &libgalloc-resource;
 &libgalloc-props;
 &libgalloc-usage;
+</part>
+<part id='libgalloc-part-apis'><title>LibGAlloc APIs</title>
 &libgalloc-api;
+</part>
+<part id='libgalloc-part-faqs'><title>Frequently Asked Questions</title>
 &libgalloc-faq;
-
+</part>
 </book>
