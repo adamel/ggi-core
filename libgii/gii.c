@@ -45,8 +45,6 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#define GII_DLINIT_SYM		GII_SYMPREFIX##"GIIdlinit"
-
 #define GII_VERSIONCODE		0x00000001
 #define GII_COMPATIBLE_MASK	0xffffff00
 
@@ -360,7 +358,6 @@ struct gii_input *    giiOpen(const char *input,...)
 	void *argptr;
 	char target[1024];
 	char *cp;
-	const char *fname;
 	int err;
 
 	if (input == NULL) {
@@ -404,16 +401,7 @@ struct gii_input *    giiOpen(const char *input,...)
 		DPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
 		    ret, target, cp);
 	
-		fname = ggMatchConfig(_giiconfhandle, target, NULL);
-
-		if (fname==NULL) {
-			fprintf(stderr, "LibGII: libgii.conf doesn't have an entry for: %s\n", target);
-			free(ret->queue);
-			free(ret);
-			return NULL;
-		}
-
-		ret->dlhand=_giiLoadDL(fname);
+		ret->dlhand=_giiLoadDL(target, NULL);
 		DPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
 		if (ret->dlhand==NULL)
 		{
@@ -423,7 +411,7 @@ struct gii_input *    giiOpen(const char *input,...)
 		}
 	
 		err=ret->dlhand->init((void *)ret,cp,argptr);
-		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s %s\n",err,ret,cp,argptr,target,fname);
+		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",err,ret,cp,argptr,target);
 		if (err) {
 			free(ret->queue);
 			_giiCloseDL(ret->dlhand);

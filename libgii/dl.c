@@ -29,62 +29,30 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef _WIN32
-#include <windows.h> 
-#define GIIOPENLIB(filename)	LoadLibrary((filename))
-#define GIIOPENLIBGLOBAL(filename) GIIOPENLIB(filename)
-#define GIIGETSYM(handle,sym)	GetProcAddress((handle),(sym))
-#define GIICLOSELIB(handle)	FreeLibrary((handle))
-#else /* _WIN32 */
-
-#include <dlfcn.h>
-#ifdef RTLD_LAZY
-#define GIIOPENLIB(filename)		dlopen((filename), RTLD_LAZY)
-#ifdef RTLD_GLOBAL
-#define GIIOPENLIBGLOBAL(filename)	dlopen((filename), RTLD_LAZY | RTLD_GLOBAL)
-#else
-#define GIIOPENLIBGLOBAL(filename)	dlopen((filename), RTLD_LAZY)
-#endif /* RTLD_GLOBAL */
-#elif defined(DL_LAZY)
-#define GIIOPENLIB(filename)		dlopen((filename), DL_LAZY)
-#define GIIOPENLIBGLOBAL(filename)	dlopen((filename), DL_LAZY)
-#else
-#error This system has an unknown dlopen() call !!!
-#endif /* RTLD_LAZY */
-#define GIIGETSYM(handle,sym)	dlsym((handle),(sym))
-#define GIICLOSELIB(handle)	dlclose((handle))
-#endif /* _WIN32 */
-
-#ifdef __OpenBSD__
-#define GII_SYMPREFIX		"_"
-#else
-#define GII_SYMPREFIX		""
-#endif
-
-#define GII_DLINIT_SYM		GII_SYMPREFIX##"GIIdlinit"
+#define GII_DLINIT_SYM         "GIIdlinit"
 
 #include <ggi/internal/gii.h>
 
 /* Open the dynamic libary requested
  */
-gii_dlhandle *_giiLoadDL(const char *filename)
+gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
 
-	DPRINT_LIBS("_giiLoadDL(\"%s\") called \n", filename);
+	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name, version);
 
-	hand.handle=GIIOPENLIB(filename);
+	hand.handle=ggLoadModule(_giiconfhandle, name, version, 0);
 
 	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		return NULL;
 
-	hand.init = (giifunc_init*) GIIGETSYM(hand.handle,GII_DLINIT_SYM);
+	hand.init = (giifunc_init*)ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
 
 	DPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||
 	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
-		GIICLOSELIB(hand.handle);
+		ggFreeModule(hand.handle);
 		return NULL;
 	}
 	hand.next = NULL;
@@ -94,7 +62,6 @@ gii_dlhandle *_giiLoadDL(const char *filename)
 }
 
 int _giiCloseDL(gii_dlhandle *hand) {
-	GIICLOSELIB(hand->handle);
-
+	ggFreeModule(hand->handle);
 	return 0;
 }

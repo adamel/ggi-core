@@ -113,7 +113,7 @@ typedef struct gii_dlhandle {
 /* Internal API calls
  */
 
-gii_dlhandle *_giiLoadDL(const char *filename);
+gii_dlhandle *_giiLoadDL(const char *name, const char *version);
 int _giiCloseDL(gii_dlhandle *hand);
 
 void _giiEventBlank(gii_event *ev);

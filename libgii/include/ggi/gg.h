@@ -28,20 +28,51 @@
 #ifndef _GGI_GG_H
 #define _GGI_GG_H
 
+#include <stdlib.h>
+#include <string.h>
 #include <ggi/errors.h>
- 
+
 /*
 ******************************************************************************
- Library configuration handling
+ Types
 ******************************************************************************
+*/
+
+#ifdef _WIN32
+typedef HMODULE gg_module;
+#else
+typedef void *gg_module;
+#endif
+
+/*
+***************************************************************************
+ Constants
+***************************************************************************
+*/
+
+#define GG_MODULE_GLOBAL 1
+#ifdef _WIN32
+#define GG_NULL_MODULE NULL /* FIXME ??? */
+#else
+#define GG_NULL_MODULE NULL
+#endif 
+
+/*
+***************************************************************************
+ Module configuration handling
+***************************************************************************
 */
 
 int ggLoadConfig(const char *file, void **confret);
 
 void ggFreeConfig(void *conf);
 
-const char *ggMatchConfig(void *conf, const char *name, const char *ver);
+gg_module ggLoadModule(void *conf, const char *name, const char *version,
+			int flags);
 
+void *ggGetSymbolAddress(gg_module module, const char *symbol);
+
+void *ggFreeModule(gg_module module);
 
 /*
 ******************************************************************************
