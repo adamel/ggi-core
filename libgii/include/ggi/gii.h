@@ -55,10 +55,6 @@ void giiPanic(char *format, ...);
 gii_input_t	giiOpen(const char *input,...);
 int		giiClose(gii_input_t vis);
 
-/* Get info 
- */
-int		giiGetSelectFdset(gii_input_t vis, fd_set *readfds, int *haspolled);
-
 /* Input management
  */
 

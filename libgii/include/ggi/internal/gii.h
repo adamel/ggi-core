@@ -123,4 +123,6 @@ int _giiCloseDL(gii_dlhandle *hand);
 void _giiEventBlank(gii_event *ev);
 int _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
+gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask);
+
 #endif /* _GGI_INTERNAL_GII_H */

@@ -28,22 +28,10 @@
 ******************************************************************************
 */
 
-/* FIXME!!! Autoconf this */
-#ifdef __linux__
-#define HAVE_LINUXCOMPATIBLE_SELECT	1
-#endif
-
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
-
-#define GII_POLLINTERVAL 10000	/* Poll in 10ms intervals */
-
-#include <sys/types.h>
-#include <sys/time.h>
-#include <unistd.h>
 
 #define GII_VERSIONCODE		0x00000001
 #define GII_COMPATIBLE_MASK	0xffffff00
@@ -494,213 +482,40 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 	return inp;
 }
 
-/*
- * ** Selection/polling/reading **
- */
-
-int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
-{
-	struct gii_input *curr;
-	fd_set	hlpfd;
-	int i,max;
-	
-	GIIDPRINT_EVENTS("giiGetSelectFdset called for %p.\n",inp);
-	FD_ZERO(readfds);
-	max = 0;
-	if (haspolled) *haspolled = 0;
-
-	if (!(curr=inp)) return 0;
-	do {
-
-		if (haspolled && (curr->flags&GII_FLAGS_HASPOLLED)) 
-			*haspolled = 1;
-
-		if (curr->GIIgetselectfdset)
-		{
-			int xx = curr->GIIgetselectfdset(curr,&hlpfd);
-
-			for (i = 0; i < xx; i++)
-				if (FD_ISSET(i,&hlpfd)) {
-					GIIDPRINT_EVENTS("Found fd: %d in: %p\n",
-						      i, curr);
-					FD_SET(i,readfds);
-				}
-			if (xx > max) max=xx;
-		}
-		curr = curr->next;
-
-	} while(curr != inp);	/* looped through once. */
-	return max;
-}
 
 /* Tests all possible sources for events that match mask.
  * It returns a maks of all newly acquired events.
  */
-static gii_event_mask giiPollall(struct gii_input *inp,gii_event_mask mask)
+gii_event_mask _giiPollall(struct gii_input *inp, gii_event_mask mask)
 {
 	struct gii_input *curr;
-	gii_event_mask max = 0;
+	gii_event_mask retmask = 0;
 	
-	GIIDPRINT_EVENTS("giiPollAll called for %p mask %08x.\n",inp,mask);
+	GIIDPRINT_EVENTS("_giiPollAll called for %p mask %08x.\n", inp, mask);
 
 	if (!(curr=inp)) return 0;
 	do {
-		if ( (curr->curreventmask & mask) && curr->GIIeventpoll) {
-			int ret;
+		if ((curr->curreventmask & mask) && curr->GIIeventpoll) {
 			/* This is expected to do the following:
-			 * 1. queue all pending events.
-			 * 2. return the or-ed mask of all queued events
-			 */
-			ret = curr->GIIeventpoll(curr);
-			max |= ret;
+			   1. queue all pending events.
+			   2. return the or-ed mask of all queued events
+			*/
+			retmask |= (curr->GIIeventpoll(curr) & mask);
 		}
-		curr=curr->next;
+		curr = curr->next;
 
-	} while(curr!=inp);	/* looped through once. */
-	return max;
+	} while (curr != inp);	/* looped through once. */
+
+	return retmask;
 }
 
-gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct timeval *t)
-{
-#ifndef HAVE_LINUXCOMPATIBLE_SELECT
-	struct timeval origtv;
-#endif
-	fd_set	readset;
-	int maxfd,haspolled;
-	gii_event_mask rc;
-
-	/* Do we have something already queued ? */
-	rc = mask & inp->queue->seen;
-	if (rc) return rc;
-	        
-#ifndef HAVE_LINUXCOMPATIBLE_SELECT
-	if (t && t->tv_usec != 0 && t->tv_sec != 0) {
-		gettimeofday(&origtv, NULL);
-	}
-#endif
-
-	/* Give the sources a try. rc is not used ... */
-	giiPollall(inp,mask);
-
-	/* Something queued now ? */
-	rc = mask & inp->queue->seen;
-	if (rc) return rc;
-
-	/* Catch common case, avoid underflow and select() */
-	if (t && t->tv_sec==0 && t->tv_usec==0) return 0;
-
-	maxfd=giiGetSelectFdset(inp,&readset,&haspolled);
-
-	if(!haspolled) { /* No polled drivers - good! So we just select() */
-		if (maxfd<=0)	/* Nothing here at all ... */
-			return 0;
-		while(1) {
-#ifdef HAVE_LINUXCOMPATIBLE_SELECT
-			int selectret;
-			while ((selectret = select(maxfd,&readset,NULL,NULL,t))
-			       <= 0) {
-				if (selectret == 0) {
-					return 0; /* Time is up */
-				}
-				/* We had an error - continue polling */
-			}
-#else
-			struct timeval new, tmptv, *ptmptv;
-			do {
-				if (t) {
-					/* We need to use a copy ... */
-					tmptv = *t;
-					ptmptv = &tmptv;
-				} else {
-					ptmptv = NULL;
-				}
-				rc = select(maxfd, &readset, NULL, NULL,
-					    ptmptv);
-				if (t && t->tv_usec != 0 && t->tv_sec != 0) {
-					gettimeofday(&new, NULL);
-					t->tv_usec -=
-						(new.tv_usec - origtv.tv_usec);
-					t->tv_sec -=
-						(new.tv_sec - origtv.tv_sec);
-					if (t->tv_usec > 1000000) {
-						t->tv_usec -= 1000000;
-						t->tv_sec++;
-					} else {
-						if (t->tv_usec < 0) {
-							t->tv_usec += 1000000;
-							t->tv_sec--;
-						}
-						if (t->tv_sec < 0) {
-						/* Time is up, set to zero */
-							t->tv_sec = 0;
-							t->tv_usec = 0;
-							/* And return */
-							return 0;
-						}
-					}
-					origtv = new;
-				}
-			} while (rc < 0 /* Loop on errors */
-				 && (t == NULL
-				     || t->tv_sec > 0 || t->tv_sec > 0));
-			if (rc == 0) return 0; /* Time is up */
-#endif
-
-			giiPollall(inp,mask);
-			rc = mask & inp->queue->seen;
-			if (rc) return rc;
-			if (t && t->tv_sec == 0 && t->tv_usec == 0) {
-				/* Time is up, no need to select() again */
-				return 0;
-			}
-		}
-	}
-
-	/* We have polled drivers, so we have to split the select and
-	   poll at regular intervals. */
-
-	while(1)
-	{
-		struct timeval tv;
-		
-		tv.tv_sec=0;tv.tv_usec=GII_POLLINTERVAL;
-
-		if (t && t->tv_sec==0 && t->tv_usec < tv.tv_usec) tv=*t;
-
-		/* FIXME: We disregard the actual polling time ...
-		 * FIXME !!! doesn't handle -EINTR
-		 */
-		select(maxfd,&readset,NULL,NULL,&tv);	
-
-		/* Time is up or we have something ... */
-
-		rc=giiPollall(inp,mask);
-		rc = mask & inp->queue->seen;
-		if (rc) return rc;
-
-		if (t)
-		{
-			if (t->tv_usec>=GII_POLLINTERVAL) 
-			{
-				t->tv_usec-=GII_POLLINTERVAL;
-				if (t->tv_usec==0&&t->tv_sec==0) return rc;
-			}
-			else 
-			{
-				t->tv_usec+=1000000-GII_POLLINTERVAL;
-				if (t->tv_sec) t->tv_sec--;
-				else return rc;
-			}
-		}
-	}
-	return 0;
-}
 
 int giiEventRead(struct gii_input *inp,gii_event *ev,gii_event_mask mask)
 {
 	giiEventPoll(inp,mask,NULL);
 	return _giiEvQueueRelease(inp,ev,mask);
 }
+
 
 /*
  * ** Event Masks **
