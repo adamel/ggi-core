@@ -31,7 +31,7 @@
 #include <string.h>
 
 #include <ggi/gg-queue.h>
-#include <ggi/gg.h>
+#include <ggi/internal/gg.h>
 #include <ggi/internal/gg_debug.h>
 
 /*
@@ -100,9 +100,10 @@ struct _gg_bundle {
 #define APPEND_SYMTABLE(n)  GG_LIST_INSERT_HEAD(&symtables, n, entries)
 
 
-void _ggBundleInit(void) {
+int _ggBundleInit(void) {
 	GG_LIST_INIT(&bundles);
 	GG_LIST_INIT(&symtables);
+	return 0;
 }
 
 /*
