@@ -126,7 +126,8 @@ int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 
 /* Finds the head if the compound of the resource pointed to by handle */
 ggiGA_resource_handle ggiGAFindCompoundHead(ggiGA_resource_list list,
-					    ggiGA_resource_handle handle) {
+					    ggiGA_resource_handle handle)
+{
 	int rc;
 	ggiGA_resource_handle cur, comp;
 
@@ -178,7 +179,8 @@ ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
  * using mutual resources.
  */
 int ggiGAAddMutualCompound(ggiGA_resource_list list,
-			   ggiGA_resource_handle *handle) {
+			   ggiGA_resource_handle *handle)
+{
 	ggiGA_resource_handle current;
 	int rc;
 
@@ -193,6 +195,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 
 	if (!ggiGAHasAttachedSeeAboves(list, current)) {
 		ggiGA_resource_handle tmp;
+
 		tmp = current;
 		rc = ggiGAAddMutual(list, &tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
@@ -204,6 +207,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 		LIB_ASSERT(rc == GALLOC_OK);
 		return rc;
 	}
+
 	while (ggiGAHasAttachedSeeAboves(list, current)) {
 		ggiGA_resource_handle tmp;
 

@@ -75,7 +75,7 @@ int ggiGACopyPriv(ggiGA_resource_handle from_handle,
 	if (to_handle->priv_size != from_handle->priv_size) {
 		to_handle->priv = realloc(from_handle->priv,
 					  from_handle->priv_size);
-		if (!to_handle->priv) return GGI_ENOMEM;	
+		if (!to_handle->priv) return GGI_ENOMEM;
 		to_handle->priv_size = from_handle->priv_size;
 	}	/* if */
 
@@ -233,7 +233,9 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 		GA_CAPCMP_ASSERT(mode.size.x, >=);
 		GA_CAPCMP_ASSERT(mode.size.y, >=);
 		GA_CAPCMP_ASSERT(mode.frames, >=);
-		/* TODO: db.* */
+
+		fprintf(stderr, "fixme: %s:%s:%d: TODO: db.*\n",
+			DEBUG_INFO);
 	}	/* if */
 
 	return GALLOC_OK;
@@ -298,7 +300,8 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
  */
 int ggiGATankCapSanity(ggiGA_resource_handle res)
 {
-	/* TODO */
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 	return GALLOC_OK;
 }	/* ggiGATankCapSanity */
 
@@ -308,7 +311,8 @@ int ggiGATankCapSanity(ggiGA_resource_handle res)
  */
 int ggiGACarbCapSanity(ggiGA_resource_handle res)
 {
-	/* TODO */
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 	return GALLOC_OK;
 }	/* ggiGACarbCapSanity */
 

@@ -33,7 +33,8 @@
 
 
 /* Helper math function: Euclidian Reduction by GCD. */
-void _ga_factor_euclid(unsigned long *n, unsigned long *p) {
+void _ga_factor_euclid(unsigned long *n, unsigned long *p)
+{
         long v1, v2;
         if (*n > *p) { v1 = *n; v2 = *p; }
         else { v2 = *n; v1 = *p; }
@@ -63,8 +64,8 @@ void _ga_find_cb_hfactors(struct ggiGA_resource_props *res,
 			  struct ggiGA_resource_props *has,
 			  ggi_mode *mode,
 			  unsigned long *rmul, 
-			  unsigned long *hmul) {
-
+			  unsigned long *hmul)
+{
 	enum ggi_ll_coordbase rescb, hascb;
 
 	rescb = 
@@ -105,8 +106,8 @@ void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
 			  struct ggiGA_resource_props *has,
 			  ggi_mode *mode,
 			  unsigned long *rmul, 
-			  unsigned long *hmul) {
-
+			  unsigned long *hmul)
+{
 	enum ggi_ll_coordbase rescb, hascb;
 
 	rescb = 
@@ -189,8 +190,8 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 		struct ggiGA_resource_props *rescap,
 		struct ggiGA_resource_props *has,
 		struct ggiGA_resource_props *hascap,
-		int rc) {
-
+		int rc)
+{
 	_GA_CHECKMEMBER(qty, out, 1, 1);
  out:
 	return rc;
@@ -203,7 +204,8 @@ int ga_cmp_scaling(ggiGA_resource_handle *res,
 		   ggiGA_resource_handle *has,
 		   ggiGA_resource_handle *hascap,
 		   ggi_mode *mode,
-		   int rc) {
+		   int rc)
+{
 	unsigned long (rmul), (hmul);
 	enum ggi_ll_coordbase rescb, hascb;
 
@@ -224,7 +226,8 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 		    struct ggiGA_resource_props *rescap,
 		    struct ggiGA_resource_props *has,
 		    struct ggiGA_resource_props *hascap,
-		    int rc) {
+		    int rc)
+{
 	enum ggiGA_storage_type storage_mask_res, storage_mask_has;
 	enum ggiGA_storage_type storage_mask;
 

@@ -248,11 +248,7 @@ int ggiGAIsFailed(ggiGA_resource_handle handle)
 
 	state = (handle->res_state & GA_STATE_FAILED);
 
-	if (state == GA_STATE_FAILED) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((state == GA_STATE_FAILED) ? 1 : 0);
 }	/* ggiGAIsFailed */
 
 
@@ -264,11 +260,7 @@ int ggiGAIsModified(ggiGA_resource_handle handle)
 
 	state = (handle->res_state & GA_STATE_MODIFIED);
 
-	if (state == GA_STATE_MODIFIED) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((state == GA_STATE_MODIFIED) ? 1 : 0);
 }	/* ggiGAIsModified */
 
 
@@ -280,11 +272,7 @@ int ggiGAIsMotor(ggiGA_resource_handle handle)
 
 	type = (handle->res_type & GA_RT_MOTOR);
 
-	if (type == GA_RT_MOTOR) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((type == GA_RT_MOTOR) ? 1 : 0);
 }	/* ggiGAIsMotor */
 
 
@@ -296,11 +284,7 @@ int ggiGAIsCarb(ggiGA_resource_handle handle)
 
 	type = (handle->res_type & GA_RT_CARB);
 
-	if (type == GA_RT_CARB) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((type == GA_RT_CARB) ? 1 : 0);
 }	/* ggiGAIsCarb */
 
 
@@ -312,11 +296,7 @@ int ggiGAIsTank(ggiGA_resource_handle handle)
 
 	type = (handle->res_type & (GA_RT_MOTOR | GA_RT_CARB));
 
-	if (type == 0) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((type == 0) ? 1 : 0);
 }	/* ggiGAIsTank */
 
 
@@ -508,9 +488,9 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 		GALLOCDPRINT("%s:%s:%i: current: %p, next_res: %p\n",
 			     DEBUG_INFO, current, next_res);
 
-		while ((next_res != NULL) && (!ggiGAIsCompoundHead(next_res)))
+		while ((next_res != NULL) && (!ggiGAIsCompoundHead(next_res))) {
 		  	next_res = next_res->next;
-
+		}	/* while */
 
 
 		GALLOCDPRINT("%s:%s:%i: current: %p, next_res: %p\n",
