@@ -100,11 +100,11 @@ static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 
 		switch (ev->key.label) {
 			
-			case 'd':
+			case 'D':
 				cycle_dither(vis);
 				return 1;
 			
-			case 'p':
+			case 'P':
 				cycle_palette(vis);
 				return 1;
 		}
