@@ -265,6 +265,7 @@ crossblit_8_to_24(ggi_visual *src, int sx, int sy, int w, int h,
 		 * compiler hence unroll manually.
 		 */
 		switch (w & 0x7) {
+		default:
 			for (; i > 0; i--) {
 			case 0x0: put24pixel(dstp, conv_tab[*srcp]);
 				dstp += 3;
