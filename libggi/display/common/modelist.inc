@@ -18,25 +18,32 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
-static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
+#ifdef WANT_MODELIST
+#define WANT_CHECKONEBPP
+#define WANT_GETHIGHBPP
+#define WANT_CHECKAUTOBPP
+#endif
+
+#ifdef WANT_CHECKONEBPP
+static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 {
 	int i=0, bestw=0, besth=0;
 	int wantw=tm->visible.x, wanth=tm->visible.y;
 	for (i=0; gm[i].bpp != 0; i++) {
 		if (gm[i].gt != tm->graphtype)
 			continue;
-		if ((gm[i].w == wantw || wantw == GGI_AUTO) &&
-		    (gm[i].h == wanth || wanth == GGI_AUTO)) {
-			tm->visible.x=gm[i].w;
-			tm->visible.y=gm[i].h;
+		if ((gm[i].x == wantw || wantw == GGI_AUTO) &&
+		    (gm[i].y == wanth || wanth == GGI_AUTO)) {
+			tm->visible.x=gm[i].x;
+			tm->visible.y=gm[i].y;
 			return 0;
 		}
-		if (((gm[i].w >= bestw &&
+		if (((gm[i].x >= bestw &&
 		      bestw <= wantw) || wantw == GGI_AUTO) &&
-		    ((gm[i].h >= besth &&
+		    ((gm[i].y >= besth &&
 		      besth <= wanth) || wanth == GGI_AUTO)) {
-			bestw = gm[i].w;
-			besth = gm[i].h;
+			bestw = gm[i].x;
+			besth = gm[i].y;
 		}
 	}
 	if (bestw == 0)
@@ -45,20 +52,22 @@ static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
 	tm->visible.y=besth;
 	return -1;
 }
+#endif
 
-static int _GGIgethighbpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
+#ifdef WANT_GETHIGHBPP
+static int _GGIgethighbpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 {
 	int i=0, bestw=0, besth=0, bestbpp=0;
 	int wantw=tm->visible.x, wanth=tm->visible.y,
 		wantbpp=ggiGT2BPP(tm->graphtype);
 	for (i=0; gm[i].bpp != 0; i++) {
-		if (((gm[i].w >= bestw &&
+		if (((gm[i].x >= bestw &&
 		      bestw <= wantw) || wantw == GGI_AUTO) &&
-		    ((gm[i].h >= besth &&
+		    ((gm[i].y >= besth &&
 		      besth <= wanth) || wanth == GGI_AUTO) &&
 		     (gm[i].bpp >= bestbpp && bestbpp <= wantbpp)) {
-			bestw = gm[i].w;
-			besth = gm[i].h;
+			bestw = gm[i].x;
+			besth = gm[i].y;
 			bestbpp = gm[i].bpp;
 			continue;
 		}
@@ -70,30 +79,32 @@ static int _GGIgethighbpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
 	return 0;
 
 }
+#endif
 
-static int _GGIcheckautobpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
+#ifdef WANT_CHECKAUTOBPP
+static int _GGIcheckautobpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 {
 	int i=0, ret=0, bestw=0, besth=0, bestbpp=0, gotmode=0;
 	int wantw=tm->visible.x, wanth=tm->visible.y;
 	for (i=0; gm[i].bpp != 0; i++) {
-		if ((gm[i].w == wantw || wantw == GGI_AUTO) &&
-		    (gm[i].h == wanth || wanth == GGI_AUTO)) {
+		if ((gm[i].x == wantw || wantw == GGI_AUTO) &&
+		    (gm[i].y == wanth || wanth == GGI_AUTO)) {
 			if (gm[i].bpp >= bestbpp) {
-				bestw = gm[i].w;
-				besth = gm[i].h;
+				bestw = gm[i].x;
+				besth = gm[i].y;
 				bestbpp = gm[i].bpp;
 				gotmode=1;
 			}
 		}
 		if (gotmode)
 			continue;
-		if (((gm[i].w >= bestw &&
+		if (((gm[i].x >= bestw &&
 		     bestw <= wantw) || wantw == GGI_AUTO) &&
-		    ((gm[i].h >= besth &&
+		    ((gm[i].y >= besth &&
 		      besth <= wanth) || wanth == GGI_AUTO) &&
 		    gm[i].bpp >= bestbpp) {
-			bestw = gm[i].w;
-			besth = gm[i].h;
+			bestw = gm[i].x;
+			besth = gm[i].y;
 			bestbpp = gm[i].bpp;
 		}
 	}
@@ -107,4 +118,4 @@ static int _GGIcheckautobpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
 	
 	return ret;
 }
-
+#endif

@@ -19,8 +19,8 @@
 */
 
 typedef struct {
-	short          w, h;
+	short          x, y;
 	ggi_graphtype  gt;
 	short          bpp;
 	char           ismodex;
-} ggi_modelist;
+} ggi_modelistmode;
