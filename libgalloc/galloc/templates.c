@@ -1015,6 +1015,10 @@ int ggiGASet_template(ggi_visual_t vis,
 
 	rc = ggiGACheck_template(vis, reqlist, &resultlist, state, privstate);
 
+	if ((result != NULL) && (result[0] == NULL)) {
+		result[0] = resultlist;
+	}	/* if */
+
 	/* Don't need this anymore (but don't empty result in special case.) */
 	if (reqlist != request) ggiGAEmptyList(&reqlist);
 
@@ -1029,7 +1033,7 @@ int ggiGASet_template(ggi_visual_t vis,
 	ggiGA_basic_parse_list(resultlist);
 
 	/* We need the masters referred to by the resources in result */
-	haslist = state->haslist;  
+	haslist = state->haslist;
 
 	/* Nuance: currently when adding resources to the active
 	 * list, the new resources must be at the end of the list,
