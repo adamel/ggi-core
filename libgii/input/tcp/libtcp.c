@@ -26,8 +26,6 @@
 */
 
 #include "config.h"
-#include <stdio.h>
-#include <string.h>
 
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
@@ -42,27 +40,32 @@
 #  endif
 #endif
 
+#ifdef HAVE_SYS_TYPES_H
+# include <sys/types.h>
+#endif
+
 #ifndef __WIN32__
 # ifdef HAVE_SYS_SOCKET_H
 #   include <sys/socket.h>
 # endif
+# ifdef HAVE_NETINET_IN_H
+#   include <netinet/in.h>
+# endif
+# ifdef HAVE_ARPA_INET_H
+#   include <arpa/inet.h>
+# endif
+# ifdef HAVE_NETDB_H
+#   include <netdb.h>
+# endif
 #endif
 
-#ifdef HAVE_SYS_TYPES_H
-# include <sys/types.h>
-#endif
-#ifdef HAVE_NETINET_IN_H
-# include <netinet/in.h>
-#endif
-#ifdef HAVE_ARPA_INET_H
-# include <arpa/inet.h>
-#endif
-#ifdef HAVE_NETDB_H
-# include <netdb.h>
-#endif
 #ifdef HAVE_SYS_UN_H
 # include <sys/un.h>
 #endif
+
+
+#include <stdio.h>
+#include <string.h>
 
 
 
