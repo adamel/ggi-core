@@ -294,7 +294,7 @@ int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(reslist != NULL);
 
-	for (tag = 1; (tag & GA_STATE_TAG_MASK == tag); tag++) {
+	for (tag = 1; ((tag & GA_STATE_TAG_MASK) == tag); tag++) {
         	current = reslist;
 		while (current != NULL) {
 			if (tag == ggiGAGetTag(current)) break;
@@ -303,7 +303,6 @@ int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 		if (current == NULL) break;
         }       /* for */
 
-	maxtag++;
 	if ((tag & GA_STATE_TAG_MASK) != tag) {
 		/* no more tags available */
 		return 0;
