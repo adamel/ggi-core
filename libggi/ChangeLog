@@ -1,3 +1,29 @@
+1999-03-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	Fixed Solaris bug and added some sane default values.
+
+	* display/tile/mode.c:
+	GGI_tile_flush_db(): Recalc x,y,w,h parameters before calling
+	_ggiInternFlush() on the child visuals.
+
+	* linear_16/crossblit.c, linear_24/crossblit.c, linear_32/crossblit.c, linear_8/crossblit.c:
+	Include string.h for memcpy()
+
+	* programs/demos/shmdemo.c:
+	Moved away as we have cube3d now.
+
+	* configure.in, programs/demos/Makefile.am:
+	Added autoconf tests for cube3d.
+
+	* programs/demos/cube3d.c:
+	Minor cleanup of headers.
+
+1999-03-28 Andreas Beck [becka@ggi-project.org]
+
+	* programs/demos/Makefile.am, programs/demos/cube3d.*:
+	Added the legendary "cube" demo with new engine.
+
 1999-03-28 Andreas Beck [becka@ggi-project.org]
 
 	* display/memory/*.c:
