@@ -305,11 +305,23 @@ open_array(int num, int *fds, char **names)
 	int i;
 
 	for (i = 0; i < num; i++) {
+		int tmpfd;
 		if (strcmp(names[i], "-") == 0) {
 			fds[i] = 1; /* stdout */
 			continue;
 		}
-		fds[i] = open(names[i], O_WRONLY|O_CREAT, 00644);
+		/* This looks weird, but it seems to be the only way to
+		   open a non-connected pipe for writing without blocking!
+		   (Adding O_NONBLOCK to the second open() will make it fail
+		   if the pipe is not connected) */
+		tmpfd = open(names[i], O_RDONLY|O_CREAT|O_NONBLOCK, 00644);
+		if (tmpfd < 0) {
+			fprintf(stderr, "%s: unable to open file for reading:"
+				" %s\n", progname, names[i]);
+			return -1;
+		}
+		fds[i] = open(names[i], O_WRONLY, 00644);
+		close(tmpfd);
 		if (fds[i] < 0) {
 			fprintf(stderr, "%s: unable to open file for writing:"
 				" %s\n", progname, names[i]);
