@@ -49,7 +49,7 @@ ${ggi_conffile}:: templates/libggi.conf.templ
 
 $(SHLIBGGI):: $(SHLIBOBJECTS)
 ifndef HOST_LIBGGI_RULE
-	$(SHLIBLINKER) $(_SHLIBLDFLAGS) -o $@ $(SHLIBOBJECTS) ${THREADLIBS}
+	$(SHLIBLINKER) $(_SHLIBLDFLAGS) -o $@ $(SHLIBOBJECTS) $(_SHLIBLDLIBS) ${THREADLIBS}
 	rm -f $(SONAME) libggi.$(DLLEXT)
 	ln -s $@ $(SONAME)
 	ln -s $@ libggi.$(DLLEXT)
