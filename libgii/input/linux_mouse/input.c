@@ -73,6 +73,7 @@ typedef struct {
 	int fd;
 	struct termios old_termios;
 	MouseType *type;
+	int readonly;
 } l_mouse_priv;
 
 #define L_MOUSE_PRIV(inp)  ((l_mouse_priv *) inp->priv)
@@ -147,11 +148,21 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
 	struct termios new;
 
+	mhook->readonly = 0;
 	mhook->fd = open(filename, O_RDWR | O_NOCTTY);
+
+	if (mhook->fd < 0) {
+		mhook->readonly = 1;
+		mhook->fd = open(filename, O_RDONLY | O_NOCTTY);
+	}
+
 	if (mhook->fd < 0) {
 		DPRINT_MISC("linux_mouse: Failed to open '%s'.\n", filename);
 		return GGI_ENODEVICE;
 	}
+
+	DPRINT_MISC("linux-mouse: Opened mouse file '%s' %s.\n",
+		    filename, mhook->readonly ? "ReadOnly" : "ReadWrite");
 
 	if (mhook->type->default_baud >= 0) {
 		/* set up the termios state and baud rate */
