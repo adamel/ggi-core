@@ -28,6 +28,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #include <ggi/internal/ggi-dl.h>
@@ -169,11 +170,15 @@ static struct {
 	{  856,  480, GR_RESOLUTION_856x480 },
 	{  800,  600, GR_RESOLUTION_800x600 },
 	{  960,  720, GR_RESOLUTION_960x720 },
+#ifdef GR_RESOLUTION_1024x768
 	{ 1024,  768, GR_RESOLUTION_1024x768 },
+#endif
 /* The following requires more than 4MB of framebuffer memory, someone with
    an SLI board should try if they work */
+#ifdef GR_RESOLUTION_1280x1024
 	{ 1280, 1024, GR_RESOLUTION_1280x1024 },
 	{ 1600, 1200, GR_RESOLUTION_1600x1200 },
+#endif
 
 	{    0,    0, GR_RESOLUTION_NONE }
 };
