@@ -336,7 +336,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	switch(MEMORY_PRIV(vis)->memtype) {
 	case MT_MALLOC:
 	case MT_EXTERN:	/* Nothing to be done. */
-	  	break;
+		break;
 #ifdef HAVE_SYS_SHM_H
 	case MT_SHMKEYFILE: /* FIXME ? Should we RMID the area ? */
 	case MT_SHMID: 
