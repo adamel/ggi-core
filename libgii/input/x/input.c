@@ -315,7 +315,7 @@ static void send_devinfo(gii_input *inp, int dev)
 	ev.any.origin = priv->origin[dev];
 	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
 
-	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
 	switch (dev) {
 	case X_DEV_MOUSE:
 		*dinfo = mouse_devinfo;
