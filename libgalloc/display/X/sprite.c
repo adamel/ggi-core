@@ -103,13 +103,13 @@ int check_sprite(ggi_visual_t vis,
 		}	/* if */
 
 
-		if (GA_FLAG_AUTOTRACK(handle->props) == GGI_AUTO) {
+		if (GA_FLAG_GET_AUTOTRACK(handle->props) == GGI_AUTO) {
 
 			/* Auto-Track is always required, because X
 			 * forces us to bind the mouse to the sprite-pointer
 			 * and to bind the keyboard to the sprite-cursor.
 			 */
-			GA_FLAG_AUTOTRACK(handle->props) = 1;
+			GA_FLAG(handle->props) = GA_FLAG_SET_AUTOTRACK(1);
 		}	/* if */
 
 

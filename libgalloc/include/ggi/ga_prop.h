@@ -427,12 +427,14 @@ enum ggiGA_resource_state {
  * confuse some extensions/targets if you access them directly.
  */
 
-enum ggiGA_coord_base {
+enum ggiGA_coordbase {
 	/* all coordinates are given in pixels */
-	GA_COORD_BASE_PIXELS = 0,
+	GA_COORDBASE_PIXEL = 0,
+	GA_COORDBASE_PIXELS = 0,
 
 	/* all coordinates are given in dots */
-	GA_COORD_BASE_DOTS = 1,
+	GA_COORDBASE_DOT = 1,
+	GA_COORDBASE_DOTS = 1,
 };
 
 
@@ -641,13 +643,24 @@ struct ggiGA_carb_props {
 
 /* Convinient macros to simplify access to the flags member below.
  */
-#ifdef HAVE_STRUCT_GALLOC
-#	define GA_FLAG_COORD_BASE(props)	props->bit.cb
-#	define GA_FLAG_AUTOTRACK(props)		props->bit.rsb01
-#else
-#	define GA_FLAG_COORD_BASE(props)	props.bit.cb
-#	define GA_FLAG_AUTOTRACK(props)		props.bit.rsb01
-#endif
+#define GA_FLAG(props)				props->flags
+
+
+/* Bit 1 */
+#define GA_FLAG_SET_COORDBASE(val)		(val & 0x0001)
+#define GA_FLAG_GET_COORDBASE(props)		(GA_FLAG(props) & 0x0001)
+
+/* Bit 2-4 */
+/* reserved for future development */
+
+/* Bit 6 */
+#define GA_FLAG_SET_AUTOTRACK(val)		(val & 0x0020)
+#define GA_FLAG_GET_AUTOTRACK(props)		(GA_FLAG(props) & 0x0020)
+
+/* Bit 7-16 */
+/* currently unused by all resources */
+
+
 
 struct ggiGA_resource_props {
 
@@ -690,25 +703,19 @@ struct ggiGA_resource_props {
 	/* Common attributes */
 	uint16 qty;
 
-	union {
-		uint16 flags;
-
-		unsigned int cb :1;	/* coord-base: dot or pixel */
-		unsigned int reserved :4;/* reserved for future development */
-
-		/* resource specific bits */
-		unsigned int rsb01 :1;
-		unsigned int rsb02 :1;
-		unsigned int rsb03 :1;
-		unsigned int rsb04 :1;
-		unsigned int rsb05 :1;
-		unsigned int rsb06 :1;
-		unsigned int rsb07 :1;
-		unsigned int rsb08 :1;
-		unsigned int rsb09 :1;
-		unsigned int rsb10 :1;
-		unsigned int rsb11 :1;
-	} bit;
+	/* Bits of "flags":
+	 *
+	 * Bit 1: coordinate base (dot or pixel)
+	 * Bit 2: reserved for future development
+	 * Bit 3: reserved for future development
+	 * Bit 4: reserved for future development
+	 * Bit 5: reserved for future development
+	 * Bit 6 - 16: resource specific meaning
+	 *
+	 * Bit 6: autotrack feature for GA_RT_SPRITE_POINTER
+	 * Bit 6: autotrack feature for GA_RT_SPRITE_CURSOR
+	 */
+	uint16 flags;
 
 	/* On the way into a request, this is the desired size, 
 	   when returned back from gallocation, this is the

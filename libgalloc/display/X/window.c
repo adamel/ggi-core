@@ -124,7 +124,9 @@ int check_window(ggi_visual_t vis,
 		mode.virt.x = handle->props->size.area.x;
 		mode.virt.y = handle->props->size.area.y;
 
-		if (GA_FLAG_COORD_BASE(handle->props) == GA_COORD_BASE_DOTS) {
+		if (GA_FLAG_GET_COORDBASE(handle->props)
+		   == GA_COORDBASE_DOTS)
+		{
 			ggiGADot2Pixel(vis, mode.visible, &mode.visible);
 			ggiGADot2Pixel(vis, mode.virt, &mode.virt);
 

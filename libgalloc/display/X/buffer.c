@@ -132,7 +132,9 @@ int check_buffer(ggi_visual_t vis,
 		height = &(handle->props->size.area.y);
 		depth = &(handle->props->sub.tank.gt);
 
-		if (GA_FLAG_COORD_BASE(handle->props) == GA_COORD_BASE_DOTS) {
+		if (GA_FLAG_GET_COORDBASE(handle->props)
+		   == GA_COORDBASE_DOTS)
+		{
 			ggi_coord dot, pixel;
 
 			dot.x = width[0]; dot.y = height[0];
@@ -445,7 +447,9 @@ buffer_err:
 		linear_size = &(handle->props->size.linear);
 		depth = &(handle->props->sub.tank.gt);
 
-		if (GA_FLAG_COORD_BASE(handle->props) == GA_COORD_BASE_DOTS) {
+		if (GA_FLAG_GET_COORDBASE(handle->props)
+		  == GA_COORDBASE_DOTS)
+		{
 			ggi_coord dot, pixel;
 
 			dot.x = linear_size[0]; dot.y = linear_size[0];

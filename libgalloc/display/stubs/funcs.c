@@ -465,7 +465,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 					 ptr->props->size.area.y, 
 					 ptr->props->size.linear,
 					 ptr->props->qty,
-					 ptr->props->bit.flags
+					 ptr->props->flags
 					 );
 			
 			size -= tsize;   /* we know tsize <= size */
