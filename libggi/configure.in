@@ -53,13 +53,16 @@ build_linvtsw_helper="auto"
 
 build_genkgi_driver="auto"
 
+
 dnl ========================================================================
 dnl Checks for programs.
 
 AC_PROG_CC
+AC_LIBTOOL_DLOPEN
+AC_LIBTOOL_WIN32_DLL
 AM_PROG_LIBTOOL
 AC_PROG_INSTALL
-AC_PROG_LN_S
+
 
 dnl ========================================================================
 dnl User selectable options
