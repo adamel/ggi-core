@@ -70,4 +70,10 @@ struct terminfogalloc_priv {
 
 #define TERMINFOGALLOC_PRIV(vis) ((struct terminfogalloc_priv *)(LIBGGI_GALLOCEXT(vis)->priv))
 
+
+struct terminfogalloc_container_t {
+	int state;
+	ggi_mode mode;
+};
+
 #endif	/* _GGI_GALLOC_terminfo_H*/

@@ -55,6 +55,12 @@ struct xgalloc_priv {
 #define XGALLOC_PRIV(vis) ((struct xgalloc_priv *)(LIBGGI_GALLOCEXT(vis)->priv))
 
 
+struct xgalloc_container_t {
+	int state;
+	ggi_mode mode;
+};
+
+
 
 int check_frame(ggi_visual_t vis,
                  ggiGA_resource_handle handle,

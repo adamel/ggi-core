@@ -50,6 +50,12 @@ GAanprintf		GALLOC_Stubs_anprintf;
 GACheck			GALLOC_Stubs_Check;
 GA_Mode			GALLOC_Stubs__Mode;
 
+
+struct stubsgalloc_container_t {
+	int state;
+	ggi_mode mode;
+};
+
 /*-* Structure holding private data. */
 
 

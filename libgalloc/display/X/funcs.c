@@ -33,10 +33,12 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 			    ggiGA_resource_handle handle,
 			    ggiGA_resource_handle compound,
 			    ggiGA_resource_handle lastmode,
-			    struct ggiGA_container_t **checkstate)
+			    void **checkstate)
 {
 	int rc = GALLOC_EUNAVAILABLE;
 	int res_state;
+
+	struct xgalloc_container_t *checkstate_t = NULL;
 
 	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -44,16 +46,19 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	if (handle == NULL) {
 		LIB_ASSERT(compound == NULL);
 		LIB_ASSERT(lastmode == NULL);
-		if (*checkstate == NULL) {
-			*checkstate = malloc(sizeof(struct ggiGA_container_t));
-			checkstate[0]->state = 1;
-			checkstate[0]->target = NULL;
-		} else {
-			if (checkstate[0]->target != NULL) {
-				free(checkstate[0]->target);
+		if (checkstate[0] == NULL) {
+			checkstate[0] = malloc(sizeof(struct xgalloc_container_t));
+			if (checkstate[0] == NULL) {
+				rc = GGI_ENOMEM;
+				ggiGAFlagFailed(handle);
+				return rc;
 			}	/* if */
-			free(*checkstate);
-			*checkstate = NULL;
+
+			checkstate_t = checkstate[0];
+			checkstate_t->state = 1;
+		} else {
+			free(checkstate[0]);
+			checkstate[0] = NULL;
 		}	/* if */
 		return GALLOC_OK;
 	}	/* if */

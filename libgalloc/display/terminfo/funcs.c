@@ -32,10 +32,11 @@ int GALLOC_terminfo_check_callback(ggi_visual_t vis,
 			    ggiGA_resource_handle compound,
 			    ggiGA_resource_handle previous,
 			    ggiGA_resource_handle lastmode,
-			    struct ggiGA_container_t **checkstate)
+			    void **checkstate)
 {
 	int rc = GALLOC_EUNAVAILABLE;
 	int res_state;
+	struct terminfogalloc_container_t *checkstate_t = NULL;
 
 	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 
@@ -44,6 +45,22 @@ int GALLOC_terminfo_check_callback(ggi_visual_t vis,
 		LIB_ASSERT(compound == NULL);
 		LIB_ASSERT(previous == NULL);
 		LIB_ASSERT(lastmode == NULL);
+                if (checkstate[0] == NULL) {
+                        checkstate[0] = malloc(sizeof(struct terminfogalloc_container_t));
+			if (checkstate[0] == NULL) {
+				rc = GGI_ENOMEM;
+				ggiGAFlagFailed(handle);
+				return rc;
+			}	/* if */
+
+			checkstate_t = checkstate[0];
+			checkstate_t->state = 1;
+		} else {
+			free(checkstate[0]);
+			checkstate[0] = NULL;
+		}	/* if */
+
+
 		if (*checkstate == NULL) {
 			*checkstate = malloc(sizeof(struct ggiGA_container_t));
 			checkstate[0]->state = 1;

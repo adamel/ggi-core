@@ -46,22 +46,11 @@ IMPORTVAR ggi_extid _gallocID;
 __END_DECLS
 
 
-struct ggiGA_container_t {
-	int state;
-
-	ggi_mode mode;	
-
-	/* target specific stuff */
-	void *target;
-};
-
-
-
 typedef int (GACheck_callback)(ggi_visual_t vis,
 			       ggiGA_resource_handle handle,
 			       ggiGA_resource_handle compound,
 			       ggiGA_resource_handle lastmode,
-			       struct ggiGA_container_t **checkstate);
+			       void **checkstate);
 typedef int (GASet_callback)(ggi_visual_t vis, 
 			     ggiGA_resource_handle handle,
 			     ggiGA_resource_handle compound,
