@@ -473,7 +473,8 @@ int set_buffer(ggi_visual_t vis,
 
 
 fail_dontcare:
-		printf("buffer-check -- point FAIL_DONTCARE\n");
+		GALLOCDPRINT_TARGET("%s:%s:%i: point FAIL_DONTCARE\n",
+				DEBUG_INFO);
 		goto fail;
 
 

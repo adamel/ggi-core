@@ -131,7 +131,7 @@ int check_bob(ggi_visual_t vis,
 
 		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
 
-		fprintf(stderr, "%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
+		GALLOCDPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
 			DEBUG_INFO, maxwidth, maxheight, GT_ByPP(maxdepth));
 	} else {
 		/* maxsize */
@@ -181,7 +181,7 @@ int check_bob(ggi_visual_t vis,
 		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0);
 		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
 
-		fprintf(stderr, "%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
+		GALLOCDPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
 			DEBUG_INFO, maxwidth, maxheight, GT_SIZE(maxdepth));
 	}	/* if */
 
@@ -321,7 +321,7 @@ int set_bob(ggi_visual_t vis,
 
 	LIB_ASSERT((width * height * depth) > 0);
 
-	printf("%s:%s:%i: width (%i), height (%i), depth (%i, %i)\n",
+	GALLOCDPRINT_TARGET("%s:%s:%i: width (%i), height (%i), depth (%i, %i)\n",
 		DEBUG_INFO, width, height,
 		GT_SIZE(handle->props->sub.tank.gt), depth);
 
@@ -331,14 +331,12 @@ int set_bob(ggi_visual_t vis,
 	bob->bobimage = calloc(1, width * height * depth);
 	if (!bob->bobimage) goto err0;
 
-	printf("%s:%s:%i: bob %p, bobimage %p\n",
+	GALLOCDPRINT_TARGET("%s:%s:%i: bob %p, bobimage %p\n",
 		DEBUG_INFO, bob, bob->bobimage);
 
 #if 0
 	/* This belongs into Xlib!! */
-	bobaddr = calloc(1, (width * height *
-			 GT_SIZE(handle->props->sub.tank.gt) + 7)
-			 / 8);
+	bobaddr = calloc(1, (width * height * depth);
 	if (!bobaddr) goto err0;
 
 	bob->bobimage = XCreateImage(priv->x.display,

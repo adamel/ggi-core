@@ -277,13 +277,8 @@ int set_sprite(ggi_visual_t vis,
 		LIB_ASSERT(width != GGI_AUTO);
 		LIB_ASSERT(height != GGI_AUTO);
 
-		printf("LIBGALLOC: %s:%s:%i: sprite-size (%i,%i)\n",
-			DEBUG_INFO, width, height);
-
-		printf("priv->visual.depth: %i\n",
-			priv->visual.depth);
-
-		printf("LIBGALLOC: creating sprite-pointer...");
+		GALLOCDPRINT_TARGET("%s:%s:%i: sprite-size (%i,%i,%i)\n",
+			DEBUG_INFO, width, height, priv->visual.depth);
 
 
 		/* we set up a black cursor */
@@ -333,9 +328,6 @@ int set_sprite(ggi_visual_t vis,
 		XFreePixmap(priv->x.display, source);
 		free(buf);
 		rc = GALLOC_OK;
-
-		printf("done!\n");
-		printf("LIBGALLOC: %s:%s:%i: check-point A\n", DEBUG_INFO);
 
 		}
 		break;

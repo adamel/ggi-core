@@ -522,7 +522,7 @@ int GALLOC_X_checkifshareable(ggi_visual_t vis,
 	}	/* if */
 
 exit:
-#if 1
+#if 0
 	/* fail as long as this doesn't work correctly */
 	rc = GALLOC_EFAILED;
 #endif
