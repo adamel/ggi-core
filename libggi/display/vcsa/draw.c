@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include <unistd.h>
 #include <ggi/internal/ggi-dl.h>
 
 #include "vcsahook.h"

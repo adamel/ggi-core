@@ -1,4 +1,4 @@
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/../libgii/include
 tele_la_LIBADD = ${top_builddir}/ggi/libggi.la
 LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
 
