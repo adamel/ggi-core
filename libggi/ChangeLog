@@ -2,6 +2,11 @@
 
 	* default/kgi/genkgi.h, default/kgi/visual.c:
 	Cleaned up new-style GC-mapping and ping-pong init code.
+	
+1999-08-14 Jon Taylor [taylorj@ggi-project.org]
+
+	* default/kgi/*:
+	Added new-style GC mapping and ping-pong code.
 
 1999-08-12 Steve Cheng [steve@ggi-project.org]
 
