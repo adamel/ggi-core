@@ -89,7 +89,7 @@ static void _GII_pcjoy_getnew(struct joyinfo *joy)
 	}
 }
 
-static gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
+static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 {
 	struct joyinfo *joy=inp->priv;
 	gii_event_mask rc=0;
@@ -107,7 +107,7 @@ static gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
 	for(x=0;x<4;x++)
 		if ((joy->last.button&(1<<x))!=(joy->new.button&(1<<x)))
 		{
-			_giiEventBlank(&ev);
+			_giiEventBlank(&ev, sizeof(gii_key_event));
 			ev.key.size=sizeof(gii_key_event);
 			ev.key.type=(joy->new.button&(1<<x)) ?
 				evKeyPress : evKeyRelease;
@@ -115,8 +115,7 @@ static gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
 				emKeyPress : emKeyRelease;
 			GIIDPRINT_MISC("input-pcjoy: read KEY\n");
 			ev.key.origin=inp->origin;
-			ev.key.target=0;
-			ev.key.effect=0;
+			ev.key.modifiers=0;
 			ev.key.sym=ev.key.label=GIIK_VOID;
 			ev.key.button=x;
 			_giiEvQueueAdd(inp,&ev);
@@ -124,13 +123,12 @@ static gii_event_mask GII_pcjoy_poll(struct gii_input *inp)
 	for(x=0;x<4;x++)
 		if (joy->last.axis[x]!=joy->new.axis[x])
 		{
-			_giiEventBlank(&ev);
+			_giiEventBlank(&ev, sizeof(gii_val_event));
 			ev.size=sizeof(gii_val_event);
 			GIIDPRINT_MISC("input-pcjoy: read VAL\n");
 			ev.val.type=evValAbsolute;
 			rc |= emValAbsolute;
 			ev.val.origin=inp->origin;
-			ev.val.target=0;
 			ev.val.first=x;
 			ev.val.count=1;
 			ev.val.value[0]=joy->new.axis[x];
