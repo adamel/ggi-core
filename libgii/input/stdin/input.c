@@ -24,8 +24,7 @@
 
 #include <stdlib.h>
 
-#include <ggi/gii_source.h>
-#include <ggi/internal/gii_debug.h>
+#include <ggi/internal/gii-dl.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>

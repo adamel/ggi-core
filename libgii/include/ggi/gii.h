@@ -1,21 +1,15 @@
-/*
- * LibGII API header file
- *
- *  Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- *
- * This can be used as a reference for implementation.
- *
- * You are kindly requested, not to create incompatible spring-offs of
- * LibGII. Please help us - the GGI-project - improve it instead.
- *
- */
+/* $Id$
+***************************************************************************
+
+   LibGII API header file
+ 
+   This can be used as a reference for implementation.
+ 
+   You are kindly requested, not to create incompatible spring-offs of
+   LibGII. Please help us - the GGI-project - improve it instead.
+
+***************************************************************************
+*/
               
 #ifndef _GGI_GII_H
 #define _GGI_GII_H
@@ -30,13 +24,11 @@ extern "C" {
 typedef void *gii_input_t;
 #endif
 
-/***********************************************************
- * Information that can be returned to user apps
- ***********************************************************/
-
-/***************************************************************
- * libGII function definitions 
- ***************************************************************/
+/*
+***************************************************************************
+ libGII function definitions
+***************************************************************************
+*/
 
 /* Enter and leave the library.
  */ 

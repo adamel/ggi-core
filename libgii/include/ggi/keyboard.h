@@ -3,22 +3,8 @@
 
    LibGII keyboard definitions
 
-   Copyright (C) 1998	Andrew Apted	[andrew@ggi-project.org]
+   1998	Andrew Apted	[andrew@ggi-project.org]
   
-   This library is free software; you can redistribute it and/or
-   modify it under the terms of the GNU Library General Public
-   License as published by the Free Software Foundation; either
-   version 2 of the License, or (at your option) any later version.
- 
-   This library is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-   Library General Public License for more details.
- 
-   You should have received a copy of the GNU Library General Public
-   License along with this library; if not, write to the Free
-   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-
 ***************************************************************************
 */
 
@@ -41,7 +27,7 @@
 #define GII_KT_CUR	0xf6
 #define GII_KT_SHIFT	0xf7
 #define GII_KT_META	0xf8
-/* We can't add more types here if we wan't to keep within the unicode
+/* We can't add more types here if we want to keep within the unicode
    "application private zone", so we start at 0xe0 for the rest of the
    types. */
 #define GII_KT_ASCII	0xe0

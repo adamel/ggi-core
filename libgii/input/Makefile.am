@@ -1,1 +1,1 @@
-SUBDIRS = stdin pcjoy
+SUBDIRS = @INPUTSUBDIRS@

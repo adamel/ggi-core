@@ -1,0 +1,26 @@
+/* $Id$
+***************************************************************************
+
+   GGI error definitions
+ 
+   GGI returncode policy is usually (unless otherwise noted):
+ 
+   ==0 on normal completion
+    >0 when giving additional hints or returning nonnegative integer data
+    <0 for errors
+ 
+   GGI error codes are of the form GGI_*, and are guaranteed to be 
+   negative (except GGI_OK of course, which is guaranteed to be zero).
+
+***************************************************************************
+*/
+
+#ifndef _GGI_ERRORS_H
+#define _GGI_ERRORS_H
+ 
+#define GGI_OK		  0	/* All is well */
+
+#define GGI_NOMEM	-20	/* Out of memory */
+#define GGI_NOFILE	-21	/* File does not exist */
+
+#endif /* _GGI_ERRORS_H */

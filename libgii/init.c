@@ -30,15 +30,17 @@
 #include <stdarg.h>
 
 #include <ggi/internal/gii.h>
-#include "input/common/parse-source.inc"
 
-#define GIICONFFILE "TaG2/etc/ggi/libgii.conf"
-/* FIXME !! Put that in the conf file */
+/* Global variables */
+uint32                _giiDebugState = 0;
+int                   _giiDebugSync = 0;
+void                 *_giiconfhandle = NULL;
 
-static int 	      _giiLibIsUp=0;
-static char           giiconfstub[512]=GIICONFFILE;
-static char          *giiconffile=giiconfstub+4;
-static int            numextensions=0;
+/* Static variables */
+static int 	      _giiLibIsUp =0 ;
+static char           giiconfstub[512] = GIICONFFILE;
+static char          *giiconffile = giiconfstub+4;
+static int            numextensions = 0;
 
 /*
  * Initalize the strutures for the library
@@ -63,11 +65,11 @@ int giiInit(void)
 		_giiDebugSync=1;
 	}
 		
-	err=_giiLoadConfig(giiconffile);
-	if (err==0)
-		return 0;
+	err = ggLoadConfig(giiconffile, &_giiconfhandle);
+	if (err == GGI_OK)
+		return GGI_OK;
 
-	fprintf(stderr,"LibGII: couldn't open %s", giiconffile );
+	fprintf(stderr, "LibGII: couldn't load %s\n", giiconffile);
 
 	_giiLibIsUp--;
 	return err;
@@ -87,7 +89,7 @@ int giiExit(void)
 	DPRINT_CORE("giiExit: really destroying.\n");
 	/* Fixme close all inputs */
 	
-	_giiFreeConfig();
+	ggFreeConfig(_giiconfhandle);
 	_giiLibIsUp=0;
 
 	DPRINT_CORE("giiExit: done!\n");

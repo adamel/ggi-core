@@ -27,10 +27,40 @@
 
 #define _BUILDING_LIBGII
 
-#include <ggi/types.h>
+#include "config.h"
+#include <ggi/system.h>
 #include <ggi/events.h>
+
+typedef struct gii_input *gii_input_t;
+
+#include <ggi/gii.h>
 #include <ggi/internal/gii_debug.h>
-#include <ggi/gii_source.h>
+
+/* Global variables */
+extern void                 *_giiconfhandle;
+
+typedef struct gii_input {
+	unsigned int		version;
+/*	ggi_mutex		mutex;        Lock when changing. FIXME - later ! */
+	struct gii_input *next,*prev;        /* Ring structure */
+
+	struct gii_dlhandle	*dlhand;	/* for closing */
+
+	uint32			origin;
+	int 			maxfd;
+	fd_set			fdset;
+	gii_event_mask		curreventmask,targetcan;
+	struct gii_ev_queue_set	*queue;
+
+	gii_event_mask		(*GIIeventpoll)(struct gii_input *vis);
+	int			(*GIIsendevent)(struct gii_input *vis, gii_event *event);
+	int			(*GIIseteventmask)(struct gii_input *vis, gii_event_mask evm);
+	gii_event_mask		(*GIIgeteventmask)(struct gii_input *vis);
+	int			(*GIIgetselectfdset)(struct gii_input *vis, fd_set *readfds);
+	int			(*GIIclose)(struct gii_input *vis);
+
+	void 			*priv;
+} gii_input;
 
 #define EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
 
@@ -68,9 +98,6 @@ typedef struct gii_dlhandle {
 /* Internal API calls
  */
 
-const char 		*_giiMatchConfig(const char *name,const char *ver);
 void 			*_gii_malloc(size_t size);
-
-#include <ggi/gii.h>
 
 #endif /* _GGI_INTERNAL_GII_H */

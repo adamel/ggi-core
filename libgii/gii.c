@@ -48,9 +48,6 @@
 #define GII_COMPATIBLE_MASK	0xffffff00
 
 #include <ggi/internal/gii.h>
-#include <ggi/errno.h>
-
-#include "input/common/parse-source.inc"
 
 /* 
  * ** Internal standard handlers **
@@ -59,7 +56,7 @@
 static int _GIIstdseteventmask(struct gii_input *inp, gii_event_mask evm)
 {
 	inp->curreventmask=( evm & inp->targetcan );
-	return 0;
+	return GGI_OK;
 }
 
 static gii_event_mask _GIIstdgeteventmask(struct gii_input *vis)
@@ -369,7 +366,7 @@ struct gii_input *    giiOpen(const char *input,...)
 
 		DPRINT_CORE("Loading input %s\n",input);
 
-		if (_GIIparsesource((char *)input,target,1024) == NULL) {
+		if (ggParseTarget((char *)input,target,1024) == NULL) {
 			continue;
 		}
 		cp=strchr(target, ':');
@@ -381,7 +378,7 @@ struct gii_input *    giiOpen(const char *input,...)
 		DPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
 		    ret, input, cp);
 	
-		fname=_giiMatchConfig(input,cp);
+		fname = ggMatchConfig(_giiconfhandle, input, cp);
 
 		if (fname==NULL) {
 			fprintf(stderr, "LibGII: libgii.conf doesn't have an entry for: %s\n", input);
@@ -688,20 +685,21 @@ gii_event_mask giiGetEventMask(struct gii_input *inp)
 	return mask;
 }
 
-int		giiEventSend(struct gii_input *inp, gii_event *event)
+int giiEventSend(struct gii_input *inp, gii_event *event)
 {
-	struct gii_input *curr;
+	struct gii_input *curr = inp;
 
-	if (!(curr=inp)) return GGI_ENODEV;
-	event->any.origin|=EV_ORIGIN_SENDEVENT;
+	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
+
+	event->any.origin |= EV_ORIGIN_SENDEVENT;
 	do {
 		/* Notify all clients that care */
 		if (curr->GIIsendevent)
 		{
-			inp->GIIsendevent(curr,event);
+			inp->GIIsendevent(curr, event);
 		}
-		curr=curr->next;
+		curr = curr->next;
 
-	} while(curr!=inp);	/* looped through once. */
-	return _giiEvQueueAdd(inp,event);
+	} while(curr != inp);	/* looped through once. */
+	return _giiEvQueueAdd(inp, event);
 }

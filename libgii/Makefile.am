@@ -1,8 +1,15 @@
 AUTOMAKE_OPTIONS = foreign
-SUBDIRS = input demos include templates
 
-INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/../libggi/include
+SUBDIRS = gg include input demos
+
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
 lib_LTLIBRARIES = libgii.la
 
-libgii_la_SOURCES = gii.c debug.c conf.c dl.c init.c
+libgii_la_SOURCES = gii.c dl.c init.c
+
+giiconfdatadir = @gii_confdir@
+giiconfdata_DATA = libgii.conf
+
+ABSOLUTE_TOPDIR = `pwd`
+libgii_la_LIBADD = -L${ABSOLUTE_TOPDIR}/gg/.libs -lgg

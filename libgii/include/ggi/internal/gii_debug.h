@@ -22,32 +22,28 @@
 ***************************************************************************
 */
 
-#ifndef _GII_INTERNAL_DEBUG_H
-#define _GII_INTERNAL_DEBUG_H
+#ifndef _GGI_INTERNAL_GII_DEBUG_H
+#define _GGI_INTERNAL_GII_DEBUG_H
 
 #include <stdio.h>
 #include <stdarg.h>
-#include <ggi/types.h>
+#include <ggi/system.h>
+#include <ggi/gg.h>
 
 extern uint32 _giiDebugState;
 extern int _giiDebugSync;
-
-/* debug.c */
-void _gii_dprint(uint32 type, const char *file, int line, const char *format, ...);
 
 /* Debugging types
  * bit 0 is reserved! */
 
 #define GIIDEBUG_CORE		(1<<1)	/*   2 */
-#define GIIDEBUG_MODE		(1<<2)	/*   4 */
-#define GIIDEBUG_COLOR		(1<<3)	/*   8 */
-#define GIIDEBUG_DRAW		(1<<4)	/*  16 */
 #define GIIDEBUG_MISC		(1<<5)	/*  32 */
 #define GIIDEBUG_LIBS		(1<<6)	/*  64 */
 #define GIIDEBUG_EVENTS		(1<<7)	/* 128 */
 
 #define GIIDEBUG_ALL	0xffffffff
 
+#ifndef DPRINT_CORE
 #ifndef __GNUC__
 extern void DPRINT(const char *format,...);
 #define DPRINT_CORE	DPRINT
@@ -61,14 +57,11 @@ extern void DPRINT(const char *format,...);
 #else /* !__GNUC__ */
 
 #ifdef DEBUG
-#define DPRINT(form,args...)	    _gii_dprint(GIIDEBUG_ALL,__FILE__,__LINE__,form, ##args)
-#define DPRINT_CORE(form,args...)   _gii_dprint(GIIDEBUG_CORE,__FILE__,__LINE__,form, ##args)
-#define DPRINT_MODE(form,args...)   _gii_dprint(GIIDEBUG_MODE,__FILE__,__LINE__,form, ##args)
-#define DPRINT_COLOR(form,args...)  _gii_dprint(GIIDEBUG_COLOR,__FILE__,__LINE__,form, ##args)
-#define DPRINT_DRAW(form,args...)   _gii_dprint(GIIDEBUG_DRAW,__FILE__,__LINE__,form, ##args)
-#define DPRINT_MISC(form,args...)   _gii_dprint(GIIDEBUG_MISC,__FILE__,__LINE__,form, ##args)
-#define DPRINT_LIBS(form,args...)   _gii_dprint(GIIDEBUG_LIBS,__FILE__,__LINE__,form, ##args)
-#define DPRINT_EVENTS(form,args...) _gii_dprint(GIIDEBUG_EVENTS,__FILE__,__LINE__,form, ##args)
+#define DPRINT(form,args...)	    if (_giiDebugState) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define DPRINT_CORE(form,args...)   if (_giiDebugState & GIIDEBUG_CORE) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define DPRINT_MISC(form,args...)   if (_giiDebugState & GIIDEBUG_MISC) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define DPRINT_LIBS(form,args...)   if (_giiDebugState & GIIDEBUG_LIBS) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define DPRINT_EVENTS(form,args...) if (_giiDebugState & GIIDEBUG_EVENTS) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
 #else /* DEBUG */
 #define DPRINT(form,args...)		do { } while (0)
 #define DPRINT_CORE(form,args...)	do { } while (0)
@@ -80,8 +73,8 @@ extern void DPRINT(const char *format,...);
 #define DPRINT_EVENTS(form,args...)	do { } while (0)
 #endif /* DEBUG */
 #endif /* !__GNUC__ */
-
 #define DPRINT_ALL			DPRINT
+#endif /* DPRINT_CORE */
 
 #ifdef DEBUG
 #define LIBGII_ASSERT(x,str) \
@@ -99,4 +92,4 @@ extern void DPRINT(const char *format,...);
 #define LIBGII_APPASSERT(x,str)	do { } while (0)
 #endif /* DEBUG */
 
-#endif /* _GII_INTERNAL_DEBUG_H */
+#endif /* _GGI_INTERNAL_GII_DEBUG_H */

@@ -9,18 +9,31 @@ LIBGIIMAJOR=`echo $LIBGIIVERSION | cut -d. -f1`
 LIBGIIMINOR=`echo $LIBGIIVERSION | cut -d. -f2`
 LIBGIIMICRO=`echo $LIBGIIVERSION | cut -d. -f3`
 
-TAG1="TaG1"
-gii_confdir="/etc/ggi"
-gii_conffile="libgii.conf"
-DLLEXT="so"
-AC_SUBST(gii_confdir)
-AC_SUBST(gii_conffile)
-AC_SUBST(DLLEXT)
-
 AM_INIT_AUTOMAKE(libgii,$LIBGIIVERSION,-)
+
 
 dnl ========================================================================
 dnl Set some defaults
+
+TAG2="TaG2"
+gii_confdir="/etc/ggi"
+gii_conffile="libgii.conf"
+DLLEXT="so"
+
+use_debug="yes"
+
+
+nl ========================================================================
+dnl User selectable options
+
+AC_ARG_ENABLE(confdir,
+[  --enable-confdir=NAME   specify the directory where to put libgii.conf
+                          [default=/etc/ggi]],
+gii_confdir="$enable_confdir")
+AC_ARG_ENABLE(debug,
+[  --disable-debug         build without run-time debugging (speed freaks)],
+use_debug=$enableval)
+
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -28,30 +41,93 @@ dnl Checks for programs.
 AC_PROG_CC
 AM_PROG_LIBTOOL
 
+
 dnl ========================================================================
 dnl Checks for libraries.
+
 
 dnl ========================================================================
 dnl Checks for header files.
 AC_HEADER_STDC
-AC_CHECK_HEADERS(sys/time.h unistd.h)
+AC_HEADER_TIME
+AC_CHECK_HEADERS(sys/time.h unistd.h asm/io.h sys/io.h)
+
 
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
+
 AC_C_CONST
-AC_HEADER_TIME
+AC_TYPE_SIZE_T
+AC_C_INLINE
+AC_CHECK_SIZEOF(char, 0)
+AC_CHECK_SIZEOF(short, 0)
+AC_CHECK_SIZEOF(int, 0)
+AC_CHECK_SIZEOF(long, 0)
+AC_CHECK_SIZEOF(long long, 0)
+
+if test "x$cross_compiling" = "xyes"; then
+  AC_MSG_WARN([
+You are using a cross-compiler, please set the SIZEOF_* defines in
+config.h properly before compiling LibGG
+])
+fi
+
 
 dnl ========================================================================
 dnl Checks for library functions.
-AC_CHECK_FUNCS(gettimeofday select)
+AC_CHECK_FUNCS(gettimeofday select strdup usleep)
 
-AC_OUTPUT([
+
+dnl ========================================================================
+dnl Checks for target-specific libraries and headers
+
+INPUTSUBDIRS=""
+
+dnl ========================================================================
+dnl Check for inputlibs
+
+AC_MSG_CHECKING(if we should build stdio inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS stdin"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+AC_MSG_CHECKING(if we should build pcjoy inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes" \
+     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+
+dnl ========================================================================
+dnl Write output
+
+AC_SUBST(gii_confdir)
+AC_SUBST(gii_conffile)
+AC_SUBST(DLLEXT)
+AC_SUBST(INPUTSUBDIRS)
+
+AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")
+if test "x$use_debug" = "xyes"; then
+  AC_DEFINE(DEBUG)
+fi
+
+AM_CONFIG_HEADER(config.h)
+
+AC_OUTPUT(
 Makefile
+gg/Makefile
 input/Makefile
 input/stdin/Makefile
 input/pcjoy/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/Makefile
-templates/Makefile
-])
+include/ggi/internal/Makefile
+libgii.conf
+)
