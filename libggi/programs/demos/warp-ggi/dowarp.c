@@ -24,7 +24,6 @@
 
 #include <sys/types.h>
 #include <stdlib.h>
-#include <math.h>
 #include <ggi/ggi.h>
 #include "warp.h"
 

@@ -25,6 +25,11 @@
 #ifndef  WARP_H
 #define  WARP_H
 
+#include <math.h>
+#ifndef M_PI
+# define M_PI	3.141592654
+#endif
+
 struct warp {
    sint32 width, height, pixsize;
    sint32 srclinelen, destlinelen;
