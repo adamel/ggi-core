@@ -36,7 +36,6 @@
 #include <ggi/display/fbdev.h>
 
 #include "regs.h"
-#include "mmio.h"
 
 #ifndef MAP_FAILED
 #define MAP_FAILED ((void*)-1)
@@ -48,18 +47,27 @@
 
 
 struct m2164w_priv {
-	uint32		drawboxcmd;
+	uint32		dwgctl;
 	ggi_pixel	oldfgcol;
 	ggi_pixel	oldbgcol;
 	ggi_coord	oldtl, oldbr;
 	int		oldyadd;
+	uint16		curopmode;
+	uint16		origopmode;
+	uint32		drawboxcmd;
 	unsigned long	fontoffset;
 	int		charadd;
 	uint8	       *font;	/* Pointer to font in main RAM. */
 	uint32		mmio_len;
+	volatile uint32 *dmaaddr;
+	uint32		dma_len;
+	ggifunc_crossblit	*crossblit;
 };
 
 #define M2164W_PRIV(vis) ((struct m2164w_priv*)FBDEV_PRIV(vis)->accelpriv)
+
+/* We need the above struct here. */
+#include "mmio.h"
 
 
 /* Update GC components if needed */
@@ -107,5 +115,6 @@ ggifunc_drawline	GGI_m2164w_drawline;
 ggifunc_drawbox		GGI_m2164w_drawbox;
 ggifunc_copybox		GGI_m2164w_copybox;
 ggifunc_fillscreen	GGI_m2164w_fillscreen;
+ggifunc_crossblit	GGI_m2164w_crossblit;
 
 #endif /* _GGIFBDEV_MGA_2164W_H */
