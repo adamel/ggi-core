@@ -196,7 +196,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 
 	dirname = ggGetUserDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-		sprintf(fname, "%s%s", dirname, appendstr);
+		snprintf(fname, 2048, "%s%s", dirname, appendstr);
 		if (fkey_doload(fname,priv)
 		    == 0) {
 			return 0;
@@ -205,7 +205,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 
 	dirname = giiGetConfDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-		sprintf(fname, "%s%s", dirname, appendstr);
+		snprintf(fname, 2048, "%s%s", dirname, appendstr);
 		if (fkey_doload(fname,priv)
 		    == 0) {
 			return 0;
