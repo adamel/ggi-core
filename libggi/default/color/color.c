@@ -49,46 +49,28 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 /* ---------------------------------------------------------------------- */
 
 
-static ggi_pixel match_in_palette(ggi_color *pal, int pal_len, 
-				  ggi_color *col)
+extern int _ggi_match_palette(ggi_color *pal, int len, ggi_color *col);
+
+ggi_pixel PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 {
-	int i, closest=0;
+	if (col == NULL)
+		return -1;
 
-	uint32 closest_dist;
-
-
-	closest_dist = (1 << 24) * 4;
-	
-	for (i=0; i < pal_len; i++) {
-
-		int dr = (col->r - pal[i].r) >> 4;
-		int dg = (col->g - pal[i].g) >> 4;
-		int db = (col->b - pal[i].b) >> 4;
-
-		int dist = (dr*dr) + (dg*dg) + (db*db);
-
-		if (dist < closest_dist) {
-			closest = i;
-			closest_dist = dist;
-		}
-
-		if (closest_dist == 0) {
-			/* direct hit */
-			break;
-		}
+	if (vis->palette == NULL) {
+		DPRINT("Error: GGImapcolor with vis->palette==NULL !\n");
+		return -1;
 	}
 
-	DPRINT("generic-color: mapped %02x%02x%02x -> %02x%02x%02x.\n",
-		col->r >> 8, col->g >> 8, col->b >> 8,
-		pal[closest].r >> 8, pal[closest].g >> 8,
-		pal[closest].b >> 8);
-
-	return closest;
+	return (ggi_pixel) _ggi_match_palette(vis->palette,
+		1 << GT_DEPTH(LIBGGI_GT(vis)), col);
 }
 
-static ggi_pixel map_truecolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel TRUE_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	color_hook *ck = (color_hook *) vis->colorpriv;
+
+	if (col == NULL)
+		return -1;
 
 	return (DOSHIFT(col->r, ck->red_total - 16) & 
 			LIBGGI_PIXFMT(vis)->red_mask)   |
@@ -98,106 +80,68 @@ static ggi_pixel map_truecolor(ggi_visual *vis, ggi_color *col)
 			LIBGGI_PIXFMT(vis)->blue_mask);
 }
 
-ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GREY_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	int intensity;
 	
 	if (col == NULL)
 		return -1;
 
-
-	switch (GT_SCHEME(LIBGGI_GT(vis))) {
-
-	case GT_PALETTE:
-
-		if (vis->palette == NULL) {
-			DPRINT("Error: GGImapcolor called but "
-				"vis->palette==NULL\n");
-			return -1;
-		}
-
-		return match_in_palette(vis->palette,
-			1 << GT_DEPTH(LIBGGI_GT(vis)), col);
-
-	case GT_TRUECOLOR:
-		
-		return map_truecolor(vis, col);
-		return 0;
-
-	case GT_GREYSCALE:
-
-		/* This formula is pretty sub-optimal */
-		
-		intensity = col->r*82 + col->g*124 + col->b*50;
-
-		return intensity >> (24 - GT_DEPTH(LIBGGI_GT(vis)));
+	/* NB: This formula is not very good... */
 	
-	case GT_TEXT:
-		DPRINT("generic-color: text mapcolor() not "
-			"overridden !\n");
-		break;
-	}
+	intensity = col->r*82 + col->g*124 + col->b*50;
 
-	return -2;
+	return intensity >> (24 - GT_DEPTH(LIBGGI_GT(vis)));
 }
 
 
 /* ---------------------------------------------------------------------- */
 
 
-static void unmap_truecolor(ggi_visual *vis, ggi_color *col, ggi_pixel p)
+int PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+{
+	if (col == NULL)
+		return -1;
+	
+	if (vis->palette == NULL) {
+		DPRINT("Error: GGIunmappixel with vis->palette==NULL !\n");
+		return -1;
+	}
+
+	if (pixel >= (1 << GT_DEPTH(LIBGGI_GT(vis))))
+		return -1;
+
+	*col = vis->palette[pixel];
+	return 0;
+}
+
+int TRUE_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	color_hook *ck = (color_hook *) vis->colorpriv;
 
-	col->r = DOSHIFT(p & LIBGGI_PIXFMT(vis)->red_mask,
+	if (col == NULL)
+		return -1;
+
+	col->r = DOSHIFT(pixel & LIBGGI_PIXFMT(vis)->red_mask,
 			 16 - ck->red_total);
-	col->g = DOSHIFT(p & LIBGGI_PIXFMT(vis)->green_mask,
+	col->g = DOSHIFT(pixel & LIBGGI_PIXFMT(vis)->green_mask,
 			 16 - ck->green_total);
-	col->b = DOSHIFT(p & LIBGGI_PIXFMT(vis)->blue_mask,
+	col->b = DOSHIFT(pixel & LIBGGI_PIXFMT(vis)->blue_mask,
 			 16 - ck->blue_total);
+
+	return 0;
 }
 
-int GGIunmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+int GREY_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	int intensity;
 	
 	if (col == NULL)
 		return -1;
 	
+	intensity = (pixel << (24 - GT_DEPTH(LIBGGI_GT(vis)))) >> 8;
 
-	switch (GT_SCHEME(LIBGGI_GT(vis))) {
+	col->r = col->g = col->b = intensity;
 
-	case GT_PALETTE:
-
-		if (vis->palette == NULL) {
-			DPRINT("Error: GGIunmappixel called but "
-				"vis->palette==NULL\n");
-			return -1;
-		}
-
-		if (pixel >= (1 << GT_DEPTH(LIBGGI_GT(vis))))
-			return -1;
-
-		*col = vis->palette[pixel];
-		return 0;
-
-	case GT_TRUECOLOR:
-
-		unmap_truecolor(vis, col, pixel);
-		return 0;
-
-	case GT_GREYSCALE:
-		
-		intensity = pixel << (16 - GT_DEPTH(LIBGGI_GT(vis)));
-
-		col->r = col->g = col->b = intensity;
-		return 0;
-	
-	case GT_TEXT:
-		DPRINT("generic-color: text unmappixel() not "
-			"overridden !\n");
-		break;
-	}
-
-	return -1;
+	return 0;
 }

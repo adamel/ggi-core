@@ -1,8 +1,7 @@
 /* 
    Generic color handling library
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1998 Andrew Apted  <andrew@ggi-project.org>
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -27,6 +26,15 @@
 
 #include "ggi-dl.h"
 #include "color.h"
+
+
+extern ggi_pixel PAL_mapcolor(ggi_visual *vis, ggi_color *col);
+extern ggi_pixel TRUE_mapcolor(ggi_visual *vis, ggi_color *col);
+extern ggi_pixel GREY_mapcolor(ggi_visual *vis, ggi_color *col);
+
+extern int PAL_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
+extern int TRUE_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
+extern int GREY_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
 
 
 static int _GGIcalctotal(ggi_pixel mask)
@@ -59,8 +67,24 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 	
 	/* Color mapping
 	 */
-	vis->opcolor->mapcolor=GGImapcolor;
-	vis->opcolor->unmappixel=GGIunmappixel;
+	 
+	switch (GT_SCHEME(LIBGGI_GT(vis))) {
+
+		case GT_PALETTE:
+			vis->opcolor->mapcolor=PAL_mapcolor;
+			vis->opcolor->unmappixel=PAL_unmappixel;
+			break;
+
+		case GT_TRUECOLOR:
+			vis->opcolor->mapcolor=TRUE_mapcolor;
+			vis->opcolor->unmappixel=TRUE_unmappixel;
+			break;
+
+		case GT_GREYSCALE:
+			vis->opcolor->mapcolor=GREY_mapcolor;
+			vis->opcolor->unmappixel=GREY_unmappixel;
+			break;
+	}
 	vis->opcolor->packcolors=GGIpackcolors;
 	vis->opcolor->unpackpixels=GGIunpackpixels;
 

@@ -17,7 +17,7 @@
 #
 # ----------------------------------------------------------------------------
 
-SOURCES= visual.c color.c pack.c gamma.c
+SOURCES= visual.c color.c pack.c gamma.c ../common/match-color.c
 
 SUBLIB=$(DIR)
 
