@@ -80,6 +80,8 @@ static uint32 basic_trans(KeySym sym, int islabel)
 	case XK_Help	: return GIIK_Help;
 	case XK_Break	: return GIIK_Break;
 	case XK_Num_Lock: return GIIK_NumLock;
+	case XK_Multi_key   : return GIIK_Compose;
+
 	case XK_Mode_switch :
 		/* Is this true in all cases? */
 		if (islabel) return GIIK_AltR;
@@ -139,7 +141,7 @@ static uint32 basic_trans(KeySym sym, int islabel)
 
 	case XK_KP_F1	 : return GIIK_PF1;
 	case XK_KP_F2	 : return GIIK_PF2;
-	case XK_KP_F3	 : return GIIK_PF2;
+	case XK_KP_F3	 : return GIIK_PF3;
 	case XK_KP_F4	 : return GIIK_PF4;
 
 	case XK_KP_Space : return GIIK_PSpace;
