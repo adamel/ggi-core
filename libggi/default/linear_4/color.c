@@ -36,9 +36,13 @@ int GGI_lin4_packcolors(ggi_visual *vis, void *outbuf, ggi_color *cols, int len)
 	uint8 *obuf = (uint8 *)outbuf;
 	int i;
 
-	for (i=0; i < len/2; i++) 
-		*(obuf++) = (uint8)(LIBGGIMapColor(vis, (cols++)) << 4)
-			| (uint8)(LIBGGIMapColor(vis, (cols++)));
+	for (i=0; i < len/2; i++) {
+		register uint8 val;
+		val = (uint8)(LIBGGIMapColor(vis, (cols++)) << 4);
+		val |= (uint8)(LIBGGIMapColor(vis, (cols++)));
+		*obuf = val;
+		obuf++;
+	}
 	
 	if (len & 1) {
 		*obuf = LIBGGIMapColor(vis, cols) << 4;
