@@ -3,7 +3,7 @@
 
    evtimestamp - Regression tests for event timestamps
 
-   Copyright (C) 2004 Peter Ekberg
+   Copyright (C) 2004      Peter Ekberg		[peda@lysator.liu.se]
 
    This software is placed in the public domain and can be used freely
    for any purpose. It comes without any kind of warranty, either
