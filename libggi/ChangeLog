@@ -1,3 +1,9 @@
+1999-02-11 Marcus Sundberg [marcus@ggi-project.org]
+
+	* programs/util/Makefile.am, programs/util/inputdump.c, programs/util/giik2str.c
+	Made inputdump print strings instead of numeric values for key labels
+	and syms.
+
 1999-02-10 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/glide/mode.c:
