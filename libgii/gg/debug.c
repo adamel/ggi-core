@@ -31,7 +31,7 @@
 #include <ggi/gg.h>
 #include "plat.h"
 
-void ggDPrintf(int sync, const char *subsys, const char *form,...)
+void ggDPrintf(int _sync, const char *subsys, const char *form,...)
 {
 	va_list args;
 
@@ -39,5 +39,5 @@ void ggDPrintf(int sync, const char *subsys, const char *form,...)
 	va_start(args, form);
 	vfprintf(stderr, form, args);
 	va_end(args);
-	if (sync) fflush(stderr);
+	if (_sync) fflush(stderr);
 }

@@ -145,7 +145,7 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count);
 ******************************************************************************
 */
 
-void ggDPrintf(int sync, const char *subsys, const char *form, ...);
+void ggDPrintf(int _sync, const char *subsys, const char *form, ...);
 
 /*
 ******************************************************************************
