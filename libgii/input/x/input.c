@@ -35,12 +35,24 @@
 #include <X11/Xlib.h>
 #include <ctype.h>
 
+
+static const gg_option optlist[] =
+{
+	{ "nokeyfocus",   "yes" }
+};
+
+#define OPT_NOKEYFOCUS	0
+
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
+
+
 enum {
 	X_DEV_KEY=0,
 	X_DEV_MOUSE,
 
 	X_DEV_MAX
 };
+
 
 typedef struct {
 	Display	       *disp;
@@ -54,6 +66,8 @@ typedef struct {
 	int      oldx, oldy;
 
 	uint32   origin[X_DEV_MAX];
+
+	int	keyfocus;
 } x_priv;
 
 #define X_PRIV(inp)	((x_priv*)((inp)->priv))
@@ -71,6 +85,13 @@ static Cursor make_cursor(Display *disp, Window win)
 	XFreePixmap(disp, crsrpix);
 
 	return mycrsr;
+}
+
+static int do_ungrab(Display *disp, Window win)
+{
+	XUngrabKeyboard(disp, win);
+	XUngrabPointer(disp, win);
+	return 0;
 }
 
 static int do_grab(Display *disp, Window win, Cursor crsr)
@@ -201,7 +222,20 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			rc |= emPtrButtonRelease;
 			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
-				      xev.xbutton.state); 
+					xev.xbutton.state);
+			break;
+
+		case EnterNotify:
+			if (priv->keyfocus) {
+				/* active window get the key input focus */
+				XSetInputFocus(priv->disp, priv->win,
+						RevertToParent, CurrentTime);
+			}	/* if */
+		case LeaveNotify:
+			break;
+
+		case FocusIn:
+		case FocusOut:
 			break;
 
 		case MotionNotify:
@@ -269,11 +303,14 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 static int GII_x_close(gii_input *inp)
 {
 	x_priv  *priv = X_PRIV(inp);
-	
+
 	if (priv->xim) {
 		XDestroyIC(priv->xic);
 		XCloseIM(priv->xim);
 	}
+
+	do_ungrab(priv->disp, priv->win);
+
 	XDestroyWindow(priv->disp, priv->win);
 	XCloseDisplay(priv->disp);
 	free(priv);
@@ -380,6 +417,21 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	XEvent   xev;
 	x_priv  *priv;
 	int minkey, maxkey;
+	gg_option options[NUM_OPTS];
+
+
+	/* handle args */
+	memcpy(options, optlist, sizeof(options));
+
+	if (args) {
+		args = ggParseOptions((char *)args, options, NUM_OPTS);
+		if (args == NULL) {
+			fprintf(stderr, "input-x: error in "
+				"arguments.\n");
+			return -1;
+		}
+	}
+
 
 	if ((disp = XOpenDisplay(NULL)) == NULL) {
 		GIIDPRINT_LIBS("input-X: Unable to open display\n");
@@ -399,10 +451,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	XMapRaised(disp, win);
 	XSync(disp, 0);
-	
+
 	/* Wait until window is mapped */
 	XNextEvent(disp, &xev);
-	
+
 	/* Move to top left corner in case the WM uses interactive placement */
 	XMoveWindow(disp, win, 0, 0);
 
@@ -466,17 +518,24 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->targetcan = emKey | emPointer;
 	inp->curreventmask = emKey | emPointer;
 
-	if(0==(priv->origin[X_DEV_KEY]=
-	       _giiRegisterDevice(inp,&key_devinfo,NULL))) {
-		
+	if (tolower(options[OPT_NOKEYFOCUS].result[0]) != 'n') {
+		priv->keyfocus = 1;
+	} else {
+		priv->keyfocus = 0;
+	}
+
+
+	if (0 == (priv->origin[X_DEV_KEY] =
+		_giiRegisterDevice(inp,&key_devinfo,NULL)))
+	{
 		GII_x_close(inp);
 		return GGI_ENOMEM;
 		
 	}
 	
-	if(0==(priv->origin[X_DEV_MOUSE]=
-	       _giiRegisterDevice(inp,&mouse_devinfo,NULL))) {
-		
+	if (0 == (priv->origin[X_DEV_MOUSE] =
+		_giiRegisterDevice(inp,&mouse_devinfo,NULL)))
+	{
 		GII_x_close(inp);
 		return GGI_ENOMEM;
 	}
