@@ -353,8 +353,14 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->opdraw->getbox=GGI_Xlib_getbox;
 	vis->opdraw->fillscreen=GGI_Xlib_fillscreen;
 		/* text */
-/*	Not operational yet. */
-/*	vis->opdraw->putc=GGI_Xlib_putc; */
+#if 0
+	/* Not operational yet */
+	if (XLIB_PRIV(vis)->textfont) {
+		GGIDPRINT_MODE("Xlib: using XDrawString() for text\n");
+		vis->opdraw->getcharsize=GGI_Xlib_getcharsize;
+		vis->opdraw->putc=GGI_Xlib_putc;
+	}
+#endif
 #endif /* GGI_XLIB_TARGET */
         
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
@@ -588,6 +594,11 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 		if (priv->gc) XFreeGC(priv->display, priv->gc);
 		priv->gc = XCreateGC(priv->display, priv->window, 0, 0);
+#ifdef GGI_XLIB_TARGET
+		if (priv->textfont) {
+			XSetFont(priv->display, priv->gc, priv->textfont->fid);
+		}
+#endif
 		GGIDPRINT_MODE("X GC allocated.\n");
 		
 		XSync(priv->display, 0);

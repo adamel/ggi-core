@@ -28,11 +28,23 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xlib.h>
 
-int GGI_Xlib_putc(ggi_visual *vis,int x,int y,char c)
+int GGI_Xlib_getcharsize(ggi_visual *vis, int *width, int *height)
+{
+	*width = XLIB_PRIV(vis)->textfont->max_bounds.width;
+	*height = XLIB_PRIV(vis)->textfont->max_bounds.ascent
+		+ XLIB_PRIV(vis)->textfont->max_bounds.descent;
+
+	return 0;
+}
+
+int GGI_Xlib_putc(ggi_visual *vis, int x, int y, char c)
 {
 	XDrawString(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window,
-		    XLIB_PRIV(vis)->gc, x,y+8,&c,1);
+		    XLIB_PRIV(vis)->gc,
+		    x, y+XLIB_PRIV(vis)->textfont->max_bounds.ascent, &c, 1);
 	
 	XLIB_DOSYNC(vis);
 	return 0;
 }
+
+
