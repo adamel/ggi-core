@@ -15,13 +15,12 @@ Pr Task						Developer
 	xf86dga,glide,tele			???
 	file,memory				??? needed ?
 
-++ Improve speed.c to do more regression tests  ???
+++ Improve speed.c to do more regression tests  becka
+   Add a test script that runs the tests on a selected set of
+   targets/depths.
 
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
-
-++ Change giving %p pointer to targets to a 	becka
-	void* argument
 
 +  Add GGI_E* error codes (negative consts)	becka 30%
 
@@ -41,7 +40,8 @@ CHECKed working:
 ++ move all input drivers to GII system
 	X, Xlib, tile, multi, trueemu, palemu		becka 100%
 
-+  Move LibGII out of LibGGI				becka 99%
-
 DONE:
+++ Change giving %p pointer to targets to a 	becka
+	void* argument
 +  Prepare a separate dir struct for LibGII	Marcus
++  Move LibGII out of LibGGI			becka

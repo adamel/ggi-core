@@ -34,8 +34,7 @@ ifeq ($(OS),OSF1)
 endif
 
 ifeq ($(OS),SunOS)
-demoSHBINLDLIBS=-lposix4
-saverSHBINLDLIBS=-lposix4
+speedSHBINLDLIBS=-lposix4
 endif
 
 ifeq ($(OS),IRIX)
