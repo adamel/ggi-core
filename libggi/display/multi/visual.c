@@ -92,7 +92,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		/* Add giiInputs, if we have them. */
 		if (cur->vis->input) {
 			vis->input = giiJoinInputs(vis->input,cur->vis->input);
-			cur->vis->input = NULL;	/* Destroy old reference */
+			cur->vis->input = vis->input; /* This _must_ be set to
+							 NULL before closing
+							 the subvisual */
 		}
 
 		while (*args && isspace((int)*args)) args++;
@@ -168,6 +170,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
 
+	giiClose(vis->input);
 	while (mm->vis_list != NULL) {
 
 		/* remove head */
@@ -176,6 +179,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		mm->vis_list = cur->next;
 		mm->vis_num--;
 
+		cur->vis->input = NULL;
 		ggiClose(cur->vis);
 		free(cur);
 	}
