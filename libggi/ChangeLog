@@ -1,3 +1,15 @@
+1999-05-31 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/svgalib/box.c, display/svgalib/hline.c, display/vgagl/box.c, display/vgagl/hline.c:
+	Cleanup and bugfixes. More to come...
+
+	* extensions/misc/demos/misctest.c:
+	Delay after each change. Clean up properly on error.
+	Allow termination with 'q' or Escape.
+
+	* extensions/misc/*
+	General cleanup. Win32 and C++ compability, portability fixes.
+
 1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltmain.sh:
