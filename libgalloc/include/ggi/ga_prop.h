@@ -30,6 +30,7 @@
 #define _GGI_GALLOC_PROP_H
 
 #include <ggi/ggi.h>
+#include <ggi/ll.h>
 
 __BEGIN_DECLS
 
@@ -84,11 +85,7 @@ struct ggiGA_motor_props {
 
 struct ggiGA_carb_props {
 
-	struct { 
-		enum ggiGA_rop		rop;
-		enum ggiGA_math		math;
-		enum ggiGA_adjuster	adj;
-	} can, must;
+	struct ggi_ll_math_gc can, must;
 	void **block;
 	int numblock;
 };

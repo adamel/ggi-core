@@ -30,6 +30,7 @@
 #define _GGI_GALLOC_TYPE_H
 
 #include <ggi/ggi.h>
+#include <ggi/ll.h>
 
 __BEGIN_DECLS
 
@@ -240,214 +241,18 @@ enum ggiGA_storage_type {
 	GA_STORAGE_RW		= GA_STORAGE_READ      | GA_STORAGE_WRITE,
 	GA_STORAGE_NORMAL	= GA_STORAGE_DIRECT    | GA_STORAGE_RW,
 	GA_STORAGE_REALRAM	= GA_STORAGE_NORMAL    | GA_STORAGE_RAM,
+	GA_STORAGE_REALRAM_RO	= GA_STORAGE_REALRAM   & ~GA_STORAGE_READ,
 	GA_STORAGE_VRAM		= GA_STORAGE_NORMAL    | GA_STORAGE_ONBOARD,
+	GA_STORAGE_VRAM_RO	= GA_STORAGE_VRAM      & ~GA_STORAGE_READ,
 	GA_STORAGE_SWAP		= GA_STORAGE_REALRAM   | 
 				  GA_STORAGE_SECONDARY | GA_STORAGE_VIRT,
+	GA_STORAGE_SWAP_RO	= GA_STORAGE_SWAP      & ~GA_STORAGE_READ,
 	GA_STORAGE_DMA		= GA_STORAGE_REALRAM   | GA_STORAGE_TRANSFER,
 	/* This one is for AGP */
 	GA_STORAGE_GART		= GA_STORAGE_REALRAM   |
 				  GA_STORAGE_VRAM      | GA_STORAGE_VIRT,
 
 };	/* ggiGA_storage_type */
-
-
-/* Raster Operations (and pixel-wise operations, too)
- */
-enum ggiGA_rop {
-
-  /* Boolean operations on two primary operands. */
-
-  /* TODO: Convenience macros to convert between truth table & flag needed. */
-
-  ROP_TRUTHTABLE_0000 = 0x00000001,
-  ROP_ZERO            = 0x00000001,
-  ROP_FALSE           = 0x00000001,
-  ROP_TRUTHTABLE_0001 = 0x00000002,
-  ROP_NOR             = 0x00000002,
-  ROP_TRUTHTABLE_0010 = 0x00000004,
-  ROP_TRUTHTABLE_0011 = 0x00000008,
-  ROP_NOT_SOURCE      = 0x00000008,
-  ROP_NOT_OPERAND1    = 0x00000008,
-  ROP_TRUTHTABLE_0100 = 0x00000010,
-  ROP_TRUTHTABLE_0101 = 0x00000020,
-  ROP_NOT_DEST        = 0x00000020,
-  ROP_NOT_OPERAND2    = 0x00000020,
-  ROP_TRUTHTABLE_0110 = 0x00000040,
-  ROP_XOR             = 0x00000040,
-  ROP_TRUTHTABLE_0111 = 0x00000080,
-  ROP_NAND            = 0x00000080,
-  ROP_TRUTHTABLE_1000 = 0x00000100,
-  ROP_AND             = 0x00000100,
-  ROP_TRUTHTABLE_1001 = 0x00000200,
-  ROP_XNOR            = 0x00000200,
-  ROP_TRUTHTABLE_1010 = 0x00000400,
-  ROP_DEST            = 0x00000400,
-  ROP_OPERAND2        = 0x00000400,
-  ROP_TRUTHTABLE_1011 = 0x00000800,
-  ROP_TRUTHTABLE_1100 = 0x00001000,
-  ROP_SOURCE          = 0x00001000,
-  ROP_OPERAND1        = 0x00001000,
-  ROP_TRUTHTABLE_1101 = 0x00002000,
-  ROP_TRUTHTABLE_1110 = 0x00004000,
-  ROP_OR              = 0x00004000,
-  ROP_TRUTHTABLE_1111 = 0x00008000,
-  ROP_ONE             = 0x00008000,
-  ROP_TRUE            = 0x00008000,
-
-  /* Pixel-wide ROP capabilities */
-
-  /* Keying and math -- per-operand */
-  ROP_KEYVAL_OPERAND1    = 0x00010000, /* Can key on the first operand */
-  ROP_KEYVAL_SOURCE      = 0x00010000, 
-  ROP_KEYMASK_OPERAND1   = 0x00020000, /* Can mask key on the first operand */
-  ROP_KEYMASK_SOURCE     = 0x00020000, 
-
-  ROP_COEFF_OPERAND1     = 0x00040000, /* Can apply a cooefficient to first */
-  ROP_COEFF_SOURCE       = 0x00040000, /* operand.  Implies Alpha channel   */
-  ROP_ALPHA_OPERAND1     = 0x00040000, /* used if approved for use with an  */
-  ROP_ALPHA_SOURCE       = 0x00040000, /* alpha-carrying tank.              */
-  
-  ROP_THRESH_OPERAND1    = 0x00080000, /* Can apply threshold to the first   */
-  ROP_THRESH_SOURCE      = 0x00080000, /* operand.  Implies Z channel used   */
-  ROP_DEPTH_OPERAND1     = 0x00080000, /* if approved for use with an        */
-  ROP_DEPTH_SOURCE       = 0x00080000, /* Z-carrying tank.                   */
-  
-  ROP_KEYVAL_OPERAND2    = 0x00100000, /* Can key on the second operand      */
-  ROP_KEYVAL_DEST        = 0x00100000, 
-  ROP_KEYMASK_OPERAND2   = 0x00200000, /* Can mask key on the second operand */
-  ROP_KEYMASK_DEST       = 0x00200000, 
-  
-  ROP_COEFF_OPERAND2     = 0x00400000, /* Can apply a cooefficient to second */
-  ROP_COEFF_DEST         = 0x00400000, /* operand.  Implies Alpha channel    */
-  ROP_ALPHA_OPERAND2     = 0x00400000, /* used if approved for use with an   */
-  ROP_ALPHA_DEST         = 0x00400000, /* alpha-carrying tank or frame.      */
-  
-  ROP_THRESH_OPERAND2    = 0x00080000, /* Can apply threshold to the second  */
-  ROP_THRESH_DEST        = 0x00080000, /* operand.  Implies Z channel used   */
-  ROP_DEPTH_OPERAND2     = 0x00080000, /* if approved for use with an        */
-  ROP_DEPTH_DEST         = 0x00080000, /* Z-carrying tank.                   */
-  
-  /* Keying and math -- both operands */
-  ROP_ADD                = 0x01000000, /* Can add operands to form result    */
-  ROP_KEY_CMP            = 0x02000000, /* Can key on compare                 */
-  
-  /* Stuff for pattern fills/filters.  Operand 1 only. */
-  ROP_TESSLATE           = 0x10000000, /* Can tesslate (pattern fill/filter) */
-  ROP_XWRAP              = 0x20000000, /* Can rotate/wrap/pin horizontally   */
-  ROP_YWRAP              = 0x40000000, /* Can rotate/wrap/pin vertically     */
-
-  /* Companion flags designate the ROP is part of a pipeline. */
-  ROP_OPERAND1_AUX       = 0x04000000, /* Preprocesses another ROP's op1 */
-  ROP_SOURCE_AUX         = 0x04000000,
-  ROP_OPERAND2_AUX       = 0x08000000, /* Preprocesses another ROP's op2 */
-  ROP_DEST_AUX           = 0x08000000,
-  ROP_AUX                = 0x0c000000, /* Runs side by side another ROP */
-  
-  /* Common combos (Principle of least surprise) */
-  ROP_ALPHA_CHANNEL      = 0x01440000, /* 2-operand ALPHA blend (assuming  */
-  ROP_ALPHA	         = 0x01440000, /* tanks/frame are alpha-carrying.) */
-  ROP_ALPHA_AUX          = 0x0d440000, /* Alpha with separate buffer.      */
-  
-  ROP_Z_CHANNEL          = 0x02880000, /* 2-operand Z, in-channel          */
-  ROP_Z_AUX              = 0x0e880000, /* 2-operand Z, separate buffer     */
-  ROP_Z                  = 0x0e880000, 
-
-  /* This flag must not be set for the above to be valid. */
-  ROP_ALT                = 0x80000000, /* Reserved for future use. */
-
-  ROP_NOP                = 0x00000000, /* This rop does nothing. */
-  
-};	/* ggiGA_rop */
-
-/* Alpha Blends and Z/Alpha behaviors
- */
-enum ggiGA_math {
-
-	GA_MATH_ALPHA_OVER		= 0x00000001,
-	GA_MATH_ALPHA_SRC_OVER		= 0x00000001,
-	GA_MATH_ALPHA_UNDER		= 0x00000010,
-	GA_MATH_ALPHA_DST_OVER		= 0x00000010,
-	GA_MATH_ALPHA_SRC_IN		= 0x00000002,
-	GA_MATH_ALPHA_DST_IN		= 0x00000020,
-	GA_MATH_ALPHA_SRC_OUT		= 0x00000004,
-	GA_MATH_ALPHA_DST_OUT		= 0x00000040,
-	GA_MATH_ALPHA_TOP		= 0x00000008,
-	GA_MATH_ALPHA_SRC_TOP		= 0x00000008,
-	GA_MATH_ALPHA_DST_TOP		= 0x00000080,
-	GA_MATH_ALPHA_BOTTOM		= 0x00000080,
-	GA_MATH_ALPHA_XOR		= 0x00000100,
-	GA_MATH_ALPHA_PLUS		= 0x00000200,
-	GA_MATH_ALPHA_POSTDIV		= 0x00000400,
-	GA_MATH_ALPHA_DISPOSE		= 0x00000800,
-	GA_MATH_Z_DISPOSE		= 0x00001000,
-
-#define GA_MATH_ALTSHIFT		16
-
-	GA_MATH_CMP_GT			= 0x00002000,
-	GA_MATH_CMP_LT			= 0x00004000,
-	GA_MATH_CMP_GTE			= 0x0000a000,
-	GA_MATH_CMP_LTE			= 0x0000c000,
-	GA_MATH_CMP_UNSIGNED		= 0x00000000,
-	GA_MATH_CMP_SIGNED		= 0x20000000,
-	GA_MATH_ALPHA_SRC_PREMULT	= 0x40000000,
-	GA_MATH_ALPHA_DST_PREMULT	= 0x80000000
-
-};	/* ggiGA_math */
-
-/* Adjusters provide some fuzz to reduce the number of motor-carb-tank
- * combinations that need to be negotiated.  Essentially when one of
- * these bits is turned on, it acts as a mandatory dontcare, e.g.
- * if you have a tank which does not specify it's endianness and
- * the ADJ_ENDIAN* bits are set, the resource must be able to adjust
- * no matter what endian data you put in the tank.
- */
-enum ggiGA_adjuster {
-
-  ADJ_BACKASS_WORDS      = 0x0001, /* Can undo "Windows format" LSBF words */
-  ADJ_DEPTH_UPSIZE       = 0x0002, /* Can adjust depth upwards */
-  ADJ_DEPTH_DOWNSIZE     = 0x0004, /* Can adjust depth downwards */
-  ADJ_USE_OWN_CLUT       = 0x0008, /* Can use an internal CLUT of its own */
-  ADJ_COLORSPACE         = 0x0010, /* Can adjust colorspace */
-  ADJ_PIXFMT_OMNIPRESENT = 0x0020, /* Can translate very common pixelformats */
-  ADJ_PIXFMT_COMMON      = 0x0040, /* Can translate common pixelformats. */
-  ADJ_PIXFMT_WELLKNOWN   = 0x0080, /* Can translate non-rare pixelformats. */
-  ADJ_PIXFMT_WELLDEFINED = 0x0100, /* Can translate non-quirky pixelformats. */
-  ADJ_PIXFMT_ALL         = 0x0200, /* Can translate just about anything. */
-  ADJ_ENDIAN4            = 0x1000, /* Can reverse endianness */ 
-  ADJ_ENDIAN8            = 0x2000,
-  ADJ_ENDIAN16           = 0x4000,
-  ADJ_ENDIAN32           = 0x8000,
-  
-};	/* ggiGA_adjuster */
-
-/* Coordinate bases for motor resources. */
-enum ggiGA_coordbase {
-
-	/* Coordinates/lengths are given in pixels */
-	GA_COORDBASE_PIXEL      = 0x0000,
-	GA_COORDBASE_PIXELS     = 0x0000,
-
-	/* Coordinates/lengths are given in dots */
-	GA_COORDBASE_DOT        = 0x0002,
-	GA_COORDBASE_DOTS       = 0x0002,
-
-	/* Coordinates/lengths are given in millimeters */
-	GA_COORDBASE_MILLIMETER = 0x0004,
-
-	/* Coordinates/lengths are given in micrometers */
-	GA_COORDBASE_MICROMETER = 0x0006,
-
-	/* Coordinates/lengths are given in 1/64th inches */
-	GA_COORDBASE_1_64_INCH  = 0x0008,
-
-	/* Flag -- when set, coordinates/lengths are 
-	   given in units as selected above/props.sub.motor.div_max */
-	GA_COORDBASE_UNIT       = 0x0000,
-	GA_COORDBASE_UNITS      = 0x0000,
-	GA_COORDBASE_SUBUNIT    = 0x0001,
-	GA_COORDBASE_SUBUNITS   = 0x0001,
-};	/* ggiGA_coordbase */
-
 
 /* Flag value registry */
 enum ggiGA_flags {
@@ -458,6 +263,7 @@ enum ggiGA_flags {
   /* MOTORS */
 
   /* These flags apply to all motors, but not to tanks/carbs. */
+  GA_FLAGSHIFT_COORDBASE	= 0,
   GA_FLAG_UNIT_MASK		= 0x00000001, /* See GA_COORDBASE* */
   GA_FLAG_COORDBASE_MASK	= 0x0000000E, /* See GA_COORDBASE* */
   GA_FLAG_STAY_IN_GRID		= 0x00000010, /* x+w,y+h must be inside grid */

@@ -4,6 +4,7 @@
    LibGalloc: extension internals
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
+   Copyright (C) 2002 Brian S. Julin    [bri@tull.umassp.edu]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -84,6 +85,10 @@ enum ggiGA_callback_command {
 struct ggiGA_taghead;				/* needed for prototype. */
 typedef struct ggiGA_taghead *ggiGA_taghead_t;	/* needed for prototype. */
 
+typedef int (ggiGA_reset_checkstate)(ggi_visual_t vis, 
+				     struct ggiGA_template_state *state,
+				     void *privstate);
+
 typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     ggiGA_resource_list reslist,
 				     enum ggiGA_callback_command command,
@@ -159,7 +164,7 @@ struct ggiGA_resource {
 	 * this resource is stored and handled internally through
 	 * all extensions.
 	 */
-	uint16 cb;
+	enum ggi_ll_coordbase cb;
 
 	/* the properties of this resource */
 	struct ggiGA_resource_props *props;
@@ -238,6 +243,7 @@ typedef struct gallocpriv {
 	ggiGA_resource_list haslist;
 
 	/* callback functions used by default on this visual. */
+	ggiGA_reset_checkstate *reset_privstate;
 	ggiGA_reslist_callback *default_callbacks[9];
 
 	/* pointer to the dummyfunc() used for selective overloading. */
@@ -262,6 +268,18 @@ typedef struct gallocpriv {
  * of sticky situations is separated into a separate include file.
  */
 #include <ggi/internal/galloc_ops.h>
+
+/* Functions in rescmp.c are useful for building custom target callbacks */
+int _ga_cmp_storage(struct ggiGA_resource_props *res,
+		    struct ggiGA_resource_props *rescap,
+		    struct ggiGA_resource_props *has,
+		    struct ggiGA_resource_props *hascap,
+		    int rc);
+int _ga_cmp_qty(struct ggiGA_resource_props *res,
+		struct ggiGA_resource_props *rescap,
+		struct ggiGA_resource_props *has,
+		struct ggiGA_resource_props *hascap,
+		int rc);
 
 /* Default strings for ggiGAanprintf */
 
@@ -328,6 +346,7 @@ typedef struct gallocpriv {
 rtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]
 #define GA_RTSUBSTRING(vis, r) LIBGGI_GALLOCEXT(vis)->\
 rtsubstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT][r & GA_RT_SUBTYPE_MASK]
+
 
 struct ggiGA_sharemap {
 	struct ggiGA_resource ***sharemap;

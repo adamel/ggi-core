@@ -208,6 +208,11 @@ int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
    without internal/galloc.h.  See ga_prop.h.
  **********************************************************************/
 
+/* How to get an llobj's resources (if it has them) which is a NULL 
+ * terminated list of ggiGA_resource_handle *'s 
+ */
+#define GA_LL(obj) (ggiGA_resource_handle *)(obj)->ptrs[ \
+((obj)->map>>GGI_LL_GA_SHIFT)&GGI_LL_ATTRIB_MASK]
 
 
 /* Unit conversion. Unit can be either (sub-)pixels or (sub-)dots
@@ -231,17 +236,17 @@ int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel);
 
 /* Convert any nature measure to pixels and vice versa.
  */
-int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		    ggi_coord coord, ggi_coord *pixel);
-int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		    ggi_coord pixel, ggi_coord *coord);
 
 
 /* Convert any nature measure to pixels and vice versa.
  */
-int ggiGAConv2Dot(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConv2Dot(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		    ggi_coord coord, ggi_coord *dot);
-int ggiGAConvDot2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConvDot2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		    ggi_coord dot, ggi_coord *coord);
 
 
