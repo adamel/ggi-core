@@ -17,8 +17,7 @@
  * ------------------------------------------------------------------------
  */
 
-#include <ggi/maintainers.h>
-#define MAINTAINER  Andrew_Apted
+#define MAINTAINER  "Andrew Apted <andrew@ggi-project.org>"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -17,9 +17,6 @@
  * ------------------------------------------------------------------------
  */
 
-#include <ggi/maintainers.h>
-#define MAINTAINER  Andrew_Apted
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
