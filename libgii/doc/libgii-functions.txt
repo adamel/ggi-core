@@ -23,11 +23,11 @@ Synopsis
 Description
 -----------
 
-`giiInit` initalizes the library. This function must be called before
+`giiInit` initializes the library. This function must be called before
 using other LibGII functions; otherwise the results will be undefined.
 
 
-`giiExit` uninitializes the library (after being initalized by
+`giiExit` uninitializes the library (after being initialized by
 `giiInit`) and automatically cleanup if necessary.  This should be
 called after an application is finished with the library.  If any GGI
 functions are called after the library has been uninitialized, the
@@ -114,7 +114,7 @@ at least once.
 Return Value
 ------------
 
-`giiMTInit` returns `0` on sucessful execution.
+`giiMTInit` returns `0` on successful execution.
 
 
 Known Bugs
