@@ -41,6 +41,9 @@
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 
+/* size of carb rows for stubs-blt */
+#define STUBS_GALLOC_BOB_CARB_ROWSIZE 4096
+
 /*-* Function prototypes */
 
 GASet			GALLOC_Stubs_Set;

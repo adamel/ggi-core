@@ -114,6 +114,7 @@ int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
 	case GA_RT_BUFFER_ZBUFFER:
 	case GA_RT_BUFFER_ABUFFER:
 	case GA_RT_RENDERER_DRAWOPS:
+	case GA_RT_BOB_DONTCARE:
 	  ggiGAFlagSuccess(handle);
 	  return GALLOC_OK;
 	default:
@@ -247,6 +248,8 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 	case GA_RT_BUFFER_ZBUFFER:
 	case GA_RT_BUFFER_ABUFFER:
 	  goto buffer;
+	case GA_RT_BOB_DONTCARE:
+	  goto bob;
 	default:
 	  return GALLOC_EUNAVAILABLE;
 	}	/* if */
@@ -305,6 +308,32 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 
 	if (handle->props->sub.tank.read == NULL) return GALLOC_EUNAVAILABLE;
 
+	rc = GALLOC_OK;
+	goto skipmode;
+
+ bob:
+	if (ggiGAIsMotor(handle)) {
+	  rc = GALLOC_OK;
+	  goto skipmode;
+	}
+	if (ggiGAIsCarb(handle)) {
+	  handle->props->sub.carb.block = calloc(sizeof(void *), 1);
+	  if (handle->props->sub.carb.block == NULL) 
+	    return GALLOC_EUNAVAILABLE;
+	  handle->props->sub.carb.block[0] = 
+	    calloc(STUBS_GALLOC_BOB_CARB_ROWSIZE, handle->props->qty);
+	  if (handle->props->sub.carb.block[0] == NULL) {
+	    free (handle->props->sub.carb.block);
+	    return GALLOC_EUNAVAILABLE;
+	  }
+	  handle->props->sub.carb.numblock = 1;
+	  rc = GALLOC_OK;
+	  goto skipmode;
+	}
+	handle->props->sub.tank.read = 	handle->props->sub.tank.write =
+	  calloc(handle->props->size.area.x * handle->props->size.area.y,
+		 GT_SIZE(handle->props->sub.tank.gt) / 8);
+	if (handle->props->sub.tank.read == NULL) return GALLOC_EUNAVAILABLE;
 	rc = GALLOC_OK;
 	goto skipmode;
 	

@@ -610,6 +610,7 @@ struct batchparm {
 			int32_t   *s32; /* 32bit-aligned signed */
 			int16_t   *s16; /* 16bit-aligned signed */
 			int8_t    *s8;  /* 8bit-aligned  signed */
+			void	  *v;
 		} ptr;
                 int boff; 		/* Bit offset from ptr */
 		int flags;		/* Other transfer state */
@@ -625,7 +626,7 @@ struct batchparm {
 typedef struct batchparm *batchparm_t;
 typedef struct batchop *batchop_t;
 typedef int (bo_match_func)(batchop_t src, batchop_t dest);
-typedef int (bo_go_func)(batchop_t src, batchop_t dest, int n);
+typedef int (bo_go_func)(batchop_t src, batchop_t dest, int numrows);
 
 struct batchop {
 

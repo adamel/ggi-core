@@ -548,14 +548,16 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 	while (current != NULL) {
 		next_res = current->next;
 
-		fprintf(stderr, "%s:%s:%i: current: %p, next_res: %p\n",
-			DEBUG_INFO, current, next_res);
+		GALLOCDPRINT("%s:%s:%i: current: %p, next_res: %p\n",
+			     DEBUG_INFO, current, next_res);
 
 		while ((next_res != NULL) && (!ggiGAIsCompoundHead(next_res)))
 		  	next_res = next_res->next;
 
-		fprintf(stderr, "%s:%s:%i: current: %p, next_res: %p\n",
-			DEBUG_INFO, current, next_res);
+
+
+		GALLOCDPRINT("%s:%s:%i: current: %p, next_res: %p\n",
+			      DEBUG_INFO, current, next_res);
 
 		ggiGAanprintf(vis, list[0], 8092, NULL, &str);
 		GALLOCDPRINT("list before release: \n%s\n", str);
