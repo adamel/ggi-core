@@ -32,13 +32,6 @@
 
 #include <ggi/gg.h>
 
-#ifndef PATH_MAX
-# ifdef _POSIX_PATH_MAX
-#  define PATH_MAX _POSIX_PATH_MAX
-# else
-#  define PATH_MAX 4096 /* Should be enough for most systems */
-# endif
-#endif
 
 /* FIXME - make win32 and other systems do the right thing here */
 
