@@ -85,6 +85,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	int vtnum = -1, novt = 0, useinput = 1;
 	int on_linux_cons;
 	gii_input *inp;
+	int err;
 	
 	GGIDPRINT("GLIDE-lib starting\n");
 
@@ -145,11 +146,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 		vtswarg.novt = novt;
 
-		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
-		    != NULL) {
-			vtnum = vtswarg.vtnum;
-		} else {
+		err = _ggiAddDL(vis, "helper-linux-vtswitch", NULL,
+				&vtswarg, 0);
+		if (err) {
 			vtnum = -1;
+		} else {
+			vtnum = vtswarg.vtnum;
 		}
 
 		if (vtswarg.refcount > 1) {

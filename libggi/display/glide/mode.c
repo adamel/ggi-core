@@ -491,13 +491,14 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	_ggiZapMode(vis, 0);
 	
-	for (id = 1; GGI_glide_getapi(vis, id, libname, libargs) == 0; id++)
-	{
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) 
-		{
+	for (id = 1; GGI_glide_getapi(vis, id, libname, libargs) == 0; id++) {
+		int err;
+
+		err = _ggiOpenDL(vis, libname, libargs, NULL);
+		if (err) {
 			fprintf(stderr, "display-glide: Error opening the "
 				"%s (%s) library\n", libname, libargs);
-			return -1;
+			return err;
 		}
 		GGIDPRINT ("Success in loading %s (%s)\n", libname, libargs);
 	}
