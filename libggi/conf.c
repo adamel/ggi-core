@@ -1,45 +1,45 @@
-/* 
- *  Configuration handling
- *
- *  Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
- * 
- *  If you do any modifications, I would like you to send diffs to me
- *  to allow for collecting a more and more complete set of drivers and
- *  to improve existing ones.
- * 
- *  This library is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Library General Public
- *  License as published by the Free Software Foundation; either
- *  version 2 of the License, or (at your option) any later version.
- *
- *  This library is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  Library General Public License for more details.
- *
- *  You should have received a copy of the GNU Library General Public
- *  License along with this library; if not, write to the Free
- *  Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
- * 
- * ----------------------------------------------------------------------
- * 
- *  MODULE SYNOPSIS conf.c :
- *  
- *  This module deal with parsing /etc/ggi/libggi.conf .
- *  It   does   not   export  user      functions.
- *  It   does   not   export  extension functions.
- *  It exports the following  internal  functions:
- *  * int         _ggiLoadConfig(const char *file)
- *  * void        _ggiFreeConfig(void)
- *  * const char *_ggiMatchConfig(const char *name,const char *ver)
- *  It exports the following global variables:
- *  * ggi_dlconfig *_ggiMasterConfig
- * 
- * ----------------------------------------------------------------------
- * 
- *  $Id$
- * 
- */
+/* $Id$
+***************************************************************************
+  
+   Configuration handling
+  
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   
+   If you do any modifications, I would like you to send diffs to me
+   to allow for collecting a more and more complete set of drivers and
+   to improve existing ones.
+   
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+  
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+  
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
+  
+   MODULE SYNOPSIS conf.c :
+   
+   This module deal with parsing /etc/ggi/libggi.conf .
+   It   does   not   export  user      functions.
+   It   does   not   export  extension functions.
+   It exports the following  internal  functions:
+   * int         _ggiLoadConfig(const char *file)
+   * void        _ggiFreeConfig(void)
+   * const char *_ggiMatchConfig(const char *name,const char *ver)
+   It exports the following global variables:
+   * ggi_dlconfig *_ggiMasterConfig
+
+***************************************************************************
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -60,10 +60,8 @@ typedef struct ggi_dlconfig {
 	struct ggi_dlconfig *next;
 } ggi_dlconfig;
 
-
 /* Static variables */
 static ggi_dlconfig   *_ggiMasterConfig=NULL;
-
 
 int _ggiLoadConfig(const char *file)
 {
@@ -178,8 +176,7 @@ int _ggiLoadConfig(const char *file)
  * Free the entire _ggiMasterConfig list
  */
 
-void
-_ggiFreeConfig(void)
+void _ggiFreeConfig(void)
 {
 	ggi_dlconfig *confptr = _ggiMasterConfig, *conftmp;
 	
