@@ -22,11 +22,11 @@ Description
 -----------
 
 
-`ggInit` initalizes the library. This function must be called before
+`ggInit` initializes the library. This function must be called before
 using other LibGG functions; otherwise the results will be undefined.
 
 
-`ggExit` uninitializes the library (after being initalized by
+`ggExit` uninitializes the library (after being initialized by
 `ggInit`) and automatically cleanup if necessary.  This should be
 called after an application is finished with the library.  If any GG
 functions are called after the library has been uninitialized, the
@@ -138,7 +138,7 @@ other thread or process hold the lock after this function returns.
 currently waiting for this :p:`lock` in `ggLock`.
 
 `ggTryLock` attempts to acquire the :p:`lock`, but unlike `ggLock` it
-will not block it the lock is not available.
+will not block if the lock is not available.
 
 
 Return value
@@ -227,7 +227,7 @@ Description
 -----------
 
 
-`ggGetSwarType` tells which specifc instruction sets the CPU
+`ggGetSwarType` tells which specific instruction sets the CPU
 handle. This is useful to choose at runtime a specific implementation
 of a very time-consuming routine.
 
