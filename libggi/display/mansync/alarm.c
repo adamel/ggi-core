@@ -28,7 +28,7 @@
 ******************************************************************************
 */
 
-#include "mansync.h"
+#include <ggi/display/mansync.h>
 
 #include <string.h>
 #include <stdlib.h>
