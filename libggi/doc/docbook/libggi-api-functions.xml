@@ -1389,11 +1389,11 @@ that is returned.  </para>
 </refmeta>
 
 <refnamediv>
-<refname>ggiSetGCForeground</refname>
-<refname>ggiGetGCForeground</refname>
-<refname>ggiSetGCBackground</refname>
-<refname>ggiGetGCBackground</refname>
-<refpurpose>Set or get the foreground and background colors used in drawing
+<refname id="ggiSetGCForeground">ggiSetGCForeground</refname>
+<refname id="ggiGetGCForeground">ggiGetGCForeground</refname>
+<refname id="ggiSetGCBackground">ggiSetGCBackground</refname>
+<refname id="ggiGetGCBackground">ggiGetGCBackground</refname>
+<refpurpose>Set or get the foreground or background color used in drawing
 operations in a visual</refpurpose>
 </refnamediv>
 
