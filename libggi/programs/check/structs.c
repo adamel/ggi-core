@@ -34,6 +34,9 @@ struct {
 
 ggi_uint white_pixel;
 
+/* Leftover. Up to now, we have only one struct test, but we might want
+ * to revive that ...
+ */
 struct test 
 {	char *name;
 	void (*func)(void);
@@ -43,6 +46,8 @@ struct test
 	{ NULL,NULL,0 }
 };
 
+/* Display usage info.
+ */
 void
 usage(const char *prog)
 {
@@ -55,6 +60,8 @@ usage(const char *prog)
 	exit(1);
 }
 
+/* Display usage info. List available tests.
+ */
 void
 list_tests(void)
 {
@@ -68,6 +75,8 @@ list_tests(void)
 	}
 }
 
+/* Check arguments.
+ */
 int
 parse_args(int argc,char **argv)
 {
@@ -101,6 +110,9 @@ parse_args(int argc,char **argv)
 	return 0;
 }
 
+/* Set the default mode. And do all the work. We might want to split 
+ * that later ...
+ */
 int
 setup_mode(void)
 {
@@ -202,6 +214,8 @@ setup_mode(void)
 	return 0;
 }
 
+/* Main function. Check parameters. Set up mode. Run tests.
+ */
 int
 main(int argc,char **argv)
 {

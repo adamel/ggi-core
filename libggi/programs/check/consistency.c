@@ -16,21 +16,22 @@
  * This is a consistency-test application.
  */
 
-#include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
-#include <unistd.h>
-#include <sys/times.h>
+#include <stdio.h>
 
 #include <ggi/ggi.h>
 
 
-/* What to test : */
-
+/* If this flag is set, break out early when inconsitencies are detected.
+ * This is useful for quick-checks, while for fixing things, it is often
+ * more useful to get _all_ error messages.
+ */
 enum flags {
 	BREAK_UNCONSISTENT=1,	/* Stop consistency tests, when a few failures have been recorded */
 } flags = 0;
 
+/* Global data about the opened visual and the mode on it.
+ */
 struct {
 	ggi_visual_t vis;
 	int sx,sy,vx,vy;
@@ -38,8 +39,12 @@ struct {
 
 /**********************************************************************/
 
+/* The pixelvalue of the color "white".
+ */
 ggi_uint white_pixel;
 
+/* Print the name of the currently running test in the top left corner
+ */
 void
 TestName(const char *name)
 {
@@ -47,6 +52,9 @@ TestName(const char *name)
 	ggiPuts(mode.vis,0,0,name);
 }
 
+/* This gets the number of pixels with a nonzero pixelvalue within the
+ * rectangle enclosed by x1,y2,x2,y2 - including both borders.
+ */
 int
 getnumpixels(int x1,int y1,int x2,int y2)
 {
@@ -62,8 +70,13 @@ getnumpixels(int x1,int y1,int x2,int y2)
 	return c;
 }
 
+/* That is just an arbitrary value, that ensures we always get the same
+ * pseudo-random sequence.
+ */
 #define RANDSEED 0x12345678
 
+/* Draw a random sequence into a rectangle.
+ */
 void
 drawrandom(int x1,int y1,int x2,int y2)
 {
@@ -76,6 +89,9 @@ drawrandom(int x1,int y1,int x2,int y2)
 	}
 }
 
+/* Check, if the pixels set in a rectangle are those that would have been
+ * drawn by the above routine.
+ */
 int
 checkrandom(int x1,int y1,int x2,int y2)
 {
@@ -91,6 +107,9 @@ checkrandom(int x1,int y1,int x2,int y2)
 	return 0;
 }
 
+/* A few very basic checks, that test the checking system itself.
+ * If these fail, something is _very_ wrong.
+ */
 void
 BasicConsistency(void)
 {
@@ -136,6 +155,12 @@ BasicConsistency(void)
 		}
 }
 
+/* Most targets have a continuous range of possible color values, and loop
+ * at the end. As soon as we set something larger than the maximum, we get
+ * back the modulus (usually 0). We check if, and when that happens.
+ * The output is neither pass/fail, nor does it indicate much, but it
+ * can be helpful to target developers.
+ */
 void
 ColorWrap(void)
 {
@@ -154,6 +179,8 @@ ColorWrap(void)
 	if (i==0xffffffff) fprintf(stderr,"none\n");
 }
 
+/* Test horizontal lines.
+ */
 void
 Hline(void)
 {
@@ -183,6 +210,8 @@ Hline(void)
 	if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 }
 
+/* Test vertical lines.
+ */
 void
 Vline(void)
 {
@@ -210,6 +239,10 @@ Vline(void)
 	if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 }
 
+/* Subroutine that checks, if DrawLine is "exact". That is, it follows a
+ * given ruleset for rounding and such. The test is compliant with the
+ * article by "the master of lines", Bresenham - at least I hope so ;-).
+ */
 int
 CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 {
@@ -244,6 +277,11 @@ CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 	return fail;
 }
 
+/* Do an exhaustive check for correctly working line(). Note, that it is
+ * important to check _all_ directions. This might not be complete, as there
+ * could be errors at specific major lengths, which are not completely checked.
+ * Maybe we should add a few more ...
+ */
 void
 Line(void)
 {
@@ -277,6 +315,8 @@ Line(void)
 
 }
 
+/* Check boxes.
+ */
 void
 Box(void)
 {
@@ -369,6 +409,9 @@ Box(void)
 	if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 }
 
+/* Check copyboxs. This exhaustively checks overlapping conditions and such,
+ * as they often cause problems.
+ */
 void
 CopyBox(void)
 {
@@ -492,6 +535,9 @@ CopyBox(void)
 }
 
 
+/* This is an array of all available tests. It is used for parameter
+ * checking and contains which checks to run.
+ */
 struct test 
 {	char *name;
 	void (*func)(void);
@@ -509,6 +555,8 @@ struct test
 	{ NULL,NULL,0 }
 };
 
+/* Give a usage summary
+ */
 void
 usage(const char *prog)
 {
@@ -522,6 +570,8 @@ usage(const char *prog)
 	exit(1);
 }
 
+/* Give a usage summary of the available tests
+ */
 void
 list_tests(void)
 {
@@ -535,6 +585,8 @@ list_tests(void)
 	}
 }
 
+/* Parse arguments
+ */
 int
 parse_args(int argc,char **argv)
 {
@@ -569,6 +621,9 @@ parse_args(int argc,char **argv)
 	return 0;
 }
 
+/* Set up the mode to work on. We set the default mode. Use GGI_DEFMODE to
+ * override the target default.
+ */
 int
 setup_mode(void)
 {
@@ -607,6 +662,8 @@ setup_mode(void)
 	return 0;
 }
 
+/* The main function. Check arguments, then run the tests.
+ */
 int
 main(int argc,char **argv)
 {

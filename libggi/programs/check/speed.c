@@ -13,9 +13,7 @@
  */
 
 /*
- * This is a GGI speed- and consistency-test application.
- * Policy : Speed-Tests send their output to stdout,
- *          Consistency-Tests report to stderr.
+ * This is a GGI speed-test application.
  */
 
 #include <stdio.h>
@@ -25,7 +23,6 @@
 #include <sys/times.h>
 
 #include <ggi/ggi.h>
-
 
 struct {
 	ggi_visual_t vis;
@@ -37,12 +34,21 @@ struct {
 struct tms timer;
 double u_time,s_time;
 
+/* A few simple timing routines. Note that this is Unixish and might need
+ * autoconfiguration later ...
+ */
+
+/* Start a timer.
+ */
 void
 time_start(void)
 {
 	times(&timer);
 }
 
+/* Sample an intermediate result. This is done for later correction for
+ * calling overhead and such.
+ */
 void
 time_offset(void)
 {
@@ -53,6 +59,10 @@ time_offset(void)
 	time_start();
 }
 
+/* Stop the timer and make the final result. The correction obtained in 
+ * time_offset is applied.
+ * u_time and s_time contain the user- and system times afterwards.
+ */
 void
 time_stop(void)
 {
@@ -62,8 +72,12 @@ time_stop(void)
 	s_time+=(end.tms_stime-timer.tms_stime)/(double)CLK_TCK;
 }
 
+/* The pixelvalue for the color white.
+ */
 ggi_uint white_pixel;
 
+/* Print the name of the currently excuting test in the top left corner.
+ */
 void
 TestName(const char *name)
 {
@@ -71,10 +85,15 @@ TestName(const char *name)
 	ggiPuts(mode.vis,0,0,name);
 }
 
+/* This is an empty function that is used for calibration.
+ */
 void
 nothing(ggi_visual_t vis, int foo, int bar, int foo2, int bar2)
 {}
 
+/* Get the number of pixels that are in the rectangle (including _all_
+ * borders).
+ */
 int
 getnumpixels(int x1,int y1,int x2,int y2)
 {
@@ -92,6 +111,8 @@ getnumpixels(int x1,int y1,int x2,int y2)
 
 #define RANDSEED 0x12345678
 
+/* Draw a random pattern. See speed.c.
+ */
 void
 drawrandom(int x1,int y1,int x2,int y2)
 {
@@ -104,6 +125,8 @@ drawrandom(int x1,int y1,int x2,int y2)
 	}
 }
 
+/* Check for the above generated pattern.
+ */
 int
 checkrandom(int x1,int y1,int x2,int y2)
 {
@@ -119,6 +142,8 @@ checkrandom(int x1,int y1,int x2,int y2)
 	return 0;
 }
 
+/* Check DrawLine speed.
+ */
 void
 Line(void)
 {
@@ -165,6 +190,8 @@ Line(void)
 	printf("Line        100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 }
 
+/* Check DrawBox speed.
+ */
 void
 Box(void)
 {
@@ -209,6 +236,9 @@ Box(void)
 	printf("Box         100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 }
 
+/* Check CopyBox speed. Check all overlapping cases. This can make a real
+ * difference. Cache prediction and such ...
+ */
 void
 CopyBox(void)
 {
@@ -392,6 +422,8 @@ CopyBox(void)
 }
 
 
+/* List of tests.
+ */
 struct test 
 {	char *name;
 	void (*func)(void);
@@ -404,6 +436,8 @@ struct test
 	{ NULL,NULL,0 }
 };
 
+/* Display usage info.
+ */
 void
 usage(const char *prog)
 {
@@ -417,6 +451,8 @@ usage(const char *prog)
 	exit(1);
 }
 
+/* Display usage info. List of tests.
+ */
 void
 list_tests(void)
 {
@@ -430,6 +466,8 @@ list_tests(void)
 	}
 }
 
+/* Check arguments.
+ */
 int
 parse_args(int argc,char **argv)
 {
@@ -463,6 +501,8 @@ parse_args(int argc,char **argv)
 	return 0;
 }
 
+/* Set up default mode.
+ */
 int
 setup_mode(void)
 {
@@ -501,6 +541,8 @@ setup_mode(void)
 	return 0;
 }
 
+/* Main function. Check parameters. Set up default mode. Run all tests.
+ */
 int
 main(int argc,char **argv)
 {

@@ -88,7 +88,7 @@ void waitabit(void)
 	}
 }
 
-/* Pixel value for white. See main() on how to get at it.
+/* Pixel value for white and black. See main() on how to get at it.
  */
 ggi_pixel white;
 ggi_pixel black;
@@ -101,20 +101,40 @@ void TestName(const char *name)
 	int ch_width=8, ch_height=8;
 	ggi_mode mode;
 
+	/* Get the current mode. This is needed to determine the size of the
+	 * visible area.
+	 */
 	ggiGetMode(vis, &mode);
+
+	/* Get the font dimensions for ggiPuts.
+	 */
 	ggiGetCharSize(vis, &ch_width, &ch_height);
 	
+	/* Save away the old clipping area, and set one that allows to
+	 * print the test name in the top left corner.
+	 */
 	ggiGetGCClipping(vis, &left, &top, &right, &bottom);
 	ggiSetGCClipping(vis, 0, 0, mode.visible.x, ch_height);
 
+	/* Now draw a nice black background. Note, that the rendered text
+	 * already has a background color. But it is nicer, if the whole 
+	 * line is black ...
+	 */
 	ggiSetGCForeground(vis, black);
 	ggiDrawBox(vis, 0, 0, mode.visible.x, ch_height);
 
+	/* Now set the colors of the text and render it.
+	 */
 	ggiSetGCBackground(vis, black);
 	ggiSetGCForeground(vis, white);
 	ggiPuts(vis, 0, 0, name);
 
+	/* Take care all gets rendered.
+	 */
 	ggiFlush(vis);
+
+	/* Restore the old clipping rectangle.
+	 */
 	ggiSetGCClipping(vis, left, top, right, bottom);
 }
 

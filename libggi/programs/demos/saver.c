@@ -12,32 +12,39 @@
  *   or consequences raised by use or inability to use this program.
  */
 
-#include <unistd.h>
 #include <stdlib.h>
+#include <string.h>
 #include <stdio.h>
 #include <math.h>
-#include <fcntl.h>
-#include <sys/ioctl.h>
-#include <sys/mman.h>
-#include <sys/time.h>
-#ifdef __linux__
-#include <linux/vt.h>
-#endif
-#include <string.h>
+
 #include <ggi/ggi.h>
 
+/* The time in minutes till activation
+ */
 int timeout=0;
 
+/* The visual to draw on
+ */
 ggi_visual_t visual;
 
+/* The colormap
+ */
 ggi_color map[256];
 
+/* The colormap
+ */
 #define STARANZ 100
 
+/* This is outdated. We'll have to add that back later.
+ */
 #define ggiMonPower(x)
 
+/* Visible sizes.
+ */
 int xsize,ysize;
 
+/* Get the interrupt counters. This is Linux specific.
+ */
 int getic(void)
 {
 	FILE *hand;
@@ -68,11 +75,15 @@ int getic(void)
 /* These are the graphics effects displayed when active 
  */
 
+/* Simple warpper that makes a random double between 0 and 1.
+ */
 double rand01(void)
 {
 	return (rand()&0xffff)/(double)0x10000; 
 }
 
+/* Fly through a starfield
+ */
 void ge_stars(void)
 { 
 	int x1,y,z;
@@ -130,6 +141,8 @@ void ge_stars(void)
 	}
 }
 
+/* Fly through a 3D-starfield red/blue glasses required
+ */
 void ge_stars3d(void)
 { 
 	int x1,x2,y,z;
@@ -190,6 +203,8 @@ void ge_stars3d(void)
 	}
 }
 
+/* Show a bouncing blob
+ */
 void ge_bounce(void)
 {
 	int c,lx,ly;
@@ -224,6 +239,8 @@ void ge_bounce(void)
 	}
 }
 
+/* Show a two jumping lines. Look at that for a few minutes and you'll be nuts.
+ */
 void ge_crazy(void)
 {
 
@@ -250,7 +267,8 @@ void ge_crazy(void)
 	}
 }
 
-
+/* This is a reference for the father of all arcade games. Pong.
+ */
 void ge_pong(void)
 {
 	int x,y,dx,dy,h;
@@ -288,6 +306,8 @@ void ge_pong(void)
 	}
 }
 
+/* Vesa blanker. This is currently inactive. This will be added back later.
+ */
 void ge_vesa_blank(void)
 {
 	ggiMonPower(PWR_STANDBY);
@@ -295,6 +315,8 @@ void ge_vesa_blank(void)
 	ggiMonPower(PWR_ON); 
 }
 
+/* Vesa blanker. This is currently inactive. This will be added back later.
+ */
 void ge_vesa_blank2(void)
 {
 	ggiMonPower(PWR_SUSPEND);
@@ -302,6 +324,8 @@ void ge_vesa_blank2(void)
 	ggiMonPower(PWR_ON);
 }
 
+/* Vesa blanker. This is currently inactive. This will be added back later.
+ */
 void ge_vesa_blank3(void)
 {
 	ggiMonPower(PWR_OFF);
@@ -309,6 +333,8 @@ void ge_vesa_blank3(void)
 	ggiMonPower(PWR_ON); 
 }
 
+/* List of available saver functions.
+ */
 struct scrsaver { void (*func)(void);
 		  char *name; } SaverList[]=
 		{ { ge_bounce,     "Jumping blob" },
@@ -324,6 +350,8 @@ struct scrsaver { void (*func)(void);
 
 struct scrsaver *SaverActive=SaverList;
 
+/* Execute a saver function.
+ */
 void do_saver(void)
 {
 	ggiSetGCForeground(visual,0);
@@ -333,6 +361,8 @@ void do_saver(void)
 		ggiGetc(visual);
 }
 
+/* Show the setup-menu.
+ */
 void blank_screen2(int interactive)
 {
 	int c;
@@ -402,6 +432,8 @@ void blank_screen2(int interactive)
 	ggiClose(visual);
 }
 
+/* Main function. Wait for timeout, then activate the saver.
+ */
 int main(int argc,char *argv[])
 {
 	int ic,ic2,cnt,x;
