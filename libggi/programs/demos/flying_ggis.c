@@ -110,7 +110,7 @@ static void setup_palette(void)
 	int i;
 	int vis_depth = GT_DEPTH(vis_mode.graphtype);
 
-	if (vis_depth > 8) {
+	if (1 || vis_depth > 8) {
 		vis_depth = 8;
 	}
 
@@ -517,15 +517,14 @@ int main(int argc, char **argv)
 
                 struct timeval tv = { 0, 10000 };
 
-                if (ggiEventPoll(vis, emKeyPress, &tv)) {
+                if (ggiEventPoll(vis, emKeyPress|emPtrRelative, &tv)) {
 		
 			ggi_event ev;
 			int done=0;
 
-			ggiEventRead(vis, &ev, emKeyPress);
+			ggiEventRead(vis, &ev, emKeyPress|emPtrRelative);
 
 			if (ev.any.type == evKeyPress) {
-
 				switch (ev.key.sym) {
 					case GIIUC_Escape:
 					case 'q': case 'Q':
@@ -533,6 +532,11 @@ int main(int argc, char **argv)
 						done=1;
 						break;
 				}
+			}
+
+			if (ev.any.type == evPtrRelative) {
+				x += ev.pmove.x;
+				y += ev.pmove.y;
 			}
 
 			if (done) {
