@@ -35,6 +35,7 @@
 #include <signal.h>
 #endif
 
+static int usagecounter = 0;
 
 /* SVGAlib's signal handlers */
 static int vga_signals[] = {
@@ -143,6 +144,17 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		ggiPanic("SVGAlib target called from the SVGAlib wrapper!"
 			 " Terminating.\n");
 	}
+	
+	ggLock(_ggi_global_lock); /* Entering protected section */
+	if (usagecounter > 0) {
+		fprintf(stderr, "display-svga: You can only open this target "
+			"once in an application.\n");
+		ggUnlock(_ggi_global_lock);
+		return GGI_DL_ERROR;
+	}
+	usagecounter++;
+	ggUnlock(_ggi_global_lock); /* Exiting protected section */
+
 	LIBGGI_PRIVATE(vis)=_ggi_malloc(sizeof(struct svga_priv));
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
@@ -157,6 +169,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vga_safety_fork(_GGIexitfunc);
 	if(vga_init()) {
 		fprintf(stderr, "display-SVGAlib: vga_init() failed\n");
+		usagecounter--;
 		return GGI_DL_ERROR;
 	}
     
@@ -168,6 +181,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		fprintf(stderr, "display-SVGAlib: Couldn't open kbd.\n");
 		free(LIBGGI_GC(vis));
 		free(LIBGGI_PRIVATE(vis));
+		usagecounter--;
 		return GGI_DL_ERROR;
 	}
 	if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
@@ -216,6 +230,8 @@ int GGIdlcleanup(ggi_visual *vis)
 	if(vis->palette)
 		free(vis->palette);
 	free(LIBGGI_GC(vis));
+	
+	usagecounter--;
 
 	return 0;
 }
