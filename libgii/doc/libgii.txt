@@ -1,0 +1,9 @@
+====================
+LibGII Documentation
+====================
+
+.. include:: libgii-functions.txt
+
+.. include:: libgii-structures.txt
+
+.. include:: libgii-libraries.txt
