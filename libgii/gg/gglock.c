@@ -79,7 +79,7 @@ int ggLock(void *lock)
 			ts.tv_nsec = (GGLOCK_SLEEP_US*1000);
 			nanosleep(&ts, NULL);
 #else
-			ggUsleep(GGLOCK_SLEEP_US);
+			ggUSleep(GGLOCK_SLEEP_US);
 #endif
 			i = 0;
 		}
