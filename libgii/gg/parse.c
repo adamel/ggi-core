@@ -57,7 +57,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 				continue;
 			}
 			lineptr += len;
-			if (! isspace(*lineptr)) continue;
+			if (! isspace((int)*lineptr)) continue;
 			SKIPWHITE(lineptr);
 			if (*lineptr == '\0' || *lineptr == COMMENT_CHAR) {
 				continue;

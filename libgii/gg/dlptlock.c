@@ -32,6 +32,7 @@
 #include "plat.h"
 
 #ifdef HAVE_PTHREAD_H
+#define __C_ASM_H /* Fix for retarded Digital Unix header */
 #include <pthread.h>
 #endif
 
@@ -51,7 +52,7 @@ void  *ggLockCreate(void)
 	
 	if ((ret = malloc(sizeof(pthread_mutex_t))) != NULL) {
 		if (my_init(ret, NULL) != 0) {
-			free(ret);
+			free((void *)ret);
 			return (void *) NULL;
 		}
 	}
