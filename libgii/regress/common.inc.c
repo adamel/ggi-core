@@ -21,19 +21,26 @@
 #include <stdarg.h>
 
 
+#define EXPECTED2PASS	0
+#define EXPECTED2FAIL	1
+
+
 /* global variables */
 static int num_tests = 0;
 static int num_successfultests = 0;
 static int num_failedtests = 0;
 static int num_asserterrors = 0;
 
+static int expected_current_testresult = EXPECTED2PASS;
 
-static void printteststart(const char *file, const char *funcname)
+
+static void printteststart(const char *file, const char *funcname, int expected)
 {
-	printf("%s: Run %s...", file, funcname);
+	printf("%s: Running %s...", file, funcname);
 	fflush(stdout);
 
 	num_tests++;
+	expected_current_testresult = expected;
 }
 
 
@@ -47,7 +54,14 @@ static void printteststart(const char *file, const char *funcname)
 
 static void printsuccess(void)
 {
-	printf("passed\n");
+	switch (expected_current_testresult) {
+	case EXPECTED2PASS:
+		printf("passed, as expected\n");
+		break;
+	case EXPECTED2FAIL:
+		printf("passed - UNEXPECTED!\n");
+		break;
+	}
 	fflush(stdout);
 
 	num_successfultests++;
@@ -60,7 +74,14 @@ static void printfailure(const char *fmt, ...)
 
 	va_start(ap, fmt);
 
-	printf("failed!\n");
+	switch (expected_current_testresult) {
+	case EXPECTED2PASS:
+		printf("failed - UNEXPECTED!\n");
+		break;
+	case EXPECTED2FAIL:
+		printf("failed, as expected\n");
+		break;
+	}
 	vprintf(fmt, ap);
 	fflush(stdout);
 

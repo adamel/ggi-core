@@ -30,7 +30,7 @@ static void testcase1(void)
 	uint32 expected_pause = 1000000;
 	uint32 actual_pause;
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
 
 	/* Testcase: Check if time goes forward for over one minute.
 	 */
