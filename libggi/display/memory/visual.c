@@ -329,7 +329,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 #ifdef HAVE_SHM
 	case MT_SHMKEYFILE:
 		if(MEMORY_PRIV(vis)->inputbuffer)
-			shmdt(MEMORY_PRIV(vis)->inputbuffer);
+			shmdt((void *)MEMORY_PRIV(vis)->inputbuffer);
 		else
 			shmdt(MEMORY_PRIV(vis)->memptr);
 #if !defined(HAVE_SYS_SHM_H)
@@ -339,7 +339,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 		break;
 	case MT_SHMID:
 		if(MEMORY_PRIV(vis)->inputbuffer)
-			shmdt(MEMORY_PRIV(vis)->inputbuffer);
+			shmdt((void *)MEMORY_PRIV(vis)->inputbuffer);
 		else
 			shmdt(MEMORY_PRIV(vis)->memptr);
 	  	break;
