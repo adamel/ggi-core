@@ -27,6 +27,20 @@
    MANSYNC_PTHREAD: A new thread which periodically flushes the framebuffer
    MANSYNC_ALARM: (for completeness) An alarm is set up to signal flushes
 
+   A target wishing to use mansync should open mansync with _ggiAddDL()
+   in it's own GGIdlinit().
+   It must pass a pointer to a _ggi_opmansync structure as the argument
+   to _ggiAddDL(), and must define the following macros:
+
+   MANSYNC_init(vis)
+   MANSYNC_deinit(vis)
+   MANSYNC_start(vis)
+   MANSYNC_stop(vis)
+   MANSYNC_ignore(vis)
+   MANSYNC_cont(vis)
+
+   which is supposed to call the functions in _ggi_opmansync respectively.
+
    Mansync provides the following functions:
 
 	int _GGI_mansync_init(vis);
@@ -91,6 +105,17 @@
 
 /* Exported functions */
 
+typedef struct {
+	int (*init)(ggi_visual *vis);
+	int (*deinit)(ggi_visual *vis);
+
+	int (*start)(ggi_visual *vis);
+	int (*stop)(ggi_visual *vis);
+
+	int (*ignore)(ggi_visual *vis);
+	int (*cont)(ggi_visual *vis);
+} _ggi_opmansync;
+	
 int _GGI_mansync_init(ggi_visual *vis);
 int _GGI_mansync_deinit(ggi_visual *vis);
 
@@ -108,12 +133,11 @@ int _GGI_mansync_cont(ggi_visual *vis);
 	/* Change from async to sync. */				\
 	if(MANSYNC_ISASYNC(vis) && !(flags & GGIFLAG_ASYNC) &&		\
 		LIBGGI_APPLIST(vis)->num)  /* Don't start mansync if no DB */	\
-		_GGI_mansync_start(vis);				\
+		MANSYNC_start(vis);				\
 									\
 	/* From sync to async */					\
 	else if(!MANSYNC_ISASYNC(vis) && (flags & GGIFLAG_ASYNC))	\
-		_GGI_mansync_stop(vis);					\
+		MANSYNC_stop(vis);					\
 }
 
 #endif /* MANSYNC_H armor */
-
