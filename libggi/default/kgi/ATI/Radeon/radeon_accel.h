@@ -26,6 +26,8 @@
 #define _RADEON_ACCEL_H
 
 #include <ggi/internal/ggi-dl.h>
+
+#include "kgi/config.h"
 #include <ggi/display/kgi.h>
 #include "radeon_cce.h"
 
