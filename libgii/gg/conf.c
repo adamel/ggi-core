@@ -73,15 +73,15 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 		cp = line;
 
 		while (isspace((int)*cp)) cp++;
-		if (*cp == '\0' || *cp == '#')
+		if (*cp == '\0' || *cp == '#' || *cp == '\n')
 			continue;
-	
+
 		if (strncmp(cp, ".root:", 6) == 0) {
 			cp += 6;
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			ggstrlcpy(root, name, sizeof(root));
+			ggstrlcpy(root, name, (size_t)(cp - name + 1));
 			continue;
 		}
 		if (strncmp(cp, ".include", 8) == 0) {
@@ -89,7 +89,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			ggstrlcpy(buff, name, sizeof(buff));
+			ggstrlcpy(buff, name, (size_t)(cp - name + 1));
 			if (incl+1 < 20) {
 				*list = dlconf;
 				_ggDoLoad(buff, list, incl+1,
@@ -108,7 +108,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			return GGI_ENOMEM;
 		}
 		while (isspace((int)*cp)) cp++;
-		if (*cp == '\0' || *cp == '#') {
+		if (*cp == '\0' || *cp == '#' || *cp == '\n') {
 			free(name);
 			continue;
 		}
@@ -124,7 +124,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			if (fname == NULL) {
 				return GGI_ENOMEM;
 			}
-			ggstrlcpy(fname, root, strlen(root));
+			ggstrlcpy(fname, root, fname_len);
 			ggstrlcat(fname,STRING_DIRDELIM, fname_len);
 			ggstrlcat(fname,buff, fname_len);
 		} else {
