@@ -1,3 +1,11 @@
+1999-02-25 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gg/dl.c:
+	Fixed up error message when loading a module fails.
+
+	* gg/parse.c, include/ggi/gg.h:
+	First argument to ggParseOptions() should be const char pointer.
+
 1999-02-24 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gii/gii.c:
