@@ -19,6 +19,8 @@
 
 SOURCES=visual.c mode.c pan.c color.c events.c
 
+INCS=-I/usr/local/src/linux/include
+
 SUBLIB=$(DIR)
 
 include $(LIBGGI_TOPLEVEL)/Makerules

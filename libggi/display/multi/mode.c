@@ -1,12 +1,10 @@
-/* 
-   Graphics library for GGI. Mode management.
+/* $Id$
+***************************************************************************
 
-   Copyright (C) 1997 Andreas Beck andreas.beck@ggi-project.org
-   Copyright (C) 1998 Andrew Apted andrew.apted@ggi-project.org
+   Display-multi: mode management
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1997 Andreas Beck    [becka@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -21,6 +19,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include <stdio.h>

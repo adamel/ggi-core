@@ -1,8 +1,9 @@
-/* 
-   Graphics library for GGI. 
-   Palette driver for XF86.
+/* $Id$
+***************************************************************************
 
-   Copyright (C) 1997 Steve Cheng <steve@ggi-project.org>
+   XF86DGA target: color
+
+   Copyright (C) 1998 Steve Cheng   [steve@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -17,6 +18,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include "Xvisual.h"

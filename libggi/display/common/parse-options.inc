@@ -1,8 +1,10 @@
-/*
+/* $Id$
+***************************************************************************
+
    Common option parsing code.
    
    Copyright (C) 1998  Andrew Apted	[andrew.apted@ggi-project.org]
-   
+
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -16,6 +18,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 /* ------------------------------------------------------------------------

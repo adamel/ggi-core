@@ -1,16 +1,14 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Code stolen from the graphics library for GGI.
 
-   More seriously, these functions split the *Box, *HLine and *VLine
-   operations into the component operations to the underlying "tile"
-   visuals.  However, if using DirectBuffer, operations are done to the
-   linear framebuffer by generic-linear-*, instead of using these functions.
+   Seriously, these functions split the *Box, *HLine and *VLine operations
+   into the component operations to the underlying "tile" visuals.  However,
+   if using DirectBuffer, operations are done to the linear framebuffer by
+   generic-linear-*, instead of using these functions.
 
-   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1998 Steve Cheng    [steve@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -25,6 +23,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include <stdlib.h>

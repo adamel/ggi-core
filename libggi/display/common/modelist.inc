@@ -1,4 +1,6 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Functions to handle GGI_AUTO for targets with a list of modes.
 
    Copyright (C) 1998 Marcus Sundberg - marcus@ggi-project.org
@@ -16,6 +18,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #ifdef WANT_MODELIST

@@ -51,7 +51,7 @@
 	int _GGI_mansync_stop(vis);
 		Start/stop mansync handling. (process,thread,etc.)
 		You don't need to explicitly call these; 
-		_GGI_MANSYNC_SETFLAGS does it for you.
+		MANSYNC_SETFLAGS does it for you.
 
 	int _GGI_mansync_ignore(vis);
 	int _GGI_mansync_cont(vis);
@@ -84,6 +84,9 @@
    And at the end of GGIdlcleanup:
 
    __GGI_<TARGETNAME>_inuse--;
+
+   Also please see locking mansync visuals, at the end of this file.  You're 
+   responsible for locking your own visual, not mansync!
    ---------------------------------------------------------------------------
 
 */
@@ -139,5 +142,43 @@ int _GGI_mansync_cont(ggi_visual *vis);
 	else if(!MANSYNC_ISASYNC(vis) && (flags & GGIFLAG_ASYNC))	\
 		MANSYNC_stop(vis);					\
 }
+
+
+/* Locking mansync visuals:
+
+   Huge Hack!!!
+   If multi-threading support is disabled, mansync visuals must still
+   lock themselves because mansync activates asynchronously.
+
+   If multi-threading support is enabled, all is well, these are simply
+   synonyms for the standard visual-locking macros.
+
+   DO NOT use MANSYNC_LOCK(vis) in your ggiFlush() because this can cause a
+   deadlock with non-pthread mansync.  Use MANSYNC_TRYLOCK(vis) instead (and
+   return if locked already).
+*/
+
+#ifndef USE_THREADS
+
+/* I know, this is not guaranteed to be atomic.
+   If you care about this then enable multi-threading support (or don't use
+   mansync at all :-) */
+#define MANSYNC_MUTEX(vis)    ((int *)(vis->helperpriv)[1])
+
+#define MANSYNC_LOCK(vis) \
+	while(MANSYNC_LOCK(vis)++!=0) \
+		{MANSYNC_LOCK(vis)--;usleep(1000);}
+
+#define MANSYNC_UNLOCK(vis)	(MANSYNC_LOCK(vis)--)
+#define MANSYNC_TRYLOCK(vis)	(MANSYNC_LOCK(vis)++ ? MANSYNC_LOCK(vis)-- : 0)
+
+#else /* defined(USE_THREADS) */
+
+#define MANSYNC_LOCK(vis)	_ggiLock(vis)
+#define MANSYNC_UNLOCK(vis)	_ggiUnlock(vis)
+#define MANSYNC_TRYLOCK(vis)	_ggiTryLock(vis)
+
+#endif
+
 
 #endif /* MANSYNC_H armor */
