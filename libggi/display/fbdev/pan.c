@@ -38,10 +38,8 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	int max_x = LIBGGI_MODE(vis)->virt.x - LIBGGI_MODE(vis)->visible.x;
-	int max_y = LIBGGI_MODE(vis)->virt.y - LIBGGI_MODE(vis)->visible.y;
-
-	struct fb_var_screeninfo var;
+	int max_x = LIBGGI_VIRTX(vis) - LIBGGI_X(vis);
+	int max_y = LIBGGI_VIRTY(vis) - LIBGGI_Y(vis);
 
 	int err;
 
@@ -52,21 +50,18 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 		return -1;
 	}
 
-	err = ioctl(ff->fb_fd, FBIOGET_VSCREENINFO, &var); if (err) {
-		DPRINT("display-fbdev: GET_VSCREENINFO failed.\n");
-		return err;
-	}
+	ff->var.xoffset = x;
+	ff->var.yoffset = y;
 
-	var.xoffset = x;
-	var.yoffset = y;
-
-	err = ioctl(ff->fb_fd, FBIOPAN_DISPLAY, &var); if (err) {
+	err = ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->var); 
+	
+	if (err) {
 		DPRINT("display-fbdev: PAN_DISPLAY failed.\n");
 		return err;
 	}
 
-	vis->origin_x=x;
-	vis->origin_y=y;
+	vis->origin_x = x;
+	vis->origin_y = y;
 	
 	return 0;
 }

@@ -23,9 +23,10 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <fcntl.h>
-#include <sys/mman.h>
 #include <signal.h>
 #include <errno.h>
+#include <sys/ioctl.h>
+#include <sys/mman.h>
 
 #include "ggi-dl.h"
 
@@ -36,14 +37,14 @@
 
 extern int _GGIresetmode(ggi_visual *vis);
 
-static ggi_option fbdev_options[2] = {
+static ggi_option fbdev_options[2] = 
+{
 	{ "-mouse",    "none" },
-	{ "-joystick", "none" },
+	{ "-joystick", "none" }
 };
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
-	int fd;
 	fbdev_hook *ff;
 
 	DPRINT("display-fbdev: GGIdlinit start.\n");
@@ -51,10 +52,9 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(fbdev_hook));
 
-	ff->fb_fd    = -1;
-	ff->mouse_fd = -1;
-
 	ff->fb_ptr = NULL;
+	ff->mouse_fd = -1;
+	ff->need_redraw = 0;
 
 	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
 
@@ -92,26 +92,43 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		ff->devicetype = strdup("/dev/fb0");
 	}
 	
-	if ((fd = open(ff->devicetype, O_RDONLY)) < 0) {
-		fprintf(stderr, "display-fbdev: unable to open framebuffer "
-			"device: %s\n", ff->devicetype);
-		free(ff->devicetype);
-		free(ff);
+	fprintf(stderr, "display-fbdev: devfile='%s' mouse='%s' "
+		"joystick='%s'.\n", ff->devicetype, 
+		fbdev_options[0].result, fbdev_options[1].result);
+
+	/* now open the framebuffer device */
+
+	LIBGGI_FD(vis) = open(ff->devicetype, O_RDWR);
+
+	if (LIBGGI_FD(vis) < 0) {
+		fprintf(stderr, "display-fbdev: Couldn't open "
+			"framebuffer device %s: %s\n", ff->devicetype,
+			strerror(errno));
+
+		free(ff->devicetype); free(ff);
 		return GGI_DL_ERROR;
 	}
-	close(fd);
+
+	/* read original mode on framebuffer */
+
+	if ((ioctl(LIBGGI_FD(vis),FBIOGET_FSCREENINFO,&ff->orig_fix) < 0) ||
+	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&ff->orig_var) < 0)) {
+	    
+		perror("display-fbdev: GET_SCREENINFO");
+
+		close(LIBGGI_FD(vis)); LIBGGI_FD(vis) = -1;
+		free(ff->devicetype); free(ff);
+		return GGI_DL_ERROR;
+	}
 
 	ff->mousetype    = strdup(fbdev_options[0].result);
 	ff->joysticktype = strdup(fbdev_options[1].result);
-
-	fprintf(stderr, "display-fbdev: devfile='%s' mouse='%s' "
-		"joystick='%s'.\n", ff->devicetype, 
-		ff->mousetype, ff->joysticktype);
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 
 
 	/* Mode management */
+
 	vis->opdisplay->getmode   = GGIgetmode;
 	vis->opdisplay->setmode   = GGIsetmode;
 	vis->opdisplay->checkmode = GGIcheckmode;
@@ -120,15 +137,14 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	vis->opdisplay->setflags  = GGIsetflags;
 		
 	/* Event management */
+	
 	vis->opdisplay->eventpoll = GGIeventpoll;
 	vis->opdisplay->eventread = GGIeventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
 
-	vis->opdraw->setorigin = GGIsetorigin;
-
 	DPRINT("display-fbdev: GGIdlinit success.\n");
 
-	return GGI_DL_OPDISPLAY | GGI_DL_OPDRAW;
+	return GGI_DL_OPDISPLAY;
 }
 
 
@@ -138,7 +154,14 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
-	_GGIresetmode(vis);
+	if (LIBGGI_FD(vis) >= 0) {
+		
+		_GGIresetmode(vis);
+
+		close(LIBGGI_FD(vis));
+
+		LIBGGI_FD(vis) = -1;
+	}
 
 	if (ff->devicetype)   free(ff->devicetype);
 	if (ff->mousetype)    free(ff->mousetype);

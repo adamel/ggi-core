@@ -50,12 +50,12 @@ void fbdev_save_palette(ggi_visual *vis)
 	cmap.blue   = ff->orig_blues;
 	cmap.transp = NULL;
 
-	if (ioctl(ff->fb_fd, FBIOGETCMAP, &cmap) < 0) {
-		DPRINT("display-fbdev: GETCMAP failed.\n");
+	if (ioctl(LIBGGI_FD(vis), FBIOGETCMAP, &cmap) < 0) {
+		DPRINT_COLOR("display-fbdev: GETCMAP failed.\n");
 		return;
 	}
 
-	DPRINT("display-fbdev: Saved palette (len=%d).\n", cmap.len);
+	DPRINT_COLOR("display-fbdev: Saved palette (len=%d).\n", cmap.len);
 }
 
 void fbdev_restore_palette(ggi_visual *vis)
@@ -76,12 +76,13 @@ void fbdev_restore_palette(ggi_visual *vis)
 	cmap.blue   = ff->orig_blues;
 	cmap.transp = NULL;
 
-	if (ioctl(ff->fb_fd, FBIOPUTCMAP, &cmap) < 0) {
-		DPRINT("display-fbdev: PUTCMAP failed.\n");
+	if (ioctl(LIBGGI_FD(vis), FBIOPUTCMAP, &cmap) < 0) {
+		DPRINT_COLOR("display-fbdev: PUTCMAP failed.\n");
 		return;
 	}
 
-	DPRINT("display-fbdev: Restored palette (len=%d).\n", cmap.len);
+	DPRINT_COLOR("display-fbdev: Restored palette (len=%d).\n", 
+			cmap.len);
 }
 
 
@@ -97,7 +98,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 	int nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
 
 
-	DPRINT("display-fbdev: SetPalVec(%d,%d)\n", start, len);
+	DPRINT_COLOR("display-fbdev: SetPalVec(%d,%d)\n", start, len);
 	
 	if (start == -1) {
 		start = 0;
@@ -123,8 +124,8 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		ff->blues[start]  = colormap->b;
 	}
 
-	if (ioctl(ff->fb_fd, FBIOPUTCMAP, &cmap) < 0) {
-		DPRINT("display-fbdev: PUTCMAP failed.");
+	if (ioctl(LIBGGI_FD(vis), FBIOPUTCMAP, &cmap) < 0) {
+		DPRINT_COLOR("display-fbdev: PUTCMAP failed.");
 		return -1;
 	}
 

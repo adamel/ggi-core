@@ -58,21 +58,9 @@
 /* ---------------------------------------------------------------------- */
 
 
-static int vt_need_redraw=0;  /* !!! FIXME: belongs in fbdev_hook */
-
-void fbdev_handle_switch_data(ggi_visual *vis)
+static void fbdev_send_expose_event(ggi_visual *vis)
 {
 	ggi_event ev;
-
-
-	if (! vt_need_redraw) {
-		return;
-	}
-
-	vt_need_redraw=0;
-
-
-	/* queue the expose event */
 
 	ev.any.size   = sizeof(ggi_expose_event);
 	ev.any.type   = evExpose;
@@ -86,8 +74,9 @@ void fbdev_handle_switch_data(ggi_visual *vis)
 
 	_ggiEvQueueAdd(vis, &ev);
 
-	DPRINT("display-fbdev: EXPOSE sent.\n");
+	DPRINT_EVENTS("display-fbdev: EXPOSE sent.\n");
 }
+
 
 ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
@@ -99,12 +88,12 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	int err;
 	
 
-	DPRINT("display-fbdev: eventpoll mask=0x%08x ", mask);
+	DPRINT_EVENTS("display-fbdev: eventpoll mask=0x%08x ", mask);
 
 	if (t == NULL) {
-		DPRINT("timeout=NULL\n");
+		DPRINT_EVENTS("timeout=NULL\n");
 	} else {
-		DPRINT("timeout=(%d,%d)\n", t->tv_sec, t->tv_usec);
+		DPRINT_EVENTS("timeout=(%d,%d)\n", t->tv_sec, t->tv_usec);
 	}
 
 
@@ -130,7 +119,10 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 		/* check for VT switch-back */
 
-		fbdev_handle_switch_data(vis);
+		if (ff->need_redraw) {
+			fbdev_send_expose_event(vis);
+			ff->need_redraw = 0;
+		}
 
 
 		/* NB: The following EINTR handling assumes the Linux
@@ -144,11 +136,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			continue;
 		
 		} else if (err < 0) {
-			DPRINT("display-fbdev: select error.\n");
+			DPRINT_EVENTS("display-fbdev: select error.\n");
 			return 0;
 
 		} if (err == 0) {   /* select timed-out */
-			DPRINT("display-fbdev: eventpoll timed out.\n");
+			DPRINT_EVENTS("display-fbdev: eventpoll timed out.\n");
 			return 0;
 		}
 
@@ -174,12 +166,3 @@ int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 
 	return _ggiEvQueueRelease(vis, ev, mask);
 }
-
-
-/* !!! temporary */
-
-int GGIevqueueadd(ggi_visual *vis, ggi_event *ev)
-{
-	return _ggiEvQueueAdd(vis, ev);
-}
-

@@ -53,48 +53,63 @@
 /* Visual-specific private data */
 
 typedef struct fbdev_hook
-{
-	int flags;
+{	
+	/* Keyboard info */
 
 	void *kbd_priv;
 	
+	/* Mouse info */
+
 	int mouse_fd;
 	void *mouse_priv;
 	char *mousetype;
-
+	
+	/* Joystick info */
+	
 	int joy_fd;
 	void *joy_priv;
 	char *joysticktype;
 
+	/* Spaceorb info */
+		
 	int orb_fd;
 	void *orb_priv;
 	char *orbtype;
 
-	int fb_fd;
+	/* Framebuffer info */
+
 	void *fb_ptr;
 	long  fb_size;
+	long  mmap_size;
+
 	char *devicetype;
 
-	long  mmap_size;
 	struct fb_var_screeninfo var;
-
-	struct fb_var_screeninfo orig_var;
-	struct fb_fix_screeninfo orig_fix;
+	struct fb_fix_screeninfo fix;
 
 	uint16 reds[256];
 	uint16 greens[256];
 	uint16 blues[256];
 	
+	/* Original mode on framebuffer */
+
+	struct fb_var_screeninfo orig_var;
+	struct fb_fix_screeninfo orig_fix;
+	
 	uint16 orig_reds[256];
 	uint16 orig_greens[256];
 	uint16 orig_blues[256];
 	
+	/* Miscellaneous */
+
+	int need_redraw;
+
 } fbdev_hook;
 
 #define FBDEV_PRIV(vis) ((fbdev_hook *)LIBGGI_PRIVATE(vis))
 
 
-/* L_common routines */
+/* Linux_common routines */
 
 extern int  vtswitch_open(ggi_visual *vis);
 extern void vtswitch_close(ggi_visual *vis);
@@ -109,9 +124,6 @@ extern void mouse_handle_data(ggi_visual *vis);
 
 /* internal routines */
 
-extern int  fbdev_framebuf_open(ggi_visual *vis);
-extern void fbdev_framebuf_close(ggi_visual *vis);
-extern void fbdev_handle_switch_data(ggi_visual *vis);
 extern void fbdev_save_palette(ggi_visual *vis);
 extern void fbdev_restore_palette(ggi_visual *vis);
 
