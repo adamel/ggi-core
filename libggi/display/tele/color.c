@@ -43,12 +43,12 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *cols)
 
 	DPRINT("display-tele: setpalette(start=%d, len=%d)\n", start, len);
 
-	if (start == -1) {
-		start = 0;
-	}
-
 	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_PALETTE) {
 		return -1;
+	}
+
+	if (start == GGI_PALETTE_DONTCARE) {
+		start = 0;
 	}
 
 	no_cols = 1 << GT_DEPTH(LIBGGI_GT(vis));

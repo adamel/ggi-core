@@ -100,7 +100,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	DPRINT_COLOR("display-fbdev: SetPalVec(%d,%d)\n", start, len);
 	
-	if (start == -1) {
+	if (start == GGI_PALETTE_DONTCARE) {
 		start = 0;
 	}
 

@@ -268,6 +268,8 @@ int ggiUnpackPixels(ggi_visual_t vis,void *buf,ggi_color *cols,int len);
 int ggiSetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
 int ggiGetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
 
+#define GGI_PALETTE_DONTCARE  -1
+
 /* Gamma map manipulation
  */
 int ggiGetGamma(ggi_visual_t vis,ggi_float *r,ggi_float *g,ggi_float *b);

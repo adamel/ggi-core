@@ -20,90 +20,52 @@
 
 #include "ggi-dl.h"
 
-#if 0 /* generic-color does this */
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
-{
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
-
-	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE) {
-/* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
- * and the measure for "closest" isn't well defined for RGB anyway.
- */
-		int closest=0;
-		int i;
-		unsigned short closedist=0xffff,dist,d;
-#undef ABS		
-#define ABS(a,b) ( (a>b) ? a-b : b-a )
-		for (i=0;i<xhook->nocols;i++) {
-			dist=ABS(col->r,vis->palette[i].r);
-			if (dist >= closedist) continue;
-			d   =ABS(col->g,vis->palette[i].g);
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			d   =ABS(col->b,vis->palette[i].b);
-#undef ABS
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			closest=i;
-			if (dist==0) break;
-			closedist=dist;
-		}
-		DPRINT("colmap: chose %x,%x,%x (%d) for %x,%x,%x.\n",
-			   vis->palette[closest].r,
-			   vis->palette[closest].g,
-			   vis->palette[closest].b,closest,
-			   col->r,col->g,col->b
-			);
-		return closest;
-	} else {
-#define DOSHIFT(val,shift) (((shift) < 0) ? ((ggi_pixel)val) << -(shift) : ((ggi_pixel)val) >> (shift))
-		return (DOSHIFT(col->r,xhook->red_shift) & LIBGGI_PIXFMT(vis)->red_mask)
-			| (DOSHIFT(col->g,xhook->green_shift) & LIBGGI_PIXFMT(vis)->green_mask)
-			| (DOSHIFT(col->b,xhook->blue_shift) & LIBGGI_PIXFMT(vis)->blue_mask);
-#undef DOSHIFT
-	}
-}
-#endif
-
-
-#if 0 /* generic-color does this, too! */
-/* Map pixel to color
- */
-int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
-{
-	XColor xcol;
-
-	if (col==NULL)
-		return -1;
-	
-	xcol.pixel = pixel;
-	XQueryColor(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->cmap, &xcol);
-	
-	col->r = xcol.red;
-	col->g = xcol.green;
-	col->b = xcol.blue;
-
-	return 0;	
-}
-#endif
 
 #ifndef GGI_DGA_TARGET
 
-/* FIXME: Could be smarter on where to allocate colors. */
+/* Minimum number of colors needed before we use the `smart allocation'
+ * method for choosing where to put colors with GGI_PALETTE_DONTCARE.
+ */
+#define COLOR_THRESHOLD(num,max)  ((num)*4 >= (max)*3)
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+
+#if 0  /* not yet implemented */
+static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
+{
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	
+	/* ... */
+}
+#endif
+
+int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	
 	DPRINT("X setpalette.\n");
 
-	if (start == -1)
-		start = xhook->nocols - len;
-
-	if (colormap==NULL || start+len > xhook->nocols || start < 0)
+	if (colormap==NULL)
 		return -1;
 
-	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
+	if (start == GGI_PALETTE_DONTCARE) {
+
+		if (len > xhook->nocols) {
+			return -1;
+		}
+
+#if 0  /* not yet implemented */
+		if (COLOR_THRESHOLD(len, xhook->nocols)) {
+			return _ggi_smart_allocate(vis, len, colormap);
+		}
+#endif
+
+		start = xhook->nocols - len;
+	}
+		
+	if (start+len > xhook->nocols || start < 0)
+		return -1;
+
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
 	if ( start     < xhook->cmap_first ) xhook->cmap_first = start;
 	if ( start+len > xhook->cmap_last  ) xhook->cmap_last  = start+len;
@@ -113,10 +75,14 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 
 #else /* GGI_DGA_TARGET */
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) {
+int GGIsetpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) 
+{
 	int i;
 	XColor xcol;
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+
+	if (start == GGI_PALETTE_DONTCARE)
+		start = 0;
 
 	if (colormap==NULL || start+len >XLIB_PRIV(vis)->nocols)
 		return -1;

@@ -36,6 +36,10 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	int nocols = 256;
 
+	if (start == GGI_PALETTE_DONTCARE) {
+		start = 0;
+	}
+
 	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR) {
 		nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
 	}
@@ -63,5 +67,5 @@ int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 
 
 /* !!! FIXME: add GGIsetgammmap and GGIgetgammamap here
- * (calling RAMDAC_SETCLUT and RAMDAC_GETCLUT respectively
+ * (calling RAMDAC_SETCLUT and RAMDAC_GETCLUT respectively)
  */
