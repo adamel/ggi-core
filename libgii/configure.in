@@ -164,6 +164,10 @@ build_kii_input=$enableval)
 AC_ARG_ENABLE(cocoa,
 [  --enable-cocoa          build the cocoa inputlib],
 build_cocoa_input=$enableval)
+AC_ARG_ENABLE(quartz,
+[  --enable-quartz         build the quartz inputlib],
+build_cocoa_input=$enableval)
+
 
 AC_ARG_ENABLE(mutexes,
 [  --enable-mutexes=TYPE   force the kind of mutexes to use
@@ -537,10 +541,14 @@ fi
 if test "x$ac_cv_header_ApplicationServices_ApplicationServices_h" != "xno"; then
   AC_CHECK_HEADER(ApplicationServices/ApplicationServices.h,
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
-#include <ApplicationServices/ApplicationServices.h>
+	#include <ApplicationServices/ApplicationServices.h>
 ]], [[
-CGDirectDisplayID id;
-]])],[foo=bar],[]), build_cocoa_input="no")
+	CGDirectDisplayID id;
+]])],
+	[foo=bar],[]),
+	build_cocoa_input="no"
+	build_quartz_input="no"
+	)
 fi
 
 
@@ -764,6 +772,17 @@ then
 else
   AC_MSG_RESULT(no)
 fi
+
+AC_MSG_CHECKING(if we should build quartz inputlib)
+if test "x$build_quartz_input" != "xno" -a \
+	"x$ac_cv_header_ApplicationServices_ApplicationServices_h" = "xyes"
+then
+  INPUTSUBDIRS="$INPUTSUBDIRS quartz"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 
 dnl ========================================================================
 dnl Check for filterlibs
@@ -999,6 +1018,7 @@ input/pcjoy/Makefile
 input/lk201/Makefile
 input/kii/Makefile
 input/cocoa/Makefile
+input/quartz/Makefile
 filter/Makefile
 filter/mouse/Makefile
 filter/keytrans/Makefile
