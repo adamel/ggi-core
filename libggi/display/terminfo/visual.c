@@ -30,10 +30,6 @@
 	pthread_mutex_t _tivisual_ncurses_mutex = PTHREAD_MUTEX_INITIALIZER;
 #endif
 
-int _GGIbpc=0;
-int _GGInocols=0;
-ggi_color *_GGIcolormap=NULL;
-
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
 	struct TIhooks *tiinfo;

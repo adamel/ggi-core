@@ -26,12 +26,6 @@
 #include "TIvisual.h"
 #include "ggi-dl.h"
 
-#include <kgi/ioctl.h>
-
-extern int _GGIbpc;
-extern int _GGInocols;
-extern ggi_color *_GGIcolormap;
-
 #define GGI_COLOR_COMPONENT_TYPE uint16
 
 #define THREE_THIRDS (GGI_COLOR_COMPONENT_TYPE)((1<<(GGI_COLOR_PRECISION+1))-1)
