@@ -11,10 +11,13 @@ xwin_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-xev.c:	../x/xev.c
+xev.c:	../x/xev.c ../x/xev.h
 	rm -f xev.c
 	ln -s ../x/xev.c .
+	rm -f xev.h
+	ln -s ../x/xev.h .
 
+# Workaround for Darwin
 xev.lo:
 	rm -f xev.lo
 	ln -s ../x/xev.lo .
