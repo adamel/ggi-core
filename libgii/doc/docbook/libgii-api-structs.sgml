@@ -1,4 +1,87 @@
-<chapter id="gii-event">
+<sect1 id="gii-event-masks">
+<title/Event masks/
+
+<para>
+<type/gii_event_mask/ is passed to various event handling functions to
+indicate which types of events the program is interested in.  The chart
+below sums the available event masks:
+
+<segmentedlist>
+<segtitle/Event mask/
+<segtitle/Event type/
+
+<seglistitem>
+<seg><symbol/emCommand/</seg><seg><symbol/evCommand/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emInformation/</seg><seg><symbol/evInformation/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emExpose/</seg><seg><symbol/evExpose/</seg>
+</seglistitem>
+
+<seglistitem>
+<seg><symbol/emKeyPress/</seg><seg><symbol/evKeyPress/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emKeyRelease/</seg><seg><symbol/evKeyRelease/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emKeyRepeat/</seg><seg><symbol/evKeyRepeat/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emKey/</seg>
+<seg>Any of <symbol/evKeyPress/, <symbol/evKeyRelease/, <symbol/evKeyRepeat/</seg>
+</seglistitem>
+
+<seglistitem>
+<seg><symbol/emPtrRelative/</seg><seg><symbol/evPtrRelative/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emPtrAbsolute/</seg><seg><symbol/evPtrAbsolute/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emPtrButtonPress/</seg><seg><symbol/evPtrButtomPress/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emPtrButtonRelease/</seg><seg><symbol/evPtrButtomRelease/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emPtrMove/</seg>
+<seg>Any of <symbol/evPtrRelative/, <symbol/evPtrAbsolute/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emPtrButton/</seg>
+<seg>Any of <symbol/evPtrButtonPress/, <symbol/evPtrButtonRelease/</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emPointer/</seg>
+<seg>All pointer events</seg>
+</seglistitem>
+
+<seglistitem>
+<seg><symbol/emValRelative/</seg><seg>evValRelative</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emValAbsolute/</seg><seg>evValAbsolute</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emValuator/</seg>
+<seg>Any of <symbol/evValRelative/ or <symbol/evValAbsolute/</seg>
+</seglistitem>
+
+<seglistitem>
+<seg><symbol/emAll/</seg><seg>Any event type</seg>
+</seglistitem>
+<seglistitem>
+<seg><symbol/emNothing/</seg><seg>Matches no event type</seg>
+</seglistitem>
+
+</segmentedlist>
+</para>
+
+</sect1>
+<sect1 id="gii-event">
 <title/Event Structures/
 
 <para>
@@ -127,7 +210,7 @@ indicates when the event in question has been generated.
 
 </para>
 
-<sect1 id="gii-key-event">
+<sect2 id="gii-key-event">
 <title/Key events/
 
 <para>
@@ -288,7 +371,7 @@ If an application wants a stream of characters (for text input),
 read the <structfield/sym/ field. 
 </para>
 
-<sect2 id="gii-keysym">
+<sect3 id="gii-keysym">
 <title/GGI keysym system/
 
 <para>
@@ -322,13 +405,13 @@ user configuration of the keys used and not hard-code their values.
 </para>
 </important>
 
+</sect3>
 </sect2>
-</sect1>
 
 
 
 
-<sect1 id="gii-pmove-event">
+<sect2 id="gii-pmove-event">
 <title/Pointer movement events/
 
 <programlisting>
@@ -409,11 +492,11 @@ keyboard on an input/target that is normally reports absolute motion.
 </programlisting>
 </example>
 
-</sect1>
+</sect2>
 
 
 
-<sect1 id="gii-pbutton-event">
+<sect2 id="gii-pbutton-event">
 <title/Pointer button events/
 
 <programlisting>
@@ -458,11 +541,11 @@ primary button:
 <para>
 Of course, applications should avoid hardcoding mouse button values.
 </para>
-</sect1>
+</sect2>
 
 
 
-<sect1 id="gii-cmd-event">
+<sect2 id="gii-cmd-event">
 <title/Commands and information/
 
 <para>
@@ -493,7 +576,7 @@ typedef struct gii_cmd_event {
 
 
 
-<sect2 id="gii-devinfo">
+<sect3 id="gii-devinfo">
 <title/Device information</title>
 
 <para>
@@ -530,16 +613,16 @@ source.
 generate.  <structfield/num_buttons/ and <structfield/num_axes/ are the
 number of buttons and axes that the device can report on.
 </para>
+</sect3>
+
+
+
 </sect2>
 
 
 
-</sect1>
 
-
-
-
-<sect1 id="gii-valuator-event">
+<sect2 id="gii-valuator-event">
 <title/Valuators/
 
 <para>
@@ -574,12 +657,11 @@ To interpret the numbers, query valuator device info with
 The documentator has never used these events, but just read the relevant
 source and header files.  Please send any corrections.
 </comment>
-</sect1>
+</sect2>
 
 
 
-
-<sect1 id="gii-expose-event">
+<sect2 id="gii-expose-event">
 <title/Expose events/
 
 <para>
@@ -629,8 +711,8 @@ typedef struct gii_expose_event {
 
 </para>
 
-</sect1>
+</sect2>
 
-</chapter>
+</sect1>
 
 
