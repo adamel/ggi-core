@@ -148,4 +148,5 @@
 #define DR15		0x1CFC
 
 
+#define FIFOSTATUS	0x1E10
 #define STATUS		0x1E14

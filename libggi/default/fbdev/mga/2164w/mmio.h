@@ -30,9 +30,21 @@
 void ggi_m2164w_dummyfunction(void);
 
 static inline void
+mga_out8(volatile uint8 *mmioaddr, uint8 value, uint32 reg)
+{
+	*((uint8*)(mmioaddr+reg)) = value;
+}
+
+static inline void
 mga_out32(volatile uint8 *mmioaddr, uint32 value, uint32 reg)
 {
 	*((uint32*)(mmioaddr+reg)) = value;
+}
+
+static inline uint8
+mga_in8(volatile uint8 *mmioaddr, uint32 reg)
+{
+	return *((uint8*)(mmioaddr+reg));
 }
 
 static inline uint32
@@ -42,15 +54,36 @@ mga_in32(volatile uint8 *mmioaddr, uint32 reg)
 }
 
 
+/* Wait for fifo space */
+static inline void
+mga_waitfifo(volatile uint8 *mmioaddr, int space)
+{
+	uint32 count = 0;
+
+#ifdef GGI_LITTLE_ENDIAN
+	while (mga_in8(mmioaddr, FIFOSTATUS) < space) {
+#else
+	while ((mga_in32(mmioaddr, FIFOSTATUS) & 0xff) < space) {
+#endif
+		count++;
+		if (!(count%0x1000)) {
+			/* We seem to need a function call here for gcc
+			   to work... */
+			ggi_m2164w_dummyfunction();
+		}
+	}
+}
+
+
 /* Wait for idle accelerator */
 static inline void
 mga_waitidle(volatile uint8 *mmioaddr)
 {
-	int count = 0;
+	uint32 count = 0;
 
 	while (mga_in32(mmioaddr, STATUS) & 0x10000) {
 		count++;
-		if (!(count%1000)) {
+		if (!(count%0x1000)) {
 			/* We seem to need a function call here for gcc
 			   to work... */
 			ggi_m2164w_dummyfunction();
@@ -74,7 +107,7 @@ mga_setfg(volatile uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg)
 		break;
 #ifdef GGI_LITTLE_ENDIAN
 	case 24:
-		pixelfg &= 0xffffff;
+		pixelfg |= ((pixelfg << 24) & 0xff000000);
 		break;
 #endif
 	case 32:
@@ -82,21 +115,22 @@ mga_setfg(volatile uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg)
 		break;
 	}
 
-	if (mga_in32(mmioaddr, FCOL) == pixelfg) return;
-
-	mga_waitidle(mmioaddr);
+	mga_waitfifo(mmioaddr, 1);
 	mga_out32(mmioaddr, pixelfg, FCOL);
 }
 
 
 /* Set the accelerator's clipping rectangle */
 static inline void
-mga_setclip(volatile uint8 *mmioaddr, ggi_gc *gc, int virtx)
+mga_setclip(volatile uint8 *mmioaddr, ggi_gc *gc, int virtx, int yadd)
 {
+	int topy = gc->cliptl.y + yadd, boty = (gc->clipbr.y-1) + yadd;
+
+	mga_waitfifo(mmioaddr, 3);
 	mga_out32(mmioaddr, (gc->cliptl.x & 0x07FF)
 		  | (((gc->clipbr.x-1) & 0x07FF) << 16), CXBNDRY);
-	mga_out32(mmioaddr, (virtx * gc->cliptl.y)
+	mga_out32(mmioaddr, (virtx * topy)
 		  & 0x00FFFFFF, YTOP);
-	mga_out32(mmioaddr, (virtx * (gc->clipbr.y-1))
+	mga_out32(mmioaddr, (virtx * boty)
 		  & 0x00FFFFFF, YBOT);
 }

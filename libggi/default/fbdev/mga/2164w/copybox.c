@@ -32,8 +32,8 @@ int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 		       int dstx, int dsty)
 {
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
-	ggi_gc *gc = LIBGGI_GC(vis);
 	int virtx = LIBGGI_VIRTX(vis);
+	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 	sint32 ar5 = virtx;
 	uint32 sgn = 0;
 	uint32 begin, end;
@@ -41,16 +41,8 @@ int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 #define COPY_LEFT	1
 #define COPY_UP		4
 
-	GGIDPRINT_DRAW("GGI_m2164w_copybox() called\n");
-
-	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
-		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);
-		mga_setclip(mmioaddr, gc, LIBGGI_VIRTX(vis));
-		M2164W_PRIV(vis)->oldgcversion = gc->version;
-	}
-
+	if (yadd) dsty += yadd;
 	y += vis->r_frame_num*LIBGGI_VIRTY(vis);
-	dsty += vis->w_frame_num*LIBGGI_VIRTY(vis);
 
 	if (dsty > y) {
 		sgn |= COPY_UP;
@@ -69,6 +61,10 @@ int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 		end += w;
 	}
 
+	mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
+		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
+
+	mga_waitfifo(mmioaddr, 7);
 	mga_out32(mmioaddr, BLTMOD_BFCOL | BOP_COPY | SHFTZERO | OP_BITBLT
 		  | (sgn ? 0 : SGNZERO), DWGCTL);
 	if (sgn) {

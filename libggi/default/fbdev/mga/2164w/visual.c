@@ -84,7 +84,14 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	struct m2164w_priv *priv;
 	int fd = LIBGGI_FD(vis);
 	int i;
-	
+
+	if (GT_SIZE(LIBGGI_MODE(vis)->graphtype) % 8 != 0 ||
+	    GT_SIZE(LIBGGI_MODE(vis)->graphtype) > 32 ||
+	    GT_SIZE(LIBGGI_MODE(vis)->graphtype) < 8) {
+		/* Unsupported mode */
+		return GGI_DL_ERROR;
+	}
+
 	priv = malloc(sizeof(struct m2164w_priv));
 	if (priv == NULL) {
 		return GGI_DL_ERROR;
@@ -122,7 +129,28 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		buf->resource->curactype = 0;
 	}
 
-	priv->oldgcversion = LIBGGI_GC(vis)->version - 1;
+	priv->drawboxcmd
+		= BOP_COPY | SHFTZERO | SGNZERO | ARZERO | SOLID | OP_TRAP;
+	if (GT_SIZE(LIBGGI_MODE(vis)->graphtype) != 24) {
+		switch (fbdevpriv->orig_fix.accel) {	
+		case FB_ACCEL_MATROX_MGA2064W:
+		case FB_ACCEL_MATROX_MGA1064SG:
+		case FB_ACCEL_MATROX_MGA2164W:
+		case FB_ACCEL_MATROX_MGA2164W_AGP:
+			/* Use block mode */
+			priv->drawboxcmd |= ATYPE_BLK;
+			break;
+		default:
+			/* For now - assume SDRAM for other cards */
+			break;
+		}
+	}
+	priv->oldfgcol = LIBGGI_GC(vis)->fg_color - 1;
+	priv->oldtl.x = -1;
+	priv->oldtl.y = -1;
+	priv->oldbr.x = -1;
+	priv->oldbr.y = -1;
+	priv->oldyadd = -1;
 	fbdevpriv->idleaccel = m2164w_idleaccel;
 
 	M2164W_PRIV(vis) = priv;

@@ -31,19 +31,19 @@
 int GGI_m2164w_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 
-	GGIDPRINT_DRAW("GGI_m2164w_drawhline() called\n");
-
-	mga_setfg(mmioaddr, LIBGGI_MODE(vis), LIBGGI_GC(vis)->fg_color);
-	mga_setclip(mmioaddr, LIBGGI_GC(vis), LIBGGI_VIRTX(vis));
-
-	y += vis->w_frame_num*LIBGGI_VIRTY(vis);
-
+	if (yadd) y += yadd;
 	y <<= 16;
 
+	mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
+		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
+
+	mga_waitfifo(mmioaddr, 3);
+	mga_out32(mmioaddr, OP_AUTOLINE_CLOSE | SOLID | SHFTZERO | BOP_COPY |
+		  BLTMOD_BFCOL, DWGCTL);
 	mga_out32(mmioaddr, x | y, XYSTRT);
-	mga_out32(mmioaddr, (x + w-1) | y, XYEND);
-	mga_out32(mmioaddr, 0x040C4803, DWGCTL | EXECUTE);
+	mga_out32(mmioaddr, (x + w-1) | y, XYEND | EXECUTE);
 
 	vis->accelactive = 1;
 

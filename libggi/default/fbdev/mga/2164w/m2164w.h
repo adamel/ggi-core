@@ -44,11 +44,44 @@
 
 
 struct m2164w_priv {
-	int	oldgcversion;
-	uint32	mmio_len;
+	uint32		drawboxcmd;
+	ggi_pixel	oldfgcol;
+	ggi_coord	oldtl, oldbr;
+	int		oldyadd;
+	uint32		mmio_len;
 };
 
 #define M2164W_PRIV(vis) ((struct m2164w_priv*)FBDEV_PRIV(vis)->accelpriv)
+
+
+/* Update GC components if needed */
+static inline void
+mga_gcupdate(volatile uint8 *mmioaddr, struct m2164w_priv *priv,
+	     ggi_mode *mode, ggi_gc *gc, int virtx, int yadd)
+{
+	int newfg = (gc->fg_color != priv->oldfgcol);
+	int newclip = (yadd != priv->oldyadd) ||
+		(gc->cliptl.x != priv->oldtl.x) ||
+		(gc->clipbr.x != priv->oldbr.x) ||
+		(gc->cliptl.y != priv->oldtl.y) ||
+		(gc->clipbr.y != priv->oldbr.y);
+
+	if (! (newfg || newclip)) return;
+
+	if (newfg) {
+		mga_setfg(mmioaddr, mode, gc->fg_color);
+		priv->oldfgcol = gc->fg_color;
+	}
+	if (newclip) {
+		mga_setclip(mmioaddr, gc, virtx, yadd);
+		priv->oldyadd = yadd;
+		priv->oldtl.x = gc->cliptl.x;
+		priv->oldbr.x = gc->clipbr.x;
+		priv->oldtl.y = gc->cliptl.y;
+		priv->oldbr.y = gc->clipbr.y;
+	}
+}
+	
 
 ggifunc_drawhline	GGI_m2164w_drawhline;
 ggifunc_drawvline	GGI_m2164w_drawvline;

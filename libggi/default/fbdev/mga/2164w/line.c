@@ -31,22 +31,21 @@
 int GGI_m2164w_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 {
 	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
-	ggi_gc *gc = LIBGGI_GC(vis);
+	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 
-	GGIDPRINT_DRAW("GGI_m2164w_drawline() called\n");
-
-	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
-		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);
-		mga_setclip(mmioaddr, gc, LIBGGI_VIRTX(vis));
-		M2164W_PRIV(vis)->oldgcversion = gc->version;
+	if (yadd) {
+		y += yadd;
+		y2 += yadd;
 	}
 
-	y += vis->w_frame_num*LIBGGI_VIRTY(vis);
-	y2 += vis->w_frame_num*LIBGGI_VIRTY(vis);
+	mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
+		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
 
+	mga_waitfifo(mmioaddr, 3);
+	mga_out32(mmioaddr, OP_AUTOLINE_CLOSE | SOLID | SHFTZERO | BOP_COPY |
+		  BLTMOD_BFCOL, DWGCTL);
 	mga_out32(mmioaddr, x | (y << 16), XYSTRT);
-	mga_out32(mmioaddr, x2 | (y2 << 16), XYEND);
-	mga_out32(mmioaddr, 0x040C4803, DWGCTL | EXECUTE);
+	mga_out32(mmioaddr, x2 | (y2 << 16), XYEND | EXECUTE);
 
 	vis->accelactive = 1;
 
