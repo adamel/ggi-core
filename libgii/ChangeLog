@@ -1,3 +1,8 @@
+1999-02-28 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/demos/filter.c:
+	Fixed warning on 64-bit systems.
+
 1999-02-25 Marcus Sundberg [marcus@ggi-project.org]
 
 	* Makefile.am:
