@@ -3644,7 +3644,7 @@ if test "x$use_debug" = "xyes"; then
 EOF
 
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes -Werror"
+    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
   fi
 fi
 
