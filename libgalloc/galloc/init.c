@@ -234,8 +234,17 @@ int ggiGADetach(ggi_visual_t vis)
 	int rc;
 	GALLOCDPRINT_CORE("ggiGADetach(%p) called\n", vis);
 
-	rc = ggiExtensionDetach(vis, _gallocID);
-	if (rc != 0) return rc;
+	/* FIXME: Ask libggi, how often libgalloc is attached to it.
+	 *	  If it is more than one time attached, then do
+	 *	  ggiExtensionDetach() here and exit. If not, then
+	 *	  do that _after_ freeing the stuff below.
+	 */
+
+	if (LIBGGI_EXTAC(vis, _gallocID) > 1) {
+		rc = ggiExtensionDetach(vis, _gallocID);
+		LIB_ASSERT(rc != 0);
+		return rc;
+	}	/* if */
 
 
 	/* Free the currently active request structure
@@ -257,6 +266,9 @@ int ggiGADetach(ggi_visual_t vis)
 	if (LIBGGI_GALLOCEXT(vis) != NULL) {
 		free (LIBGGI_GALLOCEXT(vis));
 	}	/* if */
+
+	rc = ggiExtensionDetach(vis, _gallocID);
+	LIB_ASSERT(rc == 0);
 
 	return rc;
 }	/* ggiGADetach */
