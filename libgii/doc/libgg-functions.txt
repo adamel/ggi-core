@@ -759,7 +759,7 @@ for them to run during abnormal termination.
 Portable code module loading facilities
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggGetScope ggFromScope ggDelScope
+.. manpage:: 3 ggGetScope ggFromScope ggDelScope ggNewScope
 
 
 Synopsis
@@ -774,10 +774,16 @@ Synopsis
    void ggDelScope(gg_scope scope);
    
    void *ggFromScope(gg_scope, const char *symbol);
+   
+   typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
+   typedef  void (*ggfunc_scope_del)(void * handle);
+   
+   gg_scope ggNewScope(const char * location, void * handle,
+		       ggfunc_scope_get get, ggfunc_scope_del del)
+
 
 Description
 -----------
-
 
 LibGG abstracts dynamic code loading (and emulates dynamic code loading
 for statically linked embedded binaries) through a simple API which
@@ -821,13 +827,27 @@ symbol represents, the application must take the responsibility for
 assigning the item a correct C type.
 
 
+`ggNewScope` allows to register a custom scope to libgg. The primary
+purpose is to allow libraries to provide builtin modules that are
+accessible through the same interface as dynamic ones. :p:`location`
+is the string at which the scope can be retreived. :p:`handle` is a
+opaque pointer provided by the caller that will be passed to the
+callbacks. :p:`get` is a function that take an opaque handle, a symbol
+name, and that must return the requested symbol address, or NULL if
+not found. :p:`del` is a function that will take the provided handler,
+and that must cleanup everything before the scope is removed from the
+scope registry. This schemes allows to implement all kind of scopes in
+a very flexible way. Note that ggNewScope will take a reference on the
+scope.
+
+
 Return value
 ------------
 
 On success, `ggGetScope` returns an opaque pointer to a handle
 representing a newly loaded symbol collection (which must be retained
 in order to use or free the collection.)  These pointers are not
-guaranteed to be unique.  On failure, `ggDelScope` returns NULL.
+guaranteed to be unique.  On failure, `ggGetScope` returns NULL.
 
 `ggFromScope` returns the address of the item that the named symbol
 represents, if it has been loaded into the caller's address space.
@@ -836,6 +856,8 @@ really depends on the scope itself and the caller must know what is
 behind it. So a NULL value does not necessarily means failure. It
 could be a valid value for a specific scope.
 
+`ggNewScope` returns an opaque pointer to a handle representing the
+custom scope.  On failure, `ggNewScope` returns NULL.
 
 
 Option parsing

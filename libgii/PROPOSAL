@@ -74,11 +74,14 @@ namespace with seizable things in it. So we call them "scopes", and we
 use them for very much anything where that semantics makes
 sense. Another thing that comes to mind: retreiving configuration keys
 from registers. This could be a solution for point (III.1) of the 'GGI
-DL System Rewrite rational and TODO List'.
+DL System Rewrite rational and TODO List'. I also noted that a function
+named ggSystemOptions was documented but not implemented. The scope
+interface could be used for this.
 
 The term bundle could still be used, but that clashes with MacOS-X
 bundles. Other suitable names: range, namespace, dict.
 
+The relevant manpages have been added.
 
 III. Reactor
 ============
@@ -96,6 +99,28 @@ his own. libgg reactors should provide two things:
 
 Work on the reactor can be found in CVS in sandbox/soyt/ggev
 
+This leads to another idea I'd like to experiment for libgii, in order
+to let input modules specify when they may be polled.  The problem is
+to avoid depending on the fd_set which is too much bound to select(2).
+
+At init time, (or later, on response to other events) the gii inputs
+would register different 'nerves' to the gii_input to tell gii when it
+may be able to generate an event. Different kind of nerves could exist
+to encompass the major lowlevel event system found in various OSes.
+
+The could api could look like this:
+
+gii_nerve_t giiNerveFD(gii_input_t inp, int fd);
+gii_nerve_t giiNervePoll(gii_input_t inp, int milliseconds);
+gii_nerve_t giiNerveHandle(gii_input_t inp, HANDLE handle);
+gii_nerve_t giiNerveSignal(gii_input_t inp, int signum);
+void        giiCutNerve(gii_input_t inp, gii_nerve_t nerve);
+
+
+So libgii internal would be free to use different implementation where
+it make sense. It also draw a clear line between 
+
+
 
 IV. Realms (further down the road to total abstraction)
 =======================================================
@@ -112,26 +137,26 @@ implementations. For libgg, it is an substanceless object, until it is
 'reified' by an API implementation.
 
 An API would correspond to what we call now libraries or extensions.
-They are registered to a realm dynamically. At startup, a realm
-has no API, so it cannot do anything useful except registering an API,
-thus giving potential behaviour to the stems it produces.
+They are registered to a realm dynamically. At startup, a realm has no
+API, so it cannot do anything useful except registering an API, thus
+giving potential behaviour to the stems it produces.
 
-With this scheme, the GGI libraries could be organized as
-follow: everything is structure around the stem concept.  libggi
-becomes an API (just like any other extension) that is registered to
-the realm so that stems can *become* visuals.  Now the funky stuff:
-libgii is just another API: So the same stem *can* become an input
-source if the libgii api is registered on the same realm. So the stem
-can now be used both as a visual and as an input source, without
-libggi depending on libgii.  Some API would require others to be
-available on the realm. For example
-libggibuf would require libggi. But in essence, they are both APIs,
-enriching a stem with a behaviour. For GGI application, stems can be
-seen as contexts on which API are made available.
+With this scheme, the GGI libraries could be organized as follow:
+everything is structured around the stem concept.  libggi becomes an
+API (just like any other extension) that is registered to the realm so
+that stems can *become* visuals.  Now the funky stuff: libgii is just
+another API: So the same stem *can* become an input source if the
+libgii api is registered on the same realm. So the stem can now be
+used both as a visual and as an input source, without libggi depending
+on libgii (they could still cooperate somehow).  Some API would
+require others to be available on the realm. For example libggibuf
+would require libggi. But in essence, they are both APIs, enriching a
+stem with a behaviour. For GGI application, stems can be seen as
+contexts on which API are made available.
 
 The idea arose when nsouch suggested that the drawing API of ggi
-becomes an extension, and the the root of GGI should focus on mode
-setting.
+becomes an extension, and that the root of GGI should focus on mode
+setting, thus sliding to the galloc side.
 
 Adding an API to the realm is not enough. When the API is attached to
 a stem, it will not become usable until an implementation for the API
@@ -140,8 +165,8 @@ provided by 'modules'. This part needs to be further specified.
 
 As a side note, specific implementations could choose to "hardcode" an
 API to a realm.  The difference is that the API private data would be
-part of the stem structure itself, instead of being allocated in the
-API data array.  This is more or less the case with how libggi is
+part of the stem structure itself, instead of being allocated in a API
+private data array.  This is more or less the case with how libggi is
 implemented right now.
 
 
@@ -173,3 +198,12 @@ candidate locations for a given target name.
 
 It fulfills some of the items described by skids, but this might be
 refactored to better fit the realm/api/stem model.
+
+Note that the version part has been dropped, because it was not used.
+
+The alias part as been implemented but they cannot be expanded yet.
+Also, the way to define them as been changed to::
+
+  alias		<name>		<value>
+
+rather than using the '*' .root hack.
