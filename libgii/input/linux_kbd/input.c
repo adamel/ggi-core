@@ -48,6 +48,7 @@
 typedef struct keyboard_hook
 {
 	int fd;
+	int eof;
 
 	int old_mode;
 	struct termios old_termios;
@@ -123,6 +124,7 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	}
 
 	kk->fd = fd;
+	kk->eof = 0;
 	inp->priv = kk;
 
 	DPRINT("Linux_kbd: init OK.\n");
@@ -130,39 +132,15 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	return 0;
 }
 
-static void GII_keyboard_exit(gii_input *inp)
-{
-	KeyboardHook *kk = KEYBOARD_HOOK(inp);
-
-	if (ioctl(kk->fd, KDSKBMODE, kk->old_mode) < 0) {
-		perror("Linux_kbd: couldn't set mode");
-	}
-
-	if (tcsetattr(kk->fd, TCSANOW, &kk->old_termios) < 0) {
-		perror("Linux_kbd: tcsetattr failed");
-	}
-
-	close(kk->fd);
-	kk->fd = -1;
-
-	free(kk);
-	inp->priv = NULL;
-
-	DPRINT("Linux_kbd: exit OK.\n");
-}
 
 static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 {
 	KeyboardHook *kk = KEYBOARD_HOOK(inp);
-
 	gii_event ev;
-
 	struct kbentry entry;
-
 	unsigned char buf[32];
-
 	int code, shift;
-
+	int read_len;
 
 	/* calculate kernel-like shift value */
 
@@ -176,7 +154,14 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 
 	/* first get the keycode */
 
-	if (read(kk->fd, buf, 1) < 1) {
+	read_len = read(kk->fd, buf, 1);
+	if (read_len == 0) {
+		/* End-of-file occured */
+		kk->eof = 1;
+		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n", kk->fd);
+		return 0;
+	} else if (read_len < 0) {
+		/* Error, we try again next time */
 		perror("Linux_kbd: Error reading keyboard");
 		return 0;
 	}
@@ -289,32 +274,34 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	return (1 << ev.any.type);
 }
 
+
 static gii_event_mask GII_keyboard_poll(gii_input *inp)
 {
 	KeyboardHook *kk = KEYBOARD_HOOK(inp);
-	
 	gii_event_mask result = 0;
-
+		
+	if (kk->eof) {
+		/* End-of-file, don't do any polling */
+		return 0;
+	}
 
 	DPRINT_MISC("linux_kbd: poll(%p)\n", inp);
 	
 	for (;;) {
-
 		fd_set readset;
-
 		struct timeval t = {0,0};
 		int rc;
 
 		FD_ZERO(&readset);
 		FD_SET(kk->fd, &readset);
 
-		/* FIXME !!! doesn't handle -EINTR */
 		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
 
-		if (rc <= 0)
-			break;
+		if (rc <= 0) break;
 
 		result |= GII_keyboard_handle_data(inp);
+		
+		if (kk->eof) break;
 	}
 
 	return result;
@@ -361,9 +348,23 @@ static int GII_linux_kbd_close(gii_input *inp)
 {
 	DPRINT_MISC("Linux_kbd cleanup\n");
 
-	if (KEYBOARD_HOOK(inp)) {
-		GII_keyboard_exit(inp);
+	KeyboardHook *kk = KEYBOARD_HOOK(inp);
+
+	if (ioctl(kk->fd, KDSKBMODE, kk->old_mode) < 0) {
+		perror("Linux_kbd: couldn't set mode");
 	}
+
+	if (tcsetattr(kk->fd, TCSANOW, &kk->old_termios) < 0) {
+		perror("Linux_kbd: tcsetattr failed");
+	}
+
+	close(kk->fd);
+	kk->fd = -1;
+
+	free(kk);
+	inp->priv = NULL;
+
+	DPRINT("Linux_kbd: exit OK.\n");
 
 	return 0;
 }
@@ -371,11 +372,11 @@ static int GII_linux_kbd_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *filename = "/dev/tty";
-
 	gii_event ev;
 
 	
-	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
+		    args, argptr);
 
 	/* Initialize */
 
