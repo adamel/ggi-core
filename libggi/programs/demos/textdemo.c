@@ -24,6 +24,10 @@
 # include <unistd.h>
 #endif
 
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+# define sleep(s) Sleep((s)*1000)
+#endif
+
 ggi_visual_t vis;
 
 int main(int argc, char *argv[])

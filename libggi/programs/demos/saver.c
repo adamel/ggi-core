@@ -27,6 +27,10 @@
 # include <unistd.h>
 #endif
 
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+# define sleep(s) Sleep((s)*1000)
+#endif
+
 /* The time in minutes till activation
  */
 int timeout = 0;
