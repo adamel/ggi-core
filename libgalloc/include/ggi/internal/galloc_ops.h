@@ -75,6 +75,11 @@ int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
  */
 int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
 
+/* Inserts a "handle" "afterthis" handle.
+ */
+int ggiGAInsert(ggiGA_resource_handle handle, ggiGA_resource_handle afterthis);
+
+
 
 /* Remove the resource of a resource-list.
  * The head of the list is position 0.
@@ -94,6 +99,12 @@ int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis);
 /* Link "tothis" to the end of "this" (sugar) */
 #define ggiGAPrependResourceList(this, tothis)      \
                 ggiGAAppendList(tothis, this);
+
+/* Inserts the "list" "afterthis" handle.
+ */
+int ggiGAInsertList(ggiGA_resource_list list,
+		    ggiGA_resource_handle afterthis);
+
 
 /* Find the last successful GA_RT_FRAME resource before "handle" in "reslist",
    or if "handle" is NULL the last in the entire list.  By "last successful"

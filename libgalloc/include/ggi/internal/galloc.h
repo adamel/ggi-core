@@ -90,11 +90,11 @@ struct ggiGA_resource {
 	/* The visual this resource contains to */
 	ggi_visual_t vis;        
 
-	enum GA_resource_type res_type;		/* See ggiGAGetType */
-	enum GA_resource_state res_state;	/* See ggiGAGetState */
+	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */
+	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */
 
 	/* Will accept types of storage */
-	enum GA_storage_type storage_ok;
+	enum ggiGA_storage_type storage_ok;
 
 	/* usage-counter: 0 indicates, that the resource is
 	 * not or have to be allocated. counter > 1 means,
@@ -103,7 +103,7 @@ struct ggiGA_resource {
 	int res_count;
 
 	/* the properties of this resource */
-	struct GA_ResourceProperties *props;
+	struct ggiGA_ResourceProperties *props;
 
 	void *priv;
 	size_t priv_size;
@@ -156,10 +156,10 @@ typedef struct gallocpriv {
 
 struct GA_shareable_types {
 	/* the type can shared with... */
-	enum GA_resource_type type1;
+	enum ggiGA_resource_type type1;
 
 	/* ... this type */
-	enum GA_resource_type type2;
+	enum ggiGA_resource_type type2;
 };
 
 

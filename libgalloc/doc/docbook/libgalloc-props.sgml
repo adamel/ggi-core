@@ -322,38 +322,38 @@ flag indicates the ability to gamma correct or adjust between colorspaces
 <sect2 id="carb-members">
 <title>Organization of the carb resource</title>
 <para>
-The carb properties members named must and can contain each a ggiGA_rop named
-rop, a ggiGA_adjuster named adj, and a GA_storage_type named tostorage.  The
-former are described above; the latter refer to the type of storage of the
-destination resource, which the carb and the motor that owns it has been 
-created to send the data to.  This does *not* mean that normal storage_need 
-and storage_ok properties members in the carb resource refer to the storage 
-type of the source data (the source data is a tank resource and has it's 
-own storage_ok, storage_need members).  Naturally, the values in the structure
-named must are required for the request to succeed, and the ones in the
-structure named can are just wishlist requests.  If the carb resource is
-not flagged GA_STATE_NOCHANGE, or is being returned by ggiGASet, then the 
-values returned in the structure named must are always active, and cannot
-be disabled, while the ones returned in the structure named can may be
-turned on or off through some mechanism provided by a higher level extension
-target.
+The carb properties members named must and can contain each a ggiGA_rop
+named rop, a ggiGA_adjuster named adj, and a ggiGA_storage_type named
+tostorage.  The former are described above; the latter refer to the type
+of storage of the destination resource, which the carb and the motor that
+owns it has been created to send the data to.  This does *not* mean that
+normal storage_need and storage_ok properties members in the carb resource
+refer to the storage type of the source data (the source data is a tank
+resource and has it's own storage_ok, storage_need members).  Naturally,
+the values in the structure named must are required for the request to
+succeed, and the ones in the structure named can are just wishlist
+requests.  If the carb resource is not flagged GA_STATE_NOCHANGE, or is
+being returned by ggiGASet, then the values returned in the structure
+named must are always active, and cannot be disabled, while the ones
+returned in the structure named can may be turned on or off through some
+mechanism provided by a higher level extension target.
 </para>
 <para>
 The totype carb properties member designates what types of resources are
 valid candidates to receive the data from this carb (via its motor).  
-This can be a specific type/subtype, or can be a whole resource type family 
-by using one of the GA_RT_*_DONTCARE values.  Usually, this
-value is a tank.  The togt carb properties member is similar, it defines
-the valid graphics scheme/depth which are eligible to receive data from
-this carb (via its motor), and can contain the various auto/dontcare 
-values accepted by ggiSetMode.
+This can be a specific type/subtype, or can be a whole resource type
+family by using one of the GA_RT_*_DONTCARE values.  Usually, this value
+is a tank.  The togt carb properties member is similar, it defines the
+valid graphics scheme/depth which are eligible to receive data from this
+carb (via its motor), and can contain the various auto/dontcare values
+accepted by ggiSetMode.
 </para>
 <para>
 Several pointers (block1, block2, block3) are available and are used to
 offer hints which allow extension targets to find resources which are used
-to control the carb.  For GA_RT_BOB resources, these are used to hand
-back addresses of "batchop blocks".  Another possible use is as a handoff
-for the addresses of internal CLUT/ILUT/TLUT tables stored in VRAM.
+to control the carb.  For GA_RT_BOB resources, these are used to hand back
+addresses of "batchop blocks".  Another possible use is as a handoff for
+the addresses of internal CLUT/ILUT/TLUT tables stored in VRAM.
 </para>
 </sect2>
 </sect1>

@@ -515,13 +515,13 @@ same tag group as the carb.
 <funcsynopsis>
 <funcsynopsisInfo>#include &lt;ggi/galloc.h&gt;</funcsynopsisInfo>
 <funcprototype>
-<funcdef>enum GA_resource_type <function/ggiGAGetType/</funcdef>
+<funcdef>enum ggiGA_resource_type <function/ggiGAGetType/</funcdef>
 <paramdef>ggiGA_resource_handle <parameter/res/</paramdef>
 </funcprototype>
 <funcprototype>
-<funcdef>enum GA_resource_type <function/ggiGASetType/</funcdef>
+<funcdef>enum ggiGA_resource_type <function/ggiGASetType/</funcdef>
 <paramdef>ggiGA_resource_handle <parameter/res/,
-enum GA_resource_type <parameter/state/</paramdef>
+enum ggiGA_resource_type <parameter/state/</paramdef>
 </funcprototype>
 </funcsynopsis>
 </refsynopsisdiv>
@@ -587,13 +587,13 @@ switch(ggiGAGetType(resource)) {
 <funcsynopsis>
 <funcsynopsisInfo>#include &lt;ggi/galloc.h&gt;</funcsynopsisInfo>
 <funcprototype>
-<funcdef>enum GA_resource_state <function/ggiGAGetState/</funcdef>
+<funcdef>enum ggiGA_resource_state <function/ggiGAGetState/</funcdef>
 <paramdef>ggiGA_resource_handle <parameter/res/</paramdef>
 </funcprototype>
 <funcprototype>
-<funcdef>enum GA_resource_state <function/ggiGASetState/</funcdef>
+<funcdef>enum ggiGA_resource_state <function/ggiGASetState/</funcdef>
 <paramdef>ggiGA_resource_handle <parameter/res/,
-enum GA_resource_state <parameter/state/</paramdef>
+enum ggiGA_resource_state <parameter/state/</paramdef>
 </funcprototype>
 </funcsynopsis>
 </refsynopsisdiv>

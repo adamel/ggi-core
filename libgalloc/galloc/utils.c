@@ -39,7 +39,7 @@
 int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2)
 {
   	void *priv_h1, *priv_h2;
-  	struct GA_ResourceProperties *props_h1, *props_h2;
+  	struct ggiGA_ResourceProperties *props_h1, *props_h2;
 	int rc;
 
 	if (handle1 == NULL) return GGI_EARGINVAL;
@@ -53,7 +53,7 @@ int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2)
 	if ((props_h1 == NULL) && (props_h2 != NULL)) goto fail;
 	if ((props_h2 == NULL) && (props_h1 != NULL)) goto fail;
 	if (!((props_h1 == NULL) && (props_h2 == NULL)) && 
-	    memcmp(props_h1, props_h2, sizeof(struct GA_ResourceProperties)))
+	    memcmp(props_h1, props_h2, sizeof(struct ggiGA_ResourceProperties)))
 		goto fail;
 
 	if (handle1->priv_size != handle2->priv_size) goto fail;
@@ -200,6 +200,23 @@ int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
 exit:
 	return GALLOC_OK;
 }	/* ggiGAAppend */
+
+
+int ggiGAInsert(ggiGA_resource_handle handle,
+		ggiGA_resource_handle afterthis)
+{
+	ggiGA_resource_handle tmp = NULL;
+
+	if (afterthis == NULL) return GGI_EARGINVAL;
+
+	LIB_ASSERT(handle != NULL);
+
+	ggiGACopy(handle, &tmp);
+	tmp->next = afterthis->next;
+	afterthis->next = tmp;
+
+	return GALLOC_OK;
+}	/* ggiGAInsert */
 
 
 int ggiGAEmptyList(ggiGA_resource_list *list)
@@ -411,6 +428,29 @@ int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis)
  exit:
 	return GALLOC_OK;
 }	/* ggiGAAppendList */
+
+
+int ggiGAInsertList(ggiGA_resource_list list,
+		ggiGA_resource_handle afterthis)
+{
+	ggiGA_resource_handle current = NULL;
+	ggiGA_resource_handle tmp = NULL;
+
+	if (afterthis == NULL) return GGI_EARGINVAL;
+
+	LIB_ASSERT(list != NULL);
+
+	current = list;
+	tmp = afterthis;
+	while(current != NULL) {
+		ggiGAInsert(current, tmp);
+		current = current->next;
+		tmp = tmp->next;
+	}	/* while */
+
+	return GALLOC_OK;
+}	/* ggiGAInsertList */
+
 
 
 
@@ -656,7 +696,7 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 	current = list;
 	while (current != NULL) {
-		struct GA_ResourceProperties *props = NULL;
+		struct ggiGA_ResourceProperties *props = NULL;
 
 		if (!ggiGAIsShared(current)) {
 			goto cont;
@@ -672,11 +712,11 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 		}	/* if */
 
 		/* unshare properties */
-		props = calloc(1, sizeof(struct GA_ResourceProperties));
+		props = calloc(1, sizeof(struct ggiGA_ResourceProperties));
 		if (!props) return GALLOC_EFAILED;
 
 		memcpy(props, current->props,
-			sizeof(struct GA_ResourceProperties));
+			sizeof(struct ggiGA_ResourceProperties));
 		handle->props = props;
 
 		/* This is necessary for the case of "copy-to-write"

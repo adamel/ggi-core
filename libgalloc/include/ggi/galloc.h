@@ -123,8 +123,8 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list);
 
 /* See manual page ggiGAAdd(3GGI) */
 int ggiGAAdd(ggiGA_resource_list *reqlist,
-	     struct GA_ResourceProperties *props, 
-	     enum GA_resource_type t, ggiGA_resource_handle *handle);
+	     struct ggiGA_ResourceProperties *props, 
+	     enum ggiGA_resource_type t, ggiGA_resource_handle *handle);
 
 int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
 		 ggi_mode *mode, ggi_directbuffer *db,
@@ -134,9 +134,9 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 
 
 /* See manual page ggiGAGetProperties(3GGI) */
-int ggiGAClearProperties(struct GA_ResourceProperties *prop);
+int ggiGAClearProperties(struct ggiGA_ResourceProperties *prop);
 
-struct GA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle);
+struct ggiGA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle);
 
 ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
 
@@ -199,7 +199,7 @@ int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle);
    created from "properties", without adding it to a request list.
    The properties structure content is copied, so it may be reused
    or freed without affecting the newly created resource.  */
-ggiGA_resource_handle ggiGAResourceFromProps(struct GA_ResourceProperties *p);
+ggiGA_resource_handle ggiGAResourceFromProps(struct ggiGA_ResourceProperties *p);
 
 
 /* Get the private structure, if any, out of a resource.  What is returned
@@ -226,14 +226,14 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size);
 #endif
 
 /* See manual page ggiGAGetType(3GGI) */
-enum GA_resource_type ggiGAGetType (ggiGA_resource_handle handle);
-enum GA_resource_type ggiGASetType (ggiGA_resource_handle handle, 
-				    enum GA_resource_type rt);
+enum ggiGA_resource_type ggiGAGetType (ggiGA_resource_handle handle);
+enum ggiGA_resource_type ggiGASetType (ggiGA_resource_handle handle, 
+				    enum ggiGA_resource_type rt);
 
 /* See manual page ggiGAGetState(3GGI) */
-enum GA_resource_state ggiGAGetState (ggiGA_resource_handle handle);
-enum GA_resource_state ggiGASetState (ggiGA_resource_handle handle,
-				      enum GA_resource_state rs);
+enum ggiGA_resource_state ggiGAGetState (ggiGA_resource_handle handle);
+enum ggiGA_resource_state ggiGASetState (ggiGA_resource_handle handle,
+				      enum ggiGA_resource_state rs);
 
 enum GA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
 

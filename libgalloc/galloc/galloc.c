@@ -32,8 +32,8 @@
 /* "external" API */
 
 int ggiGAAdd(ggiGA_resource_list *reqlist, 
-	     struct GA_ResourceProperties *props, 
-	     enum GA_resource_type rt, ggiGA_resource_handle *handle)
+	     struct ggiGA_ResourceProperties *props, 
+	     enum ggiGA_resource_type rt, ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle result;
@@ -172,7 +172,7 @@ int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 }	/* ggiGAAddSimpleMode */
 
 
-int ggiGAClearProperties(struct GA_ResourceProperties *prop)
+int ggiGAClearProperties(struct ggiGA_ResourceProperties *prop)
 {
 	if (prop == NULL) return GGI_EARGINVAL;
 
@@ -185,7 +185,7 @@ int ggiGAClearProperties(struct GA_ResourceProperties *prop)
 }	/* ggiGAClearProperties */
 
 
-struct GA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle)
+struct ggiGA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle)
 {
 	if (handle == NULL) {
 		return NULL;
@@ -471,7 +471,7 @@ cont:
 /* "gray area" API */
 
 
-ggiGA_resource_handle ggiGAResourceFromProps(struct GA_ResourceProperties *props) 
+ggiGA_resource_handle ggiGAResourceFromProps(struct ggiGA_ResourceProperties *props) 
 {
 	ggiGA_resource_handle handle;
 
@@ -480,9 +480,9 @@ ggiGA_resource_handle ggiGAResourceFromProps(struct GA_ResourceProperties *props
 	handle = calloc(1, sizeof(handle[0]));
 	if (handle == NULL) goto err0;
 
-	handle->props = calloc(1, sizeof(struct GA_ResourceProperties));
+	handle->props = calloc(1, sizeof(struct ggiGA_ResourceProperties));
 	if (handle->props == NULL) goto err1;
-	memcpy(handle->props, props, sizeof(struct GA_ResourceProperties));
+	memcpy(handle->props, props, sizeof(struct ggiGA_ResourceProperties));
 
 	handle->priv = handle->next = NULL;
 	return(handle);
@@ -542,16 +542,16 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 #endif
 
 
-enum GA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
+enum ggiGA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
 {
 	return (handle->res_type);
 }	/* ggiGAGetType */
 
 
-enum GA_resource_type ggiGASetType(ggiGA_resource_handle handle, 
-				   enum GA_resource_type rt)
+enum ggiGA_resource_type ggiGASetType(ggiGA_resource_handle handle, 
+				   enum ggiGA_resource_type rt)
 {
-	enum GA_resource_type tmp;
+	enum ggiGA_resource_type tmp;
 
 	tmp = handle->res_type;
 	handle->res_type = rt;
@@ -559,16 +559,16 @@ enum GA_resource_type ggiGASetType(ggiGA_resource_handle handle,
 }	/* ggiGASetType */
 
 
-enum GA_resource_state ggiGAGetState(ggiGA_resource_handle handle) 
+enum ggiGA_resource_state ggiGAGetState(ggiGA_resource_handle handle) 
 {
 	return (handle->res_state);
 }	/* ggiGAGetState */
 
 
-enum GA_resource_state ggiGASetState(ggiGA_resource_handle handle, 
-				enum GA_resource_state rs)
+enum ggiGA_resource_state ggiGASetState(ggiGA_resource_handle handle, 
+				enum ggiGA_resource_state rs)
 {
-	enum GA_resource_state tmp;
+	enum ggiGA_resource_state tmp;
 
 	tmp = handle->res_state;
 	handle->res_state = rs;
@@ -576,7 +576,7 @@ enum GA_resource_state ggiGASetState(ggiGA_resource_handle handle,
 }	/* ggiGASetState */
 
 
-enum GA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
+enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
 {
 	return handle->storage_ok;
 }	/* ggiGAGetStorage */

@@ -31,7 +31,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 	char *ptr;
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_handle handle = NULL;
-	struct GA_ResourceProperties p;
+	struct ggiGA_ResourceProperties p;
 	int rc;
 
 	reqlist = NULL;

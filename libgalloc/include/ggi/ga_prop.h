@@ -35,7 +35,7 @@ __BEGIN_DECLS
 
 
 
-enum GA_resource_type {
+enum ggiGA_resource_type {
 
 	/* defined by extension */
 	GA_RT_SUBTYPE_MASK =	0x0000ffff,
@@ -276,7 +276,7 @@ extern char ***ggiGArtsubstrings;
 #define GA_RTSTRING(r) ggiGArtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]
 #define GA_RTSUBSTRING(r) ggiGArtsubstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT][r & GA_RT_SUBTYPE_MASK]
 
-enum GA_storage_type {
+enum ggiGA_storage_type {
 
 	/* Bits that are used to talk to Galloc */
 	GA_STORAGE_NEED_MASK =		0x0000003F,
@@ -330,7 +330,7 @@ enum GA_storage_type {
 #define ggiGA_TAG(r)		(r->res_state & GA_STATE_TAG_MASK)
 
 /* Behavior control information between Galloc/higher level. */
-enum GA_resource_state {
+enum ggiGA_resource_state {
 
 	/* Bits that are used to talk to Galloc */
 	GA_STATE_REQUEST_MASK =		0x00001300,
@@ -595,9 +595,10 @@ struct ggiGA_carb_props {
 	} left, middle, right;
 };
 
-struct GA_ResourceProperties {
+struct ggiGA_ResourceProperties {
 
-	enum GA_storage_type storage_need; /* Must support types of storage */
+	/* Must support types of storage */
+	enum ggiGA_storage_type storage_need;
 
 	/* Common attributes */
 	uint16 qty;

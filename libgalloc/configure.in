@@ -193,7 +193,7 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build terminfo    target)
+AC_MSG_CHECKING(if we should build terminfo target)
 if test "x$build_terminfo_target" = "xno"; then
   AC_MSG_RESULT(no)
 else

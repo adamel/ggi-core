@@ -440,15 +440,15 @@ All four functions return zero for success, and an error code on failure.
 <funcprototype>
 <funcdef>int <function/ggiGAAdd/</funcdef>
 <paramdef>ggiGA_resource_list *<parameter/list/,
-struct GA_ResourceProperties *<parameter/props/,
-enum GA_resource_type <parameter/t/,
+struct ggiGA_ResourceProperties *<parameter/props/,
+enum ggiGA_resource_type <parameter/t/,
 ggiGA_resource_handle *<parameter/handle/</paramdef>
 </funcprototype>
 <funcprototype>
 <funcdef>int<function/ggiGAAddMode/</funcdef>
 <paramdef>ggi_visual_t<parameter/vis/,
 ggiGA_resource_list *<parameter/list/,
-struct GA_ResourceProperties *<parameter/props/,
+struct ggiGA_ResourceProperties *<parameter/props/,
 ggi_mode *<parameter/mode/,
 ggi_directbuffer *<parameter/db/,
 ggiGA_resource_handle *<parameter/handle/</paramdef>
@@ -991,7 +991,7 @@ the supplied parameters are invalid.
 <funcsynopsis>
 <funcsynopsisInfo>#include &lt;ggi/galloc.h&gt;</funcsynopsisInfo>
 <funcprototype>
-<funcdef>struct GA_ResourceProperties *<function/ggiGAGetProperties/</funcdef>
+<funcdef>struct ggiGA_ResourceProperties *<function/ggiGAGetProperties/</funcdef>
 <paramdef>ggiGA_resource_handle <parameter/handle/</paramdef>
 </funcprototype>
 <funcprototype>
@@ -1004,7 +1004,7 @@ the supplied parameters are invalid.
 </funcprototype>
 <funcprototype>
 <funcdef>int <function/ggiGAClearProperties/</funcdef>
-<paramdef>struct GA_ResourceProperties *<parameter/props/</paramdef>
+<paramdef>struct ggiGA_ResourceProperties *<parameter/props/</paramdef>
 </funcprototype>
 </funcsynopsis>
 </refsynopsisdiv>
