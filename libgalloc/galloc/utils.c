@@ -398,6 +398,11 @@ int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	rc = ggiGAFind(list, handle[0]);
 	if (rc != GALLOC_OK) return rc;
 
+	/* First free properties from non-compound
+	 * resources. Note, that this can't be done
+	 * in one loop, because the properties
+	 * are shared.
+	 */
 	current = handle[0];
 	while (current != NULL) {
 		if (ggiGAPropsHandle(list, current) == current) {
