@@ -42,6 +42,7 @@
 #include <unistd.h>
 #endif
 
+#define WANT_TRANSLATE_SHIFT  1
 #include "../../../libggi/display/Linux_common/key_trans.inc"
 
 
@@ -226,7 +227,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 			return 0;
 	}
 
-	ev.key.sym = translate_sym(entry.kb_value);
+	ev.key.sym = translate_sym(entry.kb_value, shift);
 
 
 	DPRINT_EVENTS("KEY-%s button=0x%02x shift=0x%02x "
@@ -307,6 +308,17 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static int GII_linux_kbd_close(gii_input *inp)
+{
+	DPRINT_MISC("Linux_kbd cleanup\n");
+
+	if (KEYBOARD_HOOK(inp)) {
+		GII_keyboard_exit(inp);
+	}
+
+	return 0;
+}
+
 int GIIdlinit(void *vis, const char *args)  /* !!! */
 {
 	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
@@ -329,9 +341,10 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	 *	inp->GIIseteventmask = _GIIstdseteventmask;
 	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
 	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 *	inp->GIIclose = GII_linux_kbd_close;
 	 */
+	 
 	inp->GIIeventpoll = GII_keyboard_poll;
+	inp->GIIclose = GII_linux_kbd_close;
 
 	inp->targetcan = emKey;
 	inp->GIIseteventmask(inp, emKey);
@@ -340,19 +353,6 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	FD_SET(KEYBOARD_HOOK(inp)->fd, &inp->fdset);
 
 	DPRINT_MISC("linux_kbd fully up\n");
-
-	return 0;
-}
-
-int GIIdlcleanup(void *vis)  /* !!! */
-{
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
-
-	DPRINT_MISC("Linux_kbd cleanup\n");
-
-	if (KEYBOARD_HOOK(inp)) {
-		GII_keyboard_exit(inp);
-	}
 
 	return 0;
 }

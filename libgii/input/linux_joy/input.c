@@ -269,6 +269,17 @@ static gii_event_mask GII_joystick_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static int GII_linux_joy_close(gii_input *inp)
+{
+	DPRINT_MISC("Linux_joy close\n");
+
+	if (JOYSTICK_HOOK(inp)) {
+		GII_joystick_exit(inp);
+	}
+
+	return 0;
+}
+
 int GIIdlinit(void *vis, const char *args)  /* !!! */
 {
 	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
@@ -291,9 +302,9 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	 *	inp->GIIseteventmask = _GIIstdseteventmask;
 	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
 	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 *	inp->GIIclose = GII_linux_joy_close;
 	 */
 	inp->GIIeventpoll = GII_joystick_poll;
+	inp->GIIclose = GII_linux_joy_close;
 
 	inp->targetcan = emKey | emValuator;
 	inp->GIIseteventmask(inp, emKey | emValuator);
@@ -302,19 +313,6 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	FD_SET(JOYSTICK_HOOK(inp)->fd, &inp->fdset);
 
 	DPRINT_MISC("linux_joy fully up\n");
-
-	return 0;
-}
-
-int GIIdlcleanup(void *vis)  /* !!! */
-{
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
-
-	DPRINT_MISC("Linux_joy cleanup\n");
-
-	if (JOYSTICK_HOOK(inp)) {
-		GII_joystick_exit(inp);
-	}
 
 	return 0;
 }

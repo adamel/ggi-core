@@ -929,6 +929,17 @@ static gii_event_mask GII_mouse_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static int GII_mouse_close(gii_input *inp)
+{
+	DPRINT_MISC("Mouse cleanup\n");
+
+	if (MOUSE_HOOK(inp)) {
+		GII_mouse_exit(inp);
+	}
+
+	return 0;
+}
+
 int GIIdlinit(void *vis, const char *args)  /* !!! */
 {
 	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
@@ -952,9 +963,10 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	 *	inp->GIIseteventmask = _GIIstdseteventmask;
 	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
 	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 *	inp->GIIclose = GII_mouse_close;
 	 */
+
 	inp->GIIeventpoll = GII_mouse_poll;
+	inp->GIIclose = GII_mouse_close;
 
 	inp->targetcan = emPointer;
 	inp->GIIseteventmask(inp, emPointer);
@@ -963,19 +975,6 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	FD_SET(MOUSE_HOOK(inp)->fd, &inp->fdset);
 
 	DPRINT_MISC("mouse fully up\n");
-
-	return 0;
-}
-
-int GIIdlcleanup(void *vis)  /* !!! */
-{
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
-
-	DPRINT_MISC("Mouse cleanup\n");
-
-	if (MOUSE_HOOK(inp)) {
-		GII_mouse_exit(inp);
-	}
 
 	return 0;
 }

@@ -619,6 +619,17 @@ static gii_event_mask GII_spaceorb_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
+static int GII_spaceorb_close(gii_input *inp)
+{
+	DPRINT_MISC("SpaceOrb cleanup\n");
+
+	if (SPACEORB_HOOK(inp)) {
+		GII_spaceorb_exit(inp);
+	}
+
+	return 0;
+}
+
 int GIIdlinit(void *vis, const char *args)  /* !!! */
 {
 	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
@@ -642,9 +653,10 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	 *	inp->GIIseteventmask = _GIIstdseteventmask;
 	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
 	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 *	inp->GIIclose = GII_spaceorb_close;
 	 */
+	
 	inp->GIIeventpoll = GII_spaceorb_poll;
+	inp->GIIclose = GII_spaceorb_close;
 
 	inp->targetcan = emKey | emValuator;
 	inp->GIIseteventmask(inp, emKey | emValuator);
@@ -653,19 +665,6 @@ int GIIdlinit(void *vis, const char *args)  /* !!! */
 	FD_SET(SPACEORB_HOOK(inp)->fd, &inp->fdset);
 
 	DPRINT_MISC("SpaceOrb fully up\n");
-
-	return 0;
-}
-
-int GIIdlcleanup(void *vis)  /* !!! */
-{
-	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
-
-	DPRINT_MISC("SpaceOrb cleanup\n");
-
-	if (SPACEORB_HOOK(inp)) {
-		GII_spaceorb_exit(inp);
-	}
 
 	return 0;
 }
