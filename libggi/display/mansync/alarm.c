@@ -177,9 +177,8 @@ int _GGI_mansync_init(ggi_visual *vis)
 
 	DPRINT("_GGI_mansync_init(): nrvisuals = %d\n", nrvisuals);
 
-	if ((_GGI_mansync_state.visuals = realloc(_GGI_mansync_state.visuals,
-			sizeof(ggi_visual*)*nrvisuals)) == NULL)
-		return -1;
+	_GGI_mansync_state.visuals = _ggi_realloc(
+		_GGI_mansync_state.visuals, sizeof(ggi_visual*)*nrvisuals);
 
 	_GGI_mansync_state.visuals[nrvisuals-1] = vis;
 	
@@ -204,7 +203,7 @@ int _GGI_mansync_deinit(ggi_visual *vis)
 					_GGI_mansync_state.visuals+i,
 					sizeof(ggi_visual*) * (nrvisuals-i));
 
-				_GGI_mansync_state.visuals = realloc(
+				_GGI_mansync_state.visuals = _ggi_realloc(
 					_GGI_mansync_state.visuals,
 					sizeof(ggi_visual*) * (nrvisuals-1));
 			} else {

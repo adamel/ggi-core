@@ -52,6 +52,11 @@ static void _GGI_mansync_thread(ggi_visual *vis)
 {
 	while(!MANSYNC_ISASYNC(vis)) {
 		ggiFlush(vis);
+
+		/* Does this cause the whole process to sleep ? 
+		   Not under LinuxThreads, but undefined ?
+		   In that case, use select(). */
+
 		usleep(1000000/MANSYNC_FPS);
 	}
 }
