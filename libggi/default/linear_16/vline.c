@@ -67,7 +67,7 @@ int GGI_lin16_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	uint16 *ptr, *buf16 = buffer;
 	int stride = LIBGGI_FB_W_STRIDE(vis)/2;
 
-	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf16, );
+	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf16, *1);
 	PREPARE_FB(vis);
 
 	ptr = ((uint16 *)LIBGGI_CURWRITE(vis)) + y*stride + x;
