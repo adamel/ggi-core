@@ -54,7 +54,7 @@ int _GGI_stubs_L1_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint8 *src = (uint8 *) buffer;
 
-	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, /**/);
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, *1);
 
 	for (; w > 0; w--, x++, src++) {
 		LIBGGIPutPixelNC(vis, x, y, *src);
@@ -67,7 +67,7 @@ int _GGI_stubs_L2_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint16 *src = (uint16 *) buffer;
 
-	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, /**/);
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, *1);
 
 	for (; w > 0; w--, x++, src++) {
 		LIBGGIPutPixelNC(vis, x, y, *src);
@@ -94,7 +94,7 @@ int _GGI_stubs_L4_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 {
 	uint32 *src = (uint32 *) buffer;
 
-	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, /**/);
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, src, *1);
 
 	for (; w > 0; w--, x++, src++) {
 		LIBGGIPutPixelNC(vis, x, y, *src);
