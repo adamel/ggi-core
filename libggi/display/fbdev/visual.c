@@ -101,7 +101,7 @@ typedef struct {
 
 
 static accel_info accel_strings[] = {
-	{ "kgicon-generic", 0, 0 },	/* no accel - check for KGIcon	*/
+/* 0  */{ "kgicon-generic", 0, 0 },	/* no accel - check for KGIcon	*/
 	{ NULL, 0, 0 },			/* Atari Blitter		*/
 	{ NULL, 0, 0 },			/* Amiga Blitter                */
 	{ NULL, 0, 0 },			/* Cybervision64 (S3 Trio64)    */
@@ -111,7 +111,7 @@ static accel_info accel_strings[] = {
 	{ NULL, 0, 0 },			/* DEC 21030 TGA		*/
 	{ NULL, 0, 0 },			/* ATI Mach 64CT family		*/
 	{ NULL, 0, 0 },			/* ATI Mach 64CT family VT class */
-	{ NULL, 0, 0 },			/* ATI Mach 64CT family GT class */
+/* 10 */{ NULL, 0, 0 },			/* ATI Mach 64CT family GT class */
 	{ NULL, 0, 0 },			/* Sun Creator/Creator3D	*/
 	{ NULL, 0, 0 },			/* Sun cg6			*/
 	{ NULL, 0, 0 },			/* Sun leo/zx			*/
@@ -125,14 +125,22 @@ static accel_info accel_strings[] = {
 	},				/* Matrox MGA2164W (Millenium II) */
 	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
 	},				/* Matrox MGA2164W (Millenium II AGP)*/
-	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+/* 20 */{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
 	},				/* Matrox G100 (Productiva G100) */
 	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
 	},				/* Matrox G200 (Myst, Mill, ...) */
-	{ NULL, 0, 0 },			/* Sun cgfourteen		 */
-	{ NULL, 0, 0 },			/* Sun bwtwo			 */
-	{ NULL, 0, 0 },			/* Sun cgthree			 */
-	{ NULL, 0, 0 }			/* Sun tcx			 */
+	{ NULL, 0, 0 },			/* Sun cgfourteen		*/
+	{ NULL, 0, 0 },			/* Sun bwtwo			*/
+	{ NULL, 0, 0 },			/* Sun cgthree			*/
+	{ NULL, 0, 0 },			/* Sun tcx			*/
+	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+	},				/* Matrox G400			*/
+	{ NULL, 0, 0 },			/* nVidia RIVA 128		*/
+	{ NULL, 0, 0 },			/* nVidia RIVA TNT		*/
+	{ NULL, 0, 0 },			/* nVidia RIVA TNT2		*/
+/* 30 */{ NULL, 0, 0 },			/* C&T 6555x			*/
+	{ NULL, 0, 0 },			/* 3Dfx Banshee			*/
+	{ NULL, 0, 0 }			/* ATI Rage128 family		*/
 };
 
 #define NUM_ACCELS	(sizeof(accel_strings)/sizeof(accel_info))
