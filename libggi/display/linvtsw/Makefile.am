@@ -4,6 +4,9 @@ LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EX
 
 sublib_LTLIBRARIES = lin_vtsw.la
 
+# We want the getpgid() prototype
+AM_CPPFLAGS = -D_XOPEN_SOURCE -D_XOPEN_SOURCE_EXTENDED
+
 lin_vtsw_la_SOURCES = visual.c
 
 sublibdir = ${libdir}/ggi/display

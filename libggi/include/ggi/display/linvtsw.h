@@ -45,6 +45,9 @@ typedef struct {
 	int   onconsole;
 	/* The helper returns the current VT number here */
 	int   vtnum;
+	/* If this is non-zero a new VT will always be allocated.
+	   If this can't be done we will fail. */
+	int   forcenew;
 } ggi_linvtsw_arg;
 
 #endif /* _GGI_DISPLAY_LINVTSW_H */

@@ -34,8 +34,29 @@
 #include <signal.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
+
+#ifdef HAVE_SYS_VT_H
+#include <sys/vt.h>
+#else
 #include <linux/vt.h>
+#endif
+#ifdef HAVE_SYS_KD_H
+#include <sys/kd.h>
+#else
 #include <linux/kd.h>
+#endif
+#ifdef HAVE_LINUX_TASKS_H
+#include <linux/tasks.h>
+#endif
+
+#ifndef PID_MAX
+#define PID_MAX 0x8000
+#else
+#if PID_MAX > 0x10000
+/* Make sure we don't get stuck in a huge loop... */
+#define PID_MAX 0x10000
+#endif
+#endif
 
 
 static int refcount = 0;
@@ -174,51 +195,104 @@ restore_vt(linvtsw_priv *priv)
 	if (priv->vthandling.vtnum != priv->origvtnum) {
 		ioctl(priv->vtfd, VT_ACTIVATE, priv->origvtnum);
 	}
+
+	return 0;
 }
+
+static int
+get_newcons(int fd)
+{
+	int vtnum;
+
+	if (ioctl(fd, VT_OPENQRY, &vtnum) < 0 ||
+	    vtnum <= 0) {
+		fprintf(stderr,
+"L/vtswitch: Unable to get a new virtual console\n");
+		return -1;
+	}
+	
+	return vtnum;
+}
+
+
+static char nopermstring[] = 
+"L/vtswitch: You are not running on a virtual console and do not have\n\tpermission to open a new one\n";
 
 static int
 vtswitch_open(ggi_visual *vis)
 {
 	linvtsw_priv *priv = LINVTSW_PRIV(vis);
 	char filename[80];
-	int fd;
+	int fd, neednewvt = 0;
 	struct vt_stat vt_state;
 	struct vt_mode qry_mode;
 
 	/* Query free VT and current VT */
-	fd = open("/dev/tty", O_RDWR);
+	fd = open("/dev/tty", O_WRONLY);
 	if (fd < 0) {
 		perror("L/vtswitch: open /dev/tty");
 		return -1;
 	}
-
-	if (ioctl(fd, VT_GETSTATE, &vt_state) != 0) {
-		close(fd);
-		fd = open("/dev/console", O_RDWR);
-		if (fd < 0) {
-			fprintf(stderr,
-"L/vtswitch: You are not running on a virtual console and do not have\n"
-	"\tpermission to open a new one\n");
-			return -1;
-		}
-		if (ioctl(fd, VT_OPENQRY, &priv->vthandling.vtnum) < 0 ||
-		    priv->vthandling.vtnum <= 0) {
-			fprintf(stderr,
-"L/vtswitch: Unable to get a new virtual console\n");
+	
+	if (priv->vthandling.forcenew) {
+		if ((priv->vthandling.vtnum = get_newcons(fd)) < 0) {
 			close(fd);
 			return -1;
 		}
+		neednewvt = 1;
+	} else if (ioctl(fd, VT_GETSTATE, &vt_state) != 0) {
+		close(fd);
+		fd = open("/dev/console", O_WRONLY);
+		if (fd < 0) {
+			fprintf(stderr, nopermstring);
+			return -1;
+		}
+		if ((priv->vthandling.vtnum = get_newcons(fd)) < 0) {
+			close(fd);
+			return -1;
+		}
+		neednewvt = 1;
 	} else {
 		priv->vthandling.vtnum = vt_state.v_active;
 	}
 	close(fd);
 
+	if (neednewvt && geteuid() && setsid() < 0) {
+		int i;
+		int pid = getpid();
+		int ppgid = getpgid(getppid());
+
+		/* We're not running as root and setsid() failed, so we try
+		   to set our process group ID that of our parrent. */
+		setpgid(pid, ppgid);
+		if (setsid() < 0) {
+			/* We propably have a child process... */
+			for (i = 1; i < 5; i++) {
+				if (getpgid(pid + i) == pid) {
+					setpgid(pid + i, ppgid);
+				}
+			}
+			if (setsid() < 0) {
+				/* That failed too. Now we scan the entire
+				   process space after possible childs.
+				   (This takes 32ms on a P225, so we can live
+				   with doing this once at startup time...) */
+				for (i = 2; i < PID_MAX; i++) {
+					if (getpgid(i) == pid) {
+						setpgid(i, ppgid);
+					}
+				}
+				/* Last chance, if this fails we probably
+				   can't switch VTs below. */
+				setsid();
+			}
+		}
+	}
+
 	/* Open VT */
 	sprintf(filename, "/dev/tty%d", priv->vthandling.vtnum);
 
-	setsid();
-
-	priv->vtfd = open(filename, O_RDWR | O_NDELAY);
+	priv->vtfd = open(filename, O_WRONLY);
 	if (priv->vtfd < 0) {
 		fprintf(stderr, "L/vtswitch: open %s: %s\n",
 			filename, strerror(errno));
@@ -226,10 +300,18 @@ vtswitch_open(ggi_visual *vis)
 		return -1;
 	}
 
-        ioctl(priv->vtfd, VT_GETSTATE, &vt_state);
+        if (ioctl(priv->vtfd, VT_GETSTATE, &vt_state) < 0) {
+		fprintf(stderr, "L/vtswitch: unable to get current console\n");
+		close(priv->vtfd);
+		return -1;
+	}
 	priv->origvtnum = vt_state.v_active;
         if (priv->vthandling.vtnum != vt_state.v_active) {
-		ioctl(priv->vtfd, VT_ACTIVATE, priv->vthandling.vtnum);
+		if (ioctl(priv->vtfd, VT_ACTIVATE, priv->vthandling.vtnum)) {
+			fprintf(stderr, nopermstring);
+			close(priv->vtfd);
+			return -1;
+		}
 		while (ioctl(priv->vtfd, VT_WAITACTIVE,
 			     priv->vthandling.vtnum) < 0) {
 			ggUSleep(150000);
