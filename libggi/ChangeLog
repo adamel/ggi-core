@@ -1,3 +1,9 @@
+1999-03-06 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/fbdev/visual.c, display/glide/visual.c, doc/env.txt:
+	Added GGI_NEWVT environment variable which will cause a new VT to be
+	allocated.
+
 1999-03-05 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/fbdev/visual.c, display/glide/visual.c, display/svgalib/visual.c, display/vcsa/visual.c:
