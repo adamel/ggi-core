@@ -177,7 +177,8 @@ dnl Checks for platform specificas
 
 GGI_CHECK_DLOPEN
 GGI_CHECK_STRING_FUNCS
-GGI_CC_CHECKS
+GGI_CC_CHECK4_OPTION([Wall])
+GGI_CC_CHECK4_OPTION([pedantic])
 GGI_CHECK_IMPLICIT_DECLARATIONS
 
 dnl font-lock-mode prettyfier '
