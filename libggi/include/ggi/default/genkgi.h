@@ -29,7 +29,8 @@
 #ifndef _GENKGI_H
 #define _GENKGI_H
 
-#define GENKGI_USE_PPBUF
+/* FIXME: We should really use helperlibs for this */
+#undef GENKGI_USE_PPBUF
 
 #include <unistd.h>
 #include <sys/mman.h>
