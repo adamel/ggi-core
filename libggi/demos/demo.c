@@ -17,6 +17,7 @@
  */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -35,8 +36,9 @@ ggi_visual_t vis;
  */
 void usage(const char *prog)
 {
-	fprintf(stderr,"Usage:\n\n"
-		       "%s <xsize>x<ysize>[#<virtx>x<virty>]['['<bpp>']']\n\n"
+	fprintf(stderr, "Usage:\n\n"
+		        "%s [--clip] <xsize>x<ysize>[#<virtx>x<virty>]"
+			"['['<bpp>']']\n\n"
 		       "Example: %s 320x200[8]\n"
 		"For textmode, try %s 80x25T\n",prog,prog,prog);
 	exit(1);
@@ -52,20 +54,21 @@ void waitabit(void)
 	 */
 	ggiFlush(vis);
 
-#if 0	/* activate this to test waiting for max times. 
+#if 0	/* Activate this to test waiting for max times. 
 	 * It will cause the wait to not block indefinitely but only for
-	 * 5 seconds. However it will loose the 'q' functionality.
+	 * 5 seconds.
          */
 	{
 		struct timeval tv={5,0};
 		key=ggiEventPoll(vis,emKeyPress,&tv);
-		if (key&emKeyPress) key=ggiGetc(vis);
+		if (! (key & emKeyPress)) return;
 	}
 
 #else
 	/* ggiGetc will blocking-wait for a keypress. 
 	 */
 	key = ggiGetc(vis);
+#endif
 
 	if ((key == 'q') || (key == 'Q'))	/* Q pressed */
 	{	
@@ -73,8 +76,6 @@ void waitabit(void)
 		ggiExit();
 		exit(0);
 	}
-	
-#endif
 }
 
 /* Pixel value for white. See main() on how to get at it.
@@ -88,14 +89,22 @@ void TestName(const char *name)
 {
 	int left, right, top, bottom;
 	int ch_width, ch_height;
+	ggi_mode mode;
 
-	ch_width = ch_height = 8;
+	ggiGetMode(vis, &mode);
+
+	if ((mode.graphtype == GT_TEXT16) || 
+	    (mode.graphtype == GT_TEXT32)) {
+		ch_width = ch_height = 1;
+	} else {
+		ch_width = ch_height = 8;
+	}
 	
 	ggiGetGCClipping(vis, &left, &top, &right, &bottom);
-	ggiSetGCClipping(vis, 0, 0, 20*ch_width, ch_height);
+	ggiSetGCClipping(vis, 0, 0, mode.visible.x, ch_height);
 
 	ggiSetGCForeground(vis, black);
-	ggiDrawBox(vis, 0, 0, 20*ch_width, ch_height);
+	ggiDrawBox(vis, 0, 0, mode.visible.x, ch_height);
 
 	ggiSetGCBackground(vis, black);
 	ggiSetGCForeground(vis, white);
@@ -140,14 +149,14 @@ int TestTime(void)	/* result is in seconds */
  * do an extensive test using about all graphics primitives LibGGI
  * knows.
  */
-int main(int argc,char **argv)
+int main(int argc, char **argv)
 {
 	/* First we define a bunch of variables we will access throughout the
 	 * main() function. Most of them are pretty meaningless loop-counters
 	 * and helper-variables.
 	 */
 
-	const char *prog=argv[0];	/* Make an alias for the program name */
+	const char *prog;	/* Make an alias for the program name */
 	
 	/* This is an enum holding the requested type of graphics mode.
 	 * See the mode setting code below for details.
@@ -166,6 +175,10 @@ int main(int argc,char **argv)
 	 */
 	 
 	int depth=0;
+
+	/* Demonstrate clipping ? */
+
+	int doclip=0;
 
 	/* These holde the visible screen size (sx,sy) and
 	 * the virtual size (vx,vy). On most targets you can 
@@ -211,20 +224,34 @@ int main(int argc,char **argv)
 	/* Get the arguments from the command line. 
 	 * Set defaults for optional arguments.
 	 */
-	if ((argc > 2) ||
-	    ((argc > 1) &&
-	     ((strcmp(argv[1], "-h")==0) || 
-	      (strcmp(argv[1], "--help")==0)))) {
+
+	prog=*argv; argv++; argc--;
+	if (strrchr(prog, '/') != NULL) prog=strrchr(prog, '/')+1;
+
+	if ((argc > 0) &&
+	    ((strcmp(*argv, "-h")==0) || 
+	     (strcmp(*argv, "--help")==0))) {
 
 		usage(prog);	/* This is not an allowed call format. */
 		return 1;	/* Tell the user how to call and fail. */
 	}
 
-	if (argc==1) {	
+	if ((argc > 0) && 
+	    ((strcmp(*argv, "-c") == 0) ||
+	     (strcmp(*argv, "--clip") == 0))) {
+
+		/* Enable clipping */
+		doclip=1; argv++; argc--;
+	}
+	
+	if (argc == 0) {	
 		/* No info given. Let the driver select. */
 		mode=ggiDefaultMode;
-	} else if (argc==2) {
-		ggiParseMode(argv[1],&mode);    /* parse the command line */
+	} else if (argc == 1) {
+		ggiParseMode(*argv, &mode);    /* parse the mode-string */
+	} else {
+		usage(prog);	/* This is not an allowed call format. */
+		return 1;	/* Tell the user how to call and fail. */
 	}
 	
 	/* mode now holds the requested visible 
@@ -239,7 +266,7 @@ int main(int argc,char **argv)
 	 */
 	if (ggiInit() != 0) {
 		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
-			argv[0]);
+			prog);
 		exit(1);
 	}
 
@@ -250,7 +277,7 @@ int main(int argc,char **argv)
 	if ((vis=ggiOpen(NULL)) == NULL) {
 		fprintf(stderr,
 			"%s: unable to open default visual, exiting.\n",
-			argv[0]);
+			prog);
 		ggiExit();
 		exit(1);
 	}
@@ -366,20 +393,21 @@ int main(int argc,char **argv)
 	 */
 	ggiSetGCForeground(vis,white);
 	ggiPuts(vis,0,0,"Press any key to begin tests...");
-
-#if 0	/* Activate this for clipping tests ... */
-	  ggiDrawHLine(vis, 0, sy_5-1,  sx);
-	  ggiDrawHLine(vis, 0, sy-sy_5, sx);
-	  ggiDrawVLine(vis, sx_5-1,  0, sy);
-	  ggiDrawVLine(vis, sx-sx_5, 0, sy);
-	  ggiSetGCClipping(vis, sx_5, sy_5, sx-sx_5, sy-sy_5);
-#endif
+	ggiFlush(vis);
 
 	/* Wait for any keypress. 
 	 * This is a blocking call which returns a 16 bit wide unicode
 	 * character
 	 */
 	ggiGetc(vis);
+
+	if (doclip) {
+		ggiDrawHLine(vis, 0, sy_5-1,  sx);
+		ggiDrawHLine(vis, 0, sy-sy_5, sx);
+		ggiDrawVLine(vis, sx_5-1,  0, sy);
+		ggiDrawVLine(vis, sx-sx_5, 0, sy);
+		ggiSetGCClipping(vis, sx_5, sy_5, sx-sx_5, sy-sy_5);
+	}
 
 
 	/* Now for the first test. Put some text at random places. 
@@ -522,6 +550,7 @@ int main(int argc,char **argv)
 		 * Take care, this might be expensive ...
 		 */
 		ggiCrossBlit(memvis,0,0,80,8, vis,x,y,80,8);
+		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 	ggiFlush(vis);
@@ -545,6 +574,7 @@ int main(int argc,char **argv)
 		ggiPuts(memvis,0,0,"ggiXBLitStretch !");
 
 		ggiCrossBlit(memvis,0,0,136,8, vis,x,y,w,h);
+		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 	ggiClose(memvis);
@@ -571,6 +601,7 @@ int main(int argc,char **argv)
 		
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis, x, y, sy_5, sy_5);
+		if ((i % 100) == 0) ggiFlush(vis);
 		
 		x+=dx;
 		y+=dy;
@@ -580,6 +611,47 @@ int main(int argc,char **argv)
 		if (x>=(vx-sy_5)) { x=vx-sy_5-1; dx=-dx; }
 		if (y>=(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
 		if (ggiKbhit(vis)) break;
+	}
+
+	/* SetOrigin is for panning around a larger virtual screen.
+	 * There are no guarantees this works. Just as with splitline.
+	 * Please note that the code below tries to scroll over the
+	 * possible range to check, if the driver clips the request
+	 * correctly.
+	 */
+
+	/* SetOrigin Y test - doesn't need to work 
+	 */
+	dy=0;
+	if (mode.visible.y < mode.virt.y) {
+
+		TestName("SetOrigin Y");
+		waitabit();
+
+		for (dy=0; dy < mode.virt.y-mode.visible.y; dy++) 
+		{
+			ggiSetOrigin(vis,0,dy);
+			usleep(2000);
+			if (ggiKbhit(vis)) break;
+		}
+		ggiSetOrigin(vis,0,0);
+	}
+
+	/* SetOrigin X test - doesn't need to work.
+	 * We now move the window horizontally.
+	 */
+	if (mode.visible.x < mode.virt.x) {
+
+		TestName("SetOrigin X");
+		waitabit();
+
+		for (dx=0; dx < mode.virt.x-mode.visible.x; dx++) 
+		{
+			ggiSetOrigin(vis,dx,0);
+			usleep(2000);
+			if (ggiKbhit(vis)) break;
+		}
+		ggiSetOrigin(vis,0,0);
 	}
 
 	/* Hline tests.
@@ -677,30 +749,6 @@ int main(int argc,char **argv)
 		ggiPutBox(vis, vx/2+y, y, 40, 40, get_buf);
 	}
 
-	/* Linedrawing tests */
-	TestName("Line");
-	waitabit();
-	
-	ggiSetGCForeground(vis, black);
-	ggiFillscreen(vis);
-
-	TestStart();
-	for (i=0; TestTime() < 3; i++) {
-		ggi_color col;
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
-
-		x=random()%vx;
-		y=random()%vy;
-		w=random()%vx;	/* really x2, y2 */
-		h=random()%vy;
-
-		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-		ggiDrawLine(vis, x, y, w, h);
-		if (ggiKbhit(vis)) break;
-	}
-		
 	/* The usual "draw random sized box" test */
 	TestName("Box");
 	waitabit();
@@ -722,9 +770,58 @@ int main(int argc,char **argv)
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis,x,y,w,h);
+		if ((i % 400) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 
+	/* Linedrawing tests */
+	TestName("Line");
+	waitabit();
+	
+	ggiSetGCForeground(vis, black);
+	ggiFillscreen(vis);
+
+	TestStart();
+	for (i=0; TestTime() < 3; i++) {
+		ggi_color col;
+		col.r = random() & 0xFFFF;
+		col.g = random() & 0xFFFF;
+		col.b = random() & 0xFFFF;
+
+		x=random()%vx;
+		y=random()%vy;
+		w=random()%vx;	/* really x2, y2 */
+		h=random()%vy;
+
+		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
+		ggiDrawLine(vis, x, y, w, h);
+		if ((i % 400) == 0) ggiFlush(vis);
+		if (ggiKbhit(vis)) break;
+	}
+		
+	/* CopyBox tests */
+
+	TestName("CopyBox");
+	waitabit();
+
+	TestStart();
+	for (i=0; TestTime() < 2; i++) {
+		ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
+			   /* to */ sx_5*2, sy_5*2 - 2);
+		usleep(10000);
+		if ((i % 100) == 0) ggiFlush(vis);
+		if (ggiKbhit(vis)) break;
+	}
+
+	TestStart();
+	for (i=0; TestTime() < 2; i++) {
+		ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
+			   /* to */ sx_5 - 2, sy_5);
+		usleep(10000);
+		if ((i % 100) == 0) ggiFlush(vis);
+		if (ggiKbhit(vis)) break;
+	}
+	
 	/* Check color packing i.e. multi-"color-to-index" conversion 
 	 */
 	TestName("ColorPack");
@@ -784,7 +881,7 @@ int main(int argc,char **argv)
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis, x, y, r, r);
 
-		/* This will only _force_ an update every 1024 circles.
+		/* This will only _force_ an update every 1024 boxes.
 		 */
 		if ((i&0x3ff)==0x3ff) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
@@ -794,40 +891,6 @@ int main(int argc,char **argv)
 	 * happens in waitabit(), so no explicit call here.
 	 */
 	ggiUnsetFlags(vis,GGIFLAG_ASYNC);
-
-	/* SetOrigin is for panning around a larger virtual screen.
-	 * There are no guarantees this works. Just as with splitline.
-	 * Please note that the code below tries to scroll over the
-	 * possible range to check, if the driver clips the request
-	 * correctly.
-	 */
-
-	/* SetOrigin Y test - doesn't need to work 
-	 */
-	TestName("SetOrigin Y");
-	waitabit();
-
-	for (i=0;i<vy;i++) 
-	{
-		ggiSetOrigin(vis,0,i);
-		usleep(10000);
-		if (ggiKbhit(vis)) break;
-	}
-	ggiSetOrigin(vis,0,0);
-
-	/* SetOrigin X test - doesn't need to work.
-	 * We now move the window horizontally.
-	 */
-	TestName("SetOrigin X");
-	waitabit();
-
-	for (i=0;i<vx;i++) 
-	{
-		ggiSetOrigin(vis,i,0);
-		usleep(10000);
-		if (ggiKbhit(vis)) break;
-	}
-	ggiSetOrigin(vis,0,0);
 
 	/* Palette Test. We do some colorcycling here.
 	 */
