@@ -1,3 +1,27 @@
+1999-02-22 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gg/cleanup.c:
+	Catch more signals.
+
+	* gii/gii.c:
+	Match (event->any.target&0x100) instead of just event->any.target
+	when deciding if an inputlib should have a sent event.
+
+	* gii/unix.c:
+	Handle errors (in particular EINTR) in select() properly.
+
+	* include/ggi/events.h:
+	Changed num_buttons and num_axes in getdevinfo struct to uint32.
+
+	* input/x/input.c:
+	Added proper devinfo reporting. Fixed bug with pointer movement events.
+
+	* input/linux_mouse/input.c:
+	Open with O_NONBLOCK - we don't want to end up blocking here.
+
+	* input/*/input.c:
+	Added proper devinfo reporting.
+
 1999-02-21 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/events.h:
