@@ -91,7 +91,7 @@ static int do_dbstuff(ggi_visual *vis)
 		return GGI_ENOMEM;
 	}
 
-        /* clear all frames */
+	/* clear all frames */
 	memset(priv->fb_ptr, 0, priv->fb_size);
 
 	/* set up pixel format */
@@ -100,7 +100,7 @@ static int do_dbstuff(ggi_visual *vis)
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 	
 	/* set up direct buffers */
-        for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
+	for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
 		ggi_directbuffer *buf;
 
 		_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
@@ -202,15 +202,15 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-        _ggiZapMode(vis, 0);
+	_ggiZapMode(vis, 0);
 
-        *LIBGGI_MODE(vis) = *mode;
+	*LIBGGI_MODE(vis) = *mode;
 
-        priv->mode.visible = mode->visible;
-        priv->mode.virt    = mode->virt;
-        priv->mode.dpp     = mode->dpp;
-        priv->mode.size    = mode->size;
-        priv->mode.frames  = 1;
+	priv->mode.visible = mode->visible;
+	priv->mode.virt    = mode->virt;
+	priv->mode.dpp     = mode->dpp;
+	priv->mode.size    = mode->size;
+	priv->mode.frames  = 1;
 
 	if ((err = do_setmode(vis)) != 0) {
 		GGIDPRINT_MODE("display-trueemu: setmode failed (%d).\n", err);
@@ -237,10 +237,10 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	ggi_mode par_mode;
 	int tmperr, err = 0;
 	
-        GGIDPRINT_MODE("display-trueemu: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
-                        mode->visible.x, mode->visible.y,
-                        mode->virt.x, mode->virt.y,
-                        mode->frames, mode->graphtype);
+	GGIDPRINT_MODE("display-trueemu: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
+		       mode->visible.x, mode->visible.y,
+		       mode->virt.x, mode->virt.y,
+		       mode->frames, mode->graphtype);
 
 	/* Handle graphtype */
 	if (GT_SCHEME(mode->graphtype) == GT_AUTO) {
@@ -310,10 +310,10 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	mode->dpp     = par_mode.dpp;
 	mode->size    = par_mode.size;
 
-        GGIDPRINT_MODE("display-trueemu: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
-                        mode->visible.x, mode->visible.y,
-                        mode->virt.x, mode->virt.y,
-                        mode->frames, mode->graphtype);
+	GGIDPRINT_MODE("display-trueemu: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
+			mode->visible.x, mode->visible.y,
+			mode->virt.x, mode->virt.y,
+			mode->frames, mode->graphtype);
 
 	return err;
 }

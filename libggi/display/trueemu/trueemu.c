@@ -900,7 +900,7 @@ int _ggi_trueemu_Open(ggi_visual *vis)
 	int bufsize;
 	int err;
 
-	/* Free anyt previously allocated resources. */
+	/* Free any previously allocated resources. */
 	_ggi_trueemu_Close(vis);
 
 	priv->flags = calc_default_flags(priv->flags, priv->mode.graphtype);
