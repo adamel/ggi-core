@@ -38,6 +38,7 @@
 
 
 #include <ggi/ggi.h>
+#include <ggi/gg.h>
 
 #include "libtele.h"
 
