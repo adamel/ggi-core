@@ -191,20 +191,20 @@ static int do_mouse_open(gii_input *inp, char *filename,
 		/* Set up the termios state and baud rate */
 		tcflush(mhook->fd, TCIOFLUSH);
 		if (tcgetattr(mhook->fd, &mhook->old_termios) == 0) {
-			struct termios new = mhook->old_termios;
+			struct termios tio = mhook->old_termios;
 
 			if (baud < 0) {
 				baud = mhook->type->default_baud;
 			}
 
-			new.c_cflag = mhook->type->cflag | baud;
-			new.c_iflag = IGNBRK;
-			new.c_oflag = 0;
-			new.c_lflag = 0;
-			new.c_cc[VMIN]  = 1;
-			new.c_cc[VTIME] = 0;
+			tio.c_cflag = mhook->type->cflag | baud;
+			tio.c_iflag = IGNBRK;
+			tio.c_oflag = 0;
+			tio.c_lflag = 0;
+			tio.c_cc[VMIN]  = 1;
+			tio.c_cc[VTIME] = 0;
 
-			if (tcsetattr(mhook->fd, TCSANOW, &new) == 0) {
+			if (tcsetattr(mhook->fd, TCSANOW, &tio) == 0) {
 				mhook->have_old_termios = 1;
 			} else {
 				dowarn = 1;

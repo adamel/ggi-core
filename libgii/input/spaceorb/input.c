@@ -336,9 +336,7 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 			    int dtr, int rts, int baud)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-
-	struct termios new;
-
+	struct termios tio;
 
 	orb->fd = open(filename, O_RDWR | O_NOCTTY);
 
@@ -357,20 +355,20 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 /*		return GGI_ENODEVICE;		*/
 	}
 
-	new = orb->old_termios;
+	tio = orb->old_termios;
 
 	if (baud < 0) {
 		baud = B9600;
 	}
 	
-	new.c_cflag = CREAD | CLOCAL | HUPCL | CS7 | baud;
-	new.c_iflag = IGNBRK;
-	new.c_oflag = 0;
-	new.c_lflag = 0;
-	new.c_cc[VMIN]  = 1;
-	new.c_cc[VTIME] = 0;
+	tio.c_cflag = CREAD | CLOCAL | HUPCL | CS7 | baud;
+	tio.c_iflag = IGNBRK;
+	tio.c_oflag = 0;
+	tio.c_lflag = 0;
+	tio.c_cc[VMIN]  = 1;
+	tio.c_cc[VTIME] = 0;
 
-	if (tcsetattr(orb->fd, TCSANOW, &new) < 0) {
+	if (tcsetattr(orb->fd, TCSANOW, &tio) < 0) {
 		GIIDPRINT("tcsetattr failed.\n");
 /*		close(orb->fd);		*/
 /*		return GGI_ENODEVICE;		*/
