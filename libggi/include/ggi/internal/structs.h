@@ -22,18 +22,7 @@
 #define GGI_GCCHANGED_BG	(1<<1)
 #define GGI_GCCHANGED_CLIP	(1<<2)
 
-/* Stuff to support threads
-
-   This stuff is almost perfect (providing that the libraries use it), but
-   the last vexing problem is that mansync must still be locked even without
-   USE_THREADS.  It gets really ugly if you try to make mansync-specific
-   locking, because code from mansync targets are shared with non-mansync
-   targets.  Do we get rid of the non-multi-threading option entirely (not
-   nice), or do integer locking for _everything_ even when multi-threading
-   is disabled?  Sigh... (-steve)
-*/
 #ifdef USE_THREADS
-
 #include <pthread.h>
 
 /* We hope pthread_mutex_t* is never larger than void* */
@@ -42,53 +31,13 @@ typedef union {
 	void *dummy;
 } ggi_mutex;
 
-#define _ggiLockInit(mutex) \
-	do { \
-		(mutex).m = _ggi_malloc(sizeof(pthread_mutex_t)); \
-		pthread_mutex_init((mutex).m, NULL); \
-	} while (0)
+#else /* USE_THREADS */
 
-#define _ggiLockDestroy(mutex) \
-	do { \
-		pthread_mutex_destroy((mutex).m); \
-		free((mutex).m); (mutex).m=NULL; \
-	} while (0)
-
-#define _ggiLock(mutex)		pthread_mutex_lock((mutex).m)
-#define _ggiUnlock(mutex)	pthread_mutex_unlock((mutex).m)
-
-/* Returns non-zero if failed to lock. */
-#define _ggiTryLock(mutex)	pthread_mutex_trylock((mutex).m)
-
-#else	/* !defined(USE_THREADS) */
-
-/* We hope int is never larger than void* */
 typedef union {
 	int i;
 	void *dummy;
 } ggi_mutex;
-
-#define _ggiLockInit(mutex)	do { (mutex).i=0; } while (0)
-#define _ggiLockDestroy(mutex)	
-#define _ggiLock(mutex)	\
-	while (++(mutex).i != 1) { (mutex).i--; usleep(10000); }
-#define _ggiUnlock(mutex)	(mutex).i--
-
-/* Returns non-zero if failed to lock. */
-static inline int _ggiTryLock(ggi_mutex mutex) {
-
-	if (++mutex.i != 1) { 
-		mutex.i--; 
-		return 1;
-	} else {
-		return 0;
-	}
-}
-
 #endif /* USE_THREADS */
-
-
-struct ggi_visual;
 
 typedef struct ggi_dlhandle {
 	void   *handle;

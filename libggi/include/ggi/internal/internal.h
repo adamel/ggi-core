@@ -3,6 +3,8 @@
 
 #define _BUILDING_LIBGGI
 
+#include <ggi/types.h>
+
 struct ggi_visual;
 struct ggi_directbuffer;
 typedef struct ggi_visual *ggi_visual_t;
@@ -18,6 +20,69 @@ typedef struct ggi_dlhandle *ggi_lib_id;
 #define CHAR_DIRDELIM '/'
 #define STRING_DIRDELIM "/"
 #endif
+
+/* platemu.c */
+
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
+
+#ifdef HAVE_USLEEP
+#define _ggi_usleep	usleep
+#else
+void _ggi_usleep(unsigned int);
+#endif
+
+/* Stuff to support threads
+
+   This stuff is almost perfect (providing that the libraries use it), but
+   the last vexing problem is that mansync must still be locked even without
+   USE_THREADS.  It gets really ugly if you try to make mansync-specific
+   locking, because code from mansync targets are shared with non-mansync
+   targets.  Do we get rid of the non-multi-threading option entirely (not
+   nice), or do integer locking for _everything_ even when multi-threading
+   is disabled?  Sigh... (-steve)
+*/
+#ifdef USE_THREADS
+
+#define _ggiLockInit(mutex) \
+	do { \
+		(mutex).m = _ggi_malloc(sizeof(pthread_mutex_t)); \
+		pthread_mutex_init((mutex).m, NULL); \
+	} while (0)
+
+#define _ggiLockDestroy(mutex) \
+	do { \
+		pthread_mutex_destroy((mutex).m); \
+		free((mutex).m); (mutex).m=NULL; \
+	} while (0)
+
+#define _ggiLock(mutex)		pthread_mutex_lock((mutex).m)
+#define _ggiUnlock(mutex)	pthread_mutex_unlock((mutex).m)
+
+/* Returns non-zero if failed to lock. */
+#define _ggiTryLock(mutex)	pthread_mutex_trylock((mutex).m)
+
+#else	/* USE_THREADS */
+
+#define _ggiLockInit(mutex)	do { (mutex).i=0; } while (0)
+#define _ggiLockDestroy(mutex)	
+#define _ggiLock(mutex)	\
+	while (++(mutex).i != 1) { (mutex).i--; _ggi_usleep(10000); }
+#define _ggiUnlock(mutex)	(mutex).i--
+
+/* Returns non-zero if failed to lock. */
+static inline int _ggiTryLock(ggi_mutex mutex) {
+
+	if (++mutex.i != 1) { 
+		mutex.i--; 
+		return 1;
+	} else {
+		return 0;
+	}
+}
+
+#endif /* USE_THREADS */
 
 /* conf.c */
 int         _ggiLoadConfig(const char *filename);
@@ -95,6 +160,5 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGI_R_PLAN(vis)	(vis->r_frame->buffer.plan)
 #define LIBGGI_W_PLAN(vis)	(vis->w_frame->buffer.plan)
-
 
 #endif /* _GGI_INTERNAL_H */
