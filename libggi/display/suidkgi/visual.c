@@ -211,9 +211,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	ggi_mode mode;
 	int x;
 	
-	if (! priv) {
-		return -1;
-	}
+	LIBGGI_ASSERT(priv != NULL, "display-suidkgi: priv == NULL");
 
 	if (priv->is_up) {
 #if 1

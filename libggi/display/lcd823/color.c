@@ -43,7 +43,7 @@ GGI_lcd823_setPalette(ggi_visual *vis, size_t start, size_t size, const ggi_colo
 	GGIDPRINT_COLOR("GGI_lcd823_setPalette(%p, %d, %d)\n", vis, start, size);
 
 	if (start < 0 || start+size > nocols) {
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	memcpy(LIBGGI_PAL(vis)->clut.data+start, colormap, size*sizeof(ggi_color));

@@ -44,7 +44,7 @@ int GGI_vcsa_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel p)
 	
 	if (VCSA_SEEK(vis, priv, x, y) < 0) {
 		GGIDPRINT_DRAW("display-vcsa: seek failed.\n");
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	buf[0] = (unsigned short) p;
@@ -74,7 +74,7 @@ int GGI_vcsa_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 
 	if (VCSA_SEEK(vis, priv, x, y) < 0) {
 		GGIDPRINT_DRAW("display-vcsa: seek failed.\n");
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	for (i=0; i < w; i++) {
