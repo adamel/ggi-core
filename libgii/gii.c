@@ -352,18 +352,27 @@ struct gii_input *    giiOpen(const char *input,...)
 	const char *fname;
 	int err;
 
+	if (input == NULL) {
+		input = getenv("GII_INPUT");
+		if (input == NULL) {
+			return NULL;
+		}
+		argptr = NULL;
+	} else {
+		va_start(drivers,input);
+		argptr=va_arg(drivers,void *);
+		va_end(drivers);
+	}
+
+	if (NULL==(ret=_giiInputAlloc())) return NULL;
+
+	DPRINT_CORE("Loading driver %s\n",input);
+
 	/* Leave space for up to 256 subsystems ... */
 	/* I don't think we will wrap around - will we ? */
 	giiorigincount+=0x100;	/* Start at next boundary */
 	giiorigincount&=~0x0ff;
 	giiorigincount&=~GII_EV_ORIGIN_SENDEVENT;
-
-	if (NULL==(ret=_giiInputAlloc())) return ret;
-
-	va_start(drivers,input);
-	argptr=va_arg(drivers,void *);
-	va_end(drivers);
-	DPRINT_CORE("Loading driver %s\n",input);
 
 	do {
 		if (ggParseTarget((char *)input,target,1024) == NULL) {
