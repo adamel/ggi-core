@@ -174,6 +174,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
 		= (GT_SIZE(tm->graphtype) * xhook->stride + 7)/8;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
 
 	XMatchVisualInfo(xhook->display, xhook->screen,
 			 GT_DEPTH(tm->graphtype),
@@ -181,6 +183,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 			 : TrueColor, &vinfo);
 
 	/* Fill in ggi_pixelformat */
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	xhook->red_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
 	xhook->green_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
 	xhook->blue_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
@@ -191,9 +194,6 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(tm->graphtype)) - 1;
 	else
 		LIBGGI_PIXFMT(vis)->clut_mask = 0;
-
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
-
 
 /* 
  * Not needed. We already have the information.
@@ -269,8 +269,10 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	tm->dpp.x = 1;
 	tm->dpp.y = 1;
 
-	if(ggiGT2BPP(tm->graphtype) != xhook->depth) {
-		if(tm->graphtype != GGI_AUTO)
+	/* FIXME, should handle other gts than the predefined ones */
+	if (GT_DEPTH(tm->graphtype) != xhook->depth 
+	    || GT_SIZE(tm->graphtype) != xhook->size) {
+		if (tm->graphtype != GT_AUTO)
 			err = -1;
 		tm->graphtype = ggiBPP2GT(xhook->depth);
 	}

@@ -5,10 +5,6 @@
    Copyright (C) 1997 Steve Cheng <elmert@ipoline.com>
    Copyright (C) 1997 Andreas Beck - becka@uni-duesseldorf.de
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -63,9 +59,12 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 		return closest;
 	} else {
 #define DOSHIFT(val,shift) (((shift) < 0) ? ((ggi_pixel)val) << -(shift) : ((ggi_pixel)val) >> (shift))
-		return (DOSHIFT(col->r,xhook->red_shift) & LIBGGI_PIXFMT(vis)->red_mask)
-			| (DOSHIFT(col->g,xhook->green_shift) & LIBGGI_PIXFMT(vis)->green_mask)
-			| (DOSHIFT(col->b,xhook->blue_shift) & LIBGGI_PIXFMT(vis)->blue_mask);
+		return (DOSHIFT(col->r,xhook->red_shift) 
+			& LIBGGI_PIXFMT(vis)->red_mask)
+			| (DOSHIFT(col->g,xhook->green_shift)
+			   & LIBGGI_PIXFMT(vis)->green_mask)
+			| (DOSHIFT(col->b,xhook->blue_shift)
+			   & LIBGGI_PIXFMT(vis)->blue_mask);
 #undef DOSHIFT
 	}
 }

@@ -73,6 +73,7 @@ struct Xhooks {
 	unsigned width;
 	unsigned height;
 	unsigned depth;
+	unsigned size;
 	Colormap cmap;
 	int XLibLock;	/* SpinLock would probably be more secure, but ... */
         int nocols;	/* Number of colors in the colormap */

@@ -129,11 +129,10 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		(unsigned int*)&z,
 		&xhook->depth);
 	
-	if (xhook->depth == 24)
-		xhook->depth = _GGIgetbpp(vis);
+	xhook->size = _GGIgetbpp(vis);
 
-	DPRINT("Virtwidth: %d, depth: %d\n", 
-		xhook->width, xhook->depth);
+	DPRINT("Virtwidth: %d, depth: %d, size: %d\n", 
+		xhook->width, xhook->depth, xhook->size);
 
 	/* Get XF86VidMode modelines */
 	XF86VidModeGetAllModeLines(xhook->display, xhook->screen,
