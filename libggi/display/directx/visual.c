@@ -61,7 +61,7 @@ static const gg_option optlist[] =
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	directx_priv *priv = LIBGGI_PRIVATE(vis);
+	directx_priv *priv = GGIDIRECTX_PRIV(vis);
 
 	EnterCriticalSection(&priv->cs);
 	DDShutdown(priv);
