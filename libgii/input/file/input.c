@@ -38,7 +38,8 @@ enum outtype { STDIN, FIL, PIPE };
 typedef struct {
 	enum outtype	 type;
 	FILE		*fil;
-	long		 timediff;
+	struct timeval   start_here;
+	struct timeval   start_file;
 	gii_event	 event;
 	uint8		*datastart;
 } file_priv;
@@ -59,23 +60,44 @@ read_event(file_priv *priv)
 	return 1;
 }
 
+static inline int 
+is_event_ready(gii_input *inp)
+{
+	file_priv *priv = inp->priv;
+	struct timeval tv;
+	long milli_here, milli_file;
+
+	gettimeofday(&tv, NULL);
+
+	milli_here = (tv.tv_sec  - priv->start_here.tv_sec)  * 1000 +
+	             (tv.tv_usec - priv->start_here.tv_usec) / 1000;
+
+	milli_file = (priv->event.any.time.tv_sec  - 
+			priv->start_file.tv_sec)  * 1000 +
+	             (priv->event.any.time.tv_usec - 
+			priv->start_file.tv_usec) / 1000;
+
+	if (milli_here >= milli_file) {
+		priv->event.any.time = tv;
+		return 1;
+	}
+
+	return 0;
+}
 
 static gii_event_mask
 GII_file_poll(gii_input *inp, void *arg)
 {
 	file_priv *priv = inp->priv;
-	struct timeval tv;
 	int rc = 0;
 
 	GIIDPRINT_EVENTS("GII_file_poll(%p, %p) called\n", inp, arg);
 
-	gettimeofday(&tv, NULL);
-	
-	while (tv.tv_sec > priv->event.any.time.tv_sec ||
-	       (tv.tv_sec >= priv->event.any.time.tv_sec &&
-		tv.tv_usec >= priv->event.any.time.tv_usec)) {
+	while (is_event_ready(inp)) {
+
 		rc |= (1 << priv->event.any.type);
 		_giiEvQueueAdd(inp, &priv->event);
+
 		if (!read_event(priv)) {
 			/* No more events to be read */
 			inp->curreventmask = inp->targetcan = 0;
@@ -85,8 +107,6 @@ GII_file_poll(gii_input *inp, void *arg)
 
 			return rc;
 		}
-		priv->event.any.time.tv_sec += priv->timediff;
-		gettimeofday(&tv, NULL);
 	}
 
 	return rc;
@@ -123,9 +143,9 @@ static gii_cmddata_getdevinfo devinfo =
 {
 	"File",				/* long device name */
 	"file",				/* shorthand */
-	emAll,				/* can_generate */
-	~0,				/* 256 pseudo buttons */
-	~0,				/* no valuators */
+	emAll,				/* all event types */
+	~0,				/* all buttons */
+	~0,				/* all valuators */
 };
 
 static void send_devinfo(gii_input *inp)
@@ -216,10 +236,12 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	gettimeofday(&tv, NULL);
 
-	priv->timediff = tv.tv_sec - priv->event.any.time.tv_sec;
-	priv->event.any.time.tv_sec = tv.tv_sec;
+	priv->start_here = tv;
+	priv->start_file = priv->event.any.time;
 
-	GIIDPRINT_EVENTS("input-file: timediff = %d\n", priv->timediff);
+	GIIDPRINT_EVENTS("input-file: start_here=(%d,%d) start_file=(%d,%d)", 
+		priv->start_here.tv_sec, priv->start_here.tv_usec,
+		priv->start_file.tv_sec, priv->start_file.tv_usec);
 
 	inp->maxfd = 0;
 	inp->curreventmask = inp->targetcan = emAll;
