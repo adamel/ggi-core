@@ -29,30 +29,23 @@
  */
 ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
-	int intensity;
-
-	/* If more that two colors are brighter than
-	 * mid-intenisty, turn on the intensity bit..
+	/* If the average intensity is more
+	 * than one third, turn on the bit..
  	 */
-	intensity=(col->r+col->b+col->g);
-	intensity = (intensity >= 2*0x8000) ? 1 : 0;
 
-	return	intensity;
+	return ((ggi_uint)(col->r)+col->b+col->g)>=0x10000;
 }
 
 /* Map `BW' pixel to color
  */
 int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 {
-	if (pixel > 1)
+	if ((pixel>1) || (col==NULL))
 		return -1;
 
-	if (pixel&1) 
-		col->r=col->g=col->b=0xFFFF;
-	else
-		col->r=col->g=col->b=0;
+	col->r=col->g=col->b=-pixel;
 
-	return 0;	
+	return 0;
 }
 
 /* Pack the colors into an array
