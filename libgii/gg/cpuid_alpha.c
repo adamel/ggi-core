@@ -44,7 +44,11 @@ gg_swartype ggGetSwarType(void)
 
 		cpuid_tested = 1;
 		rvb = 0x0000000000000100;	/* Bit 8 = MVI (a.k.a. MAX) */
+#ifdef __DECC
+		rc = asm("amask %a0, %r0", (rvb));
+#else
 		__asm__ __volatile__("amask %1, %0":"=r"(rc):"rI"(rvb));
+#endif
 		/* will clear bits representing features that ARE present. */
 		if (!rc)
 			swars_detected |= GG_SWAR_MVI;
