@@ -1732,9 +1732,9 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 
 	/* First check, if there are resources depending on res.
-	 * If hasDependenResources is false, releaselist contains the
-	 * resource to release. If true, releaselist contains the
-	 * dependent resource additionally.
+	 * If hasDependenResources is true, releaselist contains the
+	 * resource to release plus the ones depending on it.
+	 * If false, 'releaselist' is NULL.
 	 */
 	hasDependentResources = ggiGAGetDependentResources(reslist, res,
 							&releaselist);
@@ -1746,10 +1746,12 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 		 * and carbs continue to exist w/o the
 		 * tank, but not the other way around.
 		 */
-		if (!ggiGAIsSafe2Release(releaselist)) {
+		if (!ggiGAIsSafe2Release(reslist, res, releaselist)) {
 			rc = GALLOC_EFAILED;
 			goto err1;
 		}	/* if */
+	} else {
+		ggiGAClone(res, &releaselist);
 	}	/* if */
 
 	/* Now release res including all resources depend on it.
