@@ -48,7 +48,8 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	
-	DPRINT_COLOR("X setpalette.\n");
+	DPRINT_COLOR("GGI_X_setpalvec(%p, %d, %d, {%d, %d, %d}) called\n", vis,
+		     start, len, colormap->r,colormap->g ,colormap->b);
 
 	if (colormap==NULL)
 		return -1;
@@ -75,6 +76,9 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	if ( start     < xhook->cmap_first ) xhook->cmap_first = start;
 	if ( start+len > xhook->cmap_last  ) xhook->cmap_last  = start+len;
+
+	DPRINT_COLOR("X setpalvec success\n");
+	
 
 	return 0;
 }
