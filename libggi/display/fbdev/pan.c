@@ -27,9 +27,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <sys/ioctl.h>
 
 #include <linux/fb.h>
 
@@ -65,7 +62,7 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 	ff->var.xoffset = x;
 	ff->var.yoffset = y + vis->d_frame_num * LIBGGI_VIRTY(vis);
 
-	err = ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->var); 
+	err = fbdev_doioctl(vis, FBIOPAN_DISPLAY, &ff->var); 
 	
 	if (err) {
 		GGIDPRINT("display-fbdev: PAN_DISPLAY failed.\n");

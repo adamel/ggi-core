@@ -3,7 +3,8 @@
 
    Display-FBDEV
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,9 +28,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <sys/ioctl.h>
+
 #include <linux/fb.h>
 
 #include <ggi/internal/ggi-dl.h>
@@ -70,7 +69,7 @@ GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		ff->blues[start]  = colormap->b;
 	}
 
-	if (ioctl(LIBGGI_FD(vis), FBIOPUTCMAP, &cmap) < 0) {
+	if (fbdev_doioctl(vis, FBIOPUTCMAP, &cmap) < 0) {
 		GGIDPRINT_COLOR("display-fbdev: PUTCMAP failed.");
 		return -1;
 	}

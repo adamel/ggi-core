@@ -3,7 +3,8 @@
 
    Display-FBDEV
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -251,13 +252,13 @@ static int do_change_mode(ggi_visual *vis)
 	}
 	
 	/* tell framebuffer to change mode */
-	if (ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &var) < 0) {
+	if (fbdev_doioctl(vis, FBIOPUT_VSCREENINFO, &var) < 0) {
 		perror("display-fbdev: FBIOPUT_VSCREENINFO");
 		return -1;
 	}
 	priv->var = var;
 
-	if (ioctl(LIBGGI_FD(vis), FBIOGET_FSCREENINFO, &priv->fix) < 0) {
+	if (fbdev_doioctl(vis, FBIOGET_FSCREENINFO, &priv->fix) < 0) {
 		perror("display-fbdev: FBIOGET_FSCREENINFO");
 		return GGI_EFATAL;
 	}
@@ -371,7 +372,11 @@ static int do_mmap(ggi_visual *vis)
 
 	priv->frame_size = xres_in_bytes * LIBGGI_VIRTY(vis);
 	priv->fb_size = priv->frame_size * LIBGGI_MODE(vis)->frames;
+#ifdef GGIFBDEV_MAP_EXACT
 	priv->mmap_size = (priv->fb_size + 0x0fff) & ~0x0fff;
+#else	
+	priv->mmap_size = priv->fix.smem_len;
+#endif
 	
 	GGIDPRINT_MODE("display-fbdev: frame_size=0x%x fb_size=0x%x "
 		    "mmap_size=0x%x\n", priv->frame_size,
@@ -571,9 +576,9 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 		memset(priv->fb_ptr, 0, priv->mmap_size);
 		munmap(priv->fb_ptr, priv->mmap_size);
 	}
-	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &priv->orig_var);
+	fbdev_doioctl(vis, FBIOPUT_VSCREENINFO, &priv->orig_var);
 	if (priv->fix.xpanstep != 0 || priv->fix.ypanstep != 0) {
-		ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &priv->orig_var);
+		fbdev_doioctl(vis, FBIOPAN_DISPLAY, &priv->orig_var);
 	}
 
 	return 0;

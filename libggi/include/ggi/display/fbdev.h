@@ -3,7 +3,8 @@
 
    Display-FBDEV
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,6 +29,8 @@
 #ifndef _GGI_DISPLAY_FBDEV_H
 #define _GGI_DISPLAY_FBDEV_H
 
+#include <errno.h>
+#include <sys/ioctl.h>
 #include <linux/fb.h>
 
 #include <ggi/internal/ggi-dl.h>
@@ -46,15 +49,16 @@ ggifunc_setdisplayframe	GGI_fbdev_setdisplayframe;
 
 
 /* Visual-specific private data */
-
 typedef struct fbdev_hook
 {	
 	/* Framebuffer info */
-	int   vtswitchfd;
 	void *fb_ptr;
 	long  fb_size;
 	long  mmap_size;
 	long  frame_size;
+	int   fbnum;
+	int   vtnum;
+	int   visidx;
 
 	struct fb_var_screeninfo var;
 	struct fb_fix_screeninfo fix;
@@ -72,7 +76,7 @@ typedef struct fbdev_hook
 	uint16 *orig_greens;
 	uint16 *orig_blues;
 
-	/* Miscellaneous */
+	/* VT switching and inputs */
 	int dohalt;
 	int autoswitch;
 	int switchpending;
@@ -89,12 +93,54 @@ typedef struct fbdev_hook
 	volatile uint8  *mmioaddr;	/* Faster access for accel lib */
 	ggifunc_flush	  *flush;
 	ggifunc_idleaccel *idleaccel;
+
+	/* Misc */
+	void	*lock;		/* Pointer to the fbdev common lock */
+	int	*refcount;	/* Pointer to the refcount */
 } fbdev_hook;
 
 #define FBDEV_PRIV(vis) ((fbdev_hook *)LIBGGI_PRIVATE(vis))
 
+/* Multihead safe ioctls */
+#ifdef FBDEV_MH
+static inline int fbdev_doioctl(ggi_visual *vis, int req, void *arg)
+{
+	struct fb_con2fbmap conmap;
+	fbdev_hook *priv = FBDEV_PRIV(vis);
+	int ret;
+	int err; /* In case ggUnlock modifies errno */
+
+	if (*priv->refcount > 1) {
+		ggLock(priv->lock);
+		conmap.console = priv->vtnum;
+		conmap.framebuffer = priv->fbnum;
+		if (ioctl(LIBGGI_FD(vis), FBIOPUT_CON2FBMAP, &conmap) != 0) {
+			err = errno;
+			GGIDPRINT_MISC("FBIOPUT_CON2FBMAP failed for vis: %p\n", vis);
+			ggUnlock(priv->lock);
+			errno = err;
+			return -1;
+		}
+		GGIDPRINT_MISC("FBIOPUT_CON2FBMAP vis: %p, vt: %d, fb: %d\n",
+			       vis, priv->vtnum, priv->fbnum);
+		ret = ioctl(LIBGGI_FD(vis), req, arg);
+		err = errno;
+		ggUnlock(priv->lock);
+		errno = err;
+
+		return ret;
+	} else {
+		return ioctl(LIBGGI_FD(vis), req, arg);
+	}
+}
+#else
+static inline int fbdev_doioctl(ggi_visual *vis, int req, void *arg)
+{
+	return ioctl(LIBGGI_FD(vis), req, arg);
+}
+#endif
+
 #define FBDEV_INP_KBD    0x01
 #define FBDEV_INP_MOUSE  0x02
-#define FBDEV_INP_VT     0x04   /* not really an input. too bad */
 
 #endif /* _GGI_DISPLAY_FBDEV_H */
