@@ -1,5 +1,5 @@
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-kgi_Radeon_galloc_la_LIBADD = $(top_builddir)/galloc/libgalloc.la -lggi -lgg
+kgi_Radeon_galloc_la_LIBADD = $(top_builddir)/galloc/libggigalloc.la -lggi -lgg
 kgi_Radeon_galloc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 	-export-symbols $(srcdir)/EXPSYMS
 
