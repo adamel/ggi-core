@@ -149,6 +149,42 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 
 	ggievent.any.size=sizeof(ggi_pbutton_event);
 
+#if 0
+	i = 0;
+	while(button_change ^= i)
+	{
+		switch(button_change)
+		{
+		case MOUSE_LEFTBUTTON: i = MOUSE_LEFTBUTTON;
+			ggievent.pbutton.button = 1; break;
+		case MOUSE_RIGHTBUTTON: i = MOUSE_RIGHTBUTTON;
+			ggievent.pbutton.button = 2; break;
+		case MOUSE_MIDDLEBUTTON: i = MOUSE_MIDDLEBUTTON;
+			ggievent.pbutton.button = 4; break;
+#ifdef MOUSE_FOURTHBUTTON
+		case MOUSE_FOURTHBUTTON: i = MOUSE_FOURTHBUTTON;
+			ggievent.pbutton.button = 8; break;
+		case MOUSE_FIFTHBUTTON: i = MOUSE_FIFTHBUTTON;
+			ggievent.pbutton.button = 16; break;
+		case MOUSE_SIXTHBUTTON: i = MOUSE_SIXTHBUTTON;
+			ggievent.pbutton.button = 32; break;
+		case MOUSE_RESETBUTTON: i = MOUSE_RESETBUTTON;
+			ggievent.pbutton.button = 64; break;
+#endif
+		}
+		
+		if(button & i) {
+			ggievent.pbutton.state = 1;
+			ggievent.any.type = evPtrButtonPress;
+		} else {
+			ggievent.pbutton.state = 0;
+			ggievent.any.type = evPtrButtonRelease;
+		}
+
+		_ggiEvQueueAdd(_GGI_ev_vis, &ggievent);
+	}
+#endif
+
 	if(button_change & MOUSE_LEFTBUTTON) {
 		ggievent.pbutton.button = 1;
 		if(button & MOUSE_LEFTBUTTON) {

@@ -138,9 +138,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 	
-	SVGA_PRIV(vis)->nocols=0;
-	SVGA_PRIV(vis)->colormap=NULL;
-	
 	_GGI_ev_vis = vis;
 
 	/* Save original signal handlers because SVGAlib will set its own */

@@ -75,8 +75,6 @@
 #include "../common/modelist.h"
 
 struct svga_priv {
-	int                nocols;
-	ggi_color         *colormap;
 	ggi_modelistmode  *availmodes;
 	char               islinear;
 	char               ismodex;

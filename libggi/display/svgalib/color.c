@@ -27,77 +27,22 @@
 #include "ggi-dl.h"
 #include "vgavisual.h"
 
-/* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
- * and the measure for "closest" istn't well defined for RGB anyway.
- */
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
-{
-	int closest=0;
-	int i;
-	unsigned short closedist=0xffff,dist,d;
-	
-#undef ABS
-#define ABS(a,b) ( (a>b) ? a-b : b-a )
-		for (i=0;i<SVGA_PRIV(vis)->nocols;i++) {
-			dist=ABS(col->r,SVGA_PRIV(vis)->colormap[i].r);
-			if (dist >= closedist) continue;
-			d   =ABS(col->g,SVGA_PRIV(vis)->colormap[i].g);
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			d   =ABS(col->b,SVGA_PRIV(vis)->colormap[i].b);
-#undef ABS
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			closest=i;
-			if (dist==0) break;
-			closedist=dist;
-		}
-		DPRINT("colmap: chose %x,%x,%x (%d) for %x,%x,%x.",
-			SVGA_PRIV(vis)->colormap[closest].r,
-			SVGA_PRIV(vis)->colormap[closest].g,
-			SVGA_PRIV(vis)->colormap[closest].b,closest,
-			col->r,col->g,col->b
-			);
-		return closest;
-}
-
-/* Map pixel to color
- */
-int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
-{
-	if (col==NULL || pixel>=SVGA_PRIV(vis)->nocols)
-		return -1;
-
-	*col=SVGA_PRIV(vis)->colormap[pixel];
-
-	return 0;	
-}
-
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap) {
 	int i;
 
-	if (colormap==NULL || start+len >SVGA_PRIV(vis)->nocols)
+	if (vis->palette==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
 		return -1;
                         
-	memcpy(SVGA_PRIV(vis)->colormap+start,colormap,len*sizeof(ggi_color)); 
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color)); 
 
 	/* vga_setpalette takes 6-bit r,g,b,
 	   so we need to scale ggi_color's 16-bit values. */
-	for(i = start; i<start+len; i++)
-		vga_setpalette(i, SVGA_PRIV(vis)->colormap[i].r >>10,
-				SVGA_PRIV(vis)->colormap[i].g >>10,
-				SVGA_PRIV(vis)->colormap[i].b >>10);
-	return 0;
-
-}
-
-int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
-{
-	if (colormap==NULL || start+len >SVGA_PRIV(vis)->nocols)
-		return -1;
-
-	/* We can use vga_getpalvec here instead */
-	memcpy(colormap,SVGA_PRIV(vis)->colormap+start,len*sizeof(ggi_color));
-
+	for(i = start; i<start+len; i++) {
+		vga_setpalette(i, colormap->r >>10,
+				  colormap->g >>10,
+				  colormap->b >>10);
+		colormap++;
+	}
+	
 	return 0;
 }

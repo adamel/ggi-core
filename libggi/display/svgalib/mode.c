@@ -160,9 +160,23 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	/* set up palette */
-	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
-		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		int i = (1 << GT_DEPTH(tm->graphtype)) - 1;
+		int r, g, b;
+
+		vis->palette = _ggi_malloc((1 << GT_DEPTH(tm->graphtype))*
 					sizeof(ggi_color));
+
+		vis->opcolor->setpalvec=GGIsetpalvec;
+
+		/* Load current palette */
+		for(;i>=0;i--) {
+			vga_getpalette(i, &r, &g, &b);
+			vis->palette[i].r = r << 10;
+			vis->palette[i].g = g << 10;
+			vis->palette[i].b = b << 10;
+			DPRINT("vga_getpalette: r %X g %X b %X\n", r, g, b);
+		}
 	}
 
 /* virt.x != visible.x should be possible with this,
@@ -187,30 +201,6 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		}
 	}
 
-	/* Override the color operations for X if we are 8 bit palette. */
-	if (SVGA_PRIV(vis)->colormap) {
-		free(SVGA_PRIV(vis)->colormap);SVGA_PRIV(vis)->colormap=NULL;
-	}
-
-	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
-
-		int x;
-		SVGA_PRIV(vis)->nocols=256;
-		SVGA_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
-		for(x=0;x<SVGA_PRIV(vis)->nocols;x++)
-			{
-				SVGA_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
-				SVGA_PRIV(vis)->colormap[x].g=((x&0x1c)>>2)*0x2492;
-				SVGA_PRIV(vis)->colormap[x].b=((x&0x03)   )*0x5555;
-			}
-		vis->opcolor->mapcolor=GGImapcolor;
-		vis->opcolor->unmappixel=GGIunmappixel;
-		vis->opcolor->setpalvec=GGIsetpalvec;
-		vis->opcolor->getpalvec=GGIgetpalvec;
-		/* This is just to trigger the initial setup. */
-		GGIsetpalvec(vis,0,256,SVGA_PRIV(vis)->colormap);
-	}
-
 	/* Doesn't work correct */
 	/*vis->opdraw->setorigin=GGIsetorigin;*/
 	
@@ -229,6 +219,10 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		vis->opdraw->gethline=GGIgethline;
 		vis->opdraw->putbox=GGIputbox;
 	}
+
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
+		vis->opcolor->setpalvec=GGIsetpalvec;
+
 	return 0;
 }
 
