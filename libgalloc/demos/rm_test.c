@@ -27,59 +27,69 @@
 
 int draw_ruler(ggi_visual_t vis, 
 	       int x, int y, int w, int h, 
-	       int step, ggi_pixel color) {
-  int i;
-  ggiSetGCForeground(vis, color);
-  for (i = x; i < w; i += RULER_STEP * step) {
-    ggiDrawVLine(vis, i, y * RULER_STEP, h * RULER_STEP);
-  }
-  return 0;
-}
+	       int step, ggi_pixel color)
+{
+	int i;
+
+	ggiSetGCForeground(vis, color);
+	for (i = x; i < w; i += RULER_STEP * step) {
+		ggiDrawVLine(vis, i, y * RULER_STEP, h * RULER_STEP);
+	}	/* for */
+
+	return 0;
+}	/* draw_ruler */
+
 
 int draw_range(ggi_visual_t vis, int yoff, int visy,
-	       rm_rangelist r, int idx) {
+	       rm_rangelist r, int idx)
+{
+	ggi_color scratch;
 
-  ggi_color scratch;
+	scratch.r = (idx * 43 % 255) * 255;
+	scratch.b = ((idx * 43 + 80) % 255) * 255;
+	scratch.g = ((idx * 43 - 80) % 255) * 255;
+	scratch.a = 0;
 
-  scratch.r = (idx * 43 % 255) * 255;
-  scratch.b = ((idx * 43 + 80) % 255) * 255;
-  scratch.g = ((idx * 43 - 80) % 255) * 255;
-  scratch.a = 0;
+	ggiSetGCForeground(vis, ggiMapColor(vis, &scratch));
 
-  ggiSetGCForeground(vis, ggiMapColor(vis, &scratch));
+	ggiDrawBox(vis, 
+		RM_START(r,idx) * RULER_STEP, 
+		(idx + yoff) * RULER_STEP, 
+  		RM_W(r,idx) * RULER_STEP,
+		RULER_STEP);
 
-  ggiDrawBox(vis, 
-	     RM_START(r,idx) * RULER_STEP, 
-	     (idx + yoff) * RULER_STEP, 
-  	     RM_W(r,idx) * RULER_STEP,
-	     RULER_STEP);
+	ggiDrawVLine(vis,
+		RM_START(r,idx) * RULER_STEP,
+		(RM_ALIGN(r,idx) + 1) * RULER_STEP,
+		visy - RM_ALIGN(r,idx) * RULER_STEP);
 
-  ggiDrawVLine(vis,
-	       RM_START(r,idx) * RULER_STEP,
-	       (RM_ALIGN(r,idx) + 1) * RULER_STEP,
-	       visy - RM_ALIGN(r,idx) * RULER_STEP);
-
-  ggiDrawVLine(vis,
-	       RM_END(r,idx) * RULER_STEP,
-	       (idx + yoff) * RULER_STEP,
-	       visy - (idx + yoff) * RULER_STEP);
+	ggiDrawVLine(vis,
+		RM_END(r,idx) * RULER_STEP,
+		(idx + yoff) * RULER_STEP,
+		visy - (idx + yoff) * RULER_STEP);
 
 
-  return 0;
+	return 0;
 
-}
+}	/* draw_range */
 
-int draw_rangelist(ggi_visual_t vis, int yoff, int visx, int visy, rm_rangelist r) {
-  int idx, bar;
 
-  idx = bar = 0;
-  while (RM_OWNER(r, idx) != NULL) {
-    if (!bar && RM_START(r,idx) == 0) bar = idx + 1;
-    draw_range(vis, yoff + (!!bar), visy, r, idx);
-    idx++;
-  }
-  return bar;
-}
+
+int draw_rangelist(ggi_visual_t vis,
+		   int yoff, int visx, int visy, rm_rangelist r)
+{
+	int idx, bar;
+
+	idx = bar = 0;
+	while (RM_OWNER(r, idx) != NULL) {
+		if (!bar && RM_START(r,idx) == 0) bar = idx + 1;
+		draw_range(vis, yoff + (!!bar), visy, r, idx);
+		idx++;
+	}	/* while */
+
+	return bar;
+}	/* draw_rangelist */
+
 
 static int do_demo(ggi_visual_t vis)
 {
@@ -211,7 +221,7 @@ static int do_demo(ggi_visual_t vis)
 cleanup:
 
 	return rc;
-}
+}	/* do_demo */
 
 
 
@@ -243,4 +253,4 @@ int main(void)
 	ggiExit();
 
 	return 0;
-}
+}	/* main */
