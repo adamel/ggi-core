@@ -1,15 +1,8 @@
 <!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
 
-
-
-
-
-
-
-
 <Book>
-	<Title>LibGGI API Documentation
-	<TitleAbbrev>LibGGI DocBook
+	<Title>LibGGI API Documentation</Title>
+	<TitleAbbrev>LibGGI DocBook</TitleAbbrev>
 
 	<BookInfo>
 	<AuthorGroup>
@@ -19,7 +12,7 @@
 			<AuthorBlurb><Para>
 				Steve Cheng (<Email>steve@ggi-project.org</Email>)
 				likes to hack GGI.
-			</AuthorBlurb>
+			</Para></AuthorBlurb>
 		</Author>
 
 		<Author>
@@ -28,7 +21,7 @@
 			<AuthorBlurb><Para>
 				Hartmut Niemann maintains documentation for
 				the GGI Project.
-			</AuthorBlurb>
+			</Para></AuthorBlurb>
 		</Author>
 	</AuthorGroup>
 
@@ -36,34 +29,33 @@
 	This document describes the application programming interface for LibGGI, 
 	an extremely flexible and extensible, dynamic drawing library developed 
 	by the GGI project.
-	</Abstract>
+	</Para></Abstract>
 
 	<ReleaseInfo/For libggi 2.0, imminent release/
 
 	<LegalNotice>
 
-	<Para>
+<Para>
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
    the rights to use, copy, modify, merge, publish, distribute, sublicense,
    and/or sell copies of the Software, and to permit persons to whom the
    Software is furnished to do so, subject to the following conditions:
-
-	<Para>
+</Para>
+<Para>
    The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
-
-	<Para>
+</Para>
+<Para>
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-	</LegalNotice>
+</Para>
+</LegalNotice>
 
 	</BookInfo>
 
@@ -76,12 +68,14 @@ are being implemented and tested.  However, if you
 encounter any differences between this documentation and the implementation,
 or have any other questions or comments on this documentation, please mail us
 at <Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
+</Para>
 
 <Para>
 You are now looking at the DocBook version of the LibGGI documentation,
 This SGML source can be used to generate Unix manpages, HTML and text
 automatically.
 </Para>
+
 
 </Preface>
 
@@ -99,13 +93,13 @@ automatically.
 <Para>
 LibGGI, the dynamic GGI (General Graphics Interface) library 
 is a flexible drawing library.
-
+</Para>
 <Para>
 It provides an opaque interface to the display's acceleration functions. It
 was originally intended to allow user programs to interface with KGI, the
 GGI Kernel Graphics Interface, but other display types can be easily used by
 loading the appropriate "display target" (e.g. X, memory).
-
+</Para>
 <Para>
 LibGGI consists of a main library (<Filename/libggi.so/) and a multitude of
 dynamic drivers. The library then loads the necessary "drivers" for the
@@ -113,12 +107,13 @@ requested mode, taking hints from the graphics device if necessary.
 LibGGI
 can also load extension libraries, e.g. to provide enhanced 2D and 3D
 functions.
-
+</Para>
 <Para>
 It has been designed after having a look at several existing libraries,
 and so far we have found porting to be quite simple from and to most of
 them.
-
+</Para>
+</Chapter>
 
 <Chapter>
 <Title/General/
@@ -126,23 +121,25 @@ them.
 <Para>To use LibGGI, #include <Filename>ggi/ggi.h</FileName> in a C program.
 LibGGI functions are prefixed with <Literal/ggi/, and other #defines are
 prefixed with <Literal/GGI_/.
-
+</Para>
 <Para>Most LibGGI functions return <ReturnValue/0/ to indicate success, and
 a negative error code to indicate errors.  <ReturnValue/Return codes greater than
 0/ are usually additional hints or other non-negative integer data.
-
+</Para>
 <Para>A list of error codes and descriptions can be found in the 
 <Filename>ggi/errors.h</Filename> file, which is part of the
 <Application>LibGGI/LibGG</> package.
- 
+</Para>
+</Chapter>
+
 <Chapter>
 <Title/Library control/
 
 <RefEntry>
 
 <RefMeta>
-<RefEntryTitle>ggiInit
-<ManVolNum>3ggi
+<RefEntryTitle>ggiInit</RefEntryTitle>
+<ManVolNum>3ggi</ManVolNum>
 <RefMiscInfo/GGI/
 </RefMeta>
 
@@ -153,14 +150,17 @@ a negative error code to indicate errors.  <ReturnValue/Return codes greater tha
 </RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
-<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
+<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;</FuncSynopsisInfo>
 <FuncPrototype>
 <FuncDef/int ggiInit/
 <Void>
+</FuncPrototype>
 <FuncPrototype>
 <FuncDef/int ggiExit/
 <Void>
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype>
+</FuncSynopsis>
+</RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -168,45 +168,49 @@ a negative error code to indicate errors.  <ReturnValue/Return codes greater tha
 <Para>
 <Function/ggiInit/ initalizes the library. This function must be called
 before using other LibGGI functions; otherwise the results will be undefined.
-
+</Para>
 <Para>
 <Function/ggiExit/ uninitializes the library (after being initalized by
 <Function/ggiInit/) and automatically cleanup if necessary.  This should be
 called after an application is finished with the library.  If any GGI
 functions are called after the library has been uninitialized, the results
 will be undefined.
-
+</Para>
 <Para>
 <Function/ggiInit/ allows multiple invocations.  A reference count is
 maintained, and to completely uninitialize the library, <Function/ggiExit/
 must be called as many times as <Function/ggiInit/ has been called
 beforehand.
+</Para>
+</RefSect1>
 
 <RefSect1>
 <Title/Return value/
 
 <Para>
 <Function/ggiInit/ returns <ReturnValue/0/ for OK, otherwise an error code.
-
+</Para>
 <Para>
 <Function/ggiExit/ returns:
 
 <VariableList>
 <VarListEntry><Term><ReturnValue/0/
-	<ListItem><Para>
-		after successfully cleaning up,
-<VarListEntry><Term><ReturnValue/&gt; 0/
-	<ListItem><Para>
+	</Term><ListItem><Para>
+		after successfully cleaning up,</Para>
+</ListItem></VarListEntry><VarListEntry><Term><ReturnValue/&gt; 0/
+	</Term><ListItem><Para>
 		the number of 'open' <Function/ggiInit/ calls,
 		if there has been more than one call to <Function/ggiInit/.
 		As <Function/ggiInit/ and <Function/ggiExit/ must be used in
 		properly nested pairs, e.g. the first <Function/ggiExit/
-		after two <Function/ggiInit/s will return 1.
-<VarListEntry><Term><ReturnValue/&lt; 0/
-	<ListItem><Para>
+		after two <Function/ggiInit/s will return 1.</Para>
+</ListItem></VarListEntry><VarListEntry><Term><ReturnValue/&lt; 0/
+	</Term><ListItem><Para>
 		error, especially if more <Function/ggiExit/ calls have
-		been done than <Function/ggiInit/ calls.
-</VariableList>
+		been done than <Function/ggiInit/ calls.</Para>
+</ListItem></VarListEntry></VariableList>
+</Para>
+</RefSect1>
 
 <RefSect1>
 <Title/Examples/
@@ -226,41 +230,54 @@ ggiExit();
 </Example>
 
 
-
+</RefSect1>
+</RefEntry>
 
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiPanic<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
-<RefNameDiv><RefName/ggiPanic/<RefPurpose/Exit LibGGI programs for fatal
-errors/</RefNameDiv>
+<RefMeta>
+<RefEntryTitle>ggiPanic</RefEntryTitle>
+<ManVolNum>3ggi</ManVolNum>
+<RefMiscInfo/GGI/</RefMeta>
+<RefNameDiv>
+<RefName/ggiPanic/
+<RefPurpose/Exit LibGGI programs for fatal errors/
+</RefNameDiv>
 
-<RefSynopsisDiv><FuncSynopsis>
-<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
+<RefSynopsisDiv>
+<FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;</FuncSynopsisInfo>
 <FuncPrototype>
 <FuncDef/int ggiPanic/
 <ParamDef/const char *format, .../
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype>
+</FuncSynopsis>
+</RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
 
 <Para>
 <Function/ggiPanic/ does a graceful shutdown, with
-<CiteRefEntry><RefEntryTitle><Function/printf/<ManVolNum/3/</>-style
+<CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum/3/</>-style
 reporting, taking a format string and any additional variables. It will shut
 down the graphics modes active, close all visuals, print the given error message
 to stderr, and then exit the application.
-
+</Para>
 <Para>
 <Function/ggiPanic/ should only be used by usermode programs when something
 is really screwed, and they do not know what to do. The same applies for
 libraries, but might be used in rare situations such as corruption of
 critical data structures.
+</Para>
+</RefSect1>
 
 <RefSect1>
 <Title/Return value/
 <Para>Never returns.
+</Para>
+</RefSect1>
 
 <RefSect1>
 <Title/Examples/
@@ -274,10 +291,9 @@ if (my_important_struct->magic != MAGIC) {
 }
 </ProgramListing></Example>
 
-
-
-
-
+</RefSect1>
+</RefEntry>
+</Chapter>
 
 
 <Chapter>
@@ -287,13 +303,12 @@ if (my_important_struct->magic != MAGIC) {
 A visual is simply a thing you can draw on. For example, a Virtual Console in
 fullscreen-mode, an X window, an invisible memory area, or a printer. It is
 identified by its handle of type <Type/ggi_visual_t/, which is given to all
-drawing functions to indicate which visual to operate on.
-</Para>
+drawing functions to indicate which visual to operate on.</Para>
 
 <Note>
 <Para>
 Some functions involving drawing, color, palette and frames
-do not work until you have set a mode on a visual.
+do not work until you have set a mode on a visual.</Para>
 </Note>
 
 <Para>
@@ -301,18 +316,22 @@ Each visual is completely independent of other visuals. You can use these
 visuals to display on multiple monitors and/or in multiple windows or to
 work on "virtual" graphics devices like in-memory pixmaps or even PPM files
 on disk.
-
+</Para>
 <Para>
 Most LibGGI functions are passed a visual returned by <Function/ggiOpen/ to know
 where they should operate on.
-
+</Para>
 <Para>
 <Type/ggi_visual_t/ is opaque to the user. Do not try to access any part of
 the structure directly. It may change without notice.
+</Para>
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiOpen<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta>
+<RefEntryTitle>ggiOpen</RefEntryTitle>
+<ManVolNum>3ggi</ManVolNum>
+<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiOpen/
 <RefName/ggiClose/
@@ -320,14 +339,17 @@ the structure directly. It may change without notice.
 </RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
-<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
+<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;</FuncSynopsisInfo>
 <FuncPrototype>
 <FuncDef/ggi_visual_t ggiOpen/
 <ParamDef/const char *display, .../
+</FuncPrototype>
 <FuncPrototype>
 <FuncDef/int ggiClose/
 <ParamDef/ggi_visual_t vis/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype>
+</FuncSynopsis>
+</RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -336,15 +358,17 @@ the structure directly. It may change without notice.
 <Function/ggiOpen/ opens a visual.  The visual is specified as a display
 string, followed by <Symbol/NULL/.  If only <Symbol/NULL/ is specified, the
 default display target is opened.  (This may be specified by the user.)
-
+</Para>
 <Para>The other arguments are for internal purposes only, such as
 <Parameter/argptr/, used to pass driver-specific, non-textual information to
 the driver.
-
+</Para>
 <Para>
 <Function/ggiClose/ releases and destroys an open visual and its associated
 internal control structures. This will close X windows, return consoles to
 text-mode, etc.
+</Para>
+</RefSect1>
 
 
 <RefSect1>
@@ -352,10 +376,12 @@ text-mode, etc.
 
 <Para><Function/ggiOpen/ returns the opened visual (<Type/ggi_visual_t/), or
 <ReturnValue>NULL</ReturnValue> for error.
-
+</Para>
 <Para><Function/ggiClose/ returns <ReturnValue/0/ for OK, otherwise an error
 code.
+</Para>
 
+</RefSect1>
 
 <RefSect1>
 <Title/Examples/
@@ -391,13 +417,17 @@ ggiClose(vis);
 </ProgramListing>
 </Example>
 
+</RefSect1>
+
 <RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiInit/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiInit/</RefEntryTitle><ManVolNum/3/</>
+</Para>
 
+</RefSect1>
 
-
-
+</RefEntry>
+</Chapter>
 
 <Chapter>
 <Title/Mode management/
@@ -405,13 +435,13 @@ ggiClose(vis);
 <Para>
 After opening the visual, you must set a mode (e.g. the dimensions, how many
 colors, etc.) before you can do anything useful with it, such as drawing.
-
+</Para>
 <Sect1>
 <Title>The <StructName/ggi_mode/ struct</Title>
 
 <Para>
 This structure defines a visual's (graphics) mode.
-
+</Para>
 <Para>The definition in <Filename>ggi/ggi.h</Filename> is:
 
 <ProgramListing>
@@ -427,123 +457,123 @@ typedef struct		/* requested by user and changed by driver	*/
         ggi_coord       dpp;            /* dots per pixel               */
 } ggi_mode;
 </ProgramListing>
-
+</Para>
 <Para>
 You usually don't need to care about the definition, if you want to set a
 mode, but it is necessary if you want to find out the mode actually set.
-
+</Para>
 <Para>
 Use of multiple buffering is specified in the <StructField/frames/ member of
 the <StructName/ggi_mode/ struct, as the number of screen buffers needed.
-
+</Para>
 <Para>
 <StructField/dpp/ specifies the number of dots per pixel.  For graphic
 modes, it is 1 (<StructField/x/ and <StructField/y/) by definition.  In text
 modes, it is the font size (each character in text modes is a pixel).
-
+</Para>
 <Para>
 Please note that the visible and virtual size are given in
 <Emphasis/pixels/, not <Emphasis/dots/. This makes a difference for text
 modes, because a character is treated as one pixel, but consists of a
 <Property/dpp.x/ * <Property/dpp.y/ sized matrix of dots.
+</Para>
 
-
-<Sect1>
+</Sect1><Sect1>
 <Title><Type/ggi_graphtype/</Title>
 
 <Para>
 LibGGI defines a number of common graphic types, organized by bitdepth.
-
+</Para>
 <Para>Currently defined graphic types include:
 
 <VariableList>
 <VarListEntry><Term><Symbol/GT_AUTO/
-	<ListItem><Para>
+	</Term><ListItem><Para>
 		equivalent to the GGI_AUTO (see below) for graphic types. 
 		It indincates that any default value may be taken. Where
 		possible this is currently a graphics mode, often the
 		highest.
-
-<VarListEntry>	<Term><Symbol/GT_TEXT16/
-		<Term><Symbol/GT_TEXT32/
-	<ListItem><Para>
+</Para>
+</ListItem></VarListEntry><VarListEntry>	<Term><Symbol/GT_TEXT16/
+		</Term><Term><Symbol/GT_TEXT32/
+	</Term><ListItem><Para>
 		text modes with word- and longword-aligned characters and attributes.
-
-<VarListEntry>	<Term><Symbol/GT_1BIT/
-		<Term><Symbol/GT_4BIT/
-		<Term><Symbol/GT_8BIT/
-	<ListItem><Para>
+</Para>
+</ListItem></VarListEntry><VarListEntry>	<Term><Symbol/GT_1BIT/
+		</Term><Term><Symbol/GT_4BIT/
+		</Term><Term><Symbol/GT_8BIT/
+	</Term><ListItem><Para>
 		(these modes use a palette.)
-
-<VarListEntry>	<Term><Symbol/GT_15BIT/
-		<Term><Symbol/GT_16BIT/
-		<Term><Symbol/GT_24BIT/
-		<Term><Symbol/GT_32BIT/
-	<ListItem><Para>
+</Para>
+</ListItem></VarListEntry><VarListEntry>	<Term><Symbol/GT_15BIT/
+		</Term><Term><Symbol/GT_16BIT/
+		</Term><Term><Symbol/GT_24BIT/
+		</Term><Term><Symbol/GT_32BIT/
+	</Term><ListItem><Para>
 		graphics modes with the respective bits per pixel.  Note that
 		for 32-bit modes, only the size (bits per pixel) is 32-bits, the depth
-		(significant bits) is 24-bit.
-</VariableList>
-
+		(significant bits) is 24-bit.</Para>
+</ListItem></VarListEntry></VariableList>
+</Para>
 <Para>
 The fuller graphic type definition consists of:
 
 <VariableList>
 <VarListEntry><Term><Property/depth/
-	<ListItem><Para>Number of bits-per-pixel
-<VarListEntry><Term>(access) <Property/size/
-	<ListItem><Para>Number of significant bits
-<VarListEntry><Term><Property/scheme/
-	<ListItem><Para>Mode "category": 
+	</Term><ListItem><Para>Number of bits-per-pixel</Para>
+</ListItem></VarListEntry><VarListEntry><Term>(access) <Property/size/
+	</Term><ListItem><Para>Number of significant bits</Para>
+</ListItem></VarListEntry><VarListEntry><Term><Property/scheme/
+	</Term><ListItem><Para>Mode "category": 
 		<VariableList>
 			<VarListEntry><Term><Symbol/GT_TEXT/
-				<ListItem><Para>(text modes),
-			<VarListEntry><Term><Symbol/GT_TRUECOLOR/
-				<ListItem><Para>(pixel is a direct RGB value),
-			<VarListEntry><Term><Symbol/GT_GREYSCALE/
-				<ListItem><Para>(grayscale :-),
-			<VarListEntry><Term><Symbol/GT_PALETTE/
-				<ListItem><Para>(each pixel is an index to a colormap)
-		</VariableList>
-<VarListEntry><Term><Property/subscheme/
-	<ListItem><Para>
+				</Term><ListItem><Para>(text modes),
+			</Para></ListItem></VarListEntry><VarListEntry><Term><Symbol/GT_TRUECOLOR/
+				</Term><ListItem><Para>(pixel is a direct RGB value),
+			</Para></ListItem></VarListEntry><VarListEntry><Term><Symbol/GT_GREYSCALE/
+				</Term><ListItem><Para>(grayscale :-),
+			</Para></ListItem></VarListEntry><VarListEntry><Term><Symbol/GT_PALETTE/
+				</Term><ListItem><Para>(each pixel is an index to a colormap)
+		</Para></ListItem></VarListEntry></VariableList></Para>
+</ListItem></VarListEntry><VarListEntry><Term><Property/subscheme/
+	</Term><ListItem><Para>
 		Miscellaneous info.  Indicates whether the pixel values are
-                in reverse byte or bit order, etc.
-</VariableList>
-
+                in reverse byte or bit order, etc.</Para>
+</ListItem></VarListEntry></VariableList>
+</Para>
 <Para>
 The four aspects of a graphic type above are packed into a
 <Type/ggi_graphtype/.  See <Filename>ggi/types.h</Filename> for details.
-
+</Para>
 <Para>
 However, applications can usually request one of the commonly used
 graphic types above instead of making the graphic type themselves.
-
+</Para>
 <Para>
 Applications can use <Symbol/GT_AUTO/ in any of these fields to get a
 'recommended' setting, and make their own graphic types. However,
 applications can usually request one of the commonly used graphic types
 above instead of making the graphic type themselves.
+</Para>
 
-
-<Sect1>
+</Sect1><Sect1>
 <Title><Symbol/GGI_AUTO/</Title>
 
 <Para>
 If a mode is set or checked, any size parameter may be <Symbol/GGI_AUTO/
 (defined in <Filename>ggi/types.h</>).  This is a placeholder.
-
+</Para>
 <Para>
 The behaviour is:
 
 <ItemizedList>
 <ListItem><Para>All parameters that are specified in <EnVar/GGI_DEFMODE/
-		are taken from there.
-<ListItem><Para>If all parameters are equal <Symbol/GGI_AUTO/, the
+		are taken from there.</Para>
+</ListItem><ListItem><Para>If all parameters are equal <Symbol/GGI_AUTO/, the
 		<EnVar/GGI_DEFMODE/, or, if that is unset, the target's
-		default mode is used.
-</ItemizedList>
-
+		default mode is used.</Para>
+</ListItem></ItemizedList>
+</Para>
 <Para>
 If some paramters are set, then the goal is to find a working
 mode that meets the given constraints.
@@ -551,20 +581,20 @@ mode that meets the given constraints.
 <ItemizedList>
 <ListItem><Para>If a visible size is given but no virtual, the lowest reasonable
 		(taking alignment and accelleration constraints into account)
-		should be used.
-<ListItem><Para>If either visible x or y is given, the other one should give
+		should be used.</Para>
+</ListItem><ListItem><Para>If either visible x or y is given, the other one should give
 		a x/y ratio close to that of the screen size, so normally about
-		4/3.
-<ListItem><Para>If a virtual size is given but no visible, the highest possible
-		visible size is selected.
-<ListItem><Para>If no size is given, the driver uses some builtin default.
-<ListItem><Para>If the graphtype is unspecified, the highest possible graphtype
-		that meets the geometry constraints is set/suggested.
-<ListItem><Para><StructField/dpp.x/ and <StructField/dpp.y/ will be 1 for
+		4/3.</Para>
+</ListItem><ListItem><Para>If a virtual size is given but no visible, the highest possible
+		visible size is selected.</Para>
+</ListItem><ListItem><Para>If no size is given, the driver uses some builtin default.</Para>
+</ListItem><ListItem><Para>If the graphtype is unspecified, the highest possible graphtype
+		that meets the geometry constraints is set/suggested.</Para>
+</ListItem><ListItem><Para><StructField/dpp.x/ and <StructField/dpp.y/ will be 1 for
 		graphics. For text modes the largest possible
 		<StructField/dpp.x/ and <StructField/dpp.y/ (the most
-		fine-grained font) should be used.
-</ItemizedList>
+		fine-grained font) should be used.</Para>
+</ListItem></ItemizedList>
 
 <!--
 
@@ -579,9 +609,9 @@ much what the user expects.
 assume that any further mode setting will not work on the visual and can
 give up.
 -->
+</Para>
 
-
-<Sect1>
+</Sect1><Sect1>
 <Title/Mode negotiation/
 
 <Para>
@@ -589,14 +619,14 @@ There are three types of mode calls:
 
 <ItemizedList>
 <ListItem><Para>The <Function/ggiCheck*Mode/ functions test whether a given
-	mode is acceptable or suggest a better one,
-<ListItem><Para>The <Function/ggiSet*Mode/ functions try to set the
+	mode is acceptable or suggest a better one,</Para>
+</ListItem><ListItem><Para>The <Function/ggiSet*Mode/ functions try to set the
 	specified mode and fail if that is impossible. <Function/ggiSetMode/
 	then returns a better suggestion, as ggiCheck*Mode do.  (Note that
-	the suggested mode is not silently set.)
-<ListItem><Para><Function/ggiGetMode/ returns the mode that is currently set.
-</ItemizedList>
-
+	the suggested mode is not silently set.)</Para>
+</ListItem><ListItem><Para><Function/ggiGetMode/ returns the mode that is currently set.</Para>
+</ListItem></ItemizedList>
+</Para>
 <Para>
 If a mode can not be set, the struct passed
 is changed to the suggested mode as follows:
@@ -607,32 +637,32 @@ is changed to the suggested mode as follows:
 <Para>Resolutions are always adjusted <Emphasis/up/. If you want the
 next lower, start out at 1,1 (or somewhere else reasonable) and jump up the
 ladder.
-
+</Para>
 <Para>
 Only if the maximum resolution would be exceeded, resolutions are
 adjusted <Emphasis/down/ to the maximum.
-
+</Para>
 <Para>
 The above applies to visible and virtual size. If there is interference
 between them, the visible size is satified first if possible, then the
 virtual size.
-
-<ListItem>
+</Para>
+</ListItem><ListItem>
 <Para>Note that the adjustment of one value do not normally
 affect other values. For example, if 320x100 (320x200) is requested, the
 visible size may be adjusted to 320x200, but virtual size will be left
 alone. Of course, if the virtual size becomes less than visible size, then
 it will be adjusted as well. A good rule of thumb is that anything returned
 by <Function/ggiCheckMode/ is minimally valid.
-
-<ListItem>
+</Para>
+</ListItem><ListItem>
 <Para>Font sizes (i.e. the size of the pixel in textmodes) are handled the
 other way round: they are adjusted <Emphasis/down/ except when there is nothing
 below.
-
-<ListItem><Para>Graphtype: Modes are normally card-dependant and not too
+</Para>
+</ListItem><ListItem><Para>Graphtype: Modes are normally card-dependant and not too
 dependant on size (except for maximum size limits etc.)
-
+</Para>
 <Para>
 The basic rationale is to change graphtype only, if the card does not
 support it <Emphasis/at all/. If the maximum resolution is exceeded, then
@@ -640,35 +670,35 @@ that is adjusted down and not the graphtype. This assumes, that if you
 request true-color, you really want that and not so badly the resolution you
 requested. If this is not the case, you can still retry with another
 graphtype or <Symbol/GT_AUTO/.
-
+</Para>
 <Para>
 If it is necessary to change to change the graphtype, the order
 should be ascending (if possible), i.e. 1->4->8->15->16->24/32 bit. So you
 always get a mode which can do more than you requested. Only when no better
 modes are available, the type is adjusted down.
-
-<ListItem>
+</Para>
+</ListItem><ListItem>
 <Para>It is possible to pass <Symbol/GGI_AUTO/ as any of the parameters.
 <Symbol/GGI_AUTO/ is a placeholder (e.g. the program does not care about a
 specific parameter). The display target will reset <Symbol/GGI_AUTO/
 parameter to a default, such as the maximum, preferred, or
 <EnVar/GGI_DEFMODE/ resolution, while being compatible with the other
 settings. Note that the presence of <Symbol/GGI_AUTO/ is <Emphasis/not/
-flagged as an error. 
+flagged as an error. </Para>
 <Para>
 If <Function/ggiSet{Graph/Text}Mode/ is given
 <Symbol/GGI_AUTO/ as one or more of its arguments, it will silently set a
 mode.  To get back this mode, you must use <Function/ggiGetMode/.
-
-</ItemizedList>
-
-<Sect1>
+</Para>
+</ListItem></ItemizedList>
+</Para>
+</Sect1><Sect1>
 <Title/Functions/
 
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetMode</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetMode/
 <RefName/ggiCheckMode/
@@ -678,62 +708,62 @@ mode.  To get back this mode, you must use <Function/ggiGetMode/.
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiSetMode/<ParamDef/ggi_visual_t vis, ggi_mode *tm/
-<FuncPrototype><FuncDef/int ggiCheckMode/<ParamDef/ggi_visual_t vis, ggi_mode *tm/
-<FuncPrototype><FuncDef/int ggiGetMode/<ParamDef/ggi_visual_t vis, ggi_mode *tm/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiSetMode/<ParamDef/ggi_visual_t vis, ggi_mode *tm/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiCheckMode/<ParamDef/ggi_visual_t vis, ggi_mode *tm/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetMode/<ParamDef/ggi_visual_t vis, ggi_mode *tm/
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
 
 <Para>
 <Function/ggiSetMode/ sets any mode (text or graphics).
-
+</Para>
 <Para> 
 <Function/ggiCheckMode/ checks whether or not the given mode (text or
 graphics) will work on the visual.
-
+</Para>
 <Para>
 If <Symbol/GGI_AUTO/ (or <Symbol/GT_AUTO/ for the graphtype) is specified
 for any of the members of <Parameter/*tm/, these are filled in with the
 'recommended' parameters.  
-
+</Para>
 <Para>
 For <Function/ggiSetMode/, if the mode cannot be set, a mode is
 suggested in <Parameter/*tm/, but it will not be silently set.
 However, you'll probably want to use the convenience functions
 <Function/ggiSetTextMode/ and <Function/ggiSetGraphMode/ instead of
 <Function/ggiSetMode/.
-
+</Para>
 <Para>
 <Function/ggiGetMode/ gets the current mode set on the visual.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>
 <Function/ggiSetMode/ returns <ReturnValue/0/ if the mode is set
 successfully, otherwise an error code.
-
+</Para>
 <Para>
 For <Function/ggiCheckMode/, a return of <ReturnValue/0/ means that a
 <Function/ggiSetMode/ call for the given mode mode would succeed. Otherwise,
 the mode given cannot be set.  (But the modified mode passed back to the
 application <Emphasis/should/ work.)
-
+</Para>
 <Para>
 <Function/ggiGetMode/ gets the current mode.  <Parameter/tm/ will be filled with
 the current mode on return.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiOpen/<ManVolNum/3/</>, 
-<CiteRefEntry><RefEntryTitle><Function/ggiSetGraphMode/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiOpen/</RefEntryTitle><ManVolNum/3/</>, 
+<CiteRefEntry><RefEntryTitle><Function/ggiSetGraphMode/</RefEntryTitle><ManVolNum/3/</>
 
+</Para>
 
-
-<RefEntry>
-<RefMeta><RefEntryTitle>ggiSetGraphMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+</RefSect1></RefEntry><RefEntry>
+<RefMeta><RefEntryTitle>ggiSetGraphMode</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiSetTextMode/
@@ -743,31 +773,31 @@ the current mode on return.
 <RefName/ggiSetSimpleMode/
 <RefName/ggiCheckSimpleMode/
 <RefPurpose>Set and check a text/graphics mode on a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiSetTextMode/
 <ParamDef/ggi_visual_t visual, int cols, int rows, int vcols, int vrows, int fontx, int fonty/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiCheckTextMode/
 <ParamDef/ggi_visual_t visual, int cols, int rows, int vcols, int vrows, int fontx, int
 fonty, ggi_mode *suggested_mode/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiSetGraphMode/
 <ParamDef/ggi_visual_t visual, int x, int y, int xv, int yv, ggi_graphtype type/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiCheckGraphMode/
 <ParamDef/ggi_visual_t visual, int x, int y, int xv,
 int yv, ggi_graphtype type, ggi_mode *suggested_mode, .../
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiSetSimpleMode/
 <ParamDef/ggi_visual_t visual, int x, int y, int frames, ggi_graphtype type/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiCheckSimpleMode/
 <ParamDef/ggi_visual_t visual, int x, int y, int frames, ggi_graphtype type, ggi_mode *suggested_mode/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -780,38 +810,38 @@ rather than as a <StructName/ggi_mode/ struct that the application has to
 fill out.  Otherwise, they are functionally equivalent to the 'master'
 <Function/ggiCheckMode/ and <Function/ggiSetMode/ functions, and the same
 mode-setting rules apply.
-
+</Para>
 <Para>
 <Function/ggiSetTextMode/ sets a textmode with given columns and rows,
 virtual columns and rows and a font of the given size.
-
+</Para>
 <Para>
 <Function/ggiCheckTextMode/ checks a textmode with given columns and rows,
 virtual columns and rows and a font of the given size.
-
+</Para>
 <Para>
 <Function/ggiSetGraphMode/ sets a graphics mode with a visible area of size
 <Parameter/x,y/ and a virtual area of size <Parameter/xv,yv/ and the specified
 graphics type. (You can pan around the virtual area using
 <Function/ggiSetOrigin/.)
-
+</Para>
 <Para>
 <Function/ggiCheckGraphMode/ checks a graphics mode with the specified mode
 features.
-
+</Para>
 <Para>
 <Function/ggiSetSimpleMode/ sets a graphics mode with a visible area of size
 <Parameter/x,y/ and <Parameter/frames/ number of frames and the specified
 graphics type.
-
+</Para>
 <Para>
 <Function/ggiCheckSimpleMode/ checks a graphics mode with the specified
 mode features.
-
+</Para>
 <Para>
 If <Parameter/suggested_mode/ is not <Symbol/NULL/, then it will be filled
 with the suggested mode, as documented under <Function/ggiCheckMode/.
-
+</Para>
 <Para>
 In text modes, the font size is the size of the pixel
 (<StructField/ggi_mode.dpp/).
@@ -819,21 +849,21 @@ In text modes, the font size is the size of the pixel
 <Note>
 <SimPara>Multiple buffering cannot be specified with these functions; for
 that, use <Function/ggiSetMode/ or <Function/ggiSetSimpleMode/.
-</Note>
-
-<RefSect1>
+</SimPara></Note>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 <Para>
 For <Function/ggiCheckTextMode/ and <Function/ggiCheckGraphMode/, a return
 of <ReturnValue/0/ means that a <Function/ggiSet*Mode/ call for this mode
 would succeed. Otherwise, the mode given cannot be set. In this case,
 <Parameter/suggested_mode/ is changed to the suggested mode.
-
+</Para>
 <Para>
 For <Function/ggiSetTextMode/ and <Function/ggiSetGraphMode/, a return of
 <ReturnValue/0/ indicates success, while any other value indicates an error.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Examples/
 
 <Example>
@@ -859,25 +889,25 @@ ggiSetMode(&amp;sug_mode);
 </ProgramListing>
 </Example>
 
-<RefSect1>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiOpen/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiSetMode/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiOpen/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiSetMode/</RefEntryTitle><ManVolNum/3/</>
 
+</Para>
 
+</RefSect1></RefEntry><RefEntry ID="ref-ggiParseMode">
 
-<RefEntry ID="ref-ggiParseMode">
-
-<RefMeta><RefEntryTitle>ggiParseMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiParseMode</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiParseMode/<RefPurpose/Parse a text mode-string into
-a mode</RefNameDiv>
+a mode</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiParseMode/
 <ParamDef/const char *s, ggi_mode *m/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -892,63 +922,63 @@ D <Property/dpp-x/ x <Property/dpp-y/
 F <Property/frames/(T)
 [<Property/graphtype or bpp value/]
 </Synopsis>
-
+</Para>
 <Para>Whitspace is ignored before and after each number.
 All values can be omitted (and default to GGI_AUTO).
-
+</Para>
 <Para><Literal/T/ indicates text modes, as an alternative the graphtype can
 be <Literal/T/ also (or e.g. <Symbol/GT_TEXT16/, of course).
 
 <Example>
 <Title/Mode strings/
 <VariableList>
-<VarListEntry><Term><Literal/640x480/		<ListItem><Para>just a visible size
-<VarListEntry><Term><Literal/640x480#640x960/	<ListItem><Para>same size, but double-height virtual screen
-<VarListEntry><Term><Literal/#1024x768/		<ListItem><Para>only virtual size defined
-<VarListEntry><Term><Literal/80x40T/		<ListItem><Para>(default-bitsized) text mode with 80x40 characters
-<VarListEntry>	<Term><Literal/#x100T/
-		<Term><Literal/#x100[T]/	<ListItem><Para>text mode with 100 virtual lines
-<VarListEntry>	<Term><Literal/640x400[8]/
-		<Term><Literal/640x400[8bpp]/
-		<Term><Literal/640x400[8BIT]/
-		<Term><Literal/640x400[GT_8BIT]/<ListItem><Para>640x400 at 8 bits per pixel
-<VarListEntry>	<Term><Literal/[T32]/
-		<Term><Literal/[32T]/
-		<Term><Literal/[GT_TEXT32]/
-		<Term><Literal/[TEXT32]/	<ListItem><Para>32bit text mode
-</VariableList>
+<VarListEntry><Term><Literal/640x480/		</Term><ListItem><Para>just a visible size</Para>
+</ListItem></VarListEntry><VarListEntry><Term><Literal/640x480#640x960/	</Term><ListItem><Para>same size, but double-height virtual screen</Para>
+</ListItem></VarListEntry><VarListEntry><Term><Literal/#1024x768/		</Term><ListItem><Para>only virtual size defined</Para>
+</ListItem></VarListEntry><VarListEntry><Term><Literal/80x40T/		</Term><ListItem><Para>(default-bitsized) text mode with 80x40 characters</Para>
+</ListItem></VarListEntry><VarListEntry>	<Term><Literal/#x100T/
+		</Term><Term><Literal/#x100[T]/	</Term><ListItem><Para>text mode with 100 virtual lines</Para>
+</ListItem></VarListEntry><VarListEntry>	<Term><Literal/640x400[8]/
+		</Term><Term><Literal/640x400[8bpp]/
+		</Term><Term><Literal/640x400[8BIT]/
+		</Term><Term><Literal/640x400[GT_8BIT]/</Term><ListItem><Para>640x400 at 8 bits per pixel</Para>
+</ListItem></VarListEntry><VarListEntry>	<Term><Literal/[T32]/
+		</Term><Term><Literal/[32T]/
+		</Term><Term><Literal/[GT_TEXT32]/
+		</Term><Term><Literal/[TEXT32]/	</Term><ListItem><Para>32bit text mode</Para>
+</ListItem></VarListEntry></VariableList>
 </Example>
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <VariableList>
 <VarListEntry><Term><ReturnValue/0/
-	<ListItem><Para>on success, i.e. the string was correct.
+	</Term><ListItem><Para>on success, i.e. the string was correct.
 		However, errors involving <Symbol/GT_*/, position
 		information, or mismatched brackets do not make it fail;
-		these errors are simply ignored.
-<VarListEntry><Term><ReturnValue/-1/
-	<ListItem><Para>
+		these errors are simply ignored.</Para>
+</ListItem></VarListEntry><VarListEntry><Term><ReturnValue/-1/
+	</Term><ListItem><Para>
 		if there is text that can not be parsed.
 		This text is printed to stderr.
-		All parameters parsed so far are written into <Parameter/m/.
-</VariableList>
+		All parameters parsed so far are written into <Parameter/m/.</Para>
+</ListItem></VarListEntry></VariableList>
 
 <Para>
 So <Parameter/m/ contains all parameters that have been successfully parsed.
 For most applications there will be no need for testing
 <Function/ggiParseMode/ for failure.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiPrintMode/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiPrintMode/</RefEntryTitle><ManVolNum/3/</>
 
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiPrintMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiPrintMode</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiPrintMode/
 <RefName/ggiSPrintMode/
@@ -958,16 +988,16 @@ For most applications there will be no need for testing
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiPrintMode/
 <ParamDef/ggi_mode *m/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiSPrintMode/
 <ParamDef/char *s, ggi_mode *m/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiFPrintMode/
 <ParamDef/FILE *s, ggi_mode *m/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -978,45 +1008,45 @@ human-readable form.  <Function/ggiSPrintMode/ outputs to a preallocated
 string buffer, <Function/ggiFPrintMode/ outputs to a stdio FILE, and
 <Function/ggiPrintMode/ outputs to standard output.  These functions
 correspond to
-<CiteRefEntry><RefEntryTitle><Function/sprintf/<ManVolNum/3/</CiteRefEntry>, 
-<CiteRefEntry><RefEntryTitle><Function/fprintf/<ManVolNum/3/</CiteRefEntry>, 
-<CiteRefEntry><RefEntryTitle><Function/printf/<ManVolNum/3/</CiteRefEntry>, 
+<CiteRefEntry><RefEntryTitle><Function/sprintf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>, 
+<CiteRefEntry><RefEntryTitle><Function/fprintf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>, 
+<CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>, 
 respectively.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiParseMode/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiParseMode/</RefEntryTitle><ManVolNum/3/</>
 
 
 
+</Para>
 
-
-<Chapter>
+</RefSect1></RefEntry></Sect1></Chapter><Chapter>
 <Title/Frame management/
 
 <Para>
 Multiple buffering is the allocation of multiple framebuffers and drawing
 on/reading/displaying them independently.  Applications use double-buffering
 to prepare a picture offline and switching display to it.
-
+</Para>
 <Para>
 For compatibility with older applications the current
 <Function/ggiSet*Mode/ calls will not be changed. So this feature is
 currently only accessible through changing <StructName/ggi_mode/ struct
 directly and using <Function/ggiSetMode/.
-
+</Para>
 <Para>
 The <StructField/frames/ field in the <StructName/ggi_mode/ struct indicates the
 number of screen buffers requested. It will default to 1.
-
+</Para>
 <Para>
 Frames are numbered from 0 to <Property/frameno/-1
 After mode setting frame 0 is active for reading, writing and display.
 
-
+</Para>
 
 <RefEntry>
-<RefMeta><RefEntryTitle>ggiSetDisplayFrame<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetDisplayFrame</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiSetDisplayFrame/
@@ -1026,55 +1056,55 @@ After mode setting frame 0 is active for reading, writing and display.
 <RefName/ggiGetWriteFrame/
 <RefName/ggiGetReadFrame/
 <RefPurpose>Set or get the current frame for display, writing and reading
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiSetDisplayFrame/<ParamDef/ggi_visual_t vis, int frameno/
-<FuncPrototype><FuncDef/int ggiSetWriteFrame/<ParamDef/ggi_visual_t vis, int frameno/
-<FuncPrototype><FuncDef/int ggiSetReadFrame/<ParamDef/ggi_visual_t vis, int frameno/
-<FuncPrototype><FuncDef/int ggiGetDisplayFrame/<ParamDef/ggi_visual_t vis/
-<FuncPrototype><FuncDef/int ggiGetWriteFrame/<ParamDef/ggi_visual_t vis/
-<FuncPrototype><FuncDef/int ggiGetReadFrame/<ParamDef/ggi_visual_t vis/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiSetDisplayFrame/<ParamDef/ggi_visual_t vis, int frameno/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiSetWriteFrame/<ParamDef/ggi_visual_t vis, int frameno/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiSetReadFrame/<ParamDef/ggi_visual_t vis, int frameno/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetDisplayFrame/<ParamDef/ggi_visual_t vis/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetWriteFrame/<ParamDef/ggi_visual_t vis/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetReadFrame/<ParamDef/ggi_visual_t vis/
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
 
 <Para><Function/ggiSetDisplayFrame/ sets the frame that gets displayed.
-
+</Para>
 <Para>
 <Function/ggiSetWriteFrame/ sets the frame for write operations such as
 <Function/ggiPuts/ and <Function/ggiHLine/.
-
+</Para>
 <Para>
 <Function/ggiSetReadFrame/ sets the frame for read operations, like
 <Function/ggiGetPixel/ and the <Function/ggiCrossBlit/ source.
-
+</Para>
 <Para><Function/ggiGetDisplayFrame/ reports the frame currently displayed.
-
+</Para>
 <Para>
 <Function/ggiGetWriteFrame/ reports the frame currently written to.
-
-<Para>
-<Function/ggiSetReadFrame/ reports the frame currently read from.
 </Para>
+<Para>
+<Function/ggiSetReadFrame/ reports the frame currently read from.</Para>
 
-<RefSect1>
+
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>The <Function/ggiSet*Frame/ functions return <ReturnValue/0/ if they
 succeed, and <ReturnValue/-1/ if they fail.
-
+</Para>
 <Para>The <Function/ggiGet*Frame/ functions never fail.
 
 
 
 
 
+</Para>
 
-
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/Color and palette/
 
 <Para>
@@ -1082,11 +1112,11 @@ Visuals may have an indirect mapping off the pixel-value to a color via a
 programmable palette. This is e.g. true for the 8 bit IBM VGA modes. But
 even for "direct-mapped" modes, you will need to know which color maps to
 which pixel-value.
-
+</Para>
 <Para>
 Try to cache the results of palette lookups in your application for
 efficiency purposes.
-
+</Para>
 <Sect1>
 <Title/Basic data types/
 
@@ -1098,11 +1128,11 @@ The <StructName/ggi_color/ struct has 16 bit wide entries for red
 (<StructField/.r/), green (<StructField/.g/), and blue (<StructField/.b/)
 values. It also has an alpha value (<StructField/.a/>) which is unused in
 libggi, but allow LibGGI extensions to store an alpha value there.
-
+</Para>
 <Para>
 Please scale your palette values as necessary.
-
-<Sect2>
+</Para>
+</sect2><Sect2>
 <Title/ggi_pixel/
 
 <Para>
@@ -1112,90 +1142,90 @@ representation of a color. A pixelvalue is usually obtained from a
 <Function/ggiGetPixel/.  You can safely assume that the relationship
 between a <StructName/ggi_color/ and its associated <Type/ggi_pixel/ value
 does not change unless you change the visual or the mode or the palette.
-
+</Para>
 <Para>
 You can also do calculations with <Type/ggi_pixel/ values.  Their format is
 defined in <XREF LINKEND="pixelformat">.
-
-<Sect1>
+</Para>
+</sect2></Sect1><Sect1>
 <Title/Color functions/
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiMapColor<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiMapColor</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiMapColor/
 <RefName/ggiUnmapPixel/
 <RefName/ggiPackColors/
 <RefName/ggiUnpackPixels/
 <RefPurpose>Convert from ggi_color(s) to ggi_pixel(s) and vice versa
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/ggi_pixel ggiMapColor/
+</FuncSynopsisInfo><FuncPrototype><FuncDef/ggi_pixel ggiMapColor/
 <ParamDef/ggi_visual_t vis, ggi_color *col/
-<FuncPrototype><FuncDef/int ggiUnmapPixel/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiUnmapPixel/
 <ParamDef/ggi_visual_t vis, ggi_pixel pixel, ggi_color *col/
-<FuncPrototype><FuncDef/int ggiPackColors/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiPackColors/
 <ParamDef/ggi_visual_t vis, void *buf, ggi_color *cols, int len/
-<FuncPrototype><FuncDef/int ggiUnpackPixels/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiUnpackPixels/
 <ParamDef/ggi_visual_t vis, void *buf, ggi_color *cols, int len/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
 
 <Para><Function/ggiMapColor/ gets the pixelvalue for the given color.
-
+</Para>
 <Para><Function/ggiUnmapPixel/ gets the color associated with the given
 pixelvalue.
-
+</Para>
 <Para>
 <Function/ggiPackColors/ converts the colors in <Parameter/cols/ to pixelvalues
 in <Parameter/buf/.  The output from this function is suitable for input to the
 <Function/ggiPut{HLine,VLine,Box}/ functions.
-
+</Para>
 <Para>
 <Function/ggiUnpackPixels/ converts the pixelvalues in <Parameter/buf/ to
 individual elements of <Parameter/cols/.  This function maybe used to convert
 buffers output by the <Function/ggiGet{HLine,VLine,Box}/ functions from the
 pixelvalue representation to their actual colors.
-
+</Para>
 <Para>
 The buffers output from <Function/ggiPackColors/ and the input to
 <Function/ggiUnpackPixels/ are in the same format as the get/put buffers. 
 Their format is defined in <StructName/ggi_pixelformat/.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para><Function/ggiMapColor/ returns a <Type/ggi_pixel/.
-
+</Para>
 <Para><Function/ggiUnmapPixel/, <Function/ggiPackColors/, and
 <Function/ggiUnpackPixels/ returns <ReturnValue/0/ for OK, otherwise an
 error code.
 
 
 
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiSetPalette<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetPalette</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetPalette/
 <RefName/ggiGetPalette/
 <RefPurpose>Manipulate the palette of a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiGetPalette/
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiGetPalette/
 <ParamDef/ggi_visual_t vis, int s, int len, ggi_color *cmap/
-<FuncPrototype><FuncDef/int ggiSetPalette/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiSetPalette/
 <ParamDef/ggi_visual_t vis, int s, int len, ggi_color *cmap/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1204,56 +1234,56 @@ error code.
 LibGGI visuals in <Symbol/GT_PALETTE/ mode maps all pixelvalues to the
 corresponding <StructName/ggi_color/ entry in the visual's palette (also
 known as a colormap or CLUT).
-
+</Para>
 <Para>
 <Function/ggiSetPalette/ sets a range of palette values, of length
 <Parameter/len/, starting at index number <Parameter/s/.  The index can be -1 to
 indicate to indicate that the palette can be installed anywhere in the CLUT. 
 This allows optimised use in windowing environments (to minimize color
 flashing between windows) and should be used if possible.
-
+</Para>
 <Para>
 <Function/ggiGetPalette/ copies the specified colors (starting from
 <Parameter/s/, for <Parameter/len/ colors) from the visual's palette to the array
 pointed by <Parameter/cmap/.
+</Para>
 
-
-<RefSect1>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para><Function/ggiSetPalette/ returns the number of the first entry
 changed.  Negative values indicate error (codes).
-
+</Para>
 <Para><Function/ggiGetPalette/ returns <ReturnValue/0/ for OK, otherwise an
 error code. When called with len=0 this function will not automatically
 succeed, but the return code will indicate whether there is a readable CLUT.
 
 
 
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiSetGamma<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetGamma</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetGammaMap/
 <RefName/ggiGetGammaMap/
 <RefName/ggiSetGamma/
 <RefName/ggiGetGamma/
 <RefPurpose>Manipulate the gamma maps and the gamma correction of a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiSetGammaMap/
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiSetGammaMap/
 <ParamDef/ggi_visual_t vis, int s, int len, ggi_color *gammamap/
-<FuncPrototype><FuncDef/int ggiGetGammaMap/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetGammaMap/
 <ParamDef/ggi_visual_t vis, int s, int len, ggi_color *gammamap/
-<FuncPrototype><FuncDef/int ggiSetGamma/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiSetGamma/
 <ParamDef/ggi_visual_t vis, ggi_float r, ggi_float g, ggi_float b/
-<FuncPrototype><FuncDef/int ggiGetGamma/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetGamma/
 <ParamDef/ggi_visual_t vis, ggi_float *r, ggi_float *g, ggi_float *b/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1264,25 +1294,25 @@ Some truecolor modes on some hardware can use the DAC's palette to lookup
 the values before sending to the monitor.  Generally this is used for gamma
 correction by filling the lookup table with a curve, hence the name "gamma
 map", but it could be used for other things e.g. special effects in games.
-
+</Para>
 <Para>
 <Function/ggiSetGammaMap/ and <Function/ggiGetGammaMap/ sets or gets the
 gamma map, for <Parameter/len/ colors starting at <Parameter/s/.
-
+</Para>
 <Para>
 <Function/ggiSetGamma/ and <Function/ggiGetGamma/ sets or gets the gamma
 correction for the visual.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>All four functions <ReturnValue/0/ for OK, otherwise an
 error code. 
 
 
+</Para>
 
-
-<Chapter ID="pixelformat">
+</RefSect1></RefEntry></Sect1></Chapter><Chapter ID="pixelformat">
 <Title/ggi_pixelformat/
 
 <Para>
@@ -1290,7 +1320,7 @@ This structure describes the format of a <Type/ggi_pixel/.  An application
 would use this if it wanted to directly output pixelvalues, rather than
 calling <Function/ggiMapColor/ or <Function/ggiPackColors/ to convert a
 <StructName/ggi_color/ to a <Type/ggi_pixel/ value.  
-
+</Para>
 <Para>
 
 Other than the components of a <Type/ggi_graphtype/ that you can
@@ -1353,7 +1383,7 @@ typedef struct {
         int             texture_shift;  /* Shift  for texture */
 
 </ProgramListing>
-
+</Para>
 <Para> 
 The above is used to describe a pixel simply.  More detailed information, if
 required, can be obtained from the following fields.  See
@@ -1387,40 +1417,40 @@ required, can be obtained from the following fields.  See
 #define GGI_PF_HAM              0x04
 #define GGI_PF_EXTENDED         0x08
 </ProgramListing>
-
+</Para>
 <Para>
 <StructField/depth/ and <StructField/size/ are same as the depth and access
 size information specified in the <Type/ggi_graphtype/.
-
+</Para>
 <Para>
 <StructField/clut_mask/ is used in GT_PALETTE modes, indicating which bits
 correspond to an index to the CLUT (color look-up table).
-
+</Para>
 <Para>
 <StructField/fg_mask/, <StructField/bg_mask/, and <StructField/texture_mask/
 are for text modes only, indicating the parts of the text-mode character.
-
+</Para>
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiGetPixelFormat<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiGetPixelFormat</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiGetPixelFormat/
 <RefPurpose>Get a structure describing the format of a pixelvalue from a
 visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/ggi_pixelformat *ggiGetPixelFormat/<ParamDef/ggi_visual_t vis/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
 <Para>This function obtains the default pixel format for the given visual.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 <Para>Returns a pointer to the <StructName/ggi_pixelformat/ structure.
 
@@ -1428,9 +1458,9 @@ visual
  
 
 
+</Para>
 
-
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/Graphics context/
 
 <Para>
@@ -1438,10 +1468,10 @@ LibGGI has a current context associated with each visual. This is done for
 performance reasons, as LibGGI can set up pointers to optimized functions
 when the GC changes (which can be monitored, as it may only be changed by
 the functions mentioned below), or switch the hardware state efficiently.
-
+</Para>
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetGCForeground<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetGCForeground</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetGCForeground/
 <RefName/ggiGetGCForeground/
@@ -1449,19 +1479,19 @@ the functions mentioned below), or switch the hardware state efficiently.
 <RefName/ggiGetGCBackground/
 <RefPurpose>Set or get the foreground and background colors used in drawing
 operations in a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiSetGCForeground/
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiSetGCForeground/
 <ParamDef/ggi_visual_t vis, ggi_pixel color/
-<FuncPrototype><FuncDef/int ggiGetGCForeground/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetGCForeground/
 <ParamDef/ggi_visual_t vis, ggi_pixel *color/
-<FuncPrototype><FuncDef/int ggiSetGCBackground/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiSetGCBackground/
 <ParamDef/ggi_visual_t vis, ggi_pixel color/
-<FuncPrototype><FuncDef/int ggiGetGCBackground/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetGCBackground/
 <ParamDef/ggi_visual_t vis, ggi_pixel *color/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1470,37 +1500,37 @@ operations in a visual
 <Function/ggiSetGCForeground/ and <Function/ggiGetGCForeground/ set or reads
 the current colors for the foreground, used in all normal drawing
 functions.
-
+</Para>
 <Para>
 <Function/ggiSetGCBackground/ and <Function/ggiGetGCBackground/ set or reads
 the current colors for the background, used in two-color operations like
 drawing text.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>All four functions <ReturnValue/0/ for OK, otherwise an
 error code. 
 
 
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiSetGCClipping<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetGCClipping</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetGCClipping/
 <RefName/ggiGetGCClipping/
 <RefPurpose>Set or get the clipping rectangle for a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiSetGCClipping/
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiSetGCClipping/
 <ParamDef/ggi_visual_t vis, int left, int top, int right, int bottom/
-<FuncPrototype><FuncDef/int ggiGetGCClipping/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiGetGCClipping/
 <ParamDef/ggi_visual_t vis, int *left, *int top, *int right, *int bottom/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1509,16 +1539,16 @@ error code.
 <Function/ggiSetGCClipping/ sets the the current clipping rectangle to
 (left,top)-(right,bottom).  <Parameter/right/ and <Parameter/bottom/ are the
 bottom right corner of the rectangle + 1.
-
+</Para>
 <Para>Initially the clipping rectangle is the whole virtual screen.
-
-<Para>All libGGI drawing primitives obey the clipping rectangle.
-
+</Para>
+<Para>All LibGGI drawing primitives obey the clipping rectangle.
+</Para>
 <Para>
 <Function/ggiGetGCClipping/ reads the coordinates of the current clipping
 rectangle.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>Both functions <ReturnValue/0/ for OK, otherwise an error code. 
@@ -1526,42 +1556,42 @@ rectangle.
 
 
 
+</Para>
 
-
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/Primitives/
 
 <Para>
 LibGGI has three basic types of primitives when it comes to filling
 rectangular areas (including the degenerate cases of horizontal and vertical
 lines and single pixels).
-
+</Para>
 <Para>
 We have found three operations commonly performed on such areas:
 
 <ItemizedList>
 <ListItem><Para>Draw: This means you set all contained pixels to the current
 foreground color (maybe modified by the update operations as set in the
-current graphics context).
-<ListItem><Para>Put: Fill the area with pixels of different value from a buffer.
-<ListItem><Para>Get: Read pixels from the screen into such a buffer.
-</ItemizedList>
+current graphics context).</Para>
+</ListItem><ListItem><Para>Put: Fill the area with pixels of different value from a buffer.</Para>
+</ListItem><ListItem><Para>Get: Read pixels from the screen into such a buffer.</Para>
+</ListItem></ItemizedList>
 
 <!--<Sect2>
 <Title/Format of Get/Put buffers/-->
-
+</Para>
 <Para>Get/Put buffers are buffers used by the functions <Function/ggiGet*/,
 <Function/ggiPut*/, <Function/ggiPackColors/ and <Function/ggiUnpackPixels/.
-
+</Para>
 <Para>
 The format of the individual pixels in get/put buffers are defined by
 <StructName/ggi_pixelformat/ (see the ggi_pixelformat section above).
-
+</Para>
 <Para>
 Pixels are stored linearly, e.g. a rectangle with a width of three and a
 height of two will be stored with pixels (0,0) (1,0) (2,0) (0,1) (1,1),
 (2,1) in that order.
-
+</Para>
 <Para>
 Get/put buffers use chunky pixels, unpacked, even if their representation in
 the framebuffer is packed (i.e. pixel size not multiple of 8 bits) or
@@ -1571,9 +1601,9 @@ packed pixels for non-direct acccess.
 <Note>
 <Para>
 (You may specify use of packed buffers using the GT_SUB_PACKED_GETPUT
-ggi_graphtype flag, but as of this writing, no targets implement that yet.)
+ggi_graphtype flag, but as of this writing, no targets implement that yet.)</Para>
 </Note>
-
+</Para>
 <Para>
 The get/put buffer passed to the LibGGI functions should be allocated
 for at least 
@@ -1582,7 +1612,7 @@ for at least
 ((<Function/ggiGetPixelFormat()/->size+7)/8)
 
 bytes.
-
+</Para>
 <Para>
 (That is, the pixel size is obtained from
 <StructField/ggi_pixelformat.size/, rounded to a multiple of 8 bits (one
@@ -1595,60 +1625,60 @@ Does the stride need to be an integral byte count?
 </>
 
 
-
+</Para>
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDrawPixel<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawPixel</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawPixel/
 <RefName/ggiPutPixel/
 <RefName/ggiGetPixel/
 <RefPurpose>Draw, put, and get a single pixel from a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiDrawPixel/<ParamDef/ggi_visual_t vis, int x, int y/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiPutPixel/<ParamDef/ggi_visual_t vis, int x, int y, ggi_pixel col/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiGutPixel/<ParamDef/ggi_visual_t vis, int x, int y, ggi_pixel *col/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
 
 <Para>
 Draw, put, or get a single pixelvalue at (<Parameter/x/,<Parameter/y/).
- 
-<RefSect1>
+ </Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>All three functions return <ReturnValue/0/ to indicate success.
 Any other value indicates an error.
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiDrawHLine<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawHLine</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawHLine/
 <RefName/ggiPutHLine/
 <RefName/ggiGetHLine/
 <RefPurpose>Draw, put, and get a horizontal line from a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiDrawHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiPutHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w, void *buf/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiGetHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w, void *buf/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1657,41 +1687,41 @@ Any other value indicates an error.
 Draw, put, or get a horizontal line from (<Parameter/x/,<Parameter/y/), extending
 <Parameter/w/ pixels in the positive x direction (normally right).  The height
 is one pixel.
- 
-<RefSect1>
+ </Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>All three functions return <ReturnValue/0/ to indicate success. 
 Any other value indicates an error.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawBox/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiDrawBox/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/</RefEntryTitle><ManVolNum/3/</>
 
 
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiDrawVLine<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawVLine</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawVLine/
 <RefName/ggiPutVLine/
 <RefName/ggiGetVLine/
 <RefPurpose>Draw, put, and get a vertical line from a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiDrawVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiPutVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h, void *buf/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiGetVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h, void *buf/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1700,39 +1730,39 @@ Any other value indicates an error.
 Draw, put, or get a vertical line from (<Parameter/x/,<Parameter/y/), extending
 <Parameter/h/ pixels in the positive y direction (normally down).
 The width of the line is one pixel.
- 
-<RefSect1>
+ </Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>All three functions return <ReturnValue/0/ to indicate success. 
 Any other value indicates an error.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawBox/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiDrawBox/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/</RefEntryTitle><ManVolNum/3/</>
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiDrawBox<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawBox</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawBox/
 <RefName/ggiPutBox/
 <RefName/ggiGetBox/
 <RefPurpose>Draw, put, and get a rectangle from a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiDrawBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiPutBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h, void *buf/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiGetBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h, void *buf/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1741,32 +1771,32 @@ Any other value indicates an error.
 Draw, put, or get a rectangle at (<Parameter/x/,<Parameter/y/), extending
 <Parameter/w/ pixels in the positive x direction and <Parameter/h/ pixels in the
 positive y direction.
- 
-<RefSect1>
+ </Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>All three functions return <ReturnValue/0/ to indicate success. 
 Any other value indicates an error.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/</RefEntryTitle><ManVolNum/3/</>
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiFillscreen<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiFillscreen</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiFillscreen/
 <RefPurpose>Fills the entire virtual screen
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiFillscreen/<ParamDef/ggi_visual_t vis/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiFillscreen/<ParamDef/ggi_visual_t vis/
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1774,27 +1804,27 @@ Any other value indicates an error.
 <Para>
 Fills the entire virtual screen with the current foreground color. It maybe
 more efficient than the corresponding call to <Function/ggiDrawBox()/.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>This function returns <ReturnValue/0/ to indicate success. 
 Any other value indicates an error.
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiDrawLine<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawLine</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawLine/
 <RefPurpose>Draw a line on a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiDrawLine/
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiDrawLine/
 <ParamDef/ggi_visual_t vis, int x, int y, int xe, int ye/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -1803,23 +1833,23 @@ Any other value indicates an error.
 Draws any line, using the current foreground color, from
 (<Parameter/x/,<Parameter/y/) to (<Parameter/xe/,<Parameter/ye/). The line is exact; the
 pixel set is no more than 0.5 pixels off the place it should be.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>This function returns <ReturnValue/0/ to indicate success. 
 Any other value indicates an error.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/<ManVolNum/3/</>,
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/</RefEntryTitle><ManVolNum/3/</>,
+<CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/</RefEntryTitle><ManVolNum/3/</>
 
 
 
+</Para>
 
-
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/DirectBuffer/
 
 <Para>
@@ -1827,24 +1857,24 @@ Dependent on the visual target and runtime environment found,
 applications may be granted direct access to hardware and/or
 library internal buffers. This may significantly enhance
 performance for certain pixel oriented applications or libraries.
-
+</Para>
 <Para>
 The DirectBuffer is a mechanism in which a LibGGI program can use to
 determine all the characteristics of these buffers (typically the
 framebuffer), including the method of addressing, the stride, alignment
 requirements, and endianness.
-
+</Para>
 <Para>
 However, use not conforming to this specification will have undefined
 effects and may cause data loss or corruption, program malfunction or
 abnormal program termination. So you don't really want to do this.
-
+</Para>
 <Sect1>
 <Title/Types of Buffers/
 
 <Para>
 Only the framebuffer is defined currently.
-
+</Para>
 <Sect2>
 <Title/Framebuffer/
 
@@ -1853,12 +1883,12 @@ A frame buffer may be organized as several distinct buffers.
 Each buffer may have a different layout. This means both the
 addressing scheme to be used as well as the addressing
 parameters may differ from buffer to buffer.
-
+</Para>
 <Para>
 LibGGI currently has support for pixel-linear buffers, bit-planar buffers,
 and interleaved planar buffers.
-
-<Sect2>
+</Para>
+</sect2><Sect2>
 <Title/Pixel Linear Buffer/
 
 <Para>
@@ -1868,7 +1898,7 @@ a pixel number according to the following formula:
 
 <Property/pixel_number/ = (<Property/origin_y/ + <Property/y/) *
 <Property/stride/ + <Property/origin_x/ + <Property/x/;
-
+</Para>
 <Para>
 In any case both <Property/x/ and <Property/y/ must not be negative,
 <Property/x/ must be less than <Property/size_x/ and <Property/y/ must be
@@ -1878,21 +1908,21 @@ bottom-left-origin screen coordinates, <Property/stride/ and
 <Property/origin_y/ will both be negative. This will result in the correct
 pixel number with the same formula in both cases. The pixel number will be
 used to address the pixel.
-
+</Para>
 <Para>
 A certain number <Property/bpp/ of bits is stored per pixel, and this is
 indicated in the <StructField/ggi_pixelformat.access/ field.
 For some targets, the buffer might not be in host CPU native format and
 swapping operations need to be performed before writes or after reads.
-
-<Sect1>
+</Para>
+</sect2></Sect1><Sect1>
 <Title/Accessing the Buffer/
 
 <Para>
 Read and write access to the buffer is done using load and store
 instructions of the host CPU. The access width and alignment requirements
 are assumed to be the same as the host CPU.
-
+</Para>
 <Para>
 Read operations should be performed using the <Property/read/ buffer and write
 operations should be performed using the <Property/write/ buffer. These might
@@ -1901,14 +1931,14 @@ buffer. Please note, that either read or write may be <Symbol/NULL/. These are
 write-only or read-only buffers, which might be caused by hardware
 limitations. Such buffers are not suited to do Read-Modify-Write operations,
 so take care.
-
+</Para>
 <Sect2>
 <Title/Paged Buffers/
 
 <Para>
 Paged buffers are indicated with <Property/page_size/ != 0 in
 <StructName/ggi_directbuffer/.
-
+</Para>
 <Para>
 Successive access to addresses <Property/addr0/ and <Property/addr1/ of
 either read or write buffers with
@@ -1920,7 +1950,7 @@ may be very expensive compared to successive accesses with
 
 <Property/addr0/ / <Property/page_size/  ==  
 <Property/addr1/ / <Property/page_size/.
-
+</Para>
 <Para>
 On i386 the penalty will be about 1500 cycles plus 4 cycles per
 to be remapped. Because of this, block transfer operations might
@@ -1930,8 +1960,8 @@ you should do successive reads from one and do successive writes
 to the other. If not, it is recommended to copy pagewise into
 a temporary buffer and then to copy this temporary buffer
 back to screen.
-
-<Sect1>
+</Para>
+</sect2></Sect1><Sect1>
 <Title/DirectBuffer Structures/
 
 <ProgramListing>
@@ -2004,45 +2034,45 @@ typedef struct {
 </ProgramListing>
 
 <VariableList>
-<VarListEntry><Term>frame<ListItem>
+<VarListEntry><Term>frame</Term><ListItem>
 <Para>is the frame number as used in multiple buffering.  Note that each
-frame can export more than one DirectBuffer.
-<VarListEntry><Term>layout<ListItem>
+frame can export more than one DirectBuffer.</Para>
+</ListItem></VarListEntry><VarListEntry><Term>layout</Term><ListItem>
 <Para>is an enumeration specifying whether the buffer is
-pixel-linear, planar, etc.
-<VarListEntry><Term>layout<ListItem>
+pixel-linear, planar, etc.</Para>
+</ListItem></VarListEntry><VarListEntry><Term>layout</Term><ListItem>
 <Para>is a union of all buffer info.  Check the <StructField/layout/ member
-to see which member of use.
-</VariableList>
+to see which member of use.</Para>
+</ListItem></VarListEntry></VariableList>
 
 <Para> 
 Please see <XREF LINKEND="pixelformat"> for information on
 <StructName/ggi_pixelformat/ struct, which describes the format of the
 pixels for pixel-linear buffers.
 
+</Para>
 
-
-<Sect1>
+</Sect1><Sect1>
 <Title/Getting DirectBuffers/
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDBGetBuffer<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDBGetBuffer</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDBGetNumBuffers/
 <RefName/ggiDBGetBuffer/
 <RefPurpose>Get DirectBuffers from a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiDBGetNumBuffers/
 <ParamDef/ggi_visual_t vis/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/const ggi_directbuffer *ggiDBGetBuffer/
 <ParamDef/ggi_visual_t vis, int bufnum/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -2053,25 +2083,25 @@ to the application.
 
 <Function/ggiDBGetBuffer/ obtains the DirectBuffer at the specified
 position.
-
+</Para>
 <Para>
 Use <Function/ggiDBGetBuffer/ to obtain the DirectBuffers at 0 to
 n-1, where n is the number returned by <Function/ggiDBGetNumBuffers/.
-
+</Para>
 <Para>
 Pixel-linear buffers have type==GGI_DB_SIMPLE_PLB | GGI_DB_NORMAL.
 You're on your own now.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 
 <Para><Function/ggiDBGetNumBuffers/ returns the number of DirectBuffers
 available. <ReturnValue/0/ indicates that no DirectBuffers are available.
-
+</Para>
 <Para><Function/ggiDBGetBuffer/ returns a pointer to a DirectBuffer
 structure.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Examples/
 
 <Example>
@@ -2154,11 +2184,11 @@ for(i = 0; i < numbufs; i++)
 
 
 
-<Chapter>
+</RefSect1></RefEntry></Sect1></Chapter><Chapter>
 <Title/Miscellaneous functions/
 
 <RefEntry>
-<RefMeta><RefEntryTitle>ggiSetFlags<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetFlags</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiSetFlags/
@@ -2166,15 +2196,15 @@ for(i = 0; i < numbufs; i++)
 <RefName/ggiAddFlags/
 <RefName/ggiRemoveFlags/
 <RefPurpose>Set or get flags affecting operation on a visual
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiSetFlags/<ParamDef/ggi_visual_t vis, ggi_flags flags/
-<FuncPrototype><FuncDef/ggi_flags ggiGetFlags/<ParamDef/ggi_visual_t vis/
-<FuncPrototype><FuncDef/int ggiAddFlags/<ParamDef/ggi_visual_t vis, ggi_flags flags/
-<FuncPrototype><FuncDef/int ggiRemoveFlags/<ParamDef/ggi_visual_t vis, ggi_flags flags/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiSetFlags/<ParamDef/ggi_visual_t vis, ggi_flags flags/
+</FuncPrototype><FuncPrototype><FuncDef/ggi_flags ggiGetFlags/<ParamDef/ggi_visual_t vis/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiAddFlags/<ParamDef/ggi_visual_t vis, ggi_flags flags/
+</FuncPrototype><FuncPrototype><FuncDef/int ggiRemoveFlags/<ParamDef/ggi_visual_t vis, ggi_flags flags/
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -2183,52 +2213,52 @@ for(i = 0; i < numbufs; i++)
 <Function/ggiSetFlags/ sets the specified flags (bitwise OR'd together) on a
 visual. This function is usually used to set async mode on a visual (see
 below).
-
+</Para>
 <Para><Function/ggiGetFlags/ obtains the flags currently in effect.
-
+</Para>
 <Para><Function/ggiAddFlags/ and <Function/ggiRemoveFlags/ are macros that
 set or unsets the specified flags.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return Value/
 <Para>
 <Function/ggiSetFlags/, <Function/ggiAddFlags/, and
 <Function/ggiRemoveFlags/ return <ReturnValue/0/ on success,
-<ReturnValue/-1/ on failure.
+<ReturnValue/-1/ on failure.</Para>
 <Para>
 <Function/ggiGetFlags/ returns the current flags.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Synchronous and Asynchronous drawing modes/
 
 <Para>
 Some targets allow different modes with regard to when the screen is updated
 and the actual drawing takes place.
-
+</Para>
 <Para>The synchronous mode is default because it is what most programmers
 expect: when the drawing command returns, it is already or will be executed
 very shortly. So the visible effect is that everything is drawn immediately.
 (It is not guaranteed in the strict sense in that it is already drawn when
 the function call returns, but almost.)
-
+</Para>
 <Para>
 The asynchronous mode is faster on many targets, but does not guarantee that
 the command is executed immediately. To make sure that all pending graphics
 operations are actually done and the screen is updated, you need to call
-<Function/ggiFlush/.
-</Para>
+<Function/ggiFlush/.</Para>
+
 
 <Warning>   <!-- <Important> is not enough ;-) -->
 <Para>
 The screen refresh the X target does every 1/20 s (faking a SYNC mode) can take
 about half the execution time of a program. So synchronous mode can
-<Emphasis/really/ slow things down.
+<Emphasis/really/ slow things down.</Para>
 </Warning>
 
 <Note>
 <Para>As it stands now, all operations are guaranteed to be performed in the
 order given in both modes. Reordering is currently not done.
-<Comment>GGIFLAG_FULLASYNC flag for reorder possible?</>
+<Comment>GGIFLAG_FULLASYNC flag for reorder possible?</></Para>
 </Note>
 
 <Para>
@@ -2247,26 +2277,26 @@ ggiFlush(vis);				/* updates the screen */
 ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 </ProgramListing>
 </Example>
+</Para>
 
-
-<RefSect1>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiFlush/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiFlush/</RefEntryTitle><ManVolNum/3/</>
 
 
+</Para>
 
-
-<RefEntry>
-<RefMeta><RefEntryTitle>ggiFlush<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+</RefSect1></RefEntry><RefEntry>
+<RefMeta><RefEntryTitle>ggiFlush</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiFlush/<RefPurpose>Flush all pending output
-</RefNameDiv>
+</RefPurpose></RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiFlush/<ParamDef/ggi_visual_t vis/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiFlush/<ParamDef/ggi_visual_t vis/
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -2274,31 +2304,31 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 <Para>
 <Function/ggiFlush/ waits for the visual to finish pending accelerator
 commands, and in some targets refreshes the framebuffer.
-
+</Para>
 <Para>This function is not needed if the visual is in synchronous mode.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return Value/
 <Para>
 No meaningful return value.
 
 
+</Para>
 
-
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/Blits/
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiCopyBox<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiCopyBox</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiCopyBox/<RefPurpose/Copy a rectangular area/</RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiCopyBox/
 <ParamDef/ggi_visual_t vis, int x, int y, int w, int h, int nx, int ny/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -2308,35 +2338,35 @@ This is a area-to-area-blit, all in the same visual. Copy the box
 described by x,y,w,h to the new location nx,ny. This automatically takes
 care of overlaps and optimizes for the given target (e.g. uses HW-accel or
 intermediate buffers as appropriate).
-
+</Para>
 <Para>
 <Function/ggiCopyBox/ will transfer an area between frames when the read frame is
 not the same as the write frame.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 <Para><ReturnValue/0/ for OK, otherwise an error code.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiCrossBlit/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiCrossBlit/</RefEntryTitle><ManVolNum/3/</>
 
+</Para>
 
+</RefSect1></RefEntry><RefEntry>
 
-<RefEntry>
-
-<RefMeta><RefEntryTitle>ggiCrossBlit<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiCrossBlit</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiCrossBlit/<RefPurpose/Copy a rectangular area
 between two visuals/</RefNameDiv>
 
 <RefSynopsisDiv>
 <FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiCrossBlit/
 <ParamDef/ggi_visual *src, int sx, int sy, int sw, int sh,
 ggi_visual *dst, int dx, int dy/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -2344,34 +2374,34 @@ ggi_visual *dst, int dx, int dy/
 <Para>
 Blits a rectangular memory area from one visual to another. It handles
 colorspace-conversion. (Though it can be quite expensive, so take care.)
-
+</Para>
 <Para>
 <Function/ggiCrossBlit/ will transfer an area from the source visual's read frame
 to the destination visual's write frame.
-
+</Para>
 <Para>
 This function does not perform stretching.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 <Para><ReturnValue/0/ for OK, otherwise an error code.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiCopyBox/<ManVolNum/3/</>
-
-</RefEntry>
-
-
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiCopyBox/</RefEntryTitle><ManVolNum/3/</>
+</Para>
+</RefSect1></RefEntry>
 
 
 
-<Chapter>
+
+
+</Chapter><Chapter>
 <Title/Origin/
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetOrigin<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetOrigin</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetOrigin/
 <RefName/ggiGetOrigin/
@@ -2380,11 +2410,11 @@ This function does not perform stretching.
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiSetOrigin/<ParamDef/ggi_visual_t vis, int x, int y/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiGetOrigin/<ParamDef/ggi_visual_t vis, int *x, int *y/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -2392,33 +2422,33 @@ This function does not perform stretching.
 <Para>
 <Function/ggiSetOrigin/ sets the top-left corner of the displayed area to
 (<Parameter/x/, <Parameter/y/).
-
+</Para>
 <Para>
 When using a larger virtual area, you can pan the visible area over the
 virtual one to do scrolling. Some targets have extemely efficient means to
 do this (i.e. they do it in hardware).
 
 <COMMENT>Mention something about double-buffering here.</COMMENT>
-
+</Para>
 <Para>
 Note that this call takes <Emphasis/dot/ coordinates, not <Emphasis/pixel/
 coordinates as the drawing primitives do. This makes a difference in text
 mode.
-
+</Para>
 <Para>
 <Function/ggiGetOrigin/ gets the current top-left corner of the displayed
 area into (<Parameter/x/, <Parameter/y/).
-
+</Para>
 <Para>
 Note that due to rounding to the hardware's capabilities, the values
 retrieved by a subsequent <Function/ggiGetOrigin/ may not necessarily match
 those passed to <Function/ggiSetOrigin/ previously.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 <Para><ReturnValue/0/ for OK, otherwise an error code.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Examples/
 
 <Example>
@@ -2434,7 +2464,7 @@ for(i = 0; i &lt; virt_y-visible_y; i++) {
 
 
 
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/Character Output/
 
 <Para>
@@ -2443,20 +2473,20 @@ are intended for debugging and simple GUI applications. They are simple
 on purpose, without loadable font support, without internationalisation
 support, without changeable size. All more complex character functions
 go beyond the scope of this base library.
-
+</Para>
 <Para>
 Only the standard ASCII charset ('\0x20' ... '\0x7f') is supported.
-
+</Para>
 <Para>
 In graphics modes, <Function/ggiPutc/ and <Function/ggiPuts/ use at least 8x8
 character fonts.
 In text mode, (by definition) the character cell is 1x1. (The actual font
 size, of which the application usually doesn't need to know, is specified in
 the <StructField/dpp/ member of <StructName/ggi_mode/.)
-
+</Para>
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiPutc<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiPutc</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiPutc/
 <RefName/ggiPuts/
@@ -2465,11 +2495,11 @@ the <StructField/dpp/ member of <StructName/ggi_mode/.)
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int ggiPutc/<ParamDef/ggi_visual_t vis, int x, int y, char c/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int ggiPuts/<ParamDef/ggi_visual_t vis, int x, int y, const char *str/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -2477,28 +2507,28 @@ the <StructField/dpp/ member of <StructName/ggi_mode/.)
 <Para>
 <Function/ggiPutc/ puts a single character on a graphical visual. This is only a very simple
 routine using a fixed-width font.
-
+</Para>
 <Para>
 <Function/ggiPuts/ puts multiple characters (of a <Symbol/NULL/-terminated
 string) at once. No special handling is applied to control
 characters like CR or LF. You will see the associated glyph being displayed,
 so do this yourself if you need.  <Function/ggiPuts/ also only clips text at
 the clipping rectangle and does not wrap it.
-
-<RefSect1>
+</Para>
+</RefSect1><RefSect1>
 <Title/Return value/
 <Para><ReturnValue/0/ for OK, otherwise an error code.
 
 
+</Para>
 
-
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/Event handling/
 
 <Para>
 For a complete treatment of event handling, please see the LibGII
 documentation. (FIXME!)
-
+</Para>
 </Chapter>
 </Book>
 
