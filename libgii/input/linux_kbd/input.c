@@ -385,6 +385,13 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		ev.key.sym   = priv->keydown_sym[code];
 		ev.key.label = priv->keydown_label[code];
 	} else {
+		/* Temporarily switch back to the old mode because unicodes arent't
+		   available through table lookup in MEDIUMRAW
+		*/
+		if (ioctl(priv->fd, KDSKBMODE, priv->old_mode) < 0) {
+			GIIDPRINT_MISC("Linux-kbd: ioctl(KDSKBMODE) failed.\n");
+			return 0;
+		}
 		/* Look up the keysym without modifiers, which will give us
 		 * the key label (more or less).
 		 */
@@ -395,6 +402,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 			return 0;
 		}
 		labelval = entry.kb_value;
+		if (priv->old_mode == K_UNICODE) labelval &= 0x0fff;
 
 		/* Now look up the full keysym in the kernel's table */
 
@@ -413,6 +421,12 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 			return 0;
 		}
 
+		/* Switch back to MEDIUMRAW */
+		if (ioctl(priv->fd, KDSKBMODE, K_MEDIUMRAW) < 0) {
+			GIIDPRINT_MISC("Linux-kbd: ioctl(KDSKBMODE) failed.\n");
+			return 0;
+		}
+
 		switch (entry.kb_value) {
 
 		case K_HOLE:
@@ -425,6 +439,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 			break;
 		}
 		symval = entry.kb_value;
+		if (priv->old_mode == K_UNICODE) symval &= 0x0fff;
 
 		_gii_linkey_trans(code, labelval, symval, &ev.key);
 
