@@ -1,8 +1,9 @@
-.TH "ggLockCreate" 3 GGI
+.TH "ggLockCreate" 3 "2004-03-14 20:37:24" "ggi-current" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Lowest common denominator locking facilities
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gg.h>
 
 void *ggLockCreate(void);
@@ -121,6 +122,7 @@ environment to consider the needs of multi-threaded environments when
 they provide a function for use by others.
 
 .nb
+.nf
 static int foo = 0;
 static gglock *l;
 
@@ -147,6 +149,7 @@ cannot wait for a locked lock to become unlocked -- that would create
 a deadlock.
 
 .nb
+.nf
 static gglock *t, *l, *s;
 int misscnt = 0;
 

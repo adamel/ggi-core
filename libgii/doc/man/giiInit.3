@@ -1,8 +1,9 @@
-.TH "giiInit" 3 GGI
+.TH "giiInit" 3 "2003-03-30 19:09:52" "ggi-current" GGI
 .SH NAME
 \fBgiiInit\fR, \fBgiiExit\fR : Initialize and uninitialize LibGII
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 int giiInit(void);
@@ -47,6 +48,7 @@ error, especially if more \fBgiiExit\fR calls have been done than
 Initialize and uninitialize LibGII:
 
 .nb
+.nf
 if (!giiInit()) {
   exit(EXIT_FAILURE);  /* can't start! */
 }

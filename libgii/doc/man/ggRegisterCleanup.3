@@ -1,8 +1,9 @@
-.TH "ggRegisterCleanup" 3 GGI
+.TH "ggRegisterCleanup" 3 "2004-03-14 20:37:24" "ggi-current" GGI
 .SH NAME
 \fBggRegisterCleanup\fR, \fBggUnregisterCleanup\fR, \fBggCleanupForceExit\fR : Cleanup callback facilities
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gg.h>
 
 typedef void (ggcleanup_func)(void *);
@@ -123,6 +124,7 @@ results may not be perfect.  If sigaction is not available, the proper
 code for a simple, overloadable signal handler is such:
 
 .nb
+.nf
 lasthandler = signal(signum, SIG_DFL));
 /* do stuff */
 if (lasthandler == SIG_DFL) signal(signum, current_handler);
@@ -142,6 +144,7 @@ the situation where sigaction is not available, the above code can be
 modified as such:
 
 .nb
+.nf
 lasthandler = signal(signum, SIG_DFL);
 /* do stuff */
 if (had_oldhandler) {
@@ -153,7 +156,7 @@ else signal(signum, lasthandler);
 .fi
 This is not perfect because it may allow lasthandler to be reentered
 when used on a system with the original UNIX behavior, in the short
-period betwen when lasthandler is reinstalled and the oldhandler 
+period between when lasthandler is reinstalled and the oldhandler 
 installs SIG_DFL.  However, if the handlers are all reentrant this
 should work fine.  In the BSD behavior, this again is harmless because
 other OS mechanisms prevent reentry.

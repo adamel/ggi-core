@@ -1,8 +1,9 @@
-.TH "giiOpen" 3 GGI
+.TH "giiOpen" 3 "2003-03-30 19:09:52" "ggi-current" GGI
 .SH NAME
 \fBgiiOpen\fR, \fBgiiJoinInputs\fR, \fBgiiSplitInputs\fR, \fBgiiClose\fR : Open, join, split and close inputs
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 gii_input_t giiOpen(const char * input, ...);
@@ -57,7 +58,7 @@ should be set to 0.
 internal control structures. This will put back input streams to their
 default modes, etc.
 .RS
-\fBImprotant:\fR
+\fBImportant:\fR
 If you want to handle input while also using LibGGI, using LibGII
 functions such as \fBgiiOpen\fR is almost certainly \*fBnot*\fR what you
 want.  Use LibGGI functions such as \fBggiEventRead(3)\fR with
@@ -78,6 +79,7 @@ set of visuals.)  Otherwise, it returns an error code.
 GII input management:
 
 .nb
+.nf
 gii_input_t inp, inp2, inp3;
 
 /* Initialize the GII library. This must be called before any other
@@ -122,7 +124,7 @@ if (res == 1) {
     imp2 = imp1;
     imp1 = tmp;
 }
-else if (res &lt; 0) fprintf(stderr, "Failed to split inputs\n");
+else if (res &lt; 0) fprintf(stderr, "Failed to split inputs\en");
 
 /* Close the single input */
 giiClose(inp2);

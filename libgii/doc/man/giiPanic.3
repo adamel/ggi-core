@@ -1,8 +1,9 @@
-.TH "giiPanic" 3 GGI
+.TH "giiPanic" 3 "2003-03-30 19:09:52" "ggi-current" GGI
 .SH NAME
 \fBgiiPanic\fR : Exit LibGII programs for fatal errors
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 `int giiPanic(const char * format, ...);
@@ -20,7 +21,8 @@ critical data structures.
 An unrecoverable error:
 
 .nb
+.nf
 if (my_important_struct->magic != MAGIC) {
-  giiPanic("Fatal error: magic corrupted\n");
+  giiPanic("Fatal error: magic corrupted\en");
 }
 .fi

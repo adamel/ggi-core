@@ -1,8 +1,9 @@
-.TH "ggstrlcpy" 3 GGI
+.TH "ggstrlcpy" 3 "2004-03-14 20:37:24" "ggi-current" GGI
 .SH NAME
 \fBggstrlcpy\fR, \fBggstrlcat\fR : size-bounded string copying and concatenation
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gg.h>
 
 size_t ggstrlcpy(char *dst, const char *src, size_t siz);
@@ -46,6 +47,7 @@ potential security problems in incorrect code.
 The following code fragment illustrates the simple case:
 
 .nb
+.nf
 char *s, *p, buf[BUFSIZ];
 
 ...
@@ -57,6 +59,7 @@ To detect truncation, perhaps while building a pathname, something like
 the following might be used:
 
 .nb
+.nf
 char *dir, *file, pname[MAXPATHLEN];
 
 ...
@@ -70,6 +73,7 @@ Since we know how many characters we copied the first time, we can speed
 things up a bit by using a copy instead of an append:
 
 .nb
+.nf
 char *dir, *file, pname[MAXPATHLEN];
 size_t n;
 
