@@ -268,19 +268,59 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 /* print mode      */
 /*******************/
 
-#define _SCHEMECHAR(s)  ("TCKP"[(((s) >> GT_SCHEME_SHIFT) - 1) & 0x03])
-
-#define _MODESTRING "%dx%d#%dx%d D%dx%d F%d [%c%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,_SCHEMECHAR(GT_SCHEME(m->graphtype)),GT_DEPTH(m->graphtype),GT_SIZE(m->graphtype)
-
-
-int ggiSPrintMode(char * s, ggi_mode * m)
+int ggiSPrintMode(char *s, ggi_mode *m)
 {
-	return sprintf(s,_MODESTRING);
+	int n;
+	
+	if (m->visible.x != GGI_AUTO || m->visible.y != GGI_AUTO) {
+		sprintf(s, "%dx%d.%n", m->visible.x, m->visible.y, &n);
+		s += n;
+	}
+	if (m->virt.x != GGI_AUTO || m->virt.y != GGI_AUTO) {
+		sprintf(s, "V%dx%d.%n", m->virt.x, m->virt.y, &n);
+		s += n;
+	}
+	if (m->frames != GGI_AUTO) {
+		sprintf(s, "F%d.%n", m->frames, &n);
+		s += n;
+	}
+	if (m->dpp.x != GGI_AUTO || m->dpp.y != GGI_AUTO) {
+		sprintf(s, "D%dx%d.%n", m->dpp.x, m->dpp.y, &n);
+		s += n;
+	}
+	
+	*s++ = '[';
+
+	switch (GT_SCHEME(m->graphtype)) {
+		case GT_AUTO: break;
+		case GT_TEXT:      *s++ = 'T'; break;
+		case GT_TRUECOLOR: *s++ = 'C'; break;
+		case GT_GREYSCALE: *s++ = 'K'; break;
+		case GT_PALETTE:   *s++ = 'P'; break;
+		default:           *s++ = '?'; break;
+	}
+
+	if (GT_DEPTH(m->graphtype) != GT_AUTO) {
+		sprintf(s, "%d%n", GT_DEPTH(m->graphtype), &n);
+		s += n;
+	}
+	if (GT_SIZE(m->graphtype) != GT_AUTO) {
+		sprintf(s, "/%d%n", GT_SIZE(m->graphtype), &n);
+		s += n;
+	}
+
+	*s++ = ']';  *s = 0;
+
+	return 0;
 }
 
-int ggiFPrintMode(FILE * s, ggi_mode * m)
+int ggiFPrintMode(FILE *s, ggi_mode *m)
 {
-	return fprintf(s,_MODESTRING);
+	char buf[256];
+
+	ggiSPrintMode(buf, m);
+
+	return fprintf(s, buf);
 }
 
 
@@ -289,21 +329,18 @@ int ggiFPrintMode(FILE * s, ggi_mode * m)
 /*******************/
 
 /*
- * format = size virt dpp frames graphtype position.
+ * format = size virt dpp frames graphtype.   (in any order)
  *
- * size = X 'x' Y    virt = '#' X 'x' Y    dpp = 'D' X 'x' Y
- * frames = 'F' num   position = '+'|'-' XOFF '+'|'-' YOFF
- * graphtype = '[' scheme depth '/' size ']'
- * scheme = 'C' | 'P' | 'K' | 'T'.
+ * size = ['S'] X 'x' Y [ 'x' depth ]    
+ * virt = 'V' X 'x' Y    
+ * dpp  = 'D' X 'x' Y  
+ * frames = 'F' frames
+ * graphtype = '[' scheme depth '/' size ']'  |  scheme depth
+ * scheme = 'C' | 'P' | 'K' | 'T'
  *
  * Anything and Everything (!) can be omitted, all ommitted values
  * default to GGI_AUTO (and GT_AUTO for the graphtype).  
- * Whitespace is ignored.  Case insensitive.
- *
- * Please give full specs until the drivers understand GGI_AUTO:
- *    320x200#320x200D1x1F1[8]
- *
- * This is is a full (AFAIK) superset of what the X geometry parser supports. 
+ * Whitespace and '.' symbols ignored.  Case insensitive.
  *
  * Examples include:
  * 640x480           just a visible size
@@ -315,18 +352,13 @@ int ggiFPrintMode(FILE * s, ggi_mode * m)
  * 640x400[8]        640x400 at 8 bits per pixel
  * 640x400[GT_8BIT]  same as above, but palettized
  *
+ * 320x200x15	     320x200 with 32768 colors
  * 320x200[C15]      320x200 with 32768 colors (hicolor)
  * 320x200[C/16]     320x200 with 16 bit pixels (also hicolor)
  * 320x200[C24/32]   320x200, 32 bit pixels, 16777216 colors (truecolor)
  * 320x200[GT_32BIT] same as above
  *
- * Currently unsupported by GGI, but prepared in the parser:
- * 640x400+2+2       position window at upper left corner 
- *                   like X does it.
- *
  * The only way of specifying GGI_AUTO is omitting the parameter;
- *
- * (You can do: x#x[]+-6 to specify only y position :-)
  *
  * Returncode:
  *  0 on success, i.e. the string was correct.
@@ -342,21 +374,175 @@ int ggiFPrintMode(FILE * s, ggi_mode * m)
  * for failure.
  */
 
+#define SKIPSPACE   while ((*s) && (isspace((int)*s) || (*s == '.'))) s++
+ 
+/* scan the integer from the string pointer s */
+
+#define SCANINT(x,def)                             \
+	SKIPSPACE;  x = def;                       \
+	if (isdigit((int) *s)) {                   \
+		x = *s++ - '0';                    \
+		while (isdigit((int) *s)) {        \
+			x = x*10 + (*s++ - '0');   \
+		}                                  \
+	}                                          \
+	SKIPSPACE
+
+#define CHECKGTMODE(str,len,val)  \
+	if (strncasecmp(s, str, len) == 0)  \
+		{ m->graphtype = val; s += len; continue; }
 
 int ggiParseMode(const char * s, ggi_mode * m)
 {
-	int bitdepth=0;
-	int negative=0;  /* negative flag for positions */
+	int depth;
 
-	int xposition=0;
-	int yposition=0;
-	
 	DPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
 
 	*m = _ggiDefaultMode;
 
+	while (*s) {
+
+		SKIPSPACE;
+
+		if ((tolower(*s)=='s') || isdigit(*s)) {	/* visible */
+			if (! isdigit(*s)) s++;
+			SCANINT(m->visible.x, GGI_AUTO);
+			if (tolower((int) *s) == 'x') {
+				s++; SCANINT(m->visible.y, GGI_AUTO);
+			}
+			if (tolower((int) *s) == 'x') {
+				s++; SCANINT(depth, GT_AUTO);
+				GT_SETDEPTH(m->graphtype, depth);
+			}
+			continue;
+		}
+		
+		if ((*s=='#') || (tolower((int) *s)=='v')) {	/* virtual */
+			s++; SCANINT(m->virt.x, GGI_AUTO);
+			if (tolower((int) *s) == 'x') {
+				s++; SCANINT(m->virt.y, GGI_AUTO);
+			}
+			continue;
+		}
+
+		if (tolower((int) *s)=='f') {	/* frames */
+			s++; SCANINT(m->frames, GGI_AUTO);
+			continue;
+		}
+
+		if (tolower((int) *s)=='d') {  /* dpp */
+			s++; SCANINT(m->dpp.x, GGI_AUTO);
+			if (tolower((int) *s) == 'x') {
+				s++; SCANINT(m->dpp.y, GGI_AUTO);
+			}
+			continue;
+		}
+
+		if (tolower((int) *s)=='p') {  /* palette */
+			s++; SCANINT(depth, GT_AUTO);
+			GT_SETSCHEME(m->graphtype, GT_PALETTE);
+			GT_SETDEPTH(m->graphtype, depth);
+			continue;
+		}
+
+		if (tolower((int) *s)=='c') {  /* truecolor */
+			s++; SCANINT(depth, GT_AUTO);
+			GT_SETSCHEME(m->graphtype, GT_TRUECOLOR);
+			GT_SETDEPTH(m->graphtype, depth);
+			continue;
+		}
+
+		if (tolower((int) *s)=='k') {  /* greyscale */
+			s++; SCANINT(depth, GT_AUTO);
+			GT_SETSCHEME(m->graphtype, GT_GREYSCALE);
+			GT_SETDEPTH(m->graphtype, depth);
+			continue;
+		}
+
+		if (tolower((int) *s)=='t') {  /* text */
+			s++; SCANINT(depth, GT_AUTO);
+			GT_SETSCHEME(m->graphtype, GT_TEXT);
+			GT_SETDEPTH(m->graphtype, depth);
+			continue;
+		}
+
+		if (*s != '[') {
+			break;
+		}
+
+		s++;
+
+		CHECKGTMODE("GT_1BIT]",   8,  GT_1BIT);
+		CHECKGTMODE("GT_2BIT]",   8,  GT_2BIT);
+		CHECKGTMODE("GT_4BIT]",   8,  GT_4BIT);
+		CHECKGTMODE("GT_8BIT]",   8,  GT_8BIT);
+		CHECKGTMODE("GT_15BIT]",  9,  GT_15BIT);
+		CHECKGTMODE("GT_16BIT]",  9,  GT_16BIT);
+		CHECKGTMODE("GT_24BIT]",  9,  GT_24BIT);
+		CHECKGTMODE("GT_32BIT]",  9,  GT_32BIT);
+		CHECKGTMODE("GT_TEXT16]", 10, GT_TEXT16);
+		CHECKGTMODE("GT_TEXT32]", 10, GT_TEXT32);
+	
+		if (tolower((int) *s) == 't') {  /* text */
+			GT_SETSCHEME(m->graphtype, GT_TEXT);
+			s++;
+		} else
+		if (tolower((int) *s) == 'p') {  /* palette */
+			GT_SETSCHEME(m->graphtype, GT_PALETTE);
+			s++;
+		} else
+		if (tolower((int) *s) == 'c') {  /* truecolor */
+			GT_SETSCHEME(m->graphtype, GT_TRUECOLOR);
+			s++;
+		} else
+		if (tolower((int) *s) == 'k') {  /* greyscale */
+			GT_SETSCHEME(m->graphtype, GT_GREYSCALE);
+			s++;
+		}
+			
+		SCANINT(depth, GT_AUTO);
+		GT_SETDEPTH(m->graphtype, depth);
+
+		if (*s == '/') {
+			s++; SCANINT(depth, GT_AUTO);
+			GT_SETSIZE(m->graphtype, depth);
+		}
+
+		if (*s == ']') {
+			s++;
+		} else {
+			fprintf(stderr,"ggiParseMode: missing `]' "
+				"or bad graphtype\n.");
+			break;
+		}
+	}
+
+	if (*s) {
+		fprintf(stderr, "ggiParseMode: trailing text `%s' "
+			"ignored. Parsed mode is ", s);
+		ggiFPrintMode(stderr, m);
+		fprintf(stderr, "\n");
+		return -1;
+	}
+	
+	return 0;
+}
+
+#undef SKIPSPACE
+#undef SCANINT
+#undef CHECKGTMODE
+
+
+#if 0   /* the ORIGINAL version */
+int ggiParseMode(const char * s, ggi_mode * m)
+{
+	int bitdepth=0;
+	int negative=0;  /* negative flag for positions */
+	int xposition=0;
+	int yposition=0;
+	DPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
+	*m = _ggiDefaultMode;
 #define SKIPSPACE   while ( (*s!='\000') && (isspace((int)*s)) ) s++;
- 
 /* scan the integer from the string pointer s */
 #define SCANINT(x)  SKIPSPACE;                 \
 		    if (isdigit((int)*s)){          \
@@ -368,7 +554,6 @@ int ggiParseMode(const char * s, ggi_mode * m)
 		       }                       \
 		    }                          \
 		    SKIPSPACE
-
 	/* first number is visible-x: */
 	SCANINT(m->visible.x);
 	if (tolower((int)*s) == 'x') { /* now for the y */
@@ -395,14 +580,11 @@ int ggiParseMode(const char * s, ggi_mode * m)
 		s++;
 		SCANINT(m->frames);
 	}
-
 	if (*s == '[') { /* graphtype starts here */
 		s++;
-
 #define CHECKGTMODE(str,len,val)  \
 	if (strncasecmp(s,(str),(len)) == 0)  \
 		{ m->graphtype = (val); s += len; }
-
 		CHECKGTMODE("GT_1BIT]",   8,  GT_1BIT)   else
 		CHECKGTMODE("GT_2BIT]",   8,  GT_2BIT)   else
 		CHECKGTMODE("GT_4BIT]",   8,  GT_4BIT)   else
@@ -431,18 +613,15 @@ int ggiParseMode(const char * s, ggi_mode * m)
 				GT_SETSCHEME(m->graphtype, GT_GREYSCALE);
 				s++;
 			}
-			
 			bitdepth = GT_AUTO;
 			SCANINT(bitdepth);
 			GT_SETDEPTH(m->graphtype, bitdepth);
-
 			if (*s == '/') {
 				s++;
 				bitdepth = GT_AUTO;
 				SCANINT(bitdepth);
 				GT_SETSIZE(m->graphtype, bitdepth);
 			}
-
 			if (*s == ']') {
 				s++;
 			} else {
@@ -452,7 +631,6 @@ int ggiParseMode(const char * s, ggi_mode * m)
 		}
 #undef CHECKGTMODE
 	}
-
 	if ((*s=='-') || (*s=='+')){ /* x position starts */
 		if (*s=='-'){
 			negative=1;
@@ -485,6 +663,6 @@ int ggiParseMode(const char * s, ggi_mode * m)
 		return -1;
 	}
 #undef SCANINT
-	
 	return 0;
 }
+#endif
