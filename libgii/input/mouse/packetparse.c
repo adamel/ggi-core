@@ -543,7 +543,7 @@ static uint8 initdata_mmanps2[] =
   PS2_SCALE11, PS2_SETRES, 3, PS2_SETRES, 1, PS2_SETRES, 2, PS2_SETRES, 3,
 /* Make sure the mouse is enabled and in a sane state */
   PS2_DEFAULT, PS2_SCALE11, PS2_ENABLE,
-/* The MousMan+ is really slow by default, so we increase the resolution */
+/* The MouseMan+ is really slow by default, so we increase the resolution */
   PS2_SETRES, 3 };
 
 /* Mouse parsers
@@ -551,34 +551,34 @@ static uint8 initdata_mmanps2[] =
 */
 parser_type _gii_mouse_parsers[] = {
 	{ { "null", NULL }, parse_null, 0,
-	  NULL, 0 },
+	  NULL, 0, 0 },
 	{ { "ms", "Microsoft", NULL }, parse_ms, 3,
-	  NULL, 0 },
+	  NULL, 0, 0 },
 	{ { "msc", "MouseSystems", NULL }, parse_msc, 5,
-	  NULL, 0 },
+	  NULL, 0, 0 },
 	/* Logitech and MMSeries use the same protocol */
 	{ { "logi", "Logitech", "mm", "MMSeries", NULL }, parse_logi, 3,
-	  NULL, 0 },
+	  NULL, 0, 0 },
 	/* Sun and busmice use the same protocol */
 	{ { "sun", "bm", "BusMouse", NULL }, parse_sun, 3,
-	  NULL, 0 },
+	  NULL, 0, 0 },
 	{ { "mman", "MouseMan", NULL }, parse_mman, 3,
-	  NULL, 0 },
+	  NULL, 0, 0 },
 	/* Serial IntelliMouse or MouseMan+ */
 	{ { "ms3", "IntelliMouse", "mman+", NULL }, parse_ms3, 3,
-	  NULL, 0 },
+	  NULL, 0, 0 },
 
 	{ { "ps2", "PS/2", NULL }, parse_ps2, 3,
-	  initdata_ps2, sizeof(initdata_ps2) },
+	  initdata_ps2, sizeof(initdata_ps2), 0 },
 	/* PS/2 MouseMan+ */
 	{ { "mmanps2", "MouseManPlusPS/2", NULL }, parse_mmanps2, 3,
-	  initdata_mmanps2, sizeof(initdata_mmanps2) },
+	  initdata_mmanps2, sizeof(initdata_mmanps2), 1 },
 	/* PS/2 IntelliMouse */
 	{ { "imps2", "IMPS/2", NULL }, parse_imps2, 4,
-	  initdata_imps2 , sizeof(initdata_imps2) },
+	  initdata_imps2 , sizeof(initdata_imps2), 1 },
 
 	/* Terminator */
-	{ { NULL }, NULL, -1, NULL, 0 }
+	{ { NULL }, NULL, -1, NULL, 0, 0 }
 };
 
 

@@ -129,7 +129,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	if (parser->init_data) {
 		if (write(fd, parser->init_data, parser->init_len)
-		    != parser->init_len) {
+		    != parser->init_len && parser->must_init) {
 			return GGI_ENODEVICE;
 		}
 	}

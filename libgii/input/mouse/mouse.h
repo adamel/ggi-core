@@ -35,6 +35,7 @@ typedef struct {
 	int	 min_packet_len;
 	uint8	*init_data;
 	int	 init_len;
+	int	 must_init;	/* Fail if init fails */
 } parser_type;
 	
 typedef struct {

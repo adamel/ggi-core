@@ -1,3 +1,13 @@
+1999-05-13 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/linux_mouse/input.c:
+	Cleaned up setting/restoring of serial parameters.
+	Don't free() inp->priv twice when opening input-mouse fails.
+
+	* input/mouse/input.c:
+	We don't have to fail when writing the init sequence for all mouse
+	types.
+
 1999-05-12 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/linux_kbd/input.c:
