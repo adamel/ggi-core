@@ -36,16 +36,16 @@ GGI_ENOTALLOC         -25     /* Trying to use or deallocate a resource that
 GGI_EFATAL            -26     /* Fatal error - the state of the target of
                                  the operation is undefined */
 GGI_EBADFILE          -27     /* Error reading (config) file */
-GGI_ENOSPACE          -28     /* Out of space */
+GGI_ENOSPACE          -28     /* Out of space / range */
 GGI_ENOFUNC           -29     /* Function not implemented */
 GGI_EBUSY             -30     /* Object is busy */
 GGI_ENOTFOUND         -31     /* The requested object was not found */
 GGI_EEXCLUSIVE        -32     /* Tried to get non-exclusive access to object
                                  which only supports exclusive access */
 GGI_ENOMATCH          -33     /* No matching entry found */
-GGI_ERANGE            -34     /* Out of range */
 
-GGI_EEVUNKNOWN        -40     /* Unknown event sent to input source */
+GGI_EEVUNKNOWN        -40     /* Unknown event sent to or received from
+                                 input source */
 GGI_EEVNOTARGET       -41     /* No apropriate target for for sent event */
 GGI_EEVOVERFLOW       -42     /* Overflow when queuing event */
 
