@@ -111,7 +111,8 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp)
 			giiev.any.type = evKeyPress;
 			giiev.key.button = xev.xkey.keycode;
 
-			if (havecached) {
+			if (havecached &&
+			    releasecache.key.button == giiev.key.button) {
 				if (xev.xkey.time == releasetime) {
 					giiev.any.type = evKeyRepeat;
 					rc |= emKeyRepeat;
