@@ -493,10 +493,10 @@ int parse_args(int argc,char **argv)
 
 int setup_mode(void)
 {
-	int err;
+	int err, i;
 	ggi_color map[256];
-	ggi_directbuffer_t buf;
-	ggi_pixellinearbuffer *plb;
+	const ggi_directbuffer *buf;
+	const ggi_pixelformat *pixfmt;
 
 	if ((mode.vis=ggiOpen(NULL)) == NULL) {
 		fprintf(stderr,
@@ -527,55 +527,40 @@ int setup_mode(void)
 	white_pixel=ggiMapColor(mode.vis, &map[0]);
 	printf("white=%d\n",white_pixel);
 
-	buf=NULL;
+	pixfmt = ggiGetPixelFormat(mode.vis);
 
-	while(1) {
-		if (ggiDBGetBuffer(mode.vis,&buf) || buf==NULL) break;
-		printf("Direct buffer :\n");
-		switch(ggiDBGetLayout(buf))
+	printf("Pixel format: depth=%d, size=%d\n"
+		"red_mask=%x, green_mask=%x, blue_mask=%x, alpha_mask=%x\n"
+		"clut_mask=%x, fg_mask=%x, bg_mask=%x, texture_mask=%x\n\n",
+		pixfmt->depth, pixfmt->size, 
+		pixfmt->red_mask, pixfmt->green_mask, pixfmt->blue_mask, pixfmt->alpha_mask,
+		pixfmt->clut_mask, pixfmt->fg_mask, pixfmt->bg_mask, pixfmt->texture_mask);
+
+	for(i = 0; ; i++) {
+		buf = ggiDBGetBuffer(mode.vis, i);
+		
+		if (buf==NULL)
+			break;
+
+		printf("Direct buffer (frame #%d):\n", buf->frame);
+
+		printf("Mapped at read:%p, write:%p (paged %d)\n",
+			buf->read, buf->write, buf->page_size);
+
+		switch(buf->layout)
 		{
 			case blPixelLinearBuffer: 
 				printf("Layout: Linear Pixel Buffer\n");
-				plb=ggiDBGetPLB(buf);
-				printf("Window: %dx%d at %dx%d stride=%d,bpp=%d\n",
-					plb->size.x, plb->size.y, 
-					plb->origin.x, plb->origin.y,
-					plb->stride, plb->bpp);
+				printf("Stride=%d\n", buf->buffer.plb.stride);
 
-				printf("Mapped at read:%p, write:%p (paged %d)\n",
-					plb->read, plb->write, plb->page_size);
-
-				printf("Access supported at ");
-				if (plb->access&1) printf("byte-/");
-				if (plb->access&2) printf("word-/");
-				if (plb->access&4) printf("dword-/");
-				if (plb->access&8) printf("qword-/");
-				printf("\bboundaries.\n");
-
-				printf("Alignment required at ");
-				if (plb->align&1) printf("byte-/");
-				if (plb->align&2) printf("word-/");
-				if (plb->align&4) printf("dword-/");
-				if (plb->align&8) printf("qword-/");
-				printf("\bboundaries.\n");
-
-				printf("Need to swap ");
-				if (plb->swap==0) printf("nothing, ");
-				if (plb->swap&1) printf("bits, ");
-				if (plb->swap&2) printf("2bits, ");
-				if (plb->swap&4) printf("nibbles, ");
-				if ((plb->swap&7)==7) printf("(= inverse bitorder), ");
-				if (plb->swap&8) printf("bytes, ");
-				if (plb->swap&16) printf("words, ");
-				if (plb->swap&32) printf("dwords, ");
-				if (plb->swap&64) printf("qwords, ");
-				printf("\b \n");
 				break;
 			default: 
 				printf("Layout: Unknown\n");
 				continue;	/* Skip it. Don't know it. */
 		}
 	}
+
+	
 
 	return 0;
 }
