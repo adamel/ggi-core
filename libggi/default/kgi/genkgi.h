@@ -26,7 +26,7 @@
 ******************************************************************************
 */
 
-#define GENKGI_USE_PPBUF
+#undef GENKGI_USE_PPBUF
 
 #include <unistd.h>
 #include <sys/mman.h>
