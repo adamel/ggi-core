@@ -2,6 +2,7 @@
 Status symbols
 ------------------------------------------
 - still to do
++ still to do and to merge into the stable tree
 * completed
 
 ------------------------------------------
@@ -10,8 +11,9 @@ Next release
 Version : 0.9.0
 Due : ???
 
+[Building issues]
 
-[Main]
+[Common issues]
 
 - Implement a per-device key/value hash (which is sent across the
   communications channel, encapsulated in events, such that it is 
@@ -29,13 +31,13 @@ Due : ???
 - Allow an input/filter to destroy/remove itself in response to an 
   event, leaving the rest of the inputs in a joined input intact.
 
-- BUGFIX: Input targets that callback to functions in a LibGGI .so should 
++ BUGFIX: Input targets that callback to functions in a LibGGI .so should 
   be able to sense when the visual has been closed/unloaded, and not call any
   backhooks (thus causing segv's).  They should remain inertly loaded (because 
   they can now be detached via ggiDetachInput and may be closed separately.)  
   Mainly this pertains to input-x/xwin but there are likely others.
 
-- ISSUE: the devinfo flaw has been fix, but the problem remains at the
++ ISSUE: the devinfo flaw has been fixed, but the problem remains at the
   valuator info level. Valuator info arrays should be copied for each device.
   The problem is that gii has no way of knowing how many valuators there are
   (shouldn't it be added in the devinfo structure with num_buttons and
@@ -43,9 +45,13 @@ Due : ???
   takes care of the copy, or assume it's the driver's responsability to
   copy the array. I like the first one better.
 
+- enhance config file system: aliases, in-file option strings, wildcards
+
+- enhance dl system: allow single library to serve multiple suggest strings
 
 
-[Modules]
+
+[Target specific issues]
 
 - (wishlist) refactor the keytrans/mouse filters, make them configurable 
   both by *optional* configuration file and via some sort of runtime 
