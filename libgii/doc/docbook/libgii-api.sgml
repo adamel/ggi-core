@@ -1,4 +1,4 @@
-<sect1 id="libgii-api"><title>LibGII API</title>
+<reference id="libgii-api"><title>LibGII API</title>
 &libgii-api-control;
 &libgii-api-input;
-</sect1>
+</reference>
