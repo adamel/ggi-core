@@ -78,6 +78,11 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		kiic_mapper_attach_request_t	request;
 		kiic_mapper_attach_result_t	result;
 	} attach;
+	union {
+		kiic_mapper_get_unit_request_t	request;
+		kiic_mapper_get_unit_result_t	result;
+	} get_unit;
+	char fname[16];
 #endif
 
 	if (NULL == ctx) {
@@ -101,11 +106,32 @@ kii_error_t kiiInit(kii_context_t **ctx)
 	}
 
 #ifdef __FreeBSD__
+	memset(&get_unit, 0, sizeof(get_unit));
+
+	/* Pass an invalid device id to force auto attachement */
+	get_unit.request.unit = -1;
+	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_GET_UNIT, &get_unit)) {
+		perror("failed to get free unit");
+		return errno;
+	}
+
+	/* Close /dev/event then open the true one */
+	close((*ctx)->mapper.fd);
+
+	sprintf(fname, "/dev/event%i", get_unit.result.unit);
+	(*ctx)->mapper.fd = open(fname, O_RDWR | O_NONBLOCK);
+	if ((*ctx)->mapper.fd < 0) {
+		perror("failed to open /dev/eventX");
+		free(*ctx); *ctx = NULL;
+		return errno;
+	}
+	
 	memset(&attach, 0, sizeof(attach));
 
 	/* Pass an invalid device id to force auto attachement */
 	attach.request.device_id = -1;
 	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_ATTACH, &attach)) {
+
 		perror("failed to attach to device");
 		return errno;
 	}
