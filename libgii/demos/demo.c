@@ -170,7 +170,7 @@ int main(int argc, char **argv)
 		test_gii_poll(inp2,&tval);
 	}
 	printf("Joining inputs.\n");
-	giiJoinInputs(inp,inp2);
+	inp=giiJoinInputs(inp,inp2);
 	/* Note that this mend inp2 into inp. That is you may not call
 	   giiClose(inp2) - this happens together with giiClose(inp) ! */
 	for(x=0;x<10;x++)
