@@ -154,8 +154,8 @@ static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
 	if (priv->state == GIITCP_LISTEN) {
 		if (_gii_tcp_accept(priv) == 0) {
 			inp->maxfd = priv->fd + 1;
-			FD_CLR(priv->listenfd, &inp->fdset);
-			FD_SET(priv->fd, &inp->fdset);
+			FD_CLR((unsigned)(priv->listenfd), &inp->fdset);
+			FD_SET((unsigned)(priv->fd), &inp->fdset);
 			_giiUpdateCache(inp);
 			fprintf(stderr, "input-tcp: accepted connection\n");
 		} else {
@@ -172,12 +172,12 @@ static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
 		if (read_len == 0) {
 			/* Connection has probably been broken. */
 			_gii_tcp_close(priv->fd);
-			FD_CLR(priv->fd, &inp->fdset);
+			FD_CLR((unsigned)(priv->fd), &inp->fdset);
 			if (priv->listenfd != -1) {
 				/* Start listening again. */
 				priv->state = GIITCP_LISTEN;
 				inp->maxfd = priv->listenfd + 1;
-				FD_SET(priv->listenfd, &inp->fdset);
+				FD_SET((unsigned)(priv->listenfd), &inp->fdset);
 				fprintf(stderr,	"input-tcp: starting to listen again\n");
 			} else {
 				/* Just close the fd. */
@@ -271,7 +271,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->priv = priv;
 
 	inp->maxfd = fd + 1;
-	FD_SET(fd, &inp->fdset);
+	FD_SET((unsigned)(fd), &inp->fdset);
 
 	inp->curreventmask = inp->targetcan = emAll;
 
