@@ -245,12 +245,6 @@ unshifted state these keys produce lowercase letters, the keycaps are
 printed with uppercase by convention, so this is what LibGII returns.
 </para></listitem>
 
-<listitem><para>
-The keys on a PC numeric keypad produce <literal/0/-<literal/9/ and 
-<literal/./ on a PC numeric keypad (because "numeric" implies numbers, 
-even though numlock has to be active to get numbers).
-</para></listitem>
-
 </itemizedlist>
 
 <para>
@@ -259,9 +253,9 @@ scancode of the key.
 </para>
 
 <para>
-That is, if the documentation for an applications says that something is
+(That is, if the documentation for an applications says that something is
 is mapped to key <keysym/y/, it is, even for German keyboard, where 
-<keysym/y/ and <keysym/z/ are swapped.
+<keysym/y/ and <keysym/z/ are swapped.)
 </para>
 
 </listitem>
@@ -283,14 +277,13 @@ be 1 to 8.
 <para>
 If an application is interested in what physical keys are pressed and
 released (most games for example), read the <structfield/label/ field.
-Usually the modifiers in effect are irrelevant for these applications.
-<footnote>
-<para>
+Usually the modifiers in effect are irrelevant for these applications<footnote
+><para>
 However, for non-alphanumeric symbols like <keysym/+/ and <keysym/-/, it
-is wise to check the <structfield/sym/ field instead as they are accessed
-using shifts on some keyboard configurations.
+is wise to check the <structfield/sym/ field instead of <structfield/label/
+as they are accessed using shifts on some keyboard configurations.
 </para>
-</footnote>
+</footnote>.
 If an application wants a stream of characters (for text input),
 read the <structfield/sym/ field. 
 </para>
@@ -299,25 +292,25 @@ read the <structfield/sym/ field.
 <title/GGI keysym system/
 
 <para>
-In GGI, key values and characters are specified in accordance to
-<filename>ggi/keyboard.h</filename>.  They are basically Unicode
-characters.  A list of GGI keysyms and some macros for manipulating them
-are found in <filename>gii/keyboard.h</filename>.
+In GGI, key values are defined in <filename>ggi/keyboard.h</filename>.  
+They are basically Unicode characters with some extensions:
 </para>
 
 <para>
-Keys which have no codepoints in the Unicode standard (such as the
-numeric keypad keys), are assigned codepoints in the private range.
-Applications should use the <symbol/GIIK_/ #defines for representing
-these keys.  These codepoints are used in <structfield/label/.
+Keys which are not represented by codepoints in the Unicode standard
+(such as the numeric keypad keys) are assigned codepoints in the private
+range. Applications should use the <symbol/GIIK_/ #defines for representing
+these keys.  These codepoints are used in <structfield/label/, but they 
+can also occur in <structfield/sym/ when the symbol is not any character
+(e.g. arrow keys, function keys).
 </para>
 
 <para>
-The <symbol/GGIUC_/ #defines represent normal Unicode characters.
-Their use is optional except for certain symbols, such as
-<symbol/GGIUC_Escape/ for the <keysym/Esc/ key, because the codepoint
-that they are mapped to do not have the required semantics under the
-Unicode standard and hence may be unportable.
+The <symbol/GIIUC_/ #defines represent normal Unicode characters.
+The #defines are interchangeable with their corresponding codepoint scalars
+and their use is optional.  However, it is recommended to use them
+for the symbols <symbol/GIIUC_BackSpace/, <symbol/GIIUC_Return/, 
+<symbol/GIIUC_Escape/ and <symbol/GIIUC_Delete/.
 </para>
 
 <important>
@@ -325,7 +318,7 @@ Unicode standard and hence may be unportable.
 values are for identification only.  Particularly, applications should
 <emphasis/not/ rely on their presence.  Also, because not all keyboards
 are configured in the same way, applications are encouraged to allow
-user configuration of the keys used and not hard-code them.
+user configuration of the keys used and not hard-code their values.
 </para>
 </important>
 
