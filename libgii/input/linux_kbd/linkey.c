@@ -162,8 +162,10 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
 			return GIIK_DeadTilde;
 		case K_DDIERE:
 			return GIIK_DeadDiaeresis;
+#ifdef K_DCEDIL
 		case K_DCEDIL:
 			return GIIK_DeadCedilla;
+#endif
 		}
 		return GIIK_VOID;
 
