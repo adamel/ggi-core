@@ -227,9 +227,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
 
-out_freegc:
+  out_freegc:
 	free(LIBGGI_GC(vis));
-out_freelock:	
+  out_freelock:
 	ggLockDestroy(lock);
 	XCloseDisplay(disp);
 

@@ -94,8 +94,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 	}
 	if (getenv("GGI_PALEMU_OPTIONS") != NULL) {
-		if(ggParseOptions(getenv("GGI_PALEMU_OPTIONS"), options,
-				  NUM_OPTS) == NULL) {
+		if (ggParseOptions(getenv("GGI_PALEMU_OPTIONS"), options,
+				   NUM_OPTS) == NULL) {
 			fprintf(stderr, "display-palemu: error in ""$GGI_PALEMU_OPTIONS.\n");
 			return GGI_EARGINVAL;
 		}
@@ -120,7 +120,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (LIBGGI_GC(vis) == NULL) {
 		return GGI_ENOMEM;
 	}
-	LIBGGI_PRIVATE(vis) = priv = malloc(sizeof(ggi_palemu_priv));
+	LIBGGI_PRIVATE(vis) = priv = malloc(sizeof(*priv));
 	if (priv == NULL) {
 		goto out_freegc;
 	}
@@ -143,7 +143,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	GGIDPRINT("display-palemu: opening target: %s\n", target);
 	priv->parent = ggiOpen(target, NULL);
 	if (priv->parent == NULL) {
-		fprintf(stderr, "display-palemu: Failed to open target: '%s'\n",
+		fprintf(stderr,
+			"display-palemu: Failed to open target: '%s'\n",
 			target);
 		err = GGI_ENODEVICE;
 		goto out_freeopmansync;
