@@ -73,80 +73,28 @@ __END_DECLS
 
 __BEGIN_DECLS
 
-static inline void GIIDPRINT(const char *form,...)
-{
 #ifdef DEBUG
-	if (_giiDebugState) {
-		va_list args;
+#define GIIDPRINTIF(mask) do {                 \
+    if (_giiDebugState & mask) {               \
+	    va_list args;                      \
+	    fprintf(stderr, "LibGII: ");       \
+	    va_start(args, form);              \
+	    vfprintf(stderr, form, args);      \
+	    va_end(args);                      \
+	    if (_giiDebugSync) fflush(stderr); \
+    }                                          \
+} while(0)
+#else /* DEBUG */
+#define GIIDPRINTIF(mask)  do{}while(0)
+#endif  /* DEBUG */
 
-		fprintf(stderr, "LibGII: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_giiDebugSync) fflush(stderr);
-	}
-#endif
-}
+static inline void GIIDPRINT(const char *form,...)        { GIIDPRINTIF(_giiDebugState);  }
+static inline void GIIDPRINT_CORE(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_CORE);   }
+static inline void GIIDPRINT_MISC(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_MISC);   }
+static inline void GIIDPRINT_LIBS(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_LOCK);   }
+static inline void GIIDPRINT_EVENTS(const char *form,...) { GIIDPRINTIF(GIIDEBUG_EVENTS); }
 
-static inline void GIIDPRINT_CORE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_giiDebugState & GIIDEBUG_CORE) {
-		va_list args;
-
-		fprintf(stderr, "LibGII: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_giiDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GIIDPRINT_MISC(const char *form,...)
-{
-#ifdef DEBUG
-	if (_giiDebugState & GIIDEBUG_MISC) {
-		va_list args;
-
-		fprintf(stderr, "LibGII: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_giiDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GIIDPRINT_LIBS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_giiDebugState & GIIDEBUG_LIBS) {
-		va_list args;
-
-		fprintf(stderr, "LibGII: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_giiDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GIIDPRINT_EVENTS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_giiDebugState & GIIDEBUG_EVENTS) {
-		va_list args;
-
-		fprintf(stderr, "LibGII: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_giiDebugSync) fflush(stderr);
-	}
-#endif
-}
+#undef GIIDPRINTIF
 
 __END_DECLS
 
