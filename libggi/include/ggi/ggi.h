@@ -60,8 +60,7 @@ typedef void *ggi_lib_id;
  * Flags & Frames
  */
 
-typedef ggi_uint ggi_flags;
-typedef ggi_uint ggi_frame;
+typedef unsigned int ggi_flags;
 
 /* SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync */
 #define GGIFLAG_ASYNC	0x0001
@@ -136,7 +135,7 @@ typedef struct {
 
 typedef struct {
 	uint32		type;		/* buffer type */
-	ggi_frame	frame;		/* framenumber (GGI_DB_NORMAL) */
+	int		frame;		/* framenumber (GGI_DB_NORMAL) */
  
 	/*	access info	*/
 	void		*read;		/* buffer address for reads	*/
@@ -280,13 +279,13 @@ int ggiGetOrigin(ggi_visual_t vis,int *x,int *y);
 
 /* Frame handling
  */
-int ggiSetDisplayFrame(ggi_visual_t vis, ggi_frame frameno);
-int ggiSetReadFrame(ggi_visual_t vis, ggi_frame frameno);
-int ggiSetWriteFrame(ggi_visual_t vis, ggi_frame frameno);
+int ggiSetDisplayFrame(ggi_visual_t vis, int frameno);
+int ggiSetReadFrame(ggi_visual_t vis, int frameno);
+int ggiSetWriteFrame(ggi_visual_t vis, int frameno);
 
-ggi_frame ggiGetDisplayFrame(ggi_visual_t vis);
-ggi_frame ggiGetReadFrame(ggi_visual_t vis);
-ggi_frame ggiGetWriteFrame(ggi_visual_t vis);
+int ggiGetDisplayFrame(ggi_visual_t vis);
+int ggiGetReadFrame(ggi_visual_t vis);
+int ggiGetWriteFrame(ggi_visual_t vis);
 
 /* Generic drawing routines 
  */

@@ -129,9 +129,9 @@ typedef struct ggi_visual {
 	void		*hwdrvpriv;	/* HW-driver private data */
 	void		*colorpriv;	/* Color library private data */
 
-	ggi_frame	d_frame_num;	/* Current display frame */
-	ggi_frame	r_frame_num;	/* Current read frame */
-	ggi_frame	w_frame_num;	/* Current write frame */
+	int 		d_frame_num;	/* Current display frame */
+	int		r_frame_num;	/* Current read frame */
+	int		w_frame_num;	/* Current write frame */
 	int		origin_x;	/* Current origin */
 	int		origin_y;
 
@@ -287,9 +287,9 @@ struct ggi_visual_opdraw {
 
 	int (*setorigin)(ggi_visual *vis,int x,int y);	
 
-	int (*setdisplayframe)(ggi_visual *vis, ggi_frame num);
-	int (*setreadframe)(ggi_visual *vis, ggi_frame num);
-	int (*setwriteframe)(ggi_visual *vis, ggi_frame num);
+	int (*setdisplayframe)(ggi_visual *vis, int num);
+	int (*setreadframe)(ggi_visual *vis, int num);
+	int (*setwriteframe)(ggi_visual *vis, int num);
 
 	void	*dummy_fb[4];		/* Place holders */
 

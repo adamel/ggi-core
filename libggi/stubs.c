@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.18  1998/08/13 19:48:46  marcus
+ *	Changed ggi_frame -> int
+ *	
  *	Revision 1.17  1998/08/13 14:30:48  ajapted
  *	Two far-reaching changes:  1) Reworked non-clipping routines to have the
  *	suffix "_nc", and added a putpixel_nc to opdraw.  2) Updated some stuff
@@ -389,21 +392,21 @@ int ggiCrossBlit(ggi_visual *src,int sx,int sy,int w,int h,
 /* Frames
  */
 
-int ggiSetDisplayFrame(ggi_visual_t vis, ggi_frame frameno)
+int ggiSetDisplayFrame(ggi_visual_t vis, int frameno)
 { return vis->opdraw->setdisplayframe(vis, frameno); }
 
-int ggiSetReadFrame(ggi_visual_t vis, ggi_frame frameno)
+int ggiSetReadFrame(ggi_visual_t vis, int frameno)
 { return vis->opdraw->setreadframe(vis, frameno); }
 
-int ggiSetWriteFrame(ggi_visual_t vis, ggi_frame frameno)
+int ggiSetWriteFrame(ggi_visual_t vis, int frameno)
 { return vis->opdraw->setwriteframe(vis, frameno); }
 
-ggi_frame ggiGetDisplayFrame(ggi_visual_t vis)
+int ggiGetDisplayFrame(ggi_visual_t vis)
 { return vis->d_frame_num; }
 
-ggi_frame ggiGetReadFrame(ggi_visual_t vis)
+int ggiGetReadFrame(ggi_visual_t vis)
 { return vis->r_frame_num; }
 
-ggi_frame ggiGetWriteFrame(ggi_visual_t vis)
+int ggiGetWriteFrame(ggi_visual_t vis)
 { return vis->w_frame_num; }
 

@@ -20,6 +20,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.9  1998/08/13 19:48:45  marcus
+ *	Changed ggi_frame -> int
+ *	
  *	Revision 1.8  1998/08/13 05:00:58  steve
  *	Calls to _ggi_realloc() were not multipled by sizeof(ggi_directbuffer *)!
  *	DirectBuffer was not freed by _ggi_db_del_buffer().  Fixed.
@@ -141,7 +144,7 @@ int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx)
 }
 
 
-ggi_directbuffer *_ggi_db_find_frame(ggi_visual *vis, ggi_frame frameno)
+ggi_directbuffer *_ggi_db_find_frame(ggi_visual *vis, int frameno)
 {
 	int i;
 

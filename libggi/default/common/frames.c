@@ -25,7 +25,7 @@
 #include "ggi-dl.h"
 
 
-int GGIsetreadframe(ggi_visual *vis, ggi_frame num)
+int GGIsetreadframe(ggi_visual *vis, int num)
 {
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
@@ -39,7 +39,7 @@ int GGIsetreadframe(ggi_visual *vis, ggi_frame num)
 	return 0;
 }
 
-int GGIsetwriteframe(ggi_visual *vis, ggi_frame num)
+int GGIsetwriteframe(ggi_visual *vis, int num)
 {
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 

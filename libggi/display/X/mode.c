@@ -45,7 +45,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 }
 
 
-int GGIsetdisplayframe(ggi_visual *vis, ggi_frame num)
+int GGIsetdisplayframe(ggi_visual *vis, int num)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);

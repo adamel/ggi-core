@@ -46,5 +46,5 @@ struct TileHooks {
 
 /* Prototypes */
 int GGIflush_db(ggi_visual *vis);
-int GGIsetdisplayframe_db(ggi_visual *vis, ggi_frame num);
+int GGIsetdisplayframe_db(ggi_visual *vis, int num);
 void _GGIfreedbs(ggi_visual *vis);

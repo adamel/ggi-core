@@ -51,9 +51,9 @@ int GGIdbinit(ggi_visual *vis);
 /* Frame handling
  */
 
-int GGIsetdisplayframe(ggi_visual *vis, ggi_frame num);
-int GGIsetreadframe(ggi_visual *vis, ggi_frame num);
-int GGIsetwriteframe(ggi_visual *vis, ggi_frame num);
+int GGIsetdisplayframe(ggi_visual *vis, int num);
+int GGIsetreadframe(ggi_visual *vis, int num);
+int GGIsetwriteframe(ggi_visual *vis, int num);
 
 /* Generic drawing routines
  */
