@@ -48,8 +48,8 @@ int check_frame(ggi_visual_t vis,
 
 
 	/* Set coordbase */
-	handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
-	handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+	handle->cb = (GA_COORDBASE_UNIT & GA_FLAG_UNIT_MASK);
+	handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 
 
 	LIB_ASSERT(handle->priv != NULL);

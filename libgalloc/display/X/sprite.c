@@ -102,19 +102,19 @@ int check_sprite(ggi_visual_t vis,
 		}	/* if */
 
 
-		if (GA_FLAG_GET_AUTOTRACK(handle->props) == GGI_AUTO) {
+		if ((GA_FLAG(handle->props) & GA_FLAG_AUTOTRACK) == GGI_AUTO) {
 
 			/* Auto-Track is always required, because X
 			 * forces us to bind the mouse to the sprite-pointer
 			 * and to bind the keyboard to the sprite-cursor.
 			 */
-			GA_FLAG(handle->props) = GA_FLAG_SET_AUTOTRACK(1);
+			GA_FLAG(handle->props) |= GA_FLAG_AUTOTRACK;
 		}	/* if */
 
 
 		/* Set coordbase */
-		handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
-		handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+		handle->cb = (GA_COORDBASE_UNIT & GA_FLAG_UNIT_MASK);
+		handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 
 
                 /* Get maximum size the resource can have

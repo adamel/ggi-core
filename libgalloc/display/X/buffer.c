@@ -85,8 +85,8 @@ int check_buffer(ggi_visual_t vis,
 
 
 	/* Set coordbase */
-	handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
-	handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+	handle->cb = (GA_COORDBASE_UNIT & GA_FLAG_UNIT_MASK);
+	handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
@@ -134,7 +134,7 @@ int check_buffer(ggi_visual_t vis,
 		height = &(handle->props->size.area.y);
 		depth = &(handle->props->sub.tank.gt);
 
-		if (GA_FLAG_GET_COORDBASE(handle->props)
+		if ((GA_FLAG(handle->props) & GA_FLAG_COORDBASE_MASK)
 		   == GA_COORDBASE_DOTS)
 		{
 			ggi_coord dot, pixel;
@@ -433,7 +433,7 @@ buffer_err:
 		linear_size = &(handle->props->size.linear);
 		depth = &(handle->props->sub.tank.gt);
 
-		if (GA_FLAG_GET_COORDBASE(handle->props)
+		if ((GA_FLAG(handle->props) & GA_FLAG_COORDBASE_MASK)
 		  == GA_COORDBASE_DOTS)
 		{
 			ggi_coord dot, pixel;

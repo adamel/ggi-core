@@ -61,8 +61,8 @@ int check_misc(ggi_visual_t vis,
 	case (GA_RT_MISC_SPLITLINE & GA_RT_SUBTYPE_MASK):
 
 		/* Set coordbase */
-		handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
-		handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+		handle->cb = (GA_COORDBASE_UNIT & GA_FLAG_UNIT_MASK);
+		handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 
 		/* Lets do libggimisc the rest */
 
@@ -80,8 +80,8 @@ int check_misc(ggi_visual_t vis,
 		/* Feel free to correct this */
 
 		/* Set coordbase */
-		handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
-		handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+		handle->cb = (GA_COORDBASE_UNIT & GA_FLAG_UNIT_MASK);
+		handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 #endif
 
 		rc = GALLOC_EUNAVAILABLE;

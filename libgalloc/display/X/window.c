@@ -102,8 +102,8 @@ int check_window(ggi_visual_t vis,
 
 
 		/* Set coordbase */
-		handle->cb = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
-		handle->cb |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+		handle->cb = (GA_COORDBASE_UNIT & GA_FLAG_UNIT_MASK);
+		handle->cb |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 
 
 		/* Get maximum size the resource can have
@@ -129,7 +129,7 @@ int check_window(ggi_visual_t vis,
 		mode.virt.x = handle->props->size.area.x;
 		mode.virt.y = handle->props->size.area.y;
 
-		if (GA_FLAG_GET_COORDBASE(handle->props)
+		if ((GA_FLAG(handle->props) & GA_FLAG_COORDBASE_MASK)
 		   == GA_COORDBASE_DOTS)
 		{
 			ggiGADot2Pixel(vis, mode.visible, &mode.visible);

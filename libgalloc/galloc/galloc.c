@@ -183,6 +183,10 @@ int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop)
 	memset(prop, 0, sizeof(*prop));
 
 	/* Set useful default flags here */
+	GA_FLAG(prop) = (GA_COORDBASE_UNITS & GA_FLAG_UNIT_MASK);
+	GA_FLAG(prop) |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
+
+	/* Set useful default flags here */
 	prop->qty = 1;
 
 	return GALLOC_OK;
@@ -209,8 +213,7 @@ int ggiGAClearTankProperties(struct ggiGA_resource_props *prop)
 	memset(prop, 0, sizeof(*prop));
 
 	/* Set useful default flags here */
-	GA_FLAG(prop) = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
-	GA_FLAG(prop) |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+	GA_FLAG(prop) = (GA_FLAG_STEREO_NOT);
 
 	prop->qty = 1;
 
