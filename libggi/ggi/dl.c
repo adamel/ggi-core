@@ -26,14 +26,14 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/internal/internal.h>
+#include <ggi/gg.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
-
-#include "config.h"
-#include <ggi/internal/internal.h>
-#include <ggi/gg.h>
 
 
 #define GGI_SYMNAME_MAX		255
