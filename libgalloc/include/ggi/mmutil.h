@@ -367,7 +367,27 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 	 * which will force your compiles to bomb until you fix
 	 * the above macros.
 	 */
+
+#ifndef LITTLE_ENDIAN
+#define LITTLE_ENDIAN	1234
+#endif
+#ifndef BIG_ENDIAN
+#define BIG_ENDIAN	4321
+#endif
+#ifndef PDP_ENDIAN
+#define PDP_ENDIAN	3412
+#endif
+
+#include <ggi/system.h>
+#if defined(GGI_BIG_ENDIAN)
+#warning GGI_BIG_ENDIAN
+#	define BYTE_ORDER	BIG_ENDIAN
+#elif defined(GGI_LITTLE_ENDIAN)
+#warning GGI_LITTLE_ENDIAN
+#	define BYTE_ORDER	LITTLE_ENDIAN
+#else
 #	error "Undefined or invalid BYTE_ORDER";
+#endif
 #endif
 
 
@@ -603,21 +623,21 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 /**************** batchparm and batchop structures ***************************/
 
 struct batchparm {
-        u_int64_t *block;       /* 64bit aligned address of block data */
-        int offset;             /* Offset in block in bits of first value */
+	u_int64_t *block;	/* 64bit aligned address of block data */
+	int offset;		/* Offset in block in bits of first value */
 #define BO_BP_OFFSET_MAX 32767
 #define BO_BP_OFFSET_MIN -32768
-        int step;               /* Stride in bits to next value */
+	int step;		/* Stride in bits to next value */
 #define BO_BP_STEP_MAX   32767
 #define BO_BP_STEP_MIN   -32768
-        int datasize;           /* Data item size */
+	int datasize;		/* Data item size */
 #define BO_BP_DATASIZE_MAX 64
-        int parmtype;           /* Data item purpose and adjuster flags. */
-        int access;             /* Describes endianness of block/parm field */
-        int transient;          /* Flags for handling transients */
+	int parmtype;		/* Data item purpose and adjuster flags. */
+	int access;		/* Describes endianness of block/parm field */
+	int transient;		/* Flags for handling transients */
 	union {			/* Argument to adjuster */
-	  u_int64_t	u64;
-	  int64_t	s64;
+		u_int64_t u64;
+		int64_t s64;
 	} arg;
 	struct { /* in, out pointers value in to current batchop "row" */
 		union {		/*  pointer to current value */
