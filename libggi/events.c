@@ -48,7 +48,7 @@ ggi_event_mask ggiGetEventMask(ggi_visual_t vis)
 { return vis->evmask; }
 
 
-#ifdef __sgi
+#if 0
 
 int ggiEventPut(ggi_event_buffer *buf, ggi_event *ev)
 {
