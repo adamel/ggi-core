@@ -47,10 +47,18 @@ typedef void *ggi_lib_id;
  * Misc macros
  ***********************************************************/
 
-/* Swap the bytes in a 16 respective 32 bit number */
+/* Swap the bytes in a 16 respective 32 bit unsigned number */
 #define GGI_BYTEREV16(x) ((x)<<8 | (x)>>8)
-#define GGI_BYTEREV32(x) (((x)<<24 | (x)>>24) | \
-			  (((x)<<8 & 0xff<<16) | ((x)>>8 & 0xff<<8)))
+#define GGI_BYTEREV32(x)  \
+	((x)<<24 | ((x)&0xff00)<<8 | ((x)&0xff0000)>>8 | (x)>>24)
+
+/* Swap the bitgroups in an 8 bit unsigned number */
+#define GGI_BITREV4(x) ((x)>>4) | (x)<<4)
+#define GGI_BITREV2(x)  \
+	((x)>>6 | ((x)&0x30)>>2 | ((x)&0x0c)<<2 | (x)<<6)
+#define GGI_BITREV1(x)  \
+	((x)>>7 | ((x)&0x40)>>5 | ((x)&0x20)>>3 | ((x)&0x10)>>1 |  \
+	 ((x)&0x08)<<1 | ((x)&0x04)<<3 | ((x)&0x02)<<5 | (x)<<7)
 
 /***********************************************************
  * Information that can be returned to user apps
