@@ -1,43 +1,116 @@
-2001-07-10 13:39  soyt
+2001-08-12 03:24  cegger
+
+	* doc/docbook/Makefile.am: updated to make "make dist" working
+
+2001-08-11 18:24  skids
+
+	* doc/docbook/libgii-api.sgml: 
+	Forgot this in last commit
+
+2001-08-11 18:16  skids
+
+	* doc/: docbook/libgii-api-runtime.sgml,
+	docbook/libgii-api-structs.sgml, docbook/libgii-control.sgml,
+	docbook/libgii-env.sgml, docbook/libgii-events.sgml,
+	docbook/libgii-masks.sgml, man/giiEventPoll.3gii,
+	man/giiEventSend.3gii, man/giiInit.3gii, man/giiMTInit.3gii,
+	man/giiOpen.3gii, man/giiPanic.3gii, man/giiQueryDeviceInfo.3gii,
+	man/giiQueryValInfo.3gii, man/giiSetEventMask.3gii,
+	man/input-linux-evdev.7gii, man/input-linux-kbd.7gii,
+	man/input-linux-mouse.7gii, man/input-lk201.7gii,
+	man/input-mouse.7gii, man/input-tcp.7gii: 
+	Quicky doc updates for release (keep missing material accessible).
+
+2001-08-11 09:21  skids
+
+	* doc/docbook/: libgii-control.sgml, libgii-input.sgml,
+	libgii-inputs.sgml: 
+	Phase 1 of doc convergence: removed stuff from old files which is
+	already in the new files.  Phase 2 will be to figure out where to
+	put the rest.
+
+2001-08-10 22:27  skids
+
+	* doc/docbook/libgii-api-input.sgml: 
+	Begin deprication of using any.origin to detect faked events.
+
+2001-08-10 22:18  skids
+
+	* doc/docbook/libgii-api-input.sgml: 
+	Coral renegade clause back where it belonged.
+
+2001-07-28 17:28  cegger
+
+	* doc/inputs.txt: spelling fixes
+
+2001-07-28 15:52  fortinj
+
+	* doc/inputs.txt: Added DirectX input target description.
+
+2001-07-26 06:12  cegger
+
+	* NEWS: added missing release-notes of version 0.8
+
+2001-07-19 03:44  thayne
+
+	* Makefile.am, configure.in: Add structure for
+	distributions/packages.  Put in spec files for building RPM's.
+
+2001-07-16 10:48  thayne
+
+	* configure.in: Revert back to AM_DISABLE_STATIC and
+	AM_PROG_LIBTOOL to fix "LIBTOOL not set in configure.in" problem. 
+	Add some missing files to some Makefile.am - without this files
+	aren't packaged using "make dist" targets.
+
+2001-07-10 14:59  cegger
+
+	* configure.in, gii/Makefile.am: update version number
+
+2001-07-10 14:35  soyt
+
+	* ChangeLog: libggi and libgii ChangeLogs : Here we go\!
+
+2001-07-10 09:39  soyt
 
 	* doc/man/: input-linux-evdev.7gii, input-linux-kbd.7gii,
 	input-linux-mouse.7gii, input-lk201.7gii, input-mouse.7gii,
 	input-tcp.7gii: added input-*.7gii
 
-2001-07-10 13:31  soyt
+2001-07-10 09:31  soyt
 
 	* doc/man/: Makefile.am, giiEventPoll.3gii, giiEventSend.3gii,
 	giiInit.3gii, giiMTInit.3gii, giiOpen.3gii, giiPanic.3gii,
 	giiQueryDeviceInfo.3gii, giiQueryDeviceInfoByNumber.3gii,
 	giiQueryValInfo.3gii, giiSetEventMask.3gii: updated manpages
 
-2001-07-10 09:33  soyt
+2001-07-10 05:33  soyt
 
 	* doc/docbook/libgii-ref-inputs.sgml: Manpages fixes
 
-2001-07-10 05:22  thayne
+2001-07-10 01:22  thayne
 
 	* configure.in: AM_PROG_LIBTOOL and AM_DISABLE_STATIC are
 	deprecated - use 'AC_' names.
 
-2001-07-09 14:49  thayne
+2001-07-09 10:49  thayne
 
 	* ltconfig, m4/libtool.m4: libtool 1.4 has moved tests from
 	ltconfig to libtool.m4.  Delete unecessary ltconfig and update
 	libtool.m4.
 
-2001-07-09 03:02  fortinj
+2001-07-08 23:02  fortinj
 
 	* doc/README.directx: 
 	New file describing the compilation and installation of libGII for
 	Win32.
 
-2001-07-08 18:30  soyt
+2001-07-08 14:30  soyt
 
 	* doc/docbook/libgii-ref-inputs.sgml: added input and target
 	reference.
 
-2001-07-07 19:55  cegger
+2001-07-07 15:55  cegger
 
 	* filter/save/Makefile.am, filter/tcp/Makefile.am,
 	input/directx/Makefile.am, input/fdselect/Makefile.am,
@@ -49,17 +122,17 @@
 	input/stdin/Makefile.am, input/tcp/Makefile.am,
 	input/x/Makefile.am, input/xwin/Makefile.am: replace /ggi/ by //
 
-2001-07-07 15:02  thayne
+2001-07-07 11:02  thayne
 
 	* ltmain.sh: Fixing bug in libtool 1.4 where it won't find
 	interdependency libraries during install to a packaging dir
 
-2001-07-07 11:23  thayne
+2001-07-07 07:23  thayne
 
 	* demos/Makefile.am, gii/Makefile.am: Fix more problems linking
 	against uninstalled libraries.
 
-2001-07-07 09:42  thayne
+2001-07-07 05:42  thayne
 
 	* Makefile.am, configure.in, libgii.conf.in,
 	filter/keytrans/Makefile.am, filter/mouse/Makefile.am: Closed one
@@ -70,7 +143,7 @@
 	fully expand recursive variables - such as ${exec_libdir}, peel
 	grapes, and change the furnace filter when required.
 
-2001-07-06 22:14  thayne
+2001-07-06 18:14  thayne
 
 	* Makefile.am, configure.in, libgii.conf.in,
 	filter/keytrans/Makefile.am, filter/mouse/Makefile.am: Fixed the
@@ -84,79 +157,79 @@
 	and rpm doesn't do ${DESTDIR} relocation - that's why this mess was
 	started.
 
-2001-07-06 17:15  thayne
+2001-07-06 13:15  thayne
 
 	* config.guess, config.sub, ltmain.sh, gii/Makefile.am: Updated
 	libtool to 1.4 and gii/Makefile so that libgg is found in the build
 	tree instead of system lib directories.
 
-2001-07-06 11:46  cegger
+2001-07-06 07:46  cegger
 
 	* input/vgl/key2event.c: merged build fix from David J. Hughes
 
-2001-07-06 07:33  cegger
+2001-07-06 03:33  cegger
 
 	* gii/Makefile.am: fixed linking path to libgg for libtool 1.4
 
-2001-07-05 00:03  uid30830
+2001-07-04 20:03  uid30830
 
 	* gii/Makefile.am: fix "cannot find -lgg" -linking error
 
-2001-07-03 15:34  cegger
+2001-07-03 11:34  cegger
 
 	* Makefile.am, configure.in, libgii.conf.in, doc/inputs.txt,
 	doc/docbook/libgii-inputs.sgml, filter/keytrans/Makefile.am,
 	filter/mouse/Makefile.am, gii/Makefile.am: merged link and confdir
 	fixes from Thayne Harbaugh
 
-2001-06-30 09:56  soyt
+2001-06-30 05:56  soyt
 
 	* gii/gii.c, include/ggi/gii.h: changed giiPanic prototype
 
-2001-06-30 09:52  soyt
+2001-06-30 05:52  soyt
 
 	* doc/docbook/: libgii-api-control.sgml, libgii-api-input.sgml:
 	reference fixes
 
-2001-06-29 15:32  soyt
+2001-06-29 11:32  soyt
 
 	* doc/docbook/libgii-api-input.sgml: documentation fixes
 	(validation+bug)
 
-2001-06-28 16:53  soyt
+2001-06-28 12:53  soyt
 
 	* doc/docbook/libgii-api-device.sgml: validation fixes in
 	libgii-api-device.sgml
 
-2001-06-28 16:32  soyt
+2001-06-28 12:32  soyt
 
 	* doc/docbook/: libgii-api-device.sgml, libgii-api.sgml: Added
 	reference for giiQueryDeviceInfo,giiQueryDeviceInfoByNumber and
 	giiQueryValInfo
 
-2001-06-27 16:35  stefan
+2001-06-27 12:35  stefan
 
 	* input/linux_evdev/input.c: report device name instead of device
 	driver name
 
-2001-06-26 02:18  fortinj
+2001-06-25 22:18  fortinj
 
 	* libgii.conf.in: 
 	Correct path for Direct-X target is input/dxinput.
 
-2001-06-26 02:16  fortinj
+2001-06-25 22:16  fortinj
 
 	* gg/plat.h: 
 	Handle differences btwn Windows/Cygwin and Windows.  Cygwin expects
 	'/' as directory separator.  Windows expects '\' as directory
 	separator.
 
-2001-06-22 16:57  soyt
+2001-06-22 12:57  soyt
 
 	* doc/docbook/libgii-api.sgml: doc update : fixes + propagation of
 	Brian's changes
 
-2001-06-17 08:34  cegger
+2001-06-17 04:34  cegger
 
 	* filter/keytrans/filter.c, filter/mouse/filter.c,
 	filter/save/filter.c, gii/dl.c, gii/gii.c, gii/init.c, gii/unix.c,
@@ -171,17 +244,17 @@
 	input/x/input.c, input/x/xev.h, input/xwin/input.c: don't install
 	gii_debug.h; fixed all compiler errors
 
-2001-06-16 18:55  cegger
+2001-06-16 14:55  cegger
 
 	* filter/tcp/: filter.c, libtcp.c: remove auto-copied file during
 	make
 
-2001-06-15 09:47  soyt
+2001-06-15 05:47  soyt
 
 	* doc/docbook/: libgii-api-input.sgml, libgii-api.sgml: several
 	fixes
 
-2001-06-13 19:04  skids
+2001-06-13 15:04  skids
 
 	* demos/demo.c, doc/docbook/libgii-input.sgml, doc/man/Makefile.am,
 	doc/man/giiSplitInputs.3gii, filter/tcp/libtcp.c, gii/EXPSYMS,
@@ -189,37 +262,37 @@
 	input/tcp/libtcp.c: 
 	Added ggiSplitInputs, other minor fixes.
 
-2001-06-13 18:00  cegger
+2001-06-13 14:00  cegger
 
 	* include/ggi/internal/Makefile.am: don't install debug headers
 
-2001-06-13 12:02  soyt
+2001-06-13 08:02  soyt
 
 	* doc/docbook/: libgii-api-control.sgml, libgii-api-input.sgml,
 	libgii-api.sgml, libgii.sgml: Added libgii-api-... and libgii.sgml
 	for the new doc
 
-2001-06-04 02:22  skids
+2001-06-03 22:22  skids
 
 	* gii/Makefile.am: 
 	Fixed libgii.la dependency_libs
 
-2001-05-31 21:51  skids
+2001-05-31 17:51  skids
 
 	* gg/parse.c: 
 	Added unified unnamed/ordered options support.
 
-2001-05-22 21:44  skids
+2001-05-22 17:44  skids
 
 	* gg/parse.c: 
 	Fixed typo in comments
 
-2001-05-13 01:06  stefan
+2001-05-12 21:06  stefan
 
 	* input/linux_evdev/input.c: add the necessary meta info so the
 	client can actually interpret the event
 
-2001-05-12 22:59  cegger
+2001-05-12 18:59  cegger
 
 	* install-sh, missing, mkinstalldirs, INSTALL.autoconf,
 	config.guess, config.sub, .cvsignore, ltmain.sh, ChangeLog.1999,
@@ -308,7 +381,7 @@
 	m4/Makefile.am, m4/dllext.m4, m4/extrapaths.m4, m4/libtool.m4,
 	m4/winfuncs.m4: Initial revision
 
-2001-05-12 22:59  cegger
+2001-05-12 18:59  cegger
 
 	* install-sh, missing, mkinstalldirs, INSTALL.autoconf,
 	config.guess, config.sub, .cvsignore, ltmain.sh, ChangeLog.1999,
