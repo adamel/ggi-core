@@ -1,9 +1,17 @@
 1999-03-18 Andreas Beck [becka@ggi-project.org]
 
-	* Added name-mangling for GII_INPUT* variables.
-	* Removed GII_FILTER* variables due to changes in LibGII
-	* Worked around a strange dynamic linker problem by first closing
-	  GII, then the rendering visual DLLs.
+	* ggi/init.c:
+	Changed variable name mangling.
+
+	* ggi/visual.c:
+	Worked around a strange dynamic linker problem by first closing
+	GII, then the rendering visual DLLs.
+
+1999-03-17 Andreas Beck [becka@ggi-project.org]
+
+	* ggi/init.c:
+	Added variable name mangling. Removed GGI_FILTER* variables due to
+	changes in LibGII.
 
 1999-03-15 Steve Cheng [steve@ggi-project.org]
 
@@ -68,7 +76,8 @@
 
 1999-03-03 Andreas Beck [becka@ggi-project.org]
 
-	* updated programs/demos/textdemo to use terminfo.
+	* programs/demos/textdemo.c:
+	Made textdemo fall back to terminfo if appropriate.
 
 1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
 
