@@ -43,13 +43,8 @@ static gii_cmddata_getdevinfo devinfo =
 #if 0
 	emAll,					/* targetcan */
 #endif
-#if 1
-	GII_NUM_UNKNOWN,			/* num buttons */
-	GII_NUM_UNKNOWN				/* num axes */
-#else
-	0,					/* num buttons */
+	256,					/* 256 pseudo-buttons */
 	0					/* num axes */
-#endif
 };
 
 
@@ -405,7 +400,7 @@ static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
 
 
 	default:
-		fprintf(stderr, "symbol or label: unhandeld symbol or label: %i\n",
+		fprintf(stderr, "symbol or label: unhandled symbol or label: %i\n",
 			[ chars intValue ]);
 		break;
 	}	/* switch */
@@ -519,7 +514,7 @@ static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
 	default:
 		if (sym < 0x80) {
 			ge->key.sym = sym;
-			fprintf(stderr, "symbol (< 0x80) = %X\n", sym);
+			fprintf(stderr, "symbol (< 0x80) = 0x%X\n", sym);
 		} else {
 			return emZero;
 		}	/* if */
@@ -544,7 +539,7 @@ static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
 		break;
 
 	default:
-		fprintf(stderr, "non-handled event type: %X\n",
+		fprintf(stderr, "non-handled event type: 0x%X\n",
 			type);
 		ge->any.type = emZero;
 		break;
@@ -791,7 +786,7 @@ static void send_devinfo(gii_input *inp)
 	ev.any.origin = inp->origin;
 	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
 	
-	dinfo = (gii_cmddata_getdevinfo *)&ev.cmd.data;
+	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = devinfo;
 	
 	_giiEvQueueAdd(inp, &ev);
@@ -841,7 +836,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	GIIDPRINT_MISC("cocoa input starting. (args=%s,argptr=%p)\n",
 			args, argptr);
 
-	if ((priv = inp->priv = malloc(sizeof(cocoa_priv))) == NULL) {
+	priv = malloc(sizeof(cocoa_priv));
+	if (priv == NULL) {
 		rc = GGI_ENOMEM;
 		goto err0;
 	}	/* if */
@@ -863,14 +859,14 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_cocoa_poll;
 	inp->GIIclose     = GII_cocoa_close;
 
-	inp->GIIseteventmask(inp, inp->targetcan);
-
 	inp->targetcan = emKey | emPtrButton | emPtrRelative;
 	inp->curreventmask = emKey | emPtrButton | emPtrRelative;
 
 	inp->maxfd = 0;	/* We poll from an event queue - ouch! */
 	inp->flags |= GII_FLAGS_HASPOLLED;
+	inp->priv = priv;
 
+	inp->GIIseteventmask(inp, inp->targetcan);
 	send_devinfo(inp);
 
 
