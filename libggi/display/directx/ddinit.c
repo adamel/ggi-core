@@ -100,7 +100,8 @@ DDShutdown(directx_priv *priv)
 
 	/* Get rid of the window class if we registered it */
 	if (priv->wndclass)
-		UnregisterClass((LPCTSTR) priv->wndclass, priv->hInstance);
+		UnregisterClass((LPCTSTR)(INT_PTR)priv->wndclass,
+			priv->hInstance);
 
 	/* get rid of the cursor if we created one */
 	if (priv->hCursor)
