@@ -84,6 +84,7 @@ void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb)
 	rm->attribute.width = LIBGGI_FB_SIZE(vis->mode);
 
 	ggiFPrintMode (stderr, vis->mode);
+	fprintf(stderr, "\n");
 
 	LIB_ASSERT(vis->mode->frames);
 	if (vis->mode->frames == 1) {

@@ -369,8 +369,9 @@ ggiGAGet/ggiGACheck/ggiGASet Example::
 	resmode = ggiGAHandle(reslist, reqlist, reqmode);
 	fprintf(stderr, "Requested mode was:");
 	ggiFPrintMode(stderr, ggiGAGetggiMode(reqmode));
-	fprintf(stderr, "Resulting mode was:");
+	fprintf(stderr, "\nResulting mode was:");
 	ggiFPrintMode(stderr, ggiGAGetggiMode(resmode));
+	fprintf(stderr, "\n");
 	ggiGADetach(vis);
 	ggiGAExit();
 	ggiExit();
