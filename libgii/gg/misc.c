@@ -64,7 +64,8 @@ const char *ggGetUserDir(void)
 
 #endif	/* MAC OS / DARWIN */
 
-#if defined(_POSIX_SOURCE) || defined(__OpenBSD__) || defined(__NetBSD__)
+#if defined(_POSIX_SOURCE) || defined(__OpenBSD__) || defined(__NetBSD__) \
+		|| defined(__CYGWIN__)
 #define HAVE_TMP_PATH
 		/* this hopefully catches all unix environments */
 		ptr = "/tmp";
