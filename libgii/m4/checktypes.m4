@@ -1,6 +1,6 @@
 dnl Check data types
 
-AC_DEFUN(GGI_CHECK_TYPES,
+AC_DEFUN([GGI_CHECK_TYPES],
 [
 
 AC_CHECK_SIZEOF(char, 1)

@@ -1,6 +1,6 @@
 dnl Check for safe and secure string functions
 
-AC_DEFUN(GGI_CHECK_STRING_FUNCS,
+AC_DEFUN([GGI_CHECK_STRING_FUNCS],
 [
 
 dnl strings.h exists on SYSV systems
