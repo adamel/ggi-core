@@ -31,11 +31,7 @@
 #include <linux/vt.h>
 #include <linux/keyboard.h>
 
-#include "debug.h"
 #include "ggi-dl.h"
-
-#include <ggi/ggi.h>
-#include <ggi/keyboard.h>
 
 
 extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */

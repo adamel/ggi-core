@@ -95,6 +95,7 @@ extern void fbdev_exit_mouse(ggi_visual *vis);
 
 extern void fbdev_handle_kbd_data(ggi_visual *vis);
 extern void fbdev_handle_mouse_data(ggi_visual *vis);
+extern void fbdev_handle_switch_data(ggi_visual *vis);
 
 extern void fbdev_save_palette(ggi_visual *vis);
 extern void fbdev_restore_palette(ggi_visual *vis);

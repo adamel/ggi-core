@@ -30,11 +30,11 @@
 #include <linux/kd.h>
 #include <linux/vt.h>
 
-#include "debug.h"
 #include "ggi-dl.h"
-#include "../common/evqueue.inc"
 
 #include "fbdev.h"
+
+#include "../common/evqueue.inc"
 
 
 ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
@@ -74,6 +74,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 				fdmax = ff->mouse_fd;
 			}
 		}
+
+
+		/* check for VT switch-back */
+
+		fbdev_handle_switch_data(vis);
 
 
 		/* NB: The following EINTR handling assumes the Linux

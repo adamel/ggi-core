@@ -40,7 +40,6 @@
 #include <linux/kdev_t.h>   /* only needed for MAJOR() macro */
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
 
-#include "debug.h"
 #include "ggi-dl.h"
 
 

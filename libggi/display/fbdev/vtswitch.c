@@ -2,7 +2,7 @@
  *	vtswitch.c  :  Display-FBDEV
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -34,8 +34,11 @@
 
 #include "ggi-dl.h"
 
+
 static int our_vt = -1;
-static int vt_fd = -1;   /* same as kbd_fd which is used elsewhere */
+static int vt_fd  = -1;   /* same as kbd_fd which is used elsewhere */
+
+static int vt_need_redraw = 0;
 
 
 /* Variables for the signal handlers of the horrible VT_PROCESS beasty
@@ -47,6 +50,8 @@ static ggi_visual * __vt_vis;
 
 extern void handle_switched_away(ggi_visual *vis);
 extern void handle_switched_back(ggi_visual *vis);
+
+extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */
 
 
 #define SETSIG(sig, fun) \
@@ -102,6 +107,7 @@ static void acquire_vt_handler(int n)
 	handle_switched_back(__vt_vis);
 
 	__vt_back=1;
+	vt_need_redraw=1;
 
 	DPRINT("acquire_vt_handler DONE\n");
 }
@@ -253,4 +259,34 @@ int vtswitch_close(ggi_visual *vis)
 	DPRINT("display-fbdev: vtswitch_close Success.\n");
 
 	return 0;
+}
+
+
+void fbdev_handle_switch_data(ggi_visual *vis)
+{
+	ggi_event ev;
+
+
+	if (! vt_need_redraw) {
+		return;
+	}
+
+	vt_need_redraw=0;
+
+
+	/* queue the expose event */
+
+	ev.any.size   = sizeof(ggi_expose_event);
+	ev.any.type   = evExpose;
+	ev.any.origin = EV_ORIGIN_NONE;
+	ev.any.target = EV_TARGET_NONE;
+
+	EV_TIMESTAMP(& ev);
+
+	ev.expose.x = ev.expose.y = 0;
+	ev.expose.w = ev.expose.h = 0;   /* i.e. the whole screen */
+
+	GGIevqueueadd(vis, &ev);
+
+	DPRINT("display-fbdev: EXPOSE sent.\n");
 }
