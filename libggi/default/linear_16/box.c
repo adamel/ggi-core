@@ -66,7 +66,7 @@ int GGI_lin16_drawbox(ggi_visual *vis, int x, int y, int origw, int h)
 		if (w) {
 			*(buf16++) = val;
 		}
-		buf16 += linediff;
+		buf16 = (uint16*) ((uint8*)buf16 + linediff);
 	}
 
 	return 0;
