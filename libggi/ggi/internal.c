@@ -3,7 +3,7 @@
 
    Misc internal-only functions
 
-   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1998-1999  Andrew Apted  [andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -99,16 +99,15 @@ void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
 			j++;
 		}
 	}
-	pixfmt->red_shift = _ggi_mask2shift(pixfmt->red_mask);
-	pixfmt->green_shift = _ggi_mask2shift(pixfmt->green_mask);
-	pixfmt->blue_shift = _ggi_mask2shift(pixfmt->blue_mask);
-	pixfmt->alpha_shift = _ggi_mask2shift(pixfmt->alpha_mask);
-	pixfmt->clut_shift = _ggi_mask2shift(pixfmt->clut_mask);
-	pixfmt->fg_shift = _ggi_mask2shift(pixfmt->fg_mask);
-	pixfmt->bg_shift = _ggi_mask2shift(pixfmt->bg_mask);
+	pixfmt->red_shift     = _ggi_mask2shift(pixfmt->red_mask);
+	pixfmt->green_shift   = _ggi_mask2shift(pixfmt->green_mask);
+	pixfmt->blue_shift    = _ggi_mask2shift(pixfmt->blue_mask);
+	pixfmt->alpha_shift   = _ggi_mask2shift(pixfmt->alpha_mask);
+	pixfmt->clut_shift    = _ggi_mask2shift(pixfmt->clut_mask);
+	pixfmt->fg_shift      = _ggi_mask2shift(pixfmt->fg_mask);
+	pixfmt->bg_shift      = _ggi_mask2shift(pixfmt->bg_mask);
 	pixfmt->texture_shift = _ggi_mask2shift(pixfmt->texture_mask);
 }
-
 
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 {
@@ -135,10 +134,10 @@ int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 		}
 	}
 
-	DPRINT_COLOR("match-color: %02x%02x%02x -> %02x%02x%02x.\n",
+	DPRINT_COLOR("match-color: %02x%02x%02x -> %02x%02x%02x (%d).\n",
 		     col->r >> 8, col->g >> 8, col->b >> 8,
 		     pal[closest].r >> 8, pal[closest].g >> 8,
-		     pal[closest].b >> 8);
+		     pal[closest].b >> 8, closest);
 
 	return closest;
 }
@@ -169,4 +168,87 @@ int _ggi_default_setwriteframe(ggi_visual *vis, int num)
         vis->w_frame = db;
 
         return 0;
+}
+
+void _ggi_smart_match_palettes(ggi_color *pal, int size,
+                               ggi_color *ref_pal, int ref_size)
+{
+	/* This function moves the color entries in the palette `pal'
+	 * around so to produce the best match against the reference
+	 * palette.  Lower indexed entries in the reference palette have
+	 * higher priority than higher indexed entries, so they are
+	 * matched first.  The reference palette can be smaller *or*
+	 * larger than the one to be re-arranged.
+	 */
+	
+	int i;
+	int smallest = (size < ref_size) ? size : ref_size;
+
+	for (i=0; i < smallest; i++) {
+
+		ggi_color tmp;
+
+		int n = i + _ggi_match_palette(pal + i, size - i, 
+		                               ref_pal + i);
+
+		tmp = pal[i]; pal[i] = pal[n]; pal[n] = tmp;
+	}
+}
+
+void _ggi_build_palette(ggi_color *pal, int num)
+{
+	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+	ggi_color white  = { 0xffff, 0xffff, 0xffff };
+	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
+	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+
+	int i, depth, N;
+
+	int rnum,  gnum,  bnum;
+	int rmask, gmask, bmask;
+	
+	/* handle small palettes */
+
+	if (num == 0) return;
+
+	pal[0] = black;   if (num == 1) return;
+	pal[1] = white;   if (num == 2) return;
+	pal[2] = blue;    if (num == 3) return;
+	pal[3] = yellow;  if (num == 4) return;
+
+	/* handle large palettes. */
+
+	depth = 0;  /* work out depth so that (1 << depth) >= num */
+
+	for (N = num-1; N > 0; N /= 2) {
+		depth++;
+	}
+
+	gnum = (depth + 2) / 3;  /* green has highest priority */
+	rnum = (depth + 1) / 3;  /* red has second highest priority */
+	bnum = (depth + 0) / 3;  /* blue has lowest priority */
+
+	gmask = (1 << gnum) - 1;
+	rmask = (1 << rnum) - 1;
+	bmask = (1 << bnum) - 1;
+
+	for (i=0; i < num; i++) {
+
+		/* When num < (1 << depth), we interpolate the values so
+		 * that we still get a good range (including white !).
+		 * There's probably a better way; if you know it,
+		 * enlighten me !
+		 */
+		
+		int j = i * ((1 << depth) - 1) / (num - 1);
+		int r, g, b;
+		
+		b = j & bmask;  j >>= bnum;
+		g = j & gmask;  j >>= gnum;
+		r = j & rmask;
+
+		pal[i].r = r * 0xffff / rmask;
+		pal[i].g = g * 0xffff / gmask;
+		pal[i].b = b * 0xffff / bmask;
+	}
 }
