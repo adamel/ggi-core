@@ -48,7 +48,7 @@
 #define T2GGI(tc)  { TC_RED(tc) << 8, TC_GREEN(tc) << 8, TC_BLUE(tc) << 8 }
 
 
-#define BLITFUNC(def)	void def(struct trueemu_hook *th,  \
+#define BLITFUNC(def)	void def(struct ggi_trueemu_priv *priv,  \
 				void *dest_raw, uint8 *src, int width)
 
 #ifndef MIN
@@ -61,17 +61,17 @@
 
 #define UPDATE_MOD(vis, x1, y1, w, h)  \
 	do {                                                   \
-		TrueemuHook *th = TRUEEMU_PRIV(vis);           \
+		ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);    \
 		int x2=(x1)+(w);                               \
 		int y2=(y1)+(h);                               \
                                                                \
-		if ((x1) < th->dirty_tl.x) th->dirty_tl.x =    \
+		if ((x1) < priv->dirty_tl.x) priv->dirty_tl.x =\
 			MAX((x1), (vis)->gc->cliptl.x);        \
-		if ((y1) < th->dirty_tl.y) th->dirty_tl.y =    \
+		if ((y1) < priv->dirty_tl.y) priv->dirty_tl.y =\
 			MAX((y1), (vis)->gc->cliptl.y);        \
-		if ((x2) > th->dirty_br.x) th->dirty_br.x =    \
+		if ((x2) > priv->dirty_br.x) priv->dirty_br.x =\
 			MIN((x2), (vis)->gc->clipbr.x);        \
-		if ((y2) > th->dirty_br.y) th->dirty_br.y =    \
+		if ((y2) > priv->dirty_br.y) priv->dirty_br.y =\
 			MIN((y2), (vis)->gc->clipbr.y);        \
 	} while (0)
 
@@ -82,38 +82,7 @@
  **
  ****************************************************/
 
-
-struct trueemu_hook;  /* declare forward */
-
-typedef struct trueemu_blits
-{
-	BLITFUNC( (* blitter_b32_d0) );
-
-	BLITFUNC( (* blitter_b24_d0) );
-	
-	BLITFUNC( (* blitter_b16_d0) );
-	BLITFUNC( (* blitter_b16_d2_ev) );
-	BLITFUNC( (* blitter_b16_d2_od) );
-	BLITFUNC( (* blitter_b16_d4_ev) );
-	BLITFUNC( (* blitter_b16_d4_od) );
-	
-	BLITFUNC( (* blitter_b8_d0) );
-	BLITFUNC( (* blitter_b8_d2_ev) );
-	BLITFUNC( (* blitter_b8_d2_od) );
-	BLITFUNC( (* blitter_b8_d4_ev) );
-	BLITFUNC( (* blitter_b8_d4_od) );
-	
-	BLITFUNC( (* blitter_b4_d0) );
-	BLITFUNC( (* blitter_b4_d2_ev) );
-	BLITFUNC( (* blitter_b4_d2_od) );
-	BLITFUNC( (* blitter_b4_d4_ev) );
-	BLITFUNC( (* blitter_b4_d4_od) );
-
-} TrueemuBlits;
-
-
-typedef struct trueemu_hook
-{
+typedef struct ggi_trueemu_priv {
 	int flags;
 
 	ggi_visual_t parent;
@@ -155,13 +124,39 @@ typedef struct trueemu_hook
 	void *flush_lock;
 	_ggi_opmansync *opmansync;
 
-} TrueemuHook;
+} ggi_trueemu_priv;
 
-#define TRUEEMU_PRIV(vis)  ((TrueemuHook *) LIBGGI_PRIVATE(vis))
+#define TRUEEMU_PRIV(vis)  ((ggi_trueemu_priv *) LIBGGI_PRIVATE(vis))
+
+
+typedef struct trueemu_blits
+{
+	BLITFUNC( (* blitter_b32_d0) );
+
+	BLITFUNC( (* blitter_b24_d0) );
+	
+	BLITFUNC( (* blitter_b16_d0) );
+	BLITFUNC( (* blitter_b16_d2_ev) );
+	BLITFUNC( (* blitter_b16_d2_od) );
+	BLITFUNC( (* blitter_b16_d4_ev) );
+	BLITFUNC( (* blitter_b16_d4_od) );
+	
+	BLITFUNC( (* blitter_b8_d0) );
+	BLITFUNC( (* blitter_b8_d2_ev) );
+	BLITFUNC( (* blitter_b8_d2_od) );
+	BLITFUNC( (* blitter_b8_d4_ev) );
+	BLITFUNC( (* blitter_b8_d4_od) );
+	
+	BLITFUNC( (* blitter_b4_d0) );
+	BLITFUNC( (* blitter_b4_d2_ev) );
+	BLITFUNC( (* blitter_b4_d2_od) );
+	BLITFUNC( (* blitter_b4_d4_ev) );
+	BLITFUNC( (* blitter_b4_d4_od) );
+
+} TrueemuBlits;
 
 
 /* flags */
-
 #define TRUEEMU_F_DITHER_0	0x0001
 #define TRUEEMU_F_DITHER_2	0x0002
 #define TRUEEMU_F_DITHER_4	0x0004
@@ -225,12 +220,10 @@ extern int _ggi_trueemu_NewMode(ggi_visual *vis);
  **  TrueEmu internal interfaces
  **
  ****************************************************/
- 
 
 ggifunc_getmode		GGI_trueemu_getmode;
 ggifunc_setmode		GGI_trueemu_setmode;
 ggifunc_checkmode	GGI_trueemu_checkmode;
-ggifunc_resetmode	GGI_trueemu_resetmode;
 ggifunc_getapi		GGI_trueemu_getapi;
 ggifunc_flush		GGI_trueemu_flush;
 ggifunc_setflags	GGI_trueemu_setflags;
@@ -266,6 +259,5 @@ ggifunc_setwriteframe	GGI_trueemu_setwriteframe;
 #define MANSYNC_stop(vis)    TRUEEMU_PRIV(vis)->opmansync->stop(vis)
 #define MANSYNC_ignore(vis)  TRUEEMU_PRIV(vis)->opmansync->ignore(vis)
 #define MANSYNC_cont(vis)    TRUEEMU_PRIV(vis)->opmansync->cont(vis)
-
 
 #endif /* _GGI_DISPLAY_TRUEEMU_H */

@@ -25,16 +25,15 @@
 ******************************************************************************
 */
 
-#ifndef _LIBGGI_DISPLAY_TELE_TELEHOOK_H
-#define _LIBGGI_DISPLAY_TELE_TELEHOOK_H
+#ifndef _GGI_DISPLAY_TELE_H
+#define _GGI_DISPLAY_TELE_H
 
 #include "libtele.h"
 
 #include <ggi/internal/ggi-dl.h>
 
 
-typedef struct tele_hook
-{
+typedef struct {
 	TeleClient *client;
 
 	int connected;
@@ -48,10 +47,9 @@ typedef struct tele_hook
 	gii_input *input;
 
 	int width, height;  /* for generating evExpose events */
+} ggi_tele_priv;
 
-} TeleHook;
-
-#define TELE_PRIV(vis)  ((TeleHook *) LIBGGI_PRIVATE(vis))
+#define TELE_PRIV(vis)  ((ggi_tele_priv *) LIBGGI_PRIVATE(vis))
 
 
 #define TELE_HANDLE_SHUTDOWN  \
@@ -101,4 +99,4 @@ ggifunc_getcharsize	GGI_tele_getcharsize;
 ggifunc_setorigin	GGI_tele_setorigin;
 
 
-#endif /* _LIBGGI_DISPLAY_TELE_TELEHOOK_H */
+#endif /* _GGI_DISPLAY_TELE_H */

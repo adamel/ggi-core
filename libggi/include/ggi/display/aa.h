@@ -3,7 +3,8 @@
 
    Headers for AA target.
 
-   Copyright (C) 1997 Andreas Beck    [becka@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -47,7 +48,7 @@ giifunc_eventpoll	GII_aa_poll;
 giifunc_sendevent	GII_aa_sendevent;
 */
 
-#define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
+#define AA_PRIV(vis) ((ggi_aa_priv *)LIBGGI_PRIVATE(vis))
 
 #define MANSYNC_init(vis)   AA_PRIV(vis)->opmansync->init(vis)
 #define MANSYNC_deinit(vis) AA_PRIV(vis)->opmansync->deinit(vis)
@@ -56,7 +57,7 @@ giifunc_sendevent	GII_aa_sendevent;
 #define MANSYNC_ignore(vis) AA_PRIV(vis)->opmansync->ignore(vis)
 #define MANSYNC_cont(vis)   AA_PRIV(vis)->opmansync->cont(vis)
 
-struct AAhooks { 
+typedef struct { 
 	aa_context *context;
 	aa_palette pal;
 	void *aalock;
@@ -64,7 +65,7 @@ struct AAhooks {
 	int lx, ly, lb;
 	unsigned int lastkey, lastkeyticks;
 	int haverelease;
-};
+} ggi_aa_priv;
 
 void _GGI_aa_freedbs(ggi_visual *vis);
 

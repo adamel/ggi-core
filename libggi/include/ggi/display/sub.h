@@ -30,11 +30,13 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-typedef struct SubHooks { 
+typedef struct { 
 	ggi_visual	*parent;
 	ggi_coord	position;
 	ggi_coord	botright;
-} SubHook;
+} ggi_sub_priv;
+
+#define SUB_PRIV(vis) ((ggi_sub_priv *)LIBGGI_PRIVATE(vis))
 
 /* prototypes
  */

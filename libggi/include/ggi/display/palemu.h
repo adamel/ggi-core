@@ -49,17 +49,17 @@
 
 #define UPDATE_MOD(vis, x1, y1, w, h)  \
 	do {                                                   \
-		PalemuHook *ph = PALEMU_PRIV(vis);             \
+		ggi_palemu_priv *priv = PALEMU_PRIV(vis);           \
 		int x2=(x1)+(w);                               \
 		int y2=(y1)+(h);                               \
                                                                \
-		if ((x1) < ph->dirty_tl.x) ph->dirty_tl.x =    \
+		if ((x1) < priv->dirty_tl.x) priv->dirty_tl.x =\
 			MAX((x1), (vis)->gc->cliptl.x);        \
-		if ((y1) < ph->dirty_tl.y) ph->dirty_tl.y =    \
+		if ((y1) < priv->dirty_tl.y) priv->dirty_tl.y =\
 			MAX((y1), (vis)->gc->cliptl.y);        \
-		if ((x2) > ph->dirty_br.x) ph->dirty_br.x =    \
+		if ((x2) > priv->dirty_br.x) priv->dirty_br.x =\
 			MIN((x2), (vis)->gc->clipbr.x);        \
-		if ((y2) > ph->dirty_br.y) ph->dirty_br.y =    \
+		if ((y2) > priv->dirty_br.y) priv->dirty_br.y =\
 			MIN((y2), (vis)->gc->clipbr.y);        \
 	} while (0)
 
@@ -71,21 +71,18 @@
  ****************************************************/
 
 
-typedef struct palemu_hook
-{
+typedef struct ggi_palemu_priv {
 	int flags;
 	
 	ggi_visual_t parent;
 	ggi_mode mode;
 
 	/* framebuffer */
-
 	void *fb_ptr;
 	long  fb_size;
 	long  frame_size;
 	
 	/* color info */
-	
 	ggi_pixel *lookup;
 	ggi_color *palette;
 
@@ -94,25 +91,21 @@ typedef struct palemu_hook
 	ggi_float blue_gamma;
 
 	/* 2D operations on memory buffer */
-
 	struct ggi_visual_opdraw *mem_opdraw;
 
 	ggi_coord dirty_tl;
 	ggi_coord dirty_br;
 	
 	/* blitter function */
-
-	void (* do_blit) (struct palemu_hook *ph, void *dest, 
+	void (* do_blit) (struct ggi_palemu_priv *priv, void *dest, 
 			  void *src, int w);
 
 	/* mansync info */
-
 	void *flush_lock;
 	_ggi_opmansync *opmansync;
+} ggi_palemu_priv;
 
-} PalemuHook;
-
-#define PALEMU_PRIV(vis)  ((PalemuHook *) LIBGGI_PRIVATE(vis))
+#define PALEMU_PRIV(vis)  ((ggi_palemu_priv *) LIBGGI_PRIVATE(vis))
 
 
 
@@ -138,7 +131,6 @@ extern int _ggi_palemu_Flush(ggi_visual*vis);
   
 ggifunc_getmode         GGI_palemu_getmode;
 ggifunc_setmode         GGI_palemu_setmode;
-ggifunc_resetmode       GGI_palemu_resetmode;
 ggifunc_checkmode       GGI_palemu_checkmode;
 ggifunc_getapi          GGI_palemu_getapi;
 ggifunc_flush           GGI_palemu_flush;

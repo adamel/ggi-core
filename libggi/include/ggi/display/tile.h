@@ -3,7 +3,8 @@
 
    Tile target for LibGGI, header.
 
-   Copyright (C) 1998 Steve Cheng    [steve@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -83,7 +84,7 @@ ggifunc_getpalvec	GGI_tile_getpalvec;
 
 #define MAX_VISUALS 256		/* This is an outrage! */
 
-struct TileHooks {
+typedef struct {
 	int use_db;			/* Emulate DirectBuffer ? */
 
 	int numvis;
@@ -96,9 +97,9 @@ struct TileHooks {
 	ggi_directbuffer *d_frame;	/* Current display frame */
 
 	_ggi_opmansync *opmansync;
-};
+} ggi_tile_priv;
 
-#define TILE_PRIV(vis)	((struct TileHooks *)LIBGGI_PRIVATE(vis))
+#define TILE_PRIV(vis)	((ggi_tile_priv *)LIBGGI_PRIVATE(vis))
 
 #define MANSYNC_init(vis)   TILE_PRIV(vis)->opmansync->init(vis)
 #define MANSYNC_deinit(vis) TILE_PRIV(vis)->opmansync->deinit(vis)

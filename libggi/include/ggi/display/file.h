@@ -3,7 +3,8 @@
 
    Display-file: definitions
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,8 +38,7 @@ typedef void (file_writer_func)(ggi_visual *vis);
 #define FILE_BUFFER_SIZE  1024
 
 
-typedef struct file_hook
-{
+typedef struct {
 	int flags;
 
 	char *filename;
@@ -69,11 +69,11 @@ typedef struct file_hook
 	struct timeval	flushlast;
 	struct timeval	flushstep;
 
-} FileHook;
+} ggi_file_priv;
 
 #define FILEFLAG_RAW	0x0001
 
-#define FILE_PRIV(vis)	((FileHook *) LIBGGI_PRIVATE(vis))
+#define FILE_PRIV(vis)	((ggi_file_priv *) LIBGGI_PRIVATE(vis))
 
 
 #define ROUND_UP_SIZE  (4*1024)   /* FIXME: depends on page size */
@@ -105,7 +105,6 @@ extern file_writer_func _ggi_file_ppm_write;
  
 ggifunc_getmode		GGI_file_getmode;
 ggifunc_setmode		GGI_file_setmode;
-ggifunc_resetmode	GGI_file_resetmode;
 ggifunc_checkmode	GGI_file_checkmode;
 ggifunc_getapi		GGI_file_getapi;
 ggifunc_setflags	GGI_file_setflags;

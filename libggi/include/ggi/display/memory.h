@@ -3,7 +3,8 @@
 
    Display-memory: headers
 
-   Copyright (C) 1997 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -61,7 +62,7 @@ typedef struct {
 	char buffer[1];		/* This index will be used "overflowing" */
 } inpbuffer;
 
-struct memhooks { 
+typedef struct {
 	enum memtype memtype;
 	void *memptr;
 	inpbuffer *inputbuffer;
@@ -69,9 +70,9 @@ struct memhooks {
 #ifdef HAVE_SHM
 	int	shmid;
 #endif
-};
+} ggi_memory_priv;
 
-#define MEMLIB_PRIV(vis) ((struct memhooks *)LIBGGI_PRIVATE(vis))
+#define MEMORY_PRIV(vis) ((ggi_memory_priv *)LIBGGI_PRIVATE(vis))
 
 int _GGI_memory_resetmode(ggi_visual *vis);
 

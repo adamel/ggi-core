@@ -39,7 +39,6 @@
 ggifunc_getmode		GGI_fbdev_getmode;
 ggifunc_setmode		GGI_fbdev_setmode;
 ggifunc_checkmode	GGI_fbdev_checkmode;
-ggifunc_resetmode	GGI_fbdev_resetmode;
 ggifunc_getapi		GGI_fbdev_getapi;
 ggifunc_setflags	GGI_fbdev_setflags;
 		

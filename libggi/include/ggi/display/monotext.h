@@ -3,7 +3,8 @@
 
    Display-monotext: graphics emulation on text modes
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -45,11 +46,11 @@
 #define MAX(a, b)  ((a) > (b) ? (a) : (b))
 #endif
 
-#define UPDATE_MOD(mh, xx, yy, w, h)  \
-	if ((xx) < mh->dirty_tl.x) mh->dirty_tl.x = (xx);  \
-	if ((yy) < mh->dirty_tl.y) mh->dirty_tl.y = (yy);  \
-	if ((xx)+(w) > mh->dirty_br.x) mh->dirty_br.x = (xx)+(w);  \
-	if ((yy)+(h) > mh->dirty_br.y) mh->dirty_br.y = (yy)+(h);
+#define UPDATE_MOD(priv, xx, yy, w, h)  \
+	if ((xx) < priv->dirty_tl.x) priv->dirty_tl.x = (xx);  \
+	if ((yy) < priv->dirty_tl.y) priv->dirty_tl.y = (yy);  \
+	if ((xx)+(w) > priv->dirty_br.x) priv->dirty_br.x = (xx)+(w);  \
+	if ((yy)+(h) > priv->dirty_br.y) priv->dirty_br.y = (yy)+(h);
 
 #define UPDATE_SYNC  \
 	do { if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))  \
@@ -93,8 +94,7 @@ ggifunc_fillscreen	GGI_monotext_fillscreen;
 ggifunc_setorigin	GGI_monotext_setorigin;
 ggifunc_setpalvec	GGI_monotext_setpalvec;
 
-typedef struct monotext_hook
-{
+typedef struct ggi_monotext_priv {
 	ggi_visual_t parent;
 
 	int flags;
@@ -125,10 +125,11 @@ typedef struct monotext_hook
 	ggi_coord dirty_br;
 	
 	/* blitter function */
-	void (* do_blit) (struct monotext_hook *mt, void *dest, 
+	void (* do_blit) (struct ggi_monotext_priv *priv, void *dest, 
 			  void *src, int w);
-} MonotextHook;
+} ggi_monotext_priv;
 
+#define MONOTEXT_PRIV(vis) ((ggi_monotext_priv *)LIBGGI_PRIVATE(vis))
 
 /****************************************************
  **

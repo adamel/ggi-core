@@ -3,7 +3,8 @@
 
    Display-multi: definitions
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -88,8 +89,7 @@ typedef struct multi_vis
 
 } MultiVis;
 
-typedef struct multi_hook
-{
+typedef struct {
 	int vis_num;
 
 	MultiVis *vis_list;

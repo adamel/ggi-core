@@ -33,17 +33,16 @@
 
 /* Visual-private data */
 
-typedef struct vcsa_hook
-{	
+typedef struct {	
 	int width;
 	int height;
 
 	int inputs;
 	int flags;
 
-} VcsaHook;
+} ggi_vcsa_priv;
 
-#define VCSA_HOOK(vis) ((VcsaHook *) LIBGGI_PRIVATE(vis))
+#define VCSA_PRIV(vis) ((ggi_vcsa_priv *) LIBGGI_PRIVATE(vis))
 
 #define VCSA_INP_KBD     0x0001
 #define VCSA_INP_MOUSE   0x0002
@@ -59,7 +58,6 @@ typedef struct vcsa_hook
 ggifunc_getmode		GGI_vcsa_getmode;
 ggifunc_setmode		GGI_vcsa_setmode;
 ggifunc_checkmode	GGI_vcsa_checkmode;
-ggifunc_resetmode	GGI_vcsa_resetmode;
 ggifunc_getapi		GGI_vcsa_getapi;
 ggifunc_setflags	GGI_vcsa_setflags;
 
