@@ -200,8 +200,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->GIIsendevent    = GII_quartz_send_event;
 	inp->GIIeventpoll    = GII_quartz_eventpoll;
-	inp->GIIseteventmask = GII_quartz_seteventmask;
 #if 0
+	inp->GIIseteventmask = GII_quartz_seteventmask;
 	inp->GIIgeteventmask = GII_quartz_geteventmaks;
 #endif
 	inp->GIIclose        = GII_quartz_close;
