@@ -256,7 +256,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 		}
 	}
 
-	return -1;   /* unknown event */
+	return GGI_EEVUNKNOWN;   /* unknown event */
 }
 
 
