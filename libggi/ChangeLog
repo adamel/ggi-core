@@ -1,5 +1,9 @@
 1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
 
+	* default/*/Makefile.am:
+	Use <sublib>_LDFLAGS, not LDFLAGS, because LDFLAGS might be set in
+	configure.
+
 	* acinclude.m4:
 	Use $extra_includes in CPPFLAGS.
 
