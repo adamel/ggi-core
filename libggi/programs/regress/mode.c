@@ -221,7 +221,7 @@ static void testcase4(const char *desc)
 	ggiExit();
 
 	if (err != GGI_OK) {
-		printfailure("ggiCheckMode: expected return value: 0\n"
+		printfailure("ggiCheckMode: expected return value: GGI_OK\n"
 					"actual return value: %i\n", err);
 		return;
 	}
