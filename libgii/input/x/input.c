@@ -38,7 +38,7 @@
 
 static const gg_option optlist[] =
 {
-	{ "nokeyfocus",   "no" }
+	{ "nokeyfocus",   "yes" }
 };
 
 #define OPT_NOKEYFOCUS	0
@@ -227,12 +227,12 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			break;
 
 		case EnterNotify:
-		case LeaveNotify:
 			if (priv->keyfocus) {
 				/* active window get the key input focus */
 				XSetInputFocus(priv->disp, priv->win,
 						RevertToParent, CurrentTime);
 			}	/* if */
+		case LeaveNotify:
 			break;
 
 		case FocusIn:
