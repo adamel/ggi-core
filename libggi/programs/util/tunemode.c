@@ -80,7 +80,7 @@ void beep(void)
 void toup(char *what)
 {
 	do {
-		*what = toupper(*what);
+		*what = toupper((uint8)*what);
 	} while (*what++);
 }
 

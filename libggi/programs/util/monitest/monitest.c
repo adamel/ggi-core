@@ -71,12 +71,12 @@ int waitabit(ggi_visual_t _vis)
 	int key;
 	key = ggiGetc(_vis);
 
-	if (toupper(key) == 'Q') {
+	if (toupper((uint8)key) == 'Q') {
 		/* Q pressed */
 		ggiClose(_vis);
 		ggiExit();
 		exit(1);
-	} else if (key == GIIUC_Escape || toupper(key) == 'B') {
+	} else if (key == GIIUC_Escape || toupper((uint8)key) == 'B') {
 		return 1;
 	}
 	return 0;
