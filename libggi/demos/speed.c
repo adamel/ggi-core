@@ -24,16 +24,6 @@
 #include <unistd.h>
 #include <sys/times.h>
 
-#ifdef _POSIX_PRIORITY_SCHEDULING
-#  include <sched.h>
-#else
-#  define sched_yield() ;
-#endif
-
-#ifdef __mips
-#define CLOCKS_PER_SEC CLK_TCK
-#endif
-
 #include <ggi/ggi.h>
 
 
@@ -58,10 +48,6 @@ void waitabit(void)
 {
 	int key;
 
-	while (!ggiKbhit(mode.vis)) {
-		sched_yield();
-	}
-
 	key=ggiGetc(mode.vis);
 
 	if ((key == 'q') || (key == 'Q')) { /* Q pressed */
@@ -83,8 +69,8 @@ time_offset(void)
 {
 	struct tms end; 
 	times(&end);
-	u_time=-(end.tms_utime-timer.tms_utime)/(double)CLOCKS_PER_SEC;
-	s_time=-(end.tms_stime-timer.tms_stime)/(double)CLOCKS_PER_SEC;
+	u_time=-(end.tms_utime-timer.tms_utime)/(double)CLK_TCK;
+	s_time=-(end.tms_stime-timer.tms_stime)/(double)CLK_TCK;
 	time_start();
 }
 
@@ -93,8 +79,8 @@ time_stop(void)
 {
 	struct tms end; 
 	times(&end);
-	u_time+=(end.tms_utime-timer.tms_utime)/(double)CLOCKS_PER_SEC;
-	s_time+=(end.tms_stime-timer.tms_stime)/(double)CLOCKS_PER_SEC;
+	u_time+=(end.tms_utime-timer.tms_utime)/(double)CLK_TCK;
+	s_time+=(end.tms_stime-timer.tms_stime)/(double)CLK_TCK;
 }
 
 ggi_uint white_pixel;
@@ -128,9 +114,27 @@ getnumpixels(int x1,int y1,int x2,int y2)
 void
 BasicConsistency(void)
 {
-	int c,x,y;
+	int c,x,y,pass;
+	ggi_pixel rc;
 	ggi_uint i;
-	
+
+	if (flags&CONSISTENCY)
+	{
+		fprintf(stderr,"Consistency: Testing GC color get/set ... ");
+
+		pass=1; 
+		for(x=1;x!=0;x<<=1)
+		{
+			ggiSetGCForeground(mode.vis,x);
+			ggiGetGCForeground(mode.vis,&rc);
+			if (x!=rc)
+			{
+				pass=0;break;
+			}
+		}
+		if (pass) printf("passed.\n"); else printf("failed at %x.\n",x);
+	}
+
 	/* Get/Put/DrawPixel consistency test */
 	ggiSetGCForeground(mode.vis,0);
 	ggiFillscreen(mode.vis);
@@ -162,26 +166,32 @@ ColorWrap(void)
 	ggi_uint i,c;
 	/* Now we check when we have a color wraparound. */
 	if (flags&CONSISTENCY)
+	{
+		fprintf(stderr,"Consistency: Testing color wraparound ... ");
 		for (i=0;i!=0xffffffff;i++)
 		{
 			ggiPutPixel(mode.vis,0,0,i);
 			ggiGetPixel(mode.vis,0,0,&c);
 			if ( i != c ) 
-			{	fprintf(stderr,"Info:Color wraps at %d\n",i);
+			{	fprintf(stderr,"at %d\n",i);
 				break;
 			}
 		}
+		if (i==0xffffffff) fprintf(stderr,"none\n");
+	}
 }
 
 void
 Hline(void)
 {
-	int x,y,c;
+	int x,y,c,pass;
 
 	TestName("Hline");
 	ggiSetGCForeground(mode.vis,0);
 	ggiFillscreen(mode.vis);
 	if (flags&CONSISTENCY) {
+		pass=1;
+		fprintf(stderr,"Consistency: Testing HLine ... ");
 		for (x=0;x<mode.vx;x++) {
 			for (y=0;y<=mode.vx-x;y++) {
 				ggiSetGCForeground(mode.vis,white_pixel);
@@ -190,21 +200,26 @@ Hline(void)
 				/* for speed reasons, we hope for no stray pixels far away ... */
 				if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y ) {
 					ggiFillscreen(mode.vis);
+					pass=0;
 					fprintf(stderr,"Error:Hline(%d,0,%d); consistency failed (%d pixels measured).\n",x,y,c);
 				} else {
 					ggiDrawHLine(mode.vis,x,0,y);
 				}
 			}
 		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
 	}
 }
 
 void
 Vline(void)
 {
-	int x,y,c;
+	int x,y,c,pass;
 
 	if (flags&CONSISTENCY)
+	{
+		pass=1;
+		fprintf(stderr,"Consistency: Testing VLine ... ");
 		for (y=0;y<mode.vy;y++)
 		{
 			ggiSetGCForeground(mode.vis,0);
@@ -216,64 +231,80 @@ Vline(void)
 				/* for speed reasons, we hope for no stray pixels far away ... */
 				if ((c=getnumpixels(0,0,1,mode.vy-1))!=x || (c=getnumpixels(0,y,0,x+y-1))!=x )
 				{
+					pass=0;
 					fprintf(stderr,"Error:Vline(0,%d,%d); consistency failed (%d pixels measured).\n",y,x,c);
 				}
 			}
 		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+	}
 }
 
-void
+int
 CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 {
-	int xx,max,cx,cy;
+	int xx,max,cx,cy,fail;
 	ggi_uint c;
+
+	fail=0;
 	ggiSetGCForeground(vis,white_pixel);
 	ggiDrawLine(vis,x1,y1,x2,y2);
 	ggiSetGCForeground(vis,0);
 	max=abs(x2-x1);if (abs(y2-y1)>max) max=abs(y2-y1);
-	if (max==0) return;
+	if (max==0) return 0;
 	for (xx=0;xx<=max;xx++)
 	{
 		cx=(x1*xx+x2*(max-xx)+max/2)/max;
 		cy=(y1*xx+y2*(max-xx)+max/2)/max;
 		ggiGetPixel (vis,cx,cy,&c);
-	  	if (c==0) printf("Line: Unset pixel %d,%d in line(%d,%d,%d,%d).\n",
+	  	if (c==0) { 
+	  		printf("Line: Unset pixel %d,%d in line(%d,%d,%d,%d).\n",
 	  			  cx,cy,x1,y1,x2,y2);
+			fail=1;
+	  	}
 		ggiDrawPixel(vis,cx,cy);
 	}
 	if ((c=getnumpixels(0,0,120,120))!=0)
 	{	printf("Line: %d surplus pixels in line(%d,%d,%d,%d).\n",
   			  c,x1,y1,x2,y2);
 		ggiFillscreen(vis);
+		fail=1;
 	}
+	return fail;
 }
 
 void
 Line(void)
 {
-	int x,c,mxcnt;
+	int x,c,mxcnt,failcnt;
 
 	if (flags&CONSISTENCY)
 	{
+		fprintf(stderr,"Consistency: Testing Line ... ");
+		failcnt=0;
+		
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis, 10, 10,x,110);
+			failcnt+=CheckLine(mode.vis, 10, 10,x,110);
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis, 10, 10,110,x);
+			failcnt+=CheckLine(mode.vis, 10, 10,110,x);
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis,110, 10,x,110);
+			failcnt+=CheckLine(mode.vis,110, 10,x,110);
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis,110, 10, 10,x);
+			failcnt+=CheckLine(mode.vis,110, 10, 10,x);
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis, 10,110,x, 10);
+			failcnt+=CheckLine(mode.vis, 10,110,x, 10);
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis, 10,110,110,x);
+			failcnt+=CheckLine(mode.vis, 10,110,110,x);
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis,110,110,x, 10);
+			failcnt+=CheckLine(mode.vis,110,110,x, 10);
 		for (x=10;x<110;x++)
-			CheckLine(mode.vis,110,110, 10,x);
+			failcnt+=CheckLine(mode.vis,110,110, 10,x);
+
+		if (failcnt==0)	fprintf(stderr,"passed.\n");
+		else fprintf(stderr,"failed.\n");
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1000;mxcnt<1000000000;mxcnt*=10) {
@@ -324,12 +355,14 @@ Box(void)
 	int x,y,c,mxcnt;
 
 	if (flags&CONSISTENCY) {
+		fprintf(stderr,"Consistency: Testing box ... ");
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
 		for (x=10;x<110;x++) {
 			for (y=10;y<110;y++) ;	/* Fixme go through all alignments */
 		}
+		fprintf(stderr,"not implemented \n");
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
@@ -560,71 +593,71 @@ setup_mode(void)
 	white_pixel=ggiMapColor(mode.vis, &map[0]);
 	printf("white=%d\n",white_pixel);
 
-	pixfmt = ggiGetPixelFormat(mode.vis);
+	if (flags&VERBOSE) {
+		pixfmt = ggiGetPixelFormat(mode.vis);
 
-	printf("Pixel format: depth=%d, size=%d\n"
-		"red_mask=%x, green_mask=%x, blue_mask=%x, alpha_mask=%x\n"
-		"clut_mask=%x, fg_mask=%x, bg_mask=%x, texture_mask=%x\n\n",
-		pixfmt->depth, pixfmt->size, 
-		pixfmt->red_mask, pixfmt->green_mask, pixfmt->blue_mask, pixfmt->alpha_mask,
-		pixfmt->clut_mask, pixfmt->fg_mask, pixfmt->bg_mask, pixfmt->texture_mask);
+		printf("Pixel format: depth=%d, size=%d\n"
+			"red_mask=%x, green_mask=%x, blue_mask=%x, alpha_mask=%x\n"
+			"clut_mask=%x, fg_mask=%x, bg_mask=%x, texture_mask=%x\n\n",
+			pixfmt->depth, pixfmt->size, 
+			pixfmt->red_mask, pixfmt->green_mask, pixfmt->blue_mask, pixfmt->alpha_mask,
+			pixfmt->clut_mask, pixfmt->fg_mask, pixfmt->bg_mask, pixfmt->texture_mask);
 
-	for (i = 0; ; i++) {
-		buf = ggiDBGetBuffer(mode.vis, i);
+		for (i = 0; ; i++) {
+			buf = ggiDBGetBuffer(mode.vis, i);
 		
-		if (buf==NULL)
-			break;
-
-		printf("Direct buffer (frame #%d):\n", buf->frame);
-
-		printf("Mapped at read:%p, write:%p (paged %d)\n",
-			buf->read, buf->write, buf->page_size);
-
-		switch(buf->layout)
-		{
-			case blPixelLinearBuffer: 
-				printf("Layout: Linear Pixel Buffer\n");
-				printf("Stride=%d\n", buf->buffer.plb.stride);
-				printf("Pixelformat: (%d/%d bits) flags=%x stdform=%x\n",
-					buf->buffer.plb.pixelformat->depth,
-					buf->buffer.plb.pixelformat->size,
-					buf->buffer.plb.pixelformat->flags,
-					buf->buffer.plb.pixelformat->stdformat);
-				printf("Mask red   : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->red_mask,
-					buf->buffer.plb.pixelformat->red_shift);
-				printf("Mask green : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->green_mask,
-					buf->buffer.plb.pixelformat->green_shift);
-				printf("Mask blue  : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->blue_mask,
-					buf->buffer.plb.pixelformat->blue_shift);
-				printf("Mask alpha : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->alpha_mask,
-					buf->buffer.plb.pixelformat->alpha_shift);
-				printf("Mask clut  : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->clut_mask,
-					buf->buffer.plb.pixelformat->clut_shift);
-				printf("Mask fg    : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->fg_mask,
-					buf->buffer.plb.pixelformat->fg_shift);
-				printf("Mask bg    : %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->bg_mask,
-					buf->buffer.plb.pixelformat->bg_shift);
-				printf("Mask textur: %8x Shift:%2d\n",
-					buf->buffer.plb.pixelformat->texture_mask,
-					buf->buffer.plb.pixelformat->texture_shift);
-				for(j=0;j<buf->buffer.plb.pixelformat->size;j++)
-					printf("Bit %d: %08x\n",j,
-						buf->buffer.plb.pixelformat->bitmeaning[j]);
+			if (buf==NULL)
 				break;
-			default: 
-				printf("Layout: Unknown\n");
-				continue;	/* Skip it. Don't know it. */
+
+			printf("Direct buffer (frame #%d):\n", buf->frame);
+
+			printf("Mapped at read:%p, write:%p (paged %d)\n",
+				buf->read, buf->write, buf->page_size);
+
+			switch(buf->layout)
+			{
+				case blPixelLinearBuffer: 
+					printf("Layout: Linear Pixel Buffer\n");
+					printf("Stride=%d\n", buf->buffer.plb.stride);
+					printf("Pixelformat: (%d/%d bits) flags=%x stdform=%x\n",
+						buf->buffer.plb.pixelformat->depth,
+						buf->buffer.plb.pixelformat->size,
+						buf->buffer.plb.pixelformat->flags,
+						buf->buffer.plb.pixelformat->stdformat);
+					printf("Mask red   : %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->red_mask,
+						buf->buffer.plb.pixelformat->red_shift);
+					printf("Mask green : %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->green_mask,
+						buf->buffer.plb.pixelformat->green_shift);
+					printf("Mask blue  : %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->blue_mask,
+						buf->buffer.plb.pixelformat->blue_shift);
+					printf("Mask alpha : %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->alpha_mask,
+						buf->buffer.plb.pixelformat->alpha_shift);
+					printf("Mask clut  : %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->clut_mask,
+						buf->buffer.plb.pixelformat->clut_shift);
+					printf("Mask fg    : %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->fg_mask,
+						buf->buffer.plb.pixelformat->fg_shift);
+					printf("Mask bg    : %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->bg_mask,
+						buf->buffer.plb.pixelformat->bg_shift);
+					printf("Mask textur: %8x Shift:%2d\n",
+						buf->buffer.plb.pixelformat->texture_mask,
+						buf->buffer.plb.pixelformat->texture_shift);
+					for(j=0;j<buf->buffer.plb.pixelformat->size;j++)
+						printf("Bit %d: %08x\n",j,
+							buf->buffer.plb.pixelformat->bitmeaning[j]);
+					break;
+				default: 
+					printf("Layout: Unknown\n");
+					continue;	/* Skip it. Don't know it. */
+			}
 		}
 	}
-
-	
 
 	return 0;
 }

@@ -15,14 +15,14 @@ Pr Task						Developer
 	xf86dga,glide,tele			???
 	file,memory				??? needed ?
 
-++ Improve speed.c to do more regression tests  becka
+++ Improve speed.c to do more regression tests  becka		2%
    Add a test script that runs the tests on a selected set of
    targets/depths.
 
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
 
-+  Add GGI_E* error codes (negative consts)	becka 30%
++  Add GGI_E* error codes (negative consts)	marcus
 
 +  Make manpages for all LibGGI functions	steve
 
