@@ -25,21 +25,27 @@
 # endif
 #endif
 
-#ifndef __WIN32__
-#if defined(__CYGWIN32__) || \
-    defined(__CYGWIN__)   || \
-    defined(__MINGW32__)  || \
-    defined(__MINGW__)
-#define __WIN32__
+#ifdef __CYGWIN32__
+# ifndef __CYGWIN__
+#  define __CYGWIN__	1
+# endif
 #endif
+
+#ifndef __WIN32__
+# if defined(__CYGWIN__)  || \
+    defined(__MINGW32__) || \
+    defined(__MINGW__)   || \
+    defined(_WIN32)
+# define __WIN32__
+# endif
 #endif /* ! __WIN32__ */
 
 #ifdef __WIN32__
-#define EXPORTVAR	__declspec(dllexport)
-#define IMPORTVAR	extern __declspec(dllimport)
+# define EXPORTVAR	__declspec(dllexport)
+# define IMPORTVAR	extern __declspec(dllimport)
 #else
-#define EXPORTVAR	/* empty */
-#define IMPORTVAR	extern
+# define EXPORTVAR	/* empty */
+# define IMPORTVAR	extern
 #endif
 
 
