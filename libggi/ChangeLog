@@ -1,5 +1,8 @@
 1999-03-06 Marcus Sundberg [marcus@ggi-project.org]
 
+	* doc/target.txt:
+	Somehow GGI_DGA_FBDEV ended up with the X target instead of DGA.
+
 	* display/fbdev/visual.c, display/glide/visual.c, doc/env.txt:
 	Added GGI_NEWVT environment variable which will cause a new VT to be
 	allocated.

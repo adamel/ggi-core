@@ -38,12 +38,6 @@ Optional:
 The display on which to open the X window. Default is to read the DISPLAY
 environment variable.
 
-Environment variables
-+++++++++++++++++++++
-
-GGI_DGA_FBDEV - Specify a framebuffer device to mmap() instead of /dev/mem.
-	This allows you to use the DGA target without root privs!
-
 Hotkeys
 +++++++
 
@@ -120,6 +114,12 @@ None.
 Optional:
 The display the target should use. Default is to read the DISPLAY environment
 variable.
+
+Environment variables
++++++++++++++++++++++
+
+GGI_DGA_FBDEV - Specify a framebuffer device to mmap() instead of /dev/mem.
+	This allows you to use the DGA target without root privs!
 
 Hotkeys
 +++++++
