@@ -692,6 +692,8 @@ int giiClose(struct gii_input *inp)
 	_giiEvQueueDestroy(inp);	/* This destroys _all_ queues ! */
 
 	do {
+		struct gii_input *prev;
+
 		curr->queue = NULL;	/* For better error catching. */
 
 		if (curr->GIIclose) {
@@ -702,9 +704,10 @@ int giiClose(struct gii_input *inp)
 			_giiCloseDL(curr->dlhand);
 			free(curr->dlhand);
 		}
+		prev = curr;
 		curr = curr->next;
-		_giiInputFree(curr->prev);
-	} while (curr!=inp);	/* looped through once. */
+		_giiInputFree(prev);
+	} while (curr != inp);	/* looped through once. */
 
 	return rc;
 }
