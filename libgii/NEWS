@@ -1,5 +1,17 @@
 NEWS - list of user-visible changes between releases of LibGII
 
+New in 0.8: 2001-07-10;
+* Misc bugfixes (see ChangeLog).
+* Huge Documentation update.
+* New API: giiSplitInputs()
+* input-linux-evdev
+  - Bugfixes from Stephan
+* input-directx
+  - Update
+* input-vgl
+  - small build fix for FreeBSD
+^L
+
 New in 0.7: 2000-12-18;
 * Portability fixes for non-Linux platforms.
 * Preliminary Win32 support.
