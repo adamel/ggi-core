@@ -238,6 +238,10 @@ _giiAddEvent(gii_ev_queue *qp, gii_event *ev)
 
 
 /* Peek at event at tail of queue
+ * WARNING: The returned pointer may be misaligned.
+ *   Use it in conjunction with memcpy(3) to ensure
+ *   aligned memory access.
+ *   Some platforms (i.e. NetBSD/sparc64) rely on this.
  */
 static inline gii_event *
 _giiPeekEvent(gii_ev_queue *qp)
