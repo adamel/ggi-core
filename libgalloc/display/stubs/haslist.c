@@ -34,97 +34,97 @@
 #include <string.h>
 
 static struct ggiGA_resource_props drawcarb_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_REALRAM,
-  sub: {
-    carb: {
-      can: {
-	rop:	LL_ROP_ALPHA_AUX | LL_ROP_Z,
-	math:   0xffffffff,  /* All math functions supported. */
-	adj:    0
-      },
-      must: {
-	rop:    LL_ROP_AUX,     /* side-buffers only */
-	math:   0,           /* No math is mandatory. */
-	adj:    0
-      }
-    }
-  }
+	.storage_ok =   GA_STORAGE_SWAP,
+	.storage_need = GA_STORAGE_REALRAM,
+	.sub = {
+		.carb = {
+			.can = {
+				.rop = LL_ROP_ALPHA_AUX | LL_ROP_Z,
+				.math = 0xffffffff,  /* All math functions supported. */
+				.adj = 0
+			},
+			.must = {
+				.rop = LL_ROP_AUX,     /* side-buffers only */
+				.math = 0,           /* No math is mandatory. */
+				.adj = 0
+			}
+		}
+	}
 };
 
 static struct ggiGA_resource drawcarb_res = {
-  res_type:	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB,
-  res_state:	GA_STATE_SEEABOVE | 1,
-  next: NULL,
-  props: &drawcarb_props,
+	.res_type =	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB,
+	.res_state =	GA_STATE_SEEABOVE | 1,
+	.next = NULL,
+	.props = &drawcarb_props,
 };
 
 static struct ggiGA_resource_props zbuf_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_REALRAM,
+	.storage_ok =	GA_STORAGE_SWAP,
+	.storage_need =	GA_STORAGE_REALRAM,
 };
 
 static struct ggiGA_resource zbuf_res = {
-  res_type: GA_RT_BUFFER_ZBUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &drawcarb_res,
-  props: &zbuf_props,
-  cbflags1: GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
-  cb1: &stubs_galloc_check_cladbuf
+	.res_type = GA_RT_BUFFER_ZBUFFER,
+	.res_state = GA_STATE_SEEABOVE,
+	.next = &drawcarb_res,
+	.props = &zbuf_props,
+	.cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
+	.cb1 = &stubs_galloc_check_cladbuf
 };
 
 static struct ggiGA_resource_props alphabuf_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_REALRAM,
+	.storage_ok =   GA_STORAGE_SWAP,
+	.storage_need = GA_STORAGE_REALRAM,
 };
 
 static struct ggiGA_resource alphabuf_res = {
-  res_type: GA_RT_BUFFER_ABUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &zbuf_res,
-  props: &alphabuf_props,
-  cbflags1: GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
-  cb1: &stubs_galloc_check_cladbuf
+	.res_type = GA_RT_BUFFER_ABUFFER,
+	.res_state = GA_STATE_SEEABOVE,
+	.next = &zbuf_res,
+	.props = &alphabuf_props,
+	.cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
+	.cb1 = &stubs_galloc_check_cladbuf
 };
 
 static struct ggiGA_mode frame_priv = {
-  mode: {
-    frames:	GGI_AUTO,
-    visible:	{ GGI_AUTO, GGI_AUTO },
-    virt:	{ GGI_AUTO, GGI_AUTO },
-    size:	{ GGI_AUTO, GGI_AUTO },
-    graphtype:	GT_AUTO,
-    dpp:	{ GGI_AUTO, GGI_AUTO },
-  },
+	.mode = {
+		.frames =	GGI_AUTO,
+		.visible =	{ GGI_AUTO, GGI_AUTO },
+		.virt =	{ GGI_AUTO, GGI_AUTO },
+		.size =	{ GGI_AUTO, GGI_AUTO },
+		.graphtype =	GT_AUTO,
+		.dpp =	{ GGI_AUTO, GGI_AUTO },
+	},
 };
 
 static struct ggiGA_resource frame_res = {
-  res_type: GA_RT_FRAME,
-  priv: &frame_priv,
-  priv_size: sizeof(struct ggiGA_mode),
-  next: &alphabuf_res,
-  cbflags1: GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK,
-  cb1: stubs_galloc_check_mode,
-  cbflags2: GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE,
-  cb2: stubs_galloc_set_mode
+	.res_type = GA_RT_FRAME,
+	.priv = &frame_priv,
+	.priv_size = sizeof(struct ggiGA_mode),
+	.next = &alphabuf_res,
+	.cbflags1 = GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK,
+	.cb1 = stubs_galloc_check_mode,
+	.cbflags2 = GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE,
+	.cb2 = stubs_galloc_set_mode
 };
 
 static struct ggiGA_resource_props drawops_motor_props = {
-  sub: {
-    motor: {	/* No scaling/pixeldoubling supported. */
-      mul_min: {1, 1},
-      mul_max: {1, 1},
-      div_min: {1, 1},
-      div_max: {1, 1},
-    }
-  },
+	.sub = {
+		.motor = {	/* No scaling/pixeldoubling supported. */
+			.mul_min = {1, 1},
+			.mul_max = {1, 1},
+			.div_min = {1, 1},
+			.div_max = {1, 1},
+		}
+	},
 };
 
 static struct ggiGA_resource drawops_motor_res = {
-  res_type: GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR,
-  res_state: 1,		/* Tag group 1 */
-  next: &frame_res,
-  props: &drawops_motor_props
+	.res_type = GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR,
+	.res_state = 1,		/* Tag group 1 */
+	.next = &frame_res,
+	.props = &drawops_motor_props
 };
 
 ggiGA_resource_list stubs_haslist = &drawops_motor_res;
@@ -140,7 +140,8 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 			     ggiGA_taghead_t taghead,
 			     ggiGA_resource_handle has,
 			     struct ggiGA_template_state *state,
-			     void *privstate) {
+			     void *privstate)
+{
 	ggi_mode mode;
 	int rc;
 
@@ -152,8 +153,8 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	if (command == GA_CB_UNCHECK) goto uncheck;
 
 	if (command == GA_CB_PRECHECK) {
-	  /* TODO: basic comparison of res vs. has including caps. */
-	  return 0;
+		/* TODO: basic comparison of res vs. has including caps. */
+		return 0;
 	}
 
 	if (command == GA_CB_POSTCHECK) return 0;
@@ -264,7 +265,8 @@ int stubs_galloc_set_mode (ggi_visual_t vis,
 			   ggiGA_taghead_t taghead,
 			   ggiGA_resource_handle has,
 			   struct ggiGA_template_state *state,
-			   void *privstate) {
+			   void *privstate)
+{
 	fprintf(stderr, "stubs_galloc_set_mode called\n");
 	fprintf(stderr, "res_state = %x\n", res->res_state);
 	if (!(res->res_state & GA_STATE_NORESET))
@@ -285,8 +287,8 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 				ggiGA_taghead_t taghead,
 				ggiGA_resource_handle has,
 				struct ggiGA_template_state *state,
-				void *privstate) {
-
+				void *privstate)
+{
         int rc;
         struct ggiGA_resource_props *res_p;
 	ggi_mode *mode;
