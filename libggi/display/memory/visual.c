@@ -121,6 +121,13 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 	}
 
+	if (_ggi_parse_physz(options[OPT_PHYSZ].result, 
+			     &(priv->physzflags), &(priv->physz))) { 
+		free(priv);
+		free(LIBGGI_GC(vis));
+		return GGI_EARGINVAL;
+	}
+
 	if (args && *args)	/* We have parameters. Analyze them. */
 	{
 		GGIDPRINT("display-memory has args.\n");
