@@ -61,16 +61,14 @@
  * with 48-bit ints.
  */
 
-#include "config.h"
-#include "plat.h"
-
 
 /* Get LLONG_MIN and LLONG_MAX defined
  * in <limits.h>
  */
-#if defined(__WIN32__) && defined(__CYGWIN__)
 #define __STDC_VERSION__	199901L
-#endif
+
+#include "config.h"
+#include "plat.h"
 
 #include <sys/types.h>
 #include <limits.h>
@@ -88,6 +86,7 @@
 #define _QUAD_LOWWORD 1
 #endif
 #endif
+
 
 #ifndef QUAD_MIN
 #define QUAD_MIN	LLONG_MIN
