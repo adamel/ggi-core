@@ -87,6 +87,7 @@ typedef struct directx_priv
 	long maxX;
 	long maxY;
 	DWORD ColorDepth;
+	int fullscreen;
 
 	/* resizing info */
 	CRITICAL_SECTION sizingcs;

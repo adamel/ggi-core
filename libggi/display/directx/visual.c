@@ -46,7 +46,8 @@ static const gg_option optlist[] = {
 	{"noinput", "no"},
 	{"nocursor", "no"},
 	{"physz", "0,0"},
-	{"keepcursor", "no"}
+	{"keepcursor", "no"},
+	{"fullscreen", "no"}
 };
 
 #define OPT_INWIN	0
@@ -54,6 +55,7 @@ static const gg_option optlist[] = {
 #define OPT_NOCURSOR	2
 #define OPT_PHYSZ	3
 #define OPT_KEEPCURSOR	4
+#define OPT_FULLSCREEN	5
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
@@ -170,6 +172,12 @@ GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 			}
 		} else
 			priv->hParent = GetDesktopWindow();
+	}
+
+	if (options[OPT_FULLSCREEN].result[0] == 'n') {
+		priv->fullscreen = 0;
+	} else {
+		priv->fullscreen = 1;
 	}
 
 	if (!DDInit(vis)) {
