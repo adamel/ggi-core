@@ -193,6 +193,7 @@ int GIIdlinit(gii_input *inp,const char *args, void *argptr)
 	inp->GIIseteventmask(inp,emKeyPress | emKeyRelease | emValAbsolute);
 
 	inp->maxfd=0;			/* We poll - ouch ! */
+	inp->flags|=GII_FLAGS_HASPOLLED;
 
 	inp->GIIclose	 =GII_pcjoy_close;
 	inp->GIIeventpoll=GII_pcjoy_poll;

@@ -75,7 +75,11 @@ typedef struct gii_input {
 	giifunc_close		*GIIclose;
 
 	void 			*priv;
+	uint32			flags;
 } gii_input;
+
+#define GII_FLAGS_HASPOLLED	0x00000001
+
 
 #define GII_EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
 

@@ -334,6 +334,7 @@ struct gii_input	*_giiInputAlloc(void)
 
 	ret->curreventmask=0;	/* The target should set those. */
 	ret->targetcan    =0;	/* If it doesn't, it is broken. */
+	ret->flags=0;
 	ret->maxfd=0;
 	FD_ZERO(&(ret->fdset));
 
@@ -420,6 +421,8 @@ struct gii_input *    giiOpen(const char *input,...)
 			return NULL;
 		}
 		ret->dlhand->input = ret;
+		if ( (ret->flags&GII_FLAGS_HASPOLLED)==0 && ret->maxfd==0 )
+			DPRINT_LIBS("Inputlib %s is BROKEN. Neither polled nor select()able.\n",target);
 	} while(0);
 
 	return ret;
@@ -508,7 +511,8 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 		if (curr->GIIgetselectfdset)
 		{
 			int xx = curr->GIIgetselectfdset(curr,&hlpfd);
-			if (haspolled && curr->maxfd == 0) *haspolled = 1;
+			if (haspolled && (curr->flags&GII_FLAGS_HASPOLLED)) 
+				*haspolled = 1;
 			for (i = 0; i < xx; i++)
 				if (FD_ISSET(i,&hlpfd))
 					FD_SET(i,readfds);

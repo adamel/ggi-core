@@ -418,6 +418,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->curreventmask = 0;
 
 	inp->maxfd = 0;
+	inp->flags |= GII_FLAGS_HASPOLLED;
 	FD_ZERO(&inp->fdset);
 
 	/* protname length is (guaranteed to have been) checked above */
