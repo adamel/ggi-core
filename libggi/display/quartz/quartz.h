@@ -47,5 +47,7 @@ ggifunc_getgamma	GGI_quartz_getgamma;
 ggifunc_setgammamap	GGI_quartz_setgammamap;
 ggifunc_getgammamap	GGI_quartz_getgammamap;
 
+int _GGI_quartz_updateWindowContext(ggi_visual *vis);
+
 
 #endif /* _GGI_QUARTZ_H */

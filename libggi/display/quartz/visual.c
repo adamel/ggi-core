@@ -173,6 +173,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	} while(0);
 #endif
 
+	/* export functions */
+	priv->updateWindowContext = _GGI_quartz_updateWindowContext;
+
 
 	/* Initialize the video settings; this data persists between mode switches */
 	priv->display_id = CGMainDisplayID();
