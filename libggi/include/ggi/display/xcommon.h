@@ -3,7 +3,7 @@
 
    Common data for X based targets
 
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -24,6 +24,9 @@
 
 ******************************************************************************
 */
+
+#ifndef _GGI_DISPLAY_XCOMMON_H
+#define _GGI_DISPLAY_XCOMMON_H
 
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -57,3 +60,5 @@ typedef struct {
 
 	int     cmap_first, cmap_last; /* Info for palettized modes */
 } ggi_xwin_common;
+
+#endif /* _GGI_DISPLAY_XCOMMON_H */
