@@ -130,8 +130,8 @@ static void dointel(unsigned long maxi)
 		/* Family/model/type etc */
 		int clf, apic_id, feature_flags;
 		int extended_model = -1, extended_family = -1;
-		int stepping, model, family, type, reserved, brand,
-		    siblings;
+		unsigned long stepping, model, family,
+			type, reserved, brand, siblings;
 
 		cpuid(1, eax, ebx, unused, edx);
 		stepping = eax & 0xf;
