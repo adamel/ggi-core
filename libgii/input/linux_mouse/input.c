@@ -353,7 +353,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			}
 		} while (0);
 
-		if (strcmp(devname, "/dev/gpm") == 0) {
+		if (strncmp(devname, "/dev/gpm", 8) == 0) {
 			strcpy(protname, "msc");
 			return;
 		}
@@ -383,7 +383,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			len = readlink(devname, buf, 1024);
 			if (len > 0 && len < 1024) {
 				buf[len] = '\0';
-				if (strcmp(buf, "/dev/gpm") == 0) {
+				if (strncmp(devname, "/dev/gpm", 8) == 0) {
 					strcpy(protname, "msc");
 					return;
 				}
