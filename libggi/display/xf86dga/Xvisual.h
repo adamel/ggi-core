@@ -80,7 +80,6 @@ struct Xhooks {
 	int      activecmap;
 	int XLibLock;	/* SpinLock would probably be more secure, but ... */
         int nocols;	/* Number of colors in the colormap */
-	ggi_color *colormap;
 	void   *fb;
 	int     stride;
 	int     bank_size;

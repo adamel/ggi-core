@@ -20,6 +20,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #include "Xvisual.h"
@@ -63,13 +64,16 @@ static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
 int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	switch(num) {
-		case 0: strcpy(apiname  ,"display-dga");
-			strcpy(arguments,"");
+		case 0: strcpy(apiname, "display-dga");
+			strcpy(arguments, "");
 			return 0;
-		case 1: strcpy(apiname ,"generic-stubs");
-			strcpy(arguments,"");
+		case 1: strcpy(apiname, "generic-stubs");
+			strcpy(arguments, "");
 			return 0;
-		case 2:
+		case 2: strcpy(apiname, "generic-color");
+			strcpy(arguments, "");
+			return 0;
+		case 3:
 			sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_MODE(vis)->graphtype));
 			strcpy(arguments,"");
 			return 0;
@@ -95,6 +99,16 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
+	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE) {
+		XLIB_PRIV(vis)->nocols
+			= 1<< GT_DEPTH(LIBGGI_MODE(vis)->graphtype);
+		XLIB_PRIV(vis)->activecmap=0;
+		
+		if(vis->palette)
+			free(vis->palette);
+		vis->palette = _ggi_malloc(sizeof(ggi_color) * XLIB_PRIV(vis)->nocols);
+	}
+
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
@@ -109,24 +123,13 @@ static int _GGIdomode(ggi_visual *vis)
 
 	vis->opdraw->setorigin=GGIsetorigin;
 
-	/* Override the color operations for X if we are in palette mode. */
-	if (XLIB_PRIV(vis)->colormap) {
-		free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
-	}
-
-	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE) {
-
-		int x;
-		XLIB_PRIV(vis)->nocols
-			= 1<< GT_DEPTH(LIBGGI_MODE(vis)->graphtype);
-		XLIB_PRIV(vis)->colormap=_ggi_malloc(XLIB_PRIV(vis)->nocols*sizeof(ggi_color));
-		XLIB_PRIV(vis)->activecmap=0;
-		vis->opcolor->setpalvec=GGIsetpalvec;
-		vis->opcolor->getpalvec=GGIgetpalvec;
-	}
 	/* color */
+	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE)
+		vis->opcolor->setpalvec=GGIsetpalvec;
+#if 0	/* generic-color does this for us */
 	vis->opcolor->mapcolor=GGImapcolor;
 	vis->opcolor->unmappixel=GGIunmappixel;
+#endif
 
 	return 0;
 }

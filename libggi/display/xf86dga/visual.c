@@ -88,7 +88,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	xhook->cmap2=0;
 	xhook->XLibLock=0;
 	xhook->nocols=0;
-	xhook->colormap=NULL;
 
 	DPRINT("XF86DGA wants display %s.\n",args);
 	xhook->display = XOpenDisplay(args);
@@ -218,6 +217,8 @@ int GGIdlcleanup(ggi_visual *vis)
 		free(LIBGGI_PRIVATE(vis));
 	}
 
+	if(vis->palette)
+		free(vis->palette);
 	free(LIBGGI_GC(vis));
 
 	return 0;
