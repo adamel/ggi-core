@@ -47,7 +47,7 @@ static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
 
 	case GT_TEXT:
 
-		switch (GT_SIZE(gt)) {
+		switch (pixfmt->size) {
 
 		case 16:
 			pixfmt->texture_mask = 0x00FF;
