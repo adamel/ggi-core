@@ -301,7 +301,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	unsigned int fg, bg;
 	XVisualInfo vinfo;
 	int rc;
+#ifdef GGI_X_TARGET
 	void *fbaddr;
+#endif
 	int i;
 	
 	if ((rc=GGIcheckmode(vis,tm))) return rc;
