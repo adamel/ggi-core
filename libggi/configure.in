@@ -190,6 +190,7 @@ dnl Checks for target-specific libraries and headers
 
 DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r	linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
+INPUTSUBDIRS=""
 DISPMISCEXTSUBDIRS=""
 
 mansync_dependent="x aa tile"
@@ -477,6 +478,7 @@ AC_SUBST(MKDIRTREE)
 AC_SUBST(INSTALL)
 AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
+AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(DISPMISCEXTSUBDIRS)
 
 AC_DEFINE_UNQUOTED(GGICONFFILE,"$TAG1$ggi_confdir/$ggi_conffile")
@@ -507,6 +509,7 @@ Makefile
 Makerules
 display/Makefile
 default/Makefile
+input/Makefile
 $DISPLAYSUBMAKEFILES
 $DEFAULTSUBMAKEFILES
 demos/Makefile
