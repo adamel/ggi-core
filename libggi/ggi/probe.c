@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include <ggi/internal/internal.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 ggi_visual_t _ggiProbeTarget(void)

@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include <ggi/internal/internal.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 size_t _ggiColormapGetPrivsize(ggi_visual_t vis)
