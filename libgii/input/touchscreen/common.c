@@ -100,12 +100,12 @@ int touchscreen_sendvalinfo(gii_input *inp, int val)
   GIIDPRINT_MISC("touchscreen sending valinfo\n");
     
   if (val >= 2) return -1;
+
+  int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getvalinfo);
   
-  _giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
-		 sizeof(gii_cmddata_getvalinfo));
+  _giiEventBlank(&ev, size);
   
-  ev.any.size   = sizeof(gii_cmd_nodata_event) +
-    sizeof(gii_cmddata_getvalinfo);
+  ev.any.size   = size;
   ev.any.type   = evCommand;
   ev.any.origin = inp->origin;
   ev.cmd.code   = GII_CMDCODE_GETVALINFO;
