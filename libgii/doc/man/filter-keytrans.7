@@ -8,12 +8,10 @@ filter-key, filter-keytrans \- Generic key event translator
 .SH DESCRIPTION
 This filter translates key events according to a set of translation rules. This can be used to remap a keyboard.
 .SH OPTIONS
-.RS
 .TP
-\fIfile\fR
+\fBfile\fR
 The name of the configuration file. If none given, the filter will first look for the file \fBfilter/keytrans\fR in the user GGI directory (\fB$HOME/.ggi/\fR on UNIX), then in the base GGI directory if not found.
 .PP
-.RE
 .SH CONFIGURATION
 The mapping is specified through a simple text file, each line being a translation rule. A line starting with a \fB#\fR is a comment. Each line must contain 10 values in the following order:
 .RS

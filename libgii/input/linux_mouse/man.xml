@@ -43,7 +43,7 @@
     <variablelist>
     
     <varlistentry>
-    <term><replaceable>mousetype</replaceable></term>
+    <term><option><replaceable>mousetype</replaceable></option></term>
     <listitem>
     <para id="input-mouse-mousetypes">
     Indicates what type of mouse is attached.  The following
@@ -147,7 +147,7 @@
     </varlistentry>
 
     <varlistentry>
-    <term><replaceable>file</replaceable></term>
+    <term><option><replaceable>file</replaceable></option></term>
     <listitem><para>
     The file to read mouse protocol data from; defaults to
     <filename>/dev/mouse</filename>.
@@ -155,14 +155,14 @@
     </varlistentry>
 
     <varlistentry>
-    <term>b<replaceable>baud</replaceable></term>
+    <term><option>b<replaceable>baud</replaceable></option></term>
     <listitem><para>
     Baud rate of mouse device.
     </para></listitem>
     </varlistentry>
 
     <varlistentry>
-    <term>r<replaceable>rts</replaceable></term>
+    <term><option>r<replaceable>rts</replaceable></option></term>
     <listitem><para>
     Turns off RTS if set to <literal>0</literal>; turns RTS on if
     set to a number greater than 0.
@@ -170,7 +170,7 @@
     </varlistentry>
 
     <varlistentry>
-    <term>r<replaceable>dtr</replaceable></term>
+    <term><option>r<replaceable>dtr</replaceable></option></term>
     <listitem><para>
     Turns off DTR if set to <literal>0</literal>; turns DTR on if set
     to a number greater than 0.

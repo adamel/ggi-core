@@ -37,7 +37,7 @@
     <variablelist>
     
     <varlistentry>
-    <term><replaceable>file</replaceable></term>
+    <term><option><replaceable>file</replaceable></option></term>
     <listitem><para>
     The name of the configuration file. If none given, the filter
     will first look for the file <filename>filter/mouse</filename>

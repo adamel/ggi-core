@@ -37,7 +37,7 @@
     <variablelist>
     
     <varlistentry>
-    <term><replaceable>device</replaceable></term>
+    <term><option><replaceable>device</replaceable></option></term>
     <listitem><para>
     Names the tty to open; the default is <filename>/dev/tty</filename>.
     </para></listitem>

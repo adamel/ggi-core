@@ -36,7 +36,6 @@ These are used internally either to the application or the kernel. The same even
 .SH GENERATED EVENTS
 \fBgii_cmd_event\fR is the basic structure for \fBevCommand\fR and \fBevInformation\fR events. It may need to be casted to some other structure (depending on \fBcode\fR) to access the data.
 .SH STRUCTURE MEMBERS
-.RS
 .TP
 \fBcode\fR
 The command or request code.
@@ -45,7 +44,6 @@ The command or request code.
 \fBdata\fR
 Provides raw access to the device and/or command specific data. The recipient must not store references to the data. If the data information is needed afterwards, copy it!
 .PP
-.RE
 .SH DEVICE INFORMATION
 One use of \fBevCommand\fR is to convey some capabilities of a GII device, via the \fBGII_CMDCODE_GETDEVINFO\fR command code.
 .SH SEE ALSO

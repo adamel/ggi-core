@@ -43,14 +43,14 @@
     <variablelist>
 
     <varlistentry>
-    <term><replaceable>file</replaceable></term>
+    <term><option><replaceable>file</replaceable></option></term>
     <listitem><para>
     Name of the destination file; the default is the standard output.
     </para></listitem>
     </varlistentry>
 
     <varlistentry>
-    <term><replaceable>cmd</replaceable></term>
+    <term><option><replaceable>cmd</replaceable></option></term>
     <listitem><para>
     If the specified name starts with a "|", the following
     string is executed as a command and the filter output is

@@ -61,7 +61,7 @@
     <variablelist>
     
     <varlistentry>
-    <term><replaceable>file</replaceable></term>
+    <term><option><replaceable>file</replaceable></option></term>
     <listitem><para>
     Specifies the serial port device to use
     (e.g. <filename>/dev/ttyS1</filename>).  If this argument is

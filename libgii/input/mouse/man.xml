@@ -42,14 +42,14 @@
     <variablelist>
     
     <varlistentry>
-    <term><replaceable>fd</replaceable></term>
+    <term><option><replaceable>fd</replaceable></option></term>
     <listitem><para>
     Specifies the file descriptor to read from.
     </para></listitem>
     </varlistentry>
     
     <varlistentry>
-    <term><replaceable>proto</replaceable></term>
+    <term><option><replaceable>proto</replaceable></option></term>
     <listitem><para>
     Specifies the mouse protocol to use.  This argument takes the
     same values as <replaceable>mousetypes</replaceable> in

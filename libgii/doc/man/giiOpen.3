@@ -14,7 +14,7 @@ int \fBgiiClose\fR( gii_input_t \fIinp\fR );
 .SH DESCRIPTION
 \fBgiiOpen\fR opens an input. This function is given the name of an input driver to load. Passing \fBNULL\fR here results in an auto-select mechanism, which currently means examining the contents of \fBGII_INPUT\fR.
 
-The optional arguments are a \fBNULL\fR-terminated list of pointers, which are used to give additional information to the targets. Currently only the first pointer is specified: void *\fIargptr\fR, a pointer to a library-specific struct. It is used to pass parameters that are not easily transferable in textual form.
+The optional arguments are a \fBNULL\fR-terminated list of pointers, which are used to give additional information to the targets. Currently only the first pointer is specified: \fBvoid *\fR\fIargptr\fR, a pointer to a library-specific struct. It is used to pass parameters that are not easily transferable in textual form.
 
 Parameters which can be represented in text format are usually transfered in the \fIinput\fR parameter, in the format: \fBlibrary_name:arguments\fR
 
@@ -29,7 +29,7 @@ Parameters which can be represented in text format are usually transfered in the
 If you want to handle input while also using LibGGI, using LibGII functions such as \fBgiiOpen\fR is almost certainly not what you want. Use LibGGI functions such as \fBggiEventRead\fR (3) with the LibGGI visual instead.
 .RE
 .SH RETURN VALUE
-\fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input, or \fBNULL\fR for error. The gii_input_t type is opaque to the programmer and can only be used through GGI functions.
+\fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input, or \fBNULL\fR for error. The \fBgii_input_t\fR type is opaque to the programmer and can only be used through GGI functions.
 
 \fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an error code.
 

@@ -38,7 +38,7 @@
     <variablelist>
 
     <varlistentry>
-    <term><replaceable>host</replaceable></term>
+    <term><option><replaceable>host</replaceable></option></term>
     <listitem><para>
     The name of the host to connect to. If it is set to
     <literal>listen</literal>, the filter will instead wait for a
@@ -47,7 +47,7 @@
     </varlistentry>
 
     <varlistentry>
-    <term><replaceable>port</replaceable></term>
+    <term><option><replaceable>port</replaceable></option></term>
     <listitem><para>
     The port number to connect to on the remote host. If the
     filter is waiting for a connection, this is the port number on

@@ -38,7 +38,7 @@
     <variablelist>
     
     <varlistentry>
-    <term><replaceable>device</replaceable></term>
+    <term><option><replaceable>device</replaceable></option></term>
     <listitem><para>
     Specifies the device to use, the default is
     <filename>/dev/input/event0</filename>.

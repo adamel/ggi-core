@@ -41,7 +41,7 @@
     <variablelist>
     
     <varlistentry>
-    <term><replaceable>host</replaceable></term>
+    <term><option><replaceable>host</replaceable></option></term>
     <listitem><para>
     The hostname to connect to. If this is set to "listen"
     the sublib will enter listening mode and wait for the
@@ -50,7 +50,7 @@
     </varlistentry>
 
     <varlistentry>
-    <term><replaceable>port</replaceable></term>
+    <term><option><replaceable>port</replaceable></option></term>
     <listitem><para>
     Specifies the port to connect to/listen on.
     </para></listitem>

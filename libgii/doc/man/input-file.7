@@ -8,15 +8,13 @@ input-file \- File input
 .SH DESCRIPTION
 Reads and generates events from a file such as one created by \fBfilter-save\fR (7).
 .SH OPTIONS
-.RS
 .TP
-\fIfile\fR
+\fBfile\fR
 The file events are read from. The standard input is used by default.
 .PP
 .TP
-\fIcmd\fR
-If the file name starts with a "|", it is interpreted as a command wich is run. The process stdout is used as input file for input-file.
+\fB|cmd\fR
+If the file name starts with a "|", it is interpreted as a command wich is run. The process stdout is used as input file for \fBinput-file\fR.
 .PP
-.RE
 .SH SEE ALSO
 \fBfilter-save\fR (7) 

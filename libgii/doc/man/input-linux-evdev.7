@@ -6,17 +6,13 @@ input-linux-evdev \- Linux event interface input
 .SH DESCRIPTION
 Reads events from the Linux event interface (\fB/dev/input/eventX\fR) and converts them to LibGII events.
 .SH OPTIONS
-.RS
 .TP
-\fIdevice\fR
+\fBdevice\fR
 Specifies the device to use, the default is \fB/dev/input/event0\fR.
 .PP
-.RE
 .SH BUGS/TODO
-.RS
 .IP \(bu 4
 Key repeat messages are not sent, which can annoy users who want to use the cursor keys.
 .IP \(bu 4
 Handles setting of keyclick and bell, which can also annoy users.
-.RE
 
