@@ -1,8 +1,44 @@
+1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Use AC_LIBTOOL_DLOPEN and AC_LIBTOOL_WIN32_DLL.
+
+	* config.guess, config.sub, libtool.m4, ltconfig, ltmain.sh:
+	Updated from libtool CVS.
+
+	* ggi/EXPSYMS:
+	Updated list of exported variables.
+
+	* ggi/Makefile.am:
+	Added -DBUILDING_LIBGGI, -no-undefined and -export-symbols.
+
+	* ggi/init.c:
+	Declare exported variables as EXPORTVAR.
+
+	* display/*/Makefile.am, default/*/Makefile.am, extensions/misc/display/*/Makefile.am:
+	Added -no-undefined to makefiles.
+
+	* include/ggi/ggi.h, include/ggi/ggi_ext.h, include/ggi/internal/internal.h:
+	Changed _BUILDING_LIBGGI to _INTERNAL_LIBGGI.
+
+	* include/ggi/ggi-unix.h, include/ggi/ggi.h, include/ggi/ggi_ext.h, include/ggi/internal/internal.h, include/ggi/internal/debug.h, include/ggi/internal/dltypes.h:
+	Made all headers C++ compatible.
+
+	* include/ggi/internal/internal.h, include/ggi/internal/debug.h:
+	Declare exported variables as IMPORTVAR.
+
+	* include/ggi/internal/ggidlinit.h, include/ggi/internal/ggilibinit.h:
+	libtool should handle this for us.
+
+	* display/mansync/pthread.c, doc/docbook/libggi-api.sgml, programs/*:
+	Source cleanup - fixed includes, reference to LibGGI as "LibGGI" in
+	all places, fixed comment blocks.
+
 1999-05-26 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/util/inputdump.c:
 	Increased MAX_NR_BUT to 512.
-	
+
 1999-05-25 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/demos/demo.c:
