@@ -658,8 +658,6 @@ static int GGI_quartz_setmode_windowed(ggi_visual *vis, ggi_mode *mode)
 			ev.cmd.target = priv->inp->origin;
 			ev.cmd.code = GII_CMDCODE_QZSETPARAM;
 
-			data.theWindow = priv->theWindow;
-
 			/* Assure aligned memory access. */
 			memcpy(ev.cmd.data, &data, sizeof(gii_quartz_cmddata_setparam));
 
