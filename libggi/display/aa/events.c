@@ -33,6 +33,8 @@
 #include "ggi-dl.h"
 #include "../common/evqueue.inc"
 
+#define U(x)    (x)
+
 /************************** GGI Functions ***************************/
 /* Event Handling */
 ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
@@ -63,10 +65,7 @@ if (t==NULL) {
 		return evmask;
 
 	do {
-		ggievent.any.focus=0;
-		ggievent.any.device=0;
-		ggievent.any.time=0;	/* FIXME ! */
-		ggievent.any.type=0;
+		__NewEvent(&ggievent);
 
 		n=aa_getevent(aahook->context, 0);
 		DPRINT("got event %x\n",n);

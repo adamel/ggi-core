@@ -29,7 +29,6 @@
 #include "ggi-dl.h"
 #include "debug.h"
 #include "aavisual.h"
-#include <ggi/ggi_commands.h>
 
 /* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
  * and the measure for "closest" istn't well defined for RGB anyway.

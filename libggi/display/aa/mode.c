@@ -37,16 +37,6 @@
 #include "debug.h"
 #include "aavisual.h"
 
-int GGIsetorigin(ggi_visual *vis,int x,int y)
-{
-	return E(DRIVER,NOSUP_ALWAYS_CANT);
-}
-
-int GGIsetsplitline(ggi_visual *vis,int y)
-{
-	return E(DRIVER,NOSUP_ALWAYS_CANT);
-}
-
 static int _GGIdomode(ggi_visual *vis)
 {
 	int err;
