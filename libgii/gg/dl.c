@@ -34,11 +34,22 @@
  
 gg_module ggLoadModule(const char *filename, int flags)
 {
+	gg_module ret;
+
 	if ((flags & GG_MODULE_GLOBAL)) {
-		return GGOPENLIBGLOBAL(filename);
+		ret = GGOPENLIBGLOBAL(filename);
 	} else {
-		return GGOPENLIB(filename);
+		ret = GGOPENLIB(filename);
 	}
+	if (ret == NULL) {
+		const char *err = GGDLERROR();
+		if (err) {
+			ggDPrintf(1, "LibGG", "unable to open %s: %s",
+				  filename, err);
+		}
+	}
+	
+	return ret;
 }
 
 gg_module ggMLoadModule(const void *conf, const char *name,

@@ -62,6 +62,7 @@ extern void	*_gg_global_mutex;
 #define GGOPENLIBGLOBAL(filename) GGOPENLIB(filename)
 #define GGGETSYM(handle,sym)	GetProcAddress((handle),(sym))
 #define GGCLOSELIB(handle)	FreeLibrary((handle))
+#define GGDLERROR()		NULL
 #else /* _WIN32 */
 #include <dlfcn.h>
 #ifdef RTLD_LAZY
@@ -79,6 +80,7 @@ extern void	*_gg_global_mutex;
 #endif /* RTLD_LAZY */
 #define GGGETSYM(handle,sym)	dlsym((handle),(sym))
 #define GGCLOSELIB(handle)	dlclose((handle))
+#define GGDLERROR()		dlerror()
 #endif /* _WIN32 */
 
 #ifdef SYMBOL_UNDERSCORE
@@ -86,3 +88,4 @@ extern void	*_gg_global_mutex;
 #endif
 
 #endif /* _GGI_INTERNAL_PLAT_H */
+
