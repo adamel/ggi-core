@@ -78,8 +78,8 @@ static XEXT_GENERATE_CLOSE_DISPLAY(close_display, xf86dga_info)
  *		    public XFree86-DGA Extension routines                *
  *                                                                           *
  *****************************************************************************/
- static Bool _ggi_XF86DGAQueryExtension(Display * dpy, int *event_basep,
-					int *error_basep)
+static Bool _ggi_XF86DGAQueryExtension(Display * dpy, int *event_basep,
+				       int *error_basep)
 {
 	XExtDisplayInfo *info = find_display(dpy);
 

@@ -107,9 +107,9 @@ static XEXT_GENERATE_CLOSE_DISPLAY(close_display, xf86vidmode_info)
  *		    public XFree86-VidMode Extension routines                *
  *                                                                           *
  *****************************************************************************/
- static Bool _ggi_XF86VidModeQueryExtension(Display * dpy,
-					    int *event_basep,
-					    int *error_basep)
+static Bool _ggi_XF86VidModeQueryExtension(Display * dpy,
+					   int *event_basep,
+					   int *error_basep)
 {
 	XExtDisplayInfo *info = find_display(dpy);
 
@@ -263,7 +263,7 @@ static Bool _ggi_XF86VidModeGetAllModeLines(Display * dpy, int screen,
 
 	*modecount = rep.modecount;
 	DPRINT("XF86VidMode extension found %i modelines\n",
-		  rep.modecount);
+	       rep.modecount);
 
 	if (!(modelines = (XF86VidModeModeInfo **) Xcalloc(rep.modecount,
 							   sizeof
@@ -323,8 +323,7 @@ static Bool _ggi_XF86VidModeGetAllModeLines(Display * dpy, int screen,
 						Xfree(modelines[i]->
 						      private);
 					} else {
-						_XRead32(dpy,
-							 (char *)
+						_XRead32(dpy, (char *)
 							 modelines[i]->
 							 private,
 							 oldxmdline.
@@ -365,8 +364,7 @@ static Bool _ggi_XF86VidModeGetAllModeLines(Display * dpy, int screen,
 						Xfree(modelines[i]->
 						      private);
 					} else {
-						_XRead(dpy,
-						       (char *)
+						_XRead(dpy, (char *)
 						       modelines[i]->
 						       private,
 						       xmdline.privsize *

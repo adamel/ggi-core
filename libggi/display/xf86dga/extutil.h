@@ -153,9 +153,8 @@ extern XExtDisplayInfo *XextAddDisplay(
 					      /* extinfo */ ,
 					      Display * /* dpy */ ,
 					      char * /* ext_name */ ,
-					      XExtensionHooks * /* hooks */
-					      ,
-					      int /* nevents */ ,
+					      XExtensionHooks *	/* hooks */
+					      , int /* nevents */ ,
 					      XPointer	/* data */
 #endif
     );
