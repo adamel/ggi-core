@@ -199,7 +199,7 @@ mouse protocol data from it.
     
     <varlistentry>
      <term><literal/ps2/</term>
-     <term><literal/PS/2/</term>
+     <term><literal>PS/2</literal></term>
      <listitem><para>
       PS/2 mice (most non-serial mice use this protocol)
      </para></listitem>
@@ -207,7 +207,7 @@ mouse protocol data from it.
 
     <varlistentry>
      <term><literal/imps2/</term>
-     <term><literal/IMPS/2/</term>
+     <term><literal>IMPS/2</literal></term>
      <listitem><para>
       PS/2 IntelliMouse and compatible.
      </para></listitem>
@@ -215,7 +215,7 @@ mouse protocol data from it.
     
     <varlistentry>
      <term><literal/mmanps2/</term>
-     <term><literal/MouseManPlusPS/2/</term>
+     <term><literal>MouseManPlusPS/2</literal></term>
      <listitem><para>
       PS/2 Logitech MouseMan+ and compatible.
      </para></listitem>
