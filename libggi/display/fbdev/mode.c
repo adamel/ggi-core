@@ -223,6 +223,7 @@ static int do_change_mode(ggi_visual *vis)
 	var.activate = FB_ACTIVATE_NOW;
 	var.nonstd = 0;
 	var.grayscale = (GT_SCHEME(gt) == GT_GREYSCALE) ? 1 : 0;
+        var.xoffset = var.yoffset = 0;
 
 	switch (GT_SCHEME(gt)) {
 		case GT_GREYSCALE:
