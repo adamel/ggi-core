@@ -8,12 +8,12 @@ Software requirements to process the DocBook stuff here:
 	* (n)sgmls
 	* Docbook 3.0 DTD
 
-	Or just mail me diffs in ASCII and I'll format and merge.
+	Or just mail me blurbs or diffs in ASCII and 
+	I'll format and merge.
 
 	FOR HTML OUTPUT:
 	* Jade 
 	* Norman Walsh's Modular DocBook Stylesheets
-	* or just whole SGMLTools 2.x package
 	
 	FOR MAN, TEXINFO OUTPUT:
 
@@ -24,18 +24,12 @@ Software requirements to process the DocBook stuff here:
 Assuming nsgmls and the DocBook DTD has been installed correctly,
 the following command validates the document:
 
-	nsgmls -s libggi.sgml
+	nsgmls -s ggi.sgml
 
 
 To output a HTML version, do:
 
-	jade -t sgml \
-		-d /usr/local/share/sgml/stylesheets/docbook/html/docbook.dsl\
-		libggi.sgml
-
-	(replace with your correct path to docbook stylesheets, of course.)
-
-The included Makefile automates this somewhat.
+	jade -t sgml -d ggi.dsl ggi.sgml
 
 I have already automatically generated manpages in the ../man directory.  
 Other formats can be found at <URL:ftp://ftp.ggi-project.org/pub/ggi/doc/>.
