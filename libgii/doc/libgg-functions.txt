@@ -667,7 +667,7 @@ modified as such::
 
 This is not perfect because it may allow lasthandler to be reentered
 when used on a system with the original UNIX behavior, in the short
-period betwen when lasthandler is reinstalled and the oldhandler 
+period between when lasthandler is reinstalled and the oldhandler 
 installs SIG_DFL.  However, if the handlers are all reentrant this
 should work fine.  In the BSD behavior, this again is harmless because
 other OS mechanisms prevent reentry.

@@ -28,7 +28,7 @@ Options
 :p:`port`
     The port number to connect to on the remote host. If the
     filter is waiting for a connection, this is the port number on
-    wich it listens.
+    which it listens.
 
 
 See Also

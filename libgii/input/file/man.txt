@@ -30,7 +30,7 @@ Options
 
 :p:`cmd`
     If the file name starts with a ``|``, it is interpreted as a
-    command wich is run. The process stdout is used as input file
+    command which is run. The process stdout is used as input file
     for `input-file`.
 
 

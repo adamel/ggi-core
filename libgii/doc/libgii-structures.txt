@@ -62,7 +62,7 @@ Thus, by analyzing the contents of `any.type`, you can determine what
 the given event is, and select the appropriate member of the
 `gii_event` union to access to get at the event 
 
-The comon fields found in any event structure are:
+The common fields found in any event structure are:
 
 size
     Specifies the size of the given event (in bytes).
