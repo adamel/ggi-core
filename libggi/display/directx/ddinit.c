@@ -119,8 +119,6 @@ DDShutdown(directx_priv *priv)
 	priv->timer_id = 0;
 }
 
-void CALLBACK TimerProc(HWND, UINT, UINT, DWORD);
-
 int
 DDChangeMode(ggi_visual *vis, int frames,
 	     DWORD virtw, DWORD virth,
