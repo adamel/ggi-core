@@ -104,6 +104,9 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build null inputlib)
+INPUTSUBDIRS="$INPUTSUBDIRS null"
+AC_MSG_RESULT(yes)
 
 dnl ========================================================================
 dnl Write output
@@ -127,6 +130,7 @@ gg/Makefile
 input/Makefile
 input/stdin/Makefile
 input/pcjoy/Makefile
+input/null/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/Makefile

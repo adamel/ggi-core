@@ -602,7 +602,8 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 		/* Time is up or we have something ... */
 
 		rc=giiPollall(inp,mask);
-		if (rc&mask) return rc;
+		rc = mask & inp->queue->seen;
+		if (rc) return rc;
 
 		if (t)
 		{

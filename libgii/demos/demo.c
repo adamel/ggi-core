@@ -116,6 +116,32 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
+	/* First test the nulldevice ...
+	 */
+	if ((inp=giiOpen("input-null",NULL)) == NULL) {
+		fprintf(stderr,
+			"%s: unable to open null-source, exiting.\n",
+			argv[0]);
+		giiExit();
+		exit(1);
+	}
+	printf("Doing test of input-null.\n");
+	for(x=0;x<5;x++)
+	{
+		gii_event	event;
+		_giiEventBlank(&event);
+		event.any.type=evKeyPress;
+		event.any.size=sizeof(gii_key_event);
+		event.key.label=x;
+		event.key.code=x;
+		event.key.sym=x;
+		if ( x & 1 ) giiEventSend(inp,&event);
+		tval.tv_sec = 0;
+		tval.tv_usec = 100000*x;
+		test_gii_poll(inp,&tval);
+	}
+	giiClose(inp);
+
 	/* Open some input.
 	 */
 	if ((inp=giiOpen("input-stdin",NULL)) == NULL) {

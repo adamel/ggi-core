@@ -1944,6 +1944,10 @@ else
   echo "$ac_t""no" 1>&6
 fi
 
+echo $ac_n "checking if we should build null inputlib""... $ac_c" 1>&6
+echo "configure:1949: checking if we should build null inputlib" >&5
+INPUTSUBDIRS="$INPUTSUBDIRS null"
+echo "$ac_t""yes" 1>&6
 
 
 
@@ -2073,6 +2077,7 @@ gg/Makefile
 input/Makefile
 input/stdin/Makefile
 input/pcjoy/Makefile
+input/null/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/Makefile
@@ -2182,6 +2187,7 @@ gg/Makefile
 input/Makefile
 input/stdin/Makefile
 input/pcjoy/Makefile
+input/null/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/Makefile
