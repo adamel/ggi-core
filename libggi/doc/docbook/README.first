@@ -9,8 +9,6 @@ SGML-Tools on it... :-)
 
 It has the automatically generated manpages in the ../man directory.  
 Hope they aren't too bad... docbook2man conversion right now is a horrible hack.
-(The *.3GGI ones are really old, from Stefan Mars, but I want to keep them
-there right now just in case.)
 
 There are other stuff such as the HTML version that I've haven't committed. 
 If you want that, go get SGML-Tools 2.0 (www.sgmltools.org); it was just
