@@ -27,4 +27,4 @@
 
 #define GGI_DGA_TARGET
 #define DGA_ABORT_HOTKEY
-#include "../common/X-events.inc"
+#include "../X_common/events.inc"
