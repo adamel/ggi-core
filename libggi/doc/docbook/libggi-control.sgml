@@ -7,7 +7,7 @@ link with <option/-lggi/.
 </para>
 
 <para>
-LibGGI functions are prefixed with <literal/ggi/, and other
+LibGGI functions are prefixed with <literal/ggi/, and most other
 #defines are prefixed with <literal/GGI_/.
 </para>
 
@@ -27,19 +27,16 @@ LibGGI/LibGG package.
 LibGGI currently only guarantees inter-<link linkend="visual"/visual/
 threadsafety, meaning that you can have multiple threads opening and
 using one visual each, but you can't have several threads using the same
-visual, If you are drawing directly to a <xref linkend="directbuffer">, 
-however, the application can have as any number of threads banging on it. 
+visual.  If the application is drawing directly to a <link
+linkend="directbuffer"/DirectBuffer/, however, it can have any number
+of threads banging on it.  If an application needs to access one visual
+from different threads, then it must do the locking itself.  The library
+does not do this locking to avoid bloat for something most applications
+do not require.
 </para>
 
 <!-- I hope Marcus will forgive me for pasting and munging his posts to
 the ML :) -->
-
-<para>
-Other LibGGI functions may not be called at the same time as a
-<function/ggiSetMode/. If you need to do something like this, then the
-application must do the locking itself.  The library does not do this
-locking to avoid bloat for something most applications do not require.
-</para>
 
 </sect1>
 

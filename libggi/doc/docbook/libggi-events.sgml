@@ -203,9 +203,9 @@ To disable this behavior, use a command event with code
 <refentry id="ggiGetc">
 
 <refmeta>
-<refentrytitle>ggiGetc</refentrytitle>
-<manvolnum>3ggi</manvolnum>
-<refmiscinfo>GGI</refmiscinfo>
+<refentrytitle><function/ggiGetc/</refentrytitle>
+<manvolnum/3ggi/
+<refmiscinfo/GGI/
 </refmeta>
 
 <refnamediv>

@@ -665,8 +665,7 @@ ggi_graphtype <parameter/type/
 <function/ggiSetMode/ sets any mode (text or graphics).
 It also performs mode negotiation like <function/ggiCheckMode/, but if
 any non-<symbol/GGI_AUTO//<symbol/GT_AUTO/ parameters are changed from
-the original mode, the new mode will not be silently set, and the
-changed <structname/ggi_mode/ cannot be seen.
+the original mode, the new mode will not be silently set.
 </para>
 
 <para>
@@ -677,7 +676,7 @@ changed <structname/ggi_mode/ cannot be seen.
 rather than as a <structname/ggi_mode/ struct that the application has
 to fill out.  Otherwise, they are functionally equivalent to
 <function/ggiSetMode/ function, and the same mode-setting semantics
-apply.
+apply, except the changed <structname/ggi_mode/ cannot be seen.
 </para>
 
 <para>

@@ -51,7 +51,7 @@ specific number of <property/frames/ when setting a mode.
 This call takes <link linkend="dot"><emphasis/dot/</link> coordinates, not
 pixel coordinates as all other drawing primitives do.  There is no
 difference in graphics modes because by definition <property/dpp/ is
-1x1, in text modes the application can do smooth scrolling.
+1x1, but in text modes the application can do smooth scrolling.
 </para>
 <para>
 <function/ggiGetOrigin/ gets the current top-left corner of the displayed

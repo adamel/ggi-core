@@ -113,8 +113,8 @@ int *<parameter/right/, int *<parameter/bottom/
 
 <para>
 <function/ggiSetGCClipping/ sets the the current clipping rectangle to
-(left,top)-(right,bottom).  <parameter/right/ and <parameter/bottom/ are the
-bottom right corner of the rectangle + 1.
+(<parameter/left/,<parameter/top/)-(<parameter/right/-1,<parameter/bottom/-1),
+inclusive.
 </para>
 <para>Initially the clipping rectangle is the whole virtual screen.
 </para>
@@ -141,36 +141,53 @@ rectangle.
 <title>Primitives</title>
 
 <para>
-LibGGI has three basic types of primitives when it comes to filling
-rectangular areas (including the degenerate cases of horizontal and vertical
-lines and single pixels).
+LibGGI has three basic operations on rectangular areas: (including the
+degenerate cases of horizontal and vertical lines and single pixels):
+
+<variablelist>
+
+<varlistentry>
+<term/Draw/
+<listitem><para>
+Set all contained pixels to the current foreground color (maybe modified
+by the update operations as set in the current graphics context).
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term/Put/
+<listitem><para>
+Fill the area with pixelvalues from a buffer.
+</para></listitem>
+</varlistentry>
+
+<varlistentry>
+<term/Get/
+<listitem><para>
+Read pixels from the screen into a buffer.
+</para></listitem>
+</varlistentry>
+
+</variablelist>
 </para>
+
+
 <para>
-We have found three operations commonly performed on such areas:
-
-<itemizedlist>
-<listitem><para>Draw: This means you set all contained pixels to the current
-foreground color (maybe modified by the update operations as set in the
-current graphics context).</para>
-</listitem><listitem><para>Put: Fill the area with pixels of different value from a buffer.</para>
-</listitem><listitem><para>Get: Read pixels from the screen into such a buffer.</para>
-</listitem></itemizedlist>
-
-<!--<sect2>
-<title/Format of Get/Put buffers/-->
-</para>
-<para>Get/Put buffers are buffers used by the functions <function/ggiGet*/,
+Get/Put buffers are the buffers used by the functions <function/ggiGet*/,
 <function/ggiPut*/, <function/ggiPackColors/ and <function/ggiUnpackPixels/.
 </para>
+
 <para>
 The format of the individual pixels in get/put buffers are defined by
 <structname/ggi_pixelformat/ (see the ggi_pixelformat section above).
 </para>
+
 <para>
 Pixels are stored linearly, e.g. a rectangle with a width of three and a
 height of two will be stored with pixels (0,0) (1,0) (2,0) (0,1) (1,1),
 (2,1) in that order.
 </para>
+
 <para>
 Get/put buffers use chunky pixels, unpacked, even if their representation in
 the framebuffer is packed (i.e. pixel size not multiple of 8 bits) or

@@ -12,6 +12,8 @@
   ;; Use ID attributes as name for component HTML files?
   #t)
 
+(define %html-ext%
+  ".html")
 
 (define ($mycomment-seq$)
     (make element gi: "B"

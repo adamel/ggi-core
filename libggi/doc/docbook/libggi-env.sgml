@@ -84,12 +84,7 @@ Multiple inputs can be specified by enclosing each input-spec in parentheses
 and separating them with semicolons:
 
 <cmdsynopsis>
-<group rep=repeat choice=optmult>
-<arg>(<replaceable/i1/)</arg>
-<arg>:</arg>
-<arg>(<replaceable/i2/)</arg>
-<arg>:</arg>
-</group>
+<arg rep=repeat choice=req>(<replaceable/i1/):</arg>
 </cmdsynopsis>
 
 </para>
