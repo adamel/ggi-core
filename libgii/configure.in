@@ -11,6 +11,7 @@ LIBGIIMICRO=`echo $LIBGIIVERSION | cut -d. -f3`
 
 AM_INIT_AUTOMAKE(libgii,$LIBGIIVERSION,-)
 
+AM_MAINTAINER_MODE
 
 dnl ========================================================================
 dnl Set some defaults
