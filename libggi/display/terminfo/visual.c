@@ -167,7 +167,7 @@ static void construct_charmap(chtype charmap[256])
 	charmap[175] = '>'; /* >> */
 #ifdef ACS_PI
 	charmap[227] = ACS_PI;
-#endif ACS_PI
+#endif /* ACS_PI */
 	charmap[232] = ACS_LANTERN; /* iota */
 #ifdef ACS_LEQUAL
 	charmap[243] = ACS_LEQUAL;
