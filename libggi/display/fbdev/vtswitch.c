@@ -143,19 +143,18 @@ int vtswitch_open(ggi_visual *vis)
 	qry_fd = open("/dev/tty0", O_RDWR);
 
 	if (qry_fd < 0) {
-		perror("display-fbdev:/dev/tty0");
+		perror("display-fbdev: open /dev/tty0");
 		return -1;
 	}
 
 	if (ioctl(qry_fd, VT_OPENQRY, &our_vt) != 0) {
-		DPRINT("display-fbdev: VT_OPENQRY failed (no free "
-			"consoles).\n");
+		perror("display-fbdev: VT_OPENQRY failed");
 		close(qry_fd);
 		return -1;
 	}
 	
 	if (ioctl(qry_fd, VT_GETSTATE, &qry_stat) != 0) {
-		DPRINT("display-fbdev: VT_GETSTATE failed.\n");
+		perror("display-fbdev: VT_GETSTATE failed");
 		close(qry_fd);
 		return -1;
 	}
@@ -164,21 +163,20 @@ int vtswitch_open(ggi_visual *vis)
 
 	close(qry_fd);
 
-	DPRINT("display-fbdev: free VT=%d, current VT=%d\n", our_vt, last_vt);
+	DPRINT("display-fbdev: old VT=%d, new VT=%d\n", last_vt, our_vt);
 	
 
-	/* detach from current tty */
+	/* We jump through a few hoops here so when we open /dev/ttyN,
+	 * it becomes our controlling terminal and we are allowed to
+	 * call the VT_ACTIVATE ioctl on it.
+	 */
+	
+	if (setpgid(0, getppid()) < 0) {
+		perror("display-fbdev: setpgid failed");
+	}
 
-	if (1)
-	{
-		qry_fd = open("/dev/tty", O_WRONLY);
-
-		if (qry_fd >= 0) {
-			ioctl(qry_fd, TIOCNOTTY);
-			close(qry_fd);
-		}
-
-		DPRINT("display-fbdev: Detached from current tty.\n");
+	if (setsid() < 0) {
+		perror("display-fbdev: setsid failed");
 	}
 
 
@@ -187,8 +185,8 @@ int vtswitch_open(ggi_visual *vis)
 	sprintf(filename, "/dev/tty%d", our_vt);
 
 	vt_fd = open(filename, O_RDWR | O_NDELAY); if (vt_fd < 0) {
-		fprintf(stderr, "display-fbdev: couldn't open '%s'.\n",
-			filename);
+		fprintf(stderr, "display-fbdev: open %s: %s\n",
+			filename, strerror(errno));
 		return -1;
 	}
 
@@ -198,7 +196,7 @@ int vtswitch_open(ggi_visual *vis)
 	if ((ioctl(vt_fd, VT_ACTIVATE,   our_vt) < 0) ||
 	    (ioctl(vt_fd, VT_WAITACTIVE, our_vt) < 0)) {
 
-		fprintf(stderr, "display-fbdev: Activating VT failed.\n");
+		perror("display-fbdev: Activating VT failed");
 		close(vt_fd);
 		return -1;
 	}
@@ -225,7 +223,7 @@ int vtswitch_open(ggi_visual *vis)
 	SETSIG(SIGUSR2, acquire_vt_handler);
 
 	if (ioctl(vt_fd, VT_SETMODE, &qry_mode) < 0) {
-		fprintf(stderr, "display-fbdev: Setting VT mode failed.\n");
+		perror("display-fbdev: Setting VT mode failed");
 		close(vt_fd);
 		return -1;
 	}
