@@ -158,7 +158,7 @@ fi
 
 DISPLAY_TARGETS=""
 targ_on () {
-	if [ "`set | grep 'TARG_'$1'=' | cut -d= -f2`" = "on" ]; then
+	if [ "`set | grep ^TARG_$1= | cut -d= -f2`" = "on" ]; then
 		DISPLAY_TARGETS="$DISPLAY_TARGETS $1"
 		echo "TARG_$1=on" >>.config
 	fi
