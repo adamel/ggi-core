@@ -352,19 +352,28 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 	}
 
 	giifds = inp->cache->fdset;
-	allfds = fdcopyread = *readfds;
 
-	addfds_from_inp(inp, &allfds);
-	
+	if (readfds) {
+		fdcopyread = *readfds;
+	} else {
+		FD_ZERO(&fdcopyread);
+	}
+	if (writefds) {
+		fdcopywrite = *writefds;
+	}
+	if (exceptfds) {
+		fdcopyexcept = *exceptfds;
+	}
+
+	allfds = fdcopyread;
+ 	addfds_from_inp(inp, &allfds);
+	fdcopyall = allfds;
+
 	if (inp->cache->maxfd > n) {
 		maxallfd = inp->cache->maxfd;
 	} else {
 		maxallfd = n;
 	}
-
-	fdcopyall = allfds;
-	fdcopywrite = *writefds;
-	fdcopyexcept = *exceptfds;
 
 	if (! (inp->cache->flags & GII_FLAGS_HASPOLLED)) {
 		/* No polled drivers - good! So we just select() */
@@ -383,6 +392,10 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 				ptmptv = &tmptv;
 			} else {
 				ptmptv = NULL;
+			}
+			if (readfds) {
+				/* we set FDs here later from allfds */
+				FD_ZERO(readfds);
 			}
 			selectret = select(maxallfd, &allfds, writefds,
 					   exceptfds, ptmptv);
@@ -455,8 +468,12 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			   fdsets are most probably corrupted now, so we have
 			   to restore the copies */
 			allfds = fdcopyall;
-			*writefds = fdcopywrite;
-			*exceptfds = fdcopyexcept;
+			if (writefds) {
+				*writefds = fdcopywrite;
+			}
+			if (exceptfds) {
+				*exceptfds = fdcopyexcept;
+			}
 		}
 	}
 
@@ -475,7 +492,10 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			tv.tv_usec = GII_POLLINTERVAL;
 			real_timeout = 0;
 		}
-
+		if (readfds) {
+			/* we set FDs here later from allfds */
+			FD_ZERO(readfds);
+		}
 		selectret = select(maxallfd, &allfds, writefds,
 				   exceptfds, &tv);
 		
@@ -542,8 +562,12 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 		   fdsets are most probably corrupted now, so we have
 		   to restore the copies */
 		allfds = fdcopyall;
-		*writefds = fdcopywrite;
-		*exceptfds = fdcopyexcept;
+		if (writefds) {
+			*writefds = fdcopywrite;
+		}
+		if (exceptfds) {
+			*exceptfds = fdcopyexcept;
+		}
 	}
 
 	/* Never reached, but makes compilers happy */
