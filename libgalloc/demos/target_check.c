@@ -220,7 +220,7 @@ static int do_demo(ggi_visual_t vis)
 #define TRY(s)	printf("trying \"" s "\"...");		\
 		fflush(stdout);				\
 		strncpy(pr, s, (strlen(s) + 1));	\
-		sweat2theoldies(vis, pr);		\
+		rc = sweat2theoldies(vis, pr);		\
 		printf("got %s (rc = %i)\n", pr, rc);	\
 		fflush(stdout);				\
 		sleep(1);
@@ -230,17 +230,17 @@ static int do_demo(ggi_visual_t vis)
 		ggiGAReleaseList(vis, &reslist);	\
 		ggiGAEmptyList(&reslist);
 
-	rc = TRY("M");
+	TRY("M");
 	RELEASE;
-	rc = TRY("Mm");
+	TRY("Mm");
 	RELEASE;
-	rc = TRY("MmS");
+	TRY("MmS");
 	RELEASE;
-	rc = TRY("MmSs");
+	TRY("MmSs");
 	RELEASE;
-	rc = TRY("MmT^");
+	TRY("MmT^");
 	RELEASE;
-	rc = TRY("MmT^T");
+	TRY("MmT^T");
 	RELEASE;
 
 	for (;;) {
