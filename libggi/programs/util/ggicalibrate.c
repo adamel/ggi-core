@@ -1,8 +1,14 @@
-/*
- * h3600 GGI calibration Application
- * Author: Tobias Hunger
- * based on xcalibrate from Charles Flynn
- */
+/* $Id$
+******************************************************************************
+
+   h3600 GGI calibration Application
+   based on xcalibrate from Charles Flynn
+
+   Written in 2001 by Tobias Hunger
+
+******************************************************************************
+*/
+
 
 #include <ggi/ggi.h>
 
