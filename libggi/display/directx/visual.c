@@ -188,6 +188,7 @@ err0:
 
 
 
+EXPORTFUNC
 int GGIdl_directx(int func, void **funcptr);
 
 int GGIdl_directx(int func, void **funcptr)

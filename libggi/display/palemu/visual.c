@@ -202,6 +202,7 @@ static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 
+EXPORTFUNC
 int GGIdl_palemu(int func, void **funcptr);
 
 int GGIdl_palemu(int func, void **funcptr)

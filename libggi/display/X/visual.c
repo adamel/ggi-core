@@ -546,6 +546,7 @@ static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	return 0;
 }
 
+EXPORTFUNC
 int GGIdl_X(int func, void **funcptr);
 
 int GGIdl_X(int func, void **funcptr)

@@ -272,6 +272,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }	/* GGIclose */
 
 
+EXPORTFUNC
 int GGIdl_ipc(int func, void **funcptr);
 
 int GGIdl_ipc(int func, void **funcptr)

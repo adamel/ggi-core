@@ -38,9 +38,9 @@
 
 
 /* Exported variables */
-EXPORTVAR uint32      _ggiDebugState   = 0;
-EXPORTVAR int         _ggiDebugSync    = 0;
-EXPORTVAR void       *_ggi_global_lock = NULL;
+uint32                _ggiDebugState   = 0;
+int                   _ggiDebugSync    = 0;
+void                 *_ggi_global_lock = NULL;
 
 /* Global variables */
 void                 *_ggiConfigHandle = NULL;

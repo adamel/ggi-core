@@ -392,6 +392,7 @@ skip:
 	return 0;
 }
 
+EXPORTFUNC
 int GGIdl_helper_x_shm(int func, void **funcptr);
 
 int GGIdl_helper_x_shm(int func, void **funcptr)

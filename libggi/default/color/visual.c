@@ -180,6 +180,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 
+EXPORTFUNC
 int GGIdl_color(int func, void **funcptr);
 
 int GGIdl_color(int func, void **funcptr)

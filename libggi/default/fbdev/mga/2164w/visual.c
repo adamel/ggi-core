@@ -269,6 +269,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 
+EXPORTFUNC
 int GGIdl_m2164w(int func, void **funcptr);
 
 int GGIdl_m2164w(int func, void **funcptr)

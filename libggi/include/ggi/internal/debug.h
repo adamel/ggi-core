@@ -32,18 +32,14 @@
 #include <stdio.h>
 #include <ggi/types.h>
 #include <ggi/gg.h>
+#include <ggi/ggi-defs.h>
 
 
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBGGI
-extern uint32     _ggiDebugState;
-extern int        _ggiDebugSync;
-#else
-IMPORTVAR uint32  _ggiDebugState;
-IMPORTVAR int     _ggiDebugSync;
-#endif
+GGIAPIVAR uint32     _ggiDebugState;
+GGIAPIVAR int        _ggiDebugSync;
 
 __END_DECLS
 

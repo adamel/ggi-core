@@ -30,12 +30,13 @@
 
 #include <ggi/ggi.h>
 
+
 __BEGIN_DECLS
 
 /* Wait for filedescriptors and LibGGI events the the same time */
-int ggiEventSelect(ggi_visual_t vis, ggi_event_mask *mask, int n,
-		   fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
-		   struct timeval *timeout);
+GGIAPIFUNC int ggiEventSelect(ggi_visual_t vis, ggi_event_mask *mask, int n,
+			      fd_set *readfds, fd_set *writefds,
+			      fd_set *exceptfds, struct timeval *timeout);
 
 __END_DECLS
 

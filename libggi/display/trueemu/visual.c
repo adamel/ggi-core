@@ -238,6 +238,7 @@ static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 
+EXPORTFUNC
 int GGIdl_trueemu(int func, void **funcptr);
 
 int GGIdl_trueemu(int func, void **funcptr)

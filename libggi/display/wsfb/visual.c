@@ -211,6 +211,9 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 
+EXPORTFUNC
+int GGIdl_wsfb(int func, void **funcptr);
+
 int GGIdl_wsfb(int func, void **funcptr)
 {
 	GGIDPRINT("GGIdl_wsfb\n");
