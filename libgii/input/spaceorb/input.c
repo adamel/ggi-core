@@ -31,6 +31,8 @@
 */
 
 #include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
 #include <unistd.h>
 #include <termios.h>
 
@@ -165,8 +167,6 @@ static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 
 static int orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-
 	char name[MAX_GREETING];
 
 	int i;
@@ -304,8 +304,6 @@ static int orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
 
 static int M_spaceorb(gii_input *inp, unsigned char *buf, int len)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-
 	/* what kind of packet do we have ? */
 
 	switch (buf[0])
