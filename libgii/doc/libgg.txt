@@ -1,0 +1,26 @@
+====================
+LibGG Documentation
+====================
+
+
+.. include:: libgg-functions.txt
+
+
+LibGG Library
+=============
+
+Basic features for GGI libraries
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 7 libgg
+
+Description
+-----------
+
+
+LibGG provides an unified interface to various system features used in
+all GGI libraries, and which are usualy system-dependent.  Exemple are
+time, mutex, dynamic module handling...
+
+It is mainly used for other GGI libraires internals, but some featrues
+might be useful to the application writer.
