@@ -47,7 +47,9 @@ void _GGI_fbdev_restore_panning(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
+#ifdef VESAFB_IS_NO_LONGER_BROKEN
 	ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->orig_var); 
+#endif
 }
 
 
@@ -61,8 +63,7 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 	int max_x = LIBGGI_VIRTX(vis) - LIBGGI_X(vis);
 	int max_y = LIBGGI_VIRTY(vis) - LIBGGI_Y(vis);
 
-	int err;
-
+	int err=0;
 
 	if ((x < 0) || (y < 0) || (x > max_x) || (y > max_y)) {
 		DPRINT("display-fbdev: panning out of range:"
@@ -73,7 +74,9 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 	ff->var.xoffset = x;
 	ff->var.yoffset = y + vis->d_frame_num * LIBGGI_VIRTY(vis);
 
+#ifdef VESAFB_IS_NO_LONGER_BROKEN
 	err = ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->var); 
+#endif
 	
 	if (err) {
 		DPRINT("display-fbdev: PAN_DISPLAY failed.\n");
@@ -93,7 +96,6 @@ int GGI_fbdev_setdisplayframe(ggi_visual *vis, int num)
         if (db == NULL) {
                 return -1;
         }
-
         vis->d_frame_num = num;
 
 	return GGI_fbdev_setorigin(vis, vis->origin_x, vis->origin_y);
