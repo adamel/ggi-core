@@ -596,9 +596,9 @@ uint32 _giiRegisterDevice(gii_input *inp,
 		ret->val=val;
 		/* The first dev always has the highest origin */
 		if(inp->devinfo==NULL)
-			ret->origin=input->origin;
+			ret->origin=inp->origin;
 		else
-			ret->origin=devinfo->origin+1;
+			ret->origin=inp->devinfo->origin+1;
 		ret->next=inp->devinfo;
 		inp->devinfo=ret;
 		return ret->origin;
@@ -611,7 +611,7 @@ uint32 _giiRegisterDevice(gii_input *inp,
  */
 int _giiUnregisterDevice(gii_input *inp, uint32 origin) {
 
-	gii_deviceinfo * t,curr;
+	gii_deviceinfo *t, *curr;
 	
 	if(inp->devinfo==NULL) return -1;
 	
