@@ -26,14 +26,15 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 
 enum outtype { STDOUT,FIL,PIPE };
 
