@@ -8,7 +8,7 @@
 	and snail-mail address (S). 
 	Thanks,
 
-			Jason McMullan (jmcc@cs.cmu.edu)
+			Jason McMullan (jmcc@ggi-project.org)
 ----------
 N: Beck, Andreas
 E: becka@sunserver1.rz.uni-duesseldorf.de
@@ -41,7 +41,7 @@ D: SGI IRIX port
 D: bugfixes
 
 N: McMullan, Jason
-E: jmcc@cs.cmu.edu
+E: jmcc@ggi-project.org
 W: http://www.ul.cs.cmu.edu/~jmcc
 D: GGI kernel support
 D: new libggi-dynamic implementation
@@ -56,7 +56,6 @@ D: Founder
 
 N: Sundberg, Marcus
 E: marcus@ggi-project.org
-W: http://www.e.kth.se/~e94_msu/
-D: improvements and fixes to configure script, X and SVGAlib target
+W: http://www.stacken.kth.se/~mackan/
 D: Digital Unix port
-D: misc fixes
+D: Lots of stuff...

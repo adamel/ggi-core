@@ -62,6 +62,6 @@ attempts to close the visual provided as argument to it.
 It will return 0 upon success, and a nonzero value if
 an error occured.
 .SH AUTHOR
-LibGGI was originally created by Jason McMullan \- jmcc@cs.cmu.edu
+LibGGI was originally created by Jason McMullan \- jmcc@ggi-project.org
 .PP
 This man page was created by Stefan Mars \- mars@lysator.liu.se

@@ -1,6 +1,6 @@
 libggi port to SGI IRIX(tm) - update - november 24, 1997 :
 
-by Emmanuel Marty <core@mirus.fr>
+by Emmanuel Marty <core@ggi-project.org>
 
 
 I have successfully compiled libggi X, memory and multi targets on a

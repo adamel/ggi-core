@@ -49,7 +49,7 @@ Configuration file for LibGGI. It's read by
 .B ggiInit
 
 .SH AUTHOR
-LibGGI was originally created by Jason McMullan \- jmcc@cs.cmu.edu
+LibGGI was originally created by Jason McMullan \- jmcc@ggi-project.org
 .PP
 This man page was created by Stefan Mars \- mars@lysator.liu.se
 .SH "SEE ALSO"
