@@ -5,4 +5,4 @@ libgii_la_LIBADD = ${top_builddir}/gg/libgg.la
 lib_LTLIBRARIES = libgii.la
 
 libgii_la_SOURCES = dl.c gii.c init.c unix.c
-libgii_la_LDFLAGS = ${extra_libraries} -version-info 0:1
+libgii_la_LDFLAGS = ${extra_libraries} -version-info 0:5

@@ -1,5 +1,8 @@
 1999-03-30 Marcus Sundberg [marcus@ggi-project.org]
 
+	* configure.in, gg/Makefile.am, gii/Makefile.am:
+	Upped version numbers to 0.5.
+
 	* ltconfig:
 	Fixed Solaris bug and added some sane default values.
 
