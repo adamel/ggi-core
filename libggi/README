@@ -51,6 +51,7 @@ details.
 Requirements
 ============
 
+* LibGG 0.7 or later (included in LibGII).
 * LibGII 0.6 or later.
 * Most likely GNU Make.
 * Fbcon Linux kernel if using display-fbdev target.
