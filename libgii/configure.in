@@ -700,7 +700,6 @@ include/ggi/internal/Makefile
 doc/Makefile
 doc/docbook/Makefile
 doc/man/Makefile
-packaging/Makefile
 m4/Makefile
 libgii.conf
 )

@@ -1,7 +1,7 @@
 AUTOMAKE_OPTIONS = 1.4
 AUTOMAKE_OPTIONS = foreign
 
-SUBDIRS = include gg gii input filter demos doc packaging m4
+SUBDIRS = include gg gii input filter demos doc m4
 
 giiconfdatadir = @gii_confdir@
 giiconfdata_DATA = libgii.conf
