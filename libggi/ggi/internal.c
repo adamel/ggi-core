@@ -289,7 +289,7 @@ int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 	int i, closest=0;
 	int r = col->r, g = col->g, b = col->b;
 
-	uint32 closest_dist = (1 << 31);
+	uint32 closest_dist = (1U << 31U);
 
 	for (i=0; i < pal_len; i++) {
 #undef ABS
