@@ -54,7 +54,7 @@ static int _ggDoLoad(const char *file, gg_dlconfig **list, int incl)
 
 	inf = fopen(file,"r");
 	if (inf == NULL)
-		return GGI_NOFILE;
+		return GGI_ENOFILE;
 
 	dlconf = *list;
 
@@ -96,7 +96,7 @@ static int _ggDoLoad(const char *file, gg_dlconfig **list, int incl)
 		while (!isspace((int)*cp)) *(bp++) = *(cp++);
 		*(bp) = 0;
 		if ((name = strdup(buff)) == NULL) {
-			return GGI_NOMEM;
+			return GGI_ENOMEM;
 		}
 		while (isspace((int)*cp)) cp++;
 		if (*cp == 0 || *cp == '#') {
@@ -112,21 +112,21 @@ static int _ggDoLoad(const char *file, gg_dlconfig **list, int incl)
 			if ((fname = (char *) malloc(strlen(buff)
 						     +strlen(root)+2))
 			    == NULL) {
-				return GGI_NOMEM;
+				return GGI_ENOMEM;
 			}
 			strcpy(fname,root);
 			strcat(fname,STRING_DIRDELIM);
 			strcat(fname,buff);
 		} else {
 			if ((fname = strdup(buff)) == NULL) {
-				return GGI_NOMEM;
+				return GGI_ENOMEM;
 			}
 		}
 		/* Add the config entry....
 		 */	
 		if ((dltmp = (gg_dlconfig *)malloc(sizeof(gg_dlconfig)))
 		    == NULL) {
-			return GGI_NOMEM;
+			return GGI_ENOMEM;
 		}
 		dltmp->name = name;
 		dltmp->filename = fname;
@@ -146,7 +146,7 @@ static int _ggDoLoad(const char *file, gg_dlconfig **list, int incl)
 			if ((vtmp = (gg_string_list *)malloc(sizeof(gg_string_list)))
 			    == NULL 
 			    || (vtmp->str = strdup(buff)) == NULL) {
-				return GGI_NOMEM;
+				return GGI_ENOMEM;
 			}
 			vtmp->next = dltmp->version;
 			dltmp->version = vtmp;

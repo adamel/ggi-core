@@ -45,7 +45,7 @@ void  *ggLockCreate(void)
 
 int ggLockDestroy(void *lock) {
 	if (pthread_mutex_destroy((pthread_mutex_t*)lock) != 0) {
-		return GGI_LOCKBUSY;
+		return GGI_ELOCKBUSY;
 	}
 	free(lock);
 	return 0;
@@ -53,14 +53,14 @@ int ggLockDestroy(void *lock) {
 	
 int ggLock(void *lock) {
 	if (pthread_mutex_lock((pthread_mutex_t*)lock) != 0) {
-		return GGI_UNKNOWN;
+		return GGI_EUNKNOWN;
 	}
 	return 0;
 }
 
 int ggUnlock(void *lock) {
 	if (pthread_mutex_unlock((pthread_mutex_t*)lock) != 0) {
-		return GGI_UNKNOWN;
+		return GGI_EUNKNOWN;
 	}
 	return 0;
 }
@@ -70,7 +70,7 @@ int ggTryLock(void *mutex) {
 	switch (pthread_mutex_trylock((pthread_mutex_t*)lock)) {
 	case 0:	return 0;
 
-	case EBUSY: return GGI_LOCKBUSY;
+	case EBUSY: return GGI_ELOCKBUSY;
 	}
-	return GGI_UNKNOWN;
+	return GGI_EUNKNOWN;
 }

@@ -41,7 +41,7 @@ int ggLockDestroy(void *lock) {
 	int *lck = (int *)lock;
 
 	if (*lck != 0) {
-		return GGI_LOCKBUSY;
+		return GGI_ELOCKBUSY;
 	}
 	free(lck);
 	return 0;
@@ -69,7 +69,7 @@ int ggTryLock(void *lock) {
 
 	if (++(*lck) != 1) {
 		--(*lck);
-		return GGI_LOCKBUSY;
+		return GGI_ELOCKBUSY;
 	}
 	return 0;
 }

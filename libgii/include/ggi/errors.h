@@ -20,7 +20,11 @@
  
 #define GGI_OK		  0	/* All is well */
 
-#define GGI_NOMEM	-20	/* Out of memory */
-#define GGI_NOFILE	-21	/* File does not exist */
+#define GGI_ENOMEM	-20	/* Out of memory */
+#define GGI_ENOFILE	-21	/* File does not exist */
+
+#define GGI_ELOCKBUSY	-30	/* Lock is in use */
+
+#define GGI_EUNKNOWN	-99	/* Unknown error */
 
 #endif /* _GGI_ERRORS_H */
