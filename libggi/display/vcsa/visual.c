@@ -32,7 +32,11 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#ifdef HAVE_SYS_VT_H
+#include <sys/vt.h>
+#else
 #include <linux/vt.h>
+#endif
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/vcsa.h>
