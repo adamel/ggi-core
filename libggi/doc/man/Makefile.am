@@ -9,7 +9,7 @@ man_MANS = ggiAddFlags.3ggi ggiCheckGraphMode.3ggi ggiCheckMode.3ggi \
 	ggiGetGamma.3ggi ggiGetGammaMap.3ggi ggiGetHLine.3ggi ggiGetMode.3ggi \
 	ggiGetOrigin.3ggi ggiGetPalette.3ggi ggiGetPixel.3ggi \
 	ggiGetPixelFormat.3ggi \
-	ggiGetReadFrame.3ggi ggiGetSelectFdset.3ggi ggiGetVLine.3ggi \
+	ggiGetReadFrame.3ggi ggiGetVLine.3ggi \
 	ggiGetWriteFrame.3ggi ggiInit.3ggi ggiMapColor.3ggi ggiOpen.3ggi \
 	ggiPackColors.3ggi ggiPanic.3ggi ggiParseMode.3ggi ggiPrintMode.3ggi \
 	ggiPutBox.3ggi ggiPutHLine.3ggi ggiPutPixel.3ggi ggiPutVLine.3ggi \
