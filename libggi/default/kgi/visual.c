@@ -38,6 +38,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct genkgi_priv *priv;
 	unsigned long gc_offset = 0;
+	char gc[13];
+	char kgicommand[21];
+	
+	sprintf(gc, "/proc/gfx%d/gc", FBDEV_PRIV(vis)->fbnum);
+	sprintf(kgicommand, "/proc/gfx%d/kgicommand", FBDEV_PRIV(vis)->fbnum);
 
 	priv = malloc(sizeof(struct genkgi_priv));
 	if (priv == NULL) {
@@ -54,7 +59,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	GENKGI_PRIV(vis) = priv;
 
-	priv->fd_gc = open("/proc/kgi/gc", O_RDWR);
+	priv->fd_gc = open(gc, O_RDWR);
 	if (priv->fd_gc < 0) {
 		priv->fd_gc = LIBGGI_FD(vis);
 		priv->close_gc = 0;
@@ -71,7 +76,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 	GGIDPRINT_MISC("gengki: Mapped GC at %p\n", priv->mapped_gc);
 	
-	priv->fd_kgicommand = open("/proc/kgi/kgicommand", O_RDWR);
+	priv->fd_kgicommand = open(kgicommand, O_RDWR);
 	if (priv->fd_kgicommand >= 0 &&
 	    (priv->mapped_kgicommand = mmap(NULL, priv->kgicommand_buffersize,
 					   PROT_READ | PROT_WRITE, MAP_SHARED,

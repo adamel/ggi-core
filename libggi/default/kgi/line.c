@@ -68,8 +68,6 @@ int GGI_genkgi_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 		if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
 		  GGI_genkgi_flush(vis, 0, 0, 0, 0, 0);
 		
-		fprintf(stderr, "ppbuf line() succeeded!\n");
-		
 		return GGI_OK;
 #endif
 		
