@@ -534,8 +534,6 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 		  the non-constrained attributes with the most tolerant values.
 		  -> min_start : 0 max_end : size, align: 0 (means any, 1 too actually...).
 		  
-		  The stride can is set to the min stride at first.
-		  
 		 */
 		
 		if(! RM_CHECK_FLAGS(req,i,RANGE_STRIDE_ALIGN))
@@ -546,11 +544,19 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 			RM_CSTR_START_MIN(req,i)=0;
 		if(! RM_CHECK_FLAGS(req,i,RANGE_START_MAX)) 
 			RM_CSTR_START_MAX(req,i)=(max-1)-((max-1)%RM_CSTR_START_ALIGN(req,i));
+
+		/*
+		  
+		  If the stride is negotiatable, it is set to it's minimum
+		  
+		*/
 		
-		RM_STRIDE(req,i)=RM_WIDTH(req,i);
-		if(RM_WIDTH(req,i)%RM_CSTR_STRIDE_ALIGN(req,i))
-			RM_STRIDE(req,i)+=RM_CSTR_STRIDE_ALIGN(req,i)-
-				(RM_WIDTH(req,i)%RM_CSTR_STRIDE_ALIGN(req,i));
+		if(! RM_CHECK_FLAGS(req,i,RANGE_STRIDE_FIXED)) {
+			RM_STRIDE(req,i)=RM_WIDTH(req,i);
+			if(RM_WIDTH(req,i)%RM_CSTR_STRIDE_ALIGN(req,i))
+				RM_STRIDE(req,i)+=RM_CSTR_STRIDE_ALIGN(req,i)-
+					(RM_WIDTH(req,i)%RM_CSTR_STRIDE_ALIGN(req,i));
+		}
 		
 		/*
 		

@@ -74,6 +74,7 @@ typedef enum {
 	RANGE_START_ALIGN     = 0x00000400,
 
 	RANGE_STRIDE_ALIGN    = 0x00001000,
+	RANGE_STRIDE_FIXED    = 0x00002000, /* the stride can't be changed */
 
 	/* range manager response */
 

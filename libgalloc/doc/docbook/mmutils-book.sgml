@@ -179,17 +179,19 @@ typedef enum {
 	   /* misc */
 
 	RANGE_RELOCATABLE     = 0x00000001, /* set if the range can be
-					   moved around*/
+					   moved around */
 
 	   /* constraint */
 
 	RANGE_CONSTRAINT_MASK = 0x0000ff00,
+
 
 	RANGE_START_MIN       = 0x00000100,
 	RANGE_START_MAX       = 0x00000200,
 	RANGE_START_ALIGN     = 0x00000400,
 
 	RANGE_STRIDE_ALIGN    = 0x00001000,
+	RANGE_STRIDE_FIXED    = 0x00002000,  /* the stride can't be changed */
 
 	/* range manager response */
 
@@ -206,14 +208,15 @@ typedef enum {
 The user may set any of the bit covered by
 <symbol/RANGE_REQUEST_MASK/. The other ones will be cleared anyway.
 The constraint bits must be set for the manager to take them into
-account.
+account. <symbol/RANGE_STRIDE_FIXED/ tells the range manager to use
+the value set in <symbol/stride/ as the fixed stride for this range.
 </para></listitem>
 </varlistentry>
 
 <varlistentry><term><symbol/start,stride/</term>
 <listitem>
-<para>Setting these values has no effect. It is the range manager
-very purpose to do this.
+<para>Setting these values has no effect, unless the stride is
+fixed. It is normaly the range manager very purpose to do this.
 </para>
 </listitem>
 </varlistentry>
