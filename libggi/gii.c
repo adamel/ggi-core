@@ -361,7 +361,7 @@ struct gii_input *    giiOpen(const char *input,...)
 	/* Leave space for up to 256 subsystems ... */
 	/* I don't think we will wrap around - will we ? */
 	giiorigincount+=0x100;	/* Start at next boundary */
-	giiorigincount&=0x0ff;
+	giiorigincount&=~0x0ff;
 
 	if (NULL==(ret=_giiInputAlloc())) return ret;
 
