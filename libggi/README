@@ -18,7 +18,7 @@ functions.
 Targets
 =======
 
-Targets are devices which LibGGI can render to.  See targets.txt for more
+Targets are devices which LibGGI can render to.  See doc/targets.txt for more
 details.
 
 	+ fbdev: fbcon framebuffer devices, and kgicon
@@ -48,61 +48,49 @@ details.
 	+ suidkgi: use KGI drivers in userspace, setuid root
 
 
-Wrappers
-========
-
-SVGAlib (most applications work)
-
-
-
-The code is still alpha, so things may break overnight or change
-unexpectedly, but the main targets (X, svgalib, fbdev) are quite stable.
-
-
 Requirements
 ============
 
-* Most likely GNU Make to build LibGGI.
-* linuxthreads-0.5 or higher (or glibc-2.0.2) if compiling with multi-thread support
-* ld.so 1.7.14 or higher
+* Most likely GNU Make.
+* dlopen() function in -lc or -ldl
 * GGI Linux kernel if using display-fbdev target.
-* X Window System if using display-X target.
+* X Window System if using display-X/Xlib target.
 * XFree86 if using display-DGA target.
-* and other libraries for other targets such as aalib.
+* and other libraries for other targets such as aalib and SVGAlib.
 
 
 How to install and use
 ======================
 
-The build process is based on the GNU auto* tools and libtool.
+See the files INSTALL and INSTALL.autoconf for installation instructions.
 
-You need to build LibGII first before building LibGGI, since LibGGI depends
-on LibGII:
-
-$ cd degas/lib/libgii
-$ ./configure		# any other options
-$ make
-$ make install		# may require root
-
-Now change to the libggi directory, do:
-
-$ cd ../libggi
-$ ./configure		# any other options
-$ make
-$ make install		# may require root
-
-Demos are found in the demos/ subdirrectory.  They are built automatically.
-
-The most importent of them is demo.c which we use ourselves for
-checking new features. demo.c is heavily commented to allow
-people to learn LibGGI by example. There is also speed.c which is
-a speed and consistency test application, which can be used if you changed
-something in LibGGI to see if you have broken anything.
+Demos are found in the programs/demos sub directory.  They are built
+automatically.
 
 LibGGI will automatically default to the most suitable display target (the
 method through which LibGGI displays on). However, this can be overridden
 using the GGI_DISPLAY environment variable, set to the name of the display
-target, plus any additional arguments.  Please see env.txt for more details on
-environment variables.
+target, plus any additional arguments.  Please see doc/env.txt for more
+details on environment variables.
 
 
+The GGI mailing list
+====================
+
+To subscribe to the GGI mailing list, send a message with the word
+"subscribe" in the Subject: field to ggi-develop-request@eskimo.com
+To unsubscribe from the GGI mailing list, send a message with the word
+"unsubscribe" in the Subject: field to ggi-develop-request@eskimo.com
+
+This is a high volume mailing list with well over 1000 messages a month!
+So be prepared.
+
+
+GGI resources
+=============
+
+Web site: http://www.ggi-project.org/
+FTP site: ftp://ftp.ggi-project.org/pub/ggi
+
+XGGI home: http://www.stacken.kth.se/~mackan/ggi/xggi/
+(XGGI is an X server which runs on LibGGI)
