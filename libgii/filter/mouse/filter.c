@@ -35,6 +35,7 @@ enum maptype {
 	MAP_KEY_TO_BUTTON,
 	MAP_KEY_TO_REL,
 	MAP_KEY_TO_ABS,
+	MAP_ACCELERATE
 };
 
 typedef struct mapping_entry {
@@ -47,6 +48,11 @@ typedef struct mapping_entry {
 	uint32	modifier_value;	/* must match value */
 	uint32	to;		/* key/axis */
 	sint32	speed;		/* ticks to go */
+	union {
+		struct accel {
+			int treshold,linear,quadratic;
+		} accel[4];
+	} priv;
 } mapping_entry;
 
 static mapping_entry test[]= {
@@ -59,7 +65,7 @@ static mapping_entry test[]= {
 		(1<<GII_KM_ALT),
 
 		GII_PBUTTON_LEFT,
-		0
+		0,
 	},
 	{
 		NULL,
@@ -70,7 +76,7 @@ static mapping_entry test[]= {
 		(1<<GII_KM_ALT),
 
 		0,
-		-1
+		-1,
 	},
 	{
 		NULL,
@@ -81,7 +87,7 @@ static mapping_entry test[]= {
 		(1<<GII_KM_ALT),
 
 		0,
-		1
+		1,
 	},
 	{
 		NULL,
@@ -92,7 +98,7 @@ static mapping_entry test[]= {
 		(1<<GII_KM_ALT),
 
 		1,
-		-1
+		-1,
 	},
 	{
 		NULL,
@@ -103,7 +109,22 @@ static mapping_entry test[]= {
 		(1<<GII_KM_ALT),
 
 		1,
-		1
+		1,
+	},
+	{
+		NULL,
+		MAP_ACCELERATE,
+		
+		0,
+		0,0,
+		0,0,
+		{
+			{	{ 0, 400,   0 },
+				{ 0, 400,   0 },
+				{ 0, 400,   0 },
+				{ 0, 400,   0 }
+			}
+		}
 	}
 };
 
@@ -126,7 +147,7 @@ fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 }
 
 static void
-fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
+fmouse_send_pmoveall(gii_input *inp, uint8 type, sint32 x, sint32 y, sint32 z, sint32 w)
 {
 	gii_event ev;
 
@@ -135,20 +156,57 @@ fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
 	ev.pmove.size = sizeof(gii_pmove_event);
 	ev.pmove.origin = inp->origin;
 	ev.pmove.target = GII_EV_TARGET_ALL;
-	ev.pmove.x = ev.pmove.y = ev.pmove.z = ev.pmove.wheel =0;
+	ev.pmove.x = x;
+	ev.pmove.y = y;
+	ev.pmove.z = z;
+	ev.pmove.wheel = w;
+	_giiEvQueueAdd(inp, &ev);
+}
+
+static void
+fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
+{
+	int x,y,z,w;
+	x=y=z=w=0;
 	switch(nr)
 	{ case 0:
 	  default:
-		ev.pmove.x = speed;break;
+		x = speed;break;
 	  case 1:
-		ev.pmove.y = speed;break;
+		y = speed;break;
 	  case 2:
-		ev.pmove.z = speed;break;
+		z = speed;break;
 	  case 3:
-		ev.pmove.wheel = speed;break;
+		w = speed;break;
 	}
+	fmouse_send_pmoveall(inp, type, x, y, z, w);
+}
 
-	_giiEvQueueAdd(inp, &ev);
+#define abs(x) (x<0 ? -x : x)
+
+int doaccel(gii_input *inp,gii_event *event,struct accel *acc)
+{
+	static int inaccel=0;
+	int x,w,erg[4];
+	
+	if (inaccel) return 0;
+	inaccel=1;
+
+	for (x=0;x<4;x++) {
+		w=0;
+		switch(x) {
+			case 0:w=event->pmove.x;break;
+			case 1:w=event->pmove.y;break;
+			case 2:w=event->pmove.z;break;
+			case 3:w=event->pmove.wheel;break;
+		}
+		erg[x]=abs(w)<acc[x].treshold ? 0 : 
+		       (double)w*acc[x].linear/100.0 +
+		       (double)w*abs(w)*acc[x].quadratic/10000.0;
+	}
+	fmouse_send_pmoveall(inp, evPtrRelative, erg[0], erg[1], erg[2], erg[3]);
+	inaccel=0;
+	return 1;
 }
 
 static int
@@ -197,6 +255,15 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 				GIIDPRINT_MISC("Have Key-to-Abs Press.\n");
 			}
 			break;
+		case MAP_ACCELERATE:
+			{
+				if ((event->any.type==evPtrRelative)) {
+	
+					ret=doaccel(inp, event, entry->priv.accel);
+					GIIDPRINT_MISC("Have accelerate.\n");
+				}
+			}
+			break;
 		default:
 			GIIDPRINT_MISC("filter-mouse: illegal mapping.\n");
 			break;
@@ -230,6 +297,7 @@ int GIIdlinit(gii_filter *filt, const char *args, void *argptr)
 	test[1].next = &test[2];
 	test[2].next = &test[3];
 	test[3].next = &test[4];
+	test[4].next = &test[5];
 	priv->entry = &test[0];	/* TEST */
 	
 	filt->priv    = priv;
