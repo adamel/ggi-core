@@ -112,7 +112,7 @@ static void _gg_task_thread_signal(void *unused)
 /* There is one thread that does sleeping.  This is the code it runs.	*/
 static unsigned __stdcall _gg_task_thread_sleeper(void *context)
 {
-	int defer;
+	int defer = 0;
 
 	/* When first started we don't want an instant tick. */
 	ggUSlumber(_gg_task_thread.rate);
