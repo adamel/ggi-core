@@ -61,8 +61,7 @@ int check_sprite(ggi_visual_t vis,
 		 * allocate, so we fail here.
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state = GA_STATE_FAILED;
-		break;
+		goto err0;
 
 	case (GA_RT_SPRITE_POINTER & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_SPRITE_CURSOR & GA_RT_SUBTYPE_MASK):
@@ -221,8 +220,7 @@ sprite_cursor_err:
 
 		/* X doesn't support hardware-sprites, so fail! */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
-		break;
+		goto err0;
 
 	}	/* switch */
 
@@ -235,7 +233,6 @@ exit:
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
 	handle->res_state |= GA_STATE_FAILED;
-	LIB_ASSERT(handle->priv != NULL);
 	return rc;
 }	/* check_sprite */
 
