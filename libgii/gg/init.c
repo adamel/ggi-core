@@ -29,15 +29,27 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+#include <signal.h>
 
 #include <ggi/internal/gg.h>
 
 void		*_gg_global_mutex = NULL;
 static int	 _ggLibIsUp = 0;
 
+/* Globals used for scheduler and/or async-signal-safe mutex trick */
+#if defined(HAVE_SIGNAL) || defined(HAVE_SIGACTION)
+
+int	 	_gg_signum_dead;                    /* Reserved signal      */
+void _gg_sigfunc_dead(int unused) {
+	/* Dummy handler installed when dying */
+	return; 
+} 
+
+#endif
+
 gg_option _gg_optlist[] =
 	{
-		{ "schedsig", "" },      /* Signal scheduler should use     */
+		{ "signum", "" },        /* Signal scheduler should use     */
 		{ "schedthreads", "" },  /* Number of threads in scheduler  */
 		{ "schedhz", "" },       /* scheduler granularity           */
 		{ "banswar", "" }        /* report certain SWARs as missing */
@@ -68,14 +80,14 @@ int ggInit(void)
 	 */
 
 	/* Implement GG_OPTS environment variable */
+	strcpy(_gg_optlist[_GG_OPT_SIGNUM].result, "no");
+	strcpy(_gg_optlist[_GG_OPT_SCHEDTHREADS].result, "1");
+	strcpy(_gg_optlist[_GG_OPT_SCHEDHZ].result, "60");
+	strcpy(_gg_optlist[_GG_OPT_BANSWAR].result, "no");
 	if (getenv("GG_OPTS") != NULL) {
 		/* Apply defaults.  Do this every time in case LibGG exited
 		 * and setenv() used, then LibGG reinitialized.
 		 */
-		strcpy(_gg_optlist[_GG_OPT_SCHEDSIG].result, "no");
-		strcpy(_gg_optlist[_GG_OPT_SCHEDTHREADS].result, "1");
-		strcpy(_gg_optlist[_GG_OPT_SCHEDHZ].result, "60");
-		strcpy(_gg_optlist[_GG_OPT_BANSWAR].result, "no");
 		if (ggParseOptions(getenv("GG_OPTS"), 
 				   _gg_optlist, NUM_OPTS) == NULL) {
 			fprintf(stderr, "LibGG: error in $GG_OPTS\n");
@@ -83,8 +95,8 @@ int ggInit(void)
 		}
         }
 
-	/* parse -banswar flag (easier done here due to code layout) */
-	if (_gg_optlist[_GG_OPT_BANSWAR].result != "n") {
+	/* parse flags that are easiest done here due to code layout. */
+	if (_gg_optlist[_GG_OPT_BANSWAR].result[0] != 'n') {
 		errno = 0;
 #ifdef GG_HAVE_INT64
 		swars_enabled = ~strtoull(_gg_optlist[_GG_OPT_BANSWAR].result,
@@ -93,8 +105,42 @@ int ggInit(void)
 		swars_enabled = ~strtoul(_gg_optlist[_GG_OPT_BANSWAR].result,
 					 NULL, 16);
 #endif
-		if (errno) fprintf(stderr, "LibGG: bad -banswar\n");
+		if (errno) {
+			fprintf(stderr, "LibGG: bad -banswar\n");
+			exit (-1);
+		}
 	}
+
+#if defined(HAVE_SIGNAL) || defined(HAVE_SIGACTION)
+	_gg_signum_dead = SIGPROF;
+	if (_gg_optlist[_GG_OPT_SIGNUM].result[0] != 'n') {
+		int res;
+		errno = 0;
+		res = (int)strtoul(_gg_optlist[_GG_OPT_SIGNUM].result,NULL,16);
+#ifdef HAVE_SIGACTION
+		do {
+			struct sigaction sa;
+			int res2;
+
+			sa.sa_flags = 0;
+			sa.sa_handler = SIG_IGN;
+			sigemptyset(&sa.sa_mask);
+			res2 = sigaction(res, &sa, NULL);
+			if (res2) res = -1;
+		} while(0);
+#else
+		do {
+			void (*res2)(int);
+			res2 = signal(res, SIG_IGN);
+			if (res2 == SIG_ERR) res = -1;
+		} while(0);
+#endif
+		if (errno || res < 0) {
+			fprintf(stderr, "LibGG: bad -signum\n");
+			exit(-1);
+		}
+	}
+#endif
 
 	ret = _ggInitLocks();
 	if (ret != 0) {
@@ -109,6 +155,7 @@ int ggInit(void)
 
 	/* Lock serves as memory barrier for everything above. */
 	ggLock(_gg_global_mutex);
+	_gg_init_cleanups();
 	_ggLibIsUp++;
 	ggUnlock(_gg_global_mutex);
 	
@@ -133,16 +180,15 @@ int ggExit(void)
 	}
 	/* Past this point API says it is illegal to call LibGG API
 	 * functions, including ggExit(), so it is not our fault
-	 * if things blow up.
+	 * if things blow up, but we do our best.
 	 */
-	ggUnlock(_gg_global_mutex);
-
-        _gg_cleanup_graceful() 
+        _gg_do_graceful_cleanup()
 #if HAVE_EXIT
-          && exit(0);
+          && _exit(0);
 #else
         ;
 #endif
+	ggUnlock(_gg_global_mutex);
 
 	ggLockDestroy(_gg_global_mutex);
 	_ggExitLocks();

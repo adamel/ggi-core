@@ -40,7 +40,7 @@ __BEGIN_DECLS
 */
 
 extern gg_option _gg_optlist[];
-#define _GG_OPT_SCHEDSIG     0
+#define _GG_OPT_SIGNUM       0
 #define _GG_OPT_SCHEDTHREADS 1
 #define _GG_OPT_SCHEDHZ      2
 #define _GG_OPT_BANSWAR      3
@@ -54,7 +54,11 @@ extern enum gg_swartype swars_enabled;
 ******************************************************************************
 */
 
-int _gg_cleanup_graceful(void);
+extern int _gg_signum_dead;       /* Reserved signal also used for scheduler */
+void _gg_sigfunc_dead(int);       /* Unique handle installed when dying      */
+void _gg_init_cleanups(void);
+int _gg_do_graceful_cleanup(void);
+
 
 
 /*
