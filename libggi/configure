@@ -1076,9 +1076,9 @@ echo "$ac_t""$ac_cv_prog_cc_g" 1>&6
   if test "$ac_test_CFLAGS" = set; then
     CFLAGS="$ac_save_CFLAGS"
   elif test $ac_cv_prog_cc_g = yes; then
-    CFLAGS="-g -O6"
+    CFLAGS="-g -O2"
   else
-    CFLAGS="-O6"
+    CFLAGS="-O2"
   fi
 else
   GCC=
@@ -4676,7 +4676,7 @@ if test "x$use_debug" = "xyes"; then
 EOF
 
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes -Werror"
+    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
   fi
 fi
 
@@ -4831,6 +4831,7 @@ ggi/Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
+include/ggi/display/Makefile
 display/Makefile
 display/X/Makefile
 display/Xlib/Makefile
@@ -5013,6 +5014,7 @@ ggi/Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
+include/ggi/display/Makefile
 display/Makefile
 display/X/Makefile
 display/Xlib/Makefile
