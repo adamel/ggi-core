@@ -128,8 +128,12 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 	dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
 	dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
 
-	buttons = ((buf[0] & 0x10) >> 3)
-		| ((buf[0] & 0x20) >> 5);
+	/* third button added by Christoph Egger (Christoph_Egger@t-online.de)
+	if (buf[0] == 0x40 && !(mpriv->button_state|buf[1]|buf[2]))
+		buttons = 4; /* third button on MS compatible mouse */
+	else
+		buttons = ((buf[0] & 0x10) >> 3)
+			| ((buf[0] & 0x20) >> 5);
 	
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
