@@ -244,6 +244,11 @@ int GGI_ipc_checkmode(ggi_visual *vis, ggi_mode *mode)
 	}
 	mode->size.x = mode->size.y = GGI_AUTO;
 
+	if (err) return err;
+	err = _ggi_figure_physz(mode, IPC_PRIV(vis)->physzflags,
+				&(IPC_PRIV(vis)->physz),
+				0, 0, mode->visible.x, mode->visible.y);
+
 	return err;	
 }
 
