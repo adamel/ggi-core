@@ -30,6 +30,7 @@
 #include <ggi/types.h>
 
 extern uint32 _ggiDebugState;
+extern int _ggiDebugSync;
 
 /* debug.c */
 void _ggi_dprint(uint32 type, const char *file, int line, const char *format, ...);
