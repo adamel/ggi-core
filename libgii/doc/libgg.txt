@@ -34,13 +34,13 @@ operating systems environments.
 
 `LibGG` provides the following groups of functions and/or macros.  Some
 may not be possible to implement on some operating systems, some may
-be possible, just noboy has done so yet.  We try to make them all 
+be possible, just nobody has done so yet.  We try to make them all 
 available where we can find the time and/or expertise:
 
 Time functions (`ggUsleep`) to handle high-resolution timing without
 busy-looping.
 
-Cleanup callbacks (`ggRegisterCleanup`, `ggUnRegisterCleanup`, 
+Cleanup callbacks (`ggRegisterCleanup`, `ggUnregisterCleanup`, 
 `ggCleanupForceExit`) to allow your application to perform emergency
 actions when the program is terminated abnormally.
 
