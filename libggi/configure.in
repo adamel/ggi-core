@@ -24,7 +24,6 @@ ggi_subdir="ggi"
 use_debug="yes"
 
 sublib_libs=""
-dynload_libs="-lgii -lgg"
 bsdsock_libs=""
 
 dnl Common useable Targets
@@ -1324,7 +1323,6 @@ dnl ========================================================================
 dnl Write output
 
 AC_SUBST(sublib_libs)
-AC_SUBST(dynload_libs)
 AC_SUBST(bsdsock_libs)
 
 AC_SUBST(DISPLAYSUBDIRS)
