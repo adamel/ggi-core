@@ -2,7 +2,8 @@
 ******************************************************************************
    Graphics library for GGI.
 
-   Copyright (C) 1998 Andrew Apted  [andrew.apted@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -26,79 +27,44 @@
 
 #include "stublib.h"
 
-#define MAX_PIXELS  1024
+/* Maximum amount of bytes to allocate on the stack */
+#define MAX_STACKBYTES	4096
 
-static inline int copy_one_line(ggi_visual *vis, int x, int y, int w,
-				int nx, int ny)
+static inline void
+do_copy(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny, void *buf)
 {
-	uint8 buf[MAX_PIXELS * sizeof(ggi_pixel)];
-
-	if (nx > x) {
-		x  += w; nx += w;
-		
-		for (; (w > 0); w -= MAX_PIXELS) {
-
-			int ww =  (w < MAX_PIXELS) ? w : MAX_PIXELS;
-
-			ggiGetHLine(vis, x-ww,  y,  ww, buf);
-			ggiPutHLine(vis, nx-ww, ny, ww, buf);
-
-			x  -= MAX_PIXELS;
-			nx -= MAX_PIXELS;
+		if (ny > y) {
+			for (y+=h-1, ny+=h-1; h > 0; h--, y--, ny--) {
+				ggiGetHLine(vis, x,  y,  w, buf);
+				ggiPutHLine(vis, nx, ny, w, buf);
+			}
+		} else {
+			for (; h > 0; h--, y++, ny++) {
+				ggiGetHLine(vis, x,  y,  w, buf);
+				ggiPutHLine(vis, nx, ny, w, buf);
+			}
 		}
-	} else {
-		for (; (w > 0); w -= MAX_PIXELS) {
-			
-			int ww =  (w < MAX_PIXELS) ? w : MAX_PIXELS;
-
-			ggiGetHLine(vis, x,  y,  ww, buf);
-			ggiPutHLine(vis, nx, ny, ww, buf);
-
-			x  += MAX_PIXELS;
-			nx += MAX_PIXELS;
-		}
-	}
-
-	return 0;
 }
 
-int GGI_stubs_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+
+int
+GGI_stubs_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	/* Clipping */
+	int size;
 
-	if (nx < LIBGGI_GC(vis)->cliptl.x) {
-		int diff = LIBGGI_GC(vis)->cliptl.x - nx;
-		x  += diff;
-		nx += diff;
-		w  -= diff;
-	}
-	if (ny < LIBGGI_GC(vis)->cliptl.y) {
-		int diff = LIBGGI_GC(vis)->cliptl.y - ny;
-		y  += diff;
-		ny += diff;
-		h  -= diff;
-	}
-	if (nx+w > LIBGGI_GC(vis)->clipbr.x) {
-		w = LIBGGI_GC(vis)->clipbr.x - nx;
-	}
-	if (ny+h > LIBGGI_GC(vis)->clipbr.y) {
-		h = LIBGGI_GC(vis)->clipbr.y - ny;
-	}
+	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
 
-	/* Do the copy */
+	size = (GT_SIZE(LIBGGI_GT(vis))*w+7)/8;
+	if (size <= MAX_STACKBYTES) {
+		uint8 buf[MAX_STACKBYTES];
 
-	if ((h <= 0) || (w <= 0)) {
-		return 0;
-	}
-
-	if (ny > y) {
-		for (y+=h-1, ny+=h-1; (h > 0); h--, y--, ny--) {
-			copy_one_line(vis, x, y, w, nx, ny);
-		}
+		do_copy(vis, x, y, w, h, nx, ny, buf);
 	} else {
-		for (; (h > 0); h--, y++, ny++) {
-			copy_one_line(vis, x, y, w, nx, ny);
-		}
+		uint8 *buf = malloc(size);
+
+		if (!buf) return GGI_ENOMEM;
+		do_copy(vis, x, y, w, h, nx, ny, buf);
+		free(buf);
 	}
 
 	return 0;
