@@ -223,13 +223,13 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	priv->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE | FBDEV_INP_VT;
 
 	if (toupper(fbdev_options[0].result[0]) != 'N') {
-		priv->inputs &= ~(FBDEV_INP_KBD | FBDEV_INP_MOUSE);
-	}
-	if (toupper(fbdev_options[1].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_KBD;
 	}
-	if (toupper(fbdev_options[2].result[0]) != 'N') {
+	if (toupper(fbdev_options[1].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_MOUSE;
+	}
+	if (toupper(fbdev_options[2].result[0]) != 'N') {
+		priv->inputs &= ~(FBDEV_INP_KBD | FBDEV_INP_MOUSE);
 	}
 	if (toupper(fbdev_options[3].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_VT;
