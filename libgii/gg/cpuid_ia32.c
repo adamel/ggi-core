@@ -128,8 +128,8 @@ static void dointel(unsigned long maxi)
 
 	if (maxi >= 1) {
 		/* Family/model/type etc */
-		int clf, apic_id, feature_flags;
 		int extended_model = -1, extended_family = -1;
+		unsigned long clf, apic_id, feature_flags;
 		unsigned long stepping, model, family,
 			type, reserved, brand, siblings;
 
@@ -247,11 +247,11 @@ static void dointel(unsigned long maxi)
 		cpuid(0x80000000, eax, ebx, unused, edx);
 		if (eax & 0x80000000) {
 			/* Extended feature/signature bits supported */
-			unsigned int maxe = eax;
-			if (maxe >= 0x80000004) {
-				unsigned int i;
+			unsigned long maxe = eax;
+			if (maxe >= 0x80000004UL) {
+				unsigned long i;
 
-				for (i = 0x80000002; i <= 0x80000004; i++) {
+				for (i = 0x80000002UL; i <= 0x80000004UL; i++) {
 					cpuid(i, eax, ebx, ecx, edx);
 				}	/* for */
 			}	/* if */
@@ -296,7 +296,7 @@ static void doamd(unsigned long maxi)
 
 	/* Do standard stuff */
 	if (maxi >= 1) {
-		int stepping, model, reserved;
+		unsigned long stepping, model, reserved;
 
 		cpuid(1, eax, ebx, unused, edx);
 		stepping = eax & 0xf;
@@ -411,8 +411,8 @@ static void doamd(unsigned long maxi)
 	if (maxei == 0)
 		return;
 
-	if (maxei >= 0x80000001) {
-		int stepping, model, generation, reserved;
+	if (maxei >= 0x80000001UL) {
+		unsigned long stepping, model, generation, reserved;
 		int i;
 
 		cpuid(0x80000001, eax, ebx, ecx, edx);
@@ -479,7 +479,7 @@ static void docyrix(unsigned long maxi)
 
 	/* Do standard stuff */
 	if (maxi >= 1) {
-		int stepping, model, family, reserved;
+		unsigned long stepping, model, family, reserved;
 
 		cpuid(1, eax, unused, unused, edx);
 		stepping = eax & 0xf;
@@ -555,11 +555,11 @@ static void docyrix(unsigned long maxi)
 
 	/* if */
 	/* Check for presence of extended info */
-	if (maxei < 0x80000000)
+	if (maxei < 0x80000000UL)
 		return;
 
-	if (maxei >= 0x80000001) {
-		int stepping, model, family, reserved;
+	if (maxei >= 0x80000001UL) {
+		unsigned long stepping, model, family, reserved;
 
 		cpuid(0x80000001, eax, ebx, ecx, edx);
 		stepping = eax & 0xf;
