@@ -58,19 +58,21 @@ static void _ggiCheck4Defaults(ggi_mode *tm)
 int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int retval;
+	ggi_mode oldmode;
 	_ggiLock(vis);
 
 	DPRINT("setmode trying (vis %dx%d virt %dx%d)\n",
 		tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 	_ggiCheck4Defaults(tm);
                
+	memcpy(&oldmode, tm, sizeof(ggi_mode));
 	DPRINT("setmode trying2 (vis %dx%d virt %dx%d)\n",
 		tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 	DPRINT("setmode calling %p\n",vis->opdisplay->setmode);
 	retval=vis->opdisplay->setmode(vis,tm);
 	if (retval<0) {
 		fprintf(stderr, "libggi: Failed to set mode: ");
-		ggiFPrintMode(stderr, tm);
+		ggiFPrintMode(stderr, &oldmode);
 		fprintf(stderr, "\n");
 		goto ender;
 	}
