@@ -330,13 +330,13 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle curr = NULL;
+	ggiGA_resource_handle res;
 
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
 
 	/* Obviously, you cannot remove anything from empty list */
 	if (list[0] == NULL) return GALLOC_EUNAVAILABLE;
-
 
 	rc = ggiGAIsPresent(list[0], handle[0]);
 	if (rc != GALLOC_OK) {
@@ -345,9 +345,10 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 	}	/* if */
 
 	curr = list[0];
+	res = handle[0];
 
 	/* Special case so below code will work. */
-	if (handle[0] == list[0]) {
+	if (curr == res) {
 		/* They want to remove the head */
 		list[0] = curr->next;
 		curr->next = NULL;
@@ -355,12 +356,11 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 		goto exit;
 	}	/* if */
 
-
 	/* We know at this point that the head will stay. */
 	while (curr->next != NULL) {
 
 		/* There are at least two left. */
-		if (handle[0] == curr->next) goto cont;
+		if (res == curr->next) goto cont;
 
 		curr = curr->next;
 	}	/* while */
@@ -369,14 +369,15 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 
  cont:
 	/* Perform bypass operation */
-	curr->next = handle[0]->next;
+	curr->next = curr->next->next;
 
 	/* Make into one member list */
-	handle[0]->next = NULL;
+	res->next = NULL;
 
 	/* Flushhh. */
-	ggiGAFreeDetachedHandle(list[0], handle);
+	ggiGAFreeDetachedHandle(list[0], &res);
 
+	if (handle != &(curr->next)) handle[0] = NULL;
 
  exit:
 	return GALLOC_OK;
