@@ -47,7 +47,21 @@
 #ifdef HAVE_LINUX_KDEV_T_H
 #include <linux/kdev_t.h>
 #endif
+#ifdef HAVE_LINUX_MAJOR_H
+#include <linux/major.h>
+#endif
 #include <linux/tty.h>
+
+
+/* Linux 2.0 compability */
+#ifndef FB_MAJOR
+# ifdef GRAPHDEV_MAJOR
+#  define FB_MAJOR	GRAPHDEV_MAJOR
+# else
+#  warning FB_MAJOR or GRAPHDEV_MAJOR not defined - defining to 29
+#  define FB_MAJOR	29
+# endif
+#endif
 
 
 static int refcount = 0;
