@@ -75,7 +75,10 @@ int     ggiGetSelectFdset(ggi_visual *vis, fd_set *readfds,int *haspolled)
  */
 gii_input_t ggiJoinInputs(ggi_visual *vis, gii_input_t inp)
 {
-	return vis->input=giiJoinInputs(vis->input,inp);
+	if (vis->input == NULL) {
+		return (vis->input = inp);
+	}
+	return (vis->input = giiJoinInputs(vis->input, inp));
 }
 
 int ggiKbhit(ggi_visual_t vis)
