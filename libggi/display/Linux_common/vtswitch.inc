@@ -71,8 +71,6 @@ static ggi_visual * __vt_vis;
 extern void handle_switched_away(ggi_visual *vis);
 extern void handle_switched_back(ggi_visual *vis);
 
-extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);
-
 
 #define SETSIG(sig, fun) \
 { \

@@ -46,9 +46,6 @@
 #include <linux/joystick.h>
 
 
-extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);
-
-
 #define JOYSTICK_MAX_AXES  8
 
 typedef struct joystick_hook
@@ -136,7 +133,7 @@ void joystick_handle_data(ggi_visual *vis)
 
 		EV_TIMESTAMP(& joy_event);
 
-		GGIevqueueadd(vis, &joy_event);
+		_ggiEvQueueAdd(vis, &joy_event);
 	}
 
 	if (old_buttons != JOYSTICK_HOOK(vis)->cur_buttons) {
@@ -151,6 +148,6 @@ void joystick_handle_data(ggi_visual *vis)
 		joy_event.joyabs.axis[axis num] = axis value;
 		EV_TIMESTAMP(& joy_event);
 
-		GGIevqueueadd(vis, &joy_event);
+		_ggiEvQueueAdd(vis, &joy_event);
 	}
 }

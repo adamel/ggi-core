@@ -58,9 +58,6 @@
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
 
 
-extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);
-
-
 #define MAX_MOUSE_NAMES  8
 #define MAX_MOUSE_TYPES  32
 
@@ -145,7 +142,7 @@ static void mouse_send_movement(ggi_visual *vis, int dx, int dy)
 		mouse_event.pmove.x = dx;
 		mouse_event.pmove.y = dy;
 
-		GGIevqueueadd(vis, &mouse_event);
+		_ggiEvQueueAdd(vis, &mouse_event);
 	}
 }
 
@@ -176,7 +173,7 @@ static void mouse_send_buttons(ggi_visual *vis, int buttons, int last)
 		mouse_event.pbutton.button = mask;
 		mouse_event.pbutton.state  = 0;	 /* deprecated */
 
-		GGIevqueueadd(vis, &mouse_event);
+		_ggiEvQueueAdd(vis, &mouse_event);
 	}
 }
 

@@ -49,8 +49,6 @@
 #include <linux/keyboard.h>
 
 
-extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);
-
 typedef struct keyboard_hook
 {
 	struct termios old_termios;
@@ -265,5 +263,5 @@ void keyboard_handle_data(ggi_visual *vis)
 
 	EV_TIMESTAMP(& kbd_event);
 
-	GGIevqueueadd(vis, &kbd_event);
+	_ggiEvQueueAdd(vis, &kbd_event);
 }
