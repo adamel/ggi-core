@@ -1,3 +1,8 @@
+1999-03-15 Steve Cheng [steve@ggi-project.org]
+
+	* doc/man/ggiSetColorfulPalette, doc/man/ggiSetPalette, doc/man/Makefile.am, doc/docbook/libggi-api.sgml
+	Added manpage (and DocBook documentation) for ggiSetColorfulPalette.
+
 1999-03-10 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/util/giik2str.c:

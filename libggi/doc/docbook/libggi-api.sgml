@@ -1258,11 +1258,73 @@ changed.  Negative values indicate error (codes).
 error code. When called with len=0 this function will not automatically
 succeed, but the return code will indicate whether there is a readable CLUT.
 
+</Para>
+</RefSect1>
 
+<RefSect1>
+<Title/See Also/
+<Para><CiteRefEntry>
+<RefEntryTitle><Function/ggiSetColorfulPalette/</RefEntryTitle><ManVolNum/3/
+</CiteRefEntry></Para>
+</RefSect1>
 
+</RefEntry>
+
+<RefEntry>
+<RefMeta>
+<RefEntryTitle>ggiSetColorfulPalette</RefEntryTitle>
+<ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
+<RefNameDiv>
+<RefName/ggiSetColorfulPalette/
+<RefPurpose>Set a palette with a full range of all colors
+</RefPurpose></RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;</FuncSynopsisInfo>
+<FuncPrototype>
+<FuncDef/int ggiSetColorfulPalette/
+<ParamDef/ggi_visual_t vis/
+</FuncPrototype>
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+LibGGI guarantees that there will be a default palette when a palettized mode is
+set.  What this default is, however, is dependent on the target (visual). 
+For example, the X target deliberately avoids setting all colors 
+to avoid color-flashing when moving between windows.
+
+<Para>
+Applications that want to ensure that they have a full scale of all colors
+can call <Function/ggiSetDefaultPalette/ after mode set.  This function uses a
+smarter color allocation scheme, causing good colors but still minimal
+flashing in windowed targets.
+
+</RefSect1>
+
+<RefSect1>
+<Title/Return value/
+
+<Para><Function/ggiSetColorfulPalette/ returns the number of the first entry
+changed.  Negative values indicate error (codes).
 </Para>
 
-</RefSect1></RefEntry><RefEntry>
+</RefSect1>
+
+<RefSect1>
+<Title/See Also/
+<Para>
+<CiteRefEntry>
+<RefEntryTitle><Function/ggiSetPalette/</RefEntryTitle><ManVolNum/3/
+</CiteRefEntry></Para>
+</RefSect1>
+
+</RefEntry>
+
+
+<RefEntry>
 
 <RefMeta><RefEntryTitle>ggiSetGamma</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>

@@ -18,3 +18,4 @@ man_MANS = ggiAddFlags.3ggi ggiCheckGraphMode.3ggi ggiCheckMode.3ggi \
 	ggiSetPalette.3ggi ggiSetReadFrame.3ggi ggiSetSimpleMode.3ggi \
 	ggiSetTextMode.3ggi \
 	ggiSetWriteFrame.3ggi ggiUnmapPixel.3ggi ggiUnpackPixels.3ggi
+	ggiSetColorfulPalette.3ggi

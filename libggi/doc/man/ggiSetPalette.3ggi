@@ -2,7 +2,7 @@
 .\" You can find this tool at: <http://shell.ipoline.com/~elmert/prog/docbook2man>
 .\" If you see any bugs, have improvements, etc., I (Steve Cheng, <steve@ggi-project.org>) 
 .\" would like to hear about them.  Thanks.
-.TH "ggiSetPalette" "3ggi" "January 1999" "GGI" "LibGGI DocBook"
+.TH "ggiSetPalette" "3ggi" "March 1999" "GGI" "LibGGI DocBook"
 .SH NAME
 ggiSetPalette, ggiGetPalette \- Manipulate the palette of a visual
 .SH SYNOPSIS
@@ -35,3 +35,6 @@ changed.  Negative values indicate error (codes).
 \fBggiGetPalette\fP returns 0 for OK, otherwise an
 error code. When called with len=0 this function will not automatically
 succeed, but the return code will indicate whether there is a readable CLUT.
+.SH SEE ALSO
+.PP
+\fBggiSetColorfulPalette\fP(3)
