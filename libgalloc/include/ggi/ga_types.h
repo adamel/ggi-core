@@ -33,13 +33,47 @@
 
 __BEGIN_DECLS
 
+/* Coordinate bases for motor resources. */
+enum ggiGA_coordbase {
+
+	/* Coordinates/lengths are given in pixels */
+	GA_COORDBASE_PIXEL      = 0x0000,
+	GA_COORDBASE_PIXELS     = 0x0000,
+
+	/* Coordinates/lengths are given in dots */
+	GA_COORDBASE_DOT        = 0x0002,
+	GA_COORDBASE_DOTS       = 0x0002,
+
+	/* Coordinates/lengths are given in millimeters */
+	GA_COORDBASE_MILLIMETER = 0x0004,
+
+	/* Coordinates/lengths are given in micrometers */
+	GA_COORDBASE_MICROMETER = 0x0006,
+
+	/* Coordinates/lengths are given in 1/64th inches */
+	GA_COORDBASE_1_64_INCH  = 0x0008,
+
+	/* Flag -- when set, coordinates/lengths are 
+	   given in units as selected above/props.sub.motor.div_max */
+	GA_COORDBASE_UNIT       = 0x0000,
+	GA_COORDBASE_UNITS      = 0x0000,
+	GA_COORDBASE_SUBUNIT    = 0x0001,
+	GA_COORDBASE_SUBUNITS   = 0x0001,
+};	/* ggiGA_coordbase */
 
 
+/* Resource types.
+
+   Note, if these are changed, the AnPrintf strings in internal/galloc.h
+   should be changed accordingly.
+
+*/
 enum ggiGA_resource_type {
 
 	/* defined by extension */
 	GA_RT_SUBTYPE_MASK =	0x0000ffff,
 	GA_RT_TYPE_MASK =	0x00ff0000,
+#define GA_RT_FULLTYPE_MASK	(GA_RT_SUBTYPE_MASK | GA_RT_TYPE_MASK)
 #define	GA_RTSHIFT              16
 
 	/* base frame */
@@ -63,11 +97,14 @@ enum ggiGA_resource_type {
 	/* Hard to categorize resources */
 	GA_RT_MISC =		0x00070000,
 
+	/* Renderers */
+	GA_RT_RENDERER =	0x00080000,
+
 	/* Number of types.  Be sure to adjust. */
-#define GA_RTNUM                8
+#define GA_RTNUM                9
 
 
-	/* Subtypes of frame types */
+	/* Frame type has no subtypes. */
 	GA_RT_FRAME_DONTCARE  = 0x00010000,
 #define GA_RTFRAMENUM           1
 
@@ -98,9 +135,12 @@ enum ggiGA_resource_type {
 #define GA_RTBUFFERNUM          7
 
 
-	/* Swatch -- no subtypes yet. */
-	GA_RT_SWATCH_DONTCARE =	0x00030000,
-#define GA_RTSWATCHNUM          1
+	/* BOBs -- no subtypes */
+	GA_RT_BOB_DONTCARE 	= 0x00030000,
+
+	/* Number of BOB subtypes.
+           Be sure to adjust. */
+#define GA_RTBOBNUM        	1
 
 
 	/* Subtypes for sprite features */
@@ -120,7 +160,6 @@ enum ggiGA_resource_type {
 #define GA_RTSPRITENUM          4
 
 
-
 	/* Subtypes for video features */
 	GA_RT_VIDEO_DONTCARE =	0x00050000,
 
@@ -135,7 +174,6 @@ enum ggiGA_resource_type {
 #define GA_RTVIDEONUM           3
 
 
-
 	/* Subtypes for window features */
 	GA_RT_WINDOW_DONTCARE =	0x00060000,
 
@@ -148,7 +186,6 @@ enum ggiGA_resource_type {
 	/* Number of sprite subtypes.
            Be sure to adjust. */
 #define GA_RTWINDOWNUM          3
-
 
 
 	/* Subtypes for miscellaneous features */
@@ -173,6 +210,18 @@ enum ggiGA_resource_type {
            Be sure to adjust. */
 #define GA_RTMISCNUM            6
 
+
+	/* Subtypes for Renderer features */
+	GA_RT_RENDERER_DONTCARE = 0x00080000,
+
+	/* Basic GGI style drawops */
+	GA_RT_RENDERER_DRAWOPS  = 0x00080001,
+
+	/* Number of renderer subtypes.
+           Be sure to adjust. */
+#define GA_RTRENDERERNUM        2
+
+
 	/* Flag -- if set this is a motor resource,
 	   otherwise it is a tank or carb resource. */
 	GA_RT_MOTOR         =   0x80000000,
@@ -181,98 +230,7 @@ enum ggiGA_resource_type {
 	   otherwise it is a tank or motor resource. */
 	GA_RT_CARB          =   0x40000000,
 
-};
-
-/* These are ordered as above */
-#define GA_RTSTRINGS \
-        "Unspecified Type",         /* GA_RT_DONTCARE  */     \
-	"Main Framebuffer",         /* GA_RT_FRAME     */     \
-	"Ancilary Buffer",          /* GA_RT_BUFFER    */     \
-	"Blitting Object",	    /* GA_RT_BOB       */     \
-        "Sprite",                   /* GA_RT_SPRITE    */     \
-        "Video",                    /* GA_RT_VIDEO     */     \
-        "Translation Window",       /* GA_RT_WINDOW    */     \
-        "Miscellaneous"             /* GA_RT_MISC      */      
-
-#define GA_RTFRAMESTRINGS \
-        "Unspecified"               /* GA_RT_FRAME_DONTCARE */ 
-
-#define GA_RTBUFFERSTRINGS \
-        "Unspecified",              /* GA_RT_BUFFER_DONTCARE */   \
-	"Raw",			    /* GA_RT_BUFFER_RAW	     */   \
-        "Z",                        /* GA_RT_BUFFER_ZBUFFER  */   \
-        "Alpha",                    /* GA_RT_BUFFER_ABUFFER  */   \
-        "Stencil",                  /* GA_RT_BUFFER_SBUFFER  */   \
-        "Texture",                  /* GA_RT_BUFFER_TBUFFER  */   \
-	"Spare Drawing Space",      /* GA_RT_BUFFER_SWATCH   */
-
-#define GA_RTSWATCHSTRINGS \
-        "Unspecified"               /* GA_RT_SWATCH_DONTCARE */ 
-
-#define GA_RTSPRITESTRINGS \
-        "Unspecified",              /* GA_RT_SPRITE_DONTCARE */   \
-        "Hardware Mouse Cursor",    /* GA_RT_SPRITE_POINTER  */   \
-        "Hardware Text Cursor",     /* GA_RT_SPRITE_CURSOR   */   \
-        "Basic Sprite"              /* GA_RT_SPRITE_SPRITE   */
-
-#define GA_RTVIDEOSTRINGS \
-        "Unspecified",              /* GA_RT_VIDEO_DONTCARE  */   \
-        "Motion Source",            /* GA_RT_VIDEO_MOTION    */   \
-        "Streaming Source",         /* GA_RT_VIDEO_STREAMING */
-
-#define GA_RTWINDOWSTRINGS \
-        "Unspecified",              /* GA_RT_WINDOW_DONTCARE */   \
-	"YUV Viewport",             /* GA_RT_WINDOW_YUV      */   \
-	"Address Translation Port"  /* GA_RT_WINDOW_MM       */
-
-#define GA_RTMISCSTRINGS \
-        "Unspecified",              /* GA_RT_MISC_DONTCARE   */     \
-        "Ray Position",             /* GA_RT_MISC_RAYPOS     */     \
-        "VBlank AutoFlip",          /* GA_RT_MISC_RAYTRIG_SET*/     \
-        "VBlank AutoPalette",       /* GA_RT_MISC_RAYTRIG_PAL*/     \
-        "Hardware Splitline",       /* GA_RT_MISC_SPLITLINE  */     \
-        "Font Data"                 /* GA_RT_MISC_FONTCELL   */
-
-
-#ifdef COMPILING_GALLOC_STUB_FUNCTIONS
-
-static char *ggiGArtstrings[GA_RTNUM] = {GA_RTSTRINGS};
-static char *GA_rtuninitstrings[1] = {"*no subtype*"};
-static char *GA_rtframestrings[GA_RTFRAMENUM] = {GA_RTFRAMESTRINGS};
-static char *GA_rtbufferstrings[GA_RTBUFFERNUM] = {GA_RTBUFFERSTRINGS};
-static char *GA_rtswatchstrings[GA_RTSWATCHNUM] = {GA_RTSWATCHSTRINGS};
-static char *GA_rtspritestrings[GA_RTSPRITENUM] = {GA_RTSPRITESTRINGS};
-static char *GA_rtvideostrings[GA_RTVIDEONUM] = {GA_RTVIDEOSTRINGS};
-static char *GA_rtwindowstrings[GA_RTWINDOWNUM] = {GA_RTWINDOWSTRINGS};
-static char *GA_rtmiscstrings[GA_RTMISCNUM] = {GA_RTMISCSTRINGS};
-static char **ggiGArtsubstrings[GA_RTNUM] = {
-	GA_rtuninitstrings,
-	GA_rtframestrings,
-	GA_rtbufferstrings,
-	GA_rtswatchstrings,
-	GA_rtspritestrings,
-	GA_rtvideostrings,
-	GA_rtwindowstrings,
-	GA_rtmiscstrings
-};
-
-#else
-#if 0
-extern char **ggiGArtstrings;
-extern char **GA_rtframestrings;
-extern char **GA_rtbufferstrings;
-extern char **GA_rtswatchstrings;
-extern char **GA_rtspritestrings;
-extern char **GA_rtvideostrings;
-extern char **GA_rtwindowstrings;
-extern char **GA_rtmiscstrings;
-extern char ***ggiGArtsubstrings;
-#endif
-#endif	/* COMPILING_GALLOC_C */
-
-
-#define GA_RTSTRING(r) ggiGArtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]
-#define GA_RTSUBSTRING(r) ggiGArtsubstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT][r & GA_RT_SUBTYPE_MASK]
+};	/* ggiGA_resource_type */
 
 enum ggiGA_storage_type {
 
@@ -332,135 +290,11 @@ enum ggiGA_storage_type {
 
 	/* Don't store resource onboard */
 	GA_STORAGE_NOVRAM =		0x00001000,
-};
+};	/* ggiGA_storage_type */
 
 
-enum ggiGA_storage_share {
-	GA_SHARE_REQUEST_MASK	= 0x0000000F,
-	GA_SHARE_RESPONSE_MASK	= 0xFFFFFFFF,
-
-	/* Force resource never to share the storage */
-	GA_SHARE_FORCEDONTSHARE	= 0x00000001,
-
-	/* The resource has to be copyied before writing. This is i.e.
-	 * necessary, when you share the resource with an read-only one. 
-	 */
-	GA_SHARE_COPYONWRITE	= 0x00000002,
-
-	/* This resource is capable to be shared.
-	 * NEVER set it - only ggiGACheck() does this!
-	 */
-	GA_SHARE_SHAREABLE	= 0x00000010,
-
-	/* Set by ggiGASet(), if resource is shared
-	 * and it doesn't allow any modifications in the
-	 * size, place and layout of storage.
-	 * This flag combines the meaning, that the resource _is_
-	 * shared and being the GA_STATE_NOCHANGE flag.
-	 */
-	GA_SHARE_SHARED		= 0x00000020,
-};
-
-
-
-
-
-#define ggiGA_TYPE(r)		(r->res_type & GA_RT_TYPE_MASK)
-#define ggiGA_SUBTYPE(r)	(r->res_type & GA_RT_SUBTYPE_MASK)
-#define ggiGA_TAG(r)		(r->res_state & GA_STATE_TAG_MASK)
-
-/* Behavior control information between Galloc/higher level. */
-enum ggiGA_resource_state {
-
-	/* Bits that are used to talk to Galloc */
-	GA_STATE_REQUEST_MASK =		0x00003300,
-
-	/* Bits Galloc uses to talk back to caller. */
-	GA_STATE_RESPONSE_MASK =	0xFFFFFF00,
-
-	/* Tag for complex resources */
-	GA_STATE_TAG_MASK =		0x000000FF,
-
-
-	/* This resource is in-service and must not be disturbed. */
-	GA_STATE_NORESET =		0x00000100,
-
-	/* Don't bother modifying this resource, if
-	 * it fails as is, it fails.
-	 */
-	GA_STATE_NOCHANGE =		0x00000200,
-
-
-
-	/* This resource request was altered due to
-	 * failure or GGI_AUTO
-	 */
-	GA_STATE_MODIFIED =		0x00000400,
-
-	/* This resource request failed. */
-	GA_STATE_FAILED =		0x00000800,
-
-
-
-	/* This resource modifies or refers to the last
-	 * resource in the list that did not have this flag set.
-	 */
-	GA_STATE_SEEABOVE =		0x00001000,
-
-	/* Upper bounds cap resource */
-	GA_STATE_CAP =		        0x00002000,
-};
-
-
-
-
-
-
-/* "Public" resource structure.  GAlloc's linked list management won't hose
- * up if these are altered.  These are for extension writers.  End users, you
- * are best using your extension APIs to access these values.  You may really
- * confuse some extensions/targets if you access them directly.
+/* Raster Operations (and pixel-wise operations, too)
  */
-
-enum ggiGA_coordbase {
-	/* all coordinates are given in units or sub-units,
-	 * where "unit" is either pixel or dot.
-	 */
-	GA_COORDBASE_UNIT       = 0x0000,
-	GA_COORDBASE_UNITS      = 0x0000,
-	GA_COORDBASE_SUBUNIT    = 0x0001,
-	GA_COORDBASE_SUBUNITS   = 0x0001,
-
-
-	/* all coordinates are given in pixels */
-	GA_COORDBASE_PIXEL      = 0x0000,
-	GA_COORDBASE_PIXELS     = 0x0000,
-
-	/* all coordinates are given in dots */
-	GA_COORDBASE_DOT        = 0x0002,
-	GA_COORDBASE_DOTS       = 0x0002,
-
-	/* all coordinates are given in millimeters */
-	GA_COORDBASE_MILLIMETER = 0x0004,
-
-	/* all coordinates are given in micrometers */
-	GA_COORDBASE_MICROMETER = 0x0006,
-
-	/* all coordinates are given in 1/64th inches */
-	GA_COORDBASE_1_64_INCH  = 0x0008,
-};
-
-
-/* To be fair, these are more than just "ROPS" in the classical sense.
-
-   The least signifigant word came to me in a godlike vision of a large
-   glistening haddock, which said "humanity should have thought of this 
-   on it's own," and then proceeded to whack me on the head.  Actually
-   I lied.  This bears resemblance to the matrox boolean ops table,
-   which seems to me to be pretty much the clearly most logical way to
-   structure things.
-
-*/
 enum ggiGA_rop {
 
   /* Boolean operations on two primary operands. */
@@ -565,19 +399,52 @@ enum ggiGA_rop {
 
   ROP_NOP                = 0x00000000, /* This rop does nothing. */
   
-};
+};	/* ggiGA_rop */
 
+/* Alpha Blends and Z/Alpha behaviors
+ */
+enum ggiGA_math {
+	GA_MATH_ALPHA_GT		= 0x00000001,
+	GA_MATH_ALPHA_LT		= 0x00000002,
+	GA_MATH_ALPHA_GTE		= 0x00000004,
+	GA_MATH_ALPHA_LTE		= 0x00000008,
+	GA_MATH_ALPHA_UNSIGNED		= 0x00000000,
+	GA_MATH_ALPHA_SIGNED		= 0x00000010,
+	GA_MATH_ALPHA_DISPOSE		= 0x00000020,
+	GA_MATH_ALPHA_PREMULT		= 0x00000040,
+	GA_MATH_ALPHA_SATURATE		= 0x00000080,
+	GA_MATH_ALPHA_PRECISE		= 0x00000100,
 
+	GA_MATH_ALPHA_OVER		= 0x00000200,
+	GA_MATH_ALPHA_SRC_OVER		= 0x00000200,
+	GA_MATH_ALPHA_UNDER		= 0x00000400,
+	GA_MATH_ALPHA_DST_OVER		= 0x00000400,
+	GA_MATH_ALPHA_SRC_IN		= 0x00000800,
+	GA_MATH_ALPHA_DST_IN		= 0x00001000,
+	GA_MATH_ALPHA_SRC_OUT		= 0x00002000,
+	GA_MATH_ALPHA_DST_OUT		= 0x00004000,
+	GA_MATH_ALPHA_SRC_TOP		= 0x00008000,
+	GA_MATH_ALPHA_DST_TOP		= 0x00010000,
+	GA_MATH_ALPHA_BOTTOM		= 0x00010000,
+	GA_MATH_ALPHA_XOR		= 0x00020000,
+	GA_MATH_ALPHA_PLUS		= 0x00040000,
 
-/* Adjusters are kind of weird -- at first glance, they seem to promise
- * more than any target could offer.  But in context, when tanks (which have
- * a graphtype and perhaps even a db/pixelformat) have been approved and the
- * motor is either attached implicitly to the main framebuffer or another
- * tank, then both operands and the destination have limited options as far
- * as graphtype.  If we cannot express the full capabilities without
- * over-promising functionality, because these graphtypes are too generic
- * (e.g GT_AUTO), then we simply have more then one carb, each handling a
- * specific subset of graphtype combination.
+	GA_MATH_Z_GT			= 0x00080000,
+	GA_MATH_Z_LT			= 0x00100000,
+	GA_MATH_Z_GTE			= 0x00200000,
+	GA_MATH_Z_LTE			= 0x00400000,
+	GA_MATH_Z_UNSIGNED		= 0x00000000,
+	GA_MATH_Z_SIGNED		= 0x00800000,
+	GA_MATH_Z_DISPOSE		= 0x01000000
+
+};	/* ggiGA_math */
+
+/* Adjusters provide some fuzz to reduce the number of motor-carb-tank
+ * combinations that need to be negotiated.  Essentially when one of
+ * these bits is turned on, it acts as a mandatory dontcare, e.g.
+ * if you have a tank which does not specify it's endianness and
+ * the ADJ_ENDIAN* bits are set, the resource must be able to adjust
+ * no matter what endian data you put in the tank.
  */
 enum ggiGA_adjuster {
 
@@ -596,8 +463,7 @@ enum ggiGA_adjuster {
   ADJ_ENDIAN16           = 0x4000,
   ADJ_ENDIAN32           = 0x8000,
   
-};
-
+};	/* ggiGA_adjuster */
 
 
 /* Flag value registry */
@@ -609,9 +475,9 @@ enum ggiGA_flags {
   /* MOTORS */
 
   /* These flags apply to all motors, but not to tanks/carbs. */
-  GA_FLAG_UNIT_MASK		= 0x00000001, /* unit or subunit */
-  GA_FLAG_COORDBASE_MASK	= 0x0000000E,
-
+  GA_FLAG_UNIT_MASK		= 0x00000001, /* See GA_COORDBASE* */
+  GA_FLAG_COORDBASE_MASK	= 0x0000000E, /* See GA_COORDBASE* */
+  GA_FLAG_STAY_IN_GRID		= 0x00000010, /* x+w,y+h must be inside grid */
 
   /* CARBS */
 
@@ -622,9 +488,6 @@ enum ggiGA_flags {
   GA_FLAG_STEREO_LEFT		= 0x00000001,
   GA_FLAG_STEREO_RIGHT		= 0x00000002,
 
-
-
-
   /* Buffer specific flags (libbuf) */
 
   /* MOTORS */
@@ -632,25 +495,6 @@ enum ggiGA_flags {
   /* CARBS */
 
   /* These flags apply to certain carbs, mostly buffers */
-  GA_FLAG_UNSIGNED		= 0x00000000,
-  GA_FLAG_SIGNED		= 0x00000001,
-  GA_FLAG_REVERSE_SENSE		= 0x00000002, /* > vs <  */
-  GA_FLAG_DEST_WINS		= 0x00000004, /* > vs >= */
-  GA_FLAG_DISPOSE		= 0x00000008, /* Throw away src value */
-  GA_FLAG_TOGGLE_SIGNED		= 0x00000010, /* Can toggle from default */
-  GA_FLAG_TOGGLE_REVERSE_SENSE	= 0x00000020,
-  GA_FLAG_TOGGLE_DEST_WINS	= 0x00000040,
-  GA_FLAG_TOGGLE_DISPOSE	= 0x00000080,
-
-  /* These flags apply only to GA_RT_BUFFER_ABUFFER carbs */
-  GA_FLAG_ALPHA_OVER		= 0x00000100,
-  GA_FLAG_ALPHA_UNDER		= 0x00000200,
-  GA_FLAG_ALPHA_IN		= 0x00000400,
-  GA_FLAG_ALPHA_OUT		= 0x00000800,
-  GA_FLAG_ALPHA_ATOP		= 0x00001000,
-  GA_FLAG_ALPHA_XOR		= 0x00002000,
-  GA_FLAG_ALPHA_PLUS		= 0x00004000,
-  GA_FLAG_ALPHA_PRECISE		= 0x00008000,
 
 
   /* TANKS */
@@ -670,8 +514,6 @@ enum ggiGA_flags {
 
   /* TANKS */
 
-
-
   /* Bob specific flags (libblt) */
 
   /* MOTORS */
@@ -680,11 +522,85 @@ enum ggiGA_flags {
 
   /* TANKS */
 
+};	/* ggiGA_flags */
+
+
+/* Everything below here is for internal use.  API functions are provided to
+ * access any needed flags/values in the below.
+ */
+
+enum ggiGA_storage_share {
+	GA_SHARE_REQUEST_MASK	= 0x0000000F,
+	GA_SHARE_RESPONSE_MASK	= 0xFFFFFFFF,
+
+	/* Force resource never to share the storage */
+	GA_SHARE_FORCEDONTSHARE	= 0x00000001,
+
+	/* The resource has to be copyied before writing. This is i.e.
+	 * necessary, when you share the resource with an read-only one. 
+	 */
+	GA_SHARE_COPYONWRITE	= 0x00000002,
+
+	/* This resource is capable to be shared.
+	 * NEVER set it - only ggiGACheck() does this!
+	 */
+	GA_SHARE_SHAREABLE	= 0x00000010,
+
+	/* Set by ggiGASet(), if resource is shared
+	 * and it doesn't allow any modifications in the
+	 * size, place and layout of storage.
+	 * This flag combines the meaning, that the resource _is_
+	 * shared and being the GA_STATE_NOCHANGE flag.
+	 */
+	GA_SHARE_SHARED		= 0x00000020,
+};	/* ggiGA_storage_share */
+
+#define ggiGA_TYPE(r)		(r->res_type & GA_RT_TYPE_MASK)
+#define ggiGA_SUBTYPE(r)	(r->res_type & GA_RT_SUBTYPE_MASK)
+#define ggiGA_FULLTYPE(r)	(r->res_type & GA_RT_FULLTYPE_MASK)
+#define ggiGA_TAG(r)		(r->res_state & GA_STATE_TAG_MASK)
+
+/* Behavior control information between Galloc/higher level. */
+enum ggiGA_resource_state {
+
+	/* Bits that are used to talk to Galloc */
+	GA_STATE_REQUEST_MASK =		0x00003300,
+
+	/* Bits Galloc uses to talk back to caller. */
+	GA_STATE_RESPONSE_MASK =	0xFFFFFF00,
+
+	/* Tag for complex resources */
+	GA_STATE_TAG_MASK =		0x000000FF,
+
+
+	/* This resource is in-service and must not be disturbed. */
+	GA_STATE_NORESET =		0x00000100,
+
+	/* Don't bother modifying this resource, if
+	 * it fails as is, it fails.
+	 */
+	GA_STATE_NOCHANGE =		0x00000200,
+
+
+
+	/* This resource request was altered due to
+	 * failure or GGI_AUTO
+	 */
+	GA_STATE_MODIFIED =		0x00000400,
+
+	/* This resource request failed. */
+	GA_STATE_FAILED =		0x00000800,
+
+
+
+	/* This resource modifies or refers to the last
+	 * resource in the list that did not have this flag set.
+	 */
+	GA_STATE_SEEABOVE =		0x00001000,
+
+	/* Upper bounds cap resource */
+	GA_STATE_CAP =		        0x00002000,
 };
-
-
-
-    
 
 
 __END_DECLS

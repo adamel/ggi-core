@@ -160,6 +160,107 @@ typedef struct gallocpriv {
 /* ACTUALLY INTERNAL STUFF */
 
 
+/* Strings for ggiGAAnprintf */
+#define GA_RTSTRINGS \
+        "Unspecified Type",         /* GA_RT_DONTCARE  */     \
+	"Main Framebuffer",         /* GA_RT_FRAME     */     \
+	"Ancilary Buffer",          /* GA_RT_BUFFER    */     \
+	"Blitting Object",	    /* GA_RT_BOB       */     \
+        "Sprite",                   /* GA_RT_SPRITE    */     \
+        "Video",                    /* GA_RT_VIDEO     */     \
+        "Translation Window",       /* GA_RT_WINDOW    */     \
+        "Miscellaneous",            /* GA_RT_MISC      */     \
+        "Renderer"                  /* GA_RT_MISC      */      
+
+
+#define GA_RTFRAMESTRINGS \
+        "Unspecified"               /* GA_RT_FRAME_DONTCARE */ 
+
+#define GA_RTBUFFERSTRINGS \
+        "Unspecified",              /* GA_RT_BUFFER_DONTCARE */   \
+	"Raw",			    /* GA_RT_BUFFER_RAW	     */   \
+        "Z",                        /* GA_RT_BUFFER_ZBUFFER  */   \
+        "Alpha",                    /* GA_RT_BUFFER_ABUFFER  */   \
+        "Stencil",                  /* GA_RT_BUFFER_SBUFFER  */   \
+        "Texture",                  /* GA_RT_BUFFER_TBUFFER  */   \
+	"Spare Drawing Space",      /* GA_RT_BUFFER_SWATCH   */
+
+#define GA_RTBOBSTRINGS \
+        "Unspecified"               /* GA_RT_BOB_DONTCARE */
+
+#define GA_RTSPRITESTRINGS \
+        "Unspecified",              /* GA_RT_SPRITE_DONTCARE */   \
+        "Hardware Mouse Cursor",    /* GA_RT_SPRITE_POINTER  */   \
+        "Hardware Text Cursor",     /* GA_RT_SPRITE_CURSOR   */   \
+        "Basic Sprite"              /* GA_RT_SPRITE_SPRITE   */
+
+#define GA_RTVIDEOSTRINGS \
+        "Unspecified",              /* GA_RT_VIDEO_DONTCARE  */   \
+        "Motion Source",            /* GA_RT_VIDEO_MOTION    */   \
+        "Streaming Source",         /* GA_RT_VIDEO_STREAMING */
+
+#define GA_RTWINDOWSTRINGS \
+        "Unspecified",              /* GA_RT_WINDOW_DONTCARE */   \
+	"YUV Viewport",             /* GA_RT_WINDOW_YUV      */   \
+	"Address Translation Port"  /* GA_RT_WINDOW_MM       */
+
+#define GA_RTMISCSTRINGS \
+        "Unspecified",              /* GA_RT_MISC_DONTCARE   */     \
+        "Ray Position",             /* GA_RT_MISC_RAYPOS     */     \
+        "VBlank AutoFlip",          /* GA_RT_MISC_RAYTRIG_SET*/     \
+        "VBlank AutoPalette",       /* GA_RT_MISC_RAYTRIG_PAL*/     \
+        "Hardware Splitline",       /* GA_RT_MISC_SPLITLINE  */     \
+        "Font Data"                 /* GA_RT_MISC_FONTCELL   */
+
+#define GA_RTRENDERERSTRINGS \
+        "Unspecified"               /* GA_RT_RENDERER_DONTCARE */   \
+        "GGI drawop renderer"       /* GA_RT_RENDERER_DRAWOPS  */ 
+
+
+#ifdef COMPILING_GALLOC_STUB_FUNCTIONS
+
+static char *ggiGArtstrings[GA_RTNUM] = {GA_RTSTRINGS};
+static char *GA_rtuninitstrings[1] = {"*no subtype*"};
+static char *GA_rtframestrings[GA_RTFRAMENUM] = {GA_RTFRAMESTRINGS};
+static char *GA_rtbufferstrings[GA_RTBUFFERNUM] = {GA_RTBUFFERSTRINGS};
+static char *GA_rtbobstrings[GA_RTBOBNUM] = {GA_RTBOBSTRINGS};
+static char *GA_rtspritestrings[GA_RTSPRITENUM] = {GA_RTSPRITESTRINGS};
+static char *GA_rtvideostrings[GA_RTVIDEONUM] = {GA_RTVIDEOSTRINGS};
+static char *GA_rtwindowstrings[GA_RTWINDOWNUM] = {GA_RTWINDOWSTRINGS};
+static char *GA_rtmiscstrings[GA_RTMISCNUM] = {GA_RTMISCSTRINGS};
+static char *GA_rtrendererstrings[GA_RTRENDERERNUM] = {GA_RTRENDERERSTRINGS};
+static char **ggiGArtsubstrings[GA_RTNUM] = {
+	GA_rtuninitstrings,
+	GA_rtframestrings,
+	GA_rtbufferstrings,
+	GA_rtbobstrings,
+	GA_rtspritestrings,
+	GA_rtvideostrings,
+	GA_rtwindowstrings,
+	GA_rtmiscstrings,
+	GA_rtrendererstrings
+};
+
+#else
+#if 0
+extern char **ggiGArtstrings;
+extern char **GA_rtframestrings;
+extern char **GA_rtbufferstrings;
+extern char **GA_rtbobstrings;
+extern char **GA_rtspritestrings;
+extern char **GA_rtvideostrings;
+extern char **GA_rtwindowstrings;
+extern char **GA_rtmiscstrings;
+extern char **GA_rtrendererstrings;
+extern char ***ggiGArtsubstrings;
+#endif
+#endif	/* COMPILING_GALLOC_C */
+
+#define GA_RTSTRING(r) ggiGArtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]
+#define GA_RTSUBSTRING(r) ggiGArtsubstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT][r & GA_RT_SUBTYPE_MASK]
+
+
+
 struct ggiGA_sharemap {
 	struct ggiGA_resource ***sharemap;
 
@@ -171,13 +272,9 @@ struct ggiGA_sharemap {
 	uint32 used_shared_space;
 };
 
-
-
-
 #define GA_TYPE_UNKNOWN	(1 << 0)
 #define GA_TYPE_1D	(1 << 1)
 #define GA_TYPE_2D	(1 << 2)
-
 
 struct ggiGA_shareable_types {
 	/* the type can shared with... */
@@ -189,7 +286,6 @@ struct ggiGA_shareable_types {
 	/* 1D- or 2D-resource */
 	int dimension1, dimension2;
 };
-
 
 
 /* Search for a matching resource that can share with the given one.

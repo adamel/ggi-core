@@ -37,7 +37,6 @@ __BEGIN_DECLS
 #include <ggi/ga_types.h>
 
 
-
 struct ggiGA_tank_props {
 
 	union {
@@ -59,21 +58,21 @@ struct ggiGA_tank_props {
 
 struct ggiGA_motor_props {
 
+	/* All units as per the GA_COORDBASE* bits set in 
+	 * the common .flags member. 
+	 */
+
 	/* When positioned and sized on the screen, some features must 
-	 * be positioned and sized on a snap grid.  The units of these
-	 * snaps are dots/div_max, so the dpp value must be taken 
-	 * into account when using.
+	 * be positioned and sized on a snap grid.
 	 */
 	ggi_coord pos_snap;	/* Size of grid for positioning */
 	ggi_coord size_snap;	/* Size of grid for sizing */
 	ggi_coord grid_start;	/* Upper left of the snap grid */
 	ggi_coord grid_size;	/* Size of the snap grid */
 
-	/* For resources that support pixeldoubling/scaling or for video 
-	 * overlay windows that run on their own scan frequency, these 
-	 * define the available scaling factors.  These factors are
-	 * applied to dots, not pixels, so the dpp value must be 
-	 * taken into account when using.
+	/* For resources that support pixeldoubling/scaling or for 
+	 * overlay windows that drive the DAC directly, these 
+	 * define the available scaling factors.
 	 */
 	ggi_coord mul_min, mul_max;	/* dot double, triple, etc. */
 	ggi_coord div_min, div_max;	/* Sub-dot resolution (scan windows) */
@@ -85,24 +84,17 @@ struct ggiGA_motor_props {
 
 struct ggiGA_carb_props {
 
-	/* The 3-node "tree" structure depends on the values of 
-	 * ROP_OPERAND1_AUX and ROP_OPERAND2_AUX.  More later.
-	 */
 	struct { 
-		enum ggiGA_rop rop_can;
-		enum ggiGA_rop rop_must;
-		enum ggiGA_adjuster adj_can;
-		enum ggiGA_adjuster adj_must;
-	} left, middle, right;
+		enum ggiGA_rop		rop;
+		enum ggiGA_math		math;
+		enum ggiGA_adjuster	adj;
+	} can, must;
+	void **block;
+	int numblock;
 };
 
 
-
-
-
-
 #define GA_FLAG(props)	props->flags
-
 
 struct ggiGA_resource_props {
 
@@ -142,23 +134,22 @@ struct ggiGA_resource_props {
 	/* bits to control sharing by the user */
 	enum ggiGA_storage_share storage_share;
 
-	/* Common attributes */
+	/* Meaning of qty and flags vary depending on type of resource. 
+	   For the latter, see GA_FLAGS* defs in ga_types.h */
 	uint16 qty;
-
-	/* Bits of "flags":
-	 */
 	uint32 flags;
 
 	/* On the way into a request, this is the desired size, 
-	   when returned back from gallocation, this is the
-	   maximum size.  Units for tanks are in pixels; Units for motors
-	   are in dots/max_div. */
+	 * when returned back from gallocation, this is the
+	 * maximum size.  Units for tanks are in pixels; Units for motors
+	 * are in same units as snap grid (see GA_COORDBASE* values in .flags) 
+	 */
 	union {
 		ggi_coord area;
 		uint32 linear;
 	} size;
 
-	/* Possible sub-property structure. */
+	/* Possible variants */
 	union {
 		struct ggiGA_motor_props motor;
 		struct ggiGA_carb_props carb;
@@ -166,12 +157,10 @@ struct ggiGA_resource_props {
 	} sub;
 };
 
-
 struct ggiGA_mode {
 	ggi_mode mode;
 	ggi_directbuffer db;
 };
-
 
 __END_DECLS
 
