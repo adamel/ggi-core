@@ -34,15 +34,13 @@
 #include <sys/mman.h>
 
 #include <linux/fb.h>
-#include <linux/vt.h>
-#include <linux/kd.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
+#include <ggi/input/lin_kbd.h>
 
 #include "../common/ggi-auto.inc"
 #include "../common/gt-auto.inc"
-#include "../Linux_common/vtswitch.inc"
 
 #define FB_KLUDGE_FONTX  8
 #define FB_KLUDGE_FONTY  16
@@ -453,26 +451,28 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 
-	
-	/* setup VT, framebuffer, and mmapping */
-
-	if (ff->inputs & FBDEV_INP_KBD) {
-		err = vtswitch_open(vis); 
-		
-		if (err < 0) {
-			return err;
-		}
-	}
-
+	/* Setup framebuffer, and mmapping */
 	_GGI_fbdev_save_palette(vis);
 	_GGI_fbdev_save_panning(vis);
 
-
-	/* now actually set the mode */
-
+	/* Now actually set the mode */
 	if (do_setmode(vis) != 0) {
-		vtswitch_close(vis);
 		return -1;
+	}
+
+	/* Tell inputlib about the new display */
+	if (ff->inp) {
+		gii_event ev;
+		gii_linkbd_cmddata_setsize *data
+			= (gii_linkbd_cmddata_setsize *) &ev.cmd.data;
+		ev.cmd.size = sizeof(gii_cmd_event);
+		ev.cmd.type = evCommand;
+		ev.cmd.target = ff->inp->origin;
+		ev.cmd.code = GII_CMDCODE_LINKBDSETSIZE;
+		data->x = mode->virt.x;
+		data->y = mode->virt.y;
+
+		giiEventSend(ff->inp, &ev);
 	}
 
 	DPRINT_MODE("display-fbdev: setmode Success.\n");
@@ -491,10 +491,6 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 
 		munmap(ff->fb_ptr, ff->mmap_size);
 		ff->fb_ptr = NULL;
-
-		if (ff->inputs & FBDEV_INP_KBD) {
-			vtswitch_close(vis);
-		}
 	}
 
 	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &ff->orig_var);
@@ -640,27 +636,4 @@ int GGI_fbdev_setflags(ggi_visual *vis, ggi_flags flags)
 	LIBGGI_FLAGS(vis) = flags;
 
 	return 0;
-}
-
-
-/* ----- Routines needed by Linux_common/vtswitch.inc ----- */
-
-
-void handle_switched_away(ggi_visual *vis)
-{
-	/* Nothing to do.  
-	 * Fbcon will take care of the hardware for us
-	 */
-}
-
-
-void handle_switched_back(ggi_visual *vis)
-{
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
-	/* Nothing to do.  
-	 * Fbcon will take care of the hardware for us
-	 */
-
-	ff->need_redraw = 1;
 }

@@ -4,7 +4,7 @@
    GLIDE target - Initialization
 
    Copyright (C) 1997-1998	Jon Taylor	[taylorj@ecs.csus.edu]
-   Copyright (C) 1998		Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999	Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -15,7 +15,6 @@
 
    The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
-
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
@@ -31,15 +30,37 @@
 #include <string.h>
 
 #include <ggi/display/glide.h>
+#include <ggi/input/lin_kbd.h>
 
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+static void
+switched_away(void *vis)
+{
+	if (GLIDE_PRIV((ggi_visual*)vis)->setmodesuccess) {
+		grSstControl(GR_CONTROL_DEACTIVATE);
+	}
+}
+
+
+static void
+switched_back(void *vis)
+{
+	if (GLIDE_PRIV((ggi_visual*)vis)->setmodesuccess) {
+		grSstControl(GR_CONTROL_ACTIVATE);
+	}
+}
+
+
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	GrHwConfiguration hwconf;
 	int currentcard = 0;
 	struct glide_hooks *priv;
 	const char *inputname;
 	char *str;
+	int on_linux_cons;
 	gii_input *inp;
+	gii_inputlinkbd_arg linkbdarg;
+	void *inp_argptr;
 	
 	DPRINT("GLIDE-lib starting\n");
 
@@ -78,20 +99,31 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		inputname = "linux-kbd";
 	}
 	if (strstr(inputname, "linux-kbd") != NULL) {
-		priv->on_linux_cons = 1;
+		on_linux_cons = 1;
+		linkbdarg.switchaway = switched_away;
+		linkbdarg.switchback = switched_back;
+		linkbdarg.funcarg = vis;
+		if (getenv("GGI_GLIDE_HALTONSWITCH")) {
+			linkbdarg.dohalt = 1;
+		} else {
+			linkbdarg.dohalt = 0;
+		}
+		linkbdarg.onconsole = 0;
+		inp_argptr = &linkbdarg;
 	} else {
-		priv->on_linux_cons = 0;
+		on_linux_cons = 0;
+		inp_argptr = NULL;
 	}
 
 	/* Open keyboard and mouse input */
-	vis->input = giiOpen(inputname, NULL);
+	vis->input = giiOpen(inputname, inp_argptr, NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-glide: Couldn't open input.\n");
 		free(LIBGGI_GC(vis));
 		free(priv);
 		return GGI_DL_ERROR;
 	}
-	if (priv->on_linux_cons) {
+	if (on_linux_cons) {
 		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
@@ -136,10 +168,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 int GGIdlcleanup(ggi_visual *vis)
 {
 	struct glide_hooks *priv = LIBGGI_PRIVATE(vis);
-
-	if (priv->on_linux_cons && priv->setmodesuccess) {
-		vtswitch_close(vis);
-	}
 
 	giiClose(vis->input);
 	vis->input = NULL;

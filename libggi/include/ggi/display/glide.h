@@ -3,8 +3,8 @@
 
    LibGGI GLIDE target
 
-   Copyright (C) 1997	Jon Taylor	[taylorj@ecs.csus.edu]
-   Copyright (C) 1998	Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1997		Jon Taylor	[taylorj@ecs.csus.edu]
+   Copyright (C) 1998-1999	Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -48,10 +48,7 @@ struct glide_hooks
 	int           currentcard;
 	ggi_uint      fbmem;
 	GrHwConfiguration hwconf;
-	int   vt_fd;
-	void *vt_priv;
 	int setmodesuccess;
-	int on_linux_cons;
 };
 
 ggifunc_flush		GGI_glide_flush;
@@ -88,12 +85,5 @@ ggifunc_putc		GGI_glide16_putc;
 ggifunc_putc		GGI_glide32_putc;
 
 #define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
-
-/* Linux_common routines for VT switching */
-extern int  vtswitch_open(ggi_visual *vis);
-extern void vtswitch_close(ggi_visual *vis);
-
-#define VTSWITCH_VT_FD(vis)	(GLIDE_PRIV(vis)->vt_fd)
-#define VTSWITCH_PRIV(vis)	(GLIDE_PRIV(vis)->vt_priv)
 
 #endif /* _GGI_DISPLAY_GLIDE_H */

@@ -34,9 +34,6 @@
 #include <ggi/display/glide.h>
 #include "../../default/color/color.h"
 
-#include "../Linux_common/vtswitch.inc"
-
-
 #define DOSHIFT(val, shift)  \
 	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
 
@@ -242,7 +239,6 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	freq = getglidefreq(priv, mode);
 
 	if (priv->setmodesuccess) {
-		if (priv->on_linux_cons) vtswitch_close(vis);
 		grSstWinClose();
 	}
 	
@@ -363,12 +359,6 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
-	if (priv->on_linux_cons) {
-		if (vtswitch_open(vis) < 0) {
-			return -1;
-		}
-	}
-		
 	priv->setmodesuccess = 1;
 
 	return 0;
@@ -507,15 +497,4 @@ int GGI_glide_getmode(ggi_visual *vis, ggi_mode *tm)
 	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
 
 	return 0;
-}
-
-void handle_switched_away(ggi_visual *vis)
-{
-	grSstControl(GR_CONTROL_DEACTIVATE);
-}
-
-
-void handle_switched_back(ggi_visual *vis)
-{
-	grSstControl(GR_CONTROL_ACTIVATE);
 }

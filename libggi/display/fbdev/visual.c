@@ -32,11 +32,11 @@
 #include <errno.h>
 #include <unistd.h>
 #include <fcntl.h>
-#include <errno.h>
 #include <sys/ioctl.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
+#include <ggi/input/lin_kbd.h>
 
 
 #define FBDEV_OPTIONS  3
@@ -48,132 +48,18 @@ static gg_option fbdev_options[FBDEV_OPTIONS] =
 	{ "nomouse", "no" }
 };
 
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+
+static int GGI_fbdev_flush(ggi_visual *vis, int tryflag)
 {
-	fbdev_hook *ff;
-	gii_input *inp;
-
-	DPRINT("display-fbdev: GGIdlinit start.\n");
-
-
-	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(fbdev_hook));
-	
-	ff->fb_ptr = NULL;
-	ff->need_redraw = 0;
-	ff->have_kgi = 0;
-		
-	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
-		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
-			fbdev_options, FBDEV_OPTIONS) == NULL) {
-			
-			fprintf(stderr, "display-fbdev: error in "
-				"$GGI_FBDEV_OPTIONS.\n");
-			free(ff);
-			return GGI_DL_ERROR;
-		}
-	}
-	
-	if (args) {
-		args = ggParseOptions((char *)args, fbdev_options,
-				FBDEV_OPTIONS);
-
-		if (args == NULL) {
-			
-			fprintf(stderr, "display-fbdev: error in "
-				"arguments.\n");
-			free(ff);
-			return GGI_DL_ERROR;
-		}
-	}
-
-
-	/* handle args */
-
-	while (args && *args && isspace(*args)) args++;
-
-	if (args && *args) {
-		ff->devicetype = strdup(args);
-	} else if (getenv("FRAMEBUFFER") != NULL) {
-		ff->devicetype = strdup(getenv("FRAMEBUFFER"));
-	} else {
-		ff->devicetype = strdup("/dev/fb0");
-	}
-	
-	ff->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE;
-
-	if (toupper(fbdev_options[0].result[0]) != 'N') {
-		ff->inputs = 0;
-	}
-	if (toupper(fbdev_options[1].result[0]) != 'N') {
-		ff->inputs &= ~FBDEV_INP_KBD;
-	}
-	if (toupper(fbdev_options[2].result[0]) != 'N') {
-		ff->inputs &= ~FBDEV_INP_MOUSE;
-	}
-	
-
-	/* now open the framebuffer device */
-
-	LIBGGI_FD(vis) = open(ff->devicetype, O_RDWR);
-
-	if (LIBGGI_FD(vis) < 0) {
-		fprintf(stderr, "display-fbdev: Couldn't open "
-			"framebuffer device %s: %s\n", ff->devicetype,
-			strerror(errno));
-
-		free(ff->devicetype); free(ff);
-		return GGI_DL_ERROR;
-	}
-
-	/* read original mode on framebuffer */
-
-	if ((ioctl(LIBGGI_FD(vis),FBIOGET_FSCREENINFO,&ff->orig_fix) < 0) ||
-	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&ff->orig_var) < 0)) {
-	    
-		perror("display-fbdev: GET_SCREENINFO");
-
-		close(LIBGGI_FD(vis)); LIBGGI_FD(vis) = -1;
-		free(ff->devicetype); free(ff);
-		return GGI_DL_ERROR;
-	}
-
-	LIBGGI_GC(vis) = ff->normalgc = _ggi_malloc(sizeof(ggi_gc));
-
-
-	/* Open keyboard and mouse input */
-
-	if (ff->inputs & FBDEV_INP_KBD) {
-		vis->input = giiOpen("input-linux-kbd", NULL);
-
-		if (vis->input == NULL) {
-			fprintf(stderr, "display-fbdev: Couldn't open kbd.\n");
-			close(LIBGGI_FD(vis));
-			free(ff->normalgc); free(ff);
-			return GGI_DL_ERROR;
-		}
-	}
-	if (ff->inputs & FBDEV_INP_MOUSE) {
-		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
-			vis->input = giiJoinInputs(vis->input, inp);
-		}
-	}
-
-	/* Mode management */
-	vis->opdisplay->getmode   = GGI_fbdev_getmode;
-	vis->opdisplay->setmode   = GGI_fbdev_setmode;
-	vis->opdisplay->checkmode = GGI_fbdev_checkmode;
-	vis->opdisplay->getapi    = GGI_fbdev_getapi;
-	vis->opdisplay->flush     = GGI_fbdev_flush;
-	vis->opdisplay->setflags  = GGI_fbdev_setflags;
-		
-	DPRINT("display-fbdev: GGIdlinit success.\n");
-
-	return GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int do_cleanup(ggi_visual *vis)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+
+	/* We may be called more than once due to the LibGG cleanup stuff */
+	if (priv == NULL) return 0;
 
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
@@ -189,56 +75,156 @@ int GGIdlcleanup(ggi_visual *vis)
 		close(LIBGGI_FD(vis));
 	}
 
-	if (ff->devicetype) free(ff->devicetype);
+	if (priv->devicetype) free(priv->devicetype);
 
-	free(ff->normalgc);
-	free(ff);
+	free(priv->normalgc);
+	free(priv);
+
+	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
 	DPRINT("display-fbdev: GGIdlcleanup done.\n");
 
 	return 0;
 }
 
-static void fbdev_send_expose_event(ggi_visual *vis)
+
+int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
-	ggi_event ev;
+	fbdev_hook *priv;
+	gii_input *inp;
 
-	ev.any.size   = sizeof(ggi_expose_event);
-	ev.any.type   = evExpose;
-	ev.any.origin = GII_EV_ORIGIN_NONE;
-	ev.any.target = GII_EV_TARGET_ALL;
+	DPRINT("display-fbdev: GGIdlinit start.\n");
 
-	ev.expose.x = ev.expose.y = 0;
-	ev.expose.w = LIBGGI_VIRTX(vis);
-	ev.expose.h = LIBGGI_VIRTY(vis);
 
-	if (vis->input) {
-		giiEventSend(vis->input, &ev);
+	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(fbdev_hook));
+	
+	priv->fb_ptr = NULL;
+	priv->inp = NULL;
+	priv->have_kgi = 0;
+		
+	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
+		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
+			fbdev_options, FBDEV_OPTIONS) == NULL) {
+			
+			fprintf(stderr, "display-fbdev: error in "
+				"$GGI_FBDEV_OPTIONS.\n");
+			free(priv);
+			return GGI_DL_ERROR;
+		}
+	}
+	
+	if (args) {
+		args = ggParseOptions((char *)args, fbdev_options,
+				FBDEV_OPTIONS);
+
+		if (args == NULL) {
+			
+			fprintf(stderr, "display-fbdev: error in "
+				"arguments.\n");
+			free(priv);
+			return GGI_DL_ERROR;
+		}
 	}
 
-	DPRINT_EVENTS("display-fbdev: EXPOSE sent.\n");
-}
 
-int GGI_fbdev_flush(ggi_visual *vis, int tryflag)
-{
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+	/* handle args */
 
-	/* Putting this here is far from ideal.  If the application
-	 * never calls ggiFlush (and when in SYNC mode, that is
-	 * perfectly OK), then it will never receive evExpose events.  
-	 *
-	 * But it can't be put into handle_switched_back() since that
-	 * function is called from a signal handler -- which could have
-	 * interrupted a "critical section" in the event queuing code.
-	 */
+	while (args && *args && isspace(*args)) args++;
 
-	if (tryflag && ff->need_redraw) {
-		fbdev_send_expose_event(vis);
-		ff->need_redraw = 0;
+	if (args && *args) {
+		priv->devicetype = strdup(args);
+	} else if (getenv("FRAMEBUFFER") != NULL) {
+		priv->devicetype = strdup(getenv("FRAMEBUFFER"));
+	} else {
+		priv->devicetype = strdup("/dev/fb0");
 	}
-	 
-	return 0;
+	
+	priv->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE;
+
+	if (toupper(fbdev_options[0].result[0]) != 'N') {
+		priv->inputs = 0;
+	}
+	if (toupper(fbdev_options[1].result[0]) != 'N') {
+		priv->inputs &= ~FBDEV_INP_KBD;
+	}
+	if (toupper(fbdev_options[2].result[0]) != 'N') {
+		priv->inputs &= ~FBDEV_INP_MOUSE;
+	}
+	
+
+	/* now open the framebuffer device */
+
+	LIBGGI_FD(vis) = open(priv->devicetype, O_RDWR);
+
+	if (LIBGGI_FD(vis) < 0) {
+		fprintf(stderr, "display-fbdev: Couldn't open "
+			"framebuffer device %s: %s\n", priv->devicetype,
+			strerror(errno));
+
+		free(priv->devicetype); free(priv);
+		return GGI_DL_ERROR;
+	}
+
+	/* read original mode on framebuffer */
+
+	if ((ioctl(LIBGGI_FD(vis),FBIOGET_FSCREENINFO,&priv->orig_fix) < 0) ||
+	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&priv->orig_var) < 0)) {
+	    
+		perror("display-fbdev: GET_SCREENINFO");
+
+		close(LIBGGI_FD(vis)); LIBGGI_FD(vis) = -1;
+		free(priv->devicetype); free(priv);
+		return GGI_DL_ERROR;
+	}
+
+	LIBGGI_GC(vis) = priv->normalgc = _ggi_malloc(sizeof(ggi_gc));
+
+	/* Open keyboard and mouse input */
+	if (priv->inputs & FBDEV_INP_KBD) {
+		gii_inputlinkbd_arg linkbdarg;
+
+		/* Fbcon handles the hw on console switch */
+		linkbdarg.switchaway = linkbdarg.switchback = NULL;
+		linkbdarg.funcarg = NULL;
+
+		linkbdarg.dohalt = 1;
+		linkbdarg.onconsole = 1;
+
+		priv->inp = vis->input
+			= giiOpen("input-linux-kbd", &linkbdarg, NULL);
+
+		if (vis->input == NULL) {
+			fprintf(stderr, "display-fbdev: Couldn't open kbd.\n");
+			close(LIBGGI_FD(vis));
+			free(priv->normalgc); free(priv);
+			return GGI_DL_ERROR;
+		}
+	}
+	if (priv->inputs & FBDEV_INP_MOUSE) {
+		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
+			vis->input = giiJoinInputs(vis->input, inp);
+		}
+	}
+
+	/* Mode management */
+	vis->opdisplay->getmode   = GGI_fbdev_getmode;
+	vis->opdisplay->setmode   = GGI_fbdev_setmode;
+	vis->opdisplay->checkmode = GGI_fbdev_checkmode;
+	vis->opdisplay->getapi    = GGI_fbdev_getapi;
+	vis->opdisplay->flush     = GGI_fbdev_flush;
+	vis->opdisplay->setflags  = GGI_fbdev_setflags;
+
+	/* Register cleanup handler */
+	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
+
+	DPRINT("display-fbdev: GGIdlinit success.\n");
+
+	return GGI_DL_OPDISPLAY;
 }
 
+int GGIdlcleanup(ggi_visual *vis)
+{
+	return do_cleanup(vis);
+}
 
 #include <ggi/internal/ggidlinit.h>

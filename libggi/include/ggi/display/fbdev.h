@@ -28,8 +28,6 @@
 #ifndef _GGI_DISPLAY_FBDEV_H
 #define _GGI_DISPLAY_FBDEV_H
 
-#include <unistd.h>
-#include <termios.h>
 #include <linux/fb.h>
 
 #include <ggi/internal/ggi-dl.h>
@@ -39,7 +37,6 @@ ggifunc_setmode		GGI_fbdev_setmode;
 ggifunc_checkmode	GGI_fbdev_checkmode;
 ggifunc_resetmode	GGI_fbdev_resetmode;
 ggifunc_getapi		GGI_fbdev_getapi;
-ggifunc_flush		GGI_fbdev_flush;
 ggifunc_setflags	GGI_fbdev_setflags;
 		
 ggifunc_setpalvec	GGI_fbdev_setpalvec;
@@ -77,7 +74,7 @@ typedef struct fbdev_hook
 
 	/* Miscellaneous */
 	int inputs;
-	int need_redraw;
+	gii_input *inp;
 	
 	/* Kgicon specific */
 	ggi_gc *normalgc;
@@ -86,25 +83,16 @@ typedef struct fbdev_hook
 } fbdev_hook;
 
 #define FBDEV_PRIV(vis) ((fbdev_hook *)LIBGGI_PRIVATE(vis))
-#define VTSWITCH_VT_FD(vis) (FBDEV_PRIV(vis)->vtswitchfd)
 
 #define FBDEV_INP_KBD    0x01
 #define FBDEV_INP_MOUSE  0x02
 
-
-/* Linux_common routines */
-
-extern int  vtswitch_open(ggi_visual *vis);
-extern void vtswitch_close(ggi_visual *vis);
-
-
 /* Internal routines */
+void _GGI_fbdev_save_palette(ggi_visual *vis);
+void _GGI_fbdev_save_panning(ggi_visual *vis);
 
-extern void _GGI_fbdev_save_palette(ggi_visual *vis);
-extern void _GGI_fbdev_save_panning(ggi_visual *vis);
-
-extern void _GGI_fbdev_restore_palette(ggi_visual *vis);
-extern void _GGI_fbdev_restore_panning(ggi_visual *vis);
+void _GGI_fbdev_restore_palette(ggi_visual *vis);
+void _GGI_fbdev_restore_panning(ggi_visual *vis);
 
 
 #endif /* _GGI_DISPLAY_FBDEV_H */
