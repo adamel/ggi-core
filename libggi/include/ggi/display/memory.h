@@ -69,7 +69,7 @@ typedef struct {
 	int		inputoffset;
 	int		physzflags;
 	ggi_coord	physz;
-	ggi_pixel	r_mask, g_mask, b_mask;
+	ggi_pixel	r_mask, g_mask, b_mask, a_mask;
 	int		fstride;
 	int		noblank;
 	ggifunc_fillscreen     *oldfillscreen;

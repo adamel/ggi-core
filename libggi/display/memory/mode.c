@@ -120,6 +120,7 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = priv->r_mask;
 		LIBGGI_PIXFMT(vis)->green_mask = priv->g_mask;
 		LIBGGI_PIXFMT(vis)->blue_mask  = priv->b_mask;
+		LIBGGI_PIXFMT(vis)->alpha_mask  = priv->a_mask;
 	}
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
