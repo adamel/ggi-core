@@ -173,7 +173,6 @@ if ((width[0] == ret_width) && (height[0] == ret_height)) {	\
 			if (depth[0] > maxdepth) {
 				depth[0] = maxdepth;
 				handle->res_state |= GA_STATE_MODIFIED;
-				goto err0;
 			}	/* if */
 
 			GA_CHECK_SPRITE(sprite_cursor_exit, sprite_cursor_err);
