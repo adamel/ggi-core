@@ -108,13 +108,12 @@ extern int GGI_file_resetmode(ggi_visual *vis);
 /* LibGGI Interface
  */
  
-ggifunc_getmode		GGI_file_getmode;
-ggifunc_setmode		GGI_file_setmode;
-ggifunc_checkmode	GGI_file_checkmode;
-ggifunc_getapi		GGI_file_getapi;
-ggifunc_setflags	GGI_file_setflags;
-ggifunc_setpalvec	GGI_file_setpalvec;
-
+ggifunc_getmode			GGI_file_getmode;
+ggifunc_setmode			GGI_file_setmode;
+ggifunc_checkmode		GGI_file_checkmode;
+ggifunc_getapi			GGI_file_getapi;
+ggifunc_setflags		GGI_file_setflags;
+ggifunc_setPalette	GGI_file_setPalette;
 
 /**************************************************************************
 

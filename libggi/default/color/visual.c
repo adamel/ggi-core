@@ -105,6 +105,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			vis->opcolor->mapcolor   = GGI_color_PAL_mapcolor;
 			vis->opcolor->unmappixel = GGI_color_PAL_unmappixel;
 			vis->opcolor->getpalvec  = GGI_color_getpalvec;
+			vis->opcolor->setpalvec  = GGI_color_setpalvec;
 			break;
 
 		case GT_TRUECOLOR:

@@ -202,7 +202,7 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->opcolor->unmappixel=GGI_tile_unmappixel;
 	vis->opcolor->setpalvec=GGI_tile_setpalvec;
 	vis->opcolor->getpalvec=GGI_tile_getpalvec;
-
+	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
 	return 0;

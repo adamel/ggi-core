@@ -92,7 +92,7 @@ ggifunc_crossblit	GGI_monotext_crossblit;
 ggifunc_fillscreen	GGI_monotext_fillscreen;
 
 ggifunc_setorigin	GGI_monotext_setorigin;
-ggifunc_setpalvec	GGI_monotext_setpalvec;
+ggifunc_setPalette	GGI_monotext_setPalette;
 
 typedef struct ggi_monotext_priv {
 	ggi_visual_t parent;

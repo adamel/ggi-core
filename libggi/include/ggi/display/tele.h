@@ -76,7 +76,7 @@ ggifunc_setmode		GGI_tele_setmode;
 ggifunc_checkmode	GGI_tele_checkmode;
 ggifunc_flush		GGI_tele_flush;
 
-ggifunc_setpalvec	GGI_tele_setpalvec;
+ggifunc_setPalette	GGI_tele_setPalette;
 ggifunc_putpixel_nc	GGI_tele_putpixel_nc;
 ggifunc_putpixel	GGI_tele_putpixel;
 ggifunc_puthline	GGI_tele_puthline;
