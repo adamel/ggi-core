@@ -71,7 +71,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_EARGINVAL;
 	}
 
-	priv = FILE_PRIV(vis) = malloc(sizeof(ggi_file_priv));
+	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(ggi_file_priv));
 	if (priv == NULL) return GGI_ENOMEM;
 
 	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
