@@ -1,0 +1,22 @@
+------------------------------------------
+Status symbols
+------------------------------------------
+- still to do
+* completed
+
+------------------------------------------
+Next release
+------------------------------------------
+Version : ?
+Due : ?
+
+- implement 2D range manager and finish batchop in libmmutil.
+- merge the storage handlers (written by Brian)
+- finish stubs target
+- cleanup X-target
+- finish fbdev target
+- implement storage sharing
+
+------------------------------------------
+Long-term plan
+------------------------------------------
