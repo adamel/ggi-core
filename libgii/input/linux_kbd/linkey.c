@@ -236,10 +236,6 @@ uint32 _gii_linkey_symtrans(int keysym, int shift)
 
 #ifdef WANT_TRANSLATE_SHIFT
 
-//#define SHIFT_MODS  ((1<<KG_SHIFT) | (1<<KG_SHIFTL) | (1<<KG_SHIFTR))
-//#define CTRL_MODS   ((1<<KG_CTRL)  | (1<<KG_CTRLL) | (1<<KG_CTRLR))
-//#define ALT_MODS    ((1<<KG_ALT)   | (1<<KG_ALTGR))
-
 int _gii_linkey_shifttrans(int shift)
 {
 	return  ((shift & SHIFT_MODS) ? (1 << GII_KM_SHIFT) : 0) |
