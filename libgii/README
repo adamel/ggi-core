@@ -20,9 +20,10 @@ Requirements
 ============
 
 * Most likely GNU Make.
-* dlopen() function in -lc or -ldl
 * Linux for linux-kbd inputlib (but not for linux-mouse, despite the name...)
+* VGL library if using display-vgl target.
 * X Window System for x/xwin inputlibs.
+* other libraries for other targets, such as aalib and SVGAlib.
 
 
 How to install and use
