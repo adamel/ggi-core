@@ -158,10 +158,9 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 	GIIDPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", inp);
 
 	if (priv->lock) ggLock(priv->lock);
-	
-	n = XEventsQueued(priv->disp, QueuedAfterReading);
 
-	while (n) {
+	n = 0;
+	while (n || (n = XEventsQueued(priv->disp, QueuedAfterReading))) {
 		XEvent xev;
 		gii_event giiev;
 		unsigned int keycode;
@@ -363,6 +362,8 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 		   Well, this makes GCC happy at least... */
 		while(0){};
 	}
+	ggUnlock(priv->lock);
+
 	if (havecached) {
 		_giiEvQueueAdd(inp, &releasecache);
 		rc |= emKeyRelease;
@@ -370,7 +371,6 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			priv->symstat[releasecache.key.label] = 0;
 		}
 	}
-	ggUnlock(priv->lock);
 
 	return rc;
 }

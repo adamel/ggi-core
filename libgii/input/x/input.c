@@ -99,9 +99,8 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 	Time      releasetime = 0;
 	int       havecached = 0;
 
-	n = XPending(priv->disp);
-
-	while (n) {
+	n = 0;
+	while (n || (n = XPending(priv->disp))) {
 		XEvent xev;
 		gii_event giiev;
 		unsigned int keycode;
