@@ -161,7 +161,7 @@ BasicConsistency(void)
 				pass=0;break;
 			}
 		}
-		if (pass) printf("passed.\n"); else printf("failed at %x.\n",x);
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 
 	/* Get/Put/DrawPixel consistency test */
@@ -176,7 +176,7 @@ BasicConsistency(void)
 	  		ggiGetPixel(mode.vis,x,y,&i);
 	  		if ( i != 0 ) 
 	  		{
-	  			printf("Warning: Screen not blank at %d,%d (%x)\n",x,y,i);
+	  			fprintf(stderr,"Warning: Screen not blank at %d,%d (%x)\n",x,y,i);
 	  			c++;
 	  			if (c>16)
 	  			{
@@ -202,7 +202,7 @@ ColorWrap(void)
 			ggiPutPixel(mode.vis,0,0,i);
 			ggiGetPixel(mode.vis,0,0,&c);
 			if ( i != c ) 
-			{	fprintf(stderr,"at %d\n",i);
+			{	fprintf(stderr,"at %08x.\n",i);
 				break;
 			}
 		}
@@ -230,13 +230,14 @@ Hline(void)
 				if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y ) {
 					ggiFillscreen(mode.vis);
 					pass=0;
+					if (flags&BREAK_UNCONSISTENT) { x=mode.vx; break; }
 					fprintf(stderr,"Error:Hline(%d,0,%d); consistency failed (%d pixels measured).\n",x,y,c);
 				} else {
 					ggiDrawHLine(mode.vis,x,0,y);
 				}
 			}
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 }
 
@@ -261,11 +262,12 @@ Vline(void)
 				if ((c=getnumpixels(0,0,1,mode.vy-1))!=x || (c=getnumpixels(0,y,0,x+y-1))!=x )
 				{
 					pass=0;
+					if (flags&BREAK_UNCONSISTENT) { y=mode.vy; break; }
 					fprintf(stderr,"Error:Vline(0,%d,%d); consistency failed (%d pixels measured).\n",y,x,c);
 				}
 			}
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 }
 
@@ -287,14 +289,15 @@ CheckLine(ggi_visual_t vis,int x1,int y1,int x2,int y2)
 		cy=(y1*xx+y2*(max-xx)+max/2)/max;
 		ggiGetPixel (vis,cx,cy,&c);
 	  	if (c==0) { 
-	  		printf("Line: Unset pixel %d,%d in line(%d,%d,%d,%d).\n",
+	  		fprintf(stderr,"Line: Unset pixel %d,%d in line(%d,%d,%d,%d).\n",
 	  			  cx,cy,x1,y1,x2,y2);
 			fail=1;
+			if (flags&BREAK_UNCONSISTENT) break;
 	  	}
 		ggiDrawPixel(vis,cx,cy);
 	}
 	if ((c=getnumpixels(0,0,120,120))!=0)
-	{	printf("Line: %d surplus pixels in line(%d,%d,%d,%d).\n",
+	{	fprintf(stderr,"Line: %d surplus pixels in line(%d,%d,%d,%d).\n",
   			  c,x1,y1,x2,y2);
 		ggiFillscreen(vis);
 		fail=1;
@@ -399,13 +402,14 @@ Box(void)
 				if ((c=getnumpixels(0,0,mode.vx-1,1))!=0) {
 					ggiFillscreen(mode.vis);
 					pass=0;
+					if (flags&BREAK_UNCONSISTENT) { x=mode.vx; break; }
 					fprintf(stderr,"Error:Box(%d,0,%d,0); consistency failed (%d pixels measured - should be 0).\n",x,y,c);
 				} else {
 					ggiDrawBox(mode.vis,x,0,y,0);
 				}
 			}
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 		pass=1;
 		fprintf(stderr,"Consistency: Testing box height=1 ... ");
 		for (x=0;x<mode.vx;x++) {
@@ -417,13 +421,14 @@ Box(void)
 				if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y) {
 					ggiFillscreen(mode.vis);
 					pass=0;
+					if (flags&BREAK_UNCONSISTENT) { x=mode.vx; break; }
 					fprintf(stderr,"Error:Box(%d,0,%d,0); consistency failed (%d pixels measured - should be %d).\n",x,y,c,y);
 				} else {
 					ggiDrawBox(mode.vis,x,0,y,0);
 				}
 			}
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 		pass=1;
 		fprintf(stderr,"Consistency: Testing box all aspects ... ");
 		for (x=0;x<32;x++) {
@@ -435,13 +440,14 @@ Box(void)
 				if ((c=getnumpixels(0,0,120,120))!=x*y || getnumpixels(0,0,x-1,y-1)!=x*y) {
 					ggiFillscreen(mode.vis);
 					pass=0;
+					if (flags&BREAK_UNCONSISTENT) { x=32; break; }
 					fprintf(stderr,"Error:Box(0,0,%d,%d); consistency failed (%d pixels measured - should be %d).\n",x,y,c,x*y);
 				} else {
 					ggiDrawBox(mode.vis,0,0,x,y);
 				}
 			}
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 		pass=1;
 		fprintf(stderr,"Consistency: Testing box all alignments ... ");
 		for (x=0;x<15;x++) {
@@ -455,6 +461,7 @@ Box(void)
 						/* for speed reasons, we hope for no stray pixels far away ... */
 						if ((c=getnumpixels(0,0,40,40))!=x1*y1 || getnumpixels(x,y,x+x1-1,y+y1-1)!=x1*y1) {
 							ggiFillscreen(mode.vis);
+							if (flags&BREAK_UNCONSISTENT) { x=y=x1=y1=32; break; }
 							pass=0;
 							fprintf(stderr,"Error:Box(%d,%d,%d,%d); consistency failed (%d pixels measured - should be %d).\n",x,y,x1,y1,c,x1*y1);
 						} else {
@@ -464,7 +471,7 @@ Box(void)
 				}
 			}
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
@@ -531,7 +538,7 @@ CopyBox(void)
 			}
 			if (!pass) break;
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
@@ -590,7 +597,7 @@ CopyBox(void)
 			}
 			if (!pass) break;
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
@@ -649,7 +656,7 @@ CopyBox(void)
 			}
 			if (!pass) break;
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
@@ -695,7 +702,7 @@ CopyBox(void)
 			}
 			if (!pass) break;
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
@@ -741,7 +748,7 @@ CopyBox(void)
 			}
 			if (!pass) break;
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
@@ -787,7 +794,7 @@ CopyBox(void)
 			}
 			if (!pass) break;
 		}
-		if (pass) printf("passed.\n"); else printf("failed.\n");
+		if (pass) fprintf(stderr,"passed.\n"); else fprintf(stderr,"failed at %x.\n",x);
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
