@@ -147,7 +147,9 @@ static void dointel(unsigned long maxi)
 	if (maxi >= 1) {
 		/* Family/model/type etc */
 		int extended_model = -1, extended_family = -1;
-		unsigned long clf, apic_id, feature_flags, feature_flags2;
+		unsigned long clf, apic_id;
+		unsigned long feature_flags;	/* X86 %edx CPUID feature bits */
+		unsigned long feature2_flags;	/* X86 %ecx CPUID feature bits */
 		unsigned long stepping, model, family,
 			type, reserved, brand, siblings;
 
@@ -161,7 +163,7 @@ static void dointel(unsigned long maxi)
 		apic_id = (ebx_r >> 24) & 0xff;
 		siblings = (ebx_r >> 16) & 0xff;
 		feature_flags = edx_r;
-		feature_flags2 = ecx_r;	/* Used to determine SSE 3 */
+		feature2_flags = ecx_r;	/* Used to determine SSE 3 */
 
 		switch (family) {	/* switch kept in case we want it */
 		case 3:
@@ -299,9 +301,13 @@ static void dointel(unsigned long maxi)
 		if (feature_flags & (1 << 26)) {
 			swars_detected |= GG_SWAR_SSE2;
 		}	/* if */
-		if (feature_flags2 & (1 << 0)) {
+		if (feature2_flags & (1 << 0)) {
 			swars_detected |= GG_SWAR_SSE3;
-		}
+		}	/* if */
+		if (feature2_flags & 0x20000000) {
+			/* EM64T detected */
+			swars_detected |= GG_SWAR_64BITC;
+		}	/* if */
 
 	}	/* if */
 }	/* dointel */
