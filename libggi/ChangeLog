@@ -1,3 +1,14 @@
+1999-05-05 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/linvtsw/visual.c:
+	Detach from our old controlling tty if we're opening a new VT.
+
+	* display/fbdev/visual.c, display/fbdev/color.c, include/ggi/display/fbdev.h:
+	If we're going to open a new VT, do it before we open the framebuffer
+	device so we get associated with the right VT.
+	Don't call FBIOPUTCMAP when we're switched away - save palette changes
+	until switchback.
+
 1999-05-02 Marcus Sundberg [marcus@ggi-project.org]
 
 	* programs/check/structs.c:
