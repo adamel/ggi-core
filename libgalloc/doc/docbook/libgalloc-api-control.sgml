@@ -283,6 +283,7 @@ As a special case, if <parameter/result/ points to <parameter/request/,
 the results will be placed into the given list without changing any handle
 values in the list.
 </para>
+<para>
 In ggiGACheck's result list, properties of the resources may have been adjusted
 according to LibGAlloc's rules for request list processing and automatic
 sizing: in a successful resource, only GGI_AUTOS and values in resources
