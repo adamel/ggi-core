@@ -753,9 +753,11 @@ int main(int argc, char **argv)
 	scale(vissizey/150.0/1.10*0.5);	/* Scale to 50% of screen */
 	Matrix_times_Matrix((double *)current,(double *)speed);
 	stop_speed();
-//	turn_add(0,2,-M_PI/180.0);
-//	turn_add(0,1,-M_PI/180.0);
-//	turn_add(2,1,-M_PI/180.0);
+#if 0
+	turn_add(0,2,-M_PI/180.0);
+	turn_add(0,1,-M_PI/180.0);
+	turn_add(2,1,-M_PI/180.0);
+#endif
 
 	while(noquit) {
 		
