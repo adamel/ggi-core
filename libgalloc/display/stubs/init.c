@@ -81,7 +81,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->_mode = GALLOC_Stubs__Mode;
 
         /*-* Apply initial values */
-	priv->haslist = stubs_haslist;
+	if (priv->haslist == priv->dummy)
+		priv->haslist = stubs_haslist;
 
 	priv->rtstrings = rtstrings;
 	priv->rtsubstrings = malloc(GA_RTNUM * sizeof(char **));

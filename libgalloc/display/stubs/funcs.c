@@ -197,8 +197,13 @@ static int carb_str(char *buf, int size, struct ggiGA_resource_props *props) {
 	c = &(props->sub.carb);
 	return snprintf(buf, size, 
 			"     +Props:  \n"
-			"     %i blocks",
-			c->numblock
+			"     %i blocks \n"
+			"           ROP      MATH     ADJ \n"
+			"     can:  %8.8x %8.8x %8.8x \n"
+			"     must: %8.8x %8.8x %8.8x \n",
+			c->numblock,
+			c->can.rop, c->can.math, c->can.adj,
+			c->must.rop, c->must.math, c->must.adj
 			);
 }
 

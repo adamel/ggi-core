@@ -38,12 +38,12 @@ static struct ggiGA_resource_props drawcarb_props = {
   sub: {
     carb: {
       can: {
-	rop:	ROP_ALPHA_AUX | ROP_Z,
+	rop:	LL_ROP_ALPHA_AUX | LL_ROP_Z,
 	math:   0xffffffff,  /* All math functions supported. */
 	adj:    0
       },
       must: {
-	rop:    ROP_AUX,     /* side-buffers only */
+	rop:    LL_ROP_AUX,     /* side-buffers only */
 	math:   0,           /* No math is mandatory. */
 	adj:    0
       }
