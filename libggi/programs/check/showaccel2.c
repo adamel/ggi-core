@@ -265,12 +265,12 @@ int main(int argc, char *argv[])
 				read(p_fd[0], cnt, 7);
 				break;
 		}
+		/* Print the measured data
+		 */
+		c1 = atoi(cnt);
+		if (c2==0) c2=1;
+		printf("Ratio : %8d : %8d = %2f\n",c1,c2,(double)c1/(double)c2);
 	}
-	/* Print the measured data
-	 */
-	c1 = atoi(cnt);
-	if (c2==0) c2=1;
-	printf("Ratio : %8d : %8d = %2f\n",c1,c2,(double)c1/(double)c2);
 
 	/* Close down LibGGI.
 	 */
