@@ -30,9 +30,19 @@
 
 #include <linux/input.h>
 
+#define BITS_PER_LONG (sizeof(long) * 8)
+#define NBITS(x) ((((x)-1)/BITS_PER_LONG)+1)
+#define OFF(x)  ((x)%BITS_PER_LONG)
+#define BIT(x)  (1UL<<OFF(x))
+#define LONG(x) ((x)/BITS_PER_LONG)
+#define test_bit(bit, array)    ((array[LONG(bit)] >> OFF(bit)) & 1)
+
 typedef struct {
 	int fd;
 	int eof;
+	unsigned long bit[EV_MAX][NBITS(KEY_MAX)];
+	gii_cmddata_getdevinfo devinfo;
+	gii_cmddata_getvalinfo valinfo[KEY_MAX];
 } gii_levdev_priv;
 
 #define LEVDEV_PRIV(inp)  ((gii_levdev_priv *) inp->priv)
