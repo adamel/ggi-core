@@ -15,7 +15,7 @@ LibGII is an input library developed by the `GGI Project`_.  Its
 design philosophy is similar to LibGGI, which deals with graphics
 output.
 
-.. _GGI Project: http:www.ggi-project.org
+.. _GGI Project: http://www.ggi-project.org
 
 LibGII is based on the concept of input streams, which virtualize
 access to the underlying input drivers. Events from various input
@@ -47,7 +47,7 @@ user, which affect the behaviour of LibGII:
         This setting does not affect LibGGI visuals automatically
 	opening inputs. Use the ``GGI_INPUTx`` variable instead.
 
-`GGI_DEBUG`
+`GII_DEBUG`
     The debug level for LibGII:
 
     - 0 or unset : debug output is off; debugging is off
