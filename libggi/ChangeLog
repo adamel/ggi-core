@@ -1,3 +1,21 @@
+1999-12-18 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/fbdev/mode.c:
+	Leave freeing DB resource structures to whoever allocates them.
+
+	* display/fbdev/visual.c, include/ggi/display/fbdev.h:
+	Declare GGI_fbdev_kgicommand at the right place.
+
+	* default/fbdev/mga/2164w/gtext.c:
+	AR3 is 27 bits wide for monochrome blits.
+
+	* default/fbdev/mga/2164w/m2164w.h:
+	Added RS27() macro.
+
+	* default/fbdev/mga/2164w/visual.c:
+	Free DB resource structures at cleanup time.
+	Fixed alignment of fontoffset.
+
 1999-12-18 Andreas Beck [becka@ggi-project.org]
 
 	* display/fbdev/mode.c, display/fbdev/visual.c, default/kgi/box.c, default/kgi/copybox.c, default/kgi/line.c:
