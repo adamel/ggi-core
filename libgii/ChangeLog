@@ -1,5 +1,11 @@
 1999-02-25 Marcus Sundberg [marcus@ggi-project.org]
 
+	* Makefile.am:
+	Do 'include' subdir first, as the libs depend on system.h.
+
+	* input/linux_kbd/Makefile.am, input/linux_mouse/Makefile.am, input/stdin/Makefile.am, input/xwin/Makefile.am:
+	Explicitly link with LibGG when we use it.
+
 	* gg/dl.c:
 	Fixed up error message when loading a module fails.
 
