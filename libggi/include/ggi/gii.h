@@ -17,50 +17,17 @@
  *
  */
               
-#ifndef _GII_H_
-#define _GII_H_
+#ifndef _GGI_GII_H
+#define _GGI_GII_H
 
-#include <sys/time.h>
-#include <sys/types.h>
-#include <unistd.h>
-
-#include <ggi/types.h>
 #include <ggi/ggi.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */
 
-
-
-/* The struct internally:
- */
-
 #ifndef _BUILDING_LIBGGI
 typedef void *gii_input_t;
-#else
-typedef struct gii_input {
-	unsigned int		version;
-	ggi_mutex		mutex;        /* Lock when changing.. */
-	struct gii_input *next,*prev;        /* Ring structure */
-
-	ggi_dlhandle		*dlhand;	/* for closing */
-
-	int 			maxfd;
-	fd_set			fdset;
-	ggi_event_mask		curreventmask;
-
-	ggi_event_mask		(*GIIeventpoll)(struct gii_input *vis,ggi_event_mask mask,struct timeval *t);
-	int			(*GIIeventread)(struct gii_input *vis,ggi_event *ev,ggi_event_mask mask);
-	int			(*GIIseteventmask)(struct gii_input *vis, ggi_event_mask evm);
-	ggi_event_mask		(*GIIgeteventmask)(struct gii_input *vis);
-	int			(*GIIgetselectfdset)(struct gii_input *vis, fd_set *readfds);
-	int			(*GIIclose)(struct gii_input *vis);
-
-	void 			*priv;
-} gii_input;
-
-typedef struct gii_input *gii_input_t;
 #endif
 
 /***********************************************************
@@ -106,4 +73,4 @@ ggi_event_mask giiGetEventMask(gii_input_t vis);
 }
 #endif /* __cplusplus */
 
-#endif /* _GII_H_ */
+#endif /* _GGI_GII_H */

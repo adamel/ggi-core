@@ -5,8 +5,6 @@ top_srcdir = @top_srcdir@
 
 SOURCES= input.c
 
-INCS=-I$(strip $(word 1,$(wildcard /usr/X11*/include /usr/openwin/include /usr/include/X11)))
-
 SUBLIB = stdin
 
 include ${top_srcdir}/Makerules

@@ -23,10 +23,12 @@
 */
 
 #include <stdlib.h>
-#include <dlfcn.h>
 
-#include <ggi/internal/internal.h>
-#include <ggi/gii.h>
+#include <ggi/internal/gii.h>
+
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 
 struct queue {
 	int haverelease;
@@ -69,7 +71,6 @@ int GII_stdin_read(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
 		return 0;
 	}
 	/* FIXME keyev->time=;*/
-
 	read(0,&buf,sizeof(buf));
 
 	/* We just pretend to have a key for each sym ... */

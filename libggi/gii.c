@@ -32,8 +32,7 @@
 #define GII_VERSIONCODE		0x00000001
 #define GII_COMPATIBLE_MASK	0xffffff00
 
-#include <ggi/internal/internal.h>
-#include <ggi/gii.h>
+#include <ggi/internal/gii.h>
 
 #include "display/common/parse-target.inc"
 
