@@ -131,9 +131,8 @@ void convergence(ggi_visual_t vis)
 	f[2]=blue;
 
 	for (k=0;k<4;k++){
-		ggiSetGCForeground(vis,0);
-		ggiDrawBox(vis,0,0,xmax,ymax);
-		ggiSetGCForeground(vis,2);
+		ggiSetGCForeground(vis,black);
+		ggiFillscreen(vis);
 		for (i=0;i<=PARTSHOR;i++){
 			for (j=0;j<=PARTSVERT;j++){
 				ggiSetGCForeground(vis,f[(i+j+k)%3]);
