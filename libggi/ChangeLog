@@ -1,5 +1,8 @@
 1999-02-20 Marcus Sundberg [marcus@ggi-project.org]
 
+	* doc/env.txt:
+	GGI_FILTER is obsoleted by GII_GLOBAL_FILTERS.
+
 	* display/aa/giievents.c, display/fbdev/visual.c, display/file/mode.c, display/memory/visual.c, display/tele/events.c, display/terminfo/input.c, include/ggi/display/tele.h:
 	Fixed for new LibGII and new ggiFlush().
 
