@@ -21,9 +21,11 @@
 #include <stdarg.h>
 
 
+/* global variables */
 static int num_tests = 0;
 static int num_successfultests = 0;
 static int num_failedtests = 0;
+static int num_asserterrors = 0;
 
 
 static void printteststart(const char *funcname)
@@ -33,6 +35,14 @@ static void printteststart(const char *funcname)
 
 	num_tests++;
 }
+
+
+#define printassert(x, fmt...)	\
+	if (!(x)) {		\
+		printf(fmt);	\
+		fflush(stdout));\
+		num_asserterrors++;	\
+	}
 
 
 static void printsuccess(void)
@@ -66,5 +76,6 @@ static void printsummary(void)
 	printf("%2d tests run\n", num_tests);
 	printf("%2d tests successful\n", num_successfultests);
 	printf("%2d tests failed\n", num_failedtests);
+	printf("%2d assert failures\n", num_asserterrors);
 	fflush(stdout);
 }
