@@ -911,21 +911,21 @@ fi
 
 dnl Fixup exports of replacement for missing functions from libgg
 
-REPLACE_MEMCMP=""
 if test "x$ac_cv_func_memcmp_working" != "xyes"; then
-	REPLACE_MEMCMP="#define _GG_REPLACE_MEMCMP"
+	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
 	GG_EXTRA_SYMBOLS="ggmemcmp
 $GG_EXTRA_SYMBOLS"
+else
+	AC_SUBST(REPLACE_MEMCMP, ["/* using system memcmp */"])
 fi
-AC_SUBST(REPLACE_MEMCMP)
 
-REPLACE_STRTOUL=""
 if test "x$ac_cv_func_strtoul" != "xyes"; then
-	REPLACE_STRTOUL="#define _GG_REPLACE_STRTOUL"
+	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
 	GG_EXTRA_SYMBOLS="ggstrtoul
 $GG_EXTRA_SYMBOLS"
+else
+	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
 fi
-AC_SUBST(REPLACE_STRTOUL)
 
 if test "x$ac_cv_func_getopt" != "xyes"; then
 	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
