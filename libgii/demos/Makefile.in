@@ -87,11 +87,11 @@ VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
-EXTRA_PROGRAMS = xsendbut
+EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = demo filter
 
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include -I${top_builddir}
 
 LIBGII = ../gii/libgii.la
 demo_LDADD = ${LIBGII}
@@ -114,6 +114,10 @@ X_CFLAGS = @X_CFLAGS@
 X_LIBS = @X_LIBS@
 X_EXTRA_LIBS = @X_EXTRA_LIBS@
 X_PRE_LIBS = @X_PRE_LIBS@
+mhub_SOURCES = mhub.c
+mhub_OBJECTS =  mhub.o
+mhub_DEPENDENCIES =  ../gii/libgii.la
+mhub_LDFLAGS = 
 xsendbut_SOURCES = xsendbut.c
 xsendbut_OBJECTS =  xsendbut.o
 xsendbut_DEPENDENCIES = 
@@ -137,9 +141,9 @@ DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
 TAR = tar
 GZIP = --best
-DEP_FILES =  .deps/demo.P .deps/filter.P .deps/xsendbut.P
-SOURCES = xsendbut.c demo.c filter.c
-OBJECTS = xsendbut.o demo.o filter.o
+DEP_FILES =  .deps/demo.P .deps/filter.P .deps/mhub.P .deps/xsendbut.P
+SOURCES = mhub.c xsendbut.c demo.c filter.c
+OBJECTS = mhub.o xsendbut.o demo.o filter.o
 
 all: Makefile $(PROGRAMS)
 
@@ -218,6 +222,10 @@ clean-libtool:
 distclean-libtool:
 
 maintainer-clean-libtool:
+
+mhub: $(mhub_OBJECTS) $(mhub_DEPENDENCIES)
+	@rm -f mhub
+	$(LINK) $(mhub_LDFLAGS) $(mhub_OBJECTS) $(mhub_LDADD) $(LIBS)
 
 xsendbut: $(xsendbut_OBJECTS) $(xsendbut_DEPENDENCIES)
 	@rm -f xsendbut
