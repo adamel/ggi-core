@@ -572,20 +572,22 @@ int ggiGArm_check(rm_rangelist frame,
 	/* Find the upper limit. */
 	idx = 0;
 	while (RM_OWNER(frame,idx) != NULL) {
-	  if (RM_END(frame, idx) == SIZE_MAX) {
-	    /* This is the range that blocks off the area beyond the end of 
-	       the MMIO area.  */
-	    max = RM_START(frame, idx);
-	  }
-	  idx++;
-	}
+		if (RM_END(frame, idx) == SIZE_MAX) {
+			/* This is the range that blocks off the area
+			 * beyond the end of the MMIO area.
+			 */
+			max = RM_START(frame, idx);
+		}	/* if */
+		idx++;
+	}	/* while */
+
 	/* The nochange resources MUST be under that limit. */
 	idx = 0;
 	while (RM_OWNER(nochange,idx) != NULL) {
-	  LIB_ASSERT(RM_END(nochange,idx) <= max);
-	  if (RM_END(nochange,idx) > max) return -2;
-	  idx++;
-	}
+		LIB_ASSERT(RM_END(nochange,idx) <= max);
+		if (RM_END(nochange,idx) > max) return -2;
+		idx++;
+	}	/* while */
 
 	/* We could sort the nochange list (except for the "new" resources
 	 * in juggle) here in order to improve efficiency of rm_squish.
