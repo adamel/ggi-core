@@ -6,4 +6,4 @@ ggiinclude_HEADERS = auto.h \
 	libkgi.h kgi.h fbdev.h glide.h lcd823.h svgalib.h \
 	ipc.h memory.h tele.h file.h \
 	aa.h monotext.h vcsa.h \
-	directx.h quartz.h vgl.h
+	directx.h vgl.h
