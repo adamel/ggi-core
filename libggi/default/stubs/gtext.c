@@ -40,8 +40,8 @@ int GGI_stubs_getcharsize(ggi_visual *vis, int *width, int *height)
 	return 0;
 }
 
-static int GGIblit2c(ggi_visual *vis,int x,int y,
-				      int xwidth,int ywidth,void *field)
+static inline int 
+GGIblit2c(ggi_visual *vis, int x, int y, int xwidth, int ywidth, void *field)
 {
 	int xp,bp;
 	int color;
@@ -65,19 +65,6 @@ static int GGIblit2c(ggi_visual *vis,int x,int y,
 
 int GGI_stubs_putc(ggi_visual *vis,int x,int y,char c)
 {
-	int char_w, char_h;
-
-	ggiGetCharSize(vis, &char_w, &char_h);
-
-	if ((char_w != 8) && (char_h != 8)) {
-
-		/* Either we're in text mode, or some sub-library has
-		 * overridden charsize _without_ overriding putc.
-		 */
-		GGIDPRINT("generic-stubs: putc was not overridden.\n");
-		return -1;
-	}
-
 	return GGIblit2c(vis, x, y, 8, 8, font+((uint8)c<<3));
 }
 
