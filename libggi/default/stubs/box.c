@@ -65,14 +65,20 @@ int GGI_stubs_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	uint8 *src = (uint8 *) buffer;
 	int rowadd;
 
+	if (LIBGGI_GT(vis) & GT_SUB_PACKED_GETPUT) {
+		rowadd = (w * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+	} else {
+		rowadd = w * ((GT_SIZE(LIBGGI_GT(vis))+7)/8);
+	}
 
 	/* Pre-clipping, so we don't call PutHline without need */
-
 	if (y < LIBGGI_GC(vis)->cliptl.y) {
 		int diff = LIBGGI_GC(vis)->cliptl.y - y;
 		y += diff;
 		h -= diff;
+		src += diff*rowadd;
 	}
+
 	if (y+h > LIBGGI_GC(vis)->clipbr.y) {
 		h = LIBGGI_GC(vis)->clipbr.y - y;
 	}
@@ -80,14 +86,7 @@ int GGI_stubs_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	if ((h < 0) ||
 	    (x >= LIBGGI_GC(vis)->clipbr.x) ||
 	    (x+w <= LIBGGI_GC(vis)->cliptl.x)) {
-
 		return 0;
-	}
-
-	if (LIBGGI_GT(vis) & GT_SUB_PACKED_GETPUT) {
-		rowadd = (w * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
-	} else {
-		rowadd = w * ((GT_SIZE(LIBGGI_GT(vis))+7)/8);
 	}
 	
 	for (; h > 0; h--, y++, src += rowadd) {
