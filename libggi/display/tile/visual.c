@@ -72,7 +72,15 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 		sx = sy = vx = vy = 0;
 
-		sscanf(args, "%d,%d,%d,%d,%n", &sx, &sy, &vx, &vy, &n);
+		if(sscanf(args, "%d,%d,%d,%d,%n", &sx, &sy, &vx, &vy, &n)!=4) {
+			fprintf(stderr, "display-tile: The argument format is \"offx,offy,sizex,sizey,(subdisplay):...\",\n"
+					"              where offx and offy are the tile's offset from the main display,\n"
+					"                    sizex and sizey are the size of the tile,\n"
+					"                    subdisplay is the display name to open for the tile,\n"
+					"                and ... is more tiles following the same format as above...\n");
+			return GGI_DL_ERROR;
+		}
+		
 		args+=n;
 
 		tilehook->vis_origins[i].x = sx;
