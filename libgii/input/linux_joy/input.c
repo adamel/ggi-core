@@ -358,7 +358,7 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32 val)
 	gii_event ev;
 
 
-	if (val >= priv->num_axes) return -1;
+	if (val >= priv->num_axes) return GGI_ENOSPACE;
 	
 	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
 		       sizeof(gii_cmddata_getvalinfo));
@@ -394,11 +394,11 @@ static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 	if ((ev->any.target != inp->origin) &&
 	    (ev->any.target != GII_EV_TARGET_ALL)) {
 		/* not for us */
-		return -1;
+		return GGI_EEVNOTARGET;
 	}
 
 	if (ev->any.type != evCommand) {
-		return -1;
+		return GGI_EEVUNKNOWN;
 	}
 
 	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
@@ -422,7 +422,7 @@ static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 		return GII_linux_joy_sendvalinfo(inp, vi->number);
 	}
 
-	return -1;  /* Unknown command */
+	return GGI_EVUNKNOWN;  /* Unknown command */
 }
 
 
