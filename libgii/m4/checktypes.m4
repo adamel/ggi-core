@@ -55,21 +55,34 @@ else
   AC_MSG_ERROR(No 32-bit datatype on this system???)
 fi
 
+ac_cc_can_int64="no"
 if test "$ac_cv_sizeof_int" = "8"; then
   GGI_64="int"
-elif test "$ac_cv_sizeof_long" = "8"; then
-  GGI_64="long"
-elif test "$ac_cv_sizeof_char" = "8"; then
-  GGI_64="char"
-elif test "$ac_cv_sizeof_short" = "8"; then
-  GGI_64="short"
-elif test "$ac_cv_sizeof_long_long" = "8"; then
-  GGI_64="long long"
+  AC_CC_CAN_INT64
 fi
-
-have_64bit_int="no"
-if test -n "$GGI_64"; then
-   have_64bit_int="yes"
+if test "x$ac_cc_can_int64" = "xno"; then 
+  if test "$ac_cv_sizeof_long" = "8"; then
+    GGI_64="long"
+    AC_CC_CAN_INT64
+  fi
+fi
+if test "x$ac_cc_can_int64" = "xno"; then
+  if test "$ac_cv_sizeof_char" = "8"; then
+    GGI_64="char"
+    AC_CC_CAN_INT64
+  fi
+fi
+if test "x$ac_cc_can_int64" = "xno"; then
+  if test "$ac_cv_sizeof_short" = "8"; then
+    GGI_64="short"
+    AC_CC_CAN_INT64
+  fi
+fi
+if test "x$ac_cc_can_int64" = "xno"; then 
+  if test "$ac_cv_sizeof_long_long" = "8"; then
+    GGI_64="long long"
+    AC_CC_CAN_INT64
+  fi
 fi
 
 if test "x$ac_cc_can_int64" = "xno"; then 
