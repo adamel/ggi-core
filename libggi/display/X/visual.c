@@ -513,7 +513,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
                 _args.resizearg = vis;
 		_args.gglock = lock;
                 
-		if ((inp = giiOpen("xwin", &_args, NULL)) == NULL) {
+		inp = giiOpen("xwin", &_args, NULL);
+		GGIDPRINT_MISC("X: giiOpen returned with %p\n", inp);
+
+		if (inp == NULL) {
 			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
 			GGIclose(vis, dlh);
 			return GGI_ENODEVICE;
