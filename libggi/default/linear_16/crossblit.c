@@ -974,6 +974,7 @@ static inline void cb16to16_64bitc(ggi_visual *src, int sx, int sy, int w,
 				}
 			}
 
+			if (stopcol <= dstp) break;
 			tmp = 0;
 			cache = *srcp;
 			i = 0;
@@ -1124,6 +1125,7 @@ static inline void cb32to16_64bitc(ggi_visual *src, int sx, int sy, int w,
 				}
 			}
 
+			if (stopcol <= dstp) break;
 			tmp = 0;
 			cache = *srcp;
 			i = 0;
@@ -1345,6 +1347,7 @@ static inline void cb16to16_mmx(ggi_visual *src, int sx, int sy, int w, int h,
 				}
 			}
 
+			if (stopcol <= dstp) break;
 			tmp = 0;
 			cache = *srcp;
 			i = 0;
@@ -1510,7 +1513,7 @@ static inline void cb32to16_mmx(ggi_visual *src, int sx, int sy, int w, int h,
 				}
 			}
 
-			
+			if (stopcol <= dstp) break;
 			tmp = 0;
 			cache = *srcp;
 			i = 0;
