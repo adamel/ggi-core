@@ -127,6 +127,8 @@ typedef struct gii_any_event {
 #define GII_CMDFLAG_NODATA	(1<<31)	/* Event has no data */
 #define GII_CMDFLAG_PRIVATE	(1<<30) /* The code is specific to a certain
 					   inputlib */
+#define GII_CMDFLAG_EXTERNAL	(1<<29)	/* Event is sent to/from an external
+					   system (like LibGGI) */
 
 /*	These are used internally either to the application or the
 **	kernel. The recipient must not store references to the data.
