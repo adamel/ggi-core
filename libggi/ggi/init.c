@@ -39,6 +39,7 @@
 uint32                _ggiDebugState = 0;
 int                   _ggiDebugSync = 0;
 void                 *_ggiConfigHandle;
+void                 *_ggi_global_lock = NULL;
 
 /* Static variables */
 static struct {
@@ -63,7 +64,7 @@ int ggiInit(void)
 	const char *str;
 	
 	_ggiLibIsUp++;
-	if (_ggiLibIsUp>1) return 0;	/* Initialize only at first call. */
+	if (_ggiLibIsUp > 1) return 0;	/* Initialize only at first call. */
 
 	err = giiInit();
 	if (err) {
@@ -76,22 +77,28 @@ int ggiInit(void)
 		giiExit();
 		return GGI_EUNKNOWN;
 	}
+	if ((_ggi_global_lock = ggLockCreate()) == NULL) {
+		fprintf(stderr,"LibGGI: unable to initialize global mutex.\n");
+		ggLockDestroy(_ggiVisuals.mutex);
+		giiExit();
+		return GGI_EUNKNOWN;
+	}
 	_ggiVisuals.visuals = 0;
 	_ggiVisuals.visual = NULL;
 
-	str=getenv("GGI_DEBUG");
-	if (str!=NULL) {
-		_ggiDebugState=atoi(str);
-		DPRINT_CORE("Debugging=%d\n",_ggiDebugState);
+	str = getenv("GGI_DEBUG");
+	if (str != NULL) {
+		_ggiDebugState = atoi(str);
+		DPRINT_CORE("Debugging=%d\n", _ggiDebugState);
 	}
 
-	str=getenv("GGI_DEBUGSYNC");
-	if (str!=NULL) {
-		_ggiDebugSync=1;
+	str = getenv("GGI_DEBUGSYNC");
+	if (str != NULL) {
+		_ggiDebugSync = 1;
 	}
 		
-	str=getenv("GGI_DEFMODE");
-	if (str!=NULL) {
+	str = getenv("GGI_DEFMODE");
+	if (str != NULL) {
 		_ggiSetDefaultMode(str);
 	}
 
@@ -99,9 +106,10 @@ int ggiInit(void)
 	if (err == GGI_OK)
 		return GGI_OK;
 
-	fprintf(stderr,"LibGGI: couldn't open %s.\n", ggiconffile );
+	fprintf(stderr,"LibGGI: couldn't open %s.\n", ggiconffile);
 
 	ggLockDestroy(_ggiVisuals.mutex);
+	ggLockDestroy(_ggi_global_lock);
 	giiExit();
 	_ggiLibIsUp--;
 
@@ -110,11 +118,10 @@ int ggiInit(void)
 
 int ggiExit(void)
 {
-	ggi_extension *tmp,*next;
+	ggi_extension *tmp, *next;
 
 	DPRINT_CORE("ggiExit called\n");
-	if (!_ggiLibIsUp)
-		return -1;
+	if (!_ggiLibIsUp) return -1;
 
 	if (_ggiLibIsUp > 1) {
 		_ggiLibIsUp--;
@@ -122,20 +129,19 @@ int ggiExit(void)
 	}
 
 	DPRINT_CORE("ggiExit: really destroying.\n");
-	while (_ggiVisuals.visual!=NULL) 
-		ggiClose(_ggiVisuals.visual);
+	while (_ggiVisuals.visual != NULL) ggiClose(_ggiVisuals.visual);
 
 	ggLockDestroy(_ggiVisuals.mutex);
+	ggLockDestroy(_ggi_global_lock);
 	
-	for (tmp=_ggiExtension;tmp;tmp=next)
-	{
-		next=tmp->next;
+	for (tmp = _ggiExtension; tmp; tmp = next) {
+		next = tmp->next;
 		free(tmp);
 	}
 
 	ggFreeConfig(_ggiConfigHandle);
 	giiExit();
-	_ggiLibIsUp=0;
+	_ggiLibIsUp = 0;
 
 	DPRINT_CORE("ggiExit: done!\n");
 	return 0;

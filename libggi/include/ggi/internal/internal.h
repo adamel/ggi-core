@@ -62,6 +62,9 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *, const char *drv, const char *args,
 			void *argptr,int type);
 void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
 
+/* init.c */
+extern void *_ggi_global_lock;
+
 /* internal.c */
 int _ggi_mask2shift(uint32 mask);
 void _ggi_build_pixfmt(ggi_pixelformat *pixfmt);
