@@ -1,4 +1,4 @@
-.TH "ggCurTime" 3 "2004-10-29" "libgg-current" GGI
+.TH "ggCurTime" 3 "2004-11-15" "libgg-current" GGI
 .SH NAME
 \fBggCurTime\fR, \fBggUSleep\fR, \fBggUSlumber\fR : Portable Time Routines
 .SH SYNOPSIS
@@ -38,8 +38,8 @@ to use in a thread that may be cancelled during their execution.
 They are also not guaranteed to be safe to use in special contexts such 
 as LibGG task handlers, signal handlers and asyncronous procedure calls.
 .SH RETURN VALUE
-\fBggCurTime\fR returns \fB0\fR on success, or a non-zero value if there
-was an error.
+\fBggCurTime\fR returns \fB0\fR on success, or an \fBgg-error(3)\fR code
+on failure.
 
 \fBggUSleep\fR returns \fB0\fR when the alloted time interval has elapsed,
 or a non-zero value if the sleep was interrupted.
