@@ -1,5 +1,5 @@
 				===================                 Updated:
-				Inputlibs in LibGII                 990514
+				Inputlibs in LibGII                 20001217
 				===================
 
 
@@ -130,6 +130,31 @@ Optional:
 <device>
 	* <device> - Specify the device to use, the default is
 		/dev/input/event0.
+
+
+===
+tcp
+===
+
+Description
++++++++++++
+
+Reads events from a TCP-socket who's peer end is the filter-tcp filter,
+also included in LibGII. The filter-tcp filter takes the same arguments
+as the tcp inputlib, and anyone of the sublibs can be the listening end.
+
+Arguments
++++++++++
+
+Required:
+<host>:<port>
+	* <host> - The hostname to connect to. If this is set to "listen"
+		the sublib will enter listening mode and wait for the
+		corresponding sublib to connect.
+	* <port> - The port to connect to/listen on.
+
+Optional:
+None.
 
 
 =====
