@@ -460,6 +460,8 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 		/* Set WM hints and titles */
 		XSetStandardProperties(priv->xwin.x.display, priv->xwin.window, name, name,
 				       None, NULL, 0, &hint);
+
+		GGIDPRINT_MODE("X: Prepare to resize.\n");
 		XResizeWindow(priv->xwin.x.display, priv->xwin.window,
 			      tm->visible.x, tm->visible.y);
 		GGIDPRINT_MODE("X: Resize\n");

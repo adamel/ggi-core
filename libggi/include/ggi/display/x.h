@@ -75,6 +75,7 @@ typedef struct {
 
 /* Defined in mode.c */
 int _ggi_x_do_blit(ggi_x_priv *priv, int x, int y, int w, int h);
+int _ggi_x_resize (ggi_visual_t vis, int w, int h, ggi_event *ev);
 /* Defined in visual.c */
 void _GGI_X_freedbs(ggi_visual *, ggi_x_priv *);
 
