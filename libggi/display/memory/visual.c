@@ -139,11 +139,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (!LIBGGI_GC(vis)) return GGI_ENOMEM;
 
 	/* Allocate descriptor for screen memory */
-	priv = MEMORY_PRIV(vis) = calloc(1,sizeof(ggi_memory_priv));
+	priv = calloc(1,sizeof(ggi_memory_priv));
 	if (!priv) {
 		free(LIBGGI_GC(vis));
 		return GGI_ENOMEM;
 	}
+	LIBGGI_PRIVATE(vis) = priv;
 
 	priv->memtype = MT_MALLOC;	/* Default to mallocing. */
 	priv->inputbuffer = NULL;	/* Default to no input */
