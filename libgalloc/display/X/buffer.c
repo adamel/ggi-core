@@ -85,16 +85,6 @@ int check_buffer(ggi_visual_t vis,
 
 
 
-
-
-	if (handle->props->size.area.x == GGI_AUTO)
-		handle->props->size.area.x = mode.visible.x;
-	if (handle->props->size.area.y == GGI_AUTO)
-		handle->props->size.area.y = mode.visible.y;
-	if (handle->props->sub.tank.gt == GGI_AUTO)
-		handle->props->sub.tank.gt = mode.graphtype;
-
-
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_BUFFER_DONTCARE & GA_RT_SUBTYPE_MASK):
 
@@ -144,15 +134,40 @@ int check_buffer(ggi_visual_t vis,
 		height = &(handle->props->size.area.y);
 		depth = &(handle->props->sub.tank.gt);
 
-		if ((width[0] * height[0] * GT_ByPP(depth[0])) <= 0) {
+		LIB_ASSERT(width[0] >= 0);
+		LIB_ASSERT(height[0] >= 0);
+		LIB_ASSERT(depth[0] >= 0);
+
+		GALLOCDPRINT_TARGET("%s:%s:%i: "
+			"handle->props->size.area.x (%i),\n"
+			"handle->props->size.area.y (%i),\n"
+			"handle->props->size.linear (%i),\n"
+			"handle->props->sub.tank.gt (%i,%i)\n",
+			DEBUG_INFO,
+			handle->props->size.area.x,
+			handle->props->size.area.y,
+			handle->props->size.linear,
+			GT_SIZE(handle->props->sub.tank.gt),
+			GT_ByPP(handle->props->sub.tank.gt));
+
+		if ((width[0] < 0)
+		   || (height[0] < 0)
+		   || (GT_ByPP(depth[0]) < 0))
+		{
 			/* either user error or overflow bug */
 			goto buffer_err;
 		}	/* if */
 
+		LIB_ASSERT(width[0] >= 0);
+		LIB_ASSERT(height[0] >= 0);
+		LIB_ASSERT(depth[0] >= 0);
 
 		/* Check GGI_AUTO's */
 		GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth);
 
+		LIB_ASSERT(width[0] > 0);
+		LIB_ASSERT(height[0] > 0);
+		LIB_ASSERT(depth[0] > 0);
 
 
 
@@ -168,12 +183,18 @@ for (; try <= 2; try++) {					\
 if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
    || (storage_need & GA_STORAGE_VRAM) )			\
 {								\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
+			DEBUG_INFO);				\
 	dbnum = ggiDBGetNumBuffers(vis);			\
 	if (dbnum == 0) {					\
+		GALLOCDPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
+			DEBUG_INFO);				\
 		/* no directbuffer available */			\
 		if (storage_need == GA_STORAGE_DONTCARE) {	\
 			continue;	/* Try next */		\
 		}	/* if */				\
+								\
+		rc = GALLOC_EFAILED;				\
 		goto error;					\
 	}	/* if */					\
 								\
@@ -190,15 +211,21 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
    || (storage_need & GA_STORAGE_VIRT) )			\
 {								\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%ix%i\n",	\
+		DEBUG_INFO, width[0], height[0], GT_ByPP(depth[0]));	\
 	buffer->buf = malloc(width[0] * height[0] *		\
 			 GT_ByPP(depth[0]));			\
 	if (!buffer->buf) {					\
+		GALLOCDPRINT_TARGET("%s:%s:%i: not enough memory\n",	\
+			DEBUG_INFO);				\
+								\
 		/* not enough memory available */		\
 		if (storage_need == GA_STORAGE_DONTCARE) {	\
-			free(buffer->buf);			\
 			buffer->buf = NULL;			\
 			continue;	/* Try next */		\
 		}	/* if */				\
+								\
+		rc = GGI_ENOMEM;				\
 		goto error;					\
 	}	/* if */					\
 								\
@@ -217,6 +244,8 @@ if ( ((storage_need & GA_STORAGE_DONTCARE) && (try == 2))	\
 {								\
 	/* int fd; */						\
 								\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
+			DEBUG_INFO);				\
 	/* Should we emulate MMIO-access by using mmap()	\
 	 * or should we use a filedescriptor directly?		\
 	 */							\
@@ -232,6 +261,9 @@ if ( ((storage_need & GA_STORAGE_DONTCARE) && (try == 2))	\
 	handle->storage_ok = GA_STORAGE_SECONDARY;		\
 	goto exit;						\
 	*/							\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY not implemented\n",	\
+			DEBUG_INFO);				\
+	rc = GALLOC_EFAILED;					\
 }	/* if */						\
 								\
 }	/* for */						\
@@ -305,9 +337,11 @@ if ((cap_depth == GT_AUTO) || (cap_depth > maxdepth))		\
 
 
 buffer_exit:
+		GALLOCDPRINT_TARGET("%s:%s:%i: success\n", DEBUG_INFO);
 		goto exit;
 
 buffer_err:
+		GALLOCDPRINT_TARGET("%s:%s:%i: failure\n", DEBUG_INFO);
 		goto err0;
 
 
