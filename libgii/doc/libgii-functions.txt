@@ -255,7 +255,7 @@ Return value
 
 `giiOpen` and `giiJoin` return the opened or joined input, or `NULL`
 for error.  The `gii_input_t` type is opaque to the programmer and can
-only be used through GGI functions.
+only be used through GII functions.
 
 
 `giiClose` returns `GGI_OK` (== 0) for OK, otherwise an error code.
