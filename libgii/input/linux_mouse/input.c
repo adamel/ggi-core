@@ -216,15 +216,6 @@ static char *parse_field(char *dst, int max, char *src)
 }
 
 
-static void trunc_to_word(char *fromfile)
-{
-	while (*fromfile && ! isspace((int) *fromfile)) {
-		fromfile++;
-	}
-	fromfile[0] = 0;
-}
-
-
 static int get_from_file(char *fname, char *protname, char *mdev)
 {
 	FILE *fp;
@@ -248,13 +239,18 @@ static void libvga_to_options(char *str, char *options)
 	char buf[MAX_OPTLEN];
 	int len;
 
-	options[0] = 0;
+	options[0] = '\0';
 
 	/* skip protocol name */
-	while (*str && ! isspace((int) *str)) {
+	while (*str != '\0' && ! isspace((int) *str)) {
 		str++;
 	}
+	if (*str == '\0') return;
 
+	/* Put a terminator after the protocol name */
+	*str = '\0';
+	str++;
+	
 	/* handle the libvga options */
 	while (sscanf(str, " %s%n", buf, &len) == 1) {
 		
@@ -331,12 +327,12 @@ static void parse_mouse_specifier(char *spec, char *protname,
 		const char *udir = ggGetUserDir();
 		char *appendstr = "/.ggi/input-linux-mouse";
 		
+		/* Make sure we fail if no file is found */
+		*protname = '\0';
  		if (strlen(udir) + strlen(appendstr) < 2048) {
 			strcpy(fname, udir);
 			strcat(fname, appendstr);
 			if (get_from_file(fname, protname, devname) == 0) {
-				trunc_to_word(protname);
-				trunc_to_word(devname);
 				return;
 			}
 		}
@@ -349,13 +345,8 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			if (strlen(options) == 0) {
 				libvga_to_options(protname, options);
 			}
-			trunc_to_word(protname);
-			trunc_to_word(devname);
 			return;
 		}
-		
-		/* looks like we failed -- use default */
-		strcpy(protname, "ms");
 	}
 }
 
@@ -419,12 +410,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	l_mouse_priv *mhook;
 	char protname[MAX_OPTLEN+1];
-	char devname[256];
-	char options[256];
+	char devname[MAX_OPTLEN+1];
+	char options[MAX_OPTLEN+1];
 	char argstring[MAX_OPTLEN+1+128];
 	int mindex, ret;
 	int dtr=-1, rts=-1, baud=-1;
-
 	gii_input *mouseinp;
 	char *spec = "";
 	
@@ -442,10 +432,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	DPRINT_MISC("linux_mouse: prot=`%s' dev=`%s' opts=`%s'\n",
 		    protname, devname, options);
 
-	if (strlen(protname) > MAX_OPTLEN) {
-		return GGI_EARGINVAL;
-	}
-	if ((mindex = find_mouse(protname)) < 0) {
+	if (*protname == '\0' || (mindex = find_mouse(protname)) < 0) {
 		return GGI_EARGINVAL;
 	}
 
