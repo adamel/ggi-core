@@ -41,7 +41,7 @@ be called as many times as `giiInit` has been called beforehand.
 Return value
 ------------
 
-`giiInit` returns `0` for OK, otherwise an error code.
+`giiInit` returns `0` for OK, otherwise an :man:`gii-error(3)` code.
 
 `giiExit` returns:
 
@@ -55,7 +55,7 @@ Return value
 	after two `giiInit` will return 1.
 
 <0
-        error, especially if more `giiExit` calls have been done than
+        :man:`gii-error(3)`, especially if more `giiExit` calls have been done than
         `giiInit` calls.
 
 
@@ -258,13 +258,14 @@ for error.  The `gii_input_t` type is opaque to the programmer and can
 only be used through GII functions.
 
 
-`giiClose` returns `GGI_OK` (== 0) for OK, otherwise an error code.
+`giiClose` returns `GGI_OK` (== 0) for OK, otherwise an
+:man:`gii-error(3)` code.
 
 
 `giiSplitInputs` returns `GGI_OK` (== `0`) for normal success, or `1`
 if the input which was split off was the same as the one passed in
 :p:`inp` (in which case, :p:`newhand` may contain a handle to a joined
-set of visuals.)  Otherwise, it returns an error code.
+set of visuals.)  Otherwise, it returns an :man:`gii-error(3)` code.
 
 
 Examples
@@ -383,7 +384,7 @@ Return value
 ------------
 
 `giiSetEventMask`, `giiAddEventMask` and `giiRemoveEventMask` return
-`0` on success or an error code otherwise.
+`0` on success or an :man:`gii-error(3)` code otherwise.
 
 
 `giiGetEventMask` returns the currently set mask.
@@ -458,8 +459,8 @@ Return value
 
 
 `giiEventPoll` returns a mask of available events (constrained by the
-given mask).  It is `0` if no events are available.  On error, a
-negative error code is returned.
+given mask).  It is `0` if no events are available.  On error, an
+negative :man:`gii-error(3)` code is returned.
 
 
 `giiEventSelect` returns the same values as :man:`select(2)`.  Unlike
@@ -539,7 +540,7 @@ are three main uses for this function:
 Return value
 ------------
 
-`giiEventSend` returns `0` on success, or an error code otherwise.
+`giiEventSend` returns `0` on success, or an :man:`gii-error(3)` code otherwise.
 
 
 See Also
