@@ -119,7 +119,7 @@ inclusive.
 <para>Initially the clipping rectangle is the whole virtual screen.
 </para>
 <para>All LibGGI drawing primitives obey the clipping rectangle.
-It is permissible to give negative values to LibGGI and they will be 
+Negative coordinates given to LibGGI drawing functions will be 
 clipped correctly.
 </para>
 
@@ -127,10 +127,12 @@ clipped correctly.
 <function/ggiGetGCClipping/ reads the coordinates of the current clipping
 rectangle.
 </para>
-</refsect1><Refsect1>
+</refsect1>
+
+<refsect1>
 <title>Return value</title>
 
-<para>Both functions <ReturnValue/0/ for OK.
+<para>Both functions <returnvalue/0/ for OK.
 </para>
 
 </refsect1>
@@ -277,7 +279,7 @@ Draw, put, or get a single pixelvalue at (<parameter/x/,<parameter/y/).
 <refsect1>
 <title>Return value</title>
 
-<para>All three functions return <ReturnValue/0/ to indicate success.
+<para>All three functions return <returnvalue/0/ to indicate success.
 </para>
 
 </refsect1>
@@ -332,10 +334,12 @@ Draw, put, or get a horizontal line from (<parameter/x/,<parameter/y/), extendin
 <parameter/w/ pixels in the positive x direction (normally right).  The height
 is one pixel.
  </para>
-</refsect1><Refsect1>
+</refsect1>
+
+<refsect1>
 <title>Return value</title>
 
-<para>All three functions return <ReturnValue/0/ to indicate success. 
+<para>All three functions return <returnvalue/0/ to indicate success. 
 </para>
 </refsect1>
 
@@ -521,13 +525,17 @@ positive y direction.
 <title>Description</title>
 
 <para>
-Fills the entire virtual screen with the current foreground color. It maybe
-more efficient than the corresponding call to <function/ggiDrawBox()/.
+Fills the current clipping rectangle (usually the entire virtual screen)
+with the current foreground color.  It may be
+more efficient than the corresponding call to <function/ggiDrawBox/.
 </para>
-</refsect1><Refsect1>
+
+</refsect1>
+
+<refsect1>
 <title>Return value</title>
 
-<para>This function returns <ReturnValue/0/ to indicate success. 
+<para>This function returns <returnvalue/0/ to indicate success. 
 </para>
 
 </refsect1>
