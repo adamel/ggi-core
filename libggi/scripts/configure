@@ -175,7 +175,8 @@ if [ "$USE_DIALOG" = "yes" ]; then
 	"AUTO"    "Try to autoconfigure libGGI" \
 	"OPTIONS" "Choose compile time options" \
 	"TARGETS" "Choose the display targets" \
-	"EXIT"    "Exit the libGGI configuration" 2> /tmp/libggiselect
+	"SAVE"    "Save configuration and exit" \
+	"EXIT"    "Exit without saving" 2> /tmp/libggiselect
     }
 
     while [ true ] ;
@@ -189,9 +190,15 @@ if [ "$USE_DIALOG" = "yes" ]; then
 	    exit 1
 	fi
 	
-	if [ "$SELECTION" = "EXIT" ]; then
+	if [ "$SELECTION" = "SAVE" ]; then
 	    rm -f /tmp/libggiselect
 	    write_config
+	    clear
+	    exit
+	fi
+	
+	if [ "$SELECTION" = "EXIT" ]; then
+	    rm -f /tmp/libggiselect
 	    clear
 	    exit
 	fi
@@ -324,7 +331,8 @@ else
 		3) Choose compile time options
 		4) Choose display targets
 
-		5) EXIT libGGI configuration
+		5) Save configuration and exit
+		6) Exit without saving
 "
 	$ECHON "Choose what you want to do: "
 	read SELECTION
@@ -452,6 +460,10 @@ the libggi.conf file be placed in $CONFDIR
 		;;
 	    5)
 		write_config
+		clear
+		exit;;
+	    6)
+		clear
 		exit;;
 	esac
     done
