@@ -3,7 +3,8 @@
 
    Graphics library for GGI.
 
-   Copyright (C) 1997 Jim Ursetto   [murasaki@ggi-project.org]
+   Copyright (C) 1997 Jim Ursetto	[murasaki@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -31,8 +32,6 @@ int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
 {
 	/* Color mapping 
 	 */
-	vis->opcolor->mapcolor	= GGI_lin4_mapcolor;
-	vis->opcolor->unmappixel	= GGI_lin4_unmappixel;
 	vis->opcolor->packcolors	= GGI_lin4_packcolors;
 	vis->opcolor->unpackpixels	= GGI_lin4_unpackpixels;
 
@@ -46,27 +45,27 @@ int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
 	 */
 	if (vis->needidleaccel) {
 		vis->opdraw->drawpixel_nc	= GGI_lin4_drawpixel_nca;
-		vis->opdraw->drawpixel	= GGI_lin4_drawpixela;
+		vis->opdraw->drawpixel		= GGI_lin4_drawpixela;
 		vis->opdraw->putpixel_nc	= GGI_lin4_putpixel_nca;
-		vis->opdraw->putpixel	= GGI_lin4_putpixela;
-		vis->opdraw->getpixel	= GGI_lin4_getpixela;
+		vis->opdraw->putpixel		= GGI_lin4_putpixela;
+		vis->opdraw->getpixel		= GGI_lin4_getpixela;
 	} else {
 		vis->opdraw->drawpixel_nc	= GGI_lin4_drawpixel_nc;
-		vis->opdraw->drawpixel	= GGI_lin4_drawpixel;
+		vis->opdraw->drawpixel		= GGI_lin4_drawpixel;
 		vis->opdraw->putpixel_nc	= GGI_lin4_putpixel_nc;
-		vis->opdraw->putpixel	= GGI_lin4_putpixel;
-		vis->opdraw->getpixel	= GGI_lin4_getpixel;
+		vis->opdraw->putpixel		= GGI_lin4_putpixel;
+		vis->opdraw->getpixel		= GGI_lin4_getpixel;
 	}
 
 	vis->opdraw->drawhline_nc	= GGI_lin4_drawhline_nc;
-	vis->opdraw->drawhline	= GGI_lin4_drawhline;
-	vis->opdraw->puthline	= GGI_lin4_puthline;
-	vis->opdraw->gethline	= GGI_lin4_gethline;
+	vis->opdraw->drawhline		= GGI_lin4_drawhline;
+	vis->opdraw->puthline		= GGI_lin4_puthline;
+	vis->opdraw->gethline		= GGI_lin4_gethline;
 
 	vis->opdraw->drawvline_nc	= GGI_lin4_drawvline_nc;
-	vis->opdraw->drawvline	= GGI_lin4_drawvline;
-	vis->opdraw->putvline	= GGI_lin4_putvline;
-	vis->opdraw->getvline	= GGI_lin4_getvline;
+	vis->opdraw->drawvline		= GGI_lin4_drawvline;
+	vis->opdraw->putvline		= GGI_lin4_putvline;
+	vis->opdraw->getvline		= GGI_lin4_getvline;
 
 	vis->opdraw->copybox		= GGI_lin4_copybox;
 
