@@ -1,8 +1,19 @@
+1999-02-06 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in, Makefile.am
+	Added checks for correct versions of autoconf/automake.
+
+	* configure.in, gg/Makefile.am
+	Much nicer system to handle conditional compiling of files.
+	Thanks to Thomas Tanner for showing me this.
+
+	* gg/ptlock.c:
+	Fixed warning on Digital Unix.
+
 1999-02-03 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
 	Made need_lib_prefix and need_version default to "no".
-
 
 1999-02-02 Steve Cheng [steve@ggi-project.org]
 
