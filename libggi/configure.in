@@ -293,7 +293,10 @@ fi
 AC_CHECK_LIB(kgimon,set_monitor,
   monitest_extrasrc="kgitune.c"
   monitest_extraobj="kgitune.o"
-  monitest_extralibs="-lkgimon")
+  monitest_extralibs="-lkgimon",
+  monitest_extrasrc=""
+  monitest_extraobj=""
+  monitest_extralibs="")
 
 SHMDEMOS=""
 
