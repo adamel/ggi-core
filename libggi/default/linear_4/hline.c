@@ -45,7 +45,8 @@ int GGI_lin4_drawhline(ggi_visual *vis,int x,int y,int w)
 	
 	/* x is odd.  Read-modify-write left pixel. */
 	if (x & 0x01) {
-		*(fb++) = (*fb & 0xF0) | fg;
+		*fb = (*fb & 0xF0) | fg;
+		fb++;
 		w--;
 	}
 	
@@ -69,7 +70,8 @@ int GGI_lin4_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 	
 	/* x is odd.  Read-modify-write left pixel. */
 	if (x & 0x01) {
-		*(fb++) = (*fb & 0xF0) | fg;
+		*fb = (*fb & 0xF0) | fg;
+		fb++;
 		w--;
 	}
 	

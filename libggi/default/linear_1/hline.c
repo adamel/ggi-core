@@ -1,4 +1,6 @@
-/* 
+/* $Id$
+******************************************************************************
+
    Linear 1 horizontal lines.
 
    Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
@@ -20,6 +22,8 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
 */
 
 #include <string.h>
@@ -46,12 +50,15 @@ int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 			return 0;
 		} else {
 			mask=(0xff>>i);
-			*adr++ = (*adr & ~mask) | (color & mask);
+			*adr = (*adr & ~mask) | (color & mask);
+			adr++;
 		}
 	}
 	
-	while ((j-=8)>=0) 
-		*(adr++) = color;
+	while ((j-=8)>=0) {
+		*adr = color;
+		adr++;
+	}
     
 	/* Draw `back` pixels if necessary */
 	mask=~(0xff>>(j&7));
