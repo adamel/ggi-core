@@ -62,7 +62,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->eventread=GGIeventread;
 	}
 
-	vis->op2d->setsplitline=GGIsetsplitline;
 	vis->op2d->setorigin=GGIsetorigin;
 
 	/* temporary hack to do away with the SIGBUS ... */
