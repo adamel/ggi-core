@@ -26,13 +26,13 @@
 
 ******************************************************************************
 */
-
-#include "kgi/config.h"
-#include <string.h>
-#include <ggi/display/kgi.h>
+#include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+
+#include "kgi/config.h"
+#include <ggi/display/kgi.h>
 
 static const gg_option optlist[] =
 {
