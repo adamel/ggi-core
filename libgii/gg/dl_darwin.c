@@ -32,6 +32,15 @@
 #include "plat.h"
 
 
+#ifndef PATH_MAX
+# ifdef _POSIX_PATH_MAX
+#  define PATH_MAX _POSIX_PATH_MAX
+# else
+#  define PATH_MAX 4096 /* Should be enough for most systems */
+# endif
+#endif
+
+
 struct gg_module_darwin_t {
 	NSObjectFileImage objectFileImage;
 	NSModule nsmodule;
@@ -41,7 +50,7 @@ struct gg_module_darwin_t {
 /* Error Handling
  */
 static NSObjectFileImageReturnCode dlerror_code = NSObjectFileImageSuccess;
-static char dlerror_filename[1024];		/* FIXME: Use a proper define */
+static char dlerror_filename[PATH_MAX];
 
 /* The first two functions allow the programmer to direct the
  * link edit processing of  undefined  symbols  and  multiply
@@ -124,7 +133,11 @@ gg_module ggDarwinDLOpen(const char *filename, int flags)
 	splitstring(filename, &pathname, &modulename);
 
 	dlerror_code = NSCreateObjectFileImageFromFile(pathname, &darwin_ret->objectFileImage);
-	strncpy(dlerror_filename, filename, 1024);
+	if ((strlen(filename)+1) < PATH_MAX) {
+		strncpy(dlerror_filename, filename, strlen(filename)+1);
+	} else {
+		strncpy(dlerror_filename, filename, PATH_MAX);
+	}	/* if */
 
 	switch (dlerror_code) {
 	case NSObjectFileImageSuccess:
@@ -218,44 +231,47 @@ void ggDarwinDLClose(gg_module module)
 	return;
 }	/* ggDarwinDLClose */
 
-static char error_str[1024];	/* FIXME: use proper define */
+
+
+static char error_str[PATH_MAX];
 
 /* ggDarwinDLError implements a "dlerror()" wrapper
  */
 const char *ggDarwinDLError(void)
 {
-	memset(error_str, 0, sizeof(char) * 1024);
+	memset(error_str, 0, sizeof(char) * PATH_MAX);
 
 	switch (dlerror_code) {
 	case NSObjectFileImageSuccess:
-		snprintf(error_str, 1024, "%s: Indicates the API was successful and it returned a "
+		snprintf(error_str, PATH_MAX,
+			"%s: Indicates the API was successful and it returned a "
 			"valid NSObjectFileImage for the host machine's cpu "
 			"architecture.", dlerror_filename);
 		break;
 
 	case NSObjectFileImageFailure:
-		snprintf(error_str, 1024, "%s: No NSObjectFileImage was returned.",
+		snprintf(error_str, PATH_MAX, "%s: No NSObjectFileImage was returned.",
 			dlerror_filename);
 		break;
 
 	case NSObjectFileImageInappropriateFile:
-		snprintf(error_str, 1024, "%s: No appropriate type of object file.",
+		snprintf(error_str, PATH_MAX, "%s: No appropriate type of object file.",
 			dlerror_filename);
 		break;
 
 	case NSObjectFileImageArch:
-		snprintf(error_str, 1024, "%s: The host machine's "
+		snprintf(error_str, PATH_MAX, "%s: The host machine's "
 			"cpu architecture could not be found in the file.",
 			dlerror_filename);
 		break;
 
 	case NSObjectFileImageFormat:
-		snprintf(error_str, 1024, "%s: Mach-O format is malformed.",
+		snprintf(error_str, PATH_MAX, "%s: Mach-O format is malformed.",
 			dlerror_filename);
 		break;
 
 	case NSObjectFileImageAccess:
-		snprintf(error_str, 1024, "%s: File could not be accessed.",
+		snprintf(error_str, PATH_MAX, "%s: File could not be accessed.",
 			dlerror_filename);
 		break;
 
