@@ -811,7 +811,7 @@ space.  Otherwise it returns NULL.
 LibGG simple task scheduler routines
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggAddTask ggDelTask ggTimeBase
+.. manpage:: 3 ggAddTask ggDelTask ggTimeBase GG_SCHED_TICKS2USECS GG_SCHED_USECS2TICKS
 
 
 Synopsis
@@ -829,9 +829,12 @@ Synopsis
         int                     lasttick; /* last tick run (read-only)       */
 
 	/* Other members present but are for internal use only. */
-  }
+  };
 
   typedef int (gg_task_callback_fn)(struct gg_task *task);
+
+  GG_SCHED_TICKS2USECS(uint32 ticks);
+  GG_SCHED_USECS2TICKS(uint32 usecs);
 
   uint32 ggTimeBase(void);
 
@@ -861,10 +864,13 @@ per second.  By default LibGG will select 60 ticks per second if it is
 supported, see below for instructions on modifying this behavior.  The
 function `ggTimeBase` is used to find out the size of a tick. 
 
+`GG_SCHED_TICKS2USECS` and `GG_SCHED_USECS2TICKS` are convenient
+macros that simplifies conversion between ticks and microseconds
+and vice versa.
 
 The maximum rate at which a periodic task may run is once per tick.  
 The maximum period (minimum rate) of a LibGG task is the value of the macro 
-GG_SCHED_TICK_WRAP minus one, and is also measured in ticks.
+`GG_SCHED_TICK_WRAP` minus one, and is also measured in ticks.
 
 
 `ggAddTask` will examine the values in the offered task control structure
