@@ -1,3 +1,18 @@
+2000-03-19 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/events.h:
+	New command events GII_CMDCODE_PREFER_ABSPTR and
+	GII_CMDCODE_PREFER_RELPTR. Set preference for inputs that can
+	generate both kinds of evPtr events.
+
+	* /input/x/input.c:
+	Fix ABS macro.
+
+	* input/xwin/input.c:
+	Implement GII_CMDCODE_PREFER_ABSPTR and GII_CMDCODE_PREFER_RELPTR
+	commands.
+	Fix ABS macro.
+
 2000-03-11 Marcus Sundberg [marcus@ggi-project.org]
 
 	* m4/dllext.m4:
