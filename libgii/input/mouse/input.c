@@ -617,7 +617,7 @@ static int do_mouse_open(gii_input *inp, char *filename,
 
 	if (mhook->fd < 0) {
 		DPRINT("Mouse: Failed to open '%s'.\n", filename);
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	if (mhook->type->default_baud >= 0) {
@@ -779,18 +779,11 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 static int GII_mouse_init(gii_input *inp, char *typename)
 {
 	MouseHook *mhook = MOUSE_HOOK(inp);
-
 	char protname[256];
 	char devname[256];
 	char options[256];
-
-	int mindex;
+	int mindex, ret;
 	int dtr=-1, rts=-1, baud=-1;
-
-
-	/* allocate mouse private structure */
-
-	mhook = inp->priv = _gii_malloc(sizeof(MouseHook));
 
 	/* parse the mouse specifier */
 	
@@ -798,9 +791,14 @@ static int GII_mouse_init(gii_input *inp, char *typename)
 	parse_options(options, &baud, &dtr, &rts);
 
 	if (strcmp(protname, "none") == 0) {
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
+	/* allocate mouse private structure */
+
+	if ((mhook = inp->priv = malloc(sizeof(MouseHook))) == NULL) {
+		return GGI_ENOMEM;
+	}
 
  	/* open mouse */
 
@@ -808,10 +806,11 @@ static int GII_mouse_init(gii_input *inp, char *typename)
 
 	mhook->type = mice_types[mindex];
 
-	if (do_mouse_open(inp, devname, dtr, rts, baud) < 0) {
+	if ((ret = do_mouse_open(inp, devname, dtr, rts, baud)) < 0) {
 
 		fprintf(stderr, "Mouse: Couldn't open mouse.\n");
-		return -1;
+		free(mhook);
+		return ret;
 	}
 
 	

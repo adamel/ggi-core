@@ -66,28 +66,22 @@ typedef struct joystick_hook
 static int GII_joystick_init(gii_input *inp, char *filename)
 {
 	JoystickHook *jj;
-
 	int version;
-
+	int fd;
 	char name[128];
-
-
-	/* allocate joystick hook */
-
-	jj = inp->priv = _gii_malloc(sizeof(JoystickHook));
 
 	/* open the device file */
 
-	jj->fd = open(filename, O_RDONLY);
+	fd = open(filename, O_RDONLY);
 
-	if (jj->fd < 0) {
+	if (fd < 0) {
 		perror("Linux_joy: Couldn't open joystick device");
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	/* get version and get name */
 	
-	if (ioctl(jj->fd, JSIOCGVERSION, &version) < 0) {
+	if (ioctl(fd, JSIOCGVERSION, &version) < 0) {
 		perror("Linux_joy: Couldn't read version:");
 		version=0;
 	}
@@ -99,23 +93,32 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 	if (version < 0x010000) {
 		fprintf(stderr, "Linux_joy: Sorry, only driver versions "
 			">= 1.0.0 supported.\n");
-		close(jj->fd);
-		return -1;
+		close(fd);
+		return GGI_ENODEVICE;
 	}
 
-	if (ioctl(jj->fd, JSIOCGNAME(sizeof(name)), name) < 0) {
+	if (ioctl(fd, JSIOCGNAME(sizeof(name)), name) < 0) {
 		strcpy(name, "Unknown");
 	}
-	
+
 	DPRINT("Linux_joy: Joystick driver name `%s'.\n", name);
 
+	/* allocate joystick hook */
+
+	if ((jj = malloc(sizeof(JoystickHook))) == NULL) {
+		close(fd);
+		return GGI_ENOMEM;
+	}
+	
+	
 	/* get number of axes and buttons */
 
-	if (ioctl(jj->fd, JSIOCGAXES, &jj->num_axes) ||
-	    ioctl(jj->fd, JSIOCGBUTTONS, &jj->num_buttons)) {
+	if (ioctl(fd, JSIOCGAXES, &jj->num_axes) ||
+	    ioctl(fd, JSIOCGBUTTONS, &jj->num_buttons)) {
 		perror("Linux_joy: error getting axes/buttons");
-		close(jj->fd);
-		return -1;
+		close(fd);
+		free(jj);
+		return GGI_ENODEVICE;
 	}
 
 	DPRINT("Linux_joy: Joystick has %d axes.\n", jj->num_axes);
@@ -128,6 +131,9 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 		jj->num_buttons = MAX_NR_JBUTTONS;
 	}
 	
+	jj->fd = fd;
+	inp->priv = jj;
+
 	DPRINT("Linux_joy: init OK.\n");
 
 	return 0;
@@ -374,6 +380,7 @@ static int GII_linux_joy_close(gii_input *inp)
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
+	int ret;
 	char *filename = "/dev/js0";
 
 	gii_event ev;
@@ -386,8 +393,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		filename = (char *) args;
 	}
 
-	if (GII_joystick_init(inp, filename) < 0) {
-		return -1;
+	if ((ret = GII_joystick_init(inp, filename)) < 0) {
+		return ret;
 	}
 	
 	/* We leave these on the default handlers

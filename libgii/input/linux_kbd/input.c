@@ -66,26 +66,30 @@ typedef struct keyboard_hook
 
 static int GII_keyboard_init(gii_input *inp, char *filename)
 {
+	int fd;
 	struct termios new;
 	KeyboardHook *kk;
 
-	/* allocate keyboard hook */
-
-	kk = inp->priv = _gii_malloc(sizeof(KeyboardHook));
-
 	/* open the tty */
 
-	kk->fd = open(filename, O_RDWR);
+	fd = open(filename, O_RDWR);
 
-	if (kk->fd < 0) {
+	if (fd < 0) {
 		perror("Linux_kbd: Couldn't open TTY");
-		return -1;
+		return GGI_ENODEVICE;;
+	}
+
+	/* allocate keyboard hook */
+
+	if ((kk = malloc(sizeof(KeyboardHook))) == NULL) {
+		close(fd);
+		return GGI_ENOMEM;
 	}
 
 	/* put tty into "straight through" mode.
 	 */
 
-	if (tcgetattr(kk->fd, &kk->old_termios) < 0) {
+	if (tcgetattr(fd, &kk->old_termios) < 0) {
 		perror("Linux_kbd: tcgetattr failed");
 	}
 
@@ -96,7 +100,7 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	new.c_cc[VMIN]  = 0;
 	new.c_cc[VTIME] = 0;
 
-	if (tcsetattr(kk->fd, TCSANOW, &new) < 0) {
+	if (tcsetattr(fd, TCSANOW, &new) < 0) {
 		perror("Linux_kbd: tcsetattr failed");
 	}
 
@@ -105,17 +109,22 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	 * scancode sequences (e.g. E0 XX) onto single keycodes.
 	 */
 
-	if (ioctl(kk->fd, KDGKBMODE, &kk->old_mode) < 0) {
+	if (ioctl(fd, KDGKBMODE, &kk->old_mode) < 0) {
 		perror("Linux_kbd: couldn't get mode");
 		kk->old_mode = K_XLATE;
 	}
 
-	if (ioctl(kk->fd, KDSKBMODE, K_MEDIUMRAW) < 0) {
+	if (ioctl(fd, KDSKBMODE, K_MEDIUMRAW) < 0) {
 		perror("Linux_kbd: couldn't set raw mode");
-		tcsetattr(kk->fd, TCSANOW, &(kk->old_termios));
-		return -1;
+		tcsetattr(fd, TCSANOW, &(kk->old_termios));
+		close(fd);
+		free(kk);
+		return GGI_ENODEVICE;
 	}
-	
+
+	kk->fd = fd;
+	inp->priv = kk;
+
 	DPRINT("Linux_kbd: init OK.\n");
 
 	return 0;

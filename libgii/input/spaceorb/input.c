@@ -343,7 +343,7 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 
 	if (orb->fd < 0) {
 		perror("SpaceOrb: Failed to open spaceorb device");
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	/* set up the termios state and baud rate */
@@ -353,7 +353,7 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 	if (tcgetattr(orb->fd, &orb->old_termios) < 0) {
 		DPRINT("tcgetattr failed.\n");
 /*		close(orb->fd);		*/
-/*		return -1;		*/
+/*		return GGI_ENODEVICE;		*/
 	}
 
 	new = orb->old_termios;
@@ -372,7 +372,7 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 	if (tcsetattr(orb->fd, TCSANOW, &new) < 0) {
 		DPRINT("tcsetattr failed.\n");
 /*		close(orb->fd);		*/
-/*		return -1;		*/
+/*		return GGI_ENODEVICE;		*/
 	}
 
 	/* set up RTS and DTR modem lines */
@@ -478,15 +478,16 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 static int GII_spaceorb_init(gii_input *inp, char *typename)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-
 	char devname[256];
 	char options[256];
-
 	int dtr=-1, rts=-1, baud=-1;
+	int ret;
 
 	/* allocate spaceorb private structure */
 
-	orb = inp->priv = _gii_malloc(sizeof(SpaceOrbHook));
+	if ((orb = inp->priv = malloc(sizeof(SpaceOrbHook))) == NULL) {
+		return GGI_ENOMEM;
+	}
 
 	/* parse the spaceorb specifier */
 	
@@ -494,20 +495,15 @@ static int GII_spaceorb_init(gii_input *inp, char *typename)
 	parse_options(options, &baud, &dtr, &rts);
 
 	if (strcmp(devname, "none") == 0) {
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
  	/* open spaceorb */
-
-	if (do_spaceorb_open(inp, devname, dtr, rts, baud) < 0) {
-		fprintf(stderr, "SpaceOrb: Couldn't open spaceorb.\n");
-		return -1;
-	}
-
 	
-	DPRINT("SpaceOrb: init OK.\n");
-
-	return 0;
+	if ((ret = do_spaceorb_open(inp, devname, dtr, rts, baud)) < 0) {
+		free(orb);
+	}
+	return ret;
 }
 
 static void GII_spaceorb_exit(gii_input *inp)
@@ -718,8 +714,8 @@ static int GII_spaceorb_close(gii_input *inp)
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
+	int ret;
 	char *spec = "";
-
 	gii_event ev;
 
 	
@@ -731,8 +727,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		spec = (char *) args;
 	}
 
-	if (GII_spaceorb_init(inp, spec) < 0) {
-		return -1;
+	if ((ret = GII_spaceorb_init(inp, spec)) < 0) {
+		return ret;
 	}
 	
 	/* We leave these on the default handlers
