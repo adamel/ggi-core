@@ -62,31 +62,23 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/*-* Hook in target functions */
 
-	if (priv->set == priv->dummy) {
+	if (priv->set == priv->dummy)
 		priv->set = GALLOC_Stubs_Set;
-	}	/* if */
 
-	if (priv->release == priv->dummy) {
+	if (priv->release == priv->dummy)
 		priv->release = GALLOC_Stubs_Release;
-	}	/* if */
 
-	if (priv->checkifshareable == 
-	    priv->dummy) {
-		priv->checkifshareable = 
-		  GALLOC_Stubs_CheckIfShareable;
-	}	/* if */
+	if (priv->checkifshareable == priv->dummy)
+		priv->checkifshareable = GALLOC_Stubs_CheckIfShareable;
 
-	if (priv->anprintf == priv->dummy) {
+	if (priv->anprintf == priv->dummy)
 		priv->anprintf = GALLOC_Stubs_anprintf;
-	}	/* if */
 
-	if (priv->check == priv->dummy) {
+	if (priv->check == priv->dummy)
 		priv->check = GALLOC_Stubs_Check;
-	}	/* if */
 
-	if (priv->_mode == priv->dummy) {
+	if (priv->_mode == priv->dummy)
 		priv->_mode = GALLOC_Stubs__Mode;
-	}	/* if */
 
         /*-* Apply initial values */
 	priv->haslist = stubs_haslist;
@@ -104,15 +96,24 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->rtsubstrings[8] = rtrendererstrings;
 	priv->rtsubstrings[9] = rtresliststrings;
 
-	priv->default_callbacks[0] = ggiGA_default_match;
-	priv->default_callbacks[1] = ggiGA_default_precheck;
-	priv->default_callbacks[2] = ggiGA_default_check;
-	priv->default_callbacks[3] = ggiGA_default_check;
-	priv->default_callbacks[4] = ggiGA_default_uncheck;
-	priv->default_callbacks[5] = ggiGA_default_check;
-	priv->default_callbacks[6] = ggiGA_default_set;
-	priv->default_callbacks[7] = ggiGA_default_unset;
-	priv->default_callbacks[8] = ggiGA_default_release;
+	if (priv->default_callbacks[0] == priv->dummy)
+		priv->default_callbacks[0] = ggiGA_default_match;
+	if (priv->default_callbacks[1] == priv->dummy)
+		priv->default_callbacks[1] = ggiGA_default_precheck;
+	if (priv->default_callbacks[2] == priv->dummy)
+		priv->default_callbacks[2] = ggiGA_default_check;
+	if (priv->default_callbacks[3] == priv->dummy)
+		priv->default_callbacks[3] = ggiGA_default_check;
+	if (priv->default_callbacks[4] == priv->dummy)
+		priv->default_callbacks[4] = ggiGA_default_uncheck;
+	if (priv->default_callbacks[5] == priv->dummy)
+		priv->default_callbacks[5] = ggiGA_default_check;
+	if (priv->default_callbacks[6] == priv->dummy)
+		priv->default_callbacks[6] = ggiGA_default_set;
+	if (priv->default_callbacks[7] == priv->dummy)
+		priv->default_callbacks[7] = ggiGA_default_unset;
+	if (priv->default_callbacks[8] == priv->dummy)
+		priv->default_callbacks[8] = ggiGA_default_release;
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;

@@ -5,7 +5,7 @@ libkgi_galloc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-versi
 
 sublib_LTLIBRARIES = libkgi_galloc.la
 
-libkgi_galloc_la_SOURCES = init.c funcs.c
+libkgi_galloc_la_SOURCES = init.c callback.c funcs.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 

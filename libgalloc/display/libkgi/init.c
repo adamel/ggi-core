@@ -33,18 +33,20 @@
 ******************************************************************************
 */
 
-#include "libkgi_galloc.h"
+#include "libkgigalloc.h"
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
+	gallocpriv *ga_priv;
+	ggi_libkgi_priv *kgi_priv;
+
 	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for "
 			  "libkgi_galloc sublib\n", vis, dlh, 
 			  args ? args : "(NULL)", argptr, dlret);
 
-	gallocpriv *ga_priv;
-
 	ga_priv = LIBGGI_GALLOCEXT(vis);
+	kgi_priv = LIBKGI_PRIV(vis);
 
 	/*-* Initialize target-private data structure */
 

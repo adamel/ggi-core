@@ -42,7 +42,6 @@ static void	*_gallocConfigHandle  = NULL;
 static char      _gallocconfstub[512] = GALLOCCONFFILE;
 static char     *_gallocconffile      = _gallocconfstub+GALLOCTAGLEN;
 
-
 int _gallocDebugSync = 0;
 uint32 _gallocDebugState = 0;
 
@@ -76,6 +75,15 @@ static void clearfuncs(gallocpriv *priv)
 	priv->anprintf = (void *) dummyfunc;
 	priv->_mode = (void *) dummyfunc;
 	priv->checkifshareable = (void *) dummyfunc;
+	priv->default_callbacks[0] = (void *) dummyfunc;
+	priv->default_callbacks[1] = (void *) dummyfunc;
+	priv->default_callbacks[2] = (void *) dummyfunc;
+	priv->default_callbacks[3] = (void *) dummyfunc;
+	priv->default_callbacks[4] = (void *) dummyfunc;
+	priv->default_callbacks[5] = (void *) dummyfunc;
+	priv->default_callbacks[6] = (void *) dummyfunc;
+	priv->default_callbacks[7] = (void *) dummyfunc;
+	priv->default_callbacks[8] = (void *) dummyfunc;
 }	/* clearfuncs */
 
 

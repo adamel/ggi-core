@@ -31,7 +31,7 @@
 */
 
 
-#include "libkgi_galloc.h"
+#include "libkgigalloc.h"
 
 /* _All_ non-local (ie not declared 'static') functions and variables _must_
    be prefixed with the extension name, and for sublibs also with a unique
@@ -41,29 +41,99 @@
 
 /*-* API Implementation */
 
+/* These are the same as stubs right now, but copied anyway in case
+ * they change and to isolate debugging statements to this target during
+ * development.
+ */
 
 int GALLOC_LibKGI_Check(ggi_visual_t vis, ggiGA_resource_list request,
 		       ggiGA_resource_list *result)
 {
-  return 0;
+	struct ggiGA_template_state state;
+	int rc;
+
+	state.mode = NULL;
+	state.haslist = NULL;
+
+	rc = ggiGACheck_template(vis, request, result, &state, NULL);
+	ggiGAEmptyList(&(state.haslist));
+	return rc;
 }	/* GALLOC_LibKGI_Check */
 
 
 int GALLOC_LibKGI_Set(ggi_visual_t vis, ggiGA_resource_list request,
 		     ggiGA_resource_list *result)
 {
-  return 0;
+	struct ggiGA_template_state state;
+	int rc;
+
+	state.mode = NULL;
+	state.haslist = NULL;
+
+	rc = ggiGASet_template(vis, request, result, &state, NULL);
+	ggiGAEmptyList(&(state.haslist));
+	return rc;
 }	/* GALLOC_LibKGI_Set */
 
 
 int GALLOC_LibKGI_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 			 ggiGA_resource_handle *handle)
 {
-  return 0;
+	struct ggiGA_template_state state;
+	return ggiGARelease_template(vis, list, handle, &state, NULL);
 }	/* GALLOC_LibKGI_Release */
+
+
+int GALLOC_LibKGI_CheckIfShareable(ggi_visual *vis,
+				  ggiGA_resource_handle handle, 
+				  ggiGA_resource_handle tocompare)
+{
+	/* Silence compiler warnings */
+	vis = vis;
+	handle = handle;
+	tocompare = tocompare;
+
+	return (GALLOC_EFAILED);
+}	/* GALLOC_LibKGI_CheckIfShareable */
 
 
 int GALLOC_LibKGI__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 {
-  return 0;
+	GALLOCDPRINT("Function GALLOC_LibKGI__Mode (%p, %p) called.\n", 
+		     vis, out);
+
+	/* Silence compiler warnings */
+	vis = vis;
+
+	LIB_ASSERT(out != NULL); /* People who call this should know better. */
+
+	if (out[0] == NULL) {
+		/* Create new resource and make GGI_AUTO */
+		ggi_mode *tmp;
+
+		out[0] = calloc(1, sizeof(struct ggiGA_resource));
+		if (out[0] == NULL) goto err0;
+
+		out[0]->priv = calloc(1, sizeof(struct ggiGA_mode));
+		if (out[0]->priv == NULL) goto err1;
+
+		out[0]->priv_size = sizeof(struct ggiGA_mode);
+		tmp = &(((struct ggiGA_mode *)(out[0]->priv))->mode);
+		tmp->frames    = GGI_AUTO;
+		tmp->visible.x = GGI_AUTO;
+		tmp->visible.y = GGI_AUTO;
+		tmp->virt.x    = tmp->virt.y = GGI_AUTO;
+		tmp->size.x    = tmp->size.y = GGI_AUTO;
+		tmp->graphtype = GGI_AUTO;
+		tmp->dpp.x     = tmp->dpp.y = GGI_AUTO;
+	}	/* if */
+
+	out[0]->res_type = GA_RT_FRAME;
+	/* Set up db. */
+	return(GALLOC_OK);
+ err1:
+	free(out[0]);
+	out[0] = NULL;
+ err0:
+	return(GALLOC_EUNAVAILABLE);
 }	/* GALLOC_LibKGI__Mode */

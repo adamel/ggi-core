@@ -789,7 +789,7 @@ int ggiGASet_template(ggi_visual_t vis,
 		appendat = appendat->next;
 	};
 #warning release instead of just truncate here.
-	if (appendat != NULL) ggiGATruncateList(&(GA_RESLIST(vis)), &appendat);
+	if (appendat != NULL) ggiGATruncateList(GA_RESLIST(vis), &appendat);
 
 	do {
 	  char *foo = NULL;
