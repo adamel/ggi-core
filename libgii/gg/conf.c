@@ -60,6 +60,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 #if CHAR_DIRDELIM != '/'
 	const char *fp2;
 #endif
+	char tmp;
 	size_t fname_len;
 	gg_dlconfig *dltmp, *dlconf;
 	root[0] = '\0';
@@ -102,9 +103,9 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 				if (fp != file)
 					++fp;
 				ggstrlcpy(root, file, (size_t)(fp - file + 1));
-				ggstrlcpy(buff, name, (size_t)(cp - name + 1));
-				ggstrlcat(root, buff, sizeof(root));
-				fflush(stdout);
+				tmp = *cp; *cp = '\0';
+				ggstrlcat(root, name, sizeof(root));
+				*cp = tmp;
 			}
 			continue;
 		}
@@ -116,14 +117,20 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			if (*name == '/')
 				ggstrlcpy(buff, name, (size_t)(cp - name + 1));
 			else {
-				fname_len = strlen(root)
-					+ strlen(STRING_DIRDELIM)
-					+ (size_t)(cp - name + 1);
-				if (fname_len > sizeof(buff))
-					fname_len = sizeof(buff);
-				ggstrlcpy(buff, root, fname_len);
-				ggstrlcat(buff, STRING_DIRDELIM, fname_len);
-				ggstrlcat(buff, name, fname_len);
+				fp = strrchr(file, '/');
+				if (fp == NULL)  fp  = file;
+#if CHAR_DIRDELIM != '/'
+				fp2 = strrchr(file, CHAR_DIRDELIM);
+				if (fp2 == NULL) fp2 = file;
+				if (fp < fp2)
+					fp = fp2;
+#endif
+				if (fp != file)
+					++fp;
+				ggstrlcpy(buff, file, (size_t)(fp - file + 1));
+				tmp = *cp; *cp = '\0';
+				ggstrlcat(buff, name, sizeof(buff));
+				*cp = tmp;
 			}
 			if (incl+1 < 20) {
 				*list = dlconf;
