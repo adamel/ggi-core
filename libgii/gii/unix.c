@@ -345,7 +345,9 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 	tmpmask = (*mask & inp->queue->seen);
 	if (tmpmask) {
 		*mask = tmpmask;
-		return 0;
+		/* Call select with zero timeout so fds are returned too */
+		origtv.tv_sec = origtv.tv_usec = 0;
+		return select(n, readfds, writefds, exceptfds, &origtv);
 	}
 	        
 	if (timeout) {
@@ -360,7 +362,9 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 	tmpmask = _giiPollall(inp, *mask, NULL);
 	if (tmpmask) {
 		*mask = tmpmask;
-		return 0;
+		/* Call select with zero timeout so fds are returned too */
+		origtv.tv_sec = origtv.tv_usec = 0;
+		return select(n, readfds, writefds, exceptfds, &origtv);
 	}
 
 	/* Catch common case, avoid underflow and select() */
@@ -373,6 +377,8 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 
 	if (readfds) {
 		fdcopyread = *readfds;
+		/* We set FDs here later from allfds */
+		FD_ZERO(readfds);
 	} else {
 		FD_ZERO(&fdcopyread);
 	}
@@ -398,6 +404,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 
 		if (maxallfd <= 0) {
 			/* Nothing here at all ... */
+			*mask = 0;
 			return 0;
 		}
 		while (1) {
@@ -410,10 +417,6 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 				ptmptv = &tmptv;
 			} else {
 				ptmptv = NULL;
-			}
-			if (readfds) {
-				/* we set FDs here later from allfds */
-				FD_ZERO(readfds);
 			}
 			selectret = select(maxallfd, &allfds, writefds,
 					   exceptfds, ptmptv);
@@ -450,15 +453,15 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			matched_fds = selectret;
 			for (i = 0; i < maxallfd && matched_fds; i++) {
 				if (FD_ISSET(i, &allfds)) {
+					if (FD_ISSET(i, &fdcopyread)) {
+						/* fd was passed by app */
+						FD_SET(i, readfds);
+					} else {
+						selectret--;
+					}
 					if (FD_ISSET(i, &giifds)) {
 						/* fd belongs to gii source */
 						poll_for_gii_events = 1;
-						if (!FD_ISSET(i,&fdcopyread)) {
-							selectret--;
-						}
-					} else {
-						/* fd was passed by app */
-						FD_SET(i, readfds);
 					}
 					/* Keeping track of this should improve
 					   performance for the average
@@ -511,7 +514,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 	   poll at regular intervals. */
 	while (1) {
 		struct timeval tv;
-		int selectret, real_timeout, matched_fds, i;
+		int selectret, real_timeout, matched_fds, have_fds, i;
 
 		if (timeout && timeout->tv_sec == 0 &&
 		    timeout->tv_usec < GII_POLLINTERVAL) {
@@ -521,10 +524,6 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			tv.tv_sec  = 0;
 			tv.tv_usec = GII_POLLINTERVAL;
 			real_timeout = 0;
-		}
-		if (readfds) {
-			/* we set FDs here later from allfds */
-			FD_ZERO(readfds);
 		}
 		selectret = select(maxallfd, &allfds, writefds,
 				   exceptfds, &tv);
@@ -560,16 +559,15 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 		}
 
 		/* Time is up or we have something */
-		matched_fds = selectret;
+		have_fds = matched_fds = selectret;
 		for (i = 0; i < maxallfd && matched_fds; i++) {
 			if (FD_ISSET(i, &allfds)) {
-				if (FD_ISSET(i, &giifds) &&
-				    ! FD_ISSET(i, &fdcopyread)) {
-					/* fd belongs to gii source */
-					selectret--;
-				} else {
+				if (FD_ISSET(i, &fdcopyread)) {
 					/* fd was passed by app */
 					FD_SET(i, readfds);
+				} else {
+					/* fd belongs only to a gii source */
+					selectret--;
 				}
 				/* Keeping track of this should improve
 				   performance for the average
@@ -590,8 +588,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			}
 		}
 
-		tmpmask = _giiPollall(inp, *mask,
-				      (selectret > 0) ? &allfds : NULL);
+		tmpmask = _giiPollall(inp, *mask, have_fds ? &allfds : NULL);
 		
 		if ((timeout && sub_tv_diff(timeout, &origtv)) ||
 		    tmpmask || selectret) {
