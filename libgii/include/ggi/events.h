@@ -190,6 +190,67 @@ typedef struct gii_cmd_event {
 
 } gii_cmd_event;
 
+/* This event is sent/received to require/get the capabilities of a device
+ * as specified in target/origin.
+ */
+#define GII_CMDCODE_GETDEVINFO	(0x00004449)
+typedef struct gii_cmddata_getdevinfo {
+	
+	char		longname[75];
+	char		shortname[5];
+	
+	gii_event_mask	can_generate;
+
+	int 		key_maxcode;
+	int		val_maxaxis;
+
+} gii_cmddata_getdevinfo;
+
+typedef struct gii_valrange {
+	int		mix, center, max;
+} gii_valrange;
+
+typedef enum gii_physical_quantity_measured { 
+	GII_PT_UNKNOWN,			/* unknown */
+	GII_PT_TIME, 			/* base unit s */
+	GII_PT_FREQUENCY,		/* base unit 1/s (Hz) */
+	GII_PT_LENGTH, 			/* base unit m */
+	GII_PT_VELOCITY, 		/* base unit m/s */
+	GII_PT_ACCELERATION, 		/* base unit m/s^2 */
+	GII_PT_ANGLE,			/* base unit radian */
+	GII_PT_ANGVELOCITY,		/* base unit radian/s */
+	GII_PT_ANGACCELERATION,		/* base unit radian/s^2 */
+	GII_PT_AREA, 			/* base unit m^2 */
+	GII_PT_VOLUME, 			/* base unit m^3 */
+	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
+	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
+	GII_PT_TEMPERATURE,		/* base unit K */
+	GII_PT_CURRENT,			/* base unit A */
+	GII_PT_VOLTAGE,			/* base unit V (kg*m^2/(As^3)) */
+	GII_PT_RESISTANCE, 		/* base unit V/A (Ohm) */
+	GII_PT_CAPACITY, 		/* base unit As/V (Farad) */
+	GII_PT_INDUCTIVITY, 		/* base unit Vs/A (Henry) */
+	GGI_PT_LAST
+} gii_phystype;
+
+/* This event is sent/received to require/get detailed data about valuator
+ * axis.
+ */
+#define GII_CMDCODE_GETVALINFO	(0x00005649)
+typedef struct gii_cmddata_getvalinfo {
+	
+	char		longname[75];
+	char		shortname[5];
+	
+	gii_valrange	range;
+	gii_phystype	phystype;
+
+/*	"double" factor_from_event_units_to_common_SI_unit; 
+	int add, mul, div, shift; ???
+*/	
+
+} gii_cmddata_getvalinfo;
+
 /*	Exposure events give rectangles that need to be refreshed.
 */
 typedef struct gii_expose_event {
