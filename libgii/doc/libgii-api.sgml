@@ -581,7 +581,10 @@ re-setup this value, when calling <Function/giiEventPoll/ in a loop.
 and 
 <CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</CiteRefEntry>, 
 allowing to wait for both LibGII events and arbitrary file descriptors
-in any of the three states.
+in any of the three states.  However, this function is <Emphasis/not/ 
+available if the operating system does not support the 
+<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</CiteRefEntry>
+call, not even as a stub.
 </Para>
 
 <Para>
@@ -607,10 +610,13 @@ application.
 available.  On error, a negative error code is returned.
 </Para>
 
-<!--
 <Para>
-<Function/giiEventSelect/ returns 
--->
+<Function/giiEventSelect/ returns the same values as 
+<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</CiteRefEntry>.
+Unlike other LibGGI/LibGII functions, it also uses <Symbol/errno/.
+It will update the timeout regardless of whether or not the system call
+does so.
+</Para>
 
 <Para>
 <Function/giiEventsQueued/ returns the number of events.

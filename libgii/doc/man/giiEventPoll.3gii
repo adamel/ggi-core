@@ -31,7 +31,10 @@ re-setup this value, when calling \fBgiiEventPoll\fR in a loop.
 and 
 \fB\fBselect\fB\fR(2), 
 allowing to wait for both LibGII events and arbitrary file descriptors
-in any of the three states.
+in any of the three states.  However, this function is \fBnot\fR 
+available if the operating system does not support the 
+\fB\fBselect\fB\fR(2)
+call, not even as a stub.
 .PP
 \fBgiiEventsQueued\fR returns the number of events matching the
 specified event mask that are currently queued in the input.
@@ -45,6 +48,12 @@ application.
 \fBgiiEventPoll\fR returns a mask of available events
 (constrained by the given mask).  It is 0 if no events are
 available.  On error, a negative error code is returned.
+.PP
+\fBgiiEventSelect\fR returns the same values as 
+\fB\fBselect\fB\fR(2).
+Unlike other LibGGI/LibGII functions, it also uses \fBerrno\fR.
+It will update the timeout regardless of whether or not the system call
+does so.
 .PP
 \fBgiiEventsQueued\fR returns the number of events.
 .PP
