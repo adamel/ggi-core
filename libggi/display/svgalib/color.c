@@ -37,8 +37,6 @@
 int
 GGI_svga_setPalette(ggi_visual *vis, size_t start, size_t len, const ggi_color *colormap)
 {
-	svga_priv *priv = SVGA_PRIV(vis);
-	int maxlen = 1 << GT_DEPTH(LIBGGI_GT(vis));
 	int *vgaptr;
 	int i;
 
