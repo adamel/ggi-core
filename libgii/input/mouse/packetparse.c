@@ -58,29 +58,30 @@ static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
 static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
 {
 	gii_event ev;
-	uint32 mask;
-	uint32 changed = buttons ^ last;
-	int nr;
 
-	for (nr = 1, mask = 1; mask != 0; nr++, mask <<= 1) {
-		if (changed & mask) {
-			_giiEventBlank(&ev);
+	int mask, count;
+	int changed = buttons ^ last;
 
-			if (buttons & mask) {
-				ev.pbutton.type = evPtrButtonPress;
-				MOUSE_PRIV(inp)->sent |= emPtrButtonPress;
-			} else {
-				ev.pbutton.type = evPtrButtonRelease;
-				MOUSE_PRIV(inp)->sent |= emPtrButtonRelease;
-			}			
+	
+	/* change in button state ? */
 
-			ev.pbutton.size = sizeof(gii_pbutton_event);
-			ev.pmove.origin = inp->origin;
-			ev.pmove.target = GII_EV_TARGET_ALL;
-			ev.pbutton.button = nr;
-			
-			_giiEvQueueAdd(inp, &ev);
-		}
+	for (mask = count = 1; mask > 0; mask <<= 1 , count++ )
+	if (changed & mask) {
+		int state = buttons & mask;
+
+		_giiEventBlank(&ev);
+
+		ev.pbutton.size = sizeof(gii_pbutton_event);
+		ev.pbutton.type = state ?
+			evPtrButtonPress : evPtrButtonRelease;
+		ev.pmove.origin = inp->origin;
+		ev.pmove.target = GII_EV_TARGET_ALL;
+
+		ev.pbutton.button = count;
+
+		_giiEvQueueAdd(inp, &ev);
+
+		MOUSE_PRIV(inp)->sent |= (1 << ev.any.type);
 	}
 }
 

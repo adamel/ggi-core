@@ -666,15 +666,15 @@ uint32 _gii_xev_buttontrans(unsigned int button)
 	/* X assumes a middle button, while GGI goes in order
 	   of availability. */
 	case Button1:
-		return 1;
+		return GII_PBUTTON_LEFT;
 	case Button2:
-		return 3;
+		return GII_PBUTTON_MIDDLE;
 	case Button3:
-		return 2;
+		return GII_PBUTTON_RIGHT;
 	case Button4:
-		return 4;
+		return GII_PBUTTON_(4);
 	case Button5:
-		return 5;
+		return GII_PBUTTON_(5);
 	}
 
 	return button;
