@@ -785,7 +785,7 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
  * Batchop administrative functions
  */
 
-batchop_t bo_calloc(int numparms, u_int64_t *defblock) {
+batchop_t bo_calloc(int numparms, uint64_t *defblock) {
 	batchop_t res;
 	int idx;
 
