@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
          
   t=7;
 
-   if (ggiSetGraphMode(vis,sx[t],sy[t],sx[t],sy[t],GT_8BIT)) return 0;
+   if (ggiSetGraphMode(vis, sx[t], sy[t], GGI_AUTO, GGI_AUTO, GT_AUTO)) return 0;
    printf("Mode OK:%dx%d\n",sx[t],sy[t]);
 
    ggiSetGCForeground(vis,0);
