@@ -621,9 +621,9 @@ before the function was called.
 <title>Examples</title>
 
 <example>
-<title>ggiGetState/ggiSetState Example</title>
+<title>ggiGAGetState/ggiGASetState Example</title>
 <programlisting>
-ggiSetState(resource, ggiGetState(resource) & GA_STATE_CAP);
+ggiGASetState(resource, ggiGAGetState(resource) | GA_STATE_CAP);
 </programlisting>
 </example>
 
