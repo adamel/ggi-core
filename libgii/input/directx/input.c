@@ -76,29 +76,6 @@ get_system_keyboard_repeat(gii_di_priv *priv)
 		priv->repeat_speed);
 }
 
-static void
-get_mouse_acceleration(gii_di_priv *priv)
-{
-	int iMouseAccel[3];
-
-	if(SystemParametersInfo(SPI_GETMOUSE, 0, iMouseAccel, 0)) {
-		priv->mouse_acc_threshold[0] = iMouseAccel[0];
-		priv->mouse_acc_threshold[1] = iMouseAccel[1];
-		priv->mouse_acceleration = iMouseAccel[2];
-	}
-	else {
-		/* Defualt to no acceleration */
-		priv->mouse_acc_threshold[0] = 0;
-		priv->mouse_acc_threshold[1] = 0;
-		priv->mouse_acceleration = 0;
-	}
-
-	GIIDPRINT("input-directx: mouse acc %d, thresholds %d and %d.\n",
-		priv->mouse_acceleration,
-		priv->mouse_acc_threshold[0],
-		priv->mouse_acc_threshold[1]);
-}
-
 /* Caps lock does not seem to work. Why the h*ll not? */
 
 static void
@@ -520,33 +497,6 @@ tv_compare(struct timeval *tv1, struct timeval *tv2)
 	return 0;
 }
 
-static inline void
-accelerate_mouse(gii_di_priv *priv, int *d1, int *d2)
-{
-	if (!priv->mouse_acceleration)
-		return;
-
-	if (d1) {
-		int d = *d1 < 0 ? -*d1 : *d1;
-		if (priv->mouse_acceleration == 2) {
-			if (d > priv->mouse_acc_threshold[1])
-				*d1 *= 2;
-		}
-		if (d > priv->mouse_acc_threshold[0])
-			*d1 *= 2;
-	}
-
-	if (d2) {
-		int d = *d2 < 0 ? -*d2 : *d2;
-		if (priv->mouse_acceleration == 2) {
-			if (d > priv->mouse_acc_threshold[1])
-				*d2 *= 2;
-		}
-		if (d > priv->mouse_acc_threshold[0])
-			*d2 *= 2;
-	}
-}
-
 static gii_event_mask
 GII_di_poll(gii_input *inp, void *arg)
 {
@@ -680,21 +630,15 @@ GII_di_poll(gii_input *inp, void *arg)
 			   && (Ptr_Buffer[2*i] == DIMOFS_X)
 			   && (Ptr_Buffer[2*i+2] == DIMOFS_Y)) {
 			   	/* consolidate dx and dy */
-			   	int dx = Ptr_Buffer[2*i+1];
-			   	int dy = Ptr_Buffer[2*i+3];
-			   	accelerate_mouse(priv, &dx, &dy);
 				return_mask |= GII_send_ptr(inp, 1,
-					DIMOFS_X, dx,
-					DIMOFS_Y, dy);
+					DIMOFS_X, Ptr_Buffer[2*i+1],
+					DIMOFS_Y, Ptr_Buffer[2*i+3]);
 				++i;
 			}
-			else {
-			   	int dx = Ptr_Buffer[2*i+1];
-			   	accelerate_mouse(priv, &dx, NULL);
+			else
 				return_mask |= GII_send_ptr(inp, 1,
-					Ptr_Buffer[2*i], dx,
+					Ptr_Buffer[2*i], Ptr_Buffer[2*i+1],
 					DIMOFS_X, 0);
-			}
 			break;
 		case DIMOFS_Z:
 			if(inp->curreventmask & emPtrRelative) {
@@ -1052,7 +996,6 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 		send_devinfo(inp, dev->origin, &dev->devinfo);
 
 	get_system_keyboard_repeat(priv);
-	get_mouse_acceleration(priv);
 
 	return 0;
 }
