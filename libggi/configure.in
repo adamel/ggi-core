@@ -879,10 +879,11 @@ INSTDEMOS=""
 
 AC_MSG_CHECKING(if we should build the cube3d program)
 if test "x$ac_cv_header_unistd_h" = "xyes" \
-	-a "x$ac_cv_header_signal_h" = "xyes" \
 	-a "x$ac_cv_func_putenv" = "xyes" \
-	-a "x$ac_cv_header_sys_shm_h" = "xyes" \
-	-a "x$ac_cv_header_sys_ipc_h" = "xyes"; then
+	-a \( \( "x$ac_cv_header_signal_h" = "xyes" \
+		 -a "x$ac_cv_header_sys_shm_h" = "xyes" \
+		 -a "x$ac_cv_header_sys_ipc_h" = "xyes" \) \
+	      -o "x$ac_cv_header_windows_h" = "xyes" \) ; then
   INSTDEMOS="$INSTDEMOS cube3d\$(EXEEXT)"
   AC_MSG_RESULT(yes)
 else
