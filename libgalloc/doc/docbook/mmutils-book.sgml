@@ -170,8 +170,8 @@ bo_go(bdest, bsrc, 6); /* Copy 6 "rows" of data from bdest to bsrc */
    parmtype as any given batchparm in bdest, it will receive values from
    the matching batchparm in bsrc.
 </para>   
-   <Graphic FileRef="batchop1.png"></graphic>
-<para>   
+   <graphic FileRef="batchop1.png">
+<para>
    There are some rules as to how this matching takes place.
 </para>
 <itemizedlist>
@@ -180,27 +180,27 @@ bo_go(bdest, bsrc, 6); /* Copy 6 "rows" of data from bdest to bsrc */
        batchparms in bdest that have parmtype 4. So the values managed by
        batchparm 1d are ignored, and will not be copied into the data
        area managed by bdest.
-</para>
+</para></listitem>
 <listitem><para>
        Now look at batchparm 1c. It has parmtype 3, and so do batchparms
        2b and 2e. In this case, the data managed by batchparm 1c is
        duplicated into the data areas managed by batchparms 2b and 2e.
-</para>
+</para></listitem>
 <listitem><para>
        If no match is found for a batchparm in bdest, then no values are
        copied into the data area managed by that batchparm.
-</para>
+</para></listitem>
 <listitem><para>
        If more than one match occurs for a batchparm in bdest, the 
        first one found in bsrc is used and any further ones are ignored.
-</para>
+</para></listitem>
 <listitem><para>
        The order in which the data is copied is the same as the order of
        the batchparms in bdest. In Figure1, first a value is copied from
        the column managed by batchparm 1b into the column managed by
        batchparm 2a. Then data is copied from 1c to 2b, then 1a to 2c,
        then 1e to 2d, then 1c to 2e.
-</para>
+</para></listitem>
 </itemizedlist>
 <para>      
    Now let us take a look at the black and blue arrows in Figure1. They
@@ -252,22 +252,22 @@ bo_go(bdest, bsrc, 6); /* Copy 6 "rows" of data from bdest to bsrc */
 <itemizedlist>
 <listitem><para>   
     right or left justified integer resizing
-</para>
+</para></listitem>
 <listitem><para>
     bitwise inversion
-</para>
+</para></listitem>
 <listitem><para>
     integer negation
-</para>
+</para></listitem>
 <listitem><para>
     integer test (< , <=, ==, =>, >, !=)
-</para>
+</para></listitem>
 <listitem><para>
     endian and bitswap translations of the block
-</para>
+</para></listitem>
 <listitem><para>
     endian and bitswap translations of the field
-</para>
+</para></listitem>
 </itemizedlist>
 <para>       
    In addition, though the diagram depicts only byte-aligned values of

@@ -5,7 +5,7 @@
 <bookinfo>
 <abstract>
 <para>
-<Graphic FileRef="rennmaus.gif"></graphic>
+<graphic FileRef="rennmaus.gif">
 </para>
 <para>
 This document describes the API and usage of LibGalloc, a graphics target

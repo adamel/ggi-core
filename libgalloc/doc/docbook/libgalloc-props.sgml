@@ -132,7 +132,7 @@ sub-pixel coordinates, but extension authors are advised to check their
 units after negotiating a motor.
 </para>
 </sect2>
-
+</sect1>
 <sect1 id="props-tank">
 <title>Tank Resource Properties</title>
 <para>
