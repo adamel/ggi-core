@@ -30,11 +30,11 @@
 
 int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
-	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
-
 	if (w > 0 && h > 0) {	/* 0 width is not OK! */
-		if (yadd) y += yadd;
+		volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+		int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
+
+		y += yadd;
 
 		mga_gcupdate(mmioaddr, M2164W_PRIV(vis), LIBGGI_MODE(vis),
 			     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);

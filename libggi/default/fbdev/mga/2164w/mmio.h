@@ -27,8 +27,6 @@
 
 /* This file is included by m2164w.h */
 
-void ggi_m2164w_dummyfunction(void);
-
 static inline void
 mga_out8(volatile uint8 *mmioaddr, uint8 value, uint32 reg)
 {

@@ -28,13 +28,6 @@
 #include "m2164w.h"
 
 
-/* This is needed for mga_waitidle() ... */
-void ggi_m2164w_dummyfunction(void)
-{
-	return;
-}
-	
-
 static int m2164w_acquire(ggi_resource *res, uint32 actype)
 {
 	ggi_visual *vis;
@@ -155,6 +148,9 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	M2164W_PRIV(vis) = priv;
 	
+	vis->opdraw->putc	= GGI_m2164w_putc;
+	vis->opdraw->puts	= GGI_m2164w_puts;
+	vis->opdraw->getcharsize= GGI_m2164w_getcharsize;
 	vis->opdraw->drawhline = GGI_m2164w_drawhline;
 	vis->opdraw->drawvline = GGI_m2164w_drawvline;
 	vis->opdraw->drawline = GGI_m2164w_drawline;

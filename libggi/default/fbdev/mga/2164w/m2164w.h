@@ -82,6 +82,9 @@ mga_gcupdate(volatile uint8 *mmioaddr, struct m2164w_priv *priv,
 	}
 }
 	
+ggifunc_getcharsize	GGI_m2164w_getcharsize;
+ggifunc_putc		GGI_m2164w_putc;
+ggifunc_puts		GGI_m2164w_puts;
 
 ggifunc_drawhline	GGI_m2164w_drawhline;
 ggifunc_drawvline	GGI_m2164w_drawvline;
