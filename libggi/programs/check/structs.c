@@ -32,8 +32,6 @@
 
 
 static ggi_visual_t visual;
-static ggi_pixel    white_pixel;
-
 
 /**********************************************************************/
 
@@ -145,7 +143,7 @@ print_pixfmt(const ggi_pixelformat *pixfmt)
 	       pixfmt->bg_mask, pixfmt->bg_shift,
 	       pixfmt->texture_mask, pixfmt->texture_shift);
 	for (i = 0; i < pixfmt->size; i++) {
-		printf("Bit %d: %08x\n", i, pixfmt->bitmeaning[i]);
+		printf("Bit %d: 0x%08x\n", i, pixfmt->bitmeaning[i]);
 	}
 }
 
@@ -172,33 +170,38 @@ int db_doacquire(const ggi_directbuffer *dbuf)
 int
 setup_mode(void)
 {
-	int err, i;
-	ggi_color map[256];
+	int i;
+	ggi_color col;
 	const ggi_directbuffer *buf;
 	ggi_mode gmode;
 
 	if ((visual=ggiOpen(NULL)) == NULL) {
 		fprintf(stderr,
 			"unable to open default visual, exiting.\n");
-		exit(1);
+		return -1;
 	}
 
-	if ((err = ggiSetSimpleMode(visual, GGI_AUTO, GGI_AUTO,
-				    GGI_AUTO, GT_AUTO)) == 0) {
-		ggiGetMode(visual, &gmode);
+	ggiCheckSimpleMode(visual, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO,
+			   &gmode);
+	if (ggiSetMode(visual, &gmode) == 0) {
 		printf("Graph mode %dx%d (%dx%d virt)\n",
 		       gmode.visible.x, gmode.visible.y,
 		       gmode.virt.x, gmode.virt.y);
 	} else {
-		fprintf(stderr,"Can't set mode\n");
-		return 1;
+		fprintf(stderr, "Unable to set any mode at all!\n");
+		ggiClose(visual);
+		return -1;
 	}
 
-	map[0].r=0xFFFF;
-	map[0].g=0xFFFF;
-	map[0].b=0xFFFF;
-	white_pixel=ggiMapColor(visual, &map[0]);
-	printf("white=%d\n",white_pixel);
+	col.r = 0xFFFF;
+	col.g = 0xFFFF;
+	col.b = 0xFFFF;
+	printf("white = 0x%x\n", ggiMapColor(visual, &col));
+
+	col.r = 0x0000;
+	col.g = 0x0000;
+	col.b = 0x0000;
+	printf("black = 0x%x\n", ggiMapColor(visual, &col));
 
 	printf("Pixelformat for Get/Put buffers:\n");
 	print_pixfmt(ggiGetPixelFormat(visual));
@@ -266,7 +269,10 @@ main(int argc,char **argv)
 		exit(1);
 	}
 
-	if (setup_mode()) return 2;
+	if (setup_mode()) {
+		ggiExit();
+		return 2;
+	}
 	
 	for (testnum=0;tests[testnum].name;testnum++) {
 		if (!tests[testnum].active) continue;

@@ -1,3 +1,10 @@
+1999-05-02 Marcus Sundberg [marcus@ggi-project.org]
+
+	* programs/check/structs.c:
+	Use ggiSetMode() so it works on text-only targets too.
+	Print value of black pixel.
+	Properly clean up everything upon failure.
+
 1999-05-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* default/fbdev/mga/2164w/mmio.h:
