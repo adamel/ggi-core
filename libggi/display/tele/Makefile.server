@@ -7,9 +7,9 @@
 CC=gcc
 CFLAGS=-Wall -pedantic
 OPTFLAGS=-g -O
-INCLUDE=-I.
+INCLUDE=-I. -I../../../../include -I../../include
 
-LDFLAGS=-L.
+LDFLAGS=-L. -L../..
 LIBS=-lm
 
 CFLAGS  += $(INCLUDE) $(OPTFLAGS)
