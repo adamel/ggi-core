@@ -51,7 +51,7 @@
 #define FB_KLUDGE_TEXTMODE  13
 
 
-static void _GGIfreedbs(ggi_visual *vis) 
+static void _GGI_free_dbs(ggi_visual *vis) 
 {
 	int i;
 
@@ -422,7 +422,7 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-	_GGIfreedbs(vis);
+	_GGI_free_dbs(vis);
 
 	if (ff->fb_ptr != NULL) {
 		munmap(ff->fb_ptr, ff->mmap_size);
@@ -430,9 +430,10 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 	}
 	
 
-	DPRINT_MODE("display-fbdev: setmode %dx%d#%dx%d[0x%02x]\n",
+	DPRINT_MODE("display-fbdev: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
-			mode->virt.x, mode->virt.y, mode->graphtype);
+			mode->virt.x, mode->virt.y, 
+			mode->frames, mode->graphtype);
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
@@ -476,6 +477,9 @@ void _GGI_fbdev_resetmode(ggi_visual *vis)
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	if (ff->fb_ptr != NULL) {
+	
+		_GGI_free_dbs(vis);
+
 		munmap(ff->fb_ptr, ff->mmap_size);
 		ff->fb_ptr = NULL;
 	}
@@ -505,45 +509,49 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	int err;
 
 
-        DPRINT_MODE("display-fbdev: checkmode %dx%d#%dx%d[0x%02x]\n",
+	DPRINT_MODE("display-fbdev: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
-			mode->virt.x, mode->virt.y, mode->graphtype);
+			mode->virt.x, mode->virt.y, 
+			mode->frames, mode->graphtype);
 
 	
 	/* handle GT_AUTO in graphtype */
 
-	if (gt == GT_AUTO) {
+	if (GT_SCHEME(gt) == GT_AUTO) {
 
 #ifdef FB_TYPE_TEXT
 		if (ff->orig_fix.type == FB_TYPE_TEXT)
-			mode->graphtype = GT_TEXT + 4; 
+			GT_SETSCHEME(gt, GT_TEXT);
 		else
 #endif
 		switch (ff->orig_fix.visual) {
 
 		case FB_VISUAL_MONO01:
 		case FB_VISUAL_MONO10:
-			gt = GT_GREYSCALE + 1;
+			GT_SETSCHEME(gt, GT_GREYSCALE);
 			break;
 
 		case FB_VISUAL_PSEUDOCOLOR:
 		case FB_VISUAL_STATIC_PSEUDOCOLOR:
-			gt = (ff->orig_var.grayscale ? GT_GREYSCALE : 
-				GT_PALETTE) + ff->orig_var.bits_per_pixel;
+			GT_SETSCHEME(gt, ff->orig_var.grayscale ? 
+				GT_GREYSCALE : GT_PALETTE);
 			break;
 
 		case FB_VISUAL_TRUECOLOR:
 		case FB_VISUAL_DIRECTCOLOR:
-			gt = GT_TRUECOLOR + ff->orig_var.bits_per_pixel;
+			GT_SETSCHEME(gt, GT_TRUECOLOR);
 			break;
 
 		default:
 			fprintf(stderr, "display-fbdev: WARNING: unknown "
 				"visual (0x%02x) of framebuffer.\n",
 				ff->orig_fix.visual);
-			gt = ff->orig_var.bits_per_pixel;
 			break;
 		}
+	}
+
+	if (GT_DEPTH(gt) == GT_AUTO) {
+		GT_SETDEPTH(gt, ff->orig_var.bits_per_pixel);
 	}
 
 	mode->graphtype = _GGIhandle_gtauto(gt);
@@ -587,7 +595,15 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 		
-	/* ??? maybe use FB_ACTIVATE_TEST here... */
+
+	/* Now use FB_ACTIVATE_TEST to let the framebuffer driver check
+	 * & upgrade the mode.  !!! IMPLEMENT ME
+	 */
+
+	DPRINT_MODE("display-fbdev: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
+			mode->visible.x, mode->visible.y,
+			mode->virt.x, mode->virt.y, 
+			mode->frames, mode->graphtype);
 
 	return err;
 }
