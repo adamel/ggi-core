@@ -11,11 +11,11 @@ xwin_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-xev.c:	../x/xev.c xev.h
+xev.c:	${srcdir}/../x/xev.c xev.h
 	rm -f xev.c
-	ln -s ../x/xev.c .
-xev.h: ../x/xev.h
+	ln -s ${srcdir}/../x/xev.c .
+xev.h: ${srcdir}/../x/xev.h
 	rm -f xev.h
-	ln -s ../x/xev.h .
+	ln -s ${srcdir}/../x/xev.h .
 
 EXTRA_DIST = EXPSYMS
