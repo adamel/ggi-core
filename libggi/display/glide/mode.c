@@ -29,8 +29,6 @@
 #include "internal.h"
 #include "glidevisual.h"
 
-#include <ggi/ggi_commands.h>
-
 extern int        _GGIbpc;
 extern int        _GGInocols;
 extern ggi_color *_GGIcolormap;
@@ -62,7 +60,7 @@ int GGIdoflush(struct glide_hooks *glidehook)
 			 glidehook->width, glidehook->height, 
 			 glidehook->stride_in_bytes, glidehook->data);
 	
-	return EOK;
+	return 0;
 }
 
 static const char *_GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
@@ -128,7 +126,7 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 		DPRINT("display-glide: Can't open the generic-linear-16 library");
 	}
 		
-	return EOK;
+	return 0;
 }
 
 static struct glide_hooks *glhk;

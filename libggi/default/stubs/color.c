@@ -141,7 +141,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 	default:
 		return -1;
 	}
-	return EOK;	
+	return 0;	
 }
 
 /* Pack the colors into an array

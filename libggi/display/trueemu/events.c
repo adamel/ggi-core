@@ -27,6 +27,7 @@
 
 #include "trueemu.h"
 
+#define U(x)	(x)
 
 static void cycle_dither(TrueemuHook *th)
 {

@@ -92,5 +92,5 @@ int GGIcrossblit(ggi_visual *src,int sx,int sy,int sw,int sh,
 			} while(erry>0);
 		}
 	}		/* STETCH */
-	return EOK;
+	return 0;
 }

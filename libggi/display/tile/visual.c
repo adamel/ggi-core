@@ -164,5 +164,5 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(tilehook->vis_sizes);
 	free(tilehook);
 
-	return EOK;
+	return 0;
 }

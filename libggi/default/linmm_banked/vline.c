@@ -38,7 +38,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 
 	/* Clipping */
 	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return EOK;
+	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
 	if (y< (VIS_GC(vis)->cliptl.y)) {
 		int diff=(VIS_GC(vis)->cliptl.y)-y;
 		y     +=diff;
@@ -56,7 +56,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
   for(;h--;pixpt+=w << LOGBYTPP) 
     memcpy(pixpt, &color, 1 << LOGBYTPP);
   
-  return EOK;
+  return 0;
 }
 
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int h)
@@ -73,7 +73,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int h)
   for(;h--;pixpt+=w << LOGBYTPP) 
     memcpy(pixpt, &color, 1 << LOGBYTPP);
   
-  return EOK;
+  return 0;
 }
 
 
@@ -86,7 +86,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 
 	/* Clipping */
 	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return EOK;
+	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
 	if (y< (VIS_GC(vis)->cliptl.y)) {
 		int diff=(VIS_GC(vis)->cliptl.y)-y;
 		y     +=diff;
@@ -105,7 +105,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
     buffer += (1 << LOGBYTPP);
   }
   
-  return EOK;
+  return 0;
 }
 
 
@@ -123,7 +123,7 @@ int _GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
     buffer += (1 << LOGBYTPP);
   }
   
-  return EOK;
+  return 0;
 }
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int h,void *buff)
@@ -142,6 +142,6 @@ int GGIgetvline(ggi_visual *vis,int x,int y,int h,void *buff)
     memcpy(buffer, pixpt, 1 << LOGBYTPP);
     buffer += (1 << LOGBYTPP);
   }
-  return EOK;
+  return 0;
 }
 

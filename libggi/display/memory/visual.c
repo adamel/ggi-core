@@ -62,7 +62,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		VIS_FB_LINEAR_SIZE(vis)=0;
 	}
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

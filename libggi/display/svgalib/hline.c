@@ -81,7 +81,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		}
         vga_drawscansegment(buffer, x, y, w*VIS_FB_BPP(vis)/8);
 	}
-	return EOK;
+	return 0;
 }
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)

@@ -29,8 +29,6 @@
 #include "debug.h"
 #include "ggi-dl.h"
 
-#include <ggi/ggi_commands.h>
-
 extern int _GGIbpc;
 extern int _GGInocols;
 extern ggi_color *_GGIcolormap;
@@ -58,7 +56,7 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 
 	ggiFlush(vis);
 	
-	return EOK;
+	return 0;
 }
 
 int GGIsetsplitline(ggi_visual *vis, int line)
@@ -80,7 +78,7 @@ int GGIsetsplitline(ggi_visual *vis, int line)
 
 	ggiFlush(vis);
 
-	return EOK;
+	return 0;
 }
 
 int GGIflush(ggi_visual *vis)
@@ -97,7 +95,7 @@ int GGIflush(ggi_visual *vis)
 	refresh();
 	unlock_ncurses();
 	
-	return EOK;
+	return 0;
 }
 
 static int _GGIloadstub(ggi_visual *vis, ggi_suggest *sug)
@@ -152,7 +150,7 @@ static int _GGIdomode(ggi_visual *vis)
 	wclear(stdscr);
 	refresh();
 	unlock_ncurses();
-	return EOK;
+	return 0;
 } 
 
 int GGIsetmode(ggi_visual *vis, ggi_mode *tm)

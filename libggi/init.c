@@ -24,6 +24,9 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.2  1998/06/07 16:08:38  jmcc
+ *	Major: Initial add of EvStack & KGI drivers
+ *	
  *	Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
  *	Degas initial checkin
  *	
@@ -197,7 +200,7 @@ int ggiInit(void)
 	const char *str;
 
 	_ggiLibIsUp++;
-	if (_ggiLibIsUp>1) return EOK;	/* Initialize only at first call. */
+	if (_ggiLibIsUp>1) return 0;	/* Initialize only at first call. */
 
 	_ggiLockInit(&_ggiVisuals);
 	_ggiVisuals.visuals=0;
@@ -265,7 +268,7 @@ int ggiInit(void)
 
 	err=_ggiLoadConfig(ggiconffile);
 	if (err==0)
-		return EOK;
+		return 0;
 
 	fprintf(stderr,"libggi: couldn't open %s", ggiconffile );
 

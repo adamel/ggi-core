@@ -239,7 +239,7 @@ int GGIdlcleanup(ggi_visual *vis) {
 		free(tiinfo);
 	}	
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

@@ -28,7 +28,7 @@
 #include <sys/mman.h>
 #include <signal.h>
 
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
 #include "ggi-dl.h"
 #include "debug.h"
 
@@ -76,7 +76,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (VIS_FD(vis) > -1)
 		close(VIS_FD(vis));
 
-	return EOK;
+	return 0;
 }
 		
 #include "ggidlinit.h"

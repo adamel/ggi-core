@@ -44,5 +44,5 @@ int GGIfillscreen(ggi_visual *vis)
 				   VIS_GC_FGCOLOR(vis));
 	else
 		gl_clearscreen(VIS_GC_FGCOLOR(vis));
-	return EOK;
+	return 0;
 }

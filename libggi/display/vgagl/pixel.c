@@ -38,14 +38,14 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	
 	gl_setpixel(x,y,VIS_GC_FGCOLOR(vis));
 
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
 	gl_setpixel(x,y,VIS_GC_FGCOLOR(vis));
 
-	return EOK;
+	return 0;
 }
 
 int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
@@ -54,7 +54,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 
 	gl_setpixel(x,y,col);
 
-	return EOK;
+	return 0;
 }
 
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
@@ -63,5 +63,5 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 		return -1;
 
 	*pixel=gl_getpixel(x,y);
-		return EOK;
+		return 0;
 }

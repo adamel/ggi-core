@@ -40,7 +40,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 	/* Clipping */
 	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) 
-	        return EOK;
+	        return 0;
 	if (x< (VIS_GC(vis)->cliptl.x)) {
 		int diff=(VIS_GC(vis)->cliptl.x)-x;
 		x+=diff;
@@ -77,10 +77,10 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	  break;
 	case 1:
 	  memset(pixpt++, (int) color, 1);
-	  if (w == 2) { memset(pixpt, (int) color, 1) ; return EOK; };
-	  if (w == 1) return EOK;
+	  if (w == 2) { memset(pixpt, (int) color, 1) ; return 0; };
+	  if (w == 1) return 0;
 	case 2:
-	  if (w == 1) { memset(pixpt, (int) color, 1) ; return EOK; };
+	  if (w == 1) { memset(pixpt, (int) color, 1) ; return 0; };
 	  memcpy(pixpt, &color, 2);
 	  pixpt += 2;
 	}	  
@@ -95,7 +95,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	  pixpt += 2;
 	}
 	if (w > 4 - align) memset(pixpt, (int)color, 1);
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
@@ -130,10 +130,10 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	  break;
 	case 1:
 	  memset(pixpt++, (int) color, 1);
-	  if (w == 2) { memset(pixpt, (int) color, 1) ; return EOK; };
-	  if (w == 1) return EOK;
+	  if (w == 2) { memset(pixpt, (int) color, 1) ; return 0; };
+	  if (w == 1) return 0;
 	case 2:
-	  if (w == 1) { memset(pixpt, (int) color, 1) ; return EOK; };
+	  if (w == 1) { memset(pixpt, (int) color, 1) ; return 0; };
 	  memcpy(pixpt, &color, 2);
 	  pixpt += 2;
 	}	  
@@ -148,7 +148,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	  pixpt += 2;
 	}
 	if (w > 4 - align) memset(pixpt, (int)color, 1);
-	return EOK;
+	return 0;
 }
 
 
@@ -159,7 +159,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 
 	/* Clipping */
 	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) 
-                return EOK;
+                return 0;
 	if (x< (VIS_GC(vis)->cliptl.x)) {
 		int diff=(VIS_GC(vis)->cliptl.x)-x;
 		x+=diff;
@@ -186,17 +186,17 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 	  break;
 	case 1:
 	  memcpy(pixpt++, buffer++, 1);
-	  if (w == 2) { memcpy(pixpt, buffer, 1) ; return EOK; };
-	  if (w == 1) return EOK;
+	  if (w == 2) { memcpy(pixpt, buffer, 1) ; return 0; };
+	  if (w == 1) return 0;
 	case 2:
-	  if (w == 1) { memcpy(pixpt, buffer, 1) ; return EOK; };
+	  if (w == 1) { memcpy(pixpt, buffer, 1) ; return 0; };
 	  memcpy(pixpt, buffer, 2);
 	  pixpt += 2;
 	  buffer += 2;
 	}	  
 	if (w > 4 - align) memcpy(pixpt, buffer, w - 4 + align);
 
-	return EOK;
+	return 0;
 }
 
 
@@ -224,10 +224,10 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buff)
 	  break;
 	case 1:
 	  memcpy(buffer++, pixpt++, 1);
-	  if (w == 2) { memcpy(buffer, pixpt, 1) ; return EOK; };
-	  if (w == 1) return EOK;
+	  if (w == 2) { memcpy(buffer, pixpt, 1) ; return 0; };
+	  if (w == 1) return 0;
 	case 2:
-	  if (w == 1) { memcpy(buffer, pixpt, 1) ; return EOK; };
+	  if (w == 1) { memcpy(buffer, pixpt, 1) ; return 0; };
 	  memcpy(buffer, pixpt, 2);
 	  pixpt += 2;
 	  buffer += 2;
@@ -246,7 +246,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buff)
 	}
 	if (w > 4 - align) memcpy(buffer, pixpt, 1);
 
-	return EOK;
+	return 0;
 }
 
 

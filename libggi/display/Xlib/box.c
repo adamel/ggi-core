@@ -34,7 +34,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 				   x, y, w, h);
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }
 
 int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
@@ -52,7 +52,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	XFree(ximg);
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }
 
 int GGIcopybox(ggi_visual *vis, int x, int y, 
@@ -65,7 +65,7 @@ int GGIcopybox(ggi_visual *vis, int x, int y,
 			  x, y, w, h, nx, ny);
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }
 
 int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
@@ -78,5 +78,5 @@ int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	XFree(ximg);
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }

@@ -68,7 +68,7 @@ int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 				ggiDrawPixel(vis,x1,y1);
 	 	}
 	}
-	return EOK;
+	return 0;
 }
 #else
 /* This is a general clipping linedrawer using a sliced run-length
@@ -91,7 +91,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 
   /* clip x1,y1 and x2,y2. Set clip_first and clip_last if clipped */
   if (!clip2d(vis, &x1,&y1,&x2,&y2,&clip_first,&clip_last))
-    return EOK; /* Clipped */
+    return 0; /* Clipped */
   
   dy = y2 - y1;
   orig_dy = orig_y2 - orig_y1;
@@ -125,7 +125,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
       x1 += sx;
       y1 += sy;
     }
-    return EOK;
+    return 0;
   }
 
   if (orig_dx >= orig_dy) { /* x major */
@@ -181,7 +181,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	  x1 += len; y1++;
 	}
 	_ggiDrawHLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       } else { /* line goes left */
 	x1++; /* because ggiDrawHLine draws right */
 	x1 -= firstlen;
@@ -200,7 +200,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	} 
 	x1 -= lastlen;
 	_ggiDrawHLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       }
     } else { /* line goes up */
       if ((adjup==0) && ((runlen&1)==0) && (!clip_last)) { 
@@ -220,7 +220,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	  x1 += len; y1--;
 	}
 	_ggiDrawHLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       } else { /* line goes left */
 	x1++; /* because ggiDrawHLine draws right */
 	x1 -= firstlen;
@@ -239,7 +239,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	} 
 	x1 -= lastlen;
 	_ggiDrawHLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       }
     }
   } else { /* y major */
@@ -295,7 +295,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	  y1 += len; x1++;
 	}
 	_ggiDrawVLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       } else { /* line goes LEFT */
 	if ((adjup==0) && ((runlen&1)==0) && (!clip_last)) {
 	  lastlen--;
@@ -313,7 +313,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	  y1 += len; x1--;
 	}
 	_ggiDrawVLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       }
     } else { /* Line goes UP */
       y1++;
@@ -337,7 +337,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	}
 	y1 -= lastlen;
 	_ggiDrawVLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       } else { /* line goes LEFT */
 	if ((adjup==0) && ((runlen&1)==0) && (!clip_last)) {
 	  lastlen--;
@@ -358,7 +358,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	}
 	y1 -= lastlen; 
 	_ggiDrawVLine(vis,x1,y1,lastlen);
-	return EOK;
+	return 0;
       }
     }
   }

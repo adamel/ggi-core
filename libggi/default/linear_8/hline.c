@@ -75,7 +75,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		mem=(char *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x;
 		memcpy(mem,buffer,w);
 	}
-	return EOK;
+	return 0;
 }
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)

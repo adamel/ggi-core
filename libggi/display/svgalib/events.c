@@ -27,9 +27,10 @@
 #include <string.h>
 
 #include "ggi-dl.h"
-
 #include "vgavisual.h"
 #include "../common/evqueue.inc"
+
+#define U(x)	(x)
 
 extern char *_GGIkeystate;
 extern ggi_visual_t _ev_vis;
@@ -38,9 +39,8 @@ void _GGIkeyboardhandler(int scancode, int press)
 {
 	ggi_event ggievent;
 
-	ggievent.any.focus=0;
-	ggievent.any.device=0;
-	ggievent.any.time=0;    /* FIXME ! */
+	__NewEvent(&ggievent);
+
 	ggievent.any.size=sizeof(ggi_key_event);
 
 	if(press) {
@@ -197,9 +197,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 	int button_change;
 	ggi_event ggievent;
 
-	ggievent.any.focus=0;
-	ggievent.any.device=0;
-	ggievent.any.time=0;    /* FIXME ! */
+	__NewEvent(&ggievent);
 
 	/* Mouse movement */
 	if(dx || dy || dz || drx || dry || drz) {
@@ -207,7 +205,6 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 		ggievent.any.size=sizeof(ggi_pmove_event);
 		ggievent.pmove.x=dx;
 		ggievent.pmove.y=dy;
-		ggievent.pmove.wheel=dz;
 
 		DPRINT("mouse move: dx: %d, dy: %d, dz: %d, drx: %d, dry: %d, drz: %d\n",
 			dx, dy, dz, drx, dry, drz);

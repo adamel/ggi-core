@@ -32,7 +32,7 @@
 #endif
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
 
 extern ggi_color *_GGIcolormap;
 extern int _GGIbpc;
@@ -81,7 +81,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 
 	*col=_GGIcolormap[pixel];
 
-	return EOK;	
+	return 0;	
 }
 
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)

@@ -41,7 +41,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 			   x, y); 
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }
 
 int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
@@ -55,7 +55,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 			   x, y);
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }
 
 /* Hack to fall back when shm is not working. */
@@ -91,5 +91,5 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	memcpy(pixel, ximg->data, VIS_FB_BPP(vis)/8);
 	XDestroyImage(ximg);
 
-	return EOK;
+	return 0;
 }

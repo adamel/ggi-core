@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.2  1998/06/07 16:08:40  jmcc
+ *	Major: Initial add of EvStack & KGI drivers
+ *	
  *	Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
  *	Degas initial checkin
  *	
@@ -132,7 +135,7 @@ const ggi_info *ggiGetInfo(ggi_visual *vis)
 int ggiSetInfoFlags(ggi_visual *vis,ggi_uint flags)
 {  VIS_FLAGS(vis)=flags; 
    /* BUGBUG - we should do something.. */
-   return EOK;
+   return 0;
 }
 
 /*************** Lib management ***********************/
@@ -146,7 +149,7 @@ ggi_lib_func ggiGetLibraryFunc(ggi_visual *vis,ggi_lib_id id,ggi_uint func)
    else return (ggi_lib_func)((ggi_dlhandle *)id)->privfunc(vis,func); }
 
 int ggiUnloadLibrary(ggi_visual *vis,ggi_lib_id lib)
-{ if (lib) {lib->use=0;_ggiRemoveDL(vis,&vis->extlib);} return EOK;}
+{ if (lib) {lib->use=0;_ggiRemoveDL(vis,&vis->extlib);} return 0;}
 
 ggi_lib_id ggiFindLibrary(ggi_visual *vis,const char * name)
 {

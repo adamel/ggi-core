@@ -34,7 +34,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 			  x, y, x, y+h);
 	
 	XLIB_DOSYNC(vis);
-	return EOK;     
+	return 0;     
 }
 
 int GGIputvline(ggi_visual *vis, int x, int y, int h, void *data)
@@ -52,5 +52,5 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *data)
 	XFree(ximg);
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }

@@ -31,7 +31,6 @@
 
 #include "linmm_banked.h"
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
 
 int GGIdbinit(ggi_visual *visual)
 {

@@ -34,7 +34,6 @@
 #include "ggi-dl.h"
 #include "internal.h"
 #include "debug.h"
-#include <ggi/ggi_commands.h>
 
 static const char *_GGIgetlinearsugstr(ggi_visual *vis,ggi_mode *mode)
 {
@@ -146,7 +145,7 @@ static int _GGIdomode(ggi_visual *vis,ggi_mode *mode)
 
 	}
 
-	return EOK;
+	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
@@ -174,7 +173,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	ggiIndicateChange(vis,GGI_CHG_APILIST);
 	DPRINT("display-memory:GGIsetmode: change indicated\n",err);
 
-	return EOK;
+	return 0;
 }
 
 /**********************************/
@@ -185,7 +184,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 
-	return EOK;	
+	return 0;	
 }
 
 /************************/
@@ -202,5 +201,5 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 
 	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
 
-	return EOK;
+	return 0;
 }

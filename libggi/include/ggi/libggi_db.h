@@ -125,7 +125,7 @@ typedef struct ggi_pixellinearbuffer
 	ggi_uint	align;		/* alignment requirements	*/
 	ggi_uint	swap;		/* swapping requirements	*/
 
-	uintl	write_mask;
+	uint32		write_mask;
 
 	/*	buffer layout	*/
 	ggi_uint	bpp;		/* bits per pixel		*/

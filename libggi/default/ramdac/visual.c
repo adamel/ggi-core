@@ -33,7 +33,7 @@
 #endif
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
 
 int	   _GGIbpc=0;
 int        _GGInocols=0;
@@ -88,7 +88,7 @@ int GGIdlcleanup(ggi_visual *visual)
 {
 	free(_GGIcolormap);
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

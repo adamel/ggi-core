@@ -33,7 +33,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 				x,y+8,&c,1);
 	
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }
 
 int GGIputs(ggi_visual *vis,int x,int y,const char *str)

@@ -59,7 +59,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 		if ((j=j+i-8)<=0) {
 			mask=(0xff>>i)&(0xff<<-j); 
 			*adr   = (*adr & ~mask) | (color & mask);
-			return EOK;
+			return 0;
 		} else {
 			mask=(0xff>>i);
 			*adr++ = (*adr & ~mask) | (color & mask);
@@ -73,7 +73,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	mask=~(0xff>>(j&7));
 	*adr = (*adr & ~mask) | (color & mask);
 
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
@@ -92,7 +92,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 		if ((j=j+i-8)<=0) {
 			mask=(0xff>>i)&(0xff<<-j); 
 			*adr   = (*adr & ~mask) | (color & mask);
-			return EOK;
+			return 0;
 		} else {
 			mask=(0xff>>i);
 			*adr++ = (*adr & ~mask) | (color & mask);
@@ -106,7 +106,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	mask=~(0xff>>(j&7));
 	*adr = (*adr & ~mask) | (color & mask);
 
-	return EOK;
+	return 0;
 }
 
 int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
@@ -142,7 +142,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		*adr = foo | ((color >> (i+=diff)) & mask);
 
 		if (j<0)
-			return EOK;
+			return 0;
 		else
 			adr++;
 	} else
@@ -188,7 +188,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		*buff = (*adr & mask) << (8-i);
 
 		if (j<0)
-			return EOK;
+			return 0;
 		else
 			adr++;
 	} else

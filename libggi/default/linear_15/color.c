@@ -50,7 +50,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 	col->g=((pixel>>5)&0x1F) * MAGIC_5;
 	col->r=((pixel>>10)&0x1F) * MAGIC_5;
 
-	return EOK;	
+	return 0;	
 }
 
 /* Pack the colors into an array

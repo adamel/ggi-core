@@ -34,7 +34,6 @@
 #include "ggi-dl.h"
 #include "internal.h"
 #include "debug.h"
-#include <ggi/ggi_commands.h>
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 

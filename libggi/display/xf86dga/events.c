@@ -35,6 +35,8 @@
 
 #define ABORT_HOTKEY
 
+#define U(x)	(x)
+
 static uint32 translate_key(KeySym sym)
 {
 	switch(sym) { 
@@ -743,10 +745,7 @@ if (t==NULL) {
 			XNextEvent(xhook->display,&event);
 			XlibReleaseLock;
 
-			ggievent.any.focus=0;
-			ggievent.any.device=0;
-			ggievent.any.time=0;	/* FIXME ! */
-			ggievent.any.type=0;
+			__NewEvent(&ggievent);
 
 			switch(event.type) { 
 				case KeyPress: 
@@ -780,7 +779,6 @@ if (t==NULL) {
 					ggievent.any.type=evPtrRelative;
 					ggievent.pmove.x=event.xmotion.x_root;
 					ggievent.pmove.y=event.xmotion.y_root;
-					ggievent.pmove.wheel=0;
 					DPRINT("MouseMove %d,%d.\n",event.xmotion.x_root,event.xmotion.y_root); 
 					break;
 				default: 

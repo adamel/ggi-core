@@ -74,7 +74,7 @@ static void syncer_process(ggi_visual *vis)
 		while (select(0, NULL, NULL, NULL, &tv) == EINTR) {
 		}
 
-		if (kill(ppid, SYNCSIGNAL) != EOK) {
+		if (kill(ppid, SYNCSIGNAL) != 0) {
 			_exit(0);
 		}
 	}
@@ -161,7 +161,7 @@ static int parse_mode(TrueemuHook *th, char *mode)
 	/* finally handle bpp */
 
 	if (*bppstr == 0) {
-		return EOK;
+		return 0;
 	}
 
 	switch (atoi(bppstr))
@@ -181,7 +181,7 @@ static int parse_mode(TrueemuHook *th, char *mode)
 		}
 	}
 
-	return EOK;
+	return 0;
 }
 
 
@@ -351,7 +351,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-trueemu: GGIdlcleanup done.\n");
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

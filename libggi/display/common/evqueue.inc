@@ -29,6 +29,8 @@
  * display/X/events.c, display/svgalib/events.c, etc. 
  */
 
+#include <ggi/events.h>
+
 /************************** GGI Helpers ***************************/
 #define MAX_QUEUE 256
 
@@ -47,6 +49,12 @@ typedef struct ev_queue {
 	struct _queue ptr;
 	struct _queue val;*/
 } ev_queue;
+
+static inline void __NewEvent(ggi_event *ev)
+{
+	memset(ev,0,sizeof(ggi_event));
+	gettimeofday(&ev->any.time,NULL);
+}
 
 /* Set up an inital, blank queue if none is there
  */
@@ -119,7 +127,7 @@ static int _ggiEvQueueRelease(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
 	struct _queue *qp=NULL, *qp_tmp;
 	ggi_event *e_min;
 	int size;
-	uint32 t_min, t_tmp;
+	struct timeval t_min, t_tmp;
 	int queue;
 
 	evm=mask & evq->seen;
@@ -132,7 +140,8 @@ static int _ggiEvQueueRelease(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
 	}
 
 	/* Max timestamp.. */
-	t_min=0xFFFFFFFF;   /* (uint32) -1 may be better */
+	t_min.tv_sec= 0x7FFFFFFF;
+	t_min.tv_usec=0x7FFFFFFF;
 
 	/* Get the specified event out of the queue.  If the user
 	 * asks for more than one event type, return the one that
@@ -140,11 +149,15 @@ static int _ggiEvQueueRelease(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
 
 	for (mask=1, queue=0; mask; queue++, mask<<=1) {
 		qp_tmp = &(evq->queues[queue]);
-		if (qp_tmp->cnt && (evm & mask) &&
-				(t_tmp = qp_tmp->buff[qp_tmp->tail].any.time) < t_min) {
-			DPRINT("Plausible found.\n");
-			qp = qp_tmp;
-			t_min = t_tmp;
+		if (qp_tmp->cnt && (evm & mask)) {
+			t_tmp = qp_tmp->buff[qp_tmp->tail].any.time;
+			if (t_tmp.tv_sec < t_min.tv_sec || 
+			    (t_tmp.tv_sec == t_min.tv_sec &&
+                             t_tmp.tv_usec < t_min.tv_usec)) {
+				DPRINT("Plausible found.\n");
+				qp = qp_tmp;
+				t_min = t_tmp;
+			}
 		}
 	}
 

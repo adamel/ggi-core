@@ -52,7 +52,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	xs = (x & 1) << 2;
 	*fb = (pel & (0x0F << xs)) | ((VIS_GC_FGCOLOR(vis) & 0x0f) << (xs ^ 4));
 
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawpixel(ggi_visual *vis,int x,int y)
@@ -76,7 +76,7 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	xs = (x & 1) << 2;
 	*fb = (pel & (0x0F << xs)) | ((VIS_GC_FGCOLOR(vis) & 0x0f) << (xs ^ 4));
 
-	return EOK;
+	return 0;
 }
 
 int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
@@ -94,7 +94,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	
 	*fb=(pel & (0x0F << xs)) | ((col & 0x0f) << (xs ^ 4));
 
-	return EOK;
+	return 0;
 }
 
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
@@ -112,6 +112,6 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 	xs = (x & 1) << 2;
 	*pixel = (ggi_pixel)((pel & (0x0f << xs)) >> (xs ^ 4)); 
 
-	return EOK;
+	return 0;
 }
 

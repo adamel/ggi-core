@@ -29,7 +29,6 @@
 #include <sys/mman.h>
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
 
 extern	int (*fallback_crossblit)(ggi_visual *src,int sx,int sy,int swidth,int sheight,
 				  ggi_visual *dst,int dx,int dy,int dwidth,int dheight);
@@ -106,7 +105,7 @@ int GGIdlcleanup(ggi_visual *visual)
 		_ggiGC=NULL;
 	}
 
-	return EOK;
+	return 0;
 }
 		
 #include "ggidlinit.h"

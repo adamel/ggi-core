@@ -34,11 +34,14 @@
 #include <sys/select.h>
 #endif
 
+#include <ggi/keyboard.h>
 #include "ggi-dl.h"
 #include "Xvisual.h"
 #include "../common/evqueue.inc"
 
 #include <X11/cursorfont.h>
+
+#define U(x)	(x)
 
 static uint32 translate_key(KeySym sym)
 {
@@ -737,9 +740,8 @@ if (t==NULL) {
 			XNextEvent(xhook->display,&event);
 			XlibReleaseLock;
 
-			ggievent.any.focus=0;
-			ggievent.any.device=0;
-			ggievent.any.time=0;	/* FIXME ! */
+			__NewEvent(&ggievent);
+
 			ggievent.any.type=0;
 
 			switch(event.type) { 

@@ -136,7 +136,7 @@ static int _GGIdomode(ggi_visual *vis)
 /*	vis->op2d->putc=GGIputc;
 	vis->op2d->puts=GGIputs;*/
 
-	return EOK;
+	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
@@ -281,5 +281,5 @@ int GGIflush(ggi_visual *vis)
 	XFlush(xhook->display);
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 	
-	return EOK;
+	return 0;
 }

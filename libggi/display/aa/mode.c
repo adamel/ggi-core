@@ -37,8 +37,6 @@
 #include "debug.h"
 #include "aavisual.h"
 
-#include <ggi/ggi_commands.h>
-
 int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
 	return E(DRIVER,NOSUP_ALWAYS_CANT);
@@ -116,7 +114,7 @@ static int _GGIdomode(ggi_visual *vis)
 	/* color */
 	vis->opcolor->unmappixel=GGIunmappixel;
 
-	return EOK;
+	return 0;
 }
 
 int _GGIdoflush(struct AAhooks *aahook)
@@ -131,7 +129,7 @@ int _GGIdoflush(struct AAhooks *aahook)
 
 	lock--;	/* FIXME Spinlocks ... */
 
-	return EOK;
+	return 0;
 }
 
 static struct AAhooks *ahk;

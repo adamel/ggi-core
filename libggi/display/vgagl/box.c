@@ -51,10 +51,10 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int height)
 	}
 
 	if (height<=0 || width<=0 ) 
-		return EOK;
+		return 0;
 
 	gl_fillbox(x,y,width,height,VIS_GC_FGCOLOR(vis));
-	return EOK;
+	return 0;
 }
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
@@ -83,12 +83,12 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
 	}
 	if (height>0&&width>0)
 		gl_putbox(x,y,width,height,buffer);
-	return EOK;
+	return 0;
 }
 
 int GGIgetbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
 { 
 	/* Unclipped - get */
 	gl_getbox(x,y,width,height,buffer);
-	return EOK;
+	return 0;
 }

@@ -52,7 +52,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 	}
 
 	if (length<=0 || width<=0 ) 
-		return EOK;
+		return 0;
 
 	vga_setcolor(VIS_GC_FGCOLOR(vis));
 	x2 = width+x-1;
@@ -60,7 +60,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 		vga_drawline(x,y,x2,y);
 		y++;
 	}
-	return EOK;
+	return 0;
 }
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
@@ -88,7 +88,7 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 		width=br.x-x;
 	}
 	if (length<0||width<0)
-		return EOK;
+		return 0;
 
 	if (SVGA_PRIV(vis)->ismodex
 		&& width%4 == 0
@@ -101,5 +101,5 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 			buffer= (uint8 *)(buffer)+rowadd; 
 		}
 	
-	return EOK;
+	return 0;
 }

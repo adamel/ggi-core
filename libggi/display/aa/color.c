@@ -74,7 +74,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 
 	*col=AA_PRIV(vis)->colormap[pixel];
 
-	return EOK;	
+	return 0;	
 }
 
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)

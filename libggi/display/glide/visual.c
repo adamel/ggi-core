@@ -76,7 +76,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	
 	grGlideShutdown();
 	
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

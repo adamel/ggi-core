@@ -43,7 +43,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	for(;height>0;height--,ptr+=w) 
 		*ptr=color | (*ptr & mask); 
 	
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
@@ -59,7 +59,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	for(;height>0;height--,ptr+=w) 
 		*ptr=color | (*ptr & mask); 
 	
-	return EOK;
+	return 0;
 }
 
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
@@ -83,7 +83,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 		*ptr=(*pixels >> shift) | (*ptr & mask);
 	}
 		
-	return EOK;
+	return 0;
 }
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
@@ -109,6 +109,6 @@ int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 		*pixels = ((*ptr & mask) << shift);
 	}
 	
-	return EOK;
+	return 0;
 }
 

@@ -39,7 +39,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 	/* Clipping */
 	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return EOK;
+	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
 	if (y< (VIS_GC(vis)->cliptl.y)) {
 		int diff=(VIS_GC(vis)->cliptl.y)-y;
 		y     +=diff;
@@ -58,7 +58,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 		ptr[2]=color2;
 	}
 	
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
@@ -78,7 +78,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 		ptr[2]=color2;
 	}
 	
-	return EOK;
+	return 0;
 }
 
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
@@ -88,7 +88,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 
 	/* Clipping */
 	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return EOK;
+	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
 	if (y< (VIS_GC(vis)->cliptl.y)) {
 		int diff=(VIS_GC(vis)->cliptl.y)-y;
 		y     +=diff;
@@ -110,7 +110,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 		pixels+=3;
 	}
 	
-	return EOK;
+	return 0;
 }
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
@@ -130,6 +130,6 @@ int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 		pixels+=3;
 	}
 	
-	return EOK;
+	return 0;
 }
 

@@ -142,7 +142,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		free(VIS_PRIVATE(vis));
 	}
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

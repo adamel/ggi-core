@@ -71,7 +71,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int width,void *buffer)
 	if (width>0) {
         gl_putbox(x, y, width, 1, buffer);
 	}
-	return EOK;
+	return 0;
 }
 
 int GGIgethline(ggi_visual *vis,int x,int y,int width,void *buffer)

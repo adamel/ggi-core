@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #define __cplusplus
-#include <ggi/system.h>
+#include <ggi/types.h>
 #undef __cplusplus
 #include "curses.h"
 #include "ggi-dl.h"

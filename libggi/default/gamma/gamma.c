@@ -32,7 +32,7 @@
 #endif
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
 
 extern ggi_color *_GGIcolormap;
 extern int _GGInocols;

@@ -31,7 +31,8 @@
 #endif
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
+#include <kgi/errno.h>
 
 #define SPEED_TRESHOLD 7
 

@@ -74,7 +74,7 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 		: inb(CRTD) & ~CR09_LINECOMPARE_B9;
 	outbCRT(foo, 0x09);
 	
-	return EOK;
+	return 0;
 }
 #endif
 
@@ -86,12 +86,12 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 	vga_setdisplaystart(y * (VIS_FB_BPP(vis)*VIS_MODE(vis)->virt.x)/8
 						+ (x * VIS_FB_BPP(vis))/8);
 	
-	return EOK;
+	return 0;
 }*/
 
 int GGIflush(ggi_visual *vis)
 {
-	return EOK;
+	return 0;
 }
 	
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
@@ -261,7 +261,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		vis->op2d->gethline=GGIgethline;
 		vis->op2d->putbox=GGIputbox;
 	}
-	return EOK;
+	return 0;
 }
 
 

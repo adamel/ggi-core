@@ -188,7 +188,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		_isup=0;
 	}
 
-	return EOK;
+	return 0;
 }
 		
 #include "ggidlinit.h"

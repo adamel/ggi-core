@@ -58,7 +58,7 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	}
 
 	/* If nothing to copy or the source leaves the virtual screen, bail out. */
-	if (w<=0||h<=0||x<0||y<0||x+w>VIS_FB_WIDTH(vis)||y+h>VIS_FB_HEIGHT(vis)) return EOK;
+	if (w<=0||h<=0||x<0||y<0||x+w>VIS_FB_WIDTH(vis)||y+h>VIS_FB_HEIGHT(vis)) return 0;
 
 	if (ny < y) {
 		obox=(uint16 *)(VIS_FB_LINEAR(vis))+y*linew+x;

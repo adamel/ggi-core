@@ -29,7 +29,6 @@
 #include <sys/mman.h>
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
 
 static  ggi_gc *_ggiGC=NULL;
 
@@ -81,7 +80,7 @@ int GGIdlcleanup(ggi_visual *visual)
 		_ggiGC=NULL;
 	}
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

@@ -38,7 +38,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 	/* Clipping */
 	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return EOK;
+	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
 	if (y< (VIS_GC(vis)->cliptl.y)) {
 		int diff=(VIS_GC(vis)->cliptl.y)-y;
 		y     +=diff;
@@ -87,7 +87,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 
 	/* Clipping */
 	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return EOK;
+	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
 	if (y< (VIS_GC(vis)->cliptl.y)) {
 		int diff=(VIS_GC(vis)->cliptl.y)-y;
 		y     +=diff;

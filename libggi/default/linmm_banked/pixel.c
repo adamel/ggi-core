@@ -41,7 +41,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	memcpy(BANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP),
 	       &VIS_GC_FGCOLOR(vis), (1 << LOGBYTPP));
 
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawpixel(ggi_visual *vis,int x,int y)
@@ -51,7 +51,7 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	memcpy(BANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP),
 	       &VIS_GC_FGCOLOR(vis), (1 << LOGBYTPP));
 
-	return EOK;
+	return 0;
 }
 
 int GGIputpixel(ggi_visual *vis,int x, int y, ggi_uint color)
@@ -63,7 +63,7 @@ int GGIputpixel(ggi_visual *vis,int x, int y, ggi_uint color)
 	memcpy(BANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP),
 	       &color, (1 << LOGBYTPP));
 
-	return EOK;
+	return 0;
 }
 
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
@@ -79,6 +79,6 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	memcpy(pixel, RBANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP),
 	       (1 << LOGBYTPP));
 
-	return EOK;
+	return 0;
 	
 }

@@ -43,7 +43,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	adr[1]=(col>>=8);
 	adr[2]=col>>8;
 
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawpixel(ggi_visual *vis,int x,int y)
@@ -57,7 +57,7 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	adr[1]=(col>>=8);
 	adr[2]=col>>8;
 
-	return EOK;
+	return 0;
 }
 
 int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
@@ -72,7 +72,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 	adr[1]=(col>>=8);
 	adr[2]=(col>>8);
 
-	return EOK;
+	return 0;
 }
 
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
@@ -86,5 +86,5 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 
 	*pixel=adr[0]+(adr[1]<<8)+(adr[2]<<16);
 
-	return EOK;
+	return 0;
 }

@@ -31,7 +31,6 @@
 #include <sys/ioctl.h>
 
 #include "internal.h"
-#include <ggi/ggi_commands.h>
 
 ggi_mode ggiDefaultMode={
 	1,                      /* 1 frame [???] */

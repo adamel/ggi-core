@@ -34,7 +34,6 @@
 #include "ggi-dl.h"
 #include "internal.h"
 #include "debug.h"
-#include <ggi/ggi_commands.h>
 
 int graph_ioctl( unsigned int cmd,...);
 extern int _suidtarget_dev_mem;
@@ -164,7 +163,7 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	} while (sug.id!=0);
 
-	return EOK;
+	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)

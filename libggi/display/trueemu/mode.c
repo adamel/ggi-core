@@ -31,8 +31,6 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 
-#include <ggi/ggi_commands.h>
-
 #include "ggi-dl.h"
 #include "internal.h"
 #include "debug.h"
@@ -74,7 +72,7 @@ static int do_getmmap(ggi_visual *vis)
 		VIS_FB_LINEAR_SIZE(vis) = size;	
 	}
 
-	return EOK;
+	return 0;
 }
 
 
@@ -89,7 +87,7 @@ static int do_loadstub(ggi_visual *vis, ggi_suggest *sug)
 
 	DPRINT("display-trueemu: Loaded %s library.\n", sug->name);
 
-	return EOK;
+	return 0;
 }
 
 
@@ -118,7 +116,7 @@ static int do_setmode(ggi_visual *vis)
 
 	/* get mmap */
 
-	if ((err = do_getmmap(vis)) != EOK) {
+	if ((err = do_getmmap(vis)) != 0) {
 		return err;
 	}
 	
@@ -128,7 +126,7 @@ static int do_setmode(ggi_visual *vis)
 	strcpy(sug.name, "generic-stubs");
 	strcpy(sug.args, "");
 
-	if ((err = do_loadstub(vis, &sug)) != EOK) {
+	if ((err = do_loadstub(vis, &sug)) != 0) {
 		return err;
 	}
 
@@ -136,7 +134,7 @@ static int do_setmode(ggi_visual *vis)
 		(VIS_MODE(vis)->graphtype == GT_32BIT) ? 32 : 24);
 	strcpy(sug.args, "");
 
-	if ((err = do_loadstub(vis, &sug)) != EOK) {
+	if ((err = do_loadstub(vis, &sug)) != 0) {
 		return err;
 	}
 
@@ -193,19 +191,19 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT("display-trueemu: TE_setmode %dx%d (gt=%d)\n",
 		mode->visible.x, mode->visible.y, mode->graphtype);
 
-	if ((err = GGIcheckmode(vis, mode)) != EOK) {
+	if ((err = GGIcheckmode(vis, mode)) != 0) {
 		return err;
 	}
 
 	memcpy(VIS_MODE(vis), mode, sizeof(ggi_mode));
 	
-	if ((err = do_setmode(vis)) != EOK) {
+	if ((err = do_setmode(vis)) != 0) {
 		return err;
 	}
 
 	DPRINT("display-trueemu: TE_setmode succeeded.\n", vis, mode);
 
-	return EOK;
+	return 0;
 }
 
 
@@ -227,7 +225,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	return EOK;
+	return 0;
 }
 
 
@@ -242,7 +240,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 
 	memcpy(mode, VIS_MODE(vis), sizeof(ggi_mode));
 
-	return EOK;
+	return 0;
 }
 
 

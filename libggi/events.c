@@ -76,7 +76,7 @@ int ggiEventPut(ggi_event_buffer *buf, ggi_event *ev)
 			memcpy((uint8 *)buf->buf + start, ev, cnt);
 			memcpy(buf->buf, ((uint8 *)ev) + cnt, ev->size - cnt);
 		}
-		return EOK;
+		return 0;
 
 	} else {
 
@@ -126,7 +126,7 @@ int ggiEventCopy(ggi_event_buffer *buf, ggi_event *ev)
 			memcpy(ev, (uint8 *)buf->buf + start, cnt);
 			memcpy(((uint8 *)ev) + cnt, buf->buf, size - cnt);
 		}
-		return EOK;
+		return 0;
 
 	} else {
 

@@ -53,7 +53,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 		*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0x0F) | (fg << 4);
 	}
 		
-	return EOK;
+	return 0;
 }
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
@@ -77,7 +77,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 		*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0x0F) | (fg << 4);
 	}
 		
-	return EOK;
+	return 0;
 }
 
 int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
@@ -95,7 +95,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		memcpy(fb,buf,w>>1);
 		if (w & 0x01)
 			*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0x0F) | (*((uint8 *)buf+(w>>1)) << 4);
-		return EOK;
+		return 0;
 	}
 	
 	/* x is odd. */
@@ -117,7 +117,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		*fb = (color << 4) | (*fb & 0x0F);
 	}
 	
-	return EOK;
+	return 0;
 }
 
 
@@ -136,7 +136,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	
 	if (!(x & 0x01)) {
 		memcpy(buf, fb, (w>>1) + (w & 0x01));
-		return EOK;
+		return 0;
 	}
 	
 	/* x is odd. */
@@ -149,6 +149,6 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		*(buf++) = color >> 4;
 	}
 	
-	return EOK;
+	return 0;
 }
 

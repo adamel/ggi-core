@@ -51,12 +51,12 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 	}
 
 	if (length<=0 || width<=0 ) 
-		return EOK;
+		return 0;
 
 	while(length--)
 		_ggiDrawHLine(vis,x,y++,width);
 
-	return EOK;
+	return 0;
 }
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
@@ -75,14 +75,14 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 		length=(VIS_GC(vis)->clipbr.y)-y;
 	}
 	if (length<0||x>=VIS_GC(vis)->clipbr.x||x+width<=VIS_GC(vis)->cliptl.x) 
-		return EOK;
+		return 0;
 
 	while(length--) {
 		ggiPutHLine(vis,x,y++,width,buffer);
 		buffer= (uint8 *)(buffer)+rowadd; 
 	}
 
-	return EOK;
+	return 0;
 }
 
 int GGIgetbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
@@ -94,5 +94,5 @@ int GGIgetbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 		ggiGetHLine(vis,x,y++,width,buffer);
 		buffer= (uint8 *)(buffer)+rowadd; 
 	}
-	return EOK;
+	return 0;
 }

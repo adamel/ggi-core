@@ -72,7 +72,7 @@ int GGIdlinit(ggi_visual *visual,const char *args)
 
 int GGIdlcleanup(ggi_visual *visual)
 {
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

@@ -34,7 +34,8 @@
 #include "ggi-dl.h"
 #include "internal.h"
 #include "debug.h"
-#include <ggi/ggi_commands.h>
+
+#include <kgi/ioctl.h>
 
 int GGIkgicommand(ggi_visual *vis,int cmd,void *args)
 {
@@ -58,7 +59,7 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 {
 	if (y<0 || y>VIS_MODE(vis)->visible.y) return -1;
 
-	return GGIkgicommand(vis,CHIP_SETSPLITLINE,y);
+	return GGIkgicommand(vis,CHIP_SETSPLITLINE,(void *)y);
 }
 
 /*
@@ -133,7 +134,7 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	} while (sug.id!=0);
 
-	return EOK;
+	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
@@ -152,9 +153,10 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	err=GGIkgicommand(vis,DRIVER_SETGRAPHMODE,tm);
+	GGIkgicommand(vis,DRIVER_RELEASEMODE,NULL);
+	err=GGIkgicommand(vis,DRIVER_SETMODE,tm);
 	if (err) {
-		DPRINT("%d=GGIkgicommand(%d,DRIVER_SETGRAPHMODE,%p)\n",err,VIS_FD(vis),tm);
+		DPRINT("%d=GGIkgicommand(%d,DRIVER_SETMODE,%p)\n",err,VIS_FD(vis),tm);
 		return err;
 	}
 	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
@@ -182,5 +184,5 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 	
-	return GGIkgicommand(vis,DRIVER_GETGRAPHMODE,tm);
+	return GGIkgicommand(vis,DRIVER_GETMODE,tm);
 }

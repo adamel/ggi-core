@@ -28,9 +28,10 @@
 #include <sys/ioctl.h>
 
 #include "internal.h"
-#include <ggi/ggi_commands.h>
 
-/* extern int _ggiExtensionSize;	/* init.c*/
+#if 0
+extern int _ggiExtensionSize;	/* init.c*/
+#endif
 
 static int _default_error(void)
 {

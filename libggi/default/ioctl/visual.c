@@ -30,7 +30,7 @@
 #include <sys/mman.h>
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
 
 /* 
  * We are guaranteed to have been checked already...
@@ -90,7 +90,7 @@ int GGIdlcleanup(ggi_visual *visual)
 	munmap((void*)VIS_GC(visual), 4096);
 	VIS_GC(visual) = NULL;
                 
-	return EOK;
+	return 0;
 }
 		
 #include "ggidlinit.h"

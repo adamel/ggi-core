@@ -29,7 +29,6 @@
 #include <sys/mman.h>
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
 
 /* 
  * We are guaranteed to have been checked already...
@@ -103,7 +102,7 @@ int GGIdlcleanup(ggi_visual *visual)
 		_ggiGC=NULL;
 	}
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

@@ -32,7 +32,8 @@
 #endif
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
+#include <kgi/errno.h>
 
 extern struct ggi_visual_op2d fallback_op2d;
 

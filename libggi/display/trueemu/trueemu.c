@@ -993,7 +993,7 @@ int trueemuFlush(ggi_visual *vis)
 		return trueemuUpdate(vis, sx, sy, ex-sx+1, ey-sy+1);
 	}
 
-	return EOK;
+	return 0;
 }
 
 
@@ -1124,7 +1124,7 @@ int trueemuOpen(ggi_visual *vis)
 	/* serve the first volley :-) */
 	kill(th->sync_process, SYNCSIGNAL);
 
-	return EOK;
+	return 0;
 }
 
 
@@ -1154,7 +1154,7 @@ int trueemuClose(ggi_visual *vis)
 	if (th->T != NULL) free(th->T);
 
 
-	return EOK;
+	return 0;
 }
 
 

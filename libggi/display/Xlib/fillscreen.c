@@ -49,5 +49,5 @@ int GGIfillscreen(ggi_visual *vis)
 		XClearWindow(XLIB_PRIV(vis)->display,
 					 XLIB_PRIV(vis)->window);
 
-	return EOK;
+	return 0;
 }

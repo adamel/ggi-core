@@ -28,7 +28,7 @@
 #include "ggi-dl.h"
 
 #include <ggi/ggi.h>
-#include <ggi/ggi_commands.h>
+#include <kgi/ioctl.h>
 
 extern int _GGIbpc;
 extern int _GGInocols;
@@ -163,7 +163,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 			mvwaddchnstr(win, y, 0, linebuffer, width);
 		}
 	} 
-	return EOK;
+	return 0;
 }
 
 static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
@@ -221,7 +221,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 			mvwaddchnstr(win, y, 0, linebuffer, width);
 		}
 	} 
-	return EOK;
+	return 0;
 }
 
 int paint_ncurses_window(ggi_visual *vis, WINDOW *win, int width, int height)

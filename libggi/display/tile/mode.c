@@ -32,7 +32,6 @@
 #include "ggi-dl.h"
 #include "internal.h"
 #include "debug.h"
-#include <ggi/ggi_commands.h>
 #include "tilevisual.h"
 
 static int _GGIdoflush(ggi_visual *vis)
@@ -59,7 +58,7 @@ static int _GGIdoflush(ggi_visual *vis)
 	
 	tilehook->flushlock--;		/* FIXME Spinlocks ... */
 
-	return EOK;
+	return 0;
 }
 
 /* Weird code stolen from X target to flush periodically from separate process */
@@ -175,7 +174,7 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->opcolor->unmappixel=GGIunmappixel;
 	vis->op2d->setorigin=GGIsetorigin;
 
-	return EOK;
+	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
@@ -360,5 +359,5 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	tilehook->yoff=y;
 	ggiFlush(vis);
 
-	return EOK;
+	return 0;
 }

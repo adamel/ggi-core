@@ -34,5 +34,5 @@ int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 			  x1, y1, x2, y2);
 
 	XLIB_DOSYNC(vis);
-	return EOK;
+	return 0;
 }

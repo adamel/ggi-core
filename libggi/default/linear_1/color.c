@@ -52,7 +52,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 	else
 		col->r=col->g=col->b=0;
 
-	return EOK;	
+	return 0;	
 }
 
 /* Pack the colors into an array

@@ -29,7 +29,6 @@
 #include <sys/ioctl.h>
 
 #include "internal.h"
-#include <ggi/ggi_commands.h>
 
 extern ggi_extension *_ggiExtension;
 

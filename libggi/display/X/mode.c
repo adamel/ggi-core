@@ -52,7 +52,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	xhook->yoff=y;
 	ggiFlush(vis);
 	
-	return EOK;
+	return 0;
 }
 
 int GGIsetsplitline(ggi_visual *vis,int y)
@@ -68,7 +68,7 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 	xhook->ysplit=y;
 	ggiFlush(vis);
 	
-	return EOK;
+	return 0;
 }
 
 static int _GGIdomode(ggi_visual *vis)
@@ -134,7 +134,7 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->op2d->setsplitline=GGIsetsplitline;
 	vis->op2d->setorigin=GGIsetorigin;
         
-	return EOK;
+	return 0;
 }
 
 static int _GGIdoflush(struct Xhooks *xhook)
@@ -201,7 +201,7 @@ static int _GGIdoflush(struct Xhooks *xhook)
 	XSync(xhook->display,0);
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 
-	return EOK;
+	return 0;
 }
 
 static struct Xhooks *xhk;

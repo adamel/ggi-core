@@ -52,7 +52,7 @@ endif
 _GNU_COPTS   = -O2 -funroll-loops -fomit-frame-pointer $($(cpu)$(compilertype)OPT)
 _GNU_DFLAGS  = -Wall -Wstrict-prototypes -g -DDEBUG
 
-COPTS =$($(compilertype)COPTS) -pedantic
+COPTS =$($(compilertype)COPTS) #-pedantic
 DFLAGS=$($(compilertype)DFLAGS) -DGGICONFFILE=\"$(TAG1)$(CONFDIR)/libggi.conf\"
 
 define _INCS

@@ -89,7 +89,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 	col->g = xcol.green;
 	col->b = xcol.blue;
 
-	return EOK;	
+	return 0;	
 }
 
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)

@@ -40,6 +40,8 @@
 
 #include <X11/cursorfont.h>
 
+#define U(x)	(x)
+
 static uint32 translate_key(KeySym sym)
 {
 	switch(sym) { 
@@ -736,11 +738,8 @@ if (t==NULL) {
 			XlibWaitLock;
 			XNextEvent(xhook->display,&event);
 			XlibReleaseLock;
-
-			ggievent.any.focus=0;
-			ggievent.any.device=0;
-			ggievent.any.time=0;	/* FIXME ! */
-			ggievent.any.type=0;
+		
+			__NewEvent(&ggievent);
 
 			switch(event.type) { 
 				case KeyPress:

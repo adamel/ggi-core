@@ -64,9 +64,7 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			mode = VIS_MODE(vis);
 
 			getmouse(&mev);
-			ev.any.focus = 0;
-			ev.any.device = mev.id;
-			ev.any.time = time(NULL);
+			__NewEvent(&ev);
 			ev.pmove.effect = 
 				( ( mev.bstate | BUTTON_SHIFT ) ? mkShift : 0 );
 			ev.pmove.effect |=
@@ -108,7 +106,6 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 					ev.any.size = sizeof(ggi_pmove_event);
 					ev.pmove.x = mev.x * mode->dpp.x;
 					ev.pmove.y = mev.y * mode->dpp.y;
-					ev.pmove.wheel = mev.z;
 				}
 			}
 			ev.key.normal = ev.key.effect;
@@ -121,10 +118,8 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			key = wgetch(stdscr);
 			timeout(0);
 			if ( key != ERR ) {
+				__NewEvent(&ev);
 				ev.any.size = sizeof(ggi_key_event);
-				ev.any.focus = 0;
-				ev.any.device = 0;
-				ev.any.time = time(NULL);
 				ev.any.type = evKeyPress;
 				ev.key.effect = mkAlt;
 				ev.key.sym = translate_key(key, &ev.key.effect);
@@ -132,10 +127,8 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 				ev.key.sticky = ev.key.locked = 0;
 				ev.key.code = key;
 				_ggiEvQueueAdd(vis, &ev);
+				__NewEvent(&ev);
 				ev.any.size = sizeof(ggi_key_event);
-				ev.any.focus = 0;
-				ev.any.device = 0;
-				ev.any.time = time(NULL);
 				ev.any.type = evKeyRelease;
 				ev.key.effect = mkAlt;
 				ev.key.sym = translate_key(key, &ev.key.effect);
@@ -148,10 +141,8 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			}
 		} 
 		default: {
+			__NewEvent(&ev);
 			ev.any.size = sizeof(ggi_key_event);
-			ev.any.focus = 0;
-			ev.any.device = 0;
-			ev.any.time = time(NULL);
 			ev.any.type = evKeyPress;
 			ev.key.effect = 0;
 			ev.key.sym = translate_key(key, &ev.key.effect);
@@ -159,10 +150,8 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			ev.key.sticky = ev.key.locked = 0;
 			ev.key.code = key;
 			_ggiEvQueueAdd(vis, &ev);
+			__NewEvent(&ev);
 			ev.any.size = sizeof(ggi_key_event);
-			ev.any.focus = 0;
-			ev.any.device = 0;
-			ev.any.time = time(NULL);
 			ev.any.type = evKeyRelease;
 			ev.key.effect = 0;
 			ev.key.sym = translate_key(key, &ev.key.effect);

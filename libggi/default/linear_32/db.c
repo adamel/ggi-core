@@ -29,7 +29,6 @@
 #include <sys/mman.h>
 
 #include "ggi-dl.h"
-#include <ggi/ggi_commands.h>
 
 int GGIdbinit(ggi_visual *visual)
 {

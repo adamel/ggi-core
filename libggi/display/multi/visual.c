@@ -137,7 +137,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	ggi_visual_t *vislist=VIS_PRIVATE(vis);
 	while(*vislist) ggiClose(*vislist++);
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

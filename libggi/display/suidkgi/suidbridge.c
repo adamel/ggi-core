@@ -133,10 +133,10 @@ int kgi_register_display(struct kgi_display *dpy, int id)
 
 	mydevice.dpy=dpy;
 
-	return EOK;
+	return 0;
 }
 
-/*	Check if a mode is valid. This returns a valid <mode> and EOK if
+/*	Check if a mode is valid. This returns a valid <mode> and 0 if
 **	the mode can be done. NOTE: <cmd> must be either CMD_PROPOSE or
 **	CMD_CHECK. <dpy> and <mode> must be valid.
 */
@@ -284,19 +284,19 @@ static int graph_driver_command(struct kgi_graphic *graph, ggi_uint cmd, ggi_uin
 			0, mydevice.mode.visible.y);
 
 		kgi_set_mode(mydevice.dpy, &helpkgimode);
-		return EOK;
+		return 0;
 
 	case DRIVER_GETGRAPHMODE:	/* return graphic mode		*/
 		memcpy(graph->io_buf,&(mydevice.mode),sizeof(mydevice.mode));
-		return EOK;
+		return 0;
 
 	case DRIVER_GRAPHICS:		/* go to graphic mode		*/
 		/* Nonsense here */
-		return EOK;
+		return 0;
 
 	case DRIVER_TEXT:		/* go to text mode (console)	*/
 		/* Nonsense here */
-		return EOK;
+		return 0;
 
 #if 0
 	case DRIVER_GETINFO:
@@ -375,7 +375,7 @@ int graph_ioctl( unsigned int cmd, unsigned long arg)
 	/*	write return values into userspace, but only if the call was
 	**	successful.
 	*/	
-	if ((cmd & IOC_OUT) && (result == EOK)) {
+	if ((cmd & IOC_OUT) && (result == 0)) {
 
 	}
 #endif

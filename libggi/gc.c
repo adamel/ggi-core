@@ -35,7 +35,7 @@ int ggiSetGCForeground(ggi_visual *vis,ggi_pixel color)
 	if (vis->opgc->gcchanged != NULL)
 		vis->opgc->gcchanged(vis, GGI_GCCHANGED_FG);
 
-	return EOK;
+	return 0;
 }
 
 int ggiSetGCBackground(ggi_visual *vis,ggi_pixel color)
@@ -49,7 +49,7 @@ int ggiSetGCBackground(ggi_visual *vis,ggi_pixel color)
 	if (vis->opgc->gcchanged != NULL)
 		vis->opgc->gcchanged(vis, GGI_GCCHANGED_BG);
 
-	return EOK;
+	return 0;
 }
 
 int ggiGetGCForeground(ggi_visual *vis,ggi_pixel *color)
@@ -58,7 +58,7 @@ int ggiGetGCForeground(ggi_visual *vis,ggi_pixel *color)
 		return -1;
 
 	*color=vis->gc->fg_color;
-	return EOK;
+	return 0;
 }
 
 int ggiGetGCBackground(ggi_visual *vis,ggi_pixel *color)
@@ -67,7 +67,7 @@ int ggiGetGCBackground(ggi_visual *vis,ggi_pixel *color)
 		return -1;
 
 	*color=vis->gc->bg_color;
-	return EOK;
+	return 0;
 }
 
 int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
@@ -84,7 +84,7 @@ int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
 	if (vis->opgc->gcchanged != NULL)
 		vis->opgc->gcchanged(vis, GGI_GCCHANGED_CLIP);
 
-	return EOK;
+	return 0;
 }
 
 
@@ -98,5 +98,5 @@ int ggiGetGCClipping(ggi_visual_t vis,int *left,int *top,int *right,int *bottom)
 	*right =vis->gc->clipbr.x;
 	*bottom=vis->gc->clipbr.y;
 
-	return EOK;
+	return 0;
 }

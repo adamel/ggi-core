@@ -35,7 +35,6 @@
 
 #include "ggi-dl.h"
 #include "internal.h"
-#include <ggi/ggi_commands.h>
 #include "Xvisual.h"
 
 int GGIsetorigin(ggi_visual *vis,int x,int y)
@@ -48,7 +47,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 
 	XF86DGASetViewPort(xhook->display, xhook->screen, x, y);
 
-	return EOK;
+	return 0;
 }
 
 /*
@@ -142,7 +141,7 @@ static int _GGIdomode(ggi_visual *vis)
         /* color */
         vis->opcolor->unmappixel=GGIunmappixel;
 
-	return EOK;
+	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
@@ -357,5 +356,5 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 
 	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
 
-	return EOK;
+	return 0;
 }
