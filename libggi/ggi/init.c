@@ -162,6 +162,18 @@ void ggiPanic(const char *format,...)
 	exit(1);
 }
 
+/* Make sure str contains a valid variable name. Kill everything but
+ * [a-zA-Z0-9].
+ */
+static void mangle_variable(char *str)
+{
+	while(*str) {
+		*str= ( ( *str>='a' && *str<='z' ) || 
+			( *str>='A' && *str<='Z' ) ||
+			( *str>='0' && *str<='9' ) ) ? *str : '_';
+		str++;
+	}
+}
 
 /* Opens a visual.
  */
@@ -284,17 +296,19 @@ ggi_visual *ggiOpen(const char *driver,...)
 		return NULL;
 	}
 
-	GGIDPRINT_CORE("Loading extra inputs for %s\n",driver);
+	GGIDPRINT_CORE("Loading extra inputs/filters for %s\n",driver);
 
 	inplist=NULL;
 
 	sprintf(str,"GGI_INPUT_%s_%d",target,++globalopencount);
+	mangle_variable(str);
 	if (!inplist) { 
 		inplist = getenv(str);
 		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
 	sprintf(str,"GGI_INPUT_%s",target);
+	mangle_variable(str);
 	if (!inplist) {
 		inplist = getenv(str);
 		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
@@ -317,35 +331,12 @@ ggi_visual *ggiOpen(const char *driver,...)
 		}
 	}
 
-	GGIDPRINT_CORE("Loading input filters for %s\n", driver);
-
-	inplist=NULL;
-
-	sprintf(str,"GGI_FILTER_%s_%d", target, globalopencount);
-	if (!inplist) {
-		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
-	}
-
-	sprintf(str,"GGI_FILTER_%s", target);
-	if (!inplist) {
-		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
-	}
-
-	if (inplist) {
-		gii_filter_t filters = giiFilterListOpen(inplist);
-		
-		if (filters != NULL) {
-			giiAttachFilter(vis->input, filters);
-		}
-	}
-
 	if (vis->input == NULL) {
 		/* Add dummy input source so we can use sendevent */
 		vis->input = giiOpen("null", NULL);
 		if (vis->input == NULL) {
 			/* Something is wrong here - bail out */
+			GGIDPRINT_CORE("Cannot open input-null\n");
 			ggiClose(vis);
 			return NULL;
 		}
