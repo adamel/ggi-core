@@ -244,13 +244,12 @@ GII_keyboard_flush_keys(gii_input *inp)
 
 	for (code=0; code < 128; code++) {
 
-		if (! priv->keydown_buf[code]) {
-			continue;
-		}
+		if (! priv->keydown_buf[code]) continue;
 		priv->keydown_buf[code] = 0;
 
-		/* Send a key-release event */
+		if (! (inp->curreventmask & emKeyRelease)) continue;
 
+		/* Send a key-release event */
 		_giiEventBlank(&ev, sizeof(gii_key_event));
 		
 		ev.any.type   = evKeyRelease;
@@ -358,6 +357,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 	gii_event ev;
 	struct kbentry entry;
 	int symval, labelval;
+	gii_event_mask mask;
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 
@@ -492,6 +492,10 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 			return rc;
 		}
 	}
+
+	mask = (1 << ev.any.type);
+
+	if (! (inp->curreventmask & mask)) return 0;
 
 	/* finally queue the key event */
 	ev.any.size   = sizeof(gii_key_event);
