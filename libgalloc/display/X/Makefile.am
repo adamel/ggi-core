@@ -7,7 +7,7 @@ X_galloc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 sublib_LTLIBRARIES = X_galloc.la
 
 X_galloc_la_SOURCES = init.c funcs.c sprite.c misc.c buffer.c \
-			bob.c window.c frame.c
+			bob.c window.c frame.c renderer.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 

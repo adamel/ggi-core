@@ -137,6 +137,15 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		rc = check_bob(vis, handle, compound, lastmode);
 		break;
 
+	case (GA_RT_RENDERER & GA_RT_TYPE_MASK):
+		LIB_ASSERT(handle->props != NULL);
+
+		GALLOCDPRINT("%s:%s:%i: check renderer\n", DEBUG_INFO);
+
+		/* check for subtypes */
+		rc = check_renderer(vis, handle, compound, lastmode);
+		break;
+
 	case (GA_RT_SPRITE & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 

@@ -65,6 +65,10 @@ struct GA_x_bob {
 };
 
 
+struct GA_x_renderer {
+	int dummy;
+};
+
 struct GA_x_sprite {
 	Pixmap pixmap;
 	Cursor cursor;

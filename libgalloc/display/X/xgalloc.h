@@ -76,6 +76,18 @@ int release_frame(ggi_visual_t vis,
                  ggiGA_resource_handle handle);
 
 
+int check_renderer(ggi_visual_t vis,
+		 ggiGA_resource_handle handle,
+		 ggiGA_resource_handle compound,
+		 ggiGA_resource_handle lastmode);
+int set_renderer(ggi_visual_t vis,
+		 ggiGA_resource_handle handle,
+                 ggiGA_resource_handle compound,
+		 ggiGA_resource_handle lastmode);
+int release_renderer(ggi_visual_t vis,
+		 ggiGA_resource_handle handle);
+
+
 int check_sprite(ggi_visual_t vis,
 		 ggiGA_resource_handle handle,
 		 ggiGA_resource_handle compound,
