@@ -2,7 +2,7 @@
  *	TrueEmu - 24 bit emulation target for GGI
  * ------------------------------------------------------------------------
  *
- * 	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ * 	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -22,8 +22,8 @@
  * ------------------------------------------------------------------------
  */
 
-#ifndef _LIBTRUEEMU_H
-#define _LIBTRUEEMU_H
+#ifndef _DISPLAY_TRUEEMU_H
+#define _DISPLAY_TRUEEMU_H
 
 #include <unistd.h>
 
@@ -66,17 +66,16 @@
 #endif
 
 
-/* Info for SYNC helper process */
+#define UPDATE_MOD(th, xx, yy, w, h)  \
+	if ((xx) < th->dirty_tl.x) th->dirty_tl.x = (xx);  \
+	if ((yy) < th->dirty_tl.y) th->dirty_tl.y = (yy);  \
+	if ((xx)+(w) > th->dirty_br.x) th->dirty_br.x = (xx)+(w);  \
+	if ((yy)+(h) > th->dirty_br.y) th->dirty_br.y = (yy)+(h);
 
-#define SYNCFPS		10	/* must be > 1 */
-#define SYNCSIGNAL	SIGPROF
-
-
-#define UPDATE_MOD(th,x1,y1,x2,y2)  \
-	if ((x1) < th->modified_min.x) th->modified_min.x = (x1);  \
-	if ((y1) < th->modified_min.y) th->modified_min.y = (y1);  \
-	if ((x2) > th->modified_max.x) th->modified_max.x = (x2);  \
-	if ((y2) > th->modified_max.y) th->modified_max.y = (y2);
+#define UPDATE_SYNC  \
+	do { if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))  \
+		ggiFlush(vis);  \
+	} while (0)
 
 
 /**************************************************** 
@@ -120,23 +119,17 @@ typedef struct trueemu_hook
 	ggi_visual_t parent;
 
 	int flags;
-
 	int parent_gt;
-	int child_gt;
-
 	int mode;	/* dither & palette mode */
-	int width, height;
 
-	pid_t sync_process;
-	
 	ggi_color *colormap;
 
 	/* 2D operations on memory buffer */
 
 	struct ggi_visual_op2d *mem_op2d;
 
-	ggi_coord modified_min;
-	ggi_coord modified_max;
+	ggi_coord dirty_tl;	/* dirty region */
+	ggi_coord dirty_br;
 	
 	/* blit information */
 	
@@ -168,14 +161,12 @@ typedef struct trueemu_hook
 #define TRUEEMU_M_RGB		0x0010	 /* 'r' */
 #define TRUEEMU_M_CUBE		0x0020	 /* 'c' */
 #define TRUEEMU_M_PASTEL	0x0040	 /* 'p' */
-#define TRUEEMU_M_PASTEL_2	0x0080	 /* 'q' */
 
 #define TE_DITHER_MASK  \
 	(TRUEEMU_M_DITHER_0 | TRUEEMU_M_DITHER_2 | TRUEEMU_M_DITHER_4)
 
 #define TE_PALETTE_MASK  \
-	(TRUEEMU_M_RGB | TRUEEMU_M_CUBE | TRUEEMU_M_PASTEL |  \
-	 TRUEEMU_M_PASTEL_2)
+	(TRUEEMU_M_RGB | TRUEEMU_M_CUBE | TRUEEMU_M_PASTEL)
 
 /* The meaning of the various modes:
  *
@@ -205,14 +196,6 @@ typedef struct trueemu_hook
 
 #define TRUEEMU_F_PASSTHRU  0x0001    /* parent depth == child depth */
 
-#define TRUEEMU_F_CTRL	0x0010	    /* is control key pressed ? */
-#define TRUEEMU_F_ALT	0x0020	    /* is alt key pressed ? */
-
-
-/* special graphtype */
-
-#define TRUEEMU_GT_AUTO  -1
-
 
 /* blitter tables */
 
@@ -234,4 +217,4 @@ extern int trueemuFlush(ggi_visual*vis);
 extern int trueemuNewMode(ggi_visual *vis);
   
 
-#endif  /* _LIBTRUEEMU_H */
+#endif  /* _DISPLAY_TRUEEMU_H */

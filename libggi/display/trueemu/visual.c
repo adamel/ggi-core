@@ -2,7 +2,7 @@
  *	visual.c  - part of the TrueEmu target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -30,166 +30,117 @@
 #include <sys/wait.h>
 
 #include "ggi-dl.h"
-#include "trueemu.h"
 #include "../common/parsing.inc"
 
+#include "trueemu.h"
 
-#ifdef NO_GAME_OF_PING_PONG
-static void dummy_handler(int sig)
+
+#define TERMINATOR(c)  (((c) == 0) || isspace(c) || ((c) == ':'))
+	
+#define SKIP_ARG  \
+	do { while (isspace(*args)) args++; if (*args == ':') args++;  \
+	} while (0)
+	
+static char *parse_arguments(TrueemuHook *th, char *args)
 {
-	/* This is needed because pause() does NOT work with signals
-	 * that are ignored.  Argghhh !
-	 */
-
-	signal(SYNCSIGNAL, dummy_handler);
-}
-#endif
-
-static void syncer_process(ggi_visual *vis)
-{
-	/* NOT TRUE: The syncer process plays a game of ping-pong with the parent
-	 * process.  The child sends a SYNCSIGNAL signal to tell the
-	 * parent to do a flush, and when the parent has finished
-	 * flushing, it sends a SYNCSIGNAL signal back to the child.
-	 */
-	 
-	pid_t ppid = getppid();
-
-	DPRINT("display-trueemu: Sync process started.\n");
-
-	signal(SYNCSIGNAL, SIG_IGN);
-
 	for (;;) {
-		struct timeval tv;
+		while (isspace(*args)) args++;
 
-		tv.tv_sec  = 0;
-		tv.tv_usec = 1000000 / SYNCFPS;
-
-		while (select(0, NULL, NULL, NULL, &tv) == EINTR) {
-		}
-
-		if (kill(ppid, SYNCSIGNAL) != 0) {
-			_exit(0);
-		}
-	}
-}
-
-
-static int parse_mode(TrueemuHook *th, char *mode)
-{
-	char *bppstr = mode;
-
-	while (isdigit(*mode)) {
-		mode++;
-	}
-
-	/* first handle palette mode */
-	
-	switch (*mode)
-	{
-		case 0:
+		if (args[0] != '-') {
 			break;
-
-		case 'd':	/* means 'default' */
-			*mode++ = 0;
-			break;
+		}
 		
-		case 'r':
+		if ((strncmp(args, "-r", 2) == 0) && TERMINATOR(args[2])) {
+		    
 			th->mode |= TRUEEMU_M_RGB;
-			*mode++ = 0;
-			break;
-
-		case 'c':
-			th->mode |= TRUEEMU_M_CUBE;
-			*mode++ = 0;
-			break;
-
-		case 'p':
-			th->mode |= TRUEEMU_M_PASTEL;
-			*mode++ = 0;
-			break;
-
-		case 'q':
-			th->mode |= TRUEEMU_M_PASTEL_2;
-			*mode++ = 0;
-			break;
-
-		default:
-		{
-			fprintf(stderr, "display-trueemu: Unknown palette "
-				"type '%c'.\n", *mode);
-			return -1;
+			args += 2; SKIP_ARG;
+			continue;
 		}
-	}
-
-	/* now handle dither mode */
 	
-	switch (*mode)
-	{
-		case 0:
-			break;
-
-		case '0':
-			th->mode |= TRUEEMU_M_DITHER_0;
-			*mode++ = 0;
-			break;
-
-		case '2':
-			th->mode |= TRUEEMU_M_DITHER_2;
-			*mode++ = 0;
-			break;
-
-		case '4':
-			th->mode |= TRUEEMU_M_DITHER_4;
-			*mode++ = 0;
-			break;
-
-		default:
-		{
-			fprintf(stderr, "display-trueemu: Unknown dither "
-				"type '%c'.\n", *mode);
-			return -1;
+		if ((strncmp(args, "-c", 2) == 0) && TERMINATOR(args[2])) {
+		    
+			th->mode |= TRUEEMU_M_CUBE;
+			args += 2; SKIP_ARG;
+			continue;
 		}
-	}
+	
+		if ((strncmp(args, "-p", 2) == 0) && TERMINATOR(args[2])) {
 
-	/* finally handle bpp */
-
-	if (*bppstr == 0) {
-		return 0;
-	}
-
-	switch (atoi(bppstr))
-	{
-		case 4:  th->parent_gt = GT_4BIT;  break;
-		case 8:  th->parent_gt = GT_8BIT;  break;
-		case 15: th->parent_gt = GT_15BIT; break;
-		case 16: th->parent_gt = GT_16BIT; break;
-		case 24: th->parent_gt = GT_24BIT; break;
-		case 32: th->parent_gt = GT_32BIT; break;
-
-		default:
-		{
-			fprintf(stderr, "display-trueemu: Bad bpp "
-				"value '%s'.\n", bppstr);
-			return -1;
+			th->mode |= TRUEEMU_M_PASTEL;
+			args += 2; SKIP_ARG;
+			continue;
 		}
+	
+		if ((strncmp(args, "-d", 2) == 0) && isdigit(args[2]) &&
+		    TERMINATOR(args[3])) {
+		
+			switch (args[2]) {
+
+				case '0':
+					th->mode |= TRUEEMU_M_DITHER_0;
+					break;
+
+				case '2':
+					th->mode |= TRUEEMU_M_DITHER_2;
+					break;
+
+				case '4':
+					th->mode |= TRUEEMU_M_DITHER_4;
+					break;
+
+				default:
+					fprintf(stderr, "display-trueemu: "
+						"Unknown dither '%c'.\n", 
+						args[3]);
+					return NULL;
+			}
+
+			args += 3; SKIP_ARG;
+			continue;
+		}
+			
+		if ((strncmp(args, "-f", 2) == 0) && isdigit(args[2])) {
+		
+			int depth;
+			
+			args += 2;
+			depth = (*args++) - '0';
+
+			if (isdigit(*args)) {
+				depth = (depth*10) + (*args++ - '0');
+			}
+
+			switch (depth) {
+
+				case 4:  th->parent_gt = GT_4BIT;  break;
+				case 8:  th->parent_gt = GT_8BIT;  break;
+				case 15: th->parent_gt = GT_15BIT; break;
+				case 16: th->parent_gt = GT_16BIT; break;
+				case 24: th->parent_gt = GT_24BIT; break;
+				case 32: th->parent_gt = GT_32BIT; break;
+
+				default:
+					fprintf(stderr, "display-trueemu: "
+					"Bad depth %d.\n", depth);
+				return NULL;
+			}
+
+			SKIP_ARG;
+			continue;
+		}
+			
+		fprintf(stderr, "display-trueemu: Unknown argument -%c "
+			"or syntax error.\n", args[1]);
 	}
 
-	return 0;
+	return args;
 }
-
-
-/*
- * We are guaranteed to have been checked already...
- */
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
 	TrueemuHook *th;
 
-	char buf[256];
 	char target[1024];
-	char *s;
 
 
 	DPRINT("display-trueemu: GGIdlinit start.\n");
@@ -204,35 +155,18 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
-
-	/* get mode string, e.g. '15d4' */
-
-	th->parent_gt = TRUEEMU_GT_AUTO;
+	th->parent_gt = GT_AUTO;  /* !!! */
 	th->flags = 0;
 	th->mode  = 0;
 	
-	s = buf;
 
-	while (*args && (*args != ':')) {
-		*s++ = *args++;
-	}
-	
-	*s = 0;
+	/* handle arguments */
 
-	if (*args == ':') {
-		args++;
-	}
-	
-	if ((buf[0] == 0) || (strcmp(buf, "*") == 0)) {
+	args = parse_arguments(th, (char *) args);
 
-		/* no mode string specified */
-
-	} else {
-		if (parse_mode(th, buf) < 0) {
-			/* error occurred */
-			free(th);
-			return -1;
-		}
+	if (args == NULL) {
+		free(th);
+		return GGI_DL_ERROR;
 	}
 
 
@@ -243,13 +177,13 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
 		/* error occurred */
 		free(th);
-		return -1;
+		return GGI_DL_ERROR;
 	}
 
 	if (*target == 0) {
 		fprintf(stderr, "display-trueemu: missing target.\n");
 		free(th);
-		return -1;
+		return GGI_DL_ERROR;
 	}
 
 	th->parent = ggiOpen(target, NULL);
@@ -258,31 +192,11 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		fprintf(stderr, "display-trueemu: Failed to open "
 			"target: %s\n", target);
 		free(th);
-		return -1;
+		return GGI_DL_ERROR;
 	}
 	
 	ggiSetFlags(th->parent, GGIFLAG_ASYNC);
 
-
-	/* start syncer process */
-
-	signal(SIGPROF, SIG_IGN);
-
-	th->sync_process = fork();
-
-	if (th->sync_process < 0) {
-		fprintf(stderr, "display-trueemu: Fork of sync process "
-			"failed.\n");
-		ggiClose(th->parent);
-		free(th);
-		return -1;
-	}
-	
-	if (th->sync_process == 0) {
-		/* we are the child */
-		syncer_process(vis);
-	}
-	
 
 	/* override stuff */
 	
@@ -316,8 +230,6 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-trueemu: GGIdlcleanup start.\n");
 
-	signal(SIGPROF, SIG_IGN);
-
 	if (LIBGGI_FB_LINEAR(vis) != NULL) {
 		
 		trueemuClose(vis);
@@ -331,9 +243,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		ggiClose(th->parent);
 		th->parent = NULL;
 	}
-
-	kill(th->sync_process, SIGKILL);
-	waitpid(th->sync_process, NULL, WNOHANG);
 
 	free(th);
 	LIBGGI_PRIVATE(vis) = NULL;

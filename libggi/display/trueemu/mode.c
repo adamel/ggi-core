@@ -2,7 +2,7 @@
  *	mode.c  - part of the TrueEmu target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -27,6 +27,7 @@
 #include <string.h>
 
 #include "ggi-dl.h"
+
 #include "trueemu.h"
 
 
@@ -138,15 +139,15 @@ static int do_setmode(ggi_visual *vis)
 
 	*th->mem_op2d = *vis->op2d;
 
+	vis->op2d->_drawpixel=_GGIdrawpixel;
+	vis->op2d->_drawhline=_GGIdrawhline;
+	vis->op2d->_drawvline=_GGIdrawvline;
 	vis->op2d->drawpixel=GGIdrawpixel;
 	vis->op2d->drawline=GGIdrawline;
 	vis->op2d->drawhline=GGIdrawhline;
 	vis->op2d->drawvline=GGIdrawvline;
 
 	vis->op2d->putc=GGIputc;
-	vis->op2d->puts=GGIputs;
-	vis->op2d->getcharsize=GGIgetcharsize;
-
 	vis->op2d->putpixel=GGIputpixel;
 	vis->op2d->puthline=GGIputhline;
 	vis->op2d->putvline=GGIputvline;
@@ -154,12 +155,15 @@ static int do_setmode(ggi_visual *vis)
 
 	vis->op2d->drawbox=GGIdrawbox;
 	vis->op2d->copybox=GGIcopybox;
+	vis->op2d->crossblit=GGIcrossblit;
 	vis->op2d->fillscreen=GGIfillscreen;
 
 	vis->op2d->setorigin=GGIsetorigin;
 
-	/* Nuke the directbuffer -- this forces applications to use
-	 * ggiPutBox() which allows us to optimize our things better.
+	/* Nuke the directbuffer -- allowing applications to directly
+	 * read/write our framebuffer is a real killer for performance
+	 * (we never know just what changed : therefore at ggiFlush()
+	 * time we must blit the whole screen to the parent).
 	 */
 
 	nuke_directbuffers(vis);
@@ -209,11 +213,83 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT("display-trueemu: TE_checkmode %dx%d (gt=%d)\n",
 		mode->visible.x, mode->visible.y, mode->graphtype);
 
-	if ((mode->graphtype != GT_24BIT) &&
-	    (mode->graphtype != GT_32BIT)) {
+	/* Handle GGI_AUTO */
 
-		DPRINT("display-trueemu: TE_checkmode: graphtype "
-			"not supported.\n");
+	if (GT_SCHEME(mode->graphtype) == GT_AUTO) {
+		mode->graphtype |= GT_TRUECOLOR;
+	}
+
+	if (GT_DEPTH(mode->graphtype) == GT_AUTO) {
+		mode->graphtype |= 24;
+	}
+
+	if (GT_ACCESS(mode->graphtype) == GT_AUTO) {
+		mode->graphtype |= 24 << GT_ACCESS_SHIFT;
+	}
+
+	if ((mode->visible.x == GGI_AUTO) &&
+	    (mode->virt.x    == GGI_AUTO)) {
+
+	    mode->visible.x = mode->virt.x = 640;  /* !!! */
+	    
+	} else if (mode->virt.x == GGI_AUTO) {
+
+	    mode->virt.x = mode->visible.x;
+
+	} else if ((mode->visible.x == GGI_AUTO) ||
+		   (mode->visible.x > mode->virt.x)) {
+
+	    mode->visible.x = mode->virt.x;
+	}
+
+	if ((mode->visible.y == GGI_AUTO) &&
+	    (mode->virt.y == GGI_AUTO)) {
+
+	    mode->visible.y = mode->virt.y = 480;  /* !!! */
+	    
+	} else if (mode->virt.y == GGI_AUTO) {
+
+	    mode->virt.y = mode->visible.y;
+
+	} else if ((mode->visible.y == GGI_AUTO) ||
+		   (mode->visible.y > mode->virt.y)) {
+
+	    mode->visible.y = mode->virt.y;
+	}
+
+	if (mode->dpp.x == GGI_AUTO) {
+		mode->dpp.x = 1;
+	}
+
+	if (mode->dpp.y == GGI_AUTO) {
+		mode->dpp.y = mode->dpp.x;
+	}
+
+	if ((sint32) mode->frames == GGI_AUTO) {
+		mode->frames = 1;
+	}
+
+	/* do some checks */
+
+	if (GT_SCHEME(mode->graphtype) != GT_TRUECOLOR) {
+
+		DPRINT("display-trueemu: graphtype "
+			"not supported (scheme not truecolor).\n");
+		return -1;
+	}
+
+	if (GT_DEPTH(mode->graphtype) != 24) {
+
+		DPRINT("display-trueemu: graphtype "
+			"not supported (depth not 24).\n");
+		return -1;
+	}
+
+	if ((GT_ACCESS(mode->graphtype) != 24) &&
+	    (GT_ACCESS(mode->graphtype) != 32)) {
+
+		DPRINT("display-trueemu: graphtype "
+			"not supported (access not 24 or 32).\n");
 		return -1;
 	}
 
@@ -238,5 +314,12 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGIflush(ggi_visual *vis)
 {
-	return trueemuFlush(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	int err;
+
+	if ((err = trueemuFlush(vis)) < 0) {
+		return err;
+	}
+
+	return ggiFlush(th->parent);
 }

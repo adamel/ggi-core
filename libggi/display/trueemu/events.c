@@ -2,7 +2,7 @@
  *	events.c  - part of the TrueEmu target of GGI.
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -23,15 +23,21 @@
  */
 
 #include "ggi-dl.h"
-#include "debug.h"
 
 #include "trueemu.h"
 
-#define U(x)	(x)
 
-static void cycle_dither(TrueemuHook *th)
+#define SHIFT_MODS  ((1 << GGI_KM_SHIFT) | (1 << GGI_KM_SHIFTL) | (1 << GGI_KM_SHIFTR))
+#define CTRL_MODS  ((1 << GGI_KM_CTRL) | (1 << GGI_KM_CTRLL) | (1 << GGI_KM_CTRLR))
+#define ALT_MODS   ((1 << GGI_KM_ALT) | (1 << GGI_KM_ALTGR))
+
+
+static void cycle_dither(ggi_visual *vis)
 {
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	
 	int old_dith = th->mode & TE_DITHER_MASK;
+
 
 	th->mode &= ~TE_DITHER_MASK;
 
@@ -49,12 +55,17 @@ static void cycle_dither(TrueemuHook *th)
 			th->mode |= TRUEEMU_M_DITHER_0;
 			break;
 	}
+
+	trueemuNewMode(vis);
 }
 
 
-static void cycle_palette(TrueemuHook *th)
+static void cycle_palette(ggi_visual *vis)
 {
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	
 	int old_pal = th->mode & TE_PALETTE_MASK;
+
 
 	th->mode &= ~TE_PALETTE_MASK;
 
@@ -68,15 +79,16 @@ static void cycle_palette(TrueemuHook *th)
 			th->mode |= TRUEEMU_M_PASTEL;
 			break;
 
-		case TRUEEMU_M_PASTEL:
-			th->mode |= TRUEEMU_M_PASTEL_2;
-			break;
-
 		default:
 			th->mode |= TRUEEMU_M_RGB;
 			break;
 	}
+
+	trueemuNewMode(vis);
 }
+
+
+/* ---------------------------------------------------------------------- */
 
 
 ggi_event_mask GGIeventpoll(ggi_visual *vis, ggi_event_mask mask,
@@ -92,60 +104,39 @@ int GGIeventread(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
-	int err;
-
 	for (;;) {
-	
-		err = ggiEventRead(th->parent, ev, mask);
+		int num;
+
+		num = ggiEventRead(th->parent, ev, mask);
 		
-		if (err < 0) {
-			return err;
+		if (num <= 0) {
+			return num;
 		}
 
-		/* handle hotkeys */
+		/* handle hot-keys */
 		
-		if (ev->any.type == evKeyPress)
+		if ((ev->any.type != evKeyPress) ||
+		    ((ev->key.effect & CTRL_MODS) == 0) ||
+		    ((ev->key.effect & ALT_MODS) == 0)) {
 
-		switch (ev->key.sym) {
-			case GGI_KEY_NORMAL_CTRL:
-				th->flags |= TRUEEMU_F_CTRL;
-				break;
-				
-			case GGI_KEY_NORMAL_ALT:
-				th->flags |= TRUEEMU_F_ALT;
+			return num;
+		}
+		
+		switch (ev->key.label) {
+			
+			case 'd':
+				cycle_dither(vis);
 				break;
 			
-			case GGI_KEY(GGI_KT_META, 'd' & 0x1f):
-				if ((th->flags & TRUEEMU_F_CTRL) &&
-				    (th->flags & TRUEEMU_F_ALT)) {
-
-					cycle_dither(th);
-					trueemuNewMode(vis);
-				}
-				continue;  /* swallow it */
-			
-			case GGI_KEY(GGI_KT_META, 'p' & 0x1f):
-				if ((th->flags & TRUEEMU_F_CTRL) &&
-				    (th->flags & TRUEEMU_F_ALT)) {
-
-					cycle_palette(th);
-					trueemuNewMode(vis);
-				}
-				continue;  /* swallow it */
-		}
-
-		if (ev->any.type == evKeyRelease)
-
-		switch (ev->key.sym) {
-			case GGI_KEY_NORMAL_CTRL:
-				th->flags &= ~TRUEEMU_F_CTRL;
+			case 'p':
+				cycle_palette(vis);
 				break;
-				
-			case GGI_KEY_NORMAL_ALT:
-				th->flags &= ~TRUEEMU_F_ALT;
-				break;
-		}
 
-		return err;
+			default:
+				/* unknown hot-key */
+				return num;
+		}
 	}
+
+	return 0;  /* never actually reached */
 }
