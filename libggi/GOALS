@@ -8,12 +8,11 @@ Pr Task						Developer
 
 ++ Fix that damned pthread-locking		becka
 
-++ move all input drivers to GII system		
+++ move all these input drivers to GII system		
 	aa,svgalib				steve cheng	0%
 	terminfo				mentalguy	0%
-	fbdev					andrew
+	fbdev					andrew		100%
 	xf86dga,glide,tele			???
-	file,memory				??? needed ?
 
 ++ Improve speed.c to do more regression tests  becka		2%
    Add a test script that runs the tests on a selected set of
@@ -37,7 +36,7 @@ o  make the suidkgi target work again		???
 
 CHECKed working:
 
-++ move all input drivers to GII system
+++ move all these input drivers to GII system
 	X, Xlib, tile, multi, trueemu, palemu		becka 100%
 
 DONE:
