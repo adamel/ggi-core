@@ -1,8 +1,7 @@
 internincludedir = ${includedir}/ggi/internal
 interninclude_HEADERS = gii.h gii-dl.h
 
-noinst_HEADERS = gii_target.h gii_debug.h gg.h gg_debug.h
+noinst_HEADERS = debug_macros.h gg.h gg_debug.h gii_target.h gii_debug.h
 
 DISTCLEANFILES = Makefile
 MAINTAINERCLEANFILES = Makefile.in
-
