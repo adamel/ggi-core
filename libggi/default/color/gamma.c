@@ -34,9 +34,8 @@
 #include <unistd.h>
 #endif
 
-#include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include "color.h"
+#include <ggi/internal/ggi_debug.h>
 
 int GGI_color_getgamma(ggi_visual *vis, ggi_float *r, ggi_float *g, ggi_float *b)
 {

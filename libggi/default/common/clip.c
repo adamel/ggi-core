@@ -28,6 +28,7 @@
 
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/ggi_debug.h>
 #include <ggi/internal/triple-int.h>
 
 #ifdef HAVE_UNISTD_H

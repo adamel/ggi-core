@@ -28,6 +28,7 @@
 
 #include <string.h>
 #include "color.h"
+#include <ggi/internal/ggi_debug.h>
 
 
 int GGI_color_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)

@@ -33,6 +33,7 @@
 
 #include <string.h>
 #include "lin16lib.h"
+#include <ggi/internal/ggi_debug.h>
 
 /* Default fallback to lower GGI primitive functions (slow).
  */

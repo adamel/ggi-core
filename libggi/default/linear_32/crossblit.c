@@ -33,6 +33,7 @@
 
 #include <string.h>
 #include "lin32lib.h"
+#include <ggi/internal/ggi_debug.h>
 
 /* Default fallback */
 static inline void

@@ -33,6 +33,7 @@
 
 #include <string.h>
 #include "lin24lib.h"
+#include <ggi/internal/ggi_debug.h>
 
 #define put24(addr,pixel)	\
 do { \

@@ -29,10 +29,9 @@
 */
 
 #include <string.h>
-#include "config.h"
-#include <ggi/internal/ggi-dl.h>
-
 #include "lin8lib.h"
+#include <ggi/internal/ggi_debug.h>
+
 
 
 /* Default fallback */
