@@ -64,7 +64,7 @@ int bo_def_go(batchop_t src, batchop_t dest, int num)
 (src->parms[dest->parms[idx].match.src].parmtype & BO_PT_JUSTIFY_MS)
 #include "ggi/internal/mmutil/def_unsplice_64.inc"
 
-			mask[0] = mask[1] = 0xffffffffffffffff;
+			mask[0] = mask[1] = 0xffffffffffffffffLL;
 
 #undef bB
 #define bB mask
