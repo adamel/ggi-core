@@ -101,7 +101,7 @@ static int _GGIcheckvglmodes(ggi_visual *vis)
 
 	if (modes == 0) {
 		GGIDPRINT_MISC("display-vgl: no mode!\n");
-		return -1;
+		return GGI_ENOMATCH;
 	} else {
 		priv->availmodes = realloc(priv->availmodes,
 					   (modes+1)*sizeof(ggi_modelistmode));
