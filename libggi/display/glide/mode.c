@@ -185,12 +185,6 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return GGI_DL_ERROR;
 	}
 	
-	/* FIXME: Allocate the proper size for the bit depth,
-	** not always 32
-	**
-	** HUH??? /Marcus
-	*/
-	
 	if (mode->visible.x == 640 && mode->visible.y == 480)
 	{
 		
