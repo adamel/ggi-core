@@ -460,21 +460,6 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	/* Tell inputlib about the new display */
-	if (ff->inp) {
-		gii_event ev;
-		gii_linkbd_cmddata_setsize *data
-			= (gii_linkbd_cmddata_setsize *) &ev.cmd.data;
-		ev.cmd.size = sizeof(gii_cmd_event);
-		ev.cmd.type = evCommand;
-		ev.cmd.target = ff->inp->origin;
-		ev.cmd.code = GII_CMDCODE_LINKBDSETSIZE;
-		data->x = mode->virt.x;
-		data->y = mode->virt.y;
-
-		giiEventSend(ff->inp, &ev);
-	}
-
 	DPRINT_MODE("display-fbdev: setmode Success.\n");
 
 	return 0;

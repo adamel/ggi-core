@@ -36,7 +36,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
-#include <ggi/input/lin_kbd.h>
+#include <ggi/display/linvtsw.h>
 
 
 #define FBDEV_OPTIONS  3
@@ -92,14 +92,13 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	fbdev_hook *priv;
 	gii_input *inp;
+	int vtnum = -1;
 
 	DPRINT("display-fbdev: GGIdlinit start.\n");
-
 
 	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(fbdev_hook));
 	
 	priv->fb_ptr = NULL;
-	priv->inp = NULL;
 	priv->have_kgi = 0;
 		
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
@@ -178,20 +177,34 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	LIBGGI_GC(vis) = priv->normalgc = _ggi_malloc(sizeof(ggi_gc));
-
-	/* Open keyboard and mouse input */
-	if (priv->inputs & FBDEV_INP_KBD) {
-		gii_inputlinkbd_arg linkbdarg;
+	
+	/* Try to open VT switching helper if possible */
+	{
+		ggi_linvtsw_arg vtswarg;
 
 		/* Fbcon handles the hw on console switch */
-		linkbdarg.switchaway = linkbdarg.switchback = NULL;
-		linkbdarg.funcarg = NULL;
+		vtswarg.switchaway = vtswarg.switchback = NULL;
+		vtswarg.funcarg = NULL;
 
-		linkbdarg.dohalt = 1;
-		linkbdarg.onconsole = 1;
+		vtswarg.dohalt = 1;
+		vtswarg.onconsole = 1;
 
-		priv->inp = vis->input
-			= giiOpen("input-linux-kbd", &linkbdarg, NULL);
+		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
+		    != NULL) {
+			vtnum = vtswarg.vtnum;
+		}
+	}
+	
+	/* Open keyboard and mouse input */
+	if (priv->inputs & FBDEV_INP_KBD) {
+		char strbuf[64];
+		char *inputstr = "input-linux-kbd";
+
+		if (vtnum != -1) {
+			sprintf(strbuf, "%s:/dev/tty%d", inputstr, vtnum);
+			inputstr = strbuf;
+		}
+		vis->input = giiOpen(inputstr, NULL);
 
 		if (vis->input == NULL) {
 			fprintf(stderr, "display-fbdev: Couldn't open kbd.\n");

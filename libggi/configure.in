@@ -48,6 +48,7 @@ build_truemu_target="auto"
 build_vcsa_target="auto"
 build_vgagl_helper="auto"
 build_dga_target="auto"
+build_linvtsw_helper="auto"
 
 build_genkgi_driver="auto"
 
@@ -149,6 +150,9 @@ build_vgagl_target=$enableval)
 AC_ARG_ENABLE(dga,
 [  --disable-dga           don't build the dga target],
 build_dga_target=$enableval)
+AC_ARG_ENABLE(linvtsw,
+[  --disable-linvtsw       don't build the linvtsw helper],
+build_linvtsw_helper=$enableval)
 
 GGI_EXTRA_PATHS
 
@@ -164,7 +168,7 @@ AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/wait.h \
-linux/vt.h linux/joystick.h asm/io.h sys/io.h )
+linux/joystick.h asm/io.h sys/io.h glide.h glide/glide.h)
 
 dnl ========================================================================
 dnl LibGII must be built
@@ -327,6 +331,12 @@ if test "x$build_dga_target" != "xno"; then
     xf86dga_libs="-lXxf86dga -lXxf86vm"
   fi
   ], build_dga_target="no")
+fi
+
+if test "x$build_linvtsw_helper" != "xno"; then
+  AC_CHECK_HEADER(linux/vt.h,
+	AC_CHECK_HEADER(linux/kd.h, foo=bar, build_linvtsw_helper="no"),
+	build_linvtsw_helper="no")
 fi
 
 dnl ========================================================================
@@ -534,6 +544,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+AC_MSG_CHECKING(if we should build linvtsw  helper)
+if test "x$build_linvtsw_helper" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS linvtsw"
+  build_linvtsw_helper="yes"
+  AC_MSG_RESULT(yes)
+fi
+
 
 dnl ========================================================================
 dnl Finally add some flags
@@ -599,6 +618,7 @@ display/aa/Makefile
 display/fbdev/Makefile
 display/file/Makefile
 display/glide/Makefile
+display/linvtsw/Makefile
 display/mansync/Makefile
 display/memory/Makefile
 display/monotext/Makefile

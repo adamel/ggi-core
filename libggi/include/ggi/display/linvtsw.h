@@ -1,0 +1,50 @@
+/* $Id$
+******************************************************************************
+
+   VT switch handling for Linux console
+
+   Copyright (C) 1999 Marcus Sundber	[marcus@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#ifndef _GGI_DISPLAY_LINVTSW_H
+#define _GGI_DISPLAY_LINVTSW_H
+
+typedef void (ggi_linvtsw_func)(void *vis);
+
+typedef struct {
+	/* Function to call when switched away */
+	ggi_linvtsw_func *switchaway;
+	/* Function to call when switched back to */
+	ggi_linvtsw_func *switchback;
+	/* Argument to pass to the functions */
+	void *funcarg;
+	/* Flag telling if we should halt the app on switch away */
+	int   dohalt;
+	/* Flag telling if we are displaying on the console hardware.
+	   If this is set the console will be put in KD_GRAPHIC mode,
+	   and an expose event will be generated on switchback. */
+	int   onconsole;
+	/* The helper returns the current VT number here */
+	int   vtnum;
+} ggi_linvtsw_arg;
+
+#endif /* _GGI_DISPLAY_LINVTSW_H */

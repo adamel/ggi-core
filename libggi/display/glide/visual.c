@@ -30,7 +30,7 @@
 #include <string.h>
 
 #include <ggi/display/glide.h>
-#include <ggi/input/lin_kbd.h>
+#include <ggi/display/linvtsw.h>
 
 static void
 switched_away(void *vis)
@@ -55,12 +55,12 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	GrHwConfiguration hwconf;
 	int currentcard = 0;
 	struct glide_hooks *priv;
+	char strbuf[64];
 	const char *inputname;
 	char *str;
+	int vtnum = -1;
 	int on_linux_cons;
 	gii_input *inp;
-	gii_inputlinkbd_arg linkbdarg;
-	void *inp_argptr;
 	
 	DPRINT("GLIDE-lib starting\n");
 
@@ -99,24 +99,35 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		inputname = "linux-kbd";
 	}
 	if (strstr(inputname, "linux-kbd") != NULL) {
-		on_linux_cons = 1;
-		linkbdarg.switchaway = switched_away;
-		linkbdarg.switchback = switched_back;
-		linkbdarg.funcarg = vis;
+		/* Try to open VT switching helper if possible */
+		ggi_linvtsw_arg vtswarg;
+
+		vtswarg.switchaway = switched_away;
+		vtswarg.switchback = switched_back;
+		vtswarg.funcarg = vis;
+
 		if (getenv("GGI_GLIDE_HALTONSWITCH")) {
-			linkbdarg.dohalt = 1;
+			vtswarg.dohalt = 1;
 		} else {
-			linkbdarg.dohalt = 0;
+			vtswarg.dohalt = 0;
 		}
-		linkbdarg.onconsole = 0;
-		inp_argptr = &linkbdarg;
+		vtswarg.onconsole = 0;
+
+		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
+		    != NULL) {
+			vtnum = vtswarg.vtnum;
+		}
+		if (vtswarg.vtnum != -1) {
+			sprintf(strbuf, "%s:/dev/tty%d", inputname, vtnum);
+			inputname = strbuf;
+		}
+		on_linux_cons = 1;
 	} else {
 		on_linux_cons = 0;
-		inp_argptr = NULL;
 	}
 
 	/* Open keyboard and mouse input */
-	vis->input = giiOpen(inputname, inp_argptr, NULL);
+	vis->input = giiOpen(inputname, NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-glide: Couldn't open input.\n");
 		free(LIBGGI_GC(vis));
@@ -130,8 +141,9 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 
 	/* Prevent 3DFX splash-screen from being displayed */
-	if (getenv("FX_GLIDE_NO_SPLASH") == NULL)
+	if (getenv("FX_GLIDE_NO_SPLASH") == NULL) {
 		setenv("FX_GLIDE_NO_SPLASH", "1", 0);
+	}
 
 	grGlideInit();
 	grSstSelect(currentcard);
