@@ -129,6 +129,10 @@ int _GGI_mansync_ignore(ggi_visual *vis)
 
 int _GGI_mansync_cont(ggi_visual *vis)
 {
+	if (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)
+		return -1;
+		
 	return _GGI_mansync_start(vis);
 }
+
 
