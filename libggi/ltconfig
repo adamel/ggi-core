@@ -997,8 +997,8 @@ echo $ac_n "checking whether the linker ($LD) supports shared libraries... $ac_c
 
 allow_undefined_flag=
 no_undefined_flag=
-need_lib_prefix=unknown
-need_version=unknown
+need_lib_prefix=no
+need_version=no
 archive_cmds=
 archive_sym_cmds=
 old_archive_from_new_cmds=
