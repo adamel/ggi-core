@@ -224,7 +224,7 @@ int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 int GGI_terminfo_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
 	struct TIhooks *priv = LIBGGI_PRIVATE(vis);
-	int err;
+	int err = 0;
 
 	_terminfo_select_screen(priv->scr);
 	if (tm->dpp.x == GGI_AUTO) tm->dpp.x = 8;
