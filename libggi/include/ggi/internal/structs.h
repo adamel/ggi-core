@@ -4,9 +4,7 @@
 #ifndef _GGI_INTERNAL_STRUCTS_H
 #define _GGI_INTERNAL_STRUCTS_H
 
-#include <sys/time.h>
 #include <ggi/types.h>
-
 #include <ggi/ggi_ext.h>
 
 #define GGI_VERSION_DLL	2

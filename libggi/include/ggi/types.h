@@ -36,6 +36,8 @@
  *	      as a compiler anyway. --Emmanuel
  */
 
+#include <ggi/config.h>
+
 #if defined (__GNUC__) && (__GNUC__ >= 2) && (__GNUC_MINOR__ >= 7)
 #define __GGI_GNUC_TYPES__
 #endif
@@ -66,6 +68,7 @@
 **
 */
 
+#include <errno.h>
 #include <sys/types.h>
 
 #if     defined(__BIT_TYPES_DEFINED__)

@@ -26,17 +26,14 @@
 #ifndef _GGI_EVENTS_H
 #define	_GGI_EVENTS_H
 
-#include <errno.h>
-
-#ifdef __MINGW32__
-#include <windows.h>
-#include <Windows32/Sockets.h>
-#else
-#include <sys/time.h>
-#endif /* __MINGW32__ */
-
 #include <ggi/types.h>
 #include <ggi/keyboard.h>
+
+#ifdef HAVE_SYS_TIME_H
+#include <sys/time.h>
+#else
+#include <time.h>
+#endif
 
 typedef enum ggi_input_type
 {

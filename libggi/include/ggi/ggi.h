@@ -26,7 +26,6 @@
 #ifndef _GGI_H_
 #define _GGI_H_
 
-#include <sys/time.h>
 #include <ggi/types.h>
 
 #include <stdio.h>     /* need FILE for ggiFPrintMode */
