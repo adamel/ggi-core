@@ -56,8 +56,8 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 			checkstate_t = checkstate[0];
 			checkstate_t->state = 1;
-			checkstate_t->mode_handle = NULL;
 			checkstate_t->mode = NULL;
+			checkstate_t->mode_handle = NULL;
 		} else {
 			free(checkstate[0]);
 			checkstate[0] = NULL;
@@ -103,16 +103,25 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 		checkstate_t->mode = ggiGAGetGGIMode(checkstate_t->mode_handle);
 	} else {
-		if (lastmode == checkstate_t->mode_handle) {
-			goto handle_restype;
-		}	/* if */
-
 		checkstate_t->mode_handle = lastmode;
 		checkstate_t->mode = ggiGAGetGGIMode(checkstate_t->mode_handle);
 	}	/* if */
 
 
-handle_restype:
+#if 0
+	if (ggiGAIsMotor(handle)) {
+		rc = ggiGACheckMotor(handle, checkstate_t->mode_handle);
+		return rc;
+	}	/* if */
+
+	if (ggiGAIsCarb(handle)) {
+		rc = ggiGACheckCarb(handle, checkstate_t->mode_handle);
+		return rc;
+	}	/* if */
+#endif
+
+	/* Check tanks here
+	 */
 	switch (handle->res_type & GA_RT_TYPE_MASK) {
 	case (GA_RT_FRAME & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props == NULL);

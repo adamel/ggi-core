@@ -45,10 +45,28 @@
 #define ggiGAFlagFailed(res) res->res_state |= GA_STATE_FAILED
 #define ggiGAFlagSuccess(res) res->res_state &= ~GA_STATE_FAILED
 
-/* Create a copy of a of a resource structure and any associated
+/* Copy properties of a resource structure. Properties of the destination
+ * resource structure is overwritten then. So you are warned.
+ */
+int ggiGACopyProps(ggiGA_resource_handle from_handle,
+		   ggiGA_resource_handle to_handle);
+
+/* Copy private data of a resource structure. The private data of the
+ * destination resource structure is overwritten. So you are warned.
+ */
+int ggiGACopyPriv(ggiGA_resource_handle from_handle,
+		  ggiGA_resource_handle to_handle);
+
+/* Create a copy of a resource structure and any associated
  * private data.
  */
-int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle *out);
+int ggiGACopy2New(ggiGA_resource_handle in, ggiGA_resource_handle *out);
+
+/* Copy of a resource structure and any associated
+ * private data. If out[0] == NULL, then it fails. This behaviour
+ * allows you to make sure to not cause any kind of damage.
+ */
+int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out);
 
 /* Makes a copy of a resource structure but does not copy the props/priv
  * like ggiGACopy does, instead, sets them to NULL pointers;

@@ -149,7 +149,8 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list)
 	if (ggiGAIsFailed(list[0])) {
 		rc = ggiGAEmptyList(list);
 		goto done;
-	}
+	}	/* if */
+
 	current = list[0];
 	while (current->next != NULL) {
 
@@ -165,10 +166,58 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list)
 }	/* ggiGAEmptyFailures */
 
 
-int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle *out)
+int ggiGACopyProps(ggiGA_resource_handle from_handle,
+		   ggiGA_resource_handle to_handle)
 {
-	ggiGA_resource_handle tmp = NULL;
+	LIB_ASSERT(from_handle != NULL);
+	LIB_ASSERT(to_handle != NULL);
+	LIB_ASSERT(from_handle->props != NULL);
 
+	if (from_handle->props == NULL) return GGI_EARGINVAL;
+
+	if (to_handle->props == NULL) {
+		to_handle->props = malloc(sizeof(struct ggiGA_resource_props));
+		if (!to_handle->props) return GGI_ENOMEM;
+	}	/* if */
+
+	memcpy(to_handle->props, from_handle->props,
+		sizeof(struct ggiGA_resource_props));
+	return GALLOC_OK;
+}	/* ggiGACopyProps */
+
+
+int ggiGACopyPriv(ggiGA_resource_handle from_handle,
+		  ggiGA_resource_handle to_handle)
+{
+	LIB_ASSERT(from_handle != NULL);
+	LIB_ASSERT(to_handle != NULL);
+	LIB_ASSERT(from_handle->priv != NULL);
+
+	if (from_handle->priv == NULL) return GGI_EARGINVAL;
+
+	if (to_handle->priv == NULL) {
+		to_handle->priv = malloc(from_handle->priv_size);
+		if (!to_handle->priv) return GGI_ENOMEM;	
+		to_handle->priv_size = from_handle->priv_size;
+	}	/* if */
+	if (to_handle->priv_size != from_handle->priv_size) {
+		to_handle->priv = realloc(from_handle->priv,
+					  from_handle->priv_size);
+		if (!to_handle->priv) return GGI_ENOMEM;	
+		to_handle->priv_size = from_handle->priv_size;
+	}	/* if */
+
+	LIB_ASSERT(from_handle->priv_size == to_handle->priv_size);
+	memcpy(to_handle->priv, from_handle->priv, from_handle->priv_size);
+
+	return GALLOC_OK;
+}	/* ggiGACopyPriv */
+
+
+int ggiGACopy2New(ggiGA_resource_handle in, ggiGA_resource_handle *out)
+{
+	int rc = GALLOC_OK;
+	ggiGA_resource_handle tmp = NULL;
 	if (out == NULL) return GGI_EARGINVAL;
 
 	if (in == out[0]) {
@@ -177,31 +226,78 @@ int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 	}	/* if */
 
 	out[0] = tmp = calloc(1, sizeof(struct ggiGA_resource));
-	if (!tmp) goto err0;
+	if (!tmp) {
+		rc = GGI_ENOMEM;
+		goto err0;
+	}	/* if */
 
 	memcpy(tmp, in, sizeof(struct ggiGA_resource));
-	tmp->next = NULL;
+	tmp->next = NULL;	
+	tmp->priv = NULL;
+	tmp->props = NULL;
 
 	if (in->priv != NULL) {
-		LIB_ASSERT(in->priv_size > 0);
-		tmp->priv = malloc(in->priv_size);
-		if (!tmp->priv) goto err1;
-		memcpy(tmp->priv, in->priv, in->priv_size);
+		rc = ggiGACopyPriv(in, tmp);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) goto err1;
 	}	/* if */
 
 	if (in->props != NULL) {
-		tmp->props = malloc(sizeof(*(tmp->props)));
-		if (!tmp->props) goto err2;
-		memcpy(tmp->props, in->props, sizeof(*(tmp->props)));
+		rc = ggiGACopyProps(in, tmp);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) goto err2;
 	}	/* if */
 
-	return GALLOC_OK;
+
+	LIB_ASSERT(rc == GALLOC_OK);
+	return rc;
 
 err2:
 	if (tmp->priv)  free(tmp->priv);
 err1:
 	free(tmp);
 	out[0] = NULL;
+err0:
+	return rc;
+}	/* ggiGACopy2New */
+
+
+int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out)
+{
+	int rc = GALLOC_OK;
+	ggiGA_resource_handle next = NULL;
+
+	if (out == NULL) return GALLOC_EFAILED;
+
+	if (in == out) {
+		/* don't copy yourself */
+		return GALLOC_OK;
+	}	/* if */
+
+	/* Save pointer to next handle */
+	next = out->next;
+	memcpy(out, in, sizeof(struct ggiGA_resource));
+
+	/* Restore pointer to next handle */
+	out->next = next;
+
+
+	if (in->priv != NULL) {
+		rc = ggiGACopyPriv(in, out);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) goto err0;
+	}	/* if */
+
+	if (in->props != NULL) {
+		rc = ggiGACopyProps(in, out);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) goto err1;
+	}	/* if */
+
+	return GALLOC_OK;
+
+err1:
+	if (out->priv)  free(out->priv);
 err0:
 	return GGI_ENOMEM;
 }	/* ggiGACopy */
@@ -236,8 +332,9 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle result;
 
-	if (ggiGAIsPresent(list, handle[0]) != GALLOC_OK)
+	if (ggiGAIsPresent(list, handle[0]) != GALLOC_OK) {
 		return GGI_EARGINVAL;
+	}	/* if */
 
 	rc = ggiGACopyNoProps(handle[0], &result);
 	if (rc != GALLOC_OK) goto err1;
@@ -271,14 +368,14 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 
 int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
 {
-        ggiGA_resource_handle current = NULL;
+	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle tmp = NULL;
 
-        if (list == NULL) return GGI_EARGINVAL;
+	if (list == NULL) return GGI_EARGINVAL;
 
 	LIB_ASSERT(handle != NULL);
 
-	ggiGACopy(handle, &tmp);
+	ggiGACopy2New(handle, &tmp);
 	tmp->next = NULL;
 
 	if (list[0] == NULL) {
@@ -307,7 +404,7 @@ int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
 
 	LIB_ASSERT(handle != NULL);
 
-	ggiGACopy(handle, &tmp);
+	ggiGACopy2New(handle, &tmp);
 	tmp->next = NULL;
 
 	if (list[0] == NULL) {
@@ -443,7 +540,7 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 	if (in == NULL) goto exit;
 
 	/* Do the first one */
-	rc = ggiGACopy(in, &tail);
+	rc = ggiGACopy2New(in, &tail);
 	if (rc != GALLOC_OK) goto err1;
 	LIB_ASSERT(tail->next == NULL);
 
@@ -473,11 +570,11 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 			tail->next->props = tmp2->props;
 			tail->next->priv =  tmp2->priv;
 		} else {
-			rc = ggiGACopy(res, &(tail->next));
+			rc = ggiGACopy2New(res, &(tail->next));
 			if (rc != GALLOC_OK) goto err2;
 		}	/* if */
 #else
-		rc = ggiGACopy(res, &(tail->next));
+		rc = ggiGACopy2New(res, &(tail->next));
 		if (rc != GALLOC_OK) goto err2;
 #endif
 

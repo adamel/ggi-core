@@ -41,6 +41,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle compound = NULL;
 	ggiGA_resource_handle lastmode = NULL;
+	ggiGA_resource_handle temp = NULL;	/* temporary resource */
 
 	void *checkstate = NULL;
 
@@ -116,7 +117,31 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 		LIB_ASSERT(compound != NULL);
 		lastmode = ggiGAFindLastMode(reqlist_tmp, current);
 
-		rc = check(vis, current, compound, lastmode, &checkstate);
+		if (current->res_state & GA_STATE_NOCHANGE) {
+			rc = ggiGACopy2New(current, &temp);
+			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(temp != NULL);
+			LIB_ASSERT(temp->next == current->next);
+
+			rc = check(vis, temp, compound,
+				lastmode, &checkstate);
+
+			if (ggiGAIsFailed(temp) || ggiGAIsModified(temp)) {
+				ggiGAFlagFailed(current);
+			} else {
+				/* merge values by copying them back
+				 */
+				ggiGACopy(temp, current);
+			}	/* if */
+
+			temp->next = NULL;
+			ggiGAEmptyList(&temp);
+			LIB_ASSERT(temp == NULL);
+		} else {
+			rc = check(vis, current, compound,
+				lastmode, &checkstate);
+		}	/* if */
+
 
 		if (rc != GALLOC_OK) rc_stat = rc;
 	skip:
@@ -161,14 +186,17 @@ finish:
 int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 		      ggiGA_resource_list *result, GASet_callback *set)
 {
-        ggiGA_resource_list reqlist_tmp = NULL;
+	ggiGA_resource_list reqlist_tmp = NULL;
 	ggiGA_resource_list reslist_tmp = NULL;
 
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle compound = NULL;
 	ggiGA_resource_handle lastmode = NULL;
+
 	void *setstate = NULL;
+
 	int rc = GALLOC_OK;
+
 
 	LIB_ASSERT(request != NULL);
 
