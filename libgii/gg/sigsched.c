@@ -29,6 +29,7 @@
 #include "plat.h"
 #include <ggi/internal/gg.h>
 #include <ggi/internal/gg_replace.h>
+#include <ggi/internal/gg_debug.h>
 #include <string.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -208,7 +209,7 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 
 #define GGTICK	INSTALL_PREFIX"/bin/ggtick"
 
-		fprintf(stderr, "Try to run %s\n", GGTICK);
+		DPRINT_CORE("Try to run %s\n", GGTICK);
 		execl(GGTICK, "ggtick", usecs, sig, (void *)NULL);
 
 		fprintf(stderr, "LibGG: ggtick exec failed!\n");
