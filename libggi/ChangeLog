@@ -1,0 +1,4 @@
+Mon Feb 01 1999 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ggi/EXPSYMS, ggi/Makefile.am, ggi/unix.c, include/ggi/Makefile.am, include/ggi/ggi-unix.h
+	Added UNIX-specific ggiEventSelect() function.
