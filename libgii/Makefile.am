@@ -8,4 +8,4 @@ giiconfdata_DATA = libgii.conf
 
 DISTCLEANFILES = libgii.conf
 
-EXTRA_DIST = INSTALL.autoconf autogen.sh
+EXTRA_DIST = ChangeLog.1999 INSTALL.autoconf autogen.sh
