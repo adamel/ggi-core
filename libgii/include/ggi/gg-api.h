@@ -117,11 +117,11 @@ struct gg_api {
 	
 	/* not too public */
 	
-	int               _api_fields; /* flags of exising sub API          */
-	int               _api_alloc;  /* size of api data to put on a stem */
-	int               _api_usage;  /* number of attachement             */
+	int               _fields; /* flags of exising sub API          */
+	int               _alloc;  /* size of api data to put on a stem */
+	int               _usage;  /* number of attachement             */
 	
-	struct gg_api_ops _api_ops;    /* standard api ops */
+	struct gg_api_ops _ops;    /* standard api ops */
 	
 	/* very private */
 	
@@ -188,6 +188,15 @@ gg_stem_t ggNewStem(gg_realm_t realm);
 ** @alloc: extra size alloced for this API.
 */
 gg_api_t ggNewAPI(gg_realm_t realm, const char *name, int alloc);
+
+
+#define  ggInitAPI(api, al, ch, at, de, ex) do {    \
+                api->_alloc = al;               \
+		api->_ops.exit = ex;            \
+		api->_ops.attach = at;          \
+		api->_ops.detach = de;          \
+		api->_ops.changed = ch;         \
+         } while (0)
 
 int      ggDelAPI(gg_api_t api, int force);
 

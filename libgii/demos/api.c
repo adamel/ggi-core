@@ -44,9 +44,9 @@ int main(int ac, char **av) {
 	ggInit();
 	ggInitRealm(NULL, 0, NULL, NULL);
 	
-	listen = ggNewAPI(NULL, "listen", sizeof(struct listen_data));
-	listen->_api_ops.attach = listen_attach;
-	listen->_api_ops.detach = listen_detach;
+	listen = ggNewAPI(NULL, "listen", 0);
+	ggInitAPI(listen,  sizeof(struct listen_data), NULL,
+		  listen_attach, listen_detach, NULL);
 	
 	o1 = ggNewStem(NULL);
 	

@@ -88,7 +88,7 @@ gg_api_t ggGetAPI(gg_realm_t realm, const char *name, int ref) {
 	
 	FOREACH_API(realm, api) {
 		if(!strcmp(api->name, name)) {
-			if (ref) api->_api_usage++;
+			if (ref) api->_usage++;
 			return api;
 		}
 	}
@@ -123,7 +123,7 @@ gg_api_t ggNewAPI(gg_realm_t realm, const char *name, int alloc) {
 	
 	api->id = realm->_api_ids++;
 	api->name = name;
-	api->_api_usage = 1;
+	api->_usage = 1;
 	api->_realm = realm;
 	APPEND_API(realm, api);
 	
@@ -135,18 +135,18 @@ int ggDelAPI(gg_api_t api, int force) {
 
 	DPRINT_API("ggDelAPI(\"%s\", force=%i).\n", api->name, force);
 	
-	if(api->_api_usage) {
+	if(api->_usage) {
 		if(force) {
 			/* XXX detach from all stem*/
-			api->_api_usage = 0;
+			api->_usage = 0;
 		} else {
-			api->_api_usage--;
+			api->_usage--;
 		}
 	}
-	usage = api->_api_usage;
+	usage = api->_usage;
 	if(usage == 0) {
-		if (api->_api_ops.exit)
-			(api->_api_ops.exit(api));
+		if (api->_ops.exit)
+			(api->_ops.exit(api));
 		REMOVE_API(api->realm, api);
 		free(api);
 	}
@@ -188,16 +188,18 @@ int ggAttachAPI(gg_api_t api, gg_stem_t stem) {
 		return GGI_EBUSY;
 	}
 	
-	if(api->_api_alloc) {
-		slot->priv = calloc(1, api->_api_alloc);
+	if(api->_alloc) {
+		slot->priv = calloc(1, api->_alloc);
 		if (slot->priv == NULL) {
 			DPRINT_API("*** no mem.\n");
 			return GGI_ENOMEM;
 		}
 	}
 	
-	if(api->_api_ops.attach) {
-		res = api->_api_ops.attach(api, stem);
+	DPRINT_API("private data: %i bytes at %p.\n", api->_alloc, slot->priv);
+	
+	if(api->_ops.attach) {
+		res = api->_ops.attach(api, stem);
 		if(res) {
 			DPRINT_API("*** attach cb failed.\n");
 			if (slot->priv)
@@ -208,7 +210,7 @@ int ggAttachAPI(gg_api_t api, gg_stem_t stem) {
 	
 	slot->usage = 1;
 	
-	api->_api_usage++;
+	api->_usage++;
 	
 	/* 
 	** XXX here a changed notification should be issued.
@@ -238,8 +240,8 @@ int ggDetachAPI(gg_api_t api, gg_stem_t stem) {
 		DPRINT_API("*** api not there.\n");
 		return GGI_ENOTFOUND;
 	case 1:
-		if(api->_api_ops.detach) {
-			res = api->_api_ops.detach(api, stem);
+		if(api->_ops.detach) {
+			res = api->_ops.detach(api, stem);
 			if(res) {
 				DPRINT_API("*** detach cb failed.\n");
 				return res;
@@ -248,7 +250,7 @@ int ggDetachAPI(gg_api_t api, gg_stem_t stem) {
 		if (slot->priv)
 			free(slot->priv);
 		slot->usage = 0;
-		api->_api_usage--;
+		api->_usage--;
 		return GGI_OK;
 	default:
 		break;
