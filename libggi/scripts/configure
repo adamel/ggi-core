@@ -43,14 +43,14 @@ fi
 # Detect how to print text without a trailing newline.
 echo -n "test" | grep \\-n > /dev/null
 if [ "$?" = "0" ]; then
-    ECHON=scripts/echoc
+    ECHON=../../config/scripts/echoc
 else
     ECHON="echo -n"
 fi
 # Kludge for zsh.
 $ECHON testing 2>&1 | grep testing >/dev/null
 if [ "$?" != "0" ]; then
-    ECHON=scripts/echon
+    ECHON=../../config/scripts/echon
 fi
 
 PREFIX=/usr/local

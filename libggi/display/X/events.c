@@ -680,12 +680,12 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	ggi_event ggievent;
 	struct Xhooks *xhook=VIS_PRIVATE(vis);
 
-DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
-if (t==NULL) {
-	DPRINT(",NULL)\n");
-} else {
-	DPRINT(",{%d,%d})\n",t->tv_sec,t->tv_usec);
-}
+	DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
+	if (t==NULL) {
+	    DPRINT(",NULL)\n");
+	} else {
+	    DPRINT(",{%d,%d})\n",t->tv_sec,t->tv_usec);
+	}
 
 	evmask=_ggiEvQueueSeen(vis,mask);
 	if (evmask!=0)  

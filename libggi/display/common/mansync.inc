@@ -55,7 +55,6 @@
 #include <signal.h>
 #include <sys/time.h>
 #include <sys/wait.h>
-#include <pthread.h>
 
 #include "ggi-dl.h"
 
@@ -138,6 +137,7 @@ void _mansync_cont(ggi_visual *vis)
 
 
 #ifdef MANSYNC_PTHREAD
+#include <pthread.h>
 
 
 void _mansync_thread(ggi_visual *vis)

@@ -232,7 +232,7 @@ int ggiCopyBox(ggi_visual_t vis,int x,int y,int w,int h,int nx,int ny);
 int ggiCrossBlit(ggi_visual_t src,int sx,int sy,int sw,int sh,
 		 ggi_visual_t dst,int dx,int dy,int dw,int dh);
 
-#if (defined(__sgi) || defined(__osf__)) && !defined(__GNUC__)
+#if (defined(__sgi) || defined(__osf__) || defined(__hpux)) && !defined(__GNUC__)
 #define inline
 #endif
 

@@ -40,7 +40,7 @@
 
 extern int ggiDebugState;
 
-#ifdef __sgi
+#if (defined(__sgi) || defined(__hpux)) && !defined(__GNUC__)
 
 void PASSERT(int x, char *arg, ...) {
 	va_list args;

@@ -38,13 +38,13 @@ include $(LIBGGI_TOPLEVEL)/Makerules
 install::
 ifeq ($(OS),IRIX)
 	mkdir -p $(INST_DLL)/default
-	cp -f $(DLLDIR)/*.so $(INST_DLL)/default
+	cp -f $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/default
 else
 ifeq ($(OS),AIX)
 	mkdir -p $(INST_DLL)/default
-	cp -f $(DLLDIR)/*.so $(INST_DLL)/default
+	cp -f $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/default
 else
 	install -d $(INST_DLL)/default
-	install $(DLLDIR)/*.so $(INST_DLL)/default
+	install $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/default
 endif
 endif

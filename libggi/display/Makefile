@@ -41,13 +41,13 @@ include $(LIBGGI_TOPLEVEL)/Makerules
 install::
 ifeq ($(OS),IRIX)
 	mkdir -p $(INST_DLL)/display
-	cp -f $(DLLDIR)/*.so $(INST_DLL)/display
+	cp -f $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/display
 else
 ifeq ($(OS),AIX)
 	mkdir -p $(INST_DLL)/display
-	cp -f $(DLLDIR)/*.so $(INST_DLL)/display
+	cp -f $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/display
 else
 	install -d $(INST_DLL)/display
-	install $(DLLDIR)/*.so $(INST_DLL)/display
+	install $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/display
 endif
 endif
