@@ -291,7 +291,7 @@ typedef struct tele_client
 
 } TeleClient;
 
-extern int tclient_open(TeleClient *c, int display);
+extern int tclient_open(TeleClient *c, const char *addrspec);
 extern int tclient_close(TeleClient *c);
 
 extern int tclient_poll(TeleClient *c);

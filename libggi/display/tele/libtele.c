@@ -238,6 +238,122 @@ static int do_write_event(int sock_fd, TeleEvent *ev)
 	return ev->size*4;
 }
 
+/*** For conceptual use only :-) ***/
+#if 0
+static int tclient_write_flush(TeleClient *c)
+{
+	int num;
+	int count = c->writebuf_head - c->writebuf_tail;
+	int sock_fd = c->sock_fd;
+
+	unsigned char *buf = ((unsigned char *) c->writebuf) + c->writebuf_tail;
+
+	/* Clear O_NONBLOCK temporarily */
+	fcntl(sock_fd, F_SETFL,
+		fnctl(sock_fd, F_GETFL) & ~O_NONBLOCK);
+
+	while (count > 0) {
+
+		num = write(sock_fd, buf, count);
+
+		if (num > 0) {
+			buf   += num;
+			count -= num;
+		}
+
+		if ((num < 0) && (errno == EINTR)) {
+			/* exodus interruptus :) */
+			continue;
+		}
+
+		if (num < 0) {
+			switch (errno) {
+				case EPIPE:
+				case ECONNRESET: case ECONNABORTED:
+				case ESHUTDOWN: case ETIMEDOUT:
+				
+					return TELE_ERROR_SHUTDOWN;
+			}
+
+			perror("libtele: write_event");
+
+			fcntl(sock_fd, F_SETFL,
+				fnctl(sock_fd, F_GETFL) | O_NONBLOCK);
+
+			return num; 
+		}
+	}
+
+	fcntl(sock_fd, F_SETFL,
+		fnctl(sock_fd, F_GETFL) | O_NONBLOCK);
+
+	return ev->size*4;
+}
+
+static int tclient_write_nonblock(TeleClient *c, TeleEvent *ev)
+{
+	int num, len;
+	int evsize = ev->size*4;
+	int sock_fd = c->sock_fd; 
+	unsigned char *buf = ((unsigned char *) c->writebuf) + c->writebuf_tail;
+
+	/* Head minus tail equals body :-) */
+	int len = c->writebuf_head - c->writebuf_tail;
+
+	/* Empty buffers if full */
+	if (c->writebuf_head + evsize > TELE_WRITEBUF_LEN) {
+		tclient_write_flush(c);
+	}
+	
+	/* Event is larger than buffer!  Do a blocking write. */
+	if (evsize > TELE_WRITEBUF_LEN) {
+		do_write_event(c->sock_fd, ev);
+		return evsize;
+	}
+
+	/* Copy event to end of buffer (really the head :) */
+	memcpy(buf + c->writebuf_head, ev, evsize);
+	c->writebuf_head += evsize;
+	
+	while (len > 0) {
+
+		num = write(sock_fd, buf, len);
+
+		if (num > 0) {
+			buf += num;
+			len -= num;
+
+			c->writebuf_tail += num;
+		}
+
+		if ((num < 0) && (errno == EINTR)) {
+			/* exodus interruptus :) */
+			continue;
+		}
+
+		if (num < 0) {
+			switch (errno) {
+				case EPIPE:
+				case ECONNRESET: case ECONNABORTED:
+				case ESHUTDOWN: case ETIMEDOUT:
+				
+					return TELE_ERROR_SHUTDOWN;
+
+				case EWOULDBLOCK:
+				case EAGAIN:
+				
+					return 0;	/* Ok, we queued it */ 
+			}
+
+			perror("libtele: write_nonblock");
+			return num; 
+		}
+	}
+
+	return evsize;
+}
+#endif
+
 static void *do_prepare_event(TeleEvent *event, TeleEventType type, 
 			      int data_size, int raw_size,
 			      T_Long sequence)
@@ -280,19 +396,18 @@ static void *do_prepare_event(TeleEvent *event, TeleEventType type,
 /* ---------------------------------------------------------------------- */
 
 
-static int tclient_open_unix(TeleClient *c, int display)
+static int tclient_open_unix(TeleClient *c, const char *addr)
 {
 	struct sockaddr_un dest_un;
 
 	int err;
 
-
 	c->inet = 0;
-	c->display = display;
+	c->display = 0;		/* ??? */
 	c->endianness = test_endianness();
 
 	dest_un.sun_family = AF_UNIX;
-	sprintf(dest_un.sun_path, "%s%d", TELE_FIFO_BASE, c->display);
+	strcpy(dest_un.sun_path, addr);
 
 	c->sock_fd = socket(AF_UNIX, SOCK_STREAM, 0);
 
@@ -315,19 +430,46 @@ static int tclient_open_unix(TeleClient *c, int display)
 	return TELE_OK;
 }
 
-static int tclient_open_inet(TeleClient *c, int display)
+static int tclient_open_inet(TeleClient *c, const char *addr)
 {
 	struct sockaddr_in dest_in;
 
 	int err;
 
+	int n = 0;
+	const char *port = addr;
+	char name[512];
+	unsigned int display_num = 27780;
+	struct hostent *h;
+
+
+	/* Find a colon: this is the port to use
+	   FIXME: allow TELE_PORT_BASE + display_num
+	*/
+	while (*port++ != ':') n++;
+
+	sscanf(port, "%u", &display_num);
+
+
+	/* Obtain numerical address from string */
+	strncpy(name, addr, n);
+	name[n] = '\0';
+
+	h = gethostbyname(name);
+
+	if(!h) {
+		herror("tclient: gethostbyname");
+		return -1;
+	}
+
+
 	c->inet = 1;
-	c->display = display;
+	c->display = display_num;
 	c->endianness = test_endianness();
 
 	dest_in.sin_family      = AF_INET;
-	dest_in.sin_port        = TELE_PORT_BASE + c->display;
-	dest_in.sin_addr.s_addr = INADDR_ANY;
+	dest_in.sin_port        = htons(display_num);
+	dest_in.sin_addr        = *((struct in_addr *)h->h_addr);
 
 	c->sock_fd = socket(AF_INET, SOCK_STREAM, 0);
 
@@ -350,24 +492,36 @@ static int tclient_open_inet(TeleClient *c, int display)
 	return TELE_OK;
 }
 
-int tclient_open(TeleClient *c, int display)
+int tclient_open(TeleClient *c, const char *addrspec)
 {
 	int err;
+	int n = 0;
+	const char *addr = addrspec;
 
-	if ((display < 0) || (display > 19)) {
-		fprintf(stderr, "tclient: Bad display (%d).\n", display);
-		return -1;
+	/* Find a colon: this is the type of socket to use */
+	while (*addr++ != ':') n++;
+
+	/* Select type of socket depending on first field */
+
+	/* Inet sockets */
+	if (n==0 || !strncmp(addrspec, "inet", n)) {
+		fprintf(stderr, "tclient: Trying inet socket (%s)...\n", addr);
+		
+		err = tclient_open_inet(c, addr);
 	}
-	
-	if (display < 10) {
-		fprintf(stderr, "tclient: Trying inet socket...\n");
-
-		err = tclient_open_inet(c, display % 10);
-	} else {
-		fprintf(stderr, "tclient: Trying unix socket...\n");
-
-		err = tclient_open_unix(c, display % 10);
+	/* Unix domain sockets */
+	else if (!strncmp(addrspec, "unix", n)) {
+		fprintf(stderr, "tclient: Trying unix socket (%s)...\n", addr);
+		
+		err = tclient_open_unix(c, addr);
 	}
+	else {
+		fprintf(stderr, "tclient: unknown socket type (%*s)\n",
+			n, addrspec);
+
+		err = -1;
+	}
+
 
 	if (err < 0) {
 		return err;
@@ -460,7 +614,7 @@ int tserver_init(TeleServer *s, int display)
 		fprintf(stderr, "tserver: Creating inet socket...\n");
 
 		me_in.sin_family      = AF_INET;
-		me_in.sin_port        = TELE_PORT_BASE + display;
+		me_in.sin_port        = htons(TELE_PORT_BASE + display);
 		me_in.sin_addr.s_addr = INADDR_ANY;
 
 		me = (struct sockaddr *) &me_in;
