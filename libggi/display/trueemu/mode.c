@@ -390,7 +390,7 @@ int GGI_trueemu_flush(ggi_visual *vis, int tryflag)
 
 	MANSYNC_ignore(vis);
 
-	_ggiLock(th->flush_lock);
+	ggLock(th->flush_lock);
 
 	err = _ggi_trueemu_Flush(vis);
 
@@ -398,7 +398,7 @@ int GGI_trueemu_flush(ggi_visual *vis, int tryflag)
 		err = _ggiInternFlush(th->parent, tryflag);
 	}
 
-	_ggiUnlock(th->flush_lock);
+	ggUnlock(th->flush_lock);
 
 	MANSYNC_cont(vis);
 

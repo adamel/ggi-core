@@ -321,7 +321,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 	
 	if ((rc=GGI_X_checkmode(vis,tm))) return rc;
 
-	_ggiLock(xhook->XLibLock);
+	ggLock(xhook->XLibLock);
 
 #ifdef GGI_X_TARGET
 	MANSYNC_ignore(vis);
@@ -603,7 +603,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 									  AllocNone);
 	}
 
-	_ggiUnlock(xhook->XLibLock);
+	ggUnlock(xhook->XLibLock);
 
 	GGI_X_flush(vis, 1);
 	

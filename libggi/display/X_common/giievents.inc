@@ -705,10 +705,6 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 {
 #define BUFFER_SIZE (sizeof(ggi_event)*4)
 	
-#define XlibWaitLock	while(xhook->XLibLock++!=0) \
-	{xhook->XLibLock--;_ggi_usleep(1000);}     /* FIXME use spinlocks here !*/
-#define	XlibReleaseLock	xhook->XLibLock--
-
 #ifndef GGI_DGA_TARGET	
 	KeySym relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 	int i;
@@ -718,23 +714,23 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 	ggi_event ggievent;
 	struct Xhooks *xhook=inp->priv;
 
-	DPRINT_EVENTS("GGIeventpoll(%p)\n",inp);
+	DPRINT_EVENTS("GII_X_poll(%p)\n",inp);
 
 	rc=0;	/* No new events queued */
 
 	/* Check how many events are waiting. Lock, or we will be in trouble. */
-	_ggiLock(xhook->XLibLock);
+	ggLock(xhook->XLibLock);
 	n=XEventsQueued(xhook->display,QueuedAfterReading);
-	_ggiUnlock(xhook->XLibLock);
+	ggUnlock(xhook->XLibLock);
 
 	/* Now analyze each event. */
 	while(n--) {
 		XEvent event;
 
 		/* Retrieve one event. Lock, or we will be in trouble. */
-		_ggiLock(xhook->XLibLock);
+		ggLock(xhook->XLibLock);
 		XNextEvent(xhook->display,&event);
-		_ggiUnlock(xhook->XLibLock);
+		ggUnlock(xhook->XLibLock);
 
 		/* Blank out the to-be-queued ggi-event. */
 		_giiEventBlank(&ggievent);
@@ -792,9 +788,9 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 #endif /* !GGI_DGA_TARGET */
 			ggievent.any.type=evKeyPress;
 			rc|=emKeyPress;
-			_ggiLock(xhook->XLibLock);
+			ggLock(xhook->XLibLock);
 			ggievent.key.sym = translate_key(get_keysym((XKeyEvent*)&event));
-			_ggiUnlock(xhook->XLibLock);
+			ggUnlock(xhook->XLibLock);
 			if (GII_KTYP(ggievent.key.sym) == GII_KT_SHIFT) {
 				ggievent.key.sym &= ~GII_KM_RIGHT;
 			}
@@ -815,9 +811,9 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 #endif /* !GGI_DGA_TARGET */
 			ggievent.any.type=evKeyRelease;
 			rc|=emKeyRelease;
-			_ggiLock(xhook->XLibLock);
+			ggLock(xhook->XLibLock);
 			ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
-			_ggiUnlock(xhook->XLibLock);
+			ggUnlock(xhook->XLibLock);
 			if (GII_KTYP(ggievent.key.sym) == GII_KT_SHIFT) {
 				ggievent.key.sym &= ~GII_KM_RIGHT;
 			}

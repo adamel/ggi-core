@@ -28,11 +28,6 @@
 
 #include "TIvisual.h"
 
-#ifdef USE_THREADS
-	#include <pthread.h>
-	pthread_mutex_t _tivisual_ncurses_mutex = PTHREAD_MUTEX_INITIALIZER;
-#endif
-
 void _GGI_terminfo_freedbs(ggi_visual *vis) {
 	int i;
 

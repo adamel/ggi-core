@@ -54,7 +54,7 @@ ggifunc_setpalvec	GGI_aa_setpalvec;
 struct AAhooks { 
 	aa_context *context;
 	aa_palette pal;
-	ggi_mutex aalock;
+	void *aalock;
 	_ggi_opmansync *opmansync;
 	int lx, ly, lb;
 	unsigned int lastkey, lastkeyticks;

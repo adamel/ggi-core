@@ -58,16 +58,8 @@ struct TIhooks {
 	chtype charmap[256];
 };
 
-#ifdef USE_THREADS
-	#warning ncurses MUST have been compiled with -D_REENTRANT
-	#include <pthread.h>
-	extern pthread_mutex_t _tivisual_ncurses_mutex;
-	#define lock_ncurses() pthread_mutex_lock(&_tivisual_ncurses_mutex)
-	#define unlock_ncurses() pthread_mutex_unlock(&_tivisual_ncurses_mutex)
-#else
-	#define lock_ncurses()
-	#define unlock_ncurses()
-#endif
+#define lock_ncurses()
+#define unlock_ncurses()
 
 /* Prototypes
  */

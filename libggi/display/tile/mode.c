@@ -259,11 +259,11 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 		/* Set mode mantra from lib/libggi/mode.c.  Be careful here.
 		   See GGIcheckmode() for why we do this. */
 
-		_ggiLock(currvis->mutex);
+		ggLock(currvis->mutex);
 
 		if(currvis->opdisplay->setmode(currvis, &sugmode)) {
 			fprintf(stderr, "display-tile: Error setting mode on visual #%d!\n", i);
-			_ggiUnlock(currvis->mutex);
+			ggUnlock(currvis->mutex);
 			return GGI_DL_ERROR;
 		}
 
@@ -276,7 +276,7 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 		ggiSetGCClipping(currvis, 0, 0, sugmode.virt.x, sugmode.virt.y);
 		ggiFillscreen(currvis);
 
-		_ggiUnlock(currvis->mutex);
+		ggUnlock(currvis->mutex);
 
 		DPRINT("Success setting mode for visual #%d\n", i);
 

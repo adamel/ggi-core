@@ -82,12 +82,12 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 #ifdef DEBUG
 	if ((_ggiDebugState & GGIDEBUG_CORE)
 	    || (_ggiDebugState & GGIDEBUG_MODE)) {
-		fprintf(stderr, "libggi: ggiSetMode(%p, ", vis);
+		fprintf(stderr, "LibGGI: ggiSetMode(%p, ", vis);
 		ggiFPrintMode(stderr, tm);
 		fprintf(stderr, ") called\n");
 	}
 #endif
-	_ggiLock(vis->mutex);
+	ggLock(vis->mutex);
 
 	DPRINT_MODE("ggiSetMode: trying (vis %dx%d virt %dx%d)\n",
 		    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
@@ -123,7 +123,7 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	DPRINT_CORE("ggiSetMode: done!\n");
-	_ggiUnlock(vis->mutex);
+	ggUnlock(vis->mutex);
 
 	return retval;
 }

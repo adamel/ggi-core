@@ -159,7 +159,7 @@ typedef struct trueemu_hook
 	
 	/* mansync info */
 
-	ggi_mutex flush_lock;
+	void *flush_lock;
 	_ggi_opmansync *opmansync;
 
 } TrueemuHook;

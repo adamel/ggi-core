@@ -93,7 +93,7 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap)
 
 	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
 
-	_ggiLock(xhook->XLibLock);
+	ggLock(xhook->XLibLock);
 
 	for(i = start; i<start+len; i++) {
 		xcol.red  =vis->palette[i].r;
@@ -115,7 +115,7 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap)
 
 	xhook->activecmap = !xhook->activecmap;
 
-	_ggiUnlock(xhook->XLibLock);
+	ggUnlock(xhook->XLibLock);
 
 	return 0;
 }

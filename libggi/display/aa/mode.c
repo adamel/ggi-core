@@ -88,17 +88,17 @@ int GGI_aa_flush(ggi_visual *vis, int tryflag)
 	struct AAhooks *aahook = AA_PRIV(vis);
 	
 	if (tryflag == 0) {
-		if (_ggiTryLock(aahook->aalock))
+		if (ggTryLock(aahook->aalock))
 			return 0;
 	} else {
-		_ggiLock(aahook->aalock);
+		ggLock(aahook->aalock);
 	}
 	
 	aa_renderpalette(aahook->context,aahook->pal, &aa_defrenderparams, 0, 0, 
 			aa_scrwidth(aahook->context), aa_scrheight(aahook->context));
 	aa_flush(aahook->context);
 
-	_ggiUnlock(aahook->aalock);
+	ggUnlock(aahook->aalock);
 
 	return 0;
 }

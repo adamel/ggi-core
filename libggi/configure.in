@@ -32,10 +32,11 @@ if test "x$release" = "x"; then
   release=`uname -r`
 fi
 
-use_threads="auto"
 use_debug="yes"
+
+use_threads="no"
 THREADLIBS=""
-THREADFLAGS=""
+THREADFLAGS="-D_REENTRANT -D_THREAD_SAFE"
 
 extra_includes=""
 sublib_libs=""
@@ -77,7 +78,7 @@ AC_ARG_ENABLE(confdir,
 ggi_confdir="$enable_confdir")
 
 AC_ARG_ENABLE(threads,
-[  --disable-threads       don't use pthreads for locking, even if available],
+[  --enable-threads        use threads for mansync],
 use_threads=$enableval)
 
 AC_ARG_ENABLE(debug,
@@ -162,21 +163,31 @@ dnl Checks for header files.
 AC_HEADER_DIRENT
 AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS(limits.h strings.h unistd.h fcntl.h sys/select.h \
+AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
 sys/ioctl.h signal.h sys/time.h sys/shm.h \
 linux/vt.h linux/joystick.h asm/io.h sys/io.h )
 
 dnl ========================================================================
 dnl LibGII must be built
 
+gii_misssing_part=no
+
 AC_CHECK_LIB(gii,giiInit,foo=bar,
   dynload_libs="-L../libgii/.libs $dynload_libs"
-  extra_includes='-I${top_srcdir}/../libgii/include'" $extra_includes"
-  AC_MSG_WARN([
-Include file LibGII was not found on the system. You need LibGII for
-building LibGGI. Please compile LibGII first.
-]))
+  gii_misssing_part=yes
+)
 
+if test "$ac_cv_header_ggi_gii_h" != "yes"; then
+  extra_includes='-I${top_srcdir}/../libgii/include'" $extra_includes"
+  gii_misssing_part=yes
+fi
+
+if test "$gii_misssing_part" = "yes"; then 
+  AC_MSG_WARN([
+LibGII is not properly installed on the system. You need LibGII for
+building LibGGI. Please compile LibGII first.
+])
+fi
 
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
@@ -194,37 +205,6 @@ AC_FUNC_MMAP
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS(gettimeofday usleep select strdup strerror)
 
-if test "x$use_threads" != "xno"; then
-  AC_MSG_CHECKING(for pthread library)
-  TMP_SAVE_LIBS=$LIBS
-  LIBS="$LIBS -lpthread"
-  AC_TRY_LINK([
-#include "confdefs.h"
-#define __C_ASM_H /* fix for retarded Digital Unix headers */
-#include <pthread.h>],[
-void foo(void)
-{
-pthread_exit (0);
-}
-],
-    use_threads="pthread"
-    AC_MSG_RESULT(yes),
-    use_threads="no"
-    AC_MSG_RESULT(no))
-  LIBS=$TMP_SAVE_LIBS
-fi
-if test "x$use_threads" != "xno"; then
-  AC_MSG_CHECKING(if we should use pthreads by default)
-  AC_TRY_CPP([
-#include <features.h>
-if !defined(__linux__) || __GNU_LIBRARY__ != 1
-#error We're not on a bad system - this line makes compilation fail...
-#endif
-],
-    use_threads="disabled"
-    AC_MSG_RESULT("no - see doc/THREADS for info"),
-    AC_MSG_RESULT(yes))
-fi
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
@@ -246,6 +226,42 @@ else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS mansync"
   build_mansync_helper="yes"
   AC_MSG_RESULT(yes)
+fi
+
+have_pthreads=no
+if test "x$use_threads" != "xno"; then
+  AC_MSG_CHECKING(for pthread library)
+  TMP_SAVE_LIBS=$LIBS
+  LIBS="$LIBS -lpthread"
+  AC_TRY_LINK([
+#include "confdefs.h"
+#define __C_ASM_H /* fix for retarded Digital Unix headers */
+#include <pthread.h>],[
+void foo(void)
+{
+pthread_exit (0);
+}
+],
+    have_pthreads=yes
+    AC_MSG_RESULT(yes),
+    AC_MSG_RESULT(no))
+  LIBS=$TMP_SAVE_LIBS
+fi
+
+AC_MSG_CHECKING(if we should use pthreads for mansync)
+if test "$have_pthreads" = "yes" -a "x$use_threads" != "xno"; then 
+  AC_TRY_CPP([
+#include <features.h>
+if !defined(__linux__) || __GNU_LIBRARY__ != 1
+#error We're not on a bad system - this line makes compilation fail...
+#endif
+],
+    use_threads="no"
+    AC_MSG_RESULT(no),
+    AC_MSG_RESULT(yes))
+else
+      use_threads="no"
+      AC_MSG_RESULT(no)
 fi
 
 if test "x$build_x_target" != "xno" \
@@ -554,7 +570,6 @@ AC_DEFINE_UNQUOTED(GGICONFFILE,"$TAG1$ggi_confdir/$ggi_conffile")
 if test "x$use_threads" = "xpthread"; then
   AC_DEFINE(USE_THREADS)
   THREADLIBS="-lpthread"
-  THREADFLAGS="-D_REENTRANT"
 fi
 
 if test "x$use_debug" = "xyes"; then

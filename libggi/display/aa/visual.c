@@ -43,12 +43,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	DPRINT("AA-lib starting.\n");
 	
+	aainfo = _ggi_malloc(sizeof(struct AAhooks));
+
+	if ((aainfo->aalock = ggLockCreate()) == NULL) {
+		free(aainfo);
+		return GGI_DL_ERROR;
+	}
+
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	LIBGGI_PRIVATE(vis)=aainfo=_ggi_malloc(sizeof(struct AAhooks));
 	aainfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
-
-	_ggiLockInit(aainfo->aalock);
 
 	aainfo->context=0;
 	aainfo->lx=0;
@@ -66,6 +70,8 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		fprintf(stderr, "display-aa: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
+
+	LIBGGI_PRIVATE(vis) = aainfo;
 
 	MANSYNC_init(vis);
 
@@ -104,7 +110,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		}
 		free(aainfo->opmansync);		
 
-		_ggiLockDestroy(aainfo->aalock);
+		ggLockDestroy(aainfo->aalock);
 
 		free(LIBGGI_PRIVATE(vis));
 	}

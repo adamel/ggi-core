@@ -34,11 +34,17 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	struct Xhooks *xinfo;
 
+	DPRINT("X-lib starting.\n");
+
+	xinfo = _ggi_malloc(sizeof(struct Xhooks));
+
+	if ((xinfo->XLibLock = ggLockCreate()) == NULL) {
+		free(xinfo);
+		return GGI_DL_ERROR;
+	}
+
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	DPRINT("X-lib starting.\n");
-	LIBGGI_PRIVATE(vis)=xinfo=_ggi_malloc(sizeof(struct Xhooks));
-	
 	xinfo->display=NULL;
 	xinfo->cmap=0;
 	xinfo->cmap_first=256;
@@ -51,9 +57,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
  	
-	/* We do not use the XLibLock here, as there is no concurrent thread yet. */
-	_ggiLockInit(xinfo->XLibLock);
-	
 	DPRINT("X-lib wants display %s.\n",args);
 	xinfo->display = XOpenDisplay(args);
 	if (xinfo->display == NULL)
@@ -114,6 +117,8 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		vis->input=giiJoinInputs(vis->input,inp);
         }
 
+	LIBGGI_PRIVATE(vis) = xinfo;
+
 	out:
 	return GGI_DL_OPDISPLAY;
 }
@@ -135,7 +140,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		if (xinfo->display)
 			XCloseDisplay(xinfo->display);
 
-		_ggiLockDestroy(xinfo->XLibLock);
+		ggLockDestroy(xinfo->XLibLock);
 
 		free(LIBGGI_PRIVATE(vis));
 	}

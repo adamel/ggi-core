@@ -736,9 +736,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 		retry:	/* sorry .. I know ... */
 		DPRINT_EVENTS("retry:");
 		
-		_ggiLock(xhook->XLibLock);
+		ggLock(xhook->XLibLock);
 		n=XEventsQueued(xhook->display,QueuedAfterReading);
-		_ggiUnlock(xhook->XLibLock);
+		ggUnlock(xhook->XLibLock);
 
 		if (! n ) {
 			/* No event read. Use select(); */
@@ -783,9 +783,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 		while(n--) {
  			XEvent event;
 
-			_ggiLock(xhook->XLibLock);
+			ggLock(xhook->XLibLock);
 			XNextEvent(xhook->display,&event);
-			_ggiUnlock(xhook->XLibLock);;
+			ggUnlock(xhook->XLibLock);;
 
 			__NewEvent(&ggievent);
 
@@ -841,9 +841,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				}
 #endif /* !GGI_DGA_TARGET */
 				ggievent.any.type=evKeyPress;
-				_ggiLock(xhook->XLibLock);
+				ggLock(xhook->XLibLock);
 				ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
-				_ggiUnlock(xhook->XLibLock);;
+				ggUnlock(xhook->XLibLock);
 				ggievent.key.button=event.xkey.keycode;
 				ggievent.key.label=translate_key(sym);
 				break;
@@ -860,9 +860,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				}
 #endif /* !GGI_DGA_TARGET */
 				ggievent.any.type=evKeyRelease;
-				_ggiLock(xhook->XLibLock);
+				ggLock(xhook->XLibLock);
 				ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
-				_ggiUnlock(xhook->XLibLock);;
+				ggUnlock(xhook->XLibLock);;
 				ggievent.key.button=event.xkey.keycode;
 				ggievent.key.label=translate_key(sym);
 				DPRINT_EVENTS("GGIeventpoll: KeyRelease\n"); break;

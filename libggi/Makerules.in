@@ -22,13 +22,12 @@ release = @release@
 
 DEFCC = @DEFCC@
 
-THREADLIBS = @THREADLIBS@
 THREADFLAGS = @THREADFLAGS@
 
 sublib_libs = @sublib_libs@
 dynload_libs = @dynload_libs@
 
-GGILIBS = -L${top_srcdir} -lggi ${THREADLIBS}
+GGILIBS = -L${top_srcdir} -lggi
 
 INST_CONFIG=${ggi_confdir}
 INST_LIB=${libdir}

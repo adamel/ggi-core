@@ -49,10 +49,13 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	LIBGGI_PRIVATE(vis) = ph = _ggi_malloc(sizeof(PalemuHook));
 
+	if ((ph->flush_lock = ggLockCreate()) == NULL) {
+		free(ph);
+		return GGI_DL_ERROR;
+	}
+
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 	ph->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
-
-	_ggiLockInit(ph->flush_lock);
 
 	ph->flags  = 0;
 	ph->fb_ptr = NULL;
@@ -176,7 +179,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	LIBGGI_PRIVATE(vis) = NULL;
 
-	_ggiLockDestroy(ph->flush_lock);
+	ggLockDestroy(ph->flush_lock);
 
 	free(ph->opmansync);
 	free(vis->gc);

@@ -39,9 +39,9 @@ void                 *_ggiConfigHandle;
 
 /* Static variables */
 static struct {
-	ggi_mutex	mutex;	/* Lock when changing.. */
-	int visuals;		/* # of visuals active */
-	ggi_visual *visual;	/* Linked list of all visuals */
+	void		*mutex;		/* Lock when changing.. */
+	int		 visuals;	/* # of visuals active */
+	ggi_visual	*visual;	/* Linked list of all visuals */
 } _ggiVisuals;	/* This is for remembering visuals. */
 
 static int 	      _ggiLibIsUp=0;
@@ -200,15 +200,19 @@ int ggiInit(void)
 		_ggi_memdebug_init = 1;
 	}
 #endif
-	err=giiInit();
+	err = giiInit();
 	if (err) {
-		fprintf(stderr,"LibGGI: couldn't initialize LibGII.\n");
+		fprintf(stderr, "LibGGI: couldn't initialize LibGII.\n");
 		return err;
 	}
 
-	_ggiLockInit(_ggiVisuals.mutex);
-	_ggiVisuals.visuals=0;
-	_ggiVisuals.visual=NULL;
+	if ((_ggiVisuals.mutex = ggLockCreate()) == NULL) {
+		fprintf(stderr,"LibGGI: unable to init core mutex.\n");
+		giiExit();
+		return GGI_UNKNOWN;
+	}
+	_ggiVisuals.visuals = 0;
+	_ggiVisuals.visual = NULL;
 
 	str=getenv("GGI_DEBUG");
 	if (str!=NULL) {
@@ -232,8 +236,10 @@ int ggiInit(void)
 
 	fprintf(stderr,"LibGGI: couldn't open %s", ggiconffile );
 
-	_ggiLockDestroy(_ggiVisuals.mutex);
+	ggLockDestroy(_ggiVisuals.mutex);
+	giiExit();
 	_ggiLibIsUp--;
+
 	return err;
 }
 
@@ -254,7 +260,7 @@ int ggiExit(void)
 	while (_ggiVisuals.visual!=NULL) 
 		ggiClose(_ggiVisuals.visual);
 
-	_ggiLockDestroy(_ggiVisuals.mutex);
+	ggLockDestroy(_ggiVisuals.mutex);
 	
 	for (tmp=_ggiExtension;tmp;tmp=next)
 	{
@@ -357,7 +363,9 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	DPRINT_CORE("ggiOpen(\"%s\") called\n", driver);
 	
-	vis=_ggiNewVisual();
+	if ((vis = _ggiNewVisual()) == NULL) {
+		return NULL;
+	}
 
 	va_start(drivers,driver);
 
@@ -372,7 +380,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 		}
 
 		if (strlen(target) == 0) {
-			fprintf(stderr, "libggi: Missing target descriptor !\n");
+			fprintf(stderr, "LibGGI: Missing target descriptor !\n");
 			break;
 		}
 		
@@ -387,7 +395,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	} while (0);
 	
-	_ggiLock(_ggiVisuals.mutex);
+	ggLock(_ggiVisuals.mutex);
 
 	if (success) {
 		vis->next=_ggiVisuals.visual;
@@ -400,7 +408,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 		DPRINT_CORE("ggiOpen: failure\n");
 	}
 	
-	_ggiUnlock(_ggiVisuals.mutex);
+	ggUnlock(_ggiVisuals.mutex);
 
 	va_end(drivers);
 
@@ -419,14 +427,14 @@ ggi_visual *ggiOpen(const char *driver,...)
 		}
 
 		if (strlen(target) == 0) {
-			fprintf(stderr, "libggi: Missing input descriptor !\n");
+			fprintf(stderr,"LibGGI: Missing input descriptor !\n");
 			break;
 		}
 		
 		inp = giiOpen(target, NULL);
 
 		if (inp == NULL) {
-			fprintf(stderr, "libggi: failed to load input: %s\n",
+			fprintf(stderr, "LibGGI: failed to load input: %s\n",
 				target);
 		} else {
 			vis->input = giiJoinInputs(inp, vis->input);
@@ -459,7 +467,7 @@ int ggiClose(ggi_visual *visual)
 	if (!_ggiLibIsUp)
 		return -1;
 
-	_ggiLock(_ggiVisuals.mutex);
+	ggLock(_ggiVisuals.mutex);
 
 	DPRINT_CORE("ggiClose: closing\n");
 
@@ -468,7 +476,7 @@ int ggiClose(ggi_visual *visual)
 			break;
 
 	if (vis==NULL) {
-		_ggiUnlock(_ggiVisuals.mutex);
+		ggUnlock(_ggiVisuals.mutex);
 		return -1;
 	}
 
@@ -481,7 +489,7 @@ int ggiClose(ggi_visual *visual)
 
 	vis->next=NULL;
 	
-	_ggiUnlock(_ggiVisuals.mutex);
+	ggUnlock(_ggiVisuals.mutex);
 	_ggiDestroyVisual(vis);
 
 	DPRINT_CORE("ggiClose: done!\n");

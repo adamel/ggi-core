@@ -421,7 +421,7 @@ int GGI_palemu_flush(ggi_visual *vis, int tryflag)
 
 	MANSYNC_ignore(vis);
 
-	_ggiLock(ph->flush_lock);
+	ggLock(ph->flush_lock);
 
 	err = _ggi_palemu_Flush(vis);
 
@@ -429,7 +429,7 @@ int GGI_palemu_flush(ggi_visual *vis, int tryflag)
 		err = _ggiInternFlush(ph->parent, tryflag);
 	}
 
-	_ggiUnlock(ph->flush_lock);
+	ggUnlock(ph->flush_lock);
 
 	MANSYNC_cont(vis);
 

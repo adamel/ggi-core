@@ -76,13 +76,12 @@ int GGI_X_flush(ggi_visual *vis, int tryflag)
 	struct Xhooks *xhook = XLIB_PRIV(vis);
 
 	if (tryflag == 0) {
-		int x;
-		if ((x=_ggiTryLock(xhook->XLibLock)) != 0) {
-			DPRINT("TRYLOCK fail %d !\n",x);
+		if (ggTryLock(xhook->XLibLock) != 0) {
+			DPRINT_MISC("TRYLOCK fail!\n");
 			return 0;
 		}
 	} else {
-		_ggiLock(xhook->XLibLock);
+		ggLock(xhook->XLibLock);
 	}
 
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
@@ -141,7 +140,7 @@ int GGI_X_flush(ggi_visual *vis, int tryflag)
 
 	XSync(xhook->display,0);
 
-	_ggiUnlock(xhook->XLibLock);
+	ggUnlock(xhook->XLibLock);
 
 	return 0;
 }

@@ -213,9 +213,15 @@ ggi_visual *_ggiNewVisual(void)
 {
 	ggi_visual *vis;
 
-	vis=(ggi_visual *)_ggi_malloc(sizeof(ggi_visual));
+	if ((vis = (ggi_visual *)malloc(sizeof(ggi_visual))) == NULL) {
+		return NULL;
+	}
 
-	_ggiLockInit(vis->mutex);
+	if ((vis->mutex = ggLockCreate()) == NULL) {
+		free(vis);
+		return NULL;
+	}
+
 	vis->version=GGI_VERSION_VISUAL;
 	vis->numknownext=0;
 	vis->extlist=NULL;
@@ -256,7 +262,7 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	free(LIBGGI_PIXFMT(vis));
 	free(LIBGGI_APPLIST(vis));
 	free(LIBGGI_PRIVLIST(vis));
-	_ggiLockDestroy(vis->mutex);
+	ggLockDestroy(vis->mutex);
 	free(vis);
 }
 

@@ -84,19 +84,20 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	GIVE_UP_ROOT;
 
-	for(x = 0; x<sizeof(dga_signals); x++)
-		sigaction(dga_signals[x], NULL, old_signals+x);
+	xhook = _ggi_malloc(sizeof(struct Xhooks));
+
+	if ((xhook->XLibLock = ggLockCreate()) == NULL) {
+		free(xhook);
+		return GGI_DL_ERROR;
+	}
 
 	DPRINT("XF86DGA starting.\n");
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-	LIBGGI_PRIVATE(vis)=xhook=_ggi_malloc(sizeof(struct Xhooks));
-
+	
 	xhook->cmap=0;
 	xhook->cmap2=0;
 	xhook->nocols=0;
-
-	_ggiLockInit(xhook->XLibLock);
 
 	DPRINT("XF86DGA wants display %s.\n",args);
 	xhook->display = XOpenDisplay(args);
@@ -184,6 +185,11 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->eventread=GGI_xf86dga_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
 
+	for(x = 0; x < sizeof(dga_signals); x++)
+		sigaction(dga_signals[x], NULL, old_signals + x);
+
+	LIBGGI_PRIVATE(vis) = xhook;
+
 	return GGI_DL_OPDISPLAY;
 }
 
@@ -233,7 +239,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		if (xhook->display)
 			XCloseDisplay(xhook->display);
 
-		_ggiLockDestroy(xhook->XLibLock);
+		ggLockDestroy(xhook->XLibLock);
 
 		free(LIBGGI_PRIVATE(vis));
 	}

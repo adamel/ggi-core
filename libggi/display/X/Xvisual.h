@@ -79,7 +79,7 @@ struct Xhooks {
 	int	shmerror;
 	int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
 #endif
-	ggi_mutex XLibLock;
+	void   *XLibLock;
 	_ggi_opmansync *opmansync;
 };
 

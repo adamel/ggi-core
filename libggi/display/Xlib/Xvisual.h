@@ -62,7 +62,7 @@ struct Xhooks {
 	Window window;
 	GC  gc;
 	GC  tempgc;          /* Used in putpixel */
-	ggi_mutex XLibLock;
+	void *XLibLock;
 	int screen;
 	int        nocols;   /* Number of colors in the colormap */
 	int viswidth, visheight;

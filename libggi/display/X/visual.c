@@ -65,11 +65,18 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	struct Xhooks *xinfo;
 	int i;
 
+	DPRINT_MISC("X-target starting.\n");
+
+	xinfo = _ggi_malloc(sizeof(struct Xhooks));
+
+	if ((xinfo->XLibLock = ggLockCreate()) == NULL) {
+		free(xinfo);
+		return GGI_DL_ERROR;
+	}
+
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	DPRINT_MISC("X-target starting.\n");
-	LIBGGI_PRIVATE(vis)=xinfo=_ggi_malloc(sizeof(struct Xhooks));
-	xinfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
+	xinfo->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 	
 	xinfo->display=NULL;
 	xinfo->ximage =NULL;
@@ -92,9 +99,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->visheight=0;
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
-	
-	/* We do not use the XLibLock here, as there is no concurrent thread yet. */
-	_ggiLockInit(xinfo->XLibLock);
 	
 	DPRINT_MISC("X-target wants display %s\n",args);
 	xinfo->display = XOpenDisplay(args);
@@ -120,6 +124,8 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		fprintf(stderr, "display-X: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
+
+	LIBGGI_PRIVATE(vis) = xinfo;
 
 	MANSYNC_init(vis);
 	
@@ -195,7 +201,7 @@ int GGIdlcleanup(ggi_visual *vis)
 			XCloseDisplay(xinfo->display);
 		free(xinfo->opmansync);
 	
-		_ggiLockDestroy(xinfo->XLibLock);
+		ggLockDestroy(xinfo->XLibLock);
 
 		free(xinfo);
 	}

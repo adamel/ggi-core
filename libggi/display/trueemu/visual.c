@@ -50,10 +50,14 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
+	if ((th->flush_lock = ggLockCreate()) == NULL) {
+		free(th);
+		return GGI_DL_ERROR;
+	}
+
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 	th->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
-	_ggiLockInit(th->flush_lock);
 
 	th->flags  = 0;
 	th->fb_ptr = NULL;
@@ -204,7 +208,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	LIBGGI_PRIVATE(vis) = NULL;
 
-	_ggiLockDestroy(th->flush_lock);
+	ggLockDestroy(th->flush_lock);
 
 	free(th->opmansync);
 	free(vis->gc);

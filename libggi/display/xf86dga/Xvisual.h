@@ -89,7 +89,7 @@ struct Xhooks {
 	int     bank_size;
 	int     mem_size;
 
-	ggi_mutex XLibLock;
+        void *XLibLock;
 };
 
 /* prototypes
