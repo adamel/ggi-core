@@ -1,8 +1,29 @@
 NEWS - list of user-visible changes between releases of LibGII
 
+New in 0.8.2: 2002-12-??;
+* Misc bugfixes (see ChangeLog).
+* Huge Documentation update.
+* Threadsafety fixes
+* LibGG: New supported platform: Darwin
+* Major build system update
+  - autoconf 2.5x works now
+  - build fixes for many platforms
+* input-kii
+  - new input target. Works for many KGI users, but
+    still not for everyone.
+  - still very experimental, thus disabled by default
+* input-x/input-xwin
+  - handle GraphicExpose events
+* input-ipaq
+  - new touchscreen input for Compaq iPaq from Tobias
+* input-zaurus
+  - new touchscreen input for Sharp Zaurus from Tobias
+^L
+
 New in 0.8.1: 2001-08-26;
 * Nothing much in the code except the usual minor fixes.
 * The build process is improved.
+^L
 
 New in 0.8: 2001-07-10;
 * Misc bugfixes (see ChangeLog).
