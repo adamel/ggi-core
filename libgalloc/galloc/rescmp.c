@@ -207,9 +207,12 @@ int ga_cmp_scaling(ggiGA_resource_handle *res,
 	unsigned long (rmul), (hmul);
 	enum ggi_ll_coordbase rescb, hascb;
 
-	LIB_ASSERT(ggiGAIsMotor(res)); /* change to APPASSERT */
-	LIB_ASSERT(ggiGAIsMotor(has));
+	LIB_ASSERT(ggiGAIsMotor(*res)); /* change to APPASSERT */
+	LIB_ASSERT(ggiGAIsMotor(*has));
 
+	/* res and has are expected to be type
+	 * of ggiGA_resource_props
+	 */
 	_ga_find_cb_hfactors(res, has, mode, &(rmul), &(hmul));
 
 
