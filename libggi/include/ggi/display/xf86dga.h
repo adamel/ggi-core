@@ -131,7 +131,7 @@ ggifunc_checkmode	GGI_xf86dga_checkmode;
 ggifunc_getapi		GGI_xf86dga_getapi;
 ggifunc_setflags	GGI_xf86dga_setflags;
 
-ggifunc_setpalvec	GGI_xf86dga_setpalvec;
+ggifunc_setPalette	GGI_xf86dga_setPalette;
 
 ggifunc_drawbox		GGI_xf86dga_drawbox;
 ggifunc_copybox		GGI_xf86dga_copybox;
