@@ -173,7 +173,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	}
 
 	if (dlh->use==0) {
-		fprintf(stderr,"libggi: %s (%s) -> 0x%.8x - no operations in this library\n",driver,args,err);
+		fprintf(stderr, "LibGGI: %s (%s) -> 0x%.8x - no operations in this library\n",driver,args,err);
 		GGICLOSELIB(dlh->handle);
 		free(dlh);
 		return NULL;
