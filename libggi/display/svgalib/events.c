@@ -29,6 +29,7 @@
 #include <sys/ioctl.h>
 
 #include <linux/kd.h>
+#include <linux/keyboard.h>
 
 #include "ggi-dl.h"
 #include "vgavisual.h"
@@ -36,6 +37,23 @@
 
 extern char *_GGIkeystate;
 extern ggi_visual_t _ev_vis;
+
+static int translate_sym(int sym)
+{
+	if ((KTYP(sym) == KT_LATIN) || (KTYP(sym) == KT_LETTER)) {
+		return sym & 0xff;
+	}
+	/* maybe more stuff to come ... */
+
+	sym ^= 0xf000;   /* undo some Linux braindamage */
+
+	return sym;
+}
+
+static int translate_label(int sym, int shift)
+{
+	return translate_sym(sym);
+}
 
 void _GGIkeyboardhandler(int scancode, int press)
 {
@@ -81,8 +99,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 		return;
 	}
 
-	/* When will we stop emulating brain damage!? */
-	ggievent.key.sym = 0xF000 ^ entry.kb_value;
+	ggievent.key.sym = translate_sym(entry.kb_value);
 
 
 	/* Do it one more time to get the key 'label' */
@@ -93,7 +110,8 @@ void _GGIkeyboardhandler(int scancode, int press)
 		return;
 	}
 
-	ggievent.key.label = 0xF000 ^ entry.kb_value;
+	ggievent.key.label = translate_label(entry.kb_value,
+				ggievent.key.effect);
 
 	DPRINT("display-svga: _GGIkeyboardhandler: effect %X, normal %X, "
 		"locked %X, sticky %X, code %X, sym %X, label %X\n", 

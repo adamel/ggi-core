@@ -40,6 +40,8 @@
 #include "ggi-dl.h"
 #include "../common/evqueue.inc"
 
+#define LATIN_KEY(n)  (n)
+
 static int translate_key(int key, uint16 *modifiers)
 {
 	DPRINT("terminfo: TRANSLATEKEY %04x\n", key);
@@ -47,45 +49,51 @@ static int translate_key(int key, uint16 *modifiers)
 	*modifiers = 0;
 
 	if ((0x00 <= key) && (key <= 0x7f)) {
-		return K(KT_LATIN, key);
+		return key;
 	}
 
-	if ((KEY_F0+1 <= key) && (key <= KEY_F0+63)) {
-		return K(KT_FN, key-1);
+	if ((KEY_F0+1 <= key) && (key <= KEY_F0+20)) {
+		return GGI_KEY(GGI_KT_FN, key-1);
+	}
+	
+	if ((KEY_F0+21 <= key) && (key <= KEY_F0+63)) {
+		return GGI_KEY(GGI_KT_FN, key+9);
 	}
 	
 	switch (key) {
 
-		case KEY_BREAK:		return K_BREAK;
-		case KEY_DOWN:		return K_DOWN;
-		case KEY_UP:		return K_UP;
-		case KEY_LEFT:		return K_LEFT;
-		case KEY_RIGHT:		return K_RIGHT;
-		case KEY_BACKSPACE:	return K(KT_LATIN, 8);
+		case '\015':		return GGI_KEY_ENTER;
 
-		case KEY_DC:		return K_REMOVE;
-		case KEY_IC:		return K_INSERT;
-		case KEY_EIC:		return K_INSERT;  /* ??? */
-		case KEY_SF:		return K_SCROLLFORW;
-		case KEY_SR:		return K_SCROLLBACK;
-		case KEY_NPAGE:		return K_PGDN;
-		case KEY_PPAGE:		return K_PGUP;
-		case KEY_ENTER:		return K_ENTER;
-		case KEY_SRESET:	return K_SAK;   /* ??? */
-		case KEY_RESET:		return K_BOOT;  /* ??? */
-		case KEY_A1:		return K_HOME;
-		case KEY_A3:		return K_PGUP;
-		case KEY_C1:		return K_END;
-		case KEY_C3:		return K_PGDN;
+		case KEY_BREAK:		return GGI_KEY_BREAK;
+		case KEY_DOWN:		return GGI_KEY_DOWN;
+		case KEY_UP:		return GGI_KEY_UP;
+		case KEY_LEFT:		return GGI_KEY_LEFT;
+		case KEY_RIGHT:		return GGI_KEY_RIGHT;
+		case KEY_BACKSPACE:	return LATIN_KEY(8);
 
-		case KEY_END:		return K_END;
-		case KEY_FIND:		return K_FIND;
-		case KEY_HELP:		return K_HELP;
-		case KEY_UNDO:		return K_UNDO;
-		case KEY_NEXT:		return K_NEXT;
-		case KEY_PREVIOUS:	return K_PRIOR;
-		case KEY_SELECT:	return K_SELECT;
-		case KEY_SUSPEND:	return K_PAUSE;  /* ??? */
+		case KEY_DC:		return GGI_KEY_REMOVE;
+		case KEY_IC:		return GGI_KEY_INSERT;
+		case KEY_EIC:		return GGI_KEY_INSERT;  /* ??? */
+		case KEY_SF:		return GGI_KEY_SCROLLFORW;
+		case KEY_SR:		return GGI_KEY_SCROLLBACK;
+		case KEY_NPAGE:		return GGI_KEY_PGDN;
+		case KEY_PPAGE:		return GGI_KEY_PGUP;
+		case KEY_ENTER:		return GGI_KEY_ENTER;
+		case KEY_SRESET:	return GGI_KEY_SAK;   /* ??? */
+		case KEY_RESET:		return GGI_KEY_BOOT;  /* ??? */
+		case KEY_A1:		return GGI_KEY_HOME;
+		case KEY_A3:		return GGI_KEY_PGUP;
+		case KEY_C1:		return GGI_KEY_END;
+		case KEY_C3:		return GGI_KEY_PGDN;
+
+		case KEY_END:		return GGI_KEY_END;
+		case KEY_FIND:		return GGI_KEY_FIND;
+		case KEY_HELP:		return GGI_KEY_HELP;
+		case KEY_UNDO:		return GGI_KEY_UNDO;
+		case KEY_NEXT:		return GGI_KEY_NEXT;
+		case KEY_PREVIOUS:	return GGI_KEY_PRIOR;
+		case KEY_SELECT:	return GGI_KEY_SELECT;
+		case KEY_SUSPEND:	return GGI_KEY_PAUSE;  /* ??? */
 
 		/*** NOT DONE :
 
@@ -155,7 +163,7 @@ static int translate_key(int key, uint16 *modifiers)
 		***/
 	}
 
-	return K_VOID;   /* unknown */
+	return GGI_KEY_VOID;   /* unknown */
 }
 
 static int _ggiGetAndQueueEvents(ggi_visual_t vis)
@@ -184,12 +192,6 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 
 			getmouse(&mev);
 			__NewEvent(&ev);
-			ev.pmove.effect = 
-				( ( mev.bstate | BUTTON_SHIFT ) ? mkShift : 0 );
-			ev.pmove.effect |=
-				( ( mev.bstate | BUTTON_CTRL ) ? mkCtrl : 0 );
-			ev.pmove.effect |=
-				( ( mev.bstate | BUTTON_ALT ) ? mkAlt : 0 );
 
 			switch (mev.bstate) {
 				case BUTTON1_PRESSED:
@@ -242,15 +244,18 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 				ev.any.type = evKeyPress;
 				ev.key.effect = mkAlt;
 				ev.key.sym = translate_key(key, &ev.key.effect);
+				ev.key.label = ev.key.sym;  /* !!! FIXME */
 				ev.key.normal = ev.key.effect;
 				ev.key.sticky = ev.key.locked = 0;
 				ev.key.code = key;
 				_ggiEvQueueAdd(vis, &ev);
+
 				__NewEvent(&ev);
 				ev.any.size = sizeof(ggi_key_event);
 				ev.any.type = evKeyRelease;
 				ev.key.effect = mkAlt;
 				ev.key.sym = translate_key(key, &ev.key.effect);
+				ev.key.label = ev.key.sym;  /* !!! FIXME */
 				ev.key.normal = ev.key.effect;
 				ev.key.sticky = ev.key.locked = 0;
 				ev.key.code = key;
@@ -265,15 +270,18 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			ev.any.type = evKeyPress;
 			ev.key.effect = 0;
 			ev.key.sym = translate_key(key, &ev.key.effect);
+			ev.key.label = ev.key.sym;  /* !!! FIXME */
 			ev.key.normal = ev.key.effect;
 			ev.key.sticky = ev.key.locked = 0;
 			ev.key.code = key;
 			_ggiEvQueueAdd(vis, &ev);
+
 			__NewEvent(&ev);
 			ev.any.size = sizeof(ggi_key_event);
 			ev.any.type = evKeyRelease;
 			ev.key.effect = 0;
 			ev.key.sym = translate_key(key, &ev.key.effect);
+			ev.key.label = ev.key.sym;  /* !!! FIXME */
 			ev.key.normal = ev.key.effect;
 			ev.key.sticky = ev.key.locked = 0;
 			ev.key.code = key;

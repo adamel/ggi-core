@@ -107,15 +107,15 @@ int GGIeventread(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 		if (ev->any.type == evKeyPress)
 
 		switch (ev->key.sym) {
-			case K_NORMAL_CTRL:
+			case GGI_KEY_NORMAL_CTRL:
 				th->flags |= TRUEEMU_F_CTRL;
 				break;
 				
-			case K_NORMAL_ALT:
+			case GGI_KEY_NORMAL_ALT:
 				th->flags |= TRUEEMU_F_ALT;
 				break;
 			
-			case K(KT_META, 'd' & 0x1f):
+			case GGI_KEY(GGI_KT_META, 'd' & 0x1f):
 				if ((th->flags & TRUEEMU_F_CTRL) &&
 				    (th->flags & TRUEEMU_F_ALT)) {
 
@@ -124,7 +124,7 @@ int GGIeventread(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 				}
 				continue;  /* swallow it */
 			
-			case K(KT_META, 'p' & 0x1f):
+			case GGI_KEY(GGI_KT_META, 'p' & 0x1f):
 				if ((th->flags & TRUEEMU_F_CTRL) &&
 				    (th->flags & TRUEEMU_F_ALT)) {
 
@@ -137,11 +137,11 @@ int GGIeventread(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 		if (ev->any.type == evKeyRelease)
 
 		switch (ev->key.sym) {
-			case K_NORMAL_CTRL:
+			case GGI_KEY_NORMAL_CTRL:
 				th->flags &= ~TRUEEMU_F_CTRL;
 				break;
 				
-			case K_NORMAL_ALT:
+			case GGI_KEY_NORMAL_ALT:
 				th->flags &= ~TRUEEMU_F_ALT;
 				break;
 		}

@@ -424,7 +424,8 @@ static inline int ggiKeyRead(ggi_visual_t vis)
 	 * better keyboard handling than this.
 	 */
 	while ((ggiEventRead(vis, &ev, emKeyPress|emKeyRepeat) <= 0) ||
-	       (KTYP(ev.key.sym) == KT_SHIFT) || (ev.key.sym == K_VOID)) {
+	       (GGI_KTYP(ev.key.sym) == GGI_KT_SHIFT) || 
+	       (ev.key.sym == GGI_KEY_VOID)) {
 	};
 
 	return ev.key.sym;

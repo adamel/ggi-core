@@ -33,7 +33,7 @@
 #include "ggi-dl.h"
 #include "../common/evqueue.inc"
 
-#define U(x)    (x)
+#define LATIN_KEY(x)    (x)
 
 /************************** GGI Functions ***************************/
 /* Event Handling */
@@ -102,7 +102,7 @@ if (t==NULL) {
 			lastkey, lastkey, lastkey); */
 
 					ggievent.any.type=evKeyRelease;
-					ggievent.key.sym =U(lastkey);
+					ggievent.key.sym =lastkey;
 					ggievent.key.code=lastkey;
 					lastkey = 0;
 					lastkeyticks = 0;
@@ -127,7 +127,7 @@ if (t==NULL) {
 			{
 				/* fprintf(stderr, "Press event %x %c %d\n", n,n,n);*/
 				ggievent.any.type=evKeyPress;
-				ggievent.key.sym=U(n);
+				ggievent.key.sym=n;
 				ggievent.key.code=n;
 				lastkey = n;
 				lastkeyticks = 0;
@@ -146,7 +146,7 @@ if (t==NULL) {
 						lastkey,lastkey,lastkey);*/
 
 				ggievent.any.type=evKeyRelease;
-				ggievent.key.sym =U(lastkey);
+				ggievent.key.sym =lastkey;
 				ggievent.key.code=lastkey;
 				lastkey = 0;
 				lastkeyticks = 0;
@@ -163,21 +163,28 @@ if (t==NULL) {
 
 			n &= ~AA_RELEASE;
 			ggievent.any.type=evKeyRelease;
-			ggievent.key.sym =U(n);
+			ggievent.key.sym =n;
 			ggievent.key.code=n;
 		} 
 
 		if (ggievent.any.type==evKeyPress || 
-		    ggievent.any.type==evKeyRelease)
+		    ggievent.any.type==evKeyRelease) {
 			switch(ggievent.key.code)
 			{ 
-			  case AA_UP:		ggievent.key.sym=U(K_UP);break;
-			  case AA_DOWN:		ggievent.key.sym=U(K_DOWN);break;
-			  case AA_LEFT:		ggievent.key.sym=U(K_LEFT);break;
-			  case AA_RIGHT:	ggievent.key.sym=U(K_RIGHT);break;
-			  case AA_BACKSPACE:	ggievent.key.sym=U(8);break;
-			  case AA_ESC:	   	ggievent.key.sym=U(27);break;
+			  case AA_UP:
+			  	ggievent.key.sym=GGI_KEY_UP;break;
+			  case AA_DOWN:
+			  	ggievent.key.sym=GGI_KEY_DOWN;break;
+			  case AA_LEFT:
+			  	ggievent.key.sym=GGI_KEY_LEFT;break;
+			  case AA_RIGHT:
+			  	ggievent.key.sym=GGI_KEY_RIGHT;break;
+			  case AA_BACKSPACE:
+			  	ggievent.key.sym=LATIN_KEY(8);break;
+			  case AA_ESC:
+			  	ggievent.key.sym=LATIN_KEY(27);break;
 			}
+		}
 		
 		switch(ggievent.any.type) {
 			case evKeyPress:
@@ -187,23 +194,17 @@ if (t==NULL) {
 				ggievent.key.normal=0;
 				ggievent.key.locked=0;
 				ggievent.key.sticky=0;
+				ggievent.key.label=ggievent.key.sym;
 				break;
 			case evPtrRelative:
 				ggievent.any.size=sizeof(ggi_pmove_event);
-				ggievent.pmove.effect=0;
-				ggievent.pmove.normal=0;
-				ggievent.pmove.locked=0;
-				ggievent.pmove.sticky=0;
 				break;
 			case evPtrButtonPress:
 			case evPtrButtonRelease:
 				ggievent.any.size=sizeof(ggi_pbutton_event);
-				ggievent.pbutton.effect=0;
-				ggievent.pbutton.normal=0;
-				ggievent.pbutton.locked=0;
-				ggievent.pbutton.sticky=0;
 				break;
 		}
+		EV_TIMESTAMP(&ggievent);
 
 		if (ggievent.any.type) _ggiEvQueueAdd(vis,&ggievent);
 		evmask = _ggiEvQueueSeen(vis,mask);

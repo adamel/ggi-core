@@ -61,9 +61,6 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	do 
 	{
 		
-//		ggievent.any.focus = 0;
-//		ggievent.any.device = 0;
-//		ggievent.any.time = 0;	/* FIXME! */
 		ggievent.any.type = 0;
 		
 		if (!lin_kbhit && t &&
@@ -73,10 +70,13 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 		while (!lin_kbhit());
 		c = lin_getch();
 		DPRINT("got event %d", c);
+
 		ggievent.any.type = evKeyPress;
 		ggievent.any.size = sizeof(ggi_key_event);
 		ggievent.key.sym = c;
+		ggievent.key.label = c;
 		ggievent.key.code = c;
+		EV_TIMESTAMP(&ggievent);
 
 		if (ggievent.any.type)
 		{

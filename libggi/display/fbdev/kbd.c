@@ -29,9 +29,13 @@
 
 #include <linux/kd.h>
 #include <linux/vt.h>
+#include <linux/keyboard.h>
 
 #include "debug.h"
 #include "ggi-dl.h"
+
+#include <ggi/ggi.h>
+#include <ggi/keyboard.h>
 
 
 extern int GGIevqueueadd(ggi_visual *vis, ggi_event *ev);  /* !!! */
@@ -48,14 +52,21 @@ static int translate_shift(int shift)
 	return shift;
 }
 
-static int translate_sym(int sym, int shift)
+static int translate_sym(int sym)
 {
-	return sym ^ 0xF000;   /* undo some Linux braindamage */
+	if ((KTYP(sym) == KT_LATIN) || (KTYP(sym) == KT_LETTER)) {
+		return sym & 0xff;
+	}
+	/* maybe more stuff to come ... */
+
+	sym ^= 0xf000;   /* undo some Linux braindamage */
+
+	return sym;
 }
 
 static int translate_label(int sym, int shift)
 {
-	return sym ^ 0xF000;   /* undo some Linux braindamage */
+	return translate_sym(sym);
 }
 
 
@@ -179,14 +190,14 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	}
 
 	switch (entry.kb_value) {
-		case K_NOSUCHMAP: case K_VOID:
+		case K_NOSUCHMAP: case K_HOLE:
 			return;
 	}
 
-	kbd_event.key.sym = translate_sym(entry.kb_value, shift);
+	kbd_event.key.sym = translate_sym(entry.kb_value);
 
 
-	/* Now look up the keysym without modifiers which will give us
+	/* Now look up the keysym without modifiers, which will give us
 	 * the key label (more or less).
 	 */
 
