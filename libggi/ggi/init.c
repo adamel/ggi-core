@@ -160,12 +160,14 @@ int ggiInit(void)
 	if ((_ggiVisuals.mutex = ggLockCreate()) == NULL) {
 		fprintf(stderr, "LibGGI: unable to initialize core mutex.\n");
 		giiExit();
+		_ggiLibIsUp--;
 		return GGI_EUNKNOWN;
 	}
 	if ((_ggi_global_lock = ggLockCreate()) == NULL) {
 		fprintf(stderr,"LibGGI: unable to initialize global mutex.\n");
 		ggLockDestroy(_ggiVisuals.mutex);
 		giiExit();
+		_ggiLibIsUp--;
 		return GGI_EUNKNOWN;
 	}
 	_ggiVisuals.visuals = 0;
