@@ -28,6 +28,8 @@
 #define GII_DLINIT_SYM         "GIIdlinit"
 
 #include "config.h"
+
+#include <ggi/internal/gg.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -36,92 +38,35 @@
 #include <string.h>
 
 
-static void _findBundleAndSymbolFor(const char *name, const char *version,
-				    char ** location, char ** symbol) {
-	
-	int l;
-	const char *loc;
-	int start, stop;
-	
-	if ((loc = ggMatchConfig(_giiconfhandle, name, version)) == NULL) {
-		/* Not found */
-		*location = NULL;
-		*symbol   = NULL;
-		return;
-	}
-	
-	start = 0;
-	if (strncmp("/!builtin:", loc, 10) == 0) {
-		start = 10;
-	}
-	
-	stop = strlen(loc);
-	for(;loc[start]; start++) {
-		if (loc[start] == ':') {
-			/* read symbol name from next */
-			l = strlen(&loc[start+1]) + strlen("GIIdlinit_");
-			
-			*symbol   = malloc(l);
-			*location = malloc(start);
-			
-			strncpy(*symbol, "GIIdlinit_", l);
-			strncat(*symbol, &loc[start+1], l);
-			strncpy(*location, loc, start);
-			return;
-		}
-	}
-	
-	*location = strdup(loc);
-	*symbol   = strdup("GIIdlinit");
-}
-
-/* Open the dynamic libary requested */
+/* Open the dynamic libary requested
+ */
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
-	gii_dlhandle hand, *hp;
+	gii_dlhandle hand,*hp;
 	
-	char * location;
-	char * hooksym;
+	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
+		    version ? version : "(NULL)");
+	
+	hand.handle = ggMLoadModule(_giiconfhandle, name, version, 0);
 
-	hp = NULL;
-	hand.handle = NULL;
-	
-	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
-		       version ? version : "(NULL)");
-	
-	_findBundleAndSymbolFor(name, version, &location, &hooksym);
-	
-	GIIDPRINT_LIBS("location=\"%s\" symbol=\"%s\"\n", location, hooksym);
-	
-	if(location == NULL || hooksym == NULL)
-		goto bailout;
-	
-	hand.handle = ggLoadBundle(location);
-	
-	GIIDPRINT_LIBS("hand.handle=%p\n",hand.handle);
+	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
-		goto bailout;
+		return NULL;
+
+	hand.init = ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
 	
-	hand.init = ggSearchBundle(hand.handle, hooksym);
-	
-	GIIDPRINT_LIBS("hand.init=%p\n",hand.init);
-	
+	DPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||
 	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
-		goto bailout;
+		ggFreeModule(hand.handle);
+		return NULL;
 	}
-	
 	memcpy(hp, &hand, sizeof(gii_dlhandle));
-	goto end;
-bailout:
-	if (hand.handle) ggFreeBundle(hand.handle);
-end:
-	if(location) free(location);
-	if(hooksym) free(hooksym);
+
 	return hp;
 }
 
 int _giiCloseDL(gii_dlhandle *hand) {
-	ggFreeBundle(hand->handle);
+	ggFreeModule(hand->handle);
 	return 0;
 }

@@ -182,7 +182,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	send_devinfo(inp);
 
-	GIIDPRINT_LIBS("mouse fully up\n");
+	DPRINT_LIBS("mouse fully up\n");
 
 	return 0;
 }

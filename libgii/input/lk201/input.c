@@ -219,8 +219,8 @@ do_lk201_open(gii_input *inp, char *filename)
 	
 	if (priv->fd < 0) 
 	{
-		GIIDPRINT_MISC("lk201: Failed to open '%s'.\n",
-			filename);
+		DPRINT_MISC("lk201: Failed to open '%s'.\n",
+			    filename);
 		return GGI_ENODEVICE;
 	}
 	
@@ -230,8 +230,8 @@ do_lk201_open(gii_input *inp, char *filename)
 	}
 	FD_SET(priv->fd, &inp->fdset);
 	
-	GIIDPRINT_MISC("lk201: Opened serial port '%s' %s (fd=%d).\n",
-		filename, priv->readonly ? "ReadOnly" : "Read/Write", priv->fd);
+	DPRINT_MISC("lk201: Opened serial port '%s' %s (fd=%d).\n",
+		    filename, priv->readonly ? "ReadOnly" : "Read/Write", priv->fd);
 	
 	/* Set up the termios state and baud rate */
 	tcflush(priv->fd, TCIOFLUSH);
@@ -279,7 +279,7 @@ static int GII_lk201_close(gii_input *inp)
 {
 	l_lk201_priv *priv = (l_lk201_priv*)inp->priv;
 	
-	GIIDPRINT_MISC("lk201 cleanup\n");
+	DPRINT_MISC("lk201 cleanup\n");
 	
 	if (priv->have_old_termios) {
 		if (tcsetattr(priv->fd, TCSANOW, &priv->old_termios) < 0) {
@@ -290,7 +290,7 @@ static int GII_lk201_close(gii_input *inp)
 	close(priv->fd);
 	free(priv);
 	
-	GIIDPRINT_MISC("lk201: exit OK.\n");
+	DPRINT_MISC("lk201: exit OK.\n");
 	
 	return 0;
 }
@@ -300,7 +300,7 @@ static void lk201_sendbyte(gii_input *inp, unsigned char byte)
 	l_lk201_priv *priv=PRIVP(inp);
 	int fdflags=fcntl(priv->fd, F_GETFL);
 	
-	GIIDPRINT_MISC("lk201_sendbyte: Sending 0x%02x on fd=%d\n", byte, PRIVP(inp)->fd);
+	DPRINT_MISC("lk201_sendbyte: Sending 0x%02x on fd=%d\n", byte, PRIVP(inp)->fd);
 	
 	fcntl(priv->fd, F_SETFL, fdflags & ~O_NONBLOCK);
 	write(priv->fd, (char*)&byte, sizeof(byte));
@@ -309,7 +309,7 @@ static void lk201_sendbyte(gii_input *inp, unsigned char byte)
 
 static void lk201_modechange(gii_input *inp, int mode)
 {
-	GIIDPRINT_MISC("Mode change requested, mode=%d, div=%d, fd=%d\n", mode, PRIVP(inp)->nextdiv, PRIVP(inp)->fd);
+	DPRINT_MISC("Mode change requested, mode=%d, div=%d, fd=%d\n", mode, PRIVP(inp)->nextdiv, PRIVP(inp)->fd);
 	
 	lk201_sendbyte(inp, LK_CMD_MODE(mode, PRIVP(inp)->nextdiv--));
 }
@@ -450,7 +450,7 @@ GII_create_key_event(gii_input *inp, uint8 evtype, uint32 button)
 		}
 	}
 	
-	GIIDPRINT_EVENTS("KEY-%s(0x%02x) button=0x%02x modifiers=0x%02x "
+	DPRINT_EVENTS("KEY-%s(0x%02x) button=0x%02x modifiers=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
 		(ev.key.type == evKeyRelease) ? "UP" : 
 		((ev.key.type == evKeyPress) ? "DN" : "RP"), ev.key.type,
@@ -477,7 +477,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 	gii_event_mask mask=0;
 	int loop;
 	
-	GIIDPRINT_MISC("GII_keyboard_handle_data: Byte 0x%2x (%3d) received, state=%d\n", key, key, priv->rd_state);
+	DPRINT_MISC("GII_keyboard_handle_data: Byte 0x%2x (%3d) received, state=%d\n", key, key, priv->rd_state);
 	
 	switch (priv->rd_state)	{
 	case RDST_IDLE:
@@ -499,12 +499,12 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 
 				priv->nextdiv--;
 
-				GIIDPRINT_MISC("GII_keyboard_handle_data: Keyboard reset successfully\n");
+				DPRINT_MISC("GII_keyboard_handle_data: Keyboard reset successfully\n");
 				/* ring the bell */
 				/* lk201_sendbyte(inp, LK_RING_BELL); */
 			} else {
 				/* all of the keyboard modes have been set */
-				GIIDPRINT_MISC("GII_keyboard_handle_data: lk401 keyboard detected\n");
+				DPRINT_MISC("GII_keyboard_handle_data: lk401 keyboard detected\n");
 			}
 			break;
 					
@@ -516,7 +516,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 		case LK_ALLUP:
 			for (loop=0; loop<=MAX_KEYS; loop++) {
 				if (priv->keydown[loop]) {
-					GIIDPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x released\n", loop);
+					DPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x released\n", loop);
 
 					priv->keydown[loop]=0;
 
@@ -526,21 +526,21 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 			break;
 			
 		case LK_INPUT_ERROR:
-			GIIDPRINT_MISC("GII_keyboard_handle_data: Keyboard has indicated an input error. (lk201 keyboard detected?)\n");
+			DPRINT_MISC("GII_keyboard_handle_data: Keyboard has indicated an input error. (lk201 keyboard detected?)\n");
 			
 			break;
 			
 		default:
 			if (keylabel[key]) {
 				if (priv->keydown[key]) {
-					GIIDPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x released\n", key);
+					DPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x released\n", key);
 							
 					priv->keydown[key]=0;
 					
 					mask|=GII_create_key_event(inp, evKeyRelease, key);
 							
 				} else {
-					GIIDPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x pressed\n", key);
+					DPRINT_MISC("GII_keyboard_handle_data: Key 0x%02x pressed\n", key);
 
 					priv->keydown[key]=1;
 					mask|=GII_create_key_event(inp, evKeyPress, key);
@@ -549,7 +549,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 						
 						
 			} else {
-				GIIDPRINT_MISC("GII_keyboard_handle_data: Unknown value %d (0x%x) received from keyboard\n", key, key);
+				DPRINT_MISC("GII_keyboard_handle_data: Unknown value %d (0x%x) received from keyboard\n", key, key);
 			}
 			break;
 		}
@@ -575,7 +575,7 @@ GII_keyboard_handle_data(gii_input *inp, unsigned char key)
 		break;
 
 		default:
-			GIIDPRINT_MISC("GII_keyboard_handle_data: Unknown state\n");
+			DPRINT_MISC("GII_keyboard_handle_data: Unknown state\n");
 
 			priv->rd_state=RDST_IDLE;
 			break;
@@ -591,7 +591,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 	gii_event_mask result = 0;
 	int readlen, i;
 	
-	GIIDPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", inp, arg);
 	
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
@@ -607,7 +607,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 	} else {
 		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
 			/* Nothing to read on our fd */
-			GIIDPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
+			DPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
 			return 0;
 		}
 	}
@@ -632,7 +632,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 		if (errno != EINTR) {
 			priv->eof = 1;
 		}
-		GIIDPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
+		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
 			priv->fd);
 	} else if (readlen < 0) {
 		/* Error, we try again next time */
@@ -649,7 +649,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	char *devname=getenv("GII_LK201_OPTIONS");
 	int i;
 	
-	GIIDPRINT_MISC("lk201 starting.(args=\"%s\",argptr=%p)\n",
+	DPRINT_MISC("lk201 starting.(args=\"%s\",argptr=%p)\n",
 		args, argptr);
 	
 	/* Initialize */
@@ -659,7 +659,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	/* parse the device options here */
 	
-	GIIDPRINT_MISC("lk201: dev=`%s'\n",devname);
+	DPRINT_MISC("lk201: dev=`%s'\n",devname);
 	
 	if (!devname || *devname == '\0') {
 		return GGI_EARGINVAL;
@@ -698,7 +698,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	send_devinfo(inp);
 	
-	GIIDPRINT_MISC("lk201 fully up\n");
+	DPRINT_MISC("lk201 fully up\n");
 	
 	return 0;
 }

@@ -1,4 +1,4 @@
-.TH "ggCurTime" 3 "2004-10-29 13:21:32 CEST" "libgg-current" GGI
+.TH "ggCurTime" 3 "2005-01-16" "libgg-current" GGI
 .SH NAME
 \fBggCurTime\fR, \fBggUSleep\fR, \fBggUSlumber\fR : Portable Time Routines
 .SH SYNOPSIS
@@ -17,7 +17,7 @@ void ggUSlumber(sint32 usecs);
 \fBggCurTime\fR fills the timeval structure pointed to by \fItv\fR with 
 the current time to the best precision available on the executing platform.
 
-\fBggUSleep\fR sleeps for at least \fIusec\fR microseconds, to the best 
+\fBggUSleep\fR sleeps for at least \fIusecs\fR microseconds, to the best 
 precision available on the executing platform, but may be woken up by
 a signal or other unspecified condition.  It is not guaranteed that
 ggUSleep will wake up prematurely for any specific reason.  It is mainly
@@ -38,8 +38,37 @@ to use in a thread that may be cancelled during their execution.
 They are also not guaranteed to be safe to use in special contexts such 
 as LibGG task handlers, signal handlers and asyncronous procedure calls.
 .SH RETURN VALUE
-\fBggCurTime\fR returns \fB0\fR on success, or a non-zero value if there
-was an error.
+\fBggCurTime\fR returns \fB0\fR on success, or an \fBgg-error(3)\fR code
+on failure.
 
 \fBggUSleep\fR returns \fB0\fR when the alloted time interval has elapsed,
 or a non-zero value if the sleep was interrupted.
+.SH EXAMPLE
+A demonstration on how to measure a framerate.
+
+.nb
+.nf
+struct timeval start, stop, diff;
+long time_of_frame = 1;
+int framerate;
+
+...
+
+ggCurTime(&start);
+
+/* do something here, i.e. render and display a frame */
+
+ggCurTime(&stop);
+diff.tv_sec = stop_tv.tv_sec - start_tv.tv_sec;
+diff.tv_usec = stop_tv.tv_usec - start_tv.tv_usec;
+
+if (diff.tv_usec < 0) {
+        diff.tv_usec += 1000000;
+        diff.tv_sec--;
+}
+time_of_frame = diff.tv_sec * 1000 + diff.tv_usec / 1000;
+if (time_of_frame == 0)
+        time_of_frame = 1;      /* CPU too fast? */
+printf("framerate: %i\en", 1000 / time_of_framerate);
+.fi
+

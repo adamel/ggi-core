@@ -29,6 +29,7 @@
 
 #include "plat.h"
 #include <ggi/internal/gg.h>
+#include <ggi/internal/gg_replace.h>
 #include <process.h>
 
 #include <stdlib.h>

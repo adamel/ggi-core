@@ -28,120 +28,35 @@
 #ifndef _GGI_INTERNAL_GII_DEBUG_H
 #define _GGI_INTERNAL_GII_DEBUG_H
 
-#include <stdio.h>
-#include <stdarg.h>
-#include <ggi/system.h>
-#include <ggi/gg.h>
 #include <ggi/gii-defs.h>
+#include <ggi/internal/debug_macros.h>
 
+#define DEBUG_ISSYNC   (_giiDebug&DEBUG_SYNC)
 
-__BEGIN_DECLS
-
-/* Exported variables */
-GIIAPIVAR uint32 _giiDebug;
-
-__END_DECLS
-
-/* Debugging types
- * bit 0 is reserved! */
-
-#define GIIDEBUG_CORE		(1<<1)	/*   2 */
-#define GIIDEBUG_MISC		(1<<5)	/*  32 */
-#define GIIDEBUG_LIBS		(1<<6)	/*  64 */
-#define GIIDEBUG_EVENTS		(1<<7)	/* 128 */
-
-#define GIIDEBUG_ALL	 0x7fffffff
-#define GIIDEBUG_SYNC	 0x80000000
-
-#define GIIDEBUG_ISSYNC  (_giiDebug&GIIDEBUG_SYNC)
-
-#ifdef __GNUC__
-
-#ifdef DEBUG
-#define GIIDPRINT(args...)        if (_giiDebug&GIIDEBUG_ALL)    ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_CORE(args...)   if (_giiDebug&GIIDEBUG_CORE)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_MISC(args...)   if (_giiDebug&GIIDEBUG_MISC)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_LIBS(args...)   if (_giiDebug&GIIDEBUG_LIBS)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_EVENTS(args...) if (_giiDebug&GIIDEBUG_EVENTS) ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#else /* DEBUG */
-#define GIIDPRINT(args...)        do{}while(0)
-#define GIIDPRINT_CORE(args...)   do{}while(0)
-#define GIIDPRINT_MISC(args...)   do{}while(0)
-#define GIIDPRINT_LIBS(args...)   do{}while(0)
-#define GIIDPRINT_EVENTS(args...) do{}while(0)
-#endif /* DEBUG */
-
-#else /* __GNUC__ */
+#define DEBUG_CORE     (1<<1)	/*   2 */
+#define DEBUG_MISC     (1<<5)	/*  32 */
+#define DEBUG_LIBS     (1<<6)	/*  64 */
+#define DEBUG_EVENTS   (1<<7)	/* 128 */
 
 __BEGIN_DECLS
 
-#ifdef DEBUG
-#define GIIDPRINTIF(mask) do {                   \
-    if (_giiDebug & mask) {                      \
-	    va_list args;                        \
-	    fprintf(stderr, "LibGII: ");         \
-	    va_start(args, form);                \
-	    vfprintf(stderr, form, args);        \
-	    va_end(args);                        \
-	    if (GIIDEBUG_ISSYNC) fflush(stderr); \
-    }                                            \
-} while(0)
-#else /* DEBUG */
-#define GIIDPRINTIF(mask)  do{}while(0)
-#endif  /* DEBUG */
+GIIAPIVAR uint32   _giiDebug;
 
-static inline void GIIDPRINT(const char *form,...)        { GIIDPRINTIF(GIIDEBUG_ALL);    }
-static inline void GIIDPRINT_CORE(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_CORE);   }
-static inline void GIIDPRINT_MISC(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_MISC);   }
-static inline void GIIDPRINT_LIBS(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_LOCK);   }
-static inline void GIIDPRINT_EVENTS(const char *form,...) { GIIDPRINTIF(GIIDEBUG_EVENTS); }
+static inline void DPRINT(const char *form,...)        { DPRINTIF(_giiDebug,DEBUG_ALL);    }
+static inline void DPRINT_CORE(const char *form,...)   { DPRINTIF(_giiDebug,DEBUG_CORE);   }
+static inline void DPRINT_MISC(const char *form,...)   { DPRINTIF(_giiDebug,DEBUG_MISC);   }
+static inline void DPRINT_LIBS(const char *form,...)   { DPRINTIF(_giiDebug,DEBUG_LIBS);   }
+static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_giiDebug,DEBUG_EVENTS); }
 
+/* XXX Handle this nicely */
+#ifdef _MSC_VER
+#define DPRINT2_CORE()   do{}while(0) 
+#define DPRINT2_EVENTS() do{}while(0) 
+#else
+#define DPRINT2_CORE(...)   do{}while(0) 
+#define DPRINT2_EVENTS(...) do{}while(0) 
+#endif
 
 __END_DECLS
-
-#endif /* __GNUC__ */
-
-
-#ifdef DEBUG
-#define LIBGII_ASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LIBGII:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
-	exit(1); \
-} }
-#define LIBGII_APPASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LIBGII:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
-	exit(1); \
-} }
-#else 
-#define LIBGII_ASSERT(x,str)	do{}while(0)
-#define LIBGII_APPASSERT(x,str)	do{}while(0)
-#endif /* DEBUG */
-
-#ifdef DEBUG
-# define GIID0(x)	x
-#else
-# define GIID0(x)	/* empty */
-#endif
-
-#ifdef GIIDLEV
-# if GIIDLEV == 1
-#  define GIID1(x)	x
-#  define GIID2(x)	/* empty */
-#  define GIID3(x)	/* empty */
-# elif GIIDLEV == 2
-#  define GIID1(x)	x
-#  define GIID2(x)	x
-#  define GIID3(x)	/* empty */
-# elif GIIDLEV > 2
-#  define GIID1(x)	x
-#  define GIID2(x)	x
-#  define GIID3(x)	x
-# endif
-#else
-# define GIID1(x)	/* empty */
-# define GIID2(x)	/* empty */
-# define GIID3(x)	/* empty */
-#endif
 
 #endif /* _GGI_INTERNAL_GII_DEBUG_H */

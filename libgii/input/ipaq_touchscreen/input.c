@@ -65,7 +65,7 @@ static void GII_touchscreen_send_devinfo(gii_input *inp) {
 
     int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
-    GIIDPRINT_MISC("ipaq_touchscreen sending devinfo\n");
+    DPRINT_MISC("ipaq_touchscreen sending devinfo\n");
     
     _giiEventBlank(&ev, size);
     
@@ -88,7 +88,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
     TS_EVENT new_event;
     gii_event ev;
 
-    GIIDPRINT_MISC("ipaq_touchscreen handling data...\n");
+    DPRINT_MISC("ipaq_touchscreen handling data...\n");
 
     read_len = read(tshook->fd, &new_event, sizeof(TS_EVENT));
     if (read_len != sizeof(TS_EVENT)) {
@@ -108,8 +108,8 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
 	ev.pmove.z      = 0;
 	ev.pmove.wheel  = 0;
 
-	GIIDPRINT_EVENTS("ipaq_touchscreen: Generated pmove event (%d,%d)!\n",
-			 ev.pmove.x, ev.pmove.y);
+	DPRINT_EVENTS("ipaq_touchscreen: Generated pmove event (%d,%d)!\n",
+		      ev.pmove.x, ev.pmove.y);
 	_giiEvQueueAdd(inp, &ev);
 
 	tshook->sent |= emPtrAbsolute;
@@ -124,7 +124,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
 	    tshook->sent |= emPtrButtonPress;
 	    tshook->is_pressed = 1;
 
-	    GIIDPRINT_EVENTS("ipaq_touchscreen: Generated pbutton pressed event!\n");
+	    DPRINT_EVENTS("ipaq_touchscreen: Generated pbutton pressed event!\n");
 	} else if (inp->curreventmask & emPtrButtonRelease && 
 		   !new_event.pressure) {
 	    /* pen leaves surface */
@@ -132,7 +132,7 @@ static inline void GII_touchscreen_handle_data(gii_input *inp) {
 	    tshook->sent |= emPtrButtonRelease;
 	    tshook->is_pressed = 0;
 
-	    GIIDPRINT_EVENTS("ipaq_touchscreen: Generated pbutton release event!\n");
+	    DPRINT_EVENTS("ipaq_touchscreen: Generated pbutton release event!\n");
 	}
 	ev.pbutton.size = sizeof(gii_pbutton_event);
 	ev.pmove.origin = inp->origin;
@@ -150,12 +150,12 @@ static gii_event_mask GII_touchscreen_poll(gii_input *inp, void *arg) {
     fd_set fds = inp->fdset;
     struct timeval tv = {0, 0};
 
-    GIIDPRINT_EVENTS("ipaq_touchscreen: poll(%p, %p) called\n", inp, arg);
+    DPRINT_EVENTS("ipaq_touchscreen: poll(%p, %p) called\n", inp, arg);
 
     if (arg != NULL) {
 	if (!FD_ISSET(tshook->fd, ((fd_set*)arg))) {
 	    /* Nothing to read on our fd */
-	    GIIDPRINT_EVENTS("GII_touchscreen_poll: dummypoll\n");
+	    DPRINT_EVENTS("GII_touchscreen_poll: dummypoll\n");
 	    return 0;
 	}
 	doselect = 0;
@@ -174,15 +174,15 @@ static gii_event_mask GII_touchscreen_poll(gii_input *inp, void *arg) {
 }
 
 static int GII_touchscreen_send_event(gii_input *inp, gii_event *ev) {
-    GIIDPRINT_MISC("ipaq_touchscreen send event\n");
+    DPRINT_MISC("ipaq_touchscreen send event\n");
 
     if ((ev->any.target != inp->origin) &&
 	(ev->any.target != GII_EV_TARGET_ALL))
 	/* not for us */
-	return -1;
+	return GGI_EEVNOTARGET;
     
     if (ev->any.type != evCommand)
-	return -1;
+	return GGI_EEVUNKNOWN;
 
     if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
 	GII_touchscreen_send_devinfo(inp);
@@ -205,9 +205,9 @@ static int GII_touchscreen_send_event(gii_input *inp, gii_event *ev) {
     }
     */
     
-    GIIDPRINT_MISC("ipaq_touchscreen: event sent.\n");
+    DPRINT_MISC("ipaq_touchscreen: event sent.\n");
 
-    return -1; /* unknown command */
+    return GGI_EEVUNKNOWN; /* unknown command */
 }
 
 /* ---------------------------------------------------------------------- */
@@ -216,7 +216,7 @@ static int do_touchscreen_open(gii_input * inp, char *filename) {
     touchscreen_priv * tshook = TOUCHSCREEN_PRIV(inp);
     tshook->readonly = 0;
     
-    GIIDPRINT_MISC("ipaq_touchscreen opening...\n");
+    DPRINT_MISC("ipaq_touchscreen opening...\n");
 
     tshook->fd = open(filename, O_RDWR | O_NOCTTY | O_NONBLOCK);
     
@@ -226,12 +226,12 @@ static int do_touchscreen_open(gii_input * inp, char *filename) {
     }
     
     if (tshook->fd < 0) {
-	GIIDPRINT_MISC("ipaq_touchscreen: Failed to open '%s'.\n",
+	DPRINT_MISC("ipaq_touchscreen: Failed to open '%s'.\n",
 		       filename);
 	return GGI_ENODEVICE;
     }
 
-    GIIDPRINT_MISC("ipaq_touchscreen: Opened touchscreen file '%s'(%d) %s.\n",
+    DPRINT_MISC("ipaq_touchscreen: Opened touchscreen file '%s'(%d) %s.\n",
 		   filename, tshook->fd,
 		   tshook->readonly ? "ReadOnly" : "Read/Write");
 
@@ -241,12 +241,12 @@ static int do_touchscreen_open(gii_input * inp, char *filename) {
 static int GII_touchscreen_close(gii_input *inp) {
     touchscreen_priv *tshook = TOUCHSCREEN_PRIV(inp);
     
-    GIIDPRINT_MISC("ipaq_touchscreen cleanup\n");
+    DPRINT_MISC("ipaq_touchscreen cleanup\n");
     
     close(tshook->fd);
     free(tshook);
 
-    GIIDPRINT_MISC("ipaq_touchscreen: exit OK.\n");
+    DPRINT_MISC("ipaq_touchscreen: exit OK.\n");
 
     return 0;
 }
@@ -260,7 +260,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
     touchscreen_priv * tshook;
     int                ret;
 
-    GIIDPRINT_MISC("ipaq_touchscreen starting. (args=%s,argptr=%p)\n",
+    DPRINT_MISC("ipaq_touchscreen starting. (args=%s,argptr=%p)\n",
 		   args, argptr);
     
     /* allocate touchscreens private structure */
@@ -290,9 +290,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
     
     inp->maxfd = tshook->fd + 1;
     FD_SET(tshook->fd, &inp->fdset);
-    GIIDPRINT_MISC("ipaq_touchscreen: maxfd: %d\n", inp->maxfd);
+    DPRINT_MISC("ipaq_touchscreen: maxfd: %d\n", inp->maxfd);
 
-    GIIDPRINT_MISC("ipaq_touchscreen fully up\n");
+    DPRINT_MISC("ipaq_touchscreen fully up\n");
 
     return 0;
 }

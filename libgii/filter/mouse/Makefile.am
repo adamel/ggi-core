@@ -1,4 +1,5 @@
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.filter.mouse"'
+INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 mouse_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la -lm
 
 filterlib_LTLIBRARIES = mouse.la
@@ -13,3 +14,6 @@ giiconfdata_DATA = mouse
 filterlibdir = ${libdir}/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS mouse
+
+MAINTAINERCLEANFILES = Makefile.in
+

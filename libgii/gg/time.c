@@ -183,7 +183,7 @@ int ggCurTime(struct timeval *tv) {
 	GetSystemTimeAsFileTime(&ftim);
 
 	(tv)->tv_sec =  (((LARGE_INTEGER *)(void *)(&ftim))->QuadPart
-				- INT64_C(116444736000000000)) / 10000000;
+				- GG_UINT64_C(116444736000000000)) / 10000000;
 	(tv)->tv_usec = (((LARGE_INTEGER *)(void *)(&ftim))->QuadPart
 				% 10000000) / 10;
 

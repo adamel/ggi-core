@@ -60,14 +60,13 @@ gg_swartype ggGetSwarType(void)
  * - sysctl(2) doesn't exist on System V (Solaris / AIX)
  */
 #if defined(HAVE_SYS_SYSCTL_H) && defined(CTL_HW)
-		int selectors[2];
+		int selectors[2] = { CTL_HW, };
 		int error = 0;
 		size_t length = 0;
 
-		selectors[0] = CTL_HW;
 #if defined(HW_VECTORUNIT)
-		selectors[1] = HW_VECTORUNIT;
 		int hasVectorUnit = 0;
+		selectors[1] = HW_VECTORUNIT;
 
 		length = sizeof(hasVectorUnit);
 		error = sysctl(selectors, 2, &hasVectorUnit,

@@ -33,6 +33,7 @@
 
 #include <ggi/system.h>
 #include <ggi/events.h>
+#include <ggi/errors.h>
 
 typedef struct gii_input  *gii_input_t;
 
@@ -122,7 +123,7 @@ typedef struct gii_input {
 	void 			*priv;
 
 	gii_inputchain_cache	*cache;
-	GG_SLIST_HEAD(, gii_deviceinfo) devinfo;
+	GG_SLIST_HEAD(devinfo, gii_deviceinfo) devinfo;
 } gii_input;
 
 #define GII_FLAGS_HASPOLLED	0x00000001
@@ -179,7 +180,7 @@ gii_inputchain_cache *_giiCacheAlloc(void);
 void _giiCacheFree(gii_inputchain_cache *cache);
 GIIAPIFUNC void _giiUpdateCache(gii_input *inp);
 
-int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
+GIIAPIFUNC int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
 int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
 
 void _giiAsyncNotify(gii_input *inp);

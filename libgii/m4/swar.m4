@@ -9,18 +9,18 @@ AC_DEFUN([AC_CC_CAN_INT64],
 	      u64 *= 17; printf("%llx", u64);
               u64 += 300; printf("%llx", u64);
               u64 -= 300; printf("%llx", u64);
-              u64 /= 17; printf("%%llx", u64);
+              u64 /= 17; printf("%llx", u64);
 	      u64 ^= 0xfefefefefefefefe; printf("%llx", u64);
-	      u64 %= 3; printf("%%llx", u64);
+	      u64 %= 3; printf("%llx", u64);
               s64 = -0x123456789abcdef0; 
               s64 <<= 1; printf("%llx", s64);
 	      s64 *= 17; printf("%llx", s64);
               s64 += 300; printf("%llx", s64);
               s64 -= 300; printf("%llx", s64);
-              s64 /= 17; printf("%%llx", s64);
+              s64 /= 17; printf("%llx", s64);
 	      s64 ^= 0xfefefefefefefefe; printf("%llx", s64);
-	      s64 %= 3; printf("%%llx", s64);
-	      s64 *= u64; printf("%%llx", s64);
+	      s64 %= 3; printf("%llx", s64);
+	      s64 *= u64; printf("%llx", s64);
               return u64;],
           [ AC_MSG_RESULT(yes)
             ac_cc_can_int64="yes" ], 
@@ -31,7 +31,11 @@ AC_DEFUN([AC_CC_CAN_INT64],
 AC_DEFUN([AC_CC_CAN_CPUID],
 [AC_CACHE_CHECK([whether $CC can assemble cpuid instruction], ac_cc_can_cpuid,
         [ AC_TRY_LINK(,[unsigned long a,b,c,d,in; 
+	#ifdef _MSC_VER
+	__asm cpuid
+	#else
 	asm("cpuid": "=a" (a), "=b" (b), "=c" (c), "=d" (d) : "a" (in));
+	#endif
 	return d;],
 	ac_cc_can_cpuid="yes", ac_cc_can_cpuid="no")])
 	if test "x$ac_cc_can_cpuid" = "xyes"; then

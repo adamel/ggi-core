@@ -78,15 +78,15 @@ int ggInit(void)
 	
 	str = getenv("GG_DEBUGSYNC");
 	if (str != NULL) {
-		_ggDebug |= GGDEBUG_SYNC;
+		_ggDebug |= DEBUG_SYNC;
 	}
 	
 	str = getenv("GG_DEBUG");
 	if (str != NULL) {
-		_ggDebug |= atoi(str) & GGDEBUG_ALL;
-		GGDPRINT_CORE("%s Debugging=%d\n",
-			      GGDEBUG_ISSYNC ? "sync" : "async",
-			      _ggDebug);
+		_ggDebug |= atoi(str) & DEBUG_ALL;
+		DPRINT_CORE("%s Debugging=%d\n",
+			    DEBUG_ISSYNC ? "sync" : "async",
+			    _ggDebug);
 	}
 	
 	/* We don't need to lock here because it is illegal to use
@@ -115,7 +115,7 @@ int ggInit(void)
 	/* parse flags that are easiest done here due to code layout. */
 	if (_gg_optlist[_GG_OPT_BANSWAR].result[0] != 'n') {
 		errno = 0;
-#ifdef GG_HAVE_INT64
+#if defined(GG_HAVE_INT64) && defined(HAVE_STRTOULL) && !defined(__STRICT_ANSI__)
 		swars_enabled = ~strtoull(_gg_optlist[_GG_OPT_BANSWAR].result,
 					  NULL, 16);
 #else
@@ -181,6 +181,7 @@ int ggInit(void)
 	ggLock(_gg_global_mutex);
 	_gg_init_cleanups();
 	_ggTaskInit();
+	_ggBundleInit();
 	_ggLibIsUp++;
 	ggUnlock(_gg_global_mutex);
 

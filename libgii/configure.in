@@ -6,12 +6,13 @@ AC_PREREQ(2.59)
 dnl Should perhaps add the ggi-develop ML as the 3rd argument
 dnl to AC_INIT but it's a bit unfriendly to require a subscription
 dnl to report bugs...
-AC_INIT([libgii],[1.0.0])
+AC_INIT([libgii],[1.0.0],[http://www.ggi-project.org/contact.html])
 AC_CONFIG_SRCDIR(input/stdin/input.c)
+AC_CONFIG_MACRO_DIR(m4)
+
 AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
 
 AM_MAINTAINER_MODE
-AM_ENABLE_STATIC
 
 
 dnl ========================================================================
@@ -24,6 +25,9 @@ ggi_subdir="ggi"
 
 use_debug="yes"
 use_memdebug="no"
+
+dnl Bleech, select(2) in winsock does not support non-network fds.
+non_network_fd="yes"
 
 GGDLLIBS=""
 SELECTLIBS=""
@@ -160,6 +164,10 @@ build_kii_input=$enableval)
 AC_ARG_ENABLE(cocoa,
 [  --enable-cocoa          build the cocoa inputlib],
 build_cocoa_input=$enableval)
+AC_ARG_ENABLE(quartz,
+[  --enable-quartz         build the quartz inputlib],
+build_cocoa_input=$enableval)
+
 
 AC_ARG_ENABLE(mutexes,
 [  --enable-mutexes=TYPE   force the kind of mutexes to use
@@ -177,6 +185,9 @@ dnl Checks for platform specificas
 
 GGI_CHECK_DLOPEN
 GGI_CHECK_STRING_FUNCS
+GGI_CC_CHECK4_OPTION([Wall])
+GGI_CC_CHECK4_OPTION([pedantic])
+GGI_CHECK_IMPLICIT_DECLARATIONS
 
 dnl font-lock-mode prettyfier '
 dnl ========================================================================
@@ -279,18 +290,16 @@ fi
 
 GGI_CHECK_TYPES
 
-QUAD_SYMBOLS=""
+GG_EXTRA_SYMBOLS=""
 if test "$have_64bit_int" = "yes"; then
 	AC_CC_CAN_INT64
 	if test "$ac_cc_can_int64" = "no"; then
 		# We need quad!
-		QUAD_SYMBOLS="
-`cat ${top_srcdir}/gg/EXPSYMS.quad`"
+		GG_EXTRA_SYMBOLS=`cat "$srcdir/gg/EXPSYMS.quad"`
 	fi
 fi
 
 AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ac_cc_can_int64" = "no")
-AC_SUBST(QUAD_SYMBOLS)
 
 
 if test "$ac_cv_header_sys_time_h" = "yes"; then
@@ -359,19 +368,6 @@ GGI_CHECKOS
 dnl ========================================================================
 dnl Checks for library functions.
 
-AC_PROG_GCC_TRADITIONAL
-dnl XXX quickfix; newer autotools will have this...
-
-AC_EGREP_CPP([__INTEL_COMPILER], [], blah_prog_cc_is_icc="yes", blah_prog_cc_is_icc="no")
-for i in --version -v -V
-do
- case "`${CC-$ac_cv_proc_cc} $i </dev/null 2>&1`" in
-  *"Intel(R) C++ Compiler"*) blah_prog_cc_is_icc="yes" ;;
-  *"Free Software Foundation"*) blah_prog_cc_is_gcc="yes" ;;
-  *"The Portland Group"*) blah_prog_cc_is_pgc="yes" ;;
- esac
-done
-
 AC_FUNC_MEMCMP
 AC_TYPE_SIGNAL
 AC_FUNC_VPRINTF
@@ -388,16 +384,20 @@ AC_CHECK_LIB(c, select,
 if test "x$ac_cv_func_select" = "xno"; then
 	AC_MSG_CHECKING([for select in -lwsock32])
 	save_LIBS="$LIBS"
+	save_CC="$CC"
 	LIBS="$LIBS -lwsock32"
+	CC="$SHELL ./libtool --mode=link $CC"
 	if test "$ac_cv_header_winsock2_h" = "yes"; then
 		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock2.h>]], [[select(0, NULL, NULL, NULL, NULL);
 			return 0;]])],[ac_cv_func_select="yes"
+			non_network_fd="no"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
 			NETLIBS="$NETLIBS -lwsock32"
 			FD_INCLUDE="#include <winsock2.h>"],[ac_cv_func_select="no"])
 	elif test "$ac_cv_header_winsock_h" = "yes"; then
 		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock.h>]], [[select(0, NULL, NULL, NULL, NULL);
 			return 0;]])],[ac_cv_func_select="yes"
+			non_network_fd="no"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
 			NETLIBS="$NETLIBS -lwsock32"
 			FD_INCLUDE="#include <winsock.h>"],[ac_cv_func_select="no"])
@@ -405,17 +405,17 @@ if test "x$ac_cv_func_select" = "xno"; then
 		ac_cv_func_select="no"
 	fi
 	LIBS="$save_LIBS"
+	CC="$save_CC"
 	AC_MSG_RESULT($ac_cv_func_select)
 fi
 
 
 AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
-	connect gethostbyname					\
-	strtol strtoul strtoll strtoull				\
+	connect gethostbyname popen pclose	\
 	)
 
-AC_REPLACE_FUNCS(strtoul)
+AC_REPLACE_FUNCS(strtoul getopt)
 
 case "${host}" in
  *-*-mingw | *-*-cygwin)
@@ -542,10 +542,14 @@ fi
 if test "x$ac_cv_header_ApplicationServices_ApplicationServices_h" != "xno"; then
   AC_CHECK_HEADER(ApplicationServices/ApplicationServices.h,
     AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
-#include <ApplicationServices/ApplicationServices.h>
+	#include <ApplicationServices/ApplicationServices.h>
 ]], [[
-CGDirectDisplayID id;
-]])],[foo=bar],[]), build_cocoa_input="no")
+	CGDirectDisplayID id;
+]])],
+	[foo=bar],[]),
+	build_cocoa_input="no"
+	build_quartz_input="no"
+	)
 fi
 
 
@@ -627,7 +631,8 @@ fi
 
 AC_MSG_CHECKING(if we should build stdio inputlib)
 if test "x$build_stdio_input" != "xno" -a \
-	"x$ac_cv_header_unistd_h" = "xyes"; then
+	"x$ac_cv_header_unistd_h" = "xyes" -a \
+	"x$non_network_fd" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
   AC_MSG_RESULT(yes)
 else
@@ -652,7 +657,8 @@ fi
 
 AC_MSG_CHECKING(if we should build mouse inputlib)
 if test "x$build_mouse_input" != "xno" -a \
-	"x$ac_cv_header_unistd_h" = "xyes"; then
+	"x$ac_cv_header_unistd_h" = "xyes" -a \
+	"x$non_network_fd" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
   AC_MSG_RESULT(yes)
 else
@@ -768,6 +774,17 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build quartz inputlib)
+if test "x$build_quartz_input" != "xno" -a \
+	"x$ac_cv_header_ApplicationServices_ApplicationServices_h" = "xyes"
+then
+  INPUTSUBDIRS="$INPUTSUBDIRS quartz"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+
 dnl ========================================================================
 dnl Check for filterlibs
 
@@ -820,27 +837,34 @@ if test "x$use_debug" != "xno"; then
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
   fi
+fi
 
-  if test "$ac_cv_c_compiler_gnu" = "yes"; then
+
+if test "$ac_cv_c_compiler_gnu" = "yes"; then
+
+    GGI_CC_CHECK4_OPTION([std=gnu99])
+
     # Common warning flags
-    CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
+    CFLAGS="$CFLAGS -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
 
     # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-    CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
+    if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
+      CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
+    fi
 
     # Buggy warning flag
     # CFLAGS="$CFLAGS -Wconversion"
 
     # Super advanced (only used for building releases)
     # CFLAGS="$CFLAGS -Werror"
-  elif test "$blah_prog_cc_is_icc" = "yes"; then 
-    CFLAGS="$CFLAGS -Wall"
-  fi
 fi
 
+
+dnl the gcc-builtin __PRETTY_FUNCTION__ is a non portable GNU extension
+dnl but is used throughout the regression tests.
 dnl only a few gcc-compatible compilers support __PRETTY_FUNCTION__
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <stdio.h>
@@ -875,17 +899,145 @@ esac
 
 
 dnl ========================================================================
-dnl Check if we need to build the "missing" convinience library
+dnl Fixup exports of replacement for missing functions from libgg
 
-dnl Just testing if LIBOBJS is non-empty, so allow it!
-m4_pattern_allow(LIBOBJS)
-
-if test -n "$LIBOBJS"; then
-	TOPLEVELSUBDIRS="lib $TOPLEVELSUBDIRS"
-	MISSINGLIB="-L\$(top_builddir)/lib -lmissing"
-	AC_SUBST(MISSINGLIB)
+if test "x$ac_cv_func_memcmp_working" != "xyes"; then
+	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
+	GG_EXTRA_SYMBOLS="ggmemcmp
+$GG_EXTRA_SYMBOLS"
+	gg_link_with_replace=yes
+else
+	AC_SUBST(REPLACE_MEMCMP, ["/* using system memcmp */"])
 fi
 
+if test "x$ac_cv_func_strtoul" != "xyes"; then
+	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
+	GG_EXTRA_SYMBOLS="ggstrtoul
+$GG_EXTRA_SYMBOLS"
+	gg_link_with_replace=yes
+else
+	AC_SUBST(REPLACE_STRTOUL, ["/* using system strtoul */"])
+fi
+
+if test "x$ac_cv_func_getopt" != "xyes"; then
+	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
+	GG_EXTRA_SYMBOLS="gggetopt
+ggopterr
+ggoptind
+ggoptopt
+ggoptreset
+ggoptarg
+$GG_EXTRA_SYMBOLS"
+	gg_link_with_replace=yes
+else
+	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
+fi
+
+if test "x$ac_cv_func_snprintf" != "xyes"; then
+	AC_CHECK_FUNC(_snprintf)
+	if test "x$ac_cv_func__snprintf" = "xyes"; then
+		AC_SUBST(REPLACE_SNPRINTF, ["#define snprintf _snprintf"])
+	else
+		AC_LIBOBJ([snprintf])
+		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
+		GG_EXTRA_SYMBOLS="ggsnprintf
+$GG_EXTRA_SYMBOLS"
+		gg_link_with_replace=yes
+	fi
+else
+	AC_SUBST(REPLACE_SNPRINTF, ["/* using system snprintf */"])
+fi
+
+if test "x$ac_cv_func_vsnprintf" != "xyes"; then
+	AC_CHECK_FUNC(_vsnprintf)
+	if test "x$ac_cv_func__vsnprintf" = "xyes"; then
+		AC_SUBST(REPLACE_VSNPRINTF, ["#define vsnprintf _vsnprintf"])
+	else
+		if test "x$ac_cv_func_snprintf" = "xyes" -o
+			"x$ac_cv_func__snprintf" = "xyes"; then
+			AC_LIBOBJ([snprintf])
+		fi
+		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
+		GG_EXTRA_SYMBOLS="ggvsnprintf
+$GG_EXTRA_SYMBOLS"
+		gg_link_with_replace=yes
+	fi
+else
+	AC_SUBST(REPLACE_VSNPRINTF, ["/* using system vsnprintf */"])
+fi
+
+if test "x$ac_cv_func_strlcpy" != "xyes"; then
+	AC_SUBST(REPLACE_STRLCPY, ["#define strlcpy ggstrlcpy"])
+else
+	AC_SUBST(REPLACE_STRLCPY, ["/* using system strlcpy */"])
+fi
+
+if test "x$ac_cv_func_strlcat" != "xyes"; then
+	AC_SUBST(REPLACE_STRLCAT, ["#define strlcat ggstrlcat"])
+else
+	AC_SUBST(REPLACE_STRLCAT, ["/* using system strlcat */"])
+fi
+
+if test "x$ac_cv_func_strcasecmp" != "xyes"; then
+	AC_CHECK_FUNC(stricmp)
+	if test "x$ac_cv_func_stricmp" = "xyes"; then
+		AC_SUBST(REPLACE_STRCASECMP, ["#define strcasecmp stricmp"])
+	else
+		AC_SUBST(REPLACE_STRCASECMP, ["/* please replace strcasecmp */"])
+	fi
+else
+	AC_SUBST(REPLACE_STRCASECMP, ["/* using system strcasecmp */"])
+fi
+
+if test "x$ac_cv_func_strncasecmp" != "xyes"; then
+	AC_CHECK_FUNC(strnicmp)
+	if test "x$ac_cv_func_strnicmp" = "xyes"; then
+		AC_SUBST(REPLACE_STRNCASECMP, ["#define strncasecmp strnicmp"])
+	else
+		AC_SUBST(REPLACE_STRNCASECMP, ["/* please replace strncasecmp */"])
+	fi
+else
+	AC_SUBST(REPLACE_STRNCASECMP, ["/* using system strncasecmp */"])
+fi
+
+if test "x$ac_cv_func_popen" != "xyes"; then
+	AC_CHECK_FUNC(_popen)
+	if test "x$ac_cv_func__popen" = "xyes"; then
+		AC_SUBST(REPLACE_POPEN, ["#define popen _popen"])
+	else
+		AC_SUBST(REPLACE_POPEN, ["/* please replace popen */"])
+	fi
+else
+	AC_SUBST(REPLACE_POPEN, ["/* using system popen */"])
+fi
+
+if test "x$ac_cv_func_pclose" != "xyes"; then
+	AC_CHECK_FUNC(_pclose)
+	if test "x$ac_cv_func__pclose" = "xyes"; then
+		AC_SUBST(REPLACE_PCLOSE, ["#define pclose _pclose"])
+	else
+		AC_SUBST(REPLACE_PCLOSE, ["/* please replace pclose */"])
+	fi
+else
+	AC_SUBST(REPLACE_PCLOSE, ["/* using system pclose */"])
+fi
+
+if test -n "$GG_EXTRA_SYMBOLS"; then
+	$mkdir_p gg
+	echo "$GG_EXTRA_SYMBOLS" > gg/EXPSYMS.extra
+	GG_EXTRA_SYMBOLS=gg/EXPSYMS.extra
+else
+	GG_EXTRA_SYMBOLS=/dev/null
+fi
+AC_SUBST_FILE(GG_EXTRA_SYMBOLS)
+
+dnl Check if we need to build the "replace" convenience library
+
+if test -n "$gg_link_with_replace"; then
+	GGSUBDIRS="lib $GGSUBDIRS"
+	REPLACELIB="-L\$(top_builddir)/gg/lib -lreplace"
+	AC_SUBST(REPLACELIB)
+fi
 
 dnl ========================================================================
 dnl Write output
@@ -968,9 +1120,9 @@ AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir",
 AC_CONFIG_HEADERS([config.h])
 
 AC_CONFIG_FILES([Makefile
-lib/Makefile
 gg/Makefile
 gg/EXPSYMS
+gg/lib/Makefile
 gg/ggtick/Makefile
 gii/Makefile
 input/Makefile
@@ -995,6 +1147,7 @@ input/pcjoy/Makefile
 input/lk201/Makefile
 input/kii/Makefile
 input/cocoa/Makefile
+input/quartz/Makefile
 filter/Makefile
 filter/mouse/Makefile
 filter/keytrans/Makefile
@@ -1006,6 +1159,7 @@ include/ggi/system.h
 include/ggi/Makefile
 include/ggi/input/Makefile
 include/ggi/internal/Makefile
+include/ggi/internal/gg_replace.h
 doc/Makefile
 doc/man/Makefile
 regress/Makefile
@@ -1013,7 +1167,6 @@ regress/gg/Makefile
 regress/gii/Makefile
 m4/Makefile
 libgii.conf
-giibuiltins.sh
 dist/Makefile
 dist/rpm/Makefile
 dist/rpm/libgii.spec

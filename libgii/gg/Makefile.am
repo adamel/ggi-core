@@ -1,8 +1,8 @@
 SUBDIRS = $(GGSUBDIRS)
 
-INCLUDES = -DBUILDING_LIBGG -I$(top_srcdir)/include -I$(top_builddir)/include \
-	$(extra_includes)
-libgg_la_LIBADD = $(GGDLLIBS)
+AM_CPPFLAGS = -DBUILDING_LIBGG -DDEBUG_NAMESPACE='"libgg"'
+INCLUDES  = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+libgg_la_LIBADD = $(GGDLLIBS) $(REPLACELIB)
 
 
 lib_LTLIBRARIES = libgg.la
@@ -81,4 +81,7 @@ EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 EXTRA_DIST += EXPSYMS.in EXPSYMS.quad cleanup.h cpuid.h gglock.h \
 	misc_win32.c plat.h
 
-DIST_SUBDIRS = ggtick
+DISTCLEANFILES = Makefile .deps EXPSYMS
+MAINTAINERCLEANFILES = Makefile.in
+
+DIST_SUBDIRS = lib ggtick

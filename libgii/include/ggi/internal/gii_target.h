@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_INTERNAL_TARGET_H
-#define _GGI_INTERNAL_TARGET_H
+#ifndef _GGI_INTERNAL_GII_TARGET_H
+#define _GGI_INTERNAL_GII_TARGET_H
 
 #include <ggi/internal/gii.h>
 
@@ -40,4 +40,4 @@ int GIIdlinit(gii_input *inp,const char *args,void *argptr);
 
 __END_DECLS
 
-#endif /* _GGI_INTERNAL_TARGET_H */
+#endif /* _GGI_INTERNAL_GII_TARGET_H */

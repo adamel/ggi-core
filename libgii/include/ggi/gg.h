@@ -3,7 +3,6 @@
   
    LibGG - API header file
   
-   Copyright (C) 2004  Eric Faurot              [eric.faurot@info.unicaen.fr]
    Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -167,38 +166,28 @@ GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
 
 /*
 ******************************************************************************
- Symbol tables
+ Dynamic module loading
 ******************************************************************************
 */
 
-struct gg_symbol {
-	const char * name;
-	void *       addr;
-};
+typedef void *gg_module;
 
-GGAPIFUNC int  ggAddSymtable(const char * name, struct gg_symbol * symbols);
+#define GG_MODULE_NULL	NULL
 
-GGAPIFUNC void ggDelSymtable(const char * name);
-
-/*
-******************************************************************************
- Bundles
-******************************************************************************
-*/
-
-/* A module is now system specific dynamic lib */
-typedef void * gg_module; 
-
-/* XXX this is for dl_darwin.c but it should go way */
 #define GG_MODULE_GLOBAL 1
 
-typedef void * gg_bundle;
+/* Dynamicly load file */
+GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
 
-GGAPIFUNC gg_bundle ggLoadBundle(const char * location);
-  
-GGAPIFUNC void ggFreeBundle(gg_bundle bundle);
-  
-GGAPIFUNC void* ggSearchBundle(gg_bundle bundle, const char * symbol);
+/* Try to match name in conf and load the resulting filename */
+GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name, 
+				  const char *version, int flags);
+
+/* Get Address of symbol in module */
+GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
+
+/* Unload a module and free resources */
+GGAPIFUNC void ggFreeModule(gg_module module);
 
 
 /*
@@ -288,15 +277,23 @@ typedef uint32 gg_swartype;
 
 #ifdef GG_HAVE_INT64
 
-#define	GG_SWAR_64BITC		0x0000000100000000LL /* Fast 64b vs 32b    */
-#define	GG_SWAR_MVI		0x0000000200000000LL /* avail in 32b mode? */
-#define	GG_SWAR_MAX2		0x0000000400000000LL
-#define	GG_SWAR_MDMX		0x0000000800000000LL /* avail in 32b mode? */
-#define	GG_SWAR_MAJC		0x0000001000000000LL
-#define	GG_SWAR_VIS		0x0000002000000000LL
+#ifdef _MSC_VER
+#define GG_INT64_C(x) x ## i64
+#define GG_UINT64_C(x) x ## ui64
+#else
+#define GG_INT64_C(x) x ## LL
+#define GG_UINT64_C(x) x ## ULL
+#endif
+
+#define	GG_SWAR_64BITC		GG_INT64_C(0x0000000100000000) /* Fast 64b vs 32b    */
+#define	GG_SWAR_MVI		GG_INT64_C(0x0000000200000000) /* avail in 32b mode? */
+#define	GG_SWAR_MAX2		GG_INT64_C(0x0000000400000000)
+#define	GG_SWAR_MDMX		GG_INT64_C(0x0000000800000000) /* avail in 32b mode? */
+#define	GG_SWAR_MAJC		GG_INT64_C(0x0000001000000000)
+#define	GG_SWAR_VIS		GG_INT64_C(0x0000002000000000)
 
 
-#define	GG_SWAR_ALL		0xffffffffffffffffLL
+#define	GG_SWAR_ALL		GG_INT64_C(0xffffffffffffffff)
 #else
 #define	GG_SWAR_ALL		0xffffffff
 

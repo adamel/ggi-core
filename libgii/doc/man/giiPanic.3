@@ -1,4 +1,4 @@
-.TH "giiPanic" 3 "2004-10-27 16:46:56 CEST" "libgii-current" GGI
+.TH "giiPanic" 3 "2004-11-18" "libgii-current" GGI
 .SH NAME
 \fBgiiPanic\fR : Exit LibGII programs for fatal errors
 .SH SYNOPSIS
@@ -6,11 +6,11 @@
 .nf
 #include <ggi/gii.h>
 
-`int giiPanic(const char * format, ...);
+int giiPanic(const char * format, ...);
 .fi
 
 .SH DESCRIPTION
-\fBggiPanic\fR shuts down the application, closing all inputs, with
+\fBggiPanic(3)\fR shuts down the application, closing all inputs, with
 \fBprintf(3)\fR-style reporting to stderr, taking a format string and
 any additional variables.
 

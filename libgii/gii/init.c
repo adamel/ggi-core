@@ -27,6 +27,8 @@
 */
 
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -38,10 +40,7 @@
 #include <ctype.h>
 #include <stdarg.h>
 
-#include <ggi/gg.h>
 
-extern void _giiInitBuiltins(void);
-extern void _giiExitBuiltins(void);
 
 /* Exported variables */
 uint32                _giiDebug  = 0;
@@ -130,9 +129,13 @@ int giiInit(void)
 		fprintf(stderr,"LibGII: unable to allocate memory for config filename.\n");
 		goto out_destroy_global;
 	}
+#ifdef HAVE_SNPRINTF
+	snprintf(conffile, strlen(giiGetConfDir()) + strlen(GIICONFFILE) + 2,
+		"%s%c%s", giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
+#else
 	sprintf(conffile, "%s%c%s",
 		giiGetConfDir(), CHAR_DIRDELIM,	GIICONFFILE);
-	
+#endif
 	err = ggLoadConfig(conffile, &_giiconfhandle);
 	if (err != GGI_OK) {
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
@@ -141,20 +144,20 @@ int giiInit(void)
 		goto out_destroy_global;
 	}
 	free(conffile);
-	
+
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL) {
-		_giiDebug |= GIIDEBUG_SYNC;
+		_giiDebug |= DEBUG_SYNC;
 	}
 	
 	str = getenv("GGI_DEBUG");
 	if (str != NULL) {
-		_giiDebug |= atoi(str) & GIIDEBUG_ALL;
-		GIIDPRINT_CORE("%s Debugging=%d\n",
-			       GIIDEBUG_ISSYNC ? "sync" : "async",
-			       _giiDebug);
+		_giiDebug |= atoi(str) & DEBUG_ALL;
+		DPRINT_CORE("%s Debugging=%d\n",
+			    DEBUG_ISSYNC ? "sync" : "async",
+			    _giiDebug);
 	}
-	_giiInitBuiltins();
+	
 	_giiLibIsUp++;
 	
 	return 0;
@@ -173,7 +176,7 @@ int giiInit(void)
 
 int giiExit(void)
 {
-	GIIDPRINT_CORE("giiExit() called\n");
+	DPRINT_CORE("giiExit() called\n");
 	if (!_giiLibIsUp)
 		return GGI_ENOTALLOC;
 
@@ -181,17 +184,16 @@ int giiExit(void)
 		_giiLibIsUp--;
 		return _giiLibIsUp;
 	}
-
-	GIIDPRINT_CORE("giiExit: really destroying.\n");
 	
-	_giiExitBuiltins();
+	DPRINT_CORE("giiExit: really destroying.\n");
+	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);
 	ggLockDestroy(_gii_safe_lock);
 	ggLockDestroy(_gii_event_lock);
 	ggExit();
 	_giiLibIsUp=0;
-
-	GIIDPRINT_CORE("giiExit: done!\n");
+	
+	DPRINT_CORE("giiExit: done!\n");
 	return 0;
 }

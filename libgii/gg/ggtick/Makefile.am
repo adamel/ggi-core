@@ -1,6 +1,9 @@
 INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include \
-	-I$(top_builddir) $(extra_includes)
+	   -I$(top_builddir) $(extra_includes)
 
-ggtick_LDADD = $(MISSINGLIB)
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+
+ggtick_LDADD = $(REPLACELIB)
 
 bin_PROGRAMS = ggtick

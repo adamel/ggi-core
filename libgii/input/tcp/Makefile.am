@@ -1,4 +1,5 @@
-INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.tcp"'
+INCLUDES  = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
 tcp_la_LIBADD = $(top_builddir)/gii/libgii.la $(top_builddir)/gg/libgg.la \
 	$(SELECTLIBS) $(NETLIBS)
 
@@ -11,3 +12,7 @@ tcp_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 inputlibdir = $(libdir)/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS libtcp.h
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+

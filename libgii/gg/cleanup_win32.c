@@ -29,7 +29,7 @@
 #include <ggi/internal/gg.h>
 #include "cleanup.h"
 
-static WINAPI LONG (*PrevUnhandledExceptionFilter)(LPEXCEPTION_POINTERS);
+static LPTOP_LEVEL_EXCEPTION_FILTER PrevUnhandledExceptionFilter;
 
 /* If an UnhandledExceptionFilter (UEF) is installed after ours,
  * libgg introduces the rule that it should call us if it doesn't
@@ -38,7 +38,7 @@ static WINAPI LONG (*PrevUnhandledExceptionFilter)(LPEXCEPTION_POINTERS);
  * TODO: What to do if the previous UEF is uninstalled after
  * we have installed ours? That's a big no-no.
  */
-static WINAPI LONG ggUnhandledExceptionFilter(LPEXCEPTION_POINTERS ep)
+static LONG WINAPI ggUnhandledExceptionFilter(LPEXCEPTION_POINTERS ep)
 {
 	if(PrevUnhandledExceptionFilter) {
 		/* If there was a previous UEF, run it. */

@@ -31,6 +31,7 @@
 #include <ctype.h>
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -61,7 +62,7 @@ static gii_event_mask GII_fd_poll(gii_input *inp, void *arg)
 	struct timeval	t={0,0};
 	gii_event ev;
 	
-	GIIDPRINT_EVENTS("input-fdselect: poll(%p);\n",inp);
+	DPRINT_EVENTS("input-fdselect: poll(%p);\n",inp);
 	
 	if (select(priv->maxfd, &priv->readfds, &priv->writefds, 
 		   &priv->exceptfds, &t) <= 0) {
@@ -89,7 +90,7 @@ static int GII_fd_close(gii_input *inp)
 
 	free(priv);
 
-	GIIDPRINT_MISC("input-fdselect: closed\n");
+	DPRINT_MISC("input-fdselect: closed\n");
 
 	return 0;
 }
@@ -157,7 +158,7 @@ static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 		curfd = strtol(result, &remain, 0);
 		if (remain == result) {
 			/* Parse error */
-			return -1;
+			return GGI_ENOMATCH;
 		}
 
 		FD_SET(curfd,fdset);
@@ -175,7 +176,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fd_priv *priv;
 
-	GIIDPRINT_MISC("input-fdselect starting.(args=\"%s\",argptr=%p)\n",
+	DPRINT_MISC("input-fdselect starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 	
 	/* handle args */
@@ -183,7 +184,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		args = ggParseOptions((char *)args, fd_options, FD_OPTIONS);
 		if (args == NULL) {
 			fprintf(stderr, "input-fdselect: error in arguments.\n");
-			return -1;
+			return GGI_EARGINVAL;
 		}
 	}
 
@@ -204,22 +205,22 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
         FD_ZERO(&priv->exceptfds);
 
 	if (dosetup(fd_options[0].result, &priv->readfds, &priv->maxread)) {
-		GIIDPRINT_MISC("input-fdselect: error parsing -read arguments\n");
+		DPRINT_MISC("input-fdselect: error parsing -read arguments\n");
 	}
 	if (priv->maxread > priv->maxfd) priv->maxfd = priv->maxread;
 	if (dosetup(fd_options[1].result, &priv->writefds, &priv->maxwrite)) {
-		GIIDPRINT_MISC("input-fdselect: error parsing -write arguments\n");
+		DPRINT_MISC("input-fdselect: error parsing -write arguments\n");
 	}
 	if (priv->maxwrite > priv->maxfd) priv->maxfd = priv->maxwrite;
 	if (dosetup(fd_options[2].result, &priv->exceptfds,&priv->maxexcept)) {
-		GIIDPRINT_MISC("input-fdselect: error parsing -except arguments\n");
+		DPRINT_MISC("input-fdselect: error parsing -except arguments\n");
 	}
 	if (priv->maxexcept > priv->maxfd) priv->maxfd = priv->maxexcept;
 
 	if (priv->maxfd < 1) {
-		GIIDPRINT_MISC("input-fdselect: no argument[s] given\n");
+		DPRINT_MISC("input-fdselect: no argument[s] given\n");
 		free(priv);
-		return -1;
+		return GGI_EARGREQ;
 	}
 
 	inp->curreventmask = inp->targetcan = emInformation;
@@ -237,7 +238,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	send_devinfo(inp);
 
-	GIIDPRINT_MISC("input-fdselect fully up\n");
+	DPRINT_MISC("input-fdselect fully up\n");
 
 	return 0;
 }

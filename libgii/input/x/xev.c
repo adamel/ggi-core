@@ -717,7 +717,7 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
 			sym = *buf;
 			break;
 		case XBufferOverflow:
-			GIIDPRINT_CORE("can't fit %i bytes into buffer!\n", n);
+			DPRINT_CORE("can't fit %i bytes into buffer!\n", n);
 			break;
 		}
 	} else {

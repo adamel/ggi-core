@@ -31,6 +31,7 @@
 
 #include <stdlib.h>
 #include "config.h"
+#include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -57,7 +58,7 @@ struct joyinfo {
 
 static int _GII_pcjoy_getbuttons(void)
 {
-	GIIDPRINT_MISC("input-pcjoy: getbuttons\n");
+	DPRINT_MISC("input-pcjoy: getbuttons\n");
 	return (inb(0x201)>>4)^0x0f;	/* Invert ! */
 }
 
@@ -66,7 +67,7 @@ static int _GII_pcjoy_getaxis(int number)
 	int x=0;
 	int mask=1<<number;
 
-	GIIDPRINT_MISC("input-pcjoy: getaxis %d\n",number);
+	DPRINT_MISC("input-pcjoy: getaxis %d\n",number);
 	while((inb(0x201)&mask)&&x<3000) x++;	/* Let old run clear */
 	x=0;outb(0x00,0x201);
 	while((inb(0x201)&mask)&&x<3000) x++;	/* Count new run */
@@ -77,7 +78,7 @@ static void _GII_pcjoy_getnew(struct joyinfo *joy)
 {
 	int x,y;
 
-	GIIDPRINT_MISC("input-pcjoy: getnew\n");
+	DPRINT_MISC("input-pcjoy: getnew\n");
 	joy->curr.button=_GII_pcjoy_getbuttons();
 	for(x=0;x<4;x++)
 	{
@@ -97,7 +98,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 	gii_event ev;
 	int x;
 	
-	GIIDPRINT_MISC("input-pcjoy: poll(%p);\n",inp);
+	DPRINT_MISC("input-pcjoy: poll(%p);\n",inp);
 
 	/* Get new data first. */
 	_GII_pcjoy_getnew(joy);
@@ -114,7 +115,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 				evKeyPress : evKeyRelease;
 			rc |= (joy->curr.button&(1<<x)) ?
 				emKeyPress : emKeyRelease;
-			GIIDPRINT_MISC("input-pcjoy: read KEY\n");
+			DPRINT_MISC("input-pcjoy: read KEY\n");
 			ev.key.origin=inp->origin;
 			ev.key.modifiers=0;
 			ev.key.sym=ev.key.label=GIIK_VOID;
@@ -126,7 +127,7 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 		{
 			_giiEventBlank(&ev, sizeof(gii_val_event));
 			ev.size=sizeof(gii_val_event);
-			GIIDPRINT_MISC("input-pcjoy: read VAL\n");
+			DPRINT_MISC("input-pcjoy: read VAL\n");
 			ev.val.type=evValAbsolute;
 			rc |= emValAbsolute;
 			ev.val.origin=inp->origin;
@@ -153,7 +154,7 @@ static int GII_pcjoy_close(gii_input *inp)
 {
 	free(inp->priv);
 	
-	GIIDPRINT_MISC("input-pcjoy: close %p\n",inp);
+	DPRINT_MISC("input-pcjoy: close %p\n",inp);
 	return 0;
 }
 
@@ -162,17 +163,17 @@ int GIIdlinit(gii_input *inp,const char *args, void *argptr)
 {
 	struct joyinfo *joy;
 
-	GIIDPRINT_MISC("input-pcjoy starting.(args=\"%s\",argptr=%p)\n",args ? args : "(nil)",argptr);
+	DPRINT_MISC("input-pcjoy starting.(args=\"%s\",argptr=%p)\n",args ? args : "(nil)",argptr);
 
 	if (NULL==(inp->priv=joy=malloc(sizeof(struct joyinfo))))
 	{
-		GIIDPRINT_MISC("input-pcjoy: no memory.\n");
-		return -1;
+		DPRINT_MISC("input-pcjoy: no memory.\n");
+		return GGI_ENOMEM;
 	}
 
 	if (ioperm(0x201,1,1))
 	{
-		GIIDPRINT_MISC("input-pcjoy: Need to be root for pcjoy.\n");
+		DPRINT_MISC("input-pcjoy: Need to be root for pcjoy.\n");
 		return -1;
 	}
 
@@ -200,7 +201,7 @@ int GIIdlinit(gii_input *inp,const char *args, void *argptr)
 	inp->GIIclose	 =GII_pcjoy_close;
 	inp->GIIeventpoll=GII_pcjoy_poll;
 
-	GIIDPRINT_MISC("input-pcjoy fully up\n");
+	DPRINT_MISC("input-pcjoy fully up\n");
 
 	return 0;
 }

@@ -26,8 +26,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_INTERNAL_SOURCE_H
-#define _GGI_INTERNAL_SOURCE_H
+#ifndef _GGI_INTERNAL_GII_DL_H
+#define _GGI_INTERNAL_GII_DL_H
 
 #include <ggi/internal/gii.h>
 
@@ -40,4 +40,4 @@ GIIAPIFUNC void			_giiInputFree(struct gii_input *inp);
 
 __END_DECLS
 
-#endif /* _GGI_INTERNAL_SOURCE_H */
+#endif /* _GGI_INTERNAL_GII_DL_H */

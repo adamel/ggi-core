@@ -29,7 +29,9 @@
  */
 
 #ifdef HAVE_NON_GG_SLEEP
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 #endif
 
 #ifdef GG_USLEEP_USE_W32SLEEP
@@ -72,7 +74,7 @@ int main(void)
 	i = ggTimeBase();
 	if ((i > 1000000) || (i < 1))
 		fprintf(stderr,
-			"Bad scheduler timebase retreived (%i)\n", i);
+			"Bad scheduler timebase retrieved (%i)\n", i);
 	if (i < 10000)
 		fprintf(stderr, 
 			"Test may not work well with short (%i) timebases\n",

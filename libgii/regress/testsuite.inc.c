@@ -33,6 +33,8 @@
 #include <strings.h>
 #endif
 
+#include <ggi/internal/gg_replace.h>
+
 
 /* EXPECTED2PASS is used for testcases that are expected to pass.
  * That is for most testcases.
@@ -98,12 +100,16 @@ static void printteststart(const char *file, const char *funcname,
 }
 
 
+#ifdef _MSC_VER
+#define printassert()
+#else
 #define printassert(x, fmt...)	\
 	if (!(x)) {		\
 		printf(fmt);	\
 		fflush(stdout);	\
 		num_asserterrors++;	\
 	}
+#endif
 
 
 static void printsuccess(void)

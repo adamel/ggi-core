@@ -29,6 +29,7 @@
 */
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_target.h>
 
@@ -117,7 +118,7 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	void (*oldinhandler)(int);
 	void (*oldouthandler)(int);
 
-	GIIDPRINT_MISC("InputX: opening tty\n");
+	DPRINT_MISC("InputX: opening tty\n");
 
 	/* open the tty */
 	fd = open(filename, O_RDWR);
@@ -133,7 +134,7 @@ GII_keyboard_init(gii_input *inp, char *filename)
 		return GGI_ENOMEM;
 	}
 
-	GIIDPRINT_MISC("InputX: calling tcgetattr()\n");
+	DPRINT_MISC("InputX: calling tcgetattr()\n");
 
 	/* put tty into "straight through" mode.
 	 */
@@ -149,7 +150,7 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	tio.c_cc[VMIN]  = 0;
 	tio.c_cc[VTIME] = 0;
 
-	GIIDPRINT_MISC("InputX: calling tcsetattr()\n");
+	DPRINT_MISC("InputX: calling tcsetattr()\n");
 
 	got_stopped = 0;
 	oldinhandler  = signal(SIGTTIN, sighandler);
@@ -173,7 +174,7 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	 * is really "mostly raw", with the kernel just folding long
 	 * scancode sequences (e.g. E0 XX) onto single keycodes.
 	 */
-	GIIDPRINT_MISC("InputX: going to MEDIUMRAW mode\n");
+	DPRINT_MISC("InputX: going to MEDIUMRAW mode\n");
 	if (ioctl(fd, KDGKBMODE, &priv->old_mode) < 0) {
 		perror("Linux-kbd: couldn't get mode");
 		priv->old_mode = K_XLATE;
@@ -233,7 +234,7 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	}
 	inp->priv = priv;
 
-	GIIDPRINT_MISC("InputX: init OK.\n");
+	DPRINT_MISC("InputX: init OK.\n");
 
 	return 0;
 }
@@ -266,7 +267,7 @@ GII_keyboard_flush_keys(gii_input *inp)
 		ev.key.label  = priv->keydown_label[code];
 		ev.key.modifiers = priv->modifiers;
 
-		GIIDPRINT_EVENTS("Linux-kbd: flushing key: button=0x%02x "
+		DPRINT_EVENTS("Linux-kbd: flushing key: button=0x%02x "
 			"modifiers=0x%02x sym=0x%04x label=0x%04x.\n",
 			ev.key.button, ev.key.modifiers, ev.key.sym, 
 			ev.key.label);
@@ -395,7 +396,7 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		entry.kb_table = 0;
 		entry.kb_index = code;
 		if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-			GIIDPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
+			DPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
 			return 0;
 		}
 		labelval = entry.kb_value;
@@ -413,18 +414,18 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 
 		entry.kb_index = code;
 		if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-			GIIDPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
+			DPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
 			return 0;
 		}
 
 		switch (entry.kb_value) {
 
 		case K_HOLE:
-			GIIDPRINT_EVENTS("Linux-kbd: NOSUCHKEY\n");
+			DPRINT_EVENTS("Linux-kbd: NOSUCHKEY\n");
 			break;
 
 		case K_NOSUCHMAP:
-			GIIDPRINT_EVENTS("Linux-kbd: NOSUCHMAP\n");
+			DPRINT_EVENTS("Linux-kbd: NOSUCHMAP\n");
 			entry.kb_value = K_HOLE;
 			break;
 		}
@@ -462,13 +463,13 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		priv->keydown_label[code]  = ev.key.label;
 	}
 
-	GIIDPRINT_EVENTS("KEY-%s button=0x%02x modifiers=0x%02x "
-		"sym=0x%04x label=0x%04x\n",
-		(ev.key.type == evKeyRelease) ? "UP" : 
-		((ev.key.type == evKeyPress) ? "DN" : "RP"),
-		ev.key.button, ev.key.modifiers, 
-		ev.key.sym,  ev.key.label);
-
+	DPRINT_EVENTS("KEY-%s button=0x%02x modifiers=0x%02x "
+		      "sym=0x%04x label=0x%04x\n",
+		      (ev.key.type == evKeyRelease) ? "UP" : 
+		      ((ev.key.type == evKeyPress) ? "DN" : "RP"),
+		      ev.key.button, ev.key.modifiers, 
+		      ev.key.sym,  ev.key.label);
+	
 	if (priv->call_vtswitch) {
 		if (ev.key.label == GIIK_CtrlL && priv->needctrl2switch) {
 			if (ev.key.type == evKeyRelease) {
@@ -490,10 +491,10 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 			   what keys the user pressed (or released) while they
 			   were away.
 			 */
-			GIIDPRINT_MISC("Flushing all keys.\n");
+			DPRINT_MISC("Flushing all keys.\n");
 			rc = GII_keyboard_flush_keys(inp);
 
-			GIIDPRINT_MISC("Switching to console %d.\n", new_cons);
+			DPRINT_MISC("Switching to console %d.\n", new_cons);
 
 			if (ioctl(priv->fd, VT_ACTIVATE, new_cons) < 0) {
 				perror("ioctl(VT_ACTIVATE)");
@@ -524,7 +525,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 	gii_event_mask result = 0;
 	int readlen, i;
 
-	GIIDPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", inp, arg);
 
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
@@ -540,7 +541,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 	} else {
 		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
 			/* Nothing to read on our fd */
-			GIIDPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
+			DPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
 			return 0;
 		}
 	}
@@ -565,7 +566,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 		if (errno != EINTR) {
 			priv->eof = 1;
 		}
-		GIIDPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
+		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
 				 priv->fd);
 	} else if (readlen < 0) {
 		/* Error, we try again next time */
@@ -635,7 +636,7 @@ static int GII_lin_kbd_close(gii_input *inp)
 {
 	linkbd_priv *priv = LINKBD_PRIV(inp);
 
-	GIIDPRINT_MISC("Linux-kbd cleanup\n");
+	DPRINT_MISC("Linux-kbd cleanup\n");
 
 	if (priv == NULL) {
 		/* Make sure we're only called once */
@@ -664,7 +665,7 @@ static int GII_lin_kbd_close(gii_input *inp)
 	fputc('\n', stderr);
 	fflush(stderr);
 	
-	GIIDPRINT("Linux-kbd: exit OK.\n");
+	DPRINT("Linux-kbd: exit OK.\n");
 
 	return 0;
 }
@@ -674,7 +675,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *filename = "/dev/input0";
 	
-	GIIDPRINT_MISC("InputX starting.(args=\"%s\",argptr=%p)\n",
+	DPRINT_MISC("InputX starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
 	/* Initialize */
@@ -706,7 +707,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	/* Send initial cmdDevInfo event */
 	send_devinfo(inp);
 	
-	GIIDPRINT_MISC("InputX fully up\n");
+	DPRINT_MISC("InputX fully up\n");
 
 	return 0;
 }

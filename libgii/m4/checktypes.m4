@@ -8,14 +8,13 @@ AC_CHECK_SIZEOF(short, 2)
 AC_CHECK_SIZEOF(int, 4)
 AC_CHECK_SIZEOF(long, 4)
 AC_CHECK_SIZEOF(long long, 8)
+AC_CHECK_SIZEOF(__int64)
 
-if test "x$cross_compiling" = "xyes"; then
-  AC_MSG_WARN([
-  You are using a cross-compiler, please set the SIZEOF_* defines in config.h
-  properly before compiling this package. Also check that the typedefs and
-  defines in include/ggi/system.h are correct.
-])
-fi
+AC_CHECK_SIZEOF(ssize_t)
+AC_CHECK_SIZEOF(SSIZE_T, , [$ac_includes_default
+			    #ifdef HAVE_WINDOWS_H
+			    #include <windows.h>
+			    #endif])
 
 
 if test "$ac_cv_sizeof_int" = "1"; then
@@ -49,7 +48,7 @@ elif test "$ac_cv_sizeof_char" = "4"; then
   GGI_32="char"
 elif test "$ac_cv_sizeof_short" = "4"; then
   GGI_32="short"
-elif test "$ac_cv_sizeof_long_LONG" = "4"; then
+elif test "$ac_cv_sizeof_long_long" = "4"; then
   GGI_32="long long"
 else
   AC_MSG_ERROR(No 32-bit datatype on this system???)
@@ -65,6 +64,8 @@ elif test "$ac_cv_sizeof_short" = "8"; then
   GGI_64="short"
 elif test "$ac_cv_sizeof_long_long" = "8"; then
   GGI_64="long long"
+elif test "$ac_cv_sizeof___int64" = "8"; then
+  GGI_64="__int64"
 fi
 
 have_64bit_int="no"
@@ -72,12 +73,25 @@ if test -n "$GGI_64"; then
    have_64bit_int="yes"
 fi
 
-if test "x$ac_cc_can_int64" = "xno"; then 
+if test "x$have_64bit_int" = "xno"; then 
   GGI_DEFINE_INT64="#undef"
   AC_MSG_RESULT([No working 64-bit integers.  64-bit code will be disabled.])
 else
   GGI_DEFINE_INT64="#define"
   AC_MSG_RESULT(Using type $GGI_64 for 64-bit integers)
+fi
+
+
+AC_MSG_CHECKING([for ssize_t])
+if test "$ac_cv_sizeof_ssize_t" != "0"; then
+  AC_MSG_RESULT([yes])
+  AC_SUBST(SSIZE_T, [ssize_t])
+elif test "$ac_cv_sizeof_SSIZE_T" != "0"; then
+  AC_MSG_RESULT([using SSIZE_T])
+  AC_SUBST(SSIZE_T, [SSIZE_T])
+else
+  AC_MSG_RESULT([no, falling back to type long])
+  AC_SUBST(SSIZE_T, [long])
 fi
 
 ])

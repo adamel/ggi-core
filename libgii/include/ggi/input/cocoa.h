@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GII_INPUT_COCOA_H
-#define _GII_INPUT_COCOA_H
+#ifndef _GGI_INPUT_COCOA_H
+#define _GGI_INPUT_COCOA_H
 
 #include <ApplicationServices/ApplicationServices.h>
 #include <Cocoa/Cocoa.h>
@@ -45,4 +45,4 @@ typedef struct {
 } gii_inputcocoa_arg;
         
 
-#endif /* _GII_INPUT_COCOA_H */
+#endif /* _GGI_INPUT_COCOA_H */

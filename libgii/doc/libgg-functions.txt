@@ -66,7 +66,7 @@ returns `0`, it is again safe to invoke `ggInit`.
 
 
 `ggInit` and `ggExit` are threadsafe functions with a few small 
-exceptions.  First, do not call ggInit at the same time from two 
+exceptions.  First, do not call `ggInit` at the same time from two 
 threads unless LibGG is already initialized.  This is easily 
 avoided by calling `ggInit` once before threads that might call 
 it are started.  Secondly, it is illegal to call `ggExit` after 
@@ -96,10 +96,10 @@ See the `ggAddTask` manpage for more detail on that subject.
 Return value
 ------------
 
-`ggInit` returns `0` for OK, otherwise an error code.
+`ggInit` returns `0` for OK, otherwise an :man:`gg-error(3)` code.
 
 
-ggExit returns:
+`ggExit` returns:
 
 `0`
     when LibGG has been completely, successfully, deinitialized,
@@ -113,8 +113,8 @@ ggExit returns:
     
 
 `<0`
-    If there was an error, including the case where `ggExit` has been 
-    invoked more times than `ggInit` has.
+    If there was an :man:`gg-error(3)`, including the case where
+    `ggExit` has been invoked more times than `ggInit` has.
 
 
 Portable Time Routines
@@ -142,7 +142,7 @@ Description
 `ggCurTime` fills the timeval structure pointed to by :p:`tv` with 
 the current time to the best precision available on the executing platform.
 
-`ggUSleep` sleeps for at least :p:`usec` microseconds, to the best 
+`ggUSleep` sleeps for at least :p:`usecs` microseconds, to the best 
 precision available on the executing platform, but may be woken up by
 a signal or other unspecified condition.  It is not guaranteed that
 ggUSleep will wake up prematurely for any specific reason.  It is mainly
@@ -167,11 +167,43 @@ as LibGG task handlers, signal handlers and asyncronous procedure calls.
 Return value
 ------------
 
-`ggCurTime` returns `0` on success, or a non-zero value if there
-was an error.
+`ggCurTime` returns `0` on success, or an :man:`gg-error(3)` code
+on failure.
 
 `ggUSleep` returns `0` when the alloted time interval has elapsed,
 or a non-zero value if the sleep was interrupted.
+
+
+Example
+-------
+
+A demonstration on how to measure a framerate.
+
+::
+
+  struct timeval start, stop, diff;
+  long time_of_frame = 1;
+  int framerate;
+
+  ...
+
+  ggCurTime(&start);
+
+  /* do something here, i.e. render and display a frame */
+
+  ggCurTime(&stop);
+  diff.tv_sec = stop_tv.tv_sec - start_tv.tv_sec;
+  diff.tv_usec = stop_tv.tv_usec - start_tv.tv_usec;
+
+  if (diff.tv_usec < 0) {
+          diff.tv_usec += 1000000;
+          diff.tv_sec--;
+  }
+  time_of_frame = diff.tv_sec * 1000 + diff.tv_usec / 1000;
+  if (time_of_frame == 0)
+          time_of_frame = 1;      /* CPU too fast? */
+  printf("framerate: %i\n", 1000 / time_of_framerate);
+
 
 
 Get user home directory
@@ -274,7 +306,7 @@ where locks are appropriate to use.  These two situations are
 described in the examples below.
 
 
-Cleanup handlers created with `ggRegisterCleanup` should not 
+Cleanup handlers created with :man:`ggRegisterCleanup(3)` should not 
 call any of these functions.
 
 
@@ -307,7 +339,7 @@ time :p:`lock` is unlocked.  Order is **not** guaranteed by LibGG --
 if two calls to `ggLock` are made at different times on the same 
 :p:`lock`, either one may return when the :p:`lock` is unlocked 
 regardless of which call was made first.  (It is even possible 
-for a call to `ggTrylock` to grab the :p:`lock` right after it is 
+for a call to `ggTryLock` to grab the :p:`lock` right after it is 
 unlocked, even though a call to `ggLock` was already waiting on the 
 :p:`lock`.)
 
@@ -348,11 +380,11 @@ Return value
 `ggLockCreate` returns a non-NULL opaque pointer to a mutex, hiding 
 its internal implementation.  On failure, ggLockCreate returns NULL.
 
-`ggTryLock` returns `0` if the lock was unlocked, or some non-zero 
-value if the lock was already locked.
+`ggTryLock` returns `0` if the lock was unlocked, or GGI_EBUSY 
+if the lock was already locked.
 
-ggLockDestroy returns `0` on success, or some non-zero value if
-something went wrong.
+`ggLockDestroy` returns `0` on success, otherwise
+an :man:`gg-error(3)` code.
 
 
 Examples
@@ -518,13 +550,14 @@ have been installed, the most recently installed one is canceled.
 `ggCleanupForceExit` may only be called from within a LibGG cleanup
 handler.  Once `ggCleanupForceExit` is called, :man:`_exit(2)` will 
 be explicitly called after all registered cleanup callbacks have
-completed by `ggExit`, assuming there is no error that prevents them 
-from completing.  It is not possible to cancel such a request once it 
-has been made.
+completed by :man:`ggExit(3)`, assuming there is no error that prevents
+them from completing.  It is not possible to cancel such a request once
+it has been made.
 
 
 Cleanup functions are executed in LIFO order.  They are guaranteed
-to only be executed once during program termination or during `ggExit`.
+to only be executed once during program termination or during
+:man:`ggExit(3)`.
 
 
 These functions are for emergency use only, and should not be
@@ -533,27 +566,27 @@ They should only be used to restore system state that would
 otherwise be left corrupted after an abnormal program termination, 
 for example, a video-card timing mode or tty mode.  When normal 
 termination occurs, `ggUnregisterCleanup` should be called to 
-systematically remove the emergency callbacks before `ggExit` or
-:man:`exit(3)` are called.
+systematically remove the emergency callbacks before
+:man:`ggExit(3)` or :man:`exit(3)` are called.
 
 
 Callback functions registered with `ggRegisterCleanup` should not 
 themselves invoke (or invoke any subroutines that may in turn invoke) 
-any of the LibGG locking functions `ggLockCreate`, `ggLockDestroy`, 
-`ggLock`, `ggUnlock`, or `ggTryLock`.  However, since callbacks 
-are only invoked during emergencies, they should be ignoring locks 
-in general.  If a callback function may be used by anything other 
-than LibGG, it must also be reentrant.  Callback functions can
-come at any time, so write them with this in mind -- make them 
-minimal and tolerant of concurrent access to global read/write 
-data and avoid accessing such data in the first place if it is 
-not absolutely necessary.
+any of the LibGG locking functions :man:`ggLockCreate(3)`,
+:man:`ggLockDestroy(3)`, :man:`ggLock(3)`, :man:`ggUnlock(3)`, or
+:man:`ggTryLock(3)`.  However, since callbacks are only invoked
+during emergencies, they should be ignoring locks in general. 
+If a callback function may be used by anything other than LibGG,
+it must also be reentrant.  Callback functions can come at any time,
+so write them with this in mind -- make them minimal and tolerant of
+concurrent access to global read/write data and avoid accessing such
+data in the first place if it is not absolutely necessary.
 
 
-The callback functions may be called by a normal call to ggExit().
-As such, it is considered best practice to use ggUnRegisterCleanup()
+The callback functions may be called by a normal call to :man:`ggExit(3)`.
+As such, it is considered best practice to use `ggUnregisterCleanup`
 to remove cleanups when gracefully deinitializing LibGG or a library 
-that uses LibGG, before ggExit() is called.
+that uses LibGG, before :man:`ggExit(3)` is called.
 
 
 `ggRegisterCleanup` and `ggUnregisterCleanup` are threadsafe, however, 
@@ -567,8 +600,8 @@ from inside a LibGG cleanup handler.
 Return value
 ------------
 
-`ggRegisterCleanup` and `ggUnregisterCleanup` return `0` on success, a
-negative error code otherwise.
+`ggRegisterCleanup` and `ggUnregisterCleanup` return `0` on success, an
+:man:`gg-error(3)` code on failure.
 
 
 Interaction with UNIX signals
@@ -588,44 +621,44 @@ LibGG installs signal handlers for those signals which are normally
 fatal to the program.  The exact set of functions that is caught depends
 on the software platform.  LibGG installs signal handlers when the
 first LibGG cleanup handler is installed.  These may in fact be installed
-in `ggInit` as LibGG may use cleanups internally.  The only way to be
-sure that the LibGG signal handlers are installed is to install a 
-cleanup after `ggInit`.
+in :man:`ggInit(3)` as LibGG may use cleanups internally.  The only way
+to be sure that the LibGG signal handlers are installed is to install a 
+cleanup after :man:`ggInit(3)`.
 
 
-By setting any signal handler to SIG_IGN before calling `ggInit`, the 
-application can force LibGG to ignore the signal, so that cleanups
+By setting any signal handler to `SIG_IGN` before calling :man:`ggInit(3)`,
+the application can force LibGG to ignore the signal, so that cleanups
 are not run when that particular signal is received.  LibGG will 
 also overload any application signal handlers for fatal signals that 
 are present when it installs a signal handler.  Overloaded signal 
 handlers will be run before cleanups are run when the signal occurs.  
 The overloaded signal handler is not guaranteed to be called exactly as it 
 would be by the main application, for example, support for the long form
-of the signal handler prototype available through sigaction() on some
-systems is not yet implemented, though it may be in the future.
+of the signal handler prototype available through :man:`sigaction(2)` on
+some systems is not yet implemented, though it may be in the future.
 
 
 If the system uses the tradition (broken) UNIX signal behavior where
-signal handlers are set to SIG_DFL to 'block' additional occurances,
+signal handlers are set to `SIG_DFL` to 'block' additional occurances,
 this may result in rare instances where signal handlers are reentered.
 Thus the signal handler for a given signal may call the overloaded
 cleanup multiple times before cleanup functions are called.  This will
 also apply to signal handlers that manipulate the signal mask on more
-advanced sigaction() based systems.
+advanced :man:`sigaction(2)` based systems.
 
 
 Signals that arrive after that signal which triggers the cleanup callbacks
 may have their handlers run before or during the execution of the cleanups.
 
 
-After `ggInit` and `ggRegisterCleanup` are called, individual signals may 
-be overridden by application-specific signal handlers or set to SIG_IGN
-or SIG_DFL.  This will prevent LibGG cleanups from being run when the 
-signal occurs.  Within limits, it is also acceptable to overload the 
-LibGG signal handler.  However it is not acceptable to call the LibGG
-signal handler with signum equal to any signal on which LibGG did not 
-initially install the handler function, and deinitializing LibGG while
-overloading its signal handler may cause undefined bahavior.
+After :man:`ggInit(3)` and `ggRegisterCleanup` are called, individual
+signals may be overridden by application-specific signal handlers or
+set to `SIG_IGN` or `SIG_DFL`.  This will prevent LibGG cleanups from
+being run when the signal occurs.  Within limits, it is also acceptable
+to overload the LibGG signal handler.  However it is not acceptable to
+call the LibGG signal handler with signum equal to any signal on which
+LibGG did not initially install the handler function, and deinitializing
+LibGG while overloading its signal handler may cause undefined bahavior.
 
 
 Short tutorial on writing decent signal handlers
@@ -648,9 +681,9 @@ code for a simple, overloadable signal handler is such::
 This code looks circumlocuitous but each part is important for 
 maintaining overloadability in a portable fashion.  The signal handler 
 should not reinstall itself unless it detects original UNIX signals 
-are in effect by detecting the automatically installed SIG_DFL, or else 
+are in effect by detecting the automatically installed `SIG_DFL`, or else 
 it might get called directly, skipping the parent signal handler.  
-Installing SIG_DFL temporarily should be harmless to BSD style signals 
+Installing `SIG_DFL` temporarily should be harmless to BSD style signals 
 because the OS is required to block stacked signals through some other 
 mechanism until the signal handler returns.
 
@@ -673,7 +706,7 @@ modified as such::
 This is not perfect because it may allow lasthandler to be reentered
 when used on a system with the original UNIX behavior, in the short
 period between when lasthandler is reinstalled and the oldhandler 
-installs SIG_DFL.  However, if the handlers are all reentrant this
+installs `SIG_DFL`.  However, if the handlers are all reentrant this
 should work fine.  In the BSD behavior, this again is harmless because
 other OS mechanisms prevent reentry.
 
@@ -681,7 +714,7 @@ other OS mechanisms prevent reentry.
 Systems without sigaction are pretty cretinous and rarer these days,
 however.  When :man:`sigaction(2)` is available we can assume that
 signal handlers do not need to reinstall themselves as per the
-original UNIX SIG_DFL behavior.  As such no special consideration is
+original UNIX `SIG_DFL` behavior.  As such no special consideration is
 needed to write a proper overloading/overloadable handler, however, in
 order to assure that cleanup functions are only run once even in
 multithreaded, multiprocessor environments, LibGG may need to
@@ -820,15 +853,15 @@ Synopsis
 
    #include <ggi/gg.h>
 
-   int ggSystemOpts(char **rls, gg_option *optlist, int count);
+   int ggSystemOptions(char **rls, gg_option *optlist, int count);
 
-   char *ggParseOpts(const char *str, gg_option *optlist, int count, int flag);
+   char *ggParseOptions(const char *str, gg_option *optlist, int count, int flag);
 
 
 Description
 -----------
 
-`ggSystemOpts` is a front-end for various utilities to retrieve
+`ggSystemOptions` is a front-end for various utilities to retrieve
 configuration information from configuration files/registries/etc
 present in the operating system environment.  What utility is used is
 determined by the first part of each of the strings in :p:`rls`, which
@@ -853,12 +886,12 @@ be searched (For example, to search for an option named "useaccel"
 without respect to section globally in a file, one would specify
 ``basicfile:||/path/to/file||useaccel`` in the :p:`rls` string.)
 
-`ggParseOpts` parses a string :p:`str` of options in LibGG's option 
+`ggParseOptions` parses a string :p:`str` of options in LibGG's option 
 format and places the results in the ".name" members of the :p:`optlist`.  
 The parameter :p:`count` specifies the length of optlist.  The parameter
 :p:`flags` is a bitwise or of values that alter behavior, the only
 one defined at this time being GG_PARSEOPTS_ALLOW_UNKNOWN, which, if
-present, will cause ggParseOpts to ignore options found in the string
+present, will cause ggParseOptions to ignore options found in the string
 for which there are no matching entries in optlist (normally this 
 generates a failure and a warning message).
 
@@ -920,10 +953,10 @@ one byte for a terminating NULL character.
 Return value
 ------------
 
-`ggSystemOpts` returns `0` on success and a negative error code on
+`ggSystemOptions` returns `0` on success and an :man:`gg-error(3)` code on
 failure.
 
-`ggParseOpts` returns the position in :p:`str` after the last character
+`ggParseOptions` returns the position in :p:`str` after the last character
 of a valid option string, or NULL if :p:`str` was determined not to be
 a valid option string.  Even on failure, the contents of :p:`optlist` 
 may have been altered.
@@ -932,7 +965,7 @@ may have been altered.
 LibGG simple task scheduler routines
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggAddTask ggDelTask ggTimeBase
+.. manpage:: 3 ggAddTask ggDelTask ggTimeBase GG_SCHED_TICKS2USECS GG_SCHED_USECS2TICKS
 
 
 Synopsis
@@ -950,9 +983,12 @@ Synopsis
         int                     lasttick; /* last tick run (read-only)       */
 
 	/* Other members present but are for internal use only. */
-  }
+  };
 
   typedef int (gg_task_callback_fn)(struct gg_task *task);
+
+  GG_SCHED_TICKS2USECS(uint32 ticks);
+  GG_SCHED_USECS2TICKS(uint32 usecs);
 
   uint32 ggTimeBase(void);
 
@@ -982,10 +1018,13 @@ per second.  By default LibGG will select 60 ticks per second if it is
 supported, see below for instructions on modifying this behavior.  The
 function `ggTimeBase` is used to find out the size of a tick. 
 
+`GG_SCHED_TICKS2USECS` and `GG_SCHED_USECS2TICKS` are convenient
+macros that simplifies conversion between ticks and microseconds
+and vice versa.
 
 The maximum rate at which a periodic task may run is once per tick.  
 The maximum period (minimum rate) of a LibGG task is the value of the macro 
-GG_SCHED_TICK_WRAP minus one, and is also measured in ticks.
+`GG_SCHED_TICK_WRAP` minus one, and is also measured in ticks.
 
 
 `ggAddTask` will examine the values in the offered task control structure
@@ -994,11 +1033,13 @@ be initialized by filling it with zeros, including the internal-use-only area.
 The task control structure should be further initialized by providing at 
 least a pointer to a callback handler function in the member :p:`cb`, and 
 initializing the :p:`pticks` member to contain the number of ticks between
-each call to the handler function.  The :p: `ncalls` member may be left 
+each call to the handler function.  The :p:`ncalls` member may be left 
 at zero, in which case the task remains scheduled to run once every pticks
 until explicitly deleted, or it may be set to a positive integer to indicate
 that the task should be automatically deleted after the handler has been
-called :p:`ncalls` times.  
+called :p:`ncalls` times. The int return type on the callback hook is only
+there for possible future expansion. For now callbacks should always
+return 0. Other values are undefined.
 
 
 The task control structure must only be used for one task, however a task 
@@ -1019,7 +1060,7 @@ after `ggDelTask` is called, but is guaranteed not to be called after
 
 
 A task can be put to sleep for a certain amount of time in microseconds
-by altering the period of the task to the correct # of ticks, and then
+by altering the period of the task to the correct number of ticks, and then
 that task itself can reset it's period back based on a value in it's
 private hook when it next runs.
 
@@ -1027,6 +1068,7 @@ private hook when it next runs.
 A task can wait for an other task to finish either by writing code
 to poll the other task's flags, or by writing a callback into the
 latter task when it is done to reschedule a list of waiting tasks.
+How a task terminates is entirely up to the author.
 
 
 Each scheduled task is guaranteed never to be reentered by the scheduler.  
@@ -1043,7 +1085,7 @@ number of calls, including the current call, which remain before the
 task is automatically deleted (or zero if the task will never be 
 automatically deleted.)  Thus it is safe to call `ggAddTask` again 
 to reuse the task control structure once the handler has returned 
-with :p:`nticks` equal to 1.  The :p:`lasttick` member will contain 
+with :p:`ncalls` equal to 1.  The :p:`lasttick` member will contain 
 the number of the LibGG scheduler tick being executed, which should 
 increase monotonically unless a problem occurs as noted below, 
 wrapping around modulus the value GG_SCHED_TICK_WRAP.
@@ -1054,7 +1096,7 @@ handler, however, the task handler is free to alter the :p:`pticks`
 and :p:`ncalls` members in the task control structure :p:`task` in order
 to change its period, or increase or decrease the number of calls
 before auto-deletion.  For example, to cancel itself, a task need
-only set `nticks` to 1 before returning.  The task handler may also 
+only set :p:`ncalls` to 1 before returning.  The task handler may also 
 change it's callback function or data hook members.  A write memory
 barrier is included in the scheduler to prevent old values from 
 being seen by other processors on SMP systems.
@@ -1065,13 +1107,13 @@ makes every effort to ensure that drift due to runtime factors is kept
 at a minimum.  When a process is suspended, however, LibGG ticks stop 
 and resume where they left off.  Likewise, when system utilization is 
 very high or tasks are misused the LibGG scheduler may fail to count 
-ticks.  However the `ggCurTime` function will still be accurate in 
-these cases and can be used to detect such situations. 
+ticks.  However the :man:`ggCurTime(3)` function will still be accurate
+in these cases and can be used to detect such situations. 
 
 
 All scheduled LibGG tasks may in the worst case have to be run 
-serialized, and may be postponed slightly while a call to ggAddTask
-or ggDelTask is in progress, so there may be some delay between the 
+serialized, and may be postponed slightly while a call to `ggAddTask`
+or `ggDelTask` is in progress, so there may be some delay between the 
 start of a LibGG tick and the actual execution of the task.  This 
 can be minimized by limiting the duties of task handlers to very 
 short, quick operations.
@@ -1092,20 +1134,20 @@ locks that may already be locked.  In addition, there may be limits
 imposed on the functions which are safe to use inside task handlers
 (that is, only reentrant functions may be safe.)  More detailed
 information on using locks inside LibGG task handlers is contained
-in the manpage for `ggLock`.
+in the manpage for :man:`ggLock(3)`.
 
 
 Scheduled tasks will be canceled, in a somewhat precarious fashion, by 
-a normal call to ggExit().  As such, it is considered best practice to 
-use ggDelTask() to cancel tasks when gracefully deinitializing LibGG or 
+a normal call to :man:`ggExit(3)`.  As such, it is considered best practice to 
+use `ggDelTask` to cancel tasks when gracefully deinitializing LibGG or 
 a library that uses LibGG.
 
 
 Return value
 ------------
 
-`ggAddTask` and `ggDelTask` return `0` on success, a negative error 
-code otherwise.
+`ggAddTask` and `ggDelTask` return `0` on success, an :man:`gg-error(3)` 
+code on failure.
 
 `ggTimeBase` returns an integer between 1 and 1000000, inclusive, which
 represents the number on microseconds between each tick of the LibGG
@@ -1116,15 +1158,15 @@ Environment Variables
 ---------------------
 
 
-If the "-schedhz=speed" option is present in the $GG_OPTS 
+If the "-schedhz=speed" option is present in the `GG_OPTS` 
 environment variable when ggInit is first called, the scheduler
 time base will be set such that the scheduler executes :p:`speed`
-ticks per second.  If this is not possible, ggInit() will fail.
+ticks per second.  If this is not possible, :man:`ggInit(3)` will fail.
 The default speed is 60HZ, or the maximum that the environment
 can support, whichever is less.
 
 
-If the "-signum=n" option is present in the $GG_OPTS 
+If the "-signum=n" option is present in the `GG_OPTS` 
 environment variable when ggInit is first called, and LibGG is
 not compiled with threads support, the UNIX signal used by the
 scheduler may be selected.  If :p:`n` is not a valid signal
@@ -1136,8 +1178,8 @@ Applications using LibGG are forbidden from using this signal for
 other purposes, whether or not tasks are used.
 
 
-If the "-schedthreads=numthreads" option is present in the $GG_OPTS 
-environment variable when ggInit is first called, and LibGG is
+If the "-schedthreads=numthreads" option is present in the `GG_OPTS` 
+environment variable when ggInit is first called, and `LibGG` is
 compiled with threading support, the scheduler will create 
 :p:`numthreads` additional threads to call task handlers.  The default 
 is one additional thread.  If :p:`numthreads` is not valid or causes
@@ -1188,11 +1230,11 @@ example of SWAR is Intel MMX technology.
 `ggGetSwarType` tells which specific SWAR instruction sets the CPU
 implements.  This is useful to choose at runtime a machine-specific 
 implementation of a very calculation-intensive routine.  SWAR detection 
-is done once during ggInit() and the value is cached for future use,
+is done once during :man:`ggInit(3)` and the value is cached for future use,
 thus it should be fast enough to choose implementations on the fly.
 However, due to this, SMP machines must have identical feature sets
 in all processors in order to ensure accurate results (see the
-GG_OPTS option description below.)
+`GG_OPTS` option description below.)
 
 
 Return value
@@ -1278,7 +1320,7 @@ Additionally, 64 bits architectures define the following flags:
 Environment Variable
 --------------------
 
-If the "-banswar=0xhexnumber" option is present in the $GG_OPTS 
+If the "-banswar=0xhexnumber" option is present in the `GG_OPTS` 
 environment variable when ggInit is first called, bits set in the
 :p:`0xhexnumber` field will not be presented to the application 
 in the return value of `ggGetSwarType`.  This feature can be used
@@ -1318,41 +1360,41 @@ Synopsis
 Description
 -----------
 
-The `ggstrlcpy()` and `ggstrlcat()` functions copy and concatenate strings
+The `ggstrlcpy` and `ggstrlcat` functions copy and concatenate strings
 respectively.  They are designed to be safer, more consistent, and less
 error prone replacements for :man:`strncpy(3)` and :man:`strncat(3)`.
-Unlike those functions, `ggstrlcpy()` and `ggstrlcat()` take the full size
+Unlike those functions, `ggstrlcpy` and `ggstrlcat` take the full size
 of the buffer (not just the length) and guarantee to NUL-terminate the
-result (as long as size is larger than 0 or, in the case of `ggstrlcat()`,
-as long as there is at least one byte free in dst).  Note that you should
-include a byte for the NUL in size.  Also note that `ggstrlcpy()` and
-`ggstrlcat()` only operate on true :p:`C` strings.  This means that for
-`ggstrlcpy()` src must be NUL-terminated and for `ggstrlcat()` both src
-and dst must be NUL-terminated.
+result (as long as size is larger than 0 or, in the case of `ggstrlcat`,
+as long as there is at least one byte free in :p:`dst`).  Note that you should
+include a byte for the NUL in size.  Also note that `ggstrlcpy` and
+`ggstrlcat` only operate on true C strings.  This means that for
+`ggstrlcpy` :p:`src` must be NUL-terminated and for `ggstrlcat` both :p:`src`
+and :p:`dst` must be NUL-terminated.
 
-The `ggstrlcpy()` function copies up to siz - 1 characters from the
-NUL-terminated string src to dst, NUL-terminating the result.
+The `ggstrlcpy` function copies up to :p:`siz` - 1 characters from the
+NUL-terminated string :p:`src` to :p:`dst`, NUL-terminating the result.
 
-The `ggstrlcat()` function appends the NUL-terminated string src to the
-end of dst.  It will append at most siz - strlen(dst) - 1 bytes,
+The `ggstrlcat` function appends the NUL-terminated string :p:`src` to the
+end of :p:`dst`.  It will append at most :p:`siz` - strlen(:p:`dst`) - 1 bytes,
 NUL-terminating the result.
 
 
 Return values
 -------------
 
-The `ggstrlcpy()` and `ggstrlcat()` functions return the total length of the
-string they tried to create.  For `ggstrlcpy()` that means the length of src.
-For `ggstrlcat()` that means the initial length of dst plus the length of
-src.  While this may seem somewhat confusing it was done to make truncation
+The `ggstrlcpy` and `ggstrlcat` functions return the total length of the
+string they tried to create.  For `ggstrlcpy` that means the length of :p:`src`.
+For `ggstrlcat` that means the initial length of :p:`dst` plus the length of
+:p:`src`.  While this may seem somewhat confusing it was done to make truncation
 detection simple.
 
-Note however, that if `ggstrlcat()` traverses size characters without finding
+Note however, that if `ggstrlcat` traverses size characters without finding
 a NUL, the length of the string is considered to be size and the destination
 string will not be NUL-terminated (since there was no space for the
-NUL).  This keeps `ggstrlcat()` from running off the end of a string.  In
+NUL).  This keeps `ggstrlcat` from running off the end of a string.  In
 practice this should not happen (as it means that either size is incorrect
-or that dst is not a proper :p:`C` string).  The check exists to prevent
+or that :p:`dst` is not a proper C string).  The check exists to prevent
 potential security problems in incorrect code.
 
 
@@ -1395,7 +1437,7 @@ things up a bit by using a copy instead of an append::
                 goto toolong;
 
 However, one may question the validity of such optimizations, as they defeat
-the whole purpose of ggstrlcpy() and ggstrlcat().
+the whole purpose of `ggstrlcpy` and `ggstrlcat`.
 
 
 See Also
@@ -1408,9 +1450,9 @@ See Also
 History
 -------
 
-`strlcpy()` and `strlcat()` first appeared in OpenBSD 2.4, then in
+`strlcpy` and `strlcat` first appeared in OpenBSD 2.4, then in
 NetBSD 1.4.3 and FreeBSD 3.3.0.
-`ggstrlcpy()` and `ggstrlcat()` has been added to libgg for
+`ggstrlcpy` and `ggstrlcat` has been added to libgg for
 portability.
 
 
@@ -2115,9 +2157,9 @@ Circular queue example
      GG_CIRCLEQ_HEAD(circleq, entry) head;
      struct circleq *headp;                  /* Circular queue head. */
      struct entry {
-             ...
-             GG_CIRCLEQ_ENTRY entries;       /* Circular queue. */
-             ...
+            ...
+            GG_CIRCLEQ_ENTRY(entry) entries; /* Circular queue. */
+            ...
      } *n1, *n2, *np;
 
      GG_CIRCLEQ_INIT(&head);                 /* Initialize the circular queue. */
@@ -2269,8 +2311,8 @@ trees and red-black trees.
 In the macro definitions, :p:`TYPE` is the name tag of a user defined structure
 that must contain a field of type `GG_SPLAY_ENTRY`, or `GG_RB_ENTRY`, named
 :p:`ENTRYNAME`. The argument :p:`HEADNAME` is the name tag of a user defined
-structure that must be declared using the macros `GG_SPLAY_HEAD()` or
-`GG_RB_HEAD()`. The argument :p:`NAME` has to be a unique name prefix for every
+structure that must be declared using the macros `GG_SPLAY_HEAD` or
+`GG_RB_HEAD`. The argument :p:`NAME` has to be a unique name prefix for every
 tree that is defined.
 
 The function prototypes are declared with either `GG_SPLAY_PROTOTYPE` or
@@ -2294,7 +2336,7 @@ The Balance Theorem bounds the total access time for m operations and n
 inserts on an initially empty tree as O((m + n)lg n).  The amortized cost
 for a sequence of m accesses to a splay tree is O(lg n).
 
-A splay tree is headed by a structure defined by the `SPLAY_HEAD()` macro.
+A splay tree is headed by a structure defined by the `SPLAY_HEAD` macro.
 A `GG_SPLAY_HEAD` structure is declared as follows::
 
   GG_SPLAY_HEAD(HEADNAME, TYPE) head;
@@ -2302,17 +2344,17 @@ A `GG_SPLAY_HEAD` structure is declared as follows::
 where :p:`HEADNAME` is the name of the structure to be defined, and struct
 :p:`TYPE` is the type of the elements to be inserted into the tree.
 
-The `GG_SPLAY_ENTRY()` macro declares a structure that allows elements to be
+The `GG_SPLAY_ENTRY` macro declares a structure that allows elements to be
 connected in the tree.
 
 In order to use the functions that manipulate the tree structure, their
-prototypes need to be declared with the `GG_SPLAY_PROTOTYPE()` macro, where
+prototypes need to be declared with the `GG_SPLAY_PROTOTYPE` macro, where
 :p:`NAME` is a unique identifier for this particular tree.  The :p:`TYPE`
 argument is the type of the structure that is being managed by the tree.
-The :p:`FIELD` argument is the name of the element defined by `GG_SPLAY_ENTRY()`.
+The :p:`FIELD` argument is the name of the element defined by `GG_SPLAY_ENTRY`.
 
-The function bodies are generated with the `GG_SPLAY_GENERATE()` macro. It
-takes the same arguments as the `GG_SPLAY_PROTOTYPE()` macro, but should be
+The function bodies are generated with the `GG_SPLAY_GENERATE` macro. It
+takes the same arguments as the `GG_SPLAY_PROTOTYPE` macro, but should be
 used only once.
 
 Finally, the :p:`CMP` argument is the name of a function used to compare trees
@@ -2322,35 +2364,35 @@ returns a value smaller than zero.  If they are equal, the function
 returns zero.  Otherwise, it should return a value greater than zero.
 The compare function defines the order of the tree elements.
 
-The `GG_SPLAY_INIT()` macro initializes the tree referenced by head.
+The `GG_SPLAY_INIT` macro initializes the tree referenced by head.
 
 The splay tree can also be initialized statically by using the
-`GG_SPLAY_INITIALIZER()` macro like this::
+`GG_SPLAY_INITIALIZER` macro like this::
 
   GG_SPLAY_HEAD(HEADNAME, TYPE) head = GG_SPLAY_INITIALIZER(&head);
 
-The `GG_SPLAY_INSERT()` macro inserts the new element elm into the tree.
+The `GG_SPLAY_INSERT` macro inserts the new element elm into the tree.
 
-The `GG_SPLAY_REMOVE()` macro removes the element elm from the tree pointed by
+The `GG_SPLAY_REMOVE` macro removes the element elm from the tree pointed by
 head.
 
-The `GG_SPLAY_FIND()` macro can be used to find a particular element in the
+The `GG_SPLAY_FIND` macro can be used to find a particular element in the
 tree.::
 
   struct TYPE find, *res;
   find.key = 30;
   res = GG_SPLAY_FIND(NAME, head, &find);
 
-The `GG_SPLAY_ROOT()`, `GG_SPLAY_MIN()`, `GG_SPLAY_MAX()`, and `GG_SPLAY_NEXT()`
+The `GG_SPLAY_ROOT`, `GG_SPLAY_MIN`, `GG_SPLAY_MAX`, and `GG_SPLAY_NEXT`
 macros can be used to traverse the tree::
 
   for (np = GG_SPLAY_MIN(NAME, &head); np != NULL; np = GG_SPLAY_NEXT(NAME, &head, np))
 
-Or, for simplicity, one can use the `GG_SPLAY_FOREACH()` macro::
+Or, for simplicity, one can use the `GG_SPLAY_FOREACH` macro::
 
   GG_SPLAY_FOREACH(np, NAME, head)
 
-The `GG_SPLAY_EMPTY()` macro should be used to check whether a splay tree is
+The `GG_SPLAY_EMPTY` macro should be used to check whether a splay tree is
 empty.
 
 
@@ -2368,7 +2410,7 @@ attribute.  It fulfills a set of conditions:
 Every operation on a red-black tree is bounded as O(lg n).  The maximum
 height of a red-black tree is 2lg (n+1).
 
-A red-black tree is headed by a structure defined by the `GG_RB_HEAD()` macro.
+A red-black tree is headed by a structure defined by the `GG_RB_HEAD` macro.
 A `GG_RB_HEAD` structure is declared as follows::
 
   GG_RB_HEAD(HEADNAME, TYPE) head;
@@ -2376,17 +2418,17 @@ A `GG_RB_HEAD` structure is declared as follows::
 where :p:`HEADNAME` is the name of the structure to be defined, and struct
 :p:`TYPE` is the type of the elements to be inserted into the tree.
 
-The `GG_RB_ENTRY()` macro declares a structure that allows elements to be
+The `GG_RB_ENTRY` macro declares a structure that allows elements to be
 connected in the tree.
 
 In order to use the functions that manipulate the tree structure, their
-prototypes need to be declared with the `GG_RB_PROTOTYPE()` macro, where
+prototypes need to be declared with the `GG_RB_PROTOTYPE` macro, where
 :p:`NAME` is a unique identifier for this particular tree. The :p:`TYPE`
 argument is the type of the structure that is being managed by the tree.
-The :p:`FIELD` argument is the name of the element defined by `GG_RB_ENTRY()`.
+The :p:`FIELD` argument is the name of the element defined by `GG_RB_ENTRY`.
 
-The function bodies are generated with the `GG_RB_GENERATE()` macro. It
-takes the same arguments as the `GG_RB_PROTOTYPE()` macro, but should be
+The function bodies are generated with the `GG_RB_GENERATE` macro. It
+takes the same arguments as the `GG_RB_PROTOTYPE` macro, but should be
 used only once.
 
 Finally, the :p:`CMP` argument is the name of a function used to compare trees
@@ -2396,34 +2438,34 @@ returns a value smaller than zero. If they are equal, the function
 returns zero.  Otherwise, it should return a value greater than zero.
 The compare function defines the order of the tree elements.
 
-The `GG_RB_INIT()` macro initializes the tree referenced by head.
+The `GG_RB_INIT` macro initializes the tree referenced by head.
 
 The redblack tree can also be initialized statically by using the
-`GG_RB_INITIALIZER()` macro like this::
+`GG_RB_INITIALIZER` macro like this::
 
   GG_RB_HEAD(HEADNAME, TYPE) head = GG_RB_INITIALIZER(&head);
 
-The `GG_RB_INSERT()` macro inserts the new element elm into the tree.
+The `GG_RB_INSERT` macro inserts the new element elm into the tree.
 
-The `GG_RB_REMOVE()` macro removes the element elm from the tree pointed by
+The `GG_RB_REMOVE` macro removes the element elm from the tree pointed by
 head.
 
-The `GG_RB_FIND()` macro can be used to find a particular element in the tree.::
+The `GG_RB_FIND` macro can be used to find a particular element in the tree.::
 
   struct TYPE find, *res;
   find.key = 30;
   res = GG_RB_FIND(NAME, head, &find);
 
-The GG_RB_ROOT()`, `GG_RB_MIN()`, `GG_RB_MAX()`, and `GG_RB_NEXT()` macros can be used to
+The `GG_RB_ROOT`, `GG_RB_MIN`, `GG_RB_MAX`, and `GG_RB_NEXT` macros can be used to
 traverse the tree::
 
   for (np = RB_MIN(NAME, &head); np != NULL; np = RB_NEXT(NAME, &head, np))
 
-Or, for simplicity, one can use the RB_FOREACH() macro::
+Or, for simplicity, one can use the `RB_FOREACH` macro::
 
   GG_RB_FOREACH(np, NAME, head)
 
-The GG_RB_EMPTY() macro should be used to check whether a red-black tree is
+The `GG_RB_EMPTY` macro should be used to check whether a red-black tree is
 empty.
 
 
@@ -2438,7 +2480,7 @@ Trying to free a tree in the following way is a common error::
            }
            free(head);
 
-Since var is free'd, the `FOREACH()` macro refers to a pointer that may
+Since var is free'd, the `FOREACH` macro refers to a pointer that may
 have been reallocated already.  Proper code needs a second variable.::
 
            for (var = GG_SPLAY_MIN(NAME, head); var != NULL; var = nxt) {
@@ -2447,11 +2489,11 @@ have been reallocated already.  Proper code needs a second variable.::
                    free(var);
            }
 
-Both `GG_RB_INSERT()` and `GG_SPLAY_INSERT()` return NULL if the element was
+Both `GG_RB_INSERT` and `GG_SPLAY_INSERT` return NULL if the element was
 inserted in the tree successfully, otherwise they return a pointer to the
 element with the colliding key.
 
-Accordingly, `GG_RB_REMOVE()` and `GG_SPLAY_REMOVE()` return the pointer to the
+Accordingly, `GG_RB_REMOVE` and `GG_SPLAY_REMOVE` return the pointer to the
 removed element, otherwise they return NULL to indicate an error.
 
 

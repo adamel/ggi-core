@@ -22,7 +22,7 @@ input-ipaq-touchscreen		input/ipaq_touchscreen.@DLLEXT@
 input-zaurus-touchscreen	input/zaurus.@DLLEXT@
 input-kii			input/kii.@DLLEXT@
 input-cocoa			input/cocoa.@DLLEXT@
-
+input-quartz			input/quartz.@DLLEXT@
 
 # Aliases
 null				input/null.@DLLEXT@
@@ -44,6 +44,7 @@ ipaq-ts                         input/ipaq_touchscreen.@DLLEXT@
 zaurus-ts                       input/zaurus.@DLLEXT@
 kii				input/kii.@DLLEXT@
 cocoa				input/cocoa.@DLLEXT@
+quartz				input/quartz.@DLLEXT@
 
 
 #

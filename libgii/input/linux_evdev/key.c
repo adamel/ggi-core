@@ -455,8 +455,8 @@ GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 		label = GIIK_NIL;
 		break;
 	default:
-		GIIDPRINT_EVENTS("GII_levdev_key2label: Unknown keycode 0x%x.\n",
-				 key);
+		DPRINT_EVENTS("GII_levdev_key2label: Unknown keycode 0x%x.\n",
+			      key);
 		break;
 	}
 

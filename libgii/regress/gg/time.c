@@ -73,7 +73,7 @@ static void testcase1(const char *desc)
 					"actual pause: %i microseconds\n"
 					"step estimate: %i microseconds\n"
 					"ggUSlumber() probably incorrectly implemented\n",
-					expected_pause, actual_pause);
+					expected_pause, actual_pause, step_estimate);
 			return;
 		}
 

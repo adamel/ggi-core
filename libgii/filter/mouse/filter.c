@@ -35,6 +35,8 @@
 #include <strings.h>
 #endif
 
+#include <ggi/internal/gg.h>
+#include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -164,10 +166,10 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 		send_devinfo(inp); 
 	}
 	
-	GIIDPRINT_MISC("filter-mouse: Filt check.\n");
+	DPRINT_MISC("filter-mouse: Filt check.\n");
 	if (event->any.origin==inp->origin) 
 		return 0;	/* avoid recursion ! */
-	GIIDPRINT_MISC("filter-mouse: Real check.\n");
+	DPRINT_MISC("filter-mouse: Real check.\n");
 
 	/* Track modifiers. This allows to use stuff like shift-clicking */
 	if (event->any.type==evKeyPress  ||
@@ -199,7 +201,7 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 	for(entry = priv->entry;entry;entry = entry->next) {
 
 
-		GIIDPRINT_MISC("filter-mouse: Checking entry %p.\n",entry);
+		DPRINT_MISC("filter-mouse: Checking entry %p.\n",entry);
 		if ((priv->modifiers&entry->modifier_mask)!=
 		    entry->modifier_value) continue;	/* Modifiers are wrong. Forget it. */
 
@@ -264,7 +266,7 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 				continue; /* Something is WRONG here. */
 		}
 	}
-	GIIDPRINT_MISC("filter-mouse: Checking entry %p.\n",entry);
+	DPRINT_MISC("filter-mouse: Checking entry %p.\n",entry);
 
 	if (has&HASABS) {
 		_giiEvQueueAdd(inp, (gii_event *) &pmabs);
@@ -273,7 +275,7 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 		_giiEvQueueAdd(inp, (gii_event *) &pmrel);
 	}
 	
-	if (ret) GIIDPRINT_MISC("filter-mouse: Eating event.\n");
+	if (ret) DPRINT_MISC("filter-mouse: Eating event.\n");
 
 	return ret;
 }
@@ -283,7 +285,7 @@ static int GII_fmouse_close(gii_input *inp)
 	fmouse_priv   *priv = inp->priv;
 	mapping_entry *entry,*next;
 
-	GIIDPRINT_MISC("GII_fmouse_close(%p) called\n", inp);
+	DPRINT_MISC("GII_fmouse_close(%p) called\n", inp);
 
 	entry=priv->entry;
 	while(entry) {
@@ -339,7 +341,7 @@ static int checkkeyword(char *str,char **endptr,const char *list[],int numlist) 
 			return x;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 static int fmouse_doload(const char *filename,fmouse_priv *priv) {
@@ -355,14 +357,14 @@ static int fmouse_doload(const char *filename,fmouse_priv *priv) {
 	
 	while(*ptr) ptr=&((*ptr)->next);
 
-	GIIDPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
-		       filename ? filename : "(nil)");
+	DPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
+		    filename ? filename : "(nil)");
 	if ( NULL==(infile=fopen(filename,"r")) ) {
 		return GGI_ENOFILE;
 	}
 	while(fgets(buffer,2048,infile)) {
 		line++;
-		/* GIIDPRINT_MISC("filter-mouse should parse %s\n",buffer); - Shouldn't be needed anymore. */
+		/* DPRINT_MISC("filter-mouse should parse %s\n",buffer); - Shouldn't be needed anymore. */
 		entry.next=NULL;
 		parsepoint=pp2=buffer;
 		switch(entry.from=checkkeyword(parsepoint=pp2,&pp2,maptypelist,MAP_TO)) {
@@ -401,7 +403,7 @@ static int fmouse_doload(const char *filename,fmouse_priv *priv) {
 		if (MAP_TO!=checkkeyword(parsepoint=pp2,&pp2,maptypelist,MAP_END)) {
 			expect="TO";
 			error:
-			GIIDPRINT_MISC("filter-mouse Parse error at %d:%s (expecting %s)\n",line,parsepoint,expect);
+			DPRINT_MISC("filter-mouse Parse error at %d:%s (expecting %s)\n",line,parsepoint,expect);
 			continue;
 		}
 		switch(entry.to=checkkeyword(parsepoint=pp2,&pp2,maptypelist,MAP_TO)) {
@@ -479,8 +481,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fmouse_priv   *priv;
 
-	GIIDPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", inp,
-		       args ? args : "");
+	DPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", inp,
+		    args ? args : "");
 
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
@@ -498,7 +500,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIhandler = GII_fmouse_handler;
 	inp->GIIclose   = GII_fmouse_close;
 
-	GIIDPRINT_MISC("filter-mouse fully up\n");
+	DPRINT_MISC("filter-mouse fully up\n");
 
 	return 0;
 }

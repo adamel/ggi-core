@@ -187,13 +187,13 @@ kii_error_t kiiInit(kii_context_t *ctx, const gg_option *options)
 		return errno;
 	}
 
-	GIIDPRINT("Identified to KII mapper %s-%i.%i.%i-%i.\n",
-		  identify.result.mapper,
-		  identify.result.mapper_version.major,
-		  identify.result.mapper_version.minor,
-		  identify.result.mapper_version.patch,
-		  identify.result.mapper_version.extra);
-
+	DPRINT("Identified to KII mapper %s-%i.%i.%i-%i.\n",
+	       identify.result.mapper,
+	       identify.result.mapper_version.major,
+	       identify.result.mapper_version.minor,
+	       identify.result.mapper_version.patch,
+	       identify.result.mapper_version.extra);
+	
 #if 0
 	memset(&ctx->keymap_info, 0, sizeof(ctx->keymap_info));
 	if (ioctl(ctx->mapper.fd, KIIC_MAPPER_GET_KEYMAP_INFO,
@@ -203,14 +203,14 @@ kii_error_t kiiInit(kii_context_t *ctx, const gg_option *options)
 		return errno;
 	}
 
-	GIIDPRINT("keymap info: fn_buf_size %i, fn_str_size %i, "
-		  "keymin %i, keymax %i, keymap_size %i, combine_size %i",
-		  ctx->keymap_info.fn_buf_size,
-		  ctx->keymap_info.fn_str_size,
-		  ctx->keymap_info.keymin,
-		  ctx->keymap_info.keymax,
-		  ctx->keymap_info.keymap_size,
-		  ctx->keymap_info.combine_size);
+	DPRINT("keymap info: fn_buf_size %i, fn_str_size %i, "
+	       "keymin %i, keymax %i, keymap_size %i, combine_size %i",
+	       ctx->keymap_info.fn_buf_size,
+	       ctx->keymap_info.fn_str_size,
+	       ctx->keymap_info.keymin,
+	       ctx->keymap_info.keymax,
+	       ctx->keymap_info.keymap_size,
+	       ctx->keymap_info.combine_size);
 #endif
 
 	return KII_EOK;
@@ -405,8 +405,7 @@ kii_error_t kiiGetKeymap(kii_context_t *kii, kii_unicode_t *map,
 	kii_u_t key;
 
 	if ((NULL == map) || (keymax < keymin)) {
-
-		return -EINVAL;
+		return -KII_ERRNO(LIB, INVAL);
 	}
 
 	get_keymap.request.keymap = keymap;

@@ -1,3 +1,4 @@
+AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.filter.keytrans"'
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 keytrans_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 
@@ -13,3 +14,5 @@ giiconfdata_DATA = keytrans
 filterlibdir = ${libdir}/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS keytrans
+
+MAINTAINERCLEANFILES = Makefile.in

@@ -7,7 +7,10 @@ AC_DEFUN([AC_USLEEP_VOID],
 [AC_LANG_PROGRAM(
 [AC_INCLUDES_DEFAULT()],[int i; i = usleep(1); return(0);])],
 [ac_cv_usleep_void=no],[ac_cv_usleep_void=yes])])
-if test $ac_cv_usleep_void = yes; then
+dnl usleep on AIX (4.2.1 at least) is broken and sometimes
+dnl returns 0 even though the requested time has not elapsed.
+dnl Treat usleep on AIX as if it does not return anything at all.
+if test "$ac_cv_usleep_void" = "yes" -o "$os" = "os_aix"; then
   AC_DEFINE(GG_USLEEP_VOID, 1,
             [Define to 1 if the `usleep' function returns void.])
 fi

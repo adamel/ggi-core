@@ -29,6 +29,7 @@
 #include <string.h>
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -77,25 +78,25 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 	
 	if (di_sent==0) { di_sent=1;send_devinfo(inp); }
 	
-	GIIDPRINT_MISC("filter-keymap: Filt check.\n");
+	DPRINT_MISC("filter-keymap: Filt check.\n");
 	if (event->any.origin==inp->origin) 
 		return 0;	/* avoid recursion ! */
-	GIIDPRINT_MISC("filter-keymap: Real check.\n");
+	DPRINT_MISC("filter-keymap: Real check.\n");
 
 	if (event->any.type!=evKeyPress &&
 		event->any.type!=evKeyRelease &&
 		event->any.type!=evKeyRepeat)
 		return 0; /* No keyboard event - ignore it */
 
-	GIIDPRINT_MISC("filter-keymap: Key event - looking.\n");
+	DPRINT_MISC("filter-keymap: Key event - looking.\n");
 
 	for(x=priv->numentries,entry=priv->table;x--;entry++) {
-		GIIDPRINT_MISC("filter-keymap: Table.\n");
+		DPRINT_MISC("filter-keymap: Table.\n");
 		if ( (event->key.modifiers&entry->modifier_mask) == entry->modifier_value &&
 		     (entry->symin   ==GIIK_NIL || entry->symin   ==event->key.sym) && 
 		     (entry->labelin ==GIIK_NIL || entry->labelin ==event->key.label) && 
 		     (entry->buttonin==GIIK_NIL || entry->buttonin==event->key.button) ) {
-			GIIDPRINT_MISC("filter-keymap: Key event - got it - sending.\n");
+			DPRINT_MISC("filter-keymap: Key event - got it - sending.\n");
 			fkey_send_key(inp,
 				event->key.type,
 				(event->key.modifiers&~entry->modifier_changemask)|entry->modifier_ormask,
@@ -112,7 +113,7 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 static int GII_fkey_close(gii_input *inp)
 {
 	fkey_priv   *priv = inp->priv;
-	GIIDPRINT_MISC("GII_fkey_close(%p) called\n", inp);
+	DPRINT_MISC("GII_fkey_close(%p) called\n", inp);
 
 	free(priv->table);
 	free(inp->priv);
@@ -156,13 +157,13 @@ static int fkey_doload(const char *filename,fkey_priv *priv) {
 	mapping_entry *newmap,mapbuf;
 	char buffer[2048];
 
-	GIIDPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
-		       filename ? filename : "(nil)");
+	DPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
+		    filename ? filename : "(nil)");
 	if ( NULL==(infile=fopen(filename,"r")) ) {
 		return GGI_ENOFILE;
 	}
 	while(fgets(buffer,2048,infile)) {
-		if ( 10 != sscanf(buffer,"%d %d %d %d %d %d %d %d %d %d",
+		if ( 10 != sscanf(buffer,"%u %u %u %u %u %u %u %u %u %u",
 			&mapbuf.modifier_mask,
 			&mapbuf.modifier_value,
 			&mapbuf.buttonin,
@@ -174,7 +175,7 @@ static int fkey_doload(const char *filename,fkey_priv *priv) {
 			&mapbuf.labelout,
 			&mapbuf.symout
 			) ) continue;	/* Seems not a legal entry */
-		GIIDPRINT_MISC("filter-keymap have entry #%d\n",priv->numentries);
+		DPRINT_MISC("filter-keymap have entry #%d\n",priv->numentries);
 		newmap=realloc(priv->table,(priv->numentries+1)*sizeof(mapping_entry));
 		if (newmap) {
 			priv->table=newmap;
@@ -231,8 +232,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fkey_priv   *priv;
 
-	GIIDPRINT_MISC("filter-keymap init(%p, \"%s\") called\n", inp,
-		       args ? args : "");
+	DPRINT_MISC("filter-keymap init(%p, \"%s\") called\n", inp,
+		    args ? args : "");
 
 	priv = malloc(sizeof(fkey_priv));
         if (priv == NULL) return GGI_ENOMEM;
@@ -250,8 +251,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->priv       = priv;
 	inp->GIIhandler = GII_fkey_handler;
 	inp->GIIclose   = GII_fkey_close;
-
-	GIIDPRINT_MISC("filter-keymap fully up\n");
-
+	
+	DPRINT_MISC("filter-keymap fully up\n");
+	
 	return 0;
 }

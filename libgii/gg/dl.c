@@ -3,7 +3,7 @@
 
    LibGG - General Module loading code
 
-   Copyright (C) 2004  Eric Faurot [eric.faurot@info.unicaen.fr]
+   Copyright (C) 2004  Eric Faurot [eric.faurot@gmail.com]
    Copyright (C) 1998  MenTaLguY   [mentalg@geocities.com]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -30,34 +30,81 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/gg.h>
+#include <ggi/gg-queue.h>
+#include <ggi/internal/gg.h>
 #include <ggi/internal/gg_debug.h>
+
+/*
+**
+** PUBLIC API
+**
+** This should go into include/ggi/gg.h when the new API will be exposed.
+**
+*/
+
+typedef void * gg_bundle;
+
+struct gg_symbol {
+	const char * name;
+	void *       addr;
+};
+
+/* GGAPIFUNC */
+int  ggAddSymtable(const char * name, struct gg_symbol * symbols);
+/* GGAPIFUNC */
+void ggDelSymtable(const char * name);
+
+/* GGAPIFUNC */
+gg_bundle ggOpenBundle(const char *location);
+/* GGAPIFUNC */
+void      ggCloseBundle(gg_bundle bundle);
+/* GGAPIFUNC */
+void *    ggSearchBundle(gg_bundle bundle, const char * symbol);
+
+/*
+** End of PUBLIC API
+*/
 
 typedef enum {
 	GG_BUNDLE_DYNAMIC,
 	GG_BUNDLE_BUILTIN
 } gg_bundle_type_t;
 
-#define GG_DIRECTIVE_BUILTIN "/!builtin:"
+
+
+static GG_LIST_HEAD(symtable_list, _gg_symtable) symtables;
+
+struct _gg_symtable {
+	const char       * name;
+	struct gg_symbol * symbols;
+	int                usage;
+	GG_LIST_ENTRY(_gg_symtable) entries;
+};
+
+static GG_LIST_HEAD(bundle_list, _gg_bundle) bundles;
 
 struct _gg_bundle {
 	char              * name;  /* bundle location    */
 	gg_bundle_type_t    type;  /* GG_BUNDLE_DYNAMIC or GG_BUNDLE_BUILTIN */
 	int                 usage; /* reference counting */
 	void  *             hand;  /* underlying objects */
-	struct _gg_bundle * prev;
-	struct _gg_bundle * next;
+	GG_LIST_ENTRY(_gg_bundle) entries;
 };
 
-struct _gg_symtable {
-	const  char * name;
-	struct gg_symbol    * symbols;
-	struct _gg_symtable * next;
-};
+#define FOREACH_BUNDLE(n) GG_LIST_FOREACH(n, &bundles, entries)
+#define REMOVE_BUNDLE(n)  GG_LIST_REMOVE(n, entries)
+#define APPEND_BUNDLE(n)  GG_LIST_INSERT_HEAD(&bundles, n, entries)
 
-static struct _gg_symtable * _symtables = NULL;
-static struct _gg_bundle   * _bundles   = NULL;
+#define FOREACH_SYMTABLE(n) GG_LIST_FOREACH(n, &symtables, entries)
+#define REMOVE_SYMTABLE(n)  GG_LIST_REMOVE(n, entries)
+#define APPEND_SYMTABLE(n)  GG_LIST_INSERT_HEAD(&symtables, n, entries)
 
+
+int _ggBundleInit(void) {
+	GG_LIST_INIT(&bundles);
+	GG_LIST_INIT(&symtables);
+	return 0;
+}
 
 /*
 ** Symbol tables
@@ -66,64 +113,52 @@ static struct _gg_bundle   * _bundles   = NULL;
 int ggAddSymtable(const char * name, struct gg_symbol * symbols) {
 	struct _gg_symtable * n;
 	
-	GGDPRINT_BNDL("Addind symtable '%s'\n",name);
-	
-	n = _symtables;
-	
-	while(n) {
-		if (!strcmp(n->name, name))
-			break;
-		n = n->next;
-	}
-	
-	if(n) {
-		GGDPRINT_BNDL("Symtable '%s' already registered\n",name);
-		return GGI_EBUSY;
+	FOREACH_SYMTABLE(n) {
+		if (!strcmp(n->name, name)) {
+			DPRINT_BNDL("symtable '%s' already registered\n",name);
+			return GGI_EBUSY;
+		}
 	}
 	
 	n = malloc(sizeof(*n));
 	if (n == NULL) {
-		GGDPRINT_BNDL("Out of memory in _ggSymtable\n");
+		DPRINT_BNDL("out of memory in _ggSymtable()\n");
 		return GGI_ENOMEM;
 	}
 	
 	n->name    = name;
 	n->symbols = symbols;
-	n->next    = _symtables;
+	n->usage   = 0;
 	
-	_symtables = n;
+	APPEND_SYMTABLE(n);
 	
 	return GGI_OK;
 }
 
 void ggDelSymtable(const char * name) {
-	struct _gg_symtable ** n;
+	struct _gg_symtable * n;
 	
-	GGDPRINT_BNDL("Removing symtable '%s'\n",name);
-	
-	n = &_symtables;
-	while(*n) {
-		if (!strcmp((*n)->name, name))
-			break;
-		n = &((*n)->next);
+	FOREACH_SYMTABLE(n) {
+		if (!strcmp(n->name, name)) {
+			if (n->usage) {
+				DPRINT_BNDL("symtable '%s' usecount is %i\n",
+					    name,
+					    n->usage);
+				return;
+			}
+			REMOVE_SYMTABLE(n);
+			free(n);
+			return;
+		}
 	}
 	
-	if (*n == NULL) {
-		GGDPRINT_BNDL("Symtable '%s' not registered\n",name);
-		return ;
-	}
-	
-	*n = (*n)->next;
-	free(*n);
+	DPRINT_BNDL("symtable '%s' not registered\n", name);
 }
 
 
 static
-void * _ggSearchSymtable(struct _gg_symtable * symtable, const char * symbol) {
+void * _ggSearchSymtable(const struct _gg_symtable * symtable, const char * symbol) {
 	struct gg_symbol * res;
-	
-	GGDPRINT_BNDL("Searching '%s' in symtable '%s'\n",symtable->name,
-		      symbol);
 	
 	res = symtable->symbols;
 	while(res->name) {
@@ -135,113 +170,126 @@ void * _ggSearchSymtable(struct _gg_symtable * symtable, const char * symbol) {
 	return NULL;
 }
 
-
-
-static struct _gg_symtable * _trySymtables(const char * name) {
-	struct _gg_symtable * res;
-	unsigned int i;
-	
-	for(i=0; i < sizeof(GG_DIRECTIVE_BUILTIN)-1; i++)
-		if (name[i] != GG_DIRECTIVE_BUILTIN[i])
-			return NULL;
-	
-	name = name+i;	
-	res = _symtables;
-	while(res) {
-		if (!strcmp(res->name, name))
-			return res;
-		res = res->next;
-	}
-	return NULL;
-}
-
 /*
 ** Bundles
 */
+
+static void _incUsage (struct _gg_bundle *bundle) {
+	
+	bundle->usage += 1;
+	
+	switch(bundle->type) {
+	case GG_BUNDLE_DYNAMIC:
+		break;
+	case GG_BUNDLE_BUILTIN:
+		((struct _gg_symtable *)(bundle->hand))->usage += 1;
+	default:
+		break;
+	}
+}
+
+static void _decUsage (struct _gg_bundle *bundle) {
+	
+	bundle->usage -= 1;
+	
+	switch(bundle->type) {
+	case GG_BUNDLE_DYNAMIC:
+		break;
+	case GG_BUNDLE_BUILTIN:
+		((struct _gg_symtable *)(bundle->hand))->usage -= 1;
+	default:
+		break;
+	}
+}
 
 static struct _gg_bundle * _ggNewBundle(gg_bundle_type_t type,
 					const char * location, void * hand) {
 	struct _gg_bundle   * res;
 	
-	GGDPRINT_BNDL("New bunble type='%i' location='%s' hand=%p\n",
-		      type, location, hand);
-	
 	res = malloc(sizeof(*res));
 	
 	if (res == NULL) {
-		GGDPRINT_BNDL("Out of memory in _ggNewBundle\n");
+		DPRINT_BNDL("out of memory in _ggNewBundle()\n");
 		return NULL;
 	}
 	
 	res->name  = strdup(location);
 	
 	if (res->name == NULL) {
-		GGDPRINT_BNDL("Out of memory in _ggNewBundle\n");
+		DPRINT_BNDL("out of memory in _ggNewBundle()\n");
 		free(res);
 		return NULL;
 	}
 	
 	res->type  = type;
-	res->usage = 1;
+	res->usage = 0;
 	res->hand  = hand;
-	res->prev  = NULL;
-	res->next  = _bundles;
-	if (_bundles) _bundles->prev = res;
-	_bundles   = res;
+	
+	APPEND_BUNDLE(res);
 	
 	return res;
 }
 
-gg_bundle ggLoadBundle(const char *location) {
-	
-	struct _gg_bundle   * res;
+gg_bundle ggOpenBundle(const char *location) {
+	struct _gg_bundle   * bundle;
 	struct _gg_symtable * symtable;
-	void   * ret;
+	void * ret;
 	
-	GGDPRINT_BNDL("ggLoadBundle(location='%s')\n", location);
+	DPRINT_BNDL("ggGetBundle(\"%s\")\n", location);
 	
 	/* See if it is already there */
 	
-	res = _bundles;
-	while(res) {
-		if (strcmp(res->name, location) == 0) {
-			res->usage++;
-			return (gg_bundle)res;
+	FOREACH_BUNDLE(bundle) {
+		if (strcmp(bundle->name, location) == 0) {
+			DPRINT_BNDL("bundle \"%s\") already loaded\n", location);
+			goto ok;
 		}
-		res = res->next;
 	}
 	
 	/* Try builtins */
 	
-	symtable = _trySymtables(location);
-	if(symtable) {
-		return (gg_bundle)_ggNewBundle(GG_BUNDLE_BUILTIN, location, symtable);
-	}
+	FOREACH_SYMTABLE(symtable)
+		if (!strcmp(symtable->name, location)) {
+			DPRINT_BNDL("new bundle \"%s\" from symtable \"%s\"\n",
+				    location, symtable->name);
+			bundle = _ggNewBundle(GG_BUNDLE_BUILTIN, location, symtable);
+			goto ok;
+		}
 	
 	/* Fallback to system dl */
 	
 	ret = GGOPENLIB(location);
+	/*
+	** NOTE: GGOPENLIBGLOBAL is never used.
+	*/
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
-			GGDPRINT_BNDL("Unable to open lib: %s\n", err);
+			DPRINT_BNDL("unable to open lib: %s\n", err);
 		}
 		return NULL;
 	}
 	
-	res = _ggNewBundle(GG_BUNDLE_DYNAMIC, location, ret);
-	if(res == NULL) GGCLOSELIB(ret);
+	DPRINT_BNDL("new bundle \"%s\" from library\n", location);
+	bundle = _ggNewBundle(GG_BUNDLE_DYNAMIC, location, ret);
+	if (bundle) goto ok;
 	
-	return (gg_bundle)res;
+	GGCLOSELIB(ret);
+	
+	/* Failed */
+	
+	return NULL;
+	
+ok:
+	if(bundle) _incUsage(bundle);
+	return (gg_bundle)bundle;
 }
 
 
-
-void ggFreeBundle(gg_bundle _bundle) {
-	
+void ggCloseBundle(gg_bundle _bundle) {
 	struct _gg_bundle *bundle = (struct _gg_bundle *)_bundle;
 	
-	bundle->usage--;
+	_decUsage(bundle);
 	
 	if(bundle->usage == 0) {
 		switch(bundle->type) {
@@ -253,20 +301,11 @@ void ggFreeBundle(gg_bundle _bundle) {
 		default:
 			break;
 		}
-		if(bundle->prev) {
-			bundle->prev->next = bundle->next;
-		} else {
-			_bundles = bundle->next;
-		}
-		if(bundle->next) {
-			bundle->next->prev = bundle->prev;
-		}
+		REMOVE_BUNDLE(bundle);
 		free(bundle->name);
 		free(bundle);
 	}
 }
-
-
 
 
 void * ggSearchBundle(gg_bundle _bundle, const char *symbol) {
@@ -282,4 +321,48 @@ void * ggSearchBundle(gg_bundle _bundle, const char *symbol) {
 		break;
 	}
 	return NULL;
+}
+
+/*
+** Compatibility layer for the former API.
+*/
+
+gg_module ggLoadModule(const char *filename, int flags) {
+	
+	return (gg_module)ggOpenBundle(filename);
+	
+}
+
+gg_module ggMLoadModule(const void *conf, const char *name,
+			const char *version, int flags) {
+	const char *filename;
+	
+	if ((filename = ggMatchConfig(conf, name, version)) == NULL) {
+		return GG_MODULE_NULL;
+	}
+	
+	return ggLoadModule(filename, flags);
+}
+
+void *ggGetSymbolAddress(gg_module module, const char *symbol)
+{
+#ifdef GG_SYMPREFIX
+	void *ret;
+	char *buffer;
+	int buffer_len;
+	
+	buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
+	buffer = malloc(buffer_len);
+	ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
+	ggstrlcat(buffer, symbol, buffer_len);
+	ret = ggSearchBundle((gg_bundle)module, buffer);
+	free(buffer);
+	return ret;
+#else
+	return ggSearchBundle((gg_bundle)module, symbol);
+#endif
+}
+
+void ggFreeModule(gg_module module) {
+	ggCloseBundle((gg_bundle)module);
 }

@@ -51,7 +51,7 @@ GII_vgl_poll(struct gii_input *inp, void *arg)
 	int read_len;
 	int ret, i;
 
-	GIIDPRINT_EVENTS("GII_vgl_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_vgl_poll(%p, %p) called\n", inp, arg);
 
 	read_len = 0;
 	while (read_len < MAX_INPUTS) {
@@ -121,7 +121,7 @@ GIIclose(struct gii_input *inp)
 	VGLKeyboardEnd();
 	free(priv);
 
-	GIIDPRINT_LIBS("FreeBSD vgl closing.\n");
+	DPRINT_LIBS("FreeBSD vgl closing.\n");
 
 	return 0;
 }
@@ -132,7 +132,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_vgl_priv *priv;
 	int error = 0;
 	
-	GIIDPRINT_LIBS("FreeBSD vgl starting.\n");
+	DPRINT_LIBS("FreeBSD vgl starting.\n");
 
 	/* XXX Only on per link */
 	VGLKeyboardInit(VGL_CODEKEYS);
@@ -176,7 +176,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	send_devinfo(inp);
 
-	GIIDPRINT_LIBS("FreeBSD vgl up.\n");
+	DPRINT_LIBS("FreeBSD vgl up.\n");
 
 	return 0;
 

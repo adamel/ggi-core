@@ -1,4 +1,4 @@
-.TH "libgg" 7 "2004-10-29 13:21:33 CEST" "libgg-current" GGI
+.TH "libgg" 7 "2004-10-29" "libgg-current" GGI
 .SH NAME
 \fBlibgg\fR : Handy, portable wrappers for several basic OS features
 .SH DESCRIPTION
@@ -60,18 +60,19 @@ system (\fBggGetUserDir(3)\fR, \fBggParseTarget\fR, \fBggLoadConfig\fR, \fBggFre
 pluggable module support but can be useful for other things if you like 
 the format.
 .SH ENVIRONMENT VARIABLE:
-LibGG uses the environment variable $GG_OPTS, and expects it to contain
-a valid option string as documented in the manpage for \fBggParseOpts\fR.
-The available options are documented along with the LibGG API functions 
-which they most affect.
+LibGG uses the environment variable \fIGG_OPTS\fR, and expects it to
+contain a valid option string as documented in the manpage for
+\fBggParseOpts\fR.  The available options are documented along with the
+LibGG API functions which they most affect.
 .SH RESERVED SIGNAL:
-LibGG requires the exclusive use of one signal under certain environments.
-This signal defaults to SIGPROF, where available, but may be configured 
-through the GG_OPTS option "-signum=n" where \fIn\fR represents the 
-numerical value of the signal to use.  This signal should not be one of 
-the fatal signals handled by the LibGG cleanup facilities, and must be 
-a signal onto which a handler may be assigned.  Applications should not 
-install handlers or alter the signal handler in any way for this signal.
+LibGG requires the exclusive use of one signal under certain
+environments.  This signal defaults to SIGPROF, where available, but
+may be configured through the GG_OPTS option \fB'-signum=n'\fR where
+\fIn\fR represents the numerical value of the signal to use.  This
+signal should not be one of the fatal signals handled by the LibGG
+cleanup facilities, and must be a signal onto which a handler may be
+assigned.  Applications should not install handlers or alter the
+signal handler in any way for this signal.
 .SH BUGS:
 There is still some legacy to \fBLibGGI\fR in some of the namespace, 
 especially \fBGGI_LITTLE_ENDIAN\fR is currently the real name for
@@ -79,7 +80,7 @@ especially \fBGGI_LITTLE_ENDIAN\fR is currently the real name for
 to replace it.  Deprecation will take a few revisions as it must 
 be done in an orderly fashion.
 
-Likewise the header file is included as \fB&lt;ggi/gg.h&gt;\fR but we will 
+Likewise the header file is included as \fB<ggi/gg.h>\fR but we will 
 probably keep that as-is because of the way \fBLibGG\fR is distributed and
 to avoid adding more clutter in system include directories than 
 is necessary.

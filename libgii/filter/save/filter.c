@@ -27,6 +27,7 @@
 */
 
 #include "config.h"
+#include <ggi/internal/gg_replace.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -48,8 +49,8 @@ static int
 GII_save_handler(gii_input *inp, gii_event *event)
 {
 	save_priv *priv = inp->priv;
-	GIIDPRINT_LIBS("filter-save handler,priv=%p file=%p\n",
-			priv,priv->output);
+	DPRINT_LIBS("filter-save handler,priv=%p file=%p\n",
+		    priv,priv->output);
 	
 	fwrite(event, event->any.size, 1, priv->output);
 	
@@ -62,7 +63,7 @@ GII_save_close(gii_input *inp)
 {
 	save_priv *priv = inp->priv;
 
-	GIIDPRINT_LIBS("GII_save_close(%p) called\n", inp);
+	DPRINT_LIBS("GII_save_close(%p) called\n", inp);
 
 	fflush(priv->output);
 	
@@ -78,7 +79,7 @@ GII_save_close(gii_input *inp)
 	}
 	free(priv);
 
-	GIIDPRINT_LIBS("GII_save_close done\n");
+	DPRINT_LIBS("GII_save_close done\n");
 
 	return 0;
 }
@@ -88,8 +89,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	save_priv   *priv;
 
-	GIIDPRINT_LIBS("filter-save init(%p, \"%s\") called\n", inp,
-		       args ? args : "");
+	DPRINT_LIBS("filter-save init(%p, \"%s\") called\n", inp,
+		    args ? args : "");
 
 	priv = malloc(sizeof(save_priv));
 	if (priv == NULL) return GGI_ENOMEM;
@@ -118,9 +119,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->priv       = priv;
 	inp->GIIhandler = GII_save_handler;
 	inp->GIIclose   = GII_save_close;
-
-	GIIDPRINT_LIBS("filter-save fully up, priv=%p file=%p\n",
-			priv,priv->output);
-
+	
+	DPRINT_LIBS("filter-save fully up, priv=%p file=%p\n",
+		    priv,priv->output);
+	
 	return 0;
 }

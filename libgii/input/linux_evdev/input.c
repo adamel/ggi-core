@@ -28,6 +28,7 @@
 
 #include "config.h"
 #include "linux_evdev.h"
+#include <ggi/gg.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_target.h>
 
@@ -313,7 +314,7 @@ int GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	gii_levdev_priv *priv;
 	int fd;
 
-	GIIDPRINT_LIBS("Linux evdev starting.\n");
+	DPRINT_LIBS("Linux evdev starting.\n");
 
 	if (args && *args)
 		devname = args;
@@ -353,7 +354,7 @@ int GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	init_devinfo(inp);
 	send_devinfo(inp);
 
-	GIIDPRINT_LIBS("Linux evdev up.\n");
+	DPRINT_LIBS("Linux evdev up.\n");
 
 	return 0;
 }

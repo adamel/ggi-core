@@ -37,6 +37,8 @@
 #include <unistd.h>
 #endif
 
+#include <ggi/internal/gg_replace.h>
+
 #include "../time.c"
 
 

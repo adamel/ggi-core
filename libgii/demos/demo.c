@@ -74,8 +74,8 @@ static void test_gii_poll(gii_input_t inp, struct timeval *tval)
  	gii_cmddata_getdevinfo devinfo;
 
 	mask = giiEventPoll(inp,emAll,tval);
-	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,inp,
-	       (int)tval->tv_sec,(int)tval->tv_usec);
+	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,
+		(void *)inp, (int)tval->tv_sec,(int)tval->tv_usec);
 	if (mask) {
 		printf("0x%8x ",mask);
 		giiEventRead(inp,&event,emAll);
