@@ -211,7 +211,7 @@ AC_FUNC_MEMCMP
 AC_FUNC_MMAP
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS(gettimeofday select strdup strerror setenv getopt random \
-	herror connect sigpending)
+	herror connect sigpending fork)
 
 
 dnl ========================================================================
@@ -256,23 +256,6 @@ DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r linear_2 linear_4 linear_4_r linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
 DISPMISCEXTSUBDIRS=""
 
-mansync_dependent="x aa tile palemu trueemu"
-AC_MSG_CHECKING(if we should build mansync helper)
-if test "x$build_mansync_helper" = "xno"; then
-  AC_MSG_RESULT(no)
-  AC_MSG_WARN(the following targets depend on the mansync helper)
-  AC_MSG_WARN(and will not be built: $mansync_dependent)
-  build_x_target="no"
-  build_aa_target="no"
-  build_tile_target="no"
-  build_palemu_target="no"
-  build_trueemu_target="no"
-else
-  DISPLAYSUBDIRS="$DISPLAYSUBDIRS mansync"
-  build_mansync_helper="yes"
-  AC_MSG_RESULT(yes)
-fi
-
 have_pthreads=no
 if test "x$use_threads" != "xno"; then
   AC_MSG_CHECKING(for pthread library)
@@ -307,6 +290,26 @@ if !defined(__linux__)
 else
       use_threads="no"
       AC_MSG_RESULT(no)
+fi
+
+mansync_dependent="x aa tile palemu trueemu"
+AC_MSG_CHECKING(if we should build mansync helper)
+if test "x$ac_cv_func_fork" = "xno" -a "x$use_threads" = "xno"; then
+  build_mansync_helper=no
+fi
+if test "x$build_mansync_helper" = "xno"; then
+  AC_MSG_RESULT(no)
+  AC_MSG_WARN(the following targets depend on the mansync helper)
+  AC_MSG_WARN(and will not be built: $mansync_dependent)
+  build_x_target="no"
+  build_aa_target="no"
+  build_tile_target="no"
+  build_palemu_target="no"
+  build_trueemu_target="no"
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS mansync"
+  build_mansync_helper="yes"
+  AC_MSG_RESULT(yes)
 fi
 
 if test "x$build_x_target" != "xno" \
