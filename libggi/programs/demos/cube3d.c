@@ -18,9 +18,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <unistd.h>
-#include <sys/types.h>
-#include <signal.h>
 
 /* A little math for the 3d stuff not much ...
  */
@@ -33,6 +30,7 @@
 
 /* We do shm here !
  */
+#include <unistd.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <signal.h>
