@@ -305,10 +305,23 @@ enum ggiGA_resource_state ggiGAGetState (ggiGA_resource_handle handle);
 enum ggiGA_resource_state ggiGASetState (ggiGA_resource_handle handle,
 				      enum ggiGA_resource_state rs);
 
+#define ggiGAAddStateFlag(handle, flag)	\
+	ggiGASetState(handle, ggiGAGetState(handle) | (flag))
+#define ggiGARemoveStateFlag(handle, flag)	\
+	ggiGASetState(handle, ggiGAGetState(handle) & ~(flag))
+
 enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
 enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle);
 enum ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
 						enum ggiGA_storage_share ss);
+
+#define ggiGAAddShareFlag(handle, flag)		\
+	ggiGASetStorageShareState(handle,	\
+			ggiGAGetStorageShareState(handle) | (flag))
+#define ggiGARemoveShareFlag(handle, flag)	\
+	ggiGASetStorageShareState(handle,	\
+			ggiGAGetStorageShareState(handle) & ~(flag))
+
 
 /* checks, if the given resource is shared and returns 0 for non-shared
  * and != 0 for shared.
