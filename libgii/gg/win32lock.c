@@ -49,13 +49,13 @@ int ggLockDestroy(void *lock)
 	return 0;
 }
 	
-int ggLock(void *lock)
+void ggLock(void *lock)
 {
 	WaitForSingleObject((HANDLE)lock, INFINITE);
 	return 0;
 }
 
-int ggUnlock(void *lock)
+void ggUnlock(void *lock)
 {
 	ReleaseSemaphore((HANDLE)lock, 1, NULL);
 	return 0;
