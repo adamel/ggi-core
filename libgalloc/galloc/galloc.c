@@ -654,6 +654,10 @@ int ggiGAIsShareable(ggiGA_resource_handle handle)
 	return ((handle->storage_share & GA_SHARE_SHAREABLE) ? 1 : 0);
 }	/* ggiGAIsShareable */
 
+int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle)
+{
+	return ((handle->storage_share & GA_SHARE_COPYONWRITE) ? 1 : 0);
+}	/* ggiGAHasCopyOnWrite */
 
 
 int ggiGACopy2Write(ggiGA_resource_handle handle)
