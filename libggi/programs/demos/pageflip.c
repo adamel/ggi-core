@@ -40,10 +40,10 @@
 #include <time.h>
 #include <math.h>
 
-ggi_color black = { 0x0000, 0x0000, 0x0000 };
-ggi_color white = { 0xffff, 0xffff, 0xffff };
-ggi_color blue = { 0x0000, 0x0000, 0xffff };
-ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+static ggi_color black = { 0x0000, 0x0000, 0x0000 };
+static ggi_color white = { 0xffff, 0xffff, 0xffff };
+static ggi_color blue = { 0x0000, 0x0000, 0xffff };
+static ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
 
 static void animate_one_frame(ggi_visual_t vis, int x, int y, int w, int h,
 			      ggi_pixel * buf, int x2)

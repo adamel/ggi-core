@@ -26,7 +26,7 @@
 #endif
 
 
-ggi_visual_t vis;
+static ggi_visual_t vis;
 
 int main(int argc, char *argv[])
 {

@@ -35,7 +35,7 @@ static signed long int *sx, *sy;
 static int width;		/* Visible screen width, in pixels  */
 static int height;		/* Visible screen height, in pixels */
 
-int show_fps = 0;
+static int show_fps = 0;
 
 static ggi_color black = { 0x0000, 0x0000, 0x0000 };
 
