@@ -51,5 +51,5 @@ enum gg_swartype ggGetSwarType(void)
 # endif
 #endif
 	    ;
-};
+}
 #endif
