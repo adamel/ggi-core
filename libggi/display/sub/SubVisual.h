@@ -23,7 +23,7 @@
 */
 
 typedef struct SubHooks { 
-	ggi_visual_t	parent;
+	ggi_visual	*parent;
 	ggi_coord	position;
 	ggi_coord	botright;
 } SubHook;
