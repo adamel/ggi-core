@@ -188,6 +188,10 @@ int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop)
 
 	/* Set useful default flags here */
 	prop->qty = 1;
+	prop->mul_max = 1;
+	prop->mul_min = 1;
+	prop->div_max = 1;
+	prop->div_min = 1;
 
 	return GALLOC_OK;
 }	/* ggiGAClearMotorProperties */
@@ -997,7 +1001,7 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 
 enum ggiGA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
 {
-	return (handle->res_type);
+	return (handle->res_type & GA_RT_FULLTYPE_MASK);
 }	/* ggiGAGetType */
 
 
@@ -1007,8 +1011,9 @@ enum ggiGA_resource_type ggiGASetType(ggiGA_resource_handle handle,
 	enum ggiGA_resource_type tmp;
 
 	tmp = handle->res_type;
-	handle->res_type = rt;
-	return (tmp);
+	handle->res_type &= ~GA_RT_FULLTYPE_MASK;
+	handle->res_type |= rt;
+	return (tmp & GA_RT_FULLTYPE_MASK);
 }	/* ggiGASetType */
 
 
