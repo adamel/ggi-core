@@ -34,6 +34,9 @@ int setitimer (int Which, const struct itimerval *value, struct itimerval *ovaue
 #include "ggi-dl.h"
 #include "Xvisual.h"
 
+
+mansync_hook mansync_hook_with_a_clashpreventing_name = { NULL, 0, 0 };
+
 /* 
  * We are guaranteed to have been checked already...
  */
@@ -41,6 +44,7 @@ int setitimer (int Which, const struct itimerval *value, struct itimerval *ovaue
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	struct Xhooks *xinfo;
+	int nrvisuals;
 
 	DPRINT("X-lib starting.\n");
 	LIBGGI_PRIVATE(vis)=xinfo=malloc(sizeof(struct Xhooks));
@@ -89,6 +93,14 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	DPRINT("X-lib has screen.\n");
 	DPRINT("X-lib fully up.\n");
 
+	nrvisuals = ++mansync_hook_with_a_clashpreventing_name.nrvisuals;
+	if ((mansync_hook_with_a_clashpreventing_name.visuals =
+	     realloc(mansync_hook_with_a_clashpreventing_name.visuals,
+		     sizeof(ggi_visual*)*nrvisuals)) == NULL)
+		return GGI_DL_ERROR;
+	mansync_hook_with_a_clashpreventing_name.visuals[nrvisuals-1]
+		= vis;
+	
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
 		/* Has mode management */
 		vis->opdisplay->flush=GGIflush;
@@ -111,15 +123,13 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	struct Xhooks *xinfo;
 
-    ggiFlush(vis);
-    
 	/* prevents a soon-to-be unloaded function from being called */
-	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-		_mansync_stop(vis);
+	ggiSetInfoFlags(vis, GGIFLAG_ASYNC);
+	ggiFlush(vis);
 
 	/* FIXME !!! */
-	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL)
-	{
+	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
+	   int i, nrvisuals = mansync_hook_with_a_clashpreventing_name.nrvisuals;
 		if (xinfo->cmap)
 			XFreeColormap(xinfo->display,xinfo->cmap);
 #ifndef NO_SHM
@@ -129,18 +139,33 @@ int GGIdlcleanup(ggi_visual *vis)
 				shmdt(LIBGGI_FB_LINEAR(vis));
 			}
 		}
-#endif
+#endif		
 		if (xinfo->ximage)
 			XDestroyImage(xinfo->ximage);
 		if (xinfo->gc)
 			XFreeGC(xinfo->display,xinfo->gc);
-        if (xinfo->window)
+		if (xinfo->window)
 			XDestroyWindow(xinfo->display,xinfo->window);
 		if (xinfo->display)
 			XCloseDisplay(xinfo->display);
-		free(LIBGGI_PRIVATE(vis));
+		for (i = 0; i < nrvisuals; i++) {
+			if (mansync_hook_with_a_clashpreventing_name.visuals[i]
+			    == vis) {
+				i++;
+				while (i < nrvisuals) {
+					memcpy(mansync_hook_with_a_clashpreventing_name.visuals[i-1],
+					       mansync_hook_with_a_clashpreventing_name.visuals[i],
+					       sizeof(ggi_visual *));
+					i++;
+				}
+				mansync_hook_with_a_clashpreventing_name.nrvisuals--;
+				realloc(mansync_hook_with_a_clashpreventing_name.visuals,
+					sizeof(ggi_visual*)*nrvisuals-1);
+			}
+		}
+		free(xinfo);
 	}
-
+	
 	return 0;
 }
 

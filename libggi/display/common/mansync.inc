@@ -88,8 +88,8 @@
 
 void _mansync_handler(int unused)
 { 
-	signal(MANSYNC_SIGNAL,_mansync_handler);
 	MANSYNC_DOFLUSH;
+	signal(MANSYNC_SIGNAL,_mansync_handler);
 }
 
 void _mansync_start(ggi_visual *vis)
@@ -117,7 +117,7 @@ void _mansync_stop(ggi_visual *vis)
 	signal(MANSYNC_SIGNAL, MANSYNC_OLDHANDLER);
 	kill(MANSYNC_CHILDPID, SIGKILL);
 	waitpid(MANSYNC_CHILDPID, NULL, 0);
-	MANSYNC_ISASYNC= 1;
+	MANSYNC_ISASYNC = 1;
 }
 
 void _mansync_ignore(ggi_visual *vis)
@@ -214,16 +214,5 @@ void _mansync_cont(ggi_visual *vis)
 }
 
 #endif	/* MANSYNC_ALARM */
-
-int GGIflush(ggi_visual *vis)
-{
-	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-		_mansync_start(vis);
-
-	else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-		_mansync_stop(vis);
-
-	return MANSYNC_DOFLUSH;
-}
 
 #endif	/* MANSYNC_INC armor */

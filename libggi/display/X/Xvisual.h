@@ -42,11 +42,35 @@ extern int XShmQueryExtension(Display *);
 
 #define MANSYNC_CHILD
 #define MANSYNC_ISASYNC (((struct Xhooks *)LIBGGI_PRIVATE(vis))->isasync)
-#define MANSYNC_DOFLUSH _GGIdoflush(xhk)
 
 #ifdef MANSYNC_CHILD
+typedef struct {
+	 ggi_visual **visuals;
+	 int          nrvisuals;
+	 int          nrsync;
+} mansync_hook;
+
 #define MANSYNC_CHILDPID (((struct Xhooks *)LIBGGI_PRIVATE(vis))->syncpid)
 #define MANSYNC_OLDHANDLER (((struct Xhooks *)LIBGGI_PRIVATE(vis))->oldsynchandler)
+
+/* This is defined in visual.c */
+extern mansync_hook mansync_hook_with_a_clashpreventing_name;
+
+#define MANSYNC_DOFLUSH { \
+	if (mansync_hook_with_a_clashpreventing_name.nrsync) { \
+		int i = 0; \
+		while (i < mansync_hook_with_a_clashpreventing_name.nrvisuals) { \
+			if (!XLIB_PRIV(mansync_hook_with_a_clashpreventing_name.visuals[i])->isasync) { \
+				_GGIdoflush(XLIB_PRIV(mansync_hook_with_a_clashpreventing_name.visuals[i])); \
+			} \
+			i++; \
+		} \
+	} \
+}
+#elif defined(MANSYNC_PTHREAD)
+#define MANSYNC_DOFLUSH _GGIdoflush(XLIB_PRIV(vis))
+#else
+#define MANSYNC_DOFLUSH #error NEED TO DEFINE MANSYNC_PTHREAD or MANSYNC_CHILD
 #endif
 
 
@@ -84,4 +108,3 @@ struct Xhooks {
 #define RELPTR_KEYS { XK_Control_L, XK_Alt_L, 'm' }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
 #define RELPTR_NUMKEYS  3
-

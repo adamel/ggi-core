@@ -125,6 +125,17 @@ int _GGIdoflush(struct AAhooks *aahook)
 static struct AAhooks *ahk;
 #include "../common/mansync.inc"
 
+int GGIflush(ggi_visual *vis)
+{
+	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
+	   _mansync_start(vis);
+
+	else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
+	     _mansync_stop(vis);
+
+	return MANSYNC_ISASYNC;
+}
+
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct AAhooks *aahook; 
