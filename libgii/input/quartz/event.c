@@ -274,7 +274,7 @@ static int transKeyQuartz2GII(gii_event *ev, uint32 macKeyCode, char macCharCode
 #if 0
 		label = macKeyCode;
 #else
-		label = macCharCodes;
+		label = toupper((unsigned char)macCharCodes);
 #endif
 		break;
 	}	/* switch */
