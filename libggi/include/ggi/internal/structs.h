@@ -188,7 +188,7 @@ typedef struct ggi_extension {
 	int initcount;
 	size_t size;
 	int (*paramchange)(ggi_visual_t,int whatchanged);
-	struct ggi_extension *next,*prev;
+	GG_TAILQ_ENTRY(ggi_extension) extlist;
 } ggi_extension;
 
 typedef struct {
