@@ -1,6 +1,6 @@
-				===================                 Updated:
-				Inputlibs in LibGII                 20001217
-				===================
+                                ===================                 Updated:
+                                Inputlibs in LibGII                 20010728
+                                ===================
 
 
 =========
@@ -21,7 +21,7 @@ None.
 
 Optional.
 <filename>
-	* <filename> - which tty to open, the default is /dev/tty.
+        * <filename> - which tty to open, the default is /dev/tty.
 
 Environment variables
 +++++++++++++++++++++
@@ -47,44 +47,44 @@ None.
 
 Optional:
 <mousetype>[,<file>[,<opts>]]
-	* <moustype> - What kind of mouse is attached. The following mousetypes
-		are supported:
-		+ ms		Two button Microsoft compatible mice.
-		+ ms3|mman+	Serial Intellimouse or compatible. Supports
-				four buttons for mice like the Logitech
-				MouseMan+.
-		+ msc		MouseSystems compatible (used in most 3-button
-				mice)
-		+ logi		Used in older Logitech serial mice.
-		+ mm		MM series mice.
-		+ sun		Sun mice. same as 'msc' protocol, but only 3
-				bytes per packet.
-		+ mman		MouseMan protocol.
-		+ bm		Non-PS/2 busmouse.
-		+ ps2		PS/2 mice (most non-serial mice use this
-				protocol)
-		+ imps2		PS/2 IntelliMouse and compatible.
-		+ mmanps2	PS/2 Logitech MouseMan+ and compatible.
+        * <moustype> - What kind of mouse is attached. The following mousetypes
+                are supported:
+                + ms            Two button Microsoft compatible mice.
+                + ms3|mman+     Serial Intellimouse or compatible. Supports
+                                four buttons for mice like the Logitech
+                                MouseMan+.
+                + msc           MouseSystems compatible (used in most 3-button
+                                mice)
+                + logi          Used in older Logitech serial mice.
+                + mm            MM series mice.
+                + sun           Sun mice. same as 'msc' protocol, but only 3
+                                bytes per packet.
+                + mman          MouseMan protocol.
+                + bm            Non-PS/2 busmouse.
+                + ps2           PS/2 mice (most non-serial mice use this
+                                protocol)
+                + imps2         PS/2 IntelliMouse and compatible.
+                + mmanps2       PS/2 Logitech MouseMan+ and compatible.
 
-		Most of the strings supported by GPM, SVGAlib and XFree can
-		be given as mousetypes.
-		You may also specify 'auto' as the mousetype. In that case
-		we first try to read ~/.ggi/input/linux-mouse and then
-		$sysconfdir/ggi/input/linux-mouse. In the first file found
-		we look for the following entries:
-		mouse <moustype>
-		mdev <file>
-		If none of the files are found we first try to autodetect
-		the mouse, and as a last resort we try parsing
-		/etc/vga/libvga.config to find out the necessary info.
+                Most of the strings supported by GPM, SVGAlib and XFree can
+                be given as mousetypes.
+                You may also specify 'auto' as the mousetype. In that case
+                we first try to read ~/.ggi/input/linux-mouse and then
+                $sysconfdir/ggi/input/linux-mouse. In the first file found
+                we look for the following entries:
+                mouse <moustype>
+                mdev <file>
+                If none of the files are found we first try to autodetect
+                the mouse, and as a last resort we try parsing
+                /etc/vga/libvga.config to find out the necessary info.
 
-	* <file> - The file to read from. Defaults to /dev/mouse
+        * <file> - The file to read from. Defaults to /dev/mouse
 
-	* <opts> - Override parameters for the mousetype, has the format:
-		[b<baud>][r<rts>][d<dtr>]
-		b specifies <baud> as the baudrate
-		d and r turns off dtr/rts respectively if 0, and turns it on
-		if >0.
+        * <opts> - Override parameters for the mousetype, has the format:
+                [b<baud>][r<rts>][d<dtr>]
+                b specifies <baud> as the baudrate
+                d and r turns off dtr/rts respectively if 0, and turns it on
+                if >0.
 
 
 =====
@@ -103,11 +103,11 @@ Arguments
 
 Required:
 <fd>,<prot>
-	* <fd>   - specifies the file descriptor to read from.
-	* <prot> - specifies the mouse-protocol to use. Supported are the same
-		as for linux-mouse, except that 'auto' is not supported.
-		Also note that some of the mousetypes in linux-mouse uses the
-		same protocol.
+        * <fd>   - specifies the file descriptor to read from.
+        * <prot> - specifies the mouse-protocol to use. Supported are the same
+                as for linux-mouse, except that 'auto' is not supported.
+                Also note that some of the mousetypes in linux-mouse uses the
+                same protocol.
 
 
 ===========
@@ -128,8 +128,28 @@ None.
 
 Optional:
 <device>
-	* <device> - Specify the device to use, the default is
-		/dev/input/event0.
+        * <device> - Specify the device to use, the default is
+                /dev/input/event0.
+
+==============
+DirectX (Win32)
+==============
+
+Description
++++++++++++
+
+Used for Win32 DirectX port of libGGI.  This target cannot be used
+without the DirectX display target, which loads this automatically
+
+Arguments
++++++++++
+
+Required:
+None.
+
+Environment variables
++++++++++++++++++++++
+None
 
 
 ===
@@ -189,8 +209,8 @@ The pins are as follows (looking on to the male (lk201 side) connector):
 For more information, as well as the diagram from where this picture was
 taken from, see: http://www.mit.edu/~mcmahill/NetBSD/pmax/LK201/lk201.html
 
-This input driver sets up the keyboard and reads keyboard data from from the 
-specified serial port, and generates evKey* events for the respective key 
+This input driver sets up the keyboard and reads keyboard data from from the
+specified serial port, and generates evKey* events for the respective key
 actions.
 
 Arguments
