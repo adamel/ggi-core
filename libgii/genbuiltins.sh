@@ -16,7 +16,7 @@ prepareModule() {
 	# declare the symbol as void *
 	echo "extern void * ${nn};" >> ${_symbols}
 	# keep this symmbol on partial link
-	echo "-K ${nn}" >> ${_path}/KEEPSYMBOL
+	#echo "-K ${nn}" >> ${_path}/KEEPSYMBOL
 	COUNT=$((COUNT+1))
     done
 }
@@ -49,8 +49,8 @@ EOF
     for _path in ${_modules}; do
 	echo packaging ${_path}...
         # cleanup
-	rm -f ${_path}/KEEPSYMBOL ${_path}/config.h
-	touch KEEPSYMBOL
+	#rm -f ${_path}/KEEPSYMBOL ${_path}/config.h
+	#touch KEEPSYMBOL
 	# process module
 	prepareModule ${_path} `basename ${_path}` ${BASEDIR} \
 	    ${_symbols} ${_builtins} ${_prefix}
@@ -85,7 +85,7 @@ BDIR=$1
 
 # Clean up all builtin framework files
 # XXX This does not really belong to here
-rm filter/*/config.h input/*/config.h filter/*/KEEPSYMBOL input/*/KEEPSYMBOL
+rm filter/*/config.h input/*/config.h # filter/*/KEEPSYMBOL input/*/KEEPSYMBOL
 
 # Prepare all 
 #mkdir ${BDIR}
