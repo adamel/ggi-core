@@ -1,3 +1,11 @@
+1999-05-17 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ggi/internal.c:
+	Fixed stupid bug in _ggi_match_palette().
+
+	* display/fbdev/mode.c:
+	Fixed GGI_fbdev_resetmode() to work on broken 2.1.x kernels.
+
 1999-05-16 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/ggi.h, include/ggi/ggi_ext.h:

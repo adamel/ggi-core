@@ -1,6 +1,8 @@
 NEWS - list of user-visible changes between releases of LibGGI
 
-New in 2.0beta2.1: 1999-05-16;
+New in 2.0beta2.1: 1999-05-17;
+* Misc bugfixes (see ChangeLog).
+* Minor documentation updates.
 * Autoconf now checks for headers as well as libraries for Glide, AAlib and
   SVGAlib.
 * Should now compile on Linux libc5 and other systems which doesn't define
