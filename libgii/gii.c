@@ -279,6 +279,7 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 
 	if (! freespace) {
 		DPRINT_EVENTS("_giiEvQueueAdd: Queue overflow\n");
+		/* FIXME ! Queue a CMD_EVENTLOST event here ! */
 		return -1;
 	}
 

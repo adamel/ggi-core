@@ -286,13 +286,15 @@ static gii_cmddata_getdevinfo linux_joy_devinfo =
 
 static gii_cmddata_getvalinfo linux_joy_valinfo[3] =
 {
-    {	"Side to side",			/* long valuator name */
+    {	0,
+    	"Side to side",			/* long valuator name */
 	"x",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_LENGTH,			/* phystype */
 	0, 1, 1, -8			/* SI constants (approx.) */
     },
-    {	"Forward and back",		/* long valuator name */
+    {	1,
+    	"Forward and back",		/* long valuator name */
 	"y",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_LENGTH,			/* phystype */
@@ -301,7 +303,8 @@ static gii_cmddata_getvalinfo linux_joy_valinfo[3] =
 
     /* This last one is used for all extra axes */
 
-    {	"Axis ",			/* appended to later */
+    {	2,
+    	"Axis ",			/* appended to later */
 	"",				/* appended to later */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_LENGTH,			/* phystype */
@@ -363,6 +366,7 @@ static int GII_linux_joy_getvalinfo(gii_input *inp, int val, gii_event *ev)
 
 		strcat(VI->longname,  buf);
 		strcat(VI->shortname, buf);
+		VI->number=val;
 	}
 
 	return 0;

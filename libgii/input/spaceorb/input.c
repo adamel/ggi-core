@@ -624,37 +624,43 @@ static gii_cmddata_getdevinfo spaceorb_devinfo =
 
 static gii_cmddata_getvalinfo spaceorb_valinfo[6] =
 {
-    {	"Side to side",			/* long valuator name */
+    {	0,
+    	"Side to side",			/* long valuator name */
 	"x",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_FORCE,			/* phystype */
 	0, 256, 328, -8			/* SI constants (bogus!) */
     },
-    {	"Up and down",			/* long valuator name */
+    {	1,
+    	"Up and down",			/* long valuator name */
 	"y",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_FORCE,			/* phystype */
 	0, 256, 328, -8			/* SI constants (bogus!) */
     },
-    {	"Forward and back",		/* long valuator name */
+    {	2,
+    	"Forward and back",		/* long valuator name */
 	"z",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_FORCE,			/* phystype */
 	0, 256, 328, -8			/* SI constants (bogus!) */
     },
-    {	"Rotate about z",		/* long valuator name */
+    {	3,
+    	"Rotate about z",		/* long valuator name */
 	"Rz",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_TORQUE,			/* phystype */
 	0, 256, 328, -8			/* SI constants (bogus!) */
     },
-    {	"Rotate about x",		/* long valuator name */
+    {	4,
+    	"Rotate about x",		/* long valuator name */
 	"Rx",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_TORQUE,			/* phystype */
 	0, 256, 328, -8			/* SI constants (bogus!) */
     },
-    {	"Rotate about y",		/* long valuator name */
+    {	5,
+    	"Rotate about y",		/* long valuator name */
 	"Ry",				/* shorthand */
 	{ -32767, 0, +32767 },		/* range */
 	GII_PT_TORQUE,			/* phystype */

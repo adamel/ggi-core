@@ -128,6 +128,13 @@ typedef struct gii_cmd_event {
 
 } gii_cmd_event;
 
+/*	Here come a few informative (nodata type) command event codes:
+ */
+
+/* This one is posted, if at least one event has been lost due to queue 
+   overflow: */
+#define GII_CMDCODE_EVENTLOST  (0x0000454c)
+
 /* This event is sent/received to require/get the capabilities of a device
  * as specified in target/origin.
  * An event stating num_buttons=num_axes=0 says, that the device is inactive,
@@ -184,6 +191,10 @@ typedef enum gii_physical_quantity_measured {
 #define GII_CMDCODE_GETVALINFO	(0x00005649)
 typedef struct gii_cmddata_getvalinfo {
 	
+	uint32		number;		/* Number of the valuator */
+/* You may send this to get all valuators at once. Not recommended. */
+#define GII_VAL_QUERY_ALL 0xffffffff
+
 	char		longname[75];
 	char		shortname[5];
 	
