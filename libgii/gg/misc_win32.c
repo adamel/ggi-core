@@ -59,7 +59,7 @@ ProbeSHGetSpecialFolderPathA(HWND hwndOwner, LPSTR lpszPath,
 	HINSTANCE hinst;
 
 	hinst = LoadLibrary("Shell32");
-	*(FARPROC *)&SHGetSpecialFolderPathAnsi = hinst ?
+	*(FARPROC *)(void *)&SHGetSpecialFolderPathAnsi = hinst ?
 		GetProcAddress(hinst, "SHGetSpecialFolderPathA") : NULL;
 
 	if(!SHGetSpecialFolderPathAnsi)
