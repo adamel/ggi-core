@@ -70,6 +70,7 @@ TARG_TERMINFO=off
 TARG_TRUEEMU=off
 TARG_MONOTEXT=off
 TARG_AA=off
+TARG_GLIDE=off
 
 read_config () {
     if [ ! -f .config ]; then
@@ -95,6 +96,7 @@ read_config () {
     grep -q -w "trueemu" /tmp/libggicurr && TARG_TRUEEMU=on
     grep -q -w "monotext" /tmp/libggicurr && TARG_MONOTEXT=on
     grep -q -w "aa" /tmp/libggicurr && TARG_AA=on
+    grep -q -w "glide" /tmp/libggicurr && TARG_GLIDE=on
 
     rm -f /tmp/libggicurr
 }
@@ -124,6 +126,9 @@ config_auto () {
     if [ -f /usr/local/lib/libvga.so -o -f /usr/lib/libvga.so ]; then
 	TARG_SVGA=on
 	TARG_VGAGL=on
+    fi
+    if [ -d /usr/local/glide ]; then
+	TARG_GLIDE=on
     fi
     TARG_MEM=on
     TARG_MULTI=on
@@ -161,6 +166,7 @@ if [ "$TARG_TERMINFO" = "on" ] ; then $ECHON "terminfo " >> .config; fi
 if [ "$TARG_TRUEEMU" = "on" ] ; then $ECHON "trueemu " >> .config; fi
 if [ "$TARG_MONOTEXT" = "on" ] ; then $ECHON "monotext " >> .config; fi
 if [ "$TARG_AA" = "on" ] ; then $ECHON "aa " >> .config; fi
+if [ "$TARG_GLIDE" = "on" ] ; then $ECHON "glide " >> .config; fi
 echo >> .config
 }
 
@@ -225,7 +231,8 @@ display target multi: $TARG_MULTI
 display target terminfo: $TARG_TERMINFO
 display target trueemu: $TARG_TRUEEMU
 display target monotext: $TARG_MONOTEXT
-display target AAlib: $TARG_AA" 20 60
+display target AAlib: $TARG_AA
+display target Glide: $TARG_GLIDE" 21 60
 	fi
     
 	if [ "$SELECTION" = "OPTIONS" ]; then
@@ -264,7 +271,8 @@ display target AAlib: $TARG_AA" 20 60
             "TERMINFO" "display textmodes on serial or pty terminal" $TARG_TERMINFO \
             "TRUEEMU" "emulate truecolor (24 bit) display" $TARG_TRUEEMU \
             "MONOTEXT" "emulate graphics on textmode" $TARG_MONOTEXT \
-	    "AA"     "display on AAlib textmode" $TARG_AA 2>/tmp/libggiselect
+	    "AA"     "display on AAlib textmode" $TARG_AA \
+	    "GLIDE"     "3Dfx Glide library" $TARG_GLIDE 2>/tmp/libggiselect
 	    TARG_KGI=off
 	    TARG_FBDEV=off
 	    TARG_X=off
@@ -278,6 +286,7 @@ display target AAlib: $TARG_AA" 20 60
             TARG_TRUEEMU=off
             TARG_MONOTEXT=off
 	    TARG_AA=off
+	    TARG_GLIDE=off
 	    if { cat /tmp/libggiselect | grep KGI - > /dev/null ; } ; then
 		TARG_KGI=on
 	    fi
@@ -314,6 +323,9 @@ display target AAlib: $TARG_AA" 20 60
 	    fi
 	    if { cat /tmp/libggiselect | grep AA - > /dev/null ; } ; then
 		TARG_AA=on
+	    fi
+	    if { cat /tmp/libggiselect | grep GLIDE - > /dev/null ; } ; then
+		TARG_GLIDE=on
 	    fi
 	fi
     done
@@ -364,6 +376,7 @@ display target terminfo: $TARG_TERMINFO
 display target trueemu: $TARG_TRUEEMU
 display target monotext: $TARG_MONOTEXT
 display target AAlib: $TARG_AA
+display target Glide: $TARG_GLIDE
 
 libggi files will be installed under $PREFIX
 the libggi.conf file be placed in $CONFDIR
@@ -396,6 +409,7 @@ the libggi.conf file be placed in $CONFDIR
 		TARG_TRUEEMU=off
 		TARG_MONOTEXT=off
 		TARG_AA=off
+		TARG_GLIDE=off
 		$ECHON "Enable KGI-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
@@ -456,6 +470,11 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_AA=on
+		fi
+		$ECHON "Enable Glide-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_GLIDE=on
 		fi
 		;;
 	    5)
