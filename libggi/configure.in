@@ -170,7 +170,7 @@ AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/wait.h \
-linux/joystick.h asm/io.h sys/io.h glide.h glide/glide.h)
+linux/joystick.h asm/io.h sys/io.h glide.h glide/glide.h kgimon.h)
 
 dnl ========================================================================
 dnl LibGII must be built
@@ -204,6 +204,11 @@ AC_CHECK_FUNCS(gettimeofday select strdup strerror)
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
+
+AC_CHECK_LIB(kgimon,set_monitor,
+  monitest_extrasrc="kgitune.c"
+  monitest_extraobj="kgitune.o"
+  monitest_extralibs="-lkgimon")
 
 DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r linear_2 linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
@@ -602,6 +607,11 @@ AC_SUBST(DISPMISCEXTSUBDIRS)
 dnl Target specific substitutions
 AC_SUBST(terminfolibs)
 AC_SUBST(xf86dga_libs)
+
+dnl Program specific substitutions
+AC_SUBST(monitest_extrasrc)
+AC_SUBST(monitest_extraobj)
+AC_SUBST(monitest_extralibs)
 
 AC_DEFINE_UNQUOTED(GGITAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GGIPATHTAG,"$PATHTAG")
