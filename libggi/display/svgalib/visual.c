@@ -475,7 +475,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		giiClose(vis->input);
 		vis->input = NULL;
 	}
-	if (vis->palette) free(vis->palette);
 	if (priv->savepalette) free(priv->savepalette);
 
 	if (priv) {

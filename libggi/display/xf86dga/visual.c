@@ -126,7 +126,7 @@ static int do_cleanup(ggi_visual *vis)
 		XFree(priv->dgamodes);
 	}
 	if (priv->modes) free(priv->modes);
-	
+
 	_ggi_XF86DGAUnmap();
 
 	XSync(priv->x.display, False);
@@ -136,14 +136,12 @@ static int do_cleanup(ggi_visual *vis)
 
 	free(LIBGGI_PRIVATE(vis));
 
-	if (vis->palette) free(vis->palette);
-	
 	free(LIBGGI_GC(vis));
-	
+
 	LIBGGI_PRIVATE(vis) = NULL;
 
 	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
-	
+
 	return 0;
 }
 
