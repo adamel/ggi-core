@@ -424,9 +424,10 @@ int	giiClose(struct gii_input *inp)
 
 	DPRINT_LIBS("giiClose called for %p.\n",inp);
 
+	if (!(curr=inp)) return -1;
+
 	_giiEvQueueDestroy(inp);	/* This destroys _all_ queues ! */
 
-	if (!(curr=inp)) return -1;
 	do {
 		curr->queue=NULL;	/* For better error catching. */
 
