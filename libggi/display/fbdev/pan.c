@@ -51,7 +51,7 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 	}
 
 	ff->var.xoffset = x;
-	ff->var.yoffset = y;
+	ff->var.yoffset = y + vis->d_frame_num * LIBGGI_VIRTY(vis);
 
 	err = ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->var); 
 	
@@ -64,4 +64,17 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 	vis->origin_y = y;
 	
 	return 0;
+}
+
+int GGIsetdisplayframe(ggi_visual *vis, int num)
+{
+        ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
+
+        if (db == NULL) {
+                return -1;
+        }
+
+        vis->d_frame_num = num;
+
+	return GGIsetorigin(vis, vis->origin_x, vis->origin_y);
 }

@@ -81,6 +81,7 @@ typedef struct fbdev_hook
 	void *fb_ptr;
 	long  fb_size;
 	long  mmap_size;
+	long  frame_size;
 
 	char *devicetype;
 

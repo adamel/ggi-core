@@ -92,7 +92,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		ff->devicetype = strdup("/dev/fb0");
 	}
 	
-	fprintf(stderr, "display-fbdev: devfile='%s' mouse='%s' "
+	DPRINT("display-fbdev: devfile='%s' mouse='%s' "
 		"joystick='%s'.\n", ff->devicetype, 
 		fbdev_options[0].result, fbdev_options[1].result);
 

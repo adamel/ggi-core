@@ -117,7 +117,7 @@ static int do_change_mode(ggi_visual *vis)
 	ff->var.xres = mode->visible.x * mode->dpp.x;
 	ff->var.yres = mode->visible.y * mode->dpp.y;
 	ff->var.xres_virtual = mode->virt.x * mode->dpp.x;
-	ff->var.yres_virtual = mode->virt.y * mode->dpp.y;
+	ff->var.yres_virtual = mode->virt.y * mode->dpp.y * mode->frames;
 	
 	ff->var.activate = FB_ACTIVATE_NOW;
 	ff->var.nonstd = 0;
@@ -220,18 +220,22 @@ static int do_mmap(ggi_visual *vis)
 
 	ggi_graphtype gt;
 
-	ggi_directbuffer *buf;
+	int i;
 
 
         /* calculate framebuffer size */
 	
 	gt = LIBGGI_MODE(vis)->graphtype;
 
-	ff->fb_size = LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis);
-	ff->fb_size = (ff->fb_size * GT_SIZE(gt) + 7) / 8;
+	ff->frame_size = LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis);
+	ff->frame_size = (ff->frame_size * GT_SIZE(gt) + 7) / 8;
+
+	ff->fb_size = ff->frame_size * LIBGGI_MODE(vis)->frames;
 	ff->mmap_size = (ff->fb_size + 0x0fff) & ~0x0fff;
 	
-	DPRINT_MODE("display-fbdev: Calculated size=%d\n", ff->fb_size);
+	DPRINT_MODE("display-fbdev: frame_size=0x%x fb_size=0x%x "
+		    "mmap_size=0x%x\n", ff->frame_size,
+		    ff->fb_size, ff->mmap_size);
 
 	ff->fb_ptr = mmap(NULL, ff->mmap_size, PROT_READ | PROT_WRITE, 
 			  MAP_SHARED, LIBGGI_FD(vis), 0);
@@ -243,6 +247,11 @@ static int do_mmap(ggi_visual *vis)
 		return -1;
 	}
 
+	
+	/* clear all frames */
+
+	memset(ff->fb_ptr, 0, ff->fb_size);
+	
 
 	/* set up pixel format */
 
@@ -280,52 +289,61 @@ static int do_mmap(ggi_visual *vis)
 		break;
 	}
 
+
 	/* set up direct buffers */
 
-	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+	for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
 
-	buf = LIBGGI_APPBUFS(vis)[0];
+		ggi_directbuffer *buf;
 
-	buf->type  = GGI_DB_NORMAL;
-	buf->frame = 0;
-	buf->read  = ff->fb_ptr;
-	buf->write = ff->fb_ptr;
+		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 
-	if (ff->fix.type == FB_TYPE_PLANES) {
-	
-		buf->layout = blPixelPlanarBuffer;
-		if (ff->fix.line_length) {
-			buf->buffer.plan.next_line = ff->fix.line_length;
-		} else {
-			buf->buffer.plan.next_line = ff->var.xres_virtual/8;
-		}
-		buf->buffer.plan.next_plane = 
-			ff->fix.line_length * LIBGGI_VIRTY(vis);
-		buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
+		buf = LIBGGI_APPBUFS(vis)[i];
 
-		return 0;
-	}
+		buf->frame = i;
+		buf->type  = GGI_DB_NORMAL;
+		buf->read  = (uint8 *) ff->fb_ptr + i * ff->frame_size;
+		buf->write = buf->read;
+
+		if (ff->fix.type == FB_TYPE_PLANES) {
 		
-	if (ff->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
+			buf->layout = blPixelPlanarBuffer;
 
-		buf->layout = blPixelPlanarBuffer;
-		if (ff->fix.line_length) {
-			buf->buffer.plan.next_line = 
-			ff->fix.line_length*ff->var.bits_per_pixel;
+			if (ff->fix.line_length) {
+				buf->buffer.plan.next_line = 
+					ff->fix.line_length;
+			} else {
+				buf->buffer.plan.next_line = 
+					ff->var.xres_virtual/8;
+			}
+			buf->buffer.plan.next_plane = 
+				ff->fix.line_length * LIBGGI_VIRTY(vis);
+			buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
+
+		} else if (ff->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
+
+			buf->layout = blPixelPlanarBuffer;
+
+			if (ff->fix.line_length) {
+				buf->buffer.plan.next_line = 
+					ff->fix.line_length *
+					ff->var.bits_per_pixel;
+			} else {
+				buf->buffer.plan.next_line = 
+					ff->var.xres_virtual *
+					ff->var.bits_per_pixel/8;
+			}
+			buf->buffer.plan.next_plane = ff->fix.type_aux;
+			buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
+
 		} else {
-			buf->buffer.plan.next_line = 
-			ff->var.xres_virtual*ff->var.bits_per_pixel/8;
+
+			buf->type  |= GGI_DB_SIMPLE_PLB;
+			buf->layout = blPixelLinearBuffer;
+			buf->buffer.plb.stride = ff->fix.line_length;
+			buf->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 		}
-		buf->buffer.plan.next_plane = ff->fix.type_aux;
-		buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
-
-		return 0;
 	}
-
-	buf->type  |= GGI_DB_SIMPLE_PLB;
-	buf->layout = blPixelLinearBuffer;
-	buf->buffer.plb.stride = ff->fix.line_length;
-	buf->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	return 0;
 }
@@ -379,6 +397,7 @@ static int do_setmode(ggi_visual *vis)
 	}
 	
 	vis->opdraw->setorigin = GGIsetorigin;
+	vis->opdraw->setdisplayframe = GGIsetdisplayframe;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
@@ -552,13 +571,12 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	if (mode->frames != 1) {
-		DPRINT("display-fbdev: checkmode: frames > 1 not yet "
-			"implemented.\n");
-		mode->frames = 1;
-		err--;
-	}
-
+//--	if (mode->frames != 1) {
+//--		DPRINT("display-fbdev: frames STILL not implemented.");
+//--		mode->frames = 1;
+//--		err--;
+//--	}
+	
 	if (mode->virt.x < mode->visible.x) {
 		mode->virt.x = mode->visible.x;
 		err--;
