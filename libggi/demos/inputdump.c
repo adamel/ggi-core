@@ -19,6 +19,7 @@
  * half-useful stuff on the screen.
  *
  * USAGE:  inputdump  [ --mode <mode> ]  [ --target <target> ]
+ *                    [ --input <input> ]  [ --long ]  [ --short ]
  *
  */
 
@@ -35,7 +36,7 @@
 
 
 static struct timeval start_time;
-static int do_full=0;
+static enum { SHOW_NIL, SHOW_SHORT, SHOW_LONG } do_show = SHOW_NIL;
 
 static ggi_visual_t vis;
 static ggi_mode vis_mode;
@@ -313,9 +314,11 @@ static void show_common(gii_event *ev)
 
 static void show_key(gii_key_event *ev)
 {
-	fprintf(stderr, "button=0x%02x label=0x%04x sym=0x%04x "
-		"effect=0x%02x\n", ev->button, ev->label,
-		ev->sym, ev->effect);
+	if (do_show != SHOW_NIL) {
+		fprintf(stderr, "button=0x%02x label=0x%04x sym=0x%04x "
+			"effect=0x%02x\n", ev->button, ev->label,
+			ev->sym, ev->effect);
+	}
 
 	/* update display */
 
@@ -334,8 +337,10 @@ static void show_key(gii_key_event *ev)
 
 static void show_pmove(gii_pmove_event *ev)
 {
-	fprintf(stderr, "x=%-3d y=%-3d z=%-3d wheel=%-3d\n",
-		ev->x, ev->y, ev->z, ev->wheel);
+	if (do_show != SHOW_NIL) {
+		fprintf(stderr, "x=%-3d y=%-3d z=%-3d wheel=%-3d\n",
+			ev->x, ev->y, ev->z, ev->wheel);
+	}
 
 	/* update display */
 
@@ -366,7 +371,9 @@ static void show_pmove(gii_pmove_event *ev)
 
 static void show_pbutton(gii_pbutton_event *ev)
 {
-	fprintf(stderr, "button=0x%02x\n", ev->button);
+	if (do_show != SHOW_NIL) {
+		fprintf(stderr, "button=0x%02x\n", ev->button);
+	}
 
 	/* update display */
 
@@ -387,14 +394,16 @@ static void show_valuator(gii_val_event *ev)
 {
 	int i;
 
-	fprintf(stderr, "0x%02x..0x%02x =", ev->first,
-		ev->first+ev->count-1);
+	if (do_show != SHOW_NIL) {
+		fprintf(stderr, "0x%02x..0x%02x =", ev->first,
+			ev->first+ev->count-1);
 
-	for(i=0; i < ev->count; i++) {
-		fprintf(stderr, " %-6d", ev->value[i]);
+		for(i=0; i < ev->count; i++) {
+			fprintf(stderr, " %-6d", ev->value[i]);
+		}
+
+		fprintf(stderr, "\n");
 	}
-
-	fprintf(stderr, "\n");
 
 	/* update display */
 
@@ -420,15 +429,19 @@ static void show_devinfo(gii_cmd_event *ev)
 	gii_cmddata_getdevinfo *DI = (void *) ev->data;
 	gii_cmddata_getvalinfo *VI = (void *) &qev.cmd.data;
 	
+	int s = (do_show != SHOW_NIL);
+
 	if (ev->origin & GII_EV_ORIGIN_SENDEVENT) {
-		fprintf(stderr, "(empty query)\n");
+		if (s) fprintf(stderr, "(empty query)\n");
 		return;
 	}
 	
-	fprintf(stderr, "short='%s' long='%s'\n"
-		"    axes=%d buttons=%d generate=0x%06x from=0x%08x\n", 
+	if (s) {
+	  fprintf(stderr, "short='%s' long='%s'\n"
+		"    axes=%d buttons=%d generate=0x%06x\n", 
 		DI->shortname, DI->longname,
-		DI->num_axes, DI->num_buttons, DI->can_generate,ev->origin);
+		DI->num_axes, DI->num_buttons, DI->can_generate);
+	}
 
 	/* ask device for valuator info */
 
@@ -469,19 +482,22 @@ static void show_devinfo(gii_cmd_event *ev)
 
 static void show_valinfo(gii_cmd_event *ev)
 {
+	int s = (do_show != SHOW_NIL);
+
 	gii_cmddata_getvalinfo *VI = (void *) ev->data;
 	
 	if (ev->origin & GII_EV_ORIGIN_SENDEVENT) {
-		fprintf(stderr, "(empty query)\n");
+		if (s) fprintf(stderr, "(empty query)\n");
 		return;
 	}
 	
-	fprintf(stderr, "num=0x%02x short='%s' long='%s'\n"
+	if (s) {
+	  fprintf(stderr, "num=0x%02x short='%s' long='%s'\n"
 		"    raw_range=%d..%d..%d unit=",
 		VI->number, VI->shortname, VI->longname,
 		VI->range.min, VI->range.center, VI->range.max);
 
-	switch (VI->phystype) {
+	  switch (VI->phystype) {
 	    case GII_PT_TIME:            fprintf(stderr, "s");       break;
 	    case GII_PT_FREQUENCY:       fprintf(stderr, "Hz");      break;
 	    case GII_PT_LENGTH:          fprintf(stderr, "m");       break;
@@ -505,9 +521,10 @@ static void show_valinfo(gii_cmd_event *ev)
 	    case GII_PT_CAPACITY:        fprintf(stderr, "farad");   break;
 	    case GII_PT_INDUCTIVITY:     fprintf(stderr, "henry");   break;
 	    default:                     fprintf(stderr, "???");     break;
-	}
+	  }
 	
-	fprintf(stderr, "\n");
+	  fprintf(stderr, "\n");
+	}
 
 	/* update display */
 
@@ -530,93 +547,97 @@ static void show_valinfo(gii_cmd_event *ev)
 
 static void show_command(gii_cmd_event *ev)
 {
+	int s = (do_show != SHOW_NIL);
+
 	switch (ev->code) {
 		case GII_CMDCODE_GETDEVINFO:
-			fprintf(stderr, "GetDevInfo: ");
+			if (s) fprintf(stderr, "GetDevInfo: ");
 			show_devinfo(ev);
 			return;
 
 		case GII_CMDCODE_GETVALINFO:
-			fprintf(stderr, "GetValInfo: ");
+			if (s) fprintf(stderr, "GetValInfo: ");
 			show_valinfo(ev);
 			return;
 	}
 
-	fprintf(stderr, "code=%0x08x\n", ev->code);
+	if (s) fprintf(stderr, "code=%0x08x\n", ev->code);
 }
 
 static void show_event(gii_event *ev)
 {
+	int s = (do_show != SHOW_NIL);
+
 	switch(ev->any.type)
 	{
 		case evKeyPress:
-			fprintf(stderr, "KeyPress:    ");
+			if (s) fprintf(stderr, "KeyPress:    ");
 			show_key(&ev->key);
 			break;
 
 		case evKeyRepeat:
-			fprintf(stderr, "KeyRepeat:   ");
+			if (s) fprintf(stderr, "KeyRepeat:   ");
 			show_key(&ev->key);
 			break;
 
 		case evKeyRelease:
-			fprintf(stderr, "KeyRelease:  ");
+			if (s) fprintf(stderr, "KeyRelease:  ");
 			show_key(&ev->key);
 			break;
 
 		case evValAbsolute:
-			fprintf(stderr, "ValAbsolute: ");
+			if (s) fprintf(stderr, "ValAbsolute: ");
 			show_valuator(&ev->val);
 			break;
 
 		case evValRelative:
-			fprintf(stderr, "ValRelative: ");
+			if (s) fprintf(stderr, "ValRelative: ");
 			show_valuator(&ev->val);
 			break;
 
 		case evPtrAbsolute:
-			fprintf(stderr, "PtrAbsolute: ");
+			if (s) fprintf(stderr, "PtrAbsolute: ");
 			show_pmove(&ev->pmove);
 			break;
 
 		case evPtrRelative:
-			fprintf(stderr, "PtrRelative: ");
+			if (s) fprintf(stderr, "PtrRelative: ");
 			show_pmove(&ev->pmove);
 			break;
 
 		case evPtrButtonPress:
-			fprintf(stderr, "PtrButtonPress:   ");
+			if (s) fprintf(stderr, "PtrButtonPress:   ");
 			show_pbutton(&ev->pbutton);
 			break;
 
 		case evPtrButtonRelease:
-			fprintf(stderr, "PtrButtonRelease: ");
+			if (s) fprintf(stderr, "PtrButtonRelease: ");
 			show_pbutton(&ev->pbutton);
 			break;
 
 		case evExpose:
-			fprintf(stderr, "Expose: ");
-			fprintf(stderr, "from=(%d,%d) size=(%d,%d)\n",
-				ev->expose.x, ev->expose.y,
-				ev->expose.w, ev->expose.h);
+			if (s) fprintf(stderr, "Expose: from=(%d,%d) "
+					"size=(%d,%d)\n",
+					ev->expose.x, ev->expose.y,
+					ev->expose.w, ev->expose.h);
 			break;
 
 		case evCommand:
-			fprintf(stderr, "Command: ");
+			if (s) fprintf(stderr, "Command: ");
 			show_command(&ev->cmd);
 			break;
 
 		case evInformation:
-			fprintf(stderr, "Information: ");
+			if (s) fprintf(stderr, "Information: ");
 			show_command(&ev->cmd);
 			break;
 
 		default:
-			fprintf(stderr, "Unknown: type=0x%02x\n",
+			if (s) fprintf(stderr, "Unknown: type=0x%02x\n",
 				ev->any.type);
 	}
 
-	if (do_full) {
+	if (do_show == SHOW_LONG) {
 		show_common(ev);
 	}
 }
@@ -680,14 +701,22 @@ static void setup_palette(ggi_visual_t vis)
 
 static void usage(void)
 {
-	fprintf(stderr, "USAGE:  inputdump  [ --mode <mode> ] "
-		"[ --target <target> ] [ --full ]\n");
+	fprintf(stderr, 
+		"\n\nUSAGE:  inputdump  [OPTION]...\n\n"
+		"where OPTION is one of:\n"
+		"    -m --mode      <mode spec>\n"
+		"    -t --target    <target spec>\n"
+		"    -i --input     <input spec>\n"
+		"    -s --short\n"
+		"    -l --long\n"
+		"    -h --help\n\n");
 }
 
 int main(int argc, char **argv)
 { 
 	char *prog;
 	char *target_str = NULL;
+	char *input_str  = NULL;
 
 	gii_event ev;
 
@@ -731,8 +760,21 @@ int main(int argc, char **argv)
 			continue;
 		}
 			
-		if (CMP_OPT("-f", "--full", 0)) {
-			do_full=1; argv++; argc--;
+		if (CMP_OPT("-i", "--input", 1)) {
+			input_str = argv[1];
+			argv += 2; argc -= 2;
+			continue;
+		}
+			
+		if (CMP_OPT("-s", "--short", 0)) {
+			do_show = SHOW_SHORT; 
+			argv++; argc--;
+			continue;
+		}
+			
+		if (CMP_OPT("-l", "--long", 0)) {
+			do_show = SHOW_LONG; 
+			argv++; argc--;
 			continue;
 		}
 			
@@ -778,10 +820,18 @@ int main(int argc, char **argv)
 	ggiGetCharSize(vis, &ch_w, &ch_h);
 	vis_ch.x = ch_w; vis_ch.y = ch_h;
 
-	fprintf(stderr, "Mode is: ");
-	ggiFPrintMode(stderr, &vis_mode);
-	fprintf(stderr, "\n");
+	if (do_show != SHOW_NIL) {
+		fprintf(stderr, "Mode is: ");
+		ggiFPrintMode(stderr, &vis_mode);
+		fprintf(stderr, "\n");
+	}
 
+	/* add extra input */
+
+	if (input_str) {
+		ggiJoinInputs(vis, giiOpen(input_str, NULL));
+	}
+	
 
 	/* trigger GII to send information on all input devices */
 
