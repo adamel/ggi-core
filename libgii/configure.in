@@ -184,7 +184,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
 	termios.h vgl.h windows.h dinput.h			\
-	kii/kii.h mach-o/dyld.h					\
+	mach-o/dyld.h						\
 	)
 
 
@@ -742,8 +742,17 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build kii inputlib)
-if test "x$build_kii_input" != "xno" -a \
-	"x$ac_cv_header_kii_kii_h" = "xyes"; then
+if test "x$build_kii_input" != "xno" ; then
+  AC_TRY_COMPILE([
+#include "kgi/config.h"
+#include <kgi/system.h>
+#include <kii/kii.h>
+  ],[
+kii_u64_t i;
+  ],build_kii_input=yes,build_kii_input=no
+  )
+fi
+if test "x$build_kii_input" != "xno" ; then
   INPUTSUBDIRS="$INPUTSUBDIRS kii"
   AC_MSG_RESULT(yes)
 else
