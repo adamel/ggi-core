@@ -206,4 +206,86 @@ if (r->x == GGI_AUTO) {                    \
 } else GA_LIMIT(r, x, op, y)
 
 
-#endif /* _GGI_GALLOC_INT_OPS_H */
+
+
+
+
+#define GA_CHECK_GGIAUTO_1D(handle, maxsize, maxdepth)			\
+									\
+if (handle->props->size.linear == GGI_AUTO) {				\
+	handle->props->size.linear = maxsize;				\
+	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
+		handle->res_state |= GA_STATE_MODIFIED;			\
+	}	/* if */						\
+}	/* if */							\
+if (handle->props->sub.tank.gt == GGI_AUTO) {				\
+	handle->props->sub.tank.gt = maxdepth;				\
+	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
+		handle->res_state |= GA_STATE_MODIFIED;			\
+	}	/* if */						\
+}	/* if */
+
+
+#define GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth)	\
+									\
+if (handle->props->size.area.x == GGI_AUTO) {				\
+	handle->props->size.area.x = maxwidth;				\
+	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
+		handle->res_state |= GA_STATE_MODIFIED;			\
+	}	/* if */						\
+}	/* if */							\
+if (handle->props->size.area.y == GGI_AUTO) {				\
+	handle->props->size.area.y = maxheight;				\
+	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
+		handle->res_state |= GA_STATE_MODIFIED;			\
+	}	/* if */						\
+}	/* if */							\
+if (handle->props->sub.tank.gt == GGI_AUTO) {				\
+	handle->props->sub.tank.gt = maxdepth;				\
+	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
+		handle->res_state |= GA_STATE_MODIFIED;			\
+	}	/* if */						\
+}	/* if */
+
+
+
+#define GA_CHECK_CAP_1D(handle, cap, check_auto, check, rc, exit, error)\
+									\
+{									\
+int cap_size = cap->props->size.linear;					\
+int cap_depth = cap->props->sub.tank.gt;				\
+									\
+check_auto(exit, error);						\
+check(exit, error);							\
+									\
+if (rc != GALLOC_OK) goto error;					\
+									\
+handle->res_state |= GA_STATE_MODIFIED;					\
+handle->props->size.linear = cap_size;					\
+handle->props->sub.tank.gt = cap_depth;					\
+goto exit;								\
+}
+
+
+
+#define GA_CHECK_CAP_2D(handle, cap, check_auto, check, rc, exit, error)\
+									\
+{									\
+int cap_width = cap->props->size.area.x;				\
+int cap_height = cap->props->size.area.y;				\
+int cap_depth = cap->props->sub.tank.gt;				\
+									\
+check_auto(exit, error);						\
+check(exit, error);							\
+									\
+if (rc != GALLOC_OK) goto error;					\
+									\
+handle->res_state |= GA_STATE_MODIFIED;					\
+handle->props->size.area.x = cap_width;					\
+handle->props->size.area.y = cap_height;				\
+handle->props->sub.tank.gt = cap_depth;					\
+goto exit;								\
+}
+
+
+#endif	/* _GGI_GALLOC_INT_OPS_H */
