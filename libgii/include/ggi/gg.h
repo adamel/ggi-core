@@ -172,6 +172,12 @@ GGAPIFUNC void ggDelSymtable(const char * name);
 ******************************************************************************
 */
 
+/* A module is now system specific dynamic lib */
+typedef void * gg_module; 
+
+/* XXX this is for dl_darwin.c but it should go way */
+#define GG_MODULE_GLOBAL 1
+
 typedef void * gg_bundle;
 
 GGAPIFUNC gg_bundle ggLoadBundle(const char * location);
