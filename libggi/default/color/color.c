@@ -53,45 +53,63 @@ extern int _ggi_match_palette(ggi_color *pal, int len, ggi_color *col);
 
 ggi_pixel PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 {
+	ggi_pixel ret;
+
 	if (col == NULL)
 		return -1;
 
+	DPRINT_COLOR("PAL_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
+		     vis, col->r, col->g, col->b);
+
 	if (vis->palette == NULL) {
-		DPRINT("Error: GGImapcolor with vis->palette==NULL !\n");
+		DPRINT_COLOR("Error: GGImapcolor with vis->palette==NULL !\n");
 		return -1;
 	}
 
-	return (ggi_pixel) _ggi_match_palette(vis->palette,
+	ret = (ggi_pixel) _ggi_match_palette(vis->palette,
 		1 << GT_DEPTH(LIBGGI_GT(vis)), col);
+	DPRINT_COLOR("PAL_mapcolor returning 0x%x\n", ret);
+	return ret;
 }
 
 ggi_pixel TRUE_mapcolor(ggi_visual *vis, ggi_color *col)
 {
+	ggi_pixel ret;
 	color_hook *ck = (color_hook *) vis->colorpriv;
 
 	if (col == NULL)
 		return -1;
 
-	return (DOSHIFT(col->r, ck->red_total - 16) & 
+	DPRINT_COLOR("TRUE_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
+		     vis, col->r, col->g, col->b);
+
+	ret = (DOSHIFT(col->r, ck->red_total - 16) & 
 			LIBGGI_PIXFMT(vis)->red_mask)   |
 	       (DOSHIFT(col->g, ck->green_total - 16) & 
 			LIBGGI_PIXFMT(vis)->green_mask) |
 	       (DOSHIFT(col->b, ck->blue_total - 16) & 
 			LIBGGI_PIXFMT(vis)->blue_mask);
+
+	DPRINT_COLOR("TRUE_mapcolor returning 0x%x\n", ret);
+	return ret;
 }
 
 ggi_pixel GREY_mapcolor(ggi_visual *vis, ggi_color *col)
 {
-	int intensity;
-	
+	ggi_pixel ret;
+
 	if (col == NULL)
 		return -1;
 
+	DPRINT_COLOR("GREY_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
+		     vis, col->r, col->g, col->b);
+
 	/* NB: This formula is not very good... */
 	
-	intensity = col->r*82 + col->g*124 + col->b*50;
-
-	return intensity >> (24 - GT_DEPTH(LIBGGI_GT(vis)));
+	ret = (col->r*82 + col->g*124 + col->b*50)
+		>> (24 - GT_DEPTH(LIBGGI_GT(vis)));
+	DPRINT_COLOR("GREY_mapcolor returning 0x%x\n", ret);
+	return ret;
 }
 
 
@@ -104,7 +122,7 @@ int PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 		return -1;
 	
 	if (vis->palette == NULL) {
-		DPRINT("Error: GGIunmappixel with vis->palette==NULL !\n");
+		DPRINT_COLOR("Error: GGIunmappixel with vis->palette==NULL !\n");
 		return -1;
 	}
 
