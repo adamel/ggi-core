@@ -87,12 +87,13 @@ _giiEvQueueSetup(void)
 {
 	gii_ev_queue *qp;
 	
-	GIIDPRINT_EVENTS("_giiEvQueueSetup() called\n");
+	GIIDPRINT_CORE("_giiEvQueueSetup() called\n");
+
 	qp = malloc(sizeof(gii_ev_queue));
 	if (qp == NULL) return NULL;
 	memset(qp, 0, sizeof(gii_ev_queue));
 
-	GIIDPRINT_EVENTS("_giiEvQueueSetup alloced %p\n", qp);
+	GIIDPRINT_CORE("_giiEvQueueSetup alloced %p\n", qp);
 	
 	return qp;
 }
@@ -103,18 +104,19 @@ static void _giiEvQueueDestroy(gii_input *inp)
 {
 	int queue;
 
-	GIIDPRINT_EVENTS("_giiEvQueueDestroy(%p) called\n", inp);
+	GIIDPRINT_CORE("_giiEvQueueDestroy(%p) called\n", inp);
 	
 	if (inp->queue) {
-		GIIDPRINT_EVENTS("Desttroying %p, %p\n",
-				 inp->queue, inp->queue->queues);
+		GIIDPRINT_CORE("Desttroying %p, %p\n",
+			       inp->queue, inp->queue->queues);
 		for (queue=0; queue < evLast; queue++) {
-			GIIDPRINT_EVENTS("_giiEvQueueDestroy going %d, %p\n",
-					 queue, inp->queue->queues[queue]);
+			GIIDPRINT_CORE("_giiEvQueueDestroy going %d, %p\n",
+				       queue, inp->queue->queues[queue]);
 			if (inp->queue->queues[queue]) {
 				free(inp->queue->queues[queue]);
 			}
 		}
+		if (inp->queue->mutex) ggLockDestroy(inp->queue->mutex);
 		free(inp->queue);
 		inp->queue = NULL;	/* Assure segfault ... */
 	}
@@ -123,20 +125,32 @@ static void _giiEvQueueDestroy(gii_input *inp)
 		inp->safequeue = NULL;
 	}
 
-	GIIDPRINT_EVENTS("_giiEvQueueDestroy done\n");
+	GIIDPRINT_CORE("_giiEvQueueDestroy done\n");
 }
 
 /* Allocate the queue for that input. Individual queues are created on demand.
  */
 static int _giiEvQueueAllocate(gii_input *inp)
 {
+	gii_ev_queue_set *qset;
+	int i;
+
 	GIIDPRINT_EVENTS("_giiEvQueueAllocate(%p) called\n", inp);
 
-	inp->queue = (gii_ev_queue_set *) malloc(sizeof(gii_ev_queue_set));
-	if (inp->queue == NULL)	return GGI_ENOMEM;
+	qset = malloc(sizeof(gii_ev_queue_set));
+	if (qset == NULL) return GGI_ENOMEM;
 
-	/* O.K. - initialize it */
-	memset(inp->queue, 0, sizeof(gii_ev_queue_set));
+	qset->mutex = ggLockCreate();
+	if (qset->mutex == NULL) {
+		free(qset);
+		return GGI_EUNKNOWN;
+	}
+	qset->seen = 0;
+	for (i = 0; i < evLast; i++) {
+		qset->queues[i] = NULL;
+	}
+
+	inp->queue = qset;
 
 	GIIDPRINT_EVENTS("Got queue_set: %p\n", inp->queue);
 
@@ -235,10 +249,13 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 	GIIDPRINT_EVENTS("_giiEvQueueRelease(%p, %p, 0x%x) called\n",
 			 inp, ev, mask);
 
+	if (_gii_threadsafe) ggLock(inp->queue->mutex);
+
 	evm = mask & inp->queue->seen;
 
 	/* Got nothing.. */
 	if (evm == 0) {
+		if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
 		return 0;
 	}
 
@@ -276,6 +293,7 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 	/* Shouldn't happen.. */
 	LIBGII_ASSERT(qp != NULL, "_giiEvQueueRelease: Arrgghh!! Nothing plausible");
 	if (qp == NULL) {
+		if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
 		return 0;
 	}
 
@@ -284,6 +302,8 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 	if (qp->count == 0) {
 		inp->queue->seen &= ~(1 << ev->any.type);
 	}
+
+	if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
 
 	GIIDPRINT_EVENTS("Retrieved event type %d, size %d.\n", 
 			 ev->any.type, ev->size);
@@ -299,7 +319,6 @@ static void _giiSetQueue(struct gii_input *inp, struct gii_input *set)
 
 	GIIDPRINT_EVENTS("_giiSetQueue(%p, %p) called\n", inp, set);
 
-	if (! curr) return;
 	do {
 		curr->queue     = set->queue;
 		curr->safequeue = set->safequeue;
@@ -340,18 +359,14 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 
 	GIIDPRINT_EVENTS("_giiEvQueueAdd(%p, %p) called\n", inp, ev);
 
+	if (! curr) return GGI_EARGINVAL;
+
 	/* Check if type is in range */
 	if (ev->any.type >= evLast) {
 		GIIDPRINT_EVENTS("_giiEvQueueAdd: bad type: 0x%x\n",
 				 ev->any.type );
 		return 0;
 	}
-
-	/* Pass events through filters if any */
-
-	GIIDPRINT_EVENTS("calling private filters\n");
-
-	if (! curr) return GGI_EARGINVAL;
 
 	/* Tell all the filters */
 	do {
@@ -362,6 +377,8 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 			}
 		curr = curr->next;
 	} while (curr != inp);	/* looped through once. */
+
+	if (_gii_threadsafe) ggLock(inp->queue->mutex);
 
 	if (inp->queue->queues[ev->any.type]) {
 		qp = inp->queue->queues[ev->any.type];
@@ -378,6 +395,8 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	if (ret != 0) return ret;
 
 	inp->queue->seen |= (1 << ev->any.type);
+
+	if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
 
 	return 0;
 }
@@ -458,13 +477,13 @@ struct gii_input *_giiInputAlloc(void)
 	 */
 	ret = malloc(sizeof(gii_input));
 	if (ret == NULL) return ret;
-	ret->cache = malloc(sizeof(gii_inputchain_cache));
+	ret->cache = _giiCacheAlloc();
 	if (ret->cache == NULL) {
 		free(ret);
 		return NULL;
 	}
 	if (_giiEvQueueAllocate(ret) != 0) {
-		free(ret->cache);
+		_giiCacheFree(ret->cache);
 		free(ret);
 		return NULL;
 	}
@@ -485,14 +504,6 @@ struct gii_input *_giiInputAlloc(void)
 	ret->flags         = 0;
 	ret->safequeue = NULL;
 
-	ret->cache->count = 1;		/* Usage count */
-	ret->cache->maxfd = 0;
-	FD_ZERO(&(ret->cache->fdset));
-	ret->cache->eventmask = 0;
-	ret->cache->inputcan  = 0;
-	ret->cache->flags     = 0;
-	ret->cache->havesafe  = 0;
-
 	ret->GIIeventpoll = NULL;
 	ret->GIIsendevent = NULL;
 	ret->GIIsendevent = NULL;
@@ -511,59 +522,10 @@ void _giiInputFree(struct gii_input *inp)
 	if (inp->cache) {
 		inp->cache->count--;
 		if (inp->cache->count == 0) {
-			free(inp->cache);
+			_giiCacheFree(inp->cache);
 		}
 	}
 	free(inp);
-}
-	
-/* Update cache data for an input chain
- */
-void _giiUpdateCache(gii_input *inp)
-{
-	struct gii_input *curr = inp;
-	fd_set	hlpfd;
-	int i;
-	
-	GIIDPRINT_CORE("_giiUpdateCache(%p) called\n", inp);
-
-	inp->cache->maxfd = 0;
-	FD_ZERO(&inp->cache->fdset);
-	inp->cache->eventmask = 0;
-	inp->cache->inputcan  = 0;
-	inp->cache->flags     = 0;
-	inp->cache->havesafe  = 0;
-
-	do {
-		if (curr->GIIgetselectfdset) {
-			int sourcemax = curr->GIIgetselectfdset(curr, &hlpfd);
-
-			for (i = 0; i < sourcemax; i++) {
-				if (FD_ISSET(i, &hlpfd)) {
-					GIIDPRINT_EVENTS("Found fd: %d \n", i);
-
-					FD_SET(i, &inp->cache->fdset);
-				}
-			}
-			if (sourcemax > inp->cache->maxfd) {
-				inp->cache->maxfd = sourcemax;
-			}
-		}
-
-		if (curr->GIIgeteventmask) {
-			inp->cache->eventmask 
-				|= curr->GIIgeteventmask(curr);
-		}
-
-		inp->cache->inputcan |= curr->targetcan;
-		inp->cache->flags |= curr->flags;
-
-		if (curr->safequeue && curr->safequeue->count) {
-			inp->cache->havesafe = 1;
-		}
-
-		curr = curr->next;
-	} while (curr != inp);	/* looped through once. */
 }
 
 
@@ -780,7 +742,7 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 		if (curr->cache != inp->cache) {
 			curr->cache->count--;
 			if (curr->cache->count == 0) {
-				free(curr->cache);
+				_giiCacheFree(curr->cache);
 			}
 			curr->cache = inp->cache;
 			inp->cache->count++;
@@ -798,12 +760,16 @@ int giiEventsQueued(struct gii_input *inp, gii_event_mask mask)
 	int count = 0;
 	int i;
 	
+	if (_gii_threadsafe) ggLock(inp->queue->mutex);
+
 	mask &= inp->queue->seen;
 	for (i = 0; mask; i++, mask >>= 1) {
 		if ((mask & 1)) {
 			count += inp->queue->queues[i]->count;
 		}
 	}
+
+	if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
 	
 	return count;
 }
@@ -848,6 +814,7 @@ int giiSetEventMask(struct gii_input *inp, gii_event_mask evm)
 	/* Flush any events whose bit is 0 in the new mask.
 	 * Is that really desireable ? Andy
 	 */
+	if (_gii_threadsafe) ggLock(inp->queue->mutex);
 	for (i=0; i < evLast; i++) {
 		if (((evm & (1 << i)) == 0) && inp->queue->queues[i]) {
 			inp->queue->queues[i]->head  = 0;
@@ -856,6 +823,7 @@ int giiSetEventMask(struct gii_input *inp, gii_event_mask evm)
 			inp->queue->seen&=~(1 << i);	/* Not seen ! */
 		}
 	}
+	if (_gii_threadsafe) ggUnlock(inp->queue->mutex);
 
 	return rc;
 }
@@ -869,20 +837,24 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 {
 	struct gii_input *curr = inp;
 
+	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
+
 	GII_EV_TIMESTAMP(event);
 
-	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
-	
 	/* FIXME! We should alow this to be or-ed in */
 	event->any.origin = GII_EV_ORIGIN_SENDEVENT;
+
+	if (event->any.target == GII_EV_TARGET_QUEUE) {
+		return _giiEvQueueAdd(inp, event);
+	}
 
 	do {
 		/* Notify all clients that care */
 		if (curr->GIIsendevent) {
 			if (event->any.target == GII_EV_TARGET_ALL) {
 				curr->GIIsendevent(curr, event);
-				} else if ((event->any.target&GII_MAINMASK) 
-						== (curr->origin&GII_MAINMASK)) {
+			} else if ((event->any.target & GII_MAINMASK)
+				   == (curr->origin & GII_MAINMASK)) {
 				return curr->GIIsendevent(curr, event);
 			}
 		}
@@ -892,6 +864,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 	if (event->any.target != GII_EV_TARGET_ALL) {
 		return GGI_EEVNOTARGET;
 	}
+
 	return _giiEvQueueAdd(inp, event);
 }
 
