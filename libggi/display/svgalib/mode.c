@@ -40,11 +40,13 @@
 
 void _GGI_svga_freedbs(ggi_visual *);
 
-extern int __svgalib_tty_fd;
-void _ggi_svgalib_setmode(int mode)
+
+int _ggi_svgalib_setmode(int mode)
 {
+	extern int __svgalib_tty_fd;
 	struct termios temp_term;
 	int dorestore = 1;
+	int ret;
 
 	/* Save and restore the termios on stdin (fd 0) around the call
 	   to vga_setmode().  This is a workaround because SVGAlib
@@ -56,7 +58,7 @@ void _ggi_svgalib_setmode(int mode)
 		perror("display-svga: tcgetattr failed");
 	}
 
-	vga_setmode(mode);
+	ret = vga_setmode(mode);
 
 	if (dorestore) {
 		if (tcsetattr(__svgalib_tty_fd, TCSANOW, &temp_term) < 0) {
@@ -64,6 +66,7 @@ void _ggi_svgalib_setmode(int mode)
 		}
 	}
 
+	return ret;
 }
 
 #if 0 /* Doesn't work yet */
@@ -121,20 +124,19 @@ int GGI_svga_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
-int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_svga_setmode(ggi_visual *vis, ggi_mode *tm)
 { 
+	struct svga_priv *priv = LIBGGI_PRIVATE(vis);
 	char modestr[64], *colors;
 	int modenum;
 	vga_modeinfo *modeinfo;
-	int err;
-	struct svga_priv *visinfo;
+	int err = 0;
 	int id;
 	char sugname[256];
 	char args[256];
 
-	LIBGGI_APPASSERT(vis != NULL, "GGI_svga_setmode: vis == NULL");
-
-	if (GGI_svga_checkmode(vis, tm)) return -1;
+	err = GGI_svga_checkmode(vis, tm);
+	if (err) return err;
 	
 	/* See GGI_svga_checkmode() for details... */
 	switch(tm->graphtype) {
@@ -148,44 +150,57 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	default: return -1;
 	}
 
-	_GGI_svga_freedbs(vis);
-
 	/* Form a SVGAlib mode number */
 	sprintf(modestr, "G%dx%dx%s", tm->visible.x, tm->visible.y, colors);
  	modenum = vga_getmodenumber(modestr);
 	GGIDPRINT("Setting SVGAlib mode %d: %s\n", modenum, modestr);
 
-	_ggi_svgalib_setmode(modenum);
+	if (_ggi_svgalib_setmode(modenum) != 0) return GGI_EFATAL;
 
 	modeinfo = vga_getmodeinfo(modenum);
 
-	visinfo=LIBGGI_PRIVATE(vis);
-	
-	visinfo->islinear=0;
-	visinfo->ismodex=0;
-	visinfo->isbanked=0;
+	/* Palette */
+	if (vis->palette) free(vis->palette);
+	if (priv->savepalette) free(priv->savepalette);
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		int len = 1 << GT_DEPTH(tm->graphtype);
 
-	err=0;
+		vis->palette = malloc(len * sizeof(ggi_color));
+		if (vis->palette == NULL) return GGI_EFATAL;
+		priv->savepalette = malloc(sizeof(int) * (len*3));
+		if (priv->savepalette == NULL) return GGI_EFATAL;
+
+		/* Set an initial palette */
+		ggiSetColorfulPalette(vis);
+	}
+
+	/* Layout of display */
+	priv->islinear = 0;
+	priv->ismodex  = 0;
+	priv->isbanked = 0;
 	if (((modeinfo->flags & CAPABLE_LINEAR)
-		&& (err=vga_setlinearaddressing()) >= tm->virt.x*tm->virt.y)) {
-		visinfo->islinear=1;
+	     && vga_setlinearaddressing() >= tm->virt.x*tm->virt.y)) {
+		priv->islinear = 1;
   	} else {
 		if ((modeinfo->flags & IS_MODEX)) {
-			visinfo->ismodex=1;
+			priv->ismodex = 1;
 		} else {
 			if (modeinfo->linewidth*tm->virt.y <= 1<<16)
-				visinfo->islinear=1;
+				priv->islinear = 1;
 			else {
-				visinfo->isbanked=1;
+				priv->isbanked = 1;
 			}
 		}
 	}
 	
+	/* Pixel format */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), tm->graphtype);
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
-	if (visinfo->islinear) {
+	/* DirectBuffers */
+	_GGI_svga_freedbs(vis);
+	if (priv->islinear) {
 		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 		LIBGGI_APPBUFS(vis)[0]->frame = 0;
 		LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
@@ -195,29 +210,6 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = modeinfo->linewidth;
 		LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat
 			= LIBGGI_PIXFMT(vis);
-	}
-
-	/* set up palette */
-	if(vis->palette)
-		free(vis->palette);
-
-	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
-		int i = (1 << GT_DEPTH(tm->graphtype)) - 1;
-		int r, g, b;
-
-		vis->palette = _ggi_malloc((1 << GT_DEPTH(tm->graphtype))*
-					sizeof(ggi_color));
-
-		vis->opcolor->setpalvec=GGI_svga_setpalvec;
-
-		/* Load current palette */
-		for(;i>=0;i--) {
-			vga_getpalette(i, &r, &g, &b);
-			vis->palette[i].r = r << 10;
-			vis->palette[i].g = g << 10;
-			vis->palette[i].b = b << 10;
-			GGIDPRINT("vga_getpalette: r %X g %X b %X\n", r, g, b);
-		}
 	}
 
 /* virt.x != visible.x should be possible with this,
@@ -236,7 +228,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 		if (err) {
 			fprintf(stderr,"display-svga: Can't open the %s (%s) library.\n",
 				sugname, args);
-			return err;
+			return GGI_EFATAL;
 		} else {
 			GGIDPRINT("Success in loading %s (%s)\n", sugname, args);
 		}
@@ -245,7 +237,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	/* Doesn't work correct */
 	/*vis->opdraw->setorigin=GGIsetorigin;*/
 	
-	if (visinfo->ismodex) {
+	if (priv->ismodex) {
 		vis->opdraw->putpixel_nc	= GGI_svga_putpixel_nc;
 		vis->opdraw->putpixel		= GGI_svga_putpixel;
 		vis->opdraw->getpixel		= GGI_svga_getpixel;

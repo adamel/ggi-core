@@ -1,11 +1,9 @@
 /* $Id$
 ******************************************************************************
 
-   SVGAlib target vgagl helper: pixel
+   SVGAlib target vgagl helper: pixels
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,46 +28,42 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
-/*******************************/
-/* draw/get/put a single pixel */
-/*******************************/
 
-int GGI_vgagl_drawpixel_nc(ggi_visual *vis,int x,int y)
+int GGI_vgagl_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	gl_setpixel(x,y,LIBGGI_GC_FGCOLOR(vis));
+	gl_setpixel(x, y, LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }
 
-int GGI_vgagl_drawpixel(ggi_visual *vis,int x,int y)
+int GGI_vgagl_drawpixel(ggi_visual *vis, int x, int y)
 {
-	/* This already clips right. */
-	CHECKXY(vis,x,y);
+	CHECKXY(vis, x, y);
 	
-	gl_setpixel(x,y,LIBGGI_GC_FGCOLOR(vis));
+	gl_setpixel(x, y, LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }
 
-int GGI_vgagl_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_vgagl_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	gl_setpixel(x,y,col);
+	gl_setpixel(x, y, col);
 
 	return 0;
 }
 
-int GGI_vgagl_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_vgagl_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	CHECKXY(vis,x,y);
+	CHECKXY(vis, x, y);
 
-	gl_setpixel(x,y,col);
+	gl_setpixel(x, y, col);
 
 	return 0;
 }
 
-int GGI_vgagl_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int GGI_vgagl_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 { 
-	*pixel=gl_getpixel(x,y);
+	*pixel = gl_getpixel(x, y);
 	
 	return 0;
 }

@@ -3,7 +3,7 @@
 
    SVGAlib target vgagl helper: fill screen
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg   [marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -25,27 +25,19 @@
 ******************************************************************************
 */
 
-#include <string.h>
 #include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
-/*************************************/
-/* fill (erase) the (virtual) screen */
-/*************************************/
-
 int GGI_vgagl_fillscreen(ggi_visual *vis)
 {
-	
-	if (LIBGGI_GC(vis)->cliptl.x > 0
-		|| LIBGGI_GC(vis)->cliptl.y > 0
-		|| LIBGGI_GC(vis)->clipbr.x < LIBGGI_MODE(vis)->virt.x
-		|| LIBGGI_GC(vis)->clipbr.y < LIBGGI_MODE(vis)->virt.x)
-		gl_fillbox(LIBGGI_GC(vis)->cliptl.x,
-				   LIBGGI_GC(vis)->cliptl.y,
-				   LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x,
-				   LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y,
-				   LIBGGI_GC_FGCOLOR(vis));
-	else
+	if (LIBGGICLIP_FULLSCREEN(vis)) {
 		gl_clearscreen(LIBGGI_GC_FGCOLOR(vis));
+	} else {
+		gl_fillbox(LIBGGI_GC(vis)->cliptl.x, LIBGGI_GC(vis)->cliptl.y,
+			   LIBGGI_GC(vis)->clipbr.x - LIBGGI_GC(vis)->cliptl.x,
+			   LIBGGI_GC(vis)->clipbr.y - LIBGGI_GC(vis)->cliptl.y,
+			   LIBGGI_GC_FGCOLOR(vis));
+	}
+
 	return 0;
 }

@@ -158,69 +158,13 @@ static int _GGIchecksvgamodes(ggi_visual *vis)
 }
 
 
-#if 0
-static void 
-save_palette(ggi_visual *vis)
-{
-	svga_priv *priv = LIBGGI_PRIVATE(vis);
-	ggi_graphtype gt = LIBGGI_MODE(vis)->graphtype;
-	int len;
-
-	if (GT_SCHEME(gt) != GT_PALETTE) return;
-	switch (GT_DEPTH(gt)) {
-	case 4:
-		len = 16;
-		break;
-	case 8:
-		len = 256;
-		break;
-	default:
-		return;
-	}
-	
-	priv->savepalette = malloc(sizeof(int)*(len*3+1));
-	if (priv->savepalette == NULL) {
-		return;
-	}
-	*priv->savepalette = len;
-
-	vga_getpalvec(0, len, priv->savepalette+1);
-}
-#endif
-
-
 static void 
 do_setpalette(ggi_visual *vis)
 {
 	ggi_graphtype gt = LIBGGI_MODE(vis)->graphtype;
-	int *vgapal, *palptr;
-	int len, i;
+	int len = 1 << GT_DEPTH(gt);
 
-	if (GT_SCHEME(gt) != GT_PALETTE) return;
-	switch (GT_DEPTH(gt)) {
-	case 4:
-		len = 16;
-		break;
-	case 8:
-		len = 256;
-		break;
-	default:
-		return;
-	}
-	
-	vgapal = malloc(sizeof(int)*(len*3+1));
-	if (vgapal == NULL) return;
-
-	palptr = vgapal;
-	for (i = 0; i < len; i++) {
-		palptr[i*3]   = vis->palette[i].r >> 10;
-		palptr[i*3+1] = vis->palette[i].g >> 10;
-		palptr[i*3+2] = vis->palette[i].b >> 10;
-	}
-
-	vga_setpalvec(0, len, vgapal);
-
-	free(vgapal);
+	vga_setpalvec(0, len, SVGA_PRIV(vis)->savepalette);
 }
 
 
@@ -419,6 +363,13 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
 	priv = LIBGGI_PRIVATE(vis);
+	priv->savepalette = NULL;
+	priv->inputs = INP_KBD | INP_MOUSE;
+	priv->dohalt = 1;
+	priv->autoswitch = 1;
+	priv->switchpending = 0;
+	priv->ismapped = 1;
+	priv->doswitch = NULL;
 
 	priv->availmodes = 
 		malloc(vga_lastmodenumber()*sizeof(ggi_modelistmode));
@@ -426,11 +377,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		GGIdlcleanup(vis);
 		return GGI_DL_ERROR;
 	}
-	priv->inputs = INP_KBD | INP_MOUSE;
-	priv->dohalt = 1;
-	priv->autoswitch = 1;
-	priv->switchpending = 0;
-	priv->ismapped = 1;
 
 	do {
 		vtswarg.switchreq = switchreq;
@@ -529,19 +475,16 @@ int GGIdlcleanup(ggi_visual *vis)
 		giiClose(vis->input);
 		vis->input = NULL;
 	}
+	if (vis->palette) free(vis->palette);
+	if (priv->savepalette) free(priv->savepalette);
+
 	if (priv) {
-		if (SVGA_PRIV(vis)->availmodes != NULL) {
-			free(SVGA_PRIV(vis)->availmodes);
+		if (priv->availmodes != NULL) {
+			free(priv->availmodes);
 		}
 		free(priv);
 	}
-	if(vis->palette) free(vis->palette);
 	free(LIBGGI_GC(vis));
-
-#ifndef ALWAYS_SEGFAULT_ON_EXIT
-	if(!_ggiDebugState)
-		signal(SIGSEGV,_exit);
-#endif
 
 	ggUnregisterCleanup((ggcleanup_func *)GGIdlcleanup, vis);
 	

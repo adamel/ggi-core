@@ -1,11 +1,9 @@
 /* $Id$
 ******************************************************************************
 
-   SVGAlib target: pixel stubs
+   SVGAlib target: pixels
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,50 +28,46 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/svgalib.h>
 
-/*******************************/
-/* draw/get/put a single pixel */
-/*******************************/
 
-int GGI_svga_drawpixel(ggi_visual *vis,int x,int y)
+int GGI_svga_drawpixel(ggi_visual *vis, int x, int y)
 {
-	/* This already clips right. */
-	CHECKXY(vis,x,y);
+	CHECKXY(vis, x, y);
 	
-	vga_setcolor(vis->gc->fg_color);
-	vga_drawpixel(x,y);
+	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
+	vga_drawpixel(x, y);
 
 	return 0;
 }
 
-int GGI_svga_drawpixel_nc(ggi_visual *vis,int x,int y)
+int GGI_svga_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	vga_setcolor(vis->gc->fg_color);
-	vga_drawpixel(x,y);
+	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
+	vga_drawpixel(x, y);
 
 	return 0;
 }
 
-int GGI_svga_putpixel_nc(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_svga_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	vga_setcolor(col);
-	vga_drawpixel(x,y);
+	vga_drawpixel(x, y);
 
 	return 0;
 }
 
-int GGI_svga_putpixel(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_svga_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	CHECKXY(vis,x,y);
+	CHECKXY(vis, x, y);
 
 	vga_setcolor(col);
-	vga_drawpixel(x,y);
+	vga_drawpixel(x, y);
 
 	return 0;
 }
 
-int GGI_svga_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
+int GGI_svga_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 { 
-	*pixel=vga_getpixel(x,y);
+	*pixel = vga_getpixel(x, y);
 
 	return 0;
 }

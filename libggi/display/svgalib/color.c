@@ -34,26 +34,37 @@
 int
 GGI_svga_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
+	svga_priv *priv = LIBGGI_PRIVATE(vis);
+	int maxlen = 1 << GT_DEPTH(LIBGGI_GT(vis));
+	int *vgaptr;
 	int i;
+
+	LIBGGI_APPASSERT(colormap != NULL,
+			 "GGI_svga_setpalvec() - colormap == NULL");
 
 	if (start == GGI_PALETTE_DONTCARE) start = 0;
 
-	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis)))) {
-		return -1;
-	}
-                        
+	if (start < 0 || start+len > maxlen) return -1;
+
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
+
+	vgaptr = priv->savepalette + start*3;
+
+	/* vga_setpalvec() takes 6-bit r,g,b,
+	   so we need to scale ggi_color's 16-bit values. */
+	for (i = 0; i < len; i++) {
+		*vgaptr = colormap->r >> 10;
+		vgaptr++;
+		*vgaptr = colormap->g >> 10;
+		vgaptr++;
+		*vgaptr = colormap->b >> 10;
+		vgaptr++;
+		colormap++;
+	}
 
 	if (!SVGA_PRIV(vis)->ismapped) return 0;
 
-	/* vga_setpalette takes 6-bit r,g,b,
-	   so we need to scale ggi_color's 16-bit values. */
-	for (i = start; i<start+len; i++) {
-		vga_setpalette(i, colormap->r >>10,
-				  colormap->g >>10,
-				  colormap->b >>10);
-		colormap++;
-	}
-	
+	vga_setpalvec(start, len, priv->savepalette + start*3);
+
 	return 0;
 }
