@@ -91,6 +91,16 @@ int ggTryLock(void *lock) {
 	return GGI_EUNKNOWN;
 }
 
+void _ggExitLocks(void)
+{
+
+/*	ARGH ! LibC seems to see the symbols from the dlopened pthreads and
+	causes a segfault, when it is gone ... AAAAAHHH ! [becka] */
+#if 0
+	if (isup) dlclose(handle);
+#endif
+}
+
 int _ggInitLocks(void)
 {
 	if (isup) return 0;
@@ -100,22 +110,20 @@ int _ggInitLocks(void)
 		fprintf(stderr, "Can't load pthreads library.\n");
 		return 1;
 	}
-	my_init	   = ggGetSymbolAddress(handle, "pthread_mutex_init");
-	my_destroy = ggGetSymbolAddress(handle, "pthread_mutex_destroy");
-	my_lock	   = ggGetSymbolAddress(handle, "pthread_mutex_lock");
-	my_trylock = ggGetSymbolAddress(handle, "pthread_mutex_trylock");
-	my_unlock  = ggGetSymbolAddress(handle, "pthread_mutex_unlock");
+	if ((my_init	= ggGetSymbolAddress(handle, "pthread_mutex_init"))
+	    == NULL ||
+	    (my_destroy	= ggGetSymbolAddress(handle, "pthread_mutex_destroy"))
+	    == NULL ||
+	    (my_lock	= ggGetSymbolAddress(handle, "pthread_mutex_lock"))
+	    == NULL ||
+	    (my_trylock = ggGetSymbolAddress(handle, "pthread_mutex_trylock"))
+	    == NULL ||
+	    (my_unlock  = ggGetSymbolAddress(handle, "pthread_mutex_unlock"))
+	    == NULL) {
+		_ggExitLocks();
+		return 1;
+	}
 	isup = 1;
 
 	return 0;
-}
-
-void _ggExitLocks(void)
-{
-
-/*	ARGH ! LibC seems to see the symbols from the dlopened pthreads and
-	causes a segfault, when it is gone ... AAAAAHHH ! [becka] */
-#if 0
-	if (isup) dlclose(handle);
-#endif
 }

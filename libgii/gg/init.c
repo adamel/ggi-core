@@ -45,7 +45,10 @@ int ggInit(void)
 		return 0;
 	}
 	ret = _ggInitLocks();
-	if (ret != 0) return ret;
+	if (ret != 0) {
+		fprintf(stderr, "LibGG: unable to initialize mutex code\n");
+		return ret;
+	}
 
 	if ((_gg_global_mutex = ggLockCreate()) == NULL) {
 		_ggExitLocks();

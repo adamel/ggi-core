@@ -103,7 +103,7 @@ static void sighandler(int signum)
 	if (oldfunc) {
 		oldfunc(signum);
 	}
-	printf("Terminating on signal %d\n", signum);
+	fprintf(stderr, "Terminating on signal %d\n", signum);
 	exit(signum);
 }
 
