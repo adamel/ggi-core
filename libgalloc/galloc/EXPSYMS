@@ -1,5 +1,4 @@
-_gallocDebugState
-_gallocDebugSync
+_gallocDebug
 _gallocID
 ggiGAAdd
 ggiGAAddMutualCompound

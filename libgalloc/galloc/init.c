@@ -43,8 +43,7 @@ static void	*_gallocConfigHandle  = NULL;
 static char      _gallocconfstub[512] = GALLOCCONFDIR;
 static char     *_gallocconfdir      = _gallocconfstub+GALLOCTAGLEN;
 
-int _gallocDebugSync = 0;
-uint32 _gallocDebugState = 0;
+uint32 _gallocDebug = 0;
 
 extern GAanprintf GALLOC_Stubs_anprintf;
 
@@ -155,19 +154,20 @@ int ggiGAInit(void)
 	_gallocLibIsUp++;
 	if (_gallocLibIsUp > 1) return 0; /* Initialize only at first call. */
 
-	str = getenv("GA_DEBUG");
-	if (str == NULL) str = getenv("GALLOC_DEBUG");
-	if (str != NULL) {
-		_gallocDebugState = atoi(str);
-		GALLOCDPRINT_CORE("Debugging=%d\n", _gallocDebugState);
-	}	/* if */
-
 	str = getenv("GA_DEBUGSYNC");
 	if (str == NULL) str = getenv("GALLOC_DEBUGSYNC");
 	if (str != NULL) {
-		_gallocDebugSync = 1;
+		_gallocDebug |= GALLOCDEBUG_SYNC;
 	}	/* if */
 
+	str = getenv("GA_DEBUG");
+	if (str == NULL) str = getenv("GALLOC_DEBUG");
+	if (str != NULL) {
+		_gallocDebug |= atoi(str) & GALLOCDEBUG_ALL;
+		GALLOCDPRINT_CORE("%s Debugging=%d\n",
+				GALLOCDEBUG_ISSYNC ? "sync" : "async",
+				_gallocDebug);
+	}	/* if */
 
 	conffile = malloc(strlen(ggiGAGetConfDir()) + 1
 			  + strlen(GALLOCCONFFILE) +1);

@@ -35,15 +35,13 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <ggi/types.h>
-#include <ggi/gg.h>
-
+#include <ggi/galloc-defs.h>
 
 
 __BEGIN_DECLS
 
 /* Exported variables */
-GGIGAAPIVAR uint32     _gallocDebugState;
-GGIGAAPIVAR int        _gallocDebugSync;
+GGIGAAPIVAR uint32     _gallocDebug;
 
 __END_DECLS
 
@@ -62,6 +60,8 @@ __END_DECLS
 #define GALLOCDEBUG_ALL		0x7fffffff
 #define GALLOCDEBUG_SYNC	0x80000000
 
+#define GALLOCDEBUG_ISSYNC	(_gallocDebug & GALLOCDEBUG_SYNC)
+
 #define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
 
 #ifdef DEBUG
@@ -78,14 +78,14 @@ __END_DECLS
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GALLOCDPRINT(args...)	   if (_gallocDebugState) { ggDPrintf(_gallocDebugSync, "LibGALLOC",args); }
-#define GALLOCDPRINT_CORE(args...)   if (_gallocDebugState & GALLOCDEBUG_CORE) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_TARGET(args...)   if (_gallocDebugState & GALLOCDEBUG_TARGET) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_SHARE(args...)  if (_gallocDebugState & GALLOCDEBUG_SHARE) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_MODE(args...)   if (_gallocDebugState & GALLOCDEBUG_MODE) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_MISC(args...)   if (_gallocDebugState & GALLOCDEBUG_MISC) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_LIBS(args...)   if (_gallocDebugState & GALLOCDEBUG_LIBS) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
-#define GALLOCDPRINT_EVENTS(args...) if (_gallocDebugState & GALLOCDEBUG_EVENTS) { ggDPrintf(_gallocDebugSync,"LibGALLOC",args); }
+#define GALLOCDPRINT(args...)	     if (_gallocDebug) { ggDPrintf(GALLOCDEBUG_ISSYNC, "LibGALLOC",args); }
+#define GALLOCDPRINT_CORE(args...)   if (_gallocDebug & GALLOCDEBUG_CORE) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
+#define GALLOCDPRINT_TARGET(args...) if (_gallocDebug & GALLOCDEBUG_TARGET) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
+#define GALLOCDPRINT_SHARE(args...)  if (_gallocDebug & GALLOCDEBUG_SHARE) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
+#define GALLOCDPRINT_MODE(args...)   if (_gallocDebug & GALLOCDEBUG_MODE) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
+#define GALLOCDPRINT_MISC(args...)   if (_gallocDebug & GALLOCDEBUG_MISC) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
+#define GALLOCDPRINT_LIBS(args...)   if (_gallocDebug & GALLOCDEBUG_LIBS) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
+#define GALLOCDPRINT_EVENTS(args...) if (_gallocDebug & GALLOCDEBUG_EVENTS) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
 #else /* DEBUG */
 #define GALLOCDPRINT(args...)		do{}while(0)
 #define GALLOCDPRINT_CORE(args...)	do{}while(0)
@@ -105,13 +105,13 @@ __BEGIN_DECLS
 
 #ifdef DEBUG
 #define GALLOCDPRINTIF(mask) do {                \
-    if (_gallocDebugState & mask) {              \
+    if (_gallocDebug & mask) {                   \
 	    va_list args;                        \
 	    fprintf(stderr, "LibGALLOC: ");      \
 	    va_start(args, form);                \
 	    vfprintf(stderr, form, args);        \
 	    va_end(args);                        \
-	    if (_gallocDebugSync) fflush(stderr);\
+	    if (GALLOCDEBUG_ISSYNC) fflush(stderr);\
     }                                            \
 } while(0)
 #else
