@@ -56,24 +56,6 @@
  * ------------------------------------------------------------------------
  */ 
 
-/* Splitline support.
-   This is experimental and not guaranteed to work on all
-   cards.
-   
-   It has been successfully tested on CL5430 and Matrox
-   Millenium (I and II) in all modes supported by SVGAlib.
-
-   However this does not mean it will work on your card.
-   Defining this might cause anything to happen to your
-   computer.
-   
-   Now that you've been warned you're welcome to test it
-   and send me bugreports and fixes. Just be sure to sync
-   all disks before testing this. */
-/*
-#define WANT_DANGEROUS_SPLITLINE
-*/
-
 /* The sample rate of your mouse.
    Most people need not change this. */
 
@@ -98,7 +80,6 @@ typedef struct {
 } svga_ggimode;
 
 struct svga_priv {
-	unsigned short CRTI,CRTD;
 	int            nocols;
 	ggi_color     *colormap;
 	svga_ggimode  *availmodes;
