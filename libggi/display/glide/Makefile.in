@@ -5,10 +5,10 @@ top_srcdir = @top_srcdir@
 
 SOURCES= visual.c mode.c events.c pixel.c box.c line.c fb.c
 
-SHLIBLDLIBS=-lglide2x
+SHLIBLDLIBS = -lglide2x -lm
 
-INCS=-I/usr/include/glide
+INCS=-I/usr/include/glide -I/usr/local/include/glide
 
-SUBLIB=$(DIR)
+SUBLIB = glide
 
 include ${top_srcdir}/Makerules
