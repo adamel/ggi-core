@@ -3,6 +3,7 @@
 
    Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -25,8 +26,13 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #include "ggi-dl.h"
+
+#include "multi_defs.h"
+#include "../common/parsing.inc"
+
 
 /* 
  * We are guaranteed to have been checked already...
@@ -34,47 +40,68 @@
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
-	char hlpbuffer[1024],*curr;
-	ggi_visual_t *vislist;
-	int x,visanz;
+	MultiHook *mm;
+	char target[1024];
+
 
 	LIBGGI_FD(vis)=-1;
 
 	if (! args) {
-	
-		fprintf(stderr,"display-multi needs the real targets as arguments.\n");
-		return -1;
+		fprintf(stderr, "display-multi: missing target names.\n");
+		return GGI_DL_ERROR;
 	}
 
-	strncpy(hlpbuffer,args,sizeof(hlpbuffer));
-	hlpbuffer[sizeof(hlpbuffer)-1]='\0';
-	
-	for(visanz=1,curr=hlpbuffer;*curr;curr++) 
-		if (*curr==';') { visanz++; *curr='\0'; }
+	LIBGGI_PRIVATE(vis) = mm = _ggi_malloc(sizeof(MultiHook));
 
-	LIBGGI_PRIVATE(vis)=vislist=malloc((visanz+1)*sizeof(ggi_visual_t));
-	if (! vislist) {
-	
-		fprintf(stderr,"display-multi: Out of memory allocating vislist.\n");
-		return -1;
-	}
-	
+	mm->vis_num  = 0;
+	mm->vis_list = NULL;
 
-	for(x=0,curr=hlpbuffer;x<visanz;x++,curr+=strlen(curr)+1) {
+	for (;;) {
+		MultiVis *cur;
 
-		DPRINT("here %s %d %d",curr,visanz,x);
-		if (! (vislist[x]=ggiOpen(curr,NULL)) ) {
+		args = _GGIparsetarget((char *) args, target, 1024);
 
-			fprintf(stderr,"display-multi: Opening of target %s failed.\n",curr);
-			free(vislist);
-			return -1;
+		if (args == NULL) {
+			/* error occurred */
+			free(mm);
+			return GGI_DL_ERROR;
 		}
-		/* Make a shared GC for the children ... shudder ... */
-		free(LIBGGI_GC(vislist[x])); /* FIXME - this will be freed multiple times ! */
-		LIBGGI_GC(vislist[x])=LIBGGI_GC(vis);
+		
+		cur = _ggi_malloc(sizeof(MultiVis));
+
+		DPRINT("display-multi: opening sub: %s\n", target);
+
+		cur->vis = ggiOpen(target, NULL);
+
+		if (cur->vis == NULL) {
+			fprintf(stderr, "display-multi: failed trying "
+				"to open: %s\n", target);
+			free(cur); free(mm);
+			return GGI_DL_ERROR;
+		}
+
+		/* add to head */
+
+		cur->next = mm->vis_list;
+		mm->vis_list = cur;
+		mm->vis_num++;
+		
+		while (*args && isspace(*args)) args++;
+
+		if (*args == 0) {
+			break;
+		}
+
+		if (*args != ':') {
+			fprintf(stderr, "display-multi: expecting ':' "
+				"between targets.\n");
+			free(mm);
+			return GGI_DL_ERROR;
+		}
+
+		args++;  /* skip ':' */
 	}
-	vislist[x]=NULL;	/* Terminate it */
-	
+
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
 		/* Has mode management */
 		vis->opdisplay->getmode=GGIgetmode;
@@ -88,20 +115,20 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->eventread=GGIeventread;
 	}
 
-	vis->op2d->fillscreen=GGIfillscreen;
+	vis->opgc->gcchanged=GGIgcchanged;
 
-#if 0 /* FIXME!!! */
-	vis->op2d->setsplitline=GGIsetsplitline;
-#endif
+	vis->op2d->fillscreen=GGIfillscreen;
 	vis->op2d->setorigin=GGIsetorigin;
 
 	vis->op2d->putc=GGIputc;
 	vis->op2d->puts=GGIputs;
+	vis->op2d->charcellsize=GGIcharcellsize;
 
 	vis->op2d->drawpixel=GGIdrawpixel;
 	vis->op2d->putpixel=GGIputpixel;
 	vis->op2d->getpixel=GGIgetpixel;
 
+	vis->op2d->drawline=GGIdrawline;
 	vis->op2d->drawhline=GGIdrawhline;
 	vis->op2d->puthline=GGIputhline;
 	vis->op2d->gethline=GGIgethline;
@@ -113,8 +140,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->op2d->drawbox=GGIdrawbox;
 	vis->op2d->putbox=GGIputbox;
 	vis->op2d->getbox=GGIgetbox;
-
-	vis->op2d->drawline=GGIdrawline;
 	vis->op2d->copybox=GGIcopybox;
 
 	vis->opcolor->getgamma=GGIgetgamma;                                  
@@ -132,8 +157,23 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
-	while(*vislist) ggiClose(*vislist++);
+	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	MultiVis *cur;
+
+	while (mm->vis_list != NULL) {
+
+		/* remove head */
+
+		cur = mm->vis_list;
+		mm->vis_list = cur->next;
+		mm->vis_num--;
+
+		ggiClose(cur->vis);
+		free(cur);
+	}
+	
+	free(mm);
+	LIBGGI_PRIVATE(vis) = NULL;
 
 	return 0;
 }

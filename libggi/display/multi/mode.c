@@ -1,7 +1,8 @@
 /* 
    Graphics library for GGI. Mode management.
 
-   Copyright (C) 1997 Andreas Beck becka@uni-duesseldorf.de
+   Copyright (C) 1997 Andreas Beck andreas.beck@ggi-project.org
+   Copyright (C) 1998 Andrew Apted andrew.apted@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -27,46 +28,47 @@
 
 #include "ggi-dl.h"
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+#include "multi_defs.h"
+
+
+int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 { 
+	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	MultiVis *cur;
+
 	int err=0;
 
-	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
-	while(*vislist) err=ggiSetMode(*vislist++,tm);
+	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
+		if (ggiSetMode(cur->vis, tm) != 0) err--;
+	}
 
 	return err;
 }
 
-/**********************************/
-/* check any mode (text/graphics) */
-/**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 {
-	int err;
-	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
-	err=ggiCheckMode(*vislist,tm);
+	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
-	return err;
+	return ggiCheckMode(mm->vis_list->vis, tm);
 }
 
-/************************/
-/* get the current mode */
-/************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 {
-	int err;
-	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
-	err=ggiCheckMode(*vislist,tm);
+	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
-	return err;
+	return ggiGetMode(mm->vis_list->vis, tm);
 }
 
 int GGIflush(ggi_visual *vis)
 {
+	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	MultiVis *cur;
+
 	int err=0;
 
-	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
-	while(*vislist) err=ggiFlush(*vislist++);
+	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
+		if (ggiFlush(cur->vis) != 0) err--;
+	}
 
 	return err;
 }

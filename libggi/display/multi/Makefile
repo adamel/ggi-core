@@ -17,7 +17,7 @@
 #
 # ----------------------------------------------------------------------------
 
-SHLIBSRC=visual.c mode.c stubs.c
+SHLIBSRC=visual.c mode.c stubs.c events.c
 
 SUBLIB=$(DIR)
 
