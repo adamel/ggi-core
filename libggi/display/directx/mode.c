@@ -93,7 +93,7 @@ int GGI_directx_flush(ggi_visual * vis, int x, int y, int w, int h, int tryflag)
 {
 	directx_priv *priv = LIBGGI_PRIVATE(vis);
 	EnterCriticalSection(&priv->cs);
-	DDRedraw(priv);
+	DDRedraw(priv, x, y, w, h);
 	LeaveCriticalSection(&priv->cs);
 	return 0;
 }
