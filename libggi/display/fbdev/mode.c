@@ -446,7 +446,7 @@ static int do_mmap(ggi_visual *vis)
 	}
 
         /* calculate framebuffer size */
-	gt = LIBGGI_MODE(vis)->graphtype;
+	gt = LIBGGI_GT(vis);
 
 	switch (priv->fix.type) {
 	case FB_TYPE_PLANES:

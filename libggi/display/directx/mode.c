@@ -112,7 +112,7 @@ int GGI_directx_getapi(ggi_visual * vis, int num, char *apiname, char *arguments
 		strcpy(apiname, "generic-color");
 		return 0;
 	case 3:
-		sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_MODE(vis)->graphtype));
+		sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_GT(vis)));
 		return 0;
 	}
 

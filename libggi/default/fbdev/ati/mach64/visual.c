@@ -67,9 +67,9 @@ static void ati_mach64_init_engine(ggi_visual *vis)
     int bpp,depth;
     struct ati_mach64_priv *priv;
 
-    priv=ATI_MACH64_PRIV(vis);
-    bpp=GT_SIZE(LIBGGI_MODE(vis)->graphtype);
-    depth=GT_DEPTH(LIBGGI_MODE(vis)->graphtype);
+    priv = ATI_MACH64_PRIV(vis);
+    bpp = GT_SIZE(LIBGGI_GT(vis));
+    depth = GT_DEPTH(LIBGGI_GT(vis));
 
     /* On GTC (RagePro), we need to reset the 3D engine before */
     if (priv->has_3d)
