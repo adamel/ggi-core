@@ -33,6 +33,10 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
+
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -44,10 +48,6 @@
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-
-#include "config.h"
-#include <ggi/internal/gii.h>
-#include <ggi/internal/gii_debug.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -809,7 +809,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIseteventmask(inp, emKey | emValuator);
 
 	inp->maxfd = SPACEORB_HOOK(inp)->fd + 1;
-	FD_SET(SPACEORB_HOOK(inp)->fd, &inp->fdset);
+	FD_SET((SPACEORB_HOOK(inp)->fd), &inp->fdset);
 
 	/* Send initial cmdDevInfo event */
 	GII_spaceorb_senddevinfo(inp);
