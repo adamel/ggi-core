@@ -248,7 +248,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (priv->xwin.x.cmap)	XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
 	_GGI_X_freedbs(vis, priv);
 	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
-	if (priv->xwin.window) {
+	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
 		XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
 	}
 	if (priv->xwin.cursor != None) {

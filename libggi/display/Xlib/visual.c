@@ -197,14 +197,18 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (priv->textfont) XUnloadFont(priv->xwin.x.display, priv->textfont->fid);
 	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
 	if (priv->tempgc) XFreeGC(priv->xwin.x.display, priv->tempgc);
-	if (priv->xwin.window) XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
-	if (priv->xwin.cursor != None) XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
+	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
+		XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
+	}
+	if (priv->xwin.cursor != None) {
+		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
+	}
 	XSync(priv->xwin.x.display, 0);
 	if (priv->xwin.x.display) XCloseDisplay(priv->xwin.x.display);
 	
 	ggLockDestroy(priv->xwin.x.xliblock);
 	
-	free(LIBGGI_PRIVATE(vis));
+	free(priv);
 
 	free(LIBGGI_GC(vis));
 
