@@ -112,6 +112,8 @@ typedef struct gii_dlhandle {
 
 gii_dlhandle *_giiLoadDL(const char *filename);
 int _giiCloseDL(gii_dlhandle *hand);
-void giiPanic(char *format, ...);
+
+void _giiEventBlank(gii_event *ev);
+int _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
 #endif /* _GGI_INTERNAL_GII_H */

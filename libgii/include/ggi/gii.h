@@ -34,6 +34,7 @@ typedef void *gii_input_t;
  */ 
 int  giiInit(void);
 int  giiExit(void);
+void giiPanic(char *format, ...);
 
 /* Open a new Input - use input `NULL' for autoselect.
  */
