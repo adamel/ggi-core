@@ -73,19 +73,6 @@ typedef struct mapping_entry {
 	} todata;
 } mapping_entry;
 
-mapping_entry test={ 
-	NULL,
-	MAP_KEY,
-	0,0,
-	{
-		{0xffff,0xffff,0xffff}
-	},
-	MAP_BUTTON,
-	{
-		5
-	}
-};
-
 typedef struct {
 	mapping_entry *entry;
 	uint32 modifiers;
@@ -105,7 +92,6 @@ fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 	_giiEvQueueAdd(inp, &ev);
 }
 
-#define abs(x) (x<0 ? -x : x)
 
 static sint32 getaxis(gii_pmove_event *move,enum axis axis) {
 	switch(axis) {
@@ -287,7 +273,6 @@ static void send_devinfo(gii_input *inp)
 static int fmouse_doload(const char *filename,fmouse_priv *priv) {
 
 	FILE *infile;
-	mapping_entry *new,mapbuf;
 	char buffer[2048];
 
 	GIIDPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
@@ -330,6 +315,21 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 	return 1;	/* Failure */
 }
 
+#ifdef THIS_FILTER_ACTUALLY_WORKS
+static mapping_entry test={ 
+	NULL,
+	MAP_KEY,
+	0,0,
+	{
+		{0xffff,0xffff,0xffff}
+	},
+	MAP_BUTTON,
+	{
+		5
+	}
+};
+#endif
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fmouse_priv   *priv;
@@ -337,11 +337,13 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	GIIDPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", inp,
 		       args ? args : "");
 
+	fprintf(stderr, "This filter is non-functional...\n");
+	return GGI_EUNKNOWN;
+
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
 	priv->entry = NULL;
-	priv->entry = &test;
 	priv->modifiers = 0;
         fmouse_loadmap(args,priv);
 	
