@@ -2,12 +2,8 @@
    Common code for the implementation of SYNC mode on targets which are
    inherently ASYNC (e.g. X) and require manual flushes of the framebuffer.
 
-   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
-   // and whoever wrote the original code
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1998 Steve Cheng      [steve@ggi-project.org]
+   Copyright (C) 1998 Marcus Sundberg  [marcus@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -35,13 +31,38 @@
    expands to the target-specific flush implementation. See display-X or
    display-tile for examples.
 
+   The target must also have a suiting GGIflush() function, see 
+   ../X/mode.c for an example.
+
+   ---------------------------------------------------------------------------
+   IMPORTANT
+
+   All targets that uses mansync.inc and have the possibility
+   that the application can ever open more than one visual
+   should adopt the mansync_hook_with_a_clashpreventing_name
+   scheme (but with a diffrent name obviously!)
+   (If you don't know what this is, have a look at ../X/* )
+ 
+   All targets that uses mansync.inc and can only have one
+   visual per application open at a time should have a
+   global variable:
+
+   static int __GGI_<TARGETNAME>_inuse=0;
+
+   And at the top of GGIdlinit:
+
+   if (__GGI_<TARGETNAME>_inuse)
+	return GGI_DL_ERROR;
+   __GGI_<TARGETNAME>_inuse++;
+
+   And at the end of GGIdlcleanup:
+
+   __GGI_<TARGETNAME>_inuse--;
+   ---------------------------------------------------------------------------
+
    Various other macros such as MANSYNC_ISASYNC should be set to e.g. 
        (((Struct Xhooks *)LIBGGI_PRIVATE(vis))->isasync)
    where vis is supplied by the various _mansync* functions.
-
-   Also, be sure to set vis->opdisplay->flush to GGIflush.
-
-   The target itself is responsible for locking its flush code.
 
    Convenience _mansync* functions are provided in case the target needs to
    temporarily disable mansync during mode setting, etc.
