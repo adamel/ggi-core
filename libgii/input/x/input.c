@@ -25,17 +25,16 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
-#include <string.h>
-#include <X11/Xlib.h>
-#include <ctype.h>
-
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
 #include "xev.h"
 
+#include <stdlib.h>
+#include <string.h>
+#include <X11/Xlib.h>
+#include <ctype.h>
 
 static const gg_option optlist[] =
 {
@@ -544,7 +543,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	inp->maxfd = ConnectionNumber(disp) + 1;
-	FD_SET(ConnectionNumber(disp), &inp->fdset);
+	FD_SET((unsigned)(ConnectionNumber(disp)), &inp->fdset);
 
 	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
 	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
