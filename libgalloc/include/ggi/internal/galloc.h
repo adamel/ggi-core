@@ -114,8 +114,17 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list);
 
 ggiGA_reslist_callback ggiGA_default_match;
 ggiGA_reslist_callback ggiGA_default_precheck;
-ggiGA_reslist_callback ggiGA_default_tank_check;
 ggiGA_reslist_callback ggiGA_default_motor_check;
+ggiGA_reslist_callback ggiGA_default_carb_check;
+ggiGA_reslist_callback ggiGA_default_tank_check;
+ggiGA_reslist_callback ggiGA_default_check;
+ggiGA_reslist_callback ggiGA_default_motor_uncheck;
+ggiGA_reslist_callback ggiGA_default_carb_uncheck;
+ggiGA_reslist_callback ggiGA_default_tank_uncheck;
+ggiGA_reslist_callback ggiGA_default_uncheck;
+ggiGA_reslist_callback ggiGA_default_set;
+ggiGA_reslist_callback ggiGA_default_unset;
+ggiGA_reslist_callback ggiGA_default_release;
 
 /* Internal data type.  Nothing but GAlloc may manipulate these things.
    Any access to these things must be through GAlloc API functions.

@@ -326,6 +326,11 @@ int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 
 
 /* Default functions for callbacks implementing lowest common denominator */
+
+/* The match function performs a basic type/bounds checking of the resource,
+ * to see if it is just plain incompatible.  It does not alter the resource,
+ * so it does not check any feilds that feed back suggestions.
+ */
 int ggiGA_default_match(ggi_visual_t vis,
 			ggiGA_resource_list reslist,
 			enum ggiGA_callback_command command,
@@ -335,7 +340,324 @@ int ggiGA_default_match(ggi_visual_t vis,
 			ggiGA_resource_handle has,
 			void **state,
 			void **privstate) {
+
 	fprintf(stderr, "Default match called\n");
+
+	if (res == NULL || has == NULL) return -1;
+	if (ggiGAIsCap(res) || ggiGAIsCap(has)) return -1;
+
+	/* Check resource type */
+	if (((ggiGAIsCarb(res) << 1) | ggiGAIsMotor(res)) !=
+	    ((ggiGAIsCarb(has) << 1) | ggiGAIsMotor(has))) return -1;
+
+	if (ggiGA_TYPE(res) != ggiGA_TYPE(has)) return -1;
+	if (ggiGA_SUBTYPE(res) && 
+	    (ggiGA_SUBTYPE(res) != ggiGA_SUBTYPE(has))) return -1;
+
+	/* What else to check at this stage? */
+	return 0;
+}
+
+
+/* The precheck callback checks values for basic compatibility,
+ * and does send back suggestions... so, it picks up where the
+ * match callback left off.  We know that any resource that gets 
+ * to the precheck callback has succeeded the match callback.
+ * However, we are still only checking for basic incompatibility,
+ * so the storage (or other allocatable quantities) are not checked.
+ */
+
+int ggiGA_default_motor_precheck (ggi_visual_t vis,
+			       ggiGA_resource_list reslist,
+			       enum ggiGA_callback_command command,
+			       ggiGA_resource_handle res,
+			       ggiGA_resource_handle head,
+			       ggiGA_resource_handle taghead,
+			       ggiGA_resource_handle has,
+			       void **state,
+			       void **privstate) {
+	return 0;
+}
+
+int ggiGA_default_carb_precheck(ggi_visual_t vis,
+			     ggiGA_resource_list reslist,
+			     enum ggiGA_callback_command command,
+			     ggiGA_resource_handle res,
+			     ggiGA_resource_handle head,
+			     ggiGA_resource_handle taghead,
+			     ggiGA_resource_handle has,
+			     void **state,
+			     void **privstate) {
+	return 0;
+}
+
+int ggiGA_default_tank_precheck (ggi_visual_t vis,
+			      ggiGA_resource_list reslist,
+			      enum ggiGA_callback_command command,
+			      ggiGA_resource_handle res,
+			      ggiGA_resource_handle head,
+			      ggiGA_resource_handle taghead,
+			      ggiGA_resource_handle has,
+			      void **state,
+			      void **privstate) {
+	return 0;
+}
+
+int ggiGA_default_precheck (ggi_visual_t vis,
+			 ggiGA_resource_list reslist,
+			 enum ggiGA_callback_command command,
+			 ggiGA_resource_handle res,
+			 ggiGA_resource_handle head,
+			 ggiGA_resource_handle taghead,
+			 ggiGA_resource_handle has,
+			 void **state,
+			 void **privstate) {
+	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
+	  fprintf(stderr, "Tag group heads not yet implemented\n");
+	  return -1;
+	}
+
+	if (ggiGAIsMotor(res)) 
+		return ggiGA_default_motor_precheck(vis, reslist, command, 
+						 res, head, taghead, has,
+						 state, privstate);
+
+	if (ggiGAIsCarb(res)) 
+		return ggiGA_default_carb_precheck(vis, reslist, command, 
+						res, head, taghead, has,
+						state, privstate);
+
+	return ggiGA_default_tank_precheck(vis, reslist, command, 
+					res, head, taghead, has,
+					state, privstate);
+	return 0;
+}
+
+/* The check callback checks whether storage (or other allocatable 
+ * quantities) is actually available, and sends back suggestions.
+ * It does not actually mark the checked quantity as allocated.
+ * We know that any resource that makes it to the check callback
+ * has suceeded the precheck callback.
+ *
+ * The postcheck callback actually marks regions of storage as 
+ * used (for the duration of the call to ggiGACheck, at least.)
+ *
+ * The recheck callback re-marks regions as used after
+ * they have been temporarily "unchecked" by the uncheck callback.
+ *
+ * These three callbacks will often share the same actual callback 
+ * function, as they do here.
+ */
+int ggiGA_default_motor_check (ggi_visual_t vis,
+			       ggiGA_resource_list reslist,
+			       enum ggiGA_callback_command command,
+			       ggiGA_resource_handle res,
+			       ggiGA_resource_handle head,
+			       ggiGA_resource_handle taghead,
+			       ggiGA_resource_handle has,
+			       void **state,
+			       void **privstate) {
+
+        if (command != GA_CB_PRECHECK) goto skip;
+ 	/* Precheck-only section */
+ skip:
+	/* Common section */
+	if (command == GA_CB_PRECHECK) return 0;
+	/* Preparation for allocation */
+	if (command == GA_CB_RECHECK) goto mark;
+	/* Calculation of size, verification of availability */
+ mark:
+	/* Allocation */
+	return 0;
+}
+
+int ggiGA_default_carb_check(ggi_visual_t vis,
+			     ggiGA_resource_list reslist,
+			     enum ggiGA_callback_command command,
+			     ggiGA_resource_handle res,
+			     ggiGA_resource_handle head,
+			     ggiGA_resource_handle taghead,
+			     ggiGA_resource_handle has,
+			     void **state,
+			     void **privstate) {
+        if (command != GA_CB_PRECHECK) goto skip;
+ 	/* Precheck-only section */
+ skip:
+	/* Common section */
+	if (command == GA_CB_PRECHECK) return 0;
+	/* Preparation for allocation */
+	if (command == GA_CB_RECHECK) goto mark;
+	/* Calculation of size, verification of availability */
+ mark:
+	/* Allocation */
+	return 0;
+}
+
+int ggiGA_default_tank_check (ggi_visual_t vis,
+			      ggiGA_resource_list reslist,
+			      enum ggiGA_callback_command command,
+			      ggiGA_resource_handle res,
+			      ggiGA_resource_handle head,
+			      ggiGA_resource_handle taghead,
+			      ggiGA_resource_handle has,
+			      void **state,
+			      void **privstate) {
+
+        if (command != GA_CB_PRECHECK) goto skip;
+ 	/* Precheck-only section */
+ skip:
+	/* Common section */
+	if (command == GA_CB_PRECHECK) return 0;
+	/* Preparation for allocation */
+	if (command == GA_CB_RECHECK) goto mark;
+	/* Calculation of size, verification of availability */
+ mark:
+	/* Allocation */
+	return 0;
+}
+
+int ggiGA_default_check (ggi_visual_t vis,
+			 ggiGA_resource_list reslist,
+			 enum ggiGA_callback_command command,
+			 ggiGA_resource_handle res,
+			 ggiGA_resource_handle head,
+			 ggiGA_resource_handle taghead,
+			 ggiGA_resource_handle has,
+			 void **state,
+			 void **privstate) {
+	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
+	  fprintf(stderr, "Tag group heads not yet implemented\n");
+	  return -1;
+	}
+
+	if (ggiGAIsMotor(res)) 
+		return ggiGA_default_motor_check(vis, reslist, command, 
+						 res, head, taghead, has,
+						 state, privstate);
+
+	if (ggiGAIsCarb(res)) 
+		return ggiGA_default_carb_check(vis, reslist, command, 
+						res, head, taghead, has,
+						state, privstate);
+
+	return ggiGA_default_tank_check(vis, reslist, command, 
+					res, head, taghead, has,
+					state, privstate);
+	return 0;
+}
+
+int ggiGA_default_motor_uncheck (ggi_visual_t vis,
+				 ggiGA_resource_list reslist,
+				 enum ggiGA_callback_command command,
+				 ggiGA_resource_handle res,
+				 ggiGA_resource_handle head,
+				 ggiGA_resource_handle taghead,
+				 ggiGA_resource_handle has,
+				 void **state,
+				 void **privstate) {
+	return 0;
+}
+
+int ggiGA_default_carb_uncheck(ggi_visual_t vis,
+			       ggiGA_resource_list reslist,
+			       enum ggiGA_callback_command command,
+			       ggiGA_resource_handle res,
+			       ggiGA_resource_handle head,
+			       ggiGA_resource_handle taghead,
+			       ggiGA_resource_handle has,
+			       void **state,
+			       void **privstate) {
+	return 0;
+}
+
+int ggiGA_default_tank_uncheck (ggi_visual_t vis,
+				ggiGA_resource_list reslist,
+				enum ggiGA_callback_command command,
+				ggiGA_resource_handle res,
+				ggiGA_resource_handle head,
+				ggiGA_resource_handle taghead,
+				ggiGA_resource_handle has,
+				void **state,
+				void **privstate) {
+	return 0;
+}
+
+int ggiGA_default_uncheck (ggi_visual_t vis,
+			   ggiGA_resource_list reslist,
+			   enum ggiGA_callback_command command,
+			   ggiGA_resource_handle res,
+			   ggiGA_resource_handle head,
+			   ggiGA_resource_handle taghead,
+			   ggiGA_resource_handle has,
+			   void **state,
+			   void **privstate) {
+	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
+	  fprintf(stderr, "Tag group heads not yet implemented\n");
+	  return -1;
+	}
+	
+	if (ggiGAIsMotor(res)) 
+		return ggiGA_default_motor_uncheck(vis, reslist, command, 
+						   res, head, taghead, has,
+						   state, privstate);
+
+	if (ggiGAIsCarb(res)) 
+		return ggiGA_default_carb_uncheck(vis, reslist, command, 
+						  res, head, taghead, has,
+						  state, privstate);
+	
+	return ggiGA_default_tank_uncheck(vis, reslist, command, 
+					  res, head, taghead, has,
+					  state, privstate);
+	return 0;
+}
+
+
+/* The set function cements the allocation of resources, and
+ * may alter global hardware state.
+ */
+int ggiGA_default_set(ggi_visual_t vis,
+		      ggiGA_resource_list reslist,
+		      enum ggiGA_callback_command command,
+		      ggiGA_resource_handle res,
+		      ggiGA_resource_handle head,
+		      ggiGA_resource_handle taghead,
+		      ggiGA_resource_handle has,
+		      void **state,
+		      void **privstate) {
+
+	fprintf(stderr, "Default set called\n");
+	return 0;
+}
+
+/* The unset callback removes any global hardware state.
+ */
+int ggiGA_default_unset(ggi_visual_t vis,
+			ggiGA_resource_list reslist,
+			enum ggiGA_callback_command command,
+			ggiGA_resource_handle res,
+			ggiGA_resource_handle head,
+			ggiGA_resource_handle taghead,
+			ggiGA_resource_handle has,
+			void **state,
+			void **privstate) {
+
+	fprintf(stderr, "Default unset called\n");
+	return 0;
+}
+
+/* The release callback deallocates storage.
+ */
+int ggiGA_default_release(ggi_visual_t vis,
+			  ggiGA_resource_list reslist,
+			  enum ggiGA_callback_command command,
+			  ggiGA_resource_handle res,
+			  ggiGA_resource_handle head,
+			  ggiGA_resource_handle taghead,
+			  ggiGA_resource_handle has,
+			  void **state,
+			  void **privstate) {
+	fprintf(stderr, "Default unset called\n");
 	return 0;
 }
 

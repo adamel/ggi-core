@@ -105,14 +105,14 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->rtsubstrings[9] = rtresliststrings;
 
 	priv->default_callbacks[0] = ggiGA_default_match;
-	priv->default_callbacks[1] = NULL;
-	priv->default_callbacks[2] = NULL;
-	priv->default_callbacks[3] = NULL;
-	priv->default_callbacks[4] = NULL;
-	priv->default_callbacks[5] = NULL;
-	priv->default_callbacks[6] = NULL;
-	priv->default_callbacks[7] = NULL;
-	priv->default_callbacks[8] = NULL;
+	priv->default_callbacks[1] = ggiGA_default_precheck;
+	priv->default_callbacks[2] = ggiGA_default_check;
+	priv->default_callbacks[3] = ggiGA_default_check;
+	priv->default_callbacks[4] = ggiGA_default_uncheck;
+	priv->default_callbacks[5] = ggiGA_default_check;
+	priv->default_callbacks[6] = ggiGA_default_set;
+	priv->default_callbacks[7] = ggiGA_default_unset;
+	priv->default_callbacks[8] = ggiGA_default_release;
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;
