@@ -31,8 +31,8 @@
 
 #include <stdarg.h>
 #include <stdio.h>
-#include <ggi/types.h>	/* needed for uint32 */
-
+#include <ggi/types.h>		/* needed for uint32 */
+#include <ggi/ggi-defs.h>	/* needed for GGIAPIVAR */
 
 __BEGIN_DECLS
 
