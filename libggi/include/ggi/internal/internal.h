@@ -117,6 +117,8 @@ void _ggiZapMode(ggi_visual *vis, int zapall);
 ggi_visual *_ggiNewVisual(void);
 void _ggiDestroyVisual(ggi_visual *vis);
 
+enum gg_swartype _ggiGetSwarType(void);
+
 __END_DECLS
 
 

@@ -42,6 +42,9 @@ int GGI_color_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 
 /* ---------------------------------------------------------------------- */
 
+/* This could be optimized using TINN:
+compgeo.math.uwaterloo.ca/~cccg01/proceedings/short/chang-53914.ps.gz
+*/
 
 ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 {
