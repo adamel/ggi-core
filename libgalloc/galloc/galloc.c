@@ -432,71 +432,25 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 	}	/* if */
 
 
-	/* Pass 1: Start from the bottom of the list.  Skip caps (they
-	 * are freed when the one before them is freed).  If the
-	 * resource is not a tagged resource and does not have tagged
-	 * resources attached to it with seeabove, release it, otherwise
-	 * skip it.  This should not fail.
-	 */
-
-	list[0] = ggiGAReverseList(list[0]);
-	LIB_ASSERT(list[0] != NULL);
-
-
 	current = list[0];
 	while (current != NULL) {
 		next_res = current->next;
 
-		if (!ggiGAIsCompoundHead(current)) goto cont;
+		while ((next_res != NULL) && (!ggiGAIsCompoundHead(next_res))) {
+			next_res = next_res->next;
+		}	/* while */
 
-		if (ggiGAIsCAP(current)) goto cont;
-		if (ggiGAHasAttachedSeeAboves(list[0], current)) goto cont;
-
-		if (current->res_state & GA_STATE_TAG_MASK) goto cont;
+		ggiGAanprintf(vis, list[0], 8092, NULL, &str);
+		GALLOCDPRINT("list before release: \n%s\n", str);
+		free(str);
 
 		rc = ggiGARelease(vis, list, &current);
 		LIB_ASSERT(rc == GALLOC_OK);
-cont:
-		current = next_res;
-	}	/* while */
 
-	/* Pass2:  Start from the top of the list, but work every compound
-	 * resource from the bottom up. Free the end of the tag group when
-	 * you find a resource that is tagged; for non-tagged resources
-	 * just free that resource.
-	 */
-
-	list[0] = ggiGAReverseList(list[0]);
-	LIB_ASSERT(list[0] != NULL);
-
-
-	current = list[0];
-	while (current != NULL) {
-		next_res = current->next;
-
-		ggiGAanprintf(vis, list[0], 8192, "", &str);
-		GALLOCDPRINT("before release:\n%s\n", str);
+		ggiGAanprintf(vis, list[0], 8092, NULL, &str);
+		GALLOCDPRINT("list after release: \n%s\n", str);
 		free(str);
-		str = NULL;
 
-		ggiGAanprintf(vis, current, 8192, "", &str);
-		GALLOCDPRINT("releasing:\n%s\n", str);
-		free(str);
-		str = NULL;
-
-
-		/* Releases the resources. Handles compound and tagged
-		 * resources automatically as described above, so
-		 * we don't have to care about these issues here.
-		 */
-		rc = ggiGARelease(vis, list, &current);
-		LIB_ASSERT (rc == GALLOC_OK);
-		if (rc != GALLOC_OK) ret = rc;
-
-		ggiGAanprintf(vis, list[0], 8192, "", &str);
-		GALLOCDPRINT("after release:\n%s\n", str);
-		free(str);
-		str = NULL;
 
 		current = next_res;
 	}	/* while */
@@ -548,7 +502,7 @@ cont:
 
 
 ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *props,
-					void *priv, size_t privlen) 
+					void *priv, size_t privlen)
 {
 	ggiGA_resource_handle handle;
 
@@ -740,7 +694,11 @@ int ggiGACopy2Write(ggiGA_resource_handle handle)
 
 	LIB_ASSERT(handle->priv == NULL);
 
-#warning We have to set (GA_STATE_NOCHANGE | GA_STATE_NORESET) to all list-members except tmp_handle.
+	/* We assume here, that all list-members are flagged
+	 * with (GA_STATE_NOCHANGE | GA_STATE_NORESET)
+	 * for speed. If this is not the case, then there is
+	 * a bug anywhere.
+	 */
 
 	rc = ggiGACheck(handle->vis, list, NULL);
 	LIB_ASSERT(rc == GALLOC_OK);

@@ -197,7 +197,7 @@ cleanup:
 	rc = ggiGAReleaseList(vis, &r1);
 	printf("galloctest: done - rc: %i\n", rc);
 
-#if 0
+#if 1
 	printf("galloctest: call ggiGAanprintf\n");
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);

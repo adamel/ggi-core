@@ -210,14 +210,22 @@ ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
 
 	current = reslist;
 	while (current != NULL) {
-		first = current;
+		if (ggiGAIsFailed(current)) goto cont;
 
-		current = ggiGAFindPrevTag(reslist, current);
+		if (ggiGACompareTag(current, handle)) {
+			first = current;
+			goto finish;
+		}	/* if */
+
+cont:
+		current = current->next;
 	}	/* if */
 
 	LIB_ASSERT(current == NULL);
-
+	LIB_ASSERT(first == NULL);
 	LIB_ASSERT(!ggiGAIsFailed(first));
+
+finish:
 	return first;
 }	/* ggiGAFindFirstTag */
 
@@ -283,6 +291,37 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 }	/* ggiGAFindCompoundByTag */
 
 
+int ggiGAIsLastTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
+{
+	ggiGA_resource_handle current = NULL;
+	ggiGA_resource_handle tag = NULL;
+ 
+	LIB_ASSERT(handle != NULL);
+
+	if (ggiGA_TAG(handle) == 0) {
+		/* handle is not tagged */
+		return 1;
+	}	/* if */
+
+	current = reslist;
+	while (current != NULL)  {
+		if (ggiGAIsFailed(current)) goto cont;
+		if (current == handle) goto cont;
+
+		if (ggiGACompareTag(current, tag)) {
+			tag = current;
+			goto finish;
+		}	/* if */
+cont:
+		current = current->next;
+	}	/* while */
+
+	LIB_ASSERT(current == NULL);
+
+finish:
+	return (tag != NULL) ? 0 : 1;
+}	/* ggiGAIsLastTag */
+
 
 int ggiGASetTag(ggiGA_resource_handle handle, int tag)
 {
@@ -299,7 +338,7 @@ int ggiGAGetTag(ggiGA_resource_handle handle)
 {
 	LIB_ASSERT(handle != NULL);
 
-	return (handle->res_state & GA_STATE_TAG_MASK);
+	return ggiGA_TAG(handle);
 }	/* ggiGAGetTag */
 
 
@@ -315,7 +354,7 @@ int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 	for (tag = 1; ((tag & GA_STATE_TAG_MASK) == tag); tag++) {
         	current = reslist;
 		while (current != NULL) {
-			if (tag == ggiGAGetTag(current)) break;
+			if (tag == ggiGA_TAG(current)) break;
 			current = current->next;
 		}	/* while */
 		if (current == NULL) break;

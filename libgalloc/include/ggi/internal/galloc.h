@@ -155,22 +155,34 @@ typedef struct gallocpriv {
 
 /* ACTUALLY INTERNAL STUFF */
 
+#define GA_TYPE_UNKNOWN	(1 << 0)
+#define GA_TYPE_1D	(1 << 1)
+#define GA_TYPE_2D	(1 << 2)
+
+
 struct ggiGA_shareable_types {
 	/* the type can shared with... */
 	enum ggiGA_resource_type type1;
 
 	/* ... this type */
 	enum ggiGA_resource_type type2;
+
+	/* 1D- or 2D-resource */
+	int dimension1, dimension2;
 };
 
 
 
 /* Search for a matching resource that can share with the given one.
- * Returns the handle, when successful, otherwise NULL.
+ * ret_handle is NULL on failure.
+ * If return value is > 0, then we have to allocate
+ * ret-val * colordepth bytes to be able to share with.
+ * Note, that the allocation process may fail (i.e. when there is
+ * not enough space).
  */
-ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
-					ggiGA_resource_list reslist,
-					ggiGA_resource_handle handle);
+int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
+			 ggiGA_resource_handle handle,
+			 ggiGA_resource_handle *ret_handle);
 
 
 /* Let the "toshare" -resource share with the "shareable" one.

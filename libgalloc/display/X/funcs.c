@@ -407,7 +407,7 @@ int GALLOC_X__mode(ggi_visual_t vis, ggiGA_resource_handle *out)
 
 
 
-static struct GA_shareable_types shareable[] = {
+static struct ggiGA_shareable_types shareable[] = {
 
 /* type1, that can be shared with type2
  * Note: This is _extremely_ target dependent!
@@ -415,31 +415,39 @@ static struct GA_shareable_types shareable[] = {
 
 /*	type1			type 2 */
 
-{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_RAW},
-{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_ZBUFFER},
-{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_ABUFFER},
-{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_SBUFFER},
-{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_TBUFFER},
-{GA_RT_BUFFER_RAW,	GA_RT_BUFFER_RAW},
-{GA_RT_BUFFER_ZBUFFER,	GA_RT_BUFFER_ZBUFFER},
-{GA_RT_BUFFER_ABUFFER,	GA_RT_BUFFER_ABUFFER},
-{GA_RT_BUFFER_SBUFFER,	GA_RT_BUFFER_SBUFFER},
-{GA_RT_BUFFER_TBUFFER,	GA_RT_BUFFER_TBUFFER}
-
+{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_RAW,     GA_TYPE_UNKNOWN, GA_TYPE_UNKNOWN},
+{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_ZBUFFER, GA_TYPE_UNKNOWN, GA_TYPE_2D},
+{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_ABUFFER, GA_TYPE_UNKNOWN, GA_TYPE_2D},
+{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_SBUFFER, GA_TYPE_UNKNOWN, GA_TYPE_2D},
+{GA_RT_BUFFER_DONTCARE,	GA_RT_BUFFER_TBUFFER, GA_TYPE_UNKNOWN, GA_TYPE_2D},
+{GA_RT_BUFFER_RAW,	GA_RT_BUFFER_RAW,     GA_TYPE_2D, GA_TYPE_2D},
+{GA_RT_BUFFER_ZBUFFER,	GA_RT_BUFFER_ZBUFFER, GA_TYPE_2D, GA_TYPE_2D},
+{GA_RT_BUFFER_ABUFFER,	GA_RT_BUFFER_ABUFFER, GA_TYPE_2D, GA_TYPE_2D},
+{GA_RT_BUFFER_SBUFFER,	GA_RT_BUFFER_SBUFFER, GA_TYPE_2D, GA_TYPE_2D},
+{GA_RT_BUFFER_TBUFFER,	GA_RT_BUFFER_TBUFFER, GA_TYPE_2D, GA_TYPE_2D},
+{GA_RT_BUFFER_SWATCH,	GA_RT_BUFFER_SWATCH,  GA_TYPE_1D, GA_TYPE_1D},
+{GA_RT_BOB,		GA_RT_BOB,	      GA_TYPE_2D, GA_TYPE_2D}
 };
 
-#define NUM_SHAREABLE	(sizeof(shareable)/sizeof(struct GA_shareable_types))
+#define NUM_SHAREABLE	(sizeof(shareable)/sizeof(struct ggiGA_shareable_types))
 
 
 int GALLOC_X_checkifshareable(ggi_visual_t vis,
 			 ggiGA_resource_handle reshandle,
 			 ggiGA_resource_handle tocompare)
 {
-	int i;
-	int found = 0;
+	int rc = GALLOC_EFAILED;
+	int i, found;
+	size_t size1 = 0, size2 = 0;
+
+	/* compare the properties (graphic-type) */
+	if (reshandle->props->sub.tank.gt != tocompare->props->sub.tank.gt) {
+		goto exit;
+	}	/* if */
+
 
 	/* compare the (sub-)types */
-	for (i = 0; i < NUM_SHAREABLE; i++) {
+	for (found = i = 0; i < NUM_SHAREABLE; i++) {
 
 		if (reshandle->res_type != shareable[i].type1) {
 			continue;
@@ -454,21 +462,69 @@ int GALLOC_X_checkifshareable(ggi_visual_t vis,
 	}	/* for */
 
 	if (!found) {
-		return GALLOC_EFAILED;
+		goto exit;
 	}	/* if */
 
+	switch (shareable[i].dimension1) {
+	case GA_TYPE_1D:
+		size1 = reshandle->props->size.linear;
+		break;
 
-	/* compare the properties (size) */
-	if (memcmp(&(reshandle->props->size), &(tocompare->props->size),
-			sizeof(reshandle->props->size)) != 0) {
-		return GALLOC_EFAILED;
+	case GA_TYPE_2D:
+		size1 = reshandle->props->size.area.x *
+			reshandle->props->size.area.y;
+		break;
+
+	case GA_TYPE_UNKNOWN:
+		size1 = 0;
+		break;
+
+	}	/* switch */
+
+
+	switch (shareable[i].dimension2) {
+	case GA_TYPE_1D:
+		size2 = tocompare->props->size.linear;
+		break;
+
+	case GA_TYPE_2D:
+		size2 = tocompare->props->size.area.x *
+			tocompare->props->size.area.y;
+		break;
+
+	case GA_TYPE_UNKNOWN:
+		size2 = 0;
+		break;
+
+	}	/* switch */
+
+
+	/* compare the advanced buffer layout here */
+#warning Compare the advanced buffer layout here
+
+
+	/* compare the properties (resolution size) */
+	if (size1 == 0 || size2 == 0) goto exit;
+
+	if (size1 <= size2) {
+		rc = GALLOC_OK;
+		goto exit;
 	}	/* if */
 
+	if (size1 > size2) {
+		/* return code > 0 means, that we must
+		 * allocate (rc * colordepth) bytes additionally
+		 * to be able to share. Note, that the allocation
+		 * my fail (i.e. when there is not enough space).
+		 */
+		rc = (size2 - size1);
+		goto exit;
+	}	/* if */
 
-	/* compare the properties */
-
-
-
-	/* fail as long as this function is not finished! */
-	return GALLOC_EFAILED;
+exit:
+#if 1
+	/* fail as long as this doesn't work correctly */
+	rc = GALLOC_EFAILED;
+#endif
+	return rc;
 }	/* GALLOC_X_checkifshareable */

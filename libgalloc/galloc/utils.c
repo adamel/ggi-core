@@ -487,15 +487,18 @@ ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list)
 
 
 /* Search for a matching resource that can share with the given one.
- * Returns the handle, when successful, otherwise NULL.
+ * ret_handle is NULL on failure.
+ * If return value is > 0, then we have to allocate
+ * ret-val * colordepth bytes to be able to share with.
+ * Note, that the allocation process may fail (i.e. when there is
+ * not enough space).
  */
-ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
-					ggiGA_resource_list reslist,
-					ggiGA_resource_handle handle)
+int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
+			 ggiGA_resource_handle handle,
+			 ggiGA_resource_handle *ret_handle)
 {
 	int rc;
 	ggiGA_resource_handle res_current = NULL;
-	ggiGA_resource_handle tmp = NULL;
 
 
 	int storage_unmask = 0;
@@ -503,18 +506,20 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 
 	LIB_ASSERT(reslist != NULL);
 	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(ret_handle != NULL);
 
-	if (reslist == NULL) return NULL;
-	if (handle == NULL) return NULL;
+	if (reslist == NULL) return GGI_EARGINVAL;
+	if (handle == NULL) return GGI_EARGINVAL;
+	if (ret_handle == NULL) return GGI_EARGINVAL;
 
 	if (!ggiGAIsShareable(handle)
 	   || ggiGAIsCAP(handle) || ggiGAIsCarb(handle))
 	{
-		return NULL;
+		goto exit;
 	}	/* if */
 
 	if (handle->storage_share & GA_SHARE_FORCEDONTSHARE) {
-		return NULL;
+		goto exit;
 	}	/* if */
 
 
@@ -546,28 +551,23 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 
 		LIB_ASSERT(res_current != NULL);
 
-		tmp = ggiGAFindLastTag(reslist, res_current);
-		if (!tmp) {
-			/* no tagged resource */
-			tmp = res_current;
-		}	/* if */
-
-		/*
-		 * Note: Don't use ggiGACompare() to compare!
-		 *       Some storage-bits may differ.
+		/* Attention:
+		 *	Don't use ggiGACompare() to compare!
+		 *	Some storage-bits may differ.
 		 */
 
-		if (!ggiGAIsShareable(tmp)) {
+		if (!ggiGAIsShareable(res_current)) {
+			goto cont;
+		}	/* if */
+
+		if (res_current == handle) {
 			goto cont;
 		}	/* if */
 
 
-		printf("%s:%s:%i res_state: %X (handle) %X (tmp)\n",
-			DEBUG_INFO, handle->res_state, tmp->res_state);
-
 		/* compare state */
 		state1 = handle->res_state;
-		state2 = tmp->res_state;
+		state2 = res_current->res_state;
 
 		state1 &= ~state_unmask;
 		state2 &= ~state_unmask;
@@ -576,12 +576,10 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 			goto cont;
 		}	/* if */
 
-		printf("%s:%s:%i storage_ok: %X (handle) %X (tmp)\n",
-			DEBUG_INFO, handle->storage_ok, tmp->storage_ok);
 
 		/* compare storage */
 		storage1 = handle->storage_ok;
-		storage2 = tmp->storage_ok;
+		storage2 = res_current->storage_ok;
 
 		/* unmask all storage-types, which doesn't matter
 		 */
@@ -594,18 +592,21 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 
 
 		/* Compare target and resource specific stuff */
-		rc = ggiGACheckIfShareable(vis, tmp, handle);
-		if (rc != GALLOC_OK) goto cont;
+		rc = ggiGACheckIfShareable(vis, handle, res_current);
+		if (rc < GALLOC_OK) goto cont;
 
 		/* Success! */
-		return res_current;
+		ret_handle[0] = res_current;
+		return rc;
 
 cont:
 		res_current = res_current->next;
 	}	/* while */
 
+exit:
 	/* No proper resource */
-	return NULL;
+	ret_handle[0] = NULL;
+	return GALLOC_EFAILED;
 }	/* ggiGASearchShareable */
 
 
@@ -632,6 +633,7 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	toshare->props = shareable->props;
 	toshare->priv = shareable->priv;
 	toshare->priv_size = shareable->priv_size;
+	toshare->vis = shareable->vis;
 
 	/* Never force a copy-on-write! Maybe the user wanna change
 	 * all shared sprites at once, for example!

@@ -153,6 +153,11 @@ ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
 ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 					     ggiGA_resource_handle handle);
 
+/* Checks, if the handle is the last handle with its tag-number.
+ * In case of this, it returns 1 otherwise 0.
+ */
+int ggiGAIsLastTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
+
 
 
 /* Basic sanity check functions for resources and their caps. */

@@ -307,11 +307,26 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 			ggiGA_resource_handle shandle = NULL;
 
 			/* Search for a proper resource to share with */
-			shandle = ggiGASearchShareable(vis,
-							reslist_tmp,
-							current);
-			if (shandle == NULL) {
+			rc = ggiGASearchShareable(vis, reslist_tmp,
+						  current, &shandle);
+			if (rc < GALLOC_OK) {
+				LIB_ASSERT(shandle == NULL);
 				/* no matching resource found */
+				goto set;
+			}	/* if */
+
+			LIB_ASSERT(shandle != NULL);
+
+			if (rc > 0) {
+				/* FIXME: We must do the reallocation
+				 * process here. If it fails, then
+				 * we can't share this resource.
+				 */
+
+				/* We assume, that the reallocation
+				 * process failed as long as this is
+				 * not done.
+				 */
 				goto set;
 			}	/* if */
 
@@ -498,20 +513,6 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	/* Caps cannot be freed separately; free the one above instead. */
 	if (ggiGAIsCAP(rescurrent)) goto cleanup;
 
-	if (ggiGAIsShared(rescurrent)) {
-		rc = ggiGAUndoShare(reslist, rescurrent);
-		LIB_ASSERT(rc == GALLOC_OK);
-		if (rc != GALLOC_OK) {
-			rc = GALLOC_EFAILED;
-			goto install;
-		}	/* if */
-	}	/* if */
-
-
-	/* Don't release compound head if there are attached seeaboves. */
-	if (ggiGAHasAttachedSeeAboves(reslist, rescurrent)) {
-		goto install;
-	}	/* if */
 
 	/* Decrease usage-counter */
 	rescurrent->res_count--;
@@ -526,69 +527,159 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 		goto install;
 	}	/* if */
 
+
+	/* If shared... */
+	if (ggiGAIsShared(rescurrent)) {
+		/* ... then we unshare it without making a copy,
+		 * so that we have a handle with no actual storage.
+		 */
+		rc = ggiGAUndoShare(reslist, rescurrent);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) {
+			rc = GALLOC_EFAILED;
+			goto install;
+		}	/* if */
+	}	/* if */
+
+
 	if (rescurrent->res_state & GA_STATE_TAG_MASK) {
-		ggiGA_resource_handle tagtmp;
+
 
 		/* This resource has been tagged in order
-		 * to renegotiate a previous one of same subtype. 
-		 * We will only release these as a group, when
-		 * requested to release the last of them.
+		 * to share it with other handles or resources
+		 * of various types.
 		 */ 
 
 
-		tagtmp = ggiGAFindPrevTag(reslist, rescurrent);
-		LIB_ASSERT(tagtmp != NULL);
-		if (rescurrent != tagtmp) {
-			rc = GALLOC_EFAILED;
-			goto install;
-		}	/* if */
-
-
-		/* This is the one that can be used to remove the 
-		 * whole group.  But we must also check to see
-		 * if there are attached seeaboves at the head 
-		 * of the tag state list, and refuse to
-		 * release it if it does.
+		/* If we release a compound head, then we release it together
+		 * with all attached seeaboves (and CAPs).
 		 */
 		if (ggiGAHasAttachedSeeAboves(reslist, rescurrent)) {
-			rc = GALLOC_EFAILED;
-			goto install;
+			ggiGA_resource_handle resnext = NULL;
+			ggiGA_resource_handle reqnext = NULL;
+			ggiGA_resource_handle restmp = NULL;
+			ggiGA_resource_handle reqtmp = NULL;
+
+
+			/* FIXME: This is a tagged compound resource!
+			 * That means, we have to remove the other tagged
+			 * resources, too.
+			 */
+
+			LIB_ASSERT(ggiGAIsCompoundHead(rescurrent));
+
+			restmp = rescurrent;
+			reqtmp = ggiGAHandle(
+					LIBGGI_GALLOCEXT(vis)->current_reslist,
+					reqlist, rescurrent);
+
+			/* Now we allow the target to release internal state. */
+			rc = release(vis, rescurrent);
+			LIB_ASSERT(rc == GALLOC_OK);
+
+			/* Remove CAP, if present */
+			if (ggiGAIsCAP(rescurrent->next)) {
+				resnext = restmp->next->next;
+				reqnext = reqtmp->next->next;
+
+				rc = ggiGARemove(&reslist, &restmp->next);
+				LIB_ASSERT(rc == GALLOC_OK);
+				rc = ggiGARemove(&reqlist, &reqtmp->next);
+				LIB_ASSERT(rc == GALLOC_OK);
+
+				restmp = resnext;
+				reqtmp = reqnext;
+			}	/* if */
+
+			restmp = restmp->next;
+			reqtmp = reqtmp->next;
+			while (ggiGAIsSeeabove(restmp)) {
+				resnext = restmp->next;
+				reqnext = reqtmp->next;
+
+				if (ggiGAIsLastTag(reslist, restmp)) {
+					rc = release(vis, restmp);
+					LIB_ASSERT(rc == GALLOC_OK);
+				}	/* if */
+
+				rc = ggiGARemove(&reslist, &restmp);
+				LIB_ASSERT(rc == GALLOC_OK);
+				rc = ggiGARemove(&reqlist, &reqtmp);
+				LIB_ASSERT(rc == GALLOC_OK);
+
+				reqtmp = reqnext;
+				restmp = resnext;
+			}	/* while */
+		} else {
+			if (ggiGAIsLastTag(reslist, rescurrent)) {
+				rc = release(vis, rescurrent);
+				LIB_ASSERT(rc == GALLOC_OK);
+			}	/* if */
 		}	/* if */
 
-
-		/* Now we allow the target to release internal state. */
-		rc = release(vis, rescurrent);
-		LIB_ASSERT(rc == GALLOC_OK);
-
-		/* And now we have to go clean up the linked lists.
-		 * we have not fortunately touched the lists yet.
-		 * Using a handle from the internal list as a key for tag
-		 * searching avoids us creating a temporary resource.
-		 */
-		tagtmp = ggiGAHandle(LIBGGI_GALLOCEXT(vis)->current_reslist, 
-				     reslist, rescurrent);
-		LIB_ASSERT(tagtmp != NULL);
-		while (rescurrent != NULL) {
-			ggiGARemove(&reslist, &rescurrent);
-			rescurrent = ggiGAFindLastTag(reslist, tagtmp);
-		}	/* while */
-		rescurrent = ggiGAFindLastTag(reqlist, tagtmp);
-		LIB_ASSERT(rescurrent != NULL);
-		LIB_ASSERT(tagtmp == 
-			   ggiGAHandle(LIBGGI_GALLOCEXT(vis)->current_reslist, 
-				       reqlist, rescurrent));
-
-
-		while (rescurrent != NULL) {
-			ggiGARemove(&reqlist, &rescurrent);
-			rescurrent = ggiGAFindLastTag(reqlist, tagtmp);
-		}	/* while */
 		list[0] = reqlist;
 		goto install;
 	} else {
 
-		rc = release(vis, rescurrent);
-		LIB_ASSERT(rc == GALLOC_OK);
+
+		/* If we release a compound head, then we release it together
+		 * with all attached seeaboves (and CAPs).
+		 */
+		if (ggiGAHasAttachedSeeAboves(reslist, rescurrent)) {
+			ggiGA_resource_handle resnext = NULL;
+			ggiGA_resource_handle reqnext = NULL;
+			ggiGA_resource_handle restmp = NULL;
+			ggiGA_resource_handle reqtmp = NULL;
+
+
+			LIB_ASSERT(ggiGAIsCompoundHead(rescurrent));
+
+			restmp = rescurrent;
+			reqtmp = ggiGAHandle(
+					LIBGGI_GALLOCEXT(vis)->current_reslist,
+					reqlist, rescurrent);
+
+			/* Now we allow the target to release internal state. */
+			rc = release(vis, rescurrent);
+			LIB_ASSERT(rc == GALLOC_OK);
+
+			/* Remove CAP, if present */
+			if (ggiGAIsCAP(rescurrent->next)) {
+				resnext = restmp->next->next;
+				reqnext = reqtmp->next->next;
+
+				rc = ggiGARemove(&reslist, &restmp->next);
+				LIB_ASSERT(rc == GALLOC_OK);
+				rc = ggiGARemove(&reqlist, &reqtmp->next);
+				LIB_ASSERT(rc == GALLOC_OK);
+
+				restmp = resnext;
+				reqtmp = reqnext;
+			}	/* if */
+
+			restmp = restmp->next;
+			reqtmp = reqtmp->next;
+			while (ggiGAIsSeeabove(restmp)) {
+				resnext = restmp->next;
+				reqnext = reqtmp->next;
+
+				if (ggiGAIsLastTag(reslist, restmp)) {
+					rc = release(vis, restmp);
+					LIB_ASSERT(rc == GALLOC_OK);
+				}	/* if */
+
+				rc = ggiGARemove(&reslist, &restmp);
+				LIB_ASSERT(rc == GALLOC_OK);
+				rc = ggiGARemove(&reqlist, &reqtmp);
+				LIB_ASSERT(rc == GALLOC_OK);
+
+				reqtmp = reqnext;
+				restmp = resnext;
+			}	/* while */
+		} else {
+			rc = release(vis, rescurrent);
+			LIB_ASSERT(rc == GALLOC_OK);
+		}	/* if */
 	}	/* if */
 
 
