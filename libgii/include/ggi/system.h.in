@@ -9,9 +9,21 @@
 #ifndef _GGI_SYSTEM_H
 #define _GGI_SYSTEM_H
 
+#include <stdlib.h>
+
 @TIMEVAL_INCLUDE@
 @USLEEP_INCLUDE1@
 @USLEEP_INCLUDE2@
+
+#ifndef __BEGIN_DECLS
+# ifdef __cplusplus
+#  define __BEGIN_DECLS extern "C" {
+#  define __END_DECLS }
+# else
+#  define __BEGIN_DECLS /* empty */
+#  define __END_DECLS /* empty */
+# endif
+#endif
 
 #ifndef __WIN32__
 #if defined(__CYGWIN32__) || \
@@ -45,6 +57,8 @@ typedef unsigned @GGI_32@		ggi_uint;
 
 @GGI_ENDIAN@
 
+__BEGIN_DECLS
 @GG_USLEEP@
+__END_DECLS
 
 #endif /* _GGI_SYSTEM_H */
