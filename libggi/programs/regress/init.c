@@ -122,7 +122,7 @@ static void testcase4(const char *desc)
 	if (err != GGI_OK) {
 		printfailure("expected return value: %i\n"
 			"actual return value: %i\n",
-			GGI_OK, err);
+			GGI_EARGINVAL, err);
 		return;
 	}
 
