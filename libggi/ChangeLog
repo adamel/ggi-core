@@ -1,3 +1,13 @@
+1999-09-13 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for sigpending().
+
+	* display/mansync/child.c:
+	Take proper precautions so we don't end up flushing all the time 
+	without ever executing other code.
+	No need to have th _GGI_mansync_dummy() - just use SIG_IGN.
+
 1999-09-08 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
