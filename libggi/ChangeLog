@@ -1,3 +1,14 @@
+1999-05-23 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/internal/debug.h:
+	New macros to support different debug levels at compile time.
+
+	* default/color/color.c:
+	Wrapped DPRINTs in GGID2().
+
+	* default/color/color.c, default/color/color.h, default/color/visual.c:
+	Optimized color mapping.
+
 1999-05-19 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:

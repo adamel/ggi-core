@@ -1,7 +1,10 @@
-/* 
+/* $Id$
+******************************************************************************
+
    Generic color library defines
 
-   Copyright (C) 1998 Andrew Apted  <andrew@ggi-project.org>
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -19,6 +22,8 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
 */
 
 #ifndef _LIBGGI_DEFAULT_COLOR_H
@@ -48,16 +53,37 @@ ggifunc_getpalvec	GGI_color_getpalvec;
 ggifunc_getgamma	GGI_color_getgamma;	
 ggifunc_setgamma	GGI_color_setgamma;	
 
-typedef struct color_hook
-{
+typedef struct {
 	/* total = length(mask) + shift(mask)
 	 */
-	
-	int red_total;
-	int green_total;
-	int blue_total;
+	int red_map;
+	int red_unmap;
+	int red_mask;
+	int green_map;
+	int green_unmap;
+	int green_mask;
+	int blue_map;
+	int blue_unmap;
+	int blue_mask;
+} color_truepriv;
 
-} color_hook;
+typedef struct {
+	int numcols;
+} color_palpriv;
 
+typedef struct {
+	int shift;
+} color_greypriv;
+
+
+typedef union {
+	color_truepriv true;
+	color_palpriv  pal;
+	color_greypriv grey;
+} color_priv;
+
+#define COLOR_TRUEPRIV(vis)	((color_truepriv*)((vis)->colorpriv))
+#define COLOR_PALPRIV(vis)	((color_palpriv*)((vis)->colorpriv))
+#define COLOR_GREYPRIV(vis)	((color_greypriv*)((vis)->colorpriv))
 
 #endif /* _LIBGGI_DEFAULT_COLOR_H */
