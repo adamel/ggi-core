@@ -41,12 +41,6 @@
 #include <stdint.h>
 #endif
 
-#ifndef INT64_C
-#ifdef _MSC_VER
-#define INT64_C(val) val##ui64
-#endif
-#endif
-
 /* Subtract timeval tv1 from timeval tv2, leaving the result in tv2. */
 #define TVDIF(tv1, tv2) \
 tv2.tv_sec -= tv1.tv_sec;				\
@@ -189,7 +183,7 @@ int ggCurTime(struct timeval *tv) {
 	GetSystemTimeAsFileTime(&ftim);
 
 	(tv)->tv_sec =  (((LARGE_INTEGER *)(void *)(&ftim))->QuadPart
-				- INT64_C(116444736000000000)) / 10000000;
+				- GG_UINT64_C(116444736000000000)) / 10000000;
 	(tv)->tv_usec = (((LARGE_INTEGER *)(void *)(&ftim))->QuadPart
 				% 10000000) / 10;
 
