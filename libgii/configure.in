@@ -210,7 +210,7 @@ AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
-	sys/sysctl.h unistd.h fcntl.h signal.h sched.h malloc.h \
+	sys/param.h unistd.h fcntl.h signal.h sched.h malloc.h 	\
 	limits.h netinet/in.h arpa/inet.h netdb.h 		\
 	asm/sharp_ts.h						\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
@@ -218,6 +218,14 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/h3600_ts.h 					\
 	termios.h windows.h shlobj.h				\
 	)
+
+AC_CHECK_HEADERS(sys/sysctl.h, [], [],
+	[#ifdef HAVE_SYS_TYPES_H
+	 # include <sys/types.h>
+	 #endif
+	 #ifdef HAVE_SYS_PARAM_H
+	 # include <sys/param.h>
+	 #endif])
 
 AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
 	[#ifdef HAVE_WINDOWS_H
