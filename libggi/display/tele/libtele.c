@@ -25,6 +25,8 @@
 ******************************************************************************
 */
 
+#include <ggi/internal/plat.h>
+
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -34,15 +36,19 @@
 #include <signal.h>
 
 #include <sys/types.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
-#ifdef HAVE_SYS_UN_H
-#include <sys/un.h>
+#ifdef HAVE_SYS_SOCKET_H
+# include <sys/socket.h>
 #endif
-
-#include <netinet/in.h>
-#include <arpa/inet.h>
-#include <netdb.h>
+#ifdef HAVE_NETINET_IN_H
+# include <netinet/in.h>
+#endif
+#ifdef HAVE_NETDB_H
+# include <netdb.h>
+#endif
+#ifdef HAVE_SYS_UN_H
+# include <sys/un.h>
+#endif
 
 #include <ggi/ggi.h>
 
@@ -67,7 +73,7 @@ static T_Long calc_initial_seq_ctr(void)
 {
 	struct timeval tv;
 
-	gettimeofday(&tv, NULL);
+	ggCurTime(&tv);
 
 	return (T_Long) tv.tv_sec * 1103515245 + (T_Long) tv.tv_usec;
 }
@@ -138,11 +144,20 @@ static int do_read_event(int sock_fd, TeleEvent *ev)
 	
 	if (num < 0) {
 		switch (errno) {
-			case EPIPE:
-			case ECONNRESET: case ECONNABORTED:
-			case ESHUTDOWN:  case ETIMEDOUT:
-
-				return TELE_ERROR_SHUTDOWN;
+		case EPIPE:
+#ifdef ECONNRESET
+		case ECONNRESET:
+#endif
+#ifdef ECONNABORTED
+		case ECONNABORTED:
+#endif
+#ifdef ESHUTDOWN
+		case ESHUTDOWN:
+#endif
+#ifdef ETIMEDOUT
+		case ETIMEDOUT:
+#endif
+			return TELE_ERROR_SHUTDOWN;
 		}
 
 		perror("libtele: read_event");
@@ -187,10 +202,19 @@ static int do_read_event(int sock_fd, TeleEvent *ev)
 		if (num < 0) {
 			switch (errno) {
 				case EPIPE:
-				case ECONNRESET: case ECONNABORTED:
-				case ESHUTDOWN:  case ETIMEDOUT:
-				
-					return TELE_ERROR_SHUTDOWN;
+#ifdef ECONNRESET
+			case ECONNRESET:
+#endif
+#ifdef ECONNABORTED
+			case ECONNABORTED:
+#endif
+#ifdef ESHUTDOWN
+			case ESHUTDOWN:
+#endif
+#ifdef ETIMEDOUT
+			case ETIMEDOUT:
+#endif
+				return TELE_ERROR_SHUTDOWN;
 			}
 
 			perror("libtele: read_event");
@@ -233,10 +257,19 @@ static int do_write_event(int sock_fd, TeleEvent *ev)
 		if (num < 0) {
 			switch (errno) {
 				case EPIPE:
-				case ECONNRESET: case ECONNABORTED:
-				case ESHUTDOWN: case ETIMEDOUT:
-				
-					return TELE_ERROR_SHUTDOWN;
+#ifdef ECONNRESET
+			case ECONNRESET:
+#endif
+#ifdef ECONNABORTED
+			case ECONNABORTED:
+#endif
+#ifdef ESHUTDOWN
+			case ESHUTDOWN:
+#endif
+#ifdef ETIMEDOUT
+			case ETIMEDOUT:
+#endif
+				return TELE_ERROR_SHUTDOWN;
 			}
 
 			perror("libtele: write_event");
@@ -278,10 +311,19 @@ static int tclient_write_flush(TeleClient *c)
 		if (num < 0) {
 			switch (errno) {
 				case EPIPE:
-				case ECONNRESET: case ECONNABORTED:
-				case ESHUTDOWN: case ETIMEDOUT:
-				
-					return TELE_ERROR_SHUTDOWN;
+#ifdef ECONNRESET
+			case ECONNRESET:
+#endif
+#ifdef ECONNABORTED
+			case ECONNABORTED:
+#endif
+#ifdef ESHUTDOWN
+			case ESHUTDOWN:
+#endif
+#ifdef ETIMEDOUT
+			case ETIMEDOUT:
+#endif
+				return TELE_ERROR_SHUTDOWN;
 			}
 
 			perror("libtele: write_event");
@@ -343,15 +385,24 @@ static int tclient_write_nonblock(TeleClient *c, TeleEvent *ev)
 		if (num < 0) {
 			switch (errno) {
 				case EPIPE:
-				case ECONNRESET: case ECONNABORTED:
-				case ESHUTDOWN: case ETIMEDOUT:
-				
-					return TELE_ERROR_SHUTDOWN;
+#ifdef ECONNRESET
+			case ECONNRESET:
+#endif
+#ifdef ECONNABORTED
+			case ECONNABORTED:
+#endif
+#ifdef ESHUTDOWN
+			case ESHUTDOWN:
+#endif
+#ifdef ETIMEDOUT
+			case ETIMEDOUT:
+#endif
+				return TELE_ERROR_SHUTDOWN;
 
-				case EWOULDBLOCK:
-				case EAGAIN:
+			case EWOULDBLOCK:
+			case EAGAIN:
 				
-					return 0;	/* Ok, we queued it */ 
+				return 0;	/* Ok, we queued it */ 
 			}
 
 			perror("libtele: write_nonblock");
@@ -386,7 +437,7 @@ static void *do_prepare_event(TeleEvent *event, TeleEventType type,
 		exit(1);
 	}
 
-	gettimeofday(&cur_time, NULL);
+	ggCurTime(&cur_time);
 
 	ev->size = size;
 	ev->rawstart = TELE_MINIMAL_EVENT + (data_size / 4);
@@ -469,7 +520,11 @@ static int tclient_open_inet(TeleClient *c, const char *addr)
 	h = gethostbyname(name);
 
 	if (!h) {
+#ifdef HAVE_HERROR
 		herror("tclient: gethostbyname");
+#else
+		fprintf(stderr, "tclient: gethostbyname error.\n");
+#endif
 		return -1;
 	}
 
@@ -546,7 +601,9 @@ int tclient_open(TeleClient *c, const char *addrspec)
 	/* Block pipe signals so we can detect the other end
 	 * disappearing without being killed ourselves.
 	 */
+#ifdef SIGPIPE
 	signal(SIGPIPE, SIG_IGN);
+#endif
 	
 	/* Calculate sequence counter */
 
@@ -736,7 +793,9 @@ int tserver_open(TeleServer *s, TeleUser *u)
 	/* Block all pipe signals so we can detect the other end
 	 * disappearing.
 	 */
+#ifdef SIGPIPE
 	signal(SIGPIPE, SIG_IGN);
+#endif
 	
 	/* Calculate sequence counter */
 
