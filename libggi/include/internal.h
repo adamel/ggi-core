@@ -26,6 +26,7 @@ const char *_ggiMatchConfig(const char *name,const char *rev);
 
 /* db.c */
 ggi_directbuffer *_ggi_db_get_new(void);
+void _ggi_db_free(ggi_directbuffer *db);
 int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf);
 int _ggi_db_del_buffer(ggi_db_list *dbl, int idx);
 int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx);
