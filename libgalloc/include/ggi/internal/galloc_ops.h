@@ -162,7 +162,7 @@ int ggiGACarbCapSanity(ggiGA_resource_handle res);
 /* Some handy macros for dealing with caps/GGI_AUTO */
 
 /* Check if x is GGI_AUTO or x <op> y is true. */
-#define GA_AUTOCMP(x,op,y) ((y != GGI_AUTO) && (x op y))
+#define GA_AUTOCMP(x,op,y) ((x != GGI_AUTO) && (x op y))
 
 
 /* Check if either x or y are set to GGI_AUTO, or x <op> y is true. */ 
@@ -172,7 +172,8 @@ int ggiGACarbCapSanity(ggiGA_resource_handle res);
 
 /* Compare members in (struct *) "res" to those in (struct *) "cap".
  * NOTE: Variable names "res" and "cap" must be used and must be of 
- * correct type in order to use this. */
+ * correct type in order to use this.
+ */
 #define GA_CAPCMP(member, op) \
 if (!GA_AUTO2CMP(cap->member, op, res->member)) return GALLOC_EFAILED;
 
@@ -183,7 +184,8 @@ if (!GA_AUTO2CMP(cap->member, op, res->member)) return GALLOC_EFAILED;
 
 
 /* Change a value if the resource is not marked GA_STATE_NOCHANGE.
- *  example: (res, props->qty = 2). */
+ *  example: (res, props->qty = 2).
+ */
 #define GA_CHANGE(r, asgn) \
 if (!(r->res_state & GA_STATE_NOCHANGE)) { \
         r->asgn;                           \
