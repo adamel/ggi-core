@@ -87,11 +87,14 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 	ggiSetGCForeground(vis,0);
 	ggiSetGCBackground(vis,0);
 	ggiSetGCClipping(vis,0,0,tm->virt.x,tm->virt.y);
-	DPRINT(
+
+	if(_ggi_db_find_frame(vis,0)) {
+		DPRINT(
 "DirectBuffer Info:\n"
 "Stride:  %d\n"
 "Address: 0x%x\n", LIBGGI_FB_W_STRIDE(vis), LIBGGI_CURWRITE(vis));
-
+	}
+	
 	DPRINT("fillscreen\n");
 	ggiFillscreen(vis);
 	DPRINT("setmode success (vis %dx%d virt %dx%d)\n",
