@@ -1,3 +1,12 @@
+1999-02-03 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	Made need_lib_prefix and need_version default to "no".
+	
+	* acconfig.h, configure.in, display/terminfo/Makefile.am, display/terminfo/TIvisual.h
+	Updated terminfo-target to use normal curses if ncurses is not
+	available.
+	
 1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/display/x.h, display/X/mode.c, display/X/visual.c, display/Xlib/visual.c, display/xf86dga/visual.c:
