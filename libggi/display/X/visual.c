@@ -31,7 +31,16 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/x.h>
 
-void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *xhook) {
+#define NUM_OPTS  2
+
+static gg_option x_options[NUM_OPTS] =
+{
+	{ "inroot", "no" },
+	{ "inwin",  "no" }
+};
+
+
+void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *priv) {
 	int i;
 	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
 	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
@@ -41,89 +50,106 @@ void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	}
 	for (i = (last - first); i >= 0; i--) {
 
-		if (xhook->ximage_list[i])
-			XDestroyImage(xhook->ximage_list[i]);
-		xhook->ximage_list[i] = NULL;
+		if (priv->ximage_list[i]) {
+			XDestroyImage(priv->ximage_list[i]);
+			priv->ximage_list[i] = NULL;
+		}
 
 #ifdef HAVE_SHM
-		if (xhook->shminfo[i].shmid!=-1) {	
-			XShmDetach(xhook->display, &(xhook->shminfo[i]));
+		if (priv->shminfo[i].shmid != -1) {	
+			XShmDetach(priv->display, &(priv->shminfo[i]));
 			DPRINT_MISC("_GGI_X_freedbs: XShmDetach(%p, %d)\n",
-			       xhook->display, xhook->shminfo[i]);
-			if (LIBGGI_APPLIST(vis)->bufs[i]->write!=NULL)
+			       priv->display, priv->shminfo[i]);
+			if (LIBGGI_APPLIST(vis)->bufs[i]->write != NULL)
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
+			priv->shminfo[i].shmid = -1;
 		}
 #endif
 		_ggi_db_free(LIBGGI_APPLIST(vis)->bufs[i+first]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i+first);
 	}
 	LIBGGI_APPLIST(vis)->first_targetbuf = -1;
-	xhook->ximage = NULL;
+	priv->ximage = NULL;
 }
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
-	struct Xhooks *xinfo;
+	struct Xhooks *priv;
+	Display *disp;
+	void *lock;
 	int i;
 
-	DPRINT_MISC("X-target starting.\n");
+	if (args) {
+		args = ggParseOptions((char *)args, x_options,
+				      NUM_OPTS);
+		if (args == NULL) {
+			fprintf(stderr, "display-x: error in "
+				"arguments.\n");
+			return GGI_DL_ERROR;
+		}
+	}
 
-	xinfo = _ggi_malloc(sizeof(struct Xhooks));
+	DPRINT_MISC("X-target wants display %s\n", args);
+	disp = XOpenDisplay(args);
+	if (disp == NULL) return GGI_DL_ERROR;
+	DPRINT_MISC("X: has display %s\n", args);
 
-	if ((xinfo->XLibLock = ggLockCreate()) == NULL) {
-		free(xinfo);
+	if ((lock = ggLockCreate()) == NULL) {
+		XCloseDisplay(disp);
 		return GGI_DL_ERROR;
 	}
 
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	priv = _ggi_malloc(sizeof(struct Xhooks));
 
-	xinfo->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
-	
-	xinfo->display=NULL;
-	xinfo->ximage =NULL;
-	xinfo->cmap=0;
-	xinfo->cmap_first=256;
-	xinfo->cmap_last=0;
-	xinfo->window=0;
-	xinfo->gc=0;
-	for(i = 0; i<8; i++) {
-		xinfo->ximage_list[i]=NULL;
-#ifdef HAVE_SHM
-		xinfo->shminfo[i].shmid=-1;
+	priv->display = disp;
+	priv->window = RootWindow(priv->display, priv->screen);
+	priv->ximage = NULL;
+	priv->cmap = 0;
+	priv->gc = 0;
+	priv->XLibLock = lock;
+
+	if (x_options[0].result[0] != 'n') {
+		priv->wintype = GGIX_ROOT;
+		DPRINT_MISC("X: using root window\n");
+	} else if (x_options[1].result[0] != 'n') {
+		priv->wintype = GGIX_WIN;
+		priv->window = strtol(x_options[1].result, NULL, 0);
+		DPRINT_MISC("X: using window id 0x%x\n", priv->window);
+	} else {
+		priv->wintype = GGIX_NORMAL;
 	}
-	xinfo->have_shm=0;
-#else	
-	}
-#endif
 
-	xinfo->viswidth=0;
-	xinfo->visheight=0;
+	priv->screen = DefaultScreen(priv->display);
+	DPRINT_MISC("X: has screen %d\n", priv->screen);
 
-	DPRINT_MISC("X-target wants display %s\n",args);
-	xinfo->display = XOpenDisplay(args);
-	if (xinfo->display == NULL)
-		return GGI_DL_ERROR;
+	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
-	DPRINT_MISC("X-target has display %s\n",args);
-
-#ifdef HAVE_SHM
-	if (XShmQueryExtension(xinfo->display)) {
-		
-		DPRINT_MISC("X-target: Enabling use of XSHM extension\n");
-		xinfo->have_shm=1;
-	}
-#endif
-            
-	xinfo->screen = DefaultScreen (xinfo->display);
-	DPRINT_MISC("X-target has screen %d\n", xinfo->screen);
-
-	if(!_ggiAddDL(vis, "helper-mansync", NULL, xinfo->opmansync, 0)) {
+	if(!_ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0)) {
 		fprintf(stderr,
 			"display-X: Cannot load required helper-mansync!\n");
+		XCloseDisplay(disp);
+		free(priv);
 		return GGI_DL_ERROR;
 	}
 
-	LIBGGI_PRIVATE(vis) = xinfo;
+	for(i = 0; i<8; i++) {
+		priv->ximage_list[i] = NULL;
+#ifdef HAVE_SHM
+		priv->shminfo[i].shmid = -1;
+#endif
+	}
+
+#ifdef HAVE_SHM
+	if (XShmQueryExtension(priv->display)) {
+		
+		DPRINT_MISC("X: Enabling use of XSHM extension\n");
+		priv->have_shm = 1;
+	} else {
+		priv->have_shm = 0;
+	}
+#endif
+
+	LIBGGI_PRIVATE(vis) = priv;
 
 	MANSYNC_init(vis);
 	
@@ -139,7 +165,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
-		args.disp = xinfo->display;
+		args.disp = priv->display;
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		
@@ -149,10 +175,12 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			return GGI_DL_ERROR;
 		}
 
-		xinfo->inp = inp;
+		priv->inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
+
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	DPRINT_MISC("X-target fully up\n");
 
@@ -161,31 +189,25 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct Xhooks *xinfo;
+	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
 
 	MANSYNC_deinit(vis);
 
-	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
-		if (xinfo->cmap)
-			XFreeColormap(xinfo->display,xinfo->cmap);
-		_GGI_X_freedbs(vis, xinfo);
-		if (xinfo->gc)
-			XFreeGC(xinfo->display,xinfo->gc);
-		if (xinfo->window)
-			XDestroyWindow(xinfo->display,xinfo->window);
-		XSync(xinfo->display,0);
-		if (xinfo->display) {
-			XCloseDisplay(xinfo->display);
-		}
-		free(xinfo->opmansync);
-	
-		ggLockDestroy(xinfo->XLibLock);
-
-		free(xinfo);
+	if (priv->cmap)	XFreeColormap(priv->display, priv->cmap);
+	_GGI_X_freedbs(vis, priv);
+	if (priv->gc) XFreeGC(priv->display, priv->gc);
+	if (priv->window) XDestroyWindow(priv->display, priv->window);
+	XSync(priv->display,0);
+	if (priv->display) {
+		XCloseDisplay(priv->display);
 	}
+	free(priv->opmansync);
+	
+	ggLockDestroy(priv->XLibLock);
+	
+	free(priv);
 
-	if(vis->palette)
-		free(vis->palette);
+	if(vis->palette) free(vis->palette);
 	free(LIBGGI_GC(vis));
 
 	DPRINT_MISC("X-target closed\n");

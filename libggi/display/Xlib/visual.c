@@ -31,41 +31,66 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xlib.h>
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+#define NUM_OPTS 2
+
+static gg_option x_options[NUM_OPTS] =
 {
-	struct Xhooks *xinfo;
+	{ "inroot", "no" },
+	{ "inwin",  "no" }
+};
 
-	DPRINT("X-lib starting.\n");
 
-	xinfo = _ggi_malloc(sizeof(struct Xhooks));
+int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+{
+	struct Xhooks *priv;
+	Display *disp;
+	void *lock;
 
-	if ((xinfo->XLibLock = ggLockCreate()) == NULL) {
-		free(xinfo);
+	if (args) {
+		args = ggParseOptions((char *)args, x_options,
+				      NUM_OPTS);
+		if (args == NULL) {
+			fprintf(stderr, "display-x: error in "
+				"arguments.\n");
+			return GGI_DL_ERROR;
+		}
+	}
+
+	DPRINT_MISC("X-target wants display %s\n", args);
+	disp = XOpenDisplay(args);
+	if (disp == NULL) return GGI_DL_ERROR;
+	DPRINT_MISC("X: has display %s\n", args);
+
+	if ((lock = ggLockCreate()) == NULL) {
+		XCloseDisplay(disp);
 		return GGI_DL_ERROR;
 	}
 
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	priv = _ggi_malloc(sizeof(struct Xhooks));
 
-	xinfo->display=NULL;
-	xinfo->cmap=0;
-	xinfo->cmap_first=256;
-	xinfo->cmap_last=0;
-	xinfo->window=0;
-	xinfo->gc=0;
-	xinfo->tempgc=0;
-	xinfo->viswidth=0;
-	xinfo->visheight=0;
+	priv->display = disp;
+	priv->window = RootWindow(priv->display, priv->screen);
+	priv->cmap = 0;
+	priv->gc = 0;
+	priv->tempgc = 0;
+	priv->wintype = GGIX_NORMAL;
+	priv->XLibLock = lock;
 
-	DPRINT("X-lib wants display %s.\n",args);
-	xinfo->display = XOpenDisplay(args);
-	if (xinfo->display == NULL)
-		return GGI_DL_ERROR;
+	if (x_options[0].result[0] != 'n') {
+		priv->wintype = GGIX_ROOT;
+		DPRINT_MISC("X: using root window\n");
+	} else if (x_options[1].result[0] != 'n') {
+		priv->wintype = GGIX_WIN;
+		priv->window = strtol(x_options[1].result, NULL, 0);
+		DPRINT_MISC("X: using window id 0x%x\n", priv->window);
+	} else {
+		priv->wintype = GGIX_NORMAL;
+	}
 
-	DPRINT("X-lib has display %s.\n",args);
+	priv->screen = DefaultScreen(priv->display);
+	DPRINT_MISC("X: has screen %d\n", priv->screen);
 
-	xinfo->screen = DefaultScreen (xinfo->display);
-	DPRINT("X-lib has screen.\n");
-	DPRINT("X-lib fully up.\n");
+	LIBGGI_PRIVATE(vis) = priv;
 
 	/* Has mode management */
 	vis->opdisplay->flush=GGI_Xlib_flush;
@@ -79,7 +104,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
-		args.disp = xinfo->display;
+		args.disp = priv->display;
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		
@@ -89,42 +114,34 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			return GGI_DL_ERROR;
 		}
 
-		xinfo->inp = inp;
+		priv->inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
 
-	LIBGGI_PRIVATE(vis) = xinfo;
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+
+	DPRINT("X-lib fully up.\n");
 
 	return GGI_DL_OPDISPLAY;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct Xhooks *xinfo;
+	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
 
-	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
-		if (xinfo->cmap)
-			XFreeColormap(xinfo->display,xinfo->cmap);
-		if (xinfo->gc) {
-			XFreeGC(xinfo->display,xinfo->gc);
-			XFreeGC(xinfo->display,xinfo->tempgc);
-		}
-		if (xinfo->window) 
-			XDestroyWindow(xinfo->display,xinfo->window);
-		XSync(xinfo->display,0);
-		if (xinfo->display)
-		{
-			XCloseDisplay(xinfo->display);
-		}
+	if (priv->cmap) XFreeColormap(priv->display, priv->cmap);
+	if (priv->gc) XFreeGC(priv->display, priv->gc);
+	if (priv->tempgc) XFreeGC(priv->display, priv->tempgc);
+	if (priv->window) XDestroyWindow(priv->display, priv->window);
+	XSync(priv->display, 0);
+	if (priv->display) XCloseDisplay(priv->display);
+	
+	ggLockDestroy(priv->XLibLock);
+	
+	free(LIBGGI_PRIVATE(vis));
 
-		ggLockDestroy(xinfo->XLibLock);
-
-		free(LIBGGI_PRIVATE(vis));
-	}
-
-	if(vis->palette)
-		free(vis->palette);
+	if(vis->palette) free(vis->palette);
 	free(LIBGGI_GC(vis));
 
 	return 0;
