@@ -117,6 +117,9 @@ static void init_devinfo(gii_input *inp)
   int abs[5];
 
   gii_levdev_priv *priv = inp->priv;
+
+  ioctl(priv->fd, EVIOCGNAME(sizeof(devinfo.longname)), devinfo.longname);
+
   memset(bit, 0, sizeof(bit));
   ioctl(priv->fd, EVIOCGBIT(0, EV_MAX), bit[0]);
   // key events
