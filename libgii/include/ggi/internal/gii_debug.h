@@ -58,17 +58,17 @@ __END_DECLS
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GIIDPRINT(args,...)        if (_giiDebug&GIIDEBUG_ALL)    ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_CORE(args,...)   if (_giiDebug&GIIDEBUG_CORE)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_MISC(args,...)   if (_giiDebug&GIIDEBUG_MISC)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_LIBS(args,...)   if (_giiDebug&GIIDEBUG_LIBS)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
-#define GIIDPRINT_EVENTS(args,...) if (_giiDebug&GIIDEBUG_EVENTS) ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
+#define GIIDPRINT(args...)        if (_giiDebug&GIIDEBUG_ALL)    ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
+#define GIIDPRINT_CORE(args...)   if (_giiDebug&GIIDEBUG_CORE)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
+#define GIIDPRINT_MISC(args...)   if (_giiDebug&GIIDEBUG_MISC)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
+#define GIIDPRINT_LIBS(args...)   if (_giiDebug&GIIDEBUG_LIBS)   ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
+#define GIIDPRINT_EVENTS(args...) if (_giiDebug&GIIDEBUG_EVENTS) ggDPrintf(GIIDEBUG_ISSYNC,"LibGII",args)
 #else /* DEBUG */
-#define GIIDPRINT(args,...)        do{}while(0)
-#define GIIDPRINT_CORE(args,...)   do{}while(0)
-#define GIIDPRINT_MISC(args,...)   do{}while(0)
-#define GIIDPRINT_LIBS(args,...)   do{}while(0)
-#define GIIDPRINT_EVENTS(args,...) do{}while(0)
+#define GIIDPRINT(args...)        do{}while(0)
+#define GIIDPRINT_CORE(args...)   do{}while(0)
+#define GIIDPRINT_MISC(args...)   do{}while(0)
+#define GIIDPRINT_LIBS(args...)   do{}while(0)
+#define GIIDPRINT_EVENTS(args...) do{}while(0)
 #endif /* DEBUG */
 
 #else /* __GNUC__ */

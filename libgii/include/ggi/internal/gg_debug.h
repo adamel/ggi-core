@@ -60,20 +60,20 @@ __END_DECLS
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GGDPRINT(args,...)      if (_ggDebug&GGDEBUG_ALL)  ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_CORE(args,...) if (_ggDebug&GGDEBUG_CORE) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_MISC(args,...) if (_ggDebug&GGDEBUG_MISC) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_LOCK(args,...) if (_ggDebug&GGDEBUG_LOCK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_TASK(args,...) if (_ggDebug&GGDEBUG_TASK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_BNDL(args,...) if (_ggDebug&GGDEBUG_BNDL) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT(args...)      if (_ggDebug&GGDEBUG_ALL)  ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_CORE(args...) if (_ggDebug&GGDEBUG_CORE) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_MISC(args...) if (_ggDebug&GGDEBUG_MISC) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_LOCK(args...) if (_ggDebug&GGDEBUG_LOCK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_TASK(args...) if (_ggDebug&GGDEBUG_TASK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_BNDL(args...) if (_ggDebug&GGDEBUG_BNDL) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
 
 #else /* DEBUG */
-#define GGDPRINT(args,...)	do{}while(0)
-#define GGDPRINT_CORE(args,...)	do{}while(0)
-#define GGDPRINT_MISC(args,...)	do{}while(0)
-#define GGDPRINT_LOCK(args,...)	do{}while(0)
-#define GGDPRINT_TASK(args,...)	do{}while(0)
-#define GGDPRINT_BNDL(args,...)	do{}while(0)
+#define GGDPRINT(args...)	do{}while(0)
+#define GGDPRINT_CORE(args...)	do{}while(0)
+#define GGDPRINT_MISC(args...)	do{}while(0)
+#define GGDPRINT_LOCK(args...)	do{}while(0)
+#define GGDPRINT_TASK(args...)	do{}while(0)
+#define GGDPRINT_BNDL(args...)	do{}while(0)
 #endif /* DEBUG */
 
 #else /* __GNUC__ */
