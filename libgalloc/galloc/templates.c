@@ -738,8 +738,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 				rc = CALLBACK_REQ(GA_CB_POSTCHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
-				tmp2 = tmp2->next;
-				if (ggiGAIsCap(tmp2)) tmp2 = tmp2->next;
+
+				tmp2 = ggiGAGetNextSkipCap(tmp2);
 			}	/* while */
 			need_reset &= ~3;
 		}	/* if */
@@ -753,8 +753,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				compound = find_compound(reqlist, tmp2);
 				rc = CALLBACK_REQ(GA_CB_RECHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
-				tmp2 = tmp2->next;
-				if (ggiGAIsCap(tmp2)) tmp2 = tmp2->next;
+
+				tmp2 = ggiGAGetNextSkipCap(tmp2);
 			}	/* while */
 			need_reset &= ~1;
 		}	/* if */
@@ -781,8 +781,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					compound = find_compound(reqlist,tmp3);
 					rc = CALLBACK_REQ(GA_CB_RECHECK);
 					LIB_ASSERT(rc == GALLOC_OK);
-					tmp3 = tmp3->next;
-					if (ggiGAIsCap(tmp3)) tmp3=tmp3->next;
+
+					tmp3 = ggiGAGetNextSkipCap(tmp3);
 				}	/* while */
 			}	/* if */
 
@@ -812,8 +812,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			break;
 
 		nexthas:
-			tmp2 = tmp2->next;
-			if (ggiGAIsCap(tmp2)) tmp2 = tmp2->next;
+			tmp2 = ggiGAGetNextSkipCap(tmp2);
 		}	/* while */
 
 		if (tmp2 == NULL) {	/* No match */
@@ -835,19 +834,16 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					compound = find_compound(reqlist,tmp2);
 					rc = CALLBACK_REQ(GA_CB_RECHECK);
 					LIB_ASSERT(rc == GALLOC_OK);
-					tmp2 = tmp2->next;
-					if (ggiGAIsCap(tmp2)) tmp2=tmp2->next;
+
+					tmp2 = ggiGAGetNextSkipCap(tmp2);
 				}	/* while */
 			}	/* if */
 
 			if (tmp1 != reqlist) {
 				tmp1->master = NULL;
 				tmp2 = reqlist;
-				while (tmp2->next != tmp1 &&
-					(!ggiGAIsCap(tmp2->next) ||
-					tmp2->next->next != tmp1))
-				{
-					tmp2 = tmp2->next;
+				while (tmp2->next != tmp1) {
+					tmp2 = ggiGAGetNextSkipCap(tmp2);
 				}	/* while */
 			}	/* if */
 
@@ -885,8 +881,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				at_farthest = 1;
 			}	/* if */
 
-			tmp1 = tmp1->next;
-			if(ggiGAIsCap(tmp1)) tmp1 = tmp1->next;
+			tmp1 = ggiGAGetNextSkipCap(tmp1);
 		}	/* if-else */
 	}	/* while */
 	if (tmp2 == NULL) rc = GALLOC_EUNAVAILABLE;

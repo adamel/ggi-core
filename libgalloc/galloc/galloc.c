@@ -367,11 +367,7 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 	LIB_ASSERT(tank != NULL);
 
 	if (carb == NULL) {
-		tmp = tank->next;
-	
-		if (ggiGAIsCap(tmp)) {
-			tmp = tmp->next;
-		}	/* if */
+		tmp = ggiGAGetNextSkipCap(tank);
 	} else {
 		LIB_ASSERT(ggiGAIsCarb(carb));
 
@@ -558,7 +554,6 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 	if (list[0]->res_type != GA_RT_FRAME) ret = GALLOC_EFAILED;
 
 	return ret;
-
 }	/* ggiGAReleaseList */
 
 
@@ -910,6 +905,19 @@ ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list)
 
 	return list->next;
 }	/* ggiGAGetNext */
+
+
+/* As above, but skips the cap, if present
+ */
+ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list)
+{
+	if (list == NULL) return NULL;
+
+	list = list->next;
+	if (ggiGAIsCap(list)) list = list->next;
+
+	return list;
+}	/* ggiGAGetNextSkipCap */
 
 
 int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)

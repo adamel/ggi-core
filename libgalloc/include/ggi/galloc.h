@@ -289,6 +289,10 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle);
  */
 ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
 
+/* As above, but skips the cap, if present
+ */
+ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list);
+
 
 /* Set/Get a tag number to the handle.
  */

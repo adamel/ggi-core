@@ -1,3 +1,4 @@
+_gallocID
 ggiGAInit
 ggiGAExit
 ggiGAAttach
@@ -6,8 +7,6 @@ ggiGA_Mode
 ggiGAIsShareable
 ggiGArtstrings
 ggiGArtsubstrings
-_gallocID
-
 ggiGAAdd
 ggiGAAppend
 ggiGAAttach
@@ -28,6 +27,8 @@ ggiGAHandle
 ggiGAInit
 ggiGAIsFailed
 ggiGAMotorGetTank
+ggiGAGetNext
+ggiGAGetNextSkipCap
 ggiGARelease
 ggiGASet
 ggiGASetState
