@@ -404,7 +404,6 @@ fi
 AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
 	connect gethostbyname					\
-	strtol strtoul strtoll strtoull				\
 	)
 
 AC_REPLACE_FUNCS(strtoul)

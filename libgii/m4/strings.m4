@@ -9,7 +9,8 @@ AC_CHECK_HEADERS(string.h strings.h)
 
 AC_CHECK_DECLS([strcasecmp, strncasecmp,
 	strncat, strncpy, snprintf,
-	strlcpy, strlcat, asprintf])
+	strlcpy, strlcat, asprintf,
+	strtol strtoul strtoll strtoull])
 
 if test "x$ac_cv_have_decl_strcasecmp" = "xyes"; then
 	AC_CHECK_FUNCS([strcasecmp])
@@ -34,6 +35,18 @@ if test "x$ac_cv_have_decl_strlcat" = "xyes"; then
 fi
 if test "x$ac_cv_have_decl_asprintf" = "xyes"; then
 	AC_CHECK_FUNCS([asprintf])
+fi
+if test "x$ac_cv_have_decl_strtol" = "xyes"; then
+	AC_CHECK_FUNCS([strtol])
+fi
+if test "x$ac_cv_have_decl_strtoul" = "xyes"; then
+	AC_CHECK_FUNCS([strtoul])
+fi
+if test "x$ac_cv_have_decl_strtoll" = "xyes"; then
+	AC_CHECK_FUNCS([strtoll])
+fi
+if test "x$ac_cv_have_decl_strtoull" = "xyes"; then
+	AC_CHECK_FUNCS([strtoull])
 fi
 
 ])
