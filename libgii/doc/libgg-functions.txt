@@ -21,7 +21,7 @@ Synopsis
 Description
 -----------
 
-`ggInit` initalizes LibGG for use, allocates resources, examines
+`ggInit` initializes LibGG for use, allocates resources, examines
 the runtime environment for options, and performs initializations 
 necessary to provide the LibGG API.  This function must be called 
 by the application (or by proxy by another library used by the 
@@ -79,7 +79,7 @@ Return value
 ggExit returns:
 
 `0`
-    when LibGG has been completely, sucessfully, deinitialized,
+    when LibGG has been completely, successfully, deinitialized,
 
 
 `>0`
@@ -234,7 +234,7 @@ LibGG must be compiled with threading support if multiple threads
 that call any of these functions are to be used in the program.
 When LibGG is compiled with threading support, the `ggLock`, `ggUnlock`, 
 and `ggTryLock` functions are guaranteed memory barriers for the 
-purpose of multiprocessor data access syncronization.  (When LibGG 
+purpose of multiprocessor data access synchronization.  (When LibGG 
 is not compiled with threading support, it does not matter, since 
 separate threads should not be using these functions in the first 
 place.)
@@ -317,14 +317,16 @@ environment.  It is important for developers working in a single-threaded
 environment to consider the needs of multi-threaded environments when 
 they provide a function for use by others.
 
-static int foo = 0;
-static gglock *l;
+::
 
-void increment_foo(void) {
+ static int foo = 0;
+ static gglock *l;
+ 
+ void increment_foo(void) {
      ggLock(l);
      foo++;
      ggUnlock(l);
-}
+ }
 
 In the above example, it is assumed that gglock is initialized using
 `ggLockCreate` before any calls to increment_foo are made.  Also note that
@@ -342,10 +344,12 @@ and may in fact themselves be immune to interruption.  As such they
 cannot wait for a locked lock to become unlocked -- that would create
 a deadlock.
 
-static gglock *t, *l, *s;
-int misscnt = 0;
+::
 
-void do_foo (void) {
+ static gglock *t, *l, *s;
+ int misscnt = 0;
+ 
+ void do_foo (void) {
 	ggLock(t);		/* prevent reentry            */
 	ggLock(l);		/* keep task out              */
 	do_something();
@@ -355,17 +359,17 @@ void do_foo (void) {
 		ggUnlock(s);
 	}
 	ggUnlock(t);            /* end of critical section    */
-}
+ }
 
-/* This is called at intervals by the LibGG scheduler */
-static int task_handler(struct gg_task *task) {
+ /* This is called at intervals by the LibGG scheduler */
+ static int task_handler(struct gg_task *task) {
        int do_one;
 
        /* We know the main application never locks s and l at the
         * same time.  We also know it never locks either of the 
 	* two more than once (e.g. from more than one thread.)
 	*/
-
+ 
        if (!ggTryLock(s)) {
               /* Tell the main application to run our code for us
 	       * in case we get locked out and cannot run it ourselves.
@@ -405,7 +409,7 @@ static int task_handler(struct gg_task *task) {
        if (misscnt) while (misscnt--) do_something_else();
        ggUnlock(s);
        ggUnlock(l);
-}
+ }
 
 In the above example, the lock t prevents reentry into the dofoo
 subroutine the same as the last example.  The lock l prevents 
@@ -452,7 +456,7 @@ Description
 -----------
 
 `ggRegisterCleanup` registers a callback to be executed when an
-abnormal and unexpected program termination is imminant. The
+abnormal and unexpected program termination is imminent. The
 :p:`func`\ tion will be called with its :p:`arg`\ ument.
 
 
@@ -606,7 +610,7 @@ which use a URL-like syntax.  Currently the only supported utility
 "basicfile://" is one that extracts an option value from some of 
 the more basic UNIX configuration file formats.  Each string in 
 :p:'rls' corresponds to the respective name/result pair in
-the aray :p:'optlist' (:p:`count` indicates how many options are 
+the array :p:'optlist' (:p:`count` indicates how many options are 
 being looked for.)  The general form of the strings in :p:`rls`
 is "method://[rname]/[section]/[subsection]/config_optname",
 which looks for a variable named :p:`config_optname` in the subsection
@@ -677,7 +681,7 @@ dash depending on whether the option was present in unnamed or named
 form, respectively.  Thus the caller can determine whether the option
 was presented in named or unnamed form.  
 
-Options that appear in boolen form will have the first character
+Options that appear in boolean form will have the first character
 in their result changed to "y".  This can be distinguished from
 an explicit value of "y" because no NULL terminator is appended to
 the "y".
@@ -738,9 +742,9 @@ Description
 
 LibGG implements a task scheduler in both threaded and non-threaded 
 environments.  Tasks can be registered with the scheduler to run short,
-asyncronous routines called "handlers" which may interrupt or run in 
+asynchronous routines called "handlers" which may interrupt or run in 
 parallel with the normal flow-of-control.  It is recommended to use 
-LibGG tasks in leiue of threads when writing for maximum portability, if 
+LibGG tasks in lieue of threads when writing for maximum portability, if 
 they can meet the demands of the application, since not all environments 
 support threads.
 
@@ -791,7 +795,7 @@ after `ggDelTask` is called, but is guaranteed not to be called after
 Each scheduled task is guaranteed never to be reentered by the scheduler.  
 That is, only one call to a task handler for a given task control structure
 will be run at a time, though a single handler function that handles more 
-than one task control structure may be entered simultaneuosly once per 
+than one task control structure may be entered simultaneously once per 
 structure.
 
 
@@ -846,7 +850,7 @@ tick, but can be compared to a previously stored value.)
 
 
 Since LibGG tasks may be called in a signal handler or other 
-non-interruptable context, they should not call `ggLock` on any
+non-interruptible context, they should not call `ggLock` on any
 locks that may already be locked.  In addition, there may be limits 
 imposed on the functions which are safe to use inside task handlers
 (that is, only reentrant functions may be safe.)  More detailed
@@ -854,7 +858,7 @@ information on using locks inside LibGG task handlers is contained
 in the manpage for `ggLock`.
 
 
-Scheduled tasks will be cancelled, in a somewhat precarious fashion, by 
+Scheduled tasks will be canceled, in a somewhat precarious fashion, by 
 a normal call to ggExit().  As such, it is considered best practice to 
 use ggDelTask() to cancel tasks when gracefully deinitializing LibGG or 
 a library that uses LibGG.
@@ -889,7 +893,7 @@ not compiled with threads support, the UNIX signal used by the
 scheduler may be selected.  If :p:`signum` is not a valid signal
 for this purpose, the results are undefined, but should not be 
 unsafe for SUID processes.  The default signal used is usually 
-SIGPROF, but may be chosen diferently based on the needs of the 
+SIGPROF, but may be chosen differently based on the needs of the 
 package maintainer for any particular LibGG distribution.
 
 
@@ -899,7 +903,7 @@ compiled with threading support, the scheduler will create
 :p:`numthreads` additional threads to call task handlers.  The default 
 is one additional thread.  If :p:`numthreads` is not valid or causes
 resource allocation problems, the results are undefined, but should
-not be unsafe for SUID (or other elevated privilage) processes.
+not be unsafe for SUID (or other elevated privilege) processes.
 
 
 
@@ -979,7 +983,7 @@ correctly.
     will have this capability today.
 
 `GG_SWAR_ALTIVEC`
-    The CPU has an AltiVec matrix coprocessor (Motorolla G4.)
+    The CPU has an AltiVec matrix coprocessor (Motorola G4.)
 
 `GG_SWAR_SSE`
     The CPU supports Intel Streaming SIMD Extensions.

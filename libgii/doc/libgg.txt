@@ -22,7 +22,7 @@ Description
 operating system features, making it easy to write portable programs without
 locking the author into a restricted, bloated, or overbearing development 
 paradigm.   By abstracting the most commonly used functionality in an
-operating-system-independent fashion, relying on prepackaged LibGG
+operating-system-independent fashion, relying on prepackaged `LibGG`
 distributions can also can reduce the complexity involved in maintaining 
 a portability suite (e.g. autotools) for the application's development.
 
@@ -75,7 +75,7 @@ OS-local string functions/headers.
 
 
 Pluggable module management functions (`ggLoadModule`, `ggMLoadModule`,
-`ggGetSymbolAddress`, `ggFreeModule`) that allow you to create a plugin
+`ggGetSymbolAddress`, `ggFreeModule`) that allow you to create a plug-in
 system where code is dynamically loaded into and out of your program.
 (Support for statically linked emulation for embedded systems is also
 provided.)
