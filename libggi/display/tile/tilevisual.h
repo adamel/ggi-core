@@ -34,11 +34,9 @@ struct TileHooks {
 	ggi_coord vis_sizes[MAX_VISUALS];	/* Dimensions of tile. */
 
 	void *buf;			/* Blitting buffer */
+	ggi_directbuffer *d_frame;	/* Current display frame */
 
-	int isasync;
 	int flushlock;
-
-	int xoff, yoff;			/* Set origin when emulating DB */
 };
 
 #define SYNCFPS		20
@@ -46,4 +44,7 @@ struct TileHooks {
 
 #define TILE_PRIV(vis)	((struct TileHooks *)LIBGGI_PRIVATE(vis))
 
-int GGIflush_db(ggi_visual *vis);       /* Prototype */
+/* Prototypes */
+int GGIflush_db(ggi_visual *vis);
+int GGIsetdisplayframe_db(ggi_visual *vis, ggi_frame num);
+void _GGIfreedbs(ggi_visual *vis);

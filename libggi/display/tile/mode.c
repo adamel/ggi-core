@@ -61,14 +61,14 @@ int GGIflush_db(ggi_visual *vis)
 		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
 
 	rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
-	stride = LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride;
-
+	stride = tilehook->d_frame->buffer.plb.stride;
+	
 	for(i = 0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
 		width = tilehook->vis_sizes[i].x;
 		height = tilehook->vis_sizes[i].y - 1;
 
-		buf = (uint8*)LIBGGI_CURWRITE(vis) +
+		buf = (uint8*)tilehook->d_frame->read +
 				stride * (tilehook->vis_origins[i].y + vis->origin_y + height) +
 				rowadd * (tilehook->vis_origins[i].x + vis->origin_x);
 
@@ -171,7 +171,11 @@ static int _GGIdomode(ggi_visual *vis)
 		vis->opdraw->copybox=GGIcopybox;
 		vis->opdraw->fillscreen=GGIfillscreen;
 
-#if 0
+		vis->opdraw->setdisplayframe=GGIsetdisplayframe;
+		vis->opdraw->setreadframe=GGIsetreadframe;
+		vis->opdraw->setwriteframe=GGIsetwriteframe;
+
+#if 0	/* Not implemented */
 		vis->opdraw->drawline=GGIdrawline;
 		vis->opdraw->putc=GGIputc;
 		vis->opdraw->puts=GGIputs;
@@ -180,6 +184,7 @@ static int _GGIdomode(ggi_visual *vis)
 		vis->opgc->gcchanged=GGIgcchanged;
 	} 
 	else {
+		vis->opdraw->setdisplayframe=GGIsetdisplayframe_db;
 		vis->opdraw->setorigin=GGIsetorigin;
 	}
 
@@ -187,12 +192,6 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->opcolor->unmappixel=GGIunmappixel;
 	vis->opcolor->setpalvec=GGIsetpalvec;
 	vis->opcolor->getpalvec=GGIgetpalvec;
-
-	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
-		vis->opcolor->mapcolor=GGImapcolor;
-		vis->opcolor->setpalvec=GGIsetpalvec;
-		vis->opcolor->getpalvec=GGIgetpalvec;
-	}
 
 	return 0;
 }
@@ -219,19 +218,25 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 		_GGIfreedbs(vis);
 
-		if(!(fbaddr = malloc(LIBGGI_FB_SIZE(tm)))) {
-			fprintf(stderr, "display-tile: Out of memory for framebuffer!\n");
-			return GGI_DL_ERROR;
-		}
+		/* Set up DirectBuffer(s) */
 
-		/* Set up a DirectBuffer */
-		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
-		LIBGGI_APPBUFS(vis)[0]->frame = 0;
-		LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-		LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
-		LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-		LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
-			= (GT_SIZE(tm->graphtype)+7)/8 * tm->virt.x;
+		for(i = 0; i<tm->frames; i++) {
+			fbaddr = malloc(LIBGGI_FB_SIZE(tm));
+
+			if(!fbaddr) {
+				fprintf(stderr, "display-tile: Out of memory for framebuffer!\n");
+				return GGI_DL_ERROR;
+			}
+
+			_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+
+			LIBGGI_APPBUFS(vis)[i]->frame = i;
+			LIBGGI_APPBUFS(vis)[i]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+			LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write = fbaddr;
+			LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
+				= (GT_SIZE(tm->graphtype)+7)/8 * tm->virt.x;
+		}
 	}
 	
 	for(i = 0; i<tilehook->numvis; i++) {
@@ -240,6 +245,10 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		sugmode.visible.x = tilehook->vis_sizes[i].x;
 		sugmode.visible.y = tilehook->vis_sizes[i].y;
 		sugmode.virt.x=sugmode.virt.y=GGI_AUTO;
+
+		/* Multiple buffering is handled by us in DB mode */
+		if(tilehook->use_db)
+			sugmode.frames = 1;
 
 		DPRINT("Setting mode for visual #%d...\n", i);
 
@@ -300,15 +309,21 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	/* Assume first visual's pixelformat properties */
 	LIBGGI_PIXFMT(vis) = LIBGGI_PIXFMT(tilehook->vislist[0]);
 
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
+
+	if(_GGIdomode(vis))
+		return -1;
+
 	if(tilehook->use_db) {
-		LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+		for(i = 0; i<tm->frames; i++)
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
+		tilehook->d_frame = LIBGGI_APPBUFS(vis)[0];
 
 		_GGI_mansync_cont(vis);
 	}
 	
-	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
-
-	return _GGIdomode(vis);
+	return 0;
 }
 
 /**********************************/
@@ -357,7 +372,10 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		/* Note that we don't use ggiCheckGraphMode() since we don't want 
 		   GGI_AUTO to be substituted by GGI_DEFMODE values */
 		   
-		sugmode.frames=1;
+		/* Multiple buffering is handled by us in DB mode */
+		if(tilehook->use_db)
+			sugmode.frames = 1;
+
 		sugmode.visible.x=tilehook->vis_sizes[i].x;
 		sugmode.visible.y=tilehook->vis_sizes[i].y;
 		sugmode.virt.x=sugmode.virt.y=GGI_AUTO;

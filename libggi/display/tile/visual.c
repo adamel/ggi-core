@@ -67,7 +67,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_PRIVATE(vis) = tilehook = _ggi_malloc(sizeof(struct TileHooks));
 
 	tilehook->buf=NULL;
-	tilehook->isasync=1;
 	tilehook->flushlock=0;
 	tilehook->use_db=1;
 	
