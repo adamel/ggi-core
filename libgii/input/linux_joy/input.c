@@ -90,7 +90,7 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 		version=0;
 	}
 
-	DPRINT("Linux_joy: Joystick driver version %d.%d.%d\n",
+	GIIDPRINT("Linux_joy: Joystick driver version %d.%d.%d\n",
 		(version >> 16) & 0xff, (version >> 8) & 0xff,
 		version & 0xff);
 
@@ -105,7 +105,7 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 		strcpy(name, "Unknown");
 	}
 
-	DPRINT("Linux_joy: Joystick driver name `%s'.\n", name);
+	GIIDPRINT("Linux_joy: Joystick driver name `%s'.\n", name);
 
 	/* allocate joystick hook */
 
@@ -125,8 +125,8 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 		return GGI_ENODEVICE;
 	}
 
-	DPRINT("Linux_joy: Joystick has %d axes.\n", jj->num_axes);
-	DPRINT("Linux_joy: Joystick has %d buttons.\n", jj->num_buttons);
+	GIIDPRINT("Linux_joy: Joystick has %d axes.\n", jj->num_axes);
+	GIIDPRINT("Linux_joy: Joystick has %d buttons.\n", jj->num_buttons);
 
 	if (jj->num_axes > MAX_NR_JAXES) {
 		jj->num_axes = MAX_NR_JAXES;
@@ -138,7 +138,7 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 	jj->fd = fd;
 	inp->priv = jj;
 
-	DPRINT("Linux_joy: init OK.\n");
+	GIIDPRINT("Linux_joy: init OK.\n");
 
 	return 0;
 }
@@ -153,7 +153,7 @@ static void GII_joystick_exit(gii_input *inp)
 	free(jj);
 	inp->priv = NULL;
 
-	DPRINT("Linux_joy: exit OK.\n");
+	GIIDPRINT("Linux_joy: exit OK.\n");
 }
 
 static gii_event_mask GII_joystick_handle_data(gii_input *inp)
@@ -186,7 +186,7 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 
 		jj->axes[js.number] = js.value;
 
-		DPRINT_EVENTS("JOY-AXIS[%d] -> %d.\n", js.number,
+		GIIDPRINT_EVENTS("JOY-AXIS[%d] -> %d.\n", js.number,
 				js.value);
 
 		_giiEventBlank(&ev);
@@ -216,7 +216,7 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 
 		jj->buttons[js.number] = js.value;
 
-		DPRINT_EVENTS("JOY-BUTTON[%d] -> %d.\n", js.number,
+		GIIDPRINT_EVENTS("JOY-BUTTON[%d] -> %d.\n", js.number,
 				js.value);
 
 		_giiEventBlank(&ev);
@@ -236,7 +236,7 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 		break;
 
 	  default:
-		DPRINT_EVENTS("JOY: unknown event from driver "
+		GIIDPRINT_EVENTS("JOY: unknown event from driver "
 				"(0x%02x)\n", js.type);
 		break;
 	}
@@ -251,7 +251,7 @@ static gii_event_mask GII_joystick_poll(gii_input *inp)
 	gii_event_mask result = 0;
 
 
-	DPRINT_MISC("linux_joy: poll(%p)\n", inp);
+	GIIDPRINT_MISC("linux_joy: poll(%p)\n", inp);
 	
 	for (;;) {
 
@@ -424,7 +424,7 @@ static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 
 static int GII_linux_joy_close(gii_input *inp)
 {
-	DPRINT_MISC("Linux_joy close\n");
+	GIIDPRINT_MISC("Linux_joy close\n");
 
 	if (JOYSTICK_HOOK(inp)) {
 		GII_joystick_exit(inp);
@@ -438,7 +438,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	int ret;
 	char *filename = "/dev/js0";
 
-	DPRINT_MISC("linux_joy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	GIIDPRINT_MISC("linux_joy starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 
@@ -468,7 +468,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	/* Send initial cmdDevInfo event */
 	GII_linux_joy_senddevinfo(inp);
 	
-	DPRINT_MISC("linux_joy fully up\n");
+	GIIDPRINT_MISC("linux_joy fully up\n");
 
 	return 0;
 }

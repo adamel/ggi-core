@@ -179,7 +179,7 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 				       == entry->modifier_value ) {
 					fmouse_send_pbutton(inp, event->any.type==evKeyRelease ?
 								evPtrButtonRelease : evPtrButtonPress,entry->to);
-					DPRINT_MISC("Have Key-to-button.\n");
+					GIIDPRINT_MISC("Have Key-to-button.\n");
 				}
 				break;
 			case MAP_KEY_TO_REL:
@@ -189,7 +189,7 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 				     ( event->key.effect & entry->modifier_mask ) 
 				       == entry->modifier_value ) {
 					fmouse_send_pmove(inp, evPtrRelative, entry->to, entry->speed);
-					DPRINT_MISC("Have Key-to-Rel Press.\n");
+					GIIDPRINT_MISC("Have Key-to-Rel Press.\n");
 				}
 				break;
 			case MAP_KEY_TO_ABS:
@@ -199,11 +199,11 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 				     ( event->key.effect & entry->modifier_mask ) 
 				       == entry->modifier_value ) {
 					fmouse_send_pmove(inp, evPtrAbsolute, entry->to, entry->speed);
-					DPRINT_MISC("Have Key-to-Abs Press.\n");
+					GIIDPRINT_MISC("Have Key-to-Abs Press.\n");
 				}
 				break;
 			default:
-				DPRINT_MISC("filter-mouse: illegal mapping.\n");
+				GIIDPRINT_MISC("filter-mouse: illegal mapping.\n");
 				break;
 		}
 		entry=entry->next;
@@ -218,7 +218,7 @@ static gii_event_mask GII_fmouse_poll(struct gii_input *inp)
 
 	fmouse_state   *state=inp->priv;
 
-	DPRINT_MISC("filter-mouse: poll(%p);\n",inp);
+	GIIDPRINT_MISC("filter-mouse: poll(%p);\n",inp);
 	
 	rc2=0;
 	/* As long as the input we were derived from has something ... */
@@ -257,7 +257,7 @@ static int GII_fmouse_close(gii_input *inp)
 	giiClose(state->inp);	/* Get rid of old inputlib */
 
 	free(state);
-	DPRINT_MISC("filter-mouse: close %p\n",inp);
+	GIIDPRINT_MISC("filter-mouse: close %p\n",inp);
 	return 0;
 }
 
@@ -278,17 +278,17 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_event diev;
 	fmouse_state   *state;
 
-	DPRINT_MISC("filter-mouse starting.(args=\"%s\",input=%p)\n",args,argptr);
+	GIIDPRINT_MISC("filter-mouse starting.(args=\"%s\",input=%p)\n",args,argptr);
 
 	if (NULL==argptr)
 	{
-		DPRINT_MISC("filter-mouse: filter libs require an argptr.\n");
+		GIIDPRINT_MISC("filter-mouse: filter libs require an argptr.\n");
 		return -1;
 	}
 
         if (NULL==(state=inp->priv=malloc(sizeof(fmouse_state))))
 	{
-		DPRINT_MISC("filter-mouse: no memory.\n");
+		GIIDPRINT_MISC("filter-mouse: no memory.\n");
 		return -1;
 	}
 
@@ -326,7 +326,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	memcpy(diev.cmd.data,&stdin_devinfo,sizeof(gii_cmddata_getdevinfo));
 	_giiEvQueueAdd(inp,&diev);
 
-	DPRINT_MISC("filter-mouse fully up\n");
+	GIIDPRINT_MISC("filter-mouse fully up\n");
 
 	return 0;
 }

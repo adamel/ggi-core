@@ -35,12 +35,12 @@
 
 int GIIdlinit(gii_input *inp,const char *args,void *argptr)
 {
-	DPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",args,argptr);
+	GIIDPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",args,argptr);
 	inp->targetcan=emAll;		/* This should actually be 0. */
 	inp->GIIseteventmask(inp,emAll);
 	inp->maxfd=0;			/* We poll - ouch ! */
 	inp->flags|=GII_FLAGS_HASPOLLED;
-	DPRINT_MISC("input-null fully up\n");
+	GIIDPRINT_MISC("input-null fully up\n");
 
 	return 0;
 }

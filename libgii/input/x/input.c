@@ -65,7 +65,7 @@ static int do_grab(Display *disp, Window win, Cursor crsr)
 			 PointerMotionMask|ButtonPressMask|ButtonReleaseMask,
 			 GrabModeAsync, GrabModeAsync, win, crsr, CurrentTime)
 	    != GrabSuccess) {
-		DPRINT_LIBS("input-X: Unable to grab input\n");
+		GIIDPRINT_LIBS("input-X: Unable to grab input\n");
 		return -1;
 	}
 
@@ -128,7 +128,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp)
 			giiev.key.label = _gii_xev_ev2label((XKeyEvent*)&xev);
 			giiev.key.effect =
 				_gii_xev_state2effect(xev.xkey.state);
-			DPRINT_EVENTS("GII_x_eventpoll: KeyPress\n");
+			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyPress\n");
 			break;
 
 		case KeyRelease: 
@@ -150,20 +150,20 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp)
 
 			havecached = 1;
 			releasetime = xev.xkey.time;
-			DPRINT_EVENTS("GII_x_eventpoll: KeyRelease\n");
+			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyRelease\n");
 			break;
 
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
 			rc |= emPtrButtonPress;
-			DPRINT_EVENTS("GII_x_eventpoll: ButtonPress %x\n",
+			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
 			break;
 
 		case ButtonRelease:
 			giiev.any.type = evPtrButtonRelease;
 			rc |= emPtrButtonRelease;
-			DPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
+			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
 				      xev.xbutton.state); 
 			break;
 
@@ -195,7 +195,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp)
 			}
 			giiev.any.size = sizeof(gii_pmove_event);
 			giiev.any.type = evPtrRelative;
-			DPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
+			GIIDPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
 				      giiev.pmove.x, giiev.pmove.y);
 			break;
 		}
@@ -249,7 +249,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	x_priv  *priv;
 
 	if ((disp = XOpenDisplay(NULL)) == NULL) {
-		DPRINT_LIBS("input-X: Unable to open display\n");
+		GIIDPRINT_LIBS("input-X: Unable to open display\n");
 		return GGI_ENODEVICE;
 	}
  

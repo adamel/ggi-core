@@ -126,7 +126,7 @@ send_expose_event(gii_input *inp)
 
 	giiEventSend(inp, &ev);
 
-	DPRINT_EVENTS("linux_kbd: EXPOSE sent.\n");
+	GIIDPRINT_EVENTS("linux_kbd: EXPOSE sent.\n");
 }
 
 
@@ -143,7 +143,7 @@ switching_handler(int signo)
 	priv = LINKBD_PRIV(vtinput);
 	
 	if (priv->vt_switched_away) {
-		DPRINT_MISC("acquire_vt START\n");
+		GIIDPRINT_MISC("acquire_vt START\n");
 
 		/* Acknowledge the VT */
 		ioctl(priv->vtfd, VT_RELDISP, VT_ACKACQ);
@@ -160,9 +160,9 @@ switching_handler(int signo)
 
 		priv->vt_switched_away = 0;
 
-		DPRINT_MISC("acquire_vt DONE\n");
+		GIIDPRINT_MISC("acquire_vt DONE\n");
 	} else {
-		DPRINT_MISC("release_vt START\n");
+		GIIDPRINT_MISC("release_vt START\n");
 
 		priv->vt_switched_away = 1;
 	
@@ -175,7 +175,7 @@ switching_handler(int signo)
 
 		if (priv->vthandling.dohalt) {
 			/* Suspend program until we get switched back */
-			DPRINT_MISC("release_vt SUSPEND\n");
+			GIIDPRINT_MISC("release_vt SUSPEND\n");
 
 			sigprocmask(SIG_SETMASK, &oldset, NULL);
 			while (priv->vt_switched_away) {
@@ -184,7 +184,7 @@ switching_handler(int signo)
 				pause();
 			}
 		}
-		DPRINT_MISC("release_vt DONE\n");
+		GIIDPRINT_MISC("release_vt DONE\n");
 	}
 
 	sigprocmask(SIG_SETMASK, &oldset, NULL);
@@ -227,7 +227,7 @@ vtswitch_open(gii_input *inp)
 		priv->vtfd = -1;
 		return -1;
 	}
-	DPRINT_MISC("L/vtswitch: Using VT %d.\n", priv->vtnum);
+	GIIDPRINT_MISC("L/vtswitch: Using VT %d.\n", priv->vtnum);
 	
 	if (priv->vthandling.onconsole) {
 		/* Disable normal text on the console */
@@ -255,7 +255,7 @@ vtswitch_open(gii_input *inp)
 		return -1;
 	}
 	
-	DPRINT_MISC("L/vtswitch: open OK.\n");
+	GIIDPRINT_MISC("L/vtswitch: open OK.\n");
 
 	return 0;
 }
@@ -282,7 +282,7 @@ vtswitch_close(gii_input *inp)
 		priv->vtfd = -1;
 	}
 
-	DPRINT_MISC("L/vtswitch: close OK.\n");
+	GIIDPRINT_MISC("L/vtswitch: close OK.\n");
 }
 #endif /* DO_VTSWITCHING */
 
@@ -358,7 +358,7 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	}
 	inp->priv = priv;
 
-	DPRINT_MISC("Linux_kbd: init OK.\n");
+	GIIDPRINT_MISC("Linux_kbd: init OK.\n");
 
 	return 0;
 }
@@ -387,7 +387,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	if (read_len == 0) {
 		/* End-of-file occured */
 		priv->eof = 1;
-		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n", priv->fd);
+		GIIDPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n", priv->fd);
 		return 0;
 	} else if (read_len < 0) {
 		/* Error, we try again next time */
@@ -418,7 +418,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	entry.kb_index = code;
 	
 	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-		DPRINT("Linux_kbd: ioctl(KDGKBENT) failed.\n");
+		GIIDPRINT("Linux_kbd: ioctl(KDGKBENT) failed.\n");
 		return 0;
 	}
 	ev.key.label = _gii_linkey_labeltrans(entry.kb_value, shift);
@@ -428,7 +428,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	entry.kb_index = code;
 	
 	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-		DPRINT("Linux_kbd: ioctl(KDGKBENT) failed.\n");
+		GIIDPRINT("Linux_kbd: ioctl(KDGKBENT) failed.\n");
 		return 0;
 	}
 
@@ -450,7 +450,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	}
 	ev.key.effect = priv->effect;
 
-	DPRINT_EVENTS("KEY-%s button=0x%02x effect=0x%02x "
+	GIIDPRINT_EVENTS("KEY-%s button=0x%02x effect=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
 		(ev.key.type == evKeyRelease) ? "UP" : "DN",
 		ev.key.button, ev.key.effect, 
@@ -471,7 +471,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 		if (KTYP(entry.kb_value) == KT_CONS && priv->ctrlstate) {
 			int new_cons = 1+KVAL(entry.kb_value);
 
-			DPRINT_MISC("Switching to console %d.\n",
+			GIIDPRINT_MISC("Switching to console %d.\n",
 				    new_cons);
 			if (ioctl(priv->fd, VT_ACTIVATE, new_cons) < 0) {
 				perror("ioctl(VT_ACTIVATE)");
@@ -508,7 +508,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp)
 		return 0;
 	}
 
-	DPRINT_EVENTS("linux_kbd: poll(%p)\n", inp);
+	GIIDPRINT_EVENTS("linux_kbd: poll(%p)\n", inp);
 	
 	for (;;) {
 		fd_set readset;
@@ -592,7 +592,7 @@ static int GII_lin_kbd_close(gii_input *inp)
 {
 	linkbd_priv *priv = LINKBD_PRIV(inp);
 
-	DPRINT_MISC("Linux_kbd cleanup\n");
+	GIIDPRINT_MISC("Linux_kbd cleanup\n");
 
 	if (priv == NULL) {
 		/* Make sure we're only called once */
@@ -623,7 +623,7 @@ static int GII_lin_kbd_close(gii_input *inp)
 	fputc('\n', stderr);
 	fflush(stderr);
 	
-	DPRINT("Linux_kbd: exit OK.\n");
+	GIIDPRINT("Linux_kbd: exit OK.\n");
 
 	return 0;
 }
@@ -634,7 +634,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_event ev;
 
 	
-	DPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
+	GIIDPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
 	/* Initialize */
@@ -673,7 +673,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	GII_lin_kbd_getdevinfo(inp, &ev);
 	_giiEvQueueAdd(inp, &ev);
 	
-	DPRINT_MISC("linux_kbd fully up\n");
+	GIIDPRINT_MISC("linux_kbd fully up\n");
 
 	return 0;
 }

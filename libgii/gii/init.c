@@ -76,7 +76,7 @@ int giiInit(void)
 	str = getenv("GGI_DEBUG");
 	if (str != NULL) {
 		_giiDebugState = atoi(str);
-		DPRINT_CORE("Debugging=%d\n", _giiDebugState);
+		GIIDPRINT_CORE("Debugging=%d\n", _giiDebugState);
 	}
 
 	str = getenv("GGI_DEBUGSYNC");
@@ -90,7 +90,7 @@ int giiInit(void)
 
 int giiExit(void)
 {
-	DPRINT_CORE("giiExit called\n");
+	GIIDPRINT_CORE("giiExit called\n");
 	if (!_giiLibIsUp)
 		return -1;
 
@@ -99,14 +99,14 @@ int giiExit(void)
 		return _giiLibIsUp;
 	}
 
-	DPRINT_CORE("giiExit: really destroying.\n");
+	GIIDPRINT_CORE("giiExit: really destroying.\n");
 	/* Fixme close all inputs */
 	
 	ggFreeConfig(_giiconfhandle);
 	ggExit();
 	_giiLibIsUp=0;
 
-	DPRINT_CORE("giiExit: done!\n");
+	GIIDPRINT_CORE("giiExit: done!\n");
 	return 0;
 }
 

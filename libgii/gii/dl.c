@@ -39,17 +39,17 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
 
-	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name, version);
+	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name, version);
 
 	hand.handle=ggMLoadModule(_giiconfhandle, name, version, 0);
 
-	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
+	GIIDPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		return NULL;
 
 	hand.init = (giifunc_init*)ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
 
-	DPRINT_LIBS("hand.init=%p\n",hand.init);
+	GIIDPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||
 	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
 		ggFreeModule(hand.handle);

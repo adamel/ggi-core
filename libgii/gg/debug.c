@@ -31,26 +31,13 @@
 #include <ggi/gg.h>
 #include "plat.h"
 
-#ifndef __GNUC__
-void DPRINT(int sync, const char *form,...)
+void ggDPrintf(int sync, const char *subsys, const char *form,...)
 {
 	va_list args;
 
+	fprintf(stderr, "%s: ", subsys);
 	va_start(args, form);
-	vfprintf(stderr,form,args);
+	vfprintf(stderr, form, args);
 	va_end(args);
-}
-#endif /* !__GNUC__ */
-
-void ggDPrintf(int sync, const char *file, int line, const char *form,...)
-{
-	va_list args;
-
-	va_start(args, form);
-	fprintf(stderr,"LibGG: %s:%i: ",file,line);
-	vfprintf(stderr,form,args);
-	if (sync) {
-		fflush(stderr);
-	}
-	va_end(args);
+	if (sync) fflush(stderr);
 }

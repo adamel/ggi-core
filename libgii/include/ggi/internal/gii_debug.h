@@ -46,38 +46,101 @@ extern int _giiDebugSync;
 
 #define GIIDEBUG_ALL	0xffffffff
 
-#ifndef DPRINT_CORE
-#ifndef __GNUC__
-extern void DPRINT(const char *format,...);
-#define DPRINT_CORE	DPRINT
-#define DPRINT_MODE	DPRINT
-#define DPRINT_COLOR	DPRINT
-#define DPRINT_DRAW	DPRINT
-#define DPRINT_MISC	DPRINT
-#define DPRINT_LIBS	DPRINT
-#define DPRINT_EVENTS	DPRINT
-
-#else /* !__GNUC__ */
+#ifdef __GNUC__
 
 #ifdef DEBUG
-#define DPRINT(form,args...)	    if (_giiDebugState) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_CORE(form,args...)   if (_giiDebugState & GIIDEBUG_CORE) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_MISC(form,args...)   if (_giiDebugState & GIIDEBUG_MISC) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_LIBS(form,args...)   if (_giiDebugState & GIIDEBUG_LIBS) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_EVENTS(form,args...) if (_giiDebugState & GIIDEBUG_EVENTS) { ggDPrintf(_giiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define GIIDPRINT(form,args...)	    if (_giiDebugState) { ggDPrintf(_giiDebugSync,"LibGII",form, ##args); }
+#define GIIDPRINT_CORE(form,args...)   if (_giiDebugState & GIIDEBUG_CORE) { ggDPrintf(_giiDebugSync,"LibGII:",form, ##args); }
+#define GIIDPRINT_MISC(form,args...)   if (_giiDebugState & GIIDEBUG_MISC) { ggDPrintf(_giiDebugSync,"LibGII:",form, ##args); }
+#define GIIDPRINT_LIBS(form,args...)   if (_giiDebugState & GIIDEBUG_LIBS) { ggDPrintf(_giiDebugSync,"LibGII:",form, ##args); }
+#define GIIDPRINT_EVENTS(form,args...) if (_giiDebugState & GIIDEBUG_EVENTS) { ggDPrintf(_giiDebugSync,"LibGII:",form, ##args); }
 #else /* DEBUG */
-#define DPRINT(form,args...)		do { } while (0)
-#define DPRINT_CORE(form,args...)	do { } while (0)
-#define DPRINT_MODE(form,args...)	do { } while (0)
-#define DPRINT_COLOR(form,args...)	do { } while (0)
-#define DPRINT_DRAW(form,args...)	do { } while (0)
-#define DPRINT_MISC(form,args...)	do { } while (0)
-#define DPRINT_LIBS(form,args...)	do { } while (0)
-#define DPRINT_EVENTS(form,args...)	do { } while (0)
+#define GIIDPRINT(form,args...)		do{}while(0)
+#define GIIDPRINT_CORE(form,args...)	do{}while(0)
+#define GIIDPRINT_MISC(form,args...)	do{}while(0)
+#define GIIDPRINT_LIBS(form,args...)	do{}while(0)
+#define GIIDPRINT_EVENTS(form,args...)	do{}while(0)
 #endif /* DEBUG */
-#endif /* !__GNUC__ */
-#define DPRINT_ALL			DPRINT
-#endif /* DPRINT_CORE */
+
+#else /* __GNUC__ */
+
+static inline void GIIDPRINT(const char *form,...)
+{
+#ifdef DEBUG
+	if (_giiDebugState) {
+		va_list args;
+
+		fprintf(stderr, "LibGII: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_giiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GIIDPRINT_CORE(const char *form,...)
+{
+#ifdef DEBUG
+	if (_giiDebugState & GIIDEBUG_CORE) {
+		va_list args;
+
+		fprintf(stderr, "LibGII: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_giiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GIIDPRINT_MISC(const char *form,...)
+{
+#ifdef DEBUG
+	if (_giiDebugState & GIIDEBUG_MISC) {
+		va_list args;
+
+		fprintf(stderr, "LibGII: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_giiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GIIDPRINT_LIBS(const char *form,...)
+{
+#ifdef DEBUG
+	if (_giiDebugState & GIIDEBUG_LIBS) {
+		va_list args;
+
+		fprintf(stderr, "LibGII: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_giiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GIIDPRINT_EVENTS(const char *form,...)
+{
+#ifdef DEBUG
+	if (_giiDebugState & GIIDEBUG_EVENTS) {
+		va_list args;
+
+		fprintf(stderr, "LibGII: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_giiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+#endif /* __GNUC__ */
+
 
 #ifdef DEBUG
 #define LIBGII_ASSERT(x,str) \
@@ -91,8 +154,8 @@ extern void DPRINT(const char *format,...);
 	exit(1); \
 } }
 #else 
-#define LIBGII_ASSERT(x,str)	do { } while (0)
-#define LIBGII_APPASSERT(x,str)	do { } while (0)
+#define LIBGII_ASSERT(x,str)	do{}while(0)
+#define LIBGII_APPASSERT(x,str)	do{}while(0)
 #endif /* DEBUG */
 
 #endif /* _GGI_INTERNAL_GII_DEBUG_H */

@@ -112,7 +112,7 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 
 	/* check header */
 	if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
-		DPRINT_EVENTS("Invalid microsoft packet\n");
+		GIIDPRINT_EVENTS("Invalid microsoft packet\n");
 		return 1;
 	}
 
@@ -128,7 +128,7 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got microsoft packet\n");
+	GIIDPRINT_EVENTS("Got microsoft packet\n");
 
 	return 3;
 } 
@@ -149,7 +149,7 @@ static int parse_ms3(gii_input *inp, uint8 *buf, int len)
 		int dx, dy;
 		/* check header */
 		if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
-			DPRINT_EVENTS("Invalid IntelliMouse packet\n");
+			GIIDPRINT_EVENTS("Invalid IntelliMouse packet\n");
 			return 1;
 		}
 		
@@ -165,7 +165,7 @@ static int parse_ms3(gii_input *inp, uint8 *buf, int len)
 			mouse_send_buttons(inp, buttons, mpriv->button_state);
 			mpriv->button_state = buttons;
 		}
-		DPRINT_EVENTS("Got IntelliMouse base packet\n");
+		GIIDPRINT_EVENTS("Got IntelliMouse base packet\n");
 	}
 
 	if (len < 4) {
@@ -176,7 +176,7 @@ static int parse_ms3(gii_input *inp, uint8 *buf, int len)
 
 	if ((buf[3] & 0x40) == 0x40) {
 		/* 4th byte must be a header byte */
-		DPRINT_EVENTS("Got 3-byte IntelliMouse packet\n");
+		GIIDPRINT_EVENTS("Got 3-byte IntelliMouse packet\n");
 		return 3;
 	}
 
@@ -192,7 +192,7 @@ static int parse_ms3(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got 4-byte IntelliMouse packet\n");
+	GIIDPRINT_EVENTS("Got 4-byte IntelliMouse packet\n");
 	
 	return 4;
 } 
@@ -214,7 +214,7 @@ static int parse_msc(gii_input *inp, uint8 *buf, int len)
 
 	/* check header */
 	if ((buf[0] & 0xf8) != 0x80) {
-		DPRINT_EVENTS("Invalid mousesys packet\n");
+		GIIDPRINT_EVENTS("Invalid mousesys packet\n");
 		return 1;
 	}
 
@@ -229,7 +229,7 @@ static int parse_msc(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got mousesys packet\n");
+	GIIDPRINT_EVENTS("Got mousesys packet\n");
 
 	return 5;
 }
@@ -251,7 +251,7 @@ static int parse_logi(gii_input *inp, uint8 *buf, int len)
 
 	/* check header */
 	if (((buf[0] & 0xe0) != 0x80) || ((buf[1] & 0x80) != 0x00)) {
-		DPRINT_EVENTS("Invalid logitech packet\n");
+		GIIDPRINT_EVENTS("Invalid logitech packet\n");
 		return 1;
 	}
 
@@ -266,7 +266,7 @@ static int parse_logi(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got logitech packet\n");
+	GIIDPRINT_EVENTS("Got logitech packet\n");
 
 	return 3;
 }
@@ -288,7 +288,7 @@ static int parse_sun(gii_input *inp, uint8 *buf, int len)
 
 	/* check header */
 	if ((buf[0] & 0xf8) != 0x80) {
-		DPRINT_EVENTS("Invalid sun packet\n");
+		GIIDPRINT_EVENTS("Invalid sun packet\n");
 		return 1;
 	}
 
@@ -303,7 +303,7 @@ static int parse_sun(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got sun packet\n");
+	GIIDPRINT_EVENTS("Got sun packet\n");
 
 	return 3;
 }
@@ -342,7 +342,7 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 
 	/* check header */
 	if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
-		DPRINT_EVENTS("Invalid mouseman packet\n");
+		GIIDPRINT_EVENTS("Invalid mouseman packet\n");
 		return 1;
 	}
 
@@ -361,7 +361,7 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 		mpriv->parse_state  = 1;
 
-		DPRINT_EVENTS("Got mouseman base packet\n");
+		GIIDPRINT_EVENTS("Got mouseman base packet\n");
 	}
 
 	/* now look for extension byte */
@@ -384,7 +384,7 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 
 	mpriv->button_state = buttons;
 
-	DPRINT_EVENTS("Got mouseman extension packet\n");
+	GIIDPRINT_EVENTS("Got mouseman extension packet\n");
 
 	return 4;
 }
@@ -403,7 +403,7 @@ static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 
 	/* Check header byte. */
 	if ((buf[0] & 0xc0) != 0) {
-		DPRINT_EVENTS("Invalid PS/2 packet\n");
+		GIIDPRINT_EVENTS("Invalid PS/2 packet\n");
 		return 1;
 	}
 
@@ -418,7 +418,7 @@ static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got PS/2 packet\n");
+	GIIDPRINT_EVENTS("Got PS/2 packet\n");
 
 	return 3;
 }
@@ -444,7 +444,7 @@ static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
 			: (buf[2] & 0x0f) - 16;
 	} else {
 		if ((buf[0] & 0xc0) != 0) {
-			DPRINT_EVENTS("Invalid MouseMan+ PS/2 packet\n");
+			GIIDPRINT_EVENTS("Invalid MouseMan+ PS/2 packet\n");
 			return 1;
 		}
 		buttons = (buf[0] & 0x07)
@@ -459,7 +459,7 @@ static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got MouseMan+ PS/2 packet\n");
+	GIIDPRINT_EVENTS("Got MouseMan+ PS/2 packet\n");
 
 	return 3;
 }
@@ -477,7 +477,7 @@ static int parse_imps2(gii_input *inp, uint8 *buf, int len)
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
 
 	if ((buf[0] & 0xc0) != 0) {
-		DPRINT_EVENTS("Invalid IntelliMouse PS/2 packet\n");
+		GIIDPRINT_EVENTS("Invalid IntelliMouse PS/2 packet\n");
 		return 1;
 	}
 
@@ -492,7 +492,7 @@ static int parse_imps2(gii_input *inp, uint8 *buf, int len)
 		mpriv->button_state = buttons;
 	}
 
-	DPRINT_EVENTS("Got IntelliMouse PS/2 packet\n");
+	GIIDPRINT_EVENTS("Got IntelliMouse PS/2 packet\n");
 
 	return 3;
 }
@@ -598,7 +598,7 @@ static int do_parse_packet(gii_input *inp)
 	used = mpriv->parser(inp, mpriv->packet_buf, 
 			     mpriv->packet_len);
 
-	DPRINT_EVENTS("packet used %d bytes\n", used);
+	GIIDPRINT_EVENTS("packet used %d bytes\n", used);
 
 	return used;
 }
@@ -619,7 +619,7 @@ static gii_event_mask GII_mouse_handle_data(gii_input *inp)
 	if (read_len == 0) {
 		/* End-of-file occured */
 		mpriv->eof = 1;
-		DPRINT_EVENTS("Mouse: EOF occured on fd: %d\n", mpriv->fd);
+		GIIDPRINT_EVENTS("Mouse: EOF occured on fd: %d\n", mpriv->fd);
 		return 0;
 	} else if (read_len < 0) {
 		/* Error, we try again next time */
@@ -649,7 +649,7 @@ static gii_event_mask GII_mouse_handle_data(gii_input *inp)
 		}
 	}
 
-	DPRINT_EVENTS("Mouse: mouse_handle_data() done.\n");
+	GIIDPRINT_EVENTS("Mouse: mouse_handle_data() done.\n");
 
 	return mpriv->sent;
 }
@@ -665,7 +665,7 @@ gii_event_mask GII_mouse_poll(gii_input *inp)
 		return 0;
 	}
 		
-	DPRINT_EVENTS("Mouse: poll(%p)\n", inp);
+	GIIDPRINT_EVENTS("Mouse: poll(%p)\n", inp);
 	
 	for (;;) {
 		fd_set readset;

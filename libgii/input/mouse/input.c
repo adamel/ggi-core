@@ -100,7 +100,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->priv = mpriv;
 
-	DPRINT_LIBS("mouse fully up\n");
+	GIIDPRINT_LIBS("mouse fully up\n");
 
 	return 0;
 }

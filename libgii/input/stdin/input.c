@@ -94,7 +94,7 @@ static gii_event_mask GII_stdin_poll(gii_input *inp)
 	FD_ZERO(&readset);
 	FD_SET(0,&readset);
 
-	DPRINT_EVENTS("input-stdin: poll(%p);\n",inp);
+	GIIDPRINT_EVENTS("input-stdin: poll(%p);\n",inp);
 	
 	if (select(1, &readset, NULL, NULL, &t) <= 0) {
 		return 0;
@@ -140,8 +140,7 @@ static gii_event_mask GII_stdin_poll(gii_input *inp)
 	    read(0, buf+4, 1);
 	}
 	
-	#define CMP_KEY(S,K)  \
-		if (strcmp(buf+2, S) == 0) GII_send_key(inp, K);
+#define CMP_KEY(S,K) if (strcmp(buf+2, (S)) == 0) {GII_send_key(inp, (K));}
 		
 	CMP_KEY("A", GIIK_Up);    CMP_KEY("B", GIIK_Down);
 	CMP_KEY("C", GIIK_Right); CMP_KEY("D", GIIK_Left);
@@ -156,7 +155,7 @@ static gii_event_mask GII_stdin_poll(gii_input *inp)
 	CMP_KEY("18~", GIIK_F7); CMP_KEY("19~", GIIK_F8); 
 	CMP_KEY("20~", GIIK_F9); CMP_KEY("21~", GIIK_F10); 
 
-	#undef CMP_KEY
+#undef CMP_KEY
 	
 	return 0;
 }
@@ -184,7 +183,7 @@ static int GII_stdin_close(gii_input *inp)
 #endif
 	free(priv);
 
-	DPRINT_MISC("input-stdin: closed\n");
+	GIIDPRINT_MISC("input-stdin: closed\n");
 
 	return 0;
 }
@@ -224,7 +223,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_event diev;
 	stdin_priv *priv;
 
-	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
+	GIIDPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 	
 	/* handle args */
@@ -282,7 +281,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	memcpy(diev.cmd.data,&stdin_devinfo,sizeof(gii_cmddata_getdevinfo));
 	_giiEvQueueAdd(inp,&diev);
 
-	DPRINT_MISC("input-stdin fully up\n");
+	GIIDPRINT_MISC("input-stdin fully up\n");
 
 	return 0;
 }

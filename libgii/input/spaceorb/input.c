@@ -177,7 +177,7 @@ static int orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 	int actual;
 
 
-	DPRINT_EVENTS("spaceorb greeting packet (len=%d).\n", len);
+	GIIDPRINT_EVENTS("spaceorb greeting packet (len=%d).\n", len);
 
 	/* check for trailing CR */
 
@@ -198,7 +198,7 @@ static int orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 	}
 		 
 	if (actual == len) {
-		DPRINT_EVENTS("spaceorb: short packet\n");
+		GIIDPRINT_EVENTS("spaceorb: short packet\n");
 		return 0;  /* none */
 	}
 	
@@ -213,7 +213,7 @@ static int orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 
 	name[i] = 0;
 
-	DPRINT_MISC("SpaceOrb: Device greeting is `%s'.\n", name);
+	GIIDPRINT_MISC("SpaceOrb: Device greeting is `%s'.\n", name);
 
 	return actual+1;
 }
@@ -226,10 +226,10 @@ static int orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
 	int buts;
 	int checksum;
 	
-	DPRINT_EVENTS("spaceorb button packet (len=%d).\n", len);
+	GIIDPRINT_EVENTS("spaceorb button packet (len=%d).\n", len);
 
 	if (len < 5) {
-		DPRINT_EVENTS("spaceorb: short packet\n");
+		GIIDPRINT_EVENTS("spaceorb: short packet\n");
 		return 0;
 	}
 	
@@ -241,7 +241,7 @@ static int orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
 
 	orb->buttons = buts;
 
-	DPRINT_EVENTS("spaceorb button packet OK.\n");
+	GIIDPRINT_EVENTS("spaceorb button packet OK.\n");
 
 	return 5;
 }
@@ -259,10 +259,10 @@ static int orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
 	int i;
 
 
-	DPRINT_EVENTS("spaceorb motion packet (len=%d).\n", len);
+	GIIDPRINT_EVENTS("spaceorb motion packet (len=%d).\n", len);
 
 	if (len < 12) {
-		DPRINT_EVENTS("spaceorb: short packet\n");
+		GIIDPRINT_EVENTS("spaceorb: short packet\n");
 		return 0;
 	}
 	
@@ -301,7 +301,7 @@ static int orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
 
 	orb_send_axes(inp, axes, orb->axes, DEFAULT_WOBBLE * 64);
 
-	DPRINT_EVENTS("spaceorb motion packet OK.\n");
+	GIIDPRINT_EVENTS("spaceorb motion packet OK.\n");
 
 	return 12;
 }
@@ -324,7 +324,7 @@ static int M_spaceorb(gii_input *inp, unsigned char *buf, int len)
 			break;
 	}
 
-	DPRINT_EVENTS("Invalid spaceorb packet (0x%02x).\n", buf[0]);
+	GIIDPRINT_EVENTS("Invalid spaceorb packet (0x%02x).\n", buf[0]);
 
 	return 1;
 }
@@ -353,7 +353,7 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 	tcflush(orb->fd, TCIOFLUSH);
 
 	if (tcgetattr(orb->fd, &orb->old_termios) < 0) {
-		DPRINT("tcgetattr failed.\n");
+		GIIDPRINT("tcgetattr failed.\n");
 /*		close(orb->fd);		*/
 /*		return GGI_ENODEVICE;		*/
 	}
@@ -372,7 +372,7 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 	new.c_cc[VTIME] = 0;
 
 	if (tcsetattr(orb->fd, TCSANOW, &new) < 0) {
-		DPRINT("tcsetattr failed.\n");
+		GIIDPRINT("tcsetattr failed.\n");
 /*		close(orb->fd);		*/
 /*		return GGI_ENODEVICE;		*/
 	}
@@ -513,7 +513,7 @@ static void GII_spaceorb_exit(gii_input *inp)
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
 
 	if (tcsetattr(orb->fd, TCSANOW, &orb->old_termios) < 0) {
-		DPRINT("tcsetattr failed.\n");
+		GIIDPRINT("tcsetattr failed.\n");
 	}
 
 	close(orb->fd);
@@ -522,7 +522,7 @@ static void GII_spaceorb_exit(gii_input *inp)
 	free(orb);
 	inp->priv = NULL;
 
-	DPRINT("SpaceOrb: exit OK.\n");
+	GIIDPRINT("SpaceOrb: exit OK.\n");
 }
 
 
@@ -589,7 +589,7 @@ static gii_event_mask GII_spaceorb_poll(gii_input *inp)
 	gii_event_mask result = 0;
 
 
-	DPRINT_MISC("spaceorb: poll(%p)\n", inp);
+	GIIDPRINT_MISC("spaceorb: poll(%p)\n", inp);
 	
 	for (;;) {
 
@@ -759,7 +759,7 @@ static int GII_spaceorb_sendevent(gii_input *inp, gii_event *ev)
 
 static int GII_spaceorb_close(gii_input *inp)
 {
-	DPRINT_MISC("SpaceOrb cleanup\n");
+	GIIDPRINT_MISC("SpaceOrb cleanup\n");
 
 	if (SPACEORB_HOOK(inp)) {
 		GII_spaceorb_exit(inp);
@@ -773,7 +773,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	int ret;
 	char *spec = "";
 	
-	DPRINT_MISC("SpaceOrb starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	GIIDPRINT_MISC("SpaceOrb starting.(args=\"%s\",argptr=%p)\n",args,argptr);
 
 	/* Initialize */
 
@@ -804,7 +804,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	/* Send initial cmdDevInfo event */
 	GII_spaceorb_senddevinfo(inp);
 	
-	DPRINT_MISC("SpaceOrb fully up\n");
+	GIIDPRINT_MISC("SpaceOrb fully up\n");
 
 	return 0;
 }

@@ -83,12 +83,12 @@ static int _GIIstdgetselectfd(struct gii_input *inp, fd_set *readfds)
  */
 static gii_ev_queue *_giiEvQueueSetup(gii_input *inp, int type)
 {
-	DPRINT_EVENTS("_giiEvQueueSetup(%p,%d) called\n", inp, type);
+	GIIDPRINT_EVENTS("_giiEvQueueSetup(%p,%d) called\n", inp, type);
 	if (inp->queue->queues[type] == NULL) {
 		gii_ev_queue *qp = malloc(sizeof(gii_ev_queue));
 		memset(qp, 0, sizeof(gii_ev_queue));
 		inp->queue->queues[type] = qp;
-		DPRINT_EVENTS("_giiEvQueueSetup alloced %p\n", qp);
+		GIIDPRINT_EVENTS("_giiEvQueueSetup alloced %p\n", qp);
 	}
 	
 	return inp->queue->queues[type];
@@ -100,10 +100,10 @@ static void _giiEvQueueDestroy(gii_input *inp)
 {
 	int queue;
 
-	DPRINT_EVENTS("_giiEvQueueDestroy(%p) called\n", inp);
+	GIIDPRINT_EVENTS("_giiEvQueueDestroy(%p) called\n", inp);
 
 	for (queue=0; queue < evLast; queue++) {
-		DPRINT_EVENTS("_giiEvQueueDestroy(%p) going %d %p,%p,%p\n", inp, queue,
+		GIIDPRINT_EVENTS("_giiEvQueueDestroy(%p) going %d %p,%p,%p\n", inp, queue,
 				inp->queue->queues,inp->queue,
 				inp->queue->queues[queue]);
 		if (inp->queue->queues[queue])
@@ -111,14 +111,14 @@ static void _giiEvQueueDestroy(gii_input *inp)
 	}
 	free(inp->queue);
 	inp->queue=NULL;	/* Assure segfault ... */
-	DPRINT_EVENTS("_giiEvQueueDestroy(%p) done\n", inp);
+	GIIDPRINT_EVENTS("_giiEvQueueDestroy(%p) done\n", inp);
 }
 
 /* Allocate the queue for that input. Individual queues are created on demand.
  */
 static int _giiEvQueueAllocate(gii_input *inp)
 {
-	DPRINT_EVENTS("_giiEvQueueAllocate(%p) called\n", inp);
+	GIIDPRINT_EVENTS("_giiEvQueueAllocate(%p) called\n", inp);
 
 	if (NULL==(inp->queue = (gii_ev_queue_set *) malloc(sizeof(gii_ev_queue_set))))
 		return 1;
@@ -134,7 +134,7 @@ static int _giiEvQueueAllocate(gii_input *inp)
  */
 static gii_event_mask _giiEvQueueSeen(gii_input *inp, gii_event_mask mask)
 {
-	DPRINT_EVENTS("_giiEvQueueSeen(%p, 0x%x) called\n", inp, mask);
+	GIIDPRINT_EVENTS("_giiEvQueueSeen(%p, 0x%x) called\n", inp, mask);
 	return (inp->queue->seen & mask);
 }
 #endif
@@ -150,7 +150,7 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 	struct timeval t_min;
 	int queue;
 
-	DPRINT_EVENTS("_giiEvQueueRelease(%p, %p, 0x%x) called\n",
+	GIIDPRINT_EVENTS("_giiEvQueueRelease(%p, %p, 0x%x) called\n",
 		      inp, ev, mask);
 
 	evm = mask & inp->queue->seen;
@@ -180,7 +180,7 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 			    (t_tmp.tv_sec == t_min.tv_sec &&
                              t_tmp.tv_usec < t_min.tv_usec)) {
 
-				DPRINT_EVENTS("_giiEvQueueRelease: Plausible found.\n");
+				GIIDPRINT_EVENTS("_giiEvQueueRelease: Plausible found.\n");
 				qp = qp_tmp;
 				t_min = t_tmp;
 			}
@@ -206,7 +206,7 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 		inp->queue->seen &= ~(1 << ev->any.type);
 	}
 	
-	DPRINT_EVENTS("_giiEvQueueRelease: Retrieved event type %d (0x%08x), size %d.\n", 
+	GIIDPRINT_EVENTS("_giiEvQueueRelease: Retrieved event type %d (0x%08x), size %d.\n", 
 	       ev->any.type, 1 << ev->any.type, ev->size);
 
 	return ev->size;
@@ -218,7 +218,7 @@ static void	_giiSetQueue(struct gii_input *inp,gii_ev_queue_set *set)
 {
 	struct gii_input *curr;
 
-	DPRINT_EVENTS("_giiSetQueue called for %p.\n",inp);
+	GIIDPRINT_EVENTS("_giiSetQueue called for %p.\n",inp);
 
 	if (!(curr=inp)) return;
 	do {
@@ -252,11 +252,11 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	gii_event_mask evm = 1 << ev->any.type;
 	int freespace;
 
-	DPRINT_EVENTS("_giiEvQueueAdd(%p, %p) called\n", inp, ev);
+	GIIDPRINT_EVENTS("_giiEvQueueAdd(%p, %p) called\n", inp, ev);
 
 	/* Check if type is in range */
 	if (ev->any.type >= evLast) {
-		DPRINT_EVENTS("_giiEvQueueAdd: bad type!\n");
+		GIIDPRINT_EVENTS("_giiEvQueueAdd: bad type!\n");
 		return 0;
 	}
 	
@@ -284,12 +284,12 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	}
 
 	if (! freespace) {
-		DPRINT_EVENTS("_giiEvQueueAdd: Queue overflow\n");
+		GIIDPRINT_EVENTS("_giiEvQueueAdd: Queue overflow\n");
 		/* FIXME ! Queue a CMD_EVENTLOST event here ! */
 		return GGI_EEVOVERFLOW;
 	}
 
-	DPRINT_EVENTS("_giiEvQueueAdd: Adding event type %d (0x%08x), size %d at pos %d.\n", 
+	GIIDPRINT_EVENTS("_giiEvQueueAdd: Adding event type %d (0x%08x), size %d at pos %d.\n", 
 		     ev->any.type, evm, ev->size, qp->count);
 
 	/* Add the event, and mark that we've seen it.. */
@@ -373,7 +373,7 @@ struct gii_input *    giiOpen(const char *input,...)
 
 	if (NULL==(ret=_giiInputAlloc())) return NULL;
 
-	DPRINT_CORE("Loading driver %s\n",input);
+	GIIDPRINT_CORE("Loading driver %s\n",input);
 
 	/* Leave space for up to 256 subsystems ... */
 	/* I don't think we will wrap around - will we ? */
@@ -397,11 +397,11 @@ struct gii_input *    giiOpen(const char *input,...)
 			*cp++ = 0;
 		}
 
-		DPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
+		GIIDPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
 		    ret, target, cp);
 	
 		ret->dlhand=_giiLoadDL(target, NULL);
-		DPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
+		GIIDPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
 		if (ret->dlhand==NULL)
 		{
 			free(ret->queue);
@@ -410,7 +410,7 @@ struct gii_input *    giiOpen(const char *input,...)
 		}
 	
 		err=ret->dlhand->init((void *)ret,cp,argptr);
-		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
+		GIIDPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
 			    err, ret, cp, argptr, target);
 		if (err) {
 			free(ret->queue);
@@ -422,7 +422,7 @@ struct gii_input *    giiOpen(const char *input,...)
 		ret->dlhand->input = ret;
 #if 0
 		if ( (ret->flags&GII_FLAGS_HASPOLLED)==0 && ret->maxfd==0 ) {
-			DPRINT_LIBS("Inputlib %s is BROKEN. Neither polled nor select()able.\n",target);
+			GIIDPRINT_LIBS("Inputlib %s is BROKEN. Neither polled nor select()able.\n",target);
 			/* No, it is not /Marcus */
 		}
 #endif
@@ -436,7 +436,7 @@ int	giiClose(struct gii_input *inp)
 	struct gii_input *curr;
 	int rc=-1;
 
-	DPRINT_LIBS("giiClose called for %p.\n",inp);
+	GIIDPRINT_LIBS("giiClose called for %p.\n",inp);
 
 	if (!(curr=inp)) return -1;
 
@@ -469,7 +469,7 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 {
 	struct timeval tv={ 0,0 };
 	 
-	DPRINT_EVENTS("giiJoinInputs called for %p and %p.\n",inp,inp2);
+	GIIDPRINT_EVENTS("giiJoinInputs called for %p and %p.\n",inp,inp2);
 
 	if (!inp)  return inp2;
 	if (!inp2) return inp;
@@ -504,7 +504,7 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 	fd_set	hlpfd;
 	int i,max;
 	
-	DPRINT_EVENTS("giiGetSelectFdset called for %p.\n",inp);
+	GIIDPRINT_EVENTS("giiGetSelectFdset called for %p.\n",inp);
 	FD_ZERO(readfds);
 	max = 0;
 	if (haspolled) *haspolled = 0;
@@ -521,7 +521,7 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 
 			for (i = 0; i < xx; i++)
 				if (FD_ISSET(i,&hlpfd)) {
-					DPRINT_EVENTS("Found fd: %d in: %p\n",
+					GIIDPRINT_EVENTS("Found fd: %d in: %p\n",
 						      i, curr);
 					FD_SET(i,readfds);
 				}
@@ -541,7 +541,7 @@ static gii_event_mask giiPollall(struct gii_input *inp,gii_event_mask mask)
 	struct gii_input *curr;
 	gii_event_mask max = 0;
 	
-	DPRINT_EVENTS("giiPollAll called for %p mask %08x.\n",inp,mask);
+	GIIDPRINT_EVENTS("giiPollAll called for %p mask %08x.\n",inp,mask);
 
 	if (!(curr=inp)) return 0;
 	do {
@@ -722,7 +722,7 @@ int giiSetEventMask(struct gii_input *inp, gii_event_mask evm)
 
 	} while(curr!=inp);	/* looped through once. */
 
-	DPRINT_EVENTS("GIIseteventmask(%p, 0x%x) called\n", inp, evm);
+	GIIDPRINT_EVENTS("GIIseteventmask(%p, 0x%x) called\n", inp, evm);
 
 	/* Flush any events whose bit is 0 in the new mask.
 	 * Is that really desireable ? Andy

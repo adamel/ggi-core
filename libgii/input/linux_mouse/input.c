@@ -157,18 +157,18 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	}
 
 	if (mhook->fd < 0) {
-		DPRINT_MISC("linux_mouse: Failed to open '%s'.\n", filename);
+		GIIDPRINT_MISC("linux_mouse: Failed to open '%s'.\n", filename);
 		return GGI_ENODEVICE;
 	}
 
-	DPRINT_MISC("linux-mouse: Opened mouse file '%s' %s.\n",
+	GIIDPRINT_MISC("linux-mouse: Opened mouse file '%s' %s.\n",
 		    filename, mhook->readonly ? "ReadOnly" : "ReadWrite");
 
 	if (mhook->type->default_baud >= 0) {
 		/* set up the termios state and baud rate */
 		tcflush(mhook->fd, TCIOFLUSH);
 		if (tcgetattr(mhook->fd, &mhook->old_termios) < 0) {
-			DPRINT_MISC("tcgetattr failed.\n");
+			GIIDPRINT_MISC("tcgetattr failed.\n");
 /*			close(mhook->fd);	*/
 /*			return -1;		*/
 		}
@@ -187,7 +187,7 @@ static int do_mouse_open(gii_input *inp, char *filename,
 		new.c_cc[VTIME] = 0;
 
 		if (tcsetattr(mhook->fd, TCSANOW, &new) < 0) {
-			DPRINT_MISC("tcsetattr failed.\n");
+			GIIDPRINT_MISC("tcsetattr failed.\n");
 /*			close(mhook->fd);	*/
 /*			return -1;		*/
 		}
@@ -413,16 +413,16 @@ static int GII_mouse_close(gii_input *inp)
 {
 	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
 
-	DPRINT_MISC("linux_mouse cleanup\n");
+	GIIDPRINT_MISC("linux_mouse cleanup\n");
 	
 	if (tcsetattr(mhook->fd, TCSANOW, &mhook->old_termios) < 0) {
-		DPRINT_MISC("tcsetattr failed.\n");
+		GIIDPRINT_MISC("tcsetattr failed.\n");
 	}
 
 	close(mhook->fd);
 	free(mhook);
 
-	DPRINT_MISC("linux_mouse: exit OK.\n");
+	GIIDPRINT_MISC("linux_mouse: exit OK.\n");
 
 	return 0;
 }
@@ -439,7 +439,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_input *mouseinp;
 	char *spec = "";
 	
-	DPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",
+	GIIDPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
 	/* Initialize */
@@ -450,7 +450,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	/* parse the mouse specifier */
 	parse_mouse_specifier(spec, protname, devname, options);
 	parse_options(options, &baud, &dtr, &rts);
-	DPRINT_MISC("linux_mouse: prot=`%s' dev=`%s' opts=`%s'\n",
+	GIIDPRINT_MISC("linux_mouse: prot=`%s' dev=`%s' opts=`%s'\n",
 		    protname, devname, options);
 
 	if (*protname == '\0' || (mindex = find_mouse(protname)) < 0) {
@@ -489,7 +489,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp = giiJoinInputs(inp, mouseinp);
 
-	DPRINT_MISC("linux_mouse fully up\n");
+	GIIDPRINT_MISC("linux_mouse fully up\n");
 
 	return 0;
 }

@@ -54,7 +54,7 @@ static gii_event_mask GII_save_poll(struct gii_input *inp)
 
 	save_state   *state=inp->priv;
 
-	DPRINT_MISC("filter-save: poll(%p);\n",inp);
+	GIIDPRINT_MISC("filter-save: poll(%p);\n",inp);
 	
 	rc2=0;
 	/* As long as the input we were derived from has something ... */
@@ -98,7 +98,7 @@ static int GII_save_close(gii_input *inp)
 	giiClose(state->inp);	/* Get rid of old inputlib */
 
 	free(state);
-	DPRINT_MISC("filter-save: close %p\n",inp);
+	GIIDPRINT_MISC("filter-save: close %p\n",inp);
 	return 0;
 }
 
@@ -119,17 +119,17 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_event diev;
 	save_state   *state;
 
-	DPRINT_MISC("filter-save starting.(args=\"%s\",input=%p)\n",args,argptr);
+	GIIDPRINT_MISC("filter-save starting.(args=\"%s\",input=%p)\n",args,argptr);
 
 	if (NULL==argptr)
 	{
-		DPRINT_MISC("filter-save: filter libs require an argptr.\n");
+		GIIDPRINT_MISC("filter-save: filter libs require an argptr.\n");
 		return -1;
 	}
 
         if (NULL==(state=inp->priv=malloc(sizeof(save_state))))
 	{
-		DPRINT_MISC("filter-save: no memory.\n");
+		GIIDPRINT_MISC("filter-save: no memory.\n");
 		return -1;
 	}
 
@@ -181,7 +181,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	memcpy(diev.cmd.data,&stdin_devinfo,sizeof(gii_cmddata_getdevinfo));
 	_giiEvQueueAdd(inp,&diev);
 
-	DPRINT_MISC("filter-save: fully up\n");
+	GIIDPRINT_MISC("filter-save: fully up\n");
 
 	return 0;
 }
