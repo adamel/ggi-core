@@ -668,7 +668,7 @@ static uint16 translate_modifier(unsigned int state)
 		mask |= 1 << GGI_KM_CTRL;
 		
 	if(state & Mod1Mask)	/* No name, but it appears to be Alt */
-		mask |= 1 << GGI_KM_ALT;
+		mask |= 1 << GGI_KM_ALTL;
 
 	return mask;
 }
