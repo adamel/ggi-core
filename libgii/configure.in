@@ -759,7 +759,7 @@ dnl Finally add some flags
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
-if test "x$use_debug" != "xno"; then
+if test "x$use_debug" = "xyes"; then
   CFLAGS="$CFLAGS -DDEBUG"
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
@@ -772,17 +772,15 @@ if test "x$use_debug" != "xno"; then
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
 
-    if test "x$use_debug" = "xrelease"; then
-      # Advanced warning flags
-      CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-      CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
+    # Advanced warning flags
+    CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
+    CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
 
-      # Buggy warning flag
-      # CFLAGS="$CFLAGS -Wconversion"
+    # Buggy warning flag
+    # CFLAGS="$CFLAGS -Wconversion"
 
-      # Super advanced (only used for building releases)
-      # CFLAGS="$CFLAGS -Werror"
-    fi
+    # Super advanced (only used for building releases)
+    # CFLAGS="$CFLAGS -Werror"
   fi
   elif test "$blah_prog_cc_is_icc" = "yes"; then 
     CFLAGS="$CFLAGS -Wall"
