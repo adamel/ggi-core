@@ -21,6 +21,8 @@ SOURCES=visual.c mode.c
 
 SUBLIB=$(DIR)-misc
 
+INCS = -I../.. -I$(LIBGGI_TOPLEVEL)/display/svgalib
+
 include $(LIBGGI_TOPLEVEL)/Makerules
 
 SHLIBLDLIBS=-lvga
