@@ -167,7 +167,7 @@ void InitGraphics(void)
 	xoff = mode.visible.x/2;
 	yoff = mode.visible.y/2;
 
-	scale = (mode.visible.x / 200);
+	scale = ((double) mode.visible.x / 200.0);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 
