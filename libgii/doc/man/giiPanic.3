@@ -8,6 +8,7 @@
 
 `int giiPanic(const char * format, ...);
 .fi
+
 .SH DESCRIPTION
 \fBggiPanic\fR shuts down the application, closing all inputs, with
 \fBprintf(3)\fR-style reporting to stderr, taking a format string and
@@ -26,3 +27,4 @@ if (my_important_struct->magic != MAGIC) {
   giiPanic("Fatal error: magic corrupted\en");
 }
 .fi
+

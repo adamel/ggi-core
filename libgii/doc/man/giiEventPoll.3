@@ -17,6 +17,7 @@ int giiEventsQueued(gii_input_t inp, gii_event_mask mask);
 
 int giiEventRead(gii_input_t inp, gii_event *ev, gii_event_mask mask);
 .fi
+
 .SH DESCRIPTION
 \fBgiiEventPoll\fR waits for specific events to become available on an
 input. This call somewhat resembles the Unix \fBselect(2)\fR call,
@@ -76,6 +77,7 @@ for(;;) {
     /* Do other stuff */
 }
 .fi
+
 .RS
 \fBNote:\fR
 This code uses the LibGGI functions and types instead of the

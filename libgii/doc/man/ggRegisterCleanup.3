@@ -14,6 +14,7 @@ int ggUnregisterCleanup(ggcleanup_func *func, void *arg);
 
 void ggCleanupForceExit(void);
 .fi
+
 .SH DESCRIPTION
 \fBggRegisterCleanup\fR registers a callback function ("handler") to be 
 executed when any abnormal or unexpected program termination is 
@@ -130,6 +131,7 @@ lasthandler = signal(signum, SIG_DFL));
 if (lasthandler == SIG_DFL) signal(signum, current_handler);
 else signal(signum, lasthandler);
 .fi
+
 This code looks circumlocuitous but each part is important for 
 maintaining overloadability in a portable fashion.  The signal handler 
 should not reinstall itself unless it detects original UNIX signals 
@@ -154,6 +156,7 @@ if (had_oldhandler) {
 if (lasthandler == SIG_DFL) signal(signum, current_handler);
 else signal(signum, lasthandler);
 .fi
+
 This is not perfect because it may allow lasthandler to be reentered
 when used on a system with the original UNIX behavior, in the short
 period between when lasthandler is reinstalled and the oldhandler 

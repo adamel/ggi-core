@@ -19,6 +19,7 @@ typedef struct {
     sint32    SI_add,SI_mul,SI_div,SI_shift;
 } gii_cmddata_getvalinfo;
 .fi
+
 .SH DESCRIPTION
 This structure is used to describe the values reported by a specific
 valuator.
@@ -64,6 +65,7 @@ the following formula:
 .nf
 (float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);
 .fi
+
 
 .PP
 .SH PHYSICAL UNITS

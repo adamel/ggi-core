@@ -15,6 +15,7 @@ int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
 
 int gii_input_t giiClose(gii_input_t inp);
 .fi
+
 .SH DESCRIPTION
 \fBgiiOpen\fR opens an input. This function is given the name of an input
 driver to load. Passing \fBNULL\fR here results in an auto-select
@@ -135,5 +136,6 @@ giiClose(inp);
 /* Now close down LibGII. */
 giiExit();
 .fi
+
 .SH SEE ALSO
 \fBgiiInit(3)\fR

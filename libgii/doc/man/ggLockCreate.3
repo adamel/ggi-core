@@ -16,6 +16,7 @@ void ggUnlock(void *lock);
 
 int ggTryLock(void *lock);
 .fi
+
 .SH DESCRIPTION
 These functions allow sensitive resource protection to prevent 
 simultaneous or interleaved access to resources.  For developers
@@ -132,6 +133,7 @@ void increment_foo(void) {
     ggUnlock(l);
 }
 .fi
+
 In the above example, it is assumed that gglock is initialized using
 \fBggLockCreate\fR before any calls to increment_foo are made.  Also note that
 in the above example, when writing for maximum portability, increment_foo 
@@ -216,6 +218,7 @@ static int task_handler(struct gg_task *task) {
       ggUnlock(l);
 }
 .fi
+
 In the above example, the lock t prevents reentry into the dofoo
 subroutine the same as the last example.  The lock l prevents 
 do_something_else() from being called while do_something() is running.  
