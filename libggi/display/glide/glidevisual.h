@@ -35,6 +35,8 @@ struct glide_hooks
 	GrVertex   fgvertex;
 	GrVertex   bgvertex;
 	GrLfbSrcFmt_t src_format;
+	GrBuffer_t readbuf;
+	GrBuffer_t writebuf;
 	FxI32 bytes_per_pixel;
 	int kbd_fd;
 	void *kbd_priv;

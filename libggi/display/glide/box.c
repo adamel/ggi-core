@@ -1,4 +1,6 @@
-/* 
+/* $Id$
+***************************************************************************
+
    LibGGI GLIDE target - Box functions
 
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
@@ -16,6 +18,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include <stdlib.h>
@@ -26,9 +30,6 @@ int
 GGIfillscreen(ggi_visual *vis)
 {
 	grBufferClear(LIBGGI_GC(vis)->fg_color, 0, GR_WDEPTHVALUE_FARTHEST);
-	grBufferSwap(0);
-	grBufferClear(LIBGGI_GC(vis)->fg_color, 0, GR_WDEPTHVALUE_FARTHEST);
-	grBufferSwap(0);
 	
 	return 0;
 }
@@ -49,14 +50,6 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	var.x = x+w;
 	var.y = y;
 	guDrawTriangleWithClip(&GLIDE_PRIV(vis)->fgvertex, &br, &var);
-	grBufferSwap(0);
-	var.x = x;
-	var.y = y+h;
-	guDrawTriangleWithClip(&GLIDE_PRIV(vis)->fgvertex, &br, &var);
-	var.x = x+w;
-	var.y = y;
-	guDrawTriangleWithClip(&GLIDE_PRIV(vis)->fgvertex, &br, &var);
-	grBufferSwap(0);
 
 	return 0;
 
@@ -88,22 +81,17 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	}
 	if (w<1) return 0;
 
-	grLfbWriteRegion(GR_BUFFER_BACKBUFFER, x-1, y-1,
+	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x-1, y-1,
 			 GLIDE_PRIV(vis)->src_format,
 			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
-	grBufferSwap(0);
-	grLfbWriteRegion(GR_BUFFER_BACKBUFFER, x-1, y-1,
-			 GLIDE_PRIV(vis)->src_format,
-			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
-	grBufferSwap(0);
 
 	return 0;
 }
 
 int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
-	grLfbReadRegion(GR_BUFFER_BACKBUFFER, x-1, y-1,
-			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
+	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
+			w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
 	return 0;
 }
 
@@ -139,19 +127,13 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 	
 	chunkbuf = _ggi_malloc(w*h*GLIDE_PRIV(vis)->bytes_per_pixel);
 	
-	grLfbReadRegion(GR_BUFFER_BACKBUFFER, x-1, y-1,
+	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
 			w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w,
 			chunkbuf);
-	grLfbWriteRegion(GR_BUFFER_BACKBUFFER, nx-1, ny-1,
+	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, nx-1, ny-1,
 			 GLIDE_PRIV(vis)->src_format,
 			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w,
 			 chunkbuf);
-	grBufferSwap(0);
-	grLfbWriteRegion(GR_BUFFER_BACKBUFFER, nx-1, ny-1,
-			 GLIDE_PRIV(vis)->src_format,
-			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w,
-			 chunkbuf);
-	grBufferSwap(0);
 
 	free(chunkbuf);
 	

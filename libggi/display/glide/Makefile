@@ -2,7 +2,7 @@
 
 include $(CONFLEVEL)/rules/defs
 
-SOURCES= visual.c mode.c events.c pixel.c box.c line.c
+SOURCES= visual.c mode.c events.c pixel.c box.c line.c fb.c
 
 SHLIBLDLIBS=-lglide2x
 

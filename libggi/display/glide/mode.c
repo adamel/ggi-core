@@ -1,4 +1,6 @@
-/* 
+/* $Id$
+***************************************************************************
+
    LibGGI GLIDE target - Mode management.
 
    Copyright (C) 1997-1998 Jon Taylor	[taylorj@ecs.csus.edu]
@@ -17,6 +19,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include <stdio.h>
@@ -89,6 +93,8 @@ int GGIflush(ggi_visual *vis)
 			 glidehook->width, glidehook->height, 
 			 glidehook->stride_in_bytes, glidehook->data);
 #endif
+	grSstIdle();
+	
 	return 0;
 }
 
@@ -237,7 +243,13 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	
 	grSstWinOpen(0, resolution, GR_REFRESH_70Hz,
 		     GR_COLORFORMAT_ABGR, GR_ORIGIN_UPPER_LEFT, 2, 0);
-
+	vis->d_frame_num = 0;
+	vis->r_frame_num = 0;
+	vis->w_frame_num = 0;
+	glidehook->readbuf = GR_BUFFER_FRONTBUFFER;
+	glidehook->writebuf = GR_BUFFER_FRONTBUFFER;
+	grRenderBuffer(GR_BUFFER_FRONTBUFFER);
+	
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
@@ -263,6 +275,12 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	}
 	
 	/* Drawing functions */
+		/* framebuffer */
+	vis->opdraw->setreadframe=GGIsetreadframe;
+	vis->opdraw->setwriteframe=GGIsetwriteframe;
+	vis->opdraw->setdisplayframe=GGIsetdisplayframe;
+		/* misc */
+	vis->opdraw->fillscreen=GGIfillscreen;
 		/* pixels */
 	vis->opdraw->drawpixel_nc = GGIdrawpixel;
 	vis->opdraw->drawpixel    = GGIdrawpixel;
@@ -284,9 +302,6 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 /*	vis->opdraw->copybox=GGIcopybox;*/
 	vis->opdraw->putbox=GGIputbox;
 	vis->opdraw->getbox=GGIgetbox;
-	vis->opdraw->fillscreen=GGIfillscreen;
-	vis->opdraw->putpixel_nc = GGIputpixel;
-	vis->opdraw->putpixel    = GGIputpixel;
 
 	/* GC management */
 	vis->opgc->gcchanged = GGIgcchanged;
@@ -310,12 +325,17 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 	int err = 0;
 
 	LIBGGI_APPASSERT(vis != NULL, "glide: Visual NULL in GGIcheckmode");
-
-	if (tm->frames != 1) {
+	
+	if (tm->frames == GGI_AUTO) {
 		tm->frames = 1;
-		if (tm->frames != GGI_AUTO) {
-			err = -1;
-		}
+	}
+	if (tm->frames < 1) {
+		err = -1;
+		tm->frames = 1;
+	}
+	if (tm->frames > 2) {
+		err = -1;
+		tm->frames = 2;
 	}
 
 	if (tm->visible.x == GGI_AUTO) tm->visible.x = 512;
