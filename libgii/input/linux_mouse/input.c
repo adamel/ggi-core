@@ -3,7 +3,8 @@
 
    Mouse: input
 
-   Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -149,11 +150,11 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	struct termios new;
 	
 	mhook->readonly = 0;
-	mhook->fd = open(filename, O_RDWR | O_NOCTTY);
+	mhook->fd = open(filename, O_RDWR | O_NOCTTY | O_NONBLOCK);
 
 	if (mhook->fd < 0) {
 		mhook->readonly = 1;
-		mhook->fd = open(filename, O_RDONLY | O_NOCTTY);
+		mhook->fd = open(filename, O_RDONLY | O_NOCTTY | O_NONBLOCK);
 	}
 
 	if (mhook->fd < 0) {

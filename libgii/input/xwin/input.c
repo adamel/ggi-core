@@ -150,7 +150,8 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 		case KeyPress:
 			giiev.any.size = sizeof(gii_key_event);
 			giiev.any.type = evKeyPress;
-			giiev.key.button = xev.xkey.keycode;
+			giiev.any.origin = inp->origin;
+			giiev.key.button = xev.xkey.keycode - 8;
 
 			if (havecached &&
 			    releasecache.key.button == giiev.key.button) {
@@ -193,7 +194,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			releasecache.any.type = evKeyRelease;
 			releasecache.any.size = sizeof(gii_key_event);
 			_gii_xev_trans(&xev.xkey, &releasecache.key);
-			releasecache.key.button = xev.xkey.keycode;
+			releasecache.key.button = xev.xkey.keycode - 8;
 
 			havecached = 1;
 			releasetime = xev.xkey.time;
@@ -213,6 +214,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
+			giiev.any.origin = inp->origin + 1;
 			rc |= emPtrButtonPress;
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
@@ -220,6 +222,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 
 		case ButtonRelease:
 			giiev.any.type = evPtrButtonRelease;
+			giiev.any.origin = inp->origin + 1;
 			rc |= emPtrButtonRelease;
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: ButtonRelease %x\n",
 				      xev.xbutton.state); 
@@ -263,8 +266,9 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 				giiev.pmove.y = xev.xmotion.y;
 			}
 			giiev.any.size = sizeof(gii_pmove_event);
+			giiev.any.origin = inp->origin + 1;
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: MouseMove %d,%d\n",
-				      giiev.pmove.x, giiev.pmove.y);
+					 giiev.pmove.x, giiev.pmove.y);
 			break;
 
 		case EnterNotify:
@@ -284,6 +288,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			}
 			giiev.any.size = sizeof(gii_expose_event);
 			giiev.any.type = evExpose;
+			giiev.any.origin = inp->origin;
 			giiev.expose.x = xev.xexpose.x;
 			giiev.expose.y = xev.xexpose.y;
 			giiev.expose.w = xev.xexpose.width;
@@ -304,7 +309,6 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 				_gii_xev_buttontrans(xev.xbutton.button);
 			break;
 		}
-		giiev.any.origin = inp->origin;
 		if (giiev.any.type) _giiEvQueueAdd(inp, &giiev);
 		dont_queue_this_event:
 		/* "ANSI C forbids label at end of compound statement"
@@ -318,29 +322,6 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 	ggUnlock(priv->lock);
 
 	return rc;
-}
-
-
-static int GII_xwin_sendevent(gii_input *inp, gii_event *ev)
-{
-	xwin_priv  *priv = XWIN_PRIV(inp);	
-	
-	if (ev->any.type != evCommand) {
-		return GGI_EEVUNKNOWN;
-	}
-
-	if (ev->cmd.code == GII_CMDCODE_XWINSETPARAM) {
-		gii_xwin_cmddata_setparam *data
-			= (gii_xwin_cmddata_setparam *)	ev->cmd.data;
-		priv->win = data->win;
-		priv->alwaysrel = data->ptralwaysrel;
-		
-		update_winparam(priv);
-
-		return 0;
-	}
-
-	return GGI_EEVUNKNOWN;
 }
 
 
@@ -358,10 +339,102 @@ static int GII_xwin_close(gii_input *inp)
 }
 
 
+static gii_cmddata_getdevinfo mouse_devinfo =
+{
+	"Xwin Mouse",	/* long device name */
+	"xwms",		/* shorthand */
+	emPointer,	/* can_generate */
+	0,		/* num_buttons	(filled in runtime) */
+	0		/* num_axes 	(only for valuators) */
+};
+
+static gii_cmddata_getdevinfo key_devinfo =
+{
+	"Xwin Keyboard",/* long device name */
+	"xwkb",		/* shorthand */
+	emKey,		/* can_generate */
+	0,		/* num_buttons	(filled in runtime) */
+	0		/* num_axes 	(only for valuators) */
+};
+
+/* dev 0 is keyboard, dev 1 is mouse */
+static void send_devinfo(gii_input *inp, int dev)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+
+	_giiEventBlank(&ev, size);
+	
+	ev.any.size   = size;
+	ev.any.type   = evCommand;
+	ev.any.origin = inp->origin + dev;
+	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	switch (dev) {
+	case 1:
+		*dinfo = mouse_devinfo;
+		break;
+	case 0:
+		*dinfo = key_devinfo;
+		break;
+	default:
+		return;
+	}
+
+	_giiEvQueueAdd(inp, &ev);
+}
+
+
+static int
+GIIsendevent(gii_input *inp, gii_event *ev)
+{
+	if ((ev->any.target & 0x100) != inp->origin &&
+	    ev->any.target != GII_EV_TARGET_ALL) {
+		/* not for us */
+		return GGI_EEVNOTARGET;
+	}
+
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+		if (ev->any.target == GII_EV_TARGET_ALL) {
+			send_devinfo(inp, 0);
+			send_devinfo(inp, 1);
+			return 0;
+		} else {
+			int dev = (ev->any.target & 0xff);
+			
+			if (dev <= 1) {
+				send_devinfo(inp, dev);
+				return 0;
+			}
+			return GGI_EEVNOTARGET;
+		}
+	} else if (ev->cmd.code == GII_CMDCODE_XWINSETPARAM) {
+		xwin_priv  *priv = XWIN_PRIV(inp);
+		gii_xwin_cmddata_setparam *data	= (void *) ev->cmd.data;
+
+		priv->win = data->win;
+		priv->alwaysrel = data->ptralwaysrel;
+		
+		update_winparam(priv);
+
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;
+}
+
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	gii_inputxwin_arg *xwinarg = argptr;
 	xwin_priv  *priv;
+	int minkey, maxkey;
 
 	GIIDPRINT_MISC("GIIdlinit(%p) called for input-xwin\n", inp);
 
@@ -390,9 +463,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	
 	inp->priv = priv;
-	
+
+	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_xwin_eventpoll;
-	inp->GIIsendevent = GII_xwin_sendevent;
 	inp->GIIclose = GII_xwin_close;
 
 	inp->targetcan = emKey | emPointer | emExpose;
@@ -400,6 +473,13 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->maxfd = ConnectionNumber(priv->disp) + 1;
 	FD_SET(ConnectionNumber(priv->disp), &inp->fdset);
+
+	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
+	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
+	key_devinfo.num_buttons = (maxkey - minkey) + 1;
+	
+	send_devinfo(inp, 0);
+	send_devinfo(inp, 1);
 
 	return 0;
 }

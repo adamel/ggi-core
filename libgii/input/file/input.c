@@ -119,6 +119,57 @@ GII_file_close(gii_input *inp)
 }
 
 
+static gii_cmddata_getdevinfo devinfo =
+{
+	"File",				/* long device name */
+	"file",				/* shorthand */
+	emAll,				/* can_generate */
+	~0,				/* 256 pseudo buttons */
+	~0,				/* no valuators */
+};
+
+static void send_devinfo(gii_input *inp)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+
+	_giiEventBlank(&ev, size);
+	
+	ev.any.size   = size;
+	ev.any.type   = evCommand;
+	ev.any.origin = inp->origin;
+	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	*dinfo = devinfo;
+
+	_giiEvQueueAdd(inp, &ev);
+}
+
+
+static int
+GIIsendevent(gii_input *inp, gii_event *ev)
+{
+	if (ev->any.target != inp->origin &&
+	    ev->any.target != GII_EV_TARGET_ALL) {
+		/* not for us */
+		return GGI_EEVNOTARGET;
+	}
+
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+		send_devinfo(inp);
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;	/* Unknown command */
+}
+
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	struct timeval tv;
@@ -174,8 +225,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->curreventmask = inp->targetcan = emAll;
 	inp->flags = GII_FLAGS_HASPOLLED;
 
+	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_file_poll;
 	inp->GIIclose     = GII_file_close;
+
+	send_devinfo(inp);
 
 	GIIDPRINT_LIBS("input-file fully up\n");
 

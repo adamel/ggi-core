@@ -446,7 +446,9 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 
 	if (readlen == 0) {
 		/* End-of-file occured */
-		priv->eof = 1;
+		if (errno != EINTR) {
+			priv->eof = 1;
+		}
 		GIIDPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
 				 priv->fd);
 	} else if (readlen < 0) {
@@ -460,36 +462,55 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 
 /* ---------------------------------------------------------------------- */
 
-
-static gii_cmddata_getdevinfo lin_kbd_devinfo =
+static gii_cmddata_getdevinfo devinfo =
 {
 	"Linux Keyboard",		/* long device name */
 	"lkbd",				/* shorthand */
-	emKey | emExpose,		/* can_generate */
+	emKey,				/* can_generate */
 	128,				/* num_buttons */
 	0				/* num_axes */
 };
 
-static int GII_lin_kbd_getdevinfo(gii_input *inp, gii_event *ev)
+static void send_devinfo(gii_input *inp)
 {
-	gii_cmddata_getdevinfo *DI;
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
-	_giiEventBlank(ev, sizeof(gii_cmd_nodata_event) +
-		       sizeof(gii_cmddata_getdevinfo));
+	_giiEventBlank(&ev, size);
 	
-	ev->any.size   = sizeof(gii_cmd_nodata_event) +
-		         sizeof(gii_cmddata_getdevinfo);
-	ev->any.type   = evCommand;
-	ev->any.origin = inp->origin;
-	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
+	ev.any.size   = size;
+	ev.any.type   = evCommand;
+	ev.any.origin = inp->origin;
+	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
 
-	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	*dinfo = devinfo;
 
-	*DI = lin_kbd_devinfo;
-	
-	return 0;
+	_giiEvQueueAdd(inp, &ev);
 }
 
+
+static int
+GIIsendevent(gii_input *inp, gii_event *ev)
+{
+	if (ev->any.target != inp->origin &&
+	    ev->any.target != GII_EV_TARGET_ALL) {
+		/* not for us */
+		return GGI_EEVNOTARGET;
+	}
+
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+		send_devinfo(inp);
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;	/* Unknown command */
+}
 
 /* ---------------------------------------------------------------------- */
 
@@ -535,8 +556,6 @@ static int GII_lin_kbd_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *filename = "/dev/tty";
-	gii_event ev;
-
 	
 	GIIDPRINT_MISC("linux_kbd starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
@@ -547,24 +566,24 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	if (GII_keyboard_init(inp, filename) < 0) {
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	/* Make sure the keyboard is reset when the app terminates */
 	ggRegisterCleanup((ggcleanup_func *)GII_lin_kbd_close, inp);
 
+	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_keyboard_poll;
 	inp->GIIclose = GII_lin_kbd_close;
 
-	inp->targetcan = emKey | emCommand;
+	inp->targetcan = emKey;
 	inp->GIIseteventmask(inp, inp->targetcan);
 
 	inp->maxfd = LINKBD_PRIV(inp)->fd + 1;
 	FD_SET(LINKBD_PRIV(inp)->fd, &inp->fdset);
 
 	/* Send initial cmdDevInfo event */
-	GII_lin_kbd_getdevinfo(inp, &ev);
-	_giiEvQueueAdd(inp, &ev);
+	send_devinfo(inp);
 	
 	GIIDPRINT_MISC("linux_kbd fully up\n");
 

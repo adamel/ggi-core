@@ -3,7 +3,7 @@
 
    Mouse inputlib init function
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,6 +32,57 @@
 #include <unistd.h>
 
 #define SKIPWHITE(str)	while (isspace((int)*(str))) (str)++
+
+static gii_cmddata_getdevinfo devinfo =
+{
+	"Raw Mouse",	/* long device name */
+	"rmse",		/* shorthand */
+	emPointer,	/* can_generate */
+	4,		/* num_buttons	(no supported device have more) */
+	0		/* num_axes 	(only for valuators) */
+};
+
+static void send_devinfo(gii_input *inp)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+
+	_giiEventBlank(&ev, size);
+	
+	ev.any.size   = size;
+	ev.any.type   = evCommand;
+	ev.any.origin = inp->origin;
+	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	*dinfo = devinfo;
+
+	_giiEvQueueAdd(inp, &ev);
+}
+
+
+static int
+GIIsendevent(gii_input *inp, gii_event *ev)
+{
+	if (ev->any.target != inp->origin &&
+	    ev->any.target != GII_EV_TARGET_ALL) {
+		/* not for us */
+		return GGI_EEVNOTARGET;
+	}
+
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+		send_devinfo(inp);
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;	/* Unknown command */
+}
+
 
 static inline parser_type *match_mtype(char *mtype) {
 	int i, j;
@@ -80,6 +131,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
+	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_mouse_poll;
 	inp->GIIclose = NULL;
 
@@ -99,6 +151,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	mpriv->sent = 0;
 
 	inp->priv = mpriv;
+
+	send_devinfo(inp);
 
 	GIIDPRINT_LIBS("mouse fully up\n");
 

@@ -59,6 +59,8 @@ typedef struct stdin_hook
 
 #define STDIN_PRIV(inp)  ((stdin_priv *) inp->priv)
 
+#define STDIN_FD	0
+
 
 /* ---------------------------------------------------------------------- */
 
@@ -87,20 +89,17 @@ static gii_event_mask GII_send_key(gii_input *inp, uint32 sym)
 static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 {
 	stdin_priv	*priv = STDIN_PRIV(inp);
-	fd_set		readset;
+	fd_set		readset = inp->fdset;
 	struct timeval	t={0,0};
 	unsigned char	buf[6];
 	
-	FD_ZERO(&readset);
-	FD_SET(0,&readset);
-
 	GIIDPRINT_EVENTS("input-stdin: poll(%p);\n",inp);
 	
-	if (select(1, &readset, NULL, NULL, &t) <= 0) {
+	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
 		return 0;
 	}
 
-	read(0, buf, 1);
+	read(STDIN_FD, buf, 1);
 
 	if (! priv->ansikey || (buf[0] != 27 /* escape */)) {
 		return GII_send_key(inp, (uint32) buf[0]);
@@ -110,16 +109,16 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 	 * which signals an ANSI key.
 	 */
 
-	if (select(1, &readset, NULL, NULL, &t) <= 0) {
+	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
 		ggUSleep(100 * 1000);  /* wait 1/10th of a second */
 	}
 
-	if (select(1, &readset, NULL, NULL, &t) <= 0) {
+	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
 		/* Timed out : must have been plain escape key */
 		return GII_send_key(inp, (uint32) buf[0]);
 	}
 	
-	read(0, buf+1, 1);
+	read(STDIN_FD, buf+1, 1);
 
 	if (buf[1] != '[') {
 		/* Nope, not an ANSI key sequence */
@@ -129,15 +128,15 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 	
 	/* handle the ANSI key sequences */
 
-	read(0, buf+2, 1);
+	read(STDIN_FD, buf+2, 1);
 
 	buf[3] = buf[4] = buf[5] = 0;
 
 	if (isdigit(buf[2]) || (buf[2] == '[')) {
-	    read(0, buf+3, 1);
+	    read(STDIN_FD, buf+3, 1);
 	}
 	if (isdigit(buf[3])) {
-	    read(0, buf+4, 1);
+	    read(STDIN_FD, buf+4, 1);
 	}
 	
 #define CMP_KEY(S,K) if (strcmp(buf+2, (S)) == 0) {GII_send_key(inp, (K));}
@@ -160,13 +159,6 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 	return 0;
 }
 
-static gii_cmddata_getdevinfo stdin_devinfo={
-	"Standard input",		/* long device name */
-	"stin",				/* shorthand */
-	emKeyPress | emKeyRelease,	/* can_generate */
-	256,				/* 256 pseudo buttons */
-	0				/* no valuators */
-};
 
 static int GII_stdin_close(gii_input *inp)
 {
@@ -174,7 +166,7 @@ static int GII_stdin_close(gii_input *inp)
 
 #ifdef USE_TERMIOS
 	if (priv->rawmode) {
-		if (tcsetattr(0, TCSANOW, &priv->old_termios) < 0) {
+		if (tcsetattr(STDIN_FD, TCSANOW, &priv->old_termios) < 0) {
 			perror("input-stdin: tcsetattr failed");
 		}
 		ggUnregisterCleanup((ggcleanup_func *)GII_stdin_close,
@@ -188,6 +180,7 @@ static int GII_stdin_close(gii_input *inp)
 	return 0;
 }
 
+
 #ifdef USE_TERMIOS
 static void GII_stdin_setraw(gii_input *inp)
 {
@@ -196,7 +189,7 @@ static void GII_stdin_setraw(gii_input *inp)
 	struct termios newt;
 
 	/* put the tty into "straight through" mode. */
-	if (tcgetattr(0, &priv->old_termios) < 0) {
+	if (tcgetattr(STDIN_FD, &priv->old_termios) < 0) {
 		perror("input-stdin: tcgetattr failed");
 	}
 
@@ -207,7 +200,7 @@ static void GII_stdin_setraw(gii_input *inp)
 	newt.c_cc[VMIN]  = 0;
 	newt.c_cc[VTIME] = 0;
 
-	if (tcsetattr(0, TCSANOW, &newt) < 0) {
+	if (tcsetattr(STDIN_FD, TCSANOW, &newt) < 0) {
 		priv->rawmode = 0;
 		perror("input-stdin: tcsetattr failed");
 	} else {
@@ -217,10 +210,61 @@ static void GII_stdin_setraw(gii_input *inp)
 }
 #endif
 
+
+static gii_cmddata_getdevinfo devinfo =
+{
+	"Standard input",		/* long device name */
+	"stin",				/* shorthand */
+	emKeyPress | emKeyRelease,	/* can_generate */
+	256,				/* 256 pseudo buttons */
+	0				/* no valuators */
+};
+
+static void send_devinfo(gii_input *inp)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+
+	_giiEventBlank(&ev, size);
+	
+	ev.any.size   = size;
+	ev.any.type   = evCommand;
+	ev.any.origin = inp->origin;
+	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	*dinfo = devinfo;
+
+	_giiEvQueueAdd(inp, &ev);
+}
+
+
+static int
+GIIsendevent(gii_input *inp, gii_event *ev)
+{
+	if (ev->any.target != inp->origin &&
+	    ev->any.target != GII_EV_TARGET_ALL) {
+		/* not for us */
+		return GGI_EEVNOTARGET;
+	}
+
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+		send_devinfo(inp);
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;	/* Unknown command */
+}
+
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *str;
-	gii_event diev;
 	stdin_priv *priv;
 
 	GIIDPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
@@ -266,21 +310,16 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		GII_stdin_setraw(inp);
 	}
 #endif
+
 	inp->curreventmask = inp->targetcan = emKeyPress | emKeyRelease;
+	inp->maxfd = 1;
+	FD_SET(STDIN_FD, &(inp->fdset));	/* Add stdin */
+
+	inp->GIIsendevent = GIIsendevent;
+	inp->GIIeventpoll = GII_stdin_poll;
 	inp->GIIclose = GII_stdin_close;
 
-	FD_SET(0, &(inp->fdset));	/* Add stdin */
-	inp->maxfd = 1;			/* Show it */
-	inp->GIIeventpoll = GII_stdin_poll;
-
-	_giiEventBlank(&diev, sizeof(gii_cmd_nodata_event)
-		       + sizeof(gii_cmddata_getdevinfo));
-	diev.cmd.size=sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-	diev.cmd.type=evCommand;
-	diev.cmd.origin=inp->origin;
-	diev.cmd.code=GII_CMDCODE_GETDEVINFO;
-	memcpy(diev.cmd.data,&stdin_devinfo,sizeof(gii_cmddata_getdevinfo));
-	_giiEvQueueAdd(inp,&diev);
+	send_devinfo(inp);
 
 	GIIDPRINT_MISC("input-stdin fully up\n");
 
