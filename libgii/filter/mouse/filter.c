@@ -175,7 +175,7 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 				if ( ( event->any.type==evKeyPress ||
 				       event->any.type==evKeyRelease ) &&
 				     event->key.sym==entry->number &&
-				     ( event->key.effect & entry->modifier_mask ) 
+				     ( event->key.modifiers & entry->modifier_mask ) 
 				       == entry->modifier_value ) {
 					fmouse_send_pbutton(inp, event->any.type==evKeyRelease ?
 								evPtrButtonRelease : evPtrButtonPress,entry->to);
@@ -186,7 +186,7 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 				if ( ( event->any.type==evKeyPress ||
 				       event->any.type==evKeyRepeat ) &&
 				     event->key.sym==entry->number &&
-				     ( event->key.effect & entry->modifier_mask ) 
+				     ( event->key.modifiers & entry->modifier_mask ) 
 				       == entry->modifier_value ) {
 					fmouse_send_pmove(inp, evPtrRelative, entry->to, entry->speed);
 					GIIDPRINT_MISC("Have Key-to-Rel Press.\n");
@@ -196,7 +196,7 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 				if ( ( event->any.type==evKeyPress ||
 				       event->any.type==evKeyRepeat ) &&
 				     event->key.sym==entry->number &&
-				     ( event->key.effect & entry->modifier_mask ) 
+				     ( event->key.modifiers & entry->modifier_mask ) 
 				       == entry->modifier_value ) {
 					fmouse_send_pmove(inp, evPtrAbsolute, entry->to, entry->speed);
 					GIIDPRINT_MISC("Have Key-to-Abs Press.\n");

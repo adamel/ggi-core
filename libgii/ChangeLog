@@ -1,6 +1,6 @@
-1999-02-13 Marcus Sundberg [marcus@ggi-project.org]
+1999-02-14 Marcus Sundberg [marcus@ggi-project.org]
 
-	* include/ggi/events.h, include/ggi/keyboard.h, input/*/*:
+	* include/ggi/events.h, include/ggi/keyboard.h, input/*/*, filter/mouse/filter.c:
 	Commited a bunch of keyboard changes. Full docs for keyboard events
 	will be in the next beta release.
 	
