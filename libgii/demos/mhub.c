@@ -70,7 +70,7 @@ static remap *remaps = NULL;
 
 static int debug = 0;
 static int exit_on_sigpipe = 0;
-static int min_extended_button = 4;
+static unsigned int min_extended_button = 4;
 static int wheel_up_button = 0;
 static int wheel_down_button = 0;
 
