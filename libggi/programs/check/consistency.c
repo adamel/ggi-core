@@ -125,7 +125,7 @@ BasicConsistency(void)
 	for(x=1;x!=0;x<<=1) {
 		ggiSetGCForeground(mode.vis,x);
 		ggiGetGCForeground(mode.vis,&rc);
-		if (x!=rc) {
+		if ((unsigned)x != rc) {
 			pass=0;break;
 		}
 	}

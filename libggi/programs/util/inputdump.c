@@ -415,7 +415,7 @@ static void show_pbutton(gii_pbutton_event *ev)
 
 static void show_valuator(gii_val_event *ev)
 {
-	int i;
+	uint32 i;
 
 	if (do_show != SHOW_NIL) {
 		fprintf(stderr, "0x%02x..0x%02x =", ev->first,
