@@ -1,5 +1,12 @@
 <reference id="libgii-ref-inputs"><title>Inputs reference</title>
 <refentry id="input-linux-kbd">
+
+<refmeta>
+<refentrytitle><systemitem/input-linux-kbd/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
 <refnamediv>
 <refname><systemitem/input-linux-kbd/</refname>
 <refpurpose/Linux console keyboard input/
@@ -66,6 +73,12 @@ and reads keyboard events from it.
 
 
 <refentry id="input-linux-mouse">
+
+<refmeta>
+<refentrytitle><systemitem/input-linux-mouse/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
 
 <refnamediv>
 <refname><systemitem/input-linux-mouse/</refname>
@@ -271,6 +284,14 @@ semantics as the invocation options of the same names.
 
 
 <refentry id="input-mouse">
+
+<refmeta>
+<refentrytitle><systemitem/input-mouse/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
+
 <refnamediv>
 <refname><systemitem/input-mouse/</refname>
 <refpurpose>Read mouse protocol data from file</refpurpose>
@@ -334,6 +355,12 @@ descriptor. This input is mainly designed to be opened automatically by
 
 
 <refentry id="input-lk201">
+
+<refmeta>
+<refentrytitle><systemitem/input-lk201/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
 
 <refnamediv>
 <refname><systemitem/input-lk201/</refname>
@@ -413,6 +440,12 @@ which are Receive and Transmit.  For the pin diagram, please consult
 
 <refentry id="input-linux-evdev">
 
+<refmeta>
+<refentrytitle><systemitem/input-linux-evdev/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
 <refnamediv>
 <refname><systemitem/input-linux-evdev/</refname>
 <refpurpose>Linux event interface input</refpurpose>
@@ -480,6 +513,12 @@ Handles setting of keyclick and bell, which can also annoy users.
 
 <refentry id="input-tcp">
 
+<refmeta>
+<refentrytitle><systemitem/input-tcp/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
 <refnamediv>
 <refname><systemitem/input-tcp/</refname>
 <refpurpose>TCP event filter input</refpurpose>
@@ -537,18 +576,5 @@ as the tcp inputlib, and anyone of the sublibs can be the listening end.
 </refsect1>
 
 </refentry>
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </reference>
