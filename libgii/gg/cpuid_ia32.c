@@ -59,6 +59,8 @@ gg_swartype swars_enabled = GG_SWAR_ALL;
 
    * Reference documents:
    * ftp://download.intel.com/design/pro/applnots/24161809.pdf  (AP-485)
+   * ftp://download.intel.com/technology/64bitextensions/30083402.pdf (EM64T Volume 1)
+   * ftp://download.intel.com/technology/64bitextensions/30083502.pdf (EM64T Volume 2)
    * http://developer.intel.com/design/Pentium4/manuals/24547103.pdf
    * http://developer.intel.com/design/pentiumiii/applnots/24512501.pdf (AP-909)
    * http://www.amd.com/us-en/assets/content_type/white_papers_and_tech_docs/20734.pdf
@@ -145,11 +147,11 @@ static void dointel(unsigned long maxi)
 	if (maxi >= 1) {
 		/* Family/model/type etc */
 		int extended_model = -1, extended_family = -1;
-		unsigned long clf, apic_id, feature_flags;
+		unsigned long clf, apic_id, feature_flags, feature_flags2;
 		unsigned long stepping, model, family,
 			type, reserved, brand, siblings;
 
-		cpuid(1, eax_r, ebx_r, unused, edx_r);
+		cpuid(1, eax_r, ebx_r, ecx_r, edx_r);
 		stepping = eax_r & 0xf;
 		model = (eax_r >> 4) & 0xf;
 		family = (eax_r >> 8) & 0xf;
@@ -159,6 +161,7 @@ static void dointel(unsigned long maxi)
 		apic_id = (ebx_r >> 24) & 0xff;
 		siblings = (ebx_r >> 16) & 0xff;
 		feature_flags = edx_r;
+		feature_flags2 = ecx_r;	/* Used to determine SSE 3 */
 
 		switch (family) {	/* switch kept in case we want it */
 		case 3:
@@ -296,6 +299,9 @@ static void dointel(unsigned long maxi)
 		if (feature_flags & (1 << 26)) {
 			swars_detected |= GG_SWAR_SSE2;
 		}	/* if */
+		if (feature_flags2 & (1 << 0)) {
+			swars_detected |= GG_SWAR_SSE3;
+		}
 
 	}	/* if */
 }	/* dointel */
