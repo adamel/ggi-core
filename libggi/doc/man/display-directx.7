@@ -15,19 +15,19 @@ Used for Win32 DirectX port of libGGI.
 Use \fBdisplay-directxnt\fR on NT4 and Win2k systems.
 .SH OPTIONS
 .TP
-\fB-noinput\fR
+\fB'-noinput'\fR
 DirectX events sent to the window are not captured and merged with
 any other LibGII input sources. This allows one to take input from
 raw devices without receiving duplicate events should DirectX also
 be configured to use the device.
 
 .TP
-\fB-physz==<sizex>,<sizey>[dpi]\fR
+\fB'-physz==<sizex>,<sizey>[dpi]'\fR
 This option will override the physical screen size reported by the
 DirectX, which affects applications which wish to remain resolution
-independent.  \fBsizex\fR,:p:\fBsizey\fR are the x,y size of the entire
+independent.  \fIsizex\fR,:p:\fBsizey\fR are the x,y size of the entire
 screen (not just the DirectX window containing the visual) in
-millimeters, unless the optional \fBdpi\fR string is affixed, in
+millimeters, unless the optional \fB'dpi'\fR string is affixed, in
 which case, they represent resolution in dots-per-inch. Yes, there
 are two equals signs there, for reasons of compatibility with
 other targets.

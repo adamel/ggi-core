@@ -1,4 +1,4 @@
-.TH "ggiSetFlags" 3 "2004-06-04" "libggi-2.0.x" GGI
+.TH "ggiSetFlags" 3 "2004-08-18" "libggi-2.0.x" GGI
 .SH NAME
 \fBggiSetFlags\fR, \fBggiGetFlags\fR, \fBggiAddFlags\fR, \fBggiRemoveFlags\fR : Set or get flags affecting operation on a visual
 .SH SYNOPSIS
@@ -70,7 +70,7 @@ This call is not needed in synchronous mode.
 \fBImportant:\fR
 On some targets such as the X target there is no real synchronous
 mode, so LibGGI fakes one by periodically calling
-\fBggiFlush\fR in the background.  This process can
+\fBggiFlush(3)\fR in the background.  This process can
 take about half the execution time of a program.  So using
 synchronous mode can \fIreally\fR slow things
 down.
