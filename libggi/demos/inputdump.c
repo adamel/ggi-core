@@ -91,7 +91,7 @@ static ggi_color white  = { 0xffff, 0xffff, 0xffff };
 
 static void draw_bar(int x, int y, sint32 val, gii_valrange *range)
 {
-	int w = vis_ch.x * 11;
+	int w = vis_ch.x * 13;
 	int h = vis_ch.y * 2 / 3 + 1;
 
 	int left, right, center;
@@ -111,12 +111,12 @@ static void draw_bar(int x, int y, sint32 val, gii_valrange *range)
 	if (left < center) {
 		right = center;
 	} else {
-		right = left;
-		left  = center;
+		right = 1+left;
+		left  = 1+center;
 	}
 
 	ggiSetGCForeground(vis, ggiMapColor(vis, &black));
-	ggiDrawBox(vis, x, y, w, h);
+	ggiDrawBox(vis, x, y, w+1, h);
 
 	ggiSetGCForeground(vis, ggiMapColor(vis, overflow ? &orange : &red));
 	ggiDrawBox(vis, x + left, y, right-left, h);
