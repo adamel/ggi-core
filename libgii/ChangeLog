@@ -6,6 +6,9 @@
 	* demos/mhub.c:
 	It's gii_input_t inp, not gii_input_t *inp...
 
+	* gii/init.c:
+	Fixed comment typo.
+
 2000-01-13 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
