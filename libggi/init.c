@@ -24,6 +24,11 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.3  1998/06/13 06:08:52  ajapted
+ *	Minor: Added code such that when ggiOpen(NULL) is called, the
+ *	"display-fbdev" target is tried if the FRAMEBUFFER environmental
+ *	variable exists [analogous to the X target and the DISPLAY env-var].
+ *	
  *	Revision 1.2  1998/06/07 16:08:38  jmcc
  *	Major: Initial add of EvStack & KGI drivers
  *	
@@ -345,7 +350,14 @@ ggi_visual *ggiOpen(const char *driver,...)
 				return ret;
 		}
 
-		/* Try the console.. */
+		/* Try the framebuffer console.. */
+		if (getenv("FRAMEBUFFER") != NULL) {
+			ret = ggiOpen("display-fbdev", NULL);
+			if (ret != NULL)
+				return ret;
+		}
+
+		/* Try the KGI console.. */
 		ret=ggiOpen("display-KGI:/dev/graphic",NULL);
 		if (ret != NULL)
 			return ret;
