@@ -555,7 +555,7 @@ main(int argc, char *argv[])
 			if (debug) fprintf(stderr, "\tPress: %d\n",
 					   gev.pbutton.button);
 			button = do_remap(gev.pbutton.button);
-			buttonstate |= 1 << (gev.pbutton.button - 1);
+			buttonstate |= 1 << (button - 1);
 			process_event(1, buttonstate, button,
 				      0, 0, 0, 0);
 			break;
