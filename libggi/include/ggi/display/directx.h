@@ -64,6 +64,8 @@ ggifunc_drawline                GGI_directx_drawline;
 /*ggifunc_putc                  GGI_directx16_putc;*/
 /*ggifunc_putc                  GGI_directx32_putc;*/
 
+ggifunc_setorigin               GGI_directx_setorigin;
+
 typedef struct directx_priv
 {
 	PHYSZ_DATA
