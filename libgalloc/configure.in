@@ -132,7 +132,10 @@ dnl LibGGI must be built
 
 ggi_missing_part=no
 
+LDFLAGS_old=$LDFLAGS
+LDFLAGS="$LDFLAGS -lgg"
 AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
+LDFLAGS="$LDFLAGS_old"
 
 if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
 	"$ggi_missing_part" = "yes"; then
