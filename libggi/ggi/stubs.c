@@ -231,11 +231,14 @@ int ggiCopyBox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 
 int ggiCrossBlit(ggi_visual *src,int sx,int sy,int w,int h,
 		 ggi_visual *dst,int dx,int dy)
-{ if (src==dst)
-     return dst->opdraw->copybox(dst,sx,sy,w,h,dx,dy);
-  /* Note: We use dst to map the request to, as it will normally be
-     the "smarter" device. */
-  return dst->opdraw->crossblit(src,sx,sy,w,h,dst,dx,dy); }
+{
+	if (src == dst) {
+		return dst->opdraw->copybox(dst, sx, sy, w, h, dx, dy);
+	}
+	/* Note: We use dst to map the request to, as it will normally be
+	   the "smarter" device. */
+	return dst->opdraw->crossblit(src, sx, sy, w, h, dst, dx, dy);
+}
 
 
 /* Frames
