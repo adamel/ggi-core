@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE refentry PUBLIC
+  "-//OASIS//DTD DocBook XML V4.1.2//EN"
+  "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<refentry id="ref-input-lk201">
+
+  <refmeta>
+    <refentrytitle><systemitem>input-lk201</systemitem></refentrytitle>
+    <manvolnum>7gii</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname><systemitem>input-lk201</systemitem></refname>
+    <refpurpose>LK201/LK401 keyboard input</refpurpose>
+  </refnamediv>
+
+  <refsynopsisdiv>
+    <cmdsynopsis>
+      <command>input-lk201</command>
+      <arg choice="plain">:</arg>
+      <arg><replaceable>file</replaceable></arg>
+    </cmdsynopsis>
+  </refsynopsisdiv>
+ 
+<refsect1><title>Description</title>
+  <para>
+    The lk201 and lk401 devices are keyboards made by Digital
+    Equipment Corporation for some of there older micro computer
+    systems and terminals.
+  </para>
+  <para>
+    They connect via a 4 pin RJ connector, which carries 11.8V (+/-
+    6%), GND, and two bidirectional async RS423 (RS232 Compatible)
+    serial lines, which are Receive and Transmit.
+    The pins are as follows (looking on to the male (lk201 side)
+    connector):
+    <literallayout>
+     -------------------
+    | "    "    "    "  |
+    | L    V    G    D  |
+    | K    +    N    E  |
+    | ->        D    C  |
+    | D             ->  |
+    | E              L  |
+    | C              K  |
+     --               --
+       |             |
+        --         --
+          |       |
+           -------
+    </literallayout>
+  </para>
+</refsect1>
+
+<refsect1><title>Options</title>
+  <variablelist>
+    <varlistentry>
+      <term><replaceable>file</replaceable></term>
+      <listitem>
+        <para>
+	Specifies the serial port device to use
+	(e.g. <filename>/dev/ttyS1</filename>).  If this argument is
+	not specified as part of the input's arguments, then the
+	device named in the environment variable
+	<envar>GII_LK201_OPTIONS</envar> is used.
+	</para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+</refsect1>
+
+<refsect1><title>Environment variables</title>
+  <variablelist>
+    <varlistentry>
+      <term><envar>GII_LK201_OPTIONS</envar></term>
+      <listitem>
+        <para>
+	File name of serial port.
+	</para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+</refsect1>  
+
+<refsect1><title>Features</title>
+  <simplelist>
+    <member>Generates evKey* events.</member>
+  </simplelist>
+</refsect1>
+
+</refentry>

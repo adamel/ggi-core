@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE refentry PUBLIC
+  "-//OASIS//DTD DocBook XML V4.1.2//EN"
+  "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<refentry id="ref-input-linux-mouse">
+
+  <refmeta>
+    <refentrytitle><systemitem>input-linux-mouse</systemitem></refentrytitle>
+    <manvolnum>7gii</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname><systemitem>input-linux-mouse</systemitem></refname>
+    <refpurpose>Direct mouse input</refpurpose>
+  </refnamediv>
+  
+  <refsynopsisdiv>
+    <cmdsynopsis>
+      <command>input-linux-mouse</command>
+      <arg choice="plain">:</arg>
+      <arg><replaceable>mousetype</replaceable></arg>
+      <arg>,<replaceable>file</replaceable></arg>
+      <arg>,
+        <arg>b<replaceable>baud</replaceable></arg>
+	<arg>r<replaceable>rts</replaceable></arg>
+	<arg>d<replaceable>dtr</replaceable></arg>
+      </arg>
+    </cmdsynopsis>
+  </refsynopsisdiv>
+
+<refsect1><title>Description</title>
+  <para>
+    This input opens a file (usually a device file or pipe) and reads
+    mouse protocol data from it. 
+  </para>
+</refsect1>
+
+<refsect1><title>Options</title>
+  <variablelist>
+    <varlistentry>
+      <term><replaceable>mousetype</replaceable></term>
+      <listitem>
+        <para id="input-mouse-mousetypes">
+	Indicates what type of mouse is attached.  The following
+	types are supported:
+	<variablelist>
+	  <varlistentry>
+	    <term><literal>ms</literal></term>
+	    <term><literal>Microsoft</literal></term>
+	    <listitem>
+	      <para>
+	      Two button Microsoft compatible mice.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>ms3</literal></term>
+	    <term><literal>IntelliMouse</literal></term>
+	    <term><literal>mman+</literal></term>
+	    <listitem>
+	      <para>
+	      Serial Intellimouse or compatible. Supports four buttons
+	      for mice like the Logitech MouseMan+.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>MouseSystems</literal></term>
+	    <term><literal>msc</literal></term>
+	    <listitem>
+	      <para>
+	      MouseSystems compatible (used in most 3-button mice).
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>Logitech</literal></term>
+	    <term><literal>logi</literal></term>
+	    <listitem>
+	      <para>
+	      Used in older Logitech serial mice.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>mm</literal></term>
+	    <term><literal>MMSeries</literal></term>
+	    <listitem>
+	      <para>
+	      MM series mice.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>Sun</literal></term>
+	    <listitem>
+	      <para>
+	      Sun mice. The protocol is the same as 'msc' protocol
+	      except it used only 3 bytes per packet.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>MouseMan</literal></term>
+	    <term><literal>mman</literal></term>
+	    <listitem>
+	      <para>
+	      MouseMan protocol.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>BusMouse</literal></term>
+	    <term><literal>bm</literal></term>
+	    <listitem>
+	      <para>
+	      Non-PS/2 busmice.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>LinuxUSB</literal></term>
+	    <term><literal>lnxusb</literal></term>
+	    <listitem>
+	      <para>
+	      IMPS2 that doesn't choke on USB (no init attempted).
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>ps2</literal></term>
+	    <term><literal>PS/2</literal></term>
+	    <listitem>
+	      <para>
+	      PS/2 mice (most non-serial mice use this protocol)
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>imps2</literal></term>
+	    <term><literal>IMPS/2</literal></term>
+	    <listitem>
+	      <para>
+	      PS/2 IntelliMouse and compatible (not USB, see lnxusb for
+	      that.)
+	      </para>
+	    </listitem>
+	  </varlistentry>
+	  <varlistentry>
+	    <term><literal>mmanps2</literal></term>
+	    <term><literal>MouseManPlusPS/2</literal></term>
+	    <listitem>
+	      <para>
+	      PS/2 Logitech MouseMan+ and compatible.
+	      </para>
+	    </listitem>
+	  </varlistentry>
+        </variablelist>
+      </para>
+      <para>
+        Most of the strings supported by GPM, SVGAlib and XFree can be
+        specified.  If you find one that isn't, please report.
+      </para>
+      <para>
+        The special value <literal>auto</literal> tells
+        <systemitem>input-linux-mouse</systemitem> to read
+        <filename>~/.ggi/input/linux-mouse</filename>, and if that
+        fails,<filename><replaceable>$sysconfdir</replaceable>
+	/ggi/input/linux-mouse</filename>.
+	 If none of the two files are found,
+        <systemitem>input-linux-mouse</systemitem> tries to
+        auto-detect the mouse, and as a last resort uses the mouse
+        information specified in
+        <filename>/etc/vga/libvga.config</filename>.
+      </para>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term><replaceable>file</replaceable></term>
+      <listitem>
+        <para>
+        The file to read mouse protocol data from; defaults to
+        <filename>/dev/mouse</filename>.
+        </para>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term>b<replaceable>baud</replaceable></term>
+      <listitem>
+        <para>
+	Baud rate of mouse device.
+	</para>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term>r<replaceable>rts</replaceable></term>
+      <listitem>
+        <para>
+	Turns off RTS if set to <literal>0</literal>; turns RTS on if
+	set to a number greater than 0.
+	</para>
+      </listitem>
+    </varlistentry>
+    <varlistentry>
+      <term>r<replaceable>dtr</replaceable></term>
+      <listitem>
+        <para>
+	Turns off DTR if set to <literal>0</literal>; turns DTR on if set
+	to a number greater than 0.
+	</para>
+      </listitem>
+    </varlistentry>
+  </variablelist>
+</refsect1>
+
+<refsect1><title>Features</title>
+  <simplelist>
+    <member>Generates evPtr* events.</member>
+  </simplelist>
+</refsect1>
+
+<refsect1><title>Files</title>
+  <para>
+    <filename>~/.ggi/input/linux-mouse</filename> and 
+    <filename><replaceable>$sysconfdir</replaceable>
+    /ggi/input/linux-mouse</filename> consists of the following
+    entries:
+    <synopsis>
+    mouse <replaceable>mousetype</replaceable>
+    mdev <replaceable>file</replaceable>
+    </synopsis>
+    where <replaceable>mousetype</replaceable> and
+    <replaceable>file</replaceable> has the same semantics as the
+    invocation options of the same names.
+  </para>
+</refsect1>
+
+</refentry>
