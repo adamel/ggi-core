@@ -355,6 +355,68 @@ void _giiEventBlank(gii_event *ev, size_t size)
 }
 
 
+
+/* Default devinfo sender
+ * Most input targets implement the devinfo sender in this way.
+ */
+int _giiSendDevInfo(gii_input *inp, gii_cmddata_getdevinfo *data)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+
+	int size = sizeof(gii_cmd_nodata_event) +
+			sizeof(gii_cmddata_getdevinfo);
+
+	GIIDPRINT_EVENTS("_giiSendDevInfo(%p, %p\n)", inp, data);
+
+	_giiEventBlank(&ev, size);
+
+	ev.any.size	= size;
+	ev.any.type	= evCommand;
+	ev.any.origin	= inp->origin;
+	ev.cmd.code	= GII_CMDCODE_GETDEVINFO;
+
+	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
+	*dinfo = *data;
+
+	return _giiEvQueueAdd(inp, &ev);
+}
+
+
+
+/* Default valuator sender
+ * Most input targets implement the valuator sender in this way.
+ */
+int _giiSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
+			int val, int maxval)
+{
+	gii_cmddata_getvalinfo *VI = NULL;
+	gii_event ev;
+
+	GIIDPRINT_EVENTS("_giiSendValEvent(%p, %p, %i, %i) called\n",
+			inp, VI, val, maxval);
+
+	if (val >= maxval) return -1;
+
+	int size = sizeof(gii_cmd_nodata_event) +
+			sizeof(gii_cmddata_getvalinfo);
+
+	_giiEventBlank(&ev, size);
+
+	ev.any.size	= size;
+	ev.any.type	= evCommand;
+	ev.any.origin	= inp->origin;
+	ev.cmd.code	= GII_CMDCODE_GETVALINFO;
+
+	VI = (gii_cmddata_getvalinfo *) ev.cmd.data;
+
+	*VI = vi[val];
+
+	return _giiEvQueueAdd(inp, &ev);
+}
+
+
+
 /* Add an event. Return 0 on either success or unrecognized event type,
    return GGI_ENOMEM if the queue can't be allocated, and GGI_EEVOVERFLOW if
    the queue is full.
