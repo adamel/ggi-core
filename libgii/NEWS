@@ -1,5 +1,11 @@
 NEWS - list of user-visible changes between releases of LibGII
 
+New in 0.8.7: 2004-11-30:
+* hotfix: input-linux-evdev: fix compiling error where KEY_103RD is not defined (SuSE 9.1)
+* minor buildsystem update
+* use more length bounded string operations
+^L
+
 New in 0.8.6: 2004-09-14:
 * ggGetUserDir(3): Eliminate race condition
 * ggGetUserDir(3): Fix memory leak on Darwin when $HOME is not set
