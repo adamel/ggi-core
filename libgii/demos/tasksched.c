@@ -98,7 +98,7 @@ int main(void)
 	el.hook = tstr[1];
 	el.cb = str_task;
 
-	space.pticks = 6;
+	space.pticks = 7;
 	space.ncalls = 1;
 	space.hook = tstr[2];
 	space.cb = str_task;
