@@ -6,13 +6,14 @@ top_srcdir = @top_srcdir@
 saverSHBINLDLIBS=-lm
 dotsSHBINLDLIBS=-lm
 starsSHBINLDLIBS=-lm
+slimySHBINLDLIBS=-lm
 flying_ggisSHBINLDLIBS=-lm
 
 SUBDIRS = titler vr warp-ggi
 
 SHBINS = findleaks demo saver showaccel mandel dots testpattern texttest \
-stars subdemo checkmode te_demo flying_ggis rds pageflip speed shmdemo \
-giidemo
+slimy stars subdemo checkmode te_demo flying_ggis rds pageflip speed \
+shmdemo giidemo
 
 SOURCES=$(SHBINS:%=%.c)
 
