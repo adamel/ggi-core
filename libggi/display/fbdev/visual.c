@@ -35,17 +35,17 @@ static char *fbdev_copy_arg(char **argvar)
 {
 	char *s, *t, *result;
 
-	for (s=*argvar; *s && (*s != ':'); s++) {
+	for (s = (*argvar); *s && (*s != ':'); s++) {
 	}
 
-	result = t = _ggi_malloc(s - *argvar + 1);
+	result = t = _ggi_malloc(s - (*argvar) + 1);
 
-	for (s=*argvar; *s && (*s != ':'); s++) {
+	for (s = (*argvar); *s && (*s != ':'); s++) {
 		*t++ = *s;
 	}
 
 	*t = 0;
-	*argvar = *s ? s : s+1;
+	*argvar = (*s == ':') ? s+1 : s;
 
 	return result;
 }
