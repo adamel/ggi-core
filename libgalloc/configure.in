@@ -25,8 +25,7 @@ use_memdebug="no"
 
 dnl Targets
 dnl build_stubs_target="yes"
-dnl build_x_target="auto"
-build_x_target="no"
+dnl build_x_target="no"
 dnl build_libkgi_target="auto"
 build_libkgi_target="no"
 dnl build_fbdev_target="auto"
