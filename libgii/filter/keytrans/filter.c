@@ -42,13 +42,19 @@ typedef struct mapentry {
 	uint32  symout,labelout,buttonout;	/* outgoing keyvalues */
 } mapping_entry;
 
+mapping_entry test[]={
+	{0,0,GIIK_NIL,GIIK_NIL,
+	 0,0,'A','A',GIIK_NIL}
+};
+
 typedef struct {
 	mapping_entry *table;
 	int numentries;
 } fkey_priv;
  
 static void
-fkey_send_key(gii_input *inp, uint8 type, uint32 nr)
+fkey_send_key(gii_input *inp, uint8 type, uint32 modifier, 
+	uint32 button, uint32 label, uint32 symbol)
 {
 	gii_event ev;
 
@@ -59,7 +65,7 @@ fkey_send_key(gii_input *inp, uint8 type, uint32 nr)
 	ev.key.target   = GII_EV_TARGET_ALL;
 	ev.key.button   = button;
 	ev.key.label    = label;
-	ev.key.sym      = sym;
+	ev.key.sym      = symbol;
 	_giiEvQueueAdd(inp, &ev);
 }
 
@@ -68,7 +74,6 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 {
 	fkey_priv   *priv = inp->priv;
 	mapping_entry *entry;
-	int ret = 0;
 	int x;
 	static int di_sent=0;
 	
@@ -86,9 +91,21 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 
 	for(x=priv->numentries,entry=priv->table;x--;entry++) {
 		GIIDPRINT_MISC("filter-keymap: Table.\n");
+		if ( (event->key.modifiers&entry->modifier_mask) == entry->modifier_value &&
+		     (entry->symin   ==GIIK_NIL || entry->symin   ==event->key.sym) && 
+		     (entry->labelin ==GIIK_NIL || entry->labelin ==event->key.label) && 
+		     (entry->buttonin==GIIK_NIL || entry->buttonin==event->key.button) ) {
+			fkey_send_key(inp,
+				event->key.type,
+				(event->key.modifiers&~entry->modifier_changemask)|entry->modifier_ormask,
+				(entry->buttonin==GIIK_NIL) ? event->key.button : entry->buttonin,
+				(entry->labelin ==GIIK_NIL) ? event->key.label  : entry->labelin,
+				(entry->symin   ==GIIK_NIL) ? event->key.sym    : entry->symin
+				);
+			return 1;
+		}
 	}
-	
-	return ret;
+	return 0;
 }
 
 static int GII_fkey_close(gii_input *inp)
@@ -138,6 +155,7 @@ static void send_devinfo(gii_input *inp)
 
 static int fkey_loadmap(const char *args) {
 	if (!args) args="defaultpath";
+	return 1;	/* FIXME ! */
 }
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
