@@ -46,7 +46,9 @@ extern void	*_gg_global_mutex;
 # define inline __inline__
 #endif
 
-#if (defined(__SVR4) || defined(__svr4) || defined(SVR4) || defined(svr4) || defined(__SYSTYPE_SVR4)) && !defined(__svr4__)
+#if (defined(__SVR4) || defined(__svr4) || defined(SVR4) \
+	|| defined(svr4) || defined(__SYSTYPE_SVR4) || defined(__hpux__)) \
+	&& !defined(__svr4__)
 # define __svr4__	1
 #endif
 
@@ -76,7 +78,8 @@ extern void	*_gg_global_mutex;
 #if !defined(_POSIX_SOURCE)
 
 /* *BSD system */
-# if defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__)
+# if defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__) \
+	|| defined(__DragonFly__)
 #   define _POSIX_C_SOURCE	199506L
 # endif
 
