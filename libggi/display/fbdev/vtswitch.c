@@ -126,21 +126,13 @@ int vtswitch_open(ggi_visual *vis)
 
 	/* query free VT and current VT */
 
-	qry_fd = open("/dev/tty0", O_RDWR);
+	qry_fd = open("/dev/tty", O_RDWR);
 
 	if (qry_fd < 0) {
-		perror("display-fbdev: open /dev/tty0");
+		perror("display-fbdev: open /dev/tty");
 		return -1;
 	}
 
-#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
-	if (ioctl(qry_fd, VT_OPENQRY, &our_vt) != 0) {
-		perror("display-fbdev: VT_OPENQRY failed");
-		close(qry_fd);
-		return -1;
-	}
-#endif
-	
 	if (ioctl(qry_fd, VT_GETSTATE, &qry_stat) != 0) {
 		perror("display-fbdev: VT_GETSTATE failed");
 		close(qry_fd);
@@ -150,23 +142,6 @@ int vtswitch_open(ggi_visual *vis)
 	our_vt = qry_stat.v_active;
 
 	close(qry_fd);
-
-#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
-	DPRINT("display-fbdev: old VT=%d, new VT=%d\n", last_vt, our_vt);
-
-	/* We jump through a few hoops here so when we open /dev/ttyN,
-	 * it becomes our controlling terminal and we are allowed to
-	 * call the VT_ACTIVATE ioctl on it.
-	 */
-	
-	if (setpgid(0, getppid()) < 0) {
-		perror("display-fbdev: setpgid failed");
-	}
-
-	if (setsid() < 0) {
-		perror("display-fbdev: setsid failed");
-	}
-#endif
 
 
 	/* open new VT */
@@ -182,16 +157,6 @@ int vtswitch_open(ggi_visual *vis)
 	fprintf(stderr, "display-fbdev: Using VT %d.\n", our_vt);
 	
 	
-#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
-	if ((ioctl(vt_fd, VT_ACTIVATE,   our_vt) < 0) ||
-	    (ioctl(vt_fd, VT_WAITACTIVE, our_vt) < 0)) {
-
-		perror("display-fbdev: Activating VT failed");
-		close(vt_fd);
-		return -1;
-	}
-#endif
-
 	/* Disable normal text on the console */
 
 	ioctl(vt_fd, KDSETMODE, KD_GRAPHICS);
@@ -244,11 +209,6 @@ int vtswitch_close(ggi_visual *vis)
 	
 	signal(SIGUSR1, SIG_DFL);
 	signal(SIGUSR2, SIG_DFL);
-
-#if TRY_TO_USE_A_NEW_VIRTUAL_TERMINAL
-	ioctl(vt_fd, VT_ACTIVATE,   last_vt);
-	ioctl(vt_fd, VT_WAITACTIVE, last_vt);
-#endif
 
 	close(vt_fd);
 		
