@@ -60,6 +60,7 @@ POST_UNINSTALL = :
 host_alias = @host_alias@
 host_triplet = @host@
 CC = @CC@
+DLLEXT = @DLLEXT@
 LD = @LD@
 LIBTOOL = @LIBTOOL@
 LN_S = @LN_S@
@@ -68,11 +69,13 @@ NM = @NM@
 PACKAGE = @PACKAGE@
 RANLIB = @RANLIB@
 VERSION = @VERSION@
+gii_confdir = @gii_confdir@
+gii_conffile = @gii_conffile@
 
 AUTOMAKE_OPTIONS = foreign
-SUBDIRS = input demos
+SUBDIRS = input demos include templates
 
-INCLUDES = -I$(top_srcdir)/include
+INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/../libggi/include
 
 lib_LTLIBRARIES = libgii.la
 

@@ -9,6 +9,14 @@ LIBGIIMAJOR=`echo $LIBGIIVERSION | cut -d. -f1`
 LIBGIIMINOR=`echo $LIBGIIVERSION | cut -d. -f2`
 LIBGIIMICRO=`echo $LIBGIIVERSION | cut -d. -f3`
 
+TAG1="TaG1"
+gii_confdir="/etc/ggi"
+gii_conffile="libgii.conf"
+DLLEXT="so"
+AC_SUBST(gii_confdir)
+AC_SUBST(gii_conffile)
+AC_SUBST(DLLEXT)
+
 AM_INIT_AUTOMAKE(libgii,$LIBGIIVERSION,-)
 
 dnl ========================================================================
@@ -43,4 +51,7 @@ input/Makefile
 input/stdin/Makefile
 input/pcjoy/Makefile
 demos/Makefile
+include/Makefile
+include/ggi/Makefile
+templates/Makefile
 ])

@@ -60,6 +60,7 @@ POST_UNINSTALL = :
 host_alias = @host_alias@
 host_triplet = @host@
 CC = @CC@
+DLLEXT = @DLLEXT@
 LD = @LD@
 LIBTOOL = @LIBTOOL@
 LN_S = @LN_S@
@@ -68,6 +69,8 @@ NM = @NM@
 PACKAGE = @PACKAGE@
 RANLIB = @RANLIB@
 VERSION = @VERSION@
+gii_confdir = @gii_confdir@
+gii_conffile = @gii_conffile@
 
 SUBDIRS = stdin pcjoy
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs

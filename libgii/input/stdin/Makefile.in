@@ -59,6 +59,7 @@ POST_UNINSTALL = :
 host_alias = @host_alias@
 host_triplet = @host@
 CC = @CC@
+DLLEXT = @DLLEXT@
 LD = @LD@
 LIBTOOL = @LIBTOOL@
 LN_S = @LN_S@
@@ -67,17 +68,15 @@ NM = @NM@
 PACKAGE = @PACKAGE@
 RANLIB = @RANLIB@
 VERSION = @VERSION@
+gii_confdir = @gii_confdir@
+gii_conffile = @gii_conffile@
 
-INCLUDES = -I$(top_srcdir)/include
+INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/../libggi/include
 
-#fixme
-lib_LTLIBRARIES = libstdin.la
+lib_LTLIBRARIES = stdin.la
 
-#stdin_la_SOURCES = input.c
-#stdin_la_LDFLAGS = -export-symbols ${srcdir}/EXPSYMS
-
-libstdin_la_SOURCES = input.c
-libstdin_la_LDFLAGS = -export-symbols ${srcdir}/EXPSYMS
+stdin_la_SOURCES = input.c
+stdin_la_LDFLAGS = -export-symbols ${srcdir}/EXPSYMS
 
 libdir = $(prefix)/lib/ggi/input
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
@@ -89,8 +88,8 @@ DEFS = @DEFS@ -I. -I$(srcdir)
 CPPFLAGS = @CPPFLAGS@
 LDFLAGS = @LDFLAGS@
 LIBS = @LIBS@
-libstdin_la_LIBADD = 
-libstdin_la_OBJECTS =  input.lo
+stdin_la_LIBADD = 
+stdin_la_OBJECTS =  input.lo
 CFLAGS = @CFLAGS@
 COMPILE = $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
 LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
@@ -103,8 +102,8 @@ DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 TAR = tar
 GZIP = --best
 DEP_FILES =  .deps/input.P
-SOURCES = $(libstdin_la_SOURCES)
-OBJECTS = $(libstdin_la_OBJECTS)
+SOURCES = $(stdin_la_SOURCES)
+OBJECTS = $(stdin_la_OBJECTS)
 
 all: Makefile $(LTLIBRARIES)
 
@@ -175,8 +174,8 @@ distclean-libtool:
 
 maintainer-clean-libtool:
 
-libstdin.la: $(libstdin_la_OBJECTS) $(libstdin_la_DEPENDENCIES)
-	$(LINK) -rpath $(libdir) $(libstdin_la_LDFLAGS) $(libstdin_la_OBJECTS) $(libstdin_la_LIBADD) $(LIBS)
+stdin.la: $(stdin_la_OBJECTS) $(stdin_la_DEPENDENCIES)
+	$(LINK) -rpath $(libdir) $(stdin_la_LDFLAGS) $(stdin_la_OBJECTS) $(stdin_la_LIBADD) $(LIBS)
 
 tags: TAGS
 

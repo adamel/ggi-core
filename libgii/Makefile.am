@@ -1,7 +1,7 @@
 AUTOMAKE_OPTIONS = foreign
-SUBDIRS = input demos
+SUBDIRS = input demos include templates
 
-INCLUDES = -I$(top_srcdir)/include
+INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/../libggi/include
 
 lib_LTLIBRARIES = libgii.la
 
