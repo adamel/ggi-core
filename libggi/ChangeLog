@@ -1,3 +1,63 @@
+1999-09-05 Marcus Sundberg [marcus@ggi-project.org]
+
+	* README:
+	Added "LibGG 0.7 or later" to required list.
+
+	* configure.in:
+	Check for sys/socket.h, netinet/in.h and netdb.h headers.
+	Check for getopt, random, herror and connect functions.
+	New Makefile variable $(bsdsock_libs).
+	Check for connect in -lwsock32. Add -lwsock32 to bsdsoc_libs if
+	it is there.
+
+	* display/tele/Makefile.am:
+	Link with $(bsdsock_libs).
+
+	* display/tele/libtele.c:
+	Put #ifdefs around sys/socket.h, netinet/in.h and netdb.h.
+	Removed arpa/inet.h.
+	Wrapped non-common errnos in #ifdefs.
+	Use ggCurTime() instead of gettimeofday().
+	Wrapped herror and SIGPIPE in #ifdefs.
+
+	* default/linear_2/pixela.c:
+	Named functions properly.
+
+	* programs/demos/warp-ggi/warp.h, programs/demos/warp-ggi/dowarp.c, programs/demos/warp-ggi/main.c:
+	Define M_PI in warp.h if necessary.
+
+	* programs/demos/Makefile.am:
+	Add -lgg flag to programs using ggCurTime().
+
+	* programs/demos/demo.c:
+	Only use random() if available.
+	Use ggCurTime() instead of gettimeofday().
+
+	* programs/demos/flying_ggis.c:
+	Only use random() if available.
+	Use ggCurTime() instead of gettimeofday().
+
+	* programs/demos/pageflip.c:
+	Only use random() if available.
+
+	* programs/demos/slimy.c:
+	Define M_PI if necessary.
+
+	* programs/util/monitest/monitest.c:
+	There is no data-type named uint!
+
+	* programs/check/Makefile.am:
+	Add -lgg flag to programs using ggCurTime().
+
+	* programs/check/checkmode.c:
+	Only use getopt() if available.
+
+	* programs/check/showaccel.c:
+	Use ggCurTime() instead of gettimeofday().
+
+	* programs/check/consitency.c:
+	No need to use srandom() here.
+
 1999-09-03 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
