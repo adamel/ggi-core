@@ -1,4 +1,4 @@
-# Makefile.in generated automatically by automake 1.3 from Makefile.am
+# Makefile.in generated automatically by automake 1.3b from Makefile.am
 
 # Copyright (C) 1994, 1995, 1996, 1997, 1998 Free Software Foundation, Inc.
 # This Makefile.in is free software; the Free Software Foundation
@@ -32,7 +32,7 @@ mandir = @mandir@
 includedir = @includedir@
 oldincludedir = /usr/include
 
-DISTDIR =
+DESTDIR =
 
 pkgdatadir = $(datadir)/@PACKAGE@
 pkglibdir = $(libdir)/@PACKAGE@
@@ -86,7 +86,7 @@ VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
-check_PROGRAMS = demo filter mhub xsendbut
+check_PROGRAMS = demo filter mhub xsendbut findleaks
 
 INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include
 
@@ -94,6 +94,7 @@ DEPS = ../libgii.la
 demo_LDADD = $(DEPS)
 filter_LDADD = $(DEPS)
 mhub_LDADD = $(DEPS)
+findleaks_LDADD = $(DEPS)
 
 xsendbut_INCLUDES = ${X_CFLAGS}
 xsendbut_LDADD = ${X_LIBS} -lX11
@@ -125,20 +126,25 @@ xsendbut_SOURCES = xsendbut.c
 xsendbut_OBJECTS =  xsendbut.o
 xsendbut_DEPENDENCIES = 
 xsendbut_LDFLAGS = 
+findleaks_SOURCES = findleaks.c
+findleaks_OBJECTS =  findleaks.o
+findleaks_DEPENDENCIES =  ../libgii.la
+findleaks_LDFLAGS = 
 CFLAGS = @CFLAGS@
-COMPILE = $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
-LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
-LINK = $(LIBTOOL) --mode=link $(CC) $(CFLAGS) $(LDFLAGS) -o $@
+COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+LINK = $(LIBTOOL) --mode=link $(CC) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@
 DIST_COMMON =  Makefile.am Makefile.in
 
 
 DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
-TAR = gtar
+TAR = tar
 GZIP = --best
-DEP_FILES =  .deps/demo.P .deps/filter.P .deps/mhub.P .deps/xsendbut.P
-SOURCES = demo.c filter.c mhub.c xsendbut.c
-OBJECTS = demo.o filter.o mhub.o xsendbut.o
+DEP_FILES =  .deps/demo.P .deps/filter.P .deps/findleaks.P .deps/mhub.P \
+.deps/xsendbut.P
+SOURCES = demo.c filter.c mhub.c xsendbut.c findleaks.c
+OBJECTS = demo.o filter.o mhub.o xsendbut.o findleaks.o
 
 all: Makefile
 
@@ -209,6 +215,10 @@ xsendbut: $(xsendbut_OBJECTS) $(xsendbut_DEPENDENCIES)
 	@rm -f xsendbut
 	$(LINK) $(xsendbut_LDFLAGS) $(xsendbut_OBJECTS) $(xsendbut_LDADD) $(LIBS)
 
+findleaks: $(findleaks_OBJECTS) $(findleaks_DEPENDENCIES)
+	@rm -f findleaks
+	$(LINK) $(findleaks_LDFLAGS) $(findleaks_OBJECTS) $(findleaks_LDADD) $(LIBS)
+
 tags: TAGS
 
 ID: $(HEADERS) $(SOURCES) $(LISP)
@@ -277,7 +287,6 @@ maintainer-clean-depend:
 info:
 dvi:
 check: all $(check_PROGRAMS)
-	$(MAKE)
 installcheck:
 install-exec: 
 	@$(NORMAL_INSTALL)
@@ -291,24 +300,19 @@ install: install-exec install-data all
 uninstall: 
 
 install-strip:
-	$(MAKE) INSTALL_PROGRAM='$(INSTALL_PROGRAM) -s' INSTALL_SCRIPT='$(INSTALL_PROGRAM)' install
+	$(MAKE) $(AM_MAKEFLAGS) INSTALL_PROGRAM='$(INSTALL_PROGRAM) -s' INSTALL_SCRIPT='$(INSTALL_PROGRAM)' install
 installdirs:
 
 
 mostlyclean-generic:
-	-test -z "$(MOSTLYCLEANFILES)" || rm -f $(MOSTLYCLEANFILES)
 
 clean-generic:
-	-test -z "$(CLEANFILES)" || rm -f $(CLEANFILES)
 
 distclean-generic:
-	-rm -f Makefile $(DISTCLEANFILES)
+	-rm -f Makefile $(CONFIG_CLEAN_FILES)
 	-rm -f config.cache config.log stamp-h stamp-h[0-9]*
-	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 
 maintainer-clean-generic:
-	-test -z "$(MAINTAINERCLEANFILES)" || rm -f $(MAINTAINERCLEANFILES)
-	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
 mostlyclean:  mostlyclean-checkPROGRAMS mostlyclean-compile \
 		mostlyclean-libtool mostlyclean-tags mostlyclean-depend \
 		mostlyclean-generic
