@@ -688,6 +688,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	char  devicename[MAX_DEV_LEN+1];
 	int   fbnum = -1;
 	int   novt = 0;
+	int   classicname_failed = 0;
+	int   classicname_errno = 0;	/* Keep compiler happy. */
 	char *modedb = DEFAULT_MODEDB;
 	gg_option options[NUM_OPTS];
 	ggi_fbdev_priv *priv;
@@ -874,6 +876,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		sprintf(devicename, "/dev/fb%d", fbnum);
 		LIBGGI_FD(vis) = open(devicename, O_RDWR);
 		if (LIBGGI_FD(vis) < 0) {
+			classicname_failed=1;
+			classicname_errno=errno;
 			sprintf(devicename, "/dev/fb/%d", fbnum);
 			LIBGGI_FD(vis) = open(devicename, O_RDWR);
 		}
@@ -883,6 +887,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		fprintf(stderr, "display-fbdev: Couldn't open "
 			"framebuffer device %s: %s\n", devfile,
 			strerror(errno));
+		if (classicname_failed) 
+			fprintf(stderr, "display-fbdev: Couldn't open "
+				"framebuffer device /dev/fb%d: %s\n", fbnum,
+				strerror(classicname_errno));
 		do_cleanup(vis);
 		return GGI_ENODEVICE;
 	}
