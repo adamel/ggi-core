@@ -100,5 +100,8 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGI_FB_WIDTH(vis)	(vis->mode->virt.x)
 #define LIBGGI_FB_HEIGHT(vis)	(vis->mode->virt.y)
 
+#define LIBGGI_FB_R_STRIDE(vis)	(vis->r_frame->buffer.plb.stride)
+#define LIBGGI_FB_W_STRIDE(vis)	(vis->w_frame->buffer.plb.stride)
+
 #endif /* _ggi_internal_h_ */
 
