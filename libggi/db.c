@@ -35,6 +35,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.2  1998/06/19 22:22:10  marcus
+ *	Merged libggi.h + libggi_db.h -> libggi.h
+ *	
  *	Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
  *	Degas initial checkin
  *	
@@ -61,9 +64,7 @@
  */
 
 #include "internal.h"
-#include <ggi/libggi_db.h>
-
-#undef putc
+#include <ggi/libggi.h>
 
 /************** DirectBuffer calls ****************/
 

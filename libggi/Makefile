@@ -90,9 +90,7 @@ ifeq ($(OS),IRIX)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
 	cp -f include/ggi/libggi.h $(INST_INCLUDE)
-	cp -f include/ggi/libggi_db.h $(INST_INCLUDE)
 	chmod 644 $(INST_INCLUDE)/libggi.h
-	chmod 644 $(INST_INCLUDE)/libggi_db.h
 	ln -sf $(INST_LIB)/ggi /usr/lib$(_IRIX_ARCH)/ggi
 	ln -sf $(INST_LIB)/libggi.$(DLLEXT) /usr/lib$(_IRIX_ARCH)/libggi.$(DLLEXT)
 	ln -sf $(INST_LIB)/libggi.$(DLLEXT).$(SOMAJOR) /usr/lib$(_IRIX_ARCH)/libggi.$(DLLEXT).$(SOMAJOR)
@@ -102,8 +100,7 @@ else
 	install $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
-	install -m 0644 include/ggi/libggi.h $(INST_INCLUDE)
-	install -m 0644 include/ggi/libggi_db.h $(INST_INCLUDE)
+	install -m 0644 include/ggi/*.h $(INST_INCLUDE)
 	$(LDCONFIG)
 endif
 
