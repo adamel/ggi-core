@@ -1,3 +1,12 @@
+1999-08-12 Steve Cheng [steve@ggi-project.org]
+
+	* doc/libgii-api.sgml, doc/man/*
+	Big fat warning that says to use ggiEvent*() instead of LibGII
+	functions when using LibGGI.
+
+	* doc/libgii-user.sgml
+	Updated references to other files.
+
 1999-06-30 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gg/cleanup.c, gii/unix.c, input/spaceorb/input.c, filter/keytrans/filter.c:
