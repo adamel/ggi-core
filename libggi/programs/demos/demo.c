@@ -349,9 +349,9 @@ int main(int argc, char **argv)
 	}
 
 	/* that's what we try. See what we get ... */
-	fprintf(stderr,"Trying mode ");
-	ggiFPrintMode(stderr,&mode);
-	fprintf(stderr,"\n");
+	printf("Trying mode ");
+	ggiFPrintMode(stdout,&mode);
+	printf("\n");
 
 	/* Is the mode possible ? If not, a better one will be
 	 * suggested. 
@@ -359,9 +359,9 @@ int main(int argc, char **argv)
 
 	ggiCheckMode(vis,&mode);
 
-	fprintf(stderr,"Suggested mode ");
-	ggiFPrintMode(stderr,&mode);
-	fprintf(stderr,"\n");
+	printf("Suggested mode ");
+	ggiFPrintMode(stdout,&mode);
+	printf("\n");
 
 	err=ggiSetMode(vis,&mode);   /* now try it. it *should* work! */
 	
@@ -414,11 +414,11 @@ int main(int argc, char **argv)
 	map[0].b=0xFFFF;
 	
 	white=ggiMapColor(vis, &map[0]);
-	fprintf(stderr,"white=%d\n", white);
+	printf("white=%d\n", white);
 
 	map[0].r= map[0].g= map[0].b= 0x0;
 	black=ggiMapColor(vis, &map[0]);
-	fprintf(stderr,"black=%d\n", black);
+	printf("black=%d\n", black);
 
 	/* Set the drawing color to black and clear the screen.
 	   (The screen is cleared to black at setmode time, but the
@@ -490,6 +490,7 @@ int main(int argc, char **argv)
 		 */
 		if (ggiKbhit(vis)) break;
 	}
+	fprintf(stderr, "Puts(): %d strings\n", i);
 
 	/* Check the colormapping code. Draw four horizontal bars in red/green
 	 * blue and grey.
@@ -586,6 +587,7 @@ int main(int argc, char **argv)
 		ggiCrossBlit(memvis, 0, 0, 80, 8, vis, x, y);
 		if (ggiKbhit(vis)) break;
 	}
+	fprintf(stderr, "CrossBlit(): %d blits\n", i);
 
 	ggiClose(memvis);
 	
@@ -622,7 +624,7 @@ int main(int argc, char **argv)
 		if (y>(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
 		if (ggiKbhit(vis)) break;
 	}
-	fprintf(stderr, "DrawBox(): %d boxes\n", i);
+	printf("DrawBox(): %d boxes\n", i);
 
 	/* SetOrigin is for panning around a larger virtual screen.
 	 * There are no guarantees this works. Just as with splitline.
@@ -806,7 +808,7 @@ int main(int argc, char **argv)
 		ggiDrawLine(vis, x, y, w, h);
 		if (ggiKbhit(vis)) break;
 	}
-	fprintf(stderr,"DrawLine(): %d lines\n", i);
+	printf("DrawLine(): %d lines\n", i);
 		
 	/* CopyBox tests */
 
@@ -825,7 +827,7 @@ int main(int argc, char **argv)
 			   /* to */ sx_5 - 1, sy_5);
 		if (ggiKbhit(vis)) break;
 	}
-	fprintf(stderr,"CopyBox(): %d seconds\n", TestTime());
+	printf("CopyBox(): %d boxes\n", i);
 
 	/* Check color packing i.e. converting an array of ggi_color to
 	 * somethat that ggiPutHline() etc. can use.
