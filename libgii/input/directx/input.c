@@ -514,6 +514,7 @@ GII_di_poll(gii_input *inp, void *arg)
 	DWORD Joy_Buffer[2 * GII_DX_BUFFER_SIZE];
 	gii_event_mask return_mask = 0;
 	struct timeval now = { 0, 0 };
+	int sent_abs;
 
 	_gii_dx_GetKBInput(priv, &KB_Elements, (char *) KB_Buffer);
 	if (priv->repeat_key != -1)
@@ -609,22 +610,18 @@ GII_di_poll(gii_input *inp, void *arg)
 		if (CurPos.y >= WinSize.bottom)
 			CurPos.y = WinSize.bottom - 1;
 	}
+	sent_abs = 0;
 	for (i = 0; i < Ptr_Elements; i++) {
 		switch (Ptr_Buffer[2 * i]) {
 		case DIMOFS_X:
 		case DIMOFS_Y:
-			if(inp->curreventmask & emPtrAbsolute) {
+			if (!sent_abs
+			    && (inp->curreventmask & emPtrAbsolute)) {
 				/* abs; must send both x and y */
 				return_mask |= GII_send_ptr(inp, 0,
 					DIMOFS_X, CurPos.x,
 					DIMOFS_Y, CurPos.y);
-				if((i+1 < Ptr_Elements)
-				   && (Ptr_Buffer[2*i  ] == DIMOFS_X)
-				   && (Ptr_Buffer[2*i+2] == DIMOFS_Y))
-				   	/* already sent y, silence the
-				   	 * double notification
-				   	 */
-					++i;
+				sent_abs = 1;
 			}
 
 			if(!(inp->curreventmask & emPtrRelative))
@@ -696,6 +693,7 @@ GII_di_poll(gii_input *inp, void *arg)
 			}
 		}
 	}
+
 	return return_mask;
 }
 
@@ -823,7 +821,7 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 	gii_di_priv_dev *dev = NULL;
 
 	do {
-		if ((ev->any.target & ~GII_SUBLIBMASK) == inp->origin)
+		if ((ev->any.target & GII_MAINMASK) == inp->origin)
 			break;
 		if (ev->any.target == GII_EV_TARGET_ALL)
 			break;
@@ -982,13 +980,16 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 
 	/* Don't say both emPtrRelative and emPtrAbsolute... */
 	inp->curreventmask |= emKey |
-	    emPtrRelative |
+	    emPtrAbsolute |
 	    emPtrButtonPress | emPtrButtonRelease;
 
 	inp->flags = GII_FLAGS_HASPOLLED;
 	inp->maxfd = 0;
 
 	initkb();
+
+	di_devinfo_ptr.num_buttons = GetSystemMetrics(SM_CMOUSEBUTTONS);
+
 	send_devinfo(inp, priv->originkey, &di_devinfo_key);
 	send_devinfo(inp, priv->originptr, &di_devinfo_ptr);
 	for (dev = priv->devs; dev; dev = dev->next)

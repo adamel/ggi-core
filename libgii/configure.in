@@ -787,9 +787,15 @@ if test "x$use_debug" = "xyes"; then
   fi
 fi
 
-if test "$blah_prog_cc_is_pgc" = "yes"; then
-  CFLAGS="$CFLAGS -D__PRETTY_FUNCTION__=\\"?\\""
-fi
+dnl only a few gcc-compatible compilers support __PRETTY_FUNCTION__
+AC_TRY_COMPILE([
+#include <stdio.h>
+],[
+int main(void) {
+  printf("Hello, %s !\n", __PRETTY_FUNCTION__);
+  return 0;
+}
+], [], [CFLAGS="$CFLAGS -D__PRETTY_FUNCTION__=\\\"?\\\""])
 
 # Check for darwin at the very end and set up the Objective C compiler
 # We do this here so that we get the full CFLAGS into OBJCFLAGS

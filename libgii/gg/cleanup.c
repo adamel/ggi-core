@@ -608,7 +608,7 @@ static int cleanup_latch = 0;
 
 static void sighandler(int signum)
 {
-	unsigned int i, sli;
+	unsigned int sli;
 	ggsighandler *curfunc, *deadfunc;
 	funclist *run_cus = NULL;
 	int cleanup_latch_check;
@@ -741,7 +741,7 @@ static void sighandler(int signum)
 	/* We are not overloading another handler */
 	if (curfunc == sighandler || curfunc == SIG_DFL) {
 		/* We only want to run once, so stay unregistered */
-		siglist[i].oldhandler = SIG_ERR;
+		siglist[sli].oldhandler = SIG_ERR;
 		return;
 	}
 

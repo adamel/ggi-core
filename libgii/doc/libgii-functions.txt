@@ -80,9 +80,6 @@ See also
 
 
 
-
-
-
 Make LibGII thread-safe
 ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -130,13 +127,11 @@ See Also
 
 
 
-
-
-
 Exit LibGII programs for fatal errors
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 giiPanic
+
 
 Synopsis
 --------
@@ -178,6 +173,7 @@ Open, join, split and close inputs
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 giiOpen giiJoinInputs giiSplitInputs giiClose
+
 
 Synopsis
 --------
@@ -259,7 +255,7 @@ Return value
 
 `giiOpen` and `giiJoin` return the opened or joined input, or `NULL`
 for error.  The `gii_input_t` type is opaque to the programmer and can
-only be used through GGI functions.
+only be used through GII functions.
 
 
 `giiClose` returns `GGI_OK` (== 0) for OK, otherwise an error code.
@@ -339,9 +335,6 @@ See Also
 
 
 
-
-
-
 Set the types of events queued
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -403,13 +396,11 @@ See Also
 
 
 
-
-
-
 Wait for and receive events
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 giiEventPoll giiEventSelect giiEventsQueued giiEventRead
+
 
 Synopsis
 --------
@@ -520,6 +511,7 @@ Inject an event into the input
 
 .. manpage:: 3 giiEventSend
 
+
 Synopsis
 --------
 
@@ -554,9 +546,6 @@ See Also
 --------
 
 :man:`giiEventPoll(3)`
-
-
-
 
 
 
@@ -612,9 +601,6 @@ See Also
 --------
 
 :man:`giiQueryValInfo(3)`
-
-
-
 
 
 

@@ -1,6 +1,5 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
-man_MANS = mhub.1
 noinst_PROGRAMS = demo inputinfo filter cpuinfo tasksched
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
@@ -16,4 +15,4 @@ tasksched_LDADD = ${LIBGG}
 
 xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 
-EXTRA_DIST = $(man_MANS)
+EXTRA_DIST = mhub.txt xsendbut.txt

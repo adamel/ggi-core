@@ -74,7 +74,9 @@ man_MANS = \
  input-mouse.7	\
  input-tcp.7	\
  libgg.7	\
- libgii.7	
+ libgii.7	\
+ mhub.1	\
+ xsendbut.1	
 
 
 EXTRA_DIST = $(man_MANS)

@@ -94,3 +94,6 @@ See Also
 .. include:: ../input/tcp/man.txt
 .. include:: ../input/linux_evdev/man.txt
 .. include:: ../input/lk201/man.txt
+
+.. include:: ../demos/mhub.txt
+.. include:: ../demos/xsendbut.txt

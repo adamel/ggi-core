@@ -1008,15 +1008,15 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 		if (origin == idx->origin) 
 			goto haveit;
 
-		for(di=idx->devinfo;di;di=di->next)
+		for (di=idx->devinfo;di;di=di->next)
 			if (di->origin==origin)
 				goto haveit;
 
-		trynextone:
+	trynextone:
 		idx = idx->next;
 		continue;
 
-		haveit:
+	haveit:
 		if (inp == idx) {
 			/* Ooops - we try to split off the _first_ input. This is a special case.
 			 */
@@ -1028,9 +1028,10 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 			inp->safequeue = NULL;
 			if (inp->cache != NULL) {
 				inp->cache->count--;
-				if (inp->cache->count == 0) 
+				if (inp->cache->count == 0) {
 					_giiCacheFree(inp->cache);
-				inp->cache = _giiCacheAlloc();
+					inp->cache = _giiCacheAlloc();
+				}
 				inp->cache->count++;
 			}
 

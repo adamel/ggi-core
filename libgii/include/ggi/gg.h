@@ -111,7 +111,7 @@ struct gg_task {
 
 GGAPIFUNC int ggAddTask(struct gg_task *task);
 GGAPIFUNC int ggDelTask(struct gg_task *task);
-GGAPIFUNC int ggTimeBase(void);
+GGAPIFUNC uint32 ggTimeBase(void);
 
 
 /*
@@ -261,6 +261,7 @@ enum gg_swartype {
 	GG_SWAR_ADV3DNOW=	0x00000100, /* Implies MMX enhancements */
 	GG_SWAR_MAX	=	0x00000200,
 	GG_SWAR_SIGD	=	0x00000400, /* 32b or 64b?? */
+	GG_SWAR_SSE3    =	0x00000800,
 
 #ifdef GG_HAVE_INT64
 
