@@ -30,6 +30,7 @@
 
 
 #include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_debug.h>
 
 #ifdef HAVE_NCURSES_H
 #include <ncurses.h>

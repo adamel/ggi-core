@@ -29,7 +29,6 @@
 #define _GGI_GALLOC_INT_H
 
 #include <ggi/internal/internal.h>
-#include <ggi/internal/galloc_debug.h>
 #include <ggi/internal/rm.h>
 
 #define HAVE_STRUCT_GALLOC

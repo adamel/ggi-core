@@ -27,6 +27,7 @@
 */
 
 #include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_debug.h>
 
 
 int ggiGAIsCompoundHead(ggiGA_resource_handle handle)

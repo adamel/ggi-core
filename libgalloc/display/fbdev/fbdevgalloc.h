@@ -24,6 +24,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #define _GGI_GALLOC_DISPLAY_FBDEV_H
 
 #include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_debug.h>
 #include <ggi/display/fbdev.h>
 
 /*-* Function prototypes */

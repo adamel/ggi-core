@@ -27,6 +27,7 @@
 */
 
 #include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_debug.h>
 
 
 /* "external" API */
