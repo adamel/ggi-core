@@ -123,7 +123,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (LIBGGI_GC(vis) == NULL) {
 		return GGI_ENOMEM;
 	}
-	TRUEEMU_PRIV(vis) = priv = malloc(sizeof(*priv));
+	LIBGGI_PRIVATE(vis) = priv = malloc(sizeof(*priv));
 	if (priv == NULL) {
 		goto out_freegc;
 	}
