@@ -313,11 +313,13 @@ fi
 
 case "$host" in
 i386-* | i486-* | i586-* | i686-*)
-             AC_DEFINE(COMPILING_FOR_X86);;
+	AC_DEFINE(COMPILING_FOR_X86);;
 sparc64-*)
-             AC_DEFINE(COMPILING_FOR_SPARC64);;
+	AC_DEFINE(COMPILING_FOR_SPARC64);;
 alpha-*)
-             AC_DEFINE(COMPILING_FOR_ALPHA);;
+	AC_DEFINE(COMPILING_FOR_ALPHA);;
+powerpc-*)
+	AC_DEFINE(COMPILING_FOR_POWERPC);;
 esac
 
 AC_MSG_CHECKING([for TIOCMSET in termios.h or sys/ioctl.h])
@@ -839,12 +841,14 @@ fi
 # We do this here so that we get the full CFLAGS into OBJCFLAGS
 case "${host}" in
   *-*-darwin* | *-*-rhapsody*)
-	OBJC="cc"
+	OBJC="$CC"
 	OBJCFLAGS="$CFLAGS"
 	OBJCDEPMODE="$CCDEPMODE"
+	OBJCCOMPILE="$CCCOMPILE"
 	AC_SUBST(OBJC)
 	AC_SUBST(OBJCFLAGS)
 	AC_SUBST(OBJCDEPMODE)
+	AC_SUBST(OBJCCOMPILE)
 	os_darwin=yes
 	;;
   *)
