@@ -288,10 +288,18 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		vis->input = giiOpen(inputstr, NULL);
 
 		if (vis->input == NULL) {
-			fprintf(stderr, "display-fbdev: Couldn't open kbd.\n");
-			close(LIBGGI_FD(vis));
-			free(priv->normalgc); free(priv);
-			return GGI_DL_ERROR;
+			fprintf(stderr,
+"display-fbdev: Unable to open linux-kbd, trying stdin input.\n");
+			/* We're on the Linux console so we want ansikey. */
+			vis->input = giiOpen("stdin:ansikey", NULL);
+			if (vis->input == NULL) {
+				fprintf(stderr,
+"display-fbdev: Unable to open stdin input, try running with '-nokbd'.\n");
+				close(LIBGGI_FD(vis));
+				free(priv->normalgc);
+				free(priv);
+				return GGI_DL_ERROR;
+			}
 		}
 	}
 	if (priv->inputs & FBDEV_INP_MOUSE) {
