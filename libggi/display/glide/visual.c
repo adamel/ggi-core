@@ -115,7 +115,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		vtswarg.dohalt     = &priv->dohalt;
 		vtswarg.autoswitch = &priv->autoswitch;
 		vtswarg.onconsole = 0;
-		vtswarg.forcenew = 0;
+		if (getenv("GGI_NEWVT")) {
+			vtswarg.forcenew = 1;
+		} else {
+			vtswarg.forcenew = 0;
+		}
 
 		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
 		    != NULL) {
