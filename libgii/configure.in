@@ -196,7 +196,6 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
 	termios.h vgl.h windows.h winsock.h winsock2.h dinput.h	\
-	sys/select.h						\
 	)
 
 
@@ -230,10 +229,6 @@ fi
 
 GGI_CHECK_TYPES
 
-SELECT_INCLUDE=""
-if test "x$ac_cv_header_sys_select_h" = "xyes"; then
-  SELECT_INCLUDE='#include <sys/select.h>'
-fi
 
 if test "$ac_cv_header_winsock2_h" = "yes"; then
   TIMEVAL_INCLUDE='#include <winsock2.h>	/* defines struct timeval */'
@@ -851,7 +846,6 @@ AM_CONDITIONAL(OS_DARWIN, test "$os_darwin" = "yes" )
 dnl ========================================================================
 dnl Write output
 
-AC_SUBST(SELECT_INCLUDE)
 AC_SUBST(TIMEVAL_INCLUDE)
 AC_SUBST(USLEEP_INCLUDE1)
 AC_SUBST(USLEEP_INCLUDE2)
