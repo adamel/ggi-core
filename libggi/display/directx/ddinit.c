@@ -328,6 +328,11 @@ WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     EndPaint(hWnd, &ps);
     return 0;
 
+  case WM_CLOSE:
+    if (!priv->hParent)
+      exit(1);
+    break;
+
   }
   return DefWindowProc(hWnd, message, wParam, lParam);
 }
