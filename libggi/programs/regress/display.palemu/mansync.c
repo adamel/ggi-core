@@ -22,6 +22,6 @@
 #include <ggi/ggi.h>
 
 
-#define DISPLAYSTR	"display-palemu:(display-auto)"
+#define DISPLAYSTR	"display-palemu"
 
 #include "../display.mansync/mansync.inc.c"
