@@ -1,0 +1,74 @@
+.TH "ggiGAAdd" 3 GGI
+.SH NAME
+\fBggiGAAdd\fR, \fBggiGAAddMode\fR : Add a resource given properties to a LibGAlloc request list
+.SH SYNOPSIS
+.nb
+#include <ggi/galloc.h>
+
+int ggiGAAdd(ggiGA_resource_list *reqlist,
+             struct ggiGA_resource_props *props, 
+             enum ggiGA_resource_type t, ggiGA_resource_handle *handle);
+
+int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
+                 ggi_mode *mode, ggi_directbuffer *db,
+                 ggiGA_resource_handle *handle);
+.fi
+.SH DESCRIPTION
+\fBggiGAAdd\fR places a resource of type t with a copy of the properties
+pointed to by \fBprops\fR at the end of a request list.  If not
+\fBNULL\fR, the parameter \fBres\fR contains a handle to the resource in
+the request list, for use retreiving information from it later.
+
+Usually instead of \fBggiGAAdd\fR, extensions will provide their own
+function to add a request for the type of objects that they manage.
+
+\fBggiGAAddMode\fR places a resource of type \fBGA_RT_FRAME\fR with a copy of
+the ggi_mode pointed to by \fBmode\fR at the end of a request list. If
+not \fBNULL\fR, the parameter \fBres\fR is set to a handle to the
+framebuffer resource in the request list, for use retreiving
+information from it later.
+
+An optional ggi_directbuffer may be supplied to \fBggiAddMode\fR via the
+pointer \fBdb\fR.  If \fBdb\fR is not \fBNULL\fR, the contents of that
+structure will also be copied into the resource.  Doing so constitutes
+the initiation of advanced mode layout negotiation, so don't do that
+unless you really want to negotiate mode layout. (Note: LibGAlloc
+currently does not allow use of the GGI \fIextended\fR pixelformat, which
+noone seems to be using anyway.)
+.SH RETURN VALUE
+Returns \fBGALLOC_OK\fR (== \fB0\fR) on success, or an error code if the
+addition fails or the supplied parameters are invalid.
+.SH EXAMPLE
+ggiGAAdd/ggiGAAddMode Example:
+
+.nb
+ggi_visual_t vis;
+ggiGA_resource_list request, result;
+ggiGA_ResourceProperties props;
+ggi_mode mode;
+ggiGA_resource_handle res;
+ggiInit();
+vis = ggiOpen(NULL);
+ggiGAAttach(vis);
+
+ggiCheckMode(vis, 640, 480, 640, 480, &mode);
+
+props.size.area.x     = 320;
+props.size.area.y     = 200;
+props.sub.tank.graphtype  = GT_AUTO;
+
+ggiGAAdd(&request, &props, GA_RT_SPRITE_SPRITE, &res);
+ggiGAAddMode(vis, &request, mode, NULL, NULL);
+
+if (ggiGACheck(vis, request, &result)) {
+      print("Check failed\n");
+      autopsy(result);
+}
+else if (ggiGASet(vis, request, &result)) {
+      print("Unexpected failure to Set\n");
+      autopsy(result);
+}
+ggiGADetach(vis);
+ggiGAExit();
+ggiExit();
+.fi

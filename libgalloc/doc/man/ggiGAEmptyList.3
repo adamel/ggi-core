@@ -1,0 +1,44 @@
+.TH "ggiGAEmptyList" 3 GGI
+.SH NAME
+\fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR : Free LibGAlloc resource list structure
+.SH SYNOPSIS
+.nb
+#include <ggi/galloc.h>
+
+int ggiGAEmptyList(ggiGA_resource_list *list);
+
+int ggiGAEmptyFailures(ggiGA_resource_list *list);
+.fi
+.SH DESCRIPTION
+\fBggiGAEmptyList\fR frees the request list linked list structures and all
+attached properties, modes, and private structure members.
+\fBggiGAEmptyFailures\fR empties the rest of the list starting at the
+first failed resource.
+
+Do not worry: if you have used \fBggiGASet\fR successfully on the list,
+then GAlloc is keeping an internal copy which you can get back with
+\fBggiGAGet\fR.
+
+Do worry: If you have gotten any handles, properties, modes,
+directbuffer structures, or private data structures from the destroyed
+resources, then they are now pointing at invalid memory addresses.  If
+you want to keep them, you must copy them before calling
+\fBggiGAEmptyList\fR.
+.SH RETURN VALUE
+Returns \fBGALLOC_OK\fR (== \fB0\fR) on success, or a non-zero error if passed
+an invalid list.
+.SH EXAMPLE
+.nb
+ggi_visual_t vis;
+ggiGA_resource_list list;
+ggiGA_resource_handle handle;
+struct ggiGA_ResourceProperties *props, copy;
+
+ggiGAGet(vis, &list);
+handle = ggiGetHandle(list, oldrequesthandle);
+props = ggiGetProperties(handle);
+if (handle != NULL)
+   memcpy(&copy, props, sizeof(struct ggiGA_ResourceProperties));
+ggiEmptyList(list);
+list == NULL;
+.fi

@@ -1,3 +1,43 @@
-man_MANS = ggiGAAdd.3ggi ggiGAAddGraphMode.3ggi ggiGAAddMode.3ggi ggiGAAddSimpleMode.3ggi ggiGAAddTextMode.3ggi ggiGAAttach.3ggi ggiGACheck.3ggi ggiGAClearProperties.3ggi ggiGADetech.3ggi ggiGAEmptyFailures.3ggi ggiGAEmptyList.3ggi ggiGAExit.3ggi ggiGAGet.3ggi ggiGAGetProperties.3ggi ggiGAGetState.3ggi ggiGAGetType.3ggi ggiGAGetVisual.3ggi ggiGAGetggiDB.3ggi ggiGAGetggiMode.3ggi ggiGAHandle.3ggi ggiGAInit.3ggi ggiGAIsCarb.3ggi ggiGAIsFailed.3ggi ggiGAIsModified.3ggi ggiGAIsMotor.3ggi ggiGAIsTank.3ggi ggiGARelease.3ggi ggiGAReleaseList.3ggi ggiGASet.3ggi ggiGASetState.3ggi ggiGASetType.3ggi ggiGAanprintf.3ggi
+man_MANS = \
+ ggiGAAdd.3	\
+ ggiGAAddGraphMode.3	\
+ ggiGAAddMode.3	\
+ ggiGAAddSimpleMode.3	\
+ ggiGAAddTextMode.3	\
+ ggiGAAttach.3	\
+ ggiGACheck.3	\
+ ggiGADetach.3	\
+ ggiGAEmptyFailures.3	\
+ ggiGAEmptyList.3	\
+ ggiGAExit.3	\
+ ggiGAGet.3	\
+ ggiGAGetGGIDB.3	\
+ ggiGAGetGGIMode.3	\
+ ggiGAGetProperties.3	\
+ ggiGAGetVisual.3	\
+ ggiGAHandle.3	\
+ ggiGAInit.3	\
+ ggiGAIsCarb.3	\
+ ggiGAIsFailed.3	\
+ ggiGAIsModified.3	\
+ ggiGAIsMotor.3	\
+ ggiGAIsTank.3	\
+ ggiGARelease.3	\
+ ggiGAReleaseList.3	\
+ ggiGASet.3	\
+ ggiGA_carb_props.3	\
+ ggiGA_mode.3	\
+ ggiGA_motor_props.3	\
+ ggiGA_resource_handle.3	\
+ ggiGA_resource_list.3	\
+ ggiGA_resource_props.3	\
+ ggiGA_resource_state.3	\
+ ggiGA_resource_type.3	\
+ ggiGA_storage_type.3	\
+ ggiGA_tank_props.3	\
+ ggiGAanprintf.3	\
+ libgalloc-usage.7	\
+ libgalloc.7	\
+
 
 EXTRA_DIST = $(man_MANS)

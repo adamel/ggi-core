@@ -1,0 +1,53 @@
+.TH "ggiGA_tank_props" 3 GGI
+.SH NAME
+\fBggiGA_tank_props\fR : Tank resource properties
+.SH SYNOPSIS
+.nb
+#include <ggi/ga_prop.h>
+
+struct ggiGA_tank_props {
+
+      union {
+              ggi_coord area;
+              uint32 linear;
+      } buf_snap;
+
+      /* A vague description of the buffer pixel format */
+      ggi_graphtype gt;
+
+      /* Pointer to a *shared* detailed description of the pixel format */
+      ggi_directbuffer *db;
+
+      /* Pointers to access buffer data.
+         These are surrogates to the pointers in the shared *db */
+      void *read, *write;
+};
+.fi
+.SH DESCRIPTION
+A tank resource represents data to be moved by a motor.  The tank
+properties describe the layout this data is stored with.  They are
+accessible under the union member \fBsub.tank\fR.  The common properties
+member size refers to the size of the data stored in the tank; the
+units are usually pixels, but it depends on the type of the resource.
+The qty feild requests several of the same sized objects, or, if set
+to \fBGGI_AUTO\fR (zero), will grab as many of the resources as will
+fit.
+.SH BUFFER LAYOUT
+A standard \fBggi_graphtype\fR for the tank data is provided for in the
+\fBgt\fR member.  Also, a pointer to a standard \fBggi_directbuffer\fR structure
+is provided for in the \fBdb\fR member (this db structure is often shared
+between many resources, and so should \*fBnot*\fR be freed.)  Separate pointers
+to access the data in the tank for read and write access are provided.
+These are to be used instead of the read and write pointers in the
+directbuffer structure.
+.SH BUFFER SNAP
+Within the buffer space allocated for a tank, there may be a snap
+grid (as described above for motors) or linear alignment restriction
+on operations performed on the data, such that those operations can
+only address data starting at certain locations in the buffer.  The
+\fBbuf_snap\fR member provides an embelishment of the db member's alignment
+restrictions, and may be addressed as a vector 
+(\fBsub.tank.buf_snap.area.x\fR, \fBsub.tank.buf_snap.area.y\fR), or as a 
+linear quantity (\fBsub.tank.buf_snap.linear\fR).
+.SH SEE ALSO
+\fBggiGA_resource_props(3)\fR

@@ -1,0 +1,98 @@
+.TH "ggiGA_resource_list" 3 GGI
+.SH NAME
+\fBggiGA_resource_list\fR, \fBggiGA_resource_handle\fR : Resource lists
+.SH SYNOPSIS
+.nb
+#include <ggi/galloc.h>
+
+typedef struct ggiGA_resource *ggiGA_resource_list;
+
+typedef struct ggiGA_resource *ggiGA_resource_handle;
+.fi
+.SH DESCRIPTION
+LibGAlloc is more a "protocol" than anything else.  If that is the
+case, then the resource, LibGAlloc's fundamental unit, is the
+\fIpacket header\fR.  All of LibGAlloc's internal operations use linked
+lists of resources which are handled with the opaque types
+\fBggiGA_resource_list\fR and \fBggiGA_resource_handle\fR.  The types are
+opaque because inside is linked list control structure, and some other
+LibGAlloc accounting information.  Since it is opaque, access to the
+values inside is forbidden, except for the items for which API
+functions are provided to access, which mainly alter the type and the
+state of the resource.  Values that may be assigned to the type and
+the state parameters are defined in \fBggi/ga_types.h\fR.
+
+LibGAlloc's API is designed such that many extensions will not need to
+manipulate resources directly.  Instead a lot of resources will be
+manipulated solely with the \fIproperties\fR structure described
+elsewhere.  However, some features will exceed the properties
+structure, and in addition to, or instead of, the properties
+structure, a resource can have a private data structure which can be
+loaded with the \fBggiGASetPriv\fR, \fBggiGAGetPriv\fR functions.  Those are
+functions only to be used by extension authors, however, because using
+a private structure implies that you will be placing special support
+in a LibGAlloc helper library or target that will handle the data on
+the other side of LibGAlloc's information flow.  LibGAlloc will
+faithfully copy and free the contents of the private data, but it does
+not understand them.  An important consequence of this fact is that no
+nested data structures are allowed in a private data area.
+.SH THE REQUEST LIST
+Before we go on to describe the resource state, time should be taken to
+understand how a linked list of resources, which we refer to as the
+\fIrequest list\fR, is used to allocate feature resources. In the below
+discussion we should think of LibGAlloc as a foreign tourist on an
+international airplane flight, who is trying to buy as many cigarettes as
+he can from some of the other passengers, but has to pay in the currency
+accepted in their country.  Not every resource uses just
+\fIbytes of video RAM\fR; They all have their own form of currency.  For
+the purpose of this discussion though, we will ignore what kind of
+currency is being used, and instead we will talk about a resource just
+using an amount of \fIspace\fR, and having \fIsizes\fR that say how much
+\fIspace\fR the resource uses.
+
+When a request list is processed, the list is taken in order, and
+space for each resource is budgeted until one of the resources does
+not fit.  If a resource does not fit, the list is discarded
+immediately and an error is returned to the user with a flag set in
+the offending resource.  The application may then try to modify the
+list and check again if it will fit, for as many times as it takes to
+get every item on the list approved by LibGAlloc.
+
+If a resource is submitted on the list that has a size set to
+\fBGGI_AUTO\fR, then that resource will be made as large as possible,
+and may consume all the available space, so that any more resources
+that need space will be failed.  This would make it very tedious to
+get a feature to be an optimal size because the application would have
+to submit the request with \fBGGI_AUTO\fR, find out what size the
+resource was budgeted at, and then reduce the size until everything
+fit.  This would result in the application needing to do a lot of the
+work LibGAlloc is supposed to take off of our hands, so we have built
+in a way to get around this problem.
+
+First, there is a way which you can put a resource into the list
+multiple times with different values.  This allows you to put a
+request for, say a \fB640x480x8\fR video mode at the top of the list,
+and then request all of your features, and the put a request for
+\fBGGI_AUTOxGGI_AUTOxGT_AUTO\fR at the end of the list.  That would
+guarantee you to get \fB640x480x8\fR at least, and then if there was
+space left over after the features had been allocated, the video mode
+would be upsized.  The section on \fItag groups\fR describes this process
+in more detail.
+
+Second, a resource can be flagged such that it is a \fIresource cap\fR. A
+\fIresource cap\fR immediately follows a resource of the same type, and
+any size in the cap resource must be set higher than the same value in
+the resource before it, or to \fBGGI_AUTO\fR. It is known that these two
+resources refer to the same instance of a feature, and so the amount
+of space allocated for it will be at least the amount of space
+requested by the first resource, but at most the amount requested by
+the \fIresource cap\fR.
+
+Finally, there are some resources that have meaning only when
+associated with another resource.  Resources can be either be a
+regular resource or a resource which refers to a regular resource.
+All resources that refer to a regular resource must immediately follow
+the regular resource (or its cap if it has one) in the list.  Each
+group of resource, resource cap and referring resources and their caps
+can be called a \fIcompound resource\fR.  These are described in more
+detail later.

@@ -1,0 +1,32 @@
+.TH "ggiGAAddSimpleMode" 3 GGI
+.SH NAME
+\fBggiGAAddSimpleMode\fR, \fBggiGAAddTextMode\fR, \fBggiGAAddGraphMode\fR : Simplified forms of ggiGAAddMode
+.SH SYNOPSIS
+.nb
+#include <ggi/galloc.h>
+
+int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+                       int xsize, int ysize,
+                       int frames,
+                       ggi_graphtype type,
+                       ggiGA_resource_handle *handle);
+
+int ggiGAAddTextMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+                     int cols, int rows,
+                     int vcols, int vrows,
+                     int fontsizex, int fontsizey,
+                     ggi_graphtype type,
+                     ggiGA_resource_handle *handle);
+
+int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
+                      int xsize, int ysize,
+                      int xvirtual, int yvirtual, ggi_graphtype type,
+                      ggiGA_resource_handle *handle);
+.fi
+.SH DESCRIPTION
+These functions are to \fBggiGAAddMode\fR what 
+\fBggiSetTextMode\fR, \fBggiSetGraphMode\fR and 
+\fBggiSetSimpleMode\fR are to \fBggiSetMode\fR.
+See the related manual pages.
+.SH SEE ALSO
+\fBggiGGAddMode(3)\fR, \fBggiGGAddMode(3)\fR
