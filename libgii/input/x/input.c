@@ -72,6 +72,13 @@ static Cursor make_cursor(Display *disp, Window win)
 	return mycrsr;
 }
 
+static int do_ungrab(Display *disp, Window win)
+{
+	XUngrabKeyboard(disp, win);
+	XUngrabPointer(disp, win);
+	return 0;
+}
+
 static int do_grab(Display *disp, Window win, Cursor crsr)
 {
 	if (XGrabKeyboard(disp, win, True, GrabModeAsync, GrabModeAsync,
@@ -279,11 +286,14 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 static int GII_x_close(gii_input *inp)
 {
 	x_priv  *priv = X_PRIV(inp);
-	
+
 	if (priv->xim) {
 		XDestroyIC(priv->xic);
 		XCloseIM(priv->xim);
 	}
+
+	do_ungrab(priv->disp, priv->win);
+
 	XDestroyWindow(priv->disp, priv->win);
 	XCloseDisplay(priv->disp);
 	free(priv);
@@ -409,10 +419,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	XMapRaised(disp, win);
 	XSync(disp, 0);
-	
+
 	/* Wait until window is mapped */
 	XNextEvent(disp, &xev);
-	
+
 	/* Move to top left corner in case the WM uses interactive placement */
 	XMoveWindow(disp, win, 0, 0);
 
