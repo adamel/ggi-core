@@ -90,40 +90,45 @@ int _ggi_x_do_blit(ggi_x_priv *priv, int x, int y, int w, int h)
 	}
 #ifdef HAVE_SHM
 	if (priv->have_shm) {
-		XShmPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
+		/* Sync before starting a new blit so we don't flood the
+		   X server with ShmPut requests. */
+		XSync(priv->xwin.x.display, 0);
+		XShmPutImage(priv->xwin.x.display, priv->xwin.window,
+			     priv->xwin.x.gc,
 			     priv->ximage, 
 			     priv->xoff+x, priv->yoff+y, /* panning ! */
 			     x, y,
 			     w, h, 0);
 
-		if (priv->ysplit<priv->visheight) {
-			XShmPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
+		if (priv->ysplit < priv->visheight) {
+			XShmPutImage(priv->xwin.x.display, priv->xwin.window,
+				     priv->xwin.x.gc,
 				     priv->ximage, 
 				     priv->xoff+x, priv->yoff+y,
 				     x, priv->ysplit,
 				     w, priv->visheight-priv->ysplit, 0);
 		}
-		/* We must sync before the app starts drawing to the buffer */
-		XSync(priv->xwin.x.display, 0);
 	} else 
 #endif
-		{
-		XPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
+	{
+		XPutImage(priv->xwin.x.display, priv->xwin.window,
+			  priv->xwin.x.gc,
 			  priv->ximage, 
 			  priv->xoff+x, priv->yoff+y, /* panning ! */
 			  x, y,
 			  w, h);
 
 		if (priv->ysplit<priv->visheight) {
-			XPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
+			XPutImage(priv->xwin.x.display, priv->xwin.window,
+				  priv->xwin.x.gc,
 				  priv->ximage, 
 				  priv->xoff+x, priv->yoff+y,
 				  x, priv->ysplit,
 				  w, priv->visheight - priv->ysplit);
 		}
-		/* Here a flush is enough */
-		XFlush(priv->xwin.x.display);
 	}
+	/* Now tell the X server to start blitting. */
+	XFlush(priv->xwin.x.display);
 
 	return 0;
 }
