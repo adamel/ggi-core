@@ -175,8 +175,8 @@ static int _GGIdomode(ggi_visual *vis)
 		vis->opdraw->setreadframe=GGIsetreadframe;
 		vis->opdraw->setwriteframe=GGIsetwriteframe;
 
-#if 0	/* Not implemented */
 		vis->opdraw->drawline=GGIdrawline;
+#if 0	/* Not implemented */
 		vis->opdraw->putc=GGIputc;
 		vis->opdraw->puts=GGIputs;
 #endif
@@ -258,7 +258,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		_ggiLock(currvis);
 
 		if(currvis->opdisplay->setmode(currvis, &sugmode)) {
-			fprintf(stderr, "display-tile: Error setting mode on visual #%d!", i);
+			fprintf(stderr, "display-tile: Error setting mode on visual #%d!\n", i);
 			_ggiUnlock(currvis);
 			return GGI_DL_ERROR;
 		}

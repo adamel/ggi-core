@@ -51,9 +51,8 @@ Use the arguments "-nodb" or "-usedb" to select.
 
 Non-DB mode still has some rough edges:
 
-There's no ggiDrawLine().  I know almost nothing about graphics algorithms. 
-There's lots of other things that an experienced graphics coder can optimize
-too.
+Optimization needed. e.g. if everything is in the same visual than just do
+a ggiPutBox rather than lots of ggiPutHLines.  Another is ggiCopyBox.
 
 An unavoidable limitation is that the ggiGet* calls will be very slow
 because it has to poll every tile for the data rather than just using the
