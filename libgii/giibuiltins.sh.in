@@ -138,7 +138,7 @@ void _giiInitBuiltins(void) {
     _inputsInstall();
 }
 
-void _${name}ExitBuiltins(void) {
+void _giiExitBuiltins(void) {
     _filtersUninstall();
     _inputsUninstall();
 }
