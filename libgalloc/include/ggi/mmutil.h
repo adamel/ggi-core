@@ -34,6 +34,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+
+/* Solaris doesn't have this!
+ */
 #ifdef HAVE_STDINT_H
 #include <stdint.h>
 #endif
@@ -623,7 +626,7 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 /**************** batchparm and batchop structures ***************************/
 
 struct batchparm {
-	u_int64_t *block;	/* 64bit aligned address of block data */
+	uint64_t *block;	/* 64bit aligned address of block data */
 	int offset;		/* Offset in block in bits of first value */
 #define BO_BP_OFFSET_MAX 32767
 #define BO_BP_OFFSET_MIN -32768
@@ -636,15 +639,15 @@ struct batchparm {
 	int access;		/* Describes endianness of block/parm field */
 	int transient;		/* Flags for handling transients */
 	union {			/* Argument to adjuster */
-		u_int64_t u64;
+		uint64_t u64;
 		int64_t s64;
 	} arg;
 	struct { /* in, out pointers value in to current batchop "row" */
 		union {		/*  pointer to current value */
-			u_int64_t *u64; /* 64bit-aligned */
-			u_int32_t *u32; /* 32bit-aligned */
-			u_int16_t *u16; /* 16bit-aligned */
-			u_int8_t  *u8;  /* 8bit-aligned  */
+			uint64_t *u64; /* 64bit-aligned */
+			uint32_t *u32; /* 32bit-aligned */
+			uint16_t *u16; /* 16bit-aligned */
+			uint8_t  *u8;  /* 8bit-aligned  */
 			int64_t   *s64; /* 64bit-aligned signed */
 			int32_t   *s32; /* 32bit-aligned signed */
 			int16_t   *s16; /* 16bit-aligned signed */
@@ -686,7 +689,7 @@ struct batchop {
 
 };
 
-batchop_t bo_calloc(int numparms, u_int64_t *defblock);
+batchop_t bo_calloc(int numparms, uint64_t *defblock);
 void bo_free(batchop_t this);
 bo_match_func	bo_def_match;
 bo_go_func	bo_def_go;
