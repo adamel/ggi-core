@@ -29,7 +29,7 @@
 
 #include "font/8x8"
 
-int GGIcharcellsize(ggi_visual *vis, int *width, int *height)
+int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
 {
 	/* The stubs' font is 8x8, so that is what we return */
 
@@ -64,12 +64,12 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 {
 	int char_w, char_h;
 
-	ggiGetCharCellSize(vis, &char_w, &char_h);
+	ggiGetCharSize(vis, &char_w, &char_h);
 
 	if ((char_w != 8) && (char_h != 8)) {
 
 		/* Either we're in text mode, or some sub-library has
-		 * overridden charcellsize _without_ overriding putc.
+		 * overridden charsize _without_ overriding putc.
 		 */
 		DPRINT("generic-stubs: putc was not overridden.\n");
 		return -1;
@@ -87,7 +87,7 @@ int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 	int count;
 	int char_w, char_h;
 
-	ggiGetCharCellSize(vis, &char_w, &char_h);
+	ggiGetCharSize(vis, &char_w, &char_h);
 	
 	/* vertically out of the clipping area ? */
 

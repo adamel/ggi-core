@@ -31,11 +31,15 @@
 #undef putc
 
 
-int GGIcharcellsize(ggi_visual *vis, int *width, int *height)
+/* FIXME: this seems broken. we are emulating graphics, but parent
+ * is text.
+ */
+
+int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
 {
 	MonotextHook *fh = LIBGGI_PRIVATE(vis);
 
-	return ggiGetCharCellSize(fh->parent, width, height);
+	return ggiGetCharSize(fh->parent, width, height);
 }
 
 int GGIputc(ggi_visual *vis, int x, int y, char c)

@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.10  1998/07/22 08:22:10  ajapted
+ *	Updated for ggiGetCharSize() change (removed the 'cell' from the name).
+ *	
  *	Revision 1.9  1998/07/19 06:37:43  ajapted
  *	Major: Updated text handling according to the docs. This means that
  *	ggiPuts() doesn't do any wrap-around or handling of CR or LF. Also added
@@ -261,8 +264,8 @@ int ggiPutc(ggi_visual *vis,int x,int y,char c)
 int ggiPuts(ggi_visual *vis,int x,int y,const char *str)
 { return vis->op2d->puts(vis,x,y,str); }
 
-int ggiGetCharCellSize(ggi_visual *vis, int *width, int *height)
-{ return vis->op2d->charcellsize(vis, width, height); }
+int ggiGetCharSize(ggi_visual *vis, int *width, int *height)
+{ return vis->op2d->getcharsize(vis, width, height); }
 
 
 int ggiFillscreen(ggi_visual *vis)

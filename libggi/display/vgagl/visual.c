@@ -63,7 +63,7 @@ int GGIdlinit(ggi_visual *visual,const char *args)
 
 	/* 
 	visual->op2d->putc=GGIputc;
-	visual->op2d->charcellsize=GGIcharcellsize;
+	visual->op2d->getcharsize=GGIgetcharsize;
 	visual->op2d->drawline=GGIdrawline;
 	visual->op2d->crossblit=GGIcrossblit;
 	*/

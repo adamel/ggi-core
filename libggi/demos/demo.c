@@ -66,8 +66,12 @@ void waitabit(void)
 
 #else
 	/* ggiGetc will blocking-wait for a keypress. 
+	 * we ignore shift keys.
 	 */
-	key = ggiGetc(vis);
+	do {
+		key = ggiGetc(vis);
+
+	} while ((key == GGI_KEY_VOID) || (GGI_KTYP(key) == GGI_KT_SHIFT));
 #endif
 
 	if ((key == 'q') || (key == 'Q'))	/* Q pressed */
@@ -92,7 +96,7 @@ void TestName(const char *name)
 	ggi_mode mode;
 
 	ggiGetMode(vis, &mode);
-	ggiGetCharCellSize(vis, &ch_width, &ch_height);
+	ggiGetCharSize(vis, &ch_width, &ch_height);
 	
 	ggiGetGCClipping(vis, &left, &top, &right, &bottom);
 	ggiSetGCClipping(vis, 0, 0, mode.visible.x, ch_height);
@@ -759,7 +763,7 @@ int main(int argc, char **argv)
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis,x,y,w,h);
-		if ((i % 400) == 0) ggiFlush(vis);
+		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -784,7 +788,7 @@ int main(int argc, char **argv)
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawLine(vis, x, y, w, h);
-		if ((i % 400) == 0) ggiFlush(vis);
+		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 		
@@ -794,18 +798,17 @@ int main(int argc, char **argv)
 	waitabit();
 
 	TestStart();
-	for (i=0; TestTime() < 2; i++) {
+	for (i=0; (i < sy_5*2) && (TestTime() < 2); i++) {
 		ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
-			   /* to */ sx_5*2, sy_5*2 - 2);
+			   /* to */ sx_5*2, sy_5*2 - 1);
 		usleep(10000);
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 
-	TestStart();
-	for (i=0; TestTime() < 2; i++) {
+	for (i=0; (i < sx_5*2) && (TestTime() < 4); i++) {
 		ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
-			   /* to */ sx_5 - 2, sy_5);
+			   /* to */ sx_5 - 1, sy_5);
 		usleep(10000);
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;

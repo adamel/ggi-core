@@ -66,7 +66,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	visual->op2d->getpixel=GGIgetpixel;
 	visual->op2d->putpixel=GGIputpixel;
 	visual->op2d->putc=GGIputc;
-	visual->op2d->charcellsize=GGIcharcellsize;
+	visual->op2d->getcharsize=GGIgetcharsize;
 
 	return GGI_DL_OP2D|GGI_DL_OPCOLOR;
 }

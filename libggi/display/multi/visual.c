@@ -123,7 +123,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	vis->op2d->putc=GGIputc;
 	vis->op2d->puts=GGIputs;
-	vis->op2d->charcellsize=GGIcharcellsize;
+	vis->op2d->getcharsize=GGIgetcharsize;
 
 	vis->op2d->drawpixel=GGIdrawpixel;
 	vis->op2d->putpixel=GGIputpixel;

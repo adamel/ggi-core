@@ -146,7 +146,7 @@ static int do_setmode(ggi_visual *vis)
 	vis->op2d->drawvline=GGIdrawvline;
 
 	vis->op2d->putc=GGIputc;
-	vis->op2d->charcellsize=GGIcharcellsize;
+	vis->op2d->getcharsize=GGIgetcharsize;
 
 	vis->op2d->putpixel=GGIputpixel;
 	vis->op2d->puthline=GGIputhline;

@@ -256,7 +256,7 @@ struct ggi_visual_op2d {
 
 	int (*putc)(ggi_visual *vis,int x,int y,char c);
 	int (*puts)(ggi_visual *vis,int x,int y,const char *string);
-	int (*charcellsize)(ggi_visual *vis,int *width,int *height);
+	int (*getcharsize)(ggi_visual *vis,int *width,int *height);
 
 	int (*dummy_misc[6])(void);	/* Place holders */
 

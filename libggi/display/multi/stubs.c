@@ -72,11 +72,11 @@ int GGIgetgammamap(ggi_visual *vis, int start, int len, ggi_color *cmap)
 	return ggiGetGammaMap(mm->vis_list->vis, start, len, cmap);
 }
 
-int GGIcharcellsize(ggi_visual *vis, int *width, int *height)
+int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 
-	return ggiGetCharCellSize(mm->vis_list->vis, width, height);
+	return ggiGetCharSize(mm->vis_list->vis, width, height);
 }
 
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)

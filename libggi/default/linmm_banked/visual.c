@@ -193,7 +193,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	/* visual->op2d->fillscreen=GGIfillscreen; */
         /* visual->op2d->putc=GGIputc; */
-        /* visual->op2d->charcellsize=GGIcharcellsize; */
+        /* visual->op2d->getcharsize=GGIgetcharsize; */
 
 	visual->op2d->drawpixel=GGIdrawpixel;
 	visual->op2d->_drawpixel=_GGIdrawpixel;

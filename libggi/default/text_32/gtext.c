@@ -29,7 +29,7 @@
 #define PIXEL_ADDR(vis, x, y)  \
 	((uint32 *) LIBGGI_FB_LINEAR(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
 
-int GGIcharcellsize(ggi_visual *vis, int *width, int *height)
+int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
 {
 	/* In text mode, the charsize is just 1x1 pixels */
 
