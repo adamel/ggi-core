@@ -49,25 +49,50 @@
 #define write_zeros   _ggi_file_write_zeros
 #define write_flush   _ggi_file_flush
 
-int GGI_file_flush(ggi_visual *vis, int tryflag)                                   
+static void dowritefile(ggi_visual *vis)
 {
 	FileHook *ff = FILE_PRIV(vis);
 	char cmdbuf[1024];
 
-	if (ff->flushcmd && ( ff->flushcnt%ff->flushevery) == 0) {
-
-		int cnt=ff->flushcnt/ff->flushevery;
-
-        	if (!(ff->flags & FILEFLAG_RAW)) {
-        		_ggi_file_rewind(vis);
-			(* ff->writer)(vis);
-		}
-
-		/* FIXME ! Need multiword options */
-		sprintf(cmdbuf,"%s %04d",ff->flushcmd,cnt);
-		system(cmdbuf);
+       	if (!(ff->flags & FILEFLAG_RAW)) {
+		_ggi_file_rewind(vis);
+		(* ff->writer)(vis);
 	}
+
+	sprintf(cmdbuf,ff->flushcmd,
+		ff->flushcnt,ff->flushcnt,ff->flushcnt,
+		ff->flushcnt,ff->flushcnt,ff->flushcnt,
+		ff->flushcnt,ff->flushcnt,ff->flushcnt,
+		ff->flushcnt,ff->flushcnt,ff->flushcnt);
+	system(cmdbuf);
 	ff->flushcnt++;
+}
+
+int GGI_file_flush(ggi_visual *vis, int tryflag)                                   
+{
+	FileHook *ff = FILE_PRIV(vis);
+	struct timeval now;
+
+	if (ff->flushcmd) { 
+		if ( ff->flushevery && (ff->flushtotal%ff->flushevery) == 0) {
+			dowritefile(vis);
+		}
+		if (ff->flushstep.tv_sec || ff->flushstep.tv_usec) {
+			gettimeofday(&now,NULL);
+			if (   now.tv_sec >  ff->flushlast.tv_sec || 
+			     ( now.tv_sec == ff->flushlast.tv_sec &&
+			       now.tv_usec > ff->flushlast.tv_usec) ) {
+				ff->flushlast.tv_sec +=ff->flushstep.tv_sec;
+				ff->flushlast.tv_usec+=ff->flushstep.tv_usec;
+				if (ff->flushlast.tv_usec    >=1000000) {
+					ff->flushlast.tv_usec-=1000000;
+					ff->flushlast.tv_sec++;
+				}
+				dowritefile(vis);
+			}
+		}
+	}
+	ff->flushtotal++;
 	return 0;
 }
 
@@ -287,6 +312,7 @@ static int _ggi_domode(ggi_visual *vis)
 
 int GGI_file_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
+	FileHook *ff = FILE_PRIV(vis);
 	int err;
 
 	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL) {
@@ -314,6 +340,8 @@ int GGI_file_setmode(ggi_visual *vis, ggi_mode *mode)
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 	DPRINT("display-file: change indicated\n",err);
 
+	ff->flushtotal = 0;
+	gettimeofday(&ff->flushlast,NULL);
 	return 0;
 }
 

@@ -63,8 +63,11 @@ typedef struct file_hook
 	uint8 buffer[FILE_BUFFER_SIZE];
 
 	char *flushcmd;
+	int   flushtotal;
 	int   flushevery;
 	int   flushcnt;
+	struct timeval	flushlast;
+	struct timeval	flushstep;
 
 } FileHook;
 
