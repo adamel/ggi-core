@@ -42,6 +42,16 @@ ggifunc_seteventmask	GGIseteventmask;
 
 ggifunc_setpalvec	GGI_aa_setpalvec;
 
+/* FIXME: Is this right? */
+giifunc_eventpoll	GII_aa_poll;
+/*
+giifunc_sendevent	GII_aa_sendevent;
+giifunc_seteventmask	GII_aa_seteventmask;
+giifunc_geteventmask	GII_aa_geteventmask;
+giifunc_getselectfdset	GII_aa_getselectfdset;
+giifunc_close           GII_aa_close;
+*/
+
 #define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
 
 #define MANSYNC_init(vis)   AA_PRIV(vis)->opmansync->init(vis)

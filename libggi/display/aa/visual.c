@@ -83,10 +83,40 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi =GGI_aa_getapi;
 	vis->opdisplay->setflags=GGI_aa_setflags;
 
-	/* Has Event management */
-	vis->opdisplay->eventpoll=GGI_aa_eventpoll;
-	vis->opdisplay->eventread=GGI_aa_eventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
+	{
+		gii_input *inp;
+		DPRINT_MISC("gii starting\n");
+
+		/* First allocate a new gii_input descriptor. */
+
+		if (NULL==(inp=_giiInputAlloc()))
+		{
+			DPRINT_MISC("giiInputAlloc failure.\n");
+			return GGI_DL_ERROR;
+		}
+		DPRINT_MISC("gii inp=%p\n",inp);
+
+		/* Now fill in the blanks. */
+
+		inp->priv=aainfo;	/* We need that in GII_aa_poll() */
+
+		/* What events _can_  we create at all ?
+		   Save useless polling time. */
+
+		inp->targetcan= emKeyPress | emKeyRelease | emKeyRepeat |
+				emPtrButtonPress | emPtrButtonRelease |
+				emPtrAbsolute ;
+
+		/* What events _do_ we generate by default ? */
+		inp->GIIseteventmask(inp,inp->targetcan);
+
+		/* We only need the "poll" function. For all others,
+		   defaults are fine. */
+		inp->GIIeventpoll=GII_aa_poll;
+
+		/* Now join the new event source in. */
+		vis->input=giiJoinInputs(vis->input,inp);
+	}
 
 	return GGI_DL_OPDISPLAY;
 }
