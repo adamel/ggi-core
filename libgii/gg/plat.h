@@ -90,11 +90,24 @@ extern void	*_gg_global_mutex;
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 #define HAVE_ARCH
 # include <windows.h>
-# define GGOPENLIB(filename)	LoadLibrary((filename))
+# define GGOPENLIB(filename)	ggWin32DLOpen((filename))
 # define GGOPENLIBGLOBAL(filename) GGOPENLIB(filename)
 # define GGGETSYM(handle,sym)	GetProcAddress((handle),(sym))
 # define GGCLOSELIB(handle)	FreeLibrary((handle))
-# define GGDLERROR()		NULL
+# define GGDLERROR()		ggWin32DLError()
+
+/* forward declarations
+ */
+
+#include <ggi/gg.h>
+
+__BEGIN_DECLS
+
+gg_module ggWin32DLOpen(const char *filename);
+const char *ggWin32DLError(void);
+
+__END_DECLS
+
 #endif	/* __WIN32__ */
 
 #endif

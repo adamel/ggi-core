@@ -31,7 +31,7 @@
 #include <ggi/internal/gii_debug.h>
 #include "libtcp.h"
 
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__CYGWIN__)
 #  ifdef HAVE_WINSOCK2_H
 #    include <winsock2.h>
 #  endif
@@ -44,7 +44,7 @@
 # include <sys/types.h>
 #endif
 
-#ifndef __WIN32__
+#if !defined(__WIN32__) || defined(__CYGWIN__)
 # ifdef HAVE_SYS_SOCKET_H
 #   include <sys/socket.h>
 # endif
@@ -67,6 +67,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifdef HAVE_UNISTD_H
+# include <unistd.h>
+#endif
 
 
 int
@@ -299,7 +302,7 @@ _gii_tcp_accept(gii_tcp_priv *priv)
 int
 _gii_tcp_close(int fd)
 {
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__CYGWIN__)
 	return closesocket(fd);
 #else
 	return close(fd);

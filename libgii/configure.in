@@ -230,14 +230,14 @@ fi
 GGI_CHECK_TYPES
 
 
-if test "$ac_cv_header_winsock2_h" = "yes"; then
+if test "$ac_cv_header_sys_time_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <sys/time.h>'
+elif test "$ac_cv_header_time_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <time.h>'
+elif test "$ac_cv_header_winsock2_h" = "yes"; then
   TIMEVAL_INCLUDE='#include <winsock2.h>	/* defines struct timeval */'
 elif test "$ac_cv_header_winsock_h" = "yes"; then
   TIMEVAL_INCLUDE='#include <winsock.h>		/* defines struct timeval */'
-elif test "$ac_cv_header_sys_time_h" = "yes"; then
-  TIMEVAL_INCLUDE='#include <sys/time.h>'
-else
-  TIMEVAL_INCLUDE='#include <time.h>'
 fi
 
 
@@ -297,38 +297,37 @@ AC_FUNC_VPRINTF
 dnl Must undefine select here :-(
 unset ac_cv_func_select
 
-
 dnl AC_CHECK_LIB works on Cygwin, but not on MinGW32
 dnl
-AC_MSG_CHECKING([for select in -lwsock32])
-save_LIBS="$LIBS"
-LIBS="$LIBS -lwsock32"
-if test "$ac_cv_header_winsock2_h" = "yes"; then
-	AC_TRY_LINK([#include <winsock2.h>],
-		[select(0, NULL, NULL, NULL, NULL);
-		return 0;],
-		ac_cv_func_select="yes"
-		SELECTLIBS="$SELECTLIBS -lwsock32"
-		NETLIBS="$NETLIBS -lwsock32",
-		ac_cv_func_select="no")
-elif test "$ac_cv_header_winsock_h" = "yes"; then
-	AC_TRY_LINK([#include <winsock.h>],
-		[select(0, NULL, NULL, NULL, NULL);
-		return 0;],
-		ac_cv_func_select="yes"
-		SELECTLIBS="$SELECTLIBS -lwsock32"
-		NETLIBS="$NETLIBS -lwsock32",
-		ac_cv_func_select="no")
-else
-	ac_cv_func_select="no"
-fi
-LIBS="$save_LIBS"
-AC_MSG_RESULT($ac_cv_func_select)
+AC_CHECK_LIB(c, select,
+	ac_cv_func_select="yes",
+	ac_cv_func_select="no")
 
 if test "x$ac_cv_func_select" = "xno"; then
-	AC_CHECK_LIB(c, select,
-		ac_cv_func_select="yes",
-		ac_cv_func_select="no")
+	AC_MSG_CHECKING([for select in -lwsock32])
+	save_LIBS="$LIBS"
+	LIBS="$LIBS -lwsock32"
+	if test "$ac_cv_header_winsock2_h" = "yes"; then
+		AC_TRY_LINK([#include <winsock2.h>],
+			[select(0, NULL, NULL, NULL, NULL);
+			return 0;],
+			ac_cv_func_select="yes"
+			SELECTLIBS="$SELECTLIBS -lwsock32"
+			NETLIBS="$NETLIBS -lwsock32",
+			ac_cv_func_select="no")
+	elif test "$ac_cv_header_winsock_h" = "yes"; then
+		AC_TRY_LINK([#include <winsock.h>],
+			[select(0, NULL, NULL, NULL, NULL);
+			return 0;],
+			ac_cv_func_select="yes"
+			SELECTLIBS="$SELECTLIBS -lwsock32"
+			NETLIBS="$NETLIBS -lwsock32",
+			ac_cv_func_select="no")
+	else
+		ac_cv_func_select="no"
+	fi
+	LIBS="$save_LIBS"
+	AC_MSG_RESULT($ac_cv_func_select)
 fi
 
 
@@ -354,25 +353,25 @@ AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
 		Sleep GetSystemTime)
 
 
-dnl Check rare cases first.
 dnl On Cygwin, we have both usleep and Sleep(). But
-dnl Sleep() is prefered
+dnl usleep() is prefered to get rid of #include <windows.h>
+dnl in <ggi/system.h>
 
 USLEEP_INCLUDE1=""
 
-if test "x$ac_cv_func_Sleep" = "xyes"; then
-  GG_USLEEP="#define ggUSleep(val)	Sleep((unsigned int)((val)/1000))"
-
-  if test "x$ac_cv_header_windows_h" = "xyes"; then
-    USLEEP_INCLUDE1="#include <windows.h>"
-  fi
-  AC_DEFINE(GG_USLEEP_DEFINED)
-
-elif test "x$ac_cv_func_usleep" = "xyes"; then
+if test "x$ac_cv_func_usleep" = "xyes"; then
   GG_USLEEP="#define ggUSleep(val)	usleep((unsigned int)(val))"
 
   if test "x$ac_cv_header_unistd_h" = "xyes"; then
      USLEEP_INCLUDE1="#include <unistd.h>"
+  fi
+  AC_DEFINE(GG_USLEEP_DEFINED)
+
+elif test "x$ac_cv_func_Sleep" = "xyes"; then
+  GG_USLEEP="#define ggUSleep(val)	Sleep((unsigned int)((val)/1000))"
+
+  if test "x$ac_cv_header_windows_h" = "xyes"; then
+    USLEEP_INCLUDE1="#include <windows.h>"
   fi
   AC_DEFINE(GG_USLEEP_DEFINED)
 
@@ -393,17 +392,18 @@ else
   GG_USLEEP="void ggUSleep(unsigned int);"
 fi
 
-dnl Check rare case first:
-dnl Cygwin / Mingw should use GetSystemTime()
-if test "x$ac_cv_func_GetSystemTime" = "xyes"; then
+dnl On Cygwin, we have both gettimeofday and GetSystemTime(). But
+dnl gettimeofday() is prefered to get rid of #include <windows.h>
+dnl in <ggi/system.h>
+if test "x$ac_cv_func_gettimeofday" = "xyes"; then
+  GG_CURTIME="#define ggCurTime(tv)	gettimeofday((tv), NULL)"
+  AC_DEFINE(GG_CURTIME_DEFINED)
+
+elif test "x$ac_cv_func_GetSystemTime" = "xyes"; then
   GG_CURTIME="#define ggCurTime(tv)	do{ SYSTEMTIME stim; \
 	GetSystemTime(&stim); \
 	(tv)->tv_sec = stim.wSecond; \
 	(tv)->tv_usec = stim.wMilliseconds*1000; }while(0)"
-  AC_DEFINE(GG_CURTIME_DEFINED)
-
-elif test "x$ac_cv_func_gettimeofday" = "xyes"; then
-  GG_CURTIME="#define ggCurTime(tv)	gettimeofday((tv), NULL)"
   AC_DEFINE(GG_CURTIME_DEFINED)
 
 else

@@ -23,8 +23,12 @@ endif
 if OS_DARWIN
 extra_src = dl_darwin.c
 else
+if OS_WIN32
+extra_src = dl_win32.c
+else
 extra_src =
-endif
+endif # OS_WIN32
+endif # OS_DARWIN
 
 
 if ARCH_ALPHA
@@ -66,6 +70,7 @@ libgg_la_LDFLAGS = $(extra_libraries) \
 	-version-info 0:8:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c \
-			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c
+			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
+			dl_win32.c
 
 EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h
