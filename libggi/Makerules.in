@@ -20,6 +20,8 @@ OS = @OS@
 cpu = @cpu@
 release = @release@
 
+THREADLIBS = @THREADLIBS@
+
 GGILIBS=-lggi
 
 INST_CONFIG=${ggi_confdir}
@@ -49,7 +51,7 @@ COPTS =$($(compilertype)COPTS)
 DFLAGS=$($(compilertype)DFLAGS)
 
 define _INCS
-$($(OS)INCS) $(INCS) -I${top_srcdir}/include $($(OS)I_THREADS)
+$($(OS)INCS) $(INCS) -I${top_srcdir}/include
 endef
 
 # Switch the following to compile shared libs and binaries in the same subdir
@@ -121,7 +123,7 @@ endif
 
 all:: all-files SUBDIRS-all
 
-all-files:: $(LIBGGICONF) $(SHLIBGGI) $(SHLIB) $(SHBIN) $(SHBINS) $(PATCHLIB)
+all-files:: $(SHLIBGGI) $(SHLIB) $(SHBIN) $(SHBINS) $(PATCHLIB)
 
 ifneq ($(strip $(SHBIN) $(SHBINS)),)
 all-files:: $(SHBINOBJECTS)
@@ -150,7 +152,7 @@ rmfiles+=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
 	  $(wildcard $(DLLDIR)/$(DIR).$(DLLEXT) libggi.$(DLLEXT) core *~ ) \
 	  $(wildcard $(SHLIB) $(EXPORTSFILE) $(SHLIBGGI_A) $(EXTRARMFILES) ) \
 	  $(wildcard $(SHBIN) $(SHBINS) $(SHLIBOBJECTS) $(SHBINOBJECTS)  ) \
-	  $(wildcard $(PATCHLIB) $(PATCHLIBOBJS) $(LIBGGICONF) $(SHLIBGGI) ) \
+	  $(wildcard $(PATCHLIB) $(PATCHLIBOBJS) ${ggi_conffile} $(SHLIBGGI) ) \
 	  $(wildcard so_locations *.ii *.lreg)
 
 distclean:: clean

@@ -20,7 +20,6 @@ SHLIBGGI=libggi.$(DLLEXT).$(SOMAJOR).$(SOMINOR)
 SONAME=libggi.$(DLLEXT).$(SOMAJOR)
 LIBGGI=libggi.$(DLLEXT)
 BINNAME=libggi-$(SOMAJOR).$(SOMINOR)
-LIBGGICONF=libggi.conf
 PATCHLIB=patchlib
 PATCHLIBOBJS=patchlib.o
 TARBALL=$(BINNAME)-bin.tar
@@ -43,12 +42,14 @@ $(_SHLIBLDLIBS) $(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS:-Wl,-hidden= )
 endef
 endif
 
-$(LIBGGICONF):: templates/$(LIBGGICONF).templ
-	cat templates/$(LIBGGICONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|${libdir}/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGICONF)
+all-files:: ${ggi_conffile}
+
+${ggi_conffile}:: templates/libggi.conf.templ
+	cat templates/libggi.conf.templ | sed -e "s|CONFDIR|${ggi_confdir}|g" -e "s|GGIDIR|${libdir}/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > ${ggi_conffile}
 
 $(SHLIBGGI):: $(SHLIBOBJECTS)
 ifndef HOST_LIBGGI_RULE
-	$(SHLIBLINKER) $(_SHLIBLDFLAGS) -o $@ $(SHLIBOBJECTS)
+	$(SHLIBLINKER) $(_SHLIBLDFLAGS) -o $@ $(SHLIBOBJECTS) ${THREADLIBS}
 	rm -f $(SONAME) libggi.$(DLLEXT)
 	ln -s $@ $(SONAME)
 	ln -s $@ libggi.$(DLLEXT)
