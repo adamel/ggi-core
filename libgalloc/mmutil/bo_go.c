@@ -28,6 +28,13 @@
 
 #include <ggi/mmutil.h>
 
+/* Listen, my little batchlings, to a story of fear an terror.  This
+   is where bad little batchops go when they cannot be matched to
+   a normal go function.  Here they spend what seems an eternity
+   having their tonsils examined for endianness infections, 
+   and their molars drilled.  Waboogaboogaboogaboogabooga!
+*/
+
 int bo_def_go(batchop_t src, batchop_t dest, int num)
 {
 	int idx, boidx;
