@@ -420,7 +420,34 @@ exit:
 }	/* ggiGAPrepend */
 
 
+/* Used by extensions for their Create* lazy API, to keep the global
+ *  reqlist in sync without altering the exsiting handles in it.
+ */
+int ggiGASpliceList(ggiGA_resource_list *onto, ggiGA_resource_list *list)
+{
+	ggiGA_resource_handle onto_h, list_h;
 
+	if (list == NULL) return GGI_EARGINVAL;
+	if (onto == NULL) return GGI_EARGINVAL;
+
+	onto_h = onto[0];
+	if (onto_h == NULL) {
+		onto[0] = list[0];
+		list[0] = NULL;
+		return GALLOC_OK;
+	}
+
+	list_h = list[0];
+	if (list_h == NULL) return GALLOC_EFAILED;
+	while (onto_h->next != NULL) {
+		if (list_h->next == NULL) return GALLOC_EFAILED;
+		list_h = list_h->next;
+		onto_h = onto_h->next;
+	}
+	onto_h->next = list_h->next;
+	list_h->next = NULL;
+	return ggiGAEmptyList(list);
+}
 
 int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 {

@@ -118,6 +118,13 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out);
  */
 int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis);
 
+/* Take any extra resources from the end of "list" and put them on the end
+ * of "onto", then empty the previous resources in "list".  This is used
+ * by extensions in their lazy-API Create functions to keep the global
+ * request list in sync without changing existing handles.
+ */
+int ggiGASpliceList(ggiGA_resource_list *onto, ggiGA_resource_list *list);
+
 /* Link "tothis" to the end of "this" (syntax sugar).  Note swapped types. */
 #define ggiGAPrependList(this, tothis)      \
                 ggiGAAppendList(tothis, this);
@@ -168,6 +175,12 @@ ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
 
 /* Black ops - section: Utils for compound resource manipulation
  */
+
+
+int ggiGAAddSeeabove(ggiGA_resource_list *reqlist, 
+                     struct ggiGA_resource_props *props, 
+                     enum ggiGA_resource_type rt, 
+                     ggiGA_resource_handle *handle);
 
 int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
 

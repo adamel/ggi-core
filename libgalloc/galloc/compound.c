@@ -30,6 +30,19 @@
 #include <ggi/internal/galloc_debug.h>
 
 
+int ggiGAAddSeeabove(ggiGA_resource_list *reqlist, 
+		     struct ggiGA_resource_props *props, 
+		     enum ggiGA_resource_type rt, 
+		     ggiGA_resource_handle *handle)
+{
+	int rc;
+	rc = ggiGAAdd(reqlist, props, rt, handle);
+	if (rc != GALLOC_OK) return rc;
+	handle[0]->res_state |= GA_STATE_SEEABOVE;
+	return rc;
+}	/* ggiGAAdd */
+
+
 /* Determine if the resource is a cap.
  * Note: returns 0 on error, or 1 if the resource is a cap.
  */
@@ -110,8 +123,8 @@ int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 }	/* ggiGAHasAttachedSeeAboves */
 
 /* Finds the head if the compound of the resource pointed to by handle */
-ggiGA_resource_handle ggiGAFindCompound(ggiGA_resource_list list,
-					ggiGA_resource_handle handle) {
+ggiGA_resource_handle ggiGAFindCompoundHead(ggiGA_resource_list list,
+					    ggiGA_resource_handle handle) {
 	int rc;
 	ggiGA_resource_handle cur, comp;
 
@@ -167,17 +180,23 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 	ggiGA_resource_handle current;
 	int rc;
 
-	current = handle[0];
+	if (handle == NULL) return GALLOC_EFAILED;
 
 	rc = ggiGAIsPresent(list, handle[0]);
 	if (rc != GALLOC_OK) return rc;
 	if (!ggiGAIsCompoundHead(handle[0])) return GALLOC_EFAILED;
 
+	current = handle[0];
+	handle[0] = NULL;
+
 	while (ggiGAHasAttachedSeeAboves(list, current)) {
-		rc = ggiGAAddMutual(list, handle);
+		ggiGA_resource_handle tmp;
+		tmp = current;
+		rc = ggiGAAddMutual(list, &tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
 		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
 		current = current->next;
+		if (handle[0] == NULL) handle[0] = tmp;
 	}	/* while */
 
 	return GALLOC_OK;
