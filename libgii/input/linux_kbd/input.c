@@ -340,9 +340,9 @@ static int GII_linux_kbd_getdevinfo(gii_input *inp, gii_event *ev)
 
 static int GII_linux_kbd_close(gii_input *inp)
 {
-	DPRINT_MISC("Linux_kbd cleanup\n");
-
 	KeyboardHook *kk = KEYBOARD_HOOK(inp);
+
+	DPRINT_MISC("Linux_kbd cleanup\n");
 
 	if (ioctl(kk->fd, KDSKBMODE, kk->old_mode) < 0) {
 		perror("Linux_kbd: couldn't set mode");
