@@ -76,6 +76,8 @@ int _ggi_svgalib_setmode(int mode);
 
 
 typedef struct svga_priv {
+	PHYSZ_DATA
+
 	ggi_modelistmode *availmodes;
 	uint8	         *memorigin;
 	uint32	pixperframe;
@@ -89,9 +91,7 @@ typedef struct svga_priv {
 	int	ismapped;
 	ggi_linvtsw_func *doswitch;
 	int	gfxmode;
-	int	physzflags;
 	int	frame_size;
-	ggi_coord	physz;
 } svga_priv;
 
 #define SVGA_PRIV(vis) ((svga_priv*)LIBGGI_PRIVATE(vis))

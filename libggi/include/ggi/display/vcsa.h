@@ -34,14 +34,13 @@
 /* Visual-private data */
 
 typedef struct {	
+	PHYSZ_DATA
+
 	int width;
 	int height;
 
 	int inputs;
 	int flags;
-
-	int physzflags;
-	ggi_coord physz;
 
 } ggi_vcsa_priv;
 

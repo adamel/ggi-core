@@ -38,6 +38,8 @@
 
 /* x/xlib/dga common data */
 typedef struct {
+	PHYSZ_DATA
+
 	Display	   *display;
 	int	    screen;
 	GC          gc;
@@ -47,8 +49,6 @@ typedef struct {
 	void       *xliblock;
 	gii_input  *inp;
 
-	int        physzflags;
-	ggi_coord  physz;
 } ggi_x_common;
 
 /* x/xlib common data */

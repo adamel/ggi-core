@@ -66,8 +66,8 @@ ggifunc_drawline                GGI_directx_drawline;
 
 typedef struct directx_priv
 {
-	int physzflags;
-	ggi_coord physz;
+	PHYSZ_DATA
+
 	int cursortype;
 	HCURSOR hCursor;
 	UINT timer_id;

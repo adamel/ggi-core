@@ -63,12 +63,12 @@ typedef struct {
 } inpbuffer;
 
 typedef struct {
+	PHYSZ_DATA
+
 	enum memtype   	memtype;
 	void	       *memptr;
 	inpbuffer      *inputbuffer;
 	int		inputoffset;
-	int		physzflags;
-	ggi_coord	physz;
 	ggi_pixel	r_mask, g_mask, b_mask, a_mask;
 	int		fstride;
 	int		noblank;

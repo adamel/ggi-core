@@ -52,8 +52,7 @@ ggifunc_getgammamap	GGI_quartz_getgammamap;
 
 
 typedef struct {
-	int		physzflags;
-	ggi_coord	physz;
+	PHYSZ_DATA
 
 	NSApplication	*GGIApp;
 	NSWindow	*window;	/* Cocoa window */

@@ -149,6 +149,14 @@ typedef struct ggi_resource {
 } ggi_resource;
 
 
+/* Variables needed to support physical units like
+ * dpi and mm in a target (optional, stored in target-private area)
+ */
+#define PHYSZ_DATA		\
+	int physzflags;		\
+	ggi_coord physz;	\
+
+
 /*
 ******************************************************************************
  Structures to manage dynamicly loaded modules
