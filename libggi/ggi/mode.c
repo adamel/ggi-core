@@ -336,7 +336,7 @@ int ggiCheckSimpleMode(ggi_visual *visual, int xsize, int ysize, int frames,
 /* print mode      */
 /*******************/
 
-int ggiSPrintMode(char *s, ggi_mode *m)
+int ggiSPrintMode(char *s, const ggi_mode *m)
 {
 	int n;
 	
@@ -382,7 +382,7 @@ int ggiSPrintMode(char *s, ggi_mode *m)
 	return 0;
 }
 
-int ggiFPrintMode(FILE *s, ggi_mode *m)
+int ggiFPrintMode(FILE *s, const ggi_mode *m)
 {
 	char buf[256];
 

@@ -442,8 +442,8 @@ GGIAPIFUNC int ggiCheckSimpleMode(ggi_visual_t visual, int xsize, int ysize,
 
 /* Print all members of the mode struct
  */
-GGIAPIFUNC int ggiSPrintMode(char *s, ggi_mode *m);
-GGIAPIFUNC int ggiFPrintMode(FILE *s, ggi_mode *m);
+GGIAPIFUNC int ggiSPrintMode(char *s, const ggi_mode *m);
+GGIAPIFUNC int ggiFPrintMode(FILE *s, const ggi_mode *m);
 #define ggiPrintMode(m) ggiFPrintMode(stdout,(m))
 
 /* Fill a mode struct from the text string s
