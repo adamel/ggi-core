@@ -34,34 +34,6 @@ int (*fallback_crossblit) (ggi_visual *src,int sx,int sy,int w, int h,
 int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h, 
 		 ggi_visual *dst, int dx, int dy)
 {
-	uint32 *srcp, *dstp;
-
-	ggi_directbuffer buf;
-        ggi_pixellinearbuffer *plb = NULL;
-        	
-	/* search for a directbuffer where we can blit from faster ... */
-
-	for (;;) {
-		if ((ggiDBGetBuffer(src, &buf) != 0) || (buf==NULL)) {
-			break;
-		}
-
-		/* !!! FIXME for frames */
-
-		if ((ggiDBGetLayout(buf) == blPixelLinearBuffer) &&
-		    ((plb = ggiDBGetPLB(buf)) != NULL)) {
-			break;
-		}
-	}
-
-	/* !!! Need to check our buffer format (dst) as well as src
-	 * buffer format (in plb->setup).  The following is wrong.
-	 */
-
-	if (plb->setup != sp32a32b8g8r8A8) {
-		return fallback_crossblit(src, sx, sy, w, h, dst, dx, dy);
-	}
-
 	/* clipping */
 
 	if (dx < LIBGGI_GC(dst)->cliptl.x) {
@@ -87,27 +59,40 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		return 0;
 	}
 	
-	if (!plb || sx < 0 || sy < 0 ||
-	    sx+w > LIBGGI_FB_WIDTH(src) || 
-	    sy+h > LIBGGI_FB_HEIGHT(src)) {
+	if (sx < 0 || sy < 0 ||
+	    sx+w > LIBGGI_VIRTX(src) || 
+	    sy+h > LIBGGI_VIRTY(src)) {
 
 		return fallback_crossblit(src, sx, sy, w, h, dst, dx, dy);
 	}
 
-	
-	srcp = (uint32 *) plb->read;
-	dstp = (uint32 *) LIBGGI_CURWRITE(dst);
+	/* Check if the src-read and dst-write buffers are in the same format.
+	 * This is a bit simplistic, but the most common case.
+	 */
 
-	srcp += LIBGGI_FB_WIDTH(src)*sy + sx;
-	dstp += LIBGGI_FB_WIDTH(dst)*dy + dx;
+	if (src->r_frame->layout==dst->w_frame->layout &&	/* We _know_ dest layout is plb ...*/
+	    src->r_frame->buffer.plb.pixelformat->stdformat ==	/* Same standard format ? */
+	    dst->w_frame->buffer.plb.pixelformat->stdformat &&
+	    dst->w_frame->buffer.plb.pixelformat->stdformat != 0	/* Not WEIRD ? */
+	)
+	{
+		char *srcp, *dstp;
+		DPRINT_LIBS("linear-32: DB-accelerating crossblit.\n");
+		srcp = (char *) LIBGGI_CURREAD (src);
+		dstp = (char *) LIBGGI_CURWRITE(dst);
 
-	for (; h > 0; h--) {
-		memcpy(dstp, srcp, w << 2);
-		srcp += LIBGGI_FB_WIDTH(src);
-		dstp += LIBGGI_FB_WIDTH(dst);
+		srcp += LIBGGI_FB_R_STRIDE(src)*sy + (sx<<2);
+		dstp += LIBGGI_FB_W_STRIDE(dst)*dy + (dx<<2);
+
+		for (; h > 0; h--) {
+			memcpy(dstp, srcp, w << 2);
+			srcp += LIBGGI_FB_R_STRIDE(src);
+			dstp += LIBGGI_FB_W_STRIDE(dst);
+		}
+		return 0;
 	}
 
-	return 0;
+	return fallback_crossblit(src, sx, sy, w, h, dst, dx, dy);
 }
 
 #if 0

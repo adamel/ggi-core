@@ -27,6 +27,13 @@
 
 #include <ggi/internal/ggi-dl.h>
 
+extern
+int (*fallback_crossblit) (ggi_visual *src,int sx,int sy,int w, int h,
+                           ggi_visual *dst,int dx,int dy);
+
+int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+                 ggi_visual *dst, int dx, int dy);
+                 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
 	/* Frame handling
@@ -55,6 +62,9 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	visual->opdraw->drawline=GGIdrawline;
 	visual->opdraw->copybox=GGIcopybox;
+
+	fallback_crossblit=visual->opdraw->crossblit;
+	visual->opdraw->crossblit=GGIcrossblit;
 
 	return GGI_DL_OPDRAW;
 }
