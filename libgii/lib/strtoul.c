@@ -61,7 +61,7 @@ strtoul(nptr, endptr, base)
 	s = nptr;
 	do {
 		c = (unsigned char) *s++;
-	} while (isspace(c));
+	} while (isspace((unsigned char)(c)));
 	if (c == '-') {
 		neg = 1;
 		c = *s++;
@@ -82,10 +82,10 @@ strtoul(nptr, endptr, base)
 	cutoff = ULONG_MAX / (unsigned long)base;
 	cutlim = (int)(ULONG_MAX % (unsigned long)base);
 	for (acc = 0, any = 0;; c = (unsigned char) *s++) {
-		if (isdigit(c))
+		if (isdigit((unsigned char)(c)))
 			c -= '0';
-		else if (isalpha(c))
-			c -= isupper(c) ? 'A' - 10 : 'a' - 10;
+		else if (isalpha((unsigned char)(c)))
+			c -= isupper((unsigned char)(c)) ? 'A' - 10 : 'a' - 10;
 		else
 			break;
 		if (c >= base)
