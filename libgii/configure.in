@@ -190,9 +190,10 @@ else
   GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
 fi
 
-AC_MSG_CHECKING([for TIOCMSET in sys/ioctl.h])
+AC_MSG_CHECKING([for TIOCMSET in termios.h or sys/ioctl.h])
 AC_EGREP_CPP(giitiocmset,
 [#include <sys/ioctl.h>
+#include <termios.h>
 #ifdef TIOCMSET
   giitiocmset
 #endif
@@ -237,7 +238,19 @@ fi
 if test "x$ac_cv_func_nanosleep" = "xno"; then
   AC_CHECK_LIB(rt, nanosleep,
 	GGDLLIBS="$GGDLLIBS -lrt"
-	AC_DEFINE(HAVE_NANOSLEEP))
+	AC_DEFINE(HAVE_NANOSLEEP)
+	,
+	AC_CHECK_LIB(posix4, nanosleep,
+		GGDLLIBS="$GGDLLIBS -lposix4"
+		AC_DEFINE(HAVE_NANOSLEEP)
+	)
+  )
+fi
+
+if test "x$ac_cv_func_sched_yield" = "xno"; then
+   AC_CHECK_LIB(posix4, sched_yield,
+	GGDLLIBS="$GGDLLIBS -lposix4"
+	AC_DEFINE(HAVE_SCHED_YIELD))
 fi
 
 if test "x$ac_cv_func_dlopen" = "xno"; then
