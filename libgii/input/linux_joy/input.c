@@ -176,7 +176,7 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 
 		jj->axes[js.number] = js.value;
 
-		DPRINT_EVENTS("JOY-AXIS[%d] -> 0x%04x.\n", js.number,
+		DPRINT_EVENTS("JOY-AXIS[%d] -> %d.\n", js.number,
 				js.value);
 
 		_giiEventBlank(&ev);
@@ -204,9 +204,9 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 		if (jj->buttons[js.number] == js.value)
 			break;
 
-		jj->axes[js.number] = js.value;
+		jj->buttons[js.number] = js.value;
 
-		DPRINT_EVENTS("JOY-BUTTON[%d] -> 0x%04x.\n", js.number,
+		DPRINT_EVENTS("JOY-BUTTON[%d] -> %d.\n", js.number,
 				js.value);
 
 		_giiEventBlank(&ev);

@@ -230,7 +230,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	ev.key.sym = translate_sym(entry.kb_value, shift);
 
 
-	DPRINT_EVENTS("KEY-%s button=0x%02x shift=0x%02x "
+	DPRINT_EVENTS("KEY-%s button=0x%02x effect=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
 		(ev.key.type == evKeyRelease) ? "UP" : "DN",
 		ev.key.button, ev.key.effect, 
