@@ -489,5 +489,7 @@ include/ggi/system.h
 include/ggi/Makefile
 include/ggi/input/Makefile
 include/ggi/internal/Makefile
+doc/Makefile
+doc/man/Makefile
 libgii.conf
 )
