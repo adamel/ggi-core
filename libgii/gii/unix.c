@@ -268,7 +268,14 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			real_timeout = 0;
 		}
 
-		selectret = select(maxallfd, &allfds, NULL, NULL, &tv);
+
+		/* On some systems a select() with zero fds always blocks, so
+		   we just take a short nap instead. */
+		if (maxallfd <= 0) {
+			ggUSleep(GII_POLLINTERVAL);
+			selectret = 0;
+		} else
+			selectret = select(maxallfd, &allfds, NULL, NULL, &tv);
 		
 		if (real_timeout && selectret == 0) {
 			/* Time is up */
