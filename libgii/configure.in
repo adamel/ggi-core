@@ -109,7 +109,7 @@ dnl Checks for header files.
 AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sys/types.h sys/stat.h \
-	pthread.h asm/io.h sys/io.h \
+	sys/ioctl.h pthread.h asm/io.h sys/io.h \
 	linux/keyboard.h linux/joystick.h linux/kdev_t.h linux/major.h \
 	termios.h malloc.h
 	)
