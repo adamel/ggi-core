@@ -229,6 +229,7 @@ void _giiEventBlank(gii_event *ev)
 {
 	memset(ev, 0, sizeof(gii_event));
 
+	ev->any.error  = GGI_OK;
 	ev->any.origin = GII_EV_ORIGIN_NONE;
 	ev->any.target = GII_EV_TARGET_ALL;
 
