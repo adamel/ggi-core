@@ -180,21 +180,21 @@ static uint32 translate_key(KeySym sym)
 		
 		/* Modifiers */
 
-		case XK_Shift_L   : return GIIK_Shift;
-		case XK_Shift_R   : return GIIK_Shift;
-		case XK_Control_L : return GIIK_Ctrl;
-		case XK_Control_R : return GIIK_Ctrl;
+		case XK_Shift_L   : return GIIK_ShiftL;
+		case XK_Shift_R   : return GIIK_ShiftR;
+		case XK_Control_L : return GIIK_CtrlL;
+		case XK_Control_R : return GIIK_CtrlR;
 		case XK_Caps_Lock : return GIIK_CapsLock;
-		case XK_Shift_Lock: return GIIK_Shift;  /* hmm */
+		case XK_Shift_Lock: return GIIK_CapsLock;  /* FIXME (in ggi/keyboard.h)*/
 
-		case XK_Meta_L : return GIIK_Alt;
-		case XK_Meta_R : return GIIK_Alt;
-		case XK_Alt_L  : return GIIK_Alt;
-		case XK_Alt_R  : return GIIK_Alt;
-		case XK_Super_L: return GIIK_Super;
-		case XK_Super_R: return GIIK_Super;
-		case XK_Hyper_L: return GIIK_Hyper;
-		case XK_Hyper_R: return GIIK_Hyper;
+		case XK_Meta_L : return GIIK_MetaL;
+		case XK_Meta_R : return GIIK_MetaR;
+		case XK_Alt_L  : return GIIK_AltL;
+		case XK_Alt_R  : return GIIK_AltR;
+		case XK_Super_L: return GIIK_SuperL;
+		case XK_Super_R: return GIIK_SuperR;
+		case XK_Hyper_L: return GIIK_HyperL;
+		case XK_Hyper_R: return GIIK_HyperR;
 
 		/* ISO 9995 Function and Modifier Keys missing */
 		/* 3270 Terminal Keys missing */
@@ -793,10 +793,13 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			ggievent.any.type=evKeyPress;
 			rc|=emKeyPress;
 			_ggiLock(xhook->XLibLock);
-			ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
+			ggievent.key.sym = translate_key(get_keysym((XKeyEvent*)&event));
 			_ggiUnlock(xhook->XLibLock);
+			if (GII_KTYP(ggievent.key.sym) == GII_KT_SHIFT) {
+				ggievent.key.sym &= ~GII_KM_RIGHT;
+			}
 			ggievent.key.button=event.xkey.keycode;
-			ggievent.key.label=translate_key(sym);
+			ggievent.key.label = translate_key(sym);
 			break;
 		}
 		case KeyRelease: 
@@ -815,6 +818,9 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			_ggiLock(xhook->XLibLock);
 			ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
 			_ggiUnlock(xhook->XLibLock);
+			if (GII_KTYP(ggievent.key.sym) == GII_KT_SHIFT) {
+				ggievent.key.sym &= ~GII_KM_RIGHT;
+			}
 			ggievent.key.button=event.xkey.keycode;
 			ggievent.key.label=translate_key(sym);
 			DPRINT_EVENTS("GIIeventpoll: KeyRelease\n"); break;

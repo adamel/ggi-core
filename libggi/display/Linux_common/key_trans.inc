@@ -24,7 +24,7 @@
 
 #include <linux/keyboard.h>
 
-static uint32 translate_sym(uint32 sym)
+static uint32 basic_trans(int sym)
 {
 	int typ = KTYP(sym);
 	int val = KVAL(sym);
@@ -118,14 +118,14 @@ static uint32 translate_sym(uint32 sym)
 		case K_RIGHT:		return GIIK_Right;
 		case K_UP:		return GIIK_Up;
 
-		case K_SHIFT:		return GIIK_Shift;
-		case K_CTRL:		return GIIK_Ctrl;
-		case K_ALT:		return GIIK_Alt;
-		case K_ALTGR:		return GIIK_Alt;
-		case K_SHIFTL:		return GIIK_Shift;
-		case K_SHIFTR:		return GIIK_Shift;
-		case K_CTRLL:		return GIIK_Ctrl;
-		case K_CTRLR:		return GIIK_Ctrl;
+		case K_ALT:		return GIIK_AltL;
+		case K_ALTGR:		return GIIK_AltR;
+		case K_SHIFT:
+		case K_SHIFTL:		return GIIK_ShiftL;
+		case K_SHIFTR:		return GIIK_ShiftR;
+		case K_CTRL:
+		case K_CTRLL:		return GIIK_CtrlL;
+		case K_CTRLR:		return GIIK_CtrlR;
 		case K_CAPSSHIFT:	return GIIK_CapsLock;
 	}
 
@@ -137,10 +137,33 @@ static uint32 translate_sym(uint32 sym)
 
 	return GIIK_VOID;
 }
-
-static uint32 translate_label(uint32 label, int shift)
+	
+static uint32 translate_label(int keysym)
 {
-	return translate_sym(label);
+	uint32 label = basic_trans(keysym);
+
+	if ((label >= GIIUC_a && label <= GIIUC_a)
+	    || (label >= GIIUC_agrave && label <= GIIUC_thorn)) {
+		/* Label is always uppercase for letters */
+		if (label == GIIUC_Division) {
+			/* But this doesn't look like a letter... */
+			return label;
+		}
+		return label - 0x20;
+	}
+
+	return label;
+}
+
+static uint32 translate_sym(int keysym, int shift)
+{
+	uint32 sym = basic_trans(keysym);
+	
+	if (GII_KTYP(sym) == GII_KT_SHIFT) {
+		sym &= ~GII_KM_RIGHT;
+	}
+
+	return sym;
 }
 
 #ifndef DONTWANT_TRANSLATE_SHIFT

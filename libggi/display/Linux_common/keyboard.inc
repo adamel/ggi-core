@@ -213,7 +213,7 @@ void keyboard_handle_data(ggi_visual *vis)
 		return;
 	}
 
-	kbd_event.key.label = translate_label(entry.kb_value, shift);
+	kbd_event.key.label = translate_label(entry.kb_value);
 
 
 	/* Now look up the full keysym in the kernel's table */
@@ -231,7 +231,7 @@ void keyboard_handle_data(ggi_visual *vis)
 			return;
 	}
 
-	kbd_event.key.sym = translate_sym(entry.kb_value);
+	kbd_event.key.sym = translate_sym(entry.kb_value, shift);
 
 
 	DPRINT("KEY%s button=0x%02x shift=0x%02x sym=0x%04x label=0x%04x\n",
