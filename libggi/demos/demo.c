@@ -141,6 +141,60 @@ int TestTime(void)	/* result is in seconds */
 	return seconds;
 }
 
+/* Palette helper function
+ */
+static void Setup_Palette(ggi_color *palette)
+{
+	ggi_mode mode;
+
+	int depth, numcols;
+
+	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+	ggi_color white  = { 0xffff, 0xffff, 0xffff };
+	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
+	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+
+
+	ggiGetMode(vis, &mode);
+
+	depth = GT_DEPTH(mode.graphtype);
+	numcols = 1 << depth;
+
+	if (depth < 3) {
+
+		palette[0] = black;
+		palette[1] = white;
+		palette[2] = blue;
+		palette[3] = yellow;
+
+	} else {
+		int i;
+
+		int rnum = (depth+1) / 3;
+		int gnum = (depth+2) / 3;
+		int bnum = (depth)   / 3;
+
+		int rmask = (1 << rnum) - 1;
+		int gmask = (1 << gnum) - 1;
+		int bmask = (1 << bnum) - 1;
+
+		for (i=0; i < numcols; i++) {
+
+			int j=i, r, g, b;
+			
+			b = j & bmask;  j >>= bnum;
+			g = j & gmask;  j >>= gnum;
+			r = j & rmask;
+
+			palette[i].r = r * 0xffff / rmask;
+			palette[i].g = g * 0xffff / gmask;
+			palette[i].b = b * 0xffff / bmask;
+		}
+        }
+
+        ggiSetPalette(vis, 0, numcols, palette);
+}
+
 
 /* The main routine.
  * It will set up a graphics mode as requested on the commandline and 
@@ -205,8 +259,6 @@ int main(int argc, char **argv)
 	 * Hope this is enough ... 
 	 */
 	char put_buf[64*1024];
-
-	int textmode=0;		/* Flag to indicate we want a textmode. */
 
 	/* This is a struct containing visual and virtual screen size as
 	 * well as the bpp/textmode information 
@@ -329,27 +381,9 @@ int main(int argc, char **argv)
 	 */
 
 	type=mode.graphtype;
-	vx=mode.virt.x;   vy=mode.virt.y;
-	sx=mode.visible.x;sy=mode.visible.y;
-
-	switch (type) {
-	case GT_1BIT:
-		depth=1;break;
-	case GT_4BIT:
-		depth=4;break;
-	case GT_8BIT:
-		depth=8;break;
-	case GT_15BIT:
-		depth=15;break;
-	case GT_16BIT:
-		depth=16;break;
-	case GT_24BIT:
-		depth=24;break;
-	case GT_32BIT:
-		depth=32;break;
-	default:
-		break;
-	}
+	vx=mode.virt.x;    vy=mode.virt.y;
+	sx=mode.visible.x; sy=mode.visible.y;
+	depth=GT_DEPTH(mode.graphtype);
 
 	sx_5 = sx/5; sx_12 = sx/12;
 	sy_5 = sy/5; sy_12 = sy/12;
@@ -359,28 +393,14 @@ int main(int argc, char **argv)
 	 * stretch the values accordingly when porting from DOS 
 	 * or other libs that make assumptions about palette size.
 	 *
-	 * On paletteless modes the ggiSetPalette() call will fail.
-	 * We silently ignore that.
-	 *
-	 * Note that the convolutions below are used to set a good
-	 * palette for each of the 1, 4 and 8 bit modes.
+	 * On some fixed-palette modes the ggiSetPalette() call will
+	 * fail.  We silently ignore that.
 	 */
 	 
-	for (c=0; c<256; c++) { 
-		int rgb_conv[8]={ 0,7,2,5,1,6,3,4 };
-
-		int r=((c&0x80)>>5) | ((c&0x10)>>3) | ((c&0x02)>>1);
-		int g=((c&0x40)>>4) | ((c&0x08)>>2) | ((c&0x01));
-		int b=((c&0x20)>>4) | ((c&0x04)>>2);
-
-		pal[c].r=0xFFFF * rgb_conv[r ^ g] / 7;
-	  	pal[c].g=0xFFFF * rgb_conv[g] / 7;
-	  	pal[c].b=0xFFFF * rgb_conv[b ^ (g&3)] / 7;
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+		Setup_Palette(pal);
 	}
 	
-	if (depth <= 8) {
-		ggiSetPalette(vis, 0, 1<<depth, pal);
-	}
 
 	/* Find the colors "white" and "black".
 	 * LibGGI makes no assumptions on how a color value (which is an
@@ -533,10 +553,7 @@ int main(int argc, char **argv)
 
 	/* Set it to a small 32 bit mode. 
 	 */
-	if (textmode) 
-		err=ggiSetTextMode(memvis,sx,sy,vx,vy,GGI_AUTO,GGI_AUTO,type);
-	else
-		err=ggiSetGraphMode(memvis,160,20,160,20,GT_32BIT);
+	err=ggiSetGraphMode(memvis,160,20,160,20,GT_32BIT);
 		
 	/* Check for errors
 	 */
