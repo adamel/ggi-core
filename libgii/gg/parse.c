@@ -32,6 +32,52 @@
 #include <ggi/gg.h>
 #include "plat.h"
 
+#define MAX_LINELEN	2048
+#define COMMENT_CHAR	'#'
+
+#define SKIPWHITE(str)	{while (isspace((int)*(str)) && *(str) != '\0' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+#define SKIPNONWHITE(str) {while (!isspace((int)*(str)) && *(str) != '\0' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+#define SKIPTOEND(str)	{while (*(str) != '\0' && *(str) != '\n' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+
+int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
+{
+	char line[MAX_LINELEN];
+
+	while (fgets(line, MAX_LINELEN, fp) != NULL) {
+		int i;
+		for (i = 0; optnames[i] != NULL; i++) {
+			char *tmpptr, *lineptr = line;
+			int len = strlen(optnames[i]);
+			
+			SKIPWHITE(lineptr);
+			if (strncasecmp(lineptr, optnames[i], len) != 0) {
+				continue;
+			}
+			lineptr += len;
+			if (! isspace(*lineptr)) continue;
+			SKIPWHITE(lineptr);
+			if (*lineptr == '\0' || *lineptr == COMMENT_CHAR) {
+				continue;
+			}
+			tmpptr = lineptr;
+			SKIPNONWHITE(tmpptr);
+			*tmpptr = '\0';
+			if ((tmpptr - lineptr) + 1 > ressize) {
+				return GGI_ENOMEM;
+			}
+			strcpy(results[i], lineptr);
+			
+			return i;
+		}
+	}
+
+	return GGI_ENOTFOUND;
+}
+
+
 /*
 ******************************************************************************
    char *
@@ -57,12 +103,12 @@ char *ggParseTarget(char *str, char *target, int max)
 	int bracketized = 0;
 	int bracket_count = 0;
 
-	while (*str && isspace((int) *str)) {
+	while (*str != '\0' && isspace((int)*str)) {
 		str++;
 	}
 
-	if (*str == 0) {
-		*target = 0;
+	if (*str == '\0') {
+		*target = '\0';
 		return str;
 	}
 
@@ -72,7 +118,7 @@ char *ggParseTarget(char *str, char *target, int max)
 		str++;
 	}
 
-	while (*str) {
+	while (*str != '\0') {
 		if (*str == '(') {
 			bracket_count++;
 		} else if (*str == ')') {
@@ -95,14 +141,14 @@ char *ggParseTarget(char *str, char *target, int max)
 		if (max <= 2) {
 			fprintf(stderr, "libgg: target descriptor "
 				"too long\n");
-			*target = 0;
+			*target = '\0';
 			return NULL;
 		}
 		
 		*target++ = *str++; max--;
 	}
 
-	*target = 0;
+	*target = '\0';
 
 	if (bracket_count > 0) {
 		fprintf(stderr, "libgg: Bad target descriptor : "
@@ -142,11 +188,7 @@ char *ggParseTarget(char *str, char *target, int max)
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <string.h>
-#include <ctype.h>
-
-#define TERMINATOR(c)  (((c) == 0) || isspace((int)c) || ((c) == ':'))
+#define TERMINATOR(c)  (((c) == '\0') || isspace((int)c) || ((c) == ':'))
 
 char *ggParseOptions(char *str, gg_option *optlist, int count)
 {
@@ -157,7 +199,7 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 
 	for (;;) {
 
-		while (*str && isspace((int)*str)) 
+		while (*str != '\0' && isspace((int)*str)) 
 			str++;
 
 		if (*str != '-')
@@ -179,7 +221,7 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 			return NULL;
 		}
 
-		name[len] = 0;
+		name[len] = '\0';
 
 		/* find option */
 
@@ -213,7 +255,7 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 			}
 		}
 
-		cur->result[len] = 0;
+		cur->result[len] = '\0';
 
 		if (*str == ':')
 			str++;
@@ -221,5 +263,3 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 
 	return str;
 }
-
-#undef TERMINATOR
