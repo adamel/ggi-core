@@ -21,7 +21,7 @@ void _ggi_dprint(uint32 type, const char *file, int line, const char *format, ..
 #define GGIDEBUG_LIBS		(1<<6)	/*  64 */
 #define GGIDEBUG_EVENTS		(1<<7)	/* 128 */
 
-#define GGIDEBUG_ALL 0xffffffff
+#define GGIDEBUG_ALL	0xffffffff
 
 #ifndef __GNUC__
 extern void DPRINT(const char *format,...);
@@ -45,14 +45,14 @@ extern void DPRINT(const char *format,...);
 #define DPRINT_LIBS(form,args...)   _ggi_dprint(GGIDEBUG_LIBS,__FILE__,__LINE__,form, ##args)
 #define DPRINT_EVENTS(form,args...) _ggi_dprint(GGIDEBUG_EVENTS,__FILE__,__LINE__,form, ##args)
 #else /* DEBUG */
-#define DPRINT(form,args...)		{}
-#define DPRINT_CORE(form,args...)	{}
-#define DPRINT_MODE(form,args...)	{}
-#define DPRINT_COLOR(form,args...)	{}
-#define DPRINT_DRAW(form,args...)	{}
-#define DPRINT_MISC(form,args...)	{}
-#define DPRINT_LIBS(form,args...)	{}
-#define DPRINT_EVENTS(form,args...)	{}
+#define DPRINT(form,args...)		do { } while (0)
+#define DPRINT_CORE(form,args...)	do { } while (0)
+#define DPRINT_MODE(form,args...)	do { } while (0)
+#define DPRINT_COLOR(form,args...)	do { } while (0)
+#define DPRINT_DRAW(form,args...)	do { } while (0)
+#define DPRINT_MISC(form,args...)	do { } while (0)
+#define DPRINT_LIBS(form,args...)	do { } while (0)
+#define DPRINT_EVENTS(form,args...)	do { } while (0)
 #endif /* DEBUG */
 #endif /* !__GNUC__ */
 
@@ -70,8 +70,8 @@ extern void DPRINT(const char *format,...);
 	exit(1); \
 } }
 #else 
-#define LIBGGI_ASSERT(x,str) {}
-#define LIBGGI_APPASSERT(x,str) {}
+#define LIBGGI_ASSERT(x,str)	do { } while (0)
+#define LIBGGI_APPASSERT(x,str)	do { } while (0)
 #endif /* DEBUG */
 
 #endif /* _GGI_INTERNAL_DEBUG_H */
