@@ -52,6 +52,7 @@ GIIAPIVAR void              *_gii_global_lock;
 /* Global variables */
 extern void                 *_giiconfhandle;
 extern void                 *_gii_safe_lock;
+extern void                 *_gii_event_lock;
 
 __END_DECLS
 
