@@ -8,4 +8,4 @@ genkgi_la_SOURCES = box.c copybox.c line.c visual.c
 
 sublibdir = $(libdir)/ggi/default/fbdev/kgi
 
-EXTRA_DIST = EXPSYMS genkgi.h
+EXTRA_DIST = EXPSYMS

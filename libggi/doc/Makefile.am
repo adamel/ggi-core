@@ -1,3 +1,3 @@
 SUBDIRS = docbook man
 
-EXTRA_DIST = env.txt targets.txt
+EXTRA_DIST = bdgtgp.txt env.txt targets.txt
