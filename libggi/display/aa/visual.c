@@ -140,7 +140,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		goto out_freelock;
 	}
 
-	AA_PRIV(vis) = priv;
+	LIBGGI_PRIVATE(vis) = priv;
 
 	MANSYNC_init(vis);
 	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
