@@ -25,8 +25,9 @@ Description
 the runtime environment for options, and performs initializations 
 necessary to provide the LibGG API.  This function must be called 
 by the application (or by proxy by another library used by the 
-application) before using any other LibGG function; otherwise the 
-results of invoking LibGG API functions will be undefined.
+application) and must return successfully before using any other 
+LibGG function; otherwise the results of invoking LibGG API functions 
+will be undefined.
 
 
 `ggInit` allows multiple invocations.  Unless `ggExit` is called 
@@ -43,8 +44,9 @@ times as `ggInit` it will do nothing else.
 
 That is, to free resources used by LibGG, `ggExit` must be called as
 many times as `ggInit` has been called beforehand (including any
-calls made by libraries that depend on LibGG.)  After this point, 
-`ggInit` may be called again to reinitialize LibGG.
+calls made by libraries that depend on LibGG.)  After `ggExit` returns
+`0`, indicating LibGG is deinitialized, `ggInit` may be called again 
+to reinitialize LibGG.
 
 
 When `ggExit` determines that it has been called as many times as
@@ -56,9 +58,26 @@ will be called after `ggExit` returns.)  If any cleanup handlers
 invoked `ggCleanupForceExit`, the current process will be terminated
 before `ggExit` returns.  Otherwise, all resources used by LibGG
 are released for use by the application or operating system before 
-`ggExit` returns.  After `ggExit` returns, any GG functions invoked
-(other than `ggInit`) will result in undefined, and probably undesirable,
-behavior.
+`ggExit` returns.  After the "last" `ggExit` is so invoked, any GG 
+functions (including `ggExit` and `ggInit`) invoked will result 
+in undefined, and probably undesirable, behavior.  After `ggExit` 
+returns `0`, it is again safe to invoke `ggInit`.
+
+
+`ggInit` and `ggExit` are threadsafe functions with a few small 
+exceptions.  First, do not call ggInit at the same time from two 
+threads unless LibGG is already initialized.  This is easily 
+avoided by calling `ggInit` once before threads that might call 
+it are started.  Secondly, it is illegal to call `ggExit` after 
+the "last" `ggExit` is invoked (note specifically, "invoked," not
+"has returned").  Naturally you must prevent threads from doing 
+so, which is easy if you never call `ggExit` more times than
+`ggInit`.  Finally, it is not safe to cancel a thread while
+it is calling either of the two functions.
+
+
+`ggInit` and `ggExit` are not guaranteed to be safe to call in any
+special context, such as a signal handler or asyncronous procedure call.
 
 
 Note that, if `ggInit` is used in a library (like LibGII or LibGGI) 
@@ -67,6 +86,8 @@ installed by `ggRegisterCleanup` may not execute when expected.  See
 the `ggRegisterCleanup` manpage for more detail on this subject.
 The same applies to cancelation of tasks scheduled with `ggAddTask`.  
 See the `ggAddTask` manpage for more detail on that subject.
+
+
 
 
 

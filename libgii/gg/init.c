@@ -50,11 +50,22 @@ gg_option _gg_optlist[] =
 int ggInit(void)
 {
 	int ret;
+
+	/* Initialize only at first call. */
 	if (_ggLibIsUp > 0) {
-		/* Initialize only at first call. */
+		/* Lock serves as memory write barrier for increment. */
+		ggLock(_gg_global_mutex);
 		_ggLibIsUp++;
+		ggUnlock(_gg_global_mutex);
 		return 0;
 	}
+
+	/* We don't need to lock here because it is illegal to use
+	 * LibGG API until the first call to ggInit() returns, and
+	 * specificaly illegal to call two overlapping ggInit() calls
+	 * until first ggInit() call returns.  Would be kinda hard 
+	 * to lock anyway, considering the lock is not there yet :-).
+	 */
 
 	/* Implement GG_OPTS environment variable */
 	if (getenv("GG_OPTS") != NULL) {
@@ -71,6 +82,7 @@ int ggInit(void)
 			return GGI_EARGINVAL;
 		}
         }
+
 	/* parse -banswar flag (easier done here due to code layout) */
 	if (_gg_optlist[_GG_OPT_BANSWAR].result != "n") {
 		errno = 0;
@@ -84,7 +96,6 @@ int ggInit(void)
 		if (errno) fprintf(stderr, "LibGG: bad -banswar\n");
 	}
 
-
 	ret = _ggInitLocks();
 	if (ret != 0) {
 		fprintf(stderr, "LibGG: mutex init failed\n");
@@ -96,18 +107,35 @@ int ggInit(void)
 		return GGI_EUNKNOWN;
 	}
 
+	/* Lock serves as memory barrier for everything above. */
+	ggLock(_gg_global_mutex);
 	_ggLibIsUp++;
+	ggUnlock(_gg_global_mutex);
+	
 	return 0;
 }
 
 int ggExit(void)
 {
+	/* We voluntarily test this before using the global lock.
+	 * We do not have to because _ggLibIsUp will always be positive 
+	 * when it is legal API use to call ggExit.  This just reduces
+	 * the chances that misuse will cause a disaster.
+	 */
 	if (!_ggLibIsUp) return GGI_ENOTALLOC;
 
+	/* Lock provides memory barrier. */
+	ggLock(_gg_global_mutex);
 	_ggLibIsUp--;
 	if (_ggLibIsUp > 0) {
+		ggUnlock(_gg_global_mutex);
 		return _ggLibIsUp;
 	}
+	/* Past this point API says it is illegal to call LibGG API
+	 * functions, including ggExit(), so it is not our fault
+	 * if things blow up.
+	 */
+	ggUnlock(_gg_global_mutex);
 
         _gg_cleanup_graceful() 
 #if HAVE_EXIT
