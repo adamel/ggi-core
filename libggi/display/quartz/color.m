@@ -146,7 +146,7 @@ int GGI_quartz_getgamma(struct ggi_visual *vis,ggi_float *r,ggi_float *g,ggi_flo
 }	/* GGI_quartz_getgamma */
 
 
-int GGI_quartz_setgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_quartz_setgammamap(ggi_visual *vis, int start, int len, const ggi_color *colormap)
 {
 	int i;
 	ggi_quartz_priv *priv;

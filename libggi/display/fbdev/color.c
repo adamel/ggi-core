@@ -41,7 +41,7 @@ void GGI_fbdev_color_setup(ggi_visual *vis);
 static int GGI_fbdev_getgammamap(ggi_visual *vis, int start, int len, 
 				 ggi_color *colormap);
 static int GGI_fbdev_setgammamap(ggi_visual *vis, int start, int len, 
-				 ggi_color *colormap);
+				 const ggi_color *colormap);
 static int GGI_fbdev_setPalette(ggi_visual *vis, size_t start, size_t end, 
 			       const ggi_color *colormap);
 static size_t GGI_fbdev_getPrivSize(ggi_visual_t vis);
@@ -243,7 +243,7 @@ static int GGI_fbdev_setPalette(ggi_visual *vis, size_t start, size_t size,
  *
  */
 static int GGI_fbdev_setgammamap(ggi_visual *vis, int start, int len, 
-				 ggi_color *colormap)
+				 const ggi_color *colormap)
 {
 	ggi_fbdev_priv *priv;
 	struct fb_cmap gam;

@@ -97,7 +97,7 @@ typedef int (ggifunc_setPalette)(ggi_visual_t vis, size_t start, size_t size, co
 /* Gamma correction */
 typedef int (ggifunc_getgamma)(struct ggi_visual *vis,ggi_float *r,ggi_float *g,ggi_float *b);
 typedef int (ggifunc_setgamma)(struct ggi_visual *vis,ggi_float r,ggi_float g,ggi_float b);
-typedef int (ggifunc_setgammamap)(struct ggi_visual *vis,int start,int len,ggi_color *gammamap);
+typedef int (ggifunc_setgammamap)(struct ggi_visual *vis,int start,int len,const ggi_color *gammamap);
 typedef int (ggifunc_getgammamap)(struct ggi_visual *vis,int start,int len,ggi_color *gammamap);
 
 typedef int (ggifunc_setorigin)(struct ggi_visual *vis,int x,int y);
