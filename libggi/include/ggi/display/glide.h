@@ -32,6 +32,28 @@
 #include <glide.h>
 #include <ggi/internal/ggi-dl.h>
 
+#define GGIGLIDE_DEFAULT_VFREQ	70
+#define GGIGLIDE_DEFAULT_HFREQ	48
+
+struct glide_hooks
+{
+	GrVertex      fgvertex;
+	GrVertex      bgvertex;
+	GrLfbSrcFmt_t src_format;
+	GrBuffer_t    readbuf;
+	GrBuffer_t    writebuf;
+	FxI32         bytes_per_pixel;
+	int           maxvfreq;
+	int           maxhfreq;
+	int           currentcard;
+	ggi_uint      fbmem;
+	GrHwConfiguration hwconf;
+	int   vt_fd;
+	void *vt_priv;
+	int setmodesuccess;
+	int on_linux_cons;
+};
+
 ggifunc_flush		GGI_glide_flush;
 ggifunc_getmode		GGI_glide_getmode;
 ggifunc_setmode		GGI_glide_setmode;
@@ -67,26 +89,11 @@ ggifunc_putc		GGI_glide32_putc;
 
 #define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
 
-#define VTSWITCH_VT_FD(vis)	(GLIDE_PRIV(vis)->vt_fd)
-#define VTSWITCH_PRIV(vis)	(GLIDE_PRIV(vis)->vt_priv)
-
-struct glide_hooks
-{
-	GrVertex   fgvertex;
-	GrVertex   bgvertex;
-	GrLfbSrcFmt_t src_format;
-	GrBuffer_t readbuf;
-	GrBuffer_t writebuf;
-	FxI32 bytes_per_pixel;
-	int vt_fd;
-	void *vt_priv;
-	int setmodesuccess;
-	int on_linux_cons;
-};
-
-/* Linux_common routines */
-
+/* Linux_common routines for VT switching */
 extern int  vtswitch_open(ggi_visual *vis);
 extern void vtswitch_close(ggi_visual *vis);
+
+#define VTSWITCH_VT_FD(vis)	(GLIDE_PRIV(vis)->vt_fd)
+#define VTSWITCH_PRIV(vis)	(GLIDE_PRIV(vis)->vt_priv)
 
 #endif /* _GGI_DISPLAY_GLIDE_H */

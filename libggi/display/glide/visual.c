@@ -34,11 +34,35 @@
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
+	GrHwConfiguration hwconf;
+	int currentcard = 0;
 	struct glide_hooks *priv;
 	const char *inputname;
+	char *str;
 	gii_input *inp;
 	
 	DPRINT("GLIDE-lib starting\n");
+
+	if (args != NULL) {
+		currentcard = strtol(args, NULL, 0);
+		if (currentcard < 0) currentcard = 0;
+	}
+
+	/* YUCK! There's no way to determine if we are allowed to access
+	   the 3DFX hardware, and if we can't we get a segfault here. :-(
+	*/
+	grSstQueryBoards(&hwconf);
+
+	if (hwconf.num_sst < 1) {
+		fprintf(stderr, "display-glide: No 3DFX cards detected!\n");
+		return GGI_DL_ERROR;
+	} else if (currentcard >= hwconf.num_sst) {
+		fprintf(stderr, "display-glide: Can't use card number %d,"
+			" only %d 3DFX card%s present.\n",
+			currentcard + 1, hwconf.num_sst,
+			hwconf.num_sst > 1 ? "s" : "");
+		return GGI_DL_ERROR;
+	}
 
 	if ((priv = malloc(sizeof(struct glide_hooks))) == NULL) {
 		return GGI_DL_ERROR;
@@ -48,14 +72,10 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
 	
-	if (args != NULL) {
-		inputname = args;
+	if (getenv("DISPLAY") != NULL) {
+		inputname = "x";
 	} else {
-		if (getenv("DISPLAY") != NULL) {
-			inputname = "x";
-		} else {
-			inputname = "linux-kbd";
-		}
+		inputname = "linux-kbd";
 	}
 	if (strstr(inputname, "linux-kbd") != NULL) {
 		priv->on_linux_cons = 1;
@@ -82,8 +102,23 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		setenv("FX_GLIDE_NO_SPLASH", "1", 0);
 
 	grGlideInit();
-	grSstSelect(0);
+	grSstSelect(currentcard);
 	
+	if ((str = getenv("GGI_GLIDE_MAXFREQ")) != NULL) {
+		priv->maxvfreq = strtol(str, NULL, 0);
+	} else {
+		priv->maxvfreq = GGIGLIDE_DEFAULT_VFREQ;
+	}
+	if ((str = getenv("GGI_GLIDE_MAXHFREQ")) != NULL) {
+		priv->maxhfreq = strtol(str, NULL, 0);
+	} else {
+		priv->maxhfreq = GGIGLIDE_DEFAULT_HFREQ;
+	}
+	priv->currentcard = currentcard;
+	grSstQueryHardware(&priv->hwconf);
+	priv->fbmem
+		= priv->hwconf.SSTs[currentcard].sstBoard.VoodooConfig.fbRam
+		* 1024 * 1024;
 	priv->setmodesuccess = 0;
 	LIBGGI_PRIVATE(vis) = priv;
 

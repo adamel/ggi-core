@@ -118,18 +118,142 @@ int GGI_glide_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
+/* The minimum frequency glide can do */
+#define GGIGLIDE_MINFREQ 60
+
+static struct {
+	int vfreq;
+	GrScreenRefresh_t glidefreq;
+} glide_frequencies[] = {
+	{  60, GR_REFRESH_60Hz  },
+	{  70, GR_REFRESH_70Hz  },
+	{  72, GR_REFRESH_72Hz  },
+	{  75, GR_REFRESH_75Hz  },
+	{  80, GR_REFRESH_80Hz  },
+	{  85, GR_REFRESH_85Hz  },
+	{  90, GR_REFRESH_90Hz  },
+	{ 100, GR_REFRESH_100Hz },
+	{ 120, GR_REFRESH_120Hz },
+	{   0, GR_REFRESH_NONE  }
+};
+
+static GrScreenRefresh_t
+getglidefreq(struct glide_hooks *priv, ggi_mode *mode)
+{
+	int i = 0;
+	GrScreenRefresh_t ret = GR_REFRESH_NONE;
+	
+	while (mode->visible.y * glide_frequencies[i].vfreq
+	       <= priv->maxhfreq * 1000 &&
+	       glide_frequencies[i].vfreq <= priv->maxvfreq) {
+		ret = glide_frequencies[i].glidefreq;
+		i++;
+	}
+
+	return ret;
+}
+
+static struct {
+	sint16	x, y;
+	GrScreenResolution_t glideres;
+} glide_resolutions[] = {
+#if 0 /* As of Glide 2.51 these modes are not supported */
+	{  320,  200, GR_RESOLUTION_320x200 },
+	{  320,  240, GR_RESOLUTION_320x240 },
+	{  400,  256, GR_RESOLUTION_400x256 },
+	{  400,  300, GR_RESOLUTION_400x300 },
+	{  512,  256, GR_RESOLUTION_512x256 },
+	{  640,  200, GR_RESOLUTION_640x200 },
+	{  640,  350, GR_RESOLUTION_640x350 },
+#endif
+	{  512,  384, GR_RESOLUTION_512x384 },
+	{  640,  400, GR_RESOLUTION_640x400 },
+	{  640,  480, GR_RESOLUTION_640x480 },
+	{  856,  480, GR_RESOLUTION_856x480 },
+	{  800,  600, GR_RESOLUTION_800x600 },
+	{  960,  720, GR_RESOLUTION_960x720 },
+	{ 1024,  768, GR_RESOLUTION_1024x768 },
+/* The following requires more than 4MB of framebuffer memory, someone with
+   an SLI board should try if they work */
+	{ 1280, 1024, GR_RESOLUTION_1280x1024 },
+	{ 1600, 1200, GR_RESOLUTION_1600x1200 },
+
+	{    0,    0, GR_RESOLUTION_NONE }
+};
+	
+static int
+res2glideres(struct glide_hooks *priv, ggi_mode *mode,
+	     GrScreenResolution_t *glideres)
+{
+	int i, err = -1, x = 640, y = 480;
+	GrScreenResolution_t res = GR_RESOLUTION_640x480;
+
+	for (i = 0; glide_resolutions[i].x != 0; i++) {
+		if (glide_resolutions[i].x * glide_resolutions[i].y * 4
+		    > priv->fbmem) {
+			DPRINT_MODE("res2glideres: breaking on nomem\n");
+			break;
+		}
+		if (glide_resolutions[i].y * GGIGLIDE_MINFREQ
+		    > priv->maxhfreq * 1000) {
+			DPRINT_MODE("res2glideres: breaking on highfreq\n");
+			break;
+		}
+			
+		x = glide_resolutions[i].x;
+		y = glide_resolutions[i].y;
+		res = glide_resolutions[i].glideres;
+
+		if ((mode->visible.x == glide_resolutions[i].x || 
+		     mode->visible.x == GGI_AUTO) &&
+		    (mode->visible.y == glide_resolutions[i].y ||
+		     mode->visible.y == GGI_AUTO)) {
+			err = 0;
+			break;
+		}
+		if (mode->visible.x <= glide_resolutions[i].x &&
+		    mode->visible.y <= glide_resolutions[i].y) {
+			err = -1;
+			break;
+		}
+	}
+
+	mode->visible.x = x;
+	mode->visible.y = y;
+	*glideres = res;
+
+	return err;
+}
+
 		
 int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 {
 	struct glide_hooks *priv = LIBGGI_PRIVATE(vis);
 	char libname[256], libargs[256];
+	GrScreenResolution_t resolution;
+	GrScreenRefresh_t    freq;	
 	int id;
 
-	GrScreenResolution_t resolution;
+	if (GGI_glide_checkmode(vis, mode)) return -1;
+
+	if (res2glideres(priv, mode, &resolution) != 0) {
+		LIBGGI_ASSERT(0, "Invalid Glide resolution!");
+	}
+	freq = getglidefreq(priv, mode);
+
+	if (priv->setmodesuccess) {
+		if (priv->on_linux_cons) vtswitch_close(vis);
+		grSstWinClose();
+	}
 	
-	if(GGI_glide_checkmode(vis, mode))
+	DPRINT_MODE("resolution: 0x%02x, freq: 0x%02x\n", resolution, freq);
+	if (grSstWinOpen(0, resolution, freq,
+			 GR_COLORFORMAT_ABGR, GR_ORIGIN_UPPER_LEFT, 2, 0)
+	    != FXTRUE) {
+		DPRINT_MODE("FAIL!!!");
 		return -1;
-	
+	}
+
 	/* Fill in ggi_pixelformat */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	LIBGGI_PIXFMT(vis)->depth=GT_DEPTH(mode->graphtype);
@@ -173,35 +297,9 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		break;
 	default:
 		LIBGGI_ASSERT(0, "Glide: Illegal mode!");
-		return -1;
 	}
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
-	
-	if (mode->visible.x == 640 && mode->visible.y == 480)
-	{
-		resolution = GR_RESOLUTION_640x480;
-	}
-	else if (mode->visible.x == 800 && mode->visible.y == 600)
-	{
-		resolution = GR_RESOLUTION_800x600;
-	}
-	else if (mode->visible.x == 512 && mode->visible.y == 384)
-	{
-		resolution = GR_RESOLUTION_512x384;
-	}
-	else 
-	{
-		LIBGGI_ASSERT(0, "Invalid Glide resolution!");
-		return -1;
-	}
 
-	if (priv->setmodesuccess) {
-		if (priv->on_linux_cons) vtswitch_close(vis);
-		grSstWinClose();
-	}
-	
-	grSstWinOpen(0, resolution, GR_REFRESH_70Hz,
-		     GR_COLORFORMAT_ABGR, GR_ORIGIN_UPPER_LEFT, 2, 0);
 	vis->d_frame_num = 0;
 	vis->r_frame_num = 0;
 	vis->w_frame_num = 0;
@@ -278,30 +376,25 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_glide_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
+	GrScreenResolution_t resolution; /* Dummy */
 	int err = 0;
 
 	LIBGGI_APPASSERT(vis != NULL, "glide: Visual NULL in GGIcheckmode");
 	
 	if (tm->frames == GGI_AUTO) {
 		tm->frames = 1;
-	}
-	if (tm->frames < 1) {
+	} else if (tm->frames < 1) {
 		err = -1;
 		tm->frames = 1;
-	}
-	if (tm->frames > 2) {
+	} else if (tm->frames > 2) {
 		err = -1;
 		tm->frames = 2;
 	}
 
-	if (tm->visible.x == GGI_AUTO) tm->visible.x = 512;
-	if (tm->visible.y == GGI_AUTO) tm->visible.y = 384;
-
-	if(!(	(tm->visible.x == 512 && tm->visible.y == 384) ||
-		(tm->visible.x == 640 && tm->visible.y == 480) ||
-		(tm->visible.x == 800 && tm->visible.y == 600))) {
-		tm->visible.x = 512;
-		tm->visible.y = 384;
+	if (tm->visible.x == GGI_AUTO && tm->visible.y == GGI_AUTO) {
+		tm->visible.x = 640;
+		tm->visible.y = 480;
+	} else if (res2glideres(GLIDE_PRIV(vis), tm, &resolution) != 0) {
 		err = -1;
 	}
 
