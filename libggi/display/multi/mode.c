@@ -24,13 +24,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <errno.h>
 
 #include "ggi-dl.h"
-#include "internal.h"
-#include "debug.h"
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 

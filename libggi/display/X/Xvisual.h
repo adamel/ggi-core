@@ -24,7 +24,7 @@
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 
-#if defined(__CYGWIN32__) || defined (_AIX)
+#if defined(__CYGWIN32__) || defined (_AIX) || defined(__MINGW32__)
 #define NO_SHM
 #endif
 

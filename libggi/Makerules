@@ -156,7 +156,7 @@ rmfiles=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
 	  $(wildcard $(SHLIB) $(EXPORTSFILE) $(SHLIBGGI_A) $(EXTRARMFILES) ) \
 	  $(wildcard $(SHBIN) $(SHBINS) $(SHLIBOBJECTS) $(SHBINOBJECTS)  ) \
 	  $(wildcard $(PATCHLIB) $(PATCHLIBOBJS) $(LIBGGICONF) $(SHLIBGGI) ) \
-	  $(wildcard so_locations)
+	  $(wildcard so_locations *.ii *.lreg)
 
 distclean: clean
 	$(RM) $(wildcard $(BINPACKAGE) $(TARBALL) $(TARBALL).gz .config )

@@ -9,6 +9,12 @@ ggiInit
 ggiExit
 ggiPanic
 
+ggiExtensionRegister
+ggiExtensionUnregister
+ggiExtensionAttach
+ggiExtensionDetach
+ggiIndicateChange
+
 ggiOpen
 ggiClose
 ggiGetInfo
@@ -17,7 +23,6 @@ ggiLoadLibrary
 ggiGetLibraryFunc
 ggiUnloadLibrary
 ggiFindLibrary
-ggiRegisterExtension
 
 ggiSetMode
 ggiGetMode
@@ -91,7 +96,3 @@ ggiEventRead
 ggiDBGetBuffer
 ggiDBGetLayout
 ggiDBGetPLB
-
-
-
-ggiDrawCircle
