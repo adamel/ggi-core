@@ -24,6 +24,10 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.8  1998/07/16 07:49:23  ajapted
+ *	Minor: renamed ggiSendKGICommand with _ggiSendKGICommand, just to make
+ *	it clear that it isn't an official part of the LibGGI API (internal only).
+ *	
  *	Revision 1.7  1998/07/14 13:43:24  ajapted
  *	Minor: dropped the 'Vec' from ggi{Get,Set}Palette.
  *	
@@ -201,7 +205,7 @@ int ggiFlush(ggi_visual *vis)
 
 /* Directly call a KGI command. DONT DO THAT IN NORMAL PROGRAMS !
  */
-int ggiSendKGICommand(ggi_visual *vis,int cmd,void *arg)
+int _ggiSendKGICommand(ggi_visual *vis,int cmd,void *arg)
 {  return vis->opdisplay->kgicommand(vis,cmd,arg); }
 
 /* Palette, colors, etc...
@@ -223,14 +227,6 @@ int ggiPackColors(ggi_visual *vis,void *buf,ggi_color *cols,int len)
 
 int ggiUnpackPixels(ggi_visual *vis,void *buf,ggi_color *cols,int len)
 { return vis->opcolor->unpackpixels(vis,buf,cols,len); }
-
-/* When implementing these, walk "backward" on the conversion to allow
-   for in and out to be the same ! */
-int ggiPixelsToScreen(ggi_visual *vis,ggi_pixel *in,void *out,int len)
-{ return vis->opcolor->pixels2screen(vis,in,out,len); }
-
-int ggiScreenToPixels(ggi_visual *vis,void *in,ggi_pixel *out,int len)
-{ return vis->opcolor->screen2pixels(vis,in,out,len); }
 
 /* Gamma mapping ...
  */
@@ -326,9 +322,9 @@ int ggiGetBox(ggi_visual *vis,int x,int y,int w,int h,void *buf)
 int ggiCopyBox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 { return vis->op2d->copybox(vis,x,y,w,h,nx,ny); }
 
-int ggiCrossBlit(ggi_visual *src,int sx,int sy,int sw,int sh,
-		 ggi_visual *dst,int dx,int dy,int dw,int dh)
+int ggiCrossBlit(ggi_visual *src,int sx,int sy,int w,int h,
+		 ggi_visual *dst,int dx,int dy)
 { /* Note: We use dst to map the request to, as it will normally be
      the "smarter" device. */
-  return dst->op2d->crossblit(src,sx,sy,sw,sh,dst,dx,dy,dw,dh); }
+  return dst->op2d->crossblit(src,sx,sy,w,h,dst,dx,dy); }
 

@@ -91,7 +91,7 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 
 	memcpy(_GGIcolormap+start,colormap,len*sizeof(ggi_color));
 
-	return ggiSendKGICommand(vis,(int)RAMDAC_SETCLUT,_GGIcolormap);
+	return _ggiSendKGICommand(vis,(int)RAMDAC_SETCLUT,_GGIcolormap);
 }
 
 int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)

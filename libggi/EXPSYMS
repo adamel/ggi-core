@@ -95,3 +95,4 @@ ggiDBGetPLB
 ggiGetAPI
 
 _ggiAddDL
+_ggiSendKGICommand

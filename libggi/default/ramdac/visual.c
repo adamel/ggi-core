@@ -69,7 +69,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	if (_GGIcolormap==NULL)
 		return -1;
 
-	err=ggiSendKGICommand(visual,(int)RAMDAC_GETCLUT,_GGIcolormap);
+	err=_ggiSendKGICommand(visual,(int)RAMDAC_GETCLUT,_GGIcolormap);
 	if (err<0) {
 		fprintf(stderr,"generic-ramdac: Can't get default colormap\n");
 		free(_GGIcolormap);
