@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/internal.h>
 
 gii_event_mask ggiEventPoll(ggi_visual *vis, gii_event_mask mask,

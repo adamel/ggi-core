@@ -31,6 +31,7 @@
 #include <string.h>
 #include <limits.h>
 
+#include "config.h"
 #include <ggi/internal/internal.h>
 #include <ggi/gg.h>
 

@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 ggifunc_mapcolor	GGI_lin4r_mapcolor;

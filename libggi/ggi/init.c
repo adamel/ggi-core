@@ -32,6 +32,7 @@
 #include <ctype.h>
 #include <stdarg.h>
 
+#include "config.h"
 #include <ggi/internal/internal.h>
 #include <ggi/gg.h>
 

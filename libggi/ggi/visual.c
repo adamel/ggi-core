@@ -28,6 +28,7 @@
 
 #include <stdlib.h>
 
+#include "config.h"
 #include <ggi/internal/internal.h>
 
 /*

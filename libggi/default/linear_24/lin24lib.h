@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 ggifunc_drawpixel_nc	GGI_lin24_drawpixel_nc;

@@ -29,6 +29,7 @@
 
 #include <stdlib.h>
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/aa.h>
 

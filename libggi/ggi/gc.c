@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/internal.h>
 
 int ggiSetGCForeground(ggi_visual *vis,ggi_pixel color)

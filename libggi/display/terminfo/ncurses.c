@@ -31,6 +31,7 @@
 #include <unistd.h>
 #include <ctype.h>
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include "TIvisual.h"
 

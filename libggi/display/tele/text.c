@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 #include "libtele.h"

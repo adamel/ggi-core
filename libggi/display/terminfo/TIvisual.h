@@ -23,6 +23,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 #ifdef __GNUC__

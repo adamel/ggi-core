@@ -27,6 +27,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <string.h>
 #include <ggi/display/x.h>

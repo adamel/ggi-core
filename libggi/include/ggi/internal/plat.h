@@ -28,8 +28,6 @@
 #ifndef _GGI_INTERNAL_PLAT_H
 #define _GGI_INTERNAL_PLAT_H
 
-#include "config.h"
-
 #if defined(__GNUC__) && !defined(inline)
 #define inline __inline__
 #endif

@@ -29,6 +29,7 @@
 #include <string.h>
 #include <unistd.h>
 
+#include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 #include <ggi/display/tele.h>

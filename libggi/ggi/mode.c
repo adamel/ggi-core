@@ -31,6 +31,7 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "config.h"
 #include <ggi/internal/internal.h>
 
 
