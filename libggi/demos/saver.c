@@ -344,10 +344,10 @@ void blank_screen2(int interactive)
       ggiPuts(visual,10,70, hlpbuf);
       ggiPuts(visual,10,100,"Switch away to activate");
       while(!ggiKbhit(visual));
-      switch(KTYP(c=ggiGetc(visual)))
-        { case KT_LATIN:
-          case KT_LETTER:
-          switch(KVAL(c))
+      c=ggiGetc(visual);
+      if (GGI_NORMALKEY(c))
+      {
+          switch(c)
           {
 		case '+': if (timeout<1440) timeout++;break;
 		case '-': if (timeout>   1) timeout--;break;
@@ -359,10 +359,8 @@ void blank_screen2(int interactive)
 		case 'q': ggiSetGCForeground(visual,0);ggiClose(visual);
       		      ggiExit();exit(0);
           }
-          break;
-          default:  printf("Sym is %x.\n",c);break;
-        }
-      }
+      } else printf("Sym is %x.\n",c);break;
+    }
   }
   ggiClose(visual);
 }

@@ -1,4 +1,3 @@
-
 /* ======================================================================
  * 
  *	te_demo.c
@@ -145,7 +144,6 @@ void main(int argc, char **argv, char **envp)
 		exit(1);
 	}
 
-	
 	/* draw a pattern in 24 bit mode */
 
 	for (y=0; y < h/2; y++)
@@ -177,23 +175,11 @@ void main(int argc, char **argv, char **envp)
 
 	ggiFlush(vis);
 
-
 	while (! quit) {
 
 		int sym = ggiKeyRead(vis);
 
-		/* Note: this sym fiddling is a hack */
-
-		if ((KTYP(sym) == 0xf0) || (KTYP(sym) == 0xfb)) {
-			sym &= 0x0fff;
-		}
-
-		if (KTYP(sym) == 0x0b) {
-			sym &= 0x00ff;
-		}
-
 		switch (sym) {
-		
 			case 'q': case 'Q':
 			case 'x': case 'X':
 			case '\033':
@@ -201,20 +187,10 @@ void main(int argc, char **argv, char **envp)
 				break;
 
 			default:
-				if (((0x20 <= sym) && (sym <= 0x7e)) ||
-				    ((0xa0 <= sym) && (sym <= 0xff))) {
-					printf("Latin1 key '%c'\n", sym);
-
-				} else if (sym <= 0xff) {
-					printf("Latin1 key 0x%02x.\n", sym);
-
-				} else {
-					printf("Key sym=0x%04x.\n", sym);
-				}
+				printf("Key sym=0x%04x.\n", sym);
 		}
 	}
 		
-
 	ggiClose(vis);
 	ggiExit();
 

@@ -399,12 +399,7 @@ void main(int argc, char **argv, char **envp)
 
 			if (ev.any.type == evKeyPress) {
 
-				int key = ev.key.sym;
-
-				if ((KTYP(key) == KT_LATIN) ||
-				    (KTYP(key) == KT_LETTER))
-
-				switch (KVAL(key)) {
+				switch (ev.key.sym) {
 					case '\033':  /* Escape */
 					case 'q': case 'Q':
 					case 'x': case 'X':

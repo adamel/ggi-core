@@ -151,7 +151,7 @@ int directory(char *name)
 	if (x1<0||x2>=xs||y1<0||y2>=ys||y2-y1<5||x2-x1<5) continue;
 
 	vline(x1,64);hline(y1,96);vline(x2,64);hline(y2,96);
-	ta=ggiGetc(vis)&0xff;
+	ta=ggiGetc(vis);
 	vline(x1,64);hline(y1,96);vline(x2,64);hline(y2,96);
 
 	switch(ta)
@@ -172,32 +172,30 @@ int waehle_aus(void)
    z=ggiGetc(vis);
    vline(x,32);hline(y,32);
 
-   switch(KTYP(z))
-   { case KT_LETTER:
-     case KT_LATIN:
-       switch(KVAL(z))
-       { case '0': l=1;break;
-         case '1': l=1;break;
-         case '2': l=4;break;
-         case '3': l=9;break;
-         case '4': l=16;break;
-         case '5': l=25;break;
-         case '6': l=36;break;
-         case '7': l=49;break;
-         case '8': l=64;break;
-         case '9': l=81;break;
-         case 'h': x=y=0;break;
-         case 'e':x=xs-1;y=ys-1;/* End */break;
-       }
-    default:
+   if (GGI_NORMALKEY(z))
+   { switch(z)
+     { case '0': l=1;break;
+       case '1': l=1;break;
+       case '2': l=4;break;
+       case '3': l=9;break;
+       case '4': l=16;break;
+       case '5': l=25;break;
+       case '6': l=36;break;
+       case '7': l=49;break;
+       case '8': l=64;break;
+       case '9': l=81;break;
+       case 'h': x=y=0;break;
+       case 'e':x=xs-1;y=ys-1;/* End */break;
+     }
+   } else {
       switch(z)
       {
-	case K_UP   :if (y>=l) y-=l;break;
-	case K_LEFT :if (x>=l) x-=l;break;
-	case K_RIGHT:if (x<xs-l) x+=l;break;
-	case K_DOWN :if (y<ys-l) y+=l;break;
-	case K_ENTER:
-	case K_PENTER:
+	case GGI_KEY_UP   :if (y>=l) y-=l;break;
+	case GGI_KEY_LEFT :if (x>=l) x-=l;break;
+	case GGI_KEY_RIGHT:if (x<xs-l) x+=l;break;
+	case GGI_KEY_DOWN :if (y<ys-l) y+=l;break;
+	case GGI_KEY_ENTER:
+	case GGI_KEY_PENTER:
 	  switch(mode++)
 	   {case 0:vline(x,64);hline(y,64);x_1=x;y_1=y;break;
 	    case 1:vline(x,64);hline(y,64);x_2=x;y_2=y;
@@ -268,7 +266,7 @@ int main(int argc,char *argv[])
 
    for(y=0,yy=w.y1;y<ys;y++,yy+=dy)
    { xx=w.x1;
-     /*if (kbhit()) {if ((ggiGetc(vis)&0xff)==27) y=ys; }*/
+     /*if (kbhit()) {if (ggiGetc(vis)==27) y=ys; }*/
      for(x=0;x<xs;x++,xx+=dx)
      { c=256;ax=ay=0.0;
        while(--c&&(qx=ax*ax)+(qy=ay*ay)<4)
@@ -276,7 +274,7 @@ int main(int argc,char *argv[])
        ggiPutPixel(vis,x,y,c);
  } } }
   do{
-    switch(c=ggiGetc(vis)&0xff)
+    switch(c=ggiGetc(vis))
     {case 'a':animate();break;
      case 'A':Animate();break;
      case 's':/*savewin();gotoxy(1,1);puts("Filename : ");gotoxy(12,1);*/

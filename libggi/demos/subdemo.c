@@ -68,14 +68,9 @@ void waitabit(void)
 #else
 	/* ggiGetc will blocking-wait for a keypress. 
 	 */
-	key=ggiGetc(vis);
+	key = ggiGetc(vis);
 
-	/* This is not really clean. One should use the correct KTYP/KVAL macros.
-	 * however the &0xff heuristic is useful for porting old applications
-	 * quickly.
-	 * Have a look at vr/vr.c to see how this is done correctly.
-	 */
-	if ((key&0xff)=='q') /* Q pressed */
+	if (key == 'q') /* Q pressed */
 	{	ggiExit();
 		exit(0);
 	}

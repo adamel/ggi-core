@@ -51,8 +51,8 @@ void usage(const char *prog)
 void waitabit(void)
 {
 	int key;
-	key=ggiGetc(vis);
-	if ((key&0xff)=='q') /* Q pressed */
+	key = ggiGetc(vis);
+	if ((key == 'q') || (key == 'Q')) /* Q pressed */
 		ggiExit();
 }
 

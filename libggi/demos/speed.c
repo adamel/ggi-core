@@ -49,7 +49,7 @@ void waitabit(void)
 
 	key=ggiGetc(mode.vis);
 
-	if ((key&0xff)=='q') /* Q pressed */
+	if ((key == 'q') || (key == 'Q'))  /* Q pressed */
 		ggiExit();
 	
 }
