@@ -1,3 +1,11 @@
+1999-03-24 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/errors.h:
+	Added GGI_EEXCLUSIVE.
+
+	* include/ggi/gg.h:
+	Removed Acquire/Release stuff.
+
 1999-03-23 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/xwin/input.c:
