@@ -32,6 +32,8 @@
 
 #include <stdlib.h>
 #include <ctype.h>
+#include <string.h>
+
 
 static const gg_option optlist[] =
 {

@@ -494,7 +494,7 @@ void usage(char * s)
 	       " < for lower graphtypes\n"
 	       " ^ for lower x AND y resolution\n"
 	       " v for higher x AND y resolution\n"
-	       " * for different virtual size (broken GGI_AUTO handling ??)\n"
+	       " * for different virtual size (broken GGI_AUTO handling?? )\n"
 	       " o failing for other reasons.\n");
 	printf(" S checking the mode succeeded, but setting it failed.\n"
 	       "   (note that the original mode is set, not the suggested one.)\n");

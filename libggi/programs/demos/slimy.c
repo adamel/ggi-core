@@ -278,4 +278,9 @@ int main (int argc, char **argv) {
 	CloseGraphics();
 
 	exit(0);
+
+	/* Eliminate "control reaches end of non-void function"
+	 * compiler warning
+	 */
+	return 0;
 }

@@ -369,7 +369,6 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	ggidga_priv *priv;
-	int xsize, ysize;
 	int err = 0;
 
 	if (vis==NULL) {

@@ -27,6 +27,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/aa.h>
+#include <string.h>
 
 
 int GGI_aa_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
