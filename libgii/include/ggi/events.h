@@ -93,11 +93,14 @@ typedef enum {
 #undef EVMASK
 
 
-#define GII_EV_ORIGIN_NONE		0x00000000	/* Anonymous */
-#define GII_EV_ORIGIN_SENDEVENT		0x80000000	/* Event was due to SendEvent call */
-#define GII_EV_ORIGIN(id)		(id)		/* Otherwise, it's an id */
+#define GII_EV_ORIGIN_NONE	0x00000000	/* Anonymous */
+#define GII_EV_ORIGIN_SENDEVENT	0x80000000	/* Event was due to
+						   SendEvent call */
+#define GII_EV_ORIGIN(id)	(id)		/* Otherwise, it's an id */
 		
-#define GII_EV_TARGET_ALL		0x00000000	/* broadcast event */
+#define GII_EV_TARGET_ALL	0x00000000	/* Broadcast event */
+#define GII_EV_TARGET_QUEUE	0x80000000	/* Just queue the event */
+
 
 #define	COMMON_DATA  \
 	uint8	size;		/* size of event in bytes	*/\
@@ -108,7 +111,7 @@ typedef enum {
 	struct timeval time	/* timestamp			*/
 
 
-/*	this information is reported with all events. Use the <any> field
+/*	This information is reported with all events. Use the <any> field
 **	in a gii_event structure to access these fields.
 */ 
 typedef struct {
