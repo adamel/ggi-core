@@ -70,6 +70,7 @@ dnl User selectable options
 AC_ARG_WITH(gii,
 [  --with-gii=DIR          use the LibGII installed with prefix DIR],
 CFLAGS="$CFLAGS -I$withval/include"
+CPPFLAGS="$CPPFLAGS -I$withval/include"
 LDFLAGS="$LDFLAGS -L$withval/lib")
 
 AC_ARG_ENABLE(confdir,
