@@ -911,7 +911,7 @@ int main(int argc, char **argv)
 		memcpy(cols+256, pal, 256*sizeof(ggi_color));
 
 		TestStart();
-		for (i=0; TestTime() < 3; i++) {
+		for (i=0; TestTime() < 3; i += 5) {
 			
 			ggiSetPalette(vis, 0, 1<<depth, cols+(i&0xff));
 			ggiFlush(vis);
