@@ -187,7 +187,11 @@ int main(int argc, char **argv)
 	for(x=0;x<NUMSHMEM;x++)
 	{
 		shmid[x]=shmget(ftok("/dev/null",'0'+x), 1024*1024, IPC_CREAT|0666);
-		printf("shmid[%d]=%d\n",x,shmid[x]);	                     
+		printf("shmid[%d]=%d\n",x,shmid[x]);
+	/* this makes the memory detach when all programs using this memory */
+	/* complete (according to SVR4 standard). */
+	/* note - this may not work on all platforms.... */
+	shmctl(shmid[x],IPC_RMID, NULL);
 	}
 
 	/* Initialize the GGI library. This must be called before any other 
