@@ -69,7 +69,8 @@ static int _ggiLoadDL(const char *filename, const char *symprefix,
 	} else {
 		nameptr++;
 	}
-	sprintf(symname, "%s%s", symprefix, nameptr);
+	snprintf(symname, strlen(symprefix) + strlen(nameptr) + 2,
+		"%s%s", symprefix, nameptr);
 	nameptr = strrchr(symname, '.');
 	if (nameptr) {
 		*nameptr = '\0';
