@@ -568,8 +568,13 @@ static int DDCreateThread(directx_priv *priv)
 {
   unsigned ThreadID;
   priv->hInit = CreateEvent(NULL, FALSE, FALSE, NULL);
+#ifdef __CYGWIN__
+  priv->hThreadID = CreateThread(NULL, 0, DDEventLoop, priv, 0,
+				 &ThreadID);
+#else
   priv->hThreadID = (HANDLE)_beginthreadex(NULL, 0, DDEventLoop, priv, 0,
 					   &ThreadID);
+#endif
   if (priv->hThreadID) {
     WaitForSingleObject(priv->hInit, INFINITE);
     return 1;
