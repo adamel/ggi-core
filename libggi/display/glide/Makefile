@@ -1,6 +1,6 @@
 # $Id$
 
-include $(LIBGGI_TOPLEVEL)/rules/defs
+include $(CONFLEVEL)/rules/defs
 
 SOURCES= visual.c mode.c events.c
 
