@@ -109,7 +109,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	vis->opdraw->setorigin=GGIsetorigin;
 
-	/* Override the color operations for X if we are 8 bit palette. */
+	/* Override the color operations for X if we are in palette mode. */
 	if (XLIB_PRIV(vis)->colormap) {
 		free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
 	}
@@ -120,16 +120,9 @@ static int _GGIdomode(ggi_visual *vis)
 		XLIB_PRIV(vis)->nocols
 			= 1<< GT_DEPTH(LIBGGI_MODE(vis)->graphtype);
 		XLIB_PRIV(vis)->colormap=_ggi_malloc(XLIB_PRIV(vis)->nocols*sizeof(ggi_color));
-		for(x=0;x<XLIB_PRIV(vis)->nocols;x++)
-		{
-			XLIB_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
-			XLIB_PRIV(vis)->colormap[x].g=((x&0x1c)>>2)*0x2492;
-			XLIB_PRIV(vis)->colormap[x].b=((x&0x03)   )*0x5555;
-		}
+		XLIB_PRIV(vis)->activecmap=0;
 		vis->opcolor->setpalvec=GGIsetpalvec;
 		vis->opcolor->getpalvec=GGIgetpalvec;
-		/* This is just to trigger the initial setup. */
-		GGIsetpalvec(vis,0,XLIB_PRIV(vis)->nocols,XLIB_PRIV(vis)->colormap);
 	}
 	/* color */
 	vis->opcolor->mapcolor=GGImapcolor;
@@ -217,6 +210,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	if (xhook->cmap)
 		XFreeColormap(xhook->display,xhook->cmap);
+	if (xhook->cmap2)
+		XFreeColormap(xhook->display,xhook->cmap2);
 
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
 		XMatchVisualInfo(xhook->display, xhook->screen,
@@ -224,11 +219,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		xhook->cmap = XCreateColormap(xhook->display,
 				DefaultRootWindow(xhook->display),
 				vinfo.visual, AllocAll);
+		xhook->cmap2 = XCreateColormap(xhook->display,
+				DefaultRootWindow(xhook->display),
+				vinfo.visual, AllocAll);
 
 		DPRINT("%d-bit visual: X-lib colormap allocated %x.\n",
 		       GT_DEPTH(tm->graphtype), xhook->cmap);
 	} else {
 		xhook->cmap=0;
+		xhook->cmap2=0;
 	}
 
 	DPRINT("Ready, now taking crash course!\n"); 

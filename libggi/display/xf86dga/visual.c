@@ -85,6 +85,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_PRIVATE(vis)=xhook=_ggi_malloc(sizeof(struct Xhooks));
 
 	xhook->cmap=0;
+	xhook->cmap2=0;
 	xhook->XLibLock=0;
 	xhook->nocols=0;
 	xhook->colormap=NULL;
@@ -194,6 +195,8 @@ int GGIdlcleanup(ggi_visual *vis)
 
 		if (xhook->cmap)
 			XFreeColormap(xhook->display,xhook->cmap);
+		if (xhook->cmap2)
+			XFreeColormap(xhook->display,xhook->cmap2);
 
 		if (xhook->dgamodes) {
 			XF86VidModeSwitchToMode(xhook->display, xhook->screen,

@@ -109,9 +109,18 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) {
 		xcol.pixel=i;
 		xcol.flags= DoRed | DoGreen | DoBlue ;
 		XStoreColor(xhook->display, xhook->cmap,&xcol);
+		XStoreColor(xhook->display, xhook->cmap2,&xcol);
 	}
 
-	XF86DGAInstallColormap(xhook->display, xhook->screen, xhook->cmap);
+	/* Work around a nasty DGA bug */
+	if (xhook->activecmap)
+		XF86DGAInstallColormap(xhook->display,
+				       xhook->screen, xhook->cmap);
+	else
+		XF86DGAInstallColormap(xhook->display,
+				       xhook->screen, xhook->cmap2);
+
+	xhook->activecmap = !xhook->activecmap;
 
 	xhook->XLibLock--;      /* FIXME Spinlocks ... */
 

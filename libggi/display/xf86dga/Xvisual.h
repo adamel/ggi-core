@@ -75,6 +75,9 @@ struct Xhooks {
 	unsigned depth;
 	unsigned size;
 	Colormap cmap;
+	Colormap cmap2; /* We need two colormaps to work around a bug
+			   in XFree86 DGA... */
+	int      activecmap;
 	int XLibLock;	/* SpinLock would probably be more secure, but ... */
         int nocols;	/* Number of colors in the colormap */
 	ggi_color *colormap;
