@@ -1,3 +1,8 @@
+1999-05-10 Marcus Sundberg [marcus@ggi-project.org]
+
+	* extensions/misc/ggimisc/Makefile.am:
+	Bumped version up to 2.0 to match LibGGI.
+
 1999-05-09 Marcus Sundberg [marcus@ggi-project.org]
 
 	* accinclude.h, configure.in, display/fbdev/mode.c, display/fbdev/visual.c:
