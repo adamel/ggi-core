@@ -294,7 +294,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 {
 	va_list drivers;
 	ggi_visual *vis;
-	char *cp;
+	char *cp, *inplist;
 	char str[1024];
 	char target[1024];
 	int  success=0;
@@ -404,6 +404,45 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	va_end(drivers);
 
+	DPRINT_CORE("Loading extra inputs %s\n",driver);
+
+	inplist = getenv("GGI_INPUT");
+
+	if (inplist) for (;;) {
+
+		gii_input *inp;
+
+		inplist = ggParseTarget(inplist, target, 1024);
+
+		if (inplist == NULL) {
+			break;
+		}
+
+		if (strlen(target) == 0) {
+			fprintf(stderr, "libggi: Missing input descriptor !\n");
+			break;
+		}
+		
+		inp = giiOpen(target, NULL);
+
+		if (inp == NULL) {
+			fprintf(stderr, "libggi: failed to load input: %s\n",
+				target);
+		} else {
+			vis->input = giiJoinInputs(inp, vis->input);
+		}
+
+		while (*inplist && isspace((int) *inplist)) {
+			inplist++;
+		}
+
+		if (*inplist != ':') {
+			break;
+		}
+
+		inplist++;   /* skip ':' */
+	}
+	
 	return vis;
 }
 	
