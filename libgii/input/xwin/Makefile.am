@@ -11,10 +11,10 @@ xwin_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-${top_builddir}/input/xwin/xev.c: ${top_srcdir}/input/x/xev.c ${top_builddir}/input/xwin/xev.h
+${top_builddir}/input/xwin/xev.c: ${top_builddir}/input/xwin/xev.h
 	rm -f ${top_builddir}/input/xwin/xev.c
 	ln -s ${top_srcdir}/input/x/xev.c ${top_builddir}/input/xwin/xev.c
-${top_builddir}/input/xwin/xev.h: ${top_srcdir}/input/x/xev.h
+${top_builddir}/input/xwin/xev.h:
 	rm -f ${top_builddir}/input/xwin/xev.h
 	ln -s ${top_srcdir}/input/x/xev.h ${top_builddir}/input/xwin/xev.h
 
