@@ -345,7 +345,7 @@ if test "x$ac_cv_func_select" = "xno"; then
 fi
 
 
-AC_CHECK_FUNCS(pipe fcntl signal sigaction	\
+AC_CHECK_FUNCS(pipe fcntl signal sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
 	connect gethostbyname)
 

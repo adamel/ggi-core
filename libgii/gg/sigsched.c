@@ -32,6 +32,8 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <stdlib.h>
+#include <errno.h>
+#include <assert.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -57,8 +59,12 @@ static void _gg_task_handler(int unused);
 static int _gg_sig_restore(void) {
 #ifdef HAVE_SIGACTION
 	struct sigaction sa;
+	int res;
 
-	sigaction(_gg_signum_dead, NULL, &sa);
+	do {
+		res = sigaction(_gg_signum_dead, NULL, &sa);
+	} while (res == -1 && errno == EINTR);
+	assert(res != -1);
 
 	/* Check if program is crashing/in cleanups */
 	if (sa.sa_handler == _gg_sigfunc_dead) return -1;
@@ -67,21 +73,42 @@ static int _gg_sig_restore(void) {
 	 * system supports sigaction, but what the heck...) 
 	 */
 	if (sa.sa_handler == SIG_DFL) {
-		sa.sa_flags = 0;
-		sigemptyset(&sa.sa_mask);
-		sa.sa_handler = _gg_task_handler;
-		sigaction(_gg_signum_dead, &sa, NULL);
-	}
+#ifdef SA_RESTART
+		sa.sa_flags = SA_RESTART;
 #else
+		sa.sa_flags = 0;
+#endif
+		res = sigemptyset(&sa.sa_mask);
+		assert(res == 0);
+		sa.sa_handler = _gg_task_handler;
+		do {
+			res = sigaction(_gg_signum_dead, &sa, NULL);
+		} while (res == -1 && errno == EINTR);
+		assert(res != -1);
+#ifdef HAVE_SIGINTERRUPT
+		res = siginterrupt(_gg_signum_dead, 0);
+		assert(res == 0);
+#endif
+	}
+#else  /* HAVE_SIGACTION */
 	/* There is no way to harmlessly check for SIG_DFL, so we
 	 * just reinstall the handler unconditionally.
 	 */
-	if (signal(_gg_signum_dead, SIG_IGN) == _gg_sigfunc_dead) {
-		signal(_gg_signum_dead, _gg_sigfunc_dead);
+	res = signal(_gg_signum_dead, SIG_IGN);
+	assert(res != SIG_ERR);
+	if (res == _gg_sigfunc_dead) {
+		res = signal(_gg_signum_dead, _gg_sigfunc_dead);
+		assert(res != SIG_ERR);
 		return -1;
 	}
-	signal(_gg_signum_dead, _gg_task_handler);
+	res = signal(_gg_signum_dead, _gg_task_handler);
+	assert(res != SIG_ERR);
+#ifdef HAVE_SIGINTERRUPT
+	res = siginterrupt(_gg_signum_dead, 0);
+	assert(res == 0);
 #endif
+
+#endif  /* not HAVE_SIGACTION */
 	return 0;
 }
 
