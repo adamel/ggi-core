@@ -201,14 +201,6 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	GGIDPRINT("viewport: %dx%d\n", tm->visible.x, tm->visible.y);
 #endif	
 	
-	/* Get all the events */
-	XGrabKeyboard(priv->display, DefaultRootWindow(priv->display), 
-		True, GrabModeAsync, GrabModeAsync, CurrentTime);
-
-	XGrabPointer(priv->display, DefaultRootWindow(priv->display), True,
-		     PointerMotionMask | ButtonPressMask | ButtonReleaseMask,
-		     GrabModeAsync, GrabModeAsync, None, None, CurrentTime);
-
 	if (priv->cmap)	 XFreeColormap(priv->display,priv->cmap);
 	if (priv->cmap2) XFreeColormap(priv->display,priv->cmap2);
 	if (priv->gc) XFreeGC(priv->display, priv->gc);
@@ -330,21 +322,6 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
-
-	/* Tell inputlib about the new window */
-	{
-		gii_event ev;
-		gii_xwin_cmddata_setparam *data
-			= (gii_xwin_cmddata_setparam *) &ev.cmd.data;
-		ev.cmd.size = sizeof(gii_cmd_event);
-		ev.cmd.type = evCommand;
-		ev.cmd.target = priv->inp->origin;
-		ev.cmd.code = GII_CMDCODE_XWINSETPARAM;
-		data->win = DefaultRootWindow(priv->display);
-		data->ptralwaysrel = 1;
-
-		giiEventSend(priv->inp, &ev);
-	}
 
 	return 0;
 }

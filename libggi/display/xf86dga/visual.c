@@ -255,6 +255,15 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
+	/* Get all the events */
+	XGrabKeyboard(priv->display, DefaultRootWindow(priv->display), 
+		      True, GrabModeAsync, GrabModeAsync, CurrentTime);
+
+	XGrabPointer(priv->display, DefaultRootWindow(priv->display), True,
+		     ButtonPressMask | ButtonReleaseMask | PointerMotionMask,
+		     GrabModeAsync, GrabModeAsync,
+		     None, None, CurrentTime);
+
 	/* Register cleanup handler */
 	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
@@ -263,8 +272,9 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		gii_input *inp;
 		
 		args.disp = priv->display;
+		args.win = DefaultRootWindow(priv->display);
 		args.ptralwaysrel = 1;
-		args.wait = 1;
+		args.wait = 0;
 		args.exposefunc = args.exposearg = NULL;
 		args.gglock = priv->XLibLock;
 

@@ -1,3 +1,8 @@
+1999-03-23 Marcus Sundberg [marcus@ggi-project.org] (20:57:40 CET)
+
+	* display/xf86dga/mode.c, display/xf86dga/visual.c:
+	No need to use the GII_CMDCODE_XWINSETPARAM event with DGA.
+
 1999-03-23 Marcus Sundberg [marcus@ggi-project.org]
 
 	* default/*/*:
