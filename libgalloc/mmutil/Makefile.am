@@ -1,6 +1,6 @@
 INCLUDES = -DBUILDING_LIBMMUTILS -I$(top_srcdir)/include \
 	-I$(top_builddir)/include $(extra_includes)
-libmmutil_la_LIBADD = -lggi -lm
+libmmutil_la_LIBADD = -lggi -lgg -lm
 
 lib_LTLIBRARIES = libmmutil.la
 
