@@ -42,17 +42,6 @@ AM_PROG_LIBTOOL
 dnl ========================================================================
 dnl User selectable options
 
-AC_ARG_ENABLE(confdir,
-[  --enable-confdir=NAME   specify the directory where to put libgii.conf
-                          [default=/etc/ggi]],
-gii_confdir="$enable_confdir")
-AC_ARG_ENABLE(mutexes,
-[  --enable-mutexes=TYPE   force the kind of mutexes to use
-                            (pthread, dynpthread or int)],
-mutextype="$enableval")
-AC_ARG_ENABLE(debug,
-[  --disable-debug         build without run-time debugging (speed freaks)],
-use_debug=$enableval)
 AC_ARG_ENABLE(memdebug,
 [  --enable-memdebug       include memory usage debugging code in LibGG],
 use_memdebug=$enableval)
@@ -97,6 +86,18 @@ build_spaceorb_input=$enableval)
 AC_ARG_ENABLE(pcjoy,
 [  --enable-pcjoy          build the pcjoy inputlib],
 build_pcjoy_input=$enableval)
+
+AC_ARG_ENABLE(confdir,
+[  --enable-confdir=NAME   specify the directory where to put libgii.conf
+                          [default=/etc/ggi]],
+gii_confdir="$enable_confdir")
+AC_ARG_ENABLE(mutexes,
+[  --enable-mutexes=TYPE   force the kind of mutexes to use
+                            (pthread, dynpthread or int)],
+mutextype="$enableval")
+AC_ARG_ENABLE(debug,
+[  --disable-debug         build without run-time debugging (speed freaks)],
+use_debug=$enableval)
 
 GGI_EXTRA_PATHS
 
