@@ -52,7 +52,7 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 	int depth;
 
 	switch(num) {
-		case 0: strcpy(apiname  ,"display-X");
+		case 0: strcpy(apiname  ,"display-x");
 			strcpy(arguments,"");
 			return 0;
 		case 1: strcpy(apiname ,"generic-stubs"); 
