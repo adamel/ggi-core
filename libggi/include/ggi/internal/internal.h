@@ -71,6 +71,9 @@ void _ggi_build_pixfmt(ggi_pixelformat *pixfmt);
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col);
 ggifunc_setreadframe _ggi_default_setreadframe;
 ggifunc_setwriteframe _ggi_default_setwriteframe;
+void _ggi_build_palette(ggi_color *pal, int num);
+void _ggi_smart_match_palettes(ggi_color *pal, int size,
+                               ggi_color *ref_pal, int ref_size);
 
 /* mode.c */
 void _ggiSetDefaultMode(const char *str);
