@@ -140,6 +140,8 @@ int _GGI_mansync_start(ggi_visual *vis)
 
 int _GGI_mansync_stop(ggi_visual *vis)
 {
+	int ret;
+
 	GGIDPRINT("_GGI_mansync_stop() (MANSYNC_TASK) called.\n");
 
 	LIBGGI_ASSERT(MANSYNC_HOOK(vis)->running,
@@ -151,7 +153,12 @@ int _GGI_mansync_stop(ggi_visual *vis)
 	MANSYNC_ISASYNC(vis) = 1;
 	MANSYNC_IGNORE(vis) = 1;
 
-	return ggDelTask(&MANSYNC_TASK(vis));
+	ret = ggDelTask(&MANSYNC_TASK(vis));
+	if (ret != 0) return ret;
+
+	MANSYNC_HOOK(vis)->running = 0;
+
+	return 0;
 }
 
 
