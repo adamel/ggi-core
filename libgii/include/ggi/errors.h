@@ -38,7 +38,7 @@
 
 #ifndef _GGI_ERRORS_H
 #define _GGI_ERRORS_H
- 
+
 #define GGI_OK		  0	/* All is well */
 
 #define GGI_ENOMEM	-20	/* Out of memory */
@@ -52,11 +52,12 @@
 				   the operation is undefined */
 #define GGI_EBADFILE	-27	/* Error reading (config) file */
 #define GGI_ENOSPACE	-28	/* Out of space */
-
-#define GGI_ELOCKBUSY	-30	/* Lock is in use */
+#define GGI_ENOFUNC	-29	/* Function not implemented */
+#define GGI_EBUSY	-30	/* Object is busy */
 #define GGI_ENOTFOUND	-31	/* The requested object was not found */
 #define GGI_EEXCLUSIVE	-32	/* Tried to get non-exclusive access to object
 				   which only supports exclusive access */
+#define GGI_ENOMATCH	-33	/* No matching entry found */
 
 #define GGI_EEVUNKNOWN	-40	/* Unknown event sent to input source */
 #define GGI_EEVNOTARGET	-41	/* No apropriate target for sent event */
