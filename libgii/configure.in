@@ -11,18 +11,22 @@ AM_DISABLE_STATIC
 dnl ========================================================================
 dnl Set some defaults
 
-TAG2="TaG2"
+PATHTAG="pAtHTAg"
+TAGLEN="7"
 gii_confdir="/etc/ggi"
 gii_conffile="libgii.conf"
 DLLEXT="so"
 
 use_debug="yes"
+use_memdebug="no"
 
+have_pthreads="no"
 use_pthreads="no"
 use_dlpthreads="yes"
-THREADLIBS=""
-MUTEXSRC=""
-MUTEXOBJ=""
+mutextype="auto"
+MUTEXLIBS=""
+GGEXTRASRC=""
+GGEXTRAOBJ=""
 
 GGDLLIBS=""
 DEMOS=""
@@ -43,15 +47,56 @@ AC_ARG_ENABLE(confdir,
 [  --enable-confdir=NAME   specify the directory where to put libgii.conf
                           [default=/etc/ggi]],
 gii_confdir="$enable_confdir")
-AC_ARG_ENABLE(pthread_mutex,
-[  --enable-pthread-mutex  use pthread mutexes for locking],
-use_pthreads=yes)
-AC_ARG_ENABLE(dlpthread_mutex,
-[  --enable-dlpthread-mutex  use dlopened pthread mutexes for locking],
-use_dlpthreads=yes)
+AC_ARG_ENABLE(mutexes,
+[  --enable-mutexes=TYPE   force the kind of mutexes to use
+                            (pthread, dynpthread or int)],
+mutextype="$enableval")
 AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
 use_debug=$enableval)
+AC_ARG_ENABLE(memdebug,
+[  --enable-memdebug       include memory usage debugging code in LibGG],
+use_memdebug=$enableval)
+
+AC_ARG_ENABLE(filter_mouse,
+[  --disable-filter-mouse  don't build the mouse filterlib],
+build_mouse_filter=$enableval)
+AC_ARG_ENABLE(filter_save,
+[  --disable-filter-save   don't build the save filterlib],
+build_save_filter=$enableval)
+AC_ARG_ENABLE(null,
+[  --disable-null          don't build the null inputlib (discouraged - this
+                            is REQUIRED by LibGGI)],
+build_null_input=$enableval)
+AC_ARG_ENABLE(stdin,
+[  --disable-stdin         don't build the stdin inputlib],
+build_stdin_input=$enableval)
+AC_ARG_ENABLE(x,
+[  --disable-x             don't build the x inputlib],
+build_x_input=$enableval)
+AC_ARG_ENABLE(xwin,
+[  --disable-xwin          don't build the xwin inputlib],
+build_xwin_input=$enableval)
+AC_ARG_ENABLE(,
+[  --disable-mouse         don't build the mouse inputlib],
+build_mouse_input=$enableval)
+AC_ARG_ENABLE(linux_mouse,
+[  --disable-linux-mouse   don't build the linux-mouse inputlib],
+build_linux_mouse_input=$enableval)
+AC_ARG_ENABLE(linux_kbd,
+[  --disable-linux-kbd     don't build the linux-kbd inputlib],
+build_linux_kbd_input=$enableval)
+AC_ARG_ENABLE(linux_joy,
+[  --disable-linux-joy     don't build the linux-joy inputlib],
+build_linux_joy_input=$enableval)
+AC_ARG_ENABLE(spaceorb,
+[  --disable-spaceorb      don't build the spaceorb inputlib],
+build_spaceorb_input=$enableval)
+AC_ARG_ENABLE(pcjoy,
+[  --disable-pcjoy         don't build the pcjoy inputlib],
+build_pcjoy_input=$enableval)
+
+GGI_EXTRA_PATHS
 
 
 dnl ========================================================================
@@ -66,7 +111,7 @@ AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sys/types.h sys/stat.h \
 	pthread.h asm/io.h sys/io.h \
 	linux/keyboard.h linux/joystick.h linux/kdev_t.h linux/major.h \
-	termios.h
+	termios.h malloc.h
 	)
 
 
@@ -176,15 +221,66 @@ if test "x$ac_cv_func_dlopen" = "xno"; then
   AC_CHECK_LIB(dl, dlopen, GGDLLIBS="$GGDLLIBS -ldl")
 fi
 
-if test "x$use_pthreads" = "xyes"; then
-  AC_CHECK_LIB(pthread,pthread_mutex_init, foo=bar, \
-    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_pthreads=no))
+if test "$mutextype" != "int"; then
+  AC_MSG_CHECKING(for pthread_mutex_init in -lpthread)
+  if test "x$ac_cv_header_pthread_h" = "xyes"; then
+    TMP_SAVE_LIBS="$LIBS"
+    LIBS="$LIBS -lpthread"
+    AC_TRY_RUN([
+#define __C_ASM_H /* fix for retarded Digital Unix headers */
+#include <pthread.h>
+pthread_mutex_t mtex;
+int main(void) {
+if (pthread_mutex_init(&mtex, NULL) == 0) return 0;
+return 1;
+}
+],
+    AC_MSG_RESULT(yes)
+    if test "$mutextype" != "dynpthread"; then
+      AC_MSG_CHECKING(if this system is known to have broken pthread mutexes)
+      AC_TRY_CPP([
+#include <features.h>
+if !defined(__linux__)
+#error We're not on a bad system - this line makes compilation fail...
+#endif
+],
+      AC_MSG_RESULT(no)
+      foo=bar,
+      AC_MSG_RESULT(yes)
+      if test "$mutextype" != "pthread"; then
+        mutextype=dynpthread
+      fi
+      )
+    fi
+    if test "$mutextype" != "dynpthread"; then
+      mutextype=pthread
+    fi
+    ,
+    AC_MSG_RESULT(no)
+    mutextype=int,
+    AC_MSG_RESULT(no)
+    mutextype=int)
+    LIBS="$TMP_SAVE_LIBS"
+  fi
 fi
 
-if test "x$use_dlpthreads" = "xyes"; then
-  AC_CHECK_LIB(pthread,pthread_mutex_init, foo=bar, \
-    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_dlpthreads=no))
-fi
+AC_MSG_CHECKING(what kind of mutexes to use)
+case "$mutextype" in
+	pthread)
+		MUTEXLIBS="-lpthread"
+		GGEXTRASRC="$GGEXTRASRC ptlock.c"
+		GGEXTRAOBJ="$GGEXTRAOBJ ptlock.lo"
+		;;
+	dynpthread)
+		GGEXTRASRC="$GGEXTRASRC dlptlock.c"
+		GGEXTRAOBJ="$GGEXTRAOBJ dlptlock.lo"
+		;;
+	int)
+		GGEXTRASRC="$GGEXTRASRC intlock.c"
+		GGEXTRAOBJ="$GGEXTRAOBJ intlock.lo"
+		;;
+esac
+AC_MSG_RESULT($mutextype)
 
 
 dnl ========================================================================
@@ -215,8 +311,12 @@ fi
 
 
 AC_MSG_CHECKING(if we should build null inputlib)
-INPUTSUBDIRS="$INPUTSUBDIRS null"
-AC_MSG_RESULT(yes)
+if test "x$build_null_input" != "xno"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS null"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
 
 AC_MSG_CHECKING(if we should build stdio inputlib)
 if test "x$ac_cv_header_unistd_h" = "xyes"; then
@@ -242,7 +342,7 @@ else
   AC_MSG_RESULT(no)
 fi
 
-AC_MSG_CHECKING(if we should build linux_mouse inputlib)
+AC_MSG_CHECKING(if we should build linux-mouse inputlib)
 if test "x$ac_cv_header_linux_kdev_t_h" = "xyes" \
     -a "x$ac_cv_header_linux_major_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
@@ -251,7 +351,7 @@ else
   AC_MSG_RESULT(no)
 fi
 
-AC_MSG_CHECKING(if we should build linux_kbd inputlib)
+AC_MSG_CHECKING(if we should build linux-kbd inputlib)
 if test "x$ac_cv_header_linux_keyboard_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
   AC_MSG_RESULT(yes)
@@ -259,7 +359,7 @@ else
   AC_MSG_RESULT(no)
 fi
 
-AC_MSG_CHECKING(if we should build linux_joy inputlib)
+AC_MSG_CHECKING(if we should build linux-joy inputlib)
 if test "x$ac_cv_header_linux_joystick_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
   AC_MSG_RESULT(yes)
@@ -295,6 +395,17 @@ AC_MSG_CHECKING(if we should build save filterlib)
 FILTERSUBDIRS="$FILTERSUBDIRS save"
 AC_MSG_RESULT(yes)
 
+
+dnl ========================================================================
+dnl System specific things
+
+if test "$use_memdebug" = "yes"; then
+  AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
+  GGEXTRASRC="$GGEXTRASRC memdebug.c"
+  GGEXTRAOBJ="$GGEXTRAOBJ memdebug.lo"
+fi
+
+
 dnl ========================================================================
 dnl Finally add some flags
 
@@ -328,27 +439,13 @@ AC_SUBST(FILTERSUBDIRS)
 AC_SUBST(DEMOS)
 
 AC_SUBST(GGDLLIBS)
-AC_SUBST(THREADLIBS)
-AC_SUBST(MUTEXSRC)
-AC_SUBST(MUTEXOBJ)
+AC_SUBST(MUTEXLIBS)
+AC_SUBST(GGEXTRASRC)
+AC_SUBST(GGEXTRAOBJ)
 
-AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")
-
-AC_MSG_CHECKING(if we should use pthread mutexes)
-if test "x$use_pthreads" = "xyes"; then
-  THREADLIBS="-lpthread"
-  MUTEXSRC="$MUTEXSRC ptlock.c"
-  MUTEXOBJ="$MUTEXOBJ ptlock.lo"
-  AC_MSG_RESULT(yes)
-elif test "x$use_dlpthreads" = "xyes"; then
-  MUTEXSRC="$MUTEXSRC dlptlock.c"
-  MUTEXOBJ="$MUTEXOBJ dlptlock.lo"
-  AC_MSG_RESULT(dlopened)
-else
-  MUTEXSRC="$MUTEXSRC intlock.c"
-  MUTEXOBJ="$MUTEXOBJ intlock.lo"
-  AC_MSG_RESULT(no)
-fi
+AC_DEFINE_UNQUOTED(GIITAGLEN,$TAGLEN)
+AC_DEFINE_UNQUOTED(GIIPATHTAG,"$PATHTAG")
+AC_DEFINE_UNQUOTED(GIICONFFILE,"$PATHTAG$gii_confdir/$gii_conffile")
 
 AM_CONFIG_HEADER(config.h)
 

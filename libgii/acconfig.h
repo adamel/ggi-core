@@ -1,8 +1,17 @@
+/* Tag to identify path to libgii.conf */
+#define GIIPATHTAG	FIXME_DEFINE_THIS!
+
 /* Tag plus full path to libgii.conf */
-#define GIICONFFILE	"TaG2/etc/ggi/libgii.conf"
+#define GIICONFFILE	FIXME_DEFINE_THIS!
+
+/* The length of the tag */
+#define GIITAGLEN	FIXME_DEFINE_THIS!
+
+/* Define if ggUSleep is a #define in ggi/system.h */
+#undef GG_USLEEP_DEFINED
 
 /* Undefine to disable run-time debugging */
 #define DEBUG
 
-/* Define if ggUSleep is a #define in ggi/system.h */
-#undef GG_USLEEP_DEFINED
+/* Define if your libc has a __malloc_hook */
+#undef HAVE_MALLOC_HOOK

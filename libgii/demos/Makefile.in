@@ -66,6 +66,8 @@ DLLEXT = @DLLEXT@
 DLLTOOL = @DLLTOOL@
 FILTERSUBDIRS = @FILTERSUBDIRS@
 GGDLLIBS = @GGDLLIBS@
+GGEXTRAOBJ = @GGEXTRAOBJ@
+GGEXTRASRC = @GGEXTRASRC@
 GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
 GGI_8 = @GGI_8@
@@ -77,16 +79,16 @@ LIBTOOL = @LIBTOOL@
 LN_S = @LN_S@
 MAINT = @MAINT@
 MAKEINFO = @MAKEINFO@
-MUTEXOBJ = @MUTEXOBJ@
-MUTEXSRC = @MUTEXSRC@
+MUTEXLIBS = @MUTEXLIBS@
 NM = @NM@
 PACKAGE = @PACKAGE@
 RANLIB = @RANLIB@
-THREADLIBS = @THREADLIBS@
 TIMEVAL_INCLUDE = @TIMEVAL_INCLUDE@
 USLEEP_INCLUDE1 = @USLEEP_INCLUDE1@
 USLEEP_INCLUDE2 = @USLEEP_INCLUDE2@
 VERSION = @VERSION@
+extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
@@ -94,14 +96,14 @@ EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = demo filter
 
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include -I${top_builddir}
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes} \
+	-I${top_builddir} ${X_CFLAGS}
 
 LIBGII = ../gii/libgii.la
 demo_LDADD = ${LIBGII}
 filter_LDADD = ${LIBGII}
 mhub_LDADD = ${LIBGII}
 
-xsendbut_INCLUDES = ${X_CFLAGS}
 xsendbut_LDADD = ${X_LIBS} -lX11
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = ../config.h

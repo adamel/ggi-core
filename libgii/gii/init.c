@@ -42,7 +42,7 @@ void                 *_giiconfhandle = NULL;
 /* Static variables */
 static int 	      _giiLibIsUp =0 ;
 static char           giiconfstub[512] = GIICONFFILE;
-static char          *giiconffile = giiconfstub+4;
+static char          *giiconffile = giiconfstub + GIITAGLEN;
 
 /*
  * Initalize the strutures for the library

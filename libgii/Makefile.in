@@ -66,6 +66,8 @@ DLLEXT = @DLLEXT@
 DLLTOOL = @DLLTOOL@
 FILTERSUBDIRS = @FILTERSUBDIRS@
 GGDLLIBS = @GGDLLIBS@
+GGEXTRAOBJ = @GGEXTRAOBJ@
+GGEXTRASRC = @GGEXTRASRC@
 GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
 GGI_8 = @GGI_8@
@@ -77,16 +79,16 @@ LIBTOOL = @LIBTOOL@
 LN_S = @LN_S@
 MAINT = @MAINT@
 MAKEINFO = @MAKEINFO@
-MUTEXOBJ = @MUTEXOBJ@
-MUTEXSRC = @MUTEXSRC@
+MUTEXLIBS = @MUTEXLIBS@
 NM = @NM@
 PACKAGE = @PACKAGE@
 RANLIB = @RANLIB@
-THREADLIBS = @THREADLIBS@
 TIMEVAL_INCLUDE = @TIMEVAL_INCLUDE@
 USLEEP_INCLUDE1 = @USLEEP_INCLUDE1@
 USLEEP_INCLUDE2 = @USLEEP_INCLUDE2@
 VERSION = @VERSION@
+extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
@@ -104,9 +106,10 @@ CONFIG_HEADER = config.h
 CONFIG_CLEAN_FILES =  libgii.conf
 DATA =  $(giiconfdata_DATA)
 
-DIST_COMMON =  Makefile.am Makefile.in acconfig.h aclocal.m4 \
-config.guess config.h.in config.sub configure configure.in install-sh \
-libgii.conf.in ltconfig ltmain.sh missing mkinstalldirs stamp-h.in
+DIST_COMMON =  Makefile.am Makefile.in acconfig.h acinclude.m4 \
+aclocal.m4 config.guess config.h.in config.sub configure configure.in \
+install-sh libgii.conf.in ltconfig ltmain.sh missing mkinstalldirs \
+stamp-h.in
 
 
 DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
@@ -123,7 +126,7 @@ Makefile: $(srcdir)/Makefile.in  $(top_builddir)/config.status $(BUILT_SOURCES)
 	cd $(top_builddir) \
 	  && CONFIG_FILES=$@ CONFIG_HEADERS= $(SHELL) ./config.status
 
-$(ACLOCAL_M4): @MAINT@ configure.in 
+$(ACLOCAL_M4): @MAINT@ configure.in  acinclude.m4
 	cd $(srcdir) && $(ACLOCAL)
 
 config.status: $(srcdir)/configure $(CONFIG_STATUS_DEPENDENCIES)

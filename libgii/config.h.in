@@ -22,14 +22,23 @@
 /* Define if the X Window System is missing or not being used.  */
 #undef X_DISPLAY_MISSING
 
+/* Tag to identify path to libgii.conf */
+#define GIIPATHTAG FIXME_DEFINE_THIS!
+
 /* Tag plus full path to libgii.conf */
-#define GIICONFFILE "TaG2/etc/ggi/libgii.conf"
+#define GIICONFFILE FIXME_DEFINE_THIS!
+
+/* The length of the tag */
+#define GIITAGLEN FIXME_DEFINE_THIS!
+
+/* Define if ggUSleep is a #define in ggi/system.h */
+#undef GG_USLEEP_DEFINED
 
 /* Undefine to disable run-time debugging */
 #define DEBUG
 
-/* Define if ggUSleep is a #define in ggi/system.h */
-#undef GG_USLEEP_DEFINED
+/* Define if your libc has a __malloc_hook */
+#undef HAVE_MALLOC_HOOK
 
 /* The number of bytes in a char.  */
 #undef SIZEOF_CHAR
@@ -87,6 +96,9 @@
 
 /* Define if you have the <linux/major.h> header file.  */
 #undef HAVE_LINUX_MAJOR_H
+
+/* Define if you have the <malloc.h> header file.  */
+#undef HAVE_MALLOC_H
 
 /* Define if you have the <pthread.h> header file.  */
 #undef HAVE_PTHREAD_H

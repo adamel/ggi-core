@@ -2,7 +2,7 @@ EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
 noinst_PROGRAMS = demo filter
 
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes} \
 	-I${top_builddir} ${X_CFLAGS}
 
 LIBGII = ../gii/libgii.la
