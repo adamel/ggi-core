@@ -220,8 +220,9 @@ static void _GGIfreedbs(ggi_visual *vis)
 
 static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 {
-	int err;
-	ggi_suggest sug;
+	int err, i;
+	char	name[256];
+	char	args[256];
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 	_GGIfreedbs(vis);
@@ -233,17 +234,17 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 
 	DPRINT("display-file: _GGIdomode: got mmap\n");
 
-	for(sug.id=1;0==GGI_file_getapi(vis,sug.id,sug.name,sug.args);sug.id++) {
+	for(i=1;0==GGI_file_getapi(vis,i,name,args);i++) {
 
-		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
+		err=(_ggiOpenDL(vis,name,args)==NULL);
 
 		if (err) {
 			fprintf(stderr,"display-file: Can't open the "
-				"%s (%s) library.\n", sug.name, sug.args);
+				"%s (%s) library.\n", name, args);
 			return err;
 		} else {
 			DPRINT("display-file: Success in loading "
-				"%s (%s)\n", sug.name, sug.args);
+				"%s (%s)\n", name, args);
 		}
 	}
 

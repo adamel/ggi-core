@@ -127,9 +127,10 @@ int GGI_memory_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 
 static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 {
-	int err;
-	ggi_suggest sug;
-
+	int err, i;
+	char	name[256];
+	char	args[256];
+	
 	DPRINT("display-memory: _GGIdomode: called\n");
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
@@ -141,17 +142,17 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 
 	DPRINT("display-memory: _GGIdomode: got framebuffer memory\n");
 
-	for(sug.id=1;0==GGI_memory_getapi(vis,sug.id,sug.name,sug.args);sug.id++) {
+	for(i=1; 0==GGI_memory_getapi(vis, i, name, args); i++) {
 
-		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
+		err=(_ggiOpenDL(vis,name,args)==NULL);
 
 		if (err) {
 			fprintf(stderr,"display-memory: Can't open the "
-				"%s (%s) library.\n", sug.name, sug.args);
+				"%s (%s) library.\n", name, args);
 			return err;
 		} else {
 			DPRINT("Success in loading %s (%s)\n",
-				sug.name, sug.args);
+				name, args);
 		}
 	}
 
