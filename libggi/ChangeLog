@@ -1,3 +1,11 @@
+1999-02-10 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/glide/mode.c:
+	Fixed to work with some older glide libs.
+
+	* ggi/mode.c:
+	Improved debug output for mode setting.
+
 1999-02-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
