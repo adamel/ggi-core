@@ -91,6 +91,8 @@ ggiGetc
 ggiDBGetNumBuffers
 ggiDBGetBuffer
 
+ggiGetPixelFormat
+
 ggiPutPixelNC
 ggiDrawPixelNC
 ggiDrawHLineNC

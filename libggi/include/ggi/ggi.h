@@ -177,6 +177,7 @@ int          ggiClose(ggi_visual_t vis);
 int        ggiGetSelectFD(ggi_visual_t vis);
 int        ggiSetFlags(ggi_visual_t vis,ggi_flags flags);
 ggi_flags  ggiGetFlags(ggi_visual_t vis);
+const ggi_pixelformat *ggiGetPixelFormat(ggi_visual_t vis);
 
 #define ggiAddFlags(vis,flags)  \
 		ggiSetFlags((vis), ggiGetFlags(vis) | (flags))

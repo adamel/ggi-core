@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.19  1998/08/15 02:35:38  steve
+ *	Added ggiGetPixelFormat() function
+ *	
  *	Revision 1.18  1998/08/13 19:48:46  marcus
  *	Changed ggi_frame -> int
  *	
@@ -217,6 +220,11 @@ int ggiSetFlags(ggi_visual *vis,ggi_flags flags)
 ggi_flags ggiGetFlags(ggi_visual *vis)
 {  
 	return LIBGGI_FLAGS(vis);
+}
+
+const ggi_pixelformat *ggiGetPixelFormat(ggi_visual *vis)
+{
+	return LIBGGI_PIXFMT(vis);
 }
 
 /*************** Lib management ***********************/
