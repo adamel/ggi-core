@@ -9,8 +9,6 @@
 
 #include <ggi/libggi_ext.h>
 
-#include "threads.h"
-
 #define GGI_VERSION_DLL	2
 
 /* Create a OP version number from the revision
@@ -28,6 +26,23 @@
 #define GGI_GCCHANGED_FG	1
 #define GGI_GCCHANGED_BG	(1<<1)
 #define GGI_GCCHANGED_CLIP	(1<<2)
+
+/* Stuff to support threads
+ */
+#ifdef USE_THREADS
+#  include <pthread.h>
+   typedef pthread_mutex_t ggi_mutex;
+#  define _ggiLockInit(x) (pthread_mutex_init(&(x)->mutex,NULL))
+#  define _ggiLock(x)	(pthread_mutex_lock(&(x)->mutex))
+#  define _ggiUnlock(x)	(pthread_mutex_unlock(&(x)->mutex))
+#  define _ggiLockDestroy(x) (pthread_mutex_destroy(&(x)->mutex))
+#else
+   typedef void * ggi_mutex;
+#  define _ggiLockInit(x)
+#  define _ggiLock(x)
+#  define _ggiUnlock(x)
+#  define _ggiLockDestroy(x)
+#endif /* USE_THREADS */
 
 struct ggi_visual;
 

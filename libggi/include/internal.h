@@ -7,7 +7,6 @@
 
 #include "debug.h"
 #include "structs.h"
-#include "threads.h" 
 
 
 /* conf.c */
