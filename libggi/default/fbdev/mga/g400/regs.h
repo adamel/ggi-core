@@ -159,3 +159,6 @@
 #	define OPMODE_DMA_BE_8BPP	0x0000
 #	define OPMODE_DMA_BE_16BPP	0x0100
 #	define OPMODE_DMA_BE_32BPP	0x0200
+
+#define DSTORG		0x2cb8
+#define SRCORG		0x2cb4

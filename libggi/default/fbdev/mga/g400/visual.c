@@ -90,6 +90,13 @@ static int do_cleanup(ggi_visual *vis)
 	/* We may be called more than once due to the LibGG cleanup stuff */
 	if (priv == NULL) return 0;
 
+	/* Fix up DSTORG register in case someone messed with it - fbdev
+	 * really dislikes that being wrong.
+	 */
+	mga_waitfifo(fbdevpriv->mmioaddr, 2);
+	mga_out32(fbdevpriv->mmioaddr, 0, DSTORG);
+	mga_out32(fbdevpriv->mmioaddr, 0, SRCORG);
+
 	/* Restore OPMODE and terminate any pending DMA operations
 	   Manual says we should write to byte 0 to terminate DMA sequence,
 	   but it doesn't say whether a 8 bit access is required, or if any
