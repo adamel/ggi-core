@@ -336,7 +336,7 @@ static int GII_linux_joy_senddevinfo(gii_input *inp)
 	ev.any.origin = inp->origin;
 	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
 
-	DI = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	DI = (gii_cmddata_getdevinfo *) ev.cmd.data;
 
 	*DI = linux_joy_devinfo;
 	
@@ -367,7 +367,7 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, int val)
 	ev.cmd.code   = GII_CMDCODE_GETVALINFO;
 
 
-	VI = (gii_cmddata_getvalinfo *) &ev.cmd.data;
+	VI = (gii_cmddata_getvalinfo *) ev.cmd.data;
 
 	*VI = linux_joy_valinfo[(val < 2) ? val : 2];
 	

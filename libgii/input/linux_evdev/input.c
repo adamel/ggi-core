@@ -175,7 +175,7 @@ static void send_devinfo(gii_input *inp)
   ev.any.origin = inp->origin;
   ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
   
-  dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+  dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
   *dinfo = devinfo;
   
   _giiEvQueueAdd(inp, &ev);
@@ -193,7 +193,7 @@ static void send_valinfo(gii_input *inp, int n)
   ev.any.origin = inp->origin;
   ev.cmd.code   = GII_CMDCODE_GETVALINFO;
   
-  vinfo = (gii_cmddata_getvalinfo *) &ev.cmd.data;
+  vinfo = (gii_cmddata_getvalinfo *) ev.cmd.data;
   *vinfo = valinfo[n];
   _giiEvQueueAdd(inp, &ev);
 }

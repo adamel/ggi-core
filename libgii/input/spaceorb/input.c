@@ -692,7 +692,7 @@ static int GII_spaceorb_senddevinfo(gii_input *inp)
 	ev.any.origin = inp->origin;
 	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
 
-	DI = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	DI = (gii_cmddata_getdevinfo *) ev.cmd.data;
 
 	*DI = spaceorb_devinfo;
 
@@ -716,7 +716,7 @@ static int GII_spaceorb_sendvalinfo(gii_input *inp, int val)
 	ev.any.origin = inp->origin;
 	ev.cmd.code   = GII_CMDCODE_GETVALINFO;
 
-	VI = (gii_cmddata_getvalinfo *) &ev.cmd.data;
+	VI = (gii_cmddata_getvalinfo *) ev.cmd.data;
 
 	*VI = spaceorb_valinfo[val];
 
