@@ -651,6 +651,7 @@ static int GGI_quartz_setmode_windowed(ggi_visual *vis, ggi_mode *mode)
 
 			DPRINT_MODE("update input-quartz event handler\n");
 			data.theWindow = priv->theWindow;
+			data.flags = GII_QZFLAG_UPDATE_WINDOW;
 
 			ev.cmd.size = sizeof(gii_cmd_event);
 			ev.cmd.type = evCommand;
