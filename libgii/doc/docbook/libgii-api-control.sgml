@@ -139,11 +139,20 @@ giiExit();
 <para>
 <function/giiMTInit/ sets up LibGII so that it is fully thread-safe.
 This allows the application to call LibGII functions (on the same input)
-without doing its own locking.
+without doing its own locking. This will enable extra checks and locks
+that are off by default to avoid overhead.
 </para>
 
 <para>
 This function has not been well tested.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Return Value/
+
+<para>giiMTInit returns <returnvalue/0/ on sucessful execution.
 </para>
 
 </refsect1>
@@ -167,7 +176,7 @@ This function has not been well tested.
 <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
 <funcprototype>
-<funcdef>int <function/giiPanic/</funcdef>
+<funcdef>void <function/giiPanic/</funcdef>
 <paramdef>
 const char *<parameter/format/, 
 <replaceable/.../
@@ -198,12 +207,6 @@ libraries, but might be used in rare situations such as corruption of
 critical data structures.
 </para>
 
-</refsect1>
-
-<refsect1>
-<title/Return value/
-<para>Never returns.
-</para>
 </refsect1>
 
 <refsect1>
