@@ -469,6 +469,9 @@ int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
 	LIB_ASSERT(vis != NULL);
 	LIB_ASSERT(dot != NULL);
 
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
+
 	dot->x = pixel.x / LIBGGI_MODE(vis)->dpp.x;
 	dot->y = pixel.y / LIBGGI_MODE(vis)->dpp.y;
 
@@ -480,6 +483,9 @@ int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
 {
 	LIB_ASSERT(vis != NULL);
 	LIB_ASSERT(pixel != NULL);
+
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
 
 	pixel->x = LIBGGI_MODE(vis)->dpp.x * dot.x;
 	pixel->y = LIBGGI_MODE(vis)->dpp.y * dot.y;
@@ -497,6 +503,9 @@ int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
 	LIB_ASSERT(unit != NULL);
 
 	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
+
+	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0);
+	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0);
 
 	div_max = handle->props->sub.motor.div_max;
 
@@ -516,6 +525,9 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 	LIB_ASSERT(subunit != NULL);
 
 	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
+
+	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0);
+	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0);
 
 	div_max = handle->props->sub.motor.div_max;
 
