@@ -224,7 +224,7 @@ int main(int argc, char **argv)
 	
 	/* Pretty meaningless helpers used everywhere. */
 
-	int c,x,y,dx,dy,w,h,i,err;
+	int c,x,y,dx,dy,w,h,i,err,count;
 
 	int sx_5, sx_12;   /* 1/5 and 1/12 respectively */
 	int sy_5, sy_12;
@@ -821,19 +821,41 @@ int main(int argc, char **argv)
 	TestName("CopyBox");
 	waitabit();
 
+	count = 0;
 	TestStart();
-	for (i=0; (i < sy_5*2) && (TestTime() < 2); i++) {
-		ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
-			   /* to */ sx_5*2, sy_5*2 - 1);
-		if (ggiKbhit(vis)) break;
-	}
+	while (TestTime() < 4) {
+		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
+				   /* to */ sx_5*2, sy_5*2 - 1);
+			if (ggiKbhit(vis)) break;
+		}
+		count += i;
+		if (TestTime() >= 4) break;
 
-	for (i=0; (i < sx_5*2) && (TestTime() < 4); i++) {
-		ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
-			   /* to */ sx_5 - 1, sy_5);
-		if (ggiKbhit(vis)) break;
+		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
+				   /* to */ sx_5 - 1, sy_5);
+			if (ggiKbhit(vis)) break;
+		}
+		count += i;
+		if (TestTime() >= 4) break;
+
+		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ 10, sy_5*2, sx_5*2, sy_5*2,
+				   /* to */ 11, sy_5*2);
+			if (ggiKbhit(vis)) break;
+		}
+		count += i;
+		if (TestTime() >= 4) break;
+
+		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
+			ggiCopyBox(vis, /* from */ sx_5, 0, sx_5*2, sy_5*2,
+				   /* to */ sx_5, 1);
+			if (ggiKbhit(vis)) break;
+		}
+		count += i;
 	}
-	printf("CopyBox(): %d boxes\n", i);
+	printf("CopyBox(): %d boxes\n", count);
 
 	/* Check color packing i.e. converting an array of ggi_color to
 	 * somethat that ggiPutHline() etc. can use.
