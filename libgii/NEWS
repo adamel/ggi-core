@@ -1,6 +1,6 @@
 NEWS - list of user-visible changes between releases of LibGII
 
-New in 0.6: 1999-05-16;
+New in 0.6: 1999-05-17;
 * Portability fixes for non-Linux platforms.
 * Misc bugfixes (see ChangeLog).
 * Minor documentation updates.
