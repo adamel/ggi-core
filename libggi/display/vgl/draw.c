@@ -50,14 +50,14 @@ int GGI_vgl_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	LIBGGICLIP_XYWH(vis, x, y, w, h);
   
-	VGLFilledBox(VGLDisplay, x, y, x+w, y+h, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLFilledBox(VGLDisplay, x, y, x+w, y+h, (long)LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }
 
 int GGI_vgl_drawline(ggi_visual *vis,int x,int y,int xe,int ye)
 {
-	VGLLine(VGLDisplay, x, y, xe, ye, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLLine(VGLDisplay, x, y, xe, ye, (long)LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }
@@ -76,7 +76,7 @@ int GGI_vgl_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 int GGI_vgl_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
-	VGLLine(VGLDisplay, x, y, x+w-1, y, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLLine(VGLDisplay, x, y, x+w-1, y, (long)LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }
@@ -85,7 +85,7 @@ int GGI_vgl_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	LIBGGICLIP_XYW(vis, x, y, w);
 
-	VGLLine(VGLDisplay, x, y, x+w-1, y, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLLine(VGLDisplay, x, y, x+w-1, y, (long)LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }
@@ -106,14 +106,14 @@ int GGI_vgl_drawvline(ggi_visual *vis, int x, int y, int height)
 	if (height<1)
 		return 0;
 	
-	VGLLine(VGLDisplay, x, y, x, y+height-1, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLLine(VGLDisplay, x, y, x, y+height-1, (long)LIBGGI_GC_FGCOLOR(vis));
 	
 	return 0;
 }
 
 int GGI_vgl_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
-	VGLLine(VGLDisplay, x, y, x, y+h-1, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLLine(VGLDisplay, x, y, x, y+h-1, (long)LIBGGI_GC_FGCOLOR(vis));
 	
 	return 0;
 }
@@ -171,14 +171,14 @@ int GGI_vgl_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	CHECKXY(vis, x, y);
 
-	VGLSetXY(VGLDisplay, x, y, (byte)col);
+	VGLSetXY(VGLDisplay, x, y, (long)col);
 
 	return 0;
 }
 
 int GGI_vgl_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
-	VGLSetXY(VGLDisplay, x, y, (byte)col);
+	VGLSetXY(VGLDisplay, x, y, (long)col);
 
 	return 0;
 }
@@ -187,14 +187,14 @@ int GGI_vgl_drawpixel(ggi_visual *vis, int x, int y)
 {
 	CHECKXY(vis, x, y);
 
-	VGLSetXY(VGLDisplay, x, y, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLSetXY(VGLDisplay, x, y, (long)LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }
 
 int GGI_vgl_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	VGLSetXY(VGLDisplay, x, y, (byte)LIBGGI_GC_FGCOLOR(vis));
+	VGLSetXY(VGLDisplay, x, y, (long)LIBGGI_GC_FGCOLOR(vis));
 
 	return 0;
 }

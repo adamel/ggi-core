@@ -30,9 +30,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <errno.h>
 
 #include <ggi/display/vgl.h>
-
 
 static int usagecounter = 0;
 
@@ -44,7 +44,6 @@ void _GGI_vgl_freedbs(ggi_visual *vis) {
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
 }
-
 
 static int _GGIcheckvglmodes(ggi_visual *vis)
 {
@@ -60,9 +59,7 @@ static int _GGIcheckvglmodes(ggi_visual *vis)
 
 		/* XXX should be added to libvgl and not do the ioctl here */
 		if ((error = ioctl(0, CONS_MODEINFO, &modeinfo))) {
-			GGIDPRINT_MISC("CONS_MODEINFO failed (%d -> %d)\n",
-					i, error);
-
+			;
 		} else if (modeinfo.vi_mode == i) {
 			ggi_modelistmode *sgmode;
 			int bpp, size;
@@ -73,26 +70,26 @@ static int _GGIcheckvglmodes(ggi_visual *vis)
 			case 8:
 			case 15:
 			case 16:
-				bpp = size = modeinfo.vi_depth;
-				break;
 			case 24:
+				bpp = modeinfo.vi_depth;
+				break;
+			case 32:
 				bpp = 24;
-				if (modeinfo.vi_pixel_size == 3) {
-					size = 24;
-				} else {
-					size = 32;
-				}
 				break;
 			default:
 				continue;
 			}
-			sgmode = priv->availmodes + modes;
+			size = modeinfo.vi_pixel_size * 8;	/* XXX 1 char is 8 bits */
+			sgmode = &priv->availmodes[modes];
 			modes++;
 			sgmode->x = modeinfo.vi_width;
 			sgmode->y = modeinfo.vi_height;
 			sgmode->bpp = bpp;
 			sgmode->gt = GT_CONSTRUCT(bpp, (bpp <= 8) ?
 			      GT_PALETTE : GT_TRUECOLOR, size);
+
+			GGIDPRINT_MISC("display-vgl: found mode %dx%dx%d %d\n",
+				sgmode->x, sgmode->y, sgmode->bpp, size);
 		}
 	}
 
@@ -154,22 +151,23 @@ static int do_cleanup(ggi_visual *vis)
 {
 	vgl_priv *priv = VGL_PRIV(vis);
 
-	_GGI_vgl_freedbs(vis);
+	if (priv->vgl_use_db)
+		_GGI_vgl_freedbs(vis);
 
 	if (vis->input != NULL) {
 		giiClose(vis->input);
 		vis->input = NULL;
 	}
 
-	if (priv->vgl_init_done)
+	if (priv->vgl_init_done) {
+		priv->vgl_init_done = 0;
 		VGLEnd();
-
-	if (priv) {
-		if (priv->availmodes != NULL) {
-			free(priv->availmodes);
-		}
-		free(priv);
 	}
+
+	if (priv->availmodes != NULL) {
+		free(priv->availmodes);
+	}
+
 	free(LIBGGI_GC(vis));
 
 	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
@@ -219,7 +217,24 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	memset(priv->vgl_palgreen, 0, sizeof(priv->vgl_palgreen));
 	memset(priv->vgl_palblue, 0, sizeof(priv->vgl_palblue));
 
-	priv->vgl_init_done = 1;	/* redundant with libvgl but... */
+	/* Default is no DirectBuffer */
+	priv->vgl_use_db = 0;
+
+	/* XXX check if the modes are lfb capable */
+
+	if (args) {
+		if (strncmp(args, "-usedb:", 7) == 0) {
+			GGIDPRINT_MISC("display-vgl: Enabling DB\n");
+			priv->vgl_use_db = 1;
+			args += 7;
+		}
+		if (strncmp(args, "-nodb:", 6) == 0) {
+			GGIDPRINT_MISC("display-vgl: Disabling DB\n");
+			priv->vgl_use_db = 0;
+			args += 6;
+		}
+	}
+
 	priv->inputs = INP_KBD | INP_MOUSE;
 
 	priv->availmodes = malloc(M_VESA_MODE_MAX*sizeof(ggi_modelistmode));

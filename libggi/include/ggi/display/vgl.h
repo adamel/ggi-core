@@ -59,6 +59,8 @@ ggifunc_setpalvec	GGI_vgl_setpalvec;
 ggifunc_puthline	GGI_vgl_puthline;
 ggifunc_putbox		GGI_vgl_putbox;
 
+ggifunc_setorigin	GGI_vgl_setorigin;
+
 typedef struct vgl_priv {
 	ggi_modelistmode *availmodes;
 	uint8	         *memorigin;
@@ -66,6 +68,12 @@ typedef struct vgl_priv {
 	uint32	pixperframe;
 
 	int	vgl_init_done;
+	int	vgl_use_db;
+
+#define VGL_RED_INDEX	0
+#define VGL_GREEN_INDEX	1
+#define VGL_BLUE_INDEX	2
+	video_info_t modeinfo;
 
 	byte vgl_palred[256];
 	byte vgl_palgreen[256];
