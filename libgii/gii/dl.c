@@ -36,30 +36,43 @@
 #include <string.h>
 
 
-static char * _builtin = "/!builtin:inputs";
-static char * _prefix  = "GIIdlinit_";
-
 static void _findBundleAndSymbolFor(const char *name, const char *version,
 				    char ** location, char ** symbol) {
 	
 	int l;
-		
-	l = strlen(name) + strlen(_prefix);
-	/*
+	const char *loc;
+	int start, stop;
 	
-	XXX here, we should retrieve the location and symbol name from
-	config. Either parse the config file or use pre-constructed
-	entries.
+	if ((loc = ggMatchConfig(_giiconfhandle, name, version)) == NULL) {
+		/* Not found */
+		*location = NULL;
+		*symbol   = NULL;
+		return;
+	}
 	
-	*/
-	/*
-	  For now, only inputs with name found in ../nbuiltins.c
-	  will work.
-	*/
-	*location = strdup(_builtin);
-	*symbol   = malloc(l+1);
-	strncpy(*symbol, _prefix, l);
-	strncat(*symbol, name,    l);
+	start = 0;
+	if (strncmp("/!builtin:", loc, 10) == 0) {
+		start = 10;
+	}
+	
+	stop = strlen(loc);
+	for(;loc[start]; start++) {
+		if (loc[start] == ':') {
+			/* read symbol name from next */
+			l = strlen(&loc[start+1]) + strlen("GIIdlinit_");
+			
+			*symbol   = malloc(l);
+			*location = malloc(start);
+			
+			strncpy(*symbol, "GIIdlinit_", l);
+			strncat(*symbol, &loc[start+1], l);
+			strncpy(*location, loc, start);
+			return;
+		}
+	}
+	
+	*location = strdup(loc);
+	*symbol   = strdup("GIIdlinit");
 }
 
 /* Open the dynamic libary requested */
@@ -71,16 +84,17 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	char * hooksym;
 
 	hp = NULL;
+	hand.handle = NULL;
 	
 	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		       version ? version : "(NULL)");
 	
 	_findBundleAndSymbolFor(name, version, &location, &hooksym);
 	
+	GIIDPRINT_LIBS("location=\"%s\" symbol=\"%s\"\n", location, hooksym);
+	
 	if(location == NULL || hooksym == NULL)
 		goto bailout;
-	
-	GIIDPRINT_LIBS("location=%s symbol=%s\n", location, hooksym);
 	
 	hand.handle = ggLoadBundle(location);
 	

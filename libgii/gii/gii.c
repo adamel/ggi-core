@@ -1009,13 +1009,8 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 		if (origin == idx->origin) 
 			goto haveit;
 
-<<<<<<< gii.c
-		for (di=idx->devinfo;di;di=di->next)
-			if (di->origin==origin)
-=======
 		GG_SLIST_FOREACH(di, &idx->devinfo, devlist) {
 			if (di->origin == origin)
->>>>>>> 1.31
 				goto haveit;
 		}
 

@@ -68,10 +68,9 @@ extra_src =
 GGEXPSYMS = EXPSYMS
 endif # OS_SOLARIS
 
-libgg_la_SOURCES = cleanup.c cpuid.c debug.c dl.c init.c misc.c \
-	parse.c string.c time.c \
-	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src) $(dl_src) \
-	$(cleanup_src)
+libgg_la_SOURCES = $(cleanup_src) $(cpuid_src) conf.c debug.c dl.c \
+		init.c misc.c parse.c string.c time.c \
+		$(extra_src) $(dl_src) $(memdebug_src) $(mutex_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
 	-export-symbols $(srcdir)/$(GGEXPSYMS)
