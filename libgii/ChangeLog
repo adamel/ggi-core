@@ -3,6 +3,13 @@
 	* ltconfig:
 	Made need_lib_prefix and need_version default to "no".
 
+
+1999-02-02 Steve Cheng [steve@ggi-project.org]
+
+	* doc/libgii-api.sgml
+	Normalized the SGML files.  SGML tag minimization causes too much
+	troubles.
+
 1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/input/xwin.h, input/xwin/input.c:
@@ -24,10 +31,3 @@
 	* gii/unix.c:
 	In giiEventSelect(), properly handle the case when the usersupplied
 	fd_set contains an fd used by an input source.
-
-
-1999-02-02 Steve Cheng [steve@ggi-project.org]
-
-	* doc/libgii-api.sgml
-	Normalized the SGML files.  SGML tag minimization causes too much troubles.
-
