@@ -29,6 +29,9 @@
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <signal.h>
+
+#define NUMSHMEM	6
+/* A cube has 6 sides ... :-) */
                      
 /* In case we were called with wrong parameters, give an explanation.
  */
@@ -137,12 +140,13 @@ int main(int argc, char **argv)
 	
 	/* Pretty meaningless helpers used everywhere. */
 
-	int err,y,dy;
+	int err,x,y,dy,keeprunning;
 	char text[128];
 
- 	ggi_visual_t vis,memvis,memvis2;
+ 	ggi_visual_t vis;
  	
- 	int shmid,shmid2;
+ 	ggi_visual_t memvis[NUMSHMEM];
+ 	int shmid[NUMSHMEM];
 
 	/* This is a struct containing visual and virtual screen size as
 	 * well as the bpp/textmode information 
@@ -180,11 +184,11 @@ int main(int argc, char **argv)
 	/* Set up the random number generator. */
 	srandom(time(NULL));
 
-	shmid=shmget(ftok("/dev/null",'G'), 1024*1024, IPC_CREAT|0666);
-	printf("shmid=%d\n",shmid);	                     
-
-	shmid2=shmget(ftok("/dev/null",'H'), 1024*1024, IPC_CREAT|0666);
-	printf("shmid2=%d\n",shmid);	                     
+	for(x=0;x<NUMSHMEM;x++)
+	{
+		shmid[x]=shmget(ftok("/dev/null",'0'+x), 1024*1024, IPC_CREAT|0666);
+		printf("shmid[%d]=%d\n",x,shmid[x]);	                     
+	}
 
 	/* Initialize the GGI library. This must be called before any other 
 	 * GGI function. Otherwise behaviour is undefined.
@@ -277,65 +281,93 @@ int main(int argc, char **argv)
 	}
 	
 
-	/* Open a "memory-visual" which is simply a simulated display
-	 * in memory. You can draw on it as you would on a screen.
-	 * Nifty for preparing things in the background.
-	 */
-	sprintf(text,"display-memory:shmid:%d",shmid);
+	for(x=0;x<NUMSHMEM;x++)
+	{
+		/* Open a shared "memory-visual" which is simply a simulated 
+		 * display in shared memory.
+		 */
+		sprintf(text,"display-memory:shmid:%d",shmid[x]);
 
-	if ((memvis=ggiOpen(text, NULL)) == NULL) {
-		ggiPanic("Ouch - can't open the shmem target !");
-	}
+		if ((memvis[x]=ggiOpen(text, NULL)) == NULL) {
+			ggiPanic("Ouch - can't open the shmem target %d !",x);
+		}
 
-	/* Set it to the same mode as the main visual */
-	err=ggiSetMode(memvis,&mode);
+		/* Set it to the same mode as the main visual */
+		err=ggiSetMode(memvis[x],&mode);
 		
-	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		Setup_Palette(memvis,pal);
+		if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+			Setup_Palette(memvis[x],pal);
+		}
+
+		/* Check for errors */
+		if (err) ggiPanic("Ouch - can't setmode on shmem target %d !",x);
 	}
-
-	/* Check for errors */
-	if (err) ggiPanic("Ouch - can't setmode on shmem target !");
-
-	sprintf(text,"display-memory:shmid:%d",shmid2);
-
-	if ((memvis2=ggiOpen(text, NULL)) == NULL) {
-		ggiPanic("Ouch - can't open the shmem target !");
-	}
-
-	/* Set it to the same mode as the main visual */
-	err=ggiSetMode(memvis2,&mode);
-		
-	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		Setup_Palette(memvis2,pal);
-	}
-
-	/* Check for errors */
-	if (err) ggiPanic("Ouch - can't setmode on shmem2 target !");
 
 	printf("mode: %s\n",text);
 	printf("Server is running - start another GGI demo (e.g. flying_ggis)\n");
 	printf("with the following variable settings:\n");
-	printf("GGI_DISPLAY=\"display-memory:keyfile:%d:%c:%s\"\n",1024*1024,'G',"/dev/null");
-	printf("or\n");
-	printf("GGI_DISPLAY=\"display-memory:keyfile:%d:%c:%s\"\n",1024*1024,'H',"/dev/null");
+	printf("GGI_DISPLAY=\"display-memory:keyfile:%d:[0-%d]:%s\"\n",1024*1024,NUMSHMEM-1,"/dev/null");
 	ggiSPrintMode(text,&mode);
 	printf("GGI_DEFMODE=\"%s\"\n",text);
 	printf("export GGI_DEFMODE GGI_DISPLAY\n");
 
+
+	{
+		ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+		ggi_color white  = { 0xffff, 0xffff, 0xffff };
+		ggiSetGCForeground(memvis[0],ggiMapColor(memvis[0],&white));
+		ggiSetGCBackground(memvis[0],ggiMapColor(memvis[0],&black));
+	}
+	ggiPuts(memvis[0],0,  0,"Keyboard:");
+	ggiPuts(memvis[0],0, 10,"0-5: Select screen to view.");
+	ggiPuts(memvis[0],0, 20,"+/-: Next/previous screen.");
+	ggiPuts(memvis[0],0, 30,"'r': Pick random screen.");
+
+#if 0
 	y=0;dy=5;
 	while(1)
 	{
-		ggiCrossBlit(memvis ,0,vy-1-y,vx,   y,vis,0,0);
-		ggiCrossBlit(memvis2,0,     0,vx,vy-y,vis,0,y);
+		ggiCrossBlit(memvis[0],0,vy-1-y,vx,   y,vis,0,0);
+		ggiCrossBlit(memvis[1],0,     0,vx,vy-y,vis,0,y);
 		ggiFlush(vis);
 		y+=dy;
 		if (y<=   0) { dy=-dy; y+=dy; }
 		if (y>=vy-1) { dy=-dy; y+=dy; }
 		usleep(50000);
 	}
+#else
+	x=0;keeprunning=1;
+	while(keeprunning)
+	{
+		struct timeval t={0,50000};
+		
+		if (ggiEventPoll(vis,emKey,&t))
+		{
+			ggi_event event;
+			ggiEventRead(vis,&event,emKey);
+			if (event.any.type==evKeyPress)
+				switch(event.key.sym)
+				{
+					case '0': x=0;break;
+					case '1': x=1;break;
+					case '2': x=2;break;
+					case '3': x=3;break;
+					case '4': x=4;break;
+					case '5': x=5;break;
+					case '+': x++;if (x>=NUMSHMEM)  x=0;break;
+					case '-': x--;if (x<0) x=NUMSHMEM-1;break;
+					case 'r': x=rand()%NUMSHMEM;break;
+					case 'q': keeprunning=0;break;
+				}
+		}
+		ggiCrossBlit(memvis[x],0,0,vx,vy,vis,0,0);
+		ggiFlush(vis);
+	}
+#endif
 
-	ggiClose(memvis);
+	for(x=0;x<NUMSHMEM;x++)
+		ggiClose(memvis[x]);
+
 	ggiClose(vis);
 	
 	/* Now close down LibGGI. */
