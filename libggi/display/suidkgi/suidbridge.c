@@ -177,7 +177,7 @@ inline int kgi_check_mode(struct kgi_display *dpy, struct kgi_mode *mode,
 	DEBUG2("checkmode entered\n");
 	if (mode->request.frames >= NR_FB) {
 
-		return -ENOMEM;
+		return GGI_ENOMEM;
 	}
 
 	return (dpy->check_mode)(dpy, mode, cmd);
@@ -243,7 +243,7 @@ static int graph_driver_command(struct kgi_graphic *graph, kgi_uint cmd, kgi_uin
 #if 0
 		if (mmapcnt[mydevice.id - MAX_NR_CONSOLES]) {
 
-			return -EBUSY;
+			return GGI_EBUSY;
 		}
 #endif
 

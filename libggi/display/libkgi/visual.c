@@ -79,7 +79,7 @@ int GGI_libkgi_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
                 return 0;
         }
 
-        return -1;
+        return GGI_ENOMATCH;
 }
 
 int GGI_libkgi_setflags(ggi_visual *vis, ggi_flags flags)

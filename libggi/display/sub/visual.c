@@ -38,7 +38,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	if (! argptr) {
 		fprintf(stderr, "display-sub needs pointer to real visual as argument.\n");
-		return -1;
+		return GGI_EARGREQ;
 	}
 
 	priv = malloc(sizeof(ggi_sub_priv));

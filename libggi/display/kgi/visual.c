@@ -128,7 +128,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
  err_freepriv:
 	free(KGI_PRIV(vis));
 	     
-	return -1;
+	return GGI_ENOMEM;
 }
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)

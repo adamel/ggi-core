@@ -566,7 +566,7 @@ static int spawn_bg(char *what)
 
 	pid = fork();
 	if (pid == -1)
-		return -1;
+		return pid;
 	if (pid == 0) {
 		execlp("/bin/sh", "/bin/sh", "-c", what, (void *) NULL);
 		exit(127);

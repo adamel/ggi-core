@@ -69,7 +69,7 @@ static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 		return 1;
 	tm->visible.x=bestw;
 	tm->visible.y=besth;
-	return -1;
+	return GGI_ENOMATCH;
 }
 #endif
 

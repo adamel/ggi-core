@@ -120,7 +120,7 @@ GGI_directx_getapi(ggi_visual * vis, int num, char *apiname, char *arguments)
 		return 0;
 	}
 
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 
@@ -314,7 +314,7 @@ GGI_directx_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	ret = do_checkmode(vis, mode);
 	if (ret != 0) {
-		return -1;
+		return GGI_ENOMATCH;
 	}
 
 	EnterCriticalSection(&priv->cs);

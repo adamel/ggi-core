@@ -60,7 +60,7 @@ int GGI_quartz_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 		return 0;
 	}	/* switch */
 
-	return -1;
+	return GGI_ENOMATCH;
 }	/* GGI_quartz_getapi */
 
 

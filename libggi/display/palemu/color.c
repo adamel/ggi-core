@@ -42,7 +42,7 @@ int GGI_palemu_setPalette(ggi_visual_t vis, size_t start, size_t len, const ggi_
 
  	GGIDPRINT("display-palemu: SetPalette(%d,%d)\n", start, len);
 	
-	if (len > 256) {
+	if (start < 0 || start + len > 256) {
 		return -1;
 	}
 

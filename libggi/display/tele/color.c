@@ -52,7 +52,7 @@ int GGI_tele_setPalette(ggi_visual_t vis, size_t start, size_t size, const ggi_c
 	int len = (int)size;
 
 	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_PALETTE) {
-		return -1;
+		return GGI_ENOMATCH;
 	}
 
 	no_cols = 1 << GT_DEPTH(LIBGGI_GT(vis));

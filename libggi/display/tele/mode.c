@@ -55,14 +55,14 @@ static int GGI_tele_getapi(ggi_visual *vis, int num,
 			return 0;
 
 		case 2: if (GT_SCHEME(gt) == GT_TEXT) {
-				return -1;
+				return GGI_ENOMATCH;
 			}
 
 			strcpy(apiname, "generic-color");
 			return 0;
 	}
 
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 int GGI_tele_resetmode(ggi_visual *vis)
