@@ -15,4 +15,4 @@ tasksched_LDADD = ${LIBGG}
 
 xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 
-EXTRA_DIST =
+EXTRA_DIST = mhub.txt xsendbut.txt
