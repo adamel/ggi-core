@@ -24,20 +24,6 @@
 static gii_input_t inp = NULL;
 
 
-static int enable_input_devices(gii_event *ev)
-{
-	/* trigger GII to send information on all input devices */
-	ev->any.size   = sizeof(gii_cmd_event);
-	ev->any.type   = evCommand;
-	ev->any.origin = GII_EV_ORIGIN_NONE;
-	ev->any.target = GII_EV_TARGET_ALL;
-	ev->cmd.code   = GII_CMDCODE_GETDEVINFO;
-
-	giiEventSend(inp, ev);
-}
-
-
-
 static void show_common(gii_event *ev)
 {
 	printf("    size=0x%02x origin=0x%08x "
@@ -173,8 +159,10 @@ int main(void)
 	inp = giiOpen(NULL);
 	if (!inp) giiPanic("Couldn't open default input\n");
 
-	enable_input_devices(&ev);
-
+	/* The input target sends device infos
+	 * about all available devices at opening time.
+	 * So we just read them here and that's it.
+	 */
 	for (;;) {
 		struct timeval tv = { 0, 100 };
 		giiEventPoll(inp, emAll, &tv);
