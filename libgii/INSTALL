@@ -18,6 +18,7 @@ Other missing libraries/includes (separated by colons) can be added with:
   --with-extra-includes=DIR
                           add extra include paths
   --with-extra-libs=DIR   add extra library paths
+where DIR is a colon separated list of directories.
 
 In case you are toying with the thought to build LibGGI statically for some
 reason, please note, that due to the dynamic nature of LibGGI this makes no 
