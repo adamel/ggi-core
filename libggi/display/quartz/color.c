@@ -30,8 +30,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/internal/ggi_debug.h>
+#include "config.h"
 #include <ggi/display/quartz.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 int GGI_quartz_setpalvec(ggi_visual *vis,int start,int len,const ggi_color *colormap)
