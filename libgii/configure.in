@@ -362,18 +362,6 @@ GGI_CHECKOS
 dnl ========================================================================
 dnl Checks for library functions.
 
-dnl XXX quickfix; newer autotools will have this...
-
-AC_EGREP_CPP([__INTEL_COMPILER], [], blah_prog_cc_is_icc="yes", blah_prog_cc_is_icc="no")
-for i in --version -v -V
-do
- case "`${CC-$ac_cv_proc_cc} $i </dev/null 2>&1`" in
-  *"Intel(R) C++ Compiler"*) blah_prog_cc_is_icc="yes" ;;
-  *"Free Software Foundation"*) blah_prog_cc_is_gcc="yes" ;;
-  *"The Portland Group"*) blah_prog_cc_is_pgc="yes" ;;
- esac
-done
-
 AC_FUNC_MEMCMP
 AC_TYPE_SIGNAL
 AC_FUNC_VPRINTF
@@ -826,7 +814,7 @@ if test "x$use_debug" != "xno"; then
   if test "$ac_cv_c_compiler_gnu" = "yes"; then
 
     # Common warning flags
-    CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
+    CFLAGS="$CFLAGS -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
 
@@ -841,8 +829,6 @@ if test "x$use_debug" != "xno"; then
 
     # Super advanced (only used for building releases)
     # CFLAGS="$CFLAGS -Werror"
-  elif test "$blah_prog_cc_is_icc" = "yes"; then 
-    CFLAGS="$CFLAGS -Wall"
   fi
 fi
 
