@@ -213,7 +213,7 @@ typedef struct {
 typedef struct ggi_visual {
 	unsigned int       version;
 	void		  *mutex;	/* Lock when changing.. */
-	struct ggi_visual *next;	/* Next one in the list... */
+	GG_SLIST_ENTRY(ggi_visual) vislist;	/* Single visual list */
 
 	ggi_flags	flags;		/* Flags */
 
