@@ -310,8 +310,19 @@ fi
 
 
 AC_CHECK_FUNCS(pipe fcntl signal sigaction	\
-	readlink sched_yield inet_aton		\
-	atexit on_exit connect gethostbyname)
+	readlink sched_yield atexit on_exit	\
+	connect gethostbyname)
+
+case "${host}" in
+ *-*-mingw | *-*-cygwin)
+	dnl Remark inet_aton() is available,
+	dnl but header is broken...
+	ac_cv_func_inet_aton="no"
+	;;
+ *)
+	AC_CHECK_FUNCS(inet_aton)
+	;;
+esac
 
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
