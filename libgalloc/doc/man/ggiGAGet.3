@@ -1,4 +1,4 @@
-.TH "ggiGAGet" 3 "2003-04-18 18:58:34" "ggi-current" GGI
+.TH "ggiGAGet" 3 "2003-04-18" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAGet\fR, \fBggiGACheck\fR, \fBggiGASet\fR, \fBggiGAHandle\fR : Send and retreive a LibGAlloc request list to/from a visual
 .SH SYNOPSIS
@@ -125,8 +125,9 @@ else if (ggiGASet(vis, request, &result)) {
 resmode = ggiGAHandle(reslist, reqlist, reqmode);
 fprintf(stderr, "Requested mode was:");
 ggiFPrintMode(stderr, ggiGAGetggiMode(reqmode));
-fprintf(stderr, "Resulting mode was:");
+fprintf(stderr, "\enResulting mode was:");
 ggiFPrintMode(stderr, ggiGAGetggiMode(resmode));
+fprintf(stderr, "\en");
 ggiGADetach(vis);
 ggiGAExit();
 ggiExit();
