@@ -16,14 +16,6 @@ AC_CHECK_SIZEOF(SSIZE_T, , [$ac_includes_default
 			    #include <windows.h>
 			    #endif])
 
-if test "x$cross_compiling" = "xyes"; then
-  AC_MSG_WARN([
-  You are using a cross-compiler, please set the SIZEOF_* defines in config.h
-  properly before compiling this package. Also check that the typedefs and
-  defines in include/ggi/system.h are correct.
-])
-fi
-
 
 if test "$ac_cv_sizeof_int" = "1"; then
   GGI_8="int"
