@@ -171,7 +171,7 @@ GII_joystick_handle_data(gii_input *inp)
 	gii_event ev;
 	gii_event_mask result=0;
 
-	int i;
+	unsigned int i;
 
 
 	/* read the joystick packet */

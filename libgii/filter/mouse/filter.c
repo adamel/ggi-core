@@ -85,12 +85,12 @@ typedef struct mapping_entry {
 			uint32 button, label, symbol;
 		} key;
 		enum axis axis;
-		int button;
+		unsigned int button;
 	} fromdata;
 	enum maptype to;
 	union {
 		struct transform trans;
-		int button;
+		unsigned int button;
 	} todata;
 } mapping_entry;
 
