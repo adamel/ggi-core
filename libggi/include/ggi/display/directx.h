@@ -105,4 +105,6 @@ typedef struct directx_priv
 	char *lpSurfaceAdd[GGI_DISPLAY_DIRECTX_FRAMES];
 } directx_priv;
 
+#define GGIDIRECTX_PRIV(vis) ((directx_priv *)LIBGGI_PRIVATE(vis))
+
 #endif /* _GGI_DISPLAY_DIRECTX_H */
