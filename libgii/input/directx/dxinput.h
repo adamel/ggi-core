@@ -89,6 +89,8 @@ typedef struct {
 	/* Mouse */
 	uint32			originptr;
 	BYTE			ptrbtn[8];
+	int			mouse_acceleration;
+	int			mouse_acc_threshold[2];
 } gii_di_priv;
 
 
