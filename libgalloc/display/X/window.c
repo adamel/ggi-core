@@ -116,7 +116,6 @@ int check_window(ggi_visual_t vis,
 
 		/* Get requested size
 		 */
-#warning Make sure the coords are in pixels here
 		/* top left corner */
 		mode.visible.x = handle->props->sub.motor.grid_start.x;
 		mode.visible.y = handle->props->sub.motor.grid_start.y;
@@ -124,6 +123,13 @@ int check_window(ggi_visual_t vis,
 		/* size */
 		mode.virt.x = handle->props->size.area.x;
 		mode.virt.y = handle->props->size.area.y;
+
+		if (GA_FLAG_COORD_BASE(handle->props) == GA_COORD_BASE_DOTS) {
+			ggiGADot2Pixel(vis, mode.visible, &mode.visible);
+			ggiGADot2Pixel(vis, mode.virt, &mode.virt);
+
+#warning Perform snapping to grid here
+		}	/* if */
 
 
 		subvis = ggiOpen("display-sub", vis, NULL);

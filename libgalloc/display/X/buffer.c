@@ -128,11 +128,20 @@ int check_buffer(ggi_visual_t vis,
 
 		/* Get requested size
 		 */
-#warning You have to convert the dots/max_div into pixels here
-
 		width = &(handle->props->size.area.x);
 		height = &(handle->props->size.area.y);
 		depth = &(handle->props->sub.tank.gt);
+
+		if (GA_FLAG_COORD_BASE(handle->props) == GA_COORD_BASE_DOTS) {
+			ggi_coord dot, pixel;
+
+			dot.x = width[0]; dot.y = height[0];
+			ggiGADot2Pixel(vis, dot, &pixel);
+
+#warning Perform snapping to grid here
+
+			width[0] = pixel.x; height[0] = pixel.y;
+		}	/* if */
 
 		LIB_ASSERT(width[0] >= 0);
 		LIB_ASSERT(height[0] >= 0);
@@ -433,10 +442,20 @@ buffer_err:
 
 		/* Get requested size
 		 */
-#warning You have to convert the dots/max_div into pixels here
-
 		linear_size = &(handle->props->size.linear);
 		depth = &(handle->props->sub.tank.gt);
+
+		if (GA_FLAG_COORD_BASE(handle->props) == GA_COORD_BASE_DOTS) {
+			ggi_coord dot, pixel;
+
+			dot.x = linear_size[0]; dot.y = linear_size[0];
+			ggiGADot2Pixel(vis, dot, &pixel);
+
+#warning Perform snapping to grid here
+
+			linear_size[0] = pixel.x;
+		}	/* if */
+
 
 		LIB_ASSERT(linear_size[0] >= 0);
 		LIB_ASSERT(depth[0] >= 0);
