@@ -1,5 +1,5 @@
-#ifndef _LIBGGI_H_
-#define _LIBGGI_H_
+#ifndef _GGI_H_
+#define _GGI_H_
 
 /*
  * (c) 1997 Andreas Beck	[becka@ggi-project.org]
@@ -27,7 +27,7 @@
 
 
 #include <sys/time.h>
-#include <ggi/ggi.h>
+#include <ggi/types.h>
 
 #include <stdio.h>     /* need FILE for ggiFPrintMode */
 
@@ -430,4 +430,4 @@ static inline int ggiKeyRead(ggi_visual_t vis)
 }
 #endif /* __cplusplus */
 
-#endif /* _LIBGGI_H_ */
+#endif /* _GGI_H_ */

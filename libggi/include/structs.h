@@ -5,7 +5,7 @@
 #define _structs_H_
 
 #include <sys/time.h>
-#include <ggi/ggi.h>
+#include <ggi/types.h>
 
 #include <ggi/libggi_ext.h>
 

@@ -3,7 +3,7 @@
 
 #define _BUILDING_LIBGGI
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 #include "debug.h"
 #include "structs.h"

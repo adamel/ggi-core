@@ -1,7 +1,7 @@
 #ifndef _ggi_dl_h_
 #define _ggi_dl_h_
 
-#include <ggi/ggi.h>
+#include <ggi/types.h>
 #include "internal.h"
 
 #define CHECKXY(vis,xloc,yloc) \

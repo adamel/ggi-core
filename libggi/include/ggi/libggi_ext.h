@@ -23,13 +23,11 @@
  * ------------------------------------------------------------------------
  */
 
-#include <ggi/ggi.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 typedef int ggi_extid;	/* Don't rely on that ! */
 
