@@ -165,7 +165,7 @@ static int _GGI_terminfo_domode(ggi_visual *vis)
 
 	priv->virgin = 0;
 	vis->origin_x = vis->origin_y = 0;
-	priv->splitline = LIBGGI_MODE(vis)->visible.y;
+	priv->splitline = LIBGGI_Y(vis);
 
 	_terminfo_select_screen(priv->scr);
 	wclear(stdscr);
