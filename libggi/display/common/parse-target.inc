@@ -42,6 +42,9 @@
  * ------------------------------------------------------------------------
  */
 
+#include <stdio.h>
+#include <ctype.h>
+
 static char *_GGIparsetarget(char *str, char *target, int max)
 {
 	int bracketized=0;

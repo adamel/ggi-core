@@ -22,7 +22,6 @@
 ***************************************************************************
 */
 
-#include <stdio.h>
 #include <stdlib.h>
 
 #include <ggi/internal/internal.h>

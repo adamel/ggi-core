@@ -28,8 +28,6 @@
 #include <termios.h>
 #include <fcntl.h>
 
-#include <sys/time.h>
-#include <sys/types.h>
 #include <sys/ioctl.h>
 
 #include <linux/kd.h>

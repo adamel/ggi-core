@@ -54,7 +54,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 /*
  * _Attempt_ to get the default framebuffer.. 
  */
-static int _GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
+static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 {
 	char *fbaddr;
 
@@ -133,10 +133,10 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 
 	DPRINT("display-memory: _GGIdomode: zap\n");
 
-	if ((err=_GGIgetmmap(vis,mode)) != 0)
+	if ((err=alloc_fb(vis,mode)) != 0)
 		return err;
 
-	DPRINT("display-memory: _GGIdomode: got mmap\n");
+	DPRINT("display-memory: _GGIdomode: got framebuffer memory\n");
 
 	for(sug.id=1;0==GGIgetapi(vis,sug.id,sug.name,sug.args);sug.id++) {
 

@@ -22,7 +22,6 @@
 ***************************************************************************
 */
 
-#include <string.h>
 #include <ggi/internal/internal.h>
 
 #undef putc

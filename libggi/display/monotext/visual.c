@@ -24,11 +24,7 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <signal.h>
 #include <ctype.h>
-#include <sys/wait.h>
-
-#include <ggi/internal/ggi-dl.h>
 
 #include "monotext.h"
 

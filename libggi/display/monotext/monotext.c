@@ -27,9 +27,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
-
-#include <ggi/internal/ggi-dl.h>
 
 #include "monotext.h"
 #include "font_data.h"

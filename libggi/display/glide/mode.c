@@ -99,12 +99,12 @@ int GGIflush(ggi_visual *vis)
 }
 
 #if 0 /* Don't use DirectBuffer */
-static int do_getmmap(ggi_visual *vis)
+static int do_dbstuff(ggi_visual *vis)
 {
 	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 	int size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
 	
-	glidehook->data = malloc(size);
+	glidehook->data = _ggi_malloc(size);
 	DPRINT("display-glide: fb=%p size=%d\n", glidehook->data, size);
 
 	if (glidehook->data == NULL)
@@ -257,7 +257,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 #if 0 /* Don't use DirectBuffer */
 	_GGIfreedbs(vis);
 	
-	if((err = do_getmmap(vis)) != 0) 
+	if((err = do_dbstuff(vis)) != 0) 
 	{
 		return err;
 	}

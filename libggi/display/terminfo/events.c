@@ -3,8 +3,8 @@
 
    Terminfo target
 
-   Copyright (C) 1998 MenTaLboY         [mentalboy@geocities.com]
    Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 1998 MenTaLboY         [mentalboy@geocities.com]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -23,15 +23,10 @@
 ***************************************************************************
 */
 
-#include <sys/time.h>
-#include <sys/types.h>
-#include <unistd.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include <sys/time.h>
 #include <unistd.h>
-#include <time.h>
 #include <ctype.h>
 
 #include "TIvisual.h"

@@ -25,19 +25,15 @@
 ***************************************************************************
 */
 
-#include <sys/time.h>
-#include <sys/types.h>
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
-#include <errno.h>
-
-#ifdef _AIX
-#include <strings.h>
+#ifdef HAVE_SYS_SELECT_H
 #include <sys/select.h>
 #endif
+#ifdef HAVE_STRINGS_H
+#include <strings.h>
+#endif
 
-#include <ggi/keyboard.h>
 #include <ggi/internal/ggi-dl.h>
 #define WANT__NewEvent
 #include "../common/evqueue.inc"

@@ -28,8 +28,6 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdarg.h>
-#include <unistd.h>
-#include <fcntl.h>
 
 #include <ggi/internal/internal.h>
 #include "display/common/parse-target.inc"
