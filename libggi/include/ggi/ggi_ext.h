@@ -1,7 +1,8 @@
 /* $Id$
 ******************************************************************************
 
-   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1998      Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 2000      Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,7 +31,10 @@
 
 
 #ifndef _INTERNAL_LIBGGI
-typedef void *ggi_lib_id;
+/* Opaque pointer type.
+   This little magic gains us some type checking. */
+struct ggi_ext_h_dummy1 { char dummy1; };
+typedef struct ggi_ext_h_dummy1 *ggi_lib_id;
 #endif
 
 typedef int ggi_extid;	/* Don't rely on that ! */

@@ -7,7 +7,7 @@
    Copyright (C) 1997 Steffen Seeger		[seeger@ggi-project.org]
    Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
    Copyright (C) 1998 Andreas Beck		[becka@ggi-project.org]
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -41,8 +41,12 @@
 typedef double ggi_float;
 
 #ifndef _INTERNAL_LIBGGI
-typedef void *ggi_visual_t;
-typedef void *ggi_resource_t;
+/* Opaque pointer types.
+   This little magic gains us some type checking. */
+struct ggi_h_dummy1 { char dummy1; };
+struct ggi_h_dummy2 { char dummy2; };
+typedef struct ggi_h_dummy1 *ggi_visual_t;
+typedef struct ggi_h_dummy2 *ggi_resource_t;
 #endif
 
 /*
