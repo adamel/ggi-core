@@ -50,6 +50,8 @@
 				   was not previously allocated */
 #define GGI_EFATAL	-26	/* Fatal error - the state of the target of
 				   the operation is undefined */
+#define GGI_EBADFILE	-27	/* Error reading (config) file */
+#define GGI_ENOSPACE	-28	/* Out of space */
 
 #define GGI_ELOCKBUSY	-30	/* Lock is in use */
 #define GGI_ENOTFOUND	-31	/* The requested object was not found */
