@@ -132,7 +132,8 @@ int GGI_glide_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int n
 		return 0;
 	}
 	
-	chunkbuf = _ggi_malloc(w*h*priv->bytes_per_pixel);
+	chunkbuf = malloc(w*h*priv->bytes_per_pixel);
+	if (chunkbuf == NULL) return GGI_ENOMEM;
 	
 	grLfbReadRegion(priv->readbuf, x, y,
 			w, h, priv->bytes_per_pixel*w,

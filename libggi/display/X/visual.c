@@ -106,7 +106,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
 
-	if (priv->xwin.x.cmap)	XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
+	if (priv->xwin.x.cmap) XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
 	_GGI_X_freedbs(vis, priv);
 	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
 	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
@@ -116,9 +116,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
 	}
 	XSync(priv->xwin.x.display,0);
-	if (priv->xwin.x.display) {
-		XCloseDisplay(priv->xwin.x.display);
-	}
+	XCloseDisplay(priv->xwin.x.display);
+
 	free(priv->opmansync);
 	
 	ggLockDestroy(priv->xwin.x.xliblock);
@@ -140,7 +139,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	Display *disp;
 	gg_option options[NUM_OPTS];
 	void *lock;
-	int err, i;
+	int i, err = GGI_ENOMEM;
 
 	memcpy(options, optlist, sizeof(options));
 
@@ -162,7 +161,20 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_ENOMEM;
 	}
 
-	priv = _ggi_malloc(sizeof(ggi_x_priv));
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		goto out_freelock;
+	}
+
+	priv = malloc(sizeof(ggi_x_priv));
+	if (priv == NULL) {
+		goto out_freegc;
+	}
+
+	priv->opmansync = malloc(sizeof(_ggi_opmansync));
+	if (priv->opmansync == NULL) {
+		goto out_freepriv;
+	}
 
 	priv->xwin.x.display = disp;
 	priv->xwin.window = DefaultRootWindow(disp);
@@ -200,17 +212,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->xwin.wintype = GGIX_NORMAL;
 	}
 
-	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
-
-	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
-	if (err) {
-		fprintf(stderr,
-			"display-X: Cannot load required helper-mansync!\n");
-		XCloseDisplay(disp);
-		free(priv);
-		return err;
-	}
-
 	priv->xwin.cursor = make_cursor(disp);
 
 	for(i = 0; i<8; i++) {
@@ -222,7 +223,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 #ifdef HAVE_SHM
 	if (XShmQueryExtension(priv->xwin.x.display)) {
-		
 		GGIDPRINT_MISC("X: Enabling use of XSHM extension\n");
 		priv->have_shm = 1;
 	} else {
@@ -232,8 +232,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	LIBGGI_PRIVATE(vis) = priv;
 
-	MANSYNC_init(vis);
-	
 	/* Has mode management */
 	vis->opdisplay->flush=GGI_X_flush;
 	vis->opdisplay->getmode=GGI_X_getmode;
@@ -268,12 +266,30 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->xwin.x.inp = NULL;
 	}
 
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
+	if (err) {
+		fprintf(stderr,
+			"display-X: Cannot load required helper-mansync!\n");
+		GGIclose(vis, dlh);
+		return err;
+	}
+
+	MANSYNC_init(vis);
 
 	GGIDPRINT_MISC("X-target fully up\n");
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
+
+out_freepriv:
+	free(priv);
+out_freegc:
+	free(LIBGGI_GC(vis));
+out_freelock:	
+	ggLockDestroy(lock);
+	XCloseDisplay(disp);
+
+	return err;
 }
 
 

@@ -84,7 +84,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
 	}
 	XSync(priv->xwin.x.display, 0);
-	if (priv->xwin.x.display) XCloseDisplay(priv->xwin.x.display);
+	XCloseDisplay(priv->xwin.x.display);
 	
 	ggLockDestroy(priv->xwin.x.xliblock);
 	
@@ -103,6 +103,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	Display *disp;
 	gg_option options[NUM_OPTS];
 	void *lock;
+	int err = GGI_ENOMEM;
 
 	memcpy(options, optlist, sizeof(options));
 
@@ -125,7 +126,15 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_ENOMEM;
 	}
 
-	priv = _ggi_malloc(sizeof(ggi_xlib_priv));
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		goto out_freelock;
+	}
+
+	priv = malloc(sizeof(ggi_xlib_priv));
+	if (priv == NULL) {
+		goto out_freegc;
+	}
 
 	priv->xwin.x.display = disp;
 	priv->xwin.window = RootWindow(priv->xwin.x.display, priv->xwin.x.screen);
@@ -213,12 +222,18 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->xwin.x.inp = NULL;
 	}
 
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-
 	GGIDPRINT("Xlib fully up.\n");
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
+
+out_freegc:
+	free(LIBGGI_GC(vis));
+out_freelock:	
+	ggLockDestroy(lock);
+	XCloseDisplay(disp);
+
+	return err;
 }
 
 
