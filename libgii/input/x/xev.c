@@ -35,7 +35,12 @@
 static uint32 basic_trans(KeySym sym, int islabel)
 {
 	if (sym < 256) {  /* Latin1 - map through */
-		if (islabel) sym = toupper(sym);
+		if (islabel &&
+		    ((sym >= 'a' && sym <= 'z') ||
+		     (sym >= GIIUC_agrave && sym <= GIIUC_ydiaeresis &&
+		      sym !=  GIIUC_Division))) {
+			return (sym - 0x20);
+		}
 		return sym;
 	}
 		
@@ -678,26 +683,31 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev)
 	XLookupString(xev, NULL, 0, &xsym, NULL);
 	sym = basic_trans(xsym, 0);
 
-	if (xev->state & ShiftMask || xev->state & LockMask) {
-		modifiers |= GII_MOD_SHIFT;
+	if (xev->state & ShiftMask) modifiers |= GII_MOD_SHIFT;
+	if (xev->state & LockMask)  modifiers |= GII_MOD_CAPS;
+	if (xev->state & ControlMask) {
+		modifiers |= GII_MOD_CTRL;
+
+		/* Translate control charactrers */
+		if (sym >= '@' && sym <= '_') {
+			sym -= '@';
+		} else if (sym >= 'a' && sym <= 'z') {
+			sym -= ('a'-1);
+		}
 	}
-	if (xev->state & ControlMask) modifiers |= GII_MOD_CTRL;
 	if (xev->state & Mod1Mask) {
 		modifiers |= GII_MOD_ALT;
 		modifiers |= GII_MOD_META;
 	}
+	if (xev->state & Mod2Mask) modifiers |= GII_MOD_NUM;
+	if (xev->state & Mod3Mask) modifiers |= GII_MOD_ALTGR;
+	if (xev->state & Mod5Mask) modifiers |= GII_MOD_SCROLL;
 	
 	if (GII_KTYP(sym) == GII_KT_MOD) {
 		sym &= ~GII_KM_RIGHT;
 	} else if (GII_KTYP(sym) == GII_KT_PAD) {
 		if (GII_KVAL(sym) < 0x80) {
 			sym = GII_KVAL(sym);
-		}
-	} else if ((modifiers & GII_MOD_CTRL)) {
-		if (sym >= 'A' && sym <= 'Z') {
-			sym -= ('A'-1);
-		} else if (sym >= 'a' && sym <= 'z') {
-			sym -= ('a'-1);
 		}
 	}
 
