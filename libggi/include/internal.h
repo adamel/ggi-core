@@ -93,10 +93,8 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGI_FB_R_STRIDE(vis)	(vis->r_frame->buffer.plb.stride)
 #define LIBGGI_FB_W_STRIDE(vis)	(vis->w_frame->buffer.plb.stride)
 
-#define LIBGGI_R_BPLAN(vis)	(vis->r_frame->buffer.bplan)
-#define LIBGGI_W_BPLAN(vis)	(vis->w_frame->buffer.bplan)
-#define LIBGGI_R_IPLAN(vis)	(vis->r_frame->buffer.iplan)
-#define LIBGGI_W_IPLAN(vis)	(vis->w_frame->buffer.iplan)
+#define LIBGGI_R_PLAN(vis)	(vis->r_frame->buffer.plan)
+#define LIBGGI_W_PLAN(vis)	(vis->w_frame->buffer.plan)
 
 
 #endif /* _GGI_INTERNAL_H */

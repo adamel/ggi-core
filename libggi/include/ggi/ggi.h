@@ -103,8 +103,7 @@ typedef struct {
 
 typedef enum {
 	blPixelLinearBuffer,
-	blBitPlanarBuffer,
-	blInterleavedPlanarBuffer,
+	blPixelPlanarBuffer,
 	blExtended,
 
 	blLastBufferLayout
@@ -116,16 +115,10 @@ typedef struct {
 } ggi_pixellinearbuffer;
 
 typedef struct {
-	int		stride;		/* bytes per row		*/
-	int		plane_stride;	/* bytes per plane		*/
+	int		next_line;	/* bytes until next line	*/
+	int		next_plane;	/* bytes until next plane	*/
 	ggi_pixelformat *pixelformat;	/* format of the pixels		*/
-} ggi_bitplanarbuffer;
-
-typedef struct {
-	int		stride;		/* bytes per row		*/
-	int		interleave;	/* interleave bytes		*/
-	ggi_pixelformat *pixelformat;	/* format of the pixels		*/
-} ggi_interleavedplanarbuffer;
+} ggi_pixelplanarbuffer;
 
 /* Buffer types */
 #define GGI_DB_NORMAL		0x0001  /* "frame" is valid when set */
@@ -155,8 +148,7 @@ typedef struct {
 	/* The actual buffer info. Depends on layout. */
 	union {
 		ggi_pixellinearbuffer plb;
-		ggi_bitplanarbuffer bplan;
-		ggi_interleavedplanarbuffer iplan;
+		ggi_pixelplanarbuffer plan;
 
 		void *extended;
 	} buffer;
