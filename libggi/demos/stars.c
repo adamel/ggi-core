@@ -22,6 +22,8 @@
 
 /* Responsible for bad reformatting : <andreas.beck@ggi-project.org> */
 
+/* Flame <andrew@ggi-project.org> for the command line arg silliness */
+
 #include<stdlib.h>
 #include<stdio.h>
 #include<unistd.h>
@@ -35,35 +37,48 @@ static ggi_mode mode;
 static int xoff, yoff;
 
 static double angle = 0.0;
+static double speed = 0.5;
+static double scale;
 
 static int frames = 0;
 
-static int stars[100][3];
-static int starsr[100][3];
-static int old[100][3];
+static int stars[300][3];
+static int starsr[300][3];
+static int posx[300][60];
+static int posy[300][60];
 
+static int count=100;
+static int head=1;
+static int tail=0;
 
 void InitGraphics(void);
 void InitStars(void);
 void CleanUp(void);
 void Transform(int *ta, int *tb);
 
-int main(void) 
+int main(int argc, char **argv) 
 {
 	int i;
-	int x, y, oldx, oldy;
 	double fps = 0.0;
-	ggi_uint color = 0;
+	int color;
 	time_t st = time(NULL);
+	
+	if (argc > 1) {
+		count = atoi(argv[1]) % 301;
+	}
+	if (argc > 2) {
+		head = atoi(argv[2]) % 60;
+	}
+	if (argc > 3) {
+		speed = atof(argv[3]);
+	}
+
 	InitGraphics();
 	InitStars();
+
 	do	{
-		for (i = 0; i < 100; i++)
+		for (i = 0; i < count; i++)
 		{
-			old[i][0] = starsr[i][0];
-			old[i][1] = starsr[i][1];
-			old[i][2] = starsr[i][2];
-	
 			starsr[i][0] = stars[i][0];
 			starsr[i][1] = stars[i][1];
 			starsr[i][2] = stars[i][2];
@@ -72,21 +87,25 @@ int main(void)
 			Transform(&starsr[i][0], &starsr[i][2]);
 			Transform(&starsr[i][0], &starsr[i][1]);
 
-			oldx = (int) floor(((256*old[i][0])/(old[i][2]-1024))+xoff);
-			oldy = (int) floor(((256*old[i][1])/(old[i][2]-1024))+yoff);
+			ggiPutPixel(vis, posx[i][tail], posy[i][tail], 
+				    lookup[0]);
 
-			x = (int) floor(((256*starsr[i][0])/(starsr[i][2]-1024))+xoff);
-			y = (int) floor(((256*starsr[i][1])/(starsr[i][2]-1024))+yoff);
+			posx[i][head] = xoff+(int) floor((256*starsr[i][0]) / 
+				(double)(starsr[i][2]-1024) * scale);
+			posy[i][head] = yoff+(int) floor((256*starsr[i][1]) / 
+				(double)(starsr[i][2]-1024) * scale);
 		
-			color = (ggi_uint) floor((starsr[i][2] + 721) / 5.5);
+			color = (int) floor((starsr[i][2] + 721) / 5.5);
 
-			ggiPutPixel(vis, oldx, oldy, lookup[0]);
-			ggiPutPixel(vis, x, y, lookup[color]);
+			ggiPutPixel(vis, posx[i][head], posy[i][head], 
+				    lookup[color]);
 		}
 		usleep(10000);
 		ggiFlush(vis);
 		frames++;
-		angle += 0.5;
+		angle += speed;
+		head=(head+1) % 60; 
+		tail=(tail+1) % 60;
 	} while(! ggiKbhit(vis));
 
 	if ((time(NULL) - st) != 0)
@@ -117,11 +136,11 @@ void InitStars(void)
 {
 	int i;
 	srand(time(NULL));
-	for (i = 0; i < 100; i++)
+	for (i = 0; i < count; i++)
 	{
 		stars[i][0] = ((rand() % 320)+1 - 160) * 3;
 		stars[i][1] = ((rand() % 320)+1 - 160) * 3;
-		stars[i][2] = ((rand() % 128)+1 - 64) * 5;
+		stars[i][2] = ((rand() % 128)+1 -  64) * 5;
 	}
 }
 
@@ -144,8 +163,11 @@ void InitGraphics(void)
 	}
 
 	ggiGetMode(vis, &mode);
-	xoff = mode.visible.x/2;
-	yoff = mode.visible.y/2;
+
+	xoff = mode.virt.x/2;
+	yoff = mode.virt.y/2;
+
+	scale = (mode.virt.x / 200);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 
