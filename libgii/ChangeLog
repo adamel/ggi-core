@@ -1,3 +1,54 @@
+1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Use AC_LIBTOOL_DLOPEN and AC_LIBTOOL_WIN32_DLL.
+	AM_SYS_SYMBOL_UNDERSCORE does not exist anymore.
+
+	* config.guess, config.sub, libtool.m4, ltconfig, ltmain.sh:
+	Updated from libtool CVS.
+
+	* gg/Makefile.am:
+	Added -DBUILDING_LIBGG, -no-undefined and -export-symbols.
+
+	* gii/Makefile.am:
+	Added -DBUILDING_LIBGII, -no-undefined and -export-symbols.
+
+	* filter/mouse/Makefile.am:
+	Added -no-undefined and -lm.
+
+	* filter/*/Makefile.am, input/*/Makefile.am:
+	Added -no-undefined to makefiles.
+
+	* filter/mouse/filter.c:
+	Print warning and exit when trying to use disfunctional filter.
+
+	* filter/mouse/Makefile.am:
+	Link with -lm for math functions.
+
+	* gg/EXPSYMS, gii/EXPSYMS:
+	Added list of exported symbols.
+
+	* gg/plat.h:
+	Check for CYGWIN and MINGW defines without "32" as well.
+
+	* gii/gii.c:
+	Call _giiAsyncNotify() when adding an event.
+
+	* gii/init.c:
+	Declare exported variables as EXPORTVAR.
+
+	* include/ggi/system.h.in:
+	New macros EXPORTVAR and IMPORTVAR.
+
+	* include/ggi/internal/gii.h:
+	Added _giiAsyncNotify() prototype.
+
+	* include/ggi/internal/gii.h, include/ggi/gii.h:
+	Changed _BUILDING_LIBGII to _INTERNAL_LIBGII.
+
+	* include/ggi/internal/gii.h, include/ggi/internal/gii_debug.h:
+	Declare exported variables as IMPORTVAR.
+
 1999-05-29 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gii/unix.c:
