@@ -76,6 +76,9 @@ static int do_dbstuff(ggi_visual *vis)
 	int i;
 
 	/* allocate memory */
+	if (priv->fb_ptr != NULL) {
+		free(priv->fb_ptr);
+	}
 	priv->frame_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
 	priv->fb_size = priv->frame_size * LIBGGI_MODE(vis)->frames;
 	priv->fb_ptr  = malloc(priv->fb_size);
@@ -145,9 +148,6 @@ static int do_setmode(ggi_visual *vis)
 	/* Backup the current 2D operations, and override them with our
 	 * own (which then call on these backups to do the work).
 	 */
-
-	priv->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
-
 	*priv->mem_opdraw = *vis->opdraw;
 
 	vis->opdraw->drawpixel_nc=GGI_trueemu_drawpixel_nc;
@@ -332,14 +332,19 @@ int GGI_trueemu_getmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
+
 int GGI_trueemu_resetmode(ggi_visual *vis)
 {
 	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
 
+	_GGI_trueemu_freedbs(vis);
+
 	_ggi_trueemu_Close(vis);
 
-	free(priv->fb_ptr); 
-	priv->fb_ptr = NULL;
+	if (priv->fb_ptr) {
+		free(priv->fb_ptr);
+		priv->fb_ptr = NULL;
+	}
 
 	return 0;
 }

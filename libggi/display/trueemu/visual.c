@@ -60,13 +60,13 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	if (priv->fb_ptr != NULL) {
 		GGI_trueemu_resetmode(vis);
 	}
-
 	if (priv->parent != NULL) {
 		ggiClose(priv->parent);
 	}
 
 	ggLockDestroy(priv->flush_lock);
 	free(priv->opmansync);
+	free(priv->mem_opdraw);
 	free(priv);
 	free(LIBGGI_GC(vis));
 
@@ -128,16 +128,24 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (priv == NULL) {
 		goto out_freegc;
 	}
-	priv->flush_lock = ggLockCreate();
-	if (priv->flush_lock == NULL) {
+	priv->mem_opdraw = malloc(sizeof(struct ggi_visual_opdraw));
+	if (priv->mem_opdraw == NULL) {
 		goto out_freepriv;
 	}
 	priv->opmansync = malloc(sizeof(_ggi_opmansync));
 	if (priv->opmansync == NULL) {
-		goto out_freelock;
+		goto out_freeopdraw;
+	}
+	priv->flush_lock = ggLockCreate();
+	if (priv->flush_lock == NULL) {
+		goto out_freeopmansync;
 	}
 
 	priv->flags  = 0;
+	priv->src_buf = priv->dest_buf = NULL;
+	priv->R = priv->G = priv->B = NULL;
+	priv->T = NULL;
+
 	priv->fb_ptr = NULL;
 
 	/* parse the results */
@@ -173,7 +181,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			"display-trueemu: Failed to open target: '%s'\n",
 			target);
 		err = GGI_ENODEVICE;
-		goto out_freeopmansync;
+		goto out_freelock;
 	}
 
 	ggiSetFlags(priv->parent, GGIFLAG_ASYNC);
@@ -212,6 +220,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	ggLockDestroy(priv->flush_lock);
   out_freeopmansync:
 	free(priv->opmansync);
+  out_freeopdraw:
+	free(priv->mem_opdraw);
   out_freepriv:
 	free(priv);
   out_freegc:
