@@ -30,9 +30,6 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgavisual.h"
 
-char *_GGIkeystate;
-ggi_visual_t _GGI_ev_vis;
-
 /* SVGAlib's signal handlers */
 static int vga_signals[] = {
 	SIGHUP, SIGINT, SIGQUIT, SIGILL,
@@ -143,8 +140,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 	
-	_GGI_ev_vis = vis;
-
 	/* Save original signal handlers because SVGAlib will set its own */
 	for(i = 0; i<sizeof(vga_signals); i++)
 		sigaction(vga_signals[i], NULL, old_signals+i);
@@ -166,7 +161,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->input = giiOpen("input-linux-kbd", NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-SVGAlib: Couldn't open kbd.\n");
-		close(LIBGGI_FD(vis));
 		free(LIBGGI_GC(vis));
 		free(LIBGGI_PRIVATE(vis));
 		return GGI_DL_ERROR;
