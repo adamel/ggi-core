@@ -1,3 +1,8 @@
+1999-05-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/fbdev/mga/2164w/mmio.h:
+	Optimized the gcc-bug workaround a bit.
+
 1999-04-30 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:

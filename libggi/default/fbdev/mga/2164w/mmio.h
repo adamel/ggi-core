@@ -41,36 +41,31 @@ mga_out32(volatile uint8 *mmioaddr, uint32 value, uint32 reg)
 	*((uint32*)(mmioaddr+reg)) = value;
 }
 
-static inline uint8
+static inline volatile uint8
 mga_in8(volatile uint8 *mmioaddr, uint32 reg)
 {
 	return *((uint8*)(mmioaddr+reg));
 }
 
-static inline uint32
+static inline volatile uint32
 mga_in32(volatile uint8 *mmioaddr, uint32 reg)
 {
 	return *((uint32*)(mmioaddr+reg));
 }
 
+/* We seem to need this for gcc to work... */
+static int grodis;
 
 /* Wait for fifo space */
 static inline void
 mga_waitfifo(volatile uint8 *mmioaddr, int space)
 {
-	uint32 count = 0;
-
 #ifdef GGI_LITTLE_ENDIAN
 	while (mga_in8(mmioaddr, FIFOSTATUS) < space) {
 #else
 	while ((mga_in32(mmioaddr, FIFOSTATUS) & 0xff) < space) {
 #endif
-		count++;
-		if (!(count%0x1000)) {
-			/* We seem to need a function call here for gcc
-			   to work... */
-			ggi_m2164w_dummyfunction();
-		}
+		grodis = 0;
 	}
 }
 
@@ -79,15 +74,8 @@ mga_waitfifo(volatile uint8 *mmioaddr, int space)
 static inline void
 mga_waitidle(volatile uint8 *mmioaddr)
 {
-	uint32 count = 0;
-
 	while (mga_in32(mmioaddr, STATUS) & 0x10000) {
-		count++;
-		if (!(count%0x1000)) {
-			/* We seem to need a function call here for gcc
-			   to work... */
-			ggi_m2164w_dummyfunction();
-		}
+		grodis = 0;
 	}
 }
 
