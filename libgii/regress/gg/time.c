@@ -40,28 +40,38 @@ static void testcase1(void)
 
 	uint32 expected_pause = 1000000;
 	uint32 actual_pause;
+	uint32 step_estimate;
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
 
 	/* Testcase: Check if time goes forward for over one minute.
 	 */
 
-	ggCurTime(&prev);
+	/* Spin until ggCurTime changes to estimate the clock step, if any.
+	 */
+	ggCurTime(&now);
+	do  {
+		prev = now;
+		ggCurTime(&now);
+	} while(now.tv_sec == prev.tv_sec && now.tv_usec == prev.tv_usec);
+	step_estimate = (now.tv_sec - prev.tv_sec) * 1000000 + (now.tv_usec - prev.tv_usec);
+
 	for(i = 0; i < 65; ++i) {
 		ggUSlumber(expected_pause);
 		ggCurTime(&now);
 
 		if (now.tv_sec < prev.tv_sec) {
-			printfailure("Time went backwards. "
+			printfailure("Time went backwards.\n"
 				"ggCurTime() probably incorrectly implemented.\n");
 			return;
 		}
 
 		actual_pause = (now.tv_sec - prev.tv_sec) * 1000000 + (now.tv_usec - prev.tv_usec);
-		if (actual_pause < expected_pause) {
-			printfailure("expected pause: %i nanoseconds\n"
-					"actual pause: %i nanoseconds\n"
-					"ggUSlumber() probably incorrect implemented\n",
+		if (actual_pause < expected_pause - step_estimate) {
+			printfailure("expected pause: %i microseconds\n"
+					"actual pause: %i microseconds\n"
+					"step estimate: %i microseconds\n"
+					"ggUSlumber() probably incorrectly implemented\n",
 					expected_pause, actual_pause);
 			return;
 		}
@@ -116,7 +126,7 @@ success:
 	return;
 	
 failure:
-	printfailure("time() and ggCurTime() disagrees. "
+	printfailure("time() and ggCurTime() disagrees.\n"
 		"ggCurTime() probably incorrectly implemented.\n");
 }
 
