@@ -12,5 +12,5 @@ quartz_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-EXTRA_DIST = EXPSYMS keysyms.h quartz.h
+EXTRA_DIST = EXPSYMS keysyms.h man.txt quartz.h
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.quartz"' -no-cpp-precomp -I/System/Library/Frameworks
