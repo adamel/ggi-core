@@ -60,7 +60,6 @@ static const char *_GGIgetlinearsugstr(ggi_visual *vis,ggi_mode *mode)
  */
 static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 {
-	int size;
 	const char *cp;
 	char *fbaddr;
 
@@ -73,8 +72,7 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 		return NULL;
 	}
 
-	size = (GT_SIZE(mode->graphtype)+7)/8*mode->virt.x*mode->virt.y;
-	fbaddr = _ggi_malloc(size);
+	fbaddr = _ggi_malloc(LIBGGI_FB_SIZE(mode));
 
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(mode->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(mode->graphtype);
