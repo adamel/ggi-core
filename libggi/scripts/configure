@@ -63,6 +63,7 @@ TARG_X=off
 TARG_Xlib=off
 TARG_xf86dga=off
 TARG_svgalib=off
+TARG_vgagl=off
 TARG_memory=off
 TARG_multi=off
 TARG_sub=off
@@ -89,7 +90,7 @@ read_config () {
     grep -q -w "X" /tmp/libggicurr && TARG_X=on
     grep -q -w "Xlib" /tmp/libggicurr && TARG_Xlib=on
     grep -q -w "xf86dga" /tmp/libggicurr && TARG_xf86dga=on
-    grep -q -w "svgalib" /tmp/libggicurr && TARG_svgalib=on
+    grep -q -w "svgalib" /tmp/libggicurr && TARG_svgalib=on && TARG_vgagl=on
     grep -q -w "memory" /tmp/libggicurr && TARG_memory=on
     grep -q -w "multi" /tmp/libggicurr && TARG_multi=on
     grep -q -w "sub" /tmp/libggicurr && TARG_sub=on
@@ -128,6 +129,7 @@ config_auto () {
     fi
     if [ -f /usr/local/lib/libvga.so -o -f /usr/lib/libvga.so ]; then
 	TARG_svgalib=on
+	TARG_vgagl=on
     fi
     if [ -d /usr/local/glide ]; then
 	TARG_glide=on
@@ -176,6 +178,7 @@ targ_on monotext
 targ_on multi
 targ_on sub
 targ_on svgalib
+targ_on vgagl
 targ_on terminfo
 targ_on tile
 targ_on trueemu
@@ -297,6 +300,7 @@ display target Glide: $TARG_glide" 21 60
 	    TARG_Xlib=off
 	    TARG_xf86dga=off
 	    TARG_svgalib=off
+	    TARG_vgagl=off
 	    TARG_memory=off
 	    TARG_multi=off
 	    TARG_sub=off
@@ -323,6 +327,7 @@ display target Glide: $TARG_glide" 21 60
 	    fi
 	    if { cat /tmp/libggiselect | grep SVGA - > /dev/null ; } ; then
 		TARG_svgalib=on
+		TARG_vgagl=on
 	    fi
 	    if { cat /tmp/libggiselect | grep MEM - > /dev/null ; } ; then
 		TARG_memory=on
@@ -428,6 +433,7 @@ the libggi.conf file be placed in $CONFDIR
 		TARG_Xlib=off
 		TARG_xf86dga=off
 		TARG_svgalib=off
+		TARG_vgagl=off
 		TARG_memory=off
 		TARG_multi=off
 		TARG_sub=off
@@ -466,6 +472,7 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_svgalib=on
+		    TARG_vgagl=on
 		fi
 		$ECHON "Enable memory-display-target [y/N] "
 		read REPLY
