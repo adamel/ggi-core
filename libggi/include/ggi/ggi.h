@@ -473,14 +473,15 @@ int ggiGetCharSize(ggi_visual_t vis,int *width,int *height);
 
 /* Event Handling */
 
-gii_event_mask	ggiEventPoll(ggi_visual_t vis,gii_event_mask mask,struct timeval *t);
-int		ggiEventRead(ggi_visual_t vis,gii_event     *ev  ,gii_event_mask mask);
+gii_event_mask	ggiEventPoll(ggi_visual_t vis, gii_event_mask mask,
+			     struct timeval *t);
+int 		ggiEventsQueued(ggi_visual_t vis, gii_event_mask mask);
+int		ggiEventRead(ggi_visual_t vis, gii_event *ev,
+			     gii_event_mask mask);
 int		ggiSetEventMask(ggi_visual_t vis, gii_event_mask evm);
 gii_event_mask	ggiGetEventMask(ggi_visual_t vis);
-
-#ifndef _BUILDING_LIBGII
-gii_input_t	ggiJoinInputs    (ggi_visual_t vis, gii_input_t inp);
-#endif
+int		ggiEventSend(ggi_visual_t vis, gii_event *ev);
+gii_input_t	ggiJoinInputs(ggi_visual_t vis, gii_input_t inp);
                           
 #define ggiAddEventMask(vis,mask)  \
 		ggiSetEventMask((vis), ggiGetEventMask(vis) | (mask))

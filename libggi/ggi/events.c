@@ -27,18 +27,23 @@
 
 #include <ggi/internal/internal.h>
 
-gii_event_mask ggiEventPoll(ggi_visual *vis, ggi_event_mask mask,
+gii_event_mask ggiEventPoll(ggi_visual *vis, gii_event_mask mask,
 			    struct timeval *t)
 {
 	return giiEventPoll(vis->input, mask, t);
 }
 
-int ggiEventRead(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
+int ggiEventsQueued(ggi_visual *vis, gii_event_mask mask)
+{
+	return giiEventsQueued(vis->input, mask);
+}
+
+int ggiEventRead(ggi_visual *vis, gii_event *ev, gii_event_mask mask)
 {
 	return giiEventRead(vis->input, ev, mask);
 }
 
-int ggiSetEventMask(ggi_visual *vis, ggi_event_mask evm)
+int ggiSetEventMask(ggi_visual *vis, gii_event_mask evm)
 {
 	return giiSetEventMask(vis->input, evm);
 }
@@ -47,6 +52,16 @@ gii_event_mask ggiGetEventMask(ggi_visual *vis)
 {
 	return giiGetEventMask(vis->input);
 }
+
+int ggiEventSend(ggi_visual *vis, gii_event *ev)
+{
+	if (ev->any.type == evCommand &&
+	    (ev->cmd.code & (GII_CMDFLAG_EXTERNAL | GGI_CMDFLAG_LIBGGI))) {
+		return vis->opdisplay->sendevent(vis, ev);
+	}
+	return giiEventSend(vis->input, ev);
+}
+
 
 /* This can also be used to query the vis->input member.
  */

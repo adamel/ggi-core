@@ -83,10 +83,12 @@ ggiSetWriteFrame
 ggiGetWriteFrame
 
 ggiEventPoll
+ggiEventsQueued
 ggiEventRead
 ggiEventSelect
 ggiSetEventMask
 ggiGetEventMask
+ggiEventSend
 ggiKbhit
 ggiGetc
 
