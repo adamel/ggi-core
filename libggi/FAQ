@@ -62,7 +62,8 @@ A: This is a difficult question, as LibGGI works in so many environments,
    Unless you don't have the X target configured it should work. If it does
    not, please notify us on the mailinglist. We will try to help you.
 
-Q: The tests work on X, but they don't on the console.
+Q: The tests work on X, but they don't on the console. I keep getting the
+   "SVGAlib target called from the SVGAlib wrapper! Terminating." message.
 
 A: There are basically two possible console graphics layer you can use:
    Fbcon and SVGAlib. Whatever you choose - make sure it works, before you
@@ -71,12 +72,26 @@ A: There are basically two possible console graphics layer you can use:
    graphics mode (an indication is usually, if you have a block cursor
    instead of an underline one). Please refer to the documentation of the
    underlying system for troubleshooting it.
+   Note, that you should _NOT_ install the SVGAlib wrapper, if you have a
+   working SVGAlib. The wrapper is for those of you who can't use SVGAlib
+   normally.
    For the purposes of LibGGI, KGIcon is nothing but a fbcon driver with
    some extra spice.
    Note, that you still need to be root, if you use SVGAlib, and that you
    might have a permission problem on /dev/fbcon.
    If the native tools and demos work, but LibGGI doesn't, please notify us
    on the mailinglist.
+
+Q: I am trying to run on the vesafb driver, but it doesn't work.
+
+A: There are two common problems with the vesafb driver:
+   1. It has to be activated _explictly_ at boot. Please read
+      /usr/src/linux/Documentation/fb/vesafb.txt on how to do this.
+      Verify, that you have a _block_ cursor. If you have an underline
+      cursor, vesafb is not active.
+   2. It cannot switch modes. This is a VESA limitation, not a driver
+      limitation. Programs that cannot adapt to the preset mode have no
+      chance of running.
 
 Q: What's that environment variable stuff documented in doc/env.txt ? 
    Why don't you have commandline switches ?
