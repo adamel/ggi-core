@@ -44,6 +44,7 @@ int _ggiDrawVLine(ggi_visual_t vis,int x,int y,int h);
 int _ggiDrawPixel(ggi_visual_t vis,int x,int y);
 
 /* visual.c */
+void *_ggi_malloc(size_t siz);
 void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 
 ggi_visual *_ggiNewVisual(void);
