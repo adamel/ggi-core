@@ -22,7 +22,8 @@ Pr Task						Developer
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
 
-+  Make manpages for all LibGGI functions	steve
++  Make manpages for all LibGGI functions	steve		50%
+	workable manpages+documention but not finished yet.
 
 +  Add Makefile targets that package 		???
        source and binary distributions of LibGGI
