@@ -1,3 +1,24 @@
+1999-06-11 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/Xlib/pixel.c, display/glide/pixel.c, display/sub/stubs.c, display/suidkgi/visual.c, display/tele/box.c, display/tile/stubs.c:
+	Use ggi_pixel, not ggi_uint.
+
+	* display/svgalib/color.c, display/svgalib/mode.c, display/svgalib/pixel.c, display/svgalib/visual.c, display/vgagl/fillscreen.c, display/vgagl/pixel.c, display/vgagl/visual.c:
+	Misc cleanups. Faster setpalette.
+
+	* ggi/gc.c, ggi/stubs.c:
+	ggiSetColorfulPalette(): moved to stubs.c, don't bother trying on
+	non-paletized modes.
+	
+	* include/ggi/internal/ggi-dl.h:
+	Added LIBGGICLIP_FULLSCREEN() macro.
+
+	* include/ggi/display/svgalib.h:
+	Get the returncode from _ggi_svgalib_setmode().
+
+	* programs/check/consistency.c, programs/check/speed.c:
+	Minor cleanup.
+	
 1999-06-10 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/Xlib/hline.c, display/Xlib/vline.c:
