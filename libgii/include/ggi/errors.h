@@ -53,6 +53,8 @@
 
 #define GGI_ELOCKBUSY	-30	/* Lock is in use */
 #define GGI_ENOTFOUND	-31	/* The requested object was not found */
+#define GGI_EEXCLUSIVE	-32	/* Tried to get non-exclusive access to object
+				   which only supports exclusive access */
 
 #define GGI_EEVUNKNOWN	-40	/* Unknown event sent to input source */
 #define GGI_EEVNOTARGET	-41	/* No apropriate target for sent event */
