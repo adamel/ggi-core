@@ -148,7 +148,7 @@ which affect the behaviour of LibGGI:
   <Para>
   The format is: (all on one line, of course)
   
-  <Synopsis>
+  <Synopsis format=linespecific>
 <Token>S</Token> <Token><Replaceable/x/</Token> x <Token><Replaceable/y/</Token> x <Token><Replaceable/depth/</Token>
 <Token>V</Token> <Token><Replaceable/x/</Token> x <Token><Replaceable/y/</Token>
 <Token>D</Token> <Token><Replaceable/x/</Token> x <Token><Replaceable/y/</Token>

@@ -821,8 +821,9 @@ below.
 </ListItem>
 
 <ListItem>
-<Para>Graphtype: Modes are normally card-dependant and not too
-dependant on size (except for maximum size limits etc.)
+<Para>Graphtype:
+<Comment>This doesn't make sense: "Modes are normally card-dependant and not too
+dependant on size (except for maximum size limits etc.)"</Comment>
 </Para>
 
 <Para>
@@ -2575,8 +2576,8 @@ swapping operations need to be performed before writes or after reads.
 
 <Para>
 Read and write access to the buffer is done using load and store
-instructions of the host CPU. The access width and alignment requirements
-are assumed to be the same as the host CPU.
+instructions of the host CPU.  The access width and alignment requirements
+are specified in the <StructName/ggi_directbuffer/ structure.
 </Para>
 
 <Para>
@@ -3519,7 +3520,7 @@ const char *<Parameter/str/</ParamDef>
 LibGGI provides a few functions to do basic character output. They are
 intended for debugging and simple GUI applications. They are simple on
 purpose: there is only one fixed-width font and its size cannot be
-changed.  Only the standard ASCII character set (\0x20 to \0x7f) is
+changed.  Only the standard ASCII character set (0x20 to 0x7f) is
 supported, with no internationalization features.  All more complex
 character functions go beyond the scope of this base library.
 </Para>
@@ -3655,6 +3656,15 @@ The LibGGI version of LibGII functions simply take a <Type/ggi_visual_t/
 rather than <Type/gii_input_t/.  Events are LibGII types.  All other
 semantics are the same; see the <CiteTitle/LibGII API Manual/ for details.
 </Para>
+
+<para>
+LibGGI visuals open the appropriate inputs already, including mouse
+and keyboard, or the inputs are 'intrinsic' to the visual, e.g. X mouse
+and keyboard events.  Thus in the usual cases there is no need to open a
+LibGII <type/gii_input_t/ directly (and that may in fact fail because an
+input device is already open).  The LibGGI <function/ggiEvent*/
+functions <emphasis/should/ be used to do event handling in LibGGI.</para>
+
 </RefSect1>
 
 <RefSect1>
@@ -3670,7 +3680,7 @@ semantics are the same; see the <CiteTitle/LibGII API Manual/ for details.
 <CiteRefEntry><RefEntryTitle><Function/giiEventsQueued/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiEventRead/</RefEntryTitle><ManVolNum/3</</CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiEventRead/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
 <CiteRefEntry><RefEntryTitle><Function/giiEventSend/</RefEntryTitle><ManVolNum/3</</CiteRefEntry>
