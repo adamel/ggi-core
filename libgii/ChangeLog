@@ -1,3 +1,8 @@
+1999-09-23 Marcus Sundberg [marcus@ggi-project.org]
+
+	* config.guess, config.sub:
+	Updated from autoconf CVS.
+
 1999-09-05 Marcus Sundberg [marcus@ggi-project.org]
 
 	* acconfig.h:
