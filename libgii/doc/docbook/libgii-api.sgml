@@ -2,4 +2,5 @@
 &libgii-api-control;
 &libgii-api-input;
 &libgii-api-device;
+&libgii-api-structs;
 </reference>
