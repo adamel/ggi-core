@@ -1,9 +1,9 @@
 /* 
-   Graphics library for GGI.  Event queue management.
+   Common event queue management.
 
-   Copyright (C) 1998 Jim Ursetto - jim.ursetto@ggi-project.org
-   Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1997 Jason McMullan        [jmcc@ggi-project.org]
+   Copyright (C) 1998 Jim Ursetto    [jim.ursetto@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted  [andrew.apted@ggi-project.org]
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -240,11 +240,21 @@ static int _ggiEvQueueRelease(ggi_visual *vis, ggi_event *ev,
 
 int GGIseteventmask(ggi_visual *vis, ggi_event_mask mask)
 {
-	/* !!! FIXME: flush any events whose bit in the mask is being
-	 * changed from 1 -> 0.
-	 */
+	ev_queue_set *evq = _ggiEvQSetSetup(vis);
+	
+	int i;
 
 	LIBGGI_EVMASK(vis) = mask;
+
+	/* Flush any events whose bit is 0 in the new mask.
+	 */
+	for (i=0; i < evLast; i++) {
+		if (((mask & (1 << i)) == 0) && evq->queues[i]) {
+			evq->queues[i]->head  = 0;
+			evq->queues[i]->tail  = 0;
+			evq->queues[i]->count = 0;
+		}
+	}
 
 	return 0;
 }
