@@ -168,7 +168,7 @@ int main(int argc, char *argv[])
 
 			/* Check the time
 			 */
-			gettimeofday(&tv,NULL);
+			ggCurTime(&tv);
 
 			/* If we are on an odd 1/10th second, we draw accelerated,
 			 * if we are on an even one, we draw "mundane".
