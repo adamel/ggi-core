@@ -7,6 +7,8 @@
 #include <ggi/types.h>
 #include <ggi/ggi_ext.h>
 
+#include <ggi/internal/dltypes.h>
+
 #define GGI_VERSION_DLL	2
 
 /* Create a OP version number from the revision
@@ -199,35 +201,33 @@ struct ggi_visual_opdisplay {
 
 /*------- Section: Misc management (4/10 slots) -------------*/
 	/* Flush all pending accel events */
-	int (*flush)(ggi_visual *vis);
+	ggifunc_flush *flush;
 	/* Send a KGI command if possible */
-	int (*kgicommand)(ggi_visual *vis,int cmd,void *args);
+	ggifunc_kgicommand *kgicommand;
 	/* Get current list of active APIs */
-	int (*getapi)(ggi_visual *vis,int num, char *apiname, char *arguments);
+	ggifunc_getapi *getapi;
 	/* Set various flags for visual, e.g. ASYNC mode */
-	int (*setflags)(ggi_visual *vis,ggi_flags flags);
+	ggifunc_setflags *setflags;
 
 	void	*dummy_miscman[6];	/* Place holder */
 
 /*------- Section: Mode management (3/5 slots) -------------*/
 	/* Get the display mode */
-	int (*getmode)(ggi_visual *vis,ggi_mode *tm);
+	ggifunc_getmode *getmode;
 	/* Check the display mode */
-	int (*checkmode)(ggi_visual *vis,ggi_mode *tm);
+	ggifunc_checkmode *checkmode;
 	/* Set the display mode */
-	int (*setmode)(ggi_visual *vis,ggi_mode *tm);
+	ggifunc_setmode *setmode;
 
 	void	*dummy_mode[2];	/* Place holder */
 
 /*------- Section: Event management (3/5 slots) ------------*/
 	/* Poll for events */
-	ggi_event_mask (*eventpoll)(ggi_visual *vis,
-				    ggi_event_mask mask, 
-				    struct timeval *timeout);
+	ggifunc_eventpoll *eventpoll;
 	/* Read a single event */
-	int (*eventread)(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask);
+	ggifunc_eventread *eventread;
 	/* Set the event mask */
-	int (*seteventmask)(ggi_visual *vis, ggi_event_mask mask);
+	ggifunc_seteventmask *seteventmask;
 
 	void	*dummy_event[2];/* Place holder */
 
@@ -247,39 +247,35 @@ struct ggi_visual_opcolor {
 
 /*------- Section: Color (6/10 slots) -------------*/
 	/* Map a color into a ggi_pixel - used for the drawinfo structure */	
-	ggi_pixel (*mapcolor)(ggi_visual *vis,ggi_color *color);
+	ggifunc_mapcolor *mapcolor;
 
 	/* Map a ggi_pixel into a color */	
-	int (*unmappixel)(ggi_visual *vis,ggi_pixel pixel,ggi_color *color);
+	ggifunc_unmappixel *unmappixel;
 
 	/* Pack a len size array of ggi_color into buffer - use getbpp! */
-	int (*packcolors)(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+	ggifunc_packcolors *packcolors;
 
 	/* Unpack an array of pixels into an array of colors */
-	int (*unpackpixels)(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+	ggifunc_unpackpixels *unpackpixels;
 
 	/* Set palette */
-	int (*setpalvec)(ggi_visual *vis,int start,int len,ggi_color *colormap);
+	ggifunc_setpalvec *setpalvec;
 
 	/* Get palette */
-	int (*getpalvec)(ggi_visual *vis,int start,int len,ggi_color *colormap);
+	ggifunc_getpalvec *getpalvec;
 
 	void	*dummy_color[4];	/* Place holder */
 
 /*------- Section: Gamma (4/10 slots) -------------*/
 	/* Get the gamma value */
-	int (*getgamma)(ggi_visual *vis,ggi_float *gamma_red,
-			ggi_float *gamma_green,
-			ggi_float *gamma_blue);
+	ggifunc_getgamma *getgamma;
 	/* Set the gamma value */
-	int (*setgamma)(ggi_visual *vis,ggi_float gamma_red,
-			ggi_float gamma_green,
-			ggi_float gamma_blue);
+	ggifunc_setgamma *setgamma;
 	/* Get the gamma map explicitly */
-	int (*getgammamap)(ggi_visual *vis,int start,int len,ggi_color *map);
+	ggifunc_getgammamap *getgammamap;
 
 	/* Set the gamma map explicitly */
-	int (*setgammamap)(ggi_visual *vis,int start,int len,ggi_color *map);
+	ggifunc_setgammamap *setgammamap;
 
 	void	*dummy_gamma[6];	/* Place holder */
 };
@@ -298,56 +294,55 @@ struct ggi_visual_opdraw {
 	void		*null;	/* Start of functions */
 
 /*------- Section: Framebuffer (4/10 slots) -------------*/
-	int (*setorigin)(ggi_visual *vis,int x,int y);	
+	ggifunc_setorigin *setorigin;
 
-	int (*setdisplayframe)(ggi_visual *vis, int num);
-	int (*setreadframe)(ggi_visual *vis, int num);
-	int (*setwriteframe)(ggi_visual *vis, int num);
+	ggifunc_setdisplayframe *setdisplayframe;
+	ggifunc_setreadframe *setreadframe;
+	ggifunc_setwriteframe *setwriteframe;
 
 	void	*dummy_fb[6];		/* Place holders */
 
 /*------- Section: Misc graphics (4/10 slots) -------------*/
-	int (*fillscreen)(ggi_visual *vis);
+	ggifunc_fillscreen *fillscreen;
 
-	int (*putc)(ggi_visual *vis,int x,int y,char c);
-	int (*puts)(ggi_visual *vis,int x,int y,const char *string);
-	int (*getcharsize)(ggi_visual *vis,int *width,int *height);
+	ggifunc_putc *putc;
+	ggifunc_puts *puts;
+	ggifunc_getcharsize *getcharsize;
 
 	void	*dummy_misc[6];		/* Place holders */
 
 /*------- Section: Pixel graphics (5/10 slots) -------------*/
-	int (*drawpixel)(ggi_visual *vis,int x,int y);
-	int (*putpixel)(ggi_visual *vis,int x,int y,ggi_pixel pixel);
-	int (*getpixel)(ggi_visual *vis,int x,int y,ggi_pixel *pixel);
+	ggifunc_drawpixel *drawpixel;
+	ggifunc_putpixel *putpixel;
+	ggifunc_getpixel *getpixel;
 
-	int (*drawpixel_nc)(ggi_visual *vis,int x,int y);
-	int (*putpixel_nc)(ggi_visual *vis,int x,int y,ggi_pixel pixel);
+	ggifunc_drawpixel_nc *drawpixel_nc;
+	ggifunc_putpixel_nc *putpixel_nc;
 
 	void	*dummy_pixel[5];	/* Place holders */
 
 /*------- Section: Simple Line graphics (9/15 slots) -------------*/
-	int (*drawline)(ggi_visual *vis,int xs,int ys,int xe,int ye);
+	ggifunc_drawline *drawline;
 
-	int (*drawhline)(ggi_visual *vis,int x,int y,int width);
-	int (*puthline)(ggi_visual *vis,int x,int y,int width,void *buffer);
-	int (*gethline)(ggi_visual *vis,int x,int y,int width,void *buffer);
+	ggifunc_drawhline *drawhline;
+	ggifunc_puthline *puthline;
+	ggifunc_gethline *gethline;
 
-	int (*drawvline)(ggi_visual *vis,int x,int y,int width);
-	int (*putvline)(ggi_visual *vis,int x,int y,int width,void *buffer);
-	int (*getvline)(ggi_visual *vis,int x,int y,int width,void *buffer);
+	ggifunc_drawvline *drawvline;
+	ggifunc_putvline *putvline;
+	ggifunc_getvline *getvline;
 
-  	int (*drawhline_nc)(ggi_visual *vis,int x,int y,int width);
-	int (*drawvline_nc)(ggi_visual *vis,int x,int y,int width);
+  	ggifunc_drawhline_nc *drawhline_nc;
+	ggifunc_drawvline_nc *drawvline_nc;
 
 	void	*dummy_line[6];		/* Place holders */
 
 /*------- Section: Box blitting (5/10 slots) -------------*/
-	int (*drawbox)(ggi_visual *vis,int x,int w,int width,int height);
-	int (*putbox)(ggi_visual *vis,int x,int y,int width,int height,void *buffer);
-	int (*getbox)(ggi_visual *vis,int x,int y,int width,int height,void *buffer);
-	int (*copybox)(ggi_visual *vis,int x,int y,int width,int height,int newx,int newy);
-	int (*crossblit)(ggi_visual *src,int sx,int sy,int w,int h,
-			 ggi_visual *dst,int dx,int dy);
+	ggifunc_drawbox *drawbox;
+	ggifunc_putbox *putbox;
+	ggifunc_getbox *getbox;
+	ggifunc_copybox *copybox;
+	ggifunc_crossblit *crossblit;
 
 	void	*dummy_blit[5];		/* Place holders */
 };
@@ -366,7 +361,7 @@ struct ggi_visual_opgc {
 
 /*------- Section: Misc (1/5 slots) -------------*/
 	/* Report gc changes */
-	void (*gcchanged)(ggi_visual *vis,int mask);
+	ggifunc_gcchanged *gcchanged;
 
 	void  *dummy_gc[4];		/* Place holders */
 };
