@@ -63,10 +63,13 @@ int main(void)
 	}
 
 	i = ggTimeBase();
-	if (i < 1) fprintf(stderr, "Bad scheduler HZ retreived (%i)\n", i);
-	if (i > 100) fprintf(stderr, 
-			     "Test may not work well with high (%i) HZ\n",
-			     i);
+	if ((i > 1000000) || (i < 1))
+		fprintf(stderr,
+			"Bad scheduler timebase retreived (%i)\n", i);
+	if (i < 10000)
+		fprintf(stderr, 
+			"Test may not work well with short (%i) timebases\n",
+			i);
 
 	fprintf(stderr, "Should print \"Hello World\" on the next line ");
 	fprintf(stderr, "(be patient afterwards.)\n");
