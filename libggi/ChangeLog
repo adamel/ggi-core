@@ -1,3 +1,8 @@
+1999-06-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/internal/structs.h, display/monotext/monotext.c, display/X/mode.inc, display/xf86dga/visual.c, default/color/color.h:
+	C++ fixes.
+
 1999-06-25 Steve Cheng [steve@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml
