@@ -36,9 +36,6 @@ int GGI_tile_flush_db(ggi_visual *vis)
 	ggi_visual_t currvis;
 
 #if 0
-	if(_ggiTryLock(tilehook->flushlock))
-		return -EAGAIN;
-
 	for(i = 0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
 		width = tilehook->vis_sizes[i].x;
@@ -61,7 +58,6 @@ int GGI_tile_flush_db(ggi_visual *vis)
 	if(tilehook->use_db) {
 		MANSYNC_ignore(vis);
 	}
-	_ggiLock(tilehook->flushlock);
                         
 	rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
 	stride = tilehook->d_frame->buffer.plb.stride;
@@ -84,7 +80,6 @@ int GGI_tile_flush_db(ggi_visual *vis)
 		ggiFlush(currvis);
 	}
 	
-	_ggiUnlock(tilehook->flushlock);
 	if(tilehook->use_db) {
 		MANSYNC_cont(vis);
 	}

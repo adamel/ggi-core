@@ -67,8 +67,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	tilehook->buf=NULL;
 	tilehook->use_db=1;
 
-	_ggiLockInit(tilehook->flushlock);
-	
 	/* parse each visual */
 	for (;;) {
 
@@ -205,8 +203,6 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	for(i = 0; i<tilehook->numvis; i++)
 		ggiClose(tilehook->vislist[i]);
-
-	_ggiLockDestroy(tilehook->flushlock);
 
 	free(tilehook->opmansync);
 	free(tilehook);
