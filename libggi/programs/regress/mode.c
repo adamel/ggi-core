@@ -173,7 +173,7 @@ int main(int argc, char * const argv[])
 	parseopts(argc, argv);
 	printdesc("Regression testsuite mode handling\n\n");
 
-	testcase1("Check that ggiCheckMode() doesn't return ");
+	testcase1("Check that ggiCheckMode() doesn't return GGI_AUTO");
 	testcase2("Check that ggiSetMode() can actually set the mode that has been suggested by ggiCheckMode");
 	testcase3("Check that setting a mode with a given number of frames");
 
