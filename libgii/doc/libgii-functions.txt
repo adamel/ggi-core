@@ -45,16 +45,16 @@ Return value
 
 `giiExit` returns:
 
-    0 
+0
         after successfully cleaning up,
 
-    >0 
+>0
         the number of 'open' `giiInit` calls, if there has been more
 	than one call to `giiInit`.  As `giiInit` and `giiExit` must
 	be used in properly nested pairs, e.g. the first `giiExit`
 	after two `giiInit` will return 1.
 
-    <0
+<0
         error, especially if more `giiExit` calls have been done than
         `giiInit` calls.
 
@@ -537,10 +537,10 @@ Description
 identified by ``(event->any.target == GII_EV_TARGET_QUEUE)``.  There
 are three main uses for this function:
 
-    1. *Simulating* input for independent subprograms.
-    2. Sending events to externally attached programs via specialized
+1. *Simulating* input for independent subprograms.
+2. Sending events to externally attached programs via specialized
        *inputs*, that are actually rather *outputs*.
-    3. Sending command events to inputs, like querying the axis
+3. Sending command events to inputs, like querying the axis
        of a valuator device.
 
 

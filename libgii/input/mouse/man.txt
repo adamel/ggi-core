@@ -24,11 +24,9 @@ Options
 -------
 
 :p:`fd`
-
     Specifies the file descriptor to read from.
 
 :p:`proto`
-
     Specifies the mouse protocol to use.  This argument takes the same
     values as :p:`mousetypes` in `input-linux-mouse`, except
     auto-detection is not supported.

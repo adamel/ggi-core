@@ -24,13 +24,11 @@ Options
 
 
 :p:`host` 
-
     The hostname to connect to. If this is set to ``listen`` the
     sublib will enter listening mode and wait for the corresponding
     sublib to connect.
 
 :p:`port`
-
     Specifies the port to connect to/listen on.
 
 

@@ -24,7 +24,6 @@ Options
 -------
 
 :p:`mousetype`
-
     Indicates what type of mouse is attached.  The following
     types are supported:
 
@@ -71,21 +70,17 @@ Options
     `/etc/vga/libvga.config`.
 
 :p:`file`
-
     The file to read mouse protocol data from; defaults to
     `/dev/mouse`.
 
 :p:`baud`
-
     Baud rate of mouse device.
 
 :p:`rts`
-
     Turns off RTS if set to ``0``; turns RTS on if
     set to a number greater than 0.
 
 :p:`dtr`
-
     Turns off DTR if set to ``0``; turns DTR on if set
     to a number greater than 0.
 

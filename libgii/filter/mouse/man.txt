@@ -25,7 +25,6 @@ Options
 
 
 :p:`file`
-
     The name of the configuration file. If none given, the filter will
     first look for the file `filter/mouse` in the user GGI directory
     (`$HOME/.ggi/` on UNIX), then in the base GGI directory if not

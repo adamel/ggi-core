@@ -47,7 +47,6 @@ Options
 -------
 
 :p:`file`
-
     Specifies the serial port device to use (e.g. `/dev/ttyS1`).  If
     this argument is not specified as part of the input's arguments,
     then the device named in the environment variable
@@ -58,7 +57,6 @@ Environment variables
 ---------------------
 
 `GII_LK201_OPTIONS`
-
     File name of serial port.
 
 

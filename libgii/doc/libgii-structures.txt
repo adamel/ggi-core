@@ -2,10 +2,6 @@ LibGII types and structures
 ============================
 
 
-
-
-
-
 LibGII event structures
 ~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -531,7 +527,6 @@ Structure Members
     The command or request code.
 
 `data`
-
     Provides raw access to the device and/or command specific
     data. The recipient must not store references to the data. If the
     data information is needed afterwards, copy it!
@@ -818,11 +813,10 @@ Structure Members
     what results in the changed resistance.
     
 `SI_add`, `SI_mul`, `SI_div`, `SI_shift`
-
      Using these values, it is possible to give calibration data to
      the application or to compute the actual floating point value (in
      the unit expressed in `phystype`) reported by the valuator with
-     the followinf formula::
+     the following formula::
 
        (float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);
 

@@ -21,13 +21,11 @@ Options
 -------
 
 :p:`host`
-
     The name of the host to connect to. If it is set to
     ``listen``, the filter will instead wait for a
     TCP connection.
 
 :p:`port`
-
     The port number to connect to on the remote host. If the
     filter is waiting for a connection, this is the port number on
     wich it listens.

@@ -25,11 +25,9 @@ Options
 -------
 
 :p:`file`
-
     Name of the destination file; the default is the standard output.
 
 :p:`cmd`
-
     If the specified name starts with a ``|``, the following
     string is executed as a command and the filter output is
     piped into the new process' stdin.

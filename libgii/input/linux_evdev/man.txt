@@ -22,7 +22,6 @@ Options
 
 
 :p:`device`
-
     Specifies the device to use, the default is
     `/dev/input/event0`.
 
