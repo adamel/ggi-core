@@ -28,9 +28,7 @@
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 
-#define __u16	uint16
 #include <linux/input.h>
-#undef __u16
 
 typedef struct {
 	int fd;
