@@ -43,6 +43,8 @@ typedef struct {
 				   the specified function to see if we should
 				   send the expose event or not */
 	void	*exposearg;	/* This is the argument we pass to exposefunc*/
+	void	*gglock;	/* If this is non-null we use it to ggLock()
+				   in the polling function */
 } gii_inputxwin_arg;
 
 /* Send this event to change parameters on the fly */

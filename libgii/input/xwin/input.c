@@ -47,6 +47,7 @@ typedef struct {
 	uint32	 relptr_keymask;
 	gii_inputxwin_exposefunc *exposefunc;
 	void	*exposearg;
+	void	*lock;
 } xwin_priv;
 
 #define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
@@ -130,6 +131,9 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 	int       havecached = 0;
 	
 	GIIDPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", inp);
+
+	if (priv->lock) ggLock(priv->lock);
+	
 	n = XEventsQueued(priv->disp, QueuedAfterReading);
 
 	while (n) {
@@ -314,6 +318,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 		_giiEvQueueAdd(inp, &releasecache);
 		rc |= emKeyRelease;
 	}
+	ggUnlock(priv->lock);
 
 	return rc;
 }
@@ -377,6 +382,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->relptr_keymask = RELPTR_KEYINUSE;
 	priv->exposefunc = xwinarg->exposefunc;
 	priv->exposearg = xwinarg->exposearg;
+	priv->lock = xwinarg->gglock;
 	
 	if (!xwinarg->wait) {
 		update_winparam(priv);
