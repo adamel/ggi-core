@@ -1,4 +1,4 @@
-dnl $Id$
+sdnl $Id$
 dnl Process this file with autoconf to produce a configure script.
 AC_INIT(include/ggi/ggi.h)
 
@@ -139,6 +139,7 @@ AC_PROG_CC
 # AC_PROG_INSTALL
 AC_PROG_LN_S
 
+
 dnl ========================================================================
 dnl Checks for header files.
 
@@ -149,12 +150,28 @@ AC_CHECK_HEADERS(limits.h strings.h unistd.h fcntl.h sys/select.h \
 sys/ioctl.h signal.h sys/time.h sys/shm.h \
 linux/vt.h linux/joystick.h asm/io.h sys/io.h)
 
+
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
+
+AC_C_BIGENDIAN
 AC_C_CONST
 AC_C_INLINE
 AC_TYPE_SIZE_T
 AC_STRUCT_ST_RDEV
+AC_CHECK_SIZEOF(char, 0)
+AC_CHECK_SIZEOF(short, 0)
+AC_CHECK_SIZEOF(int, 0)
+AC_CHECK_SIZEOF(long, 0)
+AC_CHECK_SIZEOF(long long, 0)
+
+if test "x$cross_compiling" = "xyes"; then
+  AC_MSG_WARN([
+You're using a cross-compiler, please set the SIZEOF_* defines in
+include/ggi/config.h properly before compiling LibGGI.
+])
+fi
+
 
 dnl ========================================================================
 dnl Checks for library functions.
