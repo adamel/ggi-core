@@ -1686,7 +1686,7 @@ freebsd*)
   library_names_spec='${libname}${release}.so$versuffix $libname.so$versuffix'
   finish_cmds='PATH="$PATH:/sbin" OBJFORMAT="$objformat" ldconfig -m $libdir'
   shlibpath_var=LD_LIBRARY_PATH
-  need_version=yes
+  need_version=no
   ;;
 
 gnu*)
