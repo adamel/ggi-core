@@ -35,7 +35,7 @@
 
 static gg_option palemu_options[1] =
 {
-	{ "parent", "[C]" }
+	{ "parent", "[]" }
 };
 
 
