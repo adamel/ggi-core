@@ -3,8 +3,9 @@
 
    Graphics library for GGI.  Events for AA target.
 
-   Copyright (C) 1998 Steve Cheng     [steve@ggi-project.org]
-   Copyright (C) 1997 Andreas Beck    [becka@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -39,11 +40,9 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 
 	_giiEventBlank(&ggievent, sizeof(ggi_key_event));
 
-	if(type==evKeyRelease)
-		key &= ~AA_RELEASE;
+	if (type == evKeyRelease) key &= ~AA_RELEASE;
 	
-	switch(key)
-	{
+	switch (key) {
 		case AA_UP: 		key = GIIK_Up;
 		case AA_DOWN:		key = GIIK_Down;
 		case AA_LEFT:		key = GIIK_Left;
@@ -53,127 +52,129 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 		/*default:		key = LATIN_KEY(key);*/
 	}
 
-	ggievent.any.size = sizeof(ggi_key_event);
-	ggievent.any.type = type;
+	ggievent.any.size   = sizeof(ggi_key_event);
+	ggievent.any.type   = type;
+	ggievent.any.origin = inp->origin;
 
 	ggievent.key.sym = ggievent.key.label = ggievent.key.button = key;
 	
 	_giiEvQueueAdd(inp, &ggievent);
 }
 
+static inline ggi_event_mask
+do_mouse(gii_input_t inp, struct AAhooks *priv)
+{
+	ggi_event_mask ret = 0;
+	ggi_event ggievent;
+	int x, y, buttons;
+
+	aa_getmouse(priv->context, &x, &y, &buttons);
+
+	/* Mouse movement is in screen coordinates;
+	   we assume one screen pixel : four image pixels */
+	x *= 2;
+	y *= 2;
+
+	if (x != priv->lx || y != priv->ly) {
+		_giiEventBlank(&ggievent, sizeof(ggi_pmove_event));
+		ggievent.any.size   = sizeof(ggi_pmove_event);
+		ggievent.any.type   = evPtrAbsolute;
+		ggievent.any.origin = inp->origin;
+
+		ggievent.pmove.x = x;
+		ggievent.pmove.y = y;
+		
+		ret |= emPtrAbsolute;
+		_giiEvQueueAdd(inp, &ggievent);
+
+		priv->lx = x;
+		priv->ly = y;
+	}
+
+	/* Now check the buttons */
+	if (buttons != priv->lb) {
+		int change = buttons ^ priv->lb;
+		int i;
+
+		for (i = 0; i < 3; i++) {
+			int diff = change & (1<<i);
+			if (! diff) continue;
+			
+			_giiEventBlank(&ggievent, sizeof(ggi_pbutton_event));
+			ggievent.any.size = sizeof(ggi_pbutton_event);
+			ggievent.any.origin = inp->origin;
+			if ((diff & buttons)) {
+				ggievent.any.type = evPtrButtonPress;
+				ret |= emPtrButtonPress;
+			} else {
+				ggievent.any.type = evPtrButtonRelease;
+				ret |= emPtrButtonRelease;
+			}
+			ggievent.pbutton.button = i+1;
+
+			_giiEvQueueAdd(inp, &ggievent);
+		}
+		priv->lb = buttons;
+	}
+	
+	return ret;
+}	
 
 
-/************************** GGI Functions ***************************/
-/* Event Handling */
 ggi_event_mask GII_aa_poll(gii_input_t inp, void *arg)
 {
 
-	struct AAhooks *aahook=inp->priv;
+	struct AAhooks *priv = inp->priv;
 	ggi_event_mask evmask = 0;
-	int lastkey = 0;
-	int n;
+	int aatype;
 
 	GGIDPRINT_EVENTS("GII_aa_poll\n");
 
-	if(!aahook->context) 
-		return 0;
+	if (!priv->context) return 0;
 
-	do {
-		n = aa_getevent(aahook->context, 0);
+	while ((aatype = aa_getevent(priv->context, 0)) != AA_NONE) {
+		GGIDPRINT_EVENTS("AA: got event %x\n", aatype);
 
-		GGIDPRINT_EVENTS("AA: got event %x\n",n);
-
-
-		if(n==AA_MOUSE)
-		{
-			ggi_event ggievent;
-			int x, y, b;
-
-			aa_getmouse(aahook->context, &x, &y, &b);
-
-			evmask |= emPtrAbsolute;
-
-			_giiEventBlank(&ggievent, sizeof(ggi_pmove_event));
-			ggievent.any.size = sizeof(ggi_pmove_event);
-			ggievent.any.type = evPtrAbsolute;
-
-			/* Mouse movement is in screen coordinates;
-			   we assume one screen pixel : four image pixels */
-			ggievent.pmove.x = x*2;
-			ggievent.pmove.y = y*2;
-
-			_giiEvQueueAdd(inp, &ggievent);
-
-#if 0
-			/* Now check the buttons */
-			if (b!=lb)
-			{
-				_giiEventBlank(&ggievent,
-					       sizeof(ggi_pbutton_event));
-				ggievent.any.size = sizeof(ggi_pbutton_event);
-
-				if ( (b^lb) & b )
-					ggievent.any.type = evPtrButtonPress;
-				else 
-					ggievent.any.type = evPtrButtonRelease;
-
-				ggievent.pbutton.state=b;
-				ggievent.pbutton.button=b^lb;
-
-				aahook->lb = lb = b;
-					
-				_ggiEvQueueAdd(inp, &ggievent);
-			}
-#endif
-		}
-		
-		/* No more events.  If lastkey != 0, we release that key. */
-		else if(n==AA_NONE && lastkey)
-		{
-			evmask |= emKeyRelease;
-			add_key_event(inp, lastkey, evKeyRelease);
-			lastkey = 0;
-		}
-		
-		else if(n==AA_RESIZE || n==AA_UNKNOWN) {
-		}
-
-		else if (n>=1 && n<=AA_RELEASE)
-		{
-			/* First hit */
-			if(lastkey == 0) {
+		if (aatype == AA_MOUSE)	{
+			evmask |= do_mouse(inp, priv);
+		} else if (aatype >= 1 && aatype <= AA_RELEASE) {
+			if (priv->lastkey == 0) {
+				/* First hit */
 				evmask |= emKeyPress;
-				add_key_event(inp, n, evKeyPress);
-			}
-
-			/* Repeated keypress */
-			else if(lastkey == n) {
+				add_key_event(inp, aatype, evKeyPress);
+			} else if (priv->lastkey == aatype) {
+				/* Repeated keypress */
 				evmask |= emKeyRepeat;
-				add_key_event(inp, n, evKeyRepeat);
+				add_key_event(inp, aatype, evKeyRepeat);
+			} else {
+				if (!priv->haverelease) {
+					/* Whoops, different key! We send a
+					   release for the lastkey first. */
+					evmask |= emKeyRelease;
+					add_key_event(inp, priv->lastkey,
+						      evKeyRelease);
+				}
+				evmask |= emKeyPress;
+				add_key_event(inp, aatype, evKeyPress);
 			}
-
-			/* whoops!  different key!  We send a release for
-			   the lastkey first. */
-			else {
-				evmask |= emKeyRelease | emKeyPress;
-				add_key_event(inp, lastkey, evKeyRelease);
-				add_key_event(inp, n, evKeyPress);
-			}
-
-			lastkey = n;
-		} 
-
-		else if (n>AA_RELEASE)
-		{
-			/* Release given key.  It should match lastkey,
-			   but if it doesn't, tough luck, we clear it anyway. */
-
+			priv->lastkey = aatype;
+		} else if (aatype > AA_RELEASE) {
+			/* Release given key.  It should match lastkey, but
+			   if it doesn't, tough luck, we clear it anyway. */
 			evmask |= emKeyRelease;
-			add_key_event(inp, n, evKeyRelease);
-			lastkey = 0;
-		} 
+			add_key_event(inp, aatype, evKeyRelease);
+			priv->lastkey = 0;
+			priv->haverelease = 1;
+		} else if (aatype == AA_RESIZE || aatype == AA_UNKNOWN) {
+		}
 
-	} while (n!=AA_NONE);
+	}
+	if (!priv->haverelease && priv->lastkey) {
+		/* No more events.  If priv->lastkey != 0, we release that key. */
+		evmask |= emKeyRelease;
+		add_key_event(inp, priv->lastkey, evKeyRelease);
+		priv->lastkey = 0;
+	}
 
 	return evmask;
 }

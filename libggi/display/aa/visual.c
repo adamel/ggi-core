@@ -42,42 +42,81 @@ void _GGI_aa_freedbs(ggi_visual *vis) {
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
-	struct AAhooks *aainfo;
+	struct AAhooks *priv;
+	void *lock;
 
-	GGIDPRINT("AA-lib starting.\n");
+	GGIDPRINT_LIBS("display-aa: Starting\n");
 	
-	aainfo = _ggi_malloc(sizeof(struct AAhooks));
-
-	if ((aainfo->aalock = ggLockCreate()) == NULL) {
-		free(aainfo);
+	if ((lock = ggLockCreate()) == NULL) {
 		return GGI_DL_ERROR;
 	}
+
+	priv = _ggi_malloc(sizeof(struct AAhooks));
+	priv->aalock = lock;
+	priv->context = 0;
+	priv->lx = 0;
+	priv->ly = 0;
+	priv->lb = 0;
+	priv->lastkey = 0;
+	priv->lastkeyticks = 0;
+	priv->haverelease = 0;
+	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
+	
+	/* Get options from environment variable AAOPTS */
+	if (!aa_parseoptions(NULL, NULL, NULL, NULL)) {
+		fprintf(stderr,
+			"display-aa: warning: parsing AAOPTS failed\n");
+	}
+
+	if (!_ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0)) {
+		fprintf(stderr, 
+			"display-aa: Cannot load required helper-mansync!\n");
+		free(priv->opmansync);
+		free(priv);
+		ggLockDestroy(lock);
+		return GGI_DL_ERROR;
+	}
+
+	LIBGGI_PRIVATE(vis) = priv;
+
+	MANSYNC_init(vis);
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	aainfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
+	{
+		gii_input *inp;
+		GGIDPRINT_MISC("display-aa: gii starting\n");
 
-	aainfo->context=0;
-	aainfo->lx=0;
-	aainfo->ly=0;
-	aainfo->lb=0;
-	aainfo->lastkey=0;
-	aainfo->lastkeyticks=0;
-	
-	/* Get options from environment variable AAOPTS */
-	if(!aa_parseoptions(NULL, NULL, NULL, NULL))
-		fprintf(stderr, "display-aa: warning: parsing AAOPTS failed\n");
+		/* First allocate a new gii_input descriptor. */
+		inp = _giiInputAlloc();
+		if (inp == NULL) {
+			GGIDPRINT_MISC("display-aa: _giiInputAlloc failed\n");
+			GGIdlcleanup(vis);
+			return GGI_DL_ERROR;
+		}
+		GGIDPRINT_MISC("display-aa: gii inp=%p\n",inp);
 
+		/* Now fill in the blanks. */
+		inp->priv = priv; /* We need that in GII_aa_poll() */
 
-	if(!_ggiAddDL(vis, "helper-mansync", NULL, aainfo->opmansync, 0)) {
-		fprintf(stderr, 
-			"display-aa: Cannot load required helper-mansync!\n");
-		return GGI_DL_ERROR;
+		inp->maxfd = 0;
+		inp->flags = GII_FLAGS_HASPOLLED;
+
+		/* What events _can_  we create at all ?
+		   Save useless polling time. */
+		inp->curreventmask = inp->targetcan = emKey |
+			emPtrButtonPress | emPtrButtonRelease |	emPtrAbsolute ;
+
+		/* We only need the "poll" function. For all others,
+		   defaults are fine. */
+		inp->GIIeventpoll = GII_aa_poll;
+
+		/* Now join the new event source in. */
+		vis->input = giiJoinInputs(vis->input,inp);
+		
+		GGIDPRINT_MISC("display-aa: input joined into %p\n",
+			       vis->input);
 	}
-
-	LIBGGI_PRIVATE(vis) = aainfo;
-
-	MANSYNC_init(vis);
 
 	/* Has mode management */
 	vis->opdisplay->flush=GGI_aa_flush;
@@ -87,70 +126,30 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi =GGI_aa_getapi;
 	vis->opdisplay->setflags=GGI_aa_setflags;
 
-	{
-		gii_input *inp;
-		GGIDPRINT_MISC("gii starting\n");
-
-		/* First allocate a new gii_input descriptor. */
-
-		if (NULL==(inp=_giiInputAlloc()))
-		{
-			GGIDPRINT_MISC("giiInputAlloc failure.\n");
-			return GGI_DL_ERROR;
-		}
-		GGIDPRINT_MISC("gii inp=%p\n",inp);
-
-		/* Now fill in the blanks. */
-
-		inp->priv=aainfo;	/* We need that in GII_aa_poll() */
-
-		/* What events _can_  we create at all ?
-		   Save useless polling time. */
-
-		inp->targetcan= emKeyPress | emKeyRelease | emKeyRepeat |
-				emPtrButtonPress | emPtrButtonRelease |
-				emPtrAbsolute ;
-
-		/* What events _do_ we generate by default ? */
-		inp->GIIseteventmask(inp,inp->targetcan);
-
-		/* We only need the "poll" function. For all others,
-		   defaults are fine. */
-		inp->GIIeventpoll=GII_aa_poll;
-
-		/* Now join the new event source in. */
-		vis->input=giiJoinInputs(vis->input,inp);
-	}
-
 	return GGI_DL_OPDISPLAY;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct AAhooks *aainfo;
+	struct AAhooks *priv;
 
 	MANSYNC_deinit(vis);
 
 	_GGI_aa_freedbs(vis);
 
-	/* FIXME !!! */
-	if ((aainfo=LIBGGI_PRIVATE(vis)) != NULL)
-	{
-		if (aainfo->context)
-		{
-			aa_uninitmouse(aainfo->context);
-			aa_uninitkbd(aainfo->context);
-			aa_close(aainfo->context);
+	/* FIXME !!!
+	   How? //Marcus */
+	if ((priv = LIBGGI_PRIVATE(vis)) != NULL) {
+		if (priv->context) {
+			aa_uninitmouse(priv->context);
+			aa_uninitkbd(priv->context);
+			aa_close(priv->context);
 		}
-		free(aainfo->opmansync);		
-
-		ggLockDestroy(aainfo->aalock);
-
+		free(priv->opmansync);		
+		ggLockDestroy(priv->aalock);
 		free(LIBGGI_PRIVATE(vis));
 	}
-	
-	if(vis->palette)
-		free(vis->palette);
+	if(vis->palette) free(vis->palette);
 	free(LIBGGI_GC(vis));
 
 	return 0;
