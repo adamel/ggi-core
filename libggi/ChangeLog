@@ -1,3 +1,12 @@
+1999-06-06 Steve Cheng [steve@ggi-project.org
+
+	* doc/docbook/libggi-api.sgml
+	Revised parts of documentation which became inconsistent as the LibGGI API changed.
+	Cleaned up the SGML markup.
+
+	* doc/docbook/man/*
+	Manpages update accompanying SGML source revision.
+
 1999-06-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* extensions/misc/ggimisc/Makefile.am, extensions/misc/ggimisc/misc_int.h:
