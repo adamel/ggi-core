@@ -29,6 +29,9 @@
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 
+#include <string.h>
+
+
 /*****************************************************************************
  Functions for working with single resources 
 */
