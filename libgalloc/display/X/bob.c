@@ -312,12 +312,13 @@ int set_bob(ggi_visual_t vis,
 
 	width = handle->props->size.area.x;
 	height = handle->props->size.area.y;
-	depth = (GT_SIZE(handle->props->sub.tank.gt) + 7) / 8;
+	depth = GT_ByPP(handle->props->sub.tank.gt);
 
 	LIB_ASSERT((width * height * depth) > 0);
 
 	printf("%s:%s:%i: width (%i), height (%i), depth (%i, %i)\n",
-		DEBUG_INFO, width, height, (depth * 8) - 7, depth);
+		DEBUG_INFO, width, height,
+		GT_SIZE(handle->props->sub.tank.gt), depth);
 
 	bob = (struct GA_x_bob *)handle->priv;
 	LIB_ASSERT(bob != NULL);
