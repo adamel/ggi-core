@@ -351,7 +351,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->buflist = XListPixmapFormats(disp, &(priv->nbufs));
 	if (priv->buflist == NULL) goto out;
 
+	GGIDPRINT_MISC("X: Sort/complete visual list.\n");
 	_ggi_x_build_vilist(vis);	/* Sorts/completes vilist */
+
 
 	/* Parse physical size options */
 	err = _ggi_parse_physz(options[OPT_PHYSZ].result, 
@@ -380,6 +382,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->use_Xext &= ~flag;			\
 		goto abort_label;				\
 	}
+
+
+	GGIDPRINT_MISC("X: Load X extensions.\n");
 
 	/* Order is important here -- XCloseDisplay has sharp hooks! */
 
