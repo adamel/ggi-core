@@ -24,6 +24,7 @@
 
 #include <unistd.h>
 #include <sys/mman.h>
+#include "kgi/config.h"
 #include <ggi/display/kgi.h>
 
 ggi_accel_t *GGI_kgi_map_accelerator(ggi_visual_t vis, kgi_u_t resource,

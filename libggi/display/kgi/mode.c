@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "kgi/config.h"
 #include <ggi/display/kgi.h>
 
 #include <stdio.h>
