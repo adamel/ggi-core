@@ -16,6 +16,9 @@
 /* Define if ggUSleep is a #define in ggi/system.h */
 #undef GG_USLEEP_DEFINED
 
+/* Define if sys/ioctl.h defines TIOCMSET */
+#undef HAVE_TIOCMSET
+
 /* Undefine to disable run-time debugging */
 #define DEBUG
 

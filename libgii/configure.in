@@ -190,6 +190,15 @@ else
   GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
 fi
 
+AC_MSG_CHECKING([for TIOCMSET in sys/ioctl.h])
+AC_EGREP_CPP(giitiocmset,
+[#include <sys/ioctl.h>
+#ifdef TIOCMSET
+  giitiocmset
+#endif
+], HAVE_TIOCMSET=yes; AC_DEFINE(HAVE_TIOCMSET), HAVE_TIOCMSET=no)
+AC_MSG_RESULT($HAVE_TIOCMSET)
+
 
 dnl ========================================================================
 dnl Checks for library functions.
@@ -414,7 +423,8 @@ fi
 
 AC_MSG_CHECKING(if we should build spaceorb inputlib)
 if test "x$build_spaceorb_input" != "xno" -a \
-	"x$ac_cv_header_unistd_h" = "xyes"; then
+	"x$ac_cv_header_sys_ioctl_h" = "xyes" -a \
+	"x$ac_cv_header_termios_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
   AC_MSG_RESULT(yes)
 else
