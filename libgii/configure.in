@@ -297,24 +297,17 @@ AC_FUNC_VPRINTF
 dnl Must undefine select here :-(
 unset ac_cv_func_select
 
-  AC_MSG_CHECKING([for select in -lwsock32])
-  SAVELIBS="$LIBS"
-  LIBS="$LIBS -lwsock32"
-  AC_TRY_LINK([
-#include <winsock.h>
-],[
-select(1, NULL, NULL, NULL, NULL);
-],
-    SELECTLIBS="$SELECTLIBS -lwsock32"
-    NETLIBS="$NETLIBS -lwsock32"
-    ac_cv_func_select=yes
-    AC_MSG_RESULT(yes),
-    AC_MSG_RESULT(no))
-  LIBS="$SAVELIBS"
-
+AC_CHECK_LIB(wsock32, select,
+		ac_cv_func_select="yes"
+		SELECTLIBS="$SELECTLIBS -lwsock32"
+		NETLIBS="$NETLIBS -lwsock32",
+		ac_cv_func_select="no")
 if test "x$ac_cv_func_select" = "xno"; then
-	AC_CHECK_FUNCS(select)
+	AC_CHECK_LIB(c, select,
+		ac_cv_func_select="yes",
+		ac_cv_func_select="no")
 fi
+
 
 AC_CHECK_FUNCS(pipe fcntl signal sigaction	\
 	readlink sched_yield inet_aton		\
