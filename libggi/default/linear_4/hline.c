@@ -37,8 +37,8 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	
 	CHECKXYW(vis,x,y,w);
 
-	fb = (uint8 *) VIS_FB_LINEAR(vis)+y*((VIS_FB_WIDTH(vis)+x)>>1);
-	fg = (uint8) VIS_GC_FGCOLOR(vis) & 0x0F;
+	fb = (uint8 *) LIBGGI_FB_LINEAR(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
+	fg = (uint8) LIBGGI_GC_FGCOLOR(vis) & 0x0F;
 	
 	/* x is odd.  Read-modify-write left pixel. */
 	if (x & 0x01) {
@@ -61,8 +61,8 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	uint8 *fb;
 	uint8 fg;
 
-	fb = (uint8 *) VIS_FB_LINEAR(vis)+y*((VIS_FB_WIDTH(vis)+x)>>1);
-	fg = (uint8) VIS_GC_FGCOLOR(vis) & 0x0F;
+	fb = (uint8 *) LIBGGI_FB_LINEAR(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
+	fg = (uint8) LIBGGI_GC_FGCOLOR(vis) & 0x0F;
 	
 	/* x is odd.  Read-modify-write left pixel. */
 	if (x & 0x01) {
@@ -88,7 +88,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 	CHECKXYW(vis,x,y,w);
 	
-	fb=(uint8 *)VIS_FB_LINEAR(vis)+y*((VIS_FB_WIDTH(vis)+x)>>1);
+	fb=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
 	
 	/* Might as well take the memcpy speed up (multiple byte copy). */
 	if (!(x & 0x01)) {
@@ -129,7 +129,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 	CHECKXYW(vis,x,y,w);
 	
-	fb=(uint8 *)VIS_FB_LINEAR(vis)+y*((VIS_FB_WIDTH(vis)+x)>>1);
+	fb=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
 	
 	/* If width is odd, the last 4 bits of the buffer's last
 	 * byte will hold an extraneous pixel.  No big deal. */

@@ -34,7 +34,7 @@
 
 int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	DPRINT("display-monotext: SetPalVec(%d,%d)\n", start, len);
 	
@@ -63,7 +63,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	DPRINT("display-monotext: SetPalVec(%d,%d)\n", start, len);
 	
@@ -84,7 +84,7 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	int closest=0;
 	int i;
@@ -125,7 +125,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 
 int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	if ((col == NULL) || (pixel >= 256)) {
 		return -1;

@@ -5,26 +5,26 @@
 #include "internal.h"
 
 #define CHECKXY(vis,xloc,yloc) \
-	{ if ((xloc)< (VIS_GC(vis)->cliptl.x) || \
-	      (yloc)< (VIS_GC(vis)->cliptl.y) || \
-	      (xloc)>=(VIS_GC(vis)->clipbr.x) || \
-	      (yloc)>=(VIS_GC(vis)->clipbr.y)) return -1; }
+	{ if ((xloc)< (LIBGGI_GC(vis)->cliptl.x) || \
+	      (yloc)< (LIBGGI_GC(vis)->cliptl.y) || \
+	      (xloc)>=(LIBGGI_GC(vis)->clipbr.x) || \
+	      (yloc)>=(LIBGGI_GC(vis)->clipbr.y)) return -1; }
 
 #define CHECKXYW(vis,xloc,yloc,w) \
 	{ CHECKXY(vis,xloc,yloc); \
-	  if (((xloc)+(w)) > (VIS_GC(vis)->clipbr.x)) return -1; \
+	  if (((xloc)+(w)) > (LIBGGI_GC(vis)->clipbr.x)) return -1; \
 	  if ((w) <= 0) return -1; }
 
 #define CHECKXYH(vis,xloc,yloc,h) \
 	{ CHECKXY(vis,xloc,yloc); \
-	  if (((yloc)+(h)) > (VIS_GC(vis)->clipbr.y)) return -1; \
+	  if (((yloc)+(h)) > (LIBGGI_GC(vis)->clipbr.y)) return -1; \
 	  if ((h) <= 0) return -1; }
 
 #define CHECKXYWH(vis,xloc,yloc,w,h) \
 	{ CHECKXY(vis,xloc,yloc); \
-	  if (((xloc)+(w)) > (VIS_GC(vis)->clipbr.x)) return -1; \
+	  if (((xloc)+(w)) > (LIBGGI_GC(vis)->clipbr.x)) return -1; \
 	  if ((w) <= 0) return -1; \
-	  if (((yloc)+(h)) > (VIS_GC(vis)->clipbr.y)) return -1; \
+	  if (((yloc)+(h)) > (LIBGGI_GC(vis)->clipbr.y)) return -1; \
 	  if ((h) <= 0) return -1; }
 
 /* Event handling routines */

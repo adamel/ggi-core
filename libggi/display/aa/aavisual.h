@@ -26,12 +26,12 @@
 #include "ggi-dl.h"
 
 #define MANSYNC_CHILD
-#define MANSYNC_ISASYNC (((struct AAhooks *)VIS_PRIVATE(vis))->isasync)
+#define MANSYNC_ISASYNC (((struct AAhooks *)LIBGGI_PRIVATE(vis))->isasync)
 #define MANSYNC_DOFLUSH _GGIdoflush(ahk)
 
 #ifdef MANSYNC_CHILD
-#define MANSYNC_CHILDPID (((struct AAhooks *)VIS_PRIVATE(vis))->syncpid)
-#define MANSYNC_OLDHANDLER (((struct AAhooks *)VIS_PRIVATE(vis))->oldsynchandler)
+#define MANSYNC_CHILDPID (((struct AAhooks *)LIBGGI_PRIVATE(vis))->syncpid)
+#define MANSYNC_OLDHANDLER (((struct AAhooks *)LIBGGI_PRIVATE(vis))->oldsynchandler)
 #endif
 
 
@@ -47,4 +47,4 @@ struct AAhooks {
 	ggi_color *colormap;
 };
 
-#define AA_PRIV(vis) ((struct AAhooks *)VIS_PRIVATE(vis))
+#define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))

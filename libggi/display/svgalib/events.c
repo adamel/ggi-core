@@ -320,7 +320,7 @@ if (t==NULL) {
 	if (evmask!=0)
 		return evmask;
 
-	if (VIS_SELECT_FD(vis) < 0)
+	if (LIBGGI_SELECT_FD(vis) < 0)
 		return 0;
 
 	timeout = &t_zero;

@@ -44,7 +44,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	char sugs[1][80];
 	
-	switch(VIS_MODE(vis)->graphtype)
+	switch(LIBGGI_MODE(vis)->graphtype)
 	{
 	  case GT_8BIT : err=8;break;
 	  default: return -EINVAL;
@@ -84,7 +84,7 @@ static int _GGIdomode(ggi_visual *vis)
 		free(AA_PRIV(vis)->colormap);AA_PRIV(vis)->colormap=NULL;
 	}
 
-	if (VIS_MODE(vis)->graphtype==GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 
 		int x;
 		AA_PRIV(vis)->nocols=256;
@@ -132,21 +132,21 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if(GGIcheckmode(vis, tm))
 		return -1;
 
-	aahook=VIS_PRIVATE(vis);
+	aahook=LIBGGI_PRIVATE(vis);
 
 	if (!(aahook->isasync))
 		_mansync_ignore(vis);
 
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
     	aahook->context=aa_autoinit(&aa_defparams);
 	tm->virt.x=aa_imgwidth (aahook->context);
 	tm->virt.y=aa_imgheight(aahook->context);
-	VIS_FB_LINEAR(vis)=aa_image(aahook->context);
-	VIS_FB_LINEAR_SIZE(vis)=tm->virt.x*tm->virt.y;
+	LIBGGI_FB_LINEAR(vis)=aa_image(aahook->context);
+	LIBGGI_FB_LINEAR_SIZE(vis)=tm->virt.x*tm->virt.y;
 	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
 	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);
 
@@ -155,7 +155,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (!(aahook->isasync))
 		_mansync_cont(vis);
 	
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	return _GGIdomode(vis);
 }
@@ -193,7 +193,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	
 	/* We assume the mode in the visual to be o.k. */
-	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
+	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 
 	return 0;
 }

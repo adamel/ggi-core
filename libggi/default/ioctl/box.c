@@ -68,7 +68,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 
 static int lower_fillscreen(ggi_visual *vis)
 {
-	return GGIdrawbox(vis,0,0,VIS_FB_WIDTH(vis),VIS_FB_HEIGHT(vis));
+	return GGIdrawbox(vis,0,0,LIBGGI_FB_WIDTH(vis),LIBGGI_FB_HEIGHT(vis));
 }
 
 /* Fill the screen.

@@ -38,8 +38,8 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 	struct TIhooks *tiinfo;
 	ggi_mode *mode;
 
-	tiinfo = VIS_PRIVATE(vis);
-	mode = VIS_MODE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
+	mode = LIBGGI_MODE(vis);
 
 	x /= mode->dpp.x; y /= mode->dpp.y; /* terminfo can only set origin
                                                with pixel granularity, so
@@ -64,8 +64,8 @@ int GGIsetsplitline(ggi_visual *vis, int line)
 	struct TIhooks *tiinfo;
 	ggi_mode *mode;
 
-	tiinfo = VIS_PRIVATE(vis);
-	mode = VIS_MODE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
+	mode = LIBGGI_MODE(vis);
 	
 	line /= mode->dpp.y; /* terminfo can only set splitline with pixel
                                 granularity, so internally, terminfo splitline
@@ -86,8 +86,8 @@ int GGIflush(ggi_visual *vis)
 	struct TIhooks *tiinfo;
 	ggi_mode *mode;
 
-	tiinfo = VIS_PRIVATE(vis);
-	mode = VIS_MODE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
+	mode = LIBGGI_MODE(vis);
 
 	lock_ncurses();
 	set_term(tiinfo->scr);
@@ -117,7 +117,7 @@ static int _GGIdomode(ggi_visual *vis)
 	ggi_suggest sug;
 	struct TIhooks *tiinfo;
 
-	tiinfo = VIS_PRIVATE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 	_ggiSetupMode(vis);
@@ -127,7 +127,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_GGIloadstub(vis, &sug);
 
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16: strcpy(sug.name, "generic-text-16"); break;
 		case GT_TEXT32: strcpy(sug.name, "generic-text-32"); break;
 		default: return -EINVAL;
@@ -143,7 +143,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	tiinfo->virgin = 0;
 	tiinfo->origin.x = tiinfo->origin.y = 0;
-	tiinfo->splitline = VIS_MODE(vis)->visible.y;
+	tiinfo->splitline = LIBGGI_MODE(vis)->visible.y;
 
 	lock_ncurses();
 	set_term(tiinfo->scr);
@@ -160,7 +160,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 	void *fb;
 	size_t fb_size;
 
-	tiinfo = VIS_PRIVATE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
 
 	DPRINT("display-terminfo: setmode mode %s %dx%d (%dx%d dots, %dx%d font)\n",
 		GRAPHTYPE(tm->graphtype),
@@ -177,18 +177,18 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
 		tm->dpp.x, tm->dpp.y);
 
-	if (VIS_FB_LINEAR(vis) != NULL) {
-		free(VIS_FB_LINEAR(vis));
-		VIS_FB_LINEAR(vis) = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+	if (LIBGGI_FB_LINEAR(vis) != NULL) {
+		free(LIBGGI_FB_LINEAR(vis));
+		LIBGGI_FB_LINEAR(vis) = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
 
 	fb_size = ( ( tm->graphtype == GT_TEXT16 ) ? 2 : 4 ) * tm->virt.x * tm->virt.y;
 	fb = malloc(fb_size);
-	VIS_FB_LINEAR(vis) = fb;
-	VIS_FB_LINEAR_SIZE(vis) = fb_size / ( ( tm->graphtype == GT_TEXT16 ) ? 2 : 4 );
+	LIBGGI_FB_LINEAR(vis) = fb;
+	LIBGGI_FB_LINEAR_SIZE(vis) = fb_size / ( ( tm->graphtype == GT_TEXT16 ) ? 2 : 4 );
 
-	memcpy(VIS_MODE(vis), tm, sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis), tm, sizeof(ggi_mode));
 
 	return _GGIdomode(vis);
 }
@@ -198,7 +198,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 	int status=0;
 	struct TIhooks *tiinfo;
 
-	tiinfo = VIS_PRIVATE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
 
 	lock_ncurses();
 	set_term(tiinfo->scr);
@@ -224,7 +224,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 {
 	if ( vis == NULL ) return -1;
-	memcpy(tm, VIS_MODE(vis), sizeof(ggi_mode));
+	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
 	DPRINT("display-terminfo: getmode mode %s %dx%d (%dx%d dots, %dx%d font)\n",
 		GRAPHTYPE(tm->graphtype),
 		tm->visible.x, tm->visible.y,

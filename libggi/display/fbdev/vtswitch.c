@@ -231,7 +231,7 @@ int vtswitch_open(ggi_visual *vis)
 	}
 
 
-	VIS_SELECT_FD(vis) = vt_fd;
+	LIBGGI_SELECT_FD(vis) = vt_fd;
 
 	DPRINT("display-fbdev: vtswitch_open Success.\n");
 
@@ -262,8 +262,8 @@ int vtswitch_close(ggi_visual *vis)
 	close(vt_fd);
 		
 
-	VIS_SELECT_FD(vis) = -1;
-	VIS_FB_LINEAR(vis) = NULL;
+	LIBGGI_SELECT_FD(vis) = -1;
+	LIBGGI_FB_LINEAR(vis) = NULL;
 
 	DPRINT("display-fbdev: vtswitch_close Success.\n");
 

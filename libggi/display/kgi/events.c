@@ -57,20 +57,20 @@ if (t==NULL) {
 	if (evmask!=0)  
 		return evmask;
 
-	if (VIS_SELECT_FD(vis) < 0) 
+	if (LIBGGI_SELECT_FD(vis) < 0) 
 		return 0;
 
 	timeout = &t_zero;
 	do {
 		FD_ZERO(&fds);
-		FD_SET(VIS_SELECT_FD(vis),&fds);
+		FD_SET(LIBGGI_SELECT_FD(vis),&fds);
 
 		/* !!! FIXME  The following EINTR handling code relies
 		 * on the fact that Linux modifies the timeout to
 		 * indicate the time not slept.
 		 */
 
-		err=select(VIS_SELECT_FD(vis)+1,&fds,NULL,NULL,timeout);
+		err=select(LIBGGI_SELECT_FD(vis)+1,&fds,NULL,NULL,timeout);
 
 		if ((err < 0) && (errno == EINTR)) {
 			continue;
@@ -81,8 +81,8 @@ if (t==NULL) {
 
 		timeout=t;
 
-		if (FD_ISSET(VIS_SELECT_FD(vis),&fds)) {
-			err=read(VIS_SELECT_FD(vis),buff,BUFFER_SIZE);
+		if (FD_ISSET(LIBGGI_SELECT_FD(vis),&fds)) {
+			err=read(LIBGGI_SELECT_FD(vis),buff,BUFFER_SIZE);
 			if (err<=0) 
 				continue;
 

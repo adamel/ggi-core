@@ -42,7 +42,7 @@ struct Xhooks {
 	uint8 relptr_keymask;
 };
 
-#define XLIB_PRIV(vis) ((struct Xhooks *)VIS_PRIVATE(vis))
+#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
 
 #define RELPTR_KEYS { XK_Control_L, XK_Alt_L, 'm' }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
@@ -50,6 +50,6 @@ struct Xhooks {
 
 #define XLIB_DOSYNC(vis) \
 {\
-	if (!(VIS_FLAGS(vis) & GGIFLAG_ASYNC))\
+	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))\
 		GGIflush(vis);\
 }

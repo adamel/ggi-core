@@ -36,7 +36,7 @@
 
 static int _GGIdoflush(ggi_visual *vis)
 {
-	struct TileHooks *tilehook = VIS_PRIVATE(vis);
+	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i, width, height;
 	ggi_visual_t currvis;
 
@@ -73,9 +73,9 @@ static void _doflush_SYNC(int unused)
 
 int GGIflush(ggi_visual *vis)
 {
-	struct TileHooks *tilehook=VIS_PRIVATE(vis);
+	struct TileHooks *tilehook=LIBGGI_PRIVATE(vis);
 
-	if (tilehook->isasync && !(VIS_FLAGS(vis) & GGIFLAG_ASYNC)) {
+	if (tilehook->isasync && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
 	switch (tilehook->syncpid = fork()) {
 	case 0: {
 	    int ppid = getppid();
@@ -92,7 +92,7 @@ int GGIflush(ggi_visual *vis)
 	    tilehook->isasync = 0;
 	    break;
 	}
-	} else if (!tilehook->isasync && (VIS_FLAGS(vis) & GGIFLAG_ASYNC)) {
+	} else if (!tilehook->isasync && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
 		signal(SYNCSIGNAL,tilehook->oldsynchandler);
 	kill(tilehook->syncpid, SIGKILL);
 	waitpid(tilehook->syncpid, NULL, 0);
@@ -108,7 +108,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	char sugs[1][80];
 
-	switch(VIS_MODE(vis)->graphtype)
+	switch(LIBGGI_MODE(vis)->graphtype)
 	{
 	  case GT_1BIT : err=1;break;
 	  case GT_4BIT : err=4;break;
@@ -122,7 +122,7 @@ static int _GGIdomode(ggi_visual *vis)
 	  default: return -EINVAL;
 	}
 
-	if(VIS_MODE(vis)->graphtype==GT_TEXT16 || VIS_MODE(vis)->graphtype==GT_TEXT32)
+	if(LIBGGI_MODE(vis)->graphtype==GT_TEXT16 || LIBGGI_MODE(vis)->graphtype==GT_TEXT32)
 		sprintf(sugs[0],"text_%d",err);
 	else
 		sprintf(sugs[0],"generic-linear-%d",err);
@@ -155,7 +155,7 @@ static int _GGIdomode(ggi_visual *vis)
 	} while (sug.id!=0);
 
 	/* This is just to trigger the initial setup. */
-	if (VIS_MODE(vis)->graphtype==GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 		int x;
 		ggi_color *_GGIcolormap=malloc(256*sizeof(ggi_color));
 		for(x=0;x<256;x++)
@@ -187,7 +187,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if(GGIcheckmode(vis, tm))
 		return -1;
 		
-	tilehook=VIS_PRIVATE(vis);
+	tilehook=LIBGGI_PRIVATE(vis);
 
 	if (!(tilehook->isasync))
 		signal(SYNCSIGNAL, SIG_IGN);
@@ -210,14 +210,14 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	  	return GGI_DL_ERROR;
 	}
 
-	if (VIS_FB_LINEAR(vis)) {
-		free(VIS_FB_LINEAR(vis));
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)) {
+		free(LIBGGI_FB_LINEAR(vis));
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
-	VIS_FB_LINEAR_SIZE(vis) = tm->virt.x * tm->virt.y * depth/8;
-	VIS_FB_LINEAR(vis) = malloc(VIS_FB_LINEAR_SIZE(vis));
-	if(!VIS_FB_LINEAR(vis)) {
+	LIBGGI_FB_LINEAR_SIZE(vis) = tm->virt.x * tm->virt.y * depth/8;
+	LIBGGI_FB_LINEAR(vis) = malloc(LIBGGI_FB_LINEAR_SIZE(vis));
+	if(!LIBGGI_FB_LINEAR(vis)) {
 		fprintf(stderr, "display-tile: Out of memory for framebuffer\n");
 		return GGI_DL_ERROR;
 	}
@@ -259,7 +259,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		signal(SYNCSIGNAL,_doflush_SYNC);
 	}
 
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	return _GGIdomode(vis);
 }
@@ -278,7 +278,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	}
 	
-	tilehook=VIS_PRIVATE(vis);
+	tilehook=LIBGGI_PRIVATE(vis);
 							
 	/* Find out the "bounding rectangle" for GGI_AUTO values */
 	if(tm->virt.x==GGI_AUTO) {
@@ -342,14 +342,14 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 
-	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
+	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 	return 0;
 }
 
 int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
-	struct TileHooks *tilehook=VIS_PRIVATE(vis);
-	ggi_mode *mode=VIS_MODE(vis);
+	struct TileHooks *tilehook=LIBGGI_PRIVATE(vis);
+	ggi_mode *mode=LIBGGI_MODE(vis);
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x ||
 	     y<0 || y> mode->virt.y-mode->visible.y )

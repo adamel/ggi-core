@@ -42,7 +42,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 	{
 		int delta;
 
-		delta = VIS_GC(vis)->cliptl.x - x;
+		delta = LIBGGI_GC(vis)->cliptl.x - x;
 		if ( delta > 0 ) {
 			if ( delta >= x_run ) {
 				return 0;
@@ -52,7 +52,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 				x += delta;
 			}
 		}
-		delta = ( x + x_run ) - VIS_GC(vis)->clipbr.x;
+		delta = ( x + x_run ) - LIBGGI_GC(vis)->clipbr.x;
 		if ( delta > 0 ) {
 			if ( delta >= x_run ) {
 				return 0;
@@ -60,7 +60,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 				x_run -= delta;
 			}
 		}
-		delta = VIS_GC(vis)->cliptl.y - y;
+		delta = LIBGGI_GC(vis)->cliptl.y - y;
 		if ( delta > 0 ) {
 			if ( delta >= y_run ) {
 				return 0;
@@ -70,7 +70,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 				y += delta;
 			}
 		}
-		delta = ( y + y_run ) - VIS_GC(vis)->clipbr.y;
+		delta = ( y + y_run ) - LIBGGI_GC(vis)->clipbr.y;
 		if ( delta > 0 ) {
 			if ( delta >= y_run ) {
 				return 0;
@@ -85,8 +85,8 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 		register uint8 *fb;
 		int add_stride;
 
-		add_stride = VIS_FB_WIDTH(vis);
-		fb = (uint8 *)VIS_FB_LINEAR(vis) + ( y * add_stride ) + x;
+		add_stride = LIBGGI_FB_WIDTH(vis);
+		fb = (uint8 *)LIBGGI_FB_LINEAR(vis) + ( y * add_stride ) + x;
 		add_stride -= x_run;
 		y_run += y; x_run += x;
 
@@ -102,8 +102,8 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 			      row <<= 1, fb++ )
 			{
 				*fb = ( row & 128 )
-				      ? (uint8)VIS_GC_FGCOLOR(vis)
-				      : (uint8)VIS_GC_BGCOLOR(vis);
+				      ? (uint8)LIBGGI_GC_FGCOLOR(vis)
+				      : (uint8)LIBGGI_GC_BGCOLOR(vis);
 			}
 		}
 	}

@@ -40,8 +40,8 @@ static int GGIblit2c(ggi_visual *vis,int x,int y,
 	/* Clipping is done via the PutPixel call ... we should pre-clip */
 	for(;ywidth--;y++) {
 		for(xp=0,bp=0x80;xp<xwidth;xp++) {
-			color=(*(char *)field & bp) ? VIS_GC_FGCOLOR(vis) 
-						    : VIS_GC_BGCOLOR(vis);
+			color=(*(char *)field & bp) ? LIBGGI_GC_FGCOLOR(vis) 
+						    : LIBGGI_GC_BGCOLOR(vis);
 			ggiPutPixel(vis,x+xp,y,color);
       			if (!(bp>>=1)) {
 				bp=0x80;
@@ -74,9 +74,9 @@ int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 	{
 		int i;
 		i = x + char_width - 1;
-		if ( i < (VIS_GC(vis)->cliptl.x) ) {
+		if ( i < (LIBGGI_GC(vis)->cliptl.x) ) {
 			int diff;
-			diff = ( (VIS_GC(vis)->cliptl.x) - i ) / char_width;
+			diff = ( (LIBGGI_GC(vis)->cliptl.x) - i ) / char_width;
 			for ( i = 0 ; *str && ( i < diff )
 			      ; i++, x += char_width )
 			{
@@ -88,7 +88,7 @@ int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 	{
 		int count=0;
 		if ( *str ) {
-			for ( ; *str && ( x < (VIS_GC(vis)->clipbr.x) )
+			for ( ; *str && ( x < (LIBGGI_GC(vis)->clipbr.x) )
 			      ; str++, x += char_width )
 			{
 				int status;

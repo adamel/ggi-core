@@ -49,28 +49,28 @@ void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 ggi_visual *_ggiNewVisual(void);
 void _ggiDestroyVisual(ggi_visual *vis);
 
-#define VIS_EXT(vis,extid)	(vis->extlist[extid].private)
+#define LIBGGI_EXT(vis,extid)	(vis->extlist[extid].private)
 
-#define VIS_FD(vis)   (vis->fd)
-#define VIS_GC(vis)   (vis->gc)
-#define VIS_GC_FGCOLOR(vis) (vis->gc->fg_color)
-#define VIS_GC_BGCOLOR(vis) (vis->gc->bg_color)
-#define VIS_EVQUEUE(vis) (vis->evqueue)
-#define VIS_EVMASK(vis) (vis->evmask)
-#define VIS_PRIVATE(vis) (vis->priv)
-#define VIS_DLHANDLE(vis) (vis->dlhandle)
-#define VIS_MODE(vis) (vis->info.mode)
-#define VIS_FLAGS(vis) (vis->info.flags)
-#define VIS_SELECT_FD(vis) (vis->info.select_fd)
-#define VIS_DB(vis)   (vis->info.db)
+#define LIBGGI_FD(vis)   (vis->fd)
+#define LIBGGI_GC(vis)   (vis->gc)
+#define LIBGGI_GC_FGCOLOR(vis) (vis->gc->fg_color)
+#define LIBGGI_GC_BGCOLOR(vis) (vis->gc->bg_color)
+#define LIBGGI_EVQUEUE(vis) (vis->evqueue)
+#define LIBGGI_EVMASK(vis) (vis->evmask)
+#define LIBGGI_PRIVATE(vis) (vis->priv)
+#define LIBGGI_DLHANDLE(vis) (vis->dlhandle)
+#define LIBGGI_MODE(vis) (vis->info.mode)
+#define LIBGGI_FLAGS(vis) (vis->info.flags)
+#define LIBGGI_SELECT_FD(vis) (vis->info.select_fd)
+#define LIBGGI_DB(vis)   (vis->info.db)
 
-#define VIS_FB_BPP(vis) (vis->info.fb.bpp)
-#define VIS_FB_BPC(vis) (vis->info.fb.bpc)
-#define VIS_FB_BPA(vis) (vis->info.fb.bpa)
-#define VIS_FB_LINEAR(vis) (vis->info.fb.linear)
-#define VIS_FB_LINEAR_SIZE(vis) (vis->info.fb.linear_size)
-#define VIS_FB_WIDTH(vis) (vis->info.fb.width)
-#define VIS_FB_HEIGHT(vis) (vis->info.fb.height)
+#define LIBGGI_FB_BPP(vis) (vis->info.fb.bpp)
+#define LIBGGI_FB_BPC(vis) (vis->info.fb.bpc)
+#define LIBGGI_FB_BPA(vis) (vis->info.fb.bpa)
+#define LIBGGI_FB_LINEAR(vis) (vis->info.fb.linear)
+#define LIBGGI_FB_LINEAR_SIZE(vis) (vis->info.fb.linear_size)
+#define LIBGGI_FB_WIDTH(vis) (vis->info.fb.width)
+#define LIBGGI_FB_HEIGHT(vis) (vis->info.fb.height)
 
 #endif /* _ggi_internal_h_ */
 

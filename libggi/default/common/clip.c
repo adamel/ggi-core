@@ -54,13 +54,13 @@ y ---------------------
 #define outcode(code, xx, yy) \
 {\
   code = 0;\
-  if ((xx)<(VIS_GC(vis)->cliptl.x))\
+  if ((xx)<(LIBGGI_GC(vis)->cliptl.x))\
     code |= OC_LEFT;\
-  else if ((xx)>=(VIS_GC(vis)->clipbr.x))\
+  else if ((xx)>=(LIBGGI_GC(vis)->clipbr.x))\
     code |= OC_RIGHT;\
-  if ((yy)<(VIS_GC(vis)->cliptl.y))\
+  if ((yy)<(LIBGGI_GC(vis)->cliptl.y))\
     code |= OC_TOP;\
-  else if ((yy)>=(VIS_GC(vis)->clipbr.y))\
+  else if ((yy)>=(LIBGGI_GC(vis)->clipbr.y))\
     code |= OC_BOTTOM;\
 }
 
@@ -137,7 +137,7 @@ int clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1, int *clip_fir
       code = last;
 
     if (code&OC_LEFT) {
-      x = VIS_GC(vis)->cliptl.x;
+      x = LIBGGI_GC(vis)->cliptl.x;
       if (xmajor) {
 	y = *_y0 +  FloorDiv( dy*(x - *_x0)*2 + dx, 2*dx);
       } else {
@@ -148,7 +148,7 @@ int clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1, int *clip_fir
 	}
       }
     } else if (code&OC_RIGHT) {
-      x = VIS_GC(vis)->clipbr.x - 1;
+      x = LIBGGI_GC(vis)->clipbr.x - 1;
       if (xmajor) {
 	y = *_y0 +  FloorDiv( dy*(x - *_x0)*2 + dx, 2*dx);
       } else {
@@ -159,7 +159,7 @@ int clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1, int *clip_fir
 	}
       }
     } else if (code&OC_TOP) {
-      y = VIS_GC(vis)->cliptl.y;
+      y = LIBGGI_GC(vis)->cliptl.y;
       if (xmajor) {
 	if (slope) {
 	  x = *_x0 + CeilDiv(dx*((y - *_y0)*2 - 1), 2*dy);
@@ -170,7 +170,7 @@ int clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1, int *clip_fir
 	x = *_x0 +  FloorDiv( dx*(y - *_y0)*2 + dy, 2*dy);
       }
     } else { /* OC_BOTTOM */
-      y = VIS_GC(vis)->clipbr.y - 1;
+      y = LIBGGI_GC(vis)->clipbr.y - 1;
       if (xmajor) {
 	if (slope) {
 	  x = *_x0 + CeilDiv(dx*((y - *_y0)*2 + 1), 2*dy)-1;

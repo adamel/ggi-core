@@ -33,7 +33,7 @@ ggi_uint GGImapcolor(ggi_visual *vis,ggi_color *col)
 	int i;
 	unsigned short closedist=0xffff,dist,d;
 /* Don't use XAllocColor for this. */
-/*	if (VIS_MODE(vis)->graphtype != GT_8BIT) {
+/*	if (LIBGGI_MODE(vis)->graphtype != GT_8BIT) {
 		XColor xcol;
 		
 		xcol.red=col->r;
@@ -94,7 +94,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
-	struct Xhooks *xhook=VIS_PRIVATE(vis);
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
                                                                                         	
 	DPRINT("X setpalette.\n");
 	if (colormap==NULL || start+len >XLIB_PRIV(vis)->nocols)

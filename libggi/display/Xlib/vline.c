@@ -43,7 +43,7 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *data)
 	
 	ximg=XCreateImage(XLIB_PRIV(vis)->display, 
 					  DefaultVisual(XLIB_PRIV(vis)->display, 0),
-					  VIS_FB_BPP(vis), ZPixmap, 0,
+					  LIBGGI_FB_BPP(vis), ZPixmap, 0,
 					  data, 1, h, 8, 0);
 	XPutImage(XLIB_PRIV(vis)->display, 
 			  XLIB_PRIV(vis)->window,

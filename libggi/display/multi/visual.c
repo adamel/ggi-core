@@ -38,7 +38,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	ggi_visual_t *vislist;
 	int x,visanz;
 
-	VIS_FD(vis)=-1;
+	LIBGGI_FD(vis)=-1;
 
 	if (! args) {
 	
@@ -52,7 +52,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	for(visanz=1,curr=hlpbuffer;*curr;curr++) 
 		if (*curr==';') { visanz++; *curr='\0'; }
 
-	VIS_PRIVATE(vis)=vislist=malloc((visanz+1)*sizeof(ggi_visual_t));
+	LIBGGI_PRIVATE(vis)=vislist=malloc((visanz+1)*sizeof(ggi_visual_t));
 	if (! vislist) {
 	
 		fprintf(stderr,"display-multi: Out of memory allocating vislist.\n");
@@ -70,8 +70,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			return -1;
 		}
 		/* Make a shared GC for the children ... shudder ... */
-		free(VIS_GC(vislist[x])); /* FIXME - this will be freed multiple times ! */
-		VIS_GC(vislist[x])=VIS_GC(vis);
+		free(LIBGGI_GC(vislist[x])); /* FIXME - this will be freed multiple times ! */
+		LIBGGI_GC(vislist[x])=LIBGGI_GC(vis);
 	}
 	vislist[x]=NULL;	/* Terminate it */
 	
@@ -130,7 +130,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	ggi_visual_t *vislist=VIS_PRIVATE(vis);
+	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
 	while(*vislist) ggiClose(*vislist++);
 
 	return 0;

@@ -40,17 +40,17 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
  	
 	/* Read-modify-write. */
 	
-	fb = (uint8 *)VIS_FB_LINEAR(vis)+y*(VIS_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 	pel = *fb;
 
 	/* This does:
 	 
 	 * if (x & 1)
-	 *    clr = (pel & 0xF0) | (VIS_GC_FGCOLOR(vis) & 0x0f);
-	 * else clr = (pel & 0x0F) | ((VIS_GC_FGCOLOR(vis) & 0x0f) << 4);
+	 *    clr = (pel & 0xF0) | (LIBGGI_GC_FGCOLOR(vis) & 0x0f);
+	 * else clr = (pel & 0x0F) | ((LIBGGI_GC_FGCOLOR(vis) & 0x0f) << 4);
 	 */
 	xs = (x & 1) << 2;
-	*fb = (pel & (0x0F << xs)) | ((VIS_GC_FGCOLOR(vis) & 0x0f) << (xs ^ 4));
+	*fb = (pel & (0x0F << xs)) | ((LIBGGI_GC_FGCOLOR(vis) & 0x0f) << (xs ^ 4));
 
 	return 0;
 }
@@ -64,17 +64,17 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	
 	/* Read-modify-write. */
 	
-	fb = (uint8 *)VIS_FB_LINEAR(vis)+y*(VIS_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 	pel = *fb;
 
 	/* This does:
 	 
 	 * if (x & 1)
-	 *    clr = (pel & 0xF0) | (VIS_GC_FGCOLOR(vis) & 0x0f);
-	 * else clr = (pel & 0x0F) | ((VIS_GC_FGCOLOR(vis) & 0x0f) << 4);
+	 *    clr = (pel & 0xF0) | (LIBGGI_GC_FGCOLOR(vis) & 0x0f);
+	 * else clr = (pel & 0x0F) | ((LIBGGI_GC_FGCOLOR(vis) & 0x0f) << 4);
 	 */
 	xs = (x & 1) << 2;
-	*fb = (pel & (0x0F << xs)) | ((VIS_GC_FGCOLOR(vis) & 0x0f) << (xs ^ 4));
+	*fb = (pel & (0x0F << xs)) | ((LIBGGI_GC_FGCOLOR(vis) & 0x0f) << (xs ^ 4));
 
 	return 0;
 }
@@ -87,7 +87,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	
 	CHECKXY(vis,x,y);
  	
-	fb = (uint8 *)VIS_FB_LINEAR(vis)+y*(VIS_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 	pel = *fb;
 
 	xs = (x & 1) << 2;
@@ -107,7 +107,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 	
 	CHECKXY(vis,x,y);
  	
-	pel = *(uint8 *)VIS_FB_LINEAR(vis)+y*(VIS_FB_WIDTH(vis)>>1)+(x>>1);
+	pel = *(uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 
 	xs = (x & 1) << 2;
 	*pixel = (ggi_pixel)((pel & (0x0f << xs)) >> (xs ^ 4)); 

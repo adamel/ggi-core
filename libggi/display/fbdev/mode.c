@@ -43,14 +43,14 @@
 
 static int do_trymmap(ggi_visual *vis)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	int size;
 
-	if (VIS_FB_LINEAR(vis) != NULL) {
-		munmap(VIS_FB_LINEAR(vis), VIS_FB_LINEAR_SIZE(vis));
-		VIS_FB_LINEAR(vis) = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+	if (LIBGGI_FB_LINEAR(vis) != NULL) {
+		munmap(LIBGGI_FB_LINEAR(vis), LIBGGI_FB_LINEAR_SIZE(vis));
+		LIBGGI_FB_LINEAR(vis) = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
 
         /* setup defaults for FB width, height, bpp etc. */
@@ -61,17 +61,17 @@ static int do_trymmap(ggi_visual *vis)
 
 	if (size > 0) {
 
-		VIS_FB_LINEAR_SIZE(vis) = size;
+		LIBGGI_FB_LINEAR_SIZE(vis) = size;
 	
-		VIS_FB_LINEAR(vis) = ff->fb_ptr = mmap(NULL, 
-			VIS_FB_LINEAR_SIZE(vis), PROT_READ | PROT_WRITE, 
-			MAP_SHARED, VIS_FD(vis), 0);
+		LIBGGI_FB_LINEAR(vis) = ff->fb_ptr = mmap(NULL, 
+			LIBGGI_FB_LINEAR_SIZE(vis), PROT_READ | PROT_WRITE, 
+			MAP_SHARED, LIBGGI_FD(vis), 0);
 
-		DPRINT("display-fbdev: FB=%p\n", VIS_FB_LINEAR(vis));
+		DPRINT("display-fbdev: FB=%p\n", LIBGGI_FB_LINEAR(vis));
 
-		if (VIS_FB_LINEAR(vis) == (void *)(-1)) {
-			VIS_FB_LINEAR(vis) = NULL;
-			VIS_FB_LINEAR_SIZE(vis) = 0;
+		if (LIBGGI_FB_LINEAR(vis) == (void *)(-1)) {
+			LIBGGI_FB_LINEAR(vis) = NULL;
+			LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 
 			return -1;
 		}
@@ -88,7 +88,7 @@ static int do_setmode(ggi_visual *vis)
 	char *libname;
 
 
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_1BIT:  libname = "generic-linear-1";  break;
 		case GT_4BIT:  libname = "generic-linear-4";  break;
 		case GT_8BIT:  libname = "generic-linear-8";  break;
@@ -100,7 +100,7 @@ static int do_setmode(ggi_visual *vis)
 
 		default:
 			fprintf(stderr, "display-fbdev: Unsupported mode "
-				"(0x%02x).\n", VIS_MODE(vis)->graphtype);
+				"(0x%02x).\n", LIBGGI_MODE(vis)->graphtype);
 			return -1;
 	}
 
@@ -138,7 +138,7 @@ static int do_setmode(ggi_visual *vis)
 
 int fbdev_framebuf_open(ggi_visual *vis)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	ff->fb_fd = open(ff->devfilename, O_RDWR);
 
@@ -148,7 +148,7 @@ int fbdev_framebuf_open(ggi_visual *vis)
 		return -1;
 	}
 
-	VIS_FD(vis) = ff->fb_fd;
+	LIBGGI_FD(vis) = ff->fb_fd;
 
 	return 0;
 }
@@ -156,18 +156,18 @@ int fbdev_framebuf_open(ggi_visual *vis)
 
 void fbdev_framebuf_close(ggi_visual *vis)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	close(ff->fb_fd);
 
 	ff->fb_fd = -1;
-	VIS_FD(vis) = -1;
+	LIBGGI_FD(vis) = -1;
 }
 
 
 int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	int err;
 
@@ -180,10 +180,10 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-	if (VIS_FB_LINEAR(vis) != NULL) {
-		munmap(VIS_FB_LINEAR(vis), VIS_FB_LINEAR_SIZE(vis));
-		VIS_FB_LINEAR(vis) = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+	if (LIBGGI_FB_LINEAR(vis) != NULL) {
+		munmap(LIBGGI_FB_LINEAR(vis), LIBGGI_FB_LINEAR_SIZE(vis));
+		LIBGGI_FB_LINEAR(vis) = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
 
 
@@ -191,7 +191,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		mode->visible.x, mode->visible.y,
 		mode->virt.x, mode->virt.y, mode->graphtype);
 
-	memcpy(VIS_MODE(vis), mode, sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 
@@ -228,7 +228,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	struct fb_fix_screeninfo fb_fix;
 	struct fb_var_screeninfo fb_var;
@@ -372,7 +372,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	if ((vis == NULL) || (mode == NULL)) {
 		DPRINT("display-fbdev: vis/mode == NULL\n");
@@ -381,7 +381,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	
 	DPRINT("display-fbdev: getmode\n");
 	
-	memcpy(mode, VIS_MODE(vis), sizeof(ggi_mode));
+	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 
 	return 0;
 }

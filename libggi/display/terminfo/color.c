@@ -64,7 +64,7 @@ static const ggi_color vga16_palette[16] = {
 
 static inline chtype map_char_to_chtype(ggi_visual *vis, char c) {
 	struct TIhooks *tiinfo;
-	tiinfo = VIS_PRIVATE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
 	switch (c) {
 		case '\000': return ' ';
 		default:     return tiinfo->charmap[(int)c];
@@ -80,7 +80,7 @@ static inline chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
 {
 	int fg, bg;
 	struct TIhooks *tiinfo;
-	tiinfo = VIS_PRIVATE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
 
 	fg = pixel >> 8 & 0x0F;
 	bg = pixel >> 12 & 0x0F;
@@ -124,13 +124,13 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		ggi_mode *mode;
 		int fb_width, fb_height, vis_width, vis_height;
 
-		fb_walk = VIS_FB_LINEAR(vis);
-		fb_width = VIS_FB_WIDTH(vis);
-		fb_height = VIS_FB_HEIGHT(vis);
+		fb_walk = LIBGGI_FB_LINEAR(vis);
+		fb_width = LIBGGI_FB_WIDTH(vis);
+		fb_height = LIBGGI_FB_HEIGHT(vis);
 
-		tiinfo = VIS_PRIVATE(vis);
+		tiinfo = LIBGGI_PRIVATE(vis);
 
-		mode = VIS_MODE(vis);
+		mode = LIBGGI_MODE(vis);
 		vis_width = mode->visible.x;
 		vis_height = mode->visible.y;
 
@@ -149,7 +149,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 
 	for ( y = 0 ; y < y_limit ; y++ ) {
 		if ( y == splitline ) {
-			fb_walk = VIS_FB_LINEAR(vis);
+			fb_walk = LIBGGI_FB_LINEAR(vis);
 		}
 		for ( x = 0 ; x < x_limit ; x++, fb_walk += 2 ) {
 			linebuffer[x] = map_text16_to_ncurses(vis, *((uint16 *)fb_walk));
@@ -182,13 +182,13 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 		ggi_mode *mode;
 		int fb_width, fb_height, vis_width, vis_height;
 
-		fb_walk = VIS_FB_LINEAR(vis);
-		fb_width = VIS_FB_WIDTH(vis);
-		fb_height = VIS_FB_HEIGHT(vis);
+		fb_walk = LIBGGI_FB_LINEAR(vis);
+		fb_width = LIBGGI_FB_WIDTH(vis);
+		fb_height = LIBGGI_FB_HEIGHT(vis);
 
-		tiinfo = VIS_PRIVATE(vis);
+		tiinfo = LIBGGI_PRIVATE(vis);
 
-		mode = VIS_MODE(vis);
+		mode = LIBGGI_MODE(vis);
 		vis_width = mode->visible.x;
 		vis_height = mode->visible.y;
 
@@ -207,7 +207,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 
 	for ( y = 0 ; y < y_limit ; y++ ) {
 		if ( y == splitline ) {
-			fb_walk = VIS_FB_LINEAR(vis);
+			fb_walk = LIBGGI_FB_LINEAR(vis);
 		}
 		for ( x = 0 ; x < x_limit ; x++, fb_walk += 4 ) {
 			linebuffer[x] = map_text32_to_ncurses(vis, *((uint32 *)fb_walk));
@@ -226,7 +226,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 
 int paint_ncurses_window(ggi_visual *vis, WINDOW *win, int width, int height)
 {
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16: return paint_ncurses_window16(vis, win, width, height);
 		case GT_TEXT32: return paint_ncurses_window32(vis, win, width, height);
 		default: return -EINVAL;
@@ -235,7 +235,7 @@ int paint_ncurses_window(ggi_visual *vis, WINDOW *win, int width, int height)
 
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 {
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16: {
 			long distance;
 			int current;
@@ -258,7 +258,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 
 int GGIunmappixel(ggi_visual *vis, ggi_pixel pix, ggi_color *col)
 {
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16: {
 			pix = ( pix >> 8 ) & 0x0F;
 			memcpy(col, &vga16_palette[pix%16], sizeof(ggi_color));

@@ -37,21 +37,21 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	int i,j,mask,color;
 
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w<=0) return 0;
 
-	color=(VIS_GC_FGCOLOR(vis)&1)*0xFF;
+	color=(LIBGGI_GC_FGCOLOR(vis)&1)*0xFF;
 
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
-	adr+=(x+y*VIS_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	/* Draw 'front' pixels */ 
 	j=w;
@@ -81,10 +81,10 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	unsigned char *adr;
 	int i,j,mask,color;
 
-	color=(VIS_GC_FGCOLOR(vis)&1)*0xFF;
+	color=(LIBGGI_GC_FGCOLOR(vis)&1)*0xFF;
 
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
-	adr+=(x+y*VIS_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	/* Draw 'front' pixels */ 
 	j=w;
@@ -116,19 +116,19 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	unsigned char foo,color;
 
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;w-=diff;
 		buff+=(diff>>3);diff&=7;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w<=0) return 0;
 
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
-	adr+=(x+y*VIS_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	color=buff[0];
 	if ((i=x&7)) {
@@ -173,10 +173,10 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	int mask,i,j;
 	unsigned char color;
 
-	if (x<0||y<0||x+w>VIS_FB_WIDTH(vis)||y>=VIS_FB_HEIGHT(vis)) return -1;
+	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
-	adr+=(x+y*VIS_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	if ((i=x&7)) {
 		if ((j=w+i-8)<0) {

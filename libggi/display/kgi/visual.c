@@ -44,8 +44,8 @@ void _ignore_SIGBUS(int unused)
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
-	VIS_FD(vis)=VIS_SELECT_FD(vis)=open(args,O_RDWR);
-	if (VIS_FD(vis)<0)
+	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=open(args,O_RDWR);
+	if (LIBGGI_FD(vis)<0)
 		return GGI_DL_ERROR;
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
@@ -73,8 +73,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	if (VIS_FD(vis) > -1)
-		close(VIS_FD(vis));
+	if (LIBGGI_FD(vis) > -1)
+		close(LIBGGI_FD(vis));
 
 	return 0;
 }

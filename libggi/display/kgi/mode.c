@@ -39,7 +39,7 @@
 
 int GGIkgicommand(ggi_visual *vis,int cmd,void *args)
 {
-	return ioctl(VIS_FD(vis),cmd,args);
+	return ioctl(LIBGGI_FD(vis),cmd,args);
 }
 
 
@@ -57,7 +57,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 
 int GGIsetsplitline(ggi_visual *vis,int y)
 {
-	if (y<0 || y>VIS_MODE(vis)->visible.y) return -1;
+	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
 
 	return GGIkgicommand(vis,CHIP_SETSPLITLINE,(void *)y);
 }
@@ -67,12 +67,12 @@ int GGIsetsplitline(ggi_visual *vis,int y)
  */
 static void _GGIgetmmio(ggi_visual *vis)
 {
-	int size=VIS_MODE(vis)->virt.x*VIS_MODE(vis)->virt.y;
+	int size=LIBGGI_MODE(vis)->virt.x*LIBGGI_MODE(vis)->virt.y;
 
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		munmap(VIS_FB_LINEAR(vis),VIS_FB_LINEAR_SIZE(vis));
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		munmap(LIBGGI_FB_LINEAR(vis),LIBGGI_FB_LINEAR_SIZE(vis));
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
 	size=_ggiSetupMode(vis);
@@ -81,18 +81,18 @@ static void _GGIgetmmio(ggi_visual *vis)
 	if (size <= 0) 
 		return;
 
-	VIS_FB_LINEAR_SIZE(vis)=size;	
-	VIS_FB_LINEAR(vis)=mmap(NULL,
+	LIBGGI_FB_LINEAR_SIZE(vis)=size;	
+	LIBGGI_FB_LINEAR(vis)=mmap(NULL,
                      size,
                      PROT_READ|PROT_WRITE,
                      MAP_SHARED,
-                     VIS_FD(vis),
+                     LIBGGI_FD(vis),
 	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
-	DPRINT("Linear FB=%p\n",VIS_FB_LINEAR(vis));
-	if (VIS_FB_LINEAR(vis) == (void *)(-1)) {
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	DPRINT("Linear FB=%p\n",LIBGGI_FB_LINEAR(vis));
+	if (LIBGGI_FB_LINEAR(vis) == (void *)(-1)) {
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 }
 
@@ -147,19 +147,19 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 	
 	/* Temporary */
-	if (VIS_FB_LINEAR(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
-		munmap(VIS_FB_LINEAR(vis),VIS_FB_LINEAR_SIZE(vis));
-		VIS_FB_LINEAR(vis)=NULL;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
+		munmap(LIBGGI_FB_LINEAR(vis),LIBGGI_FB_LINEAR_SIZE(vis));
+		LIBGGI_FB_LINEAR(vis)=NULL;
 	}
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	GGIkgicommand(vis,DRIVER_RELEASEMODE,NULL);
 	err=GGIkgicommand(vis,DRIVER_SETMODE,tm);
 	if (err) {
-		DPRINT("%d=GGIkgicommand(%d,DRIVER_SETMODE,%p)\n",err,VIS_FD(vis),tm);
+		DPRINT("%d=GGIkgicommand(%d,DRIVER_SETMODE,%p)\n",err,LIBGGI_FD(vis),tm);
 		return err;
 	}
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	return _GGIdomode(vis);
 }

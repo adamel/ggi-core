@@ -31,7 +31,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int err=0;
 
-	ggi_visual_t *vislist=VIS_PRIVATE(vis);
+	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
 	while(*vislist) err=ggiSetMode(*vislist++,tm);
 
 	return err;
@@ -43,7 +43,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 {
 	int err;
-	ggi_visual_t *vislist=VIS_PRIVATE(vis);
+	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
 	err=ggiCheckMode(*vislist,tm);
 
 	return err;
@@ -55,7 +55,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 {
 	int err;
-	ggi_visual_t *vislist=VIS_PRIVATE(vis);
+	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
 	err=ggiCheckMode(*vislist,tm);
 
 	return err;
@@ -65,7 +65,7 @@ int GGIflush(ggi_visual *vis)
 {
 	int err=0;
 
-	ggi_visual_t *vislist=VIS_PRIVATE(vis);
+	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
 	while(*vislist) err=ggiFlush(*vislist++);
 
 	return err;

@@ -43,13 +43,13 @@ static int do_getmmap(ggi_visual *vis)
 {
 	int size;
 
-	if (VIS_FB_LINEAR(vis) != NULL) {
+	if (LIBGGI_FB_LINEAR(vis) != NULL) {
 	
 		monotextClose(vis);
 		
-		free(VIS_FB_LINEAR(vis));
-		VIS_FB_LINEAR(vis) = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+		free(LIBGGI_FB_LINEAR(vis));
+		LIBGGI_FB_LINEAR(vis) = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
 
 
@@ -58,18 +58,18 @@ static int do_getmmap(ggi_visual *vis)
 	size = _ggiSetupMode(vis);
 
 	if (size > 0) {
-		VIS_FB_LINEAR(vis) = malloc(size);
+		LIBGGI_FB_LINEAR(vis) = malloc(size);
 
-		if (VIS_FB_LINEAR(vis) == NULL) {
+		if (LIBGGI_FB_LINEAR(vis) == NULL) {
 			DPRINT("display-monotext: Failed to mmap a "
 				"%dK area.\n", size/1024);
 			return -1;
 		}
 		
-		VIS_FB_LINEAR_SIZE(vis) = size;	
+		LIBGGI_FB_LINEAR_SIZE(vis) = size;	
 
 		DPRINT("display-monotext: FB=%p (%d bytes)\n", 
-			VIS_FB_LINEAR(vis), VIS_FB_LINEAR_SIZE(vis));
+			LIBGGI_FB_LINEAR(vis), LIBGGI_FB_LINEAR_SIZE(vis));
 	}
 
 	return 0;
@@ -91,11 +91,11 @@ static int do_loadstub(ggi_visual *vis, ggi_suggest *sug)
 
 static void nuke_directbuffers(ggi_visual *vis)
 {
-	while (VIS_DB(vis)) {
+	while (LIBGGI_DB(vis)) {
 
-		ggi_directbuffer *db = VIS_DB(vis);
+		ggi_directbuffer *db = LIBGGI_DB(vis);
 
-		VIS_DB(vis) = db->next;
+		LIBGGI_DB(vis) = db->next;
 
 		free(db);
 	}
@@ -103,7 +103,7 @@ static void nuke_directbuffers(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	ggi_suggest sug;
 	int err;
@@ -184,7 +184,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	int err;
 
-	if ((vis == NULL) || (mode == NULL) || (VIS_MODE(vis) == NULL)) {
+	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
 		DPRINT("display-monotext: vis/mode == NULL\n");
 		return -1;
 	}
@@ -196,7 +196,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-	memcpy(VIS_MODE(vis), mode, sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 	
 	if ((err = do_setmode(vis)) != 0) {
 		DPRINT("display-monotext: setmode failed (%d).\n", err);
@@ -242,7 +242,7 @@ static int calc_squish(MonotextHook *mt, ggi_mode *mode,
 
 int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	int target_width  = 80;  /* query target ??? */
 	int target_height = 25;
@@ -342,14 +342,14 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 {
-	if ((vis == NULL) || (mode == NULL) || (VIS_MODE(vis) == NULL)) {
+	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
 		DPRINT("display-monotext: vis/mode == NULL\n");
 		return -1;
 	}
 	
 	DPRINT("display-monotext: getmode.\n");
 
-	memcpy(mode, VIS_MODE(vis), sizeof(ggi_mode));
+	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 
 	return 0;
 }

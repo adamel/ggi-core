@@ -40,10 +40,10 @@
 
 int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	int max_x = VIS_MODE(vis)->virt.x - VIS_MODE(vis)->visible.x;
-	int max_y = VIS_MODE(vis)->virt.y - VIS_MODE(vis)->visible.y;
+	int max_x = LIBGGI_MODE(vis)->virt.x - LIBGGI_MODE(vis)->visible.x;
+	int max_y = LIBGGI_MODE(vis)->virt.y - LIBGGI_MODE(vis)->visible.y;
 
 	struct fb_var_screeninfo var;
 

@@ -33,19 +33,19 @@
 
 int GGIfillscreen(ggi_visual *vis)
 {
-	if (VIS_GC(vis)->cliptl.x==0 &&
-	    VIS_GC(vis)->cliptl.y==0 &&
-	    VIS_GC(vis)->clipbr.x==VIS_FB_WIDTH(vis) &&
-	    VIS_GC(vis)->clipbr.y==VIS_FB_HEIGHT(vis))
+	if (LIBGGI_GC(vis)->cliptl.x==0 &&
+	    LIBGGI_GC(vis)->cliptl.y==0 &&
+	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_FB_WIDTH(vis) &&
+	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_FB_HEIGHT(vis))
 	{
-		ggi_uint *fb=(ggi_uint *)VIS_FB_LINEAR(vis);
-		int i,len=VIS_FB_WIDTH(vis)*VIS_FB_HEIGHT(vis);
+		ggi_uint *fb=(ggi_uint *)LIBGGI_FB_LINEAR(vis);
+		int i,len=LIBGGI_FB_WIDTH(vis)*LIBGGI_FB_HEIGHT(vis);
 		
 		for (i=0;i<len;i++)
-			*(fb++)=VIS_GC_FGCOLOR(vis);
+			*(fb++)=LIBGGI_GC_FGCOLOR(vis);
 	} else
-		ggiDrawBox(vis, VIS_GC(vis)->cliptl.x,VIS_GC(vis)->cliptl.y,
-			        VIS_GC(vis)->clipbr.x,VIS_GC(vis)->clipbr.y);
+		ggiDrawBox(vis, LIBGGI_GC(vis)->cliptl.x,LIBGGI_GC(vis)->cliptl.y,
+			        LIBGGI_GC(vis)->clipbr.x,LIBGGI_GC(vis)->clipbr.y);
 	return 0;
 }
 

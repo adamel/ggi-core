@@ -34,9 +34,9 @@
 int GGIfillscreen(ggi_visual *vis)
 {
 	DPRINT("fillscreen: fb=%p, fg=0x%.2x, width=%d, height=%d\n",
-		VIS_FB_LINEAR(vis),VIS_GC_FGCOLOR(vis),VIS_FB_WIDTH(vis),VIS_FB_HEIGHT(vis));
-	memset(VIS_FB_LINEAR(vis),VIS_GC_FGCOLOR(vis),
-				 (VIS_FB_WIDTH(vis)>>1)*VIS_FB_HEIGHT(vis)); 
+		LIBGGI_FB_LINEAR(vis),LIBGGI_GC_FGCOLOR(vis),LIBGGI_FB_WIDTH(vis),LIBGGI_FB_HEIGHT(vis));
+	memset(LIBGGI_FB_LINEAR(vis),LIBGGI_GC_FGCOLOR(vis),
+				 (LIBGGI_FB_WIDTH(vis)>>1)*LIBGGI_FB_HEIGHT(vis)); 
 	return 0;
 }
 

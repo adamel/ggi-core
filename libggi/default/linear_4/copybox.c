@@ -33,7 +33,7 @@
 int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
 	uint8 *obox,*nbox;
-	int linew=VIS_FB_WIDTH(vis) >> 1; /* in bytes, I assume */
+	int linew=LIBGGI_FB_WIDTH(vis) >> 1; /* in bytes, I assume */
 	int line;
 	int left, right;
 	
@@ -50,8 +50,8 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	
 	if (ny < y) {
 
-		obox=(uint8 *)(VIS_FB_LINEAR(vis))+y*linew+(x>>1);
-		nbox=(uint8 *)(VIS_FB_LINEAR(vis))+ny*linew+(nx>>1);
+		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+y*linew+(x>>1);
+		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+ny*linew+(nx>>1);
 		if (left) {
 			nbox++; obox++;
 		}
@@ -67,8 +67,8 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 		}
 		
 	} else {
-		obox=(uint8 *)(VIS_FB_LINEAR(vis))+(y+h-1)*linew+(x>>1);
-		nbox=(uint8 *)(VIS_FB_LINEAR(vis))+(ny+h-1)*linew+(nx>>1);
+		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(y+h-1)*linew+(x>>1);
+		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(ny+h-1)*linew+(nx>>1);
 		if (left) {
 			nbox++; obox++;
 		}

@@ -62,13 +62,13 @@ static ev_queue *_ggiEvQueueSetup(ggi_visual *vis)
 {
 	ev_queue *evq;
 
-	if (VIS_EVQUEUE(vis)==NULL) {
+	if (LIBGGI_EVQUEUE(vis)==NULL) {
 		evq = (ev_queue *)malloc(sizeof(ev_queue));
 		memset(evq,0,sizeof(ev_queue));
 
-		VIS_EVQUEUE(vis) = evq;
+		LIBGGI_EVQUEUE(vis) = evq;
 	} else {
-		evq=(ev_queue *)(VIS_EVQUEUE(vis));
+		evq=(ev_queue *)(LIBGGI_EVQUEUE(vis));
 	}
 
 	return evq;
@@ -97,7 +97,7 @@ static int _ggiEvQueueAdd(ggi_visual *vis,ggi_event *ev)
 	DPRINT("Add called.\n");
 
 	/* Prevent the queueing of globally-masked-out events. */
-	if (!(evm & VIS_EVMASK(vis))) return 0;
+	if (!(evm & LIBGGI_EVMASK(vis))) return 0;
 
 	DPRINT("Passed mask test.\n");
 

@@ -36,7 +36,7 @@
    display-tile for examples.
 
    Various other macros such as MANSYNC_ISASYNC should be set to e.g. 
-       (((Struct Xhooks *)VIS_PRIVATE(vis))->isasync)
+       (((Struct Xhooks *)LIBGGI_PRIVATE(vis))->isasync)
    where vis is supplied by the various _mansync* functions.
 
    Also, be sure to set vis->opdisplay->flush to GGIflush.
@@ -142,7 +142,7 @@ void _mansync_cont(ggi_visual *vis)
 
 void _mansync_thread(ggi_visual *vis)
 {
-	while(!(VIS_FLAGS(vis) & GGIFLAG_ASYNC)) {
+	while(!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
 		usleep(1000000/MANSYNC_FPS);
 		MANSYNC_DOFLUSH;
 	}
@@ -217,10 +217,10 @@ void _mansync_cont(ggi_visual *vis)
 
 int GGIflush(ggi_visual *vis)
 {
-	if (MANSYNC_ISASYNC && !(VIS_FLAGS(vis) & GGIFLAG_ASYNC))
+	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
 		_mansync_start(vis);
 
-	else if (!MANSYNC_ISASYNC && (VIS_FLAGS(vis) & GGIFLAG_ASYNC))
+	else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
 		_mansync_stop(vis);
 
 	return MANSYNC_DOFLUSH;

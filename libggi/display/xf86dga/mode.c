@@ -39,8 +39,8 @@
 
 int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
-	struct Xhooks *xhook=VIS_PRIVATE(vis);
-	ggi_mode *mode=VIS_MODE(vis);
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	ggi_mode *mode=LIBGGI_MODE(vis);
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x)
 		return -EINVAL;
@@ -55,7 +55,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 */
 static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
 {
-	struct Xhooks *xhook=VIS_PRIVATE(vis);
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	int i;
 
 	/* Find a suitable XF86VidMode and return it */
@@ -75,7 +75,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	char sugs[1][80];
 
-	switch(VIS_MODE(vis)->graphtype)
+	switch(LIBGGI_MODE(vis)->graphtype)
 	{
 	  case GT_8BIT : err=8;break;
 	  case GT_15BIT: err=15;break;
@@ -121,7 +121,7 @@ static int _GGIdomode(ggi_visual *vis)
                 free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
         }
 
-        if (VIS_MODE(vis)->graphtype==GT_8BIT) {
+        if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 
                 int x;
                 XLIB_PRIV(vis)->nocols=256;
@@ -155,11 +155,11 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if(GGIcheckmode(vis, tm))
 		return -1;
 
-	xhook=VIS_PRIVATE(vis);
+	xhook=LIBGGI_PRIVATE(vis);
 
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 		XF86DGADirectVideo(xhook->display, xhook->screen, 0);
 	}
 
@@ -183,8 +183,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 	/* FIXME: Stride is ignored. Need DirectBuffer... */
 
-	VIS_FB_LINEAR(vis) = fb;
-	VIS_FB_LINEAR_SIZE(vis) = bank_size;
+	LIBGGI_FB_LINEAR(vis) = fb;
+	LIBGGI_FB_LINEAR_SIZE(vis) = bank_size;
 
 /* 
  * Not needed. We already have the information.
@@ -194,8 +194,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
  */
 #if 0
 	XF86DGAGetViewPortSize(xhook->display, xhook->screen, 
-		(int*) &VIS_MODE(vis)->visible.x, (int*) &VIS_MODE(vis)->visible.y);
-	DPRINT("viewport: %dx%d\n", VIS_MODE(vis)->visible.x, VIS_MODE(vis)->visible.y);
+		(int*) &LIBGGI_MODE(vis)->visible.x, (int*) &LIBGGI_MODE(vis)->visible.y);
+	DPRINT("viewport: %dx%d\n", LIBGGI_MODE(vis)->visible.x, LIBGGI_MODE(vis)->visible.y);
 #endif	
 	
 	/* Get all the events */
@@ -228,7 +228,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	flags = XF86DGADirectGraphics | XF86DGADirectMouse | XF86DGADirectKeyb;
 	XF86DGADirectVideo(xhook->display, xhook->screen, flags);
 
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	return _GGIdomode(vis);
 }
@@ -247,7 +247,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	}
 
-	xhook=VIS_PRIVATE(vis);
+	xhook=LIBGGI_PRIVATE(vis);
 
 	if(tm->visible.x==GGI_AUTO) tm->visible.x = xhook->modes[0]->hdisplay;
 	if(tm->visible.y==GGI_AUTO) tm->visible.y = xhook->modes[0]->vdisplay;
@@ -351,10 +351,10 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 	
-	if (VIS_MODE(vis)==NULL)
+	if (LIBGGI_MODE(vis)==NULL)
 		return -1;
 
-	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
+	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 
 	return 0;
 }

@@ -46,7 +46,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		return -1;
 	}
 
-	VIS_PRIVATE(vis) = tilehook = malloc(sizeof(struct TileHooks));
+	LIBGGI_PRIVATE(vis) = tilehook = malloc(sizeof(struct TileHooks));
 	if (! tilehook) {
 		fprintf(stderr,"display-tile: Out of memory allocating TileHooks.\n");
 		return GGI_DL_ERROR;
@@ -120,7 +120,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	tilehook->numvis=i;
 
-	VIS_SELECT_FD(vis) = VIS_SELECT_FD(tilehook->vislist[0]);
+	LIBGGI_SELECT_FD(vis) = LIBGGI_SELECT_FD(tilehook->vislist[0]);
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
 		/* Has mode management */
@@ -140,20 +140,20 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct TileHooks *tilehook = VIS_PRIVATE(vis);
+	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i;
 
 	ggiFlush(vis);
 
 	/* prevents a soon-to-be unloaded function from being called */
-	if (!(VIS_FLAGS(vis) & GGIFLAG_ASYNC))
+	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
 		signal(SYNCSIGNAL, SIG_IGN);
 
 	if(tilehook->buf)
 		free(tilehook->buf);
-	if(VIS_FB_LINEAR(vis)) {
-		free(VIS_FB_LINEAR(vis));
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if(LIBGGI_FB_LINEAR(vis)) {
+		free(LIBGGI_FB_LINEAR(vis));
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
 	for(i = 0; i<tilehook->numvis; i++)

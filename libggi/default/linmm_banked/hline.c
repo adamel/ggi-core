@@ -39,19 +39,19 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	unsigned char *pixpt;
 
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) 
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) 
 	        return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	CHECKXYW(vis,x,y,w);
 
-	color = VIS_GC_FGCOLOR(vis);
+	color = LIBGGI_GC_FGCOLOR(vis);
 
 	switch(LOGBYTPP) {
 	case 0: 
@@ -65,7 +65,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	/* Bank shadowing or ASM may speed this up --
            cannot memcpy() strips because memcpy() aligns with the 
            write buffer, not the mmap region (ick.) */
-	align = ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
 	pixpt = BANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 
@@ -104,7 +104,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	unsigned int align;
 	unsigned char *pixpt;
 
-	color = VIS_GC_FGCOLOR(vis);
+	color = LIBGGI_GC_FGCOLOR(vis);
 
 	switch(LOGBYTPP) {
 	case 0: 
@@ -118,7 +118,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	/* Bank shadowing or ASM may speed this up --
            cannot memcpy() strips because memcpy() aligns with the 
            write buffer, not the mmap region (ick.) */
-	align = ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
 	pixpt = BANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 
@@ -158,23 +158,23 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 	unsigned int align;
 
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) 
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) 
                 return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 		buffer=((unsigned char *)buffer)+diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	CHECKXYW(vis,x,y,w);
 
 	/* Hitting mapped banks first is silly for hline since banks
            are usually bigger than one line ==> single segv */
 
-	align = ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
 	pixpt = BANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 
@@ -212,7 +212,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buff)
            cannot memcpy() strips because memcpy() aligns with the 
            write buffer, not the mmap region (ick.) */
 
-	align = ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+	align = ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
 	pixpt = RBANKFB + align;
 	if (!(align &= 0x3)) align = 4;
 

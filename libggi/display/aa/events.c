@@ -50,7 +50,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	static unsigned int lastkey=0,lastkeyticks=0;
 	ggi_event_mask evmask;
 	ggi_event ggievent;
-	struct AAhooks *aahook=VIS_PRIVATE(vis);
+	struct AAhooks *aahook=LIBGGI_PRIVATE(vis);
 
 DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
 if (t==NULL) {

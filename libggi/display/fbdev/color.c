@@ -38,7 +38,7 @@
 
 int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	struct fb_cmap cmap;
 
@@ -75,7 +75,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	DPRINT("display-fbdev: GetPalVec(%d,%d)\n", start, len);
 
@@ -99,7 +99,7 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	int closest=0;
 	int i;
@@ -107,35 +107,35 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 	uint32 closedist;
 
 
-	if (VIS_MODE(vis)->graphtype == GT_32BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_32BIT) {  /* !!! */
 	
 		return ((col->r & 0xff00) << 8) |
 		       ((col->g & 0xff00)     ) |
 		       ((col->b & 0xff00) >> 8);
 	}
 
-	if (VIS_MODE(vis)->graphtype == GT_24BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_24BIT) {  /* !!! */
 	
 		return ((col->r & 0xff00) << 8) |
 		       ((col->g & 0xff00)     ) |
 		       ((col->b & 0xff00) >> 8);
 	}
 
-	if (VIS_MODE(vis)->graphtype == GT_16BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_16BIT) {  /* !!! */
 	
 		return ((col->r & 0xf800)      ) |
 		       ((col->g & 0xfc00) >>  5) |
 		       ((col->b & 0xf800) >> 11);
 	}
 
-	if (VIS_MODE(vis)->graphtype == GT_15BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_15BIT) {  /* !!! */
 	
 		return ((col->r & 0xf800) >>  1) |
 		       ((col->g & 0xf800) >>  6) |
 		       ((col->b & 0xf800) >> 11);
 	}
 
-	if (VIS_MODE(vis)->graphtype == GT_TEXT16) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_TEXT16) {  /* !!! */
 	
 		int I = col->r + col->g + col->b;
 
@@ -145,7 +145,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 			((col->b & 0x8000) >> 15);
 	}
 
-	if (VIS_MODE(vis)->graphtype != GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype != GT_8BIT) {
 		DPRINT("display-fbdev: unknown graphtype for mapcolor.\n");
 		/* return pseudo-random pixel -- better than all black! */
 		return col->r + col->g + col->b;
@@ -186,9 +186,9 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 
 int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	if (VIS_MODE(vis)->graphtype == GT_32BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_32BIT) {  /* !!! */
 
 		col->r = (pixel >> 8) & 0xff00;
 		col->g = (pixel     ) & 0xff00;
@@ -197,7 +197,7 @@ int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 		return 0;
 	}
 
-	if (VIS_MODE(vis)->graphtype == GT_24BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_24BIT) {  /* !!! */
 	
 		col->r = (pixel >> 8) & 0xff00;
 		col->g = (pixel     ) & 0xff00;
@@ -206,7 +206,7 @@ int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 		return 0;
 	}
 
-	if (VIS_MODE(vis)->graphtype == GT_16BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_16BIT) {  /* !!! */
 	
 		col->r = (pixel      ) & 0xf800;
 		col->g = (pixel <<  5) & 0xfc00;
@@ -215,7 +215,7 @@ int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 		return 0;
 	}
 
-	if (VIS_MODE(vis)->graphtype == GT_15BIT) {  /* !!! */
+	if (LIBGGI_MODE(vis)->graphtype == GT_15BIT) {  /* !!! */
 	
 		col->r = (pixel <<  1) & 0xf800;
 		col->g = (pixel <<  6) & 0xf800;
@@ -224,7 +224,7 @@ int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 		return 0;
 	}
 
-	if (VIS_MODE(vis)->graphtype != GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype != GT_8BIT) {
 		DPRINT("display-fbdev: unknown graphtype for unmappixel.\n");
 		return -1;
 	}

@@ -73,7 +73,7 @@ int ggiTest2Attach(ggi_visual_t vis)
 
 	if (rc==0) {	/* We are actually creating the primary instance. */
 		ggiTest1Attach(vis);
-		strcpy(VIS_EXT(vis,ggiTest2ID),"Test 2 private Data !");
+		strcpy(LIBGGI_EXT(vis,ggiTest2ID),"Test 2 private Data !");
 	}
 
 	return rc;
@@ -92,11 +92,11 @@ int ggiTest2Detach(ggi_visual_t vis)
 void ggiTest2PrintLocaldata(ggi_visual_t vis)
 {
 	ggiTest1PrintLocaldata(vis);
-	printf("%s\n",(char *)VIS_EXT(vis,ggiTest2ID));
+	printf("%s\n",(char *)LIBGGI_EXT(vis,ggiTest2ID));
 }
 
 void ggiTest2SetLocaldata  (ggi_visual_t vis,char *content)
 {
-	strcpy(VIS_EXT(vis,ggiTest2ID),content);
+	strcpy(LIBGGI_EXT(vis,ggiTest2ID),content);
 }
 

@@ -69,7 +69,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	ggi_mode mode;
 	void *memptr=NULL;
   
-	VIS_FD(vis)=VIS_SELECT_FD(vis)=-1; /* There are no FDs for suidKGI. */
+	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1; /* There are no FDs for suidKGI. */
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
 		/* Has mode management */

@@ -61,7 +61,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 
 int GGIsetsplitline(ggi_visual *vis,int y)
 {
-	if (y<0 || y>VIS_MODE(vis)->visible.y) return -1;
+	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
 
 	DPRINT("GGIsetsplitline:\n");
 	return GGIkgicommand(vis,CHIP_SETSPLITLINE,y);
@@ -75,12 +75,12 @@ void get_primary_fb(long *sz,long *psz,long *pstart);
 static void _GGIgetmmio(ggi_visual *vis)
 {
 	long regsize,regpsize,regpstart;
-	int size=VIS_MODE(vis)->virt.x*VIS_MODE(vis)->virt.y;
+	int size=LIBGGI_MODE(vis)->virt.x*LIBGGI_MODE(vis)->virt.y;
 
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		munmap(VIS_FB_LINEAR(vis),VIS_FB_LINEAR_SIZE(vis));
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		munmap(LIBGGI_FB_LINEAR(vis),LIBGGI_FB_LINEAR_SIZE(vis));
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
 	size=_ggiSetupMode(vis);
@@ -89,7 +89,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	if (size <= 0) 
 		return;
 
-	VIS_FB_LINEAR_SIZE(vis)=size;	
+	LIBGGI_FB_LINEAR_SIZE(vis)=size;	
 
 	/* Now we map the FB ... */
 	get_primary_fb(&regsize,&regpsize,&regpstart);
@@ -111,7 +111,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	}
 	
 	/* FIXME !! */
-	VIS_FB_LINEAR(vis)=mmap(NULL,
+	LIBGGI_FB_LINEAR(vis)=mmap(NULL,
                      size,
                      PROT_READ|PROT_WRITE,
                      MAP_SHARED,
@@ -119,10 +119,10 @@ static void _GGIgetmmio(ggi_visual *vis)
 	             regpstart);
 //	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
-	DPRINT("Linear FB=%p\n",VIS_FB_LINEAR(vis));
-	if (VIS_FB_LINEAR(vis) == (void *)(-1)) {
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	DPRINT("Linear FB=%p\n",LIBGGI_FB_LINEAR(vis));
+	if (LIBGGI_FB_LINEAR(vis) == (void *)(-1)) {
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 }
 
@@ -176,9 +176,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 	
 	/* Temporary */
-	if (VIS_FB_LINEAR(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
-		munmap(VIS_FB_LINEAR(vis),VIS_FB_LINEAR_SIZE(vis));
-		VIS_FB_LINEAR(vis)=NULL;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
+		munmap(LIBGGI_FB_LINEAR(vis),LIBGGI_FB_LINEAR_SIZE(vis));
+		LIBGGI_FB_LINEAR(vis)=NULL;
 	}
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
@@ -195,7 +195,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		DPRINT("%d=GGIkgicommand(vis,DRIVER_SETGRAPHMODE,%p)\n",err,tm);
 		return err;
 	}
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 
 	/* Setup input devices 

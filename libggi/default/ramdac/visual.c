@@ -49,8 +49,8 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	/* Color mapping 
 	 */
-	bpc=VIS_FB_BPC(visual);
-	if (VIS_MODE(visual)->graphtype==GT_TEXT16) bpc=8;
+	bpc=LIBGGI_FB_BPC(visual);
+	if (LIBGGI_MODE(visual)->graphtype==GT_TEXT16) bpc=8;
 	if (bpc<=0) {
 		fprintf(stderr,"generic-ramdac: No BPC for this visual!\n");
 		return -1;

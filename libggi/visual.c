@@ -154,12 +154,12 @@ ggi_visual *_ggiNewVisual(void)
 	vis->version=GGI_VERSION_VISUAL;
 	vis->numknownext=0;
 	vis->extlist=NULL;
-	VIS_FD(vis)=VIS_SELECT_FD(vis)=-1;
-	VIS_DB(vis)=NULL;
-	VIS_MODE(vis)=(ggi_mode *)calloc(1,sizeof(ggi_mode));
-	VIS_GC(vis)=(ggi_gc *)calloc(1,sizeof(ggi_gc));
- 	VIS_GC(vis)->version=0;
-	VIS_EVMASK(vis)=emAll;
+	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
+	LIBGGI_DB(vis)=NULL;
+	LIBGGI_MODE(vis)=(ggi_mode *)calloc(1,sizeof(ggi_mode));
+	LIBGGI_GC(vis)=(ggi_gc *)calloc(1,sizeof(ggi_gc));
+ 	LIBGGI_GC(vis)->version=0;
+	LIBGGI_EVMASK(vis)=emAll;
 
 	_ggiZapMode(vis,~0);
 
@@ -173,8 +173,8 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	free(vis->opcolor);
 	free(vis->op2d);
 	free(vis->opgc);
-	free(VIS_MODE(vis));
-	free(VIS_GC(vis));
+	free(LIBGGI_MODE(vis));
+	free(LIBGGI_GC(vis));
 	free(vis);
 }
 

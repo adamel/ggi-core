@@ -34,17 +34,17 @@
 int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
-		vga_setcolor(VIS_GC_FGCOLOR(vis));
+		vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
 		vga_drawline(x,y,x+w-1,y);
 	}
 	return 0;
@@ -52,7 +52,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-	vga_setcolor(VIS_GC_FGCOLOR(vis));
+	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
 	vga_drawline(x,y,x+w-1,y);
 	return 0;
 }
@@ -60,15 +60,15 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 		buffer=((char *)buffer)+diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
 		if (SVGA_PRIV(vis)->ismodex && x%4 != 0) {
@@ -79,16 +79,16 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 			for (;w%4 != 0;w--)
 				ggiPutPixel(vis, x, y, *((char*)buffer+w));	
 		}
-        vga_drawscansegment(buffer, x, y, w*VIS_FB_BPP(vis)/8);
+        vga_drawscansegment(buffer, x, y, w*LIBGGI_FB_BPP(vis)/8);
 	}
 	return 0;
 }
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	if (x<0||y<0||x+w>VIS_FB_WIDTH(vis)||y>=VIS_FB_HEIGHT(vis)) return -1;
+	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-    vga_getscansegment(buffer, x, y, w*VIS_FB_BPP(vis)/8);
+    vga_getscansegment(buffer, x, y, w*LIBGGI_FB_BPP(vis)/8);
 
 	return 0;
 }

@@ -39,7 +39,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	SubHook *subinfo;
 
-	VIS_FD(vis)=-1;
+	LIBGGI_FD(vis)=-1;
 
 	if (! args) {
 	
@@ -47,7 +47,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		return -1;
 	}
 
-	VIS_PRIVATE(vis)=subinfo=malloc(sizeof(SubHook));
+	LIBGGI_PRIVATE(vis)=subinfo=malloc(sizeof(SubHook));
 
 	subinfo->parent=NULL;
 	sscanf(args,"%p",&subinfo->parent);
@@ -111,7 +111,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	free(VIS_PRIVATE(vis));
+	free(LIBGGI_PRIVATE(vis));
 
 	return 0;
 }

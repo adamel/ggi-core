@@ -33,40 +33,40 @@
 int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
 	uint8 *obox,*nbox;
-	int linew=VIS_FB_WIDTH(vis);
+	int linew=LIBGGI_FB_WIDTH(vis);
 	int line;
 
 	/* Clipping */
-	if (nx< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-nx;
+	if (nx< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-nx;
 		nx+=diff;
 		x +=diff;
 		w -=diff;
 	}
-	if (nx+w>=(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-nx;
+	if (nx+w>=(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-nx;
 	}
-	if (ny< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-ny;
+	if (ny< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-ny;
 		ny+=diff;
 		y +=diff;
 		h -=diff;
 	}
-	if (ny+h>(VIS_GC(vis)->clipbr.y)) {
-		h=(VIS_GC(vis)->clipbr.y)-ny;
+	if (ny+h>(LIBGGI_GC(vis)->clipbr.y)) {
+		h=(LIBGGI_GC(vis)->clipbr.y)-ny;
 	}
 
 	/* If nothing to copy or the source leaves the virtual screen, bail out. */
-	if (w<=0||h<=0||x<0||y<0||x+w>VIS_FB_WIDTH(vis)||y+h>VIS_FB_HEIGHT(vis)) return 0;
+	if (w<=0||h<=0||x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y+h>LIBGGI_FB_HEIGHT(vis)) return 0;
 	
 	if (ny < y) {
-		obox=(uint8 *)(VIS_FB_LINEAR(vis))+y*linew+x;
-		nbox=(uint8 *)(VIS_FB_LINEAR(vis))+ny*linew+nx;
+		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+y*linew+x;
+		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+ny*linew+nx;
 		for (line=0;line<h;line++,obox+=linew,nbox+=linew)
 			memmove(nbox,obox,w);
 	} else {
-		obox=(uint8 *)(VIS_FB_LINEAR(vis))+(y+h-1)*linew+x;
-		nbox=(uint8 *)(VIS_FB_LINEAR(vis))+(ny+h-1)*linew+nx;
+		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(y+h-1)*linew+x;
+		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(ny+h-1)*linew+nx;
 		for (line=0;line<h;line++,obox-=linew,nbox-=linew)
 			memmove(nbox,obox,w);
 	}

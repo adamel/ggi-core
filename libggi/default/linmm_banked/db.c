@@ -49,17 +49,17 @@ int GGIdbinit(ggi_visual *visual)
        	db->buffer.pixellinearbuffer.swap=0;
        	db->buffer.pixellinearbuffer.write_mask=0xffffffff;
        	db->buffer.pixellinearbuffer.bpp=8;
-       	db->buffer.pixellinearbuffer.stride=VIS_FB_WIDTH(visual);
+       	db->buffer.pixellinearbuffer.stride=LIBGGI_FB_WIDTH(visual);
        	db->buffer.pixellinearbuffer.origin.x=
        	db->buffer.pixellinearbuffer.origin.y=0;
-       	db->buffer.pixellinearbuffer.size.x=VIS_FB_WIDTH(visual);
-       	db->buffer.pixellinearbuffer.size.y=VIS_FB_HEIGHT(visual);
+       	db->buffer.pixellinearbuffer.size.x=LIBGGI_FB_WIDTH(visual);
+       	db->buffer.pixellinearbuffer.size.y=LIBGGI_FB_HEIGHT(visual);
        	strcpy(db->buffer.pixellinearbuffer.colorstring,"I");
        	db->buffer.pixellinearbuffer.setup=sp8a8i8;
 	/* numpad and PADs missing ! FIXME ! */
 
-       	db->next=VIS_DB(visual);
-	VIS_DB(visual)=db;
+       	db->next=LIBGGI_DB(visual);
+	LIBGGI_DB(visual)=db;
 
 	return 0;	/* Always succeed */
 }

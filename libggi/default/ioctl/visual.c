@@ -44,11 +44,11 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	
 	/* map the HW GC ! */
 	mygc=(ggi_gc *)mmap(NULL,/*PAGE_SIZE*/4096,PROT_READ|PROT_WRITE,
-			MAP_SHARED,VIS_FD(visual),MMAP_TYPE_GC);
+			MAP_SHARED,LIBGGI_FD(visual),MMAP_TYPE_GC);
 
 	if (mygc==(void *)-1) mygc=NULL;
-	else VIS_GC(visual)=mygc;
-	DPRINT("Signature: %x\n",*(int *)VIS_GC(visual));
+	else LIBGGI_GC(visual)=mygc;
+	DPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
 
 	/* This is only an "override library". It will try to override
 	 * functions which it thinks the Accelerator can do better.
@@ -87,8 +87,8 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 int GGIdlcleanup(ggi_visual *visual)
 {
 	/* FIXME unmap GC. */
-	munmap((void*)VIS_GC(visual), 4096);
-	VIS_GC(visual) = NULL;
+	munmap((void*)LIBGGI_GC(visual), 4096);
+	LIBGGI_GC(visual) = NULL;
                 
 	return 0;
 }

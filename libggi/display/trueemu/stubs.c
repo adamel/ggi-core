@@ -35,7 +35,7 @@
 
 int GGIputc(ggi_visual *vis, int x, int y, char c)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	
 	UPDATE_MOD(th, x, y, x+7, y+7);
 	
@@ -44,7 +44,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 
 int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	int width = strlen(str) * 8;
 	
@@ -55,7 +55,7 @@ int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 
 int GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	
 	UPDATE_MOD(th, x, y, x, y);
 	
@@ -64,7 +64,7 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 
 int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	
 	UPDATE_MOD(th, x, y, x, y);
 	
@@ -73,7 +73,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 
 int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 { 
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	int sx=MIN(x1,x2);
 	int sy=MIN(y1,y2);
@@ -88,7 +88,7 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 
 int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	
 	UPDATE_MOD(th, x, y, x, y+h-1);
 	
@@ -97,7 +97,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 
 int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	
 	UPDATE_MOD(th, x, y, x, y+h-1);
 	
@@ -111,7 +111,7 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
  
 int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	err = th->mem_op2d->drawhline(vis, x, y, w);
@@ -124,7 +124,7 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 
 int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	err = th->mem_op2d->puthline(vis, x, y, w, buffer);
@@ -137,7 +137,7 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 
 int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	err = th->mem_op2d->putbox(vis, x, y, w, h, buffer);
@@ -150,7 +150,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 
 int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	err = th->mem_op2d->drawbox(vis, x, y, w, h);
@@ -163,7 +163,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGIfillscreen(ggi_visual *vis)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	err = th->mem_op2d->fillscreen(vis);
@@ -182,7 +182,7 @@ int GGIfillscreen(ggi_visual *vis)
 
 int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	err = ggiCopyBox(th->parent, x, y, w, h, nx, ny);
@@ -199,14 +199,14 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 
 int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	return ggiSetOrigin(th->parent, x, y);
 }
 
 int GGIsetsplitline(ggi_visual *vis, int y)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	return ggiSetSplitline(th->parent, y);
 }

@@ -70,10 +70,10 @@ static const char *_GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 	
 	cp = "generic-linear-16";
 	
-	if(VIS_FB_LINEAR(vis) != NULL)
+	if(LIBGGI_FB_LINEAR(vis) != NULL)
 	{
 		
-		free(VIS_FB_LINEAR(vis));
+		free(LIBGGI_FB_LINEAR(vis));
 	}
 	
 	size = _ggiSetupMode(vis);
@@ -83,13 +83,13 @@ static const char *_GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 		return cp;
 	}
 	
-	VIS_FB_LINEAR_SIZE(vis) = size;
-	VIS_FB_LINEAR(vis) = malloc(size);
+	LIBGGI_FB_LINEAR_SIZE(vis) = size;
+	LIBGGI_FB_LINEAR(vis) = malloc(size);
 	
-	if (VIS_FB_LINEAR(vis) == NULL)
+	if (LIBGGI_FB_LINEAR(vis) == NULL)
 	{
 	
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 		DPRINT("Failed to mmap a %dK area", size / 1024);
 		return NULL;
 	}
@@ -143,7 +143,7 @@ void _doflush_ALRM(int unused)
 int GGIflush(ggi_visual *vis)
 {
 
-	if (VIS_FLAGS(vis) & GGIFLAG_ASYNC)
+	if (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)
 	{
 	
 		struct itimerval tval = {{0, 0},{0, 0}};
@@ -158,7 +158,7 @@ int GGIflush(ggi_visual *vis)
 		setitimer(ITIMER_REAL, &tval, NULL);
 	}
 	
-	return GGIdoflush((struct glide_hooks *)VIS_PRIVATE(vis));
+	return GGIdoflush((struct glide_hooks *)LIBGGI_PRIVATE(vis));
 }
 
 		
@@ -172,13 +172,13 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	if(GGIcheckmode(vis, mode))
 		return -1;
 
-	glidehook = VIS_PRIVATE(vis);
+	glidehook = LIBGGI_PRIVATE(vis);
 
-	if (VIS_FB_LINEAR(vis) != NULL) 
+	if (LIBGGI_FB_LINEAR(vis) != NULL) 
 	{
 	      
-		VIS_FB_LINEAR(vis) = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+		LIBGGI_FB_LINEAR(vis) = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
        
 	glidehook->buffer = GR_BUFFER_FRONTBUFFER;
@@ -217,9 +217,9 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	/* FIXME: Allocate the proper size for the bit depth,
 	** not always 32
 	*/
-	VIS_FB_LINEAR(vis) = (char *)malloc(mode->virt.x * mode->virt.y * 32);
-	glidehook->data = VIS_FB_LINEAR(vis);
-	DPRINT("GLIDE: Buffer allocated %p", VIS_FB_LINEAR(vis));
+	LIBGGI_FB_LINEAR(vis) = (char *)malloc(mode->virt.x * mode->virt.y * 32);
+	glidehook->data = LIBGGI_FB_LINEAR(vis);
+	DPRINT("GLIDE: Buffer allocated %p", LIBGGI_FB_LINEAR(vis));
 	
 	if (mode->visible.x == 640 && mode->visible.y == 480)
 	{
@@ -254,7 +254,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	signal(SIGALRM, _doflush_ALRM);
 	alarm(1);
 	
-	memcpy(VIS_MODE(vis), mode, sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 	return _GGIdomode(vis, mode);
 }
 
@@ -330,7 +330,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 	
 	/* We assume the mode in the visual to be OK 
 	*/
-	memcpy(tm, VIS_MODE(vis), sizeof(ggi_mode));
+	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
 
 	return 0;
 }

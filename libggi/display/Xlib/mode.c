@@ -35,10 +35,10 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 {
 	if ((mask & GGI_GCCHANGED_CLIP)) {
 		XRectangle xrect;
-		xrect.x = VIS_GC(vis)->cliptl.x;
-		xrect.y = VIS_GC(vis)->cliptl.y;
-		xrect.width = VIS_GC(vis)->clipbr.x-VIS_GC(vis)->cliptl.x;
-		xrect.height = VIS_GC(vis)->clipbr.y-VIS_GC(vis)->cliptl.y;
+		xrect.x = LIBGGI_GC(vis)->cliptl.x;
+		xrect.y = LIBGGI_GC(vis)->cliptl.y;
+		xrect.width = LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x;
+		xrect.height = LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y;
 		XSetClipRectangles(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
 						   0, 0, &xrect, 1, Unsorted);
 		XSetClipRectangles(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->tempgc,
@@ -46,11 +46,11 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 	}
 	if ((mask & GGI_GCCHANGED_FG)) {
 		XSetForeground(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
-					   VIS_GC(vis)->fg_color);
+					   LIBGGI_GC(vis)->fg_color);
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
 		XSetBackground(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->gc,
-					   VIS_GC(vis)->fg_color);
+					   LIBGGI_GC(vis)->fg_color);
 	}
 }
 
@@ -58,7 +58,7 @@ static int _GGIdomode(ggi_visual *vis)
 {
 	int err;
 	
-	switch(VIS_MODE(vis)->graphtype)
+	switch(LIBGGI_MODE(vis)->graphtype)
 		{
 		case GT_8BIT : err=8;break;
 		case GT_15BIT: err=15;break;
@@ -83,7 +83,7 @@ static int _GGIdomode(ggi_visual *vis)
 		free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
 	}
 
-	if (VIS_MODE(vis)->graphtype==GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 		 
 		int x;
 		XLIB_PRIV(vis)->nocols=256;
@@ -134,7 +134,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	struct Xhooks *xhook=VIS_PRIVATE(vis);
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	XSizeHints hint;
 	unsigned int fg, bg;
 	XVisualInfo vinfo;
@@ -142,7 +142,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	
 	if ((rc=GGIcheckmode(vis,tm))) return rc;
 	
-	xhook=VIS_PRIVATE(vis);
+	xhook=LIBGGI_PRIVATE(vis);
 	_GGIbasiccheck(vis,tm,&vinfo);
 	
 	if (xhook->XLibLock++!=0) 
@@ -165,9 +165,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (xhook->window) 
 		XDestroyWindow(xhook->display,xhook->window);
 
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
 
@@ -239,7 +239,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	DPRINT("X: Flush.\n");
 
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 
@@ -248,7 +248,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 int GGIflush(ggi_visual *vis)
 {
-	struct Xhooks *xhook=(struct Xhooks *)VIS_PRIVATE(vis);
+	struct Xhooks *xhook=(struct Xhooks *)LIBGGI_PRIVATE(vis);
 	
 	if (xhook->XLibLock++!=0) 
 		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/

@@ -33,7 +33,7 @@
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
-	VIS_FD(vis)=-1;
+	LIBGGI_FD(vis)=-1;
 
 	DPRINT("display-memory coming up.\n");
 	
@@ -50,10 +50,10 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		free(VIS_FB_LINEAR(vis));
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		free(LIBGGI_FB_LINEAR(vis));
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
 	return 0;

@@ -38,7 +38,7 @@
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	SubHook *subinfo=VIS_PRIVATE(vis);
+	SubHook *subinfo=LIBGGI_PRIVATE(vis);
 	subinfo->position.x=tm->visible.x;
 	subinfo->position.y=tm->visible.y;
 	subinfo->botright.x=tm->virt.x+tm->visible.x;
@@ -65,6 +65,6 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 
 int GGIflush(ggi_visual *vis)
 {
-	SubHook *hook=VIS_PRIVATE(vis);
+	SubHook *hook=LIBGGI_PRIVATE(vis);
 	return ggiFlush(hook->parent);
 }

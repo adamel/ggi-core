@@ -32,24 +32,24 @@
 int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
 	unsigned char *ptr;
-	int w=VIS_FB_WIDTH(vis)*3;
-	unsigned char color0=((VIS_GC_FGCOLOR(vis)    ) & 0xff);
-	unsigned char color1=((VIS_GC_FGCOLOR(vis)>>8 ) & 0xff);
-	unsigned char color2=((VIS_GC_FGCOLOR(vis)>>16) & 0xff);
+	int w=LIBGGI_FB_WIDTH(vis)*3;
+	unsigned char color0=((LIBGGI_GC_FGCOLOR(vis)    ) & 0xff);
+	unsigned char color1=((LIBGGI_GC_FGCOLOR(vis)>>8 ) & 0xff);
+	unsigned char color2=((LIBGGI_GC_FGCOLOR(vis)>>16) & 0xff);
 
 	/* Clipping */
-	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
+	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		height-=diff;
 	}
-	if (y+height>(VIS_GC(vis)->clipbr.y)) {
-		height=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
+		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
 
-	ptr=(unsigned char *)VIS_FB_LINEAR(vis)+y*w+x*3;
+	ptr=(unsigned char *)LIBGGI_FB_LINEAR(vis)+y*w+x*3;
 
 	for(;height>0;height--,ptr+=w)
 	{
@@ -64,12 +64,12 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
 	unsigned char *ptr;
-	int w=VIS_FB_WIDTH(vis)*3;
-	unsigned char color0=((VIS_GC_FGCOLOR(vis)    ) & 0xff);
-	unsigned char color1=((VIS_GC_FGCOLOR(vis)>>8 ) & 0xff);
-	unsigned char color2=((VIS_GC_FGCOLOR(vis)>>16) & 0xff);
+	int w=LIBGGI_FB_WIDTH(vis)*3;
+	unsigned char color0=((LIBGGI_GC_FGCOLOR(vis)    ) & 0xff);
+	unsigned char color1=((LIBGGI_GC_FGCOLOR(vis)>>8 ) & 0xff);
+	unsigned char color2=((LIBGGI_GC_FGCOLOR(vis)>>16) & 0xff);
 
-	ptr=(unsigned char *)VIS_FB_LINEAR(vis)+y*w+x*3;
+	ptr=(unsigned char *)LIBGGI_FB_LINEAR(vis)+y*w+x*3;
 
 	for(;height>0;height--,ptr+=w)
 	{
@@ -84,22 +84,22 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	unsigned char *ptr,*pixels=(unsigned char *)buffer;
-	int w=VIS_FB_WIDTH(vis)*3;
+	int w=LIBGGI_FB_WIDTH(vis)*3;
 
 	/* Clipping */
-	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
+	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		height-=diff;
 		buffer =((char *)buffer)+3*diff;
 	}
-	if (y+height>(VIS_GC(vis)->clipbr.y)) {
-		height=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
+		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
 
-	ptr=(unsigned char *)VIS_FB_LINEAR(vis)+y*w+x*3;
+	ptr=(unsigned char *)LIBGGI_FB_LINEAR(vis)+y*w+x*3;
 
 	for(;height>0;height--,ptr+=w) 
 	{
@@ -116,11 +116,11 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	unsigned char *ptr,*pixels=(unsigned char *)buffer;
-	int w=VIS_FB_WIDTH(vis)*3;
+	int w=LIBGGI_FB_WIDTH(vis)*3;
 
-	if (x<0||y<0||x>=VIS_FB_WIDTH(vis)||y+height>VIS_FB_HEIGHT(vis)) return -1;
+	if (x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y+height>LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	ptr=(unsigned char *)VIS_FB_LINEAR(vis)+y*w+x*3;
+	ptr=(unsigned char *)LIBGGI_FB_LINEAR(vis)+y*w+x*3;
 
 	for(;height>0;height--,ptr+=w)
 	{ 

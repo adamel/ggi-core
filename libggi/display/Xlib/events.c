@@ -677,7 +677,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	struct timeval tod,tnew;
 	ggi_event_mask evmask;
 	ggi_event ggievent;
-	struct Xhooks *xhook=VIS_PRIVATE(vis);
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 
 DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
 if (t==NULL) {
@@ -707,8 +707,8 @@ if (t==NULL) {
 					break;	/* Fast poll. */
 				
 				FD_ZERO(&fds);
-				FD_SET(VIS_SELECT_FD(vis),&fds);
-				err=select(VIS_SELECT_FD(vis)+1,&fds,NULL,NULL,t);
+				FD_SET(LIBGGI_SELECT_FD(vis),&fds);
+				err=select(LIBGGI_SELECT_FD(vis)+1,&fds,NULL,NULL,t);
 
 				/* Now update the time remaining. */
 				if (t) {
@@ -728,7 +728,7 @@ if (t==NULL) {
 					else
 						break;
 				}
-				if (FD_ISSET(VIS_SELECT_FD(vis),&fds)) 
+				if (FD_ISSET(LIBGGI_SELECT_FD(vis),&fds)) 
 					goto retry;	/* retry ... otherwise it was a timeout. */
 		}
 

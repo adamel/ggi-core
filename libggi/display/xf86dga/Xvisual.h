@@ -62,7 +62,7 @@
 #define GET_ROOT	seteuid(0)
 #define GIVE_UP_ROOT	seteuid(getuid())
 
-/* VIS_PRIVATE info */
+/* LIBGGI_PRIVATE info */
 
 struct Xhooks { 
 	Display *display;
@@ -78,4 +78,4 @@ struct Xhooks {
 	ggi_color *colormap;
 };
 
-#define XLIB_PRIV(vis) ((struct Xhooks *)VIS_PRIVATE(vis))
+#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

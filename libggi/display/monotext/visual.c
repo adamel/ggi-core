@@ -105,7 +105,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	DPRINT("display-monotext: GGIdlinit start.\n");
 
-	VIS_FD(vis) = -1;
+	LIBGGI_FD(vis) = -1;
 
 	if ((args == NULL) || (*args == 0)) {
 		fprintf(stderr, "display-monotext: needs the real target "
@@ -113,7 +113,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		return -1;
 	}
 
-	mt = VIS_PRIVATE(vis) = malloc(sizeof(MonotextHook));
+	mt = LIBGGI_PRIVATE(vis) = malloc(sizeof(MonotextHook));
 
 	if (mt == NULL) {
 		fprintf(stderr, "display-monotext: Out of memory.\n");
@@ -232,19 +232,19 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	DPRINT("display-monotext: GGIdlcleanup start.\n");
 
 	signal(SIGPROF, SIG_IGN);
 
-	if (VIS_FB_LINEAR(vis) != NULL) {
+	if (LIBGGI_FB_LINEAR(vis) != NULL) {
 		
 		monotextClose(vis);
 
-		free(VIS_FB_LINEAR(vis));
-		VIS_FB_LINEAR(vis) = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+		free(LIBGGI_FB_LINEAR(vis));
+		LIBGGI_FB_LINEAR(vis) = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
 
 	if (mt->parent != NULL) {
@@ -259,7 +259,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	}
 
 	free(mt);
-	VIS_PRIVATE(vis) = NULL;
+	LIBGGI_PRIVATE(vis) = NULL;
 
 	DPRINT("display-monotext: GGIdlcleanup done.\n");
 

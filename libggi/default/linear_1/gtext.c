@@ -36,30 +36,30 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 	int height=8,w;volatile uint8 *adr;
 	uint8 *field,mask1,mask2,foo;
 
-	if((x  >=VIS_GC(vis)->clipbr.x) || (y  >=VIS_GC(vis)->clipbr.y)||
-	   (x+8<=VIS_GC(vis)->cliptl.x) || (y+8<=VIS_GC(vis)->cliptl.y)) 
+	if((x  >=LIBGGI_GC(vis)->clipbr.x) || (y  >=LIBGGI_GC(vis)->clipbr.y)||
+	   (x+8<=LIBGGI_GC(vis)->cliptl.x) || (y+8<=LIBGGI_GC(vis)->cliptl.y)) 
 		return 0;
 
 	field=font+((uint8)c<<3);
-	w=VIS_FB_WIDTH(vis)>>3;
-	adr=((uint8 *)VIS_FB_LINEAR(vis))+y*w+(x>>3);
+	w=LIBGGI_FB_WIDTH(vis)>>3;
+	adr=((uint8 *)LIBGGI_FB_LINEAR(vis))+y*w+(x>>3);
 
-	if (y<VIS_GC(vis)->cliptl.y) {
-	  height-=VIS_GC(vis)->cliptl.y-y;
-	  field+=VIS_GC(vis)->cliptl.y-y;
-	  adr+=w*(VIS_GC(vis)->cliptl.y-y);
+	if (y<LIBGGI_GC(vis)->cliptl.y) {
+	  height-=LIBGGI_GC(vis)->cliptl.y-y;
+	  field+=LIBGGI_GC(vis)->cliptl.y-y;
+	  adr+=w*(LIBGGI_GC(vis)->cliptl.y-y);
 	}
-	if (y+8>VIS_GC(vis)->clipbr.y) height=VIS_GC(vis)->clipbr.y-y;
+	if (y+8>LIBGGI_GC(vis)->clipbr.y) height=LIBGGI_GC(vis)->clipbr.y-y;
 
 	if ((x&7)==0) {
 		mask1=0xff;
-		if (x<VIS_GC(vis)->cliptl.x) 
-			mask1&=0xff>>(VIS_GC(vis)->cliptl.x-x);
-		if (x+8>VIS_GC(vis)->clipbr.x) 
-			mask1&=0xff<<(x+8-VIS_GC(vis)->clipbr.x);
+		if (x<LIBGGI_GC(vis)->cliptl.x) 
+			mask1&=0xff>>(LIBGGI_GC(vis)->cliptl.x-x);
+		if (x+8>LIBGGI_GC(vis)->clipbr.x) 
+			mask1&=0xff<<(x+8-LIBGGI_GC(vis)->clipbr.x);
 		if (mask1==0xff) {
-			if (VIS_GC_BGCOLOR(vis)&1) {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+			if (LIBGGI_GC_BGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w)
 						*adr=0xff;
 				} else {
@@ -67,7 +67,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 						*adr=~*field;
 				}
 			} else {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w,field+=1)
 						*adr=*field;
 				} else {
@@ -76,8 +76,8 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 				}
 			}
 		} else {
-			if (VIS_GC_BGCOLOR(vis)&1) {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+			if (LIBGGI_GC_BGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w)
 						*adr|=mask1;
 				} else {
@@ -86,7 +86,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 							(*adr&~mask1);
 				}
 			} else {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w,field+=1)
 						*adr=(*field&mask1)|
 							(*adr&~mask1);
@@ -96,17 +96,17 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 				}
 			}			
 		}
-	} else if (x+8>VIS_FB_WIDTH(vis)) {
+	} else if (x+8>LIBGGI_FB_WIDTH(vis)) {
 		mask1=~(0xff>>(x&7));	
-		if (VIS_GC_BGCOLOR(vis)&1) {
-			if (VIS_GC_FGCOLOR(vis)&1) {
+		if (LIBGGI_GC_BGCOLOR(vis)&1) {
+			if (LIBGGI_GC_FGCOLOR(vis)&1) {
 			for(;height--;adr+=w) *adr|=~mask1;
 			} else {
 				for(;height--;adr+=w,field+=1) 
 					*adr=(*adr&mask1)|(*field>>(x&7));
 			}
 		} else {
-			if (VIS_GC_FGCOLOR(vis)&1) {
+			if (LIBGGI_GC_FGCOLOR(vis)&1) {
 				for(;height--;adr+=w,field+=1) 
 					*adr=(*adr&mask1)|(*field>>(x&7));
 			} else {
@@ -115,15 +115,15 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 		}
 	} else {
 		foo=0xff;
-		if (x<VIS_GC(vis)->cliptl.x) 
-			foo&=0xff>>(VIS_GC(vis)->cliptl.x-x);
-		if (x+8>VIS_GC(vis)->clipbr.x) 
-			foo&=0xff<<(x+8-VIS_GC(vis)->clipbr.x);
+		if (x<LIBGGI_GC(vis)->cliptl.x) 
+			foo&=0xff>>(LIBGGI_GC(vis)->cliptl.x-x);
+		if (x+8>LIBGGI_GC(vis)->clipbr.x) 
+			foo&=0xff<<(x+8-LIBGGI_GC(vis)->clipbr.x);
 		mask1=foo>>( x&7);
 		mask2=foo<<(-x&7);
 		if ((mask1!=0) && (mask2!=0)) {
-			if (VIS_GC_BGCOLOR(vis)&1) {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+			if (LIBGGI_GC_BGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w) {
 						adr[0]|=mask1;
 						adr[1]|=mask2;
@@ -135,7 +135,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 					}
 				}
 			} else {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w,field+=1) {
 						adr[0]=((*field>>( x&7))&mask1)|(adr[0]&~mask1);
 						adr[1]=((*field<<(-x&7))&mask2)|(adr[1]&~mask2);
@@ -148,8 +148,8 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 				}
 			}
 		} else if ((mask1==0) && (mask2!=0)) {
-			if (VIS_GC_BGCOLOR(vis)&1) {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+			if (LIBGGI_GC_BGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w) {
 						adr[1]|=mask2;
 					}
@@ -159,7 +159,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 					}
 				}
 			} else {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w,field+=1) {
 						adr[1]=((*field<<(-x&7))&mask2)|(adr[1]&~mask2);
 					}
@@ -170,8 +170,8 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 				}
 			}
 		} else if (mask1 && (mask2==0)) {
-			if (VIS_GC_BGCOLOR(vis)&1) {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+			if (LIBGGI_GC_BGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w) {
 						adr[0]|=mask1;
 					}
@@ -181,7 +181,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 					}
 				}
 			} else {
-				if (VIS_GC_FGCOLOR(vis)&1) {
+				if (LIBGGI_GC_FGCOLOR(vis)&1) {
 					for(;height--;adr+=w,field+=1) {
 						adr[0]=((*field>>( x&7))&mask1)|(adr[0]&~mask1);
 					}

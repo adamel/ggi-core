@@ -62,7 +62,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 { 
-	if (pixel==NULL||x<0||y<0||x>=VIS_FB_WIDTH(vis)||y>=VIS_FB_HEIGHT(vis))
+	if (pixel==NULL||x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis))
 		return -1;
 
 	*pixel=vga_getpixel(x,y);

@@ -102,8 +102,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		return GGI_DL_ERROR;
 	}
 
-	VIS_SELECT_FD(vis) = fileno(tiinfo->f_in);
-	VIS_FD(vis) = fileno(tiinfo->f_out);
+	LIBGGI_SELECT_FD(vis) = fileno(tiinfo->f_in);
+	LIBGGI_FD(vis) = fileno(tiinfo->f_out);
 
 	set_term(tiinfo->scr);
 	start_color();
@@ -188,8 +188,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 #endif
 	unlock_ncurses();
  
-	VIS_PRIVATE(vis) = tiinfo;
-	VIS_FB_LINEAR(vis) = NULL;
+	LIBGGI_PRIVATE(vis) = tiinfo;
+	LIBGGI_FB_LINEAR(vis) = NULL;
 
 	/* mode management */
 	if ( GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10 ) {
@@ -211,7 +211,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 int GGIdlcleanup(ggi_visual *vis) {
 	struct TIhooks *tiinfo;
 
-	tiinfo = VIS_PRIVATE(vis);
+	tiinfo = LIBGGI_PRIVATE(vis);
 	if ( tiinfo != NULL ) {
 		if ( tiinfo->scr != NULL ) {
 			lock_ncurses();
@@ -232,9 +232,9 @@ int GGIdlcleanup(ggi_visual *vis) {
 				fclose(tiinfo->f_out);
 			}
 		}
-		if ( VIS_FB_LINEAR(vis) != NULL ) {
-			free(VIS_FB_LINEAR(vis));
-			VIS_FB_LINEAR_SIZE(vis) = 0;
+		if ( LIBGGI_FB_LINEAR(vis) != NULL ) {
+			free(LIBGGI_FB_LINEAR(vis));
+			LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 		}
 		free(tiinfo);
 	}	

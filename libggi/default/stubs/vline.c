@@ -46,7 +46,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
-	int rowadd = (VIS_FB_BPP(vis)+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
 
 	for(;height>0;height--,y++)
 	{
@@ -59,7 +59,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
-	int rowadd = (VIS_FB_BPP(vis)+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
 
 	for(;height>0;height--,y++)
 	{

@@ -143,8 +143,8 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	} else {
 		tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
 		tmp->handle=dlh;
-		tmp->next=VIS_DLHANDLE(vis);
-		VIS_DLHANDLE(vis)=tmp;
+		tmp->next=LIBGGI_DLHANDLE(vis);
+		LIBGGI_DLHANDLE(vis)=tmp;
 	}
 
 	dlh->name=strdup(driver);
@@ -171,8 +171,8 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 			dlclose(libtmp->handle->handle);
 			
 			/* Now, clean up the master visual */
-			prev=&VIS_DLHANDLE(vis);
-			for (tmp=VIS_DLHANDLE(vis);tmp;tmp=tmp->next) {
+			prev=&LIBGGI_DLHANDLE(vis);
+			for (tmp=LIBGGI_DLHANDLE(vis);tmp;tmp=tmp->next) {
 				if (tmp->handle==libtmp->handle) break;
 				prev=&tmp->next;
 			}

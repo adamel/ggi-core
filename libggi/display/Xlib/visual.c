@@ -37,8 +37,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	struct Xhooks *xinfo;
 
 	DPRINT("X-lib starting.\n");
-	VIS_PRIVATE(vis)=xinfo=malloc(sizeof(struct Xhooks));
-	if (VIS_PRIVATE(vis)==NULL)
+	LIBGGI_PRIVATE(vis)=xinfo=malloc(sizeof(struct Xhooks));
+	if (LIBGGI_PRIVATE(vis)==NULL)
 		return GGI_DL_ERROR;
 	
 	xinfo->display=NULL;
@@ -64,7 +64,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	DPRINT("X-lib has display %s.\n",args);
 
-	VIS_SELECT_FD(vis)=VIS_FD(vis)=ConnectionNumber(xinfo->display);
+	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xinfo->display);
 
 	xinfo->screen = DefaultScreen (xinfo->display);
 	DPRINT("X-lib has screen.\n");
@@ -92,7 +92,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	struct Xhooks *xinfo;
 
 	/* FIXME !!! */
-	if ((xinfo=VIS_PRIVATE(vis)) != NULL)
+	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL)
 	{
 		if (xinfo->cmap)
 			XFreeColormap(xinfo->display,xinfo->cmap);
@@ -102,7 +102,7 @@ int GGIdlcleanup(ggi_visual *vis)
 			XDestroyWindow(xinfo->display,xinfo->window);
 		if (xinfo->display)
 			XCloseDisplay(xinfo->display);
-		free(VIS_PRIVATE(vis));
+		free(LIBGGI_PRIVATE(vis));
 	}
 
 	return 0;

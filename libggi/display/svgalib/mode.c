@@ -53,11 +53,11 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 	register uint8 foo;
 	unsigned short CRTI,CRTD;
 
-	if (y<0 || y>VIS_MODE(vis)->visible.y) return -1;
-	if (VIS_MODE(vis)->visible.y<0x100) y <<= 1;
+	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
+	if (LIBGGI_MODE(vis)->visible.y<0x100) y <<= 1;
 
-	CRTI=((struct svga_priv*)VIS_PRIVATE(vis))->CRTI;
-	CRTD=((struct svga_priv*)VIS_PRIVATE(vis))->CRTD;
+	CRTI=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTI;
+	CRTD=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTD;
 
 	outbCRT(y & 0xFF, CRT_LINECOMPARE);
 
@@ -80,11 +80,11 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 
 /*int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
-	if (x != 0 || y<0 || y> VIS_MODE(vis)->virt.y )
+	if (x != 0 || y<0 || y> LIBGGI_MODE(vis)->virt.y )
 		return -EINVAL;
 
-	vga_setdisplaystart(y * (VIS_FB_BPP(vis)*VIS_MODE(vis)->virt.x)/8
-						+ (x * VIS_FB_BPP(vis))/8);
+	vga_setdisplaystart(y * (LIBGGI_FB_BPP(vis)*LIBGGI_MODE(vis)->virt.x)/8
+						+ (x * LIBGGI_FB_BPP(vis))/8);
 	
 	return 0;
 }*/
@@ -132,7 +132,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	modeinfo = vga_getmodeinfo(modenum);
 
-	visinfo=VIS_PRIVATE(vis);
+	visinfo=LIBGGI_PRIVATE(vis);
 	
 	visinfo->islinear=0;
 	visinfo->ismodex=0;
@@ -155,8 +155,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 	
 	if (visinfo->islinear) {
-		VIS_FB_LINEAR(vis)=vga_getgraphmem();
-		VIS_FB_LINEAR_SIZE(vis) = modeinfo->linewidth * tm->virt.y;
+		LIBGGI_FB_LINEAR(vis)=vga_getgraphmem();
+		LIBGGI_FB_LINEAR_SIZE(vis) = modeinfo->linewidth * tm->virt.y;
 	}
 
 /* virt.x != visible.x should be possible with this,
@@ -165,7 +165,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	vga_setlogicalwidth((tm->virt.x*depth)/8);
 #endif
 
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
@@ -203,7 +203,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		free(SVGA_PRIV(vis)->colormap);SVGA_PRIV(vis)->colormap=NULL;
 	}
 
-	if (VIS_MODE(vis)->graphtype==GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 
 		int x;
 		SVGA_PRIV(vis)->nocols=256;
@@ -414,6 +414,6 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 
-	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
+	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 	return 0;
 }

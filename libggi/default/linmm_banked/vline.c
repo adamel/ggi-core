@@ -33,22 +33,22 @@
 int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 {
   unsigned char *pixpt;
-  unsigned int w=VIS_FB_WIDTH(vis);
-  unsigned int color = VIS_GC_FGCOLOR(vis);
+  unsigned int w=LIBGGI_FB_WIDTH(vis);
+  unsigned int color = LIBGGI_GC_FGCOLOR(vis);
 
 	/* Clipping */
-	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
+	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		h-=diff;
 	}
-	if (y+h>(VIS_GC(vis)->clipbr.y)) {
-		h=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+h>(LIBGGI_GC(vis)->clipbr.y)) {
+		h=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}  
 
-  pixpt = BANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */ 
@@ -62,10 +62,10 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 {
   unsigned char *pixpt;
-  unsigned int w=VIS_FB_WIDTH(vis);
-  unsigned int color = VIS_GC_FGCOLOR(vis);
+  unsigned int w=LIBGGI_FB_WIDTH(vis);
+  unsigned int color = LIBGGI_GC_FGCOLOR(vis);
 
-  pixpt = BANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */ 
@@ -81,22 +81,22 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
   unsigned char *pixpt, *buffer=(unsigned char *)buff;
-  unsigned int w=VIS_FB_WIDTH(vis);
+  unsigned int w=LIBGGI_FB_WIDTH(vis);
 
 
 	/* Clipping */
-	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
+	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		h-=diff;
 	}
-	if (y+h>(VIS_GC(vis)->clipbr.y)) {
-		h=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+h>(LIBGGI_GC(vis)->clipbr.y)) {
+		h=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}  
 
-  pixpt = BANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */   
@@ -112,9 +112,9 @@ int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 int _GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
   unsigned char *pixpt, *buffer=(unsigned char *)buff;
-  unsigned int w=VIS_FB_WIDTH(vis);
+  unsigned int w=LIBGGI_FB_WIDTH(vis);
 
-  pixpt = BANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */   
@@ -129,11 +129,11 @@ int _GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 int GGIgetvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
   unsigned char *pixpt,*buffer=(unsigned char *)buff;
-  unsigned int w=VIS_FB_WIDTH(vis);
+  unsigned int w=LIBGGI_FB_WIDTH(vis);
   
   CHECKXYH(vis,x,y,h);
   
-  pixpt = RBANKFB + ((y * VIS_FB_WIDTH(vis) + x) << LOGBYTPP);
+  pixpt = RBANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
   
   /* Supports only 8, 16, 32 bit modes -- 
      impossible to pixel nonaligned */ 

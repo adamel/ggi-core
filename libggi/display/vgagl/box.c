@@ -33,34 +33,34 @@
 /**********************/
 int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int height)
 {
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		height-=diff;
 	}
-	if (y+height>(VIS_GC(vis)->clipbr.y)) {
-		height=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
+		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x     +=diff;
 		width-=diff;
 	}
-	if (x+width>(VIS_GC(vis)->clipbr.x)) {
-		width=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+width>(LIBGGI_GC(vis)->clipbr.x)) {
+		width=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 
 	if (height<=0 || width<=0 ) 
 		return 0;
 
-	gl_fillbox(x,y,width,height,VIS_GC_FGCOLOR(vis));
+	gl_fillbox(x,y,width,height,LIBGGI_GC_FGCOLOR(vis));
 	return 0;
 }
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
 { 
-	int rowadd = (VIS_FB_BPP(vis)*width+7)/8/sizeof(uint8);
-	ggi_coord  tl=VIS_GC(vis)->cliptl, br=VIS_GC(vis)->clipbr;
+	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	ggi_coord  tl=LIBGGI_GC(vis)->cliptl, br=LIBGGI_GC(vis)->clipbr;
 
 	/* Pre-Clipping, so we don't call PutHline without need. */
 	if (y< tl.y) {

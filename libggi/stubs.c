@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.3  1998/06/19 18:51:27  marcus
+ *	Changed all the VIS_* macros to LIBGGI_*
+ *	
  *	Revision 1.2  1998/06/07 16:08:40  jmcc
  *	Major: Initial add of EvStack & KGI drivers
  *	
@@ -133,7 +136,7 @@ const ggi_info *ggiGetInfo(ggi_visual *vis)
 { return &vis->info; }
 
 int ggiSetInfoFlags(ggi_visual *vis,ggi_uint flags)
-{  VIS_FLAGS(vis)=flags; 
+{  LIBGGI_FLAGS(vis)=flags; 
    /* BUGBUG - we should do something.. */
    return 0;
 }
@@ -322,10 +325,10 @@ int ggiDrawCircle(ggi_visual *vis,int xcenter,int ycenter,int radius)
 	/* Clipping : We only check sick cases here where nothing is to draw.
 	   all other clipping goes to the DrawPixel implementation. */
 
-	if (xcenter+radius< (VIS_GC(vis)->cliptl.x) ||
-	    xcenter-radius>=(VIS_GC(vis)->clipbr.x) ||
-	    ycenter+radius< (VIS_GC(vis)->cliptl.y) ||
-	    ycenter-radius>=(VIS_GC(vis)->clipbr.y)) return -1;
+	if (xcenter+radius< (LIBGGI_GC(vis)->cliptl.x) ||
+	    xcenter-radius>=(LIBGGI_GC(vis)->clipbr.x) ||
+	    ycenter+radius< (LIBGGI_GC(vis)->cliptl.y) ||
+	    ycenter-radius>=(LIBGGI_GC(vis)->clipbr.y)) return -1;
 
 	/* Should we clip more exactly to the 4 quadrants ? */
 

@@ -33,16 +33,16 @@
 int GGIfillscreen(ggi_visual *vis)
 {
 	
-	if (VIS_GC(vis)->cliptl.x > 0
-		|| VIS_GC(vis)->cliptl.y > 0
-		|| VIS_GC(vis)->clipbr.x < VIS_MODE(vis)->virt.x
-		|| VIS_GC(vis)->clipbr.y < VIS_MODE(vis)->virt.x)
-		gl_fillbox(VIS_GC(vis)->cliptl.x,
-				   VIS_GC(vis)->cliptl.y,
-				   VIS_GC(vis)->clipbr.x-VIS_GC(vis)->cliptl.x,
-				   VIS_GC(vis)->clipbr.y-VIS_GC(vis)->cliptl.y,
-				   VIS_GC_FGCOLOR(vis));
+	if (LIBGGI_GC(vis)->cliptl.x > 0
+		|| LIBGGI_GC(vis)->cliptl.y > 0
+		|| LIBGGI_GC(vis)->clipbr.x < LIBGGI_MODE(vis)->virt.x
+		|| LIBGGI_GC(vis)->clipbr.y < LIBGGI_MODE(vis)->virt.x)
+		gl_fillbox(LIBGGI_GC(vis)->cliptl.x,
+				   LIBGGI_GC(vis)->cliptl.y,
+				   LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x,
+				   LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y,
+				   LIBGGI_GC_FGCOLOR(vis));
 	else
-		gl_clearscreen(VIS_GC_FGCOLOR(vis));
+		gl_clearscreen(LIBGGI_GC_FGCOLOR(vis));
 	return 0;
 }

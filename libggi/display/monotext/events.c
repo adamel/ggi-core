@@ -31,14 +31,14 @@
 ggi_event_mask GGIeventpoll(ggi_visual *vis, ggi_event_mask mask,
 			    struct timeval *tv)
 {
-	MonotextHook *th = VIS_PRIVATE(vis);
+	MonotextHook *th = LIBGGI_PRIVATE(vis);
 	
 	return ggiEventPoll(th->parent, mask, tv);
 }
 
 int GGIeventread(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 {
-	MonotextHook *th = VIS_PRIVATE(vis);
+	MonotextHook *th = LIBGGI_PRIVATE(vis);
 
 	int err;
 

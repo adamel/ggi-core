@@ -159,11 +159,6 @@ int ggiFlush(ggi_visual_t visual);
 ggi_graphtype	ggiBPP2GT(int bpp);
 int		ggiGT2BPP(ggi_graphtype graphtype);
 
-/* WARNING - these are now depreciated! */
-#define ggiGetFB(vis)  (ggiGetInfo(vis)->fb.linear)
-#define ggiGetBPP(vis) (ggiGetInfo(vis)->fb.bpp)
-#define ggiGetColorsPerPixel(vis) (1 << ggiGetInfo(vis)->fb.bpc)
-
 /* Graphics context
  */
 int ggiSetGCForeground(ggi_visual_t vis,ggi_pixel  color);

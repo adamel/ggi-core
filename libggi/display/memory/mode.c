@@ -63,14 +63,14 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	int size;
 	const char *cp;
 
-	if (VIS_FB_LINEAR(vis)!=NULL)
-		free(VIS_FB_LINEAR(vis));
+	if (LIBGGI_FB_LINEAR(vis)!=NULL)
+		free(LIBGGI_FB_LINEAR(vis));
 
 	cp=_GGIgetlinearsugstr(vis,mode);
 
 	if (cp==NULL) {
 		fprintf(stderr,"Unknown bit size used!\n");
-		VIS_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR(vis)=NULL;
 		return NULL;
 	}
 
@@ -78,11 +78,11 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	if (size <= 0)
 		return cp;
 
-	VIS_FB_LINEAR_SIZE(vis)=size;	
-	VIS_FB_LINEAR(vis)=malloc(size);
+	LIBGGI_FB_LINEAR_SIZE(vis)=size;	
+	LIBGGI_FB_LINEAR(vis)=malloc(size);
 
-	if (VIS_FB_LINEAR(vis) == NULL) {
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis) == NULL) {
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 		DPRINT("Failed to mmap a %dK area\n",size/1024);
 		return NULL;
 	}
@@ -99,7 +99,7 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 		case 1: strcpy(apiname  ,"generic-stubs");
 			strcpy(arguments,"");
 			return 0;
-		case 2: strcpy(apiname  ,_GGIgetlinearsugstr(vis,VIS_MODE(vis)));
+		case 2: strcpy(apiname  ,_GGIgetlinearsugstr(vis,LIBGGI_MODE(vis)));
 			strcpy(arguments,"");
 			return 0;
 	}
@@ -154,7 +154,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	
 	DPRINT("display-memory:GGIsetmode: called non NULL\n");
 	/* some elements of the mode setup rely on this. */
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 	err=_GGIdomode(vis,tm);
 	DPRINT("display-memory:GGIsetmode: domode=%d\n",err);
 
@@ -162,7 +162,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		return err;
 
 	DPRINT("display-memory:GGIsetmode: still here.\n",err);
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 	ggiIndicateChange(vis,GGI_CHG_APILIST);
 	DPRINT("display-memory:GGIsetmode: change indicated\n",err);
 
@@ -189,10 +189,10 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 	
-	if (VIS_MODE(vis)==NULL)
+	if (LIBGGI_MODE(vis)==NULL)
 		return -1;
 
-	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
+	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 
 	return 0;
 }

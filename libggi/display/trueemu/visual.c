@@ -194,7 +194,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	DPRINT("display-trueemu: GGIdlinit start.\n");
 
-	VIS_FD(vis) = -1;
+	LIBGGI_FD(vis) = -1;
 
 	if ((args == NULL) || (*args == 0)) {
 		fprintf(stderr, "display-trueemu: needs the real target "
@@ -202,7 +202,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		return -1;
 	}
 
-	th = VIS_PRIVATE(vis) = malloc(sizeof(TrueemuHook));
+	th = LIBGGI_PRIVATE(vis) = malloc(sizeof(TrueemuHook));
 
 	if (th == NULL) {
 		fprintf(stderr, "display-trueemu: Out of memory.\n");
@@ -317,19 +317,19 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	DPRINT("display-trueemu: GGIdlcleanup start.\n");
 
 	signal(SIGPROF, SIG_IGN);
 
-	if (VIS_FB_LINEAR(vis) != NULL) {
+	if (LIBGGI_FB_LINEAR(vis) != NULL) {
 		
 		trueemuClose(vis);
 
-		free(VIS_FB_LINEAR(vis));
-		VIS_FB_LINEAR(vis) = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+		free(LIBGGI_FB_LINEAR(vis));
+		LIBGGI_FB_LINEAR(vis) = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
 
 	if (th->parent != NULL) {
@@ -341,7 +341,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	waitpid(th->sync_process, NULL, WNOHANG);
 
 	free(th);
-	VIS_PRIVATE(vis) = NULL;
+	LIBGGI_PRIVATE(vis) = NULL;
 
 	DPRINT("display-trueemu: GGIdlcleanup done.\n");
 

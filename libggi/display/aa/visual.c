@@ -41,8 +41,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	DPRINT("AA-lib starting.\n");
 
-	VIS_PRIVATE(vis)=aainfo=malloc(sizeof(struct AAhooks));
-	if (VIS_PRIVATE(vis)==NULL)
+	LIBGGI_PRIVATE(vis)=aainfo=malloc(sizeof(struct AAhooks));
+	if (LIBGGI_PRIVATE(vis)==NULL)
 		return GGI_DL_ERROR;
 
 	aainfo->context=0;
@@ -73,7 +73,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	_mansync_stop(vis);
 
 	/* FIXME !!! */
-	if ((aainfo=VIS_PRIVATE(vis)) != NULL)
+	if ((aainfo=LIBGGI_PRIVATE(vis)) != NULL)
 	{
 		if (aainfo->context)
 		{
@@ -84,7 +84,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		if(aainfo->colormap)
 			free(aainfo->colormap);
 
-		free(VIS_PRIVATE(vis));
+		free(LIBGGI_PRIVATE(vis));
 	}
 
 	return 0;

@@ -63,7 +63,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	DPRINT("display-fbdev: GGIdlinit start.\n");
 
 
-	VIS_PRIVATE(vis) = ff = malloc(sizeof(fbdev_hook));
+	LIBGGI_PRIVATE(vis) = ff = malloc(sizeof(fbdev_hook));
 
 	ff->fb_fd    = -1;
 	ff->kbd_fd   = -1;
@@ -71,7 +71,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	ff->fb_ptr = NULL;
 
-	VIS_FD(vis) = VIS_SELECT_FD(vis) = -1;
+	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
 
 	
 	/* handle args */
@@ -125,15 +125,15 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
-	if (VIS_FB_LINEAR(vis) != NULL) {
-		munmap(VIS_FB_LINEAR(vis), VIS_FB_LINEAR_SIZE(vis));
+	if (LIBGGI_FB_LINEAR(vis) != NULL) {
+		munmap(LIBGGI_FB_LINEAR(vis), LIBGGI_FB_LINEAR_SIZE(vis));
 
-		VIS_FB_LINEAR(vis) = ff->fb_ptr = NULL;
-		VIS_FB_LINEAR_SIZE(vis) = 0;
+		LIBGGI_FB_LINEAR(vis) = ff->fb_ptr = NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
 	}
 
 	if (ff->fb_fd >= 0) {
@@ -154,7 +154,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	free(ff);
 
-	VIS_PRIVATE(vis) = NULL;
+	LIBGGI_PRIVATE(vis) = NULL;
 
 	DPRINT("display-fbdev: GGIdlcleanup done.\n");
 

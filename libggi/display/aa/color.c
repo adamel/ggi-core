@@ -79,7 +79,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	int x;
-        struct AAhooks *AAhook=VIS_PRIVATE(vis);
+        struct AAhooks *AAhook=LIBGGI_PRIVATE(vis);
                                                                                         	
 	DPRINT("X setpalette.\n");
 	if (colormap==NULL || start+len >AA_PRIV(vis)->nocols)

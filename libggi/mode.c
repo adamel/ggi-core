@@ -228,11 +228,11 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
  * Setup the vis->info.fb stuff, from vis->mode
  *
  * Provides initial guesses for:
- *     VIS_FB_WIDTH
- *     VIS_FB_HEIGHT
- *     VIS_FB_BPP	bits/pixel 
- *     VIS_FB_BPC	bits for color/pixel
- *     VIS_FB_BPA	bits for alpha/pixel 
+ *     LIBGGI_FB_WIDTH
+ *     LIBGGI_FB_HEIGHT
+ *     LIBGGI_FB_BPP	bits/pixel 
+ *     LIBGGI_FB_BPC	bits for color/pixel
+ *     LIBGGI_FB_BPA	bits for alpha/pixel 
  *
  * NOTE: These can be overriden by each fb driver.
  */
@@ -240,56 +240,56 @@ int _ggiSetupMode(ggi_visual *vis)
 {
 	int size;
 
-	VIS_FB_WIDTH(vis)=VIS_MODE(vis)->virt.x;
-	VIS_FB_HEIGHT(vis)=VIS_MODE(vis)->virt.y;
+	LIBGGI_FB_WIDTH(vis)=LIBGGI_MODE(vis)->virt.x;
+	LIBGGI_FB_HEIGHT(vis)=LIBGGI_MODE(vis)->virt.y;
 
-	size=VIS_FB_WIDTH(vis)*VIS_FB_HEIGHT(vis);
+	size=LIBGGI_FB_WIDTH(vis)*LIBGGI_FB_HEIGHT(vis);
 
-	VIS_FB_BPP(vis)=0;
-	VIS_FB_BPC(vis)=0;
-	VIS_FB_BPA(vis)=0;
+	LIBGGI_FB_BPP(vis)=0;
+	LIBGGI_FB_BPC(vis)=0;
+	LIBGGI_FB_BPA(vis)=0;
 
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16:
 		case GT_TEXT32:
-			size *= (VIS_MODE(vis)->graphtype==GT_TEXT16) ? 2 : 4;
-			VIS_FB_BPP(vis) = (VIS_MODE(vis)->graphtype == GT_TEXT16) ? 16 : 32;
-			VIS_FB_BPC(vis) = VIS_FB_BPP(vis);
+			size *= (LIBGGI_MODE(vis)->graphtype==GT_TEXT16) ? 2 : 4;
+			LIBGGI_FB_BPP(vis) = (LIBGGI_MODE(vis)->graphtype == GT_TEXT16) ? 16 : 32;
+			LIBGGI_FB_BPC(vis) = LIBGGI_FB_BPP(vis);
 			break;
 		case GT_1BIT:
 			size /= 8;
-			VIS_FB_BPP(vis)=1;
-			VIS_FB_BPC(vis)=1;
+			LIBGGI_FB_BPP(vis)=1;
+			LIBGGI_FB_BPC(vis)=1;
 			break;
 		case GT_4BIT:
 			size /= 2;
-			VIS_FB_BPP(vis)=4;
-			VIS_FB_BPC(vis)=4;
+			LIBGGI_FB_BPP(vis)=4;
+			LIBGGI_FB_BPC(vis)=4;
 			break;
 		case GT_8BIT:
-			VIS_FB_BPP(vis)=8;
-			VIS_FB_BPC(vis)=8;
+			LIBGGI_FB_BPP(vis)=8;
+			LIBGGI_FB_BPC(vis)=8;
 			break;
 		case GT_15BIT:
 			size *= 2;
-			VIS_FB_BPP(vis)=16;
-			VIS_FB_BPC(vis)=15;
-			VIS_FB_BPA(vis)=1;
+			LIBGGI_FB_BPP(vis)=16;
+			LIBGGI_FB_BPC(vis)=15;
+			LIBGGI_FB_BPA(vis)=1;
 			break;
 		case GT_16BIT:
 			size *= 2;
-			VIS_FB_BPP(vis)=16;
-			VIS_FB_BPC(vis)=16;
+			LIBGGI_FB_BPP(vis)=16;
+			LIBGGI_FB_BPC(vis)=16;
 			break;
 		case GT_24BIT:
 			size *= 3;
-			VIS_FB_BPP(vis)=24;
-			VIS_FB_BPC(vis)=24;
+			LIBGGI_FB_BPP(vis)=24;
+			LIBGGI_FB_BPC(vis)=24;
 			break;
 		case GT_32BIT:
 			size *= 4;
-			VIS_FB_BPP(vis)=32;
-			VIS_FB_BPC(vis)=32;
+			LIBGGI_FB_BPP(vis)=32;
+			LIBGGI_FB_BPC(vis)=32;
 			break;
 		default:
 			fprintf(stderr,"Unknown bit size used!\n");

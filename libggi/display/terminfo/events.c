@@ -47,7 +47,7 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 
 	status = 0;
 
-	tiinfo = (struct TIhooks *)VIS_PRIVATE(vis);
+	tiinfo = (struct TIhooks *)LIBGGI_PRIVATE(vis);
 
 	lock_ncurses();
 	set_term(tiinfo->scr);
@@ -61,7 +61,7 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			ggi_mode *mode;
 			MEVENT mev;
 
-			mode = VIS_MODE(vis);
+			mode = LIBGGI_MODE(vis);
 
 			getmouse(&mev);
 			__NewEvent(&ev);
@@ -186,7 +186,7 @@ if (t==NULL) {
 	if ( evmask != 0 )  
 		return evmask;
 
-	fd = fileno(( (struct TIhooks *)VIS_PRIVATE(vis) )->f_in);
+	fd = fileno(( (struct TIhooks *)LIBGGI_PRIVATE(vis) )->f_in);
 
 	do {
 		if ( _ggiGetAndQueueEvents(vis) <= 0 ) {

@@ -33,8 +33,8 @@
 
 int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
-	struct Xhooks *xhook=VIS_PRIVATE(vis);
-	ggi_mode *mode=VIS_MODE(vis);
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	ggi_mode *mode=LIBGGI_MODE(vis);
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x ||
 	     y<0 || y> mode->virt.y-xhook->ysplit )
@@ -50,12 +50,12 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 int GGIsetsplitline(ggi_visual *vis,int y)
 {
 	struct Xhooks *xhook;
-        if (y<0 || y>VIS_MODE(vis)->visible.y) return -1;
+        if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
         
-	xhook=VIS_PRIVATE(vis);
+	xhook=LIBGGI_PRIVATE(vis);
 
-	if ( xhook->yoff > VIS_MODE(vis)->virt.y-y )
-	     xhook->yoff = VIS_MODE(vis)->virt.y-y;
+	if ( xhook->yoff > LIBGGI_MODE(vis)->virt.y-y )
+	     xhook->yoff = LIBGGI_MODE(vis)->virt.y-y;
 
 	xhook->ysplit=y;
 	ggiFlush(vis);
@@ -68,7 +68,7 @@ static int _GGIdomode(ggi_visual *vis)
 	int err;
 	char sugname[80];
 	
-	switch(VIS_MODE(vis)->graphtype)
+	switch(LIBGGI_MODE(vis)->graphtype)
 	{
 	  case GT_8BIT : err=8;break;
 	  case GT_15BIT: err=15;break;
@@ -102,7 +102,7 @@ static int _GGIdomode(ggi_visual *vis)
 		free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
 	}
 
-	if (VIS_MODE(vis)->graphtype==GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 
 		int x;
 		XLIB_PRIV(vis)->nocols=256;
@@ -224,7 +224,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	
 	if ((rc=GGIcheckmode(vis,tm))) return rc;
 
-	xhook=VIS_PRIVATE(vis);
+	xhook=LIBGGI_PRIVATE(vis);
 
 	if (XLIB_PRIV(vis)->XLibLock++!=0) 
 		{XLIB_PRIV(vis)->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
@@ -263,14 +263,14 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (xhook->shminfo.shmid!=-1) {	
 		XShmDetach(xhook->display, &(xhook->shminfo));
 		DPRINT("Detach\n");
-		if (VIS_FB_LINEAR(vis)!=NULL) {
-			shmdt(VIS_FB_LINEAR(vis));
+		if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+			shmdt(LIBGGI_FB_LINEAR(vis));
 		}
 	}
 #endif
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
 
@@ -318,11 +318,11 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				tm->virt.x*tm->virt.y*vinfo.depth,
 				IPC_CREAT | 0777);
 
-		VIS_FB_LINEAR(vis)=xhook->shminfo.shmaddr=xhook->ximage->data = 
+		LIBGGI_FB_LINEAR(vis)=xhook->shminfo.shmaddr=xhook->ximage->data = 
 			(char *) shmat(xhook->shminfo.shmid,0,0);
 		xhook->shminfo.readOnly=False;
 	
-		DPRINT("X: shmat success at %p.\n",VIS_FB_LINEAR(vis));
+		DPRINT("X: shmat success at %p.\n",LIBGGI_FB_LINEAR(vis));
 
 		/* Argh ... X sometimes says it can XShm but it can't ... */
 		shmerror = 0;
@@ -333,9 +333,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		XSetErrorHandler(oldshmerrorhandler);
 
 		if (shmerror) {
-			if (VIS_FB_LINEAR(vis)!=NULL) {
-				shmdt(VIS_FB_LINEAR(vis));
-				VIS_FB_LINEAR(vis)=NULL;
+			if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+				shmdt(LIBGGI_FB_LINEAR(vis));
+				LIBGGI_FB_LINEAR(vis)=NULL;
 			}
 			if (xhook->ximage) {
 				XDestroyImage(xhook->ximage);
@@ -353,15 +353,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (! xhook->have_shm)
 #endif
 	{
-		VIS_FB_LINEAR(vis)= 
+		LIBGGI_FB_LINEAR(vis)= 
 			(char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
-		DPRINT("X: Buffer allocated %p.\n",VIS_FB_LINEAR(vis));
+		DPRINT("X: Buffer allocated %p.\n",LIBGGI_FB_LINEAR(vis));
 
 		xhook->ximage = XCreateImage(
 			xhook->display, vinfo.visual, vinfo.depth,
 			ZPixmap, /* format */
 			0, 	 /* offset */
-			VIS_FB_LINEAR(vis),	/* data */
+			LIBGGI_FB_LINEAR(vis),	/* data */
 			tm->virt.x,tm->virt.y, /* size */
 			8,	/* bitmap_pad*/
 			0 
@@ -416,7 +416,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (!(xhook->isasync))
 		_mansync_cont(vis);
 
-	memcpy(VIS_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 

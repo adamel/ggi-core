@@ -73,8 +73,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		sigaction(dga_signals[x], NULL, old_signals+x);
 
 	DPRINT("X-lib starting.\n");
-	VIS_PRIVATE(vis)=xhook=malloc(sizeof(struct Xhooks));
-	if (VIS_PRIVATE(vis)==NULL)
+	LIBGGI_PRIVATE(vis)=xhook=malloc(sizeof(struct Xhooks));
+	if (LIBGGI_PRIVATE(vis)==NULL)
 		return GGI_DL_ERROR;
 
 	xhook->cmap=0;
@@ -91,7 +91,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	xhook->screen = DefaultScreen(xhook->display);
 
-	VIS_SELECT_FD(vis)=VIS_FD(vis)=ConnectionNumber(xhook->display);
+	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xhook->display);
 
 	XF86DGAQueryVersion(xhook->display, &x, &y);
 	DPRINT("XF86DGA version %d.%d\n", x, y);
@@ -154,12 +154,12 @@ int GGIdlcleanup(ggi_visual *vis)
 	struct Xhooks *xhook;
 	int i;
 
-	if (VIS_FB_LINEAR(vis)!=NULL) {
-		VIS_FB_LINEAR(vis)=NULL;
-		VIS_FB_LINEAR_SIZE(vis)=0;
+	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
+		LIBGGI_FB_LINEAR(vis)=NULL;
+		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
 
-	if ((xhook=VIS_PRIVATE(vis)) != NULL)
+	if ((xhook=LIBGGI_PRIVATE(vis)) != NULL)
 	{
 		XF86DGADirectVideo(xhook->display, xhook->screen, 0);
 
@@ -194,7 +194,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		if (xhook->display)
 			XCloseDisplay(xhook->display);
 
-		free(VIS_PRIVATE(vis));
+		free(LIBGGI_PRIVATE(vis));
 	}
 
 	return 0;

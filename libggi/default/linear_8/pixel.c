@@ -34,14 +34,14 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	/* This already clips right. */
 	CHECKXY(vis,x,y);
  
-	*((uint8 *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x)=VIS_GC_FGCOLOR(vis);
+	*((uint8 *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x)=LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
 
 int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
-	*((uint8 *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x)=VIS_GC_FGCOLOR(vis);
+	*((uint8 *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x)=LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
@@ -50,17 +50,17 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 { 
 	CHECKXY(vis,x,y);
 
-	*((uint8 *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x)=(col&0xff);
+	*((uint8 *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x)=(col&0xff);
 
 	return 0;
 }
 
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 { 
-	if (pixel==NULL||x<0||y<0||x>=VIS_FB_WIDTH(vis)||y>=VIS_FB_HEIGHT(vis))
+	if (pixel==NULL||x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis))
 		return -1;
 
-	*pixel=*((uint8 *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x);
+	*pixel=*((uint8 *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x);
 
 	return 0;
 	

@@ -28,19 +28,19 @@
 
 int GGIputc(ggi_visual *vis, int x, int y, char c)
 {
-	ggi_uint col = VIS_GC_FGCOLOR(vis) | VIS_GC_BGCOLOR(vis);
+	ggi_uint col = LIBGGI_GC_FGCOLOR(vis) | LIBGGI_GC_BGCOLOR(vis);
 
 	CHECKXY(vis, x, y);
 
-	*(uint16 *)(((char *)VIS_FB_LINEAR(vis))+((x+y*VIS_FB_WIDTH(vis))<<1))=(col&0xFF00)|(unsigned char)c;
+	*(uint16 *)(((char *)LIBGGI_FB_LINEAR(vis))+((x+y*LIBGGI_FB_WIDTH(vis))<<1))=(col&0xFF00)|(unsigned char)c;
 	return 0;
 }
 
 int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 {
-	if ( x < (VIS_GC(vis)->cliptl.x) ) {
+	if ( x < (LIBGGI_GC(vis)->cliptl.x) ) {
 		int i, diff;
-		diff = (VIS_GC(vis)->cliptl.x) - x;
+		diff = (LIBGGI_GC(vis)->cliptl.x) - x;
 		for ( i = 0 ; *str && ( i < diff ) ; i++, x++ ) {
 			str++;
 		}
@@ -49,7 +49,7 @@ int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 	{
 		int count=0;
 		if ( *str ) {
-			for ( ; *str && ( x < (VIS_GC(vis)->clipbr.x) )
+			for ( ; *str && ( x < (LIBGGI_GC(vis)->clipbr.x) )
 			      ; str++, x++ )
 			{
 				int status;

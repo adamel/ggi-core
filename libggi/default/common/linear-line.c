@@ -46,7 +46,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
   int clip_first,clip_last;
   FBTYPE *fb,color;
 
-  color = VIS_GC_FGCOLOR(vis);
+  color = LIBGGI_GC_FGCOLOR(vis);
   
   x1 = orig_x1;
   y1 = orig_y1;
@@ -75,9 +75,9 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
     dx = -dx;
   }
 
-  w = VIS_FB_WIDTH(vis);
+  w = LIBGGI_FB_WIDTH(vis);
   
-  fb = ((FBTYPE *)VIS_FB_LINEAR(vis)) + y1*w+x1;
+  fb = ((FBTYPE *)LIBGGI_FB_LINEAR(vis)) + y1*w+x1;
   
   if (dx==0) {
     if (sy<0)

@@ -82,7 +82,7 @@ static void cycle_palette(TrueemuHook *th)
 ggi_event_mask GGIeventpoll(ggi_visual *vis, ggi_event_mask mask,
 			    struct timeval *tv)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	
 	return ggiEventPoll(th->parent, mask, tv);
 }
@@ -90,7 +90,7 @@ ggi_event_mask GGIeventpoll(ggi_visual *vis, ggi_event_mask mask,
 
 int GGIeventread(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	int err;
 

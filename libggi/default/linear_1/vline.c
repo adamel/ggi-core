@@ -37,24 +37,24 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	int i,sw,bm;
 
 	/* Clipping */
-	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
+	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		height-=diff;
 	}
-	if (y+height>(VIS_GC(vis)->clipbr.y)) {
-		height=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
+		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
 	if (height<=0) return 0;
 
 	bm=(0x80>>(x&7));
-	sw=(VIS_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
+	sw=(LIBGGI_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
 	adr+=(x>>3)+y*sw;
 
-	if(VIS_GC_FGCOLOR(vis)&1) 
+	if(LIBGGI_GC_FGCOLOR(vis)&1) 
 		for (i=height;i--;adr+=sw) *adr |= bm;
 	else
 		for (i=height;i--;adr+=sw) *adr &= ~bm;
@@ -68,11 +68,11 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	int i,sw,bm;
 
 	bm=(0x80>>(x&7));
-	sw=(VIS_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
+	sw=(LIBGGI_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
 	adr+=(x>>3)+y*sw;
 
-	if(VIS_GC_FGCOLOR(vis)&1) 
+	if(LIBGGI_GC_FGCOLOR(vis)&1) 
 		for (i=height;i--;adr+=sw) *adr |= bm;
 	else
 		for (i=height;i--;adr+=sw) *adr &= ~bm;
@@ -86,22 +86,22 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	int mask=0x80,sw,i,bm;
 
 	/* Clipping */
-	if (x< (VIS_GC(vis)->cliptl.x) ||
-	    x>=(VIS_GC(vis)->clipbr.x)) return 0;
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
+	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		height-=diff;
 		buff +=diff>>3;
 		mask>>=diff&7;
 	}
-	if (y+height>(VIS_GC(vis)->clipbr.y)) {
-		height=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
+		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
 
 	bm=(0x80>>(x&7));
-	sw=(VIS_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
+	sw=(LIBGGI_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
 	adr+=(x>>3)+y*sw;
 
 	for (i=0;i<height;i++,adr+=sw) {
@@ -124,10 +124,10 @@ int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	unsigned char *adr,*buff=(unsigned char *)buffer;
 	int mask,sw,i,bm;
 
-	if (x<0||y<0||x>=VIS_FB_WIDTH(vis)||y+height>VIS_FB_HEIGHT(vis)) return -1;
+	if (x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y+height>LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	sw=(VIS_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(VIS_FB_LINEAR(vis)));
+	sw=(LIBGGI_FB_WIDTH(vis))>>3;
+	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
 	adr+=(x>>3)+y*sw;
 
 	bm=(0x80>>(x&7));

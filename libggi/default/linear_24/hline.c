@@ -37,31 +37,31 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	unsigned char *colp =(unsigned char *)colors, *foo;
 	
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w<=0) return 0;
 
-	foo=(unsigned char *)VIS_FB_LINEAR(vis)+
-		(y*VIS_FB_WIDTH(vis)+x)*3;
+	foo=(unsigned char *)LIBGGI_FB_LINEAR(vis)+
+		(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 	while(((x)&3)&&w)
 	{  
-		*foo++=(VIS_GC_FGCOLOR(vis));
-		*foo++=(VIS_GC_FGCOLOR(vis)>>8);
-		*foo++=(VIS_GC_FGCOLOR(vis)>>16);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis));
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>8);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 		x++;w--;
 	};
 	for (i=0;i<4;i++) 
 	{
-		*colp++=(VIS_GC_FGCOLOR(vis));
-		*colp++=(VIS_GC_FGCOLOR(vis)>>8);
-		*colp++=(VIS_GC_FGCOLOR(vis)>>16);
+		*colp++=(LIBGGI_GC_FGCOLOR(vis));
+		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>8);
+		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 	}
 	bla=(unsigned int *)foo;
 	while (w>3) {
@@ -72,9 +72,9 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	};
 	foo=(unsigned char *)bla;
 	while (w) {
-		*foo++=(VIS_GC_FGCOLOR(vis));
-		*foo++=(VIS_GC_FGCOLOR(vis)>>8);
-		*foo++=(VIS_GC_FGCOLOR(vis)>>16);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis));
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>8);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 		w--;
 	};
 	return 0;
@@ -85,20 +85,20 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	unsigned int colors[3],*bla,i;
 	unsigned char *colp =(unsigned char *)colors, *foo;
 	
-	foo=(unsigned char *)VIS_FB_LINEAR(vis)+
-		(y*VIS_FB_WIDTH(vis)+x)*3;
+	foo=(unsigned char *)LIBGGI_FB_LINEAR(vis)+
+		(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 	while(((x)&3)&&w)
 	{  
-		*foo++=(VIS_GC_FGCOLOR(vis));
-		*foo++=(VIS_GC_FGCOLOR(vis)>>8);
-		*foo++=(VIS_GC_FGCOLOR(vis)>>16);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis));
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>8);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 		x++;w--;
 	};
 	for (i=0;i<4;i++) 
 	{
-		*colp++=(VIS_GC_FGCOLOR(vis));
-		*colp++=(VIS_GC_FGCOLOR(vis)>>8);
-		*colp++=(VIS_GC_FGCOLOR(vis)>>16);
+		*colp++=(LIBGGI_GC_FGCOLOR(vis));
+		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>8);
+		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 	}
 	bla=(unsigned int *)foo;
 	while (w>3) {
@@ -109,9 +109,9 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	};
 	foo=(unsigned char *)bla;
 	while (w) {
-		*foo++=(VIS_GC_FGCOLOR(vis));
-		*foo++=(VIS_GC_FGCOLOR(vis)>>8);
-		*foo++=(VIS_GC_FGCOLOR(vis)>>16);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis));
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>8);
+		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 		w--;
 	};
 	return 0;
@@ -122,29 +122,29 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	CHECKXYW(vis,x,y,w);
 
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 		buffer=((char *)buffer)+3*diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
-		memcpy((unsigned char *)VIS_FB_LINEAR(vis)+
-		       (y*VIS_FB_WIDTH(vis)+x)*3,buffer,w*3);
+		memcpy((unsigned char *)LIBGGI_FB_LINEAR(vis)+
+		       (y*LIBGGI_FB_WIDTH(vis)+x)*3,buffer,w*3);
 	}
 	return 0;
 }
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	if (x<0||y<0||x+w>VIS_FB_WIDTH(vis)||y>=VIS_FB_HEIGHT(vis)) return -1;
+	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	memcpy(buffer,(unsigned char *)VIS_FB_LINEAR(vis)+
-	       (y*VIS_FB_WIDTH(vis)+x)*3,w*3);
+	memcpy(buffer,(unsigned char *)LIBGGI_FB_LINEAR(vis)+
+	       (y*LIBGGI_FB_WIDTH(vis)+x)*3,w*3);
 
 	return 0;
 }

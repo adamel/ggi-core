@@ -35,7 +35,7 @@
  */
 ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		/* Return `BW' mapping
 		 */
 	case GT_1BIT: {
@@ -90,7 +90,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 	if (col==NULL) 
 		return -1;
 	
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 		/* Map `BW' pixel to color
 		 */
 	case GT_1BIT:
@@ -150,7 +150,7 @@ int GGIpackcolors(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 {
 	int i;
 	
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 	case GT_1BIT:
 	{
 		uint8 tmp=0,*obuf=(uint8 *)outbuf;
@@ -232,7 +232,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 {
 	int i;
 	
-	switch (VIS_MODE(vis)->graphtype) {
+	switch (LIBGGI_MODE(vis)->graphtype) {
 	case GT_1BIT:
 	{
 		uint8 *ibuf=(uint8 *)outbuf;

@@ -56,13 +56,13 @@ static ggi_gc *_ggiGC=NULL;
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
   
-  if (VIS_MODE(visual)) {
+  if (LIBGGI_MODE(visual)) {
 
     __localafb_len =
     __localdfb_len =
     __localrfb_len =
     __localwfb_len =
-      (((VIS_MODE(visual)->virt.x * VIS_MODE(visual)->virt.y) 
+      (((LIBGGI_MODE(visual)->virt.x * LIBGGI_MODE(visual)->virt.y) 
 		    & ~(MMAP_PAGE_SIZE - 1)) + MMAP_PAGE_SIZE);
 
     DPRINT("afb is this big: %d\n",__localafb_len);
@@ -80,7 +80,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   __localafb_len,
 				   PROT_READ | PROT_WRITE,
 				   MAP_SHARED,
-				   VIS_FD(visual),
+				   LIBGGI_FD(visual),
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 4);
@@ -91,7 +91,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   __localdfb_len,
 				   PROT_READ | PROT_WRITE,
 				   MAP_SHARED,
-				   VIS_FD(visual),
+				   LIBGGI_FD(visual),
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 8);
@@ -102,7 +102,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   __localrfb_len,
 				   PROT_READ,
 				   MAP_SHARED,
-				   VIS_FD(visual),
+				   LIBGGI_FD(visual),
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 16);
@@ -113,7 +113,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   __localwfb_len,
 				   PROT_WRITE,
 				   MAP_SHARED,
-				   VIS_FD(visual),
+				   LIBGGI_FD(visual),
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 32);
@@ -145,7 +145,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
   DPRINT("afb=%p, dfb=%p, rfb=%p, wfb=%p\n",
 	 __localafb, __localdfb, __localrfb, __localwfb);
 
-	if (VIS_GC(visual)==NULL) {
+	if (LIBGGI_GC(visual)==NULL) {
 		_ggiGC=malloc(sizeof(ggi_gc));
 		if (_ggiGC==NULL) {
 		  if (__localafb!=NULL)
@@ -164,18 +164,18 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 /*		_ggiLockInit(_ggiGC);*/
 	}
 
-	if (VIS_GC(visual)==NULL)
-		VIS_GC(visual)=_ggiGC;
+	if (LIBGGI_GC(visual)==NULL)
+		LIBGGI_GC(visual)=_ggiGC;
 
 	/* Linear framebuffer setup */
-	if (VIS_FB_LINEAR(visual) != NULL) {
-	  munmap(VIS_FB_LINEAR(visual), VIS_FB_LINEAR_SIZE(visual));
+	if (LIBGGI_FB_LINEAR(visual) != NULL) {
+	  munmap(LIBGGI_FB_LINEAR(visual), LIBGGI_FB_LINEAR_SIZE(visual));
 	}
-	VIS_FB_LINEAR(visual) = BANKFB;
-	VIS_FB_LINEAR_SIZE(visual) = BANKFB_LEN;
-	VIS_FB_BPP(visual) = 8;
-	VIS_FB_BPC(visual) = 8;
-	VIS_FB_BPA(visual) = 0;
+	LIBGGI_FB_LINEAR(visual) = BANKFB;
+	LIBGGI_FB_LINEAR_SIZE(visual) = BANKFB_LEN;
+	LIBGGI_FB_BPP(visual) = 8;
+	LIBGGI_FB_BPC(visual) = 8;
+	LIBGGI_FB_BPA(visual) = 0;
 
 	GGIdbinit(visual);
 
@@ -237,10 +237,10 @@ int GGIdlcleanup(ggi_visual *visual)
 	  munmap((char *)__localwfb,__localwfb_len); 
 	};
 	
-	if (VIS_GC(visual)==_ggiGC) {
-	  /*		_ggiLockDestroy(VIS_GC(visual));*/
-	  free(VIS_GC(visual));
-	  VIS_GC(visual)=NULL;
+	if (LIBGGI_GC(visual)==_ggiGC) {
+	  /*		_ggiLockDestroy(LIBGGI_GC(visual));*/
+	  free(LIBGGI_GC(visual));
+	  LIBGGI_GC(visual)=NULL;
 	  _ggiGC=NULL;
 	}
 	

@@ -36,10 +36,10 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 
 	CHECKXY(vis,x,y);
  
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+((y*VIS_FB_WIDTH(vis)+x)>>3);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+((y*LIBGGI_FB_WIDTH(vis)+x)>>3);
 	mask=0x80 >> (x&7);
 
-	if (VIS_GC_FGCOLOR(vis) & 1)
+	if (LIBGGI_GC_FGCOLOR(vis) & 1)
 		*ptr |= mask;
 	else
 		*ptr &= ~mask;
@@ -51,10 +51,10 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
 	uint8 *ptr,mask;
 
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+((y*VIS_FB_WIDTH(vis)+x)>>3);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+((y*LIBGGI_FB_WIDTH(vis)+x)>>3);
 	mask=0x80 >> (x&7);
 
-	if (VIS_GC_FGCOLOR(vis) & 1)
+	if (LIBGGI_GC_FGCOLOR(vis) & 1)
 		*ptr |= mask;
 	else
 		*ptr &= ~mask;
@@ -68,7 +68,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 
 	CHECKXY(vis,x,y);
  
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+((y*VIS_FB_WIDTH(vis)+x)>>3);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+((y*LIBGGI_FB_WIDTH(vis)+x)>>3);
 	mask=0x80 >> (x&7);
 
 	if (col&1)
@@ -83,10 +83,10 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 {
 	uint8 *ptr;
 
-	if (pixel==NULL||x<0||y<0||x>=VIS_FB_WIDTH(vis)||y>=VIS_FB_HEIGHT(vis))
+	if (pixel==NULL||x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis))
 		return -1;
  
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+((y*VIS_FB_WIDTH(vis)+x)>>3);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+((y*LIBGGI_FB_WIDTH(vis)+x)>>3);
 
 	*pixel = *ptr>>(~x&7) &1;
 

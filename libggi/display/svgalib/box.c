@@ -34,27 +34,27 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 {
 	int x2;
   
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		length-=diff;
 	}
-	if (y+length>(VIS_GC(vis)->clipbr.y)) {
-		length=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+length>(LIBGGI_GC(vis)->clipbr.y)) {
+		length=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x     +=diff;
 		width-=diff;
 	}
-	if (x+width>(VIS_GC(vis)->clipbr.x)) {
-		width=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+width>(LIBGGI_GC(vis)->clipbr.x)) {
+		width=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 
 	if (length<=0 || width<=0 ) 
 		return 0;
 
-	vga_setcolor(VIS_GC_FGCOLOR(vis));
+	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
 	x2 = width+x-1;
 	while(length--) {
 		vga_drawline(x,y,x2,y);
@@ -65,8 +65,8 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
-	int rowadd = (VIS_FB_BPP(vis)*width+7)/8/sizeof(uint8);
-	ggi_coord  tl=VIS_GC(vis)->cliptl, br=VIS_GC(vis)->clipbr;
+	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	ggi_coord  tl=LIBGGI_GC(vis)->cliptl, br=LIBGGI_GC(vis)->clipbr;
 
 	/* Pre-Clipping, so we don't call PutHline without need. */
 	if (y< tl.y) {
@@ -93,8 +93,8 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 	if (SVGA_PRIV(vis)->ismodex
 		&& width%4 == 0
 		&& x%4 == 0) {
-		vga_copytoplanar256(buffer, rowadd, ((y*VIS_MODE(vis)->virt.x+x))/4,
-							VIS_MODE(vis)->virt.x/4, width, length);
+		vga_copytoplanar256(buffer, rowadd, ((y*LIBGGI_MODE(vis)->virt.x+x))/4,
+							LIBGGI_MODE(vis)->virt.x/4, width, length);
 	} else
 		while(length--) {
 			ggiPutHLine(vis,x,y++,width,buffer);

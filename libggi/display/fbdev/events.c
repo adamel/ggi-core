@@ -40,7 +40,7 @@
 ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
-	fbdev_hook *ff = VIS_PRIVATE(vis);
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	ggi_event_mask evmask;
 

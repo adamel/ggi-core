@@ -33,9 +33,9 @@ int GGIfillscreen(ggi_visual *vis)
 {
 	/* Clipping is simple here */
 	return ggiDrawBox(vis,
-		VIS_GC(vis)->cliptl.x,
-		VIS_GC(vis)->cliptl.y,
-		VIS_GC(vis)->clipbr.x-VIS_GC(vis)->cliptl.x,
-		VIS_GC(vis)->clipbr.y-VIS_GC(vis)->cliptl.y);
+		LIBGGI_GC(vis)->cliptl.x,
+		LIBGGI_GC(vis)->cliptl.y,
+		LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x,
+		LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y);
 }
 

@@ -38,8 +38,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	grGlideInit();
 	grSstSelect(0);
 	
-	VIS_PRIVATE(vis) = glideinfo = malloc(sizeof(struct glide_hooks));
-	if (VIS_PRIVATE(vis) == NULL)
+	LIBGGI_PRIVATE(vis) = glideinfo = malloc(sizeof(struct glide_hooks));
+	if (LIBGGI_PRIVATE(vis) == NULL)
 	{
 		
 		return GGI_DL_ERROR;
@@ -71,8 +71,8 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	signal(SIGALRM, SIG_IGN);
 	
-	if (VIS_FD(vis) > -1)
-		close(VIS_FD(vis));
+	if (LIBGGI_FD(vis) > -1)
+		close(LIBGGI_FD(vis));
 	
 	grGlideShutdown();
 	

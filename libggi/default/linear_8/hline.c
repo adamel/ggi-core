@@ -33,26 +33,26 @@
 int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
-		memset((char *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x,
-		       VIS_GC_FGCOLOR(vis),w);
+		memset((char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x,
+		       LIBGGI_GC_FGCOLOR(vis),w);
 	}
 	return 0;
 }
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-        memset((char *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x,
-	       VIS_GC_FGCOLOR(vis),w);
+        memset((char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x,
+	       LIBGGI_GC_FGCOLOR(vis),w);
 	return 0;
 }
 
@@ -61,18 +61,18 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	char *mem;
 
 	/* Clipping */
-	if (y<(VIS_GC(vis)->cliptl.y) || y>=(VIS_GC(vis)->clipbr.y)) return 0;
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
 		buffer=((char *)buffer)+diff;
 	}
-	if (x+w>(VIS_GC(vis)->clipbr.x)) {
-		w=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
-		mem=(char *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x;
+		mem=(char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x;
 		memcpy(mem,buffer,w);
 	}
 	return 0;
@@ -80,9 +80,9 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	if (x<0||y<0||x+w>VIS_FB_WIDTH(vis)||y>=VIS_FB_HEIGHT(vis)) return -1;
+	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	memcpy(buffer,(char *)VIS_FB_LINEAR(vis)+y*VIS_FB_WIDTH(vis)+x,w);
+	memcpy(buffer,(char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x,w);
 
 	return 0;
 }

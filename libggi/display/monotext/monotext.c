@@ -365,7 +365,7 @@ static uint8 dest_buf[8192];
 static inline void get_source_lines(ggi_visual *vis, int x, int y, int w,
 				   uint8 *src)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	int stride = mt->size.x * mt->accuracy.x * mt->squish.x;
 
@@ -384,7 +384,7 @@ static inline void get_source_lines(ggi_visual *vis, int x, int y, int w,
 
 int monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	int step_x = mt->accuracy.x * mt->squish.x;
 	int step_y = mt->accuracy.y * mt->squish.y;
@@ -418,7 +418,7 @@ int monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 
 int monotextFlush(ggi_visual *vis)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	int sx = MAX(mt->modified_tl.x, vis->gc->cliptl.x);
 	int sy = MAX(mt->modified_tl.y, vis->gc->cliptl.y);
@@ -462,7 +462,7 @@ static void do_flush_SYNC(int unused)
 #ifdef NO_GAME_OF_PING_PONG
 	if (_sync_vis != NULL) {
 
-		MonotextHook *mt = VIS_PRIVATE(_sync_vis);
+		MonotextHook *mt = LIBGGI_PRIVATE(_sync_vis);
 
 		kill(mt->sync_process, SYNCSIGNAL);
 	}
@@ -471,13 +471,13 @@ static void do_flush_SYNC(int unused)
 
 int monotextOpen(ggi_visual *vis)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	ggi_coord child_size;
 
 
-	mt->child_gt = VIS_MODE(vis)->graphtype;
-	mt->size     = VIS_MODE(vis)->visible;
+	mt->child_gt = LIBGGI_MODE(vis)->graphtype;
+	mt->size     = LIBGGI_MODE(vis)->visible;
 
 	DPRINT("display-monotext: Open (size=%dx%d accuracy=%dx%d "
 		"squish=%dx%d)\n", mt->size.x, mt->size.y,
@@ -565,7 +565,7 @@ int monotextOpen(ggi_visual *vis)
 
 int monotextClose(ggi_visual *vis)
 {
-	MonotextHook *mt = VIS_PRIVATE(vis);
+	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	signal(SYNCSIGNAL, SIG_IGN);
 	_sync_vis = NULL;

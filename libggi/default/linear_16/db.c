@@ -37,24 +37,24 @@ int GGIdbinit(ggi_visual *visual)
        	db->app_private=db->lib_private=db->drv_private=NULL;
        	db->layout=blPixelLinearBuffer;
        	db->buffer.pixellinearbuffer.read=
-       	db->buffer.pixellinearbuffer.write=VIS_FB_LINEAR(visual);
+       	db->buffer.pixellinearbuffer.write=LIBGGI_FB_LINEAR(visual);
        	db->buffer.pixellinearbuffer.page_size=0; /* FIXME. Find that out. */
        	db->buffer.pixellinearbuffer.access=2|4|8;
        	db->buffer.pixellinearbuffer.align=2;
        	db->buffer.pixellinearbuffer.swap=0;
        	db->buffer.pixellinearbuffer.write_mask=0xffffffff;
        	db->buffer.pixellinearbuffer.bpp=16;
-       	db->buffer.pixellinearbuffer.stride=VIS_FB_WIDTH(visual)*2;
+       	db->buffer.pixellinearbuffer.stride=LIBGGI_FB_WIDTH(visual)*2;
        	db->buffer.pixellinearbuffer.origin.x=
        	db->buffer.pixellinearbuffer.origin.y=0;
-       	db->buffer.pixellinearbuffer.size.x=VIS_FB_WIDTH(visual);
-       	db->buffer.pixellinearbuffer.size.y=VIS_FB_HEIGHT(visual);
+       	db->buffer.pixellinearbuffer.size.x=LIBGGI_FB_WIDTH(visual);
+       	db->buffer.pixellinearbuffer.size.y=LIBGGI_FB_HEIGHT(visual);
        	strcpy(db->buffer.pixellinearbuffer.colorstring,"RGB");
        	db->buffer.pixellinearbuffer.setup=sp16a16r5g6b5;
 	/* numpad and PADs missing ! FIXME ! */
 
-       	db->next=VIS_DB(visual);
-	VIS_DB(visual)=db;
+       	db->next=LIBGGI_DB(visual);
+	LIBGGI_DB(visual)=db;
 
 	return 0;	/* Always succeed */
 }

@@ -33,17 +33,17 @@ int GGIfillscreen(ggi_visual *vis)
 {
 	XSetWindowBackground(XLIB_PRIV(vis)->display,
 						 XLIB_PRIV(vis)->window,
-						 VIS_GC(vis)->fg_color);
-	if (VIS_GC(vis)->cliptl.x > 0
-		|| VIS_GC(vis)->cliptl.y > 0
-		|| VIS_GC(vis)->clipbr.x < VIS_MODE(vis)->virt.x
-		|| VIS_GC(vis)->clipbr.y < VIS_MODE(vis)->virt.x) 
+						 LIBGGI_GC(vis)->fg_color);
+	if (LIBGGI_GC(vis)->cliptl.x > 0
+		|| LIBGGI_GC(vis)->cliptl.y > 0
+		|| LIBGGI_GC(vis)->clipbr.x < LIBGGI_MODE(vis)->virt.x
+		|| LIBGGI_GC(vis)->clipbr.y < LIBGGI_MODE(vis)->virt.x) 
 		XClearArea(XLIB_PRIV(vis)->display,
 				   XLIB_PRIV(vis)->window,
-				   VIS_GC(vis)->cliptl.x,
-				   VIS_GC(vis)->cliptl.y,
-				   VIS_GC(vis)->clipbr.x-VIS_GC(vis)->cliptl.x,
-				   VIS_GC(vis)->clipbr.y-VIS_GC(vis)->cliptl.y,
+				   LIBGGI_GC(vis)->cliptl.x,
+				   LIBGGI_GC(vis)->cliptl.y,
+				   LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x,
+				   LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y,
 				   False);
 	else
 		XClearWindow(XLIB_PRIV(vis)->display,

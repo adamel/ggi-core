@@ -107,7 +107,7 @@ static ggi_graphtype _GGIautodepth(ggi_visual *vis)
 
 static int _GGIbasiccheck(ggi_visual *vis,ggi_mode *tm, XVisualInfo *vinfo)
 {
-	struct Xhooks *xhook=VIS_PRIVATE(vis);
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	unsigned int bits_per_pixel;
 
 	bits_per_pixel = _GGIgetbpp(vis);
@@ -175,7 +175,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	}
 
-	xhook=VIS_PRIVATE(vis);
+	xhook=LIBGGI_PRIVATE(vis);
 
 	if(tm->visible.x==GGI_AUTO) 
 		tm->visible.x = tm->virt.x==GGI_AUTO? 640 : tm->virt.x;
@@ -233,7 +233,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	
 		/* We assume the mode in the visual to be o.k. */
-	memcpy(tm,VIS_MODE(vis),sizeof(ggi_mode));
+	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 
 	return 0;
 }

@@ -28,17 +28,17 @@
 
 ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
-	return ggiMapColor(((struct TileHooks *)VIS_PRIVATE(vis))->vislist[0], col);
+	return ggiMapColor(((struct TileHooks *)LIBGGI_PRIVATE(vis))->vislist[0], col);
 }
 
 int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 {
-	return ggiUnmapPixel(((struct TileHooks *)VIS_PRIVATE(vis))->vislist[0], pixel, col);
+	return ggiUnmapPixel(((struct TileHooks *)LIBGGI_PRIVATE(vis))->vislist[0], pixel, col);
 }
 
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
-	struct TileHooks *tilehook = VIS_PRIVATE(vis);
+	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i;
 	for(i = 0; i<tilehook->numvis; i++)
 		if(ggiSetPaletteVec(tilehook->vislist[i], start, len, colormap))
@@ -49,5 +49,5 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 
 int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
-	return ggiGetPaletteVec(((struct TileHooks *)VIS_PRIVATE(vis))->vislist[0], start, len, colormap);
+	return ggiGetPaletteVec(((struct TileHooks *)LIBGGI_PRIVATE(vis))->vislist[0], start, len, colormap);
 }

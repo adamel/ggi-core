@@ -39,7 +39,7 @@ static ggi_gcon *_ggiGC=NULL;
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
-	if (VIS_GC(visual)==NULL) {
+	if (LIBGGI_GC(visual)==NULL) {
 		_ggiGC=malloc(sizeof(ggi_gcon));
 		if (_ggiGC==NULL) {
 			return GGI_DL_ERROR;
@@ -48,8 +48,8 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 /*		_ggiLockInit(_ggiGC);*/
 	}
 
-	if (VIS_GC(visual)==NULL)
-		VIS_GC(visual)=_ggiGC;
+	if (LIBGGI_GC(visual)==NULL)
+		LIBGGI_GC(visual)=_ggiGC;
 
 	/* Color mapping 
 	 */
@@ -87,10 +87,10 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 int GGIdlcleanup(ggi_visual *visual)
 {
-	if (VIS_GC(visual)==_ggiGC) {
-/*		_ggiLockDestroy(VIS_GC(visual));*/
-		free(VIS_GC(visual));
-		VIS_GC(visual)=NULL;
+	if (LIBGGI_GC(visual)==_ggiGC) {
+/*		_ggiLockDestroy(LIBGGI_GC(visual));*/
+		free(LIBGGI_GC(visual));
+		LIBGGI_GC(visual)=NULL;
 		_ggiGC=NULL;
 	}
 

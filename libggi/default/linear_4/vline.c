@@ -31,14 +31,14 @@
 int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
 	uint8 *ptr;
-	int w=VIS_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_WIDTH(vis)>>1;
 	uint8 shift = (x & 0x01) << 2;
-	uint8 color=VIS_GC_FGCOLOR(vis) >> (shift^4);
+	uint8 color=LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
 	uint8 mask = 0x0f << shift;
 	
 	CHECKXYH(vis,x,y,height);
 
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
 
 	for(;height>0;height--,ptr+=w) 
 		*ptr=color | (*ptr & mask); 
@@ -49,12 +49,12 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
 	uint8 *ptr;
-	int w=VIS_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_WIDTH(vis)>>1;
 	uint8 shift = (x & 0x01) << 2;
-	uint8 color=VIS_GC_FGCOLOR(vis) >> (shift^4);
+	uint8 color=LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
 	uint8 mask = 0x0f << shift;
 	
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
 
 	for(;height>0;height--,ptr+=w) 
 		*ptr=color | (*ptr & mask); 
@@ -65,14 +65,14 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	uint8 *ptr,*pixels=(uint8 *)buffer;
-	int w=VIS_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_WIDTH(vis)>>1;
 	uint8 shift = (x & 0x01) << 2;
 	uint8 mask = 0x0f << shift;
 	uint8 antishift = shift ^ 4;
 	
 	CHECKXYH(vis,x,y,height);
 
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
 
 	for(; height > 1; height-=2, ptr+=(w<<1)) {
 		*ptr=(*pixels >> shift) | (*ptr & mask);
@@ -89,14 +89,14 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	uint8 *ptr,*pixels=(uint8 *)buffer;
-	int w=VIS_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_WIDTH(vis)>>1;
 	uint8 shift = (x & 0x01) << 2;
 	uint8 mask = 0x0f << shift;
 	uint8 antishift = shift ^ 4;
 	
 	CHECKXYH(vis,x,y,height);
 
-	ptr=(uint8 *)VIS_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
 
 	/* Warning: unnecessary bit operations ahead! */
 	for (; height > 1; height-=2, ptr+=w<<1) {

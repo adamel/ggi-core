@@ -48,13 +48,13 @@ int GGIcrossblit(ggi_visual *src,int sx,int sy,int sw,int sh,
 	}
 
 	if (!buf || sx<0 || sy<0 || dx<0 || dy <0 ||
-	            sx+sw>VIS_FB_WIDTH(src) || sy+sh>VIS_FB_HEIGHT(src) ||
-	            dx+dw>VIS_FB_WIDTH(dst) || dy+dh>VIS_FB_HEIGHT(dst) )
+	            sx+sw>LIBGGI_FB_WIDTH(src) || sy+sh>LIBGGI_FB_HEIGHT(src) ||
+	            dx+dw>LIBGGI_FB_WIDTH(dst) || dy+dh>LIBGGI_FB_HEIGHT(dst) )
 		return fallback_crossblit(src,sx,sy,sw,sh,dst,dx,dy,dw,dh);
 
 	/* O.K. - destination has a suitable buffer. Now let's fly ... */
 	
-	srcp=(char *)((uint32 *)VIS_FB_LINEAR(src)+sy*VIS_FB_WIDTH(src)+sx);
+	srcp=(char *)((uint32 *)LIBGGI_FB_LINEAR(src)+sy*LIBGGI_FB_WIDTH(src)+sx);
 	dstp=(char *)plb->write+dy*plb->stride+dx*sizeof(uint32);
 
 	if (sw==dw&&sh==dh) {	/* NOSTRETCH */
@@ -63,7 +63,7 @@ int GGIcrossblit(ggi_visual *src,int sx,int sy,int sw,int sh,
 		while(sh--) {
 			memcpy(dstp,srcp,dw);
 			dstp+=plb->stride;
-			srcp+=VIS_FB_WIDTH(src)*sizeof(uint32);
+			srcp+=LIBGGI_FB_WIDTH(src)*sizeof(uint32);
 		}
 
 	} else {		/* STETCH */
@@ -76,7 +76,7 @@ int GGIcrossblit(ggi_visual *src,int sx,int sy,int sw,int sh,
 		dty=dy+dh;dtx=dx+dw;
 	
 		/* The basic stretching core. Please speed me up. Teunis ? */
-		for(;sy<ty;sy++,srcp+=VIS_FB_WIDTH(src)*sizeof(uint32)) {
+		for(;sy<ty;sy++,srcp+=LIBGGI_FB_WIDTH(src)*sizeof(uint32)) {
 			erry+=dh;
 			if (erry<=0) continue;
 

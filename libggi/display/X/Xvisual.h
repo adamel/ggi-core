@@ -41,12 +41,12 @@ extern int XShmQueryExtension(Display *);
 #include "ggi-dl.h"
 
 #define MANSYNC_CHILD
-#define MANSYNC_ISASYNC (((struct Xhooks *)VIS_PRIVATE(vis))->isasync)
+#define MANSYNC_ISASYNC (((struct Xhooks *)LIBGGI_PRIVATE(vis))->isasync)
 #define MANSYNC_DOFLUSH _GGIdoflush(xhk)
 
 #ifdef MANSYNC_CHILD
-#define MANSYNC_CHILDPID (((struct Xhooks *)VIS_PRIVATE(vis))->syncpid)
-#define MANSYNC_OLDHANDLER (((struct Xhooks *)VIS_PRIVATE(vis))->oldsynchandler)
+#define MANSYNC_CHILDPID (((struct Xhooks *)LIBGGI_PRIVATE(vis))->syncpid)
+#define MANSYNC_OLDHANDLER (((struct Xhooks *)LIBGGI_PRIVATE(vis))->oldsynchandler)
 #endif
 
 
@@ -79,7 +79,7 @@ struct Xhooks {
 	uint8 relptr_keymask;
 };
 
-#define XLIB_PRIV(vis) ((struct Xhooks *)VIS_PRIVATE(vis))
+#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
 
 #define RELPTR_KEYS { XK_Control_L, XK_Alt_L, 'm' }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))

@@ -79,7 +79,7 @@ int ggiTest1Attach(ggi_visual_t vis)
 	printf("Attached Test1 extension to %p. rc=%i\n", vis, rc);
 
 	if (rc==0) {	/* We are actually creating the primary instance. */
-		strcpy(VIS_EXT(vis,ggiTest1ID),"Test 1 private Data !");
+		strcpy(LIBGGI_EXT(vis,ggiTest1ID),"Test 1 private Data !");
 		/* Now fake an "API change" so the right libs get loaded */
 		changed(vis,GGI_CHG_APILIST);
 	}
@@ -98,10 +98,10 @@ int ggiTest1Detach(ggi_visual_t vis)
 
 void ggiTest1PrintLocaldata(ggi_visual_t vis)
 {
-	printf("%s\n",(char *)VIS_EXT(vis,ggiTest1ID));
+	printf("%s\n",(char *)LIBGGI_EXT(vis,ggiTest1ID));
 }
 
 void ggiTest1SetLocaldata  (ggi_visual_t vis,char *content)
 {
-	strcpy(VIS_EXT(vis,ggiTest1ID),content);
+	strcpy(LIBGGI_EXT(vis,ggiTest1ID),content);
 }

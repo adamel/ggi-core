@@ -33,21 +33,21 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 {
   /* Do correct clipping so we can use faster _ggiDrawHLine */
   
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		length-=diff;
 	}
-	if (y+length>(VIS_GC(vis)->clipbr.y)) {
-		length=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+length>(LIBGGI_GC(vis)->clipbr.y)) {
+		length=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
-	if (x< (VIS_GC(vis)->cliptl.x)) {
-		int diff=(VIS_GC(vis)->cliptl.x)-x;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x     +=diff;
 		width-=diff;
 	}
-	if (x+width>(VIS_GC(vis)->clipbr.x)) {
-		width=(VIS_GC(vis)->clipbr.x)-x;
+	if (x+width>(LIBGGI_GC(vis)->clipbr.x)) {
+		width=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 
 	if (length<=0 || width<=0 ) 
@@ -61,20 +61,20 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
-	int rowadd = (VIS_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
 
 	/* Pre-Clipping, so we don't call PutHline without need. */
 
-	if (y< (VIS_GC(vis)->cliptl.y)) {
-		int diff=(VIS_GC(vis)->cliptl.y)-y;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		length-=diff;
 		buffer = (uint8 *)(buffer)+rowadd*diff; 
 	}
-	if (y+length>=(VIS_GC(vis)->clipbr.y)) {
-		length=(VIS_GC(vis)->clipbr.y)-y;
+	if (y+length>=(LIBGGI_GC(vis)->clipbr.y)) {
+		length=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
-	if (length<0||x>=VIS_GC(vis)->clipbr.x||x+width<=VIS_GC(vis)->cliptl.x) 
+	if (length<0||x>=LIBGGI_GC(vis)->clipbr.x||x+width<=LIBGGI_GC(vis)->cliptl.x) 
 		return 0;
 
 	while(length--) {
@@ -87,7 +87,7 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 
 int GGIgetbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
-	int rowadd = (VIS_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
 
 	/* Unclipped - get */
 	while (length--) {

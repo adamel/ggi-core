@@ -43,7 +43,7 @@ int GGIputs(ggi_visual *vis,int x,int y,const char *str)
 	while(*str) {
 		ggiPutc(vis,x,y,*str++);
 		rc++;
-		if ((x+=8)>=VIS_FB_WIDTH(vis)) {
+		if ((x+=8)>=LIBGGI_FB_WIDTH(vis)) {
 			x=0;y+=8;
 		}
 	}
