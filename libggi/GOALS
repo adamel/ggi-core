@@ -10,7 +10,8 @@ Pr Task						Developer
 
 ++ move all these input drivers to GII system		
 	terminfo				mentalguy	0%
-	xf86dga,tele				???
+	tele					andrew		0%
+	xf86dga					???
 
 ++ Improve speed.c to do more regression tests  becka		2%
    Add a test script that runs the tests on a selected set of
