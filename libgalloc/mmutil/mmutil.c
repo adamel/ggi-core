@@ -102,7 +102,7 @@ int rm_remove(rm_rangelist rangelist, int idx)
 	if ((idx2 + 1 + RM_ALLOC_STEP) > rangelist->alloced) {
 		rm_range ptr;
 		ptr = realloc(rangelist->range,
-			      rangelist->alloced - RM_ALLOC_STEP);
+			      sizeof(*(rangelist->range))*(rangelist->alloced - RM_ALLOC_STEP));
 		if (ptr != NULL) {
 			rangelist->range = ptr;
 			rangelist->alloced -= RM_ALLOC_STEP;
@@ -151,7 +151,7 @@ int rm_add(rm_rangelist rangelist,
 		rm_range ptr;
 
 		ptr = realloc(rangelist->range, 
-			      rangelist->alloced + RM_ALLOC_STEP);
+			      sizeof(*(rangelist->range))*(rangelist->alloced + RM_ALLOC_STEP));
 		if (ptr == NULL) return RM_ENOMEM;
 		rangelist->range = ptr;
 		rangelist->alloced += RM_ALLOC_STEP;
