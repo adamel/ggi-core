@@ -162,7 +162,7 @@ static int fkey_doload(const char *filename,fkey_priv *priv) {
 		return GGI_ENOFILE;
 	}
 	while(fgets(buffer,2048,infile)) {
-		if ( 10 != sscanf(buffer,"%d %d %d %d %d %d %d %d %d %d",
+		if ( 10 != sscanf(buffer,"%u %u %u %u %u %u %u %u %u %u",
 			&mapbuf.modifier_mask,
 			&mapbuf.modifier_value,
 			&mapbuf.buttonin,
