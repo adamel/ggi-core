@@ -10,8 +10,8 @@ linked lists of resources which are handled with the opaque types
 types are opaque because inside is linked list control structure, and some
 other LibGAlloc accounting information.  Since it is opaque, access to the
 values inside is forbidden, except for the items for which API functions
-are provided to access, which mainly alter the type and the storage parameters
-of the resource.  Values that may be assigned to the type and the storage
+are provided to access, which mainly alter the type and the state of the
+resource.  Values that may be assigned to the type and the state
 parameters are defined in <filename>ggi/ga_prop.h</filename>.
 </para>
 <para>
@@ -325,14 +325,15 @@ where resources are the character "R", resource caps are the character
 valid $req.  Capish?
 </para>
 <para>
-The way GA_RT_FRAME resources are treated, as described above, is a 
+The special way GA_RT_FRAME resources are treated, as described above, is a 
 desirable behavior for resources of other types in some situations.  However,
 since there may be more than one of each of these resources, there must
 be a way to tell which of the resources you are attempting to upsize.
 To do this you place the resource in a tag group, by picking an integer
 value to be your "tag" and applying it to the resource.  All resources that 
 have the same (non-zero) tag value are considered to be part of the same 
-tag group.
+tag group.  There is more to tag groups than upsizing, though; see the section 
+on tag groups for more information.
 </para>
 </sect1>
 <sect1 id="resource-state">
@@ -432,13 +433,66 @@ reallocated or interrupted in any way will fail.
 <title>The "shared" flag designates a sharable resource</title>
 <para>
 The <symbol/RS_STATE_SHARED/ flag is only set by LibGAlloc.  When it has
-been set it means the resource can be shared.  See the sections on storage
-properties (specifically the <symbol/GA_STORAGE_COPYONWRITE/) for 
-details on how shared resources work.
+been set it means the resource properties structure can be/is shared.
+Certain types of negotiations require a resource to appear multiple
+times in the request list; sharing the properties structure is done in
+these cases for efficiency and simplicity of internal code.
 </para>
 </sect2>
 
 </sect1>
+
+<sect2 id="rsstate-tags">
+<title>The "tag" feild defines advanced list structure.</title>
+<para>
+Resources are considered to be in a "tag" group if the bits masked 
+by GA_STATE_TAG are non-zero.  There are two types of tag groups,
+one which has tanks in it, the other which has motors and carbs;
+and they work a bit differently.
+</para>
+<para>
+Tag groups containing tanks are processed as follows: each time a tank resource
+of that tag group is encountered, it, and the resources attached to it, 
+are negotiated as they normally would be, but it is assumed that they will be 
+reusing the same storage areas that previous resources in the tag group 
+used (if more space is needed for this resource than for any of the
+previous resources inthe tag group, a larger area is requested).  The user is 
+responsible at this point for not trying to use the resources simultaneously, 
+and for initializing the storage areas after another resource has been using 
+them.  Note that GA_RT_FRAME resources are implicitly in a tag group with 
+any other GA_RT_FRAME resources.  Now, it is easy to see that the process 
+of "upsizing" a resource is nothing more than requesting a second, bigger
+resource that shares the same storage area, and forgetting that the first one
+exists.
+</para>
+<para>
+In a tank tag group, compound resources interact with the tag group
+as follows: any resources marked seeabove and in the same compound must 
+exist simultaneously with each other and so they do not share storage
+area with each other even though they share the same tag; they only 
+share storage with resources in other compound resources.  Any resources in
+the compound which are not marked as part of the tag group cause allocation 
+of new storage areas, even if they exist in previous compunds in that 
+tag group... so be sure to join your seeaboves into the tag group,
+as well.
+</para>
+<para>
+Note also that if you wish to upsize a resource and it's attached seeaboves,
+e.g. Z-Buffers, they must appear in both the original compound resource,
+and in the second "upsize" resource -- do not assume that because you have
+requested a Z-buffer above in the list that it is implicitly requested
+for other resources in the same tag group; it is not.
+</para>
+<para>
+Now, for tag groups containing motors and carbs, the handling is slightly
+different.  Generally these consist of one or more motors and a lot of carbs.
+The carbs are attached to tank compound resources, and this is how the
+tank-carb-motor pipleine is glued together.  If negotiation of a carb 
+succeeds, it means that the tank it is attached to has a valid path (the carb)
+through which its data can be sent to any of the motors which are in the 
+same tag group as the carb.
+</para>
+</sect2>
 
 <sect1 id="resource-funcs">
 <title>Functions used to manipulate the resource structure</title>
