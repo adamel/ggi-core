@@ -186,6 +186,31 @@ void setcolors(void)
 	black=ggiMapColor(vis, &col);
 }
 
+int circle(ggi_visual_t vis,int xcenter,int ycenter,int radius)
+{
+        /* easiest implementation, not time-optimised on weird archs. */
+        int x,y,od,md,sd;
+
+        /* original clipping code deleted. Leave clipping to ggiDrawPixel */
+        /* shouldn't clip in this application anyway. */
+
+        x=radius;y=md=0;
+        while(x>=y) {
+          ggiDrawPixel(vis,xcenter-y,ycenter-x);
+          ggiDrawPixel(vis,xcenter+y,ycenter-x);
+          ggiDrawPixel(vis,xcenter+x,ycenter-y);
+          ggiDrawPixel(vis,xcenter-x,ycenter-y);
+          ggiDrawPixel(vis,xcenter-x,ycenter+y);
+          ggiDrawPixel(vis,xcenter+x,ycenter+y);
+          ggiDrawPixel(vis,xcenter+y,ycenter+x);
+          ggiDrawPixel(vis,xcenter-y,ycenter+x);
+          od=md+y+y+1;sd=od-x-x-1;y++;md=od;
+          if (abs(sd)<abs(od)) {x--;md=sd;}
+        }
+
+        return(0);
+}
+
 void testpattern(void)
 {
 	int xmax, ymax;
@@ -251,7 +276,7 @@ void testpattern(void)
 		ggiDrawHLine(vis,0,PARTY(i),xmax);
 	}
 
-#define ggiDrawCircle(v,x,y,r) ggiDrawBox(v,(x)-(r),(y)-(r),(x)+(r),(y)+(r))
+#define ggiDrawCircle(v,x,y,r) circle(v,x,y,r)
 
 	ggiDrawCircle(vis,PARTX(1),PARTY(1),PARTHEIGHT);
 	ggiDrawCircle(vis,PARTX(PARTSHOR-1),PARTY(1),PARTHEIGHT);
