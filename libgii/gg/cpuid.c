@@ -38,12 +38,13 @@ enum gg_swartype swars_enabled = GG_SWAR_ALL;
 #define HAVE_SWARTYPE_IMPLEMENTATION
 
 /* If I read things right, all sparc64 have VIS. */
-enum gg_swartype ggGetSwarType(void) {
+enum gg_swartype ggGetSwarType(void)
+{
 	cpuid_tested = 1;
 	return (swars_enabled & (GG_SWAR_VIS | GG_SWAR_64BITC | GG_SWAR_NONE));
 }
-
 #endif
+
 
 #ifdef COMPILING_FOR_ALPHA
 #define HAVE_THIS_ARCH
@@ -54,7 +55,8 @@ enum gg_swartype ggGetSwarType(void) {
 
 #define HAVE_SWARTYPE_IMPLEMENTATION
 
-enum gg_swartype ggGetSwarType(void) {
+enum gg_swartype ggGetSwarType(void)
+{
 	if (!cpuid_tested) {
 		unsigned long rvb, rc;
 
@@ -67,9 +69,27 @@ enum gg_swartype ggGetSwarType(void) {
 	return (swars_enabled & 
 		(swars_detected | GG_SWAR_64BITC | GG_SWAR_NONE));
 }
+#endif
+#endif
 
+
+#ifdef COMPILING_FOR_POWERPC
+#define HAVE_THIS_ARCH
+#define HAVE_SWARTYPE_IMPLEMENTATION
+
+enum gg_swartype ggGetSwarType(void)
+{
+	if (!cpuid_tested) {
+#warning Add test to distinguish between Motorola G3 and G4. G4 has ALTIVEC.
+#warning Add test for IBM PPC, which is a 64bit CPU.
+
+		cpuid_tested = 1;
+	}	/* if */
+	return (swars_enabled & 
+		(swars_detected | GG_SWAR_32BITC | GG_SWAR_NONE));
+}	/* ggGetSwarType */
 #endif
-#endif
+
 
 
 #ifdef	COMPILING_FOR_X86
@@ -646,16 +666,18 @@ enum gg_swartype ggGetSwarType(void)
 
 #ifndef HAVE_SWARTYPE_IMPLEMENTATION
 enum gg_swartype ggGetSwarType(void)
-{ 
+{
 	/* By default we assume the C SWARs all are faster if the arch
 	 * has the types. This may not be true everywhere, but those archs 
 	 * can define their own implementation.
 	 */
 	return GG_SWAR_NONE | GG_SWAR_32BITC /* This needs ifdeffing too */
 
+#if 0	/* Better assume to have 32bit machines by default. */
 # ifdef GG_HAVE_INT64
 	| GG_SWAR_64BITC
 # endif
+#endif
 	;
 };
 #endif

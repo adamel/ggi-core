@@ -35,6 +35,7 @@
 #undef COMPILING_FOR_X86
 #undef COMPILING_FOR_SPARC64
 #undef COMPILING_FOR_ALPHA
+#undef COMPILING_FOR_POWERPC
 
 /*  Defines if CC can compile various asm opcodes  */
 #undef CC_CAN_CPUID
