@@ -46,13 +46,13 @@
 #define SPACEORB_FD(vis)	(FBDEV_PRIV(vis)->orb_fd)
 #define SPACEORB_PRIV(vis)	(FBDEV_PRIV(vis)->orb_priv)
 
-#include "../L_common/vtswitch.inc"
-#include "../L_common/key_trans.inc"
-#include "../L_common/keyboard.inc"
-#include "../L_common/mouse.inc"
+#include "../Linux_common/vtswitch.inc"
+#include "../Linux_common/key_trans.inc"
+#include "../Linux_common/keyboard.inc"
+#include "../Linux_common/mouse.inc"
 
-/* #include "../L_common/joystick.inc" */
-/* #include "../L_common/spaceorb.inc" */
+/* #include "../Linux_common/joystick.inc" */
+/* #include "../Linux_common/spaceorb.inc" */
 
 
 /* ---------------------------------------------------------------------- */
