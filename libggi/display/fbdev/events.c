@@ -72,7 +72,7 @@ static void fbdev_send_expose_event(ggi_visual *vis)
 	ev.any.origin = EV_ORIGIN_NONE;
 	ev.any.target = EV_TARGET_NONE;
 
-	EV_TIMESTAMP(& ev);
+	GII_EV_TIMESTAMP(& ev);
 
 	ev.expose.x = ev.expose.y = 0;
 	ev.expose.w = LIBGGI_VIRTX(vis);

@@ -179,7 +179,7 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	kbd_event.key.origin = EV_ORIGIN_NONE;
 	kbd_event.key.target = EV_TARGET_NONE;
 
-	EV_TIMESTAMP(& kbd_event);
+	GII_EV_TIMESTAMP(& kbd_event);
 
 	GGIevqueueadd(vis, &kbd_event);
 }

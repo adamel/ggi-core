@@ -199,7 +199,7 @@ if (t==NULL) {
 				ggievent.any.size=sizeof(ggi_pbutton_event);
 				break;
 		}
-		EV_TIMESTAMP(&ggievent);
+		GII_EV_TIMESTAMP(&ggievent);
 
 		if (ggievent.any.type) _ggiEvQueueAdd(vis,&ggievent);
 		evmask = _ggiEvQueueSeen(vis,mask);

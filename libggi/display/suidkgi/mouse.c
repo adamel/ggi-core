@@ -129,7 +129,7 @@ static void mouse_send_movement(MouseState *mstate, int dx, int dy)
 		mouse_event.pmove.origin = EV_ORIGIN_NONE;
 		mouse_event.pmove.target = EV_TARGET_NONE;
 
-		EV_TIMESTAMP(& mouse_event);
+		GII_EV_TIMESTAMP(& mouse_event);
 
 		mouse_event.pmove.x = dx;
 		mouse_event.pmove.y = dy;
@@ -160,7 +160,7 @@ static void mouse_send_buttons(MouseState *mstate, int buttons, int last)
 		mouse_event.pmove.origin = EV_ORIGIN_NONE;
 		mouse_event.pmove.target = EV_TARGET_NONE;
 
-		EV_TIMESTAMP(& mouse_event);
+		GII_EV_TIMESTAMP(& mouse_event);
 
 		mouse_event.pbutton.button = mask;
 		mouse_event.pbutton.state  = 0;	 /* deprecated */
