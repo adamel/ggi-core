@@ -10,3 +10,4 @@ config.log
 config.h
 stamp-h
 stamp-h.in
+libgii.conf
