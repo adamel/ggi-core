@@ -383,7 +383,7 @@ AC_FUNC_MEMCMP
 AC_FUNC_MMAP
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS(gettimeofday select strdup strerror setenv putenv getopt \
-	random herror gethostbyname sigpending fork \
+	random herror gethostbyname sigpending fork kill \
 	snprintf strncat strncpy)
 
 
@@ -881,6 +881,8 @@ AC_MSG_CHECKING(if we should build the cube3d program)
 if test "x$ac_cv_header_unistd_h" = "xyes" \
 	-a "x$ac_cv_func_putenv" = "xyes" \
 	-a \( \( "x$ac_cv_header_signal_h" = "xyes" \
+	         -a "x$ac_cv_func_fork" = "xyes" \
+	         -a "x$ac_cv_func_kill" = "xyes" \
 		 -a "x$ac_cv_header_sys_shm_h" = "xyes" \
 		 -a "x$ac_cv_header_sys_ipc_h" = "xyes" \) \
 	      -o "x$ac_cv_header_windows_h" = "xyes" \) ; then
