@@ -308,7 +308,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 		void *ret;
 
-		ggDPrintf(1, "LibGGI", "No certain target specified.\n");
+		ggDPrintf(1, "LibGGI", "No explicit target specified.\n");
 		
 		/* Try the X display.. */
 		cp=getenv("DISPLAY");
