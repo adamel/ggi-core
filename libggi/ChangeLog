@@ -4,6 +4,28 @@
 	Print normal info to stdout instead of stderr.
 	Print speed results of ggiPuts() and ggiCrossBlit().
 
+	* display/linvtsw/visual.c, include/ggi/display/linvtsw.h:
+	Major update for better multihead support when using visuals on
+	different targets.
+
+	* display/glide/visual.c, display/svgalib/visual.c:
+	Updated for new linvtsw.
+
+	* display/fbdev/*:
+	Updated for new linvtsw.
+	Always map in the entire framebuffer.
+	Misc multihead related code.
+
+	* display/multi/visual.c:
+	Temporary hack to fix segfault in svga and fbdev targets.
+
+	* default/fbdev/mga/m2164w/*:
+	Added fully accelerated Putc/Puts, much faster now.
+
+	* default/kgi/*:
+	Use fbdev_doioctl() instead of ioctl().
+	Removed fd entry in private struct.
+
 1999-05-24 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/glide/mode.c, display/glide/pixel.c:
