@@ -76,7 +76,7 @@ static int GGI_X_checkmode_internal(ggi_visual *vis, ggi_mode *tm, int *viidx)
 		if (_ggi_x_fit_geometry(vis, tm, cthis, &dummy) != GGI_OK) 
 			continue;
 
-		if ((dummy.visible.x * dummy.visible.y) < (w * h))
+		if ((unsigned)(dummy.visible.x * dummy.visible.y) < (w * h))
 			continue;
 
 		best = cthis;
@@ -113,7 +113,7 @@ static int GGI_X_checkmode_internal(ggi_visual *vis, ggi_mode *tm, int *viidx)
 			continue;
 		_ggi_x_fit_geometry(vis, tm, cthis, &dummy);
 
-		if ((dummy.visible.x * dummy.visible.y) < (w * h))
+		if ((unsigned)(dummy.visible.x * dummy.visible.y) < (w * h))
 			continue;
 
 		best = cthis;
