@@ -290,7 +290,7 @@ void rm_chunk_print(rm_chunk_list_t * cl) {
 	printf("chunks : %i / %i\n",cl->count, cl->allocated);
 	printf("--------------------------------------\n");
 	for(i=0;i<cl->count;i++) {
-		printf("[ %i - %i (%i) ]\n",CHK_START(cl,i),CHK_END(cl,i),CHK_WIDTH(cl,i));
+		printf("[ %i - %lu (%i) ]\n",CHK_START(cl,i),CHK_END(cl,i),CHK_WIDTH(cl,i));
 		remaining+=CHK_WIDTH(cl,i);
 	}
 	printf("--------------------------------------\n");
@@ -365,7 +365,8 @@ void rm_range_print(rm_range_list_t * r,int i) {
 	}
 	printf("\n");
 	if(RM_CHECK_FLAGS(r,i,RANGE_OK_MASK)) {
-		printf("- located at offset %i with stride %i, end at %i.\n",RM_START(r,i),RM_STRIDE(r,i),RM_END(r,i));
+		printf("- located at offset %i with stride %i, end at %li.\n",
+			RM_START(r,i),RM_STRIDE(r,i),RM_END(r,i));
 	} else {
 		printf("- not allocated\n");
 	}
@@ -713,7 +714,7 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 			waste_left=start_min-CHK_START(cl,j);
 			waste_right=CHK_END(cl,j)-(start_max+marea-1);
 #ifdef RM_DEBUG
-			printf("start_min: %i, end: %i, waste %i - start_max: %i, end: %i, waste :%i.\n",
+			printf("start_min: %i, end: %lu, waste %i - start_max: %i, end: %lu, waste :%i.\n",
 			       start_min, start_min+marea-1, waste_left,
 			       start_max, start_max+marea-1, waste_right);
 			       debug_waste_pol="left";
