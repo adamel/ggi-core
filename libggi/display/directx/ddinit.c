@@ -28,6 +28,7 @@
 
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/ggi_debug.h>
 #include "ddinit.h"
 #include <process.h>
 
