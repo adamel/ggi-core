@@ -33,28 +33,26 @@
 
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
-
-/* size of carb rows for kgi_radeon-blt */
-#define KGI_RADEON_GALLOC_BOB_CARB_ROWSIZE 4096
+#include <kgi/config.h>
+#include <ggi/display/kgi.h>
 
 /*-* Function prototypes */
 
-GASet			GALLOC_Kgi_Radeon_Set;
-GARelease		GALLOC_Kgi_Radeon_Release;
-GACheckIfShareable	GALLOC_Kgi_Radeon_CheckIfShareable;
-GAanprintf		GALLOC_Kgi_Radeon_anprintf;
 GACheck			GALLOC_Kgi_Radeon_Check;
-GA_Mode			GALLOC_Kgi_Radeon__Mode;
+GASet			GALLOC_Kgi_Radeon_Set;
 
 extern ggiGA_resource_list kgi_Radeon_haslist;
 
 ggiGA_reslist_callback kgi_Radeon_galloc_check_mode;
 ggiGA_reslist_callback kgi_Radeon_galloc_check_cladbuf;
+ggiGA_reslist_callback kgi_Radeon_galloc_check_hwz;
 ggiGA_reslist_callback kgi_Radeon_galloc_set_mode;
+ggiGA_reslist_callback kgi_Radeon_galloc_set_hwz;
+ggiGA_reset_checkstate kgi_Radeon_galloc_reset_checkstate;
 
 struct kgi_radeon_galloc_container_t {
-	int state;
-	ggi_mode mode;
+	kgi_size_t vram_available;
+	kgi_size_t vram_used;
 };
 
 /*-* Structure holding private data. */

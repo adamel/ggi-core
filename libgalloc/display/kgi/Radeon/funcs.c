@@ -49,350 +49,50 @@
 
 /*-* API Implementation */
 
-int GALLOC_Kgi_Radeon_Check(ggi_visual_t vis, ggiGA_resource_list request,
-		       ggiGA_resource_list *result)
+int kgi_Radeon_galloc_reset_checkstate(ggi_visual_t vis, 
+				       struct ggiGA_template_state *state,
+				       void *privstate) {
+	struct kgi_radeon_galloc_container_t *pstate;
+	ggi_kgi_priv *kpriv;
+
+	pstate = privstate;
+	kpriv = LIBGGI_PRIVATE(vis);
+
+	state->mode = NULL;
+	state->haslist = NULL;
+	pstate->vram_used = 0;
+	pstate->vram_available = kpriv->fb_size;
+
+	return GALLOC_OK;
+}
+
+
+int GALLOC_Kgi_Radeon_Check(ggi_visual_t vis, ggiGA_resource_list request, 
+			    ggiGA_resource_list *result)
 {
 	struct ggiGA_template_state state;
+	struct kgi_radeon_galloc_container_t pstate;
 	int rc;
 
-	state.mode = NULL;
-	state.haslist = NULL;
+	kgi_Radeon_galloc_reset_checkstate(vis, &state, &pstate);
 
-	rc = ggiGACheck_template(vis, request, result, &state, NULL);
+	rc = ggiGACheck_template(vis, request, result, &state, &pstate);
 	ggiGAEmptyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_Kgi_Radeon_Check */
 
 
-int GALLOC_Kgi_Radeon_Set(ggi_visual_t vis, ggiGA_resource_list request,
-		     ggiGA_resource_list *result)
+int GALLOC_Kgi_Radeon_Set(ggi_visual_t vis, ggiGA_resource_list request, 
+			  ggiGA_resource_list *result)
 {
 	struct ggiGA_template_state state;
+	struct kgi_radeon_galloc_container_t pstate;
 	int rc;
 
-	state.mode = NULL;
-	state.haslist = NULL;
+	kgi_Radeon_galloc_reset_checkstate(vis, &state, &pstate);
 
-	rc = ggiGASet_template(vis, request, result, &state, NULL);
+	rc = ggiGASet_template(vis, request, result, &state, &pstate);
 	ggiGAEmptyList(&(state.haslist));
 	return rc;
 }	/* GALLOC_Kgi_Radeon_Set */
 
-
-int GALLOC_Kgi_Radeon_Release(ggi_visual_t vis, ggiGA_resource_list *list,
-			 ggiGA_resource_handle *handle)
-{
-	struct ggiGA_template_state state;
-	return ggiGARelease_template(vis, list, handle, &state, NULL);
-}	/* GALLOC_Kgi_Radeon_Release */
-
-
-int GALLOC_Kgi_Radeon_CheckIfShareable(ggi_visual *vis,
-				  ggiGA_resource_handle handle, 
-				  ggiGA_resource_handle tocompare)
-{
-	/* Silence compiler warnings */
-	vis = vis;
-	handle = handle;
-	tocompare = tocompare;
-
-	return (GALLOC_EFAILED);
-}	/* GALLOC_Kgi_Radeon_CheckIfShareable */
-
-
-/* Lots of the following should go into templates.c or other core files. */
-
-/* Used to look up index of a pointer in the list, for more
- * human readable view of the inter-resource relationships.  
- * If found, a string with the index of the resource in the
- * list is returned, else a string containing the pointer value
- * is returned. 
- */
-static int idx_str(char *buf, int size, ggiGA_resource_list list, 
-		   ggiGA_resource_handle this) {
-	int i;
-	if (ggiGAFind(list, this)) {
-		return snprintf(buf, size, "<%p>", this);
-	}	/* if */
-	for (i = 0; 
-	     (list != NULL) && (list != this); 
-	     i++, list = list->next);
-	return snprintf(buf, size, "(%d)", i);
-}
-
-/* Generates a string for the common attributes of a resource, minus the 
- * inter-resource relationships.
- */
-static int common_str(char *buf, int size, ggiGA_resource_handle res,
-		      ggi_visual_t vis) {
-	enum ggiGA_resource_state s;
-
-	s = res->res_state;
-	return snprintf(buf, size, " %6s %s, %s "
-			"Usage: %i (Handle = %p)\n"
-			"     State:%s%s%s%s%s%s\n",
-			ggiGAIsMotor(res) ? "motor" : 
-			(ggiGAIsCarb(res) ? "carb" : "tank"),
-			GA_RTSTRING(vis, res->res_type),
-			GA_RTSUBSTRING(vis, res->res_type),
-			res->res_count,
-			res,
-			(s & GA_STATE_NORESET)	? " -resetable"	 : "",
-			(s & GA_STATE_NOCHANGE)	? " -negotiable" : "",
-			(s & GA_STATE_MODIFIED)	? " +modified"	 : "",
-			(s & GA_STATE_FAILED)	? " !failure"	 : "",
-			ggiGAIsShareable(res)	? " +shareable"	 : "",
-			(s & GA_STATE_CAP)	? " +cap"	 : "");
-}
-
-static int storage_str(char *buf, int size, enum ggiGA_storage_type st) {
-	return snprintf(buf, size, "%s%s%s%s%s%s%s%s%s%s%s",
-			(st == GA_STORAGE_DONTCARE)	? " +any"	: "",
-			(st & GA_STORAGE_SECONDARY)	? " +secondary"	: "",
-			(st & GA_STORAGE_TERTIARY)	? " +tertiary"	: "",
-			(st & GA_STORAGE_VIRT)		? " +virtual"	: "",
-			(st & GA_STORAGE_RAM)		? " +ram"	: "",
-			(st & GA_STORAGE_TRANSFER)	? " +transfer"	: "",
-			(st & GA_STORAGE_HOTPIPE)	? " +hotpipe"	: "",
-			(st & GA_STORAGE_DIRECT)	? " +direct"	: "",
-			(st & GA_STORAGE_ONBOARD)	? " +onboard"   : "",
-			((st & GA_STORAGE_WRITE) || 
-			 (!st == GA_STORAGE_DONTCARE))	? ""   : " -write",
-			(st & GA_STORAGE_READ) || 
-			 (!st == GA_STORAGE_DONTCARE)   ? ""	: " -read");
-}
-
-static int motor_str(char *buf, int size, struct ggiGA_resource_props *props) {
-	struct ggiGA_motor_props *m;
-	m = &(props->sub.motor);
-	return snprintf(buf, size, 
-			"     +Props:  Available ROPs: %i\n"
-			"              Positioning Dotgrid: "
-			"corner %i,%i (snap %i,%i), "
-			"size %i,%i (snap %i,%i)\n"
-			"              "
-			"Dot ratio X: Min %i/%i max %i/%i, "
-			"Dot ratio Y: Min %i/%i max %i/%i\n",
-			m->rops,
-			m->grid_start.x, m->grid_start.y,
-			m->pos_snap.x, m->pos_snap.y,
-			m->grid_size.x, m->grid_size.y,
-			m->size_snap.x, m->size_snap.y,
-			m->mul_min.x, m->div_max.x,
-			m->mul_max.x, m->div_min.x,
-			m->mul_min.y, m->div_max.y,
-			m->mul_max.y, m->div_min.y
-			);
-}
-
-static int carb_str(char *buf, int size, struct ggiGA_resource_props *props) {
-	struct ggiGA_carb_props *c;
-	c = &(props->sub.carb);
-	return snprintf(buf, size, 
-			"     +Props:  \n"
-			"     %i blocks \n"
-			"           ROP      MATH     ADJ \n"
-			"     can:  %8.8x %8.8x %8.8x \n"
-			"     must: %8.8x %8.8x %8.8x \n",
-			c->numblock,
-			c->can.rop, c->can.math, c->can.adj,
-			c->must.rop, c->must.math, c->must.adj
-			);
-}
-
-static int tank_str(char *buf, int size, struct ggiGA_resource_props *props) {
-	struct ggiGA_tank_props *t;
-	t = &(props->sub.tank);
-	return snprintf(buf, size, 
-			"     +Props:  Graphtype %x"
-			" Advanced Buffer Format %p\n"
-			"              Buffer Read: %p Write: %p"
-			" Snap: 2D(%i,%i) or 1D(%i)\n",
-			t->gt, t->db, 
-			t->read, t->write, 
-			t->buf_snap.area.x, t->buf_snap.area.y, 
-			t->buf_snap.linear
-			);
-}
-
-int GALLOC_Kgi_Radeon_anprintf(ggi_visual *vis, ggiGA_resource_list request, 
-			  size_t size, char *format, char **out)
-{
-	ggiGA_resource_handle ptr;
-	char *result, *curr;
-	int count;
-
-	/* Silence compiler warnings */
-        vis = vis;
-	format = format;
-
-	if (size == 0) {
-		/* This is a silly request, but for consistency... */
-		*out = malloc(1);
-		**out = '\0';
-		return (0);
-	}	/* if */
-
-	if (request == NULL) { /* This resource list is empty. */
-		if (size > 13) size = 13;
-		result = calloc(size + 1, 1);
-		strncpy(result, "<Empty List>\n", size);
-		*out = result;
-		return (size);
-	}	/* if */
-
-	/* This is the lazy person's implementation. */
-	curr = result = calloc((size + 1), sizeof(char));
-	ptr = request;
-	count = 0;
-	while(ptr != NULL) {
-		int tsize;
-
-#define POST_SNPRINTF \
-		size -= tsize;   /* we know tsize <= size */ \
-		if (size <= 0) break;			     \
-		curr += tsize
-
-		if (ptr->res_state & GA_STATE_SEEABOVE) {
-			tsize = snprintf(curr, size, "^ %3i)", count++);
-		} else {
-			tsize = snprintf(curr, size, "* %3i)", count++);
-		}
-		POST_SNPRINTF;
-
-		tsize = common_str(curr, size, ptr, vis);
-		POST_SNPRINTF;
-
-		tsize = snprintf(curr, size, "     TAG: %i",
-				 ptr->res_state & GA_STATE_TAG_MASK);
-		POST_SNPRINTF;
-
-		if (ptr->master != NULL) {
-			tsize = snprintf(curr, size, " master: %p",
-					 ptr->master);
-			POST_SNPRINTF;
-		}
-		if (ptr->left != NULL) {
-			tsize = snprintf(curr, size, " left: ");
-			POST_SNPRINTF;
-			tsize = idx_str(curr, size, request, ptr->left);
-			POST_SNPRINTF;
-		}
-		if (ptr->right != NULL) {
-			tsize = snprintf(curr, size, " right: ");
-			POST_SNPRINTF;
-			tsize = idx_str(curr, size, request, ptr->right);
-			POST_SNPRINTF;
-		}
-		tsize = snprintf(curr, size, "\n");
-		POST_SNPRINTF;
-
-		if ((ptr->props != NULL) && ggiGAIsMotor(ptr)) {
-			tsize = motor_str(curr, size, ptr->props);
-			POST_SNPRINTF;
-		}
-		if ((ptr->props != NULL) && ggiGAIsCarb(ptr)) {
-			tsize = carb_str(curr, size, ptr->props);
-			POST_SNPRINTF;
-		}
-		if ((ptr->props != NULL) && ggiGAIsTank(ptr)) {
-			tsize = tank_str(curr, size, ptr->props);
-			POST_SNPRINTF;
-		}
-		if (ptr->props != NULL) {
-		  	tsize = snprintf(curr, size, 
-					 "        Size: 2D(%i,%i) or 1D(%i)\n"
-					 "        Quantity: %i  Flags %x\n"
-					 "       Need:",
-					 ptr->props->size.area.x, 
-					 ptr->props->size.area.y, 
-					 ptr->props->size.linear,
-					 ptr->props->qty,
-					 ptr->props->flags
-					 );
-			POST_SNPRINTF;
-			tsize = storage_str(curr, size, 
-					    ptr->props->storage_need);
- 			POST_SNPRINTF;
-
-			tsize = snprintf(curr, size, "\n       OK:   ");
-			POST_SNPRINTF;
-			tsize = storage_str(curr, size,
-					    ptr->props->storage_ok);
- 			POST_SNPRINTF;
-			tsize = snprintf(curr, size, "\n");
- 			POST_SNPRINTF;
-		}	/* if */
-		if (ptr->priv != NULL)	{
-			tsize = snprintf(curr, size, 
-					 "     +Private (size %i)\n", 
-					 ptr->priv_size);
-			POST_SNPRINTF;
-		}
-		if ((ptr->res_type == GA_RT_FRAME) &&
-		    (ptr->priv != NULL))
-		{
-			tsize = snprintf(curr, size,"     +Mode: ");
-			POST_SNPRINTF;
-			if (size > 128) {
-			/* Dangerous... 128 is just a guess */
-				ggiSPrintMode(curr,
-					&(((struct ggiGA_mode *)
-					(ptr->priv))->mode));
-				tsize = strlen(curr);
-				curr += tsize;
-				size -= tsize;
-				snprintf(curr, 2, "\n");
-				curr++;
-				size--;
-			}	/* if */
-			else break;
-		}	/* if */
-		ptr = ptr->next;
-	}	/* while */
-
-	*out = result;
-	return (strlen(result));
-}	/* GALLOC_Kgi_Radeon_anprintf */
-
-
-int GALLOC_Kgi_Radeon__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
-{
-	GALLOCDPRINT("Function GALLOC_Kgi_Radeon__Mode (%p, %p) called.\n", 
-		     vis, out);
-
-	/* Silence compiler warnings */
-	vis = vis;
-
-	LIB_ASSERT(out != NULL); /* People who call this should know better. */
-
-	if (out[0] == NULL) {
-		/* Create new resource and make GGI_AUTO */
-		ggi_mode *tmp;
-
-		out[0] = calloc(1, sizeof(struct ggiGA_resource));
-		if (out[0] == NULL) goto err0;
-
-		out[0]->priv = calloc(1, sizeof(struct ggiGA_mode));
-		if (out[0]->priv == NULL) goto err1;
-
-		out[0]->priv_size = sizeof(struct ggiGA_mode);
-		tmp = &(((struct ggiGA_mode *)(out[0]->priv))->mode);
-		tmp->frames    = GGI_AUTO;
-		tmp->visible.x = GGI_AUTO;
-		tmp->visible.y = GGI_AUTO;
-		tmp->virt.x    = tmp->virt.y = GGI_AUTO;
-		tmp->size.x    = tmp->size.y = GGI_AUTO;
-		tmp->graphtype = GGI_AUTO;
-		tmp->dpp.x     = tmp->dpp.y = GGI_AUTO;
-	}	/* if */
-
-	out[0]->res_type = GA_RT_FRAME;
-	/* Set up db. */
-	return(GALLOC_OK);
- err1:
-	free(out[0]);
-	out[0] = NULL;
- err0:
-	return(GALLOC_EUNAVAILABLE);
-}	/* Galloc_Kgi_Radeon__Mode */
