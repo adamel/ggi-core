@@ -13,8 +13,11 @@ Due : 2001-08-26
 * Move the build process to a 3-number versioning scheme. (eric)
 * Change makefile so that the sgml files don't go in the
   tarballs. (eric)
-* Verify that 'man9' is not missing in dist/rpm/libgii.spec.in
-- Get rid of the AC_TRY_RUN warning when running autogen.sh 
+* Verify that 'man9' is not missing in dist/rpm/libgii.spec.in (thayne)
+- Get rid of the AC_TRY_RUN warning when running autogen.sh
+  Note: This is related to endian detection done by a compiled and
+  executed program AC_C_BIGENDIAN.  It might be better to create a catalog
+  of endianess that is indexed by $host_cpu set by AC_CANONICAL_HOST.
 
 ------------------------------------------
 Long-term plan

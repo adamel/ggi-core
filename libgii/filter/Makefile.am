@@ -1,3 +1,3 @@
 SUBDIRS = $(FILTERSUBDIRS)
 
-EXTRA_SUBDIRS = mouse save keytrans tcp
+DIST_SUBDIRS = mouse save keytrans tcp
