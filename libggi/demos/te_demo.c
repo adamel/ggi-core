@@ -1,17 +1,20 @@
-/* ------------------------------------------------------------------------
- *	te_demo.c
- * ------------------------------------------------------------------------
+/*
+ * te_demo.c - (c) 1998 Andrew Apted
  *
- *	Copyright (c) 1998  Andrew Apted.
+ * This is a demonstration of LibGGI's functions and can be used as a
+ * reference programming example.
  *
- *	This program is free software; you can redistribute it and/or
- *	modify it under the terms of the GNU General Public License.
+ *   This software is placed in the public domain and can be used freely
+ *   for any purpose. It comes without any kind of warranty, either
+ *   expressed or implied, including, but not limited to the implied
+ *   warranties of merchantability or fitness for a particular purpose.
+ *   Use it at your own risk. the author is not responsible for any damage
+ *   or consequences raised by use or inability to use this program.
  *
  *	Main use is to demonstrate the TrueEmu display target.
  *
  *	USAGE:  te_demo  [ --mode <mode> ]  [ --target <target> ]
  *
- * ------------------------------------------------------------------------
  */
 
 #include <stdio.h>

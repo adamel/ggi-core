@@ -2,14 +2,18 @@
  * demo.c - (c) 1997 Andreas Beck   becka@sunserver1.rz.uni-duesseldorf.de
  *              1997 Jason McMullan jmcc@ggi-project.org
  *
+ *   This software is placed in the public domain and can be used freely
+ *   for any purpose. It comes without any kind of warranty, either
+ *   expressed or implied, including, but not limited to the implied
+ *   warranties of merchantability or fitness for a particular purpose.
+ *   Use it at your own risk. the author is not responsible for any damage
+ *   or consequences raised by use or inability to use this program.
+ *
  * This is a demonstration of LibGGI's functions and can be used as a 
  * reference programming example.
  *
  * Thus it is heavily commented to explain you every single step to make
  * your own applications.
- *
- * Permission is granted to use this source as a reference for your own
- * applications. 
  *
  */
 

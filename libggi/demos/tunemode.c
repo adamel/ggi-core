@@ -1,27 +1,19 @@
-/* 
-   User mode program for timing-list-driver. Allows interactive adjust-
-   ment of modes.
-
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
-   This program is free software; you can redistribute it and/or modify
-   it under the terms of the GNU General Public License as published by
-   the Free Software Foundation; either version 2, or (at your option)
-   any later version.
-
-   This program is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-   GNU General Public License for more details.
-
-   You should have received a copy of the GNU General Public License
-   along with this program; if not, write to the Free Software
-   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-*/
+/*
+ * tunemode.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ *
+ * This is a demonstration of LibGGI's functions and can be used as a
+ * reference programming example.
+ *
+ *   This software is placed in the public domain and can be used freely
+ *   for any purpose. It comes without any kind of warranty, either
+ *   expressed or implied, including, but not limited to the implied
+ *   warranties of merchantability or fitness for a particular purpose.
+ *   Use it at your own risk. the author is not responsible for any damage
+ *   or consequences raised by use or inability to use this program.
+ *
+ * User mode program for timing-list-driver. Allows interactive adjust-
+ * ment of modes.
+ */
 
 #include <unistd.h>
 #include <stdlib.h>

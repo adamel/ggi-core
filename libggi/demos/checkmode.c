@@ -1,13 +1,15 @@
 /*
- *  Checkmode
- *  ---------
+ * checkmode.c - (c) 1998 Andreas Beck   becka@ggi-project.org
  *
- *  Test for all available modes and output a list of them.
- * 
- * ------------------------------------------------------------------------
+ * This is a demonstration of LibGGI's functions and can be used as a
+ * reference programming example.
  *
- *  $Id$ 
- *
+ *   This software is placed in the public domain and can be used freely
+ *   for any purpose. It comes without any kind of warranty, either
+ *   expressed or implied, including, but not limited to the implied
+ *   warranties of merchantability or fitness for a particular purpose.
+ *   Use it at your own risk. the author is not responsible for any damage
+ *   or consequences raised by use or inability to use this program.
  */
 
 #include <ggi/ggi.h>
