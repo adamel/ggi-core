@@ -24,7 +24,7 @@ use_memdebug="no"
 have_pthreads="no"
 use_pthreads="no"
 use_dlpthreads="yes"
-mutextype="auto"
+mutextype="builtin"
 
 GGDLLIBS=""
 DEMOS=""
@@ -93,7 +93,7 @@ build_pcjoy_input=$enableval)
 
 AC_ARG_ENABLE(mutexes,
 [  --enable-mutexes=TYPE   force the kind of mutexes to use
-                            (pthread, dynpthread or int)],
+                            (builtin, pthread or dynpthread)],
 mutextype="$enableval")
 AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
@@ -111,8 +111,8 @@ dnl Checks for header files.
 
 AC_HEADER_STDC
 AC_HEADER_TIME
-AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sys/types.h sys/stat.h \
-	sys/ioctl.h pthread.h asm/io.h sys/io.h \
+AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sched.h sys/types.h \
+	sys/stat.h sys/ioctl.h pthread.h asm/io.h sys/io.h \
 	linux/keyboard.h sys/kd.h sys/vt.h linux/kd.h linux/vt.h \
 	linux/joystick.h linux/kdev_t.h linux/major.h termios.h malloc.h
 	)
@@ -203,8 +203,8 @@ AC_MSG_RESULT($HAVE_TIOCMSET)
 dnl ========================================================================
 dnl Checks for library functions.
 
-AC_CHECK_FUNCS(gettimeofday select strdup usleep Sleep dlopen fcntl signal \
-	sigaction readlink _exit)
+AC_CHECK_FUNCS(gettimeofday select strdup nanosleep usleep Sleep dlopen \
+	fcntl signal sigaction readlink _exit sched_yield)
 
 USLEEP_INCLUDE1=""
 if test "x$ac_cv_func_usleep" = "xyes"; then
@@ -238,7 +238,7 @@ if test "x$ac_cv_func_dlopen" = "xno"; then
   AC_CHECK_LIB(dl, dlopen, GGDLLIBS="$GGDLLIBS -ldl")
 fi
 
-if test "$mutextype" != "int"; then
+if test "$mutextype" != "builtin"; then
   AC_MSG_CHECKING(for pthread_mutex_init in -lpthread)
   if test "x$ac_cv_header_pthread_h" = "xyes"; then
     TMP_SAVE_LIBS="$LIBS"
@@ -287,26 +287,26 @@ return 1;
         fi
        ,
         AC_MSG_RESULT(no)
-        mutextype=int
+        mutextype=builtin
        ,
         AC_MSG_RESULT(no)
-        mutextype=int
+        mutextype=builtin
       )
      ,
       AC_MSG_RESULT(no)
-      mutextype=int
+      mutextype=builtin
     )
     LIBS="$TMP_SAVE_LIBS"
   else
     AC_MSG_RESULT(no)
-    mutextype=int
+    mutextype=builtin
   fi
 fi
 
 AC_MSG_CHECKING(what kind of mutexes to use)
 AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
 AM_CONDITIONAL(DLPTLOCK, test "$mutextype" = "dynpthread")
-AM_CONDITIONAL(INTLOCK, test "$mutextype" = "int")
+AM_CONDITIONAL(BUILTINLOCK, test "$mutextype" = "builtin")
 AC_MSG_RESULT($mutextype)
 
 

@@ -1,3 +1,9 @@
+1999-06-04 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in, gg/Makefile.am, gg/gglock.c, gg/gglock.h:
+	Finally implemented our own mutexes.
+	testandset() implementations for non-gcc compilers are very welcome.
+	
 1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
 
 	* acconfig.h, configure.in:

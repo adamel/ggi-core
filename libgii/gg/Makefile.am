@@ -10,7 +10,7 @@ else
 if DLPTLOCK
 mutex_src = dlptlock.c
 else
-mutex_src = intlock.c
+mutex_src = gglock.c
 endif
 endif
 
@@ -26,6 +26,6 @@ libgg_la_SOURCES = cleanup.c conf.c debug.c dl.c init.c misc.c parse.c \
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:6 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
-EXTRA_libgg_la_SOURCES = intlock.c ptlock.c dlptlock.c memdebug.c
+EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c
 
 EXTRA_DIST = plat.h
