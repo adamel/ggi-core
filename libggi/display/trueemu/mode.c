@@ -189,14 +189,7 @@ static int do_setmode(ggi_visual *vis)
 int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
-
 	int err;
-
-	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
-		GGIDPRINT("display-trueemu: vis/mode == NULL\n");
-		return -1;
-	}
-	
 
 	GGIDPRINT_MODE("display-trueemu: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
@@ -216,6 +209,7 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
         priv->mode.visible = mode->visible;
         priv->mode.virt    = mode->virt;
         priv->mode.dpp     = mode->dpp;
+        priv->mode.size    = mode->size;
         priv->mode.frames  = 1;
 
 	if ((err = do_setmode(vis)) != 0) {
@@ -232,7 +226,7 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	MANSYNC_cont(vis);
 
-	GGIDPRINT("display-trueemu: setmode succeeded.\n");
+	GGIDPRINT_MODE("display-trueemu: setmode succeeded.\n");
 
 	return 0;
 }
@@ -240,25 +234,15 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
-
 	ggi_mode par_mode;
-
-	int err = 0;
-
+	int tmperr, err = 0;
 	
-	if ((vis == NULL) || (mode == NULL)) {
-		GGIDPRINT("display-trueemu: vis/mode == NULL\n");
-		return -1;
-	}
-
         GGIDPRINT_MODE("display-trueemu: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
                         mode->visible.x, mode->visible.y,
                         mode->virt.x, mode->virt.y,
                         mode->frames, mode->graphtype);
 
-
 	/* Handle graphtype */
-
 	if (GT_SCHEME(mode->graphtype) == GT_AUTO) {
 		GT_SETSCHEME(mode->graphtype, GT_TRUECOLOR);
 	}
@@ -267,23 +251,21 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	if (GT_SCHEME(mode->graphtype) != GT_TRUECOLOR) {
 		GT_SETSCHEME(mode->graphtype, GT_TRUECOLOR);
-		err--;
+		err = -1;
 	}
 
 	if (GT_DEPTH(mode->graphtype) != 24) {
 		GT_SETDEPTH(mode->graphtype, 24);
-		err--;
+		err = -1;
 	}
 
 	if ((GT_SIZE(mode->graphtype) != GT_DEPTH(mode->graphtype)) &&
 	    (GT_SIZE(mode->graphtype) != 32)) {
 		GT_SETSIZE(mode->graphtype, GT_DEPTH(mode->graphtype));
-		err--;
+		err = -1;
 	}
-
 	
 	/* Handle geometry */
-
 	if (mode->visible.x == GGI_AUTO) {
 		mode->visible.x = priv->mode.visible.x;
 	}
@@ -302,28 +284,31 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	if (mode->dpp.y == GGI_AUTO) {
 		mode->dpp.y = priv->mode.dpp.y;
 	}
-	if ((sint32) mode->frames == GGI_AUTO) {
+	if (mode->size.x == GGI_AUTO) {
+		mode->size.x = priv->mode.size.x;
+	}
+	if (mode->size.y == GGI_AUTO) {
+		mode->size.y = priv->mode.size.y;
+	}
+	if (mode->frames == GGI_AUTO) {
 		mode->frames = 1;
 	}
-
 
 	/* Now let the parent target have it's say in the checkmode
 	 * process.  It can deal with any remaining GGI_AUTO or GT_AUTO
 	 * values that came from priv->mode.
 	 */
-
 	par_mode = *mode;
 
 	par_mode.graphtype = priv->mode.graphtype;
 
-	if (ggiCheckMode(priv->parent, &par_mode) != 0) {
-		err--;
-	}
+	tmperr = ggiCheckMode(priv->parent, &par_mode);
+	if (tmperr) err = tmperr;
 
 	mode->visible = par_mode.visible;
 	mode->virt    = par_mode.virt;
 	mode->dpp     = par_mode.dpp;
-
+	mode->size    = par_mode.size;
 
         GGIDPRINT_MODE("display-trueemu: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
                         mode->visible.x, mode->visible.y,
