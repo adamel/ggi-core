@@ -5,6 +5,9 @@
 **
 ** $Id$ 
 ** $Log$
+** Revision 1.4  1998/07/14 19:15:42  marcus
+** Fixed to work with the new graphtype scheme.
+**
 ** Revision 1.3  1998/07/04 23:28:02  marcus
 ** Changed ggiSetInfoFlags to ggiSetFlags
 ** Added ggiGetFlags
@@ -43,7 +46,6 @@
 **
 */
 
-#define NEED_GRAPHTYPE_SYMS
 #include <ggi/ggi.h>
 #include <stdio.h>
 #include <unistd.h>  /* getopt */
@@ -89,7 +91,7 @@ ggi_graphtype defaultgraphtypes[]={
         GT_16BIT,               /* 16 bpp graphics              */
         GT_24BIT,               /* 24 bpp graphics              */
         GT_32BIT,               /* 24 bpp word aligned          */
-        GT_LAST
+        GT_INVALID
 };
 
 int setmod; /* true: do not only check, but set also */
@@ -102,8 +104,8 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 	int res;
 
 	if (verbose){
-		printf ("\n %s:",
-			3+GRAPHTYPE(defaultgraphtypes[j]));
+		printf ("\n %d/%d:", GT_DEPTH(defaultgraphtypes[j]),
+			GT_ACCESS(defaultgraphtypes[j]));
 	}
 	/*printf("Checking %d %d %d %d ", x,y,xvir,yvir);*/
 
@@ -125,14 +127,17 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 		}
 	} else {
 		if (verbose){
-			printf("- (%dx%d*%dx%d %s)",
+			printf("- (%dx%d*%dx%d %d/%d)",
 			       suggest.visible.x,suggest.visible.y,
 			       suggest.virt.x,suggest.virt.y,
-			       3+GRAPHTYPE(suggest.graphtype));
+			       GT_DEPTH(defaultgraphtypes[j]),
+			       GT_ACCESS(defaultgraphtypes[j]));
 		} else {
-			if (suggest.graphtype > defaultgraphtypes[j]) {
+			if (GT_DEPTH(suggest.graphtype)
+			    > GT_DEPTH(defaultgraphtypes[j])) {
 				printf(">");
-			} else if (suggest.graphtype < defaultgraphtypes[j] ){
+			} else if (GT_DEPTH(suggest.graphtype)
+				   < GT_DEPTH(defaultgraphtypes[j])) {
 				printf("<");
 			} else if (((suggest.visible.x < x)&&
 				   (suggest.visible.y <= y))||
@@ -167,8 +172,10 @@ void checkstandardresolutions(void)
 
 	if (!verbose){
 		printf("\t\t");
-		for (j=0;defaultgraphtypes[j]!=GT_LAST;j++){
-			printf ("%s\t",3+GRAPHTYPE(defaultgraphtypes[j]));
+		for (j=0;defaultgraphtypes[j]!=GT_INVALID;j++){
+			printf("%d/%d\t",
+			       GT_DEPTH(defaultgraphtypes[j]),
+			       GT_ACCESS(defaultgraphtypes[j]));
 		}
 		printf("\n");
 	}
@@ -180,7 +187,7 @@ void checkstandardresolutions(void)
 		printf("%s%dx%d%s",verbose?"Checking ":"",
 		       x,y,
 		       verbose?" :":"  \t");
-		for (j=0;defaultgraphtypes[j]!=GT_LAST;j++){
+		for (j=0;defaultgraphtypes[j]!=GT_INVALID;j++){
 			/*printf ("Depth %d [%s]:  ",
 			  j,GRAPHTYPE(defaultgraphtypes[j]));*/
 			if (autof){
