@@ -68,7 +68,7 @@ int GGI_tele_resetmode(ggi_visual *vis)
 	TeleHook *th = TELE_PRIV(vis);
 	TeleEvent ev;
 
-	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
+	if (vis->palette) {
 		free(vis->palette);
 		vis->palette = NULL;
 	}
