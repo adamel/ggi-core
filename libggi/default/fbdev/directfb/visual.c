@@ -167,7 +167,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	dfb_config->layer_bg_mode = DLBM_COLOR;
 	/* TODO: dfb_config->matrox_sgram = 1;  
 	   Potentially damaging, make into option */
-	if (!_ggiDebugState) {
+
+	if (!_ggiDebug) {
 		dfb_config->quiet = 1;
 #if 0
 		/* no_debug no longer exists in the structure */
