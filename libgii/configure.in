@@ -297,11 +297,34 @@ AC_FUNC_VPRINTF
 dnl Must undefine select here :-(
 unset ac_cv_func_select
 
-AC_CHECK_LIB(wsock32, select,
+
+dnl AC_CHECK_LIB works on Cygwin, but not on MinGW32
+dnl
+AC_MSG_CHECKING([for select in -lwsock32])
+save_LIBS="$LIBS"
+LIBS="$LIBS -lwsock32"
+if test "$ac_cv_header_winsock2_h" = "yes"; then
+	AC_TRY_LINK([#include <winsock2.h>],
+		[select(0, NULL, NULL, NULL, NULL);
+		return 0;],
 		ac_cv_func_select="yes"
 		SELECTLIBS="$SELECTLIBS -lwsock32"
 		NETLIBS="$NETLIBS -lwsock32",
 		ac_cv_func_select="no")
+elif test "$ac_cv_header_winsock_h" = "yes"; then
+	AC_TRY_LINK([#include <winsock.h>],
+		[select(0, NULL, NULL, NULL, NULL);
+		return 0;],
+		ac_cv_func_select="yes"
+		SELECTLIBS="$SELECTLIBS -lwsock32"
+		NETLIBS="$NETLIBS -lwsock32",
+		ac_cv_func_select="no")
+else
+	ac_cv_func_select="no"
+fi
+LIBS="$save_LIBS"
+AC_MSG_RESULT($ac_cv_func_select)
+
 if test "x$ac_cv_func_select" = "xno"; then
 	AC_CHECK_LIB(c, select,
 		ac_cv_func_select="yes",
