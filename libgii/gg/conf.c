@@ -142,9 +142,10 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 				fprintf(stderr,"libgg: .include recursion "
 						"too deep\n");
 			}
+			continue;
 		}	
 		bp = buff;
-		while (!isspace((int)*cp)) *(bp++) = *(cp++);
+		while (*cp && !isspace((int)*cp)) *(bp++) = *(cp++);
 		*(bp) = '\0';
 		if ((name = strdup(buff)) == NULL) {
 			return GGI_ENOMEM;
@@ -155,9 +156,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			continue;
 		}
 		bp=buff;
-		while (!isspace((int)*cp)) {
-			*(bp++) =* (cp++);
-		}
+		while (*cp && !isspace((int)*cp)) *(bp++) =* (cp++);
 		*(bp) = '\0';
 		if (buff[0] != CHAR_DIRDELIM) {
 			fname_len = strlen(buff) + strlen(root)
@@ -193,7 +192,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			if (*cp == '\0' || *cp == '#') 
 				break;
 			bp = buff;
-			while (!isspace((int)*cp)) *(bp++) = *(cp++);
+			while (*cp && !isspace((int)*cp)) *(bp++) = *(cp++);
 			*(bp) = '\0';
 			if ((vtmp = (gg_string_list *)malloc(sizeof(gg_string_list)))
 			    == NULL 
