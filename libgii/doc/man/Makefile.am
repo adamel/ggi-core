@@ -19,9 +19,7 @@ man_MANS = \
  ggLock.3	\
  ggLockCreate.3	\
  ggLockDestroy.3	\
- ggParseOptions.3	\
  ggRegisterCleanup.3	\
- ggSystemOptions.3	\
  ggTimeBase.3	\
  ggTryLock.3	\
  ggUSleep.3	\
