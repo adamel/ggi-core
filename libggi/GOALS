@@ -12,7 +12,6 @@ Pr Task						Developer
 
 ++ move all these input drivers to GII system		
 	terminfo				mentalguy	0%
-	tele					andrew		0%
 	tile, multi, sub			???
 
 ++ Improve speed.c to do more regression tests  becka		2%
@@ -46,6 +45,7 @@ CHECKed working:
 	glide						Marcus,Andrew	100%
 	xf86dga						Marcus		100%
 	svgalib						Andrew		100%
+	tele						Andrew		100%
 	mansync, vgagl
 	kgi						(doesn't work anyway)
 
