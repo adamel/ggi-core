@@ -54,9 +54,9 @@ extern int _ggiDebugSync;
 #ifdef DEBUG
 #define GGIDPRINT(form,args...)	    if (_ggiDebugState) { ggDPrintf(_ggiDebugSync,"LibGGI",form, ##args); }
 #define GGIDPRINT_CORE(form,args...)   if (_ggiDebugState & GGIDEBUG_CORE) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
-#define GGIDPRINT_MODE(form,args...)   if (_ggiDebugState & GGIDEBUG_MODE) { ggDPrintf(_ggiDebugSync,form, ##args); }
-#define GGIDPRINT_COLOR(form,args...)  if (_ggiDebugState & GGIDEBUG_COLOR) { ggDPrintf(_ggiDebugSync,form, ##args); }
-#define GGIDPRINT_DRAW(form,args...)   if (_ggiDebugState & GGIDEBUG_DRAW) { ggDPrintf(_ggiDebugSync,form, ##args); }
+#define GGIDPRINT_MODE(form,args...)   if (_ggiDebugState & GGIDEBUG_MODE) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
+#define GGIDPRINT_COLOR(form,args...)  if (_ggiDebugState & GGIDEBUG_COLOR) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
+#define GGIDPRINT_DRAW(form,args...)   if (_ggiDebugState & GGIDEBUG_DRAW) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
 #define GGIDPRINT_MISC(form,args...)   if (_ggiDebugState & GGIDEBUG_MISC) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
 #define GGIDPRINT_LIBS(form,args...)   if (_ggiDebugState & GGIDEBUG_LIBS) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
 #define GGIDPRINT_EVENTS(form,args...) if (_ggiDebugState & GGIDEBUG_EVENTS) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
