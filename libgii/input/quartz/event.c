@@ -506,7 +506,6 @@ OSStatus DefaultApplicationEventHandler(EventHandlerCallRef nextHandler,
 
 			case kEventRawKeyModifiersChanged:
 				DPRINT("Received kEventClassKeyboard::kEventRawKeyModifiersChanged\n");
-				fprintf(stderr, "Received kEventClassKeyboard::kEventRawKeyModifiersChanged\n");
 
 				if (macKeyModifiers & kEventKeyModifierNumLockBit) {
 					priv->modifiers |= GII_MOD_NUM;
