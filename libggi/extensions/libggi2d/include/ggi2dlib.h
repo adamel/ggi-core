@@ -29,7 +29,7 @@
 #endif
 
 #include <ggi/ggi2d.h>
-#include <ggi/libggi_ext.h>
+#include <ggi/ggi_ext.h>
 #include "internal.h"
 
 #include "debug.h"

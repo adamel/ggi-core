@@ -7,7 +7,7 @@
 #include <sys/time.h>
 #include <ggi/types.h>
 
-#include <ggi/libggi_ext.h>
+#include <ggi/ggi_ext.h>
 
 #define GGI_VERSION_DLL	2
 
