@@ -29,7 +29,7 @@ bsdsock_libs=""
 
 dnl Targets
 build_x_target="auto"
-build_xlib_target="auto"
+build_xlib_target="no"
 build_aa_target="auto"
 build_directx_target="no"
 build_fbdev_target="auto"
@@ -892,6 +892,12 @@ include/ggi/default/Makefile
 include/ggi/display/Makefile
 display/Makefile
 display/X/Makefile
+display/X/helper/Makefile
+display/X/helper/dga/Makefile
+display/X/helper/vidmode/Makefile
+display/X/helper/evi/Makefile
+display/X/helper/dbe/Makefile
+display/X/helper/shm/Makefile
 display/Xlib/Makefile
 display/aa/Makefile
 display/common/Makefile
