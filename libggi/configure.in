@@ -40,7 +40,7 @@ THREADFLAGS="-D_REENTRANT -D_THREAD_SAFE"
 
 extra_includes=""
 sublib_libs=""
-dynload_libs="-lgii"
+dynload_libs="-lgii -lgg"
 libc_malloc_hook="auto"
 
 dnl Targets
@@ -71,6 +71,11 @@ build_genkgi_driver="auto"
 
 dnl ========================================================================
 dnl User selectable options
+
+AC_ARG_WITH(gii,
+[  --with-gii=DIR          use the LibGII installed with prefix DIR],
+CFLAGS="$CFLAGS -I$withval/include"
+LDFLAGS="$LDFLAGS -L$withval/lib")
 
 AC_ARG_ENABLE(confdir,
 [  --enable-confdir=NAME   specify the directory where to put libggi.conf
