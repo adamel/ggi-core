@@ -123,6 +123,8 @@ typedef struct {
 	/* Misc */
 	void	*lock;		/* Pointer to the fbdev common lock */
 	int	*refcount;	/* Pointer to the refcount */
+	int	physzflags;
+	ggi_coord	physz;
 } ggi_fbdev_priv;
 
 #define FBDEV_PRIV(vis) ((ggi_fbdev_priv *)LIBGGI_PRIVATE(vis))

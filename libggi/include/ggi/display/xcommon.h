@@ -46,6 +46,9 @@ typedef struct {
 
 	void       *xliblock;
 	gii_input  *inp;
+
+	int        physzflags;
+	ggi_coord  physz;
 } ggi_x_common;
 
 /* x/xlib common data */

@@ -86,6 +86,8 @@ typedef struct svga_priv {
 	int	ismapped;
 	ggi_linvtsw_func *doswitch;
 	int	gfxmode;
+	int	physzflags;
+	ggi_coord	physz;
 } svga_priv;
 
 #define SVGA_PRIV(vis) ((svga_priv*)LIBGGI_PRIVATE(vis))

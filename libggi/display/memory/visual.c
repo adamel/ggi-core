@@ -34,10 +34,12 @@
 
 static const gg_option optlist[] =
 {
-	{ "input", "" }
+	{ "input", "" },
+	{ "physz", "0,0" }
 };
 
 #define OPT_INPUT	0
+#define OPT_PHYSZ	1
 
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 

@@ -40,6 +40,9 @@ typedef struct {
 	int inputs;
 	int flags;
 
+	int physzflags;
+	ggi_coord physz;
+
 } ggi_vcsa_priv;
 
 #define VCSA_PRIV(vis) ((ggi_vcsa_priv *) LIBGGI_PRIVATE(vis))
