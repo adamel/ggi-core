@@ -23,7 +23,8 @@ Copyright (c) 1999  Marcus Sundberg [marcus@ggi-project.org]
 #define NEED_EVENTS
 #define NEED_REPLIES
 #include <X11/Xlibint.h>
-#include <X11/extensions/xf86dgastr.h>
+#include "xf86dga.h"
+#include "xf86dgastr.h"
 #include <X11/extensions/Xext.h>
 #include "extutil.h"
 
@@ -221,25 +222,65 @@ Bool _ggi_XF86DGAQueryDirectVideo(Display *dpy, int screen, int *flags)
     return True;
 }
 
+Bool _ggi_XF86DGACopyArea(Display* dpy, int screen, Drawable d, GC gc,
+			  int src_x, int src_y,
+			  unsigned int width, unsigned int height,
+			  int dst_x, int dst_y)
+{
+    XExtDisplayInfo *info = find_display (dpy);
+    xXF86DGACopyAreaReq *req;
+
+    XF86DGACheckExtension(dpy, info, False);
+
+    LockDisplay(dpy);
+    FlushGC(dpy, gc);
+    GetReq(XF86DGACopyArea, req);
+    req->reqType = info->codes->major_opcode;
+    req->dgaReqType = X_XF86DGACopyArea;
+    req->screen = screen;
+    req->drawable = d;
+    req->gc = gc->gid;
+    req->srcX = src_x;
+    req->srcY = src_y;
+    req->dstX = dst_x;
+    req->dstY = dst_y;
+    req->width = width;
+    req->height = height;
+    UnlockDisplay(dpy);
+    SyncHandle();
+    return True;
+}
+
+Bool _ggi_XF86DGAFillRectangle(Display* dpy, int screen, Drawable d, GC gc,
+			       int x, int y,
+			       unsigned int width, unsigned int height)
+{
+    XExtDisplayInfo *info = find_display (dpy);
+    xXF86DGAFillRectangleReq *req;
+
+    XF86DGACheckExtension(dpy, info, False);
+
+    LockDisplay(dpy);
+    FlushGC(dpy, gc);
+    GetReq(XF86DGAFillRectangle, req);
+    req->reqType = info->codes->major_opcode;
+    req->dgaReqType = X_XF86DGAFillRectangle;
+    req->screen = screen;
+    req->drawable = d;
+    req->gc = gc->gid;
+    req->x = x;
+    req->y = y;
+    req->width = width;
+    req->height = height;
+    UnlockDisplay(dpy);
+    SyncHandle();
+    return True;
+}
+
 
 /* Helper functions */
 
-#if 0
-#include <X11/Intrinsic.h>
-#include <X11/Shell.h>
-#include <X11/StringDefs.h>
-#include <X11/Xatom.h>
-#include <X11/Xaw/Form.h>
-#include <X11/Xaw/Scrollbar.h>
-#include <X11/Xaw/Label.h>
-#include <X11/Xaw/Command.h>
-#include <X11/Xaw/AsciiText.h>
-#include <X11/Xaw/Box.h>
-#include <X11/Xaw/Toggle.h>
-#include <X11/Xmu/StdSel.h>
-#endif
 #include <X11/Xmd.h>
-#include <X11/extensions/xf86dga.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>

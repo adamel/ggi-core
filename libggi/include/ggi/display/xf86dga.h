@@ -37,7 +37,6 @@
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 
-#include <X11/extensions/xf86dga.h>
 #include <X11/extensions/xf86vmode.h>
 
 /* Macros to gain and give up root privs, for mmapping /dev/mem. Note that
@@ -51,16 +50,20 @@
 
 /* LIBGGI_PRIVATE info */
 
-struct Xhooks { 
+typedef struct {
+	void    *XLibLock;
 	Display *display;
 	int screen;
 	XF86VidModeModeInfo **dgamodes;
 	ggi_modelistmode *modes;
 	int num_modes;
+	int dgafeat;
 	unsigned width;
 	unsigned height;
 	unsigned depth;
 	unsigned size;
+
+	GC	 gc;
 	Colormap cmap;
 	Colormap cmap2; /* We need two colormaps to work around a bug
 			   in XFree86 DGA... */
@@ -74,9 +77,11 @@ struct Xhooks {
 	int	deinited;
 
 	gii_input *inp;
-        
-	void *XLibLock;
-};
+
+	/* Non accelerated functions */
+	ggifunc_drawbox	*drawbox;
+	ggifunc_copybox	*copybox;
+} dga_priv;
 
 /* The XF86DGA functions */
 #ifdef GGI_INTERNAL_XF86DGA
@@ -91,6 +96,13 @@ int  _ggi_XF86DGADirectVideo(Display *dis, int screen, int enable);
 int  _ggi_XF86DGAGetVideo(Display *dis, int screen, char **addr,
 			  int *width, int *bank, int *ram);
 void _ggi_XF86DGAUnmap(void);
+Bool _ggi_XF86DGACopyArea(Display* dpy, int screen, Drawable d, GC gc,
+			  int src_x, int src_y,
+			  unsigned int width, unsigned int height,
+			  int dst_x, int dst_y);
+Bool _ggi_XF86DGAFillRectangle(Display* dpy, int screen, Drawable d, GC gc,
+			       int x, int y,
+			       unsigned int width, unsigned int height);
 
 Bool _ggi_XF86VidModeQueryExtension(Display *dpy, int *event_basep,
 				    int *error_basep);
@@ -99,7 +111,7 @@ Bool _ggi_XF86VidModeQueryVersion(Display* dpy, int* majorVersion,
 Bool _ggi_XF86VidModeGetAllModeLines(Display* dpy, int screen, int* modecount,
 				     XF86VidModeModeInfo ***modelinesPtr);
 Bool _ggi_XF86VidModeSwitchToMode(Display* dpy, int screen,
-			     XF86VidModeModeInfo* modeline);
+				  XF86VidModeModeInfo* modeline);
 #else
 #define _ggi_XF86DGAQueryExtension	XF86DGAQueryExtension
 #define _ggi_XF86DGAQueryVersion	XF86DGAQueryVersion
@@ -109,6 +121,8 @@ Bool _ggi_XF86VidModeSwitchToMode(Display* dpy, int screen,
 #define _ggi_XF86DGADirectVideo		XF86DGADirectVideo
 #define _ggi_XF86DGAGetVideo		XF86DGAGetVideo
 #define _ggi_XF86DGAUnmap()		do{}while(0)
+#define _ggi_XF86DGACopyArea		XF86DGACopyArea
+#define _ggi_XF86DGAFillRectangle	XF86DGAFillRectangle
 
 #define _ggi_XF86VidModeQueryExtension	XF86VidModeQueryExtension
 #define _ggi_XF86VidModeQueryVersion	XF86VidModeQueryVersion
@@ -127,11 +141,15 @@ ggifunc_setflags	GGI_xf86dga_setflags;
 
 ggifunc_setpalvec	GGI_xf86dga_setpalvec;
 
-ggifunc_setreadframe	GGI_xf86dga_setreadframe;
-ggifunc_setwriteframe	GGI_xf86dga_setwriteframe;
+ggifunc_drawbox		GGI_xf86dga_drawbox;
+ggifunc_copybox		GGI_xf86dga_copybox;
 
 void _GGI_xf86dga_freedbs(ggi_visual *);
 
-#define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
+#define DGA_PRIV(vis) ((dga_priv *)LIBGGI_PRIVATE(vis))
+
+#define DGA_DOSYNC(priv) \
+{ if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) { \
+	XFlush(priv->display); } }
 
 #endif /* _GGI_DISPLAY_XF86DGA_H */

@@ -33,12 +33,12 @@ int GGI_xf86dga_setpalvec(ggi_visual *vis, int start, int len,
 {
 	int i;
 	XColor xcol;
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	dga_priv *xhook=LIBGGI_PRIVATE(vis);
 
 	if (start == GGI_PALETTE_DONTCARE)
 		start = 0;
 
-	if (colormap==NULL || start+len >XLIB_PRIV(vis)->nocols)
+	if (colormap==NULL || start+len >DGA_PRIV(vis)->nocols)
 		return -1;
 
 	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));

@@ -28,9 +28,28 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xf86dga.h>
+#include "xf86dga.h"
 
 #include <stdlib.h>
-#include <unistd.h>
+
+static int GGI_xf86dga_idleaccel(ggi_visual *vis)
+{
+	XSync(DGA_PRIV(vis)->display, 0);
+
+	vis->accelactive = 0;
+	
+	return 0;
+}
+
+static int GGI_xf86dga_flush(ggi_visual *vis, int x, int y, int w, int h,
+			     int tryflag)
+{
+	XSync(DGA_PRIV(vis)->display, 0);
+
+	vis->accelactive = 0;
+	
+	return 0;
+}
 
 void _GGI_xf86dga_freedbs(ggi_visual *vis)
 {
@@ -49,7 +68,7 @@ void _GGI_xf86dga_freedbs(ggi_visual *vis)
 }
 
 
-static int _GGI_xf86dga_getbpp(struct Xhooks *priv)
+static int _GGI_xf86dga_getbpp(dga_priv *priv)
 {
 	XImage *bppcheckimage;
 	unsigned int bits_per_pixel = 0;
@@ -67,7 +86,7 @@ static int _GGI_xf86dga_getbpp(struct Xhooks *priv)
 
 static int do_cleanup(ggi_visual *vis)
 {
-	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
+	dga_priv *priv = LIBGGI_PRIVATE(vis);
 	int i;
 
 	/* We may be called more than once due to the LibGG cleanup stuff */
@@ -119,9 +138,10 @@ static int do_cleanup(ggi_visual *vis)
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
-	struct Xhooks *priv;
+	dga_priv *priv;
 	Display *disp;
-	/* Just dummy variables */
+	int dgafeat;
+	/* Just dummy/temp variables */
 	int x, y;
 	unsigned z;
 	Window root;
@@ -146,20 +166,22 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	_ggi_XF86VidModeQueryVersion(disp, &x, &y);
 	GGIDPRINT("XF86VidMode version %d.%d\n", x, y);
 	
-	_ggi_XF86DGAQueryDirectVideo(disp, DefaultScreen(disp), &x);
-	if (!(x && XF86DGADirectPresent)) {
+	_ggi_XF86DGAQueryDirectVideo(disp, DefaultScreen(disp), &dgafeat);
+	if (! (dgafeat & XF86DGADirectPresent)) {
 		fprintf(stderr, "display-DGA: No direct video capability available!\n");
 		XCloseDisplay(disp);
 		return GGI_DL_ERROR;
 	}
 
-	priv = _ggi_malloc(sizeof(struct Xhooks));
+	priv = _ggi_malloc(sizeof(dga_priv));
 
 	priv->display = disp;
-	priv->screen = DefaultScreen(priv->display);
-	priv->cmap   = 0;
-	priv->cmap2  = 0;
-	priv->nocols = 0;
+	priv->screen  = DefaultScreen(priv->display);
+	priv->dgafeat = dgafeat;
+	priv->gc      = 0;
+	priv->cmap    = 0;
+	priv->cmap2   = 0;
+	priv->nocols  = 0;
 
 	if (!_ggi_XF86DGAGetVideo(priv->display, priv->screen,
 				  (char**) &priv->fb, &priv->stride,
@@ -226,6 +248,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdisplay->checkmode = GGI_xf86dga_checkmode;
 	vis->opdisplay->getapi    = GGI_xf86dga_getapi;
 	vis->opdisplay->setflags  = GGI_xf86dga_setflags;
+	vis->opdisplay->flush     = GGI_xf86dga_flush;
+	vis->opdisplay->idleaccel = GGI_xf86dga_idleaccel;
 
 	LIBGGI_PRIVATE(vis) = priv;
 

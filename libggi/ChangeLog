@@ -1,3 +1,21 @@
+1999-03-23 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/*/*:
+	Use the new PREPARE_FB() macro.
+	Made all exported function names unique.
+
+	* display/xf86dga/*, include/ggi/display/xf86dga.h:
+	Added support for Vmware's DGA 1.1 - accelerated copybox and putbox.
+
+	* default/linear_24/crossblit.c:
+	Fixed bug when blitting from 32-bit visuals
+
+	* include/ggi/internal/dlprotos.h, include/ggi/internal/ggi-dl.h:
+	Finally got rid of the evil dlprotos.h file.
+
+	* programs/demo/demo.c:
+	Delete the full virtual width in TestName().
+
 1999-03-22 Andreas Beck [becka@ggi-project.org]
 
 	* ggi/visual.c:
@@ -6,7 +24,7 @@
 
 1999-03-20 Marcus Sundberg [marcus@ggi-project.org]
 
-	* default/common/linear-line.c, default/linear_16:
+	* default/common/linear-line.c, default/linear_16/*:
 	Use the new PREPARE_FB() macro.
 
 	* ggi/stubs.c, include/ggi/internal/internal.h:

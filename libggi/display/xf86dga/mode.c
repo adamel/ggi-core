@@ -3,7 +3,8 @@
 
    Mode management for XF86DGA
 
-   Copyright (C) 1997,1998 Steve Cheng   [steve@ggi-project.org]
+   Copyright (C) 1997-1998 Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1999      Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -31,10 +32,40 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xf86dga.h>
+#include "xf86dga.h"
+
+
+static void GGI_xf86dga_gcchanged(ggi_visual *vis, int mask)
+{
+	dga_priv *priv = LIBGGI_PRIVATE(vis);
+
+	if ((mask & GGI_GCCHANGED_CLIP)) {
+		XRectangle xrect;
+
+		xrect.x = LIBGGI_GC(vis)->cliptl.x;
+		xrect.y = LIBGGI_GC(vis)->cliptl.y
+			+ vis->w_frame_num*LIBGGI_VIRTY(vis);
+		xrect.width 
+			= LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x;
+		xrect.height 
+			= LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y;
+		XSetClipRectangles(priv->display, priv->gc, 0, 0, &xrect, 1,
+				   Unsorted);
+	}
+	if ((mask & GGI_GCCHANGED_FG)) {
+		XSetForeground(priv->display, priv->gc,
+			       LIBGGI_GC(vis)->fg_color);
+	}
+	if ((mask & GGI_GCCHANGED_BG)) {
+		XSetBackground(priv->display, priv->gc,
+			       LIBGGI_GC(vis)->fg_color);
+	}
+}
+
 
 static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
 {
-	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
+	dga_priv *priv = LIBGGI_PRIVATE(vis);
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
 	if (db == NULL) {
@@ -51,20 +82,38 @@ static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
 }
 
 
+static int GGI_xf86dga_setwriteframe(ggi_visual *vis, int num)
+{
+        ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
+
+        if (db == NULL) {
+                return -1;
+        }
+
+        vis->w_frame_num = num;
+        vis->w_frame = db;
+
+	GGI_xf86dga_gcchanged(vis, GGI_GCCHANGED_CLIP);
+
+        return 0;
+}
+
+
 static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 {
-	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
-	ggi_mode *mode=LIBGGI_MODE(vis);
+	dga_priv *priv = LIBGGI_PRIVATE(vis);
+	ggi_mode *mode = LIBGGI_MODE(vis);
 
 	if (x<0 || x > mode->virt.x - mode->visible.x ||
-	    y<0 || y > mode->virt.y - mode->visible.y)
-	     return -1;
+	    y<0 || y > mode->virt.y - mode->visible.y) {
+		return -1;
+	}
 
 	_ggi_XF86DGASetViewPort(priv->display, priv->screen,
-			   x, mode->virt.y*vis->d_frame_num + y);
+				x, mode->virt.y*vis->d_frame_num + y);
 
-	vis->origin_x=x;
-	vis->origin_y=y;
+	vis->origin_x = x;
+	vis->origin_y = y;
 	
 	return 0;
 }
@@ -74,7 +123,7 @@ static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 */
 static int _GGI_xf86dga_findmode(ggi_visual *vis, int visible_x, int visible_y)
 {
-	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
+	dga_priv *priv = LIBGGI_PRIVATE(vis);
 	int i;
 
 	/* Find a suitable XF86VidMode and return it */
@@ -121,7 +170,7 @@ static int _GGI_xf86dga_maskgetshift(int mask)
 
 int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	struct Xhooks *priv;
+	dga_priv *priv;
 	XVisualInfo    vinfo;
 	int flags, i, err, id;
 	char sugname[256],args[256];
@@ -156,14 +205,15 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	XGrabKeyboard(priv->display, DefaultRootWindow(priv->display), 
 		True, GrabModeAsync, GrabModeAsync, CurrentTime);
 
-	XGrabPointer(priv->display, DefaultRootWindow(priv->display),
-		True, PointerMotionMask | ButtonPressMask | ButtonReleaseMask,
-		GrabModeAsync, GrabModeAsync, None, None, CurrentTime);
+	XGrabPointer(priv->display, DefaultRootWindow(priv->display), True,
+		     PointerMotionMask | ButtonPressMask | ButtonReleaseMask,
+		     GrabModeAsync, GrabModeAsync, None, None, CurrentTime);
 
-	if (priv->cmap)
-		XFreeColormap(priv->display,priv->cmap);
-	if (priv->cmap2)
-		XFreeColormap(priv->display,priv->cmap2);
+	if (priv->cmap)	 XFreeColormap(priv->display,priv->cmap);
+	if (priv->cmap2) XFreeColormap(priv->display,priv->cmap2);
+	if (priv->gc) XFreeGC(priv->display, priv->gc);
+	priv->gc = XCreateGC(priv->display,
+			     DefaultRootWindow(priv->display), 0, 0);
 
 	XMatchVisualInfo(priv->display, priv->screen,
 			 GT_DEPTH(tm->graphtype),
@@ -187,19 +237,19 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	GGIDPRINT("Ready, now taking crash course!\n"); 
 
-	flags = XF86DGADirectGraphics | XF86DGADirectMouse;
+	flags = XF86DGADirectGraphics | XF86DGADirectMouse |
+		((priv->dgafeat & XF86DGAAccelPresent) ? XF86DGADoAccel : 0);
 	_ggi_XF86DGADirectVideo(priv->display, priv->screen, flags);
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
-		XLIB_PRIV(vis)->nocols
+		DGA_PRIV(vis)->nocols
 			= 1<< GT_DEPTH(tm->graphtype);
-		XLIB_PRIV(vis)->activecmap=0;
+		DGA_PRIV(vis)->activecmap=0;
 		
-		if(vis->palette)
-			free(vis->palette);
-		vis->palette = _ggi_malloc(sizeof(ggi_color) * XLIB_PRIV(vis)->nocols);
+		if (vis->palette) free(vis->palette);
+		vis->palette = _ggi_malloc(sizeof(ggi_color) * DGA_PRIV(vis)->nocols);
 	}
 
 	priv->pixperframe = ((GT_SIZE(tm->graphtype)*priv->stride + 7)/8)
@@ -242,10 +292,17 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
-	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis), tm, sizeof(ggi_mode));
 
-	for(id=1;0==GGI_xf86dga_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis, sugname, args, NULL)==NULL);
+	if ((priv->dgafeat & XF86DGAAccelPresent)) {
+		vis->needidleaccel = 1;
+	} else {
+		vis->needidleaccel = 0;
+	}
+	vis->accelactive = 0;
+
+	for(id = 1; GGI_xf86dga_getapi(vis,id,sugname,args) == 0; id++) {
+		err = (_ggiOpenDL(vis, sugname, args, NULL) == NULL);
 		if (err) {
 			fprintf(stderr,"display-dga: Can't open the %s (%s) library.\n",
 				sugname,args);
@@ -256,16 +313,21 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 		}
 	}
 
-	vis->opdraw->setorigin=GGI_xf86dga_setorigin;
-	vis->opdraw->setdisplayframe=GGI_xf86dga_setdisplayframe;
+	vis->opdraw->setorigin       = GGI_xf86dga_setorigin;
+	vis->opdraw->setdisplayframe = GGI_xf86dga_setdisplayframe;
+	if ((priv->dgafeat & XF86DGAAccelPresent)) {
+		vis->opdraw->setwriteframe = GGI_xf86dga_setwriteframe;
+		priv->drawbox = vis->opdraw->drawbox;
+		priv->copybox = vis->opdraw->copybox;
+		vis->opdraw->drawbox = GGI_xf86dga_drawbox;
+		vis->opdraw->copybox = GGI_xf86dga_copybox;
+		vis->opgc->gcchanged = GGI_xf86dga_gcchanged;
+	}
 
 	/* color */
-	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
-		vis->opcolor->setpalvec=GGI_xf86dga_setpalvec;
-#if 0	/* generic-color does this for us */
-	vis->opcolor->mapcolor=GGI_xf86dga_mapcolor;
-	vis->opcolor->unmappixel=GGI_xf86dga_unmappixel;
-#endif
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		vis->opcolor->setpalvec = GGI_xf86dga_setpalvec;
+	}
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
@@ -296,7 +358,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
-	struct Xhooks *priv;
+	dga_priv *priv;
 	int err = 0;	/* Flag: if the mode being checked is not found */
 
 	if (vis==NULL) {
@@ -327,7 +389,7 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 	
 	/* Try to find a suitable XF86DGA mode. */
 #if 1
-	if (_GGI_xf86dga_checkonebpp(vis, tm, XLIB_PRIV(vis)->modes))
+	if (_GGI_xf86dga_checkonebpp(vis, tm, DGA_PRIV(vis)->modes))
 		err = -1;
 #else
 	if(_GGI_xf86dga_findmode(vis, tm->visible.x, tm->visible.y)==-1) {

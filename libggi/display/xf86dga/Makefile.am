@@ -12,7 +12,7 @@ else
 dga_src = 
 endif
 
-xf86dga_la_SOURCES = color.c mode.c visual.c ${dga_src}
+xf86dga_la_SOURCES = accel.c color.c mode.c visual.c ${dga_src}
 
 EXTRA_xf86dga_la_SOURCES = XF86DGA.c XF86VMode.c
 
