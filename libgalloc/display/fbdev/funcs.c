@@ -336,7 +336,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
     
     if (result == NULL) return GGI_EARGINVAL;
     
-    if (LIBGGI_GALLOCEXT(vis)->current_reslist == NULL) {
+    if (LIBGALLOC_RESLIST(vis) == NULL) {
       /* Visual's mode either unset or ggiSetMode used */
       ggi_mode mode;
       
@@ -344,14 +344,12 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
       rc = ggiGetMode(vis, &mode);
       LIB_ASSERT(rc == GALLOC_OK);
       
-      rc = ggiGAAddMode(vis,
-			&(LIBGGI_GALLOCEXT(vis)->current_reslist),
+      rc = ggiGAAddMode(vis, &(LIBGALLOC_RESLIST(vis))),
 			&mode, NULL, &current);
       LIB_ASSERT(rc == GALLOC_OK);
       if (rc != GALLOC_OK) rc_stat = rc;
     }       /* if */
-    rc = ggiGACopyList(LIBGGI_GALLOCEXT(vis)->current_reslist,
-		       result);
+    rc = ggiGACopyList(LIBGALLOC_RESLIST(vis), result);
     
     if (rc != GALLOC_OK) rc_stat = rc;
     LIB_ASSERT(rc == GALLOC_OK);
@@ -647,8 +645,8 @@ int GALLOC_Fbdev_Set(ggi_visual *vis, ggiGA_resource_list request,
     current = current->next;
   }
 
-  ggiGAEmptyList(&LIBGGI_GALLOCEXT(vis)->current_reslist);
-  LIBGGI_GALLOCEXT(vis)->current_reslist = reqlist_tmp;
+  ggiGAEmptyList(&(LIBGALLOC_RESLIST(vis)));
+  LIBGALLOC_RESLIST(vis) = reqlist_tmp;
   if (result != NULL) {
     printf( "result before empty = %p\n", *result);
     ggiGAEmptyList(result);
@@ -789,10 +787,10 @@ int GALLOC_Fbdev_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 
  install:
 	memcpy(&(priv->curr), &newfeat, sizeof(struct galloc_fbdev_features));
-	rc = ggiGAEmptyList(&(LIBGGI_GALLOCEXT(vis)->current_reslist));
+	rc = ggiGAEmptyList(&(LIBGALLOC_RESLIST(vis)));
 	LIB_ASSERT(rc == GALLOC_OK);
 	
-	rc = ggiGACopyList(reslist, &(LIBGGI_GALLOCEXT(vis)->current_reslist));
+	rc = ggiGACopyList(reslist, &(LIBGALLOC_RESLIST(vis)));
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return rc;

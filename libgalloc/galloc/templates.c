@@ -53,7 +53,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 		if (result == NULL) return GGI_EARGINVAL;
 
-		if (LIBGGI_GALLOCEXT(vis)->current_reslist == NULL) {
+		if (LIBGALLOC_RESLIST(vis) == NULL) {
 			/* Visual's mode either unset or ggiSetMode used */
 			ggi_mode mode;
 		
@@ -61,8 +61,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			rc = ggiGetMode(vis, &mode);
 			LIB_ASSERT(rc == GALLOC_OK);
 
-			rc = ggiGAAddMode(vis,
-				&(LIBGGI_GALLOCEXT(vis)->current_reslist),
+			rc = ggiGAAddMode(vis, &(LIBGALLOC_RESLIST(vis)),
 				&mode, NULL, &current);
 
 			ggiGAFlagActive(current);
@@ -72,9 +71,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			if (rc != GALLOC_OK) rc_stat = rc;
 		}	/* if */
 
-		rc = ggiGACopyList(LIBGGI_GALLOCEXT(vis)->current_reslist,
-				   result);
-
+		rc = ggiGACopyList(LIBGALLOC_RESLIST(vis), result);
 		if (rc != GALLOC_OK) rc_stat = rc;
 		LIB_ASSERT(rc == GALLOC_OK);
 		goto finish;
@@ -350,10 +347,9 @@ cont:
 	rc = ggiGAEmptyList(&reqlist_tmp);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	rc = ggiGAEmptyList(&(LIBGGI_GALLOCEXT(vis)->current_reslist));
+	rc = ggiGAEmptyList(&(LIBGALLOC_RESLIST(vis)));
 	LIB_ASSERT(rc == GALLOC_OK);
-	rc = ggiGACopyList(reslist_tmp,
-			   &(LIBGGI_GALLOCEXT(vis)->current_reslist));
+	rc = ggiGACopyList(reslist_tmp, &(LIBGALLOC_RESLIST(vis)));
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	if (result != NULL) {
@@ -448,9 +444,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			 */
 			if (ggiGA_TYPE(resnext) == GA_RT_FRAME) goto install;
 
-			tmp = ggiGAHandle(
-					LIBGGI_GALLOCEXT(vis)->current_reslist,
-					reslist, resnext);
+			tmp = ggiGAHandle(LIBGALLOC_RESLIST(vis),
+					  reslist, resnext);
 
 			rc = release(vis, tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
@@ -472,8 +467,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 		 */
 		if (ggiGA_TYPE(res) == GA_RT_FRAME) goto cleanup;
 
-		tmp = ggiGAHandle(LIBGGI_GALLOCEXT(vis)->current_reslist,
-				reslist, res);
+		tmp = ggiGAHandle(LIBGALLOC_RESLIST(vis), reslist, res);
 
 		rc = release(vis, tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
@@ -489,11 +483,10 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
  install:
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	rc = ggiGAEmptyList(&(LIBGGI_GALLOCEXT(vis)->current_reslist));
+	rc = ggiGAEmptyList(&(LIBGALLOC_RESLIST(vis)));
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	rc = ggiGACopyList(reslist,
-			   &(LIBGGI_GALLOCEXT(vis)->current_reslist));
+	rc = ggiGACopyList(reslist, &(LIBGALLOC_RESLIST(vis)));
 	LIB_ASSERT(rc == GALLOC_OK);
 	return rc;
 

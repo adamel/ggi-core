@@ -143,7 +143,8 @@ typedef struct gallocpriv {
 
 
 /* Used to access the gallocpriv structure for a particular visual. */
-#define LIBGGI_GALLOCEXT(vis) ((gallocpriv *)LIBGGI_EXT((vis),_gallocID))
+#define LIBGGI_GALLOCEXT(vis)	((gallocpriv *)LIBGGI_EXT((vis),_gallocID))
+#define LIBGALLOC_RESLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reslist
 
 
 #include <ggi/internal/galloc_ops.h>

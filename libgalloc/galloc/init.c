@@ -201,9 +201,9 @@ int ggiGAAttach(ggi_visual_t vis)
 	if (rc == 0) {
 		/* We are actually creating the primary instance. */
 		memset(LIBGGI_GALLOCEXT(vis), 0, sizeof(gallocpriv));
-		LIBGGI_GALLOCEXT(vis)->priv = NULL;
-		LIBGGI_GALLOCEXT(vis)->current_reslist = NULL;
 		LIBGGI_GALLOCEXT(vis)->dummy = (void *)dummyfunc;
+		LIBGGI_GALLOCEXT(vis)->priv = NULL;
+		LIBGALLOC_RESLIST(vis) = NULL;
 
 		/* Now fake an "API change" so the right libs get loaded */
 		changed(vis, GGI_CHG_APILIST);
@@ -224,7 +224,7 @@ int ggiGADetach(ggi_visual_t vis)
 
 	GALLOCDPRINT_CORE("ggiGADetach(%p) called\n", vis);
 
-	cur_reslist = LIBGGI_GALLOCEXT(vis)->current_reslist;
+	cur_reslist = LIBGALLOC_RESLIST(vis);
 	priv = LIBGGI_GALLOCEXT(vis)->priv;
 
 	rc = ggiExtensionDetach(vis, _gallocID);
