@@ -25,7 +25,13 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_INPUT_XWIN_H
+#define _GGI_INPUT_XWIN_H
+
 #include <X11/Xlib.h>
+
+/* Returns non-zero if we should queue the expose event */
+typedef int (gii_inputxwin_exposefunc)(void *arg, int x, int y, int w, int h);
 
 typedef struct {
 	Display *disp;		/* Display to use */
@@ -33,6 +39,10 @@ typedef struct {
 	int	 ptralwaysrel;	/* Pointer events are always relative */
 	int	 wait;		/* Wait for SETPARAM event before being
 				   usable */
+	gii_inputxwin_exposefunc *exposefunc; /* If this is non-null we call
+				   the specified function to see if we should
+				   send the expose event or not */
+	void	*exposearg;	/* This is the argument we pass to exposefunc*/
 } gii_inputxwin_arg;
 
 /* Send this event to change parameters on the fly */
@@ -41,3 +51,5 @@ typedef struct {
 	Window	 win;
 	int	 ptralwaysrel;
 } gii_xwin_cmddata_setparam;
+
+#endif /* _GGI_INPUT_XWIN_H */

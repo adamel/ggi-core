@@ -3,7 +3,7 @@
 
    Xwin inputlib - use an existing X window as a LibGII input source
 
-   Copyright (C) 1998 Marcus Sundberg [marcus@ggi-project.org]
+   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -45,6 +45,8 @@ typedef struct {
 	int	 alwaysrel;
 	int	 relptr;
 	uint32	 relptr_keymask;
+	gii_inputxwin_exposefunc *exposefunc;
+	void	*exposearg;
 } xwin_priv;
 
 #define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
@@ -272,12 +274,19 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 			break;
 
 		case Expose:
-			giiev.any.size = sizeof(gii_expose_event);
-			giiev.any.type = evExpose;
-			giiev.expose.x = xev.xexpose.x;
-			giiev.expose.y = xev.xexpose.y;
-			giiev.expose.w = xev.xexpose.width;
-			giiev.expose.h = xev.xexpose.height;
+			if (priv->exposefunc == NULL ||
+			    priv->exposefunc(priv->exposearg,
+					     xev.xexpose.x,
+					     xev.xexpose.y,
+					     xev.xexpose.width,
+					     xev.xexpose.height)) {
+				giiev.any.size = sizeof(gii_expose_event);
+				giiev.any.type = evExpose;
+				giiev.expose.x = xev.xexpose.x;
+				giiev.expose.y = xev.xexpose.y;
+				giiev.expose.w = xev.xexpose.width;
+				giiev.expose.h = xev.xexpose.height;
+			}
 			break;
 
 		default: 
@@ -366,6 +375,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->alwaysrel = xwinarg->ptralwaysrel;
 	priv->relptr = 0;
 	priv->relptr_keymask = RELPTR_KEYINUSE;
+	priv->exposefunc = xwinarg->exposefunc;
+	priv->exposearg = xwinarg->exposearg;
 	
 	if (!xwinarg->wait) {
 		update_winparam(priv);
