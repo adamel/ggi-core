@@ -33,7 +33,6 @@
 #include <ggi/display/linvtsw.h>
 
 
-#ifdef GGI_GLIDE_USEDB
 void _GGI_glide_freedbs(ggi_visual *vis)
 {
 	int i;
@@ -53,7 +52,7 @@ void _GGI_glide_freedbs(ggi_visual *vis)
 	}
 	LIBGGI_APPLIST(vis)->first_targetbuf = -1;
 }
-#endif /* GGI_GLIDE_USEDB */
+
 
 static void
 switched_away(void *vis)
