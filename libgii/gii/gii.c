@@ -991,7 +991,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 	return _giiEvQueueAdd(inp, event);
 }
 
-void giiPanic(char *format, ...)
+void giiPanic(const char *format, ...)
 {
 	va_list ap;
 

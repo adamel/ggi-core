@@ -54,7 +54,7 @@ const char *giiGetConfDir(void);
  */
 int  giiInit(void);
 int  giiExit(void);
-void giiPanic(char *format, ...);
+void giiPanic(const char *format, ...);
 
 /* Turn on thread safe operation
  */
