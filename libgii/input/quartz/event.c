@@ -27,6 +27,7 @@
 
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gg.h>
 
 #include "quartz.h"
 #include "keysyms.h"
@@ -57,6 +58,7 @@ gii_event_mask GII_quartz_eventpoll(gii_input *inp, void *arg)
 	if (theErr == noErr && theEvent != NULL) {
 		SendEventToEventTarget(theEvent, theTarget);
 		mask = transEvent2Mask(theEvent);
+		ggUSleep(50);
 		ReleaseEvent(theEvent);
 	}	/* if */
 
@@ -74,31 +76,25 @@ static int transKeyQuartz2GII(gii_event *ev, uint32 macKeyCode, char macCharCode
 
 	switch (macKeyCode) {
 	case QUARTZ_F1:
-		symbol = GIIK_F1;
-		label = GIIK_BrightnessDown;
+		symbol = label = GIIK_F1;
 		break;
 	case QUARTZ_F2:
-		symbol = GIIK_F2;
-		label = GIIK_BrightnessUp;
+		symbol = label = GIIK_F2;
 		break;
 	case QUARTZ_F3:
-		symbol = GIIK_F3;
-		label = GIIK_Mute;
+		symbol = label = GIIK_F3;
 		break;
 	case QUARTZ_F4:
-		symbol = GIIK_F4;
-		label = GIIK_VolumeDown;	/* XXX: *Book */
+		symbol = label = GIIK_F4;
 		break;
 	case QUARTZ_F5:
-		symbol = GIIK_F5;
-		label = GIIK_VolumeUp;		/* XXX: *Book */
+		symbol = label = GIIK_F5;
 		break;
 	case QUARTZ_F6:
 		symbol = label = GIIK_F6;
 		break;
 	case QUARTZ_F7:
-		symbol = GIIK_F7;
-		label = GIIK_ModeSwitch;
+		symbol = label = GIIK_F7;
 		break;
 	case QUARTZ_F8:
 		symbol = label = GIIK_F8;
@@ -116,160 +112,6 @@ static int transKeyQuartz2GII(gii_event *ev, uint32 macKeyCode, char macCharCode
 		symbol = label = GIIK_F12;
 		break;
 
-	case QUARTZ_0:
-		symbol = label = GIIUC_0;
-		break;
-	case QUARTZ_1:
-		symbol = label = GIIUC_1;
-		break;
-	case QUARTZ_2:
-		symbol = label = GIIUC_2;
-		break;
-	case QUARTZ_3:
-		symbol = label = GIIUC_3;
-		break;
-	case QUARTZ_4:
-		symbol = label = GIIUC_4;
-		break;
-	case QUARTZ_5:
-		symbol = label = GIIUC_5;
-		break;
-	case QUARTZ_6:
-		symbol = label = GIIUC_6;
-		break;
-	case QUARTZ_7:
-		symbol = label = GIIUC_7;
-		break;
-	case QUARTZ_8:
-		symbol = label = GIIUC_8;
-		break;
-	case QUARTZ_9:
-		symbol = label = GIIUC_9;
-		break;
-
-#if 0
-	case QUARTZ_a:
-		symbol = GIIUC_a;
-		label = GIIUC_A;
-		break;
-	case QUARTZ_b:
-		symbol = GIIUC_b;
-		label = GIIUC_B;
-		break;
-	case QUARTZ_c:
-		symbol = GIIUC_c;
-		label = GIIUC_C;
-		break;
-	case QUARTZ_d:
-		symbol = GIIUC_d;
-		label = GIIUC_D;
-		break;
-	case QUARTZ_e:
-		symbol = GIIUC_e;
-		label = GIIUC_E;
-		break;
-	case QUARTZ_f:
-		symbol = GIIUC_f;
-		label = GIIUC_F;
-		break;
-	case QUARTZ_g:
-		symbol = GIIUC_g;
-		label = GIIUC_G;
-		break;
-	case QUARTZ_h:
-		symbol = GIIUC_h;
-		label = GIIUC_H;
-		break;
-	case QUARTZ_i:
-		symbol = GIIUC_i;
-		label = GIIUC_I;
-		break;
-	case QUARTZ_j:
-		symbol = GIIUC_j;
-		label = GIIUC_J;
-		break;
-	case QUARTZ_k:
-		symbol = GIIUC_k;
-		label = GIIUC_K;
-		break;
-	case QUARTZ_l:
-		symbol = GIIUC_l;
-		label = GIIUC_L;
-		break;
-	case QUARTZ_m:
-		symbol = GIIUC_m;
-		label = GIIUC_M;
-		break;
-	case QUARTZ_n:
-		symbol = GIIUC_n;
-		label = GIIUC_N;
-		break;
-	case QUARTZ_o:
-		symbol = GIIUC_o;
-		label = GIIUC_O;
-		break;
-	case QUARTZ_p:
-		symbol = GIIUC_p;
-		label = GIIUC_P;
-		break;
-	case QUARTZ_q:
-		symbol = GIIUC_q;
-		label = GIIUC_Q;
-		break;
-	case QUARTZ_r:
-		symbol = GIIUC_r;
-		label = GIIUC_R;
-		break;
-	case QUARTZ_s:
-		symbol = GIIUC_s;
-		label = GIIUC_S;
-		break;
-	case QUARTZ_t:
-		symbol = GIIUC_t;
-		label = GIIUC_T;
-		break;
-	case QUARTZ_u:
-		symbol = GIIUC_u;
-		label = GIIUC_U;
-		break;
-	case QUARTZ_v:
-		symbol = GIIUC_v;
-		label = GIIUC_V;
-		break;
-	case QUARTZ_w:
-		symbol = GIIUC_w;
-		label = GIIUC_W;
-		break;
-	case QUARTZ_x:
-		symbol = GIIUC_x;
-		label = GIIUC_X;
-		break;
-	case QUARTZ_y:
-		symbol = GIIUC_y;
-		label = GIIUC_Y;
-		break;
-	case QUARTZ_z:
-		symbol = GIIUC_z;
-		label = GIIUC_Z;
-		break;
-#endif
-
-	case QUARTZ_EQUALS:
-		symbol = GIIUC_Equal;
-		label = GIIUC_0;	/* XXX: german layout */
-		break;
-	case QUARTZ_LEFTBRACKET:
-		symbol = GIIUC_BracketLeft;
-		label = GIIUC_8;	/* XXX: german layout */
-		break;
-	case QUARTZ_RIGHTBRACKET:
-		symbol = GIIUC_BracketRight;
-		label = GIIUC_9;	/* XXX: german layout */
-		break;
-	case QUARTZ_MINUS:
-		symbol = label = GIIUC_Minus;
-		if (modifiers & GII_MOD_SHIFT) symbol = GIIUC_Underscore;
-		break;
 	case QUARTZ_KP_DIVIDE:
 		symbol = label = GIIK_PSlash;
 		break;
@@ -348,46 +190,11 @@ static int transKeyQuartz2GII(gii_event *ev, uint32 macKeyCode, char macCharCode
 		symbol = GIIUC_Circumflex;
 		label = GIIUC_Apostrophe;
 		break;
-	case QUARTZ_BACKSLASH:
-		symbol = label = GIIUC_BackSlash;
-		break;
-	case QUARTZ_COMMA:
-		symbol = label = GIIUC_Comma;
-		break;
 	case QUARTZ_DELETE:
-		symbol = label = GIIK_Delete;
+		symbol = label = GIIUC_Delete;
 		break;
 	case QUARTZ_INSERT:
 		symbol = label = GIIK_Insert;
-		break;
-	case QUARTZ_SEMICOLON:
-		symbol = label = GIIUC_Semicolon;
-		break;
-	case QUARTZ_SLASH:
-		symbol = GIIUC_Slash;
-		label = GIIUC_7;	/* XXX: german layout */
-		break;
-	case QUARTZ_PERIOD:
-		symbol = GIIUC_Period;
-		break;
-	case QUARTZ_QUOTE:
-		symbol = label = GIIUC_Apostrophe;
-		break;
-	case QUARTZ_RETURN:
-		symbol = label = GIIK_Enter;
-		break;
-
-	case QUARTZ_ESCAPE:
-		symbol = label = GIIUC_Escape;
-		break;
-	case QUARTZ_BACKSPACE:
-		symbol = label = GIIUC_BackSpace;
-		break;
-	case QUARTZ_SPACE:
-		symbol = label = GIIUC_Space;
-		break;
-	case QUARTZ_TAB:
-		symbol = label = GIIUC_Tab;
 		break;
 
 	case QUARTZ_LSHIFT:
@@ -419,20 +226,16 @@ static int transKeyQuartz2GII(gii_event *ev, uint32 macKeyCode, char macCharCode
 		break;
 
 	case QUARTZ_HOME:
-		symbol = GIIK_Home;
-		label = GIIK_Left;	/* XXX: *Book */
+		symbol = label = GIIK_Home;
 		break;
 	case QUARTZ_PAGEUP:
-		symbol = GIIK_PageUp;
-		label = GIIK_Up;	/* XXX: *Book */
+		symbol = label = GIIK_PageUp;
 		break;
 	case QUARTZ_END:
-		symbol = GIIK_End;
-		label = GIIK_Right;	/* XXX: *Book */
+		symbol = label = GIIK_End;
 		break;
 	case QUARTZ_PAGEDOWN:
-		symbol = GIIK_PageDown;
-		label = GIIK_Down;	/* XXX: *Book */
+		symbol = label = GIIK_PageDown;
 		break;
 	case QUARTZ_LEFT:
 		symbol = label = GIIK_Left;
@@ -464,10 +267,16 @@ static int transKeyQuartz2GII(gii_event *ev, uint32 macKeyCode, char macCharCode
 		break;
 
 	default:
-		fprintf(stderr, "macKeyCode = %X, macCharCodes = %c\n",
+
+		/* handle all ASCII codes as symbols */
+		DPRINT_EVENTS("macKeyCode = %X, macCharCodes = %X\n",
 			macKeyCode, macCharCodes);
 		symbol = macCharCodes;
+#if 0
 		label = macKeyCode;
+#else
+		label = macCharCodes;
+#endif
 		break;
 	}	/* switch */
 
