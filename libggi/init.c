@@ -287,11 +287,25 @@ ggi_visual *ggiOpen(const char *driver,...)
 		return NULL;
 
 	if (driver==NULL) {
+		static int recursion_level=0;
 		void *ret;
-		/* GGI_DISPLAY _always_ overrides */
-		cp=getenv("GGI_DISPLAY");
-		if (cp!=NULL)
-			return ggiOpen(cp,NULL);
+		
+		/* GGI_DISPLAY will _always_ override, unless
+		 * recursion_level is > 1, which means that the previous
+		 * target has called ggiOpen(NULL) wanting the
+		 * `auto-detect' feature.
+		 */
+
+		recursion_level++;
+		if (recursion_level == 1) {
+			cp=getenv("GGI_DISPLAY");
+			if (cp!=NULL) {
+				ret = ggiOpen(cp,NULL);
+				recursion_level--;
+				return ret;
+			}
+		}
+		recursion_level--;
 
 		/* Try the X display.. */
 		cp=getenv("DISPLAY");
