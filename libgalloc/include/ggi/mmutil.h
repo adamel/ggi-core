@@ -32,8 +32,11 @@
 
 #include <sys/types.h>
 #include <stdlib.h>
-#include <stdint.h>
 #include <stdio.h>
+
+#ifdef HAVE_STDINT_H
+#include <stdint.h>
+#endif
 
 
 /*******************************************
@@ -347,6 +350,27 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 
 /* These operations are used to adjust endianness when 
    reading/writing batchparm data. */
+
+#ifndef BYTE_ORDER
+#	ifdef __BYTE_ORDER
+#		define BYTE_ORDER	__BYTE_ORDER
+#	endif
+#endif
+
+
+#if !defined(BYTE_ORDER) || \
+	(BYTE_ORDER != BIG_ENDIAN && BYTE_ORDER != LITTLE_ENDIAN && \
+	BYTE_ORDER != PDP_ENDIAN)
+	/*
+	 * you must determine what the correct bit order is for
+	 * your compiler - the next line is an intentional error
+	 * which will force your compiles to bomb until you fix
+	 * the above macros.
+	 */
+#	error "Undefined or invalid BYTE_ORDER";
+#endif
+
+
 
 #if BYTE_ORDER == LITTLE_ENDIAN
 
