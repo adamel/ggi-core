@@ -1,3 +1,9 @@
+1999-04-01 Steve Cheng [steve@ggi-project.org]
+
+	* doc/man/*, doc/docbook/libggi-api.sgml:
+	Change from -1 to <0 for error codes, and use GGI_PALETTE_DONTCARE,
+	reflected in documentation.
+
 1999-04-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* NEWS:
@@ -44,7 +50,7 @@
 
 1999-03-31 Steve Cheng [steve@ggi-project.org]
 
-	* man/*.3ggi:
+	* doc/man/*, doc/docbook/libggi-api.sgml
 	Added manpages and Docbook source updates for ggiFlushRegion(), 
 	ggiResourceAcquire() and ggiResourceRelease().  Warning for 
 	obsolete manpage ggiParseMode, which I will fix ASAP.  

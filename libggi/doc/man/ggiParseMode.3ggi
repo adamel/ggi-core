@@ -2,7 +2,7 @@
 .\" You can find this tool at: <http://shell.ipoline.com/~elmert/prog/docbook2man>
 .\" If you see any bugs, have improvements, etc., I (Steve Cheng, <steve@ggi-project.org>) 
 .\" would like to hear about them.  Thanks.
-.TH "ggiParseMode" "3ggi" "March 1999" "GGI" "LibGGI DocBook"
+.TH "ggiParseMode" "3ggi" "April 1999" "GGI" "LibGGI DocBook"
 .SH NAME
 ggiParseMode \- Parse a text mode-string into
 a mode
@@ -72,7 +72,7 @@ However, errors involving \fBGT_*\fP, position
 information, or mismatched brackets do not make it fail;
 these errors are simply ignored.
 .TP
-.B -1 
+.B <0 
 if there is text that can not be parsed.
 This text is printed to stderr.
 All parameters parsed so far are written into m.

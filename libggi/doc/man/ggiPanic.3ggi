@@ -2,7 +2,7 @@
 .\" You can find this tool at: <http://shell.ipoline.com/~elmert/prog/docbook2man>
 .\" If you see any bugs, have improvements, etc., I (Steve Cheng, <steve@ggi-project.org>) 
 .\" would like to hear about them.  Thanks.
-.TH "ggiPanic" "3ggi" "March 1999" "GGI" "LibGGI DocBook"
+.TH "ggiPanic" "3ggi" "April 1999" "GGI" "LibGGI DocBook"
 .SH NAME
 ggiPanic \- Exit LibGGI programs for fatal errors
 .SH SYNOPSIS

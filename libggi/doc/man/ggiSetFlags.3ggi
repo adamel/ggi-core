@@ -2,7 +2,7 @@
 .\" You can find this tool at: <http://shell.ipoline.com/~elmert/prog/docbook2man>
 .\" If you see any bugs, have improvements, etc., I (Steve Cheng, <steve@ggi-project.org>) 
 .\" would like to hear about them.  Thanks.
-.TH "ggiSetFlags" "3ggi" "March 1999" "GGI" "LibGGI DocBook"
+.TH "ggiSetFlags" "3ggi" "April 1999" "GGI" "LibGGI DocBook"
 .SH NAME
 ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiRemoveFlags \- Set or get flags affecting operation on a visual
 .SH SYNOPSIS
@@ -30,7 +30,7 @@ set or unsets the specified flags.
 .PP
 \fBggiSetFlags\fP, \fBggiAddFlags\fP, and
 \fBggiRemoveFlags\fP return 0 on success,
--1 on failure.
+<0 on failure.
 .PP
 \fBggiGetFlags\fP returns the current flags.
 .SH SYNCHRONOUS AND ASYNCHRONOUS DRAWING MODES

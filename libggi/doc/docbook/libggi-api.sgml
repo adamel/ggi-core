@@ -963,7 +963,7 @@ be <Literal/T/ also (or e.g. <Symbol/GT_TEXT16/, of course).
 		However, errors involving <Symbol/GT_*/, position
 		information, or mismatched brackets do not make it fail;
 		these errors are simply ignored.</Para>
-</ListItem></VarListEntry><VarListEntry><Term><ReturnValue/-1/
+</ListItem></VarListEntry><VarListEntry><Term><ReturnValue/<0/
 	</Term><ListItem><Para>
 		if there is text that can not be parsed.
 		This text is printed to stderr.
@@ -1099,7 +1099,7 @@ After mode setting frame 0 is active for reading, writing and display.
 <Title/Return value/
 
 <Para>The <Function/ggiSet*Frame/ functions return <ReturnValue/0/ if they
-succeed, and <ReturnValue/-1/ if they fail.
+succeed, and <ReturnValue/<0/ if they fail.
 </Para>
 <Para>The <Function/ggiGet*Frame/ functions never fail.
 
@@ -1242,8 +1242,9 @@ known as a colormap or CLUT).
 </Para>
 <Para>
 <Function/ggiSetPalette/ sets a range of palette values, of length
-<Parameter/len/, starting at index number <Parameter/s/.  The index can be -1 to
-indicate to indicate that the palette can be installed anywhere in the CLUT. 
+<Parameter/len/, starting at index number <Parameter/s/.  The index can be
+<Symbol/GGI_PALETTE_DONTCARE/ to indicate to indicate that the palette can be
+installed anywhere in the CLUT.
 This allows optimised use in windowing environments (to minimize color
 flashing between windows) and should be used if possible.
 </Para>
@@ -2348,7 +2349,7 @@ resource.
 <Title/Return Value/
 <Para>
 <Function/ggiResourceAcquire/ and <Function/ggiResourceRelease/
-return <ReturnValue/0/ on success, <ReturnValue/-1/ on failure.
+return <ReturnValue/0/ on success, <ReturnValue/<0/ on failure.
 </Para>
 </RefSect1>
 
@@ -2413,7 +2414,7 @@ set or unsets the specified flags.
 <Para>
 <Function/ggiSetFlags/, <Function/ggiAddFlags/, and
 <Function/ggiRemoveFlags/ return <ReturnValue/0/ on success,
-<ReturnValue/-1/ on failure.</Para>
+<ReturnValue/<0/ on failure.</Para>
 <Para>
 <Function/ggiGetFlags/ returns the current flags.
 </Para>
