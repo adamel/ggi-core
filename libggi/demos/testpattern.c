@@ -236,11 +236,7 @@ void testpattern(void)
 	xmax = currmode.visible.x;
 	ymax = currmode.visible.y;
 
-	/* Should use ggiGetCharSize() */
-	if(currmode.graphtype==GT_TEXT16 || currmode.graphtype==GT_TEXT32)
-		FONTX = FONTY = 1;
-	else
-		FONTX = FONTY = 8;
+	ggiGetCharSize(vis, &FONTX, &FONTY);	
 
 #if 0
 	ggiSetGCForeground(vis,yellow);
