@@ -11,6 +11,8 @@ _filter_tcp.c:
 	sed  "/GIIdlinit/s//filter_tcp/" $(filterdir)/tcp/filter.c > $@
 _helper_libtcp.c:
 	cp $(inputdir)/tcp/libtcp.c $@
+_input_null.c:
+	sed  "/GIIdlinit/s//input_null/" $(inputdir)/null/input.c > $@
 
 # filters
 if BUILTIN_FILTER_MOUSE
@@ -26,4 +28,9 @@ if BUILTIN_FILTER_TCP
 builtins_sources  += _filter_tcp.c
 builtins_sources  += _helper_libtcp.c
 builtins_includes += -I$(top_srcdir)/input/tcp
+endif
+
+# inputs
+if BUILTIN_INPUT_NULL
+builtins_sources += _input_null.c
 endif

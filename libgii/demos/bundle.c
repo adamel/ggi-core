@@ -14,7 +14,7 @@ int main(int ac, char **av) {
 		return 0;
 	}
 	
-	bundle = ggLoadBundle(av[1]);
+	bundle = ggOpenBundle(av[1]);
 	if (bundle == NULL) {
 		printf("ggGetBundle(\"%s\") failed.\n", av[1]);
 		ggExit();
@@ -26,7 +26,7 @@ int main(int ac, char **av) {
 		printf("%s : %p\n", av[i], addr);
 	}
 	
-	ggFreeBundle(bundle);
+	ggCloseBundle(bundle);
 	ggExit();
 	return 0;
 }

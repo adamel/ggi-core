@@ -206,6 +206,10 @@ GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
 GGAPIFUNC void ggFreeModule(gg_module module);
 
 
+GGAPIFUNC gg_bundle ggOpenBundle(const char *location);
+GGAPIFUNC void      ggCloseBundle(gg_bundle bundle);
+GGAPIFUNC void *    ggSearchBundle(gg_bundle bundle, const char * symbol);
+
 /*
 ******************************************************************************
  Parsing functions

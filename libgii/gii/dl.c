@@ -43,30 +43,55 @@
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
+	char *sym, *loc, *filename;
 	
 	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		    version ? version : "(NULL)");
 	
-	hand.handle = ggMLoadModule(_giiconfhandle, name, version, 0);
-
+	if ((filename = ggMatchConfig(_giiconfhandle,name,version)) == NULL) {
+		return NULL;
+	}
+	
+	/* if ':' is found in the name, the rest is the symbol */
+	for(sym=filename; *sym; sym++)
+		if (*sym == ':') {
+			break;
+		}
+	if (*sym) {
+		loc = malloc(sym-filename+1);
+		if(loc == NULL) { return NULL; }
+		strlcpy(loc, filename, sym-filename+1);
+		sym++;
+		DPRINT_LIBS("location=\"%s\" symbol=\"%s\"\n",loc, sym);
+		hand.handle = ggOpenBundle(loc);
+		free(loc);
+	}
+	else {
+		DPRINT_LIBS("location=\"%s\" default symbol\n",filename);
+		hand.handle = ggOpenBundle(filename);
+	}
+	
 	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		return NULL;
-
-	hand.init = ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
+	
+	if (*sym)
+		hand.init = ggSearchBundle(hand.handle, sym);
+	else
+		hand.init = ggSearchBundle(hand.handle, GII_DLINIT_SYM);
 	
 	DPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||
 	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
-		ggFreeModule(hand.handle);
+		ggCloseBundle(hand.handle);
 		return NULL;
 	}
 	memcpy(hp, &hand, sizeof(gii_dlhandle));
-
+	
 	return hp;
 }
 
 int _giiCloseDL(gii_dlhandle *hand) {
-	ggFreeModule(hand->handle);
+	ggCloseBundle(hand->handle);
 	return 0;
 }

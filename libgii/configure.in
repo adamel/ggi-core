@@ -988,6 +988,9 @@ AC_DEFINE(BUILTIN_FILTER_SAVE, 1, [builtin filter save])
 AM_CONDITIONAL(BUILTIN_FILTER_TCP,      true)
 AC_DEFINE(BUILTIN_FILTER_TCP, 1, [builtin filter tcp])
 
+AM_CONDITIONAL(BUILTIN_INPUT_NULL,      true)
+AC_DEFINE(BUILTIN_INPUT_NULL, 1, [builtin input null])
+
 dnl ========================================================================
 dnl Finally add some flags
 

@@ -35,21 +35,6 @@
 #include <ggi/internal/gg_debug.h>
 
 /*
-**
-** PUBLIC API
-**
-** This should go into include/ggi/gg.h when the new API will be exposed.
-**
-*/
-
-/* GGAPIFUNC */
-gg_bundle ggOpenBundle(const char *location);
-/* GGAPIFUNC */
-void      ggCloseBundle(gg_bundle bundle);
-/* GGAPIFUNC */
-void *    ggSearchBundle(gg_bundle bundle, const char * symbol);
-
-/*
 ** End of PUBLIC API
 */
 

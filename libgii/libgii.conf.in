@@ -60,18 +60,18 @@ filter-tcp			filter/tcp.@DLLEXT@
 
 # builtins
 
-input-null-bi              	/!builtin:inputs:null
-input-file-bi              	/!builtin:inputs:file
-input-stdin-bi            	/!builtin:inputs:stdin
-input-tcp-bi             	/!builtin:inputs:tcp
+input-null-bi              	/inputs:null
+input-file-bi              	/inputs:file
+input-stdin-bi            	/inputs:stdin
+input-tcp-bi             	/inputs:tcp
 
-filter-mouse-bi			/!builtin:filters:mouse
-filter-key-bi			/!builtin:filters:keytrans
-filter-keytrans-bi		/!builtin:filters:keytrans
-filter-save-bi			/!builtin:filters:save
-filter-tcp-bi			/!builtin:filters:tcp
+filter-mouse-bi			/filters:mouse
+filter-key-bi			/filters:keytrans
+filter-keytrans-bi		/filters:keytrans
+filter-save-bi			/filters:save
+filter-tcp-bi			/filters:tcp
 
-input-null-ext              	filter/bundle.@DLLEXT@:null
-input-file-ext              	filter/bundle.@DLLEXT@:file
-input-stdin-ext            	filter/bundle.@DLLEXT@:stdin
-input-tcp-ext             	filter/bundle.@DLLEXT@:tcp
+#input-null-ext              	filter/bundle.@DLLEXT@:null
+#input-file-ext              	filter/bundle.@DLLEXT@:file
+#input-stdin-ext            	filter/bundle.@DLLEXT@:stdin
+#input-tcp-ext             	filter/bundle.@DLLEXT@:tcp
