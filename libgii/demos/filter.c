@@ -26,15 +26,16 @@
 ******************************************************************************
 */
 
+/* Include the LibGII declarations.
+ */
+#include <ggi/gii.h>
+
 /* Include the necessary headers used for e.g. error-reporting.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* Include the LibGII declarations.
- */
-#include <ggi/gii.h>
 
 static void test_showevent(gii_event *ev)
 {

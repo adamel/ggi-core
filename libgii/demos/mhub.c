@@ -25,12 +25,14 @@
 ******************************************************************************
 */
 
+#include "config.h" /* For autoconf defines */
+#include <ggi/gii.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
-#include "config.h" /* For autoconf defines */
 #ifdef HAVE_FCNTL_H
 #include <fcntl.h>
 #endif
@@ -43,8 +45,6 @@
 #ifdef HAVE_SYS_STAT_H
 #include <sys/stat.h>
 #endif
-
-#include <ggi/gii.h>
 
 #define MAX_OUTPUTS 20
 

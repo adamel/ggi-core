@@ -22,8 +22,8 @@
  */
 
 
-#include <stdio.h>
 #include <ggi/gg.h>
+#include <stdio.h>
 
 int main(void)
 {
