@@ -36,6 +36,7 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i, width, height;
+	int nx, ny, nw, nh;
 	ggi_visual_t currvis;
 
 #if 0
@@ -80,7 +81,18 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 		} while(height--);
 #endif
 
-		_ggiInternFlush(currvis, x, y, w, h, tryflag);
+		nx = x - tilehook->vis_origins[i].x;
+		nw = w - tilehook->vis_origins[i].x;
+		ny = y - tilehook->vis_origins[i].y;
+		nh = h - tilehook->vis_origins[i].y;
+		if (nx < 0) nx = 0;
+		else if (nx > LIBGGI_X(currvis)) continue;
+		if (ny < 0) ny = 0;
+		else if (ny > LIBGGI_Y(currvis)) continue;
+		if (nx + nw > LIBGGI_X(currvis)) nw = LIBGGI_X(currvis) - nx;
+		if (ny + nh > LIBGGI_Y(currvis)) nh = LIBGGI_Y(currvis) - ny;
+
+		_ggiInternFlush(currvis, nx, ny, nw, nh, tryflag);
 	}
 	
 	if(tilehook->use_db) {
