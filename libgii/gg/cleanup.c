@@ -277,7 +277,7 @@ static void register_sighandler(void)
 int ggRegisterCleanup(ggcleanup_func *func, void *arg)
 {
 	int ret = 0;
-	funclist *new;
+	funclist *newlist;
 
 	ggLock(_gg_global_mutex);
 	register_sighandler();
@@ -288,16 +288,16 @@ int ggRegisterCleanup(ggcleanup_func *func, void *arg)
 		}
 		is_registered = 1;
 	}
-	if ((new = malloc(sizeof(funclist))) == NULL) {
+	if ((newlist = malloc(sizeof(funclist))) == NULL) {
 		ret = GGI_ENOMEM;
 		goto out;
 	}
-	new->func = func;
-	new->arg = arg;
+	newlist->func = func;
+	newlist->arg = arg;
 	
 	/* Insert first in list */
-	new->next = firstfunc;
-	firstfunc = new;
+	newlist->next = firstfunc;
+	firstfunc = newlist;
 
   out:
 	ggUnlock(_gg_global_mutex);

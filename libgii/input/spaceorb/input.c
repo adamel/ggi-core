@@ -480,7 +480,7 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 
 
 static inline int
-GII_spaceorb_init(gii_input *inp, char *typename)
+GII_spaceorb_init(gii_input *inp, char *typname)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
 	char devname[256];
@@ -496,7 +496,7 @@ GII_spaceorb_init(gii_input *inp, char *typename)
 
 	/* parse the spaceorb specifier */
 	
-	parse_spaceorb_specifier(typename, devname, options);
+	parse_spaceorb_specifier(typname, devname, options);
 	parse_options(options, &baud, &dtr, &rts);
 
 	if (strcmp(devname, "none") == 0) {

@@ -48,13 +48,13 @@
 static inline int
 sub_tv_diff(struct timeval *timeout, struct timeval *origtv)
 {
-	struct timeval new;
+	struct timeval newtv;
 
-	gettimeofday(&new, NULL);
+	gettimeofday(&newtv, NULL);
 	timeout->tv_usec -=
-		(new.tv_usec - origtv->tv_usec);
+		(newtv.tv_usec - origtv->tv_usec);
 	timeout->tv_sec -=
-		(new.tv_sec - origtv->tv_sec);
+		(newtv.tv_sec - origtv->tv_sec);
 	if (timeout->tv_usec > 1000000) {
 		timeout->tv_usec -= 1000000;
 		timeout->tv_sec++;
@@ -70,7 +70,7 @@ sub_tv_diff(struct timeval *timeout, struct timeval *origtv)
 			return 1;
 		}
 	}
-	*origtv = new;
+	*origtv = newtv;
 	
 	return 0;
 }
