@@ -56,19 +56,29 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	ggi_file_priv *priv;
 	gg_option options[NUM_OPTS];
 	double fltime;
+	int err = GGI_ENOMEM;
 
-	memcpy(options, optlist, sizeof(options));
+	GGIDPRINT_MISC("display-file: coming up (filename='%s').\n", args);
 
-	/* Initialize */
 	if (!args || !args[0]) {
 		fprintf(stderr, "display-file: Missing filename.\n");
 		return GGI_EARGREQ;
 	}
 
-	GGIDPRINT("display-file: coming up (filename='%s').\n", args);
-	
-	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(ggi_file_priv));
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	memcpy(options, optlist, sizeof(options));
+	args = ggParseOptions(args, options, NUM_OPTS);
+	if (args == NULL) {
+		fprintf(stderr, "display-file: error in arguments.\n");
+		return GGI_EARGINVAL;
+	}
+
+	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(ggi_file_priv));
+	if (priv == NULL) return GGI_ENOMEM;
+
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		goto out_freepriv;
+	}
 
 	priv->flags = 0;
 	priv->writer = (file_writer_func *) NULL;
@@ -76,23 +86,13 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	/* Handle arguments */
 	if (getenv("GGI_FILE_OPTIONS") != NULL) {
-		if (ggParseOptions(getenv("GGI_FILE_OPTIONS"),
-			options, NUM_OPTS) == NULL) {
-			
-			fprintf(stderr, "display-file: error in "
-				"$GGI_FILE_OPTIONS.\n");
-			free(priv);
-			return GGI_EARGINVAL;
+		if (ggParseOptions(getenv("GGI_FILE_OPTIONS"), options,
+				   NUM_OPTS) == NULL) {
+			fprintf(stderr,
+				"display-file: error in $GGI_FILE_OPTIONS.\n");
+			err = GGI_EARGINVAL;
+			goto out_freegc;
 		}
-	}
-
-	args = ggParseOptions((char *) args, options, NUM_OPTS);
-
-	if (args == NULL) {
-		fprintf(stderr, "display-file: error in "
-			"arguments.\n");
-		free(priv);
-		return GGI_EARGINVAL;
 	}
 
 	priv->filename   = strdup(args);
@@ -120,13 +120,20 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
+
+  out_freegc:
+	free(LIBGGI_GC(vis));
+  out_freepriv:
+	free(priv);
+
+	return err;
 }
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_file_priv *priv = FILE_PRIV(vis);
 
-	GGIDPRINT("display-file: going down.\n");
+	GGIDPRINT_MISC("display-file: going down.\n");
 
 	if (priv->fb_ptr != NULL) {
 		GGI_file_resetmode(vis);
@@ -135,10 +142,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	free(priv->filename);
 	free(priv->flushcmd);
 
-	free(FILE_PRIV(vis));
+	free(priv);
 	free(LIBGGI_GC(vis));
-
-	LIBGGI_PRIVATE(vis) = LIBGGI_GC(vis) = NULL;
 
 	return 0;
 }

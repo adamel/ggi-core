@@ -3,8 +3,8 @@
 
    AAlib target for GGI.
 
-   Copyright (C) 2000 Steve Cheng	[steve@ggi-project.org]
    Copyright (C) 1997 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 2000 Steve Cheng	[steve@ggi-project.org]
    Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -69,17 +69,36 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	ggi_aa_priv *priv;
 	void *lock;
-	int err;
+	int err = GGI_ENOMEM;
 	gg_option optlist[] = {
 		{ "fastrender", "" }};
 	
 	GGIDPRINT_LIBS("display-aa: Starting\n");
 	
-	if ((lock = ggLockCreate()) == NULL) {
-		return GGI_ENOMEM;
+	/* Get options from environment variable AAOPTS */
+	if (!aa_parseoptions(NULL, NULL, NULL, NULL)) {
+		fprintf(stderr,
+			"display-aa: warning: parsing AAOPTS failed\n");
 	}
 
-	priv = _ggi_malloc(sizeof(ggi_aa_priv));
+	priv = malloc(sizeof(ggi_aa_priv));
+	if (priv == NULL) return GGI_ENOMEM;
+
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		goto out_freepriv;
+	}
+
+	priv->opmansync = malloc(sizeof(_ggi_opmansync));
+	if (priv->opmansync == NULL) {
+		goto out_freegc;
+	}
+
+	lock = ggLockCreate();
+	if (lock == NULL) {
+		goto out_freeopmansync;
+	}
+
 	priv->aalock = lock;
 	priv->context = 0;
 	priv->lx = 0;
@@ -88,19 +107,13 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->lastkey = 0;
 	priv->lastkeyticks = 0;
 	priv->haverelease = 0;
-	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
-	
-	/* Get options from environment variable AAOPTS */
-	if (!aa_parseoptions(NULL, NULL, NULL, NULL)) {
-		fprintf(stderr,
-			"display-aa: warning: parsing AAOPTS failed\n");
-	}
 
-	if(args) {
+	if (args) {
 		args = ggParseOptions((char *)args, optlist,
 					sizeof(optlist)/sizeof(gg_option));
-		if(!args)
+		if(!args) {
 			fprintf(stderr, "display-aa: error in arguments\n");
+		}
 
 		priv->fastrender = (*args && optlist[0].result[0]=='y');
 	}
@@ -109,17 +122,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (err) {
 		fprintf(stderr, 
 			"display-aa: Cannot load required helper-mansync!\n");
-		free(priv->opmansync);
-		free(priv);
-		ggLockDestroy(lock);
-		return err;
+		goto out_freelock;
 	}
 
 	LIBGGI_PRIVATE(vis) = priv;
 
 	MANSYNC_init(vis);
-
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	{
 		gii_input *inp;
@@ -166,6 +174,17 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
+
+  out_freelock:
+	ggLockDestroy(priv->aalock);
+  out_freeopmansync:
+	free(priv->opmansync);
+  out_freegc:
+	free(LIBGGI_GC(vis));
+  out_freepriv:
+	free(priv);
+
+	return err;
 }
 
 static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
