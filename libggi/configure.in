@@ -501,9 +501,9 @@ if test "x$build_vcsa_target" != "xno"; then
   fi
 fi
 
+AM_CONDITIONAL(INTERNAL_XF86DGA, test "x$internal_xf86dga" = "xyes")
 if test "x$build_dga_target" != "xno"; then
   AC_CHECK_HEADER(X11/extensions/xf86dga.h,[
-  AM_CONDITIONAL(INTERNAL_XF86DGA, test "x$internal_xf86dga" = "xyes")
   if test "x$internal_xf86dga" = "xyes"; then
     xf86dga_libs=""
     AC_DEFINE(GGI_INTERNAL_XF86DGA)
