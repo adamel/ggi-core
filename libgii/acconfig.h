@@ -1,3 +1,6 @@
+/* Define if symbols are prefixed with underscore */
+#undef SYMBOL_UNDERSCORE
+
 /* Tag to identify path to libgii.conf */
 #define GIIPATHTAG	FIXME_DEFINE_THIS!
 

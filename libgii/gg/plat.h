@@ -81,7 +81,7 @@ extern void	*_gg_global_mutex;
 #define GGCLOSELIB(handle)	dlclose((handle))
 #endif /* _WIN32 */
 
-#if defined(__OpenBSD__) || defined(__DJGPP__) /* a.out or non-Win32 COFF systems */
+#ifdef SYMBOL_UNDERSCORE
 #define GG_SYMPREFIX		"_"
 #endif
 
