@@ -499,6 +499,7 @@ int main(int argc, char * const argv[])
 	testcase10("Tests line that fails even if doubling the precision.");
 
 	rc = ggiClose(vis);
+	ggiExit();
 
 	printsummary();
 
