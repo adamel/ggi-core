@@ -398,6 +398,7 @@ static int do_cleanup(ggi_visual *vis)
 		free(priv->accel);
 	}
 	free(priv);
+	LIBGGI_PRIVATE(vis) = NULL;
 
 	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
