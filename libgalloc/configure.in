@@ -20,6 +20,8 @@ TAGLEN="7"
 galloc_conffile="galloc.conf"
 ggi_subdir="ggi"
 
+build_libgalloc="yes" # Build libgalloc core lib
+
 use_debug="yes"
 use_memdebug="no"
 
@@ -103,6 +105,32 @@ AC_CHECK_HEADERS([fcntl.h stdint.h stdlib.h string.h unistd.h \
 
 
 dnl ========================================================================
+dnl Check header files dependencies.
+
+dnl Disable targets requiring non-existing headers
+if test "x$ac_cv_header_fcntl_h" != "xyes"; then
+	foo=bar
+fi
+if test "x$ac_cv_header_stdint_h" != "xyes"; then
+	foo=bar
+fi
+if test "x$ac_cv_header_string_h" != "xyes"; then
+	build_libgalloc="no"
+fi
+if test "x$ac_cv_header_unistd_h" != "xyes"; then
+	foo=bar
+fi
+if test "x$ac_cv_header_ggi_ggi_h" != "xyes"; then
+	build_libgalloc="no"
+fi
+if test "x$ac_cv_header_linux_fb_h" != "xyes"; then
+	build_fbdev_target="no"
+fi
+if test "x$ac_cv_header_libkgi_libkgi_h" != "xyes"; then
+	foo=bar
+fi
+
+dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
 
 dnl Check if the compiler supports the 'const' keyword, otherwise define
@@ -130,15 +158,12 @@ AC_CHECK_FUNCS([memmove memset munmap])
 dnl ========================================================================
 dnl LibGGI must be built
 
-ggi_missing_part=no
-
 LDFLAGS_old=$LDFLAGS
 LDFLAGS="$LDFLAGS -lgg"
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
+AC_CHECK_LIB(ggi,ggiInit,foo=bar,build_libgalloc="no")
 LDFLAGS="$LDFLAGS_old"
 
-if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
-	"$ggi_missing_part" = "yes"; then
+if test "x$build_libgalloc" = "xno"; then
   AC_MSG_ERROR([Either wrong include path is used or LibGGI is
 		not properly installed on the sytem. You need LibGGI for
 		building LibGalloc. Please compile LibGGI first.])
