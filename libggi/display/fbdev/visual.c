@@ -34,18 +34,23 @@
 #include <fcntl.h>
 #include <sys/ioctl.h>
 
+#include <linux/kd.h>
+#include <linux/vt.h>
+#include <linux/tty.h>
+
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
 #include <ggi/display/linvtsw.h>
 
 
-#define FBDEV_OPTIONS  3
+#define FBDEV_OPTIONS  4
 
 static gg_option fbdev_options[FBDEV_OPTIONS] =
 {
-	{ "noinput", "no" },
 	{ "nokbd",   "no" },
-	{ "nomouse", "no" }
+	{ "nomouse", "no" },
+	{ "noinput", "no" },  /* shorthand for nokbd + nomouse */
+	{ "novt",    "no" }
 };
 
 
@@ -85,6 +90,85 @@ static int do_cleanup(ggi_visual *vis)
 	DPRINT("display-fbdev: GGIdlcleanup done.\n");
 
 	return 0;
+}
+
+char *determine_default_FB(ggi_visual *vis)
+{
+#ifdef FBIOGET_CON2FBMAP
+
+	/*  fbdev_hook *priv = LIBGGI_PRIVATE(vis);  */
+
+	struct vt_stat qry_stat;  
+	struct fb_con2fbmap map;
+
+	int fb, fd;
+
+	static char devname[40];
+
+
+	/* determine VT number */
+
+	fd = open("/dev/tty", O_RDONLY);
+
+	if (fd < 0) {
+		perror("display-fbdev: failed to open tty");
+		return "/dev/fb0";
+	}
+
+	if (ioctl(fd, VT_GETSTATE, &qry_stat) == 0) {
+	
+		map.console = qry_stat.v_active;
+		
+		DPRINT_MISC("display-fbdev: Using VT %d.\n", map.console);
+	} else {
+		perror("display-fbdev: ioctl(VT_GETSTATE) failed");
+		close(fd);
+
+		return "/dev/fb0";
+	}
+
+	close(fd);
+
+
+	/* find a framebuffer to open */
+
+	for (fb=0; fb < 32; fb++) {
+		
+		sprintf(devname, "/dev/fb%d", fb);
+
+		fd = open(devname, O_RDONLY);
+
+		if (fd >= 0) {
+			break;
+		}
+	}
+
+	if (fb >= 32) {
+		/* not found */
+		DPRINT_MISC("display-fbdev: Could not find a framebuffer "
+			"device with read permission.\n");
+		return "/dev/fb0";
+	}
+
+	if (ioctl(fd, FBIOGET_CON2FBMAP, &map) != 0) {
+		
+		perror("display-fbdev: ioctl(FBIOGET_CON2FBMAP) failed");
+		close(fd);
+
+		return "/dev/fb0";
+	}
+
+	close(fd);
+
+	sprintf(devname, "/dev/fb%d", map.framebuffer);
+
+	DPRINT_MISC("display-fbdev: Determined VT %d is on FB %d\n",
+		    map.console, map.framebuffer);
+
+	return devname;
+#else
+	return "/dev/fb0";
+#endif
 }
 
 
@@ -133,19 +217,22 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	} else if (getenv("FRAMEBUFFER") != NULL) {
 		priv->devicetype = strdup(getenv("FRAMEBUFFER"));
 	} else {
-		priv->devicetype = strdup("/dev/fb0");
+		priv->devicetype = strdup(determine_default_FB(vis));
 	}
 	
-	priv->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE;
+	priv->inputs = FBDEV_INP_KBD | FBDEV_INP_MOUSE | FBDEV_INP_VT;
 
 	if (toupper(fbdev_options[0].result[0]) != 'N') {
-		priv->inputs = 0;
+		priv->inputs &= ~(FBDEV_INP_KBD | FBDEV_INP_MOUSE);
 	}
 	if (toupper(fbdev_options[1].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_KBD;
 	}
 	if (toupper(fbdev_options[2].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_MOUSE;
+	}
+	if (toupper(fbdev_options[3].result[0]) != 'N') {
+		priv->inputs &= ~FBDEV_INP_VT;
 	}
 	
 

@@ -86,6 +86,7 @@ typedef struct fbdev_hook
 
 #define FBDEV_INP_KBD    0x01
 #define FBDEV_INP_MOUSE  0x02
+#define FBDEV_INP_VT     0x04   /* not really an input. too bad */
 
 /* Internal routines */
 void _GGI_fbdev_save_palette(ggi_visual *vis);
