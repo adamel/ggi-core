@@ -90,7 +90,12 @@ static void waitabit(void)
 		if (! (key & emKeyPress)) return;
 		key = ggiGetc(vis);
 #else
+		gii_event ev;
 		ggUSleep(5000000);
+		if (! (ggiEventsQueued(vis, emKeyPress | emKeyRepeat)))
+			return;
+		ggiEventRead(vis, &ev, emKeyPress | emKeyRepeat);
+		key = ev.key.sym;
 #endif
 	} else {
 		/* ggiGetc will blocking-wait for a keypress.
