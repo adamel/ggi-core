@@ -126,7 +126,7 @@ static void mouse_send_movement(gii_input *inp, int dx, int dy)
 		ev.pmove.origin = inp->origin;
 		ev.pmove.target = GII_EV_TARGET_ALL;
 
-		EV_TIMESTAMP(&ev);
+		GII_EV_TIMESTAMP(&ev);
 
 		ev.pmove.x = dx;
 		ev.pmove.y = dy;
@@ -160,7 +160,7 @@ static void mouse_send_buttons(gii_input *inp, int buttons, int last)
 		ev.pmove.origin = inp->origin;
 		ev.pmove.target = GII_EV_TARGET_ALL;
 
-		EV_TIMESTAMP(&ev);
+		GII_EV_TIMESTAMP(&ev);
 
 		ev.pbutton.button = num;
 

@@ -284,7 +284,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	ev.any.origin = inp->origin;
 	ev.any.target = GII_EV_TARGET_ALL;
 
-	EV_TIMESTAMP(&ev);
+	GII_EV_TIMESTAMP(&ev);
 
 	_giiEvQueueAdd(inp, &ev);
 
