@@ -193,7 +193,7 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 {
         int idx, num_j, num_nc;
 	int flag;
-	size_t acheived, last;
+	size_t acheived, last, bottom;
 
 	/* Make a pass through the nc list and gather some data. */
 	idx = 0;
@@ -226,6 +226,7 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 	idx = 0;
 	flag = 0; /* used to see if we need to sort */
 	last = RM_W(j, 0);
+	bottom = RM_START(nc, 0);
 	while ((RM_START(j,idx) != 0) && (RM_OWNER(j,idx) != NULL)) {
 		if (RM_W(j,idx) < last) flag = 1;
 		if (RM_ALIGN(j,idx) == 0) {
@@ -234,6 +235,8 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 		     affect the allocation. */
 		  RM_W(j,idx) = 0;
 		}	/* if */
+		else if (RM_START(nc, idx) < bottom) 
+			bottom = RM_START(nc, idx);
 		idx++;
 	}	/* while */ 
 	num_j = idx;
@@ -295,28 +298,26 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 			idx2--;
 		}
 		if (flag == 0) {
-			size_t bottom;
 			int idx3;
 			/* We haven't fit it yet, so we see if we can fit it 
 			 * below everything else, but above the goal. */
 			/* Prior ranges in juggle may already be here, so
 			 * we must find the lowest endpoint. */
 			idx3 = 0;
-			bottom = SIZE_MAX;
 			while (idx3 < idx) {
-				if (RM_START(j,idx3) < bottom) 
+				if (RM_START(j,idx3) < bottom)
 					bottom = RM_START(j,idx3);
 				idx3++;
 			}
 			RM_START(j,idx) = RM_ALIGN_1D_BELOW(j,idx,bottom);
 			bottom = RM_START(j,idx);
-			if (bottom >= acheived) flag = 1;
+			flag = (bottom >= acheived);
 		}
 		if (!flag) break; /* We'll be needing to juggle. */
 		idx++;
 	}
 
-	/*	if (flag) return(acheived); */
+        if (flag) return(acheived);
 
 	/* Now we shake j up and down to get the peices to settle. */
 
@@ -366,7 +367,6 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 			idx2--;
 		}
 		if (flag == 0) {
-			size_t bottom;
 			int idx3;
 			/* We haven't fit it yet, so we fit it at the 
 			   beginning of the list, even if we cannot meet
@@ -374,7 +374,7 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 			/* Prior ranges in juggle may already be here, so
 			   we must find the lowest endpoint. */
 			idx3 = 0;
-			bottom = SIZE_MAX;
+			bottom = RM_START(nc, 0);
 			while (idx3 < idx) {
 				if (RM_START(j,idx3) < bottom) 
 					bottom = RM_START(j,idx3);
@@ -391,7 +391,6 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 		if (acheived == 0) return 0;
 		idx++;
 	}
-
 
 	/* Now, as further evidence of our lack of capacity for
 	   critical thought, we will try again to just add the
@@ -462,14 +461,12 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 			idx2--;
 		}
 		if (flag == 0) {
-			size_t bottom;
 			int idx3;
 			/* We haven't fit it yet, so we see if we can fit it 
 			   below everything else, but above the goal. */
 			/* Prior ranges in juggle may already be here, so
 			   we must find the lowest endpoint. */
 			idx3 = 0;
-			bottom = SIZE_MAX;
 			while (idx3 < idx) {
 				if (RM_START(j,idx3) < bottom) 
 				  bottom = RM_START(j,idx3);
@@ -505,7 +502,7 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 		if (flag == 0) break; /* Go for the consolation prize. */
 		idx++;
 	}	/* while */
-	
+
 	if (flag == 0) { /* Consolation prize. */
 		/* Resize the last checked resource to fit. */
 		RM_W(j,idx) = last;

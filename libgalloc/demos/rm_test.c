@@ -70,17 +70,15 @@ int draw_range(ggi_visual_t vis, int yoff, int visy,
 }
 
 int draw_rangelist(ggi_visual_t vis, int yoff, int visx, int visy, rm_rangelist r) {
-  int idx, flag;
+  int idx, bar;
 
-  idx = flag = 0;
+  idx = bar = 0;
   while (RM_OWNER(r, idx) != NULL) {
-    draw_range(vis, yoff, visy, r, idx);
-    if (!flag && RM_START(r,idx) == 0) {
-      ggiDrawHLine(vis, 0, (idx + yoff + 1) * RULER_STEP, visx);
-    }
+    if (!bar && RM_START(r,idx) == 0) bar = idx + 1;
+    draw_range(vis, yoff + (!!bar), visy, r, idx);
     idx++;
   }
-  return 0;
+  return bar;
 }
 
 static int do_demo(ggi_visual_t vis)
@@ -141,12 +139,13 @@ static int do_demo(ggi_visual_t vis)
 	rm_add(j, vis,	rand()%20 + 1,	0,	rand()%9 + 1,	0,	0);
 	rm_add(j, vis,	rand()%20 + 1,	0,	rand()%9 + 1,	0,	0);
 
-	draw_rangelist(vis, 11, visx, visy, nc);
+	rc = draw_rangelist(vis, 11, visx, visy, nc);
 	ggiSetGCForeground(vis,white);
 	ggiDrawBox(vis, 0, 17 * RULER_STEP, visx, RULER_STEP);
+	ggiDrawBox(vis, 0, 18 * RULER_STEP, visx, RULER_STEP);
 	ggiDrawBox(vis, (goal -1) * RULER_STEP, 17 * RULER_STEP, 
 		   RULER_STEP, visy);
-	draw_rangelist(vis, 18, visx, visy, j);
+	draw_rangelist(vis, 19, visx, visy, j);
 
 	for (;;) {
 
@@ -188,7 +187,10 @@ static int do_demo(ggi_visual_t vis)
 					     17 * RULER_STEP,RULER_STEP,visy);
 				  rm_add(j,vis,rand()%20+1,0,rand()%9+1,0,0);
 				  rm_add(j,vis,rand()%20+1,0,rand()%9+1,0,0);
-				  draw_rangelist(vis, 18, visx, visy, j);
+				  rc = draw_rangelist(vis, 18, visx, visy, j);
+				  ggiSetGCForeground(vis,white);
+				  ggiDrawBox(vis, 0, (17 + rc) * RULER_STEP, 
+					     visx, RULER_STEP);
 
 
 					break;
