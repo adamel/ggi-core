@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/ggi.h>
 #include <ggi/galloc.h>
 

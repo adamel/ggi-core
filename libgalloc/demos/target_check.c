@@ -24,6 +24,7 @@
 #include <unistd.h>
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/galloc.h>
 
 
