@@ -235,8 +235,11 @@ multi-thread support
 <Sect1 ID="env-DEBUG">
 <Title/GGI_DEBUG/
 <Para>
-If this is set to 255 (anything > 0 currently works), debugging output is
-printed to standard error.
+If this is set to 255 full debugging output is printed to standard error.
+It is also possible to get only parts of the debugging output by setting
+this to a mask of the wanted debugging types. See
+<Filename>ggi/internal/debug.h</Filename> for info about the individual
+values.
 
 <Sect1 ID="env-DEFMODE">
 <Title/GGI_DEFMODE/
@@ -340,8 +343,10 @@ that variable:
 <Para>Most LibGGI functions return <ReturnValue/0/ to indicate success, and
 a negative error code to indicate errors.  For "crucial" functions such as
 mode setting, you will need to check their return value.
-<Comment>We no longer use -errno.</>
- 
+A list of error codes and descriptions can be found in the
+<Filename>ggi/errors.h</Filename> file, which is part of the
+<Application>LibGII/LibGG</Application> package.
+
 <Sect1>
 <Title/Library control/
 
@@ -427,7 +432,7 @@ beforehand.
 <ProgramListing>
 if (!ggiInit())
 {
-        exit(EXIT_FAILURE);  /* can't start! */
+        exit(1);  /* can't start! */
 }
 
 <Replaceable>/* Do some libggi stuff */</Replaceable>
@@ -460,8 +465,8 @@ errors/</RefNameDiv>
 <Function/ggiPanic/ does a graceful shutdown, in the case of fire or fatal
 errors, with reporting. The syntax is the same as printf(3), taking a format
 string and any additional variables. It will shut down the graphics modes
-active, close all visuals, print the error message given and then exit the
-application.
+active, close all visuals, print the given error message to stderr and then
+exit the application.
 
 <Para>
 <Function/ggiPanic/ should only be used by usermode programs when something
@@ -495,15 +500,15 @@ if (my_important_struct->magic != MAGIC) {
 <Title/Visual management/
 
 <Para>
-A visual is simply a thing you can draw on. For example, a VT in
-fullscreen-mode, an X window, an invisible memory area, and a printer. It is
+A visual is simply a thing you can draw on. For example, a Virtual Console in
+fullscreen-mode, an X window, an invisible memory area, or a printer. It is
 identified by its handle of type <Type/ggi_visual_t/, which is given to all
 drawing functions to indicate which visual to operate on.
 </Para>
 
 <Note>
 <Para>
-Please note that some functions involving drawing, color, palette and frames
+Please note that functions involving drawing, color, palette and frames
 do not work until you have set a mode on a visual.
 </Note>
 
@@ -514,8 +519,8 @@ work on "virtual" graphics devices like in-memory pixmaps or even PPM-files
 on disk.
 
 <Para>
-Most LibGGI functions are passed a visual returned by <Function/ggiOpen/ to know
-where they should operate on.
+Most LibGGI functions are passed a visual returned by <Function/ggiOpen/ to
+know where they should operate on.
 
 <Para>
 <Type/ggi_visual_t/ is opaque to the user. Do not try to access any part of
