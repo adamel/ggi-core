@@ -42,7 +42,7 @@ typedef struct gii_input *gii_input_t;
 /* Global variables */
 extern void                 *_giiconfhandle;
 
-typedef gii_event_mask	(giifunc_eventpoll)(struct gii_input *inp);
+typedef gii_event_mask	(giifunc_eventpoll)(struct gii_input *inp, void *arg);
 typedef int		(giifunc_sendevent)(struct gii_input *inp,
 					    gii_event *event);
 typedef int		(giifunc_seteventmask)(struct gii_input *inp,
@@ -54,17 +54,28 @@ typedef int		(giifunc_close)(struct gii_input *inp);
 typedef int		(giifunc_init)(struct gii_input *inp,
 				       const char *args, void *argptr);
 
+/* Cache data for an entire chain of inputsources */
+typedef struct {
+	int		count;	/* Usage count */
+	int 		maxfd;
+	fd_set		fdset;
+	gii_event_mask	eventmask, inputcan;
+	uint32		flags;
+} gii_inputchain_cache;
+
 typedef struct gii_input {
 	unsigned int		version;
-/*	ggi_mutex		mutex;        Lock when changing. FIXME - later ! */
-	struct gii_input *next,*prev;        /* Ring structure */
+	void			*mutex;		/* Lock when changing FIXME! */
+	struct gii_input        *next,*prev;	/* Ring structure */
 
 	struct gii_dlhandle	*dlhand;	/* for closing */
 
 	uint32			origin;
 	int 			maxfd;
 	fd_set			fdset;
-	gii_event_mask		curreventmask,targetcan;
+	gii_event_mask		curreventmask, targetcan;
+	uint32			flags;
+
 	struct gii_ev_queue_set	*queue;
 
 	giifunc_eventpoll	*GIIeventpoll;
@@ -75,7 +86,8 @@ typedef struct gii_input {
 	giifunc_close		*GIIclose;
 
 	void 			*priv;
-	uint32			flags;
+
+	gii_inputchain_cache	*cache;
 } gii_input;
 
 #define GII_FLAGS_HASPOLLED	0x00000001
@@ -123,6 +135,6 @@ int _giiCloseDL(gii_dlhandle *hand);
 void _giiEventBlank(gii_event *ev);
 int _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
-gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask);
+gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask, void *arg);
 
 #endif /* _GGI_INTERNAL_GII_H */

@@ -244,7 +244,7 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 	return result;
 }
 
-static gii_event_mask GII_joystick_poll(gii_input *inp)
+static gii_event_mask GII_joystick_poll(gii_input *inp, void *arg)
 {
 	JoystickHook *jj = JOYSTICK_HOOK(inp);
 	

@@ -122,7 +122,7 @@ static inline void update_winparam(xwin_priv *priv)
 	}
 }
 
-static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
+static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 {
 	xwin_priv  *priv = XWIN_PRIV(inp);
 	int n, i;

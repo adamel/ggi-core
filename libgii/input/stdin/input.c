@@ -84,7 +84,7 @@ static gii_event_mask GII_send_key(gii_input *inp, uint32 sym)
 	return emKeyPress | emKeyRelease;
 }
 
-static gii_event_mask GII_stdin_poll(gii_input *inp)
+static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 {
 	stdin_priv	*priv = STDIN_PRIV(inp);
 	fd_set		readset;

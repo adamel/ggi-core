@@ -78,12 +78,18 @@ sub_tv_diff(struct timeval *timeout, struct timeval *origtv)
 
 static inline int
 gii_select(int n, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
-	   struct timeval *timeout, struct timeval *origtv)
+	   struct timeval *timeout)
 {
-	struct timeval tmptv, *ptmptv;
+	struct timeval tmptv, *ptmptv, origtv;
 	int selectret;
-
+	int zero_timeout = 0;
+	
 	if (timeout) {
+		if (timeout->tv_usec == 0 && timeout->tv_sec == 0) {
+			zero_timeout = 1;
+		} else {
+			gettimeofday(&origtv, NULL);
+		}
 		/* We need to use a copy ... */
 		tmptv = *timeout;
 		ptmptv = &tmptv;
@@ -92,10 +98,10 @@ gii_select(int n, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 	}
 	selectret = select(n, readfds, writefds, exceptfds, ptmptv);
 
-	if (timeout) {
+	if (timeout && !zero_timeout) {
 		if (selectret != 0) {
 			int err = errno;
-			sub_tv_diff(timeout, origtv);
+			sub_tv_diff(timeout, &origtv);
 			errno = err;
 		} else {
 			timeout->tv_sec = timeout->tv_usec = 0;
@@ -106,43 +112,15 @@ gii_select(int n, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 }
 	
 
-static int
-fill_fdsets(gii_input *inp, fd_set *giifds, fd_set *allfds, int *haspolled)
+static inline void
+addfds_from_inp(gii_input *inp, fd_set *dest)
 {
-	struct gii_input *curr;
-	fd_set	hlpfd;
-	int i, max;
-	
-	GIIDPRINT_EVENTS("fill_fdsets %p.\n", inp);
-	FD_ZERO(giifds);
-	max = 0;
-	*haspolled = 0;
-
-	if (!(curr=inp)) return 0;
-
-	do {
-		if (curr->flags & GII_FLAGS_HASPOLLED) {
-			*haspolled = 1;
+	int i;
+	for (i = 0; i < inp->cache->maxfd; i++) {
+		if (FD_ISSET(i, &inp->cache->fdset)) {
+			FD_SET(i, dest);
 		}
-
-		if (curr->GIIgetselectfdset) {
-			int xx = curr->GIIgetselectfdset(curr, &hlpfd);
-
-			for (i = 0; i < xx; i++)
-				if (FD_ISSET(i, &hlpfd)) {
-					GIIDPRINT_EVENTS("Found fd: %d in: %p\n",
-						      i, curr);
-					FD_SET(i, giifds);
-					if (allfds) {
-						FD_SET(i, allfds);
-					}
-				}
-			if (xx > max) max=xx;
-		}
-		curr = curr->next;
-
-	} while(curr != inp);	/* looped through once. */
-	return max;
+	}
 }
 
 
@@ -154,43 +132,49 @@ gii_event_mask
 giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 {
 	struct timeval origtv;
-	int	maxallfd, haspolled;
+	int	maxallfd;
+	int	zero_timeout = 0;
 	gii_event_mask	tmpmask;
 	fd_set	allfds;
-	fd_set	fdcopyall;
 
+	GIIDPRINT_EVENTS("giiEventPoll(%p, 0x%x, %p) called\n",
+			 inp, mask, timeout);
+	
 	/* Do we have something already queued ? */
 	tmpmask = (mask & inp->queue->seen);
 	if (tmpmask) {
 		return tmpmask;
 	}
-	        
-	if (timeout && (timeout->tv_usec != 0 || timeout->tv_sec != 0)) {
-		gettimeofday(&origtv, NULL);
+
+	if (timeout) {
+		if (timeout->tv_usec == 0 && timeout->tv_sec == 0) {
+			zero_timeout = 1;
+		} else {
+			gettimeofday(&origtv, NULL);
+		}
 	}
 
 	/* Give the sources a try. */
-	tmpmask = _giiPollall(inp, mask);
+	tmpmask = _giiPollall(inp, mask, NULL);
 	if (tmpmask) {
 		return tmpmask;
 	}
 
 	/* Catch common case, avoid underflow and select() */
-	if (timeout && timeout->tv_sec == 0 && timeout->tv_usec == 0) {
-		return 0;
-	}
+	if (zero_timeout) return 0;
 
-	maxallfd = fill_fdsets(inp, &allfds, NULL, &haspolled);
+	maxallfd = inp->cache->maxfd;
+	allfds   = inp->cache->fdset;
 	
-	fdcopyall = allfds;
-
-	if (!haspolled) {
+	if (! (inp->cache->flags & GII_FLAGS_HASPOLLED)) {
 		/* No polled drivers - good! So we just select() */
 
 		if (maxallfd <= 0) {
 			/* Nothing here at all ... */
 			return 0;
 		}
+
+		GIIDPRINT_EVENTS("giiEventPoll: starting non-polled loop\n");
 		while (1) {
 			struct timeval tmptv, *ptmptv;
 			int selectret;
@@ -213,13 +197,15 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			} else if (selectret < 0) {
 				/* Error */
 				if (timeout) {
-					sub_tv_diff(timeout, &origtv);
+					if (sub_tv_diff(timeout, &origtv)) {
+						return 0;
+					}
 				}
 				continue;
 			}
 
 			/* Give the sources a try. */
-			tmpmask = _giiPollall(inp, mask);
+			tmpmask = _giiPollall(inp, mask, &allfds);
 			
 			if ((timeout && sub_tv_diff(timeout, &origtv)) ||
 			    tmpmask) {
@@ -230,12 +216,13 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			   time out.
 			   fdset are most probably corrupted now, so we have
 			   to restore the copy */
-			allfds = fdcopyall;
+			allfds = inp->cache->fdset;
 		}
 	}
 
 	/* We have polled drivers, so we have to split the select and
 	   poll at regular intervals. */
+	GIIDPRINT_EVENTS("giiEventPoll: starting polled loop\n");
 	while (1) {
 		struct timeval tv;
 		int selectret, real_timeout;
@@ -262,13 +249,16 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 		if (selectret < 0) {
 			/* Error */
 			if (timeout) {
-				sub_tv_diff(timeout, &origtv);
+				if (sub_tv_diff(timeout, &origtv)) {
+					return 0;
+				}
 			}
 			continue;
 		}
 
 		/* Time is up or we have something */
-		tmpmask = _giiPollall(inp, mask);
+		tmpmask = _giiPollall(inp, mask,
+				      (selectret > 0) ? &allfds : NULL);
 		
 		if ((timeout && sub_tv_diff(timeout, &origtv)) ||
 		    tmpmask) {
@@ -279,7 +269,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 		   time out.
 		   fdset are most probably corrupted now, so we have
 		   to restore the copy */
-		allfds = fdcopyall;
+		allfds = inp->cache->fdset;
 	}
 
 	/* Never reached, but makes compilers happy */
@@ -296,20 +286,15 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 		   struct timeval *timeout)
 {
 	struct timeval origtv;
-	int	maxgiifd, maxallfd, haspolled;
+	int	maxallfd;
+	int	zero_timeout = 0;
 	fd_set	giifds;
 	gii_event_mask	tmpmask;
 	fd_set	allfds;
 	fd_set	fdcopyall, fdcopyread, fdcopywrite, fdcopyexcept;
 
 	if (mask == NULL || *mask == 0) {
-		if (timeout) {
-			if (timeout->tv_usec != 0 || timeout->tv_sec != 0) {
-				gettimeofday(&origtv, NULL);
-			}
-		}
-		return gii_select(n, readfds, writefds, exceptfds,
-				  timeout, &origtv);
+		return gii_select(n, readfds, writefds, exceptfds, timeout);
 	}
 
 	/* Do we have something already queued ? */
@@ -319,28 +304,34 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 		return 0;
 	}
 	        
-	if (timeout && (timeout->tv_usec != 0 || timeout->tv_sec != 0)) {
-		gettimeofday(&origtv, NULL);
+	if (timeout) {
+		if (timeout->tv_usec == 0 && timeout->tv_sec == 0) {
+			zero_timeout = 1;
+		} else {
+			gettimeofday(&origtv, NULL);
+		}
 	}
 
 	/* Give the sources a try. */
-	tmpmask = _giiPollall(inp, *mask);
+	tmpmask = _giiPollall(inp, *mask, NULL);
 	if (tmpmask) {
 		*mask = tmpmask;
 		return 0;
 	}
 
 	/* Catch common case, avoid underflow and select() */
-	if (timeout && timeout->tv_sec == 0 && timeout->tv_usec == 0) {
+	if (zero_timeout) {
 		*mask = 0;
 		return select(n, readfds, writefds, exceptfds, timeout);
 	}
 
+	giifds = inp->cache->fdset;
 	allfds = fdcopyread = *readfds;
-	maxgiifd = fill_fdsets(inp, &giifds, &allfds, &haspolled);
+
+	addfds_from_inp(inp, &allfds);
 	
-	if (maxgiifd > n) {
-		maxallfd = maxgiifd;
+	if (inp->cache->maxfd > n) {
+		maxallfd = inp->cache->maxfd;
 	} else {
 		maxallfd = n;
 	}
@@ -349,7 +340,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 	fdcopywrite = *writefds;
 	fdcopyexcept = *exceptfds;
 
-	if (!haspolled) {
+	if (! (inp->cache->flags & GII_FLAGS_HASPOLLED)) {
 		/* No polled drivers - good! So we just select() */
 
 		if (maxallfd <= 0) {
@@ -391,11 +382,12 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			matched_fds = selectret;
 			for (i = 0; i < maxallfd && matched_fds; i++) {
 				if (FD_ISSET(i, &allfds)) {
-					if (FD_ISSET(i, &giifds) &&
-					    ! FD_ISSET(i, &fdcopyread)) {
+					if (FD_ISSET(i, &giifds)) {
 						/* fd belongs to gii source */
 						poll_for_gii_events = 1;
-						selectret--;
+						if (!FD_ISSET(i,&fdcopyread)) {
+							selectret--;
+						}
 					} else {
 						/* fd was passed by app */
 						FD_SET(i, readfds);
@@ -409,7 +401,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			
 			if (poll_for_gii_events) {
 				/* Give the sources a try. */
-				tmpmask = _giiPollall(inp, *mask);
+				tmpmask = _giiPollall(inp, *mask, &allfds);
 			} else {
 				tmpmask = 0;
 			}
@@ -488,7 +480,8 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			}
 		}
 		
-		tmpmask = _giiPollall(inp, *mask);
+		tmpmask = _giiPollall(inp, *mask,
+				      (selectret > 0) ? &allfds : NULL);
 		
 		if ((timeout && sub_tv_diff(timeout, &origtv)) ||
 		    tmpmask || selectret) {

@@ -85,7 +85,7 @@ static inline void center_pointer(x_priv *priv)
 		     priv->width/2, priv->height/2);
 }
 
-static gii_event_mask GII_x_eventpoll(gii_input *inp)
+static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 {
 	x_priv  *priv = X_PRIV(inp);
 	int n;

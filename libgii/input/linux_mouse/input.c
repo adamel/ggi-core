@@ -472,7 +472,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return ret;
 	}
 
-	inp->GIIeventpoll = NULL;
+	inp->GIIseteventmask   = NULL;
+	inp->GIIgeteventmask   = NULL;
 	inp->GIIgetselectfdset = NULL;
 	inp->GIIclose = GII_mouse_close;
 
@@ -480,7 +481,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->curreventmask = 0;
 
 	inp->maxfd = 0;
-	FD_ZERO(&inp->fdset);
 
 	/* protname length is (guaranteed to have been) checked above */
 	sprintf(argstring, "input-mouse:%d,%s", mhook->fd, mhook->type->name);

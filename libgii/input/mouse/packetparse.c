@@ -603,10 +603,33 @@ static int do_parse_packet(gii_input *inp)
 	return used;
 }
 
-static gii_event_mask GII_mouse_handle_data(gii_input *inp)
+
+gii_event_mask GII_mouse_poll(gii_input *inp, void *arg)
 {
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
 	int read_len;
+
+	GIIDPRINT_EVENTS("GII_mouse_poll(%p, %p) called\n", inp, arg);
+	
+	if (mpriv->eof) {
+		/* End-of-file, don't do any polling */
+		return 0;
+	}
+
+	if (arg == NULL) {
+		fd_set fds = inp->fdset;
+		struct timeval tv = { 0, 0 };
+		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
+			return 0;
+		}
+	} else {
+		if (! FD_ISSET(mpriv->fd, ((fd_set*)arg))) {
+			/* Nothing to read on our fd */
+			GIIDPRINT_EVENTS("GII_mouse_poll: dummypoll\n", inp);
+			return 0;
+		}
+	}
+		
 	mpriv->sent = 0;
 
 	/* read the mouse data */
@@ -616,12 +639,14 @@ static gii_event_mask GII_mouse_handle_data(gii_input *inp)
 	read_len = read(mpriv->fd, mpriv->packet_buf + mpriv->packet_len, 
 			read_len);
 
-	if (read_len == 0) {
-		/* End-of-file occured */
-		mpriv->eof = 1;
-		GIIDPRINT_EVENTS("Mouse: EOF occured on fd: %d\n", mpriv->fd);
-		return 0;
-	} else if (read_len < 0) {
+	if (read_len <= 0) {
+		if (read_len == 0) {
+			/* End-of-file occured */
+			mpriv->eof = 1;
+			GIIDPRINT_EVENTS("Mouse: EOF occured on fd: %d\n",
+					 mpriv->fd);
+			return 0;
+		}
 		/* Error, we try again next time */
 		perror("Mouse: Error reading mouse");
 		return 0;
@@ -649,40 +674,7 @@ static gii_event_mask GII_mouse_handle_data(gii_input *inp)
 		}
 	}
 
-	GIIDPRINT_EVENTS("Mouse: mouse_handle_data() done.\n");
+	GIIDPRINT_EVENTS("GII_mouse_poll: done\n");
 
 	return mpriv->sent;
-}
-
-
-gii_event_mask GII_mouse_poll(gii_input *inp)
-{
-	mouse_priv *mpriv = MOUSE_PRIV(inp);
-	gii_event_mask result = 0;
-
-	if (mpriv->eof) {
-		/* End-of-file, don't do any polling */
-		return 0;
-	}
-		
-	GIIDPRINT_EVENTS("Mouse: poll(%p)\n", inp);
-	
-	for (;;) {
-		fd_set readset;
-		struct timeval t = {0,0};
-		int rc;
-
-		FD_ZERO(&readset);
-		FD_SET(mpriv->fd, &readset);
-
-		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
-
-		if (rc <= 0) break;
-
-		result |= GII_mouse_handle_data(inp);
-
-		if (mpriv->eof) break;
-	}
-
-	return result;
 }

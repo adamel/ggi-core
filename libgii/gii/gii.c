@@ -69,7 +69,7 @@ static int _GIIstdgetselectfd(struct gii_input *inp, fd_set *readfds)
 /* Check for presence of a queue for that event type. Set it up if not.
  * Returns the queue.
  */
-static gii_ev_queue *_giiEvQueueSetup(gii_input *inp, int type)
+static inline gii_ev_queue *_giiEvQueueSetup(gii_input *inp, int type)
 {
 	GIIDPRINT_EVENTS("_giiEvQueueSetup(%p,%d) called\n", inp, type);
 	if (inp->queue->queues[type] == NULL) {
@@ -89,17 +89,20 @@ static void _giiEvQueueDestroy(gii_input *inp)
 	int queue;
 
 	GIIDPRINT_EVENTS("_giiEvQueueDestroy(%p) called\n", inp);
-
+	
+	if (! inp->queue) return;
 	for (queue=0; queue < evLast; queue++) {
-		GIIDPRINT_EVENTS("_giiEvQueueDestroy(%p) going %d %p,%p,%p\n", inp, queue,
-				inp->queue->queues,inp->queue,
-				inp->queue->queues[queue]);
-		if (inp->queue->queues[queue])
+		GIIDPRINT_EVENTS("_giiEvQueueDestroy going %d %p,%p,%p\n",
+				 inp, queue,
+				 inp->queue->queues,inp->queue,
+				 inp->queue->queues[queue]);
+		if (inp->queue->queues[queue]) {
 			free(inp->queue->queues[queue]);
+		}
 	}
 	free(inp->queue);
-	inp->queue=NULL;	/* Assure segfault ... */
-	GIIDPRINT_EVENTS("_giiEvQueueDestroy(%p) done\n", inp);
+	inp->queue = NULL;	/* Assure segfault ... */
+	GIIDPRINT_EVENTS("_giiEvQueueDestroy done\n");
 }
 
 /* Allocate the queue for that input. Individual queues are created on demand.
@@ -108,8 +111,8 @@ static int _giiEvQueueAllocate(gii_input *inp)
 {
 	GIIDPRINT_EVENTS("_giiEvQueueAllocate(%p) called\n", inp);
 
-	if (NULL==(inp->queue = (gii_ev_queue_set *) malloc(sizeof(gii_ev_queue_set))))
-		return 1;
+	inp->queue = (gii_ev_queue_set *) malloc(sizeof(gii_ev_queue_set));
+	if (inp->queue == NULL)	return -1;
 
 	/* O.K. - initialize it */
 	memset(inp->queue, 0, sizeof(gii_ev_queue_set));
@@ -202,18 +205,18 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 
 /* Set all queue entries to the queue. Used to join inputs.
  */
-static void	_giiSetQueue(struct gii_input *inp,gii_ev_queue_set *set)
+static void _giiSetQueue(struct gii_input *inp, gii_ev_queue_set *set)
 {
-	struct gii_input *curr;
+	struct gii_input *curr = inp;
 
 	GIIDPRINT_EVENTS("_giiSetQueue called for %p.\n",inp);
 
-	if (!(curr=inp)) return;
+	if (! curr) return;
 	do {
-		curr->queue=set;
-		curr=curr->next;
+		curr->queue = set;
+		curr = curr->next;
 
-	} while(curr!=inp);	/* looped through once. */
+	} while (curr != inp);	/* looped through once. */
 }
 
 /*
@@ -297,42 +300,114 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 
 static int giiorigincount=0x100;
 
-/* allocate memory for an input descriptor and initialize it.
- * It also allocates an event queue.
+/* Allocate memory for an input descriptor and initialize it.
+   It also allocates an event queue.
  */
-struct gii_input	*_giiInputAlloc(void)
+struct gii_input *_giiInputAlloc(void)
 {
 	struct gii_input *ret;
 
-	/* allocate memory for input descriptor.
+	/* Allocate memory for input descriptor.
 	 */
-	if (NULL==(ret=malloc(sizeof(gii_input)))) return ret;
-	if (_giiEvQueueAllocate(ret))
-	{ free(ret); return NULL; }
+	ret = malloc(sizeof(gii_input));
+	if (ret == NULL) return ret;
+	ret->cache = malloc(sizeof(gii_inputchain_cache));
+	if (ret->cache == NULL) {
+		free(ret);
+		return NULL;
+	}
+	if (_giiEvQueueAllocate(ret) != 0) {
+		free(ret->cache);
+		free(ret);
+		return NULL;
+	}
 
-	ret->version=GII_VERSIONCODE;
-	ret->dlhand=NULL;
-	ret->origin=giiorigincount++;
+	ret->version = GII_VERSIONCODE;
+	ret->mutex = NULL;
+	ret->next = ret->prev = ret;	/* Ring structure ... self<->self */
+	ret->dlhand = NULL;
 
-	/* ret->mutex; ??? */
+	ret->origin = giiorigincount++;
 
-	ret->next=ret->prev=ret;        /* Ring structure ... self<->self */
-
-	ret->curreventmask=0;	/* The target should set those. */
-	ret->targetcan    =0;	/* If it doesn't, it is broken. */
-	ret->flags=0;
-	ret->maxfd=0;
+	ret->maxfd = 0;
 	FD_ZERO(&(ret->fdset));
+	ret->curreventmask = 0;		/* The target should set those. */
+	ret->targetcan     = 0;		/* If it doesn't, it is broken. */
+	ret->flags         = 0;
 
-	ret->GIIeventpoll=NULL;
-	ret->GIIsendevent=NULL;
-	ret->GIIseteventmask=_GIIstdseteventmask;
-	ret->GIIgeteventmask=_GIIstdgeteventmask;
-	ret->GIIgetselectfdset=_GIIstdgetselectfd;
-	ret->GIIclose=NULL;
+	ret->cache->count = 1;		/* Usage count */
+	ret->cache->maxfd = 0;
+	FD_ZERO(&(ret->cache->fdset));
+	ret->cache->eventmask = 0;
+	ret->cache->inputcan  = 0;
+	ret->cache->flags     = 0;
 
+	ret->GIIeventpoll = NULL;
+	ret->GIIsendevent = NULL;
+	ret->GIIseteventmask   = _GIIstdseteventmask;
+	ret->GIIgeteventmask   = _GIIstdgeteventmask;
+	ret->GIIgetselectfdset = _GIIstdgetselectfd;
+	ret->GIIclose = NULL;
+	
 	return ret;
 }
+
+void _giiInputFree(struct gii_input *inp)
+{
+	if (inp->queue) _giiEvQueueDestroy(inp);
+	if (inp->cache) {
+		inp->cache->count--;
+		if (inp->cache->count == 0) {
+			free(inp->cache);
+		}
+	}
+	free(inp);
+}
+	
+/* Update cache data for an input chain
+ */
+void _giiUpdateCache(gii_input *inp)
+{
+	struct gii_input *curr = inp;
+	fd_set	hlpfd;
+	int i;
+	
+	GIIDPRINT_CORE("_giiUpdateCache(%p) called\n", inp);
+
+	inp->cache->maxfd = 0;
+	FD_ZERO(&inp->cache->fdset);
+	inp->cache->eventmask = 0;
+	inp->cache->inputcan  = 0;
+	inp->cache->flags     = 0;
+
+	do {
+		GIIDPRINT_CORE("_giiUpdateCache doing %p\n", curr);
+
+		curr->flags |= curr->flags;
+
+		if (curr->GIIgetselectfdset) {
+			int sourcemax = curr->GIIgetselectfdset(curr, &hlpfd);
+
+			for (i = 0; i < sourcemax; i++)
+				if (FD_ISSET(i, &hlpfd)) {
+					GIIDPRINT_EVENTS("Found fd: %d \n", i);
+
+					FD_SET(i, &inp->cache->fdset);
+				}
+			if (sourcemax > inp->cache->maxfd) {
+				inp->cache->maxfd = sourcemax;
+			}
+		}
+		if (curr->GIIgeteventmask) {
+			inp->cache->eventmask 
+				|= curr->GIIgeteventmask(curr);
+		}
+		inp->cache->inputcan |= curr->targetcan;
+
+		curr = curr->next;
+	} while (curr != inp);	/* looped through once. */
+}
+
 
 /*
  * ** Opening/Closing/Joining of sources **
@@ -355,11 +430,14 @@ struct gii_input *    giiOpen(const char *input,...)
 		argptr = NULL;
 	} else {
 		va_start(drivers,input);
-		argptr=va_arg(drivers,void *);
+		argptr = va_arg(drivers,void *);
 		va_end(drivers);
 	}
 
-	if (NULL==(ret=_giiInputAlloc())) return NULL;
+	GIIDPRINT_CORE("Allocating input structure\n");
+
+	ret = _giiInputAlloc();
+	if (ret == NULL) return NULL;
 
 	GIIDPRINT_CORE("Loading driver %s\n",input);
 
@@ -370,44 +448,44 @@ struct gii_input *    giiOpen(const char *input,...)
 	giiorigincount&=~GII_EV_ORIGIN_SENDEVENT;
 
 	do {
-		if (ggParseTarget((char *)input,target,1024) == NULL) {
+		if (ggParseTarget((char *)input, target, 1024) == NULL) {
 			break;
 		}
 
 		if (strlen(target) == 0) {
-			fprintf(stderr, "libgii: Missing input descriptor !\n");
+			fprintf(stderr,"libgii: Missing input descriptor !\n");
 			break;
 		}
 
-		cp=strchr(target, ':');
+		cp = strchr(target, ':');
 
 		if (cp != NULL) {
 			*cp++ = 0;
 		}
 
 		GIIDPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
-		    ret, target, cp);
+			       ret, target, cp);
 	
-		ret->dlhand=_giiLoadDL(target, NULL);
+		ret->dlhand = _giiLoadDL(target, NULL);
 		GIIDPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
-		if (ret->dlhand==NULL)
-		{
-			free(ret->queue);
-			free(ret);
+		if (ret->dlhand == NULL) {
+			_giiInputFree(ret);
 			return NULL;
 		}
 	
-		err=ret->dlhand->init((void *)ret,cp,argptr);
+		err = ret->dlhand->init(ret, cp, argptr);
 		GIIDPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
 			    err, ret, cp, argptr, target);
 		if (err) {
-			free(ret->queue);
 			_giiCloseDL(ret->dlhand);
 			free(ret->dlhand);
-			free(ret);
+			_giiInputFree(ret);
 			return NULL;
 		}
 		ret->dlhand->input = ret;
+
+		/* Update cache */
+		_giiUpdateCache(ret);
 #if 0
 		if ( (ret->flags&GII_FLAGS_HASPOLLED)==0 && ret->maxfd==0 ) {
 			GIIDPRINT_LIBS("Inputlib %s is BROKEN. Neither polled nor select()able.\n",target);
@@ -419,20 +497,20 @@ struct gii_input *    giiOpen(const char *input,...)
 	return ret;
 }
 
-int	giiClose(struct gii_input *inp)
+int giiClose(struct gii_input *inp)
 {
-	struct gii_input *curr;
-	int rc=-1;
+	struct gii_input *curr = inp;
+	int rc = -1;
 
-	GIIDPRINT_LIBS("giiClose called for %p.\n",inp);
+	GIIDPRINT_LIBS("giiClose called for %p\n", inp);
 
-	if (!(curr=inp)) return -1;
+	if (! curr) return -1;
 
 	_giiEvQueueDestroy(inp);	/* This destroys _all_ queues ! */
 
 	do {
 		gii_dlhandle *dlh;
-		curr->queue=NULL;	/* For better error catching. */
+		curr->queue = NULL;	/* For better error catching. */
 
 		if (curr->GIIclose) {
 			rc = curr->GIIclose(curr);
@@ -445,62 +523,87 @@ int	giiClose(struct gii_input *inp)
 			free(tmp);
 		}
 		curr = curr->next;
-		free(curr->prev);
-	} while(curr!=inp);	/* looped through once. */
+		_giiInputFree(curr->prev);
+	} while (curr!=inp);	/* looped through once. */
+
 	return rc;
 }
 
 /* Take two inputs and merge them together. For the program, this is as if
- * inp2 has been giiClosed() and inp has taken over all of its properties.
+   inp2 has been giiClosed() and inp has taken over all of its properties.
  */
 struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 {
+	struct gii_input *curr;
 	struct timeval tv={ 0,0 };
 	 
 	GIIDPRINT_EVENTS("giiJoinInputs called for %p and %p.\n",inp,inp2);
 
 	if (!inp)  return inp2;
 	if (!inp2) return inp;
+	
+	/* Catch weird case */
+	if (inp == inp2) return inp;
 
 	/* First propagate pending events from the second source to the
 	   primary queue. */
-	while(giiEventPoll(inp2,emAll,&tv))
-	{
+	while (giiEventPoll(inp2, emAll, &tv)) {
 		gii_event ev;
-		giiEventRead(inp2,&ev,emAll);
-		_giiEvQueueAdd(inp,&ev);        /* Post it */
+		giiEventRead(inp2, &ev, emAll);
+		_giiEvQueueAdd(inp, &ev);        /* Post it */
 	}
 	
 	_giiEvQueueDestroy(inp2);	/* Destroy inp2 queue */
-	_giiSetQueue(inp2,inp->queue);	/* Set inp queue instead */
+	_giiSetQueue(inp2, inp->queue);	/* Set inp queue instead */
 
-	inp2->prev->next=inp ->next;
-	inp ->next->prev=inp2->prev;
-	inp ->next=inp2;
-	inp2->prev=inp;
+	inp2->prev->next = inp ->next;
+	inp ->next->prev = inp2->prev;
+	inp ->next = inp2;
+	inp2->prev = inp;
+
+	/* Merge caches together */
+	curr = inp->next;
+	do {
+		if (curr->cache != inp->cache) {
+			curr->cache->count--;
+			if (curr->cache->count == 0) {
+				free(curr->cache);
+			}
+			curr->cache = inp->cache;
+			inp->cache++;
+		}
+		curr = curr->next;
+	} while (curr != inp);
+	_giiUpdateCache(inp);
 
 	return inp;
 }
 
 
 /* Tests all possible sources for events that match mask.
- * It returns a maks of all newly acquired events.
+   It returns a mask of all newly acquired events.
  */
-gii_event_mask _giiPollall(struct gii_input *inp, gii_event_mask mask)
+gii_event_mask
+_giiPollall(struct gii_input *inp, gii_event_mask mask, void *arg)
 {
-	struct gii_input *curr;
+	struct gii_input *curr = inp;
 	gii_event_mask retmask = 0;
 	
 	GIIDPRINT_EVENTS("_giiPollAll called for %p mask %08x.\n", inp, mask);
 
-	if (!(curr=inp)) return 0;
+	if (! curr ||
+	    ! (curr->cache->eventmask & curr->cache->inputcan & mask)) {
+		return 0;
+	}
+
 	do {
-		if ((curr->curreventmask & mask) && curr->GIIeventpoll) {
+		if ((curr->curreventmask & curr->targetcan & mask) &&
+		    curr->GIIeventpoll) {
 			/* This is expected to do the following:
 			   1. queue all pending events.
 			   2. return the or-ed mask of all queued events
 			*/
-			retmask |= (curr->GIIeventpoll(curr) & mask);
+			retmask |= (curr->GIIeventpoll(curr, arg) & mask);
 		}
 		curr = curr->next;
 
@@ -512,8 +615,11 @@ gii_event_mask _giiPollall(struct gii_input *inp, gii_event_mask mask)
 
 int giiEventRead(struct gii_input *inp,gii_event *ev,gii_event_mask mask)
 {
-	giiEventPoll(inp,mask,NULL);
-	return _giiEvQueueRelease(inp,ev,mask);
+	if (! (mask & inp->queue->seen)) {
+		/* Block until an event comes in */
+		giiEventPoll(inp, mask, NULL);
+	}
+	return _giiEvQueueRelease(inp, ev, mask);
 }
 
 
@@ -523,21 +629,25 @@ int giiEventRead(struct gii_input *inp,gii_event *ev,gii_event_mask mask)
 
 int giiSetEventMask(struct gii_input *inp, gii_event_mask evm)
 {
-	struct gii_input *curr;
-	int rc=-1;
+	struct gii_input *curr = inp;
+	int rc = -1;
 	int i;
+
+	GIIDPRINT_EVENTS("GIIseteventmask(%p, 0x%x) called\n", inp, evm);
+
+	if (! curr) return -1;
 
 	/* Tell all the sources
 	 */
-	if (!(curr=inp)) return -1;
 	do {
 		if (curr->GIIseteventmask)
-			rc=curr->GIIseteventmask(curr,evm);
-		curr=curr->next;
+			rc = curr->GIIseteventmask(curr, evm);
+		curr = curr->next;
 
-	} while(curr!=inp);	/* looped through once. */
+	} while (curr != inp);	/* looped through once. */
 
-	GIIDPRINT_EVENTS("GIIseteventmask(%p, 0x%x) called\n", inp, evm);
+	/* Update the cache */
+	_giiUpdateCache(inp);
 
 	/* Flush any events whose bit is 0 in the new mask.
 	 * Is that really desireable ? Andy
@@ -556,22 +666,7 @@ int giiSetEventMask(struct gii_input *inp, gii_event_mask evm)
 
 gii_event_mask giiGetEventMask(struct gii_input *inp)
 {
-	struct gii_input *curr;
-	gii_event_mask	mask,hlp;
-
-	mask=0;
-
-	if (!(curr=inp)) return 0;
-	do {
-		if (curr->GIIgeteventmask)
-		{
-			hlp=curr->GIIgeteventmask(curr);
-			mask|=hlp;
-		}
-		curr=curr->next;
-
-	} while(curr!=inp);	/* looped through once. */
-	return mask;
+	return inp->cache->eventmask;
 }
 
 int giiEventSend(struct gii_input *inp, gii_event *event)

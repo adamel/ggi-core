@@ -582,7 +582,7 @@ static gii_event_mask GII_spaceorb_handle_data(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
-static gii_event_mask GII_spaceorb_poll(gii_input *inp)
+static gii_event_mask GII_spaceorb_poll(gii_input *inp, void *arg)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
 	

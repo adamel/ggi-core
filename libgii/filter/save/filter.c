@@ -46,7 +46,7 @@ static void save_do(gii_input *inp,gii_event *event)
 	fwrite(event,event->any.size,1,state->output);
 }
 
-static gii_event_mask GII_save_poll(struct gii_input *inp)
+static gii_event_mask GII_save_poll(struct gii_input *inp, void *arg)
 {
 	gii_event	ev;
 	gii_event_mask	rc,rc2;

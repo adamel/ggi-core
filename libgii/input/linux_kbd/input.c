@@ -396,7 +396,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 }
 
 
-static gii_event_mask GII_keyboard_poll(gii_input *inp)
+static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 {
 	linkbd_priv *priv = LINKBD_PRIV(inp);
 	gii_event_mask result = 0;
