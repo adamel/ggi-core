@@ -1,5 +1,5 @@
 /*
- * demo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ * demo.c - Author 1998 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGII's functions and can be used as a 
  * reference programming example.
