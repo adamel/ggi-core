@@ -196,7 +196,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	MANSYNC_deinit(vis);
+	if (PALEMU_PRIV(vis) && PALEMU_PRIV(vis)->opmansync)
+		MANSYNC_deinit(vis);
 
 	return 0;
 }
