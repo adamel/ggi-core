@@ -10,7 +10,6 @@ dnl Put the name and version of the package here
 AM_INIT_AUTOMAKE(libggigalloc,1.0.0,-)
 
 AM_MAINTAINER_MODE
-_LT_SET_OPTION([disable-static])
 
 
 
@@ -47,9 +46,7 @@ AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_RANLIB
 
-_LT_SET_OPTION([win32-dll])
-
-LT_INIT()
+LT_INIT([disable-static dlopen win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
