@@ -25,14 +25,22 @@
 ******************************************************************************
 */
 
+#include "config.h"
+
 #include <stdio.h>
 #include <stdlib.h>
+
+#ifdef HAVE_STRING_H
 #include <string.h>
+#endif
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
+#ifdef HAVE_FCNTL_H
 #include <fcntl.h> 
+#endif
 #include <sys/stat.h>
 
-#include "config.h"
 
 static void print_usage(char *fname)
 {
