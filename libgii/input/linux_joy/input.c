@@ -226,7 +226,7 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 		ev.any.origin = inp->origin;
 		ev.any.target = 0;
 		ev.key.effect = 0;
-		ev.key.button = js.number;
+		ev.key.button = 1 + js.number;
 		ev.key.sym    = GIIK_VOID;
 		ev.key.label  = GIIK_VOID;
 
