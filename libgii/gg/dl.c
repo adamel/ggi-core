@@ -61,7 +61,7 @@ static struct _gg_bundle   * _bundles   = NULL;
 ** Symbol tables
 */
 
-int _ggNewSymtable(const char * name, struct gg_symbol * symbols) {
+int ggNewSymtable(const char * name, struct gg_symbol * symbols) {
 	struct _gg_symtable * n;
 	
 	n = _symtables;
@@ -91,7 +91,7 @@ int _ggNewSymtable(const char * name, struct gg_symbol * symbols) {
 	return GGI_OK;
 }
 
-void _ggDelSymtable(const char * name) {
+void ggDelSymtable(const char * name) {
 	struct _gg_symtable ** n;
 	
 	n = &_symtables;
@@ -103,12 +103,6 @@ void _ggDelSymtable(const char * name) {
 	
 	if (*n == NULL) {
 		ggDPrintf(1, "LibGG", "symtable '%s' not registered\n",name);
-		return ;
-	}
-	
-	if ((*n)->used) {
-		ggDPrintf(1, "LibGG", "symtable '%s' in use (%i)\n",name,
-			  (*n)->used);
 		return ;
 	}
 	
@@ -172,9 +166,9 @@ static struct _gg_bundle * _ggNewBundle(int type, const char * location, void * 
 	res->usage = 1;
 	res->hand  = hand;
 	res->prev  = NULL;
-	res->next  = _bundle;
-	if (_bundle) _bundle->prev = res;
-	_bundle    = res;
+	res->next  = _bundles;
+	if (_bundles) _bundles->prev = res;
+	_bundles   = res;
 	return res;
 }
 
@@ -190,7 +184,7 @@ gg_bundle ggGetBundle(const char *location, int flags) {
 	
 	res = _bundles;
 	while(res) {
-		if (strcmp(res->location, location) == 0) {
+		if (strcmp(res->name, location) == 0) {
 			res->usage++;
 			return (gg_bundle)res;
 		}
@@ -220,7 +214,7 @@ gg_bundle ggGetBundle(const char *location, int flags) {
 	}
 	
 	res = _ggNewBundle(GG_BUNDLE_BUILTIN, location, ret);
-	if(res == NULL) GGDLCLOSELIB(ret);
+	if(res == NULL) GGCLOSELIB(ret);
 	
 	return (gg_bundle)res;
 }
@@ -236,7 +230,7 @@ void ggDropBundle(gg_bundle _bundle) {
 	if(bundle->usage == 0) {
 		switch(bundle->type) {
 		case GG_BUNDLE_DYNAMIC:
-			GGCLOSELIB(bundle->handle);
+			GGCLOSELIB(bundle->hand);
 			break;
 		case GG_BUNDLE_BUILTIN:
 			break;
@@ -246,7 +240,7 @@ void ggDropBundle(gg_bundle _bundle) {
 		if(bundle->prev) {
 			bundle->prev->next = bundle->next;
 		} else {
-			_bundles = bunde->next;
+			_bundles = bundle->next;
 		}
 		if(bundle->next) {
 			bundle->next->prev = bundle->prev;
@@ -259,15 +253,15 @@ void ggDropBundle(gg_bundle _bundle) {
 
 
 
-void * ggBundleLookup(gg_bundle bundle, const char *symbol) {
+void * ggBundleLookup(gg_bundle _bundle, const char *symbol) {
 	
 	struct _gg_bundle *bundle = (struct _gg_bundle *)_bundle;
 	
 	switch(bundle->type) {
 	case GG_BUNDLE_DYNAMIC:
-		return GGGETSYM(bundle->handle, symbol);
+		return GGGETSYM(bundle->hand, symbol);
 	case GG_BUNDLE_BUILTIN:
-		return _ggSearchSymtable(bundle->handle, symbol);
+		return _ggSearchSymtable(bundle->hand, symbol);
 	default:
 		break;
 	}

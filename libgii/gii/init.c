@@ -186,7 +186,7 @@ int giiExit(void)
 
 	GIIDPRINT_CORE("giiExit: really destroying.\n");
 	
-	ggDelSymtable("gii", _gii_builtins);
+	ggDelSymtable("gii");
 	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);

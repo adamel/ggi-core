@@ -212,11 +212,11 @@ GGAPIFUNC void ggDelSymtable(const char * name);
 
 typedef void * gg_bundle;
 
-GGAPIFUNC   gg_bundle ggGetBundle(const char * location);
+GGAPIFUNC   gg_bundle ggGetBundle(const char * location, int flags);
   
-GGAPIFUNC   gg_bundle ggDropBundle(gg_bundle bundle);
+GGAPIFUNC   void ggDropBundle(gg_bundle bundle);
   
-GGAPIFUNC   void    * ggBundleLookup(gg_bundle bundle, const char * symbol)
+GGAPIFUNC   void * ggBundleLookup(gg_bundle bundle, const char * symbol);
 
 
 /*
