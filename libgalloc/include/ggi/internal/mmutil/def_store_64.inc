@@ -35,7 +35,7 @@ switch (bP->access & BO_AW_MASK) {
 case BO_AW_ANY:
 	do {
 		/* Way to do this better? */
-		unsigned int i, s, e;
+		size_t i, s, e;
 		s = i = 0;
 		while (!((bM << i++) & 0x8000))
 			s++;
