@@ -56,10 +56,17 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 
 	_GGIfreedbs(vis);
 
-	if (MEMLIB_PRIV(vis)->memtype==MT_MALLOC)
-		fbaddr = _ggi_malloc(LIBGGI_FB_SIZE(mode));
-	else
+	if (MEMLIB_PRIV(vis)->memtype==MT_MALLOC) {
+
+		fbaddr = malloc(LIBGGI_FB_SIZE(mode));
+
+		if (! fbaddr) {
+			DPRINT("Out of memory!");
+			return -1;
+		}
+	} else {
 		fbaddr = MEMLIB_PRIV(vis)->memptr;
+	}
 
 	setup_pixfmt(LIBGGI_PIXFMT(vis), mode->graphtype);
 
