@@ -40,8 +40,6 @@ int GGI_tile_setdisplayframe_db(ggi_visual *vis, int num)
 	vis->d_frame_num = num;
 	TILE_PRIV(vis)->d_frame = db;
 
-	ggiFlush(vis);
-
 	return 0;
 }
 

@@ -59,8 +59,6 @@ int GGI_terminfo_setorigin(ggi_visual *vis, int x, int y)
 	vis->origin_x=x;
 	vis->origin_y=y;
 	
-	ggiFlush(vis);
-	
 	return 0;
 }
 
@@ -81,8 +79,6 @@ int GGI_terminfo_setsplitline(ggi_visual *vis, int line)
 		return -EINVAL;
 
 	tiinfo->splitline = line;
-
-	ggiFlush(vis);
 
 	return 0;
 }

@@ -454,7 +454,5 @@ int GGI_tile_setorigin(ggi_visual *vis,int x,int y)
 	vis->origin_x=x;
 	vis->origin_y=y;
 	
-	ggiFlush(vis);
-
 	return 0;
 }
