@@ -696,6 +696,7 @@ GII_di_poll(gii_input *inp, void *arg)
 			}
 		}
 	}
+
 	return return_mask;
 }
 
@@ -823,7 +824,7 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 	gii_di_priv_dev *dev = NULL;
 
 	do {
-		if ((ev->any.target & ~GII_SUBLIBMASK) == inp->origin)
+		if ((ev->any.target & GII_MAINMASK) == inp->origin)
 			break;
 		if (ev->any.target == GII_EV_TARGET_ALL)
 			break;
@@ -982,7 +983,7 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 
 	/* Don't say both emPtrRelative and emPtrAbsolute... */
 	inp->curreventmask |= emKey |
-	    emPtrRelative |
+	    emPtrAbsolute |
 	    emPtrButtonPress | emPtrButtonRelease;
 
 	inp->flags = GII_FLAGS_HASPOLLED;
