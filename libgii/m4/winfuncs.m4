@@ -66,7 +66,7 @@ AC_DEFUN(AC_CHECK_WINFUNCS,
 if test "x$ac_cv_header_windows_h" = "xyes"; then
 for ac_func in $1
 do
-AC_CHECK_FUNC($ac_func,
+AC_CHECK_WINFUNC($ac_func,
 [changequote(, )dnl
   ac_tr_func=HAVE_`echo $ac_func | tr 'abcdefghijklmnopqrstuvwxyz' 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'`
 changequote([, ])dnl
