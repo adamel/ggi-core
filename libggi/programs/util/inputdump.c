@@ -317,9 +317,10 @@ static void show_common(gii_event *ev)
 static void show_key(gii_key_event *ev)
 {
 	if (do_show != SHOW_NIL) {
-		fprintf(stderr, "button=0x%02x label=%s \tsym=%s \t"
-			"effect=0x%02x\n", ev->button, giik2str(ev->label, 0),
-			giik2str(ev->sym, 1), ev->effect);
+		fprintf(stderr, "button=0x%02x label=%s sym=%s "
+			"modifiers=0x%02x\n", ev->button,
+			giik2str(ev->label, 0),	giik2str(ev->sym, 1),
+			ev->modifiers);
 	}
 
 	/* update display */
@@ -661,62 +662,6 @@ static void show_event(gii_event *ev)
 	}
 }
 
-static void setup_palette(ggi_visual_t vis)
-{
-	ggi_mode mode;
-
-	int depth, numcols;
-
-	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-	ggi_color white  = { 0xffff, 0xffff, 0xffff };
-	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
-	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
-
-	ggi_color palette[256];
-
-
-	ggiGetMode(vis, &mode);
-
-	depth = GT_DEPTH(mode.graphtype);
-	numcols = 1 << depth;
-
-	if (depth < 3) {
-
-		palette[0] = black;
-		palette[1] = white;
-		palette[2] = blue;
-		palette[3] = yellow;
-
-	} else if (depth <= 8) {
-		int i;
-
-		int rnum = (depth+1) / 3;
-		int gnum = (depth+2) / 3;
-		int bnum = (depth)   / 3;
-
-		int rmask = (1 << rnum) - 1;
-		int gmask = (1 << gnum) - 1;
-		int bmask = (1 << bnum) - 1;
-
-		for (i=0; i < numcols; i++) {
-
-			int j=i, r, g, b;
-			
-			b = j & bmask;  j >>= bnum;
-			g = j & gmask;  j >>= gnum;
-			r = j & rmask;
-
-			palette[i].r = r * 0xffff / rmask;
-			palette[i].g = g * 0xffff / gmask;
-			palette[i].b = b * 0xffff / bmask;
-		}
-        } else {
-		ggiPanic("Palette > 256 colors not supported.\n");
-	}
-
-        ggiSetPalette(vis, 0, numcols, palette);
-	ggiFlush(vis);
-}
 
 static void usage(void)
 {
@@ -833,7 +778,7 @@ int main(int argc, char **argv)
 	}
 
 	if (GT_SCHEME(vis_mode.graphtype) == GT_PALETTE) {
-		setup_palette(vis);
+		ggiSetColorfulPalette(vis);
 	}
 	
 	ggiGetCharSize(vis, &ch_w, &ch_h);

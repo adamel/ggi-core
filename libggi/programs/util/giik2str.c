@@ -122,9 +122,6 @@ giik2str(uint32 giik, int issym)
 	case GIIK_ScrollBack:	return "GIIK_ScrollBack";
 #endif
 	case GIIK_Break:	return "GIIK_Break";
-	case GIIK_CapsLock:	return "GIIK_CapsLock";
-	case GIIK_NumLock:	return "GIIK_NumLock";
-	case GIIK_ScrollLock:	return "GIIK_ScrollLock";
 	case GIIK_Boot:		return "GIIK_Boot";
 	case GIIK_Compose:	return "GIIK_Compose";
 	case GIIK_SAK:		return "GIIK_SAK";
@@ -216,12 +213,6 @@ giik2str(uint32 giik, int issym)
 	case GIIK_Hyper:
 		if (issym)	return "GIIK_Hyper";
 		else		return "GIIK_HyperL";
-	case GIIK_Top:
-		if (issym)	return "GIIK_Top";
-		else		return "GIIK_TopL";
-	case GIIK_Front:
-		if (issym)	return "GIIK_Front";
-		else		return "GIIK_FrontL";
 
 	case GIIK_ShiftR:	return "GIIK_ShiftR";
 	case GIIK_CtrlR:	return "GIIK_CtrlR";
@@ -229,8 +220,22 @@ giik2str(uint32 giik, int issym)
 	case GIIK_MetaR:	return "GIIK_MetaR";
 	case GIIK_SuperR:	return "GIIK_SuperR";
 	case GIIK_HyperR:	return "GIIK_HyperR";
-	case GIIK_TopR:		return "GIIK_TopR";
-	case GIIK_FrontR:	return "GIIK_FrontR";
+
+	case GIIK_AltGr:	return "GIIK_AltGr";
+	case GIIK_Caps:		return "GIIK_Caps";
+	case GIIK_Num:		return "GIIK_Num";
+	case GIIK_Scroll:	return "GIIK_Scroll";
+
+	case GIIK_ShiftLock:	return "GIIK_ShiftLock";
+	case GIIK_CtrlLock:	return "GIIK_CtrlLock";
+	case GIIK_AltLock:	return "GIIK_AltLock";
+	case GIIK_MetaLock:	return "GIIK_MetaLock";
+	case GIIK_SuperLock:	return "GIIK_SuperLock";
+	case GIIK_HyperLock:	return "GIIK_HyperLock";
+	case GIIK_AltGrLock:	return "GIIK_AltGrLock";
+	case GIIK_CapsLock:	return "GIIK_CapsLock";
+	case GIIK_NumLock:	return "GIIK_NumLock";
+	case GIIK_ScrollLock:	return "GIIK_ScrollLock";
 
 	case GIIK_NIL:		return "GIIK_NIL";
 

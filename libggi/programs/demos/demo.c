@@ -72,12 +72,12 @@ void waitabit(void)
 
 #else
 	/* ggiGetc will blocking-wait for a keypress. 
-	 * we ignore shift keys.
+	 * we ignore modifier keys.
 	 */
 	do {
 		key = ggiGetc(vis);
 
-	} while ((key == GIIK_VOID) || (GII_KTYP(key) == GII_KT_SHIFT));
+	} while ((key == GIIK_VOID) || (GII_KTYP(key) == GII_KT_MOD));
 #endif
 
 	if ((key == 'q') || (key == 'Q'))	/* Q pressed */

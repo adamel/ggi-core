@@ -255,8 +255,8 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp)
 				_giiEventBlank(&ev);
 				ev.any.size = sizeof(ggi_key_event);
 				ev.any.type = evKeyPress;
-				ev.key.effect = 1 << GII_KM_ALT;
-				ev.key.sym = translate_key(key, &ev.key.effect);
+				ev.key.modifiers = GII_MOD_ALT;
+				ev.key.sym = translate_key(key, &ev.key.modifiers);
 				ev.key.label = ev.key.sym;  /* FIXME !!! */
 				ev.key.button = temp;
 				_giiEvQueueAdd(inp, &ev);
@@ -264,8 +264,8 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp)
 				_giiEventBlank(&ev);
 				ev.any.size = sizeof(ggi_key_event);
 				ev.any.type = evKeyRelease;
-				ev.key.effect = 1 << GII_KM_ALT;
-				ev.key.sym = translate_key(key, &ev.key.effect);
+				ev.key.modifiers = GII_MOD_ALT;
+				ev.key.sym = translate_key(key, &ev.key.modifiers);
 				ev.key.label = ev.key.sym;  /* FIXME !!! */
 				ev.key.button = temp;
 				_giiEvQueueAdd(inp, &ev);
@@ -279,8 +279,8 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp)
 			_giiEventBlank(&ev);
 			ev.any.size = sizeof(ggi_key_event);
 			ev.any.type = evKeyPress;
-			ev.key.effect = 0;
-			ev.key.sym = translate_key(key, &ev.key.effect);
+			ev.key.modifiers = 0;
+			ev.key.sym = translate_key(key, &ev.key.modifiers);
 			ev.key.label = ev.key.sym;  /* FIXME !!! */
 			ev.key.button = key;
 			_giiEvQueueAdd(inp, &ev);
@@ -288,8 +288,8 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp)
 			_giiEventBlank(&ev);
 			ev.any.size = sizeof(ggi_key_event);
 			ev.any.type = evKeyRelease;
-			ev.key.effect = 0;
-			ev.key.sym = translate_key(key, &ev.key.effect);
+			ev.key.modifiers = 0;
+			ev.key.sym = translate_key(key, &ev.key.modifiers);
 			ev.key.label = ev.key.sym;  /* FIXME !!! */
 			ev.key.button = key;
 

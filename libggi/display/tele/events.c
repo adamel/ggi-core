@@ -86,7 +86,7 @@ static int translate_to_ggi(gii_input *inp, gii_event *ev, TeleEvent *tv)
 			ev->any.type = (tv->type == TELE_INP_KEY) ?
 				evKeyPress : evKeyRelease;
 
-			ev->key.effect = d->modifiers;
+			ev->key.modifiers = d->modifiers;
 
 			ev->key.sym    = d->key;
 			ev->key.label  = d->label;

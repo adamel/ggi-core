@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
 		/* Wait */
 		do {
 			c = ggiGetc(vis);
-		} while (c==GIIK_VOID || GII_KTYP(c)==GII_KT_SHIFT);
+		} while (c==GIIK_VOID || GII_KTYP(c)==GII_KT_MOD);
 
 		i = (i+1) % mode.frames;
 

@@ -1,13 +1,30 @@
-1888-02-14 Andreas Beck [becka@ggi-project.org]
+1999-02-14 Marcus Sundberg [marcus@ggi-project.org]
 
-	* Implemented GetMode for Sub target.
+	* display/tele/events.c, display/tele/teleserver.c,
+	  display/terminfo/input.c, programs/demos/demo.c,
+	  programs/demos/pageflip.c, programs/util/giik2str.c,
+	  programs/util/inputdump.c:
+	Updated to current LibGII keyboard code.
+
+	* include/ggi/display/x.h, include/ggi/display/xlib.h:
+	Added cursor member to private struct.
+
+	* programs/util/giik2str.c:
+	Updated for new keyboard.
+
+1999-02-14 Andreas Beck [becka@ggi-project.org]
+
+	* display/sub/mode.c:
+	Implemented GetMode for Sub target.
 
 1999-02-12 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/X*/visual.c, display/X_common/mode.inc:
 	Set X cursor to a small dot when in the GGI-on-X window.
 
-	* programs/util/monitest/Makefile.am, programs/util/monitest/monitest.c, programs/util/monitest/kgitune.c, programs/util/monitest/kgitune.h:
+	* programs/util/monitest/Makefile.am,
+	  programs/util/monitest/monitest.c,
+	  programs/util/monitest/kgitune.c, programs/util/monitest/kgitune.h:
 	Added code to tune the timings of the KGIcon generic monitor driver.
 	Not very functional yet though.
 

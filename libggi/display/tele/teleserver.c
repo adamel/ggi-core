@@ -151,7 +151,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 			d->key     = ev->key.sym;
 			d->label   = ev->key.label;
 			d->button  = ev->key.button;
-			d->modifiers = ev->key.effect;
+			d->modifiers = ev->key.modifiers;
 
 			return 0;
 		}
