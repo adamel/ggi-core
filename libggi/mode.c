@@ -357,15 +357,15 @@ int ggiParseMode(const char * s, ggi_mode * m)
 
 	*m = _ggiDefaultMode;
 
-#define SKIPSPACE   while ( (*s!='\000') && (isspace(*s)) ) s++;
+#define SKIPSPACE   while ( (*s!='\000') && (isspace((int)*s)) ) s++;
  
 /* scan the integer from the string pointer s */
 #define SCANINT(x)  SKIPSPACE;                 \
-		    if (isdigit(*s)){          \
+		    if (isdigit((int)*s)){          \
 		       x=*s-'0';               \
 	               s++;                    \
-		       while (isdigit(*s)){    \
-			  x = x*10+ (*s) -'0'; \
+		       while (isdigit((int)*s)){    \
+			  x = x*10+ ((int)*s) -'0'; \
 			  s++;                 \
 		       }                       \
 		    }                          \
@@ -373,27 +373,27 @@ int ggiParseMode(const char * s, ggi_mode * m)
 
 	/* first number is visible-x: */
 	SCANINT(m->visible.x);
-	if (tolower(*s) == 'x') { /* now for the y */
+	if (tolower((int)*s) == 'x') { /* now for the y */
 		s++;
 		SCANINT(m->visible.y);
 	}
 	if (*s == '#'){ /* virtual starts here */
 		s++;
 		SCANINT(m->virt.x);
-		if (tolower(*s) == 'x') { /* now for the y */
+		if (tolower((int)*s) == 'x') { /* now for the y */
 			s++;
 			SCANINT(m->virt.y);
 		}
 	}
-	if (tolower(*s) == 'd') { /* dpp starts here */
+	if (tolower((int)*s) == 'd') { /* dpp starts here */
 		s++;
 		SCANINT(m->dpp.x);
-		if (tolower(*s) == 'x') { /* now for the y */
+		if (tolower((int)*s) == 'x') { /* now for the y */
 			s++;
 			SCANINT(m->dpp.y);
 		}
 	}
-	if (tolower(*s) == 'f') { /* frames starts here */
+	if (tolower((int)*s) == 'f') { /* frames starts here */
 		s++;
 		SCANINT(m->frames);
 	}
@@ -417,19 +417,19 @@ int ggiParseMode(const char * s, ggi_mode * m)
 		CHECKGTMODE("GT_TEXT32]", 10, GT_TEXT32) else
 		{
 			/* scheme */
-			if (tolower(*s) == 't') {  /* text mode */
+			if (tolower((int)*s) == 't') {  /* text mode */
 				GT_SETSCHEME(m->graphtype, GT_TEXT);
 				s++;
 			} else
-			if (tolower(*s) == 'p') {  /* palette mode */
+			if (tolower((int)*s) == 'p') {  /* palette mode */
 				GT_SETSCHEME(m->graphtype, GT_PALETTE);
 				s++;
 			} else
-			if (tolower(*s) == 'c') {  /* truecolor mode */
+			if (tolower((int)*s) == 'c') {  /* truecolor mode */
 				GT_SETSCHEME(m->graphtype, GT_TRUECOLOR);
 				s++;
 			} else
-			if (tolower(*s) == 'k') {  /* greyscale mode */
+			if (tolower((int)*s) == 'k') {  /* greyscale mode */
 				GT_SETSCHEME(m->graphtype, GT_GREYSCALE);
 				s++;
 			}

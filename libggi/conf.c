@@ -78,24 +78,24 @@ int _ggiLoadConfig(const char *file)
 		fgets(line,2048,inf);
 		cp=line;
 
-		while (isspace(*cp)) cp++;
+		while (isspace((int)*cp)) cp++;
 		if (*cp==0 || *cp=='#')
 			continue;
 	
 		if (strncmp(cp,".root:",6)==0) {
 			cp+=6;
-			while (isspace(*cp)) cp++;
+			while (isspace((int)*cp)) cp++;
 			name=cp;
-			while (*cp && !isspace(*cp)) cp++;
+			while (*cp && !isspace((int)*cp)) cp++;
 			strncpy(root,name,cp-name);
 			root[cp-name]=0;
 			continue;
 		}
 		if (strncmp(cp,".include",8)==0) {
 			cp+=8;
-			while (isspace(*cp)) cp++;
+			while (isspace((int)*cp)) cp++;
 			name=cp;
-			while (*cp && !isspace(*cp)) cp++;
+			while (*cp && !isspace((int)*cp)) cp++;
 			strncpy(buff,name,cp-name);
 			buff[cp-name]=0;
 			incl++;
@@ -112,18 +112,18 @@ int _ggiLoadConfig(const char *file)
 
 		}	
 		bp=buff;
-		while (!isspace(*cp)) *(bp++)=*(cp++);
+		while (!isspace((int)*cp)) *(bp++)=*(cp++);
 		*(bp)=0;
 		name=strdup(buff);
 			
 			
-		while (isspace(*cp)) cp++;
+		while (isspace((int)*cp)) cp++;
 		if (*cp==0 || *cp=='#') {
 			free(name);
 			continue;
 		}
 		bp=buff;
-		while (!isspace(*cp)) *(bp++)=*(cp++);
+		while (!isspace((int)*cp)) *(bp++)=*(cp++);
 		*(bp)=0;
 		if (buff[0]!=CHAR_DIRDELIM) {
 			fname=(char *)_ggi_malloc(strlen(buff)+strlen(root)+2);
@@ -145,11 +145,11 @@ int _ggiLoadConfig(const char *file)
 		do {	
 			ggi_string_list *vtmp;
 
-			while (isspace(*cp)) cp++;
+			while (isspace((int)*cp)) cp++;
 			if (*cp==0 || *cp=='#') 
 				break;
 			bp=buff;
-			while (!isspace(*cp)) *(bp++)=*(cp++);
+			while (!isspace((int)*cp)) *(bp++)=*(cp++);
 			*(bp)=0;
 			vtmp=(ggi_string_list *)_ggi_malloc(sizeof(ggi_string_list));
 			vtmp->str=strdup(buff);
