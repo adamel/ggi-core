@@ -217,8 +217,9 @@ ggi_visual *ggiOpen(const char *driver,...)
 	void *argptr;
 	static int globalopencount=0;
 
-	if (!_ggiLibIsUp)
-		return NULL;
+	if (!_ggiLibIsUp) return NULL;
+
+	GGIDPRINT_CORE("ggiOpen(\"%s\") called\n", driver);
 
 	if (driver==NULL) {
 		void *ret;
@@ -275,8 +276,6 @@ ggi_visual *ggiOpen(const char *driver,...)
 		 */
 	}
 
-	GGIDPRINT_CORE("ggiOpen(\"%s\") called\n", driver);
-	
 	if ((vis = _ggiNewVisual()) == NULL) {
 		return NULL;
 	}
