@@ -6,38 +6,22 @@ TODO:
 
 Pr Task						Developer
 
-++ move all these input drivers to GII system		
-	terminfo				mentalguy	78%
-
-+  Make manpages for all LibGGI functions	steve		80%
-	Just need to revise/clarify/check existing docs.
-
 +  Add Makefile targets that package 		???
        source and binary distributions of LibGGI
 
 o  make the suidkgi target work again		becka		20%
 
 -  Check the GGIDPRINTs for right subsystems	???
-
 -- Check the whole thing for typos		???
 
 CHECKed working:
 
-++ move all these input drivers to GII system
-	aa						steve cheng	100%
-	X, Xlib, trueemu, palemu, memory		becka		100%
-	fbdev						Andrew		100%
-	glide						Marcus,Andrew	100%
-	tile, multi, sub				Marcus,becka	100%
-	xf86dga						Marcus		100%
-	svgalib						Andrew		100%
-	tele						Andrew		100%
-	mansync, vgagl					...		100%
-	kgi						(doesn't work anyway)
 
 DONE:
+++ move all these input drivers to GII system
 ++ Change giving %p pointer to targets to a 	becka
 	void* argument
++  Make manpages for all LibGGI functions	steve
 +  Prepare a separate dir struct for LibGII	Marcus
 +  Move LibGII out of LibGGI			becka
 +  Add GGI_E* error codes (negative consts)	Marcus		(new ones added
