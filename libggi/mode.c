@@ -100,12 +100,10 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 
 	retval=vis->opdisplay->setmode(vis,tm);
 
-	if (retval<0) {
-		fprintf(stderr, "libggi: Failed to set mode: ");
-		ggiFPrintMode(stderr, tm);
-		fprintf(stderr, "\nlibggi: (Originally: ");
+	if (retval < 0) {
+		fprintf(stderr, "LibGGI: Failed to set mode: ");
 		ggiFPrintMode(stderr, &oldmode);
-		fprintf(stderr, ")\n");
+		fprintf(stderr, "\n");
 	} else {
 		DPRINT_CORE("ggiSetMode: setframes\n");
 		ggiSetDisplayFrame(vis, 0);
