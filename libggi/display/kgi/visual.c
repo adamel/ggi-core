@@ -28,6 +28,7 @@
 */
 
 #include "kgi/config.h"
+#include <string.h>
 #include <ggi/display/kgi.h>
 
 static const gg_option optlist[] =
