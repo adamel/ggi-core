@@ -242,59 +242,63 @@ Recognized SWARs
 ----------------
 
 
-The following flags are defined for all architectures.  All of thess
-flags can be OR'ed and are exclusive even between architecture.
+The following flags are defined for all architectures.  All of these
+flags can be OR'ed and are exclusive even between architecture.  Note
+at this stage of development some of these SIMD sets are not yet detected
+correctly.
 
 `GG_SWAR_NONE`
-    the CPU can run a vanilla C program. (hopefully!)
+    The CPU can run a vanilla C program. (hopefully!)
     
 `GG_SWAR_32BITC`
-    Fast 32b math vs 16b
+    The CPU can perform 32-bit math fast enough to give an advantage over 
+    16-bit math for software SWAR implementations.
 
 `GG_SWAR_ALTIVEC`
-    TODO
+    The CPU has an AltiVec matrix coprocessor (Motorolla G4.)
 
 `GG_SWAR_SSE`
-    TODO
+    The CPU supports Intel Streaming SIMD Extensions.
 
 `GG_SWAR_SSE2`
-    TODO
+    The CPU supports Intel Streaming SIMD Extensions Version 2.
 
 `GG_SWAR_MMX`
-    TODO
+    The CPU supports Intel Multimedia Extensions.
 
 `GG_SWAR_MMXPLUS`
-    Cyrix
+    The CPU supports Cyrix enhancements to Intel Multimedia Extensions.
 
 `GG_SWAR_3DNOW`
-    Implies MMX enhancements
+    The CPU supports AMD 3DNOW! instructions (and thus, also MMX.)
 
 `GG_SWAR_ADV3DNOW`
-    Implies MMX enhancements
+    The CPU supports AMD Advanced 3DNOW! instructions (and thus, also MMX.)
 
 `GG_SWAR_MAX`
-    TODO
+    The CPU supports PA-RISC MAX Instructions.
 
 `GG_SWAR_SIGD`
-    TODO
+    The CPU supports Microunity Mediaprocessor SIGD instructions.
 
 
 Additionnaly, 64 bits architectures defines the following flags:
 
 `GG_SWAR_64BITC`
-    TODO
+    The CPU can perform 64-bit math fast enough to give an advantage over 
+    32-bit and 16-bit math for software SWAR implementations.
 
 `GG_SWAR_MVI`
-    TODO
+    The CPU supports DEC (Compaq) Alpha Motion Video Instructions.
 
 `GG_SWAR_MAX2`
-    TODO
+    The CPU supports PA-RISC MAX2 Instructions.
 
 `GG_SWAR_MDMX`
-    TODO
+    The CPU supports MIPS Digital Media Extension (MaDMaX) Instructions.
 
 `GG_SWAR_MAJC`
-    TODO
+    The CPU supports SUN Microprocessor Architecture for Java Computing.
 
 `GG_SWAR_VIS`
-    TODO
+    The CPU supports the SUN Visual Instruction Set
