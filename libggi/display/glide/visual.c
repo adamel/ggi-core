@@ -50,15 +50,26 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	/* handle args */
+
+	/* Open keyboard input */
+	vis->input = giiOpen("input-linux-kbd", NULL);
+	if (vis->input == NULL) {
+		fprintf(stderr, "display-glide: Couldn't open kbd.\n");
+		free(LIBGGI_GC(vis));
+		free(glidehook);
+		return GGI_DL_ERROR;
+	}
 
 #if 0
+	/* handle args */
+
 	if (getenv("GGI_GLIDE_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_GLIDE_OPTIONS"),
 			glide_options, 1) == NULL) {
 			fprintf(stderr, "display-glide: error in "
 				"$GGI_GLIDE_OPTIONS.\n");
 			free(glidehook);
+			free(LIBGGI_GC(vis));
 			return GGI_DL_ERROR;
 		}
 	}
@@ -69,6 +80,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			fprintf(stderr, "display-glide: error in "
 				"arguments.\n");
 			free(glidehook);
+			free(LIBGGI_GC(vis));
 			return GGI_DL_ERROR;
 		}
 	}
@@ -81,15 +93,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	grGlideInit();
 	grSstSelect(0);
 	
-	/* Open keyboard input */
-	vis->input = giiOpen("input-linux-kbd", NULL);
-	if (vis->input == NULL) {
-		fprintf(stderr, "display-glide: Couldn't open kbd.\n");
-		free(LIBGGI_GC(vis));
-		free(glidehook);
-		return GGI_DL_ERROR;
-	}
-
 	/* Has mode management */
 	vis->opdisplay->flush = GGI_glide_flush;
 	vis->opdisplay->getmode = GGI_glide_getmode;
@@ -98,10 +101,12 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->getapi = GGI_glide_getapi;
 	vis->opdisplay->flush = GGI_glide_flush;	
 
+#if 0
 	/* Has Event management */
 	vis->opdisplay->eventpoll = GGI_glide_eventpoll;
 	vis->opdisplay->eventread = GGI_glide_eventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
+#endif
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -109,9 +114,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 int GGIdlcleanup(ggi_visual *vis)
 {
 	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
-
-	LIBGGI_ASSERT(glidehook != NULL,
-		      "glide: Visual NULL in GGIdlcleanup!");
 
 	if (glidehook->setmodesuccess) {
 		vtswitch_close(vis);

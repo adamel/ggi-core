@@ -33,10 +33,6 @@ ggifunc_checkmode	GGI_glide_checkmode;
 ggifunc_getapi		GGI_glide_getapi;
 ggifunc_flush		GGI_glide_flush;	
 
-ggifunc_eventpoll	GGI_glide_eventpoll;
-ggifunc_eventread	GGI_glide_eventread;
-ggifunc_seteventmask	GGIseteventmask;
-
 ggifunc_setreadframe	GGI_glide_setreadframe;
 ggifunc_setwriteframe	GGI_glide_setwriteframe;
 ggifunc_setdisplayframe	GGI_glide_setdisplayframe;
