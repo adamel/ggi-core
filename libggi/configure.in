@@ -17,8 +17,6 @@ ggi_confdir="/etc/ggi"
 ggi_conffile="libggi.conf"
 DLLEXT="so"
 
-CPPFLAGS=-Iinclude
-
 use_debug="yes"
 
 use_threads="no"
@@ -44,10 +42,7 @@ build_sub_target="auto"
 build_suidkgi_target="no"
 build_svga_target="auto"
 build_tele_target="auto"
-
-# !!! FIXME !!! Disabled because they're not converted to GII
-build_terminfo_target="no"
-
+build_terminfo_target="auto"
 build_tile_target="auto"
 build_truemu_target="auto"
 build_vcsa_target="auto"
@@ -156,6 +151,10 @@ AC_ARG_ENABLE(dga,
 build_dga_target=$enableval)
 
 GGI_EXTRA_PATHS
+
+dnl Use the include paths we might have gotten from --with-extra-includes
+ORIGCPPFLAGS="$CPPFLAGS"
+CPPFLAGS="$CPPFLAGS $extra_includes"
 
 dnl ========================================================================
 dnl Checks for header files.
@@ -528,6 +527,9 @@ fi
 
 dnl ========================================================================
 dnl Finally add some flags
+
+dnl Reset CPPFLAGS
+CPPFLAGS="$ORIGCPPFLAGS"
 
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
