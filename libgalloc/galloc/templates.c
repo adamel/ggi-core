@@ -56,19 +56,21 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 		if (LIBGALLOC_RESLIST(vis) == NULL) {
 			/* Visual's mode either unset or ggiSetMode used */
 			ggi_mode mode;
+
+			GALLOCDPRINT("Adding implicite GA_RT_FRAME\n");
 		
 			/* This is where the mode resource magically appears */
 			rc = ggiGetMode(vis, &mode);
 			LIB_ASSERT(rc == GALLOC_OK);
 
 			rc = ggiGAAddMode(vis, &(LIBGALLOC_RESLIST(vis)),
-				&mode, NULL, &current);
+					  &mode, NULL, &current);
+			LIB_ASSERT(rc == GALLOC_OK);
+			if (rc != GALLOC_OK) return GALLOC_EFAILED;
 
 			ggiGAFlagActive(current);
 			current->vis = vis;
 
-			LIB_ASSERT(rc == GALLOC_OK);
-			if (rc != GALLOC_OK) rc_stat = rc;
 		}	/* if */
 
 		rc = ggiGACopyList(LIBGALLOC_RESLIST(vis), result);

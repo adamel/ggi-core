@@ -320,6 +320,8 @@ int GALLOC_Stubs_Release_callback(ggi_visual_t vis,
 int GALLOC_Stubs_Check(ggi_visual_t vis, ggiGA_resource_list request,
 		       ggiGA_resource_list *result)
 {
+	GALLOCDPRINT("GALLOC_Stubs_Check(%p,%p,%p) called\n", 
+		     vis, request, result);
 	return ggiGACheck_template(vis, request, result, 
 				   &GALLOC_Stubs_Check_callback);
 }	/* GALLOC_Stubs_Check */
@@ -561,7 +563,8 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 
 int GALLOC_Stubs__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 {
-	GALLOCDPRINT("Function GALLOC_Stubs__Mode called.\n");
+	GALLOCDPRINT("Function GALLOC_Stubs__Mode (%p, %p) called.\n", 
+		     vis, out);
 
 	/* Silence compiler warnings */
 	vis = vis;

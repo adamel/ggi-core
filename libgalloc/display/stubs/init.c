@@ -3,12 +3,8 @@
 
    LibGAlloc implementation for "stubs" target -- Initialization.
 
-   
-  
    Copyright (c) Thu Mar 22 2001 by: 
 	Brian S. Julin		bri@calyx.com
-
-  
    
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -43,8 +39,9 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for Stubs_GAlloc sublib\n",
-	       vis, dlh, args ? args : "(NULL)", argptr, dlret);
+	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
+			  "called for Stubs_GAlloc sublib\n",
+			  vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 	/*-* Initialize target-private data structure */
 
@@ -58,8 +55,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		LIBGGI_GALLOCEXT(vis)->release = GALLOC_Stubs_Release;
 	}	/* if */
 
-	if (LIBGGI_GALLOCEXT(vis)->checkifshareable == LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->checkifshareable = GALLOC_Stubs_CheckIfShareable;
+	if (LIBGGI_GALLOCEXT(vis)->checkifshareable == 
+	    LIBGGI_GALLOCEXT(vis)->dummy) {
+		LIBGGI_GALLOCEXT(vis)->checkifshareable = 
+		  GALLOC_Stubs_CheckIfShareable;
 	}	/* if */
 
 	if (LIBGGI_GALLOCEXT(vis)->anprintf == LIBGGI_GALLOCEXT(vis)->dummy) {

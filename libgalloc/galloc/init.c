@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   LibGalloc: extension initialization.
+   LibGAlloc: extension initialization.
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
 
@@ -62,8 +62,7 @@ EXPORTVAR ggi_extid _gallocID = -1;
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	GALLOCDPRINT_CORE("dummyfunc() of LibGalloc called\n");
-
+	GALLOCDPRINT_CORE("dummyfunc() of LibGAlloc called\n");
 	return GALLOC_EUNAVAILABLE;
 }	/* dummyfunc */
 
@@ -83,7 +82,7 @@ static void clearfuncs(gallocpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-	GALLOCDPRINT_LIBS("changed(%p, 0x%x) of LibGalloc called\n",
+	GALLOCDPRINT_LIBS("changed(%p, 0x%x) of LibGAlloc called\n",
 	       vis, whatchanged);
 
 	switch (whatchanged) {
@@ -141,7 +140,7 @@ int ggiGAInit(void)
 
 	err = ggLoadConfig(_gallocconffile, &_gallocConfigHandle);
 	if (err != GGI_OK) {
-		fprintf(stderr,"LibGalloc: couldn't open %s\n",
+		fprintf(stderr,"LibGAlloc: couldn't open %s\n",
 			_gallocconffile);
 		_gallocLibIsUp--;
 		return err;
@@ -151,7 +150,7 @@ int ggiGAInit(void)
 
 	if (_gallocID < 0) {
 		fprintf(stderr,
-			"LibGalloc: failed to register as extension.\n");
+			"LibGAlloc: failed to register as extension.\n");
 		_gallocLibIsUp--;
 		ggFreeConfig(_gallocConfigHandle);
 		return _gallocID;

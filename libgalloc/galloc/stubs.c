@@ -71,4 +71,3 @@ int ggiGACheckIfShareable(ggi_visual_t vis,
 {
 	return LIBGGI_GALLOCEXT(vis)->checkifshareable(vis, reshandle, tocompare);
 }	/* ggiGACheckIfShareable */
-
