@@ -3,7 +3,7 @@
  *
  *  Copyright (C) 1998 Thomas Tanner <tanner@ggi-project.org>
  *  Copyright (C) 1997 Todd Fries - toddf@acm.org
- *  Modifications for SGI architecture by Emmanuel Marty <core@mirus.fr>
+ *  Modifications for SGI architecture by Emmanuel Marty <core@ggi-project.org>
  * 
  *  If you do any modifications, I would like you to send diffs to me
  *  to allow for collecting a more and more complete set of drivers and
