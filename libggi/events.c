@@ -53,9 +53,19 @@ ggi_event_mask ggiGetEventMask(ggi_visual *vis)
 
 int     ggiGetSelectFdset(ggi_visual *vis, fd_set *readfds,int *haspolled)
 {
+	/* We have a GII-Style target. Nice. */
 	if (vis->input) return giiGetSelectFdset(vis->input,readfds,haspolled);
-	if (haspolled) *haspolled=1;	/* Assume polled operation if old target */
-	return -1;
+
+	/* We haven't one. */
+	FD_ZERO(readfds);	/* Clear the table*/
+	if (haspolled) *haspolled=1;	/* Assume polled operation */
+	if (vis->select_fd) { 	/* Have a select_fd */
+
+		FD_SET(vis->select_fd,readfds); /* Set it */
+		return vis->select_fd+1;	/* Highest FD+1 ... */
+	}
+
+	return 0;	/* No select_fd. Polled only. */
 }
 
 /* This can also be used to query the vis->input member.

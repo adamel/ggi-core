@@ -291,7 +291,6 @@ int          ggiClose(ggi_visual_t vis);
 
 /* Get info 
  */
-int        ggiGetSelectFD(ggi_visual_t vis);
 int        ggiSetFlags(ggi_visual_t vis,ggi_flags flags);
 ggi_flags  ggiGetFlags(ggi_visual_t vis);
 const ggi_pixelformat *ggiGetPixelFormat(ggi_visual_t vis);

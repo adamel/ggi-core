@@ -110,7 +110,7 @@ static void _giiEvQueueDestroy(gii_input *inp)
 
 /* Allocate the queue for that input. Individual queues are created on demand.
  */
-/*static */int _giiEvQueueAllocate(gii_input *inp)
+static int _giiEvQueueAllocate(gii_input *inp)
 {
 	DPRINT_EVENTS("_giiEvQueueAllocate(%p) called\n", inp);
 
@@ -297,10 +297,10 @@ int _giiEvQueueAdd(gii_input *inp, ggi_event *ev)
 	return 0;
 }
 
+static int giiorigincount=0;
 
-
-/* allocate memory for an input descriptor. CAUTION: Does NOT allocate event
- * queue ! Do that yourself or attach to an existing one.
+/* allocate memory for an input descriptor and initialize it.
+ * It also allocates an event queue.
  */
 struct gii_input	*_giiInputAlloc(void)
 {
@@ -309,11 +309,15 @@ struct gii_input	*_giiInputAlloc(void)
 	/* allocate memory for input descriptor.
 	 */
 	if (NULL==(ret=malloc(sizeof(gii_input)))) return ret;
+	if (_giiEvQueueAllocate(ret))
+	{ free(ret); return NULL; }
 
 	ret->version=GII_VERSIONCODE;
+	ret->origin=giiorigincount++;
+
 	/* ret->mutex; ??? */
+
 	ret->next=ret->prev=ret;        /* Ring structure ... self<->self */
-	ret->queue=NULL;
 
 	ret->curreventmask=0;	/* The target should set those. */
 	ret->targetcan    =0;	/* If it doesn't, it is broken. */
@@ -353,17 +357,13 @@ struct gii_input *    giiOpen(const char *input,...)
 	char *cp;
 	const char *fname;
 	int err;
-	static int giiorigincount=0;
 
-	if (NULL==(ret=_giiInputAlloc())) return ret;
-
-	if (_giiEvQueueAllocate(ret))
-	{ free(ret); return NULL; }
-
-	giiorigincount+=0x100;
 	/* Leave space for up to 256 subsystems ... */
 	/* I don't think we will wrap around - will we ? */
-	ret->origin=giiorigincount;
+	giiorigincount+=0x100;	/* Start at next boundary */
+	giiorigincount&=0x0ff;
+
+	if (NULL==(ret=_giiInputAlloc())) return ret;
 
 	va_start(drivers,input);
 

@@ -719,7 +719,7 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 #endif
 	fd_set fds;
 	int err,n;
-	struct timeval tod,tnew;
+	struct timeval tod,tnew,thelp;
 	ggi_event_mask evmask;
 	ggi_event ggievent;
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
@@ -753,7 +753,12 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			
 			FD_ZERO(&fds);
 			FD_SET(LIBGGI_SELECT_FD(vis),&fds);
-			err=select(LIBGGI_SELECT_FD(vis)+1,&fds,NULL,NULL,t);
+			if (t) {
+				thelp=*t;
+				err=select(LIBGGI_SELECT_FD(vis)+1,&fds,NULL,NULL,&thelp);
+			} else {
+				err=select(LIBGGI_SELECT_FD(vis)+1,&fds,NULL,NULL,NULL);
+			}
 			
 				/* Now update the time remaining. */
 			if (t) {

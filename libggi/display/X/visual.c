@@ -23,8 +23,8 @@
 ***************************************************************************
 */
 
-#undef USE_GII
-#undef _BUILDING_LIBGII
+#define USE_GII
+#define _BUILDING_LIBGII
 
 #include <stdlib.h>
 #include <dlfcn.h>
@@ -142,43 +142,47 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	{
 		gii_input *inp;
 		DPRINT_MISC("gii starting\n");
+
+		/* First allocate a new gii_input descriptor. */
+
 		if (NULL==(inp=_giiInputAlloc()))
 		{
 			DPRINT_MISC("giiInputAlloc failure.\n");
 			goto out;
 		}
-		DPRINT_MISC("gii starting %p\n",inp);
-		if (_giiEvQueueAllocate(inp))
-		{	
-			free(inp);
-			DPRINT_MISC("giiInputAlloc failure.\n");
-			goto out;
-		}
-		DPRINT_MISC("gii up\n");
-		inp->priv=xinfo;
-		DPRINT_MISC("gii up 2\n");
+		DPRINT_MISC("gii inp=%p\n",inp);
+
+		/* Now fill in the blanks. */
+
+		inp->priv=xinfo;	/* We need that in GII_X_poll() */
+
+		/* What events _can_  we create at all ? 
+		   Save useless polling time. */
+
 		inp->targetcan= emKeyPress | emKeyRelease |
 				emPtrButtonPress | emPtrButtonRelease |
 				emPtrRelative    | emPtrAbsolute ;
-		DPRINT_MISC("gii up 3\n");
+
+		/* What events _do_ we generate by default ? */
 		inp->GIIseteventmask(inp,inp->targetcan);
-		DPRINT_MISC("gii up 4\n");
-#if 0
-		FD_SET(inp->maxfd-1,&(inp->fdset));        	/* Add stdin */
-		DPRINT_MISC("gii up 5\n");
+
+		/* Set up the select() mechanism */
 		inp->maxfd=1+ConnectionNumber(xinfo->display);	/* Show it */
-		DPRINT_MISC("gii up 6\n");
-#endif
+		FD_SET(inp->maxfd-1,&(inp->fdset));        	/* Add stdin */
+
+		/* We only need the "poll" function. For all others, 
+		   defaults are fine. */
 		inp->GIIeventpoll=GII_X_poll;
-		DPRINT_MISC("gii up 7\n");
+
+		/* Now join the new event source in. */
 		vis->input=giiJoinInputs(vis->input,inp);
         }
-#endif
-
-	/* Has Event management */
+#else
+	/* Has Event management - traditional style */
 	vis->opdisplay->eventpoll=GGI_X_eventpoll;
 	vis->opdisplay->eventread=GGI_X_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
+#endif
 
 	out:
 	DPRINT_MISC("X-target fully up\n");
