@@ -372,7 +372,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	if (!priv->parentwin) goto skip;
 
 	/* Do special cleanup for -inwin and root windows */
-	if (vis->opdisplay->checkmode == priv->shmhack_checkmode_fixed) {
+	if ( ! priv->ok_to_resize ) {
 		unsigned int dummy;
 		Window root;
 		int screen;
