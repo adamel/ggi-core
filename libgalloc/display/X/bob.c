@@ -130,10 +130,10 @@ int check_bob(ggi_visual_t vis,
 		LIB_ASSERT(maxheight != GGI_AUTO);
 		LIB_ASSERT(maxdepth != GGI_AUTO);
 
-		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0);
+		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
 
 		fprintf(stderr, "%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
-			DEBUG_INFO, maxwidth, maxheight, GT_SIZE(maxdepth));
+			DEBUG_INFO, maxwidth, maxheight, GT_ByPP(maxdepth));
 	} else {
 		/* maxsize */
 		maxwidth = priv->defsize.x;
@@ -180,6 +180,7 @@ int check_bob(ggi_visual_t vis,
 		LIB_ASSERT(maxdepth != GGI_AUTO);
 
 		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0);
+		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
 
 		fprintf(stderr, "%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
 			DEBUG_INFO, maxwidth, maxheight, GT_SIZE(maxdepth));
@@ -201,7 +202,7 @@ int check_bob(ggi_visual_t vis,
 #define GA_CHECK_BOB(exit, error)					\
 									\
 bob->bobimage = malloc(handle_width[0] * handle_height[0] *		\
-			GT_SIZE(handle_depth[0]));			\
+			GT_ByPP(handle_depth[0]));			\
 if (!bob->bobimage) {							\
 	rc = GGI_ENOMEM;						\
 } else {								\
@@ -248,7 +249,7 @@ if (!bob->bobimage) {							\
 		}	/* if */
 
 		LIB_ASSERT((handle_width[0] * handle_height[0] *
-			handle_depth[0]) > 0);
+			GT_ByPP(handle_depth[0])) > 0);
 
 		GA_CHECK_BOB(exit, err0);
 		if (rc < GALLOC_OK) goto err0;
@@ -265,7 +266,7 @@ if ((cap_width == GGI_AUTO) || (cap_width > maxwidth))		\
 	cap_width = maxwidth;					\
 if ((cap_height == GGI_AUTO) || (cap_height > maxheight))	\
 	cap_height = maxheight;					\
-if ((cap_depth == GGI_AUTO) || (cap_depth > maxdepth))		\
+if ((cap_depth == GT_AUTO) || (cap_depth > maxdepth))		\
 	cap_depth = maxdepth;
 
 
@@ -273,9 +274,14 @@ if ((cap_depth == GGI_AUTO) || (cap_depth > maxdepth))		\
 			GA_CHECK_CAP_AUTO, GA_CHECK_BOB,
 			rc, exit, err0);
 
+#undef GA_CHECK_BOB
+#undef GA_CHECK_CAP_AUTO
+
 
 exit:
 	handle->storage_ok = GA_STORAGE_VIRT;
+	handle->storage_share |= GA_SHARE_SHAREABLE;
+	handle->props->storage_ok = handle->storage_ok;
 	LIB_ASSERT(handle->priv != NULL);
 	rc = GALLOC_OK;
 	return rc;

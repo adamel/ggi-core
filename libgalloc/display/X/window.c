@@ -214,6 +214,7 @@ if ((cap_depth == GGI_AUTO) || (cap_depth > maxmode.graphtype))	\
 			GA_CHECK_CAP_AUTO, GA_CHECK_WINDOW_MM,
 			rc, win_mm_exit, win_mm_err);
 
+#undef GA_CHECK_WINDOW_MM
 #undef GA_CHECK_CAP_AUTO
 
 
