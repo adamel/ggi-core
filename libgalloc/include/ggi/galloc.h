@@ -248,7 +248,7 @@ int ggiGAIsShareable(ggiGA_resource_handle handle);
 /* copies a shared resource. It fails, if it is NOT shared.
    The caller has to use it, _before_ doing write-access to it,
    except the caller KNOWS what he does!			      */
-int ggiGACopy2Write(ggiGA_resource_handle handle, ggiGA_resource_handle copy);
+int ggiGACopy2Write(ggiGA_resource_handle handle);
 
 
 __END_DECLS

@@ -632,19 +632,17 @@ int ggiGAIsShareable(ggiGA_resource_handle handle)
 
 
 
-int ggiGACopy2Write(ggiGA_resource_handle handle, ggiGA_resource_handle copy)
+int ggiGACopy2Write(ggiGA_resource_handle handle)
 {
-	ggiGA_resource_list list_tmp = NULL;
-	ggiGA_resource_list list_tmp2 = NULL;
-	ggiGA_resource_handle tmp = NULL;
+	ggiGA_resource_list list = NULL;
+	ggiGA_resource_list list_out = NULL;
+	void *priv = NULL;
 
 	int rc = GALLOC_OK;
 
-	ggiGA_resource_list list = NULL;
 
 
 	if (handle == NULL) return GGI_EARGINVAL;
-	if (copy == NULL) return GGI_EARGINVAL;
 
 
 	if (!ggiGAIsShared(handle)) {
@@ -652,66 +650,54 @@ int ggiGACopy2Write(ggiGA_resource_handle handle, ggiGA_resource_handle copy)
 		goto err0;
 	}	/* if */
 
-	if (handle->storage_ok & GA_STORAGE_READONLY) {
+	if (!(handle->storage_ok & GA_SHARE_COPYONWRITE)) {
 		rc = GALLOC_EFAILED;
 		goto err0;
 	}	/* if */
 
 
-	LIB_ASSERT(handle->priv == copy->priv);
-	LIB_ASSERT(handle->priv_size == copy->priv_size);
-
-
-	rc = ggiGAGet(copy->vis, &list);
+	rc = ggiGAGet(handle->vis, &list);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
 
-	/* Work with a copy */
-	rc = ggiGACopyList(list, &list_tmp);
+	/* Backup priv-pointer in case of failure */
+	priv = handle->priv;
+
+	rc = ggiGAUndoShare(list, handle);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err1;
 
-	tmp = ggiGAHandle(list, list_tmp, copy);
-	LIB_ASSERT(tmp != NULL);
-	if (rc != GALLOC_OK) goto err2;
+	LIB_ASSERT(handle->priv == NULL);
 
+#warning We have to set (GA_STATE_NOCHANGE | GA_STATE_NORESET) to all list-members except tmp_handle.
 
-	rc = ggiGAUndoShare(list_tmp, tmp);
+	rc = ggiGACheck(handle->vis, list, NULL);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err2;
 
-	LIB_ASSERT(tmp->priv == NULL);
+	LIB_ASSERT(handle->priv != NULL);
 
-#warning We have to set (GA_STATE_NOCHANGE | GA_STATE_NORESET) to all list_tmp-members except tmp.
-
-	rc = ggiGACheck(tmp->vis, list_tmp, NULL);
+	rc = ggiGASet(handle->vis, list, &list_out);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err2;
 
-	LIB_ASSERT(tmp->priv != NULL);
+	LIB_ASSERT(handle->priv != NULL);
 
-	rc = ggiGASet(tmp->vis, list_tmp, &list_tmp2);
-	LIB_ASSERT(rc == GALLOC_OK);
+	handle = ggiGAHandle(list, list_out, handle);
+	LIB_ASSERT(handle != NULL);
 	if (rc != GALLOC_OK) goto err2;
 
-	LIB_ASSERT(tmp->priv != NULL);
-	LIB_ASSERT(copy->storage_ok == tmp->storage_ok);
-
-	tmp = ggiGAHandle(list_tmp, list_tmp2, tmp);
-	LIB_ASSERT(tmp != NULL);
-	if (rc != GALLOC_OK) goto err2;
-
-	LIB_ASSERT(tmp->priv != NULL);
-	LIB_ASSERT(copy->storage_ok == tmp->storage_ok);
-	copy->priv = tmp->priv;
+	LIB_ASSERT(handle->priv != NULL);
 	rc = GALLOC_OK;
 
+	return rc;
+
 err2:
-	ggiGAEmptyList(&list_tmp);
+	ggiGAEmptyList(&list_out);
 err1:
 	ggiGAEmptyList(&list);
-
+	handle->priv = priv;
 err0:
 	return rc;
 }	/* ggiGACopy2Write */
