@@ -27,7 +27,9 @@
 
 #include "cpuid.h"
 
+#ifdef HAVE_SYS_SYSCTL_H
 #include <sys/sysctl.h>
+#endif
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
@@ -49,12 +51,9 @@ enum gg_swartype ggGetSwarType(void)
  *        SPE is found in Motorola's E500 core. The
  *        first PowerPC to contain the E500 core is
  *        the MPC8540.
- * - Solaris has no <sys/sysctl.h> header. Since Solaris
- *   doesn't run on ppc, this doesn't matter.
- *   But as a System V OS, it raises the question if this
- *   counts also for AIX, which is at home on ppc.
+ * - sysctl(2) doesn't exist on System V (Solaris / AIX)
  */
-#if defined(CTL_HW)
+#if defined(HAVE_SYS_SYSCTL_H) && defined(CTL_HW)
 		int selectors[2];
 		int error = 0;
 		size_t length = 0;
@@ -70,9 +69,9 @@ enum gg_swartype ggGetSwarType(void)
 		if (( 0 == error ) && (hasVectorUnit != 0)) {
 			swars_detected |= GG_SWAR_ALTIVEC;
 		}
-#endif
+#endif	/* HW_VECTORUNIT */
 
-#endif
+#endif	/* HAVE_SYS_SYSCTL_H && CTL_HW*/
 
 		/* When 64bit CPUs actually run in 64bit mode,
 		 * sizeof(void *) == 8
