@@ -21,9 +21,7 @@
 #include <fcntl.h>
 #include <ggi/ggi.h>
 
-#if !defined(DEBUG) || !(__GLIBC__ >= 2)
 #define _get_ggi_alloced() 0
-#endif
 
 ggi_visual_t vis;
 
