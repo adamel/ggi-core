@@ -361,7 +361,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 
 			dirname = ggGetUserDir();
 			if (strlen(dirname) + sizeof(appendstr) < 2040) {
-				sprintf(fname, "%s/.ggi%s", dirname,appendstr);
+				sprintf(fname, "%s%s", dirname, appendstr);
 				if (get_from_file(fname, protname, devname)
 				    == 0) {
 					return;
