@@ -1,5 +1,10 @@
 1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
 
+	* ltconfig:
+	Made need_lib_prefix and need_version default to "no".
+
+1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
+
 	* include/ggi/input/xwin.h, input/xwin/input.c:
 	Added new members to the arg struct: exposefunc and exposearg.
 	These can be used to have a function called when we recieve
