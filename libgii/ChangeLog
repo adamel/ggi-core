@@ -1,5 +1,8 @@
 1999-04-01 Marcus Sundberg [marcus@ggi-project.org]
 
+	* NEWS:
+	Added list of user-visible changes.
+
 	* README, INSTALL:
 	Updated docs for the release.
 
