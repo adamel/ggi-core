@@ -115,11 +115,11 @@ static void testcase4(const char *desc)
 {
 	int err;
 
-	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2FAIL, desc);
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
 	if (dontrun) return;
 
 	err = ggiClose(NULL);
-	if (err != GGI_OK) {
+	if (err != GGI_EARGINVAL) {
 		printfailure("expected return value: %i\n"
 			"actual return value: %i\n",
 			GGI_EARGINVAL, err);
