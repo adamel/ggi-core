@@ -48,6 +48,7 @@
 #define GGI_EARGINVAL	-24	/* Invalid argument(s) */
 
 #define GGI_ELOCKBUSY	-30	/* Lock is in use */
+#define GGI_ENOTFOUND	-31	/* The requested object was not found */
 
 #define GGI_EEVUNKNOWN	-40	/* Unknown event sent to input source */
 #define GGI_EEVNOTARGET	-41	/* No apropriate target for sent event */
