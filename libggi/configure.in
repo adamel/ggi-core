@@ -317,7 +317,8 @@ void tstfunc(struct fb_fix_screeninfo *fix)
 	fix->accel = 0;
 }
 ],
-      AC_DEFINE(HAVE_NEW_FBDEV)),
+      AC_DEFINE(HAVE_NEW_FBDEV)
+      have_new_fbdev=yes),
     build_fbdev_target="no")
 fi
 
@@ -441,7 +442,9 @@ if test "x$build_fbdev_target" = "xno"; then
   AC_MSG_RESULT(no)
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS fbdev"
-  DEFAULTSUBDIRS="$DEFAULTSUBDIRS fbdev"
+  if test "x$have_new_fbdev" = "xyes"; then
+    DEFAULTSUBDIRS="$DEFAULTSUBDIRS fbdev"
+  fi
   build_fbdev_target="yes"
   AC_MSG_RESULT(yes)
 fi
