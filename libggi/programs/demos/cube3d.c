@@ -682,6 +682,8 @@ int main(int argc, char **argv)
 		submode[x].visible.y=slavesizey;
 		submode[x].virt.x   =slavesizex;
 		submode[x].virt.y   =slavesizey;
+		submode[x].size.x = GGI_AUTO;
+		submode[x].size.y = GGI_AUTO;
 		
 		memlen=submode[x].virt.x*submode[x].virt.y*((GT_SIZE(mode.graphtype)+7)/8)+64*1024;
 		/* Add some slack for the -input queues */
