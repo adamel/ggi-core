@@ -18,7 +18,7 @@ Pr Task						Developer
    Add a test script that runs the tests on a selected set of
    targets/depths.
 
-++ Add something like a "make test" that	???
+++ Add something like a "make test" that	becka		50%
 	verifies it compiles cleanly
 
 +  Make manpages for all LibGGI functions	steve		50%
@@ -27,7 +27,7 @@ Pr Task						Developer
 +  Add Makefile targets that package 		???
        source and binary distributions of LibGGI
 
-o  make the suidkgi target work again		becka	20%
+o  make the suidkgi target work again		becka		20%
 
 -  Check the DPRINTs for right subsystems	???
 
