@@ -59,6 +59,7 @@ typedef struct {
 typedef struct {
 	Window	 win;
 	int	 ptralwaysrel;
+	Window	 parentwin;
 } gii_xwin_cmddata_setparam;
 
 #endif /* _GGI_INPUT_XWIN_H */
