@@ -1,3 +1,8 @@
+1999-05-16 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/ggi.h, include/ggi/ggi_ext.h:
+	Moved ggiExtensionLoadDL() prototype to ggi_ext.h
+
 1999-05-15 Marcus Sundberg [marcus@ggi-project.org]
 
 	* README, doc/env.txt, doc/targets.txt:

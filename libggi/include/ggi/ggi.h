@@ -46,7 +46,6 @@ typedef double ggi_float;
 
 #ifndef _BUILDING_LIBGGI
 typedef void *ggi_visual_t;
-typedef void *ggi_lib_id;
 typedef void *ggi_resource_t;
 #endif
 
@@ -367,9 +366,6 @@ const ggi_pixelformat *ggiGetPixelFormat(ggi_visual_t vis);
 
 /* Library management
  */
-
-ggi_lib_id ggiExtensionLoadDL(ggi_visual_t vis, const char *filename,
-			      const char *args, void *argptr);
 
 int ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments);
 #define GGI_CHG_APILIST 0x00000001
