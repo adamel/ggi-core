@@ -46,7 +46,10 @@
 
 #include "drawlib.h"
 
+#include "kgitune.h"
+
 ggi_visual_t vis;
+static int kgidevice;
 ggi_graphtype type;
 int sx,sy;
 
@@ -262,21 +265,21 @@ int guessmode(void)
 	int i; 
 	
 	ggiGetMode(vis,&currmode);
-	fprintf(stderr,"Current mode is %dx%d %d/%d.\n",
-		currmode.visible.x,currmode.visible.y,
-		GT_DEPTH(currmode.graphtype),GT_SIZE(currmode.graphtype));
+	fprintf(stderr, "Current mode is %dx%d %d/%d.\n",
+		currmode.visible.x, currmode.visible.y,
+		GT_DEPTH(currmode.graphtype), GT_SIZE(currmode.graphtype));
 	
 
 	xres = currmode.visible.x;
 	yres = currmode.visible.y;
 	
 	/* find most possible resolution */
-	resindex=0;  /* if everything else fails: assume first mode:320x200 */
-	i=0;
-	while (resolutions[i].x!=0){
+	resindex = 0; /* if everything else fails: assume first mode:320x200 */
+	i = 0;
+	while (resolutions[i].x != 0){
 		/* for now: only test exact match */
-		if ((xres==resolutions[i].x)&&(yres==resolutions[i].y)){
-			resindex=i;
+		if ((xres == resolutions[i].x) && (yres == resolutions[i].y)){
+			resindex = i;
 			fprintf(stderr,"Detected resolution %d: %dx%d.\n",
 				resindex,
 				resolutions[resindex].x,
@@ -285,19 +288,19 @@ int guessmode(void)
 		i++;
 	}
 	/* find mode you're in */
-	gtindex=-1;
-	i=0;
+	gtindex = -1;
+	i = 0;
 	while (graphtypes[i] != GT_INVALID){
-		if (graphtypes[i]==currmode.graphtype){
-			gtindex=i;
-			fprintf(stderr,"Detected graphtype %d/%d\n",
+		if (graphtypes[i] == currmode.graphtype){
+			gtindex = i;
+			fprintf(stderr, "Detected graphtype %d/%d\n",
 				GT_DEPTH(graphtypes[gtindex]),
 				GT_SIZE(graphtypes[gtindex]));
 			break;
 		}
 		i++;
 	}
-	if (gtindex==-1){
+	if (gtindex == -1){
 		return -1;
 	}     
 	return 0;
@@ -307,7 +310,7 @@ int guessmode(void)
 int changeresmenu(void)
 {
 	struct menu cm ;
-	static int select=0;
+	static int select = 0;
        
 	ggi_mode suggmode;
 	
@@ -323,51 +326,51 @@ int changeresmenu(void)
 	int nextresindex,prevresindex;
 	int nextgtindex,prevgtindex;
 
-	default_menu(&cm,vis);
+	default_menu(&cm, vis);
 
-	cm.w.title=" Change Screen resolution ";
+	cm.w.title = " Change Screen resolution ";
 
-	cm.lastentry=8;
-	cm.entry[0].text="1 Increase X";
-        cm.entry[1].text="2 Decrease X";
-        cm.entry[2].text="3 Increase Y";
-        cm.entry[3].text="4 Decrease Y";
-	cm.entry[8].text="9 Back";
+	cm.lastentry = 8;
+	cm.entry[0].text = "1 Increase X";
+        cm.entry[1].text = "2 Decrease X";
+        cm.entry[2].text = "3 Increase Y";
+        cm.entry[3].text = "4 Decrease Y";
+	cm.entry[8].text = "9 Back";
 
 	sprintf(bottom,"  ");
 	
-	for (;;){
+	for (;;) {
 
-		nextresindex=resindex+1; 
+		nextresindex = resindex+1; 
 		if (resolutions[nextresindex].x==0){
 			nextresindex--;
 		}
 		;
-		prevresindex=resindex-1;
+		prevresindex = resindex-1;
 		if (prevresindex<0){
-			prevresindex=0;
+			prevresindex = 0;
 		}
 		
-		nextgtindex=gtindex+1;
+		nextgtindex = gtindex+1;
 		if (graphtypes[nextgtindex]==GT_INVALID){
 			nextgtindex--;
 		}
-		prevgtindex=gtindex-1;
+		prevgtindex = gtindex-1;
 		if (prevgtindex<0){
-			prevgtindex=0;
+			prevgtindex = 0;
 		}
-		sprintf(cm.entry[4].text=nextgtline,
+		sprintf(cm.entry[4].text = nextgtline,
 			"5 Increase depth: %d/%d",
 			GT_DEPTH(graphtypes[nextgtindex]),
 			GT_SIZE(graphtypes[nextgtindex]));
-		sprintf(cm.entry[5].text=prevgtline,
+		sprintf(cm.entry[5].text = prevgtline,
 			"6 Decrease depth: %d/%d",
 			GT_DEPTH(graphtypes[prevgtindex]),
 			GT_SIZE(graphtypes[prevgtindex]));
-		sprintf(cm.entry[6].text=nextmodeline,"7 next res.:  %dx%d",
+		sprintf(cm.entry[6].text = nextmodeline,"7 next res.:  %dx%d",
 			resolutions[nextresindex].x,
 			resolutions[nextresindex].y);
-		sprintf(cm.entry[7].text=prevmodeline,"8 prev. res.: %dx%d",
+		sprintf(cm.entry[7].text = prevmodeline,"8 prev. res.: %dx%d",
 			resolutions[prevresindex].x,
 			resolutions[prevresindex].y);
 
@@ -376,8 +379,8 @@ int changeresmenu(void)
 			GT_DEPTH(graphtypes[gtindex]),
 			GT_SIZE(graphtypes[gtindex]));
 		
-		cm.toptext=s;
-		cm.bottomtext=bottom;
+		cm.toptext = s;
+		cm.bottomtext = bottom;
 		
 		calculate_menu(&cm);
 		center_menu(&cm);
@@ -385,7 +388,7 @@ int changeresmenu(void)
 		/*sleep(1);*/
 		testpattern(vis);
 		ggiFlush(vis);
-		switch(select=do_menu(&cm,select)){
+		switch(select = do_menu(&cm,select)){
 		case 0: 
 			xres +=1; 
 			break;
@@ -405,14 +408,14 @@ int changeresmenu(void)
 			gtindex =prevgtindex;
 			break;
 		case 6:
-			resindex=nextresindex;
-			xres=resolutions[resindex].x;
-			yres=resolutions[resindex].y;
+			resindex = nextresindex;
+			xres = resolutions[resindex].x;
+			yres = resolutions[resindex].y;
 			break;
 		case 7:
-			resindex=prevresindex;
-			xres=resolutions[resindex].x;
-			yres=resolutions[resindex].y;
+			resindex = prevresindex;
+			xres = resolutions[resindex].x;
+			yres = resolutions[resindex].y;
 			break;
 		case 8: case -1:
 			testpattern(vis); /* clear menu */
@@ -447,30 +450,35 @@ int changeresmenu(void)
 int mainmenu(void)
 {
 	struct menu mainm ;
-	static int select=0;
+	static int select = 0;
 
 	default_menu(&mainm,vis);
-	mainm.w.title=" * Main menu * ";
+	mainm.w.title = " * Main menu * ";
 
-	mainm.lastentry=6;
-	mainm.entry[0].text="1 Geometry and Colors";
-	mainm.entry[1].text="2 Convergence";
-	mainm.entry[2].text="3 Resolution";
-	mainm.entry[3].text="4 Moiree";
-	mainm.entry[4].text="5 Change Resolution";
-	mainm.entry[5].text="6 Flat panel check";
-	mainm.entry[6].text="7 Exit";
+	mainm.entry[0].text = "1 Geometry and Colors";
+	mainm.entry[1].text = "2 Convergence";
+	mainm.entry[2].text = "3 Resolution";
+	mainm.entry[3].text = "4 Moiree";
+	mainm.entry[4].text = "5 Change Resolution";
+	mainm.entry[5].text = "6 Flat panel check";
+	if (kgidevice) {
+		mainm.entry[6].text = "7 Tune KGIcon monitor timings";
+		mainm.entry[7].text = "8 Exit";
+		mainm.lastentry = 7;
+	} else {
+		mainm.entry[6].text = "7 Exit";
+		mainm.lastentry = 6;
+	}
 
-
-	mainm.toptext="Please choose with arrows";
-	mainm.bottomtext="and press <return>";
+	mainm.toptext = "Please choose with arrows";
+	mainm.bottomtext = "and press <return>";
 
 	calculate_menu(&mainm);
 	
 	for (;;){
 		center_menu(&mainm);  
                         /* if resolution changes, we must recenter */
-		switch(select=do_menu(&mainm,select)){
+		switch(select = do_menu(&mainm,select)){
 		case 0: 
 			testpattern(vis);
 			waitabit(vis);
@@ -490,7 +498,15 @@ int mainmenu(void)
 		case 5:
 			flatpanel(vis);
 			break;
-		case 6: case -1:
+		case 6:
+			if (kgidevice) {
+				testpattern(vis);
+				kgitune(vis);
+			} else {
+				return 0;
+			}
+			break;
+		case 7: case -1:
 			return 0;
 			break;
 		default:
@@ -503,17 +519,12 @@ int mainmenu(void)
       
 int main(int argc,char **argv)
 {
-	const char *prog=argv[0];
-	int err;
+	const char *prog = argv[0];
 	ggi_mode mo;
 	
-	if (argc==1) {
-		/*mo=ggiDefaultMode; gives the default, I wish it existed */
-		mo.virt.x = mo.virt.y = mo.visible.x = mo.visible.y
-			= mo.frames = GGI_AUTO;
-		mo.graphtype = GT_AUTO;
-		mo.dpp.x = mo.dpp.y = 1;
-	} else if (argc==2){
+	if (argc == 1) {
+		ggiParseMode("", &mo);
+	} else if (argc == 2){
 		ggiParseMode(argv[1],&mo);
 	}  else {
 		usage(prog);
@@ -521,32 +532,39 @@ int main(int argc,char **argv)
 	}
 	
 	
-	ggiInit();
-	vis=ggiOpen(NULL);
+	if (ggiInit() < 0) {
+		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		exit(1);
+	}
 
+	vis = ggiOpen(NULL); /* Null gives the default visual */
+	if (vis == NULL) {
+		ggiPanic("unable to open default visual, exiting.\n");
+	}
+
+	ggiSetFlags(vis,GGIFLAG_ASYNC);
+	
 	printf("Trying mode ");
 	ggiPrintMode(&mo);
 	printf("\n");
 
-	ggiCheckMode(vis,&mo);
+	ggiCheckMode(vis, &mo);
 	/*ggiCheckTextMode(vis,80,25,80,25,9,14,GT_TEXT16,&mo,NULL);*/
 
 	printf("Suggested mode ");
 	ggiPrintMode(&mo);
 	printf("\n");
 
-	err=ggiSetMode(vis,&mo);
-	
-	if (err) {
-		fprintf(stderr,"Can't set mode\n");
+	if (ggiSetMode(vis, &mo) != 0) {
+		ggiPanic("unable to set any mode at all, exiting!\n");
 		return 2;
 	}
 
-	ggiSetFlags(vis,GGIFLAG_ASYNC);
-	
+	kgidevice = is_kgicondev(vis);
+
 	setcolors();
 
-	if (guessmode()!=0){
+	if (guessmode() != 0){
 		fprintf(stderr,
 	     "Warning: Could not guess mode, probably not a standard mode\n");
 	}
