@@ -69,7 +69,44 @@ typedef struct joystick_hook
 
 /* ---------------------------------------------------------------------- */
 
-static gii_cmddata_getdevinfo linux_joy_devinfo;
+
+static gii_cmddata_getdevinfo linux_joy_devinfo =
+{
+	"Linux Joystick",		/* long device name */
+	"ljoy",				/* shorthand */
+	emKey |	emValuator,		/* can_generate */
+	0, 0				/* filled in later */
+};
+
+static gii_cmddata_getvalinfo linux_joy_valinfo[MAX_NR_JAXES] =
+{
+    {	0,				/* valuator number */
+    	"Side to side",			/* long valuator name */
+	"x",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_LENGTH,			/* phystype */
+	0, 1, 1, -8			/* SI constants (approx.) */
+    },
+    {	1,				/* valuator number */
+    	"Forward and back",		/* long valuator name */
+	"y",				/* shorthand */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_LENGTH,			/* phystype */
+	0, 1, 1, -8			/* SI constants (approx.) */
+    },
+
+    /* This last one is used for all extra axes */
+
+    {	2,				/* changed later */
+    	"Axis ",			/* appended to later */
+	"n",				/* appended to later */
+	{ -32767, 0, +32767 },		/* range */
+	GII_PT_LENGTH,			/* phystype */
+	0, 1, 1, -8			/* SI constants (approx.) */
+    },
+};
+
+
 
 static int GII_joystick_init(gii_input *inp, char *filename)
 {
@@ -283,42 +320,6 @@ static gii_event_mask GII_joystick_poll(gii_input *inp, void *arg)
 
 /* ---------------------------------------------------------------------- */
 
-
-static gii_cmddata_getdevinfo linux_joy_devinfo =
-{
-	"Linux Joystick",		/* long device name */
-	"ljoy",				/* shorthand */
-	emKey |	emValuator,		/* can_generate */
-	0, 0				/* filled in later */
-};
-
-static gii_cmddata_getvalinfo linux_joy_valinfo[MAX_NR_JAXES] =
-{
-    {	0,				/* valuator number */
-    	"Side to side",			/* long valuator name */
-	"x",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_LENGTH,			/* phystype */
-	0, 1, 1, -8			/* SI constants (approx.) */
-    },
-    {	1,				/* valuator number */
-    	"Forward and back",		/* long valuator name */
-	"y",				/* shorthand */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_LENGTH,			/* phystype */
-	0, 1, 1, -8			/* SI constants (approx.) */
-    },
-
-    /* This last one is used for all extra axes */
-
-    {	2,				/* changed later */
-    	"Axis ",			/* appended to later */
-	"n",				/* appended to later */
-	{ -32767, 0, +32767 },		/* range */
-	GII_PT_LENGTH,			/* phystype */
-	0, 1, 1, -8			/* SI constants (approx.) */
-    },
-};
 
 static int GII_linux_joy_senddevinfo(gii_input *inp)
 {
