@@ -2,7 +2,7 @@
  *	mode.c  :  Display-FBDEV
  * ------------------------------------------------------------------------
  *
- *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
  *
  *	This library is free software; you can redistribute it and/or
  *	modify it under the terms of the GNU Library General Public
@@ -34,6 +34,7 @@
 #include <linux/kd.h>
 
 #include "ggi-dl.h"
+
 #include "fbdev.h"
 
 
@@ -88,6 +89,7 @@ static int do_setmode(ggi_visual *vis)
 		case GT_1BIT:  libname = "generic-linear-1";  break;
 		case GT_4BIT:  libname = "generic-linear-4";  break;
 		case GT_8BIT:  libname = "generic-linear-8";  break;
+		case GT_15BIT: libname = "generic-linear-15"; break;
 		case GT_16BIT: libname = "generic-linear-16"; break;
 		case GT_24BIT: libname = "generic-linear-24"; break;
 		case GT_32BIT: libname = "generic-linear-32"; break;
@@ -271,6 +273,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 			case  1: mode->graphtype = GT_1BIT;  break;
 			case  4: mode->graphtype = GT_4BIT;  break;
 			case  8: mode->graphtype = GT_8BIT;  break;
+			case 15: mode->graphtype = GT_15BIT; break;
 			case 16: mode->graphtype = GT_16BIT; break;
 			case 24: mode->graphtype = GT_24BIT; break;
 			case 32: mode->graphtype = GT_32BIT; break;
