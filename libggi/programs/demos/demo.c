@@ -218,7 +218,7 @@ static void Setup_Palette(ggi_color *palette)
 		}
         }
 
-        ggiSetPalette(vis, 0, numcols, palette);
+        ggiSetPalette(vis, GGI_PALETTE_DONTCARE, numcols, palette);
 }
 
 
