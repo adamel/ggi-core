@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   LibGG replacements for missing library functions.
+   LibGG replacements for missing or broken library functions.
  
    Copyright (C) 2004 Peter Ekberg	[peda@lysator.liu.se]
 
