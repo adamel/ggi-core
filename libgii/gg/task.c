@@ -27,7 +27,7 @@ static struct {
 } _gg_task_sched;
 
 int ggTimeBase(void) {
-	return _gg_task_sched.rate;
+	return 1000000 / _gg_task_sched.rate;
 }
 
 void _ggTaskExit(void) {
