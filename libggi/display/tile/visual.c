@@ -25,6 +25,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <signal.h>
 
 #include "tilevisual.h"
@@ -32,7 +33,12 @@
 
 int db_GGIflush(ggi_visual *vis);	/* Prototype */
 
-/* by the way, the argument format is "sx,sy,vx,vy,(target)" */
+#define ARGUMENT_FORMAT  "display-tile:\n\
+    The argument format is `offx,offy,sizex,sizey,(subdisplay):...',\n\
+    where offx and offy are the tile's offset from the main display,\n\
+    sizex and sizey are the size of the tile,\n\
+    subdisplay is the display string to open for the tile,\n\
+    and ... is more tiles following the same format as above...\n"
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
@@ -40,7 +46,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	char target[1024];
 	int sx, sy, vx, vy, n, i=0;
 
-	if ((! args) || (! *args)) {
+	if (! args) {
 		fprintf(stderr, "display-tile needs the real targets as arguments.\n");
 		return -1;
 	}
@@ -51,29 +57,40 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		return GGI_DL_ERROR;
 	}
 
-	/* This should be runtime-configurable option */
-	tilehook->use_db=1;
-
 	tilehook->buf=NULL;
 	tilehook->isasync=1;  /* Yes, this SHOULD be initialized to 1. */
 	tilehook->flushlock=0;
+	tilehook->use_db=1;
 	
 	/* parse each visual */
-	while (*args) {
+	for (;;) {
 
 		sx = sy = vx = vy = 0;
 
-		if(sscanf(args, "%d,%d,%d,%d,%n", &sx, &sy, &vx, &vy, &n)!=4) {
-			fprintf(stderr, "display-tile: The argument format is \"offx,offy,sizex,sizey,(subdisplay):...\",\n"
-					"              where offx and offy are the tile's offset from the main display,\n"
-					"                    sizex and sizey are the size of the tile,\n"
-					"                    subdisplay is the display name to open for the tile,\n"
-					"                and ... is more tiles following the same format as above...\n");
+		while (*args && isspace(*args)) args++;
+
+		if (! *args) break;
+
+		if (strncmp(args, "-usedb:", 7) == 0) {
+			DPRINT("display-tile: Enabling DB\n");
+			tilehook->use_db = 1;
+			args += 7; continue;
+		}
+		if (strncmp(args, "-nodb:", 6) == 0) {
+			DPRINT("display-tile: Disabling DB\n");
+			tilehook->use_db = 0;
+			args += 6; continue;
+		}
+
+		if ((sscanf(args, "%d , %d , %d , %d %n", &sx, &sy,
+			    &vx, &vy, &n) != 4) || 
+		    (args += n, *args++ != ',')) {
+
+			fprintf(stderr, ARGUMENT_FORMAT);
+			free(tilehook);
 			return GGI_DL_ERROR;
 		}
 		
-		args+=n;
-
 		tilehook->vis_origins[i].x = sx;
 		tilehook->vis_origins[i].y = sy;
 		tilehook->vis_sizes[i].x = vx;
@@ -102,6 +119,9 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		}
 
 		/* check for ':' separator */
+		
+		while (*args && isspace(*args)) args++;
+		
 		if (*args && (*args != ':')) {
 			fprintf(stderr, "display-tile: expecting ':' between targets.\n");
 			free(tilehook);
@@ -113,6 +133,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	}
 
 	tilehook->numvis=i;
+
+	if (tilehook->numvis == 0) {
+		fprintf(stderr, "display-tile needs the real targets as arguments.\n");
+		free(tilehook);
+		return -1;
+	}
 
 	LIBGGI_SELECT_FD(vis) = LIBGGI_SELECT_FD(tilehook->vislist[0]);
 

@@ -2,7 +2,7 @@
 **	Common parsing functions for LibGGI display targets.
 ** --------------------------------------------------------------------------
 **
-**	Copyright (C) 1998, The GGI project.
+**	Copyright (C) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
 **
 **	This program is free software; you can redistribute it and/or
 **	modify it under the terms of the GNU Library General Public
@@ -30,13 +30,21 @@
  *			       ^		       ^
  *			       |__str	               |__result
  *
- *		target: "display-KGI\0:/dev/head1"
+ *		target: "display-KGI:/dev/head1"
  */
 
 static char *_GGIparsetarget(char *str, char *target)
 {
 	int bracketized=0;
 	int bracket_count=0;
+
+	while (*str && isspace(*str)) str++;
+
+	if (*str == 0) {
+		fprintf(stderr, "libggi: Missing target descriptor !\n");
+		*target = 0;
+		return NULL;
+	}
 
 	if (*str == '(') {
 		bracketized=1;

@@ -24,6 +24,10 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.8  1998/07/18 09:25:37  ajapted
+ *	Minor: Fixed some problems with display-tile's arg parsing.  Added
+ *	-usedb and -nodb arguments to display-tile.
+ *	
  *	Revision 1.7  1998/07/13 19:38:15  marcus
  *	Changed ggiDefaultMode to _ggiDefaultMode and made it a libggi internal.
  *	Did some effort to separate libggi internals from the API.
@@ -188,6 +192,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <stdarg.h>
 #include <unistd.h>
 #include <fcntl.h>
