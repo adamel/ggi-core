@@ -257,7 +257,7 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 
 	LIB_ASSERT (res->props != NULL);
 	if (res->props == NULL) return GALLOC_ESPECIFY;
-	/* More to check here?  Feilds that cannot be GGI_AUTO? */
+	/* More to check here?  Fields that cannot be GGI_AUTO? */
 
 	/* Now, do we have a cap? */
 	if (!ggiGAIsCap(res->next)) {

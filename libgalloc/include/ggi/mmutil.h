@@ -349,8 +349,8 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 #define BO_PT_OUT_NEGATE        0x50080000 /* arg must contain +1 for this */
 
 /* The following flags refer to the endian member of the batchparm.
- * BO_EB* pertain to the block in which the feilds are stored
- * BO_EP* pertain to the feild after any block endianness has been removed
+ * BO_EB* pertain to the block in which the fields are stored
+ * BO_EP* pertain to the field after any block endianness has been removed
  */
 #define BO_EB_MASK		0xfc000000 /* Endianness of block */
 #define BO_EB_RE_32		0x80000000 /* Swap 32 bit chunks */

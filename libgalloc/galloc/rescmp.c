@@ -79,7 +79,7 @@ static void _ga_find_cb_hfactors(struct ggiGA_resource_props *res,
 	hascb = 
 	  (has->flags & GA_FLAG_COORDBASE_MASK) >> GA_FLAGSHIFT_COORDBASE;
 
-	/* Not really neccessary, just for clarity */
+	/* Not really necessary, just for clarity */
 	rescb &= LL_COORDBASE_MASK; 
 	hascb &= LL_COORDBASE_MASK;
 
@@ -124,7 +124,7 @@ static void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
 	hascb = 
 	  (has->flags & GA_FLAG_COORDBASE_MASK) >> GA_FLAGSHIFT_COORDBASE;
 
-	/* Not really neccessary, just for clarity */
+	/* Not really necessary, just for clarity */
 	rescb &= LL_COORDBASE_MASK; 
 	hascb &= LL_COORDBASE_MASK;
 

@@ -410,7 +410,7 @@ resource.  This can be one of two cases -- if the resource contained
 the largest sizes that would fit.  The other case, which you can tell by
 the ``RS_STATE_FAILED`` flag returned by LibGAlloc, is that the
 resource failed.  In this case, the sizes have been replaced with the
-largest sizes that would suceed, whether or not they contained
+largest sizes that would succeed, whether or not they contained
 ``GGI_AUTO``.
 
 
@@ -711,7 +711,7 @@ the following meanings apply depending on the values found:
 
 
 LibGAlloc also returns values in these fields.  The values in these
-feilds will be always be altered by `ggiGASet`.  When `ggiGACheck`
+fields will be always be altered by `ggiGASet`.  When `ggiGACheck`
 is called the values will not be altered if the resource is flagged with 
 ``GA_STATE_NOCHANGE`` (see the section on resource state).  The meanings of 
 the returned flags are as follows when a call to `ggiGACheck` or
@@ -913,7 +913,7 @@ properties describe the layout this data is stored with.  They are
 accessible under the union member `sub.tank`.  The common properties
 member size refers to the size of the data stored in the tank; the
 units are usually pixels, but it depends on the type of the resource.
-The qty feild requests several of the same sized objects, or, if set
+The qty field requests several of the same sized objects, or, if set
 to ``GGI_AUTO`` (zero), will grab as many of the resources as will
 fit.
 
@@ -1032,10 +1032,10 @@ comparison, such that these bits are *don't care* bits.
 
 
 The ``LL_ROP_COEFF`` bits represent the ability to scale the value of
-each pixel by a constant coeeficient.  This is not multiplication
+each pixel by a constant coefficient.  This is not multiplication
 unless the tank is grayscale -- each of the color channels is
 separately scaled, and may be adapted for gamma correction.  Further,
-when the tank contains an Alpha channel, the coeeficient used is not a
+when the tank contains an Alpha channel, the coefficient used is not a
 constant, but rather the contents of the alpha channel in that pixel.
 When used in this manner, the alternative ``LL_ROP_ALPHA`` symbol is
 clearer to say.

@@ -1234,7 +1234,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 
 /* The match function performs a basic type/bounds checking of the resource,
  * to see if it is just plain incompatible.  It does not alter the resource,
- * so it does not check any feilds that feed back suggestions.
+ * so it does not check any fields that feed back suggestions.
  */
 int ggiGA_default_match(CALLBACK_ARGS)
 {
@@ -1392,7 +1392,7 @@ int ggiGA_default_precheck (CALLBACK_ARGS)
  * quantities) is actually available, and sends back suggestions.
  * It does not actually mark the checked quantity as allocated.
  * We know that any resource that makes it to the check callback
- * has suceeded the precheck callback.
+ * has succeeded the precheck callback.
  *
  * The postcheck callback actually marks regions of storage as 
  * used (for the duration of the call to ggiGACheck, at least.)
