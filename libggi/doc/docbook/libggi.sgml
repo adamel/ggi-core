@@ -632,12 +632,12 @@ typedef struct { sint16   x, y; } ggi_coord;
 
 typedef struct		/* requested by user and changed by driver	*/
 {
-	uint32		frames;		/* frames needed			*/
-	ggi_coord	visible;	/* vis. pixels, may change slightly	*/
-	ggi_coord	virt;		/* virtual pixels, may change		*/
-	ggi_coord	size;		/* size of visible in mm		*/
-	ggi_graphtype	graphtype;	/* which mode ?				*/
-	ggi_coord       dpp;		/* dots per pixel			*/
+	uint32		frames;		/* frames needed		*/
+	ggi_coord	visible;	/* vis. pixels, may change slightly */
+	ggi_coord	virt;		/* virtual pixels, may change	*/
+	ggi_coord	size;		/* size of visible in mm	*/
+	ggi_graphtype	graphtype;	/* which mode ?			*/
+	ggi_coord       dpp;		/* dots per pixel		*/
 } ggi_mode;
 </ProgramListing>
 
@@ -726,21 +726,17 @@ The four aspects of a graphic type above are packed into a
 <Type/ggi_graphtype/.  See <Filename>ggi/types.h</Filename> for details.
 
 <Para>
-Supposedly, applications can request <Symbol/GGI_AUTO/ in any of these
-fields to get a 'recommended' setting, and make their own graphic types, but
-this is probably not supported yet by the targets.
-
-<Para>
-However, applications can usually request one of the commonly used
-graphic types above instead of making the graphic type themselves.
-
+Applications can use <Symbol/GT_AUTO/ in any of these fields to get a
+'recommended' setting, and make their own graphic types. However,
+applications can usually request one of the commonly used graphic types
+above instead of making the graphic type themselves.
 
 <Sect2>
-<Title><Symbol/GGI_AUTO/</Title>
+<Title><Symbol>GGI_AUTO</Symbol></Title>
 
 <Para>
-If a mode is set or checked, any size parameter may be <Symbol/GGI_AUTO/
-(defined in <Filename>ggi/types.h</>).  This is a placeholder.
+If a mode is set or checked, any parameter may be <Symbol/GGI_AUTO/
+(defined in <Filename>ggi/types.h</>).
 
 <Para>
 The behaviour is:
@@ -758,9 +754,9 @@ If some paramters are set, then the goal is to find a working
 mode that meets the given constraints.
 
 <ItemizedList>
-<ListItem><Para>If a visible size is given but no virtual, the lowest reasonable
-		(taking alignment and accelleration constraints into account)
-		should be used.
+<ListItem><Para>If a visible size is given but no virtual, the lowest
+		reasonable (taking alignment and accelleration constraints
+		into account) should be used.
 <ListItem><Para>If either visible x or y is given, the other one should give
 		a x/y ratio close to that of the screen size, so normally about
 		4/3.
@@ -774,17 +770,6 @@ mode that meets the given constraints.
 		<StructField/dpp.x/ and <StructField/dpp.y/ (the most
 		fine-grained font) should be used.
 </ItemizedList>
-
-<Para>
-The rules above are <Emphasis/recommendations/ to the driver implementer and
-in no way guaranteed. The only guarantee is that the returned mode works[*].
-But if they are applied in the listed order, the result should be pretty
-much what the user expects.
-
-<Para>
-[*] In the rare case that the returned mode doesn't work, an application can
-assume that any further mode setting will not work on the visual and can
-give up.
 
 <Para>
 As of March 3rd, 1998, the KGI drivers can't handle <Symbol/GGI_AUTO/ well,
@@ -808,8 +793,8 @@ There are three types of mode calls:
 </ItemizedList>
 
 <Para>
-If a mode can not be set, the struct passed
-is changed to the suggested mode as follows:
+If a mode can not be set, the struct passed is changed to the suggested
+mode as follows:
 
 <ItemizedList>
 
@@ -852,10 +837,10 @@ requested. If this is not the case, you can still retry with another
 graphtype or <Symbol/GT_AUTO/.
 
 <Para>
-If it is necessary to change to change the type of other visuals, the order
-should be ascending (if possible), i.e. 1->4->8->15->16->24/32 bit. So you
-always get a mode which can do more than you requested. Only when no better
-modes are available, the type is adjusted down.
+If it is necessary to change the graphtype, the order should be ascending
+(if possible), i.e. 1->4->8->15->16->24/32 bit. So you always get a mode
+which can do more than you requested. Only when no better modes are
+available, the type is adjusted down.
 
 <ListItem>
 <Para>It is possible to pass <Symbol/GGI_AUTO/ as any of the parameters.
@@ -866,9 +851,9 @@ parameter to a default, such as the maximum, preferred, or
 settings. Note that the presence of <Symbol/GGI_AUTO/ is <Emphasis/not/
 flagged as an error. 
 <Para>
-If <Function/ggiSet{Graph/Text}Mode/ is given
-<Symbol/GGI_AUTO/ as one or more of its arguments, it will silently set a
-mode.  To get back this mode, you must use <Function/ggiGetMode/.
+If <Function/ggiSet{Graph/Text}Mode/ is given <Symbol/GGI_AUTO/ as one or
+more of its arguments, it will silently set a mode. To get back this mode,
+you must use <Function/ggiGetMode/.
 
 </ItemizedList>
 
