@@ -49,136 +49,9 @@ static struct {
 
 static int 	      _ggiLibIsUp=0;
 static char           ggiconfstub[512]=GGICONFFILE;
-static char          *ggiconffile=ggiconfstub+4;
+static char          *ggiconffile=ggiconfstub+GGITAGLEN;
 static int            numextensions=0;
 static ggi_extension *_ggiExtension;
-
-#if defined(DEBUG) && __GLIBC__ >= 2 && defined(HAVE_MALLOC_HOOK)
-#define HAVE_GGIMEMDEBUG
-#include <signal.h>
-#include <malloc.h>
-#define MEMTAG1 0x12345678
-#define MEMTAG2 0x09876543
-#define MEMTAG3 0x4321ffe4
-#define set32idx8(ptr,i,val) *((uint32*)(((uint8*)(ptr))+(i)))=val
-#define get32idx8(ptr,i) *((uint32*)(((uint8*)(ptr))+(i)))
-
-static void *(*_ggi_old_realloc) (void *ptr, size_t size);
-static void *(*_ggi_old_malloc)  (size_t);
-static void  (*_ggi_old_free)     (void *ptr);
-
-static unsigned long _ggi_alloced = 0;
-static int _ggi_memdebug_init = 0;
-
-
-unsigned long
-_get_ggi_alloced(void)
-{
-	return _ggi_alloced;
-}
-
-static void *
-_ggi_malloc_hook(size_t size)
-{
-	uint32 *mem;
-	__malloc_hook = _ggi_old_malloc;
-	if ((mem = malloc(size+16)) == NULL) {
-		ggiPanic("_ggi_malloc_hook failed!\n");
-	}
-	__malloc_hook = _ggi_malloc_hook;
-	_ggi_alloced += size;
-	
-	set32idx8(mem,size+8,MEMTAG2);
-	set32idx8(mem,size+12,MEMTAG3);
-	*mem = size;
-	mem++;
-	*mem = MEMTAG1;
-	mem++;
-
-	return (void*)mem;
-}
-
-static void *
-_ggi_realloc_hook(void *ptr, size_t size)
-{
-	uint32 *ret = ptr;
-
-	if (ret != NULL) {
-		ret--;
-		if (*ret != MEMTAG1) {
-			ggiPanic("Inconsistency 1 detected in realloc!\n");
-		}
-		ret--;
-		if (get32idx8(ret,*ret+8) != MEMTAG2) {
-			ggiPanic("Inconsistency 2 detected in realloc!\n");
-		}
-		if (get32idx8(ret,*ret+12) != MEMTAG3) {
-			ggiPanic("Inconsistency 3 detected in realloc!\n");
-		}
-		
-		_ggi_alloced -= *ret;
-	}
-	__realloc_hook = _ggi_old_realloc;
-	if ((ret = realloc(ret, size+16)) == NULL) {
-		ggiPanic("_ggi_realloc_hook failed!\n");
-	}
-	__realloc_hook = _ggi_realloc_hook;
-	_ggi_alloced += size;
-
-	set32idx8(ret,size+8,MEMTAG2);
-	set32idx8(ret,size+12,MEMTAG3);
-	*ret = size;
-	ret++;
-	*ret = MEMTAG1;
-	ret++;
-
-	return ret;
-}
-
-static int outofbounds;
-
-static void (*_ggi_oldsighandler)(int);
-
-static void 
-_ggi_freesighandler(int unused)
-{
-	outofbounds++;
-	signal(SIGSEGV, _ggi_freesighandler);
-}
-
-static void
-_ggi_free_hook(void *ptr)
-{
-	uint32 *ptr32 = ptr;
-
-	if (ptr32 == NULL) {
-		ggiPanic("free() called with NULL argument!\n");
-	}
-
-	outofbounds = 0;
-	_ggi_oldsighandler = signal(SIGSEGV, _ggi_freesighandler);
-	ptr32--;
-	if (*ptr32 != MEMTAG1 && !outofbounds) {
-		ggiPanic("Inconsistency 1 detected in free!\n");
-	}
-	ptr32--;
-	if (get32idx8(ptr32,*ptr32+8) != MEMTAG2 && !outofbounds) {
-		ggiPanic("Inconsistency 2 detected in free!\n");
-	}
-	if (get32idx8(ptr32,*ptr32+12) != MEMTAG3 && !outofbounds) {
-		ggiPanic("Inconsistency 3 detected in free!\n");
-	}
-	if (outofbounds) {
-		puts("free() argument caused SIGSEGV!\n");
-		exit(42);
-	}
-	signal(SIGSEGV, _ggi_oldsighandler);
-	_ggi_alloced -= *ptr32;
-	__free_hook = _ggi_old_free;
-	free(ptr32);
-	__free_hook = _ggi_free_hook;
-}
-#endif
 
 /*
  * Initalize the strutures for the library
@@ -192,17 +65,6 @@ int ggiInit(void)
 	_ggiLibIsUp++;
 	if (_ggiLibIsUp>1) return 0;	/* Initialize only at first call. */
 
-#ifdef HAVE_GGIMEMDEBUG
-	if (!_ggi_memdebug_init && getenv("GGI_MEMDEBUG")) {
-		_ggi_old_realloc = __realloc_hook;
-		__realloc_hook = _ggi_realloc_hook;
-		_ggi_old_free = __free_hook;
-		__free_hook = _ggi_free_hook;
-		_ggi_old_malloc = __malloc_hook;
-		__malloc_hook = _ggi_malloc_hook;
-		_ggi_memdebug_init = 1;
-	}
-#endif
 	err = giiInit();
 	if (err) {
 		fprintf(stderr, "LibGGI: unable to initialize LibGII\n");
@@ -275,14 +137,6 @@ int ggiExit(void)
 	giiExit();
 	_ggiLibIsUp=0;
 
-#ifdef HAVE_GGIMEMDEBUG
-	if (_ggi_memdebug_init) {
-		__realloc_hook = _ggi_old_realloc;
-		__free_hook    = _ggi_old_free;
-		__malloc_hook  = _ggi_old_malloc;
-		_ggi_memdebug_init = 0;
-	}
-#endif
 	DPRINT_CORE("ggiExit: done!\n");
 	return 0;
 }
