@@ -1392,6 +1392,12 @@ int GGI_X_setmode(ggi_visual * vis, ggi_mode * tm)
 		       sizeof(gii_xwin_cmddata_setparam));
 
 		giiEventSend(priv->inp, &ev);
+
+		if(priv->use_Xext & GGI_X_USE_VIDMODE) {	
+			/* Grab pointers */
+			ev.cmd.code = GII_CMDCODE_PREFER_RELPTR;
+			giiEventSend(priv->inp, &ev);
+		}
 	}
 
 	DPRINT_MODE("X (setmode): set dirty region\n");

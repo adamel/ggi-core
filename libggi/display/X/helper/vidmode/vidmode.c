@@ -224,7 +224,7 @@ static int ggi_xvidmode_enter_mode(ggi_visual * vis, int num)
 	XF86VidModeLockModeSwitch(priv->disp,
 				  priv->vilist[priv->viidx].vi->screen,
 				  True);
-	
+
 	GGI_X_MAYBE_SYNC(vis);
 	
 	return GGI_OK;
