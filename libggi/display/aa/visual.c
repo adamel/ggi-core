@@ -41,6 +41,30 @@ void _GGI_aa_freedbs(ggi_visual *vis) {
 	}
 }
 
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
+	struct AAhooks *priv;
+
+	_GGI_aa_freedbs(vis);
+
+	/* FIXME !!!
+	   How? //Marcus */
+	if ((priv = LIBGGI_PRIVATE(vis)) != NULL) {
+		if (priv->context) {
+			aa_uninitmouse(priv->context);
+			aa_uninitkbd(priv->context);
+			aa_close(priv->context);
+		}
+		free(priv->opmansync);		
+		ggLockDestroy(priv->aalock);
+		free(LIBGGI_PRIVATE(vis));
+	}
+
+	free(LIBGGI_GC(vis));
+
+	return 0;
+}
+
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
@@ -95,7 +119,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		inp = _giiInputAlloc();
 		if (inp == NULL) {
 			GGIDPRINT_MISC("display-aa: _giiInputAlloc failed\n");
-			GGIdlcleanup(vis);
+			GGIclose(vis, dlh);
 			return GGI_ENOMEM;
 		}
 		GGIDPRINT_MISC("display-aa: gii inp=%p\n",inp);
@@ -137,30 +161,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	MANSYNC_deinit(vis);
-
-	return 0;
-}
-
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
-{
-	struct AAhooks *priv;
-
-	_GGI_aa_freedbs(vis);
-
-	/* FIXME !!!
-	   How? //Marcus */
-	if ((priv = LIBGGI_PRIVATE(vis)) != NULL) {
-		if (priv->context) {
-			aa_uninitmouse(priv->context);
-			aa_uninitkbd(priv->context);
-			aa_close(priv->context);
-		}
-		free(priv->opmansync);		
-		ggLockDestroy(priv->aalock);
-		free(LIBGGI_PRIVATE(vis));
-	}
-
-	free(LIBGGI_GC(vis));
 
 	return 0;
 }

@@ -28,6 +28,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/aa.h>
@@ -69,12 +70,12 @@ static int _GGIdomode(ggi_visual *vis)
 		vis->palette = _ggi_malloc(256*sizeof(ggi_color));
 
 	for(id=1;0==GGI_aa_getapi(vis,id,sugname,args);id++) {
-		err = (_ggiOpenDL(vis, sugname, args, NULL) == NULL);
+		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
 			fprintf(stderr,"display-aa: Can't open the %s (%s) library.\n",
 				sugname,args);
 			/* In our special case, fail is always fatal. */
-			return err;
+			return GGI_EFATAL;
 		} else {
 			GGIDPRINT("Success in loading %s (%s)\n",sugname,args);
 		}
