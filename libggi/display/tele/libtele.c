@@ -507,8 +507,13 @@ static int tclient_open_inet(TeleClient *c, const char *addr)
 
 
 	/* Obtain numerical address from string */
-	strncpy(name, addr, n);
-	name[n] = '\0';
+	if (strlen(addr) < sizeof(name)) {
+		strncpy(name, addr, n);
+		name[n] = '\0';
+	} else {
+		strncpy(name, addr, sizeof(name));
+		name[sizeof(name) - 1] = '\0';
+	}
 
 	h = gethostbyname(name);
 

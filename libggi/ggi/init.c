@@ -315,7 +315,8 @@ ggi_visual *ggiOpen(const char *driver,...)
 		if (cp!=NULL) {
 			strcpy(str,"display-x:");
 #ifdef HAVE_STRNCAT
-			strncat(str, cp, 1024);
+			strncat(str, cp, sizeof(str));
+			str[sizeof(str)-1] = '\0'; /* Make sure it terminates */
 #else
 			strcat(str, cp);
 #endif
