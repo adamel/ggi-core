@@ -653,7 +653,7 @@ static int handle_args(int argc, char **argv)
 {
 	argc--; argv++;
 
-	#define CMP_OPT(x, short, long)  \
+#	define CMP_OPT(x, short, long)  \
 		((strcmp((x), short) == 0) || (strcmp((x), long) == 0))
 
 	while (argc > 0) {
@@ -689,7 +689,7 @@ static int handle_args(int argc, char **argv)
 		return -1;
 	}
 
-	#undef CMP_OPT
+#	undef CMP_OPT
 
 	return 0;
 }
