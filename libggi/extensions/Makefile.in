@@ -1,0 +1,8 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SUBDIRS = test misc 
+
+include ${top_srcdir}/Makerules
