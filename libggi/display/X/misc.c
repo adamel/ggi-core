@@ -104,7 +104,6 @@ void _ggi_x_build_vilist(ggi_visual *vis)
 	nvisuals = priv->nvisuals;
 	for (viidx = 0; viidx < priv->nvisuals; viidx++) {
 		ggi_x_vi *vi;
-		int restmp;
 		int bufidx;
 
 		vi = priv->vilist + viidx;
