@@ -185,6 +185,8 @@ ggi_visual *_ggiNewVisual(void)
 	LIBGGI_APPLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
 	LIBGGI_PRIVLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
 	LIBGGI_APPLIST(vis)->num = LIBGGI_PRIVLIST(vis)->num = 0;
+	LIBGGI_APPLIST(vis)->first_targetbuf
+		= LIBGGI_PRIVLIST(vis)->first_targetbuf = -1;
 	LIBGGI_APPBUFS(vis) = LIBGGI_PRIVBUFS(vis) = NULL;
 
 	LIBGGI_FLAGS(vis)=0;
