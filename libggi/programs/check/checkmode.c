@@ -15,9 +15,14 @@
 ******************************************************************************
 */
 
+/* This is needed for the HAVE_* macros */
+#include "config.h"
+
 #include <ggi/ggi.h>
 #include <stdio.h>
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>  /* getopt */
+#endif
 
 ggi_visual_t vis;
 
@@ -499,9 +504,10 @@ void usage(char * s)
 
 int main(int argc, char **argv)
 {
+#ifdef HAVE_GETOPT
 	char * myself = argv[0];
 	int op;
-	
+#endif
 	int longtest=0;
 
 	setmod=0;
@@ -509,8 +515,9 @@ int main(int argc, char **argv)
 	autof=0;
 	xinc=1;
 	fast=0;
-    async=0;
+	async=0;
 
+#ifdef HAVE_GETOPT
 	while ( (op=getopt(argc,argv,"48ahsvflA"))!=EOF ){
 		switch(op){
 		case 's': /*fprintf(stderr,"Setting modes also");*/ 
@@ -543,6 +550,7 @@ int main(int argc, char **argv)
 			usage(myself);
 		}
 	}
+#endif
 	if (longtest==0){
 		if (xinc==4) printf("option -4 ignored (use only with -l).\n");
 		if (xinc==8) printf("option -8 ignored (use only with -l).\n");
