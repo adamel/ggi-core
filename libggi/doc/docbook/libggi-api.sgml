@@ -63,11 +63,6 @@
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-<!--	<Para>
-	I am not responsible for any damage caused to your cat or your family from
-	the use of this document. (or any other GGI Project code for that matter)
--->
-
 	</LegalNotice>
 
 	</BookInfo>
@@ -76,35 +71,17 @@
 <Title/Preface/
 
 <Para> 
-As of August 24th, 1998, some changes to the libggi API are still being
-implemented and tested.  It is now nearly complete.  However, if you
+As of this writing, there may be a few changes to the LibGGI API which
+are being implemented and tested.  However, if you
 encounter any differences between this documentation and the implementation,
 or have any other questions or comments on this documentation, please mail us
-at <Email/niemann@cip.e-technik.uni-erlangen.de/, or
-<Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
-
-<Comment>Just playing around with DocBook ;-)  Replace above with copyright
-statement and standard disclaimer?</>
-<Comment>Finish events section.  Do char I/O and 'tips'
-section.</>
-
+at <Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
 
 <Para>
 You are now looking at the DocBook version of the LibGGI documentation,
-which is different from the official LibGGI documentation in Linuxdoc
-format.  While the actual information in this documentation should be at
-least as accurate as the official LibGGI documentation, this DocBook version
-has some cleanups and formatting changes over the official
-version (and can be used to generate manpages).  It is also experimental
-because currently the DocBook tools are not as refined as the Linuxdoc
-tools.  
+This SGML source can be used to generate Unix manpages, HTML and text
+automatically.
 </Para>
-
-<Note><Para> 
-Nevertheless, if you make any modification to this or the official LibGGI
-documentation, I would appreciate it if you e-mail me
-(<Email/steve@ggi-project.org/) with the diffs for inclusion.
-</Note>
 
 </Preface>
 
@@ -360,8 +337,9 @@ the structure directly. It may change without notice.
 string, followed by <Symbol/NULL/.  If only <Symbol/NULL/ is specified, the
 default display target is opened.  (This may be specified by the user.)
 
-<Para>The other arguments are for internal purposes only
-<Comment>(argptr?)</Comment>.
+<Para>The other arguments are for internal purposes only, such as
+<Parameter/argptr/, used to pass driver-specific, non-textual information to
+the driver.
 
 <Para>
 <Function/ggiClose/ releases and destroys an open visual and its associated
@@ -2307,52 +2285,6 @@ No meaningful return value.
 
 
 
-<RefEntry>
-<RefMeta><RefEntryTitle>ggiGetSelectFD<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
-
-<RefNameDiv>
-<RefName/ggiGetSelectFD/<RefPurpose>Obtain a file descriptor for a visual
-</RefNameDiv>
-
-<RefSynopsisDiv><FuncSynopsis>
-<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/int ggiGetSelectFD/<ParamDef/ggi_visual_t vis/
-</FuncSynopsis></RefSynopsisDiv>
-
-<RefSect1>
-<Title/Description/
-
-<Para>
-<Function/ggiGetSelectFD/ obtains a (Unix) file descriptor for the specified
-visual.  This file descriptor then can be passed as part of a set to
-select(2) -- when there is input available, it becomes readable.  This is
-useful in user interfaces where you need to wait for multiple inputs at
-once.
-
-<Para>
-<Function/ggiGetSelectFD/ is only a simple interface to the input functions
-of LibGGI targets.  An advanced, easy-to-use interface is available through
-LibGII. <COMMENT>FIXME: more on libgii please...</>
-
-<RefSect1>
-<Title/Return Value/
-<Para>
-File descriptor, or <ReturnValue/-1/ if it is not available (you will need
-to poll the visual for events then).
-
-<Para>
-When the file descriptor becomes readable, use <Function/ggiEventPoll/ and
-<Function/ggiEventRead/ to get the event.
-
-<!-- sep -->
-
-
-
-
-
-
-
-
 <Chapter>
 <Title/Blits/
 
@@ -2501,124 +2433,69 @@ for(i = 0; i &lt; virt_y-visible_y; i++) {
 
 
 
+<Chapter>
+<Title/Character Output/
+
+<Para>
+LibGGI provides means to do basic character output. These functions
+are intended for debugging and simple GUI applications. They are simple
+on purpose, without loadable font support, without internationalisation
+support, without changeable size. All more complex character functions
+go beyond the scope of this base library.
+
+<Para>
+Only the standard ASCII charset ('\0x20' ... '\0x7f') is supported.
+
+<Para>
+In graphics modes, <Function/ggiPutc/ and <Function/ggiPuts/ use at least 8x8
+character fonts.
+In text mode, (by definition) the character cell is 1x1. (The actual font
+size, of which the application usually doesn't need to know, is specified in
+the <StructField/dpp/ member of <StructName/ggi_mode/.)
+
+<RefEntry>
+
+<RefMeta><RefEntryTitle>ggiPutc<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefNameDiv>
+<RefName/ggiPutc/
+<RefName/ggiPuts/
+<RefPurpose/Draw one or more characters on visual/
+</RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
+<FuncPrototype>
+<FuncDef/int ggiPutc/<ParamDef/ggi_visual_t vis, int x, int y, char c/
+<FuncPrototype>
+<FuncDef/int ggiPuts/<ParamDef/ggi_visual_t vis, int x, int y, const char *str/
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+<Function/ggiPutc/ puts a single character on a graphical visual. This is only a very simple
+routine using a fixed-width font.
+
+<Function/ggiPuts/ puts multiple characters (of a <Symbol/NULL/-terminated
+string) at once. No special handling is applied to control
+characters like CR or LF. You will see the associated glyph being displayed,
+so do this yourself if you need.  <Function/ggiPuts/ also only clips text at
+the clipping rectangle and does not wrap it.
+
+<RefSect1>
+<Title/Return value/
+<Para><ReturnValue/0/ for OK, otherwise an error code.
+
+
+
 
 <Chapter>
 <Title/Event handling/
 
 <Para>
 For a complete treatment of event handling, please see the LibGII
-documentation.
-
-
-<Para>
-Events are of type <StructName/ggi_event/.  It is a union of all possible
-event structures:
-
-<ProgramListing>
-typedef union ggi_event {
-
-        uint8                   size;           /* size of this event   */
-
-        ggi_any_event           any;            /* access COMMON_DATA   */
-        ggi_cmd_event           cmd;            /* command/information  */
-        ggi_expose_event        expose;         /* exposure event       */
-        ggi_val_event           val;            /* valuator change      */
-        ggi_key_event           key;            /* key press/release    */
-        ggi_pmove_event         pmove;          /* pointer move         */
-        ggi_pbutton_event       pbutton;        /* pointer buttons      */
-
-} ggi_event;
-</ProgramListing>
-
-<Para>
-The first element, <StructField/size/,
-is the size of the given event (in bytes).  COMMON_DATA is general data
-found in all events:
-
-<ProgramListing>
-        uint8   size;           /* size of event in bytes       */
-        uint8   type;           /* type of this event           */
-        uint32  origin;         /* Origin stack/device          */
-        uint32  target;         /* Target VT/head/stack         */
-        struct timeval  time;   /* timestamp                   */
-</ProgramListing>
-
-<Para>
-<StructField/type/ is the type of event, which may be the following:
-
-<ProgramListing>
-typedef enum ggi_event_type {
-
-        evNothing = 0,  /* event is not valid. (must be zero)   */
-
-        evCommand,      /* report command/do action             */
-        evInformation,  /* notification of new information      */
-
-        evExpose,       /* exposure event                       */
-        /* empty slot */
-
-        evKeyPress=5,   /* key has been pressed                 */
-        evKeyRelease,   /* key has been released                */
-        evKeyRepeat,    /* automatically repeated keypress      */
-        evKeyState,     /* resynchronize keys state             */
-
-        evPtrRelative,  /* pointer movements reported relative  */
-        evPtrAbsolute,  /* pointer movements reported absolute  */
-        evPtrButtonPress,       /* pointer button pressed       */
-        evPtrButtonRelease,     /* pointer button released      */
-        evPtrState,     /* resynchronize pointer state          */
-
-        evValRelative,  /* valuator change (reported relative)  */
-        evValAbsolute,  /* valuator change (reported absolute)  */
-        evValState,     /* resynchronize valuator state         */
-
-        evLast          /* must be less than 33                 */
-
-}  ggi_event_type;
-</ProgramListing>
-
-<Para>
-Use the appropriate member from the ggi_event union to access the event
-data, depending on the given type. See <Filename>ggi/event.h</> and
-<Filename>ggi/keyboard.h</> for more details. For example:
-</Para>
-
-<Comment>FIXME!!!</>
-<InformalExample>
-<ProgramListing>
-        ggi_event ev;
-
-        /* ... get the event... */
-
-        switch(ev.any.type) {
-                case evKeyPress:
-                case evKeyRepeat:
-                        printf("Received key symbol: %x\n", ev.key.sym);
-                        break;
-                case evKeyRelease:
-                        /* ... ignore ... */ break;
-                case evPtrRelative:
-                case evPtrAbsolute:
-                        printf("Moved the mouse! x: %d, y: %d\n",
-                                ev.pmove.x, ev.pmove.y);
-
-                /* ... etc ... */
-</ProgramListing>
-</InformalExample>
-
-<Para>
-There is also <Type/ggi_event_mask/ which may be passed to various event
-handling functions to indicate which types of events the program is
-interested in.  They are similar to event types, but have a different
-prefix.  See <Filename>ggi/ggi.h</> for possible masks.
-
-
-
-
-
-
-
-
+documentation. (FIXME!)
 
 </Chapter>
 </Book>
