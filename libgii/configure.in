@@ -47,7 +47,7 @@ AC_ARG_ENABLE(confdir,
 gii_confdir="$enable_confdir")
 AC_ARG_ENABLE(pthread_mutex,
 [  --enable-pthread-mutex  use pthread mutexes for locking],
-use_pthreads=$enableval)
+use_pthreads=yes)
 AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
 use_debug=$enableval)
@@ -144,9 +144,9 @@ if test "x$ac_cv_func_dlopen" = "xno"; then
   AC_CHECK_LIB(dl, dlopen, GIIDLLIBS="$GIIDLLIBS -ldl")
 fi
 
-if test "x$use_phreads" = "xyes"; then
+if test "x$use_pthreads" = "xyes"; then
   AC_CHECK_LIB(pthread,pthread_mutex_init, foo=bar, \
-    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_phreads=no))
+    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_pthreads=no))
 fi
 
 
@@ -237,7 +237,7 @@ AC_SUBST(MUTEXSRC)
 AC_SUBST(MUTEXOBJ)
 
 AC_MSG_CHECKING(if we should use pthread mutexes)
-if test "x$use_phreads" = "xyes"; then
+if test "x$use_pthreads" = "xyes"; then
   THREADLIBS="-lpthread"
   MUTEXSRC="$MUTEXOBJ ptlock.c"
   MUTEXOBJ="$MUTEXOBJ ptlock.lo"
