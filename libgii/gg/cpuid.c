@@ -56,5 +56,5 @@ gg_swartype ggGetSwarType(void)
 
 	return (swars_enabled &
 		(swars_detected | GG_SWAR_NONE | GG_SWAR_32BITC));
-};
+}
 #endif
