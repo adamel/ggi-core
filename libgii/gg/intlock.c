@@ -77,6 +77,14 @@ int ggTryLock(void *lock) {
 	return 0;
 }
 
+int ggInitLocks(void) {
+	return 0;
+}
+
+void ggExitLocks(void) {
+	return;
+}
+
 #define _ggiLockInit(mutex) \
 	do { \
 		(mutex).i = _ggi_malloc(sizeof(int)); \
@@ -95,3 +103,5 @@ int ggTryLock(void *lock) {
 
 #define _ggiUnlock(mutex) \
 	do { (*(mutex).i)--; } while (0)
+
+ggInitLocks

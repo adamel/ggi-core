@@ -67,6 +67,10 @@ int giiInit(void)
 		_giiDebugSync=1;
 	}
 		
+	err = ggInit();
+	if (err != GGI_OK)
+		return err;
+
 	err = ggLoadConfig(giiconffile, &_giiconfhandle);
 	if (err == GGI_OK)
 		return GGI_OK;
@@ -92,6 +96,7 @@ int giiExit(void)
 	/* Fixme close all inputs */
 	
 	ggFreeConfig(_giiconfhandle);
+	ggExit();
 	_giiLibIsUp=0;
 
 	DPRINT_CORE("giiExit: done!\n");

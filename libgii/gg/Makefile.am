@@ -2,7 +2,7 @@
 INCLUDES = -I${top_srcdir}/include
 
 lib_LTLIBRARIES = libgg.la
-libgg_la_SOURCES = conf.c debug.c dl.c parse.c misc.c ${MUTEXSRC}
+libgg_la_SOURCES = conf.c debug.c dl.c parse.c misc.c init.c ${MUTEXSRC}
 
 EXTRA_libgg_la_SOURCES = intlock.c ptlock.c
 

@@ -24,6 +24,7 @@ DLLEXT="so"
 use_debug="yes"
 
 use_pthreads="no"
+use_dlpthreads="yes"
 THREADLIBS=""
 MUTEXSRC=""
 MUTEXOBJ=""
@@ -49,6 +50,9 @@ gii_confdir="$enable_confdir")
 AC_ARG_ENABLE(pthread_mutex,
 [  --enable-pthread-mutex  use pthread mutexes for locking],
 use_pthreads=yes)
+AC_ARG_ENABLE(dlpthread_mutex,
+[  --enable-dlpthread-mutex  use dlopened pthread mutexes for locking],
+use_dlpthreads=yes)
 AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
 use_debug=$enableval)
@@ -147,6 +151,11 @@ if test "x$ac_cv_func_dlopen" = "xno"; then
 fi
 
 if test "x$use_pthreads" = "xyes"; then
+  AC_CHECK_LIB(pthread,pthread_mutex_init, foo=bar, \
+    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_pthreads=no))
+fi
+
+if test "x$use_dlpthreads" = "xyes"; then
   AC_CHECK_LIB(pthread,pthread_mutex_init, foo=bar, \
     AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_pthreads=no))
 fi
@@ -270,11 +279,15 @@ AC_SUBST(MUTEXOBJ)
 AC_MSG_CHECKING(if we should use pthread mutexes)
 if test "x$use_pthreads" = "xyes"; then
   THREADLIBS="-lpthread"
-  MUTEXSRC="$MUTEXOBJ ptlock.c"
+  MUTEXSRC="$MUTEXSRC ptlock.c"
   MUTEXOBJ="$MUTEXOBJ ptlock.lo"
   AC_MSG_RESULT(yes)
+elif test "x$use_dlpthreads" = "xyes"; then
+  MUTEXSRC="$MUTEXSRC dlptlock.c"
+  MUTEXOBJ="$MUTEXOBJ dlptlock.lo"
+  AC_MSG_RESULT(dlopened)
 else
-  MUTEXSRC="$MUTEXOBJ intlock.c"
+  MUTEXSRC="$MUTEXSRC intlock.c"
   MUTEXOBJ="$MUTEXOBJ intlock.lo"
   AC_MSG_RESULT(no)
 fi

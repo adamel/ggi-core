@@ -77,3 +77,11 @@ int ggTryLock(void *lock) {
 	}
 	return GGI_EUNKNOWN;
 }
+
+int ggInitLocks(void) {
+	return 0;
+}
+
+void ggExitLocks(void) {
+	return;
+}
