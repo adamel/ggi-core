@@ -302,7 +302,7 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	return 0;
 }
 
-static int giiorigincount=0;
+static int giiorigincount=0x100;
 
 /* allocate memory for an input descriptor and initialize it.
  * It also allocates an event queue.
@@ -464,11 +464,22 @@ int	giiClose(struct gii_input *inp)
  */
 struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 {
+	struct timeval tv={ 0,0 };
+	 
 	DPRINT_EVENTS("giiJoinInputs called for %p and %p.\n",inp,inp2);
 
 	if (!inp)  return inp2;
 	if (!inp2) return inp;
 
+	/* First propagate pending events from the second source to the
+	   primary queue. */
+	while(giiEventPoll(inp2,emAll,&tv))
+	{
+		gii_event ev;
+		giiEventRead(inp2,&ev,emAll);
+		_giiEvQueueAdd(inp,&ev);        /* Post it */
+	}
+	
 	_giiEvQueueDestroy(inp2);	/* Destroy inp2 queue */
 	_giiSetQueue(inp2,inp->queue);	/* Set inp queue instead */
 
