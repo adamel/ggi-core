@@ -87,8 +87,9 @@ int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
 	LIBGGI_GC(vis)->clipbr.y = bottom;
 	LIBGGI_GC(vis)->version++;
 
-	if (vis->opgc->gcchanged != NULL)
+	if (vis->opgc->gcchanged != NULL) {
 		vis->opgc->gcchanged(vis, GGI_GCCHANGED_CLIP);
+	}
 
 	return 0;
 }
