@@ -138,6 +138,44 @@ giiExit();
 
 
 
+<refentry id="giiMTInit">
+
+<refmeta>
+<refentrytitle><function/giiMTInit/</refentrytitle>
+<manvolnum/3gii/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname><function/giiMTInit/</refname>
+<refpurpose/Make LibGII thread-safe/
+</refnamediv>
+
+<refsynopsisdiv><funcsynopsis>
+<funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
+<funcprototype>
+<funcdef>int <function/giiMTInit/</funcdef>
+<void>
+</funcprototype>
+</funcsynopsis></refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+
+<para>
+<function/giiMTInit/ sets up LibGII so that it is fully thread-safe.
+This allows the application to call LibGII functions (on the same input)
+without doing its own locking.
+</para>
+
+<para>
+This function has not been well tested.
+</para>
+
+</refsect1>
+
+</refentry>
+
 
 
 

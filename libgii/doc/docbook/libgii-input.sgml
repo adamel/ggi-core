@@ -179,7 +179,7 @@ giiExit();
 <refname/giiGetEventMask/
 <refname/giiAddEventMask/
 <refname/giiRemoveEventMask/
-<refpurpose/set the types of events you want to see/
+<refpurpose/Set the types of events queued/
 </refnamediv>
 
 <refsynopsisdiv><funcsynopsis>
@@ -207,18 +207,31 @@ giiExit();
 <title/Description/
 
 <para>
-<function/giiSetEventMask/ sets the mask of events you want to receive.
-Keep that down to those you really handle, as this allows to save
-time and memory by skipping checks and not allocating queues for
-events you will never read out.
+Calling <function/giiSetEventMask/ indicates to LibGII that only the
+types of events that match the specified <link
+linkend="gii-event-masks"> event mask</link> will be read by the
+application in subsequent <function/giiEventPoll/ or
+<function/giiEventRead/ calls.  LibGII can then save time and memory by
+skipping checks and not allocating queues for events that will never be
+read out.  The default mask allows all events.
 </para>
+
 <para>
-<function/giiGetEventMask/ lets you query the currently set mask.
+<function/giiGetEventMask/ returns the event mask in effect.
 </para>
+
 <para>
 <function/giiAddEventMask/ and <function/giiRemoveEventMask/ are macros that
 set or delete individual bits in the bitmask.
 </para>
+
+<note>
+<para><function/giiSetEventMask/ is an advisory call.  For correct
+operation, the application still needs to pass a restrictive event mask
+to the event reading functions.
+</para>
+</note>
+
 </refsect1>
 
 <refsect1>
@@ -296,12 +309,18 @@ an input. This call somewhat resembles the Unix
 <refentrytitle><function/select/</refentrytitle><manvolnum/2/
 </citerefentry>
 
-call, but only for LibGII events and is more portable. This function
-is given the input to wait on, a mask of events, any of which will
-terminate the waiting, and a timeout <parameter/t/, after which the
-waiting will cease anyway. In case an event arrives, the timeout value
-is updated to the time that would have been remaining. So make sure to
-re-setup this value, when calling <function/giiEventPoll/ in a loop.
+call, but only for LibGII events and is more portable.  The function
+returns after an event matching the given 
+<link linkend="gii-event-masks">event mask</link> is available or
+after the amount of time specified by <parameter/t/ has elapsed, 
+whichever occurs first.  If <parameter/t/ is <symbol/NULL/, there is 
+no timeout.
+</para>
+
+<para>
+The timeout value on return is updated to the time that would have been
+remaining. So make sure to re-setup this value when calling 
+<function/giiEventPoll/ in a loop.
 </para>
 
 <para>
@@ -370,10 +389,37 @@ does so.
 <refsect1>
 <title/Examples/
 
+<example>
+<title>Event-polling loop</title>
+
+<para>
+This is one of the various ways of coding an event-polling loop.
 <note><para>
-Uses LibGGI functions and types instead of LibGII ones 
-(since the former is the most common case).
+This code uses the LibGGI functions and types instead of the LibGII
+ones, since the former is the more common case.
 </para></note>
+</para>
+
+<programlisting>
+for(;;) {
+        tv.tv_sec = 0;
+        tv.tv_usec = 100; /* change to 0 for non-blocking behaviour */
+
+        ggiEventPoll(vis, emAll, &amp;tv);
+        n = ggiEventsQueued(vis, emAll);
+
+        /* Process events in one gulp, when available */
+        while(n--) {
+                ggiEventRead(vis, &amp;ggievent, emAll);
+                switch(ggievent.any.type) {
+                        <replaceable>/* ... */</replaceable>
+                }
+        }
+
+        <replaceable>/* Do other stuff */</replaceable>
+}
+</programlisting>
+</example>
 
 </refsect1>
 

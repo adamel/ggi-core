@@ -160,7 +160,11 @@ A key specified in the structure is released.
 Makes sense when dealing with character input.
 A key is being held down and the character should be processed at
 intervals when the key is held down.
-</para></listitem>
+</para>
+
+<para>The key repeat rate and the delay before repeat is unspecified and
+depends on the user's environment.</para>
+</listitem>
 </varlistentry>
 
 </variablelist>
@@ -231,7 +235,7 @@ the 'most prominent' symbol on that key.  For example:
 
 <listitem><para>
 The numeric keys on top of the letter keys on a standard PC keyboard
-have <structfield/label/s which are ASCII digits.
+have <structfield/label/s which are the digit characters in ASCII.
 </para></listitem>
 
 <listitem><para>
@@ -253,6 +257,13 @@ even though numlock has to be active to get numbers).
 <structfield/label/ can be used as a generalized, portable keycode or
 scancode of the key.
 </para>
+
+<para>
+That is, if the documentation for an applications says that something is
+is mapped to key <keysym/y/, it is, even for German keyboard, where 
+<keysym/y/ and <keysym/z/ are swapped.
+</para>
+
 </listitem>
 </varlistentry>
 
@@ -272,7 +283,15 @@ be 1 to 8.
 <para>
 If an application is interested in what physical keys are pressed and
 released (most games for example), read the <structfield/label/ field.
-If an application wants a stream of ASCII characters (for text input),
+Usually the modifiers in effect are irrelevant for these applications.
+<footnote>
+<para>
+However, for non-alphanumeric symbols like <keysym/+/ and <keysym/-/, it
+is wise to check the <structfield/sym/ field instead as they are accessed
+using shifts on some keyboard configurations.
+</para>
+</footnote>
+If an application wants a stream of characters (for text input),
 read the <structfield/sym/ field. 
 </para>
 
@@ -281,27 +300,32 @@ read the <structfield/sym/ field.
 
 <para>
 In GGI, key values and characters are specified in accordance to
-<filename>ggi/keyboard.h</filename>.  Keysyms are basically Unicode
-characters.  Keyboard-specific keys (like the keys on the numeric
-keypad), which are not in the Unicode standard, are encoded in a private
-range, similar to Linux keysyms (but without the braindamage).
-A list of GGI keysyms and some macros for manipulating them are found in
-<filename>gii/keyboard.h</filename>.
+<filename>ggi/keyboard.h</filename>.  They are basically Unicode
+characters.  A list of GGI keysyms and some macros for manipulating them
+are found in <filename>gii/keyboard.h</filename>.
 </para>
 
 <para>
-Keyboard-specific keysyms contained in <structfield/label/ are 
-represented by the <symbol/GIIK_*/ #defines.
-Keysyms in <structfield/sym/ are represented by <symbol/GIIUC_*/ or
-their ASCII/Unicode values.
+Keys which have no codepoints in the Unicode standard (such as the
+numeric keypad keys), are assigned codepoints in the private range.
+Applications should use the <symbol/GIIK_/ #defines for representing
+these keys.  These codepoints are used in <structfield/label/.
+</para>
+
+<para>
+The <symbol/GGIUC_/ #defines represent normal Unicode characters.
+Their use is optional except for certain symbols, such as
+<symbol/GGIUC_Escape/ for the <keysym/Esc/ key, because the codepoint
+that they are mapped to do not have the required semantics under the
+Unicode standard and hence may be unportable.
 </para>
 
 <important>
-<para>In the GGI system, no key is guaranteed to exist; the key
+<para>In the LibGII system, no key is guaranteed to exist; the key
 values are for identification only.  Particularly, applications should
 <emphasis/not/ rely on their presence.  Also, because not all keyboards
-are configured in the same way, GGI application are encouraged to allow
-user configuration of the keys used and not hardcode them.
+are configured in the same way, applications are encouraged to allow
+user configuration of the keys used and not hard-code them.
 </para>
 </important>
 
@@ -338,6 +362,60 @@ location) or absolute (a specific location on the 'screen'), depending
 on whether the event is of type <symbol/evPtrRelative/ or
 <symbol/evPtrAbsolute/, respectively.
 </para>
+
+<para>
+LibGII does not attempt to interpolate or keep track of the 'current'
+pointer position.  (This is the application's responsability.)  LibGII
+may also report both relative and absolute pointer motion for the same
+input, which may happen when the mouse is being emulated using a
+keyboard on an input/target that is normally reports absolute motion.
+</para>
+
+<example>
+<title/Input handling for applications expecting absolute pointer position/
+<programlisting>
+{
+  static int mousex,mousey;
+
+  ggiEventPoll(vis, emKey|emPointer, NULL);
+  events = ggiEventsQueued(vis, emKey|emPointer);
+
+  while (events--) {
+    ggiEventRead(vis, &amp;event, emKey|emPointer);
+
+    switch(event.any.type) {
+      case evPtrButtonPress:
+        switch(event.pbutton.button) {
+          case GII_PBUTTON_FIRST:
+            do_something_as_appropriate(mousex,mousey);
+            break;
+          case GII_PBUTTON_SECOND:
+            <replaceable/.../
+        }
+        break;
+      case evPtrButtonRelease:
+        <replaceable/... if needed .../
+        break;
+      case evPtrAbsolute:
+        mousex = event.pmove.x;
+        mousey = event.pmove.y;
+        break;
+      case evPtrRelative:
+        mousex += event.pmove.x;
+        mousey += event.pmove.y;
+        break;
+    }
+    /* Constrain mouse in any case */
+    if (mousex &lt; 0) mousex = 0;
+    if (mousey &lt; 0) mousey = 0;
+    if (mousex > xmax) mousex = xmax;
+    if (mousey > ymax) mousey = ymax;
+
+  } /* while */
+}
+</programlisting>
+</example>
+
 </sect1>
 
 
@@ -472,8 +550,37 @@ number of buttons and axes that the device can report on.
 <title/Valuators/
 
 <para>
-To be done.
+A valuator is a representation of the state of an input device in terms
+of a physical quantity like length.  A valuator event, of type
+<symbol/gii_val_event/, reports a change in any of those quantities.
 </para>
+
+<programlisting>
+typedef struct {
+
+        COMMON_DATA;
+
+        uint32  first;          /* first valuator reported      */
+        uint32  count;          /* number reported              */
+        sint32  value[32];      /* absolute/relative values     */
+
+} gii_val_event;
+</programlisting>
+
+<para>
+A valuator may be either absolute or relative, like pointer motion
+events.
+</para>
+
+<para>
+To interpret the numbers, query valuator device info with 
+<symbol/GII_CMDCODE_GETVALINFO/.
+</para>
+
+<comment>
+The documentator has never used these events, but just read the relevant
+source and header files.  Please send any corrections.
+</comment>
 </sect1>
 
 
@@ -506,7 +613,7 @@ typedef struct gii_expose_event {
 </programlisting>
 
 <example>
-<title/How to use/
+<title><symbol/evExpose/ handling skeleton</title>
 <programlisting>
         ggi_visual_t vis;
         ggi_event ev;
