@@ -87,7 +87,7 @@ int GGI_lcd823_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 static int do_mmap(ggi_visual *vis)
 {
-	ggi_lcd823_priv *priv = LIBGGI_PRIVATE(vis);
+	ggi_lcd823_priv *priv = LCD823_PRIV(vis);
 	ggi_graphtype gt = LIBGGI_GT(vis);
 	int xres_in_bytes = XRES;
 	int i;
