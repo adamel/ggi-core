@@ -1,4 +1,4 @@
-.TH "ggInit" 3 "2004-11-17" "libgg-0.9.x" GGI
+.TH "ggInit" 3 "2004-11-28" "libgg-0.9.x" GGI
 .SH NAME
 \fBggInit\fR, \fBggExit\fR : Initialize and uninitialize LibGG
 .SH SYNOPSIS
@@ -51,7 +51,7 @@ in undefined, and probably undesirable, behavior.  After \fBggExit\fR
 returns \fB0\fR, it is again safe to invoke \fBggInit\fR.
 
 \fBggInit\fR and \fBggExit\fR are threadsafe functions with a few small 
-exceptions.  First, do not call ggInit at the same time from two 
+exceptions.  First, do not call \fBggInit\fR at the same time from two 
 threads unless LibGG is already initialized.  This is easily 
 avoided by calling \fBggInit\fR once before threads that might call 
 it are started.  Secondly, it is illegal to call \fBggExit\fR after 
@@ -74,7 +74,7 @@ See the \fBggAddTask(3)\fR manpage for more detail on that subject.
 .SH RETURN VALUE
 \fBggInit\fR returns \fB0\fR for OK, otherwise an \fBgg-error(3)\fR code.
 
-ggExit returns:
+\fBggExit\fR returns:
 .TP
 \fB0\fR
 when LibGG has been completely, successfully, deinitialized,

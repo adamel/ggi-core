@@ -1,4 +1,4 @@
-.TH "ggLockCreate" 3 "2004-11-17" "libgg-0.9.x" GGI
+.TH "ggLockCreate" 3 "2004-11-28" "libgg-0.9.x" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Lowest common denominator locking facilities
 .SH SYNOPSIS
@@ -76,7 +76,7 @@ time \fIlock\fR is unlocked.  Order is \*fBnot*\fR guaranteed by LibGG --
 if two calls to \fBggLock\fR are made at different times on the same 
 \fIlock\fR, either one may return when the \fIlock\fR is unlocked 
 regardless of which call was made first.  (It is even possible 
-for a call to \fBggTrylock\fR to grab the \fIlock\fR right after it is 
+for a call to \fBggTryLock\fR to grab the \fIlock\fR right after it is 
 unlocked, even though a call to \fBggLock\fR was already waiting on the 
 \fIlock\fR.)
 
