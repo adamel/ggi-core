@@ -134,6 +134,8 @@ void *_ggi_malloc(size_t siz);
 void *_ggi_calloc(size_t siz);
 void *_ggi_realloc(void *ptr, size_t siz);
 void _ggi_mem_error(void);
+int _ggi_alloc_drvpriv(void);
+void _ggi_free_drvpriv(int id);
 void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 
 ggi_visual *_ggiNewVisual(void);
@@ -170,6 +172,7 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGI_EVQUEUE(vis)	(vis->evqueue)
 #define LIBGGI_DLHANDLE(vis)	(vis->dlhandle)
 #define LIBGGI_PRIVATE(vis)	(vis->targetpriv)
+#define LIBGGI_DRVPRIV(vis,idx)	(vis->drvpriv[(idx)])
 
 #define LIBGGI_X(vis)		(vis->mode->visible.x)
 #define LIBGGI_Y(vis)		(vis->mode->visible.y)

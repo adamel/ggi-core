@@ -26,6 +26,12 @@
 
 #include <ggi/internal/internal.h>
 
+/*
+***************************************************************************
+ Default functions for op-structs
+***************************************************************************
+*/
+
 static int _default_error(void)
 {
         DPRINT_ALL("_default_error() called\n");
@@ -36,6 +42,12 @@ static int _default_zero(void)
 {
 	return 0;
 }
+
+/*
+***************************************************************************
+ Memory allocation
+***************************************************************************
+*/
 
 void _ggi_mem_error(void) {
 	ggiPanic("LibGGI is out of memory!\n");
@@ -71,9 +83,39 @@ void *_ggi_realloc(void *ptr, size_t siz)
 	return mem;
 }
 
-/***************************************
- * Creation and destruction of visuals *
- ***************************************/
+/*
+***************************************************************************
+ Allocate space for helper private data
+***************************************************************************
+*/
+
+static uint32 _ggi_drvpriv_inuse = 0;
+
+int _ggi_alloc_drvpriv(void)
+{
+	int idx, v;
+	
+	for (idx = 0, v = 1; idx < _GGI_NROF_HELPERS; idx++, v<<=1) {
+		if ((_ggi_drvpriv_inuse & v) == 0) {
+			_ggi_drvpriv_inuse |= v;
+			return idx;
+		}
+	}
+
+	return -1;
+}
+
+void _ggi_free_drvpriv(int idx)
+{
+	_ggi_drvpriv_inuse &= ~(1<<idx);
+}
+
+/*
+***************************************************************************
+ Creation and destruction of visuals
+***************************************************************************
+*/
+
 typedef int   (*__simp_int)(void);
 
 static void _ggiZapOpDisplay(ggi_visual *vis)

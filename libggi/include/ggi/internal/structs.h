@@ -133,6 +133,8 @@ typedef struct {
 ***************************************************************************
 */
 
+#define _GGI_NROF_HELPERS	20
+
 /* 
  * Increment the version number every time you add 
  * new features.
@@ -175,11 +177,15 @@ typedef struct ggi_visual {
 	void		*evqueue;	/* Event queue */
 	ggi_dlhandle_l	*dlhandle;	/* Handles to dynamic libs */
 
-	void		*targetpriv;	/* Target private data */
+	void	*targetpriv;			/* Target private data */
+	void	*drvpriv[_GGI_NROF_HELPERS];	/* Driver private data */
+
+	/* Obsolete { */
 	void		*helperpriv;	/* Helper private data */
 	void		*genericpriv;	/* Generic library private data */
 	void		*hwdrvpriv;	/* HW-driver private data */
 	void		*colorpriv;	/* Color library private data */
+	/* } */
 
 	int 		d_frame_num;	/* Current display frame */
 	int		r_frame_num;	/* Current read frame */
