@@ -118,7 +118,7 @@ use_debug=$enableval)
 
 GGI_EXTRA_PATHS
 
-
+dnl font-lock-mode prettyfier '
 dnl ========================================================================
 dnl Checks for libraries.
 
