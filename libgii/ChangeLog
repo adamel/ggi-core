@@ -3,6 +3,7 @@
 	* input/linux_mouse/input.c:
 	Autodetection should now work when the device is a symlink to
 	/dev/gpmdata.
+	Don't try to set serial parameters on named pipes.
 
 	* input/mouse/packetparse.c:
 	Don't print warning when read() returns with EAGAIN.
