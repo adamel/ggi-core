@@ -1,6 +1,6 @@
 /* $Id$
  *
- * Copyright 1998 MenTaLboY - mentalboy@geocities.com
+ * Copyright 1998 MenTaLguY - mentalg@geocities.com
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Library General Public
