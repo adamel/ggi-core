@@ -353,8 +353,8 @@ typedef struct {
 */
 
 /* Access types */
-#define GGI_ACTYPE_READ		(1<<0)
-#define GGI_ACTYPE_WRITE	(1<<1)
+#define GGI_ACTYPE_READ		(1U<<0U)
+#define GGI_ACTYPE_WRITE	(1U<<1U)
 
 
 /*
