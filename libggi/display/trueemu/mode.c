@@ -316,7 +316,7 @@ int GGIsetflags(ggi_visual *vis, ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 
-	return 0;
+	return ggiFlush(vis);
 }
 
 
