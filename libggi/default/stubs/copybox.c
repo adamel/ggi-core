@@ -25,22 +25,38 @@
 #include "ggi-dl.h"
 
 
-#define INLINE		/* FIXME !!! */
+#define MAX_PIXELS  256
 
-static INLINE int copy_one_line(ggi_visual *vis, int x, int y, int w,
+/* ideally this would be inlined */
+
+static int copy_one_line(ggi_visual *vis, int x, int y, int w,
 				int nx, int ny)
 {
+	uint8 buf[MAX_PIXELS * sizeof(ggi_pixel)];
+
 	if (nx > x) {
-		for (x+=w-1, nx+=w-1; (w > 0); w--, x--, nx--) {
-			ggi_pixel pix;
-			ggiGetPixel(vis, x,  y, &pix);
-			ggiPutPixel(vis, nx, ny, pix);
+		x  += w; nx += w;
+		
+		for (; (w > 0); w -= MAX_PIXELS) {
+
+			int ww =  (w < MAX_PIXELS) ? w : MAX_PIXELS;
+
+			ggiGetHLine(vis, x-ww,  y,  ww, buf);
+			ggiPutHLine(vis, nx-ww, ny, ww, buf);
+
+			x  -= MAX_PIXELS;
+			nx -= MAX_PIXELS;
 		}
 	} else {
-		for (; (w > 0); w--, x++, nx++) {
-			ggi_pixel pix;
-			ggiGetPixel(vis, x,  y, &pix);
-			ggiPutPixel(vis, nx, ny, pix);
+		for (; (w > 0); w -= MAX_PIXELS) {
+			
+			int ww =  (w < MAX_PIXELS) ? w : MAX_PIXELS;
+
+			ggiGetHLine(vis, x,  y,  ww, buf);
+			ggiPutHLine(vis, nx, ny, ww, buf);
+
+			x  += MAX_PIXELS;
+			nx += MAX_PIXELS;
 		}
 	}
 
