@@ -264,7 +264,7 @@ AC_FUNC_MEMCMP
 AC_FUNC_MMAP
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS(gettimeofday select strdup strerror setenv getopt random \
-	herror connect sigpending fork)
+	herror connect sigpending fork snprintf strncat strncpy)
 
 
 dnl ========================================================================
