@@ -215,6 +215,13 @@ static int calc_squish(MonotextHook *mt, ggi_mode *mode,
 	target_width  *= mt->accuracy.x;
 	target_height *= mt->accuracy.y;
 
+#if 0   /* Preliminary mode-improvement code */
+	while ((mode->visible.x % target_width)  != 0) mode->visible.x++;
+	while ((mode->visible.y % target_height) != 0) mode->visible.y++;
+	mode->virt.x = mode->visible.x;
+	mode->virt.y = mode->visible.y;
+#endif
+
 	if (((mode->visible.x % target_width)  != 0) ||
 	    ((mode->visible.y % target_height) != 0)) {
 	
