@@ -154,7 +154,18 @@ AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(limits.h strings.h unistd.h fcntl.h sys/select.h \
 sys/ioctl.h signal.h sys/time.h sys/shm.h \
-linux/vt.h linux/joystick.h asm/io.h sys/io.h)
+linux/vt.h linux/joystick.h asm/io.h sys/io.h \
+ggi/gii.h )
+
+dnl ========================================================================
+dnl LibGII must be preinstalled, or we will fail
+
+if test "x$ac_cv_header_ggi_gii_h" != "xyes"; then
+  AC_MSG_ERROR([
+Include file ggi/gii.h was not found. You need a preinstalled LibGII for
+building LibGGI. Please compile/install LibGII first.
+])
+fi
 
 
 dnl ========================================================================
