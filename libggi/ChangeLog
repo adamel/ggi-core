@@ -1,3 +1,8 @@
+1999-02-19 Marcus Sundberg [marcus@ggi-project.org]
+
+	* libggi/ggi/stubs.c:
+	Fixed typo in ggiFlushRegion().
+
 1999-02-17 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
