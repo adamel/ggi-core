@@ -93,8 +93,9 @@ static int FloorDiv(int a, int b)
 		}
 	}
 }
+
 /*
-  Calculates |^ a/b ^| with mathamatically correct floor
+  Calculates |^ a/b ^| with mathamatically correct ceil
   */
 static int CeilDiv(int a,int b)
 {
