@@ -527,7 +527,7 @@ static int tclient_open_inet(TeleClient *c, const char *addr)
 
 	/* Obtain numerical address from string */
 	ggstrlcpy(name, addr, sizeof(name));
-	if (size_t(n) < sizeof(name))
+	if ((size_t)n < sizeof(name))
 		name[n] = '\0';
 
 	h = gethostbyname(name);
