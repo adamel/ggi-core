@@ -54,6 +54,7 @@ int main(void)
 
 	/* Open the default visual */
 	if ((vis = ggiOpen(NULL)) == NULL) {
+		ggiMiscExit();
 		ggiPanic("Unable to open default visual\n");
 	}
 	
@@ -62,11 +63,13 @@ int main(void)
 	
 	/* Set the default mode */
 	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO) < 0) {
+		ggiMiscExit();
 		ggiPanic("Unable to set default mode\n");
 	}
 	
 	/* Attach the misc extension to the visual */
 	if (ggiMiscAttach(vis) < 0) {
+		ggiMiscExit();
 		ggiPanic("Unable to attach misc extension to visual\n");
 	}
 
@@ -83,6 +86,7 @@ int main(void)
 	
 	/* Draw a bunch of lines... */
 	inc = height/66;
+	printf("inc: %d, width: %d, height: %d\n", inc, width, height);
 	for (temp = 0; temp <= (height-inc); temp += inc) {
 		ggiDrawLine(vis, 0, temp, width-1, height-temp);
 	}
@@ -94,6 +98,11 @@ int main(void)
 	for (temp = 0; temp < height; temp++) { 
 		ggiSetSplitline(vis, temp);
 		ggiFlush(vis);
+		if (ggiKbhit(vis)) {
+			int c = ggiGetc(vis);
+			if (c == 'q' || c == 'Q' || c == GIIUC_Escape) break;
+		}
+		ggUSleep(10000);
 	}
 	
 	/* Detach extension from visual */
