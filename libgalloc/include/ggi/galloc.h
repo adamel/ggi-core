@@ -192,6 +192,17 @@ int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
  **********************************************************************/
 
 
+
+/* Unit conversion. Unit can be either (sub-)pixels or (sub-)dots
+ */
+
+/* Converts pixel to dots and vice versa.
+ * Make sure, that you don't use subpixels or subdots.
+ */
+int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot); 
+int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel); 
+
+
 /* return-value GALLOC_OK indicates the present in the reslist.
  * return-value of != 0 indicates an error.
  */

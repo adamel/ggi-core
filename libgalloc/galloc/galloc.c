@@ -505,6 +505,29 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 
 /* "gray area" API */
 
+int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
+{
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(dot != NULL);
+
+	dot->x = pixel.x / LIBGGI_MODE(vis)->dpp.x;
+	dot->y = pixel.y / LIBGGI_MODE(vis)->dpp.y;
+
+	return GALLOC_OK;
+}	/* ggiGAPixel2Dot */
+
+
+int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
+{
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(pixel != NULL);
+
+	pixel->x = LIBGGI_MODE(vis)->dpp.x * dot.x;
+	pixel->y = LIBGGI_MODE(vis)->dpp.y * dot.y;
+
+	return GALLOC_OK;
+}	/* ggiGADot2Pixel */
+
 
 ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *props,
 					void *priv, size_t privlen)
