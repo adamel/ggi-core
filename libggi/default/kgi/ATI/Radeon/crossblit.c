@@ -425,8 +425,8 @@ int GGI_kgi_radeon_crossblit_3d (ggi_visual *src, int sx, int sy, int w,
         if ((src->r_frame == NULL) ||
 	    (src->r_frame->layout != blPixelLinearBuffer) ||
 	    (GT_SIZE(LIBGGI_GT(src)) < 8) ||
-	    (GT_SCHEME(LIBGGI_MODE(src)->graphtype) != GT_TRUECOLOR) ||
-	    (GT_SCHEME(LIBGGI_MODE(dst)->graphtype) != GT_TRUECOLOR)) {
+	    (GT_SCHEME(LIBGGI_GT(src)) != GT_TRUECOLOR) ||
+	    (GT_SCHEME(LIBGGI_GT(dst)) != GT_TRUECOLOR)) {
 		trn = dst;
 		get = 1;
 		txformat = ctx->put_ctx.txformat; 
