@@ -88,6 +88,18 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 	rc = ggiGACopyList(request, &reqlist_tmp);
 	LIB_ASSERT(rc == GALLOC_OK);
 
+	{
+	char *str;
+
+	ggiGAanprintf(vis, request, 8092, NULL, &str);
+	printf("%s:%s:%i: request\n%s\n", DEBUG_INFO, str);
+	free(str);
+
+	ggiGAanprintf(vis, reqlist_tmp, 8092, NULL, &str);
+	printf("%s:%s:%i: reqlist_tmp\n%s\n", DEBUG_INFO, str);
+	free(str);
+	}
+
 	lastmode = ggiGAFindLastMode(reqlist_tmp, NULL);
 	LIB_ASSERT(lastmode != NULL);
 
@@ -99,7 +111,8 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 	GALLOCDPRINT("Looks like a good reqlist, proceeding with check\n");
 
 	/* First we give the check function a chance to malloc *checkstate
-	   and do other initialization. */
+	 * and do other initialization.
+	 */
 	check(vis, NULL, NULL, NULL, &checkstate);
 
 	current = reqlist_tmp;
@@ -135,7 +148,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			LIB_ASSERT(tcomp != NULL);
 
 			lastmode = ggiGAFindLastMode(reqlist_tmp, current);
-			rc = check(vis, current, tcomp, 
+			rc = check(vis, current, tcomp,
 				   lastmode, &checkstate);
 
 		} else {
@@ -144,7 +157,6 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			lastmode = ggiGAFindLastMode(reqlist_tmp, current);
 			rc = check(vis, current, compound, 
 				   lastmode, &checkstate);
-
 		}	/* if */
 		if (rc != GALLOC_OK) rc_stat = rc;
 	skip:
@@ -155,6 +167,13 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 		current = current->next;
 	}	/* while */
 
+	{
+	char *str;
+
+	ggiGAanprintf(vis, reslist_tmp, 8092, NULL, &str);
+	printf("%s:%s:%i: reslist_tmp\n%s\n", DEBUG_INFO, str);
+	free(str);
+	}
 
 	/* Call to allow target to clean up *checkstate.  It 
 	   also has an opportunity to fail the mode for any
@@ -300,6 +319,7 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 			compound = current;
 		}	/* if */
 
+#if 0
 		/* Is resource shareable? */
 		if (ggiGAIsShareable(current)) {
 			ggiGA_resource_handle shandle = NULL;
@@ -335,6 +355,7 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 		}	/* if */
 
 set:
+#endif
 		if (current->res_state & GA_STATE_TAG_MASK) {
 			ggiGA_resource_handle lasttag, tcomp;
 
@@ -507,6 +528,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	printf("%s:%s:%i: Check-Point B\n", DEBUG_INFO);
 
+#if 0
 	/* If shared... */
 	if (ggiGAIsShared(rescurrent)) {
 		/* ... then we unshare it without making a copy,
@@ -519,7 +541,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			goto install;
 		}	/* if */
 	}	/* if */
-
+#endif
 
 	printf("%s:%s:%i: Check-Point C\n", DEBUG_INFO);
 

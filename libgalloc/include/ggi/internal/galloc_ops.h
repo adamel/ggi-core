@@ -33,58 +33,50 @@
 
 
 
-/* The "for internal use only" stubs.
- */
-int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
-int ggiGACheckIfShareable(ggi_visual_t vis, 
-		     ggiGA_resource_handle reshandle,
-		     ggiGA_resource_handle tocompare);
-
 
 /* "black-ops" section.  People who use these functions drive cars with
  * tinted windows and duct-tape lethal weapons to their thigh.
  */
 
 
-/* Compares handle1 and handle2, if their props and priv-fields are
- * identical, even their own pointer is different...
- * Returns GALLOC_OK, if true.
- */
-int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2);
-
-
-/* Compares the two lists. Note, that list1 may have more list-members
- * than list2. Returns GALLOC_OK, if successfull.
- */
-int ggiGACompareList(ggiGA_resource_list list1, ggiGA_resource_list list2);
 /* Some simple macros to reduce code size/improve legibility.  nuff said. */
 #define ggiGAFlagActive(res) \
 	res->res_state |= GA_STATE_NORESET | GA_STATE_NOCHANGE;
 #define ggiGAFlagFailed(res) res->res_state |= GA_STATE_FAILED
 #define ggiGAFlagSuccess(res) res->res_state &= ~GA_STATE_FAILED
 
-
 /* Create a copy of a of a resource structure and any associated
  * private data.
  */
-int ggiGACopy(ggiGA_resource_list in, ggiGA_resource_list *out);
+int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle *out);
 
+/* Makes a copy of a resource structure but does not copy the props/priv
+ * like ggiGACopy does, instead, sets them to NULL pointers;
+ */
+int ggiGACopyNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out);
 
-/* Prepend handle to the "list". "List" is changed to point to the top of
- * list (= handle) on success.
+/* Prepend a copy of the resource at "handle" to the list "*list". 
+ * On success, "list" has a different value assigned to it.
  */
 int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
 
-
-/* Append handle to the list
+/* Append a copy of the resource at "handle" to the list "*list". 
  */
 int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
 
-
-/* Remove the resource of a resource-list.
- * The head of the list is position 0.
+/* Removes (and frees) the resource pointed to by "handle" out of the 
+ * resource-list pointed to by "*list", including the cap, if present.
+ * "list" is passed by reference, as this may change the pointer to the
+ * list (e.g. to NULL to indicate that the list is now empty.)
  */
 int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
+
+/* Frees a handle, setting the handle to NULL when done, but takes
+ * care not to free any mutual props.  The handle should of course 
+ * NOT be present in the list at the time.
+ */
+void ggiGAFreeDetachedHandle(ggiGA_resource_list list, 
+                             ggiGA_resource_handle *handle);
 
 
 /* Create a copy of a linked list of resource structures and any associated
@@ -92,32 +84,54 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
  */
 int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out);
 
-/* Link "this" to the end of "tothis"
+/* Link the list "this" to the end of the list "tothis".  No copying is done.
+ * "tothis" is passed by reference, as this may change the pointer to that
+ * list (e.g. from NULL to a real value if the list was empty.)
  */
 int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis);
 
-/* Link "tothis" to the end of "this" (sugar) */
-#define ggiGAPrependResourceList(this, tothis)      \
+/* Link "tothis" to the end of "this" (syntax sugar).  Note swapped types. */
+#define ggiGAPrependList(this, tothis)      \
                 ggiGAAppendList(tothis, this);
 
+/* Finds the first resource in the list which points to the 
+ * same properties as "handle".  This is used by ggiGACopyList and
+ * ggiGAFreeDetachedHandle to detect mutual resources.  You know a resource
+ * is a mutual resource if the "handle" is in the list and ggiGAPropsHandle 
+ * does not return the same value given in "handle".  (But you do NOT 
+ * know the converse.)  This is a very internal function you must know
+ * what you are doing to use correctly.
+ */
+ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list, 
+                                       ggiGA_resource_handle handle);
 
-/* Find the last successful GA_RT_FRAME resource before "handle" in "reslist",
-   or if "handle" is NULL the last in the entire list.  By "last successful"
-   we mean that if a failure is found before "handle", the search returns
-   NULL, not the last one that would have succeeded.
+/* Find the last resource in the compound resource to which "handle"
+ * belongs.  The "list" parameter is not needed now, but may be if we
+ * change the list structure.  "handle" should not be a CAP, and CAPs
+ * are not returned, rather the resource before them is. 
+ */
+ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
+					    ggiGA_resource_handle handle);
+
+/* Find the last successful GA_RT_FRAME resource before "handle" in
+ * "reslist", or if "handle" is NULL the last in the entire list.  By "last
+ * successful" we mean that if a failure is found before "handle", the search
+ * returns NULL, not the last one that would have succeeded.
  */
 ggiGA_resource_handle ggiGAFindLastMode(ggiGA_resource_list reslist,
 					ggiGA_resource_handle handle);
-
 
 ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
 
 
 
 
+
+
+
+
 /* Black ops - section: Utils for tagged groups manipulation
  */
-
 
 int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
 
@@ -170,8 +184,6 @@ int ggiGAModeCapSanity(ggiGA_resource_handle mode);
 int ggiGAMotorCapSanity(ggiGA_resource_handle res);
 int ggiGATankCapSanity(ggiGA_resource_handle res);
 int ggiGACarbCapSanity(ggiGA_resource_handle res);
-
-
 
 /* Some handy macros for dealing with caps/GGI_AUTO */
 
@@ -314,5 +326,28 @@ if (rc != GALLOC_OK) goto error;					\
 goto exit;								\
 }
 
+
+/* The "for internal use only" stubs.
+ */
+int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
+
+#if 0
+int ggiGACheckIfShareable(ggi_visual_t vis, 
+		     ggiGA_resource_handle reshandle,
+		     ggiGA_resource_handle tocompare);
+
+/* Compares handle1 and handle2, if their props and priv-fields are
+ * identical, even their own pointer is different...
+ * Returns GALLOC_OK, if true.
+ */
+int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2);
+
+
+/* Compares the two lists. Note, that list1 may have more list-members
+ * than list2. Returns GALLOC_OK, if successfull.
+ */
+int ggiGACompareList(ggiGA_resource_list list1, ggiGA_resource_list list2);
+
+#endif
 
 #endif	/* _GGI_GALLOC_INT_OPS_H */

@@ -118,7 +118,7 @@ int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 	return 0;
 }	/* ggiGAHasAttachedSeeAboves */
 
-#if 0
+
 int ggiGAAddMutualCompound(ggiGA_resource_list list,
 			   ggiGA_resource_handle *handle) {
 	ggiGA_resource_handle current;
@@ -127,18 +127,19 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 	current = handle[0];
 
 	rc = ggiGAIsPresent(list, handle[0]);
-	if (rc != GALLOC_OK) return rc; 
+	if (rc != GALLOC_OK) return rc;
 	if (!ggiGAIsCompoundHead(handle[0])) return GALLOC_EFAILED;
 
-	while(ggiGAHasAttachedSeeAboves(list, current)) {
+	while (ggiGAHasAttachedSeeAboves(list, current)) {
 		rc = ggiGAAddMutual(list, handle);
 		LIB_ASSERT(rc == GALLOC_OK);
 		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
 		current = current->next;
-	}
+	}	/* while */
+
 	return GALLOC_OK;
-}
-#endif
+}	/* ggiGAAddMutualCompound */
+
 
 /* Find last resource before "handle" in "reslist" with the same 
  * tag as "handle" has.  This function has asserts that flag 

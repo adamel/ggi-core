@@ -216,7 +216,6 @@ static int do_demo(ggi_visual_t vis)
 		ggiGAReleaseList(vis, &reslist);	\
 		ggiGAEmptyList(&reslist);
 
-
 	rc = TRY("M");
 	RELEASE;
 	rc = TRY("Mm");
