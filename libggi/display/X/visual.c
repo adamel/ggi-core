@@ -154,7 +154,7 @@ int GGIdlcleanup(ggi_visual *vis)
 				}
 				mansync_hook_with_a_clashpreventing_name.nrvisuals--;
 				realloc(mansync_hook_with_a_clashpreventing_name.visuals,
-					sizeof(ggi_visual*)*nrvisuals-1);
+					sizeof(ggi_visual*)*(nrvisuals-1));
 			}
 		}
 		free(xinfo);
