@@ -994,7 +994,7 @@ else
 fi
 
 if test -n "$GG_EXTRA_SYMBOLS"; then
-	mkdir gg
+	$mkdir_p gg
 	echo "$GG_EXTRA_SYMBOLS" > gg/EXPSYMS.extra
 	GG_EXTRA_SYMBOLS=gg/EXPSYMS.extra
 	GGSUBDIRS="lib $GGSUBDIRS"
