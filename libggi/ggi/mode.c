@@ -368,11 +368,11 @@ int ggiSPrintMode(char *s, ggi_mode *m)
 	}
 
 	if (GT_DEPTH(m->graphtype) != GT_AUTO) {
-		sprintf(s, "%d%n", GT_DEPTH(m->graphtype), &n);
+		sprintf(s, "%u%n", GT_DEPTH(m->graphtype), &n);
 		s += n;
 	}
 	if (GT_SIZE(m->graphtype) != GT_AUTO) {
-		sprintf(s, "/%d%n", GT_SIZE(m->graphtype), &n);
+		sprintf(s, "/%u%n", GT_SIZE(m->graphtype), &n);
 		s += n;
 	}
 
