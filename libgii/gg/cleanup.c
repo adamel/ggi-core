@@ -67,18 +67,54 @@ typedef struct {
 	ggsighandler	*oldhandler;
 } gg_siginfo;
 
-static gg_siginfo siglist[] = { { SIGFPE, SIG_ERR },
-				{ SIGSEGV, SIG_ERR },
-				{ SIGILL, SIG_ERR },
-				{ SIGHUP, SIG_ERR },
-				{ SIGINT, SIG_ERR },
+
+static gg_siginfo siglist[] = { { SIGHUP,  SIG_ERR },
+				{ SIGINT,  SIG_ERR },
 				{ SIGQUIT, SIG_ERR },
-				{ SIGABRT, SIG_ERR },
-				{ SIGPIPE, SIG_ERR },
-#ifdef SIGBUS
-				{ SIGBUS, SIG_ERR },
+				{ SIGILL,  SIG_ERR },
+#ifdef SIGTRAP
+				{ SIGTRAP, SIG_ERR },
 #endif
-				{ SIGTERM, SIG_ERR } };
+				{ SIGABRT, SIG_ERR },
+#ifdef SIGBUS
+				{ SIGBUS,  SIG_ERR },
+#endif
+				{ SIGFPE,  SIG_ERR },
+				{ SIGSEGV, SIG_ERR },
+				{ SIGPIPE, SIG_ERR },
+				{ SIGALRM, SIG_ERR },
+				{ SIGTERM, SIG_ERR },
+#ifdef SIGSTKFLT
+				{ SIGSTKFLT, SIG_ERR },
+#endif
+#ifdef SIGIO
+				{ SIGIO,   SIG_ERR },
+#endif
+#if defined(SIGPOLL) && (SIGPOLL != SIGIO)
+				{ SIGPOLL, SIG_ERR },
+#endif
+#ifdef SIGXCPU
+				{ SIGXCPU, SIG_ERR },
+#endif
+#ifdef SIGXFSZ
+				{ SIGXFSZ, SIG_ERR },
+#endif
+#ifdef SIGVTALRM
+				{ SIGVTALRM, SIG_ERR },
+#endif
+#ifdef SIGPROF
+				{ SIGPROF, SIG_ERR },
+#endif
+#ifdef SIGPWR
+				{ SIGPWR,  SIG_ERR },
+#endif
+#ifdef SIGLOST
+				{ SIGLOST, SIG_ERR },
+#endif
+#ifdef SIGUNUSED
+				{ SIGUNUSED, SIG_ERR }
+#endif
+};
 
 #define SIGLIST_LEN	sizeof(siglist)/sizeof(gg_siginfo)
 
