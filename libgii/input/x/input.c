@@ -203,7 +203,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 					xev.xmotion.y - priv->oldy;
 				realmove = 1;
 #undef ABS
-#define ABS(a) (((a)<0) ? -(a) : (a) )
+#define ABS(a) (((int)(a)<0) ? -(a) : (a) )
 				if (ABS(priv->width/2 - xev.xmotion.x)
 				    > priv->width / 4
 				    || ABS(priv->height/2 - xev.xmotion.y)
