@@ -39,76 +39,122 @@ typedef struct {
 #define KII_PRIV(inp) ((kii_priv *)inp->priv)
 #define KII_CTX(inp)  (KII_PRIV(inp)->ctx)
 
-static gii_cmddata_getdevinfo kii_devinfo = {
-    "Kernel Input Interface",
-    "kii",
-    emAll,
-    GII_NUM_UNKNOWN,
-    GII_NUM_UNKNOWN
+static gii_cmddata_getdevinfo devinfo =
+{
+	"Kernel Input Interface",
+	"kii",
+	emAll,
+	GII_NUM_UNKNOWN,
+	GII_NUM_UNKNOWN
 };
 
 static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
-	kii_event_t *ke)
+	const kii_event_t *ke)
 {
 	_giiEventBlank(ge, sizeof(gii_key_event));
 	ge->any.size = sizeof(gii_key_event);
 	ge->any.origin = inp->origin;
-	switch (K_TYPE(ke->key.sym)) {
 	
-	case K_TYPE_META:
-	case K_TYPE_FUNCTION:
-	case K_TYPE_NUMPAD:
-		return emZero;
-	case K_TYPE_SPECIAL:
-		switch (ke->key.sym) {
-		case K_ENTER: ge->key.sym = GIIK_Enter; break;
-		}
+	GIIDPRINT_LIBS("sym: 0x%.8x, code: 0x%.8x, effect: 0x%.4x, "
+		"normal: 0x%.4x, locked: 0x%.4x, sticky: 0x%.4x\n",
+		ke->key.sym, ke->key.code, ke->key.effect,
+		ke->key.normal, ke->key.locked, ke->key.sticky);
+	
+	/* FIXME: What about shift L/R ctrl L/R */
+	if (ke->key.effect & KII_MM_SHIFT)
+		ge->key.modifiers |= GII_MOD_SHIFT;
+	if (ke->key.effect & KII_MM_CTRL)
+		ge->key.modifiers |= GII_MOD_CTRL;
+	if (ke->key.effect & KII_MM_ALT)
+		ge->key.modifiers |= GII_MOD_ALT;
+	if (ke->key.effect & KII_MM_ALTGR)
+		ge->key.modifiers |= GII_MOD_ALTGR;
+	
+	switch (ke->key.sym) {
+	
+	case K_UP:
+		ge->key.sym = GIIK_Up;
 		break;
-	case K_TYPE_CURSOR:
-		switch (ke->key.sym) {
-		
-		case K_UP:    ge->key.sym = GIIK_Up; break;
-		case K_DOWN:  ge->key.sym = GIIK_Down;break;
-		case K_LEFT:  ge->key.sym = GIIK_Left;break;
-		case K_RIGHT: ge->key.sym = GIIK_Right;break;
-		}
+	case K_DOWN:
+		ge->key.sym = GIIK_Down;
 		break;
-	case K_TYPE_SHIFT:
-	case K_TYPE_CONSOLE:
-	case K_TYPE_ASCII:
-	case K_TYPE_DEAD:
-		return emZero;
+	case K_LEFT:
+		ge->key.sym = GIIK_Left;
+		break;
+	case K_RIGHT:
+		ge->key.sym = GIIK_Right;
+		break;
+
+	case K_ENTER:
+		ge->key.sym = GIIK_Enter;
+		break;
+
+	case K_NORMAL_SHIFT:
+		ge->key.sym = GIIK_Shift;
+		break;
+	case K_NORMAL_SHIFTL:
+		ge->key.sym = GIIK_ShiftL;
+		break;
+	case K_NORMAL_SHIFTR:
+		ge->key.sym = GIIK_ShiftR;
+		break;
+	case K_NORMAL_CTRL:
+		ge->key.sym = GIIK_Ctrl;
+		break;
+	case K_NORMAL_CTRLL:
+		ge->key.sym = GIIK_CtrlL;
+		break;
+	case K_NORMAL_CTRLR:
+		ge->key.sym = GIIK_CtrlR;
+		break;
+	case K_NORMAL_ALT:
+		ge->key.sym = GIIK_AltL;
+		break;
+	case K_NORMAL_ALTGR:
+		ge->key.sym = GIIK_AltR;
+		break;
+
 	default:
 		if (ke->key.sym < 0x80)
 			ge->key.sym = ke->key.sym;
 		else
 			return emZero;
 	}
+	/* Event types are the same */
 	ge->any.type = ke->any.type;
-	ge->key.label = ge->key.button = ge->key.sym;
+	/* Button number is the scancode */
+	ge->key.button = ke->key.code;
+	/* FIXME: Do labels */
+	ge->key.label = ge->key.sym;
+	
 	_giiEvQueueAdd(inp, ge);
 	
 	return (1 << ge->any.type);
 }
 
 static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
-	kii_event_t *ke)
+	const kii_event_t *ke)
 {
 
-	if (ke->any.type == KII_EV_PTR_STATE)
+	if (ke->any.type == KII_EV_PTR_STATE) {
+	
 		return emZero;
+	}
 
 	if (ke->any.type < KII_EV_PTR_BUTTON_PRESS) {
 
 		/* pointer move event */
     		_giiEventBlank(ge, sizeof(gii_pmove_event));
+		
 		switch (ke->any.type) {
 		
 		case KII_EV_PTR_RELATIVE:
-			ge->any.type = evPtrRelative; break;
+			ge->any.type = evPtrRelative;
+			break;
 			
 		case KII_EV_PTR_ABSOLUTE:
-			ge->any.type = evPtrAbsolute; break;
+			ge->any.type = evPtrAbsolute;
+			break;
 		
 		default:
 			return emZero;
@@ -154,45 +200,86 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 
 static gii_event_mask GII_kii_poll(gii_input *inp, void *arg)
 {
-	kii_event_t *ke;
+	const kii_event_t *ke;
 	gii_event_mask em = emZero;
 	gii_event ge;
 
-	if (!kiiEventAvailable(KII_CTX(inp)))
+	if (!kiiEventAvailable(KII_CTX(inp))) {
+	
 		return emZero;
+	}
 		
 	for (ke=kiiNextEvent(KII_CTX(inp));ke;ke=kiiNextEvent(KII_CTX(inp))) {
 
-		if ((1 << ke->any.type) & KII_EM_KEYBOARD)
+		if ((1 << ke->any.type) & KII_EM_KEYBOARD) {
+		
 			em |= GII_kii_handle_key(inp, &ge, ke);
-		else if ((1 << ke->any.type) & KII_EM_POINTER)
+		}
+		else if ((1 << ke->any.type) & KII_EM_POINTER) {
+		
 			em |= GII_kii_handle_ptr(inp, &ge, ke);
+		}
 	}
 
 	return em;
 }
 
+static void send_devinfo(gii_input *inp)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	
+	_giiEventBlank(&ev, size);
+	
+	ev.any.size = size;
+	ev.any.type = evCommand;
+	ev.any.origin = inp->origin;
+	ev.cmd.code = GII_CMDCODE_GETDEVINFO;
+	
+	dinfo = (gii_cmddata_getdevinfo *)&ev.cmd.data;
+	*dinfo = devinfo;
+	
+	_giiEvQueueAdd(inp, &ev);
+}
+
 static int GII_kii_send_event(gii_input *inp, gii_event *ev)
 {
-	return 0;
+	if (ev->any.target != inp->origin &&
+	    ev->any.target != GII_EV_TARGET_ALL) {
+	
+		return GGI_EEVNOTARGET;
+	}
+	
+	if (ev->any.type != evCommand) {
+	
+		return GGI_EEVUNKNOWN;
+	}
+	
+	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+	
+		send_devinfo(inp);
+		return 0;
+	}
+	
+	return GGI_EEVUNKNOWN;
 }
 
 static int GII_kii_close(gii_input *inp) 
 {
-    kii_priv *priv = KII_PRIV(inp);
+	kii_priv *priv = KII_PRIV(inp);
         
-    free(priv);
+	free(priv);
 
-    GIIDPRINT_MISC("kii: exit OK.\n");
+	GIIDPRINT_MISC("kii: exit OK.\n");
 
-    return 0;
+	return 0;
 }
 
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	kii_priv *priv;
-	int ret;
 
 	GIIDPRINT_MISC("kii starting. (args=%s,argptr=%p)\n",
 			args, argptr);
@@ -202,7 +289,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
-	if(_giiRegisterDevice(inp,&kii_devinfo,NULL)==0) {
+	if(_giiRegisterDevice(inp, &devinfo, NULL) == 0) {
 		
 		free(priv);
 		return GGI_ENOMEM;
@@ -215,9 +302,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	if (KII_EOK != kiiMapDevice(KII_CTX(inp))) {
-#if 0
-		kiiShutdown(KII_CTX(inp));
-#endif
+	
+		/* FIXME: kiiInit now leaks memory */
 		free(priv);	
 		return GGI_ENODEVICE;
 	}
@@ -226,9 +312,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_kii_poll;
 	inp->GIIclose     = GII_kii_close;
    
-#if 0
-	inp->targetcan = emPointer;
-#endif
 	inp->GIIseteventmask(inp, emAll);
 
 	inp->targetcan = emAll;
