@@ -42,13 +42,17 @@
 #define USE_TERMIOS
 #endif
 
-#define STDIN_OPTIONS  2
-
-static gg_option stdin_options[] =
+static const gg_option optlist[] =
 {
 	{ "noraw",   "no" },
 	{ "ansikey", "no" },
 };
+
+#define OPT_NORAW	0
+#define OPT_ANSIKEY	1
+
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
+
 
 typedef struct stdin_hook
 {
@@ -268,14 +272,18 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *str;
 	stdin_priv *priv;
+	gg_option options[NUM_OPTS];
 
 	GIIDPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
-		    args, argptr);
-	
+			args, argptr);
+
+	memcpy(options, optlist, sizeof(options));
+
 	/* handle args */
-	if ((str = getenv("GII_STDIN_OPTIONS")) != 0) {
-		if (ggParseOptions(str, stdin_options, STDIN_OPTIONS)
-		    == NULL) {
+	str = getenv("GII_STDIN_OPTIONS");
+	if (str != NULL) {
+		str = ggParseOptions(str, options, NUM_OPTS);
+		if (str == NULL) {
 			fprintf(stderr, "input-stdin: error in "
 				"$GII_STDIN_OPTIONS.\n");
 			return -1;
@@ -283,8 +291,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	
 	if (args) {
-		args = ggParseOptions((char *)args, stdin_options,
-				      STDIN_OPTIONS);
+		args = ggParseOptions((char *)args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "input-stdin: error in "
 				"arguments.\n");
@@ -304,7 +311,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->priv = priv;
         
-	if (tolower((int)stdin_options[1].result[0]) != 'n') {
+	if (tolower((int)options[OPT_ANSIKEY].result[0]) != 'n') {
 		priv->ansikey=1;
 	} else {
 		priv->ansikey = 0;
@@ -312,7 +319,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	priv->rawmode = 0;
 #ifdef USE_TERMIOS
-	if (tolower((int)stdin_options[0].result[0]) == 'n') {
+	if (tolower((int)options[OPT_NORAW].result[0]) == 'n') {
 		/* turn on `raw' mode (i.e. non-canonical mode) */
 		priv->rawmode = 1;
 		GII_stdin_setraw(inp);
