@@ -191,10 +191,10 @@ char *ggParseTarget(const char *str, char *target, int max)
                         |__str         |__result
  	
  		optlist[0].name: "parent"     (in)
- 		optlist11].name: "dither"     (in)
+ 		optlist[1].name: "dither"     (in)
  
  		optlist[0].result: "8"        (out)
- 		optlist11].result: "4"        (out)
+ 		optlist[1].result: "4"        (out)
 
 ******************************************************************************
 */
