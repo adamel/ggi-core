@@ -3517,6 +3517,7 @@ func_mode_link ()
 	    finalize_deplibs="$deplib $finalize_deplibs"
 	  else
 	    deplibs="$deplib $deplibs"
+	    test $linkmode = lib && inherited_linker_flags="$inherited_linker_flags $deplib"
 	  fi
 	  continue
 	  ;;
