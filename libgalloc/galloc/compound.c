@@ -37,12 +37,14 @@ int ggiGAAddSeeabove(ggiGA_resource_list *reqlist,
 {
 	int rc;
 	ggiGA_resource_handle tmp;
+
 	rc = ggiGAAdd(reqlist, props, rt, &tmp);
 	if (handle != NULL) handle[0] = tmp;
 	if (rc != GALLOC_OK) return rc;
+
 	tmp->res_state |= GA_STATE_SEEABOVE;
 	return rc;
-}	/* ggiGAAdd */
+}	/* ggiGAAddSeeabove */
 
 
 /* Determine if the resource is a cap.
@@ -89,6 +91,7 @@ int ggiGAIsCompoundHead(ggiGA_resource_handle handle)
 	return ((state == 0) ? 1 : 0);
 }	/* ggiGAIsCompoundHead */
 
+
 /* Determine if the resource has members below it in a compound resource.
  * Note: returns 0 on error, or 1 if the resource has members attached to it.
  */
@@ -112,6 +115,7 @@ int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 	return 0;
 }	/* ggiGAHasAttachedSeeAboves */
 
+
 /* Finds the head if the compound of the resource pointed to by handle */
 ggiGA_resource_handle ggiGAFindCompoundHead(ggiGA_resource_list list,
 					    ggiGA_resource_handle handle)
@@ -126,10 +130,12 @@ ggiGA_resource_handle ggiGAFindCompoundHead(ggiGA_resource_list list,
 	while (cur != handle) {
 		if (ggiGAIsCompoundHead(cur)) comp = cur;
 		cur = cur->next;
-	}
+	}	/* while */
+
 	if (ggiGAIsCompoundHead(cur)) comp = cur;
 	return comp;
-}
+}	/* ggiGAFindCompoundHead */
+
 
 /* Finds the last member of a compound resource */
 ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
@@ -188,13 +194,15 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 		rc = ggiGAAddMutual(list, &tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
 		if (rc != GALLOC_OK) return rc; /* limit damage. */
+
 		handle[0] = tmp;
 		tmp = tmp->next;
 		if (!ggiGAIsCap(tmp)) return 0;
+
 		rc = ggiGAAddMutual(list, &tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
 		return rc;
-	}
+	}	/* if */
 
 	while (ggiGAHasAttachedSeeAboves(list, current)) {
 		ggiGA_resource_handle tmp;
@@ -203,6 +211,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 		rc = ggiGAAddMutual(list, &tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
 		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
+
 		current = current->next;
 		if (handle[0] == NULL) handle[0] = tmp;
 	}	/* while */
