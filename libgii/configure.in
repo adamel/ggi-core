@@ -149,6 +149,13 @@ use_debug=$enableval)
 
 GGI_EXTRA_PATHS
 
+dnl
+dnl ========================================================================
+dnl Checks for platform specificas
+
+GGI_CHECK_DLOPEN
+GGI_CHECK_STRING_FUNCS
+
 dnl font-lock-mode prettyfier '
 dnl ========================================================================
 dnl Checks for libraries.
@@ -189,8 +196,6 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
 	termios.h vgl.h windows.h winsock.h winsock2.h dinput.h	\
-	mach-o/dyld.h						\
-	ApplicationServices/ApplicationServices.h
 	)
 
 
@@ -291,12 +296,9 @@ AC_FUNC_VPRINTF
 
 dnl Must undefine select here :-(
 unset ac_cv_func_select
-AC_CHECK_FUNCS(select pipe dlopen fcntl signal sigaction		\
-	readlink sched_yield inet_aton 					\
-	NSCreateObjectFileImageFromFile NSDestroyObjectFileImage	\
+AC_CHECK_FUNCS(select pipe fcntl signal sigaction	\
+	readlink sched_yield inet_aton 			\
 	atexit on_exit connect gethostbyname)
-
-GGI_CHECK_STRING_FUNCS
 
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
