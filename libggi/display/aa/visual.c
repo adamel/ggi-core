@@ -24,12 +24,10 @@
 */
 
 #include <unistd.h>
-#include <fcntl.h>
 #include <stdlib.h>
 #include <signal.h>
 
 #include "aavisual.h"
-#include "ggi-dl.h"
 
 /* 
  * We are guaranteed to have been checked already...

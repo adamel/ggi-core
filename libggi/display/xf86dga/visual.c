@@ -24,12 +24,9 @@
 */
 
 #include <unistd.h>
-#include <sys/fcntl.h>
-#include <sys/mman.h>
 #include <stdlib.h>
 #include <signal.h>
 
-#include "ggi-dl.h"
 #include "Xvisual.h"
 
 static int _GGIgetbpp(ggi_visual *vis)

@@ -26,7 +26,6 @@
 #include <string.h>
 
 #include "ggi-dl.h"
-#include "internal.h"
 #include "glidevisual.h"
 
 extern int        _GGIbpc;

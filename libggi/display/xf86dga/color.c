@@ -2,7 +2,7 @@
    Graphics library for GGI. 
    Palette driver for XF86.
 
-   Copyright (C) 1997 Steve Cheng <elmert@ipoline.com>
+   Copyright (C) 1997 Steve Cheng <steve@ggi-project.org>
    Copyright (C) 1997 Andreas Beck - becka@uni-duesseldorf.de
 
    If you do any modifications, I would like you to send diffs to me
@@ -24,7 +24,6 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
-#include "ggi-dl.h"
 #include "Xvisual.h"
 
 ggi_uint GGImapcolor(ggi_visual *vis,ggi_color *col)

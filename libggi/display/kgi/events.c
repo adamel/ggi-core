@@ -30,7 +30,6 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#include "debug.h"
 #include "ggi-dl.h"
 #include "../common/evqueue.inc"
 

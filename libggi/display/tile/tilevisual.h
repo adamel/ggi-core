@@ -20,6 +20,8 @@
  *
  */ 
 
+#include "ggi-dl.h"
+
 #define MAX_VISUALS 256		/* This is an outrage! */
 
 struct TileHooks {

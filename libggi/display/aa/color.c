@@ -24,10 +24,7 @@
 */
 
 #include <math.h>
-#include <sys/ioctl.h>
 
-#include "ggi-dl.h"
-#include "debug.h"
 #include "aavisual.h"
 
 /* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster

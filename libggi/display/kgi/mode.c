@@ -32,8 +32,6 @@
 #include <sys/mman.h>
 
 #include "ggi-dl.h"
-#include "internal.h"
-#include "debug.h"
 
 #include <kgi/ioctl.h>
 

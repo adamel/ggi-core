@@ -19,7 +19,6 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#include <ggi/types.h>
 #include <ncurses.h>
 #include "ggi-dl.h"
 

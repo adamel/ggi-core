@@ -25,11 +25,8 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
-#include <fcntl.h>
 #include <signal.h>
 
-#include "ggi-dl.h"
-#include "debug.h"
 #include "tilevisual.h"
 #include "../common/parsing.inc"
 

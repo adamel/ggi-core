@@ -34,7 +34,6 @@
 #include <time.h>
 #include <ctype.h>
 
-#include <ggi/keyboard.h>
 #include "TIvisual.h"
 
 #include "ggi-dl.h"

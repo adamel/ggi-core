@@ -28,9 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "debug.h"
 #include "aavisual.h"
-#include "ggi-dl.h"
 #include "../common/evqueue.inc"
 
 #define LATIN_KEY(x)    (x)
