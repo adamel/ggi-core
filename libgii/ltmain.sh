@@ -1,9 +1,9 @@
 # Generated from ltmain.m4sh; do not edit by hand
 
-# ltmain.sh (GNU libtool 1.1667.2.141 2005/01/26 17:53:24) 1.9g
+# ltmain.sh (GNU libtool 1.1667.2.175 2005/03/10 20:58:05) 1.9g
 # Written by Gordon Matzigkeit <gord@gnu.ai.mit.edu>, 1996
 
-# Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2003, 2004 Free Software Foundation, Inc.
+# Copyright (C) 1996, 1997, 1998, 1999, 2000, 2001, 2003, 2004, 2005 Free Software Foundation, Inc.
 # This is free software; see the source for copying conditions.  There is NO
 # warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
@@ -63,7 +63,7 @@
 #       compiler:		$LTCC
 #       compiler flags:		$LTCFLAGS
 #       linker:		$LD (gnu? $with_gnu_ld)
-#       $progname:		(GNU libtool 1.1667.2.141 2005/01/26 17:53:24) 1.9g
+#       $progname:		(GNU libtool 1.1667.2.175 2005/03/10 20:58:05) 1.9g
 #       automake:		$automake_version
 #       autoconf:		$autoconf_version
 #
@@ -72,8 +72,8 @@
 PROGRAM=ltmain.sh
 PACKAGE=libtool
 VERSION=1.9g
-TIMESTAMP=" 1.1667.2.141 2005/01/26 17:53:24"
-package_revision=1.1667.2.141
+TIMESTAMP=" 1.1667.2.175 2005/03/10 20:58:05"
+package_revision=1.1667.2.175
 
 ## --------------------- ##
 ## M4sh Initialization.  ##
@@ -466,7 +466,7 @@ func_version ()
         s/\((C)\)[ 0-9,-]*\( [1-9][0-9]*\)/\1\2/;
         p;
      }' < "$progpath"
-     exit $EXIT_SUCCESS
+     exit $?
 }
 
 # func_usage
@@ -480,7 +480,7 @@ func_usage ()
     }' < "$progpath"
     $ECHO
     $ECHO "run \`$progname --help | more' for full usage"
-    exit $EXIT_SUCCESS
+    exit $?
 }
 
 # func_help
@@ -499,7 +499,7 @@ func_help ()
 	s/\$autoconf_version/'"`(autoconf --version) 2>/dev/null |$SED 1q`"'/;
 	p;
      }' < "$progpath"
-    exit $EXIT_SUCCESS
+    exit $?
 }
 
 # func_missing_arg argname
@@ -586,7 +586,7 @@ func_config ()
       $SED -n "/$re_begincf TAG CONFIG: $tagname\$/,/$re_endcf TAG CONFIG: $tagname\$/p" < "$progpath"
     done
 
-    exit $EXIT_SUCCESS
+    exit $?
 }
 
 # func_features
@@ -605,7 +605,7 @@ func_features ()
       $ECHO "disable static libraries"
     fi
 
-    exit $EXIT_SUCCESS
+    exit $?
 }
 
 # func_enable_tag tagname
@@ -826,7 +826,7 @@ Otherwise, only FILE itself is deleted using RM."
     $ECHO
     $ECHO "Try \`$progname --help' for more information about other modes."
 
-    exit $EXIT_SUCCESS
+    exit $?
 }
 
 # Parse options once, thoroughly.  This comes as soon as possible in
@@ -1025,7 +1025,8 @@ _LT_EOF
 # Need a lot of goo to handle *both* DLLs and import libs
 # Has to be a shell function in order to 'eat' the argument
 # that is supplied when $file_magic_command is called.
-func_win32_libid () {
+func_win32_libid ()
+{
   $opt_debug
   win32_libid_type="unknown"
   win32_fileres=`file -L $1 2>/dev/null`
@@ -1067,7 +1068,8 @@ func_win32_libid () {
 # Only attempt this if the compiler in the base compile
 # command doesn't match the default compiler.
 # arg is usually of the form 'gcc ...'
-func_infer_tag () {
+func_infer_tag ()
+{
     $opt_debug
     if test -n "$available_tags" && test -z "$tagname"; then
       CC_quoted=
@@ -1122,7 +1124,8 @@ func_infer_tag () {
 # func_generate_dlsyms outputname originator pic_p
 # Extract symbols from dlprefiles and create ${outputname}S.o with
 # a dlpreopen symbol table.
-func_generate_dlsyms () {
+func_generate_dlsyms ()
+{
     $opt_debug
     my_outputname="$1"
     my_originator="$2"
@@ -1186,24 +1189,24 @@ extern \"C\" {
 
 	  # Prepare the list of exported symbols
 	  if test -z "$export_symbols"; then
-	    export_symbols="$output_objdir/$output.exp"
+	    export_symbols="$output_objdir/$outputname.exp"
 	    $run $RM $export_symbols
 	    $run eval "${SED} -n -e '/^: @PROGRAM@$/d' -e 's/^.* \(.*\)$/\1/p' "'< "$nlist" > "$export_symbols"'
 	    case $host in
 	    *cygwin* | *mingw* )
-              $run eval "${ECHO} EXPORTS "'> "$output_objdir/$output.def"'
-              $run eval 'cat "$export_symbols" >> "$output_objdir/$output.def"'
+              $run eval "${ECHO} EXPORTS "'> "$output_objdir/$outputname.def"'
+              $run eval 'cat "$export_symbols" >> "$output_objdir/$outputname.def"'
 	      ;;
 	    esac
 	  else
-	    $run eval "${SED} -e 's/\([][.*^$]\)/\\\1/g' -e 's/^/ /' -e 's/$/$/'"' < "$export_symbols" > "$output_objdir/$output.exp"'
+	    $run eval "${SED} -e 's/\([ ][.*^$]\)/\\\1/g' -e 's/^/ /' -e 's/$/$/'"' < "$export_symbols" > "$output_objdir/$outputname.exp"'
 	    case $host in
 	    *cygwin | *mingw* )
-	      $run eval "${ECHO} EXPORTS "'> "$output_objdir/$output.def"'
-	      $run eval 'cat "$output_objdir/$output.exp" >> "$output_objdir/$output.def"'
+	      $run eval "${ECHO} EXPORTS "'> "$output_objdir/$outputname.def"'
+	      $run eval 'cat "$output_objdir/$outputname.exp" >> "$output_objdir/$outputname.def"'
 	      ;;
 	    esac
-	    $run eval '$GREP -f "$output_objdir/$output.exp" < "$nlist" > "$nlist"T'
+	    $run eval '$GREP -f "$output_objdir/$outputname.exp" < "$nlist" > "$nlist"T'
 	    $run eval '$MV "$nlist"T "$nlist"'
 	  fi
 	fi
@@ -1356,7 +1359,8 @@ static const void *lt_preloaded_setup() {
 }
 
 # func_extract_an_archive dir oldlib
-func_extract_an_archive () {
+func_extract_an_archive ()
+{
     $opt_debug
     f_ex_an_ar_dir="$1"; shift
     f_ex_an_ar_oldlib="$1"
@@ -1396,7 +1400,8 @@ func_extract_an_archive () {
 
 
 # func_extract_archives gentop oldlib ...
-func_extract_archives () {
+func_extract_archives ()
+{
     $opt_debug
     my_gentop="$1"; shift
     my_oldlibs=${1+"$@"}
@@ -1435,14 +1440,13 @@ func_extract_archives () {
 	    for darwin_arch in  $darwin_arches ; do
 	      func_mkdir_p "unfat-$$/${darwin_base_archive}-${darwin_arch}"
 	      lipo -thin $darwin_arch -output "unfat-$$/${darwin_base_archive}-${darwin_arch}/${darwin_base_archive}" "${darwin_archive}"
-	      # Remove the table of contents from the thin files.
-	      $AR d "unfat-$$/${darwin_base_archive}-${darwin_arch}/${darwin_base_archive}" __.SYMDEF 2>/dev/null || true
-	      $AR d "unfat-$$/${darwin_base_archive}-${darwin_arch}/${darwin_base_archive}" __.SYMDEF\ SORTED 2>/dev/null || true
-	      func_extract_an_archive "unfat-$$/${darwin_base_archive}-${darwin_arch}" "${darwin_base_archive}"
+	      cd "unfat-$$/${darwin_base_archive}-${darwin_arch}"
+	      func_extract_an_archive "`pwd`" "${darwin_base_archive}"
+	      cd "$darwin_curdir"
 	      $RM "unfat-$$/${darwin_base_archive}-${darwin_arch}/${darwin_base_archive}"
 	    done # $darwin_arches
             ## Okay now we've a bunch of thin objects, gotta fatten them up :)
-	    darwin_filelist=`find unfat-$$ -type f | xargs basename | sort -u | $NL2SP`
+	    darwin_filelist=`find unfat-$$ -type f -name \*.o -print -o -name \*.lo -print| xargs basename | sort -u | $NL2SP`
 	    darwin_file=
 	    darwin_files=
 	    for darwin_file in $darwin_filelist; do
@@ -3085,6 +3089,12 @@ func_mode_link ()
 
       -mt|-mthreads|-kthread|-Kthread|-pthread|-pthreads|--thread-safe)
 	compiler_flags="$compiler_flags $arg"
+	compile_command="$compile_command $arg"
+	finalize_command="$finalize_command $arg"
+	case "$new_inherited_linker_flags " in
+	    *" $arg "*) ;;
+	    * ) new_inherited_linker_flags="$new_inherited_linker_flags $arg" ;;
+	esac
 	continue
 	;;
 
@@ -3570,12 +3580,6 @@ func_mode_link ()
 	    finalize_deplibs="$deplib $finalize_deplibs"
 	  else
 	    compiler_flags="$compiler_flags $deplib"
-	    if test "$linkmode" = lib ; then
-		case "$new_inherited_linker_flags " in
-		    *" $deplib "*) ;;
-		    * ) new_inherited_linker_flags="$new_inherited_linker_flags $deplib" ;;
-		esac
-	    fi
 	  fi
 	  continue
 	  ;;
@@ -3804,6 +3808,8 @@ func_mode_link ()
 	# it will not redefine variables installed, or shouldnotlink
 	installed=yes
 	shouldnotlink=no
+	avoidtemprpath=
+
 
 	# Read the .la file
 	case $lib in
@@ -3914,6 +3920,7 @@ func_mode_link ()
 	    dir="$libdir"
 	    absdir="$libdir"
 	  fi
+	  test "X$hardcode_automatic" = Xyes && avoidtemprpath=yes
 	else
 	  if test ! -f "$ladir/$objdir/$linklib" && test -f "$abs_ladir/$linklib"; then
 	    dir="$ladir"
@@ -4001,7 +4008,7 @@ func_mode_link ()
 	  if test -n "$library_names" &&
 	     { test "$prefer_static_libs" = no || test -z "$old_library"; }; then
 	    # We need to hardcode the library path
-	    if test -n "$shlibpath_var"; then
+	    if test -n "$shlibpath_var" && test -z "$avoidtemprpath" ; then
 	      # Make sure the rpath contains only unique directories.
 	      case "$temp_rpath " in
 	      *"$absdir:"*) ;;
@@ -4698,7 +4705,7 @@ func_mode_link ()
 
 	# Check that each of the things are valid numbers.
 	case $current in
-	0 | [1-9] | [1-9][0-9] | [1-9][0-9][0-9]) ;;
+	0|[1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]) ;;
 	*)
 	  func_error "CURRENT \`$current' is not a nonnegative integer"
 	  func_fatal_error "\`$vinfo' is not valid version information"
@@ -4706,7 +4713,7 @@ func_mode_link ()
 	esac
 
 	case $revision in
-	0 | [1-9] | [1-9][0-9] | [1-9][0-9][0-9]) ;;
+	0|[1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]) ;;
 	*)
 	  func_error "REVISION \`$revision' is not a nonnegative integer"
 	  func_fatal_error "\`$vinfo' is not valid version information"
@@ -4714,7 +4721,7 @@ func_mode_link ()
 	esac
 
 	case $age in
-	0 | [1-9] | [1-9][0-9] | [1-9][0-9][0-9]) ;;
+	0|[1-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]) ;;
 	*)
 	  func_error "AGE \`$age' is not a nonnegative integer"
 	  func_fatal_error "\`$vinfo' is not valid version information"

@@ -9,12 +9,16 @@ AC_CHECK_SIZEOF(int, 4)
 AC_CHECK_SIZEOF(long, 4)
 AC_CHECK_SIZEOF(long long, 8)
 AC_CHECK_SIZEOF(__int64)
+AC_CHECK_SIZEOF(void *, 8)
 
 AC_CHECK_SIZEOF(ssize_t)
 AC_CHECK_SIZEOF(SSIZE_T, , [$ac_includes_default
 			    #ifdef HAVE_WINDOWS_H
 			    #include <windows.h>
 			    #endif])
+
+dnl POSIX: 7.18.1.4 Integer types capable of holding object pointers
+AC_CHECK_TYPES([intptr_t, uintptr_t])
 
 
 if test "$ac_cv_sizeof_int" = "1"; then
@@ -81,6 +85,42 @@ else
   AC_MSG_RESULT(Using type $GGI_64 for 64-bit integers)
 fi
 
+
+dnl POSIX: 7.18.1.4 Integer types capable of holding object pointers
+
+if test "$ac_cv_type_intptr_t" = "yes"; then
+  AC_SUBST(INTPTR_T, [intptr_t])
+else
+  if test "$ac_cv_sizeof_void_p" = "1"; then
+    AC_SUBST(INTPTR_T, ["signed $GGI_8"])
+  fi
+  if test "$ac_cv_sizeof_void_p" = "2"; then
+    AC_SUBST(INTPTR_T, ["signed $GGI_16"])
+  fi
+  if test "$ac_cv_sizeof_void_p" = "4"; then
+    AC_SUBST(INTPTR_T, ["signed $GGI_32"])
+  fi
+  if test "$ac_cv_sizeof_void_p" = "8"; then
+    AC_SUBST(INTPTR_T, ["signed $GGI_64"])
+  fi
+fi
+
+if test "$ac_cv_type_uintptr_t" = "yes"; then
+  AC_SUBST(UINTPTR_T, [uintptr_t])
+else
+  if test "$ac_cv_sizeof_void_p" = "1"; then
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_8"])
+  fi
+  if test "$ac_cv_sizeof_void_p" = "2"; then
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_16"])
+  fi
+  if test "$ac_cv_sizeof_void_p" = "4"; then
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_32"])
+  fi
+  if test "$ac_cv_sizeof_void_p" = "8"; then
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_64"])
+  fi
+fi
 
 AC_MSG_CHECKING([for ssize_t])
 if test "$ac_cv_sizeof_ssize_t" != "0"; then

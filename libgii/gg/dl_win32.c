@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>
 #include "plat.h"
 
 #include <windows.h>

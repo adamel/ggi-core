@@ -35,3 +35,6 @@ int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
 		   unsigned int *oldcode);
 
 uint32 _gii_xev_buttontrans(unsigned int button);
+
+uint32 basic_trans(KeySym sym, int islabel);
+

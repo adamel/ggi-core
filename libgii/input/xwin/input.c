@@ -502,7 +502,8 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 		   Well, this makes GCC happy at least... */
 		while(0){};
 	}
-	ggUnlock(priv->lock);
+	if(priv->lock)
+		ggUnlock(priv->lock);
 
 	if (havecached) {
 		_giiEvQueueAdd(inp, &releasecache);

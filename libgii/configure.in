@@ -15,6 +15,9 @@ AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
 AM_MAINTAINER_MODE
 
 
+AC_CANONICAL_BUILD
+AC_CANONICAL_HOST
+
 dnl ========================================================================
 dnl Set some defaults
 
@@ -38,6 +41,54 @@ GGSUBDIRS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
 DEMOS=""
+
+
+dnl Common usable Targets
+build_file_input="auto"
+build_kii_input="auto"
+build_mouse_input="auto"
+build_null_input="auto"
+build_stdin_input="auto"
+build_tcp_input="auto"
+build_x_input="auto"
+build_xwin_input="auto"
+
+
+dnl specific X Targets
+build_xf86dga_input="auto"
+
+
+dnl FreeBSD specific Targets
+build_vgl_input="auto"
+
+dnl Linux specific Targets
+build_ipaq_ts_input="auto"
+build_linux_evdev_input="auto"
+build_linux_joy_input="auto"
+build_linux_kbd_input="auto"
+build_linux_mouse_input="auto"
+build_lk201_input="auto"
+build_zaurus_ts_input="auto"
+
+dnl MacOS X specific Targets
+build_cocoa_input="auto"
+build_quartz_input="auto"
+
+dnl Win32 specific Targets
+build_directx_input="auto"
+
+dnl misc targets
+build_pcjoy_input="auto"
+build_spaceorb_input="auto"
+
+
+dnl filters
+build_keytrans_filter="auto"
+build_mouse_filter="auto"
+build_save_filter="auto"
+build_tcp_filter="auto"
+
+
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -65,7 +116,13 @@ dnl Safe confdefs.h and config.log
 cp ./confdefs.h ./conf.bak
 mv ./config.log ./conf.log
 
-$SHELL ${srcdir}/genlibtool --quiet
+save_cache_file="$cache_file"
+cache_file=./genlibtool.cache
+>$cache_file
+AC_CACHE_SAVE
+cache_file="$save_cache_file"
+
+$SHELL ${srcdir}/genlibtool --quiet --cache-file=./genlibtool.cache
 
 dnl Restore confdefs.h and config.log
 if test ! -f ./confdefs.h; then
@@ -128,6 +185,9 @@ build_x_input=$enableval)
 AC_ARG_ENABLE(xwin,
 [  --disable-xwin          don't build the xwin inputlib],
 build_xwin_input=$enableval)
+AC_ARG_ENABLE(xf86dga,
+[  --disable-xf86dga       don't build the xf86dga inputlib],
+build_xf86dga_input=$enableval)
 AC_ARG_ENABLE(mouse,
 [  --disable-mouse         don't build the mouse inputlib],
 build_mouse_input=$enableval)
@@ -527,17 +587,115 @@ dnl Checks for target-specific libraries and headers
 
 AC_PATH_XTRA
 
-if test "x$ac_cv_header_linux_h3600_ts_h" = "xyes"; then
-	build_ipaq_ts_input="yes"
+if test "x$no_x" = "xyes"; then
+	build_x_input="no"
+	build_xwin_input="no"
+	build_xf86dga_input="no"
 else
-	build_ipaq_ts_input="no"
+
+dnl This is necessary as there are plattforms, where
+dnl $(ac_)x_includes does NOT belong to the default search
+dnl path. Darwin is such a system, for example.
+dnl $(ac_)x_includes contains the right path to the X
+dnl includes (/usr/X11R6/include on most systems).
+
+   cflags_old="$CFLAGS"
+   cppflags_old="$CPPFLAGS"
+   if test -z "$x_includes" -o "x$x_includes" = "xNONE"; then
+	x_includes="$ac_x_includes"
+   fi
+   if test -n "$x_includes" -a "x$x_includes" != "xNONE"; then
+	CFLAGS="$CFLAGS -I$x_includes"
+	CPPFLAGS="$CPPFLAGS -I$x_includes"
+   fi
+
+   AC_CHECK_HEADERS(X11/extensions/xf86dga.h, [], [],
+		[#include <X11/Xlib.h])
+   CFLAGS="$cflags_old"
+   CPPFLAGS="$cppflags_old"
+
+   if test "x$ac_cv_header_X11_extensions_xf86dga_h" != "xyes"; then
+	build_xf86dga_input="no"
+   fi
+
+   AC_CHECK_LIB(Xxf86dga_pic, XF86DGAQueryVersion,
+	x_helper_xf86dga_libs="-lXxf86dga_pic",
+	AC_CHECK_LIB(Xxf86dga, XF86DGAQueryVersion,
+		x_helper_xf86dga_libs="-lXxf86dga",
+		build_xf86dga_input="no",
+		[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ]),
+	[ $X_LIBS -lXext -lX11 $X_EXTRA_LIBS ])
+
 fi
 
+
+build_ipaq_ts_input="no"
+if test "x$ac_cv_header_linux_h3600_ts_h" = "xyes"; then
+	build_ipaq_ts_input="yes"
+fi
+
+build_zaurus_ts_input="no"
 if test "x$ac_cv_header_asm_sharp_ts_h" = "xyes"; then
 	build_zaurus_ts_input="yes"
-else
-	build_zaurus_ts_input="no"
 fi
+
+if test "x$ac_cv_header_unistd_h" != "xyes"; then
+	build_stdin_input="no"
+	build_mouse_input="no"
+	build_linux_mouse_input="no"
+	build_pcjoy_input="no"
+	build_lk201_input="no"
+fi
+
+if test "x$non_network_fd" != "xyes"; then
+	build_stdin_input="no"
+	build_mouse_input="no"
+	build_linux_mouse_input="no"
+fi
+
+if test "x$ac_cv_header_linux_keyboard_h" != "xyes"; then
+	build_linux_kbd_input="no"
+fi
+
+if test "x$ac_cv_header_linux_joystick_h" != "xyes"; then
+	build_linux_joy_input="no"
+fi
+
+if test "x$ac_cv_header_linux_evdev_input_h" != "xyes"; then
+	build_linux_evdev_input="no"
+fi
+
+if test "x$ac_cv_header_sys_ioctl_h" != "xyes"; then
+	build_spaceorb_input="no"
+fi
+
+if test "x$ac_cv_header_termios_h" != "xyes"; then
+	build_spaceorb_input="no"
+	build_lk201_input="no"
+fi
+
+if test "x$ac_cv_header_vgl_h" != "xyes"; then
+	build_vgl_input="no"
+fi
+
+if test "x$ac_cv_header_dinput_h" != "xyes"; then
+	build_directx_input="no"
+fi
+
+if test "x$ac_cv_header_asm_io_h" != "xyes"; then
+	build_pcjoy_input="no"
+fi
+
+
+AC_EGREP_CPP(wonkdummy,
+     [#include <linux/joystick.h>
+#ifdef JSIOCGVERSION
+      wonkdummy
+#endif
+],  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
+    build_linux_joy_input="yes",
+    build_linux_joy_input="no")
+
 
 if test "x$ac_cv_header_ApplicationServices_ApplicationServices_h" != "xno"; then
   AC_CHECK_HEADER(ApplicationServices/ApplicationServices.h,
@@ -597,191 +755,171 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build file inputlib)
-if test "x$build_file_input" != "xno"; then
+if test "x$build_file_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS file"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build ipaq_touchscreen inputlib)
-if test "x$build_ipaq_ts_input" != "xno"; then
+if test "x$build_ipaq_ts_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS ipaq_touchscreen"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build zaurus_touchscreen inputlib)
-if test "x$build_zaurus_ts_input" != "xno"; then
+if test "x$build_zaurus_ts_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS touchscreen"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 
 AC_MSG_CHECKING(if we should build tcp inputlib)
-if test "x$build_tcp_input" != "xno"; then
+if test "x$build_tcp_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS tcp"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build stdio inputlib)
-if test "x$build_stdio_input" != "xno" -a \
-	"x$ac_cv_header_unistd_h" = "xyes" -a \
-	"x$non_network_fd" = "xyes"; then
+if test "x$build_stdin_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build x inputlib)
-if test "x$build_x_input" != "xno" -a "x$no_x" != "xyes"; then
+if test "x$build_x_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS x"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build xwin inputlib)
-if test "x$build_xwin_input" != "xno" -a "x$no_x" != "xyes"; then
+if test "x$build_xwin_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS xwin"
   AC_MSG_RESULT(yes)
-else
+fi
+
+AC_MSG_CHECKING(if we should build xf86dga inputlib)
+if test "x$build_xf86dga_input" = "xno"; then
   AC_MSG_RESULT(no)
+else
+  INPUTSUBDIRS="$INPUTSUBDIRS xf86dga"
+  AC_MSG_RESULT(yes)
 fi
 
 AC_MSG_CHECKING(if we should build mouse inputlib)
-if test "x$build_mouse_input" != "xno" -a \
-	"x$ac_cv_header_unistd_h" = "xyes" -a \
-	"x$non_network_fd" = "xyes"; then
+if test "x$build_mouse_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build linux-mouse inputlib)
-if test "x$build_linux_mouse_input" != "xno" -a \
-	"x$ac_cv_header_sys_ioctl_h" = "xyes" -a \
-	"x$ac_cv_header_termios_h" = "xyes"; then
+if test "x$build_linux_mouse_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build linux-kbd inputlib)
-if test "x$build_linux_kbd_input" != "xno" -a \
-	"x$ac_cv_header_linux_keyboard_h" = "xyes"; then
+if test "x$build_linux_kbd_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build linux-joy inputlib)
-if test "x$build_linux_joy_input" != "xno" -a \
-	"x$ac_cv_header_linux_joystick_h" = "xyes"; then
-  AC_EGREP_CPP(wonkdummy,
-     [#include <linux/joystick.h>
-#ifdef JSIOCGVERSION
-      wonkdummy
-#endif
-],  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
-    AC_MSG_RESULT(yes),
-    AC_MSG_RESULT(no))
-else
+if test "x$build_linux_joy_input" = "xno"; then
   AC_MSG_RESULT(no)
+else
+  AC_MSG_RESULT(yes)
 fi
 
 AC_MSG_CHECKING(if we should build linux-evdev inputlib)
-if test "x$build_linux_evdev_input" != "xno" -a \
-	"x$ac_cv_header_linux_input_h" = "xyes"; then
+if test "x$build_linux_evdev_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS linux_evdev"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build spaceorb inputlib)
-if test "x$build_spaceorb_input" != "xno" -a \
-	"x$ac_cv_header_sys_ioctl_h" = "xyes" -a \
-	"x$ac_cv_header_termios_h" = "xyes"; then
+if test "x$build_spaceorb_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build vgl inputlib)
-if test "x$build_vgl_input" != "xno" -a \
-	"x$ac_cv_header_vgl_h" = "xyes"; then
+if test "x$build_vgl_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS vgl"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build directx inputlib)
-if test "x$build_directx_input" != "xno" -a \
-	"x$ac_cv_header_dinput_h" = "xyes"; then
+if test "x$build_directx_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS directx"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build pcjoy inputlib)
-if test "x$build_pcjoy_input" = "xyes" -a \
-	"x$ac_cv_header_unistd_h" = "xyes" -a \
-	"x$ac_cv_header_asm_io_h" = "xyes"; then
+if test "x$build_pcjoy_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build lk201 inputlib)
-if test "x$build_lk201_input" = "xyes" -a \
-	"x$ac_cv_header_unistd_h" = "xyes" -a \
-	"x$ac_cv_header_termios_h" = "xyes"; then
+if test "x$build_lk201_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS lk201"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build kii inputlib)
-if test "x$build_kii_input" != "xno" ; then
+if test "x$build_kii_input" = "xno" ; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS kii"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build cocoa inputlib)
-if test "x$build_cocoa_input" != "xno" -a \
-	"x$ac_cv_header_ApplicationServices_ApplicationServices_h" = "xyes"
-then
+if test "x$build_cocoa_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS cocoa"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build quartz inputlib)
-if test "x$build_quartz_input" != "xno" -a \
-	"x$ac_cv_header_ApplicationServices_ApplicationServices_h" = "xyes"
-then
+if test "x$build_quartz_input" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   INPUTSUBDIRS="$INPUTSUBDIRS quartz"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 
@@ -789,23 +927,35 @@ dnl ========================================================================
 dnl Check for filterlibs
 
 AC_MSG_CHECKING(if we should build mouse emulation filterlib)
-FILTERSUBDIRS="$FILTERSUBDIRS mouse"
-AC_MSG_RESULT(yes)
+if test "x$build_mouse_filter" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  FILTERSUBDIRS="$FILTERSUBDIRS mouse"
+  AC_MSG_RESULT(yes)
+fi
 
 AC_MSG_CHECKING(if we should build key translation filterlib)
-FILTERSUBDIRS="$FILTERSUBDIRS keytrans"
-AC_MSG_RESULT(yes)
+if test "x$build_keytrans_filter" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  FILTERSUBDIRS="$FILTERSUBDIRS keytrans"
+  AC_MSG_RESULT(yes)
+fi
 
 AC_MSG_CHECKING(if we should build save filterlib)
-FILTERSUBDIRS="$FILTERSUBDIRS save"
-AC_MSG_RESULT(yes)
+if test "x$build_save_filter" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  FILTERSUBDIRS="$FILTERSUBDIRS save"
+  AC_MSG_RESULT(yes)
+fi
 
 AC_MSG_CHECKING(if we should build tcp filterlib)
-if test "x$build_tcp_filter" != "xno"; then
+if test "x$build_tcp_filter" = "xno"; then
+  AC_MSG_RESULT(no)
+else
   FILTERSUBDIRS="$FILTERSUBDIRS tcp"
   AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
 fi
 
 
@@ -903,7 +1053,7 @@ dnl Fixup exports of replacement for missing functions from libgg
 
 if test "x$ac_cv_func_memcmp_working" != "xyes"; then
 	AC_SUBST(REPLACE_MEMCMP, ["#define _GG_REPLACE_MEMCMP"])
-	GG_EXTRA_SYMBOLS="ggmemcmp
+	GG_EXTRA_SYMBOLS="_gg_memcmp
 $GG_EXTRA_SYMBOLS"
 	gg_link_with_replace=yes
 else
@@ -912,7 +1062,7 @@ fi
 
 if test "x$ac_cv_func_strtoul" != "xyes"; then
 	AC_SUBST(REPLACE_STRTOUL, ["#define _GG_REPLACE_STRTOUL"])
-	GG_EXTRA_SYMBOLS="ggstrtoul
+	GG_EXTRA_SYMBOLS="_gg_strtoul
 $GG_EXTRA_SYMBOLS"
 	gg_link_with_replace=yes
 else
@@ -921,12 +1071,12 @@ fi
 
 if test "x$ac_cv_func_getopt" != "xyes"; then
 	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
-	GG_EXTRA_SYMBOLS="gggetopt
-ggopterr
-ggoptind
-ggoptopt
-ggoptreset
-ggoptarg
+	GG_EXTRA_SYMBOLS="_gg_getopt
+_gg_opterr
+_gg_optind
+_gg_optopt
+_gg_optreset
+_gg_optarg
 $GG_EXTRA_SYMBOLS"
 	gg_link_with_replace=yes
 else
@@ -940,7 +1090,7 @@ if test "x$ac_cv_func_snprintf" != "xyes"; then
 	else
 		AC_LIBOBJ([snprintf])
 		AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
-		GG_EXTRA_SYMBOLS="ggsnprintf
+		GG_EXTRA_SYMBOLS="_gg_snprintf
 $GG_EXTRA_SYMBOLS"
 		gg_link_with_replace=yes
 	fi
@@ -958,7 +1108,7 @@ if test "x$ac_cv_func_vsnprintf" != "xyes"; then
 			AC_LIBOBJ([snprintf])
 		fi
 		AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
-		GG_EXTRA_SYMBOLS="ggvsnprintf
+		GG_EXTRA_SYMBOLS="_gg_vsnprintf
 $GG_EXTRA_SYMBOLS"
 		gg_link_with_replace=yes
 	fi
@@ -1038,30 +1188,6 @@ if test -n "$gg_link_with_replace"; then
 	REPLACELIB="-L\$(top_builddir)/gg/lib -lreplace"
 	AC_SUBST(REPLACELIB)
 fi
-
-dnl ========================================================================
-dnl Incantatory stuff for built-in module black magic (don't try this at home)
-
-AC_MSG_NOTICE([======= Preparing built-in modules =======])
-
-GII_BUILTIN_SOURCES=""
-GII_BUILTIN_LIBS=""
-
-# Clean up all builtin framework files
-rm -rf ${srcdir}/builtins.gii
-#rm filter/*/config.h input/*/config.h filter/*/KEEPSYMBOL input/*/KEEPSYMBOL
-
-# Prepare all 
-mkdir ${srcdir}/builtins.gii
-for I in ${FILTERSUBDIRS}; do
-  echo filter/$I >> ${srcdir}/builtins.gii/filter.conf
-done
-for I in ${INPUTSUBDIRS}; do
-  echo input/$I >> ${srcdir}/builtins.gii/input.conf
-done
-$SHELL ${srcdir}/genbuiltins.sh  ${srcdir}/builtins.gii
-
-AC_MSG_NOTICE([======= built-in modules done =======])
 
 dnl ========================================================================
 dnl Write output
@@ -1172,6 +1298,7 @@ input/lk201/Makefile
 input/kii/Makefile
 input/cocoa/Makefile
 input/quartz/Makefile
+input/xf86dga/Makefile
 filter/Makefile
 filter/mouse/Makefile
 filter/keytrans/Makefile
