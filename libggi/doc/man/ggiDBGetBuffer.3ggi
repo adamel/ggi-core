@@ -2,7 +2,7 @@
 .\" You can find this tool at: <http://shell.ipoline.com/~elmert/prog/docbook2man>
 .\" If you see any bugs, have improvements, etc., I (Steve Cheng, <steve@ggi-project.org>) 
 .\" would like to hear about them.  Thanks.
-.TH "ggiDBGetBuffer" "3ggi" "January 1999" "GGI" "LibGGI DocBook"
+.TH "ggiDBGetBuffer" "3ggi" "March 1999" "GGI" "LibGGI DocBook"
 .SH NAME
 ggiDBGetNumBuffers, ggiDBGetBuffer \- Get DirectBuffers from a visual
 .SH SYNOPSIS
@@ -24,6 +24,15 @@ n-1, where n is the number returned by \fBggiDBGetNumBuffers\fP.
 .PP
 Pixel-linear buffers have type==GGI_DB_SIMPLE_PLB | GGI_DB_NORMAL.
 You're on your own now.
+.PP
+Note that DirectBuffers need to be 'acquired' (i.e. locked) before
+using.  An acquire is done by using
+\fBggiResourceAcquire\fP(3)
+and it is released by calling
+\fBggiResourceRelease\fP(3).
+Beware that the \fBread\fP, \fBwrite\fP and
+\fBstride\fP fields of the DirectBuffer may be changed by an acquire, and that they
+may be \fBNULL\fP or invalid when the DirectBuffer is not acquired.
 .SH RETURN VALUE
 .PP
 \fBggiDBGetNumBuffers\fP returns the number of DirectBuffers

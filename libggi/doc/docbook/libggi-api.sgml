@@ -896,7 +896,10 @@ ggiSetMode(&amp;sug_mode);
 
 </Para>
 
-</RefSect1></RefEntry><RefEntry ID="ref-ggiParseMode">
+</RefSect1>
+</RefEntry>
+
+<RefEntry ID="ref-ggiParseMode">
 
 <RefMeta><RefEntryTitle>ggiParseMode</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiParseMode/<RefPurpose/Parse a text mode-string into
@@ -911,9 +914,11 @@ a mode</RefPurpose></RefNameDiv>
 
 <RefSect1>
 <Title/Description/
+<Comment>!!! Outdated documentation: this format is obsolete and is INVALID !!!
+Will fix ASAP -steve</Comment>
 <Para>
 <Function/ggiParseMode/ parses a string into a <StructName/ggi_mode/, using
-the following template:
+the following template:  
 
 <Synopsis>
 <Property/visible-x/ x <Property/visible-y/ 
@@ -1985,6 +1990,7 @@ Read and write access to the buffer is done using load and store
 instructions of the host CPU. The access width and alignment requirements
 are assumed to be the same as the host CPU.
 </Para>
+
 <Para>
 Read operations should be performed using the <Property/read/ buffer and write
 operations should be performed using the <Property/write/ buffer. These might
@@ -1994,6 +2000,25 @@ write-only or read-only buffers, which might be caused by hardware
 limitations. Such buffers are not suited to do Read-Modify-Write operations,
 so take care.
 </Para>
+
+<Para>
+More importantly, (certain) DirectBuffers need to be explicitly acquired
+(i.e. locked) before using (accessing their pointers).  
+Such a situation may arise if the underlying target supports mixed
+acceleration and framebuffer access, but they cannot occur at the same
+time.  In that case, LibGGI needs to be informed when the application is using the
+framebuffer.  An acquire is done by using 
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum/3/</>
+and it is released by calling
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum/3/</>.
+</Para>
+
+<Para>
+Be aware that the <StructField/read/, <StructField/write/ and <StructField/stride/
+fields of the DirectBuffer may be changed by an acquire, and that they may be
+<Symbol/NULL/ or invalid when the DirectBuffer is not acquired.
+</Para>
+
 <Sect2>
 <Title/Paged Buffers/
 
@@ -2154,7 +2179,21 @@ n-1, where n is the number returned by <Function/ggiDBGetNumBuffers/.
 Pixel-linear buffers have type==GGI_DB_SIMPLE_PLB | GGI_DB_NORMAL.
 You're on your own now.
 </Para>
-</RefSect1><RefSect1>
+
+<Para>
+Note that DirectBuffers need to be 'acquired' (i.e. locked) before
+using.  An acquire is done by using
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum/3/</>
+and it is released by calling
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum/3/</>.
+Beware that the <StructField/read/, <StructField/write/ and
+<StructField/stride/ fields of the DirectBuffer may be changed by an acquire, and that they
+may be <Symbol/NULL/ or invalid when the DirectBuffer is not acquired.
+</Para>
+
+</RefSect1>
+
+<RefSect1>
 <Title/Return value/
 
 <Para><Function/ggiDBGetNumBuffers/ returns the number of DirectBuffers
@@ -2163,7 +2202,9 @@ available. <ReturnValue/0/ indicates that no DirectBuffers are available.
 <Para><Function/ggiDBGetBuffer/ returns a pointer to a DirectBuffer
 structure.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/Examples/
 
 <Example>
@@ -2248,6 +2289,92 @@ for(i = 0; i < numbufs; i++)
 
 </RefSect1></RefEntry></Sect1></Chapter><Chapter>
 <Title/Miscellaneous functions/
+
+<RefEntry>
+<RefMeta><RefEntryTitle>ggiResourceAcquire</RefEntryTitle>
+<ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
+
+<RefNameDiv>
+<RefName/ggiResourceAcquire/
+<RefName/ggiResourceRelease/
+<RefPurpose>Acquire and release a LibGGI resource
+</RefPurpose></RefNameDiv>
+
+<RefSynopsisDiv><FuncSynopsis>
+<FuncSynopsisInfo>
+#include &lt;ggi/ggi.h&gt;
+</FuncSynopsisInfo>
+<FuncPrototype>
+<FuncDef/int ggiResourceAcquire/
+<ParamDef/ggi_resource_t res, uint32 actype/
+</FuncPrototype>
+<FuncPrototype>
+<FuncDef/int ggiResourceAcquire/
+<ParamDef/ggi_resource_t res/
+</FuncPrototype>
+</FuncSynopsis></RefSynopsisDiv>
+
+<RefSect1>
+<Title/Description/
+
+<Para>
+<Function/ggiResourceAcquire/ acquires (locks) a LibGGI resource, typically a
+DirectBuffer (see examples below).  The <Parameter/actype/ indicates the
+desired access type for the operation.  The following flags may be
+bitwise-or'ed together:
+
+<VariableList>
+<VarListEntry>
+<!--<Term><Symbol/GGI_ACTYPE_READ/</Term>-->
+<Term>GGI_ACTYPE_READ</Term>
+<ListItem><Para>read access to the resource</Para></ListItem>
+</VarListEntry>
+<VarListEntry>
+<!--<Term><Symbol/GGI_ACTYPE_WRITE/</Term>-->
+<Term>GGI_ACTYPE_WRITE</Term>
+<ListItem><Para>write access to the resource</Para></ListItem>
+</VarListEntry>
+</VariableList>
+</Para>
+
+<Para>
+<Function/ggiResourceRelease/ releases (unlocks) an already-acquired
+resource.
+</Para>
+
+</RefSect1>
+
+<RefSect1>
+<Title/Return Value/
+<Para>
+<Function/ggiResourceAcquire/ and <Function/ggiResourceRelease/
+return <ReturnValue/0/ on success, <ReturnValue/-1/ on failure.
+</Para>
+</RefSect1>
+
+<RefSect1>
+<Title/Examples/
+
+<Example>
+<Title/Using DirectBuffers/
+<ProgramListing>
+const ggi_directbuffer *dbuf;
+
+/* Acquire DirectBuffer before we use it. */
+if (ggiResourceAcquire(dbuf->resource, GGI_ACTYPE_WRITE) != 0) {
+	fail("Error acquiring DirectBuffer\n");
+}
+
+<Replaceable>/* Do framebuffer rendering here... */</Replaceable>
+
+/* Release DirectBuffer when done with it. */
+ggiResourceRelease(dbuf->resource);
+
+</ProgramListing>
+</Example>
+</RefSect1>
+
+</RefEntry>
 
 <RefEntry>
 <RefMeta><RefEntryTitle>ggiSetFlags</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
@@ -2341,7 +2468,9 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 </Example>
 </Para>
 
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/See Also/
 <Para><CiteRefEntry><RefEntryTitle><Function/ggiFlush/</RefEntryTitle><ManVolNum/3/</>
 
@@ -2352,12 +2481,21 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 <RefMeta><RefEntryTitle>ggiFlush</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
-<RefName/ggiFlush/<RefPurpose>Flush all pending output
-</RefPurpose></RefNameDiv>
+<RefName/ggiFlush/
+<RefName/ggiFlushRegion/
+<RefPurpose/Flush pending output/
+</RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-</FuncSynopsisInfo><FuncPrototype><FuncDef/int ggiFlush/<ParamDef/ggi_visual_t vis/
+</FuncSynopsisInfo>
+<FuncPrototype>
+<FuncDef/int ggiFlush/
+<ParamDef/ggi_visual_t vis/
+</FuncPrototype>
+<FuncPrototype>
+<FuncDef/int ggiFlushRegion/
+<ParamDef/ggi_visual_t vis, int x, int y, int w, int h/
 </FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -2365,19 +2503,37 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 
 <Para>
 <Function/ggiFlush/ waits for the visual to finish pending accelerator
-commands, and in some targets refreshes the framebuffer.
+commands, and in some targets, it refreshes the framebuffer.
 </Para>
-<Para>This function is not needed if the visual is in synchronous mode.
+
+<Para>
+<Function/ggiFlushRegion/ performs the flush function 
+only in the specified region if it would improve performance.
 </Para>
-</RefSect1><RefSect1>
+
+<Para>These functions are not needed if the visual is in synchronous mode.
+</Para>
+</RefSect1>
+
+<RefSect1>
 <Title/Return Value/
 <Para>
 No meaningful return value.
-
-
 </Para>
 
-</RefSect1></RefEntry></Chapter><Chapter>
+</RefSect1>
+
+<RefSect1>
+<Title/See Also/
+<Para><CiteRefEntry><RefEntryTitle><Function/ggiSetFlags/</RefEntryTitle><ManVolNum/3/</>
+
+</RefEntry>
+
+</Chapter>
+
+
+<Chapter>
+
 <Title/Blits/
 
 <RefEntry>
@@ -2437,22 +2593,30 @@ ggi_visual *dst, int dx, int dy/
 Blits a rectangular memory area from one visual to another. It handles
 colorspace-conversion. (Though it can be quite expensive, so take care.)
 </Para>
+
 <Para>
 <Function/ggiCrossBlit/ will transfer an area from the source visual's read frame
 to the destination visual's write frame.
 </Para>
+
 <Para>
 This function does not perform stretching.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/Return value/
 <Para><ReturnValue/0/ for OK, otherwise an error code.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/See Also/
 <Para><CiteRefEntry><RefEntryTitle><Function/ggiCopyBox/</RefEntryTitle><ManVolNum/3/</>
 </Para>
-</RefSect1></RefEntry>
+</RefSect1>
+
+</RefEntry>
 
 
 
@@ -2506,11 +2670,15 @@ Note that due to rounding to the hardware's capabilities, the values
 retrieved by a subsequent <Function/ggiGetOrigin/ may not necessarily match
 those passed to <Function/ggiSetOrigin/ previously.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/Return value/
 <Para><ReturnValue/0/ for OK, otherwise an error code.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/Examples/
 
 <Example>

@@ -1,3 +1,10 @@
+1999-03-31 Steve Cheng [steve@ggi-project.org]
+
+	* man/*.3ggi:
+	Added manpages and Docbook source updates for ggiFlushRegion(), 
+	ggiResourceAcquire() and ggiResourceRelease().  Warning for 
+	obsolete manpage ggiParseMode, which I will fix ASAP.  
+	
 1999-03-31 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in, */Makefile.am:

@@ -2,7 +2,7 @@
 .\" You can find this tool at: <http://shell.ipoline.com/~elmert/prog/docbook2man>
 .\" If you see any bugs, have improvements, etc., I (Steve Cheng, <steve@ggi-project.org>) 
 .\" would like to hear about them.  Thanks.
-.TH "ggiGetPixelFormat" "3ggi" "January 1999" "GGI" "LibGGI DocBook"
+.TH "ggiGetPixelFormat" "3ggi" "March 1999" "GGI" "LibGGI DocBook"
 .SH NAME
 ggiGetPixelFormat \- Get a structure describing the format of a pixelvalue from a
 visual
