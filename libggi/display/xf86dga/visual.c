@@ -242,6 +242,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		args.ptralwaysrel = 1;
 		args.wait = 1;
 		args.exposefunc = args.exposearg = NULL;
+		args.gglock = priv->XLibLock;
 
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
 			GGIDPRINT_MISC("Unable to open xwin inputlib\n");

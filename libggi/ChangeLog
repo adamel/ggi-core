@@ -1,3 +1,8 @@
+1999-02-24 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/xf86dga/visual.c:
+	Set gglock in xwin_args struct.
+
 1999-02-22 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
