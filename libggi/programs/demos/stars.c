@@ -31,37 +31,35 @@
 #include<math.h>
 #include<ggi/ggi.h>
 
-static ggi_visual_t *vis;
+ggi_visual_t vis = NULL, dgavis = NULL;
 static ggi_pixel lookup[256];
-static ggi_mode mode;
 static int xoff, yoff;
 
 static double angle = 0.0;
 static double speed = 0.5;
 static double scale;
 
-static int frames = 0;
+static int count = 100, head = 1, tail = 0;
 
 static int stars[300][3];
 static int starsr[300][3];
 static int posx[300][60];
 static int posy[300][60];
 
-static int count=100;
-static int head=1;
-static int tail=0;
-
-void InitGraphics(void);
-void InitStars(void);
+void SetupNewVisual(ggi_visual_t setvis);
+ggi_visual_t InitVisual(const char* visname);
 void CleanUp(void);
+void InitStars(void);
 void Transform(int *ta, int *tb);
 
 int main(int argc, char **argv) 
 {
-	int i;
+	int i, quit = 0;
 	double fps = 0.0;
 	int color;
-	time_t st = time(NULL);
+	time_t st;
+	int frames = 0;
+ 	ggi_visual_t curvis;
 	
 	if (argc > 1) {
 		count = atoi(argv[1]) % 301;
@@ -73,12 +71,21 @@ int main(int argc, char **argv)
 		speed = atof(argv[3]);
 	}
 
-	InitGraphics();
+	if (ggiInit() != 0) {
+		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		exit(1);
+	}
+
+	vis = InitVisual(NULL); /* Null gives the default visual */
+	if (vis == NULL) {
+		ggiPanic("unable to open default visual, exiting.\n");
+	}
 	InitStars();
 
-	do	{
-		for (i = 0; i < count; i++)
-		{
+	curvis = vis;
+	st = time(NULL);
+	do {
+		for (i = 0; i < count; i++) {
 			starsr[i][0] = stars[i][0];
 			starsr[i][1] = stars[i][1];
 			starsr[i][2] = stars[i][2];
@@ -87,7 +94,7 @@ int main(int argc, char **argv)
 			Transform(&starsr[i][0], &starsr[i][2]);
 			Transform(&starsr[i][0], &starsr[i][1]);
 
-			ggiPutPixel(vis, posx[i][tail], posy[i][tail], 
+			ggiPutPixel(curvis, posx[i][tail], posy[i][tail], 
 				    lookup[0]);
 
 			posx[i][head] = xoff+(int) floor((256*starsr[i][0]) / 
@@ -97,22 +104,46 @@ int main(int argc, char **argv)
 		
 			color = (int) floor((starsr[i][2] + 721) / 5.5);
 
-			ggiPutPixel(vis, posx[i][head], posy[i][head], 
+			ggiPutPixel(curvis, posx[i][head], posy[i][head], 
 				    lookup[color]);
 		}
 		ggUSleep(10000);
-		ggiFlush(vis);
+		ggiFlush(curvis);
 		frames++;
 		angle += speed;
 		head=(head+1) % 60; 
 		tail=(tail+1) % 60;
-	} while(! ggiKbhit(vis));
+		if (ggiKbhit(curvis)) {
+			int key = ggiGetc(curvis);
+			
+			switch (key) {
+			case ' ':
+				/* Switch from/to DGA visual if possible */
+				if (dgavis == NULL) {
+					dgavis = InitVisual("DGA");
+					if (dgavis) {
+						curvis = dgavis;
+					}
+				} else {
+					ggiClose(dgavis);
+					dgavis = NULL;
+					SetupNewVisual(vis);
+					curvis = vis;
+				}
+				break;
+			default:
+				quit = 1;
+				break;
+			}
+		}
+	} while(! quit);
 
-	if ((time(NULL) - st) != 0)
-		fps = frames / (time(NULL) - st);
+	if ((time(NULL) - st) != 0) fps = frames / (time(NULL) - st);
+
 	printf("%f frames per second\n", fps);
 	printf("beek / lightspeed\nPorted to GGI by Nathan Strong\n");
 	CleanUp();
+
 	return 0;
 }
 
@@ -127,9 +158,13 @@ void Transform(int *ta, int *tb)
 
 void CleanUp(void) 
 {
-	ggiClose(vis);
+	if (dgavis) {
+		ggiClose(dgavis);
+	}
+	if (vis) {
+		ggiClose(vis);
+	}
 	ggiExit();
-	exit(0);
 }
 
 void InitStars(void) 
@@ -144,25 +179,12 @@ void InitStars(void)
 	}
 }
 
-void InitGraphics(void) 
+void SetupNewVisual(ggi_visual_t setvis)
 {
 	int i;
+	ggi_mode mode;
 
-	if (ggiInit() != 0) {
-		fprintf(stderr, "unable to initialize libggi, exiting.\n");
-		exit(1);
-	}
-	if ((vis=ggiOpen(NULL)) == NULL) {
-		ggiPanic("unable to open default visual, exiting.\n");
-	}
-
-	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	if (ggiSetSimpleMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO)
-	    != 0) {
-		ggiPanic("Cannot set default mode!\n");
-	}
-
-	ggiGetMode(vis, &mode);
+	ggiGetMode(setvis, &mode);
 
 	xoff = mode.visible.x/2;
 	yoff = mode.visible.y/2;
@@ -172,8 +194,12 @@ void InitGraphics(void)
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 
 		int nocols = 1 << GT_DEPTH(mode.graphtype);
-
-		ggi_color Palette[256];
+		
+		ggi_color *Palette = malloc(sizeof(ggi_color)*nocols);
+		
+		if (Palette == NULL) {
+			ggiPanic("Unable to allocate temporary memory!\n");
+		}
 
 		for (i = 0; i < nocols; i++) {
 			Palette[i].r = i*0xffff/(nocols-1);
@@ -181,7 +207,9 @@ void InitGraphics(void)
 			Palette[i].b = i*0xffff/(nocols-1);
 		}
 
-		ggiSetPalette(vis, 0, nocols, Palette);
+		ggiSetPalette(setvis, 0, nocols, Palette);
+		
+		free(Palette);
 	}
 	
 	for (i = 0; i < 256; i++) {
@@ -190,9 +218,29 @@ void InitGraphics(void)
 
 		col.r = col.g = col.b = i*0xffff/255;
 
-		lookup[i] = ggiMapColor(vis, &col);
+		lookup[i] = ggiMapColor(setvis, &col);
 	}
 
-	ggiSetGCForeground(vis, lookup[0]);
-	ggiFillscreen(vis);
+	ggiSetGCForeground(setvis, lookup[0]);
+	ggiFillscreen(setvis);
+}	
+
+ggi_visual_t InitVisual(const char* visname)
+{
+	ggi_visual_t newvis;
+
+	/* Adding an extra NULL when visname is NULL doesn't hurt */
+	if ((newvis = ggiOpen(visname, NULL)) == NULL) {
+		return NULL;
+	}
+	ggiSetFlags(newvis, GGIFLAG_ASYNC);
+
+	if (ggiSetSimpleMode(newvis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO)
+	    != 0) {
+		ggiPanic("Cannot set default mode!\n");
+	}
+
+	SetupNewVisual(newvis);
+	
+	return newvis;
 }
