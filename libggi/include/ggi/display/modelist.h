@@ -34,6 +34,9 @@
 #if HAVE_STDINT_H
 #include <stdint.h>  /* for intptr_t */
 #endif
+#if HAVE_INTTYPES_H
+#include <inttypes.h>	/* for intptr_t */
+#endif
 
 #include <ggi/internal/gg_replace.h>
 
