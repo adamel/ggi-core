@@ -441,7 +441,7 @@ dnl Mutextype autodetection
 GGI_MUTEXTYPE
 
 dnl Add the Threadlib to link against
-GGDLLIBS="$GGDLLIBS $THREADLIB"
+GGDLLIBS="$GGDLLIBS $THREADLIBS"
 
 
 AC_MSG_CHECKING(what kind of mutexes to use)

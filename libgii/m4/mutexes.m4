@@ -1,6 +1,6 @@
 dnl Requires GGI_CHECKOS have been run before
 dnl Optional: Predefine $mutextype
-dnl Return: $mutextype and $THREADLIB
+dnl Return: $mutextype and $THREADLIBS
 
 AC_DEFUN([GGI_MUTEXTYPE],
 [
@@ -10,7 +10,7 @@ dnl specified via configure
 if test -z "$mutextype"; then
 	mutextype="yes"
 fi
-THREADLIB=""
+THREADLIBS=""
 
 
 dnl Check for pthread library
@@ -37,7 +37,7 @@ if test "$ac_cv_header_pthread_h" = "yes"; then
 	],[
 		AC_MSG_RESULT(yes)
 		have_pthread=yes
-		THREADLIB="-lpthread"
+		THREADLIBS="-lpthread"
 	],[
 		AC_MSG_RESULT(no)
 		case "$host_os" in
@@ -62,7 +62,7 @@ if test "$ac_cv_header_pthread_h" = "yes"; then
 		],[
 			AC_MSG_RESULT(yes)
 			have_pthread=yes
-			THREADLIB="$_pthread"
+			THREADLIBS="$_pthread"
 		],[
 			AC_MSG_RESULT(no)
 		])
@@ -91,7 +91,7 @@ AC_MSG_CHECKING(for win32 semaphores)
 if test "x$ac_cv_header_windows_h" = "xyes"; then
 	AC_MSG_RESULT(yes)
 	mutextype="win32"
-	THREADLIB=""
+	THREADLIBS=""
 else
 	AC_MSG_RESULT(no)
 	if test "$mutextype" = "win32"; then
@@ -109,6 +109,6 @@ if test "$mutextype" = "yes" -o \
 	mutextype="builtin"
 fi
 
-AC_SUBST(THREADLIB)
+AC_SUBST(THREADLIBS)
 
 ])
