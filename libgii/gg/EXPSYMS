@@ -21,3 +21,7 @@ ggRegisterCleanup
 ggTryLock
 ggUnlock
 ggUnregisterCleanup
+ggstrlcpy
+ggstrlcat
+ggsnprintf
+ggasprintf
