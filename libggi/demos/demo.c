@@ -92,12 +92,23 @@ ggi_pixel black;
  */
 void TestName(const char *name)
 {
-	ggiSetGCForeground(vis,black);
-	ggiDrawBox(vis,0,0,160,8);
+	int left, right, top, bottom;
+	int ch_width, ch_height;
 
-	ggiSetGCForeground(vis,white);
-	ggiPuts(vis,0,0,name);
+	ch_width = ch_height = 8;
+	
+	ggiGetGCClipping(vis, &left, &top, &right, &bottom);
+	ggiSetGCClipping(vis, 0, 0, 20*ch_width, ch_height);
+
+	ggiSetGCForeground(vis, black);
+	ggiDrawBox(vis, 0, 0, 20*ch_width, ch_height);
+
+	ggiSetGCBackground(vis, black);
+	ggiSetGCForeground(vis, white);
+	ggiPuts(vis, 0, 0, name);
+
 	ggiFlush(vis);
+	ggiSetGCClipping(vis, left, top, right, bottom);
 }
 
 /* Timing helper routines 
@@ -173,6 +184,9 @@ int main(int argc,char **argv)
 	/* Pretty meaningless helpers used everywhere. */
 
 	int c,r,x,y,dx,dy,w,h,i,err;
+
+	int sx_5, sx_12;   /* 1/5 and 1/12 respectively */
+	int sy_5, sy_12;
 
 	/* Yet another array of colors used for the color-
 	 * mapping test
@@ -304,6 +318,9 @@ int main(int argc,char **argv)
 	default:
 		break;
 	}
+
+	sx_5 = sx/5; sx_12 = sx/12;
+	sy_5 = sy/5; sy_12 = sy/12;
 	
 	/* Set a colorful palette for the tests.
 	 * Please note that GGI always uses 16 bit palettes, so
@@ -357,11 +374,11 @@ int main(int argc,char **argv)
 	ggiPuts(vis,0,0,"Press any key to begin tests...");
 
 #if 0	/* Activate this for clipping tests ... */
-	ggiDrawHLine(vis,0,39,sx);
-	ggiDrawHLine(vis,0,sy-40,sx);
-	ggiDrawVLine(vis,39,0,sy);
-	ggiDrawVLine(vis,sx-40,0,sy);
-	ggiSetGCClipping(vis,40,40,sx-40,sy-40);
+	  ggiDrawHLine(vis, 0, sy_5-1,  sx);
+	  ggiDrawHLine(vis, 0, sy-sy_5, sx);
+	  ggiDrawVLine(vis, sx_5-1,  0, sy);
+	  ggiDrawVLine(vis, sx-sx_5, 0, sy);
+	  ggiSetGCClipping(vis, sx_5, sy_5, sx-sx_5, sy-sy_5);
 #endif
 
 	/* Wait for any keypress. 
@@ -390,6 +407,14 @@ int main(int argc,char **argv)
 		col.b = random() & 0xFFFF;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
+
+		/* Set the background color to some random value */
+
+		col.r = random() & 0xFFFF;
+		col.g = random() & 0xFFFF;
+		col.b = random() & 0xFFFF;
+
+		ggiSetGCBackground(vis, ggiMapColor(vis, &col));
 
 		/* Get some random starting point on the virtual screen. */
 		x=random()%vx;
@@ -441,23 +466,23 @@ int main(int argc,char **argv)
 		
 		/* Then we draw a small vertical line at y=20 and height=20.
 		 */
-		ggiDrawVLine(vis,x,20,20);
+		ggiDrawVLine(vis, x, 4*sy_12, sy_12);
 		
 		/* Now we do the same with green. 
 		 */
 		map[1].r=0; map[1].g=i; map[1].b=0;
 		ggiSetGCForeground(vis,ggiMapColor(vis, &map[1]));
-		ggiDrawVLine(vis,x,40,20);	/* y=40, height=20 */
+		ggiDrawVLine(vis, x, 5*sy_12, sy_12);
 
 		/* blue */
 		map[2].r=0; map[2].g=0; map[2].b=i;
 		ggiSetGCForeground(vis,ggiMapColor(vis, &map[2]));
-		ggiDrawVLine(vis,x,60,20);
+		ggiDrawVLine(vis, x, 6*sy_12, sy_12);
 
 		/* grey */
 		map[3].r=i; map[3].g=i; map[3].b=i;
 		ggiSetGCForeground(vis,ggiMapColor(vis, &map[3]));
-		ggiDrawVLine(vis,x,80,20);
+		ggiDrawVLine(vis, x, 7*sy_12, sy_12);
 	}
 
 
@@ -539,8 +564,8 @@ int main(int argc,char **argv)
 	waitabit();
 	TestStart();
 
-	x=random()%(vx-32);
-	y=random()%(vy-32);
+	x=random() % (vx-sy_5);
+	y=random() % (vy-sy_5);
 	dx=1;
 	dy=1;
 
@@ -553,15 +578,15 @@ int main(int argc,char **argv)
 		col.b = (i*5) & 0xFFFF;
 		
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-		ggiDrawBox(vis,x,y,32,32);
+		ggiDrawBox(vis, x, y, sy_5, sy_5);
 		
 		x+=dx;
 		y+=dy;
 		
 		if (x<0) { x=0; dx=-dx; }
 		if (y<0) { y=0; dy=-dy; }
-		if (x>=(vx-32)) { x=vx-33; dx=-dx; }
-		if (y>=(vy-32)) { y=vy-33; dy=-dy; }
+		if (x>=(vx-sy_5)) { x=vx-sy_5-1; dx=-dx; }
+		if (y>=(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -576,7 +601,7 @@ int main(int argc,char **argv)
 	TestStart();
 
 	for (c=0; TestTime() < 3; c++) {
-		for (i=0; i<sy; i++) {
+		for (i=8; i<sy; i++) {
 			ggi_color col;
 
 			col.r = 0;
@@ -586,9 +611,9 @@ int main(int argc,char **argv)
 			ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 
 			/* Draw Horizontal lines starting at x=y=i of
-			 * length 100
+			 * length (sx / 2)
 			 */
-			ggiDrawHLine(vis, i, i, 100);
+			ggiDrawHLine(vis, i, i, sx/2);
 		}
 		ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
@@ -605,7 +630,7 @@ int main(int argc,char **argv)
 	TestStart();
 
 	for (c=0; TestTime() < 3; c++) {
-		for (i=0; i<sy; i++) {
+		for (i=8; i<sy; i++) {
 			ggi_color col;
 
 			col.r = 0;
@@ -614,9 +639,10 @@ int main(int argc,char **argv)
 			
 			ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 
-			/* Draw vertical lines at x=vx-i-1,y=i,height=40.
+			/* Draw vertical lines at x=vx-i-1, y=i, and with
+			 * height=sy / 5.
 			 */
-			ggiDrawVLine(vis, vx-i-1, i, 40);
+			ggiDrawVLine(vis, vx-i-1, i, sy_5);
 		}
 		ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
@@ -727,9 +753,9 @@ int main(int argc,char **argv)
 	 */
 	ggiPackColors(vis,pack,map,64);
 
-	for (i=0;i<64;i++) {	
+	for (i=63; i >= 0; i--) {	
 		ggiSetGCForeground(vis,pack[i]);
-		ggiDrawBox(vis,100-i,100-i,100+i,100+i);
+		ggiDrawBox(vis, 70-i, 70-i, 2+i*2, 2+i*2);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -759,12 +785,12 @@ int main(int argc,char **argv)
 		col.g = random() & 0xFFFF;
 		col.b = random() & 0xFFFF;
 
-		r=random()%100;
+		r=random()%vy;
 		x=random()%(vx-r);
 		y=random()%(vy-r);
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-		ggiDrawBox(vis,x-r,y-r,x+r,y+r);
+		ggiDrawBox(vis, x, y, r, r);
 
 		/* This will only _force_ an update every 1024 circles.
 		 */
