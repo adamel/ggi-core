@@ -1,3 +1,8 @@
+1999-05-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/linux_kbd/input.c:
+	When pressing dead<foo>+space we should produce a <foo> sym.
+
 1999-05-11 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gii/dl.c:

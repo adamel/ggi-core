@@ -298,6 +298,8 @@ handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
 				break;
 		}
 	}
+	if (ev->key.sym == GIIUC_Space) ev->key.sym = priv->accent;
+
 	priv->accent = 0;
 }
 
