@@ -917,6 +917,7 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			ggievent.any.size=sizeof(ggi_expose_event);
 #endif
 		}
+		ggievent.any.origin = inp->origin;
 		if (ggievent.any.type) _giiEvQueueAdd(inp,&ggievent);
 #ifndef GGI_DGA_TARGET
 		dont_queue_this_event:
