@@ -13,8 +13,8 @@
 </refmeta>
 
 <refnamediv>
-<refname>giiInit</refname>
-<refname>giiExit</refname>
+<refname id="giiInit">giiInit</refname>
+<refname id="giiExit">giiExit</refname>
 <refpurpose>Initialize and uninitialize LibGII</refpurpose>
 </refnamediv>
 
@@ -135,7 +135,7 @@ giiExit();
 </refmeta>
 
 <refnamediv>
-<refname><function>giiMTInit</function></refname>
+<refname id="giiMTInit"><function>giiMTInit</function></refname>
 <refpurpose>Make LibGII thread-safe</refpurpose>
 </refnamediv>
 
@@ -199,7 +199,7 @@ giiExit();
 </refmeta>
 
 <refnamediv>
-<refname>giiPanic</refname>
+<refname id="giiPanic">giiPanic</refname>
 <refpurpose>Exit LibGII programs for fatal errors</refpurpose>
 </refnamediv>
 
@@ -263,10 +263,10 @@ if (my_important_struct->magic != MAGIC) {
 </refmeta>
 
 <refnamediv>
-<refname>giiOpen</refname>
-<refname>giiJoinInputs</refname>
-<refname>giiSplitInputs</refname>
-<refname>giiClose</refname>
+<refname id="giiOpe">giiOpen</refname>
+<refname id="giiJoinInputs">giiJoinInputs</refname>
+<refname id="giiSplitInputs">giiSplitInputs</refname>
+<refname id="giiClose">giiClose</refname>
 <refpurpose>Open, join, split and close inputs</refpurpose>
 </refnamediv>
 
@@ -488,10 +488,10 @@ giiExit();
 </refmeta>
 
 <refnamediv>
-<refname>giiSetEventMask</refname>
-<refname>giiGetEventMask</refname>
-<refname>giiAddEventMask</refname>
-<refname>giiRemoveEventMask</refname>
+<refname id="giiSetEventMask">giiSetEventMask</refname>
+<refname id="giiGetEventMask">giiGetEventMask</refname>
+<refname id="giiAddEventMask">giiAddEventMask</refname>
+<refname id="giiRemoveEventMask">giiRemoveEventMask</refname>
 <refpurpose>Set the types of events queued</refpurpose>
 </refnamediv>
 
@@ -589,10 +589,10 @@ giiExit();
 </refmeta>
 
 <refnamediv>
-<refname>giiEventPoll</refname>
-<refname>giiEventSelect</refname>
-<refname>giiEventsQueued</refname>
-<refname>giiEventRead</refname>
+<refname id="giiEventPoll">giiEventPoll</refname>
+<refname id="giiEventSelect">giiEventSelect</refname>
+<refname id="giiEventsQueued">giiEventsQueued</refname>
+<refname id="giiEventRead">giiEventRead</refname>
 <refpurpose>Wait for and receive events</refpurpose>
 </refnamediv>
 
@@ -771,7 +771,7 @@ for(;;) {
 </refmeta>
 
 <refnamediv>
-<refname>giiEventSend</refname>
+<refname id="giiEventSend">giiEventSend</refname>
 <refpurpose>Inject an event into the input</refpurpose>
 </refnamediv>
 
@@ -843,8 +843,8 @@ for(;;) {
 </refmeta>
 
 <refnamediv>
-<refname>giiQueryDeviceInfo</refname>
-<refname>giiQueryDeviceInfoByNumber</refname>
+<refname id="giiQueryDeviceInfo">giiQueryDeviceInfo</refname>
+<refname id="giiQueryDeviceInfoByNumber">giiQueryDeviceInfoByNumber</refname>
 <refpurpose>Get information about a given GII input source</refpurpose>
 </refnamediv>
 
@@ -962,7 +962,7 @@ for(;;) {
 </refmeta>
 
 <refnamediv>
-<refname>giiQueryValInfo</refname>
+<refname id="giiQueryValInfo">giiQueryValInfo</refname>
 <refpurpose>Get data about valuators</refpurpose>
 </refnamediv>
 

@@ -13,10 +13,10 @@
 </refmeta>
 
 <refnamediv>
-<refname>gii_event</refname>
-<refname>gii_any_event</refname>
-<refname>gii_event_type</refname>
-<refname>gii_event_mask</refname>
+<refname id="gii_event">gii_event</refname>
+<refname id="gii_any_event">gii_any_event</refname>
+<refname id="gii_event_type">gii_event_type</refname>
+<refname id="gii_event_mask">gii_event_mask</refname>
 <refpurpose>LibGII event structures</refpurpose>
 </refnamediv>
 
@@ -262,7 +262,7 @@ typedef enum gii_event_type {
 </refmeta>
 
 <refnamediv>
-<refname>gii_key_event</refname>
+<refname id="gii_key_event">gii_key_event</refname>
 <refpurpose>LibGII key events</refpurpose>
 </refnamediv>
 
@@ -483,7 +483,7 @@ might be 1 to 4, and on a spaceorb it will be 1 to 8.
 </refmeta>
 
 <refnamediv>
-<refname>gii_pmove_event</refname>
+<refname id="gii_pmove_event">gii_pmove_event</refname>
 <refpurpose>LibGII pointer movement events</refpurpose>
 </refnamediv>
 
@@ -611,7 +611,7 @@ This structure is used for <symbol>evPtrRelative</symbol> and
 </refmeta>
 
 <refnamediv>
-<refname>gii_pbutton_event</refname>
+<refname id="gii_pbutton_event">gii_pbutton_event</refname>
 <refpurpose>LibGII pointer button events</refpurpose>
 </refnamediv>
 
@@ -697,7 +697,7 @@ typedef struct gii_pbutton_event {
 </refmeta>
 
 <refnamediv>
-<refname>gii_cmd_event</refname>
+<refname id="gii_cmd_event">gii_cmd_event</refname>
 <refpurpose>LibGII commands and information events</refpurpose>
 </refnamediv>
 
@@ -797,7 +797,7 @@ the data information is needed afterwards, copy it!
 </refmeta>
 
 <refnamediv>
-<refname>gii_val_event</refname>
+<refname id="gii_val_event">gii_val_event</refname>
 <refpurpose>LibGII valuator events</refpurpose>
 </refnamediv>
 
@@ -871,7 +871,7 @@ typedef struct {
 </refmeta>
 
 <refnamediv>
-<refname>gii_expose_event</refname>
+<refname id="gii_expose_event">gii_expose_event</refname>
 <refpurpose>LibGII expose events</refpurpose>
 </refnamediv>
 
@@ -962,7 +962,7 @@ typedef struct gii_expose_event {
 </refmeta>
 
 <refnamediv>
-<refname>gii_cmddata_getdevinfo</refname>
+<refname id="gii_cmddata_getdevinfo">gii_cmddata_getdevinfo</refname>
 <refpurpose>GII device capabilities description</refpurpose>
 </refnamediv>
 
@@ -1048,9 +1048,9 @@ not known.
 </refmeta>
 
 <refnamediv>
-<refname>gii_phystype</refname>
-<refname>gii_valrange</refname>
-<refname>gii_cmddata_getvalinfo</refname>
+<refname id="gii_phystype">gii_phystype</refname>
+<refname id="gii_valrange">gii_valrange</refname>
+<refname id="gii_cmddata_getvalinfo">gii_cmddata_getvalinfo</refname>
 
 <refpurpose>GII valuators description</refpurpose>
 </refnamediv>
