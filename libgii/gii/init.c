@@ -59,7 +59,7 @@ const char *giiGetConfDir(void)
 }
 
 /*
- * Initalize the strutures for the library
+ * Initialize the structures for the library
  */
 
 int giiInit(void)
