@@ -111,7 +111,7 @@ typedef struct {
 
 	GC           gc, tempgc;
 
-	Cursor      cursor;
+	Cursor      oldcursor, cursor;
 	ggi_x_createcursor	createcursor;	/* overload init .drawable */
 	XFontStruct *textfont;
 	XImage	    *fontimg;
