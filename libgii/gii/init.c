@@ -49,6 +49,7 @@ void                 *_gii_global_lock = NULL;
 /* Global variables */
 void                 *_giiconfhandle	= NULL;
 void                 *_gii_safe_lock	= NULL;
+void                 *_gii_event_lock	= NULL;
 
 /* Static variables */
 static int 	      _giiLibIsUp =0 ;
@@ -105,9 +106,14 @@ int giiInit(void)
 	}
 
 	err = GGI_ENOMEM;
+	if ((_gii_event_lock = ggLockCreate()) == NULL) {
+		fprintf(stderr,"LibGII: unable to initialize event mutex.\n");
+		goto out_ggexit;
+	}
+
 	if ((_gii_safe_lock = ggLockCreate()) == NULL) {
 		fprintf(stderr,"LibGII: unable to initialize safe mutex.\n");
-		goto out_ggexit;
+		goto out_destroy_event;
 	}
 
 	if ((_gii_global_lock = ggLockCreate()) == NULL) {
@@ -151,6 +157,8 @@ int giiInit(void)
 	ggLockDestroy(_gii_global_lock);
   out_destroy_safe:
 	ggLockDestroy(_gii_safe_lock);
+  out_destroy_event:
+	ggLockDestroy(_gii_event_lock);
   out_ggexit:
 	ggExit();
 
@@ -173,6 +181,7 @@ int giiExit(void)
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);
 	ggLockDestroy(_gii_safe_lock);
+	ggLockDestroy(_gii_event_lock);
 	ggExit();
 	_giiLibIsUp=0;
 

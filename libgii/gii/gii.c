@@ -57,8 +57,40 @@
 static uint32	_gii_origin_count = GII_MAXSUBLIBS;
 
 
-/* Macros */
-#define GII_EV_TIMESTAMP(ev)	ggCurTime(&((ev)->any.time))
+/*
+******************************************************************************
+ Internal helpers
+******************************************************************************
+*/
+
+/* Make event timestamps strictly monotonic.
+ */
+static inline void
+_GII_ev_timestamp(gii_event *ev)
+{
+	static struct timeval last_event = { 0, 0 };
+
+	if(_gii_threadsafe)
+		ggLock(_gii_event_lock);
+
+	ggCurTime(&(ev->any.time));
+	if((ev->any.time.tv_sec > last_event.tv_sec)
+	   || ((ev->any.time.tv_sec == last_event.tv_sec)
+	       && (ev->any.time.tv_usec > last_event.tv_usec)))
+	{
+		last_event = ev->any.time;
+	}
+	else {
+		if(++last_event.tv_usec >= 1000000) {
+			last_event.tv_usec -= 1000000;
+			++last_event.tv_sec;
+		}
+		ev->any.time = last_event;
+	}
+
+	if(_gii_threadsafe)
+		ggUnlock(_gii_event_lock);
+}
 
 
 /*
@@ -355,7 +387,7 @@ void _giiEventBlank(gii_event *ev, size_t size)
 	ev->any.origin = GII_EV_ORIGIN_NONE;
 	ev->any.target = GII_EV_TARGET_ALL;
 
-	GII_EV_TIMESTAMP(ev);
+	_GII_ev_timestamp(ev);
 }
 
 
@@ -1153,7 +1185,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 
 	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
 
-	GII_EV_TIMESTAMP(event);
+	_GII_ev_timestamp(event);
 
 	/* FIXME! We should allow this to be or-ed in */
 	event->any.origin = GII_EV_ORIGIN_SENDEVENT;
