@@ -532,14 +532,14 @@ int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
 int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
                       ggi_coord subunit, ggi_coord *unit)
 {
-	ggi_coord mul_max;
+	ggi_coord div_max;
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(unit != NULL);
 
 	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
 
-	mul_max = handle->props->sub.motor.mul_max;
+	div_max = handle->props->sub.motor.div_max;
 
 	unit->x = subunit.x / div_max.x;
 	unit->y = subunit.y / div_max.y;
