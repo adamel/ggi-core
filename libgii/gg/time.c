@@ -120,7 +120,8 @@ int ggUSleep (sint32 usecs) {
 /* windows.h is included above */
 
 int ggUSleep (sint32 usecs) {
-	return (int)Sleep((usecs + 999) / 1000);
+	Sleep((usecs + 999) / 1000);
+	return 0;
 }
 
 #endif
