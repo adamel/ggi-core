@@ -60,7 +60,7 @@ int ggiGACopyPriv(ggiGA_resource_handle from_handle,
 /* Create a copy of a resource structure and any associated
  * private data.
  */
-int ggiGACopy2New(ggiGA_resource_handle in, ggiGA_resource_handle *out);
+int ggiGAClone(ggiGA_resource_handle in, ggiGA_resource_handle *out);
 
 /* Copy of a resource structure and any associated
  * private data. If out[0] == NULL, then it fails. This behaviour
@@ -71,7 +71,7 @@ int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out);
 /* Makes a copy of a resource structure but does not copy the props/priv
  * like ggiGACopy does, instead, sets them to NULL pointers;
  */
-int ggiGACopyNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out);
+int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out);
 
 /* Prepend a copy of the resource at "handle" to the list "*list". 
  * On success, "list" has a different value assigned to it.

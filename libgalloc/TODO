@@ -7,18 +7,27 @@ Status symbols
 ------------------------------------------
 Next release
 ------------------------------------------
-Version : ?
+Version : Alpha6
 Due : ?
 
-- further test the 2d range manager and improve the algorithms. (eric)
-- finish batchop in libmmutil.
-- merge the storage handlers (written by Brian)
-- finish stubs target
-- cleanup X-target (partly done) (christoph)
-- implement motors and carbs
-- finish fbdev target
-- implement storage sharing
+* redo the templates
+* finish stubs target
+* implement motors and carbs
+- Eliminate any list processing functions now not used under new templates
+- Rethink the API families and code organization (regular,grey-ops,black-ops),
+  probably divide them into direct user APU, API for inside GGI extensions, 
+  API for GGI extensions that run into trouble with that last one, and 
+  black-ops for deep dark magics.
+- Make building block functions inlines (only) when compiling the file 
+  they are defined in.
+- LibKGI target framework
 
 ------------------------------------------
-Long-term plan
+Generic things to do
 ------------------------------------------
+
+- Make all basic list operators treat tagheads specially/correctly
+- further test the 2d range manager and improve the algorithms. (eric)
+- finish batchop in libmmutil.
+- merge the storage handlers, implement storage sharing
+- re-do X, fbdev, targets to use new templates

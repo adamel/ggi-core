@@ -145,6 +145,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 
 	fprintf(stderr, "stubs_galloc_check_mode called\n");
 
+	/* TODO: even if active process storage on POSTCHECK */
+	if (res->res_state & GA_STATE_NORESET) return GALLOC_OK;
+
 	if (command == GA_CB_UNCHECK) goto uncheck;
 
 	if (command == GA_CB_PRECHECK) {
@@ -261,6 +264,8 @@ int stubs_galloc_set_mode (ggi_visual_t vis,
 			   ggiGA_resource_handle has,
 			   struct ggiGA_template_state *state,
 			   void *privstate) {
+	fprintf(stderr, "stubs_galloc_set_mode called\n");
+	fprintf(stderr, "res_state = %x\n", res->res_state);
 	if (!(res->res_state & GA_STATE_NORESET))
 		return ggiSetMode(vis, ggiGAGetGGIMode(res));
 	return GALLOC_OK;	/* Already set, nothing to do. */

@@ -729,8 +729,7 @@ int ggiGASet_template(ggi_visual_t vis,
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_list haslist = NULL;
 	int rc = GALLOC_OK;
-	int append;
-	ggiGA_resource_handle tmp, compound, active;
+	ggiGA_resource_handle tmp, compound, active, appendat;
 	ggiGA_taghead_t taghead;
 
 	LIB_ASSERT(request != NULL);
@@ -768,12 +767,47 @@ int ggiGASet_template(ggi_visual_t vis,
 
 	/* Nuance: currently when adding resources to the active
 	 * list, the new resources must be at the end of the list,
-	 * and the list must contain a copy of the active resource
+	 * and the list must contain a copy of the active resources
 	 * up to the point where the new resources begin.
+	 *
+	 * Even with these restrictions it is a bit tricky to
+	 * figure out where the old resources end and the new
+	 * ones begin, because new mutual resources will be flagged
+	 * active also.
 	 */
+	active = appendat = GA_RESLIST(vis);
 	tmp = result[0];
-	active = GA_RESLIST(vis);
-	append = 0;
+	while ((tmp != NULL) && (appendat != NULL)) {
+		ggiGA_resource_handle mutual;
+
+		if (!(tmp->res_state & GA_STATE_NORESET)) break;
+		mutual = ggiGAPropsHandle(result[0], tmp);
+		if ((mutual != NULL) && (mutual != tmp) &&
+		    (ggiGAPropsHandle(active, appendat)
+		     != ggiGAHandle(active, result[0], mutual))) break;
+		tmp = tmp->next;
+		appendat = appendat->next;
+	};
+#warning release instead of just truncate here.
+	if (appendat != NULL) ggiGATruncateList(&(GA_RESLIST(vis)), &appendat);
+
+	do {
+	  char *foo = NULL;
+	  ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
+	  fprintf(stderr, "posttruncate = \n%s\n", foo);
+	  free(foo);
+	} while (0);
+
+	do {
+	  char *foo = NULL;
+	  ggiGAanprintf(vis, result[0], 9000, "", &foo);
+	  fprintf(stderr, "preset = \n%s\n", foo);
+	  free(foo);
+	} while (0);
+
+
+	tmp = result[0];
+	appendat = active = GA_RESLIST(vis);
 	while (tmp != NULL) {
 		if (ggiGAIsCap(tmp)) goto setact;
 
@@ -790,19 +824,33 @@ int ggiGASet_template(ggi_visual_t vis,
 		}
 setact:
 		tmp->vis = vis;
-		if (!(tmp->res_state & GA_STATE_NORESET)) {
-			/* New resource. */
-			if (!append) {
-				append = 1;
-				ggiGAEmptyList(&active);
-			}
+		if (appendat == NULL) {		/* New resource. */
+			ggiGA_resource_handle tmp2;
 			ggiGAFlagActive(tmp);
-			ggiGAAppend(tmp, &GA_RESLIST(vis));
+
+			tmp2 = ggiGAPropsHandle(result[0], tmp);
+			if (tmp2 == tmp)
+				ggiGAAppend(tmp, &active);
+			else {
+				tmp2 = ggiGAHandle(active, result[0], tmp2);
+				ggiGAAddMutual(active, &tmp2);
+				/* The new mutual is flagged failed. */
+				ggiGAFlagSuccess(tmp2);
+			}
 		}
 
 		tmp = tmp->next;
-		if (active) active = active->next;
+		if (appendat) appendat = appendat->next;
 	}	/* while */
+	GA_RESLIST(vis) = active;
+
+	do {
+	  char *foo = NULL;
+	  ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
+	  fprintf(stderr, "setresult = \n%s\n", foo);
+	  free(foo);
+	} while (0);
+
 
 	/* Remove parsed state and master links from result list */
 	tmp = result[0];

@@ -29,9 +29,43 @@
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 
+int ggiGASetTag(ggiGA_resource_handle handle, int tag)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
+	LIB_ASSERT(tag >= 0);
 
-/* true, if it returns non-zero
- */
+	handle->res_state |= (tag & GA_STATE_TAG_MASK);
+	return GALLOC_OK;
+}	/* ggiGASetTag */
+
+int ggiGAGetTag(ggiGA_resource_handle handle)
+{
+	LIB_ASSERT(handle != NULL);
+
+	return ggiGA_TAG(handle);
+}	/* ggiGAGetTag */
+
+int ggiGAGetTagTail(ggiGA_resource_handle handle)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD);
+
+	return ((ggiGA_taghead_t)handle)->tag2;
+}	/* ggiGAGetTag */
+
+int ggiGASetTagTail(ggiGA_resource_handle handle, int tag)
+{
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD);
+	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
+	LIB_ASSERT(tag >= 0);
+
+	((ggiGA_taghead_t)handle)->tag2 = tag;
+	return GALLOC_OK;
+}	/* ggiGAGetTag */
+
+/* Returns non-zero when tags match. */
 int ggiGACompareTag(ggiGA_resource_handle handle1,
 		    ggiGA_resource_handle handle2)
 {
@@ -42,6 +76,78 @@ int ggiGACompareTag(ggiGA_resource_handle handle1,
 
 	return 1;
 }	/* ggiGACompareTag */
+
+
+int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
+{
+        ggiGA_resource_handle current = NULL;
+	int tag;
+	int rc;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(reslist != NULL);
+
+	rc = ggiGAFind(reslist, handle);
+	if (rc != GALLOC_OK) return rc;
+
+	rc = ggiGAGetTag(handle);
+	if (rc) return rc;
+
+	for (tag = 1; ((tag & GA_STATE_TAG_MASK) == tag); tag++) {
+        	current = reslist;
+		while (current != NULL) {
+			if (tag == ggiGA_TAG(current)) break;
+			current = current->next;
+		}	/* while */
+		if (current == NULL) break;
+        }       /* for */
+
+	if ((tag & GA_STATE_TAG_MASK) != tag) {
+		/* no more tags available */
+		return 0;
+	}	/* if */
+
+	rc = ggiGASetTag(handle, tag);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	return tag;
+}	/* ggiGASetAutoTag */
+
+
+/* Attaches one resource to another using a tag group.  If onto 
+ * is anot already in a tag group, a new tag group is autocreated
+ * to contain both onto and handle.
+ */
+int ggiGATagOnto(ggiGA_resource_list reslist,
+		 ggiGA_resource_handle onto,
+		 ggiGA_resource_handle handle)
+{
+        int rc = GALLOC_OK;
+        int tag;
+
+        tag = ggiGAGetTag(onto);
+
+        /* The attached resource should not have a positive 
+         * tag value, but if it does, we just override it.
+         */
+
+        if (tag == 0) {
+                tag = ggiGASetAutoTag(reslist, onto);
+                LIB_ASSERT(tag != 0);
+                if (tag == 0) {
+                        /* no more tag-numbers available */
+                        rc = GALLOC_EFAILED;
+                        goto exit;
+                }       /* if */
+        }       /* if */
+
+        rc = ggiGASetTag(handle, tag);
+        goto exit;
+
+exit:
+        return rc;
+}       /* ggiGATagOnto */
+
 
 /* Find last resource before "handle" in "reslist" with the same 
  * tag as "handle" has.  This function has asserts that flag 
@@ -205,89 +311,4 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 	return compound;
 
 }	/* ggiGAFindCompoundByTag */
-
-int ggiGASetTag(ggiGA_resource_handle handle, int tag)
-{
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
-	LIB_ASSERT(tag >= 0);
-
-	handle->res_state |= (tag & GA_STATE_TAG_MASK);
-	return GALLOC_OK;
-}	/* ggiGASetTag */
-
-
-int ggiGAGetTag(ggiGA_resource_handle handle)
-{
-	LIB_ASSERT(handle != NULL);
-
-	return ggiGA_TAG(handle);
-}	/* ggiGAGetTag */
-
-
-int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
-{
-        ggiGA_resource_handle current = NULL;
-	int tag;
-	int rc;
-
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(reslist != NULL);
-
-	rc = ggiGAFind(reslist, handle);
-	if (rc != GALLOC_OK) return rc;
-
-	rc = ggiGAGetTag(handle);
-	if (rc) return rc;
-
-	for (tag = 1; ((tag & GA_STATE_TAG_MASK) == tag); tag++) {
-        	current = reslist;
-		while (current != NULL) {
-			if (tag == ggiGA_TAG(current)) break;
-			current = current->next;
-		}	/* while */
-		if (current == NULL) break;
-        }       /* for */
-
-	if ((tag & GA_STATE_TAG_MASK) != tag) {
-		/* no more tags available */
-		return 0;
-	}	/* if */
-
-	rc = ggiGASetTag(handle, tag);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	return tag;
-}	/* ggiGASetAutoTag */
-
-
-int ggiGASetAutoTagCompound(ggiGA_resource_list reslist,
-			    ggiGA_resource_handle handle)
-{
-	ggiGA_resource_handle current = NULL;
-	int rc;
-
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(reslist != NULL);
-
-	current = handle;
-
-	rc = ggiGAFind(reslist, current);
-	if (rc != GALLOC_OK) return rc;
-	if (!ggiGAIsCompoundHead(current)) return GALLOC_EFAILED;
-
-	rc = ggiGAGetTag(current);
-	if (rc == 0) {
-		rc = ggiGASetAutoTag(reslist, current);
-		if (rc == 0) return 0;
-	}	/* if */
-
-	while (ggiGAHasAttachedSeeAboves(reslist, current)) {
-		ggiGASetTag(current, rc);
-		current = current->next;
-	}	/* while */
-
-	return rc;
-}	/* ggiGASetAutoTagCompound */
-
 

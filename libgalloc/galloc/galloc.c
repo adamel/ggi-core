@@ -405,48 +405,6 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 }	/* ggiGATankGetCarb */
 
 
-
-
-
-
-/* Attaches a resource (should be a carb or motor) to a motor using 
- * a carb/motor tag group.  Tag group is autocreated if it does not 
- * already exist (that is, if this is the first resource attached).
- */
-int ggiGAAttach2MotorGroup(ggiGA_resource_list reslist,
-			   ggiGA_resource_handle motor,
-			   ggiGA_resource_handle handle)
-{
-	int rc = GALLOC_OK;
-	int tag;
-
-	tag = ggiGAGetTag(motor);
-
-	/* The attached resource should not have a positive 
-	 * tag value, but if it does, we just override it.
-	 */
-
-	if (tag == 0) {
-		tag = ggiGASetAutoTag(reslist, motor);
-		LIB_ASSERT(tag != 0);
-		if (tag == 0) {
-			/* no more tag-numbers available */
-			rc = GALLOC_EFAILED;
-			goto exit;
-		}	/* if */
-	}	/* if */
-
-	rc = ggiGASetTag(handle, tag);
-	goto exit;
-
-exit:
-	return rc;
-}	/* ggiGAAttach2MotorGroup */
-
-
-
-
-
 ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle)
 {
 	if (handle == NULL) {
@@ -964,7 +922,6 @@ ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list)
 }	/* ggiGAGetNext */
 
 
-#if 0
 int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 {
 	if (handle == NULL) return GGI_EARGINVAL;
@@ -988,7 +945,6 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 
 	return GALLOC_OK;
 }	/* ggiGASetPriv */
-#endif
 
 
 enum ggiGA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
