@@ -50,7 +50,7 @@ typedef struct {
 
 static gii_cmddata_getdevinfo touchscreen_devinfo = {
     "iPaq Touchscreen", /* long device name */
-    "ts", /* shorthand */
+    "ipaq_ts", /* shorthand */
     emPointer, /* can generate */
     1, /* no. of buttons */
     2 /* no. of axes */
