@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   time - Regression test for ggCurTime
+   time - Regression test for ggCurTime & friends
 
    Copyright (C) 2004 Peter Ekberg
 
@@ -27,6 +27,9 @@ static void testcase1(void)
 	struct timeval prev, now;
 	int i;
 
+	uint32 expected_pause = 1000000;
+	uint32 actual_pause;
+
 	printteststart(__FILE__, __PRETTY_FUNCTION__);
 
 	/* Testcase: Check if time goes forward for over one minute.
@@ -34,12 +37,27 @@ static void testcase1(void)
 
 	ggCurTime(&prev);
 	for(i = 0; i < 65; ++i) {
-		ggUSlumber(1000000);
+		ggUSlumber(expected_pause);
 		ggCurTime(&now);
-		if(now.tv_sec < prev.tv_sec) {
-			printfailure("Time went backwards\n");
+
+		if (now.tv_sec < prev.tv_sec) {
+			printfailure("Time went backwards."
+				"ggCurTime() probably incorrect implemented.\n");
 			return;
 		}
+
+#if 0		/* This is too precise. Consider, that the call of ggCurTime() also consumes time... */
+		actual_pause = (now.tv_sec - prev.tv_sec) * 1000000 + (now.tv_usec - prev.tv_usec);
+#endif
+		actual_pause = (now.tv_sec - prev.tv_sec) * 1000000;
+		if (actual_pause != expected_pause) {
+			printfailure("expected pause: %i nanoseconds\n"
+					"actual pause: %i nanoseconds\n"
+					"ggUSlumber() probably incorrect implemented\n",
+					expected_pause, actual_pause);
+			return;
+		}
+
 		prev = now;
 	}
 
