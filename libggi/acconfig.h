@@ -27,3 +27,6 @@
 
 /* Define if struct fb_fix_screeninfo has an 'accel' member. */
 #undef HAVE_NEW_FBDEV
+
+/* Define if Unix domain sockets are supported. */
+#undef HAVE_UNIX_DOMAIN_SOCKET
