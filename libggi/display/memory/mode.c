@@ -76,6 +76,7 @@ static int _GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
 					sizeof(ggi_color));
+		vis->opcolor->setpalvec=GGIsetpalvec;
 	}
 	
 	return 0;
@@ -280,5 +281,17 @@ int GGIresetmode(ggi_visual *vis)
 int GGIsetflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
+	return 0;
+}
+
+int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+{
+	DPRINT("memory setpalette.\n");
+	if (start == -1) start = 0;
+	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
+		return -1;
+                        
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color)); 
+
 	return 0;
 }
