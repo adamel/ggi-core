@@ -297,12 +297,11 @@ int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 	for (tag = 1; (tag & GA_STATE_TAG_MASK == tag); tag++) {
         	current = reslist;
 		while (current != NULL) {
-			if (tag == ggiGAGetTag(current)) continue;
+			if (tag == ggiGAGetTag(current)) break;
 			current = current->next;
 		}	/* while */
+		if (current == NULL) break;
         }       /* for */
-
-        LIB_ASSERT(current == NULL);
 
 	maxtag++;
 	if ((tag & GA_STATE_TAG_MASK) != tag) {
