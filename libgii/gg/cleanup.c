@@ -184,16 +184,16 @@ static void register_sighandler(void)
 		if (sigaction(siglist[i].sig, NULL, &siglist[i].oldsa) != 0) {
 			continue;
 		}
-		if (siglist[i].oldsa.sa_handler != SIG_DFL &&
-		    siglist[i].oldsa.sa_handler != SIG_IGN) {
+		if (siglist[i].oldsa.sa_handler == SIG_DFL ||
+		    siglist[i].oldsa.sa_handler == SIG_IGN) {
 			struct sigaction sa;
 
 			setsa(&sa, sighandler);
 			if (sigaction(siglist[i].sig, &sa, NULL) != 0) {
 				continue;
 			}
+			siglist[i].oldhandler = siglist[i].oldsa.sa_handler;
 		}
-		siglist[i].oldhandler = siglist[i].oldsa.sa_handler;
 	}
 }
 
