@@ -402,22 +402,21 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	} while (0);
 	
-	ggLock(_ggiVisuals.mutex);
+
+	va_end(drivers);
 
 	if (success) {
+		ggLock(_ggiVisuals.mutex);
 		vis->next=_ggiVisuals.visual;
 		_ggiVisuals.visual=vis;
 		_ggiVisuals.visuals++;
+		ggUnlock(_ggiVisuals.mutex);
 		DPRINT_CORE("ggiOpen: returning %p\n", vis);
 	} else {
 		_ggiDestroyVisual(vis);
-		vis=NULL;
 		DPRINT_CORE("ggiOpen: failure\n");
+		return NULL;
 	}
-	
-	ggUnlock(_ggiVisuals.mutex);
-
-	va_end(drivers);
 
 	DPRINT_CORE("Loading extra inputs for %s\n",driver);
 
