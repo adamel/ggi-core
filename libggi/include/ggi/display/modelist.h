@@ -31,10 +31,10 @@
 #include <ggi/internal/ggi-dl.h>
 
 typedef struct {
-	short          x, y;
-	ggi_graphtype  gt;
-	short          bpp;
-	char           ismodex;
+	short x, y;
+	ggi_graphtype gt;
+	short bpp;
+	char ismodex;
 } ggi_modelistmode;
 
-#endif /* _GGI_DISPLAY_MODELIST_H */
+#endif				/* _GGI_DISPLAY_MODELIST_H */
