@@ -9,7 +9,7 @@
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License.
  *
- *  USAGE: flying_ggis [--dim 320 200] [--gentime 100] [--speed 50]
+ *  USAGE: flying_ggis [--mode 320x200] [--gentime 100] [--speed 50]
  *                     [--lifetime 3000] [--maxsize 100 ]
  */
 
@@ -36,34 +36,30 @@
 #define DEFAULT_SPEED     50 
 
 
-typedef struct global_info
-{
-        int screen_width;
-        int screen_height;
-        int screen_diag;
+/* Global Info */
 
-        int banner_width;
-        int banner_height;
-        int banner_diag;
+int screen_width;
+int screen_height;
+int screen_diag;
 
-        int gen_time;   /* msec */
-        int life_time;  /* msec */
-        int speed;
+int banner_width;
+int banner_height;
+int banner_diag;
 
-        fixed max_size;   /* default 1.0 = full screen */
+int gen_time;   /* msec */
+int life_time;  /* msec */
+int speed;
 
-        ggi_visual_t *vis;
-        ggi_color palette[256];
-        ggi_pixel lookup[256];
+fixed max_size;   /* default 1.0 = full screen */
 
-        uint8 *page;
-        int pagelen;
+ggi_visual_t *vis;
+ggi_mode vis_mode;
 
-} GlobalInfo;
+ggi_color palette[256];
+ggi_pixel lookup[256];
 
-static GlobalInfo GI;
-
-static char *banner[46];
+void *image_buf;
+int image_size;
 
 
 typedef struct texture
@@ -81,6 +77,8 @@ typedef struct texture
 
 static Texture *texture_list;
 
+
+static char *banner[46];
 
 static void banner_size(int *width, int *height)
 {
@@ -101,22 +99,22 @@ static void setup_palette(void)
         int i;
 
         for (i=0; i < 256; i++) {
-                GI.palette[i].r = ((i >> 5) & 0x7) << (16-3);
-                GI.palette[i].g = ((i >> 2) & 0x7) << (16-3);
-                GI.palette[i].b = ((i)      & 0x3) << (16-2);
+                palette[i].r = ((i >> 5) & 0x7) << (16-3);
+                palette[i].g = ((i >> 2) & 0x7) << (16-3);
+                palette[i].b = ((i)      & 0x3) << (16-2);
         }
 
-        ggiSetPalette(GI.vis, 0, 256, GI.palette);
+        ggiSetPalette(vis, 0, 256, palette);
 
 	for (i=0; i < 256; i++) {
-		GI.lookup[i] = ggiMapColor(GI.vis, GI.palette+i);
+		lookup[i] = ggiMapColor(vis, palette+i);
 	}
 }
 
 void update_frame(void)
 {
-        ggiPutBox(GI.vis, 0, 0, GI.screen_width, GI.screen_height, GI.page);
-        ggiFlush(GI.vis);
+        ggiPutBox(vis, 0, 0, screen_width, screen_height, image_buf);
+        ggiFlush(vis);
 }
 
 static void init_textures(void)
@@ -148,8 +146,8 @@ static void add_texture(int x, int y, uint8 col)
         t->mid_y = y << 16;
 
         t->millis = 0;
-        t->color  = GI.lookup[col];
-        t->speed  = 8 + (random() % GI.speed);
+        t->color  = lookup[col];
+        t->speed  = 8 + (random() % speed);
 
         t->succ = texture_list;
         texture_list = t;
@@ -166,10 +164,10 @@ static void render_texture(int width, int height, Texture *t)
         height <<= 16;
         width  <<= 16;
 
-        dx = dy = t->size * GI.screen_diag / GI.banner_diag;
+        dx = dy = t->size * screen_diag / banner_diag;
 
-        bx = t->mid_x - (GI.banner_width  * dx / 2);
-        sy = t->mid_y - (GI.banner_height * dy / 2);
+        bx = t->mid_x - (banner_width  * dx / 2);
+        sy = t->mid_y - (banner_height * dy / 2);
 
         for (y=0; (banner[y] != NULL) && (sy < height); y++, sy += dy) {
 
@@ -177,7 +175,8 @@ static void render_texture(int width, int height, Texture *t)
 
                 if (sy >= 0) {
 
-                        dest = GI.page + ((sy>>16) * GI.screen_width);
+                        dest = image_buf;
+                        dest += ((sy>>16) * screen_width);
 
                         for (x=0, sx=bx; (*pos != 0) && (sx < width); 
 			     x++, pos++, sx += dx) {
@@ -197,7 +196,7 @@ static void update_texture(Texture *t, Texture ***prev_ptr, int millis)
 
         t->size = t->millis * t->speed;
 
-        if ((t->millis > GI.life_time) || (t->size > GI.max_size)) {
+        if ((t->millis > life_time) || (t->size > max_size)) {
                 
                 /* remove texture */
 
@@ -210,11 +209,11 @@ static void update_texture(Texture *t, Texture ***prev_ptr, int millis)
 
         *prev_ptr = &t->succ;
 
-        render_texture(GI.screen_width, GI.screen_height, t);
+        render_texture(screen_width, screen_height, t);
 
         if (0) {
-                fixed ux = (t->mid_x>>15) - GI.screen_width;
-                fixed uy = (t->mid_y>>15) - GI.screen_height;
+                fixed ux = (t->mid_x>>15) - screen_width;
+                fixed uy = (t->mid_y>>15) - screen_height;
         
                 t->mid_x += ux * 100;
                 t->mid_y += uy * 100;
@@ -269,19 +268,19 @@ void main(int argc, char **argv, char **envp)
 
         srand(time(NULL));
 
-        banner_size(&GI.banner_width, &GI.banner_height);
+        banner_size(&banner_width, &banner_height);
 
-        GI.banner_diag = sqrt(GI.banner_width * GI.banner_width +
-                              GI.banner_height * GI.banner_height);
+        banner_diag = sqrt(banner_width * banner_width +
+                              banner_height * banner_height);
 
-        GI.screen_width  = DEFAULT_WIDTH;
-        GI.screen_height = DEFAULT_HEIGHT;
+        screen_width  = DEFAULT_WIDTH;
+        screen_height = DEFAULT_HEIGHT;
 
-        GI.gen_time = DEFAULT_GENTIME;
+        gen_time = DEFAULT_GENTIME;
 
-        GI.speed     = -1;
-        GI.life_time = -1;
-        GI.max_size  = -1;
+        speed     = -1;
+        life_time = -1;
+        max_size  = -1;
 
         init_textures();
 
@@ -299,34 +298,33 @@ void main(int argc, char **argv, char **envp)
 			exit(0);
 		}
 
-		if (CMPOPT(argv[i], "-d", "--dim", 2)) {
+		if (CMPOPT(argv[i], "-m", "--mode", 2)) {
 		    
-			i++; GI.screen_width  = atoi(argv[i]);
-			i++; GI.screen_height = atoi(argv[i]);
+			i++; ggiParseMode(argv[i], &vis_mode);
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-g", "--gentime", 1)) {
 
-			i++; GI.gen_time = atoi(argv[i]);
+			i++; gen_time = atoi(argv[i]);
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-s", "--speed", 1)) {
 
-			i++; GI.speed = atoi(argv[i]);
+			i++; speed = atoi(argv[i]);
 			continue;
 		}
 
 		if (CMPOPT(argv[i], "-l", "--lifetime", 1)) {
 
-			i++; GI.life_time = atoi(argv[i]);
+			i++; life_time = atoi(argv[i]);
 			continue;
 		}
 
-		if (CMPOPT(argv[i], "-m", "--maxsize", 1)) {
+		if (CMPOPT(argv[i], "-z", "--maxsize", 1)) {
 
-			i++; GI.max_size = atoi(argv[i]);
+			i++; max_size = atoi(argv[i]);
 			continue;
 		}
 
@@ -339,19 +337,19 @@ void main(int argc, char **argv, char **envp)
 
 	/* sort out parameters */
 
-	if (GI.speed < 0) {
-		GI.speed = DEFAULT_SPEED;
+	if (speed < 0) {
+		speed = DEFAULT_SPEED;
 	}
 
-	if (GI.life_time < 0) {
-		GI.life_time = DEFAULT_LIFETIME;
+	if (life_time < 0) {
+		life_time = DEFAULT_LIFETIME;
 	}
 
-	if (GI.max_size < 0) {
-		GI.max_size = DEFAULT_MAXSIZE;
+	if (max_size < 0) {
+		max_size = DEFAULT_MAXSIZE;
 	}
 
-	GI.max_size = (GI.max_size << 16) / 100;
+	max_size = (max_size << 16) / 100;
 
 
         /* setup graphics mode */
@@ -361,27 +359,39 @@ void main(int argc, char **argv, char **envp)
 			argv[0]);
 		exit(1);
 	}
-        GI.vis = ggiOpen(NULL);
 
-        if (GI.vis == NULL) {
+        vis = ggiOpen(NULL);
+
+        if (vis == NULL) {
                 fprintf(stderr, "Failed to open visual.\n");
                 exit(1);
         }
 
-	ggiSetFlags(GI.vis, GGIFLAG_ASYNC);
+	ggiCheckMode(vis, &vis_mode);
+
+	if (vis_mode.graphtype != GT_8BIT) {
+		fprintf(stderr, "%s: only GT_8BIT supported.\n", argv[0]);
+		exit(1);
+	}
 	
-        ggiSetGraphMode(GI.vis, GI.screen_width, GI.screen_height,
-                        GI.screen_width, GI.screen_height, GT_8BIT);
-        
+        if (ggiSetMode(vis, &vis_mode) < 0) {
+		fprintf(stderr, "%s: mode refused.\n", argv[0]);
+	}
+	
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	
         setup_palette();
         
 
-        GI.screen_diag = sqrt(GI.screen_width  * GI.screen_width +
-                              GI.screen_height * GI.screen_height);
+	screen_width  = vis_mode.visible.x;
+	screen_height = vis_mode.visible.y;
 
-        GI.pagelen = GI.screen_width * GI.screen_height * 1;
+        screen_diag = sqrt(screen_width  * screen_width +
+			   screen_height * screen_height);
 
-        GI.page = malloc(GI.pagelen);
+        image_size = screen_width * screen_height * 1;
+
+        image_buf = malloc(image_size);
 
 
         /* main loop */
@@ -395,12 +405,12 @@ void main(int argc, char **argv, char **envp)
 
                 struct timeval tv = { 0, 10000 };
 
-                if (ggiEventPoll(GI.vis, emKeyPress, &tv)) {
+                if (ggiEventPoll(vis, emKeyPress, &tv)) {
 		
 			ggi_event ev;
 			int done=0;
 
-			ggiEventRead(GI.vis, &ev, emKeyPress);
+			ggiEventRead(vis, &ev, emKeyPress);
 
 			if (ev.any.type == evKeyPress) {
 
@@ -428,7 +438,7 @@ void main(int argc, char **argv, char **envp)
                 prev_time = cur_time;
 
 
-                memset(GI.page, 0, GI.pagelen);
+                memset(image_buf, 0, image_size);
 
                 update_all_textures(millis);
 
@@ -436,18 +446,18 @@ void main(int argc, char **argv, char **envp)
 
                 
                 for (gen_millis += millis; 
-		     gen_millis >  GI.gen_time;
-                     gen_millis -= GI.gen_time) {
+		     gen_millis >  gen_time;
+                     gen_millis -= gen_time) {
 
-                        add_texture(random() % GI.screen_width,
-                                    random() % GI.screen_height,
+                        add_texture(random() % screen_width,
+                                    random() % screen_height,
                                     random() % 256);
                 }
         }
 
         free_textures();
 
-        ggiClose(GI.vis);
+        ggiClose(vis);
         ggiExit();
 
         exit(0);
