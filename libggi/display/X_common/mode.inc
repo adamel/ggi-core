@@ -576,9 +576,11 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 
+	rc = _GGIdomode(vis);
+
 #ifdef GGI_X_TARGET
 	MANSYNC_cont(vis);
 #endif /* GGI_X_TARGET */
 
-	return _GGIdomode(vis);
+	return rc;
 }
