@@ -112,7 +112,7 @@ typedef struct gii_cmd_nodata_event {
 
 } gii_cmd_nodata_event;
 
-#define GII_CMD_DATA_MAX  (255-sizeof(gii_cmd_nodata_event))
+#define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
 
 /*	These are used internally either to the application or the
  *	kernel. The same event is used for both Command and Information
