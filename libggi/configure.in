@@ -305,9 +305,22 @@ if test "x$build_svga_target" != "xno"; then
 fi
 
 if test "x$build_terminfo_target" != "xno"; then
-  AC_CHECK_HEADER(ncurses.h, AC_DEFINE(HAVE_NCURSES_H),
-  AC_CHECK_HEADER(ncurses/ncurses.h, AC_DEFINE(HAVE_NCURSES_NCURSES_H), \
-	build_terminfo_target="no"))
+  curseslib=""
+  AC_CHECK_HEADER(ncurses.h,
+	AC_DEFINE(HAVE_NCURSES_H)
+	curseslib="ncurses",
+  AC_CHECK_HEADER(ncurses/ncurses.h,
+	AC_DEFINE(HAVE_NCURSES_NCURSES_H)
+	curseslib="ncurses",
+  AC_CHECK_HEADER(curses.h,
+	AC_DEFINE(HAVE_CURSES_H)
+	curseslib="curses",
+	build_terminfo_target="no")))
+  if test -n "$curseslib"; then
+    AC_CHECK_LIB($curseslib, set_term,
+	terminfolibs="-l$curseslib",
+	build_terminfo_target=no)
+  fi
 fi
 
 if test "x$build_vcsa_target" != "xno"; then
@@ -585,6 +598,7 @@ AC_SUBST(DEFAULTSUBDIRS)
 AC_SUBST(DISPMISCEXTSUBDIRS)
 
 dnl Target specific substitutions
+AC_SUBST(terminfolibs)
 AC_SUBST(xf86dga_extra)
 AC_SUBST(xf86dga_extraobj)
 AC_SUBST(xf86dga_libs)

@@ -44,10 +44,10 @@ char *alloca ();
 
 #ifdef HAVE_NCURSES_H
 #include <ncurses.h>
-#else
-#ifdef HAVE_NCURSES_NCURSES_H
+#elif defined(HAVE_NCURSES_NCURSES_H)
 #include <ncurses/ncurses.h>
-#endif
+#else
+#include <curses.h>
 #endif
 
 struct TIhooks {
