@@ -12,5 +12,5 @@ xev.c:
 	ln -s ../x/xev.c .
 
 xev.lo:
-	ln -s ../x/ev.o .
+	ln -s ../x/xev.o .
 	ln -s ../x/xev.lo .
