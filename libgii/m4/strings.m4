@@ -10,7 +10,7 @@ AC_CHECK_HEADERS(string.h strings.h)
 AC_CHECK_DECLS([strcasecmp, strncasecmp,
 	strncat, strncpy, snprintf,
 	strlcpy, strlcat, asprintf,
-	strtol strtoul strtoll strtoull])
+	strtol, strtoul, strtoll, strtoull])
 
 if test "x$ac_cv_have_decl_strcasecmp" = "xyes"; then
 	AC_CHECK_FUNCS([strcasecmp])
