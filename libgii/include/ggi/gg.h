@@ -162,4 +162,47 @@ int ggUnlock(void *lock);
 
 int ggTryLock(void *lock);
 
+/*
+******************************************************************************
+ Acquire/Release for Ressources
+ These are (and have to be) macros, as they need to operate on very different
+ structs, as long as they have a "ressource" field.
+******************************************************************************
+*/
+
+#define ggAcquireResource(db,actype) \
+	( (db->ressource) ? \
+		db->ressource.acquire(db->ressource,actype,(void *)db) : 0)
+
+#define ggReleaseResource(db,actype) \
+	( (db->ressource) ? \
+		db->ressource.release(db->ressource,actype,(void *)db) : 0)
+                        
+#define ggMustAcquireResource(db) (!!(db->ressource))
+
+#define ggFastAcquireResource(db,actype) \
+	(db->ressource.acquire(db->ressource,actype,(void *)db))
+
+#define ggFastReleaseResource(db,actype) \
+	(db->ressource.release(db->ressource,actype,(void *)db))
+
+/* Now for the needed types and stuff
+ */
+
+struct ggResource;
+
+typedef int (*ggResourceAcquireType)(struct ggResource *resource,int actype,void *parent);
+typedef int (*ggResourceReleaseType)(struct ggResource *resource,int actype,void *parent);
+
+typedef struct ggResource {
+	ggResourceAcquireType acquire;
+	ggResourceReleaseType release;
+	/* private data needed for acquire/release: */
+	void *priv;
+	/* Some "usual" lockdata goes here ... */
+	int lockcnt;
+	/* FIXME - add mutex and stuff ...
+	 */
+} ggResource;
+
 #endif /* _GGI_GG_H */
