@@ -324,7 +324,7 @@ else
 		3) Choose compile time options
 		4) Choose display targets
 
-		5) EXIT
+		5) EXIT libGGI configuration
 "
 	$ECHON "Choose what you want to do: "
 	read SELECTION

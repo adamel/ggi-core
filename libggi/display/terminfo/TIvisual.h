@@ -19,10 +19,8 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#define __cplusplus
 #include <ggi/types.h>
-#undef __cplusplus
-#include "curses.h"
+#include <ncurses.h>
 #include "ggi-dl.h"
 
 struct TIhooks {

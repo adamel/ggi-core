@@ -23,8 +23,8 @@ define empty
 endef
 
 ifndef PREFIX
-ifeq ($(TOPLEVEL)/.config,$(wildcard $(TOPLEVEL)/.config))
-include $(TOPLEVEL)/.config
+ifeq ($(LIBGGI_TOPLEVEL)/.config,$(wildcard $(LIBGGI_TOPLEVEL)/.config))
+include $(LIBGGI_TOPLEVEL)/.config
 endif
 endif
 
@@ -56,7 +56,7 @@ COPTS =$($(compilertype)COPTS) #-pedantic
 DFLAGS=$($(compilertype)DFLAGS) -DGGICONFFILE=\"$(TAG1)$(CONFDIR)/libggi.conf\"
 
 define _INCS
-$($(OS)INCS) $(INCS) -I$(TOPLEVEL)/include -I$(TOPLEVEL)/../../include -I$(TOPLEVEL)/../../driver/include $($(OS)I_THREADS)
+$($(OS)INCS) $(INCS) -I$(LIBGGI_TOPLEVEL)/include -I$(LIBGGI_TOPLEVEL)/../../include -I$(LIBGGI_TOPLEVEL)/../../driver/include $($(OS)I_THREADS)
 endef
 
 # Switch the following to compile shared libs and binaries in the same subdir
@@ -84,7 +84,7 @@ endef
 SHLIBLINKER  =$($(OS)SHLIBLINKER)
 SHLIBOBJECTS+=$(SOURCES:.c=.$(SHLIBOBEXT)) $(SHLIBSRC:.c=.$(SHLIBOBEXT))
 
-MFLAGS      +=TOPLEVEL=$(TOPLEVEL)
+MFLAGS      +=LIBGGI_TOPLEVEL=$(LIBGGI_TOPLEVEL)
 MFLAGS      +=CONFLEVEL=$(CONFLEVEL)
 
 CP      =$($(OS)CP)
@@ -155,7 +155,8 @@ rmfiles=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
 	  $(wildcard $(DLLDIR)/$(DIR).$(DLLEXT) libggi.$(DLLEXT) core *~ ) \
 	  $(wildcard $(SHLIB) $(EXPORTSFILE) $(SHLIBGGI_A) $(EXTRARMFILES) ) \
 	  $(wildcard $(SHBIN) $(SHBINS) $(SHLIBOBJECTS) $(SHBINOBJECTS)  ) \
-	  $(wildcard $(PATCHLIB) $(PATCHLIBOBJS) $(LIBGGICONF) $(SHLIBGGI) )
+	  $(wildcard $(PATCHLIB) $(PATCHLIBOBJS) $(LIBGGICONF) $(SHLIBGGI) ) \
+	  $(wildcard so_locations)
 
 distclean: clean
 	$(RM) $(wildcard $(BINPACKAGE) $(TARBALL) $(TARBALL).gz .config )
