@@ -68,9 +68,9 @@ static inline void
 mga_waitfifo(volatile uint8 *mmioaddr, int space)
 {
 #ifdef GGI_LITTLE_ENDIAN
-	while (mga_in8(mmioaddr, FIFOSTATUS) < space) {
+	while (mga_in8(mmioaddr, FIFOSTATUS) < (unsigned)space) {
 #else
-	while ((mga_in32(mmioaddr, FIFOSTATUS) & 0xff) < space) {
+	while ((mga_in32(mmioaddr, FIFOSTATUS) & 0xff) < (unsinged)space) {
 #endif
 	}
 }
