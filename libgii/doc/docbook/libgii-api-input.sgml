@@ -1,4 +1,4 @@
-<refentry id="api-giiopen">
+<refentry id="giiOpen">
 
 <refmeta>
 <refentrytitle><function/giiOpen/</refentrytitle>
@@ -114,7 +114,7 @@ input streams to their default modes, etc.
 <para>If you want to handle input while also using LibGGI, using LibGII
 functions such as <function/giiOpen/ is almost certainly <emphasis/not/
 what you want.  Use LibGGI functions such as <link
-linkend="api-ggieventpoll">ggiEventRead</link> with the LibGGI visual
+linkend="ggiEventPoll">ggiEventRead</link> with the LibGGI visual
 instead.</para>
 </important>
 
@@ -203,7 +203,9 @@ giiExit();
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="api-giiinit"></member>
+<member>
+<XRef LinkEnd="giiInit">
+</member>
 </simplelist>
 
 </refsect1>
@@ -213,7 +215,7 @@ giiExit();
 
 
 
-<refentry id="api-giiseteventmask">
+<refentry id="giiSetEventMask">
 
 <refmeta>
 <refentrytitle><function/giiSetEventMask/</refentrytitle>
@@ -297,7 +299,7 @@ code otherwise.
 
 
 
-<refentry ID="api-giieventpoll">
+<refentry ID="giiEventPoll">
 
 <refmeta>
 <refentrytitle><function/giiEventPoll/</refentrytitle>
@@ -472,7 +474,7 @@ for(;;) {
 </refentry>
 
 
-<refentry id="api-giieventsend">
+<refentry id="giiEventSend">
 
 <refmeta>
 <refentrytitle><function/giiEventSend/</refentrytitle>
@@ -524,7 +526,7 @@ error code otherwise.
 <refsect1>
 <title/See Also/
 <simplelist Type=inline>
-<member><xref linkend="api-giieventpoll"></member>
+<member><XRef LinkEnd="giiEventPoll"></member>
 </simplelist>
 </refsect1>
 

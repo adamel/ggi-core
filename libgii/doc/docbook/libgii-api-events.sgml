@@ -1,4 +1,4 @@
-<refentry id="ref-struct-gii-event">
+<refentry id="gii_event">
 
 <refmeta>
 <refentrytitle><structname/gii_event/</refentrytitle>
@@ -116,7 +116,7 @@ another.  Other than that there's no real meaning to the number.
 <listitem><para>
 Also a device handle, but for distinguishes input devices
 when sending events <emphasis/to/ an input device via
-<link linkend="api-giieventsend"><function/ggiEventSend/</link>.
+<link linkend="giiEventSend"><function/ggiEventSend/</link>.
 </para>
 </listitem></varlistentry>
 
@@ -290,15 +290,27 @@ below sums the available event masks:
 </refsect1>
 
 <refsect1>
-
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="ref-struct-gii-key-event"></member>
-<member><xref linkend="ref-struct-gii-pmove-event"></member>
-<member><xref linkend="ref-struct-gii-pbutton-event"></member>
-<member><xref linkend="ref-struct-gii-cmd-event"></member>
-<member><xref linkend="ref-struct-gii-valuator-event"></member>
-<member><xref linkend="ref-struct-gii-expose-event"></member>
+<member>
+<XRef LinkEnd="gii_key_event">
+</member>
+<member>
+<XRef LinkEnd="gii_pmove_event">
+</member>
+<member>
+<XRef LinkEnd="gii_pbutton_event">
+</member>
+<member>
+<XRef LinkEnd="gii_cmd_event">
+</member>
+<member>
+<XRef LinkEnd="gii_valuator_event">
+</member>
+<member>
+<XRef LinkEnd="gii_expose_event">
+</member>
+
 </simplelist>
 
 </refsect1>
@@ -313,7 +325,7 @@ below sums the available event masks:
 
 
 
-<refentry id="ref-struct-gii-key-event">
+<refentry id="gii_key_event">
 
 <refmeta>
 <refentrytitle><structname/gii_key_event/</refentrytitle>
@@ -541,7 +553,9 @@ user configuration of the keys used and not hard-code their values.
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="ref-struct-gii-event"></member>
+<member>
+<XRef LinkEnd="gii_event">
+</member>
 
 </simplelist>
 
@@ -554,7 +568,7 @@ user configuration of the keys used and not hard-code their values.
 
 
 
-<refentry id="ref-struct-gii-pmove-event">
+<refentry id="gii_pmove_event">
 
 <refmeta>
 <refentrytitle><structname/gii_pmove_event/</refentrytitle>
@@ -608,8 +622,8 @@ typedef struct gii_pmove_event {
 
 <para>
 The <structname/gii_pmove_event/ structure describes pointer (mice,
-etc.) motion in terms of the <structfield/x/, <structfield/y/,
-<structfield/z/ coordinates and the <structfield/wheel/ values of the
+etc.) motion in terms of the <replaceable/x/, <replaceable/y/,
+<replaceable/z/ coordinates and the <replaceable/wheel/ values of the
 device.  The motion described may be relative (offset from the current
 location) or absolute (a specific location on the 'screen'), depending
 on whether the event is of type <symbol/evPtrRelative/ or
@@ -680,7 +694,10 @@ keyboard on an input/target that is normally reports absolute motion.
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="ref-struct-gii-event"></member>
+<member>
+<XRef LinkEnd="gii_event">
+</member>
+
 </simplelist>
 
 </refsect1>
@@ -692,7 +709,7 @@ keyboard on an input/target that is normally reports absolute motion.
 
 
 
-<refentry id="ref-struct-gii-pbutton-event">
+<refentry id="gii_pbutton_event">
 
 <refmeta>
 <refentrytitle><structname/gii_pbutton_event/</refentrytitle>
@@ -776,7 +793,10 @@ Of course, applications should avoid hardcoding mouse button values.
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="ref-struct-gii-event"></member>
+<member>
+<XRef LinkEnd="gii_event">
+</member>
+
 </simplelist>
 
 </refsect1>
@@ -787,7 +807,7 @@ Of course, applications should avoid hardcoding mouse button values.
 
 
 
-<refentry id="ref-struct-gii-cmd-event">
+<refentry id="gii_cmd_event">
 
 <refmeta>
 <refentrytitle><structname/gii_cmd_event/</refentrytitle>
@@ -891,7 +911,9 @@ number of buttons and axes that the device can report on.
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="ref-struct-gii-event"></member>
+<member>
+<XRef LinkEnd="gii_event">
+</member>
 
 </simplelist>
 
@@ -905,7 +927,7 @@ number of buttons and axes that the device can report on.
 
 
 
-<refentry id="ref-struct-gii-valuator-event">
+<refentry id="gii_valuator_event">
 
 <refmeta>
 <refentrytitle><structname/gii_valuator_event/</refentrytitle>
@@ -969,19 +991,19 @@ To interpret the numbers, query valuator device info with
 <symbol/GII_CMDCODE_GETVALINFO/.
 </para>
 
-<!--
 <comment>
 The documentator has never used these events, but just read the relevant
 source and header files.  Please send any corrections.
 </comment>
--->
 
 </refsect1>
 
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="ref-struct-gii-event"></member>
+<member>
+<XRef LinkEnd="gii_event">
+</member>
 
 </simplelist>
 
@@ -998,7 +1020,7 @@ source and header files.  Please send any corrections.
 
 
 
-<refentry id="ref-struct-gii-expose-event">
+<refentry id="gii_expose_event">
 
 <refmeta>
 <refentrytitle><structname/gii_expose_event/</refentrytitle>
@@ -1093,7 +1115,9 @@ typedef struct gii_expose_event {
 <refsect1>
 <title/See Also/
 <simplelist TYPE=inline>
-<member><xref linkend="ref-struct-gii-event"></member>
+<member>
+<XRef LinkEnd="gii_event">
+</member>
 
 </simplelist>
 

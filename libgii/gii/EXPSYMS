@@ -5,7 +5,6 @@ _giiEvQueueAdd
 _giiEventBlank
 _giiInputAlloc
 _giiInputFree
-_giiRegisterDevice
 _giiSafeAdd
 _giiUpdateCache
 giiClose

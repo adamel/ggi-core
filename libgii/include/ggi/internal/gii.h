@@ -31,6 +31,7 @@
 
 #define _INTERNAL_LIBGII
 
+#include "config.h"
 #include <ggi/system.h>
 #include <ggi/events.h>
 
@@ -182,13 +183,6 @@ int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
 int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
 
 void _giiAsyncNotify(gii_input *inp);
-
-uint32 _giiRegisterDevice(gii_input *inp,
-			  gii_cmddata_getdevinfo  *dev,
-			  gii_cmddata_getvalinfo  *val);
-
-int              _giiUnregisterDevice(gii_input *inp,
-				      uint32 origin);
 
 __END_DECLS
 

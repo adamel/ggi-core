@@ -52,53 +52,6 @@ const char *ggGetUserDir(void)
 	int len;
 
 	ptr = getenv("HOME");
-	if (ptr == NULL) {
-		/* hmm... $HOME is not there... */
-
-
-#ifndef HAVE_TMP_PATH
-
-#if defined(macintosh) || (defined(__MACH__) && defined(__APPLE__))
-#define HAVE_TMP_PATH
-		/* Darwin 6.x */
-		const char *uid = getenv("UID");
-		ptr = malloc(strlen(uid) + strlen("/tmp//Temporary Items")+1);
-		sprintf(ptr, "/tmp/%s/Temporary Items", uid);
-
-#endif	/* MAC OS / DARWIN */
-
-#endif
-
-
-#ifndef HAVE_TMP_PATH
-
-#if defined(_POSIX_SOURCE)
-#define HAVE_TMP_PATH
-		/* this hopefully catches all unix environments */
-		ptr = "/tmp";
-
-#endif	/* Unix */
-
-#endif
-
-
-#ifndef HAVE_TMP_PATH
-
-#if defined(__WIN32__) && !defined(__CYGWIN__)
-#define HAVE_TMP_PATH
-		/* Should catch all win32 platforms */
-#error Set ptr to an appropriate common default path for win32 platforms.
-#endif	/* __WIN32__ */
-
-#endif
-
-
-#ifndef HAVE_TMP_PATH
-		/* Catch all other platforms */
-#error You need to set the default temporary path for this system
-#endif
-	}	/* if */
-
 	len = strlen(ptr);
 	if (len + APPENDLEN > PATH_MAX) return NULL;
 

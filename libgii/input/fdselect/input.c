@@ -30,7 +30,6 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -75,7 +74,7 @@ static gii_event_mask GII_fd_poll(gii_input *inp, void *arg)
 	ev.any.type=evInformation;
 	ev.any.origin=inp->origin;
 	ev.cmd.code   = GII_CMDFLAG_PRIVATE;
-	/* fixme - be more precise ! */
+	// fixme - be more precise !
 	_giiEvQueueAdd(inp, &ev);
 
 	return evInformation;
@@ -101,6 +100,14 @@ static gii_cmddata_getdevinfo devinfo =
 	emInformation,	                /* can_generate */
 	0,				/* no buttons */
 	0				/* no valuators */
+};
+
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	0,
+	&devinfo,
+	NULL
 };
 
 static void send_devinfo(gii_input *inp)
@@ -189,12 +196,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if ((priv = malloc(sizeof(fd_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
-	
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
-		free(priv);
-		return GGI_ENOMEM;
-	}
-
 	inp->priv = priv;
 	priv->maxread = priv->maxwrite = priv->maxexcept = priv->maxfd = 0;
         FD_ZERO(&priv->readfds);
@@ -232,6 +233,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIsendevent = GII_fd_sendevent;
 	inp->GIIeventpoll = GII_fd_poll;
 	inp->GIIclose = GII_fd_close;
+	inp->devinfo    = &xdevinfo;
+	xdevinfo.origin = inp->origin;
 
 	send_devinfo(inp);
 

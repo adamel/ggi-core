@@ -1,5 +1,5 @@
-<reference id="ggi-reference-libgii"><title>LibGII Reference</title>
-<refentry id="ref-libgii">
+<reference id="libgii-ref"><title>LibGII Reference</title>
+<refentry id="libgii">
 <refmeta>
 <refentrytitle><systemitem/libgii/</refentrytitle>
 <manvolnum/7gii/
@@ -116,6 +116,5 @@ before returning from <function/DPRINT/ calls.
 </refentry>
 
 &libgii-ref-inputs;
-&libgii-ref-filters;
 
 </reference>

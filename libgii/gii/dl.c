@@ -31,7 +31,6 @@
 
 #define GII_DLINIT_SYM         "GIIdlinit"
 
-#include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 

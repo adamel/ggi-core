@@ -30,7 +30,6 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -294,6 +293,14 @@ static gii_cmddata_getdevinfo devinfo =
 	0		/* num_axes 	(only for valuators) */
 };
 
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	0,
+	&devinfo,
+	NULL
+};
+
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
@@ -434,11 +441,7 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 
 	dirname = ggGetUserDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-#ifdef HAVE_SNPRINTF
-		snprintf(fname, 2048, "%s%s", dirname, appendstr);
-#else
 		sprintf(fname, "%s%s", dirname, appendstr);
-#endif
 		if (fmouse_doload(fname,priv)
 		    == 0) {
 			return 0;
@@ -447,11 +450,7 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 
 	dirname = giiGetConfDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-#ifdef HAVE_SNPRINTF
-		snprintf(fname, 2048, "%s%s", dirname, appendstr);
-#else
-		snprintf(fname, "%s%s", dirname, appendstr);
-#endif
+		sprintf(fname, "%s%s", dirname, appendstr);
 		if (fmouse_doload(fname,priv)
 		    == 0) {
 			return 0;
@@ -470,11 +469,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
-	  free(priv);
-	  return GGI_ENOMEM;
-	}
-
 	priv->entry = NULL;
 	priv->modifiers = 0;
         fmouse_loadmap(args,priv);
@@ -482,6 +476,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->priv       = priv;
 	inp->GIIhandler = GII_fmouse_handler;
 	inp->GIIclose   = GII_fmouse_close;
+	inp->devinfo    = &xdevinfo;
+	xdevinfo.origin = inp->origin;
 
 	GIIDPRINT_MISC("filter-mouse fully up\n");
 

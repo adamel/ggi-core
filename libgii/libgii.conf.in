@@ -18,9 +18,6 @@ input-spaceorb			input/spaceorb.@DLLEXT@
 input-tcp			input/tcp.@DLLEXT@
 input-directx			input/dxinput.@DLLEXT@
 input-pcjoy			input/pcjoy.@DLLEXT@
-input-ipaq-touchscreen		input/ipaq_touchscreen.@DLLEXT@
-input-zaurus-touchscreen	input/zaurus.@DLLEXT@
-input-kii			input/kii.@DLLEXT@
 
 # Aliases
 null				input/null.@DLLEXT@
@@ -38,10 +35,6 @@ spaceorb			input/spaceorb.@DLLEXT@
 tcp				input/tcp.@DLLEXT@
 directx				input/dxinput.@DLLEXT@
 pcjoy				input/pcjoy.@DLLEXT@
-ipaq-ts                         input/ipaq_touchscreen.@DLLEXT@
-zaurus-ts                       input/zaurus.@DLLEXT@
-kii				input/kii.@DLLEXT@
-
 
 #
 # Filter libs ...

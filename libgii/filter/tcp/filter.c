@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Filter-tcp: Repeat events to a TCP-socket
+   Filter-tcp: Read events from a TCP-socket
 
    Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
@@ -25,7 +25,6 @@
 ******************************************************************************
 */
 
-#include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include "libtcp.h"

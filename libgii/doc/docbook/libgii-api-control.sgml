@@ -1,4 +1,4 @@
-<refentry id="api-giiinit">
+<refentry id="giiInit">
 
 <refmeta>
 <refentrytitle><function/giiInit/</refentrytitle>
@@ -112,7 +112,7 @@ giiExit();
 </refsect1>
 </refentry>
 
-<refentry id="api-giimtinit">
+<refentry id="giiMTInit">
 
 <refmeta>
 <refentrytitle><function/giiMTInit/</refentrytitle>
@@ -144,8 +144,7 @@ that are off by default to avoid overhead.
 </para>
 
 <para>
-This function does not replace <function/giiInit/, which must
-still be called at least once.
+This function has not been well tested.
 </para>
 
 </refsect1>
@@ -158,18 +157,9 @@ still be called at least once.
 
 </refsect1>
 
-<refsect1>
-<title/Bugs/
-
-<para>
-This function has not been well tested.
-</para>
-
-</refsect1>
-
 </refentry>
 
-<refentry id="api-giipanic">
+<refentry id="giiPanic">
 
 <refmeta>
 <refentrytitle><function/giiPanic/</refentrytitle>

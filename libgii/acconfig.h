@@ -22,6 +22,9 @@
 /* Define if sys/ioctl.h defines TIOCMSET */
 #undef HAVE_TIOCMSET
 
+/* Undefine to disable run-time debugging */
+#define DEBUG
+
 /* Define if your libc has a __malloc_hook */
 #undef HAVE_MALLOC_HOOK
 
@@ -30,12 +33,3 @@
 
 /*  Define if you have the sched_yield function.  */
 #undef HAVE_SCHED_YIELD
-
-/*  Defines for optional host-dependent ifdefs */
-#undef COMPILING_FOR_X86
-#undef COMPILING_FOR_SPARC64
-#undef COMPILING_FOR_ALPHA
-
-/*  Defines if CC can compile various asm opcodes  */
-#undef CC_CAN_CPUID
-#undef CC_CAN_AMASK

@@ -30,7 +30,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 

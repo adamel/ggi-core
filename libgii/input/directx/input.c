@@ -26,7 +26,6 @@
 ******************************************************************************
 */
 
-#include "config.h"
 #include <dxinput.h>
 
 #include "dxinputkb.h"
@@ -254,6 +253,15 @@ static gii_cmddata_getdevinfo devinfo =
 	0			/* no valuators */
 };
 
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	0,
+	&devinfo,
+	NULL
+};
+
+
 static void
 send_devinfo(gii_input * inp)
 {
@@ -309,12 +317,6 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
-
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
-		free(priv);
-		return GGI_ENOMEM;
-	}
-
 	priv->hWnd = digii->hWnd;
 	priv->pDI = NULL;
 	priv->pKeyboard = NULL;
@@ -343,6 +345,7 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	inp->curreventmask = emKeyPress | emKeyRelease |
 	    emPtrRelative | emPtrButtonPress |
 	    emPtrButtonRelease;
+	inp->devinfo = &xdevinfo;
 
 	inp->flags = GII_FLAGS_HASPOLLED;
 	inp->maxfd = 0;

@@ -9,7 +9,7 @@ AC_CACHE_VAL(ac_cv_func_$1,
 [AC_TRY_LINK([
 #include <assert.h>
 #include <windows.h>
-]ifelse(test, test, [#ifdef __cplusplus
+]ifelse(AC_LANG, CPLUSPLUS, [#ifdef __cplusplus
 extern "C"
 #endif
 ])dnl
@@ -20,7 +20,7 @@ $1(foopointer);
 ], eval "ac_cv_func_$1=yes", AC_TRY_LINK([
 #include <assert.h>
 #include <windows.h>
-]ifelse(test, test, [#ifdef __cplusplus
+]ifelse(AC_LANG, CPLUSPLUS, [#ifdef __cplusplus
 extern "C"
 #endif
 ])dnl
@@ -30,7 +30,7 @@ $1();
 ], eval "ac_cv_func_$1=yes", AC_TRY_LINK([
 #include <assert.h>
 #include <windows.h>
-]ifelse(test, test, [#ifdef __cplusplus
+]ifelse(AC_LANG, CPLUSPLUS, [#ifdef __cplusplus
 extern "C"
 #endif
 ])dnl
@@ -41,7 +41,7 @@ $1(fooint);
 ], eval "ac_cv_func_$1=yes", AC_TRY_LINK([
 #include <assert.h>
 #include <windows.h>
-]ifelse(test, test, [#ifdef __cplusplus
+]ifelse(AC_LANG, CPLUSPLUS, [#ifdef __cplusplus
 extern "C"
 #endif
 ])dnl

@@ -65,7 +65,7 @@ gg_module ggMLoadModule(const void *conf, const char *name,
 
 void *ggGetSymbolAddress(gg_module module, const char *symbol)
 {
-#ifdef GG_SYMPREFIX
+#ifdef GG_SYMPREFIX	
 	void *ret;
 	char *buffer;
 	buffer = malloc(strlen(GG_SYMPREFIX) + strlen(symbol) + 1);

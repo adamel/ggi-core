@@ -26,7 +26,6 @@
 ******************************************************************************
 */
 
-#include "config.h"
 #include "xev.h"
 #include <X11/keysym.h>
 #include <X11/Xutil.h>

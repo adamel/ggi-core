@@ -281,7 +281,7 @@ ggParseOptionValue(const char *str, char *buf)
 			str++;
 		}
 
-		if (len < GG_MAX_OPTION_RESULT-1) {
+		if (len < MAX_OPTION_RESULT-1) {
 			buf[len++] = *str;
 		}
 	}
@@ -292,7 +292,7 @@ ggParseOptionValue(const char *str, char *buf)
 
 char *ggParseOptions(const char *str, gg_option *optlist, int count)
 {
-	char name[GG_MAX_OPTION_NAME]; int len;
+	char name[MAX_OPTION_NAME]; int len;
 
 	gg_option *cur; int i;
 
@@ -309,7 +309,7 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count)
 		len = 0;
 
 		for (str++; ! TERMINATOR(*str) && (*str != '='); str++) {
-			if (len < GG_MAX_OPTION_NAME-1) {
+			if (len < MAX_OPTION_NAME-1) {
 				name[len++] = *str;
 			}
 		}

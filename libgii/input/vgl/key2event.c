@@ -26,7 +26,6 @@
 */
 
 #include <sys/kbio.h>
-#include "config.h"
 #include "input-vgl.h"
 #include "keycodes.h"
 

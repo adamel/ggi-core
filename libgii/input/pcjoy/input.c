@@ -30,7 +30,7 @@
 */
 
 #include <stdlib.h>
-#include "config.h"
+
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -39,7 +39,8 @@
 #endif
 #ifdef HAVE_SYS_IO_H
 #include <sys/io.h>
-#else if defined HAVE_ASM_IO_H
+#endif
+#ifdef HAVE_ASM_IO_H
 #include <asm/io.h>
 #endif
 
@@ -132,14 +133,12 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 			ev.val.first=x;
 			ev.val.count=1;
 			ev.val.value[0]=joy->curr.axis[x];
-#if 0
-			for(;x<4;x++)
-			if (joy->last.axis[x]!=joy->curr.axis[x])
-			{
-				ev.val.value[ev.val.changed]=joy->curr.axis[x];
-				ev.val.changed++;
-			}
-#endif
+//--			for(;x<4;x++)
+//--			if (joy->last.axis[x]!=joy->curr.axis[x])
+//--			{
+//--				ev.val.value[ev.val.changed]=joy->curr.axis[x];
+//--				ev.val.changed++;
+//--			}
 			_giiEvQueueAdd(inp,&ev);
 		}
 

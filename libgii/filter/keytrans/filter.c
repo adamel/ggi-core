@@ -28,7 +28,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -128,6 +127,14 @@ static gii_cmddata_getdevinfo devinfo =
 	0		/* num_axes 	(only for valuators) */
 };
 
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	0,
+	&devinfo,
+	NULL
+};
+
 static void send_devinfo(gii_input *inp)
 {
 	gii_event ev;
@@ -197,11 +204,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 
 	dirname = ggGetUserDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-#ifdef HAVE_SNPRINTF
-		snprintf(fname, 2048, "%s%s", dirname, appendstr);
-#else
 		sprintf(fname, "%s%s", dirname, appendstr);
-#endif
 		if (fkey_doload(fname,priv)
 		    == 0) {
 			return 0;
@@ -210,11 +213,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 
 	dirname = giiGetConfDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {
-#ifdef HAVE_SNPRINTF
-		snprintf(fname, 2048, "%s%s", dirname, appendstr);
-#else
 		sprintf(fname, "%s%s", dirname, appendstr);
-#endif
 		if (fkey_doload(fname,priv)
 		    == 0) {
 			return 0;
@@ -233,12 +232,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv = malloc(sizeof(fkey_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
-	  free(priv);
-	  return GGI_ENOMEM;
-	}
-
-
 	priv->table = NULL;
 	priv->numentries = 0;
 	fkey_loadmap(args,priv);
@@ -246,6 +239,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->priv       = priv;
 	inp->GIIhandler = GII_fkey_handler;
 	inp->GIIclose   = GII_fkey_close;
+	inp->devinfo    = &xdevinfo;
+	xdevinfo.origin = inp->origin;
 
 	GIIDPRINT_MISC("filter-keymap fully up\n");
 

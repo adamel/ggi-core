@@ -24,7 +24,7 @@
 
 ******************************************************************************
 */
-#include "config.h"
+
 #include "mouse.h"
 #include <stdlib.h>
 #include <string.h>
@@ -40,6 +40,14 @@ static gii_cmddata_getdevinfo devinfo =
 	emPointer,	/* can_generate */
 	4,		/* num_buttons	(no supported device have more) */
 	0		/* num_axes 	(only for valuators) */
+};
+
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	0,
+	&devinfo,
+	NULL
 };
 
 static void send_devinfo(gii_input *inp)
@@ -134,20 +142,15 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		}
 	}
 
-	
-
 	if ((mpriv = malloc(sizeof(mouse_priv))) == NULL) {
-		return GGI_ENOMEM;
-	}
-
-	if(_giiRegisterDevice(inp,&devinfo,NULL)==0) {
-		free(mpriv);
 		return GGI_ENOMEM;
 	}
 
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_mouse_poll;
 	inp->GIIclose = NULL;
+	inp->devinfo    = &xdevinfo;
+	xdevinfo.origin = inp->origin;
 
 	inp->targetcan = emPointer | emCommand;
 	inp->curreventmask = emPointer | emCommand;

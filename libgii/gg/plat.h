@@ -43,92 +43,22 @@ extern void	*_gg_global_mutex;
 #endif
 
 #if defined(__WIN32__) && !defined(__CYGWIN__)
-# define CHAR_DIRDELIM "\\"
+# define STRING_DIRDELIM "\\"
 # define STRING_DIRDELIM "\\"
 #else
 # define CHAR_DIRDELIM '/'
 # define STRING_DIRDELIM "/"
 #endif
 
-
-#ifndef _POSIX_SOURCE
-/* *BSD system */
-# if defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__)
-#   define _POSIX_SOURCE
-# endif
-
-/* Solaris */
-# if defined(sun)
-#   define _POSIX_SOURCE
-# endif
-
-/* other posix systems */
-# if defined(__CYGWIN__)
-#   define _POSIX_SOURCE
-# endif
-
-#endif
-
-
-
-#ifndef HAVE_ARCH
-
 #if defined(__WIN32__) && !defined(__CYGWIN__)
-#define HAVE_ARCH
-# include <windows.h>
+# include <windows.h> 
 # define GGOPENLIB(filename)	LoadLibrary((filename))
 # define GGOPENLIBGLOBAL(filename) GGOPENLIB(filename)
 # define GGGETSYM(handle,sym)	GetProcAddress((handle),(sym))
 # define GGCLOSELIB(handle)	FreeLibrary((handle))
 # define GGDLERROR()		NULL
-#endif	/* __WIN32__ */
-
-#endif
-
-
-#ifndef HAVE_ARCH
-
-#if defined(macintosh) || (defined(__MACH__) && defined(__APPLE__))
-# define HAVE_ARCH
-# ifdef HAVE_MACH_O_DYLD_H
-#  include <mach-o/dyld.h>
-# endif
-# define GGOPENLIB(filename)	ggDarwinDLOpen((filename), 0)
-# define GGOPENLIBGLOBAL(filename) ggDarwinDLOpen((filename), GG_MODULE_GLOBAL)
-# define GGGETSYM(handle,sym)	ggDarwinDLSym((handle),(sym))
-# define GGCLOSELIB(handle)	ggDarwinDLClose((handle))
-# define GGDLERROR()		ggDarwinDLError()
-
-# define GG_SYMPREFIX		"_"
-
-/* forward declarations
- */
-
-#include <ggi/gg.h>
-
-__BEGIN_DECLS
-
-gg_module ggDarwinDLOpen(const char *filename, int flags);
-void *ggDarwinDLSym(gg_module module, const char *symbol);
-void ggDarwinDLClose(gg_module module);
-const char *ggDarwinDLError(void);
-
-__END_DECLS
-
-#endif	/* MAC OS/DARWIN */
-
-#endif
-
-
-#ifndef HAVE_ARCH
-
-#if defined(_POSIX_SOURCE)
-#define HAVE_ARCH
-/* should catch all unix system with a native dlopen() implementation
- */
-# ifdef HAVE_DLFCN_H
-#  include <dlfcn.h>
-# endif
+#else
+# include <dlfcn.h>
 # ifdef RTLD_LAZY
 #  define GGOPENLIB(filename)		dlopen((filename), RTLD_LAZY)
 #  ifdef RTLD_GLOBAL
@@ -145,18 +75,10 @@ __END_DECLS
 # define GGGETSYM(handle,sym)	dlsym((handle),(sym))
 # define GGCLOSELIB(handle)	dlclose((handle))
 # define GGDLERROR()		dlerror()
-#endif
-
-#ifndef HAVE_ARCH
-# error Unsupported plattform!
-#endif
-
-#endif
-
+#endif /* __WIN32__ */
 
 #if defined(SYMBOL_UNDERSCORE) || defined(__OpenBSD__) || defined(__NetBSD__)
 # define GG_SYMPREFIX		"_"
 #endif
-
 
 #endif /* _GG_INTERNAL_PLAT_H */

@@ -1,5 +1,5 @@
 <chapter id="libgii-faq">
-<title/GII Frequently Asked Questions/
+<title/Frequently Asked Questions/
 <!-- LibGII FAQ -->
 <!-- Used as different parts of GGI documentation. -->
 
@@ -15,7 +15,7 @@
 
 <answer>
 <para>
-See <xref linkend="ggi-chapter-events">.
+See <xref linkend="libgii-intro">.
 </para>
 </answer>
 
@@ -193,3 +193,4 @@ Why doesn't <envar/GII_INPUT/ work with the LibGGI programs I am running ?
 </qandaset>
 
 </chapter>
+
