@@ -1,3 +1,8 @@
+1999-03-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/errors.h:
+	Added GGI_EFATAL.
+
 1999-02-28 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/demos/filter.c:

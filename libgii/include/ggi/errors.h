@@ -31,7 +31,7 @@
     <0 for errors
  
    GGI error codes are of the form GGI_*, and are guaranteed to be 
-   negative (except GGI_OK of course, which is guaranteed to be zero).
+   negative (except GGI_OK ofcourse, which is guaranteed to be zero).
 
 ******************************************************************************
 */
@@ -48,6 +48,8 @@
 #define GGI_EARGINVAL	-24	/* Invalid argument(s) */
 #define GGI_ENOTALLOC	-25	/* Trying to use or deallocate a resource that
 				   was not previously allocated */
+#define GGI_EFATAL	-26	/* Fatal error - the state of the target of
+				   the operation is undefined */
 
 #define GGI_ELOCKBUSY	-30	/* Lock is in use */
 #define GGI_ENOTFOUND	-31	/* The requested object was not found */
