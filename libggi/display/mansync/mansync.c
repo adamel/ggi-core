@@ -72,7 +72,9 @@ static int _GGI_mansync_task(struct gg_task *task)
 	if (MANSYNC_ISASYNC(vis))
 		return 0;
 
-#warning Want to call ggiFlush for threaded ggTask implementations, but that hangs display-x on signal based ggTask.
+	/* XXX: Want to call ggiFlush for threaded ggTask implementations,
+	 * but that hangs display-x on signal based ggTask.
+	 */
 	_ggiInternFlush(vis, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis), 0);
 
 	return 0;
