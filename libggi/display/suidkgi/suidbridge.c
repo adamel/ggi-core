@@ -31,6 +31,7 @@
 #include <sys/fcntl.h>
 
 #include <kgi/module.h>
+#include <ggi/internal/gg_replace.h>
 
 #define	KGI_8x8_FONT
 #define	KGI_8x14_FONT

@@ -30,6 +30,7 @@
 
 #include <string.h>
 #include "lin8lib.h"
+#include <ggi/internal/gg_replace.h>
 #include <ggi/internal/ggi_debug.h>
 
 
