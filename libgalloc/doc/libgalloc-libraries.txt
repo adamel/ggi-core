@@ -41,6 +41,11 @@ believe LibGAlloc will open the door to LibGGI finally becoming
 everything that it was originally intended to be.
 
 
+See Also
+--------
+
+:man:`libgalloc-usage(7)`, :man:`libggi(7)`
+
 
 Introduction to LibGAlloc usage
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
