@@ -162,10 +162,10 @@ typedef struct rm_range_list {
 /* A set of convienience macros */
 
 #define RM_FLAGS(r,i)             (r->range[i].attribute.flags)
-#define RM_SET_FLAGS(r,i,f)       (RM_FLAGS(r,i)|=f)
-#define RM_UNSET_FLAGS(r,i,f)     (RM_FLAGS(r,i)&=~f)
-#define RM_CHECK_ALL_FLAGS(r,i,f) (RM_FLAGS(r,i)&f==f)
-#define RM_CHECK_FLAGS(r,i,f)     (RM_FLAGS(r,i)&f)
+#define RM_SET_FLAGS(r,i,f)       (RM_FLAGS(r,i) |= f)
+#define RM_UNSET_FLAGS(r,i,f)     (RM_FLAGS(r,i) &= ~f)
+#define RM_CHECK_ALL_FLAGS(r,i,f) (RM_FLAGS(r,i) & f == f)
+#define RM_CHECK_FLAGS(r,i,f)     (RM_FLAGS(r,i) & f)
 
 #define RM_OWNER(r,i)        (r->range[i].attribute.owner)
 #define RM_WIDTH(r,i)        (r->range[i].attribute.width)
