@@ -235,7 +235,8 @@ static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 {
 	ggi_dlhandle_l *tmp,*next;
 
-	DPRINT_LIBS("ZAPDL call: %p %p\n",vis,lib);
+	DPRINT_LIBS("_ggiZapDL(%p, %p) called\n", vis, lib);
+	if (*lib == NULL) return;
 
 	for (tmp=*lib;tmp;tmp=tmp->next) 
 		tmp->handle->use--;

@@ -123,10 +123,13 @@ static void _ggiZapOpDisplay(ggi_visual *vis)
 	__simp_int *funcarr;	
 	int i;
 
-	_ggiCloseDL(vis,GGI_DL_OPDISPLAY);
+	if (vis->opdisplay == NULL) {
+		vis->opdisplay = 
+			_ggi_malloc(sizeof(struct ggi_visual_opdisplay));
+	} else {
+		_ggiCloseDL(vis,GGI_DL_OPDISPLAY);
+	}
 
-	if (vis->opdisplay==NULL)
-		vis->opdisplay=(struct ggi_visual_opdisplay *)_ggi_malloc(sizeof(struct ggi_visual_opdisplay));
 	vis->opdisplay->version=GGI_VERSION_VISUAL_OPDISPLAY;
 	vis->opdisplay->dlhandle=NULL;
 
@@ -141,10 +144,13 @@ static void _ggiZapOpColor(ggi_visual *vis)
 	__simp_int *funcarr;	
 	int i;
 
-	_ggiCloseDL(vis,GGI_DL_OPCOLOR);
+	if (vis->opcolor == NULL) {
+		vis->opcolor = 
+			_ggi_malloc(sizeof(struct ggi_visual_opcolor));
+	} else {
+		_ggiCloseDL(vis,GGI_DL_OPCOLOR);
+	}
 
-	if (vis->opcolor==NULL)
-		vis->opcolor=(struct ggi_visual_opcolor *)_ggi_malloc(sizeof(struct ggi_visual_opcolor));
 	vis->opcolor->version=GGI_VERSION_VISUAL_OPCOLOR;
 	vis->opcolor->dlhandle=NULL;
 
@@ -160,10 +166,13 @@ static void _ggiZapOpDraw(ggi_visual *vis)
 	__simp_int *funcarr;	
 	int i;
 
-	_ggiCloseDL(vis,GGI_DL_OPDRAW);
+	if (vis->opdraw == NULL) {
+		vis->opdraw = 
+			_ggi_malloc(sizeof(struct ggi_visual_opdraw));
+	} else {
+		_ggiCloseDL(vis,GGI_DL_OPDRAW);
+	}
 
-	if (vis->opdraw==NULL)
-		vis->opdraw=(struct ggi_visual_opdraw *)_ggi_malloc(sizeof(struct ggi_visual_opdraw));
 	vis->opdraw->version=GGI_VERSION_VISUAL_OPDRAW;
 	vis->opdraw->dlhandle=NULL;
 	
@@ -181,10 +190,13 @@ static void _ggiZapOpGC(ggi_visual *vis)
 	__simp_int *funcarr;	
 	int i;
 
-	_ggiCloseDL(vis,GGI_DL_OPGC);
+	if (vis->opgc == NULL) {
+		vis->opgc = 
+			_ggi_malloc(sizeof(struct ggi_visual_opgc));
+	} else {
+		_ggiCloseDL(vis,GGI_DL_OPGC);
+	}
 
-	if (vis->opgc==NULL)
-		vis->opgc=(struct ggi_visual_opgc *)_ggi_malloc(sizeof(struct ggi_visual_opgc));
 	vis->opgc->version=GGI_VERSION_VISUAL_OPGC;
 	vis->opgc->dlhandle=NULL;
 	
@@ -225,7 +237,7 @@ ggi_visual *_ggiNewVisual(void)
 	vis->version=GGI_VERSION_VISUAL;
 	vis->numknownext=0;
 	vis->extlist=NULL;
-
+	
 	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
 	LIBGGI_PIXFMT(vis)=_ggi_malloc(sizeof(ggi_pixelformat));
 	LIBGGI_APPLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
@@ -239,6 +251,15 @@ ggi_visual *_ggiNewVisual(void)
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
 	LIBGGI_EVMASK(vis)=emAll;
 	
+
+	LIBGGI_DLHANDLE(vis) = NULL;
+	vis->extlib = NULL;
+
+	vis->opdisplay = NULL;
+	vis->opcolor = NULL;
+	vis->opdraw = NULL;
+	vis->opgc = NULL;
+
 	vis->d_frame_num = vis->r_frame_num = vis->w_frame_num = 0;
 	vis->r_frame = vis->w_frame = NULL;
 	vis->origin_x = vis->origin_y = 0;
