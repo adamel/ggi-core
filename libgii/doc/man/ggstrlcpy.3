@@ -20,7 +20,7 @@ of the buffer (not just the length) and guarantee to NUL-terminate the
 result (as long as size is larger than 0 or, in the case of \fBggstrlcat()\fR,
 as long as there is at least one byte free in dst).  Note that you should
 include a byte for the NUL in size.  Also note that \fBggstrlcpy()\fR and
-\fBggstrlcat()\fR only operate on true \fBC\fR strings.  This means that for
+\fBggstrlcat()\fR only operate on true \fIC\fR strings.  This means that for
 \fBggstrlcpy()\fR src must be NUL-terminated and for \fBggstrlcat()\fR both src
 and dst must be NUL-terminated.
 
@@ -42,7 +42,7 @@ a NUL, the length of the string is considered to be size and the destination
 string will not be NUL-terminated (since there was no space for the
 NUL).  This keeps \fBggstrlcat()\fR from running off the end of a string.  In
 practice this should not happen (as it means that either size is incorrect
-or that dst is not a proper \fBC\fR string).  The check exists to prevent
+or that dst is not a proper \fIC\fR string).  The check exists to prevent
 potential security problems in incorrect code.
 .SH EXAMPLES
 The following code fragment illustrates the simple case:

@@ -18,7 +18,7 @@ void ggCleanupForceExit(void);
 .SH DESCRIPTION
 \fBggRegisterCleanup\fR registers a callback function ("handler") to be 
 executed when any abnormal or unexpected program termination is 
-imminent. The \fBfunc\fRtion will be called with its \fBarg\fRument.
+imminent. The \fIfunc\fRtion will be called with its \fIarg\fRument.
 
 \fBggUnregisterCleanup\fR cancels a callback installed with
 \fBggRegisterCleanup\fR.  If more than one exactly identical callbacks
@@ -27,12 +27,12 @@ have been installed, the most recently installed one is canceled.
 \fBggCleanupForceExit\fR may only be called from within a LibGG cleanup
 handler.  Once \fBggCleanupForceExit\fR is called, \fB_exit(2)\fR will 
 be explicitly called after all registered cleanup callbacks have
-completed by \fBggExit\fR, assuming there is no error that prevents them 
+completed by \fBggExit(3)\fR, assuming there is no error that prevents them 
 from completing.  It is not possible to cancel such a request once it 
 has been made.
 
 Cleanup functions are executed in LIFO order.  They are guaranteed
-to only be executed once during program termination or during \fBggExit\fR.
+to only be executed once during program termination or during \fBggExit(3)\fR.
 
 These functions are for emergency use only, and should not be
 used as a substitute to proper memory deallocation routines.
@@ -40,13 +40,13 @@ They should only be used to restore system state that would
 otherwise be left corrupted after an abnormal program termination, 
 for example, a video-card timing mode or tty mode.  When normal 
 termination occurs, \fBggUnregisterCleanup\fR should be called to 
-systematically remove the emergency callbacks before \fBggExit\fR or
+systematically remove the emergency callbacks before \fBggExit(3)\fR or
 \fBexit(3)\fR are called.
 
 Callback functions registered with \fBggRegisterCleanup\fR should not 
 themselves invoke (or invoke any subroutines that may in turn invoke) 
-any of the LibGG locking functions \fBggLockCreate\fR, \fBggLockDestroy\fR, 
-\fBggLock\fR, \fBggUnlock\fR, or \fBggTryLock\fR.  However, since callbacks 
+any of the LibGG locking functions \fBggLockCreate(3)\fR, \fBggLockDestroy(3)\fR, 
+\fBggLock(3)\fR, \fBggUnlock(3)\fR, or \fBggTryLock(3)\fR.  However, since callbacks 
 are only invoked during emergencies, they should be ignoring locks 
 in general.  If a callback function may be used by anything other 
 than LibGG, it must also be reentrant.  Callback functions can
@@ -82,11 +82,11 @@ LibGG installs signal handlers for those signals which are normally
 fatal to the program.  The exact set of functions that is caught depends
 on the software platform.  LibGG installs signal handlers when the
 first LibGG cleanup handler is installed.  These may in fact be installed
-in \fBggInit\fR as LibGG may use cleanups internally.  The only way to be
+in \fBggInit(3)\fR as LibGG may use cleanups internally.  The only way to be
 sure that the LibGG signal handlers are installed is to install a 
-cleanup after \fBggInit\fR.
+cleanup after \fBggInit(3)\fR.
 
-By setting any signal handler to SIG_IGN before calling \fBggInit\fR, the 
+By setting any signal handler to SIG_IGN before calling \fBggInit(3)\fR, the 
 application can force LibGG to ignore the signal, so that cleanups
 are not run when that particular signal is received.  LibGG will 
 also overload any application signal handlers for fatal signals that 
@@ -108,7 +108,7 @@ advanced sigaction() based systems.
 Signals that arrive after that signal which triggers the cleanup callbacks
 may have their handlers run before or during the execution of the cleanups.
 
-After \fBggInit\fR and \fBggRegisterCleanup\fR are called, individual signals may 
+After \fBggInit(3)\fR and \fBggRegisterCleanup\fR are called, individual signals may 
 be overridden by application-specific signal handlers or set to SIG_IGN
 or SIG_DFL.  This will prevent LibGG cleanups from being run when the 
 signal occurs.  Within limits, it is also acceptable to overload the 

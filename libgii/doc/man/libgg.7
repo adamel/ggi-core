@@ -24,38 +24,38 @@ may not be possible to implement on some operating systems, some may
 be possible, just nobody has done so yet.  We try to make them all 
 available where we can find the time and expertise:
 
-Time functions (\fBggCurTime\fR, \fBggUSleep\fR and \fBggUSlumber\fR) to handle 
+Time functions (\fBggCurTime(3)\fR, \fBggUSleep(3)\fR and \fBggUSlumber(3)\fR) to handle 
 high-resolution timing and delays without busy-looping.
 
-Cleanup callbacks (\fBggRegisterCleanup\fR, \fBggUnregisterCleanup\fR, 
-\fBggCleanupForceExit\fR) to allow your application to perform emergency
+Cleanup callbacks (\fBggRegisterCleanup(3)\fR, \fBggUnregisterCleanup(3)\fR, 
+\fBggCleanupForceExit(3)\fR) to allow your application to perform emergency
 actions before a program is terminated abnormally.
 
-Timer callbacks (\fBggAddTask\fR, \fBggDelTask\fR, \fBggTimeBase\fR) provide a
+Timer callbacks (\fBggAddTask(3)\fR, \fBggDelTask(3)\fR, \fBggTimeBase(3)\fR) provide a
 (non-realtime) wall-clock periodic/one-shot callback scheduler that can 
 be shared between many different areas of the application code without 
 fear of interference.
 
-Locking Functions (\fBggLock\fR, \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggTryLock\fR, 
-\fBggUnlock\fR) which are thread-safe in threaded environments.
+Locking Functions (\fBggLock(3)\fR, \fBggLockCreate(3)\fR, \fBggLockDestroy(3)\fR, \fBggTryLock(3)\fR, 
+\fBggUnlock(3)\fR) which are thread-safe in threaded environments.
 
-System and CPU detection utilities (\fBggGetSwarType\fR, \fBGG_HAVE_INT64\fR,
+System and CPU detection utilities (\fBggGetSwarType(3)\fR, \fBGG_HAVE_INT64\fR,
 \fBGG_LITTLE_ENDIAN\fR) to allow you to detect CPU endianness and the 
 presence of features such as SWAR (SIMD) instruction sets (e.g. MMX), 
 and to turn on/off or change SWARs for testing or as a workaround.
 
-Very basic overrun-proof string operations (\fBggstrlcpy\fR, \fBggstrlcat\fR)
+Very basic overrun-proof string operations (\fBggstrlcpy(3)\fR, \fBggstrlcat(3)\fR)
 which are a horrible mess for cross-platform programs to map to 
 OS-local string functions/headers.
 
-Pluggable module management functions (\fBggLoadModule\fR, \fBggMLoadModule\fR,
-\fBggGetSymbolAddress\fR, \fBggFreeModule\fR) that allow you to create a plug-in
+Pluggable module management functions (\fBggLoadModule(3)\fR, \fBggMLoadModule\fR,
+\fBggGetSymbolAddress(3)\fR, \fBggFreeModule(3)\fR) that allow you to create a plug-in
 system where code is dynamically loaded into and out of your program.
 (Support for statically linked emulation for embedded systems is also
 provided.)
 
 An option parser (\fBggParseOpts\fR, \fBggSystemOpts\fR) and plugin configuration 
-system (\fBggGetUserDir\fR, \fBggParseTarget\fR, \fBggLoadConfig\fR, \fBggFreeConfig\fR, 
+system (\fBggGetUserDir(3)\fR, \fBggParseTarget\fR, \fBggLoadConfig\fR, \fBggFreeConfig\fR, 
 \fBggMatchConfig\fR, \fBggConfigExpandAlias\fR) which are by-products of the 
 pluggable module support but can be useful for other things if you like 
 the format.
@@ -67,7 +67,7 @@ which they most affect.
 .SH RESERVED SIGNAL:
 LibGG requires the exclusive use of one signal under certain environments.
 This signal defaults to SIGPROF, where available, but may be configured 
-through the GG_OPTS option "-signum=n" where \fBn\fR represents the 
+through the GG_OPTS option "-signum=n" where \fIn\fR represents the 
 numerical value of the signal to use.  This signal should not be one of 
 the fatal signals handled by the LibGG cleanup facilities, and must be 
 a signal onto which a handler may be assigned.  Applications should not 
