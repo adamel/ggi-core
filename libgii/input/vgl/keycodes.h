@@ -139,4 +139,32 @@
 #define KEY_RIGHTMETA		106
 #define KEY_COMPOSE		107		/* Windows <MENU> key */
 
+/* Press/Release bit in the scancode */
+#define KBD_KEY_RELEASED	0x80
+
+/* State indexes in the keymap array of each key */
+#define KBD_STATE_BASE			0
+#define KBD_STATE_SHIFT			1
+#define KBD_STATE_CNTRL			2
+#define KBD_STATE_CNTRL_SHIFT		3
+#define KBD_STATE_ALT			4
+#define KBD_STATE_ALT_SHIFT		5
+#define KBD_STATE_ALT_CNTRL		6
+#define KBD_STATE_ALT_CNTRL_SHIFT	7
+
+/* Special bits */
+#define KBD_SPCL_BASE			(0x80 >> KBD_STATE_BASE)
+#define KBD_SPCL_SHIFT			(0x80 >> KBD_STATE_SHIFT)
+#define KBD_SPCL_CNTRL			(0x80 >> KBD_STATE_CNTRL)
+#define KBD_SPCL_CNTRL_SHIFT		(0x80 >> KBD_STATE_CNTRL_SHIFT)
+#define KBD_SPCL_ALT			(0x80 >> KBD_STATE_ALT)
+#define KBD_SPCL_ALT_SHIFT		(0x80 >> KBD_STATE_ALT_SHIFT)
+#define KBD_SPCL_ALT_CNTRL		(0x80 >> KBD_STATE_ALT_CNTRL)
+#define KBD_SPCL_ALT_CNTRL_SHIFT	(0x80 >> KBD_STATE_ALT_CNTRL_SHIFT)
+
+#define KBD_SPCL_MASK 	(KBD_SPCL_BASE | KBD_SPCL_SHIFT | KBD_SPCL_CNTRL | \
+			KBD_SPCL_CNTRL_SHIFT | KBD_SPCL_ALT | \
+			KBD_SPCL_ALT_SHIFT | KBD_SPCL_ALT_CNTRL | \
+			KBD_SPCL_ALT_CNTRL_SHIFT)
+
 #endif /* __KEYCODES_H */

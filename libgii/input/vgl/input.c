@@ -134,6 +134,7 @@ GIIclose(struct gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	gii_vgl_priv *priv;
+	int error = 0;
 	
 	GIIDPRINT_LIBS("FreeBSD vgl starting.\n");
 
@@ -142,10 +143,19 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	priv = malloc(sizeof(*priv));
 	if (priv == NULL) {
-		VGLKeyboardEnd();
-		return GGI_ENOMEM;
+		error = GGI_ENOMEM;
+		goto error;
 	}
 	memset((void *)priv, 0, sizeof(*priv));
+
+	/* Retrieve the current keymap */
+	if (ioctl(0, GIO_KEYMAP, &priv->kbd_keymap) < 0) {
+		error = GGI_ENODEVICE;
+		goto error;
+	}
+
+	if (ioctl(0, GIO_DEADKEYMAP, &priv->kbd_accentmap) < 0)
+		memset(&priv->kbd_accentmap, 0, sizeof(priv->kbd_accentmap));
 
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_vgl_poll;
@@ -167,4 +177,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	GIIDPRINT_LIBS("FreeBSD vgl up.\n");
 
 	return 0;
+
+error:
+	VGLKeyboardEnd();
+	return error;
 }

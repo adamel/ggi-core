@@ -25,21 +25,361 @@
 ******************************************************************************
 */
 
+#include <sys/kbio.h>
 #include "input-vgl.h"
 #include "keycodes.h"
+
+static uint32 ggi_labels[] = {
+	GIIK_NIL, GIIUC_Escape, GIIUC_1, GIIUC_2, GIIUC_3, GIIUC_4, GIIUC_5,
+	GIIUC_6, GIIUC_7, GIIUC_8, GIIUC_9, GIIUC_0, GIIUC_Minus, GIIUC_Equal,
+	GIIUC_BackSpace, GIIUC_Tab, GIIUC_Q, GIIUC_W, GIIUC_E, GIIUC_R,
+	GIIUC_T, GIIUC_Y, GIIUC_U, GIIUC_I, GIIUC_O, GIIUC_P, GIIUC_BraceLeft,
+	GIIUC_BraceRight, GIIK_Enter, GIIK_CtrlL, GIIUC_A, GIIUC_S, GIIUC_D,
+	GIIUC_F, GIIUC_G, GIIUC_H, GIIUC_J, GIIUC_K, GIIUC_L, GIIUC_Semicolon,
+	GIIUC_Apostrophe, GIIUC_Grave, GIIK_ShiftL, GIIUC_BackSlash, GIIUC_Z,
+	GIIUC_X, GIIUC_C, GIIUC_V, GIIUC_B, GIIUC_N, GIIUC_M, GIIUC_Comma,
+	GIIUC_Period, GIIUC_Slash, GIIK_ShiftR, GIIK_PAsterisk, GIIK_AltL,
+	GIIUC_Space, GIIK_CapsLock, GIIK_F1, GIIK_F2, GIIK_F3, GIIK_F4,
+	GIIK_F5, GIIK_F6, GIIK_F7, GIIK_F8, GIIK_F9, GIIK_F10, GIIK_NumLock,
+	GIIK_ScrollLock, GIIK_P7, GIIK_P8, GIIK_P9, GIIK_PMinus, GIIK_P4,
+	GIIK_P5, GIIK_P6, GIIK_PPlus,
+	GIIK_P1, GIIK_P2, GIIK_P3, GIIK_P0, GIIK_PDecimal, GIIK_NIL, GIIK_NIL,
+	GIIK_NIL, GIIK_F11, GIIK_F12, GIIK_PEnter, GIIK_CtrlR, GIIK_PSlash,
+	GIIK_SysRq, GIIK_AltR, GIIK_Home, GIIK_Up, GIIK_PageUp, GIIK_Left,
+	GIIK_Right, GIIK_End, GIIK_Down, GIIK_PageDown, GIIK_Insert,
+	GIIK_Delete, GIIK_Pause, GIIK_MetaL, GIIK_MetaR, GIIK_Compose, GIIK_NIL
+};
+
+#define set_lockkey_state(s, l)				\
+	if (!((s) & l ## DOWN)) {			\
+		int i;					\
+		(s) |= l ## DOWN;			\
+		(s) ^= l ## ED;				\
+		i = (s) & LOCK_MASK;			\
+		ioctl(0, KDSETLED, (caddr_t)&i);	\
+	}
+
+static u_int
+save_accent_key(gii_vgl_priv *priv, u_int key, int *accents)
+{
+	int i;
+
+	/* make an index into the accent map */
+	i = key - F_ACC + 1;
+	if ((i > priv->kbd_accentmap.n_accs)
+	    || (priv->kbd_accentmap.acc[i - 1].accchar == 0)) {
+		/* the index is out of range or pointing to an empty entry */
+		*accents = 0;
+		return ERRKEY;
+	}
+
+	/* 
+	 * If the same accent key has been hit twice, produce the accent char
+	 * itself.
+	 */
+	if (i == *accents) {
+		key = priv->kbd_accentmap.acc[i - 1].accchar;
+		*accents = 0;
+		return key;
+	}
+
+	/* remember the index and wait for the next key  */
+	*accents = i; 
+	return NOKEY;
+}
+
+static u_int
+make_accent_char(gii_vgl_priv *priv, u_int ch, int *accents)
+{
+	struct acc_t *acc;
+	int i;
+
+	acc = &priv->kbd_accentmap.acc[*accents - 1];
+	*accents = 0;
+
+	/* 
+	 * If the accent key is followed by the space key,
+	 * produce the accent char itself.
+	 */
+	if (ch == ' ')
+		return acc->accchar;
+
+	/* scan the accent map */
+	for (i = 0; i < NUM_ACCENTCHARS; ++i) {
+		if (acc->map[i][0] == 0)	/* end of table */
+			break;
+		if (acc->map[i][0] == ch)
+			return acc->map[i][1];
+	}
+	/* this char cannot be accented... */
+	return ERRKEY;
+}
+
+/*
+ * Generate the associated action and update the current state.
+ * The result is the so-called 'symbol' in GII.
+ *
+ * Taken from /sys/dev/kbd/kbd.c
+ */
+static int
+GII_vgl_genaction(gii_vgl_priv *priv, int up, int keycode)
+{
+	struct keyent_t *key;
+	int state = priv->kbd_state;
+	int action;
+	int f;
+	int i;
+
+	i = keycode;
+	f = state & (AGRS | ALKED);
+	if ((f == AGRS1) || (f == AGRS2) || (f == ALKED))
+		i += ALTGR_OFFSET;
+	key = &priv->kbd_keymap.key[i];
+	i = ((state & SHIFTS) ? 1 : 0)
+	    | ((state & CTLS) ? 2 : 0)
+	    | ((state & ALTS) ? 4 : 0);
+	if (((key->flgs & FLAG_LOCK_C) && (state & CLKED))
+		|| ((key->flgs & FLAG_LOCK_N) && (state & NLKED)) )
+		i ^= 1;
+
+	action = key->map[i];
+	if (up) {	/* break: key released */
+		if (key->spcl & (0x80 >> i)) {
+			/* special keys */
+			switch (action) {
+			case LSHA:
+				if (state & SHIFTAON) {
+					set_lockkey_state(state, ALK);
+					state &= ~ALKDOWN;
+				}
+				action = LSH;
+				/* FALL THROUGH */
+			case LSH:
+				state &= ~SHIFTS1;
+				break;
+			case RSHA:
+				if (state & SHIFTAON) {
+					set_lockkey_state(state, ALK);
+					state &= ~ALKDOWN;
+				}
+				action = RSH;
+				/* FALL THROUGH */
+			case RSH:
+				state &= ~SHIFTS2;
+				break;
+			case LCTRA:
+				if (state & SHIFTAON) {
+					set_lockkey_state(state, ALK);
+					state &= ~ALKDOWN;
+				}
+				action = LCTR;
+				/* FALL THROUGH */
+			case LCTR:
+				state &= ~CTLS1;
+				break;
+			case RCTRA:
+				if (state & SHIFTAON) {
+					set_lockkey_state(state, ALK);
+					state &= ~ALKDOWN;
+				}
+				action = RCTR;
+				/* FALL THROUGH */
+			case RCTR:
+				state &= ~CTLS2;
+				break;
+			case LALTA:
+				if (state & SHIFTAON) {
+					set_lockkey_state(state, ALK);
+					state &= ~ALKDOWN;
+				}
+				action = LALT;
+				/* FALL THROUGH */
+			case LALT:
+				state &= ~ALTS1;
+				break;
+			case RALTA:
+				if (state & SHIFTAON) {
+					set_lockkey_state(state, ALK);
+					state &= ~ALKDOWN;
+				}
+				action = RALT;
+				/* FALL THROUGH */
+			case RALT:
+				state &= ~ALTS2;
+				break;
+			case ASH:
+				state &= ~AGRS1;
+				break;
+			case META:
+				state &= ~METAS1;
+				break;
+			case NLK:
+				state &= ~NLKDOWN;
+				break;
+			case CLK:
+#ifndef PC98
+				state &= ~CLKDOWN;
+#else
+				state &= ~CLKED;
+				i = state & LOCK_MASK;
+				ioctl(0, KDSETLED, (caddr_t)&i); /* XXX */
+#endif
+				break;
+			case SLK:
+				state &= ~SLKDOWN;
+				break;
+			case ALK:
+				state &= ~ALKDOWN;
+				break;
+			}
+			priv->kbd_state = state & ~SHIFTAON;
+			return (SPCLKEY | RELKEY | action);
+		}
+		/* release events of regular keys are not reported */
+		priv->kbd_state &= ~SHIFTAON;
+		return NOKEY;
+	} else {	/* make: key pressed */
+		state &= ~SHIFTAON;
+		if (key->spcl & (0x80 >> i)) {
+			/* special keys */
+			switch (action) {
+			/* LOCKING KEYS */
+			case NLK:
+				set_lockkey_state(state, NLK);
+				break;
+			case CLK:
+#ifndef PC98
+				set_lockkey_state(state, CLK);
+#else
+				state |= CLKED;
+				i = state & LOCK_MASK;
+				ioctl(0, KDSETLED, (caddr_t)&i); /* XXX */
+#endif
+				break;
+			case SLK:
+				set_lockkey_state(state, SLK);
+				break;
+			case ALK:
+				set_lockkey_state(state, ALK);
+				break;
+			/* NON-LOCKING KEYS */
+			case SPSC: case RBT:  case SUSP: case STBY:
+			case DBG:  case NEXT: case PREV: case PNC:
+			case HALT: case PDWN:
+				priv->kbd_accents = 0;
+				break;
+			case BTAB:
+				priv->kbd_accents = 0;
+				action |= BKEY;
+				break;
+			case LSHA:
+				state |= SHIFTAON;
+				action = LSH;
+				/* FALL THROUGH */
+			case LSH:
+				state |= SHIFTS1;
+				break;
+			case RSHA:
+				state |= SHIFTAON;
+				action = RSH;
+				/* FALL THROUGH */
+			case RSH:
+				state |= SHIFTS2;
+				break;
+			case LCTRA:
+				state |= SHIFTAON;
+				action = LCTR;
+				/* FALL THROUGH */
+			case LCTR:
+				state |= CTLS1;
+				break;
+			case RCTRA:
+				state |= SHIFTAON;
+				action = RCTR;
+				/* FALL THROUGH */
+			case RCTR:
+				state |= CTLS2;
+				break;
+			case LALTA:
+				state |= SHIFTAON;
+				action = LALT;
+				/* FALL THROUGH */
+			case LALT:
+				state |= ALTS1;
+				break;
+			case RALTA:
+				state |= SHIFTAON;
+				action = RALT;
+				/* FALL THROUGH */
+			case RALT:
+				state |= ALTS2;
+				break;
+			case ASH:
+				state |= AGRS1;
+				break;
+			case META:
+				state |= METAS1;
+				break;
+			default:
+				/* is this an accent (dead) key? */
+				priv->kbd_state = state;
+				if (action >= F_ACC && action <= L_ACC) {
+					action = save_accent_key(priv, action,
+							 &priv->kbd_accents);
+					switch (action) {
+					case NOKEY:
+					case ERRKEY:
+						return action;
+					default:
+						if (state & METAS)
+							return (action | MKEY);
+						else
+							return action;
+					}
+					/* NOT REACHED */
+				}
+				/* other special keys */
+				if (priv->kbd_accents > 0) {
+					priv->kbd_accents = 0;
+					return ERRKEY;
+				}
+				if (action >= F_FN && action <= L_FN)
+					action |= FKEY;
+				/* XXX: return fkey string for the FKEY? */
+				return (SPCLKEY | action);
+			}
+			priv->kbd_state = state;
+			return (SPCLKEY | action);
+		} else {
+			/* regular keys */
+			priv->kbd_state = state;
+			if (priv->kbd_accents > 0) {
+				/* make an accented char */
+				action = make_accent_char(priv, action,
+							&priv->kbd_accents);
+				if (action == ERRKEY)
+					return action;
+			}
+			if (state & METAS)
+				action |= MKEY;
+			return action;
+		}
+	}
+	/* NOT REACHED */
+}
 
 gii_event_mask
 GII_vgl_key2event(struct gii_input *inp, int keycode)
 {
 	gii_vgl_priv *priv = VGL_PRIV(inp);
 	gii_event ev;
-	uint32 label = GIIK_NIL;
-	int ret;
+	int ret, up, action;
 
 	_giiEventBlank(&ev, sizeof(gii_key_event));
 
-	if (keycode & 0x80) {
+	if ((up = keycode & KBD_KEY_RELEASED)) {
 		ev.any.type = evKeyRelease;
+		priv->prev_keycode = 0;
 		ret = emKeyRelease;
 	} else {
 		if (priv->prev_keycode == keycode) {
@@ -47,348 +387,41 @@ GII_vgl_key2event(struct gii_input *inp, int keycode)
 			ret = emKeyRepeat;
 		} else {
 			ev.any.type = evKeyPress;
+			priv->prev_keycode = keycode;
 			ret = emKeyPress;
 		}
 	}
+	keycode &= ~KBD_KEY_RELEASED;
 
 	ev.any.size = sizeof(gii_key_event);
 	ev.any.origin = inp->origin;
 
-	ev.key.modifiers = 0;
+	/* The scancode is a unique number */
 	ev.key.button = keycode;
+	ev.key.label = ggi_labels[keycode];
 
-	switch (keycode) {
-	case KEY_NOKEY:
-		label = GIIK_NIL;
-		break;
-	case KEY_ESC:
-		label = GIIUC_Escape;
-		break;
-	case KEY_1:
-		label = GIIUC_1;
-		break;
-	case KEY_2:
-		label = GIIUC_2;
-		break;
-	case KEY_3:
-		label = GIIUC_3;
-		break;
-	case KEY_4:
-		label = GIIUC_4;
-		break;
-	case KEY_5:
-		label = GIIUC_5;
-		break;
-	case KEY_6:
-		label = GIIUC_6;
-		break;
-	case KEY_7:
-		label = GIIUC_7;
-		break;
-	case KEY_8:
-		label = GIIUC_8;
-		break;
-	case KEY_9:
-		label = GIIUC_9;
-		break;
-	case KEY_0:
-		label = GIIUC_0;
-		break;
-	case KEY_MINUS:
-		label = GIIUC_Minus;
-		break;
-	case KEY_EQUAL:
-		label = GIIUC_Equal;
-		break;
-	case KEY_BACKSPACE:
-		label = GIIUC_BackSpace;
-		break;
-	case KEY_TAB:
-		label = GIIUC_Tab;
-		break;
-	case KEY_Q:
-		label = GIIUC_Q;
-		break;
-	case KEY_W:
-		label = GIIUC_W;
-		break;
-	case KEY_E:
-		label = GIIUC_E;
-		break;
-	case KEY_R:
-		label = GIIUC_R;
-		break;
-	case KEY_T:
-		label = GIIUC_T;
-		break;
-	case KEY_Y:
-		label = GIIUC_Y;
-		break;
-	case KEY_U:
-		label = GIIUC_U;
-		break;
-	case KEY_I:
-		label = GIIUC_I;
-		break;
-	case KEY_O:
-		label = GIIUC_O;
-		break;
-	case KEY_P:
-		label = GIIUC_P;
-		break;
-	case KEY_LEFTBRACE:
-		label = GIIUC_BraceLeft;
-		break;
-	case KEY_RIGHTBRACE:
-		label = GIIUC_BraceRight;
-		break;
-	case KEY_ENTER:
-		label = GIIK_Enter;
-		break;
-	case KEY_LEFTCTRL:
-		label = GIIK_CtrlL;
-		break;
-	case KEY_A:
-		label = GIIUC_A;
-		break;
-	case KEY_S:
-		label = GIIUC_S;
-		break;
-	case KEY_D:
-		label = GIIUC_D;
-		break;
-	case KEY_F:
-		label = GIIUC_F;
-		break;
-	case KEY_G:
-		label = GIIUC_G;
-		break;
-	case KEY_H:
-		label = GIIUC_H;
-		break;
-	case KEY_J:
-		label = GIIUC_J;
-		break;
-	case KEY_K:
-		label = GIIUC_K;
-		break;
-	case KEY_L:
-		label = GIIUC_L;
-		break;
-	case KEY_SEMICOLON:
-		label = GIIUC_Semicolon;
-		break;
-	case KEY_APOSTROPHE:
-		label = GIIUC_Apostrophe;
-		break;
-	case KEY_GRAVE:
-		label = GIIUC_Grave;
-		break;
-	case KEY_LEFTSHIFT:
-		label = GIIK_ShiftL;
-		break;
-	case KEY_BACKSLASH:
-		label = GIIUC_BackSlash;
-		break;
-	case KEY_Z:
-		label = GIIUC_Z;
-		break;
-	case KEY_X:
-		label = GIIUC_X;
-		break;
-	case KEY_C:
-		label = GIIUC_C;
-		break;
-	case KEY_V:
-		label = GIIUC_V;
-		break;
-	case KEY_B:
-		label = GIIUC_B;
-		break;
-	case KEY_N:
-		label = GIIUC_N;
-		break;
-	case KEY_M:
-		label = GIIUC_M;
-		break;
-	case KEY_COMMA:
-		label = GIIUC_Comma;
-		break;
-	case KEY_DOT:
-		label = GIIUC_Period;
-		break;
-	case KEY_SLASH:
-		label = GIIUC_Slash;
-		break;
-	case KEY_RIGHTSHIFT:
-		label = GIIK_ShiftR;
-		break;
-	case KEY_KPASTERISK:
-		label = GIIK_PAsterisk;
-		break;
-	case KEY_LEFTALT:
-		label = GIIK_AltL;
-		break;
-	case KEY_SPACE:
-		label = GIIUC_Space;
-		break;
-	case KEY_CAPSLOCK:
-		label = GIIK_CapsLock;
-		break;
-	case KEY_F1:
-		label = GIIK_F1;
-		break;
-	case KEY_F2:
-		label = GIIK_F2;
-		break;
-	case KEY_F3:
-		label = GIIK_F3;
-		break;
-	case KEY_F4:
-		label = GIIK_F4;
-		break;
-	case KEY_F5:
-		label = GIIK_F5;
-		break;
-	case KEY_F6:
-		label = GIIK_F6;
-		break;
-	case KEY_F7:
-		label = GIIK_F7;
-		break;
-	case KEY_F8:
-		label = GIIK_F8;
-		break;
-	case KEY_F9:
-		label = GIIK_F9;
-		break;
-	case KEY_F10:
-		label = GIIK_F10;
-		break;
-	case KEY_NUMLOCK:
-		label = GIIK_NumLock;
-		break;
-	case KEY_SCROLLLOCK:
-		label = GIIK_ScrollLock;
-		break;
-	case KEY_KP7:
-		label = GIIK_P7;
-		break;
-	case KEY_KP8:
-		label = GIIK_P8;
-		break;
-	case KEY_KP9:
-		label = GIIK_P9;
-		break;
-	case KEY_KPMINUS:
-		label = GIIK_PMinus;
-		break;
-	case KEY_KP4:
-		label = GIIK_P4;
-		break;
-	case KEY_KP5:
-		label = GIIK_P5;
-		break;
-	case KEY_KP6:
-		label = GIIK_P6;
-		break;
-	case KEY_KPPLUS:
-		label = GIIK_PPlus;
-		break;
-	case KEY_KP1:
-		label = GIIK_P1;
-		break;
-	case KEY_KP2:
-		label = GIIK_P2;
-		break;
-	case KEY_KP3:
-		label = GIIK_P3;
-		break;
-	case KEY_KP0:
-		label = GIIK_P0;
-		break;
-	case KEY_KPDOT:
-		label = GIIK_PDecimal;
-		break;
-#if 0
-	case KEY_102ND:
-		label = GIIK_102ND;
-		break;
-#endif
-	case KEY_F11:
-		label = GIIK_F11;
-		break;
-	case KEY_F12:
-		label = GIIK_F12;
-		break;
-	case KEY_KPENTER:
-		label = GIIK_PEnter;
-		break;
-	case KEY_RIGHTCTRL:
-		label = GIIK_CtrlR;
-		break;
-	case KEY_KPSLASH:
-		label = GIIK_PSlash;
-		break;
-	case KEY_SYSRQ:
-		label = GIIK_SysRq;
-		break;
-	case KEY_RIGHTALT:
-		label = GIIK_AltR;
-		break;
-	case KEY_HOME:
-		label = GIIK_Home;
-		break;
-	case KEY_UP:
-		label = GIIK_Up;
-		break;
-	case KEY_PAGEUP:
-		label = GIIK_PageUp;
-		break;
-	case KEY_LEFT:
-		label = GIIK_Left;
-		break;
-	case KEY_RIGHT:
-		label = GIIK_Right;
-		break;
-	case KEY_END:
-		label = GIIK_End;
-		break;
-	case KEY_DOWN:
-		label = GIIK_Down;
-		break;
-	case KEY_PAGEDOWN:
-		label = GIIK_PageDown;
-		break;
-	case KEY_INSERT:
-		label = GIIK_Insert;
-		break;
-	case KEY_DELETE:
-		label = GIIK_Delete;
-		break;
-	case KEY_PAUSE:
-		label = GIIK_Pause;
-		break;
-	case KEY_LEFTMETA:
-		label = GIIK_MetaL;
-		break;
-	case KEY_RIGHTMETA:
-		label = GIIK_MetaR;
-		break;
-	case KEY_COMPOSE:
-		/* This is actually the Windows Menu key on PC-keyobards... */
-		label = GIIK_Compose;
-		break;
+	if ((GII_KTYP(ev.key.label) == GII_KT_MOD) &&
+		(ev.key.type == evKeyRepeat)) {
+			return evNothing;
+	}
+
+	switch ((action = GII_vgl_genaction(priv, up, keycode))) {
+	case NOKEY:
+	case ERRKEY:			/* Errorneous keys are ignored */
+		return evNothing;
 	default:
-		GIIDPRINT_EVENTS("GII_vgl_key2event: Unknown keycode 0x%x.\n",
-				 keycode);
-		return 0;
 		break;
 	}
 
-	/* Keyboard key. */
-	ev.key.label = label;
-	ev.key.sym = ev.key.label;
+	ev.key.sym = (u_char)action;
+	ev.key.modifiers = (((priv->kbd_state & SHIFTS) ? GII_MOD_SHIFT : 0) |
+			((priv->kbd_state & CTLS) ? GII_MOD_CTRL : 0) |
+			((priv->kbd_state & ALTS1) ? GII_MOD_ALT : 0) |
+			((priv->kbd_state & ALTS2) ? GII_MOD_ALTGR : 0) |
+			((priv->kbd_state & METAS) ? GII_MOD_META : 0) |
+			((priv->kbd_state & NLKDOWN) ? GII_MOD_NUM : 0) |
+			((priv->kbd_state & SLKDOWN) ? GII_MOD_SCROLL : 0) |
+			((priv->kbd_state & CLKDOWN) ? GII_MOD_CAPS : 0));
 
 	_giiEvQueueAdd(inp, &ev);
 	
