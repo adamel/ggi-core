@@ -128,7 +128,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
   GfxDriver *driver;
   DIR *dir;
   struct dirent *entry;
-  char *driver_dir = "/usr/local/lib/directfb/gfxdrivers";
+  char *driver_dir = DIRECTFB_DRIVER_DIR;
   int null_int = 0;
 
   GGIDPRINT("GGIopen for DirectFB started!\n");
