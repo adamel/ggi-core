@@ -9,9 +9,9 @@ Pr Task						Developer
 ++ Fix that damned pthread-locking		becka
 
 ++ move all input drivers to GII system		
-	aa,svgalib				steve cheng
-	terminfo				mentalguy
-	Xlib,xf86dga,fbdev,glide,tele		???
+	aa,svgalib				steve cheng	0%
+	terminfo				mentalguy	0%
+	xf86dga,fbdev,glide,tele		???
 	file,memory				??? needed ?
 
 ++ Improve speed.c to do more regression tests  ???
@@ -19,13 +19,11 @@ Pr Task						Developer
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
 
-+  Add GGI_E* error codes (negative consts)	???
++  Add GGI_E* error codes (negative consts)	becka 30%
 
-+  Prepare a separate dir struct for LibGII	Marcus ? due to autoconf ?
++  Move LibGII out of LibGGI			becka 80%
 
-+  Move LibGII out of LibGGI			becka, when I have the above
-
-+  Make manpages for all LibGGI functions	???
++  Make manpages for all LibGGI functions	steve
 
 +  Add Makefile targets that package 		???
        source and binary distributions of LibGGI
@@ -39,7 +37,7 @@ o  make the suidkgi target work again		???
 CHECKed working:
 
 ++ move all input drivers to GII system
-	X, tile, multi, trueemu, palemu		becka:
-
+	X, Xlib, tile, multi, trueemu, palemu		becka 100%
 
 DONE:
++  Prepare a separate dir struct for LibGII	Marcus
