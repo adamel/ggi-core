@@ -384,7 +384,9 @@ AC_CHECK_LIB(c, select,
 if test "x$ac_cv_func_select" = "xno"; then
 	AC_MSG_CHECKING([for select in -lwsock32])
 	save_LIBS="$LIBS"
+	save_CC="$CC"
 	LIBS="$LIBS -lwsock32"
+	CC="$SHELL ./libtool --mode=link $CC"
 	if test "$ac_cv_header_winsock2_h" = "yes"; then
 		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock2.h>]], [[select(0, NULL, NULL, NULL, NULL);
 			return 0;]])],[ac_cv_func_select="yes"
@@ -403,6 +405,7 @@ if test "x$ac_cv_func_select" = "xno"; then
 		ac_cv_func_select="no"
 	fi
 	LIBS="$save_LIBS"
+	CC="$save_CC"
 	AC_MSG_RESULT($ac_cv_func_select)
 fi
 
