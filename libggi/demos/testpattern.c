@@ -169,7 +169,8 @@ void setcolors(void)
 			colormap[i].b = (i & 1) ? 0xFFFF : 0;
 		}
 		
-		ggiSetPalette(vis, 0, 8, colormap);
+		/* Place colormap anywhere the target wants */
+		ggiSetPalette(vis, -1, 8, colormap);
 	}
 
 	col.r=0xFFFF; col.g=0xFFFF; col.b=0xFFFF;
