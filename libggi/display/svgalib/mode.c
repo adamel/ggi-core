@@ -229,7 +229,6 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 		vis->opdraw->drawvline=GGI_svga_drawvline;
 		vis->opdraw->drawbox=GGI_svga_drawbox;
 		vis->opdraw->puthline=GGI_svga_puthline;
-		vis->opdraw->gethline=GGI_svga_gethline;
 		vis->opdraw->putbox=GGI_svga_putbox;
 	}
 

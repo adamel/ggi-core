@@ -94,7 +94,6 @@ ggifunc_drawvline	GGI_svga_drawvline;
 ggifunc_drawvline	GGI_svga_drawvline_nc;
 ggifunc_drawbox		GGI_svga_drawbox;
 ggifunc_puthline	GGI_svga_puthline;
-ggifunc_gethline	GGI_svga_gethline;
 ggifunc_putbox		GGI_svga_putbox;
 
 ggifunc_setpalvec	GGI_svga_setpalvec;

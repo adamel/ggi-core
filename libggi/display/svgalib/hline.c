@@ -64,7 +64,9 @@ int GGI_svga_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 int GGI_svga_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) {
+		return 0;
+	}
 	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
 		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
@@ -85,12 +87,5 @@ int GGI_svga_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		}
         vga_drawscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
 	}
-	return 0;
-}
-
-int GGI_svga_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
-{ 
-	vga_getscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
-	
 	return 0;
 }
