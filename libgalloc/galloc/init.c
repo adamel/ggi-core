@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "config.h"
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 
