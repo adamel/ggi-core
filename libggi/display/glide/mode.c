@@ -57,35 +57,35 @@ GGI_glide_gcchanged(ggi_visual *vis, int mask)
 		grClipWindow(tlx, tly, brx, bry);
 	}
 	if ((mask & GGI_GCCHANGED_FG)) {
-		color_hook *ck = (color_hook *) vis->colorpriv;
+		color_truepriv *colorpriv = vis->colorpriv;
 		priv->fgvertex.r
 			= DOSHIFT(LIBGGI_GC(vis)->fg_color
 				  & LIBGGI_PIXFMT(vis)->red_mask,
-				  8 - ck->red_total);
+				  8 + colorpriv->red_unmap);
 		priv->fgvertex.g
 			= DOSHIFT(LIBGGI_GC(vis)->fg_color
 				  & LIBGGI_PIXFMT(vis)->green_mask,
-				  8 - ck->green_total);
+				  8 + colorpriv->green_unmap);
 		priv->fgvertex.b =
 			DOSHIFT(LIBGGI_GC(vis)->fg_color
 				& LIBGGI_PIXFMT(vis)->blue_mask,
-				8 - ck->blue_total);
+				8 + colorpriv->blue_unmap);
 		priv->fgvertex.a = 255;
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
-		color_hook *ck = (color_hook *) vis->colorpriv;
+		color_truepriv *colorpriv = vis->colorpriv;
 		priv->bgvertex.r
 			= DOSHIFT(LIBGGI_GC(vis)->bg_color
 				  & LIBGGI_PIXFMT(vis)->red_mask,
-				  8 - ck->red_total);
+				  8 + colorpriv->red_unmap);
 		priv->bgvertex.g
 			= DOSHIFT(LIBGGI_GC(vis)->bg_color
 				  & LIBGGI_PIXFMT(vis)->green_mask,
-				  8 - ck->green_total);
+				  8 + colorpriv->green_unmap);
 		priv->bgvertex.b =
 			DOSHIFT(LIBGGI_GC(vis)->bg_color
 				& LIBGGI_PIXFMT(vis)->blue_mask,
-				8 - ck->blue_total);
+				8 + colorpriv->blue_unmap);
 		priv->bgvertex.a = 255;
 	}
 }

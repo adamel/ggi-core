@@ -46,17 +46,20 @@ GGI_glide_drawpixel(ggi_visual *vis,int x,int y)
 int
 GGI_glide_putpixel(ggi_visual *vis, int x, int y, ggi_pixel pix)
 {
-	color_hook *ck = (color_hook *) vis->colorpriv;
+	color_truepriv *colorpriv = vis->colorpriv;
 	GrVertex vert;
 
 	vert.x = x;
 	vert.y = y;
-	vert.r = DOSHIFT(pix & LIBGGI_PIXFMT(vis)->red_mask,
-			 8 - ck->red_total);
-	vert.g = DOSHIFT(pix & LIBGGI_PIXFMT(vis)->green_mask,
-			 8 - ck->green_total);
-	vert.b = DOSHIFT(pix & LIBGGI_PIXFMT(vis)->blue_mask,
-			 8 - ck->blue_total);
+	vert.r = DOSHIFT(LIBGGI_GC(vis)->fg_color
+			  & LIBGGI_PIXFMT(vis)->red_mask,
+			  8 + colorpriv->red_unmap);
+	vert.g = DOSHIFT(LIBGGI_GC(vis)->fg_color
+			  & LIBGGI_PIXFMT(vis)->green_mask,
+			  8 + colorpriv->green_unmap);
+	vert.b = DOSHIFT(LIBGGI_GC(vis)->fg_color
+			& LIBGGI_PIXFMT(vis)->blue_mask,
+			8 + colorpriv->blue_unmap);
 	vert.a = 255;
 
 	grDrawPoint(&vert);
