@@ -717,7 +717,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 }
 
 
-static inline char *parse_opt_int(char *opt, int *val)
+static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 

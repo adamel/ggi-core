@@ -44,6 +44,7 @@
  ***
  **************************************************/
 
+#define INLINE    /* FIXME !!! */
 
 
 /**************************************************
@@ -58,7 +59,7 @@ static uint8 ascii_template[256*4*4];
 static uint8 greyblock_to_ascii[65536];
 
 
-static inline int count_bits(uint8 *ch, int x, int y, int w, int h)
+static INLINE int count_bits(uint8 *ch, int x, int y, int w, int h)
 {
 	int cx, cy;
 	int result=0;
@@ -93,7 +94,7 @@ static void setup_templates(ggi_coord accuracy)
 	}
 }
 
-static inline int sum_of_squared_diffs(uint8 *ta, uint8 *tb, 
+static INLINE int sum_of_squared_diffs(uint8 *ta, uint8 *tb, 
 					ggi_coord accuracy)
 {
 	int n, diff;
@@ -357,7 +358,7 @@ static uint8 src_buf[8192];
 static uint8 dest_buf[8192];
 
 
-static inline void get_source_lines(ggi_visual *vis, int x, int y, int w,
+static INLINE void get_source_lines(ggi_visual *vis, int x, int y, int w,
 				   uint8 *src)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);

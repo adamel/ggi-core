@@ -55,7 +55,9 @@ static const ggi_color vga16_palette[16] = {
 
 #undef GGI_COLOR_COMPONENT_TYPE
 
-static inline chtype map_char_to_chtype(ggi_visual *vis, int c) {
+#define INLINE    /* FIXME !!! */
+
+static INLINE chtype map_char_to_chtype(ggi_visual *vis, int c) {
 	struct TIhooks *tiinfo;
 	tiinfo = LIBGGI_PRIVATE(vis);
 	switch (c) {
@@ -64,12 +66,12 @@ static inline chtype map_char_to_chtype(ggi_visual *vis, int c) {
 	}
 }
 
-static inline chtype get_color_pair(ggi_visual *vis, int fg, int bg) {
+static INLINE chtype get_color_pair(ggi_visual *vis, int fg, int bg) {
 	if ( COLOR_PAIRS == 0 ) return 0;
 	return COLOR_PAIR(((COLORS-fg%COLORS-1)+(bg%COLORS*COLORS))%COLOR_PAIRS);
 }
 
-static inline chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
+static INLINE chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
 {
 	struct TIhooks *tiinfo = LIBGGI_PRIVATE(vis);
 
@@ -80,7 +82,7 @@ static inline chtype map_text16_to_ncurses(ggi_visual *vis, uint16 pixel)
 		| tiinfo->color16_table[fg+(bg<<4)];
 }
 
-static inline chtype map_text32_to_ncurses(ggi_visual *vis, uint32 pixel)
+static INLINE chtype map_text32_to_ncurses(ggi_visual *vis, uint32 pixel)
 {
 	chtype attributes = A_NORMAL;
 

@@ -25,8 +25,10 @@
 #include "ggi-dl.h"
 
 
-static inline int copy_one_line(ggi_visual *vis, int x, int y, int w,
-			    int nx, int ny)
+#define INLINE		/* FIXME !!! */
+
+static INLINE int copy_one_line(ggi_visual *vis, int x, int y, int w,
+				int nx, int ny)
 {
 	if (nx > x) {
 		for (x+=w-1, nx+=w-1; (w > 0); w--, x--, nx--) {
