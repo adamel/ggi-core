@@ -77,31 +77,10 @@ int ggTryLock(void *lock) {
 	return 0;
 }
 
-int ggInitLocks(void) {
+int _ggInitLocks(void) {
 	return 0;
 }
 
-void ggExitLocks(void) {
+void _ggExitLocks(void) {
 	return;
 }
-
-#define _ggiLockInit(mutex) \
-	do { \
-		(mutex).i = _ggi_malloc(sizeof(int)); \
-		*(mutex).i = 0; \
-	} while (0)
-
-#define _ggiLockDestroy(mutex) \
-	do { \
-		free((mutex).i); (mutex).i=NULL; \
-	} while (0)
-
-#define _ggiLock(mutex)	\
-	while (++(*(mutex).i) != 1) { \
-		 (*(mutex).i)--; _ggi_usleep(10000); \
-	}
-
-#define _ggiUnlock(mutex) \
-	do { (*(mutex).i)--; } while (0)
-
-ggInitLocks

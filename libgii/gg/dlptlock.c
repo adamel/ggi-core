@@ -29,26 +29,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ggi/gg.h>
-#include <dlfcn.h>
 #include "plat.h"
 
 #ifdef HAVE_PTHREAD_H
 #include <pthread.h>
 #endif
 
-static int (*my_pthread_mutex_init)   (pthread_mutex_t   *mutex,   const
-					pthread_mutexattr_t *mutexattr);
-static int (*my_pthread_mutex_destroy)(pthread_mutex_t *mutex);
-static int (*my_pthread_mutex_lock)   (pthread_mutex_t *mutex);
-static int (*my_pthread_mutex_trylock)(pthread_mutex_t *mutex);
-static int (*my_pthread_mutex_unlock) (pthread_mutex_t *mutex);
+static int isup = 0;
+static void *handle = NULL;
+
+static int (*my_init)   (pthread_mutex_t   *mutex, const
+			 pthread_mutexattr_t *mutexattr);
+static int (*my_destroy)(pthread_mutex_t *mutex);
+static int (*my_lock)   (pthread_mutex_t *mutex);
+static int (*my_trylock)(pthread_mutex_t *mutex);
+static int (*my_unlock) (pthread_mutex_t *mutex);
 
 void  *ggLockCreate(void)
 {
 	pthread_mutex_t *ret;
 	
 	if ((ret = malloc(sizeof(pthread_mutex_t))) != NULL) {
-		if (my_pthread_mutex_init(ret, NULL) != 0) {
+		if (my_init(ret, NULL) != 0) {
 			free(ret);
 			return (void *) NULL;
 		}
@@ -57,7 +59,7 @@ void  *ggLockCreate(void)
 }
 
 int ggLockDestroy(void *lock) {
-	if (my_pthread_mutex_destroy((pthread_mutex_t*)lock) != 0) {
+	if (my_destroy((pthread_mutex_t*)lock) != 0) {
 		return GGI_ELOCKBUSY;
 	}
 	free(lock);
@@ -65,14 +67,14 @@ int ggLockDestroy(void *lock) {
 }
 	
 int ggLock(void *lock) {
-	if (my_pthread_mutex_lock((pthread_mutex_t*)lock) != 0) {
+	if (my_lock((pthread_mutex_t*)lock) != 0) {
 		return GGI_EUNKNOWN;
 	}
 	return 0;
 }
 
 int ggUnlock(void *lock) {
-	if (my_pthread_mutex_unlock((pthread_mutex_t*)lock) != 0) {
+	if (my_unlock((pthread_mutex_t*)lock) != 0) {
 		return GGI_EUNKNOWN;
 	}
 	return 0;
@@ -80,7 +82,7 @@ int ggUnlock(void *lock) {
 
 
 int ggTryLock(void *lock) {
-	switch (my_pthread_mutex_trylock((pthread_mutex_t*)lock)) {
+	switch (my_trylock((pthread_mutex_t*)lock)) {
 	case 0:	return 0;
 
 	case EBUSY: return GGI_ELOCKBUSY;
@@ -88,28 +90,31 @@ int ggTryLock(void *lock) {
 	return GGI_EUNKNOWN;
 }
 
-static void *dlhandle=NULL;
-
-int ggInitLocks(void)
+int _ggInitLocks(void)
 {
-	if (!dlhandle)
-		dlhandle = dlopen ("libpthread.so", RTLD_LAZY);
-	if (!dlhandle) {
-		fprintf(stderr,"Can't dlopen pthreads library.\n");
+	if (isup) return 0;
+
+	handle = ggLoadModule("libpthread.so", 0);
+	if (handle == GG_MODULE_NULL) {
+		fprintf(stderr, "Can't load pthreads library.\n");
 		return 1;
 	}
-	my_pthread_mutex_init	= dlsym(dlhandle, "pthread_mutex_init");
-	my_pthread_mutex_destroy= dlsym(dlhandle, "pthread_mutex_destroy");
-	my_pthread_mutex_lock	= dlsym(dlhandle, "pthread_mutex_lock");
-	my_pthread_mutex_trylock= dlsym(dlhandle, "pthread_mutex_trylock");
-	my_pthread_mutex_unlock	= dlsym(dlhandle, "pthread_mutex_unlock");
+	my_init	   = ggGetSymbolAddress(handle, "pthread_mutex_init");
+	my_destroy = ggGetSymbolAddress(handle, "pthread_mutex_destroy");
+	my_lock	   = ggGetSymbolAddress(handle, "pthread_mutex_lock");
+	my_trylock = ggGetSymbolAddress(handle, "pthread_mutex_trylock");
+	my_unlock  = ggGetSymbolAddress(handle, "pthread_mutex_unlock");
+	isup = 1;
+
 	return 0;
 }
 
-void ggExitLocks(void)
+void _ggExitLocks(void)
 {
-//	ARGH ! LibC seems to see the symbols from the dlopened pthreads and
-//	causes a segfault, when it is gone ... AAAAAHHH ! [becka]
-//	if (dlhandle)
-//		dlclose(dlhandle);
+
+/*	ARGH ! LibC seems to see the symbols from the dlopened pthreads and
+	causes a segfault, when it is gone ... AAAAAHHH ! [becka] */
+#if 0
+	if (isup) dlclose(handle);
+#endif
 }

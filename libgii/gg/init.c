@@ -32,32 +32,30 @@
 
 static int            _ggLibIsUp=0;
 
-int  ggInitLocks(void);
-void ggExitLocks(void);
+int  _ggInitLocks(void);
+void _ggExitLocks(void);
 
 int ggInit(void)
 {
-	int err;
-
 	_ggLibIsUp++;
 	if (_ggLibIsUp>1) return 0;    /* Initialize only at first call. */
 
-	err=ggInitLocks();
-	
-	return err;
+	return _ggInitLocks();
 }
 
 int ggExit(void)
 {
-	if (!_ggLibIsUp)
-		return -1;
+	if (!_ggLibIsUp) return GGI_ENOTALLOC;
 
 	if (_ggLibIsUp > 1) {
 		_ggLibIsUp--;
 		return _ggLibIsUp;
 	}
 
-	ggExitLocks();
+	_ggExitLocks();
 	_ggLibIsUp=0;
+
 	return 0;
 }
+
+
