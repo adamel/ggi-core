@@ -51,7 +51,6 @@ typedef struct {
 	ggi_x_common x;
 
 	XF86VidModeModeInfo **dgamodes;
-	ggi_modelistmode *modes;
 	int num_modes;
 	int dgafeat;
 	unsigned width;
