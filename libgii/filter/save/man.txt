@@ -38,4 +38,4 @@ Options
 See Also
 --------
 
-:man:`input-file(3)`
+:man:`input-file(7)`

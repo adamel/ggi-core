@@ -37,4 +37,4 @@ Options
 See Also
 --------
 
-:man:filter-tcp(7)
+:man:`filter-tcp(7)`
