@@ -274,6 +274,7 @@ static int _GGIdomode(ggi_visual *vis)
 		/* lines */
 	vis->opdraw->drawline=GGIdrawline;
 	vis->opdraw->drawhline_nc=GGIdrawhline;
+	vis->opdraw->drawhline=GGIdrawhline;
 	vis->opdraw->puthline=GGIputhline;
 	vis->opdraw->drawvline_nc=GGIdrawvline;
 	vis->opdraw->drawvline=GGIdrawvline;
