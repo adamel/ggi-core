@@ -8,6 +8,6 @@ sublib_LTLIBRARIES = terminfo_galloc.la
 
 terminfo_galloc_la_SOURCES = init.c funcs.c
 
-sublibdir = $(libdir)/ggi/galloc/display
+sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 
 EXTRA_DIST = EXPSYMS terminfogalloc.h

@@ -9,6 +9,6 @@ sublib_LTLIBRARIES = X_galloc.la
 X_galloc_la_SOURCES = init.c funcs.c sprite.c misc.c buffer.c \
 			bob.c window.c frame.c
 
-sublibdir = $(libdir)/ggi/galloc/display
+sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 
 EXTRA_DIST = EXPSYMS xgalloc.h
