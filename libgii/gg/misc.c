@@ -26,15 +26,42 @@
 */
 
 #include <stdlib.h>
+#include <string.h>
+#include <limits.h>
 
 #include <ggi/gg.h>
 #include "plat.h"
 
+#ifndef PATH_MAX
+# ifdef _POSIX_PATH_MAX
+#  define PATH_MAX _POSIX_PATH_MAX
+# else
+#  define PATH_MAX 4096 /* Should be enough for most systems */
+# endif
+#endif
+
 /* FIXME - make win32 and other systems do the right thing here */
+
+#define APPENDNAME	"/.ggi"
+#define APPENDLEN	5
 
 const char *ggGetUserDir(void)
 {
-	return getenv("HOME");
+	static char curpath[PATH_MAX+1];
+	char *ptr;
+	int len;
+
+	ptr = getenv("HOME");
+	len = strlen(ptr);
+	if (len + APPENDLEN > PATH_MAX) return NULL;
+
+	/* Must lock here */
+	ggLock(_gg_global_mutex);
+	strcpy(curpath, ptr);
+	strcpy(curpath+len, APPENDNAME);
+	ggUnlock(_gg_global_mutex);
+
+	return curpath;
 }
 
 #ifndef GG_USLEEP_DEFINED
