@@ -145,7 +145,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
         ggigii.hWnd = priv->hWnd;
         ggigii.hInstance = priv->hInstance;
 
-        if (tolower((int)options[OPT_NOINPUT].result[0]) == 'n') {
+        if (tolower((int)options[OPT_NOINPUT].result[0]) == 'n' &&
+	    /* FIXME: dxinput doesn't work with -inwin yet; the following
+	       condition disables the default input target if -inwin has been
+	       specified */
+	    (!priv->hParent ||
+	     getenv("GGI_INPUT") || getenv("GGI_INPUT_directx"))) {
 		gii_input *inp;
 
 		inp = giiOpen("directx", &ggigii, NULL);
