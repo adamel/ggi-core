@@ -29,11 +29,9 @@
 
 #include <ggi/internal/font/8x8>
 
-#define BUFSIZE		8*8*sizeof(ggi_pixel)
-
-static uint8 buf[BUFSIZE];
 
 #define BITMASK		0x80
+#define BUFSIZE		8*8*sizeof(ggi_pixel)
 
 int
 GGI_glide16_putc(ggi_visual *vis, int x, int y, char ch)
@@ -42,6 +40,7 @@ GGI_glide16_putc(ggi_visual *vis, int x, int y, char ch)
 	int xc, yc;
 	int h = 8;
 	int w = 8;
+	uint8 buf[BUFSIZE];
 	uint16 *data = (uint16 *) buf;
 	uint8 *fontptr = font+((uint8)ch<<3);
 
@@ -101,6 +100,7 @@ GGI_glide32_putc(ggi_visual *vis, int x, int y, char ch)
 	int xc, yc;
 	int h = 8;
 	int w = 8;
+	uint8 buf[BUFSIZE];
 	uint32 *data = (uint32 *) buf;
 	uint8 *fontptr = font+((uint8)ch<<3);
 

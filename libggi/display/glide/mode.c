@@ -243,7 +243,7 @@ int GGI_glide_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 /* The minimum frequency glide can do */
 #define GGIGLIDE_MINFREQ 60
 
-static struct {
+static const struct {
 	int vfreq;
 	GrScreenRefresh_t glidefreq;
 } glide_frequencies[] = {
@@ -275,7 +275,7 @@ getglidefreq(glide_priv *priv, ggi_mode *mode)
 	return ret;
 }
 
-static struct {
+static const struct {
 	sint16	x, y;
 	GrScreenResolution_t glideres;
 } glide_resolutions[] = {

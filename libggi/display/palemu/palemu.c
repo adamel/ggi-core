@@ -92,11 +92,6 @@ static void blitter_4(ggi_palemu_priv *priv, void *dest, void *src, int w)
  ***
  **************************************************/
 
-
-static uint8 src_buf[8192];
-static uint8 dest_buf[8192];
-
-
 /* !!! flesh out all four possibilities: (a) direct access to source
  * (Y/N), and (b) direct access to destination (Y/N).
  */
@@ -104,14 +99,13 @@ static uint8 dest_buf[8192];
 int _ggi_palemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 {
 	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
-
 	int old_r_frame = vis->r_frame_num;
+	uint8 src_buf[8192];
+	uint8 dest_buf[8192];
 
 	priv->mem_opdraw->setreadframe(vis, vis->d_frame_num);
-
 	
 	/* do transfer */
-
 	for (; h > 0; h--, y++) {
 
 		ggiGetHLine(vis, x, y, w, src_buf);
