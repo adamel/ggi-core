@@ -52,12 +52,13 @@ Requirements
 ============
 
 * LibGG 0.7 or later (included in LibGII).
-* LibGII 0.6 or later.
+* LibGII 0.7 or later.
 * Most likely GNU Make.
 * Fbcon Linux kernel if using display-fbdev target.
 * X Window System if using display-X/Xlib target.
 * XFree86 if using display-DGA target.
-* other libraries for other targets such as aalib and SVGAlib.
+* VGL library if using display-vgl target.
+* other libraries for other targets, such as aalib and SVGAlib.
 
 
 How to install and use
