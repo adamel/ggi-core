@@ -22,7 +22,7 @@ BINPACKAGE=$(BINNAME).install
 FINDDLLS=find $(BINNAME)/ -name \*.$(DLLEXT) -path \*dll/\*
 BUILDINGDLL=YES
 
-SUBDIRS=display default input extensions
+SUBDIRS= display default input extensions demos
 
 SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c \
 	visual.c debug.c db.c gii.c
