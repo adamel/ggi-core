@@ -181,7 +181,11 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 		ggUnlock(priv->lock);
 	} else {
 		ggUnlock(priv->lock);
+#ifdef HAVE_INET_ATON
 		if (!inet_aton(host, &in)) {
+#else
+		if ((in.s_addr = inet_addr(host)) == -1) {
+#endif
 			fprintf(stderr,
 				"giitcp: Unknown or invalid address: %s\n",
 				host);
@@ -228,13 +232,13 @@ _gii_tcp_listen(gii_tcp_priv *priv, int port)
 	addr.sin_port=htons(port);
 	if (bind(sockfd, (struct sockaddr*)&addr, sizeof(addr)) != 0) {
 		perror("giitcp: unable to bind socket");
-		close(sockfd);
+		_gii_tcp_close(sockfd);
 		return -1;
 	}
 
 	if (listen(sockfd, 1) != 0) {
 		perror("giitcp: unable to listen to socket");
-		close(sockfd);
+		_gii_tcp_close(sockfd);
 		return -1;
 	}
 
@@ -248,7 +252,11 @@ _gii_tcp_listen(gii_tcp_priv *priv, int port)
 int
 _gii_tcp_accept(gii_tcp_priv *priv)
 {
+#ifdef __WIN32__
+	struct sockaddr addr;
+#else
 	struct sockaddr_in addr;
+#endif
 	int size = sizeof(addr);
 	int fd;
 
@@ -262,4 +270,15 @@ _gii_tcp_accept(gii_tcp_priv *priv)
 	priv->state = GIITCP_CONNECTED;
 
 	return 0;
+}
+
+
+int
+_gii_tcp_close(int fd)
+{
+#ifdef __WIN32__
+	return closesocket(fd);
+#else
+	return close(fd);
+#endif
 }
