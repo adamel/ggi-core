@@ -43,51 +43,35 @@
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
-	char *sym, *loc, *filename;
+	char *sym, *loc;
+	void * _;
 	
+	/* XXX Version is not used, make it use the match state instead? */
 	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		    version ? version : "(NULL)");
 	
-	if ((filename = ggMatchConfig(_giiconfhandle,name,version)) == NULL) {
-		return NULL;
-	}
-	
-	/* if ':' is found in the name, the rest is the symbol */
-	for(sym=filename; *sym; sym++)
-		if (*sym == ':') {
+	_ = NULL;
+	hp = NULL;
+	while(ggMatchConfig(_giiconfhandle, name, &loc, &sym, &_)) {
+		DPRINT_LIBS("match: location=\"%s\" symbol=\"%s\"\n",loc, sym);
+		if ((hand.handle = ggOpenBundle(loc)) == NULL) {
+			DPRINT_LIBS("cannot open bundle at \"%s\".\n",loc);
+			continue;
+		}
+		if (sym == NULL) sym = GII_DLINIT_SYM;
+		if ((hand.init = ggSearchBundle(hand.handle, sym)) == NULL) {
+			DPRINT_LIBS("symbol \"%s\" not found.\n");
+			ggCloseBundle(hand.handle);
+			continue;
+		}
+		if((hp = malloc(sizeof(*hp))) == NULL) {
+			DPRINT_LIBS("mem error.\n");
+			ggCloseBundle(hand.handle);
 			break;
 		}
-	if (*sym) {
-		loc = malloc(sym-filename+1);
-		if(loc == NULL) { return NULL; }
-		strlcpy(loc, filename, sym-filename+1);
-		sym++;
-		DPRINT_LIBS("location=\"%s\" symbol=\"%s\"\n",loc, sym);
-		hand.handle = ggOpenBundle(loc);
-		free(loc);
+		memcpy(hp, &hand, sizeof(gii_dlhandle));
+		break;
 	}
-	else {
-		DPRINT_LIBS("location=\"%s\" default symbol\n",filename);
-		hand.handle = ggOpenBundle(filename);
-	}
-	
-	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
-	if (hand.handle==NULL) 
-		return NULL;
-	
-	if (*sym)
-		hand.init = ggSearchBundle(hand.handle, sym);
-	else
-		hand.init = ggSearchBundle(hand.handle, GII_DLINIT_SYM);
-	
-	DPRINT_LIBS("hand.init=%p\n",hand.init);
-	if (hand.init == NULL ||
-	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
-		ggCloseBundle(hand.handle);
-		return NULL;
-	}
-	memcpy(hp, &hand, sizeof(gii_dlhandle));
-	
 	return hp;
 }
 

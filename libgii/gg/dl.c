@@ -308,13 +308,7 @@ gg_module ggLoadModule(const char *filename, int flags) {
 
 gg_module ggMLoadModule(const void *conf, const char *name,
 			const char *version, int flags) {
-	const char *filename;
-	
-	if ((filename = ggMatchConfig(conf, name, version)) == NULL) {
-		return GG_MODULE_NULL;
-	}
-	
-	return ggLoadModule(filename, flags);
+	return GG_MODULE_NULL;
 }
 
 void *ggGetSymbolAddress(gg_module module, const char *symbol)

@@ -990,6 +990,19 @@ AC_DEFINE(BUILTIN_FILTER_TCP, 1, [builtin filter tcp])
 
 AM_CONDITIONAL(BUILTIN_INPUT_NULL,      true)
 AC_DEFINE(BUILTIN_INPUT_NULL, 1, [builtin input null])
+AM_CONDITIONAL(BUILTIN_INPUT_FILE,      true)
+AC_DEFINE(BUILTIN_INPUT_FILE, 1, [builtin input file])
+AM_CONDITIONAL(BUILTIN_INPUT_STDIN,      true)
+AC_DEFINE(BUILTIN_INPUT_STDIN, 1, [builtin input stdin])
+AM_CONDITIONAL(BUILTIN_INPUT_FDSELECT,      true)
+AC_DEFINE(BUILTIN_INPUT_FDSELECT, 1, [builtin input fdselect])
+AM_CONDITIONAL(BUILTIN_INPUT_TCP,      true)
+AC_DEFINE(BUILTIN_INPUT_TCP, 1, [builtin input tcp])
+
+AM_CONDITIONAL(BUILTIN_INPUT_IPAQ_TOUCHSCREEN,      false)
+AM_CONDITIONAL(BUILTIN_INPUT_COCOA,   false)
+AM_CONDITIONAL(BUILTIN_INPUT_DIRECTX, false)
+AM_CONDITIONAL(BUILTIN_INPUT_KII,     false)
 
 dnl ========================================================================
 dnl Finally add some flags

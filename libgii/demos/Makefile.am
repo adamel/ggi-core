@@ -1,6 +1,6 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
-noinst_PROGRAMS = demo inputinfo filter cpuinfo tasksched bundle
+noinst_PROGRAMS = demo inputinfo filter cpuinfo tasksched bundle config
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
 	-I${top_builddir} ${extra_includes} ${X_CFLAGS}
@@ -12,6 +12,7 @@ LDADD = ${LIBGII}
 
 cpuinfo_LDADD = ${LIBGG}
 tasksched_LDADD = ${LIBGG}
+config_LDADD = ${LIBGG}
 
 xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 

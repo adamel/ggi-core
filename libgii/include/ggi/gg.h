@@ -154,15 +154,44 @@ GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 ******************************************************************************
 */
 
-GGAPIFUNC int ggLoadConfig(const char *file, void **confret);
+typedef void *gg_config;
 
-GGAPIFUNC void ggFreeConfig(void *conf);
+GGAPIFUNC gg_config ggLoadConfig(const char *file);
 
-GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
-				    const char *version);
+GGAPIFUNC void ggFreeConfig(gg_config);
 
-GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
-				  char *list_out, size_t outmax);
+/*
+ * Look for the target matching <name> in the given configuration
+ * handle. It is intented to be used as a "generator". It will return
+ * 0 if no match was found.  Otherwise, this function will set the
+ * location and symbol for this target into the <location> and
+ * <symbol> slots. It will also update the <state> pointer to keep
+ * track of the generator state. This parameter is a pointer to an
+ * opaque value that not be touched by the caller, except set to
+ * NULL at first. Typical usage:
+ *
+ * char * location, symbol, name;
+ * void * state;
+ *
+ * state = NULL;
+ * while(ggMatchConfig(cfg, name, &location, &symbol, &state) {
+ *      ... do something with location and symbol ...
+ *      ... 'break' to stop the generator ...
+ *      ... 'continue' to get the next match ...
+ * }
+ * 
+ * The suggested location and symbol string MUST NOT be altered or
+ * freed.
+ *
+ * The config file associates target names to location. Target names
+ * in those files are actually target patterns that can use a single
+ * '*' as wildcard, so that multiple targets can reside at the same
+ * location. For example "input-*  inputs.so" would match
+ * 'input-null'.
+ */
+GGAPIFUNC int ggMatchConfig(gg_config, const char *name,
+			    char **location, char **symbol,
+			    void **state);
 
 /*
 ******************************************************************************
@@ -196,8 +225,10 @@ typedef void *gg_module;
 GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
 
 /* Try to match name in conf and load the resulting filename */
+/*
 GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name, 
 				  const char *version, int flags);
+*/
 
 /* Get Address of symbol in module */
 GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
