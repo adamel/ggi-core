@@ -82,6 +82,11 @@
 
 #include "config.h"
 #include "plat.h"
+
+#if definded(__WIN32__) && defined(__CYGWIN__)
+#define __STDC_VERSION__	199901L
+#endif
+
 #include <sys/types.h>
 #include <limits.h>
 
