@@ -88,7 +88,7 @@ static int GGI_X_getapi(ggi_visual *vis,int num,
 		strcpy(apiname, "generic-color");
 		return 0;
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 void GGI_X_gcchanged(ggi_visual *vis, int mask)
