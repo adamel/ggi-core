@@ -27,15 +27,7 @@
 
 #include "ggi-dl.h"
 
-void _GGIfreedbs(ggi_visual *vis) {
-	int i;
-
-	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
-		free(LIBGGI_APPBUFS(vis)[i]->write);
-		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
-	}
-}
-
+extern int GGIresetmode(ggi_visual *vis);
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
@@ -56,7 +48,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	_GGIfreedbs(vis);
+	GGIresetmode(vis);
+
 	free(LIBGGI_GC(vis));
 
 	return 0;
