@@ -25,6 +25,13 @@
 ******************************************************************************
 */
 
+/* This is needed for the HAVE_* macros */
+#include "config.h"
+#ifndef HAVE_RANDOM
+# define random		rand
+# define srandom	srand
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <ggi/ggi.h>
