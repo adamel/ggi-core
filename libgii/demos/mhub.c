@@ -93,7 +93,7 @@ static const char help[] =
 "  -m FILE                    output MouseSystems format data to FILE\n"
 "  -r FROM TO                 remap button FROM to button TO\n"
 "  -w BUTNR                   transform wheel up motion to a BUTNR mhub event\n"
-"  -W BUTNR                   transform wheel down motion to a BUTNR mhub events\n"
+"  -W BUTNR                   transform wheel down motion to a BUTNR mhub event\n"
 "\n"
 "A maximum of 20 mhub event outputs and 20 mouse data outputs are supported.\n"
 "The number of remaps are unlimited and all remaps occur before any other\n"
