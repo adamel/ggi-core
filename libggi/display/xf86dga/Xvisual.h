@@ -39,7 +39,7 @@
    Cambridge, MA 02139, USA.
 */ 
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
@@ -61,6 +61,7 @@
 
 #define GET_ROOT	seteuid(0)
 #define GIVE_UP_ROOT	seteuid(getuid())
+#define PERM_GIVE_UP_ROOT	setuid(getuid())
 
 /* LIBGGI_PRIVATE info */
 
@@ -76,6 +77,10 @@ struct Xhooks {
 	int XLibLock;	/* SpinLock would probably be more secure, but ... */
         int nocols;	/* Number of colors in the colormap */
 	ggi_color *colormap;
+	void *fb;
+	int stride;
+	int bank_size;
+	int mem_size;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

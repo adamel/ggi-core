@@ -40,8 +40,9 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
 
-	if ( x<0 || x> mode->virt.x-mode->visible.x)
-		return -EINVAL;
+	if (x<0 || x> mode->virt.x-mode->visible.x ||
+	    y<0 || y> mode->virt.y-mode->visible.y)
+	     return -EINVAL;
 
 	XF86DGASetViewPort(xhook->display, xhook->screen, x, y);
 
@@ -149,8 +150,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct Xhooks *xhook;
 
-	void *fb;
-	int stride, bank_size, mem_size, flags;
+	int flags;
 
 	/* First, check if the mode can be set */
 	if(GGIcheckmode(vis, tm))
@@ -170,22 +170,17 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 			_GGIfindmode(vis, tm->visible.x, tm->visible.y)
 		]);
 
-	GET_ROOT;
-	XF86DGAGetVideo(xhook->display, xhook->screen, (char**) &fb,
-		&stride, &bank_size, &mem_size);
-	GIVE_UP_ROOT;
-
 	DPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
-		fb, stride, bank_size, mem_size);
+	       xhook->fb, xhook->stride, xhook->bank_size, xhook->mem_size);
 
-	if (bank_size!=mem_size*1024) {
+	if (xhook->bank_size != xhook->mem_size*1024) {
 		fprintf(stderr, "Sorry, banked framebuffer layout not supported.\n");
 		return GGI_DL_ERROR;
 	}
 	/* FIXME: Stride is ignored. Need DirectBuffer... */
 
-	LIBGGI_FB_LINEAR(vis) = fb;
-	LIBGGI_FB_LINEAR_SIZE(vis) = bank_size;
+	LIBGGI_FB_LINEAR(vis) = xhook->fb;
+	LIBGGI_FB_LINEAR_SIZE(vis) = xhook->bank_size;
 
 /* 
  * Not needed. We already have the information.

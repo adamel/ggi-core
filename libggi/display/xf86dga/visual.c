@@ -110,6 +110,11 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		return GGI_DL_ERROR;
 	}
 
+	GET_ROOT;
+	XF86DGAGetVideo(xhook->display, xhook->screen, (char**) &xhook->fb,
+		&xhook->stride, &xhook->bank_size, &xhook->mem_size);
+	PERM_GIVE_UP_ROOT;
+
 	/* Get virtual dimensions */
 	XGetGeometry(xhook->display,
 		RootWindow(xhook->display, xhook->screen),
