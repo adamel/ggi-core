@@ -30,7 +30,6 @@
 #include "xgalloc.h"
 
 
-
 int check_bob(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
@@ -43,9 +42,43 @@ int check_bob(ggi_visual_t vis,
 
 	int rc = GALLOC_EUNAVAILABLE;
 	int res_state;
+	int storage_need;
 
-	int width, height, depth;
+	sint16 *handle_width, *handle_height;
+	ggi_graphtype *handle_depth;
 	int maxwidth, maxheight, maxdepth;
+
+
+	/* Steps of what to do here:
+	 *
+	 * 1) It is assumed for now that if a field in the resource is
+	 *    not GGI_AUTO, that it is <= the same field in the cap, and
+	 *    that the cap is not GGI_AUTO.  This is the users responsibility,
+	 *    but perhaps we should put in asserts.
+	 *
+	 * 2) The mode in the cap should be double-checked (once to get
+	 *    any non-ggi-autos adjusted, the other to ensure that it
+	 *    is a success with the new values) but the values in the
+	 *    cap should not be adjusted.  When this happens the resource
+	 *    should be made as big as possible without exceeding the cap.
+	 *
+	 * 3) If the cap negotiation was successful, the values from
+	 *    the negotiation are put in the resource, not in the cap,
+	 *    unless the resource has nochange specified, in which case
+	 *    the values are thrown away -- or -- if we are making the
+	 *    reslist for Set, we ignore the nochange flags. 
+	 *
+	 * 4) If the cap failed, try to negotiate the original resource
+	 *    and see if for some reason we luck out and the returned
+	 *    value is less than the cap.
+	 *
+	 * In short, maximize to the full size of the cap, but if that
+	 * is not possible, at least make sure that any minimum values
+	 * are set at least that high, and never alter the cap (so then,
+	 * the user knows that the values that tell them what they got
+	 * in the reslist are always in the res, not sometimes in the
+	 * res and sometimes in the cap.)
+	 */
 
 
 	LIB_ASSERT(handle != NULL);
@@ -53,6 +86,7 @@ int check_bob(ggi_visual_t vis,
 	priv = LIBGGI_PRIVATE(vis);
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
+	storage_need = (handle->props->storage_need & GA_STORAGE_STORAGE_MASK);
 
 
 	if (handle->priv == NULL) {
@@ -73,19 +107,16 @@ int check_bob(ggi_visual_t vis,
 	LIB_ASSERT(bob->bobimage == NULL);
 
 
-	if ((res_state != GA_STORAGE_VIRT)
-	   && (res_state != GA_STORAGE_DONTCARE)) {
+	if ( !(storage_need & GA_STORAGE_VIRT)
+	   && (storage_need & ~GA_STORAGE_DONTCARE) != GA_STORAGE_DONTCARE)
+	{
 		rc = GALLOC_EFAILED;
 		goto err0;
 	}	/* if */
 
 
-#warning do checking here using the 2D range manager!
-
-	width = handle->props->size.area.x;
-	height = handle->props->size.area.y;
-	depth = handle->props->sub.tank.gt;
-
+	/* Get maximum size the resource can have
+	 */
 	if (lastmode != NULL) {
 		struct ggiGA_mode *ga_mode = NULL;
 
@@ -93,164 +124,154 @@ int check_bob(ggi_visual_t vis,
 
 		maxwidth = ga_mode->mode.visible.x;
 		maxheight = ga_mode->mode.visible.y;
-		maxdepth = sizeof(ggi_pixel);
-#if 0
-		/* This is Xlib */
 		maxdepth = ga_mode->mode.graphtype;
-#endif
-		LIB_ASSERT((maxwidth * maxheight * maxdepth) > 0);
+
+		LIB_ASSERT(maxwidth != GGI_AUTO);
+		LIB_ASSERT(maxheight != GGI_AUTO);
+		LIB_ASSERT(maxdepth != GGI_AUTO);
+
+		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0);
+
+		fprintf(stderr, "%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
+			DEBUG_INFO, maxwidth, maxheight, GT_SIZE(maxdepth));
 	} else {
 		/* maxsize */
 		maxwidth = priv->defsize.x;
 		maxheight = priv->defsize.y;
-		maxdepth = sizeof(ggi_pixel);
-#if 0
-		/* This is Xlib */
-		maxdepth = priv->visual.depth;
-#endif
-		LIB_ASSERT((maxwidth * maxheight * maxdepth) > 0);
-	}	/* if */
 
-
-	if (width == GGI_AUTO) handle->props->size.area.x = width = maxwidth;
-	if (height == GGI_AUTO) handle->props->size.area.y = height = maxheight;
-	if (depth == GGI_AUTO) handle->props->sub.tank.gt = depth = maxdepth;
-
-	if ((width > maxwidth) || (height > maxheight) || (depth > maxdepth)) {
-		if (res_state & GA_STATE_NOCHANGE) {
+		/* FIXME: Is "visual.depth" in the same format as
+		 * "mode.graphtype" ?
+		 * If not, then we must convert it, otherwise you
+		 * get a wrong behaviour here.
+		 */
+		switch (priv->visual.depth) {
+		case 1:
+			maxdepth = GT_1BIT;
+			break;
+		case 2:
+			maxdepth = GT_2BIT;
+			break;
+		case 4:
+			maxdepth = GT_4BIT;
+			break;
+		case 8:
+			maxdepth = GT_8BIT;
+			break;
+		case 15:
+			maxdepth = GT_15BIT;
+			break;
+		case 16:
+			maxdepth = GT_16BIT;
+			break;
+		case 24:
+			maxdepth = GT_24BIT;
+			break;
+		case 32:
+			maxdepth = GT_32BIT;
+			break;
+		default:
+			maxdepth = 0;
 			rc = GALLOC_EFAILED;
 			goto err0;
-		} else {
-			rc = GALLOC_OK;
-			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* switch */
+
+		LIB_ASSERT(maxwidth != GGI_AUTO);
+		LIB_ASSERT(maxheight != GGI_AUTO);
+		LIB_ASSERT(maxdepth != GGI_AUTO);
+
+		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0);
+
+		fprintf(stderr, "%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
+			DEBUG_INFO, maxwidth, maxheight, GT_SIZE(maxdepth));
+	}	/* if */
+
+
+	/* Get requested size
+	 */
+	handle_width = &(handle->props->size.area.x);
+	handle_height = &(handle->props->size.area.y);
+	handle_depth = &(handle->props->sub.tank.gt);
+
+
+	/* Check GGI_AUTO's */
+	GA_CHECK_GGIAUTO_2D(handle, maxwidth, maxheight, maxdepth);
+
+
+
+#define GA_CHECK_BOB(exit, error)					\
+									\
+bob->bobimage = malloc(handle_width[0] * handle_height[0] *		\
+			GT_SIZE(handle_depth[0]));			\
+if (!bob->bobimage) {							\
+	rc = GGI_ENOMEM;						\
+} else {								\
+	free(bob->bobimage);						\
+	bob->bobimage = NULL;						\
+	rc = GALLOC_OK;							\
+}	/* if */
+
+
+
+	/* Handle GA_STATE_NOCHANGE */
+	if (res_state & GA_STATE_NOCHANGE) {
+
+		if ((handle_width[0] > maxwidth)
+		   || (handle_height[0] > maxheight)
+		   || (handle_depth[0] > maxdepth))
+		{
+			rc = GALLOC_EFAILED;
+			goto err0;
 		}	/* if */
-	}	/* if */
 
-	if (width > maxwidth) width = maxwidth;
-	if (height > maxheight) height = maxheight;
-	if (depth != maxdepth) depth = maxdepth;
-#if 0
-	/* This is Xlib */
-	if (depth > maxdepth) depth = maxdepth;
-#endif
-
-	LIB_ASSERT((width * height * depth) > 0);
-
-	/* Test */
-	bob->bobimage = malloc(width * height * depth);
-#if 0
-	/* This is Xlib */
-	bob->bobimage = malloc(width * height * GT_SIZE(depth));
-#endif
-	if (!bob->bobimage) {
-		rc = GALLOC_EFAILED;
-		goto err0;
-	}	/* if */
-
-	free(bob->bobimage);
-	bob->bobimage = NULL;
-	rc = GALLOC_OK;
-
-
-	LIB_ASSERT((width * height * depth) > 0);
-
-	handle->res_state |= GA_STATE_MODIFIED;
-	handle->props->size.area.x = width;
-	handle->props->size.area.y = height;
-	handle->props->sub.tank.gt = depth;
-
-
-
-	/* Is there a cap? */
-	if (!ggiGAIsCAP(handle->next)) {
-
-		/* No cap. */
-
-		/* Already handled */
+		GA_CHECK_BOB(exit, err0);
+		if (rc < GALLOC_OK) goto err0;
 		goto exit;
 	}	/* if */
 
 
-	cap = handle->next;
+	/* Is there a CAP ?
+	 */
+	if (!ggiGAIsCAP(handle->next)) {
+		/* No cap */
 
-#warning Make sure, the coords are in pixels here
-
-	width = cap->props->size.area.x;
-	height = cap->props->size.area.y;
-	depth = cap->props->sub.tank.gt;
-
-
-	/* Handle GGI_AUTO */
-	if (lastmode != NULL) {
-		struct ggiGA_mode *ga_mode = NULL;
-
-		ga_mode = (struct ggiGA_mode *)lastmode->priv;
-
-		maxwidth = ga_mode->mode.visible.x;
-		maxheight = ga_mode->mode.visible.y;
-		maxdepth = sizeof(ggi_pixel);
-#if 0
-		/* This is Xlib */
-		maxdepth = ga_mode->mode.graphtype;
-#endif
-		LIB_ASSERT((maxwidth * maxheight * maxdepth) > 0);
-	} else {
-		/* maxsize */
-		maxwidth = priv->defsize.x;
-		maxheight = priv->defsize.y;
-		maxdepth = sizeof(ggi_pixel);
-#if 0
-		/* This is Xlib */
-		maxdepth = priv->visual.depth;
-#endif
-		LIB_ASSERT((maxwidth * maxheight * maxdepth) > 0);
-	}	/* if */
-
-
-
-	if (width == GGI_AUTO) handle->props->size.area.x = width = maxwidth;
-	if (height == GGI_AUTO) handle->props->size.area.y = height = maxheight;
-	if (depth == GGI_AUTO) handle->props->sub.tank.gt = depth = maxdepth;
-
-	if ((width > maxwidth) || (height > maxheight) || (depth > maxdepth)) {
-		if (res_state & GA_STATE_NOCHANGE) {
-			rc = GALLOC_EFAILED;
-			goto err0;
-		} else {
-			rc = GALLOC_OK;
+		if (handle_width[0] > maxwidth) {
+			handle_width[0] = maxwidth;
 			handle->res_state |= GA_STATE_MODIFIED;
 		}	/* if */
+		if (handle_height[0] > maxheight) {
+			handle_height[0] = maxheight;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
+		if (handle_depth[0] > maxdepth) {
+			handle_depth[0] = maxdepth;
+			handle->res_state |= GA_STATE_MODIFIED;
+		}	/* if */
+
+		LIB_ASSERT((handle_width[0] * handle_height[0] *
+			handle_depth[0]) > 0);
+
+		GA_CHECK_BOB(exit, err0);
+		if (rc < GALLOC_OK) goto err0;
+		goto exit;
 	}	/* if */
 
-	if (width > maxwidth) width = maxwidth;
-	if (height > maxheight) height = maxheight;
-	if (depth != maxdepth) depth = maxdepth;
-#if 0
-	/* This is Xlib */
-	if (depth > maxdepth) depth = maxdepth;
-#endif
+	/* Check CAP props */
+	cap = handle->next;
 
-	LIB_ASSERT((width * height * depth) > 0);
 
-	/* Test */
-	bob->bobimage = malloc(width * height * depth);
-#if 0
-	/* This is Xlib */
-	bob->bobimage = malloc(width * height * GT_SIZE(depth));
-#endif
-	if (!bob->bobimage) {
-		rc = GALLOC_EFAILED;
-		goto err0;
-	}	/* if */
+#define GA_CHECK_CAP_AUTO(exit, error)				\
+								\
+if ((cap_width == GGI_AUTO) || (cap_width > maxwidth))		\
+	cap_width = maxwidth;					\
+if ((cap_height == GGI_AUTO) || (cap_height > maxheight))	\
+	cap_height = maxheight;					\
+if ((cap_depth == GGI_AUTO) || (cap_depth > maxdepth))		\
+	cap_depth = maxdepth;
 
-	free(bob->bobimage);
-	bob->bobimage = NULL;
-	rc = GALLOC_OK;
 
-	handle->res_state |= GA_STATE_MODIFIED;
-	handle->props->size.area.x = width;
-	handle->props->size.area.y = height;
-	handle->props->sub.tank.gt = depth;
+	GA_CHECK_CAP_2D(handle, cap,
+			GA_CHECK_CAP_AUTO, GA_CHECK_BOB,
+			rc, exit, err0);
 
 
 exit:
@@ -260,7 +281,9 @@ exit:
 	return rc;
 
 err0:
+	handle->res_state &= ~GA_STATE_MODIFIED;
 	handle->res_state |= GA_STATE_FAILED;
+	LIB_ASSERT(handle->priv != NULL);
 	return rc;
 }	/* check_bob */
 
@@ -289,12 +312,12 @@ int set_bob(ggi_visual_t vis,
 
 	width = handle->props->size.area.x;
 	height = handle->props->size.area.y;
-	depth = handle->props->sub.tank.gt;
+	depth = (GT_SIZE(handle->props->sub.tank.gt) + 7) / 8;
 
 	LIB_ASSERT((width * height * depth) > 0);
 
 	printf("%s:%s:%i: width (%i), height (%i), depth (%i, %i)\n",
-		DEBUG_INFO, width, height, depth, GT_SIZE(depth));
+		DEBUG_INFO, width, height, (depth * 8) - 7, depth);
 
 	bob = (struct GA_x_bob *)handle->priv;
 	LIB_ASSERT(bob != NULL);
