@@ -8,7 +8,7 @@
  *  This is a demonstration of LibGGI's functions and can be used as a
  *  reference programming example.
  *
- *    This software is placed in the public domain and can be used
+ *    This program is placed in the public domain and can be used
  *    freely for any purpose. It comes with absolutely NO WARRANTY,
  *    either expressed or implied, including, but not limited to the
  *    implied warranties of merchantability or fitness for a particular
@@ -356,8 +356,7 @@ static void show_usage(char *progname)
 		progname);
 }
 
-int
-main(int argc, char **argv)
+int main(int argc, char **argv)
 { 
         int gen_millis;
 
