@@ -82,7 +82,6 @@ int GGI_X_flush(ggi_visual *vis)
 		return 0;
 	}
 
-//	MANSYNC_ignore(vis);
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
 
 		int x;
@@ -141,7 +140,6 @@ int GGI_X_flush(ggi_visual *vis)
 	XSync(xhook->display,0);
 
 	_ggiUnlock(xhook->XLibLock);
-//	MANSYNC_cont(vis);
 
 	return 0;
 }
