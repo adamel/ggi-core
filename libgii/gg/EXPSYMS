@@ -1,6 +1,7 @@
 ggAddTask
 ggCleanupForceExit
 ggConfigExpandAlias
+ggCurTime
 ggDelTask
 ggDPrintf
 ggExit
