@@ -284,7 +284,7 @@ AC_EGREP_CPP(giitiocmset,
 AC_MSG_RESULT($HAVE_TIOCMSET)
 
 GGI_DLLEXT
-
+GGI_CHECKOS
 
 dnl ========================================================================
 dnl Checks for library functions.
@@ -857,13 +857,10 @@ case "${host}" in
         dnl So it's better to ignore the warning.
         AC_SUBST(OBJCDEPMODE)
 	AC_SUBST(OBJCCOMPILE)
-	os_darwin=yes
 	;;
   *)
-	os_darwin=no
 	;;
 esac
-AM_CONDITIONAL(OS_DARWIN, test "$os_darwin" = "yes" )
 
 
 dnl ========================================================================
