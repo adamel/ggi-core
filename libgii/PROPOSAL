@@ -185,7 +185,7 @@ All objects files are linked into 'thebundle.so'
 In the static case::
 
   null/input.c:GIIdlinit  -> null/input.c:__ggsym_0
-  file/input.c:GIIdlinit  -> null/input.c:__ggsym_1
+  file/input.c:GIIdlinit  -> file/input.c:__ggsym_1
 
 A 'thebundle.c' is created with contents:
 

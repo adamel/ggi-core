@@ -23,6 +23,9 @@ input-zaurus-touchscreen	input/zaurus.@DLLEXT@
 input-kii			input/kii.@DLLEXT@
 input-cocoa			input/cocoa.@DLLEXT@
 
+# builtin test
+input-null-static               /!builtin/gii
+
 # Aliases
 null				input/null.@DLLEXT@
 file				input/file.@DLLEXT@
