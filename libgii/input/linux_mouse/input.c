@@ -26,8 +26,8 @@
 */
 
 #include <stdlib.h>
-#include <ctype.h>
 #include <string.h>
+#include <ctype.h>
 #include <unistd.h>
 #include <termios.h>
 
@@ -39,47 +39,33 @@
 
 #include <ggi/internal/gii.h>
 
-#ifdef HAVE_UNISTD_H
-#include <unistd.h>
-#endif
-
 #ifdef __linux__  /* !!! Autoconf me */
 #include <linux/kdev_t.h>   /* only needed for MAJOR() macro */
 #include <linux/major.h>    /* only needed for MISC_MAJOR */
 #endif
 
-#define MAX_PROTNAME_LEN	255
+#define MAX_OPTLEN	255
 #define MAX_MOUSE_NAMES		8
-
-
-/* ---------------------------------------------------------------------- */
-
 
 typedef struct {
 	const char *names[MAX_MOUSE_NAMES];
-
 	/* Serial parameters.  If the mouse is not a serial mouse
 	 * (for example, a busmouse), then default_baud should be < 0.
 	 */
-
-	int default_baud;
-	int cflag;  int iflag;
-	int oflag;  int lflag;
-
+	int default_baud, cflag;
+	/* The protocol name to pass to input-mouse */
 	char *name;
 } MouseType;
+
+#define C_NORM	(CREAD | CLOCAL | HUPCL)
 
 typedef struct {
 	int fd;
 	struct termios old_termios;
 	MouseType *type;
-} MouseHook;
+} l_mouse_priv;
 
-#define L_MOUSE_HOOK(inp)  ((MouseHook *) inp->priv)
-
-
-#define C_NORM	(CREAD | CLOCAL | HUPCL)
-#define I_NORM	(IGNBRK)
+#define L_MOUSE_PRIV(inp)  ((l_mouse_priv *) inp->priv)
 
 
 /* ---------------------------------------------------------------------- */
@@ -91,42 +77,42 @@ typedef struct {
 static MouseType mice_types[] =
 {
 	{ { "Microsoft", "ms", NULL },
-	  B1200, C_NORM | CS7, I_NORM, 0, 0,
+	  B1200, C_NORM | CS7,
 	  "ms" },
 	{ { "ms3", "IntelliMouse", "mman+", NULL },
-	  B1200, C_NORM | CS7, I_NORM, 0, 0,
+	  B1200, C_NORM | CS7,
 	  "ms3" },
 	{ { "MouseSystems", "msc", NULL },
-	  B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
+	  B1200, C_NORM | CS8 | CSTOPB,
 	  "msc" },
 	{ { "Logitech", "logi", NULL },
-	  B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
+	  B1200, C_NORM | CS8 | CSTOPB,
 	  "logi" },
 	{ { "MMSeries", "mm", NULL },
-	  B1200, C_NORM | CS8 | PARENB | PARODD, I_NORM, 0, 0,
+	  B1200, C_NORM | CS8 | PARENB | PARODD,
 	  "logi" },
 	{ { "sun", NULL },
-	  B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
-	  "sun" },
-	{ { "BusMouse", "bm", NULL },
-	  -1, 0, 0, 0, 0,
+	  B1200, C_NORM | CS8 | CSTOPB,
 	  "sun" },
 	{ { "MouseMan", "mman", NULL },
-	  B1200, C_NORM | CS7, I_NORM, 0, 0,
+	  B1200, C_NORM | CS7,
 	  "mman" },
+	{ { "BusMouse", "bm", NULL },
+	  -1, 0,
+	  "sun" },
 	{ { "PS/2", "ps2", NULL },
-	  -1, 0, 0, 0, 0,
+	  -1, 0,
 	  "ps2" },
 	{ { "mmanps2", "MouseManPlusPS/2", NULL },
-	  -1, 0, 0, 0, 0,
+	  -1, 0,
 	  "mmanps2" },
 	{ { "imps2", "IMPS/2", NULL },
-	  -1, 0, 0, 0, 0,
+	  -1, 0,
 	  "imps2" },
 
 	/* Terminator */
 	{ { NULL },
-	  -1, 0, 0, 0, 0,
+	  -1, 0,
 	  NULL }
 };
 
@@ -147,9 +133,7 @@ static int find_mouse(char *name)
 			}
 		}
 	}
-
-	fprintf(stderr, "Unknown mouse type '%s' -- using the default.\n", 
-		name);
+	fprintf(stderr, "Unknown mouse type '%s'\n", name);
 
 	return -1;
 }
@@ -174,26 +158,20 @@ static int find_baud(char *baudname)
 static int do_mouse_open(gii_input *inp, char *filename,
 			 int dtr, int rts, int baud)
 {
-	MouseHook *mhook = L_MOUSE_HOOK(inp);
-
+	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
 	struct termios new;
 
-
 	mhook->fd = open(filename, O_RDWR | O_NOCTTY);
-
 	if (mhook->fd < 0) {
-		DPRINT("linux_mouse: Failed to open '%s'.\n", filename);
+		DPRINT_MISC("linux_mouse: Failed to open '%s'.\n", filename);
 		return GGI_ENODEVICE;
 	}
 
 	if (mhook->type->default_baud >= 0) {
-
 		/* set up the termios state and baud rate */
-	
 		tcflush(mhook->fd, TCIOFLUSH);
-
 		if (tcgetattr(mhook->fd, &mhook->old_termios) < 0) {
-			DPRINT("tcgetattr failed.\n");
+			DPRINT_MISC("tcgetattr failed.\n");
 /*			close(mhook->fd);	*/
 /*			return -1;		*/
 		}
@@ -205,26 +183,23 @@ static int do_mouse_open(gii_input *inp, char *filename,
 		}
 		
 		new.c_cflag = mhook->type->cflag | baud;
-		new.c_iflag = mhook->type->iflag;
-		new.c_oflag = mhook->type->oflag;
-		new.c_lflag = mhook->type->lflag;
+		new.c_iflag = IGNBRK;
+		new.c_oflag = 0;
+		new.c_lflag = 0;
 		new.c_cc[VMIN]  = 1;
 		new.c_cc[VTIME] = 0;
 
 		if (tcsetattr(mhook->fd, TCSANOW, &new) < 0) {
-			DPRINT("tcsetattr failed.\n");
+			DPRINT_MISC("tcsetattr failed.\n");
 /*			close(mhook->fd);	*/
 /*			return -1;		*/
 		}
 
 		/* set up RTS and DTR modem lines */
-
 		if ((dtr >= 0) || (rts >= 0)) {
-
 			unsigned int modem_lines;
 
 			if (ioctl(mhook->fd, TIOCMGET, &modem_lines) == 0) {
-
 				if (dtr == 0) modem_lines &= ~TIOCM_DTR;
 				if (rts == 0) modem_lines &= ~TIOCM_RTS;
 
@@ -246,23 +221,39 @@ static int do_mouse_open(gii_input *inp, char *filename,
  
 static char *parse_field(char *dst, int max, char *src)
 {
-	int len=1;   /* includes trailing NUL */
+	int len = 1;   /* includes trailing NUL */
 
-	for (; *src && (*src != ','); src++) {
+	for (; *src != '\0' && (*src != ','); src++) {
 
 		if (len < max) {
 			*dst++ = *src;
 			len++;
 		}
 	}
+	*dst = '\0';
+	if (*src == ',') src++;
 
-	*dst = 0;
-
-	if (*src == ',') {
-		src++;
-	}
 	return src;
 }
+
+
+static inline int get_from_file(char *fname, char *protname, char *mdev)
+{
+	FILE *fp;
+	const char *options[] = { "mouse", "mdev", NULL };
+	char *optres [] = { protname, mdev };
+	
+	*protname = '\0';
+	if ((fp = fopen(fname, "r")) == NULL) {
+		return GGI_ENOFILE;
+	}
+	while (ggGetFileOpt(fp, options, optres, MAX_OPTLEN) >= 0) continue;
+	
+	fclose(fp);
+
+	return 0;
+}
+
 
 static void parse_mouse_specifier(char *spec, char *protname,
 				  char *devname, char *options)
@@ -271,9 +262,9 @@ static void parse_mouse_specifier(char *spec, char *protname,
 
 	/* LISP-haters should shut their eyes now :) */
 	if (spec) {
-		parse_field(options, 255,
-			    parse_field(devname, 255,
-					parse_field(protname, MAX_PROTNAME_LEN,
+		parse_field(options, MAX_OPTLEN,
+			    parse_field(devname, MAX_OPTLEN,
+					parse_field(protname, MAX_OPTLEN,
 						    spec)));
 	}
 
@@ -282,7 +273,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 		strcpy(devname, "/dev/mouse");
 	}
 
-	if (*protname == '\0') {
+	if (*protname == '\0' || strcmp(protname, "auto") == 0) {
 		struct stat m_stat;
 
 		/* Protocol hasn't been specified. So try statting the
@@ -305,6 +296,21 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			}
 		}
 #endif
+	} else if (strcmp(protname, "file") == 0) {
+		char fname[2048];
+		const char *udir = ggGetUserDir();
+		char *appendstr = "/.ggi/input-linux-mouse";
+		
+ 		if (strlen(udir) + strlen(appendstr) < 2048) {
+			strcpy(fname, udir);
+			strcat(fname, appendstr);
+			if (get_from_file(fname, protname,
+					  devname) == 0) return ;
+		}
+		/* FIXME - try <confdir>/input-linux-mouse when we have a 
+		   way to get <confdir> */
+		if (get_from_file("/etc/vga/libvga.config",
+				  protname, devname) == 0) return;
 	}
 }
 
@@ -312,7 +318,7 @@ static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 
-	for (; *opt && isdigit(*opt); opt++) {
+	for (; *opt != '\0' && isdigit(*opt); opt++) {
 		*val = ((*val) * 10) + ((*opt) - '0');
 	}
 
@@ -321,7 +327,7 @@ static char *parse_opt_int(char *opt, int *val)
 
 static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 {
-	while (*opt) switch (*opt++) {
+	while (*opt != '\0') switch (*opt++) {
 
 		case 'b': case 'B':    /* baud */
 			opt = parse_opt_int(opt, baud);
@@ -348,49 +354,48 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 
 static int GII_mouse_close(gii_input *inp)
 {
-	MouseHook *mhook = L_MOUSE_HOOK(inp);
+	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
 
 	DPRINT_MISC("linux_mouse cleanup\n");
 	
 	if (tcsetattr(mhook->fd, TCSANOW, &mhook->old_termios) < 0) {
-		DPRINT("tcsetattr failed.\n");
+		DPRINT_MISC("tcsetattr failed.\n");
 	}
 
 	close(mhook->fd);
 	free(mhook);
 
-	DPRINT("linux_mouse: exit OK.\n");
+	DPRINT_MISC("linux_mouse: exit OK.\n");
 
 	return 0;
 }
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	MouseHook *mhook;
-	char protname[MAX_PROTNAME_LEN+1];
+	l_mouse_priv *mhook;
+	char protname[MAX_OPTLEN+1];
 	char devname[256];
 	char options[256];
-	char argstring[MAX_PROTNAME_LEN+1+128];
+	char argstring[MAX_OPTLEN+1+128];
 	int mindex, ret;
 	int dtr=-1, rts=-1, baud=-1;
 
 	gii_input *mouseinp;
 	char *spec = "";
 	
-	DPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	DPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",
+		    args, argptr);
 
 	/* Initialize */
-
 	if (args && *args) {
 		spec = (char *) args;
 	}
 
 	/* parse the mouse specifier */
-	
 	parse_mouse_specifier(spec, protname, devname, options);
 	parse_options(options, &baud, &dtr, &rts);
 
-	if (strlen(protname) > MAX_PROTNAME_LEN) {
+	if (strlen(protname) > MAX_OPTLEN) {
 		return GGI_EARGINVAL;
 	}
 	if ((mindex = find_mouse(protname)) < 0) {
@@ -398,12 +403,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	/* allocate mouse private structure */
-	if ((mhook = inp->priv = malloc(sizeof(MouseHook))) == NULL) {
+	if ((mhook = inp->priv = malloc(sizeof(l_mouse_priv))) == NULL) {
 		return GGI_ENOMEM;
 	}
 
  	/* open mouse */
-
 	mhook->type = mice_types + mindex;
 
 	if ((ret = do_mouse_open(inp, devname, dtr, rts, baud)) < 0) {
@@ -418,7 +422,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->curreventmask = 0;
 
 	inp->maxfd = 0;
-	inp->flags |= GII_FLAGS_HASPOLLED;
 	FD_ZERO(&inp->fdset);
 
 	/* protname length is (guaranteed to have been) checked above */
