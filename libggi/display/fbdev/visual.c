@@ -54,7 +54,8 @@ static gg_option fbdev_options[FBDEV_OPTIONS] =
 };
 
 
-static int GGI_fbdev_flush(ggi_visual *vis, int tryflag)
+static int
+GGI_fbdev_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	return 0;
 }

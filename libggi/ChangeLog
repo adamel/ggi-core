@@ -1,3 +1,14 @@
+1999-02-20 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/aa/giievents.c, display/fbdev/visual.c, display/file/mode.c, display/memory/visual.c, display/tele/events.c, display/terminfo/input.c, include/ggi/display/tele.h:
+	Fixed for new LibGII and new ggiFlush().
+
+	* include/ggi/internal/debug.h:
+	Don't put double colons after "LibGGI".
+
+	* ggi/init.c:
+	Updated input and filter stuff for new LibGII.
+	
 1999-02-19 Marcus Sundberg [marcus@ggi-project.org]
 
 	* libggi/ggi/stubs.c:

@@ -36,7 +36,7 @@ static gg_option memory_options[1] =
 	{ "input", "" }
 };
 
-ggi_event_mask GII_memory_poll(gii_input_t inp)
+ggi_event_mask GII_memory_poll(gii_input_t inp, void *arg)
 {
 	struct memhooks *hook=inp->priv;
 	ggi_event *ev;

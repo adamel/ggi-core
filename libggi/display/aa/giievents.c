@@ -67,7 +67,7 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 
 /************************** GGI Functions ***************************/
 /* Event Handling */
-ggi_event_mask GII_aa_poll(gii_input_t inp)
+ggi_event_mask GII_aa_poll(gii_input_t inp, void *arg)
 {
 
 	struct AAhooks *aahook=inp->priv;

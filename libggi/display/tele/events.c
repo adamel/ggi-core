@@ -173,7 +173,7 @@ static int translate_to_ggi(gii_input *inp, gii_event *ev, TeleEvent *tv)
 /* ---------------------------------------------------------------------- */
 
 
-gii_event_mask GII_tele_poll(gii_input *inp)
+gii_event_mask GII_tele_poll(gii_input *inp, void *arg)
 {
 	TeleHook *th = (TeleHook *) inp->priv;
 
@@ -241,7 +241,7 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 
 		tv.tv_sec = tv.tv_usec = 0;
 
-		GII_tele_poll(th->input);
+		GII_tele_poll(th->input, NULL);
 
 		if (ev->size != 0) {
 			break;

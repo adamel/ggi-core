@@ -63,12 +63,11 @@ typedef struct tele_hook
 
 /* internal functions */
 
-extern int GGI_tele_resetmode(ggi_visual *vis);
+int GGI_tele_resetmode(ggi_visual *vis);
 
-extern int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
-				long type, long seq);
+int tele_receive_reply(ggi_visual *vis, TeleEvent *ev, long type, long seq);
 
-extern gii_event_mask GII_tele_poll(struct gii_input *inp);
+giifunc_eventpoll GII_tele_poll;
 
 
 /* Prototypes

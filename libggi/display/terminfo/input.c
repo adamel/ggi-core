@@ -163,7 +163,7 @@ static int translate_key(int key, uint32 *modifiers)
 	return GIIK_VOID;   /* unknown */
 }
 
-gii_event_mask GII_terminfo_eventpoll(gii_input *inp)
+gii_event_mask GII_terminfo_eventpoll(gii_input *inp, void *arg)
 {
 	ggi_event ev;
 	gii_event_mask mask;

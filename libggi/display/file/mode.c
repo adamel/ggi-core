@@ -68,7 +68,7 @@ static void dowritefile(ggi_visual *vis)
 	ff->flushcnt++;
 }
 
-int GGI_file_flush(ggi_visual *vis, int tryflag)                                   
+int GGI_file_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	FileHook *ff = FILE_PRIV(vis);
 	struct timeval now;
