@@ -2579,11 +2579,14 @@ rm -fr conftest*
 fi
 
     LIBS="$TMP_SAVE_LIBS"
+  else
+    echo "$ac_t""no" 1>&6
+    mutextype=int
   fi
 fi
 
 echo $ac_n "checking what kind of mutexes to use""... $ac_c" 1>&6
-echo "configure:2587: checking what kind of mutexes to use" >&5
+echo "configure:2590: checking what kind of mutexes to use" >&5
 case "$mutextype" in
 	pthread)
 		MUTEXLIBS="-lpthread"
@@ -2608,7 +2611,7 @@ echo "$ac_t""$mutextype" 1>&6
 # Uses ac_ vars as temps to allow command line to override cache and checks.
 # --without-x overrides everything else, but does not touch the cache.
 echo $ac_n "checking for X""... $ac_c" 1>&6
-echo "configure:2612: checking for X" >&5
+echo "configure:2615: checking for X" >&5
 
 # Check whether --with-x or --without-x was given.
 if test "${with_x+set}" = set; then
@@ -2670,12 +2673,12 @@ if test "$ac_x_includes" = NO; then
 
   # First, try using that file with no special directory specified.
 cat > conftest.$ac_ext <<EOF
-#line 2674 "configure"
+#line 2677 "configure"
 #include "confdefs.h"
 #include <$x_direct_test_include>
 EOF
 ac_try="$ac_cpp conftest.$ac_ext >/dev/null 2>conftest.out"
-{ (eval echo configure:2679: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
+{ (eval echo configure:2682: \"$ac_try\") 1>&5; (eval $ac_try) 2>&5; }
 ac_err=`grep -v '^ *+' conftest.out`
 if test -z "$ac_err"; then
   rm -rf conftest*
@@ -2744,14 +2747,14 @@ if test "$ac_x_libraries" = NO; then
   ac_save_LIBS="$LIBS"
   LIBS="-l$x_direct_test_library $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 2748 "configure"
+#line 2751 "configure"
 #include "confdefs.h"
 
 int main() {
 ${x_direct_test_function}()
 ; return 0; }
 EOF
-if { (eval echo configure:2755: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:2758: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   LIBS="$ac_save_LIBS"
 # We can link X programs with no special library path.
@@ -2857,17 +2860,17 @@ else
     case "`(uname -sr) 2>/dev/null`" in
     "SunOS 5"*)
       echo $ac_n "checking whether -R must be followed by a space""... $ac_c" 1>&6
-echo "configure:2861: checking whether -R must be followed by a space" >&5
+echo "configure:2864: checking whether -R must be followed by a space" >&5
       ac_xsave_LIBS="$LIBS"; LIBS="$LIBS -R$x_libraries"
       cat > conftest.$ac_ext <<EOF
-#line 2864 "configure"
+#line 2867 "configure"
 #include "confdefs.h"
 
 int main() {
 
 ; return 0; }
 EOF
-if { (eval echo configure:2871: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:2874: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   ac_R_nospace=yes
 else
@@ -2883,14 +2886,14 @@ rm -f conftest*
       else
 	LIBS="$ac_xsave_LIBS -R $x_libraries"
 	cat > conftest.$ac_ext <<EOF
-#line 2887 "configure"
+#line 2890 "configure"
 #include "confdefs.h"
 
 int main() {
 
 ; return 0; }
 EOF
-if { (eval echo configure:2894: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:2897: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   ac_R_space=yes
 else
@@ -2922,7 +2925,7 @@ rm -f conftest*
     # libraries were built with DECnet support.  And karl@cs.umb.edu says
     # the Alpha needs dnet_stub (dnet does not exist).
     echo $ac_n "checking for dnet_ntoa in -ldnet""... $ac_c" 1>&6
-echo "configure:2926: checking for dnet_ntoa in -ldnet" >&5
+echo "configure:2929: checking for dnet_ntoa in -ldnet" >&5
 ac_lib_var=`echo dnet'_'dnet_ntoa | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -2930,7 +2933,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-ldnet  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 2934 "configure"
+#line 2937 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -2941,7 +2944,7 @@ int main() {
 dnet_ntoa()
 ; return 0; }
 EOF
-if { (eval echo configure:2945: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:2948: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -2963,7 +2966,7 @@ fi
 
     if test $ac_cv_lib_dnet_dnet_ntoa = no; then
       echo $ac_n "checking for dnet_ntoa in -ldnet_stub""... $ac_c" 1>&6
-echo "configure:2967: checking for dnet_ntoa in -ldnet_stub" >&5
+echo "configure:2970: checking for dnet_ntoa in -ldnet_stub" >&5
 ac_lib_var=`echo dnet_stub'_'dnet_ntoa | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -2971,7 +2974,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-ldnet_stub  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 2975 "configure"
+#line 2978 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -2982,7 +2985,7 @@ int main() {
 dnet_ntoa()
 ; return 0; }
 EOF
-if { (eval echo configure:2986: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:2989: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -3011,12 +3014,12 @@ fi
     # The nsl library prevents programs from opening the X display
     # on Irix 5.2, according to dickey@clark.net.
     echo $ac_n "checking for gethostbyname""... $ac_c" 1>&6
-echo "configure:3015: checking for gethostbyname" >&5
+echo "configure:3018: checking for gethostbyname" >&5
 if eval "test \"`echo '$''{'ac_cv_func_gethostbyname'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
 else
   cat > conftest.$ac_ext <<EOF
-#line 3020 "configure"
+#line 3023 "configure"
 #include "confdefs.h"
 /* System header to define __stub macros and hopefully few prototypes,
     which can conflict with char gethostbyname(); below.  */
@@ -3039,7 +3042,7 @@ gethostbyname();
 
 ; return 0; }
 EOF
-if { (eval echo configure:3043: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3046: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_func_gethostbyname=yes"
 else
@@ -3060,7 +3063,7 @@ fi
 
     if test $ac_cv_func_gethostbyname = no; then
       echo $ac_n "checking for gethostbyname in -lnsl""... $ac_c" 1>&6
-echo "configure:3064: checking for gethostbyname in -lnsl" >&5
+echo "configure:3067: checking for gethostbyname in -lnsl" >&5
 ac_lib_var=`echo nsl'_'gethostbyname | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -3068,7 +3071,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lnsl  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 3072 "configure"
+#line 3075 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -3079,7 +3082,7 @@ int main() {
 gethostbyname()
 ; return 0; }
 EOF
-if { (eval echo configure:3083: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3086: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -3109,12 +3112,12 @@ fi
     # -lsocket must be given before -lnsl if both are needed.
     # We assume that if connect needs -lnsl, so does gethostbyname.
     echo $ac_n "checking for connect""... $ac_c" 1>&6
-echo "configure:3113: checking for connect" >&5
+echo "configure:3116: checking for connect" >&5
 if eval "test \"`echo '$''{'ac_cv_func_connect'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
 else
   cat > conftest.$ac_ext <<EOF
-#line 3118 "configure"
+#line 3121 "configure"
 #include "confdefs.h"
 /* System header to define __stub macros and hopefully few prototypes,
     which can conflict with char connect(); below.  */
@@ -3137,7 +3140,7 @@ connect();
 
 ; return 0; }
 EOF
-if { (eval echo configure:3141: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3144: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_func_connect=yes"
 else
@@ -3158,7 +3161,7 @@ fi
 
     if test $ac_cv_func_connect = no; then
       echo $ac_n "checking for connect in -lsocket""... $ac_c" 1>&6
-echo "configure:3162: checking for connect in -lsocket" >&5
+echo "configure:3165: checking for connect in -lsocket" >&5
 ac_lib_var=`echo socket'_'connect | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -3166,7 +3169,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lsocket $X_EXTRA_LIBS $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 3170 "configure"
+#line 3173 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -3177,7 +3180,7 @@ int main() {
 connect()
 ; return 0; }
 EOF
-if { (eval echo configure:3181: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3184: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -3201,12 +3204,12 @@ fi
 
     # gomez@mi.uni-erlangen.de says -lposix is necessary on A/UX.
     echo $ac_n "checking for remove""... $ac_c" 1>&6
-echo "configure:3205: checking for remove" >&5
+echo "configure:3208: checking for remove" >&5
 if eval "test \"`echo '$''{'ac_cv_func_remove'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
 else
   cat > conftest.$ac_ext <<EOF
-#line 3210 "configure"
+#line 3213 "configure"
 #include "confdefs.h"
 /* System header to define __stub macros and hopefully few prototypes,
     which can conflict with char remove(); below.  */
@@ -3229,7 +3232,7 @@ remove();
 
 ; return 0; }
 EOF
-if { (eval echo configure:3233: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3236: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_func_remove=yes"
 else
@@ -3250,7 +3253,7 @@ fi
 
     if test $ac_cv_func_remove = no; then
       echo $ac_n "checking for remove in -lposix""... $ac_c" 1>&6
-echo "configure:3254: checking for remove in -lposix" >&5
+echo "configure:3257: checking for remove in -lposix" >&5
 ac_lib_var=`echo posix'_'remove | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -3258,7 +3261,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lposix  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 3262 "configure"
+#line 3265 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -3269,7 +3272,7 @@ int main() {
 remove()
 ; return 0; }
 EOF
-if { (eval echo configure:3273: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3276: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -3293,12 +3296,12 @@ fi
 
     # BSDI BSD/OS 2.1 needs -lipc for XOpenDisplay.
     echo $ac_n "checking for shmat""... $ac_c" 1>&6
-echo "configure:3297: checking for shmat" >&5
+echo "configure:3300: checking for shmat" >&5
 if eval "test \"`echo '$''{'ac_cv_func_shmat'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
 else
   cat > conftest.$ac_ext <<EOF
-#line 3302 "configure"
+#line 3305 "configure"
 #include "confdefs.h"
 /* System header to define __stub macros and hopefully few prototypes,
     which can conflict with char shmat(); below.  */
@@ -3321,7 +3324,7 @@ shmat();
 
 ; return 0; }
 EOF
-if { (eval echo configure:3325: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3328: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_func_shmat=yes"
 else
@@ -3342,7 +3345,7 @@ fi
 
     if test $ac_cv_func_shmat = no; then
       echo $ac_n "checking for shmat in -lipc""... $ac_c" 1>&6
-echo "configure:3346: checking for shmat in -lipc" >&5
+echo "configure:3349: checking for shmat in -lipc" >&5
 ac_lib_var=`echo ipc'_'shmat | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -3350,7 +3353,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lipc  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 3354 "configure"
+#line 3357 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -3361,7 +3364,7 @@ int main() {
 shmat()
 ; return 0; }
 EOF
-if { (eval echo configure:3365: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3368: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -3394,7 +3397,7 @@ fi
   # libraries we check for below, so use a different variable.
   #  --interran@uluru.Stanford.EDU, kb@cs.umb.edu.
   echo $ac_n "checking for IceConnectionNumber in -lICE""... $ac_c" 1>&6
-echo "configure:3398: checking for IceConnectionNumber in -lICE" >&5
+echo "configure:3401: checking for IceConnectionNumber in -lICE" >&5
 ac_lib_var=`echo ICE'_'IceConnectionNumber | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -3402,7 +3405,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lICE  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 3406 "configure"
+#line 3409 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -3413,7 +3416,7 @@ int main() {
 IceConnectionNumber()
 ; return 0; }
 EOF
-if { (eval echo configure:3417: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3420: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -3440,7 +3443,7 @@ fi
 
 
 echo $ac_n "checking if we should build the mhub program""... $ac_c" 1>&6
-echo "configure:3444: checking if we should build the mhub program" >&5
+echo "configure:3447: checking if we should build the mhub program" >&5
 if test "x$ac_cv_header_unistd_h" = "xyes" \
 	-a "x$ac_cv_func_fcntl" = "xyes" \
 	-a "x$ac_cv_func_signal" = "xyes"; then
@@ -3451,7 +3454,7 @@ else
 fi
 
 echo $ac_n "checking if we should build the xsendbut program""... $ac_c" 1>&6
-echo "configure:3455: checking if we should build the xsendbut program" >&5
+echo "configure:3458: checking if we should build the xsendbut program" >&5
 if test "x$no_x" != "xyes"; then
   DEMOS="$DEMOS xsendbut"
   echo "$ac_t""yes" 1>&6
@@ -3461,7 +3464,7 @@ fi
 
 
 echo $ac_n "checking if we should build null inputlib""... $ac_c" 1>&6
-echo "configure:3465: checking if we should build null inputlib" >&5
+echo "configure:3468: checking if we should build null inputlib" >&5
 if test "x$build_null_input" != "xno"; then
   INPUTSUBDIRS="$INPUTSUBDIRS null"
   echo "$ac_t""yes" 1>&6
@@ -3470,7 +3473,7 @@ else
 fi
 
 echo $ac_n "checking if we should build stdio inputlib""... $ac_c" 1>&6
-echo "configure:3474: checking if we should build stdio inputlib" >&5
+echo "configure:3477: checking if we should build stdio inputlib" >&5
 if test "x$build_stdio_input" != "xno" -a \
 	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
@@ -3480,7 +3483,7 @@ else
 fi
 
 echo $ac_n "checking if we should build x inputlib""... $ac_c" 1>&6
-echo "configure:3484: checking if we should build x inputlib" >&5
+echo "configure:3487: checking if we should build x inputlib" >&5
 if test "x$build_x_input" != "xno" -a "x$no_x" != "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS x"
   echo "$ac_t""yes" 1>&6
@@ -3489,7 +3492,7 @@ else
 fi
 
 echo $ac_n "checking if we should build xwin inputlib""... $ac_c" 1>&6
-echo "configure:3493: checking if we should build xwin inputlib" >&5
+echo "configure:3496: checking if we should build xwin inputlib" >&5
 if test "x$build_xwin_input" != "xno" -a "x$no_x" != "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS xwin"
   echo "$ac_t""yes" 1>&6
@@ -3498,7 +3501,7 @@ else
 fi
 
 echo $ac_n "checking if we should build mouse inputlib""... $ac_c" 1>&6
-echo "configure:3502: checking if we should build mouse inputlib" >&5
+echo "configure:3505: checking if we should build mouse inputlib" >&5
 if test "x$build_mouse_input" != "xno" -a \
 	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
@@ -3508,7 +3511,7 @@ else
 fi
 
 echo $ac_n "checking if we should build linux-mouse inputlib""... $ac_c" 1>&6
-echo "configure:3512: checking if we should build linux-mouse inputlib" >&5
+echo "configure:3515: checking if we should build linux-mouse inputlib" >&5
 if test "x$build_linux_mouse_input" != "xno" -a \
 	"x$ac_cv_header_sys_ioctl_h" = "xyes" -a \
 	"x$ac_cv_header_termios_h" = "xyes"; then
@@ -3519,7 +3522,7 @@ else
 fi
 
 echo $ac_n "checking if we should build linux-kbd inputlib""... $ac_c" 1>&6
-echo "configure:3523: checking if we should build linux-kbd inputlib" >&5
+echo "configure:3526: checking if we should build linux-kbd inputlib" >&5
 if test "x$build_linux_kbd_input" != "xno" -a \
 	"x$ac_cv_header_linux_keyboard_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
@@ -3529,11 +3532,11 @@ else
 fi
 
 echo $ac_n "checking if we should build linux-joy inputlib""... $ac_c" 1>&6
-echo "configure:3533: checking if we should build linux-joy inputlib" >&5
+echo "configure:3536: checking if we should build linux-joy inputlib" >&5
 if test "x$build_linux_joy_input" != "xno" -a \
 	"x$ac_cv_header_linux_joystick_h" = "xyes"; then
   cat > conftest.$ac_ext <<EOF
-#line 3537 "configure"
+#line 3540 "configure"
 #include "confdefs.h"
 #include <linux/joystick.h>
 EOF
@@ -3553,7 +3556,7 @@ else
 fi
 
 echo $ac_n "checking if we should build spaceorb inputlib""... $ac_c" 1>&6
-echo "configure:3557: checking if we should build spaceorb inputlib" >&5
+echo "configure:3560: checking if we should build spaceorb inputlib" >&5
 if test "x$build_spaceorb_input" != "xno" -a \
 	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
@@ -3563,7 +3566,7 @@ else
 fi
 
 echo $ac_n "checking if we should build pcjoy inputlib""... $ac_c" 1>&6
-echo "configure:3567: checking if we should build pcjoy inputlib" >&5
+echo "configure:3570: checking if we should build pcjoy inputlib" >&5
 if test "x$build_pcjoy_input" = "xyes" -a \
 	"x$ac_cv_header_unistd_h" = "xyes" -a \
 	"x$ac_cv_header_asm_io_h" = "xyes"; then
@@ -3575,12 +3578,12 @@ fi
 
 
 echo $ac_n "checking if we should build mouse emulation filterlib""... $ac_c" 1>&6
-echo "configure:3579: checking if we should build mouse emulation filterlib" >&5
+echo "configure:3582: checking if we should build mouse emulation filterlib" >&5
 FILTERSUBDIRS="$FILTERSUBDIRS mouse"
 echo "$ac_t""yes" 1>&6
 
 echo $ac_n "checking if we should build save filterlib""... $ac_c" 1>&6
-echo "configure:3584: checking if we should build save filterlib" >&5
+echo "configure:3587: checking if we should build save filterlib" >&5
 FILTERSUBDIRS="$FILTERSUBDIRS save"
 echo "$ac_t""yes" 1>&6
 
@@ -3588,7 +3591,7 @@ echo "$ac_t""yes" 1>&6
 
 if test "$use_memdebug" = "yes"; then
   echo $ac_n "checking for __malloc_hook in -lc""... $ac_c" 1>&6
-echo "configure:3592: checking for __malloc_hook in -lc" >&5
+echo "configure:3595: checking for __malloc_hook in -lc" >&5
 ac_lib_var=`echo c'_'__malloc_hook | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -3596,7 +3599,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lc  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 3600 "configure"
+#line 3603 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -3607,7 +3610,7 @@ int main() {
 __malloc_hook()
 ; return 0; }
 EOF
-if { (eval echo configure:3611: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3614: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else

@@ -261,6 +261,9 @@ return 1;
     AC_MSG_RESULT(no)
     mutextype=int)
     LIBS="$TMP_SAVE_LIBS"
+  else
+    AC_MSG_RESULT(no)
+    mutextype=int
   fi
 fi
 
