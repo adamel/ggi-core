@@ -421,13 +421,13 @@ select(1, NULL, NULL, NULL, NULL);
   LIBS="$SAVELIBS"
 fi
 
-if test "x$ac_cv_func_connect" = "xyes"; then
+if test "x$ac_cv_func_connect" = "xno"; then
   AC_CHECK_LIB(c, connect, ,
     AC_CHECK_LIB(socket,connect,NETLIBS="$NETLIBS -lsocket")
   )
 fi
 
-if test "x$ac_cv_func_gethostbyname" = "xyes"; then
+if test "x$ac_cv_func_gethostbyname" = "xno"; then
   AC_CHECK_LIB(c, gethostbyname, ,
     AC_CHECK_LIB(nsl,gethostbyname,NETLIBS="$NETLIBS -lnsl")
   )
