@@ -157,6 +157,13 @@ int ggiGAIsCarb(ggiGA_resource_handle handle);
 ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle);
 
 
+int ggiGAMotorHasTanks(ggiGA_resource_list list,
+			ggiGA_resource_handle motor);
+
+int ggiGATagMotorCarb(ggiGA_resource_list reslist,
+			ggiGA_resource_handle handle_motor,
+			ggiGA_resource_handle handle_carb);
+
 
 /* See manual page ggiGAAddSimpleMode(3GGI) */
 int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
