@@ -355,8 +355,10 @@ int GGI_glide_checkmode(ggi_visual *vis, ggi_mode *tm)
 		    && GT_SIZE(tm->graphtype) != 32
 		    && GT_SIZE(tm->graphtype) != GT_AUTO) {
 			err = -1;
+			GT_SETSIZE(tm->graphtype, 32);
+		} else if (GT_SIZE(tm->graphtype) == GT_AUTO) {
+			GT_SETSIZE(tm->graphtype, 32);
 		}
-		GT_SETSIZE(tm->graphtype, 32);
 		break;
 	case GT_AUTO:
 		break;
@@ -371,8 +373,10 @@ int GGI_glide_checkmode(ggi_visual *vis, ggi_mode *tm)
 		    && GT_DEPTH(tm->graphtype) != 16
 		    && GT_DEPTH(tm->graphtype) != GT_AUTO) {
 			err = -1;
+			GT_SETDEPTH(tm->graphtype, 16);
+		} else if (GT_DEPTH(tm->graphtype) == GT_AUTO) {
+			GT_SETDEPTH(tm->graphtype, 16);
 		}
-		GT_SETDEPTH(tm->graphtype, 16);
 		break;
 	case 24:
 	case 32:
