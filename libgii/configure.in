@@ -188,7 +188,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
-	termios.h vgl.h windows.h dinput.h			\
+	termios.h vgl.h windows.h winsock.h winsock2.h dinput.h	\
 	mach-o/dyld.h						\
 	ApplicationServices/ApplicationServices.h
 	)
@@ -225,11 +225,18 @@ if test "x$cross_compiling" = "xyes"; then
 ])
 fi
 
-if test "$ac_cv_header_sys_time_h" = "yes"; then
+
+
+if test "$ac_cv_header_winsock2_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <winsock2.h>	/* defines struct timeval */'
+elif test "$ac_cv_header_winsock_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <winsock.h>		/* defines struct timeval */'
+elif test "$ac_cv_header_sys_time_h" = "yes"; then
   TIMEVAL_INCLUDE='#include <sys/time.h>'
 else
   TIMEVAL_INCLUDE='#include <time.h>'
 fi
+
 
 if test "$ac_cv_sizeof_int" = "1"; then
   GGI_8="int"
@@ -360,23 +367,34 @@ AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
 		Sleep GetSystemTime)
 
 
+dnl Check rare cases first.
+dnl On Cygwin, we have both usleep and Sleep(). But
+dnl Sleep() is prefered
+
 USLEEP_INCLUDE1=""
-if test "x$ac_cv_func_usleep" = "xyes"; then
-  GG_USLEEP="#define ggUSleep(val)	usleep((unsigned int)(val))"
-  if test "x$ac_cv_header_unistd_h" = "xyes"; then
-    USLEEP_INCLUDE1="#include <unistd.h>"
-  fi
-  AC_DEFINE(GG_USLEEP_DEFINED)
-elif test "x$ac_cv_func_Sleep" = "xyes"; then
+
+if test "x$ac_cv_func_Sleep" = "xyes"; then
   GG_USLEEP="#define ggUSleep(val)	Sleep((unsigned int)((val)/1000))"
+
   if test "x$ac_cv_header_windows_h" = "xyes"; then
     USLEEP_INCLUDE1="#include <windows.h>"
   fi
   AC_DEFINE(GG_USLEEP_DEFINED)
+
+elif test "x$ac_cv_func_usleep" = "xyes"; then
+  GG_USLEEP="#define ggUSleep(val)	usleep((unsigned int)(val))"
+
+  if test "x$ac_cv_header_unistd_h" = "xyes"; then
+     USLEEP_INCLUDE1="#include <unistd.h>"
+  fi
+  AC_DEFINE(GG_USLEEP_DEFINED)
+
 elif test "x$ac_cv_func_select" = "xyes"; then
+
   GG_USLEEP="#define ggUSleep(val) do {struct timeval tv; \
 tv.tv_sec=(val)/1000000; tv.tv_usec=(val)%1000000; \
 select(0, NULL, NULL, NULL, &tv);} while(0);"
+
   if test "x$ac_cv_header_sys_types_h" = "xyes"; then
     USLEEP_INCLUDE1="#include <sys/types.h>"
   fi

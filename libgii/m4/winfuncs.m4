@@ -1,6 +1,9 @@
 dnl AC_CHECK_WINFUNC(FUNCTION, [ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND]])
 AC_DEFUN(AC_CHECK_WINFUNC,
 [
+ldflags_old=$LDFLAGS
+LDFLAGS="$LDFLAGS -lkernel32"
+
 AC_MSG_CHECKING([for $1 (winfunc)])
 if eval "test \"`echo 'x$ac_cv_func_'$1`\" = xno"; then
   eval "unset ac_cv_func_$1"
@@ -58,6 +61,8 @@ else
 ifelse([$3], , , [$3
 ])dnl
 fi
+
+LDFLAGS=$ldflags_old
 ])
 
 dnl AC_CHECK_WINFUNCS(FUNCTION... [, ACTION-IF-FOUND [, ACTION-IF-NOT-FOUND]])

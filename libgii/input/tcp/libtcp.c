@@ -26,15 +26,30 @@
 */
 
 #include "config.h"
+#include <stdio.h>
+#include <string.h>
+
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include "libtcp.h"
 
-#include <stdio.h>
-#include <string.h>
-#include <sys/types.h>
-#ifdef HAVE_SYS_SOCKET_H
-# include <sys/socket.h>
+#ifdef __WIN32__
+#  ifdef HAVE_WINSOCK2_H
+#    include <winsock2.h>
+#  endif
+#  ifdef HAVE_WINSOCK_H
+#    include <winsock.h>
+#  endif
+#endif
+
+#ifndef __WIN32__
+# ifdef HAVE_SYS_SOCKET_H
+#   include <sys/socket.h>
+# endif
+#endif
+
+#ifdef HAVE_SYS_TYPES_H
+# include <sys/types.h>
 #endif
 #ifdef HAVE_NETINET_IN_H
 # include <netinet/in.h>
@@ -48,6 +63,7 @@
 #ifdef HAVE_SYS_UN_H
 # include <sys/un.h>
 #endif
+
 
 
 int
