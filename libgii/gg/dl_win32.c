@@ -34,15 +34,6 @@
 
 #include <windows.h>
 
-#ifndef PATH_MAX
-# ifdef _POSIX_PATH_MAX
-#  define PATH_MAX _POSIX_PATH_MAX
-# else
-#  define PATH_MAX 4096 /* Should be enough for most systems */
-# endif
-#endif
-
-
 static DWORD result = ERROR_SUCCESS;
 static char error_str[PATH_MAX];
 
