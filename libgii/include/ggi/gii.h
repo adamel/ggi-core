@@ -53,10 +53,14 @@ __BEGIN_DECLS
 const char *giiGetConfDir(void);
 
 /* Enter and leave the library.
- */ 
+ */
 int  giiInit(void);
 int  giiExit(void);
 void giiPanic(char *format, ...);
+
+/* Turn on thread safe operation
+ */
+int giiMTInit(void);
 
 /* Open a new Input - use input `NULL' for autoselect.
  */
