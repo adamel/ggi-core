@@ -87,7 +87,7 @@ _giiEvQueueSetup(void)
 {
 	gii_ev_queue *qp;
 	
-	GIIDPRINT_CORE("_giiEvQueueSetup() called\n");
+	GIID2(GIIDPRINT_CORE("_giiEvQueueSetup() called\n"));
 
 	qp = malloc(sizeof(gii_ev_queue));
 	if (qp == NULL) return NULL;
@@ -110,8 +110,9 @@ static void _giiEvQueueDestroy(gii_input *inp)
 		GIIDPRINT_CORE("Desttroying %p, %p\n",
 			       inp->queue, inp->queue->queues);
 		for (queue=0; queue < evLast; queue++) {
-			GIIDPRINT_CORE("_giiEvQueueDestroy going %d, %p\n",
-				       queue, inp->queue->queues[queue]);
+			GIID2(GIIDPRINT_CORE(
+				"_giiEvQueueDestroy going %d, %p\n",
+				queue, inp->queue->queues[queue]));
 			if (inp->queue->queues[queue]) {
 				free(inp->queue->queues[queue]);
 			}
@@ -270,10 +271,10 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 	for (queue=0; queue < evLast; queue++) {
 		struct gii_ev_queue *qp_tmp;
 		
-		GIIDPRINT_EVENTS("queue = %p, queue->queues = %p, "
-				"queue->queues[queue] = %p\n",
-				inp->queue, inp->queue->queues,
-				inp->queue->queues[queue]);
+		GIID2(GIIDPRINT_EVENTS("queue = %p, queue->queues = %p, "
+				       "queue->queues[queue] = %p\n",
+				       inp->queue, inp->queue->queues,
+				       inp->queue->queues[queue]));
 		qp_tmp = inp->queue->queues[queue];
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
 			gii_event *e_tmp = (gii_event *)
@@ -283,7 +284,7 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 			if (t_tmp.tv_sec < t_min.tv_sec || 
 			    (t_tmp.tv_sec == t_min.tv_sec &&
                              t_tmp.tv_usec < t_min.tv_usec)) {
-				GIIDPRINT_EVENTS("_giiEvQueueRelease: Plausible found.\n");
+				GIID2(GIIDPRINT_EVENTS("_giiEvQueueRelease: Plausible found.\n"));
 				qp = qp_tmp;
 				t_min = t_tmp;
 			}
