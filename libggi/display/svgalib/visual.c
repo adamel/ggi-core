@@ -42,18 +42,25 @@ static int vga_signals[] = {
 	SIGPROF, SIGPWR};
 static struct sigaction old_signals[sizeof(vga_signals)];
 
+static void _GGIexitfunc(void)
+{
+	keyboard_close();
+	mouse_close();
+	vga_setmode(TEXT);
+}
+
 static void _GGIchecksvgamodes(ggi_visual *vis)
 {
 	int modes=0;
 	int i;
 
 	SVGA_PRIV(vis)->availmodes =
-		malloc(vga_lastmodenumber()*sizeof(ggi_modelist));
+		malloc(vga_lastmodenumber()*sizeof(ggi_modelistmode));
 
 	for (i=1; i <= vga_lastmodenumber(); i++) {
 		if (vga_hasmode(i)) {
 			vga_modeinfo *modeinfo;
-			ggi_modelist *sgmode;
+			ggi_modelistmode *sgmode;
 			int bpp;
 			modeinfo = vga_getmodeinfo(i);
 			switch(modeinfo->colors) {
@@ -86,8 +93,8 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 			}
 			sgmode = SVGA_PRIV(vis)->availmodes + modes;
 			modes++;
-			sgmode->w = modeinfo->width;
-			sgmode->h = modeinfo->height;
+			sgmode->x = modeinfo->width;
+			sgmode->y = modeinfo->height;
 			sgmode->bpp = bpp;
 			sgmode->gt = ggiBPP2GT(bpp);
 			if ((modeinfo->flags & IS_MODEX))
@@ -103,7 +110,7 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 	} else {
 		if ((SVGA_PRIV(vis)->availmodes =
 		     realloc (SVGA_PRIV(vis)->availmodes,
-			      (modes+1)*sizeof(ggi_modelist)))
+			      (modes+1)*sizeof(ggi_modelistmode)))
 		    == NULL)
 			ggiPanic("no memory available!\n");
 		SVGA_PRIV(vis)->availmodes[modes].bpp=0;
@@ -138,14 +145,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	if(!ggiDebugState)
 		vga_disabledriverreport();
 
+	vga_safety_fork(_GGIexitfunc);
 	if(vga_init()) {
 		fprintf(stderr, "display-SVGAlib: vga_init() failed\n");
 		return GGI_DL_ERROR;
 	}
     
-	/* Allow SVGAlib to put on signal and atexit handlers */
-	vga_setmode(TEXT);
-
 	LIBGGI_FD(vis) = 1;
 	LIBGGI_SELECT_FD(vis) = keyboard_init_return_fd();
 
@@ -180,9 +185,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	int i;
 
-	keyboard_close();
-	mouse_close();
-	vga_setmode(TEXT);
+	_GGIexitfunc();
 
 	/* Get rid of SVGAlib's signal handlers */
 	for(i = 0; i<sizeof(vga_signals); i++)

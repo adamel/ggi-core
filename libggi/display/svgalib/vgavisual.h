@@ -75,12 +75,12 @@
 #include "../common/modelist.h"
 
 struct svga_priv {
-	int            nocols;
-	ggi_color     *colormap;
-	ggi_modelist  *availmodes;
-	char           islinear;
-	char           ismodex;
-	char           isbanked;
+	int                nocols;
+	ggi_color         *colormap;
+	ggi_modelistmode  *availmodes;
+	char               islinear;
+	char               ismodex;
+	char               isbanked;
 };
 
 #define SVGA_PRIV(vis) ((struct svga_priv*)LIBGGI_PRIVATE(vis))

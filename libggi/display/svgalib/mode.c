@@ -227,6 +227,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	return 0;
 }
 
+#define WANT_MODELIST
 #include "../common/modelist.inc"
 
 /**********************************/
@@ -236,14 +237,12 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 {
 	int ret, err = 0;
 
-	if (vis==NULL && tm==NULL)
+	if (vis==NULL || tm==NULL)
 		return -1;
 	
-	if (tm->visible.x == GGI_AUTO &&
-	    tm->virt.x != GGI_AUTO)
+	if (tm->visible.x == GGI_AUTO)
 		tm->visible.x = tm->virt.x;
-	if (tm->visible.y == GGI_AUTO &&
-	    tm->virt.y != GGI_AUTO)
+	if (tm->visible.y == GGI_AUTO)
 		tm->visible.y = tm->virt.y;
 	
 	if (tm->graphtype == GGI_AUTO) {
