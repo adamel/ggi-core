@@ -56,6 +56,7 @@ typedef int (ggifunc_seteventmask)(struct ggi_visual *vis, ggi_event_mask mask);
 typedef int (ggifunc_getmode)(struct ggi_visual *vis,ggi_mode *tm);
 typedef int (ggifunc_setmode)(struct ggi_visual *vis,ggi_mode *tm);
 typedef int (ggifunc_checkmode)(struct ggi_visual *vis,ggi_mode *tm);
+typedef int (ggifunc_resetmode)(struct ggi_visual *vis);
 
 /* Flag settings */
 typedef int (ggifunc_setflags)(struct ggi_visual *vis,ggi_flags flags);
