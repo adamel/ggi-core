@@ -240,7 +240,7 @@ int ggiSetGraphMode(ggi_visual *vis,int xsize,int ysize,
 	mode.virt.y    = yvirtual;
 	mode.size.x    = mode.size.y = GGI_AUTO;
 	mode.graphtype = type;
-	mode.dpp.x     = mode.dpp.y = 1;
+	mode.dpp.x     = mode.dpp.y = GGI_AUTO;
 	
 	return ggiSetMode(vis,&mode);
 }
@@ -265,7 +265,7 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 	mode.virt.y    = yvirtual;
 	mode.size.x    = mode.size.y = GGI_AUTO;
 	mode.graphtype = type;
-	mode.dpp.x     = mode.dpp.y = 1;
+	mode.dpp.x     = mode.dpp.y = GGI_AUTO;
 
 	rc = ggiCheckMode(visual,&mode);
 	if (md) *md = mode;	/* give back the mode if asked for. */
@@ -280,7 +280,7 @@ int ggiSimpleSetMode(ggi_visual *vis, int xsize, int ysize, int frames,
 		     ggi_graphtype type)
 {
 	ggi_mode mode;
-	DPRINT_CORE("ggiSetGraphMode(%p, %d, %d, %d, 0x%x) called\n",
+	DPRINT_CORE("ggiSimpleSetMode(%p, %d, %d, %d, 0x%x) called\n",
 		    vis, xsize, ysize, frames, type);
 	
 	mode.frames    = frames;
@@ -289,7 +289,7 @@ int ggiSimpleSetMode(ggi_visual *vis, int xsize, int ysize, int frames,
 	mode.virt.x    = mode.virt.y = GGI_AUTO;
 	mode.size.x    = mode.size.y = GGI_AUTO;
 	mode.graphtype = type;
-	mode.dpp.x     = mode.dpp.y = 1;
+	mode.dpp.x     = mode.dpp.y = GGI_AUTO;
 	
 	return ggiSetMode(vis, &mode);
 }
@@ -312,7 +312,7 @@ int ggiSimpleCheckMode(ggi_visual *visual, int xsize, int ysize, int frames,
 	mode.virt.x    = mode.virt.y = GGI_AUTO;
 	mode.size.x    = mode.size.y = GGI_AUTO;
 	mode.graphtype = type;
-	mode.dpp.x     = mode.dpp.y = 1;
+	mode.dpp.x     = mode.dpp.y = GGI_AUTO;
 
 	rc = ggiCheckMode(visual, &mode);
 	if (md) *md = mode;	/* give back the mode if asked for. */
