@@ -153,10 +153,11 @@ LibGGI/LibGG package.
 </Para>
 </Chapter>
 
+
 <Chapter>
 <Title>Library control</Title>
 
-<RefEntry>
+<RefEntry ID="ggiInit">
 
 <RefMeta>
 <RefEntryTitle>ggiInit</RefEntryTitle>
@@ -263,9 +264,11 @@ ggiExit();
 </ProgramListing>
 </Example>
 
-
 </RefSect1>
 </RefEntry>
+
+
+
 
 
 <RefEntry>
@@ -363,7 +366,10 @@ where they should operate on.
 the structure directly. It may change without notice.
 </Para>
 
-<RefEntry>
+
+
+
+<RefEntry ID="ggiOpen">
 
 <RefMeta>
 <RefEntryTitle>ggiOpen</RefEntryTitle>
@@ -463,7 +469,7 @@ ggiClose(vis);
 
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiInit/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<XRef LinkEnd="ggiInit">
 </Member>
 </SimpleList>
 
@@ -869,7 +875,7 @@ can assume that it cannot set any mode on the given visual and give up.
 <Sect1>
 <Title>Functions</Title>
 
-<RefEntry>
+<RefEntry ID="ggiSetMode">
 
 <RefMeta>
 <RefEntryTitle>ggiSetMode</RefEntryTitle>
@@ -963,18 +969,16 @@ the current mode on return.
 <Title>See Also</Title>
 
 <SimpleList TYPE=inline>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiOpen/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiSetGraphMode/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
+<Member><XRef LinkEnd="ggiOpen"></Member>
+<Member><XRef LinkEnd="ggiSetGraphMode"></Member>
 </SimpleList>
 
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+
+<RefEntry ID="ggiSetGraphMode">
 <RefMeta>
 <RefEntryTitle>ggiSetGraphMode</RefEntryTitle>
 <ManVolNum>3ggi</ManVolNum>
@@ -1157,12 +1161,8 @@ ggiSetMode(&amp;sug_mode);
 <Title>See Also</Title>
 
 <SimpleList TYPE=inline>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiOpen/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiSetMode/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
+<Member><XRef LinkEnd="ggiOpen"></Member>
+<Member><XRef LinkEnd="ggiSetMode"></Member>
 </SimpleList>
 
 </RefSect1>
@@ -1518,7 +1518,8 @@ error code.
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiSetPalette">
 
 <RefMeta>
 <RefEntryTitle>ggiSetPalette</RefEntryTitle>
@@ -1599,7 +1600,7 @@ succeed, but the return code will indicate whether there is a readable CLUT.
 
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiSetColorfulPalette/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+<XRef LinkEnd="ggiSetColorfulPalette">
 </Member>
 </SimpleList>
 
@@ -1607,7 +1608,8 @@ succeed, but the return code will indicate whether there is a readable CLUT.
 
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiSetColorfulPalette">
 <RefMeta>
 <RefEntryTitle>ggiSetColorfulPalette</RefEntryTitle>
 <ManVolNum>3ggi</ManVolNum><RefMiscInfo>GGI</RefMiscInfo>
@@ -1661,7 +1663,7 @@ changed.  Negative values indicate error (codes).
 <Title>See Also</Title>
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiSetPalette/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+<XRef LinkEnd="ggiSetPalette">
 </Member>
 </SimpleList>
 
@@ -2132,7 +2134,7 @@ Does the stride need to be an integral byte count?
 </>
 
 
-<RefEntry>
+<RefEntry ID="ggiDrawPixel">
 
 <RefMeta>
 <RefEntryTitle>ggiDrawPixel</RefEntryTitle>
@@ -2194,7 +2196,8 @@ Any other value indicates an error.
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiDrawHLine">
 
 <RefMeta>
 <RefEntryTitle>ggiDrawHLine</RefEntryTitle>
@@ -2254,21 +2257,16 @@ Any other value indicates an error.
 <Title>See Also</Title>
 
 <SimpleList TYPE=inline>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawBox/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
+<Member><XRef LinkEnd="ggiDrawVLine"></Member>
+<Member><XRef LinkEnd="ggiDrawBox"></Member>
+<Member><XRef LinkEnd="ggiDrawLine"></Member>
 </SimpleList>
 
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiDrawVLine">
 
 <RefMeta>
 <RefEntryTitle>ggiDrawVLine</RefEntryTitle>
@@ -2329,20 +2327,15 @@ Any other value indicates an error.
 <RefSect1>
 <Title>See Also</Title>
 <SimpleList TYPE=inline>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawBox/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
+<Member><XRef LinkEnd="ggiDrawHLine"></Member>
+<Member><XRef LinkEnd="ggiDrawBox"></Member>
+<Member><XRef LinkEnd="ggiDrawLine"></Member>
 </SimpleList>
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiDrawBox">
 
 <RefMeta>
 <RefEntryTitle>ggiDrawBox</RefEntryTitle>
@@ -2409,21 +2402,16 @@ Any other value indicates an error.
 <RefSect1>
 <Title>See Also</Title>
 <SimpleList TYPE=inline>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
+<Member><XRef LinkEnd="ggiDrawHLine"></Member>
+<Member><XRef LinkEnd="ggiDrawVLine"></Member>
+<Member><XRef LinkEnd="ggiDrawLine"></Member>
 </SimpleList>
 
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiFillscreen">
 
 <RefMeta>
 <RefEntryTitle>ggiFillscreen</RefEntryTitle>
@@ -2462,7 +2450,8 @@ Any other value indicates an error.
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiDrawLine">
 
 <RefMeta>
 <RefEntryTitle>ggiDrawLine</RefEntryTitle>
@@ -2508,17 +2497,14 @@ Any other value indicates an error.
 <Title>See Also</Title>
 
 <SimpleList TYPE=inline>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawHLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
-<Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiDrawVLine/</RefEntryTitle><ManVolNum>3</ManVolNum></>
-</Member>
+<Member><XRef LinkEnd="ggiDrawHLine"></Member>
+<Member><XRef LinkEnd="ggiDrawVLine"></Member>
 </SimpleList>
 
 </RefSect1>
 </RefEntry>
 </Chapter>
+
 
 <Chapter>
 <Title>DirectBuffer</Title>
@@ -2619,11 +2605,22 @@ Such a situation may arise if the underlying visual supports mixed
 acceleration and framebuffer access, but they cannot occur at the same
 time.  In that case, LibGGI needs to be informed when the application is using the
 framebuffer.  An acquire is done by using 
-<CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+
+<Link LinkEnd="ggiResourceAcquire">
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum/3/</>
+</Link>
+
 and it is released by calling
-<CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum>3</ManVolNum></>.
+
+<Link LinkEnd="ggiResourceAcquire">
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum/3/</>
+</Link>
+
 You can determine whether the DirectBuffer needs to be acquired by using
-<CiteRefEntry><RefEntryTitle><Function/ggiResourceMustAcquire/</RefEntryTitle><ManVolNum>3</ManVolNum></>.
+
+<Link LinkEnd="ggiResourceAcquire">
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceMustAcquire/</RefEntryTitle><ManVolNum/3/</>
+</Link>
 </Para>
 
 <Para>
@@ -2823,11 +2820,23 @@ You're on your own now.
 
 <Para>
 DirectBuffers where
-<CiteRefEntry><RefEntryTitle><Function/ggiResourceMustAcquire/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+
+<Link LinkEnd="ggiResourceAcquire">
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceMustAcquire/</RefEntryTitle><ManVolNum/3/</>
+</Link>
+
 is true need to be 'acquired' (i.e. locked) before using.  An acquire is done by using
-<CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+
+<Link LinkEnd="ggiResourceAcquire">
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum/3/</>
+</Link>
+
 and it is released by calling
-<CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum>3</ManVolNum></>.
+
+<Link LinkEnd="ggiResourceAcquire">
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum/3/</>
+</Link>
+
 Beware that the <StructField/read/, <StructField/write/ and
 <StructField/stride/ fields of the DirectBuffer may be changed by an acquire, and that they
 may be <Symbol/NULL/ or invalid when the DirectBuffer is not acquired.
@@ -2933,7 +2942,7 @@ for(i = 0; i < numbufs; i++)
 <Chapter>
 <Title>Miscellaneous functions</Title>
 
-<RefEntry>
+<RefEntry ID="ggiResourceAcquire">
 <RefMeta>
 <RefEntryTitle>ggiResourceAcquire</RefEntryTitle>
 <ManVolNum>3ggi</ManVolNum>
@@ -3038,7 +3047,9 @@ ggiResourceRelease(dbuf->resource);
 
 </RefEntry>
 
-<RefEntry>
+
+
+<RefEntry ID="ggiSetFlags">
 <RefMeta>
 <RefEntryTitle>ggiSetFlags</RefEntryTitle>
 <ManVolNum>3ggi</ManVolNum>
@@ -3169,14 +3180,16 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiFlush/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+<XRef LinkEnd="ggiFlush">
 </Member>
 </SimpleList>
 
 </RefSect1>
 </RefEntry>
 
-<RefEntry>
+
+
+<RefEntry ID="ggiFlush">
 <RefMeta>
 <RefEntryTitle>ggiFlush</RefEntryTitle>
 <ManVolNum>3ggi</ManVolNum>
@@ -3236,7 +3249,7 @@ No meaningful return value.
 <Title>See Also</Title>
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiSetFlags/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+<XRef LinkEnd="ggiSetFlags">
 </Member>
 </SimpleList>
 </RefSect1>
@@ -3248,7 +3261,7 @@ No meaningful return value.
 <Chapter>
 <Title>Blits</Title>
 
-<RefEntry>
+<RefEntry ID="ggiCopyBox">
 
 <RefMeta>
 <RefEntryTitle>ggiCopyBox</RefEntryTitle>
@@ -3303,14 +3316,15 @@ not the same as the write frame.
 <Title>See Also</Title>
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiCrossBlit/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+<XRef LinkEnd="ggiCrossBlit">
 </Member>
 </SimpleList>
 </RefSect1>
 
 </RefEntry>
 
-<RefEntry>
+
+<RefEntry ID="ggiCrossBlit">
 
 <RefMeta>
 <RefEntryTitle>ggiCrossBlit</RefEntryTitle>
@@ -3367,7 +3381,7 @@ This function does not perform stretching.
 <Title>See Also</Title>
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/ggiCopyBox/</RefEntryTitle><ManVolNum>3</ManVolNum></>
+<XRef LinkEnd="ggiCopyBox">
 </Member>
 </SimpleList>
 </RefSect1>
@@ -3647,7 +3661,7 @@ Each LibGGI visual internally contains a <Type/gii_input_t/ input, and
 all LibGII functions are available to manipulate and process inputs.
 The LibGGI version of LibGII functions simply take a <Type/ggi_visual_t/
 rather than <Type/gii_input_t/.  Events are LibGII types.  All other
-semantics are the same; see the LibGII API manual for details.
+semantics are the same; see the <CiteTitle/LibGII API Manual/ for details.
 </Para>
 </RefSect1>
 
@@ -3729,7 +3743,7 @@ applications.
 
 <Important>
 <Para>
-<Emphasis/Do not/ poll like this: <Literal/do while( ! ggiKbhit(vis) );/. 
+<Emphasis/Do not/ poll like this: <Literal/do while( ! ggiKbhit(vis) );/ 
 On a multitasking OS you would be wasting a lot of resources which could be
 available to other processes.  If you want to wait for a key, use the 
 <Function/ggiGetc/ call.
@@ -3752,8 +3766,8 @@ yet, otherwise there is a key to be consumed.
 </Para>
 
 <Para>
-For a fuller definition of characters, please consult at 
-<Filename>ggi/keyboard.h</Filename> and the LibGII API Manual.
+For a fuller definition of characters, please consult  
+<Filename>ggi/keyboard.h</Filename> and the <CiteTitle/LibGII API Manual/.
 </Para>
 
 </RefSect1>

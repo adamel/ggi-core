@@ -1,3 +1,12 @@
+1999-06-25 Steve Cheng [steve@ggi-project.org]
+
+	* doc/docbook/libggi-api.sgml
+	Fixed the markup so that non-man formats will have proper cross
+	references.
+
+	* doc/docbook/libggi-user.sgml, doc/man/libggi.7ggi
+	Added documentation for some targets (straight from targets.txt)
+	
 1999-06-25 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/X/mode.inc, display/common/pixfmt-setup.inc, ggi/internal.c, include/ggi/internal/structs.h:
