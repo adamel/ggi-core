@@ -72,17 +72,12 @@
  * ------------------------------------------------------------------------
  */ 
 
-typedef struct {
-	short          w, h;
-	ggi_graphtype  gt;
-	short          bpp;
-	char           ismodex;
-} svga_ggimode;
+#include "../common/modelist.h"
 
 struct svga_priv {
 	int            nocols;
 	ggi_color     *colormap;
-	svga_ggimode  *availmodes;
+	ggi_modelist  *availmodes;
 	char           islinear;
 	char           ismodex;
 	char           isbanked;

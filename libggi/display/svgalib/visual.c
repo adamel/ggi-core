@@ -48,12 +48,12 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 	int i;
 
 	SVGA_PRIV(vis)->availmodes =
-		malloc(vga_lastmodenumber()*sizeof(svga_ggimode));
+		malloc(vga_lastmodenumber()*sizeof(ggi_modelist));
 
 	for (i=1; i <= vga_lastmodenumber(); i++) {
 		if (vga_hasmode(i)) {
 			vga_modeinfo *modeinfo;
-			svga_ggimode *sgmode;
+			ggi_modelist *sgmode;
 			int bpp;
 			modeinfo = vga_getmodeinfo(i);
 			switch(modeinfo->colors) {
@@ -103,7 +103,7 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 	} else {
 		if ((SVGA_PRIV(vis)->availmodes =
 		     realloc (SVGA_PRIV(vis)->availmodes,
-			      (modes+1)*sizeof(svga_ggimode)))
+			      (modes+1)*sizeof(ggi_modelist)))
 		    == NULL)
 			ggiPanic("no memory available!\n");
 		SVGA_PRIV(vis)->availmodes[modes].bpp=0;
