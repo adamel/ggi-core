@@ -19,8 +19,6 @@
 #include <unistd.h>
 #include <sys/time.h>
 
-#define fail(reason) { fprintf (stderr, reason); exit(1); }
-
 ggi_visual_t	disp = NULL;
 const ggi_directbuffer	*dbuf;
 unsigned char		*bitmap;
@@ -32,6 +30,15 @@ signed long int *sx, *sy;
 int	stride;		// Virtual screen width, in bytes
 int	width;	        // Visible screen width, in pixels
 int	height;	        // Visible screen height, in pixels
+
+void fail(char *reason) { 
+	fprintf (stderr, "%s", reason); 
+	if (disp != NULL) {
+		ggiClose (disp);
+		ggiExit ();
+	}
+	exit(1); 
+}
 
 void load_bitmap(void) {
 	int p, x, y, xm, ym;
@@ -151,7 +158,7 @@ void InitGraphics(void) {
 		fprintf (stderr,
 			 "Error switching to %dx%d 8 bpp mode.\n",
 			 width, height);
-		exit(1);
+		fail ("");
 	}
 
 	ggiGetMode(disp, &m);
@@ -162,16 +169,21 @@ void InitGraphics(void) {
 	if (!(dbuf = ggiDBGetBuffer (disp, 0)) )
 		fail ("Error getting display buffer.\n");
 
-	/* Hmm this breaks with dbuf->layout == 0 ... why? */
-	/*	if (!(dbuf->layout == (GGI_DB_SIMPLE_PLB | GGI_DB_NORMAL)))
+	if (dbuf->layout != blPixelLinearBuffer)
 		fail ("Error: nonlinear display buffer\n");
-	*/
+
+	if (dbuf->layout != blPixelLinearBuffer)
+		fail ("Error: nonlinear display buffer\n");
+
+	if (! (dbuf->type & GGI_DB_SIMPLE_PLB))
+		fail ("Error: non-standard display buffer\n");
 
 	stride = dbuf->buffer.plb.stride;
 }
 
 void CloseGraphics(void) {
 	ggiClose (disp);
+	ggiExit ();
 }
 
 void RunSpinner(void) {
