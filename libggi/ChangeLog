@@ -1,5 +1,12 @@
 1999-03-27 Marcus Sundberg [marcus@ggi-project.org]
 
+	* libtool.m4:
+	Macro definitions from libtool, ship with LibGGI so developers and
+	CVS users don't have to have latest libtool version installed.
+
+	* ltconfig, ltmain.sh:
+	Updated from current libtool CVS.
+
 	* ggi/stubs.c, include/ggi/ggi.h:
 	Implemented ggiResourceAcquire(), ggiResourceRelease() and
 	ggiResourceMustAcquire() as macros for speed in the no-op case.
