@@ -56,6 +56,10 @@ int ggRegisterCleanup(ggcleanup_func *func, void *arg);
 
 int ggUnregisterCleanup(ggcleanup_func *func, void *arg);
 
+/* Try to force _exit() when a handler is triggered */
+void ggCleanupForceExit(void);
+
+
 /*
 ******************************************************************************
  Misc functions
