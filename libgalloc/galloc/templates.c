@@ -800,7 +800,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			rc = CALLBACK_HAS(GA_CB_POSTCHECK);
 			if (rc) goto nexthas;
 			ggiGAFlagSuccess(tmp1);
-			if (ggiGAIsCap(tmp1->next)) ggiGAFlagSuccess(tmp1);
+			if (ggiGAIsCap(tmp1->next)) ggiGAFlagSuccess(tmp1->next);
 			tmp1->master = tmp2;
 			break;
 
