@@ -44,7 +44,7 @@ GGI_kgi_setPalette(ggi_visual *vis, size_t start, size_t len, const ggi_color *c
 	size_t nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
 
 	LIBGGI_APPASSERT(colormap != NULL,
-			 "GGI_kgi_setPallete() - colormap == NULL");
+			 "GGI_kgi_setPalette() - colormap == NULL");
 
 	GGIDPRINT_COLOR("display-kgi: SetPalVec(%d,%d)\n", start, len);
 	

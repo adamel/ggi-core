@@ -43,7 +43,7 @@ GGI_svga_setPalette(ggi_visual *vis, size_t start, size_t len, const ggi_color *
 	int i;
 
 	LIBGGI_APPASSERT(colormap != NULL,
-			 "GGI_svga_setPallete() - colormap == NULL");
+			 "GGI_svga_setPalette() - colormap == NULL");
 
 	memcpy(LIBGGI_PAL(vis)->clut, colormap, len*sizeof(ggi_color));
 
