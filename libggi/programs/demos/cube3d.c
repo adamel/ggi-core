@@ -673,7 +673,7 @@ int main(int argc, char **argv)
 		submode[x].virt.x   =slavesizex;
 		submode[x].virt.y   =slavesizey;
 		
-		memlen=submode[x].virt.x*submode[x].virt.y*((depth+7)/8)+64*1024;
+		memlen=submode[x].virt.x*submode[x].virt.y*((GT_SIZE(mode.graphtype)+7)/8)+64*1024;
 		/* Add some slack for the -input queues */
 
 		/* Allocate space for the shmem visuals. */
