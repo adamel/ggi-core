@@ -1,3 +1,14 @@
+1999-05-15 Marcus Sundberg [marcus@ggi-project.org]
+
+	* demos/demo.c:
+	Inputs need to be explicitly closed before exiting a program.
+
+	* doc/libgii-api.sgml, man/*:
+	Removed giiGetSelectFdset. Fixed typos.
+
+	* INSTALL, README, doc/env.txt:
+	Doc updates.
+
 1999-05-14 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in, gg/Makefile.am, gii/Makefile.am:
