@@ -331,6 +331,9 @@ int changeresmenu(void)
 	int nextresindex,prevresindex;
 	int nextgtindex,prevgtindex;
 
+	nextresindex = prevresindex = 0;
+	nextgtindex = prevgtindex = 0;
+
 	default_menu(&cm, vis);
 
 	cm.w.title = " Change Screen resolution ";
