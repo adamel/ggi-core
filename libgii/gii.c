@@ -59,18 +59,15 @@ static int _GIIstdseteventmask(struct gii_input *inp, gii_event_mask evm)
 	return GGI_OK;
 }
 
-static gii_event_mask _GIIstdgeteventmask(struct gii_input *vis)
+static gii_event_mask _GIIstdgeteventmask(struct gii_input *inp)
 {
-	return vis->curreventmask;
+	return inp->curreventmask;
 }
 
-static int _GIIstdgetselectfd(struct gii_input *vis, fd_set *readfds)
+static int _GIIstdgetselectfd(struct gii_input *inp, fd_set *readfds)
 {
-	int x;
-	for (x=0;x<vis->maxfd;x++)
-		if (FD_ISSET(x,&(vis->fdset)))
-			FD_SET(x,readfds);
-	return vis->maxfd;
+	memcpy(readfds, &inp->fdset, sizeof(fd_set));
+	return inp->maxfd;
 }
 
 
@@ -408,6 +405,7 @@ struct gii_input *    giiOpen(const char *input,...)
 		DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s %s\n",err,ret,cp,argptr,target,fname);
 		if (err) {
 			free(ret->queue);
+			_giiCloseDL(ret->dlhand);
 			free(ret->dlhand);
 			free(ret);
 			return NULL;
@@ -504,8 +502,7 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 	return max;
 }
 
-/* Tests all possible sources for events that match mask. If there are any
- * polled sources for that mask, haspolled is set to true, if it is not NULL.
+/* Tests all possible sources for events that match mask.
  * It returns a maks of all newly acquired events.
  */
 static gii_event_mask giiPollall(struct gii_input *inp,gii_event_mask mask)
@@ -564,7 +561,7 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 
 	maxfd=giiGetSelectFdset(inp,&readset,&haspolled);
 
-	if(!haspolled) {		/* No polled drivers - good ! So we just select();. */
+	if(!haspolled) { /* No polled drivers - good! So we just select() */
 		if (maxfd<=0)	/* Nothing here at all ... */
 			return 0;
 		while(1) {
