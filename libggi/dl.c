@@ -109,8 +109,10 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	
 	err=dlh->init(vis,args);
 	DPRINT_LIBS("%d=dlh->init(%p,\"%s\") - %s %s\n",err,vis,args,driver,fname);
-	if (err & GGI_DL_ERROR) 
+	if (err & GGI_DL_ERROR) {
+		free(dlh);
 		return NULL;
+	}
 	dlh->type=type;
 	if (type==GGI_DLTYPE_INTERNAL) {
 		if (err & GGI_DL_OPDISPLAY) {
@@ -155,7 +157,6 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	if (dlh->use==0) {
 		fprintf(stderr,"libggi: %s (%s) -> 0x%.8x - no operations in this library\n",driver,args,err);
 		GGICLOSELIB(dlh->handle);
-		free(dlh->name);
 		free(dlh);
 		return NULL;
 	} else {
