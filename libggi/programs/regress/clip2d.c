@@ -136,8 +136,8 @@ static void testcase2(void)
 
 	int x0_expect = 0;
 	int y0_expect = 0;
-	int x1_expect = min(MODE_SIZE_X, MODE_SIZE_Y) - 1;
-	int y1_expect = min(MODE_SIZE_X, MODE_SIZE_Y) - 1;
+	int x1_expect = MIN(MODE_SIZE_X, MODE_SIZE_Y) - 1;
+	int y1_expect = MIN(MODE_SIZE_X, MODE_SIZE_Y) - 1;
 	int clip_first_expect = 1;
 	int clip_last_expect = 1;
 	int ret_expect = 1;

@@ -21,6 +21,10 @@
 #include <stdarg.h>
 
 
+#define MIN(a, b)	(a < b) ? (a) : (b)
+#define MAX(a, b)	(a > b) ? (a) : (b)
+
+
 /* global variables */
 static int num_tests = 0;
 static int num_successfultests = 0;
