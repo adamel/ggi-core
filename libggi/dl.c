@@ -170,6 +170,7 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 			DPRINT("Disposing \"%s\"\n",libtmp->handle->name);
 			*libprev=libtmp->next;
 			libtmp->handle->cleanup(vis);
+			DPRINT("Closing handle: 0x%x\n", libtmp->handle->handle);
 			GGICLOSELIB(libtmp->handle->handle);
 			
 			/* Now, clean up the master visual */
