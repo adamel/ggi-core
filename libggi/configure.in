@@ -322,6 +322,10 @@ if test "x$build_terminfo_target" != "xno"; then
 	build_terminfo_target="no"))
 fi
 
+if test "x$build_vcsa_target" != "xno"; then
+  AC_CHECK_HEADER(linux/vt.h, foo=bar, build_vcsa_target="no")
+fi
+
 if test "x$build_dga_target" != "xno"; then
   AC_CHECK_LIB(Xxf86dga, XF86DGAQueryVersion, foo=bar,
 	build_dga_target="no",
