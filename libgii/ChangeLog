@@ -1,3 +1,49 @@
+1999-09-05 Marcus Sundberg [marcus@ggi-project.org]
+
+	* acconfig.h:
+	Added GG_CURTIME_DEFINED.
+
+	* configure.in:
+	Upped version number to 0.7.
+	Define GG_CURTIME for substitution in ggi/system.h.in.
+	Check for pipe() function.
+	Check for select() in -lwsock32.
+	New Makefile variable $(SELECTLIBS).
+
+	* m4/winfuncs.m4:
+	Changed AC_CHECK_FUNC --> AC_CHECK_WINFUNC.
+
+	* gg/Makefile.am:
+	Upped version number to 0.7 (new function ggCurTime()).
+
+	* gg/misc.c:
+	Fail if GG_CURTIME_DEFINED is not defined.
+
+	* gii/Makefile.am:
+	Link library with $(SELECTLIBS).
+	Upped version number to 0.7 (nothing new yet, but there will be, so
+	we might as well keep the number in sync with LibGG and the package
+	name...)
+
+	* gii/gii.c:
+	Use ggCurTime() for timestamping.
+
+	* gii/unix.c:
+	Use ggCurTime() instead of gettimeofday().
+	Made it possible to compile without pipe() function.
+
+	* include/ggi/system.h.in:
+	Added @GG_CURTIME@
+
+	* input/file/Makefile.am:
+	Link with $(SELECTLIBS).
+
+	* input/file/input.c:
+	Use ggCurTime() instead of gettimeofday().
+
+	* input/stdin/Makefile.am:
+	Link with $(SELECTLIBS).
+
 1999-09-02 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
