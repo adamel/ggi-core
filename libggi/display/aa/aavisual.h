@@ -34,8 +34,6 @@ struct AAhooks {
 	aa_context *context;
 	aa_palette pal;
 	int lock;
-	int nocols;
-	ggi_color *colormap;
 };
 
 

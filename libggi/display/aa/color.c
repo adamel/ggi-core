@@ -27,79 +27,23 @@
 
 #include "aavisual.h"
 
-/* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
- * and the measure for "closest" istn't well defined for RGB anyway.
- */
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
-{
-	int closest=0;
-	int i;
-	unsigned short closedist=0xffff,dist,d;
-	
-#undef ABS
-#define ABS(a,b) ( (a>b) ? a-b : b-a )
-		for (i=0;i<AA_PRIV(vis)->nocols;i++) {
-			dist=ABS(col->r,AA_PRIV(vis)->colormap[i].r);
-			if (dist >= closedist) continue;
-			d   =ABS(col->g,AA_PRIV(vis)->colormap[i].g);
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			d   =ABS(col->b,AA_PRIV(vis)->colormap[i].b);
-#undef ABS
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			closest=i;
-			if (dist==0) break;
-			closedist=dist;
-		}
-		DPRINT("colmap: chose %x,%x,%x (%d) for %x,%x,%x.\n",
-			AA_PRIV(vis)->colormap[closest].r,
-			AA_PRIV(vis)->colormap[closest].g,
-			AA_PRIV(vis)->colormap[closest].b,closest,
-			col->r,col->g,col->b
-			);
-		return closest;
-}
-
-/* Map pixel to color
- */
-int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
-{
-	if (col==NULL || pixel>=AA_PRIV(vis)->nocols)
-		return -1;
-
-	*col=AA_PRIV(vis)->colormap[pixel];
-
-	return 0;	
-}
-
 int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	int x;
         struct AAhooks *AAhook=LIBGGI_PRIVATE(vis);
                                                                                         	
-	DPRINT("X setpalette.\n");
-	if (colormap==NULL || start+len >AA_PRIV(vis)->nocols)
+	DPRINT("AA setpalette.\n");
+	if (vis->palette==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
 		return -1;
 
-	memcpy(AA_PRIV(vis)->colormap+start,colormap,len*sizeof(ggi_color));
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
-       	for(x=start;x<start+len;x++)
+       	for(x=start; x<start+len; x++)
 	{
-		aa_setpalette(AAhook->pal, x, AA_PRIV(vis)->colormap[x].r>>8,
-       				 AA_PRIV(vis)->colormap[x].g>>8, AA_PRIV(vis)->colormap[x].b>>8 );
+		aa_setpalette(AAhook->pal, x, vis->palette[x].r>>8,
+       				 vis->palette[x].g>>8, 
+       				 vis->palette[x].b>>8 );
 	}
 
 	return 0;
 }
-
-int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
-{
-	if (colormap==NULL || start+len >AA_PRIV(vis)->nocols)
-		return -1;
-
-	memcpy(colormap,AA_PRIV(vis)->colormap+start,len*sizeof(ggi_color));
-
-	return 0;
-}
-  

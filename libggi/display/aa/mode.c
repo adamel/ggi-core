@@ -1,6 +1,7 @@
 /* 
    Graphics library for GGI. Mode management.
 
+   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
@@ -33,18 +34,21 @@
 int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	switch(num) {
-		case 0: strcpy(apiname  ,"display-aa");
-			strcpy(arguments,"");
+		case 0: strcpy(apiname, "display-aa");
+			strcpy(arguments, "");
 			return 0;
-		case 1: strcpy(apiname ,"generic-stubs");
-			strcpy(arguments,"");
+		case 1: strcpy(apiname, "generic-stubs");
+			strcpy(arguments, "");
 			return 0;
-		case 2:
+		case 2: strcpy(apiname, "generic-color");
+			strcpy(arguments, "");
+			return 0;
+		case 3:
 			if(LIBGGI_MODE(vis)->graphtype!=GT_8BIT)
 				return -1;
 
 			sprintf(apiname, "generic-linear-8");
-			strcpy(arguments,"");
+			strcpy(arguments, "");
 			return 0;
 	}
 	return -1;
@@ -58,6 +62,9 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
+	/* Palette -- it's all zero, you better call ggiSetPalette() */
+	vis->palette = _ggi_malloc(256*sizeof(ggi_color));
+
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
@@ -70,29 +77,7 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	}
 
-	/* Override the color operations for 8 bit palette. */
-	if (AA_PRIV(vis)->colormap) { 
-		free(AA_PRIV(vis)->colormap);AA_PRIV(vis)->colormap=NULL;
-	}
-
-	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
-
-		int x;
-		AA_PRIV(vis)->nocols=256;
-		AA_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
-		for(x=0;x<AA_PRIV(vis)->nocols;x++)
-		{
-			AA_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
-			AA_PRIV(vis)->colormap[x].g=((x&0x1c)>>2)*0x2492;
-			AA_PRIV(vis)->colormap[x].b=((x&0x03)   )*0x5555;
-		}
-		vis->opcolor->mapcolor=GGImapcolor;
-		vis->opcolor->setpalvec=GGIsetpalvec;
-		vis->opcolor->getpalvec=GGIgetpalvec;
-		vis->opcolor->unmappixel=GGIunmappixel;
-		/* This is just to trigger the initial setup. */
-		GGIsetpalvec(vis,0,256,AA_PRIV(vis)->colormap);
-	}
+	vis->opcolor->setpalvec=GGIsetpalvec;
 
 	return 0;
 }
@@ -137,7 +122,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	tm->visible.x = tm->virt.x=aa_imgwidth (aahook->context);
 	tm->visible.y = tm->virt.y=aa_imgheight(aahook->context);
 
-	/* Fill in ggi_pixelformat; FIXME shifts, get from X */
+	/* Fill in ggi_pixelformat */
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->clut_mask = 0xFF;

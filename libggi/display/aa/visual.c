@@ -50,7 +50,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	aainfo->lock=0;
 	aainfo->context=0;
-	aainfo->colormap=NULL;
 	
 	/* Get options from environment variable AAOPTS */
 	if(!aa_parseoptions(NULL, NULL, NULL, NULL))
@@ -96,9 +95,7 @@ int GGIdlcleanup(ggi_visual *vis)
 			aa_uninitkbd(aainfo->context);
 			aa_close(aainfo->context);
 		}
-		if(aainfo->colormap)
-			free(aainfo->colormap);
-		
+
 		free(LIBGGI_PRIVATE(vis));
 	}
 	
