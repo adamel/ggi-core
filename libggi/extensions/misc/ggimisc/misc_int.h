@@ -51,9 +51,9 @@ typedef struct misc_ext {
 	ggimiscfunc_setsplitline  *setsplitline;
 	ggimiscfunc_getraypos     *getraypos;
 	ggimiscfunc_waitraypos    *waitraypos;
-	void *private;
+	void *priv;
 } miscext;
 
-#define LIBGGI_MISCEXT(vis) ((miscext *)LIBGGI_EXT(vis,ggiMiscID))
+#define LIBGGI_MISCEXT(vis) ((miscext *)LIBGGI_EXT(vis, ggiMiscID))
 
 #endif /* _GGI_MISC_INT_H */

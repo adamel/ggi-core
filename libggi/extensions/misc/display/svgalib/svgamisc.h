@@ -70,6 +70,6 @@ struct svgamisc_priv
 	unsigned short CRTI,CRTD;
 };
 #define SVGAMISC_PRIV(vis) ((struct svgamisc_priv*) \
-	(LIBGGI_MISCEXT(vis)->private))
+	(LIBGGI_MISCEXT(vis)->priv))
 
 #endif /* _GGI_SVGAMISC_H */
