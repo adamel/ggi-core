@@ -189,7 +189,7 @@ Synopsis
   int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
 		     uint32 origin, uint32 flags);
 
-  int gii_input_t giiClose(gii_input_t inp);
+  int giiClose(gii_input_t inp);
 
 
 Description
@@ -253,12 +253,12 @@ default modes, etc.
 Return value
 ------------
 
-`giiOpen` and `giiJoin` return the opened or joined input, or `NULL`
+`giiOpen` and `giiJoinInputs` return the opened or joined input, or `NULL`
 for error.  The `gii_input_t` type is opaque to the programmer and can
 only be used through GII functions.
 
 
-`giiClose` returns `GGI_OK` (== 0) for OK, otherwise an
+`giiClose` returns `GGI_OK` (== 0) on success, otherwise an
 :man:`gii-error(3)` code.
 
 
