@@ -79,7 +79,8 @@ int GGI_X_flush(ggi_visual *vis)
 	if (x=_ggiTryLock(xhook->XLibLock))
 	{
 		DPRINT("TRYLOCK fail %d !\n",x);
-		return -EAGAIN;
+		printf("FIXME!!! - TryLock is wrong here!\n");
+		return 0;
 	}
 
 	MANSYNC_ignore(vis);
