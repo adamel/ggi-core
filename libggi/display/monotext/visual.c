@@ -128,7 +128,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		priv->parent->input = NULL; /* destroy old reference */
 	}
 	
-	MONOTEXT_PRIV(vis) = priv;
+	LIBGGI_PRIVATE(vis) = priv;
 
 	vis->opdisplay->getmode   = GGI_monotext_getmode;
 	vis->opdisplay->setmode   = GGI_monotext_setmode;
