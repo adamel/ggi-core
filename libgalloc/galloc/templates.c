@@ -910,7 +910,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		 * be more opaque.
 		 */
 		if (tmp2->master) tmp2->master = tmp2->master->master;
-		if (ggiGA_FULLTYPE(tmp2) == GA_RT_RESLIST_TAGHEAD) {
+		if (ggiGAIsTagHead(tmp2)) {
 			((ggiGA_taghead_t)tmp2)->left2 = NULL;
 			((ggiGA_taghead_t)tmp2)->right2 = NULL;
 		}	/* if */
@@ -1429,7 +1429,7 @@ int ggiGA_default_mode_precheck (CALLBACK_ARGS)
 
 int ggiGA_default_precheck (CALLBACK_ARGS)
 {
-	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
+	if (ggiGAIsTagHead(res)) {
 		fprintf(stderr, "Tag group heads not yet implemented\n");
 		return -1;
 	}	/* if */
@@ -1529,7 +1529,7 @@ int ggiGA_default_tank_check (CALLBACK_ARGS)
 
 int ggiGA_default_check (CALLBACK_ARGS)
 {
-	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
+	if (ggiGAIsTagHead(res)) {
 		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
 			DEBUG_INFO);
 		return -1;
@@ -1557,7 +1557,7 @@ int ggiGA_default_uncheck (CALLBACK_ARGS)
 {
 	LIB_ASSERT(0 /* You probably don't want default uncheck callback */);
 
-	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
+	if (ggiGAIsTagHead(res)) {
 		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
 			DEBUG_INFO);
 	}	/* if */
@@ -1619,7 +1619,7 @@ int ggiGA_default_tank_set (CALLBACK_ARGS)
 
 int ggiGA_default_set(CALLBACK_ARGS)
 {
-	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
+	if (ggiGAIsTagHead(res)) {
 		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
 			DEBUG_INFO);
 		return 2;
@@ -1656,10 +1656,138 @@ int ggiGA_default_release(CALLBACK_ARGS)
 }	/* ggiGA_default_release */
 
 
+#if 0
+
+/* ---------------------------------------------------------------------- */
+/* New template.							  */
+/* ---------------------------------------------------------------------- */
+
+int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
+			  ggiGA_resource_handle *handle, 
+			  struct ggiGA_template_state *state,
+			  void *privstate)
+{
+	ggiGA_resource_list haslist = NULL;
+	ggiGA_resource_list reqlist = NULL;
+	ggiGA_resource_list releaselist = NULL;
+
+	ggiGA_resource_handle tmp1 = NULL;
+	ggiGA_resource_handle tmp2 = NULL;
+	ggiGA_resource_list reslist = NULL;
+	int hasDependentResources = 0;
+
+	int rc = GALLOC_OK;
+
+
+	if (list == NULL) return GGI_EARGINVAL;
+	if (handle == NULL) return GGI_EARGINVAL;
+	if (handle[0] == NULL) return GALLOC_ESPECIFY;
+
+	reqlist = list[0];
+	req = handle[0];
+
+	rc = ggiGAGet(vis, &reslist);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	GALLOCDPRINT("reslist = %p\n", reslist);
+
+	rc = ggiGAFind(reqlist, req);
+	if (rc != GALLOC_OK) {
+		/* not in this list! */
+		rc = GALLOC_EUNAVAILABLE;
+		goto err0;
+	}	/* if */
+
+	res = ggiGAHandle(reslist, reqlist, req);
+
+	/* We have option of doing more thorough sanity checking here. */
+	if (res == NULL) {
+		rc = GALLOC_EFAILED;
+		goto err0;
+	}	/* if */
+
+
+	/* Make a copy of the haslist, with links back to the master copy. */
+	rc = ggiGACopyList(GA_HASLIST(vis), &haslist);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) return rc;
+
+	ggiGA_basic_parse_list(haslist);
+	reset_haslist(vis, haslist);
+	reset_state(vis, state, privstate);
+
+	state->haslist = haslist;
+
+	/* Make a copy of the request, with cleared master links. */
+	rc = ggiGACopyList(request, &reqlist);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	if (rc != GALLOC_OK) return rc;
+	ggiGA_basic_parse_list(reqlist);
+	tmp1 = reqlist;
+	while (tmp1 != NULL) {
+		tmp1->master = NULL;
+		tmp1 = tmp1->next;
+	}	/* while */
+
+
+	/* First check, if there are resources depending on res.
+	 * If hasDependenResources is false, releaselist contains the
+	 * resource to release. If true, releaselist contains the
+	 * dependent resource additionally.
+	 */
+	hasDependentResources = ggiGAGetDependentResources(reslist, res,
+							&releaselist);
+	if (hasDependentResources) {
+
+		/* Check, if the other resources
+		 * can be released, too.
+		 * In most cases, it is ok to let motors
+		 * and carbs continue to exist w/o the
+		 * tank, but not the other way around.
+		 */
+		if (!ggiGAIsSafe2Release(releaselist)) {
+			rc = GALLOC_EFAILED;
+			goto err1;
+		}	/* if */
+	}	/* if */
+
+	/* Now release res including all resources depend on it.
+	 * state and privstate is needed for the do_callback function.
+	 */
+	rc = ggiGAReleaseResources(releaselist, state, privstate);
+	if (rc != GALLOC_OK) goto err1;
+	goto install;
+
+
+ install:
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	rc = ggiGARemoveList(reslist, &releaselist);
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	rc = ggiGAEmptyList(&(GA_RESLIST(vis)));
+	LIB_ASSERT(rc == GALLOC_OK);
+
+	rc = ggiGACopyList(reslist, &(GA_RESLIST(vis)));
+	LIB_ASSERT(rc == GALLOC_OK);
+	return rc;
+
+ err1:
+	LIB_ASSERT(rc == GALLOC_OK);
+	ggiGAEmptyList(&request);
+ err0:
+	LIB_ASSERT(rc == GALLOC_OK);
+	ggiGAEmptyList(&reslist);
+	return rc;
+
+}	/* ggiGARelease_template */
+
+#else
+
 /* ---------------------------------------------------------------------- */
 /* Old templates, slated for replacement by the above.                    */
 /* ---------------------------------------------------------------------- */
-
 
 int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			  ggiGA_resource_handle *handle, 
@@ -1739,7 +1867,12 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			tmp = ggiGAHandle(GA_RESLIST(vis),
 					  reslist, resnext);
 
-			//			rc = release(vis, tmp);
+			//rc = release(vis, tmp);
+#if 0
+			rc = do_callback(vis, reslist, GA_CB_RELEASE,
+					tmp, compound, taghead,
+					tmp->master, state, privstate);
+#endif
 			LIB_ASSERT(rc == GALLOC_OK);
 
 			tmp = ggiGAHandle(reqlist, reslist, resnext);
@@ -1788,3 +1921,5 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	return rc;
 
 }	/* ggiGARelease_template */
+
+#endif
