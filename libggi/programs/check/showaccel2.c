@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
 			pal[c].b=(128-abs(128-c))*7*64;
 		}
 		/* And send it to the visual. In case we are in a 
-		 * non-palletized mode, this simply fails.
+		 * non-palettized mode, this simply fails.
 		 */
 		ggiSetPalette(vis,0,256,pal);
 
