@@ -140,7 +140,7 @@ static void testcase3(const char *desc)
 	err = ggiInit();
 	printassert(err == GGI_OK, "ggiInit failed with %i\n", err);
 
-	vis = ggiOpen("memory", NULL);
+	vis = ggiOpen(NULL);
 	printassert(vis != NULL, "ggiOpen() failed\n");
 
 	err = ggiCheckSimpleMode(vis, GGI_AUTO, GGI_AUTO, 2, GT_AUTO, &mode);
