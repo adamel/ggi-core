@@ -38,9 +38,9 @@
 
 /* NEVER do this in your own programs. They will break without warning. */
 #define mem_vaddr unsigned long
-#include <ggi/kgi.h>
+#include <kgi/kgi.h>
+#include <kgi/ioctl.h>
 
-#include <ggi/ggi_commands.h>
 #define _BUILDING_LIBGGI
 #include <ggi/libggi.h>
 #include "../include/structs.h"
@@ -98,6 +98,11 @@ void toup(char *what)
 { do{*what=toupper(*what);}while(*what++); }
 
 #define verb(a,b) do{ if (verbose>=a) printf(b,token);}while(0)
+
+int ggi_ioctl(int arg, void *data)
+{
+  return ioctl(vis->fd,arg,data);
+}
 
 void parse_file(char *name)
 { char buffer[1024],*token;
@@ -160,11 +165,6 @@ void parse_file(char *name)
       verb(1,"%s\n"); }
   }
   if (ggi_ioctl(MONITOR_SETINFO,&mondptr)) { perror("ggi_ioctl : "); }
-}
-
-int ggi_ioctl(int arg, void *data)
-{
-  return ioctl(vis->fd,arg,data);
 }
 
 #define ggiPrintf(vis,x,y,args...) \

@@ -190,10 +190,10 @@ void ge_bounce(void)
       if (lx==(int)x&&ly==(int)y) continue;
       c++;c&=0xff;if (!c) c++;
       ggiSetGCForeground(visual,0);
-      ggiDrawCircle(visual,xx[c],yy[c],5);
+      ggiDrawBox(visual,xx[c]-5,yy[c]-5,xx[c]+5,yy[c]+5);
       lx=xx[c]=x;ly=yy[c]=y;
       ggiSetGCForeground(visual,c);
-      ggiDrawCircle(visual,xx[c],yy[c],5);
+      ggiDrawBox(visual,xx[c]-5,yy[c]-5,xx[c]+5,yy[c]+5);
 /*      if (!(c&33)) usleep(1);*/
     }
   }
@@ -237,14 +237,18 @@ void ge_pong(void)
     h=y;if (h<10) h=10;if (h>=ysize-10) h=ysize-11;
     ggiDrawBox(visual,0,h-10,5,20);
     ggiDrawBox(visual,xsize-6,h-10,5,20);
+#if 0
     ggiDrawCircle(visual,x,y,3);
     ggiDrawCircle(visual,x,y,2);
     ggiDrawCircle(visual,x,y,1);
+#endif
     x+=dx;y+=dy;
+#if 0
     ggiSetGCForeground(visual,64);
     ggiDrawCircle(visual,x,y,3);
     ggiDrawCircle(visual,x,y,2);
     ggiDrawCircle(visual,x,y,1);
+#endif
     ggiSetGCForeground(visual,1);
     h=y;if (h<10) h=10;if (h>=ysize-10) h=ysize-11;
     ggiDrawBox(visual,0,h-10,5,20);
@@ -340,10 +344,10 @@ void blank_screen2(int interactive)
       ggiPuts(visual,10,70, hlpbuf);
       ggiPuts(visual,10,100,"Switch away to activate");
       while(!ggiKbhit(visual));
-      switch(KTYP(U(c=ggiGetc(visual))))
+      switch(KTYP(c=ggiGetc(visual)))
         { case KT_LATIN:
           case KT_LETTER:
-          switch(KVAL(U(c)))
+          switch(KVAL(c))
           {
 		case '+': if (timeout<1440) timeout++;break;
 		case '-': if (timeout>   1) timeout--;break;

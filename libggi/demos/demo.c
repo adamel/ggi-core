@@ -729,30 +729,10 @@ int main(int argc,char **argv)
 
 	for (i=0;i<64;i++) {	
 		ggiSetGCForeground(vis,pack[i]);
-		ggiDrawCircle(vis,100,100,i);
+		ggiDrawBox(vis,100-i,100-i,100+i,100+i);
 		if (ggiKbhit(vis)) break;
 	}
 
-
-	/* Circles */
-	TestName("Circle");
-	waitabit();
-
-	TestStart();
-	for (i=0; TestTime() < 3; i++) {
-		ggi_color col;
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
-
-		r=random()%100;
-		x=random()%(vx-r);
-		y=random()%(vy-r);
-
-		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-		ggiDrawCircle(vis,x,y,r);
-		if (ggiKbhit(vis)) break;
-	}
 
 	/* Asynchronous mode. From now on LibGGI is no longer
 	 * responsible for keeping display and command in sync. You need
@@ -784,7 +764,7 @@ int main(int argc,char **argv)
 		y=random()%(vy-r);
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-		ggiDrawCircle(vis,x,y,r);
+		ggiDrawBox(vis,x-r,y-r,x+r,y+r);
 
 		/* This will only _force_ an update every 1024 circles.
 		 */

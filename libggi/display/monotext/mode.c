@@ -31,8 +31,6 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 
-#include <ggi/ggi_commands.h>
-
 #include "ggi-dl.h"
 #include "internal.h"
 #include "debug.h"
@@ -77,7 +75,7 @@ static int do_getmmap(ggi_visual *vis)
 			VIS_FB_LINEAR(vis), VIS_FB_LINEAR_SIZE(vis));
 	}
 
-	return EOK;
+	return 0;
 }
 
 static int do_loadstub(ggi_visual *vis, ggi_suggest *sug)
@@ -91,7 +89,7 @@ static int do_loadstub(ggi_visual *vis, ggi_suggest *sug)
 
 	DPRINT("display-monotext: Loaded %s library.\n", sug->name);
 
-	return EOK;
+	return 0;
 }
 
 static void nuke_directbuffers(ggi_visual *vis)
@@ -118,7 +116,7 @@ static int do_setmode(ggi_visual *vis)
 
 	/* get mmap */
 
-	if ((err = do_getmmap(vis)) != EOK) {
+	if ((err = do_getmmap(vis)) != 0) {
 		return err;
 	}
 	
@@ -128,14 +126,14 @@ static int do_setmode(ggi_visual *vis)
 	strcpy(sug.name, "generic-stubs");
 	strcpy(sug.args, "");
 
-	if ((err = do_loadstub(vis, &sug)) != EOK) {
+	if ((err = do_loadstub(vis, &sug)) != 0) {
 		return err;
 	}
 
 	sprintf(sug.name, "generic-linear-8");
 	strcpy(sug.args, "");
 
-	if ((err = do_loadstub(vis, &sug)) != EOK) {
+	if ((err = do_loadstub(vis, &sug)) != 0) {
 		return err;
 	}
 
@@ -197,20 +195,20 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT("display-monotext: setmode %dx%d (gt=%d)\n",
 		mode->visible.x, mode->visible.y, mode->graphtype);
 
-	if ((err = GGIcheckmode(vis, mode)) != EOK) {
+	if ((err = GGIcheckmode(vis, mode)) != 0) {
 		return err;
 	}
 
 	memcpy(VIS_MODE(vis), mode, sizeof(ggi_mode));
 	
-	if ((err = do_setmode(vis)) != EOK) {
+	if ((err = do_setmode(vis)) != 0) {
 		DPRINT("display-monotext: setmode failed (%d).\n", err);
 		return err;
 	}
 
 	DPRINT("display-monotext: setmode succeeded.\n", vis, mode);
 
-	return EOK;
+	return 0;
 }
 
 static int calc_squish(MonotextHook *mt, ggi_mode *mode, 
@@ -242,7 +240,7 @@ static int calc_squish(MonotextHook *mt, ggi_mode *mode,
 	mt->squish.x = sq_x;
 	mt->squish.y = sq_y;
 
-	return EOK;
+	return 0;
 }
 
 int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
@@ -342,7 +340,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	return EOK;
+	return 0;
 }
 
 int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
@@ -356,7 +354,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 
 	memcpy(mode, VIS_MODE(vis), sizeof(ggi_mode));
 
-	return EOK;
+	return 0;
 }
 
 int GGIflush(ggi_visual *vis)

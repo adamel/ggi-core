@@ -10,7 +10,6 @@
 #endif
 #include <string.h>
 #include <ggi/libggi.h>
-#include <ggi/ggi_commands.h>
 
 #define samplen 512*2
 

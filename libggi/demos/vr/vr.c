@@ -118,10 +118,10 @@ int get_input(void) {
 	switch(ev.any.type) { 
 	    case evKeyPress:
 	    case evKeyRepeat:
-		switch(KTYP(U(ev.key.sym)))
+		switch(KTYP(ev.key.sym))
 		{ case KT_LATIN:
 		  case KT_LETTER:
-		  	switch(KVAL(U(ev.key.sym)))
+		  	switch(KVAL(ev.key.sym))
 		  	{
 			  case '\x1b': /* esc */
 		 	 	return 1;
@@ -143,11 +143,11 @@ int get_input(void) {
 			  case 'T':pdt.z-=10;break;
 			  case 'w':pdt.range++;calc_line();break;
 			  case 'W':pdt.range--;calc_line();break;
-			  default: printf("latin sym=%4x code=%4x (%c)\n",ev.key.sym,ev.key.code,KVAL(U(ev.key.sym)));break;
+			  default: printf("latin sym=%4x code=%4x (%c)\n",ev.key.sym,ev.key.code,KVAL(ev.key.sym));break;
 		  	}
 		  	break;
 		  default:
-		  switch(U(ev.key.sym))
+		  switch(ev.key.sym)
 		  {
 		    case K_UP: /* CrSr up */
 		    case K_P8: /* Keypad 8 */

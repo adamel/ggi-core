@@ -401,10 +401,10 @@ void main(int argc, char **argv, char **envp)
 
 				int key = ev.key.sym;
 
-				if ((KTYP(U(key)) == KT_LATIN) ||
-				    (KTYP(U(key)) == KT_LETTER))
+				if ((KTYP(key) == KT_LATIN) ||
+				    (KTYP(key) == KT_LETTER))
 
-				switch (KVAL(U(key)))
+				switch (KVAL(key))
 				{
 					case '\033':  /* Escape */
 					case 'q':

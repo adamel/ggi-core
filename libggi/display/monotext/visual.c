@@ -61,7 +61,7 @@ static void syncer_process(ggi_visual *vis)
 		while (select(0, NULL, NULL, NULL, &tv) == EINTR) {
 		}
 
-		if (kill(ppid, SYNCSIGNAL) != EOK) {
+		if (kill(ppid, SYNCSIGNAL) != 0) {
 			_exit(0);
 		}
 	}
@@ -70,7 +70,7 @@ static void syncer_process(ggi_visual *vis)
 static int parse_mode(MonotextHook *mt, char *mode)
 {
 	if (*mode == 0) {
-		return EOK;
+		return 0;
 	}
 
 	if (isdigit(mode[0]) && (mode[1] == 'x') && isdigit(mode[2])) {
@@ -85,7 +85,7 @@ static int parse_mode(MonotextHook *mt, char *mode)
 			return -1;
 		}
 
-		return EOK;
+		return 0;
 	}
 		
 	fprintf(stderr, "display-monotext: Bad mode string '%s'.\n", 
@@ -268,7 +268,7 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-monotext: GGIdlcleanup done.\n");
 
-	return EOK;
+	return 0;
 }
 
 #include "ggidlinit.h"

@@ -172,10 +172,10 @@ int waehle_aus(void)
    z=ggiGetc(vis);
    vline(x,32);hline(y,32);
 
-   switch(KTYP(U(z)))
+   switch(KTYP(z))
    { case KT_LETTER:
      case KT_LATIN:
-       switch(KVAL(U(z)))
+       switch(KVAL(z))
        { case '0': l=1;break;
          case '1': l=1;break;
          case '2': l=4;break;
@@ -190,7 +190,7 @@ int waehle_aus(void)
          case 'e':x=xs-1;y=ys-1;/* End */break;
        }
     default:
-      switch(U(z))
+      switch(z)
       {
 	case K_UP   :if (y>=l) y-=l;break;
 	case K_LEFT :if (x>=l) x-=l;break;
@@ -210,7 +210,7 @@ int waehle_aus(void)
 	   }
      }
    }
- }while(z!=U(27));
+ }while(z!=27);
  return(mode);
 }
 

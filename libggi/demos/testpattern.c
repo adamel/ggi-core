@@ -251,6 +251,8 @@ void testpattern(void)
 		ggiDrawHLine(vis,0,PARTY(i),xmax);
 	}
 
+#define ggiDrawCircle(v,x,y,r) ggiDrawBox(v,(x)-(r),(y)-(r),(x)+(r),(y)+(r))
+
 	ggiDrawCircle(vis,PARTX(1),PARTY(1),PARTHEIGHT);
 	ggiDrawCircle(vis,PARTX(PARTSHOR-1),PARTY(1),PARTHEIGHT);
 	ggiDrawCircle(vis,PARTX(1),PARTY(PARTSVERT-1),PARTHEIGHT);

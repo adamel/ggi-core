@@ -62,7 +62,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 			mt->rgb_to_grey[(r << 10) | (g << 5) | b];
 	}
 	
-	return EOK;
+	return 0;
 }
 
 int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
@@ -79,7 +79,7 @@ int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		*colormap = mt->colormap[start];
 	}
 
-	return EOK;
+	return 0;
 }
 
 /* Do closest-match-mapping.
@@ -137,5 +137,5 @@ int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
 
 	*col = mt->colormap[pixel];
 
-	return EOK;	
+	return 0;	
 }

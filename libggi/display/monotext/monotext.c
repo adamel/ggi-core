@@ -30,6 +30,7 @@
 #include <unistd.h>
 #include <signal.h>
 #include <math.h>
+#include <string.h>
 
 #include <ggi/ggi.h>
 #include <ggi/libggi.h>
@@ -424,7 +425,7 @@ int monotextFlush(ggi_visual *vis)
 	int ex = MIN(mt->modified_br.x, vis->gc->clipbr.x);
 	int ey = MIN(mt->modified_br.y, vis->gc->clipbr.y);
 
-	int err = EOK;
+	int err = 0;
 
 
 	/* clear 'dirty region' */
@@ -558,7 +559,7 @@ int monotextOpen(ggi_visual *vis)
 	_sync_vis = vis;
 	signal(SYNCSIGNAL, do_flush_SYNC);
 
-	return EOK;
+	return 0;
 }
 
 int monotextClose(ggi_visual *vis)
@@ -572,5 +573,5 @@ int monotextClose(ggi_visual *vis)
 		free(mt->colormap);
 	}
 
-	return EOK;
+	return 0;
 }
