@@ -35,9 +35,7 @@ static uint32 translate_sym(uint32 sym)
 		return GGI_KEY_CAPSLOCK;
 	}
 
-	sym ^= 0xf000;   /* undo some Linux braindamage */
-		
-	return (sym & 0xff) | ((sym << 8) & 0xffff0000);
+	return sym ^ 0xf000;   /* undo some Linux braindamage */
 }
 
 static uint32 translate_label(uint32 sym, int shift)
