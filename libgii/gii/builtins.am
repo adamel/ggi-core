@@ -1,0 +1,29 @@
+filterdir=$(top_srcdir)/filter
+inputdir=$(top_srcdir)/input
+
+_filter_mouse.c:
+	sed  "/GIIdlinit/s//filter_mouse/" $(filterdir)/mouse/filter.c > $@
+_filter_keytrans.c:
+	sed  "/GIIdlinit/s//filter_keytrans/" $(filterdir)/keytrans/filter.c > $@
+_filter_save.c:
+	sed  "/GIIdlinit/s//filter_save/" $(filterdir)/save/filter.c > $@
+_filter_tcp.c:
+	sed  "/GIIdlinit/s//filter_tcp/" $(filterdir)/tcp/filter.c > $@
+_helper_libtcp.c:
+	cp $(inputdir)/tcp/libtcp.c $@
+
+# filters
+if BUILTIN_FILTER_MOUSE
+builtins_sources += _filter_mouse.c
+endif
+if BUILTIN_FILTER_KEYTRANS
+builtins_sources += _filter_keytrans.c
+endif
+if BUILTIN_FILTER_SAVE
+builtins_sources += _filter_save.c
+endif
+if BUILTIN_FILTER_TCP
+builtins_sources  += _filter_tcp.c
+builtins_sources  += _helper_libtcp.c
+builtins_includes += -I$(top_srcdir)/input/tcp
+endif
