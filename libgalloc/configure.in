@@ -255,6 +255,7 @@ CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
 if test "x$use_debug" = "xyes"; then
   AC_DEFINE(DEBUG)
+  CFLAGS="$CFLAGS -DDEBUG"
   if test "$ac_cv_prog_gcc" = "yes"; then
 dnl    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes -Winline -W"
     CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
