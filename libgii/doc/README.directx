@@ -24,8 +24,8 @@ I) Software needed:
 II) Patching:
 
 	The dinput.h file in the DirectX SDK is broken, so there is a patch
-	that needs to be applied to it.
-	See libgii/display/directx/man.txt for details.
+	that needs to be applied to it. More details are available here:
+	http://www.ggi-project.org/documentation/libgii/current/input-directx.7.html
 
 III) Compilation:
 	- from libgii directory
