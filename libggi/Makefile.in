@@ -13,8 +13,6 @@ top_confdir = ${top_distdir}/config
 LIBGGI_TOPLEVEL=${top_srcdir}
 TOPLEVEL=${top_distdir}
 
-include ${top_confdir}/rules/defs
-
 VERSION=$(shell cat ./.version)
 SOMAJOR=$(shell cat ./.version | cut -d. -f1)
 SOMINOR=$(shell cat ./.version | cut -d. -f2-)

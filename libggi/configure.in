@@ -10,10 +10,20 @@ top_confdir="$top_distdir/config"
 MKDIRTREE="$top_confdir/scripts/mkdirtree"
 INSTALL="$top_confdir/scripts/install"
 
-
 TAG1="TaG1"
 ggi_confdir="/etc/ggi"
 ggi_conffile="libggi.conf"
+
+echo $OS
+if test "x$OS" = "x"; then
+  OS=`uname -s`
+fi
+if test "x$cpu" = "x"; then
+  cpu=`uname -m`
+fi
+if test "x$release" = "x"; then
+  release=`uname -r`
+fi
 
 dnl Targets
 build_x_target="auto"
@@ -402,8 +412,6 @@ INCLUDES='-I${top_srcdir}/include -I${top_srcdir}/../../include'
 dnl ========================================================================
 dnl System specific things
 
-OS=linux
-
 dnl Add some debugging flags if we have gcc
 if test "x$ac_cv_prog_CC" = "xgcc"; then
   CFLAGS="$CFLAGS -pedantic -Wall"
@@ -412,6 +420,9 @@ fi
 dnl ========================================================================
 dnl Write output
 
+AC_SUBST(OS)
+AC_SUBST(cpu)
+AC_SUBST(release)
 AC_SUBST(ggi_confdir)
 AC_SUBST(ggi_conffile)
 AC_SUBST(top_distdir)

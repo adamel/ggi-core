@@ -16,9 +16,9 @@ libdir = @libdir@
 mandir = @mandir@
 includedir = @includedir@
 
-ifndef _DEFS_MH_
-include ${top_confdir}/rules/defs
-endif
+OS = @OS@
+cpu = @cpu@
+release = @release@
 
 GGILIBS=-lggi
 
