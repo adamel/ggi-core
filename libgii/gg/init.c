@@ -28,6 +28,7 @@
 #include "plat.h"
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 
 #include <ggi/internal/gg.h>
 
@@ -70,6 +71,19 @@ int ggInit(void)
 			return GGI_EARGINVAL;
 		}
         }
+	/* parse -banswar flag (easier done here due to code layout) */
+	if (_gg_optlist[_GG_OPT_BANSWAR].result != "n") {
+		errno = 0;
+#ifdef GG_HAVE_INT64
+		swars_enabled = ~strtoull(_gg_optlist[_GG_OPT_BANSWAR].result,
+					  NULL, 16);
+#else
+		swars_enabled = ~strtoul(_gg_optlist[_GG_OPT_BANSWAR].result,
+					 NULL, 16);
+#endif
+		if (errno) fprintf(stderr, "LibGG: bad -banswar\n");
+	}
+
 
 	ret = _ggInitLocks();
 	if (ret != 0) {

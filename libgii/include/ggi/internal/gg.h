@@ -45,6 +45,8 @@ extern gg_option _gg_optlist[];
 #define _GG_OPT_SCHEDHZ      2
 #define _GG_OPT_BANSWAR      3
 
+/* Parsed result of -banswar flag */
+extern enum gg_swartype swars_enabled;
 
 /*
 ******************************************************************************
@@ -64,7 +66,6 @@ int _gg_cleanup_graceful(void);
 int _ggInitLocks(void);
 
 void _ggExitLocks(void);
-
 
 __END_DECLS
 
