@@ -54,21 +54,21 @@ static uint32 translate_key(KeySym sym)
 	switch(sym) { 
 		case XK_VoidSymbol: return GGI_KEY_VOID;
 
-		case XK_BackSpace : return LATIN_KEY(8);
-		case XK_Tab       : return LATIN_KEY(9);
-		case XK_Clear	  : return LATIN_KEY(11); /* ??? */
-		case XK_Linefeed  : return GGI_KEY_ENTER;
-		case XK_Return    : return GGI_KEY_ENTER;
-		case XK_Pause	  : break; /* ??? */
-		case XK_Scroll_Lock: break;
-		case XK_Sys_Req   : break;
-		case XK_Escape  : return LATIN_KEY(27);
-		case XK_Delete	: return LATIN_KEY(127);
+		case XK_BackSpace : return GGI_KV_BackSpace;
+		case XK_Tab       : return GGI_KV_Tab;
+		case XK_Clear	  : return GGI_KEY_CLEAR;
+		case XK_Linefeed  : return GGI_KV_Linefeed;
+		case XK_Return    : return GGI_KV_Return;
+		case XK_Pause	  : return GGI_KEY_PAUSE;
+		case XK_Scroll_Lock: return GGI_KEY_SCROLLLOCK;
+		case XK_Sys_Req   : return GGI_KEY_SYSREQ;
+		case XK_Escape  : return GGI_KV_Escape;
+		case XK_Delete	: return GGI_KV_Delete;
 
 		/* Japanese Language shifts not yet */
 
 		/* Cursor control & motion */
-		case XK_Home	: break; /* ??? */
+		case XK_Home	: return GGI_KEY_HOME;
 		case XK_Left    : return GGI_KEY_LEFT;
 		case XK_Up      : return GGI_KEY_UP;
 		case XK_Right   : return GGI_KEY_RIGHT;
@@ -85,51 +85,51 @@ static uint32 translate_key(KeySym sym)
 #if defined(GGI_DGA_TARGET) && defined(DGA_ABORT_HOTKEY)
 		ggiPanic("display-XF86DGA: Abort hotkey pressed\n");
 #else
-		break;
+		return GGI_KEY_END;
 #endif
-		case XK_Begin	: break;
+		case XK_Begin	: return GGI_KEY_BEGIN;
 
 		/* Misc Functions */
 		case XK_Select	: return GGI_KEY_SELECT;
-		case XK_Print	: break;
-		case XK_Execute	: break;
+		case XK_Print	: return GGI_KEY_PRINTSCREEN;
+		case XK_Execute	: return GGI_KEY_EXECUTE;
 		case XK_Insert	: return GGI_KEY_INSERT;
 		case XK_Undo	: return GGI_KEY_UNDO;
-		case XK_Redo	: break;
-		case XK_Menu	: break;
-		case XK_Cancel	: break;
+		case XK_Redo	: return GGI_KEY_REDO;
+		case XK_Menu	: return GGI_KEY_MENU;
+		case XK_Cancel	: return GGI_KEY_CANCEL;
 		case XK_Find	: return GGI_KEY_FIND;
 		case XK_Help	: return GGI_KEY_HELP;
 		case XK_Break	: return GGI_KEY_BREAK;
-		case XK_Mode_switch : break;
-		case XK_Num_Lock: break;
+		case XK_Mode_switch : return GGI_KEY_MODESWITCH;
+		case XK_Num_Lock: return GGI_KEY_NUMLOCK;
 
 		/* Keypad Functions */
 
-		case XK_KP_Space: break;
-		case XK_KP_Tab	: break;
-		case XK_KP_Enter: return GGI_KEY_PENTER;
-		case XK_KP_F1	: break;
-		case XK_KP_F2	: break;
-		case XK_KP_F3	: break;
-		case XK_KP_F4	: break;
-		case XK_KP_Home	: return GGI_KEY_P7;
-		case XK_KP_Left : return GGI_KEY_P4;
-		case XK_KP_Up	: return GGI_KEY_P8;
-		case XK_KP_Right: return GGI_KEY_P6;
-		case XK_KP_Down : return GGI_KEY_P2;
-		case XK_KP_Prior: return GGI_KEY_P9;
-		case XK_KP_Next	: return GGI_KEY_P3;
-		case XK_KP_End	: return GGI_KEY_P1;
-		case XK_KP_Begin: break;
-		case XK_KP_Insert: return GGI_KEY_P0;
+		case XK_KP_Space : return GGI_KEY_PSPACE;
+		case XK_KP_Tab	 : return GGI_KEY_PTAB;
+		case XK_KP_Enter : return GGI_KEY_PENTER;
+		case XK_KP_F1	 : return GGI_KEY_PF1;
+		case XK_KP_F2	 : return GGI_KEY_PF2;
+		case XK_KP_F3	 : return GGI_KEY_PF2;
+		case XK_KP_F4	 : return GGI_KEY_PF4;
+		case XK_KP_Home	 : return GGI_KEY_P7;
+		case XK_KP_Left  : return GGI_KEY_P4;
+		case XK_KP_Up	 : return GGI_KEY_P8;
+		case XK_KP_Right : return GGI_KEY_P6;
+		case XK_KP_Down  : return GGI_KEY_P2;
+		case XK_KP_Prior : return GGI_KEY_P9;
+		case XK_KP_Next	 : return GGI_KEY_P3;
+		case XK_KP_End	 : return GGI_KEY_P1;
+		case XK_KP_Begin : return GGI_KEY_PBEGIN;
+		case XK_KP_Insert: return GGI_KEY_PINSERT;
 		case XK_KP_Delete: return GGI_KEY_PDOT;
-		case XK_KP_Equal: break;
-		case XK_KP_Multiply: return GGI_KEY_PSTAR;
-		case XK_KP_Add	: return GGI_KEY_PPLUS;
-		case XK_KP_Separator: break;
-		case XK_KP_Subtract: return GGI_KEY_PMINUS;
-		case XK_KP_Decimal: return GGI_KEY_PDOT;
+		case XK_KP_Equal : return GGI_KEY_PEQUAL;
+		case XK_KP_Multiply : return GGI_KEY_PSTAR;
+		case XK_KP_Add	    : return GGI_KEY_PPLUS;
+		case XK_KP_Separator: return GGI_KEY_PSEPARATOR;
+		case XK_KP_Subtract : return GGI_KEY_PMINUS;
+		case XK_KP_Decimal  : return GGI_KEY_PDOT;
 		case XK_KP_Divide: return GGI_KEY_PSLASH;
 
 		case XK_KP_0	: return GGI_KEY_P0;
@@ -182,21 +182,21 @@ static uint32 translate_key(KeySym sym)
 		
 		/* Modifiers */
 
-		case XK_Shift_L: return GGI_KEY_SHIFTL;
-		case XK_Shift_R: return GGI_KEY_SHIFTR;
-		case XK_Control_L: return GGI_KEY_CTRLL;
-		case XK_Control_R: return GGI_KEY_CTRLR;
-		case XK_Caps_Lock: return GGI_KEY_STICKY_SHIFT;
-		case XK_Shift_Lock: return GGI_KEY_LOCKED_SHIFT;
+		case XK_Shift_L   : return GGI_KEY_SHIFTL;
+		case XK_Shift_R   : return GGI_KEY_SHIFTR;
+		case XK_Control_L : return GGI_KEY_CTRLL;
+		case XK_Control_R : return GGI_KEY_CTRLR;
+		case XK_Caps_Lock : return GGI_KEY_CAPSLOCK;
+		case XK_Shift_Lock: return GGI_KEY_SHIFTLOCK;
 
-		case XK_Meta_L: return GGI_KEY_ALTL;
-		case XK_Meta_R: return GGI_KEY_ALTR;
-		case XK_Alt_L: return GGI_KEY_ALTL:
-		case XK_Alt_R: return GGI_KEY_ALTR;
-		case XK_Super_L: break;
-		case XK_Super_R: break;
-		case XK_Hyper_L: break;
-		case XK_Hyper_R: break;
+		case XK_Meta_L : return GGI_KEY_ALTL;
+		case XK_Meta_R : return GGI_KEY_ALTR;
+		case XK_Alt_L  : return GGI_KEY_ALTL;
+		case XK_Alt_R  : return GGI_KEY_ALTR;
+		case XK_Super_L: return GGI_KEY_SUPERL;
+		case XK_Super_R: return GGI_KEY_SUPERR;
+		case XK_Hyper_L: return GGI_KEY_HYPERL;
+		case XK_Hyper_R: return GGI_KEY_HYPERR;
 
 		/* ISO 9995 Function and Modifier Keys missing */
 		/* 3270 Terminal Keys missing */
