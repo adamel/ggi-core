@@ -77,7 +77,7 @@ void waitabit(void)
 	do {
 		key = ggiGetc(vis);
 
-	} while ((key == GII_KEY_VOID) || (GII_KTYP(key) == GII_KT_SHIFT));
+	} while ((key == GIIK_VOID) || (GII_KTYP(key) == GII_KT_SHIFT));
 #endif
 
 	if ((key == 'q') || (key == 'Q'))	/* Q pressed */

@@ -57,38 +57,38 @@ static int translate_key(int key, uint16 *modifiers)
 	
 	switch (key) {
 
-		case '\015':		return GII_KEY_ENTER;
+		case '\015':		return GIIK_ENTER;
 
-		case KEY_BREAK:		return GII_KEY_BREAK;
-		case KEY_DOWN:		return GII_KEY_DOWN;
-		case KEY_UP:		return GII_KEY_UP;
-		case KEY_LEFT:		return GII_KEY_LEFT;
-		case KEY_RIGHT:		return GII_KEY_RIGHT;
+		case KEY_BREAK:		return GIIK_BREAK;
+		case KEY_DOWN:		return GIIK_DOWN;
+		case KEY_UP:		return GIIK_UP;
+		case KEY_LEFT:		return GIIK_LEFT;
+		case KEY_RIGHT:		return GIIK_RIGHT;
 		case KEY_BACKSPACE:	return LATIN_KEY(8);
 
-		case KEY_DC:		return GII_KEY_REMOVE;
-		case KEY_IC:		return GII_KEY_INSERT;
-		case KEY_EIC:		return GII_KEY_INSERT;  /* ??? */
-		case KEY_SF:		return GII_KEY_SCROLLFORW;
-		case KEY_SR:		return GII_KEY_SCROLLBACK;
-		case KEY_NPAGE:		return GII_KEY_PGDN;
-		case KEY_PPAGE:		return GII_KEY_PGUP;
-		case KEY_ENTER:		return GII_KEY_ENTER;
-		case KEY_SRESET:	return GII_KEY_SAK;   /* ??? */
-		case KEY_RESET:		return GII_KEY_BOOT;  /* ??? */
-		case KEY_A1:		return GII_KEY_HOME;
-		case KEY_A3:		return GII_KEY_PGUP;
-		case KEY_C1:		return GII_KEY_END;
-		case KEY_C3:		return GII_KEY_PGDN;
+		case KEY_DC:		return GIIK_REMOVE;
+		case KEY_IC:		return GIIK_INSERT;
+		case KEY_EIC:		return GIIK_INSERT;  /* ??? */
+		case KEY_SF:		return GIIK_SCROLLFORW;
+		case KEY_SR:		return GIIK_SCROLLBACK;
+		case KEY_NPAGE:		return GIIK_PGDN;
+		case KEY_PPAGE:		return GIIK_PGUP;
+		case KEY_ENTER:		return GIIK_ENTER;
+		case KEY_SRESET:	return GIIK_SAK;   /* ??? */
+		case KEY_RESET:		return GIIK_BOOT;  /* ??? */
+		case KEY_A1:		return GIIK_HOME;
+		case KEY_A3:		return GIIK_PGUP;
+		case KEY_C1:		return GIIK_END;
+		case KEY_C3:		return GIIK_PGDN;
 
-		case KEY_END:		return GII_KEY_END;
-		case KEY_FIND:		return GII_KEY_FIND;
-		case KEY_HELP:		return GII_KEY_HELP;
-		case KEY_UNDO:		return GII_KEY_UNDO;
-		case KEY_NEXT:		return GII_KEY_NEXT;
-		case KEY_PREVIOUS:	return GII_KEY_PRIOR;
-		case KEY_SELECT:	return GII_KEY_SELECT;
-		case KEY_SUSPEND:	return GII_KEY_PAUSE;  /* ??? */
+		case KEY_END:		return GIIK_END;
+		case KEY_FIND:		return GIIK_FIND;
+		case KEY_HELP:		return GIIK_HELP;
+		case KEY_UNDO:		return GIIK_UNDO;
+		case KEY_NEXT:		return GIIK_NEXT;
+		case KEY_PREVIOUS:	return GIIK_PRIOR;
+		case KEY_SELECT:	return GIIK_SELECT;
+		case KEY_SUSPEND:	return GIIK_PAUSE;  /* ??? */
 
 		/*** NOT DONE :
 
@@ -158,7 +158,7 @@ static int translate_key(int key, uint16 *modifiers)
 		***/
 	}
 
-	return GII_KEY_VOID;   /* unknown */
+	return GIIK_VOID;   /* unknown */
 }
 
 static int _ggiGetAndQueueEvents(ggi_visual_t vis)

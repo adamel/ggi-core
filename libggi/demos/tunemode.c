@@ -257,7 +257,7 @@ void interactive(int wantx,int wanty)
 	retry:
       switch((y=ggiGetc(vis))|mmode)
       { 
-        case MM_MOVE|GII_KEY_LEFT:
+        case MM_MOVE|GIIK_LEFT:
         	if (trymode.x.syncend+8<trymode.x.total) 
       		 { trymode.x.syncstart+=8;trymode.x.syncend+=8;
       		   if (trymode.x.blankend<trymode.x.syncend)
@@ -265,7 +265,7 @@ void interactive(int wantx,int wanty)
       		 }
       		 else beep();
       		break;
-        case MM_MOVE|GII_KEY_RIGHT:
+        case MM_MOVE|GIIK_RIGHT:
         	if (trymode.x.syncstart-8>trymode.x.width) 
         	 { trymode.x.syncstart-=8;trymode.x.syncend-=8; 
       		   if (trymode.x.blankstart>trymode.x.syncstart)
@@ -273,7 +273,7 @@ void interactive(int wantx,int wanty)
         	 }
         	 else beep();
         	break;
-        case MM_MOVE|GII_KEY_UP:
+        case MM_MOVE|GIIK_UP:
         	if (trymode.y.syncend+1<trymode.y.total) 
         	 { trymode.y.syncstart++;trymode.y.syncend++; 
       		   if (trymode.y.blankend<trymode.y.syncend)
@@ -281,7 +281,7 @@ void interactive(int wantx,int wanty)
         	 }
         	 else beep();
         	break;
-        case MM_MOVE|GII_KEY_DOWN:
+        case MM_MOVE|GIIK_DOWN:
         	if (trymode.y.syncstart-1>trymode.y.width) 
         	 { trymode.y.syncstart--;trymode.y.syncend--; 
       		   if (trymode.y.blankstart>trymode.y.syncstart)
@@ -289,92 +289,92 @@ void interactive(int wantx,int wanty)
         	 }
         	 else beep();
         	break;
-        case MM_BMOVE|GII_KEY_RIGHT:
+        case MM_BMOVE|GIIK_RIGHT:
         	if (trymode.x.blankend  +8<=trymode.x.total &&
         	    trymode.x.blankstart+8<=trymode.x.syncstart ) 
       		 { trymode.x.blankstart+=8;trymode.x.blankend+=8;}
       		 else beep();
       		break;
-        case MM_BMOVE|GII_KEY_LEFT:
+        case MM_BMOVE|GIIK_LEFT:
         	if (trymode.x.blankstart-8>=trymode.x.width &&
         	    trymode.x.blankend  -8>=trymode.x.syncend) 
         	 { trymode.x.blankstart-=8;trymode.x.blankend-=8;}
         	 else beep();
         	break;
-        case MM_BMOVE|GII_KEY_DOWN:
+        case MM_BMOVE|GIIK_DOWN:
         	if (trymode.y.blankend  +1<=trymode.y.total &&
         	    trymode.y.blankstart+1<=trymode.y.syncstart ) 
         	 { trymode.y.blankstart++;trymode.y.blankend++;}
         	 else beep();
         	break;
-        case MM_BMOVE|GII_KEY_UP:
+        case MM_BMOVE|GIIK_UP:
         	if (trymode.y.blankstart-1>=trymode.y.width &&
         	    trymode.y.blankend  -1>=trymode.y.syncend) 
         	 { trymode.y.blankstart--;trymode.y.blankend--;}
         	 else beep();
         	break;
-        case MM_BRESIZE|GII_KEY_RIGHT:
+        case MM_BRESIZE|GIIK_RIGHT:
         	if (trymode.x.blankend  +8<=trymode.x.total)
         		trymode.x.blankend  +=8;
         	if (trymode.x.blankstart-8>=trymode.x.width)
         		trymode.x.blankstart-=8;
       		break;
-        case MM_BRESIZE|GII_KEY_LEFT:
+        case MM_BRESIZE|GIIK_LEFT:
         	if (trymode.x.blankstart+8<=trymode.x.syncstart) 
         		trymode.x.blankstart+=8;
         	if (trymode.x.blankend  -8>=trymode.x.syncend) 
         		trymode.x.blankend  -=8;
         	break;
-        case MM_BRESIZE|GII_KEY_DOWN:
+        case MM_BRESIZE|GIIK_DOWN:
         	if (trymode.y.blankend  +1<=trymode.y.total)
         		trymode.y.blankend  +=1;
         	if (trymode.y.blankstart-1>=trymode.y.width)
         		trymode.y.blankstart-=1;
       		break;
-        case MM_BRESIZE|GII_KEY_UP:
+        case MM_BRESIZE|GIIK_UP:
         	if (trymode.y.blankstart+1<=trymode.y.syncstart) 
         		trymode.y.blankstart+=1;
         	if (trymode.y.blankend  -1>=trymode.y.syncend) 
         		trymode.y.blankend  -=1;
         	break;
-        case MM_RESIZE|GII_KEY_UP:
+        case MM_RESIZE|GIIK_UP:
         	if (trymode.y.total-1>trymode.y.blankend)
         	   trymode.y.total--;
         	else beep();
         	break;
-        case MM_RESIZE|GII_KEY_DOWN:
+        case MM_RESIZE|GIIK_DOWN:
         	trymode.y.total++;
         	break;
-        case MM_RESIZE|GII_KEY_LEFT:
+        case MM_RESIZE|GIIK_LEFT:
         	if (trymode.x.total-8>trymode.x.blankend)
         	   trymode.x.total-=8;
         	else beep();
         	break;
-        case MM_RESIZE|GII_KEY_RIGHT:
+        case MM_RESIZE|GIIK_RIGHT:
         	trymode.x.total+=8;
         	break;
-	case MM_POLARITY|GII_KEY_LEFT:
+	case MM_POLARITY|GIIK_LEFT:
 		trymode.x.polarity=0;
 		break;
-	case MM_POLARITY|GII_KEY_RIGHT:
+	case MM_POLARITY|GIIK_RIGHT:
 		trymode.x.polarity=1;
 		break;
-	case MM_POLARITY|GII_KEY_UP:
+	case MM_POLARITY|GIIK_UP:
 		trymode.y.polarity=0;
 		break;
-	case MM_POLARITY|GII_KEY_DOWN:
+	case MM_POLARITY|GIIK_DOWN:
 		trymode.y.polarity=1;
 		break;
 	case 'h':
 	case 'H':
 		/* Display help ... */
 		 break;
-        case MM_SYNCWIDTH|GII_KEY_LEFT:
+        case MM_SYNCWIDTH|GIIK_LEFT:
         	if (trymode.x.syncend-8>trymode.x.syncstart)
         	   trymode.x.syncend-=8;
         	else beep();
         	break;
-        case MM_SYNCWIDTH|GII_KEY_RIGHT:
+        case MM_SYNCWIDTH|GIIK_RIGHT:
         	if (trymode.x.syncend+8<trymode.x.total)
         	{  trymode.x.syncend+=8;
       		   if (trymode.x.blankend<trymode.x.syncend)
@@ -382,12 +382,12 @@ void interactive(int wantx,int wanty)
       		}
         	else beep();
         	break;
-        case MM_SYNCWIDTH|GII_KEY_UP:
+        case MM_SYNCWIDTH|GIIK_UP:
         	if (trymode.y.syncend-1>trymode.y.syncstart)
         	   trymode.y.syncend--;
         	else beep();
         	break;
-        case MM_SYNCWIDTH|GII_KEY_DOWN:
+        case MM_SYNCWIDTH|GIIK_DOWN:
         	if (trymode.y.syncend+1<trymode.y.total)
         	{  trymode.y.syncend++;
       		   if (trymode.y.blankend<trymode.y.syncend)
@@ -397,12 +397,12 @@ void interactive(int wantx,int wanty)
         	break;
       }
       switch(y)
-      { case GII_KEY_ENTER:oldmode=trymode;
+      { case GIIK_ENTER:oldmode=trymode;
       			break;
-	case GII_KEY_LEFT:
-	case GII_KEY_RIGHT:
-	case GII_KEY_UP:
-	case GII_KEY_DOWN:
+	case GIIK_LEFT:
+	case GIIK_RIGHT:
+	case GIIK_UP:
+	case GIIK_DOWN:
         case 27: break;
 	case 'h':
 	case 'H': /* Display help ... */  break;
@@ -421,7 +421,7 @@ void interactive(int wantx,int wanty)
 
         default:printf("Unknown key: 0x%x\n",y);goto retry;
       }
-      if (y==GII_KEY_ENTER||y==27) break;
+      if (y==GIIK_ENTER||y==27) break;
     }
     if (ggi_ioctl(MONITOR_SETPRESETMODE,&oldmode)) { perror("setpresetmode : "); }
 }

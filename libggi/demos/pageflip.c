@@ -178,12 +178,12 @@ int main(int argc, char *argv[])
 		/* Wait */
 		do {
 			c = ggiGetc(vis);
-		} while (c==GII_KEY_VOID || GII_KTYP(c)==GII_KT_SHIFT);
+		} while (c==GIIK_VOID || GII_KTYP(c)==GII_KT_SHIFT);
 
 		i = (i+1) % mode.frames;
 
 	} while (c != 'q' && c != 'Q' && c != 'x' && c != 'X' && 
-		 c != GII_KV_Escape);
+		 c != GIIUC_Escape);
 	
 	ggiClose(vis);
 	ggiExit();

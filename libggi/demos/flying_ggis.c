@@ -527,7 +527,7 @@ int main(int argc, char **argv)
 			if (ev.any.type == evKeyPress) {
 
 				switch (ev.key.sym) {
-					case GII_KV_Escape:
+					case GIIUC_Escape:
 					case 'q': case 'Q':
 					case 'x': case 'X':
 						done=1;

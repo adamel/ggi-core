@@ -145,7 +145,7 @@ int get_input(void) {
 			case 'T':pdt.z-=10;break;
 			case 'w':pdt.range++;calc_line();break;
 			case 'W':pdt.range--;calc_line();break;
-			case GII_KV_Return: /* enter */
+			case GIIUC_Return: /* enter */
 				break;
 
 			default: printf("latin sym=%4x code=%4x (%c)\n",ev.key.sym,ev.key.code,ev.key.sym);break;
@@ -153,8 +153,8 @@ int get_input(void) {
 		  	break;
 		} else {
 			switch(ev.key.sym) {
-			case GII_KEY_UP: /* CrSr up */
-			case GII_KEY_P8: /* Keypad 8 */
+			case GIIK_UP: /* CrSr up */
+			case GIIK_P8: /* Keypad 8 */
 				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
 					{ xh=pdt.x; yh=pdt.y; }
 				while( pdt.x==(int)xh && pdt.y==(int)yh )
@@ -164,8 +164,8 @@ int get_input(void) {
 				     field[(int)yh][(int)xh] < pdt.z ) 
 					{ pdt.x=xh;pdt.y=yh; }
 				break;
-			case GII_KEY_DOWN: /* CrSr down */
-			case GII_KEY_P2: /* Keypad 2 */
+			case GIIK_DOWN: /* CrSr down */
+			case GIIK_P2: /* Keypad 2 */
 				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
 					{ xh=pdt.x;yh=pdt.y; }
 				while( pdt.x==(int)xh && pdt.y==(int)yh )
@@ -175,31 +175,31 @@ int get_input(void) {
 				     field[(int)yh][(int)xh] < pdt.z ) 
 					{ pdt.x=xh;pdt.y=yh; }
 				break;
-			case GII_KEY_RIGHT: /* CrSr right */
-			case GII_KEY_P6: /* CrSr right */
+			case GIIK_RIGHT: /* CrSr right */
+			case GIIK_P6: /* CrSr right */
 				pdt.alpha-=0.08;calc_line();
 				break;
-			case GII_KEY_LEFT: /* CrSr left */
-			case GII_KEY_P4: /* CrSr left */
+			case GIIK_LEFT: /* CrSr left */
+			case GIIK_P4: /* CrSr left */
 				pdt.alpha+=0.08;calc_line();
 				break;
 	
-			case GII_KEY_P7:
+			case GIIK_P7:
 				pdt.vvz+=10;calc_line();break;
-			case GII_KEY_P9:
+			case GIIK_P9:
 				pdt.z++;break;
-			case GII_KEY_P3:
+			case GIIK_P3:
 				pdt.z--;break;
-			case GII_KEY_P1:
+			case GIIK_P1:
 				pdt.vvz-=10;calc_line();break;
-			case GII_KEY_PPLUS:
+			case GIIK_PPLUS:
 				pdt.phi*=1.1;calc_line();break;
-			case GII_KEY_PMINUS:
+			case GIIK_PMINUS:
 				pdt.phi/=1.1;calc_line();break;
 
-			case GII_KEY_SHIFT:
-			case GII_KEY_SHIFTL:
-			case GII_KEY_SHIFTR:
+			case GIIK_SHIFT:
+			case GIIK_SHIFTL:
+			case GIIK_SHIFTR:
 				break;
 
 			default: printf("sym=%4x code=%4x\n",ev.key.sym,ev.key.code);break;
