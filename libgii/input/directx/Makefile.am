@@ -2,7 +2,7 @@ AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.directx"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 
 dxinput_la_LIBADD = ${top_builddir}/gii/libgii.la \
-         -ldinput -lgdi32
+         -ldinput -lgdi32 -luser32 -lole32
 
 inputlib_LTLIBRARIES = dxinput.la
 
