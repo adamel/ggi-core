@@ -20,7 +20,7 @@
 include $(CONFLEVEL)/rules/defs
 
 # Define this if you have an libaa.so installed
-AALIB=-laa
+#AALIB=-laa
 # Or this if you also need libslang
 #AALIB=-laa -lslang
 
