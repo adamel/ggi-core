@@ -143,6 +143,13 @@ use_debug=$enableval)
 
 GGI_EXTRA_PATHS
 
+dnl
+dnl ========================================================================
+dnl Checks for platform specificas
+
+GGI_CHECK_DLOPEN
+GGI_CHECK_STRING_FUNCS
+
 dnl font-lock-mode prettyfier '
 dnl ========================================================================
 dnl Checks for libraries.
@@ -183,7 +190,6 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
 	termios.h vgl.h windows.h winsock.h winsock2.h dinput.h	\
-	mach-o/dyld.h						\
 	)
 
 
@@ -361,7 +367,6 @@ fi
 
 AC_CHECK_FUNCS(pipe fcntl signal sigaction	\
 	readlink sched_yield strncat strncpy snprintf			\
-	NSCreateObjectFileImageFromFile NSDestroyObjectFileImage	\
 	atexit on_exit connect gethostbyname)
 
 case "${host}" in
@@ -477,10 +482,6 @@ if test "x$ac_cv_func_sched_yield" = "xno"; then
    AC_CHECK_LIB(posix4, sched_yield,
 	GGDLLIBS="$GGDLLIBS -lposix4"
 	AC_DEFINE(HAVE_SCHED_YIELD))
-fi
-
-if test "x$ac_cv_func_dlopen" = "xno"; then
-  AC_CHECK_LIB(dl, dlopen, GGDLLIBS="$GGDLLIBS -ldl")
 fi
 
 if test "$mutextype" != "builtin"; then
