@@ -55,7 +55,7 @@ extern void	*_gg_global_mutex;
 #ifndef _POSIX_SOURCE
 /* *BSD system */
 # if defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__)
-#   define _POSIX_SOURCE
+#   define _POSIX_C_SOURCE	199506L
 # endif
 
 /* Solaris */
@@ -123,7 +123,7 @@ __END_DECLS
 
 #ifndef HAVE_ARCH
 
-#if defined(_POSIX_SOURCE)
+#if defined(HAVE_DLOPEN)
 #define HAVE_ARCH
 /* should catch all unix system with a native dlopen() implementation
  */
