@@ -1,3 +1,11 @@
+1999-02-04 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/linvtsw/Makefile.am, display/linvtsw/visual.c, include/ggi/display/linvtsw.h
+	Added new 'forcenew' flag in the arg struct. If this is set a new VT
+	will always be allocated.
+	Improved code to allocate new VTs.
+	Open all devices O_WRONLY as that's all we need.
+
 1999-02-03 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
