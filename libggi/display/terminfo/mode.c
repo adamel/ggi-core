@@ -23,15 +23,8 @@
 #include <limits.h>
 #include <errno.h>
 
-#define NEED_GRAPHTYPE_SYMS
-
 #include "TIvisual.h"
-#include "debug.h"
 #include "ggi-dl.h"
-
-extern int _GGIbpc;
-extern int _GGInocols;
-extern ggi_color *_GGIcolormap;
 
 int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
@@ -172,8 +165,8 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 
 	tiinfo = LIBGGI_PRIVATE(vis);
 
-	DPRINT("display-terminfo: setmode mode %s %dx%d (%dx%d dots, %dx%d font)\n",
-		GRAPHTYPE(tm->graphtype),
+	DPRINT("display-terminfo: setmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
+		tm->graphtype,
 		tm->visible.x, tm->visible.y,
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
 		tm->dpp.x, tm->dpp.y);
@@ -181,8 +174,8 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 	status = GGIcheckmode(vis, tm);
 	if ( status ) return status;
 
-	DPRINT("display-terminfo: approved mode %s %dx%d (%dx%d dots, %dx%d font)\n",
-		GRAPHTYPE(tm->graphtype),
+	DPRINT("display-terminfo: approved mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
+		tm->graphtype,
 		tm->visible.x, tm->visible.y,
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
 		tm->dpp.x, tm->dpp.y);
@@ -235,8 +228,8 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 {
 	if ( vis == NULL ) return -1;
 	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
-	DPRINT("display-terminfo: getmode mode %s %dx%d (%dx%d dots, %dx%d font)\n",
-		GRAPHTYPE(tm->graphtype),
+	DPRINT("display-terminfo: getmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
+		tm->graphtype,
 		tm->visible.x, tm->visible.y,
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
 		tm->dpp.x, tm->dpp.y);
