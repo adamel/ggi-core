@@ -394,10 +394,10 @@ int parse_args(int argc,char **argv)
 	   numstate=GET_DEPTH;
 	char *prog=argv[0];
 
-	mode.vx=mode.sx=320;
-	mode.vy=mode.sy=200;
+	mode.vx=mode.sx=GGI_AUTO;
+	mode.vy=mode.sy=GGI_AUTO;
 	mode.fx=8;mode.fy=16;	/* default font. */
-	mode.type=GT_8BIT;
+	mode.type=GT_AUTO;
 	
 	for(x=1;x<argc;x++) {
 
