@@ -25,6 +25,9 @@
 ******************************************************************************
 */
 
+/* We want SA_NOMASK from glibc 2.1 */
+#define _GNU_SOURCE
+
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/linvtsw.h>
 
@@ -84,6 +87,7 @@ typedef struct {
 /* Just a random signal which is rarely used */
 #define SWITCHSIG	SIGXCPU
 #endif
+
 
 static ggi_visual *vtvisual;
 
@@ -173,13 +177,21 @@ switching_handler(int signo)
 
 		if (priv->vthandling.dohalt) {
 			/* Suspend program until we get switched back */
+#ifndef SA_NOMASK
+			sigset_t tmpset = oldset;
+
+			sigdelset(&tmpset, SWITCHSIG);
+			sigprocmask(SIG_SETMASK, &tmpset, NULL);
+#else
+			sigprocmask(SIG_SETMASK, &oldset, NULL);
+#endif
 			GGIDPRINT_MISC("release_vt SUSPEND\n");
 
-			sigprocmask(SIG_SETMASK, &oldset, NULL);
 			while (priv->vt_switched_away) {
 				/* Note: we rely on the acquire signal
 				   interrupting us  */
 				pause();
+				GGIDPRINT_MISC("release_vt INTERRUPTED\n");
 			}
 		}
 		GGIDPRINT_MISC("release_vt DONE\n");
@@ -241,6 +253,7 @@ vtswitch_open(ggi_visual *vis)
 		}
 		neednewvt = 1;
 	} else if (ioctl(fd, VT_GETSTATE, &vt_state) != 0) {
+		GGIDPRINT_MISC("L/vtswitch: VT_GETSTATE failed\n");
 		close(fd);
 		fd = open("/dev/console", O_WRONLY);
 		if (fd < 0) {
