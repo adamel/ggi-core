@@ -25,4 +25,6 @@
 #include "Xvisual.h"
 
 #define GGI_DGA_TARGET
+#define GGI_X_setpalvec GGI_xf86dga_setpalvec
+
 #include "../X_common/color.inc"

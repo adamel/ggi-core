@@ -28,4 +28,7 @@
 
 #define GGI_DGA_TARGET
 #define DGA_ABORT_HOTKEY
+#define GGI_X_eventpoll GGI_xf86dga_eventpoll
+#define GGI_X_eventread GGI_xf86dga_eventread
+
 #include "../X_common/events.inc"
