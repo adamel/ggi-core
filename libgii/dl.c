@@ -76,7 +76,7 @@ gii_dlhandle *_giiLoadDL(const char *filename)
 	if (hand.handle==NULL) 
 		return NULL;
 
-	hand.init=(int (*)(struct gii_input *, const char *))  GIIGETSYM(hand.handle,GII_DLINIT_SYM);
+	hand.init=(int (*)(struct gii_input *, const char *, void *argptr))  GIIGETSYM(hand.handle,GII_DLINIT_SYM);
 
 	DPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||

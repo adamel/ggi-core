@@ -86,7 +86,7 @@ static int _GIIstdgetselectfd(struct gii_input *vis, fd_set *readfds)
 static gii_ev_queue *_giiEvQueueSetup(gii_input *inp, int type)
 {
 	if (inp->queue->queues[type] == NULL) {
-		gii_ev_queue *qp = _ggi_malloc(sizeof(gii_ev_queue));
+		gii_ev_queue *qp = malloc(sizeof(gii_ev_queue));
 		memset(qp, 0, sizeof(gii_ev_queue));
 		inp->queue->queues[type] = qp;
 	}
@@ -356,7 +356,7 @@ struct gii_input *    giiOpen(const char *input,...)
 	/* I don't think we will wrap around - will we ? */
 	giiorigincount+=0x100;	/* Start at next boundary */
 	giiorigincount&=~0x0ff;
-	giiorigincount&=~EV_ORIGIN_SENDEVENT;
+	giiorigincount&=~GII_EV_ORIGIN_SENDEVENT;
 
 	if (NULL==(ret=_giiInputAlloc())) return ret;
 
@@ -729,7 +729,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 
 	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
 
-	event->any.origin |= EV_ORIGIN_SENDEVENT;
+	event->any.origin |= GII_EV_ORIGIN_SENDEVENT;
 	do {
 		/* Notify all clients that care */
 		if (curr->GIIsendevent)

@@ -85,7 +85,7 @@ typedef enum gii_event_mask {
 #define	COMMON_DATA  \
 	uint8	size;		/* size of event in bytes	*/\
 	uint8	type;		/* type of this event		*/\
-	/*uint 16 PADME !; FIXME !                              */\
+	uint16  padding;	/* Place sth. reasonable here	*/\
 	uint32	origin;		/* Origin stack/device		*/\
 	uint32	target;		/* Target VT/head/stack		*/\
 	struct timeval	time	/* timestamp			*/
@@ -163,6 +163,7 @@ typedef enum gii_physical_quantity_measured {
 	GII_PT_MASS, 			/* base unit kg */
 	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
 	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
+	GII_PT_ENERGY,			/* base unit Nm or VAs */
 	GII_PT_TEMPERATURE,		/* base unit K */
 	GII_PT_CURRENT,			/* base unit A */
 	GII_PT_VOLTAGE,			/* base unit V (kg*m^2/(As^3)) */
@@ -190,6 +191,11 @@ typedef struct gii_cmddata_getvalinfo {
 	 * SI = valinfo.SI_base + SI_factor * (ggi_float) event.value[N]; 
 	 * SI_factor == 0.0 means "factor unknown or nonlinear" 
 	 */
+	/* Maybe better (floatless) :
+	 * SI = ((event.value[n]+SI_add)*SI_mul/SU_div)<<SI_shift;
+	 * Of course you should rather use doubles from the mul on ...
+	 */
+	uint32	SI_add,SI_mul,SI_div,SI_shift;
 #endif
 
 } gii_cmddata_getvalinfo;
