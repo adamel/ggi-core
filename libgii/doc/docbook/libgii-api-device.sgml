@@ -13,7 +13,8 @@
 <refpurpose/get information about a given GII input source/
 </refnamediv>
 
-<refsynopsisdiv><funcsynopsis>
+<refsynopsisdiv>
+<funcsynopsis>
 <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 
 <funcprototype>
@@ -32,7 +33,8 @@ uint32 *<parameter//,
 gii_cmddata_getdevinfo *<parameter/info/
 </paramdef>
 </funcprototype>
-
+</funcsynopsis>
+</refsynopsisdiv>
 <refsect1>
 <title/Description/
 <para>
@@ -49,7 +51,7 @@ identify a device after getting an event from it.
 </para>
 <para>
 For <function/giiQueryDeviceInfoByNumber/ the parameters
-<parameter/inp
+<parameter/inp/
 and <parameter/number/
 select the input to query - <parameter/origin/ gets set to the origin ID
 the queried device has. This version is used, when you want to 
@@ -132,7 +134,8 @@ Returns <returnvalue/0/ on success (info is valid, then) or <returnvalue/-1/ oth
 <refpurpose/Get data about valuators/
 </refnamediv>
 
-<refsynopsisdiv><funcsynopsis>
+<refsynopsisdiv>
+<funcsynopsis>
 <funcsynopsisinfo>#include &lt;ggi/gii.h&gt;</funcsynopsisinfo>
 <funcprototype>
 <funcdef>int <function/giiQueryValInfo/</funcdef>
@@ -166,6 +169,7 @@ Though when using GII inputs the exact type of device is fully
 	(an input can have
 	multiple valuators). 
 </para>
+<para>
        The queried data is put into <parameter/info/, which has the
        following fields:
 </para>
