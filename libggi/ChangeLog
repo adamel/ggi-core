@@ -1,3 +1,22 @@
+1999-09-03 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	libtool's "smart" checks doesn't work as usual.
+	Just let deplibs_check_method be pass_all for mingw/cygwin targets.
+
+1999-09-03 Andrew Apted [andrew@ggi-project.org]
+
+	* display/fbdev/mode.c:
+	Fixed a problem with vesafb & its ypan option. The problem was yoffset
+	is not reset after a program uses panning, and the old value can cause
+	the next program's FBIOPUT_VSCREEN to fail when its virt.y is smaller.
+
+	* display/tile/mode.c:
+	Fixed a problem where using display-tile on multible fbdev targets
+	would cause bad results.  The problem stemmed from the fact that
+	mode.graphtype is not comparable with the GT_xxBIT compatibility
+	defines (especially after being through a checkmode).
+
 1999-08-31 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
