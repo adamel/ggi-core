@@ -48,11 +48,6 @@ ggi_event_mask ggiGetEventMask(ggi_visual *vis)
 	return giiGetEventMask(vis->input);
 }
 
-int ggiGetSelectFdset(ggi_visual *vis, fd_set *readfds, int *haspolled)
-{
-	return giiGetSelectFdset(vis->input, readfds, haspolled);
-}
-
 /* This can also be used to query the vis->input member.
  */
 gii_input_t ggiJoinInputs(ggi_visual *vis, gii_input_t inp)

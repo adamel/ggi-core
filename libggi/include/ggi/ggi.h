@@ -472,7 +472,7 @@ gii_event_mask	ggiEventPoll(ggi_visual_t vis,gii_event_mask mask,struct timeval 
 int		ggiEventRead(ggi_visual_t vis,gii_event     *ev  ,gii_event_mask mask);
 int		ggiSetEventMask(ggi_visual_t vis, gii_event_mask evm);
 gii_event_mask	ggiGetEventMask(ggi_visual_t vis);
-int		ggiGetSelectFdset(ggi_visual_t vis, fd_set *readfds,int *haspolled);
+
 #ifndef _BUILDING_LIBGII
 gii_input_t	ggiJoinInputs    (ggi_visual_t vis, gii_input_t inp);
 #endif
