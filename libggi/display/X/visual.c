@@ -47,6 +47,7 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
 		}
 #endif
+		_ggi_db_free(LIBGGI_APPLIST(vis)->bufs[i+first]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i+first);
 	}
 	

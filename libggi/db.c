@@ -22,6 +22,7 @@
  *  $Id$
  *
  */
+#include <string.h>
 #include <stdlib.h>
 #include "internal.h"
 
@@ -40,6 +41,17 @@ ggi_directbuffer *_ggi_db_get_new(void)
 	db->page_size = 0;
 	
 	return db;
+}
+
+
+/* _ggi_db_free
+   Frees a ggi_directbuffer obtained from _ggi_db_get_new.
+*/
+void _ggi_db_free(ggi_directbuffer *db)
+{
+	LIBGGI_ASSERT(db == NULL, "_ggi_db_free: db is NULL");
+	
+	free(db);
 }
 
 
@@ -70,8 +82,7 @@ int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 	LIBGGI_ASSERT(dbl->num <= 0, "_ggi_db_del_buffer: called for empty list");
 
 	dbl->num--;
-	free(dbl->bufs[idx]);
-	memcpy(dbl->bufs+idx, dbl->bufs+idx+1, (dbl->num-idx)*sizeof(ggi_directbuffer));
+	memmove(dbl->bufs+idx, dbl->bufs+idx+1, (dbl->num-idx)*sizeof(ggi_directbuffer));
 	if (dbl->num == 0) {
 		free(dbl->bufs);
 		dbl->bufs = NULL;

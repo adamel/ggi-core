@@ -32,6 +32,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 	int i;
 
 	for (i=LIBGGI_PRIVLIST(vis)->num-1; i >= 0; i--) {
+		_ggi_db_free(LIBGGI_PRIVBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_PRIVLIST(vis), i);
 	}
 }
