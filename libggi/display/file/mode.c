@@ -46,11 +46,11 @@
 #define MAP_FAILED ((void*)-1)
 #endif
 
-#define write_byte    _ggi_file_write_byte
-#define write_word    _ggi_file_write_word
-#define write_string  _ggi_file_write_string
-#define write_zeros   _ggi_file_write_zeros
-#define write_flush   _ggi_file_flush
+#define write_byte	_ggi_file_write_byte
+#define write_word	_ggi_file_write_word
+#define write_string	_ggi_file_write_string
+#define write_zeros	_ggi_file_write_zeros
+#define write_flush	_ggi_file_flush
 
 static void dowritefile(ggi_visual *vis)
 {
@@ -427,7 +427,7 @@ int GGI_file_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 
-	if (mode->virt.x < mode->visible.x) {
+	if (mode->virt.y < mode->visible.y) {
 		mode->virt.y = mode->visible.y;
 		err--;
 	}

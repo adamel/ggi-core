@@ -33,13 +33,20 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/file.h>
 
-#define NUM_OPTS  3
-static gg_option file_options[NUM_OPTS] =
+static gg_option file_options[] =
 {
 	{ "flushcmd", "" },
 	{ "flushframe",  "0" },
 	{ "flushtime",  "0.0" }
 };
+
+#define OPT_FLUSHCMD	0
+#define OPT_FLUSHFRAME	1
+#define OPT_FLUSHTIME	2
+
+#define NUM_OPTS	(sizeof(file_options)/sizeof(gg_option))
+
+
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
@@ -87,9 +94,9 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	ff->filename   = strdup(args);
-	ff->flushcmd   = file_options[0].result[0] ? strdup(file_options[0].result) : NULL;
-	ff->flushevery = atoi(file_options[1].result);
-	fltime         = atof(file_options[2].result);
+	ff->flushcmd   = file_options[OPT_FLUSHCMD].result[0] ? strdup(file_options[OPT_FLUSHCMD].result) : NULL;
+	ff->flushevery = atoi(file_options[OPT_FLUSHFRAME].result);
+	fltime         = atof(file_options[OPT_FLUSHTIME].result);
 	ff->flushcnt   = 0;
 	ff->flushtotal = 0;
 	gettimeofday(&ff->flushlast,NULL);
