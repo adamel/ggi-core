@@ -336,7 +336,7 @@ int GGI_vgl_checkmode(ggi_visual *vis, ggi_mode *tm)
 		}
 		tm->frames = 1;
 	} else {
-		tm->frames = 0;
+		tm->frames = 1;
 	}
 
 	if ((tm->dpp.x != 1 && tm->dpp.x != GGI_AUTO) ||
