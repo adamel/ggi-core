@@ -210,31 +210,16 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		
 	tilehook=LIBGGI_PRIVATE(vis);
 
-	/* Use ggiGT2BPP() ? It doesn't do text modes. */
-	switch(tm->graphtype)
-	{
-	  case GT_8BIT : depth=8;break;
-	  case GT_15BIT: depth=16;break;
-	  case GT_16BIT: depth=16;break;
-	  case GT_24BIT: depth=24;break;
-	  case GT_32BIT: depth=32;break;
-	  case GT_TEXT16: depth=16;break;
-	  case GT_TEXT32: depth=32;break;
-	  default:
-	  	fprintf(stderr, "display-tile: Unsupported graphtype!\n");
-	  	return GGI_DL_ERROR;
-	}
+	depth = GT_SIZE(tm->graphtype);
 
 	if(tilehook->use_db) {
 		char *fbaddr;
-		int size;
 
 		_GGI_mansync_ignore(vis);
 
 		_GGIfreedbs(vis);
 
-		size = (GT_SIZE(tm->graphtype)+7)/8 * tm->virt.x * tm->virt.y;
-		if(!(fbaddr = malloc(size))) {
+		if(!(fbaddr = malloc(LIBGGI_FB_SIZE(tm)))) {
 			fprintf(stderr, "display-tile: Out of memory for framebuffer!\n");
 			return GGI_DL_ERROR;
 		}
@@ -256,15 +241,31 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		sugmode.visible.y = tilehook->vis_sizes[i].y;
 		sugmode.virt.x=sugmode.virt.y=GGI_AUTO;
 
-		currvis->opdisplay->setmode(currvis, &sugmode);
+		DPRINT("Setting mode for visual #%d...\n", i);
 
-		ggiSetOrigin(currvis,0,0);
+		/* Set mode mantra from lib/libggi/mode.c.  Be careful here.
+		   See GGIcheckmode() for why we do this. */
 
-		ggiSetGCForeground(currvis,0);
-		ggiSetGCBackground(currvis,0);
-		ggiSetGCClipping(currvis,0,0,sugmode.virt.x,sugmode.virt.y);
+		_ggiLock(currvis);
 
+		if(currvis->opdisplay->setmode(currvis, &sugmode)) {
+			fprintf(stderr, "display-tile: Error setting mode on visual #%d!", i);
+			_ggiUnlock(currvis);
+			return GGI_DL_ERROR;
+		}
+
+		ggiSetDisplayFrame(currvis, 0);
+		ggiSetReadFrame(currvis, 0);
+		ggiSetWriteFrame(currvis, 0);
+		ggiSetOrigin(currvis, 0, 0);
+		ggiSetGCForeground(currvis, 0);
+		ggiSetGCBackground(currvis, 0);
+		ggiSetGCClipping(currvis, 0, 0, sugmode.virt.x, sugmode.virt.y);
 		ggiFillscreen(currvis);
+
+		_ggiUnlock(currvis);
+
+		DPRINT("Success setting mode for visual #%d\n", i);
 
 		if(!tilehook->use_db) {
 			/* Adjust clipping rectangle for mode dimensions. */
@@ -354,7 +355,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 
 	for(i = 0; i<tilehook->numvis; i++) {
 		/* Note that we don't use ggiCheckGraphMode() since we don't want 
-		   GGI_AUTO to be substituted by LIBGGI_DEFMODE values */
+		   GGI_AUTO to be substituted by GGI_DEFMODE values */
 		   
 		sugmode.frames=1;
 		sugmode.visible.x=tilehook->vis_sizes[i].x;
@@ -367,8 +368,12 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		if(tilehook->vislist[i]->opdisplay->checkmode(tilehook->vislist[i], &sugmode)) {
 			/* Forget searching all visuals for the source of error,
 			   it's way too complicated. Just say fail with impossible mode */
+
 			memset(tm, 0, sizeof(ggi_mode));
-			return -1;
+
+			fprintf(stderr, "display-tile: ggiCheckMode() on visual #%d error -- "
+				"please explicitly specify correct mode instead.\n", i);
+			return GGI_DL_ERROR;
 		}
 		
 		/* Just hope this works :( */
