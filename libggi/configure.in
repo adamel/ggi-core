@@ -5,7 +5,7 @@ AC_PREREQ(2.13)
 
 AC_INIT(include/ggi/ggi.h)
 
-AM_INIT_AUTOMAKE(libggi,2.0.2,-)
+AM_INIT_AUTOMAKE(libggi,2.0.3-rc1,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -573,7 +573,7 @@ AC_MSG_CHECKING(if we should use pthreads for mansync)
 if test "$have_pthreads" = "yes" -a "x$use_threads" != "xno"; then 
   AC_TRY_CPP([
 #include <features.h>
-if !defined(__linux__)
+#if !defined(__linux__)
 #error We're not on a bad system - this line makes compilation fail...
 #endif
 ],
