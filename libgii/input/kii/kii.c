@@ -27,6 +27,45 @@ struct kii_context_s
 	kiic_mapper_get_keymap_info_result_t keymap_info;
 };
 
+
+#ifndef PATH_MAX	/* GNU Hurd has no PATH_MAX */
+# ifdef _POSIX_PATH_MAX
+#  define PATH_MAX _POSIX_PATH_MAX
+# else
+#  define PATH_MAX 4096 /* Should be enough for most systems */
+# endif
+#endif
+
+#if 0
+static int open_event_dev(int flags)
+{
+	int fd;
+	int kiidev;
+	char devname[PATH_MAX];
+
+	/* Find an event device to open */
+	fd = open("/dev/event", flags);
+	if (fd >= 0) return fd;
+
+	/* Retry devfs version */
+	fd = open("/dev/kii/event", flags);
+	if (fd >= 0) return fd;
+
+	/* Find an event device to open */
+	for (kiidev = 0; kiidev < KII_MAX_NR_DEVICES; i++) {
+		sprintf(devname, "/dev/event%d", kiidev);
+		fd = open(devname, flags);
+		if (fd >= 0) return fd;
+		sprintf(devname, "/dev/kii/event%d", kiidev);
+		fd = open(devname, flags);
+		if (fd >= 0) return fd;
+	}	/* for */
+
+	/* return last error code*/
+	return fd;
+}	/* open_event_dev */
+#endif
+
 kii_error_t kiiInit(kii_context_t **ctx)
 {
 	union {
@@ -35,19 +74,21 @@ kii_error_t kiiInit(kii_context_t **ctx)
 	} identify;
 
 	if (NULL == ctx) {
-
 		return -KII_ERRNO(LIB, INVAL);
 	}
+
 	*ctx = calloc(1, sizeof(**ctx));
 	if (NULL == *ctx) {
-
 		return -KII_ERRNO(LIB, NOMEM);
 	}
 
+#if 0
+	(*ctx)->mapper.fd = open_even_dev(O_RDWR | O_NONBLOCK);
+#else
 	(*ctx)->mapper.fd = open("/dev/event", O_RDWR | O_NONBLOCK);
+#endif
 	if ((*ctx)->mapper.fd < 0) {
-
-		perror("failed to open /dev/event: ");
+		perror("failed to open /dev/eventX and /dev/kii/eventX: ");
 		free(*ctx); *ctx = NULL;
 		return -KII_ERRNO(LIB, INVAL);
 	}
@@ -62,7 +103,6 @@ kii_error_t kiiInit(kii_context_t **ctx)
 	identify.request.client_version.extra = 0;
 
 	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_IDENTIFY, &identify) < 0) {
-
 		perror("failed to identify to mapper: ");
 		free(*ctx); *ctx = NULL;
 		return errno;
@@ -75,11 +115,11 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		identify.result.mapper_version.patch,
 		identify.result.mapper_version.extra);
 
-/*	
+#if 0
 	memset(&(*ctx)->keymap_info, 0, sizeof((*ctx)->keymap_info));
 	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_GET_KEYMAP_INFO,
-		&(*ctx)->keymap_info) < 0) {
-
+		&(*ctx)->keymap_info) < 0)
+	{
 		perror("failed to get keymap info: ");
 		free(*ctx); *ctx = NULL;
 		return errno;
@@ -93,7 +133,8 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		(*ctx)->keymap_info.keymax,
 		(*ctx)->keymap_info.keymap_size,
 		(*ctx)->keymap_info.combine_size);
-*/
+#endif
+
 	return KII_EOK;
 }
 
