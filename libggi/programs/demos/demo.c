@@ -442,12 +442,12 @@ int main(int argc, char **argv)
 	sy_5 = sy/5; sy_12 = sy/12;
 	
 	/* Set a colorful palette for the tests.
-	 * Please note that GGI always uses 16 bit palettes, so
-	 * stretch the values accordingly when porting from DOS 
-	 * or other libs that make assumptions about palette size.
-	 *
-	 * On some fixed-palette modes the ggiSetPalette() call will
-	 * fail.  We silently ignore that.
+	   Please note that GGI always uses 16 bit color components,
+	   so stretch the values accordingly when porting from DOS 
+	   or other libs that make assumptions about palette size.
+
+	   On some fixed-palette modes the ggiSetPalette() call will
+	   fail.  We silently ignore that.
 	 */
 	 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
@@ -456,13 +456,8 @@ int main(int argc, char **argv)
 	
 
 	/* Find the colors "white" and "black".
-	 * LibGGI makes no assumptions on how a color value (which is an
-	 * uint) is actually mapped to a color on the screen. If you
-	 * want to write strictly compatible programs, you need to ask
-	 * LibGGI for the color value associated with a given color. We
-	 * will do this now:
-	 */
-	map[0].r=0xFFFF;    /* this is the highest intensity value for the red part. */
+	*/
+	map[0].r=0xFFFF; /* this is the highest intensity value for the red part. */
 	map[0].g=0xFFFF;
 	map[0].b=0xFFFF;
 	
@@ -473,9 +468,17 @@ int main(int argc, char **argv)
 	black=ggiMapColor(vis, &map[0]);
 	fprintf(stderr,"black=%d\n", black);
 
-	/* Set the drawing color to white and display some text at 0/0. 
+	/* Set the drawing color to black and clear the screen.
+	   (The screen is cleared to black at setmode time, but the
+	   palette change above might have ruined that)
+	*/
+	ggiSetGCForeground(vis, black);
+	ggiFillscreen(vis);
+	/* Set the drawing color to white and background color to black.
+	   Then display some text at 0/0.
 	 */
-	ggiSetGCForeground(vis,white);
+	ggiSetGCForeground(vis, white);
+	ggiSetGCBackground(vis, black);
 	ggiPuts(vis,0,0,"Press any key to begin tests...");
 	ggiFlush(vis);
 
@@ -607,7 +610,7 @@ int main(int argc, char **argv)
 
 	/* Set it to a small 32 bit mode. 
 	 */
-	err=ggiSetGraphMode(memvis,160,20,160,20,GT_32BIT);
+	err=ggiSimpleSetMode(memvis, 160, 20, 1, GT_32BIT);
 		
 	/* Check for errors
 	 */

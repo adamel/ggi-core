@@ -405,15 +405,13 @@ int changeresmenu(void)
 			ggiPanic("Internal error, wrong menu selection");
 		}
 		/* try mode */
-		if (ggiCheckGraphMode(vis, xres, yres, GGI_AUTO, GGI_AUTO,
-				      graphtypes[gtindex],
-				      &suggmode,NULL) != 0){
+		if (ggiSimpleCheckMode(vis, xres, yres, 1, graphtypes[gtindex],
+				       &suggmode) != 0){
 			/* failed */
 			sprintf(bottom,"mode set failed");
 		} else {
-			if (ggiSetGraphMode(vis, xres, yres,
-					    GGI_AUTO, GGI_AUTO,
-					    graphtypes[gtindex]) != 0) {
+			if (ggiSimpleSetMode(vis, xres, yres, 1,
+					     graphtypes[gtindex]) != 0) {
 				fprintf(stderr,"Set may not fail!!\n");
 			} else {
 				sprintf(bottom,"mode set succeded");

@@ -245,8 +245,8 @@ int main (int argc, char **argv) {
          break;
 
       case 4:
-         if ( !(err = ggiSetGraphMode (disp, swidth, sheight,
-                GGI_AUTO, GGI_AUTO, smode)) )
+         if ( !(err = ggiSimpleSetMode(disp, swidth, sheight,
+				       GGI_AUTO, smode)) )
             step++;
          else {
             fprintf (stderr,

@@ -516,8 +516,8 @@ setup_mode(void)
 		exit(1);
 	}
 
-	if (0==(err=ggiSetGraphMode(mode.vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO))) {
-
+	if ((err = ggiSimpleSetMode(mode.vis, GGI_AUTO, GGI_AUTO, 1, GT_AUTO))
+	    == 0) {
 		ggiGetMode(mode.vis,&gmode);
 		mode.sx=gmode.visible.x;
 		mode.sy=gmode.visible.y;
@@ -525,9 +525,7 @@ setup_mode(void)
 		mode.vy=gmode.virt.y;
 		printf("Graph mode %dx%d (%dx%d virt)\n",
 			mode.sx,mode.sy,mode.vx,mode.vy);
-	}
-
-	if (err) {
+	} else {
 		fprintf(stderr,"Can't set mode\n");
 		return 1;
 	}

@@ -94,7 +94,7 @@ int main(int argc, char *argv[])
 	/* Initialize libGGI */
 	if(ggiInit()) {
 		fprintf(stderr, "Cannot initialize libGGI!\n");
-		return EXIT_FAILURE;
+		return 1;
 	}
 	
 	/* Open default visual */
@@ -102,7 +102,7 @@ int main(int argc, char *argv[])
 	if(!vis) {
 		fprintf(stderr, "Cannot open default visual!\n");
 		ggiExit();
-		return EXIT_FAILURE;
+		return 1;
 	}
 	
 	/* Set visual to async mode (drawing not immediate) */
@@ -120,7 +120,7 @@ int main(int argc, char *argv[])
 		fprintf(stderr, "Cannot set mode!\n");
 		ggiClose(vis);
 		ggiExit();
-		return EXIT_FAILURE;
+		return 1;
 	}
 
 	ggiGetCharSize(vis, &cx, &cy);
@@ -137,7 +137,7 @@ int main(int argc, char *argv[])
 			fprintf(stderr, "Cannot set write frame!\n");
 			ggiClose(vis);
 			ggiExit();
-			return EXIT_FAILURE;
+			return 1;
 		}
 		
 		ggiSetGCBackground(vis, ggiMapColor(vis, &black));
@@ -163,17 +163,18 @@ int main(int argc, char *argv[])
 			ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 			ggiPuts(vis, x, j, buf);
 		}
+		/* Flush commands before proceeding to the next frame */
+		ggiFlush(vis);
 	}	
 
 	/* Cycle through frames */
 	i = 0;
 	do {
 		if(ggiSetDisplayFrame(vis, i)) {
-			fprintf(stderr, "Cannot set display frame!\n");
-			ggiClose(vis);
-			ggiExit();
-			return EXIT_FAILURE;
+			ggiPanic("Cannot set display frame!\n");
 		}
+		/* Flush command before waiting for input */
+		ggiFlush(vis);
 
 		/* Wait */
 		do {
@@ -187,5 +188,5 @@ int main(int argc, char *argv[])
 	
 	ggiClose(vis);
 	ggiExit();
-	return EXIT_SUCCESS;
+	return 0;
 }

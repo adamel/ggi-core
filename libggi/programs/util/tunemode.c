@@ -13,17 +13,15 @@
  *
  */
 
-#include <unistd.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#include <unistd.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
-#ifdef __linux__
-#include <linux/vt.h>
-#endif
-#include <ctype.h>
-#include <string.h>
 
 
 /* NEVER do this in your own programs. They will break without warning. */
@@ -39,7 +37,7 @@
 
 ggi_visual_t vis;
 
-int widthx,widthy;
+int widthx, widthy;
 
 struct kgi_monitor mondesc={  
 	"Unknown Manufacturer",
@@ -248,7 +246,7 @@ void interactive(int wantx,int wanty)
 	       			trymode.y.total);
 #endif
 
-      if (ggiSetGraphMode(vis,widthx,widthy,widthx,widthy,GT_8BIT)) return;
+      if (ggiSimpleSetMode(vis, widthx, widthy, 1, GT_8BIT)) return;
 
       testpic(&trymode,mmode);
 	retry:
@@ -492,7 +490,7 @@ int main(int argc, char *argv[])
   /* Make sure at least 640x400 is reasonable for crash-recovery */
   if (ggi_ioctl(MONITOR_SETPRESETMODE,&prefmode[0])) { perror("setprefmode : "); }
 
-  if (ggiSetGraphMode(vis,widthx,widthy,widthx,widthy,GT_8BIT)) return 1;
+  if (ggiSimpleSetMode(vis, widthx, widthy, 1, GT_8BIT)) return 1;
   if (x<400) x*=2;if (y<300) y*=2;
   
   /* Fixme ... need something better : */

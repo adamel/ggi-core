@@ -80,9 +80,8 @@ int main(int argc, char *argv[])
 
         /* If mode setup fails, fall through to the end.
          */
-	if (ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO)
-	    ==0) {
-
+	if (ggiSimpleSetMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO)
+	    == 0) {
 		/* We asked for automatic setup. So we better ask what we got.
 		 * We will need the visible dimensions.
 		 */

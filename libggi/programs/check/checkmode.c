@@ -84,8 +84,7 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 
 	res = ggiCheckGraphMode(vis,x,y,xvir,yvir,
 				defaultgraphtypes[j],
-				&suggest,
-				NULL);
+				&suggest);
 	if (res==0){
 		if (
 			!autof && (
@@ -251,7 +250,7 @@ void scanarea(struct area * a,
 	/*a->x2=x;
 	a->y2=y;*/
 	fail=ggiCheckGraphMode(vis,x,y,autof?GGI_AUTO:x,autof?GGI_AUTO:y,
-			      defaultgraphtypes[gti],&sugg,NULL);
+			      defaultgraphtypes[gti],&sugg);
 	if (fail){
 		if (GT_DEPTH(sugg.graphtype) !=
 		    GT_DEPTH(defaultgraphtypes[gti]) ) {
@@ -275,7 +274,7 @@ void scanarea(struct area * a,
 	
 	fail=ggiCheckGraphMode(vis,x+xinc,y,
 			       autof?GGI_AUTO:x+xinc,autof?GGI_AUTO:y,
-			       defaultgraphtypes[gti],&sugg,NULL);
+			       defaultgraphtypes[gti],&sugg);
 	if (
 		(a->supported==!fail)&&
 		(a->yref== sugg.visible.y)&&
@@ -296,7 +295,7 @@ void scanarea(struct area * a,
 	
 	fail=ggiCheckGraphMode(vis,x,y+1,
 			       autof?GGI_AUTO:x,autof?GGI_AUTO:y+1,
-			       defaultgraphtypes[gti],&sugg,NULL);
+			       defaultgraphtypes[gti],&sugg);
 	if (
 		(a->supported==!fail)&&
 		( (a->xref== sugg.visible.x) || (a->xref==0)) &&
@@ -320,7 +319,7 @@ void scanarea(struct area * a,
 		return;
 
 	fail=ggiCheckGraphMode(vis,x,y,autof?GGI_AUTO:x,autof?GGI_AUTO:y,
-			       defaultgraphtypes[gti],&sugg,NULL);
+			       defaultgraphtypes[gti],&sugg);
 
 
 #define CHECKACCEPTL(l,m,n) ( (printf(#m"=%d ",m),m==0) ? (\
@@ -337,7 +336,7 @@ printf("%d =? %d ",l,n), l==n) : (printf("%d =? %d ",l,m), l==m))
 		/*printf("%d succeeded\n",y);*/
 		y++;
 		fail=ggiCheckGraphMode(vis,x,y,autof?GGI_AUTO:x,autof?GGI_AUTO:y,
-				       defaultgraphtypes[gti],&sugg,NULL);
+				       defaultgraphtypes[gti],&sugg);
 
 	}
 #if 0
@@ -377,8 +376,7 @@ printf("%d =? %d ",l,n), l==n) : (printf("%d =? %d ",l,m), l==m))
 			fail=ggiCheckGraphMode(
 				vis,x,y,
 				autof?GGI_AUTO:x,autof?GGI_AUTO:y,
-				defaultgraphtypes[gti],&sugg,NULL
-				);
+				defaultgraphtypes[gti],&sugg);
 			spanfailed= /*spanfailed ||*/ !(
 				(a->supported==!fail)&&
 				CHECKACCEPT(sugg.visible.x,a->xref,x) &&
@@ -570,10 +568,6 @@ int main(int argc, char **argv)
 		checkallresolutions();
 	}
 
-	
-	/* Quick fix damit ggiClose keinen Segfault wirft, wenn kein -s
-	   angegeben: */
-	/*ggiSetGraphMode(vis,20,20,GGI_AUTO,GGI_AUTO,GT_8BIT);*/
         ggiClose(vis);
 
         ggiExit();

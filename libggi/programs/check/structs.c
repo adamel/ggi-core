@@ -1,38 +1,41 @@
-/*
- * structs.c - (c) 1998 Andreas Beck   becka@ggi-project.org
- *
- * This is a demonstration of LibGGI's functions and can be used as a
- * reference programming example.
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
+/* $Id$
+******************************************************************************
 
-/*
- * This is a GGI test application.
- */
+   This is a GGI test application.
+
+   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
+  
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
-#include <unistd.h>
-#include <sys/times.h>
 
 #include <ggi/ggi.h>
 
 
-struct {
-	ggi_visual_t vis;
-	int sx,sy,vx,vy;
-} mode;
+static ggi_visual_t visual;
+static ggi_pixel    white_pixel;
+
 
 /**********************************************************************/
-
-ggi_uint white_pixel;
 
 /* Leftover. Up to now, we have only one struct test, but we might want
  * to revive that ...
@@ -88,14 +91,20 @@ parse_args(int argc,char **argv)
 
 				case '?': list_tests();return 1;
 				case '-':
-					for (testnum=0;tests[testnum].name;testnum++)
-					{
-						if (strcmp(tests[testnum].name,argv[x]+2)==0 ||
-						    strcmp("all",              argv[x]+2)==0 )
+					for (testnum=0;tests[testnum].name;
+					     testnum++) {
+						if (strcmp(tests[testnum].name,
+							   argv[x]+2)==0 ||
+						    strcmp("all", argv[x]+2)
+						    ==0) {
 							tests[testnum].active=1;
-					} break;
+						}
+					}
+					break;
 				default:
-					fprintf(stderr,"%s: Unknown switch '%s' !\n\n",argv[0],argv[x]);
+					fprintf(stderr,
+						"%s: Unknown switch '%s' !\n\n",
+						argv[0],argv[x]);
 					usage(argv[0]);
 					return 1;
 			}
@@ -110,7 +119,7 @@ parse_args(int argc,char **argv)
 	return 0;
 }
 
-/* Set the default mode. And do all the work. We might want to split 
+/* Set the default mode and do all the work. We might want to split 
  * that later ...
  */
 int
@@ -122,24 +131,19 @@ setup_mode(void)
 	const ggi_pixelformat *pixfmt;
 	ggi_mode gmode;
 
-	if ((mode.vis=ggiOpen(NULL)) == NULL) {
+	if ((visual=ggiOpen(NULL)) == NULL) {
 		fprintf(stderr,
 			"unable to open default visual, exiting.\n");
 		exit(1);
 	}
 
-	if (0==(err=ggiSetGraphMode(mode.vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO))) {
-
-		ggiGetMode(mode.vis,&gmode);
-		mode.sx=gmode.visible.x;
-		mode.sy=gmode.visible.y;
-		mode.vx=gmode.virt.x;
-		mode.vy=gmode.virt.y;
+	if ((err = ggiSimpleSetMode(visual, GGI_AUTO, GGI_AUTO,
+				    GGI_AUTO, GT_AUTO)) == 0) {
+		ggiGetMode(visual, &gmode);
 		printf("Graph mode %dx%d (%dx%d virt)\n",
-			mode.sx,mode.sy,mode.vx,mode.vy);
-	}
-
-	if (err) {
+		       gmode.visible.x, gmode.visible.y,
+		       gmode.virt.x, gmode.virt.y);
+	} else {
 		fprintf(stderr,"Can't set mode\n");
 		return 1;
 	}
@@ -147,10 +151,10 @@ setup_mode(void)
 	map[0].r=0xFFFF;
 	map[0].g=0xFFFF;
 	map[0].b=0xFFFF;
-	white_pixel=ggiMapColor(mode.vis, &map[0]);
+	white_pixel=ggiMapColor(visual, &map[0]);
 	printf("white=%d\n",white_pixel);
 
-	pixfmt = ggiGetPixelFormat(mode.vis);
+	pixfmt = ggiGetPixelFormat(visual);
 
 	printf("Pixel format: depth=%d, size=%d\n"
 		"red_mask=%x, green_mask=%x, blue_mask=%x, alpha_mask=%x\n"
@@ -160,7 +164,7 @@ setup_mode(void)
 		pixfmt->clut_mask, pixfmt->fg_mask, pixfmt->bg_mask, pixfmt->texture_mask);
 
 	for (i = 0; ; i++) {
-		buf = ggiDBGetBuffer(mode.vis, i);
+		buf = ggiDBGetBuffer(visual, i);
 		
 		if (buf==NULL)
 			break;
@@ -223,7 +227,6 @@ main(int argc,char **argv)
 
 	if (parse_args(argc,argv)) return 1;
 
-	srandom(time(NULL));
 	if (ggiInit() != 0) {
 		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
 			argv[0]);
@@ -237,7 +240,7 @@ main(int argc,char **argv)
 		tests[testnum].func();
 	}
 
-	ggiClose(mode.vis);
+	ggiClose(visual);
 	ggiExit();	
 
 	return 0;

@@ -372,11 +372,11 @@ void blank_screen2(int interactive)
 		fprintf(stderr,"cannot open device.\n");exit(1);
 	}
 
-	if (  ggiSetGraphMode(visual,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_8BIT) )
+	if (ggiSimpleSetMode(visual, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) {
 		ggiPanic("Cannot open one of the default modes.");
-
-	{ 
+	} else {
 		ggi_mode mode;
+
 		ggiGetMode(visual,&mode);
 		xsize=mode.visible.x;
 		ysize=mode.visible.y;
@@ -465,14 +465,17 @@ int main(int argc,char *argv[])
 		if ((ic2=getic())==ic) {
 			if (++cnt>=timeout) { 
 				if ((visual=ggiOpen(NULL))==NULL) { 
-					fprintf(stderr,"cannot open device.\n");exit(1);
+					fprintf(stderr,
+						"cannot open device.\n");
+					exit(1);
 				}
 
-				if (  ggiSetGraphMode(visual,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_8BIT) )
+				if (ggiSimpleSetMode(visual, GGI_AUTO,GGI_AUTO,
+						     GGI_AUTO, GT_8BIT)) {
 					ggiPanic("Cannot open one of the default modes.");
-
-				{ 
+				} else {
 					ggi_mode mode;
+
 					ggiGetMode(visual,&mode);
 					xsize=mode.visible.x;
 					ysize=mode.visible.y;
