@@ -10,3 +10,19 @@ input-directx
 .SH DESCRIPTION
 Used for Win32 DirectX port of libGGI.  This target cannot be used
 without the DirectX display target, which loads this automatically.
+
+DirectX 7 is required.
+.SH BUGS
+.IP \(bu 4
+Key repeat messages are not sent, which can annoy users who want
+to use the cursor keys.
+.IP \(bu 4
+When using the dinput.h header found in the DirectX SDK version 8.0a
+through 9.0c (at least) there are some types that are redefined.
+This causes problems for gcc, and unfortunately I can't see any other
+workaround than to patch the header file in the SDK. The patch can be
+found in the file input/directx/dinput.h.diff and is intended to be
+applied with the command "patch -p0 < [path-to-patch]/dinput.h.patch"
+when the current working directory is the path of the dinput.h to
+patch.
+.PP
