@@ -46,13 +46,13 @@ int GGI_tele_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	strcpy(arguments,"");
 
 
-	switch(num) { 
+	switch(num) {
 		case 0: strcpy(apiname, "display-tele");
 			return 0;
 
 		case 1: strcpy(apiname, "generic-stubs");
 			return 0;
-			
+
 		case 2: if (GT_SCHEME(gt) == GT_TEXT) {
 				return -1;
 			}
@@ -82,7 +82,7 @@ int GGI_tele_resetmode(ggi_visual *vis)
 }
 
 int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
-{ 
+{
 	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdOpenData *w;
 	TeleEvent ev;
@@ -113,7 +113,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 				"%s (%s) library.\n", libname, libargs);
 			return GGI_EFATAL;
 		} else {
-			GGIDPRINT("display-tele: Success in loading "
+			GGIDPRINT_MODE("display-tele: Success in loading "
 				"%s (%s)\n", libname, libargs);
 		}
 	}
@@ -150,12 +150,12 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 /* !!!	vis->opdraw->puts=GGI_tele_puts; */
 	vis->opdraw->getcharsize=GGI_tele_getcharsize;
 
-	vis->opdraw->setorigin=GGI_tele_setorigin; 
+	vis->opdraw->setorigin=GGI_tele_setorigin;
 
 
 	/* send open window request */
 
-	GGIDPRINT("display-tele: Sending open request...\n");
+	GGIDPRINT_MODE("display-tele: Sending open request...\n");
 
 	w = tclient_new_event(priv->client, &ev, TELE_CMD_OPEN,
 			      sizeof(TeleCmdOpenData), 0);
@@ -177,15 +177,12 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-
 	/* receive reply */
+	GGIDPRINT_MODE("display-tele: Waiting for reply...\n");
 
-	GGIDPRINT("display-tele: Waiting for reply...\n");
-	
 	tele_receive_reply(vis, &ev, TELE_CMD_OPEN, ev.sequence);
 
-
-	GGIDPRINT("display-tele: REPLY %d...\n", (int) w->error);
+	GGIDPRINT_MODE("display-tele: REPLY %d...\n", (int) w->error);
 
 	if (! w->error) {
 		priv->mode_up = 1;
@@ -222,7 +219,7 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	if (GT_SIZE(mode->graphtype) != 8) {
 		/* !!! FIXME: only 8 bits supported now */
-		GGIDPRINT("display-tele: checkmode: Unsupported GT.\n");
+		GGIDPRINT_MODE("GGI_tele_checkmode: Unsupported GT.\n");
 
 		mode->graphtype = GT_8BIT;
 		err = -1;
@@ -244,7 +241,7 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 	mode->size.x = mode->size.y = GGI_AUTO;
 
 	/* pass check onto server */
-	GGIDPRINT("display-tele: Sending check request...\n");
+	GGIDPRINT_MODE("GGI_tele_checkmode: Sending check request...\n");
 
 	w = tclient_new_event(priv->client, &ev, TELE_CMD_CHECK,
 			      sizeof(TeleCmdOpenData), 0);
@@ -265,13 +262,13 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 	} else if (err < 0) {
 		return err;
 	}
-	
+
 	/* get reply */
-	GGIDPRINT("display-tele: Waiting for reply...\n");
+	GGIDPRINT_MODE("GGI_tele_checkmode: Waiting for reply...\n");
 
 	tele_receive_reply(vis, &ev, TELE_CMD_CHECK, ev.sequence);
 
-	GGIDPRINT("display-tele: REPLY %d...\n", (int) w->error);
+	GGIDPRINT_MODE("GGI_tele_checkmode: REPLY %d...\n", (int) w->error);
 
 	mode->graphtype = (uint32) w->graphtype;
 	mode->frames    = (uint32) w->frames;
@@ -329,6 +326,6 @@ int GGI_tele_setorigin(ggi_visual *vis, int x, int y)
 
 	vis->origin_x = x;
 	vis->origin_y = y;
-	
+
 	return err;
 }
