@@ -167,8 +167,8 @@ AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/ipc.h sys/wait.h \
-linux/joystick.h asm/io.h sys/io.h sys/vt.h linux/vt.h glide.h glide/glide.h \
-kgimon.h)
+linux/joystick.h asm/io.h sys/io.h sys/kd.h linux/kd.h sys/vt.h linux/vt.h \
+linux/kdev_t.h glide.h glide/glide.h kgimon.h)
 
 dnl ========================================================================
 dnl LibGII must be built
@@ -368,7 +368,9 @@ if test "x$build_terminfo_target" != "xno"; then
 fi
 
 if test "x$build_vcsa_target" != "xno"; then
-  AC_CHECK_HEADER(linux/vt.h, foo=bar, build_vcsa_target="no")
+  if test "$ac_cv_header_linux_vt_h" != yes; then
+    build_vcsa_target="no"
+  fi
 fi
 
 if test "x$build_dga_target" != "xno"; then
@@ -391,9 +393,10 @@ if test "x$build_dga_target" != "xno"; then
 fi
 
 if test "x$build_linvtsw_helper" != "xno"; then
-  AC_CHECK_HEADER(linux/vt.h,
-	AC_CHECK_HEADER(linux/kd.h, foo=bar, build_linvtsw_helper="no"),
-	build_linvtsw_helper="no")
+  if test "$ac_cv_header_linux_vt_h" != yes -o \
+	"$ac_cv_header_linux_kd_h" != yes ; then
+    build_linvtsw_helper="no"
+  fi
 fi
 
 dnl ========================================================================
