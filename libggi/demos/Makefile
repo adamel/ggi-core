@@ -15,7 +15,7 @@ INCS=-I../include
 
 SUBDIRS = titler vr
 SHBINS = findleaks demo saver showaccel mandel dots testpattern texttest \
-stars subdemo checkmode te_demo flying_ggis rds
+stars subdemo checkmode te_demo flying_ggis rds pageflip
 # Disabled for now
 #SHBINS += speed
 
