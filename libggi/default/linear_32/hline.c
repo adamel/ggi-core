@@ -69,7 +69,7 @@ int GGI_lin32_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	uint32 *buf32 = buffer;
 	uint8  *mem;
 
-	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf32, );
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf32, *1);
 	PREPARE_FB(vis);
 
 	mem = (uint8 *)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x*4;
