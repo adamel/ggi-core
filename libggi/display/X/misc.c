@@ -128,6 +128,7 @@ void _ggi_x_build_vilist(ggi_visual *vis) {
 					    ScreenOfDisplay(priv->disp,
 							    via->screen)))
 		    goto swap;
+		if (via->visualid > vib->visualid) goto swap;
 		viidx++;
 		continue;
 	swap:
