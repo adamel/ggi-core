@@ -1,0 +1,35 @@
+.TH "ggiEventPoll" "3ggi" "June 1999" "GGI" "LibGGI API Manual"
+.SH NAME
+ggiJoinInputs, ggiEventPoll, ggiEventsQueued, ggiEventRead, ggiEventSend, ggiSetEventMask, ggiGetEventMask, ggiAddEventMask, ggiRemoveEventMask \- Event management for LibGGI visual
+.SH SYNOPSIS
+\fB#include <ggi/ggi.h>
+.sp
+gii_input_t \fBggiJoinInputs\fB(ggi_visual_t \fIvis\fB, gii_input_t \fIinp\fB);
+.br
+gii_event_mask \fBggiEventPoll\fB(ggi_visual_t \fIvis\fB, gii_event_mask \fImask\fB, struct timeval *\fIt\fB);
+.br
+int \fBggiEventsQueued\fB(ggi_visual_t \fIvis\fB, gii_event_mask \fImask\fB);
+.br
+int \fBggiEventRead\fB(ggi_visual_t \fIvis\fB, gii_event *\fIev\fB, gii_event_mask \fImask\fB);
+.br
+int \fBggiEventSend\fB(ggi_visual_t \fIvis\fB, gii_event *\fIev\fB);
+.br
+int \fBggiSetEventMask\fB(ggi_visual_t \fIvis\fB, gii_event_mask \fIevm\fB);
+.br
+gii_event_mask \fBggiGetEventMask\fB(ggi_visual_t \fIvis\fB);
+.br
+int \fBgiiAddEventMask\fB(ggi_visual_t \fIvis\fB, gii_event_mask \fImask\fB);
+.br
+int \fBgiiRemoveEventMask\fB(ggi_visual_t \fIvis\fB, gii_event_mask \fImask\fB);
+.br
+\fR
+.SH DESCRIPTION
+.PP
+LibGGI provides input facilities through an auxiliary library, LibGII.
+Each LibGGI visual internally contains a \fBgii_input_t\fR input, and
+all LibGII functions are available to manipulate and process inputs.
+The LibGGI version of LibGII functions simply take a \fBggi_visual_t\fR
+rather than \fBgii_input_t\fR.  Events are LibGII types.  All other
+semantics are the same; see the LibGII API manual for details.
+.SH SEE ALSO
+\fB\fBgiiJoinInputs\fB\fR(3), \fB\fBgiiEventPoll\fB\fR(3), \fB\fBgiiEventsQueued\fB\fR(3), \fB\fBgiiEventRead\fB\fR(3), \fB\fBgiiEventSend\fB\fR(3), \fB\fBgiiSetEventMask\fB\fR(3), \fB\fBgiiGetEventMask\fB\fR(3), \fB\fBgiiAddEventMask\fB\fR(3), \fB\fBgiiRemoveEventMask\fB\fR(3)
