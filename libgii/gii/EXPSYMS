@@ -1,3 +1,6 @@
+_giiDebugState
+_giiDebugSync
+_gii_threadsafe
 _giiEvQueueAdd
 _giiEventBlank
 _giiInputAlloc
