@@ -25,14 +25,12 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include <limits.h>
-#include <errno.h>
 
-#include "TIvisual.h"
 #include <ggi/internal/ggi-dl.h>
+#include "TIvisual.h"
 
 #include "../common/pixfmt-setup.inc"
 
@@ -40,10 +38,8 @@ extern void _GGI_terminfo_freedbs(ggi_visual *);
 
 int GGI_terminfo_setorigin(ggi_visual *vis, int x, int y)
 {
-	struct TIhooks *tiinfo;
 	ggi_mode *mode;
 
-	tiinfo = LIBGGI_PRIVATE(vis);
 	mode = LIBGGI_MODE(vis);
 
 	x /= mode->dpp.x; y /= mode->dpp.y; /* terminfo can only set origin
@@ -52,9 +48,9 @@ int GGI_terminfo_setorigin(ggi_visual *vis, int x, int y)
                                                works in pixels */
 
 	if ( ( x < 0 ) || ( x > ( mode->virt.x - mode->visible.x ) ) )
-		return -EINVAL;
+		return -1;
 	if ( ( y < 0 ) || ( y > ( mode->virt.y - mode->visible.y ) ) )
-		return -EINVAL;
+		return -1;
 
 	vis->origin_x=x;
 	vis->origin_y=y;
@@ -76,7 +72,7 @@ int GGI_terminfo_setsplitline(ggi_visual *vis, int line)
                                 works in pixels */ 
 
 	if ( ( line < 0 ) || ( line > mode->visible.y ) )
-		return -EINVAL;
+		return -1;
 
 	tiinfo->splitline = line;
 

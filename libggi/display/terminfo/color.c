@@ -25,28 +25,11 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-#include <errno.h>
 
 #include "TIvisual.h"
-
-#ifdef __GNUC__
-# define alloca __builtin_alloca
-#else
-# if HAVE_ALLOCA_H
-#  include <alloca.h>
-# else
-#  ifdef _AIX
-#pragma alloca
-#  else
-#   ifndef alloca /* predefined by HP cc +Olibcalls */
-char *alloca ();
-#   endif
-#  endif
-# endif
-#endif
 
 #define GGI_COLOR_COMPONENT_TYPE uint16
 
@@ -156,7 +139,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		splitline = tiinfo->splitline;
 
 		buffer_size = sizeof(chtype) * width;
-		linebuffer = alloca(buffer_size);	
+		linebuffer = malloc(buffer_size);	
 		memset(linebuffer, 0, buffer_size);
 	}
 
@@ -176,7 +159,9 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		for ( ; y < height ; y++ ) {
 			mvwaddchnstr(win, y, 0, linebuffer, width);
 		}
-	} 
+	}
+	
+	free(linemuffer);
 	return 0;
 }
 
@@ -213,7 +198,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 		splitline = tiinfo->splitline;
 
 		buffer_size = sizeof(chtype) * width;
-		linebuffer = alloca(buffer_size);	
+		linebuffer = malloc(buffer_size);	
 		memset(linebuffer, 0, buffer_size);
 	}
 
@@ -235,6 +220,8 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 			mvwaddchnstr(win, y, 0, linebuffer, width);
 		}
 	} 
+	free(linebuffer);
+
 	return 0;
 }
 
@@ -243,7 +230,7 @@ int paint_ncurses_window(ggi_visual *vis, WINDOW *win, int width, int height)
 	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16: return paint_ncurses_window16(vis, win, width, height);
 		case GT_TEXT32: return paint_ncurses_window32(vis, win, width, height);
-		default: return -EINVAL;
+		default: return -1;
 	}
 }
 
@@ -267,7 +254,7 @@ ggi_pixel GGI_terminfo_mapcolor(ggi_visual *vis, ggi_color *col)
 			return (closest<<8)|219;
 		}
 		/* FIXME text32 support needed, but text32 pixel bitmapping may change soon */
-		default: return -ENOSYS;
+		default: return -1;
 	}
 }
 
@@ -280,7 +267,7 @@ int GGI_terminfo_unmappixel(ggi_visual *vis, ggi_pixel pix, ggi_color *col)
 			return 0;
 		}
 		/* FIXME text32 support needed, but text32 pixel bitmapping may change soon */
-		default: return -ENOSYS;
+		default: return -1;
 	}
 }
 #endif
