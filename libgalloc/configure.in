@@ -340,7 +340,7 @@ if test "x$use_debug" = "xyes"; then
 
     # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-    if test "x$cc_has_werror_implicit_function_declaration" != "xyes"; then
+    if test "x$cc_has_werror_implicit_function_declaration" = "xyes"; then
       CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
     fi
 
