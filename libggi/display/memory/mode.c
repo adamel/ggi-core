@@ -28,6 +28,8 @@
 
 #include "ggi-dl.h"
 
+#include "../common/pixfmt-setup.inc"
+
 static const char *_GGIgetlinearsugstr(ggi_visual *vis,ggi_mode *mode)
 {
 	switch (mode->graphtype) {
@@ -74,11 +76,7 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 
 	fbaddr = _ggi_malloc(LIBGGI_FB_SIZE(mode));
 
-	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(mode->graphtype);
-	LIBGGI_PIXFMT(vis)->size = GT_SIZE(mode->graphtype);
-
-	/* !!! FIXME: should set up the masks ! */
-
+	PIXFMT_SETUP(LIBGGI_PIXFMT(vis), mode->graphtype);
 
 	/* Set up directbuffer */
 	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());

@@ -26,6 +26,8 @@
 #include "ggi-dl.h"
 #include "vgavisual.h"
 
+#include "../common/pixfmt-setup.inc"
+
 #if 0 /* Doesn't work yet */
 int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
@@ -145,13 +147,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		}
 	}
 	
-	/* Fill in ggi_pixelformat; FIXME shifts*/
-	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
-	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
-	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
-		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(tm->graphtype)) - 1;
-	else
-		LIBGGI_PIXFMT(vis)->clut_mask = 0;
+	PIXFMT_SETUP(LIBGGI_PIXFMT(vis), tm->graphtype);
 
 	if (visinfo->islinear) {
 		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
