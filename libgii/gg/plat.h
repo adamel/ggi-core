@@ -71,12 +71,6 @@ extern void	*_gg_global_mutex;
 /* SYSTEM V Release IV systems (almost all commercial unices) */
 # if defined(__svr4__)
 #   define _POSIX_SOURCE
-
-    /* on solaris, HAVE_DLOPEN isn't defined
-     * although configure finds dlopen... */
-#   ifndef HAVE_DLOPEN
-#	define HAVE_DLOPEN
-#   endif
 # endif
 
 /* other posix systems */
