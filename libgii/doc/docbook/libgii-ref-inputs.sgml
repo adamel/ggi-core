@@ -592,4 +592,9 @@ as the tcp inputlib, and anyone of the sublibs can be the listening end.
 
 </refsect1>
 
+<refsect1><title>See Also</title>
+<simplelist TYPE=inline>
+<member><xref linkend="ref-filter-tcp"></member>
+</simplelist>
+
 </refentry>

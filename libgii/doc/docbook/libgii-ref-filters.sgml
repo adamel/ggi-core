@@ -1,0 +1,380 @@
+<refentry id="ref-filter-save">
+
+<refmeta>
+<refentrytitle><systemitem/filter-save/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname><systemitem/filter-save/</refname>
+<refpurpose/Event saver/
+</refnamediv>
+
+<refsynopsisdiv>
+
+<cmdsynopsis>
+<command/filter-save/
+<arg choice=plain/:/
+<arg><replaceable/file/</arg>
+</cmdsynopsis>
+<cmdsynopsis>
+<command/filter-save/
+<arg choice=plain/:/
+<arg>|<replaceable/cmd/</arg>
+</cmdsynopsis>
+
+
+</refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+<para>
+<systemitem/filter-save/ writes all events to a file. This can be useful to
+repeat the same event flow later.
+</para>
+</refsect1>
+
+<refsect1>
+<title/Options/
+
+<variablelist>
+ <varlistentry>
+ <term><replaceable/file/</term>
+ <listitem><para>
+ Name of the destination file; the default is the standard output.
+ </para></listitem>
+ </varlistentry>
+
+ <varlistentry>
+ <term><replaceable/cmd/</term>
+ <listitem><para>
+ If the specified name starts with a "|", the following string is executed
+ as a command and the filter output is piped into the new process' stdin.
+ </para></listitem>
+ </varlistentry>
+
+</variablelist>
+
+</refsect1>
+
+</refentry>
+
+<refentry id="ref-filter-tcp">
+
+<refmeta>
+<refentrytitle><systemitem/filter-tcp/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname><systemitem/filter-tcp/</refname>
+<refpurpose>TCP/IP event repeater</refpurpose>
+</refnamediv>
+
+<refsynopsisdiv>
+<cmdsynopsis>
+<command/filter-tcp/
+<arg choice=plain/:/
+
+<arg choice=req>
+ <replaceable/host/
+</arg>
+<arg choice=plain>:</arg>
+<arg choice=req>
+ <replaceable/port/
+</arg>
+
+</cmdsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+<para>
+This filter send all events on a TCP socket.
+</para>
+
+</refsect1>
+
+
+<refsect1>
+<title/Options/
+
+<variablelist>
+
+ <varlistentry>
+  <term><replaceable/host/</term>
+  <listitem><para>
+   The name of the host to connect to. If it is set to <literal/listen/,
+   the filter will instead wait for a TCP connection.
+  </para></listitem>
+ </varlistentry>
+ 
+ <varlistentry>
+  <term><replaceable/port/</term>
+  <listitem><para>
+   The port number to connect to on the remote host. If the filter is waiting
+   for a connection, this is the port number on wich it listens.
+  </para></listitem>
+ </varlistentry>
+</variablelist>
+
+</refsect1>
+
+<refsect1><title>See Also</title>
+<simplelist TYPE=inline>
+<member><xref linkend="ref-input-tcp"></member>
+</simplelist>
+
+</refsect1>
+
+
+
+
+<refentry id="ref-filter-keytrans">
+
+<refmeta>
+<refentrytitle><systemitem/filter-keytrans/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname><systemitem/filter-key/</refname>
+<refname><systemitem/filter-keytrans/</refname>
+<refpurpose/Generic key event translator/
+</refnamediv>
+
+<refsynopsisdiv>
+<cmdsynopsis>
+<command/filter-key/
+<arg choice=plain/:/
+<arg>
+ <replaceable/file/
+</arg>
+</cmdsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+<para>
+This filter translates key events according to a set of translation rules.
+This can be used to remap a keyboard.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Options/
+
+<variablelist>
+
+ <varlistentry>
+  <term><replaceable/file/</term>
+  <listitem><para>
+   The name of the configuration file. If none given, the filter will first look
+   for the file <filename>filter/keytrans</filename> in the user GGI directory
+   (<filename class="directory">$HOME/.ggi/</filename> on UNIX), then in the base GGI
+   directory if not found.
+   </para></listitem>
+ </varlistentry>
+
+</variablelist>
+
+</refsect1>
+
+<refsect1><title>Configuration</title>
+<para>The mapping is specified through a simple text file,
+each line being a translation rule. A line starting with
+a <literal/#/ is a comment. Each line must contain 10 values in the following order:
+</para>
+
+<variablelist>
+
+ <varlistentry>
+  <term>modifier_mask</term>
+  <listitem><para>
+  Consider only the bits set here.
+  </para></listitem>
+ </varlistentry>
+ 
+ <varlistentry>
+  <term>modifier_value</term>
+  <listitem><para>
+  The bits set above must match this value.
+  </para></listitem>
+ </varlistentry>
+ 
+ <varlistentry>
+  <term>button_in,label_in,symbol_in</term>
+  <listitem><para>If this is not KEY_UNMAPPED==0xffff,
+    the button/label/symbol of the incoming key must match these fields.
+  </para></listitem>
+ </varlistentry>
+ 
+
+ <varlistentry>
+  <term>modifier_changemask</term>
+  <listitem><para>Change these bits from the original modifiers...
+  </para></listitem>
+ </varlistentry>
+ 
+ <varlistentry>
+  <term>modifier_ormask</term>
+  <listitem><para>... set them to these - one shouldn't use that.
+  </para></listitem>
+ </varlistentry>
+ 
+
+ <varlistentry>
+  <term>button_out,label_out,symbol_out</term>
+    <listitem><para>The data that is then sent by the keymapper.
+      Any fields set to KEY_UNMAPPED==0xffff will be copied from the incoming event.
+  </para></listitem>
+ </varlistentry>
+
+</variablelist>
+
+<example><title>Mapping a symbol</title>
+<para>Take any key that produces a symbol of 0x41 ('A') map it to ESC
+</para>
+<screen>
+# modmsk modval buttin lablin symin  modchg modor  butout labout symout
+  0x0000 0x0000 0xffff 0xffff 0x0041 0x0000 0x0000 0xffff 0xffff 0x001b
+</screen>
+</example>
+
+</refsect1>
+
+</refentry>
+
+
+
+<refentry id="ref-filter-mouse">
+
+<refmeta>
+<refentrytitle><systemitem/filter-mouse/</refentrytitle>
+<manvolnum/7gii/
+<refmiscinfo/GGI/
+</refmeta>
+
+<refnamediv>
+<refname><systemitem/filter-mouse/</refname>
+<refpurpose/Generic mouse event translator/
+</refnamediv>
+
+<refsynopsisdiv>
+<cmdsynopsis>
+<command/filter-mouse/
+<arg choice=plain/:/
+<arg>
+ <replaceable/file/
+</arg>
+</cmdsynopsis>
+</refsynopsisdiv>
+
+<refsect1>
+<title/Description/
+<para>
+This filter translates mouse events according to a set of translation rules.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Options/
+
+<variablelist>
+
+ <varlistentry>
+  <term><replaceable/file/</term>
+  <listitem><para>
+   The name of the configuration file. If none given, the filter will first look
+   for the file <filename>filter/mouse</filename> in the user GGI directory
+   (<filename class="directory">$HOME/.ggi/</filename> on UNIX), then in the base GGI
+   directory if not found.
+   </para></listitem>
+ </varlistentry>
+
+</variablelist>
+
+</refsect1>
+
+<refsect1><title>Configuration</title>
+<para>The translation rules are specified through a simple text file.
+The following example gives a good idea of the mouse filter usage.
+ A <literal/#/ marks the rest of the line as a comment.
+</para>
+
+<example><title>A set of mouse translation rules</title>
+<screen>
+# Syntax is:
+# incoming-type [type-specifics] TO outgoing type [type-specifics]
+
+#
+# Simulated mouse buttons on the keyboard
+#
+#KEY modmask modvalue button label  symbol TO BUT buttonnumber
+KEY 0x0004  0x0004   0xffff 0x000d 0xffff TO BUT 1		# Alt-Enter
+KEY 0x0004  0x0004   0xffff 0x0020 0xffff TO BUT 2		# Alt-Space
+KEY 0x0004  0x0004   0xffff 0x0008 0xffff TO BUT 3		# Alt-BackSpace
+
+#
+# Keyboard-Mouse on the Cursors
+#
+#KEY modmask modval button label  symbol TO REL axis value
+KEY 0x0004  0x0004 0xffff 0xe034 0xffff TO REL X    -5	# Alt-Left
+KEY 0x0004  0x0004 0xffff 0xe035 0xffff TO REL X     5	# Alt-Right
+KEY 0x0004  0x0004 0xffff 0xe032 0xffff TO REL Y    -5	# Alt-Up
+KEY 0x0004  0x0004 0xffff 0xe033 0xffff TO REL Y     5	# Alt-Down
+
+#
+# Keyboard mouse on the Numpad
+#
+KEY 0x0004 0x0004 0xffff 0xe231 0xffff TO REL X -5	# Alt-Num1
+KEY 0x0004 0x0004 0xffff 0xe231 0xffff TO REL Y  5	# Alt-Num1
+KEY 0x0004 0x0004 0xffff 0xe232 0xffff TO REL Y  5	# Alt-Num2
+KEY 0x0004 0x0004 0xffff 0xe233 0xffff TO REL X  5	# Alt-Num3
+KEY 0x0004 0x0004 0xffff 0xe233 0xffff TO REL Y  5	# Alt-Num3
+KEY 0x0004 0x0004 0xffff 0xe234 0xffff TO REL X -5	# Alt-Num4
+KEY 0x0004 0x0004 0xffff 0xe235 0xffff TO BUT 1	        # Alt-Num5 - Button
+KEY 0x0004 0x0004 0xffff 0xe236 0xffff TO REL X  5	# Alt-Num6
+KEY 0x0004 0x0004 0xffff 0xe237 0xffff TO REL X -5	# Alt-Num7
+KEY 0x0004 0x0004 0xffff 0xe237 0xffff TO REL Y -5	# Alt-Num7
+KEY 0x0004 0x0004 0xffff 0xe238 0xffff TO REL Y -5	# Alt-Num8
+KEY 0x0004 0x0004 0xffff 0xe239 0xffff TO REL X  5	# Alt-Num9
+KEY 0x0004 0x0004 0xffff 0xe239 0xffff TO REL Y -5	# Alt-Num9
+
+#
+# Home the cursor ...
+#
+KEY 0x0004 0x0004 0xffff 0xE038 0xffff TO ABS X 0	# Alt-Home
+KEY 0x0004 0x0004 0xffff 0xE038 0xffff TO ABS Y 0	# Alt-Home
+
+#
+# Invert mouse axis
+#
+#REL modmsk modval axis TO REL axis multiplier
+ REL 0x0004 0x0004 X    TO REL Y    -1
+ REL 0x0004 0x0004 Y    TO REL X    -1
+
+#
+# Accelerate mouse
+#
+#                             multiplier treshold higher-speed
+ REL 0x0004 0x0004 X TO REL X 1          5        4
+ REL 0x0004 0x0004 Y TO REL Y 1          5        4
+
+#
+#
+# Invert mouse buttons
+BUT 0x0004 0x0004 1 TO BUT 2
+BUT 0x0004 0x0004 2 TO BUT 1
+</screen>
+</example>
+
+</refsect1>
+
+</refentry>
+

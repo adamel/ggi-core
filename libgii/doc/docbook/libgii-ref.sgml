@@ -116,5 +116,6 @@ before returning from <function/DPRINT/ calls.
 </refentry>
 
 &libgii-ref-inputs;
+&libgii-ref-filters;
 
 </reference>
