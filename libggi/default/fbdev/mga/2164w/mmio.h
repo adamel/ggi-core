@@ -30,41 +30,38 @@
 static inline void
 mga_out8(volatile uint8 *mmioaddr, uint8 value, uint32 reg)
 {
-	*((uint8*)(mmioaddr+reg)) = value;
+	*((volatile uint8*)(mmioaddr+reg)) = value;
 }
 
 static inline void
 mga_out16(volatile uint8 *mmioaddr, uint16 value, uint32 reg)
 {
-	*((uint16*)(mmioaddr+reg)) = value;
+	*((volatile uint16*)(mmioaddr+reg)) = value;
 }
 
 static inline void
 mga_out32(volatile uint8 *mmioaddr, uint32 value, uint32 reg)
 {
-	*((uint32*)(mmioaddr+reg)) = value;
+	*((volatile uint32*)(mmioaddr+reg)) = value;
 }
 
 static inline volatile uint8
 mga_in8(volatile uint8 *mmioaddr, uint32 reg)
 {
-	return *((uint8*)(mmioaddr+reg));
+	return *((volatile uint8*)(mmioaddr+reg));
 }
 
 static inline volatile uint16
 mga_in16(volatile uint8 *mmioaddr, uint32 reg)
 {
-	return *((uint16*)(mmioaddr+reg));
+	return *((volatile uint16*)(mmioaddr+reg));
 }
 
 static inline volatile uint32
 mga_in32(volatile uint8 *mmioaddr, uint32 reg)
 {
-	return *((uint32*)(mmioaddr+reg));
+	return *((volatile uint32*)(mmioaddr+reg));
 }
-
-/* We seem to need this for gcc to work... */
-static int grodis;
 
 /* Wait for fifo space */
 static inline void
@@ -75,7 +72,6 @@ mga_waitfifo(volatile uint8 *mmioaddr, int space)
 #else
 	while ((mga_in32(mmioaddr, FIFOSTATUS) & 0xff) < space) {
 #endif
-		grodis = 0;
 	}
 }
 
@@ -85,7 +81,6 @@ static inline void
 mga_waitidle(volatile uint8 *mmioaddr)
 {
 	while (mga_in32(mmioaddr, STATUS) & 0x10000) {
-		grodis = 0;
 	}
 }
 
