@@ -1,3 +1,8 @@
+1999-04-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for aalib.h in addition to libaa.
+
 1999-04-08 Andreas Beck [becka@ggi-project.org]
 
 	* display/fbdev/mode.c:

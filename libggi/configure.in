@@ -294,7 +294,8 @@ if test "x$build_x_target" != "xno" \
 fi
 
 if test "x$build_aa_target" != "xno"; then
-  AC_CHECK_LIB(aa, aa_autoinit, foo=bar,
+  AC_CHECK_HEADER(aalib.h,
+	AC_CHECK_LIB(aa, aa_autoinit, foo=bar, build_aa_target="no"),
 	build_aa_target="no")
 fi
 
