@@ -166,6 +166,8 @@ int vtswitch_open(ggi_visual *vis)
 
 	if (ioctl(qry_fd, VT_GETSTATE, &qry_stat) != 0) {
 		perror("L/vtswitch: VT_GETSTATE failed");
+		fprintf(stderr, "L/vtswitch: (You need to be running "
+			"directly on a virtual console).\n");
 		close(qry_fd);
 		return -1;
 	}
