@@ -1,0 +1,549 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE reference
+  PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
+  "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<reference id="libgg-api-functions"><title>LibGG Functions</title>
+
+<refentry id="api-gginit">
+
+<refmeta>
+    <refentrytitle>ggInit</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+    <refname id="ggInit">ggInit</refname>
+    <refname id="ggExit">ggExit</refname>
+    <refpurpose>Initialize and uninitialize LibGG</refpurpose>
+</refnamediv>
+   
+<refsynopsisdiv>
+<funcsynopsis>
+
+    <funcsynopsisinfo>#include &lt;ggi/gg.h&gt;</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>int <function>ggInit</function></funcdef>
+    <void/>
+    </funcprototype>
+
+    <funcprototype>
+    <funcdef>int <function>ggExit</function></funcdef>
+    <void/>
+    </funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1><title>Description</title>
+
+<para>
+    <function>ggInit</function> initalizes the library. This function
+    must be called before using other LibGII functions; otherwise the
+    results will be undefined.
+</para>
+
+<para>
+    <function>ggExit</function> uninitializes the library (after
+    being initalized by <function>ggInit</function>) and
+    automatically cleanup if necessary.  This should be called after
+    an application is finished with the library.  If any GGI functions
+    are called after the library has been uninitialized, the results
+    will be undefined.
+</para>
+
+<para>
+    <function>ggInit</function> allows multiple invocations.  A
+    reference count is maintained, and to completely uninitialize the
+    library, <function>ggExit</function> must be called as many times
+    as <function>ggInit</function> has been called beforehand.
+</para>
+
+<para>
+    These functions must only be called if neither libgii nor libggi
+    is used. These libraries make use of libgg internally, so it will
+    be properly initialized by <function>giiInit</function> and
+    <function>ggiInit</function>.
+</para>
+
+</refsect1>
+
+<refsect1><title>Return value</title>
+
+<para>
+    <function>ggInit</function> returns <returnvalue>0</returnvalue>
+    for OK, otherwise an error code.
+</para>
+
+<para>
+    <function>ggExit</function> returns:
+
+    <variablelist>
+    <varlistentry>
+    <term><returnvalue>0</returnvalue></term>
+    <listitem><para>
+    after successfully cleaning up,
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><returnvalue>&gt; 0</returnvalue></term>
+    <listitem><para>
+    the number of 'open' <function>ggInit</function> calls,
+    if there has been more than one call to
+    <function>ggInit</function>.  As <function>ggInit</function> and
+    <function>ggExit</function> must be used in properly nested
+    pairs, e.g. the first <function>giiExit</function> after two
+    <function>giiInit</function>s will return 1.
+    </para></listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><returnvalue>&lt; 0</returnvalue></term>
+    <listitem><para>
+    error, especially if more <function>ggExit</function>
+    calls have been done than <function>ggInit</function>
+    calls.
+    </para></listitem>
+    </varlistentry>
+    </variablelist>
+
+</para>
+
+</refsect1>
+
+</refentry>
+<!-- ******************************************************** -->
+<refentry id="api-gggetuserdir">
+
+<refmeta>
+    <refentrytitle>ggGetUserDir</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+    <refname id="ggGetUserDir">ggGetUserDir</refname>
+    <refpurpose>Get user home directory</refpurpose>
+</refnamediv>
+   
+<refsynopsisdiv>
+<funcsynopsis>
+
+    <funcsynopsisinfo>#include &lt;ggi/gg.h&gt;</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>const char *<function>ggGetUserDir</function></funcdef>
+    <void/>
+    </funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1><title>Description</title>
+
+<para>
+    <function>ggGetUserDir</function> returns a path to the user's
+    home directory, whatever it can be on a given system.
+    On unix systems it will be the <envar>HOME</envar> environment
+    variable.    
+</para>
+
+</refsect1>
+
+<refsect1><title>Return value</title>
+
+<para>
+    <function>ggGetUserDir</function> returns a NULL-terminated string
+    holding the path the the current user home directory.
+    This string is just a reference and <emphasis>must not</emphasis>
+    be freed.
+</para>
+
+</refsect1>
+
+</refentry>
+<!-- ******************************************************** -->
+<refentry id="api-gglockcreate">
+
+<refmeta>
+    <refentrytitle>ggLockCreate</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+    <refname id="ggLockCreate">ggLockCreate</refname>
+    <refname id="ggLockDestroy">ggLockDestroy</refname>
+    <refname id="ggLock">ggLock</refname>
+    <refname id="ggUnlock">ggUnlock</refname>
+    <refname id="ggTryLock">ggTryLock</refname>
+    <refpurpose>Mutex facilities</refpurpose>
+</refnamediv>
+   
+<refsynopsisdiv>
+<funcsynopsis>
+
+    <funcsynopsisinfo>#include &lt;ggi/gg.h&gt;</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>void *<function>ggLockCreate</function></funcdef>
+    <void/>
+    </funcprototype>
+
+    <funcprototype>
+    <funcdef>int <function>ggLockDestroy</function></funcdef>
+    <paramdef>void *<parameter>format</parameter></paramdef>
+    </funcprototype>
+
+    <funcprototype>
+    <funcdef>int <function>ggLock</function></funcdef>
+    <paramdef>void *<parameter>lock</parameter></paramdef>
+    </funcprototype>
+    <funcprototype>
+
+    <funcdef>int <function>ggUnlock</function></funcdef>
+    <paramdef>void *<parameter>lock</parameter></paramdef>
+    </funcprototype>
+
+    <funcprototype>
+    <funcdef>int <function>ggTryLock</function></funcdef>
+    <paramdef>void *<parameter>lock</parameter></paramdef>
+    </funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1><title>Description</title>
+
+<para>
+    These functions allow sensitive resources protection in a threaded
+    environmment, by ensuring exclusive access to them by a thread or
+    process.
+</para>
+
+<para>
+    <function>ggLockCreate</function> creates a new open lock.
+    <function>ggLockDestroy</function> destroys a lock.
+</para>
+
+<para>
+    <function>ggLock</function> blocks until the
+    <parameter>lock</parameter> becomes available and acquire it before
+    returning. This operation is atomic, so it guarantees that no
+    other thread or process hold the lock after this function returns.    
+</para>
+
+<para>
+    <function>ggUnlock</function> releases the
+    <parameter>lock</parameter>, waking up a process that is currently
+    waiting for this <parameter>lock</parameter> on
+    <function>ggLock</function>.
+</para>
+
+<para>
+    <function>ggTryLock</function> attempts to acquire the
+    <parameter>lock</parameter>, but unlike
+    <function>ggLock</function> it will not block it the lock is not
+    available.
+</para>
+
+</refsect1>
+
+<refsect1><title>Return value</title>
+
+<para>
+    <function>ggLockCreate</function> returns an opaque pointer
+    to a mutex, hiding its internal implementation.
+</para>
+
+<para>
+    <function>ggLock</function> returns <returnvalue>0</returnvalue>
+    when the lock is acquired.
+</para>
+
+<para>
+    <function>ggUnlock</function> returns <returnvalue>0</returnvalue>
+    on success.
+</para>
+
+<para>
+    <function>ggTryLock</function> returns <returnvalue>0</returnvalue>
+    on success or <returnvalue>GGI_EBUSY</returnvalue> if the lock
+    could not be acquired.
+</para>
+
+</refsect1>
+
+</refentry>
+<!-- ******************************************************** -->
+<refentry id="api-ggregistercleanup">
+
+<refmeta>
+    <refentrytitle>ggRegisterCleanUp</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+    <refname id="ggRegisterCleanup">ggRegisterCleanup</refname>
+    <refname id="ggUnregisterCleanup">ggUnregisterCleanup</refname>
+    <refname id="ggCleanupForceExit">ggCleanupForceExit</refname>
+    <refpurpose>Cleanup callback facilities</refpurpose>
+</refnamediv>
+   
+<refsynopsisdiv>
+<funcsynopsis>
+
+    <funcsynopsisinfo>#include &lt;ggi/gg.h&gt;</funcsynopsisinfo>
+
+    <funcsynopsisinfo>typedef void (ggcleanup_func)(void *);</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>int <function>ggRegisterCleanup</function></funcdef>
+    <paramdef>ggcleanup_func *<parameter>func</parameter></paramdef>
+    <paramdef>void *<parameter>arg</parameter></paramdef>
+    </funcprototype>
+    
+    <funcprototype>
+    <funcdef>int <function>ggUnregisterCleanup</function></funcdef>
+    <paramdef>ggcleanup_func *<parameter>func</parameter></paramdef>
+    <paramdef>void *<parameter>arg</parameter></paramdef>
+    </funcprototype>    
+
+    <funcprototype>
+    <funcdef>void <function>ggCleanupForceExit</function></funcdef>
+    <void/>
+    </funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1><title>Description</title>
+
+<para>
+    <function>ggRegisterCleanup</function> registers a callback to be
+    executed on exit. The <parameter>func</parameter>tion will be called
+    with its <parameter>arg</parameter>ument.
+</para>
+
+<para>
+    <function>ggUnregisterCleanup</function> cancels a callback
+    installed with <function>ggRegisterCleanup</function>.
+</para>
+
+<para>
+    Once <function>ggCleanupForceExit</function> is called,
+    <citerefentry>
+    <refentrytitle><function>_exit</function></refentrytitle>
+    <manvolnum>2</manvolnum>
+    </citerefentry> will be explicitly called after all cleanup
+    callbacks.
+</para>
+
+</refsect1>
+
+<refsect1><title>Return value</title>
+
+<para>
+    <function>ggRegisterCleanup</function> and
+    <function>ggUnregisterCleanup</function> return
+    <returnvalue>0</returnvalue> on success, a negative error code
+    otherwise.
+</para>
+
+</refsect1>
+
+</refentry>
+
+<!-- ******************************************************** -->
+<refentry id="api-gggetswartype">
+
+<refmeta>
+    <refentrytitle>ggGetSwarType</refentrytitle>
+    <manvolnum>3</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+    <refname id="ggGetSwarType">ggGetSwarType</refname>
+    <refpurpose>get CPU features</refpurpose>
+</refnamediv>
+   
+<refsynopsisdiv>
+<funcsynopsis>
+
+    <funcsynopsisinfo>#include &lt;ggi/gg.h&gt;</funcsynopsisinfo>
+
+    <funcprototype>
+    <funcdef>enum gg_swartype <function>ggGetSwarType</function></funcdef>
+    <void/>
+    </funcprototype>
+
+</funcsynopsis>
+</refsynopsisdiv>
+
+<refsect1><title>Description</title>
+
+<para>
+    <function>ggGetSwarType</function> tells which specifc instruction
+    sets the CPU handle. This is useful to choose at runtime a specific
+    implementation of a very time-consuming routine.
+</para>
+
+<refsect1><title>Return value</title>
+
+<para>
+    
+    <function>ggGetSwarType</function> returns a <type>integer</type>
+    in which each bit set means that a specific SWAR is available.
+</para>
+
+</refsect1>
+
+<refsect1><title>Recognized SWAR Types</title>
+
+<para>
+    The following flags are defined for all architectures.
+    All of thess flags can be OR'ed and are exclusive even between
+    architecture.
+    <variablelist>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_NONE</symbol></term>
+    <listitem><para>
+    the CPU can run a vanilla C program. (hopefully!)
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_32BITC</symbol></term>
+    <listitem><para>
+    Fast 32b math vs 16b
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_ALTIVEC</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_SSE</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_SSE2</symbol></term>
+    <listitem><para>
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_MMX</symbol></term>
+    <listitem><para>
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_MMXPLUS</symbol></term>
+    <listitem><para>
+    Cyrix
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_3DNOW</symbol></term>
+    <listitem><para>
+    Implies MMX enhancements
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_ADV3DNOW</symbol></term>
+    <listitem><para>
+    Implies MMX enhancements
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_MAX</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_SIGD</symbol></term>
+    <listitem><para>
+    </para><listitem>
+    </varlistentry>
+
+    </variablelist>
+</para>
+
+<para>
+    Additionnaly, 64 bits architectures defines this flags:
+
+    <variablelist>
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_64BITC</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_MVI</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_MAX2</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_MDMX</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_MAJC</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+
+    <varlistentry>
+    <term><symbol>GG_SWAR_VIS</symbol></term>
+    <listitem><para>
+    ?
+    </para><listitem>
+    </varlistentry>
+
+    </variablelist>
+</para>
+
+</refsect1>
+
+</refentry>
+
+</reference>

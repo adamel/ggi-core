@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE refentry
+   PUBLIC "-//OASIS//DTD DocBook XML V4.1.2//EN"
+   "http://www.oasis-open.org/docbook/xml/4.1.2/docbookx.dtd">
+<refentry id="ref-libgg">
+
+<refmeta>
+    <refentrytitle>libgg</refentrytitle>
+    <manvolnum>7</manvolnum>
+    <refmiscinfo>GGI</refmiscinfo>
+</refmeta>
+
+<refnamediv>
+    <refname>libgg</refname>
+    <refpurpose>Basic features for GGI libraries</refpurpose>
+</refnamediv>
+
+<refsect1><title>Description</title>
+
+<para>
+    LibGG provides an unified interface to various system features used
+    in all GGI libraries, and which are usualy system-dependent.
+    Exemple are time, mutex, dynamic module handling...
+</para>
+
+</refsect1>
+
+</refentry>
