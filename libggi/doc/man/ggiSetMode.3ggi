@@ -24,7 +24,7 @@ negotiation is performed, and if the given mode is not possible,
 modifications will be made to the passed structure to make it work.
 If \fBGGI_AUTO\fR (or \fBGT_AUTO\fR for the graphtype) is specified
 for any of the members of \fI*tm\fR, these are filled in with the
-'recommended' parameters.
+recommended parameters.
 .PP
 For \fBggiSetMode\fR, if the mode cannot be set, a mode is
 suggested in \fI*tm\fR, but it will not be silently set.
