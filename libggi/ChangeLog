@@ -1,3 +1,19 @@
+1999-07-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/tele/libtele.c (tclient_open_inet):
+	  Use herror() for gethostbyname() errors.
+
+1999-07-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	From Mumit Khan [khan@xraylith.wisc.edu] 
+	* configure.in (sys/un.h): Check header.
+	(HAVE_UNIX_DOMAIN_SOCKET): Define.
+	* acconfig.h (HAVE_UNIX_DOMAIN_SOCKET): Define.
+	* display/tele/libtele.c: Use.
+	(tclient_open_unix): Likewise.
+ 	(tserver_init): Likewise.
+	tserver_open): Likewise.
+
 1999-07-04 Steve Cheng [steve@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml
