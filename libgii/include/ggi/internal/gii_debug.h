@@ -3,7 +3,7 @@
 
    LibGII debugging macros
 
-   Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -157,5 +157,31 @@ static inline void GIIDPRINT_EVENTS(const char *form,...)
 #define LIBGII_ASSERT(x,str)	do{}while(0)
 #define LIBGII_APPASSERT(x,str)	do{}while(0)
 #endif /* DEBUG */
+
+#ifdef DEBUG
+# define GIID0(x)	x
+#else
+# define GIID0(x)	/* empty */
+#endif
+
+#ifdef GIIDLEV
+# if GIIDLEV == 1
+#  define GIID1(x)	x
+#  define GIID2(x)	/* empty */
+#  define GIID3(x)	/* empty */
+# elif GIIDLEV == 2
+#  define GIID1(x)	x
+#  define GIID2(x)	x
+#  define GIID3(x)	/* empty */
+# elif GIIDLEV > 2
+#  define GIID1(x)	x
+#  define GIID2(x)	x
+#  define GIID3(x)	x
+# endif
+#else
+# define GIID1(x)	/* empty */
+# define GIID2(x)	/* empty */
+# define GIID3(x)	/* empty */
+#endif
 
 #endif /* _GGI_INTERNAL_GII_DEBUG_H */
