@@ -201,7 +201,7 @@ dnl Checks for target-specific libraries and headers
 
 DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r	linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
-INPUTSUBDIRS=""
+INPUTSUBDIRS="pcjoy stdin"
 DISPMISCEXTSUBDIRS=""
 
 mansync_dependent="x aa tile"
@@ -510,6 +510,11 @@ for mfil in $DEFAULTSUBDIRS; do
   DEFAULTSUBMAKEFILES="$DEFAULTSUBMAKEFILES default/$mfil/Makefile"
 done
 
+INPUTSUBMAKEFILES=""
+for mfil in $INPUTSUBDIRS; do
+  INPUTSUBMAKEFILES="$INPUTSUBMAKEFILES input/$mfil/Makefile"
+done
+
 DISPMISCEXTSUBMAKEFILES=""
 for mfil in $DISPMISCEXTSUBDIRS; do
   DISPMISCEXTSUBMAKEFILES="$DISPMISCEXTSUBMAKEFILES extensions/misc/display/$mfil/Makefile"
@@ -521,6 +526,7 @@ Makerules
 display/Makefile
 default/Makefile
 input/Makefile
+$INPUTSUBMAKEFILES
 $DISPLAYSUBMAKEFILES
 $DEFAULTSUBMAKEFILES
 demos/Makefile
