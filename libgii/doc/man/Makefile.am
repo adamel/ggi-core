@@ -186,6 +186,7 @@ man_MANS = \
            input-tcp.7 \
            input-linux-evdev.7 \
            input-lk201.7 \
+           input-quartz.7 \
            mhub.1 \
            xsendbut.1
 
