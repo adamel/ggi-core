@@ -26,25 +26,32 @@
 ******************************************************************************
 */
 
+#include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <fcntl.h>
 #include "genkgi.h"
 
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct genkgi_priv *priv;
+	int fd_gc;
+	
+	fd_gc = open("/proc/kgi/gc", O_RDWR);
+	if (fd_gc == -1)
+	{
+		return GGI_DL_ERROR;
+	}
 	
 	priv = malloc(sizeof(struct genkgi_priv));
 	if (priv == NULL) {
 		return GGI_DL_ERROR;
 	}
 
-	if ((priv->mapped_gc = (ggi_gc *) mmap(NULL, 4096,
-					       PROT_READ|PROT_WRITE,
-					       MAP_SHARED, LIBGGI_FD(vis),
-					       MMAP_TYPE_GC))
+	if ((priv->mapped_gc = (ggi_gc *) mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, fd_gc, 0))
 	    == MAP_FAILED) {
-		/* Can't mmap() GC - assume we are not on a KGI driver */
 		free(priv);
 		return GGI_DL_ERROR;
 	}
