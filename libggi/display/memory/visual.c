@@ -188,6 +188,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		inp->targetcan= emAll;
 		inp->GIIseteventmask(inp,inp->targetcan);
 		inp->maxfd=0;	/* This is polled. */
+		inp->flags|=GII_FLAGS_HASPOLLED;
 
 		inp->GIIeventpoll=GII_memory_poll;
 		inp->GIIsendevent=GII_memory_send;
