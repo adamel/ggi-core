@@ -34,8 +34,38 @@
 #include <ggi/default/genkgi.h>
 
 
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
+	struct genkgi_priv *priv;
+
+	priv = GENKGI_PRIV(vis);
+
+	if (priv->mapped_kgicommand) {
+		munmap((void*) priv->mapped_kgicommand,
+		       priv->kgicommand_buffersize);
+		GGIDPRINT_MISC("gengki: Unmapped kgicommand\n");
+	}
+	if (priv->fd_kgicommand >= 0) {
+		close(priv->fd_kgicommand);
+	}
+
+	if (priv->mapped_gc) {
+		munmap((void*) priv->mapped_gc, priv->gc_size);
+		GGIDPRINT_MISC("gengki: Unmapped GC\n");
+	}
+	if (priv->close_gc) {
+		close(priv->fd_gc);
+	}
+
+	free(priv);
+	GENKGI_PRIV(vis) = NULL;
+
+	return 0;
+}
+		
+
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	struct genkgi_priv *priv;
 	unsigned long gc_offset = 0;
@@ -72,7 +102,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 					  MAP_SHARED, priv->fd_gc,
 					  gc_offset);
 	if (priv->mapped_gc == MAP_FAILED) {
-		GGIdlcleanup(vis);
+		GGIclose(vis, dlh);
 		return GGI_ENODEVICE;
 	}
 	GGIDPRINT_MISC("gengki: Mapped GC at %p\n", priv->mapped_gc);
@@ -104,35 +134,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	return 0;
 }
 
-static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
-{
-	struct genkgi_priv *priv;
-
-	priv = GENKGI_PRIV(vis);
-
-	if (priv->mapped_kgicommand) {
-		munmap((void*) priv->mapped_kgicommand,
-		       priv->kgicommand_buffersize);
-		GGIDPRINT_MISC("gengki: Unmapped kgicommand\n");
-	}
-	if (priv->fd_kgicommand >= 0) {
-		close(priv->fd_kgicommand);
-	}
-
-	if (priv->mapped_gc) {
-		munmap((void*) priv->mapped_gc, priv->gc_size);
-		GGIDPRINT_MISC("gengki: Unmapped GC\n");
-	}
-	if (priv->close_gc) {
-		close(priv->fd_gc);
-	}
-
-	free(priv);
-	GENKGI_PRIV(vis) = NULL;
-
-	return 0;
-}
-		
 
 int GGIdl_genkgi(int func, void **funcptr)
 {

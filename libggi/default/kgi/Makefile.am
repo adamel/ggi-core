@@ -4,7 +4,7 @@ genkgi_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version -exp
 
 sublib_LTLIBRARIES = genkgi.la
 
-genkgi_la_SOURCES = box.c copybox.c line.c visual.c mode.c
+genkgi_la_SOURCES = box.c copybox.c line.c visual.c
 
 sublibdir = $(libdir)/ggi/default/fbdev/kgi
 
