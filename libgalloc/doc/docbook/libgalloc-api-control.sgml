@@ -257,8 +257,8 @@ ggiGA_resource_list *<parameter/result/</paramdef>
 </funcprototype>
 <funcprototype>
 <funcdef>ggiGA_resource_handle <function/ggiGAHandle/</funcdef>
-<paramdef>ggiGA_resource_list <parameter/request/,
-ggiGA_resource_list <parameter/result/,
+<paramdef>ggiGA_resource_list <parameter/result/,
+ggiGA_resource_list <parameter/request/,
 ggiGA_resource_handle <parameter/handle/</paramdef>
 </funcprototype>
 </funcsynopsis>
@@ -385,7 +385,7 @@ reslist, or if fed any invalid parameters.
    	      print("Unexpected failure to allocate more virt\n");
 	      autopsy(result);
         }
-	resmode = ggiGAHandle(reqlist, reslist, reqmode);
+	resmode = ggiGAHandle(reslist, reqlist, reqmode);
 	fprintf(stderr, "Requested mode was:");
 	ggiFPrintMode(stderr, ggiGAGetggiMode(reqmode));
 	fprintf(stderr, "Resulting mode was:");
