@@ -146,8 +146,10 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 		ggi_event_mask par_mask;
 
+		struct timeval before, after;
+		
 
-		/* !!!! FIXME: doesn't decrement timeout */
+		if (t) gettimeofday(&before, NULL);
 
 		par_mask = ggiEventPoll(th->parent, emAll, t);
 
@@ -155,6 +157,28 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			/* parent must have timed out */
 			return 0;
 		}
+
+		/* update timeout */
+
+		if (t) {
+			gettimeofday(&after, NULL);
+
+			t->tv_sec  += (after.tv_sec  - before.tv_sec);
+			t->tv_usec += (after.tv_usec - before.tv_usec);
+
+			if (t->tv_usec < 0) {
+				t->tv_sec--;
+				t->tv_usec += 1000000;
+			}
+			if (t->tv_usec >= 1000000) {
+				t->tv_sec++;
+				t->tv_usec -= 1000000;
+			}
+
+			DPRINT("timeout->(%d,%d)\n", t->tv_sec, t->tv_usec);
+		}
+		
+		/* handle event */
 
 		ggiEventRead(th->parent, &ev, emAll);
 

@@ -25,112 +25,21 @@
 #include <sys/wait.h>
 
 #include "ggi-dl.h"
-#define NO_GGIparseoptions
-#include "../common/parsing.inc"
+
+#include "../common/parse-target.inc"
+#include "../common/parse-options.inc"
 
 #include "trueemu.h"
 
 
-#define TERMINATOR(c)  (((c) == 0) || isspace(c) || ((c) == ':'))
-	
-#define SKIP_ARG  \
-	do { while (isspace(*args)) args++; if (*args == ':') args++;  \
-	} while (0)
-	
-static char *parse_arguments(TrueemuHook *th, char *args)
+extern int _GGIresetmode(ggi_visual *vis);
+
+static ggi_option trueemu_options[3] =
 {
-	for (;;) {
-		while (isspace(*args)) args++;
-
-		if (args[0] != '-') {
-			break;
-		}
-		
-		if ((strncmp(args, "-r", 2) == 0) && TERMINATOR(args[2])) {
-		    
-			th->mode |= TRUEEMU_M_RGB;
-			args += 2; SKIP_ARG;
-			continue;
-		}
-	
-		if ((strncmp(args, "-c", 2) == 0) && TERMINATOR(args[2])) {
-		    
-			th->mode |= TRUEEMU_M_CUBE;
-			args += 2; SKIP_ARG;
-			continue;
-		}
-	
-		if ((strncmp(args, "-p", 2) == 0) && TERMINATOR(args[2])) {
-
-			th->mode |= TRUEEMU_M_PASTEL;
-			args += 2; SKIP_ARG;
-			continue;
-		}
-	
-		if ((strncmp(args, "-d", 2) == 0) && isdigit(args[2]) &&
-		    TERMINATOR(args[3])) {
-		
-			switch (args[2]) {
-
-				case '0':
-					th->mode |= TRUEEMU_M_DITHER_0;
-					break;
-
-				case '2':
-					th->mode |= TRUEEMU_M_DITHER_2;
-					break;
-
-				case '4':
-					th->mode |= TRUEEMU_M_DITHER_4;
-					break;
-
-				default:
-					fprintf(stderr, "display-trueemu: "
-						"Unknown dither '%c'.\n", 
-						args[3]);
-					return NULL;
-			}
-
-			args += 3; SKIP_ARG;
-			continue;
-		}
-			
-		if ((strncmp(args, "-f", 2) == 0) && isdigit(args[2])) {
-		
-			int depth;
-			
-			args += 2;
-			depth = (*args++) - '0';
-
-			if (isdigit(*args)) {
-				depth = (depth*10) + (*args++ - '0');
-			}
-
-			switch (depth) {
-
-				case 4:  th->parent_gt = GT_4BIT;  break;
-				case 8:  th->parent_gt = GT_8BIT;  break;
-				case 15: th->parent_gt = GT_15BIT; break;
-				case 16: th->parent_gt = GT_16BIT; break;
-				case 24: th->parent_gt = GT_24BIT; break;
-				case 32: th->parent_gt = GT_32BIT; break;
-
-				default:
-					fprintf(stderr, "display-trueemu: "
-					"Bad depth %d.\n", depth);
-				return NULL;
-			}
-
-			SKIP_ARG;
-			continue;
-		}
-			
-		fprintf(stderr, "display-trueemu: Unknown argument -%c "
-			"or syntax error.\n", args[1]);
-	}
-
-	return args;
-}
+	{ "parent", "auto" },
+	{ "dither", "auto" },
+	{ "model",  "rgb"  }
+};
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
@@ -153,7 +62,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
-	th->parent_gt = GT_AUTO;  /* !!! */
+	th->parent_gt = GT_AUTO;
 	th->flags = 0;
 	th->mode  = 0;
 	
@@ -162,11 +71,63 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* handle arguments */
 
-	args = parse_arguments(th, (char *) args);
+	if (getenv("GGI_TRUEEMU_OPTIONS") != 0) {
+		if (_GGIparseoptions(getenv("GGI_TRUEEMU_OPTIONS"),
+			trueemu_options, 3) == NULL) {
+			
+			fprintf(stderr, "display-trueemu: error in "
+				"$GGI_TRUEEMU_OPTIONS.\n");
+			free(th);
+			return GGI_DL_ERROR;
+		}
+	}
+	
+	if (args) {
+		if (_GGIparseoptions((char *)args, 
+			trueemu_options, 3) == NULL) {
+			
+			fprintf(stderr, "display-trueemu: error in "
+				"arguments.\n");
+			free(th);
+			return GGI_DL_ERROR;
+		}
+	}
 
-	if (args == NULL) {
-		free(th);
-		return GGI_DL_ERROR;
+	while (args && *args && isspace(*args)) args++;
+
+
+	/* parse the results */
+
+	DPRINT("trueemu: parent is '%s'.\n", trueemu_options[0].result);
+	DPRINT("trueemu: dither is '%s'.\n", trueemu_options[1].result);
+	DPRINT("trueemu: model  is '%s'.\n", trueemu_options[2].result);
+	
+	if (strcmp(trueemu_options[0].result, "auto") != 0) {
+		ggi_mode parmode;
+		ggiParseMode(trueemu_options[0].result, &parmode);
+		th->parent_gt = parmode.graphtype;
+	}
+
+	if (strcmp(trueemu_options[1].result, "auto") != 0) {
+		switch(trueemu_options[1].result[0]) {
+			case '0': th->mode |= TRUEEMU_M_DITHER_0; break;
+			case '2': th->mode |= TRUEEMU_M_DITHER_2; break;
+			case '4': th->mode |= TRUEEMU_M_DITHER_4; break;
+			default: fprintf(stderr, "display-trueemu: "
+					"Unknown dither '%s'.\n",
+					trueemu_options[1].result);
+		}
+	}
+
+	if (trueemu_options[2].result[0] == 'r') {
+		th->mode |= TRUEEMU_M_RGB;
+	} else if (trueemu_options[2].result[0] == 'c') {
+		th->mode |= TRUEEMU_M_CUBE;
+	} else if (trueemu_options[2].result[0] == 'p') {
+		th->mode |= TRUEEMU_M_PASTEL;
+	} else {
+		fprintf(stderr, "display-trueemu: Unknown model '%s'.\n",
+					trueemu_options[2].result);
 	}
 
 
@@ -198,9 +159,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	ggiSetFlags(th->parent, GGIFLAG_ASYNC);
 
 
-	/* override stuff */
-	
-	/* Has mode management */
+	/* Mode management */
 	vis->opdisplay->getmode = GGIgetmode;
 	vis->opdisplay->setmode = GGIsetmode;
 	vis->opdisplay->checkmode = GGIcheckmode;
@@ -208,7 +167,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	vis->opdisplay->flush = GGIflush;
 	vis->opdisplay->setflags = GGIsetflags;
 	
-	/* Has event management */
+	/* Event management */
 	vis->opdisplay->eventpoll = GGIeventpoll;
 	vis->opdisplay->eventread = GGIeventread;
 	vis->opdisplay->seteventmask = GGIseteventmask;
@@ -221,23 +180,9 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
-
 	DPRINT("display-trueemu: GGIdlcleanup start.\n");
 
-	if (th->fb_ptr != NULL) {
-		trueemuClose(vis);
-		free(th->fb_ptr); 
-		th->fb_ptr = NULL;
-	}
-
-	if (th->parent != NULL) {
-		ggiClose(th->parent);
-		th->parent = NULL;
-	}
-
-	free(th);
-	LIBGGI_PRIVATE(vis) = NULL;
+	_GGIresetmode(vis);
 
 	DPRINT("display-trueemu: GGIdlcleanup done.\n");
 

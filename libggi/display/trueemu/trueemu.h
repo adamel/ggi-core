@@ -158,9 +158,9 @@ typedef struct trueemu_hook
 #define TRUEEMU_M_DITHER_2	0x0002
 #define TRUEEMU_M_DITHER_4	0x0004
 
-#define TRUEEMU_M_RGB		0x0010	 /* 'r' */
-#define TRUEEMU_M_CUBE		0x0020	 /* 'c' */
-#define TRUEEMU_M_PASTEL	0x0040	 /* 'p' */
+#define TRUEEMU_M_RGB		0x0010
+#define TRUEEMU_M_CUBE		0x0020
+#define TRUEEMU_M_PASTEL	0x0040
 
 #define TE_DITHER_MASK  \
 	(TRUEEMU_M_DITHER_0 | TRUEEMU_M_DITHER_2 | TRUEEMU_M_DITHER_4)

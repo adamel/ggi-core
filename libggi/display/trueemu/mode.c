@@ -25,6 +25,7 @@
 
 #include "trueemu.h"
 
+#include "../common/pixfmt-setup.inc"
 
 
 static void _GGIfreedbs(ggi_visual *vis) 
@@ -80,6 +81,8 @@ static int do_getmmap(ggi_visual *vis)
 		return -1;
 	}
 
+	setup_pixfmt(LIBGGI_PIXFMT(vis), LIBGGI_MODE(vis)->graphtype);
+	
 	/* set up direct buffers */
 
 	_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
@@ -305,6 +308,31 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT("display-trueemu: TE_getmode.\n", vis, mode);
 
 	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
+
+	return 0;
+}
+
+
+int _GGIresetmode(ggi_visual *vis)
+{
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+
+	if (th == NULL)
+		return -1;
+
+	if (th->fb_ptr != NULL) {
+		trueemuClose(vis);
+		free(th->fb_ptr); 
+		th->fb_ptr = NULL;
+	}
+
+	if (th->parent != NULL) {
+		ggiClose(th->parent);
+		th->parent = NULL;
+	}
+
+	free(th);
+	LIBGGI_PRIVATE(vis) = NULL;
 
 	return 0;
 }
