@@ -9,4 +9,5 @@ EXTRA_DIST = $(man_MANS) common.inc.c
 
 LIBGG = ${top_builddir}/gg/libgg.la
 
-parsetarget_LDADD = ${LIBGG} ${GGDLLIBS}
+LDADD = ${LIBGG} ${THREADLIBS}
+
