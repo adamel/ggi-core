@@ -127,7 +127,7 @@ __END_DECLS
 
 #ifndef HAVE_ARCH
 
-#if defined(macintosh) || (defined(__MACH__) && defined(__APPLE__))
+#if defined(macintosh) || defined(__darwin__)
 # define HAVE_ARCH
 # ifdef HAVE_MACH_O_DYLD_H
 #  include <mach-o/dyld.h>
