@@ -1,5 +1,33 @@
 NEWS - list of user-visible changes between releases of LibGII
 
+New in 0.8.6: 2004-09-14:
+* ggGetUserDir(3): Eliminate race condition
+* ggGetUserDir(3): Fix memory leak on Darwin when $HOME is not set
+* Bugfix: ensure aligned memory access in event handling. Fixes crash on NetBSD/sparc64
+* giiSplitInputs(3): make it work - finds the actual input
+* config file parsing fixes
+^L
+
+New in 0.8.5: 2004-05-29:
+* add hotfix to make libgii compile for linux users,
+  who uses kernel 2.6 headers to compile their userland. Fixes Debian bug #224802
+* libtool update. Fixes Debian bug #208288.
+* add 'See Also' section to libgii(7) manpage and lots of other documentation updates
+* build system updates
+* linux_kbd fix: read unicode symbols correctly. Patch from Aurelien Reynaud.
+* focus pulling fix in xwin/x: Key focus should
+  no longer get lost, when the mouse is NOT over the window.
+  Note, input-x need to know some little more information from libggi's
+  display-X. So don't forget to update libggi's display-X as well,
+  otherwise you may experience everything from strange input behaviour to crashes.
+^L
+
+New in 0.8.4: 2003-12-21:
+* gcc 3.3 warning fix (warnings caused by <ggi/gg.h>:194 fixed)
+* hotfixes for libgii 0.8.3
+* fixed memory leak on unloading modules under Darwin
+^L
+
 New in 0.8.3: 2003-03-19;
 * The two hotfixes for libgii 0.8.2
 * manpage fixes
