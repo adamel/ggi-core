@@ -67,11 +67,15 @@ get_size(void)
 
 
 void
-inform_mem(char *info, long prev, long now)
+inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 {
 	printf(info);
-	printf("Used before: %6ld, Used after: %6ld,  Change: %6ld\n",
+	printf("Used before   : %6ld, after: %6ld,  Change: %6ld\n",
 		   prev, now, now-prev);
+	printf("Alloced before: %6ld, after: %6ld,  Change: %6ld\n",
+		   allocprev, allocnow, allocnow-allocprev);
+	fflush(stdout);
+	fflush(stderr);
 }
 
 #else
@@ -88,13 +92,15 @@ get_size(void)
 }
 
 void
-inform_mem(char *info, long prev, long now)
+inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 {
+	printf(info);
 	printf("Check memory stats now!\n");
+	fflush(stdout);
+	fflush(stderr);
 	getchar();
 }
 #endif
-
 
 
 int
@@ -102,11 +108,14 @@ main(int argc, char *argv[])
 {
 	int i;
 	long prev, curr;
+	long aprev, acurr
+;
 	fill_info();
 	if (ggiInit() != 0)
 		err("first ggiInit() failed!\n");
 
 	prev = get_size();
+	aprev = _get_ggi_alloced();
 	for (i=2; i <= 80; i++) {
 		putchar('.');
 		fflush(stdout);
@@ -115,12 +124,14 @@ main(int argc, char *argv[])
 			err("ggiInit() number %d failed\n", i);
 	}
 	curr = get_size();
-	inform_mem("\nggiInit()\n", prev, curr);
+	acurr = _get_ggi_alloced();
+	inform_mem("\nggiInit()\n", prev, curr, aprev, acurr);
 
 	if ((vis = ggiOpen(NULL)) == NULL)
 		err("first ggiOpen() failed!\n");
 
 	prev = get_size();
+	aprev = _get_ggi_alloced();
 	for (i=2; i < 20; i++) {
 		putchar('.');
 		fflush(stdout);
@@ -129,7 +140,10 @@ main(int argc, char *argv[])
 			err("ggiOpen() number %d failed\n", i);
 	}
 	curr = get_size();
-	inform_mem("\nggiOpen()\n", prev, curr);
+	acurr = _get_ggi_alloced();
+	inform_mem("\nggiOpen()\n", prev, curr, aprev, acurr);
+
+	ggiExit();
 
 	return 0;
 }
