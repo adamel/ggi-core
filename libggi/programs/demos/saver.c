@@ -27,9 +27,6 @@
 # include <unistd.h>
 #endif
 
-#if defined(__WIN32__) && !defined(__CYGWIN__)
-# define sleep(s) Sleep((s)*1000)
-#endif
 
 /* The time in minutes till activation
  */
@@ -586,7 +583,7 @@ int main(int argc, char *argv[])
 				cnt = 0;
 				ic = ic2;
 			}
-			sleep(60);
+			ggUSleep(60000);
 		}
 
 	ggiClose(visual);

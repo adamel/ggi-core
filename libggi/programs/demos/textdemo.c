@@ -24,9 +24,6 @@
 # include <unistd.h>
 #endif
 
-#if defined(__WIN32__) && !defined(__CYGWIN__)
-# define sleep(s) Sleep((s)*1000)
-#endif
 
 ggi_visual_t vis;
 
@@ -151,14 +148,14 @@ int main(int argc, char *argv[])
 
 	ggiFlush(vis);
 
-	sleep(1);
+	ggUSleep(1000);
 
 	ggiSetGCForeground(vis, 4 << 8);
 	ggiPuts(vis, 56, 5, "  LibGGI dynamic  ");
 
 	ggiFlush(vis);
 
-	sleep(1);
+	ggUSleep(1000);
 
 	ggiGetMode(vis, &mode);
 
