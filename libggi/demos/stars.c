@@ -111,7 +111,7 @@ int main(int argc, char **argv)
 	if ((time(NULL) - st) != 0)
 		fps = frames / (time(NULL) - st);
 	printf("%f frames per second\n", fps);
-	printf("beek / lightspeed\n\nPorted to GGI by Nathan Strong\n");
+	printf("beek / lightspeed\nPorted to GGI by Nathan Strong\n");
 	CleanUp();
 	return 0;
 }

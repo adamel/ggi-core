@@ -217,6 +217,7 @@ static void update_frame(void)
 			src += screen_width;
 		}
 	}
+
         ggiFlush(vis);
 }
 
