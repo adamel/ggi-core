@@ -1,0 +1,40 @@
+#------------------------------------------------------------------------
+#  TELE SERVER MAKEFILE
+#------------------------------------------------------------------------
+#  $Id$
+#------------------------------------------------------------------------
+
+CC=gcc
+CFLAGS=-Wall -pedantic
+OPTFLAGS=-g -O
+INCLUDE=-I.
+
+LDFLAGS=-L.
+LIBS=-lm
+
+CFLAGS  += $(INCLUDE) $(OPTFLAGS)
+LDFLAGS += $(LIBS) -lggi
+
+
+PROGRAM=teleserver
+OBJECTS=teleserver.o libtele.o
+
+
+all: $(PROGRAM)
+
+clean:
+	rm -f *.o $(PROGRAM)
+
+
+teleserver: teleserver.o libtele.o
+	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
+
+teleserver.o: teleserver.c libtele.h
+
+libtele.o:
+	@echo
+	@echo "You need to compile the TELE target first..."
+	@echo
+
+
+.PHONY: all clean

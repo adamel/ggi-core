@@ -1,0 +1,126 @@
+/* ------------------------------------------------------------------------ 
+ *	visual.c  :  TELE TARGET
+ * ------------------------------------------------------------------------
+ *
+ *	Copyright (c) 1998  Andrew Apted  <andrew@ggi-project.org>
+ *
+ *	This library is free software; you can redistribute it and/or
+ *	modify it under the terms of the GNU Library General Public
+ *	License as published by the Free Software Foundation; either
+ *	version 2, or (at your option) any later version.
+ *
+ *	You should have received a copy of the GNU Library General
+ *	Public License along with this program; see the file
+ *	COPYING.LGPL.  If not, write to the Free Software Foundation,
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
+ *
+ * ------------------------------------------------------------------------
+ */
+
+#include <unistd.h>
+#include <stdlib.h>
+#include <string.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+
+#include "ggi-dl.h"
+
+#include "libtele.h"
+#include "telehook.h"
+
+
+/* 
+ * We are guaranteed to have been smacked already...
+ */
+
+int GGIdlinit(ggi_visual *vis,const char *args)
+{
+	TeleHook *th;
+
+	int display_num=0;
+
+	
+	LIBGGI_FD(vis)=-1;
+
+	if (args) {
+
+		/* !!! FIXME: need to parse a HOST address */
+		
+		sscanf(args, "%d", &display_num);
+	}
+
+	LIBGGI_PRIVATE(vis) = th = _ggi_malloc(sizeof(TeleHook));
+
+	th->client = _ggi_malloc(sizeof(TeleClient));
+	th->connected = 0;
+	th->mode_up = 0;
+	th->wait_event = NULL;
+
+	vis->gc = _ggi_malloc(sizeof(ggi_gc));
+
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->flush=GGIflush;
+
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->seteventmask=GGIseteventmask;
+
+	fprintf(stderr, "Connecting to the TeleServer...\n");
+
+	if (tclient_open(th->client, display_num) < 0) {
+		free(th->client);
+		free(th);
+		return -1;
+	}
+	
+	th->connected = 1;
+
+	fprintf(stderr, "... connection established.\n");
+
+	return GGI_DL_OPDISPLAY;
+}
+
+int GGIdlcleanup(ggi_visual *vis)
+{
+	TeleHook *th = TELE_PRIV(vis);
+
+	if (th->mode_up) {
+		GGIresetmode(vis);
+	}
+	
+	if (th->connected) {
+		tclient_close(th->client);
+		th->connected = 0;
+	}
+
+	free(th);
+
+	return 0;
+}
+
+int GGIflush(ggi_visual *vis)
+{
+	TeleHook *th = TELE_PRIV(vis);
+	TeleEvent ev;
+
+	int err;
+
+	
+	if (! th->mode_up) {
+		return -1;
+	}
+
+	tclient_new_event(th->client, &ev, TELE_CMD_FLUSH, 0, 0);
+
+	err = tclient_write(th->client, &ev);
+
+	if (err == TELE_ERROR_SHUTDOWN) {
+		TELE_HANDLE_SHUTDOWN;
+	}
+
+	return err;
+}
+
+#include "ggidlinit.h"
