@@ -86,6 +86,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 
 /*
 ******************************************************************************
+
    char *
    ggParseTarget(char *str, char *target, int max);
  
@@ -101,6 +102,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
                               |__str                  |__result
  
                target: "display-kgi:/dev/head1"
+	       
 ******************************************************************************
 */
 
@@ -167,6 +169,7 @@ char *ggParseTarget(char *str, char *target, int max)
 
 /*
 ******************************************************************************
+
    char *
    ggParseOptions(char *str, gg_option *optlist, int count);
 
@@ -180,7 +183,7 @@ char *ggParseTarget(char *str, char *target, int max)
  	abbreviated right down to a single letter.  Returns NULL if an
  	error occurred.
  	
-       For example:
+	For example:
  
                "trueemu:-parent=8 -d=4:display-fbdev"
                         ^              ^
@@ -191,6 +194,7 @@ char *ggParseTarget(char *str, char *target, int max)
  
  		optlist[0].result: "8"        (out)
  		optlist11].result: "4"        (out)
+
 ******************************************************************************
 */
 
@@ -229,6 +233,19 @@ char *ggParseOptions(char *str, gg_option *optlist, int count)
 
 		name[len] = '\0';
 
+		/* EXPERIMENTAL FEATURE: shows config */
+
+		if (strcmp(name, "showconfig") == 0) {
+			fprintf(stderr, "libgg: CONFIG %d options.\n",
+				count);
+			for (i=0; i < count; i++) {
+				fprintf(stderr, "libgg: CONFIG `%s' "
+					"VALUE `%s'.\n", optlist[i].name, 
+					optlist[i].result);
+			}
+			return NULL;
+		}
+		
 		/* find option */
 
 		cur = NULL;
