@@ -291,6 +291,8 @@ static int do_cleanup(ggi_visual *vis)
 {
 	svga_priv *priv = LIBGGI_PRIVATE(vis);
 
+	GGIDPRINT("display-svga: GGIdlcleanup start.\n");
+
 	/* Restore to text mode */
 	_ggi_svgalib_setmode(TEXT);
 
@@ -314,6 +316,7 @@ static int do_cleanup(ggi_visual *vis)
 	
 	usagecounter--;
 
+	GGIDPRINT("display-svga: GGIdlcleanup done.\n");
 	return 0;
 }
 
