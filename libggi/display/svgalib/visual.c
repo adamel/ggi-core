@@ -131,16 +131,17 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 
 /* This is exported from svgalib, we use it to check if
    we're called from GGI's svgalib wrapper. */
-
-//extern unsigned char *__svgalib_graph_mem;
+#define GSW_MAGIC	(-4711)
+extern int __svgalib_tty_fd;
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	int i;
 	
-/*	if (__svgalib_graph_mem == (void*) 42) {
-		ggiPanic("SVGAlib target called from the SVGAlib wrapper! Terminating.\n");
-		}*/
+	if (__svgalib_tty_fd == GSW_MAGIC) {
+		ggiPanic("SVGAlib target called from the SVGAlib wrapper!"
+			 " Terminating.\n");
+	}
 	LIBGGI_PRIVATE(vis)=_ggi_malloc(sizeof(struct svga_priv));
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
