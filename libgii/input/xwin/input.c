@@ -53,6 +53,8 @@ typedef struct {
 	uint32	 relptr_keymask;
 	gii_inputxwin_exposefunc *exposefunc;
 	void	*exposearg;
+	gii_inputxwin_resizefunc *resizefunc;
+	void	*resizearg;
 	void	*lock;
 } xwin_priv;
 
@@ -355,6 +357,19 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			giiev.expose.h = xev.xexpose.height;
 			break;
 
+		case ResizeRequest:
+			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Resize\n");
+			giiev.any.origin = inp->origin;
+			if (priv->resizefunc != NULL) {
+				if (priv->resizefunc(priv->resizearg,
+						       xev.xresizerequest.width,
+						       xev.xresizerequest.height,
+						       &giiev)) {
+					goto dont_queue_this_event;
+				}
+			}
+			break;
+
 		default: 
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Other Event (%d)\n",
 				      xev.type);
@@ -550,12 +565,14 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->oldcode = 0;
 	memset(priv->symstat, 0, sizeof(priv->symstat));
 
-	priv->alwaysrel = xwinarg->ptralwaysrel;
-	priv->relptr = 0;
-	priv->relptr_keymask = RELPTR_KEYINUSE;
-	priv->exposefunc = xwinarg->exposefunc;
-	priv->exposearg = xwinarg->exposearg;
-	priv->lock = xwinarg->gglock;
+	priv->alwaysrel		= xwinarg->ptralwaysrel;
+	priv->relptr		= 0;
+	priv->relptr_keymask	= RELPTR_KEYINUSE;
+	priv->exposefunc	= xwinarg->exposefunc;
+	priv->exposearg		= xwinarg->exposearg;
+	priv->resizefunc	= xwinarg->resizefunc;
+	priv->resizearg		= xwinarg->resizearg;
+	priv->lock		= xwinarg->gglock;
 	
 	if (!xwinarg->wait) {
 		update_winparam(priv);
