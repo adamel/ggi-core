@@ -199,7 +199,7 @@ typedef struct gii_cmddata_getvalinfo {
 	 *        / (float) SI_div * pow(2.0, SI_shift);
 	 */
 
-       	uint32	SI_add,SI_mul,SI_div,SI_shift;
+       	sint32	SI_add,SI_mul,SI_div,SI_shift;
 
 } gii_cmddata_getvalinfo;
 
