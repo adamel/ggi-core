@@ -1,5 +1,13 @@
 1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
 
+	* ltmain.sh:
+	Work around win32 brokenness.
+
+	* display/glide/Makefile.am, display/kgi/Makefile.am, display/sub/Makefile.am, display/vgagl/Makefile.am, default/*/Makefile.am:
+	Added -lgg for ggDPrintf().
+
+1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
+
 	* configure.in:
 	Use AC_LIBTOOL_DLOPEN and AC_LIBTOOL_WIN32_DLL.
 

@@ -1,5 +1,5 @@
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
-planar_la_LIBADD = $(top_builddir)/ggi/libggi.la
+planar_la_LIBADD = $(top_builddir)/ggi/libggi.la -lgg
 planar_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 	-export-symbols $(srcdir)/EXPSYMS
 
