@@ -1,26 +1,29 @@
 /* $Id$
-***************************************************************************
+******************************************************************************
 
    Mouse packet parsing
 
    Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
 
-   This library is free software; you can redistribute it and/or
-   modify it under the terms of the GNU Library General Public
-   License as published by the Free Software Foundation; either
-   version 2 of the License, or (at your option) any later version.
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
 
-   This library is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-   Library General Public License for more details.
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
 
-   You should have received a copy of the GNU Library General Public
-   License along with this library; if not, write to the Free
-   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-***************************************************************************
+******************************************************************************
 */
 
 #include "mouse.h"
@@ -86,9 +89,9 @@ static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
 
 
 /*
-***************************************************************************
+******************************************************************************
  Null/Do nothing protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_null(gii_input *inp, uint8 *buf, int len)
@@ -97,9 +100,9 @@ static int parse_null(gii_input *inp, uint8 *buf, int len)
 }
 
 /*
-***************************************************************************
+******************************************************************************
  Microsoft protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_ms(gii_input *inp, uint8 *buf, int len)
@@ -132,9 +135,9 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  IntelliMouse protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_ms3(gii_input *inp, uint8 *buf, int len)
@@ -196,9 +199,9 @@ static int parse_ms3(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  MouseSystems protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_msc(gii_input *inp, uint8 *buf, int len)
@@ -233,9 +236,9 @@ static int parse_msc(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  Logitech protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_logi(gii_input *inp, uint8 *buf, int len)
@@ -270,9 +273,9 @@ static int parse_logi(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  Sun protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_sun(gii_input *inp, uint8 *buf, int len)
@@ -307,9 +310,9 @@ static int parse_sun(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  MouseMan protocol
-***************************************************************************
+******************************************************************************
 */
 
 /*
@@ -388,9 +391,9 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  PS/2 protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_ps2(gii_input *inp, uint8 *buf, int len)
@@ -422,9 +425,9 @@ static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  MouseMan+ PS/2 protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
@@ -463,9 +466,9 @@ static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  IntelliMouse PS/2 protocol
-***************************************************************************
+******************************************************************************
 */
 
 static int parse_imps2(gii_input *inp, uint8 *buf, int len)
@@ -496,9 +499,9 @@ static int parse_imps2(gii_input *inp, uint8 *buf, int len)
 
 
 /*
-***************************************************************************
+******************************************************************************
  Common code
-***************************************************************************
+******************************************************************************
 */
 
 #define PS2_SCALE11	230	/* Set 1:1 scale factor */
@@ -513,7 +516,7 @@ static int parse_imps2(gii_input *inp, uint8 *buf, int len)
 #define PS2_RESET	255	/* Reset PS/2 device */
  
 /* Init data
-***************************************************************************
+******************************************************************************
 */
 static uint8 initdata_ps2[] = 
 /* Make sure the mouse is enabled and in a sane state */
@@ -535,7 +538,7 @@ static uint8 initdata_mmanps2[] =
   PS2_SETRES, 3 };
 
 /* Mouse parsers
-***************************************************************************
+******************************************************************************
 */
 parser_type _gii_mouse_parsers[] = {
 	{ { "null", NULL }, parse_null, 0,
