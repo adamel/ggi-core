@@ -46,7 +46,12 @@
 
 #include "drawlib.h"
 
+#ifdef HAVE_KGIMON_H
 #include "kgitune.h"
+#else
+#define is_kgicondev(x) (0)
+#define kgitune(x)	do{}while(0)
+#endif
 
 ggi_visual_t vis;
 static int kgidevice;
