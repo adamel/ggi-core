@@ -1106,7 +1106,7 @@ if test -z "$show_help"; then
 	if test -n "$sublib"; then
 	  major=
 	  versuffix=
-	  verstring=""
+	  verstring="0.0"
 	fi
 
 	# Check to see if the archive will have undefined symbols.
