@@ -34,6 +34,8 @@
 #include <sys/shm.h>
 #include <X11/extensions/XShm.h>
 
+#include <string.h>
+
 /* Hack to fall back when shm is not working. */
 static int      shmerror;
 static int      (*oldshmerrorhandler)(Display *, XErrorEvent *);

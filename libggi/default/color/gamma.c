@@ -27,6 +27,7 @@
 */
 
 #include <math.h>
+#include <string.h>
 
 #ifdef _AIX
 #include <sys/types.h>
