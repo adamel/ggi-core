@@ -45,10 +45,8 @@ void _GGI_fbdev_save_panning(ggi_visual *vis)
 
 void _GGI_fbdev_restore_panning(ggi_visual *vis)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
 #ifdef VESAFB_IS_NO_LONGER_BROKEN
-	ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->orig_var); 
+	ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &FBDEV_PRIV(vis)->orig_var); 
 #endif
 }
 
