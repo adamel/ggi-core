@@ -721,11 +721,13 @@ fi
 
 case "${host}" in
   *-*-darwin* | *-*-rhapsody*)
-dnl Do a stupid and simple test just to define OS_DARWIN in gg/Makefile.am
-	AM_CONDITIONAL(OS_DARWIN, test "x" = "x")
+	os_darwin=yes
+	;;
+  *)
+	os_darin=no
 	;;
 esac
-
+AM_CONDITIONAL(OS_DARWIN, test "$os_darwin" = "yes" )
 
 
 dnl ========================================================================
