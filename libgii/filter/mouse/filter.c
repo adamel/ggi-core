@@ -313,7 +313,7 @@ static void send_devinfo(gii_input *inp)
 	ev.any.origin = inp->origin;
 	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
 
-	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
 	*dinfo = devinfo;
 
 	_giiEvQueueAdd(inp, &ev);
