@@ -132,8 +132,9 @@ static int col16_greens[C16_GREENS+1] = { 0,13,2 };
 
 
 static ggi_color black = { 0,0,0 };
+#if 0
 static ggi_color white = { 0xffff,0xffff,0xffff };
-
+#endif
 
 /**************************************************
  ***
@@ -309,13 +310,13 @@ static void load_121_palette(ggi_color *colormap)
 	}
 }
 
-
+#if 0
 static void load_bw_palette(ggi_color *colormap)
 {
 	colormap[0] = black;
 	colormap[1] = white;
 }
-
+#endif
 
 static void setup_palette(TrueemuHook *th)
 {
@@ -773,7 +774,7 @@ static void calc_121_dither(TrueemuHook *th, int shift)
 	}
 }
 
-
+#if 0
 static void calc_bw_dither(TrueemuHook *th, int shift)
 {
 	int r, g, b, n;
@@ -807,7 +808,7 @@ static void calc_bw_dither(TrueemuHook *th, int shift)
 		th->T[(r << 10) | (g << 5) | b][n] = lev;
 	}
 }
-
+#endif
 
 static void setup_dithering(TrueemuHook *th)
 {
@@ -934,7 +935,7 @@ static void setup_dithering(TrueemuHook *th)
 
 int trueemuUpdate(ggi_visual *vis, int x, int y, int w, int h)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	
 	/* round down x if odd */
@@ -966,7 +967,7 @@ int trueemuUpdate(ggi_visual *vis, int x, int y, int w, int h)
 
 int trueemuFlush(ggi_visual *vis)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	int sx = MAX(th->modified_min.x, vis->gc->cliptl.x);
 	int sy = MAX(th->modified_min.y, vis->gc->cliptl.y);
@@ -1006,7 +1007,7 @@ static void do_flush_SYNC(int unused)
 #ifdef NO_GAME_OF_PING_PONG
 	if (_sync_vis != NULL) {
 
-		TrueemuHook *th = VIS_PRIVATE(_sync_vis);
+		TrueemuHook *th = LIBGGI_PRIVATE(_sync_vis);
 
 		kill(th->sync_process, SYNCSIGNAL);
 	}
@@ -1016,13 +1017,13 @@ static void do_flush_SYNC(int unused)
 
 int trueemuOpen(ggi_visual *vis)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	int bufsize;
 
-	th->child_gt = VIS_MODE(vis)->graphtype;
-	th->width    = VIS_MODE(vis)->visible.x;
-	th->height   = VIS_MODE(vis)->visible.y;
+	th->child_gt = LIBGGI_MODE(vis)->graphtype;
+	th->width    = LIBGGI_MODE(vis)->visible.x;
+	th->height   = LIBGGI_MODE(vis)->visible.y;
 
 	th->mode = calc_default_mode(th->mode, th->parent_gt, th->width);
 
@@ -1124,7 +1125,7 @@ int trueemuOpen(ggi_visual *vis)
 
 int trueemuClose(ggi_visual *vis)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	signal(SYNCSIGNAL, SIG_IGN);
 	_sync_vis = NULL;
@@ -1154,7 +1155,7 @@ int trueemuClose(ggi_visual *vis)
 
 int trueemuNewMode(ggi_visual *vis)
 {
-	TrueemuHook *th = VIS_PRIVATE(vis);
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	th->mode = calc_default_mode(th->mode, th->parent_gt, th->width);
 
