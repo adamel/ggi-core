@@ -48,16 +48,14 @@
 ***************************************************************************
 */
 
+#ifndef _LIBGGI_DISPLAY_SVGALIB_H
+#define _LIBGGI_DISPLAY_SVGALIB_H
+
 /*
  * ------------------------------------------------------------------------
  * Things you might want to change.
  * ------------------------------------------------------------------------
  */ 
-
-/* The sample rate of your mouse.
-   Most people need not change this. */
-
-#define SAMPLE_RATE MOUSE_DEFAULTSAMPLERATE
 
 /* Never prevent apps from segfaulting on exit */
 /*
@@ -71,8 +69,6 @@
  */ 
 
 #include <vga.h>
-#include <vgakeyboard.h>
-#include <vgamouse.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include "../common/modelist.h"
@@ -83,10 +79,6 @@ ggifunc_setmode		GGI_svga_setmode;
 ggifunc_getapi		GGI_svga_getapi;
 ggifunc_checkmode	GGI_svga_checkmode;
 ggifunc_setflags	GGI_svga_setflags;
-
-ggifunc_eventpoll	GGI_svga_eventpoll;
-ggifunc_eventread	GGI_svga_eventread;
-ggifunc_seteventmask	GGIseteventmask;
 
 ggifunc_putpixel	GGI_svga_putpixel;
 ggifunc_putpixel	GGI_svga_putpixel_nc;
@@ -113,5 +105,4 @@ struct svga_priv {
 
 #define SVGA_PRIV(vis) ((struct svga_priv*)LIBGGI_PRIVATE(vis))
 
-void _GGIkeyboardhandler(int scancode, int press);
-void _GGImousehandler(int button, int dx, int dy, int dz, int drx, int dry, int drz);
+#endif /* _LIBGGI_DISPLAY_SVGALIB_H */

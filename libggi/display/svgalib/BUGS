@@ -1,4 +1,3 @@
-* Stretched crossblits do not work in banked and modeX modes.
 * The getbox test of demo.c does not work correct on modeX.
 * copybox is not implemented for banked and modeX modes.
 * 1 and 4 bit modes don't work

@@ -43,7 +43,6 @@ static int vga_signals[] = {
 static struct sigaction old_signals[sizeof(vga_signals)];
 
 
-
 void _GGI_svga_freedbs(ggi_visual *vis) {
 	int i;
 
@@ -56,8 +55,6 @@ void _GGI_svga_freedbs(ggi_visual *vis) {
 
 static void _GGIexitfunc(void)
 {
-	keyboard_close();
-	mouse_close();
 	vga_setmode(TEXT);
 }
 
@@ -161,17 +158,19 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
     
-	LIBGGI_FD(vis) = 1;
-	LIBGGI_SELECT_FD(vis) = keyboard_init_return_fd();
+    	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
 
-	_GGIkeystate = keyboard_getstate();
-	keyboard_clearstate();
-	keyboard_seteventhandler(_GGIkeyboardhandler);
-
-	mouse_init("", vga_getmousetype(), SAMPLE_RATE);
-	mouse_seteventhandler((__mouse_handler)_GGImousehandler);
-	
 	_GGIchecksvgamodes(vis);
+
+	/* Open keyboard input */
+	vis->input = giiOpen("input-linux-kbd", NULL);
+	if (vis->input == NULL) {
+		fprintf(stderr, "display-SVGAlib: Couldn't open kbd.\n");
+		close(LIBGGI_FD(vis));
+		free(LIBGGI_GC(vis));
+		free(LIBGGI_PRIVATE(vis));
+		return GGI_DL_ERROR;
+	}
 
 	/* Has mode management */
 	vis->opdisplay->flush=GGI_svga_flush;
@@ -180,11 +179,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi=GGI_svga_getapi;
 	vis->opdisplay->checkmode=GGI_svga_checkmode;
 	vis->opdisplay->setflags=GGI_svga_setflags;
-
-	/* Has Event management */
-	vis->opdisplay->eventpoll=GGI_svga_eventpoll;
-	vis->opdisplay->eventread=GGI_svga_eventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -196,6 +190,9 @@ int GGIdlcleanup(ggi_visual *vis)
 	_GGIexitfunc();
 
 	_GGI_svga_freedbs(vis);
+
+	giiClose(vis->input);
+	vis->input = NULL;
 
 	/* Get rid of SVGAlib's signal handlers */
 	for(i = 0; i<sizeof(vga_signals); i++)

@@ -3,7 +3,7 @@
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 
-SOURCES = visual.c mode.c color.c events.c hline.c vline.c pixel.c box.c
+SOURCES = visual.c mode.c color.c hline.c vline.c pixel.c box.c
 
 SHLIBLDLIBS=-lvga
 
