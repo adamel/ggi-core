@@ -61,7 +61,7 @@ int ggLockDestroy(void *lock)
 }
 
 
-int ggLock(void *lock)
+void ggLock(void *lock)
 {
 	int *lck = lock;
 	int i = 0;
@@ -85,14 +85,14 @@ int ggLock(void *lock)
 		}
 	}
 
-	return 0;
+	return;
 }
 
-int ggUnlock(void *lock)
+void ggUnlock(void *lock)
 {
 	*((int*)lock) = 0;
 
-	return 0;
+	return;
 }
 
 
