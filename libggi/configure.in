@@ -25,6 +25,7 @@ THREADLIBS=""
 
 sublib_libs=""
 dynload_libs="-lgii -lgg"
+bsdsock_libs=""
 
 dnl Targets
 build_x_target="auto"
@@ -171,7 +172,8 @@ AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/ipc.h sys/wait.h \
 linux/joystick.h asm/io.h sys/io.h sys/kd.h linux/kd.h sys/vt.h linux/vt.h \
-linux/kdev_t.h glide.h glide/glide.h kgimon.h sys/un.h)
+linux/kdev_t.h glide.h glide/glide.h kgimon.h sys/un.h sys/socket.h \
+netinet/in.h netdb.h)
 
 dnl ========================================================================
 dnl LibGII must be built
@@ -204,11 +206,28 @@ AC_FUNC_ALLOCA
 AC_FUNC_MEMCMP
 AC_FUNC_MMAP
 AC_FUNC_VPRINTF
-AC_CHECK_FUNCS(gettimeofday select strdup strerror setenv)
+AC_CHECK_FUNCS(gettimeofday select strdup strerror setenv getopt random \
+	herror connect)
 
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
+
+if test "x$ac_cv_func_connect" = "xno"; then
+  AC_MSG_CHECKING([for connect in -lwsock32])
+  SAVELIBS="$LIBS"
+  LIBS="$LIBS -lwsock32"
+  AC_TRY_LINK([
+#include <winsock.h>
+],[
+connect(0, NULL, 42);
+],
+    bsdsock_libs="$bsdsock_libs -lwsock32"
+    ac_cv_func_connect=yes
+    AC_MSG_RESULT(yes),
+    AC_MSG_RESULT(no))
+  LIBS="$SAVELIBS"
+fi
 
 AC_CHECK_LIB(kgimon,set_monitor,
   monitest_extrasrc="kgitune.c"
@@ -657,6 +676,7 @@ AC_SUBST(DLLEXT)
 AC_SUBST(THREADLIBS)
 AC_SUBST(sublib_libs)
 AC_SUBST(dynload_libs)
+AC_SUBST(bsdsock_libs)
 
 AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
