@@ -4,6 +4,7 @@
    LibGGI DirectX target - Initialization
 
    Copyright (C) 1999 John Fortin	[fortinj@ibm.net]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -39,7 +40,8 @@ typedef struct {
 } GGIGII, *lpGGIGII;
 
 
-int GGIdlinit(ggi_visual * vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	directx_priv *priv;
 	GGIGII ggigii;
@@ -48,16 +50,16 @@ int GGIdlinit(ggi_visual * vis, const char *args, void *argptr)
 
 	priv = malloc(sizeof(directx_priv));
 	if (priv == NULL) {
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 	if ((LIBGGI_GC(vis) = malloc(sizeof(ggi_gc))) == NULL) {
 		free(priv);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 	if (!DDInit(priv)) {
 		free(LIBGGI_GC(vis));
 		free(priv);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 	LIBGGI_PRIVATE(vis) = priv;
 
@@ -71,7 +73,8 @@ int GGIdlinit(ggi_visual * vis, const char *args, void *argptr)
 	vis->opdisplay->checkmode = GGI_directx_checkmode;
 	vis->opdisplay->flush = GGI_directx_flush;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
 
@@ -85,6 +88,26 @@ int GGIdlcleanup(ggi_visual * vis)
 	free(priv);
 
 	return 0;
+}
+
+
+int GGIdl_directx(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

@@ -5,6 +5,7 @@
 
    Copyright (C) 1995 Andreas Beck      [andreas@ggi-project.org]
    Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -39,11 +40,13 @@ void _ignore_SIGBUS(int unused)
 	sleep(1);	/* Ignore the SIGBUSes */
 }
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
-	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=open(args,O_RDWR);
-	if (LIBGGI_FD(vis)<0)
-		return GGI_DL_ERROR;
+	LIBGGI_FD(vis) = open(args,O_RDWR);
+	if (LIBGGI_FD(vis) < 0) {
+		return GGI_ENODEVICE;
+	}
 
 	/* Has mode management */
 	vis->opdisplay->getmode=GGIgetmode;
@@ -62,10 +65,11 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	/* temporary hack to do away with the SIGBUS ... */
 	signal(SIGBUS,_ignore_SIGBUS);
 
-	return GGI_DL_OPDISPLAY|GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPDISPLAY | GGI_DL_OPDRAW;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	if (LIBGGI_FD(vis) > -1)
 		close(LIBGGI_FD(vis));
@@ -73,4 +77,24 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 		
+
+int GGIdl_kgi(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
+
 #include <ggi/internal/ggidlinit.h>

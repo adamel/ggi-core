@@ -59,157 +59,189 @@ static int __localdfb_len;
 static int __localrfb_len;
 static int __localwfb_len;
 
-int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
-  
-  if (LIBGGI_MODE(visual)) {
+	if (LIBGGI_MODE(vis)) {
+		__localafb_len =
+			__localdfb_len =
+			__localrfb_len =
+			__localwfb_len =
+			(((LIBGGI_MODE(vis)->virt.x
+			   * LIBGGI_MODE(vis)->virt.y)
+			  & ~(MMAP_PAGE_SIZE - 1)) + MMAP_PAGE_SIZE);
 
-    __localafb_len =
-    __localdfb_len =
-    __localrfb_len =
-    __localwfb_len =
-      (((LIBGGI_MODE(visual)->virt.x * LIBGGI_MODE(visual)->virt.y) 
-		    & ~(MMAP_PAGE_SIZE - 1)) + MMAP_PAGE_SIZE);
-
-    GGIDPRINT("afb is this big: %d\n",__localafb_len);
-    GGIDPRINT("dfb is this big: %d\n",__localdfb_len);
-    GGIDPRINT("rfb is this big: %d\n",__localrfb_len);
-    GGIDPRINT("wfb is this big: %d\n",__localwfb_len);
-  }
-  else {
-    printf("(fatal) NULL mode provided...\n");
-    return(-1);
-  };
+		GGIDPRINT("afb is this big: %d\n",__localafb_len);
+		GGIDPRINT("dfb is this big: %d\n",__localdfb_len);
+		GGIDPRINT("rfb is this big: %d\n",__localrfb_len);
+		GGIDPRINT("wfb is this big: %d\n",__localwfb_len);
+	} else {
+		ggiPanic("linmm_banked: NULL mode provided...\n");
+		return GGI_ENOFUNC;
+	}
 
 
-  __localafb=(uint8 *)mmap(NULL,
-				   __localafb_len,
-				   PROT_READ | PROT_WRITE,
-				   MAP_SHARED,
-				   LIBGGI_FD(visual),
-				   MMAP_TYPE_MMIO |
-				   MMAP_PER_REGION_TYPE| 
-				   MMAP_PRIVATE | 4);
-  if ((long)(__localafb) == MAP_FAILED) { __localafb = (uint8 *)NULL; }; 
+	__localafb=(uint8 *)mmap(NULL,
+				 __localafb_len,
+				 PROT_READ | PROT_WRITE,
+				 MAP_SHARED,
+				 LIBGGI_FD(vis),
+				 MMAP_TYPE_MMIO |
+				 MMAP_PER_REGION_TYPE| 
+				 MMAP_PRIVATE | 4);
+	if ((long)(__localafb) == MAP_FAILED) {
+		__localafb = NULL;
+	}
 
+	__localdfb=(uint8 *)mmap(NULL,
+				 __localdfb_len,
+				 PROT_READ | PROT_WRITE,
+				 MAP_SHARED,
+				 LIBGGI_FD(vis),
+				 MMAP_TYPE_MMIO |
+				 MMAP_PER_REGION_TYPE| 
+				 MMAP_PRIVATE | 8);
+	if ((long)(__localdfb) == MAP_FAILED) {
+		__localdfb = (uint8 *)NULL;
+	}
 
-  __localdfb=(uint8 *)mmap(NULL,
-				   __localdfb_len,
-				   PROT_READ | PROT_WRITE,
-				   MAP_SHARED,
-				   LIBGGI_FD(visual),
-				   MMAP_TYPE_MMIO |
-				   MMAP_PER_REGION_TYPE| 
-				   MMAP_PRIVATE | 8);
-  if ((long)(__localdfb) == MAP_FAILED) { __localdfb = (uint8 *)NULL; }; 
-  
-  
-  __localrfb=(uint8 *)mmap(NULL,
-				   __localrfb_len,
-				   PROT_READ,
-				   MAP_SHARED,
-				   LIBGGI_FD(visual),
-				   MMAP_TYPE_MMIO |
-				   MMAP_PER_REGION_TYPE| 
-				   MMAP_PRIVATE | 16);
-  if ((long)(__localrfb) == MAP_FAILED) { __localrfb = (uint8 *)NULL; }; 
-  
-  
-  __localwfb=(uint8 *)mmap(NULL,
-				   __localwfb_len,
-				   PROT_WRITE,
-				   MAP_SHARED,
-				   LIBGGI_FD(visual),
-				   MMAP_TYPE_MMIO |
-				   MMAP_PER_REGION_TYPE| 
-				   MMAP_PRIVATE | 32);
-  if ((long)(__localwfb) == MAP_FAILED) { __localwfb = (uint8 *)NULL; }; 
-  
+	__localrfb=(uint8 *)mmap(NULL,
+				 __localrfb_len,
+				 PROT_READ,
+				 MAP_SHARED,
+				 LIBGGI_FD(vis),
+				 MMAP_TYPE_MMIO |
+				 MMAP_PER_REGION_TYPE| 
+				 MMAP_PRIVATE | 16);
+	if ((long)(__localrfb) == MAP_FAILED) {
+		__localrfb = (uint8 *)NULL;
+	}
 
-  /* Now attempt make-do with whatever the graphics hardware provided. */
-  if (!__localrfb) {
-    /* Must provide Bank1 */
-    if (!__localafb) { printf("No banks\n"); return(-1); };
-    /* Use Ascending Bank in leiu of real RO bank, if it exists that is. */
-    __localrfb = __localafb;
-  }
+	__localwfb=(uint8 *)mmap(NULL,
+				 __localwfb_len,
+				 PROT_WRITE,
+				 MAP_SHARED,
+				 LIBGGI_FD(vis),
+				 MMAP_TYPE_MMIO |
+				 MMAP_PER_REGION_TYPE| 
+				 MMAP_PRIVATE | 32);
+	if ((long)(__localwfb) == MAP_FAILED) {
+		__localwfb = (uint8 *)NULL;
+	}
 
-  if (!__localwfb) {
-    /* Must provide Bank1 */
-    if (!__localafb) { printf("No banks\n"); return(-1); };
-    /* Use Ascending Bank in leiu of real WO bank, if it exists that is. */
-    __localwfb = __localafb;
-  }
+	/* Now attempt make-do with whatever the graphics hardware provided. */
+	if (!__localrfb) {
+		/* Must provide Bank1 */
+		if (!__localafb) {
+			printf("No banks\n");
+			return GGI_ENODEVICE;
+		}
+		/* Use Ascending Bank in leiu of real RO bank, if it exists
+		   that is. */
+		__localrfb = __localafb;
+	}
 
-  if (!__localdfb) { 
-    /* Must provide Ascending Bank */
-    if (!__localafb) { printf("No banks\n"); return(-1); };
-    __localdfb = __localafb;  /* This won't be used often if at all */
-  } 
-  
-  
-  GGIDPRINT("afb=%p, dfb=%p, rfb=%p, wfb=%p\n",
-	 __localafb, __localdfb, __localrfb, __localwfb);
+	if (!__localwfb) {
+		/* Must provide Bank1 */
+		if (!__localafb) {
+			printf("No banks\n");
+			return GGI_ENODEVICE;
+		}
+		/* Use Ascending Bank in leiu of real WO bank, if it exists
+		   that is. */
+		__localwfb = __localafb;
+	}
+
+	if (!__localdfb) { 
+		/* Must provide Ascending Bank */
+		if (!__localafb) {
+			printf("No banks\n");
+			return GGI_ENODEVICE;
+		}
+		__localdfb = __localafb;  /* This won't be used often if
+					     at all. */
+	}
+
+	GGIDPRINT("afb=%p, dfb=%p, rfb=%p, wfb=%p\n",
+		  __localafb, __localdfb, __localrfb, __localwfb);
 
 	/* Linear framebuffer setup */
-	if (LIBGGI_CURWRITE(visual) != NULL) {
-		munmap(LIBGGI_CURWRITE(visual), LIBGGI_FB_SIZE(LIBGGI_MODE(visual)));
+	if (LIBGGI_CURWRITE(vis) != NULL) {
+		munmap(LIBGGI_CURWRITE(vis), LIBGGI_FB_SIZE(LIBGGI_MODE(vis)));
 	}
-	LIBGGI_CURREAD(visual) = LIBGGI_CURWRITE(visual) = BANKFB;
-/*	LIBGGI_FB_LINEAR_SIZE(visual) = BANKFB_LEN; */
-
+	LIBGGI_CURREAD(vis) = LIBGGI_CURWRITE(vis) = BANKFB;
+	/* LIBGGI_FB_LINEAR_SIZE(vis) = BANKFB_LEN; */
 
 	/* Generic drawing
 	 */
 
-	/* visual->opdraw->fillscreen=GGIfillscreen; */
-        /* visual->opdraw->putc=GGIputc; */
-        /* visual->opdraw->getcharsize=GGIgetcharsize; */
+	/* vis->opdraw->fillscreen=GGIfillscreen; */
+        /* vis->opdraw->putc=GGIputc; */
+        /* vis->opdraw->getcharsize=GGIgetcharsize; */
 
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->putpixel_nc=GGIputpixel_nc;
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->getpixel=GGIgetpixel;
+	vis->opdraw->drawpixel_nc	= GGIdrawpixel_nc;
+	vis->opdraw->drawpixel		= GGIdrawpixel;
+	vis->opdraw->putpixel_nc	= GGIputpixel_nc;
+	vis->opdraw->putpixel		= GGIputpixel;
+	vis->opdraw->getpixel		= GGIgetpixel;
 	
-	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
-	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->puthline=GGIputhline;
-	visual->opdraw->gethline=GGIgethline;
+	vis->opdraw->drawhline_nc = GGIdrawhline_nc;
+	vis->opdraw->drawhline	= GGIdrawhline;
+	vis->opdraw->puthline	= GGIputhline;
+	vis->opdraw->gethline	= GGIgethline;
 
-	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
-	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->putvline=GGIputvline;
-	visual->opdraw->getvline=GGIgetvline;
+	vis->opdraw->drawvline_nc = GGIdrawvline_nc;
+	vis->opdraw->drawvline	= GGIdrawvline;
+	vis->opdraw->putvline	= GGIputvline;
+	vis->opdraw->getvline	= GGIgetvline;
 	/*
-	visual->opdraw->drawbox=GGIdrawbox; 
-	visual->opdraw->putbox=GGIputbox;
-	visual->opdraw->getbox=GGIgetbox;
-	*/
-	/*
-	visual->opdraw->drawline=GGIdrawline;
+	vis->opdraw->drawbox	= GGIdrawbox; 
+	vis->opdraw->putbox	= GGIputbox;
+	vis->opdraw->getbox	= GGIgetbox;
+	vis->opdraw->drawline	= GGIdrawline;
 	*/
 
-	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPCOLOR | GGI_DL_OPDRAW;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	if (__localafb!=NULL) {
-	  munmap((char *)__localafb,__localafb_len);
-	};
-	if (__localdfb!=NULL && __localdfb!=__localafb) {
-	  munmap((char *)__localdfb,__localdfb_len);
-	};
-	if (__localrfb!=NULL && __localrfb!=__localafb) {
-	  munmap((char *)__localrfb,__localrfb_len);
-	};
-	if (__localwfb!=NULL && __localwfb!=__localafb
-	    && __localwfb!=__localdfb) {
-	  munmap((char *)__localwfb,__localwfb_len); 
-	};
+	if (__localafb != NULL) {
+		munmap((char *)__localafb,__localafb_len);
+	}
+	if (__localdfb != NULL && __localdfb != __localafb) {
+		munmap((char *)__localdfb,__localdfb_len);
+	}
+	if (__localrfb != NULL && __localrfb != __localafb) {
+		munmap((char *)__localrfb,__localrfb_len);
+	}
+	if (__localwfb != NULL && __localwfb != __localafb
+	    && __localwfb != __localdfb) {
+		munmap((char *)__localwfb,__localwfb_len); 
+	}
 	
 	return 0;
 }
 		
+
+int GGIdl_linmm_banked(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
+
 #include <ggi/internal/ggidlinit.h>

@@ -226,17 +226,17 @@ int GGI_svga_setmode(ggi_visual *vis, ggi_mode *tm)
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	for(id=1;0==GGI_svga_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args, NULL)==NULL);
-
+		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
 			fprintf(stderr,"display-svga: Can't open the %s (%s) library.\n",
 				sugname, args);
 			return GGI_EFATAL;
 		} else {
-			GGIDPRINT("Success in loading %s (%s)\n", sugname, args);
+			GGIDPRINT("Success in loading %s (%s)\n",
+				  sugname, args);
 		}
 	}
 

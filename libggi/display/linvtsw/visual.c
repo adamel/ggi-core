@@ -86,7 +86,7 @@ vt_add_vis(ggi_visual *vis, ggi_linvtsw_arg *args)
 	struct vislist *curr = vtvisuals, *newent;
 
 	newent = malloc(sizeof(struct vislist));
-	if (newent == NULL) return -1;
+	if (newent == NULL) return GGI_ENOMEM;
 
 	newent->vis = vis;
 	newent->args = *args;
@@ -298,9 +298,9 @@ vtswitch_open(ggi_visual *vis)
 	fd = open("/dev/tty", O_WRONLY);
 	if (fd < 0) {
 		perror("L/vtswitch: open /dev/tty");
-		return -1;
+		return GGI_ENODEVICE;
 	}
-	
+
 	if (vthandling.novt) {
 		vthandling.vtnum = -1;
 		dodetach = 1;
@@ -316,11 +316,11 @@ vtswitch_open(ggi_visual *vis)
 		fd = open("/dev/console", O_WRONLY);
 		if (fd < 0) {
 			fprintf(stderr, nopermstring);
-			return -1;
+			return GGI_ENODEVICE;
 		}
 		if ((vthandling.vtnum = get_newcons(fd)) < 0) {
 			close(fd);
-			return -1;
+			return GGI_ENODEVICE;
 		}
 		dodetach = 1;
 	} else {
@@ -380,7 +380,7 @@ vtswitch_open(ggi_visual *vis)
 		if (vtfd < 0) {
 			fprintf(stderr, "L/vtswitch: open %s: %s\n",
 				filename, strerror(errno));
-			return -1;
+			return GGI_ENODEVICE;
 		}
 	}
 
@@ -462,10 +462,12 @@ vtswitch_close(ggi_visual *vis)
 	GGIDPRINT_MISC("L/vtswitch: close OK.\n");
 }
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_linvtsw_arg *myargs = (ggi_linvtsw_arg *) argptr;
-	
+	int err;
+
 	if (myargs == NULL) {
 		ggiPanic("Target tried to use linvtsw helper in a wrong way!\n");
 	}
@@ -479,7 +481,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		vt_lock = ggLockCreate();
 		if (vt_lock == NULL) {
 			ggUnlock(_ggi_global_lock);
-			return GGI_DL_ERROR;
+			return GGI_ENOMEM;
 		}
 	}
 	ggUnlock(_ggi_global_lock);
@@ -487,9 +489,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	GGIDPRINT_MISC("L/vtswitch: have private mutex\n");
 
 	ggLock(vt_lock);
-	if (vt_add_vis(vis, myargs) != 0) {
+	err = vt_add_vis(vis, myargs);
+	if (err) {
 		ggUnlock(vt_lock);
-		return GGI_DL_ERROR;
+		return err;
 	}
 	refcount++;
 	if (refcount > 1) {
@@ -503,11 +506,12 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	
 	vthandling = *myargs;
 
-	if (vtswitch_open(vis) != 0) {
+	err = vtswitch_open(vis);
+	if (err) {
 		refcount--;
 		vt_del_vis(vis);
 		ggUnlock(vt_lock);
-		return GGI_DL_ERROR;
+		return err;
 	}
 	myargs->vtnum = vthandling.vtnum;
 	myargs->doswitch = release_vt;
@@ -517,7 +521,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	/* Make sure we're only called once */
 	if (refcount == 0) return 0;
@@ -533,4 +537,24 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 		
+
+int GGIdl_linvtsw(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
+
 #include <ggi/internal/ggidlinit.h>

@@ -3,7 +3,8 @@
 
    Display-sub
 
-   Copyright (C) 1998 Andreas Beck    [becka@ggi-project.org]
+   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,23 +31,31 @@
 
 #include <ggi/display/sub.h>
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
-	SubHook *subinfo;
+	SubHook *priv;
 
 	if (! argptr) {
-
-		fprintf(stderr,"display-sub needs pointer to real visual as argument.\n");
+		fprintf(stderr, "display-sub needs pointer to real visual as argument.\n");
 		return -1;
 	}
 
-	LIBGGI_PRIVATE(vis)=subinfo=_ggi_malloc(sizeof(SubHook));
-	LIBGGI_GC(vis)=_ggi_malloc(sizeof(ggi_gc));
+	priv = malloc(sizeof(SubHook));
+	if (!priv) return GGI_ENOMEM;
 
-	subinfo->parent=argptr;
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (!LIBGGI_GC(vis)) {
+		free(priv);
+		return GGI_ENOMEM;
+	}
 
-	subinfo->position.x=subinfo->position.y=0;
-	subinfo->botright.x=subinfo->botright.y=0;
+	priv->parent = argptr;
+
+	priv->position.x = priv->position.y = 0;
+	priv->botright.x = priv->botright.y = 0;
+
+	LIBGGI_PRIVATE(vis) = priv;
 
 	/* Has mode management */
 	vis->opdisplay->getmode=GGI_sub_getmode;
@@ -94,15 +103,36 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opcolor->setpalvec=GGI_sub_setpalvec;
 	vis->opcolor->getpalvec=GGI_sub_getpalvec;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	free(LIBGGI_PRIVATE(vis));
 	free(LIBGGI_GC(vis));
+	free(LIBGGI_PRIVATE(vis));
 
 	return 0;
+}
+
+
+int GGIdl_sub(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

@@ -62,7 +62,7 @@ static int _GGIdomode(ggi_visual *vis)
 	int err,id;
 	char sugname[256],args[256];
 
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	/* Palette -- it's all zero, you better call ggiSetPalette() */
 	if(!vis->palette)

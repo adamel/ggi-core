@@ -3,7 +3,8 @@
 
    Display-trueemu : visual management
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -40,70 +41,63 @@ static gg_option trueemu_options[3] =
 	{ "model",  "rgb" }
 };
 
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
-	TrueemuHook *th;
-
+	TrueemuHook *priv;
 	char target[1024];
-
+	int err;
 
 	/* initialize */
-
 	GGIDPRINT("display-trueemu: GGIdlinit start.\n");
 
-	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
+	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
-	if ((th->flush_lock = ggLockCreate()) == NULL) {
-		free(th);
-		return GGI_DL_ERROR;
+	if ((priv->flush_lock = ggLockCreate()) == NULL) {
+		free(priv);
+		return GGI_ENOMEM;
 	}
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
-	th->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
+	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
+	priv->flags  = 0;
+	priv->fb_ptr = NULL;
 
-	th->flags  = 0;
-	th->fb_ptr = NULL;
-
-	
 	/* handle arguments */
-
 	if (getenv("GGI_TRUEEMU_OPTIONS") != NULL) {
 		if (ggParseOptions(getenv("GGI_TRUEEMU_OPTIONS"),
 			trueemu_options, 3) == NULL) {
 			
 			fprintf(stderr, "display-trueemu: error in "
 				"$GGI_TRUEEMU_OPTIONS.\n");
-			free(th);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_EARGINVAL;
 		}
 	}
-	
+
 	if (args) {
 		args = ggParseOptions((char *) args, trueemu_options, 3);
 
 		if (args == NULL) {
 			fprintf(stderr, "display-trueemu: error in "
 				"arguments.\n");
-			free(th);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_EARGINVAL;
 		}
 	}
 
-
 	/* parse the results */
-
 	GGIDPRINT("trueemu: parent is '%s'.\n", trueemu_options[0].result);
 	GGIDPRINT("trueemu: dither is '%s'.\n", trueemu_options[1].result);
 	GGIDPRINT("trueemu: model  is '%s'.\n", trueemu_options[2].result);
-	
-	ggiParseMode(trueemu_options[0].result, &th->mode);
 
-	switch(trueemu_options[1].result[0]) {
+	ggiParseMode(trueemu_options[0].result, &priv->mode);
 
-		case '0': th->flags |= TRUEEMU_F_DITHER_0; break;
-		case '2': th->flags |= TRUEEMU_F_DITHER_2; break;
-		case '4': th->flags |= TRUEEMU_F_DITHER_4; break;
+	switch (trueemu_options[1].result[0]) {
+		case '0': priv->flags |= TRUEEMU_F_DITHER_0; break;
+		case '2': priv->flags |= TRUEEMU_F_DITHER_2; break;
+		case '4': priv->flags |= TRUEEMU_F_DITHER_4; break;
 
 		default:
 			fprintf(stderr, "display-trueemu: Unknown dither "
@@ -111,22 +105,21 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	switch (trueemu_options[2].result[0]) {
-
-		case 'r': th->flags |= TRUEEMU_F_RGB;    break;
-		case 'c': th->flags |= TRUEEMU_F_CUBE;   break;
-		case 'p': th->flags |= TRUEEMU_F_PASTEL; break;
+		case 'r': priv->flags |= TRUEEMU_F_RGB;    break;
+		case 'c': priv->flags |= TRUEEMU_F_CUBE;   break;
+		case 'p': priv->flags |= TRUEEMU_F_PASTEL; break;
 
 		default:
 			fprintf(stderr, "display-trueemu: Unknown model "
 				"'%s'.\n", trueemu_options[2].result);
 	}
 
-
 	/* setup mansync */
-	if (! _ggiAddDL(vis, "helper-mansync", NULL, th->opmansync, 0)) {
+	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
+	if (err) {
 		fprintf(stderr, "display-trueemu: Cannot load "
 			"helper-mansync!\n");
-		return GGI_DL_ERROR;
+		return err;
 	}
 
 	MANSYNC_init(vis);
@@ -137,14 +130,14 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	GGIDPRINT("display-trueemu: opening target: %s\n", args);
-        
+
 	strcpy(target, "");
-	
+
 	if (args) {
 		if (ggParseTarget((char *) args, target, 1024) == NULL) {
 			/* error occurred */
-			free(th);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_EARGINVAL;
 		}
 	}
 
@@ -152,22 +145,21 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		strcpy(target, "auto");
 	}
 
-	th->parent = ggiOpen(target, NULL);
+	priv->parent = ggiOpen(target, NULL);
 
-	if (th->parent == NULL) {
+	if (priv->parent == NULL) {
 		fprintf(stderr, "display-trueemu: Failed to open "
 			"target: '%s'\n", target);
-		free(th);
-		return GGI_DL_ERROR;
+		free(priv);
+		return GGI_ENODEVICE;
 	}
-	
-	ggiSetFlags(th->parent, GGIFLAG_ASYNC);
+
+	ggiSetFlags(priv->parent, GGIFLAG_ASYNC);
 
 	/* add giiInputs, if we have them */
-
-	if (th->parent->input) {
-		vis->input=giiJoinInputs(vis->input, th->parent->input);
-		th->parent->input=NULL; /* destroy old reference */
+	if (priv->parent->input) {
+		vis->input=giiJoinInputs(vis->input, priv->parent->input);
+		priv->parent->input=NULL; /* destroy old reference */
 	}
 
 	/* Mode management */
@@ -180,37 +172,64 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	GGIDPRINT("display-trueemu: GGIdlinit succeeded.\n");
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	TrueemuHook *priv = TRUEEMU_PRIV(vis);
 	
 	GGIDPRINT("display-trueemu: GGIdlcleanup start.\n");
 
-	MANSYNC_deinit(vis);
-
-	if (th->fb_ptr != NULL) {
+	if (priv->fb_ptr != NULL) {
 		GGI_trueemu_resetmode(vis);
 	}
 
-	if (th->parent != NULL) {
-		ggiClose(th->parent);
-		th->parent = NULL;
+	if (priv->parent != NULL) {
+		ggiClose(priv->parent);
+		priv->parent = NULL;
 	}
 
 	LIBGGI_PRIVATE(vis) = NULL;
 
-	ggLockDestroy(th->flush_lock);
+	ggLockDestroy(priv->flush_lock);
 
-	free(th->opmansync);
+	free(priv->opmansync);
 	free(vis->gc);
-	free(th);
+	free(priv);
 
 	GGIDPRINT("display-trueemu: GGIdlcleanup done.\n");
 
 	return 0;
+}
+
+
+static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
+	MANSYNC_deinit(vis);
+
+	return 0;
+}
+
+
+int GGIdl_trueemu(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = GGIexit;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

@@ -3,8 +3,9 @@
 
    Display-memory: mode management
 
-   Copyright (C) 1995 Andreas Beck      [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -79,7 +80,8 @@ int GII_memory_send(gii_input_t inp, ggi_event *event)
 }
 
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	LIBGGI_FD(vis)=-1;
 
@@ -206,13 +208,15 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		/* Now join the new event source in. */
 		vis->input=giiJoinInputs(vis->input,inp);
 		out:
-		{};
+		while(0){};
 	}
 	
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	_GGI_memory_resetmode(vis);
 
@@ -234,6 +238,26 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(LIBGGI_GC(vis));
 
 	return 0;
+}
+
+
+int GGIdl_memory(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

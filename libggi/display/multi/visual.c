@@ -3,10 +3,10 @@
 
    Display-multi: initialization
 
-   Copyright (C) 1995 Andreas Beck    [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
-   Copyright (C) 1999 Marcus SUndberg	[marcus@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan		[jmcc@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus SUndberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -36,18 +36,16 @@
 
 #include <ggi/display/multi.h>
 
-/*
- * We are guaranteed to have been checked already...
- */
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_multi_priv *mm;
 	char target[1024];
 
-	if (! args) {
+	if (!args || *args == '\0') {
 		fprintf(stderr, "display-multi: missing target names.\n");
-		return GGI_DL_ERROR;
+		return GGI_EARGREQ;
 	}
 
 	LIBGGI_PRIVATE(vis) = mm = _ggi_malloc(sizeof(ggi_multi_priv));
@@ -63,7 +61,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		if (args == NULL) {
 			/* error occurred */
 			free(mm);
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 
 		if (*target == 0) {
@@ -81,7 +79,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			fprintf(stderr, "display-multi: failed trying "
 				"to open: %s\n", target);
 			free(cur); free(mm);
-			return GGI_DL_ERROR;
+			return GGI_ENODEVICE;
 		}
 
 		/* add to head */
@@ -108,7 +106,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			fprintf(stderr, "display-multi: expecting ':' "
 				"between targets.\n");
 			free(mm);
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 
 		args++;  /* skip ':' */
@@ -166,8 +164,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opcolor->setpalvec		= GGI_multi_setpalvec;
 	vis->opcolor->getpalvec		= GGI_multi_getpalvec;
 
-	return GGI_DL_OPDISPLAY | GGI_DL_OPCOLOR |
-	       GGI_DL_OPDRAW | GGI_DL_OPGC;
+	*dlret = GGI_DL_OPDISPLAY | GGI_DL_OPCOLOR
+		| GGI_DL_OPDRAW | GGI_DL_OPGC;
+	return 0;
 }
 
 /* Destroy visuals in inverse order. This is a bit hard on singly linked lists.
@@ -182,7 +181,7 @@ void destroyvisuals(MultiVis *cur) {
 	free(cur);
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_multi_priv *mm = LIBGGI_PRIVATE(vis);
 
@@ -194,6 +193,26 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(LIBGGI_GC(vis));
 
 	return 0;
+}
+
+
+int GGIdl_multi(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

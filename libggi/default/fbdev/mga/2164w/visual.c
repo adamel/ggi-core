@@ -119,7 +119,8 @@ static int do_cleanup(ggi_visual *vis)
 }
 	
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
 	struct m2164w_priv *priv;
@@ -133,13 +134,13 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	    GT_SIZE(LIBGGI_GT(vis)) > 32 ||
 	    GT_SIZE(LIBGGI_GT(vis)) < 8) {
 		/* Unsupported mode */
-		return GGI_DL_ERROR;
+		return GGI_ENOFUNC;
 	}
 	pixbytes = GT_SIZE(LIBGGI_GT(vis)) / 8;
 
 	priv = malloc(sizeof(struct m2164w_priv));
 	if (priv == NULL) {
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 	fbdevpriv->mmioaddr = mmap(NULL, fbdevpriv->orig_fix.mmio_len,
@@ -154,7 +155,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			       fbdevpriv->orig_fix.smem_len);
 		fbdevpriv->mmioaddr = NULL;
 		free(priv);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 	GGIDPRINT_MISC("mga-2164w: Mapped MMIO region at %p\n",
@@ -167,8 +168,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		
 		res = malloc(sizeof(ggi_resource));
 		if (res == NULL) {
-			GGIdlcleanup(vis);
-			return GGI_DL_ERROR;
+			do_cleanup(vis);
+			return GGI_ENOMEM;
 		}
 		buf->resource = res;
 		buf->resource->acquire = m2164w_acquire;
@@ -256,13 +257,34 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	/* Register cleanup handler */
 	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
-	return GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPDRAW;
+	return 0;
 }
 
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	return do_cleanup(vis);
+}
+
+
+int GGIdl_(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

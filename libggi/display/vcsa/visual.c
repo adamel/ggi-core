@@ -3,7 +3,8 @@
 
    Display-VCSA: visual management
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -78,7 +79,8 @@ static int which_console(void)
 	return vtinfo.v_active;
 }
 
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	VcsaHook *priv;
 	char filename[80];
@@ -91,28 +93,23 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	if (getenv("GGI_VCSA_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_VCSA_OPTIONS"),
 			vcsa_options, VCSA_OPTIONS) == NULL) {
-			
 			fprintf(stderr, "display-vcsa: error in "
 				"$GGI_VCSA_OPTIONS.\n");
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
-	
+
 	if (args) {
 		args = ggParseOptions((char *)args, vcsa_options,
 				VCSA_OPTIONS);
-
 		if (args == NULL) {
-			
 			fprintf(stderr, "display-vcsa: error in "
 				"arguments.\n");
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
 
-
 	/* handle args */
-	
 	filename[0] = '\0';
 	while (args && *args && isspace(*args)) {
 		args++;
@@ -127,7 +124,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	if (filename[0] == '\0') {
 		vt = which_console();
 		if (vt < 0) {
-			return GGI_DL_ERROR;
+			return GGI_ENODEVICE;
 		}
 		sprintf(filename, "/dev/vcsa%d", vt);
 	}
@@ -145,7 +142,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		}
 		if (LIBGGI_FD(vis) < 0) {
 			perror("display-vcsa: Couldn't open vcsa device");
-			return GGI_DL_ERROR;
+			return GGI_ENODEVICE;
 		}
 	}
 
@@ -153,7 +150,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	if (read(LIBGGI_FD(vis), buf, 4) < 4) {
 		perror("display-vcsa: Couldn't read vcsa device");
 		close(LIBGGI_FD(vis));
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
  	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(VcsaHook));
@@ -195,7 +192,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			fprintf(stderr, "display-vcsa: Couldn't open kbd.\n");
 			close(LIBGGI_FD(vis));
 			free(priv);
-			return GGI_DL_ERROR;
+			return GGI_ENODEVICE;
 		}
 	}
 	if (priv->inputs & VCSA_INP_MOUSE) {
@@ -216,10 +213,11 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		
 	GGIDPRINT("display-vcsa: GGIdlinit success.\n");
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	VcsaHook *priv = VCSA_HOOK(vis);
 
@@ -244,6 +242,26 @@ int GGIdlcleanup(ggi_visual *vis)
 	GGIDPRINT("display-vcsa: GGIdlcleanup done.\n");
 
 	return 0;
+}
+
+
+int GGIdl_vcsa(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

@@ -46,7 +46,7 @@ static int changed(ggi_visual_t vis,int whatchanged)
 {
 	printf("load extension 2 - vis: %p %i\n",
 		vis,whatchanged);
-	return GGI_DL_EXTENSION;
+	return 0;
 }
 
 int ggiTest2Init(void)

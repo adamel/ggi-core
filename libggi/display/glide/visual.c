@@ -4,7 +4,7 @@
    GLIDE target - Initialization
 
    Copyright (C) 1997-1998	Jon Taylor	[taylorj@ecs.csus.edu]
-   Copyright (C) 1998-1999	Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000	Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -72,7 +72,8 @@ switchback(void *vis)
 }
 
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_linvtsw_arg vtswarg;
 	GrHwConfiguration hwconf;
@@ -99,21 +100,21 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	if (hwconf.num_sst < 1) {
 		fprintf(stderr, "display-glide: No 3DFX cards detected!\n");
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	} else if (currentcard >= hwconf.num_sst) {
 		fprintf(stderr, "display-glide: Can't use card number %d,"
 			" only %d 3DFX card%s present.\n",
 			currentcard + 1, hwconf.num_sst,
 			hwconf.num_sst > 1 ? "s" : "");
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 	if ((priv = malloc(sizeof(glide_priv))) == NULL) {
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 	if ((LIBGGI_GC(vis) = malloc(sizeof(ggi_gc))) == NULL) {
 		free(priv);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 	
 	if (getenv("DISPLAY") != NULL) {
@@ -178,7 +179,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 					"display-glide: Couldn't open input.\n");
 				free(LIBGGI_GC(vis));
 				free(priv);
-				return GGI_DL_ERROR;
+				return GGI_ENODEVICE;
 			}
 		}
 		if (on_linux_cons) {
@@ -221,12 +222,13 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdisplay->setmode = GGI_glide_setmode;
 	vis->opdisplay->checkmode = GGI_glide_checkmode;
 	vis->opdisplay->getapi = GGI_glide_getapi;
-	vis->opdisplay->flush = GGI_glide_flush;	
+	vis->opdisplay->flush = GGI_glide_flush;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	glide_priv *priv = LIBGGI_PRIVATE(vis);
 
@@ -239,6 +241,26 @@ int GGIdlcleanup(ggi_visual *vis)
 	grGlideShutdown();
 
 	return 0;
+}
+
+
+int GGIdl_glide(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

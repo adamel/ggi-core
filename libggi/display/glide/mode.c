@@ -489,7 +489,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 	
 	for (id = 1; GGI_glide_getapi(vis, id, libname, libargs) == 0; id++)
 	{

@@ -4,7 +4,7 @@
    Mode management for XF86DGA
 
    Copyright (C) 1997-1998 Steve Cheng		[steve@ggi-project.org]
-   Copyright (C) 1999      Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -190,16 +190,6 @@ int GGI_xf86dga_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 }
 
 
-static int _GGI_xf86dga_maskgetshift(int mask)
-{
-	int shift;
-	for (shift = 16; mask != 0; mask >>= 1) {
-		shift--;
-	}
-	return shift;
-}
-
-
 int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	ggidga_priv *priv;
@@ -249,7 +239,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 		((priv->dgafeat & XF86DGAAccelPresent) ? XF86DGADoAccel : 0);
 	_ggi_XF86DGADirectVideo(priv->x.display, priv->x.screen, flags);
 
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	if (vis->palette) {
 		free(vis->palette);
@@ -336,14 +326,15 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	vis->accelactive = 0;
 
 	for(id = 1; GGI_xf86dga_getapi(vis,id,sugname,args) == 0; id++) {
-		err = (_ggiOpenDL(vis, sugname, args, NULL) == NULL);
+		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
 			fprintf(stderr,"display-dga: Can't open the %s (%s) library.\n",
 				sugname,args);
 			/* In our special case, fail is always fatal. */
-			return err;
+			return GGI_EFATAL;
 		} else {
-			GGIDPRINT_MODE("Success in loading %s (%s)\n",sugname,args);
+			GGIDPRINT_MODE("Success in loading %s (%s)\n",
+				       sugname,args);
 		}
 	}
 

@@ -41,7 +41,8 @@
 int GGI_ramdac_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap);
 int GGI_ramdac_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap);
 
-int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	int err;
 
@@ -56,14 +57,10 @@ int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 		return -1;
 	}
 
-	{
-		err=_ggiSendKGICommand(vis, (int)RAMDAC_GETCLUT, vis->palette);
-
-		if (err<0) {
-			fprintf(stderr,"generic-ramdac: Can't get "
-				"default colormap\n");
-			return -1;
-		}
+	err = _ggiSendKGICommand(vis, (int)RAMDAC_GETCLUT, vis->palette);
+	if (err < 0) {
+		fprintf(stderr,"generic-ramdac: Can't get default colormap\n");
+		return GGI_ENODEVICE;
 	}
 
 #if 0  /* rely on generic-color */
@@ -71,13 +68,34 @@ int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 #endif
 	vis->opcolor->setpalvec=GGI_ramdac_setpalvec;
 
-	return GGI_DL_OPCOLOR;
+	*dlret = GGI_DL_OPCOLOR;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	free(vis->palette);
 	return 0;
+}
+
+
+int GGIdl_ramdac(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

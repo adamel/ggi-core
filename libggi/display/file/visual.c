@@ -3,7 +3,8 @@
 
    Display-file: initialization
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -47,7 +48,8 @@ static gg_option file_options[] =
 #define NUM_OPTS	(sizeof(file_options)/sizeof(gg_option))
 
 
-int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	FileHook *ff;
 	double fltime;
@@ -55,7 +57,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	/* Initialize */
 	if (!args || !args[0]) {
 		fprintf(stderr, "display-file: Missing filename.\n");
-		return GGI_DL_ERROR;
+		return GGI_EARGREQ;
 	}
 
 	GGIDPRINT("display-file: coming up (filename='%s').\n", args);
@@ -75,7 +77,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			fprintf(stderr, "display-file: error in "
 				"$GGI_FILE_OPTIONS.\n");
 			free(ff);
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
 
@@ -85,7 +87,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		fprintf(stderr, "display-file: error in "
 			"arguments.\n");
 		free(ff);
-		return GGI_DL_ERROR;
+		return GGI_EARGINVAL;
 	}
 
 	ff->filename   = strdup(args);
@@ -111,10 +113,11 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->checkmode=GGI_file_checkmode;
 	vis->opdisplay->setflags=GGI_file_setflags;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	FileHook *ff = FILE_PRIV(vis);
 
@@ -133,6 +136,26 @@ int GGIdlcleanup(ggi_visual *vis)
 	LIBGGI_PRIVATE(vis) = LIBGGI_GC(vis) = NULL;
 
 	return 0;
+}
+
+
+int GGIdl_file(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

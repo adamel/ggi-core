@@ -29,7 +29,8 @@
 #include "lin16lib.h"
 
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	/* Frame handling
 	 */
@@ -70,12 +71,26 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdraw->copybox		= GGI_lin16_copybox;
 	vis->opdraw->crossblit		= GGI_lin16_crossblit;
 
-	return GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPDRAW;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+
+int GGIdl_linear_16(int func, void **funcptr)
 {
-	return 0;
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+	case GGIFUNC_close:
+		*funcptr = NULL;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 		
 #include <ggi/internal/ggidlinit.h>

@@ -3,7 +3,8 @@
 
    Initializing tiles
 
-   Copyright (C) 1998 Steve Cheng    [steve@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -31,7 +32,8 @@
 
 #include <ggi/display/tile.h>
 
-void _GGI_tile_freedbs(ggi_visual *vis) {
+void _GGI_tile_freedbs(ggi_visual *vis)
+{
 	int i;
         
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
@@ -49,25 +51,26 @@ void _GGI_tile_freedbs(ggi_visual *vis) {
     subdisplay is the display string to open for the tile,\n\
     and ... is more tiles following the same format as above...\n"
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
-	struct TileHooks *tilehook;
+	struct TileHooks *priv;
 	char target[1024];
 	int sx, sy, vx, vy, n, i=0;
 
-	if (! args) {
+	if (!args || *args == '\0') {
 		fprintf(stderr, "display-tile needs the real targets as arguments.\n");
 		fprintf(stderr, ARGUMENT_FORMAT);
-		return -1;
+		return GGI_EARGREQ;
 	}
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	LIBGGI_PRIVATE(vis) = tilehook = _ggi_malloc(sizeof(struct TileHooks));
-	tilehook->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
+	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(struct TileHooks));
+	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
-	tilehook->buf=NULL;
-	tilehook->use_db=1;
+	priv->buf=NULL;
+	priv->use_db=1;
 
 	/* parse each visual */
 	for (;;) {
@@ -80,12 +83,12 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 		if (strncmp(args, "-usedb:", 7) == 0) {
 			GGIDPRINT_MISC("display-tile: Enabling DB\n");
-			tilehook->use_db = 1;
+			priv->use_db = 1;
 			args += 7; continue;
 		}
 		if (strncmp(args, "-nodb:", 6) == 0) {
 			GGIDPRINT_MISC("display-tile: Disabling DB\n");
-			tilehook->use_db = 0;
+			priv->use_db = 0;
 			args += 6; continue;
 		}
 
@@ -100,28 +103,28 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		    (args += n, *args++ != ',')) {
 
 			fprintf(stderr, ARGUMENT_FORMAT);
-			free(tilehook);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_EARGINVAL;
 		}
 		
 		/* Empty tile! */
 		if(vx<=0 || vy<=0 || sx<0 || sy<0) {
 			fprintf(stderr, "display-tile: erroneous coordinates for tile #%d!\n", i);
-			free(tilehook);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_EARGINVAL;
 		}
 
-		tilehook->vis_origins[i].x = sx;
-		tilehook->vis_origins[i].y = sy;
-		tilehook->vis_sizes[i].x = vx;
-		tilehook->vis_sizes[i].y = vy;
+		priv->vis_origins[i].x = sx;
+		priv->vis_origins[i].y = sy;
+		priv->vis_sizes[i].x = vx;
+		priv->vis_sizes[i].y = vy;
 
 		args = ggParseTarget((char *)args, target, 1024);
 
 		if (! args) {
 			fprintf(stderr,"display-tile: parsetarget error.\n");
-			free(tilehook);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_EARGINVAL;
 		}
 
 		if (*target == 0) {
@@ -131,22 +134,22 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		GGIDPRINT_MISC("display-tile: visual #%d is %s (%d,%d)[%dx%d]\n",
 			i, target, sx, sy, vx, vy);
 
-		if (! (tilehook->vislist[i]=ggiOpen(target,NULL)) ) {
+		if (! (priv->vislist[i]=ggiOpen(target,NULL)) ) {
 			fprintf(stderr,"display-tile: Opening of target %s failed.\n", target);
-			free(tilehook);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_ENODEVICE;
 		}
 
 		/* Add giiInputs, if we have them. */
-		if (tilehook->vislist[i]->input)
+		if (priv->vislist[i]->input)
 		{
-			vis->input=giiJoinInputs(vis->input,tilehook->vislist[i]->input);
-			tilehook->vislist[i]->input=NULL;	/* Destroy old reference */
+			vis->input=giiJoinInputs(vis->input,priv->vislist[i]->input);
+			priv->vislist[i]->input=NULL;	/* Destroy old reference */
 		}
 
-		if(tilehook->use_db) {
+		if(priv->use_db) {
 			/* Don't need SYNC mode, we do it ourselves */
-			ggiSetFlags(tilehook->vislist[i], GGIFLAG_ASYNC);
+			ggiSetFlags(priv->vislist[i], GGIFLAG_ASYNC);
 		}
 
 		/* check for ':' separator */
@@ -155,26 +158,28 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		
 		if (*args && (*args != ':')) {
 			fprintf(stderr, "display-tile: expecting ':' between targets.\n");
-			free(tilehook);
-			return GGI_DL_ERROR;
+			free(priv);
+			return GGI_EARGINVAL;
 		}
 
 		if (*args == ':') args++;
 		i++;
 	}
 
-	tilehook->numvis=i;
+	priv->numvis=i;
 
-	if (tilehook->numvis == 0) {
+	if (priv->numvis == 0) {
 		fprintf(stderr, "display-tile needs the real targets as arguments.\n");
-		free(tilehook);
-		return -1;
+		free(priv);
+		return GGI_EARGINVAL;
 	}
 
-	if(tilehook->use_db) {
-		if(!_ggiAddDL(vis, "helper-mansync", NULL, tilehook->opmansync, 0)) {
+	if (priv->use_db) {
+		int err = _ggiAddDL(vis, "helper-mansync", NULL,
+				    priv->opmansync, 0);
+		if (err) {
 			fprintf(stderr, "display-tile: Cannot load required helper-mansync! (for DB mode)\n");
-			return GGI_DL_ERROR;
+			return err;
 		}
 
 		MANSYNC_init(vis);
@@ -187,40 +192,70 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi=GGI_tile_getapi;
 	vis->opdisplay->setflags=GGI_tile_setflags;
 	
-	if(tilehook->use_db)
+	if(priv->use_db)
 		vis->opdisplay->flush=GGI_tile_flush_db;
 	else
 		vis->opdisplay->flush=GGI_tile_flush;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
+	struct TileHooks *priv = LIBGGI_PRIVATE(vis);
 	int i;
 
-	if(tilehook->use_db) {
-		MANSYNC_deinit(vis);
-
+	if (priv->use_db) {
 		_GGI_tile_freedbs(vis);
 	}
 
-	if(tilehook->buf)
-		free(tilehook->buf);
+	if (priv->buf) 
+		free(priv->buf);
 
 	/* Shut down targets in reverse order to avoid any nesting problems,
 	 * if external dependencies (like saving/restoring state on subsystems
 	 * that are used by multiple targets).
 	 */
-	for(i = tilehook->numvis; i>=0; i--)
-		ggiClose(tilehook->vislist[i]);
+	for(i = priv->numvis; i>=0; i--)
+		ggiClose(priv->vislist[i]);
 
-	free(tilehook->opmansync);
-	free(tilehook);
+	free(priv->opmansync);
+	free(priv);
 	free(LIBGGI_GC(vis));
 
 	return 0;
 }
 
 
+static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
+	struct TileHooks *priv = LIBGGI_PRIVATE(vis);
+
+	if (priv->use_db) {
+		MANSYNC_deinit(vis);
+	}
+
+	return 0;
+}
+
+int GGIdl_tile(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = GGIexit;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
+
+#include <ggi/internal/ggidlinit.h>

@@ -3,7 +3,8 @@
 
    TELE target.
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -87,54 +88,44 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 	TeleEvent ev;
 
 	char libname[200], libargs[200];
-
 	int id, err;
 
-
 	/* if window already open, close it */
-	
 	if (th->mode_up) {
 		GGI_tele_resetmode(vis);
 	}
-
 
         if ((err = GGI_tele_checkmode(vis, mode)) != 0) {
 		return err;
 	}
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
-	
+
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), mode->graphtype);
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
 	/* load libraries */
-
 	for (id=1; 0==GGI_tele_getapi(vis, id, libname, libargs); id++) {
-
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
-
+		err = _ggiOpenDL(vis, libname, libargs, NULL);
+		if (err) {
 			fprintf(stderr,"display-tele: Can't open the "
 				"%s (%s) library.\n", libname, libargs);
-			return err;
+			return GGI_EFATAL;
 		} else {
 			GGIDPRINT("display-tele: Success in loading "
 				"%s (%s)\n", libname, libargs);
 		}
 	}
 
-
 	/* set up palette */
-
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
 					sizeof(ggi_color));
 		vis->opcolor->setpalvec = GGI_tele_setpalvec;
 	}
 
-
 	/* override stuff */
-
 	vis->opdraw->putpixel_nc=GGI_tele_putpixel_nc;
 	vis->opdraw->putpixel=GGI_tele_putpixel;
 	vis->opdraw->puthline=GGI_tele_puthline;

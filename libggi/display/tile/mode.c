@@ -3,7 +3,8 @@
 
    Tile target: setting modes
 
-   Copyright (C) 1998 Steve Cheng    [steve@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -141,24 +142,22 @@ int GGI_tile_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 static int _GGIdomode(ggi_visual *vis)
 {
 	int err, id;
-	char sugname[256];
-	char args[256];
+	char sugname[256], args[256];
 
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
-	for(id=1;0==GGI_tile_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis, sugname, args, NULL)==NULL);
-
+	for (id=1; 0==GGI_tile_getapi(vis, id, sugname, args); id++) {
+		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
-			fprintf(stderr,"display-tile: Can't open the %s (%s) library.\n",
+			fprintf(stderr, "display-tile: Can't open the %s (%s) library.\n",
 				sugname, args);
-			return err;
+			return GGI_EFATAL;
 		} else {
 			GGIDPRINT("Success in loading %s (%s)\n", sugname, args);
 		}
 	}
 
-	if(!TILE_PRIV(vis)->use_db) {
+	if (!TILE_PRIV(vis)->use_db) {
 		vis->opdraw->drawpixel_nc=GGI_tile_drawpixel_nc;
 		vis->opdraw->drawpixel=GGI_tile_drawpixel;
 		vis->opdraw->putpixel_nc=GGI_tile_putpixel_nc;
@@ -212,19 +211,19 @@ static int _GGIdomode(ggi_visual *vis)
 int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct TileHooks *tilehook;
-	int depth, i;
 	/*int, currbuf, maxbuf=0;*/
 	ggi_visual_t currvis;
 	ggi_mode sugmode;
+	int depth, err, i;
 
-	if(GGI_tile_checkmode(vis, tm))
-		return -1;
-		
+	err = GGI_tile_checkmode(vis, tm);
+	if (err) return err;
+	
 	tilehook=LIBGGI_PRIVATE(vis);
 
 	depth = GT_SIZE(tm->graphtype);
 
-	if(tilehook->use_db) {
+	if (tilehook->use_db) {
 		char *fbaddr;
 
 		MANSYNC_ignore(vis);
@@ -232,13 +231,12 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 		_GGI_tile_freedbs(vis);
 
 		/* Set up DirectBuffer(s) */
-
-		for(i = 0; i<tm->frames; i++) {
+		for (i = 0; i<tm->frames; i++) {
 			fbaddr = malloc(LIBGGI_FB_SIZE(tm));
 
-			if(!fbaddr) {
+			if (!fbaddr) {
 				fprintf(stderr, "display-tile: Out of memory for framebuffer!\n");
-				return GGI_DL_ERROR;
+				return GGI_ENOMEM;
 			}
 
 			_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
@@ -270,10 +268,11 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 
 		ggLock(currvis->mutex);
 
-		if(currvis->opdisplay->setmode(currvis, &sugmode)) {
+		err = ggiSetMode(currvis, &sugmode);
+		if (err) {
 			fprintf(stderr, "display-tile: Error setting mode on visual #%d!\n", i);
 			ggUnlock(currvis->mutex);
-			return GGI_DL_ERROR;
+			return err;
 		}
 
 		ggiSetDisplayFrame(currvis, 0);
@@ -312,10 +311,10 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 		tilehook->buf=NULL;
 	}
 	
-	tilehook->buf = _ggi_malloc(maxbuf*depth/8);
-	if(!tilehook->buf) {
+	tilehook->buf = malloc(maxbuf*depth/8);
+	if (!tilehook->buf) {
 		fprintf(stderr, "display-tile: Out of memory for copybox buffer\n");
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 #endif
 	}
 
@@ -345,34 +344,27 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
-	int i;
-	struct TileHooks *tilehook;
+	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	ggi_mode sugmode;
-	
-	if (vis==NULL) {
-		GGIDPRINT("Visual==NULL\n");
-		return -1;
-	}
-	
-	tilehook=LIBGGI_PRIVATE(vis);
-							
+	int err, i;
+
 	/* Find out the "bounding rectangle" for GGI_AUTO values */
-	if(tm->virt.x==GGI_AUTO) {
+	if (tm->virt.x==GGI_AUTO) {
 		int x;
 		tm->virt.x=0;
-		for(i = 0; i<tilehook->numvis; i++) {
-			x = tilehook->vis_origins[i].x+tilehook->vis_sizes[i].x;
-			if(x > tm->virt.x)
-				tm->virt.x = x;
+		for (i = 0; i<tilehook->numvis; i++) {
+			x = tilehook->vis_origins[i].x
+				+ tilehook->vis_sizes[i].x;
+			if (x > tm->virt.x) tm->virt.x = x;
 		}
 	}
-	if(tm->virt.y==GGI_AUTO) {
+	if (tm->virt.y==GGI_AUTO) {
 		int y;
 		tm->virt.y=0;
 		for(i = 0; i<tilehook->numvis; i++) {
-			y = tilehook->vis_origins[i].y+tilehook->vis_sizes[i].y;
-			if(y > tm->virt.y)
-				tm->virt.y = y;
+			y = tilehook->vis_origins[i].y
+				+ tilehook->vis_sizes[i].y;
+			if (y > tm->virt.y) tm->virt.y = y;
 		}
 	}
 
@@ -385,7 +377,7 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 	if(tm->frames==GGI_AUTO)
 		tm->frames = 1;
 
-	for(i = 0; i<tilehook->numvis; i++) {
+	for(i = 0; i < tilehook->numvis; i++) {
 		/* Note that we don't use ggiCheckMode() since we don't want 
 		   GGI_AUTO to be substituted by GGI_DEFMODE values */
 		   
@@ -397,21 +389,21 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 		sugmode.graphtype=tm->graphtype;
 		sugmode.dpp=tm->dpp;
 
-		if(tilehook->vislist[i]->opdisplay->checkmode(tilehook->vislist[i], &sugmode)) {
-			/* Forget searching all visuals for the source of error,
-			   it's way too complicated. Just say fail with impossible mode */
-
+		err = ggiCheckMode(tilehook->vislist[i], &sugmode);
+		if (err) {
+			/* Forget searching all visuals for the source of
+			   error, it's way too complicated. Just say fail
+			   with impossible mode */
 			memset(tm, 0, sizeof(ggi_mode));
 
-			fprintf(stderr, "display-tile: ggiCheckMode() on visual #%d error -- "
-				"please explicitly specify correct mode instead.\n", i);
-			return GGI_DL_ERROR;
+			fprintf(stderr,
+				"display-tile: ggiCheckMode() on visual #%d error -- please explicitly specify correct mode instead.\n",
+				i);
+			return err;
 		}
-		
                 /* Fill out any remaining GT_AUTO fields in the
                  * graphtype.
                  */
-
 		tm->graphtype = _GGIhandle_gtauto(sugmode.graphtype);
 	}
 
@@ -423,11 +415,8 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGI_tile_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	GGIDPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
-	if (vis==NULL)
-		return -1;
+	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
 
-	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 	return 0;
 }
 
@@ -438,14 +427,15 @@ int GGI_tile_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 
-	LIBGGI_FLAGS(vis)=flags;
+	LIBGGI_FLAGS(vis) = flags;
 
-	if(tilehook->use_db)
-		MANSYNC_SETFLAGS(vis,flags)
-	else {
+	if (tilehook->use_db) {
+		MANSYNC_SETFLAGS(vis, flags);
+	} else {
 		int i;
-		for(i = 0; i<tilehook->numvis; i++)
+		for (i = 0; i<tilehook->numvis; i++) {
 			ggiSetFlags(tilehook->vislist[i], flags);
+		}
 	}	
 
 	return 0;

@@ -162,7 +162,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		munmap(LIBGGI_FB_LINEAR(vis),LIBGGI_FB_LINEAR_SIZE(vis));
 		LIBGGI_FB_LINEAR(vis)=NULL;
 	}
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	GGIkgicommand(vis,DRIVER_RELEASEMODE,NULL);
 	err=GGIkgicommand(vis,DRIVER_SETMODE,tm);

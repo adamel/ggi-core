@@ -28,7 +28,8 @@
 
 #include "lin32lib.h"
 
-int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	/* Frame handling
 	 */
@@ -40,41 +41,55 @@ int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
 	 */
 	if (vis->needidleaccel) {
 		vis->opdraw->drawpixel_nc	= GGI_lin32_drawpixel_nca;
-		vis->opdraw->drawpixel	= GGI_lin32_drawpixela;
+		vis->opdraw->drawpixel		= GGI_lin32_drawpixela;
 		vis->opdraw->putpixel_nc	= GGI_lin32_putpixel_nca;
-		vis->opdraw->putpixel	= GGI_lin32_putpixela;
-		vis->opdraw->getpixel	= GGI_lin32_getpixela;
+		vis->opdraw->putpixel		= GGI_lin32_putpixela;
+		vis->opdraw->getpixel		= GGI_lin32_getpixela;
 	} else {
 		vis->opdraw->drawpixel_nc	= GGI_lin32_drawpixel_nc;
-		vis->opdraw->drawpixel	= GGI_lin32_drawpixel;
+		vis->opdraw->drawpixel		= GGI_lin32_drawpixel;
 		vis->opdraw->putpixel_nc	= GGI_lin32_putpixel_nc;
-		vis->opdraw->putpixel	= GGI_lin32_putpixel;
-		vis->opdraw->getpixel	= GGI_lin32_getpixel;
+		vis->opdraw->putpixel		= GGI_lin32_putpixel;
+		vis->opdraw->getpixel		= GGI_lin32_getpixel;
 	}
 
-	vis->opdraw->drawhline_nc	= GGI_lin32_drawhline_nc;
+	vis->opdraw->drawhline_nc = GGI_lin32_drawhline_nc;
 	vis->opdraw->drawhline	= GGI_lin32_drawhline;
 	vis->opdraw->puthline	= GGI_lin32_puthline;
 	vis->opdraw->gethline	= GGI_lin32_gethline;
 
-	vis->opdraw->drawvline_nc	= GGI_lin32_drawvline_nc;
+	vis->opdraw->drawvline_nc = GGI_lin32_drawvline_nc;
 	vis->opdraw->drawvline	= GGI_lin32_drawvline;
 	vis->opdraw->putvline	= GGI_lin32_putvline;
 	vis->opdraw->getvline	= GGI_lin32_getvline;
 
 	vis->opdraw->drawline	= GGI_lin32_drawline;
 
-	vis->opdraw->drawbox		= GGI_lin32_drawbox;
-	vis->opdraw->putbox		= GGI_lin32_putbox;
-	vis->opdraw->copybox		= GGI_lin32_copybox;
+	vis->opdraw->drawbox	= GGI_lin32_drawbox;
+	vis->opdraw->putbox	= GGI_lin32_putbox;
+	vis->opdraw->copybox	= GGI_lin32_copybox;
 	vis->opdraw->crossblit	= GGI_lin32_crossblit;
 
-	return GGI_DL_OPDRAW;
-}
-
-int GGIdlcleanup(ggi_visual *vis)
-{
+	*dlret = GGI_DL_OPDRAW;
 	return 0;
 }
-		
+
+
+int GGIdl_linear_32(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+	case GGIFUNC_close:
+		*funcptr = NULL;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
+
 #include <ggi/internal/ggidlinit.h>

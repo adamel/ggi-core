@@ -3,8 +3,8 @@
 
    Graphics library for GGI.
 
-   Copyright (C) 1997 Jim Ursetto	[murasaki@ggi-project.org]
-   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1997 Jim Ursetto		[murasaki@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,7 +28,8 @@
 
 #include "lin4rlib.h"
 
-int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	/* Color mapping 
 	 */
@@ -69,12 +70,26 @@ int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
 
 //	vis->opdraw->copybox		= GGI_lin4r_copybox;
 
-	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+
+int GGIdl_linear_4_r(int func, void **funcptr)
 {
-	return 0;
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+	case GGIFUNC_close:
+		*funcptr = NULL;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

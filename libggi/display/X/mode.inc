@@ -301,31 +301,34 @@ static int _GGIdomode(ggi_visual *vis)
 	int err,id;
 	char sugname[256],args[256];
 	
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
-	for(id=1;0 == GGI_X_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args,NULL) == NULL);
+	for (id=1; 0 == GGI_X_getapi(vis,id,sugname,args); id++) {
+		err = _ggiOpenDL(vis, sugname, args, NULL);
 		if (err) {
 #ifdef GGI_X_TARGET
-			fprintf(stderr, "display-x: Can't open the %s (%s) library.\n",				
-				sugname,args);
+			fprintf(stderr,
+				"display-x: Can't open the %s (%s) library.\n",
+				sugname, args);
 #endif
 #ifdef GGI_XLIB_TARGET
-			fprintf(stderr,"display-xlib: Can't open the %s (%s) library.\n",
-				sugname,args);
+			fprintf(stderr, "display-xlib: Can't open the %s (%s) library.\n",
+				sugname, args);
 #endif
 			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
-			GGIDPRINT_LIBS("X: GGIsetmode: success in loading %s (%s)\n",sugname,args);
+			GGIDPRINT_LIBS("X: GGIsetmode: success in loading %s (%s)\n",
+				       sugname, args);
 		}
 	}
 
 	/* color */
 	/*vis->opcolor->mapcolor=GGImapcolor;*/
 	/*vis->opcolor->unmappixel=GGIunmappixel;*/
-	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE)
+	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->opcolor->setpalvec=GGI_X_setpalvec;
+	}
 
 #ifdef GGI_X_TARGET
 	/* X can pan on a larger bitmap ;-) */

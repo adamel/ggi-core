@@ -4,7 +4,7 @@
    XF86DGA display target.
 
    Copyright (C) 1997-1998 Steve Cheng		[steve@ggi-project.org]
-   Copyright (C) 1999      Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,7 +37,7 @@ static int GGI_xf86dga_idleaccel(ggi_visual *vis)
 	XSync(DGA_PRIV(vis)->x.display, 0);
 
 	vis->accelactive = 0;
-	
+
 	return 0;
 }
 
@@ -47,7 +47,7 @@ static int GGI_xf86dga_flush(ggi_visual *vis, int x, int y, int w, int h,
 	XSync(DGA_PRIV(vis)->x.display, 0);
 
 	vis->accelactive = 0;
-	
+
 	return 0;
 }
 
@@ -56,7 +56,7 @@ void _GGI_xf86dga_freedbs(ggi_visual *vis)
 	int i;
 	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
 	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
-	
+
 	if (first < 0) {
 		return;
 	}
@@ -80,7 +80,7 @@ static int _GGI_xf86dga_getbpp(ggidga_priv *priv)
 {
 	XImage *bppcheckimage;
 	unsigned int bits_per_pixel = 0;
-	
+
 	if ((bppcheckimage = XGetImage(priv->x.display,
 				       RootWindow(priv->x.display, priv->x.screen),
 				       0, 0, 1, 1, AllPlanes, ZPixmap))
@@ -146,7 +146,8 @@ static int do_cleanup(ggi_visual *vis)
 }
 
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	ggidga_priv *priv;
 	Display *disp;
@@ -161,7 +162,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	GGIDPRINT_MISC("display-DGA wants display %s.\n", args);
 	disp = XOpenDisplay(args);
 	if (disp == NULL) {
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 	GGIDPRINT("display-DGA has display %s.\n",args);
 
@@ -170,7 +171,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	if (x < 1) {
 		fprintf(stderr, "Your XF86DGA is too old (%d.%d).\n", x, y);
 		XCloseDisplay(disp);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 	_ggi_XF86VidModeQueryVersion(disp, &x, &y);
@@ -180,7 +181,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	if (! (dgafeat & XF86DGADirectPresent)) {
 		fprintf(stderr, "display-DGA: No direct video capability available!\n");
 		XCloseDisplay(disp);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 	priv = _ggi_malloc(sizeof(ggidga_priv));
@@ -199,7 +200,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		fprintf(stderr, "display-DGA: Unable to map video memory!\n");
 		free(priv);
 		XCloseDisplay(disp);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 	GGIDPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
@@ -210,14 +211,14 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		_ggi_XF86DGAUnmap();
 		free(priv);
 		XCloseDisplay(disp);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 	if ((priv->x.xliblock = ggLockCreate()) == NULL) {
 		_ggi_XF86DGAUnmap();
 		XCloseDisplay(disp);
 		free(priv);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 	/* Get virtual dimensions */
@@ -281,8 +282,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
 			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
-			GGIdlcleanup(vis);
-			return GGI_DL_ERROR;
+			do_cleanup(vis);
+			return GGI_ENODEVICE;
 		}
 
 		priv->x.inp = inp;
@@ -299,13 +300,34 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdisplay->flush     = GGI_xf86dga_flush;
 	vis->opdisplay->idleaccel = GGI_xf86dga_idleaccel;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	return do_cleanup(vis);
+}
+
+
+int GGIdl_xf86dga(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

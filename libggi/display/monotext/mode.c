@@ -3,8 +3,8 @@
 
    Display-monotext: mode management
 
-   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
-   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -143,13 +143,13 @@ static int do_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	/* Load libraries */
 	for(id=1; GGI_monotext_getapi(vis, id, libname, libargs) == 0; id++) {
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
+		err = _ggiOpenDL(vis, libname, libargs, NULL);
+		if (err) {
 			fprintf(stderr, "display-monotext: Error opening "
 				" %s (%s) library.\n", libname, libargs);
 			return GGI_EFATAL;
 		}
-
-		GGIDPRINT_MODE("Success in loading %s (%s)\n", libname,
+		GGIDPRINT_LIBS("Success in loading %s (%s)\n", libname,
 			       libargs);
 	}
 
@@ -209,7 +209,7 @@ int GGI_monotext_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 	

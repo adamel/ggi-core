@@ -3,8 +3,8 @@
 
    Display-FBDEV
 
-   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
-   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -496,12 +496,12 @@ static int do_setmode(ggi_visual *vis)
 		return err;
 	}
 
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 	priv->have_accel = 0;
 	priv->flush = NULL;
 	priv->idleaccel = NULL;
 	for(id=1; GGI_fbdev_getapi(vis, id, libname, libargs) == 0; id++) {
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
+		if (_ggiOpenDL(vis, libname, libargs, NULL)) {
 			fprintf(stderr,"display-fbdev: Error opening the "
 				"%s (%s) library.\n", libname, libargs);
 			return GGI_EFATAL;
@@ -512,7 +512,7 @@ static int do_setmode(ggi_visual *vis)
 	}
 
 	if (priv->accel &&
-	    _ggiOpenDL(vis, priv->accel, NULL, NULL) != NULL) {
+	    _ggiOpenDL(vis, priv->accel, NULL, NULL) == 0) {
 		priv->have_accel = 1;
 	} else {
 		LIBGGI_GC(vis) = priv->normalgc;

@@ -3,7 +3,8 @@
 
    Display-file: mode management
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -282,11 +283,10 @@ static void _ggi_freedbs(ggi_visual *vis)
 static int _ggi_domode(ggi_visual *vis)
 {
 	int err, i;
-
 	char name[256];
 	char args[256];
 
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 	_ggi_freedbs(vis);
 
 	GGIDPRINT("display-file: _ggi_domode: zapped\n");
@@ -298,14 +298,14 @@ static int _ggi_domode(ggi_visual *vis)
 	GGIDPRINT("display-file: _ggi_domode: got mmap\n");
 
 	for(i=1; GGI_file_getapi(vis, i, name, args) == 0; i++) {
-
-		if (_ggiOpenDL(vis, name, args, NULL) == NULL) {
+		err = _ggiOpenDL(vis, name, args, NULL);
+		if (err) {
 			fprintf(stderr,"display-file: Can't open the "
 				"%s (%s) library.\n", name, args);
-			return err;
+			return GGI_EFATAL;
 		} else {
-			GGIDPRINT("display-file: Success in loading "
-				"%s (%s)\n", name, args);
+			GGIDPRINT_LIBS("display-file: Success in loading "
+				       "%s (%s)\n", name, args);
 		}
 	}
 

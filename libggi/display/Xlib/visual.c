@@ -5,7 +5,7 @@
 
    Copyright (C) 1995 Andreas Beck		[becka@ggi-project.org]
    Copyright (C) 1997 Jason McMullan		[jmcc@ggi-project.org]
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -69,7 +69,35 @@ static inline Cursor make_cursor(Display *disp)
 }
 
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
+	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
+
+	if (priv->xwin.x.cmap) XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
+	if (priv->textfont) XUnloadFont(priv->xwin.x.display, priv->textfont->fid);
+	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
+	if (priv->tempgc) XFreeGC(priv->xwin.x.display, priv->tempgc);
+	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
+		XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
+	}
+	if (priv->xwin.cursor != None) {
+		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
+	}
+	XSync(priv->xwin.x.display, 0);
+	if (priv->xwin.x.display) XCloseDisplay(priv->xwin.x.display);
+	
+	ggLockDestroy(priv->xwin.x.xliblock);
+	
+	free(priv);
+
+	free(LIBGGI_GC(vis));
+
+	return 0;
+}
+
+
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_xlib_priv *priv;
 	Display *disp;
@@ -80,18 +108,18 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 				      NUM_OPTIONS);
 		if (args == NULL) {
 			fprintf(stderr, "display-xlib: error in arguments.\n");
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
 
 	GGIDPRINT_MISC("Xlib-target wants display %s\n", args);
 	disp = XOpenDisplay(args);
-	if (disp == NULL) return GGI_DL_ERROR;
+	if (disp == NULL) return GGI_ENODEVICE;
 	GGIDPRINT_MISC("Xlib: has display %s\n", args);
 
 	if ((lock = ggLockCreate()) == NULL) {
 		XCloseDisplay(disp);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 	priv = _ggi_malloc(sizeof(ggi_xlib_priv));
@@ -171,8 +199,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
 			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
-			GGIdlcleanup(vis);
-			return GGI_DL_ERROR;
+			GGIclose(vis, dlh);
+			return GGI_ENODEVICE;
 		}
 
 		priv->xwin.x.inp = inp;
@@ -186,33 +214,28 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	GGIDPRINT("Xlib fully up.\n");
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+
+int GGIdl_Xlib(int func, void **funcptr)
 {
-	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
-
-	if (priv->xwin.x.cmap) XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
-	if (priv->textfont) XUnloadFont(priv->xwin.x.display, priv->textfont->fid);
-	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
-	if (priv->tempgc) XFreeGC(priv->xwin.x.display, priv->tempgc);
-	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
-		XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
 	}
-	if (priv->xwin.cursor != None) {
-		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
-	}
-	XSync(priv->xwin.x.display, 0);
-	if (priv->xwin.x.display) XCloseDisplay(priv->xwin.x.display);
-	
-	ggLockDestroy(priv->xwin.x.xliblock);
-	
-	free(priv);
 
-	free(LIBGGI_GC(vis));
-
-	return 0;
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

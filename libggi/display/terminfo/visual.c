@@ -3,7 +3,8 @@
 
    Terminfo target
 
-   Copyright (C) 1998 MenTaLguY         [mentalg@geocities.com]
+   Copyright (C) 1998 MenTaLguY		[mentalg@geocities.com]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -170,7 +171,8 @@ static void construct_charmap(chtype charmap[256])
 	/* what, no euro symbol? :) */
 }
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	struct TIhooks *tiinfo;
 	int i;
@@ -213,13 +215,13 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	_terminfo_init_ncurses();
 
 	tiinfo->scr = _terminfo_new_screen(term_type, tiinfo->f_out, tiinfo->f_in);
-	if ( tiinfo->scr == NULL ) {
+	if (tiinfo->scr == NULL) {
 		fprintf(stderr, "display-terminfo: error creating ncurses"
 				" SCREEN\n");
 		fclose(tiinfo->f_in);
 		fclose(tiinfo->f_out);
 		free(tiinfo);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 	LIBGGI_FD(vis) = fileno(tiinfo->f_out);
@@ -284,10 +286,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		gii_input *inp;
 		inp = _giiInputAlloc();
 
-		if ( inp == NULL ) {
+		if (inp == NULL) {
 			fprintf(stderr, "display-terminfo: error allocating gii_input\n");
 			_terminfo_destroy_screen();
-			return GGI_DL_ERROR;
+			return GGI_ENOMEM;
 		}
 
 #if ( NCURSES_MOUSE_VERSION == 1 )
@@ -311,10 +313,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	_terminfo_release_screen();
  
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis) {
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh) {
 	struct TIhooks *tiinfo;
 
 	tiinfo = LIBGGI_PRIVATE(vis);
@@ -344,6 +347,26 @@ int GGIdlcleanup(ggi_visual *vis) {
 	_terminfo_finalize_ncurses();
 
 	return 0;
+}
+
+
+int GGIdl_terminfo(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

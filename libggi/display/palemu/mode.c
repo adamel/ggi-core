@@ -153,13 +153,14 @@ static int do_setmode(ggi_visual *vis)
 
 	/* load libraries */
 
-	for(id=1; GGI_palemu_getapi(vis, id, libname, libargs) == 0; id++) {
+	for (id=1; GGI_palemu_getapi(vis, id, libname, libargs) == 0; id++) {
+		int err;
 
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
-
+		err = _ggiOpenDL(vis, libname, libargs, NULL);
+		if (err) {
 			fprintf(stderr, "display-palemu: Error opening "
 				" %s (%s) library.\n", libname, libargs);
-			return -1;
+			return GGI_EFATAL;
 		}
 
 		GGIDPRINT("Success in loading %s (%s)\n", libname, libargs);
@@ -235,7 +236,7 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	*LIBGGI_MODE(vis) = *mode;
 	

@@ -303,7 +303,7 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
 		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
 	}
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 
 #if 0	/* What the hell was that ? */

@@ -3,7 +3,8 @@
 
    Display-VCSA: mode management
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -44,7 +45,7 @@ int GGI_vcsa_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	strcpy(arguments, "");
 
-	switch(num) {
+	switch (num) {
 		case 0: strcpy(apiname, "display-vcsa");
 			return 0;
 
@@ -58,9 +59,7 @@ int GGI_vcsa_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	char libname[256], libargs[256];
-
 	int err, id;
-
 
         if ((err = ggiCheckMode(vis, mode)) != 0) {
 		return err;
@@ -73,25 +72,21 @@ int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
-	
 	/* load API libraries */
-
-	for(id=1; GGI_vcsa_getapi(vis, id, libname, libargs) == 0; id++) {
-
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
-
+	for (id=1; GGI_vcsa_getapi(vis, id, libname, libargs) == 0; id++) {
+		err = _ggiOpenDL(vis, libname, libargs, NULL);
+		if (err) {
 			fprintf(stderr,"display-vcsa: Error opening the "
 				"%s (%s) library.\n", libname, libargs);
-			return -1;
+			return GGI_EFATAL;
 		}
 
 		GGIDPRINT_LIBS("Success in loading %s (%s)\n", libname, libargs);
 	}
 
 	/* setup drawing primitives */
-
 	vis->opdraw->putpixel_nc  = GGI_vcsa_putpixel_nc;
 	vis->opdraw->getpixel     = GGI_vcsa_getpixel;
 	vis->opdraw->putc         = GGI_vcsa_putc;

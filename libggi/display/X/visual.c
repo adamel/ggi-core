@@ -5,7 +5,7 @@
 
    Copyright (C) 1995      Andreas Beck		[becka@ggi-project.org]
    Copyright (C) 1997      Jason McMullan	[jmcc@ggi-project.org]
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -102,31 +102,62 @@ static inline Cursor make_cursor(Display *disp)
 }
 
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
+	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
+
+	if (priv->xwin.x.cmap)	XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
+	_GGI_X_freedbs(vis, priv);
+	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
+	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
+		XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
+	}
+	if (priv->xwin.cursor != None) {
+		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
+	}
+	XSync(priv->xwin.x.display,0);
+	if (priv->xwin.x.display) {
+		XCloseDisplay(priv->xwin.x.display);
+	}
+	free(priv->opmansync);
+	
+	ggLockDestroy(priv->xwin.x.xliblock);
+	
+	free(priv);
+
+	free(LIBGGI_GC(vis));
+
+	GGIDPRINT_MISC("X-target closed\n");
+	
+	return 0;
+}
+
+
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_x_priv *priv;
 	Display *disp;
 	void *lock;
-	int i;
+	int err, i;
 
 	if (args) {
 		args = ggParseOptions((char *)args, options,
 				      NUM_OPTIONS);
 		if (args == NULL) {
-			fprintf(stderr, "display-x: error in "
-				"arguments.\n");
-			return GGI_DL_ERROR;
+			fprintf(stderr, "display-x: error in arguments.\n");
+			return GGI_EARGINVAL;
 		}
 	}
 
 	GGIDPRINT_MISC("X-target wants display %s\n", args);
 	disp = XOpenDisplay(args);
-	if (disp == NULL) return GGI_DL_ERROR;
+	if (disp == NULL) return GGI_ENODEVICE;
 	GGIDPRINT_MISC("X: has display %s\n", args);
 
 	if ((lock = ggLockCreate()) == NULL) {
 		XCloseDisplay(disp);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 	priv = _ggi_malloc(sizeof(ggi_x_priv));
@@ -169,12 +200,13 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	priv->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
-	if(!_ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0)) {
+	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
+	if (err) {
 		fprintf(stderr,
 			"display-X: Cannot load required helper-mansync!\n");
 		XCloseDisplay(disp);
 		free(priv);
-		return GGI_DL_ERROR;
+		return err;
 	}
 
 	priv->xwin.cursor = make_cursor(disp);
@@ -221,8 +253,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
 			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
-			GGIdlcleanup(vis);
-			return GGI_DL_ERROR;
+			GGIclose(vis, dlh);
+			return GGI_ENODEVICE;
 		}
 
 		priv->xwin.x.inp = inp;
@@ -236,39 +268,36 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	GGIDPRINT_MISC("X-target fully up\n");
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
-{
-	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
 
+static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
 	MANSYNC_deinit(vis);
 
-	if (priv->xwin.x.cmap)	XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
-	_GGI_X_freedbs(vis, priv);
-	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
-	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
-		XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
-	}
-	if (priv->xwin.cursor != None) {
-		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
-	}
-	XSync(priv->xwin.x.display,0);
-	if (priv->xwin.x.display) {
-		XCloseDisplay(priv->xwin.x.display);
-	}
-	free(priv->opmansync);
-	
-	ggLockDestroy(priv->xwin.x.xliblock);
-	
-	free(priv);
-
-	free(LIBGGI_GC(vis));
-
-	GGIDPRINT_MISC("X-target closed\n");
-	
 	return 0;
+}
+
+
+int GGIdl_X(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = GGIexit;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

@@ -3,8 +3,8 @@
 
    SVGAlib target: initialization
 
-   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
-   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -280,7 +280,39 @@ GGI_svga_sendevent(ggi_visual *vis, gii_event *ev)
 #define GSW_MAGIC	(-4711)
 extern int __svgalib_tty_fd;
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int do_cleanup(ggi_visual *vis)
+{
+	svga_priv *priv = LIBGGI_PRIVATE(vis);
+
+	/* Restore to text mode */
+	_ggi_svgalib_setmode(TEXT);
+
+	_GGI_svga_freedbs(vis);
+
+	if (vis->input != NULL) {
+		giiClose(vis->input);
+		vis->input = NULL;
+	}
+	if (priv->savepalette) free(priv->savepalette);
+
+	if (priv) {
+		if (priv->availmodes != NULL) {
+			free(priv->availmodes);
+		}
+		free(priv);
+	}
+	free(LIBGGI_GC(vis));
+
+	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
+	
+	usagecounter--;
+
+	return 0;
+}
+
+
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_linvtsw_arg vtswarg;
 	int  vtnum = -1, novt = 0;
@@ -289,7 +321,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 #ifdef HAVE_VTSTUFF
 	struct vt_mode temp_vtmode;
 #endif
-	int i;
+	int i, err;
 	
 	if (__svgalib_tty_fd == GSW_MAGIC) {
 		ggiPanic("SVGAlib target called from the SVGAlib wrapper!"
@@ -301,7 +333,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		ggUnlock(_ggi_global_lock);
 		fprintf(stderr, "display-svga: You can only open this target "
 			"once in an application.\n");
-		return GGI_DL_ERROR;
+		return GGI_EBUSY;
 	}
 	usagecounter++;
 	ggUnlock(_ggi_global_lock); /* Exiting protected section */
@@ -316,7 +348,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	if (vga_init()) {
 		fprintf(stderr, "display-SVGAlib: vga_init() failed\n");
 		usagecounter--;
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 
 #ifdef HAVE_VTSTUFF
@@ -349,18 +381,18 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		sigaction(vga_signals[i], old_signals+i, NULL);
 	}
 
-	ggRegisterCleanup((ggcleanup_func *)GGIdlcleanup, vis);
+	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 	ggCleanupForceExit();
     
 	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
 	if (LIBGGI_GC(vis) == NULL) {
 		usagecounter--;
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 	LIBGGI_PRIVATE(vis) = malloc(sizeof(struct svga_priv));
 	if (LIBGGI_PRIVATE(vis) == NULL) {
-		GGIdlcleanup(vis);
-		return GGI_DL_ERROR;
+		do_cleanup(vis);
+		return GGI_ENOMEM;
 	}
 	priv = LIBGGI_PRIVATE(vis);
 	priv->savepalette = NULL;
@@ -373,9 +405,12 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	priv->availmodes = 
 		malloc(vga_lastmodenumber()*sizeof(ggi_modelistmode));
-	if (priv->availmodes == NULL || _GGIchecksvgamodes(vis) != 0) {
-		GGIdlcleanup(vis);
-		return GGI_DL_ERROR;
+	if (priv->availmodes == NULL) {
+		do_cleanup(vis);
+		return GGI_ENOMEM;
+	}
+	if (_GGIchecksvgamodes(vis) != 0) {
+		return GGI_ENODEVICE;
 	}
 
 	do {
@@ -394,8 +429,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		}
 		vtswarg.novt = novt;
 
-		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
-		    != NULL) {
+		err = _ggiAddDL(vis, "helper-linux-vtswitch", NULL,
+				&vtswarg, 0);
+		if (!err) {
 			vtnum = vtswarg.vtnum;
 			priv->doswitch = vtswarg.doswitch;
 		} else {
@@ -436,8 +472,8 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 				if (vis->input == NULL) {
 					fprintf(stderr,
 "display-svga: Unable to open stdin input, try running with '-nokbd'.\n");
-					GGIdlcleanup(vis);
-					return GGI_DL_ERROR;
+					do_cleanup(vis);
+					return GGI_ENODEVICE;
 				}
 			}
 		}
@@ -458,38 +494,34 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->setflags	= GGI_svga_setflags;
 	vis->opdisplay->sendevent	= GGI_svga_sendevent;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	svga_priv *priv = LIBGGI_PRIVATE(vis);
+	return do_cleanup(vis);
+}
 
-	/* Restore to text mode */
-	_ggi_svgalib_setmode(TEXT);
 
-	_GGI_svga_freedbs(vis);
-
-	if (vis->input != NULL) {
-		giiClose(vis->input);
-		vis->input = NULL;
+int GGIdl_svgalib(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
 	}
-	if (priv->savepalette) free(priv->savepalette);
 
-	if (priv) {
-		if (priv->availmodes != NULL) {
-			free(priv->availmodes);
-		}
-		free(priv);
-	}
-	free(LIBGGI_GC(vis));
-
-	ggUnregisterCleanup((ggcleanup_func *)GGIdlcleanup, vis);
-	
-	usagecounter--;
-
-	return 0;
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

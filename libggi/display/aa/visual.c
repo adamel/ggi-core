@@ -3,7 +3,8 @@
 
    AAlib target for GGI.
 
-   Copyright (C) 1997 Andreas Beck    [becka@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -40,15 +41,17 @@ void _GGI_aa_freedbs(ggi_visual *vis) {
 	}
 }
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+		   const char *args, void *argptr, uint32 *dlret)
 {
 	struct AAhooks *priv;
 	void *lock;
+	int err;
 
 	GGIDPRINT_LIBS("display-aa: Starting\n");
 	
 	if ((lock = ggLockCreate()) == NULL) {
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 	priv = _ggi_malloc(sizeof(struct AAhooks));
@@ -68,13 +71,14 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			"display-aa: warning: parsing AAOPTS failed\n");
 	}
 
-	if (!_ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0)) {
+	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);
+	if (err) {
 		fprintf(stderr, 
 			"display-aa: Cannot load required helper-mansync!\n");
 		free(priv->opmansync);
 		free(priv);
 		ggLockDestroy(lock);
-		return GGI_DL_ERROR;
+		return err;
 	}
 
 	LIBGGI_PRIVATE(vis) = priv;
@@ -92,7 +96,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		if (inp == NULL) {
 			GGIDPRINT_MISC("display-aa: _giiInputAlloc failed\n");
 			GGIdlcleanup(vis);
-			return GGI_DL_ERROR;
+			return GGI_ENOMEM;
 		}
 		GGIDPRINT_MISC("display-aa: gii inp=%p\n",inp);
 
@@ -126,14 +130,20 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi =GGI_aa_getapi;
 	vis->opdisplay->setflags=GGI_aa_setflags;
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
+{
+	MANSYNC_deinit(vis);
+
+	return 0;
+}
+
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	struct AAhooks *priv;
-
-	MANSYNC_deinit(vis);
 
 	_GGI_aa_freedbs(vis);
 
@@ -153,6 +163,26 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(LIBGGI_GC(vis));
 
 	return 0;
+}
+
+
+int GGIdl_aa(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = GGIexit;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

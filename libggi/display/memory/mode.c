@@ -3,9 +3,10 @@
 
    Display memory : mode management
 
-   Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
-   Copyright (C) 1998 Steve Cheng    [steve@ggi-project.org]
-   Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -141,7 +142,7 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 	
 	GGIDPRINT("display-memory: _GGIdomode: called\n");
 
-	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	GGIDPRINT("display-memory: _GGIdomode: zap\n");
 
@@ -151,15 +152,13 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 	GGIDPRINT("display-memory: _GGIdomode: got framebuffer memory\n");
 
 	for(i=1; 0==GGI_memory_getapi(vis, i, name, args); i++) {
-
-		err=(_ggiOpenDL(vis,name,args,NULL)==NULL);
-
+		err = _ggiOpenDL(vis, name, args, NULL);
 		if (err) {
 			fprintf(stderr,"display-memory: Can't open the "
 				"%s (%s) library.\n", name, args);
-			return err;
+			return GGI_EFATAL;
 		} else {
-			GGIDPRINT("Success in loading %s (%s)\n",
+			GGIDPRINT_LIBS("Success in loading %s (%s)\n",
 				name, args);
 		}
 	}

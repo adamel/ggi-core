@@ -3,7 +3,8 @@
 
    Display-trueemu : mode management
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -71,29 +72,24 @@ int GGI_trueemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 static int do_dbstuff(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
-
+	TrueemuHook *priv = TRUEEMU_PRIV(vis);
 	int i;
 
-
 	/* allocate memory */
+	priv->frame_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
+	priv->fb_size = priv->frame_size * LIBGGI_MODE(vis)->frames;
+	priv->fb_ptr  = malloc(priv->fb_size);
 
-	th->frame_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
-	th->fb_size = th->frame_size * LIBGGI_MODE(vis)->frames;
-	th->fb_ptr  = malloc(th->fb_size);
-	
 	GGIDPRINT("display-trueemu: fb=%p size=%d frame=%d\n", 
-		th->fb_ptr, th->fb_size, th->frame_size);
+		priv->fb_ptr, priv->fb_size, priv->frame_size);
 
-	if (th->fb_ptr == NULL) {
+	if (priv->fb_ptr == NULL) {
 		fprintf(stderr, "display-trueeemu: Out of memory.\n");
 		return GGI_ENOMEM;
 	}
 
-	
         /* clear all frames */
-	memset(th->fb_ptr, 0, th->fb_size);
-
+	memset(priv->fb_ptr, 0, priv->fb_size);
 
 	/* set up pixel format */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -102,7 +98,6 @@ static int do_dbstuff(ggi_visual *vis)
 	
 	/* set up direct buffers */
         for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
-
 		ggi_directbuffer *buf;
 
 		_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
@@ -111,7 +106,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 		buf->frame = i;
 		buf->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-		buf->read  = (char *) th->fb_ptr + i * th->frame_size;
+		buf->read  = (char *) priv->fb_ptr + i * priv->frame_size;
 		buf->write = buf->read;
 		buf->layout = blPixelLinearBuffer;
 
@@ -125,42 +120,35 @@ static int do_dbstuff(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
-
+	TrueemuHook *priv = TRUEEMU_PRIV(vis);
 	char libname[256], libargs[256];
-
 	int err, id;
-
 
 	_GGI_trueemu_freedbs(vis);
 
 	if ((err = do_dbstuff(vis)) != 0) {
 		return err;
 	}
-	
 
 	/* load libraries */
-
-	for(id=1; GGI_trueemu_getapi(vis, id, libname, libargs) == 0; id++) {
-
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
-
+	for (id=1; GGI_trueemu_getapi(vis, id, libname, libargs) == 0; id++) {
+		err = _ggiOpenDL(vis, libname, libargs, NULL);
+		if (err) {
 			fprintf(stderr,"display-tryeeny: Error opening the "
 				"%s (%s) library.\n", libname, libargs);
-			return -1;
+			return GGI_EFATAL;
 		}
 
 		GGIDPRINT("Success in loading %s (%s)\n", libname, libargs);
 	}
 
-
 	/* Backup the current 2D operations, and override them with our
 	 * own (which then call on these backups to do the work).
 	 */
 
-	th->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
+	priv->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
 
-	*th->mem_opdraw = *vis->opdraw;
+	*priv->mem_opdraw = *vis->opdraw;
 
 	vis->opdraw->drawpixel_nc=GGI_trueemu_drawpixel_nc;
 	vis->opdraw->drawpixel=GGI_trueemu_drawpixel;
@@ -192,15 +180,15 @@ static int do_setmode(ggi_visual *vis)
 
 	/* set initial frames */
 
-	th->mem_opdraw->setreadframe(vis, 0);
-	th->mem_opdraw->setwriteframe(vis, 0);
+	priv->mem_opdraw->setreadframe(vis, 0);
+	priv->mem_opdraw->setwriteframe(vis, 0);
 
 	return 0;
 }
 
 int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	TrueemuHook *priv = TRUEEMU_PRIV(vis);
 
 	int err;
 
@@ -221,14 +209,14 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-        _ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+        _ggiZapMode(vis, 0);
 
         *LIBGGI_MODE(vis) = *mode;
 
-        th->mode.visible = mode->visible;
-        th->mode.virt    = mode->virt;
-        th->mode.dpp     = mode->dpp;
-        th->mode.frames  = 1;
+        priv->mode.visible = mode->visible;
+        priv->mode.virt    = mode->virt;
+        priv->mode.dpp     = mode->dpp;
+        priv->mode.frames  = 1;
 
 	if ((err = do_setmode(vis)) != 0) {
 		GGIDPRINT_MODE("display-trueemu: setmode failed (%d).\n", err);
@@ -251,7 +239,7 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	TrueemuHook *priv = TRUEEMU_PRIV(vis);
 
 	ggi_mode par_mode;
 
@@ -297,22 +285,22 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	/* Handle geometry */
 
 	if (mode->visible.x == GGI_AUTO) {
-		mode->visible.x = th->mode.visible.x;
+		mode->visible.x = priv->mode.visible.x;
 	}
 	if (mode->visible.y == GGI_AUTO) {
-		mode->visible.y = th->mode.visible.y;
+		mode->visible.y = priv->mode.visible.y;
 	}
 	if (mode->virt.x == GGI_AUTO) {
-		mode->virt.x = th->mode.virt.x;
+		mode->virt.x = priv->mode.virt.x;
 	}
 	if (mode->virt.y == GGI_AUTO) {
-		mode->virt.y = th->mode.virt.y;
+		mode->virt.y = priv->mode.virt.y;
 	}
 	if (mode->dpp.x == GGI_AUTO) {
-		mode->dpp.x = th->mode.dpp.x;
+		mode->dpp.x = priv->mode.dpp.x;
 	}
 	if (mode->dpp.y == GGI_AUTO) {
-		mode->dpp.y = th->mode.dpp.y;
+		mode->dpp.y = priv->mode.dpp.y;
 	}
 	if ((sint32) mode->frames == GGI_AUTO) {
 		mode->frames = 1;
@@ -326,9 +314,9 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	par_mode = *mode;
 
-	par_mode.graphtype = th->mode.graphtype;
+	par_mode.graphtype = priv->mode.graphtype;
 
-	if (ggiCheckMode(th->parent, &par_mode) != 0) {
+	if (ggiCheckMode(priv->parent, &par_mode) != 0) {
 		err--;
 	}
 
@@ -361,12 +349,12 @@ int GGI_trueemu_getmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_trueemu_resetmode(ggi_visual *vis)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	TrueemuHook *priv = TRUEEMU_PRIV(vis);
 
 	_ggi_trueemu_Close(vis);
 
-	free(th->fb_ptr); 
-	th->fb_ptr = NULL;
+	free(priv->fb_ptr); 
+	priv->fb_ptr = NULL;
 
 	return 0;
 }
@@ -384,21 +372,21 @@ int GGI_trueemu_setflags(ggi_visual *vis, ggi_flags flags)
 
 int GGI_trueemu_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	TrueemuHook *priv = TRUEEMU_PRIV(vis);
 	
 	int err;
 
 	MANSYNC_ignore(vis);
 
-	ggLock(th->flush_lock);
+	ggLock(priv->flush_lock);
 
 	err = _ggi_trueemu_Flush(vis);
 
 	if (! err) {
-		err = _ggiInternFlush(th->parent, x, y, w, h, tryflag);
+		err = _ggiInternFlush(priv->parent, x, y, w, h, tryflag);
 	}
 
-	ggUnlock(th->flush_lock);
+	ggUnlock(priv->flush_lock);
 
 	MANSYNC_cont(vis);
 

@@ -1,9 +1,10 @@
 /* $Id$
 ******************************************************************************
 
-   Télétarget.
+   Teletarget.
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -34,95 +35,85 @@
 #include <ggi/display/tele.h>
 
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
-	TeleHook *th;
-
+	TeleHook *priv;
 	int err;
-
 	
 	/* initialize */
-	
-	LIBGGI_FD(vis)=-1;
+	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(TeleHook));
 
-	LIBGGI_PRIVATE(vis) = th = _ggi_malloc(sizeof(TeleHook));
-
-	th->client = _ggi_malloc(sizeof(TeleClient));
-	th->connected = 0;
-	th->mode_up = 0;
-	th->wait_event = NULL;
+	priv->client = _ggi_malloc(sizeof(TeleClient));
+	priv->connected = 0;
+	priv->mode_up = 0;
+	priv->wait_event = NULL;
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 
-
 	/* set up function pointers */
-
 	vis->opdisplay->getmode=GGI_tele_getmode;
 	vis->opdisplay->setmode=GGI_tele_setmode;
 	vis->opdisplay->checkmode=GGI_tele_checkmode;
 	vis->opdisplay->flush=GGI_tele_flush;
 
-
 	/* connect to the server */
-
 	fprintf(stderr, "Connecting to the TeleServer...\n");
 
 	if (args) {
-		err = tclient_open(th->client, args);
+		err = tclient_open(priv->client, args);
 	} else {
-		err = tclient_open(th->client, "inet:127.0.0.1:27780");
+		err = tclient_open(priv->client, "inet:127.0.0.1:27780");
 	}
 
 	if (err < 0) {
 		free(vis->gc);
-		free(th->client);
-		free(th);
-		return -1;
+		free(priv->client);
+		free(priv);
+		return GGI_ENODEVICE;
 	}
 	
-	th->connected = 1;
+	priv->connected = 1;
 
 	fprintf(stderr, "... connection established.\n");
 
-	
 	/* set up GII */
-
 	GGIDPRINT_MISC("gii starting\n");
 
 	/* first allocate a new gii_input descriptor */
-
-	if ((th->input = _giiInputAlloc()) == NULL) {
+	if ((priv->input = _giiInputAlloc()) == NULL) {
 		GGIDPRINT_MISC("giiInputAlloc failure.\n");
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
-	GGIDPRINT_MISC("gii input=%p\n", th->input);
+	GGIDPRINT_MISC("gii input=%p\n", priv->input);
 
 	/* now fill in the blanks */
 
-	th->input->priv = th;
+	priv->input->priv = priv;
 
-	th->input->targetcan = emAll; 
-	th->input->GIIseteventmask(th->input, th->input->targetcan);
+	priv->input->targetcan = emAll; 
+	priv->input->GIIseteventmask(priv->input, priv->input->targetcan);
 
-	th->input->maxfd = 0;	/* this is polled */
-	th->input->flags |= GII_FLAGS_HASPOLLED;
+	priv->input->maxfd = 0;	/* this is polled */
+	priv->input->flags |= GII_FLAGS_HASPOLLED;
 
 	/* We only need the "poll" function.  For all others, the
 	 * defaults are fine.
 	 */
-	th->input->GIIeventpoll = GII_tele_poll;
+	priv->input->GIIeventpoll = GII_tele_poll;
 
 	/* now join the new event source in */
-	vis->input = giiJoinInputs(vis->input, th->input);
+	vis->input = giiJoinInputs(vis->input, priv->input);
 	
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	TeleHook *priv = TELE_PRIV(vis);
 
-	if (th->mode_up) {
+	if (priv->mode_up) {
 		GGI_tele_resetmode(vis);
 	}
 
@@ -131,38 +122,58 @@ int GGIdlcleanup(ggi_visual *vis)
 		vis->input = NULL;
 	}
 	
-	if (th->connected) {
-		tclient_close(th->client);
-		th->connected = 0;
+	if (priv->connected) {
+		tclient_close(priv->client);
+		priv->connected = 0;
 	}
 
 	free(vis->gc);
-	free(th->client);
-	free(th);
+	free(priv->client);
+	free(priv);
 
 	return 0;
 }
 
 int GGI_tele_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	TeleHook *priv = TELE_PRIV(vis);
 	TeleEvent ev;
 
 	int err;
 
-	if (! th->mode_up) {
+	if (! priv->mode_up) {
 		return -1;
 	}
 
-	tclient_new_event(th->client, &ev, TELE_CMD_FLUSH, 0, 0);
+	tclient_new_event(priv->client, &ev, TELE_CMD_FLUSH, 0, 0);
 
-	err = tclient_write(th->client, &ev);
+	err = tclient_write(priv->client, &ev);
 
 	if (err == TELE_ERROR_SHUTDOWN) {
 		TELE_HANDLE_SHUTDOWN;
 	}
 
 	return err;
+}
+
+
+int GGIdl_tele(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

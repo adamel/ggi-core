@@ -3,7 +3,7 @@
 
    SVGAlib target vgagl helper: initialization
 
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,50 +32,65 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
-int GGIdlinit(ggi_visual *visual,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
-	if (args == NULL || strncmp(args,"sVgALIb",7) != 0) {
-		return GGI_DL_ERROR;
+	if (args == NULL || strncmp(args, "sVgALIb", 7) != 0) {
+		return GGI_EARGINVAL;
 	}
 
 	gl_setcontextvga(vga_getcurrentmode());
 
 	/* Generic drawing
 	 */
-	visual->opdraw->drawpixel_nc	= GGI_vgagl_drawpixel_nc;
-	visual->opdraw->drawpixel	= GGI_vgagl_drawpixel;
-	visual->opdraw->putpixel_nc	= GGI_vgagl_putpixel_nc;
-	visual->opdraw->putpixel	= GGI_vgagl_putpixel;
-	visual->opdraw->getpixel	= GGI_vgagl_getpixel;
+	vis->opdraw->drawpixel_nc	= GGI_vgagl_drawpixel_nc;
+	vis->opdraw->drawpixel		= GGI_vgagl_drawpixel;
+	vis->opdraw->putpixel_nc	= GGI_vgagl_putpixel_nc;
+	vis->opdraw->putpixel		= GGI_vgagl_putpixel;
+	vis->opdraw->getpixel		= GGI_vgagl_getpixel;
 
-	visual->opdraw->drawhline_nc	= GGI_vgagl_drawhline_nc;
-	visual->opdraw->drawhline	= GGI_vgagl_drawhline;
-	visual->opdraw->gethline	= GGI_vgagl_gethline;
-	visual->opdraw->puthline	= GGI_vgagl_puthline;
+	vis->opdraw->drawhline_nc	= GGI_vgagl_drawhline_nc;
+	vis->opdraw->drawhline		= GGI_vgagl_drawhline;
+	vis->opdraw->gethline		= GGI_vgagl_gethline;
+	vis->opdraw->puthline		= GGI_vgagl_puthline;
 
-	visual->opdraw->drawvline_nc	= GGI_vgagl_drawvline_nc;
-	visual->opdraw->drawvline	= GGI_vgagl_drawvline;
-	visual->opdraw->getvline	= GGI_vgagl_getvline;
-	visual->opdraw->putvline	= GGI_vgagl_putvline;
+	vis->opdraw->drawvline_nc	= GGI_vgagl_drawvline_nc;
+	vis->opdraw->drawvline		= GGI_vgagl_drawvline;
+	vis->opdraw->getvline		= GGI_vgagl_getvline;
+	vis->opdraw->putvline		= GGI_vgagl_putvline;
 	
-	visual->opdraw->drawbox		= GGI_vgagl_drawbox;
-	visual->opdraw->putbox		= GGI_vgagl_putbox;
-	visual->opdraw->getbox		= GGI_vgagl_getbox;
-	visual->opdraw->fillscreen	= GGI_vgagl_fillscreen;
+	vis->opdraw->drawbox		= GGI_vgagl_drawbox;
+	vis->opdraw->putbox		= GGI_vgagl_putbox;
+	vis->opdraw->getbox		= GGI_vgagl_getbox;
+	vis->opdraw->fillscreen		= GGI_vgagl_fillscreen;
 
 	/* 
-	visual->opdraw->putc		= GGI_vgagl_putc;
-	visual->opdraw->getcharsize	= GGI_vgagl_getcharsize;
-	visual->opdraw->drawline	= GGI_vgagl_drawline;
-	visual->opdraw->crossblit	= GGI_vgagl_crossblit;
+	vis->opdraw->putc		= GGI_vgagl_putc;
+	vis->opdraw->getcharsize	= GGI_vgagl_getcharsize;
+	vis->opdraw->drawline	= GGI_vgagl_drawline;
+	vis->opdraw->crossblit	= GGI_vgagl_crossblit;
 	*/
 
-	return GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPDRAW;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+
+int GGIdl_vgagl(int func, void **funcptr)
 {
-	return 0;
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+	case GGIFUNC_close:
+		*funcptr = NULL;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

@@ -3,7 +3,8 @@
 
    Terminfo target
 
-   Copyright (C) 1998 MenTaLguY         [mentalg@geocities.com]
+   Copyright (C) 1998 MenTaLguY		[mentalg@geocities.com]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -61,10 +62,10 @@ int GGI_terminfo_setorigin(ggi_visual *vis, int x, int y)
 #if 0
 int GGI_terminfo_setsplitline(ggi_visual *vis, int line)
 {
-	struct TIhooks *tiinfo;
+	struct TIhooks *priv;
 	ggi_mode *mode;
 
-	tiinfo = LIBGGI_PRIVATE(vis);
+	priv = LIBGGI_PRIVATE(vis);
 	mode = LIBGGI_MODE(vis);
 	
 	line /= mode->dpp.y; /* terminfo can only set splitline with pixel
@@ -74,7 +75,7 @@ int GGI_terminfo_setsplitline(ggi_visual *vis, int line)
 	if ( ( line < 0 ) || ( line > mode->visible.y ) )
 		return -1;
 
-	tiinfo->splitline = line;
+	priv->splitline = line;
 
 	return 0;
 }
@@ -83,13 +84,13 @@ int GGI_terminfo_setsplitline(ggi_visual *vis, int line)
 int GGI_terminfo_flush(ggi_visual *vis, int x, int y, int w, int h,
 		       int tryflag)
 {
-	struct TIhooks *tiinfo;
+	struct TIhooks *priv;
 	ggi_mode *mode;
 
-	tiinfo = LIBGGI_PRIVATE(vis);
+	priv = LIBGGI_PRIVATE(vis);
 	mode = LIBGGI_MODE(vis);
 
-	_terminfo_select_screen(tiinfo->scr);
+	_terminfo_select_screen(priv->scr);
 	paint_ncurses_window(vis, stdscr, COLS, LINES);
 	refresh();
 	_terminfo_release_screen();
@@ -124,17 +125,16 @@ int GGI_terminfo_getapi(ggi_visual *vis, int num, char *apiname, char *arguments
 
 static int _GGI_terminfo_loadstubs(ggi_visual *vis)
 {
-	int i, status;
-	char sugname[256];
-	char args[256];
+	int i, err;
+	char sugname[256], args[256];
 
-	for(i = 1; GGI_terminfo_getapi(vis, i, sugname, args)==0; i++) {
-		status = ( _ggiOpenDL(vis, sugname, args, NULL) == NULL );
-		if ( status ) {
+	for (i = 1; GGI_terminfo_getapi(vis, i, sugname, args)==0; i++) {
+		err = _ggiOpenDL(vis, sugname, args, NULL);
+		if (err) {
 			fprintf(stderr, "display-terminfo: Unable to load an "
 					"appropriate library for %s (%s)\n", sugname,
 					args);
-			return status;
+			return GGI_EFATAL;
 		} else {
 			GGIDPRINT("display-terminfo: Loaded %s (%s)\n", sugname, args);
 		}
@@ -147,9 +147,9 @@ static int _GGI_terminfo_loadstubs(ggi_visual *vis)
 
 static int _GGI_terminfo_domode(ggi_visual *vis)
 {
-	struct TIhooks *tiinfo = LIBGGI_PRIVATE(vis);
+	struct TIhooks *priv = LIBGGI_PRIVATE(vis);
 
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	_ggiZapMode(vis, 0);
 
 	_GGI_terminfo_loadstubs(vis);
 
@@ -166,11 +166,11 @@ static int _GGI_terminfo_domode(ggi_visual *vis)
 	vis->opcolor->unmappixel = GGI_terminfo_unmappixel;
 #endif
 
-	tiinfo->virgin = 0;
+	priv->virgin = 0;
 	vis->origin_x = vis->origin_y = 0;
-	tiinfo->splitline = LIBGGI_MODE(vis)->visible.y;
+	priv->splitline = LIBGGI_MODE(vis)->visible.y;
 
-	_terminfo_select_screen(tiinfo->scr);
+	_terminfo_select_screen(priv->scr);
 	wclear(stdscr);
 	refresh();
 	_terminfo_release_screen();
@@ -179,10 +179,10 @@ static int _GGI_terminfo_domode(ggi_visual *vis)
 
 int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 {
-	struct TIhooks *tiinfo;
+	struct TIhooks *priv;
 	int status;
 
-	tiinfo = LIBGGI_PRIVATE(vis);
+	priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT("display-terminfo: setmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
 		tm->graphtype,
@@ -223,29 +223,30 @@ int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 
 int GGI_terminfo_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
-	int status=0;
-	struct TIhooks *tiinfo;
+	struct TIhooks *priv = LIBGGI_PRIVATE(vis);
+	int err;
 
-	tiinfo = LIBGGI_PRIVATE(vis);
-
-	_terminfo_select_screen(tiinfo->scr);
-	if ( tm->dpp.x == GGI_AUTO ) tm->dpp.x = 8;
-	if ( tm->dpp.y == GGI_AUTO ) tm->dpp.y = 8;
-	if ( ( tm->visible.x > COLS  )
-		|| ( tm->visible.y > LINES ) )
-			status = GGI_DL_ERROR;
-	/* FIXME we should also take into account the number of pages desired */
+	_terminfo_select_screen(priv->scr);
+	if (tm->dpp.x == GGI_AUTO) tm->dpp.x = 8;
+	if (tm->dpp.y == GGI_AUTO) tm->dpp.y = 8;
+	if (tm->visible.x > COLS
+	    || tm->visible.y > LINES) {
+		err = -1;
+	}
+	/* FIXME!!!
+	   we should also take into account the number of pages desired. */
 	tm->visible.x = COLS;
 	tm->visible.y = LINES;
 	_terminfo_release_screen();
-	if ( tm->virt.x < tm->visible.x ) tm->virt.x = tm->visible.x;
-	if ( tm->virt.y < tm->visible.y ) tm->virt.y = tm->visible.y;
-	tm->frames = ( tm->virt.x / tm->visible.x ) * ( tm->virt.y / tm->visible.y );
-	if ( ( tm->graphtype != GT_TEXT16 ) && ( tm->graphtype != GT_TEXT32 ) ) {
+	if (tm->virt.x < tm->visible.x) tm->virt.x = tm->visible.x;
+	if (tm->virt.y < tm->visible.y) tm->virt.y = tm->visible.y;
+	tm->frames = (tm->virt.x / tm->visible.x)
+		* (tm->virt.y / tm->visible.y);
+	if (tm->graphtype != GT_TEXT16 && tm->graphtype != GT_TEXT32) {
 		tm->graphtype = GT_TEXT16;
-		status = GGI_DL_ERROR;
+		err = -1;
 	}
-	return status;
+	return err;
 }
 
 int GGI_terminfo_getmode(ggi_visual *vis, ggi_mode *tm)

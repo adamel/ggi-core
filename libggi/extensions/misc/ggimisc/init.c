@@ -53,7 +53,7 @@ static int changed(ggi_visual_t vis,int whatchanged)
 		case GGI_CHG_APILIST: {
 			int temp;
 			char api[256],args[256];
-			void *err;
+			int err;
 			GGIDPRINT("changed() APILIST \n");
 
 			clearfuncs(LIBGGI_MISCEXT(vis));
@@ -63,7 +63,7 @@ static int changed(ggi_visual_t vis,int whatchanged)
 					  temp, api, args);
 				err = _ggiAddDL(vis, api, args, NULL,
 						GGI_DLTYPE_EXTENSION);
-				GGIDPRINT("Loaded #%d: %s(%s) : %p\n",
+				GGIDPRINT("Loaded #%d: %s(%s) : %d\n",
 					  temp, api, args, err);
 			}
 		}

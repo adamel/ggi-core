@@ -3,8 +3,8 @@
 
    Display-monotext: visual management
 
-   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
-   Copyright (C) 1999 Marcus Sundber	[marcus@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -46,7 +46,8 @@ static gg_option options[] =
 #define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
 
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	MonotextHook *priv;
 	ggi_visual *parentvis;
@@ -60,7 +61,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		if (args == NULL) {
 			fprintf(stderr,
 				"display-monotext: error in arguments\n");
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
 
@@ -70,7 +71,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	if (args != NULL) {
 		if (ggParseTarget((char *) args, target, 1024) == NULL) {
 			/* error occurred */
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
 
@@ -83,21 +84,21 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		fprintf(stderr,
 			"display-monotext: Failed to open target: %s\n",
 			target);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 	ggiSetFlags(parentvis, GGIFLAG_ASYNC);
 
 	priv = malloc(sizeof(MonotextHook));
 	if (priv == NULL) {
 		ggiClose(parentvis);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
 	if (LIBGGI_GC(vis) == NULL) {
 		free(priv);
 		ggiClose(parentvis);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 	/* set defaults */
@@ -131,10 +132,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	
 	GGIDPRINT("display-monotext: GGIdlinit succeeded.\n");
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	MonotextHook *priv = LIBGGI_PRIVATE(vis);
 
@@ -158,6 +160,26 @@ int GGIdlcleanup(ggi_visual *vis)
 	GGIDPRINT("display-monotext: GGIdlcleanup done.\n");
 
 	return 0;
+}
+
+
+int GGIdl_monotext(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

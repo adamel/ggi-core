@@ -3,8 +3,8 @@
 
    Display-FBDEV: visual handling
 
-   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
-   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -502,7 +502,8 @@ get_fbdev(void)
 
 #define MAX_DEV_LEN	63
 
-int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	ggi_linvtsw_arg vtswarg;
 	const char *devfile = NULL;
@@ -518,7 +519,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 				   options, NUM_OPTIONS) == NULL) {
 			fprintf(stderr, "display-fbdev: error in "
 				"$GGI_FBDEV_OPTIONS\n");
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
 	
@@ -527,13 +528,13 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		if (args == NULL) {
 			fprintf(stderr, "display-fbdev: error in "
 				"arguments.\n");
-			return GGI_DL_ERROR;
+			return GGI_EARGINVAL;
 		}
 	}
 
 	LIBGGI_PRIVATE(vis) = priv = malloc(sizeof(fbdev_hook));
 	if (priv == NULL) {
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 	
 	priv->fb_ptr = NULL;
@@ -587,7 +588,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		if (_ggi_fbdev_lock == NULL) {
 			ggUnlock(_ggi_global_lock);
 			free(priv);
-			return GGI_DL_ERROR;
+			return GGI_ENOMEM;
 		}
 	}
 	priv->lock = _ggi_fbdev_lock;
@@ -612,7 +613,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		vtswarg.novt = novt;
 
 		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
-		    != NULL) {
+		    == 0) {
 			vtnum = vtswarg.vtnum;
 			priv->doswitch = vtswarg.doswitch;
 		} else {
@@ -652,7 +653,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 					fprintf(stderr,
 "display-fbdev: Unable to open stdin input, try running with '-nokbd'.\n");
 					do_cleanup(vis);
-					return GGI_DL_ERROR;
+					return GGI_ENODEVICE;
 				}
 			}
 		}
@@ -696,7 +697,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			"framebuffer device %s: %s\n", devfile,
 			strerror(errno));
 		do_cleanup(vis);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 #ifdef HAVE_LINUX_KDEV_T_H
 	if (fbnum < 0) {
@@ -726,14 +727,14 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		close(LIBGGI_FD(vis));
 		LIBGGI_FD(vis) = -1;
 		do_cleanup(vis);
-		return GGI_DL_ERROR;
+		return GGI_ENODEVICE;
 	}
 	save_palette(vis);
 
 	LIBGGI_GC(vis) = priv->normalgc = malloc(sizeof(ggi_gc));
 	if (priv->normalgc == NULL) {
 		do_cleanup(vis);
-		return GGI_DL_ERROR;
+		return GGI_ENOMEM;
 	}
 
 #ifdef HAVE_NEW_FBDEV
@@ -750,7 +751,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 				 + PREFIX_LEN);
 		if (priv->accel == NULL) {
 			do_cleanup(vis);
-			return GGI_DL_ERROR;
+			return GGI_ENOMEM;
 		}
 		sprintf(priv->accel, "%s%s", accel_prefix,
 			accel_strings[priv->orig_fix.accel].str);
@@ -776,12 +777,33 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	GGIDPRINT("display-fbdev: GGIdlinit success.\n");
 
-	return GGI_DL_OPDISPLAY;
+	*dlret = GGI_DL_OPDISPLAY;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	return do_cleanup(vis);
+}
+
+
+int GGIdl_fbdev(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

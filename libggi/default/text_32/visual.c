@@ -3,8 +3,9 @@
 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck     [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,7 +30,8 @@
 #include "t32lib.h"
 
 
-int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	/* Color handling
 	 */
@@ -61,12 +63,26 @@ int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
 	vis->opdraw->putc		= GGI_t32_putc;
 	vis->opdraw->getcharsize	= GGI_t32_getcharsize;
 	
-	return GGI_DL_OPDRAW | GGI_DL_OPCOLOR;
+	*dlret = GGI_DL_OPDRAW | GGI_DL_OPCOLOR;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+
+int GGIdl_text_32(int func, void **funcptr)
 {
-	return 0;
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+	case GGIFUNC_close:
+		*funcptr = NULL;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
 }
 
 #include <ggi/internal/ggidlinit.h>

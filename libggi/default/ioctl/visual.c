@@ -43,7 +43,8 @@
 
 struct ggi_visual_opdraw fallback_opdraw;
 
-int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 #if 0
 	ggi_gc *mygc;
@@ -82,10 +83,11 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 	visual->opdraw->fillscreen=GGI_ioctl_fillscreen;
 	visual->opdraw->copybox=GGIcopybox;
 
-	return GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPDRAW;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	/* FIXME unmap GC. */
 #if 0
@@ -96,4 +98,24 @@ int GGIdlcleanup(ggi_visual *visual)
 	return 0;
 }
 		
+
+int GGIdl_ioctl(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
+
 #include <ggi/internal/ggidlinit.h>

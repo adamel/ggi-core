@@ -67,7 +67,8 @@ extern ggi_pixel law_base;
 
 int suidkgi_init_module(void);
 
-int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
+static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
+			const char *args, void *argptr, uint32 *dlret)
 {
 	int x;
 	ggi_mode mode;
@@ -88,7 +89,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		fprintf(stderr, "display-suidkgi: Couldn't open kbd.\n");
 /*		close(LIBGGI_FD(vis));
 		free(shark);
-		return GGI_DL_ERROR;		PUT ME BACK IN ! TESTING ! */
+		return GGI_ENODEVICE;		PUT ME BACK IN ! TESTING ! */
 	}
 
 	/* Has mode management */
@@ -188,10 +189,11 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	exit(1);
 #endif
 
-	return GGI_DL_OPDISPLAY|GGI_DL_OPDRAW;
+	*dlret = GGI_DL_OPDISPLAY|GGI_DL_OPDRAW;
+	return 0;
 }
 
-int GGIdlcleanup(ggi_visual *vis)
+static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
   	suid_hook *shark = SUIDHOOK(vis);
 	ggi_mode mode;
@@ -237,4 +239,24 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 		
+
+int GGIdl_suidkgi(int func, void **funcptr)
+{
+	switch (func) {
+	case GGIFUNC_open:
+		*funcptr = GGIopen;
+		return 0;
+	case GGIFUNC_exit:
+		*funcptr = NULL;
+		return 0;
+	case GGIFUNC_close:
+		*funcptr = GGIclose;
+		return 0;
+	default:
+		*funcptr = NULL;
+	}
+
+	return GGI_ENOTFOUND;
+}
+
 #include <ggi/internal/ggidlinit.h>
