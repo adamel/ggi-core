@@ -41,7 +41,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 
 /* A couple of routines that tries to put random bits in
  * every position of 16 and 32 bit numbers.
