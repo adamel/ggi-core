@@ -53,11 +53,11 @@ static uint32 ggi_labels[] = {
 
 #define set_lockkey_state(s, l)				\
 	if (!((s) & l ## DOWN)) {			\
-		int i;					\
+		int tmp;				\
 		(s) |= l ## DOWN;			\
 		(s) ^= l ## ED;				\
-		i = (s) & LOCK_MASK;			\
-		ioctl(0, KDSETLED, (caddr_t)&i);	\
+		tmp = (s) & LOCK_MASK;			\
+		ioctl(0, KDSETLED, (caddr_t)&tmp);	\
 	}
 
 static u_int
