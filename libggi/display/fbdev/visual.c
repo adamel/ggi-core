@@ -49,6 +49,7 @@ static gg_option fbdev_options[1] =
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	fbdev_hook *ff;
+	gii_input *inp;
 
 	DPRINT("display-fbdev: GGIdlinit start.\n");
 
@@ -133,8 +134,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	LIBGGI_GC(vis) = ff->normalgc = _ggi_malloc(sizeof(ggi_gc));
 
 
-	/* Open keyboard input */
-
+	/* Open keyboard and mouse input */
 	if (! ff->no_input) {
 		vis->input = giiOpen("input-linux-kbd", NULL);
 
@@ -144,11 +144,12 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			free(ff->normalgc); free(ff);
 			return GGI_DL_ERROR;
 		}
+		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
+			vis->input = giiJoinInputs(vis->input, inp);
+		}
 	}
 
-	
 	/* Mode management */
-
 	vis->opdisplay->getmode   = GGI_fbdev_getmode;
 	vis->opdisplay->setmode   = GGI_fbdev_setmode;
 	vis->opdisplay->checkmode = GGI_fbdev_checkmode;
@@ -156,13 +157,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush     = GGI_fbdev_flush;
 	vis->opdisplay->setflags  = GGI_fbdev_setflags;
 		
-	/* Event management */
-#ifdef MIGHT_ENABLE_THIS_LATER	
-	vis->opdisplay->eventpoll = GGI_fbdev_eventpoll;
-	vis->opdisplay->eventread = GGI_fbdev_eventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
-#endif
-
 	DPRINT("display-fbdev: GGIdlinit success.\n");
 
 	return GGI_DL_OPDISPLAY;

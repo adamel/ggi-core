@@ -32,17 +32,11 @@
 
 #include "glidevisual.h"
 
-#if 0
-static gg_option glide_options[1] = 
-{
-	{ "mouse",  "" }
-};
-#endif
-
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	struct glide_hooks *priv;
 	const char *inputname;
+	gii_input *inp;
 	
 	DPRINT("GLIDE-lib starting\n");
 
@@ -69,7 +63,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		priv->on_linux_cons = 0;
 	}
 
-	/* Open keyboard input */
+	/* Open keyboard and mouse input */
 	vis->input = giiOpen(inputname, NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-glide: Couldn't open input.\n");
@@ -77,33 +71,10 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		free(priv);
 		return GGI_DL_ERROR;
 	}
-
-#if 0
-	/* handle args */
-
-	if (getenv("GGI_GLIDE_OPTIONS") != 0) {
-		if (ggParseOptions(getenv("GGI_GLIDE_OPTIONS"),
-			glide_options, 1) == NULL) {
-			fprintf(stderr, "display-glide: error in "
-				"$GGI_GLIDE_OPTIONS.\n");
-			free(priv);
-			free(LIBGGI_GC(vis));
-			return GGI_DL_ERROR;
-		}
+	if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
+		vis->input = giiJoinInputs(vis->input, inp);
 	}
-	
-	if (args) {
-		if (ggParseOptions((char *)args, glide_options, 1)==NULL) {
-			
-			fprintf(stderr, "display-glide: error in "
-				"arguments.\n");
-			free(priv);
-			free(LIBGGI_GC(vis));
-			return GGI_DL_ERROR;
-		}
-	}
-#endif
-	
+
 	/* Prevent 3DFX splash-screen from being displayed */
 	if (getenv("FX_GLIDE_NO_SPLASH") == NULL)
 		setenv("FX_GLIDE_NO_SPLASH", "1", 0);
@@ -121,13 +92,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->checkmode = GGI_glide_checkmode;
 	vis->opdisplay->getapi = GGI_glide_getapi;
 	vis->opdisplay->flush = GGI_glide_flush;	
-
-#if 0
-	/* Has Event management */
-	vis->opdisplay->eventpoll = GGI_glide_eventpoll;
-	vis->opdisplay->eventread = GGI_glide_eventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
-#endif
 
 	return GGI_DL_OPDISPLAY;
 }

@@ -70,13 +70,10 @@ static int which_console(void)
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	VcsaHook *vv;
-
 	char filename[80];
-
 	unsigned char buf[4];
-
 	int vt;
-
+	gii_input *inp;
 
 	DPRINT("display-vcsa: GGIdlinit start.\n");
 
@@ -84,13 +81,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
-
-	
 	/* handle args */
-
 	filename[0] = 0;
-
 	while (args && *args && isspace(*args)) {
 		args++;
 	}
@@ -99,10 +91,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		filename[79] = 0;
 		strncpy(filename, args, 79);
 	}
-
 	
 	/* work out which console we're on */
-
 	if (filename[0] == 0) {
 		vt = which_console();
 		if (vt < 0) {
@@ -110,10 +100,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		}
 		sprintf(filename, "/dev/vcsa%d", vt);
 	}
-
 	
 	/* now open the vcsa device */
-
 	DPRINT("display-vcsa: Using file `%s'.\n", filename);
 
 	LIBGGI_FD(vis) = open(filename, O_RDWR);
@@ -124,9 +112,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-
 	/* read vcsa dimensions */
-
 	if (read(LIBGGI_FD(vis), buf, 4) < 4) {
 		perror("display-vcsa: Couldn't read vcsa device");
 		close(LIBGGI_FD(vis));
@@ -137,18 +123,14 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vv->width  = buf[1];
 	vv->height = buf[0];
 
-
 	/* move cursor somewhere relatively out of the way */
-
         buf[2] = buf[1];  /* cursor_x */
         buf[3] = buf[0];  /* cursor_y */
 
 	lseek(LIBGGI_FD(vis), 0, SEEK_SET);
 	write(LIBGGI_FD(vis), buf, 4);
 
-
-	/* open keyboard input */
-
+	/* Open keyboard and mouse input */
 	vis->input = giiOpen("input-linux-kbd", NULL);
 
 	if (vis->input == NULL) {
@@ -157,10 +139,11 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		free(vv);
 		return GGI_DL_ERROR;
 	}
+	if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
+		vis->input = giiJoinInputs(vis->input, inp);
+	}
 	
-
 	/* mode management */
-
 	vis->opdisplay->getmode   = GGI_vcsa_getmode;
 	vis->opdisplay->setmode   = GGI_vcsa_setmode;
 	vis->opdisplay->checkmode = GGI_vcsa_checkmode;

@@ -133,6 +133,7 @@ extern int __svgalib_tty_fd;
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
+	gii_input *inp;
 	int i;
 	
 	if (__svgalib_tty_fd == GSW_MAGIC) {
@@ -156,17 +157,18 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
     
-    	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
-
 	_GGIchecksvgamodes(vis);
 
-	/* Open keyboard input */
+	/* Open keyboard and mouse input */
 	vis->input = giiOpen("input-linux-kbd", NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-SVGAlib: Couldn't open kbd.\n");
 		free(LIBGGI_GC(vis));
 		free(LIBGGI_PRIVATE(vis));
 		return GGI_DL_ERROR;
+	}
+	if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
+		vis->input = giiJoinInputs(vis->input, inp);
 	}
 
 	/* Has mode management */
