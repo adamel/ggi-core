@@ -82,6 +82,6 @@ EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 			dl_win32.c win32lock.c task.c ptsched.c win32sched.c \
 			sigsched.c cleanup_stubs.c cleanup_win32.c
 
-EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h cleanup.h
+EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h cleanup.h misc_win32.c
 
 DIST_SUBDIRS = ggtick

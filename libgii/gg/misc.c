@@ -32,6 +32,9 @@
 
 #include <ggi/gg.h>
 
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+#include "misc_win32.c"
+#endif /* __WIN32__ && !__CYGWIN__ */
 
 /* FIXME - make win32 and other systems do the right thing here */
 
@@ -45,9 +48,14 @@ const char *ggGetUserDir(void)
 	int len;
 
 	ptr = getenv("HOME");
+
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+	if (ptr == NULL)
+		ptr = get_personal_folder_path();
+#endif	/* __WIN32__ && !__CYGWIN__ */
+
 	if (ptr == NULL) {
 		/* hmm... $HOME is not there... */
-
 
 #ifndef HAVE_TMP_PATH
 
@@ -80,8 +88,11 @@ const char *ggGetUserDir(void)
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 #define HAVE_TMP_PATH
 		/* Should catch all win32 platforms */
-#error You need to set the default temporary path for this system
-#endif	/* __WIN32__ */
+		ptr = getenv("TMP");
+		if (ptr == NULL)
+			ptr = getenv("TEMP");
+
+#endif	/* __WIN32__ && !__CYGWIN__ */
 
 #endif
 
@@ -103,4 +114,3 @@ const char *ggGetUserDir(void)
 
 	return curpath;
 }
-

@@ -192,7 +192,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
-	termios.h windows.h				\
+	termios.h windows.h shlobj.h				\
 	)
 
 AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
