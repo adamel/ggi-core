@@ -1,3 +1,8 @@
+1999-02-07 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	Fixed bug when building symbol table on SunOS.
+	
 1999-02-06 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in, Makefile.am
