@@ -88,7 +88,7 @@ int ggiFlushRegion(ggi_visual *vis, int x, int y, int w, int h)
 	/* Do sanity check here so targets can assume correct values */
 	if (x < 0) x = 0;
 	else if (x > LIBGGI_X(vis)) return GGI_EARGINVAL;
-	if (y < 0) x = 0;
+	if (y < 0) y = 0;
 	else if (y > LIBGGI_Y(vis)) return GGI_EARGINVAL;
 	if (x + w > LIBGGI_X(vis)) w = LIBGGI_X(vis) - x;
 	if (y + h > LIBGGI_Y(vis)) h = LIBGGI_Y(vis) - y;
