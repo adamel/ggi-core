@@ -1,3 +1,14 @@
+1999-04-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* README, INSTALL:
+	Updated docs for the release.
+
+	* configure.in:
+	The confdir now defaults to PREFIX/etc/ggi instead of /etc/ggi.
+
+	* libgii.conf.in:
+	Use @gii_libdir@ instead of @prefix@/lib in .root
+
 1999-03-31 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in, */Makefile.am:
