@@ -58,7 +58,6 @@
 #define GGI_EEXCLUSIVE	-32	/* Tried to get non-exclusive access to object
 				   which only supports exclusive access */
 #define GGI_ENOMATCH	-33	/* No matching entry found */
-#define GGI_ERANGE	-34	/* Out of range */
 
 #define GGI_EEVUNKNOWN	-40	/* Unknown event sent to input source */
 #define GGI_EEVNOTARGET	-41	/* No apropriate target for sent event */

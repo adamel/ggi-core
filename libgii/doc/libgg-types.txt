@@ -84,7 +84,6 @@ The following error codes are defined:
   GGI_EEXCLUSIVE	-32	/* Tried to get non-exclusive access to object
 				   which only supports exclusive access */
   GGI_ENOMATCH		-33	/* No matching entry found */
-  GGI_ERANGE		-34	/* Out of range */
 
   GGI_EEVUNKNOWN	-40	/* Unknown event sent to input source */
   GGI_EEVNOTARGET	-41	/* No apropriate target for for sent event */
