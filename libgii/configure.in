@@ -207,8 +207,8 @@ AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
-	unistd.h fcntl.h signal.h sched.h malloc.h limits.h	\
-	netinet/in.h arpa/inet.h netdb.h 			\
+	sys/sysctl.h unistd.h fcntl.h signal.h sched.h malloc.h \
+	limits.h netinet/in.h arpa/inet.h netdb.h 		\
 	asm/sharp_ts.h						\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
