@@ -698,14 +698,14 @@ if test "x$build_libkgi_driver" != "xno"; then
 fi
 
 if test "x$build_kgi_target" != "xno"; then
-  AC_CHECK_HEADER(kgi/kgi.h,
-    AC_TRY_COMPILE([
+   AC_TRY_COMPILE([
 #include "kgi/config.h"
 #include <kgi/system.h>
 #include <kgi/kgi.h>
-],[
+   ],[
 kgi_u32_t i;
-], foo=bar), build_kgi_target="no")
+   ], build_kgi_target="no"
+   )
 fi
 
 if test "x$build_glide_target" != "xno"; then
