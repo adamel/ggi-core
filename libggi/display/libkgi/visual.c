@@ -54,7 +54,7 @@ int GGI_libkgi_flush(ggi_visual *vis, int x, int y, int w, int h,
 
 int GGI_libkgi_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-        strcpy(arguments, "");
+	*arguments = '\0';
 
         switch(num) {
         case 0:

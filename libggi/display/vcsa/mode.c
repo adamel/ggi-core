@@ -44,7 +44,7 @@
 
 int GGI_vcsa_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	strcpy(arguments, "");
+	*arguments = '\0';
 
 	switch (num) {
 		case 0: strcpy(apiname, "display-vcsa");

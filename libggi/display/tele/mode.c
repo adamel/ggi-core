@@ -44,8 +44,7 @@ static int GGI_tele_getapi(ggi_visual *vis, int num,
 {
 	ggi_graphtype gt = LIBGGI_GT(vis);
 
-	strcpy(arguments,"");
-
+	*arguments = '\0';
 
 	switch(num) {
 		case 0: strcpy(apiname, "display-tele");
