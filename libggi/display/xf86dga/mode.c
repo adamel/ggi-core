@@ -189,7 +189,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	DPRINT("Ready, now taking crash course!\n"); 
 
-	flags = XF86DGADirectGraphics | XF86DGADirectMouse | XF86DGADirectKeyb;
+	flags = XF86DGADirectGraphics | XF86DGADirectMouse;
 	XF86DGADirectVideo(priv->display, priv->screen, flags);
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
