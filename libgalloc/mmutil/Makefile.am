@@ -13,7 +13,7 @@ endif
 libmmutil_la_SOURCES = rm.c mmutil.c bo_match.c bo_idx.c bo_go.c \
        $(memdebug_src)
 
-libmmutil_la_LDFLAGS = $(extra_libraries) -version-info 0:1 -no-undefined \
+libmmutil_la_LDFLAGS = $(extra_libraries) -version-info 0:1:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_libmmutil_la_SOURCES = memdebug.c

@@ -176,7 +176,33 @@ int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 }	/* ggiGAAddSimpleMode */
 
 
-int ggiGAClearProperties(struct ggiGA_resource_props *prop)
+int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop)
+{
+	if (prop == NULL) return GGI_EARGINVAL;
+
+	memset(prop, 0, sizeof(*prop));
+
+	/* Set useful default flags here */
+	prop->qty = 1;
+
+	return GALLOC_OK;
+}	/* ggiGAClearMotorProperties */
+
+
+int ggiGAClearCarbProperties(struct ggiGA_resource_props *prop)
+{
+	if (prop == NULL) return GGI_EARGINVAL;
+
+	memset(prop, 0, sizeof(*prop));
+
+	/* Set useful default flags here */
+	prop->qty = 1;
+
+	return GALLOC_OK;
+}	/* ggiGAClearCarbProperties */
+
+
+int ggiGAClearTankProperties(struct ggiGA_resource_props *prop)
 {
 	if (prop == NULL) return GGI_EARGINVAL;
 
@@ -191,7 +217,7 @@ int ggiGAClearProperties(struct ggiGA_resource_props *prop)
 	prop->storage_share |= GA_SHARE_COPYONWRITE;
 
 	return GALLOC_OK;
-}	/* ggiGAClearProperties */
+}	/* ggiGAClearTankProperties */
 
 
 struct ggiGA_resource_props *ggiGAGetProperties(ggiGA_resource_handle handle)

@@ -6,7 +6,7 @@ AC_PREREQ(2.13)
 AC_INIT(include/ggi/galloc.h)
 
 dnl Put the name and version of the package here
-AM_INIT_AUTOMAKE(libgalloc,1.0,-)
+AM_INIT_AUTOMAKE(libgalloc,1.0.0,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -292,7 +292,6 @@ display/stubs/Makefile
 display/terminfo/Makefile
 demos/Makefile
 doc/Makefile
-doc/docbook/Makefile
 doc/man/Makefile
 m4/Makefile
 libgalloc.conf

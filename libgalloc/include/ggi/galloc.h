@@ -133,8 +133,16 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 
 
 /* See manual page ggiGAGetProperties(3GGI) */
-int ggiGAClearProperties(struct ggiGA_resource_props *prop);
-struct ggiGA_resource_props *ggiGAGetProperties(ggiGA_resource_handle handle);
+int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop);
+struct ggiGA_resource_props *ggiGAGetMotorProperties(ggiGA_resource_handle handle);
+
+int ggiGAClearCarbProperties(struct ggiGA_resource_props *prop);
+struct ggiGA_resource_props *ggiGAGetCarbProperties(ggiGA_resource_handle handle);
+
+int ggiGAClearTankProperties(struct ggiGA_resource_props *prop);
+struct ggiGA_resource_props *ggiGAGetTankProperties(ggiGA_resource_handle handle);
+
+
 
 ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
 ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle);

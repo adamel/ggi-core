@@ -60,7 +60,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 
 		case 'S':	/* Add a GA_RT_SPRITE */
 			printf("Add sprite-pointer...");
-			ggiGAClearProperties(&p);
+			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_SPRITE_POINTER, NULL);
 			printf("%s\n",
@@ -69,7 +69,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 
 		case 's':	/* Add a GA_RT_SPRITE CAP */    
 			printf("Add sprite-pointer cap...");
-			ggiGAClearProperties(&p);
+			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_SPRITE_POINTER, &handle);
 			ggiGAAddStateFlag(handle, GA_STATE_CAP);
@@ -79,7 +79,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 
 		case 'T':	/* Add a GA_RT_BUFFER_TBUFFER */
 			printf("Add texture-buffer...");
-			ggiGAClearProperties(&p);
+			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p, GA_RT_BUFFER_TBUFFER, NULL);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
@@ -87,7 +87,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 
 		case 't':	/* Add a GA_RT_BUFFER_TBUFFER */
 			printf("Add texture-buffer cap...");
-			ggiGAClearProperties(&p);
+			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_BUFFER_TBUFFER, &handle);
 			ggiGAAddStateFlag(handle, GA_STATE_CAP);
