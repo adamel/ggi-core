@@ -28,7 +28,7 @@
 
 #include <ggi/mmutil.h>
 
-/* Listen, my little batchlings, to a story of fear an terror.  This
+/* Listen, my little batchlings, to a story of fear and terror.  This
    is where bad little batchops go when they cannot be matched to
    a normal go function.  Here they spend what seems an eternity
    having their tonsils examined for endianness infections, 
