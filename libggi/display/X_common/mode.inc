@@ -459,7 +459,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #endif	/* ! NO_SHM */
 	{
 		for(i = 0; i < tm->frames; i++) {
-			fbaddr = (char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
+			fbaddr = (char *) _ggi_malloc(tm->virt.x*tm->virt.y*vinfo.depth);
 			DPRINT_MODE("X: Buffer allocated %p\n", fbaddr);
 
 			xhook->ximage_list[i] = XCreateImage(
