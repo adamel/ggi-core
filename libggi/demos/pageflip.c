@@ -80,7 +80,7 @@ int main(int argc, char *argv[])
 			return EXIT_FAILURE;
 		}
 		/* Use different colors for different frames */
-		ggiSetGCForeground(vis, ggiMapColor(vis, col + i%8));
+		ggiSetGCForeground(vis, ggiMapColor(vis, col + i%7));
 		sprintf(buf, "Hello World #%d!       Press 'q' to quit.", i);
 		ggiPuts(vis, 0, 0, buf);
 	}	
