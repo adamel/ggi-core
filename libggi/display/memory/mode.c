@@ -86,7 +86,10 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	/* Set up palette */
-
+	if (vis->palette) {
+		free(vis->palette);
+		vis->palette = NULL;
+	}
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
 					sizeof(ggi_color));
@@ -174,13 +177,9 @@ int GGI_memory_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	GGIDPRINT("display-memory: GGIsetmode: called\n");
 
-	if (vis==NULL) {
-		GGIDPRINT("Visual==NULL\n");
-		return -1;
-	}
+	LIBGGI_APPASSERT(vis != NULL, "GGI_memory_setmode: Visual == NULL");
 	
-	if ((err=ggiCheckMode(vis, mode)) != 0)
-		return err;
+	if ((err=ggiCheckMode(vis, mode)) != 0)	return err;
 
 	/* some elements of the mode setup rely on this. */
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
