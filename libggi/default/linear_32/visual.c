@@ -27,8 +27,8 @@
 
 #include "ggi-dl.h"
 
-extern	int (*fallback_crossblit)(ggi_visual *src,int sx,int sy,int swidth,int sheight,
-				  ggi_visual *dst,int dx,int dy,int dwidth,int dheight);
+extern	int (*fallback_crossblit)(ggi_visual *src,int sx,int sy,int w,int h,
+				  ggi_visual *dst,int dx,int dy);
 
 
 /* 
@@ -68,6 +68,8 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	/* Generic drawing
 	 */
+	fallback_crossblit = visual->op2d->crossblit;
+
 	visual->op2d->fillscreen=GGIfillscreen;
 
 	visual->op2d->drawpixel=GGIdrawpixel;
@@ -87,7 +89,6 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	visual->op2d->drawline=GGIdrawline;
 	visual->op2d->copybox=GGIcopybox;
-	fallback_crossblit=visual->op2d->crossblit;
 	visual->op2d->crossblit=GGIcrossblit;
 
 	return GGI_DL_OPCOLOR|GGI_DL_OP2D;

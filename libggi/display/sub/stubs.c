@@ -72,16 +72,16 @@
 */
 
 /* NB: Here the src is not directly translated... */
-int GGIcrossblit(ggi_visual *src, int sx, int sy, int sw, int sh,
-		 ggi_visual *vis, int dx, int dy, int dw, int dh)
+int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+		 ggi_visual *vis, int dx, int dy)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis); // Destination is subvisual
 	int err;
 	IS_SAVING_GC;
 
 	SETUP_AND_SAVE_GC;
-	err = ggiCrossBlit(src, sx, sy, sw, sh, hook->parent,
-		      dx+hook->position.x, dy+hook->position.y, dw, dh);
+	err = ggiCrossBlit(src, sx, sy, w, h, hook->parent,
+		      dx+hook->position.x, dy+hook->position.y);
 	RESTORE_GC;
 	return err;
 }

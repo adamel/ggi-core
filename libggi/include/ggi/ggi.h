@@ -378,8 +378,8 @@ int ggiDrawBox(ggi_visual_t vis,int x,int y,int w,int h);
 int ggiPutBox(ggi_visual_t vis,int x,int y,int w,int h,void *buf);
 int ggiGetBox(ggi_visual_t vis,int x,int y,int w,int h,void *buf);
 int ggiCopyBox(ggi_visual_t vis,int x,int y,int w,int h,int nx,int ny);
-int ggiCrossBlit(ggi_visual_t src,int sx,int sy,int sw,int sh,
-		 ggi_visual_t dst,int dx,int dy,int dw,int dh);
+int ggiCrossBlit(ggi_visual_t src,int sx,int sy,int w,int h,
+		 ggi_visual_t dst,int dx,int dy);
 
 #if (defined(__sgi) || defined(__osf__) || defined(__hpux)) && !defined(__GNUC__)
 #define inline

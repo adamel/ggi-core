@@ -156,17 +156,16 @@ int GGIfillscreen(ggi_visual *vis)
 	return err;
 }
 
-int GGIcrossblit(ggi_visual *src, int sx, int sy, int sw, int sh,
-                 ggi_visual *vis, int dx, int dy, int dw, int dh)
+int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+                 ggi_visual *vis, int dx, int dy)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->crossblit(src, sx, sy, sw, sh, 
-				      vis, dx, dy, dw, dh);
+	err = mt->mem_op2d->crossblit(src, sx, sy, w, h, vis, dx, dy);
 
 	if (! err) {
-		monotextUpdate(vis, dx, dy, dw, dh);
+		monotextUpdate(vis, dx, dy, w, h);
 	}
 	return err;
 }

@@ -172,13 +172,13 @@ struct ggi_visual_opdisplay {
 /* Color and palette management
  * Increment the function number every time you add a function.
  */
-#define GGI_VERSION_VISUAL_OPCOLOR GGI_VERSION_MK(20)
+#define GGI_VERSION_VISUAL_OPCOLOR GGI_VERSION_MK(21)
 struct ggi_visual_opcolor {
 	ggi_uint		 version;
 	ggi_dlhandle_l *dlhandle;
 	int 		(*null)(void);	/* Placeholder... */
 
-/*------- Section: Color (8/10 slots) -------------*/
+/*------- Section: Color (6/10 slots) -------------*/
 	/* Map a color into a ggi_uint - used for the drawinfo structure */	
 	ggi_pixel (*mapcolor)(ggi_visual *vis,ggi_color *color);
 
@@ -197,13 +197,7 @@ struct ggi_visual_opcolor {
 	/* Get palette */
 	int (*getpalvec)(ggi_visual *vis,int start,int len,ggi_color *colormap);
 
-	/* Convert a len size array of packed pixels to ggi_pixels.  */
-	int (*screen2pixels)(ggi_visual *vis,void *input,ggi_pixel *output,int len);
-
-	/* Convert a len size array of ggi_pixels to packed pixels.  */
-	int (*pixels2screen)(ggi_visual *vis,ggi_pixel *input,void *output,int len);
-
-	int (*dummy_color[2])(void);		/* Place holder */
+	int (*dummy_color[4])(void);		/* Place holder */
 
 /*------- Section: Gamma (4/10 slots) -------------*/
 	/* Set the gamma value */
@@ -291,8 +285,8 @@ struct ggi_visual_op2d {
 	int (*putbox)(ggi_visual *vis,int x,int y,int width,int height,void *buffer);
 	int (*getbox)(ggi_visual *vis,int x,int y,int width,int height,void *buffer);
 	int (*copybox)(ggi_visual *vis,int x,int y,int width,int height,int newx,int newy);
-	int (*crossblit)(ggi_visual *src,int sx,int sy,int swidth,int sheight,
-			 ggi_visual *dst,int dx,int dy,int dwidth,int dheight);
+	int (*crossblit)(ggi_visual *src,int sx,int sy,int w,int h,
+			 ggi_visual *dst,int dx,int dy);
 
 	int (*dummy_blit[5])(void);	/* Place holders */
 };

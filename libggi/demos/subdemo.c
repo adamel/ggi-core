@@ -481,26 +481,11 @@ waitabit();
 			 * Take care, this might be expensive ...
 			 */
 			ggiCrossBlit(memvis,0,0,80,8,
-			             vis   ,x,y,80,8);
+			             vis   ,x,y);
 			if (ggiKbhit(vis)) break;
 		}
 		ggiFlush(vis);
 
-		/* Now the same with stretching.
-		 * Take care, this might be expensive ...
-		 */
-		for (i=0;i<3*256;i++) {
-			int xx,yy;
-			ggiSetGCForeground(memvis,(i&255) << ( (i&0x300) >> 5) );
-			x=random()%sx;
-			y=random()%sy;
-			xx=random()%(sx-x)+1;
-			yy=random()%(sy-y)+1;
-			ggiPuts(memvis,0,0,"ggiXBLitStretch !");
-			ggiCrossBlit(memvis,0,0,136,8,
-			             vis   ,x,y,xx,yy);
-			if (ggiKbhit(vis)) break;
-		}
 		ggiClose(memvis);
 	}
 

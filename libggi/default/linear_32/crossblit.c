@@ -3,6 +3,7 @@
 
    Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -25,48 +26,96 @@
 
 #include "ggi-dl.h"
 
-int (*fallback_crossblit)(ggi_visual *src,int sx,int sy,int swidth,int sheight,
-			  ggi_visual *dst,int dx,int dy,int dwidth,int dheight);
+int (*fallback_crossblit) (ggi_visual *src,int sx,int sy,int w, int h,
+			   ggi_visual *dst,int dx,int dy);
 
 /* Cross blitting of a rectangular area. Speedup for 32 bit.
  */
-int GGIcrossblit(ggi_visual *src,int sx,int sy,int sw,int sh,
-		 ggi_visual *dst,int dx,int dy,int dw,int dh)
+int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h, 
+		 ggi_visual *dst, int dx, int dy)
 {
-	char *srcp,*dstp;
-	ggi_directbuffer_t buf=NULL;
-        ggi_pixellinearbuffer *plb=NULL;
+	uint32 *srcp, *dstp;
+
+	ggi_directbuffer_t buf;
+        ggi_pixellinearbuffer *plb = NULL;
         	
-	/* search for a directbuffer where we can blit to faster ... */
+	/* search for a directbuffer where we can blit from faster ... */
 
-	while(1) {
-		if (ggiDBGetBuffer(dst,&buf) || buf==NULL) 
-			{ buf=NULL;break; }
-		if (ggiDBGetLayout(buf) == blPixelLinearBuffer &&
-		    (plb=ggiDBGetPLB(buf)) &&
-		    plb->setup == sp32a32b8g8r8A8 ) break;
-	}
-
-	if (!buf || sx<0 || sy<0 || dx<0 || dy <0 ||
-	            sx+sw>LIBGGI_FB_WIDTH(src) || sy+sh>LIBGGI_FB_HEIGHT(src) ||
-	            dx+dw>LIBGGI_FB_WIDTH(dst) || dy+dh>LIBGGI_FB_HEIGHT(dst) )
-		return fallback_crossblit(src,sx,sy,sw,sh,dst,dx,dy,dw,dh);
-
-	/* O.K. - destination has a suitable buffer. Now let's fly ... */
-	
-	srcp=(char *)((uint32 *)LIBGGI_FB_LINEAR(src)+sy*LIBGGI_FB_WIDTH(src)+sx);
-	dstp=(char *)plb->write+dy*plb->stride+dx*sizeof(uint32);
-
-	if (sw==dw&&sh==dh) {	/* NOSTRETCH */
-
-		dw<<=2;	/* set right size ... */
-		while(sh--) {
-			memcpy(dstp,srcp,dw);
-			dstp+=plb->stride;
-			srcp+=LIBGGI_FB_WIDTH(src)*sizeof(uint32);
+	for (;;) {
+		if ((ggiDBGetBuffer(src, &buf) != 0) || (buf==NULL)) {
+			break;
 		}
 
-	} else {		/* STETCH */
+		/* !!! FIXME for frames */
+
+		if ((ggiDBGetLayout(buf) == blPixelLinearBuffer) &&
+		    ((plb = ggiDBGetPLB(buf)) != NULL)) {
+			break;
+		}
+	}
+
+	/* !!! Need to check our buffer format (dst) as well as src
+	 * buffer format (in plb->setup).  The following is wrong.
+	 */
+
+	if (plb->setup != sp32a32b8g8r8A8) {
+		return fallback_crossblit(src, sx, sy, w, h, dst, dx, dy);
+	}
+
+	/* clipping */
+
+	if (dx < LIBGGI_GC(dst)->cliptl.x) {
+		int diff = LIBGGI_GC(dst)->cliptl.x - dx;
+		sx += diff;
+		dx += diff;
+		w  -= diff;
+	}
+	if (dy < LIBGGI_GC(dst)->cliptl.y) {
+		int diff = LIBGGI_GC(dst)->cliptl.y - dy;
+		sy += diff;
+		dy += diff;
+		h  -= diff;
+	}
+	if (dx+w > LIBGGI_GC(dst)->clipbr.x) {
+		w = LIBGGI_GC(dst)->clipbr.x - dx;
+	}
+	if (dy+h > LIBGGI_GC(dst)->clipbr.y) {
+		h = LIBGGI_GC(dst)->clipbr.y - dy;
+	}
+	
+	if ((w <= 0) || (h <= 0)) {
+		return 0;
+	}
+	
+	if (!plb || sx < 0 || sy < 0 ||
+	    sx+w > LIBGGI_FB_WIDTH(src) || 
+	    sy+h > LIBGGI_FB_HEIGHT(src)) {
+
+		return fallback_crossblit(src, sx, sy, w, h, dst, dx, dy);
+	}
+
+	
+	srcp = (uint32 *) plb->read;
+	dstp = (uint32 *) LIBGGI_FB_LINEAR(dst);
+
+	srcp += LIBGGI_FB_WIDTH(src)*sy + sx;
+	dstp += LIBGGI_FB_WIDTH(dst)*dy + dx;
+
+	for (; h > 0; h--) {
+		memcpy(dstp, srcp, w << 2);
+		srcp += LIBGGI_FB_WIDTH(src);
+		dstp += LIBGGI_FB_WIDTH(dst);
+	}
+
+	return 0;
+}
+
+#if 0
+/* This is the old stretching code.  I haven't deleted it -- it could
+ * come it handy when implementing ggiStretchBlit() in libggi2d.
+ */
+
+	{		/* STETCH */
 
 		ggi_uint pixel;
 		int errx,erry,ddx,ssx,ty,tx,dtx,dty;
@@ -98,6 +147,4 @@ int GGIcrossblit(ggi_visual *src,int sx,int sy,int sw,int sh,
 		}
 
 	}		/* STETCH */
-	return 0;
-
-}
+#endif

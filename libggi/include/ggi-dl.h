@@ -90,8 +90,8 @@ int GGIputbox(ggi_visual *vis,int x,int y,int w,int h,void *buf);
 int GGIgetbox(ggi_visual *vis,int x,int y,int w,int h,void *buf);
 
 int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny);
-int GGIcrossblit(ggi_visual *src,int sx,int sy,int sw,int sh,
-		 ggi_visual *dst,int dx,int dy,int dw,int dh);
+int GGIcrossblit(ggi_visual *src,int sx,int sy,int w,int h,
+		 ggi_visual *dst,int dx,int dy);
 
 int GGIdrawcircle(ggi_visual *vis,int x,int y,int r);
 

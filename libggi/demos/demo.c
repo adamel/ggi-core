@@ -566,34 +566,12 @@ int main(int argc, char **argv)
 		/* Note: This automatically converts colorspace. 
 		 * Take care, this might be expensive ...
 		 */
-		ggiCrossBlit(memvis,0,0,80,8, vis,x,y,80,8);
+		ggiCrossBlit(memvis,0,0,80,8, vis,x,y);
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 	ggiFlush(vis);
 
-	/* Now the same with stretching.
-	 * Take care, this might be expensive ...
-	 */
-	TestStart();
-	for (i=0; TestTime() < 3; i++) {
-		ggi_color col;
-		col.r = random() & 0xFFFF;
-		col.g = random() & 0xFFFF;
-		col.b = random() & 0xFFFF;
-
-		x=random()%sx;
-		y=random()%sy;
-		w=random()%(sx-x)+1;
-		h=random()%(sy-y)+1;
-
-		ggiSetGCForeground(memvis, ggiMapColor(memvis, &col));
-		ggiPuts(memvis,0,0,"ggiXBLitStretch !");
-
-		ggiCrossBlit(memvis,0,0,136,8, vis,x,y,w,h);
-		if ((i % 100) == 0) ggiFlush(vis);
-		if (ggiKbhit(vis)) break;
-	}
 	ggiClose(memvis);
 	
 
