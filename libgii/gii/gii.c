@@ -179,28 +179,47 @@ _giiAddEvent(gii_ev_queue *qp, gii_event *ev)
 }
 
 
-/* Get event from a queue
+/* Peek at event at tail of queue
+ */
+static inline gii_event *
+_giiPeekEvent(gii_ev_queue *qp)
+{
+	return (gii_event*) (qp->buf + qp->tail);
+}
+
+
+/* Delete event at tail of queue
+ */
+static inline void
+_giiDeleteEvent(gii_ev_queue *qp)
+{
+	qp->count--;
+	qp->tail += qp->buf[qp->tail];
+
+	if (qp->tail > GII_Q_THRESHOLD) {
+		qp->tail = 0;
+	}
+}	
+
+
+/* Get event at tail of queue
  */
 static inline void
 _giiGetEvent(gii_ev_queue *qp, gii_event *ev)
 {
+	uint8 size = qp->buf[qp->tail];
+
 	/* Pull event out of queue.. */
-	memcpy(ev, qp->buf + qp->tail, qp->buf[qp->tail]);
+	memcpy(ev, qp->buf + qp->tail, size);
 
 	qp->count--;
-	qp->tail += ev->size;
-}
-	
+	qp->tail += size;
 
-/* Undo previous _giiGetEvent()
- */
-static inline void
-_giiPushBackEvent(gii_ev_queue *qp, gii_event *ev)
-{
-	qp->count++;
-	qp->tail -= ev->size;
+	if (qp->tail > GII_Q_THRESHOLD) {
+		qp->tail = 0;
+	}
 }
-	
+
 
 /* Release an event from the queue set. Select the earliest one.
    Returns event-size. 0 = fail.
@@ -261,9 +280,6 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 	}
 
 	_giiGetEvent(qp, ev);
-	if (qp->tail > GII_Q_THRESHOLD) {
-		qp->tail = 0;
-	}
 
 	if (qp->count == 0) {
 		inp->queue->seen &= ~(1 << ev->any.type);
@@ -418,19 +434,11 @@ int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp)
 	GIIDPRINT_EVENTS("_giiSafeMove moving %d events\n",
 			 frominp->safequeue->count);
 	while (frominp->safequeue->count) {
-		gii_event ev;
-		_giiGetEvent(frominp->safequeue, &ev);
-		GIIDPRINT_EVENTS("_giiSafeMove got event type: 0x%x at:"
-				 " %p, %p\n",
-				 ev.any.type, frominp->safequeue->head,
-				 frominp->safequeue->tail);
-		if ((ret = _giiEvQueueAdd(toinp, &ev)) != 0) {
-			_giiPushBackEvent(frominp->safequeue, &ev);
+		ret = _giiEvQueueAdd(toinp, _giiPeekEvent(frominp->safequeue));
+		if (ret != 0) {
 			goto safemove_finish;
 		}
-		if (frominp->safequeue->tail > GII_Q_THRESHOLD) {
-			frominp->safequeue->tail = 0;
-		}
+		_giiDeleteEvent(frominp->safequeue);
 		GIIDPRINT_EVENTS("_giiSafeMove stored event\n");
 	}
 	frominp->cache->havesafe = 0;
