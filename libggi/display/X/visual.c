@@ -51,7 +51,7 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 		_ggi_db_free(LIBGGI_APPLIST(vis)->bufs[i+first]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i+first);
 	}
-	
+	LIBGGI_APPLIST(vis)->first_targetbuf = -1;
 	xhook->ximage = NULL;
 }
 
