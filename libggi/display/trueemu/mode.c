@@ -229,6 +229,7 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
+	MANSYNC_SETFLAGS(vis, LIBGGI_FLAGS(vis));
 	MANSYNC_cont(vis);
 
 	GGIDPRINT_MODE("display-trueemu: setmode succeeded.\n");

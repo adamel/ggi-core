@@ -330,6 +330,7 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	aa_autoinitkbd(priv->context,AA_SENDRELEASE);
 	aa_autoinitmouse(priv->context,AA_MOUSEALLMASK);
 	
+	MANSYNC_SETFLAGS(vis, LIBGGI_FLAGS(vis));
 	MANSYNC_cont(vis);
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));

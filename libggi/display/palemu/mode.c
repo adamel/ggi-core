@@ -254,7 +254,8 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* Initialize palette */
 	ggiSetColorfulPalette(vis);
-	
+
+	MANSYNC_SETFLAGS(vis, LIBGGI_FLAGS(vis));
 	MANSYNC_cont(vis);
 
 	GGIDPRINT_MODE("display-palemu: setmode succeeded.\n");

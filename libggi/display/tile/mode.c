@@ -320,6 +320,7 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 
 		priv->d_frame = LIBGGI_APPBUFS(vis)[0];
 
+		MANSYNC_SETFLAGS(vis, LIBGGI_FLAGS(vis));
 		MANSYNC_cont(vis);
 	}
 	
