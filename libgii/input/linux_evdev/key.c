@@ -42,6 +42,9 @@ GII_levdev_key2label(struct gii_input *inp, __u16 key)
 		label = GIIK_F1 + (key - KEY_F1);
 	if ((key >= KEY_F14) && (key <= KEY_F20))
 		label = GIIK_F14 + (key - KEY_F14);
+#ifndef KEY_MEDIA
+#define KEY_MEDIA 226
+#endif
 	if ((key >= KEY_STOP) && (key <= KEY_MEDIA)) {
 		switch (key) {
 		case KEY_STOP:
@@ -59,28 +62,41 @@ GII_levdev_key2label(struct gii_input *inp, __u16 key)
 		case KEY_MENU:
 			label = GIIK_Menu;
 			break;
+#ifdef KEY_CANCEL
 		case KEY_CANCEL:
 			label = GIIK_Cancel;
 			break;
+#endif
 		default:
 			label = GIIK_Stop + (key - KEY_STOP);
 			break;
 		}
 	}
+#ifndef KEY_TWEN
+#define KEY_TWEN 0x19f
+#endif
 	if ((key >= BTN_DIGI) && (key <= KEY_TWEN)) {
 		switch (key) {
+#ifdef KEY_SELECT
 		case KEY_SELECT:
 			label = GIIK_Select;
 			break;
+#endif
+#ifdef KEY_CLEAR
 		case KEY_CLEAR:
 			label = GIIK_Clear;
 			break;
+#endif
+#ifdef KEY_NEXT
 		case KEY_NEXT:
 			label = GIIK_Next;
 			break;
+#endif
+#ifdef KEY_BREAK
 		case KEY_BREAK:
 			label = GIIK_Break;
 			break;
+#endif
 		default:
 			label = GIIK_Digi + (key - BTN_DIGI);
 			break;
