@@ -383,10 +383,8 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 
 #include <ggi/system.h>
 #if defined(GGI_BIG_ENDIAN)
-#warning GGI_BIG_ENDIAN
 #	define BYTE_ORDER	BIG_ENDIAN
 #elif defined(GGI_LITTLE_ENDIAN)
-#warning GGI_LITTLE_ENDIAN
 #	define BYTE_ORDER	LITTLE_ENDIAN
 #else
 #	error "Undefined or invalid BYTE_ORDER";
