@@ -1,32 +1,83 @@
-README for Win32 Direct-X port of libGGI.
+README for Win32 port of libGII.
 Created: 8 Jul 2001 by John Fortin (fortinj@attglobal.net)
-Updated:
+Updated: 17 Aug 2004 by Peter Ekberg (peda@lysator.liu.se)
 
 
-Quick Installation Guide
-========================
+Quick Installation Guide for Cygwin
+===================================
 
 I) Software needed:
 	- Cygwin for Win32 (www.cygwin.com)
 	    (Installing all packages from setup.exe is recommended)	
 	- Automake (Select from cygwin install)
 	- Autoconf (select form cygwin install)
-	- Perl for Cygwin (needed for automake) (select from cygwin install)
-	- DirectX SDK 6.1 of newer 
-		(http://download.microsoft.com/download/win2000pro/dx8asdk/8.0a/W9X2KMe/EN-US/DX8a_SDK.exe)
-    	
-II) Compilation:
-	- from libgii directory
-		./autogen.sh
-		./configure --without-x --with-directx
-		make all
-		make install
-	- libs and headers will be installed into /usr/local/lib and 
-          /usr/local/include.
+	- Perl for Cygwin (needed for automake, select from cygwin install)
+	- DirectX SDK 7.0 or newer (optional)
 
-III) Notes:
+	The DirectX SDK is optional, but needed for the directx target to work.
+	The DirectX 9.0c (- Summer 2004) SDK could be downloaded from
+	http://msdn.microsoft.com/library/default.asp?url=/downloads/list/directx.asp
+	at the time of this writing. Beware, it's more than 200MB, but all
+	you need from it is a could of header files. Exactly which ones have not
+	been determined at the time of this writing.
+
+II) Patching:
+
+	The dinput.h file in the DirectX SDK is broken, so there is a patch
+	that needs to be applied to it.
+	See libgii/display/directx/man.txt for details.
+
+III) Compilation:
+	- from libgii directory
+		WANT_AUTOMAKE_VER=1.8.5 WANT_AUTOCONF_VER=2.59 ./autogen.sh
+		./configure --prefix=/usr --with-extra-includes=/path-to-directx-sdk/include
+		make
+		make install
+	- core dlls will be installed into /usr/bin, import libraries into
+	  /usr/lib and headers into /usr/include/ggi. Target libraries will
+	  be installed into /usr/lib/ggi and the configuration into
+	  /usr/etc/ggi.
+
+IV) Notes:
 	- libGII must be build prior to libGGI
-	- This target cannot be used without libGGI
-	- A Native Win32 version using MingW will be forthcoming.
-	
-		
+	- The input-directx target cannot be used without libGGI
+	- The version numbers for WANT_AUTOMAKE_VER and WANT_AUTOCONF_VER
+	  can be determined by running automake and autoconf with the
+	  --version switch. Use the latest available version.
+
+
+
+Quick Installation Guide for MinGW
+==================================
+
+I) Software needed:
+
+	- Something that can generate the configure script (using autogen.sh).
+	  Usually any unix like thingy, such as cygwin, will do the trick.
+	- MSYS and MinGW (http://www.mingw.org/)
+	- DirectX SDK 7.0 or newer
+
+II) Patching:
+	- The dinput.h file in the DirectX SDK is broken, so there is a patch
+	  that needs to be applied to it.
+	  See libgii/display/directx/man.txt for details.
+
+III) Compilation:
+	- from libgii directory (the configure script needs to have been
+	  created with autogen.sh, see section I)
+		./configure --prefix=/usr --with-extra-includes=/path-to-directx-sdk/include
+		make
+		make install
+	- core dlls will be installed into /usr/bin, import libraries into
+	  /usr/lib and headers into /usr/include/ggi. Target libraries will
+	  be installed into /usr/lib/ggi and the configuration into
+	  /usr/etc/ggi.
+
+IV) Notes:
+	- libGII must be build prior to libGGI
+	- The input-directx target cannot be used without libGGI
+	- If MSYS was installed in c:\msys\1.0, you need to look in the
+	  folders below that to find the generated files. Beware that
+	  MSYS by default maps /usr to /. E.g. the core dlls can by
+	  default be found in c:\msys\1.0\bin (and not the expected
+	  c:\msys\1.0\usr\bin).
