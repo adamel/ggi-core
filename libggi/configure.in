@@ -602,7 +602,6 @@ display/vcsa/Makefile
 display/vgagl/Makefile
 display/xf86dga/Makefile
 default/Makefile
-default/common/Makefile
 default/color/Makefile
 default/ioctl/Makefile
 default/kgi/Makefile
