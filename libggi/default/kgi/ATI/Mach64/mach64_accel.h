@@ -29,6 +29,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
+#include "kgi/config.h"
 #include <ggi/display/kgi.h>
 #include "MACH64.h"
 
