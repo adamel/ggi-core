@@ -153,9 +153,13 @@ static void setup_palette(void)
 
 	is_pal = 0;
 
+#if 1  /* <-- For testing the default palette code. */
+
 	if (GT_SCHEME(vis_mode.graphtype) == GT_PALETTE) {
-        	is_pal = (ggiSetPalette(vis, 0, vis_cols, palette) == 0);
+        	is_pal = (ggiSetPalette(vis, GGI_PALETTE_DONTCARE, 
+		                        vis_cols, palette) == 0);
 	}
+#endif
 
 	for (i=0; i < vis_cols; i++) {
 		lookup[i] = ggiMapColor(vis, palette + i);
