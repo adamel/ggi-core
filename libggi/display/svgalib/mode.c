@@ -29,6 +29,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <termios.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/svgalib.h>
@@ -100,6 +101,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	int err;
 	struct svga_priv *visinfo;
 	int id;
+	struct termios temp_term;
 	char sugname[256];
 	char args[256];
 
@@ -130,7 +132,20 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
  	modenum = vga_getmodenumber(modestr);
 	DPRINT("Setting SVGAlib mode %d: %s\n", modenum, modestr);
 
+	/* Save and restore the termios on stdin (fd 0) around the call
+	 * to vga_setmode().  This is a workaround because SVGAlib
+	 * messes with the termios in vga_setmode() and this interferes
+	 * with linux-kbd input driver.
+	 */
+	if (tcgetattr(0, &temp_term) < 0) {
+		perror("display-svga: tcgetattr failed");
+	}
+
 	vga_setmode(modenum);
+
+	if (tcsetattr(0, TCSANOW, &temp_term) < 0) {
+		perror("display-svga: tcsetattr failed");
+	}
 
 	modeinfo = vga_getmodeinfo(modenum);
 
