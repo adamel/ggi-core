@@ -41,6 +41,7 @@
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
+#include <ggi/gg.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -378,13 +379,8 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32 val)
 		sprintf(buf, "%d", val);
 
 		VI->number = val;
-#ifdef HAVE_STRNCAT
-		strncat(VI->longname,  buf, 75);
-		strncat(VI->shortname, buf, 5);
-#else
-		strcat(VI->longname,  buf);
-		strcat(VI->shortname, buf);
-#endif
+		ggstrlcat(VI->longname, buf, sizeof(VI->longname));
+		ggstrlcat(VI->shortname, buf, sizeof(VI->shortname));
 	}
 
 	return _giiEvQueueAdd(inp, &ev);
