@@ -466,7 +466,7 @@ static int tclient_open_inet(TeleClient *c, const char *addr)
 	h = gethostbyname(name);
 
 	if(!h) {
-		herror("tclient: gethostbyname");
+		perror("tclient: gethostbyname");
 		return -1;
 	}
 
