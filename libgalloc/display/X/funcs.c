@@ -108,19 +108,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	}	/* if */
 
 
-#if 0
-	if (ggiGAIsMotor(handle)) {
-		rc = ggiGACheckMotor(handle, checkstate_t->mode_handle);
-		return rc;
-	}	/* if */
-
-	if (ggiGAIsCarb(handle)) {
-		rc = ggiGACheckCarb(handle, checkstate_t->mode_handle);
-		return rc;
-	}	/* if */
-#endif
-
-	/* Check tanks here
+	/* Check resources here
 	 */
 	switch (handle->res_type & GA_RT_TYPE_MASK) {
 	case (GA_RT_FRAME & GA_RT_TYPE_MASK):
@@ -184,6 +172,8 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		break;
 
 	default:
+
+		GALLOCDPRINT("%s:%s:%i: unknown resource-type\n", DEBUG_INFO);
 		break;
 	}	/* switch */
 
