@@ -101,7 +101,7 @@ if (t==NULL) {
 
 					ggievent.any.type=evKeyRelease;
 					ggievent.key.sym =lastkey;
-					ggievent.key.code=lastkey;
+					ggievent.key.button=lastkey;
 					lastkey = 0;
 					lastkeyticks = 0;
 				} else
@@ -126,7 +126,7 @@ if (t==NULL) {
 				/* fprintf(stderr, "Press event %x %c %d\n", n,n,n);*/
 				ggievent.any.type=evKeyPress;
 				ggievent.key.sym=n;
-				ggievent.key.code=n;
+				ggievent.key.button=n;
 				lastkey = n;
 				lastkeyticks = 0;
 			}
@@ -145,7 +145,7 @@ if (t==NULL) {
 
 				ggievent.any.type=evKeyRelease;
 				ggievent.key.sym =lastkey;
-				ggievent.key.code=lastkey;
+				ggievent.key.button=lastkey;
 				lastkey = 0;
 				lastkeyticks = 0;
 			}
@@ -162,12 +162,12 @@ if (t==NULL) {
 			n &= ~AA_RELEASE;
 			ggievent.any.type=evKeyRelease;
 			ggievent.key.sym =n;
-			ggievent.key.code=n;
+			ggievent.key.button=n;
 		} 
 
 		if (ggievent.any.type==evKeyPress || 
 		    ggievent.any.type==evKeyRelease) {
-			switch(ggievent.key.code)
+			switch(ggievent.key.button)
 			{ 
 			  case AA_UP:
 			  	ggievent.key.sym=GIIK_UP;break;
@@ -189,9 +189,6 @@ if (t==NULL) {
 			case evKeyRelease:
 				ggievent.any.size=sizeof(ggi_key_event);
 				ggievent.key.effect=0;
-				ggievent.key.normal=0;
-				ggievent.key.locked=0;
-				ggievent.key.sticky=0;
 				ggievent.key.label=ggievent.key.sym;
 				break;
 			case evPtrRelative:

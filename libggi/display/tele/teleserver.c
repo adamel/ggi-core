@@ -253,11 +253,6 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 }
 
 
-#define SHIFT_KEYS  ((1 << GGI_KM_SHIFT) | (1 << GGI_KM_SHIFTL) | (1 << GGI_KM_SHIFTR))
-#define CTRL_KEYS  ((1 << GGI_KM_CTRL) | (1 << GGI_KM_CTRLL) | (1 << GGI_KM_CTRLR))
-#define ALT_KEYS   ((1 << GGI_KM_ALT) | (1 << GGI_KM_ALTGR))
-
-
 static void handle_event(void)
 {
 	ggi_event ev;
@@ -268,7 +263,7 @@ static void handle_event(void)
 	ggiEventRead(vis, &ev, emAll);
 
 	if ((ev.any.type == evKeyPress) &&
-		(ev.key.sym == GGI_KEY_F12)) {
+	    (ev.key.sym == GIIK_F12)) {
 
 		fprintf(stderr, "ABORTING...\n");
 		quit=1;

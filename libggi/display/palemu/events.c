@@ -30,11 +30,6 @@
 #include "palemu.h"
 
 
-#define SHIFT_MODS  ((1 << GII_KM_SHIFT) | (1 << GII_KM_SHIFTL) | (1 << GII_KM_SHIFTR))
-#define CTRL_MODS  ((1 << GII_KM_CTRL) | (1 << GII_KM_CTRLL) | (1 << GII_KM_CTRLR))
-#define ALT_MODS   ((1 << GII_KM_ALTL) | (1 << GII_KM_ALTR))
-
-
 static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 {
 	/* returns: 1 if swallows event, 0 otherwise */
@@ -48,8 +43,8 @@ static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 	}
 
 	if ((ev->any.type == evKeyPress) &&
-	    ((ev->key.effect & CTRL_MODS) != 0) &&
-	    ((ev->key.effect & ALT_MODS) != 0)) {
+	    ((ev->key.effect & GII_KM_CTRL) != 0) &&
+	    ((ev->key.effect & GII_KM_ALT)  != 0)) {
 
 		/* handle hot-keys here... */
 	}

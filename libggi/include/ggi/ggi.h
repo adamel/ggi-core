@@ -50,7 +50,6 @@ typedef void *ggi_lib_id;
 typedef gii_input_type		ggi_input_type;
 typedef gii_event_type		ggi_event_type;
 typedef gii_event_mask		ggi_event_mask;
-typedef gii_modifier_keys	ggi_modifier_keys;
 typedef gii_any_event		ggi_any_event;
 typedef gii_cmd_nodata_event	ggi_cmd_nodata_event;
 typedef gii_cmd_event		ggi_cmd_event;

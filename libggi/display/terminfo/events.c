@@ -35,8 +35,6 @@
 #define WANT__NewEvent
 #include "../common/evqueue.inc"
 
-#define LATIN_KEY(n)  (n)
-
 static int translate_key(int key, uint16 *modifiers)
 {
 	DPRINT("terminfo: TRANSLATEKEY %04x\n", key);
@@ -57,38 +55,38 @@ static int translate_key(int key, uint16 *modifiers)
 	
 	switch (key) {
 
-		case '\015':		return GIIK_ENTER;
+		case '\015':		return GIIK_Enter;
 
-		case KEY_BREAK:		return GIIK_BREAK;
-		case KEY_DOWN:		return GIIK_DOWN;
-		case KEY_UP:		return GIIK_UP;
-		case KEY_LEFT:		return GIIK_LEFT;
-		case KEY_RIGHT:		return GIIK_RIGHT;
-		case KEY_BACKSPACE:	return LATIN_KEY(8);
+		case KEY_BREAK:		return GIIK_Break;
+		case KEY_DOWN:		return GIIK_Down;
+		case KEY_UP:		return GIIK_Up;
+		case KEY_LEFT:		return GIIK_Left;
+		case KEY_RIGHT:		return GIIK_Right;
+		case KEY_BACKSPACE:	return 8;
 
-		case KEY_DC:		return GIIK_REMOVE;
-		case KEY_IC:		return GIIK_INSERT;
-		case KEY_EIC:		return GIIK_INSERT;  /* ??? */
-		case KEY_SF:		return GIIK_SCROLLFORW;
-		case KEY_SR:		return GIIK_SCROLLBACK;
-		case KEY_NPAGE:		return GIIK_PGDN;
-		case KEY_PPAGE:		return GIIK_PGUP;
-		case KEY_ENTER:		return GIIK_ENTER;
+		case KEY_DC:		return GIIK_Remove;
+		case KEY_IC:		return GIIK_Insert;
+		case KEY_EIC:		return GIIK_Insert;  /* ??? */
+		case KEY_SF:		return GIIK_ScrollForw;
+		case KEY_SR:		return GIIK_ScrollBack;
+		case KEY_NPAGE:		return GIIK_PageDown;
+		case KEY_PPAGE:		return GIIK_PageUp;
+		case KEY_ENTER:		return GIIK_Enter;
 		case KEY_SRESET:	return GIIK_SAK;   /* ??? */
-		case KEY_RESET:		return GIIK_BOOT;  /* ??? */
-		case KEY_A1:		return GIIK_HOME;
-		case KEY_A3:		return GIIK_PGUP;
-		case KEY_C1:		return GIIK_END;
-		case KEY_C3:		return GIIK_PGDN;
+		case KEY_RESET:		return GIIK_Boot;  /* ??? */
+		case KEY_A1:		return GIIK_Home;
+		case KEY_A3:		return GIIK_PageUp;
+		case KEY_C1:		return GIIK_End;
+		case KEY_C3:		return GIIK_PageDown;
 
-		case KEY_END:		return GIIK_END;
-		case KEY_FIND:		return GIIK_FIND;
-		case KEY_HELP:		return GIIK_HELP;
-		case KEY_UNDO:		return GIIK_UNDO;
-		case KEY_NEXT:		return GIIK_NEXT;
-		case KEY_PREVIOUS:	return GIIK_PRIOR;
-		case KEY_SELECT:	return GIIK_SELECT;
-		case KEY_SUSPEND:	return GIIK_PAUSE;  /* ??? */
+		case KEY_END:		return GIIK_End;
+		case KEY_FIND:		return GIIK_Find;
+		case KEY_HELP:		return GIIK_Help;
+		case KEY_UNDO:		return GIIK_Undo;
+		case KEY_NEXT:		return GIIK_Next;
+		case KEY_PREVIOUS:	return GIIK_Prior;
+		case KEY_SELECT:	return GIIK_Select;
+		case KEY_SUSPEND:	return GIIK_Pause;  /* ??? */
 
 		/*** NOT DONE :
 
@@ -224,7 +222,6 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 					ev.pmove.y = mev.y * mode->dpp.y;
 				}
 			}
-			ev.key.normal = ev.key.effect;
 			_ggiEvQueueAdd(vis, &ev);
 			status = 1;
 		} break;
@@ -237,23 +234,19 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 				__NewEvent(&ev);
 				ev.any.size = sizeof(ggi_key_event);
 				ev.any.type = evKeyPress;
-				ev.key.effect = mkAlt;
+				ev.key.effect = 1 << GII_KM_ALT;
 				ev.key.sym = translate_key(key, &ev.key.effect);
 				ev.key.label = ev.key.sym;  /* !!! FIXME */
-				ev.key.normal = ev.key.effect;
-				ev.key.sticky = ev.key.locked = 0;
-				ev.key.code = key;
+				ev.key.button = key;
 				_ggiEvQueueAdd(vis, &ev);
 
 				__NewEvent(&ev);
 				ev.any.size = sizeof(ggi_key_event);
 				ev.any.type = evKeyRelease;
-				ev.key.effect = mkAlt;
+				ev.key.effect = 1 << GII_KM_ALT;
 				ev.key.sym = translate_key(key, &ev.key.effect);
 				ev.key.label = ev.key.sym;  /* !!! FIXME */
-				ev.key.normal = ev.key.effect;
-				ev.key.sticky = ev.key.locked = 0;
-				ev.key.code = key;
+				ev.key.button = key;
 				_ggiEvQueueAdd(vis, &ev);
 				status = 2;
 				break;
@@ -266,9 +259,7 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			ev.key.effect = 0;
 			ev.key.sym = translate_key(key, &ev.key.effect);
 			ev.key.label = ev.key.sym;  /* !!! FIXME */
-			ev.key.normal = ev.key.effect;
-			ev.key.sticky = ev.key.locked = 0;
-			ev.key.code = key;
+			ev.key.button = key;
 			_ggiEvQueueAdd(vis, &ev);
 
 			__NewEvent(&ev);
@@ -277,9 +268,7 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 			ev.key.effect = 0;
 			ev.key.sym = translate_key(key, &ev.key.effect);
 			ev.key.label = ev.key.sym;  /* !!! FIXME */
-			ev.key.normal = ev.key.effect;
-			ev.key.sticky = ev.key.locked = 0;
-			ev.key.code = key;
+			ev.key.button = key;
 			_ggiEvQueueAdd(vis, &ev);
 			status = 2;
 		}

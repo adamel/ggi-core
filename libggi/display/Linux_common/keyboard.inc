@@ -182,7 +182,7 @@ void keyboard_handle_data(ggi_visual *vis)
 		kbd_event.key.type = evKeyRepeat;
 	}
 
-	kbd_event.key.code = code;
+	kbd_event.key.button = code;
 	
 	
 	/* Get the kernel's shift state.  This way is easier than
@@ -199,8 +199,6 @@ void keyboard_handle_data(ggi_visual *vis)
 	shift = buf[0];
 
 	kbd_event.key.effect = translate_shift(shift);
-	kbd_event.key.normal = kbd_event.key.effect;
-	kbd_event.key.locked = kbd_event.key.sticky = 0;
 	
 
 	/* Look up the keysym without modifiers, which will give us
@@ -236,10 +234,10 @@ void keyboard_handle_data(ggi_visual *vis)
 	kbd_event.key.sym = translate_sym(entry.kb_value);
 
 
-	DPRINT("KEY%s code=0x%02x shift=0x%02x sym=0x%04x label=0x%04x\n",
+	DPRINT("KEY%s button=0x%02x shift=0x%02x sym=0x%04x label=0x%04x\n",
 		(kbd_event.key.type == evKeyRelease) ? "UP" : "DOWN",
-		kbd_event.key.code, kbd_event.key.effect, 
-		kbd_event.key.sym,  kbd_event.key.label);
+		kbd_event.key.button, kbd_event.key.effect, 
+		kbd_event.key.sym,    kbd_event.key.label);
 
 
 	/* Check for console switch.  Unfortunately, the kernel doesn't

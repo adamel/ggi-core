@@ -153,7 +153,7 @@ int get_input(void) {
 		  	break;
 		} else {
 			switch(ev.key.sym) {
-			case GIIK_UP: /* CrSr up */
+			case GIIK_Up: /* CrSr up */
 			case GIIK_P8: /* Keypad 8 */
 				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
 					{ xh=pdt.x; yh=pdt.y; }
@@ -164,7 +164,7 @@ int get_input(void) {
 				     field[(int)yh][(int)xh] < pdt.z ) 
 					{ pdt.x=xh;pdt.y=yh; }
 				break;
-			case GIIK_DOWN: /* CrSr down */
+			case GIIK_Down: /* CrSr down */
 			case GIIK_P2: /* Keypad 2 */
 				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
 					{ xh=pdt.x;yh=pdt.y; }
@@ -175,11 +175,11 @@ int get_input(void) {
 				     field[(int)yh][(int)xh] < pdt.z ) 
 					{ pdt.x=xh;pdt.y=yh; }
 				break;
-			case GIIK_RIGHT: /* CrSr right */
+			case GIIK_Right: /* CrSr right */
 			case GIIK_P6: /* CrSr right */
 				pdt.alpha-=0.08;calc_line();
 				break;
-			case GIIK_LEFT: /* CrSr left */
+			case GIIK_Left: /* CrSr left */
 			case GIIK_P4: /* CrSr left */
 				pdt.alpha+=0.08;calc_line();
 				break;
@@ -192,14 +192,12 @@ int get_input(void) {
 				pdt.z--;break;
 			case GIIK_P1:
 				pdt.vvz-=10;calc_line();break;
-			case GIIK_PPLUS:
+			case GIIK_PPlus:
 				pdt.phi*=1.1;calc_line();break;
-			case GIIK_PMINUS:
+			case GIIK_PminuS:
 				pdt.phi/=1.1;calc_line();break;
 
-			case GIIK_SHIFT:
-			case GIIK_SHIFTL:
-			case GIIK_SHIFTR:
+			case GIIK_Shift:
 				break;
 
 			default: printf("sym=%4x code=%4x\n",ev.key.sym,ev.key.code);break;

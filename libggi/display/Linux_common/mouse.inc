@@ -174,7 +174,6 @@ static void mouse_send_buttons(ggi_visual *vis, int buttons, int last)
 		EV_TIMESTAMP(& mouse_event);
 
 		mouse_event.pbutton.button = mask;
-		mouse_event.pbutton.state  = 0;	 /* deprecated */
 
 		_ggiEvQueueAdd(vis, &mouse_event);
 	}

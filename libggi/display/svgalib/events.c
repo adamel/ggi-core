@@ -54,12 +54,12 @@ void _GGIkeyboardhandler(int scancode, int press)
 
 	if(press) {
 		ggievent.any.type = _GGIkeystate[scancode] ? evKeyRepeat : evKeyPress;
-		ggievent.key.code = scancode;
+		ggievent.key.button = scancode;
 		_GGIkeystate[scancode] = 1;
 	}
 	else {
 		ggievent.any.type = evKeyRelease;
-		ggievent.key.code = scancode;
+		ggievent.key.button = scancode;
 		_GGIkeystate[scancode] = 0;
 	}	
 
@@ -73,13 +73,12 @@ void _GGIkeyboardhandler(int scancode, int press)
 		entry.kb_table = 0;
 	}
 
-	ggievent.key.effect = ggievent.key.normal = buf[0];
-	ggievent.key.locked = ggievent.key.sticky = 0;
+	ggievent.key.effect = buf[0];
 
 
 	/* look up the keysym in the kernel's table */
 	entry.kb_table = ggievent.key.effect;
-	entry.kb_index = ggievent.key.code;
+	entry.kb_index = ggievent.key.button;
 
 	if (ioctl(LIBGGI_SELECT_FD(_GGI_ev_vis), KDGKBENT, &entry) < 0) {
 		DPRINT("display-svga: ioctl(KDGKBENT) failed.\n");
@@ -100,10 +99,10 @@ void _GGIkeyboardhandler(int scancode, int press)
 	ggievent.key.label = translate_label(entry.kb_value,
 				ggievent.key.effect);
 
-	DPRINT("display-svga: _GGIkeyboardhandler: effect %X, normal %X, "
-		"locked %X, sticky %X, code %X, sym %X, label %X\n", 
-		ggievent.key.effect, ggievent.key.normal, ggievent.key.locked, ggievent.key.sticky, 
-		ggievent.key.code, ggievent.key.sym, ggievent.key.label);
+	DPRINT_EVENTS("display-svga: _GGIkeyboardhandler: effect 0x%X, "
+		"button 0x%X, sym 0x%X, label 0x%X\n", 
+		ggievent.key.effect, ggievent.key.button, 
+		ggievent.key.sym, ggievent.key.label);
 
 	_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 }	

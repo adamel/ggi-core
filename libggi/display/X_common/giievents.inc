@@ -43,12 +43,10 @@
 
 #include <X11/cursorfont.h>
 
-#define LATIN_KEY(n)  (n)
-
 static uint32 translate_key(KeySym sym)
 {
 	if (sym < 256) {  /* Latin1 - map through */
-		return LATIN_KEY(sym);
+		return sym;
 	}
 		
 	switch(sym) { 
@@ -56,25 +54,25 @@ static uint32 translate_key(KeySym sym)
 
 		case XK_BackSpace : return GIIUC_BackSpace;
 		case XK_Tab       : return GIIUC_Tab;
-		case XK_Clear	  : return GIIK_CLEAR;
+		case XK_Clear	  : return GIIK_Clear;
 		case XK_Linefeed  : return GIIUC_Linefeed;
 		case XK_Return    : return GIIUC_Return;
-		case XK_Pause	  : return GIIK_PAUSE;
-		case XK_Scroll_Lock: return GIIK_SCROLLLOCK;
-		case XK_Sys_Req   : return GIIK_SYSREQ;
+		case XK_Pause	  : return GIIK_Pause;
+		case XK_Scroll_Lock: return GIIK_ScrollLock;
+		case XK_Sys_Req   : return GIIK_SysRq;
 		case XK_Escape  : return GIIUC_Escape;
 		case XK_Delete	: return GIIUC_Delete;
 
 		/* Japanese Language shifts not yet */
 
 		/* Cursor control & motion */
-		case XK_Home	: return GIIK_HOME;
-		case XK_Left    : return GIIK_LEFT;
-		case XK_Up      : return GIIK_UP;
-		case XK_Right   : return GIIK_RIGHT;
-		case XK_Down    : return GIIK_DOWN;
-		case XK_Prior	: return GIIK_PGUP;
-		case XK_Next	: return GIIK_PGDN;
+		case XK_Home	: return GIIK_Home;
+		case XK_Left    : return GIIK_Left;
+		case XK_Up      : return GIIK_Up;
+		case XK_Right   : return GIIK_Right;
+		case XK_Down    : return GIIK_Down;
+		case XK_Prior	: return GIIK_PageUp;
+		case XK_Next	: return GIIK_PageDown;
 /* 
  * An el cheapo backdoor. Immediately kills the program when End
  * is pressed. Could be useful when XF86DGA program hangs, but
@@ -85,30 +83,30 @@ static uint32 translate_key(KeySym sym)
 #if defined(GGI_DGA_TARGET) && defined(DGA_ABORT_HOTKEY)
 		ggiPanic("display-XF86DGA: Abort hotkey pressed\n");
 #else
-		return GIIK_END;
+		return GIIK_End;
 #endif
-		case XK_Begin	: return GIIK_BEGIN;
+		case XK_Begin	: return GIIK_Begin;
 
 		/* Misc Functions */
-		case XK_Select	: return GIIK_SELECT;
-		case XK_Print	: return GIIK_PRINTSCREEN;
-		case XK_Execute	: return GIIK_EXECUTE;
-		case XK_Insert	: return GIIK_INSERT;
-		case XK_Undo	: return GIIK_UNDO;
-		case XK_Redo	: return GIIK_REDO;
-		case XK_Menu	: return GIIK_MENU;
-		case XK_Cancel	: return GIIK_CANCEL;
-		case XK_Find	: return GIIK_FIND;
-		case XK_Help	: return GIIK_HELP;
-		case XK_Break	: return GIIK_BREAK;
-		case XK_Mode_switch : return GIIK_MODESWITCH;
-		case XK_Num_Lock: return GIIK_NUMLOCK;
+		case XK_Select	: return GIIK_Select;
+		case XK_Print	: return GIIK_PrintScreen;
+		case XK_Execute	: return GIIK_Execute;
+		case XK_Insert	: return GIIK_Insert;
+		case XK_Undo	: return GIIK_Undo;
+		case XK_Redo	: return GIIK_Redo;
+		case XK_Menu	: return GIIK_Menu;
+		case XK_Cancel	: return GIIK_Cancel;
+		case XK_Find	: return GIIK_Find;
+		case XK_Help	: return GIIK_Help;
+		case XK_Break	: return GIIK_Break;
+		case XK_Mode_switch : return GIIK_ModeSwitch;
+		case XK_Num_Lock: return GIIK_NumLock;
 
 		/* Keypad Functions */
 
-		case XK_KP_Space : return GIIK_PSPACE;
-		case XK_KP_Tab	 : return GIIK_PTAB;
-		case XK_KP_Enter : return GIIK_PENTER;
+		case XK_KP_Space : return GIIK_PSpace;
+		case XK_KP_Tab	 : return GIIK_PTab;
+		case XK_KP_Enter : return GIIK_PEnter;
 		case XK_KP_F1	 : return GIIK_PF1;
 		case XK_KP_F2	 : return GIIK_PF2;
 		case XK_KP_F3	 : return GIIK_PF2;
@@ -121,16 +119,16 @@ static uint32 translate_key(KeySym sym)
 		case XK_KP_Prior : return GIIK_P9;
 		case XK_KP_Next	 : return GIIK_P3;
 		case XK_KP_End	 : return GIIK_P1;
-		case XK_KP_Begin : return GIIK_PBEGIN;
-		case XK_KP_Insert: return GIIK_PINSERT;
-		case XK_KP_Delete: return GIIK_PDOT;
-		case XK_KP_Equal : return GIIK_PEQUAL;
-		case XK_KP_Multiply : return GIIK_PSTAR;
-		case XK_KP_Add	    : return GIIK_PPLUS;
-		case XK_KP_Separator: return GIIK_PSEPARATOR;
-		case XK_KP_Subtract : return GIIK_PMINUS;
-		case XK_KP_Decimal  : return GIIK_PDOT;
-		case XK_KP_Divide: return GIIK_PSLASH;
+		case XK_KP_Begin : return GIIK_PBegin;
+		case XK_KP_Insert: return GIIK_PInsert;
+		case XK_KP_Delete: return GIIK_PDot;
+		case XK_KP_Equal : return GIIK_PEqual;
+		case XK_KP_Multiply : return GIIK_PStar;
+		case XK_KP_Add	    : return GIIK_PPlus;
+		case XK_KP_Separator: return GIIK_PSeparator;
+		case XK_KP_Subtract : return GIIK_PMinus;
+		case XK_KP_Decimal  : return GIIK_PDot;
+		case XK_KP_Divide: return GIIK_PSlash;
 
 		case XK_KP_0	: return GIIK_P0;
 		case XK_KP_1	: return GIIK_P1;
@@ -182,21 +180,21 @@ static uint32 translate_key(KeySym sym)
 		
 		/* Modifiers */
 
-		case XK_Shift_L   : return GIIK_SHIFTL;
-		case XK_Shift_R   : return GIIK_SHIFTR;
-		case XK_Control_L : return GIIK_CTRLL;
-		case XK_Control_R : return GIIK_CTRLR;
-		case XK_Caps_Lock : return GIIK_CAPSLOCK;
-		case XK_Shift_Lock: return GIIK_SHIFTLOCK;
+		case XK_Shift_L   : return GIIK_Shift;
+		case XK_Shift_R   : return GIIK_Shift;
+		case XK_Control_L : return GIIK_Ctrl;
+		case XK_Control_R : return GIIK_Ctrl;
+		case XK_Caps_Lock : return GIIK_CapsLock;
+		case XK_Shift_Lock: return GIIK_Shift;  /* hmm */
 
-		case XK_Meta_L : return GIIK_ALTL;
-		case XK_Meta_R : return GIIK_ALTR;
-		case XK_Alt_L  : return GIIK_ALTL;
-		case XK_Alt_R  : return GIIK_ALTR;
-		case XK_Super_L: return GIIK_SUPERL;
-		case XK_Super_R: return GIIK_SUPERR;
-		case XK_Hyper_L: return GIIK_HYPERL;
-		case XK_Hyper_R: return GIIK_HYPERR;
+		case XK_Meta_L : return GIIK_Alt;
+		case XK_Meta_R : return GIIK_Alt;
+		case XK_Alt_L  : return GIIK_Alt;
+		case XK_Alt_R  : return GIIK_Alt;
+		case XK_Super_L: return GIIK_Super;
+		case XK_Super_R: return GIIK_Super;
+		case XK_Hyper_L: return GIIK_Hyper;
+		case XK_Hyper_R: return GIIK_Hyper;
 
 		/* ISO 9995 Function and Modifier Keys missing */
 		/* 3270 Terminal Keys missing */
@@ -651,7 +649,7 @@ static uint32 translate_key(KeySym sym)
 #endif
 		/* Thai, Korean missing*/
 
-		case XK_space   : return LATIN_KEY(' ');
+		case XK_space   : return ' ';
 	}
 
 	return GIIK_VOID;
@@ -668,7 +666,7 @@ static uint16 translate_modifier(unsigned int state)
 		mask |= 1 << GII_KM_CTRL;
 		
 	if(state & Mod1Mask)	/* No name, but it appears to be Alt */
-		mask |= 1 << GII_KM_ALTL;
+		mask |= 1 << GII_KM_ALT;
 
 	return mask;
 }
@@ -797,7 +795,7 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			_ggiLock(xhook->XLibLock);
 			ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
 			_ggiUnlock(xhook->XLibLock);
-			ggievent.key.code=event.xkey.keycode;
+			ggievent.key.button=event.xkey.keycode;
 			ggievent.key.label=translate_key(sym);
 			break;
 		}
@@ -817,7 +815,7 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 			_ggiLock(xhook->XLibLock);
 			ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
 			_ggiUnlock(xhook->XLibLock);
-			ggievent.key.code=event.xkey.keycode;
+			ggievent.key.button=event.xkey.keycode;
 			ggievent.key.label=translate_key(sym);
 			DPRINT_EVENTS("GIIeventpoll: KeyRelease\n"); break;
 		}
@@ -901,10 +899,7 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 		case evKeyPress:
 		case evKeyRelease:
 			ggievent.any.size=sizeof(ggi_key_event);
-			ggievent.key.effect=
-			ggievent.key.normal=translate_modifier(event.xkey.state);
-			ggievent.key.locked=0;
-			ggievent.key.sticky=0;
+			ggievent.key.effect=translate_modifier(event.xkey.state);
 			break;
 		case evPtrButtonPress:
 		case evPtrButtonRelease:

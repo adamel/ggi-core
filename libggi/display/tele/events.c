@@ -82,12 +82,11 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 				evKeyPress : evKeyRelease;
 			/* !!! doesn't handle evKeyRepeat */
 
-			ev->key.effect = ev->key.normal = d->modifiers;
-			ev->key.sticky = ev->key.locked = 0;
+			ev->key.effect = d->modifiers;
 
-			ev->key.sym   = d->key;
-			ev->key.label = d->label;
-			ev->key.code  = d->code;
+			ev->key.sym    = d->key;
+			ev->key.label  = d->label;
+			ev->key.button = d->code;
 
 			return 0;
 		}
@@ -141,7 +140,7 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 		case TELE_INP_JOYSTICK:
 		{
 			/* !!! The following is crap, because joystick
-			 * support in LibGGI is really crap.
+			 * support in LibGGI is non-existent so far.
 			 */
 			TeleInpAxisData *d = (void *) th->data;
 			int i;
@@ -154,7 +153,7 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 			ev->any.type = evValAbsolute;
 			
 			ev->val.first = 0;
-			ev->val.changed = (1 << d->count) - 1;
+			ev->val.count = d->count;
 
 			for (i=0; i < d->count; i++) {
 				ev->val.value[i] = d->axes[i];

@@ -113,11 +113,11 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 		return;
 	}
 
-	kbd_event.key.code = buf[0];
+	kbd_event.key.button = buf[0];
 
-	if (kbd_event.key.code & 0x80) {
+	if (kbd_event.key.button & 0x80) {
 		kbd_event.key.type = evKeyRelease;
-		kbd_event.key.code &= 0x7f;
+		kbd_event.key.button &= 0x7f;
 	} else {
 		kbd_event.key.type = evKeyPress;
 	}
@@ -134,14 +134,13 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 		entry.kb_table = 0;
 	}
 
-	kbd_event.key.effect = kbd_event.key.normal = buf[0];
-	kbd_event.key.locked = kbd_event.key.sticky = 0;
+	kbd_event.key.effect = buf[0];
 	
 
 	/* look up the keysym in the kernel's table */
 
 	entry.kb_table = kbd_event.key.effect;
-	entry.kb_index = kbd_event.key.code;
+	entry.kb_index = kbd_event.key.button;
 	
 	if (ioctl(kbd_fd, KDGKBENT, &entry) < 0) {
 		DPRINT("display-fbdev: ioctl(KDGKBENT) failed.\n");

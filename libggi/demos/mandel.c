@@ -199,10 +199,10 @@ int waehle_aus(void)
    case '9': l=81;break;
    case 'h': x=y=0;break;
    case 'e':x=xs-1;y=ys-1;/* End */break;
-   case GIIK_UP   :if (y>=l) y-=l;break;
-   case GIIK_LEFT :if (x>=l) x-=l;break;
-   case GIIK_RIGHT:if (x<xs-l) x+=l;break;
-   case GIIK_DOWN :if (y<ys-l) y+=l;break;
+   case GIIK_Up   :if (y>=l) y-=l;break;
+   case GIIK_Left :if (x>=l) x-=l;break;
+   case GIIK_Right:if (x<xs-l) x+=l;break;
+   case GIIK_Down :if (y<ys-l) y+=l;break;
    case GIIUC_Return:
 	   switch(mode++)
 		   {case 0:vline(x,64);hline(y,64);x_1=x;y_1=y;break;

@@ -1,5 +1,5 @@
 /*
- * texttest.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ * textdemo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a
  * reference programming example.
