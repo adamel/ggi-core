@@ -83,12 +83,17 @@
 #include "config.h"
 #include "plat.h"
 
+
+/* Get LLONG_MIN and LLONG_MAX defined
+ * in <limits.h>
+ */
 #if definded(__WIN32__) && defined(__CYGWIN__)
 #define __STDC_VERSION__	199901L
 #endif
 
 #include <sys/types.h>
 #include <limits.h>
+
 
 #if defined(GG_HAVE_INT64)
 
