@@ -21,6 +21,7 @@ galloc_conffile="libgalloc.conf"
 ggi_subdir="ggi"
 
 use_debug="yes"
+use_memdebug="no"
 
 dnl Targets
 dnl build_stubs_target="yes"
