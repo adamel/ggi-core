@@ -74,6 +74,7 @@ int _ggiAddDL(ggi_visual *vis, const char *drv, const char *args,
 	      void *argptr, int type);
 
 /* internal.c */
+int _ggi_countbits(uint32 val);
 int _ggi_mask2shift(uint32 mask);
 void _ggi_build_pixfmt(ggi_pixelformat *pixfmt);
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col);
