@@ -124,7 +124,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 
 		for(i = 0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 
-		        strcat(api,"-galloc");
+			ggstrlcat(api,"-galloc", sizeof(api));
 			GALLOCDPRINT_LIBS("LibGAlloc: looking for "
 					  "a sublib named %s\n", api);
 			fname = ggMatchConfig(_gallocConfigHandle, api, NULL);
