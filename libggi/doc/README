@@ -1,0 +1,108 @@
+LibGGI README
+=============
+
+LibGGI, the dynamic GGI (General Graphics Interface) library is a flexible
+drawing library.
+
+It provides an opaque interface to the display's acceleration functions. It
+was originally intended to allow user programs to interface with KGI, the
+GGI Kernel Graphics Interface, but other display types can be easily used by
+loading the appropriate "display target" (e.g. X, memory).
+
+LibGGI consists of a main library (libggi.so) and a multitude of
+dynamic drivers. The library then loads the necessary "drivers" for the
+requested mode, taking hints from the graphics device if necessary. LibGGI
+can also load extension libraries, e.g. to provide enhanced 2D and 3D
+functions.
+
+Targets
+=======
+
+Targets are devices which LibGGI can render to.  See targets.txt for more
+details.
+
+	+ fbdev: fbcon framebuffer devices, and kgicon
+	+ vcsa: Linux text console
+
+	+ X: X Window System
+	+ Xlib: X Window alternate method; uses X for primitives
+	+ XF86DGA: XFree86 server Direct Graphics Access
+
+	+ AA: AAlib, an ASCII-Art renderer
+	+ GLIDE: 3Dfx
+	+ SVGAlib: SUID root console graphics library
+	+ Terminfo: GGI textmodes on terminals
+
+	+ MonoText: emulate 8-bit visual on text-only visual (like AAlib)
+	+ TrueEmu: emulate true-color (24-bit) on visual of any other depth
+	+ PalEmu: emulate indexed-color on true-color visuals.
+
+	+ file: write to a file
+	+ memory: off-screen memory
+
+	+ multi: display on multiple targets at once
+	+ Tile: display in multiple visuals each showing a component part
+	+ Sub-target: Visual-within-a-visual
+
+	+ Tele: remote LibGGI
+	+ suidkgi: use KGI drivers in userspace, setuid root
+
+
+Wrappers
+========
+
+SVGAlib (most applications work)
+
+
+
+The code is still alpha, so things may break overnight or change
+unexpectedly, but the main targets (X, svgalib, fbdev) are quite stable.
+
+
+Requirements
+============
+
+* Most likely GNU Make to build LibGGI.
+* linuxthreads-0.5 or higher (or glibc-2.0.2) if compiling with multi-thread support
+* ld.so 1.7.14 or higher
+* GGI Linux kernel if using display-fbdev target.
+* X Window System if using display-X target.
+* XFree86 if using display-DGA target.
+* and other libraries for other targets such as aalib.
+
+
+How to install and use
+======================
+
+The build process is based on the GNU auto* tools and libtool.
+
+You need to build LibGII first before building LibGGI, since LibGGI depends
+on LibGII:
+
+$ cd degas/lib/libgii
+$ ./configure		# any other options
+$ make
+$ make install		# may require root
+
+Now change to the libggi directory, do:
+
+$ cd ../libggi
+$ ./configure		# any other options
+$ make
+$ make install		# may require root
+
+Demos are found in the demos/ subdirrectory.  They are built automatically.
+
+The most importent of them is demo.c which we use ourselves for
+checking new features. demo.c is heavily commented to allow
+people to learn LibGGI by example. There is also speed.c which is
+a speed and consistency test application, which can be used if you changed
+something in LibGGI to see if you have broken anything.
+
+LibGGI will automatically default to the most suitable display target (the
+method through which LibGGI displays on). However, this can be overridden
+using the GGI_DISPLAY environment variable, set to the name of the display
+target, plus any additional arguments.  Please see env.txt for more details on
+environment variables.
+
+
