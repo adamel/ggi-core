@@ -376,7 +376,7 @@ main(int argc, char **argv)
 
 	for (i=1; i < argc; i++) {
 
-		#define CMPOPT(x,s,l,n)  (((strcmp(x,s)==0) || \
+#define CMPOPT(x,s,l,n)  (((strcmp(x,s)==0) || \
 				(strcmp(x,l)==0)) && ((i+n) < argc))
 
 		if (CMPOPT(argv[i], "-h", "--help", 0)) {
@@ -415,7 +415,7 @@ main(int argc, char **argv)
 			continue;
 		}
 
-		#undef CMPOPT
+#undef CMPOPT
 
 		fprintf(stderr, "Unknown option '%s'\n", argv[i]);
 		exit(1);
