@@ -11,10 +11,10 @@ SHBINLDLIBS=-L.. $(GGILIBS)
 saverSHBINLDLIBS=-lm
 dotsSHBINLDLIBS=-lm
 
-INCS=-I../include -I/usr/local/include
+INCS=-I../include
 
 SUBDIRS = titler vr
-SHBINS = demo saver showaccel mandel speed dots testpattern texttest \
+SHBINS = findleaks demo saver showaccel mandel speed dots testpattern texttest \
 stars subdemo checkmode te_demo flying_ggis rds # showaccel2
 
 ifeq ($(OS),OSF1)
