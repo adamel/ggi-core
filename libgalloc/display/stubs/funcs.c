@@ -387,7 +387,8 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		  "     State:%s%s%s%s%s%s%s\n",
 		  (ptr->res_state & GA_STATE_SEEABOVE) ? "^" : "*",
 		  count++, 
-		  (ptr->res_type & GA_RT_MOTOR) ? "motor" : "tank",
+		  ggiGAIsMotor(ptr) ? "motor" : 
+			(ggiGAIsCarb(ptr) ? "tank" : "carb"),
 		  GA_RTSTRING(ptr->res_type),
 		  GA_RTSUBSTRING(ptr->res_type),
 		  (ptr->res_state & GA_STATE_TAG_MASK), 
@@ -405,7 +406,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		if (size <= 0) break;
 		curr += tsize;
 
-		if ((ptr->props != NULL) && (ptr->res_type & GA_RT_MOTOR)) {
+		if ((ptr->props != NULL) && ggiGAIsMotor(ptr)) {
 			tsize = snprintf(curr, size, 
 					 "     +Props:  Available ROPs: %i\n"
 					 "              Positioning Dotgrid: "
@@ -437,7 +438,10 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 			if (size <= 0) break;
 			curr += tsize;
 		}
-		if ((ptr->props != NULL) && !(ptr->res_type & GA_RT_MOTOR)) {
+		if ((ptr->props != NULL) && ggiGAIsCarb(ptr)) {
+		  /* TODO */
+		}
+		if ((ptr->props != NULL) && ggiGAIsTank(ptr)) {
 			tsize = snprintf(curr, size, 
 					 "     +Props:  Graphtype %x"
 					 " Advanced Buffer Format %p\n"

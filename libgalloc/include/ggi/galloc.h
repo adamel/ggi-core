@@ -150,6 +150,8 @@ int ggiGAIsFailed(ggiGA_resource_handle handle);
 int ggiGAIsModified(ggiGA_resource_handle handle);
 
 int ggiGAIsMotor(ggiGA_resource_handle handle);
+int ggiGAIsTank(ggiGA_resource_handle handle);
+int ggiGAIsCarb(ggiGA_resource_handle handle);
 
 ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle);
 

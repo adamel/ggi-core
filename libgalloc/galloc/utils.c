@@ -720,8 +720,8 @@ int ggiGAModeCapSanity(ggiGA_resource_handle r) {
 	if ((r->next == NULL) || !(r->res_state & GA_STATE_CAP))
 		return GALLOC_OK; /* Nope. */
 
-	LIB_ASSERT (r->next->res_type & GA_RT_MOTOR);
-	if (!(r->next->res_type & GA_RT_MOTOR)) return GALLOC_EUNAVAILABLE;
+	LIB_ASSERT (ggiGAIsMotor(r->next));
+	if (!ggiGAIsMotor(r->next)) return GALLOC_EUNAVAILABLE;
 	LIB_ASSERT (r->next->props != NULL);
 	if (r->next->props == NULL) return GALLOC_ESPECIFY;
 	{
@@ -749,8 +749,8 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res) {
 	/* If this was called on a tank, then we presume this is a
 	 * motor-only resource, and the caller will want to return
 	 * GALLOC_EUNAVAILABLE rather than GALLOC_EFAILED */
-	LIB_ASSERT (res->res_type & GA_RT_MOTOR);
-	if (!(res->res_type & GA_RT_MOTOR)) return GALLOC_EUNAVAILABLE;
+	LIB_ASSERT (ggiGAIsMotor(res));
+	if (!ggiGAIsMotor(res)) return GALLOC_EUNAVAILABLE;
 
 	LIB_ASSERT (res->props != NULL);
 	if (res->props == NULL) return GALLOC_ESPECIFY;
@@ -761,8 +761,8 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res) {
 		return GALLOC_OK; /* Nope. */
 
 	cap = res->next;
-	LIB_ASSERT (cap->res_type & GA_RT_MOTOR);
-	if (!(cap->res_type & GA_RT_MOTOR)) return GALLOC_EUNAVAILABLE;
+	LIB_ASSERT (ggiGAIsMotor(cap));
+	if (!ggiGAIsMotor(cap)) return GALLOC_EUNAVAILABLE;
 	LIB_ASSERT (cap->props != NULL);
 	if (cap->props == NULL) return GALLOC_ESPECIFY;
 	

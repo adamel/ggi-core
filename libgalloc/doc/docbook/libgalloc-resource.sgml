@@ -228,11 +228,12 @@ you to read or modify the images of the characters.
 </para>
 </sect2>
 </sect1>
-<sect1 id="resource-motor">
-<title>Motors and Tanks</title>
+<sect1 id="resource-variant">
+<title>Variants: Motors, Tanks, and Carbs</title>
 <para>
-The flag GA_RT_MOTOR, if set indicates that the resource is a motor
-resource; if it is not set, the resource is usually a tank resource.
+The flag GA_RT_MOTOR, if set, indicates that the resource is a motor
+resource; The flag GA_RT_CARB, if set, indicates that the resource is
+a carb resource;  if neither flag is set, the resource is a tank resource.
 </para>
 <para>
 Motor resources represent the capabilities of the target to perform
@@ -248,8 +249,16 @@ with a tank.  Think of the tank as ammunition, and the motor as a gun:
 as long as the bullets are the right type, they can be used in any gun.
 </para>
 <para>
-Motor and tank resources use the resource properties structure differently.
-For more detailed information, see the section on resource properties.
+Carb resources are halfway between motors and tanks, both in meaning and
+in fact.  A carb resource defines a mixing, blending, or other operation
+which is performed on data from one or more tank resources while it is on 
+its way to the motor for positioning.  This can be a software or hardware 
+operation.
+</para>
+<para>
+Motor, tank, and carb resources all use the resource properties structure 
+differently, and are called "resource variants".  For more detailed 
+information, see the section on resource properties.
 </para>
 </sect1>
 <sect1 id="resource-reqlist">
