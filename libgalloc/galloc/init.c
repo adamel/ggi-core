@@ -95,23 +95,8 @@ static int changed(ggi_visual_t vis, int whatchanged)
 
 		clearfuncs(LIBGGI_GALLOCEXT(vis));
 
-#if 0
-#warning Ugly, wrong, deplorable hack:
-		for(i=1; ((i > -1) && (ggiGetAPI(vis, i, api, args) == 0));i--)
-		{
-		        strcat(api,"-galloc");
-			fname = ggMatchConfig(_gallocConfigHandle, api, NULL);
-			if (fname == NULL) {
-				/* No special implementation for this sublib */
-				continue;
-			}
-			lib = ggiExtensionLoadDL(vis, fname, args, NULL,
-						 SUBLIB_PREFIX);
-		}
-		for(i=2; ggiGetAPI(vis, i, api, args) == 0; i++) {
-#else
-		for(i=0; ggiGetAPI(vis, i, api, args) == 0; i++) {
-#endif
+		for(i = 0; ggiGetAPI(vis, i, api, args) == 0; i++) {
+
 		        strcat(api,"-galloc");
 			fname = ggMatchConfig(_gallocConfigHandle, api, NULL);
 			if (fname == NULL) {
@@ -232,37 +217,31 @@ err0:
 int ggiGADetach(ggi_visual_t vis)
 {
 	int rc;
+	ggiGA_resource_list cur_reslist = NULL;
+	void *priv = NULL;
+
 	GALLOCDPRINT_CORE("ggiGADetach(%p) called\n", vis);
 
-	if (LIBGGI_EXTAC(vis, _gallocID) > 1) {
-		rc = ggiExtensionDetach(vis, _gallocID);
-		LIB_ASSERT(rc != 0);
-		return rc;
-	}	/* if */
+	cur_reslist = LIBGGI_GALLOCEXT(vis)->current_reslist;
+	priv = LIBGGI_GALLOCEXT(vis)->priv;
+
+	rc = ggiExtensionDetach(vis, _gallocID);
+	if (rc != 0) return rc;
 
 
 	/* Free the currently active request structure
 	 * if not already.
 	 */
-	if (LIBGGI_GALLOCEXT(vis)->current_reslist != NULL) {
-		ggiGAEmptyList(&(LIBGGI_GALLOCEXT(vis)->current_reslist));
+	if (cur_reslist != NULL) {
+		ggiGAEmptyList(&cur_reslist);
 	}	/* if */
 
 	/* Free what's on the the priv sublib hook
 	 * (should be free already!)
 	 */
-	if (LIBGGI_GALLOCEXT(vis)->priv != NULL) {
-		free (LIBGGI_GALLOCEXT(vis)->priv);
+	if (priv != NULL) {
+		free(priv);
 	}	/* if */
-
-	/* Free the galloc visual-extension structure itself.
-	 */
-	if (LIBGGI_GALLOCEXT(vis) != NULL) {
-		free (LIBGGI_GALLOCEXT(vis));
-	}	/* if */
-
-	rc = ggiExtensionDetach(vis, _gallocID);
-	LIB_ASSERT(rc == 0);
 
 	return rc;
 }	/* ggiGADetach */
