@@ -7,11 +7,13 @@ TODO:
 Pr Task						Developer
 
 ++ Fix that damned pthread-locking		becka
+   Status: Bug is in glibc/lpthread. 
+   Workaround required.
 
 ++ move all these input drivers to GII system		
 	terminfo				mentalguy	0%
+	xf86dga					marcus		0%
 	tele					andrew		0%
-	xf86dga					???
 
 ++ Improve speed.c to do more regression tests  becka		2%
    Add a test script that runs the tests on a selected set of
@@ -39,7 +41,8 @@ CHECKed working:
 	fbdev						Andrew		100%
 	glide						Marcus,Andrew	100%
 	svgalib						Andrew		100%
-
+	vgagl, mansync, vgagl, sub			(nothing to do)
+	kgi						(doesn't work anyway)
 
 DONE:
 ++ Change giving %p pointer to targets to a 	becka
