@@ -6,7 +6,7 @@
  * This is a demonstration of LibGGI's functions and can be used as a
  * reference programming example.
  *
- *   This software is placed in the public domain and can be used freely
+ *   This program is placed in the public domain and can be used freely
  *   for any purpose. It comes with absolutely NO WARRANTY, either
  *   expressed or implied, including, but not limited to the implied
  *   warranties of merchantability or fitness for a particular purpose.
@@ -132,6 +132,15 @@ int main(int argc, char **argv)
 		ggiExit();
 		exit(1);
 	}
+
+	if (GT_SCHEME(mode.graphtype) != GT_TRUECOLOR) {
+		fprintf(stderr, "te_demo: Display is not truecolor !\n");
+		ggiClose(vis);
+		ggiExit();
+		exit(1);
+	}
+	
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
 	fprintf(stderr, "te_demo: Mode is: ");
 	ggiFPrintMode(stderr, &mode);
