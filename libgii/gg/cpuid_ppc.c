@@ -46,6 +46,9 @@ enum gg_swartype ggGetSwarType(void)
  *        Altivec and SPE (Signal Processing Engine)
  *        HW_VECTORUNIT provides no way to distinguish
  *        between them.
+ *        SPE is found in Motorola's E500 core. The
+ *        first PowerPC to contain the E500 core is
+ *        the MPC8540.
  * - Solaris has no <sys/sysctl.h> header. Since Solaris
  *   doesn't run on ppc, this doesn't matter.
  *   But as a System V OS, it raises the question if this
