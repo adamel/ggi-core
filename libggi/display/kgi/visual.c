@@ -35,6 +35,7 @@
 
 #include <ggi/display/kgi.h>
 #include <ggi/internal/gg_replace.h>
+#include <ggi/internal/ggi_debug.h>
 
 static const gg_option optlist[] =
 {

@@ -26,6 +26,7 @@
 #define _Gx00_ACCEL_H
 
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include "kgi/config.h"
 #include <ggi/display/kgi.h>
