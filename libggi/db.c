@@ -20,6 +20,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.12  1998/08/23 14:21:11  marcus
+ *	Added some LIBGGI_ASSERT checks.
+ *	
  *	Revision 1.11  1998/08/21 12:29:26  marcus
  *	Fixed some bugs, added descriptions for internal functions.
  *	Changed _ggi_db_add_buffer to return the position of the added buffer
@@ -122,6 +125,9 @@ ggi_directbuffer *_ggi_db_get_new(void)
 */
 int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf)
 {
+	LIBGGI_ASSERT(dbl == NULL, "_ggi_db_add_buffer: list is NULL");
+	LIBGGI_ASSERT(dbl == NULL, "_ggi_db_add_buffer: buffer is NULL");
+
 	dbl->num++;
 	dbl->bufs = _ggi_realloc(dbl->bufs, sizeof(ggi_directbuffer *) * dbl->num);
 	dbl->bufs[dbl->num-1] = buf;
@@ -136,6 +142,9 @@ int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf)
 */
 int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 {
+	LIBGGI_ASSERT(dbl == NULL, "_ggi_db_del_buffer: list is NULL");
+	LIBGGI_ASSERT(dbl->num <= 0, "_ggi_db_del_buffer: called for empty list");
+
 	dbl->num--;
 	free(dbl->bufs[idx]);
 	memcpy(dbl->bufs+idx, dbl->bufs+idx+1, (dbl->num-idx)*sizeof(ggi_directbuffer));
