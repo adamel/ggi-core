@@ -400,9 +400,9 @@ Further the LL_ROP_KEY_CMP bit designates the ability to "key" on the result
 of this "addition".
 </para>
 <para>
-The LL_ROP_TESSLATE, LL_ROP_XWRAP, and LL_ROP_YWRAP values are used for 
+The LL_ROP_TESSELATE, LL_ROP_XWRAP, and LL_ROP_YWRAP values are used for 
 "pattern fills".  They apply only to the source, or operand1.  
-LL_ROP_TESSLATE indicates that the ROP can take a pattern inside a tank
+LL_ROP_TESSELATE indicates that the ROP can take a pattern inside a tank
 and repeat it many times to fill a larger region with that pattern.
 The others indicate that the pattern can be "pinned", such that the
 resulting fill begins at some offset inside the pattern, rather than
