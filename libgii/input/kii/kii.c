@@ -9,6 +9,7 @@
 #include <sys/time.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <ggi/internal/gii_debug.h>
 
 #include "kii.h"
 
@@ -125,12 +126,12 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		return errno;
 	}
 
-	fprintf(stderr, "identified to mapper %s-%i.%i.%i-%i\n",
-		identify.result.mapper,
-		identify.result.mapper_version.major,
-		identify.result.mapper_version.minor,
-		identify.result.mapper_version.patch,
-		identify.result.mapper_version.extra);
+	GIIDPRINT("Identified to KII mapper %s-%i.%i.%i-%i.\n",
+		  identify.result.mapper,
+		  identify.result.mapper_version.major,
+		  identify.result.mapper_version.minor,
+		  identify.result.mapper_version.patch,
+		  identify.result.mapper_version.extra);
 
 #if 0
 	memset(&(*ctx)->keymap_info, 0, sizeof((*ctx)->keymap_info));
@@ -142,14 +143,14 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		return errno;
 	}
 
-	fprintf(stderr, "keymap info: fn_buf_size %i, fn_str_size %i, "
-		"keymin %i, keymax %i, keymap_size %i, combine_size %i",
-		(*ctx)->keymap_info.fn_buf_size,
-		(*ctx)->keymap_info.fn_str_size,
-		(*ctx)->keymap_info.keymin,
-		(*ctx)->keymap_info.keymax,
-		(*ctx)->keymap_info.keymap_size,
-		(*ctx)->keymap_info.combine_size);
+	GIIDPRINT("keymap info: fn_buf_size %i, fn_str_size %i, "
+		  "keymin %i, keymax %i, keymap_size %i, combine_size %i",
+		  (*ctx)->keymap_info.fn_buf_size,
+		  (*ctx)->keymap_info.fn_str_size,
+		  (*ctx)->keymap_info.keymin,
+		  (*ctx)->keymap_info.keymax,
+		  (*ctx)->keymap_info.keymap_size,
+		  (*ctx)->keymap_info.combine_size);
 #endif
 
 	return KII_EOK;
