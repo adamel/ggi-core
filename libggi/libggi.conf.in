@@ -86,17 +86,5 @@ generic-ioctl 			default/ioctl.@DLLEXT@
 # Fbdev accels
 .include @ggi_confdir@/targets/fbdev.conf
 
-# libGGI2D configuration
-.include @ggi_confdir@/libggi2d.conf
-
-# libGGI3D configuration
-.include @ggi_confdir@/libggi3d.conf
-
-# libGGImisc configuration
+# libGGImisc extension
 .include @ggi_confdir@/libggimisc.conf
-
-# libGGIwmh extension
-.include @ggi_confdir@/libggiwmh.conf
-
-# libGGImesa support
-.include @ggi_confdir@/ggimesa.conf
