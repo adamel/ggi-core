@@ -75,7 +75,7 @@ libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
 	$(cleanup_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) \
-	-version-info 0:8:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
+	-version-info 0:9:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
