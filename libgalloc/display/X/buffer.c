@@ -49,14 +49,15 @@ int check_buffer(ggi_visual_t vis,
 	ggi_mode mode;
 
 	sint16 *width,*height;
+	uint32 *linear_size;
 	ggi_graphtype *depth;
-	int maxwidth, maxheight, maxdepth;
+	int maxwidth, maxheight, maxsize, maxdepth;
 
 	int dbnum;
 	int res_state;
 	int storage_need, storage_ok;
 
-	int rc = GALLOC_EUNAVAILABLE;
+	int rc = GALLOC_EFAILED;
 
 
 	LIB_ASSERT(handle != NULL);
@@ -320,11 +321,11 @@ if ( ((storage_need & GA_STORAGE_DONTCARE) && (try == 2))	\
 #define GA_CHECK_CAP_AUTO(exit, error)				\
 								\
 if ((cap_width == GGI_AUTO) || (cap_width > maxwidth))		\
-        cap_width = maxwidth;					\
+	cap_width = maxwidth;					\
 if ((cap_height == GGI_AUTO) || (cap_height > maxheight))	\
-        cap_height = maxheight;					\
+	cap_height = maxheight;					\
 if ((cap_depth == GT_AUTO) || (cap_depth > maxdepth))		\
-        cap_depth = maxdepth;
+	cap_depth = maxdepth;
 
 
 		GA_CHECK_CAP_2D(handle, cap,
@@ -345,13 +346,240 @@ buffer_err:
 		goto err0;
 
 
+
 	case (GA_RT_BUFFER_SWATCH & GA_RT_SUBTYPE_MASK):
 
-		/* not implemented yet */
-		goto swatch_err;
+		if (storage_need & GA_STORAGE_RAM) goto swatch_buffer_err;
 
-swatch_err:
+		/* Get maximum size the resource can have
+		 */
+		if (lastmode != NULL) {
+			struct ggiGA_mode *ga_mode;
+
+			ga_mode = ((struct ggiGA_mode *)lastmode->priv);
+			memcpy(&mode, &ga_mode->mode, sizeof(ggi_mode));
+
+			maxwidth = mode.virt.x;
+			maxheight = mode.virt.y;
+			maxdepth = mode.graphtype;
+		} else {
+			ggiGetMode(vis, &mode);
+			maxwidth = mode.virt.x;
+			maxheight = mode.virt.y;
+			maxdepth = mode.graphtype;
+		}	/* if */
+
+		/* Swatch buffers have always the same pixelformat
+		 * as the main mode.
+		 */
+		maxsize = maxwidth * maxheight;
+
+
+
+		/* Get requested size
+		 */
+#warning You have to convert the dots/max_div into pixels here
+
+		linear_size = &(handle->props->size.linear);
+		depth = &(handle->props->sub.tank.gt);
+
+		LIB_ASSERT(linear_size[0] >= 0);
+		LIB_ASSERT(depth[0] >= 0);
+
+		GALLOCDPRINT_TARGET("%s:%s:%i: "
+			"handle->props->size.area.x (%i),\n"
+			"handle->props->size.area.y (%i),\n"
+			"handle->props->size.linear (%i),\n"
+			"handle->props->sub.tank.gt (%i,%i)\n",
+			DEBUG_INFO,
+			handle->props->size.area.x,
+			handle->props->size.area.y,
+			handle->props->size.linear,
+			GT_SIZE(handle->props->sub.tank.gt),
+			GT_ByPP(handle->props->sub.tank.gt));
+
+		if ((linear_size[0] < 0) || (GT_ByPP(depth[0]) < 0)) {
+			/* either user error or overflow bug */
+			goto swatch_buffer_err;
+		}	/* if */
+
+		LIB_ASSERT(linear_size[0] >= 0);
+		LIB_ASSERT(depth[0] >= 0);
+
+		/* Check GGI_AUTO's */
+		GA_CHECK_GGIAUTO_1D(handle, maxsize, maxdepth);
+
+		LIB_ASSERT(linear_size[0] > 0);
+		LIB_ASSERT(depth[0] > 0);
+
+
+#define GA_CHECK_BUFFER(exit, error)				\
+								\
+{								\
+int try = 0;							\
+								\
+if (storage_need != GA_STORAGE_DONTCARE) try = 2;		\
+								\
+for (; try <= 2; try++) {					\
+								\
+if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
+   || (storage_need & GA_STORAGE_VRAM) )			\
+{								\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
+			DEBUG_INFO);				\
+	dbnum = ggiDBGetNumBuffers(vis);			\
+	if (dbnum == 0) {					\
+		GALLOCDPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
+			DEBUG_INFO);				\
+		/* no directbuffer available */			\
+		if (storage_need == GA_STORAGE_DONTCARE) {	\
+			continue;	/* Try next */		\
+		}	/* if */				\
+								\
+		rc = GALLOC_EFAILED;				\
+		goto error;					\
+	}	/* if */					\
+								\
+	/* FIXME: Check size and depth here			\
+	 */							\
+	rc = GALLOC_OK;						\
+	handle->storage_share |= GA_SHARE_SHAREABLE;		\
+	handle->storage_ok =					\
+			(GA_STORAGE_DIRECT | GA_STORAGE_VRAM);	\
+	goto exit;						\
+}	/* if */						\
+								\
+								\
+if ( ((storage_need == GA_STORAGE_DONTCARE) && (try == 1))	\
+   || (storage_need & GA_STORAGE_VIRT) )			\
+{								\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%i\n",	\
+		DEBUG_INFO, linear_size[0], GT_ByPP(depth[0]));	\
+	buffer->buf = malloc(linear_size[0] * GT_ByPP(depth[0]));	\
+	if (!buffer->buf) {					\
+		GALLOCDPRINT_TARGET("%s:%s:%i: not enough memory\n",	\
+			DEBUG_INFO);				\
+								\
+		/* not enough memory available */		\
+		if (storage_need == GA_STORAGE_DONTCARE) {	\
+			buffer->buf = NULL;			\
+			continue;	/* Try next */		\
+		}	/* if */				\
+								\
+		rc = GGI_ENOMEM;				\
+		goto error;					\
+	}	/* if */					\
+								\
+	free(buffer->buf);					\
+	buffer->buf = NULL;					\
+								\
+	rc = GALLOC_OK;						\
+	handle->storage_share |= GA_SHARE_SHAREABLE;		\
+	handle->storage_ok = GA_STORAGE_VIRT;			\
+	goto exit;						\
+}	/* if */						\
+								\
+								\
+if ( ((storage_need & GA_STORAGE_DONTCARE) && (try == 2))	\
+   || (storage_need & GA_STORAGE_SECONDARY) )			\
+{								\
+	/* int fd; */						\
+								\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
+			DEBUG_INFO);				\
+	/* Should we emulate MMIO-access by using mmap()	\
+	 * or should we use a filedescriptor directly?		\
+	 */							\
+	/* if (!buffer->filename) goto error; */		\
+	/*							\
+	fd = open(buffer->filename,				\
+		O_CREAT | O_TRUNC | O_RDWR, 0600);		\
+	if (fd < 0) goto fail_dontcare;				\
+								\
+	close(fd);						\
+								\
+	rc = GALLOC_OK;						\
+	handle->storage_ok = GA_STORAGE_SECONDARY;		\
+	goto exit;						\
+	*/							\
+	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY not implemented\n",	\
+			DEBUG_INFO);				\
+	rc = GALLOC_EFAILED;					\
+}	/* if */						\
+								\
+}	/* for */						\
+}
+
+
+		/* Handle GA_STATE_NOCHANGE */
+		if (res_state & GA_STATE_NOCHANGE) {
+			if ((linear_size[0] > maxsize)
+			   || (depth[0] != maxdepth))
+			{
+				rc = GALLOC_EFAILED;
+				goto swatch_buffer_err;
+			}	/* if */
+
+			GA_CHECK_BUFFER(swatch_buffer_exit, swatch_buffer_err);
+			if (rc < GALLOC_OK) goto swatch_buffer_err;
+			goto swatch_buffer_exit;
+		}	/* if */
+
+
+		/* Is there a CAP ?
+		 */
+		if (!ggiGAIsCAP(handle->next)) {
+			/* No cap */
+
+			if (linear_size[0] > maxsize) {
+				linear_size[0] = maxsize;
+				handle->res_state |= GA_STATE_MODIFIED;
+			}	/* if */
+			if (depth[0] != maxdepth) {
+				depth[0] = maxdepth;
+				handle->res_state |= GA_STATE_MODIFIED;
+			}	/* if */
+
+			LIB_ASSERT((linear_size[0] * GT_ByPP(depth[0])) > 0);
+
+			GA_CHECK_BUFFER(swatch_buffer_exit, swatch_buffer_err);
+			if (rc < GALLOC_OK) goto swatch_buffer_err;
+			goto swatch_buffer_exit;
+		}	/* if */
+
+
+		/* Check CAP props */
+		cap = handle->next;
+
+
+#define GA_CHECK_CAP_AUTO(exit, error)				\
+								\
+if ((cap_size == GGI_AUTO) || (cap_size > maxsize))		\
+	cap_size = maxsize;					\
+if ((cap_depth == GT_AUTO) || (cap_depth != maxdepth))		\
+	cap_depth = maxdepth;					\
+if (linear_size[0] != maxdepth) {				\
+	linear_size[0] = maxdepth;				\
+	handle->res_state |= GA_STATE_MODIFIED;			\
+}	/* if */
+
+
+		GA_CHECK_CAP_1D(handle, cap,
+				GA_CHECK_CAP_AUTO, GA_CHECK_BUFFER,
+				rc, buffer_exit, buffer_err);
+
+#undef GA_CHECK_BUFFER
+#undef GA_CHECK_CAP_AUTO
+
+
+swatch_buffer_exit:
+		GALLOCDPRINT_TARGET("%s:%s:%i: success\n", DEBUG_INFO);
+		goto exit;
+
+swatch_buffer_err:
+		GALLOCDPRINT_TARGET("%s:%s:%i: failure\n", DEBUG_INFO);
 		goto err0;
+
 	}	/* switch */
 
 
