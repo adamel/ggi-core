@@ -152,6 +152,7 @@ int _ggi_palemu_Flush(ggi_visual *vis)
 
 int _ggi_palemu_Open(ggi_visual *vis)
 {
+	int rc;
 	ggi_palemu_priv *priv = PALEMU_PRIV(vis);
 
 
@@ -161,10 +162,10 @@ int _ggi_palemu_Open(ggi_visual *vis)
 
 	/* set the parent mode */
 	
-	if (ggiSetMode(priv->parent, &priv->mode) < 0) {
-
+	rc = ggiSetMode(priv->parent, &priv->mode);
+	if (rc < 0) {
 		GGIDPRINT("display-palemu: Couldn't set parent mode.\n");
-		return -1;
+		return rc;
 	}
 
 	GGIDPRINT("display-palemu: parent is %d/%d\n",
