@@ -42,13 +42,9 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBGALLOC
-extern uint32     _gallocDebugState;
-extern int        _gallocDebugSync;
-#else
-IMPORTVAR uint32  _gallocDebugState;
-IMPORTVAR int     _gallocDebugSync;
-#endif
+GGIGAAPIVAR uint32     _gallocDebugState;
+GGIGAAPIVAR int        _gallocDebugSync;
+
 __END_DECLS
 
 

@@ -68,6 +68,10 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
   return 0;
 }
 
+
+EXPORTFUNC
+int GALLOCdl_terminfo_galloc(int func, void **funcptr);
+
 int GALLOCdl_terminfo_galloc(int func, void **funcptr)
 {
       switch (func) {

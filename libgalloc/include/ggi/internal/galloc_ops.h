@@ -81,7 +81,9 @@ int ggiGAPrepend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
 
 /* Append a copy of the resource at "handle" to the list "*list". 
  */
-int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
+GGIGAAPIFUNC int ggiGAAppend(
+	ggiGA_resource_handle handle,
+	ggiGA_resource_list *list);
 
 
 /* Removes (and frees) the resource pointed to by "handle" out of the 
@@ -89,7 +91,9 @@ int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list);
  * reference, as this may change the pointer to the
  * list (e.g. to NULL to indicate that the list is now empty.)
  */
-int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
+GGIGAAPIFUNC int ggiGARemove(
+	ggiGA_resource_list *list,
+	ggiGA_resource_handle *handle);
 
 
 /* Removes (and frees) the resource pointed to by "handle" out of the 
@@ -98,7 +102,7 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
  * list (e.g. to NULL to indicate that the list is now empty.)
  */
 int ggiGARemoveWithCap(ggiGA_resource_list *list,
-			ggiGA_resource_handle *handle);
+		       ggiGA_resource_handle *handle);
 
 /* Frees a handle, setting the handle to NULL when done, but takes
  * care not to free any mutual props.  The handle should of course 
@@ -111,20 +115,26 @@ int ggiGAFreeDetachedHandle(ggiGA_resource_list list,
 /* Create a copy of a linked list of resource structures and any associated
  * private data.
  */
-int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out);
+GGIGAAPIFUNC int ggiGACopyList(
+	ggiGA_resource_list in,
+	ggiGA_resource_list *out);
 
 /* Link the list "this" to the end of the list "tothis".  No copying is done.
  * "tothis" is passed by reference, as this may change the pointer to that
  * list (e.g. from NULL to a real value if the list was empty.)
  */
-int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis);
+GGIGAAPIFUNC int ggiGAAppendList(
+	ggiGA_resource_list this,
+	ggiGA_resource_list *tothis);
 
 /* Take any extra resources from the end of "list" and put them on the end
  * of "onto", then empty the previous resources in "list".  This is used
  * by extensions in their lazy-API Create functions to keep the global
  * request list in sync without changing existing handles.
  */
-int ggiGASpliceList(ggiGA_resource_list *onto, ggiGA_resource_list *list);
+GGIGAAPIFUNC int ggiGASpliceList(
+	ggiGA_resource_list *onto,
+	ggiGA_resource_list *list);
 
 /* Link "tothis" to the end of "this" (syntax sugar).  Note swapped types. */
 #define ggiGAPrependList(this, tothis)      \
@@ -138,16 +148,17 @@ int ggiGASpliceList(ggiGA_resource_list *onto, ggiGA_resource_list *list);
  * know the converse.)  This is a very internal function you must know
  * what you are doing to use correctly.
  */
-ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list, 
-					ggiGA_resource_handle handle);
+ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list,
+				       ggiGA_resource_handle handle);
 
 /* Find the last resource in the compound resource to which "handle"
  * belongs.  The "list" parameter is not needed now, but may be if we
  * change the list structure.  "handle" should not be a CAP, and CAPs
  * are not returned, rather the resource before them is. 
  */
-ggiGA_resource_handle ggiGAFindLastSeeabove(ggiGA_resource_list list,
-					    ggiGA_resource_handle handle);
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindLastSeeabove(
+	ggiGA_resource_list list,
+	ggiGA_resource_handle handle);
 
 
 /* Finds and returns the handle of the first (successful) GA_RT_FRAME
@@ -162,8 +173,9 @@ ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist);
  * successful" we mean that if a failure is found before "handle", the search
  * returns NULL, not the last one that would have succeeded.
  */
-ggiGA_resource_handle ggiGAFindLastMode(ggiGA_resource_list reslist,
-					ggiGA_resource_handle handle);
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindLastMode(
+	ggiGA_resource_list reslist,
+	ggiGA_resource_handle handle);
 
 ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
 
@@ -178,22 +190,23 @@ ggiGA_resource_list ggiGAReverseList(ggiGA_resource_list list);
  */
 
 
-int ggiGAAddSeeabove(ggiGA_resource_list *reqlist, 
+GGIGAAPIFUNC int ggiGAAddSeeabove(ggiGA_resource_list *reqlist, 
                      struct ggiGA_resource_props *props, 
                      enum ggiGA_resource_type rt, 
                      ggiGA_resource_handle *handle);
 
 int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
 
-int ggiGAIsCap(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsCap(ggiGA_resource_handle handle);
 
-ggiGA_resource_handle ggiGAFindCompoundHead(ggiGA_resource_list list,
-					    ggiGA_resource_handle handle);
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAFindCompoundHead(
+	ggiGA_resource_list list,
+	ggiGA_resource_handle handle);
 
 int ggiGAIsSeeabove(ggiGA_resource_handle handle);
 
 int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
-                              ggiGA_resource_handle handle);
+			      ggiGA_resource_handle handle);
 
 
 /* Basic sanity check functions for resources and their caps. */

@@ -30,18 +30,23 @@
 #define _GGI_GALLOC_H
 
 #include <ggi/ggi.h>
+#include <ggi/galloc-defs.h>
 
 __BEGIN_DECLS
 
 
 
+/* Get the master config dir
+ */
+GGIGAAPIFUNC const char *ggiGAGetConfDir(void);
+
 /* Extension management
  */
-int ggiGAInit(void);
-int ggiGAExit(void);
+GGIGAAPIFUNC int ggiGAInit(void);
+GGIGAAPIFUNC int ggiGAExit(void);
 
-int ggiGAAttach(ggi_visual_t vis);
-int ggiGADetach(ggi_visual_t vis);
+GGIGAAPIFUNC int ggiGAAttach(ggi_visual_t vis);
+GGIGAAPIFUNC int ggiGADetach(ggi_visual_t vis);
 
 
 /* Structure:
@@ -99,34 +104,34 @@ typedef struct ggiGA_resource *ggiGA_resource_taghandle;
 
 
 /* See manual page ggiGAGet(3GGI) */
-int ggiGACheck(ggi_visual_t vis, ggiGA_resource_list request,
+GGIGAAPIFUNC int ggiGACheck(ggi_visual_t vis, ggiGA_resource_list request,
 	       ggiGA_resource_list *result);
 
-int ggiGASet(ggi_visual_t vis, ggiGA_resource_list request,
+GGIGAAPIFUNC int ggiGASet(ggi_visual_t vis, ggiGA_resource_list request,
 	     ggiGA_resource_list *result);
 
 #define ggiGAGet(vis, result)	ggiGACheck(vis, NULL, result);
 
-ggiGA_resource_handle ggiGAHandle(ggiGA_resource_list reslist,
-				  ggiGA_resource_list reqlist,
-				  ggiGA_resource_handle reqhandle);
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAHandle(ggiGA_resource_list reslist,
+					    ggiGA_resource_list reqlist,
+					    ggiGA_resource_handle reqhandle);
 
 
 
 /* See manual page ggiGARelease */
-int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
+GGIGAAPIFUNC int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
 		 ggiGA_resource_handle *handle);
 
 int ggiGAReleaseVis(ggi_visual_t vis, ggiGA_resource_list *list,
 		ggiGA_resource_handle *handle);
 
-int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
+GGIGAAPIFUNC int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 		ggiGA_resource_handle *handle);
 
 
 
 /* See manual page ggiGAanprintf(3GGI) */
-int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list, 
+GGIGAAPIFUNC int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list, 
 		  size_t size, char *format, char **out);
 
 
@@ -137,15 +142,15 @@ int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list,
 
 /* See manual page ggiGAEmptyList(3GGI) */
 int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle);
-int ggiGAEmptyList(ggiGA_resource_list *list);
+GGIGAAPIFUNC int ggiGAEmptyList(ggiGA_resource_list *list);
 
 int ggiGAEmptyFailures(ggiGA_resource_list *list);
 
 
 /* See manual page ggiGAAdd(3GGI) */
-int ggiGAAdd(ggiGA_resource_list *reqlist,
-	     struct ggiGA_resource_props *props, 
-	     enum ggiGA_resource_type t, ggiGA_resource_handle *handle);
+GGIGAAPIFUNC int ggiGAAdd(ggiGA_resource_list *reqlist,
+	struct ggiGA_resource_props *props, 
+	enum ggiGA_resource_type t, ggiGA_resource_handle *handle);
 
 int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
 		 ggi_mode *mode, ggi_directbuffer *db,
@@ -153,34 +158,35 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 
 
 /* See manual page ggiGAGetProperties(3GGI) */
-int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop);
-int ggiGAClearCarbProperties(struct ggiGA_resource_props *prop);
-int ggiGAClearTankProperties(struct ggiGA_resource_props *prop);
+GGIGAAPIFUNC int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop);
+GGIGAAPIFUNC int ggiGAClearCarbProperties(struct ggiGA_resource_props *prop);
+GGIGAAPIFUNC int ggiGAClearTankProperties(struct ggiGA_resource_props *prop);
 
-struct ggiGA_resource_props *ggiGAGetProperties(ggiGA_resource_handle handle);
+GGIGAAPIFUNC struct ggiGA_resource_props *ggiGAGetProperties(
+	ggiGA_resource_handle handle);
 
 
 
-ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
+GGIGAAPIFUNC ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
 ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle);
 
 
 
 /* See manual page ggiGAIsFailed(3GGI) */
-int ggiGAIsFailed(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsFailed(ggiGA_resource_handle handle);
 int ggiGAIsModified(ggiGA_resource_handle handle);
 
-int ggiGAIsMotor(ggiGA_resource_handle handle);
-int ggiGAIsTank(ggiGA_resource_handle handle);
-int ggiGAIsCarb(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsMotor(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsTank(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsCarb(ggiGA_resource_handle handle);
 
-ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle);
+GGIGAAPIFUNC ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle);
 
 
 /* returns the first tank after tank. If tank == NULL, then it returns the
  * first tank, it'll find.
  */
-ggiGA_resource_handle ggiGAMotorGetTank(ggiGA_resource_list list,
+GGIGAAPIFUNC ggiGA_resource_handle ggiGAMotorGetTank(ggiGA_resource_list list,
 				ggiGA_resource_handle motor,
 				ggiGA_resource_handle tank);
 
@@ -190,17 +196,18 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 				ggiGA_resource_handle carb);
 
 
-int ggiGATagOnto(ggiGA_resource_list reslist,
+GGIGAAPIFUNC int ggiGATagOnto(ggiGA_resource_list reslist,
 			   ggiGA_resource_handle motor,
 			   ggiGA_resource_handle handle);
 
 
 /* See manual page ggiGAAddSimpleMode(3GGI) */
-int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
-                       int xsize, int ysize,
-                       int frames,
-                       ggi_graphtype type,
-                       ggiGA_resource_handle *handle);
+GGIGAAPIFUNC int ggiGAAddSimpleMode(ggi_visual_t vis,
+		ggiGA_resource_list *reqlist,
+		int xsize, int ysize,
+		int frames,
+		ggi_graphtype type,
+		ggiGA_resource_handle *handle);
 
 int ggiGAAddTextMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 		     int cols,int rows,
@@ -273,7 +280,8 @@ int ggiGAConvDot2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 /* return-value GALLOC_OK indicates the present in the reslist.
  * return-value of != 0 indicates an error.
  */
-int ggiGAFind(ggiGA_resource_list list, ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAFind(ggiGA_resource_list list,
+	ggiGA_resource_handle handle);
 
 
 /* This function allows a new resource management structure to be 
@@ -281,8 +289,9 @@ int ggiGAFind(ggiGA_resource_list list, ggiGA_resource_handle handle);
  * to a request list. The structure content is copied, so it may be reused
  * or freed without affecting the newly created resource.
  */
-ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_resource_props *props,
-					    void *priv, size_t privlen);
+GGIGAAPIFUNC ggiGA_resource_handle ggiGACopyIntoResource(
+	struct ggiGA_resource_props *props,
+	void *priv, size_t privlen);
 
 
 /* This function allows a new resource management structure to be 
@@ -307,11 +316,11 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle);
 
 /* Returns the pointer of the next member of the list
  */
-ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
+GGIGAAPIFUNC ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
 
 /* As above, but skips the cap, if present
  */
-ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list);
+GGIGAAPIFUNC ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list);
 
 /* As above, but returns the previous member (or last member if handle == NULL)
  */
@@ -322,7 +331,7 @@ ggiGA_resource_list ggiGAGetPrevSkipCap(ggiGA_resource_list list,
 
 /* Set/Get a tag number to the handle.
  */
-int ggiGASetTag(ggiGA_resource_handle handle, tag_t tag);
+GGIGAAPIFUNC int ggiGASetTag(ggiGA_resource_handle handle, tag_t tag);
 int ggiGAGetTag(ggiGA_resource_handle handle);
 
 /* If the given handle has a nonzero tag value, this does nothing.
@@ -331,7 +340,8 @@ int ggiGAGetTag(ggiGA_resource_handle handle);
  * It returns 0, when no more tag-numbers are available and < 0 when an
  * error occured.
  */
-int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGASetAutoTag(ggiGA_resource_list reslist,
+	ggiGA_resource_handle handle);
 
 /* As above, but can only be called on compound heads.  Applies the
  * newly acquired tag group to all the resources in the compound.  Also
@@ -349,15 +359,15 @@ int ggiGASetAutoTagCompound(ggiGA_resource_list reslist,
  * tag group, if that is desired.
  */
 int ggiGAAddMutual(ggiGA_resource_list list,
-		    ggiGA_resource_handle *handle);
+		   ggiGA_resource_handle *handle);
 
 /* As above, but duplicates a whole compound.  Naturally, the first resource
  * in the new compound and the first on the old one are "mutual resources",
  * and+ * the second resource (if any) in the new compound and the second one in the
  * old one are "mutual resources" and so on.
  */
-int ggiGAAddMutualCompound(ggiGA_resource_list list,
-			   ggiGA_resource_handle *handle);
+GGIGAAPIFUNC int ggiGAAddMutualCompound(ggiGA_resource_list list,
+					ggiGA_resource_handle *handle);
 
 #if 0
 /* Set the private structure in a resource. Note: It frees, allocates, and
@@ -369,21 +379,25 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size);
 #endif
 
 /* See manual page ggiGAGetType(3GGI) */
-enum ggiGA_resource_type ggiGAGetType (ggiGA_resource_handle handle);
-enum ggiGA_resource_type ggiGASetType (ggiGA_resource_handle handle, 
-				    enum ggiGA_resource_type rt);
+GGIGAAPIFUNC enum ggiGA_resource_type ggiGAGetType(
+	ggiGA_resource_handle handle);
+GGIGAAPIFUNC enum ggiGA_resource_type ggiGASetType(
+	ggiGA_resource_handle handle,
+	enum ggiGA_resource_type rt);
 
 /* See manual page ggiGAGetState(3GGI) */
-enum ggiGA_resource_state ggiGAGetState (ggiGA_resource_handle handle);
-enum ggiGA_resource_state ggiGASetState (ggiGA_resource_handle handle,
-				      enum ggiGA_resource_state rs);
+GGIGAAPIFUNC enum ggiGA_resource_state ggiGAGetState(
+	ggiGA_resource_handle handle);
+GGIGAAPIFUNC enum ggiGA_resource_state ggiGASetState(
+	ggiGA_resource_handle handle,
+	enum ggiGA_resource_state rs);
 
 #define ggiGAAddStateFlag(handle, flag)	\
 	ggiGASetState(handle, ggiGAGetState(handle) | (flag))
 #define ggiGARemoveStateFlag(handle, flag)	\
 	ggiGASetState(handle, ggiGAGetState(handle) & ~(flag))
 
-unsigned int ggiGAGetCoordBase(ggiGA_resource_handle handle);
+GGIGAAPIFUNC unsigned int ggiGAGetCoordBase(ggiGA_resource_handle handle);
 
 
 enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
@@ -403,7 +417,7 @@ enum ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
  * and != 0 for shared.
  */
 int ggiGAIsShared(ggiGA_resource_handle handle);
-int ggiGAIsShareable(ggiGA_resource_handle handle);
+GGIGAAPIFUNC int ggiGAIsShareable(ggiGA_resource_handle handle);
 int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle);
 int ggiGAIsReadOnly(ggiGA_resource_handle handle);
 

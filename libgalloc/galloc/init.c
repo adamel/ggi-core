@@ -40,8 +40,8 @@
  */
 static int 	 _gallocLibIsUp       = 0;
 static void	*_gallocConfigHandle  = NULL;
-static char      _gallocconfstub[512] = GALLOCCONFFILE;
-static char     *_gallocconffile      = _gallocconfstub+GALLOCTAGLEN;
+static char      _gallocconfstub[512] = GALLOCCONFDIR;
+static char     *_gallocconfdir      = _gallocconfstub+GALLOCTAGLEN;
 
 int _gallocDebugSync = 0;
 uint32 _gallocDebugState = 0;
@@ -56,6 +56,21 @@ ggi_extid _gallocID = -1;
 
 
 #define SUBLIB_PREFIX	"GALLOCdl_"
+
+
+/* 
+ * Returns the directory where global config files are kept
+ */
+
+const char *ggiGAGetConfDir(void)
+{
+#ifdef __WIN32__
+	/* On Win32 we allow overriding of the compiled in path. */
+	const char *envdir = getenv("GGI_CONFDIR");
+	if (envdir) return envdir;
+#endif
+	return _gallocconfdir;
+}
 
 
 /* Dummy function which returns -1
@@ -135,6 +150,7 @@ int ggiGAInit(void)
 {
 	int err;
 	char *str;
+	char *conffile;
 
 	_gallocLibIsUp++;
 	if (_gallocLibIsUp > 1) return 0; /* Initialize only at first call. */
@@ -153,13 +169,23 @@ int ggiGAInit(void)
 	}	/* if */
 
 
-	err = ggLoadConfig(_gallocconffile, &_gallocConfigHandle);
+	conffile = malloc(strlen(ggiGAGetConfDir()) + 1
+			  + strlen(GALLOCCONFDIR) +1);
+	if (conffile == NULL) {
+		fprintf(stderr,"LibGAlloc: unable to allocate memory for config filename.\n");
+		return GGI_ENOMEM;
+	}
+	sprintf(conffile, "%s%c%s",
+		ggiGAGetConfDir(), '/', GALLOCCONFFILE);
+	err = ggLoadConfig(conffile, &_gallocConfigHandle);
 	if (err != GGI_OK) {
 		fprintf(stderr,"LibGAlloc: couldn't open %s\n",
-			_gallocconffile);
+			conffile);
+		free(conffile);
 		_gallocLibIsUp--;
 		return err;
 	}	/* if */
+	free(conffile);
 
 	_gallocID = ggiExtensionRegister("GAlloc", sizeof(gallocpriv), changed);
 

@@ -29,6 +29,8 @@
 #ifndef _GGI_MMUTIL_H
 #define _GGI_MMUTIL_H
 
+#include <ggi/mmutil-defs.h>
+
 #ifdef MMUTIL_STANDALONE
 #include <sys/types.h>
 #ifdef MMUTIL_USE_SYSV_TYPES
@@ -185,36 +187,36 @@ typedef struct rm_range_list {
 
 
 /* Allocates/frees a range list. */
-int rm_list_init(rm_range_list_t ** rl);
-int rm_list_exit(rm_range_list_t ** rl);
+MMUTILAPIFUNC int rm_list_init(rm_range_list_t ** rl);
+MMUTILAPIFUNC int rm_list_exit(rm_range_list_t ** rl);
 
 /*
   Adds a new range in the list (by copy). return the index;
 */
-int rm_list_add(rm_range_list_t * rl, rm_range_t * range);
+MMUTILAPIFUNC int rm_list_add(rm_range_list_t * rl, rm_range_t * range);
 
 /* Removes the range at the given index */
-int rm_list_remove(rm_range_list_t * rl, int idx);
+MMUTILAPIFUNC int rm_list_remove(rm_range_list_t * rl, int idx);
 
 /* Tries to fit the ranges in the request list into rl.
    The req->range[*] attributes will be set accordingly.
    'size' is the size of the range. The req->range[*]
    might be shuffled.
 */
-int rm_list_fit(rm_range_list_t * rl,
-		rm_range_list_t * req,
-		size_t size);
+MMUTILAPIFUNC int rm_list_fit(rm_range_list_t * rl,
+			      rm_range_list_t * req,
+			      size_t size);
 
 /*
   Allocate in rl the valid ranges found in req.
   It must follow a call to rm_list_fit.
  */
-int rm_list_alloc(rm_range_list_t * rl,
-		  rm_range_list_t * req);
+MMUTILAPIFUNC int rm_list_alloc(rm_range_list_t * rl,
+				rm_range_list_t * req);
 
 /* Print out debugging info */
-void rm_range_print(rm_range_list_t * r, int i);
-void rm_list_print(rm_range_list_t * rl,size_t i);
+MMUTILAPIFUNC void rm_range_print(rm_range_list_t * r, int i);
+MMUTILAPIFUNC void rm_list_print(rm_range_list_t * rl,size_t i);
 
 
 /**********************************************************

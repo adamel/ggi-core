@@ -133,6 +133,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }	/* GGIclose */
 
 
+EXPORTFUNC
 int GALLOCdl_stubs_galloc(int func, void **funcptr);
 
 int GALLOCdl_stubs_galloc(int func, void **funcptr)

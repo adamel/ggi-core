@@ -38,11 +38,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBGALLOC
-extern ggi_extid    _gallocID;
-#else
-IMPORTVAR ggi_extid _gallocID;
-#endif
+GGIGAAPIVAR ggi_extid    _gallocID;
 
 __END_DECLS
 
@@ -52,18 +48,20 @@ struct ggiGA_template_state {
 	ggiGA_resource_list	haslist;
 };
 
-int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
-			ggiGA_resource_list *result,
-			struct ggiGA_template_state *state, void *privstate);
+GGIGAAPIFUNC int ggiGACheck_template(ggi_visual_t vis,
+	ggiGA_resource_list request,
+	ggiGA_resource_list *result,
+	struct ggiGA_template_state *state, void *privstate);
 
-int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
-		      ggiGA_resource_list *result,
-		      struct ggiGA_template_state *state, void *privstate);
+GGIGAAPIFUNC int ggiGASet_template(ggi_visual_t vis,
+	ggiGA_resource_list request,
+	ggiGA_resource_list *result,
+	struct ggiGA_template_state *state, void *privstate);
 
-int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
-			  ggiGA_resource_handle *handle,
-			  struct ggiGA_template_state *state,
-			  void *privstate);
+GGIGAAPIFUNC int ggiGARelease_template(ggi_visual_t vis,
+	ggiGA_resource_list *list,
+	ggiGA_resource_handle *handle,
+	struct ggiGA_template_state *state, void *privstate);
 
 /* Template callback flags, used to decide whether to call a 
  * callback function, and inside a callback function to figure out
@@ -111,22 +109,22 @@ typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 /* Builds rings (linked lists) based on tag groups. */
 int ggiGA_basic_parse_list(ggiGA_resource_list list);
 
-ggiGA_reslist_callback ggiGA_default_match;
-ggiGA_reslist_callback ggiGA_default_precheck;
-ggiGA_reslist_callback ggiGA_default_motor_check;
-ggiGA_reslist_callback ggiGA_default_carb_check;
-ggiGA_reslist_callback ggiGA_default_tank_check;
-ggiGA_reslist_callback ggiGA_default_check;
-ggiGA_reslist_callback ggiGA_default_motor_uncheck;
-ggiGA_reslist_callback ggiGA_default_carb_uncheck;
-ggiGA_reslist_callback ggiGA_default_tank_uncheck;
-ggiGA_reslist_callback ggiGA_default_uncheck;
-ggiGA_reslist_callback ggiGA_default_motor_set;
-ggiGA_reslist_callback ggiGA_default_carb_set;
-ggiGA_reslist_callback ggiGA_default_tank_set;
-ggiGA_reslist_callback ggiGA_default_set;
-ggiGA_reslist_callback ggiGA_default_unset;
-ggiGA_reslist_callback ggiGA_default_release;
+GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_match;
+GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_precheck;
+             ggiGA_reslist_callback ggiGA_default_motor_check;
+             ggiGA_reslist_callback ggiGA_default_carb_check;
+             ggiGA_reslist_callback ggiGA_default_tank_check;
+GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_check;
+             ggiGA_reslist_callback ggiGA_default_motor_uncheck;
+             ggiGA_reslist_callback ggiGA_default_carb_uncheck;
+             ggiGA_reslist_callback ggiGA_default_tank_uncheck;
+GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_uncheck;
+             ggiGA_reslist_callback ggiGA_default_motor_set;
+             ggiGA_reslist_callback ggiGA_default_carb_set;
+             ggiGA_reslist_callback ggiGA_default_tank_set;
+GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_set;
+GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_unset;
+GGIGAAPIFUNC ggiGA_reslist_callback ggiGA_default_release;
 
 /* Internal data type.  Nothing but LibGAlloc sublibs may manipulate these 
  * structures directly.  Any other access to these structures must be 

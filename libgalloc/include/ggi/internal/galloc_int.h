@@ -80,7 +80,7 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 /* taggroup.c
  */
 
-int ggiGAIsTagHead(ggiGA_resource_taghandle handle);
+GGIGAAPIFUNC int ggiGAIsTagHead(ggiGA_resource_taghandle handle);
 
 int ggiGAInTagGroup(ggiGA_resource_taghandle handle, tag_t tag);
 
@@ -170,7 +170,7 @@ void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb);
 
 /* stubs.c
  */
-int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
+GGIGAAPIFUNC int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
 
 
 /* share.c

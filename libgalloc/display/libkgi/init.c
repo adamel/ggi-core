@@ -76,6 +76,9 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }	/* GGIclose */
 
 
+EXPORTFUNC
+int GALLOCdl_libkgi_galloc(int func, void **funcptr);
+
 int GALLOCdl_libkgi_galloc(int func, void **funcptr)
 {
 	switch (func) {
