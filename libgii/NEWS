@@ -1,6 +1,6 @@
 NEWS - list of user-visible changes between releases of LibGII
 
-New in 0.7: 2000-*;
+New in 0.7: 2000-12-18;
 * Portability fixes for non-Linux platforms.
 * Preliminary Win32 support.
 * All headers should be C++ compatible now.
