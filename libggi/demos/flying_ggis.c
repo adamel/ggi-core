@@ -404,13 +404,10 @@ void main(int argc, char **argv, char **envp)
 				if ((KTYP(key) == KT_LATIN) ||
 				    (KTYP(key) == KT_LETTER))
 
-				switch (KVAL(key))
-				{
+				switch (KVAL(key)) {
 					case '\033':  /* Escape */
-					case 'q':
-					case 'Q':
-					case 'x':
-					case 'X':
+					case 'q': case 'Q':
+					case 'x': case 'X':
 						done=1;
 						break;
 				}
