@@ -80,7 +80,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 
 int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
-	*pixel = (*PIXEL_RADDR(vis,x,y) & (0x80 >> (x & 7))) != 0;
+	*pixel = !! (*PIXEL_RADDR(vis,x,y) & (0x80 >> (x & 7)));
 
 	return 0;
 }
