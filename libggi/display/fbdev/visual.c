@@ -114,8 +114,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		vis->opdisplay->eventread = GGIeventread;
 	}
 
-	vis->op2d->setsplitline = GGIsetsplitline;
-	vis->op2d->setorigin    = GGIsetorigin;
+	vis->op2d->setorigin = GGIsetorigin;
 
 	DPRINT("display-fbdev: GGIdlinit success.\n");
 

@@ -122,8 +122,7 @@ static int do_setmode(ggi_visual *vis)
 		return -1;
 	}
 
-	vis->op2d->setsplitline = GGIsetsplitline;
-	vis->op2d->setorigin    = GGIsetorigin;
+	vis->op2d->setorigin = GGIsetorigin;
 
 	vis->opcolor->setpalvec  = GGIsetpalvec;
 	vis->opcolor->getpalvec  = GGIgetpalvec;
@@ -299,10 +298,11 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		}
 		break;
 
-		case FB_TYPE_VGA_TEXT:
+#ifdef FB_TYPE_TEXT
+		case FB_TYPE_TEXT:
 			mode->graphtype = GT_TEXT16; 
 			break;
-		
+#endif
 		default:
 			fprintf(stderr, "display-fbdev: fb type (type=%d) "
 				"not supported.\n", fb_fix.type);
