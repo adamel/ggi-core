@@ -94,7 +94,7 @@ static const gg_option optlist[] =
 	{ "nomouse", "no" },
 	{ "noinput", "no" },  /* shorthand for nokbd + nomouse */
 	{ "novt",    "no" },
-	{ "physz",    "no" },
+	{ "physz",   "0,0" },
 	{ ":dev",    ""}
 };
 
