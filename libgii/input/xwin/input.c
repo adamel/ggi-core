@@ -274,15 +274,13 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 		case Expose:
 			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Expose\n");
 			if (priv->exposefunc != NULL) {
-				int ret;
-				if (priv->lock) ggUnlock(priv->lock);
-				ret = priv->exposefunc(priv->exposearg,
+				if (! priv->exposefunc(priv->exposearg,
 						       xev.xexpose.x,
 						       xev.xexpose.y,
 						       xev.xexpose.width,
-						       xev.xexpose.height);
-				if (priv->lock) ggLock(priv->lock);
-				if (!ret) goto dont_queue_this_event;
+						       xev.xexpose.height)) {
+					goto dont_queue_this_event;
+				}
 			}
 			giiev.any.size = sizeof(gii_expose_event);
 			giiev.any.type = evExpose;
