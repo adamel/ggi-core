@@ -59,9 +59,8 @@ static char *target_str = NULL;
 static ggi_visual_t vis;
 static ggi_mode vis_mode;
 
-static int vis_cols, is_pal;
+static int use_putbox;
 
-static ggi_color palette[256];
 static ggi_pixel lookup[256];
 
 static void *image_buf;
@@ -108,61 +107,27 @@ static int random_in_range(int low, int high)
 static void setup_palette(void)
 {
 	int i;
-	int vis_depth = GT_DEPTH(vis_mode.graphtype);
 
-	if (1 || vis_depth > 8) {
-		vis_depth = 8;
-	}
-
-	vis_cols = 1 << vis_depth;
-
-	if (vis_depth < 3) {
-
-		ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-		ggi_color white  = { 0xffff, 0xffff, 0xffff };
-		ggi_color blue   = { 0x0000, 0x0000, 0xffff };
-		ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
-
-		palette[0] = black;
-		palette[1] = white;
-		palette[2] = blue;
-		palette[3] = yellow;
-
-	} else {
-		int rnum = (vis_depth+1) / 3;
-		int gnum = (vis_depth+2) / 3;
-		int bnum = (vis_depth)   / 3;
-
-		int rmask = (1 << rnum) - 1;
-		int gmask = (1 << gnum) - 1;
-		int bmask = (1 << bnum) - 1;
-
-		for (i=0; i < vis_cols; i++) {
-
-			int j=i, r, g, b;
-			
-			b = j & bmask;  j >>= bnum;
-			g = j & gmask;  j >>= gnum;
-			r = j & rmask;
-
-			palette[i].r = r * 0xffff / rmask;
-			palette[i].g = g * 0xffff / gmask;
-			palette[i].b = b * 0xffff / bmask;
-		}
-        }
-
-	is_pal = 0;
-
-#if 1  /* <-- For testing the default palette code. */
+	use_putbox = 0;
 
 	if (GT_SCHEME(vis_mode.graphtype) == GT_PALETTE) {
-        	is_pal = (ggiSetPalette(vis, GGI_PALETTE_DONTCARE, 
-		                        vis_cols, palette) == 0);
-	}
-#endif
 
-	for (i=0; i < vis_cols; i++) {
-		lookup[i] = ggiMapColor(vis, palette + i);
+		ggiSetColorfulPalette(vis);
+
+		if (GT_DEPTH(vis_mode.graphtype) == 8) {
+			use_putbox = 1;
+		}
+	}
+
+	for (i=0; i < 256; i++) {
+
+		ggi_color col;
+
+		col.r = ((i >> 5) & 7) * 0xffff / 7;
+		col.g = ((i >> 2) & 7) * 0xffff / 7;
+		col.b = ((i)      & 3) * 0xffff / 3;
+
+		lookup[i] = ggiMapColor(vis, &col);
 	}
 }
 
@@ -212,7 +177,7 @@ static void translate_hline(int x, int y, int w, uint8 *data)
 
 static void update_frame(void)
 {
-	if (is_pal) {
+	if (use_putbox) {
 		ggiPutBox(vis, 0, 0, screen_width, screen_height, image_buf);
 	} else {
 		int y;
@@ -558,7 +523,11 @@ int main(int argc, char **argv)
                 prev_time = cur_time;
 
 
-                memset(image_buf, 0, image_size);
+		if (use_putbox) {
+			memset(image_buf, lookup[0], image_size);
+		} else {
+			memset(image_buf, 0,         image_size);
+		}
 
                 update_all_textures(millis);
 
@@ -588,7 +557,7 @@ int main(int argc, char **argv)
 				y -= screen_height;
 			}
 
-                        add_texture(x, y, random_in_range(0, vis_cols-1));
+                        add_texture(x, y, random_in_range(0, 255));
                 }
         }
 

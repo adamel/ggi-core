@@ -167,60 +167,6 @@ int TestTime(void)	/* result is in seconds */
 	return seconds;
 }
 
-/* Palette helper function
- */
-static void Setup_Palette(ggi_color *palette)
-{
-	ggi_mode mode;
-
-	int depth, numcols;
-
-	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-	ggi_color white  = { 0xffff, 0xffff, 0xffff };
-	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
-	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
-
-
-	ggiGetMode(vis, &mode);
-
-	depth = GT_DEPTH(mode.graphtype);
-	numcols = 1 << depth;
-
-	if (depth < 3) {
-
-		palette[0] = black;
-		palette[1] = white;
-		palette[2] = blue;
-		palette[3] = yellow;
-
-	} else {
-		int i;
-
-		int rnum = (depth+1) / 3;
-		int gnum = (depth+2) / 3;
-		int bnum = (depth)   / 3;
-
-		int rmask = (1 << rnum) - 1;
-		int gmask = (1 << gnum) - 1;
-		int bmask = (1 << bnum) - 1;
-
-		for (i=0; i < numcols; i++) {
-
-			int j=i, r, g, b;
-			
-			b = j & bmask;  j >>= bnum;
-			g = j & gmask;  j >>= gnum;
-			r = j & rmask;
-
-			palette[i].r = r * 0xffff / rmask;
-			palette[i].g = g * 0xffff / gmask;
-			palette[i].b = b * 0xffff / bmask;
-		}
-        }
-
-        ggiSetPalette(vis, GGI_PALETTE_DONTCARE, numcols, palette);
-}
-
 
 /* The main routine.
  * It will set up a graphics mode as requested on the commandline and 
@@ -446,12 +392,13 @@ int main(int argc, char **argv)
 	   so stretch the values accordingly when porting from DOS 
 	   or other libs that make assumptions about palette size.
 
-	   On some fixed-palette modes the ggiSetPalette() call will
-	   fail.  We silently ignore that.
+	   On some fixed-palette modes the ggiSetColorfulPalette()
+	   call will fail.  We silently ignore that.
 	 */
 	 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		Setup_Palette(pal);
+		ggiSetColorfulPalette(vis);
+		ggiGetPalette(vis, 0, 1<<depth, pal);
 	}
 	
 

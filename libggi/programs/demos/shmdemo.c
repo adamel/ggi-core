@@ -46,58 +46,6 @@ void usage(const char *prog)
 	exit(1);
 }
 
-static void Setup_Palette(ggi_visual_t vis,ggi_color *palette)
-{
-	ggi_mode mode;
-
-	int depth, numcols;
-
-	ggi_color black  = { 0x0000, 0x0000, 0x0000 };
-	ggi_color white  = { 0xffff, 0xffff, 0xffff };
-	ggi_color blue   = { 0x0000, 0x0000, 0xffff };
-	ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
-
-
-	ggiGetMode(vis, &mode);
-
-	depth = GT_DEPTH(mode.graphtype);
-	numcols = 1 << depth;
-
-	if (depth < 3) {
-
-		palette[0] = black;
-		palette[1] = white;
-		palette[2] = blue;
-		palette[3] = yellow;
-
-	} else {
-		int i;
-
-		int rnum = (depth+1) / 3;
-		int gnum = (depth+2) / 3;
-		int bnum = (depth)   / 3;
-
-		int rmask = (1 << rnum) - 1;
-		int gmask = (1 << gnum) - 1;
-		int bmask = (1 << bnum) - 1;
-
-		for (i=0; i < numcols; i++) {
-
-			int j=i, r, g, b;
-			
-			b = j & bmask;  j >>= bnum;
-			g = j & gmask;  j >>= gnum;
-			r = j & rmask;
-
-			palette[i].r = r * 0xffff / rmask;
-			palette[i].g = g * 0xffff / gmask;
-			palette[i].b = b * 0xffff / bmask;
-		}
-        }
-
-        ggiSetPalette(vis, 0, numcols, palette);
-}
-
 
 /* The main routine.
  * It will set up a graphics mode as requested on the commandline and 
@@ -118,12 +66,6 @@ int main(int argc, char **argv)
 	 */
 	 
 	ggi_graphtype type;
-
-	/* This holds the palette we will soon set for GT_8BIT type
-	 * graphics modes
-	 */
-	 
-	ggi_color pal[256];
 
 	/* The depth is used for chosing a graphics type.  it is mapped
 	 * to the right GT_* by a switch-statement.
@@ -290,7 +232,7 @@ int main(int argc, char **argv)
 	 */
 	 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		Setup_Palette(vis,pal);
+		ggiSetColorfulPalette(vis);
 	}
 	
 
@@ -309,7 +251,7 @@ int main(int argc, char **argv)
 		err=ggiSetMode(memvis[x],&mode);
 		
 		if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-			Setup_Palette(memvis[x],pal);
+			ggiSetColorfulPalette(memvis[x]);
 		}
 
 		/* Check for errors */
