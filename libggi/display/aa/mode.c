@@ -228,11 +228,11 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	ggi_aa_priv *priv; 
 	struct aa_hardware_params ap = aa_defparams;
-	int nx, ny;
+	int nx, ny, err;
 
-	if(_GGIcursorycheckmode(vis, tm)) {
+	if(err=_GGIcursorycheckmode(vis, tm)) {
 		GGIDPRINT_MODE("display-aa: setmode: cursory checkmode failed\n");
-		return -1;
+		return err;
 	}
 
 	priv=LIBGGI_PRIVATE(vis);
@@ -264,20 +264,25 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	priv->context = aa_autoinit(&ap);
 	if(!priv->context) {
 		GGIDPRINT_MODE("display-aa: setmode: aa_autoinit failed\n");
+		/* If user is negotiating with setmode, assume: */
+		tm->visible.x = tm->virt.x = 80*AA_SCRMULT_X;
+		tm->visible.y = tm->virt.y = 25*AA_SCRMULT_Y;
 		return -1;
 	}
 
 	nx = aa_imgwidth(AA_PRIV(vis)->context);
 	ny = aa_imgheight(AA_PRIV(vis)->context);
 	
-	if(tm->visible.x == GGI_AUTO)
+	err = 0;
+	if(nx != tm->visible.x) {
+		if(tm->visible.x != GGI_AUTO) err = -1;
 		tm->visible.x = tm->virt.x = nx;
-	if(tm->visible.y == GGI_AUTO)
+	}
+	if(ny != tm->visible.y) {
+		if(tm->visible.y != GGI_AUTO) err = -1;
 		tm->visible.y = tm->virt.y = ny;
-	
-	/* Either AAlib disobeyed us or application is being obstinate */
-	if(nx != tm->visible.x || ny != tm->visible.y)
-	{
+	}
+	if(err)	{	
 		GGIDPRINT_MODE("display-aa: setmode: AAlib returned different"
 				"mode than requested, failing\n");
 		aa_close(priv->context);
