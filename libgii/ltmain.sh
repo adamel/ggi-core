@@ -1604,10 +1604,10 @@ compiler."
       fi
 
       # How the heck are we supposed to write a wrapper for a shared library?
-      if test -n "$link_against_libtool_libs"; then
-	 $echo "$modename: error: cannot link shared libraries into libtool libraries" 1>&2
-	 exit 1
-      fi
+#      if test -n "$link_against_libtool_libs"; then
+#	 $echo "$modename: error: cannot link shared libraries into libtool libraries" 1>&2
+#	 exit 1
+#      fi
 
       if test -n "$dlfiles$dlprefiles" || test "$dlself" != no; then
 	$echo "$modename: warning: \`-dlopen' is ignored for libtool libraries" 1>&2
