@@ -94,20 +94,6 @@ size_t ggstrlcpy(char *dst, const char *src, size_t siz);
  */
 size_t ggstrlcat(char *dst, const char *src, size_t siz);
 
-/* Allows us to assume we have always snprintf() like function
- * available.
- */
-int ggsnprintf(char *str, size_t n, char const *fmt, ...);
-
-/*
- * Set *str to be a pointer to a buffer sufficiently large to hold
- * the formatted string.  This pointer should be passed to free(3)
- * to release the allocated storage when it is no longer needed.
- *  If sufficient space cannot be allocated, it will return -1 and
- * set str to be a NULL pointer. 
- */
-int ggasprintf(char **str, char const *fmt, ...);
-
 
 /*
 ******************************************************************************
