@@ -68,8 +68,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_EARGREQ;
 	}
 
-	priv = TILE_PRIV(vis) = malloc(sizeof(ggi_tile_priv));
+	priv = malloc(sizeof(ggi_tile_priv));
 	if (priv == NULL) return GGI_ENOMEM;
+	LIBGGI_PRIVATE(vis) = priv;
 
 	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
 	if (LIBGGI_GC(vis) == NULL) {
