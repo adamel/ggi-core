@@ -77,7 +77,7 @@ build_x_input=$enableval)
 AC_ARG_ENABLE(xwin,
 [  --disable-xwin          don't build the xwin inputlib],
 build_xwin_input=$enableval)
-AC_ARG_ENABLE(,
+AC_ARG_ENABLE(mouse,
 [  --disable-mouse         don't build the mouse inputlib],
 build_mouse_input=$enableval)
 AC_ARG_ENABLE(linux_mouse,
@@ -93,7 +93,7 @@ AC_ARG_ENABLE(spaceorb,
 [  --disable-spaceorb      don't build the spaceorb inputlib],
 build_spaceorb_input=$enableval)
 AC_ARG_ENABLE(pcjoy,
-[  --disable-pcjoy         don't build the pcjoy inputlib],
+[  --enable-pcjoy          build the pcjoy inputlib],
 build_pcjoy_input=$enableval)
 
 GGI_EXTRA_PATHS
@@ -240,7 +240,7 @@ return 1;
       AC_MSG_CHECKING(if this system is known to have broken pthread mutexes)
       AC_TRY_CPP([
 #include <features.h>
-if !defined(__linux__)
+#if !defined(__linux__)
 #error We're not on a bad system - this line makes compilation fail...
 #endif
 ],
@@ -319,23 +319,33 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build stdio inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+if test "x$build_stdio_input" != "xno" -a \
+	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
   AC_MSG_RESULT(yes)
 else
   AC_MSG_RESULT(no)
 fi
 
-AC_MSG_CHECKING(if we should build X inputlibs)
-if test "x$no_x" != "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS x xwin"
+AC_MSG_CHECKING(if we should build x inputlib)
+if test "x$build_x_input" != "xno" -a "x$no_x" != "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS x"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+AC_MSG_CHECKING(if we should build xwin inputlib)
+if test "x$build_xwin_input" != "xno" -a "x$no_x" != "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS xwin"
   AC_MSG_RESULT(yes)
 else
   AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build mouse inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+if test "x$build_mouse_input" != "xno" -a \
+	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
   AC_MSG_RESULT(yes)
 else
@@ -343,8 +353,9 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build linux-mouse inputlib)
-if test "x$ac_cv_header_linux_kdev_t_h" = "xyes" \
-    -a "x$ac_cv_header_linux_major_h" = "xyes"; then
+if test "x$build_linux_mouse_input" != "xno" -a \
+	"x$ac_cv_header_linux_kdev_t_h" = "xyes" -a \
+	"x$ac_cv_header_linux_major_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
   AC_MSG_RESULT(yes)
 else
@@ -352,7 +363,8 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build linux-kbd inputlib)
-if test "x$ac_cv_header_linux_keyboard_h" = "xyes"; then
+if test "x$build_linux_kbd_input" != "xno" -a \
+	"x$ac_cv_header_linux_keyboard_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
   AC_MSG_RESULT(yes)
 else
@@ -360,15 +372,19 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build linux-joy inputlib)
-if test "x$ac_cv_header_linux_joystick_h" = "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
-  AC_MSG_RESULT(yes)
+if test "x$build_linux_joy_input" != "xno" -a \
+	"x$ac_cv_header_linux_joystick_h" = "xyes"; then
+  AC_EGREP_HEADER([^a-zA-Z_0-9]JSIOCGVERSION[^a-zA-Z_0-9],linux/joystick.h,
+    INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
+    AC_MSG_RESULT(yes),
+    AC_MSG_RESULT(no))
 else
   AC_MSG_RESULT(no)
 fi
 
 AC_MSG_CHECKING(if we should build spaceorb inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+if test "x$build_spaceorb_input" != "xno" -a \
+	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
   AC_MSG_RESULT(yes)
 else
@@ -376,8 +392,9 @@ else
 fi
 
 AC_MSG_CHECKING(if we should build pcjoy inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes" \
-     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
+if test "x$build_pcjoy_input" = "xyes" -a \
+	"x$ac_cv_header_unistd_h" = "xyes" -a \
+	"x$ac_cv_header_asm_io_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
   AC_MSG_RESULT(yes)
 else

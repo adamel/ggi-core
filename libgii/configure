@@ -54,7 +54,7 @@ ac_help="$ac_help
 ac_help="$ac_help
   --disable-spaceorb      don't build the spaceorb inputlib"
 ac_help="$ac_help
-  --disable-pcjoy         don't build the pcjoy inputlib"
+  --enable-pcjoy          build the pcjoy inputlib"
 ac_help="$ac_help
   --with-extra-includes=DIR
                           add extra include paths"
@@ -1042,9 +1042,9 @@ echo "$ac_t""$ac_cv_prog_cc_g" 1>&6
   if test "$ac_test_CFLAGS" = set; then
     CFLAGS="$ac_save_CFLAGS"
   elif test $ac_cv_prog_cc_g = yes; then
-    CFLAGS="-g -O6"
+    CFLAGS="-g -O2"
   else
-    CFLAGS="-O6"
+    CFLAGS="-O2"
   fi
 else
   GCC=
@@ -1545,9 +1545,9 @@ if test "${enable_xwin+set}" = set; then
   build_xwin_input=$enableval
 fi
 
-# Check whether --enable- or --disable- was given.
-if test "${enable_+set}" = set; then
-  enableval="$enable_"
+# Check whether --enable-mouse or --disable-mouse was given.
+if test "${enable_mouse+set}" = set; then
+  enableval="$enable_mouse"
   build_mouse_input=$enableval
 fi
 
@@ -2539,7 +2539,7 @@ echo "configure:2537: checking if this system is known to have broken pthread mu
 #include "confdefs.h"
 
 #include <features.h>
-if !defined(__linux__)
+#if !defined(__linux__)
 #error We're not on a bad system - this line makes compilation fail...
 #endif
 
@@ -3471,25 +3471,36 @@ fi
 
 echo $ac_n "checking if we should build stdio inputlib""... $ac_c" 1>&6
 echo "configure:3474: checking if we should build stdio inputlib" >&5
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+if test "x$build_stdio_input" != "xno" -a \
+	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
   echo "$ac_t""yes" 1>&6
 else
   echo "$ac_t""no" 1>&6
 fi
 
-echo $ac_n "checking if we should build X inputlibs""... $ac_c" 1>&6
-echo "configure:3483: checking if we should build X inputlibs" >&5
-if test "x$no_x" != "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS x xwin"
+echo $ac_n "checking if we should build x inputlib""... $ac_c" 1>&6
+echo "configure:3484: checking if we should build x inputlib" >&5
+if test "x$build_x_input" != "xno" -a "x$no_x" != "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS x"
+  echo "$ac_t""yes" 1>&6
+else
+  echo "$ac_t""no" 1>&6
+fi
+
+echo $ac_n "checking if we should build xwin inputlib""... $ac_c" 1>&6
+echo "configure:3493: checking if we should build xwin inputlib" >&5
+if test "x$build_xwin_input" != "xno" -a "x$no_x" != "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS xwin"
   echo "$ac_t""yes" 1>&6
 else
   echo "$ac_t""no" 1>&6
 fi
 
 echo $ac_n "checking if we should build mouse inputlib""... $ac_c" 1>&6
-echo "configure:3492: checking if we should build mouse inputlib" >&5
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+echo "configure:3502: checking if we should build mouse inputlib" >&5
+if test "x$build_mouse_input" != "xno" -a \
+	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
   echo "$ac_t""yes" 1>&6
 else
@@ -3497,9 +3508,10 @@ else
 fi
 
 echo $ac_n "checking if we should build linux-mouse inputlib""... $ac_c" 1>&6
-echo "configure:3501: checking if we should build linux-mouse inputlib" >&5
-if test "x$ac_cv_header_linux_kdev_t_h" = "xyes" \
-    -a "x$ac_cv_header_linux_major_h" = "xyes"; then
+echo "configure:3512: checking if we should build linux-mouse inputlib" >&5
+if test "x$build_linux_mouse_input" != "xno" -a \
+	"x$ac_cv_header_linux_kdev_t_h" = "xyes" -a \
+	"x$ac_cv_header_linux_major_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
   echo "$ac_t""yes" 1>&6
 else
@@ -3507,8 +3519,9 @@ else
 fi
 
 echo $ac_n "checking if we should build linux-kbd inputlib""... $ac_c" 1>&6
-echo "configure:3511: checking if we should build linux-kbd inputlib" >&5
-if test "x$ac_cv_header_linux_keyboard_h" = "xyes"; then
+echo "configure:3523: checking if we should build linux-kbd inputlib" >&5
+if test "x$build_linux_kbd_input" != "xno" -a \
+	"x$ac_cv_header_linux_keyboard_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
   echo "$ac_t""yes" 1>&6
 else
@@ -3516,17 +3529,33 @@ else
 fi
 
 echo $ac_n "checking if we should build linux-joy inputlib""... $ac_c" 1>&6
-echo "configure:3520: checking if we should build linux-joy inputlib" >&5
-if test "x$ac_cv_header_linux_joystick_h" = "xyes"; then
+echo "configure:3533: checking if we should build linux-joy inputlib" >&5
+if test "x$build_linux_joy_input" != "xno" -a \
+	"x$ac_cv_header_linux_joystick_h" = "xyes"; then
+  cat > conftest.$ac_ext <<EOF
+#line 3537 "configure"
+#include "confdefs.h"
+#include <linux/joystick.h>
+EOF
+if (eval "$ac_cpp conftest.$ac_ext") 2>&5 |
+  egrep "^a-zA-Z_0-9JSIOCGVERSION^a-zA-Z_0-9" >/dev/null 2>&1; then
+  rm -rf conftest*
   INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
-  echo "$ac_t""yes" 1>&6
+    echo "$ac_t""yes" 1>&6
+else
+  rm -rf conftest*
+  echo "$ac_t""no" 1>&6
+fi
+rm -f conftest*
+
 else
   echo "$ac_t""no" 1>&6
 fi
 
 echo $ac_n "checking if we should build spaceorb inputlib""... $ac_c" 1>&6
-echo "configure:3529: checking if we should build spaceorb inputlib" >&5
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
+echo "configure:3557: checking if we should build spaceorb inputlib" >&5
+if test "x$build_spaceorb_input" != "xno" -a \
+	"x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS spaceorb"
   echo "$ac_t""yes" 1>&6
 else
@@ -3534,9 +3563,10 @@ else
 fi
 
 echo $ac_n "checking if we should build pcjoy inputlib""... $ac_c" 1>&6
-echo "configure:3538: checking if we should build pcjoy inputlib" >&5
-if test "x$ac_cv_header_unistd_h" = "xyes" \
-     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
+echo "configure:3567: checking if we should build pcjoy inputlib" >&5
+if test "x$build_pcjoy_input" = "xyes" -a \
+	"x$ac_cv_header_unistd_h" = "xyes" -a \
+	"x$ac_cv_header_asm_io_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
   echo "$ac_t""yes" 1>&6
 else
@@ -3545,12 +3575,12 @@ fi
 
 
 echo $ac_n "checking if we should build mouse emulation filterlib""... $ac_c" 1>&6
-echo "configure:3549: checking if we should build mouse emulation filterlib" >&5
+echo "configure:3579: checking if we should build mouse emulation filterlib" >&5
 FILTERSUBDIRS="$FILTERSUBDIRS mouse"
 echo "$ac_t""yes" 1>&6
 
 echo $ac_n "checking if we should build save filterlib""... $ac_c" 1>&6
-echo "configure:3554: checking if we should build save filterlib" >&5
+echo "configure:3584: checking if we should build save filterlib" >&5
 FILTERSUBDIRS="$FILTERSUBDIRS save"
 echo "$ac_t""yes" 1>&6
 
@@ -3558,7 +3588,7 @@ echo "$ac_t""yes" 1>&6
 
 if test "$use_memdebug" = "yes"; then
   echo $ac_n "checking for __malloc_hook in -lc""... $ac_c" 1>&6
-echo "configure:3562: checking for __malloc_hook in -lc" >&5
+echo "configure:3592: checking for __malloc_hook in -lc" >&5
 ac_lib_var=`echo c'_'__malloc_hook | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -3566,7 +3596,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lc  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 3570 "configure"
+#line 3600 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -3577,7 +3607,7 @@ int main() {
 __malloc_hook()
 ; return 0; }
 EOF
-if { (eval echo configure:3581: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:3611: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
