@@ -409,10 +409,10 @@ fi
 
 AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
-	connect gethostbyname					\
+	connect gethostbyname popen pclose	\
 	)
 
-AC_REPLACE_FUNCS(strtoul)
+AC_REPLACE_FUNCS(strtoul getopt)
 
 case "${host}" in
  *-*-mingw | *-*-cygwin)
@@ -923,6 +923,75 @@ if test "x$ac_cv_func_strtoul" != "xyes"; then
 $GG_EXTRA_SYMBOLS"
 fi
 AC_SUBST(REPLACE_STRTOUL)
+
+if test "x$ac_cv_func_getopt" != "xyes"; then
+	AC_SUBST(REPLACE_GETOPT, ["#define _GG_REPLACE_GETOPT"])
+	GG_EXTRA_SYMBOLS="gggetopt
+ggopterr
+ggoptind
+ggoptopt
+ggoptreset
+ggoptarg
+$GG_EXTRA_SYMBOLS"
+else
+	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
+fi
+
+if test "x$ac_cv_func_strlcpy" != "xyes"; then
+	AC_SUBST(REPLACE_STRLCPY, ["#define strlcpy ggstrlcpy"])
+else
+	AC_SUBST(REPLACE_STRLCPY, ["/* using system strlcpy */"])
+fi
+
+if test "x$ac_cv_func_strlcat" != "xyes"; then
+	AC_SUBST(REPLACE_STRLCAT, ["#define strlcat ggstrlcat"])
+else
+	AC_SUBST(REPLACE_STRLCAT, ["/* using system strlcat */"])
+fi
+
+if test "x$ac_cv_func_strcasecmp" != "xyes"; then
+	AC_CHECK_FUNC(stricmp)
+	if test "x$ac_cv_func_stricmp" = "xyes"; then
+		AC_SUBST(REPLACE_STRCASECMP, ["#define strcasecmp stricmp"])
+	else
+		AC_SUBST(REPLACE_STRCASECMP, ["/* please replace strcasecmp */"])
+	fi
+else
+	AC_SUBST(REPLACE_STRCASECMP, ["/* using system strcasecmp */"])
+fi
+
+if test "x$ac_cv_func_strncasecmp" != "xyes"; then
+	AC_CHECK_FUNC(strnicmp)
+	if test "x$ac_cv_func_strnicmp" = "xyes"; then
+		AC_SUBST(REPLACE_STRNCASECMP, ["#define strncasecmp strnicmp"])
+	else
+		AC_SUBST(REPLACE_STRNCASECMP, ["/* please replace strncasecmp */"])
+	fi
+else
+	AC_SUBST(REPLACE_STRNCASECMP, ["/* using system strncasecmp */"])
+fi
+
+if test "x$ac_cv_func_popen" != "xyes"; then
+	AC_CHECK_FUNC(_popen)
+	if test "x$ac_cv_func__popen" = "xyes"; then
+		AC_SUBST(REPLACE_POPEN, ["#define popen _popen"])
+	else
+		AC_SUBST(REPLACE_POPEN, ["/* please replace popen */"])
+	fi
+else
+	AC_SUBST(REPLACE_POPEN, ["/* using system popen */"])
+fi
+
+if test "x$ac_cv_func_pclose" != "xyes"; then
+	AC_CHECK_FUNC(_pclose)
+	if test "x$ac_cv_func__pclose" = "xyes"; then
+		AC_SUBST(REPLACE_PCLOSE, ["#define pclose _pclose"])
+	else
+		AC_SUBST(REPLACE_PCLOSE, ["/* please replace pclose */"])
+	fi
+else
+	AC_SUBST(REPLACE_PCLOSE, ["/* using system pclose */"])
+fi
 
 if test -n "$GG_EXTRA_SYMBOLS"; then
 	mkdir gg

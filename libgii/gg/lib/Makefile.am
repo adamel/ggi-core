@@ -9,7 +9,7 @@ libreplace_la_SOURCES =
 
 libreplace_la_LDFLAGS = $(extra_libraries)
 
-EXTRA_DIST = memcmp.c strtoul.c
+EXTRA_DIST = getopt.c memcmp.c strtoul.c
 
 DISTCLEANFILES = Makefile .deps
 MAINTAINERCLEANFILES = Makefile.in

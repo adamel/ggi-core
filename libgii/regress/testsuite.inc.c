@@ -33,6 +33,8 @@
 #include <strings.h>
 #endif
 
+#include <ggi/internal/gg_replace.h>
+
 
 /* EXPECTED2PASS is used for testcases that are expected to pass.
  * That is for most testcases.

@@ -47,4 +47,31 @@ GGAPIFUNC int
 memcmp(const void *s1, const void *s2, size_t n);
 #endif
 
+@REPLACE_GETOPT@
+
+#ifdef _GG_REPLACE_GETOPT
+#define getopt gggetopt
+#define opterr ggopterr
+#define optind ggoptind
+#define optopt ggoptopt
+#define optreset ggoptreset
+#define optarg ggoptarg
+GGAPIFUNC int
+getopt(int nargc, char * const nargv[], const char *ostr);
+GGAPIVAR int opterr;
+GGAPIVAR int optind;
+GGAPIVAR int optopt;
+GGAPIVAR int optreset;
+GGAPIVAR char *optarg;
+#endif
+
+@REPLACE_STRLCPY@
+@REPLACE_STRLCAT@
+
+@REPLACE_STRCASECMP@
+@REPLACE_STRNCASECMP@
+
+@REPLACE_POPEN@
+@REPLACE_PCLOSE@
+
 #endif /* _GGI_INTERNAL_GG_REPLACE_H */
