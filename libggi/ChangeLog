@@ -2,6 +2,8 @@
 
 	* configure.in:
 	Upped version to 2.0b2.1.
+	Don't append /.libs to linker path for --with-uninst-gii - libtool
+	does this by itself.
 
 	* INSTALL, README, doc/env.txt:
 	Doc updates.
