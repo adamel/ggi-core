@@ -1,4 +1,4 @@
-.TH ggiInit 3ggi "October 1998" "LibGGI" ""
+.TH ggiInit 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiInit, ggiExit - Initialize and uninitialize LibGGI

@@ -1,4 +1,4 @@
-.TH ggiSetGraphMode 3ggi "October 1998" "LibGGI" ""
+.TH ggiSetGraphMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode - Set and check a text/graphics mode on a visual
@@ -20,17 +20,17 @@ ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode - Set and c
 
 \fBggiCheckTextMode\fP checks a textmode with given columns and rows, virtual columns and rows and a font of the given size.
 
-\fBggiSetGraphMode\fP sets a graphics mode with a visible area of size \fBx,y\fP and a virtual area of size \fBxv,yv\fP and the specified graphics type. (You can pan around the virtual area using \fBggiSetOrigin\fP.)
+\fBggiSetGraphMode\fP sets a graphics mode with a visible area of size x,y and a virtual area of size xv,yv and the specified graphics type. (You can pan around the virtual area using \fBggiSetOrigin\fP.)
 
 \fBggiCheckGraphMode\fP checks a graphics mode with the specified mode features.
 
-For \fBggiCheckTextMode\fP and \fBggiCheckGraphMode\fP, the arguments \fBmust\fP be \fBNULL\fP-terminated. Also, if \fBsuggested_mode\fP is not \fBNULL\fP, then it will be filled with the suggested mode, as documented under \fBggiCheckMode\fP. In the future, there may be more arguments, but currently there is nothing that may be put between the final \fBNULL\fP and \fBsuggested_mode\fP.
+For \fBggiCheckTextMode\fP and \fBggiCheckGraphMode\fP, the arguments \fBmust\fP be \fBNULL\fP-terminated. Also, if suggested_mode is not \fBNULL\fP, then it will be filled with the suggested mode, as documented under \fBggiCheckMode\fP. In the future, there may be more arguments, but currently there is nothing that may be put between the final \fBNULL\fP and suggested_mode.
 
 In text modes, the font size is the size of the pixel (\fBggi_mode.dpp\fP).
 
 .SH RETURN VALUE
 
-For \fBggiCheckTextMode\fP and \fBggiCheckGraphMode\fP, a return of 0 means that a \fBggiSet*Mode\fP call for this mode would succeed. Otherwise, the mode given cannot be set. In this case, \fBsuggested_mode\fP is changed to the suggested mode.
+For \fBggiCheckTextMode\fP and \fBggiCheckGraphMode\fP, a return of 0 means that a \fBggiSet*Mode\fP call for this mode would succeed. Otherwise, the mode given cannot be set. In this case, suggested_mode is changed to the suggested mode.
 
 For \fBggiSetTextMode\fP and \fBggiSetGraphMode\fP, a return of 0 indicates success, while any other value indicates an error.
 
@@ -46,7 +46,7 @@ err = ggiSetGraphMode(vis, 320, 200, GGI_AUTO, GGI_AUTO, GT_8BIT);
 
 if(err) {
 	/* Very rude! */
-	ggiPanic("Cannot set 320x200x8 mode!\n");
+	ggiPanic("Cannot set 320x200x8 mode!\\n");
 }
 
 .ft

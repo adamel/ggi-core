@@ -1,4 +1,4 @@
-.TH ggiDBGetBuffer 3ggi "October 1998" "LibGGI" ""
+.TH ggiDBGetBuffer 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiDBGetNumBuffers, ggiDBGetBuffer - Get DirectBuffers from a visual

@@ -1,4 +1,4 @@
-.TH ggiSetGCForeground 3ggi "October 1998" "LibGGI" ""
+.TH ggiSetGCForeground 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetGCForeground, ggiGetGCForeground, ggiSetGCBackground, ggiGetGCBackground - Set or get the foreground and background colors used in drawing operations in a visual

@@ -1,4 +1,4 @@
-.TH ggiSetPalette 3ggi "October 1998" "LibGGI" ""
+.TH ggiSetPalette 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetPalette, ggiGetPalette - Manipulate the palette of a visual
@@ -14,9 +14,9 @@ ggiSetPalette, ggiGetPalette - Manipulate the palette of a visual
 
 LibGGI visuals in \fBGT_PALETTE\fP mode maps all pixelvalues to the corresponding \fBggi_color\fP entry in the visual's palette (also known as a colormap or CLUT).
 
-\fBggiSetPalette\fP sets a range of palette values, of length \fBlen\fP, starting at index number \fBs\fP. The index can be -1 to indicate to indicate that the palette can be installed anywhere in the CLUT. This allows optimised use in windowing environments (to minimize color flashing between windows) and should be used if possible.
+\fBggiSetPalette\fP sets a range of palette values, of length len, starting at index number s. The index can be -1 to indicate to indicate that the palette can be installed anywhere in the CLUT. This allows optimised use in windowing environments (to minimize color flashing between windows) and should be used if possible.
 
-\fBggiGetPalette\fP copies the specified colors (starting from \fBs\fP, for \fBlen\fP colors) from the visual's palette to the array pointed by \fBcmap\fP.
+\fBggiGetPalette\fP copies the specified colors (starting from s, for len colors) from the visual's palette to the array pointed by cmap.
 
 .SH RETURN VALUE
 

@@ -1,4 +1,4 @@
-.TH ggiPanic 3ggi "October 1998" "LibGGI" ""
+.TH ggiPanic 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiPanic - Exit LibGGI programs for fatal errors
@@ -26,11 +26,9 @@ AN UNRECOVERABLE ERROR
 .ft 3
 .nf
 .sp
-ggi_visual_t vis = ggiOpen(NULL);
 
-if(vis==NULL)
-{
-	ggiPanic("Couldn't open default visual!\n");
+if (my_important_struct->magic != MAGIC) {
+	ggiPanic("Fatal error: magic corrupted\\n");
 }
 
 .ft

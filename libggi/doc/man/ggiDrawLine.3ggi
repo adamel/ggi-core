@@ -1,4 +1,4 @@
-.TH ggiDrawLine 3ggi "October 1998" "LibGGI" ""
+.TH ggiDrawLine 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiDrawLine - Draw a line on a visual
@@ -10,7 +10,7 @@ ggiDrawLine - Draw a line on a visual
 
 .SH DESCRIPTION
 
-Draws any line, using the current foreground color, from (\fBx\fP,\fBy\fP) to (\fBxe\fP,\fBye\fP). The line is exact; the pixel set is no more than 0.5 pixels off the place it should be.
+Draws any line, using the current foreground color, from (x,y) to (xe,ye). The line is exact; the pixel set is no more than 0.5 pixels off the place it should be.
 
 .SH RETURN VALUE
 

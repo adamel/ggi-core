@@ -1,4 +1,4 @@
-.TH ggiDrawVLine 3ggi "October 1998" "LibGGI" ""
+.TH ggiDrawVLine 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiDrawVLine, ggiPutVLine, ggiGetVLine - Draw, put, and get a vertical line from a visual
@@ -14,7 +14,7 @@ ggiDrawVLine, ggiPutVLine, ggiGetVLine - Draw, put, and get a vertical line from
 
 .SH DESCRIPTION
 
-Draw, put, or get a vertical line from (\fBx\fP,\fBy\fP), extending \fBh\fP pixels in the positive y direction (normally down). The width of the line is one pixel.
+Draw, put, or get a vertical line from (x,y), extending h pixels in the positive y direction (normally down). The width of the line is one pixel.
 
 .SH RETURN VALUE
 

@@ -1,4 +1,4 @@
-.TH ggiCrossBlit 3ggi "October 1998" "LibGGI" ""
+.TH ggiCrossBlit 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiCrossBlit - Copy a rectangular area between two visuals

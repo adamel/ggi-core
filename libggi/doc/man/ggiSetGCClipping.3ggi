@@ -1,4 +1,4 @@
-.TH ggiSetGCClipping 3ggi "October 1998" "LibGGI" ""
+.TH ggiSetGCClipping 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetGCClipping, ggiGetGCClipping - Set or get the clipping rectangle for a visual
@@ -12,7 +12,7 @@ ggiSetGCClipping, ggiGetGCClipping - Set or get the clipping rectangle for a vis
 
 .SH DESCRIPTION
 
-\fBggiSetGCClipping\fP sets the the current clipping rectangle to (left,top)-(right,bottom). \fBright\fP and \fBbottom\fP are the bottom right corner of the rectangle + 1.
+\fBggiSetGCClipping\fP sets the the current clipping rectangle to (left,top)-(right,bottom). right and bottom are the bottom right corner of the rectangle + 1.
 
 Initially the clipping rectangle is the whole virtual screen.
 

@@ -1,4 +1,4 @@
-.TH ggiDrawBox 3ggi "October 1998" "LibGGI" ""
+.TH ggiDrawBox 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiDrawBox, ggiPutBox, ggiGetBox - Draw, put, and get a rectangle from a visual
@@ -14,7 +14,7 @@ ggiDrawBox, ggiPutBox, ggiGetBox - Draw, put, and get a rectangle from a visual
 
 .SH DESCRIPTION
 
-Draw, put, or get a rectangle at (\fBx\fP,\fBy\fP), extending \fBw\fP pixels in the positive x direction and \fBh\fP pixels in the positive y direction.
+Draw, put, or get a rectangle at (x,y), extending w pixels in the positive x direction and h pixels in the positive y direction.
 
 .SH RETURN VALUE
 

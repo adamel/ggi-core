@@ -1,4 +1,4 @@
-.TH ggiOpen 3ggi "October 1998" "LibGGI" ""
+.TH ggiOpen 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiOpen, ggiClose - Open and close a visual
@@ -12,7 +12,7 @@ ggiOpen, ggiClose - Open and close a visual
 
 .SH DESCRIPTION
 
-\fBggiOpen\fP opens a visual. This function is given a \fBNULL\fP- terminated list of the names of LibGGI dynamic drivers to load. This is usually one display target. Once loaded, they will all be associated with the \fBsingle\fP visual. Giving no arguments except the \fBNULL\fP instructs LibGGI to open the default display target. Please see for more information on the display target names.
+\fBggiOpen\fP opens a visual. FIXME!!! What should this be? This function is given a \fBNULL\fP- terminated list of the names of LibGGI dynamic drivers to load. This is usually one display target. Once loaded, they will all be associated with the \fBsingle\fP visual. Giving no arguments except the \fBNULL\fP instructs LibGGI to open the default display target. Please see for more information on the display target names.
 
 \fBggiClose\fP releases and destroys an open visual and its associated internal control structures. This will close X windows, return consoles to text-mode, etc.
 
@@ -34,7 +34,7 @@ ggi_visual_t vis = ggiOpen(NULL);
 
 if(vis==NULL)
 {
-	ggiPanic("Couldn't open default visual!\n");
+	ggiPanic("Couldn't open default visual!\\n");
 }
 
 .ft

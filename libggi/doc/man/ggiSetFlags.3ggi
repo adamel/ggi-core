@@ -1,4 +1,4 @@
-.TH ggiSetFlags 3ggi "October 1998" "LibGGI" ""
+.TH ggiSetFlags 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiRemoveFlags - Set or get flags affecting operation on a visual

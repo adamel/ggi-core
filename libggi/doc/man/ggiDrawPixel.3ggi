@@ -1,4 +1,4 @@
-.TH ggiDrawPixel 3ggi "October 1998" "LibGGI" ""
+.TH ggiDrawPixel 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiDrawPixel, ggiPutPixel, ggiGetPixel - Draw, put, and get a single pixel from a visual
@@ -14,7 +14,7 @@ ggiDrawPixel, ggiPutPixel, ggiGetPixel - Draw, put, and get a single pixel from 
 
 .SH DESCRIPTION
 
-Draw, put, or get a single pixelvalue at (\fBx\fP,\fBy\fP).
+Draw, put, or get a single pixelvalue at (x,y).
 
 .SH RETURN VALUE
 

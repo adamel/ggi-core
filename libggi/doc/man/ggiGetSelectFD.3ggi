@@ -1,4 +1,4 @@
-.TH ggiGetSelectFD 3ggi "October 1998" "LibGGI" ""
+.TH ggiGetSelectFD 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiGetSelectFD - Obtain a file descriptor for a visual
@@ -11,6 +11,8 @@ ggiGetSelectFD - Obtain a file descriptor for a visual
 .SH DESCRIPTION
 
 \fBggiGetSelectFD\fP obtains a (Unix) file descriptor for the specified visual. This file descriptor then can be passed as part of a set to select(2) -- when there is input available, it becomes readable. This is useful in user interfaces where you need to wait for multiple inputs at once.
+
+\fBggiGetSelectFD\fP is only a simple interface to the input functions of LibGGI targets. An advanced, easy-to-use interface is available through LibGII. FIXME: more on libgii please...
 
 .SH RETURN VALUE
 

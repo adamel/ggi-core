@@ -1,4 +1,4 @@
-.TH ggiDrawHLine 3ggi "October 1998" "LibGGI" ""
+.TH ggiDrawHLine 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiDrawHLine, ggiPutHLine, ggiGetHLine - Draw, put, and get a horizontal line from a visual
@@ -14,7 +14,7 @@ ggiDrawHLine, ggiPutHLine, ggiGetHLine - Draw, put, and get a horizontal line fr
 
 .SH DESCRIPTION
 
-Draw, put, or get a horizontal line from (\fBx\fP,\fBy\fP), extending \fBw\fP pixels in the positive x direction (normally right). The height is one pixel.
+Draw, put, or get a horizontal line from (x,y), extending w pixels in the positive x direction (normally right). The height is one pixel.
 
 .SH RETURN VALUE
 

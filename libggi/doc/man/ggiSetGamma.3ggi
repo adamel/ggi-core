@@ -1,4 +1,4 @@
-.TH ggiSetGamma 3ggi "October 1998" "LibGGI" ""
+.TH ggiSetGamma 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetGammaMap, ggiGetGammaMap, ggiSetGamma, ggiGetGamma - Manipulate the gamma maps and the gamma correction of a visual
@@ -18,7 +18,7 @@ ggiSetGammaMap, ggiGetGammaMap, ggiSetGamma, ggiGetGamma - Manipulate the gamma 
 
 Some truecolor modes on some hardware can use the DAC's palette to lookup the values before sending to the monitor. Generally this is used for gamma correction by filling the lookup table with a curve, hence the name "gamma map", but it could be used for other things e.g. special effects in games.
 
-\fBggiSetGammaMap\fP and \fBggiGetGammaMap\fP sets or gets the gamma map, for \fBlen\fP colors starting at \fBs\fP.
+\fBggiSetGammaMap\fP and \fBggiGetGammaMap\fP sets or gets the gamma map, for len colors starting at s.
 
 \fBggiSetGamma\fP and \fBggiGetGamma\fP sets or gets the gamma correction for the visual.
 

@@ -1,4 +1,4 @@
-.TH ggiSetOrigin 3ggi "October 1998" "LibGGI" ""
+.TH ggiSetOrigin 3ggi "November 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetOrigin, ggiGetOrigin - Set and get origin of virtual screen
@@ -12,13 +12,11 @@ ggiSetOrigin, ggiGetOrigin - Set and get origin of virtual screen
 
 .SH DESCRIPTION
 
-\fBggiSetOrigin\fP sets the top-left corner of the displayed area to (\fBx\fP, \fBy\fP).
+\fBggiSetOrigin\fP sets the top-left corner of the displayed area to (x, y).
 
-When using a larger virtual area, you can pan the visible area over the virtual one to do scrolling. Some targets have extemely efficient means to do this (i.e. they do it in hardware).
+When using a larger virtual area, you can pan the visible area over the virtual one to do scrolling. Some targets have extemely efficient means to do this (i.e. they do it in hardware). Mention something about double-buffering here.
 
-This is commonly used for double-buffering by requesting a double- height virtual screen (i.e. virtual size is double of the visible size), and then drawing on the upper/lower half alternatingly and displaying the currently "steady" buffer (the one which is not drawn to) using \fBggiSetOrigin\fP. (Though there is an easier way to do this.)
-
-Note that this call takes \fBdot\fP coordinates, not \fBpixel\fP coordinates as the drawing primitives do. This makes a difference in text mode. \fBggiGetOrigin\fP gets the current top-left corner of the displayed area into (\fBx\fP, \fBy\fP).
+Note that this call takes \fBdot\fP coordinates, not \fBpixel\fP coordinates as the drawing primitives do. This makes a difference in text mode. \fBggiGetOrigin\fP gets the current top-left corner of the displayed area into (x, y).
 
 Note that due to rounding to the hardware's capabilities, the values retrieved by a subsequent \fBggiGetOrigin\fP may not necessarily match those passed to \fBggiSetOrigin\fP previously.
 
