@@ -198,10 +198,11 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 		goto error;					\
 	}	/* if */					\
 								\
-	/* FIXME: Check size and depth here			\
+	/* Directbuffer has always the same size as		\
+	 * the video-mode.					\
 	 */							\
-	/* fail as long as there is no check of size */		\
-	rc = GALLOC_EFAILED;					\
+	if (width[0] != maxwidth) rc = GALLOC_EFAILED;		\
+	if (height[0] != maxheight) rc = GALLOC_EFAILED;	\
 								\
 	if (rc < GALLOC_OK) {					\
 		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
