@@ -86,6 +86,7 @@ SHLIBOBJECTS+=$(SOURCES:.c=.$(SHLIBOBEXT)) $(SHLIBSRC:.c=.$(SHLIBOBEXT))
 
 MFLAGS      +=LIBGGI_TOPLEVEL=$(LIBGGI_TOPLEVEL)
 MFLAGS      +=CONFLEVEL=$(CONFLEVEL)
+MFLAGS      +=TOPLEVEL=$(TOPLEVEL)
 
 CP      =$($(OS)CP)
 AS      =as
@@ -104,7 +105,8 @@ AR      =ar
 STRIP   =strip
 MAKE    =$(word 1,$($(OS)make) make)
 RM      =rm -f
-MKDIR   =$($(OS)MKDIR)
+MKDIR   =$(TOPLEVEL)/config/scripts/mkdirtree
+INSTALL =$(TOPLEVEL)/config/scripts/install
 LDCONFIG=$($(OS)LDCONFIG)
 
 %.s: %.c

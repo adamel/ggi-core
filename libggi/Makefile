@@ -41,7 +41,8 @@ SUBDIRS=extensions display default
 SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c visual.c debug.c db.c
 
 LIBGGI_TOPLEVEL=$(shell pwd)
-CONFLEVEL=$(LIBGGI_TOPLEVEL)/../../config
+TOPLEVEL=$(shell cd ../../ ; pwd)
+CONFLEVEL=$(TOPLEVEL)/config
 
 include $(CONFLEVEL)/rules/defs
 
@@ -82,33 +83,16 @@ endif
 
 install::
 	$(MKDIR) $(INST_CONFIG)
-	$(MKDIR) $(INST_LIB)
-	$(MKDIR) $(INST_INCLUDE)
 	rm -rf $(INST_INCLUDE)/*.h $(INST_INCLUDE)/internal
-	$(MKDIR) $(INST_INCLUDE)/internal
 	$(MKDIR) $(INST_INCLUDE)/internal/libggi
-ifeq ($(OS),IRIX)
-	install -F $(INST_CONFIG) libggi.conf
-	install -F $(INST_LIB) $(SHLIBGGI)
+	$(INSTALL) libggi.conf $(INST_CONFIG)
+	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
-	cp -f include/ggi/*.h $(INST_INCLUDE)
-	cp -f include/*.h $(INST_INCLUDE)/internal/libggi
-	chmod 644 $(INST_INCLUDE)/libggi.h
-	ln -sf $(INST_LIB)/ggi /usr/lib$(_IRIX_ARCH)/ggi
-	ln -sf $(INST_LIB)/libggi.$(DLLEXT) /usr/lib$(_IRIX_ARCH)/libggi.$(DLLEXT)
-	ln -sf $(INST_LIB)/libggi.$(DLLEXT).$(SOMAJOR) /usr/lib$(_IRIX_ARCH)/libggi.$(DLLEXT).$(SOMAJOR)
-	ln -sf $(INST_LIB)/libggi.$(DLLEXT).$(SOMAJOR).$(SOMINOR) /usr/lib$(_IRIX_ARCH)/libggi.$(DLLEXT).$(SOMAJOR).$(SOMINOR)
-else
-	install libggi.conf $(INST_CONFIG)
-	install $(SHLIBGGI) $(INST_LIB)
-	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
-	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
-	install -m 0644 ../../include/ggi/*.h $(INST_INCLUDE)
-	install -m 0644 include/ggi/*.h $(INST_INCLUDE)
-	install -m 0644 include/*.h $(INST_INCLUDE)/internal/libggi
+	$(INSTALL) -m 0644 ../../include/ggi/*.h $(INST_INCLUDE)
+	$(INSTALL) -m 0644 include/ggi/*.h $(INST_INCLUDE)
+	$(INSTALL) -m 0644 include/*.h $(INST_INCLUDE)/internal/libggi
 	$(LDCONFIG)
-endif
 
 bindist::
 	rm -rf $(BINNAME)
@@ -136,19 +120,4 @@ demos:
 	./scripts/configure
 
 config:
-ifeq ($(OS),IRIX)
-
-# for now, create a standard config file for IRIX without KGI target,
-# threads or configuration.  
-
-	@echo "PREFIX=/usr/local" > .config
-	@echo "CONFDIR=/etc/ggi" >> .config
-	@echo "THREADS=no" >> .config
-	@echo "DISPLAY_TARGETS=X memory multi " >> .config
-	@echo "IRIX configuration created. Now run make."
-
-else
-
 	./scripts/configure
-
-endif
