@@ -10,4 +10,4 @@ noinst_PROGRAMS = patchlib
 
 DISTCLEANFILES = libggi.conf
 
-EXTRA_DIST = INSTALL.autoconf autogen.sh libtool.m4
+EXTRA_DIST = INSTALL.autoconf autogen.sh
