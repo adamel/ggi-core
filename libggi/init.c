@@ -234,7 +234,7 @@ int ggiInit(void)
 	if (err == GGI_OK)
 		return GGI_OK;
 
-	fprintf(stderr,"LibGGI: couldn't open %s", ggiconffile );
+	fprintf(stderr,"LibGGI: couldn't open %s.\n", ggiconffile );
 
 	ggLockDestroy(_ggiVisuals.mutex);
 	giiExit();
