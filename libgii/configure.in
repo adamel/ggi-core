@@ -1040,6 +1040,30 @@ if test -n "$gg_link_with_replace"; then
 fi
 
 dnl ========================================================================
+dnl Incantatory stuff for built-in module black magic (don't try this at home)
+
+AC_MSG_NOTICE([======= Preparing built-in modules =======])
+
+GII_BUILTIN_SOURCES=""
+GII_BUILTIN_LIBS=""
+
+# Clean up all builtin framework files
+rm -rf ${srcdir}/builtins.gii
+#rm filter/*/config.h input/*/config.h filter/*/KEEPSYMBOL input/*/KEEPSYMBOL
+
+# Prepare all 
+mkdir ${srcdir}/builtins.gii
+for I in ${FILTERSUBDIRS}; do
+  echo filter/$I >> ${srcdir}/builtins.gii/filter.conf
+done
+for I in ${INPUTSUBDIRS}; do
+  echo input/$I >> ${srcdir}/builtins.gii/input.conf
+done
+$SHELL ${srcdir}/genbuiltins.sh  ${srcdir}/builtins.gii
+
+AC_MSG_NOTICE([======= built-in modules done =======])
+
+dnl ========================================================================
 dnl Write output
 
 AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",

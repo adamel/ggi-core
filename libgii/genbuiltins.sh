@@ -81,17 +81,20 @@ EOF
 
 
 BASEDIR=`pwd`
-BDIR=${BASEDIR}/builtins.gii
+BDIR=$1
 
 # Clean up all builtin framework files
-rm -rf ${BDIR}
+# XXX This does not really belong to here
 rm filter/*/config.h input/*/config.h filter/*/KEEPSYMBOL input/*/KEEPSYMBOL
 
 # Prepare all 
-mkdir ${BDIR}
+#mkdir ${BDIR}
 echo 0 > ${BDIR}/COUNT
-makeStaticBundle ${BDIR} inputs gii/libgii.la `cat inputs.conf`
-makeStaticBundle ${BDIR} filters gii/libgii.la `cat filters.conf`
+ST=""
+for T in ${BDIR}/*.conf; do
+    makeStaticBundle ${BDIR} `basename ${T} .conf` gii/libgii.la `cat ${T}`
+    ST="${ST} `basename ${T} .conf`"
+done;
 
 # Write new builtins.c
 
@@ -106,15 +109,22 @@ cat ${BDIR}/builtins.*.c >> ${BDIR}/giibuiltins.c
 
 cat >> ${BDIR}/giibuiltins.c <<EOF
 void _giiInitBuiltins(void) {
-    ggAddSymtable("filters", _filters_builtins);
-    ggAddSymtable("inputs",  _inputs_builtins);
+EOF
+for T in ${ST}; do
+    echo "  ggAddSymtable(\"${T}\", _${T}_builtins);" >> ${BDIR}/giibuiltins.c
+done
+
+cat >> ${BDIR}/giibuiltins.c <<EOF
 }
 
 void _giiExitBuiltins(void) {
-    ggDelSymtable("filters");
-    ggDelSymtable("inputs");
-}
+EOF
+for T in ${ST}; do
+    echo "  ggDelSymtable(\"${T}\");" >> ${BDIR}/giibuiltins.c
+done
 
+cat >> ${BDIR}/giibuiltins.c <<EOF
+}
 EOF
 
 #echo building new builtins.a
