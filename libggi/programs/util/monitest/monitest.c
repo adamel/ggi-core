@@ -494,6 +494,8 @@ static int changeresmenu(void)
 			}
 			/*sleep(1); */
 			/*ggiFlush(vis); */
+			if (GT_SCHEME(graphtypes[gtindex]) == GT_PALETTE)
+				ggiSetColorfulPalette(vis);
 		}
 		setcolors();	/* necessary when depth changed */
 
@@ -617,6 +619,8 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
+	if (GT_SCHEME(mo.graphtype) == GT_PALETTE)
+		ggiSetColorfulPalette(vis);
 	kgidevice = is_kgicondev(vis);
 
 	setcolors();
