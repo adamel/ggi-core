@@ -1,4 +1,4 @@
-.TH "giiOpen" 3 "2003-03-30 19:09:52" "ggi-current" GGI
+.TH "giiOpen" 3 "2003-03-30" "libgii-current" GGI
 .SH NAME
 \fBgiiOpen\fR, \fBgiiJoinInputs\fR, \fBgiiSplitInputs\fR, \fBgiiClose\fR : Open, join, split and close inputs
 .SH SYNOPSIS
@@ -125,7 +125,7 @@ if (res == 1) {
     imp2 = imp1;
     imp1 = tmp;
 }
-else if (res &lt; 0) fprintf(stderr, "Failed to split inputs\en");
+else if (res < 0) fprintf(stderr, "Failed to split inputs\en");
 
 /* Close the single input */
 giiClose(inp2);
