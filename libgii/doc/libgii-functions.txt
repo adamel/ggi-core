@@ -140,7 +140,7 @@ Synopsis
 
   #include <ggi/gii.h>
 
-  `int giiPanic(const char * format, ...);
+  int giiPanic(const char * format, ...);
 
 
 Description
@@ -262,7 +262,7 @@ only be used through GII functions.
 :man:`gii-error(3)` code.
 
 
-`giiSplitInputs` returns `GGI_OK` (== `0`) for normal success, or `1`
+`giiSplitInputs` returns `0` for normal success, or `1`
 if the input which was split off was the same as the one passed in
 :p:`inp` (in which case, :p:`newhand` may contain a handle to a joined
 set of visuals.)  Otherwise, it returns an :man:`gii-error(3)` code.
@@ -532,9 +532,9 @@ are three main uses for this function:
 
 1. *Simulating* input for independent subprograms.
 2. Sending events to externally attached programs via specialized
-       *inputs*, that are actually rather *outputs*.
+   *inputs*, that are actually rather *outputs*.
 3. Sending command events to inputs, like querying the axis
-       of a valuator device.
+   of a valuator device.
 
 
 Return value
