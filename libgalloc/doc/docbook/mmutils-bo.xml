@@ -102,7 +102,7 @@ bo_go(bdest, bsrc, 6); /* Copy 6 "rows" of data from bdest to bsrc */
    parmtype as any given batchparm in bdest, it will receive values from
    the matching batchparm in bsrc.
 </para>   
-   <graphic FileRef="batchop1.png" />
+   <graphic fileref="batchop1.png" />
 <para>
    There are some rules as to how this matching takes place.
 </para>
