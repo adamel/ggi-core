@@ -54,7 +54,7 @@ void giiPanic(char *format, ...);
 /* Open a new Input - use input `NULL' for autoselect.
  */
 gii_input_t	giiOpen(const char *input,...);
-int		giiClose(gii_input_t vis);
+int		giiClose(gii_input_t inp);
 
 /* Input management
  */
@@ -63,16 +63,19 @@ gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
 
 /* Event Handling */
 
-gii_event_mask	giiEventPoll(gii_input_t vis,gii_event_mask mask,struct timeval *t);
-int 		giiEventRead(gii_input_t vis,gii_event *ev,gii_event_mask mask);
-int 		giiEventSend(gii_input_t vis,gii_event *ev);
-int		giiSetEventMask(gii_input_t vis, gii_event_mask evm);
-gii_event_mask	giiGetEventMask(gii_input_t vis);
+gii_event_mask	giiEventPoll(gii_input_t inp, gii_event_mask mask,
+			     struct timeval *t);
+int 		giiEventRead(gii_input_t inp, gii_event *ev,
+			     gii_event_mask mask);
+int		giiEventsQueued(gii_input_t inp, gii_event_mask mask);
+int 		giiEventSend(gii_input_t inp, gii_event *ev);
+int		giiSetEventMask(gii_input_t inp, gii_event_mask evm);
+gii_event_mask	giiGetEventMask(gii_input_t inp);
 
-#define giiAddEventMask(vis,mask)  \
-		giiSetEventMask((vis), giiGetEventMask(vis) | (mask))
-#define giiRemoveEventMask(vis,mask)  \
-		giiSetEventMask((vis), giiGetEventMask(vis) & ~(mask))
+#define giiAddEventMask(inp,mask)  \
+		giiSetEventMask((inp), giiGetEventMask((inp)) | (mask))
+#define giiRemoveEventMask(inp,mask)  \
+		giiSetEventMask((inp), giiGetEventMask((inp)) & ~(mask))
 
 /* Filter handling */
 
