@@ -97,7 +97,7 @@ int GGIputs(ggi_visual *vis, int x, int y, const char *str)
 		return 0;
 	}
 	    
-	for (count=0; *str && (x < LIBGGI_FB_WIDTH(vis));
+	for (count=0; *str && (x < LIBGGI_VIRTX(vis));
 	     str++, x += char_w) {
 
 		/* horizontally within the clipping area ? */
