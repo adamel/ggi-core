@@ -60,6 +60,7 @@ static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
 	return -1;
 }
 
+
 int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	int depth;
@@ -109,29 +110,29 @@ static int _GGIdomode(ggi_visual *vis)
 
 	vis->opdraw->setorigin=GGIsetorigin;
 
-        /* Override the color operations for X if we are 8 bit palette. */
-        if (XLIB_PRIV(vis)->colormap) {
-                free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
-        }
+	/* Override the color operations for X if we are 8 bit palette. */
+	if (XLIB_PRIV(vis)->colormap) {
+		free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
+	}
 
-        if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
+	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
 
-                int x;
-                XLIB_PRIV(vis)->nocols=256;
-                XLIB_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
-                for(x=0;x<XLIB_PRIV(vis)->nocols;x++)
-                {
-                        XLIB_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
-                        XLIB_PRIV(vis)->colormap[x].g=((x&0x1c)>>2)*0x2492;
-                        XLIB_PRIV(vis)->colormap[x].b=((x&0x03)   )*0x5555;
-                }
-                vis->opcolor->mapcolor=GGImapcolor;
-                vis->opcolor->setpalvec=GGIsetpalvec;
-                vis->opcolor->getpalvec=GGIgetpalvec;
-                /* This is just to trigger the initial setup. */
-                GGIsetpalvec(vis,0,256,XLIB_PRIV(vis)->colormap);
-        }
-        /* color */
+		int x;
+		XLIB_PRIV(vis)->nocols=256;
+		XLIB_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
+		for(x=0;x<XLIB_PRIV(vis)->nocols;x++)
+		{
+			XLIB_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
+			XLIB_PRIV(vis)->colormap[x].g=((x&0x1c)>>2)*0x2492;
+			XLIB_PRIV(vis)->colormap[x].b=((x&0x03)   )*0x5555;
+		}
+		vis->opcolor->mapcolor=GGImapcolor;
+		vis->opcolor->setpalvec=GGIsetpalvec;
+		vis->opcolor->getpalvec=GGIgetpalvec;
+		/* This is just to trigger the initial setup. */
+		GGIsetpalvec(vis,0,256,XLIB_PRIV(vis)->colormap);
+	}
+	/* color */
 	vis->opcolor->unmappixel=GGIunmappixel;
 
 	return 0;
@@ -171,8 +172,22 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = xhook->fb;
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = xhook->stride;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = 
+		(GT_SIZE(tm->graphtype)+7)/8 * xhook->stride;
+
+	/* Fill in ggi_pixelformat; FIXME shifts, get from X */
+	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->clut_mask = 0;
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		int i;
+		for (i=0; i < GT_DEPTH(tm->graphtype); i++)
+			LIBGGI_PIXFMT(vis)->clut_mask
+				= (LIBGGI_PIXFMT(vis)->clut_mask << 1) | 1;
+	}
+
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
 
 /* 
  * Not needed. We already have the information.
@@ -182,8 +197,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
  */
 #if 0
 	XF86DGAGetViewPortSize(xhook->display, xhook->screen, 
-		(int*) &LIBGGI_MODE(vis)->visible.x, (int*) &LIBGGI_MODE(vis)->visible.y);
-	DPRINT("viewport: %dx%d\n", LIBGGI_MODE(vis)->visible.x, LIBGGI_MODE(vis)->visible.y);
+		(int*) &tm->visible.x, (int*) &tm->visible.y);
+	DPRINT("viewport: %dx%d\n", tm->visible.x, tm->visible.y);
 #endif	
 	
 	/* Get all the events */

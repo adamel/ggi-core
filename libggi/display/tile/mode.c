@@ -66,16 +66,16 @@ int GGIflush_db(ggi_visual *vis)
 	for(i = 0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
 		width = tilehook->vis_sizes[i].x;
-		height = tilehook->vis_sizes[i].y;
+		height = tilehook->vis_sizes[i].y - 1;
 
 		buf = (uint8*)LIBGGI_CURWRITE(vis) +
-				stride * (tilehook->vis_origins[i].y + tilehook->yoff + height - 1) +
+				stride * (tilehook->vis_origins[i].y + tilehook->yoff + height) +
 				rowadd * (tilehook->vis_origins[i].x + tilehook->xoff);
 
-		while(height--) {
+		do {
 			ggiPutHLine(currvis, 0, height, width, buf);
 			buf -= stride;
-		}
+		} while(height--);
 #endif
 
 		ggiFlush(currvis);
@@ -254,7 +254,6 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 		LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
 			= (GT_SIZE(tm->graphtype)+7)/8 * tm->virt.x;
-		LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 	}
 	
 	for(i = 0; i<tilehook->numvis; i++) {
@@ -304,17 +303,24 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #endif
 	}
 
-	if(tilehook->use_db && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+	/* Assume first visual's pixelformat properties */
+	LIBGGI_PIXFMT(vis) = LIBGGI_PIXFMT(tilehook->vislist[0]);
+
+	if(tilehook->use_db) {
+		LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
+		if(!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
 #ifdef MANSYNC_CHILD
-		if (_GGI_mansync_hook->nrsync)
-			_mansync_cont(vis);
-		else {
-			_GGI_mansync_hook->nrsync++;
-			_mansync_start(vis);
-		}
+			if (_GGI_mansync_hook->nrsync)
+				_mansync_cont(vis);
+			else {
+				_GGI_mansync_hook->nrsync++;
+				_mansync_start(vis);
+			}
 #else
-		_mansync_start(vis);
+			_mansync_start(vis);
 #endif
+		}
 	}
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));

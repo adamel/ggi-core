@@ -91,6 +91,11 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			args += 6; continue;
 		}
 
+		/* Avoid overflowing tables. If someone ever needs more than 256
+		   we'll do dynamic allocation instead. */
+		if (i==MAX_VISUALS)
+			ggiPanic("display-tile: FIXME: visual limit reached!\n");
+
 		if ((sscanf(args, "%d , %d , %d , %d %n", &sx, &sy,
 			    &vx, &vy, &n) != 4) || 
 		    (args += n, *args++ != ',')) {
@@ -100,6 +105,13 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			return GGI_DL_ERROR;
 		}
 		
+		/* Empty tile! */
+		if(vx<=0 || vy<=0 || sx<0 || sy<0) {
+			fprintf(stderr, "display-tile: erroneous coordinates for tile #%d!\n", i);
+			free(tilehook);
+			return GGI_DL_ERROR;
+		}
+
 		tilehook->vis_origins[i].x = sx;
 		tilehook->vis_origins[i].y = sy;
 		tilehook->vis_sizes[i].x = vx;
