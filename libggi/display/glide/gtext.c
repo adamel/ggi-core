@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/display/glide.h>
 
 #include <ggi/internal/font/8x8>

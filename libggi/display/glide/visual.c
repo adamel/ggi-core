@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "config.h"
 #include <ggi/display/glide.h>
 #include <ggi/display/linvtsw.h>
 
