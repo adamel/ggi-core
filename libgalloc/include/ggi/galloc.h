@@ -276,6 +276,7 @@ enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle)
 int ggiGAIsShared(ggiGA_resource_handle handle);
 int ggiGAIsShareable(ggiGA_resource_handle handle);
 int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle);
+int ggiGAIsReadOnly(ggiGA_resource_handle handle);
 
 /* copies a shared resource. It fails, if it is NOT shared.
    The caller has to use it, _before_ doing write-access to it,

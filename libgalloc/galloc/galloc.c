@@ -659,6 +659,11 @@ int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle)
 	return ((handle->storage_share & GA_SHARE_COPYONWRITE) ? 1 : 0);
 }	/* ggiGAHasCopyOnWrite */
 
+int ggiGAIsReadOnly(ggiGA_resource_handle handle)
+{
+	return ((handle->storage_ok & GA_STORAGE_READONLY) ? 1 : 0);
+}	/* ggiGAIsReadOnly */
+
 
 int ggiGACopy2Write(ggiGA_resource_handle handle)
 {
