@@ -37,6 +37,7 @@ __BEGIN_DECLS
 
 int			_giiEvQueueAdd(gii_input *inp, gii_event *ev);
 struct gii_input	*_giiInputAlloc(void);
+void			_giiInputFree(struct gii_input *inp);
 
 __END_DECLS
 
