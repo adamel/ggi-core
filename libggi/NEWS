@@ -1,5 +1,33 @@
 NEWS - list of user-visible changes between releases of LibGGI
 
+New in 2.0beta2.1: 1999-05-16;
+* Autoconf now checks for headers as well as libraries for Glide, AAlib and
+  SVGAlib.
+* Should now compile on Linux libc5 and other systems which doesn't define
+  MAP_FAILED.
+
+* cube3d-demo
+  - Fixed to work on GT_32BIT visuals.
+* demo-demo
+  - Better teach how to properly use ASYNC/SYNC mode.
+
+* fbdev-target
+  - Now supports acceleration on matroxfb. Should work on all supported cards.
+  - Read /etc/fb.modes to get timing information - mode switching now
+    works for non-KGIcon drivers too.
+  - Fixed bug when running on a new VT (like XGGI does by default).
+  - Don't try to change the palette when the application is switched away.
+  - Now compiles on 2.0 kernels - someone with the proper hardware please
+    test whether it actually works.
+* svgalib-target
+  - Major updates and bugfixes.
+  - Now supports running in the background using the GGICMD_NOHALT_ON_UNMPAP
+    standard API.
+  - Console switching now works, but does _not_ use SIGUSR* - you can now use
+    the SVGAlib target with pthreads!
+
+
+
 New in 2.0beta2: 1999-04-01;
 * Portability fixes for non-Linux platforms.
 * Lots of bugfixes.
