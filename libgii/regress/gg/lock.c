@@ -45,6 +45,17 @@ static void testcase1(void)
 	printassert(result == GGI_EBUSY, "Lock not busy. result: %i\n", result);
 
 	ggUnlock(lock);
+
+	result = ggTryLock(lock);
+	printassert(result != GGI_EBUSY, "Lock shouldn't be busy. result: %i\n", result);
+	if (result != 0) {
+		printfailure("Locking failed.\n"
+			"expected result: 0\n"
+			"actual result: %i\n", result);
+		return;
+	}
+
+	ggUnlock(lock);
 	result = ggLockDestroy(lock);
 	if(result != 0) {
 		printfailure("Failed to destroy lock.");
