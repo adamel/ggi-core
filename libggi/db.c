@@ -20,6 +20,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.10  1998/08/15 15:14:52  steve
+ *	Changed ggiDBGetBuffer() to take a bufnum starting at 0 instead of 1.
+ *	
  *	Revision 1.9  1998/08/13 19:48:45  marcus
  *	Changed ggi_frame -> int
  *	
@@ -177,7 +180,7 @@ int  ggiDBGetNumBuffers(ggi_visual *vis)
 
 const ggi_directbuffer *ggiDBGetBuffer(ggi_visual *vis, int bufnum)
 {
-	if (bufnum > 0 && bufnum <= LIBGGI_APPLIST(vis)->num)
-		return LIBGGI_APPLIST(vis)->bufs[bufnum-1];
+	if (bufnum >= 0 && bufnum < LIBGGI_APPLIST(vis)->num)
+		return LIBGGI_APPLIST(vis)->bufs[bufnum];
 	return NULL;
 }
