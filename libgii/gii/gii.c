@@ -967,6 +967,7 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 		   uint32 origin, uint32 flags)
 {
 	struct gii_input *idx;
+	gii_deviceinfo   *di;
 
 	flags = 0; /* Silence, GCC!  Flags is reserved for later use 
 		      when asking an input driver-lib to split off an 
@@ -987,110 +988,121 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 	}
 
 	idx = inp;
+	if (origin == GII_EV_ORIGIN_NONE) goto haveit;
 	do {
 		/* walk the queue until the right origin is found. */
 
-		if ((origin == idx->origin) || 
-		    (origin == GII_EV_ORIGIN_NONE)) {
+		if ( (idx->origin&GII_MAINMASK) != (origin&GII_MAINMASK) ) 
+			goto trynextone;
 
-			if (inp == idx) {
-				/* Ooops - we try to split off the _first_ input. This is a special case.
-				 */
+		if (origin == idx->origin) 
+			goto haveit;
 
-				/* Make a new queue for me. Old is 
-				 * retained due to pointers in other inputs. 
-				 */
-				_giiEvQueueAllocate(inp); 
-				inp->safequeue = NULL;
-				if (inp->cache != NULL) {
-					inp->cache->count--;
-					if (inp->cache->count == 0) 
-						_giiCacheFree(inp->cache);
-					inp->cache = _giiCacheAlloc();
-					inp->cache->count++;
-				}
+		for(di=idx->devinfo;di;di=di->next)
+			if (di->origin==origin)
+				goto haveit;
 
-				/* lock adjacent inputs as they will be changed now (relink) */
-				if (_gii_threadsafe) {
-					ggLock(inp->next->mutex);
-					if (inp->next != inp->prev)
-						ggLock(inp->prev->mutex);
-				}
-				inp->next->prev = inp->prev;
-				inp->prev->next = inp->next;
-				*newhand = inp->next;
-				_giiUpdateCache(*newhand);
-				/* unlock adjacent inputs again. */
-				if (_gii_threadsafe) {
-					if (inp->next != inp->prev)
-						ggUnlock(inp->prev->mutex);
-					ggUnlock(inp->next->mutex);
-					/* Look closely:
-					 * inp->queue has been overwritten during 
-					 * _giiEvQueueAllocate(inp); However 
-					 * inp->queue->mutex ist still locked.
-					 * inp->next->queue has a copy of the old 
-					 * contents of inp->queue, so we use that.
-					 */
-					ggUnlock(inp->next->queue->mutex);
-				}
-				/* selflink myself. */
-				inp->next = inp;
-				inp->prev = inp;
-				_giiUpdateCache(inp);
-				if (_gii_threadsafe) {
-					ggUnlock(inp->mutex);
-				}
-				/* newhand may still be a joined input,
-				 * so we inform the user of that. */
-				return 1;
-			}
-			/* inp!=idx */
-			if (_gii_threadsafe) {
-				ggLock(idx->mutex); /* no check needed as idx!=inp by definition */
-			}
-			_giiEvQueueAllocate(idx);
+		trynextone:
+		idx = idx->next;
+		continue;
+
+		haveit:
+		if (inp == idx) {
+			/* Ooops - we try to split off the _first_ input. This is a special case.
+			 */
+
+			/* Make a new queue for me. Old is 
+			 * retained due to pointers in other inputs. 
+			 */
+			_giiEvQueueAllocate(inp); 
 			inp->safequeue = NULL;
-			if (idx->cache != NULL) {
-				idx->cache->count--;
-				if (idx->cache->count == 0) 
-					_giiCacheFree(idx->cache);
-				idx->cache = _giiCacheAlloc();
-				idx->cache->count++;
+			if (inp->cache != NULL) {
+				inp->cache->count--;
+				if (inp->cache->count == 0) 
+					_giiCacheFree(inp->cache);
+				inp->cache = _giiCacheAlloc();
+				inp->cache->count++;
 			}
+
+			/* lock adjacent inputs as they will be changed now (relink) */
 			if (_gii_threadsafe) {
-				if (idx->next != inp)
-					ggLock(idx->next->mutex);
-				if (idx->prev != inp)
-					ggLock(idx->prev->mutex);
-				/* the case idx->prev==idx->next cannot happen, 
-				 * because that would have to be inp, then. 
-				 * Otherwise the circular list would be 
-				 * corrupted already anyway.
-				 */
+				ggLock(inp->next->mutex);
+				if (inp->next != inp->prev)
+					ggLock(inp->prev->mutex);
 			}
-			idx->prev->next = idx->next;
-			idx->next->prev = idx->prev;
-			if (_gii_threadsafe) {
-				if (idx->prev != inp)
-					ggUnlock(idx->prev->mutex);
-				if (idx->next != inp)
-					ggUnlock(idx->next->mutex);
-			}
-			idx->next = idx;
-			idx->prev = idx;
-			*newhand = idx;
+			inp->next->prev = inp->prev;
+			inp->prev->next = inp->next;
+			*newhand = inp->next;
 			_giiUpdateCache(*newhand);
+			/* unlock adjacent inputs again. */
+			if (_gii_threadsafe) {
+				if (inp->next != inp->prev)
+					ggUnlock(inp->prev->mutex);
+				ggUnlock(inp->next->mutex);
+				/* Look closely:
+				 * inp->queue has been overwritten during 
+				 * _giiEvQueueAllocate(inp); However 
+				 * inp->queue->mutex ist still locked.
+				 * inp->next->queue has a copy of the old 
+				 * contents of inp->queue, so we use that.
+				 */
+				ggUnlock(inp->next->queue->mutex);
+			}
+			/* selflink myself. */
+			inp->next = inp;
+			inp->prev = inp;
 			_giiUpdateCache(inp);
 			if (_gii_threadsafe) {
-				ggUnlock(idx->mutex);
-				ggUnlock(inp->queue->mutex);
 				ggUnlock(inp->mutex);
 			}
-			return GGI_OK;
-		} /* found origin to split off */
+			/* newhand may still be a joined input,
+			 * so we inform the user of that. */
+			return 1;
+		}
+		/* inp!=idx */
+		if (_gii_threadsafe) {
+			ggLock(idx->mutex); /* no check needed as idx!=inp by definition */
+		}
+		_giiEvQueueAllocate(idx);
+		inp->safequeue = NULL;
+		if (idx->cache != NULL) {
+			idx->cache->count--;
+			if (idx->cache->count == 0) 
+				_giiCacheFree(idx->cache);
+			idx->cache = _giiCacheAlloc();
+			idx->cache->count++;
+		}
+		if (_gii_threadsafe) {
+			if (idx->next != inp)
+				ggLock(idx->next->mutex);
+			if (idx->prev != inp)
+				ggLock(idx->prev->mutex);
+			/* the case idx->prev==idx->next cannot happen, 
+			 * because that would have to be inp, then. 
+			 * Otherwise the circular list would be 
+			 * corrupted already anyway.
+			 */
+		}
+		idx->prev->next = idx->next;
+		idx->next->prev = idx->prev;
+		if (_gii_threadsafe) {
+			if (idx->prev != inp)
+				ggUnlock(idx->prev->mutex);
+			if (idx->next != inp)
+				ggUnlock(idx->next->mutex);
+		}
+		idx->next = idx;
+		idx->prev = idx;
+		*newhand = idx;
+		_giiUpdateCache(*newhand);
+		_giiUpdateCache(inp);
+		if (_gii_threadsafe) {
+			ggUnlock(idx->mutex);
+			ggUnlock(inp->queue->mutex);
+			ggUnlock(inp->mutex);
+		}
+		return GGI_OK;
 
-		idx = idx->next;
 	} while (idx != inp);
 
 	if (_gii_threadsafe) {
