@@ -13,7 +13,7 @@ gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
 int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
                    uint32 origin, uint32 flags);
 
-int gii_input_t giiClose(gii_input_t inp);
+int giiClose(gii_input_t inp);
 .fi
 
 .SH DESCRIPTION
@@ -66,11 +66,11 @@ want.  Use LibGGI functions such as \fBggiEventRead(3)\fR with
 the LibGGI visual instead.
 .RE
 .SH RETURN VALUE
-\fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input, or \fBNULL\fR
+\fBgiiOpen\fR and \fBgiiJoinInputs\fR return the opened or joined input, or \fBNULL\fR
 for error.  The \fBgii_input_t\fR type is opaque to the programmer and can
 only be used through GII functions.
 
-\fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an
+\fBgiiClose\fR returns \fBGGI_OK\fR (== 0) on success, otherwise an
 \fBgii-error(3)\fR code.
 
 \fBgiiSplitInputs\fR returns \fB0\fR for normal success, or \fB1\fR
