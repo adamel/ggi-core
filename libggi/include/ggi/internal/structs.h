@@ -374,4 +374,44 @@ struct ggi_visual_opgc {
 	void  *dummy_gc[4];		/* Place holders */
 };
 
+/* Don't know if that is a good place ... but making it a file of its own
+ * seems like overkill. Andy.
+ */
+
+typedef enum { 
+	GGI_DB_STD_WEIRD=0,
+
+	GGI_DB_STD_1a8lbl=0x01000000,		/* Mono, low bit left */
+	GGI_DB_STD_1a8hbl,			/* Mono, high bit left */
+
+	GGI_DB_STD_2a8lpl=0x02000000,		/* 2 bit, low pair left */
+	GGI_DB_STD_2a8hpl,			/* 2 bit, high pair left */
+
+	GGI_DB_STD_4a8lnl=0x04000000,		/* 4 bit, low nibble left */
+	GGI_DB_STD_4a8hnl,			/* 4 bit, high nibble left */
+
+	GGI_DB_STD_8a8i8=0x08000000,		/* 8 bit indexed */
+
+	GGI_DB_STD_16a16r5g5b5A1=0x10000000,	/* 15 bit BGR 5/5/5 native endian */
+	GGI_DB_STD_16a16r5g5b5A1rev,		/* 15 bit BGR 5/5/5 reverse endian */
+	GGI_DB_STD_16a16b5g5r5A1,		/* 15 bit RGB 5/5/5 native endian */
+	GGI_DB_STD_16a16b5g5r5A1rev,		/* 15 bit RGB 5/5/5 reverse endian */
+
+	GGI_DB_STD_16a16r5g6b5=0x11000000,	/* 16 bit BGR 5/6/5 native endian */
+	GGI_DB_STD_16a16r5g6b5rev,		/* 16 bit BGR 5/6/5 reverse endian */
+	GGI_DB_STD_16a16b5g6r5,			/* 16 bit RGB 5/6/5 native endian */
+	GGI_DB_STD_16a16b5g6r5rev,		/* 16 bit RGB 5/6/5 reverse endian */
+
+	GGI_DB_STD_24a8b8g8r8=0x18000000,	/* 24 bit BGR */
+	GGI_DB_STD_24a8r8g8b8,			/* 24 bit RGB */
+
+	GGI_DB_STD_32a32b8g8r8A8=0x20000000,	/* 32 bit ARGB native endian */
+	GGI_DB_STD_sp32a32b8g8r8A8rev,		/* 32 bit ARGB reverse endian */
+	GGI_DB_STD_32a32r8g8b8A8,		/* 32 bit ABGR native endian */
+	GGI_DB_STD_32a32r8g8b8A8rev,		/* 32 bit ABGR reverse endian */
+	
+	GGI_DB_STD_last	/* Just to have a special entry to avoid the common
+			   ,-at-end warning after changes :-) */
+} ggi_db_stdformat;
+
 #endif /* _GGI_INTERNAL_STRUCTS_H */

@@ -1,7 +1,7 @@
 /*
    LibGGI API header file
 
-   Copyright (C) 1997 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
    Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
    Copyright (C) 1997 Steffen Seeger	[seeger@ggi-project.org]
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
@@ -71,23 +71,123 @@ typedef unsigned int ggi_flags;
 
 /* SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync */
 #define GGIFLAG_ASYNC	0x0001
+
+#define GGI_MAKE_BITMEANING(reserved,type,subtype,bitvalue) \
+	((reserved<<24)|(type<<16)|(subtype<<8)|bitvalue)
+
+#define GGI_BM_BIT(x)	(x)
+
+#define GGI_BM_RES	0x01	/* leave all-0 for "no meaning" */
+
+ #define GGI_BM_TYPE_COLOR	0x00	/* Bit influences color of displayed pixel */
+
+  #define GGI_BM_SUB_RED	0x00
+  #define GGI_BM_SUB_GREEN	0x01
+  #define GGI_BM_SUB_BLUE	0x02
+
+  #define GGI_BM_SUB_CYAN	0x10
+  #define GGI_BM_SUB_MAGENTA	0x11
+  #define GGI_BM_SUB_YELLOW	0x12
+  #define GGI_BM_SUB_K		0x13
+
+  #define GGI_BM_SUB_Y		0x20
+  #define GGI_BM_SUB_U		0x21
+  #define GGI_BM_SUB_V		0x22
+
+  #define GGI_BM_SUB_CLUT	0xf0	/* Color or attrib ? */
+
+ #define GGI_BM_TYPE_ATTRIB	0x01	/* Bit changes appearance of pixel/glyph */
+
+  #define GGI_BM_SUB_ALPHA	0x00
+
+  #define GGI_BM_SUB_BLINK	0x10
+  #define GGI_BM_SUB_INTENSITY	0x11
+  #define GGI_BM_SUB_UNDERLINE	0x12
+  #define GGI_BM_SUB_BOLD	0x13
+  #define GGI_BM_SUB_ITALIC	0x14
+
+  #define GGI_BM_SUB_FGCOL	0x20
+  #define GGI_BM_SUB_BGCOL	0x21
+
+  #define GGI_BM_SUB_TEXNUM	0x30
+  #define GGI_BM_SUB_FONTSEL	0x31	/* select different font banks */
+  #define GGI_BM_SUB_PALSEL	0x32	/* select different palettes   */
+  #define GGI_BM_SUB_MODESEL	0x33	/* select different palettes   */
+
+ #define GGI_BM_TYPE_LOGIC	0x02	/* Bits that influence drawing logic */
+
+  #define GGI_BM_SUB_ZBUFFER	0x00
+  #define GGI_BM_SUB_WRITEPROT	0x10
+  #define GGI_BM_SUB_WINDOWID	0x20
 	
 /* Pixelformat for ggiGet/Put* buffers and pixellinearbuffers */
 typedef struct {
 	int		depth;		/* Number of significant bits */
 	int		size;		/* Physical size in bits */
 
+	/* 
+	 * Simple and common things first :
+	 * 
+	 * Usage of the mask/shift pairs:
+	 * If new_value is the _sizeof(ggi_pixel)*8bit_ value of the thing 
+	 * you want to set, you do
+	 *
+	 * *pointer &= ~???_mask; 		// Mask out old bits 
+	 * *pointer |= (new_value>>shift) & ???_mask;
+	 * 
+	 * The reason to use 32 bit and "downshifting" is alignment
+	 * and extensibility. You can easily adjust to other datasizes
+	 * with a simple addition ...
+	 */
+	
+	/* Simple colors:
+	 */
 	ggi_pixel	red_mask;	/* Bitmask of red bits */
+	int		red_shift;	/* Shift  for red bits */
+
 	ggi_pixel	green_mask;	/* Bitmask of green bits */
+	int		green_shift;	/* Shift  for green bits */
+
 	ggi_pixel	blue_mask;	/* Bitmask of blue bits */
+	int		blue_shift;	/* Shift  for blue bits */
+
+	/* A few common attributes :
+	 */
 	ggi_pixel	alpha_mask;	/* Bitmask of alphachannel bits */
+	int		alpha_shift;	/* Shift  for alpha bits */
 
 	ggi_pixel	clut_mask;	/* Bitmask of bits for the clut */
+	int		clut_shift;	/* Shift  for bits for the clut*/
+
 	ggi_pixel	fg_mask;	/* Bitmask of foreground color */
+	int		fg_shift;	/* Shift  for foreground color */
+
 	ggi_pixel	bg_mask;	/* Bitmask of background color */
+	int		bg_shift;	/* Shift  for background color */
+
 	ggi_pixel	texture_mask;	/* Bitmask of the texture (for
 					   textmodes - the actual character) */
+	int		texture_shift;	/* Shift  for texture */
+
+	/*
+	 * Now if this doesn't suffice you might want to parse the following
+	 * to find out what each bit does:
+	 */
+
+	uint32		bitmeaning[sizeof(ggi_pixel)*8];
+
+	/* Shall we keep those ?
+	 */
 	uint32		flags;		/* Pixelformat flags */
+
+	uint32		stdformat;	/* Standard format identifier */
+	/* This one has only one use for the usermode application:
+	 * To quickly check, if two buffers are identical. If both
+	 * stdformats are the same and _NOT_ 0 (which means "WEIRD"),
+	 * you may use things like memcpy between them which will have
+	 * the desired effect ...
+	 */
+	
 } ggi_pixelformat;
 
 /* Pixelformat flags */
@@ -116,7 +216,8 @@ typedef struct {
 typedef struct {
 	int		next_line;	/* bytes until next line	*/
 	int		next_plane;	/* bytes until next plane	*/
-	ggi_pixelformat *pixelformat;	/* format of the pixels		*/
+	ggi_pixelformat *pixelformat;	/* format of the pixels ???	*/
+	/* shouldn't that rather describe the _planes_, then ??? becka  */
 } ggi_pixelplanarbuffer;
 
 /* Buffer types */
@@ -141,6 +242,17 @@ typedef struct {
 	void		*read;		/* buffer address for reads	*/
 	void		*write;		/* buffer address for writes	*/
 	unsigned int	page_size;	/* zero for true linear buffers	*/
+
+	uint32		noaccess;	
+	/* bitfield. bit x set means you may _not_ access this DB at the
+	   width of 2^x bytes. Usually 0, but _check_ it. */
+
+	uint32		align;
+	/* bitfield. bit x set means you may only access this DB at the
+	   width of 2^x bytes, when the access is aligned to a multiple
+	   of 2^x. Note that bit 0 is a bit bogus here, but it should
+	   be always 0, as then ((noaccess|align)==0) is a quick check
+	   for "no restrictions". */
 
 	ggi_bufferlayout	layout;
 
