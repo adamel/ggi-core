@@ -13,6 +13,9 @@
 /* The length of the tag */
 #define GIITAGLEN	FIXME_DEFINE_THIS!
 
+/* Define if your system has dlopen */
+#undef HAVE_DLOPEN
+
 /* Define if ggUSleep is a #define in ggi/system.h */
 #undef GG_USLEEP_DEFINED
 
