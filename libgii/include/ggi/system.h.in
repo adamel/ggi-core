@@ -58,6 +58,9 @@ typedef unsigned @GGI_32@		uint32;
 typedef	signed @GGI_32@		ggi_sint;
 typedef unsigned @GGI_32@		ggi_uint;
 
+typedef	signed @GGI_32@		gg_sint;
+typedef unsigned @GGI_32@		gg_uint;
+
 @GGI_DEFINE_INT64@ GG_HAVE_INT64
 
 #ifdef GG_HAVE_INT64
@@ -66,6 +69,14 @@ typedef unsigned @GGI_64@		uint64;
 #endif
 
 @GGI_ENDIAN@
+
+#ifdef GGI_LITTLE_ENDIAN
+#define GG_LITTLE_ENDIAN
+#endif
+#ifdef GGI_BIG_ENDIAN
+#define GG_BIG_ENDIAN
+#endif
+/* TODO: what about PDP endian? */
 
 __BEGIN_DECLS
 @GG_USLEEP@
