@@ -104,7 +104,6 @@ int check_bob(ggi_visual_t vis,
 	}	/* if */
 
 	LIB_ASSERT(bob != NULL);
-	LIB_ASSERT(bob->bobimage == NULL);
 
 
 	if ( !(storage_need & GA_STORAGE_VIRT)
