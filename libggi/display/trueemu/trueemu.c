@@ -1012,6 +1012,7 @@ int _ggi_trueemu_NewMode(ggi_visual *vis)
 	return ggiFlush(vis);
 }
 
+#if 0
 static void cycle_dither(ggi_visual *vis)
 {
 	TrueemuHook *th = TRUEEMU_PRIV(vis);
@@ -1063,3 +1064,4 @@ static void cycle_palette(ggi_visual *vis)
 
 	_ggi_trueemu_NewMode(vis);
 }
+#endif
