@@ -119,7 +119,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	case GT_15BIT: colors = "32K"; break;
 	case GT_16BIT: colors = "64K"; break;
 	case GT_24BIT : colors = "16M"; break;
-	case GT_32BIT : colors = "16M4"; break;
+	case GT_32BIT : colors = "16M32"; break;
 	default: return -1;
 	}
 
