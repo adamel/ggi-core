@@ -32,7 +32,7 @@
 
 static const gg_option optlist[] =
 {
-	{ "device", "/dev/graphic" }
+	{ "device", "/dev/graphic,/dev/kgi/graphic" }
 };
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
