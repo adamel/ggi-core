@@ -61,6 +61,15 @@ extern void	*_gg_global_mutex;
 #endif
 
 
+#ifndef PATH_MAX
+# ifdef _POSIX_PATH_MAX
+#  define PATH_MAX _POSIX_PATH_MAX
+# else
+#  define PATH_MAX 4096 /* Should be enough for most systems */
+# endif
+#endif
+
+
 #if !defined(_POSIX_SOURCE)
 
 /* *BSD system */

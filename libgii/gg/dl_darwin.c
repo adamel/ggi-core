@@ -32,15 +32,6 @@
 #include "plat.h"
 
 
-#ifndef PATH_MAX
-# ifdef _POSIX_PATH_MAX
-#  define PATH_MAX _POSIX_PATH_MAX
-# else
-#  define PATH_MAX 4096 /* Should be enough for most systems */
-# endif
-#endif
-
-
 struct gg_module_darwin_t {
 	NSObjectFileImage objectFileImage;
 	NSModule nsmodule;
