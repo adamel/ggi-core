@@ -82,7 +82,7 @@ inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 #else
 
 void
-fill_info()
+fill_info(void)
 {
 }
 

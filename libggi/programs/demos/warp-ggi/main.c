@@ -51,8 +51,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <ggi/ggi.h>
+#include <string.h>
 #include <math.h>
+#include <ggi/ggi.h>
 #include "rawpict.h"
 #include "warp.h"
 

@@ -26,6 +26,7 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
+#include <string.h>
 
 
 #ifndef GGI_DGA_TARGET
