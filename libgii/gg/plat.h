@@ -50,6 +50,29 @@ extern void	*_gg_global_mutex;
 # define STRING_DIRDELIM "/"
 #endif
 
+
+#ifndef _POSIX_SOURCE
+/* *BSD system */
+# if defined(__OpenBSD__) || defined(__NetBSD__) 
+#   define _POSIX_SOURCE
+# endif
+
+/* Solaris */
+# if defined(sun)
+#   define _POSIX_SOURCE
+# endif
+
+/* other posix systems */
+# if defined(__CYGWIN__)
+#   define _POSIX_SOURCE
+# endif
+
+#endif
+
+
+
+#ifndef HAVE_ARCH
+
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 #define HAVE_ARCH
 # include <windows.h>
@@ -60,7 +83,10 @@ extern void	*_gg_global_mutex;
 # define GGDLERROR()		NULL
 #endif	/* __WIN32__ */
 
+#endif
 
+
+#ifndef HAVE_ARCH
 
 #if defined(macintosh) || (defined(__MACH__) && defined(__APPLE__))
 # define HAVE_ARCH
@@ -91,7 +117,12 @@ __END_DECLS
 
 #endif	/* MAC OS/DARWIN */
 
-#if defined(_POSIX_SOURCE) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__CYGWIN__)
+#endif
+
+
+#ifndef HAVE_ARCH
+
+#if defined(_POSIX_SOURCE)
 #define HAVE_ARCH
 /* should catch all unix system with a native dlopen() implementation
  */
@@ -120,9 +151,12 @@ __END_DECLS
 # error Unsupported plattform!
 #endif
 
+#endif
+
 
 #if defined(SYMBOL_UNDERSCORE) || defined(__OpenBSD__) || defined(__NetBSD__)
 # define GG_SYMPREFIX		"_"
 #endif
+
 
 #endif /* _GG_INTERNAL_PLAT_H */

@@ -55,6 +55,9 @@ const char *ggGetUserDir(void)
 	if (ptr == NULL) {
 		/* hmm... $HOME is not there... */
 
+
+#ifndef HAVE_TMP_PATH
+
 #if defined(macintosh) || (defined(__MACH__) && defined(__APPLE__))
 #define HAVE_TMP_PATH
 		/* Darwin 6.x */
@@ -64,13 +67,22 @@ const char *ggGetUserDir(void)
 
 #endif	/* MAC OS / DARWIN */
 
-#if defined(_POSIX_SOURCE) || defined(__OpenBSD__) || defined(__NetBSD__) \
-		|| defined(__CYGWIN__)
+#endif
+
+
+#ifndef HAVE_TMP_PATH
+
+#if defined(_POSIX_SOURCE)
 #define HAVE_TMP_PATH
 		/* this hopefully catches all unix environments */
 		ptr = "/tmp";
 
 #endif	/* Unix */
+
+#endif
+
+
+#ifndef HAVE_TMP_PATH
 
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 #define HAVE_TMP_PATH
@@ -78,9 +90,12 @@ const char *ggGetUserDir(void)
 #error Set ptr to an appropriate common default path for win32 platforms.
 #endif	/* __WIN32__ */
 
+#endif
+
+
 #ifndef HAVE_TMP_PATH
 		/* Catch all other platforms */
-#error You need to set ptr for this system
+#error You need to set the default temporary path for this system
 #endif
 	}	/* if */
 
