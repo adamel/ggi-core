@@ -16,12 +16,6 @@
 */
 
 
-/* TODO:
- *
- * - Loop over number of CPU's once SWAR supports that.
- */
-
-
 #include <ggi/gg.h>
 #include <stdio.h>
 
