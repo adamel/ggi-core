@@ -8,6 +8,13 @@
 #include "debug.h"
 #include "structs.h"
 
+#ifdef _WIN32
+#define CHAR_DIRDELIM '\\'
+#define STRING_DIRDELIM "\\"
+#else
+#define CHAR_DIRDELIM '/'
+#define STRING_DIRDELIM "/"
+#endif
 
 /* conf.c */
 

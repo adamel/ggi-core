@@ -25,8 +25,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include <windows.h> 
+#define GGIOPENLIB(filename)	LoadLibrary((filename))
+#define GGIGETSYM(handle,sym)	GetProcAddress((handle),(sym))
+#define GGICLOSELIB(handle)	FreeLibrary((handle))
+#else
 #include <dlfcn.h>
-#include <sys/ioctl.h>
+#define GGIOPENLIB(filename)	dlopen(filename,RTLD_LAZY);
+#define GGIGETSYM(handle,sym)	dlsym((handle),(sym))
+#define GGICLOSELIB(handle)	dlclose((handle))
+#endif /* _WIN32 */
 
 #include "internal.h"
 
@@ -37,30 +47,22 @@ extern ggi_extension *_ggiExtension;
 static ggi_dlhandle *_ggiLoadDL(const char *filename)
 {
 	ggi_dlhandle hand,*hp;
-#if defined(__OpenBSD__)
-	char fn[1024];
-
-	strcpy(fn,filename);
-#endif
 
 	hand.name=NULL;
 	hand.use=0;
-#if defined(__OpenBSD__)
-	hand.handle=dlopen(fn,RTLD_LAZY);
-#else
-	hand.handle=dlopen(filename,RTLD_LAZY);
-#endif
+	hand.handle=GGIOPENLIB(filename);
+
 	DPRINT("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		return NULL;
 
-	hand.init=(int (*)(struct ggi_visual *, const char *))  dlsym(hand.handle,GGI_DLINIT_SYM);
-	hand.cleanup=(int (*)(struct ggi_visual *)) dlsym(hand.handle,GGI_DLCLEANUP_SYM);
+	hand.init=(int (*)(struct ggi_visual *, const char *))  GGIGETSYM(hand.handle,GGI_DLINIT_SYM);
+	hand.cleanup=(int (*)(struct ggi_visual *)) GGIGETSYM(hand.handle,GGI_DLCLEANUP_SYM);
 
 	DPRINT("hand.init=%p\n",hand.init);
 	DPRINT("hand.cleanup=%p\n",hand.cleanup);
 	if (hand.init==NULL || hand.cleanup==NULL) {
-		dlclose(hand.handle);
+		GGICLOSELIB(hand.handle);
 		return NULL;
 	}
 
@@ -136,7 +138,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 
 	if (dlh->use==0) {
 		fprintf(stderr,"libggi: %s (%s) -> 0x%.8x - no operations in this library\n",driver,args,err);
-		dlclose(dlh->handle);
+		GGICLOSELIB(dlh->handle);
 		free(dlh->name);
 		free(dlh);
 		return NULL;
@@ -168,7 +170,7 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 			DPRINT("Disposing \"%s\"\n",libtmp->handle->name);
 			*libprev=libtmp->next;
 			libtmp->handle->cleanup(vis);
-			dlclose(libtmp->handle->handle);
+			GGICLOSELIB(libtmp->handle->handle);
 			
 			/* Now, clean up the master visual */
 			prev=&LIBGGI_DLHANDLE(vis);

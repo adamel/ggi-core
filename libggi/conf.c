@@ -33,6 +33,9 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.3  1998/07/09 18:20:27  marcus
+ *	WIN32 support: dynamic loading and directorydelimiters
+ *	
  *	Revision 1.2  1998/07/05 08:11:44  ajapted
  *	Minor: Removed uppercased versions of the display targets name from
  *	libggi.conf.temp and made the comparison routine use strcasecmp().
@@ -153,11 +156,11 @@ int _ggiLoadConfig(const char *file)
 		bp=buff;
 		while (!isspace(*cp)) *(bp++)=*(cp++);
 		*(bp)=0;
-		if (buff[0]!='/') {
+		if (buff[0]!=CHAR_DIRDELIM) {
 			i=strlen(buff)+strlen(root)+2;
 			fname=(char *)malloc(i);
 			strcpy(fname,root);
-			strcat(fname,"/");
+			strcat(fname,STRING_DIRDELIM);
 			strcat(fname,buff);
 		} else
 			fname=strdup(buff);
