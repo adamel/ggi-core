@@ -1614,6 +1614,7 @@ a LIFO queue.
 Simple queues add the following functionality:
 
 1.   Entries can be added at the end of a list.
+
 However:
 
 1.   Entries may not be added before any element in the list.
