@@ -2,6 +2,7 @@ _ggDebug
 ggAddSymtable
 ggAddTask
 ggCleanupForceExit
+ggCloseBundle
 ggConfigExpandAlias
 ggCurTime
 ggDelSymtable
@@ -15,6 +16,7 @@ ggGetSwarType
 ggGetSymbolAddress
 ggGetUserDir
 ggInit
+ggOpenBundle
 ggLoadConfig
 ggLock
 ggLockCreate
@@ -24,6 +26,7 @@ ggMLoadModule
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
+ggSearchBundle
 ggTimeBase
 ggTryLock
 ggUSleep
