@@ -110,7 +110,7 @@ static gii_event_mask GII_stdin_poll(gii_input *inp)
 	 */
 
 	if (select(1, &readset, NULL, NULL, &t) <= 0) {
-		usleep(100 * 1000);  /* wait 1/10th of a second */
+		ggUSleep(100 * 1000);  /* wait 1/10th of a second */
 	}
 
 	if (select(1, &readset, NULL, NULL, &t) <= 0) {

@@ -55,7 +55,7 @@ int ggLock(void *lock) {
 
 	while (++(*lck) != 1) {
 		--(*lck);
-		_gg_usleep(SLEEP_TIME);
+		ggUSleep(SLEEP_TIME);
 	}
 	return 0;
 }

@@ -36,3 +36,7 @@ const char *ggGetUserDir(void)
 {
 	return getenv("HOME");
 }
+
+#ifndef GG_USLEEP_DEFINED
+#error You need to implement ggUSleep() for this system
+#endif

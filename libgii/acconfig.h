@@ -3,3 +3,6 @@
 
 /* Undefine to disable run-time debugging */
 #define DEBUG
+
+/* Define if ggUSleep is a #define in ggi/system.h */
+#undef GG_USLEEP_DEFINED

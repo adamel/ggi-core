@@ -28,6 +28,9 @@
 /* Undefine to disable run-time debugging */
 #define DEBUG
 
+/* Define if ggUSleep is a #define in ggi/system.h */
+#undef GG_USLEEP_DEFINED
+
 /* The number of bytes in a char.  */
 #undef SIZEOF_CHAR
 
@@ -42,6 +45,9 @@
 
 /* The number of bytes in a short.  */
 #undef SIZEOF_SHORT
+
+/* Define if you have the Sleep function.  */
+#undef HAVE_SLEEP
 
 /* Define if you have the dlopen function.  */
 #undef HAVE_DLOPEN

@@ -142,7 +142,35 @@ fi
 dnl ========================================================================
 dnl Checks for library functions.
 
-AC_CHECK_FUNCS(gettimeofday select strdup usleep dlopen fcntl signal)
+AC_CHECK_FUNCS(gettimeofday select strdup usleep Sleep dlopen fcntl signal)
+
+USLEEP_INCLUDE1=""
+if test "x$ac_cv_func_usleep" = "xyes"; then
+  GG_USLEEP="#define ggUSleep(val)	usleep((unsigned int)(val))"
+  if test "x$ac_cv_header_unistd_h" = "xyes"; then
+    USLEEP_INCLUDE1="#include <unistd.h>"
+  fi
+  AC_DEFINE(GG_USLEEP_DEFINED)
+elif test "x$ac_cv_func_select" = "xyes"; then
+  GG_USLEEP="#define ggUSleep(val) do {struct timeval tv; \
+tv.tv_sec=(val)/1000000; tv.tv_usec=(val)%1000000; \
+select(0, NULL, NULL, NULL, &tv);} while(0);"
+  if test "x$ac_cv_header_sys_types_h" = "xyes"; then
+    USLEEP_INCLUDE1="#include <sys/types.h>"
+  fi
+  if test "x$ac_cv_header_unistd_h" = "xyes"; then
+    USLEEP_INCLUDE2="#include <unistd.h>"
+  fi
+  AC_DEFINE(GG_USLEEP_DEFINED)
+elif test "x$ac_cv_func_Sleep" = "xyes"; then
+  GG_USLEEP="#define ggUSleep(val)	Sleep((unsigned int)((val)/1000))"
+  if test "x$ac_cv_header_windows_h" = "xyes"; then
+    USLEEP_INCLUDE1="#include <windows.h>"
+  fi
+  AC_DEFINE(GG_USLEEP_DEFINED)
+else
+  GG_USLEEP="void ggUSleep(unsigned int);"
+fi
 
 if test "x$ac_cv_func_dlopen" = "xno"; then
   AC_CHECK_LIB(dl, dlopen, GGDLLIBS="$GGDLLIBS -ldl")
@@ -284,10 +312,13 @@ dnl ========================================================================
 dnl Write output
 
 AC_SUBST(TIMEVAL_INCLUDE)
+AC_SUBST(USLEEP_INCLUDE1)
+AC_SUBST(USLEEP_INCLUDE2)
 AC_SUBST(GGI_8)
 AC_SUBST(GGI_16)
 AC_SUBST(GGI_32)
 AC_SUBST(GGI_ENDIAN)
+AC_SUBST(GG_USLEEP)
 
 AC_SUBST(gii_confdir)
 AC_SUBST(gii_conffile)

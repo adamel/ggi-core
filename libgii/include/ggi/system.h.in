@@ -10,6 +10,8 @@
 #define _GGI_SYSTEM_H
 
 @TIMEVAL_INCLUDE@
+@USLEEP_INCLUDE1@
+@USLEEP_INCLUDE2@
 
 typedef signed @GGI_8@		sint8;
 typedef unsigned @GGI_8@		uint8;
@@ -24,5 +26,7 @@ typedef	signed @GGI_32@		ggi_sint;
 typedef unsigned @GGI_32@		ggi_uint;
 
 @GGI_ENDIAN@
+
+@GG_USLEEP@
 
 #endif /* _GGI_SYSTEM_H */

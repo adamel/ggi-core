@@ -70,6 +70,7 @@ GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
 GGI_8 = @GGI_8@
 GGI_ENDIAN = @GGI_ENDIAN@
+GG_USLEEP = @GG_USLEEP@
 INPUTSUBDIRS = @INPUTSUBDIRS@
 LD = @LD@
 LIBTOOL = @LIBTOOL@
@@ -83,11 +84,13 @@ PACKAGE = @PACKAGE@
 RANLIB = @RANLIB@
 THREADLIBS = @THREADLIBS@
 TIMEVAL_INCLUDE = @TIMEVAL_INCLUDE@
+USLEEP_INCLUDE1 = @USLEEP_INCLUDE1@
+USLEEP_INCLUDE2 = @USLEEP_INCLUDE2@
 VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
 lib_LTLIBRARIES = libgg.la
 libgg_la_SOURCES = conf.c debug.c dl.c parse.c misc.c init.c ${MUTEXSRC}

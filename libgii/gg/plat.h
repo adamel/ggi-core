@@ -54,13 +54,6 @@
 #define STRING_DIRDELIM "/"
 #endif
 
-
-#ifdef HAVE_USLEEP
-#define _gg_usleep	usleep
-#else
-void _gg_usleep(unsigned int);
-#endif
-
 #ifdef _WIN32
 #include <windows.h> 
 #define GGOPENLIB(filename)	LoadLibrary((filename))

@@ -1,5 +1,4 @@
-
-INCLUDES = -I${top_srcdir}/include
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
 lib_LTLIBRARIES = libgg.la
 libgg_la_SOURCES = conf.c debug.c dl.c parse.c misc.c init.c ${MUTEXSRC}
