@@ -151,27 +151,25 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	ggidga_priv *priv;
 	Display *disp;
-	int dgafeat;
-	/* Just dummy/temp variables */
-	int x, y;
+	int dgafeat, err, x, y;
 	unsigned z;
 	Window root;
 
 	GGIDPRINT_MISC("display-DGA starting.\n");
 
 	GGIDPRINT_MISC("display-DGA wants display %s.\n", args);
+
 	disp = XOpenDisplay(args);
-	if (disp == NULL) {
-		return GGI_ENODEVICE;
-	}
+	if (disp == NULL) return GGI_ENODEVICE;
+
 	GGIDPRINT("display-DGA has display %s.\n",args);
 
+	err = GGI_ENODEVICE;
 	_ggi_XF86DGAQueryVersion(disp, &x, &y);
 	GGIDPRINT("display-DGA version %d.%d\n", x, y);
 	if (x < 1) {
 		fprintf(stderr, "Your XF86DGA is too old (%d.%d).\n", x, y);
-		XCloseDisplay(disp);
-		return GGI_ENODEVICE;
+		goto out_closex;
 	}
 
 	_ggi_XF86VidModeQueryVersion(disp, &x, &y);
@@ -180,11 +178,18 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	_ggi_XF86DGAQueryDirectVideo(disp, DefaultScreen(disp), &dgafeat);
 	if (! (dgafeat & XF86DGADirectPresent)) {
 		fprintf(stderr, "display-DGA: No direct video capability available!\n");
-		XCloseDisplay(disp);
-		return GGI_ENODEVICE;
+		goto out_closex;
 	}
 
-	priv = _ggi_malloc(sizeof(ggidga_priv));
+	err = GGI_ENOMEM;
+	priv = malloc(sizeof(*priv));
+	if (priv == NULL) goto out_closex;
+
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) goto out_freepriv;
+
+	priv->x.xliblock = ggLockCreate();
+	if (priv->x.xliblock == NULL) goto out_freegc;
 
 	priv->x.display	= disp;
 	priv->x.screen	= DefaultScreen(priv->x.display);
@@ -194,13 +199,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->cmap2	= 0;
 	priv->x.nocols	= 0;
 
+	err = GGI_ENODEVICE;
 	if (!_ggi_XF86DGAGetVideo(priv->x.display, priv->x.screen,
 				  (char**) &priv->fb, &priv->stride,
 				  &priv->bank_size, &priv->mem_size)) {
 		fprintf(stderr, "display-DGA: Unable to map video memory!\n");
-		free(priv);
-		XCloseDisplay(disp);
-		return GGI_ENODEVICE;
+		goto out_destroylock;
 	}
 
 	GGIDPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
@@ -208,54 +212,20 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	if (priv->bank_size != priv->mem_size*1024) {
 		fprintf(stderr, "display-DGA: Sorry, banked framebuffer layout not supported.\n");
-		_ggi_XF86DGAUnmap();
-		free(priv);
-		XCloseDisplay(disp);
-		return GGI_ENODEVICE;
-	}
-
-	if ((priv->x.xliblock = ggLockCreate()) == NULL) {
-		_ggi_XF86DGAUnmap();
-		XCloseDisplay(disp);
-		free(priv);
-		return GGI_ENOMEM;
+		goto out_unmap;
 	}
 
 	/* Get virtual dimensions */
 	XGetGeometry(priv->x.display,
-		RootWindow(priv->x.display, priv->x.screen),
-		&root, &x, &y,
-		&priv->width, &priv->height,
-		(unsigned int*)&z,
-		&priv->depth);
-	
+		     RootWindow(priv->x.display, priv->x.screen), &root,
+		     &x, &y, &priv->width, &priv->height, &z, &priv->depth);
+
 	priv->size = _GGI_xf86dga_getbpp(priv);
 
 	GGIDPRINT_MISC("Virtwidth: %d, depth: %d, size: %d\n", 
 		    priv->width, priv->depth, priv->size);
 
-	/* Get XF86VidMode modelines */
-	_ggi_XF86VidModeGetAllModeLines(priv->x.display, priv->x.screen,
-				   &priv->num_modes, &priv->dgamodes);
-
-	priv->modes = _ggi_malloc((priv->num_modes+1)*sizeof(ggi_modelistmode));
-	
-	for(x = 0; x<priv->num_modes; x++) {
-		priv->modes[x].x = priv->dgamodes[x]->hdisplay;
-		priv->modes[x].y = priv->dgamodes[x]->vdisplay;
-		priv->modes[x].bpp = priv->depth;
-		priv->modes[x].gt = GT_CONSTRUCT(priv->depth,
-			(priv->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
-			priv->size);
-		GGIDPRINT_MISC("Found mode: %dx%d\n",
-			    priv->modes[x].x,
-			    priv->modes[x].y);
-	}
-	priv->modes[priv->num_modes].bpp = 0;
-
 	LIBGGI_PRIVATE(vis) = priv;
-
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	/* Get all the events */
 	XGrabKeyboard(priv->x.display, DefaultRootWindow(priv->x.display), 
@@ -269,6 +239,28 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/* Register cleanup handler */
 	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
+	/* Get XF86VidMode modelines */
+	_ggi_XF86VidModeGetAllModeLines(priv->x.display, priv->x.screen,
+					&priv->num_modes, &priv->dgamodes);
+
+	priv->modes = malloc((priv->num_modes+1)*sizeof(ggi_modelistmode));
+	if (priv->modes == NULL) {
+		do_cleanup(vis);
+		return GGI_ENOMEM;
+	}
+	
+	for (x = 0; x<priv->num_modes; x++) {
+		priv->modes[x].x = priv->dgamodes[x]->hdisplay;
+		priv->modes[x].y = priv->dgamodes[x]->vdisplay;
+		priv->modes[x].bpp = priv->depth;
+		priv->modes[x].gt = GT_CONSTRUCT(priv->depth,
+			(priv->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
+			priv->size);
+		GGIDPRINT_MISC("Found mode: %dx%d\n",
+			       priv->modes[x].x, priv->modes[x].y);
+	}
+	priv->modes[priv->num_modes].bpp = 0;
+
 	{
 		gii_inputxwin_arg args;
 		gii_input *inp;
@@ -277,7 +269,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		args.win = DefaultRootWindow(priv->x.display);
 		args.ptralwaysrel = 1;
 		args.wait = 0;
-		args.exposefunc = args.exposearg = NULL;
+		args.exposefunc = args.exposearg
+			= args.resizefunc = args.resizearg = NULL;
 		args.gglock = priv->x.xliblock;
 
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
@@ -302,6 +295,18 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
+
+  out_unmap:
+	_ggi_XF86DGAUnmap();
+  out_destroylock:
+	ggLockDestroy(priv->x.xliblock);
+  out_freegc:
+	free(LIBGGI_GC(vis));
+  out_freepriv:
+	free(priv);
+  out_closex:
+	XCloseDisplay(disp);
+	return err;
 }
 
 

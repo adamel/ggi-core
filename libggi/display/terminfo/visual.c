@@ -172,59 +172,66 @@ static void construct_charmap(chtype charmap[256])
 }
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
-			const char *args, void *argptr, uint32 *dlret)
+		   const char *args, void *argptr, uint32 *dlret)
 {
-	struct TIhooks *tiinfo;
-	int i;
-
+	struct TIhooks *priv;
 	char *term_type;
 	char *term_path;
 	char *finger;
+	int i;
 
 	term_type = NULL;
 	if ( args == NULL ) {
 		term_path = alloca(1);
-		*term_path = '\000';
+		*term_path = '\0';
 	} else {
 		term_path = alloca(strlen(args) + 1);
 	}
 
-	for ( finger = term_path ; *finger != '\000' ; finger++ ) {
+	for ( finger = term_path ; *finger != '\0' ; finger++ ) {
 		if ( *finger == ':' ) {
-			*finger = '\000';
+			*finger = '\0';
 			term_type = finger + 1;
 			break;
 		}
 	}
 
-	GGIDPRINT("display-terminfo: initializing %s on %s.\n", term_type, ( ( *term_path == '\000' ) ? "stdin/stdout" : term_path ));
+	GGIDPRINT("display-terminfo: initializing %s on %s.\n", term_type, ( ( *term_path == '\0' ) ? "stdin/stdout" : term_path ));
 
-	tiinfo = (struct TIhooks *)_ggi_malloc(sizeof(struct TIhooks));
+	priv = (struct TIhooks *)malloc(sizeof(struct TIhooks));
+	if (priv == NULL) return GGI_ENOMEM;
 
-	tiinfo->splitline = 0;
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL) {
+		free(priv);
+		return GGI_ENOMEM;
+	}
 
-	tiinfo->virgin = 1;
+	priv->splitline = 0;
 
-	if ( *term_path == '\000' ) {
-		tiinfo->f_in = fdopen(fileno(stdin), "r");
-		tiinfo->f_out = fdopen(fileno(stdout), "w");
+	priv->virgin = 1;
+
+	if ( *term_path == '\0' ) {
+		priv->f_in = fdopen(fileno(stdin), "r");
+		priv->f_out = fdopen(fileno(stdout), "w");
 	} else {
-		tiinfo->f_in = tiinfo->f_out = fopen(term_path, "rw");
+		priv->f_in = priv->f_out = fopen(term_path, "rw");
 	}
 
 	_terminfo_init_ncurses();
 
-	tiinfo->scr = _terminfo_new_screen(term_type, tiinfo->f_out, tiinfo->f_in);
-	if (tiinfo->scr == NULL) {
+	priv->scr = _terminfo_new_screen(term_type, priv->f_out, priv->f_in);
+	if (priv->scr == NULL) {
 		fprintf(stderr, "display-terminfo: error creating ncurses"
 				" SCREEN\n");
-		fclose(tiinfo->f_in);
-		fclose(tiinfo->f_out);
-		free(tiinfo);
+		fclose(priv->f_in);
+		fclose(priv->f_out);
+		free(LIBGGI_GC(vis));
+		free(priv);
 		return GGI_ENODEVICE;
 	}
 
-	LIBGGI_FD(vis) = fileno(tiinfo->f_out);
+	LIBGGI_FD(vis) = fileno(priv->f_out);
 
 	if ( has_colors() ) {
 		static const int vga_color[8] = {
@@ -249,7 +256,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 		for ( i = 0 ; i < 16 ; i++ ) {
 			for ( j = 0 ; j < 16 ; j++ ) {
-				tiinfo->color16_table[i+(j<<4)] =
+				priv->color16_table[i+(j<<4)] =
 					COLOR_PAIR(((COLORS-vga_color[i&0x07]%COLORS-1)
 					 +(vga_color[j&0x07]%COLORS*COLORS))%COLOR_PAIRS)
 					| ( ( i > 7 ) ? A_BOLD : A_NORMAL )
@@ -260,7 +267,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	} else {
 		GGIDPRINT("display-terminfo: terminal lacks color support\n");
 	}
-	construct_charmap(tiinfo->charmap);
+	construct_charmap(priv->charmap);
 #if ( NCURSES_MOUSE_VERSION == 1 ) 
 	GGIDPRINT("display-terminfo: mouse support is enabled\n");
 	mousemask(REPORT_MOUSE_POSITION | BUTTON1_PRESSED | BUTTON1_RELEASED |
@@ -270,8 +277,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 #else
 	GGIDPRINT("display-terminfo: mouse support is disabled\n");
 #endif
-	LIBGGI_PRIVATE(vis) = tiinfo;
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	LIBGGI_PRIVATE(vis) = priv;
 
 	/* mode management */
 	vis->opdisplay->flush     = GGI_terminfo_flush;
@@ -289,6 +295,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		if (inp == NULL) {
 			fprintf(stderr, "display-terminfo: error allocating gii_input\n");
 			_terminfo_destroy_screen();
+			fclose(priv->f_in);
+			fclose(priv->f_out);
+			free(LIBGGI_GC(vis));
+			free(priv);
 			return GGI_ENOMEM;
 		}
 
@@ -302,8 +312,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		inp->GIIeventpoll = GII_terminfo_eventpoll;
 		inp->GIIsendevent = GII_terminfo_sendevent;
 
-		tiinfo->vis = vis;
-		inp->priv = (void *)tiinfo;
+		priv->vis = vis;
+		inp->priv = (void *)priv;
 
 		inp->maxfd=0;   /* This is polled. */
 		inp->flags|=GII_FLAGS_HASPOLLED;
@@ -318,28 +328,28 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 }
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh) {
-	struct TIhooks *tiinfo;
+	struct TIhooks *priv;
 
-	tiinfo = LIBGGI_PRIVATE(vis);
-	if ( tiinfo != NULL ) {
-		if ( tiinfo->scr != NULL ) {
-			_terminfo_select_screen(tiinfo->scr);
-			if ( !tiinfo->virgin ) {
+	priv = LIBGGI_PRIVATE(vis);
+	if ( priv != NULL ) {
+		if ( priv->scr != NULL ) {
+			_terminfo_select_screen(priv->scr);
+			if ( !priv->virgin ) {
 				wclear(stdscr);
 				refresh();
 			}
 			_terminfo_destroy_screen();
 		}
-		if ( tiinfo->f_in != NULL ) {
-			fclose(tiinfo->f_in);
+		if ( priv->f_in != NULL ) {
+			fclose(priv->f_in);
 		}
-		if ( ( tiinfo->f_out != NULL ) && ( tiinfo->f_out != tiinfo->f_in ) ) {
-			fclose(tiinfo->f_out);
+		if ( ( priv->f_out != NULL ) && ( priv->f_out != priv->f_in ) ) {
+			fclose(priv->f_out);
 		}
 
 		_GGI_terminfo_freedbs(vis);
 
-		free(tiinfo);
+		free(priv);
 	}	
 
 	free(LIBGGI_GC(vis));
