@@ -143,9 +143,9 @@ int main(int argc, char *argv[])
 			int k = random() & 0xffff;
 
 			/* Use different colors for different frames */
-			col.r = (i&1) ? 0 : k;
-			col.g = (i&2) ? 0 : k;
-			col.b = (i&4) ? 0 : k;
+			col.r = ((i+1) & 1) ? k : 0;
+			col.g = ((i+1) & 2) ? k : 0;
+			col.b = ((i+1) & 4) ? k : 0;
 
 			ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 			ggiSetGCBackground(vis, ggiMapColor(vis,
@@ -169,7 +169,6 @@ int main(int argc, char *argv[])
 		c = ggiGetc(vis);
 
 		i = (i+1) % mode.frames;
-		fprintf(stderr, "%d (%d)\n", i, mode.frames);
 
 	} while (c != 'q' && c != 'Q' && c != 'x' && c != 'X' && 
 		 c != GGI_KV_Escape);
