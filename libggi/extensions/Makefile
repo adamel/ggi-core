@@ -15,11 +15,9 @@
 #	Cambridge, MA 02139, USA.
 #
 # ----------------------------------------------------------------------------
-include $(CONFLEVEL)/rules/defs
 
 MFLAGS=DLLDIR=$(DLLDIR)
 
 SUBDIRS=test misc libggi2d
 
 include $(LIBGGI_TOPLEVEL)/Makerules
-
