@@ -188,8 +188,14 @@ typedef struct {
 
 	uint32		num_buttons;	/* Maximum number of buttons. */
 	uint32		num_axes;	/* Maximum number of axes. */
-
 } gii_cmddata_getdevinfo;
+#define GII_NUM_MAX		0xfffeffff /* If num_buttons or num_axes is
+					      more than this they should not
+					      be interpreted as absolute
+					      values (see below for what they
+					      mean). */
+#define GII_NUM_UNKNOWN		0xffffffff /* Number is unknown. */
+
 
 typedef struct gii_valrange {
 	sint32		min, center, max;
