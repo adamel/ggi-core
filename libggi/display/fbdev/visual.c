@@ -91,7 +91,7 @@ static accel_info accel_strings[] = {
 	{ 0, NULL },			/* Amiga Blitter                */
 	{ 0, NULL },			/* Cybervision64 (S3 Trio64)    */
 	{ 0, NULL },			/* RetinaZ3 (NCR 77C32BLT)      */
-	{ 0, NULL },			/* Cybervision64/3D (S3 ViRGE)	*/
+	{ 1, "s3-virge" },		/* Cybervision64/3D (S3 ViRGE)	*/
 	{ 0, NULL },			/* ATI Mach 64GX family		*/
 	{ 0, NULL },			/* DEC 21030 TGA		*/
 	{ 0, NULL },			/* ATI Mach 64CT family		*/
