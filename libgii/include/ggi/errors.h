@@ -27,7 +27,7 @@
    GGI returncode policy is usually (unless otherwise noted):
  
    ==0 on normal completion
-    >0 when giving additional hints or returning nonnegative integer data
+    >0 when giving additional hints or returning positive integer data
     <0 for errors
  
    GGI error codes are of the form GGI_*, and are guaranteed to be 
