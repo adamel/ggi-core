@@ -944,6 +944,8 @@ default/fbdev/directfb/core/fusion/Makefile
 default/fbdev/mga/Makefile
 default/fbdev/mga/2164w/Makefile
 default/fbdev/mga/g400/Makefile
+default/fbdev/ati/Makefile
+default/fbdev/ati/mach64/Makefile
 extensions/Makefile
 extensions/test/Makefile
 programs/Makefile
