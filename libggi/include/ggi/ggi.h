@@ -47,6 +47,7 @@ typedef double ggi_float;
 #ifndef _BUILDING_LIBGGI
 typedef void *ggi_visual_t;
 typedef void *ggi_lib_id;
+typedef void *ggi_resource_t;
 #endif
 
 /*
@@ -253,8 +254,7 @@ typedef struct {
 typedef struct {
 	int		next_line;	/* bytes until next line	*/
 	int		next_plane;	/* bytes until next plane	*/
-	ggi_pixelformat *pixelformat;	/* format of the pixels ???	*/
-	/* shouldn't that rather describe the _planes_, then ??? becka  */
+	ggi_pixelformat *pixelformat;	/* format of the pixels		*/
 } ggi_pixelplanarbuffer;
 
 /* Buffer types */
@@ -264,11 +264,13 @@ typedef struct {
 #define GGI_DB_MULTI_RIGHT	0x0008
 
 /* Flags that may be or'ed with the buffer type */
-#define GGI_DB_SIMPLE_PLB	0x00010000
+#define GGI_DB_SIMPLE_PLB	0x01000000
 /* GGI_DB_SIMPLE_PLB means that the buffer has the following properties:
-      type=GGI_DB_NORMAL
-      read=write
-      layout=blPixelLinearBuffer
+      type == GGI_DB_NORMAL
+      read == write
+      noaccess == 0
+      align == 0
+      layout == blPixelLinearBuffer
 */
 
 typedef struct {
@@ -276,6 +278,8 @@ typedef struct {
 	int		frame;		/* framenumber (GGI_DB_NORMAL) */
  
 	/*	access info	*/
+	ggi_resource_t	resource;	/* If non-NULL you must acquire the
+					   buffer before using it */
 	void		*read;		/* buffer address for reads	*/
 	void		*write;		/* buffer address for writes	*/
 	unsigned int	page_size;	/* zero for true linear buffers	*/
@@ -307,9 +311,34 @@ typedef struct {
 int  ggiDBGetNumBuffers(ggi_visual_t vis);
 const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum);
 
-/***************************************************************
- * libGGI function definitions 
- ***************************************************************/
+
+/*
+******************************************************************************
+ Resource management
+******************************************************************************
+*/
+
+/* Access types */
+#define GGI_ACTYPE_READ		(1<<0)
+#define GGI_ACTYPE_WRITE	(1<<1)
+
+/* API functions */
+int ggiResourceAcquire(ggi_resource_t res, uint32 actype);
+
+int ggiResourceRelease(ggi_resource_t res);
+                        
+int ggiResourceMustAcquire(ggi_resource_t res);
+
+int ggiResourceFastAcquire(ggi_resource_t res, uint32 actype);
+
+int ggiResourceFastRelease(ggi_resource_t res);
+
+
+/*
+******************************************************************************
+ libGGI function definitions 
+******************************************************************************
+*/
 
 /* Enter and leave the library
  */ 

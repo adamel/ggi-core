@@ -50,6 +50,11 @@ int GGIdlcleanup(struct ggi_visual *vis);
 ******************************************************************************
 */
 
+/* Resource management */
+typedef int (ggifunc_resacquire)(struct ggi_resource *res, uint32 actype);
+typedef int (ggifunc_resrelease)(struct ggi_resource *res);
+
+
 /* Mode Setting routines */
 typedef int (ggifunc_getmode)(struct ggi_visual *vis,ggi_mode *tm);
 typedef int (ggifunc_setmode)(struct ggi_visual *vis,ggi_mode *tm);
@@ -72,7 +77,6 @@ typedef int (ggifunc_sendevent)(struct ggi_visual *vis,	ggi_event *event);
 
 /* Frame handling
  */
-
 typedef int (ggifunc_setdisplayframe)(struct ggi_visual *vis, int num);
 typedef int (ggifunc_setreadframe)(struct ggi_visual *vis, int num);
 typedef int (ggifunc_setwriteframe)(struct ggi_visual *vis, int num);

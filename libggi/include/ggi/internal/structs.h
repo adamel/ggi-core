@@ -32,8 +32,10 @@
 
 struct ggi_visual;
 struct ggi_directbuffer;
+struct ggi_resource;
 typedef struct ggi_visual *ggi_visual_t;
 typedef struct ggi_dlhandle *ggi_lib_id;
+typedef struct ggi_resource *ggi_resource_t;
 
 #include <ggi/types.h>
 #include <ggi/ggi_ext.h>
@@ -78,6 +80,17 @@ typedef struct ggi_gc
 	ggi_pixel	plane_mask;	/* plane mask bits		*/
 
 } ggi_gc;
+
+/* Resource structure */
+struct ggi_resource;
+typedef struct ggi_resource {
+	ggifunc_resacquire *acquire;
+	ggifunc_resrelease *release;
+	void   *self;		/* The structure being locked */
+	void   *priv;		/* Private data needed for acquire/release: */
+	int	count;		/* Usage counter */
+	uint32	curactype;	/* Current access type */
+} ggi_resource;
 
 
 /*

@@ -267,3 +267,35 @@ int ggiGetReadFrame(ggi_visual_t vis)
 int ggiGetWriteFrame(ggi_visual_t vis)
 { return vis->w_frame_num; }
 
+
+/* Resource management
+ */
+
+int ggiResourceAcquire(ggi_resource_t res, uint32 actype)
+{
+	if (res == NULL) return 0;
+
+	return res->acquire(res, actype);
+}
+
+int ggiResourceRelease(ggi_resource_t res)
+{
+	if (res == NULL) return 0;
+
+	return res->release(res);
+}
+                        
+int ggiResourceMustAcquire(ggi_resource_t res)
+{
+	return (res != NULL);
+}
+
+int ggiResourceFastAcquire(ggi_resource_t res, uint32 actype)
+{
+	return res->acquire(res, actype);
+}
+
+int ggiResourceFastRelease(ggi_resource_t res)
+{
+	return res->release(res);
+}

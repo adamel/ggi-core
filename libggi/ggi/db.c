@@ -36,12 +36,17 @@
 */
 ggi_directbuffer *_ggi_db_get_new(void)
 {
-	ggi_directbuffer *db = _ggi_malloc(sizeof(ggi_directbuffer));
+	ggi_directbuffer *db = malloc(sizeof(ggi_directbuffer));
+
+	if (db == NULL) return NULL;
 	
-	db->frame = 0;
 	db->type = GGI_DB_NORMAL;
+	db->frame = 0;
+	db->resource = NULL;
 	db->read = db->write = NULL;
 	db->page_size = 0;
+	db->noaccess = 0;
+	db->align = 0;
 	
 	return db;
 }
