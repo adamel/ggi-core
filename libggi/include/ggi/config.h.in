@@ -62,7 +62,7 @@
 /* Define to use pthreads for locking */
 #undef USE_THREADS
 
-/* Define to enable run-time debugging code */
+/* Define to use run-time debugging */
 #undef DEBUG
 
 /* Define if your libc has a __malloc_hook */
@@ -157,10 +157,3 @@
 
 /* Define if you have the <unistd.h> header file.  */
 #undef HAVE_UNISTD_H
-
-/* Define if you have the <ggi/gii.h> header file.  */
-#undef HAVE_GGI_GII_H
-
-#ifndef HAVE_GGI_GII_H
-#error This version of LibGGI _needs_ LibGII installed. Please install that first.
-#endif
