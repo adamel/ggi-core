@@ -270,8 +270,10 @@ sparc64-* | sparc-* )
 	;;
 *)
 	arch_cpu=""
-	AC_DEFINE(HAVE_NO_CPUID)
-	AC_DEFINE(HAVE_NO_SWARTYPE_IMPLEMENTATION)
+	AC_DEFINE(HAVE_NO_CPUID, 1,
+		  [Define if there is no way to check CPU ID])
+	AC_DEFINE(HAVE_NO_SWARTYPE_IMPLEMENTATION, 1,
+		  [Undefine when there is an implementation for ggGetSwarType])
 	;;
 esac
 
@@ -288,7 +290,9 @@ AC_EGREP_CPP(giitiocmset,
 #ifdef TIOCMSET
   giitiocmset
 #endif
-], HAVE_TIOCMSET=yes; AC_DEFINE(HAVE_TIOCMSET), HAVE_TIOCMSET=no)
+], HAVE_TIOCMSET=yes; AC_DEFINE(HAVE_TIOCMSET, 1,
+	                        [Define if sys/ioctl.h defines TIOCMSET]), 
+HAVE_TIOCMSET=no)
 AC_MSG_RESULT($HAVE_TIOCMSET)
 
 GGI_DLLEXT
@@ -412,11 +416,13 @@ fi
 if test "x$ac_cv_func_nanosleep" = "xno"; then
   AC_CHECK_LIB(rt, nanosleep,
 	GGDLLIBS="$GGDLLIBS -lrt"
-	AC_DEFINE(HAVE_NANOSLEEP)
+	AC_DEFINE(HAVE_NANOSLEEP, 1,
+		  [Define if you have the `nanosleep' function])
 	,
 	AC_CHECK_LIB(posix4, nanosleep,
 		GGDLLIBS="$GGDLLIBS -lposix4"
-		AC_DEFINE(HAVE_NANOSLEEP)
+		AC_DEFINE(HAVE_NANOSLEEP, 1,
+			  [Define if you have the `nanosleep' function])
 	)
   )
 fi
@@ -424,7 +430,9 @@ fi
 if test "x$ac_cv_func_sched_yield" = "xno"; then
    AC_CHECK_LIB(posix4, sched_yield,
 	GGDLLIBS="$GGDLLIBS -lposix4"
-	AC_DEFINE(HAVE_SCHED_YIELD))
+	AC_DEFINE(HAVE_SCHED_YIELD, 1,
+		  [Define if you have the sched_yield function])
+)
 fi
 
 orig_mutextype="$mutextype"
@@ -802,12 +810,16 @@ dnl ============================================================================
 dnl System specific things
 
 if test "x$USE_SYMBOL_UNDERSCORE" = "xyes"; then
-  AC_DEFINE(SYMBOL_UNDERSCORE)
+  AC_DEFINE(SYMBOL_UNDERSCORE, 1,
+	    [Define if symbols are prefixed with underscore])
 fi
 
 AM_CONDITIONAL(MEMDEBUG, test "$use_memdebug" = "yes")
 if test "$use_memdebug" = "yes"; then
-  AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
+  AC_CHECK_LIB(c, __malloc_hook, 
+	       AC_DEFINE(HAVE_MALLOC_HOOK, 1,
+			 [Define if your libc has a __malloc_hook for debug])
+	       )
 fi
 
 dnl ========================================================================
@@ -908,10 +920,11 @@ done
 AC_SUBST(ggi_subdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
-AC_DEFINE_UNQUOTED(GIITAGLEN,$TAGLEN)
-AC_DEFINE_UNQUOTED(GIIPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(GIICONFFILE,"$gii_conffile")
-AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir")
+AC_DEFINE_UNQUOTED(GIITAGLEN,$TAGLEN,[Define to length of below tag])
+AC_DEFINE_UNQUOTED(GIIPATHTAG,"$PATHTAG",[Used to s// in path to libgii.conf])
+AC_DEFINE_UNQUOTED(GIICONFFILE,"$gii_conffile",[Name of LibGII main conf file])
+AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir",
+		   [Full path of configuration directory (including tag)])
 
 AM_CONFIG_HEADER(config.h)
 

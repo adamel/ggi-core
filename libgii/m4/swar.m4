@@ -35,7 +35,8 @@ AC_DEFUN([AC_CC_CAN_CPUID],
 	return d;],
 	ac_cc_can_cpuid="yes", ac_cc_can_cpuid="no")])
 	if test "x$ac_cc_can_cpuid" = "xyes"; then
-	     AC_DEFINE(CC_CAN_CPUID)
+	     AC_DEFINE(CC_CAN_CPUID, 1,
+		       [Define if CC can compile cpuid opcode (Intel)])
 	fi
 ])
 
@@ -46,6 +47,7 @@ AC_DEFUN([AC_CC_CAN_AMASK],
 	return a;],
 	ac_cc_can_amask="yes", ac_cc_can_amask="no")])
 	if test "x$ac_cc_can_amask" = "xyes"; then
-	     AC_DEFINE(CC_CAN_AMASK)
+	     AC_DEFINE(CC_CAN_AMASK, 1,
+		       [Define if CC can compile amask opcode (DEC)])
 	fi
 ])
