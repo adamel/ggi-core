@@ -3,7 +3,7 @@ AUTOMAKE_OPTIONS = 1.4 foreign
 
 SUBDIRS = ${TOPLEVELSUBDIRS}
 
-DIST_SUBDIRS = include lib gg gii input filter regress demos doc m4 dist
+DIST_SUBDIRS = include gg gii input filter regress demos doc m4 dist
 
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
 giiconfdata_DATA = libgii.conf

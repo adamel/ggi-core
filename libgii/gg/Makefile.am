@@ -84,4 +84,4 @@ EXTRA_DIST += EXPSYMS.in EXPSYMS.quad cleanup.h cpuid.h gglock.h \
 DISTCLEANFILES = Makefile .deps EXPSYMS
 MAINTAINERCLEANFILES = Makefile.in
 
-DIST_SUBDIRS = ggtick
+DIST_SUBDIRS = lib ggtick
