@@ -97,73 +97,80 @@ typedef struct {
 #endif
 } gg_siginfo;
 
+#ifdef HAVE_SIGACTION
+#define INITSIG(signam)	\
+	{ signam,  SIG_ERR, }
+#else
+#define INITSIG(signam) \
+	{ signam,  SIG_ERR }
+#endif
 
 static gg_siginfo siglist[] = {
 #ifdef SIGHUP
-	{ SIGHUP,  SIG_ERR },
+	INITSIG(SIGHUP),
 #endif
 #ifdef SIGINT
-	{ SIGINT,  SIG_ERR },
+	INITSIG(SIGINT),
 #endif
 #ifdef SIGQUIT
-	{ SIGQUIT, SIG_ERR },
+	INITSIG(SIGQUIT),
 #endif
 #ifdef SIGILL
-	{ SIGILL,  SIG_ERR },
+	INITSIG(SIGILL),
 #endif
 #ifdef SIGTRAP
-	{ SIGTRAP, SIG_ERR },
+	INITSIG(SIGTRAP),
 #endif
 #ifdef SIGABRT
-	{ SIGABRT, SIG_ERR },
+	INITSIG(SIGABRT),
 #endif
 #ifdef SIGBUS
-	{ SIGBUS,  SIG_ERR },
+	INITSIG(SIGBUS),
 #endif
 #ifdef SIGFPE
-	{ SIGFPE,  SIG_ERR },
+	INITSIG(SIGFPE),
 #endif
 #ifdef SIGSEGV
-	{ SIGSEGV, SIG_ERR },
+	INITSIG(SIGSEGV),
 #endif
 #ifdef SIGPIPE
-	{ SIGPIPE, SIG_ERR },
+	INITSIG(SIGPIPE),
 #endif
 #ifdef SIGALRM
-	{ SIGALRM, SIG_ERR },
+	INITSIG(SIGALRM),
 #endif
 #ifdef SIGTERM
-	{ SIGTERM, SIG_ERR },
+	INITSIG(SIGTERM),
 #endif
 #ifdef SIGSTKFLT
-	{ SIGSTKFLT, SIG_ERR },
+	INITSIG(SIGSTKFLT),
 #endif
 #ifdef SIGIO
-	{ SIGIO,   SIG_ERR },
+	INITSIG(SIGIO),
 #endif
 #if defined(SIGPOLL) && (SIGPOLL != SIGIO)
-	{ SIGPOLL, SIG_ERR },
+	INITSIG(SIGPOLL),
 #endif
 #ifdef SIGXCPU
-	{ SIGXCPU, SIG_ERR },
+	INITSIG(SIGXCPU),
 #endif
 #ifdef SIGXFSZ
-	{ SIGXFSZ, SIG_ERR },
+	INITSIG(SIGXFSZ),
 #endif
 #ifdef SIGVTALRM
-	{ SIGVTALRM, SIG_ERR },
+	INITSIG(SIGVTALRM),
 #endif
 #ifdef SIGPROF
-	{ SIGPROF, SIG_ERR },
+	INITSIG(SIGPROF),
 #endif
 #ifdef SIGPWR
-	{ SIGPWR,  SIG_ERR },
+	INITSIG(SIGPWR),
 #endif
 #ifdef SIGLOST
-	{ SIGLOST, SIG_ERR },
+	INITSIG(SIGLOST),
 #endif
 #ifdef SIGUNUSED
-	{ SIGUNUSED, SIG_ERR }
+	INITSIG(SIGUNUSED)
 #endif
 };
 
