@@ -1,5 +1,6 @@
 AUTOMAKE_OPTIONS = 1.4
-AUTOMAKE_OPTIONS = foreign
+# multiple AUTOMAKE_OPTIONS lines only confuses automake 1.6
+#AUTOMAKE_OPTIONS = foreign
 
 SUBDIRS = include gg gii input filter demos doc m4 dist
 
