@@ -316,6 +316,7 @@ struct gii_input	*_giiInputAlloc(void)
 	{ free(ret); return NULL; }
 
 	ret->version=GII_VERSIONCODE;
+	ret->dlhand=NULL;
 	ret->origin=giiorigincount++;
 
 	/* ret->mutex; ??? */
