@@ -84,12 +84,22 @@ typedef struct keyboard_hook
 ******************************************************************************
 */
 
+static int got_stopped;
+static void sighandler(int unused)
+{
+	got_stopped = 1;
+}
+
 static inline int
 GII_keyboard_init(gii_input *inp, char *filename)
 {
 	int fd;
 	struct termios new;
 	linkbd_priv *priv;
+	void (*oldinhandler)(int);
+	void (*oldouthandler)(int);
+
+	GIIDPRINT_MISC("Linux-kbd: opening tty\n");
 
 	/* open the tty */
 	fd = open(filename, O_RDWR);
@@ -105,6 +115,8 @@ GII_keyboard_init(gii_input *inp, char *filename)
 		return GGI_ENOMEM;
 	}
 
+	GIIDPRINT_MISC("Linux-kbd: calling tcgetattr()\n");
+
 	/* put tty into "straight through" mode.
 	 */
 	if (tcgetattr(fd, &priv->old_termios) < 0) {
@@ -119,14 +131,31 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	new.c_cc[VMIN]  = 0;
 	new.c_cc[VTIME] = 0;
 
+	GIIDPRINT_MISC("Linux-kbd: calling tcsetattr()\n");
+
+	got_stopped = 0;
+	oldinhandler  = signal(SIGTTIN, sighandler);
+	oldouthandler = signal(SIGTTOU, sighandler);
 	if (tcsetattr(fd, TCSANOW, &new) < 0) {
 		perror("Linux-kbd: tcsetattr failed");
+	}
+	signal(SIGTTIN, oldinhandler);
+	signal(SIGTTOU, oldouthandler);
+
+	if (got_stopped) {
+		/* We're a background process on this tty... */
+		fprintf(stderr,
+			"Linux-kbd: can't be run in the background!\n");
+		free(priv);
+		close(fd);
+		return GGI_EUNKNOWN;
 	}
 
 	/* Put the keyboard into MEDIUMRAW mode.  Despite the name, this
 	 * is really "mostly raw", with the kernel just folding long
 	 * scancode sequences (e.g. E0 XX) onto single keycodes.
 	 */
+	GIIDPRINT_MISC("Linux-kbd: going to MEDIUMRAW mode\n");
 	if (ioctl(fd, KDGKBMODE, &priv->old_mode) < 0) {
 		perror("Linux-kbd: couldn't get mode");
 		priv->old_mode = K_XLATE;
@@ -145,11 +174,15 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	memset(priv->keydown_buf, 0, sizeof(priv->keydown_buf));
 
 	if (ioctl(fd, KDGKBLED, &priv->old_kbled) != 0) {
+		perror("Linux-kbd: unable to get keylock status");
 		priv->old_kbled = 0x7f;
 		priv->lockedmod = 0;
 	} else {
 		priv->lockedmod = LED2MASK(priv->old_kbled);
 	}
+	/* Make sure LEDs match the flags */
+	ioctl(priv->fd, KDSETLED, 0x80);
+
 	priv->normalmod = 0;
 	priv->modifiers = priv->lockedmod | priv->normalmod;
 	priv->lockedmod2 = priv->lockedmod;

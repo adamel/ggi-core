@@ -1,3 +1,10 @@
+1999-03-06 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/linux_kbd/input.c:
+	Fixed LEDs to work when running on our own console too.
+	Try to detect when we're a background process on a tty, and fail
+	instead of blocking infinitely.
+
 1999-03-05 Marcus Sundberg [marcus@ggi-project.org]
 
 	* acconfig.h, configure.in:
