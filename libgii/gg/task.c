@@ -53,7 +53,7 @@ static struct {
   _gg_task_fn		start, stop, xit;
 } _gg_task_sched;
 
-int ggTimeBase(void) {
+uint32 ggTimeBase(void) {
 	return 1000000 / _gg_task_sched.rate;
 }
 

@@ -26,7 +26,10 @@
 */
 
 
-int ggTimeBase(void) {
+#include <ggi/internal/gg.h>
+
+
+uint32 ggTimeBase(void) {
 	return 0;
 }
 
