@@ -197,7 +197,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 
 	const char *dirname;
 	char fname[2048];
-	char appendstr[] = "/input/linux-mouse";
+	char appendstr[] = "/filter/keytrans";
 
 	if (args) return fkey_doload(args,priv);
 

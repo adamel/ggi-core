@@ -1,3 +1,12 @@
+1999-05-22 Andreas Beck [becka@ggi-project.org]
+	
+	* filter/keytrans.c:
+	Added file loading, fixed a few typos.
+
+	* various files:
+	Fixed slight glitches regarding buffer overflows. Nothing
+	serious/exploitable.
+
 1999-05-20 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gg/misc.c:
