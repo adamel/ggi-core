@@ -1,3 +1,14 @@
+1999-02-25 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/fbdev/Makefile.am:
+	Link with -lgii -lgg
+
+	* display/monotext/Makefile.am:
+	Added missing text.c and link with -lgii -lgg
+
+	* display/monotext/mode.c, display/monotext/visual.c, doc/targets.txt:
+	Cleaned up code and synced docs with implementation.
+
 1999-02-24 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/display/aa.h, display/aa/giievents.c,display/aa/visual.c:
