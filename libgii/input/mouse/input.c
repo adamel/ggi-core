@@ -33,6 +33,10 @@
 #include <ctype.h>
 #include <unistd.h>
 
+#ifdef HAVE_STRINGS_H
+#include <strings.h>
+#endif
+
 #define SKIPWHITE(str)	while (isspace((int)*(str))) (str)++
 
 static gii_cmddata_getdevinfo devinfo =

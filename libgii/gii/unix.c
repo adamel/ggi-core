@@ -39,6 +39,10 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#ifdef HAVE_STRINGS_H
+#include <strings.h>
+#endif
+
 
 #define GII_POLLINTERVAL 10000	/* Poll in 10ms intervals */
 
