@@ -45,7 +45,7 @@ gg_module ggLoadModule(const char *filename, int flags)
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
-			GGDPRINT_BNDL("unable to open lib: %s\n", err);
+			DPRINT_BNDL("unable to open lib: %s\n", err);
 		}
 	}
 	

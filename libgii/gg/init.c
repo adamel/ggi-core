@@ -78,15 +78,15 @@ int ggInit(void)
 	
 	str = getenv("GG_DEBUGSYNC");
 	if (str != NULL) {
-		_ggDebug |= GGDEBUG_SYNC;
+		_ggDebug |= DEBUG_SYNC;
 	}
 	
 	str = getenv("GG_DEBUG");
 	if (str != NULL) {
-		_ggDebug |= atoi(str) & GGDEBUG_ALL;
-		GGDPRINT_CORE("%s Debugging=%d\n",
-			      GGDEBUG_ISSYNC ? "sync" : "async",
-			      _ggDebug);
+		_ggDebug |= atoi(str) & DEBUG_ALL;
+		DPRINT_CORE("%s Debugging=%d\n",
+			    DEBUG_ISSYNC ? "sync" : "async",
+			    _ggDebug);
 	}
 	
 	/* We don't need to lock here because it is illegal to use

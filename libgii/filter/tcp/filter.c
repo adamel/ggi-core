@@ -26,6 +26,7 @@
 */
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -51,8 +52,8 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 	fd_set fds;
 	int cnt;
 
-	GIIDPRINT_EVENTS("GII_tcp_handler(%p) called (fd: %d)\n",
-			 inp, priv->fd);
+	DPRINT_EVENTS("GII_tcp_handler(%p) called (fd: %d)\n",
+		      inp, priv->fd);
 
 	if (!priv->state) return 0;
 
@@ -65,14 +66,14 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 		if (_gii_tcp_accept(priv) == 0) {
 			fprintf(stderr, "filter-tcp: accepted connection\n");
 		} else {
-			GIIDPRINT_MISC("GII_tcp_handler: failed to accept connection\n");
+			DPRINT_MISC("GII_tcp_handler: failed to accept connection\n");
 		}
 		return 0;
 	}
 
 	FD_SET((unsigned)(priv->fd), &fds);
 	if (select(priv->fd + 1, NULL, &fds, NULL, &tv) <= 0) {
-		GIIDPRINT_EVENTS("filter-tcp: unable to write event\n");
+		DPRINT_EVENTS("filter-tcp: unable to write event\n");
 		return 0;
 	}
 
@@ -116,14 +117,14 @@ GII_tcp_close(gii_input *inp)
 {
 	gii_tcp_priv *priv = inp->priv;
 
-	GIIDPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
+	DPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
 
 	if (priv->fd != -1) _gii_tcp_close(priv->fd);
 	if (priv->listenfd != -1) _gii_tcp_close(priv->listenfd);
 	if (priv->lock) ggLockDestroy(priv->lock);
 	free(priv);
 
-	GIIDPRINT_LIBS("GII_tcp_close done\n");
+	DPRINT_LIBS("GII_tcp_close done\n");
 
 	return 0;
 }
@@ -137,9 +138,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	size_t hlen;
 	int port, err;
 	gii_tcp_priv *priv;
-
-	GIIDPRINT_LIBS("filter-tcp init(%p, \"%s\") called\n", inp,
-		       args ? args : "");
+	
+	DPRINT_LIBS("filter-tcp init(%p, \"%s\") called\n", inp,
+		    args ? args : "");
 
 	if (!args || *args == '\0') return GGI_EARGREQ;
 
@@ -179,8 +180,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->GIIhandler   = GII_tcp_handler;
 	inp->GIIclose     = GII_tcp_close;
-
-	GIIDPRINT_LIBS("filter-tcp fully up\n");
-
+	
+	DPRINT_LIBS("filter-tcp fully up\n");
+	
 	return 0;
 }

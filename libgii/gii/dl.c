@@ -28,6 +28,8 @@
 #define GII_DLINIT_SYM         "GIIdlinit"
 
 #include "config.h"
+
+#include <ggi/internal/gg.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -41,19 +43,19 @@
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
 	gii_dlhandle hand,*hp;
+	
+	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
+		    version ? version : "(NULL)");
+	
+	hand.handle = ggMLoadModule(_giiconfhandle, name, version, 0);
 
-	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
-		       version ? version : "(NULL)");
-
-	hand.handle=ggMLoadModule(_giiconfhandle, name, version, 0);
-
-	GIIDPRINT_LIBS("hand.handle=%p\n",hand.handle);
+	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		return NULL;
 
 	hand.init = ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
-
-	GIIDPRINT_LIBS("hand.init=%p\n",hand.init);
+	
+	DPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||
 	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
 		ggFreeModule(hand.handle);

@@ -1,4 +1,4 @@
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+INCLUDES = -DPKG_NAME='"GII:input:cocoa"' -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 cocoa_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 
 inputlib_LTLIBRARIES = cocoa.la

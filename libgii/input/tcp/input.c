@@ -26,6 +26,8 @@
 */
 
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -103,14 +105,14 @@ static gii_event_mask handle_packets(gii_input *inp)
 	while ((priv->count) && (priv->count >= ev->any.size)) {
 		if (_gii_tcp_ntohev(ev) == 0) {
 			rc |= (1 << ev->any.type);
-			GIIDPRINT_EVENTS("input-tcp: Got event type %d, size %d\n",
-					 ev->any.type, ev->any.size);
+			DPRINT_EVENTS("input-tcp: Got event type %d, size %d\n",
+				      ev->any.type, ev->any.size);
 
 			ev->any.origin = inp->origin;
 			_giiEvQueueAdd(inp, ev);
 		} else {
-			GIIDPRINT_EVENTS("input-tcp: Got UNSUPPORTED event type %d, size %d\n",
-					 ev->any.type, ev->any.size);
+			DPRINT_EVENTS("input-tcp: Got UNSUPPORTED event type %d, size %d\n",
+				      ev->any.type, ev->any.size);
 		}
 
 		priv->count -= ev->any.size;
@@ -129,7 +131,7 @@ static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
 	gii_tcp_priv *priv = inp->priv;
 	size_t read_len;
 
-	GIIDPRINT_EVENTS("GII_tcp_eventpoll(%p) called\n", inp);
+	DPRINT_EVENTS("GII_tcp_eventpoll(%p) called\n", inp);
 
 	if (!priv->state) return 0;
 
@@ -137,7 +139,7 @@ static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
 		fd_set fds = inp->fdset;
 		struct timeval tv = { 0, 0 };
 		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
-			GIIDPRINT_EVENTS("GII_tcp_poll: dummypoll 1\n");
+			DPRINT_EVENTS("GII_tcp_poll: dummypoll 1\n");
 			return 0;
 		}
 	} else {
@@ -150,7 +152,7 @@ static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
 		}
 		if (! FD_ISSET(fd, ((fd_set*)arg))) {
 			/* Nothing to read on our fd */
-			GIIDPRINT_EVENTS("GII_tcp_poll: dummypoll 2\n");
+			DPRINT_EVENTS("GII_tcp_poll: dummypoll 2\n");
 			return 0;
 		}
 	}
@@ -163,7 +165,7 @@ static gii_event_mask GII_tcp_poll(gii_input *inp, void *arg)
 			_giiUpdateCache(inp);
 			fprintf(stderr, "input-tcp: accepted connection\n");
 		} else {
-			GIIDPRINT_MISC("GII_tcp_poll: failed to accept connection\n");
+			DPRINT_MISC("GII_tcp_poll: failed to accept connection\n");
 		}
 		return 0;
 	}
@@ -205,14 +207,14 @@ static int GII_tcp_close(gii_input *inp)
 {
 	gii_tcp_priv *priv = inp->priv;
 
-	GIIDPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
+	DPRINT_LIBS("GII_tcp_close(%p) called\n", inp);
 
 	if (priv->fd != -1) _gii_tcp_close(priv->fd);
 	if (priv->listenfd != -1) _gii_tcp_close(priv->listenfd);
 	if (priv->lock) ggLockDestroy(priv->lock);
 	free(priv);
 
-	GIIDPRINT_LIBS("GII_tcp_close done\n");
+	DPRINT_LIBS("GII_tcp_close done\n");
 
 	return 0;
 }
@@ -227,8 +229,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	int port, err, fd;
 	gii_tcp_priv *priv;
 
-	GIIDPRINT_LIBS("input-tcp init(%p, \"%s\") called\n", inp,
-		       args ? args : "");
+	DPRINT_LIBS("input-tcp init(%p, \"%s\") called\n", inp,
+		    args ? args : "");
 
 	if (!args || *args == '\0') return GGI_EARGREQ;
 
@@ -285,7 +287,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	send_devinfo(inp);
 
-	GIIDPRINT_LIBS("input-tcp fully up\n");
+	DPRINT_LIBS("input-tcp fully up\n");
 
 	return 0;
 }

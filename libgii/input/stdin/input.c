@@ -30,6 +30,8 @@
 #include <ctype.h>
 
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -100,7 +102,7 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 	struct timeval	t={0,0};
 	unsigned char	buf[6];
 	
-	GIIDPRINT_EVENTS("input-stdin: poll(%p);\n",inp);
+	DPRINT_EVENTS("input-stdin: poll(%p);\n",inp);
 	
 	if (select(inp->maxfd, &readset, NULL, NULL, &t) <= 0) {
 		return 0;
@@ -182,7 +184,7 @@ static int GII_stdin_close(gii_input *inp)
 #endif
 	free(priv);
 
-	GIIDPRINT_MISC("input-stdin: closed\n");
+	DPRINT_MISC("input-stdin: closed\n");
 
 	return 0;
 }
@@ -276,7 +278,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	stdin_priv *priv;
 	gg_option options[NUM_OPTS];
 
-	GIIDPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
+	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",
 			args, argptr);
 
 	memcpy(options, optlist, sizeof(options));
@@ -338,7 +340,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	send_devinfo(inp);
 
-	GIIDPRINT_MISC("input-stdin fully up\n");
+	DPRINT_MISC("input-stdin fully up\n");
 
 	return 0;
 }

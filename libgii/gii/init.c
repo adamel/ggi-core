@@ -27,6 +27,8 @@
 */
 
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 
@@ -145,15 +147,15 @@ int giiInit(void)
 
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL) {
-		_giiDebug |= GIIDEBUG_SYNC;
+		_giiDebug |= DEBUG_SYNC;
 	}
 	
 	str = getenv("GGI_DEBUG");
 	if (str != NULL) {
-		_giiDebug |= atoi(str) & GIIDEBUG_ALL;
-		GIIDPRINT_CORE("%s Debugging=%d\n",
-			       GIIDEBUG_ISSYNC ? "sync" : "async",
-			       _giiDebug);
+		_giiDebug |= atoi(str) & DEBUG_ALL;
+		DPRINT_CORE("%s Debugging=%d\n",
+			    DEBUG_ISSYNC ? "sync" : "async",
+			    _giiDebug);
 	}
 	
 	_giiLibIsUp++;
@@ -174,7 +176,7 @@ int giiInit(void)
 
 int giiExit(void)
 {
-	GIIDPRINT_CORE("giiExit() called\n");
+	DPRINT_CORE("giiExit() called\n");
 	if (!_giiLibIsUp)
 		return GGI_ENOTALLOC;
 
@@ -182,16 +184,16 @@ int giiExit(void)
 		_giiLibIsUp--;
 		return _giiLibIsUp;
 	}
-
-	GIIDPRINT_CORE("giiExit: really destroying.\n");
-
+	
+	DPRINT_CORE("giiExit: really destroying.\n");
+	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_global_lock);
 	ggLockDestroy(_gii_safe_lock);
 	ggLockDestroy(_gii_event_lock);
 	ggExit();
 	_giiLibIsUp=0;
-
-	GIIDPRINT_CORE("giiExit: done!\n");
+	
+	DPRINT_CORE("giiExit: done!\n");
 	return 0;
 }

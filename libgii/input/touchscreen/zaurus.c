@@ -64,7 +64,7 @@ static int INT_zaurus_open(gii_input * inp, char *filename) {
     }
     
     if (tshook->fd < 0) {
-	GIIDPRINT_MISC("zaurus-ts: Failed to open '%s'.\n",
+	DPRINT_MISC("zaurus-ts: Failed to open '%s'.\n",
 		       filename);
 	return GGI_ENODEVICE;
     }
@@ -72,7 +72,7 @@ static int INT_zaurus_open(gii_input * inp, char *filename) {
     tshook->is_calibrated = touchscreen_init();
     tshook->dev_info = &zts_devinfo;
 
-    GIIDPRINT_MISC("zaurus-ts: Opened touchscreen file '%s'(%d) %s %s.\n",
+    DPRINT_MISC("zaurus-ts: Opened touchscreen file '%s'(%d) %s %s.\n",
 		   filename, tshook->fd,
 		   tshook->readonly ? "ReadOnly" : "Read/Write",
 		   tshook->is_calibrated ? "calibrated" : "uncalibrated");
@@ -113,7 +113,7 @@ static gii_event_mask GII_zaurus_poll(gii_input *inp, void *arg) {
     if (arg != NULL) {
 	if (!FD_ISSET(tshook->fd, ((fd_set*)arg))) {
 	    /* Nothing to read on our fd */
-	    GIIDPRINT_EVENTS("zaurus-ts: dummypoll\n");
+	    DPRINT_EVENTS("zaurus-ts: dummypoll\n");
 	    return 0;
 	}
 	doselect = 0;
@@ -137,7 +137,7 @@ static int GII_zaurus_close(gii_input *inp) {
     close(tshook->fd);
     free(tshook);
 
-    GIIDPRINT_MISC("zaurus-ts: exit OK.\n");
+    DPRINT_MISC("zaurus-ts: exit OK.\n");
 
     return 0;
 }
@@ -154,7 +154,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
     touchscreen_priv * tshook;
     int                ret;
 
-    GIIDPRINT_MISC("zaurus-ts: starting. (args=%s,argptr=%p)\n",
+    DPRINT_MISC("zaurus-ts: starting. (args=%s,argptr=%p)\n",
 		   args, argptr);
     
     /* allocate touchscreens private structure */
@@ -182,7 +182,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
     inp->maxfd = tshook->fd + 1;
     FD_SET(tshook->fd, &inp->fdset);
 
-    GIIDPRINT_MISC("zaurus-ts: fully up\n");
+    DPRINT_MISC("zaurus-ts: fully up\n");
 
     return 0;
 }

@@ -27,6 +27,8 @@
 */
 
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/gii-unix.h>
@@ -147,10 +149,10 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 	int	zero_timeout = 0;
 	gii_event_mask	tmpmask;
 	fd_set	allfds;
-
-	GIIDPRINT_EVENTS("giiEventPoll(%p, 0x%x, %p) called\n",
-			 inp, mask, timeout);
-
+	
+	DPRINT_EVENTS("giiEventPoll(%p, 0x%x, %p) called\n",
+		      inp, mask, timeout);
+	
 	if (inp->cache->havesafe) {
 		_giiSafeMove(inp, inp);
 	}
@@ -189,7 +191,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 			return 0;
 		}
 
-		GIIDPRINT_EVENTS("giiEventPoll: starting non-polled loop\n");
+		DPRINT_EVENTS("giiEventPoll: starting non-polled loop\n");
 		while (1) {
 			struct timeval tmptv, *ptmptv;
 			int selectret;
@@ -257,7 +259,7 @@ giiEventPoll(gii_input *inp, gii_event_mask mask, struct timeval *timeout)
 
 	/* We have polled drivers, so we have to split the select and
 	   poll at regular intervals. */
-	GIIDPRINT_EVENTS("giiEventPoll: starting polled loop\n");
+	DPRINT_EVENTS("giiEventPoll: starting polled loop\n");
 	while (1) {
 		struct timeval tv;
 		int selectret, real_timeout;
@@ -701,7 +703,7 @@ void _giiUpdateCache(gii_input *inp)
 	fd_set	hlpfd;
 	int i;
 	
-	GIIDPRINT_CORE("_giiUpdateCache(%p) called\n", inp);
+	DPRINT_CORE("_giiUpdateCache(%p) called\n", inp);
 
 	FD_ZERO(&inp->cache->fdset);
 #ifdef USE_ASYNCPIPES
@@ -721,7 +723,7 @@ void _giiUpdateCache(gii_input *inp)
 
 			for (i = 0; i < sourcemax; i++) {
 				if (FD_ISSET(i, &hlpfd)) {
-					GIIDPRINT_EVENTS("Found fd: %d \n", i);
+					DPRINT_EVENTS("Found fd: %d \n", i);
 					FD_SET((unsigned)(i), &inp->cache->fdset);
 				}
 			}

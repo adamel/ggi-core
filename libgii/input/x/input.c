@@ -26,6 +26,8 @@
 */
 
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -103,7 +105,7 @@ static int do_grab(Display *disp, Window win, Cursor crsr)
 			 PointerMotionMask|ButtonPressMask|ButtonReleaseMask,
 			 GrabModeAsync, GrabModeAsync, win, crsr, CurrentTime)
 	    != GrabSuccess) {
-		GIIDPRINT_LIBS("input-X: Unable to grab input\n");
+		DPRINT_LIBS("input-X: Unable to grab input\n");
 		return GGI_ENODEVICE;
 	}
 
@@ -182,7 +184,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 				priv->symstat[giiev.key.label] = giiev.key.sym;
 			}
 
-			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyPress\n");
+			DPRINT_EVENTS("GII_x_eventpoll: KeyPress\n");
 			break;
 
 		case KeyRelease: 
@@ -207,14 +209,14 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			havecached = 1;
 			releasetime = xev.xkey.time;
 
-			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyRelease\n");
+			DPRINT_EVENTS("GII_x_eventpoll: KeyRelease\n");
 			break;
 
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			rc |= emPtrButtonPress;
-			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonPress %x\n",
+			DPRINT_EVENTS("GII_x_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
 			break;
 
@@ -222,7 +224,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			giiev.any.type = evPtrButtonRelease;
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			rc |= emPtrButtonRelease;
-			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
+			DPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
 					xev.xbutton.state);
 			break;
 
@@ -269,7 +271,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			giiev.any.type = evPtrRelative;
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			rc |= emPtrRelative;
-			GIIDPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
+			DPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
 				      giiev.pmove.x, giiev.pmove.y);
 			break;
 		}
@@ -436,7 +438,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 
 	if ((disp = XOpenDisplay(NULL)) == NULL) {
-		GIIDPRINT_LIBS("input-X: Unable to open display\n");
+		DPRINT_LIBS("input-X: Unable to open display\n");
 		return GGI_ENODEVICE;
 	}
  

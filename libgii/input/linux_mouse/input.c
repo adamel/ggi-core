@@ -26,6 +26,8 @@
 ******************************************************************************
 */
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -176,12 +178,12 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	}
 
 	if (mhook->fd < 0) {
-		GIIDPRINT_MISC("linux_mouse: Failed to open '%s'.\n",
+		DPRINT_MISC("linux_mouse: Failed to open '%s'.\n",
 			       filename);
 		return GGI_ENODEVICE;
 	}
 
-	GIIDPRINT_MISC("linux-mouse: Opened mouse file '%s' %s.\n",
+	DPRINT_MISC("linux-mouse: Opened mouse file '%s' %s.\n",
 		       filename, mhook->readonly ? "ReadOnly" : "Read/Write");
 
 #ifdef HAVE_LINUX_DEVICE_CHECK
@@ -573,7 +575,7 @@ static int GII_mouse_close(gii_input *inp)
 {
 	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
 
-	GIIDPRINT_MISC("linux_mouse cleanup\n");
+	DPRINT_MISC("linux_mouse cleanup\n");
 	
 	if (mhook->have_old_termios) {
 		if (tcsetattr(mhook->fd, TCSANOW, &mhook->old_termios) < 0) {
@@ -584,7 +586,7 @@ static int GII_mouse_close(gii_input *inp)
 	close(mhook->fd);
 	free(mhook);
 
-	GIIDPRINT_MISC("linux_mouse: exit OK.\n");
+	DPRINT_MISC("linux_mouse: exit OK.\n");
 
 	return 0;
 }
@@ -602,7 +604,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_input *mouseinp;
 	char *spec = "";
 	
-	GIIDPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",
+	DPRINT_MISC("linux_mouse starting.(args=\"%s\",argptr=%p)\n",
 		    args, argptr);
 
 	/* Initialize */
@@ -613,7 +615,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	/* parse the mouse specifier */
 	parse_mouse_specifier(spec, protname, _devname, options);
 	parse_options(options, &baud, &dtr, &rts);
-	GIIDPRINT_MISC("linux_mouse: prot=`%s' dev=`%s' opts=`%s'\n",
+	DPRINT_MISC("linux_mouse: prot=`%s' dev=`%s' opts=`%s'\n",
 		    protname, _devname, options);
 
 	if (*protname == '\0' || (mindex = find_mouse(protname)) < 0) {
@@ -658,7 +660,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp = giiJoinInputs(inp, mouseinp);
 
-	GIIDPRINT_MISC("linux_mouse fully up\n");
+	DPRINT_MISC("linux_mouse fully up\n");
 
 	return 0;
 }

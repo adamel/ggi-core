@@ -1,4 +1,4 @@
-INCLUDES = -I$(top_srcdir)/input/tcp -I$(top_srcdir)/include \
+INCLUDES = -DPKG_NAME='"GII:filter:tcp"' -I$(top_srcdir)/input/tcp -I$(top_srcdir)/include \
 	-I$(top_builddir)/include $(extra_includes)
 tcp_la_LIBADD = $(top_builddir)/gii/libgii.la $(top_builddir)/gg/libgg.la \
 	$(SELECTLIBS) $(NETLIBS)

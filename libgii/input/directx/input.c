@@ -28,6 +28,7 @@
 */
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/internal/gii_target.h>
 
 #include <dxinput.h>
@@ -71,9 +72,9 @@ get_system_keyboard_repeat(gii_di_priv *priv)
 		/* Default to 25 Hz */
 		priv->repeat_speed = 40000;
 
-	GIIDPRINT("input-directx: key delay %d us, key repeat %d us.\n",
-		priv->repeat_delay,
-		priv->repeat_speed);
+	DPRINT("input-directx: key delay %d us, key repeat %d us.\n",
+	       priv->repeat_delay,
+	       priv->repeat_speed);
 }
 
 /* Caps lock does not seem to work. Why the h*ll not? */
@@ -523,7 +524,7 @@ GII_di_poll(gii_input *inp, void *arg)
 		if (KB_Buffer[2 * i + 1] == 'D') {
 			if (now.tv_sec == 0)
 				ggCurTime(&now);
-			GIIDPRINT("gii_send_key: poll(%p);\n", inp);
+			DPRINT("gii_send_key: poll(%p);\n", inp);
 			return_mask |= GII_send_key(inp, KB_Buffer[2 * i], 1);
 
 			priv->repeat_key = -1;
@@ -726,7 +727,7 @@ GII_di_close(gii_input *inp)
 	}
 	free(priv);
 
-	GIIDPRINT_MISC("input-directx: closed\n");
+	DPRINT_MISC("input-directx: closed\n");
 
 	return 0;
 }
@@ -899,7 +900,7 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	int ret;
 	int i;
 
-	GIIDPRINT_LIBS("DXINPUT HWND=%ld hInstance=%ld\n",
+	DPRINT_LIBS("DXINPUT HWND=%ld hInstance=%ld\n",
 		       (long)digii->hWnd, (long)digii->hInstance);
 
 	priv = malloc(sizeof(gii_di_priv));
@@ -934,9 +935,8 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 
 	ret = _gii_dx_InitDirectInput(priv, digii->hWnd, digii->hInstance);
 	if (ret != 0) {
-		GIIDPRINT_LIBS("input-directx: Unable to grab keyboard\n");
-		GIIDPRINT_LIBS("HWND=%ld rc=%d\n",
-			       (long)digii->hWnd, ret);
+		DPRINT_LIBS("input-directx: Unable to grab keyboard\n");
+		DPRINT_LIBS("HWND=%ld rc=%d\n", (long)digii->hWnd, ret);
 		free(priv);
 		return GGI_ENODEVICE;
 	}

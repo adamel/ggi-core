@@ -30,6 +30,7 @@
 #include <X11/Xlib.h>
 
 #include "config.h"
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -104,7 +105,7 @@ static void do_grab(xwin_priv *priv)
 	priv->relptr = 1;
 	priv->oldx = priv->width/2;
 	priv->oldy = priv->height/2;
-	GIIDPRINT_EVENTS("GII_xwin: Using relative pointerevents\n");
+	DPRINT_EVENTS("GII_xwin: Using relative pointerevents\n");
 }
 
 
@@ -112,7 +113,7 @@ static void do_ungrab(xwin_priv *priv)
 {
 	XUngrabPointer(priv->disp, CurrentTime);
 	priv->relptr = 0;
-	GIIDPRINT_EVENTS("GII_xwin: Using absolute pointerevents\n");
+	DPRINT_EVENTS("GII_xwin: Using absolute pointerevents\n");
 }
 
 
@@ -184,7 +185,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 	Time      releasetime = 0;
 	int       havecached = 0;
 	
-	GIIDPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", inp);
+	DPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", inp);
 
 	if (priv->lock) ggLock(priv->lock);
 
@@ -252,7 +253,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 					handle_relptr(priv);
 				}
 			}
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: KeyPress\n");
+			DPRINT_EVENTS("GII_xwin_eventpoll: KeyPress\n");
 			break;
 
 		case KeyRelease:
@@ -288,7 +289,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 					}
 				}
 			}
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: KeyRelease\n");
+			DPRINT_EVENTS("GII_xwin_eventpoll: KeyRelease\n");
 			break;
 
 		case KeymapNotify: {
@@ -356,7 +357,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			giiev.any.type = evPtrButtonPress;
 			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
 			rc |= emPtrButtonPress;
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: ButtonPress %x\n",
+			DPRINT_EVENTS("GII_xwin_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
 			break;
 
@@ -364,7 +365,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			giiev.any.type = evPtrButtonRelease;
 			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
 			rc |= emPtrButtonRelease;
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: ButtonRelease %x\n",
+			DPRINT_EVENTS("GII_xwin_eventpoll: ButtonRelease %x\n",
 				      xev.xbutton.state); 
 			break;
 
@@ -408,7 +409,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			}
 			giiev.any.size = sizeof(gii_pmove_event);
 			giiev.any.origin = priv->origin[XWIN_DEV_MOUSE];
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: MouseMove %d,%d\n",
+			DPRINT_EVENTS("GII_xwin_eventpoll: MouseMove %d,%d\n",
 					 giiev.pmove.x, giiev.pmove.y);
 			break;
 
@@ -426,7 +427,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			break;
 
 		case Expose:
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Expose\n");
+			DPRINT_EVENTS("GII_xwin_eventpoll: Expose\n");
 			if (priv->exposefunc != NULL) {
 				if (! priv->exposefunc(priv->exposearg,
 						       xev.xexpose.x,
@@ -447,7 +448,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			break;
 
 		case GraphicsExpose:
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Expose dest\n");
+			DPRINT_EVENTS("GII_xwin_eventpoll: Expose dest\n");
 			if (priv->exposefunc != NULL) {
 				if (! priv->exposefunc(priv->exposearg,
 						     xev.xgraphicsexpose.x,
@@ -469,7 +470,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			break;
 
 		case ResizeRequest:
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Resize\n");
+			DPRINT_EVENTS("GII_xwin_eventpoll: Resize\n");
 			giiev.any.origin = inp->origin;
 			if (priv->resizefunc != NULL) {
 				if (priv->resizefunc(priv->resizearg,
@@ -482,7 +483,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			break;
 
 		default: 
-			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Other Event (%d)\n",
+			DPRINT_EVENTS("GII_xwin_eventpoll: Other Event (%d)\n",
 				      xev.type);
 			break;
 			
@@ -528,7 +529,7 @@ static int GII_xwin_close(gii_input *inp)
 	
 	free(priv);
 	
-	GIIDPRINT_MISC("GII_xwin_close(%p) called\n", inp);
+	DPRINT_MISC("GII_xwin_close(%p) called\n", inp);
 
 	return 0;
 }
@@ -654,7 +655,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	xwin_priv  *priv;
 	int minkey, maxkey;
 
-	GIIDPRINT_MISC("GIIdlinit(%p) called for input-xwin\n", inp);
+	DPRINT_MISC("GIIdlinit(%p) called for input-xwin\n", inp);
 
 	if (xwinarg == NULL || xwinarg->disp == NULL) {
 		return GGI_EARGREQ;

@@ -38,6 +38,7 @@
 #endif
 #endif
 
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/input/directx.h>

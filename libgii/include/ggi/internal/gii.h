@@ -33,6 +33,7 @@
 
 #include <ggi/system.h>
 #include <ggi/events.h>
+#include <ggi/errors.h>
 
 typedef struct gii_input  *gii_input_t;
 

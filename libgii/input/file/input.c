@@ -26,6 +26,8 @@
 */
 
 #include "config.h"
+
+#include <ggi/gg.h>
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 #include <ggi/internal/gii_target.h>
@@ -53,8 +55,8 @@ static inline int
 read_event(file_priv *priv)
 {
 	if (fread(&priv->event, 1, 1, priv->fil) != 1) return 0;
-	GIIDPRINT_EVENTS("input-file: got event of size: %d\n",
-			 priv->event.size);
+	DPRINT_EVENTS("input-file: got event of size: %d\n",
+		      priv->event.size);
 	if (fread(priv->datastart, (priv->event.size - 1U), 1, priv->fil)
 	    != 1) {
 		return 0;
@@ -92,8 +94,8 @@ static gii_event_mask GII_file_poll(gii_input *inp, void *arg)
 	file_priv *priv = inp->priv;
 	int rc = 0;
 
-	GIIDPRINT_EVENTS("GII_file_poll(%p, %p) called\n", inp, arg);
-
+	DPRINT_EVENTS("GII_file_poll(%p, %p) called\n", inp, arg);
+	
 	while (is_event_ready(inp)) {
 
 		rc |= (1 << priv->event.any.type);
@@ -116,9 +118,9 @@ static gii_event_mask GII_file_poll(gii_input *inp, void *arg)
 static int GII_file_close(gii_input *inp)
 {
 	file_priv *priv = inp->priv;
-
-	GIIDPRINT_LIBS("GII_file_close(%p) called\n", inp);
-
+	
+	DPRINT_LIBS("GII_file_close(%p) called\n", inp);
+	
 	fflush(priv->fil);
 	
 	switch (priv->type) {
@@ -133,7 +135,7 @@ static int GII_file_close(gii_input *inp)
 	}
 	free(priv);
 
-	GIIDPRINT_LIBS("GII_file_close done\n");
+	DPRINT_LIBS("GII_file_close done\n");
 
 	return 0;
 }
@@ -197,8 +199,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	struct timeval tv;
 	file_priv *priv;
 
-	GIIDPRINT_LIBS("input-file init(%p, \"%s\") called\n", inp,
-		       args ? args : "");
+	DPRINT_LIBS("input-file init(%p, \"%s\") called\n", inp,
+		    args ? args : "");
 
 	priv = malloc(sizeof(file_priv));
 	if (priv == NULL) {
@@ -215,12 +217,12 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		priv->fil = stdin;
 	} else {
 		if (*args == '|') {
-			GIIDPRINT_LIBS("input-file: pipe\n");
+			DPRINT_LIBS("input-file: pipe\n");
 			fflush(stdin);
 			priv->fil = popen(args+1, "rb");
 			priv->type = PIPE;
 		} else {
-			GIIDPRINT_LIBS("input-file: file\n");
+			DPRINT_LIBS("input-file: file\n");
 			priv->fil = fopen(args, "rb");
 			priv->type = FIL;
 		}
@@ -235,7 +237,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	inp->priv = priv;
 
-	GIIDPRINT_EVENTS("input-file: reading first event\n");
+	DPRINT_EVENTS("input-file: reading first event\n");
 
 	if (!read_event(priv)) {
 		GII_file_close(inp);
@@ -247,9 +249,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->start_here = tv;
 	priv->start_file = priv->event.any.time;
 
-	GIIDPRINT_EVENTS("input-file: start_here=(%d,%d) start_file=(%d,%d)", 
-		priv->start_here.tv_sec, priv->start_here.tv_usec,
-		priv->start_file.tv_sec, priv->start_file.tv_usec);
+	DPRINT_EVENTS("input-file: start_here=(%d,%d) start_file=(%d,%d)", 
+		      priv->start_here.tv_sec, priv->start_here.tv_usec,
+		      priv->start_file.tv_sec, priv->start_file.tv_usec);
 
 	inp->maxfd = 0;
 	inp->curreventmask = inp->targetcan = emAll;
@@ -261,7 +263,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	send_devinfo(inp);
 
-	GIIDPRINT_LIBS("input-file fully up\n");
+	DPRINT_LIBS("input-file fully up\n");
 
 	return 0;
 }

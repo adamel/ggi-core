@@ -68,9 +68,9 @@ static gii_event_mask GII_cocoa_handle_key(gii_input *inp, gii_event *ge,
 	_giiEventBlank(ge, sizeof(gii_key_event));
 	ge->any.size = sizeof(gii_key_event);
 	ge->any.origin = inp->origin;
-
-	GIIDPRINT_LIBS("keyboard event, sym: 0x%.8x, label: 0x%.8x, scancode: 0x%.8x, modifier: 0x%.8x\n",
-		sym, [chars intValue], scancode, modifiers);
+	
+	DPRINT_LIBS("keyboard event, sym: 0x%.8x, label: 0x%.8x, scancode: 0x%.8x, modifier: 0x%.8x\n",
+		    sym, [chars intValue], scancode, modifiers);
 
 	/* Button number is the scancode */
 	ge->key.button = scancode;
@@ -824,7 +824,7 @@ static int GII_cocoa_close(gii_input *inp)
 	CocoaExit(priv);
 	free(priv);
 
-	GIIDPRINT_MISC("cocoa: exit OK.\n");
+	DPRINT_MISC("cocoa: exit OK.\n");
 
 	return 0;
 }	/* GII_cocoa_close */
@@ -836,8 +836,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	gii_inputcocoa_arg *cocoaarg = argptr;
 	cocoa_priv *priv;
 
-	GIIDPRINT_MISC("cocoa input starting. (args=%s,argptr=%p)\n",
-			args, argptr);
+	DPRINT_MISC("cocoa input starting. (args=%s,argptr=%p)\n",
+		    args, argptr);
 
 	priv = malloc(sizeof(cocoa_priv));
 	if (priv == NULL) {
@@ -878,7 +878,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		goto err2;
 	}	/* if */
 
-	GIIDPRINT_MISC("cocoa input fully up\n");
+	DPRINT_MISC("cocoa input fully up\n");
 
 	return GGI_OK;
 

@@ -266,7 +266,7 @@ GII_levdev_poll(struct gii_input *inp, void *arg)
 	int read_len;
 	int ret;
 
-	GIIDPRINT_EVENTS("GII_levdev_poll(%p, %p) called\n", inp, arg);
+	DPRINT_EVENTS("GII_levdev_poll(%p, %p) called\n", inp, arg);
 
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
@@ -282,7 +282,7 @@ GII_levdev_poll(struct gii_input *inp, void *arg)
 	} else {
 		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
 			/* Nothing to read on our fd */
-			GIIDPRINT_EVENTS("GII_levdev_poll: dummypoll\n");
+			DPRINT_EVENTS("GII_levdev_poll: dummypoll\n");
 			return 0;
 		}
 	}
@@ -295,8 +295,8 @@ GII_levdev_poll(struct gii_input *inp, void *arg)
 		if (read_len == 0) {
 			/* End-of-file occured */
 			priv->eof = 1;
-			GIIDPRINT_EVENTS("Levdev: EOF occured on fd: %d\n",
-					 priv->fd);
+			DPRINT_EVENTS("Levdev: EOF occured on fd: %d\n",
+				      priv->fd);
 			return 0;
 		}
 		/* Error, we try again next time */
