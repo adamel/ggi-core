@@ -1,6 +1,3 @@
-LibGII currently includes the following input sources:
-
-
 ===========
 linux-mouse
 ===========
