@@ -1,3 +1,9 @@
+1999-04-17 Andreas Beck [becka@ggi-project.org]
+
+	* programs/demos/cube3d.c:
+	Added ability to work "nicely" with targets/modes that can't frameflip.
+	Shouldn't make a real difference, though.
+
 1999-04-12 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
@@ -13,6 +19,14 @@
 	Added parsing of /etc/fb.modes to allow for nice mode-switching
 	with "dumb" fbcon devices that do not autocalc their modes like
 	kgicon does.
+
+	* programs/check/speed.sh:
+	Fixed trivial big with the speed check script.
+
+1999-04-06 Andreas Beck [becka@ggi-project.org]
+
+	* programs/demos/cube3d.c:
+	Small fix for padded graphtypes like 24/32.
 
 1999-04-01 Steve Cheng [steve@ggi-project.org]
 
