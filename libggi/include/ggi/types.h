@@ -84,7 +84,7 @@ typedef uint32 ggi_graphtype;
 #define GT_DEPTH(x)		(((x) & GT_DEPTH_MASK) >> GT_DEPTH_SHIFT)
 #define GT_SIZE(x)		(((x) & GT_SIZE_MASK) >> GT_SIZE_SHIFT)
 #define GT_ByPP(x)		((GT_SIZE(x) + 7) / 8)
-#define GT_ByPPP(w,x)		((w * (GT_SIZE(x)) + 7) / 8)
+#define GT_ByPPP(w,x)		(((w) * (GT_SIZE(x)) + 7) / 8)
 #define GT_SUBSCHEME(x)		((x) & GT_SUBSCHEME_MASK)
 #define GT_SCHEME(x)		((x) & GT_SCHEME_MASK)
 
