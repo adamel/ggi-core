@@ -533,7 +533,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 
-	if (priv->opmansync) MANSYNC_init(vis);
+	if (priv->opmansync) {
+		MANSYNC_init(vis);
+		if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+			MANSYNC_start(vis);
+		}
+	}
 
 	GGIDPRINT_MISC("X-target fully up\n");
 
