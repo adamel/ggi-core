@@ -1,4 +1,5 @@
-INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+INCLUDES = -DBUILDING_LIBGG -I$(top_srcdir)/include -I$(top_builddir)/include \
+	$(extra_includes)
 libgg_la_LIBADD = $(GGDLLIBS)
 
 lib_LTLIBRARIES = libgg.la
@@ -22,7 +23,8 @@ endif
 libgg_la_SOURCES = cleanup.c conf.c debug.c dl.c init.c misc.c parse.c \
 	$(mutex_src) $(memdebug_src)
 
-libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:6
+libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:6 -no-undefined \
+	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = intlock.c ptlock.c dlptlock.c memdebug.c
 
