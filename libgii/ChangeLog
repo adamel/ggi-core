@@ -1,3 +1,9 @@
+1999-06-25 Steve Cheng [steve@ggi-project.org]
+
+	* doc/libgii-api.sgml
+	Fixed the markup so that non-man formats will have proper cross
+	references.
+
 1999-06-21 Marcus Sundberg [marcus@ggi-project.org]
 
 	* Makefile.am:

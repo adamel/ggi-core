@@ -1,8 +1,13 @@
-<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
+<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN" [
+<!ENTITY select "<CiteRefEntry>
+<RefEntryTitle><Function/select/</RefEntryTitle>
+<ManVolNum/2/</CiteRefEntry>">
+]>
+ 
 
 <Book>
-<Title>LibGII API Documentation</Title>
-<TitleAbbrev>LibGII DocBook</TitleAbbrev>
+<Title>LibGII API Manual</Title>
+<TitleAbbrev>LibGII API</TitleAbbrev>
 
 <BookInfo>
 <AuthorGroup>
@@ -124,7 +129,7 @@ A list of error codes and descriptions can be found in the
 <Chapter>
 <Title/Library control/
 
-<RefEntry>
+<RefEntry ID="giiInit">
 
 <RefMeta>
 <RefEntryTitle>giiInit
@@ -341,7 +346,7 @@ if (my_important_struct->magic != MAGIC) {
 
 <Para>  
 <Function/giiOpen/ opens an input. This function is given the name of an
-input driver to load. Passing <Symbol/NULL/ here results in an autoselect
+input driver to load. Passing <Symbol/NULL/ here results in an auto-select
 mechanism, which currently means examining the contents of
 <EnVar/GII_INPUT/.
 </Para>
@@ -440,7 +445,7 @@ giiExit();
 <Title/See Also/
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiInit/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
+<XRef LinkEnd="giiInit">
 </Member>
 </SimpleList>
 
@@ -566,9 +571,8 @@ struct timeval *<Parameter/timeout/
 
 <Para>
 <Function/giiEventPoll/ waits for specific events to become available on
-an input. This call somewhat resembles the Unix
-<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</CiteRefEntry>
-function, but only for LibGII events and is more portable. This function
+an input. This call somewhat resembles the Unix &select;
+call, but only for LibGII events and is more portable. This function
 is given the input to wait on, a mask of events, any of which will
 terminate the waiting, and a timeout <Parameter/t/, after which the
 waiting will cease anyway. In case an event arrives, the timeout value
@@ -578,13 +582,10 @@ re-setup this value, when calling <Function/giiEventPoll/ in a loop.
 
 <Para>
 <Function/giiEventSelect/ is the combination of <Function/giiEventPoll/
-and 
-<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</CiteRefEntry>, 
-allowing to wait for both LibGII events and arbitrary file descriptors
-in any of the three states.  However, this function is <Emphasis/not/ 
-available if the operating system does not support the 
-<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</CiteRefEntry>
-call, not even as a stub.
+and &select; allowing to wait for both LibGII events and arbitrary file
+descriptors in any of the three states.  However, this function is
+<Emphasis/not/ available if the operating system does not support the
+&select; call, not even as a stub.
 </Para>
 
 <Para>
@@ -611,8 +612,7 @@ available.  On error, a negative error code is returned.
 </Para>
 
 <Para>
-<Function/giiEventSelect/ returns the same values as 
-<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</CiteRefEntry>.
+<Function/giiEventSelect/ returns the same values as &select;
 Unlike other LibGGI/LibGII functions, it also uses <Symbol/errno/.
 It will update the timeout regardless of whether or not the system call
 does so.
