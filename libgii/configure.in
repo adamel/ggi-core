@@ -145,7 +145,7 @@ AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sched.h sys/types.h \
 	linux/keyboard.h sys/kd.h sys/vt.h linux/kd.h linux/vt.h \
 	linux/joystick.h linux/input.h linux/kdev_t.h linux/major.h linux/h3600_ts.h \
 	sys/un.h sys/socket.h netinet/in.h arpa/inet.h netdb.h \
-	termios.h malloc.h vgl.h asm\sharp_ts.h \
+	termios.h malloc.h vgl.h asm/sharp_ts.h \
 	windows.h dinput.h \
 	)
 
