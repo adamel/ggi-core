@@ -244,6 +244,38 @@ int ggiGAIsMotor(ggiGA_resource_handle handle)
 }	/* ggiGAIsMotor */
 
 
+int ggiGAIsCarb(ggiGA_resource_handle handle)
+{
+	unsigned int type;
+
+	if (handle == NULL) return GGI_EARGINVAL;
+
+	type = (handle->res_type & GA_RT_CARB);
+
+	if (type == GA_RT_CARB) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsCarb */
+
+
+int ggiGAIsTank(ggiGA_resource_handle handle)
+{
+	unsigned int type;
+
+	if (handle == NULL) return GGI_EARGINVAL;
+
+	type = (handle->res_type & (GA_RT_MOTOR | GA_RT_CARB));
+
+	if (type == 0) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsTank */
+
+
 ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle)
 {
 	if (handle == NULL) {

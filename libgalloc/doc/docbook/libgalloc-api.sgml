@@ -1123,6 +1123,8 @@ fail:
 <refname/ggiGAIsFailed/
 <refname/ggiGAIsModified/
 <refname/ggiGAIsMotor/
+<refname/ggiGAIsCarb/
+<refname/ggiGAIsTank/
 <refname/ggiGAGetVisual/
 <refpurpose>Get peices of information from a LibGAlloc resource handle
 </refpurpose>
@@ -1141,6 +1143,14 @@ fail:
 </funcprototype>
 <funcprototype>
 <funcdef>int <function/ggiGAIsMotor/</funcdef>
+<paramdef>ggiGA_resource_handle <parameter/handle/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiGAIsCarb/</funcdef>
+<paramdef>ggiGA_resource_handle <parameter/handle/</paramdef>
+</funcprototype>
+<funcprototype>
+<funcdef>int <function/ggiGAIsTank/</funcdef>
 <paramdef>ggiGA_resource_handle <parameter/handle/</paramdef>
 </funcprototype>
 <funcprototype>
@@ -1174,7 +1184,9 @@ by a suggestion.
 
 <para>
 ggiGAIsMotor tells you whether the given resource is a motor resource or
-not.
+not.  ggiGAIsCarb tells you whether the given resource is a carb resource or
+not.  ggiGAIsTank tells you whether the given resource is a tank resource or
+not.  
 </para>
 
 <para>
@@ -1198,7 +1210,9 @@ this resource.
 </para>
 <para>
 ggiGAIsMotor returns 1 if the resource is a motor resource, or 0 if the
-resource is a tank.
+resource is a tank or carb.  ggiGAIsCarb returns 1 if the resource is a carb 
+resource, or 0 if the resource is a tank or motor.  ggiGAIsTank returns 1 if 
+the resource is a tank  resource, or 0 if the resource is a motor or tank.  
 </para>
 <para>
 ggiGAGetVisual returns NULL if there is any error, otherwise it returns a

@@ -180,8 +180,12 @@ enum ggiGA_resource_type {
 #define GA_RTMISCNUM            6
 
 	/* Flag -- if set this is a motor resource,
-	   otherwise it is a tank resource. */
+	   otherwise it is a tank or carb resource. */
 	GA_RT_MOTOR         =   0x80000000,
+
+	/* Flag -- if set this is a carb resource,
+	   otherwise it is a tank or motor resource. */
+	GA_RT_CARB          =   0x40000000,
 
 };
 
