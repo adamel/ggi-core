@@ -277,15 +277,23 @@ typedef uint32 gg_swartype;
 
 #ifdef GG_HAVE_INT64
 
-#define	GG_SWAR_64BITC		0x0000000100000000LL /* Fast 64b vs 32b    */
-#define	GG_SWAR_MVI		0x0000000200000000LL /* avail in 32b mode? */
-#define	GG_SWAR_MAX2		0x0000000400000000LL
-#define	GG_SWAR_MDMX		0x0000000800000000LL /* avail in 32b mode? */
-#define	GG_SWAR_MAJC		0x0000001000000000LL
-#define	GG_SWAR_VIS		0x0000002000000000LL
+#ifdef _MSC_VER
+#define GG_INT64_C(x) x ## i64
+#define GG_UINT64_C(x) x ## ui64
+#else
+#define GG_INT64_C(x) x ## LL
+#define GG_UINT64_C(x) x ## ULL
+#endif
+
+#define	GG_SWAR_64BITC		GG_INT64_C(0x0000000100000000) /* Fast 64b vs 32b    */
+#define	GG_SWAR_MVI		GG_INT64_C(0x0000000200000000) /* avail in 32b mode? */
+#define	GG_SWAR_MAX2		GG_INT64_C(0x0000000400000000)
+#define	GG_SWAR_MDMX		GG_INT64_C(0x0000000800000000) /* avail in 32b mode? */
+#define	GG_SWAR_MAJC		GG_INT64_C(0x0000001000000000)
+#define	GG_SWAR_VIS		GG_INT64_C(0x0000002000000000)
 
 
-#define	GG_SWAR_ALL		0xffffffffffffffffLL
+#define	GG_SWAR_ALL		GG_INT64_C(0xffffffffffffffff)
 #else
 #define	GG_SWAR_ALL		0xffffffff
 
