@@ -57,10 +57,6 @@ System and CPU detection utilities (`ggGetSwarType`, `GG_HAVE_INT64`,
 presence of features such as SIMD instruction sets (e.g. MMX), and 
 to turn on/off or change SWARs for testing or as a workaround.
 
-Very basic overrun-proof string operations (`ggstrlcpy`, `ggstrlcat`)
-which are a horrible mess for cross-platform programs to map to 
-OS-local string functions/headers.
-
 Pluggable module management functions (`ggLoadModule`, `ggMLoadModule`,
 `ggGetSymbolAddress`, `ggFreeModule`) that allow you to create a plugin
 system where code is dynamically loaded into and out of your program.
