@@ -13,6 +13,7 @@ Pr Task						Developer
 	terminfo				mentalguy	0%
 	fbdev					andrew		100%
 	xf86dga,glide,tele			???
+	file					??? needed ?
 
 ++ Improve speed.c to do more regression tests  becka		2%
    Add a test script that runs the tests on a selected set of
@@ -37,7 +38,7 @@ o  make the suidkgi target work again		???
 CHECKed working:
 
 ++ move all these input drivers to GII system
-	X, Xlib, tile, multi, trueemu, palemu		becka 100%
+	X, Xlib, tile, multi, trueemu, palemu, memory	becka 100%
 
 DONE:
 ++ Change giving %p pointer to targets to a 	becka
