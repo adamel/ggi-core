@@ -56,6 +56,10 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 	FILE *inf;
 	char root[2048], line[2048], buff[2048], *cp, *bp;
 	char *name, *fname;
+	const char *fp;
+#if CHAR_DIRDELIM != '/'
+	const char *fp2;
+#endif
 	size_t fname_len;
 	gg_dlconfig *dltmp, *dlconf;
 	root[0] = '\0';
@@ -81,7 +85,24 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			ggstrlcpy(root, name, (size_t)(cp - name + 1));
+			if (*name == '/')
+				ggstrlcpy(root, name, (size_t)(cp - name + 1));
+			else {
+				fp = strrchr(file, '/');
+				if (fp == NULL)  fp  = file;
+#if CHAR_DIRDELIM != '/'
+				fp2 = strrchr(file, CHAR_DIRDELIM);
+				if (fp2 == NULL) fp2 = file;
+				if (fp < fp2)
+					fp = fp2;
+#endif
+				if (fp != file)
+					++fp;
+				ggstrlcpy(root, file, (size_t)(fp - file + 1));
+				ggstrlcpy(buff, name, (size_t)(cp - name + 1));
+				ggstrlcat(root, buff, sizeof(root));
+				fflush(stdout);
+			}
 			continue;
 		}
 		if (strncmp(cp, ".include", 8) == 0) {
@@ -89,7 +110,18 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			while (isspace((int)*cp)) cp++;
 			name = cp;
 			while (*cp && !isspace((int)*cp)) cp++;
-			ggstrlcpy(buff, name, (size_t)(cp - name + 1));
+			if (*name == '/')
+				ggstrlcpy(buff, name, (size_t)(cp - name + 1));
+			else {
+				fname_len = strlen(root)
+					+ strlen(STRING_DIRDELIM)
+					+ (size_t)(cp - name + 1);
+				if (fname_len > sizeof(buff))
+					fname_len = sizeof(buff);
+				ggstrlcpy(buff, root, fname_len);
+				ggstrlcat(buff, STRING_DIRDELIM, fname_len);
+				ggstrlcat(buff, name, fname_len);
+			}
 			if (incl+1 < 20) {
 				*list = dlconf;
 				_ggDoLoad(buff, list, incl+1,

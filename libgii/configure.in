@@ -864,7 +864,20 @@ until test "$static_sysconfdir" = "$old_val"; do
       eval static_sysconfdir="$static_sysconfdir"
 done
 
+case "${host}" in
+ *-*-mingw*)
+	dnl Find a relative path that takes us from static_sysconfdir
+	dnl to static_libdir.
+	GGI_SYSCONF_TO_LIB
+	;;
+ *)
+	dnl Usually good to use an absolute path.
+	ggi_sysconfdir_to_libdir="$static_libdir/$ggi_subdir"
+	;;
+esac
+
 AC_SUBST(ggi_subdir)
+AC_SUBST(ggi_sysconfdir_to_libdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
 AC_DEFINE_UNQUOTED(GIITAGLEN,$TAGLEN,[Define to length of below tag])
