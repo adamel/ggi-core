@@ -43,9 +43,15 @@
 #define DEBUG_CHUNK_USE
 // #define DEBUG_CHUNK_INSERT
 
+#define RM_DEBUG
+
 /*****************************************************************************
  * Chunks
  */
+
+#define MIN(a,b) (a<b?a:b)
+#define MAX(a,b) (a>b?a:b)
+
 int rm_chunk_init(rm_chunk_list_t ** cl, size_t size) {
 	
 	*cl = calloc(1, sizeof(**cl));
@@ -84,12 +90,13 @@ int rm_chunk_exit(rm_chunk_list_t ** cl)
  */
 static int rm_chunk_insert(rm_chunk_list_t * cl, int idx,size_t s, size_t w) {
 #ifdef DEBUG_CHUNK_INSERT
-	printf("inserting chunk (%i,%i) at index %i. %i chunk(s) moved forward.\n",s,w,idx,cl->count-idx);
+	printf("inserting chunk (%i,%i) at index %i. %i chunk(s) moved forward.\n",
+	       s,w,idx,cl->count-idx);
 #endif
 	if(cl->allocated==cl->count) {
 		rm_chunk_t * ptr;
 		ptr = MYREALLOC(cl->chunk,
-			      sizeof(*cl->chunk)*(cl->allocated + RM_ALLOC_STEP));
+				sizeof(*cl->chunk)*(cl->allocated + RM_ALLOC_STEP));
 		if(ptr==NULL) return RM_ENOMEM;
 		cl->chunk = ptr;
 		cl->allocated += RM_ALLOC_STEP;
@@ -113,7 +120,7 @@ static int rm_chunk_remove(rm_chunk_list_t * cl, int idx) {
 	if(cl->allocated==cl->count+RM_ALLOC_STEP && cl->count!=0) {
 		rm_chunk_t * ptr;
 		ptr = MYREALLOC(cl->chunk,
-			      sizeof(*cl->chunk)*(cl->allocated - RM_ALLOC_STEP));
+				sizeof(*cl->chunk)*(cl->allocated - RM_ALLOC_STEP));
 		if(ptr==NULL) return RM_ENOMEM;
 		cl->chunk = ptr;
 		cl->allocated -= RM_ALLOC_STEP;
@@ -126,32 +133,36 @@ int rm_chunk_free(rm_chunk_list_t * rl, size_t start, size_t width)
 {
 	int op;
 	int i;
+
 	/* 
+	   
 	   cases:
 	   - a new free chunk is created.          ( +1 )
 	   - an existing free chunk gets bigger.   ( +0 )
 	   - 2 free chunks are merged.             ( -1 )
+	   
 	*/
+	
 #ifdef DEBUG_CHUNK_USE
 	printf("CHUNK_LIST %p : freeing mem at offset %i, width %i.\n",rl,start,width);
 #endif
 	op=0;
-
+	
 	for(i=0;i<rl->count;i++) {
 		if(CHK_BEFORE(rl,i,start)) break;
 	}
-
+	
 	if(i<rl->count) { /* there is a free chunk after this one*/
 #ifdef DEBUG_CHUNK_USE
-	printf(" - before chunk %i : start = %i, width = %i\n",i,CHK_START(rl,i),CHK_WIDTH(rl,i));
+		printf(" - before chunk %i : start = %i, width = %i\n",i,CHK_START(rl,i),CHK_WIDTH(rl,i));
 #endif
-
+		
 		/* the chunk must finish before the next free chunk */
 		if(!CHK_BEFORE(rl,i,start+width)) {
 #ifdef DEBUG_CHUNK_USE
 			printf(" * the chunk must finish before the next free chunk (%i / %i)\n",start+width,CHK_END(rl,i));
 #endif
-
+			
 			return -1;
 		}
 		
@@ -161,11 +172,11 @@ int rm_chunk_free(rm_chunk_list_t * rl, size_t start, size_t width)
 	} else { /* there is no free chunk after this one */
 		
 		if(start+width>rl->size) {
-
+			
 #ifdef DEBUG_CHUNK_USE
 			printf(" * the chunk is to big : %i / %i\n",start+width,rl->size);
 #endif
-
+			
 			return -1;
 		}
 	}
@@ -200,13 +211,14 @@ int rm_chunk_use(rm_chunk_list_t * rl, size_t start, size_t width)
 {
 	size_t s1,s2,w1,w2;
 	int i;
+
 	/* 
 	   cases:
 	   - a free chunk is split in two.        ( +1 )
 	   - an existing free chunk gets smaller. ( +0 )
 	   - an existing free chunk disapears     ( -1 )
 
-	 */
+	*/
 	
 	
 #ifdef DEBUG_CHUNK_USE
@@ -223,7 +235,7 @@ int rm_chunk_use(rm_chunk_list_t * rl, size_t start, size_t width)
 #endif
 		return -1;
 	}
-
+	
 #ifdef DEBUG_CHUNK_USE
 	printf(" - using chunk %i : start = %i, width = %i\n",i,CHK_START(rl,i),CHK_WIDTH(rl,i));
 #endif
@@ -246,20 +258,20 @@ int rm_chunk_use(rm_chunk_list_t * rl, size_t start, size_t width)
 		CHK_START(rl,i)+=width;
 		return 0;
 	}
-
+	
 	if(CHK_END(rl,i)==start+width-1) {
 		CHK_WIDTH(rl,i)-=width;
 		return 0;
 	}
-
+	
 	/* we have to split the chunk in two chunks. */
-
+	
 	s1=CHK_START(rl,i);
 	w1=start-s1;
 	
 	s2=start+width;
 	w2=CHK_END(rl,i)-s2+1;
-
+	
 	CHK_WIDTH(rl,i)=w2;
 	CHK_START(rl,i)=s2;
 	return rm_chunk_insert(rl,i,s1,w1);
@@ -431,124 +443,273 @@ void rm_list_print(rm_range_list_t * rl, size_t size) {
 	printf("Free memory : %i / %i\n",remaining,size);
 }
 
+
+static int compare_setfirst(const void *aa, const void *bb) {
+	rm_range_t *a, *b;
+	size_t starta,startb;
+	size_t sizea,sizeb;
+
+	a=(rm_range_t *)aa;
+	b=(rm_range_t *)bb;
+
+	/* a < b => -1  */
+	
+	/*
+	  
+	  Invalid ranges are always bigger
+	  
+	*/
+	if(a->attribute.flags & RANGE_KO) {
+		if (b->attribute.flags & RANGE_KO)
+			return 0;
+		return 1;
+	}
+	if (b->attribute.flags & RANGE_KO)
+		return -1;
+
+	starta=a->constraint.start_max-a->constraint.start_min;
+	startb=b->constraint.start_max-b->constraint.start_min;
+	sizea=a->attribute.stride*a->attribute.height-(a->attribute.stride-a->attribute.width);
+	sizeb=b->attribute.stride*b->attribute.height-(b->attribute.stride-b->attribute.width);
+
+	/*
+
+	  Now decide which should be set first.
+
+	 */
+	if (starta==startb) { /* same start gap */
+		if(sizea>sizeb) return -1; /* a is bigger, should go first. */
+		if(sizea<sizeb) return 1; /* a is bigger, should go first. */
+		return 0;
+	}
+	if(starta<startb) return -1; /* a start gap is more restricted, should go first. */
+	return 1;
+}
+
 int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 	
 	int i,j;
-	size_t tmp,mwidth,mpad;
 	size_t tstart;
 	rm_chunk_list_t * cl;
+	size_t currelpad, marea;
+	size_t start_min, start_max;
+	size_t waste_left, waste_right;
+
+#ifdef RM_DEBUG
+	char * debug_waste_pol;
+	size_t debug_waste;
+#endif
 
 	/*
 	   At first get rid of the ones that will not fit anyway.
 	*/
 
+	currelpad=RM_WIDTH(req,0);
 	for(i=0;i<req->count;i++) {
-		/* printf("testing range %i...\n",i); */
-		rm_range_print(req,i);
-		/* test if it's not to big */
-		tmp=0;
-		mpad=0;
-		mwidth=RM_WIDTH(req,i);
-		if(RM_CHECK_FLAGS(req,i,RANGE_START_MIN)) 
-			tmp=RM_CSTR_START_MIN(req,i);
-		if(RM_CHECK_FLAGS(req,i,RANGE_STRIDE_ALIGN)) {
-			mpad=RM_CSTR_STRIDE_ALIGN(req,i)-(mwidth%RM_CSTR_STRIDE_ALIGN(req,i));
-			mwidth+=mpad;
+
+		/*
+		  
+		  For uniformity in following treatment, it might be a good choice to set
+		  the non-constrained attributes with the most tolerant values.
+		  -> min_start : 0 max_end : size, align: 0 (means any, 1 too actually...).
+		  
+		  The stride can is set to the min stride at first.
+		  
+		 */
+		
+		if(RM_CHECK_FLAGS(req,i,RANGE_STRIDE_ALIGN))
+			RM_CSTR_STRIDE_ALIGN(req,i)=1;
+		if(RM_CHECK_FLAGS(req,i,RANGE_START_ALIGN))
+			RM_CSTR_START_ALIGN(req,i)=1;
+		if(! RM_CHECK_FLAGS(req,i,RANGE_START_MIN)) 
+			RM_CSTR_START_MIN(req,i)=0;
+		if(! RM_CHECK_FLAGS(req,i,RANGE_START_MAX)) 
+			RM_CSTR_START_MAX(req,i)=max-(max%RM_CSTR_START_ALIGN(req,i));
+		
+		RM_STRIDE(req,i)=RM_WIDTH(req,i)+
+			RM_CSTR_STRIDE_ALIGN(req,i)-(RM_WIDTH(req,i)%RM_CSTR_STRIDE_ALIGN(req,i));
+       
+		/*
+		
+		  The validity of the range should be checked
+
+		*/
+
+		if (RM_CSTR_START_MAX(req,i)<RM_CSTR_START_MIN(req,i)) {
+#ifdef RM_DEBUG
+			printf("range %i is invalid.\n",i);
+#endif
+			RM_SET_FLAGS(req,i,RANGE_INVALID);
+			continue;
 		}
-		if(RM_HEIGHT(req,i)*mwidth-mpad+tmp > max) {
-			/* it can't fit in the given memory */
-			printf("range %i can't fit in the given memory : %i / %i\n",i,RM_HEIGHT(req,i)*mwidth-mpad+tmp,max);
+		
+		/*
+		  
+		  Test if it's not to big. Probably useless sice it will be detected later.
+		  
+		*/
+		
+		if(RM_HEIGHT(req,i)*RM_STRIDE(req,i)-RM_PADDING(req,i)+RM_CSTR_START_MIN(req,i) > max) {
+#ifdef RM_DEBUG
+			printf("range %i can't fit in the given memory : %i / %i\n",i,
+			       RM_HEIGHT(req,i)*RM_STRIDE(req,i)-RM_PADDING(req,i)+RM_CSTR_START_MIN(req,i),max);
+#endif
 			RM_SET_FLAGS(req,i,RANGE_NO_FIT);
 			continue;
 		}
-
-		/* check for conflict with an existing non relocatable range */
-		/* This can be skipped for now, until rm_range_compatible is implemented.
 		
+		/*
+		  
+		  See if we need to refine the currrelpad.
+		  
+		*/
+		
+		if(RM_WIDTH(req,i)<currelpad) currelpad=RM_WIDTH(req,i);
+		
+		/*
+		  The following code could be inserted to invalidate the ranges that
+		  collide with a non-relocatable chunk.
+		*/
+		/*
 		for(j=0;j<rl->count;j++) {
 			if(RM_CHECK_FLAGS(rl,j,RANGE_RELOCATABLE)) {
 				if(rm_range_compatible(cl,j,req,j)==0) {
 					RM_SET_FLAGS(res,i,FLAG_NOFIT);
-					continue;
+					break;
 				}
 			}
 		}
-		   
 		*/
+		
+	} /* for */
+
+	/*
+	  
+	  First, compute the free chunks.
+
+	*/
+	
+	rm_chunk_init(&cl,max);
+	for(j=0;j<rl->count;j++) {
+		rm_chunk_allocate_range(cl,&rl->range[j],currelpad-1);
 	}
 	
 	/*
 	  
-	  First strategy :
-	  
-	  tries to pack ranges in the right most hole
+	  Sort the ranges. The most constrained ones come first.
 	  
 	*/
-	
-	/* first, compute the free chunks */
-	rm_chunk_init(&cl,max);
-	for(j=0;j<rl->count;j++) {
-		/* TODO : replace 0 with a better value */
-		rm_chunk_allocate_range(cl,&rl->range[j],0);
-	}
+
+	qsort(req->range,req->count,sizeof(*req->range),compare_setfirst);
 	
 	/* starting from first range in the request list,
-	 try to pack it as much as possible to the right. */
+	   try to pack it as much as possible to the right. */
+
 	for(i=0;i<req->count;i++) {
 		
-		if(RM_CHECK_FLAGS(req,i,RANGE_NO_FIT)) continue;
-		printf("-------------------------------------------\n");
-		printf("trying to fit range %i...\n",i);
+		/* The invalid ranges are in the end of the queue */
+		if(RM_CHECK_FLAGS(req,i,RANGE_KO)) break;
+		
 		/*
-		  set the minimum possible stride.
-		 */
-		if(RM_CHECK_FLAGS(req,i,RANGE_STRIDE_ALIGN)) {
-			RM_STRIDE(req,i)=RM_WIDTH(req,i)+RM_CSTR_STRIDE_ALIGN(req,i);
-		} else {
-			RM_STRIDE(req,i)=RM_WIDTH(req,i);
-		}
-		printf(" - stride set to %i...\n",RM_STRIDE(req,i));
-		/*
-		  starting at the right most free chunk,
-		   find if the range fits
+		  
+		  The minimum stride is already set.
+		  Compute the minimum area required by this range.
+		  
 		*/
-		mwidth=RM_STRIDE(req,i)*RM_HEIGHT(req,i)-RM_PADDING(req,i); /* the minimum width */
+		
+		marea=RM_SURFACE(req,i);
+		
+		/*
+		  
+		  Starting at the right most free chunk, try to allocate the range.
+		  
+		*/
+		
 		for(j=cl->count-1;j>=0;j--) {
-			printf(" trying hole %i...\n",j);
-			if(mwidth>CHK_WIDTH(cl,j)) { printf("  too big.\n"); continue; };
-			tstart=CHK_END(cl,j)-mwidth+1;
-			/* the minimum start */
-			if(RM_CHECK_FLAGS(req,i,RANGE_START_ALIGN)) {
-				/* moves back on the alignement */
-				tstart-=tstart%RM_CSTR_START_ALIGN(req,i);
-				/* check if we still start within the range */
-				if(CHK_BEFORE(cl,j,tstart)) { printf("  can't start within range.\n "); continue; };
-			}
+
+			/* test if it fits */
 			
-			/* check if we're before min */
-			if(RM_CHECK_FLAGS(req,i,RANGE_START_MIN)) {
-				if (tstart<RM_CSTR_START_MIN(req,i)) { printf("  start < min\n"); continue; };
-			}
+			/* First, compute the start boundary for this chunk... */
+
+			start_min=MAX(RM_CSTR_START_MIN(req,i),CHK_START(cl,j));
+			start_max=MIN(RM_CSTR_START_MAX(req,i),CHK_END(cl,j));
 			
-			/* check if we need to move back to start_max */
-			if(RM_CHECK_FLAGS(req,i,RANGE_START_MAX)) {
-				if (tstart>RM_CSTR_START_MAX(req,i)) {
-					tstart=RM_CSTR_START_MAX(req,i);
-					if (CHK_BEFORE(cl,j,tstart)) { printf("  start > max"); continue; };
-				}
-			}
+			/* ... and adjust for the start alignement and area requirement */
 			
-			/* we found a good start t*/
-			RM_START(req,i)=tstart;
-			printf(" - start : %i\n",tstart);
-                        /* mark as allocated */
-			/* TODO: replace 0 with a better value */
-			if(rm_chunk_allocate_range(cl,&req->range[i],0)<0) {
-				printf("Error allocating chunk...\n");
+			start_min+=RM_CSTR_START_ALIGN(req,i)-(start_min%RM_CSTR_START_ALIGN(req,i));
+			start_max-=marea+start_max%RM_CSTR_START_ALIGN(req,i);
+
+			/*
+			  Now it fails if : 
+			  - min is greater than max (can be marea is too big)
+			  - the new start min is over the range max
+			  - the new start max is below the range min
+			  - the new start min is over the chunk end
+			  - the new start max is below the range min
+			*/
+			
+			if(start_min>start_max)
+				continue;
+			if((start_min>RM_CSTR_START_MAX(req,i))||
+			   (start_min>CHK_END(cl,j))||
+			   (start_max<RM_CSTR_START_MIN(req,i))||
+			   (start_max<CHK_START(cl,j)))
+				continue;
+
+			/* 
+			   We found a free space. We try to allocate it. Compute
+			   the space wasted for the right most and left most allocation, then
+			   choose the smallest one, or right if equal (right most policy)
+			*/
+			
+			waste_left=start_min-CHK_START(cl,j);
+			waste_right=CHK_END(cl,j)-(start_max+marea);
+			
+			if(waste_left<waste_right) {
+#ifdef RM_DEBUG
+				debug_waste_pol="left";
+				debug_waste=waste_left;
+#endif
+				RM_START(req,i)=start_min;
+			} else {
+#ifdef RM_DEBUG
+				debug_waste_pol="right";
+				debug_waste=waste_right;
+#endif
+				RM_START(req,i)=start_max;
+			}
+
+#ifdef RM_DEBUG
+			printf("Range %p allocated at offset %i stride %i (%s-most, waste %i).\n",
+			       &req->range[i],RM_START(req,i),RM_STRIDE(req,i),
+			       debug_waste_pol,debug_waste);
+#endif
+			
+			if(rm_chunk_allocate_range(cl,&req->range[i],currelpad)<0) {
+				/*
+				  For some unclear reason (lack of memory probably),
+				  the range couldn't be allocated in the chunk list.
+				*/
+				RM_SET_FLAGS(req,i,RANGE_NO_FIT);
+#ifdef RM_DEBUG
+				printf("Unexpected error ( as if errors were to be expected! ) while allocating range... Mareked as no fit.\n");
+#endif
+				
 			} else {
 				RM_SET_FLAGS(req,i,RANGE_OK);
 			}
 			break; /* for(j==cl-... */
+		}
+		if(j<0) {
+			/*
+			  
+			  The range couldn't fit.
+			  
+			*/
+#ifdef RM_DEBUG
+			printf("Range %p couldn't be allocated.\n");
+#endif
+			RM_SET_FLAGS(req,i,RANGE_NO_FIT);
 		}
 	}
 	
@@ -557,13 +718,9 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 	*/
 	rm_chunk_exit(&cl);
 	
-	/*
-	  This solution is definitely not good. We must be better heuristic and juggle
-	  allocated ranges around. The req list and free chunk could be sorted so that the
-	  most constrained ranges get allocated first, and the smallest ranges get allocated
-	  in the smallest chunks.
-	 */
+#ifdef RM_DEBUG
 	printf("done with allocation..\n");
+#endif
 	return 0;
 }
 

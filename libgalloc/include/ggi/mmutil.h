@@ -70,7 +70,7 @@ typedef enum {
 	RANGE_REQUEST_MASK    = 0x0000ffff,
 	RANGE_ANSWER_MASK     = 0xffff0000,
 
-	/* user flags */
+	/* user flags, may be OR'd */
 	    
 	   /* misc */
 
@@ -87,12 +87,15 @@ typedef enum {
 
 	RANGE_STRIDE_ALIGN    = 0x00001000,
 
-	/* manager response */
+	/* range manager response */
 
 	RANGE_OK              = 0x00010000, /* set if successfuly
 					      assigned */
+
 	RANGE_INVALID         = 0x00020000, /* e.g. start_max < start_min */
-	RANGE_NO_FIT          = 0x00040000
+	RANGE_NO_FIT          = 0x00040000,
+
+	RANGE_KO              = 0x00060000
 
 } rangeFlags;
 
@@ -125,15 +128,15 @@ typedef struct rm_range_constraint {
 
 
 typedef struct rm_range {
-	rm_range_attribute_t attribute;
+	rm_range_attribute_t  attribute;
 	rm_range_constraint_t constraint;
 } rm_range_t;
 
 
 typedef struct rm_range_list {
 	rm_range_t * range;
-	int count;         /* number of used ranges        */
-	int allocated;     /* number of slots   */
+	int count;            /* number of used ranges */
+	int allocated;        /* number of slots   */
 } rm_range_list_t;
 
 /* A set of convienience macros */
@@ -177,7 +180,9 @@ int rm_list_remove(rm_range_list_t * rl, int idx);
 
 /* Tries to fit the ranges in the request list into rl.
    The req->range[*] attributes will be set accordingly.
-   'size' is the size of the range. */
+   'size' is the size of the range. The req->range[*]
+   might be shuffled.
+*/
 int rm_list_fit(rm_range_list_t * rl,
 		rm_range_list_t * req,
 		size_t size);
