@@ -31,15 +31,26 @@
 
 
 
+/******************************************************
+ *	Check Sprite
+ */
+
+
+
 int check_sprite_motor(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: calledn", DEBUG_INFO);
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
 	return GALLOC_EFAILED;
+#endif
 }	/* check_sprite_motor */
 
 
@@ -48,10 +59,15 @@ int check_sprite_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: calledn", DEBUG_INFO);
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
 	return GALLOC_EFAILED;
+#endif
 }	/* check_sprite_carb */
 
 
@@ -286,12 +302,48 @@ int check_sprite(ggi_visual_t vis,
 
 
 
+/******************************************************
+ *	Set Sprite
+ */
+
+
+int set_sprite_motor(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_sprite_motor */
+
+
+int set_sprite_carb(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_sprite_carb */
 
 
 
 
-
-int set_sprite(ggi_visual_t vis,
+int set_sprite_tank(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
@@ -409,11 +461,76 @@ int set_sprite(ggi_visual_t vis,
 	}	/* switch */
 
 	return rc;
+}	/* set_sprite_tank */
+
+
+
+int set_sprite(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	if (ggiGAIsMotor(handle)) {
+		return set_sprite_motor(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return set_sprite_carb(vis, handle, compound, lastmode);
+	}	/* if */
+
+	
+	return set_sprite_tank(vis, handle, compound, lastmode);
 }	/* set_sprite */
 
 
 
-int release_sprite(ggi_visual_t vis, ggiGA_resource_handle handle)
+
+
+
+
+
+
+
+
+
+
+
+/******************************************************
+ *	Release Sprite
+ */
+
+
+int release_sprite_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_sprite_motor */
+
+
+int release_sprite_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_sprite_carb */
+
+
+
+int release_sprite_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
 	ggi_xwin_common *priv;
 	struct GA_x_sprite *sprite;
@@ -463,4 +580,21 @@ int release_sprite(ggi_visual_t vis, ggiGA_resource_handle handle)
 	}	/* switch */
 
 	return rc;
+}	/* release_sprite_tank */
+
+
+int release_sprite(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	if (ggiGAIsMotor(handle)) {
+		return release_sprite_motor(vis, handle);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return release_sprite_carb(vis, handle);
+	}	/* if */
+
+	
+	return release_sprite_tank(vis, handle);
 }	/* release_sprite */
+

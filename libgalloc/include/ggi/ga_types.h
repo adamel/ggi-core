@@ -39,7 +39,7 @@ enum ggiGA_resource_type {
 
 	/* defined by extension */
 	GA_RT_SUBTYPE_MASK =	0x0000ffff,
-	GA_RT_TYPE_MASK =	0xffff0000,
+	GA_RT_TYPE_MASK =	0x00ff0000,
 #define	GA_RTSHIFT              16
 
 	/* base frame */

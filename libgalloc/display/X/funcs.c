@@ -173,7 +173,11 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 	default:
 
-		GALLOCDPRINT("%s:%s:%i: unknown resource-type\n", DEBUG_INFO);
+		GALLOCDPRINT("%s:%s:%i: unknown resource-type: (%X/%X/%X)\n",
+				DEBUG_INFO,
+				handle->res_type,
+				handle->res_type & GA_RT_TYPE_MASK,
+				handle->res_type & GA_RT_SUBTYPE_MASK);
 		break;
 	}	/* switch */
 
