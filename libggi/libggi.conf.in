@@ -65,6 +65,7 @@ generic-linear-1 		default/linear_1.@DLLEXT@
 generic-linear-1-r 		default/linear_1_r.@DLLEXT@
 generic-linear-2 		default/linear_2.@DLLEXT@
 generic-linear-4 		default/linear_4.@DLLEXT@
+generic-linear-4-r 		default/linear_4_r.@DLLEXT@
 generic-linear-8 		default/linear_8.@DLLEXT@
 generic-linear-16 		default/linear_16.@DLLEXT@
 generic-linear-24 		default/linear_24.@DLLEXT@
