@@ -105,6 +105,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
                 vis->input = giiJoinInputs(vis->input, inp);
         }
 
+	KGI_PRIV(vis)->ilut_touched = 1;
+
 	*dlret = GGI_DL_OPDISPLAY | GGI_DL_OPDRAW;
 	return 0;
 
