@@ -40,9 +40,9 @@
 int ggiGACopyProps(ggiGA_resource_handle from_handle,
 		   ggiGA_resource_handle to_handle)
 {
-	LIB_ASSERT(from_handle != NULL);
-	LIB_ASSERT(to_handle != NULL);
-	LIB_ASSERT(from_handle->props != NULL);
+	LIB_ASSERT(from_handle != NULL, "from_handle == NULL");
+	LIB_ASSERT(to_handle != NULL, "to_handle == NULL");
+	LIB_ASSERT(from_handle->props != NULL, "from_handle has no properties to copy");
 
 	if (from_handle->props == NULL) return GGI_EARGINVAL;
 
@@ -60,9 +60,9 @@ int ggiGACopyProps(ggiGA_resource_handle from_handle,
 int ggiGACopyPriv(ggiGA_resource_handle from_handle,
 		  ggiGA_resource_handle to_handle)
 {
-	LIB_ASSERT(from_handle != NULL);
-	LIB_ASSERT(to_handle != NULL);
-	LIB_ASSERT(from_handle->priv != NULL);
+	LIB_ASSERT(from_handle != NULL, "from_handle == NULL");
+	LIB_ASSERT(to_handle != NULL, "to_handle == NULL");
+	LIB_ASSERT(from_handle->priv != NULL, "from_handle has no properties to copy");
 
 	if (from_handle->priv == NULL) return GGI_EARGINVAL;
 
@@ -78,7 +78,7 @@ int ggiGACopyPriv(ggiGA_resource_handle from_handle,
 		to_handle->priv_size = from_handle->priv_size;
 	}	/* if */
 
-	LIB_ASSERT(from_handle->priv_size == to_handle->priv_size);
+	LIB_ASSERT(from_handle->priv_size == to_handle->priv_size, "properties of from_handle and to_handle have different sizes");
 	memcpy(to_handle->priv, from_handle->priv, from_handle->priv_size);
 
 	return GALLOC_OK;
@@ -109,18 +109,18 @@ int ggiGAClone(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 
 	if (in->priv != NULL) {
 		rc = ggiGACopyPriv(in, tmp);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not copy resource");
 		if (rc != GALLOC_OK) goto err1;
 	}	/* if */
 
 	if (in->props != NULL) {
 		rc = ggiGACopyProps(in, tmp);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not copy properties");
 		if (rc != GALLOC_OK) goto err2;
 	}	/* if */
 
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "we return success, although something went wrong");
 	return rc;
 
 err2:
@@ -178,13 +178,13 @@ int ggiGACopy(ggiGA_resource_handle in, ggiGA_resource_handle out)
 
 	if (in->priv != NULL) {
 		rc = ggiGACopyPriv(in, out);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not copy resource");
 		if (rc != GALLOC_OK) goto err0;
 	}	/* if */
 
 	if (in->props != NULL) {
 		rc = ggiGACopyProps(in, out);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not copy properties");
 		if (rc != GALLOC_OK) goto err1;
 	}	/* if */
 
@@ -203,9 +203,9 @@ err0:
    including comparing to those in its resource cap if present. */
 int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 {
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
-	LIB_ASSERT (handle->priv != NULL);
+	LIB_ASSERT (handle->priv != NULL, "A mode without a description");
 	if (handle->priv == NULL) {
 		return GALLOC_ESPECIFY;
 	}	/* if */
@@ -216,7 +216,7 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 		return GALLOC_OK;
 	}	/* if */
 
-	LIB_ASSERT (handle->next->priv != NULL);
+	LIB_ASSERT (handle->next->priv != NULL, "handle->next->priv == NULL");
 	if (handle->next->priv == NULL) {
 		return GALLOC_ESPECIFY;
 	}	/* if */
@@ -252,10 +252,10 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 	/* If this was called on a tank, then we presume this is a
 	 * motor-only resource, and the caller will want to return
 	 * GALLOC_EUNAVAILABLE rather than GALLOC_EFAILED */
-	LIB_ASSERT (ggiGAIsMotor(res));
+	LIB_ASSERT (ggiGAIsMotor(res), "resource must be a motor type");
 	if (!ggiGAIsMotor(res)) return GALLOC_EUNAVAILABLE;
 
-	LIB_ASSERT (res->props != NULL);
+	LIB_ASSERT (res->props != NULL, "a resource without properties");
 	if (res->props == NULL) return GALLOC_ESPECIFY;
 	/* More to check here?  Fields that cannot be GGI_AUTO? */
 
@@ -266,12 +266,12 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
 	}	/* if */
 
 	cap = res->next;
-	LIB_ASSERT (ggiGAIsMotor(cap));
+	LIB_ASSERT (ggiGAIsMotor(cap), "cap resource must be a motor type");
 	if (!ggiGAIsMotor(cap)) return GALLOC_EUNAVAILABLE;
-	LIB_ASSERT (cap->props != NULL);
+	LIB_ASSERT (cap->props != NULL, "cap resource must have properties");
 	if (cap->props == NULL) return GALLOC_ESPECIFY;
 	
-	LIB_ASSERT((res->priv == NULL) || (cap->priv != NULL));
+	LIB_ASSERT((res->priv == NULL) || (cap->priv != NULL), "both motor and caps must have target areas");
 	if ((res->priv != NULL) && (cap->priv != NULL)) return GALLOC_EFAILED;
 	
 	GA_CAPCMP_ASSERT(props->qty, >=);

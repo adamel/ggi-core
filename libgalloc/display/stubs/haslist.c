@@ -296,8 +296,8 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 	struct ggiGA_resource_props *res_p;
 
 	/* We probably don't even need these asserts, remove later. */
-	LIB_ASSERT(ggiGA_TYPE(head) == GA_RT_FRAME);
-	LIB_ASSERT(head->priv != NULL);
+	LIB_ASSERT(ggiGA_TYPE(head) == GA_RT_FRAME, "may not be a frame resource");
+	LIB_ASSERT(head->priv != NULL, "no priv area allocated");
 
 	if (command == GA_CB_POSTCHECK) return 0;
 	if (command == GA_CB_UNCHECK) return 0;

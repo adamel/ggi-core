@@ -112,7 +112,7 @@ static inline
 ggiGA_resource_taghandle ggiGAGetLeft(ggiGA_resource_taghandle handle)
 {
 	/* A ring list has NEVER an empty member */
-	LIB_ASSERT(handle->left != NULL);
+	LIB_ASSERT(handle->left != NULL, "A ring list has NEVER an empty member");
 	return handle->left;
 }	/* ggiGAGetLeft */
 
@@ -121,7 +121,7 @@ static inline
 ggiGA_resource_taghandle ggiGAGetRight(ggiGA_resource_taghandle handle)
 {
 	/* A ring list has NEVER an empty member */
-	LIB_ASSERT(handle->right != NULL);
+	LIB_ASSERT(handle->right != NULL, "A ring list has NEVER an empty member");
 	return handle->right;
 }	/* ggiGAGetRight */
 
@@ -131,13 +131,13 @@ ggiGA_resource_taghandle ggiGAHeadGetLeft(ggiGA_resource_taghandle handle)
 {
 	ggiGA_taghead_t th;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (!ggiGAIsTagHead(handle)) return NULL;
 	th = (ggiGA_taghead_t)handle;
 
 	/* A ring list has NEVER an empty member */
-	LIB_ASSERT(th->left2 != NULL);
+	LIB_ASSERT(th->left2 != NULL, "A ring list has NEVER an empty member");
 
 	return th->left2;
 }	/* ggiGAHeadGetLeft */
@@ -148,13 +148,13 @@ ggiGA_resource_taghandle ggiGAHeadGetRight(ggiGA_resource_taghandle handle)
 {
 	ggiGA_taghead_t th;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	if (!ggiGAIsTagHead(handle)) return NULL;
 	th = (ggiGA_taghead_t)handle;
 
 	/* A ring list has NEVER an empty member */
-	LIB_ASSERT(th->right2 != NULL);
+	LIB_ASSERT(th->right2 != NULL, "A ring list has NEVER an empty member");
 
 	return th->right2;
 }	/* ggiGAHeadGetRight */

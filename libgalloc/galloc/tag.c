@@ -33,9 +33,9 @@
 
 int ggiGASetTag(ggiGA_resource_handle handle, tag_t tag)
 {
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
-	LIB_ASSERT(tag >= 0);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag, "invalid tag id");
+	LIB_ASSERT(tag >= 0, "non-negative tag id is not allowed");
 
 	handle->res_state |= (tag & GA_STATE_TAG_MASK);
 	return GALLOC_OK;
@@ -43,25 +43,25 @@ int ggiGASetTag(ggiGA_resource_handle handle, tag_t tag)
 
 int ggiGAGetTag(ggiGA_resource_handle handle)
 {
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	return ggiGA_TAG(handle);
 }	/* ggiGAGetTag */
 
 tag_t ggiGAGetTagTail(ggiGA_resource_handle handle)
 {
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(ggiGAIsTagHead(handle));
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(ggiGAIsTagHead(handle), "resource must be a tag head");
 
 	return ((ggiGA_taghead_t) handle)->tag2;
 }	/* ggiGAGetTag */
 
 int ggiGASetTagTail(ggiGA_resource_handle handle, tag_t tag)
 {
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(ggiGAIsTagHead(handle));
-	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
-	LIB_ASSERT(tag >= 0);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(ggiGAIsTagHead(handle), "resource must be a tag head");
+	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag, "invalid tag id");
+	LIB_ASSERT(tag >= 0, "non-negative tag id not allowed");
 
 	((ggiGA_taghead_t) handle)->tag2 = tag;
 	return GALLOC_OK;
@@ -90,8 +90,8 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 	unsigned int tag;
 	int rc;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(reslist != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(reslist != NULL, "reslist == NULL");
 
 	rc = ggiGAFind(reslist, handle);
 	if (rc != GALLOC_OK)
@@ -117,7 +117,7 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 		return 0;
 	}	/* if */
 	rc = ggiGASetTag(handle, tag);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "we return success, although ggiGASetTag() failed");
 
 	return tag;
 }	/* ggiGASetAutoTag */
@@ -144,7 +144,7 @@ int ggiGATagOnto(ggiGA_resource_list reslist,
 
 	if (tag == 0) {
 		tag = ggiGASetAutoTag(reslist, onto);
-		LIB_ASSERT(tag != 0);
+		LIB_ASSERT(tag != 0, "tag id must be zero");
 		if (tag == 0) {
 			/* no more tag-numbers available */
 			rc = GALLOC_EFAILED;
@@ -170,8 +170,8 @@ ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle result = NULL;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(ggiGAFind(reslist, handle));
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(ggiGAFind(reslist, handle), "handle with same tag id not in resource list");
 
 	current = reslist;
 	while (current != NULL) {
@@ -186,7 +186,7 @@ ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
 			 * In order to have gotten this far, previous should
 			 * have succeeded.
 			 */
-			LIB_ASSERT(!ggiGAIsFailed(result));
+			LIB_ASSERT(!ggiGAIsFailed(result), "uh oh... something nasty happened");
 		}	/* if */
 		current = current->next;
 	}	/* while */
@@ -202,7 +202,7 @@ ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 {
 	ggiGA_resource_handle current = NULL;
 
-	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK);
+	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
 
 	current = reslist;
 	while (current != NULL) {
@@ -211,7 +211,7 @@ ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 		current = current->next;
 	}	/* while */
 
-	LIB_ASSERT(current != NULL);
+	LIB_ASSERT(current != NULL, "handle not in resource list");
 	if (current == NULL)
 		return NULL;
 
@@ -219,7 +219,7 @@ ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 		current = current->next;
 
 		if (ggiGACompareTag(current, handle)) {
-			LIB_ASSERT(!ggiGAIsFailed(current));
+			LIB_ASSERT(!ggiGAIsFailed(current), "tag ids do not match");
 			break;
 		}	/* if */
 	}	/* while */
@@ -244,7 +244,7 @@ ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
 	if (handle == NULL)
 		return NULL;
 
-	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK);
+	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
 
 	current = reslist;
 	while (current != NULL) {
@@ -259,9 +259,9 @@ cont:
 		current = current->next;
 	}	/* if */
 
-	LIB_ASSERT(current == NULL);
-	LIB_ASSERT(first == NULL);
-	LIB_ASSERT(!ggiGAIsFailed(first));
+	LIB_ASSERT(current == NULL, "nothing found");
+	LIB_ASSERT(first == NULL, "nothing found");
+	LIB_ASSERT(!ggiGAIsFailed(first), "something failed");
 
 finish:
 	return first;
@@ -279,7 +279,7 @@ ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
 	if (handle == NULL)
 		return NULL;
 
-	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK);
+	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK, "handle not in resource list");
 
 	current = reslist;
 	while (current != NULL) {
@@ -288,9 +288,9 @@ ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
 		current = ggiGAFindNextTag(reslist, current);
 	}	/* if */
 
-	LIB_ASSERT(current == NULL);
+	LIB_ASSERT(current == NULL, "nothing found");
 
-	LIB_ASSERT(!ggiGAIsFailed(last));
+	LIB_ASSERT(!ggiGAIsFailed(last), "something failed");
 	return last;
 }	/* ggiGAFindLastTag */
 
@@ -305,8 +305,8 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle compound = NULL;
 
-	LIB_ASSERT(reslist != NULL);
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(reslist != NULL, "reslist == NULL");
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	current = reslist;
 	while (current != NULL) {
@@ -318,10 +318,10 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 			 * It would be invalid for first resource not to be
 			 * this.
 			 */
-			LIB_ASSERT(compound != NULL);
+			LIB_ASSERT(compound != NULL, "must be a compound head");
 		}	/* if */
 		if (ggiGACompareTag(current, handle)) {
-			LIB_ASSERT(compound != NULL);
+			LIB_ASSERT(compound != NULL, "tag id do not match");
 			goto finish;
 		}	/* if */
 		current = current->next;

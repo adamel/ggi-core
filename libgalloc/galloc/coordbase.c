@@ -40,13 +40,13 @@ int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
 {
 	ggi_coord div_max;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(unit != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(unit != NULL, "unit == NULL");
 
 	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
 
-	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0);
-	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0);
+	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0, "Division by zero");
+	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0, "Division by zero");
 
 	div_max = handle->props->sub.motor.div_max;
 
@@ -62,13 +62,13 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 {
 	ggi_coord div_max;
 
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(subunit != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(subunit != NULL, "subunit == NULL");
 
 	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
 
-	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0);
-	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0);
+	LIB_ASSERT(handle->props->sub.motor.div_max.x != 0, "Division by zero");
+	LIB_ASSERT(handle->props->sub.motor.div_max.y != 0, "Division by zero");
 
 	div_max = handle->props->sub.motor.div_max;
 
@@ -82,11 +82,11 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 
 int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
 {
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(dot != NULL);
+	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(dot != NULL, "dot == NULL");
 
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0, "Division by zero");
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0, "Division by zero");
 
 	dot->x = pixel.x / LIBGGI_MODE(vis)->dpp.x;
 	dot->y = pixel.y / LIBGGI_MODE(vis)->dpp.y;
@@ -97,11 +97,11 @@ int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot)
 
 int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
 {
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(pixel != NULL);
+	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(pixel != NULL, "pixel == NULL");
 
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0);
-	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0);
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.x != 0, "Division by zero");
+	LIB_ASSERT(LIBGGI_MODE(vis)->dpp.y != 0, "Division by zero");
 
 	pixel->x = LIBGGI_MODE(vis)->dpp.x * dot.x;
 	pixel->y = LIBGGI_MODE(vis)->dpp.y * dot.y;
@@ -119,8 +119,8 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 	ggi_float mmpp_y;	/* mm per pixel */
 	ggi_coord size;
 
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(pixel != NULL);
+	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(pixel != NULL, "pixel == NULL");
 
 	/* We know, this size is always given in mm */
 	size = LIBGGI_MODE(vis)->size;
@@ -194,8 +194,8 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 	ggi_float mmpp_y;	/* mm per pixel */
 	ggi_coord size;
 
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(coord != NULL);
+	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(coord != NULL, "coord == NULL");
 
 	/* We know, this size is always given in mm */
 	size = LIBGGI_MODE(vis)->size;
@@ -266,15 +266,15 @@ int ggiGAConv2Dot(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 	int rc;
 	ggi_coord pixel;
 
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(dot != NULL);
+	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(dot != NULL, "dot == NULL");
 
 	rc = ggiGAConv2Pixel(vis, cb, coord, &pixel);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc != GALLOC_OK, "Conversion to pixel failed");
 	if (rc != GALLOC_OK) goto exit;
 
 	rc = ggiGAPixel2Dot(vis, pixel, dot);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc != GALLOC_OK, "Conversion from pixel to dot failed");
 
 exit:
 	return rc;
@@ -287,14 +287,14 @@ int ggiGAConvDot2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 	int rc;
 	ggi_coord pixel;
 
-	LIB_ASSERT(vis != NULL);
-	LIB_ASSERT(coord != NULL);
+	LIB_ASSERT(vis != NULL, "vis == NULL");
+	LIB_ASSERT(coord != NULL, "coord == NULL");
 
 	rc = ggiGADot2Pixel(vis, dot, &pixel);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc != GALLOC_OK, "Conversion from dot to pixel failed");
 
 	rc = ggiGAConvPixel2(vis, cb, pixel, coord);
-	LIB_ASSERT(rc != GALLOC_OK);
+	LIB_ASSERT(rc != GALLOC_OK, "Conversion from pixel failed");
 
 	return rc;
 }	/* ggiGAConvDot2 */

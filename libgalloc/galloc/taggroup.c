@@ -38,7 +38,7 @@
 /* Returns zero, if no taghead */
 int ggiGAIsTagHead(ggiGA_resource_taghandle handle)
 {
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	return ((ggiGA_FULLTYPE(handle)
 		== GA_RT_RESLIST_TAGHEAD) ? 1 : 0);
@@ -49,7 +49,7 @@ int ggiGAInTagGroup(ggiGA_resource_taghandle handle, tag_t tag)
 {
 	tag_t tmp;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	tmp = ggiGAGetTag(handle);
 
@@ -63,7 +63,7 @@ int ggiGAInTagGroup(ggiGA_resource_taghandle handle, tag_t tag)
 
 int ggiGATagGroupInit(ggiGA_resource_taghandle handle)
 {
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	/* initialize tag group by making
 	 * a 1 member ring list.
@@ -85,11 +85,11 @@ int ggiGATagGroupAdd(ggiGA_resource_taggroup list,
 {
 	ggiGA_resource_handle cap = NULL;
 
-	LIB_ASSERT(list != NULL);
-	LIB_ASSERT(resource != NULL);
+	LIB_ASSERT(list != NULL, "list == NULL");
+	LIB_ASSERT(resource != NULL, "resource == NULL");
 
-	LIB_ASSERT(ggiGA_TAG(list) > 0);
-	LIB_ASSERT(ggiGA_TAG(resource) > 0);
+	LIB_ASSERT(ggiGA_TAG(list) > 0, "Tag Id must be positive");
+	LIB_ASSERT(ggiGA_TAG(resource) > 0, "Tag Id must be positive");
 
 	/* note, tagheads may also be added into
 	 * a ring list.
@@ -118,12 +118,12 @@ int ggiGATagGroupAdd(ggiGA_resource_taggroup list,
 int ggiGATagGroupRemove(ggiGA_resource_taggroup list,
 			ggiGA_resource_handle resource)
 {
-	LIB_ASSERT(list != NULL);
-	LIB_ASSERT(remove != NULL);
+	LIB_ASSERT(list != NULL, "list == NULL");
+	LIB_ASSERT(remove != NULL, "remove == NULL");
 
-	LIB_ASSERT(ggiGA_TAG(list) > 0);
-	LIB_ASSERT(ggiGA_TAG(resource) > 0);
-	LIB_ASSERT(!ggiGAIsTagHead(list));
+	LIB_ASSERT(ggiGA_TAG(list) > 0, "tag id must be positive");
+	LIB_ASSERT(ggiGA_TAG(resource) > 0, "tag id must be positive");
+	LIB_ASSERT(!ggiGAIsTagHead(list), "list must have a tag head");
 
 	if (ggiGAIsCap(resource)) return GALLOC_OK;
 
@@ -149,7 +149,7 @@ int ggiGAAddTagHead(ggiGA_resource_taggroup list,
 	variant_taghead = ggiGAIsMotor(taghead) ?
 			1 : (ggiGAIsCarb(taghead) ? 2 : 0);
 
-	LIB_ASSERT(ggiGAIsTagHead(taghead));
+	LIB_ASSERT(ggiGAIsTagHead(taghead), "resource must be a tag head");
 	if (variant_list != variant_taghead) return GALLOC_EFAILED;
 
 	th = (ggiGA_taghead_t)taghead;
@@ -171,7 +171,7 @@ int ggiGARemoveTagHead(ggiGA_resource_taggroup list,
 {
 	ggiGA_taghead_t th;
 
-	LIB_ASSERT(ggiGAIsTagHead(taghead));
+	LIB_ASSERT(ggiGAIsTagHead(taghead), "resource must be a tag head");
 
 	th = (ggiGA_taghead_t)taghead;
 
@@ -222,7 +222,7 @@ ggiGA_taghead_t ggiGAFindTagHeadInGroup(ggiGA_resource_taggroup list)
 {
 	ggiGA_resource_taggroup idx;
 
-	LIB_ASSERT(list != NULL);
+	LIB_ASSERT(list != NULL, "list == NULL");
 
 	idx = ggiGAGetRight(list);
 	while (idx != list) {

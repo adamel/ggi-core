@@ -177,10 +177,10 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				ggiGA_taghead_t th;
 
 				th = (ggiGA_taghead_t)grep->right;
-				LIB_ASSERT(ggiGAIsTagHead(grep->right));
-				LIB_ASSERT(th->left2 == grep);
-				LIB_ASSERT(th->tag2 == ggiGA_TAG(cur));
-				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(cur));
+				LIB_ASSERT(ggiGAIsTagHead(grep->right), "must be a tag head");
+				LIB_ASSERT(th->left2 == grep, "no match");
+				LIB_ASSERT(th->tag2 == ggiGA_TAG(cur), "tag ids do not match");
+				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(cur), "tags do not match");
 
 				found = 1;
 				break;
@@ -214,10 +214,10 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				ggiGA_taghead_t th;
 
 				th = (ggiGA_taghead_t)grep->right;
-			 	LIB_ASSERT(ggiGAIsTagHead(grep->right));
-				LIB_ASSERT(th->left2 == grep);
-				LIB_ASSERT(th->tag2 == ggiGA_TAG(last));
-				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(last));
+			 	LIB_ASSERT(ggiGAIsTagHead(grep->right), "must be a tag head");
+				LIB_ASSERT(th->left2 == grep, "no match");
+				LIB_ASSERT(th->tag2 == ggiGA_TAG(last), "tag ids do not match");
+				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(last), "tags do not match");
 
 				found = 1;
 				break;
@@ -340,12 +340,12 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 {
 	struct ggiGA_resource res, *origreq;
 
-	LIB_ASSERT(origreqlist != NULL);
-	LIB_ASSERT(reqlist != NULL);
-	LIB_ASSERT(req != NULL);
+	LIB_ASSERT(origreqlist != NULL, "origreqlist == NULL");
+	LIB_ASSERT(reqlist != NULL, "reqlist == NULL");
+	LIB_ASSERT(req != NULL, "req == NULL");
 
 	origreq = ggiGAHandle(origreqlist, reqlist, req);
-	LIB_ASSERT(origreq != NULL);
+	LIB_ASSERT(origreq != NULL, "origreq == NULL");
 
 	memcpy(&res, req, sizeof(struct ggiGA_resource));
 	if (req->props != NULL) {
@@ -448,7 +448,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	do {
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
-			LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
 		}	/* if */
@@ -463,7 +463,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
-			LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
 			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
 			continue;
 		}	/* if */
@@ -487,7 +487,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
-			LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
 		}	/* if */
@@ -502,7 +502,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
-			LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGAIsTagHead(req_tmp), "must be a tag head");
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
 		}	/* if */
@@ -515,7 +515,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	 * However, right now this case is not handled elsewhere in the code, 
 	 * so we complain.
 	 */
-	LIB_ASSERT(req_tmp != req->left /* beware: unchecked ring! */);
+	LIB_ASSERT(req_tmp != req->left, "beware: unchecked ring!");
 	if (req_tmp == req->left) return GALLOC_OK;
  skip:
 	/* Finally, we look for its master in the haslist */
@@ -525,7 +525,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 
 		/* Simply traverse through the tag group heads of the ring. */
 		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
-			LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGAIsTagHead(has_tmp), "must be a tag head");
 			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
 			continue;
 		}	/* if */
@@ -568,7 +568,7 @@ static inline int do_callback(CALLBACK_ARGS)
 	ggiGA_reslist_callback *cb;
 	cb = NULL;
 
-	LIB_ASSERT(has != NULL);
+	LIB_ASSERT(has != NULL, "has == NULL");
 	if (has->cbflags1 & command) {
 		cb = has->cb1;
 	} else if (has->cbflags2 & command) {
@@ -622,12 +622,12 @@ int ggiGACheck_template (ggi_visual_t vis,
 
 			/* This is where the mode resource magically appears */
 			rc = ggiGetMode(vis, &mode);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "ggiGetMode() failed");
 
 			tmp1 = NULL;
 			rc = ggiGAAddMode(vis, &(GA_RESLIST(vis)),
 					  &mode, NULL, &tmp1);
-			LIB_ASSERT(rc == GALLOC_OK);
+			LIB_ASSERT(rc == GALLOC_OK, "Could not add a mode");
 			if (rc != GALLOC_OK) return GALLOC_EFAILED;
 
 			ggiGAFlagActive(tmp1);
@@ -638,7 +638,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 		}	/* if */
 
 		rc = ggiGACopyList(GA_RESLIST(vis), result);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not copy result list");
 		return rc;
 
 		/* ggiGAGet -- end */
@@ -647,7 +647,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 
 	/* Make a copy of the haslist, with links back to the master copy. */
 	rc = ggiGACopyList(GA_HASLIST(vis), &haslist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not copy haslist");
 	if (rc != GALLOC_OK) return rc;
 
 	ggiGA_basic_parse_list(haslist);
@@ -658,7 +658,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 
 	/* Make a copy of the request, with cleared master links. */
 	rc = ggiGACopyList(request, &reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not copy request list");
 
 	if (rc != GALLOC_OK) return rc;
 	ggiGA_basic_parse_list(reqlist);
@@ -712,11 +712,11 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				}	/* if */
 
 				rc = CALLBACK_REQ(GA_CB_MATCH);
-				LIB_ASSERT(rc == GALLOC_OK);
+				LIB_ASSERT(rc == GALLOC_OK, "Callback match failed");
 				rc = CALLBACK_REQ(GA_CB_PRECHECK);
-				LIB_ASSERT(rc == GALLOC_OK);
+				LIB_ASSERT(rc == GALLOC_OK, "Callback pre-check failed");
 				rc = CALLBACK_REQ(GA_CB_CHECK);
-				LIB_ASSERT(rc == GALLOC_OK);
+				LIB_ASSERT(rc == GALLOC_OK, "Callback check failed");
 
 			nocheck1:
 				ggiGAFlagSuccess(tmp2);
@@ -725,7 +725,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				}	/* if */
 
 				rc = CALLBACK_REQ(GA_CB_POSTCHECK);
-				LIB_ASSERT(rc == GALLOC_OK);
+				LIB_ASSERT(rc == GALLOC_OK, "Callback post-check failed");
 
 				tmp2 = ggiGAGetNextSkipCap(tmp2);
 			}	/* while */
@@ -740,7 +740,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				taghead = find_taghead(reqlist, tmp2);
 				compound = find_compound(reqlist, tmp2);
 				rc = CALLBACK_REQ(GA_CB_RECHECK);
-				LIB_ASSERT(rc == GALLOC_OK);
+				LIB_ASSERT(rc == GALLOC_OK, "Callback re-check failed");
 
 				tmp2 = ggiGAGetNextSkipCap(tmp2);
 			}	/* while */
@@ -768,7 +768,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					taghead = find_taghead(reqlist,tmp3);
 					compound = find_compound(reqlist,tmp3);
 					rc = CALLBACK_REQ(GA_CB_RECHECK);
-					LIB_ASSERT(rc == GALLOC_OK);
+					LIB_ASSERT(rc == GALLOC_OK, "Callback re-check failed");
 
 					tmp3 = ggiGAGetNextSkipCap(tmp3);
 				}	/* while */
@@ -821,7 +821,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					taghead = find_taghead(reqlist,tmp2);
 					compound = find_compound(reqlist,tmp2);
 					rc = CALLBACK_REQ(GA_CB_RECHECK);
-					LIB_ASSERT(rc == GALLOC_OK);
+					LIB_ASSERT(rc == GALLOC_OK, "Callback re-check failed");
 
 					tmp2 = ggiGAGetNextSkipCap(tmp2);
 				}	/* while */
@@ -857,7 +857,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					tmp2 = tmp2->next;
 				}	/* while */
 
-				LIB_ASSERT(tmp1->master != NULL);
+				LIB_ASSERT(tmp1->master != NULL, "must be a master");
 				need_reset = do_callback(vis, reqlist, 
 							 GA_CB_UNCHECK,
 							 tmp1, compound, 
@@ -985,7 +985,7 @@ int ggiGASet_template(ggi_visual_t vis,
 	ggiGA_resource_handle tmp, compound, active, appendat;
 	ggiGA_taghead_t taghead;
 
-	LIB_ASSERT(request != NULL);
+	LIB_ASSERT(request != NULL, "request == NULL");
 	if (request == NULL) return GALLOC_ESPECIFY;
 
 	if (result != NULL) {
@@ -1072,7 +1072,7 @@ int ggiGASet_template(ggi_visual_t vis,
 		taghead = find_taghead(resultlist, tmp);
 		compound = find_compound(resultlist, tmp);
 
-		LIB_ASSERT(tmp->master != NULL);
+		LIB_ASSERT(tmp->master != NULL, "must be a master");
 		rc = do_callback(vis, resultlist, GA_CB_SET,
 				  tmp, compound, taghead,
 				  tmp->master, state, privstate);
@@ -1203,7 +1203,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	 * we must leave it up to the target as to whether the resource
 	 * may be released.
 	 */
-	LIB_ASSERT(res->master != NULL);
+	LIB_ASSERT(res->master != NULL, "there or this must be a master");
 	rc = do_callback(vis, GA_RESLIST(vis), GA_CB_RELEASE,
 			 res, ggiGAFindCompoundHead(GA_RESLIST(vis), res),
 			 ggiGAFindTagHeadInList(GA_RESLIST(vis), res),
@@ -1214,10 +1214,10 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	 * lists. 
 	 */
         rc = ggiGARemoveWithCap(&(GA_RESLIST(vis)), &res);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGARemoveWithCap() failed");
         if (rc) ggiGARemoveWithCap(reqlist, handle);
 	else rc = ggiGARemoveWithCap(reqlist, handle);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGARemoveWithCap() failed");
 
 	ggiGA_basic_parse_list(GA_RESLIST(vis)); /* Keep this parsed. */
 
@@ -1416,7 +1416,7 @@ int ggiGA_default_precheck (CALLBACK_ARGS)
 int ggiGA_default_motor_check (CALLBACK_ARGS)
 {
 	/* For now, we should not be getting any rechecks. */
-	LIB_ASSERT (command != GA_CB_RECHECK);
+	LIB_ASSERT (command != GA_CB_RECHECK, "may not perform a re-check");
 
 #ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
@@ -1430,7 +1430,7 @@ int ggiGA_default_motor_check (CALLBACK_ARGS)
 int ggiGA_default_carb_check(CALLBACK_ARGS)
 {
 	/* For now, we should not be getting any rechecks. */
-	LIB_ASSERT (command != GA_CB_RECHECK);
+	LIB_ASSERT (command != GA_CB_RECHECK, "may not perform a re-check");
 
 #ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
@@ -1444,7 +1444,7 @@ int ggiGA_default_carb_check(CALLBACK_ARGS)
 int ggiGA_default_tank_check (CALLBACK_ARGS)
 {
 	/* For now, we should not be getting any rechecks. */
-	LIB_ASSERT (command != GA_CB_RECHECK);
+	LIB_ASSERT (command != GA_CB_RECHECK, "may not perform a re-check");
 
 	/* Here we will be checking with the storage handlers.
 	 * If the resource in in service, we must choose the
@@ -1574,7 +1574,7 @@ int ggiGA_default_tank_set (CALLBACK_ARGS)
 	/* See if the resource has already been set. */
 	if (res->res_state & GA_STATE_NORESET) return 0;
 
-	LIB_ASSERT(!ggiGAIsFailed(res));
+	LIB_ASSERT(!ggiGAIsFailed(res), "resource may not failed before");
 	if (ggiGAIsFailed(res)) return 4;
 	res_p = res->props;
 	if (res_p == NULL) return 4;

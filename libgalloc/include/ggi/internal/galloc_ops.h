@@ -235,7 +235,7 @@ if (!GA_AUTO2CMP(cap->member, op, res->member)) return GALLOC_EFAILED;
 
 /* As above, but throw in an assertion. */
 #define GA_CAPCMP_ASSERT(member, op) \
-LIB_ASSERT(GA_AUTO2CMP(cap->member, op, res->member));                   \
+LIB_ASSERT(GA_AUTO2CMP(cap->member, op, res->member), "cap member does not match");	\
 if (!GA_AUTO2CMP(cap->member, op, res->member)) return GALLOC_EFAILED;
 
 

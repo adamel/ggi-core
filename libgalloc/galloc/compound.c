@@ -103,7 +103,7 @@ int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 
 	if (handle == NULL) return 0;
 	rc = ggiGAFind(list, handle);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "member not found below a compound resource");
 	if (rc != GALLOC_OK) return 0;
 
 	if (handle->next == NULL) return 0;
@@ -193,7 +193,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 
 		tmp = current;
 		rc = ggiGAAddMutual(list, &tmp);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not add a mutual resource");
 		if (rc != GALLOC_OK) return rc; /* limit damage. */
 
 		handle[0] = tmp;
@@ -201,7 +201,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 		if (!ggiGAIsCap(tmp)) return 0;
 
 		rc = ggiGAAddMutual(list, &tmp);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not add a mutual resource");
 		return rc;
 	}	/* if */
 
@@ -210,7 +210,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 
 		tmp = current;
 		rc = ggiGAAddMutual(list, &tmp);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not add a mutual resource");
 		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
 
 		current = current->next;

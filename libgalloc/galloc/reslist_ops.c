@@ -247,7 +247,7 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 
 	handle[0] = result;
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "we return success, although something went wrong!");
 
 	return GALLOC_OK;
 
@@ -264,7 +264,7 @@ int ggiGAAppend(ggiGA_resource_handle handle, ggiGA_resource_list *list)
 
 	if (list == NULL) return GGI_EARGINVAL;
 
-	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(handle != NULL, "handle == NULL");
 
 	ggiGAClone(handle, &tmp);
 	tmp->next = NULL;
@@ -375,10 +375,10 @@ int ggiGARemoveWithCap(ggiGA_resource_list *list,
 {
 	int rc = GALLOC_OK;
 
-	LIB_ASSERT(list != NULL);
-	LIB_ASSERT(list[0] != NULL);
-	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(handle[0] != NULL);
+	LIB_ASSERT(list != NULL, "list == NULL");
+	LIB_ASSERT(list[0] != NULL, "list[0] == NULL");
+	LIB_ASSERT(handle != NULL, "handle == NULL");
+	LIB_ASSERT(handle[0] != NULL, "handle[0] == NULL");
 
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
@@ -395,11 +395,11 @@ int ggiGARemoveWithCap(ggiGA_resource_list *list,
 
 	if (ggiGAIsCap(handle[0]->next)) {
 		rc = ggiGARemove(list, &(handle[0]->next));
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not remove a cap");
 	}	/* if */
 
 	rc = ggiGARemove(list, handle);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not remove a resource");
 
 exit:
 	return rc;
@@ -417,9 +417,9 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 
 	if (out[0] != NULL) {
 		rc = ggiGAEmptyList(out);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not make resource list empty");
 	}	/* if */
-	LIB_ASSERT(out[0] == NULL);
+	LIB_ASSERT(out[0] == NULL, "List not empty");
 
 	/* Return Empty list (NULL) if given empty list. */
 	if (in == NULL) goto exit;
@@ -427,24 +427,24 @@ int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out)
 	/* Do the first one */
 	rc = ggiGAClone(in, &tail);
 	if (rc != GALLOC_OK) goto err1;
-	LIB_ASSERT(tail->next == NULL);
+	LIB_ASSERT(tail->next == NULL, "resource cloning failed");
 
 	out[0] = tail;
 	res = in->next;
 	while (res != NULL) {
 		ggiGA_resource_handle tmp1 = NULL;
 
-		LIB_ASSERT(tail != NULL);
-		LIB_ASSERT(tail->next == NULL);
+		LIB_ASSERT(tail != NULL, "tail == NULL");
+		LIB_ASSERT(tail->next == NULL, "there is no duplicate");
 
 		/* Detect mutual properties and duplicate them appropriately */
 		tmp1 = ggiGAPropsHandle(in, res);
-		LIB_ASSERT(tmp1 != NULL);
+		LIB_ASSERT(tmp1 != NULL, "There are no mutual properties");
 		if (tmp1 != res) {
 			ggiGA_resource_handle tmp2;
 
 			tmp2 = ggiGAHandle(out[0], in, tmp1);
-			LIB_ASSERT(tmp2 != NULL);
+			LIB_ASSERT(tmp2 != NULL, "Cound not find handle of property");
 			rc = ggiGACloneNoProps(res, &(tail->next));
 			if (rc != GALLOC_OK) goto err2;
 			tail->next->props = tmp2->props;
@@ -497,7 +497,7 @@ ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist)
 {
 	ggiGA_resource_handle current = NULL;
 
-	LIB_ASSERT(reslist != NULL);
+	LIB_ASSERT(reslist != NULL, "reslist == NULL");
 
 	current = reslist;
 	while (current != NULL) {
@@ -505,7 +505,7 @@ ggiGA_resource_handle ggiGAFindFirstMode(ggiGA_resource_list reslist)
 		if (ggiGA_TYPE(current) != GA_RT_FRAME) goto onward;
 
 		/* GA_RT_FRAMEs don't come in "seeabove" flavor */
-		LIB_ASSERT(!(current->res_state & GA_STATE_SEEABOVE));
+		LIB_ASSERT(!(current->res_state & GA_STATE_SEEABOVE), "GA_RT_FRAMEs do not come in \"seeabove\" flavor");
 
 		/* GA_RT_FRAME might be a CAP, when the previous one failed */
 		if (ggiGAIsCap(current)) goto onward;
@@ -517,7 +517,7 @@ onward:
 	}	/* while */
 
 	/* Should never fail. */
-	LIB_ASSERT(current != NULL);
+	LIB_ASSERT(current != NULL, "no GA_RT_FRAME resource handle found");
 
 	return current;
 }	/* ggiGAFindFirstMode */
@@ -535,7 +535,7 @@ ggiGA_resource_handle ggiGAFindLastMode(ggiGA_resource_list reslist,
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle result = NULL;
 
-	LIB_ASSERT(reslist != NULL);
+	LIB_ASSERT(reslist != NULL, "reslist == NULL");
 
 	current = reslist;
 	while (current != NULL) {
@@ -545,7 +545,7 @@ ggiGA_resource_handle ggiGAFindLastMode(ggiGA_resource_list reslist,
 		if (ggiGA_TYPE(current) != GA_RT_FRAME) goto onward;
 
 		/* GA_RT_FRAMEs don't come in "seeabove" flavor */
-		LIB_ASSERT(!(current->res_state & GA_STATE_SEEABOVE));
+		LIB_ASSERT(!(current->res_state & GA_STATE_SEEABOVE), "GA_RT_FRAMEs do not come in \"seeabove\" flavor");
 
 		if (ggiGAIsCap(current)) goto onward;
 

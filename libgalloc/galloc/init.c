@@ -157,15 +157,15 @@ int ggiGAInit(void)
 	str = getenv("GA_DEBUGSYNC");
 	if (str == NULL) str = getenv("GALLOC_DEBUGSYNC");
 	if (str != NULL) {
-		_gallocDebug |= GALLOCDEBUG_SYNC;
+		_gallocDebug |= DEBUG_SYNC;
 	}	/* if */
 
 	str = getenv("GA_DEBUG");
 	if (str == NULL) str = getenv("GALLOC_DEBUG");
 	if (str != NULL) {
-		_gallocDebug |= atoi(str) & GALLOCDEBUG_ALL;
+		_gallocDebug |= atoi(str) & DEBUG_ALL;
 		DPRINT_CORE("%s Debugging=%d\n",
-				GALLOCDEBUG_ISSYNC ? "sync" : "async",
+				DEBUG_ISSYNC ? "sync" : "async",
 				_gallocDebug);
 	}	/* if */
 

@@ -378,7 +378,8 @@ int GALLOC_Stubs__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 	/* Silence compiler warnings */
 	vis = vis;
 
-	LIB_ASSERT(out != NULL); /* People who call this should know better. */
+	/* People who call this should know better. */
+	APP_ASSERT(out != NULL, "out == NULL");
 
 	if (out[0] == NULL) {
 		/* Create new resource and make GGI_AUTO */

@@ -171,8 +171,8 @@ static void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
  */
 #define _GA_CHECKMEMBER(mem, jump, rmul, hmul) \
 do {									\
-	LIB_ASSERT(hascap->mem >= has->mem);				\
-	LIB_ASSERT(rescap->mem >= res->mem);				\
+	LIB_ASSERT(hascap->mem >= has->mem, "not enough memory");	\
+	LIB_ASSERT(rescap->mem >= res->mem, "not enough memory");	\
 									\
 	if (res->mem == GGI_AUTO) {					\
 		res->mem = rescap->mem;					\
@@ -219,8 +219,7 @@ static int ga_cmp_scaling(ggiGA_resource_handle *res,
 	unsigned long (rmul), (hmul);
 	enum ggi_ll_coordbase rescb, hascb;
 
-	LIB_ASSERT(ggiGAIsMotor(res[0])); /* change to APPASSERT */
-	LIB_ASSERT(ggiGAIsMotor(has[0]));
+	APP_ASSERT(ggiGAIsMotor(res[0]), "res must of a motor resource");
 
 	/* res and has are expected to be type
 	 * of ggiGA_resource_props
@@ -244,8 +243,8 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 	enum ggiGA_storage_type storage_mask_res, storage_mask_has;
 	enum ggiGA_storage_type storage_mask;
 
-	LIB_ASSERT(has->storage_ok == hascap->storage_ok);
-	LIB_ASSERT(has->storage_need == hascap->storage_need);
+	LIB_ASSERT(has->storage_ok == hascap->storage_ok, "assertion \"has->storage_ok == hascap->storage_ok\" failed");
+	LIB_ASSERT(has->storage_need == hascap->storage_need, "assertion \"has->storage_need == hascap->storage_need\" failed");
 
 	if (res->storage_ok != rescap->storage_ok || 
 	    res->storage_need != rescap->storage_need) {

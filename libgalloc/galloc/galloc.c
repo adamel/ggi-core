@@ -55,7 +55,7 @@ int ggiGAAdd(ggiGA_resource_list *reqlist,
 
 	if (handle != NULL) handle[0] = result;
 
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not create result list");
 
 	return GALLOC_OK;
 
@@ -98,7 +98,7 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	ggiGA_Mode(vis, &result);
 
 	rc = ggiGAAppendList(result, reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "Could not create result list");
 
 	if (handle != NULL) handle[0] = result;
 
@@ -312,7 +312,7 @@ ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle)
 	 * there is either a bug or that resource failed
 	 * or whatever...
 	 */
-	LIB_ASSERT(handle->vis != NULL);
+	LIB_ASSERT(handle->vis != NULL, "Here's a bug or a resource failed...");
 	return handle->vis;
 }	/* ggiGAGetVisual */
 
@@ -328,18 +328,18 @@ ggiGA_resource_handle ggiGAMotorGetTank(ggiGA_resource_list list,
 	ggiGA_resource_handle carb = NULL;
 
 
-	LIB_ASSERT(list != NULL);
-	LIB_ASSERT(motor != NULL);
+	LIB_ASSERT(list != NULL, "list == NULL");
+	LIB_ASSERT(motor != NULL, "motor == NULL");
 
 	tag_m = ggiGAGetTag(motor);
 	/* if this fails, then the motor isn't tagged, which don't have to be */
-	LIB_ASSERT(tag_m != 0);
+	LIB_ASSERT(tag_m != 0, "motor is not tagged, which do not have to be!");
 
 	/* A motor is always before the tank */
 	current = motor->next;
 	while (current != NULL) {
 
-		LIB_ASSERT(ggiGAIsTank(current));
+		LIB_ASSERT(ggiGAIsTank(current), "This must be a tank resource");
 
 		carb = ggiGATankGetCarb(list, current, NULL);
 		if (carb != NULL) {
@@ -365,13 +365,13 @@ ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
 {
 	ggiGA_resource_handle tmp = NULL;
 
-	LIB_ASSERT(list != NULL);
-	LIB_ASSERT(tank != NULL);
+	LIB_ASSERT(list != NULL, "list == NULL");
+	LIB_ASSERT(tank != NULL, "tank == NULL");
 
 	if (carb == NULL) {
 		tmp = ggiGAGetNextSkipCap(tank);
 	} else {
-		LIB_ASSERT(ggiGAIsCarb(carb));
+		LIB_ASSERT(ggiGAIsCarb(carb), "this resource must be a carb type");
 
 		tmp = carb->next;
 		if (ggiGAIsCarb(tmp)) {
@@ -394,8 +394,8 @@ ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle)
 		return NULL;
 	}	/* if */
 
-	LIB_ASSERT (handle->priv);
-	LIB_ASSERT (handle->priv_size == sizeof(struct ggiGA_mode));
+	LIB_ASSERT (handle->priv, "handle->priv not allocated");
+	LIB_ASSERT (handle->priv_size == sizeof(struct ggiGA_mode), "handle->priv has invalid size");
 
 	return (&(((struct ggiGA_mode *)(handle->priv))->mode));
 }	/* ggiGAGetGGIMode */
@@ -412,8 +412,8 @@ ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle)
 		return NULL;
 	}	/* if */
 
-	LIB_ASSERT (handle->priv);
-	LIB_ASSERT (handle->priv_size == sizeof(struct ggiGA_mode));
+	LIB_ASSERT (handle->priv, "handle->priv not allocated");
+	LIB_ASSERT (handle->priv_size == sizeof(struct ggiGA_mode), "handle->priv has invalid size");
 
 	return (&(((struct ggiGA_mode *)(handle->priv))->db));
 }	/* ggiGAGetGGIDB */
@@ -484,7 +484,7 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	current = ggiGAGetPrevSkipCap(list[0], startfrom);
 	if (current != NULL) startfrom = current;
-	LIB_ASSERT(startfrom != NULL);
+	LIB_ASSERT(startfrom != NULL, "startfrom == NULL");
 
 	/* Releasing tail-first results in less failures.  Note
 	 * failures are not fatal, and can sometimes be expected, 
@@ -516,19 +516,19 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 	 * lastmode and its cap.
 	 */
 
-	LIB_ASSERT(startfrom != NULL);
+	LIB_ASSERT(startfrom != NULL, "startfrom == NULL");
 	lastmode = ggiGAFindLastMode(startfrom, NULL);
-	LIB_ASSERT(lastmode != NULL);
+	LIB_ASSERT(lastmode != NULL, "there is no GA_RT_FRAME resource!");
 
 	current = ggiGAGetNextSkipCap(startfrom);
 	while (current != NULL) {
 		next_res = current->next;
 
-		LIB_ASSERT(ggiGA_TYPE(current) == GA_RT_FRAME);
+		LIB_ASSERT(ggiGA_TYPE(current) == GA_RT_FRAME, "This must be a GA_RT_FRAME resource");
 		if (current == lastmode) break;
 
 		rc = ggiGARemove(list, &current);
-		LIB_ASSERT(rc == GALLOC_OK);
+		LIB_ASSERT(rc == GALLOC_OK, "Could not remove a resource");
 
 		current = next_res;
 	}	/* while */
@@ -549,7 +549,7 @@ ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_resource_props *props,
 {
 	ggiGA_resource_handle handle;
 
-	LIB_ASSERT(props != NULL);
+	LIB_ASSERT(props != NULL, "props == NULL");
 
 	handle = calloc((size_t)1, sizeof(handle[0]));
 	if (handle == NULL) goto err0;
@@ -577,8 +577,8 @@ ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 	ggiGA_resource_handle handle;
 
 
-	LIB_ASSERT(priv != NULL);
-	LIB_ASSERT(props != NULL);
+	LIB_ASSERT(priv != NULL, "priv == NULL");
+	LIB_ASSERT(props != NULL, "props == NULL");
 
 
 	handle = calloc((size_t)1, sizeof(handle[0]));
@@ -788,18 +788,18 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 
 
 	rc = ggiGAGet(handle[0]->vis, &list);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAGet() failed");
 	if (rc != GALLOC_OK) goto err0;
 
-	LIB_ASSERT(ggiGAFind(list, handle[0]));
+	LIB_ASSERT(ggiGAFind(list, handle[0]), "resource to share not there");
 
 	DPRINT_SHARE("%s:%s:%i: unshare\n", DEBUG_INFO);
 
 	rc = ggiGAUndoShare(list, handle[0]);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGAUndoShare() failed");
 	if (rc != GALLOC_OK) goto err1;
 
-	LIB_ASSERT(handle[0]->priv == NULL);
+	LIB_ASSERT(handle[0]->priv == NULL, "resource not shared?");
 
 	/* We assume here, that all list-members are flagged
 	 * with (GA_STATE_NOCHANGE | GA_STATE_NORESET)
@@ -812,23 +812,23 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 	DPRINT_SHARE("%s:%s:%i: recheck\n", DEBUG_INFO);
 
 	rc = ggiGACheck(handle[0]->vis, list, NULL);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGACheck() failed");
 	if (rc != GALLOC_OK) goto err2;
 
-	LIB_ASSERT(handle[0]->priv != NULL);
+	LIB_ASSERT(handle[0]->priv != NULL, "handle has no private area");
 
 	DPRINT_SHARE("%s:%s:%i: reset\n", DEBUG_INFO);
 
 	rc = ggiGASet(handle[0]->vis, list, &list2);
-	LIB_ASSERT(rc == GALLOC_OK);
+	LIB_ASSERT(rc == GALLOC_OK, "ggiGASet() failed");
 	if (rc != GALLOC_OK) goto err2;
 
-	LIB_ASSERT(handle[0]->priv != NULL);
+	LIB_ASSERT(handle[0]->priv != NULL, "handle has no private area");
 
 	DPRINT_SHARE("%s:%s:%i: update handle\n", DEBUG_INFO);
 
 	handle2 = ggiGAHandle(list2, list, handle[0]);
-	LIB_ASSERT(handle2 != NULL);
+	LIB_ASSERT(handle2 != NULL, "ggiGAHandle() failed");
 	if (handle2 == NULL) goto err2;
 
 	handle[0] = handle2;

@@ -86,7 +86,7 @@ void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb)
 	ggiFPrintMode (stderr, vis->mode);
 	fprintf(stderr, "\n");
 
-	LIB_ASSERT(vis->mode->frames);
+	LIB_ASSERT(LIBGGI_MODE(vis)->frames > 0, "1 frame is minimum");
 	if (vis->mode->frames == 1) {
 		rm->attribute.stride = rm->attribute.width;
 	} else {
