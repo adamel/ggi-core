@@ -1,3 +1,8 @@
+1999-12-18 Andreas Beck [becka@ggi-project.org]
+
+	* display/fbdev/mode.c, display/fbdev/visual.c, default/kgi/box.c, default/kgi/copybox.c, default/kgi/line.c:
+	Fixed up KGI handling.
+
 1999-12-12 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
