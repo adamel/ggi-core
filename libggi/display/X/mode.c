@@ -6,7 +6,7 @@
    Copyright (C) 1997      Jason McMullan	[jmcc@ggi-project.org]
    Copyright (C) 1998      Andreas Beck		[becka@ggi-project.org]
    Copyright (C) 1998      Steve Cheng		[steve@ggi-project.org]
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -132,31 +132,6 @@ int _ggi_x_do_blit(ggi_x_priv *priv, int x, int y, int w, int h)
 
 	return 0;
 }
-
-int _ggi_x_resize(ggi_visual_t vis, int w, int h, ggi_event *ev)
-{
-	ggi_cmddata_switchrequest *swreq;
-        ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
-
-	GGIDPRINT_DRAW("_ggi_x_resize(%p, %dx%d, %p) called\n",
-		       vis, w, h, ev);
-
-	if (priv->viswidth==w && priv->visheight==h) return 1;
-
-	ev->any.size=	sizeof(gii_cmd_nodata_event)+
-			sizeof(ggi_cmddata_switchrequest);
-	ev->any.type=	evCommand;
-	ev->cmd.code=	GGICMD_REQUEST_SWITCH;
-
-	swreq=(ggi_cmddata_switchrequest *) &(ev->cmd.data);
-	swreq->request=	GGI_REQSW_MODE;
-	ggiGetMode(vis,&swreq->mode);
-	swreq->mode.visible.x=w;
-	swreq->mode.visible.y=h;
-
-	return 0;
-}
-
 
 int GGI_X_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
