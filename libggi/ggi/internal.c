@@ -112,25 +112,26 @@ void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 {
 	int i, closest=0;
+	int r = col->r, g = col->g, b = col->b;
 
-	unsigned int closest_dist = (1 << 24) * 4;
+	uint32 closest_dist = (1 << 31);
 
 	for (i=0; i < pal_len; i++) {
-
-		int dr = (col->r - pal[i].r) >> 4;
-		int dg = (col->g - pal[i].g) >> 4;
-		int db = (col->b - pal[i].b) >> 4;
-
-		int dist = (dr*dr) + (dg*dg) + (db*db);
+#undef ABS
+#define ABS(val)	((val) < 0 ? -(val) : val)
+		int dist =
+			ABS(r - pal[i].r) +
+			ABS(g - pal[i].g) +
+			ABS(b - pal[i].b);
+#undef ABS
 
 		if (dist < closest_dist) {
+			if (dist == 0) {
+				/* Exact match */
+				break;
+			}
 			closest = i;
 			closest_dist = dist;
-		}
-
-		if (closest_dist == 0) {
-			/* direct hit */
-			break;
 		}
 	}
 
