@@ -3,16 +3,16 @@
 .\" <http://shell.ipoline.com/~elmert/hacks/docbook2X/> 
 .\" Please send any bug reports, improvements, comments, patches, 
 .\" etc. to Steve Cheng <steve@ggi-project.org>.
-.TH "ggiGAGetState" "3ggi" "01 April 2001" "GGI" "LibGalloc Documentation"
+.TH "ggiGAGetState" "3ggi" "19 May 2001" "GGI" "LibGalloc Documentation"
 .SH NAME
 ggiGAGetState, ggiGASetState \- Get or set the allocation state of a resource.
 .SH SYNOPSIS
 \fB#include <ggi/galloc.h>
 .sp
-enum GA_resource_state ggiGAGetState(ggiGA_resource_handle \fIres\fB);
+enum ggiGA_resource_state ggiGAGetState(ggiGA_resource_handle \fIres\fB);
 .sp
-enum GA_resource_state ggiGASetState(ggiGA_resource_handle \fIres\fB);
-(enum GA_resource_state \fIstate\fB);
+enum ggiGA_resource_state ggiGASetState(ggiGA_resource_handle \fIres\fB,
+enum ggiGA_resource_state \fIstate\fB);
 \fR.SH "DESCRIPTION"
 .PP
 These allow setting/getting the resource's negotiation state.

@@ -3,19 +3,19 @@
 .\" <http://shell.ipoline.com/~elmert/hacks/docbook2X/> 
 .\" Please send any bug reports, improvements, comments, patches, 
 .\" etc. to Steve Cheng <steve@ggi-project.org>.
-.TH "ggiGAGetProperties" "3ggi" "01 April 2001" "GGI" "LibGalloc Documentation"
+.TH "ggiGAGetProperties" "3ggi" "19 May 2001" "GGI" "LibGalloc Documentation"
 .SH NAME
 ggiGAGetProperties, ggiGAGetggiMode, ggiGAGetggiDB, ggiGAClearProperties \- Get a pointer to properties in a LibGAlloc request list
 .SH SYNOPSIS
 \fB#include <ggi/galloc.h>
 .sp
-struct GA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle \fIhandle\fB);
+struct ggiGA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle \fIhandle\fB);
 .sp
 struct ggi_mode *ggiGAGetggiMode(ggiGA_resource_handle \fIhandle\fB);
 .sp
 struct ggi_directbuffer *ggiGAGetggiDB(ggiGA_resource_handle \fIhandle\fB);
 .sp
-int ggiGAClearProperties(struct GA_ResourceProperties *\fIprops\fB);
+int ggiGAClearProperties(struct ggiGA_ResourceProperties *\fIprops\fB);
 \fR.SH "DESCRIPTION"
 .PP
 These functions allow data contained in the resource with handle res to be

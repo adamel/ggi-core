@@ -3,7 +3,7 @@
 .\" <http://shell.ipoline.com/~elmert/hacks/docbook2X/> 
 .\" Please send any bug reports, improvements, comments, patches, 
 .\" etc. to Steve Cheng <steve@ggi-project.org>.
-.TH "ggiGAInit" "3ggi" "01 April 2001" "GGI" "LibGalloc Documentation"
+.TH "ggiGAInit" "3ggi" "19 May 2001" "GGI" "LibGalloc Documentation"
 .SH NAME
 ggiGAInit, ggiGAExit, ggiGAAttach, ggiGADetech \- Extension management functions for LibGAlloc.
 .SH SYNOPSIS
@@ -15,7 +15,7 @@ int ggiGAAttach(ggi_visual_t \fIvis\fB);
 .sp
 int ggiGADetach(ggi_visual_t \fIvis\fB);
 .sp
-int ggiGExit(void);
+int ggiGAExit(void);
 \fR.SH "DESCRIPTION"
 .PP
 These are the standard LibGGI extension management functions for the
@@ -31,7 +31,7 @@ the named visual.
 ggiGADetach, if successful, will clean up all resources involved in
 providing the named visual with the LibGAlloc API.
 .PP
-ggiGAInit will free all resources associated with an instance of
+ggiGAExit will free all resources associated with an instance of
 LibGAlloc.
 .SH "RETURN VALUE"
 .PP
