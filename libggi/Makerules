@@ -50,9 +50,9 @@ endif
 
 # XXX perhaps this should go elsewhere
 _GNU_COPTS   = -O2 -funroll-loops -fomit-frame-pointer $($(cpu)$(compilertype)OPT)
-_GNU_DFLAGS  = -Wall -Wstrict-prototypes -g -DDEBUG
+_GNU_DFLAGS  = -pedantic -Wall -Wstrict-prototypes -g -DDEBUG
 
-COPTS =$($(compilertype)COPTS) -pedantic
+COPTS =$($(compilertype)COPTS)
 DFLAGS=$($(compilertype)DFLAGS) -DGGICONFFILE=\"$(TAG1)$(CONFDIR)/libggi.conf\"
 
 define _INCS
