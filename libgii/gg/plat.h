@@ -61,6 +61,10 @@ extern void	*_gg_global_mutex;
 /* Solaris */
 # if defined(sun)
 #   define _POSIX_SOURCE
+
+    /* on solaris, HAVE_DLOPEN isn't defined
+     * although configure finds dlopen... */
+#   define HAVE_DLOPEN
 # endif
 
 /* other posix systems */
