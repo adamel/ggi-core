@@ -36,6 +36,12 @@ static uint32 basic_trans(int sym)
 
 		case KT_LATIN: 
 		case KT_LETTER: 
+			if (val == 0x7f) {
+				/* For some odd reason, Linux considers
+				 * backspace to be 0x7f (^?).
+				 */
+				return 0x08;  /* ^H */
+			}
 			return val;
 
 		case KT_FN:
@@ -46,8 +52,10 @@ static uint32 basic_trans(int sym)
 			}
 			break;
 
-		case KT_CONS: return GII_KEY(GII_KT_CONS, val);
-		case KT_META: return GII_KEY(GII_KT_META, val);
+		case KT_CONS: 
+			return GII_KEY(GII_KT_CONS, val);
+		case KT_META: 
+			return GII_KEY(GII_KT_META, val);
 
 		case KT_SPEC:
 		case KT_PAD:
@@ -180,6 +188,8 @@ uint32 _gii_linkey_labeltrans(int keysym, int shift)
 	    (GIIUC_agrave <= label && label <= GIIUC_thorn &&
 	     label != GIIUC_Division)) {
 
+		/* Labels should be uppercase */
+
 		return label - 0x20;
 	}
 
@@ -226,9 +236,9 @@ uint32 _gii_linkey_symtrans(int keysym, int shift)
 
 #ifdef WANT_TRANSLATE_SHIFT
 
-#define SHIFT_MODS  ((1<<KG_SHIFT) | (1<<KG_SHIFTL) | (1<<KG_SHIFTR))
-#define CTRL_MODS   ((1<<KG_CTRL)  | (1<<KG_CTRLL) | (1<<KG_CTRLR))
-#define ALT_MODS    ((1<<KG_ALT)   | (1<<KG_ALTGR))
+//#define SHIFT_MODS  ((1<<KG_SHIFT) | (1<<KG_SHIFTL) | (1<<KG_SHIFTR))
+//#define CTRL_MODS   ((1<<KG_CTRL)  | (1<<KG_CTRLL) | (1<<KG_CTRLR))
+//#define ALT_MODS    ((1<<KG_ALT)   | (1<<KG_ALTGR))
 
 int _gii_linkey_shifttrans(int shift)
 {
