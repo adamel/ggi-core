@@ -61,7 +61,11 @@ gg_module ggWin32DLOpen(const char *filename)
 			sizeof(message),
 			NULL);
 
+#ifdef HAVE_SNPRINTF
 		snprintf(error_str, PATH_MAX, "%s: %s", filename, message);
+#else
+		sprintf(error_str, "%s: %s", filename, message);
+#endif
 	}
 	
 	return ret;

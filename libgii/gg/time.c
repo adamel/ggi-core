@@ -41,6 +41,12 @@
 #include <stdint.h>
 #endif
 
+#ifndef INT64_C
+#ifdef _MSC_VER
+#define INT64_C(val) val##ui64
+#endif
+#endif
+
 /* Subtract timeval tv1 from timeval tv2, leaving the result in tv2. */
 #define TVDIF(tv1, tv2) \
 tv2.tv_sec -= tv1.tv_sec;				\
