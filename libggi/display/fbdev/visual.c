@@ -61,7 +61,7 @@ switched_away(void *arg)
 	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT_MISC("display-fbdev: switched_away() called\n");
-	if (!priv->dohalt) {
+	if (!priv->dohalt && !priv->switchpending) {
 		gii_event ev;
 		ggi_cmddata_switchrequest *data;
 		
