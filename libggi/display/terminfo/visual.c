@@ -30,6 +30,16 @@
 	pthread_mutex_t _tivisual_ncurses_mutex = PTHREAD_MUTEX_INITIALIZER;
 #endif
 
+void _GGIfreedbs(ggi_visual *vis) {
+	int i;
+
+	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+		free(LIBGGI_APPBUFS(vis)[i]->write);
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
+	}
+}
+
+
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
 	struct TIhooks *tiinfo;
@@ -68,7 +78,6 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	tiinfo = (struct TIhooks *)_ggi_malloc(sizeof(struct TIhooks));
 
-	tiinfo->origin.x = tiinfo->origin.y = 0;
 	tiinfo->splitline = 0;
 
 	tiinfo->virgin = 1;
@@ -184,13 +193,14 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	unlock_ncurses();
  
 	LIBGGI_PRIVATE(vis) = tiinfo;
-	LIBGGI_FB_LINEAR(vis) = NULL;
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	/* mode management */
 	vis->opdisplay->flush     = GGIflush;
 	vis->opdisplay->getmode   = GGIgetmode;
 	vis->opdisplay->setmode   = GGIsetmode;
 	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->getapi    = GGIgetapi;
 	vis->opdisplay->setflags  = GGIsetflags;
 
 	/* event management */
@@ -225,12 +235,13 @@ int GGIdlcleanup(ggi_visual *vis) {
 				fclose(tiinfo->f_out);
 			}
 		}
-		if ( LIBGGI_FB_LINEAR(vis) != NULL ) {
-			free(LIBGGI_FB_LINEAR(vis));
-			LIBGGI_FB_LINEAR_SIZE(vis) = 0;
-		}
+
+		_GGIfreedbs(vis);
+
 		free(tiinfo);
 	}	
+
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }

@@ -26,6 +26,8 @@
 #include "TIvisual.h"
 #include "ggi-dl.h"
 
+#include "../common/pixfmt-setup.inc"
+
 int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
 	struct TIhooks *tiinfo;
@@ -43,9 +45,6 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 		return -EINVAL;
 	if ( ( y < 0 ) || ( y > ( mode->virt.y - mode->visible.y ) ) )
 		return -EINVAL;
-
-	tiinfo->origin.x = x;
-	tiinfo->origin.y = y;
 
 	vis->origin_x=x;
 	vis->origin_y=y;
@@ -96,43 +95,59 @@ int GGIflush(ggi_visual *vis)
 	return 0;
 }
 
-static int _GGIloadstub(ggi_visual *vis, ggi_suggest *sug)
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	int status;
-	status = ( _ggiOpenDL(vis, sug->name, sug->args) == NULL );
-	if ( status ) {
-		fprintf(stderr, "display-terminfo: Unable to load an "
-				"appropriate library for %s (%s)\n", sug->name,
-				sug->args);
-	} else {
-		DPRINT("display-terminfo: Loaded %s (%s)\n", sug->name, sug->args);
+	switch(num) {
+		case 0:
+			strcpy(apiname, "display-terminfo");
+			strcpy(arguments, "");
+			return 0;
+		case 1:
+			strcpy(apiname, "generic-stubs");
+			strcpy(arguments, "");
+			return 0;
+		case 2:
+			switch (LIBGGI_MODE(vis)->graphtype) {
+				case GT_TEXT16: strcpy(apiname, "generic-text-16"); break;
+				case GT_TEXT32: strcpy(apiname, "generic-text-32"); break;
+				default: return -1;
+			}
+
+			strcpy(arguments, "");
+			return 0;
 	}
-	return status;
+
+	return -1;
+}
+
+static int _GGIloadstubs(ggi_visual *vis)
+{
+	int i, status;
+	char sugname[256];
+	char args[256];
+
+	for(i = 1; GGIgetapi(vis, i, sugname, args)==0; i++) {
+		status = ( _ggiOpenDL(vis, sugname, args) == NULL );
+		if ( status ) {
+			fprintf(stderr, "display-terminfo: Unable to load an "
+					"appropriate library for %s (%s)\n", sugname,
+					args);
+			return status;
+		} else {
+			DPRINT("display-terminfo: Loaded %s (%s)\n", sugname, args);
+		}
+	}
+
+	return 0;
 }
 
 static int _GGIdomode(ggi_visual *vis)
 {
-	ggi_suggest sug;
-	struct TIhooks *tiinfo;
-
-	tiinfo = LIBGGI_PRIVATE(vis);
+	struct TIhooks *tiinfo = LIBGGI_PRIVATE(vis);
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
-	_ggiSetupMode(vis);
 
-	strcpy(sug.name, "generic-stubs");
-	strcpy(sug.args, "");
-
-	_GGIloadstub(vis, &sug);
-
-	switch (LIBGGI_MODE(vis)->graphtype) {
-		case GT_TEXT16: strcpy(sug.name, "generic-text-16"); break;
-		case GT_TEXT32: strcpy(sug.name, "generic-text-32"); break;
-		default: return -EINVAL;
-	}
-	strcpy(sug.args, "");
-
-	_GGIloadstub(vis, &sug);
+	_GGIloadstubs(vis);
 
 	vis->opdraw->setorigin = GGIsetorigin;
 #if 0
@@ -148,7 +163,7 @@ static int _GGIdomode(ggi_visual *vis)
 #endif
 
 	tiinfo->virgin = 0;
-	tiinfo->origin.x = tiinfo->origin.y = 0;
+	vis->origin_x = vis->origin_y = 0;
 	tiinfo->splitline = LIBGGI_MODE(vis)->visible.y;
 
 	lock_ncurses();
@@ -163,8 +178,6 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 {
 	struct TIhooks *tiinfo;
 	int status;
-	void *fb;
-	size_t fb_size;
 
 	tiinfo = LIBGGI_PRIVATE(vis);
 
@@ -183,16 +196,20 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
 		tm->dpp.x, tm->dpp.y);
 
-	if (LIBGGI_FB_LINEAR(vis) != NULL) {
-		free(LIBGGI_FB_LINEAR(vis));
-		LIBGGI_FB_LINEAR(vis) = NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
-	}
+	_GGIfreedbs(vis);
 
-	fb_size = ( ( tm->graphtype == GT_TEXT16 ) ? 2 : 4 ) * tm->virt.x * tm->virt.y;
-	fb = _ggi_malloc(fb_size);
-	LIBGGI_FB_LINEAR(vis) = fb;
-	LIBGGI_FB_LINEAR_SIZE(vis) = fb_size / ( ( tm->graphtype == GT_TEXT16 ) ? 2 : 4 );
+	PIXFMT_SETUP(LIBGGI_PIXFMT(vis), tm->graphtype);
+
+	/* These are private or public buffers ? (-steve) */
+
+	_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
+	LIBGGI_PRIVBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_PRIVBUFS(vis)[0]->frame = 0;
+	LIBGGI_PRIVBUFS(vis)[0]->read  =
+	LIBGGI_PRIVBUFS(vis)[0]->write = _ggi_malloc(LIBGGI_FB_SIZE(tm));
+	LIBGGI_PRIVBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.stride = tm->virt.x * GT_SIZE(tm->graphtype) / 8;
+	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	memcpy(LIBGGI_MODE(vis), tm, sizeof(ggi_mode));
 
@@ -241,6 +258,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 
 int GGIsetflags(ggi_visual *vis, ggi_flags flags)
 {
+	/* Doesn't support sync mode */
 	LIBGGI_FLAGS(vis) = flags;
 	return 0;
 }

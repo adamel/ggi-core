@@ -118,9 +118,9 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		ggi_mode *mode;
 		int fb_height, vis_width, vis_height;
 
-		fb_walk = LIBGGI_FB_LINEAR(vis);
-		fb_width = LIBGGI_FB_WIDTH(vis);
-		fb_height = LIBGGI_FB_HEIGHT(vis);
+		fb_walk = LIBGGI_CURREAD(vis);
+		fb_width = LIBGGI_VIRTX(vis);
+		fb_height = LIBGGI_VIRTY(vis);
 
 		tiinfo = LIBGGI_PRIVATE(vis);
 
@@ -131,7 +131,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		x_limit = ( width < vis_width ) ? width : vis_width;
 		y_limit = ( height < vis_height ) ? height : vis_height;
 
-		fb_walk += ( tiinfo->origin.x + tiinfo->origin.y * fb_width );
+		fb_walk += ( vis->origin_x + vis->origin_y * fb_width );
 
 		splitline = tiinfo->splitline;
 
@@ -142,7 +142,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 
 	for ( y = 0 ; y < y_limit ; y++ ) {
 		if ( y == splitline ) {
-			fb_walk = LIBGGI_FB_LINEAR(vis);
+			fb_walk = LIBGGI_CURREAD(vis);
 		}
 		for ( x = 0 ; x < x_limit ; x++ ) {
 			linebuffer[x] = map_text16_to_ncurses(vis, fb_walk[x]);
@@ -176,9 +176,9 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 		ggi_mode *mode;
 		int fb_height, vis_width, vis_height;
 
-		fb_walk = LIBGGI_FB_LINEAR(vis);
-		fb_width = LIBGGI_FB_WIDTH(vis);
-		fb_height = LIBGGI_FB_HEIGHT(vis);
+		fb_walk = LIBGGI_CURREAD(vis);
+		fb_width = LIBGGI_VIRTX(vis);
+		fb_height = LIBGGI_VIRTY(vis);
 
 		tiinfo = LIBGGI_PRIVATE(vis);
 
@@ -189,7 +189,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 		x_limit = ( width < vis_width ) ? width : vis_width;
 		y_limit = ( height < vis_height ) ? height : vis_height;
 
-		fb_walk += tiinfo->origin.x + tiinfo->origin.y * fb_width;
+		fb_walk += vis->origin_x + vis->origin_y * fb_width;
 		splitline = tiinfo->splitline;
 
 		buffer_size = sizeof(chtype) * width;
@@ -199,7 +199,7 @@ static int paint_ncurses_window32(ggi_visual *vis, WINDOW *win, int width,
 
 	for ( y = 0 ; y < y_limit ; y++ ) {
 		if ( y == splitline ) {
-			fb_walk = LIBGGI_FB_LINEAR(vis);
+			fb_walk = LIBGGI_CURREAD(vis);
 		}
 		for ( x = 0 ; x < x_limit ; x++ ) {
 			linebuffer[x] = map_text32_to_ncurses(vis,
