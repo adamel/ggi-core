@@ -59,8 +59,8 @@ __END_DECLS
 #define GALLOCDEBUG_LIBS		(1<<6)	/*  64 */
 #define GALLOCDEBUG_EVENTS		(1<<7)	/* 128 */
 
-#define GALLOCDEBUG_ALL	0xffffffff
-
+#define GALLOCDEBUG_ALL		0x7fffffff
+#define GALLOCDEBUG_SYNC	0x80000000
 
 #define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
 
@@ -99,127 +99,35 @@ __END_DECLS
 
 #else /* __GNUC__ */
 
+
 __BEGIN_DECLS
 
-static inline void GALLOCDPRINT(const char *form,...)
-{
+
 #ifdef DEBUG
-	if (_gallocDebugState) {
-		va_list args;
-
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
+#define GALLOCDPRINTIF(mask) do {                \
+    if (_gallocDebugState & mask) {              \
+	    va_list args;                        \
+	    fprintf(stderr, "LibGALLOC: ");      \
+	    va_start(args, form);                \
+	    vfprintf(stderr, form, args);        \
+	    va_end(args);                        \
+	    if (_gallocDebugSync) fflush(stderr);\
+    }                                            \
+} while(0)
+#else
+#define GALLOCDPRINTIF(mask)  do{}while(0)
 #endif
-}
 
-static inline void GALLOCDPRINT_CORE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_CORE) {
-		va_list args;
 
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
+static inline void GALLOCDPRINT(const char *form,...)        { GALLOCDPRINTIF(GALLOCDEBUG_ALL);    }
+static inline void GALLOCDPRINT_CORE(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_CORE);   }
+static inline void GALLOCDPRINT_TARGET(const char *form,...) { GALLOCDPRINTIF(GALLOCDEBUG_TARGET); }
+static inline void GALLOCDPRINT_SHARE(const char *form,...)  { GALLOCDPRINTIF(GALLOCDEBUG_SHARE);  }
+static inline void GALLOCDPRINT_MODE(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_MODE);   }
+static inline void GALLOCDPRINT_MISC(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_MISC);   }
+static inline void GALLOCDPRINT_LIBS(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_LIBS);   }
+static inline void GALLOCDPRINT_EVENTS(const char *form,...) { GALLOCDPRINTIF(GALLOCDEBUG_EVENTS); }
 
-static inline void GALLOCDPRINT_TARGET(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_TARGET) {
-		va_list args;
-
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GALLOCDPRINT_SHARE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_SHARE) {
-		va_list args;
-
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GALLOCDPRINT_MODE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_DRAW) {
-		va_list args;
-
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GALLOCDPRINT_MISC(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_MISC) {
-		va_list args;
-
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GALLOCDPRINT_LIBS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_LIBS) {
-		va_list args;
-
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GALLOCDPRINT_EVENTS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_gallocDebugState & GALLOCDEBUG_EVENTS) {
-		va_list args;
-
-		fprintf(stderr, "LibGALLOC");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_gallocDebugSync) fflush(stderr);
-	}
-#endif
-}
 
 __END_DECLS
 
