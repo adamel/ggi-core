@@ -30,30 +30,43 @@
 #include <ggi/gg.h>
 #include "plat.h"
 
-static int            _ggLibIsUp=0;
+void		*_gg_global_mutex = NULL;
+static int	 _ggLibIsUp = 0;
 
 int  _ggInitLocks(void);
 void _ggExitLocks(void);
 
 int ggInit(void)
 {
-	_ggLibIsUp++;
-	if (_ggLibIsUp>1) return 0;    /* Initialize only at first call. */
+	int ret;
+	if (_ggLibIsUp > 0) {
+		/* Initialize only at first call. */
+		_ggLibIsUp++;
+		return 0;
+	}
+	ret = _ggInitLocks();
+	if (ret != 0) return ret;
 
-	return _ggInitLocks();
+	if ((_gg_global_mutex = ggLockCreate()) == NULL) {
+		_ggExitLocks();
+		return GGI_EUNKNOWN;
+	}
+
+	_ggLibIsUp++;
+	return 0;
 }
 
 int ggExit(void)
 {
 	if (!_ggLibIsUp) return GGI_ENOTALLOC;
 
-	if (_ggLibIsUp > 1) {
-		_ggLibIsUp--;
+	_ggLibIsUp--;
+	if (_ggLibIsUp > 0) {
 		return _ggLibIsUp;
 	}
 
+	ggLockDestroy(_gg_global_mutex);
 	_ggExitLocks();
-	_ggLibIsUp=0;
 
 	return 0;
 }

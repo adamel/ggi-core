@@ -361,6 +361,8 @@ static int GII_linux_kbd_close(gii_input *inp)
 	free(kk);
 	inp->priv = NULL;
 
+	ggUnregisterCleanup((ggcleanup_func *)GII_linux_kbd_close, (void *)inp);
+
 	DPRINT("Linux_kbd: exit OK.\n");
 
 	return 0;
@@ -385,12 +387,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return -1;
 	}
 	
-	/* We leave these on the default handlers
-	 *	inp->GIIseteventmask = _GIIstdseteventmask;
-	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
-	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
-	 */
-	 
+	/* Make sure the keyboard is reset when the app terminates */
+	ggRegisterCleanup((ggcleanup_func *)GII_linux_kbd_close, (void *)inp);
+
 	inp->GIIeventpoll = GII_keyboard_poll;
 	inp->GIIclose = GII_linux_kbd_close;
 

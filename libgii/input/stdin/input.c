@@ -168,6 +168,26 @@ static gii_cmddata_getdevinfo stdin_devinfo={
 	0				/* no valuators */
 };
 
+static int GII_stdin_close(gii_input *inp)
+{
+	stdin_priv *priv = STDIN_PRIV(inp);
+
+#ifdef USE_TERMIOS
+	if (priv->rawmode) {
+		if (tcsetattr(0, TCSANOW, &priv->old_termios) < 0) {
+			perror("input-stdin: tcsetattr failed");
+		}
+		ggUnregisterCleanup((ggcleanup_func *)GII_stdin_close,
+				    (void *)inp);
+	}
+#endif
+	free(priv);
+
+	DPRINT_MISC("input-stdin: closed\n");
+
+	return 0;
+}
+
 #ifdef USE_TERMIOS
 static void GII_stdin_setraw(gii_input *inp)
 {
@@ -188,28 +208,14 @@ static void GII_stdin_setraw(gii_input *inp)
 	newt.c_cc[VTIME] = 0;
 
 	if (tcsetattr(0, TCSANOW, &newt) < 0) {
+		priv->rawmode = 0;
 		perror("input-stdin: tcsetattr failed");
+	} else {
+		ggRegisterCleanup((ggcleanup_func *)GII_stdin_close,
+				  (void *)inp);
 	}
 }
 #endif
-
-static int GII_stdin_close(gii_input *inp)
-{
-	stdin_priv *priv = STDIN_PRIV(inp);
-
-#ifdef USE_TERMIOS
-	if (priv->rawmode) {
-		if (tcsetattr(0, TCSANOW, &priv->old_termios) < 0) {
-			perror("input-stdin: tcsetattr failed");
-		}
-	}
-#endif
-	free(priv);
-
-	DPRINT_MISC("input-stdin: closed\n");
-
-	return 0;
-}
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {

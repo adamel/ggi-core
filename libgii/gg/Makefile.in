@@ -93,7 +93,8 @@ gii_conffile = @gii_conffile@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
 lib_LTLIBRARIES = libgg.la
-libgg_la_SOURCES = conf.c debug.c dl.c parse.c misc.c init.c ${MUTEXSRC}
+libgg_la_SOURCES = cleanup.c conf.c debug.c dl.c init.c misc.c parse.c \
+	${MUTEXSRC}
 libgg_la_LDFLAGS = -version-info 0:1
 
 EXTRA_libgg_la_SOURCES = intlock.c ptlock.c dlptlock.c
@@ -114,7 +115,8 @@ X_LIBS = @X_LIBS@
 X_EXTRA_LIBS = @X_EXTRA_LIBS@
 X_PRE_LIBS = @X_PRE_LIBS@
 libgg_la_DEPENDENCIES = 
-libgg_la_OBJECTS =  conf.lo debug.lo dl.lo parse.lo misc.lo init.lo
+libgg_la_OBJECTS =  cleanup.lo conf.lo debug.lo dl.lo init.lo misc.lo \
+parse.lo
 CFLAGS = @CFLAGS@
 COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -126,8 +128,9 @@ DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
 TAR = tar
 GZIP = --best
-DEP_FILES =  .deps/conf.P .deps/debug.P .deps/dl.P .deps/dlptlock.P \
-.deps/init.P .deps/intlock.P .deps/misc.P .deps/parse.P .deps/ptlock.P
+DEP_FILES =  .deps/cleanup.P .deps/conf.P .deps/debug.P .deps/dl.P \
+.deps/dlptlock.P .deps/init.P .deps/intlock.P .deps/misc.P \
+.deps/parse.P .deps/ptlock.P
 SOURCES = $(libgg_la_SOURCES) $(EXTRA_libgg_la_SOURCES)
 OBJECTS = $(libgg_la_OBJECTS)
 

@@ -46,6 +46,18 @@ int ggExit(void);
 
 /*
 ******************************************************************************
+ Functions for adding and removing cleanup callbacks
+******************************************************************************
+*/
+
+typedef void (ggcleanup_func)(void *);
+
+int ggRegisterCleanup(ggcleanup_func *func, void *arg);
+
+int ggUnregisterCleanup(ggcleanup_func *func, void *arg);
+
+/*
+******************************************************************************
  Misc functions
 ******************************************************************************
 */

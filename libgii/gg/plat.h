@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   LibGG platform specific definitions
+   LibGG internal definitions
 
    Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
   
@@ -34,6 +34,8 @@
 #include <unistd.h>
 #endif
 
+/* Mutex for protecting LibGG global data */
+extern void	*_gg_global_mutex;
 
 #if defined(__GNUC__) && !defined(inline)
 #define inline __inline__
