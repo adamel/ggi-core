@@ -280,6 +280,7 @@ Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
+include/ggi/internal/mmutil/Makefile
 include/ggi/display/Makefile
 mmutil/Makefile
 galloc/Makefile
