@@ -1,6 +1,6 @@
 /*
- * demo.c - (c) 1997 Andreas Beck   becka@sunserver1.rz.uni-duesseldorf.de
- *              1997 Jason McMullan jmcc@ggi-project.org
+ * demo.c - written in 1997 by Andreas Beck   becka@ggi-project.org
+ *                     1997 by Jason McMullan jmcc@ggi-project.org
  *
  *   This software is placed in the public domain and can be used freely
  *   for any purpose. It comes without any kind of warranty, either
