@@ -31,7 +31,7 @@
 
 static struct ggi_auto_Target targetList[] =
 {
-	{ "display-x", "-noshm", probe_X  },
+	{ "display-x", NULL, probe_X  },
 	{ "display-aa", NULL, probe_AA },
 };
 
