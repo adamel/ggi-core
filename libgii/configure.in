@@ -567,5 +567,6 @@ include/ggi/input/Makefile
 include/ggi/internal/Makefile
 doc/Makefile
 doc/man/Makefile
+m4/Makefile
 libgii.conf
 )
