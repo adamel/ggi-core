@@ -417,10 +417,6 @@ if test "x$ac_cv_func_sched_yield" = "xno"; then
 	AC_DEFINE(HAVE_SCHED_YIELD))
 fi
 
-if test "x$ac_cv_func_dlopen" = "xno"; then
-  AC_CHECK_LIB(dl, dlopen, GGDLLIBS="$GGDLLIBS -ldl")
-fi
-
 if test "$mutextype" != "builtin"; then
   AC_MSG_CHECKING(for pthread_mutex_init in -lpthread)
   if test "x$ac_cv_header_pthread_h" = "xyes"; then
