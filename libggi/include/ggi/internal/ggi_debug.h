@@ -31,9 +31,7 @@
 
 #include <stdarg.h>
 #include <stdio.h>
-#include <ggi/types.h>
-#include <ggi/gg.h>
-#include <ggi/ggi-defs.h>
+#include <ggi/types.h>	/* needed for uint32 */
 
 
 __BEGIN_DECLS
