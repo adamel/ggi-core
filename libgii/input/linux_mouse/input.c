@@ -396,7 +396,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			len = readlink(devname, buf, 1024);
 			if (len > 0 && len < 1024) {
 				buf[len] = '\0';
-				if (strncmp(devname, "/dev/gpm", 8) == 0) {
+				if (strstr(buf, "gpm") != NULL) {
 					strcpy(protname, "msc");
 					return;
 				}
