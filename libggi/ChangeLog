@@ -1,3 +1,20 @@
+1999-04-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* README, INSTALL, doc/env.txt:
+	Updated docs for the release.
+
+	* configure.in:
+	The confdir now defaults to PREFIX/etc/ggi instead of /etc/ggi.
+
+	* libggi.conf.in, extensions/misc/libggimisc.conf.in:
+	Use @ggi_libdir@ instead of @prefix@/lib in .root
+
+	* display/glide/mode.c, display/glide/visual.c:
+	Disabled non-working DirectBuffer support for the release.
+
+	* programs/util/inputdump.c:
+	Don't pass invalid argv[0] to fprintf().
+
 1999-03-31 Steve Cheng [steve@ggi-project.org]
 
 	* man/*.3ggi:
