@@ -42,7 +42,11 @@ typedef double ggi_float;
 
 #ifndef _INTERNAL_LIBGGI
 /* Opaque pointer types.
-   This little magic gains us some type checking. */
+   This little magic gains us some type checking. 
+   ANSI warning: If you have a really really weird machine (one that has 
+   different pointer sizes or types for different pointed-to objects), 
+   you might need to typedef void *ggi_*_t; instead.
+ */
 struct ggi_h_dummy1 { char dummy1; };
 struct ggi_h_dummy2 { char dummy2; };
 typedef struct ggi_h_dummy1 *ggi_visual_t;
