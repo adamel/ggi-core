@@ -362,7 +362,8 @@ static void show_pmove(gii_pmove_event *ev)
 		draw_inp_mouserel(cur_dev, 0, dx);
 		draw_inp_mouserel(cur_dev, 1, dy);
 		draw_inp_mouserel(cur_dev, 2, dz);
-		draw_inp_mouserel(cur_dev, 3, dw);
+		/* We multiply by eight to make the bar more visible */
+		draw_inp_mouserel(cur_dev, 3, dw*8);
 
 		cur_dev->cur_x += dx;  cur_dev->cur_y += dy;
 		cur_dev->cur_z += dz;  cur_dev->cur_w += dw;
