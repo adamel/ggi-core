@@ -20,19 +20,23 @@ stars subdemo checkmode te_demo flying_ggis rds
 ifeq ($(OS),OSF1)
 starsSHBINLDLIBS=-lm
 flying_ggisSHBINLDLIBS=-lm
-else
+endif
+
 ifeq ($(OS),SunOS)
 demoSHBINLDLIBS=-lposix4
 saverSHBINLDLIBS=-lposix4
-else
+endif
+
 ifeq ($(OS),IRIX)
 demoSHBINLDLIBS=-lm
 endif
-endif
+
+ifeq ($(OS),Linux)
+SHBINS += sndshow
 endif
 
 ifeq ($(TARG_kgi),on)
-SHBINS += tunemode sndshow
+SHBINS += tunemode 
 endif
 
 SOURCES=$(SHBINS:%=%.c)
