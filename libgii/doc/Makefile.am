@@ -1,3 +1,3 @@
-SUBDIRS = docbook man
+SUBDIRS = man
 
 EXTRA_DIST = env.txt inputs.txt
