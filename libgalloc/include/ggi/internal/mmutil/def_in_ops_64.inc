@@ -7,13 +7,13 @@
    You should supply the following as macros/variables:
 
    bB is a pointer to an 8-byte buffer, aligned on a 64-bit boundary,
-	containing either a u_int64_t or s_int64_t
+	containing either a uint64_t or sint64_t
    bP is a pointer to the batchparm being processed, and must be of 
         type (batchparm *)
 */
 
 
-  if (bP->parmtype & BO_PT_INVERT) *((u_int64_t *)bB) = ~*((u_int64_t *)bB);
+  if (bP->parmtype & BO_PT_INVERT) *((uint64_t *)bB) = ~*((uint64_t *)bB);
   if (bP->parmtype & BO_PT_SINT) {
     switch (bP->parmtype & BO_PT_IN_ARG_MASK) {
     case 0:
@@ -46,25 +46,25 @@
     case 0:
       break;
     case BO_PT_IN_CMP_EQ:
-      *((u_int64_t *)bB) = (*((u_int64_t *)bB) == bP->arg.u64);
+      *((uint64_t *)bB) = (*((uint64_t *)bB) == bP->arg.u64);
       break;
     case BO_PT_IN_CMP_LT:
-      *((u_int64_t *)bB) = (*((u_int64_t *)bB) < bP->arg.u64);
+      *((uint64_t *)bB) = (*((uint64_t *)bB) < bP->arg.u64);
       break;
     case BO_PT_IN_CMP_LTE:
-      *((u_int64_t *)bB) = (*((u_int64_t *)bB) <= bP->arg.u64);
+      *((uint64_t *)bB) = (*((uint64_t *)bB) <= bP->arg.u64);
       break;
     case BO_PT_IN_CMP_GT:
-      *((u_int64_t *)bB) = (*((u_int64_t *)bB) > bP->arg.u64);
+      *((uint64_t *)bB) = (*((uint64_t *)bB) > bP->arg.u64);
       break;
     case BO_PT_IN_CMP_GTE:
-      *((u_int64_t *)bB) = (*((u_int64_t *)bB) >= bP->arg.u64);
+      *((uint64_t *)bB) = (*((uint64_t *)bB) >= bP->arg.u64);
       break;
     case BO_PT_IN_CMP_NE:
-      *((u_int64_t *)bB) = (*((u_int64_t *)bB) != bP->arg.u64);
+      *((uint64_t *)bB) = (*((uint64_t *)bB) != bP->arg.u64);
       break;
     case BO_PT_IN_ADD:
-      *((u_int64_t *)bB) += bP->arg.u64;
+      *((uint64_t *)bB) += bP->arg.u64;
       break;
     }
   }
