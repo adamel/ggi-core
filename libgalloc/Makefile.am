@@ -7,4 +7,4 @@ ggiconfdata_DATA = galloc.conf
 
 DISTCLEANFILES = galloc.conf
 
-EXTRA_DIST = autogen.sh checkversion.sh
+EXTRA_DIST = autogen.sh checkversion.sh genlibtool.in
