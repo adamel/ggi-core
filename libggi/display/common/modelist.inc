@@ -1,0 +1,110 @@
+/* 
+   Functions to handle GGI_AUTO for targets with a list of modes.
+
+   Copyright (C) 1998 Marcus Sundberg - marcus@ggi-project.org
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*/
+
+static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
+{
+	int i=0, bestw=0, besth=0;
+	int wantw=tm->visible.x, wanth=tm->visible.y;
+	for (i=0; gm[i].bpp != 0; i++) {
+		if (gm[i].gt != tm->graphtype)
+			continue;
+		if ((gm[i].w == wantw || wantw == GGI_AUTO) &&
+		    (gm[i].h == wanth || wanth == GGI_AUTO)) {
+			tm->visible.x=gm[i].w;
+			tm->visible.y=gm[i].h;
+			return 0;
+		}
+		if (((gm[i].w >= bestw &&
+		      bestw <= wantw) || wantw == GGI_AUTO) &&
+		    ((gm[i].h >= besth &&
+		      besth <= wanth) || wanth == GGI_AUTO)) {
+			bestw = gm[i].w;
+			besth = gm[i].h;
+		}
+	}
+	if (bestw == 0)
+		return 1;
+	tm->visible.x=bestw;
+	tm->visible.y=besth;
+	return -1;
+}
+
+static int _GGIgethighbpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
+{
+	int i=0, bestw=0, besth=0, bestbpp=0;
+	int wantw=tm->visible.x, wanth=tm->visible.y,
+		wantbpp=ggiGT2BPP(tm->graphtype);
+	for (i=0; gm[i].bpp != 0; i++) {
+		if (((gm[i].w >= bestw &&
+		      bestw <= wantw) || wantw == GGI_AUTO) &&
+		    ((gm[i].h >= besth &&
+		      besth <= wanth) || wanth == GGI_AUTO) &&
+		     (gm[i].bpp >= bestbpp && bestbpp <= wantbpp)) {
+			bestw = gm[i].w;
+			besth = gm[i].h;
+			bestbpp = gm[i].bpp;
+			continue;
+		}
+	}
+	tm->visible.x=bestw;
+	tm->visible.y=besth;
+	tm->graphtype=ggiBPP2GT(bestbpp);
+	
+	return 0;
+
+}
+
+static int _GGIcheckautobpp(ggi_visual *vis,ggi_mode *tm, ggi_modelist *gm)
+{
+	int i=0, ret=0, bestw=0, besth=0, bestbpp=0, gotmode=0;
+	int wantw=tm->visible.x, wanth=tm->visible.y;
+	for (i=0; gm[i].bpp != 0; i++) {
+		if ((gm[i].w == wantw || wantw == GGI_AUTO) &&
+		    (gm[i].h == wanth || wanth == GGI_AUTO)) {
+			if (gm[i].bpp >= bestbpp) {
+				bestw = gm[i].w;
+				besth = gm[i].h;
+				bestbpp = gm[i].bpp;
+				gotmode=1;
+			}
+		}
+		if (gotmode)
+			continue;
+		if (((gm[i].w >= bestw &&
+		     bestw <= wantw) || wantw == GGI_AUTO) &&
+		    ((gm[i].h >= besth &&
+		      besth <= wanth) || wanth == GGI_AUTO) &&
+		    gm[i].bpp >= bestbpp) {
+			bestw = gm[i].w;
+			besth = gm[i].h;
+			bestbpp = gm[i].bpp;
+		}
+	}
+	if (gotmode) {
+		ret = 0;
+	} else
+		ret = -1;
+	tm->visible.x=bestw;
+	tm->visible.y=besth;
+	tm->graphtype=ggiBPP2GT(bestbpp);
+	
+	return ret;
+}
+
