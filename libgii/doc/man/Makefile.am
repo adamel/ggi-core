@@ -47,6 +47,6 @@ input-linux-mouse.7 \
 input-lk201.7 \
 input-mouse.7 \
 input-tcp.7 \
-libgii.7 \
+libgii.7
 
 EXTRA_DIST = $(man_MANS)
