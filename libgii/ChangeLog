@@ -1,3 +1,14 @@
+1999-02-10 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gg/dlptlock.c:
+	Include <errno.h> for EBUSY.
+
+	* configure.in:
+	Some small fixes to ease cross-compiling.
+
+	* include/ggi/input/xwin.h, input/xwin/input.c:
+	Added gglock member to the argument struct.
+
 1999-02-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
