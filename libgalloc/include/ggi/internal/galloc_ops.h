@@ -256,13 +256,19 @@ int cap_size = cap->props->size.linear;					\
 int cap_depth = cap->props->sub.tank.gt;				\
 									\
 check_auto(exit, error);						\
+									\
+if (handle->props->size.linear > cap_size) {				\
+	handle->props->size.linear = cap_size;				\
+	handle->res_state |= GA_STATE_MODIFIED;				\
+}	/* if */							\
+if (handle->props->sub.tank.gt > cap_depth) {				\
+	handle->props->sub.tank.gt = cap_depth;				\
+	handle->res_state |= GA_STATE_MODIFIED;				\
+}	/* if */							\
+									\
 check(exit, error);							\
 									\
 if (rc != GALLOC_OK) goto error;					\
-									\
-handle->res_state |= GA_STATE_MODIFIED;					\
-handle->props->size.linear = cap_size;					\
-handle->props->sub.tank.gt = cap_depth;					\
 goto exit;								\
 }
 
@@ -276,14 +282,23 @@ int cap_height = cap->props->size.area.y;				\
 int cap_depth = cap->props->sub.tank.gt;				\
 									\
 check_auto(exit, error);						\
+									\
+if (handle->props->size.area.x > cap_width) {				\
+	handle->props->size.area.x = cap_width;				\
+	handle->res_state |= GA_STATE_MODIFIED;				\
+}	/* if */							\
+if (handle->props->size.area.y > cap_height) {				\
+	handle->props->size.area.y = cap_height;			\
+	handle->res_state |= GA_STATE_MODIFIED;				\
+}	/* if */							\
+if (handle->props->sub.tank.gt > cap_depth) {				\
+	handle->props->sub.tank.gt = cap_depth;				\
+	handle->res_state |= GA_STATE_MODIFIED;				\
+}	/* if */							\
+									\
 check(exit, error);							\
 									\
 if (rc != GALLOC_OK) goto error;					\
-									\
-handle->res_state |= GA_STATE_MODIFIED;					\
-handle->props->size.area.x = cap_width;					\
-handle->props->size.area.y = cap_height;				\
-handle->props->sub.tank.gt = cap_depth;					\
 goto exit;								\
 }
 
