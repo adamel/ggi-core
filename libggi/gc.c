@@ -26,11 +26,11 @@
 
 int ggiSetGCForeground(ggi_visual *vis,ggi_pixel color)
 {
-	if (vis==NULL || vis->gc==NULL)
+	if (vis==NULL || LIBGGI_GC(vis)==NULL)
 		return -1;
 
-	vis->gc->fg_color=color;
-	vis->gc->version++;
+	LIBGGI_GC(vis)->fg_color=color;
+	LIBGGI_GC(vis)->version++;
 
 	if (vis->opgc->gcchanged != NULL)
 		vis->opgc->gcchanged(vis, GGI_GCCHANGED_FG);
@@ -40,11 +40,11 @@ int ggiSetGCForeground(ggi_visual *vis,ggi_pixel color)
 
 int ggiSetGCBackground(ggi_visual *vis,ggi_pixel color)
 {
-	if (vis==NULL || vis->gc==NULL)
+	if (vis==NULL || LIBGGI_GC(vis)==NULL)
 		return -1;
 
-	vis->gc->bg_color=color;
-	vis->gc->version++;
+	LIBGGI_GC(vis)->bg_color=color;
+	LIBGGI_GC(vis)->version++;
 
 	if (vis->opgc->gcchanged != NULL)
 		vis->opgc->gcchanged(vis, GGI_GCCHANGED_BG);
@@ -54,32 +54,41 @@ int ggiSetGCBackground(ggi_visual *vis,ggi_pixel color)
 
 int ggiGetGCForeground(ggi_visual *vis,ggi_pixel *color)
 {
-	if (vis==NULL || vis->gc==NULL)
+	if (vis==NULL || LIBGGI_GC(vis)==NULL)
 		return -1;
 
-	*color=vis->gc->fg_color;
+	*color=LIBGGI_GC(vis)->fg_color;
 	return 0;
 }
 
 int ggiGetGCBackground(ggi_visual *vis,ggi_pixel *color)
 {
-	if (vis==NULL || vis->gc==NULL)
+	if (vis==NULL || LIBGGI_GC(vis)==NULL)
 		return -1;
 
-	*color=vis->gc->bg_color;
+	*color=LIBGGI_GC(vis)->bg_color;
 	return 0;
 }
 
 int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
 {
-	if (vis==NULL || vis->gc==NULL)
+	if (vis==NULL || LIBGGI_GC(vis)==NULL || LIBGGI_MODE(vis)==NULL)
 		return -1;
 
-	vis->gc->cliptl.x=left;
-	vis->gc->cliptl.y=top;
-	vis->gc->clipbr.x=right;
-	vis->gc->clipbr.y=bottom;
-	vis->gc->version++;
+	/* ++Andrew: Limit the clip region to the screen */
+
+	if (left < 0) left = 0;
+	if (top  < 0) top  = 0;
+	if (right  > LIBGGI_MODE(vis)->virt.x) 
+		right  = LIBGGI_MODE(vis)->virt.x;
+	if (bottom > LIBGGI_MODE(vis)->virt.y) 
+		bottom = LIBGGI_MODE(vis)->virt.y;
+
+	LIBGGI_GC(vis)->cliptl.x = left;
+	LIBGGI_GC(vis)->cliptl.y = top;
+	LIBGGI_GC(vis)->clipbr.x = right;
+	LIBGGI_GC(vis)->clipbr.y = bottom;
+	LIBGGI_GC(vis)->version++;
 
 	if (vis->opgc->gcchanged != NULL)
 		vis->opgc->gcchanged(vis, GGI_GCCHANGED_CLIP);
@@ -90,13 +99,13 @@ int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
 
 int ggiGetGCClipping(ggi_visual_t vis,int *left,int *top,int *right,int *bottom)
 {
-	if (vis==NULL || vis->gc==NULL)
+	if (vis==NULL || LIBGGI_GC(vis)==NULL)
 		return -1;
 
-	*left  =vis->gc->cliptl.x;
-	*top   =vis->gc->cliptl.y;
-	*right =vis->gc->clipbr.x;
-	*bottom=vis->gc->clipbr.y;
+	*left   = LIBGGI_GC(vis)->cliptl.x;
+	*top    = LIBGGI_GC(vis)->cliptl.y;
+	*right  = LIBGGI_GC(vis)->clipbr.x;
+	*bottom = LIBGGI_GC(vis)->clipbr.y;
 
 	return 0;
 }
