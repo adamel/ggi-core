@@ -51,6 +51,13 @@ static void _GGI_free_dbs(ggi_visual *vis)
 	int i;
 
 	for (i = LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+		if (LIBGGI_APPBUFS(vis)[i]->resource) {
+			while (LIBGGI_APPBUFS(vis)[i]->resource->count > 0) {
+				ggiResourceRelease(LIBGGI_APPBUFS(vis)[i]
+						   ->resource);
+			}
+			free(LIBGGI_APPBUFS(vis)[i]->resource);
+		}
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
@@ -328,7 +335,7 @@ static int do_mmap(ggi_visual *vis)
 	}
 	_ggi_build_pixfmt(LIBGGI_PIXFMT(vis));
 
-	/* set up direct buffers */
+	/* Set up DirectBuffers */
 	for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
 		ggi_directbuffer *buf;
 
@@ -342,7 +349,6 @@ static int do_mmap(ggi_visual *vis)
 		buf->write = buf->read;
 
 		if (priv->fix.type == FB_TYPE_PLANES) {
-		
 			buf->layout = blPixelPlanarBuffer;
 
 			buf->buffer.plan.next_line =
@@ -352,7 +358,6 @@ static int do_mmap(ggi_visual *vis)
 			buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
 
 		} else if (priv->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
-
 			buf->layout = blPixelPlanarBuffer;
 
 			buf->buffer.plan.next_line =
@@ -391,6 +396,9 @@ static int do_setmode(ggi_visual *vis)
 	}
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	priv->have_accel = 0;
+	priv->flush = NULL;
+	priv->idleaccel = NULL;
 	for(id=1; GGI_fbdev_getapi(vis, id, libname, libargs) == 0; id++) {
 		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
 			fprintf(stderr,"display-fbdev: Error opening the "
@@ -409,10 +417,10 @@ static int do_setmode(ggi_visual *vis)
 		LIBGGI_GC(vis) = priv->normalgc;
 		priv->have_accel = 0;
 	}
+	vis->accelactive = 0;
 
-	/* set up palette */
+	/* Set up palette */
 	if (vis->palette) free(vis->palette);
-
 	gt = LIBGGI_GT(vis);
 	if ((GT_SCHEME(gt) == GT_PALETTE) || (GT_SCHEME(gt) == GT_TEXT)) {
 	    	int nocols = 1 << GT_DEPTH(gt);
