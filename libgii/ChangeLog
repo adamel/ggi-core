@@ -1,3 +1,11 @@
+1999-04-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	We need to check for sigaction, but not for sigprocmask.
+
+	* gg/cleanup.c:
+	Use sigaction() instead of signal() if it is available.
+
 1999-04-22 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gii/gii.c, include/ggi/events.h:

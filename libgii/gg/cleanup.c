@@ -58,13 +58,16 @@ static void cleanup_function(void)
 	}
 }
 
-#ifdef HAVE_SIGNAL
+#if defined(HAVE_SIGNAL) || defined(HAVE_SIGACTION)
 
 typedef void (ggsighandler)(int);
 
 typedef struct {
-	int		 sig;
-	ggsighandler	*oldhandler;
+	int		  sig;
+	ggsighandler     *oldhandler;
+#ifdef HAVE_SIGACTION
+	struct sigaction  oldsa;
+#endif
 } gg_siginfo;
 
 
@@ -118,6 +121,7 @@ static gg_siginfo siglist[] = { { SIGHUP,  SIG_ERR },
 
 #define SIGLIST_LEN	sizeof(siglist)/sizeof(gg_siginfo)
 
+
 static void sighandler(int signum)
 {
 	int i;
@@ -142,12 +146,66 @@ static void sighandler(int signum)
 	exit(signum);
 }
 
+
+#ifdef HAVE_SIGACTION
+
+static void setsa(struct sigaction *sa, ggsighandler *func)
+{
+	sa->sa_handler = func;
+	sa->sa_flags = 0;
+	sigemptyset(&sa->sa_mask);
+}
+
+static void unregister_sighandler(void)
+{
+	int i;
+
+	for (i = 0; i < SIGLIST_LEN; i++) {
+		struct sigaction sa;
+
+		if (siglist[i].oldhandler == SIG_ERR) continue;
+		if (sigaction(siglist[i].sig, NULL, &sa) != 0) continue;
+		if (sa.sa_flags == 0 && sa.sa_handler == sighandler) {
+			sigaction(siglist[i].sig, &siglist[i].oldsa, NULL);
+		} else {
+			/* Someone else has changed this signal action, so
+			   we shouldn't touch it */
+		}
+
+		siglist[i].oldhandler = SIG_ERR;
+	}
+}		
+
+static void register_sighandler(void)
+{
+	int i;
+
+	for (i = 0; i < SIGLIST_LEN; i++) {
+		if (sigaction(siglist[i].sig, NULL, &siglist[i].oldsa) != 0) {
+			continue;
+		}
+		if (siglist[i].oldsa.sa_handler != SIG_DFL &&
+		    siglist[i].oldsa.sa_handler != SIG_IGN) {
+			struct sigaction sa;
+
+			setsa(&sa, sighandler);
+			if (sigaction(siglist[i].sig, &sa, NULL) != 0) {
+				continue;
+			}
+		}
+		siglist[i].oldhandler = siglist[i].oldsa.sa_handler;
+	}
+}
+
+#else /* HAVE_SIGACTION */
+
 static void unregister_sighandler(void)
 {
 	int i;
 
 	for (i = 0; i < SIGLIST_LEN; i++) {
 		ggsighandler *oldfunc;
+
 		if (siglist[i].oldhandler == SIG_ERR) continue;
 		oldfunc = signal(siglist[i].sig, siglist[i].oldhandler);
 		if (oldfunc != sighandler) {
@@ -158,14 +216,14 @@ static void unregister_sighandler(void)
 		siglist[i].oldhandler = SIG_ERR;
 	}
 }		
-		
 
 static void register_sighandler(void)
 {
 	int i;
-	ggsighandler *oldfunc;
 
 	for (i = 0; i < SIGLIST_LEN; i++) {
+		ggsighandler *oldfunc;
+
 		oldfunc = signal(siglist[i].sig, sighandler);
 		if (oldfunc != SIG_DFL &&
 		    oldfunc != SIG_IGN) {
@@ -179,13 +237,14 @@ static void register_sighandler(void)
 		siglist[i].oldhandler = oldfunc;
 	}
 }
+#endif /* HAVE_SIGACTION */
 
-#else /* HAVE_SIGNAL */
+#else /* HAVE_SIGNAL || HAVE_SIGACTION */
 
 #define register_sighandler() /* empty */
 #define unregister_sighandler() /* empty */
 
-#endif /* HAVE_SIGNAL */			
+#endif /* HAVE_SIGNAL || HAVE_SIGACTION */			
 
 int ggRegisterCleanup(ggcleanup_func *func, void *arg)
 {
