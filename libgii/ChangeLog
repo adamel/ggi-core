@@ -1,6 +1,6 @@
 1999-06-30 Marcus Sundberg [marcus@ggi-project.org]
 
-	* gg/cleanup.c, gii/unix.c, input/spaceorb/input.c:
+	* gg/cleanup.c, gii/unix.c, input/spaceorb/input.c, filter/keytrans/filter.c:
 	Avoid C++ keywords.
 
 1999-06-26 Marcus Sundberg [marcus@ggi-project.org]

@@ -156,7 +156,7 @@ static void send_devinfo(gii_input *inp)
 static int fkey_doload(const char *filename,fkey_priv *priv) {
 
 	FILE *infile;
-	mapping_entry *new,mapbuf;
+	mapping_entry *newmap,mapbuf;
 	char buffer[2048];
 
 	GIIDPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
@@ -178,9 +178,9 @@ static int fkey_doload(const char *filename,fkey_priv *priv) {
 			&mapbuf.symout
 			) ) continue;	/* Seems not a legal entry */
 		GIIDPRINT_MISC("filter-keymap have entry #%d\n",priv->numentries);
-		new=realloc(priv->table,(priv->numentries+1)*sizeof(mapping_entry));
-		if (new) {
-			priv->table=new;
+		newmap=realloc(priv->table,(priv->numentries+1)*sizeof(mapping_entry));
+		if (newmap) {
+			priv->table=newmap;
 			priv->table[priv->numentries]=mapbuf;
 			priv->numentries++;
 		} else {
