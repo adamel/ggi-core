@@ -547,12 +547,18 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 		
 	} else if (ev->cmd.code == GII_CMDCODE_XWINSETPARAM) {
 		xwin_priv  *priv = XWIN_PRIV(inp);
-		gii_xwin_cmddata_setparam *data	= (void *) ev->cmd.data;
+		gii_xwin_cmddata_setparam data;
 
-		priv->win = data->win;
-		priv->parentwin = data->parentwin;
-		priv->alwaysrel = data->ptralwaysrel;
-		
+		/* Assure aligned memory access. Some platforms
+		 * (i.e. NetBSD/sparc64) rely on this.
+		 */
+		memcpy(&data, (gii_xwin_cmddata_setparam *)ev->cmd.data,
+			sizeof(gii_xwin_cmddata_setparam));
+
+		priv->win = data.win;
+		priv->parentwin = data.parentwin;
+		priv->alwaysrel = data.ptralwaysrel;
+
 		update_winparam(priv);
 
 		return 0;
