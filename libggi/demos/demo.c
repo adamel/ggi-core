@@ -548,8 +548,9 @@ int main(int argc, char **argv)
 	 * in memory. You can draw on it as you would on a screen.
 	 * Nifty for preparing things in the background.
 	 */
-	if ((memvis=ggiOpen("display-memory",NULL)) == NULL)
-		ggiPanic("Unable to open memory visual!\n");
+	if ((memvis=ggiOpen("display-memory", NULL)) == NULL) {
+		goto no_mem_targ;
+	}
 
 	/* Set it to a small 32 bit mode. 
 	 */
@@ -586,6 +587,7 @@ int main(int argc, char **argv)
 
 	ggiClose(memvis);
 	
+	no_mem_targ:
 
 	/* Blit rectangular solid boxes into a zig-zagging pattern
 	 */
