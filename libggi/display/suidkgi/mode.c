@@ -3,7 +3,7 @@
 
    Display-SUID
 
-   Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
+   Copyright (C) 1998 Andreas Beck ??? FIXME   [becka@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -35,11 +35,9 @@
 #include <ggi/internal/internal.h>
 #include "debug.h"
 
-int graph_ioctl( unsigned int cmd,...);
-extern int _suidtarget_dev_mem;
+#include "suidhook.h"
+#include "../Linux_common/vtswitch.inc"
 
-extern int suid_kbd_fd;
-extern int suid_mouse_fd;
 
 int GGIkgicommand(ggi_visual *vis,int cmd,void *args)
 {
@@ -59,8 +57,9 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 
 	DPRINT("GGIsetorigin:\n");
 
-	if ((err=GGIkgicommand(vis,CHIP_SETVISFRAME,&where) != 0)
+	if ((err=GGIkgicommand(vis,CHIP_SETVISFRAME,&where)) != 0) {
 		return err;
+	}
 
 	vis->origin_x=x;
 	vis->origin_y=y;
@@ -83,6 +82,8 @@ void get_primary_fb(long *sz,long *psz,long *pstart);
  */
 static void _GGIgetmmio(ggi_visual *vis)
 {
+	suid_hook *shark = SUIDHOOK(vis);
+
 	long regsize,regpsize,regpstart;
 	int size=LIBGGI_MODE(vis)->virt.x*LIBGGI_MODE(vis)->virt.y;
 
@@ -124,7 +125,7 @@ static void _GGIgetmmio(ggi_visual *vis)
                      size,
                      PROT_READ|PROT_WRITE,
                      MAP_SHARED,
-                     _suidtarget_dev_mem,
+                     shark->dev_mem,
 	             regpstart);
 //	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
@@ -175,7 +176,7 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int err;
 
@@ -194,7 +195,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	/* Setup new VT 
 	*/
-	suid_kbd_fd = vtswitch_open(vis); if (suid_kbd_fd < 0) {
+	shark->vt_fd = vtswitch_open(vis); if (shark->vt_fd < 0) {
 		return -1;
 	}
 
@@ -207,19 +208,10 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 
-	/* Setup input devices 
-	*/
-	fbdev_init_keyboard(vis, suid_kbd_fd);
-	suid_mouse_fd = fbdev_init_mouse(vis, NULL);
-
-
 	return _GGIdomode(vis);
 }
 
-/**********************************/
-/* check any mode (text/graphics) */
-/**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_suidkgi_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	if (vis==NULL)
 		return -1;
@@ -228,10 +220,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	return GGIkgicommand(vis,DRIVER_TESTMODE,tm);
 }
 
-/************************/
-/* get the current mode */
-/************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_suidkgi_getmode(ggi_visual *vis,ggi_mode *tm)
 {
 	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
@@ -241,10 +230,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	return GGIkgicommand(vis,DRIVER_GETGRAPHMODE,tm);
 }
 
-/*************************/
-/* set the current flags */
-/*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_suidkgi_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
 	return 0;

@@ -23,6 +23,8 @@
 ***************************************************************************
 */
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -32,20 +34,21 @@
 #include <ggi/internal/ggi-dl.h>
 #include "debug.h"
 
-int _suidtarget_dev_mem=-1;
+#include "suidhook.h"
+
+
 extern struct kgi_device  mydevice;
 
-extern int suid_kbd_fd;
-extern int suid_mouse_fd;
+static ggi_visual *_vis;  /* unix signal handlers suck ass */
 
-int _isup=0;
-
-int GGIdlcleanup(ggi_visual *vis);
 
 static void get_killed(int signum)
 {
 	fprintf(stderr, "SIGNAL %d OCCURRED\n", signum);
-	GGIdlcleanup(NULL);
+	if (_vis) {
+		GGIdlcleanup(_vis);
+		_vis = NULL;
+	}
 	raise(signum);
 }
 
@@ -64,30 +67,38 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	int x,y;
 	ggi_mode mode;
 	void *memptr=NULL;
-  
+  	suid_hook *shark;
+
+	shark = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(suid_hook));
+  	
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1; /* There are no FDs for suidKGI. */
 
+	shark->is_up=0;
+	shark->dev_mem=-1;
+
+	/* Open GII for input */
+	vis->input = giiOpen("input-linux-kbd", NULL);
+	if (vis->input == NULL) {
+		fprintf(stderr, "display-suidkgi: Couldn't open kbd.\n");
+		close(LIBGGI_FD(vis));
+		free(shark);
+		return GGI_DL_ERROR;
+	}
+
 	/* Has mode management */
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->flush=GGIflush;
-	vis->opdisplay->kgicommand=GGIkgicommand;
-	vis->opdisplay->setflags=GGIsetflags;
-
-	/* Has Event management */
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
-
-	vis->opdraw->setsplitline=GGIsetsplitline;
-	vis->opdraw->setorigin   =GGIsetorigin;
+	vis->opdisplay->getmode=GGI_suidkgi_getmode;
+	vis->opdisplay->setmode=GGI_suidkgi_setmode;
+	vis->opdisplay->checkmode=GGI_suidkgi_checkmode;
+	vis->opdisplay->flush=GGI_suidkgi_flush;
+	vis->opdisplay->kgicommand=GGI_suidkgi_kgicommand;
+	vis->opdisplay->setflags=GGI_suidkgi_setflags;
+	vis->opdraw->setorigin=GGI_suidkgi_setorigin;
 
 	if (iopl(3)) {perror("iopl");exit(2); }
 	DPRINT("IOPL is here.\n");
   
-	if (-1==(_suidtarget_dev_mem=open("/dev/mem",O_RDWR))) { perror("opening /dev/mem");exit(3); }
-	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,_suidtarget_dev_mem,0xa0000);
+	if (-1 == (shark->dev_mem = open("/dev/mem",O_RDWR))) { perror("opening /dev/mem");exit(3); }
+	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,shark->dev_mem,0xa0000);
 	DPRINT("Have mmap at %p.\n",memptr);
 
 	law_base=0xf3000000;
@@ -97,7 +108,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	signal(SIGSEGV,get_killed);
 	signal(SIGINT,get_killed);
 	signal(SIGTERM,get_killed);
-	_isup=1;
+	shark->is_up=1;
 
 #if 0
 	/* Not sure, if this is needed, but ... */
@@ -112,20 +123,23 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	DPRINT("SETMODE says %d.\n",x);
 #endif
 #ifdef TESTING_THE_SUID_TARGET
+
+	#ifdef GoneByeBye
 	for(x=0;x<480;x++)
 	{
 		GGIsetsplitline(vis, x);
 		_ggi_usleep(1000);
 	}
+	#endif
 
 	mode.frames=1;
 	mode.graphtype=GT_8BIT;
 	mode.visible.x=mode.virt.x=320;
 	mode.visible.y=mode.virt.y=200;
 	mode.dpp.x    =mode.dpp.y =1;
-	x=GGIcheckmode(vis,&mode);
+	x=ggiCheckMode(vis,&mode);
 	DPRINT("TESTMODE says %d.\n",x);
-	x=GGIsetmode(vis,&mode);
+	x=ggiSetMode(vis,&mode);
 	DPRINT("SETMODE says %d.\n",x);
 
 	sleep(1);
@@ -155,7 +169,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	suidkgi_cleanup_module();
 
 	DPRINT("Cleanup went well.\n");
-	close(_suidtarget_dev_mem);
+	close(shark->dev_mem);
 	exit(1);
 #endif
 
@@ -164,23 +178,31 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	if (_isup)
-	{
+  	suid_hook *shark = SUIDHOOK(vis);
+	
+	if (! shark) {
+		return -1;
+	}
+
+	if (shark->is_up) {
 		suidkgi_cleanup_module();
 
-		if (suid_kbd_fd >= 0) {
-			fbdev_exit_keyboard(vis);
-			fbdev_exit_mouse(vis);
-
+		if (shark->vt_fd >= 0) {
 			vtswitch_close(vis);
-
-			suid_kbd_fd = -1;
+			shark->vt_fd = -1;
 		}
 
 		DPRINT("Cleanup went well.\n");
-		close(_suidtarget_dev_mem);
-		_isup=0;
+		close(shark->dev_mem);
+		shark->is_up=0;
 	}
+
+	if (vis->input) {
+		giiClose(vis->input);
+		vis->input = NULL;
+	}
+	
+	free(shark);
 
 	return 0;
 }
