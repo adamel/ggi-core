@@ -380,7 +380,7 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 		tm->frames = 1;
 
 	for(i = 0; i<tilehook->numvis; i++) {
-		/* Note that we don't use ggiCheckGraphMode() since we don't want 
+		/* Note that we don't use ggiCheckMode() since we don't want 
 		   GGI_AUTO to be substituted by GGI_DEFMODE values */
 		   
 		sugmode.frames = tilehook->use_db ? 1 : tm->frames;
