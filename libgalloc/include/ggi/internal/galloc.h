@@ -193,7 +193,7 @@ struct ggiGA_taghead {
 	GA_RESOURCE_COMMON_MEMBERS;
 
 	/* The tag group which this is the head of. */
-	int tag2;
+	unsigned int tag2;
 
 	/* Links into the ring formed when tag group tag2 is parsed. */
 	ggiGA_resource_handle left2, right2;

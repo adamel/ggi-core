@@ -81,7 +81,7 @@ int ggiGACompareTag(ggiGA_resource_handle handle1,
 int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 {
         ggiGA_resource_handle current = NULL;
-	int tag;
+	unsigned int tag;
 	int rc;
 
 	LIB_ASSERT(handle != NULL);
