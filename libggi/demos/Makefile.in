@@ -27,8 +27,9 @@ include ${top_srcdir}/Makerules
 
 SHBINLDLIBS = $(GGILIBS)
 
-shmdemoSHBINLDLIBS = -lgii -L${top_srcdir}/../libgii/.libs
-giidemoSHBINLDLIBS = -lgii -L${top_srcdir}/../libgii/.libs
+shmdemoSHBINLDLIBS = -lgii
+giidemoSHBINLDLIBS = -lgii
+inputdumpSHBINLDLIBS = -lgii
 
 ifeq ($(OS),OSF1)
 endif
