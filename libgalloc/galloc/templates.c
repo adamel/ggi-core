@@ -35,7 +35,8 @@
 /* This function parses through a list, linking resources to one-another
  * in a manner that represents the tag groups found.
  */
-int ggiGA_basic_parse_list(ggiGA_resource_list list) {
+int ggiGA_basic_parse_list(ggiGA_resource_list list)
+{
 	ggiGA_resource_handle cur, last, grep;
 	
 	cur = list;
@@ -141,9 +142,12 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 	cur = list;
 	while (cur) {
 		int found;
+
 		if (!ggiGAIsCarb(cur)) goto nextres2;
+
 		/* Check if this carb has already been unlinked */
 		if (!ggiGAIsCarb(cur->left)) goto nextres2;
+
 		/* Check if there is a tag group head for this
 		 * ring (Note: "for this ring", not "in this ring").
 		 * What we are looking for is a tag group head 
@@ -169,10 +173,12 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 			}
 			grep = grep->right;
 		} while (grep != cur);
+
 		/* A tag group head was found for this ring, so we leave
 		 * it alone. 
 		 */
 		if (found) goto nextres2;
+
 		/* Now look for a matching motor ring */
 		grep = list;
 		found = 0;
@@ -181,10 +187,11 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 			    (ggiGA_TAG(grep) == ggiGA_TAG(cur))) {
 				found = 1;
 				break;
-			}
+			}	/* if */
 			grep = grep->next;
-		}
+		}	/* while */
 		if (!found) goto nextres2;
+
 		/* Look for a tag group head in the motor ring */
 		found = 0;
 		last = grep;
@@ -200,10 +207,11 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 
 				found = 1;
 				break;
-			}
+			}	/* if */
 			grep = grep->right;
 		} while (grep != last);
 		last = grep;
+
 		/* Point all the left hand pointers in the carb ring to
 		 * the motor ring.  We know there are no tag group heads
 		 * to worry about.
@@ -216,9 +224,10 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 
 	nextres2:
 		cur = cur->next;
-	}
+	}	/* while */
+
 	return 0;
-}
+}	/* ggiGA_basic_parse_list */
 
 
 
@@ -228,7 +237,8 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
  * resources intact.
  */
 static inline void reset_haslist(ggi_visual_t vis, 
-				 ggiGA_resource_list haslist) {
+				 ggiGA_resource_list haslist)
+{
 	struct ggiGA_resource res;
 	ggiGA_resource_handle master;
 
@@ -253,92 +263,114 @@ static inline void reset_haslist(ggi_visual_t vis,
 			  ((ggiGA_taghead_t)&res)->left2;
 			((ggiGA_taghead_t)haslist)->right2 =
 			  ((ggiGA_taghead_t)&res)->right2;
-		}
+		}	/* if */
 		haslist->next   = res.next;
 
 		master = master->next;
 		haslist = haslist->next;
 	}	/* while */
-}
+}	/* reset_haslist */
+
 
 /* Approximately as above, for the reslist.
  */
 static inline void reset_reqlist(ggiGA_resource_list origreq, 
-				 ggiGA_resource_list reqlist) {
+				 ggiGA_resource_list reqlist)
+{
 	struct ggiGA_resource res;
 
 	while (origreq) {
 		memcpy(&res, reqlist, sizeof(struct ggiGA_resource));
-		if (reqlist->props != NULL)
+		if (reqlist->props != NULL) {
 			memcpy(reqlist->props, origreq->props, 
 			       sizeof(struct ggiGA_resource_props));
-		if (reqlist->priv != NULL)
+		}	/* if */
+		if (reqlist->priv != NULL) {
 			memcpy(reqlist->priv, origreq->priv, 
 			       reqlist->priv_size);
+		}	/* if */
+
 		memcpy(reqlist, origreq, sizeof(struct ggiGA_resource));
 		reqlist->master = res.master;
 		reqlist->props  = res.props;
 		reqlist->priv   = res.priv;
 		reqlist->left   = res.left;
 		reqlist->right  = res.right;
+
 		if ((res.res_type & GA_RT_FULLTYPE_MASK)
-		    == GA_RT_RESLIST_TAGHEAD) {
+		    == GA_RT_RESLIST_TAGHEAD)
+		{
 			((ggiGA_taghead_t)reqlist)->left2 =
 			  ((ggiGA_taghead_t)&res)->left2;
 			((ggiGA_taghead_t)reqlist)->right2 =
 			  ((ggiGA_taghead_t)&res)->right2;
-		}
+		}	/* if */
 		reqlist->next   = res.next;
 		reqlist->res_state |= GA_STATE_FAILED;
 
 		origreq = origreq->next;
 		reqlist = reqlist->next;
 	}	/* while */
-}
+}	/* reset_reqlist */
+
 
 /* As above, but only do so for the named resource (in reqlist) */
 static inline void reset_reqres(ggiGA_resource_list origreqlist, 
 				ggiGA_resource_list reqlist,
-				ggiGA_resource_handle req) {
+				ggiGA_resource_handle req)
+{
 	struct ggiGA_resource res, *origreq;
 
 	origreq = ggiGAHandle(origreqlist, reqlist, req);
 
 	memcpy(&res, req, sizeof(struct ggiGA_resource));
-	if (req->props != NULL)
-	  memcpy(req->props, origreq->props, 
-		 sizeof(struct ggiGA_resource_props));
-	if (req->priv != NULL)
-	  memcpy(req->priv, origreq->priv,  req->priv_size);
+	if (req->props != NULL) {
+		memcpy(req->props, origreq->props, 
+			sizeof(struct ggiGA_resource_props));
+	}	/* if */
+	if (req->priv != NULL) {
+		memcpy(req->priv, origreq->priv,  req->priv_size);
+	}	/* if */
+
 	memcpy(req, origreq, sizeof(struct ggiGA_resource));
 	req->master = res.master;
 	req->props  = res.props;
 	req->priv   = res.priv;
 	req->left   = res.left;
 	req->right  = res.right;
+
 	if ((res.res_type & GA_RT_FULLTYPE_MASK) == GA_RT_RESLIST_TAGHEAD) {
 		((ggiGA_taghead_t)req)->left2 = ((ggiGA_taghead_t)&res)->left2;
 		((ggiGA_taghead_t)req)->right2 = 
 		  ((ggiGA_taghead_t)&res)->right2;
-	}
+	}	/* if */
+
 	req->next   = res.next;
 	req->res_state |= GA_STATE_FAILED;
-}
+}	/* reset_reqres */
+
 
 static void reset_state(ggi_visual_t vis, struct ggiGA_template_state *state,
-                        void *privstate) {
+                        void *privstate)
+{
 	if (LIBGGI_GALLOCEXT(vis)->reset_privstate &&
 	    !(LIBGGI_GALLOCEXT(vis)->reset_privstate(vis, state, privstate)))
+	{
 		return;
+	}	/* if */
 }	/* reset_state */
+
 
 static void migrate_state(ggi_visual_t vis, struct ggiGA_template_state *state,
 			  void *privstate, ggiGA_resource_list from,
-			  ggiGA_resource_list to) {
+			  ggiGA_resource_list to)
+{
 	if (LIBGGI_GALLOCEXT(vis)->migrate_privstate &&
 	    !(LIBGGI_GALLOCEXT(vis)->migrate_privstate(vis,state,
 						       privstate,from,to)))
+	{
 		return;
+	}	/* if */
 }	/* migrate_state */
 
 
@@ -346,7 +378,8 @@ static void migrate_state(ggi_visual_t vis, struct ggiGA_template_state *state,
  * in the list).  Returns NULL when nothing found.
  */
 static inline ggiGA_taghead_t find_taghead(ggiGA_resource_list list,
-					   ggiGA_resource_handle this) {
+					   ggiGA_resource_handle this)
+{
 	ggiGA_resource_handle tmp2;
 	ggiGA_taghead_t taghead;
 
@@ -377,7 +410,8 @@ static inline ggiGA_taghead_t find_taghead(ggiGA_resource_list list,
 static inline int do_fit(ggiGA_resource_list reqlist,
 			 ggiGA_resource_handle req,
 			 ggiGA_resource_list haslist,
-			 ggiGA_resource_handle has) {
+			 ggiGA_resource_handle has)
+{
 	ggiGA_resource_handle has_tmp, req_tmp;
 
 	/* All resources before req (e.g. resources which
@@ -392,6 +426,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	 */
 	req_tmp = find_compound(reqlist, req);
 	has_tmp = find_compound(haslist, has);
+
 	if ((req_tmp != req) &&
 	    (find_compound(haslist, req_tmp->master) != has_tmp)) return -1;
 
@@ -415,6 +450,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		req_tmp = req_tmp->right;
 		if (!ggiGAIsFailed(req_tmp)) break;
 	} while (req_tmp != req);
+
 	if (req_tmp == req) goto alone;
 	has_tmp = has;
 	do {
@@ -450,19 +486,22 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		}	/* if */
 		req_tmp = req_tmp->right;
 	} while (req_tmp != req->left);
+
 	/* Find a pointer in the ring that has already been checked */
 	if (!ggiGAIsFailed(req->left)) goto skip;
 	req_tmp = req->left;
 	do {
 		if (!ggiGAIsFailed(req_tmp)) break;
+
 		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
-		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
 			continue;
 		}	/* if */
 		req_tmp = req_tmp->right;
 	} while (req_tmp != req->left);
+
 	/* If there are no successful resources yet in that ring, we will
 	 * give the requested resource the benefit of the doubt.
 	 *
@@ -476,9 +515,10 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	has_tmp = has->left;
 	do {
 		if (req_tmp->master == has_tmp) break; 
+
 		/* Simply traverse through the tag group heads of the ring. */
 		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
-		  LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
+			LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
 			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
 			continue;
 		}	/* if */
@@ -487,7 +527,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	if (req_tmp->master != has_tmp) return -1;
 	
 	return GALLOC_OK;
-}
+}	/* do_fit */
 
 
 
@@ -520,19 +560,23 @@ static inline int do_callback(CALLBACK_ARGS)
 {
 	ggiGA_reslist_callback *cb;
 	cb = NULL;
-	if (has->cbflags1 & command) cb = has->cb1;
-	else if (has->cbflags2 & command) cb = has->cb2;
-	else {
+	if (has->cbflags1 & command) {
+		cb = has->cb1;
+	} else if (has->cbflags2 & command) {
+		cb = has->cb2;
+	} else {
 		int i = 0;
+
 		do {
 			if ((command >> i) & 1) break;
 		} while (++i < 32);
 		if (i >= 32) return GGI_EARGINVAL;
 		cb = LIBGGI_GALLOCEXT(vis)->default_callbacks[i];
-	}
+	}	/* if */
+
 	if (cb == NULL) return 4;
 	return cb(CALLBACK_PASSARGS);
-}
+}	/* do_callback */
 
 
 
@@ -603,6 +647,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 	/* Make a copy of the request, with cleared master links. */
 	rc = ggiGACopyList(request, &reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
+
 	if (rc != GALLOC_OK) return rc;
 	ggiGA_basic_parse_list(reqlist);
 	tmp1 = reqlist;
@@ -614,14 +659,15 @@ int ggiGACheck_template (ggi_visual_t vis,
 #if 0
 	reset_reqlist(request, reqlist);
 	do {
-	  char *foo = NULL;
-	  ggiGAanprintf(vis, haslist, 9000, "", &foo); 
-	  fprintf(stderr, "haslist = \n%s\n", foo);
-	  free(foo);
-	  foo = NULL;
-	  ggiGAanprintf(vis, reqlist, 9000, "", &foo); 
-	  fprintf(stderr, "reqlist = \n%s\n", foo);
-	  free(foo);
+		char *foo = NULL;
+
+		ggiGAanprintf(vis, haslist, 9000, "", &foo); 
+		fprintf(stderr, "haslist = \n%s\n", foo);
+		free(foo);
+		foo = NULL;
+		ggiGAanprintf(vis, reqlist, 9000, "", &foo); 
+		fprintf(stderr, "reqlist = \n%s\n", foo);
+		free(foo);
 	} while (0);
 #endif
 
@@ -634,39 +680,50 @@ tmp1, compound, taghead, tmp2, state, privstate)
 	tmp1 = reqlist;
 	reset_reqlist(request, reqlist);  
 	reset_haslist(vis, haslist);
+
 	while (tmp1 != NULL) {
 		ggiGA_taghead_t taghead = NULL;
 		ggiGA_resource_handle compound = NULL;
+
 		if (need_reset & 2) {
 			reset_reqlist(request, reqlist);
 			reset_haslist(vis, haslist);
 			reset_state(vis, state, privstate);
 			tmp2 = reqlist;
+
 			while (tmp2 != tmp1) {
 				taghead = find_taghead(reqlist, tmp2);
 				compound = find_compound(reqlist, tmp2);
-				if (tmp2->res_state & GA_STATE_NORESET) 
+
+				if (tmp2->res_state & GA_STATE_NORESET) {
 					goto nocheck1;
+				}	/* if */
+
 				rc = CALLBACK_REQ(GA_CB_MATCH);
 				LIB_ASSERT(rc == GALLOC_OK);
 				rc = CALLBACK_REQ(GA_CB_PRECHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
 				rc = CALLBACK_REQ(GA_CB_CHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
+
 			nocheck1:
 				ggiGAFlagSuccess(tmp2);
-				if (ggiGAIsCap(tmp2->next)) 
+				if (ggiGAIsCap(tmp2->next)) {
 					ggiGAFlagSuccess(tmp2);
+				}	/* if */
+
 				rc = CALLBACK_REQ(GA_CB_POSTCHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
 				tmp2 = tmp2->next;
 				if (ggiGAIsCap(tmp2)) tmp2 = tmp2->next;
-			}
+			}	/* while */
 			need_reset &= ~3;
-		}
+		}	/* if */
+
 		if (need_reset & 1) {
 			reset_state(vis, state, privstate);
 			tmp2 = reqlist;
+
 			while (tmp2 != tmp1) {
 				taghead = find_taghead(reqlist, tmp2);
 				compound = find_compound(reqlist, tmp2);
@@ -674,9 +731,10 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				LIB_ASSERT(rc == GALLOC_OK);
 				tmp2 = tmp2->next;
 				if (ggiGAIsCap(tmp2)) tmp2 = tmp2->next;
-			}
+			}	/* while */
 			need_reset &= ~1;
-		}
+		}	/* if */
+
 		taghead = find_taghead(reqlist, tmp1);
 		compound = find_compound(reqlist, tmp1);
 		tmp2 = (tmp1->master == NULL) ? haslist : tmp1->master->next;
@@ -688,7 +746,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				  ggiGACopyList(reqlist, &reslist);
 				reset_reqres(request, reqlist, tmp1);
 				at_farthest = 2;
-			}
+			}	/* if */
 			if (rc & 1) {
 				ggiGA_resource_handle tmp3;
 				reset_state(vis, state, privstate);
@@ -700,18 +758,24 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					LIB_ASSERT(rc == GALLOC_OK);
 					tmp3 = tmp3->next;
 					if (ggiGAIsCap(tmp3)) tmp3=tmp3->next;
-				}
-			}
+				}	/* while */
+			}	/* if */
+
 			rc = 0;
 			if (CALLBACK_HAS(GA_CB_MATCH)) goto nexthas;
-			if (tmp2->res_state & GA_STATE_NORESET) 
+			if (tmp2->res_state & GA_STATE_NORESET) {
 				goto nocheck2;
+			}	/* if */
+
 			rc = CALLBACK_HAS(GA_CB_PRECHECK);
 			if (rc) goto nexthas;
-			if (do_fit(reqlist, tmp1, haslist, tmp2))
+			if (do_fit(reqlist, tmp1, haslist, tmp2)) {
 				goto nexthas;
+			}	/* if */
+
 			rc = CALLBACK_HAS(GA_CB_CHECK);
 			if (rc) goto nexthas;
+
 		nocheck2:
 			rc = CALLBACK_HAS(GA_CB_POSTCHECK);
 			if (rc) goto nexthas;
@@ -719,10 +783,12 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			if (ggiGAIsCap(tmp1->next)) ggiGAFlagSuccess(tmp1);
 			tmp1->master = tmp2;
 			break;
+
 		nexthas:
 			tmp2 = tmp2->next;
 			if (ggiGAIsCap(tmp2)) tmp2 = tmp2->next;
 		}	/* while */
+
 		if (tmp2 == NULL) { /* No match */
 			if (at_farthest == 1) ggiGACopyList(reqlist, &reslist);
 			if (rc & 2) {
@@ -731,7 +797,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				  ggiGACopyList(reqlist, &reslist);
 				reset_reqres(request, reqlist, tmp1);
 				at_farthest = 2;
-			}
+			}	/* if */
+
 			if (rc & 1) {
 				reset_state(vis, state, privstate);
 				tmp2 = reqlist;
@@ -742,13 +809,15 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					LIB_ASSERT(rc == GALLOC_OK);
 					tmp2 = tmp2->next;
 					if (ggiGAIsCap(tmp2)) tmp2=tmp2->next;
-				}
-			}
+				}	/* while */
+			}	/* if */
+
 			if (tmp1 != reqlist) {
 				tmp1->master = NULL;
 				tmp2 = reqlist;
 				while (tmp2->next != tmp1) tmp2 = tmp2->next;
 			}	/* if */
+
 			fprintf(stderr, "rolling back to %p\n", tmp2);
 			tmp1 = tmp2;
 			at_farthest = 0;
@@ -767,17 +836,19 @@ tmp1, compound, taghead, tmp2, state, privstate)
 							 taghead, 
 							 tmp1->master, 
 							 state, privstate);
-				if (tmp1->res_state & GA_STATE_MODIFIED)
+				if (tmp1->res_state & GA_STATE_MODIFIED) {
 					reset_reqres(reqlist, request, tmp1);
+				}	/* if */
 			}	/* if */
-		}	/* if */
-		else { 
+		} else { 
 			if (at_farthest) {
 				farthest = tmp1;
 				/* Take a snapshot for the result */
 				ggiGACopyList(reqlist, &reslist);
-			}
-			else if (tmp1 == farthest) at_farthest = 1;
+			} else if (tmp1 == farthest) {
+				at_farthest = 1;
+			}	/* if */
+
 			tmp1 = tmp1->next; 
 			if(ggiGAIsCap(tmp1)) tmp1 = tmp1->next; 
 		}	/* if-else */
@@ -802,6 +873,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 	if (request != result[0]) {
 		ggiGACopyList(request, result);
 	}	/* if */
+
 	tmp1 = reslist;
 	tmp2 = result[0];
 	while (tmp1) {
@@ -819,6 +891,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		tmp2->next   = next;
 		tmp2->right  = NULL;
 		tmp2->left   = NULL;
+
 		/* Master links provided for ggiGASet -- could be cleared 
 		 * by target before handing back to user if we want to 
 		 * be more opaque.
@@ -827,39 +900,43 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		if (ggiGA_FULLTYPE(tmp2) == GA_RT_RESLIST_TAGHEAD) {
 			((ggiGA_taghead_t)tmp2)->left2 = NULL;
 			((ggiGA_taghead_t)tmp2)->right2 = NULL;
-		}
+		}	/* if */
 		if (tmp2->res_state & GA_STATE_NOCHANGE) goto nochange;
 		if (props) memcpy(tmp2->props, tmp1->props, 
 				  sizeof(struct ggiGA_resource_props));
 		if (priv) memcpy(tmp2->priv, tmp1->priv, tmp2->priv_size);
+
 	nochange:
 		if (ggiGAIsFailed(tmp1)) break; /* Quit after first failure */
 		tmp1 = tmp1->next;
 		tmp2 = tmp2->next;
-	}
+	}	/* while */
 
  out_noresult:
 
 	do {
-	  char *foo = NULL;
-	  ggiGAanprintf(vis, reslist, 9000, "", &foo);
-	  fprintf(stderr, "reslist = \n%s\n", foo);
-	  free(foo);
+		char *foo = NULL;
+		ggiGAanprintf(vis, reslist, 9000, "", &foo);
+		fprintf(stderr, "reslist = \n%s\n", foo);
+		free(foo);
 	} while (0);
+
 	if (result && result[0]) {
-	  do {
-	    char *foo = NULL;
-	    ggiGAanprintf(vis, result[0], 9000, "", &foo);
-	    fprintf(stderr, "result = \n%s\n", foo);
-	    free(foo);
-	  } while (0);
-	}
+		do {
+			char *foo = NULL;
+			ggiGAanprintf(vis, result[0], 9000, "", &foo);
+	 		fprintf(stderr, "result = \n%s\n", foo);
+			free(foo);
+		} while (0);
+	}	/* if */
 
 	/* In case we are being called by the Set template, we need
 	 * to allow any handles in the state to be translated. 
 	 */
-	if (result && result[0]) 
+	if (result && result[0]) {
 		migrate_state(vis, state, privstate, reslist, result[0]);
+	}	/* if */
+
 	ggiGAEmptyList(&reslist);
 	return rc;
 }	/* ggiGACheck_template */
@@ -947,17 +1024,17 @@ int ggiGASet_template(ggi_visual_t vis,
 
 #if 0
 	do {
-	  char *foo = NULL;
-	  ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
-	  fprintf(stderr, "posttruncate = \n%s\n", foo);
-	  free(foo);
+		char *foo = NULL;
+		ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
+		fprintf(stderr, "posttruncate = \n%s\n", foo);
+		free(foo);
 	} while (0);
 
 	do {
-	  char *foo = NULL;
-	  ggiGAanprintf(vis, resultlist, 9000, "", &foo);
-	  fprintf(stderr, "preset = \n%s\n", foo);
-	  free(foo);
+		char *foo = NULL;
+		ggiGAanprintf(vis, resultlist, 9000, "", &foo);
+		fprintf(stderr, "preset = \n%s\n", foo);
+		free(foo);
 	} while (0);
 #endif
 
@@ -975,7 +1052,7 @@ int ggiGASet_template(ggi_visual_t vis,
 		if (rc != GALLOC_OK) {
 			ggiGAFlagFailed(tmp);
 			break;
-		}
+		}	/* if */
 setact:
 		tmp->vis = vis;
 		if (appendat == NULL) {		/* New resource. */
@@ -983,15 +1060,15 @@ setact:
 			ggiGAFlagActive(tmp);
 
 			tmp2 = ggiGAPropsHandle(resultlist, tmp);
-			if (tmp2 == tmp)
+			if (tmp2 == tmp) {
 				ggiGAAppend(tmp, &active);
-			else {
+			} else {
 				tmp2 = ggiGAHandle(active, resultlist, tmp2);
 				ggiGAAddMutual(active, &tmp2);
 				/* The new mutual is flagged failed. */
 				ggiGAFlagSuccess(tmp2);
-			}
-		}
+			}	/* if */
+		}	/* if */
 
 		tmp = tmp->next;
 		if (appendat) appendat = appendat->next;
@@ -1020,21 +1097,21 @@ setact:
 		if (ggiGA_FULLTYPE(tmp) == GA_RT_RESLIST_TAGHEAD) {
 			((ggiGA_taghead_t)tmp)->left2 = NULL;
 			((ggiGA_taghead_t)tmp)->right2 = NULL;
-		}
+		}	/* if */
 		tmp = tmp->next;
-	}
+	}	/* while */
 
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) {
 		goto err0;
-	}
+	}	/* if */
 
 	return rc;
 
 err0:
 	if (result == NULL) {
 		ggiGAEmptyList(&resultlist);
-	}
+	}	/* if */
 	return rc;
 }	/* ggiGASet_template */
 
@@ -1047,8 +1124,8 @@ err0:
  * to see if it is just plain incompatible.  It does not alter the resource,
  * so it does not check any feilds that feed back suggestions.
  */
-int ggiGA_default_match(CALLBACK_ARGS) {
-
+int ggiGA_default_match(CALLBACK_ARGS)
+{
 	/* Don't process NULLs or Caps */
 	if (res == NULL || has == NULL) return 4;
 	if (ggiGAIsCap(res) || ggiGAIsCap(has)) return 4;
@@ -1065,7 +1142,7 @@ int ggiGA_default_match(CALLBACK_ARGS) {
 	/* Anything else to check at this stage? */
 
 	return 0;
-}
+}	/* ggiGA_default_match */
 
 
 /* The precheck callback checks values for basic compatibility,
@@ -1078,15 +1155,20 @@ int ggiGA_default_match(CALLBACK_ARGS) {
  * other resources in the list (because do_fit has not yet been called.)
  */
 
-int ggiGA_default_motor_precheck (CALLBACK_ARGS) {
+int ggiGA_default_motor_precheck (CALLBACK_ARGS)
+{
 	return 0;
-}
+}	/* ggiGA_default_motor_precheck */
 
-int ggiGA_default_carb_precheck(CALLBACK_ARGS) {
+
+int ggiGA_default_carb_precheck(CALLBACK_ARGS)
+{
 	return 0;
-}
+}	/* ggiGA_default_carb_precheck */
 
-int ggiGA_default_tank_precheck (CALLBACK_ARGS) {
+
+int ggiGA_default_tank_precheck (CALLBACK_ARGS)
+{
 	ggiGA_resource_handle res_c = NULL;
 	ggiGA_resource_handle has_c = NULL;
 	struct ggiGA_resource_props *res_p, *has_p, *res_c_p, *has_c_p;
@@ -1103,12 +1185,12 @@ int ggiGA_default_tank_precheck (CALLBACK_ARGS) {
 			return 4;
 		res_c = res->next;
 		res_c_p = res_c->props; res_c_sp = &(res_c_p->sub.tank);
-	}
+	}	/* if */
 
 	if (ggiGAIsCap(has->next)) {
 		has_c = has->next;
 		has_c_p = has_c->props; has_c_sp = &(has_c_p->sub.tank);
-	}
+	}	/* if */
 	
 	failed = altered = 0;
 
@@ -1122,7 +1204,8 @@ int ggiGA_default_tank_precheck (CALLBACK_ARGS) {
 	if (!(res_sp->gt & GT_DEPTH_MASK)) {
 		if (has_sp->gt & GT_DEPTH_MASK) altered = 1;
 		res_sp->gt |= has_sp->gt & GT_DEPTH_MASK;
-	}
+	}	/* if */
+
 	failed |= (has_sp->gt & GT_DEPTH_MASK) && 
 	  ((res_sp->gt & GT_DEPTH_MASK) != (has_sp->gt & GT_DEPTH_MASK));
 		
@@ -1132,24 +1215,26 @@ int ggiGA_default_tank_precheck (CALLBACK_ARGS) {
 		altered = 1;
 		res_sp->gt &= ~GT_DEPTH_MASK;
 		res_sp->gt |= has_sp->gt & GT_DEPTH_MASK;
-	}
+	}	/* if */
 	
 	if (!(res_sp->gt & GT_SCHEME_MASK)) {
 		if (has_sp->gt & GT_SCHEME_MASK) altered = 1;
 		res_sp->gt |= has_sp->gt & GT_SCHEME_MASK;
-	}
+	}	/* if */
+
 	failed |= (has_sp->gt & GT_SCHEME_MASK) &&
 	  ((res_sp->gt & GT_SCHEME_MASK) != (has_sp->gt & GT_SCHEME_MASK));
 	if (failed) { 
 		altered = 1;
 		res_sp->gt &= ~GT_SCHEME_MASK;
 		res_sp->gt |= has_sp->gt & GT_SCHEME_MASK;
-	}
+	}	/* if */
 
 	if (!(res_sp->gt & GT_SUBSCHEME_MASK)) {
 		if (has_sp->gt & GT_SUBSCHEME_MASK) altered = 1;
 		res_sp->gt |= has_sp->gt & GT_SUBSCHEME_MASK;
-	}
+	}	/* if */
+
 	failed |= (has_sp->gt & GT_SUBSCHEME_MASK) &&
 	  ((res_sp->gt & GT_SUBSCHEME_MASK) != 
 	   (has_sp->gt & GT_SUBSCHEME_MASK));
@@ -1157,52 +1242,57 @@ int ggiGA_default_tank_precheck (CALLBACK_ARGS) {
 		altered = 1;
 		res_sp->gt &= ~GT_SUBSCHEME_MASK;
 		res_sp->gt |= has_sp->gt & GT_SUBSCHEME_MASK;
-	}
+	}	/* if */
 
 	if (!(res_sp->gt & GT_SIZE_MASK)) {
 		if (has_sp->gt & GT_SIZE_MASK) altered = 1;
 		res_sp->gt |= has_sp->gt & GT_SIZE_MASK;
-	}
+	}	/* if */
+
 	failed |= (has_sp->gt & GT_SIZE_MASK) &&
 	  ((res_sp->gt & GT_SIZE_MASK) != (has_sp->gt & GT_SIZE_MASK));
 	if (failed) {
 		altered = 1;
 		res_sp->gt &= ~GT_SIZE_MASK;
 		res_sp->gt |= has_sp->gt & GT_SIZE_MASK;
-	}
+	}	/* if */
 
 	/* Compare quantity with haslist */
 	if (res_p->qty == GGI_AUTO) {
 		if (has_p->qty) altered = 1;
 		res_p->qty = has_p->qty;
-	}
+	}	/* if */
+
 	failed |= (has_p->qty != GGI_AUTO) && (res_p->qty != has_p->qty);
 	if (failed) {
 		altered = 1;
 		res_p->qty = has_p->qty;
-	}
+	}	/* if */
 
 	/* Compare geometry with haslist */
 	if (res_p->size.area.x == GGI_AUTO) {
 		if (has_p->size.area.x) altered = 1;
 		res_p->size.area.x = has_p->size.area.x;
-	}
+	}	/* if */
+
 	failed |= (has_p->size.area.x != GGI_AUTO) && 
 	  (res_p->size.area.x != has_p->size.area.x);
 	if (failed) { 
 		altered = 1;
 		res_p->size.area.x = has_p->size.area.x;
-	}
+	}	/* if */
+
 	if (res_p->size.area.y == GGI_AUTO) {
 		if (has_p->size.area.y) altered = 1;
 		res_p->size.area.y = has_p->size.area.y;
-	}
+	}	/* if */
+
 	failed |= (has_p->size.area.y != GGI_AUTO) &&
 	  (res_p->size.area.y != has_p->size.area.y);
 	if (failed) {
 		altered = 1;
 		res_p->size.area.y = has_p->size.area.y;
-	}
+	}	/* if */
 
 	/* Compare storage type with haslist */
 	storage_mask_has = ~(has_p->storage_ok ^ has_p->storage_need);
@@ -1222,16 +1312,18 @@ int ggiGA_default_tank_precheck (CALLBACK_ARGS) {
 
 		if (oldok != res_p->storage_ok) altered = 1;
 		if (oldneed != res_p->storage_need) altered = 1;
-	}
+	}	/* if */
+
 	storage_mask_res = ~(res_p->storage_ok ^ res_p->storage_need);
 	storage_mask = storage_mask_res & storage_mask_has;
 	if ((storage_mask & has_p->storage_ok) !=
-	    (storage_mask & res_p->storage_ok)) {
+	    (storage_mask & res_p->storage_ok))
+	{
 		if (failed) {
 			altered = 1;
 			res_p->storage_ok   = has_p->storage_ok;
 			res_p->storage_need = has_p->storage_need;
-		}
+		}	/* if */
 		failed = 1;
 	} else {
 		enum ggiGA_storage_type oldok, oldneed;
@@ -1253,64 +1345,82 @@ int ggiGA_default_tank_precheck (CALLBACK_ARGS) {
 	if (res_sp->buf_snap.area.x == GGI_AUTO) {
 		if (has_sp->buf_snap.area.x) altered = 1;
 		res_sp->buf_snap.area.x = has_sp->buf_snap.area.x;
-	}
+	}	/* if */
+
 	failed |= (has_sp->buf_snap.area.x != GGI_AUTO) && 
 	  (res_sp->buf_snap.area.x != has_sp->buf_snap.area.x);
 	if (failed) {
 		altered = 1;
 		res_sp->buf_snap.area.x = has_sp->buf_snap.area.x;
-	}
+	}	/* if */
+
 	if (res_sp->buf_snap.area.y == GGI_AUTO) {
 		if (has_sp->buf_snap.area.y) altered = 1;
 		res_sp->buf_snap.area.y = has_sp->buf_snap.area.y;
-	}
+	}	/* if */
+
 	failed |= (has_sp->buf_snap.area.y != GGI_AUTO) &&
 	  (res_sp->buf_snap.area.y != has_sp->buf_snap.area.y);
 	if (failed) {
 		altered = 1;
 		res_sp->buf_snap.area.y = has_sp->buf_snap.area.y;
-	}
+	}	/* if */
 
 	if (altered) ggiGAFlagModified(res);
 	if (failed) return(altered ? 2 : 4);
 	return 0;
 
  bothcaps:
-	LIB_ASSERT(0 /* Cap code needs to be implemented */);
+	fprintf(stderr, "fixme: %s:%s:%d: Cap code needs to be implemented\n",
+		DEBUG_INFO);
 	return 4;
  rescap:
-	LIB_ASSERT(0 /* Cap code needs to be implemented */);
+	fprintf(stderr, "fixme: %s:%s:%d: Cap code needs to be implemented\n",
+		DEBUG_INFO);
 	return 4;
  hascap:
-	LIB_ASSERT(0 /* Cap code needs to be implemented */);
+	fprintf(stderr, "fixme: %s:%s:%d: Cap code needs to be implemented\n",
+		DEBUG_INFO);
 	return 4;
-}
+}	/* ggiGA_default_tank_precheck */
 
-int ggiGA_default_mode_precheck (CALLBACK_ARGS) {
 
+int ggiGA_default_mode_precheck (CALLBACK_ARGS)
+{
 	/* This can be used by targets to provide alternative resource
 	 * trees for modes of different schemes/resolutions.
 	 *
 	 * Implementation of this can wait until such targets exist.
 	 */
-        LIB_ASSERT(0 /* A mistake to be here, or implement this. */);
+
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 	return 0;
-}
+}	/* ggiGA_default_mode_precheck */
 
-int ggiGA_default_precheck (CALLBACK_ARGS) {
+
+int ggiGA_default_precheck (CALLBACK_ARGS)
+{
 	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
-	  fprintf(stderr, "Tag group heads not yet implemented\n");
-	  return -1;
-	}
+		fprintf(stderr, "Tag group heads not yet implemented\n");
+		return -1;
+	}	/* if */
 
-	if (ggiGAIsMotor(res)) 
+	if (ggiGAIsMotor(res)) {
 		return ggiGA_default_motor_precheck(CALLBACK_PASSARGS);
-	if (ggiGAIsCarb(res)) 
+	}	/* if */
+
+	if (ggiGAIsCarb(res)) {
 		return ggiGA_default_carb_precheck(CALLBACK_PASSARGS);
-	if (ggiGA_FULLTYPE(res) == GA_RT_FRAME)
+	}	/* if */
+
+	if (ggiGA_FULLTYPE(res) == GA_RT_FRAME) {
 		return ggiGA_default_mode_precheck(CALLBACK_PASSARGS);
+	}	/* if */
+
 	return ggiGA_default_tank_precheck(CALLBACK_PASSARGS);
-}
+}	/* ggiGA_default_precheck */
+
 
 /* The check callback checks whether storage (or other allocatable 
  * quantities) is actually available, and sends back suggestions.
@@ -1337,26 +1447,34 @@ int ggiGA_default_precheck (CALLBACK_ARGS) {
  * so they should be anticipated (and they can be told apart by
  * the GA_STATE_NORESET state flag).
  */
-int ggiGA_default_motor_check (CALLBACK_ARGS) {
-
+int ggiGA_default_motor_check (CALLBACK_ARGS)
+{
 	/* For now, we should not be getting any rechecks. */
 	LIB_ASSERT (command != GA_CB_RECHECK);
 
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
+
 	return 0;
-}
+}	/* ggiGA_default_motor_check */
 
-int ggiGA_default_carb_check(CALLBACK_ARGS) {
 
+int ggiGA_default_carb_check(CALLBACK_ARGS)
+{
 	/* For now, we should not be getting any rechecks. */
 	LIB_ASSERT (command != GA_CB_RECHECK);
 
 	fprintf(stderr, "carb check called\n");
 
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
+
 	return 0;
-}
+}	/* ggiGA_default_carb_check */
 
-int ggiGA_default_tank_check (CALLBACK_ARGS) {
 
+int ggiGA_default_tank_check (CALLBACK_ARGS)
+{
 	/* For now, we should not be getting any rechecks. */
 	LIB_ASSERT (command != GA_CB_RECHECK);
 
@@ -1373,22 +1491,32 @@ int ggiGA_default_tank_check (CALLBACK_ARGS) {
 	 * hypothetical storage)
 	 */
 
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
+
 	return 0;
-}
+}	/* ggiGA_default_tank_check */
 
-int ggiGA_default_check (CALLBACK_ARGS) {
 
+int ggiGA_default_check (CALLBACK_ARGS)
+{
 	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
-	  fprintf(stderr, "Tag group heads not yet implemented\n");
-	  return -1;
-	}
+		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
+			DEBUG_INFO);
+		return -1;
+	}	/* if */
 
-	if (ggiGAIsMotor(res)) 
+	if (ggiGAIsMotor(res)) {
 		return ggiGA_default_motor_check(CALLBACK_PASSARGS);
-	if (ggiGAIsCarb(res)) 
+	}	/* if */
+
+	if (ggiGAIsCarb(res)) {
 		return ggiGA_default_carb_check(CALLBACK_PASSARGS);
+	}	/* if */
+
 	return ggiGA_default_tank_check(CALLBACK_PASSARGS);
-}
+}	/* ggiGA_default_check */
+
 
 /* The uncheck callback removes any pre-allocation of storage that
  * the given resource caused.  The default is to force a full reset
@@ -1396,16 +1524,17 @@ int ggiGA_default_check (CALLBACK_ARGS) {
  * so targets should flag and handle this case on their own.  This
  * default behavior is subject to change, so doubly so.
  */
-int ggiGA_default_uncheck (CALLBACK_ARGS) {
-
+int ggiGA_default_uncheck (CALLBACK_ARGS)
+{
 	LIB_ASSERT(0 /* You probably don't want default uncheck callback */);
 
 	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
-	  fprintf(stderr, "Tag group heads not yet implemented\n");
-	}
+		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
+			DEBUG_INFO);
+	}	/* if */
 
 	return 3;
-}
+}	/* ggiGA_default_uncheck */
 
 
 /* The set function cements the allocation of resources, and
@@ -1413,15 +1542,24 @@ int ggiGA_default_uncheck (CALLBACK_ARGS) {
  * the basic hardware layout scheme of resources but is not specific
  * to a certain resource.)
  */
-int ggiGA_default_motor_set (CALLBACK_ARGS) {
+int ggiGA_default_motor_set (CALLBACK_ARGS)
+{
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 	return 0;
-}
+}	/* ggiGA_default_motor_set */
 
-int ggiGA_default_carb_set(CALLBACK_ARGS) {
+
+int ggiGA_default_carb_set(CALLBACK_ARGS)
+{
+	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
+		DEBUG_INFO);
 	return 0;
-}
+}	/* ggiGA_default_carb_set */
 
-int ggiGA_default_tank_set (CALLBACK_ARGS) {
+
+int ggiGA_default_tank_set (CALLBACK_ARGS)
+{
 	struct ggiGA_resource_props *res_p = NULL;
 	struct ggiGA_tank_props *res_sp = NULL;
 
@@ -1447,38 +1585,46 @@ int ggiGA_default_tank_set (CALLBACK_ARGS) {
 	ggiGAFlagModified(res);
 
 	return 0;
-}
+}	/* ggiGA_default_tank_set */
 
 
-int ggiGA_default_set(CALLBACK_ARGS) {
-
+int ggiGA_default_set(CALLBACK_ARGS)
+{
 	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
-	  fprintf(stderr, "Tag group heads not yet implemented\n");
-	  return 2;
-	}
+		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
+			DEBUG_INFO);
+		return 2;
+	}	/* if */
 	
-	if (ggiGAIsMotor(res)) 
+	if (ggiGAIsMotor(res)) {
 		return ggiGA_default_motor_set(CALLBACK_PASSARGS);
-	if (ggiGAIsCarb(res)) 
+	}	/* if */
+	if (ggiGAIsCarb(res)) {
 		return ggiGA_default_carb_set(CALLBACK_PASSARGS);
-	return ggiGA_default_tank_set(CALLBACK_PASSARGS);
+	}	/* if */
 
-}
+	return ggiGA_default_tank_set(CALLBACK_PASSARGS);
+}	/* ggiGA_default_set */
+
 
 /* The unset callback removes any global hardware state.
  */
-int ggiGA_default_unset(CALLBACK_ARGS) {
-
-	LIB_ASSERT(0 /* Default unset callback not implemented! */);
+int ggiGA_default_unset(CALLBACK_ARGS)
+{
+	fprintf(stderr, "fixme: %s:%s:%d: Default unset not implemented\n",
+		DEBUG_INFO);
 	return 0;
-}
+}	/* ggiGA_default_unset */
+
 
 /* The release callback deallocates storage.
  */
-int ggiGA_default_release(CALLBACK_ARGS) {
-	LIB_ASSERT(0 /* Default release callback not implemented! */);
+int ggiGA_default_release(CALLBACK_ARGS)
+{
+	fprintf(stderr, "fixme: %s:%s:%d: Default release not implemented\n",
+		DEBUG_INFO);
 	return 0;
-}
+}	/* ggiGA_default_release */
 
 
 /* ---------------------------------------------------------------------- */
@@ -1613,4 +1759,3 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	return rc;
 
 }	/* ggiGARelease_template */
-
