@@ -173,7 +173,7 @@ static int _GGIchecksvgamodes(ggi_visual *vis)
 static void 
 do_setpalette(ggi_visual *vis)
 {
-	ggi_graphtype gt = LIBGGI_MODE(vis)->graphtype;
+	ggi_graphtype gt = LIBGGI_GT(vis);
 	int len = 1 << GT_DEPTH(gt);
 
 	vga_setpalvec(0, len, LIBGGI_PAL(vis)->priv);
