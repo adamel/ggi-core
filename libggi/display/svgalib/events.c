@@ -26,11 +26,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <sys/ioctl.h>
+
+#include <linux/kd.h>
+
 #include "ggi-dl.h"
 #include "vgavisual.h"
 #include "../common/evqueue.inc"
-
-#define U(x)	(x)
 
 extern char *_GGIkeystate;
 extern ggi_visual_t _ev_vis;
@@ -38,154 +40,65 @@ extern ggi_visual_t _ev_vis;
 void _GGIkeyboardhandler(int scancode, int press)
 {
 	ggi_event ggievent;
+	struct kbentry entry;
+	unsigned char buf[32];
 
 	__NewEvent(&ggievent);
 
 	ggievent.any.size=sizeof(ggi_key_event);
 
 	if(press) {
-		if(_GGIkeystate[scancode]) {
-			ggievent.any.type=evKeyRepeat;
-			ggievent.key.code=scancode;
-		}
-
-		ggievent.any.type=evKeyPress;
+		ggievent.any.type = _GGIkeystate[scancode] ? evKeyRepeat : evKeyPress;
 		ggievent.key.code = scancode;
 		_GGIkeystate[scancode] = 1;
 	}
 	else {
-		ggievent.any.type=evKeyRelease;
+		ggievent.any.type = evKeyRelease;
 		ggievent.key.code = scancode;
 		_GGIkeystate[scancode] = 0;
 	}	
 
-	/* This mapping isn't correct. key.sym is supposed to
-	   be a 'cooked' symbol combining the various modifiers,
-	   which this handler doesn't do. However, a new field
-	   called BaseSym will be added in the future which is
-	   a portable version of key.code. */
-	switch(scancode) {
-		case SCANCODE_ESCAPE: ggievent.key.sym=27 ; break;
+	/* Get the kernel's shift state.  This is easier than keeping
+	 * track of it ourselves.   
+	 */
+	buf[0] = 6;
 
-		case SCANCODE_1: ggievent.key.sym='1' ; break;
-		case SCANCODE_2: ggievent.key.sym='2' ; break;
-		case SCANCODE_3: ggievent.key.sym='3' ; break;
-		case SCANCODE_4: ggievent.key.sym='4' ; break;
-		case SCANCODE_5: ggievent.key.sym='5' ; break;
-		case SCANCODE_6: ggievent.key.sym='6' ; break;
-		case SCANCODE_7: ggievent.key.sym='7' ; break;
-		case SCANCODE_8: ggievent.key.sym='8' ; break;
-		case SCANCODE_9: ggievent.key.sym='9' ; break;
-		case SCANCODE_0: ggievent.key.sym='0' ; break;
-
-		case SCANCODE_MINUS: ggievent.key.sym='-' ; break;
-		case SCANCODE_EQUAL: ggievent.key.sym='=' ; break;
-		case SCANCODE_BACKSPACE: ggievent.key.sym=8 ; break;
-		case SCANCODE_TAB: ggievent.key.sym=9 ; break;
-
-		case SCANCODE_Q: ggievent.key.sym='q' ; break;
-		case SCANCODE_W: ggievent.key.sym='w' ; break;
-		case SCANCODE_E: ggievent.key.sym='e' ; break;
-		case SCANCODE_R: ggievent.key.sym='r' ; break;
-		case SCANCODE_T: ggievent.key.sym='t' ; break;
-		case SCANCODE_Y: ggievent.key.sym='y' ; break;
-		case SCANCODE_U: ggievent.key.sym='u' ; break;
-		case SCANCODE_I: ggievent.key.sym='i' ; break;
-		case SCANCODE_O: ggievent.key.sym='o' ; break;
-		case SCANCODE_P: ggievent.key.sym='p' ; break;
-
-		case SCANCODE_BRACKET_LEFT: ggievent.key.sym='[' ; break;
-		case SCANCODE_BRACKET_RIGHT: ggievent.key.sym=']' ; break;
-		case SCANCODE_ENTER: ggievent.key.sym=K_ENTER ; break;
-		case SCANCODE_LEFTCONTROL: ggievent.key.sym=K_NORMAL_CTRLL ; break;
-
-		case SCANCODE_A: ggievent.key.sym='a' ; break;
-		case SCANCODE_S: ggievent.key.sym='s' ; break;
-		case SCANCODE_D: ggievent.key.sym='d' ; break;
-		case SCANCODE_F: ggievent.key.sym='f' ; break;
-		case SCANCODE_G: ggievent.key.sym='g' ; break;
-		case SCANCODE_H: ggievent.key.sym='h' ; break;
-		case SCANCODE_J: ggievent.key.sym='j' ; break;
-		case SCANCODE_K: ggievent.key.sym='k' ; break;
-		case SCANCODE_L: ggievent.key.sym='l' ; break;
-
-		case SCANCODE_SEMICOLON: ggievent.key.sym=';' ; break;
-		case SCANCODE_APOSTROPHE: ggievent.key.sym='\'' ; break;
-		case SCANCODE_GRAVE: ggievent.key.sym='`' ; break;
-		case SCANCODE_LEFTSHIFT: ggievent.key.sym=K_NORMAL_SHIFTL ; break;
-		case SCANCODE_BACKSLASH: ggievent.key.sym='\\' ; break;
-
-		case SCANCODE_Z: ggievent.key.sym='z' ; break;
-		case SCANCODE_X: ggievent.key.sym='x' ; break;
-		case SCANCODE_C: ggievent.key.sym='c' ; break;
-		case SCANCODE_V: ggievent.key.sym='v' ; break;
-		case SCANCODE_B: ggievent.key.sym='b' ; break;
-		case SCANCODE_N: ggievent.key.sym='n' ; break;
-		case SCANCODE_M: ggievent.key.sym='m' ; break;
-
-		case SCANCODE_COMMA: ggievent.key.sym=',' ; break;
-		case SCANCODE_PERIOD: ggievent.key.sym='.' ; break;
-		case SCANCODE_SLASH: ggievent.key.sym='/' ; break;
-		case SCANCODE_RIGHTSHIFT: ggievent.key.sym=K_NORMAL_SHIFTR ; break;
-		case SCANCODE_KEYPADMULTIPLY: ggievent.key.sym=K_PSTAR ; break;
-		case SCANCODE_LEFTALT: ggievent.key.sym=K_NORMAL_ALT ; break;
-		case SCANCODE_SPACE: ggievent.key.sym=' ' ; break;
-
-/* ??? */		case SCANCODE_CAPSLOCK: ggievent.key.sym=K_CAPS ; break;
-
-		case SCANCODE_F1: ggievent.key.sym=K_F1 ; break;
-		case SCANCODE_F2: ggievent.key.sym=K_F2 ; break;
-		case SCANCODE_F3: ggievent.key.sym=K_F3 ; break;
-		case SCANCODE_F4: ggievent.key.sym=K_F4 ; break;
-		case SCANCODE_F5: ggievent.key.sym=K_F5 ; break;
-		case SCANCODE_F6: ggievent.key.sym=K_F6 ; break;
-		case SCANCODE_F7: ggievent.key.sym=K_F7 ; break;
-		case SCANCODE_F8: ggievent.key.sym=K_F8 ; break;
-		case SCANCODE_F9: ggievent.key.sym=K_F9 ; break;
-		case SCANCODE_F10: ggievent.key.sym=K_F10 ; break;
-
-		case SCANCODE_NUMLOCK: ggievent.key.sym=K_BARENUMLOCK ; break;
-/* ??? */		case SCANCODE_SCROLLLOCK: ggievent.key.sym=K_HOLD ; break;
-
-		case SCANCODE_KEYPAD7: ggievent.key.sym=K_P7 ; break;
-		case SCANCODE_KEYPAD8: ggievent.key.sym=K_P8 ; break;
-		case SCANCODE_KEYPAD9: ggievent.key.sym=K_P9 ; break;
-		case SCANCODE_KEYPADMINUS: ggievent.key.sym=K_PMINUS ; break;
-		case SCANCODE_KEYPAD4: ggievent.key.sym=K_P4 ; break;
-		case SCANCODE_KEYPAD5: ggievent.key.sym=K_P5 ; break;
-		case SCANCODE_KEYPAD6: ggievent.key.sym=K_P6 ; break;
-		case SCANCODE_KEYPADPLUS: ggievent.key.sym=K_PPLUS ; break;
-		case SCANCODE_KEYPAD1: ggievent.key.sym=K_P1 ; break;
-		case SCANCODE_KEYPAD2: ggievent.key.sym=K_P2 ; break;
-		case SCANCODE_KEYPAD3: ggievent.key.sym=K_P3 ; break;
-		case SCANCODE_KEYPAD0: ggievent.key.sym=K_P0 ; break;
-		case SCANCODE_KEYPADPERIOD: ggievent.key.sym=K_PDOT ; break;
-		case SCANCODE_LESS: ggievent.key.sym=K_PPLUSMINUS ; break;
-
-		case SCANCODE_F11: ggievent.key.sym=K_F11 ; break;
-		case SCANCODE_F12: ggievent.key.sym=K_F12 ; break;
-
-		case SCANCODE_KEYPADENTER: ggievent.key.sym=K_PENTER ; break;
-		case SCANCODE_CONTROL: ggievent.key.sym=K_NORMAL_CTRL ; break;
-		case SCANCODE_KEYPADDIVIDE: ggievent.key.sym=K_PSLASH ; break;
-		case SCANCODE_PRINTSCREEN: ggievent.key.sym=K_SAK ; break;
-		case SCANCODE_RIGHTALT: ggievent.key.sym=K_NORMAL_SHIFTR ; break;
-		case SCANCODE_BREAK: ggievent.key.sym=K_BREAK; break;
-		case SCANCODE_BREAK_ALTERNATIVE: ggievent.key.sym=K_PAUSE ; break;
-
-/* ??? */	case SCANCODE_HOME: break;
-		case SCANCODE_CURSORBLOCKUP: ggievent.key.sym=K_UP ; break;
-		case SCANCODE_PAGEUP: ggievent.key.sym=K_PGUP ; break;
-		case SCANCODE_CURSORBLOCKLEFT: ggievent.key.sym=K_LEFT ; break;
-		case SCANCODE_CURSORBLOCKRIGHT: ggievent.key.sym=K_RIGHT ; break;
-/* ??? */       case SCANCODE_END: break;
-		case SCANCODE_CURSORBLOCKDOWN: ggievent.key.sym=K_DOWN ; break;
-		case SCANCODE_PAGEDOWN: ggievent.key.sym=K_PGDN ; break;
-		case SCANCODE_INSERT: ggievent.key.sym=K_INSERT ; break;
-		case SCANCODE_REMOVE: ggievent.key.sym=K_REMOVE ; break;
+	if (ioctl(LIBGGI_SELECT_FD(_ev_vis), TIOCLINUX, buf) < 0) {
+		DPRINT("display-svga: Couldn't read shift state.\n");
+		entry.kb_table = 0;
 	}
 
-	ggievent.key.sym = U(ggievent.key.sym);
+	ggievent.key.effect = ggievent.key.normal = buf[0];
+	ggievent.key.locked = ggievent.key.sticky = 0;
+
+
+	/* look up the keysym in the kernel's table */
+	entry.kb_table = ggievent.key.effect;
+	entry.kb_index = ggievent.key.code;
+
+	if (ioctl(LIBGGI_SELECT_FD(_ev_vis), KDGKBENT, &entry) < 0) {
+		DPRINT("display-svga: ioctl(KDGKBENT) failed.\n");
+		return;
+	}
+
+	/* When will we stop emulating brain damage!? */
+	ggievent.key.sym = 0xF000 ^ entry.kb_value;
+
+
+	/* Do it one more time to get the key 'label' */
+	entry.kb_table = 0;
+
+	if (ioctl(LIBGGI_SELECT_FD(_ev_vis), KDGKBENT, &entry) < 0) {
+		DPRINT("display-svga: ioctl(KDGKBENT) failed.\n");
+		return;
+	}
+
+	ggievent.key.label = 0xF000 ^ entry.kb_value;
+
+	DPRINT("display-svga: _GGIkeyboardhandler: effect %X, normal %X, "
+		"locked %X, sticky %X, code %X, sym %X, label %X\n", 
+		ggievent.key.effect, ggievent.key.normal, ggievent.key.locked, ggievent.key.sticky, 
+		ggievent.key.code, ggievent.key.sym, ggievent.key.label);
 
 	_ggiEvQueueAdd(_ev_vis,&ggievent);
 }	
