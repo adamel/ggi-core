@@ -184,6 +184,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
 	unistd.h fcntl.h signal.h sched.h malloc.h pthread.h	\
 	netinet/in.h arpa/inet.h netdb.h 			\
+	strings.h						\
 	asm/io.h asm/sharp_ts.h					\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
@@ -292,7 +293,8 @@ AC_FUNC_VPRINTF
 dnl Must undefine select here :-(
 unset ac_cv_func_select
 AC_CHECK_FUNCS(select pipe dlopen fcntl signal sigaction		\
-	readlink sched_yield inet_aton strncat strncpy snprintf		\
+	readlink sched_yield inet_aton 					\
+	strcasecmp strncat strncpy snprintf				\
 	NSCreateObjectFileImageFromFile NSDestroyObjectFileImage	\
 	atexit on_exit connect gethostbyname)
 
