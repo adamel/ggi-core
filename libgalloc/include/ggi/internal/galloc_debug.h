@@ -42,7 +42,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_GALLOC
+#ifdef BUILDING_LIBGALLOC
 extern uint32     _gallocDebugState;
 extern int        _gallocDebugSync;
 #else
