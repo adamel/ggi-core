@@ -28,6 +28,7 @@
 
 #include "plat.h"
 #include <ggi/internal/gg.h>
+#include <ggi/internal/gg_replace.h>
 #include <string.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -202,13 +203,8 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 	if (_gg_task_sig.pid == 0) {
 		char usecs[8], sig[5];
 
-#ifdef HAVE_SNPRINTF
 		snprintf(usecs, 8, "%7.7i", _gg_task_sig.rate);
 		snprintf(sig, 5, "%4.4i", _gg_signum_dead);
-#else
-		sprintf(usecs, "%7.7i", _gg_task_sig.rate);
-		sprintf(sig, "%4.4i", _gg_signum_dead);
-#endif
 
 #define GGTICK	INSTALL_PREFIX"/bin/ggtick"
 

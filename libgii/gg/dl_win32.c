@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include <ggi/gg.h>
+#include <ggi/internal/gg_replace.h>
 #include "plat.h"
 
 #include <windows.h>
@@ -61,11 +62,7 @@ gg_module ggWin32DLOpen(const char *filename)
 			sizeof(message),
 			NULL);
 
-#ifdef HAVE_SNPRINTF
 		snprintf(error_str, PATH_MAX, "%s: %s", filename, message);
-#else
-		sprintf(error_str, "%s: %s", filename, message);
-#endif
 	}
 	
 	return ret;
