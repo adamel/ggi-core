@@ -625,7 +625,7 @@ struct gii_input *_giiInputAlloc(void)
 	}
 	ret->next = ret->prev = ret;	/* Ring structure ... self<->self */
 	ret->dlhand = NULL;
-	ret->devinfo = NULL;
+	GG_SLIST_INIT(&ret->devinfo);
 
 	ret->origin = _gii_origin_count++;
 
@@ -659,8 +659,8 @@ void _giiInputFree(struct gii_input *inp)
 	}
 
 	/* Free the associated device info structures */
-	while(inp->devinfo) {
-		_giiUnregisterDevice(inp,inp->devinfo->origin);
+	while(!GG_SLIST_EMPTY(&inp->devinfo)) {
+		_giiUnregisterDevice(inp, GG_SLIST_FIRST(&inp->devinfo)->origin);
 	}
 	if (inp->mutex) 
 		ggLockDestroy(inp->mutex);
@@ -707,8 +707,8 @@ uint32 _giiRegisterDevice(gii_input *inp,
 			  gii_cmddata_getvalinfo  *val) {
 	gii_deviceinfo * ret;
 
-	if(inp->devinfo)
-		if ((inp->devinfo->origin & GII_SUBLIBMASK) == GII_SUBLIBMASK)
+	if (!GG_SLIST_EMPTY(&inp->devinfo))
+		if ((GG_SLIST_FIRST(&inp->devinfo)->origin & GII_SUBLIBMASK) == GII_SUBLIBMASK)
 			/* 
 			   Too many devices registered.
 			   
@@ -730,14 +730,14 @@ uint32 _giiRegisterDevice(gii_input *inp,
 	ret->dev = dev;
 	ret->val = val;
 	
-	if(inp->devinfo == NULL)
+	if (GG_SLIST_EMPTY(&inp->devinfo)) {
 		/* Device count start as 1, to keep origin designate
 		   the whole input. */
 		ret->origin = inp->origin + 1;
-	else
-		ret->origin = inp->devinfo->origin + 1;
-	ret->next = inp->devinfo;
-	inp->devinfo = ret;
+	} else {
+		ret->origin = GG_SLIST_FIRST(&inp->devinfo)->origin + 1;
+	}
+	GG_SLIST_INSERT_HEAD(&inp->devinfo, ret, devlist);
 	
 	return ret->origin;
 }
@@ -753,23 +753,24 @@ int _giiUnregisterDevice(gii_input *inp, uint32 origin) {
 
 	gii_deviceinfo *t, *curr;
 	
-	if(inp->devinfo == NULL) return GGI_ENOTFOUND;
+	if (GG_SLIST_EMPTY(&inp->devinfo)) return GGI_ENOTFOUND;
 	
-	if(inp->devinfo->origin == origin) {
-		t = inp->devinfo;
-		inp->devinfo = inp->devinfo->next;
+	t = GG_SLIST_FIRST(&inp->devinfo);
+	if (t->origin == origin) {
+		GG_SLIST_REMOVE_HEAD(&inp->devinfo, devlist);
 		free(t);
 		return GGI_OK;
 	}
-	curr = inp->devinfo;
-	while(curr->next) {
-		if(curr->next->origin == origin) {
-			t = curr->next;
-			curr->next = curr->next->next;
+
+	GG_SLIST_FOREACH(curr, &inp->devinfo, devlist) {
+		t = GG_SLIST_NEXT(curr, devlist);
+		if (t->origin == origin) {
+			GG_SLIST_NEXT(curr, devlist) =
+				GG_SLIST_NEXT(GG_SLIST_NEXT(curr, devlist),
+						devlist);
 			free(t);
 			return GGI_OK;
 		}
-		curr=curr->next;
 	}
 	return GGI_ENOTFOUND;
 }
@@ -1002,15 +1003,16 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 	do {
 		/* walk the queue until the right origin is found. */
 
-		if ( (idx->origin&GII_MAINMASK) != (origin&GII_MAINMASK) ) 
+		if ( (idx->origin & GII_MAINMASK) != (origin & GII_MAINMASK) ) 
 			goto trynextone;
 
 		if (origin == idx->origin) 
 			goto haveit;
 
-		for (di=idx->devinfo;di;di=di->next)
-			if (di->origin==origin)
+		GG_SLIST_FOREACH(di, &idx->devinfo, devlist) {
+			if (di->origin == origin)
 				goto haveit;
+		}
 
 	trynextone:
 		idx = idx->next;
@@ -1257,9 +1259,11 @@ static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
 
 	do {
 		if ( (curr->origin&GII_MAINMASK) == (origin&GII_MAINMASK) ) {
-			for(di=curr->devinfo;di;di=di->next)
+
+			GG_SLIST_FOREACH(di, &curr->devinfo, devlist) {
 				if (di->origin==origin)
 					return di;
+			}
 			break;	/* The queried device _must_ be in that queue. */
 		}
 		curr = curr->next;
@@ -1272,7 +1276,8 @@ int giiQueryDeviceInfo(gii_input_t inp, uint32 origin,
 {
 	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);
 	if (di) {
-		*info=*di->dev;return 0;
+		*info = *di->dev;
+		return 0;
 	}
 	return -1;
 }
@@ -1284,11 +1289,12 @@ giiFindDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin)
 	gii_deviceinfo   *di;
 
 	do {
-		for(di=curr->devinfo;di;di=di->next)
+		GG_SLIST_FOREACH(di, &curr->devinfo, devlist) {
 			if (number--==0) {
 				if (origin) *origin=di->origin;
 				return di;
 			}
+		}
 		curr = curr->next;
 	} while(curr != inp);	/* looped through once. */
 	return NULL;
@@ -1299,7 +1305,8 @@ int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin,
 {
 	gii_deviceinfo *di=giiFindDeviceInfoByNumber(inp,number,origin);
 	if (di) {
-		*info=*di->dev;return 0;
+		*info = *di->dev;
+		return 0;
 	}
 	return -1;
 }
@@ -1309,8 +1316,8 @@ int giiQueryValInfo(gii_input_t inp, uint32 origin, uint32 valnumber,
 {
 	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);
 	if (di) {
-		if (valnumber>=di->dev->num_axes) return -1;
-		*info=di->val[valnumber];return 0;
+		if (valnumber >= di->dev->num_axes) return -1;
+		*info = di->val[valnumber];return 0;
 	}
 	return -1;
 }
