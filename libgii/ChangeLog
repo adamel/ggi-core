@@ -1,3 +1,12 @@
+1999-02-17 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/keyboard.h:
+	Changed GII_KM_RIGHT to 0x40 for future expansions.
+
+	* input/xwin/input.c:
+	Don't unlock the mutex before calling exposefunc - not necessary
+	anymore.
+	
 1999-02-16 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/x/xev.c:
