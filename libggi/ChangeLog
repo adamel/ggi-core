@@ -1,5 +1,13 @@
 1999-03-01 Marcus Sundberg [marcus@ggi-project.org]
 
+	* configure.in:
+	Fixed bug which caused warning about missing LibGII to always be
+	displayed.
+
+	* display/*/Makefile.am:
+	Use <sublib>_LDFLAGS, not LDFLAGS, because LDFLAGS might be set in
+	configure.
+
 	* default/kgi/*.c:
 	Handle multiframe visuals properly.
 

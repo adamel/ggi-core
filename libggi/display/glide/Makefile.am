@@ -1,6 +1,7 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 glide_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgii -lglide2x -lm
-LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+glide_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = glide.la
 

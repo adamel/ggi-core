@@ -1,6 +1,7 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 tile_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgii -lgg
-LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+tile_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = tile.la
 

@@ -1,6 +1,7 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 memory_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgii -lgg
-LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+memory_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = memory.la
 

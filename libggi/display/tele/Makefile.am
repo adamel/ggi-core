@@ -1,6 +1,7 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 tele_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgii -lgg
-LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+tele_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 # bin_PROGRAMS = ggiteleserver
 # ggiteleserver_SOURCES = teleserver.c

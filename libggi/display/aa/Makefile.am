@@ -1,6 +1,7 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 aa_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgii -lgg -laa
-LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+aa_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = aa.la
 

@@ -9,11 +9,11 @@ CFLAGS=-Wall -pedantic
 OPTFLAGS=-g -O
 INCLUDE=-I. -I../../../../include -I../../include
 
-LDFLAGS=-L. -L../..
+_la_LDFLAGS=-L. -L../..
 LIBS=-lm
 
 CFLAGS  += $(INCLUDE) $(OPTFLAGS)
-LDFLAGS += $(LIBS) -lggi -lgg
+_la_LDFLAGS += $(LIBS) -lggi -lgg
 
 
 PROGRAM=teleserver
@@ -27,7 +27,7 @@ clean:
 
 
 teleserver: teleserver.o libtele.o
-	$(CC) $(OBJECTS) $(LDFLAGS) -o $@
+	$(CC) $(OBJECTS) $(_la_LDFLAGS) -o $@
 
 teleserver.o: teleserver.c libtele.h
 
