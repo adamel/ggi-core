@@ -25,12 +25,14 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/monotext.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 
-#include <ggi/display/monotext.h>
 #include "font_data.h"
 
 

@@ -26,12 +26,13 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/monotext.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-
-#include <ggi/display/monotext.h>
 
 
 static const gg_option optlist[] =

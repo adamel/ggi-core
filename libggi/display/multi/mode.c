@@ -27,14 +27,14 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 
 #include <ggi/display/multi.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 
 int GGI_multi_setmode(ggi_visual *vis, ggi_mode *tm)

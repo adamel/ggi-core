@@ -28,11 +28,12 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/memory.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include <ggi/display/memory.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/ggi-auto.inc"

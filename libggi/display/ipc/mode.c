@@ -29,11 +29,12 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/ipc.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include <ggi/display/ipc.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/ggi-auto.inc"

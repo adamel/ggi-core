@@ -25,10 +25,16 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/ipc.h>
+
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#include <ggi/display/ipc.h>
+
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 
 static const gg_option optlist[] =
 {

@@ -25,11 +25,12 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/palemu.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include <ggi/display/palemu.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/gt-auto.inc"

@@ -25,10 +25,11 @@
 ******************************************************************************
 */
 
+#include "config.h"
+#include <ggi/display/monotext.h>
+
 #include <stdio.h>
 #include <stdlib.h>
-
-#include <ggi/display/monotext.h>
 
 #undef putc
 
