@@ -136,7 +136,8 @@ ggiGA_reslist_callback ggiGA_default_release;
 	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */      \
 	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */     \
 	/* The following are used internally to contain parsed structure. */\
-	ggiGA_resource_handle master, left, right; 			    \
+	ggiGA_resource_handle master;					    \
+	ggiGA_resource_taghandle left, right; 				    \
 	/* These are used to provide target-specific hooks */		    \
 	enum ggiGA_callback_command cbflags1;				    \
 	ggiGA_reslist_callback *cb1;					    \
@@ -196,7 +197,7 @@ struct ggiGA_taghead {
 	tag_t tag2;
 
 	/* Links into the ring formed when tag group tag2 is parsed. */
-	ggiGA_resource_handle left2, right2;
+	ggiGA_resource_taghandle left2, right2;
 
 	/* Flags defining the semantic of the tag group head */
 	unsigned int flags;

@@ -80,61 +80,82 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 /* taggroup.c
  */
 
-int ggiGAIsTagHead(ggiGA_resource_handle handle);
+int ggiGAIsTagHead(ggiGA_resource_taghandle handle);
 
-int ggiGAInTagGroup(ggiGA_resource_handle handle, tag_t tag);
+int ggiGAInTagGroup(ggiGA_resource_taghandle handle, tag_t tag);
 
-int ggiGATagGroupInit(ggiGA_resource_handle handle);
+int ggiGATagGroupInit(ggiGA_resource_taghandle handle);
 
-int ggiGATagGroupAdd(ggiGA_resource_list list,
+int ggiGATagGroupAdd(ggiGA_resource_taggroup list,
 			ggiGA_resource_handle resource);
 
-int ggiGATagGroupRemove(ggiGA_resource_list list,
+int ggiGATagGroupRemove(ggiGA_resource_taggroup list,
 			ggiGA_resource_handle resource);
 
-int ggiGAAddTagHead(ggiGA_resource_list list,
-			ggiGA_resource_handle taghead);
+int ggiGAAddTagHead(ggiGA_resource_taggroup list,
+			ggiGA_resource_taghandle taghead);
 
-int ggiGARemoveTagHead(ggiGA_resource_list list,
-			ggiGA_resource_handle taghead);
+int ggiGARemoveTagHead(ggiGA_resource_taggroup list,
+			ggiGA_resource_taghandle taghead);
 
-ggiGA_taghead_t ggiGAFindTagHead(ggiGA_resource_list list,
+ggiGA_taghead_t ggiGAFindTagHeadInList(ggiGA_resource_list list,
 			ggiGA_resource_handle cthis);
 
+ggiGA_taghead_t ggiGAFindTagHeadInGroup(ggiGA_resource_taggroup list);
 
-static inline ggiGA_resource_handle ggiGAGetLeft(ggiGA_resource_handle handle)
+int ggiGAHasNestedTagGroup(ggiGA_resource_taggroup list);
+
+
+
+
+static inline
+ggiGA_resource_taghandle ggiGAGetLeft(ggiGA_resource_taghandle handle)
 {
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(handle->left != NULL);
 	return handle->left;
 }	/* ggiGAGetLeft */
 
-static inline ggiGA_resource_handle ggiGAGetRight(ggiGA_resource_handle handle)
+
+static inline
+ggiGA_resource_taghandle ggiGAGetRight(ggiGA_resource_taghandle handle)
 {
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(handle->right != NULL);
 	return handle->right;
 }	/* ggiGAGetRight */
 
-static inline ggiGA_resource_handle ggiGAHeadGetLeft(ggiGA_resource_handle handle)
+
+static inline
+ggiGA_resource_taghandle ggiGAHeadGetLeft(ggiGA_resource_taghandle handle)
 {
 	ggiGA_taghead_t th;
+
 	LIB_ASSERT(handle != NULL);
+
 	if (!ggiGAIsTagHead(handle)) return NULL;
 	th = (ggiGA_taghead_t)handle;
+
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(th->left2 != NULL);
+
 	return th->left2;
 }	/* ggiGAHeadGetLeft */
 
-static inline ggiGA_resource_handle ggiGAHeadGetRight(ggiGA_resource_handle handle)
+
+static inline
+ggiGA_resource_taghandle ggiGAHeadGetRight(ggiGA_resource_taghandle handle)
 {
 	ggiGA_taghead_t th;
+
 	LIB_ASSERT(handle != NULL);
+
 	if (!ggiGAIsTagHead(handle)) return NULL;
 	th = (ggiGA_taghead_t)handle;
+
 	/* A ring list has NEVER an empty member */
 	LIB_ASSERT(th->right2 != NULL);
+
 	return th->right2;
 }	/* ggiGAHeadGetRight */
 

@@ -404,7 +404,7 @@ static void migrate_state(ggi_visual_t vis, struct ggiGA_template_state *state,
 }	/* migrate_state */
 
 
-#define find_taghead(list, cthis) ggiGAFindTagHead(list, cthis)
+#define find_taghead(list, cthis) ggiGAFindTagHeadInList(list, cthis)
 #define find_compound(list,res) ggiGAFindCompoundHead(list, res)
 
 /* This function checks to see if has in haslist, which is a proposed 
@@ -1200,7 +1200,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	LIB_ASSERT(res->master != NULL);
 	rc = do_callback(vis, GA_RESLIST(vis), GA_CB_RELEASE,
 			 res, ggiGAFindCompoundHead(GA_RESLIST(vis), res),
-			 ggiGAFindTagHead(GA_RESLIST(vis), res),
+			 ggiGAFindTagHeadInList(GA_RESLIST(vis), res),
 			 res->master, state, privstate);
 	if (rc) return rc;
 

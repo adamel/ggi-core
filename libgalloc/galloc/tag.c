@@ -51,7 +51,7 @@ int ggiGAGetTag(ggiGA_resource_handle handle)
 tag_t ggiGAGetTagTail(ggiGA_resource_handle handle)
 {
 	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD);
+	LIB_ASSERT(ggiGAIsTagHead(handle));
 
 	return ((ggiGA_taghead_t) handle)->tag2;
 }	/* ggiGAGetTag */
@@ -59,7 +59,7 @@ tag_t ggiGAGetTagTail(ggiGA_resource_handle handle)
 int ggiGASetTagTail(ggiGA_resource_handle handle, tag_t tag)
 {
 	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD);
+	LIB_ASSERT(ggiGAIsTagHead(handle));
 	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
 	LIB_ASSERT(tag >= 0);
 
@@ -124,14 +124,13 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 
 
 /*
- * Attaches one resource to another using a tag group.  If onto is anot
+ * Attaches one resource to another using a tag group.  If onto is not
  * already in a tag group, a new tag group is autocreated to contain both
  * onto and handle.
  */
-int 
-ggiGATagOnto(ggiGA_resource_list reslist,
-	     ggiGA_resource_handle onto,
-	     ggiGA_resource_handle handle)
+int ggiGATagOnto(ggiGA_resource_list reslist,
+		 ggiGA_resource_handle onto,
+		 ggiGA_resource_handle handle)
 {
 	int rc = GALLOC_OK;
 	tag_t tag;
@@ -165,9 +164,8 @@ exit:
  * "handle" has.  This function has asserts that flag suspicious calls from
  * API functions, so if you need it for other purposes, dup it.
  */
-ggiGA_resource_handle 
-ggiGAFindPrevTag(ggiGA_resource_list reslist,
-		 ggiGA_resource_handle handle)
+ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
+					ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle result = NULL;
@@ -199,9 +197,8 @@ finish:
 }	/* ggiGAFindPrevTag */
 
 
-ggiGA_resource_handle 
-ggiGAFindNextTag(ggiGA_resource_list reslist,
-		 ggiGA_resource_handle handle)
+ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
+					ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 
@@ -236,9 +233,8 @@ ggiGAFindNextTag(ggiGA_resource_list reslist,
 
 
 
-ggiGA_resource_handle 
-ggiGAFindFirstTag(ggiGA_resource_list reslist,
-		  ggiGA_resource_handle handle)
+ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
+					ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle first = NULL;
@@ -272,9 +268,8 @@ finish:
 }	/* ggiGAFindFirstTag */
 
 
-ggiGA_resource_handle 
-ggiGAFindLastTag(ggiGA_resource_list reslist,
-		 ggiGA_resource_handle handle)
+ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
+					ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle last = NULL;
@@ -304,9 +299,8 @@ ggiGAFindLastTag(ggiGA_resource_list reslist,
  * Find the compound resource to which the first resource with the same type
  * and tag belongs.
  */
-ggiGA_resource_handle 
-ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
-		       ggiGA_resource_handle handle)
+ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
+						ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle compound = NULL;

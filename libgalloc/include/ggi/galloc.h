@@ -44,17 +44,27 @@ int ggiGAAttach(ggi_visual_t vis);
 int ggiGADetach(ggi_visual_t vis);
 
 
-/* Structure
+/* Structure:
+ *
+ * ggiGA_resource_handle: A pointer to a single resource
+ * ggiGA_resource_list: A pointer to a resource list
+ * ggiGA_resource_taghandle: A pointer to a single tagged resource
+ * ggiGA_resource_taggroup: A pointer to a tagged resource ring list
+ *	building a group.
  */
 
 #ifdef HAVE_STRUCT_GALLOC
 typedef struct ggiGA_resource *ggiGA_resource_list;
 typedef struct ggiGA_resource *ggiGA_resource_handle;
+typedef struct ggiGA_resource *ggiGA_resource_taggroup;
+typedef struct ggiGA_resource *ggiGA_resource_taghandle;
 #else
 struct ggiGA_resource { };
 
 typedef struct ggiGA_resource *ggiGA_resource_list;
 typedef struct ggiGA_resource *ggiGA_resource_handle;
+typedef struct ggiGA_resource *ggiGA_resource_taggroup;
+typedef struct ggiGA_resource *ggiGA_resource_taghandle;
 #endif
 
 

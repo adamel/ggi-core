@@ -36,7 +36,7 @@
 
 
 /* Returns zero, if no taghead */
-int ggiGAIsTagHead(ggiGA_resource_handle handle)
+int ggiGAIsTagHead(ggiGA_resource_taghandle handle)
 {
 	LIB_ASSERT(handle != NULL);
 
@@ -45,7 +45,7 @@ int ggiGAIsTagHead(ggiGA_resource_handle handle)
 }	/* ggiGAIsTagHead */
 
 
-int ggiGAInTagGroup(ggiGA_resource_handle handle, tag_t tag)
+int ggiGAInTagGroup(ggiGA_resource_taghandle handle, tag_t tag)
 {
 	tag_t tmp;
 
@@ -61,7 +61,7 @@ int ggiGAInTagGroup(ggiGA_resource_handle handle, tag_t tag)
 /* Tag Group manipulation functions
  */
 
-int ggiGATagGroupInit(ggiGA_resource_handle handle)
+int ggiGATagGroupInit(ggiGA_resource_taghandle handle)
 {
 	LIB_ASSERT(handle != NULL);
 
@@ -80,7 +80,7 @@ int ggiGATagGroupInit(ggiGA_resource_handle handle)
 }	/* ggiGATagGroupInit */
 
 
-int ggiGATagGroupAdd(ggiGA_resource_list list,
+int ggiGATagGroupAdd(ggiGA_resource_taggroup list,
 			ggiGA_resource_handle resource)
 {
 	ggiGA_resource_handle cap = NULL;
@@ -115,7 +115,7 @@ int ggiGATagGroupAdd(ggiGA_resource_list list,
 }	/* ggiGATagGroupAdd */
 
 
-int ggiGATagGroupRemove(ggiGA_resource_list list,
+int ggiGATagGroupRemove(ggiGA_resource_taggroup list,
 			ggiGA_resource_handle resource)
 {
 	LIB_ASSERT(list != NULL);
@@ -137,8 +137,8 @@ int ggiGATagGroupRemove(ggiGA_resource_list list,
 
 /* Use this to add Tagheads
  */
-int ggiGAAddTagHead(ggiGA_resource_list list,
-			ggiGA_resource_handle taghead)
+int ggiGAAddTagHead(ggiGA_resource_taggroup list,
+			ggiGA_resource_taghandle taghead)
 {
 	int variant_list;
 	int variant_taghead;
@@ -166,8 +166,8 @@ int ggiGAAddTagHead(ggiGA_resource_list list,
 
 /* Use this to remove Tagheads
  */
-int ggiGARemoveTagHead(ggiGA_resource_list list,
-			ggiGA_resource_handle taghead)
+int ggiGARemoveTagHead(ggiGA_resource_taggroup list,
+			ggiGA_resource_taghandle taghead)
 {
 	ggiGA_taghead_t th;
 
@@ -192,7 +192,7 @@ int ggiGARemoveTagHead(ggiGA_resource_list list,
 /* Finds the taghead of res, (but only if it occurs before cthis
  * in the list).  Returns NULL when nothing found.
  */
-ggiGA_taghead_t ggiGAFindTagHead(ggiGA_resource_list list,
+ggiGA_taghead_t ggiGAFindTagHeadInList(ggiGA_resource_list list,
 				ggiGA_resource_handle cthis)
 {
 	ggiGA_resource_handle tmp2;
@@ -204,13 +204,58 @@ ggiGA_taghead_t ggiGAFindTagHead(ggiGA_resource_list list,
 	taghead = NULL;
 
 	while (tmp2 != cthis) {
-		if (!ggiGAIsTagHead(tmp2))
-		  goto skip;
-		taghead = (ggiGA_taghead_t)tmp2;
-		if (ggiGA_TAG(cthis) == taghead->tag2) break;
-		taghead = NULL;
-	skip:
+		if (ggiGAIsTagHead(tmp2)) {
+			taghead = (ggiGA_taghead_t)tmp2;
+			if (ggiGAInTagGroup(cthis, taghead->tag2)) {
+				return taghead;
+			}	/* if */
+		}	/* if */
+
 		tmp2 = tmp2->next;
 	}	/* while */
-	return taghead;
-}	/* ggiGAFindTagHead */
+
+	return NULL;
+}	/* ggiGAFindTagHeadInList */
+
+
+ggiGA_taghead_t ggiGAFindTagHeadInGroup(ggiGA_resource_taggroup list)
+{
+	ggiGA_resource_taggroup idx;
+
+	LIB_ASSERT(list != NULL);
+
+	idx = ggiGAGetRight(list);
+	while (idx != list) {
+		if (ggiGAIsTagHead(idx)) {
+			return (ggiGA_taghead_t)idx;
+		}
+
+		idx = ggiGAGetRight(idx);
+	}	/* while */
+
+	return NULL;
+}	/* ggiGAFindTagHeadInGroup */
+
+
+int ggiGAHasNestedTagGroup(ggiGA_resource_taggroup list)
+{
+	ggiGA_taghead_t taghead;
+
+	taghead = ggiGAFindTagHeadInGroup(list);
+	if (taghead == NULL) {
+		/* This taggroup has no taghead at all */
+		return -1;
+	}	/* if */
+
+	if (ggiGAInTagGroup(list, taghead->tag2)) {
+		/* the taghead is in our own taggroup
+		 * => we have a nested taggroup
+		 */
+		return 1;
+	}	/* if */
+
+	/* The taghead does NOT belong to our taggroup
+	 * => We are the nested taggroup!! :)
+	 */
+	return 0;
+}	/* ggiGAHasNestedTagGroup */
