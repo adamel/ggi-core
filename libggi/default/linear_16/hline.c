@@ -47,7 +47,7 @@ do_drawhline(ggi_visual *vis, int x, int y, int w)
 	}
 
 	w32 = w/2;
-	fb32 = (uint16*) fb16;
+	fb32 = (uint32*) fb16;
 	for (i = 0; i < w32; i++) {
 		*(fb32++) = val;
 	}
