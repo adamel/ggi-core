@@ -167,7 +167,8 @@ AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/ipc.h sys/wait.h \
-linux/joystick.h asm/io.h sys/io.h glide.h glide/glide.h kgimon.h)
+linux/joystick.h asm/io.h sys/io.h sys/vt.h linux/vt.h glide.h glide/glide.h \
+kgimon.h)
 
 dnl ========================================================================
 dnl LibGII must be built
