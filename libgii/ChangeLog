@@ -1,5 +1,8 @@
 1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
 
+	* gg/plat.h:
+	AM_SYS_SYMBOL_UNDERSCORE doesn't work on OpenBSD - hardcode it.
+
 	* input/*/Makefile.am, filter/*/Makefile.am:
 	Always link against gg when we link against gii.
 
