@@ -26,7 +26,57 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <ggi/gii_source.h>
+
 #include "memvisual.h"
+
+#include "../common/parse-options.inc"
+
+static ggi_option memory_options[1] =
+{
+	{ "input", "" }
+};
+
+ggi_event_mask GII_memory_poll(gii_input_t inp)
+{
+	struct memhooks *hook=inp->priv;
+	ggi_event *ev;
+	int rc=0;
+	
+	while(hook->inputoffset!=hook->inputbuffer->writeoffset)
+	{
+		if (hook->inputbuffer->buffer[hook->inputoffset++]!=MEMINPMAGIC)
+		{
+			DPRINT_MISC("OUT OF SYNC in meminput !\n");
+			hook->inputoffset=0;	/* Try to resync */
+			return 0;
+		}
+		ev=(ggi_event *)&(hook->inputbuffer->buffer[hook->inputoffset]);
+		_giiEvQueueAdd(inp,ev);
+		hook->inputoffset+=ev->any.size;
+		rc|=1<<ev->any.type;
+		if (hook->inputoffset>=INPBUFSIZE-sizeof(ggi_event)-sizeof(hook->inputbuffer->writeoffset)-10)
+			hook->inputoffset=0;
+	}
+	return rc;
+}
+
+int GII_memory_send(gii_input_t inp, ggi_event *event)
+{
+	struct memhooks *hook=inp->priv;
+	int size;
+	
+	hook->inputbuffer->buffer[hook->inputbuffer->writeoffset++]=MEMINPMAGIC;
+	memcpy(&(hook->inputbuffer->buffer[hook->inputbuffer->writeoffset]),
+		event,size=event->any.size);
+	hook->inputbuffer->writeoffset+=size;
+	if (hook->inputbuffer->writeoffset>=INPBUFSIZE-sizeof(ggi_event)-sizeof(hook->inputbuffer->writeoffset)-10)
+		hook->inputbuffer->writeoffset=0;
+	hook->inputbuffer->buffer[hook->inputbuffer->writeoffset]=MEMINPMAGIC-1;	/* "break"-symbol */
+
+	return 0;
+}
+
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
@@ -39,6 +89,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	/* Allocate descriptor for screen memory */
 	LIBGGI_PRIVATE(vis)=malloc(sizeof(struct memhooks));
 	MEMLIB_PRIV(vis)->memtype=MT_MALLOC;	/* Default to mallocing. */
+	MEMLIB_PRIV(vis)->inputbuffer=NULL;	/* Default to no input */
+	MEMLIB_PRIV(vis)->inputoffset=0;	/* Setup offset. */
+
+	if (args) {
+		args = _GGIparseoptions((char *) args, memory_options, 1);
+		if (args == NULL) {
+			fprintf(stderr, "display-memory: error in "
+				"arguments.\n");
+		}
+	}
 
 	if (args && *args)	/* We have parameters. Analyze them. */
 	{
@@ -53,7 +113,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			DPRINT("display-memory: shmat at %p.\n",
 				MEMLIB_PRIV(vis)->memptr);
 			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
+			{
 				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
+				if (memory_options[0].result[0])
+				{
+					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
+					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;
+					DPRINT("display-memory: moved mem to %p for input-buffer.\n",
+						MEMLIB_PRIV(vis)->memptr);
+				}
+			}
 		}
 		else if (strncmp(args,"keyfile:",8)==0)
 		{
@@ -72,8 +141,17 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
 			DPRINT("display-memory: shmat at %p.\n",
 				MEMLIB_PRIV(vis)->memptr);
-			if (MEMLIB_PRIV(vis)->memptr) 
+			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
+			{
 				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
+				if (memory_options[0].result[0])
+				{
+					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
+					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;
+					DPRINT("display-memory: moved mem to %p for input-buffer.\n",
+						MEMLIB_PRIV(vis)->memptr);
+				}
+			}
 		}
 #endif
 		else if (strncmp(args,"pointer",7)==0)
@@ -89,6 +167,37 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi=GGI_memory_getapi;
 	vis->opdisplay->checkmode=GGI_memory_checkmode;
 	vis->opdisplay->setflags=GGI_memory_setflags;
+
+	if (MEMLIB_PRIV(vis)->inputbuffer)
+	{
+		gii_input *inp;
+		DPRINT_MISC("Adding gii to shmem-memtarget\n");
+
+		/* First allocate a new gii_input descriptor. */
+
+		if (NULL==(inp=_giiInputAlloc()))
+		{
+			DPRINT_MISC("giiInputAlloc failure.\n");
+			goto out;
+		}
+		DPRINT_MISC("gii inp=%p\n",inp);
+
+		/* Now fill in the blanks. */
+
+		inp->priv=MEMLIB_PRIV(vis);	/* We need that in poll() */
+		MEMLIB_PRIV(vis)->inputbuffer->writeoffset=0;	/* Not too good, but ... */
+		inp->targetcan= emAll;
+		inp->GIIseteventmask(inp,inp->targetcan);
+		inp->maxfd=0;	/* This is polled. */
+
+		inp->GIIeventpoll=GII_memory_poll;
+		inp->GIIsendevent=GII_memory_send;
+
+		/* Now join the new event source in. */
+		vis->input=giiJoinInputs(vis->input,inp);
+		out:
+		{};
+	}
 	
 	return GGI_DL_OPDISPLAY;
 }

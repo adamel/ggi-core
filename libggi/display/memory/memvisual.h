@@ -24,6 +24,9 @@
 
 #include <ggi/internal/ggi-dl.h>
 
+#define INPBUFSIZE	8192
+#define MEMINPMAGIC	'M'
+
 #ifdef HAVE_SYS_SHM_H
 #define HAVE_SHM
 #include <sys/shm.h>
@@ -43,9 +46,16 @@ enum memtype {
 	MT_SHMKEYFILE 		/* "keyfile:%c:%s": create and map shared mem corresponding to keyfile see ftok */
 };
 
+typedef struct {
+	int writeoffset;	/* We should lock access to that one ... */
+	char buffer[1];		/* This index will be used "overflowing" */
+} inpbuffer;
+
 struct memhooks { 
 	enum memtype memtype;
 	void *memptr;
+	inpbuffer *inputbuffer;
+	int  inputoffset;
 #ifdef HAVE_SHM
 	int	shmid;
 #endif

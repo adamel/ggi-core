@@ -22,6 +22,7 @@
 
 /* Include the LibGGI declarations.
  */
+#include <ggi/gii.h>
 #include <ggi/ggi.h>
 
 /* We do shm here !
@@ -286,7 +287,7 @@ int main(int argc, char **argv)
 		/* Open a shared "memory-visual" which is simply a simulated 
 		 * display in shared memory.
 		 */
-		sprintf(text,"display-memory:shmid:%d",shmid[x]);
+		sprintf(text,"display-memory:-input:shmid:%d",shmid[x]);
 
 		if ((memvis[x]=ggiOpen(text, NULL)) == NULL) {
 			ggiPanic("Ouch - can't open the shmem target %d !",x);
@@ -307,7 +308,7 @@ int main(int argc, char **argv)
 	printf("mode: %s\n",text);
 	printf("Server is running - start another GGI demo (e.g. flying_ggis)\n");
 	printf("with the following variable settings:\n");
-	printf("GGI_DISPLAY=\"display-memory:keyfile:%d:[0-%d]:%s\"\n",1024*1024,NUMSHMEM-1,"/dev/null");
+	printf("GGI_DISPLAY=\"display-memory:-input:keyfile:%d:[0-%d]:%s\"\n",1024*1024,NUMSHMEM-1,"/dev/null");
 	ggiSPrintMode(text,&mode);
 	printf("GGI_DEFMODE=\"%s\"\n",text);
 	printf("export GGI_DEFMODE GGI_DISPLAY\n");
@@ -376,7 +377,7 @@ int main(int argc, char **argv)
 						  is_escape=0;keeprunning=0;break;
 					default:
 					sendit:
-						giiSendEvent(ggiJoinInputs(memvis[x],NULL),&event);
+						giiEventSend(ggiJoinInputs(memvis[x],NULL),&event);
 						is_escape=0;break;
 				}
 			}
