@@ -31,7 +31,7 @@
 #include "vgavisual.h"
 
 char *_GGIkeystate;
-ggi_event_buffer *_GGIevbuf;
+ggi_visual_t _ev_vis;
 
 /* SVGAlib's signal handlers */
 static int vga_signals[] = {
@@ -129,17 +129,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	SVGA_PRIV(vis)->nocols=0;
 	SVGA_PRIV(vis)->colormap=NULL;
 	
-	_GGIevbuf = malloc(sizeof(ggi_event_buffer));
-	if(!_GGIevbuf) return GGI_DL_ERROR;
-
-	_GGIevbuf->buf = malloc(4096);
-	if(!_GGIevbuf->buf) return GGI_DL_ERROR;
-	
-	_GGIevbuf->next = _GGIevbuf->priv = NULL;
-	_GGIevbuf->bigbang = 0; /* FIXME */
-	_GGIevbuf->size = 4096;
-	_GGIevbuf->read = _GGIevbuf->write = 0;
-	_GGIevbuf->overflow = 0;
+	_ev_vis = vis;
 
 	/* Save original signal handlers because SVGAlib will set its own */
 	for(i = 0; i<sizeof(vga_signals); i++)
@@ -201,9 +191,6 @@ int GGIdlcleanup(ggi_visual *vis)
 	if(!ggiDebugState)
 		signal(SIGSEGV,_exit);
 #endif
-
-	free(_GGIevbuf->buf);
-	free(_GGIevbuf);
 
 	fflush(stderr);
 	fflush(stdout);

@@ -32,7 +32,7 @@
 #include "../common/evqueue.inc"
 
 extern char *_GGIkeystate;
-extern ggi_event_buffer *_GGIevbuf;
+extern ggi_visual_t _ev_vis;
 
 void _GGIkeyboardhandler(int scancode, int press)
 {
@@ -187,8 +187,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 
 	ggievent.key.sym = U(ggievent.key.sym);
 
-	if(ggiEventPut(_GGIevbuf, &ggievent))
-		DPRINT("kbd_handler: couldn't put event!\n");
+	_ggiEvQueueAdd(_ev_vis,&ggievent);
 }	
 
 void _GGImousehandler(int button, int dx, int dy, int dz,
@@ -213,8 +212,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 		DPRINT("mouse move: dx: %d, dy: %d, dz: %d, drx: %d, dry: %d, drz: %d\n",
 			dx, dy, dz, drx, dry, drz);
 		
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 	
 	/* Buttons changed? */
@@ -232,8 +230,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_RIGHTBUTTON) {
 		ggievent.pbutton.button = 2;
@@ -244,8 +241,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_MIDDLEBUTTON) {
 		ggievent.pbutton.button = 4;
@@ -256,8 +252,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_FOURTHBUTTON) {
 		ggievent.pbutton.button = 8;
@@ -268,8 +263,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_FIFTHBUTTON) {
 		ggievent.pbutton.button = 16;
@@ -280,8 +274,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_SIXTHBUTTON) {
 		ggievent.pbutton.button = 32;
@@ -292,8 +285,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_RESETBUTTON) {
 		ggievent.pbutton.button = 64;
@@ -304,8 +296,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		if(ggiEventPut(_GGIevbuf, &ggievent))
-			DPRINT("mouse_handler: couldn't put event!\n");
+		_ggiEvQueueAdd(_ev_vis,&ggievent);
 	}
 }
 
@@ -318,7 +309,6 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	int err;
 	struct timeval *timeout,t_zero={0,0};
 	ggi_event_mask evmask;
-	ggi_event ggievent;
 
 DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
 if (t==NULL) {
@@ -347,32 +337,12 @@ if (t==NULL) {
 
 		timeout=t;
 
-		while(ggiEventAvailable(_GGIevbuf)) {
-			ggiEventCopy(_GGIevbuf, &ggievent);
-			ggiEventSkip(_GGIevbuf);
-		
-			switch(ggievent.any.type) {
-				case evKeyPress:
-					DPRINT("evKeyPress: scancode %d, sym %d\n",
-						ggievent.key.code, ggievent.key.sym);
-					break;
-				case evKeyRelease:
-					DPRINT("evKeyRelease: scancode %d, sym %d\n",
-						ggievent.key.code, ggievent.key.sym);
-					break;
-				case evPtrRelative:
-					DPRINT("evPtrRelative: dx %d, dy %d\n",
-						ggievent.pmove.x, ggievent.pmove.y);
-					break;
-				case evPtrButtonPress:
-				case evPtrButtonRelease:
-					DPRINT("evPtrButton: button %d, state %d\n",
-						ggievent.pbutton.button, ggievent.pbutton.state);
-			}		
+		/* vga_waitevent() calls our event handler,
+		   it _ggiEvQueueAdd()s its events.
+		   Okay, no locking problems.*/
 
-			_ggiEvQueueAdd(vis,&ggievent);
-			evmask = _ggiEvQueueSeen(vis,mask);
-		}
+		evmask = _ggiEvQueueSeen(vis,mask);
+
 	} while (evmask==0 && t==NULL);
 
 	return evmask;
