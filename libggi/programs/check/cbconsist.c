@@ -163,7 +163,7 @@ void cbtime(cbcstate *s) {
   
   num = 0x100000 / box.x / box.y;
   
-  gettimeofday(&tvstart, NULL);
+  ggCurTime(&tvstart);
   
   while (num--) {
     ggiCrossBlit(s->svis, 0, 0, box.x, box.y, s->dvis, 0, 0);
@@ -171,7 +171,7 @@ void cbtime(cbcstate *s) {
     ggiFlush(s->dvis);
   }
   
-  gettimeofday(&tvend, NULL);
+  ggCurTime(&tvend);
   
   if (tvend.tv_usec < tvstart.tv_usec) {
     tvstart.tv_sec--;
