@@ -8,7 +8,7 @@ giiEventPoll, giiEventRead, giiEventSend \- receive, send and wait for events
 .SH SYNOPSIS
 .B #include <ggi/gii.h>
 
-.BI "int giiEventPoll" "(gii_input_t inp, gii_event_mask mask, struct timeval *t);"
+.BI "gii_event_mask giiEventPoll" "(gii_input_t inp, gii_event_mask mask, struct timeval *t);"
 .br
 .BI "int giiEventRead" "(gii_input_t inp, gii_event *ev, gii_event_mask mask);"
 .br
@@ -48,7 +48,7 @@ Sending command events to inputs, like querying the axis of a
 valuator device.
 .SH RETURN VALUE
 .PP
-\fBggiEventPoll\fP returns 0 on success, or an
+\fBggiEventSend\fP returns 0 on success, or an
 error code otherwise.
 .PP
 \fBgiiEventRead\fP returns the size of event on success, and

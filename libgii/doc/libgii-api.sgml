@@ -57,12 +57,15 @@ are being implemented and tested.  However, if you
 encounter any differences between this documentation and the implementation,
 or have any other questions or comments on this documentation, please mail us
 at <Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
+</Para>
 
-</Para><Para>
+<!--
+<Para>
 You are now looking at the DocBook version of the LibGII documentation,
 This SGML source can be used to generate Unix manpages, HTML and text
 automatically.
 </Para>
+-->
 
 </Preface>
 
@@ -429,7 +432,7 @@ code otherwise.
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
 </FuncSynopsisInfo><FuncPrototype>
-<FuncDef/int giiEventPoll/
+<FuncDef/gii_event_mask giiEventPoll/
 <ParamDef/gii_input_t inp, gii_event_mask mask, struct timeval *t/
 </FuncPrototype><FuncPrototype>
 <FuncDef/int giiEventRead/
@@ -475,7 +478,7 @@ code otherwise.
 </Para></RefSect1><RefSect1>
 <Title/Return value/
 
-<Para><Function/giiEventPoll/ returns <ReturnValue/0/ on success, or an
+<Para><Function/giiEventSend/ returns <ReturnValue/0/ on success, or an
 error code otherwise.
 
 </Para><Para><Function/giiEventRead/ returns the size of event on success, and

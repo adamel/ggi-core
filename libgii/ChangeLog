@@ -1,3 +1,9 @@
+1999-05-17 Steve Cheng [steve@ggi-project.org]
+
+	* doc/libgii-api.sgml, doc/man/giiEventPoll.3ggi
+	Fixed wrong prototype for giiEventPoll in documentation and
+	an related mistake.  Commented out DocBook banner.
+
 1999-05-16 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/linux_joy/input.c, input/linux_kbd/input.c, input/mouse/packetparse.c:
@@ -126,6 +132,7 @@
 	* input/linux_kbd/linkey.c:
 	K_DCEDIL does not exist in older kernels.
 
+>>>>>>> 1.73
 1999-04-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* NEWS:
