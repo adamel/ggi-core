@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    LibGAlloc: Templates for use by simpler extensions.

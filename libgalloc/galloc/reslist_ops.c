@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    LibGalloc: functions for resource list manipulation

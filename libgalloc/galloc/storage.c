@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    LibGAlloc: utility functions for storage related operations

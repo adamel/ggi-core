@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    LibGAlloc implementation for KGI Radeon target -- API functions.

@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    LibGAlloc implementation for "terminfo" target -- Initialization.

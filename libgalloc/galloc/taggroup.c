@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    LibGalloc: utility functions for nested taggroups manipulation

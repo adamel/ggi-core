@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    mmutils.c:  A reusable mini-library with some pretty handy utilities:

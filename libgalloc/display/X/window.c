@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    Galloc implementation for X target - window functions.

@@ -1,4 +1,4 @@
-/*
+/* $Id$
 ******************************************************************************
 
    LibGAlloc: Functions to compare reqlist resources with haslist resources.
