@@ -8,11 +8,11 @@ INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
 
 LIBGII = ${top_builddir}/gii/libgii.la
 LIBGG = ${top_builddir}/gg/libgg.la
-demo_LDADD = ${LIBGII}
-filter_LDADD = ${LIBGII}
-mhub_LDADD = ${LIBGII}
-cpuinfo_LDADD = ${LIBGG}
-tasksched_LDADD = ${LIBGG}
+demo_LDADD = ${LIBGII} ${GGDLLIBS}
+filter_LDADD = ${LIBGII} ${GGDLLIBS}
+mhub_LDADD = ${LIBGII} ${GGDLLIBS}
+cpuinfo_LDADD = ${LIBGG} ${GGDLLIBS}
+tasksched_LDADD = ${LIBGG} ${GGDLLIBS}
 
 xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 

@@ -40,7 +40,9 @@ if test "$ac_cv_header_pthread_h" = "yes"; then
 		THREADLIB="-lpthread"
 	],[
 		AC_MSG_RESULT(no)
-		if test "$host_os" = "openbsd3.0"; then
+		if test "$host_os" = "openbsd3.0" -o \
+			"$host_os" = "freebsd5.1" -o \
+			"$host_os" = "freebsd4.10"; then
 			_pthread="-pthread"
 		else
 			_pthread="-lc_r"
