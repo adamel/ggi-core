@@ -72,6 +72,7 @@ dnl Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
 AC_TYPE_SIZE_T
 AC_C_INLINE
+AC_C_BIGENDIAN
 AC_CHECK_SIZEOF(char, 0)
 AC_CHECK_SIZEOF(short, 0)
 AC_CHECK_SIZEOF(int, 0)
@@ -83,6 +84,54 @@ if test "x$cross_compiling" = "xyes"; then
 You are using a cross-compiler, please set the SIZEOF_* defines in
 config.h properly before compiling LibGG
 ])
+fi
+
+if test "$ac_cv_header_sys_time_h" = "yes"; then
+  TIMEVAL_INCLUDE='#include <sys/time.h>'
+else
+  TIMEVAL_INCLUDE='#include <time.h>'
+fi
+
+if test "$ac_cv_sizeof_int" = "1"; then
+  GGI_8="int"
+elif test "$ac_cv_sizeof_char" = "1"; then
+  GGI_8="char"
+elif test "$ac_cv_sizeof_short" = "1"; then
+  GGI_8="short"
+else
+  AC_MSG_ERROR(No 8-bit datatype on this system???)
+fi
+
+if test "$ac_cv_sizeof_int" = "2"; then
+  GGI_16="int"
+elif test "$ac_cv_sizeof_char" = "2"; then
+  GGI_16="char"
+elif test "$ac_cv_sizeof_short" = "2"; then
+  GGI_16="short"
+elif test "$ac_cv_sizeof_long" = "2"; then
+  GGI_16="long"
+else
+  AC_MSG_ERROR(No 16-bit datatype on this system???)
+fi
+
+if test "$ac_cv_sizeof_int" = "4"; then
+  GGI_32="int"
+elif test "$ac_cv_sizeof_long" = "4"; then
+  GGI_32="long"
+elif test "$ac_cv_sizeof_char" = "4"; then
+  GGI_32="char"
+elif test "$ac_cv_sizeof_short" = "4"; then
+  GGI_32="short"
+elif test "$ac_cv_sizeof_long_LONG" = "4"; then
+  GGI_32="long long"
+else
+  AC_MSG_ERROR(No 32-bit datatype on this system???)
+fi
+
+if test "$ac_cv_c_bigendian" = "yes"; then 
+  GGI_ENDIAN="#define GGI_BIG_ENDIAN		1"
+else
+  GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
 fi
 
 
@@ -170,6 +219,12 @@ CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 dnl ========================================================================
 dnl Write output
 
+AC_SUBST(TIMEVAL_INCLUDE)
+AC_SUBST(GGI_8)
+AC_SUBST(GGI_16)
+AC_SUBST(GGI_32)
+AC_SUBST(GGI_ENDIAN)
+
 AC_SUBST(gii_confdir)
 AC_SUBST(gii_libdir)
 AC_SUBST(gii_conffile)
@@ -214,6 +269,7 @@ input/linux_joy/Makefile
 input/spaceorb/Makefile
 demos/Makefile
 include/Makefile
+include/ggi/system.h
 include/ggi/Makefile
 include/ggi/internal/Makefile
 libgii.conf
