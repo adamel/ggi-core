@@ -149,7 +149,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		ggLockDestroy(priv->aalock);
 		free(LIBGGI_PRIVATE(vis));
 	}
-	if(vis->palette) free(vis->palette);
+
 	free(LIBGGI_GC(vis));
 
 	return 0;

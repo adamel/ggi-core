@@ -264,7 +264,6 @@ int GGIdlcleanup(ggi_visual *vis)
 	
 	free(priv);
 
-	if(vis->palette) free(vis->palette);
 	free(LIBGGI_GC(vis));
 
 	GGIDPRINT_MISC("X-target closed\n");
