@@ -298,9 +298,9 @@ int _ggiSetupMode(ggi_visual *vis)
 			return -1;
 	}
 
-	/* round up to a multible of 64K */
+	/* round up to a multible of 4K */
 
-	return (size + 0xffff) & ~0xffff;
+	return (size + 0xfff) & ~0xfff;
 }
 
 /*******************/
