@@ -204,7 +204,7 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	if (ioctl(fd, KDGKBDIACR, &priv->accent_table) != 0) {
 		priv->accent_table.kb_cnt = 0;
 	} else {
-		int i;
+		unsigned int i;
 		for (i = 0; i < priv->accent_table.kb_cnt; i++) {
 			switch (priv->accent_table.kbdiacr[i].diacr) {
 			case '"':
@@ -287,7 +287,7 @@ static inline void
 handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
 {
 	unsigned char diacr = priv->accent;
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < priv->accent_table.kb_cnt; i++) {
 		if (priv->accent_table.kbdiacr[i].diacr == diacr &&

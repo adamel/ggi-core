@@ -172,7 +172,7 @@ static gg_siginfo siglist[] = {
 
 static void sighandler(int signum)
 {
-	int i;
+	unsigned int i;
 	ggsighandler *oldfunc = NULL;
 
 	for (i = 0; i < SIGLIST_LEN; i++) {
@@ -207,7 +207,7 @@ static void setsa(struct sigaction *sa, ggsighandler *func)
 
 static void unregister_sighandler(void)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < SIGLIST_LEN; i++) {
 		struct sigaction sa;
@@ -227,7 +227,7 @@ static void unregister_sighandler(void)
 
 static void register_sighandler(void)
 {
-	int i;
+	unsigned int i;
 
 	for (i = 0; i < SIGLIST_LEN; i++) {
 		if (sigaction(siglist[i].sig, NULL, &siglist[i].oldsa) != 0) {

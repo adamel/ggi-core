@@ -122,484 +122,519 @@ __asm__ __volatile__ ("push %%ebx\t\ncpuid\t\npush %%ebx\t\n"                 \
                       "edx", "cc");                                           \
 } while(0);
 
-static void x86cpuid() {
-  int i;
-  unsigned long li,maxi,maxei,ebx,ecx,edx,unused;
+static void x86cpuid(void)
+{
+	unsigned int i;
+	unsigned long li,maxi,maxei,ebx,ecx,edx,unused;
 
-  /* Insert code here to test if CPUID instruction is available */
+	/* Insert code here to test if CPUID instruction is available */
 
-  /* Dump all the CPUID results in raw hex */
-  cpuid(0,maxi,unused,unused,unused);
-  maxi &= 0xffff; /* The high-order word is non-zero on some Cyrix CPUs */
-  for(i=0;i<=maxi;i++){
-    unsigned long eax,ebx,ecx,edx;
-    cpuid(i,eax,ebx,ecx,edx);
-  }
-  cpuid(0x80000000,maxei,unused,unused,unused);
-  for(li=0x80000000;li<=maxei;li++){
-    unsigned long eax,ebx,ecx,edx;
-    cpuid(li,eax,ebx,ecx,edx);
-  }
+	/* Dump all the CPUID results in raw hex */
+	cpuid(0,maxi,unused,unused,unused);
+	maxi &= 0xffff; /* The high-order word is non-zero on some Cyrix CPUs */
+	for(i=0;i<=maxi;i++){
+		unsigned long eax,ebx,ecx,edx;
+		cpuid(i,eax,ebx,ecx,edx);
+	}	/* for */
 
-  /* Vendor ID and max CPUID level supported */
-  cpuid(0,unused,ebx,ecx,edx);
+	cpuid (0x80000000,maxei,unused,unused,unused);
+	for (li=0x80000000;li<=maxei;li++){
+		unsigned long eax,ebx,ecx,edx;
+		cpuid(li,eax,ebx,ecx,edx);
+	}	/* for */
 
-  switch(ebx){
-  case 0x756e6547: /* Intel */
-    dointel(maxi);
-    break;
-  case 0x68747541: /* AMD */
-    doamd(maxi);
-    break;
-  case 0x69727943: /* Cyrix */
-    docyrix(maxi);
-    break;
-  default:
-    break;
-  }
-  return;
-}
+	/* Vendor ID and max CPUID level supported */
+	cpuid(0,unused,ebx,ecx,edx);
+
+	switch(ebx){
+	case 0x756e6547: /* Intel */
+		dointel(maxi);
+		break;
+	case 0x68747541: /* AMD */
+		doamd(maxi);
+		break;
+	case 0x69727943: /* Cyrix */
+		docyrix(maxi);
+		break;
+	default:
+		break;
+	}	/* switch */
+
+	return;
+}	/* x86cpuid */
+
 
 /* Intel-specific information */
-void dointel(int maxi){
+void dointel(int maxi)
+{
+	if(maxi >= 1){
+		/* Family/model/type etc */
+		int clf,apic_id,feature_flags;
+		int extended_model = -1,extended_family = -1;
+		unsigned long eax,ebx,edx,unused;
+		int stepping,model,family,type,reserved,brand,siblings;
 
-  if(maxi >= 1){
-    /* Family/model/type etc */
-    int clf,apic_id,feature_flags;
-    int extended_model = -1,extended_family = -1;
-    unsigned long eax,ebx,edx,unused;
-    int stepping,model,family,type,reserved,brand,siblings;
+		cpuid(1,eax,ebx,unused,edx);
+		stepping = eax & 0xf;
+		model = (eax >> 4) & 0xf;
+		family = (eax >> 8) & 0xf;
+		type = (eax >> 12) & 0x3;
+		reserved = eax >> 14;
+		clf = (ebx >> 8) & 0xff;
+		apic_id = (ebx >> 24) & 0xff;
+		siblings = (ebx >> 16) & 0xff;
+		feature_flags = edx;
 
-    cpuid(1,eax,ebx,unused,edx);
-    stepping = eax & 0xf;
-    model = (eax >> 4) & 0xf;
-    family = (eax >> 8) & 0xf;
-    type = (eax >> 12) & 0x3;
-    reserved = eax >> 14;
-    clf = (ebx >> 8) & 0xff;
-    apic_id = (ebx >> 24) & 0xff;
-    siblings = (ebx >> 16) & 0xff;
-    feature_flags = edx;
+		switch(family) { /* switch kept in case we want it */
+		case 3:
+			/* i386 */
+			break;
+		case 4:
+			/* i486 */
+			break;
+		case 5:
+			/* Pentium */
+			break;
+		case 6:
+			/* Pentium Pro */
+			break;
+		case 15:
+			/* Pentium 4 */
+			break;
+		}	/* switch */
 
-    switch(family){ /* switch kept in case we want it */
-    case 3:
-      /* i386 */
-      break;
-    case 4:
-      /* i486 */
-      break;
-    case 5:
-      /* Pentium */
-      break;
-    case 6:
-      /* Pentium Pro */
-      break;
-    case 15:
-      /* Pentium 4 */
-      break;
-    }
-    if(family == 15){
-      extended_family = (eax >> 20) & 0xff;
-    }
-    switch(family){
-    case 3:
-      break;
-    case 4:
-      switch(model){
-      case 0:
-      case 1:
-	/* DX */
-	break;
-      case 2:
-	/* SX */
-	break;
-      case 3:
-	/* 487/DX2 */
-	break;
-      case 4:
-	/* SL */
-	break;
-      case 5:
-	/* SX2 */
-	break;
-      case 7:
-	/* write-back enhanced DX2 */
-	break;
-      case 8:
-	/* DX4 */
-	break;
-      }
-      break;
-    case 5:
-      switch(model){
-      case 1:
-	/* 60/66 */
-	break;
-      case 2:
-	/* 75-200 */
-	break;
-      case 3:
-	/* for 486 system */
-	break;
-      case 4:
-	swars_detected |= GG_SWAR_MMX;
-	break;
-      }
-      break;
-    case 6:
-      switch(model){
-      case 1:
-	/* Pentium Pro */
-	break;
-      case 3:
-	/* Pentium II Model 3 */
-	break;
-      case 5:
-	/* Pentium II Model 5/Xeon/Celeron */
-	break;
-      case 6:
-	/* Celeron */
-	break;
-      case 7:
-	/* Pentium III/Pentium III Xeon - external L2 cache */
-	break;
-      case 8:
-	/* Pentium III/Pentium III Xeon - internal L2 cache */
-	break;
-      }
-      break;
-    case 15:
-      break;
-    }
-    if(model == 15){
-      extended_model = (eax >> 16) & 0xf;
-    }
-    brand = ebx & 0xff;
-    cpuid(0x80000000,eax,ebx,unused,edx);
-    if(eax & 0x80000000){
-      /* Extended feature/signature bits supported */
-      int maxe = eax;
-      if(maxe >= 0x80000004){
-	int i;
+		if(family == 15){
+			extended_family = (eax >> 20) & 0xff;
+		}	/* if */
 
-	for(i=0x80000002;i<=0x80000004;i++){
-	  unsigned long eax,ebx,ecx,edx;
+		switch(family){
+		case 3:
+			break;
+		case 4:
+			switch(model){
+			case 0:
+			case 1:
+				/* DX */
+				break;
+			case 2:
+				/* SX */
+				break;
+			case 3:
+				/* 487/DX2 */
+				break;
+			case 4:
+				/* SL */
+				break;
+			case 5:
+				/* SX2 */
+				break;
+			case 7:
+				/* write-back enhanced DX2 */
+				break;
+			case 8:
+				/* DX4 */
+				break;
+			}	/* switch */
+			break;
+		case 5:
+			switch(model) {
+			case 1:
+				/* 60/66 */
+				break;
+			case 2:
+				/* 75-200 */
+				break;
+			case 3:
+				/* for 486 system */
+				break;
+			case 4:
+				swars_detected |= GG_SWAR_MMX;
+				break;
+			}	/* switch */
+			break;
+		case 6:
+			switch(model) {
+			case 1:
+				/* Pentium Pro */
+				break;
+			case 3:
+				/* Pentium II Model 3 */
+				break;
+			case 5:
+				/* Pentium II Model 5/Xeon/Celeron */
+				break;
+			case 6:
+				/* Celeron */
+				break;
+			case 7:
+				/* Pentium III/Pentium III Xeon
+				 * - external L2 cache */
+				break;
+			case 8:
+				/* Pentium III/Pentium III Xeon
+				 * - internal L2 cache */
+				break;
+			}	/* switch */
+			break;
+		case 15:
+			break;
+		}	/* switch */
 
-	  cpuid(i,eax,ebx,ecx,edx);	
-	}
-      }
-    }
-    /*     if(clf)  CLFLUSH instruction cache line size: %d\n */
-    /*     if(apic_id)Initial APIC ID: %d\n */
+		if (model == 15){
+			extended_model = (eax >> 16) & 0xf;
+		}	/* if */
 
-    /*
-      if(feature_flags & (1<<28)){
-      Hyper threading siblings, number is in siblings 
-      } */
+		brand = ebx & 0xff;
+		cpuid(0x80000000,eax,ebx,unused,edx);
+		if(eax & 0x80000000) {
+			/* Extended feature/signature bits supported */
+			unsigned int maxe = eax;
+			if (maxe >= 0x80000004) {
+				unsigned int i;
 
-    /* Feature flags */
-    if (feature_flags & (1<<23)) swars_detected |= GG_SWAR_MMX;
-    /* 24  "FXSR   Fast FP/MMX Streaming SIMD Extensions save/restore" */
-    if (feature_flags & (1<<25)) swars_detected |= GG_SWAR_SSE;
-    if (feature_flags & (1<<26)) swars_detected |= GG_SWAR_SSE2;
+				for (i=0x80000002; i <= 0x80000004;i++) {
+					unsigned long eax,ebx,ecx,edx;
 
-  }
-}
+					cpuid(i,eax,ebx,ecx,edx);	
+				}	/* for */
+			}	/* if */
+		}	/* if */
+
+		/*     if(clf)  CLFLUSH instruction cache line size: %d\n */
+		/*     if(apic_id)Initial APIC ID: %d\n */
+
+#if 0
+		if (feature_flags & (1<<28)) {
+			Hyper threading siblings, number is in siblings 
+		}	/* if */
+#endif
+
+		/* Feature flags */
+		if (feature_flags & (1<<23)) swars_detected |= GG_SWAR_MMX;
+
+		/* 24  "FXSR   Fast FP/MMX Streaming SIMD
+		 * Extensions save/restore" */
+		if (feature_flags & (1<<25)) swars_detected |= GG_SWAR_SSE;
+		if (feature_flags & (1<<26)) swars_detected |= GG_SWAR_SSE2;
+
+	}	/* if */
+}	/* dointel */
+
 
 
 /* AMD-specific information */
-void doamd(int maxi){
-  unsigned long maxei,unused;
-  int family = 0;
+void doamd(int maxi)
+{
+	unsigned long maxei,unused;
+	int family = 0;
 
-  /* Do standard stuff */
-  if(maxi >= 1){
-    unsigned long eax,ebx,edx,unused;
-    int stepping,model,reserved;
+	/* Do standard stuff */
+	if (maxi >= 1){
+		unsigned long eax,ebx,edx,unused;
+		int stepping,model,reserved;
 
-    cpuid(1,eax,ebx,unused,edx);
-    stepping = eax & 0xf;
-    model = (eax >> 4) & 0xf;
-    family = (eax >> 8) & 0xf;
-    reserved = eax >> 12;
+		cpuid(1,eax,ebx,unused,edx);
+		stepping = eax & 0xf;
+		model = (eax >> 4) & 0xf;
+		family = (eax >> 8) & 0xf;
+		reserved = eax >> 12;
 
-    switch(family){
-    case 4:
-      /* 486 model (number in variable model) */
-      break;
-    case 5:
-      switch(model){
-      case 0:
-      case 1:
-      case 2:
-      case 3:
-      case 6:
-      case 7:
-	/* K6 Model (number in model) */
-	break;
-      case 8:
-	/* K6-2 Model 8 */
-	break;
-      case 9:
-	/* K6-III Model 9 */
-	break;
-      default:
-	/* K5/K6 model (number in model) */
-	break;
-      }
-      break;
-    case 6:
-      switch(model){
-      case 1:
-      case 2:
-      case 4:
-	/* Athlon model (number in model) */
-	break;
-      case 3:
-	/* Duron model 3 */
-	break;
-      case 6:
-	/* Athlon MP/Mobile Athlon model 6 */
-	break;
-      case 7:
-	/* Mobile Duron Model 7 */
-	break;
-      default:
-	/* Duron/Athlon model (number in model) */
-	break;
-      }
+		switch(family){
+		case 4:
+			/* 486 model (number in variable model) */
+			break;
+		case 5:
+			switch (model) {
+			case 0:
+			case 1:
+			case 2:
+			case 3:
+			case 6:
+			case 7:
+				/* K6 Model (number in model) */
+				break;
+			case 8:
+				/* K6-2 Model 8 */
+				break;
+			case 9:
+				/* K6-III Model 9 */
+				break;
+			default:
+				/* K5/K6 model (number in model) */
+				break;
+			}	/* switch */
+			break;
+		case 6:
+			switch (model) {
+			case 1:
+			case 2:
+			case 4:
+				/* Athlon model (number in model) */
+				break;
+			case 3:
+				/* Duron model 3 */
+				break;
+			case 6:
+				/* Athlon MP/Mobile Athlon model 6 */
+				break;
+			case 7:
+				/* Mobile Duron Model 7 */
+				break;
+			default:
+				/* Duron/Athlon model (number in model) */
+				break;
+			}	/* switch */
 
-      break;
-    }
+			break;
+		}	/* switch */
 
-    {
-      int i;
+		{
+		int i;
 
-      for(i=0;i<32;i++){
-	if(family == 5 && model == 0){
-	  /*if(i == 9) Global Paging Extensions\n 
-	    else if(i == 13) 13 - reserved\n */
-	} else {
-	  if(edx & (1<<i)){
-	    switch (i) {
-	    case 22: 
-	      /* Extra MMX instructions will have flag elsewhere later. */
-	      break;
-	    case 23:
-	      swars_detected |= GG_SWAR_MMX;
-	      break;
-	    case 24:
-	      /* "FXSAVE/FXRSTOR" */
-	      break;
-	    case 30:
-	      swars_detected |= GG_SWAR_3DNOW;
-	      swars_detected |= GG_SWAR_MMX;
-	      break;
-	    case 31:
-	      swars_detected |= GG_SWAR_ADV3DNOW;
-	      swars_detected |= GG_SWAR_3DNOW;
-	      swars_detected |= GG_SWAR_MMX;
-	      break;
-	    }
-	  }
+		for (i=0;i<32;i++) {
+			if(family == 5 && model == 0) {
+#if 0
+			if (i == 9) Global Paging Extensions\n 
+			else if(i == 13) 13 - reserved\n
+#endif
+			} else {
+				if(edx & (1<<i)) {
+					switch (i) {
+					case 22: 
+						/* Extra MMX instructions
+						 * will have flag elsewhere
+						 * later.
+						 */
+						break;
+					case 23:
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					case 24:
+						/* "FXSAVE/FXRSTOR" */
+						break;
+					case 30:
+						swars_detected |= GG_SWAR_3DNOW;
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					case 31:
+						swars_detected |= GG_SWAR_ADV3DNOW;
+						swars_detected |= GG_SWAR_3DNOW;
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					}	/* switch */
+				}	/* if */
+			}	/* if */
+		}	/* for */
+	}	/* if */
 	}
-      }
-    }
-  }
-  /* Check for presence of extended info */
-  cpuid(0x80000000,maxei,unused,unused,unused);
-  if(maxei == 0)
-    return;
 
-  if(maxei >= 0x80000001){
-    unsigned long eax,ebx,ecx,edx;
-    int stepping,model,generation,reserved;
-    int i;
+	/* Check for presence of extended info */
+	cpuid(0x80000000,maxei,unused,unused,unused);
+	if(maxei == 0)
+		return;
 
-    cpuid(0x80000001,eax,ebx,ecx,edx);
-    stepping = eax & 0xf;
-    model = (eax >> 4) & 0xf;
-    generation = (eax >> 8) & 0xf;
-    reserved = eax >> 12;
+	if (maxei >= 0x80000001) {
+		unsigned long eax,ebx,ecx,edx;
+		int stepping,model,generation,reserved;
+		int i;
 
-    for(i=0;i<32;i++){
-      if(family == 5 && model == 0 && i == 9){
-	/* Global Paging Extensions\n */
-      } else {
-	if(edx & (1<<i)){	
-	  switch (i) {
-	  case 22: 
-	    /* Extra MMX instructions will have flag elsewhere later. */
-	    break;
-	  case 23:
-	    swars_detected |= GG_SWAR_MMX;
-	    break;
-	  case 24:
-	    /* "FXSAVE/FXRSTOR" */
-	    break;
-	  case 30:
-	    swars_detected |= GG_SWAR_3DNOW;
-	    swars_detected |= GG_SWAR_MMX;
-	    break;
-	  case 31:
-	    swars_detected |= GG_SWAR_ADV3DNOW;
-	    swars_detected |= GG_SWAR_3DNOW;
-	    swars_detected |= GG_SWAR_MMX;
-	    break;
-	  }
-	}
-      }
-    }
-  }
-}
+		cpuid(0x80000001,eax,ebx,ecx,edx);
+		stepping = eax & 0xf;
+		model = (eax >> 4) & 0xf;
+		generation = (eax >> 8) & 0xf;
+		reserved = eax >> 12;
+
+		for (i=0;i<32;i++){
+			if (family == 5 && model == 0 && i == 9) {
+				/* Global Paging Extensions\n */
+			} else {
+				if (edx & (1<<i)) {
+					switch (i) {
+					case 22: 
+						/* Extra MMX instructions
+						 * will have flag elsewhere
+						 * later. */
+						break;
+					case 23:
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					case 24:
+						/* "FXSAVE/FXRSTOR" */
+						break;
+					case 30:
+						swars_detected |= GG_SWAR_3DNOW;
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					case 31:
+						swars_detected |= GG_SWAR_ADV3DNOW;
+						swars_detected |= GG_SWAR_3DNOW;
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					}	/* switch */
+				}	/* if */
+			}	/* if */
+		}	/* for */
+	}	/* if */
+}	/* doamd */
+
+
 
 /* Cyrix-specific information */
-void docyrix(int maxi){
-  unsigned long maxei,unused;
-  int i;
+void docyrix(int maxi)
+{
+	unsigned long maxei,unused;
+	unsigned int i;
 
-  cpuid(0x80000000,maxei,unused,unused,unused);
-  /* Dump extended info, if any, in raw hex */
-  for(i=0x80000000;i<=maxei;i++){
-    unsigned long eax,ebx,ecx,edx;
+	cpuid(0x80000000,maxei,unused,unused,unused);
 
-    cpuid(i,eax,ebx,ecx,edx);
-  }
+	/* Dump extended info, if any, in raw hex */
+	for (i = 0x80000000; i <= maxei; i++) {
+		unsigned long eax,ebx,ecx,edx;
 
-  /* Do standard stuff */
-  if(maxi >= 1){
-    unsigned long eax,unused,edx;
-    int stepping,model,family,reserved;
+		cpuid(i,eax,ebx,ecx,edx);
+	}	/* for */
 
-    cpuid(1,eax,unused,unused,edx);
-    stepping = eax & 0xf;
-    model = (eax >> 4) & 0xf;
-    family = (eax >> 8) & 0xf;
-    reserved = eax >> 12;
+	/* Do standard stuff */
+	if (maxi >= 1) {
+		unsigned long eax,unused,edx;
+		int stepping,model,family,reserved;
 
-    switch(family){
-    case 4:
-      switch(model){
-      case 4:
-	/* MediaGX */
-	break;
-      }
-      break;
-    case 5:
-      switch(model){
-      case 2:
-	/* 6x86 */
-	break;
-      case 4:
-	/* BXm */
-	break;
-      }
-      break;
-    case 6:
-      switch(model){
-      case 0:
-	/* 6x86/MX */
-	break;
-      }
-      break;
-    }
-    if(family == 5 && model == 0){
-      int i;
+		cpuid(1,eax,unused,unused,edx);
+		stepping = eax & 0xf;
+		model = (eax >> 4) & 0xf;
+		family = (eax >> 8) & 0xf;
+		reserved = eax >> 12;
 
-      for(i=0;i<32;i++){
-	if(edx & (1<<i)){
-	  switch (i) {
-	  case 8:
-	    /* "COMPXCHG8B Instruction" */
-	    break;
-	  case 15:
-	    /* "CMOV  Conditional Move Instruction" */
-	    break;
-	  case 23:
-	    swars_detected |= GG_SWAR_MMX;
-	    break;
-	  }
-	}
-      }
-    } else {
-      int i;
+		switch(family){
+		case 4:
+			switch (model) {
+			case 4:
+				/* MediaGX */
+				break;
+			}	/* switch */
+			break;
+		case 5:
+			switch (model) {
+			case 2:
+				/* 6x86 */
+				break;
+			case 4:
+				/* BXm */
+				break;
+			}	/* switch */
+			break;
+		case 6:
+			switch (model) {
+			case 0:
+				/* 6x86/MX */
+				break;
+			}	/* switch */
+			break;
+		}	/* switch */
 
-      for(i=0;i<32;i++){
-	if(edx & (1<<i)){
-	  switch (i) {
-	  case 8:
-	    /* "COMPXCHG8B Instruction" */
-	    break;
-	  case 15:
-	    /* "CMOV  Conditional Move Instruction" */
-	    break;
-	  case 23:
-	    swars_detected |= GG_SWAR_MMX;
-	    break;
-	  }
-	}
-      }
-    }
-  }
+		if (family == 5 && model == 0) {
+			int i;
 
-  /* Check for presence of extended info */
-  if(maxei < 0x80000000)
-    return;
+			for(i=0;i<32;i++) {
+				if (edx & (1<<i)) {
+					switch (i) {
+					case 8:
+						/* "COMPXCHG8B Instruction" */
+						break;
+					case 15:
+						/* "CMOV  Conditional
+						 * Move Instruction" */
+						break;
+					case 23:
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					}	/* switch */
+				}	/* if */
+			}	/* for */
+		} else {
+			int i;
 
-  if(maxei >= 0x80000001){
-    unsigned long eax,ebx,ecx,edx;
-    int stepping,model,family,reserved,i;
+			for (i=0;i<32;i++) {
+				if (edx & (1<<i)) {
+					switch (i) {
+					case 8:
+						/* "COMPXCHG8B Instruction" */
+						break;
+					case 15:
+						/* "CMOV  Conditional
+						 * Move Instruction" */
+						break;
+					case 23:
+						swars_detected |= GG_SWAR_MMX;
+						break;
+					}	/* switch */
+				}	/* if */
+			}	/* for */
+		}	/* if */
+	}	/* if */
 
-    cpuid(0x80000001,eax,ebx,ecx,edx);
-    stepping = eax & 0xf;
-    model = (eax >> 4) & 0xf;
-    family = (eax >> 8) & 0xf;
-    reserved = eax >> 12;
+	/* Check for presence of extended info */
+	if(maxei < 0x80000000)
+		return;
 
-    switch(family){
-    case 4:
-      /* MediaGX */
-      break;
-    case 5:
-      /* 6x86/GXm */
-      break;
-    case 6:
-      /* 6x86/MX */
-      break;
-    }
+	if(maxei >= 0x80000001){
+		unsigned long eax,ebx,ecx,edx;
+		int stepping,model,family,reserved,i;
 
-    for(i=0;i<32;i++){
-      if(edx & (1<<i)){
-	switch (i) {
-	case 8:
-	  /* "COMPXCHG8B Instruction" */
-	  break;
-	case 15:
-	  /* "CMOV  Conditional Move Instruction" */
-	  break;
-	case 16:
-	  /* "FPU CMOV" */
-	  break;
-	case 23:
-	  swars_detected |= GG_SWAR_MMX;
-	  break;
-	case 24:
-	  swars_detected |= GG_SWAR_MMXPLUS;
-	  break;
-	case 31:
-	  swars_detected |= GG_SWAR_3DNOW;
-	  break;
-	}
-      }
-    }
-  }
-}
+		cpuid(0x80000001,eax,ebx,ecx,edx);
+		stepping = eax & 0xf;
+		model = (eax >> 4) & 0xf;
+		family = (eax >> 8) & 0xf;
+		reserved = eax >> 12;
 
-enum gg_swartype ggGetSwarType(void) {
-  if (!cpuid_tested) x86cpuid();
-  cpuid_tested = 1;
-  return (swars_enabled & (swars_detected | GG_SWAR_NONE));
-}
+		switch(family){
+		case 4:
+			/* MediaGX */
+			break;
+		case 5:
+			/* 6x86/GXm */
+			break;
+		case 6:
+			/* 6x86/MX */
+			break;
+		}	/* switch */
+
+	 	for (i=0;i<32;i++) {
+			if (edx & (1<<i)) {
+				switch (i) {
+				case 8:
+					/* "COMPXCHG8B Instruction" */
+					break;
+				case 15:
+					/* "CMOV  Conditional
+					 * Move Instruction" */
+					break;
+				case 16:
+					/* "FPU CMOV" */
+					break;
+				case 23:
+					swars_detected |= GG_SWAR_MMX;
+					break;
+				case 24:
+					swars_detected |= GG_SWAR_MMXPLUS;
+					break;
+				case 31:
+					swars_detected |= GG_SWAR_3DNOW;
+					break;
+				}	/* switch */
+			}	/* if */
+		}	/* for */
+	}	/* if */
+}	/* docyrix */
+
+
+enum gg_swartype ggGetSwarType(void)
+{
+	if (!cpuid_tested) x86cpuid();
+	cpuid_tested = 1;
+	return (swars_enabled & (swars_detected | GG_SWAR_NONE));
+}	/* ggGetSwarType */
+
 
 #endif
 
@@ -610,15 +645,17 @@ enum gg_swartype ggGetSwarType(void) {
 #endif
 
 #ifndef HAVE_SWARTYPE_IMPLEMENTATION
-enum gg_swartype ggGetSwarType(void) { 
-  /* By default we assume the C SWARs all are faster if the arch has the types.
-   * This may not be true everywhere, but those archs can define their
-   * own implementation.
-   */
-  return GG_SWAR_NONE | GG_SWAR_32BITC /* This needs ifdeffing too */
+enum gg_swartype ggGetSwarType(void)
+{ 
+	/* By default we assume the C SWARs all are faster if the arch
+	 * has the types. This may not be true everywhere, but those archs 
+	 * can define their own implementation.
+	 */
+	return GG_SWAR_NONE | GG_SWAR_32BITC /* This needs ifdeffing too */
+
 # ifdef GG_HAVE_INT64
-    | GG_SWAR_64BITC
+	| GG_SWAR_64BITC
 # endif
-    ;
+	;
 };
 #endif

@@ -228,8 +228,9 @@ GII_levdev_poll(struct gii_input *inp, void *arg)
 {
 	gii_levdev_priv *priv = inp->priv;
 	struct input_event evbuf[MAX_EVENTS];
+	unsigned int i;
 	int read_len;
-	int ret, i;
+	int ret;
 
 	GIIDPRINT_EVENTS("GII_levdev_poll(%p, %p) called\n", inp, arg);
 
