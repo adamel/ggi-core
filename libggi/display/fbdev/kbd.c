@@ -179,7 +179,22 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	kbd_event.key.locked = kbd_event.key.sticky = 0;
 	
 
-	/* look up the keysym in the kernel's table */
+	/* Look up the keysym without modifiers, which will give us
+	 * the key label (more or less).
+	 */
+
+	entry.kb_table = 0;
+	entry.kb_index = code;
+	
+	if (ioctl(kbd_fd, KDGKBENT, &entry) < 0) {
+		DPRINT("display-fbdev: ioctl(KDGKBENT) failed.\n");
+		return;
+	}
+
+	kbd_event.key.label = translate_label(entry.kb_value, shift);
+
+
+	/* Now look up the full keysym in the kernel's table */
 
 	entry.kb_table = shift;
 	entry.kb_index = code;
@@ -197,21 +212,6 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	kbd_event.key.sym = translate_sym(entry.kb_value);
 
 
-	/* Now look up the keysym without modifiers, which will give us
-	 * the key label (more or less).
-	 */
-
-	entry.kb_table = 0;
-	entry.kb_index = code;
-	
-	if (ioctl(kbd_fd, KDGKBENT, &entry) < 0) {
-		DPRINT("display-fbdev: ioctl(KDGKBENT) failed.\n");
-		return;
-	}
-
-	kbd_event.key.label = translate_label(entry.kb_value, shift);
-
-
 	DPRINT("KEY%s code=0x%02x shift=0x%02x sym=0x%04x label=0x%04x\n",
 		(kbd_event.key.type == evKeyRelease) ? "UP" : "DOWN",
 		kbd_event.key.code, kbd_event.key.effect, 
@@ -224,7 +224,14 @@ void fbdev_handle_kbd_data(ggi_visual *vis)
 	 */
 	
 	if (KTYP(entry.kb_value) == KT_CONS) {
-		ioctl(kbd_fd, VT_ACTIVATE, 1+KVAL(entry.kb_value));
+
+		int new_cons = 1+KVAL(entry.kb_value);
+
+		DPRINT("Switching to console %d.\n", new_cons);
+		
+		if (ioctl(kbd_fd, VT_ACTIVATE, new_cons) < 0) {
+			  perror("ioctl(VT_ACTIVATE)");
+		}
 		
 		/* No need to wait till it's active, the vt_process
 		 * signal handler does that for us.
