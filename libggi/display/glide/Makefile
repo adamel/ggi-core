@@ -17,7 +17,7 @@
 #
 # ----------------------------------------------------------------------------
 
-include $(TOPLEVEL)/rules/defs
+include $(LIBGGI_TOPLEVEL)/rules/defs
 
 SOURCES= visual.c mode.c events.c
 
@@ -29,4 +29,4 @@ endif
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

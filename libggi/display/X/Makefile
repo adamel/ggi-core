@@ -29,4 +29,4 @@ endif
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

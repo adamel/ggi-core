@@ -4,4 +4,4 @@ SHLIBSRC=visual.c mode.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

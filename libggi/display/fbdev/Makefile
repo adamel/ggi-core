@@ -21,4 +21,4 @@ SOURCES=visual.c mode.c pan.c color.c events.c kbd.c mouse.c vtswitch.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

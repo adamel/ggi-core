@@ -23,7 +23,7 @@ SUBLIB=$(DIR)
 
 SHLIBLDLIBS=../../../../driver/modules/ggidrv.o
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 
 suidbridge.o:	suidbridge.c $(SHLIBLDLIBS)
 	gcc -c -Wall -O2 -DDEBUG -DLINUX_SUID -o suidbridge.o suidbridge.c

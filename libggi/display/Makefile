@@ -30,13 +30,13 @@ else
 SUBDIRS += memory kgi
 endif
 
-ifeq (.config,$(wildcard .config))
-include $(TOPLEVEL)/.config
+ifeq ($(LIBGGI_TOPLEVEL)/.config,$(wildcard $(LIBGGI_TOPLEVEL)/.config))
+include $(LIBGGI_TOPLEVEL)/.config
 endif
 
 SUBDIRS = $(DISPLAY_TARGETS)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 
 install::
 ifeq ($(OS),IRIX)

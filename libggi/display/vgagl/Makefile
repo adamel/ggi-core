@@ -20,6 +20,6 @@ SOURCES=visual.c hline.c vline.c pixel.c box.c fillscreen.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 
 SHLIBLDLIBS=-lvga -lvgagl

@@ -21,4 +21,4 @@ SOURCES=visual.c mode.c events.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

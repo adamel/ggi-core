@@ -8,4 +8,4 @@ SHLIBSRC=visual.c mode.c events.c draw.c color.c text.c monotext.c font.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

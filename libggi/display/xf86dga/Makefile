@@ -4,7 +4,7 @@ SHLIBSRC=visual.c mode.c events.c color.c libXxf86dga.c libXxf86vm.c
 
 SUBLIB=$(DIR)
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 SHLIBLDLIBS=-L/usr/X11R6/lib -lX11 -lXt -lXext
 
 libXxf86dga.o:

@@ -40,8 +40,8 @@ SUBDIRS=display default
 
 SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c visual.c debug.c db.c
 
-TOPLEVEL=$(shell pwd)
-CONFLEVEL=$(TOPLEVEL)/../../config
+LIBGGI_TOPLEVEL=$(shell pwd)
+CONFLEVEL=$(LIBGGI_TOPLEVEL)/../../config
 
 include $(CONFLEVEL)/rules/defs
 
@@ -128,6 +128,9 @@ bindist::
 
 demos:
 	$(MAKE) -C demos $(MFLAGS)
+
+.config:
+	./scripts/configure
 
 config:
 ifeq ($(OS),IRIX)
