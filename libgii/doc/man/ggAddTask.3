@@ -1,4 +1,4 @@
-.TH "ggAddTask" 3 "2004-11-15" "libgg-0.9.x" GGI
+.TH "ggAddTask" 3 "2004-11-17" "libgg-0.9.x" GGI
 .SH NAME
 \fBggAddTask\fR, \fBggDelTask\fR, \fBggTimeBase\fR : LibGG simple task scheduler routines
 .SH SYNOPSIS
@@ -104,7 +104,7 @@ handler, however, the task handler is free to alter the \fIpticks\fR
 and \fIncalls\fR members in the task control structure \fItask\fR in order
 to change its period, or increase or decrease the number of calls
 before auto-deletion.  For example, to cancel itself, a task need
-only set \fBnticks\fR to 1 before returning.  The task handler may also 
+only set \fInticks\fR to 1 before returning.  The task handler may also 
 change it's callback function or data hook members.  A write memory
 barrier is included in the scheduler to prevent old values from 
 being seen by other processors on SMP systems.
@@ -114,12 +114,12 @@ makes every effort to ensure that drift due to runtime factors is kept
 at a minimum.  When a process is suspended, however, LibGG ticks stop 
 and resume where they left off.  Likewise, when system utilization is 
 very high or tasks are misused the LibGG scheduler may fail to count 
-ticks.  However the \fBggCurTime(3)\fR function will still be accurate in 
-these cases and can be used to detect such situations.
+ticks.  However the \fBggCurTime(3)\fR function will still be accurate
+in these cases and can be used to detect such situations.
 
 All scheduled LibGG tasks may in the worst case have to be run 
-serialized, and may be postponed slightly while a call to ggAddTask
-or ggDelTask is in progress, so there may be some delay between the 
+serialized, and may be postponed slightly while a call to \fBggAddTask\fR
+or \fBggDelTask\fR is in progress, so there may be some delay between the 
 start of a LibGG tick and the actual execution of the task.  This 
 can be minimized by limiting the duties of task handlers to very 
 short, quick operations.
@@ -141,8 +141,8 @@ information on using locks inside LibGG task handlers is contained
 in the manpage for \fBggLock(3)\fR.
 
 Scheduled tasks will be canceled, in a somewhat precarious fashion, by 
-a normal call to ggExit().  As such, it is considered best practice to 
-use ggDelTask() to cancel tasks when gracefully deinitializing LibGG or 
+a normal call to \fBggExit(3)\fR.  As such, it is considered best practice to 
+use \fBggDelTask\fR to cancel tasks when gracefully deinitializing LibGG or 
 a library that uses LibGG.
 .SH RETURN VALUE
 \fBggAddTask\fR and \fBggDelTask\fR return \fB0\fR on success, an \fBgg-error(3)\fR 
@@ -152,14 +152,14 @@ code on failure.
 represents the number on microseconds between each tick of the LibGG
 scheduler.
 .SH ENVIRONMENT VARIABLES
-If the "-schedhz=speed" option is present in the $GG_OPTS 
+If the "-schedhz=speed" option is present in the \fBGG_OPTS\fR 
 environment variable when ggInit is first called, the scheduler
 time base will be set such that the scheduler executes \fIspeed\fR
-ticks per second.  If this is not possible, ggInit() will fail.
+ticks per second.  If this is not possible, \fBggInit(3)\fR will fail.
 The default speed is 60HZ, or the maximum that the environment
 can support, whichever is less.
 
-If the "-signum=n" option is present in the $GG_OPTS 
+If the "-signum=n" option is present in the \fBGG_OPTS\fR 
 environment variable when ggInit is first called, and LibGG is
 not compiled with threads support, the UNIX signal used by the
 scheduler may be selected.  If \fIn\fR is not a valid signal
@@ -170,8 +170,8 @@ package maintainer for any particular LibGG distribution.
 Applications using LibGG are forbidden from using this signal for 
 other purposes, whether or not tasks are used.
 
-If the "-schedthreads=numthreads" option is present in the $GG_OPTS 
-environment variable when ggInit is first called, and LibGG is
+If the "-schedthreads=numthreads" option is present in the \fBGG_OPTS\fR 
+environment variable when ggInit is first called, and \fBLibGG\fR is
 compiled with threading support, the scheduler will create 
 \fInumthreads\fR additional threads to call task handlers.  The default 
 is one additional thread.  If \fInumthreads\fR is not valid or causes
