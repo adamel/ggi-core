@@ -205,10 +205,33 @@ dispatch_event(struct gii_input *inp, struct input_event *event)
 	case EV_ABS:
 		dispatcher = dispatch_abs;
 		break;
-	case EV_RST:
+#ifdef EV_SYN
+	case EV_SYN:
+#endif
+#ifdef EV_MSC
+	case EV_MSC:
+#endif
+#ifdef EV_LED
 	case EV_LED:
+#endif
+#ifdef EV_SND
 	case EV_SND:
+#endif
+#ifdef EV_REP
 	case EV_REP:
+#endif
+#ifdef EV_FF
+	case EV_FF:
+#endif
+#ifdef EV_PWR
+	case EV_PWR:
+#endif
+#ifdef EV_FF_STATUS
+	case EV_FF_STATUS:
+#endif
+#ifdef EV_RST
+	case EV_RST:
+#endif
 	default:
 		return 0;
 	}
