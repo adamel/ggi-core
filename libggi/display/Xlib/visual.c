@@ -143,6 +143,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->xwin.window = RootWindow(priv->xwin.x.display,
 				       priv->xwin.x.screen);
 	priv->xwin.x.cmap = 0;
+	priv->xwin.cmap_first=0;/* Initialize them ! or trouble comes later. */
+	priv->xwin.cmap_last=0;
 	priv->xwin.x.gc = 0;
 	priv->tempgc = 0;
 	priv->xwin.wintype = GGIX_NORMAL;
