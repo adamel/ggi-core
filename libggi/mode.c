@@ -407,8 +407,8 @@ int ggiParseMode(const char * s, ggi_mode * m)
 
 		SKIPSPACE;
 
-		if ((tolower(*s)=='s') || isdigit(*s)) {	/* visible */
-			if (! isdigit(*s)) s++;
+		if ((tolower((int)*s)=='s') || isdigit((int)*s)) {	/* visible */
+			if (! isdigit((int)*s)) s++;
 			SCANINT(m->visible.x, GGI_AUTO);
 			if (tolower((int) *s) == 'x') {
 				s++; SCANINT(m->visible.y, GGI_AUTO);

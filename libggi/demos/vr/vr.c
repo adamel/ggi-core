@@ -75,11 +75,21 @@ void display(void)
     else          {xl+=sx;delta+=dy;}
     delta1+=dz;
     while(delta1>=0) {zl+=sz;delta1-=dxy;}
-    if (xl<0) if (sx<0) break;else continue;
-    if (yl<0) if (sy<0) break;else continue;
-    if (xl>=MAXX) if (sx>0) break;else continue;
-    if (yl>=MAXY) if (sy>0) break;else continue;
-    if (zl>255)   if (sz>0) break;else continue;
+    if (xl<0) {
+	    if (sx<0) break;else continue;
+    }
+    if (yl<0) {
+	    if (sy<0) break;else continue;
+    }
+    if (xl>=MAXX) {
+	    if (sx>0) break;else continue;
+    }
+    if (yl>=MAXY) {
+	    if (sy>0) break;else continue;
+    }
+    if (zl>255) {
+	    if (sz>0) break;else continue;
+    }
     if (field[yl][xl]>zl)
     { dz=((zl=field[yl][xl])-pdt.z)*dxy/dd;
       /*sprintf(hst,"%d",dz);GrTextXY(0,10,hst,63,0);getch();*/
