@@ -433,7 +433,7 @@ void convergence(void)
 	f[2]=blue;
 
 	for (k=0;k<4;k++){
-		ggiSetGCForeground(vis,0);
+		ggiSetGCForeground(vis,black);
 		ggiDrawBox(vis,0,0,xmax,ymax);
 		ggiSetGCForeground(vis,2);
 		for (i=0;i<=PARTSHOR;i++)
