@@ -61,8 +61,17 @@
 		free((mutex).m); (mutex).m=NULL; \
 	} while (0)
 
-#define _ggiLock(mutex)		pthread_mutex_lock((mutex).m)
-#define _ggiUnlock(mutex)	pthread_mutex_unlock((mutex).m)
+#define _ggiLock(mutex)		\
+	do { \
+		pthread_mutex_lock((mutex).m); \
+		DPRINT("Locking %p\n",mutex.m); \
+	} while(0)
+
+#define _ggiUnlock(mutex)	\
+	do { \
+		pthread_mutex_unlock((mutex).m); \
+		DPRINT("UnLocking %p\n",mutex.m); \
+	} while(0)
 
 /* Returns non-zero if failed to lock. */
 #define _ggiTryLock(mutex)	pthread_mutex_trylock((mutex).m)

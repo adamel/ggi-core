@@ -603,13 +603,14 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 									  AllocNone);
 	}
 
+	_ggiUnlock(xhook->XLibLock);
+
 	GGI_X_flush(vis);
 	
 	DPRINT_MODE("X: Flush\n");
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
-	_ggiUnlock(xhook->XLibLock);
 
 	rc = _GGIdomode(vis);
 

@@ -73,14 +73,16 @@ static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 int GGI_X_flush(ggi_visual *vis)
 {
 	struct Xhooks *xhook = XLIB_PRIV(vis);
-	
-	MANSYNC_ignore(vis);
+	int x;
 
-	if (_ggiTryLock(xhook->XLibLock)!=0) {
-		printf("SYNC MODE IS EVIL...\n");
-		return 0;
+/*	DPRINT("TryLock %p !\n",xhook->XLibLock.m);*/
+	if (x=_ggiTryLock(xhook->XLibLock))
+	{
+		DPRINT("TRYLOCK fail %d !\n",x);
+		return -EAGAIN;
 	}
 
+	MANSYNC_ignore(vis);
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
 
 		int x;
