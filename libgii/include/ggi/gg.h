@@ -32,9 +32,7 @@
 #include <ggi/system.h>
 #include <ggi/gg-defs.h>
 
-#include <stdio.h>
-#include <stdlib.h>
-
+#include <stdio.h>	/* needed for FILE structure */
 
 
 __BEGIN_DECLS
