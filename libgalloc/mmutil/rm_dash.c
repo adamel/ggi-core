@@ -200,6 +200,7 @@ int mm_dashfit(unsigned int s1, unsigned int p1,
 #ifdef CHECK 
 
 #include <stdio.h>
+#include <stdlib.h>	/* needed for exit() */
 
 #ifndef MAXSZ
 #define MAXSZ 30
@@ -282,6 +283,7 @@ int main (void) {
     }
   }
   fprintf(stderr, "maxeval was %i\n", maxeval);
+  return 0;
 }
 
 #endif
