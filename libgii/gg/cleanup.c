@@ -29,6 +29,9 @@
 #include <ggi/gg.h>
 #include "plat.h"
 
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 #ifdef HAVE_SIGNAL_H
 #include <signal.h>
 #endif
@@ -42,8 +45,10 @@ typedef struct funclist {
 static funclist *firstfunc = NULL;
 static ggcleanup_func *currentfunc = NULL;
 static int is_registered = 0;
+static int force_exit = 0;
 
-static void cleanup_function(void)
+
+static void do_cleanup(void)
 {
 	funclist *curr = firstfunc, *prev;
 	
@@ -57,6 +62,28 @@ static void cleanup_function(void)
 		ggUnregisterCleanup(prev->func, prev->arg);
 	}
 }
+
+static void cleanup_function(void)
+{
+	do_cleanup();
+#ifdef HAVE__EXIT
+	if (force_exit) {
+		_exit(0);
+	}
+#endif
+}
+
+static void cleanup_function_ret(int retval)
+{
+	do_cleanup();
+#ifdef HAVE__EXIT
+	if (force_exit) {
+		_exit(retval);
+	}
+#endif
+}
+
+
 
 #if defined(HAVE_SIGNAL) || defined(HAVE_SIGACTION)
 
@@ -143,6 +170,7 @@ static void sighandler(int signum)
 		oldfunc(signum);
 	}
 	fprintf(stderr, "Terminating on signal %d\n", signum);
+	cleanup_function_ret(signum);
 	exit(signum);
 }
 
@@ -292,14 +320,20 @@ int ggUnregisterCleanup(ggcleanup_func *func, void *arg)
 			if (curr == firstfunc) firstfunc = curr->next;
 			else prev->next = curr->next;
 			free(curr);
+			if (firstfunc == NULL) unregister_sighandler();
 			ggUnlock(_gg_global_mutex);
 			return 0;
 		}
 		prev = curr;
 		curr = curr->next;
 	}
-	if (firstfunc == NULL) unregister_sighandler();
 
 	ggUnlock(_gg_global_mutex);
 	return GGI_ENOTALLOC;
+}
+
+
+void ggCleanupForceExit(void)
+{
+	force_exit = 1;
 }

@@ -2,9 +2,16 @@
 
 	* configure.in:
 	We need to check for sigaction, but not for sigprocmask.
+	Added check for _exit().
 
 	* gg/cleanup.c:
 	Use sigaction() instead of signal() if it is available.
+	Call unregister_sighandler() in the right place when we don't
+	have any functions registered.
+
+	* gg/cleanup.c, include/ggi/gg.h:
+	Added new function ggCleanupForceExit(). It's primary use is for
+	sublibs which are linked to code that does atexit() or similiar.
 
 1999-04-22 Marcus Sundberg [marcus@ggi-project.org]
 
