@@ -182,8 +182,8 @@ int ggiGAClearMotorProperties(struct ggiGA_resource_props *prop)
 	memset(prop, 0, sizeof(*prop));
 
 	/* Set useful default flags here */
-	GA_FLAG(prop) = (GA_COORDBASE_UNITS & GA_FLAG_UNIT_MASK);
-	GA_FLAG(prop) |= (GA_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
+	GA_FLAG(prop) = (LL_COORDBASE_UNITS & GA_FLAG_UNIT_MASK);
+	GA_FLAG(prop) |= (LL_COORDBASE_PIXEL & GA_FLAG_COORDBASE_MASK);
 
 	/* Set useful default flags here */
 	prop->qty = 1;
@@ -655,7 +655,7 @@ int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
 
 /* Convert any nature measure to pixels and vice versa.
  */
-int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConv2Pixel(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		    ggi_coord coord, ggi_coord *pixel)
 {
 	ggi_float mmpp_x;	/* mm per pixel */
@@ -681,12 +681,12 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
 
 
 	switch (cb) {
-	case GA_COORDBASE_MILLIMETER:
+	case LL_COORDBASE_MILLIMETER:
 		pixel->x = (int)(mmpp_x * coord.x);
 		pixel->y = (int)(mmpp_y * coord.y);
 		break;
 
-	case GA_COORDBASE_MICROMETER:
+	case LL_COORDBASE_MICROMETER:
 		{
 		ggi_float tmp_x, tmp_y;
 
@@ -699,7 +699,7 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
 		break;
 		}
 
-	case GA_COORDBASE_1_64_INCH:
+	case LL_COORDBASE_1_64_INCH:
 		{
 		ggi_float tmp_x, tmp_y;
 
@@ -712,11 +712,11 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
 		break;
 		}
 
-	case GA_COORDBASE_DOT:
+	case LL_COORDBASE_DOT:
 
 		return ggiGADot2Pixel(vis, coord, pixel);
 
-	case GA_COORDBASE_PIXEL:
+	case LL_COORDBASE_PIXEL:
 
 		pixel[0] = coord;
 		break;
@@ -730,7 +730,7 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
 }	/* ggiGAConv2Pixel */
 
 
-int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConvPixel2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		    ggi_coord pixel, ggi_coord *coord)
 {
 	ggi_float mmpp_x;	/* mm per pixel */
@@ -756,12 +756,12 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 
 
 	switch (cb) {
-	case GA_COORDBASE_MILLIMETER:
+	case LL_COORDBASE_MILLIMETER:
 		coord->x = (int)(mmpp_x * pixel.x);
 		coord->y = (int)(mmpp_y * pixel.y);
 		break;
 
-	case GA_COORDBASE_MICROMETER:
+	case LL_COORDBASE_MICROMETER:
 		coord->x = (int)(mmpp_x * pixel.x);
 		coord->y = (int)(mmpp_y * pixel.y);
 
@@ -770,7 +770,7 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 		coord->y *= 1000;
 		break;
 
-	case GA_COORDBASE_1_64_INCH:
+	case LL_COORDBASE_1_64_INCH:
 		{
 		ggi_float tmp_x, tmp_y;
 
@@ -783,11 +783,11 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 		break;
 		}
 
-	case GA_COORDBASE_DOT:
+	case LL_COORDBASE_DOT:
 
 		return ggiGAPixel2Dot(vis, pixel, coord);
 
-	case GA_COORDBASE_PIXEL:
+	case LL_COORDBASE_PIXEL:
 
 		coord[0] = pixel;
 		break;
@@ -803,7 +803,7 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 
 /* Convert any nature measure to pixels and vice versa.
  */
-int ggiGAConv2Dot(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConv2Dot(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		  ggi_coord coord, ggi_coord *dot)
 {
 	int rc;
@@ -824,7 +824,7 @@ exit:
 }	/* ggiGAConv2Dot */
 
 
-int ggiGAConvDot2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+int ggiGAConvDot2(ggi_visual_t vis, enum ggi_ll_coordbase cb,
 		  ggi_coord dot, ggi_coord *coord)
 {
 	int rc;

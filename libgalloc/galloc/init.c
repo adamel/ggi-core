@@ -84,6 +84,10 @@ static void clearfuncs(gallocpriv *priv)
 	priv->default_callbacks[6] = (void *) dummyfunc;
 	priv->default_callbacks[7] = (void *) dummyfunc;
 	priv->default_callbacks[8] = (void *) dummyfunc;
+
+	/* Not a function, but must be cleared. */
+	priv->haslist = (void *)dummyfunc;
+
 }	/* clearfuncs */
 
 
