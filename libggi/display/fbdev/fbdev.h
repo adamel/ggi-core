@@ -22,7 +22,7 @@
 
 #include <unistd.h>
 
-#include <ggi/ggi.h>
+#include "ggi-dl.h"
 
 #include <linux/fb.h>
 

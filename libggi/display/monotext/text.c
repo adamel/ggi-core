@@ -24,11 +24,7 @@
 #include <errno.h>
 #include <sys/mman.h>
 
-#include <ggi/ggi.h>
-
 #include "ggi-dl.h"
-#include "internal.h"
-#include "debug.h"
 
 #include "monotext.h"
 

@@ -18,6 +18,7 @@
  */
 
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <dlfcn.h>
@@ -32,12 +33,7 @@
 #include <linux/vt.h>
 #include <linux/kd.h>
 
-#include <ggi/ggi.h>
-
 #include "ggi-dl.h"
-#include "internal.h"
-#include "debug.h"
-
 #include "fbdev.h"
 
 

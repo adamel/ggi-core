@@ -1,6 +1,3 @@
-#ifndef _GGI_H_
-#define _GGI_H_
-
 /*
  * (c) 1997 Andreas Beck	[becka@ggi-project.org]
  * (c) 1997 Jason McMullan	[jmcc@ggi-project.org]
@@ -25,6 +22,8 @@
  * ------------------------------------------------------------------------
  */
 
+#ifndef _GGI_H_
+#define _GGI_H_
 
 #include <sys/time.h>
 #include <ggi/types.h>
@@ -41,11 +40,8 @@ typedef double ggi_float;
 #ifndef _BUILDING_LIBGGI
 typedef void *ggi_visual_t;
 typedef void *ggi_lib_id;
-#else
-typedef struct ggi_visual *ggi_visual_t;
-typedef struct ggi_dlhandle *ggi_lib_id;
+typedef void *ggi_directbuffer_t;
 #endif
-typedef int (*ggi_lib_func)(ggi_visual_t vis,...);
 
 /*******************
  * DirectBuffer
@@ -180,7 +176,6 @@ typedef struct ggi_pixellinearbuffer
  *              - YCC
  */
 
-
 typedef struct ggi_directbuffer
 {
 	/*	administrative. DONT TOUCH !	*/
@@ -196,16 +191,9 @@ typedef struct ggi_directbuffer
 	/* The actual buffer info. Depends on layout. */
 	union {
 		ggi_pixellinearbuffer pixellinearbuffer;
-	}			buffer;
+	} buffer;
 
 } ggi_directbuffer;
-
-
-#ifndef _BUILDING_LIBGGI
-typedef void *ggi_directbuffer_t;
-#else
-typedef ggi_directbuffer *ggi_directbuffer_t;
-#endif
 
 /* DB management */
 int  ggiDBGetBuffer(ggi_visual_t vis, ggi_directbuffer_t *buf);
@@ -275,21 +263,21 @@ ggi_flags       ggiGetFlags(ggi_visual_t vis);
 
 /* Library management
  */
+
+#if 1 /* Is this is the old extension mechanism ? */
+typedef int (*ggi_lib_func)(ggi_visual_t vis,...);
 ggi_lib_id   ggiLoadLibrary(ggi_visual_t vis,const char *name,const char *arg);
 ggi_lib_func ggiGetLibraryFunc(ggi_visual_t vis,ggi_lib_id lib,ggi_uint funcid);
+int	     ggiUnloadLibrary(ggi_visual_t vis,ggi_lib_id lib);
+ggi_lib_id   ggiFindLibrary(ggi_visual_t vis,const char *);
+#endif
 
 int	     ggiGetAPI        (ggi_visual_t vis, int num, char *apiname, char *arguments);
-
 #define GGI_CHG_APILIST 0x00000001
 int	     ggiIndicateChange(ggi_visual_t vis, int whatchanged);
 
-int	     ggiUnloadLibrary(ggi_visual_t vis,ggi_lib_id lib);
-ggi_lib_id   ggiFindLibrary(ggi_visual_t vis,const char *);
-
 /* Mode management
  */
-
-extern	ggi_mode ggiDefaultMode;
 
 int	ggiSetMode(ggi_visual_t visual,ggi_mode *tm);
 int	ggiGetMode(ggi_visual_t visual,ggi_mode *tm);

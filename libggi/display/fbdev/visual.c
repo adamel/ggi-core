@@ -27,7 +27,6 @@
 #include <errno.h>
 
 #include "ggi-dl.h"
-#include "debug.h"
 
 #include "fbdev.h"
 

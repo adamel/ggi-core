@@ -24,6 +24,10 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.6  1998/07/13 19:38:17  marcus
+ *	Changed ggiDefaultMode to _ggiDefaultMode and made it a libggi internal.
+ *	Did some effort to separate libggi internals from the API.
+ *	
  *	Revision 1.5  1998/07/04 23:28:01  marcus
  *	Changed ggiSetInfoFlags to ggiSetFlags
  *	Added ggiGetFlags
@@ -159,6 +163,7 @@ ggi_flags ggiGetFlags(ggi_visual *vis)
 
 /*************** Lib management ***********************/
 
+#if 1 /* Is this is the old extension mechanism ? */
 ggi_lib_id ggiLoadLibrary(ggi_visual *vis,const char *name,const char *args)
 { return (ggi_lib_id)_ggiAddDL(vis,name,args,GGI_DLTYPE_EXTENSION); }
 
@@ -176,6 +181,7 @@ ggi_lib_id ggiFindLibrary(ggi_visual *vis,const char * name)
 	while (tmp && strcmp(tmp->handle->name,name)) tmp=tmp->next; 
 	if (tmp) return (ggi_lib_id) tmp->handle; else return NULL;	
 }
+#endif
 
 int        ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments)
 {

@@ -41,9 +41,8 @@
 #include <kgi/kgi.h>
 #include <kgi/ioctl.h>
 
-#define _BUILDING_LIBGGI
+#include "../include/internal.h"
 #include <ggi/ggi.h>
-#include "../include/structs.h"
 
 /* We want to draw circles, but not use LibGGI2D.
  */

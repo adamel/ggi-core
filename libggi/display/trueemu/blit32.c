@@ -25,8 +25,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <ggi/ggi.h>
-
 #include "ggi-dl.h"
 
 #include "trueemu.h"

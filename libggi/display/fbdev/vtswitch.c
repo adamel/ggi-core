@@ -32,12 +32,7 @@
 #include <linux/vt.h>
 #include <linux/kd.h>
 
-#include <ggi/ggi.h>
-
 #include "ggi-dl.h"
-#include "internal.h"
-#include "debug.h"
-
 
 static int our_vt = -1;
 static int vt_fd = -1;   /* same as kbd_fd which is used elsewhere */

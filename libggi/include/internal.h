@@ -3,7 +3,11 @@
 
 #define _BUILDING_LIBGGI
 
-#include <ggi/ggi.h>
+struct ggi_visual;
+struct ggi_directbuffer;
+typedef struct ggi_visual *ggi_visual_t;
+typedef struct ggi_dlhandle *ggi_lib_id;
+typedef struct ggi_directbuffer *ggi_directbuffer_t;
 
 #include "debug.h"
 #include "structs.h"
@@ -43,6 +47,8 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *,const char *drv,const char *args,int type);
 void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
 
 /* mode.c */
+extern	ggi_mode _ggiDefaultMode;
+
 int _ggiSetupMode(ggi_visual *vis);
 
 /* stubs.c */

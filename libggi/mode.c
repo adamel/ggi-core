@@ -30,19 +30,19 @@
 
 #include "internal.h"
 
-ggi_mode ggiDefaultMode={
+ggi_mode _ggiDefaultMode={
 	1,                      /* 1 frame [???] */
 	{GGI_AUTO,GGI_AUTO},    /* Default size */
 	{GGI_AUTO,GGI_AUTO},    /* Virtual */
 	{300,220},              /* mm don't care */
-	GGI_AUTO,               /* Mode */
+	GT_AUTO,               /* Mode */
 	{GGI_AUTO,GGI_AUTO},    /* Font size */
 	/*0*/
 };
                                                                                                                                                   
 static void _ggiCheck4Defaults(ggi_mode *tm)
 {
-#define DOCHECK(what)	if (tm->what == GGI_AUTO) tm->what=ggiDefaultMode.what
+#define DOCHECK(what)	if (tm->what == GGI_AUTO) tm->what=_ggiDefaultMode.what
 
 	DOCHECK(visible.x);
 	DOCHECK(visible.y);
@@ -117,14 +117,15 @@ int ggiSetTextMode(ggi_visual *vis,int cols,int rows,
 				   int fontsizex,int fontsizey,
 				   ggi_graphtype mode)
 {
-  ggi_mode tim={	1,		/* 1 frame [???] */
-			{80,25},	/* Default size */
-        	        {80,25},
-        	        {300,220},
-                        GT_TEXT16,
-                	{9,14},
-                	/*0*/           };
-                        
+	ggi_mode tim = {
+		1,		/* 1 frame [???] */
+		{80,25},	/* Default size */
+		{80,25},
+		{300,220},
+		GT_TEXT16,
+		{9,14}
+	};
+	
   if (fontsizex<4||fontsizex>32) return -EINVAL;	/* Maybe some card can do it ... */
   if (fontsizey<4||fontsizey>32) return -EINVAL;
 
@@ -149,13 +150,14 @@ int ggiCheckTextMode(ggi_visual *vis,int cols,int rows,
 				     ggi_mode *md,...)
 {
   int rc;
-  ggi_mode tim={	1,		/* 1 frame [???] */
-			{80,25},	/* Default size */
-        	        {80,25},
-        	        {300,220},
-                        GT_TEXT16,
-                	{9,14},
-                	/*0*/           };
+  ggi_mode tim = {
+	  1,		/* 1 frame [???] */
+	  {80,25},	/* Default size */
+	  {80,25},
+	  {300,220},
+	  GT_TEXT16,
+	  {9,14}
+  };
                         
   if (fontsizex<4||fontsizex>32) return -EINVAL;	/* Maybe some card can do it ... */
   if (fontsizey<4||fontsizey>32) return -EINVAL;
@@ -180,7 +182,7 @@ int ggiSetGraphMode(ggi_visual *vis,int xsize,int ysize,
 {
   ggi_mode tim;
 
-  tim.frames = 1
+  tim.frames = 1;
   tim.visible.x=xsize;
   tim.visible.y=ysize;
   tim.virt.x=xvirtual;
@@ -383,7 +385,7 @@ int ggiParseMode(const char * s, ggi_mode * m)
 	int xposition=0;
 	int yposition=0;
 
-	*m=ggiDefaultMode;
+	*m=_ggiDefaultMode;
 
 	/* skipping leading text before the first number can't be easily done*/
 	/* think   -geometryx50 : is 50 visible.x or visible.y??*/

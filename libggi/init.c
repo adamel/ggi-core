@@ -24,6 +24,10 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.7  1998/07/13 19:38:15  marcus
+ *	Changed ggiDefaultMode to _ggiDefaultMode and made it a libggi internal.
+ *	Did some effort to separate libggi internals from the API.
+ *	
  *	Revision 1.6  1998/07/09 21:16:29  marcus
  *	Plugged memoryleaks with _ggiLoadConfig()
  *	
@@ -229,18 +233,18 @@ int ggiInit(void)
 	str=getenv("LIBGGI_DEFMODE");
 	if (str!=NULL) {
 #if 1
-		ggiParseMode(str,&ggiDefaultMode);
+		ggiParseMode(str,&_ggiDefaultMode);
 #else
 		int visx,visy,virx,viry,dppx,dppy,gmod;
 
-		visx=ggiDefaultMode.visible.x;
-		visy=ggiDefaultMode.visible.y;
-		virx=ggiDefaultMode.virt.x;
-		viry=ggiDefaultMode.virt.y;
-		dppx=ggiDefaultMode.dpp.x;
-		dppy=ggiDefaultMode.dpp.y;
+		visx=_ggiDefaultMode.visible.x;
+		visy=_ggiDefaultMode.visible.y;
+		virx=_ggiDefaultMode.virt.x;
+		viry=_ggiDefaultMode.virt.y;
+		dppx=_ggiDefaultMode.dpp.x;
+		dppy=_ggiDefaultMode.dpp.y;
 		
-		switch(ggiDefaultMode.graphtype)
+		switch(_ggiDefaultMode.graphtype)
 		{
 		  case GGI_AUTO: gmod=-1;break;
 		  case GT_8BIT : gmod=8;break;
@@ -256,24 +260,24 @@ int ggiInit(void)
 		sscanf(str,"%dx%dx%d %dx%d %dx%d",
 			&visx,&visy,&gmod, &virx,&viry, &dppx,&dppy);
 
-		ggiDefaultMode.visible.x=visx;
-		ggiDefaultMode.visible.y=visy;
-		ggiDefaultMode.virt.x   =virx;
-		ggiDefaultMode.virt.y   =viry;
-		ggiDefaultMode.dpp.x   =dppx;
-		ggiDefaultMode.dpp.y   =dppy;
+		_ggiDefaultMode.visible.x=visx;
+		_ggiDefaultMode.visible.y=visy;
+		_ggiDefaultMode.virt.x   =virx;
+		_ggiDefaultMode.virt.y   =viry;
+		_ggiDefaultMode.dpp.x   =dppx;
+		_ggiDefaultMode.dpp.y   =dppy;
 
 		switch (gmod) {
-			case -1: ggiDefaultMode.graphtype=GGI_AUTO;break;
-			case 1:	ggiDefaultMode.graphtype=GT_1BIT;break;
-			case 4:	ggiDefaultMode.graphtype=GT_4BIT;break;
-			case 8:	ggiDefaultMode.graphtype=GT_8BIT;break;
-			case 15: ggiDefaultMode.graphtype=GT_15BIT;break;
-			case 16: ggiDefaultMode.graphtype=GT_16BIT;break;
-			case 24: ggiDefaultMode.graphtype=GT_24BIT;break;
-			case 32: ggiDefaultMode.graphtype=GT_32BIT;break;
-			case -16: ggiDefaultMode.graphtype=GT_TEXT16;break;
-			case -32: ggiDefaultMode.graphtype=GT_TEXT32;break;
+			case -1: _ggiDefaultMode.graphtype=GGI_AUTO;break;
+			case 1:	_ggiDefaultMode.graphtype=GT_1BIT;break;
+			case 4:	_ggiDefaultMode.graphtype=GT_4BIT;break;
+			case 8:	_ggiDefaultMode.graphtype=GT_8BIT;break;
+			case 15: _ggiDefaultMode.graphtype=GT_15BIT;break;
+			case 16: _ggiDefaultMode.graphtype=GT_16BIT;break;
+			case 24: _ggiDefaultMode.graphtype=GT_24BIT;break;
+			case 32: _ggiDefaultMode.graphtype=GT_32BIT;break;
+			case -16: _ggiDefaultMode.graphtype=GT_TEXT16;break;
+			case -32: _ggiDefaultMode.graphtype=GT_TEXT32;break;
 			default: fprintf(stderr,"init.c: Invalid default depth!\n");
 			 break;
 		}

@@ -33,8 +33,6 @@
 #include <math.h>
 #include <string.h>
 
-#include <ggi/ggi.h>
-
 #include "ggi-dl.h"
 
 #include "monotext.h"
