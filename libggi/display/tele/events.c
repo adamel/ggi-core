@@ -170,7 +170,8 @@ static int translate_to_ggi(ggi_event *ev, TeleEvent *th)
 			
 			/* the whole screen */
 			ev->expose.x = ev->expose.y = 0;
-			ev->expose.w = ev->expose.h = 0;
+			ev.expose.w = LIBGGI_VIRTX(vis);
+			ev.expose.h = LIBGGI_VIRTY(vis);
 
 			return 0;
 		}

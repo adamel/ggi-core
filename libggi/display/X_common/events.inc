@@ -927,6 +927,15 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				DPRINT_EVENTS("GGIeventpoll: MouseMove %d,%d\n",
 				       ggievent.pmove.x,ggievent.pmove.y); 
 				break;
+#ifndef GGI_DGA_TARGET
+			case Expose:
+				ggievent.any.type=evExpose;
+				ggievent.expose.x=event.xexpose.x;
+				ggievent.expose.y=event.xexpose.y;
+				ggievent.expose.w=event.xexpose.width;
+				ggievent.expose.h=event.xexpose.height;
+				break;
+#endif
 			default: 
 				DPRINT_EVENTS("GGIeventpoll: Other Event (%d)\n",event.type); break;
 			}      
@@ -949,6 +958,10 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 #endif /* !GGI_DGA_TARGET */
 				ggievent.any.size=sizeof(ggi_pmove_event);
 				break;
+#ifndef GGI_DGA_TARGET
+			case evExpose:
+				ggievent.any.size=sizeof(ggi_expose_event);
+#endif
 			}
 			if (ggievent.any.type) _ggiEvQueueAdd(vis,&ggievent);
 			evmask = _ggiEvQueueSeen(vis,mask);

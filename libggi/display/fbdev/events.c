@@ -73,7 +73,8 @@ static void fbdev_send_expose_event(ggi_visual *vis)
 	EV_TIMESTAMP(& ev);
 
 	ev.expose.x = ev.expose.y = 0;
-	ev.expose.w = ev.expose.h = 0;   /* i.e. the whole screen */
+	ev.expose.w = LIBGGI_VIRTX(vis);
+	ev.expose.h = LIBGGI_VIRTY(vis);
 
 	_ggiEvQueueAdd(vis, &ev);
 
