@@ -1,3 +1,111 @@
+2004-11-30 16:48  cegger
+
+	* NEWS: ChangeLog for libgii 0.8.7
+
+2004-11-30 16:44  cegger
+
+	* configure.in: bump version to 0.8.7
+
+2004-11-30 16:25  cegger
+
+	* doc/man/Makefile.am: regen.
+
+2004-11-14 22:02  cegger
+
+	* input/linux_joy/input.c: pull up revisions 1.15 - 1.16 (requested
+	by cegger):
+	
+	use snprintf(3) if available
+
+2004-11-14 22:02  cegger
+
+	* gii/init.c: pull up revisions 1.10 - 1.11 (requested by cegger):
+	
+	use snprintf(3) if available
+
+2004-11-04 07:54  cegger
+
+	* mkinstalldirs: pull up revisions 1.4 - 1.6 (requested by cegger):
+	
+	update to versions shipped with automake 1.8.3
+
+2004-11-04 07:52  cegger
+
+	* missing: pull up revisions 1.4 - 1.6 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.2
+
+2004-11-04 07:48  cegger
+
+	* install-sh: pull up revisions 1.7 - 1.12 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.3
+
+2004-11-04 07:46  cegger
+
+	* depcomp: pull up revisions 1.5 - 1.8 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.2
+
+2004-11-04 07:44  cegger
+
+	* config.sub: pull up revisions 1.12 - 1.18 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.2
+
+2004-11-04 07:41  cegger
+
+	* config.guess: pull up revisions 1.13 - 1.20 (requested by
+	cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.3
+
+2004-11-04 07:33  cegger
+
+	* compile: pull up revisions 1.1 - 1.3 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.3
+
+2004-11-03 23:34  cegger
+
+	* doc/man/: Makefile.am, filter-key.7, filter-mouse.7,
+	filter-save.7, filter-tcp.7, ggGetSwarType.3, ggGetUserDir.3,
+	ggInit.3, ggLockCreate.3, ggRegisterCleanup.3, giiEventPoll.3,
+	giiEventSend.3, giiMTInit.3, giiOpen.3, giiPanic.3,
+	giiQueryDeviceInfo.3, giiQueryValInfo.3, giiSetEventMask.3,
+	gii_key_event.3, input-file.7, input-linux-evdev.7,
+	input-linux-kbd.7, input-linux-mouse.7, input-lk201.7,
+	input-mouse.7, input-tcp.7, libgg.7, libgii.7: regenerate manpages
+
+2004-10-24 12:02  cegger
+
+	* configure.in: pullup revisions 1.112 - 1.113:
+	
+	we don't need asm/io.h. sys/io.h is good enough for input-pcjoy.
+	Fixes configure warning on Linux 2.2.20/alpha. Issue detected with
+	autobuilder
+
+2004-10-16 13:54  cegger
+
+	* doc/Makefile.am: add docutil files to distribution. Spotted by
+	Eric Faurot
+
+2004-09-28 22:08  cegger
+
+	* input/linux_evdev/key.c: pull up revisions 1.5 - 1.6:
+	
+	use KEY_103RD if defined
+
+2004-09-14 19:58  cegger
+
+	* ChangeLog: update to 0.8.6
+
 2004-09-14 19:54  cegger
 
 	* README: update it to reality
@@ -5,7 +113,7 @@
 2004-09-14 19:47  cegger
 
 	* NEWS: add release notes for 0.8.6 - and for 0.8.4 and 0.8.5 as
-	well, they have been forgooten :-O
+	well, they have been forgotten :-O
 
 2004-09-14 19:27  cegger
 
@@ -763,7 +871,7 @@
 
 2003-03-22 17:00  cegger
 
-	* NEWS: forgot to update :/
+	* NEWS: forgot to add NEWS section for libgii 0.8.3
 
 2003-03-19 21:18  cegger
 
