@@ -28,6 +28,7 @@
 #include "kgi/config.h"
 #include <ggi/display/kgi.h>
 #include <ggi/internal/font/8x8>
+#include <ggi/internal/ggi_debug.h>
 
 #include <stdio.h>
 #include <stdlib.h>
