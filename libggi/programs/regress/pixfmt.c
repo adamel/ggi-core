@@ -39,6 +39,7 @@ static void testcase1(const char *desc)
 	int ret_expect = GGI_OK;
 
 	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS, desc);
+	if (dontrun) return;
 
 	ret = _ggi_parse_pixfmtstr(pixfmt, '\0', NULL,
 				strlen(pixfmt)+1,
