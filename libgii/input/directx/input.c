@@ -787,7 +787,7 @@ send_valinfo(gii_input *inp, uint32 origin, gii_di_priv_dev *dev, uint32 val)
 	}
 
 	if (val >= dev->devinfo.num_axes)
-		return -1;
+		return GGI_EARGINVAL;
 
 	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event) +
 		       sizeof(gii_cmddata_getvalinfo));
@@ -806,7 +806,7 @@ send_valinfo(gii_input *inp, uint32 origin, gii_di_priv_dev *dev, uint32 val)
 			break;
 	}
 	if (!obj)
-		return -1;
+		return GGI_ENOTFOUND;
 
 	*vinfo = obj->valinfo;
 
