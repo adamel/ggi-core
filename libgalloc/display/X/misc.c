@@ -30,8 +30,48 @@
 #include "xgalloc.h"
 
 
+/******************************************************
+ *      Check MISC
+ */
 
-int check_misc(ggi_visual_t vis,
+
+
+int check_misc_motor(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* check_misc_motor */
+
+
+int check_misc_carb(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* check_misc_carb */
+
+
+
+int check_misc_tank(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
@@ -91,11 +131,79 @@ int check_misc(ggi_visual_t vis,
 	}	/* switch */
 
 	return rc;
+}	/* check_misc_tank */
+
+
+int check_misc(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	if (ggiGAIsMotor(handle)) {
+		return check_misc_motor(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return check_misc_carb(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	return check_misc_tank(vis, handle, compound, lastmode);
 }	/* check_misc */
 
 
 
-int set_misc(ggi_visual_t vis,
+
+
+
+
+
+
+
+
+
+
+/******************************************************
+ *      Set MISC
+ */
+
+int set_misc_motor(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_misc_motor */
+
+
+int set_misc_carb(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_misc_carb */
+
+
+
+int set_misc_tank(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
@@ -143,11 +251,76 @@ int set_misc(ggi_visual_t vis,
 	}	/* switch */
 
 	return rc;
+}	/* set_misc_tank */
+
+
+int set_misc(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	if (ggiGAIsMotor(handle)) {
+		return set_misc_motor(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return set_misc_carb(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	return set_misc_tank(vis, handle, compound, lastmode);
 }	/* set_misc */
 
 
 
-int release_misc(ggi_visual_t vis, ggiGA_resource_handle handle)
+
+
+
+
+
+
+
+
+
+
+
+
+/******************************************************
+ *      Release MISC
+ */
+
+
+int release_misc_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_misc_motor */
+
+
+int release_misc_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_misc_carb */
+
+
+
+int release_misc_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
 	int rc = GALLOC_OK;
 
@@ -192,4 +365,20 @@ int release_misc(ggi_visual_t vis, ggiGA_resource_handle handle)
 	}	/* switch */
 
 	return rc;
+}	/* release_misc_tank */
+
+
+int release_misc(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	if (ggiGAIsMotor(handle)) {
+		return release_misc_motor(vis, handle);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return release_misc_carb(vis, handle);
+	}	/* if */
+
+
+	return release_misc_tank(vis, handle);
 }	/* release_misc */

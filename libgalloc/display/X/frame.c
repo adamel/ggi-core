@@ -31,8 +31,48 @@
 #include "xgalloc.h"
 
 
+/******************************************************
+ *      Check FRAME
+ */
 
-int check_frame(ggi_visual_t vis,
+
+
+int check_frame_motor(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* check_frame_motor */
+
+
+int check_frame_carb(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* check_frame_carb */
+
+
+
+int check_frame_tank(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
@@ -135,11 +175,79 @@ err0:
 	LIB_ASSERT(handle->priv != NULL);
 
 	return rc;
+}	/* check_frame_tank */
+
+
+int check_frame(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	if (ggiGAIsMotor(handle)) {
+		return check_frame_motor(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return check_frame_carb(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	return check_frame_tank(vis, handle, compound, lastmode);
 }	/* check_frame */
 
 
 
-int set_frame(ggi_visual_t vis,
+
+
+
+
+
+
+
+
+
+
+/******************************************************
+ *      Set FRAME
+ */
+
+int set_frame_motor(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_frame_motor */
+
+
+int set_frame_carb(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_frame_carb */
+
+
+
+int set_frame_tank(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
@@ -160,15 +268,97 @@ int set_frame(ggi_visual_t vis,
 
 exit:
 	return rc;
+}	/* set_frame_tank */
+
+
+int set_frame(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	if (ggiGAIsMotor(handle)) {
+		return set_frame_motor(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return set_frame_carb(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	return set_frame_tank(vis, handle, compound, lastmode);
 }	/* set_frame */
 
 
 
-int release_frame(ggi_visual_t vis, ggiGA_resource_handle handle)
+
+
+
+
+
+
+
+
+
+
+
+
+/******************************************************
+ *      Release FRAME
+ */
+
+
+int release_frame_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_frame_motor */
+
+
+int release_frame_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_frame_carb */
+
+
+int release_frame_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
 	/* nothing todo here!
 	 * The caller has to use ggiClose() instead.
 	 */
 
 	return GALLOC_OK;
+}	/* release_frame_tank */
+
+
+
+int release_frame(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	if (ggiGAIsMotor(handle)) {
+		return release_frame_motor(vis, handle);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return release_frame_carb(vis, handle);
+	}	/* if */
+
+
+	return release_frame_tank(vis, handle);
 }	/* release_frame */
+

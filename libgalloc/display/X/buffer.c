@@ -38,7 +38,49 @@
 
 
 
-int check_buffer(ggi_visual_t vis,
+/******************************************************
+ *      Check Sprite
+ */
+
+
+
+int check_buffer_motor(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* check_buffer_motor */
+
+
+int check_buffer_carb(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* check_buffer_carb */
+
+
+
+
+int check_buffer_tank(ggi_visual_t vis,
 		 ggiGA_resource_handle handle,
 		 ggiGA_resource_handle compound,
 		 ggiGA_resource_handle lastmode)
@@ -687,11 +729,80 @@ err0:
 	ggiGAFlagFailed(handle);
 	LIB_ASSERT(handle->priv != NULL);
 	return rc;
+}	/* check_buffer_tank */
+
+
+int check_buffer(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	if (ggiGAIsMotor(handle)) {
+		return check_buffer_motor(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return check_buffer_carb(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	return check_buffer_tank(vis, handle, compound, lastmode);
 }	/* check_buffer */
 
 
 
-int set_buffer(ggi_visual_t vis,
+
+
+
+
+
+
+
+
+
+/******************************************************
+ *      Set Buffer
+ */
+
+
+int set_buffer_motor(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_sprite_motor */
+
+
+
+int set_buffer_carb(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* set_buffer_carb */
+
+
+
+int set_buffer_tank(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
@@ -957,11 +1068,75 @@ fail:
 	rc = GALLOC_EUNAVAILABLE;
 	ggiGAFlagFailed(handle);
 	return rc;
+}	/* set_buffer_tank */
+
+
+int set_buffer(ggi_visual_t vis,
+		ggiGA_resource_handle handle,
+		ggiGA_resource_handle compound,
+		ggiGA_resource_handle lastmode)
+{
+	if (ggiGAIsMotor(handle)) {
+		return set_buffer_motor(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return set_buffer_carb(vis, handle, compound, lastmode);
+	}	/* if */
+
+
+	return set_buffer_tank(vis, handle, compound, lastmode);
 }	/* set_buffer */
 
 
 
-int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
+
+
+
+
+
+
+
+
+
+
+
+/******************************************************
+ *      Release Buffer
+ */
+
+
+int release_buffer_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+        GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement motor handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_buffer_motor */
+
+
+int release_buffer_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+
+#warning implement carb handling here
+
+#if 1
+	return GALLOC_OK;
+#else
+	return GALLOC_EFAILED;
+#endif
+}	/* release_buffer_carb */
+
+
+
+int release_buffer_tank(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
 	ggi_xwin_common *priv;
 	struct GA_x_buffer *buffer;
@@ -1108,4 +1283,20 @@ fail:
 	rc = GALLOC_EFAILED;
 	ggiGAFlagFailed(handle);
 	return rc;
+}	/* release_buffer_tank */
+
+
+int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
+{
+	if (ggiGAIsMotor(handle)) {
+		return release_buffer_motor(vis, handle);
+	}	/* if */
+
+
+	if (ggiGAIsCarb(handle)) {
+		return release_buffer_carb(vis, handle);
+	}	/* if */
+
+
+	return release_buffer_tank(vis, handle);
 }	/* release_buffer */
