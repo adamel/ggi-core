@@ -38,6 +38,10 @@ Optional:
 The display on which to open the X window. Default is to read the DISPLAY
 environment variable.
 
+Flags:
+-inroot		- run in root window
+-inwin <winid>	- run in allready existing window with id <winid>
+
 Hotkeys
 +++++++
 
@@ -76,6 +80,10 @@ None.
 Optional:
 The display on which to open the X window. Default is to read the DISPLAY
 environment variable.
+
+Flags:
+-inroot		- run in root window
+-inwin <winid>	- run in allready existing window with id <winid>
 
 Hotkeys
 +++++++
