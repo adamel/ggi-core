@@ -460,14 +460,17 @@ DDEventLoop(LPVOID lpParm)
 static int DDCreateThread(directx_priv *priv)
 {
   DWORD ThreadID;
+  priv->hInit = CreateEvent(NULL, FALSE, FALSE, NULL);
   priv->hThreadID = CreateThread(NULL, 0, DDEventLoop, (LPVOID)priv, 0,
 				 &ThreadID);
-  priv->hInit = CreateEvent(NULL, FALSE, FALSE, NULL);
   if (priv->hThreadID) {
     WaitForSingleObject(priv->hInit, INFINITE);
     return 1;
-  } else
+  } else {
+    CloseHandle(priv->hInit);
+    priv->hInit = NULL;
     return 0;
+  }
 }
 
 /* initialize and finalize the primary surface and back storage */
