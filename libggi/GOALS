@@ -19,9 +19,10 @@ Pr Task						Developer
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
 
-+  Add GGI_E* error codes (negative consts)	becka 30%
+++ Change giving %p pointer to targets to a 	becka
+	void* argument
 
-+  Move LibGII out of LibGGI			becka 80%
++  Add GGI_E* error codes (negative consts)	becka 30%
 
 +  Make manpages for all LibGGI functions	steve
 
@@ -38,6 +39,8 @@ CHECKed working:
 
 ++ move all input drivers to GII system
 	X, Xlib, tile, multi, trueemu, palemu		becka 100%
+
++  Move LibGII out of LibGGI				becka 99%
 
 DONE:
 +  Prepare a separate dir struct for LibGII	Marcus

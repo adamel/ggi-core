@@ -29,7 +29,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "mansync.h"
 
-int GGIdlinit(ggi_visual *visual,const char *args)
+int GGIdlinit(ggi_visual *visual,const char *args,void *argptr)
 {
 	_ggi_opmansync *ops = (_ggi_opmansync *) args;
 	

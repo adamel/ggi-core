@@ -25,86 +25,66 @@
 #include <ggi/ggi.h>
 #include <ggi/gii.h>
 
-void test_showevent(ggi_event *ev)
+static void test_showevent(ggi_visual_t *vis,ggi_event *ev)
 {
 	int y;
+	char buffer[256];
+	char *str=buffer;
 	
-	printf("o:%8x ",ev->any.origin);
+	str+=sprintf(str,"o:%8x ",ev->any.origin);
 	switch(ev->any.type)
 	{
 		case evKeyPress:
-			printf("KeyPress    ");goto showkey;
+			str+=sprintf(str,"KeyPress    ");goto showkey;
 		case evKeyRepeat:
-			printf("KeyRepeat   ");goto showkey;
+			str+=sprintf(str,"KeyRepeat   ");goto showkey;
 		case evKeyRelease:
-			printf("KeyRelease  ");
+			str+=sprintf(str,"KeyRelease  ");
 			showkey:
-			printf("sym=%4x label=%4x code=%4x\n",
+			str+=sprintf(str,"sym=%4x label=%4x code=%4x",
 				ev->key.sym,ev->key.label,ev->key.code);
+			ggiPuts(vis,0,10,buffer);
 			break;
 		case evValAbsolute:
-			printf("ValAbsolute ");goto showval;
+			str+=sprintf(str,"ValAbsolute ");goto showval;
 		case evValRelative:
-			printf("ValAbsolute ");
+			str+=sprintf(str,"ValAbsolute ");
 			showval:
 			for(y=0;y<ev->val.changed;y++)
-				printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
-			printf("\n");
+				str+=sprintf(str,"[%2d]=%d",ev->val.first+y,ev->val.value[y]);
+			ggiPuts(vis,0,10,buffer);
 			break;
 		case evPtrAbsolute:
-			printf("PtrAbsolute ");goto showptr;
+			str+=sprintf(str,"PtrAbsolute ");goto showptr;
 		case evPtrRelative:
-			printf("PtrAbsolute ");
+			str+=sprintf(str,"PtrAbsolute ");
 			showptr:
-			printf("x=%4x y=%4x z=%4x w=%4x\n",
+			str+=sprintf(str,"x=%4x y=%4x z=%4x w=%4x",
 				ev->pmove.x,ev->pmove.y,ev->pmove.z,ev->pmove.wheel);
+			ggiPuts(vis,0,10,buffer);
 			break;
 		default:
-			printf("event: type=%d\n",ev->any.type);
+			str+=sprintf(str,"event: type=%d ",ev->any.type);
 			for(y=0;y<ev->any.size;y++)
-				printf("%02x  ",((unsigned char *)ev)[y]);
-			printf("\n");
+				str+=sprintf(str,"%02x  ",((unsigned char *)ev)[y]);
+			ggiPuts(vis,0,10,buffer);
 	}
 }
 
-void test_gii_poll(gii_input_t inp, struct timeval *tval)
+static void test_ggi_poll(ggi_visual_t vis, struct timeval *tval)
 {
 	ggi_event_mask	mask;
 	ggi_event	event;
-
-	mask=giiEventPoll(inp,emAll,tval);
-	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,inp,tval->tv_sec,tval->tv_usec);
-	if (mask) 
-	{
-		printf("0x%8x ",mask);
-		giiEventRead(inp,&event,emAll);
-		test_showevent(&event);
-	}
-	while(mask)
-	{
-		struct timeval	tv= {0,0};
-		mask=giiEventPoll(inp,emAll,&tv);
-		if (mask) 
-		{
-			printf("0x%8x ",mask);
-			giiEventRead(inp,&event,emAll);
-			test_showevent(&event);
-		}
-	}
-}
-
-void test_ggi_poll(ggi_visual_t vis, struct timeval *tval)
-{
-	ggi_event_mask	mask;
-	ggi_event	event;
+	char text[256];
 
 	mask=ggiEventPoll(vis,emAll,tval);
-	printf("0x%8x=ggiEventPoll(%p,emAll,&{%d,%d});\n",mask,vis,tval->tv_sec,tval->tv_usec);
+	sprintf(text,"0x%8x=ggiEventPoll(%p,emAll,&{%d,%d});",mask,vis,tval->tv_sec,tval->tv_usec);
+	ggiPuts(vis,0,20,text);
 	if (mask) 
 	{
-		printf("0x%8x ",mask);
+		/*printf("0x%8x ",mask);*/
 		ggiEventRead(vis,&event,emAll);
-		test_showevent(&event);
+		test_showevent(vis,&event);
 	}
 	while(mask)
 	{
@@ -112,9 +92,9 @@ void test_ggi_poll(ggi_visual_t vis, struct timeval *tval)
 		mask=ggiEventPoll(vis,emAll,&tv);
 		if (mask) 
 		{
-			printf("0x%8x ",mask);
+			/*printf("0x%8x ",mask);*/
 			ggiEventRead(vis,&event,emAll);
-			test_showevent(&event);
+			test_showevent(vis,&event);
 		}
 	}
 }
@@ -133,7 +113,7 @@ typedef struct grshow {
 int virtx=640;
 int virty=480;
 
-void graph_showone(ggi_visual_t vis,show_t *typ)
+static void graph_showone(ggi_visual_t vis,show_t *typ)
 {
 	int x,y;
 	
@@ -157,7 +137,7 @@ void graph_showone(ggi_visual_t vis,show_t *typ)
 
 show_t mine;
 
-void graph_showevent(ggi_visual_t vis,ggi_event *ev)
+static void graph_showevent(ggi_visual_t vis,ggi_event *ev)
 {
 	int y;
 
@@ -207,7 +187,7 @@ void graph_showevent(ggi_visual_t vis,ggi_event *ev)
 	}
 }
 
-void ggi_showpoll(ggi_visual_t vis, struct timeval *tval)
+static void ggi_showpoll(ggi_visual_t vis, struct timeval *tval)
 {
 	ggi_event_mask	mask;
 	ggi_event	event;
@@ -234,11 +214,10 @@ int main(int argc, char **argv)
 	 * main() function. Most of them are pretty meaningless loop-counters
 	 * and helper-variables.
 	 */
-	int x,y,err;
-	char text[128];
+	int x;
 	struct timeval tval;
 
- 	gii_input_t inp,inp2;
+ 	gii_input_t inp;
  	ggi_visual_t vis;
  	ggi_color white={0xffff,0xffff,0xffff};
 
@@ -260,51 +239,6 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
-#if 1
-	/* Open some input.
-	 */
-	if ((inp=giiOpen("input-stdin",NULL)) == NULL) {
-		fprintf(stderr,
-			"%s: unable to open stdin-source, exiting.\n",
-			argv[0]);
-		ggiExit();
-		exit(1);
-	}
-	printf("Doing test of input-stdin.\n");
-	for(x=0;x<10;x++)
-	{
-		tval.tv_sec = 0;
-		tval.tv_usec = 100000*x;
-		test_gii_poll(inp,&tval);
-	}
-	printf("Doing test of input-pcjoy.\n");
-	if ((inp2=giiOpen("input-pcjoy",NULL)) == NULL) {
-		fprintf(stderr,
-			"%s: unable to open pcjoy-source, exiting.\n",
-			argv[0]);
-		ggiExit();
-		exit(1);
-	}
-	for(x=0;x<10;x++)
-	{
-		tval.tv_sec = 0;
-		tval.tv_usec = 100000*x;
-		test_gii_poll(inp2,&tval);
-	}
-	printf("Joining inputs.\n");
-	giiJoinInputs(inp,inp2);
-	/* Note that this mend inp2 into inp. That is you may not call
-	   giiClose(inp2) - this happens together with giiClose(inp) ! */
-	for(x=0;x<10;x++)
-	{
-		tval.tv_sec = 1*x;
-		tval.tv_usec = 0;
-		test_gii_poll(inp,&tval);
-	}
-
-	giiClose(inp);
-#endif
-
 	printf("Now going to the graphical tests.\n");
 
         vis = ggiOpen(NULL);
@@ -318,7 +252,6 @@ int main(int argc, char **argv)
 	
 	ggiSetGCForeground(vis,ggiMapColor(vis,&white));
 
-	printf("Only native input sources.\n");
 	ggiPuts(vis,0,0,"Only native input sources.");
 	for(x=0;x<10;x++)
 	{
@@ -327,7 +260,6 @@ int main(int argc, char **argv)
 		test_ggi_poll(vis,&tval);
 	}
 
-	printf("Joining in stdin.\n");
 	ggiPuts(vis,0,0,"Joining in stdin.");
 
 	if ((inp=giiOpen("input-stdin",NULL)) == NULL) {
@@ -346,7 +278,6 @@ int main(int argc, char **argv)
 		test_ggi_poll(vis,&tval);
 	}
 
-	printf("Joyning in pcjoy.\n");
 	ggiPuts(vis,0,0,"Joyning in pcjoy.");
 
 	if ((inp=giiOpen("input-pcjoy",NULL)) == NULL) {
@@ -366,7 +297,6 @@ int main(int argc, char **argv)
 	}
 
 #if 0
-	printf("Now going into a graphical event viewer.\n");
 	ggiPuts(vis,0,0,"Now going into a graphical event viewer.");
 
 	for(x=0;x<1000;x++)

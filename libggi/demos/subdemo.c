@@ -304,17 +304,14 @@ int main(int argc,char **argv)
 	ggiPuts(vis,0,0,"Press any key to begin tests...");
 
 	{
-	  char buffer[80];
 	  root=vis; /* Save root visual */
 	  sx=vx=400;
 	  sy=vy=300;
-	  sprintf(buffer,"display-sub:%p",root);
-	  if ((vis=ggiOpen(buffer,NULL)) == NULL
+	  if ((vis=ggiOpen("display-sub",root)) == NULL
 		  || ggiSetGraphMode(vis,10,175,sx,sy,GT_8BIT)
-		  || (sub2=ggiOpen(buffer,NULL)) == NULL
+		  || (sub2=ggiOpen("display-sub",root)) == NULL
 		  || ggiSetGraphMode(sub2,200,10,sx,sy,GT_8BIT)
-		  || !sprintf(buffer,"display-sub:%p",sub2)
-		  || (sub3=ggiOpen(buffer,NULL)) == NULL
+		  || (sub3=ggiOpen("display-sub",sub2)) == NULL
 		  || ggiSetGraphMode(sub3,50,50,200,150,GT_8BIT))
 		  ggiPanic("Unable to open sub-visuals\n");
 	}
@@ -322,6 +319,7 @@ int main(int argc,char **argv)
 	ggiSetGCForeground(vis,white);
 	ggiSetGCForeground(sub2,white);
 	ggiSetGCForeground(sub3,white);
+	ggiSetGCClipping(vis,0,0,sx,sy);
 #if 1	/* Activate this for clipping tests ... */
 	ggiDrawHLine(vis,0,39,sx);
 	ggiDrawHLine(vis,0,sy-40,sx);

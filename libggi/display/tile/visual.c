@@ -47,7 +47,7 @@ void _GGI_tile_freedbs(ggi_visual *vis) {
     subdisplay is the display string to open for the tile,\n\
     and ... is more tiles following the same format as above...\n"
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	struct TileHooks *tilehook;
 	char target[1024];
@@ -167,7 +167,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_SELECT_FD(vis) = LIBGGI_SELECT_FD(tilehook->vislist[0]);
 
 	if(tilehook->use_db) {
-		if(!_ggiAddDL(vis, "helper-mansync", (char*) tilehook->opmansync, 0)) {
+		if(!_ggiAddDL(vis, "helper-mansync", (char*) tilehook->opmansync, NULL, 0)) {
 			fprintf(stderr, "display-tile: Cannot load required helper-mansync! (for DB mode)\n");
 			return GGI_DL_ERROR;
 		}

@@ -25,7 +25,7 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-int GGIdlinit(ggi_visual *visual,const char *version)
+int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
 	/* Frame handling
 	 */

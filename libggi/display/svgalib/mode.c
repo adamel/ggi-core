@@ -200,7 +200,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	for(id=1;0==GGI_svga_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		err=(_ggiOpenDL(vis,sugname,args, NULL)==NULL);
 
 		if (err) {
 			fprintf(stderr,"display-svga: Can't open the %s (%s) library.\n",

@@ -294,6 +294,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 	char str[1024];
 	char target[1024];
 	int  success=0;
+	void *argptr;
 
 	if (!_ggiLibIsUp)
 		return NULL;
@@ -356,17 +357,19 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	va_start(drivers,driver);
 
-	for (;driver!=NULL;driver=va_arg(drivers,const char *)) {
+	argptr=va_arg(drivers,void *);
+	va_end(drivers);
 
-		DPRINT_CORE("Loading driver %s\n",driver);
+	DPRINT_CORE("Loading driver %s\n",driver);
 
+	do {
 		if (_GGIparsetarget((char *)driver,target,1024) == NULL) {
-			continue;
+			break;
 		}
 
 		if (strlen(target) == 0) {
 			fprintf(stderr, "libggi: Missing target descriptor !\n");
-			continue;
+			break;
 		}
 		
 		cp=strchr(target, ':');
@@ -374,10 +377,11 @@ ggi_visual *ggiOpen(const char *driver,...)
 		if (cp != NULL) {
 			*cp++ = 0;
 		}
-		if (_ggiOpenDL(vis,target,cp) != NULL) {
+		if (_ggiOpenDL(vis,target,cp,argptr) != NULL) {
 			success=1;
 		}
-	}
+
+	} while (0);
 	
 	_ggiLock(_ggiVisuals.mutex);
 

@@ -113,7 +113,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	for (id=1; 0==GGI_tele_getapi(vis, id, libname, libargs); id++) {
 
-		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
+		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
 
 			fprintf(stderr,"display-tele: Can't open the "
 				"%s (%s) library.\n", libname, libargs);

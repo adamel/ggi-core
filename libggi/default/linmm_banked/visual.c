@@ -52,7 +52,7 @@ static int __localdfb_len;
 static int __localrfb_len;
 static int __localwfb_len;
 
-int GGIdlinit(ggi_visual *visual,const char *version)
+int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
   
   if (LIBGGI_MODE(visual)) {

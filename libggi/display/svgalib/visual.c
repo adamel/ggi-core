@@ -134,7 +134,7 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 
 //extern unsigned char *__svgalib_graph_mem;
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	int i;
 	

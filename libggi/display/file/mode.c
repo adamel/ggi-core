@@ -244,7 +244,7 @@ static int _ggi_domode(ggi_visual *vis)
 
 	for(i=1; GGI_file_getapi(vis, i, name, args) == 0; i++) {
 
-		if (_ggiOpenDL(vis, name, args) == NULL) {
+		if (_ggiOpenDL(vis, name, args, NULL) == NULL) {
 			fprintf(stderr,"display-file: Can't open the "
 				"%s (%s) library.\n", name, args);
 			return err;

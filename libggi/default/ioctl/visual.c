@@ -31,7 +31,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include <kgi/ioctl.h>
 
-int GGIdlinit(ggi_visual *visual,const char *version)
+int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
 	ggi_gc *mygc;
 	

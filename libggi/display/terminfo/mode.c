@@ -134,7 +134,7 @@ static int _GGI_terminfo_loadstubs(ggi_visual *vis)
 	char args[256];
 
 	for(i = 1; GGI_terminfo_getapi(vis, i, sugname, args)==0; i++) {
-		status = ( _ggiOpenDL(vis, sugname, args) == NULL );
+		status = ( _ggiOpenDL(vis, sugname, args, NULL) == NULL );
 		if ( status ) {
 			fprintf(stderr, "display-terminfo: Unable to load an "
 					"appropriate library for %s (%s)\n", sugname,

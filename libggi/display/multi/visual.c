@@ -39,7 +39,7 @@
  * We are guaranteed to have been checked already...
  */
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	MultiHook *mm;
 	char target[1024];

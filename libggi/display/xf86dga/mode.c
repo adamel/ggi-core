@@ -260,7 +260,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	for(id=1;0==GGI_xf86dga_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		err=(_ggiOpenDL(vis, sugname, args, NULL)==NULL);
 		if (err) {
 			fprintf(stderr,"display-dga: Can't open the %s (%s) library.\n",
 				sugname,args);

@@ -40,7 +40,7 @@ static ggi_option palemu_options[1] =
 };
 
 
-int GGIdlinit(ggi_visual *vis, const char *args)
+int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	PalemuHook *ph;
 
@@ -96,7 +96,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* setup mansync */
 
-	if (! _ggiAddDL(vis, "helper-mansync", (char *) ph->opmansync, 0)) {
+	if (! _ggiAddDL(vis, "helper-mansync", (char *) ph->opmansync, NULL, 0)) {
 		fprintf(stderr, "display-palemu: Cannot load "
 			"helper-mansync!\n");
 		return GGI_DL_ERROR;

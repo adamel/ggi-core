@@ -59,7 +59,7 @@ int GGIflush(ggi_visual *vis)
 
 extern ggi_uint law_base;
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	int x,y;
 	ggi_mode mode;

@@ -242,7 +242,7 @@ static int _GGIdomode(ggi_visual *vis)
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	for(id=1;0==GGI_X_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		err=(_ggiOpenDL(vis,sugname,args,NULL)==NULL);
 		if (err) {
 #ifdef GGI_X_TARGET
 			fprintf(stderr, "display-x: Can't open the %s (%s) library.\n",				

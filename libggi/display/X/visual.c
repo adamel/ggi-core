@@ -65,7 +65,7 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	xhook->ximage = NULL;
 }
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	struct Xhooks *xinfo;
 	int i;
@@ -121,7 +121,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	xinfo->screen = DefaultScreen (xinfo->display);
 	DPRINT_MISC("X-target has screen %d\n", xinfo->screen);
 
-	if(!_ggiAddDL(vis, "helper-mansync", (char*) xinfo->opmansync, 0)) {
+	if(!_ggiAddDL(vis, "helper-mansync", (char*) xinfo->opmansync,0 , 0)) {
 		fprintf(stderr, "display-X: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}

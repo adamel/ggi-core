@@ -37,7 +37,7 @@ void _ignore_SIGBUS(int unused)
 	sleep(1);	/* Ignore the SIGBUSes */
 }
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=open(args,O_RDWR);
 	if (LIBGGI_FD(vis)<0)

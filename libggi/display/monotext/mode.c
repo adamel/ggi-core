@@ -129,7 +129,7 @@ static int do_setmode(ggi_visual *vis)
 
 	for(id=1; GGI_monotext_getapi(vis, id, libname, libargs) == 0; id++) {
 
-		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
+		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
 
 			fprintf(stderr, "display-monotext: Error opening "
 				" %s (%s) library.\n", libname, libargs);

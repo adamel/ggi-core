@@ -45,8 +45,8 @@ const ggi_pixelformat *ggiGetPixelFormat(ggi_visual *vis)
 /*************** Lib management ***********************/
 
 #if 1 /* Is this is the old extension mechanism ? */
-ggi_lib_id ggiLoadLibrary(ggi_visual *vis,const char *name,const char *args)
-{ return (ggi_lib_id)_ggiAddDL(vis,name,args,GGI_DLTYPE_EXTENSION); }
+ggi_lib_id ggiLoadLibrary(ggi_visual *vis,const char *name,const char *args,void *argptr)
+{ return (ggi_lib_id)_ggiAddDL(vis,name,args,argptr,GGI_DLTYPE_EXTENSION); }
 
 ggi_lib_func ggiGetLibraryFunc(ggi_visual *vis,ggi_lib_id id,ggi_uint func)
 { if (((ggi_dlhandle *)id)->privfunc == NULL)

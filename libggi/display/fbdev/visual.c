@@ -48,7 +48,7 @@ static ggi_option fbdev_options[2] =
 	{ "joystick", "none" }
 };
 
-int GGIdlinit(ggi_visual *vis, const char *args)
+int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	fbdev_hook *ff;
 

@@ -28,7 +28,7 @@
 
 #include "memvisual.h"
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	LIBGGI_FD(vis)=-1;
 
@@ -75,13 +75,10 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			if (MEMLIB_PRIV(vis)->memptr) 
 				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
 		}
-		else
 #endif
+		else if (strncmp(args,"pointer",7)==0)
 		{
-			/* Hack to work around a bug in gcc 2.8.1 */
-			void *tmpptr = MEMLIB_PRIV(vis)->memptr;
-			sscanf(args,"%p",&tmpptr);
-			MEMLIB_PRIV(vis)->memptr = tmpptr;
+			MEMLIB_PRIV(vis)->memptr = argptr;
 			if (MEMLIB_PRIV(vis)->memptr)
 				MEMLIB_PRIV(vis)->memtype=MT_EXTERN;
 		}

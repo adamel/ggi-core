@@ -52,7 +52,6 @@ endif
 
 install::
 	$(MKDIRTREE) $(INST_CONFIG)
-	rm -rf $(INST_INCLUDE)/*.h $(INST_INCLUDE)/internal
 	$(MKDIRTREE) $(INST_INCLUDE)/internal
 	$(INSTALL) -m 0644 libggi.conf $(INST_CONFIG)
 	$(INSTALL) -m 0755 $(SHLIBGGI) $(INST_LIB)

@@ -68,7 +68,7 @@ static int dga_signals[] = {
 	SIGSEGV, SIGBUS, SIGHUP, SIGFPE};
 static struct sigaction old_signals[sizeof(dga_signals)];
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	struct Xhooks *xhook;
 

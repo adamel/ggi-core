@@ -144,7 +144,7 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 
 	for(i=1; 0==GGI_memory_getapi(vis, i, name, args); i++) {
 
-		err=(_ggiOpenDL(vis,name,args)==NULL);
+		err=(_ggiOpenDL(vis,name,args,NULL)==NULL);
 
 		if (err) {
 			fprintf(stderr,"display-memory: Can't open the "

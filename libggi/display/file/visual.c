@@ -38,7 +38,7 @@ static ggi_option file_options[1] =
 };
 #endif
 
-int GGIdlinit(ggi_visual *vis, const char *args)
+int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	FileHook *ff;
 	

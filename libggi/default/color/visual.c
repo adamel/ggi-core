@@ -48,7 +48,7 @@ static void do_setup_color_info(ggi_visual *vis)
 	hk->blue_total  = _GGIcalctotal(LIBGGI_PIXFMT(vis)->blue_mask);
 }
 
-int GGIdlinit(ggi_visual *vis, const char *version)
+int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
 	vis->colorpriv = _ggi_malloc(sizeof(color_hook));
 

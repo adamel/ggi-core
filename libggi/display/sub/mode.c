@@ -45,6 +45,8 @@ int GGI_sub_setmode(ggi_visual *vis,ggi_mode *tm)
 	subinfo->botright.x=tm->virt.x+tm->visible.x;
 	subinfo->botright.y=tm->virt.y+tm->visible.y;
 
+        memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
+                                                                                                
 	return 0;
 }
 

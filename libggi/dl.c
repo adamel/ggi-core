@@ -101,7 +101,7 @@ ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 
 /****** Open and Close a DL *********/
 ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
-		const char *args,int type)
+		const char *args,void *argptr,int type)
 {
 	const char *fname;
 	ggi_dlhandle *dlh;
@@ -123,8 +123,8 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	if (dlh==NULL)
 		return NULL;
 	
-	err=dlh->init(vis,args);
-	DPRINT_LIBS("%d=dlh->init(%p,\"%s\") - %s %s\n",err,vis,args,driver,fname);
+	err=dlh->init(vis,args,argptr);
+	DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s %s\n",err,vis,args,argptr,driver,fname);
 	if (err & GGI_DL_ERROR) {
 		free(dlh);
 		return NULL;
@@ -187,9 +187,9 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	return dlh;
 }
 
-ggi_dlhandle *_ggiOpenDL(ggi_visual *vis,const char *driver,const char *args)
+ggi_dlhandle *_ggiOpenDL(ggi_visual *vis,const char *driver,const char *args,void *argptr)
 {
-	return _ggiAddDL(vis,driver,args,GGI_DLTYPE_INTERNAL);
+	return _ggiAddDL(vis,driver,args,argptr,GGI_DLTYPE_INTERNAL);
 }
 
 void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)

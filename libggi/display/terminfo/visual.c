@@ -44,7 +44,7 @@ void _GGI_terminfo_freedbs(ggi_visual *vis) {
 }
 
 
-int GGIdlinit(ggi_visual *vis, const char *args)
+int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	struct TIhooks *tiinfo;
 	int i;

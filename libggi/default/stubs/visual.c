@@ -26,7 +26,7 @@
 
 #include "stublib.h"
 
-int GGIdlinit(ggi_visual *vis, const char *version)
+int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
 	/* Generic drawing
 	 */

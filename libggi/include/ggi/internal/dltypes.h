@@ -37,7 +37,7 @@
  * Returns the mask of the `vis->op*' types it modified,
  * or GGI_DL_ERROR|errorcode if error 
  */
-int GGIdlinit(struct ggi_visual *vis,const char *arg);
+int GGIdlinit(struct ggi_visual *vis,const char *arg, void *argptr);
 int GGIdlcleanup(struct ggi_visual *vis);
 
 

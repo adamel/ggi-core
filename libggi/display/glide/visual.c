@@ -35,7 +35,7 @@ static ggi_option glide_options[1] =
 	{ "mouse",  "" }
 };
 
-int GGIdlinit(ggi_visual *vis, const char *args)
+int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	struct glide_hooks *glidehook;
 	

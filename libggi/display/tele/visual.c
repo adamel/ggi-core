@@ -38,7 +38,7 @@
  * We are guaranteed to have been smacked already...
  */
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	TeleHook *th;
 

@@ -138,7 +138,7 @@ static int _GGIdomode(ggi_visual *vis)
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	for(id=1;0==GGI_tile_getapi(vis,id,sugname,args);id++) {
-		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		err=(_ggiOpenDL(vis, sugname, args, NULL)==NULL);
 
 		if (err) {
 			fprintf(stderr,"display-tile: Can't open the %s (%s) library.\n",

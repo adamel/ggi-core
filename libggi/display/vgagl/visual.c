@@ -30,7 +30,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include "vgaglvis.h"
 
-int GGIdlinit(ggi_visual *visual,const char *args)
+int GGIdlinit(ggi_visual *visual,const char *args,void *argptr)
 {
 	if (args==NULL
 		|| strncmp(args,"sVgALIb",7) != 0)

@@ -28,31 +28,23 @@
 #include <ggi/internal/ggi-dl.h>
 #include "SubVisual.h"
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	SubHook *subinfo;
 
 	LIBGGI_FD(vis)=-1;
 
-	if (! args) {
+	if (! argptr) {
 
-		fprintf(stderr,"display-multi needs pointer to real visual as argument.\n");
+		fprintf(stderr,"display-sub needs pointer to real visual as argument.\n");
 		return -1;
 	}
 
 	LIBGGI_PRIVATE(vis)=subinfo=_ggi_malloc(sizeof(SubHook));
 	LIBGGI_GC(vis)=_ggi_malloc(sizeof(ggi_gc));
 
-	subinfo->parent=NULL;
-	/* Hack to work around a bug in gcc 2.8.1
-	   Should be:
-	   sscanf(args,"%p",&(subinfo->parent));
-	*/
-	{
-		void *tmpptr = subinfo->parent;
-		sscanf(args,"%p",&tmpptr);
-		subinfo->parent = tmpptr;
-	}
+	subinfo->parent=argptr;
+
 	subinfo->position.x=subinfo->position.y=0;
 	subinfo->botright.x=subinfo->botright.y=0;
 

@@ -26,7 +26,7 @@
 #include <ggi/internal/ggi-dl.h>
 
 
-int GGIdlinit(ggi_visual *vis, const char *version)
+int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
 	/* Color mapping 
 	 */

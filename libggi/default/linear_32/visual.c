@@ -34,7 +34,7 @@ int (*fallback_crossblit) (ggi_visual *src,int sx,int sy,int w, int h,
 int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		 ggi_visual *dst, int dx, int dy);
 
-int GGIdlinit(ggi_visual *visual,const char *version)
+int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
 	/* Frame handling
 	 */

@@ -32,7 +32,7 @@
 
 #include "../X_common/giievents.inc"
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	struct Xhooks *xinfo;
 
