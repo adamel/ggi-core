@@ -335,7 +335,12 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 {
 	struct ggiGA_resource res, *origreq;
 
+	LIB_ASSERT(origreqlist != NULL);
+	LIB_ASSERT(reqlist != NULL);
+	LIB_ASSERT(req != NULL);
+
 	origreq = ggiGAHandle(origreqlist, reqlist, req);
+	LIB_ASSERT(origreq != NULL);
 
 	memcpy(&res, req, sizeof(struct ggiGA_resource));
 	if (req->props != NULL) {
