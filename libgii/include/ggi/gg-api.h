@@ -49,7 +49,7 @@ typedef struct gg_realm * gg_realm_t;
 */
 
 struct gg_api_slot {
-	int    usage; /* Some api may require other make count? */
+	int    usage; /* Some api may require others */
 	void * priv;  /* private data added to the scheme by the API */
 };
 
@@ -61,16 +61,22 @@ struct gg_stem {
 	
 	/* not too public */
 	
-	struct gg_api_slot * _api_slots; /* array indexed by API id */
-	int                  _api_num;   /* size of the array       */
+	struct gg_api_slot * api_slots; /* array indexed by API id */
+	int                  api_num;   /* size of the array       */
 	
 	/* very private */
 	
-	gg_realm_t             _realm;
-	GG_LIST_ENTRY(gg_stem) _others;
+	gg_realm_t             realm;
+	GG_LIST_ENTRY(gg_stem) others;
 };
 
-#define API_PRIV(api, stem) (stem->_api_slots[api->id].priv)
+
+#define HAS_APIID(s, id)  ((s->api_num > id) && (s->api_slots[id].usage != 0))
+#define PRIV_APIID(s, id) (s->api_slots[id].priv)
+
+#define HAS_API(s, api)  HAS_APIID(s, api->id)
+#define PRIV_API(s, api) PRIV_APIID(s, api->id)
+
 
 typedef void (*ggfunc_api_op_exit_t)(gg_api_t);
 typedef int  (*ggfunc_api_op_attach_t)(gg_api_t, gg_stem_t);
@@ -117,16 +123,18 @@ struct gg_api {
 	
 	/* not too public */
 	
-	int               _fields; /* flags of exising sub API          */
-	int               _alloc;  /* size of api data to put on a stem */
-	int               _usage;  /* number of attachement             */
+	int               alloc;  /* size of api data to put on a stem */
+	int               usage;  /* number of stem on which this API
+				     is attached. Unlesss forced, the
+				     API will not be deleted until no
+				     stem uses it  */
 	
-	struct gg_api_ops _ops;    /* standard api ops */
+	struct gg_api_ops ops;    /* standard api ops */
 	
 	/* very private */
 	
-	gg_realm_t            _realm;
-	GG_LIST_ENTRY(gg_api) _others;
+	gg_realm_t            realm;
+	GG_LIST_ENTRY(gg_api) others;
 	
 };
 
@@ -142,13 +150,13 @@ struct gg_realm {
 	
 	/* very private */
 	
-	int _api_ids;         /* monotonic API ids */
-	int _stem_alloc;      /* size required for stem */
-	ggfunc_stem_init_t _stem_init;
-	ggfunc_stem_finalize_t _stem_finalize;
+	int api_ids;         /* monotonic API ids */
+	int stem_alloc;      /* size required for stem */
+	ggfunc_stem_init_t stem_init;
+	ggfunc_stem_finalize_t stem_finalize;
 	
-	GG_LIST_HEAD(gg_stem_list, gg_stem) _stems;
-	GG_LIST_HEAD(gg_api_list,  gg_api)  _apis;
+	GG_LIST_HEAD(gg_stem_list, gg_stem) stems;
+	GG_LIST_HEAD(gg_api_list,  gg_api)  apis;
 	
 };
 
@@ -178,6 +186,7 @@ int ggInitRealm(gg_realm_t realm,
 		ggfunc_stem_init_t stem_init,
 		ggfunc_stem_finalize_t stem_finalize);
 
+
 gg_stem_t ggNewStem(gg_realm_t realm);
 
 /*
@@ -186,17 +195,20 @@ gg_stem_t ggNewStem(gg_realm_t realm);
 ** @name:  canonical name for this API. This name will not be copied, it
 **         belongs to the library code, so do not change it afterwards.
 ** @alloc: extra size alloced for this API.
+**
+** return: the newly allocated api, or NULL, if an error occured.
 */
 gg_api_t ggNewAPI(gg_realm_t realm, const char *name, int alloc);
 
 
-#define  ggInitAPI(api, al, ch, at, de, ex) do {    \
-                api->_alloc = al;               \
-		api->_ops.exit = ex;            \
-		api->_ops.attach = at;          \
-		api->_ops.detach = de;          \
-		api->_ops.changed = ch;         \
+#define  ggInitAPI(api, al, ch, at, de, ex) do {   \
+                api->alloc = al;                   \
+		api->ops.exit = ex;                \
+		api->ops.attach = at;              \
+		api->ops.detach = de;              \
+		api->ops.changed = ch;             \
          } while (0)
+
 
 int      ggDelAPI(gg_api_t api, int force);
 
@@ -204,10 +216,11 @@ int      ggDelAPI(gg_api_t api, int force);
 ** Retrieve an new API by its canonical name.
 **
 ** @name:  canonical name of the API.
-** @ref:   a boolean that tells wether a new reference to the API
-**         should be counted;
+**
+** return: the api, or NULL if it is not registered.
+**
 */
-gg_api_t ggGetAPI(gg_realm_t realm, const char *name, int ref);
+gg_api_t ggGetAPI(gg_realm_t realm, const char *name);
 
 
 /*

@@ -6,7 +6,7 @@
  */
 static gg_api_t listen;
 
-#define LISTEN_PRIV(stem) ((struct listen_data*)API_PRIV(listen, stem))
+#define LISTEN_PRIV(stem) ((struct listen_data*)PRIV_API(stem, listen))
 
 struct listen_data {
 	char * preferred;
