@@ -66,7 +66,7 @@ typedef struct ggi_option
 } ggi_option;
 
 
-#define TERMINATOR(c)  (((c) == 0) || isspace(c) || ((c) == ':'))
+#define TERMINATOR(c)  (((c) == 0) || isspace((int)c) || ((c) == ':'))
 
 static char *_GGIparseoptions(char *str, ggi_option *optlist, int count)
 {
@@ -77,7 +77,7 @@ static char *_GGIparseoptions(char *str, ggi_option *optlist, int count)
 
 	for (;;) {
 
-		while (*str && isspace(*str)) 
+		while (*str && isspace((int)*str)) 
 			str++;
 
 		if (*str != '-')
