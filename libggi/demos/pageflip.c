@@ -146,11 +146,11 @@ int main(int argc, char *argv[])
 
 		sprintf(buf, "Hello World #%d!", i);
 
-		for (j=0; j < mode.virt.y; j += cy) {
+		for (j=0; j < mode.visible.y; j += cy) {
 
 			ggi_color col;
 
-			int x = random() % mode.virt.x;
+			int x = random() % mode.visible.x;
 
 			int h = (random() & 0x7fff) + 0x8000;
 			int l = (random() & 0x7fff);

@@ -164,10 +164,10 @@ void InitGraphics(void)
 
 	ggiGetMode(vis, &mode);
 
-	xoff = mode.virt.x/2;
-	yoff = mode.virt.y/2;
+	xoff = mode.visible.x/2;
+	yoff = mode.visible.y/2;
 
-	scale = (mode.virt.x / 200);
+	scale = (mode.visible.x / 200);
 
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 
