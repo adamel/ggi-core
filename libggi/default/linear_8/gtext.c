@@ -36,7 +36,7 @@ int GGI_lin8_putc(ggi_visual *vis, int x, int y, char c)
 	int offset, x_run, y_run;
 	uint8 *bitmap;
 
-	bitmap = font + ( c * char_height );
+	bitmap = (uint8 *)(font) + ( c * char_height );
 	x_run = char_width;
 	y_run = char_height;
 	offset = 0;

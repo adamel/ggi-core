@@ -50,7 +50,7 @@ int GGI_lin1_putc(ggi_visual *vis, int x, int y, char c)
 		return ggiDrawBox(vis, x, y, 8, 8);
 	}
 
-	src = font + ((int) (uint8) c << 3);
+	src = (uint8 *)(font) + ((int) (uint8) c << 3);
 	rev = (LIBGGI_GC_BGCOLOR(vis) & 1);
 
 	if (y < LIBGGI_GC(vis)->cliptl.y) {
