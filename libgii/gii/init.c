@@ -37,11 +37,11 @@
 #include "plat.h"
 
 /* Global variables */
-uint32                _giiDebugState = 0;
-int                   _giiDebugSync  = 0;
-void                 *_giiconfhandle    = NULL;
-struct gii_filter    *_giiglobalfilters = NULL;
-void                 *_gii_safe_lock    = NULL;
+uint32                _giiDebugState	= 0;
+int                   _giiDebugSync	= 0;
+int                   _gii_threadsafe	= 0;
+void                 *_giiconfhandle	= NULL;
+void                 *_gii_safe_lock	= NULL;
 
 /* Static variables */
 static int 	      _giiLibIsUp =0 ;
@@ -56,6 +56,18 @@ static char          *giiconfdir = giiconfstub + GIITAGLEN;
 const char *giiGetConfDir(void)
 {
 	return giiconfdir;
+}
+
+
+/*
+ * Turn on thread safe operation
+ */
+
+int giiMTInit(void)
+{
+	_gii_threadsafe = 1;
+	
+	return 0;
 }
 
 /*
@@ -108,13 +120,6 @@ int giiInit(void)
 		_giiDebugSync = 1;
 	}
 
-#if 0
-	str = getenv("GII_GLOBAL_FILTERS");
-	if (str != NULL) {
-		_giiglobalfilters = giiFilterListOpen(str);
-	}
-#endif
-		
 	_giiLibIsUp++;
 
 	return 0;
@@ -133,19 +138,6 @@ int giiExit(void)
 
 	GIIDPRINT_CORE("giiExit: really destroying.\n");
 
-#if 0
-	/* Fixme close all inputs */
-	if (_giiglobalfilters) {
-		struct gii_filter *filt = _giiglobalfilters;
-
-		while (filt != NULL) {
-			struct gii_filter *next = filt->next;
-			giiFilterClose(filt);
-			filt = next;
-		}
-	}
-#endif
-	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_safe_lock);
 	ggExit();

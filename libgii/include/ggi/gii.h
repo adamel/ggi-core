@@ -39,10 +39,6 @@ typedef void *gii_input_t;
 typedef void *gii_filter_t;
 #endif
 
-#define GII_MAXSUBLIBS 256
-#define GII_SUBLIBMASK 0x000000ff
-#define GII_MAINMASK   0xffffff00
-
 /*
 ******************************************************************************
  libGII function definitions

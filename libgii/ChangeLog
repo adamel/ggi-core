@@ -1,11 +1,20 @@
+1999-04-22 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/gii.c, include/ggi/events.h:
+	Implemented GII_EV_TARGET_QUEUE.
+
+	* gii/gii.c, gii/init.c, include/ggi/gii.h, include/ggi/internal/gii.h:
+	Implemented locking of event queues and interruption of	giiEventPoll()
+	when giiEventSend() is called from another thread.
+
 1999-04-21 Andreas Beck [becka@ggi-project.org]
 
 	* input/linux_joy/input.c:
-	correctly set up the number of axis in the registered devinfo.
+	Correctly set up the number of axis in the registered devinfo.
 
 	* gii/gii.c, include/ggi/gii.h:
-	Added giiQueryDeviceInfoByNumber();. Fixed small glitch in 
-	giiQueryValInfo(); when called with illegal values.
+	Added giiQueryDeviceInfoByNumber(). Fixed small glitch in 
+	giiQueryValInfo() when called with illegal values.
 
 1999-04-12 Marcus Sundberg [marcus@ggi-project.org]
 

@@ -40,11 +40,17 @@ typedef struct gii_filter *gii_filter_t;
 #include <ggi/gii.h>
 #include <ggi/internal/gii_debug.h>
 
+
+#define GII_MAXSUBLIBS	256
+#define GII_SUBLIBMASK	0x000000ff
+#define GII_MAINMASK	0xffffff00
+
 /* Global variables */
 extern void                 *_giiconfhandle;
-extern struct gii_filter    *_giiglobalfilters;
 extern void                 *_gii_safe_lock;
+extern int                   _gii_threadsafe;
 
+/* Function types */
 typedef int		(giifunc_handler)(struct gii_input *inp,
 					  gii_event *event);
 typedef int		(giifunc_filterclose)(struct gii_filter *filt);
@@ -74,12 +80,15 @@ typedef struct gii_deviceinfo {
 
 /* Cache data for an entire chain of inputsources */
 typedef struct {
-	int		count;	/* Usage count */
+	int		count;		/* Usage count */
 	int 		maxfd;
 	fd_set		fdset;
 	gii_event_mask	eventmask, inputcan;
 	uint32		flags;
 	int		havesafe;
+	int		haveasync;
+	int		asyncpipes[2];	/* Write one byte to interrupt
+					   giiEventPoll() */
 } gii_inputchain_cache;
 
 typedef struct gii_input {
@@ -137,8 +146,9 @@ typedef struct gii_ev_queue {
 } gii_ev_queue;
 
 typedef struct gii_ev_queue_set {
-	gii_event_mask seen;
-	gii_ev_queue * queues[evLast];
+	gii_event_mask	 seen;
+	gii_ev_queue	*queues[evLast];
+	void		*mutex;
 } gii_ev_queue_set;
 
 typedef struct gii_dlhandle {
@@ -158,6 +168,8 @@ int  _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
 gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask, void *arg);
 
+gii_inputchain_cache *_giiCacheAlloc(void);
+void _giiCacheFree(gii_inputchain_cache *cache);
 void _giiUpdateCache(gii_input *inp);
 
 int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
