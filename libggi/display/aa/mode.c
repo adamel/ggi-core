@@ -399,5 +399,7 @@ int GGI_aa_setflags(ggi_visual *vis,ggi_flags flags)
 
 	MANSYNC_SETFLAGS(vis,flags);
 
+	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */
+
 	return 0;
 }

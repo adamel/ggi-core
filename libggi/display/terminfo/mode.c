@@ -290,5 +290,6 @@ int GGI_terminfo_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	/* Doesn't support sync mode */
 	LIBGGI_FLAGS(vis) = flags;
+	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */
 	return 0;
 }

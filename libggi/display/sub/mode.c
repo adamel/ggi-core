@@ -84,6 +84,7 @@ int GGI_sub_setflags(ggi_visual *vis,ggi_flags flags)
 	if (ggiSetFlags(priv->parent, flags)) return -1;
 
 	LIBGGI_FLAGS(vis) = flags;
+	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */
 
 	return 0;	
 }

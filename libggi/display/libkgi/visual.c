@@ -86,7 +86,7 @@ int GGI_libkgi_setflags(ggi_visual *vis, ggi_flags flags)
 {
   fprintf(stderr, "GGI_libkgi_setflags\n");
         LIBGGI_FLAGS(vis) = flags;
-
+	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */
         return 0;
 }
 
