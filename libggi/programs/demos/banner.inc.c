@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   The banner used by Flying-GGIs...
+   The banner used by the Flying-GGIs demo.
 
    Authors:	1998 	  Andrew Apted		[andrew@ggi-project.org]
 
