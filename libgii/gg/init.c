@@ -27,11 +27,24 @@
 
 #include "plat.h"
 #include <stdlib.h>
+#include <string.h>
 
 #include <ggi/internal/gg.h>
 
 void		*_gg_global_mutex = NULL;
 static int	 _ggLibIsUp = 0;
+
+gg_option _gg_optlist[] =
+	{
+		{ "schedsig", "" },      /* Signal scheduler should use     */
+		{ "schedthreads", "" },  /* Number of threads in scheduler  */
+		{ "schedhz", "" },       /* scheduler granularity           */
+		{ "banswar", "" }        /* report certain SWARs as missing */
+	};
+
+/* Option indices are in ggi/internal/gg.h */
+
+#define NUM_OPTS        (sizeof(_gg_optlist)/sizeof(gg_option))
 
 int ggInit(void)
 {
@@ -41,9 +54,26 @@ int ggInit(void)
 		_ggLibIsUp++;
 		return 0;
 	}
+
+	/* Implement GG_OPTS environment variable */
+	if (getenv("GG_OPTS") != NULL) {
+		/* Apply defaults.  Do this every time in case LibGG exited
+		 * and setenv() used, then LibGG reinitialized.
+		 */
+		strcpy(_gg_optlist[_GG_OPT_SCHEDSIG].result, "no");
+		strcpy(_gg_optlist[_GG_OPT_SCHEDTHREADS].result, "1");
+		strcpy(_gg_optlist[_GG_OPT_SCHEDHZ].result, "60");
+		strcpy(_gg_optlist[_GG_OPT_BANSWAR].result, "no");
+		if (ggParseOptions(getenv("GG_OPTS"), 
+				   _gg_optlist, NUM_OPTS) == NULL) {
+			fprintf(stderr, "LibGG: error in $GG_OPTS\n");
+			return GGI_EARGINVAL;
+		}
+        }
+
 	ret = _ggInitLocks();
 	if (ret != 0) {
-		fprintf(stderr, "LibGG: unable to initialize mutex code\n");
+		fprintf(stderr, "LibGG: mutex init failed\n");
 		return ret;
 	}
 

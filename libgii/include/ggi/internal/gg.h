@@ -35,6 +35,19 @@ __BEGIN_DECLS
 
 /*
 ******************************************************************************
+ Options as per GG_OPTS environment variable
+******************************************************************************
+*/
+
+extern gg_option _gg_optlist[];
+#define _GG_OPT_SCHEDSIG     0
+#define _GG_OPT_SCHEDTHREADS 1
+#define _GG_OPT_SCHEDHZ      2
+#define _GG_OPT_BANSWAR      3
+
+
+/*
+******************************************************************************
  Cleanup functions
 ******************************************************************************
 */
