@@ -1,3 +1,20 @@
+1999-11-07 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/fbdev/mga/2164w/m2164w.h:
+	Added RS16, RS18 and RS24 macros.
+
+	* default/fbdev/mga/2164w/*.c:
+	Use above macros to make sure values written into registers are
+	valid. This means that negative coordinates are now supported in
+	the drawing functions.
+
+	* display/X/visual.c, display/Xlib/visual.c:
+	Slight cleanup of the option parsing code.
+	Added -noinput option.
+
+	* display/X/mode.inc:
+	Don't try to send events to input-xwin if it doesn't exist.
+
 1999-09-23 Marcus Sundberg [marcus@ggi-project.org]
 
 	* config.guess, config.sub:
