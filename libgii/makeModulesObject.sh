@@ -17,6 +17,7 @@ prepareGIIModule() {
 #include "${_base}/config.h"
 #define GIIdlinit GIIdlinit_${_name}
 EOF
+    echo GIIdlinit_${_name} >> KEEP
 }
 
 # partial link of all selected modules objects into one big object.
@@ -29,9 +30,11 @@ makeGIIModules() {
 	_objs="${_objs} `ls ${i}/*.o`"
     done;
     ld -r -o giimodules.o ${_objs}
+    ld -shared -o giimodules.so giimodules.o --retain-symbols-file KEEP
 }
 
 ALL="filter/keytrans filter/mouse filter/save  filter/tcp"
+rm -f KEEP
 for I in $ALL; do
     echo preparing $I
     prepareGIIModule $I `basename $I` ../..
