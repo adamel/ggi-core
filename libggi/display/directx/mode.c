@@ -263,6 +263,8 @@ do_checkmode(ggi_visual *vis, ggi_mode *mode)
 		      && mode->visible.y == defheight)))) {
 		mode->visible.x = defwidth;
 		mode->visible.y = defheight;
+		mode->size.x = GGI_AUTO;
+		mode->size.y = GGI_AUTO;
 		err = GGI_ENOMATCH;
 	}
 
