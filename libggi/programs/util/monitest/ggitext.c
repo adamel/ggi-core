@@ -125,7 +125,7 @@ int ggiGraphTextPuts(ggi_visual_t vis,
 		posy += (height-txheight);break;
 	case GGI_TEXT_TOP | GGI_TEXT_BOTTOM:
 		return -1 ; /* not implemented */
-		break; 
+		break; /* never get here */
 	default:
 		return -1 ; /* not implemented */
 		break; /* never get here */
@@ -282,7 +282,7 @@ int ggiGraphTextLongPuts(ggi_visual_t vis,
 		posy += (height-txheight);break;
 	case GGI_TEXT_TOP | GGI_TEXT_BOTTOM:
 		return -1 ; /* not implemented */
-		break; 
+		break; /* never get here */
 	default:
 		return -1 ; /* not implemented */
 		break; /* never get here */

@@ -18,7 +18,7 @@
 #include "window.h"
 #include "ggicolors.h"
 
-struct window _defaultwindow = {
+static struct window _defaultwindow = {
 	NULL,		/* no reasonable default visual possible */
 	10,10,200,150,	/* small window should fit everywhere */
 	GGI_BLACK,	/* background */

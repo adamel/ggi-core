@@ -42,7 +42,7 @@ int circle(ggi_visual_t vis,int xcenter,int ycenter,int radius)
 		sd = od-x-x-1;
 		y++;
 		md = od;
-		if (abs(sd) < abs(od)) {
+		if ((abs(sd)) < (abs(od))) {
 			x--;
 			md = sd;
 		}
