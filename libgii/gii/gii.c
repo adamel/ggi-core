@@ -1151,7 +1151,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 
 	GII_EV_TIMESTAMP(event);
 
-	/* FIXME! We should alow this to be or-ed in */
+	/* FIXME! We should allow this to be or-ed in */
 	event->any.origin = GII_EV_ORIGIN_SENDEVENT;
 
 	if (event->any.target == GII_EV_TARGET_QUEUE) {
