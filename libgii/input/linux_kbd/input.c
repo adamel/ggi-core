@@ -3,7 +3,7 @@
 
    Linux_kbd: input
 
-   Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
+   Copyright (C) 1998-1999 Andrew Apted     [andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -25,21 +25,25 @@
 ******************************************************************************
 */
 
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 #include <unistd.h>
 #include <termios.h>
 
-#include <sys/time.h>
-#include <sys/types.h>
+#include <signal.h>
+#include <fcntl.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
-#include <fcntl.h>
 
 #include <linux/kd.h>
 #include <linux/vt.h>
+#include <linux/tty.h>
 #include <linux/keyboard.h>
 
 #include <ggi/internal/gii.h>
+#include <ggi/input/lin_kbd.h>
 #include "linkey.h"
 
 typedef struct keyboard_hook
@@ -54,22 +58,242 @@ typedef struct keyboard_hook
 
 	unsigned char keydown_buf[128];
 
-} KeyboardHook;
+	gii_inputlinkbd_arg vthandling;
+	int	vtnum;
+	int 	vtfd;
+	int	vt_switched_away;
+	int	queue_expose_event;
+} linkbd_priv;
 
-#define KEYBOARD_HOOK(inp)	((KeyboardHook *) inp->priv)
+#define LINKBD_PRIV(inp)	((linkbd_priv *) inp->priv)
 
 
-/* ---------------------------------------------------------------------- */
+/*
+******************************************************************************
+ VT switch handling
+******************************************************************************
+*/
 
+#ifdef SIGUNUSED
+#define SWITCHSIG	SIGUNUSED
+#else
+/* Just a random signal which is rarely used */
+#define SWITCHSIG	SIGXCPU
+#endif
+
+static gii_input *vtinput;
+
+
+static inline void
+setsig(int sig, void (*func)(int))
+{
+	struct sigaction sa;
+
+	sa.sa_handler = func;
+	sa.sa_flags = 0;
+#ifdef SA_RESTART
+	/* Restart syscalls if possible */
+	sa.sa_flags |= SA_RESTART;
+#endif
+#ifdef SA_NOMASK
+	/* Don't block the signal in our handler */
+	sa.sa_flags |= SA_NOMASK;
+#endif
+	sigemptyset(&sa.sa_mask);
+	sigaction(sig, &sa, NULL);
+}
+
+
+static inline void
+send_expose_event(gii_input *inp)
+{
+	gii_event ev;
+
+	ev.any.size   = sizeof(gii_expose_event);
+	ev.any.type   = evExpose;
+	ev.any.origin = GII_EV_ORIGIN_NONE;
+	ev.any.target = GII_EV_TARGET_ALL;
+
+	ev.expose.x = ev.expose.y = 0;
+	ev.expose.w = LINKBD_PRIV(inp)->vthandling.x;
+	ev.expose.h = LINKBD_PRIV(inp)->vthandling.y;
+
+	giiEventSend(inp, &ev);
+
+	DPRINT_EVENTS("linux_kbd: EXPOSE sent.\n");
+}
+
+
+static void
+switching_handler(int signo)
+{
+	volatile linkbd_priv *priv;
+	sigset_t newset, oldset;
+	
+	/* Block all signals while executing handler */
+	sigfillset(&newset);
+	sigprocmask(SIG_BLOCK, &newset, &oldset);
+	
+	priv = LINKBD_PRIV(vtinput);
+	
+	if (priv->vt_switched_away) {
+		DPRINT_MISC("acquire_vt START\n");
+
+		/* Acknowledge the VT */
+		ioctl(priv->vtfd, VT_RELDISP, VT_ACKACQ);
+
+		if (priv->vthandling.onconsole) {
+			/* An expose event will be queued in
+			   GII_keyboard_poll */
+			priv->queue_expose_event = 1;
+		}
+
+		if (priv->vthandling.switchback) {
+			priv->vthandling.switchback(priv->vthandling.funcarg);
+		}
+
+		priv->vt_switched_away = 0;
+
+		DPRINT_MISC("acquire_vt DONE\n");
+	} else {
+		DPRINT_MISC("release_vt START\n");
+
+		priv->vt_switched_away = 1;
+	
+		if (priv->vthandling.switchaway) {
+			priv->vthandling.switchaway(priv->vthandling.funcarg);
+		}
+
+		/* Now release the VT */
+		ioctl(priv->vtfd, VT_RELDISP, 1);
+
+		if (priv->vthandling.dohalt) {
+			/* Suspend program until we get switched back */
+			DPRINT_MISC("release_vt SUSPEND\n");
+
+			sigprocmask(SIG_SETMASK, &oldset, NULL);
+			while (priv->vt_switched_away) {
+				/* Note: we rely on the acquire signal
+				   interrupting us  */
+				pause();
+			}
+		}
+		DPRINT_MISC("release_vt DONE\n");
+	}
+
+	sigprocmask(SIG_SETMASK, &oldset, NULL);
+}
+
+
+static int
+vtswitch_open(gii_input *inp)
+{
+	linkbd_priv *priv = LINKBD_PRIV(inp);
+	char filename[80];
+	int query_fd;
+	struct vt_stat vt_state;
+	struct vt_mode qry_mode;
+
+	/* Query free VT and current VT */
+	query_fd = open("/dev/tty", O_RDWR);
+	if (query_fd < 0) {
+		perror("L/vtswitch: open /dev/tty");
+		return -1;
+	}
+
+	if (ioctl(query_fd, VT_GETSTATE, &vt_state) != 0) {
+		perror("L/vtswitch: VT_GETSTATE failed");
+		fprintf(stderr, "L/vtswitch: (You need to be running "
+			"directly on a virtual console).\n");
+		close(query_fd);
+		return -1;
+	}
+	priv->vtnum = vt_state.v_active;
+	close(query_fd);
+
+	/* open new VT */
+	sprintf(filename, "/dev/tty%d", priv->vtnum);
+
+	priv->vtfd = open(filename, O_RDWR | O_NDELAY);
+	if (priv->vtfd < 0) {
+		fprintf(stderr, "L/vtswitch: open %s: %s\n",
+			filename, strerror(errno));
+		priv->vtfd = -1;
+		return -1;
+	}
+	DPRINT_MISC("L/vtswitch: Using VT %d.\n", priv->vtnum);
+	
+	if (priv->vthandling.onconsole) {
+		/* Disable normal text on the console */
+		ioctl(priv->vtfd, KDSETMODE, KD_GRAPHICS);
+	}
+	
+	/* Unfortunately, we need to take control over VT switching like
+	 * Xfree and SVGAlib does.  Sigh.
+	 */
+	ioctl(priv->vtfd, VT_GETMODE, &qry_mode);
+
+	qry_mode.mode = VT_PROCESS;
+	qry_mode.relsig = SWITCHSIG;
+	qry_mode.acqsig = SWITCHSIG;
+	
+	priv->vt_switched_away = 0;
+	priv->queue_expose_event = 0;
+	vtinput = inp;
+
+	setsig(SWITCHSIG, switching_handler);
+
+	if (ioctl(priv->vtfd, VT_SETMODE, &qry_mode) < 0) {
+		perror("L/vtswitch: Setting VT mode failed");
+		close(priv->vtfd);
+		priv->vtfd = -1;
+		return -1;
+	}
+	
+	DPRINT_MISC("L/vtswitch: open OK.\n");
+
+	return 0;
+}
+
+
+static void
+vtswitch_close(gii_input *inp)
+{
+	linkbd_priv *priv = LINKBD_PRIV(inp);
+	struct vt_mode qry_mode;
+
+	if (priv->vtfd >= 0) {
+		if (priv->vthandling.onconsole) {
+			ioctl(priv->vtfd, KDSETMODE, KD_TEXT);
+		}
+		if (ioctl(priv->vtfd, VT_GETMODE, &qry_mode) == 0) {
+			qry_mode.mode = VT_AUTO;
+			ioctl(priv->vtfd, VT_SETMODE, &qry_mode);
+		}
+		
+		signal(SWITCHSIG, SIG_DFL);
+
+		close(priv->vtfd);
+		priv->vtfd = -1;
+	}
+
+	DPRINT_MISC("L/vtswitch: close OK.\n");
+}
+
+
+/*
+******************************************************************************
+ Keyboard handling
+******************************************************************************
+*/
 
 static int GII_keyboard_init(gii_input *inp, char *filename)
 {
 	int fd;
 	struct termios new;
-	KeyboardHook *kk;
+	linkbd_priv *priv;
 
 	/* open the tty */
-
 	fd = open(filename, O_RDWR);
 
 	if (fd < 0) {
@@ -78,20 +302,18 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	}
 
 	/* allocate keyboard hook */
-
-	if ((kk = malloc(sizeof(KeyboardHook))) == NULL) {
+	if ((priv = malloc(sizeof(linkbd_priv))) == NULL) {
 		close(fd);
 		return GGI_ENOMEM;
 	}
 
 	/* put tty into "straight through" mode.
 	 */
-
-	if (tcgetattr(fd, &kk->old_termios) < 0) {
+	if (tcgetattr(fd, &priv->old_termios) < 0) {
 		perror("Linux_kbd: tcgetattr failed");
 	}
 
-	new = kk->old_termios;
+	new = priv->old_termios;
 
 	new.c_lflag &= ~(ICANON | ECHO  | ISIG);
 	new.c_iflag &= ~(ISTRIP | IGNCR | ICRNL | INLCR | IXOFF | IXON);
@@ -107,23 +329,22 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	 * is really "mostly raw", with the kernel just folding long
 	 * scancode sequences (e.g. E0 XX) onto single keycodes.
 	 */
-
-	if (ioctl(fd, KDGKBMODE, &kk->old_mode) < 0) {
+	if (ioctl(fd, KDGKBMODE, &priv->old_mode) < 0) {
 		perror("Linux_kbd: couldn't get mode");
-		kk->old_mode = K_XLATE;
+		priv->old_mode = K_XLATE;
 	}
-
 	if (ioctl(fd, KDSKBMODE, K_MEDIUMRAW) < 0) {
 		perror("Linux_kbd: couldn't set raw mode");
-		tcsetattr(fd, TCSANOW, &(kk->old_termios));
+		tcsetattr(fd, TCSANOW, &(priv->old_termios));
 		close(fd);
-		free(kk);
+		free(priv);
 		return GGI_ENODEVICE;
 	}
 
-	kk->fd = fd;
-	kk->eof = 0;
-	inp->priv = kk;
+	priv->fd = fd;
+	priv->eof = 0;
+	priv->vtfd = -1;
+	inp->priv = priv;
 
 	DPRINT("Linux_kbd: init OK.\n");
 
@@ -133,7 +354,7 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 
 static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 {
-	KeyboardHook *kk = KEYBOARD_HOOK(inp);
+	linkbd_priv *priv = LINKBD_PRIV(inp);
 	gii_event ev;
 	struct kbentry entry;
 	unsigned char buf[32];
@@ -141,22 +362,20 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	int read_len;
 
 	/* calculate kernel-like shift value */
-
-	shift = ((kk->effect & (1<<GII_KM_SHIFT)) ? (1<<KG_SHIFT) : 0) |
-		((kk->effect & (1<<GII_KM_CTRL))  ? (1<<KG_CTRL)  : 0) |
-		((kk->effect & (1<<GII_KM_ALT))   ? (1<<KG_ALT)   : 0) |
-		((kk->effect & (1<<GII_KM_META))  ? (1<<KG_ALT)   : 0);
+	shift = ((priv->effect & (1<<GII_KM_SHIFT)) ? (1<<KG_SHIFT) : 0) |
+		((priv->effect & (1<<GII_KM_CTRL))  ? (1<<KG_CTRL)  : 0) |
+		((priv->effect & (1<<GII_KM_ALT))   ? (1<<KG_ALT)   : 0) |
+		((priv->effect & (1<<GII_KM_META))  ? (1<<KG_ALT)   : 0);
 
 
 	_giiEventBlank(&ev);
 
 	/* first get the keycode */
-
-	read_len = read(kk->fd, buf, 1);
+	read_len = read(priv->fd, buf, 1);
 	if (read_len == 0) {
 		/* End-of-file occured */
-		kk->eof = 1;
-		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n", kk->fd);
+		priv->eof = 1;
+		DPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n", priv->fd);
 		return 0;
 	} else if (read_len < 0) {
 		/* Error, we try again next time */
@@ -169,40 +388,34 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	if (code & 0x80) {
 		code &= 0x7f;
 		ev.key.type = evKeyRelease;
-		kk->keydown_buf[code] = 0;
+		priv->keydown_buf[code] = 0;
 
-	} else if (kk->keydown_buf[code] == 0) {
+	} else if (priv->keydown_buf[code] == 0) {
 		ev.key.type = evKeyPress;
-		kk->keydown_buf[code] = 1;
+		priv->keydown_buf[code] = 1;
 
 	} else {
 		ev.key.type = evKeyRepeat;
 	}
-
 	ev.key.button = code;
-	
 	
 	/* Look up the keysym without modifiers, which will give us
 	 * the key label (more or less).
 	 */
-
 	entry.kb_table = 0;
 	entry.kb_index = code;
 	
-	if (ioctl(kk->fd, KDGKBENT, &entry) < 0) {
+	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
 		DPRINT("Linux_kbd: ioctl(KDGKBENT) failed.\n");
 		return 0;
 	}
-
 	ev.key.label = _gii_linkey_labeltrans(entry.kb_value, shift);
 
-
 	/* Now look up the full keysym in the kernel's table */
-
 	entry.kb_table = shift;
 	entry.kb_index = code;
 	
-	if (ioctl(kk->fd, KDGKBENT, &entry) < 0) {
+	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
 		DPRINT("Linux_kbd: ioctl(KDGKBENT) failed.\n");
 		return 0;
 	}
@@ -211,25 +424,19 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 		case K_NOSUCHMAP: case K_HOLE:
 			return 0;
 	}
-
 	ev.key.sym = _gii_linkey_symtrans(entry.kb_value, shift);
 
-
 	/* keep track of shift state */
-
 	if (GII_KTYP(ev.key.sym) == GII_KT_SHIFT) {
-		
 		int mask = 1 << (ev.key.sym & GII_KM_MASK);
 		
 		if (ev.key.type == evKeyRelease) {
-			kk->effect &= ~mask;
+			priv->effect &= ~mask;
 		} else {
-			kk->effect |= mask;
+			priv->effect |= mask;
 		}
 	}
-	
-	ev.key.effect = kk->effect;
-
+	ev.key.effect = priv->effect;
 
 	DPRINT_EVENTS("KEY-%s button=0x%02x effect=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
@@ -237,32 +444,27 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 		ev.key.button, ev.key.effect, 
 		ev.key.sym,  ev.key.label);
 
-
-	/* Check for console switch.  Unfortunately, the kernel doesn't
-	 * recognize KT_CONS when the keyboard is in RAW or MEDIUMRAW
-	 * mode, so _we_ have to.  Sigh.
-	 */
-	
-	if (KTYP(entry.kb_value) == KT_CONS) {
-
-		int new_cons = 1+KVAL(entry.kb_value);
-
-		DPRINT_MISC("Switching to console %d.\n", new_cons);
-		
-		if (ioctl(kk->fd, VT_ACTIVATE, new_cons) < 0) {
-			  perror("ioctl(VT_ACTIVATE)");
-		}
-		
-		/* No need to wait till it's active, the vt_process
-		 * signal handler does that for us.
+	if (priv->vtfd >= 0) {
+		/* Check for console switch.  Unfortunately, the kernel doesn't
+		 * recognize KT_CONS when the keyboard is in RAW or MEDIUMRAW
+		 * mode, so _we_ have to.  Sigh.
 		 */
-		 
-		return 0;
+		if (KTYP(entry.kb_value) == KT_CONS) {
+			int new_cons = 1+KVAL(entry.kb_value);
+
+			if (new_cons != priv->vtnum) {
+				DPRINT_MISC("Switching to console %d.\n",
+					    new_cons);
+				if (ioctl(priv->fd, VT_ACTIVATE, new_cons)
+				    < 0) {
+					perror("ioctl(VT_ACTIVATE)");
+				}
+			}
+			return 0;
+		}
 	}
 
-	
 	/* finally queue the key event */
-
 	ev.any.size   = sizeof(gii_key_event);
 	ev.any.origin = inp->origin;
 	ev.any.target = GII_EV_TARGET_ALL;
@@ -275,10 +477,15 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 
 static gii_event_mask GII_keyboard_poll(gii_input *inp)
 {
-	KeyboardHook *kk = KEYBOARD_HOOK(inp);
+	linkbd_priv *priv = LINKBD_PRIV(inp);
 	gii_event_mask result = 0;
-		
-	if (kk->eof) {
+
+	if (priv->queue_expose_event) {
+		send_expose_event(inp);
+		priv->queue_expose_event = 0;
+	}
+	
+	if (priv->eof) {
 		/* End-of-file, don't do any polling */
 		return 0;
 	}
@@ -291,7 +498,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp)
 		int rc;
 
 		FD_ZERO(&readset);
-		FD_SET(kk->fd, &readset);
+		FD_SET(priv->fd, &readset);
 
 		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
 
@@ -299,7 +506,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp)
 
 		result |= GII_keyboard_handle_data(inp);
 		
-		if (kk->eof) break;
+		if (priv->eof) break;
 	}
 
 	return result;
@@ -309,19 +516,18 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp)
 /* ---------------------------------------------------------------------- */
 
 
-static gii_cmddata_getdevinfo linux_kbd_devinfo =
+static gii_cmddata_getdevinfo lin_kbd_devinfo =
 {
 	"Linux Keyboard",		/* long device name */
 	"lkbd",				/* shorthand */
-	emKey,				/* can_generate */
+	emKey | emExpose,		/* can_generate */
 	128,				/* num_buttons */
 	0				/* num_axes */
 };
 
-static int GII_linux_kbd_getdevinfo(gii_input *inp, gii_event *ev)
+static int GII_lin_kbd_getdevinfo(gii_input *inp, gii_event *ev)
 {
 	gii_cmddata_getdevinfo *DI;
-	
 
 	_giiEventBlank(ev);
 	
@@ -333,41 +539,67 @@ static int GII_linux_kbd_getdevinfo(gii_input *inp, gii_event *ev)
 
 	DI = (gii_cmddata_getdevinfo *) &ev->cmd.data;
 
-	*DI = linux_kbd_devinfo;
+	*DI = lin_kbd_devinfo;
 	
 	return 0;
 }
 
+static int GII_linkbd_sendevent(gii_input *inp, gii_event *ev)
+{
+	linkbd_priv *priv = LINKBD_PRIV(inp);	
+	
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_LINKBDSETSIZE) {
+		gii_linkbd_cmddata_setsize *data
+			= (gii_linkbd_cmddata_setsize *) ev->cmd.data;
+		priv->vthandling.x = data->x;
+		priv->vthandling.y = data->y;
+		
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;
+}
 
 /* ---------------------------------------------------------------------- */
 
 
-static int GII_linux_kbd_close(gii_input *inp)
+static int GII_lin_kbd_close(gii_input *inp)
 {
-	KeyboardHook *kk = KEYBOARD_HOOK(inp);
+	linkbd_priv *priv = LINKBD_PRIV(inp);
 
 	DPRINT_MISC("Linux_kbd cleanup\n");
 
-	if (kk == NULL) {
-		return -1;
+	if (priv == NULL) {
+		/* Make sure we're only called once */
+		return 0;
 	}
 
-	if (ioctl(kk->fd, KDSKBMODE, kk->old_mode) < 0) {
-		perror("Linux_kbd: couldn't set mode");
+	if (priv->vtfd >= 0) {
+		vtswitch_close(inp);
 	}
 
-	if (tcsetattr(kk->fd, TCSANOW, &kk->old_termios) < 0) {
+	if (ioctl(priv->fd, KDSKBMODE, priv->old_mode) < 0) {
+		perror("Linux_kbd: couldn't restore mode");
+	}
+
+	if (tcsetattr(priv->fd, TCSANOW, &priv->old_termios) < 0) {
 		perror("Linux_kbd: tcsetattr failed");
 	}
 
-	close(kk->fd);
-	kk->fd = -1;
+	close(priv->fd);
 
-	free(kk);
+	free(priv);
 	inp->priv = NULL;
 
-	ggUnregisterCleanup((ggcleanup_func *)GII_linux_kbd_close, (void *)inp);
+	ggUnregisterCleanup((ggcleanup_func *)GII_lin_kbd_close, inp);
 
+	fputc('\n', stderr);
+	fflush(stderr);
+	
 	DPRINT("Linux_kbd: exit OK.\n");
 
 	return 0;
@@ -383,7 +615,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		    args, argptr);
 
 	/* Initialize */
-
 	if (args && *args) {
 		filename = (char *) args;
 	}
@@ -391,21 +622,28 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if (GII_keyboard_init(inp, filename) < 0) {
 		return -1;
 	}
+
+	if (argptr) {
+		LINKBD_PRIV(inp)->vthandling = *((gii_inputlinkbd_arg*)argptr);
+		/* If this fails we just do without VT switching */
+		vtswitch_open(inp);
+	}
 	
 	/* Make sure the keyboard is reset when the app terminates */
-	ggRegisterCleanup((ggcleanup_func *)GII_linux_kbd_close, (void *)inp);
+	ggRegisterCleanup((ggcleanup_func *)GII_lin_kbd_close, inp);
 
+	inp->GIIsendevent = GII_linkbd_sendevent;
 	inp->GIIeventpoll = GII_keyboard_poll;
-	inp->GIIclose = GII_linux_kbd_close;
+	inp->GIIclose = GII_lin_kbd_close;
 
-	inp->targetcan = emKey;
-	inp->GIIseteventmask(inp, emKey);
+	inp->targetcan = emKey | emExpose;
+	inp->GIIseteventmask(inp, emKey | emExpose);
 
-	inp->maxfd = KEYBOARD_HOOK(inp)->fd + 1;
-	FD_SET(KEYBOARD_HOOK(inp)->fd, &inp->fdset);
+	inp->maxfd = LINKBD_PRIV(inp)->fd + 1;
+	FD_SET(LINKBD_PRIV(inp)->fd, &inp->fdset);
 
 	/* Send initial cmdDevInfo event */
-	GII_linux_kbd_getdevinfo(inp, &ev);
+	GII_lin_kbd_getdevinfo(inp, &ev);
 	_giiEvQueueAdd(inp, &ev);
 	
 	DPRINT_MISC("linux_kbd fully up\n");
