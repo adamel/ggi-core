@@ -76,6 +76,34 @@ m2164w_idleaccel(ggi_visual *vis)
 }
 
 
+static int do_cleanup(ggi_visual *vis)
+{
+	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
+	struct m2164w_priv *priv = M2164W_PRIV(vis);
+
+	/* We may be called more than once due to the LibGG cleanup stuff */
+	if (priv == NULL) return 0;
+
+	/* Restore OPMODE and terminate any pending DMA operations */
+	mga_waitidle(fbdevpriv->mmioaddr);
+	/* Manual says we should write to byte 0 to terminate DMA sequence,
+	   but it doesn't say whether a 8 bit access is required, or if any
+	   access will do. We play it safe here... */
+	mga_out8(fbdevpriv->mmioaddr, priv->origopmode&0xff, OPMODE);
+	mga_out16(fbdevpriv->mmioaddr, priv->origopmode, OPMODE);
+
+	munmap((void*)fbdevpriv->mmioaddr, fbdevpriv->orig_fix.mmio_len);
+	GGIDPRINT_MISC("mga-2164w: Unmapped MMIO\n");
+
+	free(priv);
+	M2164W_PRIV(vis) = NULL;
+
+	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
+
+	return 0;
+}
+	
+
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
@@ -152,6 +180,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			break;
 		}
 	}
+	priv->dwgctl = 0;
 	priv->oldfgcol = LIBGGI_GC(vis)->fg_color - 1;
 	priv->oldbgcol = LIBGGI_GC(vis)->bg_color - 1;
 	priv->oldtl.x = -1;
@@ -159,6 +188,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv->oldbr.x = -1;
 	priv->oldbr.y = -1;
 	priv->oldyadd = -1;
+	priv->curopmode = priv->origopmode = mga_in16(fbdevpriv->mmioaddr, OPMODE);
+	/* Use the 7k Pseudo-DMA window */
+	priv->dmaaddr = (void*)fbdevpriv->mmioaddr;
+	priv->dma_len = 0x1c00;
+
 	fbdevpriv->idleaccel = m2164w_idleaccel;
 
 	/* Accelerate fonts if possible */
@@ -185,6 +219,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		GGIDPRINT_MISC("mga-2164w: Using slow chars\n");
 	}
 
+	/* Save previous function pointers */
+	priv->crossblit = vis->opdraw->crossblit;
+
+	/* Initialize function pointers */
 	vis->opdraw->getcharsize= GGI_m2164w_getcharsize;
 	vis->opdraw->drawhline = GGI_m2164w_drawhline;
 	vis->opdraw->drawvline = GGI_m2164w_drawvline;
@@ -192,8 +230,16 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdraw->drawbox = GGI_m2164w_drawbox;
 	vis->opdraw->copybox = GGI_m2164w_copybox;
 	vis->opdraw->fillscreen = GGI_m2164w_fillscreen;
+	/* The crossblit in linear-* is faster on truecolor modes! */
+	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE ||
+	    GT_SCHEME(LIBGGI_GT(vis)) == GT_STATIC_PALETTE) {
+		vis->opdraw->crossblit = GGI_m2164w_crossblit;
+	}
 
 	M2164W_PRIV(vis) = priv;
+
+	/* Register cleanup handler */
+	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
 	return GGI_DL_OPDRAW;
 }
@@ -201,16 +247,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
-
-	munmap((void*)fbdevpriv->mmioaddr, fbdevpriv->orig_fix.mmio_len);
-
-	GGIDPRINT_MISC("mga-2164w: Unmapped MMIO\n");
-	
-	free(M2164W_PRIV(vis));
-	M2164W_PRIV(vis) = NULL;
-
-	return 0;
+	return do_cleanup(vis);
 }
 
 #include <ggi/internal/ggidlinit.h>
