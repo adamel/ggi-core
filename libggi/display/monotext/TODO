@@ -1,0 +1,10 @@
+TODO
+====
+
+-  Add a hotkey to allow changing accuracy on-the-fly.  e.g. CTRL-ALT-a
+   Depending upon squish, higher accuracies may not be available.  Lower
+   accuracies always will though.
+
+-  Fix up ggiPutc() and ggiPuts(), ggiCopyBox() and probably other
+   things that are broken.
+
