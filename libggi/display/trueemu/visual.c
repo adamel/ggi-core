@@ -195,11 +195,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		GGI_trueemu_resetmode(vis);
 	}
 
-	if (vis->input != NULL) {
-		giiClose(vis->input);
-		vis->input = NULL;
-	}
-
 	if (th->parent != NULL) {
 		ggiClose(th->parent);
 		th->parent = NULL;

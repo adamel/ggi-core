@@ -254,6 +254,9 @@ ggi_visual *_ggiNewVisual(void)
 void _ggiDestroyVisual(ggi_visual *vis)
 {
 	_ggiCloseDL(vis,~0);
+	if (vis->input) {
+		giiClose(vis->input);
+	}
 	free(vis->opdisplay);
 	free(vis->opcolor);
 	free(vis->opdraw);
@@ -264,9 +267,4 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	free(LIBGGI_PRIVLIST(vis));
 	ggLockDestroy(vis->mutex);
 	free(vis);
-}
-
-int _ggiGetVisualFD(ggi_visual *vis)
-{
-	return vis->fd;
 }

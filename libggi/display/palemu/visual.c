@@ -169,11 +169,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		GGI_palemu_resetmode(vis);
 	}
 
-	if (vis->input != NULL) {
-		giiClose(vis->input);
-		vis->input = NULL;
-	}
-	
 	if (ph->parent != NULL) {
 		ggiClose(ph->parent);
 		ph->parent = NULL;
