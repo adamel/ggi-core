@@ -253,6 +253,7 @@ static int GII_touchscreen_close(gii_input *inp) {
 
 /* ---------------------------------------------------------------------- */
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
     char             * devname = "/dev/ts";

@@ -30,6 +30,7 @@
 
 #include <ggi/errors.h>
 #include <ggi/system.h>
+#include <ggi/gg-defs.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,9 +44,9 @@ __BEGIN_DECLS
 ******************************************************************************
 */
 
-int ggInit(void);
+GGAPIFUNC int ggInit(void);
 
-int ggExit(void);
+GGAPIFUNC int ggExit(void);
 
 
 /*
@@ -56,12 +57,12 @@ int ggExit(void);
 
 typedef void (ggcleanup_func)(void *);
 
-int ggRegisterCleanup(ggcleanup_func *func, void *arg);
+GGAPIFUNC int ggRegisterCleanup(ggcleanup_func *func, void *arg);
 
-int ggUnregisterCleanup(ggcleanup_func *func, void *arg);
+GGAPIFUNC int ggUnregisterCleanup(ggcleanup_func *func, void *arg);
 
 /* Try to force _exit() when a handler is triggered */
-void ggCleanupForceExit(void);
+GGAPIFUNC void ggCleanupForceExit(void);
 
 
 /*
@@ -72,7 +73,7 @@ void ggCleanupForceExit(void);
 
 /* Get the users "home" directory, or whatever the equivalent is under the
    system we are running on. */
-const char *ggGetUserDir(void);
+GGAPIFUNC const char *ggGetUserDir(void);
 
 /*
 ******************************************************************************
@@ -85,7 +86,7 @@ const char *ggGetUserDir(void);
  * will be copied.  Always NUL terminates (unless siz == 0).
  * Returns strlen(src); if retval >= siz, truncation occurred.
  */
-size_t ggstrlcpy(char *dst, const char *src, size_t siz);
+GGAPIFUNC size_t ggstrlcpy(char *dst, const char *src, size_t siz);
 
 /*
  * Appends src to string dst of size siz (unlike strncat, siz is the
@@ -94,7 +95,7 @@ size_t ggstrlcpy(char *dst, const char *src, size_t siz);
  * Returns strlen(src) + MIN(siz, strlen(initial dst)).
  * If retval >= siz, truncation occurred.
  */
-size_t ggstrlcat(char *dst, const char *src, size_t siz);
+GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 
 
 /*
@@ -103,15 +104,15 @@ size_t ggstrlcat(char *dst, const char *src, size_t siz);
 ******************************************************************************
 */
 
-int ggLoadConfig(const char *file, void **confret);
+GGAPIFUNC int ggLoadConfig(const char *file, void **confret);
 
-void ggFreeConfig(void *conf);
+GGAPIFUNC void ggFreeConfig(void *conf);
 
-const char *ggMatchConfig(const void *conf, const char *name,
-			  const char *version);
+GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
+				    const char *version);
 
-int ggConfigExpandAlias(void *confhandle, const char *list_in,
-			char *list_out, size_t outmax);
+GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
+				  char *list_out, size_t outmax);
 
 /*
 ******************************************************************************
@@ -126,17 +127,17 @@ typedef void *gg_module;
 #define GG_MODULE_GLOBAL 1
 
 /* Dynamicly load file */
-gg_module ggLoadModule(const char *filename, int flags);
+GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
 
 /* Try to match name in conf and load the resulting filename */
-gg_module ggMLoadModule(const void *conf, const char *name, 
-			const char *version, int flags);
+GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name, 
+				  const char *version, int flags);
 
 /* Get Address of symbol in module */
-void *ggGetSymbolAddress(gg_module module, const char *symbol);
+GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
 
 /* Unload a module and free resources */
-void ggFreeModule(gg_module module);
+GGAPIFUNC void ggFreeModule(gg_module module);
 
 
 /*
@@ -147,9 +148,10 @@ void ggFreeModule(gg_module module);
 
 /* Read the first matching option from an option file into the corresponding
    result entry */
-int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize);
+GGAPIFUNC int ggGetFileOpt(FILE *fp, const char **optnames,
+			   char **results, int ressize);
 
-char *ggParseTarget(const char *str, char *target, int max);
+GGAPIFUNC char *ggParseTarget(const char *str, char *target, int max);
 
 #define GG_MAX_OPTION_NAME    32
 #define GG_MAX_OPTION_RESULT  256
@@ -160,7 +162,8 @@ typedef struct gg_option
 	char result[GG_MAX_OPTION_RESULT];
 } gg_option;
 
-char *ggParseOptions(const char *str, gg_option *optlist, int count);
+GGAPIFUNC char *ggParseOptions(const char *str, gg_option *optlist,
+			       int count);
 
 
 /*
@@ -169,7 +172,8 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count);
 ******************************************************************************
 */
 
-void ggDPrintf(int _sync, const char *subsys, const char *form, ...);
+GGAPIFUNC void ggDPrintf(int _sync, const char *subsys,
+			 const char *form, ...);
 
 /*
 ******************************************************************************
@@ -177,15 +181,15 @@ void ggDPrintf(int _sync, const char *subsys, const char *form, ...);
 ******************************************************************************
 */
 
-void *ggLockCreate(void);
+GGAPIFUNC void *ggLockCreate(void);
 
-int ggLockDestroy(void *lock);
+GGAPIFUNC int ggLockDestroy(void *lock);
 
-int ggLock(void *lock);
+GGAPIFUNC int ggLock(void *lock);
 
-int ggUnlock(void *lock);
+GGAPIFUNC int ggUnlock(void *lock);
 
-int ggTryLock(void *lock);
+GGAPIFUNC int ggTryLock(void *lock);
 
 /*
 ******************************************************************************
@@ -227,7 +231,7 @@ enum gg_swartype {
 
 };
 
-enum gg_swartype ggGetSwarType(void);
+GGAPIFUNC enum gg_swartype ggGetSwarType(void);
 
 __END_DECLS
 

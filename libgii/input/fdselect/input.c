@@ -170,6 +170,7 @@ static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 	return 0;
 }
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fd_priv *priv;

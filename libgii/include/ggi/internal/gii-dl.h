@@ -35,8 +35,8 @@
  */
 __BEGIN_DECLS
 
-struct gii_input	*_giiInputAlloc(void);
-void			_giiInputFree(struct gii_input *inp);
+GIIAPIFUNC struct gii_input	*_giiInputAlloc(void);
+GIIAPIFUNC void			_giiInputFree(struct gii_input *inp);
 
 __END_DECLS
 

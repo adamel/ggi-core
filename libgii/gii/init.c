@@ -41,10 +41,10 @@
 
 
 /* Exported variables */
-EXPORTVAR uint32      _giiDebugState	= 0;
-EXPORTVAR int         _giiDebugSync	= 0;
-EXPORTVAR int         _gii_threadsafe	= 0;
-EXPORTVAR void       *_gii_global_lock  = NULL;
+uint32                _giiDebugState   = 0;
+int                   _giiDebugSync    = 0;
+int                   _gii_threadsafe  = 0;
+void                 *_gii_global_lock = NULL;
 
 /* Global variables */
 void                 *_giiconfhandle	= NULL;

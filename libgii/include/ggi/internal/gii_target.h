@@ -35,6 +35,7 @@
 
 __BEGIN_DECLS
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp,const char *args,void *argptr);
 
 __END_DECLS

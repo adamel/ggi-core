@@ -30,6 +30,7 @@
 #define _GGI_GII_H
 
 #include <ggi/events.h>
+#include <ggi/gii-defs.h>
 
 #ifndef _INTERNAL_LIBGII
 /* Opaque pointer types.
@@ -48,39 +49,42 @@ __BEGIN_DECLS
 
 /* Get the master config dir
  */
-const char *giiGetConfDir(void);
+GIIAPIFUNC const char *giiGetConfDir(void);
 
 /* Enter and leave the library.
  */
-int  giiInit(void);
-int  giiExit(void);
-void giiPanic(const char *format, ...);
+GIIAPIFUNC int  giiInit(void);
+GIIAPIFUNC int  giiExit(void);
+GIIAPIFUNC void giiPanic(const char *format, ...);
 
 /* Turn on thread safe operation
  */
-int giiMTInit(void);
+GIIAPIFUNC int giiMTInit(void);
 
 /* Open a new Input - use input `NULL' for autoselect.
  */
-gii_input_t	giiOpen(const char *input,...);
-int		giiClose(gii_input_t inp);
+GIIAPIFUNC gii_input_t	giiOpen(const char *input,...);
+GIIAPIFUNC int		giiClose(gii_input_t inp);
 
 /* Input management
  */
-gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
-int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
-		   uint32 origin, uint32 flags);
+GIIAPIFUNC gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
+GIIAPIFUNC int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
+			      uint32 origin, uint32 flags);
 
 /* Event Handling
  */
-gii_event_mask	giiEventPoll(gii_input_t inp, gii_event_mask mask,
-			     struct timeval *t);
-int 		giiEventRead(gii_input_t inp, gii_event *ev,
-			     gii_event_mask mask);
-int		giiEventsQueued(gii_input_t inp, gii_event_mask mask);
-int 		giiEventSend(gii_input_t inp, gii_event *ev);
-int		giiSetEventMask(gii_input_t inp, gii_event_mask evm);
-gii_event_mask	giiGetEventMask(gii_input_t inp);
+GIIAPIFUNC gii_event_mask	giiEventPoll(gii_input_t inp,
+					     gii_event_mask mask,
+					     struct timeval *t);
+GIIAPIFUNC int 			giiEventRead(gii_input_t inp, gii_event *ev,
+					     gii_event_mask mask);
+GIIAPIFUNC int			giiEventsQueued(gii_input_t inp,
+						gii_event_mask mask);
+GIIAPIFUNC int	 		giiEventSend(gii_input_t inp, gii_event *ev);
+GIIAPIFUNC int			giiSetEventMask(gii_input_t inp,
+						gii_event_mask evm);
+GIIAPIFUNC gii_event_mask	giiGetEventMask(gii_input_t inp);
 
 #define giiAddEventMask(inp,mask)  \
 		giiSetEventMask((inp), giiGetEventMask((inp)) | (mask))
@@ -89,9 +93,9 @@ gii_event_mask	giiGetEventMask(gii_input_t inp);
 
 /* Deviceinfo stuff
  */
-int	     giiQueryDeviceInfo        (gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info);
-int	     giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin, gii_cmddata_getdevinfo *info);
-int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info);
+GIIAPIFUNC int	     giiQueryDeviceInfo        (gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info);
+GIIAPIFUNC int	     giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin, gii_cmddata_getdevinfo *info);
+GIIAPIFUNC int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info);
 
 __END_DECLS
 

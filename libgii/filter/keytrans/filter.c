@@ -226,6 +226,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 	return 1;	/* Failure */
 }
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fkey_priv   *priv;

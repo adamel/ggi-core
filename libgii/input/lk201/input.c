@@ -642,6 +642,7 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 	return result;
 }
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	l_lk201_priv *priv;

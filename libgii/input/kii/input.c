@@ -360,6 +360,7 @@ static int GII_kii_close(gii_input *inp)
 }
 
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	kii_priv *priv;

@@ -46,13 +46,8 @@ typedef struct gii_input  *gii_input_t;
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBGII
-extern int                   _gii_threadsafe;
-extern void                 *_gii_global_lock;
-#else
-IMPORTVAR int                _gii_threadsafe;
-IMPORTVAR void              *_gii_global_lock;
-#endif
+GIIAPIVAR int                _gii_threadsafe;
+GIIAPIVAR void              *_gii_global_lock;
 
 /* Global variables */
 extern void                 *_giiconfhandle;
@@ -169,8 +164,8 @@ __BEGIN_DECLS
 gii_dlhandle *_giiLoadDL(const char *name, const char *version);
 int _giiCloseDL(gii_dlhandle *hand);
 
-void _giiEventBlank(gii_event *ev, size_t size);
-int  _giiEvQueueAdd(gii_input *inp, gii_event *ev);
+GIIAPIFUNC void _giiEventBlank(gii_event *ev, size_t size);
+GIIAPIFUNC int  _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
 int _giiStdSendDevInfo(gii_input *inp, gii_cmddata_getdevinfo *data);
 int _giiStdSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
@@ -180,19 +175,19 @@ gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask, void *arg);
 
 gii_inputchain_cache *_giiCacheAlloc(void);
 void _giiCacheFree(gii_inputchain_cache *cache);
-void _giiUpdateCache(gii_input *inp);
+GIIAPIFUNC void _giiUpdateCache(gii_input *inp);
 
 int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
 int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
 
 void _giiAsyncNotify(gii_input *inp);
 
-uint32 _giiRegisterDevice(gii_input *inp,
-			  gii_cmddata_getdevinfo  *dev,
-			  gii_cmddata_getvalinfo  *val);
+GIIAPIFUNC uint32 _giiRegisterDevice(gii_input *inp,
+				     gii_cmddata_getdevinfo  *dev,
+				     gii_cmddata_getvalinfo  *val);
 
-int              _giiUnregisterDevice(gii_input *inp,
-				      uint32 origin);
+int               _giiUnregisterDevice(gii_input *inp,
+				       uint32 origin);
 
 __END_DECLS
 

@@ -830,6 +830,7 @@ static int GII_cocoa_close(gii_input *inp)
 }	/* GII_cocoa_close */
 
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	int rc = 0;

@@ -669,6 +669,7 @@ static int GII_lin_kbd_close(gii_input *inp)
 	return 0;
 }
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *filename = "/dev/input0";

@@ -56,11 +56,7 @@ include $(srcdir)/quad/quad.am
 if OS_SOLARIS
 extra_src = $(quad_src)
 else
-if OS_WIN32
-extra_src = $(quad_src)
-else
 extra_src =
-endif # OS_WIN32
 endif # OS_SOLARIS
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \

@@ -439,6 +439,7 @@ static int GII_linux_joy_close(gii_input *inp)
 	return 0;
 }
 
+EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	int ret;

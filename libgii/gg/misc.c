@@ -87,7 +87,7 @@ const char *ggGetUserDir(void)
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 #define HAVE_TMP_PATH
 		/* Should catch all win32 platforms */
-#error Set ptr to an appropriate common default path for win32 platforms.
+#error You need to set the default temporary path for this system
 #endif	/* __WIN32__ */
 
 #endif
