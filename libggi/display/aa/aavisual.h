@@ -39,10 +39,6 @@ ggifunc_checkmode	GGI_aa_checkmode;
 ggifunc_getapi 		GGI_aa_getapi;
 ggifunc_setflags	GGI_aa_setflags;
 
-ggifunc_eventpoll	GGI_aa_eventpoll;
-ggifunc_eventread	GGI_aa_eventread;
-ggifunc_seteventmask	GGIseteventmask;
-
 ggifunc_setpalvec	GGI_aa_setpalvec;
 
 /* FIXME: Is this right? */
