@@ -191,7 +191,7 @@ int _ggi_palemu_Open(ggi_visual *vis)
 	default:
 		GGIDPRINT("Unsupported pixel size '%d'.\n",
 			GT_SIZE(priv->mode.graphtype));
-		return -1;
+		return GGI_ENOMATCH;
 	}
 
 
