@@ -1,6 +1,12 @@
 NEWS - list of user-visible changes between releases of LibGII
 
-New in 0.8.2: 2002-12-??;
+New in 0.8.3: 2003-03-19;
+* The two hotfixes for libgii 0.8.2
+* manpage fixes
+* several minor fixes
+^L
+
+New in 0.8.2: 2002-12-26;
 * Misc bugfixes (see ChangeLog).
 * Huge Documentation update.
 * Threadsafety fixes
