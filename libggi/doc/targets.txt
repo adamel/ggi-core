@@ -1,5 +1,5 @@
 			=========================                   Updated:
-			Display targets in LibGGI                   990119
+			Display targets in LibGGI                   990401
 			=========================
 
 
