@@ -24,8 +24,8 @@ BUILDINGDLL=YES
 
 SUBDIRS= display default extensions demos
 
-SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c \
-	visual.c debug.c db.c
+SOURCES=init.c events.c mode.c gc.c stubs.c dl.c \
+	visual.c db.c
 
 include Makerules
 
@@ -88,6 +88,6 @@ basicclean::
 		$(SHLIBGGI) $(SHLIBGGI_A) libggi.$(DLLEXT)
 
 distclean::
-	$(RM) Makerules include/ggi/config.h \
+	$(RM) Makerules config.h \
 	config.cache config.status config.log \
 	$(BINPACKAGE) $(TARBALL) $(TARBALL).gz

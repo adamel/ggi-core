@@ -29,10 +29,6 @@
 
 #include "monotext.h"
 
-#include "../common/parse-target.inc"
-/* futurum: #include "../common/parse-options.inc" */
-
-
 #define TERMINATOR(c)  (((c) == 0) || isspace((int)c) || ((c) == ':'))
 	
 #define SKIP_ARG  \
@@ -131,7 +127,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	DPRINT("display-monotext: opening target: %s\n", args);
 
-	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
+	if (ggParseTarget((char *) args, target, 1024) == NULL) {
 		/* error occurred */
 		free(mt);
 		return GGI_DL_ERROR;

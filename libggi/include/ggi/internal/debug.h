@@ -28,12 +28,10 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <ggi/types.h>
+#include <ggi/gg.h>
 
 extern uint32 _ggiDebugState;
 extern int _ggiDebugSync;
-
-/* debug.c */
-void _ggi_dprint(uint32 type, const char *file, int line, const char *format, ...);
 
 /* Debugging types
  * bit 0 is reserved! */
@@ -49,39 +47,23 @@ void _ggi_dprint(uint32 type, const char *file, int line, const char *format, ..
 #define GGIDEBUG_ALL	0xffffffff
 
 #ifndef __GNUC__
-extern void DPRINT(const char *format,...);
-#define DPRINT_CORE	DPRINT
 #define DPRINT_MODE	DPRINT
 #define DPRINT_COLOR	DPRINT
 #define DPRINT_DRAW	DPRINT
-#define DPRINT_MISC	DPRINT
-#define DPRINT_LIBS	DPRINT
-#define DPRINT_EVENTS	DPRINT
 
 #else /* !__GNUC__ */
 
 #ifdef DEBUG
-#define DPRINT(form,args...)	    _ggi_dprint(GGIDEBUG_ALL,__FILE__,__LINE__,form, ##args)
-#define DPRINT_CORE(form,args...)   _ggi_dprint(GGIDEBUG_CORE,__FILE__,__LINE__,form, ##args)
-#define DPRINT_MODE(form,args...)   _ggi_dprint(GGIDEBUG_MODE,__FILE__,__LINE__,form, ##args)
-#define DPRINT_COLOR(form,args...)  _ggi_dprint(GGIDEBUG_COLOR,__FILE__,__LINE__,form, ##args)
-#define DPRINT_DRAW(form,args...)   _ggi_dprint(GGIDEBUG_DRAW,__FILE__,__LINE__,form, ##args)
-#define DPRINT_MISC(form,args...)   _ggi_dprint(GGIDEBUG_MISC,__FILE__,__LINE__,form, ##args)
-#define DPRINT_LIBS(form,args...)   _ggi_dprint(GGIDEBUG_LIBS,__FILE__,__LINE__,form, ##args)
-#define DPRINT_EVENTS(form,args...) _ggi_dprint(GGIDEBUG_EVENTS,__FILE__,__LINE__,form, ##args)
+#define DPRINT_MODE(form,args...)   if (_ggiDebugState & GGIDEBUG_MODE) { ggDPrintf(_ggiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define DPRINT_COLOR(form,args...)  if (_ggiDebugState & GGIDEBUG_COLOR) { ggDPrintf(_ggiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define DPRINT_DRAW(form,args...)   if (_ggiDebugState & GGIDEBUG_DRAW) { ggDPrintf(_ggiDebugSync,__FILE__,__LINE__,form, ##args); }
 #else /* DEBUG */
 #define DPRINT(form,args...)		do { } while (0)
-#define DPRINT_CORE(form,args...)	do { } while (0)
 #define DPRINT_MODE(form,args...)	do { } while (0)
 #define DPRINT_COLOR(form,args...)	do { } while (0)
 #define DPRINT_DRAW(form,args...)	do { } while (0)
-#define DPRINT_MISC(form,args...)	do { } while (0)
-#define DPRINT_LIBS(form,args...)	do { } while (0)
-#define DPRINT_EVENTS(form,args...)	do { } while (0)
 #endif /* DEBUG */
 #endif /* !__GNUC__ */
-
-#define DPRINT_ALL			DPRINT
 
 #ifdef DEBUG
 #define LIBGGI_ASSERT(x,str) \

@@ -26,13 +26,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/gii_source.h>
-
 #include "memvisual.h"
 
-#include "../common/parse-options.inc"
-
-static ggi_option memory_options[1] =
+static gg_option memory_options[1] =
 {
 	{ "input", "" }
 };
@@ -93,7 +89,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	MEMLIB_PRIV(vis)->inputoffset=0;	/* Setup offset. */
 
 	if (args) {
-		args = _GGIparseoptions((char *) args, memory_options, 1);
+		args = ggParseOptions((char *) args, memory_options, 1);
 		if (args == NULL) {
 			fprintf(stderr, "display-memory: error in "
 				"arguments.\n");

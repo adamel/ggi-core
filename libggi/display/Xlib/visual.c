@@ -25,8 +25,6 @@
 
 #include <stdlib.h>
 
-#include <ggi/gii_source.h>
-
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 

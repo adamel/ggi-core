@@ -57,7 +57,7 @@ _GNU_DFLAGS  = -pedantic -Wall -Wstrict-prototypes -g
 COPTS =$($(compilertype)COPTS)
 DFLAGS=$($(compilertype)DFLAGS)
 
-_INCS = $($(OS)INCS) $(INCS) -I${top_srcdir}/include
+_INCS = -I${top_srcdir} $($(OS)INCS) $(INCS) -I${top_srcdir}/include @extra_includes@
 
 # Switch the following to compile shared libs and binaries in the same subdir
 #SHBINOBEXT=shbin-o

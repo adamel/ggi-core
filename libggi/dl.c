@@ -62,6 +62,7 @@
 #define GGI_DLCLEANUP_SYM	GGI_SYMPREFIX##"GGIdlcleanup" 
 
 #include <ggi/internal/internal.h>
+#include <ggi/gg.h>
 
 /* Open the dynamic libary requested
  */
@@ -111,9 +112,9 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	DPRINT_LIBS("_ggiAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
 		    vis, driver, args, type);
 	
-	fname=_ggiMatchConfig(driver,args);
+	fname = ggMatchConfig(_ggiConfigHandle, driver, args);
 
-	if (fname==NULL) {
+	if (fname == NULL) {
 		fprintf(stderr, "LibGGI: libggi.conf doesn't have an entry for: %s\n", driver);
 		return NULL;
 	}

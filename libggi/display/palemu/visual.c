@@ -26,15 +26,9 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <ggi/internal/ggi-dl.h>
-
-#include "../common/parse-target.inc"
-#include "../common/parse-options.inc"
-
 #include "palemu.h"
 
-
-static ggi_option palemu_options[1] =
+static gg_option palemu_options[1] =
 {
 	{ "parent", "[C]" }
 };
@@ -67,7 +61,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	/* handle arguments */
 
 	if (getenv("GGI_PALEMU_OPTIONS") != NULL) {
-		if (_GGIparseoptions(getenv("GGI_PALEMU_OPTIONS"),
+		if (ggParseOptions(getenv("GGI_PALEMU_OPTIONS"),
 			palemu_options, 1) == NULL) {
 			
 			fprintf(stderr, "display-palemu: error in "
@@ -78,7 +72,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 	
 	if (args) {
-		args = _GGIparseoptions((char *) args, palemu_options, 3);
+		args = ggParseOptions((char *) args, palemu_options, 3);
 			
 		if (args == NULL) {
 			fprintf(stderr, "display-palemu: error in "
@@ -116,7 +110,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	strcpy(target, "");
 
 	if (args) {
-		if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
+		if (ggParseTarget((char *) args, target, 1024) == NULL) {
 			/* error occurred */
 			free(ph);
 			return GGI_DL_ERROR;

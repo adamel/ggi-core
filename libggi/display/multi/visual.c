@@ -32,9 +32,6 @@
 
 #include "multi_defs.h"
 
-#include "../common/parse-target.inc"
-
-
 /*
  * We are guaranteed to have been checked already...
  */
@@ -59,7 +56,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	for (;;) {
 		MultiVis *cur;
 
-		args = _GGIparsetarget((char *) args, target, 1024);
+		args = ggParseTarget((char *) args, target, 1024);
 
 		if (args == NULL) {
 			/* error occurred */

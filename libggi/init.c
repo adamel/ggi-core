@@ -30,7 +30,12 @@
 #include <stdarg.h>
 
 #include <ggi/internal/internal.h>
-#include "display/common/parse-target.inc"
+#include <ggi/gg.h>
+
+/* Global variables */
+uint32                _ggiDebugState = 0;
+int                   _ggiDebugSync = 0;
+void                 *_ggiConfigHandle;
 
 /* Static variables */
 static struct {
@@ -44,7 +49,6 @@ static char           ggiconfstub[512]=GGICONFFILE;
 static char          *ggiconffile=ggiconfstub+4;
 static int            numextensions=0;
 static ggi_extension *_ggiExtension;
-
 
 #if defined(DEBUG) && __GLIBC__ >= 2 && defined(HAVE_MALLOC_HOOK)
 #define HAVE_GGIMEMDEBUG
@@ -222,9 +226,9 @@ int ggiInit(void)
 		_ggiSetDefaultMode(str);
 	}
 
-	err=_ggiLoadConfig(ggiconffile);
-	if (err==0)
-		return 0;
+	err = ggLoadConfig(ggiconffile, &_ggiConfigHandle);
+	if (err == GGI_OK)
+		return GGI_OK;
 
 	fprintf(stderr,"LibGGI: couldn't open %s", ggiconffile );
 
@@ -258,7 +262,7 @@ int ggiExit(void)
 		free(tmp);
 	}
 
-	_ggiFreeConfig();
+	ggFreeConfig(_ggiConfigHandle);
 	giiExit();
 	_ggiLibIsUp=0;
 
@@ -363,7 +367,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 	DPRINT_CORE("Loading driver %s\n",driver);
 
 	do {
-		if (_GGIparsetarget((char *)driver,target,1024) == NULL) {
+		if (ggParseTarget((char *)driver,target,1024) == NULL) {
 			break;
 		}
 

@@ -24,11 +24,6 @@
 */
 
 #include <stdlib.h>
-#include <dlfcn.h>
-
-#include <ggi/gii_source.h>	/* This MUST go first, or we get a name-clash 
-				 * with gii.h which is implicitly included below 
-				 */
 
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"

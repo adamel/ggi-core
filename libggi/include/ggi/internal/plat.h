@@ -25,7 +25,7 @@
 #ifndef _GGI_INTERNAL_PLAT_H
 #define _GGI_INTERNAL_PLAT_H
 
-#include <ggi/config.h>
+#include "config.h"
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -35,22 +35,6 @@
 #if defined(__GNUC__) && !defined(inline)
 #define inline __inline__
 #endif
-
-#if  defined(__CYGWIN32__) \
-  || defined(__MINGW32__)
-#ifndef __WIN32__
-#define __WIN32__
-#endif
-#endif
-
-#ifdef __WIN32__
-#define CHAR_DIRDELIM '\\'
-#define STRING_DIRDELIM "\\"
-#else
-#define CHAR_DIRDELIM '/'
-#define STRING_DIRDELIM "/"
-#endif
-
 
 #ifdef HAVE_USLEEP
 #define _ggi_usleep	usleep
@@ -63,6 +47,5 @@ void _ggi_usleep(unsigned int);
 #else
 #error This system does not have gettimeofday(), please define EV_TIMESTAMP()
 #endif
-
 
 #endif /* _GGI_INTERNAL_PLAT_H */

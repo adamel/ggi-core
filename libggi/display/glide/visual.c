@@ -28,9 +28,7 @@
 
 #include "glidevisual.h"
 
-#include "../common/parse-options.inc"
-
-static ggi_option glide_options[1] = 
+static gg_option glide_options[1] = 
 {
 	{ "mouse",  "" }
 };
@@ -53,7 +51,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	/* handle args */
 
 	if (getenv("GGI_GLIDE_OPTIONS") != 0) {
-		if (_GGIparseoptions(getenv("GGI_GLIDE_OPTIONS"),
+		if (ggParseOptions(getenv("GGI_GLIDE_OPTIONS"),
 			glide_options, 1) == NULL) {
 			fprintf(stderr, "display-glide: error in "
 				"$GGI_GLIDE_OPTIONS.\n");
@@ -63,7 +61,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 	
 	if (args) {
-		if (_GGIparseoptions((char *)args, glide_options, 1)==NULL) {
+		if (ggParseOptions((char *)args, glide_options, 1)==NULL) {
 			
 			fprintf(stderr, "display-glide: error in "
 				"arguments.\n");

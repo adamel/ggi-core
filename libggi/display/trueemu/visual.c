@@ -26,15 +26,9 @@
 #include <string.h>
 #include <ctype.h>
 
-#include <ggi/internal/ggi-dl.h>
-
-#include "../common/parse-target.inc"
-#include "../common/parse-options.inc"
-
 #include "trueemu.h"
 
-
-static ggi_option trueemu_options[3] =
+static gg_option trueemu_options[3] =
 {
 	{ "parent", ""    },
 	{ "dither", "4"   },
@@ -68,7 +62,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	/* handle arguments */
 
 	if (getenv("GGI_TRUEEMU_OPTIONS") != NULL) {
-		if (_GGIparseoptions(getenv("GGI_TRUEEMU_OPTIONS"),
+		if (ggParseOptions(getenv("GGI_TRUEEMU_OPTIONS"),
 			trueemu_options, 3) == NULL) {
 			
 			fprintf(stderr, "display-trueemu: error in "
@@ -79,7 +73,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 	
 	if (args) {
-		args = _GGIparseoptions((char *) args, trueemu_options, 3);
+		args = ggParseOptions((char *) args, trueemu_options, 3);
 
 		if (args == NULL) {
 			fprintf(stderr, "display-trueemu: error in "
@@ -143,7 +137,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	strcpy(target, "");
 	
 	if (args) {
-		if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
+		if (ggParseTarget((char *) args, target, 1024) == NULL) {
 			/* error occurred */
 			free(th);
 			return GGI_DL_ERROR;

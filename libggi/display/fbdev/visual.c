@@ -37,12 +37,9 @@
 
 #include "fbdev.h"
 
-#include "../common/parse-options.inc"
+int _GGI_fbdev_resetmode(ggi_visual *vis);
 
-
-extern int _GGI_fbdev_resetmode(ggi_visual *vis);
-
-static ggi_option fbdev_options[2] = 
+static gg_option fbdev_options[2] = 
 {
 	{ "mouse",    "none" },
 	{ "joystick", "none" }
@@ -67,7 +64,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	/* handle args */
 
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
-		if (_GGIparseoptions(getenv("GGI_FBDEV_OPTIONS"),
+		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
 			fbdev_options, 2) == NULL) {
 			
 			fprintf(stderr, "display-fbdev: error in "
@@ -78,7 +75,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 	
 	if (args) {
-		args = _GGIparseoptions((char *)args, fbdev_options, 2);
+		args = ggParseOptions((char *)args, fbdev_options, 2);
 
 		if (args == NULL) {
 			

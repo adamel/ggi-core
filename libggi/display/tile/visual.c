@@ -27,7 +27,6 @@
 #include <ctype.h>
 
 #include "tilevisual.h"
-#include "../common/parse-target.inc"
 
 void _GGI_tile_freedbs(ggi_visual *vis) {
 	int i;
@@ -113,7 +112,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		tilehook->vis_sizes[i].x = vx;
 		tilehook->vis_sizes[i].y = vy;
 
-		args = _GGIparsetarget((char *)args, target, 1024);
+		args = ggParseTarget((char *)args, target, 1024);
 
 		if (! args) {
 			fprintf(stderr,"display-tile: parsetarget error.\n");

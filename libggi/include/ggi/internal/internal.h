@@ -29,7 +29,7 @@
 #define _BUILDING_LIBGGI
 
 #include <ggi/types.h>
-#include <ggi/events.h>
+#include <ggi/internal/gii.h>
 #include <ggi/internal/plat.h>
 #include <ggi/internal/debug.h>
 #include <ggi/internal/structs.h>
@@ -96,14 +96,12 @@ static inline int _ggiTryLock(ggi_mutex mutex) {
 
 /*
 ***************************************************************************
- Library internal functions
+ Library internal functions and variables
 ***************************************************************************
 */
 
 /* conf.c */
-int         _ggiLoadConfig(const char *filename);
-void        _ggiFreeConfig(void);
-const char *_ggiMatchConfig(const char *name,const char *rev);
+extern void *_ggiConfigHandle;
 
 /* db.c */
 ggi_directbuffer *_ggi_db_get_new(void);
