@@ -22,7 +22,7 @@
 ***************************************************************************
 */
 
-#include "linkey.h"
+#include <linux/keyboard.h>
 
 static uint32 basic_trans(int sym)
 {
@@ -134,7 +134,7 @@ static uint32 basic_trans(int sym)
 	return GIIK_VOID;
 }
 	
-uint32 _gii_linkey_labeltrans(int keysym, int shift)
+static uint32 translate_label(int keysym, int shift)
 {
 	uint32 label;
 	
@@ -183,7 +183,7 @@ uint32 _gii_linkey_labeltrans(int keysym, int shift)
 	return label;
 }
 
-uint32 _gii_linkey_symtrans(int keysym, int shift)
+static uint32 translate_sym(int keysym, int shift)
 {
 	switch (keysym) {
 		case K_ALT:
@@ -227,7 +227,7 @@ uint32 _gii_linkey_symtrans(int keysym, int shift)
 #define CTRL_MODS   ((1<<KG_CTRL)  | (1<<KG_CTRLL) | (1<<KG_CTRLR))
 #define ALT_MODS    ((1<<KG_ALT)   | (1<<KG_ALTGR))
 
-int _gii_linkey_shifttrans(int shift)
+static int translate_shift(int shift)
 {
 	return  ((shift & SHIFT_MODS) ? (1 << GII_KM_SHIFT) : 0) |
 		((shift & CTRL_MODS)  ? (1 << GII_KM_CTRL)  : 0) |
