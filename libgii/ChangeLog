@@ -1,3 +1,8 @@
+2000-03-11 Marcus Sundberg [marcus@ggi-project.org]
+
+	* m4/dllext.m4:
+	Sigh, we should check ${host}, not ${target}.
+
 2000-02-27 Marcus Sundberg [marcus@ggi-project.org]
 
 	* m4/dllext.m4:
