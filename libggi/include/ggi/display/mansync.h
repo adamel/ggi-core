@@ -145,4 +145,16 @@ do {									\
 		MANSYNC_stop(vis);					\
 } while(0)
 
+
+/* helpers */
+#define MANSYNC_DATA		_ggi_opmansync *opmansync
+
+#define MANSYNC_DECL_INIT(priv, vis)	(priv)->opmansync->init((vis))
+#define MANSYNC_DECL_DEINIT(priv, vis)	(priv)->opmansync->deinit((vis))
+#define MANSYNC_DECL_START(priv, vis)	(priv)->opmansync->start((vis))
+#define MANSYNC_DECL_STOP(priv, vis)	(priv)->opmansync->stop((vis))
+#define MANSYNC_DECL_IGNORE(priv, vis)	(priv)->opmansync->ignore((vis))
+#define MANSYNC_DECL_CONT(priv, vis)	(priv)->opmansync->cont((vis))
+
+
 #endif /* _GGI_DISPLAY_MANSYNC_H */
