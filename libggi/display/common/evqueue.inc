@@ -2,6 +2,7 @@
    Graphics library for GGI.  Event queue management.
 
    Copyright (C) 1998 Jim Ursetto - jim.ursetto@ggi-project.org
+   Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
    If you do any modifications, I would like you to send diffs to me
@@ -31,111 +32,160 @@
 
 #include <ggi/events.h>
 
-/************************** GGI Helpers ***************************/
-#define MAX_QUEUE 256
+#define QUEUE_SIZE	8192
+#define Q_THRESHOLD	(QUEUE_SIZE - sizeof(ggi_event) - 1)
 
-struct _queue {
-	int cnt;
-	ggi_event buff[MAX_QUEUE];
-	int head;
-	int tail;
-};
+/* The threshold the point where events wrap back to the start of the
+ * buffer.  Events are stored in the buffer in whole; they do not get
+ * split in half at the end of the buffer.  Instead, the event that
+ * crosses the threshold will physically be the last, and the next event
+ * has offset 0 in the buffer.
+ *
+ * Corollary: head is always <= Q_THRESHOLD.
+ */
 
 typedef struct ev_queue {
-	ggi_event_mask seen;
-	struct _queue queues[sizeof(ggi_event_mask)*8];
-/*	int seencnt[sizeof(ggi_event_mask)*8];*/
-/*	struct _queue key;
-	struct _queue ptr;
-	struct _queue val;*/
+	int count;	/* number of events in the buffer */
+	int head;	/* offset into buf[] where next event is put */
+	int tail;	/* offset into buf[] of last event */
+	uint8 buf[QUEUE_SIZE];
 } ev_queue;
+
+typedef struct ev_queue_set {
+	ggi_event_mask seen;
+	ev_queue * queues[evLast];
+} ev_queue_set;
 
 static void __NewEvent(ggi_event *ev)
 {
-	memset(ev,0,sizeof(ggi_event));
-	gettimeofday(&ev->any.time,NULL);
+	memset(ev, 0, sizeof(ggi_event));
+	EV_TIMESTAMP(ev);
 }
 
 /* Set up an inital, blank queue if none is there
  */
-static ev_queue *_ggiEvQueueSetup(ggi_visual *vis)
+static ev_queue_set *_ggiEvQSetSetup(ggi_visual *vis)
 {
-	ev_queue *evq;
+	ev_queue_set *evq;
 
-	if (LIBGGI_EVQUEUE(vis)==NULL) {
-		evq = (ev_queue *)malloc(sizeof(ev_queue));
-		memset(evq,0,sizeof(ev_queue));
-
+	if (LIBGGI_EVQUEUE(vis) == NULL) {
+		evq = (ev_queue_set *) malloc(sizeof(ev_queue_set));
+		memset(evq, 0, sizeof(ev_queue_set));
 		LIBGGI_EVQUEUE(vis) = evq;
-	} else {
-		evq=(ev_queue *)(LIBGGI_EVQUEUE(vis));
 	}
 
-	return evq;
+	return (ev_queue_set *) LIBGGI_EVQUEUE(vis);
 }
 
-static ggi_event_mask _ggiEvQueueSeen(ggi_visual *vis,ggi_event_mask mask)
+static ev_queue *_ggiEvQueueSetup(ev_queue_set *evq, int type)
 {
-	ev_queue *evq;
-	ggi_event_mask seen;
+	ev_queue *qp;
 
-	evq=_ggiEvQueueSetup(vis);
-	seen=(evq->seen & mask);
+	if (evq->queues[type] == NULL) {
+		qp = (ev_queue *) malloc(sizeof(ev_queue));
+		memset(qp, 0, sizeof(ev_queue));
+		evq->queues[type] = qp;
+	}
+	
+	return evq->queues[type];
+}
 
-	return seen;
+static ggi_event_mask _ggiEvQueueSeen(ggi_visual *vis, ggi_event_mask mask)
+{
+	ev_queue_set *evq = _ggiEvQSetSetup(vis);
+
+	return (evq->seen & mask);
 }
 
 /* Add an event. Return 0 on either success or unrecognized event type,
  * and return -1 is the buffer is full
  */
-static int _ggiEvQueueAdd(ggi_visual *vis,ggi_event *ev)
+static int _ggiEvQueueAdd(ggi_visual *vis, ggi_event *ev)
 {
-	ev_queue *evq=_ggiEvQueueSetup(vis);
-	struct _queue *qp;
+	ev_queue_set *evq = _ggiEvQSetSetup(vis);
+	ev_queue *qp;
 	ggi_event_mask evm = 1 << ev->any.type;
+	int freespace;
 
 	DPRINT("Add called.\n");
 
-	/* Prevent the queueing of globally-masked-out events. */
-	if (!(evm & LIBGGI_EVMASK(vis))) return 0;
+	/* Check if type is in range */
 
+	if (ev->any.type >= evLast) {
+		DPRINT("_ggiEvQueueAdd() with bad type !\n");
+		return 0;
+	}
+	
+	/* Prevent the queueing of globally-masked-out events */
+	
+	if (! (evm & LIBGGI_EVMASK(vis))) {
+		return 0;
+	}
+	
 	DPRINT("Passed mask test.\n");
 
-	qp = &(evq->queues[ev->any.type]);
+	qp = _ggiEvQueueSetup(evq, ev->any.type);
 
-	if (qp->cnt > MAX_QUEUE)  {
+	/* Enough free space ? */
+
+	freespace=1;
+
+	if (qp->head < qp->tail) {
+		if ((qp->tail - qp->head - 1) < ev->size) {
+			freespace=0;
+		}	
+	} else if (qp->head > qp->tail) {
+		if ((qp->head + ev->size) > Q_THRESHOLD) {
+		
+			/* Event crosses threshold, thus we need space
+			 * at start of buffer to put head (tail may be
+			 * at 0, but head == tail means an empty buffer).
+			 */
+			
+			if (qp->tail == 0) {
+				freespace=0;
+			}
+		}
+	}
+
+	if (! freespace) {
+		DPRINT("Queue overflow.\n");
 		return -1;
 	}
 
-	DPRINT("Queue not full.  Adding event %08x at pos %d.\n", evm,qp->cnt);
+	DPRINT("Adding event type %d (0x%08x), size %d at pos %d.\n", 
+	       ev->any.type, evm, ev->size, qp->count);
 
 	/* Add the event, and mark that we've seen it.. */
-	memcpy(&(qp->buff[qp->head]),ev,ev->any.size);
-	qp->head = (qp->head + 1) % MAX_QUEUE;
-	qp->cnt++;
+	memcpy(qp->buf + qp->head, ev, ev->size);
+	
+	qp->count++;
+	qp->head += ev->size;
 
+	if (qp->head > Q_THRESHOLD) {
+		qp->head = 0;
+	}
+	
 	evq->seen |= evm;
 
 	return 0;
 }
 
-static int _ggiEvQueueRelease(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
+static int _ggiEvQueueRelease(ggi_visual *vis, ggi_event *ev,
+			      ggi_event_mask mask)
 {
-	ev_queue *evq=_ggiEvQueueSetup(vis);
+	ev_queue_set *evq = _ggiEvQSetSetup(vis);
+	ev_queue *qp = NULL;
 	ggi_event_mask evm;
-	
-	struct _queue *qp=NULL, *qp_tmp;
-	ggi_event *e_min;
-	int size;
-	struct timeval t_min, t_tmp;
+	struct timeval t_min;
 	int queue;
 
-	evm=mask & evq->seen;
+	evm = mask & evq->seen;
 
 	DPRINT("Release checking for event seen.\n");
 
 	/* Got nothing.. */
-	if (evm==0) {
+	if (evm == 0) {
 		return 0;
 	}
 
@@ -143,17 +193,22 @@ static int _ggiEvQueueRelease(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
 	t_min.tv_sec= 0x7FFFFFFF;
 	t_min.tv_usec=0x7FFFFFFF;
 
-	/* Get the specified event out of the queue.  If the user
-	 * asks for more than one event type, return the one that
-	 * has been waiting the longest.                       */
+	/* Get the specified event out of the queue.  If the user asks
+	 * for more than one event type, return the one that has been
+	 * waiting the longest.
+	 */
+	for (queue=0; queue < evLast; queue++) {
+		struct ev_queue *qp_tmp = evq->queues[queue];
 
-	for (mask=1, queue=0; mask; queue++, mask<<=1) {
-		qp_tmp = &(evq->queues[queue]);
-		if (qp_tmp->cnt && (evm & mask)) {
-			t_tmp = qp_tmp->buff[qp_tmp->tail].any.time;
+		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
+			ggi_event *e_tmp = (ggi_event *)
+				(qp_tmp->buf + qp_tmp->tail);
+			struct timeval t_tmp = e_tmp->any.time;
+
 			if (t_tmp.tv_sec < t_min.tv_sec || 
 			    (t_tmp.tv_sec == t_min.tv_sec &&
                              t_tmp.tv_usec < t_min.tv_usec)) {
+
 				DPRINT("Plausible found.\n");
 				qp = qp_tmp;
 				t_min = t_tmp;
@@ -161,17 +216,27 @@ static int _ggiEvQueueRelease(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
 		}
 	}
 
-	e_min = &(qp->buff[qp->tail]);
-	
-	/* Process desired event */
-	qp->tail = (qp->tail + 1) % MAX_QUEUE;
-	if (--qp->cnt == 0) {
-		evq->seen &= ~(1 << e_min->any.type);
+	if (qp == NULL) {
+		/* Probably can't happen.. */
+		DPRINT("Arrgghh!! Nothing plausible.\n");
+		return 0;
 	}
 	
-	DPRINT("Retrieved event %08x.\n",1<<e_min->any.type);
-	memcpy(ev,e_min,e_min->any.size);
-	size=ev->any.size;
+	/* Pull event out of queue.. */
+	memcpy(ev, qp->buf + qp->tail, qp->buf[qp->tail]);
 
-	return size;
+	qp->count--;
+	qp->tail += ev->size;
+
+	if (qp->tail > Q_THRESHOLD) {
+		qp->tail = 0;
+	}
+	if (qp->count == 0) {
+		evq->seen &= ~(1 << ev->any.type);
+	}
+	
+	DPRINT("Retrieved event type %d (0x%08x), size %d.\n", 
+	       ev->any.type, 1 << ev->any.type, ev->size);
+
+	return ev->size;
 }
