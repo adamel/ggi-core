@@ -1,3 +1,8 @@
+1999-05-24 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gg/conf.c:
+	Testing for EOF is not good enough - we must check for any read error.
+
 1999-05-23 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/internal/gii_debug.h:

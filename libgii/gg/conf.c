@@ -66,8 +66,7 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 		root[2047] = '\0';
 	}
 
-	while (!feof(inf)) {
-		fgets(line, 2048, inf);
+	while (fgets(line, 2048, inf)) {
 		cp = line;
 
 		while (isspace((int)*cp)) cp++;
