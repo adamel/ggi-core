@@ -407,8 +407,9 @@ int ggiUnmapPixel(ggi_visual_t vis,ggi_pixel pixel,ggi_color *col);
 int ggiPackColors(ggi_visual_t vis,void *buf,ggi_color *cols,int len);
 int ggiUnpackPixels(ggi_visual_t vis,void *buf,ggi_color *cols,int len);
 
-int ggiSetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
 int ggiGetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
+int ggiSetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
+int ggiSetColorfulPalette(ggi_visual_t vis);
 
 #define GGI_PALETTE_DONTCARE  -1
 

@@ -43,8 +43,9 @@ ggiMapColor
 ggiUnmapPixel
 ggiPackColors
 ggiUnpackPixels
-ggiSetPalette
 ggiGetPalette
+ggiSetPalette
+ggiSetColorfulPalette
 
 ggiGetGamma
 ggiSetGamma
