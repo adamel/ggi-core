@@ -871,8 +871,8 @@ done
 eval static_sysconfdir="$sysconfdir"
 old_val=""
 until test "$static_sysconfdir" = "$old_val"; do
-      old_val="$static_sysconfdir"
-      eval static_sysconfdir="$static_sysconfdir"
+	old_val="$static_sysconfdir"
+	eval static_sysconfdir="$static_sysconfdir"
 done
 
 AC_SUBST(ggi_subdir)
