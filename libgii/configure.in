@@ -290,17 +290,16 @@ fi
 
 GGI_CHECK_TYPES
 
-QUAD_SYMBOLS="/dev/null"
+GG_EXTRA_SYMBOLS=""
 if test "$have_64bit_int" = "yes"; then
 	AC_CC_CAN_INT64
 	if test "$ac_cc_can_int64" = "no"; then
 		# We need quad!
-		QUAD_SYMBOLS="$srcdir/gg/EXPSYMS.quad"
+		GG_EXTRA_SYMBOLS=`cat "$srcdir/gg/EXPSYMS.quad"`
 	fi
 fi
 
 AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ac_cc_can_int64" = "no")
-AC_SUBST_FILE(QUAD_SYMBOLS)
 
 
 if test "$ac_cv_header_sys_time_h" = "yes"; then
@@ -897,17 +896,43 @@ esac
 
 
 dnl ========================================================================
-dnl Check if we need to build the "missing" convinience library
+dnl Check if we need to build the "replace" convenience library
 
 dnl Just testing if LIBOBJS is non-empty, so allow it!
 m4_pattern_allow(LIBOBJS)
 
 if test -n "$LIBOBJS"; then
-	TOPLEVELSUBDIRS="lib $TOPLEVELSUBDIRS"
-	MISSINGLIB="-L\$(top_builddir)/lib -lmissing"
-	AC_SUBST(MISSINGLIB)
+	REPLACELIB="-L\$(top_builddir)/gg/lib -lreplace"
+	AC_SUBST(REPLACELIB)
 fi
 
+dnl Fixup exports of replacement for missing functions from libgg
+
+REPLACE_MEMCMP=""
+if test "x$ac_cv_func_memcmp_working" != "xyes"; then
+	REPLACE_MEMCMP="#define _GG_REPLACE_MEMCMP"
+	GG_EXTRA_SYMBOLS="ggmemcmp
+$GG_EXTRA_SYMBOLS"
+fi
+AC_SUBST(REPLACE_MEMCMP)
+
+REPLACE_STRTOUL=""
+if test "x$ac_cv_func_strtoul" != "xyes"; then
+	REPLACE_STRTOUL="#define _GG_REPLACE_STRTOUL"
+	GG_EXTRA_SYMBOLS="ggstrtoul
+$GG_EXTRA_SYMBOLS"
+fi
+AC_SUBST(REPLACE_STRTOUL)
+
+if test -n "$GG_EXTRA_SYMBOLS"; then
+	mkdir gg
+	echo "$GG_EXTRA_SYMBOLS" > gg/EXPSYMS.extra
+	GG_EXTRA_SYMBOLS=gg/EXPSYMS.extra
+	GGSUBDIRS="lib $GGSUBDIRS"
+else
+	GG_EXTRA_SYMBOLS=/dev/null
+fi
+AC_SUBST_FILE(GG_EXTRA_SYMBOLS)
 
 dnl ========================================================================
 dnl Write output
@@ -990,9 +1015,9 @@ AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir",
 AC_CONFIG_HEADERS([config.h])
 
 AC_CONFIG_FILES([Makefile
-lib/Makefile
 gg/Makefile
 gg/EXPSYMS
+gg/lib/Makefile
 gg/ggtick/Makefile
 gii/Makefile
 input/Makefile
@@ -1029,6 +1054,7 @@ include/ggi/system.h
 include/ggi/Makefile
 include/ggi/input/Makefile
 include/ggi/internal/Makefile
+include/ggi/internal/gg_replace.h
 doc/Makefile
 doc/man/Makefile
 regress/Makefile
