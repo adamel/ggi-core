@@ -157,8 +157,6 @@ int L4_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 
 	for (; w > 0; w--, x++) {
 
-		ggi_pixel pix;
-		
 		ggiGetPixel(vis, x, y, &pix);
 
 		*dest++ = (uint32) pix;
