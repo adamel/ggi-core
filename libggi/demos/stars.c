@@ -151,8 +151,8 @@ void InitGraphics(void)
 	ggiSetGraphMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO , GGI_AUTO);
 
 	ggiGetMode(vis, &mode);
-	xoff = mode.virt.x/2;
-	yoff = mode.virt.y/2;
+	xoff = mode.visible.x/2;
+	yoff = mode.visible.y/2;
 
 	for (i = 0; i < 256; i++)
 	{
