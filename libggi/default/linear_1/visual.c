@@ -1,5 +1,5 @@
 /* 
-  Linear 1 bit graphics
+  Linear 1 bit graphics (high-bit-left)
 
   Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
   Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
@@ -26,16 +26,12 @@
 #include "ggi-dl.h"
 
 
-extern int HBL_putc(ggi_visual *vis, int x, int y, char c);
-extern int HBR_putc(ggi_visual *vis, int x, int y, char c);
-
-
 int GGIdlinit(ggi_visual *vis, const char *version)
 {
 	/* Color mapping 
 	 */
-	vis->opcolor->packcolors=GGIpackcolors;
-	vis->opcolor->unpackpixels=GGIunpackpixels;
+/* !!!	vis->opcolor->packcolors=GGIpackcolors; */
+/* !!!	vis->opcolor->unpackpixels=GGIunpackpixels; */
 
 	/* Frame handling
 	 */
@@ -45,33 +41,26 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 	
 	/* Generic drawing
 	 */
+	vis->opdraw->putc=GGIputc;
 	vis->opdraw->getcharsize=GGIgetcharsize;
-	/* puts is inherited from the generic stubs */
 
-	if (LIBGGI_GT(vis) & GT_SUB_HIGHBIT_RIGHT) {
-		vis->opdraw->putc = HBR_putc;
-	} else {
-		vis->opdraw->putc = HBL_putc;
-	}
-
-	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	vis->opdraw->drawpixel=GGIdrawpixel;
 	vis->opdraw->putpixel_nc=GGIputpixel_nc;
 	vis->opdraw->putpixel=GGIputpixel;
+	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
+	vis->opdraw->drawpixel=GGIdrawpixel;
 	vis->opdraw->getpixel=GGIgetpixel;
 
 	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-	vis->opdraw->drawhline=GGIdrawhline;
-	vis->opdraw->puthline=GGIputhline;
-	vis->opdraw->gethline=GGIgethline;
+/* !!!	vis->opdraw->puthline=GGIputhline; */
+/* !!!	vis->opdraw->gethline=GGIgethline; */
 
 	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->putvline=GGIputvline;
-	vis->opdraw->getvline=GGIgetvline;
+/* !!!	vis->opdraw->putvline=GGIputvline; */
+/* !!!	vis->opdraw->getvline=GGIgetvline; */
 
-	/* Not implemented yet:
-	 *   vis->opdraw->copybox=GGIcopybox; 
+	/* Left to generic-stubs:
+	 *    drawhline, drawvline, drawline,
+	 *    puts, copybox, crossblit.
 	 */
 
 	return GGI_DL_OPCOLOR | GGI_DL_OPDRAW;

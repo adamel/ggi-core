@@ -1,7 +1,8 @@
 /* 
-   Graphics library for GGI. Vertical lines.
+   Linear 1 vertical lines.
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -22,40 +23,6 @@
 
 #include "ggi-dl.h"
 
-/**********************************/
-/* draw/get/put a vertical line */
-/**********************************/
-
-int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
-{
-	uint8 *adr;
-	int i,sw,bm;
-
-	/* Clipping */
-	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
-	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
-	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
-		y     +=diff;
-		height-=diff;
-	}
-	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
-		height=(LIBGGI_GC(vis)->clipbr.y)-y;
-	}
-	if (height<=0) return 0;
-
-	bm=(0x80>>(x&7));
-	sw=LIBGGI_FB_W_STRIDE(vis);
-	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
-	adr+=(x>>3)+y*sw;
-
-	if(LIBGGI_GC_FGCOLOR(vis)&1) 
-		for (i=height;i--;adr+=sw) *adr |= bm;
-	else
-		for (i=height;i--;adr+=sw) *adr &= ~bm;
-  
-	return 0;
-}
 
 int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
 {

@@ -1,8 +1,9 @@
 /* 
-   Graphics library for GGI. Pixels.
+   Linear 1 pixel drawing.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1995 Andreas Beck    [becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted   [andrew@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -21,81 +22,65 @@
 
 #include "ggi-dl.h"
 
-/*******************************/
-/* draw/get/put a single pixel */
-/*******************************/
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+#define PIXEL_RADDR(vis,x,y)  \
+	((uint8 *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_R_STRIDE(vis)+(x>>3))
+
+#define PIXEL_WADDR(vis,x,y)  \
+	((uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x>>3))
+
+
+int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	uint8 *ptr,mask;
+	if (LIBGGI_GC_FGCOLOR(vis) & 1) {
+		*PIXEL_WADDR(vis,x,y) |=  (0x80 >> (x & 7));
+	} else {
+		*PIXEL_WADDR(vis,x,y) &= ~(0x80 >> (x & 7));
+	}
+	
+	return 0;
+}
 
-	CHECKXY(vis,x,y);
+int GGIdrawpixel(ggi_visual *vis, int x, int y)
+{
+	CHECKXY(vis, x, y);
  
-	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_W_STRIDE(vis)+x/8);
-	mask=0x80 >> (x&7);
-
-	if (LIBGGI_GC_FGCOLOR(vis) & 1)
-		*ptr |= mask;
-	else
-		*ptr &= ~mask;
+	if (LIBGGI_GC_FGCOLOR(vis) & 1) {
+		*PIXEL_WADDR(vis,x,y) |=  (0x80 >> (x & 7));
+	} else {
+		*PIXEL_WADDR(vis,x,y) &= ~(0x80 >> (x & 7));
+	}
 	
 	return 0;
 }
 
-int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
+int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
-	uint8 *ptr,mask;
-
-	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_W_STRIDE(vis)+x/8);
-	mask=0x80 >> (x&7);
-
-	if (LIBGGI_GC_FGCOLOR(vis) & 1)
-		*ptr |= mask;
-	else
-		*ptr &= ~mask;
+	if (col & 1) {
+		*PIXEL_WADDR(vis,x,y) |=  (0x80 >> (x & 7));
+	} else {
+		*PIXEL_WADDR(vis,x,y) &= ~(0x80 >> (x & 7));
+	}
 	
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
-{ 
-	uint8 *ptr,mask;
-
-	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_W_STRIDE(vis)+x/8);
-	mask=0x80 >> (x&7);
-
-	if (col&1)
-		*ptr |= mask;
-	else
-		*ptr &= ~mask;
-	
-	return 0;
-}
-
-int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
-{ 
-	uint8 *ptr,mask;
-
-	CHECKXY(vis,x,y);
+int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+{
+	CHECKXY(vis, x, y);
  
-	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_W_STRIDE(vis)+x/8);
-	mask=0x80 >> (x&7);
-
-	if (col&1)
-		*ptr |= mask;
-	else
-		*ptr &= ~mask;
+	if (col & 1) {
+		*PIXEL_WADDR(vis,x,y) |=  (0x80 >> (x & 7));
+	} else {
+		*PIXEL_WADDR(vis,x,y) &= ~(0x80 >> (x & 7));
+	}
 	
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
-	uint8 *ptr;
-
-	ptr=(uint8 *)LIBGGI_CURREAD(vis)+(y*LIBGGI_FB_R_STRIDE(vis)+x/8);
-
-	*pixel = *ptr>>(~x&7) &1;
+	*pixel = (*PIXEL_RADDR(vis,x,y) & (0x80 >> (x & 7))) != 0;
 
 	return 0;
 }
