@@ -96,7 +96,7 @@ int ggiGAClone(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 		return GALLOC_OK;
 	}	/* if */
 
-	out[0] = tmp = calloc(1, sizeof(struct ggiGA_resource));
+	out[0] = tmp = calloc((size_t)1, sizeof(struct ggiGA_resource));
 	if (!tmp) {
 		rc = GGI_ENOMEM;
 		goto err0;
@@ -144,7 +144,7 @@ int ggiGACloneNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 		return GALLOC_OK;
 	}	/* if */
 
-	out[0] = tmp = calloc(1, sizeof(struct ggiGA_resource));
+	out[0] = tmp = calloc((size_t)1, sizeof(struct ggiGA_resource));
 	if (!tmp) return GGI_ENOMEM;
 
 	memcpy(tmp, in, sizeof(struct ggiGA_resource));

@@ -45,7 +45,7 @@ int ggiGAAdd(ggiGA_resource_list *reqlist,
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (props == NULL) return GGI_EARGINVAL;
 
-	result = ggiGACopyIntoResource(props, NULL, 0);
+	result = ggiGACopyIntoResource(props, NULL, (size_t)0);
 	if (result == NULL) goto err1;
 
 	result->res_type = rt;	
@@ -75,10 +75,10 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (mode == NULL) return GGI_EARGINVAL;
 
-	result = calloc(1, sizeof(struct ggiGA_resource));
+	result = calloc((size_t)1, sizeof(struct ggiGA_resource));
 	if (result == NULL) goto err0;
 
-	result->priv = calloc(1, sizeof(struct ggiGA_mode));
+	result->priv = calloc((size_t)1, sizeof(struct ggiGA_mode));
 	if (result == NULL) goto err1;
 
 	result->priv_size = sizeof(struct ggiGA_mode);
@@ -551,10 +551,10 @@ ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_resource_props *props,
 
 	LIB_ASSERT(props != NULL);
 
-	handle = calloc(1, sizeof(handle[0]));
+	handle = calloc((size_t)1, sizeof(handle[0]));
 	if (handle == NULL) goto err0;
 
-	handle->props = calloc(1, sizeof(struct ggiGA_resource_props));
+	handle->props = calloc((size_t)1, sizeof(struct ggiGA_resource_props));
 	if (handle->props == NULL) goto err1;
 	memcpy(handle->props, props, sizeof(struct ggiGA_resource_props));
 
@@ -581,7 +581,7 @@ ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 	LIB_ASSERT(props != NULL);
 
 
-	handle = calloc(1, sizeof(handle[0]));
+	handle = calloc((size_t)1, sizeof(handle[0]));
 	if (handle == NULL) goto err0;
 
 	handle->props = props;
