@@ -3,7 +3,7 @@
 
    LibGGI debugging macros
 
-   Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -33,8 +33,20 @@
 #include <ggi/types.h>
 #include <ggi/gg.h>
 
-extern uint32 _ggiDebugState;
-extern int _ggiDebugSync;
+
+__BEGIN_DECLS
+
+/* Exported variables */
+#ifdef BUILDING_LIBGGI
+extern uint32     _ggiDebugState;
+extern int        _ggiDebugSync;
+#else
+IMPORTVAR uint32  _ggiDebugState;
+IMPORTVAR int     _ggiDebugSync;
+#endif
+
+__END_DECLS
+
 
 /* Debugging types
  * bit 0 is reserved! */
@@ -72,6 +84,8 @@ extern int _ggiDebugSync;
 #endif /* DEBUG */
 
 #else /* __GNUC__ */
+
+__BEGIN_DECLS
 
 static inline void GGIDPRINT(const char *form,...)
 {
@@ -192,6 +206,8 @@ static inline void GGIDPRINT_EVENTS(const char *form,...)
 	}
 #endif
 }
+
+__END_DECLS
 
 #endif /* __GNUC__ */
 
