@@ -140,7 +140,7 @@ int main(int argc, char **argv)
 	
 	/* Pretty meaningless helpers used everywhere. */
 
-	int err,x,y,dy,keeprunning;
+	int err,x,y,dy,keeprunning,is_escape;
 	char text[128];
 
  	ggi_visual_t vis;
@@ -188,10 +188,6 @@ int main(int argc, char **argv)
 	{
 		shmid[x]=shmget(ftok("/dev/null",'0'+x), 1024*1024, IPC_CREAT|0666);
 		printf("shmid[%d]=%d\n",x,shmid[x]);
-	/* this makes the memory detach when all programs using this memory */
-	/* complete (according to SVR4 standard). */
-	/* note - this may not work on all platforms.... */
-	shmctl(shmid[x],IPC_RMID, NULL);
 	}
 
 	/* Initialize the GGI library. This must be called before any other 
@@ -305,6 +301,7 @@ int main(int argc, char **argv)
 
 		/* Check for errors */
 		if (err) ggiPanic("Ouch - can't setmode on shmem target %d !",x);
+
 	}
 
 	printf("mode: %s\n",text);
@@ -323,9 +320,10 @@ int main(int argc, char **argv)
 		ggiSetGCBackground(memvis[0],ggiMapColor(memvis[0],&black));
 	}
 	ggiPuts(memvis[0],0,  0,"Keyboard:");
-	ggiPuts(memvis[0],0, 10,"0-5: Select screen to view.");
-	ggiPuts(memvis[0],0, 20,"+/-: Next/previous screen.");
-	ggiPuts(memvis[0],0, 30,"'r': Pick random screen.");
+	ggiPuts(memvis[0],0, 10,"#   : Escape char. Twice to send it itself.");
+	ggiPuts(memvis[0],0, 20,"#0-5: Select screen to view.");
+	ggiPuts(memvis[0],0, 30,"#+/-: Next/previous screen.");
+	ggiPuts(memvis[0],0, 40,"#'r': Pick random screen.");
 
 #if 0
 	y=0;dy=5;
@@ -340,7 +338,7 @@ int main(int argc, char **argv)
 		usleep(50000);
 	}
 #else
-	x=0;keeprunning=1;
+	x=0;keeprunning=1;is_escape=0;
 	while(keeprunning)
 	{
 		struct timeval t={0,50000};
@@ -350,19 +348,38 @@ int main(int argc, char **argv)
 			ggi_event event;
 			ggiEventRead(vis,&event,emKey);
 			if (event.any.type==evKeyPress)
+			{
 				switch(event.key.sym)
 				{
-					case '0': x=0;break;
-					case '1': x=1;break;
-					case '2': x=2;break;
-					case '3': x=3;break;
-					case '4': x=4;break;
-					case '5': x=5;break;
-					case '+': x++;if (x>=NUMSHMEM)  x=0;break;
-					case '-': x--;if (x<0) x=NUMSHMEM-1;break;
-					case 'r': x=rand()%NUMSHMEM;break;
-					case 'q': keeprunning=0;break;
+					case '#': is_escape=!is_escape;
+						  if (!is_escape) goto sendit;
+						  break;
+					case '0': if (is_escape) x=0;else goto sendit;
+						is_escape=0;break;
+					case '1': if (is_escape) x=1;else goto sendit;
+						is_escape=0;break;
+					case '2': if (is_escape) x=2;else goto sendit;
+						is_escape=0;break;
+					case '3': if (is_escape) x=3;else goto sendit;
+						is_escape=0;break;
+					case '4': if (is_escape) x=4;else goto sendit;
+						is_escape=0;break;
+					case '5': if (is_escape) x=5;else goto sendit;
+						is_escape=0;break;
+					case '+': if (!is_escape) goto sendit;
+						  is_escape=0;x++;if (x>=NUMSHMEM)  x=0;break;
+					case '-': if (!is_escape) goto sendit;
+						  is_escape=0;x--;if (x<0) x=NUMSHMEM-1;break;
+					case 'r': if (!is_escape) goto sendit;
+						  is_escape=0;x=rand()%NUMSHMEM;break;
+					case 'q': if (!is_escape) goto sendit;
+						  is_escape=0;keeprunning=0;break;
+					default:
+					sendit:
+						giiSendEvent(ggiJoinInputs(memvis[x],NULL),&event);
+						is_escape=0;break;
 				}
+			}
 		}
 		ggiCrossBlit(memvis[x],0,0,vx,vy,vis,0,0);
 		ggiFlush(vis);
@@ -370,7 +387,19 @@ int main(int argc, char **argv)
 #endif
 
 	for(x=0;x<NUMSHMEM;x++)
+	{
 		ggiClose(memvis[x]);
+
+		/* this makes the memory detach when all programs using this memory
+		 * complete (according to SVR4 standard).
+		 * note - this may not work on all platforms....
+		 * note2: This may _not be called at an earlier place.
+		 * Calling before our own shmat() will destroy _instantly_,
+		 * calling before the other programs are running will deny
+		 * the shmem to them.
+		 */
+		shmctl(shmid[x],IPC_RMID, NULL);
+	}
 
 	ggiClose(vis);
 	
