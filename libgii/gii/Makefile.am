@@ -1,8 +1,9 @@
-INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/gg \
-	-I${top_builddir}/include ${extra_includes}
-libgii_la_LIBADD = ${top_builddir}/gg/libgg.la
+INCLUDES = -DBUILDING_LIBGII -I$(top_srcdir)/include -I$(top_srcdir)/gg \
+	-I$(top_builddir)/include $(extra_includes)
+libgii_la_LIBADD = $(top_builddir)/gg/libgg.la
 
 lib_LTLIBRARIES = libgii.la
 
 libgii_la_SOURCES = dl.c gii.c init.c unix.c
-libgii_la_LDFLAGS = ${extra_libraries} -version-info 0:6
+libgii_la_LDFLAGS = $(extra_libraries) -version-info 0:6 -no-undefined \
+	-export-symbols $(srcdir)/EXPSYMS
