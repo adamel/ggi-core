@@ -31,6 +31,7 @@ dnl Targets
 build_x_target="auto"
 build_xlib_target="auto"
 build_aa_target="auto"
+build_directx_target="no"
 build_fbdev_target="auto"
 build_file_target="auto"
 build_glide_target="auto"
@@ -79,6 +80,9 @@ build_xlib_target=$enableval)
 AC_ARG_ENABLE(aa,
 [  --disable-aa            don't build the aa target],
 build_aa_target=$enableval)
+AC_ARG_ENABLE(directx,
+[  --disable-directx       don't build the directx target],
+build_directx_target=$enableval)
 AC_ARG_ENABLE(fbdev,
 [  --disable-fbdev         don't build the fbdev target],
 build_fbdev_target=$enableval)
@@ -478,6 +482,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+AC_MSG_CHECKING(if we should build directx  target)
+if test "x$build_directx_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS directx"
+  build_directx_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
 AC_MSG_CHECKING(if we should build fbdev    target)
 if test "x$build_fbdev_target" = "xno"; then
   AC_MSG_RESULT(no)
@@ -727,6 +740,7 @@ display/X/Makefile
 display/Xlib/Makefile
 display/aa/Makefile
 display/common/Makefile
+display/directx/Makefile
 display/fbdev/Makefile
 display/file/Makefile
 display/glide/Makefile
