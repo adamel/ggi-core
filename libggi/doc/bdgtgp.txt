@@ -13,7 +13,7 @@ For the examples presented here, we use the LibGGI library which is
 available at http://www.ggi-project.org/ .
 
 We also use the GGI terminology, as LibGGI covers a very wide range of
-possible hard- and software ro draw on, which causes it to have a very
+possible hard- and software to draw on, which causes it to have a very
 broad set of features that are not supported in many other libraries.
 
 If you are using anything but LibGGI, you will probably find, that LibGGI
@@ -140,7 +140,9 @@ As you can probably imagine, the image quality gets better, if you increase
 resolution. Of course this will also need more memory and thus as well be
 slower, if you change the pixture.
 
-5. Attributes
+5. Modes
+
+6. Attributes
 
 As said, pixels can have attributes. Attributes tell pixels how they should
 look like. As computers always just work with numbers, there is normally
@@ -158,7 +160,7 @@ what sick hardware someone out there might have. LibGGI thus has a way of
 determining the pixelvalue from an abstract description of the wanted
 attributes.
 
-6. Color and colorspaces.
+7. Color and colorspaces.
 
 The most common attribute of a pixel is it's color.
 
@@ -178,7 +180,7 @@ red, green and blue add up to white.
 
 Systems that can only absorb light, like printed colors on a white paper,
 use the so called CMYK model, where the colors Cyan, Magenta and Yellow
-mixed together absord all light thus causing a black impression.
+mixed together absorb all light thus causing a black impression.
 The K in CMYK stands for black, which is used in addition to the CMY, as 
 existing colors usually do not give a perfect black, which is often 
 a very wanted color.
@@ -186,14 +188,83 @@ a very wanted color.
 There are a few other color spaces the most important of which is I'll
 describe briefly here:
 
-1. HSV: Hue Saturation Value
-
+a) HSV: Hue Saturation Value
 This is a very convenient model for photo-retouching and such, as it
 separates the brightness (Value) from the color information, and the
 color-contrast (Saturation) from the color (Hue) itself.
 
-2. YUV: This one is used for video and similar devices, as it again
+b) YUV: This one is used for video and similar devices, as it again
 separates the brightness info from the rest, which is useful, as the
 eye is much more sensitive to the brightness information that it is 
 to the color. So for lossy compression, you start with the UV components.
+
+8. The RGB model and Colormapping
+
+As said computer graphics devices usually use the RGB model in hardware.
+Thus most programmers are used to it and most image formats are based on it
+as well. This is why LibGGI uses it by default as well.
+
+First of all, you need to know what color you want to display and how to
+describe it as an (R,G,B) triplet. To give you a place to start, I'll list a
+few common colors as such triplets:
+
+(  0%,  0%,  0%) - Black
+(  0%,  0%,100%) - Blue
+(  0%,100%,  0%) - Green
+(  0%,100%,100%) - Cyan
+(100%,  0%,  0%) - Red
+(100%,  0%,100%) - Purple
+(100%,100%,  0%) - Yellow
+(100%,100%,100%) - White
+
+You can scale down a color in its brightness by multiplying all of its
+values with a given factor (note, that you cannot exceed 100% ... :-),
+so e.g. (0%,50%,50%) gives dark cyan. And you can move from one color to
+another by adjusting the differing values smoothly. E.g. to get a greenish
+Cyan, you use something like (0%,100%,50%).
+
+Now percentile values are a bit inaccurate unless you are using fixedpoint,
+as the eye can distinguish more than 100 levels of brightness. You can see
+that on older VGAs with 6 Bit palette entries which only give 64 different
+shades. You can't get a really smooth shading on them.
+
+Computers work with bits and bytes, so the most common thing to do, is to
+just use one byte per color giving 256 shades. However there are a few
+special purpose cards that can do more then 256 shades. For that reason
+LibGGI always uses _two_ bytes per color to be safe.
+
+To ensure you do not have to know how many shades the underlying hardware
+can do, LibGGI always uses the range 0-65535 for 0-100%. The value will be
+rounded appropriately as the hardware permits.
+
+LibGGI provides a call to make a pixelvalue from such an abstract color
+description:
+
+	ggi_pixel white;
+        ggi_color map;
+
+        map.r=0xFFFF; /* this is the highest intensity value possible */
+        map.g=0xFFFF;
+        map.b=0xFFFF;
+
+        white=ggiMapColor(vis, &map);
+        printf("white=%d\n", white);
+
+This might look inconvenient to people use to other graphics libs that
+assume you know how the hardware encodes pixels. You'll love it, once you
+are trying to make your application portable. Other people have other
+hardware, and the assumption often doesn't hold there ... you'll get a BIG
+bunch of #ifdefs without it.
+
+9. Drawing a pixel
+
+Yes, we are finally there. We draw the first pixel:
+
+	ggiPutPixel(vis, 0, 0, white);
+
+O.K. - that example is basically to avoid boring you with too much theory
+before you can see the first result. It draws a white pixel (you remember
+what a pixel is, right ?) in the top left corner (remember that talk about
+coordinate systems ? 0, 0, are the two coordinates in the order x[left],
+y[down]) of the visual.
 
