@@ -38,6 +38,7 @@ do_drawhline(ggi_visual *vis, int x, int y, int w)
 	uint16 *fb16;
 	uint32 val = LIBGGI_GC_FGCOLOR(vis) | (LIBGGI_GC_FGCOLOR(vis) << 16);
 
+	PREPARE_FB(vis);
 	fb16 = (uint16*)((uint8*)LIBGGI_CURWRITE(vis)
 			 + y*LIBGGI_FB_W_STRIDE(vis) + x*2);
 	
@@ -83,6 +84,7 @@ int GGI_lin16_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	uint8  *mem;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf16, );
+	PREPARE_FB(vis);
 
 	mem = (uint8 *)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x*2;
 	memcpy(mem, buf16, w*2);
@@ -93,9 +95,11 @@ int GGI_lin16_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 
 int GGI_lin16_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
-	uint8 *mem = (uint8 *)LIBGGI_CURREAD(vis)
-		+ y*LIBGGI_FB_R_STRIDE(vis) + x*2;
+	uint8 *mem;
 
+	PREPARE_FB(vis);
+
+	mem = (uint8 *)LIBGGI_CURREAD(vis) + y*LIBGGI_FB_R_STRIDE(vis) + x*2;
 	memcpy(buffer, mem, w*2);
 
 	return 0;

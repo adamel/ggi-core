@@ -5,6 +5,6 @@ linear_16_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols
 sublib_LTLIBRARIES = linear_16.la
 
 linear_16_la_SOURCES = box.c copybox.c crossblit.c hline.c line.c pixel.c \
-	visual.c vline.c
+	pixela.c visual.c vline.c
 
 sublibdir = ${libdir}/ggi/default

@@ -38,6 +38,7 @@ int GGI_lin16_drawbox(ggi_visual *vis, int x, int y, int origw, int h)
 	int linediff, oddx;
 
 	LIBGGICLIP_XYWH(vis, x, y, origw, h);
+	PREPARE_FB(vis);
 
 	val = LIBGGI_GC_FGCOLOR(vis) | (LIBGGI_GC_FGCOLOR(vis) << 16);
 	buf16 = (uint16*)((uint8*)LIBGGI_CURWRITE(vis)
@@ -77,6 +78,7 @@ int GGI_lin16_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	int destwidth = LIBGGI_FB_W_STRIDE(vis);
 
 	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, );
+	PREPARE_FB(vis);
 	
 	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x*2);
 

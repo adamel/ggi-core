@@ -33,6 +33,8 @@
 
 int GGI_lin16_fillscreen(ggi_visual *vis)
 {
+	PREPARE_FB(vis);
+
 	if (LIBGGI_GC(vis)->cliptl.x==0 &&
 	    LIBGGI_GC(vis)->cliptl.y==0 &&
 	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_VIRTX(vis) &&

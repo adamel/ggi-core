@@ -303,6 +303,7 @@ int GGI_lin16_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 			ggi_visual *dst, int dx, int dy)
 {
 	LIBGGICLIP_COPYBOX(dst,sx,sy,w,h,dx,dy);
+	PREPARE_FB(dst);
 
 	/* Check if the src-read and dst-write buffers are in the same layout
 	   and that the destination pixelformat is sane.
@@ -312,6 +313,9 @@ int GGI_lin16_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 			= src->r_frame->buffer.plb.pixelformat->stdformat;
 		uint32 dstformat
 			= dst->w_frame->buffer.plb.pixelformat->stdformat;
+
+		PREPARE_FB(src);
+
 		if (dstformat != 0) {
 			if (srcformat == GGI_DB_STD_8a8i8 && w * h > 256 ) {
 				crossblit_8_to_16(src, sx, sy, w, h,

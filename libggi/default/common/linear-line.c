@@ -58,6 +58,8 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	if (!_ggi_clip2d(vis, &x1,&y1,&x2,&y2,&clip_first,&clip_last))
 		return 0; /* Clipped */
   
+	PREPARE_FB(vis);
+
 	dy = y2 - y1;
 	orig_dy = orig_y2 - orig_y1;
 	sy=1;
