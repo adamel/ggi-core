@@ -9,8 +9,6 @@ vrSHBINLDLIBS=-lm
 
 SOURCES=vr.c
 
-INCS=-I../../include
-
 SHBIN=vr
 
 include ${top_srcdir}/Makerules

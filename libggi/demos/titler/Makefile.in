@@ -7,8 +7,6 @@ SHBINLDLIBS = $(GGILIBS)
 
 SOURCES=titler.c
 
-INCS=-I../../include
-
 SHBIN=titler
 
 include ${top_srcdir}/Makerules
