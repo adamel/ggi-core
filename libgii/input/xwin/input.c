@@ -45,7 +45,6 @@ typedef struct {
 	int	 alwaysrel;
 	int	 relptr;
 	uint32	 relptr_keymask;
-	int	 norepeat;
 } xwin_priv;
 
 #define XWIN_PRIV(inp)	((xwin_priv*)((inp)->priv))
@@ -102,11 +101,32 @@ static inline void center_pointer(xwin_priv *priv)
 		     priv->width/2, priv->height/2);
 }
 
+static inline void update_winparam(xwin_priv *priv)
+{
+	if (!priv->alwaysrel) {
+		Window dummywin;
+		unsigned int w, h;
+		int dummy;
+
+		priv->cursor = make_cursor(priv->disp, priv->win);
+		XGetGeometry(priv->disp, priv->win, &dummywin, &dummy, &dummy,
+			     &w, &h, &dummy, &dummy);
+		priv->width = w;
+		priv->height = h;
+		priv->oldx = w/2;
+		priv->oldy = h/2;
+	}
+}
+
 static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 {
 	xwin_priv  *priv = XWIN_PRIV(inp);
 	int n, i;
 	int rc = 0;
+	gii_event releasecache;
+	Time      releasetime = 0;
+	int       havecached = 0;
+	
 
 	n = XEventsQueued(priv->disp, QueuedAfterReading);
 
@@ -121,8 +141,28 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 
 		switch(xev.type) {
 		case KeyPress:
+			giiev.any.size = sizeof(gii_key_event);
 			giiev.any.type = evKeyPress;
-			rc |= emKeyPress;
+			giiev.key.button = xev.xkey.keycode;
+
+			if (havecached) {
+				if (xev.xkey.time == releasetime) {
+					giiev.any.type = evKeyRepeat;
+					rc |= emKeyRepeat;
+				} else {
+					_giiEvQueueAdd(inp, &releasecache);
+					rc |= emKeyRelease;
+					rc |= emKeyPress;
+				}
+				havecached = 0;
+			} else {
+				rc |= emKeyPress;
+			}
+			giiev.key.sym = _gii_xev_ev2sym((XKeyEvent*)&xev);
+			giiev.key.label = _gii_xev_ev2label((XKeyEvent*)&xev);
+			giiev.key.effect =
+				_gii_xev_state2effect(xev.xkey.state);
+
 			if (!priv->alwaysrel) {
 				uint32 relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
@@ -135,17 +175,34 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 					handle_relptr(priv);
 				}
 			}
-
 			DPRINT_EVENTS("GII_xwin_eventpoll: KeyPress\n");
 			break;
 
-		case KeyRelease: 
-			giiev.any.type = evKeyRelease;
-			rc |= emKeyRelease;
+		case KeyRelease:
+			if (havecached) {
+				_giiEvQueueAdd(inp, &releasecache);
+				rc |= emKeyRelease;
+			}
+			_giiEventBlank(&releasecache);
+			releasecache.any.origin = inp->origin;
+			releasecache.any.type = evKeyRelease;
+			releasecache.any.size = sizeof(gii_key_event);
+			releasecache.key.sym
+				= _gii_xev_ev2sym((XKeyEvent*)&xev);
+			releasecache.key.label
+				= _gii_xev_ev2label((XKeyEvent*)&xev);
+			releasecache.key.button = xev.xkey.keycode;
+			releasecache.key.effect =
+				_gii_xev_state2effect(xev.xkey.state);
+
+			havecached = 1;
+			releasetime = xev.xkey.time;
+
 			if (!priv->alwaysrel) {
 				uint32 relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
-					if (giiev.key.sym == relsyms[i]) {
+					if (releasecache.key.sym
+					    == relsyms[i]) {
 						priv->relptr_keymask |= (1<<i);
 						break;
 					}
@@ -210,15 +267,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 			break;
 
 		case EnterNotify:
-			if (priv->norepeat) {
-				XAutoRepeatOff(priv->disp);
-			}
-			break;
-
 		case LeaveNotify:
-			if (priv->norepeat) {
-				XAutoRepeatOn(priv->disp);
-			}
 			break;
 
 		case Expose:
@@ -237,15 +286,6 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 			
 		}
 		switch(giiev.any.type) {
-		case evKeyPress:
-		case evKeyRelease:
-			giiev.any.size = sizeof(gii_key_event);
-			giiev.key.sym = _gii_xev_ev2sym((XKeyEvent*)&xev);
-			giiev.key.label = _gii_xev_ev2label((XKeyEvent*)&xev);
-			giiev.key.button = xev.xkey.keycode;
-			giiev.key.effect =
-				_gii_xev_state2effect(xev.xkey.state);
-			break;
 		case evPtrButtonPress:
 		case evPtrButtonRelease:
 			giiev.any.size = sizeof(gii_pbutton_event);
@@ -254,14 +294,41 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 			break;
 		}
 		giiev.any.origin = inp->origin;
-		if (giiev.any.type) _giiEvQueueAdd(inp,&giiev);
+		if (giiev.any.type) _giiEvQueueAdd(inp, &giiev);
 		dont_queue_this_event:
 		/* "ANSI C forbids label at end of compound statement"
 		   Well, this makes GCC happy at least... */
 		while(0){};
 	}
+	if (havecached) {
+		_giiEvQueueAdd(inp, &releasecache);
+		rc |= emKeyRelease;
+	}
 
 	return rc;
+}
+
+
+static int GII_xwin_sendevent(gii_input *inp, gii_event *ev)
+{
+	xwin_priv  *priv = XWIN_PRIV(inp);	
+	
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_XWINSETPARAM) {
+		gii_xwin_cmddata_setparam *data
+			= (gii_xwin_cmddata_setparam *)	ev->cmd.data;
+		priv->win = data->win;
+		priv->alwaysrel = data->ptralwaysrel;
+		
+		update_winparam(priv);
+
+		return 0;
+	}
+
+	return GGI_EEVUNKNOWN;
 }
 
 
@@ -269,9 +336,6 @@ static int GII_xwin_close(gii_input *inp)
 {
 	xwin_priv  *priv = XWIN_PRIV(inp);
 	
-	if (priv->norepeat) {
-		XAutoRepeatOn(priv->disp);
-	}
 	free(priv);
 	
 	return 0;
@@ -292,29 +356,20 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	
 	priv->disp = xwinarg->disp;
-	if (!xwinarg->ptralwaysrel) {
-		Window dummywin;
-		unsigned int w, h;
-		int dummy;
-
-		priv->win = xwinarg->win;
-		priv->cursor = make_cursor(priv->disp, priv->win);
-		XGetGeometry(priv->disp, priv->win, &dummywin, &dummy, &dummy,
-			     &w, &h, &dummy, &dummy);
-		priv->width = w;
-		priv->height = h;
-		priv->oldx = w/2;
-		priv->oldy = h/2;
-	}
+	priv->win = xwinarg->win;
 
 	priv->alwaysrel = xwinarg->ptralwaysrel;
 	priv->relptr = 0;
 	priv->relptr_keymask = RELPTR_KEYINUSE;
-	priv->norepeat = xwinarg->norepeat;
+	
+	if (!xwinarg->wait) {
+		update_winparam(priv);
+	}
 	
 	inp->priv = priv;
 	
 	inp->GIIeventpoll = GII_xwin_eventpoll;
+	inp->GIIsendevent = GII_xwin_sendevent;
 	inp->GIIclose = GII_xwin_close;
 
 	inp->targetcan = emKey | emPointer | emExpose;
@@ -322,10 +377,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->maxfd = ConnectionNumber(priv->disp) + 1;
 	FD_SET(ConnectionNumber(priv->disp), &inp->fdset);
-
-	if (priv->norepeat) {
-		XAutoRepeatOff(priv->disp);
-	}
 
 	return 0;
 }
