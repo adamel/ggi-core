@@ -63,6 +63,7 @@ AS = @AS@
 CC = @CC@
 DLLEXT = @DLLEXT@
 DLLTOOL = @DLLTOOL@
+GIIDLLIBS = @GIIDLLIBS@
 INPUTSUBDIRS = @INPUTSUBDIRS@
 LD = @LD@
 LIBTOOL = @LIBTOOL@
@@ -90,7 +91,7 @@ giiconfdatadir = @gii_confdir@
 giiconfdata_DATA = libgii.conf
 
 ABSOLUTE_TOPDIR = `pwd`
-libgii_la_LIBADD = -L${ABSOLUTE_TOPDIR}/gg/.libs -lgg
+libgii_la_LIBADD = -L${ABSOLUTE_TOPDIR}/gg/.libs -lgg @GIIDLLIBS@
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = config.h

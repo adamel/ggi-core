@@ -20,8 +20,8 @@ gii_confdir="/etc/ggi"
 gii_libdir="/usr/local/lib/ggi"
 gii_conffile="libgii.conf"
 DLLEXT="so"
-
 use_debug="yes"
+GIIDLLIBS=""
 
 
 dnl ========================================================================
@@ -78,6 +78,9 @@ dnl ========================================================================
 dnl Checks for library functions.
 AC_CHECK_FUNCS(gettimeofday select strdup usleep)
 
+AC_CHECK_LIB(c, dlopen, foo=bar, \
+  AC_CHECK_LIB(dl, dlopen, GIIDLLIBS="$GIIDLLIBS -ldl"))
+
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
@@ -115,6 +118,7 @@ AC_SUBST(gii_confdir)
 AC_SUBST(gii_libdir)
 AC_SUBST(gii_conffile)
 AC_SUBST(DLLEXT)
+AC_SUBST(GIIDLLIBS)
 AC_SUBST(INPUTSUBDIRS)
 
 AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")

@@ -12,4 +12,4 @@ giiconfdatadir = @gii_confdir@
 giiconfdata_DATA = libgii.conf
 
 ABSOLUTE_TOPDIR = `pwd`
-libgii_la_LIBADD = -L${ABSOLUTE_TOPDIR}/gg/.libs -lgg
+libgii_la_LIBADD = -L${ABSOLUTE_TOPDIR}/gg/.libs -lgg @GIIDLLIBS@

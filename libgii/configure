@@ -787,8 +787,8 @@ gii_confdir="/etc/ggi"
 gii_libdir="/usr/local/lib/ggi"
 gii_conffile="libgii.conf"
 DLLEXT="so"
-
 use_debug="yes"
+GIIDLLIBS=""
 
 
 
@@ -2085,13 +2085,95 @@ fi
 done
 
 
+echo $ac_n "checking for dlopen in -lc""... $ac_c" 1>&6
+echo "configure:2090: checking for dlopen in -lc" >&5
+ac_lib_var=`echo c'_'dlopen | sed 'y%./+-%__p_%'`
+if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
+  echo $ac_n "(cached) $ac_c" 1>&6
+else
+  ac_save_LIBS="$LIBS"
+LIBS="-lc  $LIBS"
+cat > conftest.$ac_ext <<EOF
+#line 2098 "configure"
+#include "confdefs.h"
+/* Override any gcc2 internal prototype to avoid an error.  */
+/* We use char because int might match the return type of a gcc2
+    builtin and then its argument prototype would still apply.  */
+char dlopen();
+
+int main() {
+dlopen()
+; return 0; }
+EOF
+if { (eval echo configure:2109: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+  rm -rf conftest*
+  eval "ac_cv_lib_$ac_lib_var=yes"
+else
+  echo "configure: failed program was:" >&5
+  cat conftest.$ac_ext >&5
+  rm -rf conftest*
+  eval "ac_cv_lib_$ac_lib_var=no"
+fi
+rm -f conftest*
+LIBS="$ac_save_LIBS"
+
+fi
+if eval "test \"`echo '$ac_cv_lib_'$ac_lib_var`\" = yes"; then
+  echo "$ac_t""yes" 1>&6
+  foo=bar
+else
+  echo "$ac_t""no" 1>&6
+\
+  echo $ac_n "checking for dlopen in -ldl""... $ac_c" 1>&6
+echo "configure:2129: checking for dlopen in -ldl" >&5
+ac_lib_var=`echo dl'_'dlopen | sed 'y%./+-%__p_%'`
+if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
+  echo $ac_n "(cached) $ac_c" 1>&6
+else
+  ac_save_LIBS="$LIBS"
+LIBS="-ldl  $LIBS"
+cat > conftest.$ac_ext <<EOF
+#line 2137 "configure"
+#include "confdefs.h"
+/* Override any gcc2 internal prototype to avoid an error.  */
+/* We use char because int might match the return type of a gcc2
+    builtin and then its argument prototype would still apply.  */
+char dlopen();
+
+int main() {
+dlopen()
+; return 0; }
+EOF
+if { (eval echo configure:2148: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+  rm -rf conftest*
+  eval "ac_cv_lib_$ac_lib_var=yes"
+else
+  echo "configure: failed program was:" >&5
+  cat conftest.$ac_ext >&5
+  rm -rf conftest*
+  eval "ac_cv_lib_$ac_lib_var=no"
+fi
+rm -f conftest*
+LIBS="$ac_save_LIBS"
+
+fi
+if eval "test \"`echo '$ac_cv_lib_'$ac_lib_var`\" = yes"; then
+  echo "$ac_t""yes" 1>&6
+  GIIDLLIBS="$GIIDLLIBS -ldl"
+else
+  echo "$ac_t""no" 1>&6
+fi
+
+fi
+
+
 
 
 INPUTSUBDIRS=""
 
 
 echo $ac_n "checking if we should build stdio inputlib""... $ac_c" 1>&6
-echo "configure:2095: checking if we should build stdio inputlib" >&5
+echo "configure:2177: checking if we should build stdio inputlib" >&5
 if test "x$ac_cv_header_unistd_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
   echo "$ac_t""yes" 1>&6
@@ -2100,7 +2182,7 @@ else
 fi
 
 echo $ac_n "checking if we should build pcjoy inputlib""... $ac_c" 1>&6
-echo "configure:2104: checking if we should build pcjoy inputlib" >&5
+echo "configure:2186: checking if we should build pcjoy inputlib" >&5
 if test "x$ac_cv_header_unistd_h" = "xyes" \
      -a "x$ac_cv_header_asm_io_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
@@ -2110,9 +2192,10 @@ else
 fi
 
 echo $ac_n "checking if we should build null inputlib""... $ac_c" 1>&6
-echo "configure:2114: checking if we should build null inputlib" >&5
+echo "configure:2196: checking if we should build null inputlib" >&5
 INPUTSUBDIRS="$INPUTSUBDIRS null"
 echo "$ac_t""yes" 1>&6
+
 
 
 
@@ -2312,6 +2395,7 @@ s%@gii_confdir@%$gii_confdir%g
 s%@gii_libdir@%$gii_libdir%g
 s%@gii_conffile@%$gii_conffile%g
 s%@DLLEXT@%$DLLEXT%g
+s%@GIIDLLIBS@%$GIIDLLIBS%g
 s%@INPUTSUBDIRS@%$INPUTSUBDIRS%g
 
 CEOF
