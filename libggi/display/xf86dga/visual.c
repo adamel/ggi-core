@@ -235,7 +235,8 @@ static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 		goto out_freegc;
 
 	err = _ggi_physz_parse_option(options[OPT_PHYSZ].result,
-			       &(priv->x.physzflags), &(priv->x.physz));
+				      &(priv->x.physzflags),
+				      &(priv->x.physz));
 	if (err != GGI_OK)
 		goto out_freegc;
 
@@ -372,20 +373,19 @@ static int GGIclose(ggi_visual * vis, struct ggi_dlhandle *dlh)
 }
 
 
-EXPORTFUNC
-int GGIdl_xf86dga(int func, void **funcptr);
+EXPORTFUNC int GGIdl_xf86dga(int func, void **funcptr);
 
 int GGIdl_xf86dga(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
-		*funcptr = GGIopen;
+		*funcptr = (void *) GGIopen;
 		return 0;
 	case GGIFUNC_exit:
 		*funcptr = NULL;
 		return 0;
 	case GGIFUNC_close:
-		*funcptr = GGIclose;
+		*funcptr = (void *) GGIclose;
 		return 0;
 	default:
 		*funcptr = NULL;
