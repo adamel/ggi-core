@@ -202,13 +202,11 @@ static int _ggi_clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1,
 			y0 = y;
 			outcode(first,x0,y0);
 			*clip_first = 1;
-			*clip_last = 0;
 		} else {
 			x1 = x;
 			y1 = y;
 			last = code;
 			outcode(last,x1,y1);
-			*clip_first = 0;
 			*clip_last = 1;
 		}
 
