@@ -77,5 +77,6 @@ int DDCheckMode(ggi_visual *vis, ggi_mode *mode);
 char *DDLock(void);
 HRESULT DDUnlock(void);
 HRESULT DDMessageBox(HWND hWnd, LPCTSTR text, LPCTSTR caption);
+void GetScreenParams(int *depth, int *width, int *height);
 
 __END_DECLS
