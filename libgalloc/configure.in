@@ -17,7 +17,7 @@ dnl Set some defaults
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-galloc_conffile="libggigalloc.conf"
+galloc_conffile="galloc.conf"
 ggi_subdir="ggi"
 
 use_debug="yes"
@@ -301,7 +301,7 @@ demos/Makefile
 doc/Makefile
 doc/man/Makefile
 m4/Makefile
-libggigalloc.conf
+galloc.conf
 )
 
 if test "$ggi_missing_part" = "yes"; then 

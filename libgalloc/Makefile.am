@@ -3,8 +3,8 @@ AUTOMAKE_OPTIONS = 1.4 foreign
 SUBDIRS = mmutil galloc include display demos doc m4
 
 ggiconfdatadir = $(sysconfdir)/$(ggi_subdir)
-ggiconfdata_DATA = libggigalloc.conf
+ggiconfdata_DATA = galloc.conf
 
-DISTCLEANFILES = libggigalloc.conf
+DISTCLEANFILES = galloc.conf
 
 EXTRA_DIST = autogen.sh
