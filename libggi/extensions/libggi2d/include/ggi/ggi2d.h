@@ -21,7 +21,7 @@
 #ifndef __GGI_GGI2D_H
 #define __GGI_GGI2D_H
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 /*----------------------------------------------------------------------*/
 
