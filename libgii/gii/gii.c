@@ -589,9 +589,8 @@ _giiPollall(struct gii_input *inp, gii_event_mask mask, void *arg)
 	return retmask;
 }
 
-/*
- * ** Add a new device to an input source **
- * Return it's origin, or 0 if not valid.
+/* Add a new device to an input source and
+ * return its origin, or 0 on error.
  */
 uint32 _giiRegisterDevice(gii_input *inp,
 			  gii_cmddata_getdevinfo  *dev,
@@ -614,8 +613,7 @@ uint32 _giiRegisterDevice(gii_input *inp,
 	return 0;
 }
 
-/*
- * ** Remove a device given by it's origin
+/* Remove a device given by its origin.
  */
 int _giiUnregisterDevice(gii_input *inp, uint32 origin) {
 
