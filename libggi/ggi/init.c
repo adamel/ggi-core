@@ -4,7 +4,7 @@
    LibGGI initialization.
 
    Copyright (C) 1997 Jason McMullan		[jmcc@ggi-project.org]
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -52,10 +52,21 @@ static struct {
 } _ggiVisuals;	/* This is for remembering visuals. */
 
 static int            _ggiLibIsUp      = 0;
-static char           ggiconfstub[512] = GGICONFFILE;
-static char          *ggiconffile      = ggiconfstub+GGITAGLEN;
+static char           ggiconfstub[512] = GGICONFDIR;
+static char          *ggiconfdir       = ggiconfstub + GGITAGLEN;
 static int            numextensions    = 0;
 static ggi_extension *_ggiExtension    = NULL;
+
+
+/* 
+ * Returns the directory where global config files are kept
+ */
+
+const char *ggiGetConfDir(void)
+{
+	return ggiconfdir;
+}
+
 
 /*
  * Initalize the strutures for the library
@@ -64,8 +75,9 @@ static ggi_extension *_ggiExtension    = NULL;
 int ggiInit(void)
 {
 	int err;
-	const char *str;
-	
+	const char *str, *confdir;
+	char *conffile;
+
 	_ggiLibIsUp++;
 	if (_ggiLibIsUp > 1) return 0;	/* Initialize only at first call. */
 
@@ -105,11 +117,20 @@ int ggiInit(void)
 		_ggiSetDefaultMode(str);
 	}
 
-	err = ggLoadConfig(ggiconffile, &_ggiConfigHandle);
-	if (err == GGI_OK)
-		return GGI_OK;
-
-	fprintf(stderr,"LibGGI: couldn't open %s.\n", ggiconffile);
+	confdir = ggiGetConfDir();
+	conffile = malloc(strlen(confdir) + 1 + strlen(GGICONFFILE)+1);
+	if (!conffile) {
+		fprintf(stderr, "LibGGI: unable to allocate memory for config filename.\n");
+	} else {
+		sprintf(conffile, "%s/%s", confdir, GGICONFFILE);
+		err = ggLoadConfig(conffile, &_ggiConfigHandle);
+		if (err == GGI_OK) {
+			free(conffile);
+			return GGI_OK;
+		}
+		fprintf(stderr,"LibGGI: couldn't open %s.\n", conffile);
+		free(conffile);
+	}
 
 	ggLockDestroy(_ggiVisuals.mutex);
 	ggLockDestroy(_ggi_global_lock);

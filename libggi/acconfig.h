@@ -1,8 +1,11 @@
 /* Tag to identify path to libggi.conf */
 #define GGIPATHTAG	FIXME_DEFINE_THIS!
 
-/* Tag plus full path to libggi.conf */
+/* Name of LibGGI master config file */
 #define GGICONFFILE	FIXME_DEFINE_THIS!
+
+/* Tag plus path to config dir */
+#define GGICONFDIR	FIXME_DEFINE_THIS!
 
 /* The length of the tag */
 #define GGITAGLEN	FIXME_DEFINE_THIS!

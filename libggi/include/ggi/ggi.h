@@ -326,8 +326,12 @@ typedef struct {
 */
 __BEGIN_DECLS
 
+/* Get the master config dir
+ */
+const char *ggiGetConfDir(void);
+
 /* Enter and leave the library
- */ 
+ */
 int  ggiInit(void);
 int  ggiExit(void);
 void ggiPanic(const char *format,...);
