@@ -31,6 +31,23 @@
 #include "../common/mansync.inc"	/* FIXME: we include all the mansync stuff twice */
 
 
+void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
+	int i;
+
+	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+#ifndef NO_SHM
+		if (xhook->shminfo.shmid!=-1) {	
+			XShmDetach(xhook->display, &(xhook->shminfo));
+			DPRINT("Detach\n");
+			if (LIBGGI_DBLIST(vis)->app.bufs[i]->write!=NULL) {
+				shmdt(LIBGGI_DBLIST(vis)->app.bufs[i]->write);
+			}
+		}
+#endif
+		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+	}
+}
+
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	struct Xhooks *xinfo;
@@ -111,16 +128,10 @@ int GGIdlcleanup(ggi_visual *vis)
 	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
 		if (xinfo->cmap)
 			XFreeColormap(xinfo->display,xinfo->cmap);
-#ifndef NO_SHM
-		if (xinfo->shminfo.shmid!=-1) {
-			XShmDetach(xinfo->display, &(xinfo->shminfo));
-			if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-				shmdt(LIBGGI_FB_LINEAR(vis));
-			}
-		}
-#endif		
-		if (xinfo->ximage)
+		if (xinfo->ximage) {
 			XDestroyImage(xinfo->ximage);
+			_GGIfreedbs(vis, xinfo);
+		}
 		if (xinfo->gc)
 			XFreeGC(xinfo->display,xinfo->gc);
 		if (xinfo->window)

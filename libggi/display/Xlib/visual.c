@@ -88,10 +88,13 @@ int GGIdlcleanup(ggi_visual *vis)
 	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
 		if (xinfo->cmap)
 			XFreeColormap(xinfo->display,xinfo->cmap);
-		if (xinfo->gc)
+		if (xinfo->gc) {
 			XFreeGC(xinfo->display,xinfo->gc);
+			XFreeGC(xinfo->display,xinfo->tempgc);
+		}
 		if (xinfo->window) 
 			XDestroyWindow(xinfo->display,xinfo->window);
+		XSync(xinfo->display,0);
 		if (xinfo->display)
 			XCloseDisplay(xinfo->display);
 		free(LIBGGI_PRIVATE(vis));

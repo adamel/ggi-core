@@ -362,19 +362,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #ifdef GGI_X_TARGET
 	if (xhook->ximage)
 		XDestroyImage(xhook->ximage);
-
-	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
-#ifndef NO_SHM
-		if (xhook->shminfo.shmid!=-1) {	
-			XShmDetach(xhook->display, &(xhook->shminfo));
-			DPRINT("Detach\n");
-			if (LIBGGI_DBLIST(vis)->app.bufs[i]->write!=NULL) {
-				shmdt(LIBGGI_DBLIST(vis)->app.bufs[i]->write);
-			}
-		}
-#endif
-		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
-	}
+	_GGIfreedbs(vis, xhook);
 #endif /* GGI_X_TARGET */
 
 	xhook->window = XCreateSimpleWindow (xhook->display,
