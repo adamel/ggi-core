@@ -296,8 +296,28 @@ AC_FUNC_VPRINTF
 
 dnl Must undefine select here :-(
 unset ac_cv_func_select
-AC_CHECK_FUNCS(select pipe fcntl signal sigaction	\
-	readlink sched_yield inet_aton 			\
+
+  AC_MSG_CHECKING([for select in -lwsock32])
+  SAVELIBS="$LIBS"
+  LIBS="$LIBS -lwsock32"
+  AC_TRY_LINK([
+#include <winsock.h>
+],[
+select(1, NULL, NULL, NULL, NULL);
+],
+    SELECTLIBS="$SELECTLIBS -lwsock32"
+    NETLIBS="$NETLIBS -lwsock32"
+    ac_cv_func_select=yes
+    AC_MSG_RESULT(yes),
+    AC_MSG_RESULT(no))
+  LIBS="$SAVELIBS"
+
+if test "x$ac_cv_func_select" = "xno"; then
+	AC_CHECK_FUNCS(select)
+fi
+
+AC_CHECK_FUNCS(pipe fcntl signal sigaction	\
+	readlink sched_yield inet_aton		\
 	atexit on_exit connect gethostbyname)
 
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
@@ -372,23 +392,6 @@ if test "x$ac_cv_func_atexit" = "xno"; then
   fi
 else
   GG_ATEXIT=""
-fi
-
-if test "x$ac_cv_func_select" = "xno"; then
-  AC_MSG_CHECKING([for select in -lwsock32])
-  SAVELIBS="$LIBS"
-  LIBS="$LIBS -lwsock32"
-  AC_TRY_LINK([
-#include <winsock.h>
-],[
-select(1, NULL, NULL, NULL, NULL);
-],
-    SELECTLIBS="$SELECTLIBS -lwsock32"
-    NETLIBS="$NETLIBS -lwsock32"
-    ac_cv_func_select=yes
-    AC_MSG_RESULT(yes),
-    AC_MSG_RESULT(no))
-  LIBS="$SAVELIBS"
 fi
 
 if test "x$ac_cv_func_connect" = "xno"; then
