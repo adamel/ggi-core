@@ -383,7 +383,7 @@ struct gii_input *    giiOpen(const char *input,...)
 		DPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
 		    ret, target, cp);
 	
-		fname = ggMatchConfig(_giiconfhandle, target, cp);
+		fname = ggMatchConfig(_giiconfhandle, target, NULL);
 
 		if (fname==NULL) {
 			fprintf(stderr, "LibGII: libgii.conf doesn't have an entry for: %s\n", target);
@@ -413,8 +413,6 @@ struct gii_input *    giiOpen(const char *input,...)
 		ret->dlhand->input = ret;
 	} while(0);
 
-	if (ret->targetcan==0)
-		DPRINT_LIBS("Bogus target %p loaded ... targetcan==0.\n",ret);
 	return ret;
 }
 
@@ -454,7 +452,7 @@ int	giiClose(struct gii_input *inp)
  */
 struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 {
-	DPRINT_LIBS("giiJoinInputs called for %p and %p.\n",inp,inp2);
+	DPRINT_EVENTS("giiJoinInputs called for %p and %p.\n",inp,inp2);
 
 	if (!inp)  return inp2;
 	if (!inp2) return inp;
@@ -480,7 +478,7 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 	fd_set	hlpfd;
 	int i,max;
 	
-	DPRINT_LIBS("giiGetSelectFdset called for %p.\n",inp);
+	DPRINT_EVENTS("giiGetSelectFdset called for %p.\n",inp);
 	FD_ZERO(readfds);max=0;
 	if (haspolled) *haspolled=0;
 
@@ -508,21 +506,20 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 static gii_event_mask giiPollall(struct gii_input *inp,gii_event_mask mask)
 {
 	struct gii_input *curr;
-	gii_event_mask	max,xx;
+	gii_event_mask max = 0;
 	
-	DPRINT_LIBS("giiPollAll called for %p mask %08x.\n",inp,mask);
-	max=0;
+	DPRINT_EVENTS("giiPollAll called for %p mask %08x.\n",inp,mask);
 
 	if (!(curr=inp)) return 0;
 	do {
-		if ( (curr->curreventmask & mask) && curr->GIIeventpoll)
-		{
+		if ( (curr->curreventmask & mask) && curr->GIIeventpoll) {
+			int ret;
 			/* This is expected to do the following:
 			 * 1. queue all pending events.
 			 * 2. return the or-ed mask of all queued events
 			 */
-			xx=curr->GIIeventpoll(curr);
-			max|=xx;
+			ret = curr->GIIeventpoll(curr);
+			max |= ret;
 		}
 		curr=curr->next;
 
@@ -734,7 +731,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 {
 	struct gii_input *curr = inp;
 
-	EV_TIMESTAMP(event);
+	GII_EV_TIMESTAMP(event);
 
 	LIBGII_APPASSERT(inp != NULL, "giiEventSend: inp is NULL");
 
