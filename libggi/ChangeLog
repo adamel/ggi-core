@@ -1,3 +1,15 @@
+1999-05-15 Marcus Sundberg [marcus@ggi-project.org]
+
+	* README, doc/env.txt, doc/targets.txt:
+	Doc updates.
+
+	* doc/docbook/libggi-api.sgml, doc/man/ggiGetSelectFdset.3ggi, doc/man/Makefile.am:
+	Removed ggiGetSelectFdset.
+
+	* display/X/mode.inc:
+	Fixed to work when local and remote machines have different
+	endianness.
+
 1999-05-14 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
