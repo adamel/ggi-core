@@ -32,7 +32,6 @@
 int GGI_genkgi_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 {
 	if (1) {
-#ifndef GENKGI_USE_PPBUF
 		struct kgi_line arg;
 		arg.x = x;
 		arg.y = y + vis->w_frame_num*LIBGGI_VIRTY(vis);
@@ -42,17 +41,6 @@ int GGI_genkgi_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 		if ( vis->opdisplay->kgicommand(vis, (int)ACCEL_DRAWLINE, &arg) == 0) {
 			return GGI_OK;
 		}
-#endif
-#ifdef GENKGI_USE_PPBUF
-		GENKGI_PP_SETUP(struct kgi_line, ACCEL_DRAWLINE);
-		
-		temp->x = x;
-		temp->y = y;
-		temp->x2 = x2;
-		temp->y2 = y2;
-		
-		GENKGI_PP_FINISH(struct kgi_line);
-#endif
 		
 		vis->opdraw->drawline = GENKGI_PRIV(vis)->drawline;
 	}

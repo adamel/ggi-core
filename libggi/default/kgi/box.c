@@ -34,7 +34,6 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	GGIDPRINT_DRAW("GGI_genkgi_drawbox() called\n");
 	if (1) 
 	{
-#ifndef GENKGI_USE_PPBUF
 		struct kgi_box arg;
 		arg.x = x;
 		arg.y = y + vis->w_frame_num*LIBGGI_VIRTY(vis);
@@ -45,17 +44,6 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 			GGIDPRINT_DRAW("GGI_genkgi_drawbox() success!\n");
 			return GGI_OK;
 		}
-#endif
-#ifdef GENKGI_USE_PPBUF
-		GENKGI_PP_SETUP(struct kgi_box, ACCEL_DRAWBOX);
-		
-		temp->x = x;
-		temp->y = y;
-		temp->w = w;
-		temp->h = h;
-		
-		GENKGI_PP_FINISH(struct kgi_box);
-#endif
 		
 		vis->opdraw->drawbox = GENKGI_PRIV(vis)->drawbox;
 	}
