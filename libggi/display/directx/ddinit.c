@@ -416,9 +416,13 @@ int DDCheckMode(ggi_visual *vis, ggi_mode * mode)
 	case 32:
 		deftype = GT_32BIT;
 		break;
+	default:
+		deftype = GT_AUTO;
+		err = -1;
+		break;
 	}
 
-	if (GT_DEPTH(mode->graphtype) == GGI_AUTO) {
+	if (GT_DEPTH(mode->graphtype) == GT_AUTO) {
 		mode->graphtype = deftype;
 	}
 
