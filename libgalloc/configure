@@ -3311,7 +3311,7 @@ LIBS="$ac_save_LIBS"
 fi
 if eval "test \"`echo '$ac_cv_lib_'$ac_lib_var`\" = yes"; then
   echo "$ac_t""yes" 1>&6
-  terminfolibs="-l$curseslib"
+  terminfo_LIBS="-l$curseslib"
 else
   echo "$ac_t""no" 1>&6
 build_terminfo_target=no
@@ -3366,6 +3366,8 @@ EOF
     CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
   fi
 fi
+
+
 
 
 
@@ -3590,6 +3592,7 @@ s%@X_LIBS@%$X_LIBS%g
 s%@X_EXTRA_LIBS@%$X_EXTRA_LIBS%g
 s%@DISPLAYSUBDIRS@%$DISPLAYSUBDIRS%g
 s%@DEFAULTSUBDIRS@%$DEFAULTSUBDIRS%g
+s%@terminfo_LIBS@%$terminfo_LIBS%g
 s%@ggi_libdir@%$ggi_libdir%g
 s%@ggi_confdir@%$ggi_confdir%g
 

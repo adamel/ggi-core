@@ -164,7 +164,7 @@ if test "x$build_terminfo_target" != "xno"; then
         build_terminfo_target="no")))
   if test -n "$curseslib"; then
     AC_CHECK_LIB($curseslib, set_term,
-        terminfolibs="-l$curseslib",
+        terminfo_LIBS="-l$curseslib",
         build_terminfo_target=no)
   fi
 fi
@@ -223,6 +223,8 @@ dnl Write output
 
 AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
+
+AC_SUBST(terminfo_LIBS)
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
