@@ -1,3 +1,12 @@
+1999-02-19 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/gii.c, gii/unix.c, include/ggi/internal/gii.h, filter/*/filter.c, input/*/*.c:
+ 	LibGII Optimizations:
+	Pass fd_set with readable fds to _giiPollall() so the inputlib
+	doesn't have to	select() again.
+	Cache maxfd, fdset, curreventmask, targetcan and flags for entire
+	input chains so we don't have to re-generate them all the time.
+
 1999-02-17 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
