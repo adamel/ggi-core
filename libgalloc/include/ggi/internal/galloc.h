@@ -46,42 +46,28 @@ IMPORTVAR ggi_extid _gallocID;
 __END_DECLS
 
 
-/* Old typedefs for callbacks used by templates.c.  
-   Will be replaced when we move to new templates.
-*/
-typedef int (GACheck_callback)(ggi_visual_t vis,
-			       ggiGA_resource_handle handle,
-			       ggiGA_resource_handle compound,
-			       ggiGA_resource_handle lastmode,
-			       void **checkstate);
-typedef int (GASet_callback)(ggi_visual_t vis, 
-			     ggiGA_resource_handle handle,
-			     ggiGA_resource_handle compound,
-			     ggiGA_resource_handle lastmode,
-			     void **setstate);
+struct ggiGA_template_state {
+	ggiGA_resource_handle	mode;
+	ggiGA_resource_list	haslist;
+};
 
-typedef int (GARelease_callback)(ggi_visual_t vis,
-                                 ggiGA_resource_handle handle);
-
-
-/* Old prototypes for functions provided by templates.c.  
-   Will be discarded when we move to new templates.
-*/
 int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
-			ggiGA_resource_list *result, GACheck_callback *check);
+			ggiGA_resource_list *result,
+			struct ggiGA_template_state *state, void *privstate);
 
 int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
-		      ggiGA_resource_list *result, GASet_callback *set);
+		      ggiGA_resource_list *result,
+		      struct ggiGA_template_state *state, void *privstate);
 
 int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			  ggiGA_resource_handle *handle,
-			  GARelease_callback *release);
-
+			  struct ggiGA_template_state *state,
+			  void *privstate);
 
 /* Template callback flags, used to decide whether to call a 
  * callback function, and inside a callback function to figure out
- * why/when it has been called.  See the ggiGA_callback inline function
- * in templates.c.
+ * why/when it has been called.  See the do_callback inline function
+ * in templates.c for an understanding of the control flow.
  */
 enum ggiGA_callback_command {
   GA_CB_MATCH =		0x00000001, /* Call when doing rough match */
@@ -95,13 +81,9 @@ enum ggiGA_callback_command {
   GA_CB_RELEASE =       0x00000100  /* Call to permanently release resources */
 };
 
-
-/* Typedefs for template callback functions. */
-struct ggiGA_template_state {
-	ggiGA_resource_handle firstmode;
-};
 struct ggiGA_taghead;				/* needed for prototype. */
 typedef struct ggiGA_taghead *ggiGA_taghead_t;	/* needed for prototype. */
+
 typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     ggiGA_resource_list reslist,
 				     enum ggiGA_callback_command command,
@@ -109,8 +91,8 @@ typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     ggiGA_resource_handle head,
 				     ggiGA_taghead_t taghead,
 				     ggiGA_resource_handle has,
-				     struct ggiGA_template_state **state,
-				     void **privstate);
+				     struct ggiGA_template_state *state,
+				     void *privstate);
 
 /* Prototypes for functions available in templates.c: 
  */
@@ -135,9 +117,10 @@ ggiGA_reslist_callback ggiGA_default_set;
 ggiGA_reslist_callback ggiGA_default_unset;
 ggiGA_reslist_callback ggiGA_default_release;
 
-/* Internal data type.  Nothing but GAlloc may manipulate these things.
-   Any access to these things must be through GAlloc API functions.
-   This keeps us from losing our minds.  */
+/* Internal data type.  Nothing but LibGAlloc sublibs may manipulate these 
+ * structures directly.  Any other access to these structures must be 
+ * through LibGAlloc API functions.  This keeps us from losing our minds.  
+ */
 #define GA_RESOURCE_COMMON_MEMBERS \
 	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */      \
 	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */     \
@@ -152,21 +135,23 @@ ggiGA_reslist_callback ggiGA_default_release;
 
 struct ggiGA_resource {
 
+	/* As above. */
 	GA_RESOURCE_COMMON_MEMBERS;
 
-	/* Will accept types of storage */
+	/* Storage type actually allocated. */
 	enum ggiGA_storage_type storage_ok;
+
+	/* Flags describing the sharing of the storage with other resources */
 	enum ggiGA_storage_share storage_share;
 
-	/* next resource -- see typedef in ggi/galloc.h */
+	/* next resource in list -- see typedef in ggi/galloc.h */
 	ggiGA_resource_handle next;
 
 	/* The visual this resource contains to */
 	ggi_visual_t vis;        
 
-	/* usage-counter: 0 indicates, that the resource is
-	 * not or have to be allocated. counter > 1 means,
-	 * that this resource is SHARED.
+	/* usage-counter for this instance of the structure.  Structures
+	 * should not be freed unless it is 0.
 	 */
 	int res_count;
 
@@ -179,23 +164,37 @@ struct ggiGA_resource {
 	/* the properties of this resource */
 	struct ggiGA_resource_props *props;
 
+	/* Target or resource-type-specific properties can be put here.  This
+	 * area is respected by all the list manipulation functions and treated
+	 * identically to the props area.  Note GA_RT_FRAME resources use this 
+	 * area, so it is not available for re-use in GA_RT_FRAME resources.
+	 */
 	void *priv;
 	size_t priv_size;
 };
 
 /* Alternative view of contents for special internal list structure
  * resources (tag group heads).  Please never alloc sizeof(*ggiGA_taghead_t),
- * always alloc sizeof(struct ggiGA_resource).
+ * always alloc sizeof(struct ggiGA_resource) which is the larger of the two.
  */
 struct ggiGA_taghead {
+
 	GA_RESOURCE_COMMON_MEMBERS;
+
+	/* The tag group which this is the head of. */
 	int tag2;
+
+	/* Links into the ring formed when tag group tag2 is parsed. */
 	ggiGA_resource_handle left2, right2;
+
+	/* Flags defining the semantic of the tag group head */
 	int flags;
-  /* Flag: if set, the resources must still be of the same type, so they can
-   * be shared in the superior tag group, but storage should not overlap
-   * among resources in this tag group.
-   */
+
+	/* If GA_TAGHEAD_EXCLUSIVE is set, the resources must still be 
+	 * use the same type of storage as they must in a normal tag group, 
+	 * such they can be shared.  However, storage should not overlap
+	 * among resources in this tag group.
+	 */
 #define GA_TAGHEAD_EXCLUSIVE	0x0001
 };
 
@@ -208,35 +207,43 @@ typedef int (GARelease)(ggi_visual_t vis, ggiGA_resource_list *list,
 			ggiGA_resource_handle *handle);
 typedef int (GAanprintf)(ggi_visual_t vis, ggiGA_resource_list request, 
 			 size_t size, char *format, char **out);
+
 /* This one is private, for use by ggiGAAddMode */
 typedef int (GA_Mode)(ggi_visual_t vis, ggiGA_resource_handle *out);
 
 /* This one is private, for use by  ggiGASearchShareable */
 typedef int (GACheckIfShareable)(ggi_visual_t vis,
-			    ggiGA_resource_handle reshandle,
-			    ggiGA_resource_handle tocompare);
+				 ggiGA_resource_handle reshandle,
+				 ggiGA_resource_handle tocompare);
 
 typedef struct gallocpriv {
-	GACheck		*check;
-	GASet		*set;
-	GARelease	*release;
-	GAanprintf	*anprintf;
-	GA_Mode		*_mode;
+	GACheck			*check;
+	GASet			*set;
+	GARelease		*release;
+	GAanprintf		*anprintf;
+	GA_Mode			*_mode;
 	GACheckIfShareable	*checkifshareable;
 
 	/* The list of currently allocated resources in this visual */
 	ggiGA_resource_list current_reslist;
 
+	/* This contains a copy of the last successful request list 
+	 * to ggiGASet, in case the user loses it.
+	 */
+	ggiGA_resource_list current_reqlist;
+
 	/* This is the master copy of the list representing resources 
-	   available on the visual. */
+	 * available on the visual. 
+	 */
 	ggiGA_resource_list haslist;
 
 	/* callback functions used by default on this visual. */
 	ggiGA_reslist_callback *default_callbacks[9];
 
-	/* pointer to the dummyfunc() */
+	/* pointer to the dummyfunc() used for selective overloading. */
 	void *dummy;
 
+	/* pointers to strings used by ggiGAanprintf */
 	char **rtstrings;
 	char ***rtsubstrings;
 
@@ -244,21 +251,20 @@ typedef struct gallocpriv {
 	void *priv;
 } gallocpriv;
 
-
 /* Used to access the gallocpriv structure for a particular visual. */
 #define LIBGGI_GALLOCEXT(vis)	((gallocpriv *)LIBGGI_EXT((vis),_gallocID))
 #define GA_RESLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reslist
+#define GA_REQLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reqlist
 #define GA_HASLIST(vis)	LIBGGI_GALLOCEXT(vis)->haslist
+#define GA_PRIV(vis)	LIBGGI_GALLOCEXT(vis)->priv
 
-
+/* Stuff that is potentially useful to get non-LibGAlloc sublibs out
+ * of sticky situations is separated into a separate include file.
+ */
 #include <ggi/internal/galloc_ops.h>
 
+/* Default strings for ggiGAanprintf */
 
-
-/* ACTUALLY INTERNAL STUFF */
-
-
-/* Strings for ggiGAAnprintf */
 #define GA_RTSTRINGS \
         "Unspecified Type",         /* GA_RT_DONTCARE  */     \
 	"Main Framebuffer",         /* GA_RT_FRAME     */     \
@@ -376,5 +382,3 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 
 #endif /* _GGI_GALLOC_INT_H */
-
-

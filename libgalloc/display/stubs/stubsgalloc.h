@@ -55,7 +55,6 @@ GA_Mode			GALLOC_Stubs__Mode;
 
 extern ggiGA_resource_list stubs_haslist;
 
-
 ggiGA_reslist_callback stubs_galloc_check_mode;
 ggiGA_reslist_callback stubs_galloc_check_cladbuf;
 ggiGA_reslist_callback stubs_galloc_set_mode;

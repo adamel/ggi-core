@@ -270,33 +270,51 @@ ggiGA_resource_handle <parameter/handle/</paramdef>
 <para>
 These functions allow a LibGAlloc request list to be gotten,
 verified, and actuated.  The first three functions take the visual
-being manipulated as the first argument.
+being manipulated as the first argument <parameter/vis/.
 </para>
 
 <para>
 ggiGACheck will ask the visual if it can support all the resources listed
-in request.  If not NULL, result will be filled with a list containing a
-description of the resources and whether they can or cannot be allocated.  
-In the result list, values of the resources may have been adjusted
+in <parameter/request/.  If not NULL, <parameter/result/ will be pointed to
+a new list filled with descriptions of the resources and whether they can 
+or cannot be allocated.  If <parameter/result/ was already pointing at a
+list (make sure to initialize it!) that list will be gracefully emptied.
+As a special case, if <parameter/result/ points to <parameter/request/, 
+the results will be placed into the given list without changing any handle
+values in the list.
+</para>
+In ggiGACheck's result list, properties of the resources may have been adjusted
 according to LibGAlloc's rules for request list processing and automatic
-sizing.
+sizing: in a successful resource, only GGI_AUTOS and values in resources
+with caps will have been adjusted.  In a failed resource, other values
+are adjusted.  However, the properties of resources that have been flagged 
+immutable will not be altered.
 </para>
 <para>  
-In the event that the list contains requests which cannot be honored, that
-resource is marked as a failure and any resources after it in the list are
-unchanged and have not been checked.  However, you are guaranteed even in
-the presence of a failure that a list consisting of all the requests
-before the first failure in the list would succeed if passed to ggiGASet.
-(As long as there is at least one successful GA_RT_FRAME resource in the
+In the event that the list contains a resource request which cannot be 
+honored, that resource is marked as a failure and any resources after it 
+(excepting their own cap, if they have one) may or may not have been 
+checked, and their properties are not altered.  However, you are guaranteed 
+even in the presence of a failure that a list consisting of all the requests 
+before the first failure in the list would succeed if passed to ggiGASet.  
+(As long as there is at least one successful GA_RT_FRAME resource in the 
 list, and provided nothing is done to alter the visual in the meantime.)
 </para>
 <para>
 ggiGASet will ggiGACheck a list, and, if there are no failures, it will
 allocate resources for any requests in the list.  It will not initialize
-any of these resources, except for the main video mode.  Look to
-extensions supporting the given resource type to provide initialization
-and activation API functions for the given resource once it has been
-allocated, LibGAlloc does not do that.
+any of these resources, except for those directly relevant to the core
+LibGGI API (the main video mode and accelerator resources for the basic
+set of LibGGI drawing operations).  Look to extensions supporting the given 
+resource type to provide initialization and activation API functions for 
+the given resource once it has been allocated, LibGAlloc does not do that.
+</para>
+<para>
+In the event of a failure when it calls ggiGACheck, the returned results
+of ggiGASet differ subtly from those that would be returned by calling
+ggiGACheck directly.  Mainly, ggiGASet does not honor immutable resources,
+and the resulting resources will no longer be marked as immutable and the
+properties therein may have been altered.
 </para>
 <para>
 ggiGAGet will get a copy of the last request list successfully set. The
@@ -317,15 +335,16 @@ using ggiGAHandle.
 <title>Return value</title>
 <para>
 ggiGACheck returns GALLOC_OK (== 0) for success.  GGI_ENOMEM may be 
-returned if the system is out of memory, the return value GALLOC_SPECIFY 
+returned if the system is out of memory, the return value GALLOC_ESPECIFY 
 indicates that one of the requests failed due to incomplete information 
 or there was no GA_RT_FRAME request in the list.
 </para>
 <para>
-ggiGACheck returns GALLOC_OK (== 0) for success.  It should never fail except 
+ggiGASet returns GALLOC_OK (== 0) for success.  It should never fail except 
 for running out of memory, in which case it returns GGI_ENOMEM.  If it is
 passed a list that would not successfully verify with ggiGACheck, ggiGASet
-behaves exactly like ggiGACheck would.
+behaves exactly like ggiGACheck would with the exception of the handling
+of immutable resources.
 </para>
 <para>
 ggiGAGet returns GALLOC_OK (== 0) for success or an error code on failure.

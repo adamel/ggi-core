@@ -138,8 +138,8 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 			     ggiGA_resource_handle head,
 			     ggiGA_taghead_t taghead,
 			     ggiGA_resource_handle has,
-			     struct ggiGA_template_state **state,
-			     void **privstate) {
+			     struct ggiGA_template_state *state,
+			     void *privstate) {
 	ggi_mode mode;
 	int rc;
 
@@ -259,10 +259,12 @@ int stubs_galloc_set_mode (ggi_visual_t vis,
 			   ggiGA_resource_handle head,
 			   ggiGA_taghead_t taghead,
 			   ggiGA_resource_handle has,
-			   struct ggiGA_template_state **state,
-			   void **privstate) {
-	return ggiSetMode(vis, ggiGAGetGGIMode(res));
-}
+			   struct ggiGA_template_state *state,
+			   void *privstate) {
+	if (!(res->res_state & GA_STATE_NORESET))
+		return ggiSetMode(vis, ggiGAGetGGIMode(res));
+	return GALLOC_OK;	/* Already set, nothing to do. */
+}	/* stubs_galloc_set_mode */
 
 
 /* Check for buffers that clad the visual -- they match the 
@@ -276,8 +278,8 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 				ggiGA_resource_handle head,
 				ggiGA_taghead_t taghead,
 				ggiGA_resource_handle has,
-				struct ggiGA_template_state **state,
-				void **privstate) {
+				struct ggiGA_template_state *state,
+				void *privstate) {
 
         int rc;
         struct ggiGA_resource_props *res_p;

@@ -56,230 +56,41 @@
 
 /*-* API Implementation */
 
-int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
-			      ggiGA_resource_handle handle,
-			      ggiGA_resource_handle compound,
-			      ggiGA_resource_handle lastmode,
-			      void **setstate)
-{
-        int rc = GALLOC_EFAILED;
-	struct ggiGA_mode *frame_p;
-        int res_state;
-
-	LIB_ASSERT(handle != NULL);
-
-	fprintf(stderr, "set args %p %p %p %p %p(%p)\n",vis, handle, compound,
-		lastmode, setstate, *setstate);
-
-        GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
-
-	if (handle == lastmode) {
-		if (*setstate == NULL) {
-			/* This is the first callback. */
-			*setstate = malloc(sizeof(int));
-			*((int *)*setstate) = 1;
-			/* We set now for targets like xlib. */
-			rc = GALLOC_OK;
-			goto do_set;
-		} else {
-			/* This is the last callback. */
-			free(*setstate);
-			*setstate = NULL;
-			return GALLOC_OK;
-		}	/* if */
-	}	/* if */
-
-	/* Temporary hacks to keep LibBuf working */
-	switch (ggiGA_FULLTYPE(handle)) {
-	case GA_RT_FRAME:
-	  if (*setstate != NULL) return GALLOC_OK;
-	  break;
-	case GA_RT_RENDERER_DRAWOPS:
-	  rc = GALLOC_OK;
-	  goto skipmode;
-	case GA_RT_BUFFER_ZBUFFER:
-	case GA_RT_BUFFER_ABUFFER:
-	  goto buffer;
-	case GA_RT_BOB_DONTCARE:
-	  goto bob;
-	default:
-	  return GALLOC_EUNAVAILABLE;
-	}	/* if */
-
- do_set:
-	LIB_ASSERT(handle->priv != NULL);
-
-	LIB_ASSERT(ggiGA_TYPE(handle) == GA_RT_FRAME);
-
-	if (!(handle->res_state & GA_STATE_NORESET)) {
-		frame_p = (struct ggiGA_mode *)handle->priv;
-		fprintf(stderr, "calling ggiSetMode %p %p\n", handle, frame_p);
-		rc = ggiSetMode(vis, &(frame_p->mode));
-	}
-
- skipmode:
-
-        res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
-
-	/* No sharing in generic stubs yet, but who knows? */
-        if (handle->res_count > 0) {
-                /* already in use */
-                handle->res_count++;
-                rc = GALLOC_OK;
-                return rc;
-        }       /* if */
-
-	if (rc != GALLOC_OK) {
-		ggiGAFlagFailed(handle);
-		return rc;
-	}       /* if */
-
-        if (rc == GALLOC_OK) {
-	        /* Increase usage-counter */
-                handle->res_count++;
-                handle->vis = vis;
-		ggiGAFlagActive(handle);
-
-		/* Do we have a cap?   If so, flag it so template doesn't
-		   send it back to us. */
-		if (ggiGAIsCap(handle->next)) {
-			ggiGAFlagActive(handle);
-		}	/* if */
-        }       /* if */
-
-        return rc;
-
- buffer: /* Temporary cheezy code */
-	if (lastmode == NULL) return GALLOC_EFAILED;
-	handle->props->size.area.x = 
-	  ((struct ggiGA_mode *)lastmode->priv)->mode.virt.x;
-	handle->props->size.area.y = 
-	  ((struct ggiGA_mode *)lastmode->priv)->mode.virt.y;
-	handle->props->sub.tank.read = 	handle->props->sub.tank.write =
-	  calloc(handle->props->size.area.x * handle->props->size.area.y,
-		 GT_SIZE(handle->props->sub.tank.gt) / 8);
-
-	if (handle->props->sub.tank.read == NULL) return GALLOC_EUNAVAILABLE;
-
-	rc = GALLOC_OK;
-	goto skipmode;
-
- bob:
-	if (ggiGAIsMotor(handle)) {
-	  rc = GALLOC_OK;
-	  goto skipmode;
-	}
-	if (ggiGAIsCarb(handle)) {
-	  handle->props->sub.carb.block = calloc(sizeof(void *), 1);
-	  if (handle->props->sub.carb.block == NULL) 
-	    return GALLOC_EUNAVAILABLE;
-	  handle->props->sub.carb.block[0] = 
-	    calloc(STUBS_GALLOC_BOB_CARB_ROWSIZE, handle->props->qty);
-	  if (handle->props->sub.carb.block[0] == NULL) {
-	    free (handle->props->sub.carb.block);
-	    return GALLOC_EUNAVAILABLE;
-	  }
-	  handle->props->sub.carb.numblock = 1;
-	  rc = GALLOC_OK;
-	  goto skipmode;
-	}
-	handle->props->sub.tank.read = 	handle->props->sub.tank.write =
-	  calloc(handle->props->size.area.x * handle->props->size.area.y,
-		 GT_SIZE(handle->props->sub.tank.gt) / 8);
-	if (handle->props->sub.tank.read == NULL) return GALLOC_EUNAVAILABLE;
-	rc = GALLOC_OK;
-	goto skipmode;
-	
-}	/* GALLOC_Stubs_Set_callback */
-
-
-
-int GALLOC_Stubs_Release_callback(ggi_visual_t vis, 
-				  ggiGA_resource_handle handle)
-{
-	int rc = GALLOC_EFAILED;
-
-	/* Silence compiler warnings */
-	vis = vis;
-
-	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO );
-
-	LIB_ASSERT(handle != NULL);
-
-	if ((handle->res_state & GA_STATE_FAILED) == GA_STATE_FAILED) {
-		/* allocation failed! */
-		rc = GALLOC_OK;
-		return rc;
-	}	/* if */
-
-	handle->res_count--;
-	if (handle->res_count < 0) {
-		/* Never allocated! */
-		handle->res_count = 0;
-		rc = GALLOC_OK;
-		return rc;
-	}	/* if */
-	LIB_ASSERT(handle->res_count >= 0);
-	printf("%s:%s:%i: handle->res_count: %i\n",
-		DEBUG_INFO, handle->res_count);
-
-	if (handle->res_count > 0) {
-		/* already in use */
-		rc = GALLOC_OK;
-		return rc;
-	}	/* if */
-
-	/* Temporary cheezy hacks to keep LibBuf working */
-	switch (ggiGA_FULLTYPE(handle)) {
-	case GA_RT_FRAME:
-	case GA_RT_RENDERER_DRAWOPS:
-	  return GALLOC_OK;
-	case GA_RT_BUFFER_ZBUFFER:
-	case GA_RT_BUFFER_ABUFFER:
-	  free (handle->props->sub.tank.read);
-	  handle->props->sub.tank.read = handle->props->sub.tank.write = NULL;
-	  return GALLOC_OK;
-	default:
-	  return GALLOC_EUNAVAILABLE;
-	}	/* if */
-
-
-	/* The stubs target only knows how to handle GA_RT_FRAME resources.
-	   Others should never get here as they are screened by ggiGACheck */
-	LIB_ASSERT(ggiGA_TYPE(handle) == GA_RT_FRAME);
-	LIB_ASSERT(handle->priv != NULL);
-
-	/* The caller has to use ggiClose() instead.
-	 */
-	rc = GALLOC_OK;
-
-	return rc;
-}	/* GALLOC_Stubs_Release_callback */
-
-
 int GALLOC_Stubs_Check(ggi_visual_t vis, ggiGA_resource_list request,
 		       ggiGA_resource_list *result)
 {
 	struct ggiGA_template_state state;
-	GALLOCDPRINT("GALLOC_Stubs_Check(%p,%p,%p) called\n", 
-		     vis, request, result);
-	return ggiGA_new_check_template(vis, request, result, &state, NULL);
+	int rc;
+
+	state.mode = NULL;
+	state.haslist = NULL;
+
+	rc = ggiGACheck_template(vis, request, result, &state, NULL);
+	ggiGAEmptyList(&(state.haslist));
+	return rc;
 }	/* GALLOC_Stubs_Check */
 
 
 int GALLOC_Stubs_Set(ggi_visual_t vis, ggiGA_resource_list request,
 		     ggiGA_resource_list *result)
 {
-	return ggiGASet_template(vis, request, result, 
-				 &GALLOC_Stubs_Set_callback);
+	struct ggiGA_template_state state;
+	int rc;
+
+	state.mode = NULL;
+	state.haslist = NULL;
+
+	rc = ggiGASet_template(vis, request, result, &state, NULL);
+	ggiGAEmptyList(&(state.haslist));
+	return rc;
 }	/* GALLOC_Stubs_Set */
 
 
 int GALLOC_Stubs_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 			 ggiGA_resource_handle *handle)
 {
-	return ggiGARelease_template(vis, list, handle, 
-				     &GALLOC_Stubs_Release_callback);
+	struct ggiGA_template_state state;
+	return ggiGARelease_template(vis, list, handle, &state, NULL);
 }	/* GALLOC_Stubs_Release */
 
 
@@ -295,6 +106,8 @@ int GALLOC_Stubs_CheckIfShareable(ggi_visual *vis,
 	return (GALLOC_EFAILED);
 }	/* GALLOC_Stubs_CheckIfShareable */
 
+
+/* Lots of the following should go into templates.c or other core files. */
 
 /* Used to look up index of a pointer in the list, for more
  * human readable view of the inter-resource relationships.  
@@ -350,8 +163,10 @@ static int storage_str(char *buf, int size, enum ggiGA_storage_type st) {
 			(st & GA_STORAGE_HOTPIPE)	? " +hotpipe"	: "",
 			(st & GA_STORAGE_DIRECT)	? " +direct"	: "",
 			(st & GA_STORAGE_ONBOARD)	? " +onboard"   : "",
-			(st & GA_STORAGE_WRITE)		? ""   : " -write",
-			(st & GA_STORAGE_READ)		? ""	: " -read");
+			((st & GA_STORAGE_WRITE) || 
+			 (!st == GA_STORAGE_DONTCARE))	? ""   : " -write",
+			(st & GA_STORAGE_READ) || 
+			 (!st == GA_STORAGE_DONTCARE)   ? ""	: " -read");
 }
 
 static int motor_str(char *buf, int size, struct ggiGA_resource_props *props) {
