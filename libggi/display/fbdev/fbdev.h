@@ -97,6 +97,7 @@ typedef struct fbdev_hook
 
 	/* Miscellaneous */
 
+	int no_input;
 	int need_redraw;
 	
 	/* Kgicon specific */

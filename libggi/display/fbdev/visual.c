@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Display-FBDEV
+   Display-FBDEV: visual handling
 
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
@@ -41,6 +41,11 @@
 #include "fbdev.h"
 
 
+static gg_option fbdev_options[1] =
+{
+	{ "noinput", "no" }
+};
+
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	fbdev_hook *ff;
@@ -57,7 +62,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
 
 	
-#ifdef OLD_CRUD_THAT_WILL_SOON_TO_BE_REMOVED
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
 			fbdev_options, 2) == NULL) {
@@ -70,7 +74,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 	
 	if (args) {
-		args = ggParseOptions((char *)args, fbdev_options, 2);
+		args = ggParseOptions((char *)args, fbdev_options, 1);
 
 		if (args == NULL) {
 			
@@ -80,7 +84,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			return GGI_DL_ERROR;
 		}
 	}
-#endif
+
 
 	/* handle args */
 
@@ -94,6 +98,13 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		ff->devicetype = strdup("/dev/fb0");
 	}
 	
+	ff->no_input = 0;
+
+	if (toupper(fbdev_options[0].result[0]) != 'N') {
+		ff->no_input = 1;
+	}
+	
+
 	/* now open the framebuffer device */
 
 	LIBGGI_FD(vis) = open(ff->devicetype, O_RDWR);
@@ -124,13 +135,15 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	/* Open keyboard input */
 
-	vis->input = giiOpen("input-linux-kbd", NULL);
+	if (! ff->no_input) {
+		vis->input = giiOpen("input-linux-kbd", NULL);
 
-	if (vis->input == NULL) {
-		fprintf(stderr, "display-fbdev: Couldn't open kbd.\n");
-		close(LIBGGI_FD(vis));
-		free(ff->normalgc); free(ff);
-		return GGI_DL_ERROR;
+		if (vis->input == NULL) {
+			fprintf(stderr, "display-fbdev: Couldn't open kbd.\n");
+			close(LIBGGI_FD(vis));
+			free(ff->normalgc); free(ff);
+			return GGI_DL_ERROR;
+		}
 	}
 
 	
@@ -165,8 +178,10 @@ int GGIdlcleanup(ggi_visual *vis)
 
 		GGI_fbdev_resetmode(vis);
 
-		giiClose(vis->input);
-		vis->input = NULL;
+		if (! ff->no_input) {
+			giiClose(vis->input);
+			vis->input = NULL;
+		}
 
 		close(LIBGGI_FD(vis));
 		LIBGGI_FD(vis) = -1;

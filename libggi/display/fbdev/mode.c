@@ -224,6 +224,11 @@ static int do_change_mode(ggi_visual *vis)
 		DPRINT_MODE("display-fbdev: Change mode OK.\n");
 	}
 	
+	if (! err && (ff->fix.ypanstep == 0) && (mode->frames > 1)) {
+		mode->frames = 1;
+		DPRINT_MODE("display-fbdev: cannot do vertical panning "
+				"-- frames reduced to 1.\n");
+	}
 
 	return err;
 }
@@ -461,10 +466,12 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	/* setup VT, framebuffer, and mmapping */
 
-	err = vtswitch_open(vis); 
-	
-	if (err < 0) {
-		return err;
+	if (! ff->no_input) {
+		err = vtswitch_open(vis); 
+		
+		if (err < 0) {
+			return err;
+		}
 	}
 
 	_GGI_fbdev_save_palette(vis);
@@ -495,7 +502,9 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 		munmap(ff->fb_ptr, ff->mmap_size);
 		ff->fb_ptr = NULL;
 
-		vtswitch_close(vis);
+		if (! ff->no_input) {
+			vtswitch_close(vis);
+		}
 	}
 
 	ioctl(LIBGGI_FD(vis), FBIOPUT_VSCREENINFO, &ff->orig_var);
@@ -524,7 +533,7 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	
 	/* handle GT_AUTO in graphtype */
 
-	if (GT_SCHEME(gt) == GT_AUTO) {
+	if (gt == GT_AUTO) {
 
 #ifdef FB_TYPE_TEXT
 		if (ff->orig_fix.type == FB_TYPE_TEXT)
@@ -612,12 +621,11 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 	
-#ifndef VESAFB_IS_NO_LONGER_BROKEN
 	if (mode->frames > 1) {
 		mode->frames = 1;
 		err--;
 	}
-#endif
+
 
 	/* Now use FB_ACTIVATE_TEST to let the framebuffer driver check
 	 * & upgrade the mode.  !!! IMPLEMENT ME
