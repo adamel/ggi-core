@@ -281,7 +281,7 @@ if test "x$use_debug" = "xyes"; then
   CFLAGS="$CFLAGS -DDEBUG"
   if test "$ac_cv_prog_gcc" = "yes"; then
 dnl    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes -Winline -W"
-    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
+    CFLAGS="$CFLAGS -g -W -Wall -Wstrict-prototypes"
   fi
 fi
 
