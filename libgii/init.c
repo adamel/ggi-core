@@ -54,13 +54,13 @@ int giiInit(void)
 	_giiLibIsUp++;
 	if (_giiLibIsUp>1) return 0;	/* Initialize only at first call. */
 
-	str=getenv("GII_DEBUG");
+	str=getenv("GGI_DEBUG");
 	if (str!=NULL) {
 		_giiDebugState=atoi(str);
 		DPRINT_CORE("Debugging=%d\n",_giiDebugState);
 	}
 
-	str=getenv("GII_DEBUGSYNC");
+	str=getenv("GGI_DEBUGSYNC");
 	if (str!=NULL) {
 		_giiDebugSync=1;
 	}
