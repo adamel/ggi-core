@@ -170,24 +170,25 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	       GGI_DL_OPDRAW | GGI_DL_OPGC;
 }
 
+/* Destroy visuals in inverse order. This is a bit hard on singly linked lists.
+ * So we just use recursion to traverse to the end of the list and then destroy
+ * the visuals while backtracking.
+ */
+void destroyvisuals(MultiVis *cur) {
+	if (cur) destroyvisuals(cur->next);
+	else return;
+	cur->vis->input = NULL;
+	ggiClose(cur->vis);
+	free(cur);
+}
+
 int GGIdlcleanup(ggi_visual *vis)
 {
 	ggi_multi_priv *mm = LIBGGI_PRIVATE(vis);
-	MultiVis *cur;
 
 	giiClose(vis->input);
-	while (mm->vis_list != NULL) {
-
-		/* remove head */
-
-		cur = mm->vis_list;
-		mm->vis_list = cur->next;
-		mm->vis_num--;
-
-		cur->vis->input = NULL;
-		ggiClose(cur->vis);
-		free(cur);
-	}
+	destroyvisuals(mm->vis_list);
+	mm->vis_num=0;
 
 	free(mm);
 	free(LIBGGI_GC(vis));

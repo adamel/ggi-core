@@ -209,7 +209,11 @@ int GGIdlcleanup(ggi_visual *vis)
 	if(tilehook->buf)
 		free(tilehook->buf);
 
-	for(i = 0; i<tilehook->numvis; i++)
+	/* Shut down targets in reverse order to avoid any nesting problems,
+	 * if external dependencies (like saving/restoring state on subsystems
+	 * that are used by multiple targets).
+	 */
+	for(i = tilehook->numvis; i>=0; i--)
 		ggiClose(tilehook->vislist[i]);
 
 	free(tilehook->opmansync);
