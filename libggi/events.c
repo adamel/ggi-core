@@ -23,12 +23,6 @@
 ***************************************************************************
 */
 
-#include <sys/time.h>
-#include <sys/types.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "internal.h"
 
 ggi_event_mask ggiEventPoll(ggi_visual *vis,ggi_event_mask mask,
