@@ -850,7 +850,7 @@ rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max)
  */
 
 batchop_t 
-bo_calloc(size_t numparms, uint64_t * defblock)
+bo_calloc(size_t numparms, uint64 * defblock)
 {
 	batchop_t       res;
 	int             idx;
