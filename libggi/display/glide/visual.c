@@ -28,10 +28,12 @@
 
 #include "glidevisual.h"
 
+#if 0
 static gg_option glide_options[1] = 
 {
 	{ "mouse",  "" }
 };
+#endif
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
@@ -44,12 +46,13 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	glidehook->setmodesuccess = 0;
 
-	MOUSE_FD(vis) = LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
+	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	/* handle args */
 
+#if 0
 	if (getenv("GGI_GLIDE_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_GLIDE_OPTIONS"),
 			glide_options, 1) == NULL) {
@@ -69,15 +72,8 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			return GGI_DL_ERROR;
 		}
 	}
+#endif
 	
-	if (*glide_options[0].result) {
-		glidehook->mousetype = glide_options[0].result;
-	} else {
-		glidehook->mousetype = glide_options[1].result;
-	}
-
-	fprintf(stderr, "display-glide: mouse='%s'\n", glidehook->mousetype);
-
 	/* Prevent 3DFX splash-screen from being displayed */
 	if (getenv("FX_GLIDE_NO_SPLASH") == NULL)
 		setenv("FX_GLIDE_NO_SPLASH", "1", 0);
@@ -85,6 +81,15 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	grGlideInit();
 	grSstSelect(0);
 	
+	/* Open keyboard input */
+	vis->input = giiOpen("input-linux-kbd", NULL);
+	if (vis->input == NULL) {
+		fprintf(stderr, "display-glide: Couldn't open kbd.\n");
+		free(LIBGGI_GC(vis));
+		free(glidehook);
+		return GGI_DL_ERROR;
+	}
+
 	/* Has mode management */
 	vis->opdisplay->flush = GGI_glide_flush;
 	vis->opdisplay->getmode = GGI_glide_getmode;
@@ -109,13 +114,13 @@ int GGIdlcleanup(ggi_visual *vis)
 		      "glide: Visual NULL in GGIdlcleanup!");
 
 	if (glidehook->setmodesuccess) {
-		mouse_exit(vis);
-		keyboard_exit(vis);
 		vtswitch_close(vis);
 	}
 
-	free(glidehook);
+	giiClose(vis->input);
+	vis->input = NULL;
 
+	free(glidehook);
 	free(LIBGGI_GC(vis));
 	
 	grGlideShutdown();

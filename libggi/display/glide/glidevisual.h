@@ -65,12 +65,8 @@ ggifunc_putc		GGI_glide32_putc;
 
 #define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
 
-#define VTSWITCH_VT_FD(vis)	(GLIDE_PRIV(vis)->kbd_fd)
+#define VTSWITCH_VT_FD(vis)	(GLIDE_PRIV(vis)->vt_fd)
 #define VTSWITCH_PRIV(vis)	(GLIDE_PRIV(vis)->vt_priv)
-#define KEYBOARD_FD(vis)	(GLIDE_PRIV(vis)->kbd_fd)
-#define KEYBOARD_PRIV(vis)	(GLIDE_PRIV(vis)->kbd_priv)
-#define MOUSE_FD(vis)		(GLIDE_PRIV(vis)->mouse_fd)
-#define MOUSE_PRIV(vis)		(GLIDE_PRIV(vis)->mouse_priv)
 
 struct glide_hooks
 {
@@ -80,13 +76,9 @@ struct glide_hooks
 	GrBuffer_t readbuf;
 	GrBuffer_t writebuf;
 	FxI32 bytes_per_pixel;
-	int kbd_fd;
-	void *kbd_priv;
-	void *mouse_priv;
+	int vt_fd;
 	void *vt_priv;
-	int mouse_fd;
 	int setmodesuccess;
-	char *mousetype;
 };
 
 /* Linux_common routines */
@@ -94,10 +86,3 @@ struct glide_hooks
 extern int  vtswitch_open(ggi_visual *vis);
 extern void vtswitch_close(ggi_visual *vis);
 
-extern int  keyboard_init(ggi_visual *vis);
-extern void keyboard_exit(ggi_visual *vis);
-extern void keyboard_handle_data(ggi_visual *vis);
-
-extern int  mouse_init(ggi_visual *vis, char *typename);
-extern void mouse_exit(ggi_visual *vis);
-extern void mouse_handle_data(ggi_visual *vis);

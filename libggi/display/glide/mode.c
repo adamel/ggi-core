@@ -31,8 +31,12 @@
 #include "glidevisual.h"
 #include "../../default/color/color.h"
 
+#include "../Linux_common/vtswitch.inc"
+
+
 #define DOSHIFT(val, shift)  \
 	(((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
+
 static void
 GGI_glide_gcchanged(ggi_visual *vis, int mask)
 {
@@ -188,8 +192,6 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (glidehook->setmodesuccess) {
-		mouse_exit(vis);
-		keyboard_exit(vis);
 		vtswitch_close(vis);
 		grSstWinClose();
 	}
@@ -262,9 +264,6 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	if (vtswitch_open(vis) < 0) {
 		return -1;
 	}
-
-	keyboard_init(vis);
-	mouse_init(vis, GLIDE_PRIV(vis)->mousetype);
 
 	glidehook->setmodesuccess = 1;
 
