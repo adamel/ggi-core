@@ -62,6 +62,17 @@ static void _GGI_free_dbs(ggi_visual *vis)
 	}
 }
 
+static void clear_fbmem(void *mem, unsigned long len)
+{
+	unsigned long *memptr = mem;
+	long i = len / sizeof(long);
+
+	while (i--) {
+		*memptr = 0;
+	}
+}
+
+
 int GGI_fbdev_kgicommand(ggi_visual *vis,int cmd,void *args)
 {
 	return fbdev_doioctl(vis, cmd, args);
@@ -340,7 +351,7 @@ static int do_mmap(ggi_visual *vis)
 	if (priv->fb_ptr != NULL) {
 		_GGI_free_dbs(vis);
 		/* Clear old contents */
-		memset(priv->fb_ptr, 0, priv->mmap_size);
+		clear_fbmem(priv->fb_ptr, priv->mmap_size);
 		munmap(priv->fb_ptr, priv->mmap_size);
 	}
 
@@ -397,7 +408,7 @@ static int do_mmap(ggi_visual *vis)
 	}
 
 	/* clear all frames */
-	memset(priv->fb_ptr, 0, priv->fb_size);
+	clear_fbmem(priv->fb_ptr, priv->fb_size);
 
 	/* Set up pixel format */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -580,7 +591,7 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 	if (priv->fb_ptr != NULL) {
 		_GGI_free_dbs(vis);
 		/* Clear framebuffer */
-		memset(priv->fb_ptr, 0, priv->mmap_size);
+		clear_fbmem(priv->fb_ptr, priv->mmap_size);
 		munmap(priv->fb_ptr, priv->mmap_size);
 	}
 	fbdev_doioctl(vis, FBIOPUT_VSCREENINFO, &priv->orig_var);
