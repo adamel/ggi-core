@@ -30,6 +30,7 @@
 #include <X11/Xlib.h>
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 #include <ggi/input/xwin.h>
 #include "../x/xev.h"
 

@@ -28,6 +28,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
 
 int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev,
 		   XComposeStatus *compose_status, XIC xic,

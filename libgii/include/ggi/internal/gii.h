@@ -38,7 +38,6 @@
 typedef struct gii_input  *gii_input_t;
 
 #include <ggi/gii.h>
-#include <ggi/internal/gii_debug.h>
 
 
 #define GII_MAXSUBLIBS	256

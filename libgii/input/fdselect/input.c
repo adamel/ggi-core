@@ -31,6 +31,7 @@
 #include <ctype.h>
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 #define FD_OPTIONS  3
 

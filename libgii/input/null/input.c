@@ -32,6 +32,7 @@
 #include <stdlib.h>
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 int GIIdlinit(gii_input *inp,const char *args,void *argptr)
 {

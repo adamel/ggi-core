@@ -32,6 +32,7 @@
 #include <stdlib.h>
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>

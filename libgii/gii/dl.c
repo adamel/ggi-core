@@ -32,6 +32,7 @@
 #define GII_DLINIT_SYM         "GIIdlinit"
 
 #include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
 
 /* Open the dynamic libary requested
  */

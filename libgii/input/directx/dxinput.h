@@ -33,6 +33,7 @@
 #include <dinput.h>
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 
 #define WM_DDMESSAGEBOX         0x7FFF

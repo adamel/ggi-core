@@ -36,6 +36,7 @@
 #include <ctype.h>
 
 #include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
 
 #ifdef HAVE_SIGNAL_H
 #include <signal.h>

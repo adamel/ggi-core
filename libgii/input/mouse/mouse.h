@@ -26,6 +26,7 @@
 */
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 #define MAX_PACKET_BUF	128
 

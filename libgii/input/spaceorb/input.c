@@ -46,6 +46,7 @@
 #include <fcntl.h>
 
 #include <ggi/internal/gii.h>
+#include <ggi/internal/gii_debug.h>
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>

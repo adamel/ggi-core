@@ -31,6 +31,7 @@
 #include <string.h>
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 enum outtype { STDOUT,FIL,PIPE };
 

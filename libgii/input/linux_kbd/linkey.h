@@ -27,6 +27,7 @@
 
 #include <linux/keyboard.h>
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 int _gii_linkey_trans(int keycode, int labelval, int symval,
 		      gii_key_event *ev);

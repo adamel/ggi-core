@@ -29,6 +29,7 @@
 #define __INPUT_VGL_H
 
 #include <ggi/internal/gii-dl.h>
+#include <ggi/internal/gii_debug.h>
 
 /* shift key state */
 #define SHIFTS1		(1 << 16)
