@@ -157,7 +157,7 @@ void ggDelSymtable(const char * name) {
 
 
 static
-void * _ggSearchSymtable(struct _gg_symtable * symtable, const char * symbol) {
+void * _ggSearchSymtable(const struct _gg_symtable * symtable, const char * symbol) {
 	struct gg_symbol * res;
 	
 	res = symtable->symbols;
