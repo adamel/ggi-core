@@ -160,38 +160,14 @@ GGAPIFUNC gg_config ggLoadConfig(const char *file);
 
 GGAPIFUNC void ggFreeConfig(gg_config);
 
-/*
- * Look for the target matching <name> in the given configuration
- * handle. It is intented to be used as a "generator". It will return
- * 0 if no match was found.  Otherwise, this function will set the
- * location and symbol for this target into the <location> and
- * <symbol> slots. It will also update the <state> pointer to keep
- * track of the generator state. This parameter is a pointer to an
- * opaque value that not be touched by the caller, except set to
- * NULL at first. Typical usage:
- *
- * char * location, symbol, name;
- * void * state;
- *
- * state = NULL;
- * while(ggMatchConfig(cfg, name, &location, &symbol, &state) {
- *      ... do something with location and symbol ...
- *      ... 'break' to stop the generator ...
- *      ... 'continue' to get the next match ...
- * }
- * 
- * The suggested location and symbol string MUST NOT be altered or
- * freed.
- *
- * The config file associates target names to location. Target names
- * in those files are actually target patterns that can use a single
- * '*' as wildcard, so that multiple targets can reside at the same
- * location. For example "input-*  inputs.so" would match
- * 'input-null'.
- */
-GGAPIFUNC int ggMatchConfig(gg_config, const char *name,
+GGAPIFUNC int ggMatchConfig(gg_config config, const char *name,
 			    char **location, char **symbol,
 			    void **state);
+
+/*
+GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in, 
+				  char *list_out, size_t outmax);
+*/
 
 /*
 ******************************************************************************

@@ -6,28 +6,28 @@
  */
 static gg_api_t listen;
 
-#define LISTEN_PRIV(stem) ((struct listen_data*)PRIV_API(stem, listen))
+#define LISTEN_DATA(stem) STEM_API_DATA(stem, listen,struct listen_data*)
 
 struct listen_data {
 	char * preferred;
 };
 
-void listenMusic(gg_stem_t stem, const char * music) {
+static void listenMusic(gg_stem_t stem, const char * music) {
 	if (music == NULL)
-		music = LISTEN_PRIV(stem)->preferred;
+		music = LISTEN_DATA(stem)->preferred;
 	printf("I listen to %s.\n", music);
 }
 
-void changeTaste(gg_stem_t stem, const char * new) {
+static void changeTaste(gg_stem_t stem, const char * new) {
 	printf("I don't like %s anymore... I prefer %s from now.\n",
-	       LISTEN_PRIV(stem)->preferred,
+	       LISTEN_DATA(stem)->preferred,
 	       new);
-	LISTEN_PRIV(stem)->preferred = new;
+	LISTEN_DATA(stem)->preferred = new;
 }
 
 static int listen_attach(gg_api_t api, gg_stem_t stem) {
 	printf("I start listening to music.\n");
-	LISTEN_PRIV(stem)->preferred = "New Model Army";
+	LISTEN_DATA(stem)->preferred = "New Model Army";
 	return GGI_OK;
 }
 
@@ -40,7 +40,7 @@ static int listen_detach(gg_api_t api, gg_stem_t stem) {
 int main(int ac, char **av) {
 	
 	gg_stem_t o1;
-
+	
 	ggInit();
 	ggInitRealm(NULL, 0, NULL, NULL);
 	

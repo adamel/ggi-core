@@ -39,28 +39,44 @@
 #include <ggi/gg.h>
 #include <ggi/internal/gg_debug.h>
 
-#define GG_TARGET_MODULE  0
-#define GG_TARGET_ALIAS   1
+#define GG_ENTRY_MODULE  0
+#define GG_ENTRY_ALIAS   1
 
-#define FREE(p) if (p != NULL) free(p)
-
-struct _gg_target {
+struct _gg_entry {
 	int               type;
-	char              *pattern;
-	char              *location;
-	char              *symbol;
-	struct _gg_target * next;
+	struct _gg_entry *next;
+};
+
+/*
+**  A module entry maps a pattern, matching canonical names to a
+**  location (scope) and symbol within that location.
+*/
+struct _gg_entry_module {
+	struct _gg_entry entry;
+	char             *pattern;
+	char             *location;
+	char             *symbol;
+};
+/*
+**  An alias maps simple names to a values, which are supposed to be
+**  list of (canonical name, options) tuples.
+*/
+struct _gg_entry_alias {
+	struct _gg_entry entry;
+	char             *name;
+	char             *value;
 };
 
 struct _gg_config {
-	struct _gg_target * targets;
+	struct _gg_entry *entries;
 };
 
 #define BETWEEN(x,a,b) ((x>=a) && (x<=b))
-#define is_HTAB(c)   (c == 0x09)
-#define is_SP(c)     (c == ' ')
-#define is_WSP(c)    (is_HTAB(c) || is_SP(c))
-#define is_CHAR(c)   (BETWEEN(c, 0x21, 0xff) && !is_WSP(c))
+#define is_HTAB(c)     (c == 0x09)
+#define is_SP(c)       (c == ' ')
+#define is_WSP(c)      (is_HTAB(c) || is_SP(c))
+#define is_CHAR(c)     (BETWEEN(c, 0x21, 0xff) && !is_WSP(c))
+
 
 /* Split a string into at most n words. Put 0 at the relevant places
    and return the number of words */
@@ -79,82 +95,120 @@ static int strsplit(char * s, char **r, int n) {
 	return seen;
 }
 
-#define NWORDS 3
+#define FREE(p) if (p != NULL) free(p)
+
+
+#define NWORDS 4
 #define MAX_INCLUDE_DEPTH 10
 static void _doLoad(const char * filename,
-		    struct _gg_target **latest,
+		    struct _gg_entry **latest,
 		    const char*oroot,
 		    int depth) {
 	char line[2048], root[2048], *w[NWORDS], *c;
 	int lineno, n, l;
-	struct _gg_target *tgt;
+	
+	struct _gg_entry_module *module;
+	struct _gg_entry_alias  *alias;
+	
 	FILE *file;
+	
 	DPRINT("adding config from \"%s\"\n", filename);
+	
 	lineno = 0;
 	strlcpy(root, oroot, sizeof(root));
 	file = fopen(filename, "r");
 	while(fgets(line, (sizeof(line)), file) != NULL) {
 		lineno += 1;
 		n = strsplit(line, w, NWORDS);
+		/* count non-comments */
 		l = 0;
 		while(l < n && w[l][0] != '#') l++;
-		if (l !=2 ) continue;
 		
-		if (!strcmp(w[0],".root:")) {
-			/* XXX detect truncation */
-			if (w[1][0] == '/')
-				ggstrlcpy(root, w[1], sizeof(root));
-			else
-				ggstrlcat(root, w[1], sizeof(root));
-			n = strlen(root);
-			if (root[n-1] != '/')
-				ggstrlcat(root, "/", sizeof(root));
-			DPRINT("new root: \"%s\"\n", root);
+		switch(l) {
+		case 2:
+			if (!strcmp(w[0], ".root:")) {
+				/* XXX detect truncation */
+				if (w[1][0] == '/')
+					ggstrlcpy(root, w[1], sizeof(root));
+				else
+					ggstrlcat(root, w[1], sizeof(root));
+				n = strlen(root);
+				if (root[n-1] != '/')
+					ggstrlcat(root, "/", sizeof(root));
+				DPRINT("new root: \"%s\"\n", root);
+				continue;
+			}
+			
+			if (!strcmp(w[0], ".include")) {
+				if (depth < MAX_INCLUDE_DEPTH)
+					_doLoad(w[1], latest, root, depth + 1);
+				else
+					DPRINT("%s:%i: include recursion too deep.\n",filename, lineno);
+				continue;
+			}
+			
+			/* assume it is a target definition */
+			if((module = calloc(1,sizeof(*module))) == NULL)
+				goto module0;
+			
+			if ((module->pattern = strdup(w[0])) == NULL)
+				goto module1;
+			module->symbol = NULL;
+			if ((c = strchr(w[1], ':')) != NULL) {
+				*c = 0;
+				if ((module->symbol = strdup(c+1)) == NULL)
+					goto module1;
+			}
+			if(w[1][0] == '/') {
+				if((module->location = strdup(w[1])) == NULL)
+					goto module1;
+			} else {
+				n = strlen(root) + strlen(w[1]) + 1;
+				if ((module->location = malloc(n)) == NULL)
+					goto module1;
+				ggstrlcpy(module->location, root, n);
+				ggstrlcat(module->location, w[1], n);
+			}
+			DPRINT("new module: \"%s@%s:%s\"\n", module->pattern, module->location, module->symbol);
+			module->entry.type = GG_ENTRY_MODULE;
+			module->entry.next = NULL;
+			*latest = (struct _gg_entry*)module;
+			latest = &(module->entry.next);
+			continue;
+		module1:
+			FREE(module->location);
+			FREE(module->symbol);
+			FREE(module->pattern);
+			FREE(module);
+		module0:
+			DPRINT("out of mem in _doLoad.\n");
+			continue;
+		case 3:
+			if (!strcmp(w[0], "alias")) {
+				if((alias = calloc(1,sizeof(*alias))) == NULL)
+					goto alias0;
+				if((alias->name = strdup(w[1])) == NULL)
+					goto alias1;
+				if((alias->value = strdup(w[2])) == NULL)
+					goto alias1;
+				
+				DPRINT("new alias: \"%s\" as \"%s\"\n", alias->name, alias->value);
+				alias->entry.type = GG_ENTRY_ALIAS;
+				alias->entry.next = NULL;
+				*latest = (struct _gg_entry*)alias;
+				latest = &(alias->entry.next);
+				continue;
+			alias1:
+				FREE(alias->name);
+				FREE(alias->value);
+				FREE(alias);
+			alias0:
+				DPRINT("out of mem in _doLoad.\n");
+				continue;
+			}
+		default:
 			continue;
 		}
-		if (!strcmp(w[0],".include")) {
-			if (depth < MAX_INCLUDE_DEPTH)
-				_doLoad(w[1], latest, root, depth + 1);
-			else
-				DPRINT("%s:%i: include recursion too deep.\n",filename, lineno);
-			continue;
-		}
-		
-		/* assume it is a target definition */
-		if((tgt = calloc(1,sizeof(*tgt))) == NULL)
-			goto nomem0;
-		tgt->type = GG_TARGET_MODULE;
-		if ((tgt->pattern = strdup(w[0])) == NULL)
-			goto nomem1;
-		tgt->symbol = NULL;
-		if ((c = strchr(w[1], ':')) != NULL) {
-			*c = 0;
-			if ((tgt->symbol = strdup(c+1)) == NULL)
-				goto nomem1;
-		}
-		if(w[1][0] == '/') {
-			if((tgt->location = strdup(w[1])) == NULL)
-				goto nomem1;
-		} else {
-			n = strlen(root) + strlen(w[1]) + 1;
-			if ((tgt->location = malloc(n)) == NULL)
-				goto nomem1;
-			ggstrlcpy(tgt->location, root, n);
-			ggstrlcat(tgt->location, w[1], n);
-		}
-		tgt->next = NULL;
-		*latest = tgt;
-		latest = &(tgt->next);
-		DPRINT("new target: \"%s@%s:%s\"\n", tgt->pattern, tgt->location, tgt->symbol);
-		continue;
-	nomem1:
-		FREE(tgt->location);
-		FREE(tgt->symbol);
-		FREE(tgt->pattern);
-		FREE(tgt);
-	nomem0:
-		DPRINT("out of mem in _doLoad");
-		break;
 	}
 	DPRINT("done with \"%s\"\n", filename);
 	fclose(file);
@@ -169,10 +223,37 @@ gg_config ggLoadConfig(const char * filename) {
 		DPRINT("out of mem in ggLoadConfig.\n");
 		return NULL;
 	}
-	res->targets = NULL;
-	_doLoad(filename, &(res->targets), "", 0);
+	res->entries = NULL;
+	_doLoad(filename, &(res->entries), "", 0);
 	return (gg_config)res;
 }
+
+
+
+void ggFreeConfig(gg_config cfg) {
+	struct _gg_entry *tmp;
+	struct _gg_config * _cfg = (struct _gg_config *)cfg;
+	
+	while(_cfg->entries) {
+		tmp = _cfg->entries;
+		_cfg->entries = tmp->next;
+		switch (tmp->type) {
+		case GG_ENTRY_MODULE:
+			FREE(((struct _gg_entry_module*)tmp)->pattern);
+			FREE(((struct _gg_entry_module*)tmp)->location);
+			FREE(((struct _gg_entry_module*)tmp)->symbol);
+			break;
+		case GG_ENTRY_ALIAS:
+			FREE(((struct _gg_entry_alias*)tmp)->name);
+			FREE(((struct _gg_entry_alias*)tmp)->value);
+			break;
+		default:
+			DPRINT("out of mem in _doLoad.\n");
+		}
+		FREE(tmp);
+	}
+}
+
 
 static int _wildcardMatch(const char * pattern, const char * name) {
 	int la, lb, lp, ln;
@@ -194,38 +275,41 @@ int ggMatchConfig(gg_config cfg, const char * name,
 		  char **location, char**symbol,
 		  void **state) {
 	
-	struct _gg_target *target;
+	struct _gg_entry *entry;
+	struct _gg_entry_module *module;
 	
 	if ((*state) == NULL) { /* First try */
-		target = ((struct _gg_config *)cfg)->targets;
+		entry = ((struct _gg_config *)cfg)->entries;
 	} else {
-		target = (*(struct _gg_target **)state)->next;
+		entry = (*(struct _gg_entry **)state)->next;
 	}
 	
-	while(target) {
-		/* check */
-		if(_wildcardMatch(target->pattern, name)) {
-			/* if (target->type == GG_TARGET_ALIAS) */
-			*location = target->location;
-			*symbol   = target->symbol;
-			*state = target;
-			return 1;
+	while(entry) {
+		if (entry->type == GG_ENTRY_MODULE) {
+			module = (struct _gg_entry_module*)entry;
+			if(_wildcardMatch(module->pattern, name)) {
+				*location = module->location;
+				*symbol   = module->symbol;
+				*state    = module;
+				return 1;
+			}
 		}
-		target = target->next;
+		entry = entry->next;
 	}
 	return 0;
 }
 
-void ggFreeConfig(gg_config cfg) {
-	struct _gg_target *tmp;
-	struct _gg_config * _cfg = (struct _gg_config *)cfg;
+static char * _getAlias(struct _gg_config *cfg, const char * alias) {
+	struct _gg_entry *entry;
+	entry = cfg->entries;
 	
-	while(_cfg->targets) {
-		tmp = _cfg->targets;
-		_cfg->targets = tmp->next;
-		FREE(tmp->pattern);
-		FREE(tmp->location);
-		FREE(tmp->symbol);
-		FREE(tmp);
+	while(entry) {
+		if (entry->type == GG_ENTRY_ALIAS) {
+			if (!strcmp(alias,
+				    ((struct _gg_entry_alias*)entry)->name))
+				return ((struct _gg_entry_alias*)entry)->value;
+		}
+		entry = entry->next;
 	}
+	return NULL;
 }
