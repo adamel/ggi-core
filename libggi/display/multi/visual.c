@@ -90,7 +90,9 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	vis->op2d->fillscreen=GGIfillscreen;
 
+#if 0 /* FIXME!!! */
 	vis->op2d->setsplitline=GGIsetsplitline;
+#endif
 	vis->op2d->setorigin=GGIsetorigin;
 
 	vis->op2d->putc=GGIputc;

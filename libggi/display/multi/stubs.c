@@ -193,6 +193,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	return err;
 }
 
+#if 0 /* FIXME!!! */
 int GGIsetsplitline(ggi_visual *vis,int y)
 {
 	int err=0;
@@ -201,6 +202,7 @@ int GGIsetsplitline(ggi_visual *vis,int y)
 
 	return err;
 }
+#endif
 
 ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			    struct timeval *t)
