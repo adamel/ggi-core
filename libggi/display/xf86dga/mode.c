@@ -3,10 +3,6 @@
 
    Copyright (C) 1997,1998 Steve Cheng <steve@ggi-project.org>
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -325,12 +321,17 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	if (tm->virt.y==GGI_AUTO) tm->virt.y = tm->visible.y;
 
 	/* Virtual x-resolution is unchangeable */
-	if(tm->virt.x != xhook->width ||
-	   tm->virt.y > xhook->height || tm->virt.y < tm->visible.y) {
+	if(tm->virt.x != xhook->width) {
 		tm->virt.x = xhook->width;
-		tm->virt.y = tm->visible.y;
 		err = -1;
 	}
+	if (tm->virt.y > xhook->height) {
+		tm->virt.y = xhook->height;
+		err = -1;
+	} else if (tm->virt.y < tm->visible.y) {
+		tm->virt.y = tm->visible.y;
+		err = -1;
+	}	
 
 	return err;	
 }
