@@ -121,8 +121,13 @@ int giiInit(void)
 		fprintf(stderr,"LibGII: unable to allocate memory for config filename.\n");
 		goto out_destroy_global;
 	}
+#ifdef HAVE_SNPRINTF
+	snprintf(conffile, strlen(giiGetConfDir()) + strlen(GIICONFFILE) + 2,
+		"%s%c%s", giiGetConfDir(), CHAR_DIRDELIM, GIICONFFILE);
+#else
 	sprintf(conffile, "%s%c%s",
 		giiGetConfDir(), CHAR_DIRDELIM,	GIICONFFILE);
+#endif
 	err = ggLoadConfig(conffile, &_giiconfhandle);
 	if (err != GGI_OK) {
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
