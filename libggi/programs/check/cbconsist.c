@@ -29,6 +29,7 @@
 #include "config.h"
 #include <ggi/ggi.h>
 #include <ggi/gg.h> 
+#include <ggi/internal/gg_replace.h>
 
 #include <stdio.h>
 #include <stdlib.h>
