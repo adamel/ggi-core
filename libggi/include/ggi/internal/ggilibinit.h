@@ -1,6 +1,7 @@
 #ifndef _GGILIBINIT_H
 #define _GGILIBINIT_H
 
+#if 0
 #ifdef __CYGWIN32__
 #include <windows.h> 
 
@@ -16,5 +17,6 @@ int WINAPI _ggi_dllentry (HANDLE h,
     return 1;
 }
 #endif /* __CYGWIN32__ */
+#endif
 
 #endif /* _GGILIBINIT_H */

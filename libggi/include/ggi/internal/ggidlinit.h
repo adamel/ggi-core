@@ -1,6 +1,7 @@
 #ifndef _GGIDLINIT_H
 #define _GGIDLINIT_H
 
+#if 0
 #ifdef __CYGWIN32__
 #include <windows.h> 
 #include <cygwin32/cygwin_dll.h>
@@ -19,5 +20,6 @@ int WINAPI _ggi_dllentry2 (HANDLE h,
     return 1;
 }
 #endif /* __CYGWIN32__ */
+#endif
 
 #endif /* _GGIDLINIT_H */
