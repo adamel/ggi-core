@@ -30,18 +30,24 @@
 /* Stuff to support threads
  */
 #ifdef USE_THREADS
-#  include <pthread.h>
-   typedef pthread_mutex_t ggi_mutex;
-#  define _ggiLockInit(x) (pthread_mutex_init(&(x)->mutex,NULL))
-#  define _ggiLock(x)	(pthread_mutex_lock(&(x)->mutex))
-#  define _ggiUnlock(x)	(pthread_mutex_unlock(&(x)->mutex))
-#  define _ggiLockDestroy(x) (pthread_mutex_destroy(&(x)->mutex))
+  #include <pthread.h>
+  typedef pthread_mutex_t * ggi_mutex;
+  #define _ggiLockInit(x) \
+	do {	(x)->mutex=_ggi_malloc(sizeof(pthread_mutex_t)); \
+		pthread_mutex_init((x)->mutex, NULL); \
+	} while (0)
+  #define _ggiLockDestroy(x) \
+	do {	pthread_mutex_destroy((x)->mutex); \
+		free((x)->mutex); (x)->mutex=NULL; \
+	} while (0)
+  #define _ggiLock(x)	 pthread_mutex_lock((x)->mutex)
+  #define _ggiUnlock(x)	 pthread_mutex_unlock((x)->mutex)
 #else
-   typedef void * ggi_mutex;
-#  define _ggiLockInit(x)
-#  define _ggiLock(x)
-#  define _ggiUnlock(x)
-#  define _ggiLockDestroy(x)
+  typedef void * ggi_mutex;
+  #define _ggiLockInit(x)  do { (x)->mutex=NULL; } while (0)
+  #define _ggiLockDestroy(x)
+  #define _ggiLock(x)
+  #define _ggiUnlock(x)
 #endif /* USE_THREADS */
 
 struct ggi_visual;
