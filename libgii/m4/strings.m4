@@ -8,7 +8,7 @@ dnl and contains strcasecmp() and strncasecmp()
 AC_CHECK_HEADERS(string.h strings.h)
 
 AC_CHECK_FUNCS([strcasecmp strncasecmp \
-	strncat strncpy snprintf \
+	strncat strncpy snprintf vsnprintf \
 	strlcpy strlcat asprintf \
 	strtol strtoul strtoll strtoull])
 

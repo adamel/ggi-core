@@ -65,6 +65,22 @@ GGAPIVAR int optreset;
 GGAPIVAR char *optarg;
 #endif
 
+@REPLACE_SNPRINTF@
+
+#ifdef _GG_REPLACE_SNPRINTF
+#define snprintf ggsnprintf
+GGAPIFUNC int
+snprintf(char *str, size_t count, const char *fmt, ...);
+#endif
+
+@REPLACE_VSNPRINTF@
+
+#ifdef _GG_REPLACE_VSNPRINTF
+#define vsnprintf ggvsnprintf
+GGAPIFUNC int
+vsnprintf(char *str, size_t count, const char *fmt, va_list args);
+#endif
+
 @REPLACE_STRLCPY@
 @REPLACE_STRLCAT@
 

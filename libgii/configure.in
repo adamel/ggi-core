@@ -940,6 +940,26 @@ else
 	AC_SUBST(REPLACE_GETOPT, ["/* using system getopt */"])
 fi
 
+if test "x$ac_cv_func_snprintf" != "xyes"; then
+	AC_LIBOBJ([snprintf])
+	AC_SUBST(REPLACE_SNPRINTF, ["#define _GG_REPLACE_SNPRINTF"])
+	GG_EXTRA_SYMBOLS="ggsnprintf
+$GG_EXTRA_SYMBOLS"
+else
+	AC_SUBST(REPLACE_SNPRINTF, ["/* using system snprintf */"])
+fi
+
+if test "x$ac_cv_func_vsnprintf" != "xyes"; then
+	if test "x$ac_cv_func_snprintf" = "xyes"; then
+		AC_LIBOBJ([snprintf])
+	fi
+	AC_SUBST(REPLACE_VSNPRINTF, ["#define _GG_REPLACE_VSNPRINTF"])
+	GG_EXTRA_SYMBOLS="ggvsnprintf
+$GG_EXTRA_SYMBOLS"
+else
+	AC_SUBST(REPLACE_VSNPRINTF, ["/* using system vsnprintf */"])
+fi
+
 if test "x$ac_cv_func_strlcpy" != "xyes"; then
 	AC_SUBST(REPLACE_STRLCPY, ["#define strlcpy ggstrlcpy"])
 else
