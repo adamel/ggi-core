@@ -1,19 +1,21 @@
-/* 
- *   universal menu for ggi
- *
- *   $Id$
- *
- *   Written in 1998 by Hartmut Niemann
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- *
- */
+/* $Id$
+******************************************************************************
 
-#include <stdio.h>   /* FIXME: use debug.h and DEBUG instead of printf!*/
+   Universal menu for ggi
+
+   Written in 1998 by Hartmut Niemann
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+ 
+******************************************************************************
+*/
+
+#include <stdio.h>
 
 #include "menu.h"
 #include "ggitext.h"
@@ -40,10 +42,10 @@ struct menu _defaultmenu = {
 };
 
 
-int default_menu(struct menu * m, struct ggi_visual * v)
+int default_menu(struct menu * m, ggi_visual_t vis)
 {
 	*m = _defaultmenu;
-	default_window(& m->w,v);
+	default_window(& m->w, vis);
 	return 0;
 }
 
@@ -53,7 +55,7 @@ int calculate_menu(struct menu * m)
 
 	int i;
 
-	int maxwidth,w;
+	int maxwidth, w;
 	int h;
 
 	m -> titlex = m->w.borderwidth +m->titleleftskip ; 
@@ -62,16 +64,16 @@ int calculate_menu(struct menu * m)
 
 
 	m -> toptextx = m->w.borderwidth + m->entryleftskip;
-	m -> toptexty = ggiGraphTextStringheight(m->w.vis,m->w.title) +
+	m -> toptexty = ggiGraphTextStringheight(m->w.vis, m->w.title) +
 				m-> firstlineskip;
 	
-	/*printf("Title at x=%d, y=%d\n",m->titlex, m->titley);*/
+	/*printf("Title at x=%d, y=%d\n", m->titlex, m->titley);*/
 
 	maxwidth = 0;
 
-	for (i=0;i<=m->lastentry;i++){
-		/*printf("Entry %d .. \n",i);*/
-		w = ggiGraphTextStringwidth(m->w.vis,m->entry[i].text);
+	for (i = 0;i<=m->lastentry;i++){
+		/*printf("Entry %d .. \n", i);*/
+		w = ggiGraphTextStringwidth(m->w.vis, m->entry[i].text);
 		if ( w > maxwidth ){
 			maxwidth = w;
 		}
@@ -83,17 +85,17 @@ int calculate_menu(struct menu * m)
 		if (i==0){
 			if (m->toptext == NULL){
 				m->entry[i].y=
-					ggiGraphTextStringheight(m->w.vis,m->w.title) +
+					ggiGraphTextStringheight(m->w.vis, m->w.title) +
 					m-> firstlineskip;
 			} else {
 				m->entry[i].y=
-					ggiGraphTextStringheight(m->w.vis,m->toptext) +
+					ggiGraphTextStringheight(m->w.vis, m->toptext) +
 					m-> firstlineskip+
 					m-> toptexty;
 			}  
 		} else {
-			m->entry[i].y=m->entry[i-1].y + 
-				ggiGraphTextStringheight(m->w.vis,m->entry[i-1].text) + 
+			m->entry[i].y = m->entry[i-1].y + 
+				ggiGraphTextStringheight(m->w.vis, m->entry[i-1].text) + 
 				m->entrylineskip;
 		}
 
@@ -101,11 +103,11 @@ int calculate_menu(struct menu * m)
 	/*printf("done\n");*/
 	m -> bottomtextx = m->w.borderwidth + m->entryleftskip;
 	m -> bottomtexty = m->entry[m->lastentry].y +
-		ggiGraphTextStringheight(m->w.vis,m->entry[m->lastentry].text) +
+		ggiGraphTextStringheight(m->w.vis, m->entry[m->lastentry].text) +
 		m-> firstlineskip;
 	
 	/* does the header fit? */
-	w = 2*m->w.borderwidth + ggiGraphTextStringwidth(m->w.vis,m->w.title) +
+	w = 2*m->w.borderwidth + ggiGraphTextStringwidth(m->w.vis, m->w.title) +
 		m->titleleftskip + m-> titlerightskipmin;
 	if (w > m-> w.xsize) {
 		m-> w.xsize = w;
@@ -120,7 +122,7 @@ int calculate_menu(struct menu * m)
 	/* top- and bottomtext */
 	if (m->toptext != NULL) {
 		w = 2 * m->w.borderwidth + 
-			ggiGraphTextStringwidth(m->w.vis,m->toptext) +
+			ggiGraphTextStringwidth(m->w.vis, m->toptext) +
 			m->entryleftskip + 
 			m-> entryrightskipmin;
 		if (w > m-> w.xsize) {
@@ -129,7 +131,7 @@ int calculate_menu(struct menu * m)
 	}
 	if (m->bottomtext != NULL) {
 		w = 2 * m->w.borderwidth + 
-			ggiGraphTextStringwidth(m->w.vis,m->bottomtext) +
+			ggiGraphTextStringwidth(m->w.vis, m->bottomtext) +
 			m->entryleftskip + 
 			m-> entryrightskipmin;
 		if (w > m-> w.xsize) {
@@ -139,11 +141,11 @@ int calculate_menu(struct menu * m)
 		
 	if (m->bottomtext == NULL) {
 		h = m->entry[m->lastentry].y + 
-			ggiGraphTextStringheight(m->w.vis,m->entry[m->lastentry].text) +
+			ggiGraphTextStringheight(m->w.vis, m->entry[m->lastentry].text) +
 			m->lastlineskip	+ m->w.borderwidth;
 	} else {
 		h = m->bottomtexty +
-			ggiGraphTextStringheight(m->w.vis,m->bottomtext) +
+			ggiGraphTextStringheight(m->w.vis, m->bottomtext) +
 			m->lastlineskip + m->w.borderwidth;
 	}
 	if (m-> w.ysize < h){
@@ -177,7 +179,7 @@ int do_menu(struct menu * m , int selected)
 	int evmask;
 	ggi_event ev;
 	struct timeval t={0,0};
-	int oldselection=selected;
+	int oldselection = selected;
 
 	draw_window(&m->w);
 
@@ -185,19 +187,19 @@ int do_menu(struct menu * m , int selected)
 		ggiSetGCForeground(m->w.vis,
 			   ggiMapColor(m->w.vis,&m->toptextcolor));
 		/* FIXME*/
-		ggiPuts(m->w.vis,m->w.xorigin+m->toptextx,
-			m->w.yorigin+m->toptexty,m->toptext);
+		ggiPuts(m->w.vis, m->w.xorigin+m->toptextx,
+			m->w.yorigin+m->toptexty, m->toptext);
 	}
 
 	if (m->bottomtext != NULL){
 		ggiSetGCForeground(m->w.vis,
 				   ggiMapColor(m->w.vis,&m->bottomtextcolor));
 		/* FIXME*/
-		ggiPuts(m->w.vis,m->w.xorigin+m->bottomtextx,
-			m->w.yorigin+m->bottomtexty,m->bottomtext);
+		ggiPuts(m->w.vis, m->w.xorigin+m->bottomtextx,
+			m->w.yorigin+m->bottomtexty, m->bottomtext);
 	}
 
-	for (i=0;i<=m->lastentry;i++){
+	for (i = 0;i<=m->lastentry;i++){
 		if (i!=selected){
 			ggiSetGCForeground(m->w.vis,
 					   ggiMapColor(m->w.vis,&m->entrycolor));
@@ -221,34 +223,33 @@ int do_menu(struct menu * m , int selected)
 		ggiFlush(m->w.vis);   
 
 		/* get a keypress */
-		/* taken from demos/vr.c */
-		evmask=emKey | emPointer;
-		ggiEventPoll(m->w.vis,evmask,NULL);
-		while (ggiEventPoll(m->w.vis,evmask,&t)){
+		evmask = emKey;
+		ggiEventPoll(m->w.vis, evmask, NULL);
+		while (ggiEventPoll(m->w.vis, evmask,&t)){
 			do {
-				ggiEventRead(m->w.vis,&ev,evmask);
+				ggiEventRead(m->w.vis,&ev, evmask);
 			} while (!((1<<ev.any.type)&evmask));
 			switch(ev.any.type){
 			case evKeyPress:
 			case evKeyRepeat:
 				switch(ev.key.sym){
-				case '1':selected=0;
+				case '1':selected = 0;
 					break;
-				case '2':selected=1;
+				case '2':selected = 1;
 					break;
-				case '3':selected=2;
+				case '3':selected = 2;
 					break;
-				case '4':selected=3;
+				case '4':selected = 3;
 					break;
-				case '5':selected=4;
+				case '5':selected = 4;
 					break;
-				case '6':selected=5;
+				case '6':selected = 5;
 					break;
-				case '7':selected=6;
+				case '7':selected = 6;
 					break;
-				case '8':selected=7;
+				case '8':selected = 7;
 					break;
-				case '9':selected=8;
+				case '9':selected = 8;
 					break;
 				case GIIK_Up:
 					selected--;
@@ -267,7 +268,7 @@ int do_menu(struct menu * m , int selected)
 					/* just to make sure */
 					return (-1);
 				default: 
-/*printf("unknown sym=%4x code=%4x\n",ev.key.sym,ev.key.code);*/
+/*printf("unknown sym=%4x code=%4x\n", ev.key.sym, ev.key.code);*/
 					break;
 				}
 			default: /*printf("can't handle this event yet.\n");*/
@@ -295,6 +296,6 @@ int do_menu(struct menu * m , int selected)
 			 m->w.xorigin + m->entry[selected].x,
 			 m->w.yorigin + m->entry[selected].y,
 			 m->entry[selected].text);
-		oldselection=selected;
+		oldselection = selected;
 	}
 }

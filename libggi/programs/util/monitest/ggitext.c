@@ -1,50 +1,54 @@
-/*
- *   Implementation of ggitext: routines for formatted text output
- *
- *   $Id$
- *
- *   Written in 1998 by Hartmut Niemann
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
+/* $Id$
+******************************************************************************
 
-#include "ggitext.h"
+   Implementation of ggitext: routines for formatted text output
+
+   Written in 1998 by Hartmut Niemann
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+ 
+******************************************************************************
+*/
+
 #include <stdlib.h>     /* malloc */
 #include <stdio.h>      /* printf, only debugging */
 
+#include "ggitext.h"
 
-int ggiGraphTextCharwidth(ggi_visual_t vis,char c)     
+
+int ggiGraphTextCharwidth(ggi_visual_t vis, char c)     
 {
-	int w,h;
+	int w, h;
 	ggiGetCharSize(vis,&w,&h);  /* until we have some font management. */
 	
 	return w;
 }
 
 
-int ggiGraphTextCharheight(ggi_visual_t vis,char c)
+int ggiGraphTextCharheight(ggi_visual_t vis, char c)
 {
-	int w,h;
+	int w, h;
 	ggiGetCharSize(vis,&w,&h);  /* until we have some font management. */
 	
 	return h;
 }
 
-int ggiGraphTextStringwidth(ggi_visual_t vis,char * c)
+int ggiGraphTextStringwidth(ggi_visual_t vis, char * c)
 {
 	int w;
-	w=0;
+	w = 0;
 	while ( *c != '\000'){
 		w += ggiGraphTextCharwidth(vis,*c);
 		c++;
 	}
 	return w;
 }
-int ggiGraphTextStringheight(ggi_visual_t vis,char * c)
+int ggiGraphTextStringheight(ggi_visual_t vis, char * c)
 {
 	return ggiGraphTextCharheight(vis, *c );
 }
@@ -65,27 +69,27 @@ int ggiGraphTextPuts(ggi_visual_t vis,
 	int h;
 
 	if (flags & GGI_TEXT_FRAME){
-		ggiDrawHLine(vis,x,y,width);
-		ggiDrawHLine(vis,x,y+height,width);
-		ggiDrawVLine(vis,x,y,height);
-		ggiDrawVLine(vis,x+width,y,height);
+		ggiDrawHLine(vis, x,y, width);
+		ggiDrawHLine(vis, x,y+height, width);
+		ggiDrawVLine(vis, x,y, height);
+		ggiDrawVLine(vis, x+width, y,height);
 	}
 
 	txwidth = 0 ;	
 	txheight= 0 ;
-	tmp=text;
+	tmp = text;
 
 	while ( *tmp != '\000') {
 		/*printf("%c",*tmp);*/
 		txwidth += ggiGraphTextCharwidth(vis, * tmp);
 		h = ggiGraphTextCharheight(vis,* tmp);
 		if ( h > txheight){
-			txheight=h;
+			txheight = h;
 		}
 		tmp++;
 	}
 
-	posx=x;
+	posx = x;
 	if (flags & GGI_TEXT_FRAME) {
 		posx +=2;
 		width -=4;
@@ -106,7 +110,7 @@ int ggiGraphTextPuts(ggi_visual_t vis,
 		break; /* never get here */
 	}
 
-	posy=y;
+	posy = y;
 	if (flags & GGI_TEXT_FRAME) {
 		posy +=2;
 		height -=4;
@@ -127,10 +131,10 @@ int ggiGraphTextPuts(ggi_visual_t vis,
 	}
 
 /*	printf("x=%d y=%d w=%d h=%d flags=%d posx=%d posy=%d\n",
-**	x,y,width,height,flags,posx,posy);
+**	x, y,width, height, flags, posx, posy);
 */
 
-	ggiPuts(vis,posx,posy,text);
+	ggiPuts(vis, posx, posy, text);
 	return 0; 
 }
 
@@ -169,17 +173,17 @@ int ggiGraphTextLongPuts(ggi_visual_t vis,
 	currline = &firstline;
 
 	/* chars per line , and line headers */
-	tmp=text;
-	firstline.cpl=0;
+	tmp = text;
+	firstline.cpl = 0;
 	while ( (* tmp) && (* tmp != '\n') ) {
 		tmp ++;
 		firstline.cpl++;
 	}
-	/*printf ("first line length %d\n",currline->cpl);*/
+	/*printf ("first line length %d\n", currline->cpl);*/
 	while (* tmp){      /* until end of string */
 		/*printf ("allocating line header");*/
 		currline->next = (struct line *) malloc(sizeof(struct line));
-		if (currline->next==NULL){
+		if (currline->next == NULL){
 			ggiPanic("Out of memory");
 		}
 		currline = currline -> next;
@@ -191,20 +195,20 @@ int ggiGraphTextLongPuts(ggi_visual_t vis,
 			tmp ++;
 			currline ->cpl++;
 		}
-		/*printf ("..line length %d\n",currline->cpl);*/
+		/*printf ("..line length %d\n", currline->cpl);*/
 	}
 
 	/* copy strings and add \0 */
 
-	txwidth=0;
-	txheight=0;
+	txwidth = 0;
+	txheight = 0;
 
 	currline = &firstline;
 	tmp = text;
 	while (currline != NULL) {
 		tmpdest = (char *) malloc(sizeof(char)*
 					  (currline->cpl+1));
-		if ( (currline->text=tmpdest) == NULL){
+		if ( (currline->text = tmpdest) == NULL){
 			ggiPanic("Out of memory");
 		}
 		currline -> width  = 0;
@@ -215,7 +219,7 @@ int ggiGraphTextLongPuts(ggi_visual_t vis,
 			currline ->width += ggiGraphTextCharwidth(vis,* tmp);
 			h = ggiGraphTextCharheight(vis, * tmp);
 			if (h>currline -> height){
-				currline -> height=h;
+				currline -> height = h;
 			}
 
 			tmp ++;
@@ -224,25 +228,25 @@ int ggiGraphTextLongPuts(ggi_visual_t vis,
 		}
 		*tmpdest= '\000';    /* endofstring */
 		tmp++;
-		/*printf(" h=%d, w=%d \n",currline->height,currline->width);*/
+		/*printf(" h=%d, w=%d \n", currline->height, currline->width);*/
 		if (currline->width > txwidth) {
 			txwidth = currline ->width;
 		}
 		txheight += currline ->height;
 		currline = currline->next;
 	}
-/*	printf("sum: h=%d w=%d\n",txheight,txwidth);*/
+/*	printf("sum: h=%d w=%d\n", txheight, txwidth);*/
 
 
 	if (flags & GGI_TEXT_FRAME){
-		ggiDrawHLine(vis,x,y,width);
-		ggiDrawHLine(vis,x,y+height,width);
-		ggiDrawVLine(vis,x,y,height);
-		ggiDrawVLine(vis,x+width,y,height);
+		ggiDrawHLine(vis, x,y, width);
+		ggiDrawHLine(vis, x,y+height, width);
+		ggiDrawVLine(vis, x,y, height);
+		ggiDrawVLine(vis, x+width, y,height);
 	}
 
 
-	posx=x;
+	posx = x;
 	if (flags & GGI_TEXT_FRAME) {
 		posx +=2;
 		width -=4;
@@ -263,7 +267,7 @@ int ggiGraphTextLongPuts(ggi_visual_t vis,
 		break; /* never get here */
 	}
 
-	posy=y;
+	posy = y;
 	if (flags & GGI_TEXT_FRAME) {
 		posy +=2;
 		height -=4;
@@ -290,17 +294,17 @@ int ggiGraphTextLongPuts(ggi_visual_t vis,
 		**  currline->x = posx;
 		**  currline->y = posy;
 		*/
-		/*printf("printing at %d,%d: %s\n",posx,posy,currline->text);*/
-		ggiPuts(vis,posx,posy,currline->text);
+		/*printf("printing at %d,%d: %s\n", posx, posy, currline->text);*/
+		ggiPuts(vis, posx, posy, currline->text);
 		posy+=currline->height;
 		currline = currline -> next;
 	}
 
-	currline=firstline.next;
+	currline = firstline.next;
 	{
 		struct line * t;
-		while (currline !=NULL){
-			t=currline->next;
+		while (currline != NULL){
+			t = currline->next;
 			free(currline);
 			/*printf("free-");*/
 			currline = t;

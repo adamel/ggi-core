@@ -1,28 +1,23 @@
-/*
- * mousedemo.c - (c) 1998 Andreas Beck   becka@ggi-project.org
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- *
- * This is a demonstration of LibGGI's functions and can be used as a 
- * reference programming example.
- *
- * Thus it is heavily commented to explain you every single step to make
- * your own applications.
- *
- */
+/* $Id$
+******************************************************************************
+
+   Written in 1998 by Andreas Beck	[becka@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+ 
+******************************************************************************
+*/
 
 /* Include the necessary headers used for e.g. error-reporting.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-#include <unistd.h>
 
 /* Include the LibGGI declarations.
  */
@@ -164,10 +159,6 @@ int main(int argc, char **argv)
 	}
 	setup_pixelvalues();
 	
-	ggiSetGCForeground(vis,pixelvalues[BC_WHITE]);
-	ggiPuts(vis,0,0,"Press any key to begin tests...");
-	ggiFlush(vis);
-
 	mousex=mousey=0;
 	boxsizex=boxsizey=100;
 	fgcol=BC_WHITE;

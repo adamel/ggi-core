@@ -1,24 +1,26 @@
-/*
- *   header for ggitext functions for formatted text output
- *
- *   $Id$
- *
- *   Written in 1998 by Hartmut Niemann
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
-  
+/* $Id$
+******************************************************************************
+
+   Header for ggitext functions for formatted text output
+
+   Written in 1998 by Hartmut Niemann
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+ 
+******************************************************************************
+*/
 
 #include <ggi/ggi.h>
 
-int ggiGraphTextCharwidth(ggi_visual_t  vis,char c);
-int ggiGraphTextCharheight(ggi_visual_t  vis,char c);
-int ggiGraphTextStringwidth(ggi_visual_t  vis,char * c);
-int ggiGraphTextStringheight(ggi_visual_t  vis,char * c);
+int ggiGraphTextCharwidth(ggi_visual_t  vis, char c);
+int ggiGraphTextCharheight(ggi_visual_t  vis, char c);
+int ggiGraphTextStringwidth(ggi_visual_t  vis, char * c);
+int ggiGraphTextStringheight(ggi_visual_t  vis, char * c);
 
 /* int ggiGraphTextFont(vis, char * fontnameorpath, uint size, int flags ); */
 

@@ -1,46 +1,46 @@
-/*
-	monitor test pattern generator
-	******************************
-	$Id$
+/* $Id$
+******************************************************************************
 
- *   Written in 1998 by Hartmut Niemann
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
+   Monitor test pattern generator
+
+   Written in 1998 by Hartmut Niemann
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
  
+******************************************************************************
 
-	This program creates a test pattern like ctmon3 and the
-	Nokia montest program created or is/was broadcast on tv
-	during program breaks, when there was no 24h program.
+   This program creates a test pattern like ctmon3 and the
+   Nokia montest program created or is/was broadcast on tv
+   during program breaks, when there was no 24h program.
 
-	The second part is a convergence test researched from the
-	Nokia program, to check whether red, green and blue beams
-	are adjusted properly.
+   The second part is a convergence test researched from the
+   Nokia program, to check whether red, green and blue beams
+   are adjusted properly.
 
-	for a first glance: run
-		testpattern 640x480 
-	or
-		testpattern 
+   for a first glance: run
+	monitest 640x480 
+   or
+	monitest
 
-	Very much is copied from ./demo.c
-	The text output would require about 400x300 dots, but it works
-	with less too.
+   Very much is copied from ./demo.c
+   The text output would require about 400x300 dots, but it works
+   with less too.
 
+******************************************************************************
 */
 
 #include <stdio.h>
 #include <stdlib.h>
-
-/*
-#define DEBUG_LEVEL 1
-#include <ggi/debug.h>
-*/
+#include <ctype.h>
 
 #include <ggi/ggi.h>
 
+#include "monitest.h"
 #include "ggitext.h"
 #include "menu.h"
 
@@ -60,16 +60,20 @@ void usage(const char *prog)
 	exit(1);
 }
 
-void waitabit(ggi_visual_t vis)
+int waitabit(ggi_visual_t vis)
 {
 	int key;
-	key=ggiGetc(vis);
+	key = ggiGetc(vis);
 
-	if ((key&0xff)=='q'){ /* Q pressed */
+	if (toupper(key) == 'Q') {
+		/* Q pressed */
 		ggiClose(vis);
 		ggiExit();
 		exit(1);
+	} else if (key == GIIUC_Escape || toupper(key) == 'B') {
+		return 1;
 	}
+	return 0;
 }
 
 
@@ -145,7 +149,7 @@ void convergence(ggi_visual_t vis)
 			}
 		}
 		ggiFlush(vis);
-		waitabit(vis);
+		if (waitabit(vis)) return;
 	}
 }
 
@@ -158,20 +162,32 @@ void moiree(ggi_visual_t vis)
 	ggiGetMode(vis,&currmode);
 	xmax = currmode.visible.x;
 	ymax = currmode.visible.y;
-	stripevert(vis,0,0,xmax-1,ymax-1,black,white,1); ggiFlush(vis); waitabit(vis);
-	stripevert(vis,0,0,xmax-1,ymax-1,red,white,1);   ggiFlush(vis); waitabit(vis);
-	stripevert(vis,0,0,xmax-1,ymax-1,green,white,1); ggiFlush(vis); waitabit(vis);
-	stripevert(vis,0,0,xmax-1,ymax-1,blue,white,1);  ggiFlush(vis); waitabit(vis);
+	stripevert(vis,0,0,xmax-1,ymax-1,black,white,1); ggiFlush(vis);
+	if (waitabit(vis)) return;
+	stripevert(vis,0,0,xmax-1,ymax-1,red,white,1);   ggiFlush(vis);
+	if (waitabit(vis)) return;
+	stripevert(vis,0,0,xmax-1,ymax-1,green,white,1); ggiFlush(vis);
+	if (waitabit(vis)) return;
+	stripevert(vis,0,0,xmax-1,ymax-1,blue,white,1);  ggiFlush(vis);
+	if (waitabit(vis)) return;
 
-	dotone(vis,0,0,xmax-1,ymax-1,black,white); ggiFlush(vis); waitabit(vis);
-	dotone(vis,0,0,xmax-1,ymax-1,red,white);   ggiFlush(vis); waitabit(vis);
-	dotone(vis,0,0,xmax-1,ymax-1,green,white); ggiFlush(vis); waitabit(vis);
-	dotone(vis,0,0,xmax-1,ymax-1,blue,white);  ggiFlush(vis); waitabit(vis);
+	dotone(vis,0,0,xmax-1,ymax-1,black,white); ggiFlush(vis);
+	if (waitabit(vis)) return;
+	dotone(vis,0,0,xmax-1,ymax-1,red,white);   ggiFlush(vis);
+	if (waitabit(vis)) return;
+	dotone(vis,0,0,xmax-1,ymax-1,green,white); ggiFlush(vis);
+	if (waitabit(vis)) return;
+	dotone(vis,0,0,xmax-1,ymax-1,blue,white);  ggiFlush(vis);
+	if (waitabit(vis)) return;
 
-	chessboardone(vis,0,0,xmax-1,ymax-1,black,white);ggiFlush(vis); waitabit(vis);
-	chessboardone(vis,0,0,xmax-1,ymax-1,red,white);  ggiFlush(vis); waitabit(vis);
-	chessboardone(vis,0,0,xmax-1,ymax-1,green,white);ggiFlush(vis); waitabit(vis);
-	chessboardone(vis,0,0,xmax-1,ymax-1,blue,white); ggiFlush(vis); waitabit(vis);
+	chessboardone(vis,0,0,xmax-1,ymax-1,black,white);ggiFlush(vis);
+	if (waitabit(vis)) return;
+	chessboardone(vis,0,0,xmax-1,ymax-1,red,white);  ggiFlush(vis);
+	if (waitabit(vis)) return;
+	chessboardone(vis,0,0,xmax-1,ymax-1,green,white);ggiFlush(vis);
+	if (waitabit(vis)) return;
+	chessboardone(vis,0,0,xmax-1,ymax-1,blue,white); ggiFlush(vis);
+	if (waitabit(vis)) return;
 }
 
 
@@ -461,15 +477,12 @@ int mainmenu(void)
 			break;
 		case 1:
 			convergence(vis);
-			waitabit(vis);
 			break;
 		case 2:
 			resolution(vis);
-			waitabit(vis);
 			break;
 		case 3:
 			moiree(vis);
-			waitabit(vis);
 			break;
 		case 4:
 			changeresmenu();
@@ -478,7 +491,7 @@ int mainmenu(void)
 			flatpanel(vis);
 			break;
 		case 6: case -1:
-			return(0);
+			return 0;
 			break;
 		default:
 			ggiPanic("Internal error, wrong menu selection");
