@@ -50,9 +50,6 @@ const char *ggGetUserDir(void)
 
 	ggLock(_gg_global_mutex);
 
-	/* Assumption: curpath is zero-filled when it
-	 * gets allocated on the stack the first time.
-	 */
 	if (curpath[0] != '\0') {
 		/* The user dir has already been calculated */
 		ggUnlock(_gg_global_mutex);
