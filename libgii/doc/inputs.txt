@@ -47,7 +47,7 @@ None.
 
 Optional:
 <mousetype>[,<file>[,<opts>]]
-        * <moustype> - What kind of mouse is attached. The following mousetypes
+        * <mousetype> - What kind of mouse is attached. The following mousetypes
                 are supported:
                 + ms            Two button Microsoft compatible mice.
                 + ms3|mman+     Serial Intellimouse or compatible. Supports
@@ -72,7 +72,7 @@ Optional:
                 we first try to read ~/.ggi/input/linux-mouse and then
                 $sysconfdir/ggi/input/linux-mouse. In the first file found
                 we look for the following entries:
-                mouse <moustype>
+                mouse <mousetype>
                 mdev <file>
                 If none of the files are found we first try to autodetect
                 the mouse, and as a last resort we try parsing
