@@ -1,9 +1,10 @@
-/* 
-   Graphics library for GGI.
-   Generic RAMDAC via IOCTL driver
+/* $Id$
+***************************************************************************
 
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
-   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
+   Graphics library for GGI. Generic RAMDAC via IOCTL driver
+
+   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -18,6 +19,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include <stdlib.h>
