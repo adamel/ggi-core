@@ -65,7 +65,14 @@ int GGI_Xlib_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	
-	ggLock(priv->xwin.x.xliblock);
+	if (tryflag == 0) {
+		if (ggTryLock(priv->xwin.x.xliblock) != 0) {
+			GGIDPRINT_MISC("TRYLOCK fail!\n");
+			return 0;
+		}
+	} else {
+		ggLock(priv->xwin.x.xliblock);
+	}
 
 	if (priv->xwin.x.cmap && priv->xwin.cmap_first<priv->xwin.cmap_last) {
 		int x;
