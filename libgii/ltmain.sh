@@ -1021,7 +1021,9 @@ compiler."
 	  exit 1
 	fi
 	if test "X$arg" = "X-export-symbols"; then
-	  prev=expsyms
+# GGIFIX - Work around libtool brokenness on win32
+	  prev=dummyworkaround
+#	  prev=expsyms
 	else
 	  prev=expsyms_regex
 	fi
