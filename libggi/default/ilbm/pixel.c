@@ -25,7 +25,8 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "ilbmlib.h"
+
 
 #define PIXEL_WADDR(vis,x,y)  \
 	((uint16 *) ((uint8 *) LIBGGI_CURWRITE(vis) +  \
@@ -36,7 +37,7 @@
 		(y) * LIBGGI_R_PLAN(vis).next_line) + ((x) >> 4))
 
 
-int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_ilbm_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	uint16 *dest = PIXEL_WADDR(vis, x, y);
 	uint16 mask  = 0x8000 >> (x & 15);
@@ -58,7 +59,7 @@ int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int GGI_ilbm_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	ggi_pixel col = 0;
 

@@ -39,6 +39,7 @@ GGI_lin4_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 	int left, right;
 	
 	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
+	PREPARE_FB(vis);
 
 	/* if x is odd, left pixel dangles. */
 	/* if x is odd and w is even, right dangles. */

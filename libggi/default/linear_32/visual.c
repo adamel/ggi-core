@@ -28,43 +28,51 @@
 
 #include "lin32lib.h"
 
-int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
+int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
 {
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe  = _ggi_default_setreadframe;
-	visual->opdraw->setwriteframe = _ggi_default_setwriteframe;
+	vis->opdraw->setreadframe  = _ggi_default_setreadframe;
+	vis->opdraw->setwriteframe = _ggi_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-	visual->opdraw->drawpixel_nc	= GGI_lin32_drawpixel_nc;
-	visual->opdraw->drawpixel	= GGI_lin32_drawpixel;
-	visual->opdraw->putpixel_nc	= GGI_lin32_putpixel_nc;
-	visual->opdraw->putpixel	= GGI_lin32_putpixel;
-	visual->opdraw->getpixel	= GGI_lin32_getpixel;
+	if (vis->needidleaccel) {
+		vis->opdraw->drawpixel_nc	= GGI_lin32_drawpixel_nca;
+		vis->opdraw->drawpixel	= GGI_lin32_drawpixela;
+		vis->opdraw->putpixel_nc	= GGI_lin32_putpixel_nca;
+		vis->opdraw->putpixel	= GGI_lin32_putpixela;
+		vis->opdraw->getpixel	= GGI_lin32_getpixela;
+	} else {
+		vis->opdraw->drawpixel_nc	= GGI_lin32_drawpixel_nc;
+		vis->opdraw->drawpixel	= GGI_lin32_drawpixel;
+		vis->opdraw->putpixel_nc	= GGI_lin32_putpixel_nc;
+		vis->opdraw->putpixel	= GGI_lin32_putpixel;
+		vis->opdraw->getpixel	= GGI_lin32_getpixel;
+	}
 
-	visual->opdraw->drawhline_nc	= GGI_lin32_drawhline_nc;
-	visual->opdraw->drawhline	= GGI_lin32_drawhline;
-	visual->opdraw->puthline	= GGI_lin32_puthline;
-	visual->opdraw->gethline	= GGI_lin32_gethline;
+	vis->opdraw->drawhline_nc	= GGI_lin32_drawhline_nc;
+	vis->opdraw->drawhline	= GGI_lin32_drawhline;
+	vis->opdraw->puthline	= GGI_lin32_puthline;
+	vis->opdraw->gethline	= GGI_lin32_gethline;
 
-	visual->opdraw->drawvline_nc	= GGI_lin32_drawvline_nc;
-	visual->opdraw->drawvline	= GGI_lin32_drawvline;
-	visual->opdraw->putvline	= GGI_lin32_putvline;
-	visual->opdraw->getvline	= GGI_lin32_getvline;
+	vis->opdraw->drawvline_nc	= GGI_lin32_drawvline_nc;
+	vis->opdraw->drawvline	= GGI_lin32_drawvline;
+	vis->opdraw->putvline	= GGI_lin32_putvline;
+	vis->opdraw->getvline	= GGI_lin32_getvline;
 
-	visual->opdraw->drawline	= GGI_lin32_drawline;
+	vis->opdraw->drawline	= GGI_lin32_drawline;
 
-	visual->opdraw->drawbox		= GGI_lin32_drawbox;
-	visual->opdraw->putbox		= GGI_lin32_putbox;
-	visual->opdraw->copybox		= GGI_lin32_copybox;
-	visual->opdraw->crossblit	= GGI_lin32_crossblit;
+	vis->opdraw->drawbox		= GGI_lin32_drawbox;
+	vis->opdraw->putbox		= GGI_lin32_putbox;
+	vis->opdraw->copybox		= GGI_lin32_copybox;
+	vis->opdraw->crossblit	= GGI_lin32_crossblit;
 
 	return GGI_DL_OPDRAW;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+int GGIdlcleanup(ggi_visual *vis)
 {
 	return 0;
 }

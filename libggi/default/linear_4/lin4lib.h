@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Generic drawing library
+   linear-4 sublib function prototypes
 
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
 
@@ -32,14 +32,17 @@ ggifunc_unmappixel	GGI_lin4_unmappixel;
 ggifunc_packcolors	GGI_lin4_packcolors;
 ggifunc_unpackpixels	GGI_lin4_unpackpixels;
 
-ggifunc_setreadframe	GGI_default_setreadframe;
-ggifunc_setwriteframe	GGI_default_setwriteframe;
-	
 ggifunc_drawpixel_nc	GGI_lin4_drawpixel_nc;
 ggifunc_drawpixel	GGI_lin4_drawpixel;
 ggifunc_putpixel_nc	GGI_lin4_putpixel_nc;
 ggifunc_putpixel	GGI_lin4_putpixel;
 ggifunc_getpixel	GGI_lin4_getpixel;
+
+ggifunc_drawpixel_nc	GGI_lin4_drawpixel_nca;
+ggifunc_drawpixel	GGI_lin4_drawpixela;
+ggifunc_putpixel_nc	GGI_lin4_putpixel_nca;
+ggifunc_putpixel	GGI_lin4_putpixela;
+ggifunc_getpixel	GGI_lin4_getpixela;
 
 ggifunc_drawhline_nc	GGI_lin4_drawhline_nc;
 ggifunc_drawhline	GGI_lin4_drawhline;

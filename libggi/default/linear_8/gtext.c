@@ -87,6 +87,8 @@ int GGI_lin8_putc(ggi_visual *vis, int x, int y, char c)
 		register uint8 *fb;
 		int add_stride;
 
+		PREPARE_FB(vis);
+
 		add_stride = LIBGGI_FB_W_STRIDE(vis);
 		fb = (uint8 *)LIBGGI_CURWRITE(vis) + ( y * add_stride ) + x;
 		add_stride -= x_run;

@@ -3,8 +3,6 @@
 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck     [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
    Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -27,10 +25,10 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "t16lib.h"
+
 
 /* Standard 16 colors */
-
 static ggi_color ansi_16_colors[16] =
 {
 	{ 0x0000, 0x0000, 0x0000 },
@@ -52,9 +50,7 @@ static ggi_color ansi_16_colors[16] =
 	{ 0xffff, 0xffff, 0xffff }
 };
 
-extern int _ggi_match_palette(ggi_color *pal, int len, ggi_color *col);
-
-ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_t16_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	int index;
 
@@ -71,7 +67,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 /* Map pixel to color
  */
 
-int GGIunmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+int GGI_t16_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	*col = ansi_16_colors[(pixel & 0x0f00) >> 8];
 

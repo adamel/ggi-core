@@ -27,27 +27,21 @@
 */
 
 #include <string.h>
-
 #include "lin8lib.h"
-
-/*************************************/
-/* fill (erase) the (virtual) screen */
-/*************************************/
 
 int GGI_lin8_fillscreen(ggi_visual *vis)
 {
-	GGIDPRINT("fillscreen: fb=%p, fg=0x%.2x, width=%d, height=%d\n",
-	       LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),
-	       LIBGGI_VIRTX(vis),LIBGGI_VIRTY(vis));
-	if (LIBGGI_GC(vis)->cliptl.x==0 &&
-	    LIBGGI_GC(vis)->cliptl.y==0 &&
-	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_VIRTX(vis) &&
-	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_VIRTY(vis))
-		memset(LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),
-				 LIBGGI_FB_W_STRIDE(vis)*LIBGGI_VIRTY(vis)); 
-	else
-		ggiDrawBox(vis, LIBGGI_GC(vis)->cliptl.x,LIBGGI_GC(vis)->cliptl.y,
-				LIBGGI_GC(vis)->clipbr.x,LIBGGI_GC(vis)->clipbr.y);
+	if (LIBGGI_GC(vis)->cliptl.x == 0 &&
+	    LIBGGI_GC(vis)->cliptl.y == 0 &&
+	    LIBGGI_GC(vis)->clipbr.x == LIBGGI_VIRTX(vis) &&
+	    LIBGGI_GC(vis)->clipbr.y == LIBGGI_VIRTY(vis)) {
+		PREPARE_FB(vis);
+		memset(LIBGGI_CURWRITE(vis), LIBGGI_GC_FGCOLOR(vis),
+		       LIBGGI_FB_W_STRIDE(vis)*LIBGGI_VIRTY(vis)); 
+	} else {
+		ggiDrawBox(vis,
+			   LIBGGI_GC(vis)->cliptl.x, LIBGGI_GC(vis)->cliptl.y,
+			   LIBGGI_GC(vis)->clipbr.x, LIBGGI_GC(vis)->clipbr.y);
 	return 0;
 }
 

@@ -36,6 +36,7 @@ do_drawvline(ggi_visual *vis, int x, int y, int h)
 	int stride = LIBGGI_FB_W_STRIDE(vis)/4;
 	uint32 color = LIBGGI_GC_FGCOLOR(vis);
 
+	PREPARE_FB(vis);
 	ptr = ((uint32 *)LIBGGI_CURWRITE(vis)) + y*stride + x;
 
 	for (; h > 0; h--, ptr += stride) {
@@ -66,6 +67,7 @@ int GGI_lin32_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	int stride = LIBGGI_FB_W_STRIDE(vis)/4;
 
 	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf32, );
+	PREPARE_FB(vis);
 
 	ptr = ((uint32 *)LIBGGI_CURWRITE(vis)) + y*stride + x;
 
@@ -80,6 +82,8 @@ int GGI_lin32_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	uint32 *ptr, *buf32;
 	int stride = LIBGGI_FB_R_STRIDE(vis)/4;
+
+	PREPARE_FB(vis);
 
 	ptr = ((uint32 *)LIBGGI_CURREAD(vis)) + y*stride + x;
 	buf32  = buffer;

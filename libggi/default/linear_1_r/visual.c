@@ -1,11 +1,9 @@
 /* $Id$
 ******************************************************************************
 
-  Linear 1 bit graphics (high-bit-right)
+   Linear 1 bit graphics (high-bit-right)
 
-  Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
-  Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
-  Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -27,45 +25,34 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include "lin1rlib.h"
 
 
 int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
-	/* Color mapping 
-	 */
-/* !!!	vis->opcolor->packcolors=GGIpackcolors; */
-/* !!!	vis->opcolor->unpackpixels=GGIunpackpixels; */
-
 	/* Frame handling
 	 */
 
-	vis->opdraw->setreadframe = _ggi_default_setreadframe;
-	vis->opdraw->setwriteframe = _ggi_default_setwriteframe;
+	vis->opdraw->setreadframe	= _ggi_default_setreadframe;
+	vis->opdraw->setwriteframe	= _ggi_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-	vis->opdraw->putc=GGIputc;
-	vis->opdraw->getcharsize=GGIgetcharsize;
+	vis->opdraw->putc		= GGI_lin1r_putc;
 
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->getpixel=GGIgetpixel;
-
-	/* Not yet implemented:
-	 *	drawhline_nc, drawvline_nc,
-	 *	puthline, putvline,
-	 *	gethline, getvline.
-	 */
-
-	/* Left to generic-stubs:
-	 *    drawhline, drawvline, drawline,
-	 *    puts, copybox, crossblit.
-	 */
+	if (vis->needidleaccel) {
+		vis->opdraw->putpixel_nc	= GGI_lin1r_putpixel_nca;
+		vis->opdraw->putpixel		= GGI_lin1r_putpixela;
+		vis->opdraw->drawpixel_nc	= GGI_lin1r_drawpixel_nca;
+		vis->opdraw->drawpixel		= GGI_lin1r_drawpixela;
+		vis->opdraw->getpixel		= GGI_lin1r_getpixela;
+	} else {
+		vis->opdraw->putpixel_nc	= GGI_lin1r_putpixel_nc;
+		vis->opdraw->putpixel		= GGI_lin1r_putpixel;
+		vis->opdraw->drawpixel_nc	= GGI_lin1r_drawpixel_nc;
+		vis->opdraw->drawpixel		= GGI_lin1r_drawpixel;
+		vis->opdraw->getpixel		= GGI_lin1r_getpixel;
+	}
 
 	return GGI_DL_OPCOLOR | GGI_DL_OPDRAW;
 }

@@ -25,7 +25,7 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "ilbmlib.h"
 
 
 int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
@@ -38,25 +38,13 @@ int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 	
 	/* Generic drawing
 	 */
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->getpixel=GGIgetpixel;
-
-	/* Not yet implemented:
-	 *	drawpixel_nc, drawpixel, putpixel,
-	 *	putc, getcharsize,
-	 *	drawhline_nc, drawvline_nc,
-	 *	puthline, putvline,
-	 *	gethline, getvline.
-	 */
-
-	/* Left to generic-color:
-	 *    packcolors, unpackpixels.
-	 */
-
-	/* Left to generic-stubs:
-	 *    drawhline, drawvline, drawline,
-	 *    puts, copybox, crossblit.
-	 */
+	if (vis->needidleaccel) {
+		vis->opdraw->putpixel_nc	= GGI_ilbm_putpixel_nca;
+		vis->opdraw->getpixel		= GGI_ilbm_getpixela;
+	} else {
+		vis->opdraw->putpixel_nc	= GGI_ilbm_putpixel_nc;
+		vis->opdraw->getpixel		= GGI_ilbm_getpixel;
+	}
 
 	return GGI_DL_OPDRAW;
 }

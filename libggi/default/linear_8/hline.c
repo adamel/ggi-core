@@ -33,6 +33,7 @@
 int GGI_lin8_drawhline(ggi_visual *vis,int x,int y,int w)
 {
 	LIBGGICLIP_XYW(vis, x, y, w);
+	PREPARE_FB(vis);
 
 	memset((uint8*)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x,
 	       LIBGGI_GC_FGCOLOR(vis), w);
@@ -42,6 +43,8 @@ int GGI_lin8_drawhline(ggi_visual *vis,int x,int y,int w)
 
 int GGI_lin8_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
+	PREPARE_FB(vis);
+
         memset((uint8*)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x,
 	       LIBGGI_GC_FGCOLOR(vis), w);
 
@@ -53,6 +56,7 @@ int GGI_lin8_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	uint8 *buf8 = buffer, *mem;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf8, );
+	PREPARE_FB(vis);
 
 	mem = (uint8*)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x;
 	memcpy(mem, buf8, w);
@@ -62,8 +66,11 @@ int GGI_lin8_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 int GGI_lin8_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	uint8 *mem = (uint8 *)LIBGGI_CURREAD(vis)
-		+ y*LIBGGI_FB_R_STRIDE(vis) + x;
+	uint8 *mem;
+
+	PREPARE_FB(vis);
+
+	mem = (uint8 *)LIBGGI_CURREAD(vis) + y*LIBGGI_FB_R_STRIDE(vis) + x;
 
 	memcpy(buffer, mem, w);
 

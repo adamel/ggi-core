@@ -3,8 +3,6 @@
 
    Linear 1 pixel drawing (high-bit-right)
 
-   Copyright (C) 1995 Andreas Beck    [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
    Copyright (C) 1998 Andrew Apted   [andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -27,7 +25,8 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin1rlib.h"
+
 
 #define PIXEL_RADDR(vis,x,y)  \
 	((uint8 *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_R_STRIDE(vis)+(x>>3))
@@ -36,7 +35,7 @@
 	((uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x>>3))
 
 
-int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
+int GGI_lin1r_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	if (LIBGGI_GC_FGCOLOR(vis) & 1) {
 		*PIXEL_WADDR(vis,x,y) |=  (0x01 << (x & 7));
@@ -47,7 +46,7 @@ int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGI_lin1r_drawpixel(ggi_visual *vis, int x, int y)
 {
 	CHECKXY(vis, x, y);
  
@@ -60,7 +59,7 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_lin1r_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	if (col & 1) {
 		*PIXEL_WADDR(vis,x,y) |=  (0x01 << (x & 7));
@@ -71,7 +70,7 @@ int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_lin1r_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	CHECKXY(vis, x, y);
  
@@ -84,7 +83,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
+int GGI_lin1r_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 {
 	*pixel = !! (*PIXEL_RADDR(vis,x,y) & (0x01 << (x & 7)));
 

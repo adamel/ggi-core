@@ -1,9 +1,10 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
 iplanar_2p_la_LIBADD = ${top_builddir}/ggi/libggi.la
-iplanar_2p_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+iplanar_2p_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = iplanar_2p.la
 
-iplanar_2p_la_SOURCES = pixel.c visual.c
+iplanar_2p_la_SOURCES = pixel.c pixela.c visual.c
 
 sublibdir = ${libdir}/ggi/default

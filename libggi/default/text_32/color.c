@@ -3,8 +3,6 @@
 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck     [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
    Copyright (C) 1998 Andrew Apted     [andrew.apted@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -27,21 +25,10 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "t32lib.h"
 
 	
-int GGIgetbpp(ggi_visual *vis)
-{
-	return 32;
-}	
-
-int GGIgetcpp(ggi_visual *vis)
-{
-	return 256;
-}	
-
 /* Standard 16 colors */
-
 static ggi_color ansi_16_colors[16] =
 {
 	{ 0x0000, 0x0000, 0x0000 },
@@ -69,7 +56,7 @@ static ggi_color ansi_16_colors[16] =
  * !!! FIXME: TEXT32 can really do 256 colors.
  */
 
-ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_t32_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	int i;
 	int closest=0;
@@ -110,7 +97,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 /* Map pixel to color
  */
 
-int GGIunmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
+int GGI_t32_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
 	int fg = (pixel & ATTR_FGCOLOR) >> 8;
 

@@ -38,6 +38,7 @@ GGI_lin32_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 	int line;
 
 	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
+	PREPARE_FB(vis);
 
 	if (ny < y) {
 		src  = (uint8 *)LIBGGI_CURREAD(vis)  + y*stride  + x*4;

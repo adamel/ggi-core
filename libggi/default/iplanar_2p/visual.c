@@ -25,38 +25,25 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "ipl2lib.h"
 
 
 int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
 	/* Frame handling
 	 */
-
-	vis->opdraw->setreadframe = _ggi_default_setreadframe;
-	vis->opdraw->setwriteframe = _ggi_default_setwriteframe;
+	vis->opdraw->setreadframe	= _ggi_default_setreadframe;
+	vis->opdraw->setwriteframe	= _ggi_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->getpixel=GGIgetpixel;
-
-	/* Not yet implemented:
-	 *	drawpixel_nc, drawpixel, putpixel,
-	 *	putc, getcharsize,
-	 *	drawhline_nc, drawvline_nc,
-	 *	puthline, putvline,
-	 *	gethline, getvline.
-	 */
-
-	/* Left to generic-color:
-	 *    packcolors, unpackpixels.
-	 */
-
-	/* Left to generic-stubs:
-	 *    drawhline, drawvline, drawline,
-	 *    puts, copybox, crossblit.
-	 */
+	if (vis->needidleaccel) {
+		vis->opdraw->putpixel_nc	= GGI_ipl2_putpixel_nca;
+		vis->opdraw->getpixel		= GGI_ipl2_getpixela;
+	} else {
+		vis->opdraw->putpixel_nc	= GGI_ipl2_putpixel_nc;
+		vis->opdraw->getpixel		= GGI_ipl2_getpixel;
+	}
 
 	return GGI_DL_OPDRAW;
 }

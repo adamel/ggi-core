@@ -26,15 +26,15 @@
 ******************************************************************************
 */
 
-#include <string.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include "lin1lib.h"
 
 
-int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
+int GGI_lin1_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
 	uint8 *adr;
 	int i,j,mask,color;
+
+	PREPARE_FB(vis);
 
 	color=(LIBGGI_GC_FGCOLOR(vis)&1)*0xFF;
 
@@ -67,7 +67,7 @@ int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin1_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask,i,j,diff=0;
@@ -84,6 +84,8 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w<=0) return 0;
+
+	PREPARE_FB(vis);
 
 	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
 	adr+=(x/8+y*LIBGGI_FB_W_STRIDE(vis));
@@ -125,11 +127,13 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	return 0;
 }
 
-int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin1_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask,i,j;
 	uint8 color;
+
+	PREPARE_FB(vis);
 
 	adr=((uint8 *)(LIBGGI_CURREAD(vis)));
 	adr+=(x/8+y*LIBGGI_FB_R_STRIDE(vis));

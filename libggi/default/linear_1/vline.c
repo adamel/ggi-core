@@ -1,8 +1,10 @@
-/* 
+/* $Id$
+******************************************************************************
+
    Linear 1 vertical lines.
 
-   Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
-   Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -20,17 +22,19 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
 */
 
-#include <string.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include "lin1lib.h"
 
 
-int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
+int GGI_lin1_drawvline_nc(ggi_visual *vis,int x,int y,int height)
 {
 	uint8 *adr;
 	int i,sw,bm;
+
+	PREPARE_FB(vis);
 
 	bm=(0x80>>(x&7));
 	sw=LIBGGI_FB_W_STRIDE(vis);
@@ -45,7 +49,7 @@ int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
 	return 0;
 }
 
-int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_lin1_putvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 { 
 	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask=0x80,sw,i,bm;
@@ -63,6 +67,8 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
 		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
+
+	PREPARE_FB(vis);
 
 	bm=(0x80>>(x&7));
 	sw=LIBGGI_FB_W_STRIDE(vis);
@@ -84,10 +90,12 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
   	return 0;
 }
 
-int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_lin1_getvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 { 
 	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask,sw,i,bm;
+
+	PREPARE_FB(vis);
 
 	sw=LIBGGI_FB_R_STRIDE(vis);
 	adr=((uint8 *)(LIBGGI_CURREAD(vis)));

@@ -37,6 +37,7 @@ int GGI_lin24_drawbox(ggi_visual *vis, int origx, int y, int origw, int h)
 	int i, linediff;
 	
 	LIBGGICLIP_XYWH(vis, origx, y, origw, h);
+	PREPARE_FB(vis);
 
 	colp = (uint8*) colors;
 	for (i = 0; i < 4; i++) {
@@ -92,6 +93,7 @@ int GGI_lin24_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	int destwidth = LIBGGI_FB_W_STRIDE(vis);
 
 	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, *3);
+	PREPARE_FB(vis);
 	
 	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x*3);
 

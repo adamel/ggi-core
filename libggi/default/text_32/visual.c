@@ -26,38 +26,45 @@
 ******************************************************************************
 */
 
-#include <stdlib.h>
+#include "t32lib.h"
 
-#include <ggi/internal/ggi-dl.h>
 
-int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
+int GGIdlinit(ggi_visual *vis,const char *version,void *argptr)
 {
-	/* Color mapping 
+	/* Color handling
 	 */
-
-	visual->opcolor->mapcolor=GGImapcolor;
-	visual->opcolor->unmappixel=GGIunmappixel;
+	vis->opcolor->mapcolor		= GGI_t32_mapcolor;
+	vis->opcolor->unmappixel	= GGI_t32_unmappixel;
 
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe = _ggi_default_setreadframe;
-	visual->opdraw->setwriteframe = _ggi_default_setwriteframe;
+	vis->opdraw->setreadframe	= _ggi_default_setreadframe;
+	vis->opdraw->setwriteframe	= _ggi_default_setwriteframe;
 	
 	/* Generic drawing is minimal
 	 */
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->putpixel_nc=GGIputpixel_nc;
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->getpixel=GGIgetpixel;
-	visual->opdraw->putc=GGIputc;
-	visual->opdraw->getcharsize=GGIgetcharsize;
+	if (vis->needidleaccel) {
+		vis->opdraw->drawpixel_nc	= GGI_t32_drawpixel_nca;
+		vis->opdraw->drawpixel		= GGI_t32_drawpixela;
+		vis->opdraw->putpixel_nc	= GGI_t32_putpixel_nca;
+		vis->opdraw->putpixel		= GGI_t32_putpixela;
+		vis->opdraw->getpixel		= GGI_t32_getpixela;
+	} else {
+		vis->opdraw->drawpixel_nc	= GGI_t32_drawpixel_nc;
+		vis->opdraw->drawpixel		= GGI_t32_drawpixel;
+		vis->opdraw->putpixel_nc	= GGI_t32_putpixel_nc;
+		vis->opdraw->putpixel		= GGI_t32_putpixel;
+		vis->opdraw->getpixel		= GGI_t32_getpixel;
+	}
 
-	return GGI_DL_OPDRAW|GGI_DL_OPCOLOR;
+	vis->opdraw->putc		= GGI_t32_putc;
+	vis->opdraw->getcharsize	= GGI_t32_getcharsize;
+	
+	return GGI_DL_OPDRAW | GGI_DL_OPCOLOR;
 }
 
-int GGIdlcleanup(ggi_visual *visual)
+int GGIdlcleanup(ggi_visual *vis)
 {
 	return 0;
 }

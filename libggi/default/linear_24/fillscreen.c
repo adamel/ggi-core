@@ -39,9 +39,13 @@ int GGI_lin24_fillscreen(ggi_visual *vis)
 	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_VIRTX(vis) &&
 	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_VIRTY(vis)) {
 		int col[3];
-		uint32 *buf=LIBGGI_CURWRITE(vis);
+		uint32 *buf;
 		int x,y;
-		uint8 *colp=(uint8 *)col;
+		uint8 *colp = (uint8 *)col;
+
+		PREPARE_FB(vis);
+		buf = LIBGGI_CURWRITE(vis);
+
 		for (x=0;x<4;x++) {
 			*colp++=(LIBGGI_GC_FGCOLOR(vis))&0xFF;
 			*colp++=(LIBGGI_GC_FGCOLOR(vis)>>8)&0xFF;

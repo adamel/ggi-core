@@ -37,6 +37,7 @@ int GGI_lin32_drawbox(ggi_visual *vis, int x, int y, int origw, int h)
 	int linediff;
 
 	LIBGGICLIP_XYWH(vis, x, y, origw, h);
+	PREPARE_FB(vis);
 
 	buf32 = (uint32*)((uint8*)LIBGGI_CURWRITE(vis)
 			  + y*LIBGGI_FB_W_STRIDE(vis) + x*4);
@@ -62,6 +63,7 @@ int GGI_lin32_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	int destwidth = LIBGGI_FB_W_STRIDE(vis);
 
 	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, );
+	PREPARE_FB(vis);
 
 	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x*4);
 

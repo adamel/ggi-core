@@ -1,10 +1,9 @@
 /* $Id$
 ******************************************************************************
 
-   Graphics library for GGI.
+   planar sublib function prototypes
 
-   Copyright (C) 1995 Andreas Beck     [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -26,21 +25,35 @@
 ******************************************************************************
 */
 
-#include <string.h>
+#include <ggi/internal/ggi-dl.h>
 
-#include "lin4lib.h"
+ggifunc_putc		GGI_pl_putc;
 
-/*************************************/
-/* fill (erase) the (virtual) screen */
-/*************************************/
+ggifunc_mapcolor	GGI_pl_mapcolor;
+ggifunc_unmappixel	GGI_pl_unmappixel;
+ggifunc_packcolors	GGI_pl_packcolors;
+ggifunc_unpackpixels	GGI_pl_unpackpixels;
 
-int GGI_lin4_fillscreen(ggi_visual *vis)
-{
-	GGIDPRINT("fillscreen: fb=%p, fg=0x%.2x, width=%d, height=%d\n",
-	       LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),
-	       LIBGGI_VIRTX(vis),LIBGGI_VIRTY(vis));
-	memset(LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),
-				 (LIBGGI_FB_W_STRIDE(vis))*LIBGGI_VIRTY(vis));
-	return 0;
-}
+ggifunc_drawpixel_nc	GGI_pl_drawpixel_nc;
+ggifunc_drawpixel	GGI_pl_drawpixel;
+ggifunc_putpixel_nc	GGI_pl_putpixel_nc;
+ggifunc_putpixel	GGI_pl_putpixel;
+ggifunc_getpixel	GGI_pl_getpixel;
 
+ggifunc_drawpixel_nc	GGI_pl_drawpixel_nca;
+ggifunc_drawpixel	GGI_pl_drawpixela;
+ggifunc_putpixel_nc	GGI_pl_putpixel_nca;
+ggifunc_putpixel	GGI_pl_putpixela;
+ggifunc_getpixel	GGI_pl_getpixela;
+
+ggifunc_drawhline_nc	GGI_pl_drawhline_nc;
+ggifunc_drawhline	GGI_pl_drawhline;
+ggifunc_puthline	GGI_pl_puthline;
+ggifunc_gethline	GGI_pl_gethline;
+
+ggifunc_drawvline_nc	GGI_pl_drawvline_nc;
+ggifunc_drawvline	GGI_pl_drawvline;
+ggifunc_putvline	GGI_pl_putvline;
+ggifunc_getvline	GGI_pl_getvline;
+
+ggifunc_copybox		GGI_pl_copybox;

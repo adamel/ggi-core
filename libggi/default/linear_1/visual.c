@@ -1,9 +1,11 @@
-/* 
-  Linear 1 bit graphics (high-bit-left)
+/* $Id$
+******************************************************************************
 
-  Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
-  Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
-  Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
+   Linear 1 bit graphics (high-bit-left)
+
+   Copyright (C) 1995 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -22,49 +24,46 @@
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+******************************************************************************
 */
 
-#include <stdlib.h>
-
-#include <ggi/internal/ggi-dl.h>
+#include "lin1lib.h"
 
 
 int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
 	/* Color mapping 
 	 */
-/* !!!	vis->opcolor->packcolors=GGIpackcolors; */
-/* !!!	vis->opcolor->unpackpixels=GGIunpackpixels; */
+/* !!!	vis->opcolor->packcolors	= GGI_lin1_packcolors; */
+/* !!!	vis->opcolor->unpackpixels	= GGI_lin1_unpackpixels; */
 
 	/* Frame handling
 	 */
 
-	vis->opdraw->setreadframe = _ggi_default_setreadframe;
-	vis->opdraw->setwriteframe = _ggi_default_setwriteframe;
+	vis->opdraw->setreadframe	= _ggi_default_setreadframe;
+	vis->opdraw->setwriteframe	= _ggi_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-	vis->opdraw->putc=GGIputc;
-	vis->opdraw->getcharsize=GGIgetcharsize;
+	vis->opdraw->putc		= GGI_lin1_putc;
 
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->getpixel=GGIgetpixel;
+	if (vis->needidleaccel) {
+		vis->opdraw->putpixel_nc	= GGI_lin1_putpixel_nca;
+		vis->opdraw->putpixel		= GGI_lin1_putpixela;
+		vis->opdraw->drawpixel_nc	= GGI_lin1_drawpixel_nca;
+		vis->opdraw->drawpixel		= GGI_lin1_drawpixela;
+		vis->opdraw->getpixel		= GGI_lin1_getpixela;
+	} else {
+		vis->opdraw->putpixel_nc	= GGI_lin1_putpixel_nc;
+		vis->opdraw->putpixel		= GGI_lin1_putpixel;
+		vis->opdraw->drawpixel_nc	= GGI_lin1_drawpixel_nc;
+		vis->opdraw->drawpixel		= GGI_lin1_drawpixel;
+		vis->opdraw->getpixel		= GGI_lin1_getpixel;
+	}
 
-	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-/* !!!	vis->opdraw->puthline=GGIputhline; */
-/* !!!	vis->opdraw->gethline=GGIgethline; */
+	vis->opdraw->drawhline_nc	= GGI_lin1_drawhline_nc;
 
-	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-/* !!!	vis->opdraw->putvline=GGIputvline; */
-/* !!!	vis->opdraw->getvline=GGIgetvline; */
-
-	/* Left to generic-stubs:
-	 *    drawhline, drawvline, drawline,
-	 *    puts, copybox, crossblit.
-	 */
+	vis->opdraw->drawvline_nc	= GGI_lin1_drawvline_nc;
 
 	return GGI_DL_OPCOLOR | GGI_DL_OPDRAW;
 }

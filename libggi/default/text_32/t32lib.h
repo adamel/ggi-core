@@ -1,8 +1,9 @@
-/* 
-   Graphics library for GGI.
+/* $Id$
+******************************************************************************
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   text-32 sublib function prototypes
+
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -20,27 +21,26 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-*/
 
-#include <string.h>
+******************************************************************************
+*/
 
 #include <ggi/internal/ggi-dl.h>
 
-/*************************************/
-/* fill (erase) the (virtual) screen */
-/*************************************/
+ggifunc_mapcolor	GGI_t32_mapcolor;
+ggifunc_unmappixel	GGI_t32_unmappixel;
 
-int GGIfillscreen(ggi_visual *vis)
-{
-	if (LIBGGI_GC(vis)->cliptl.x==0 &&
-	    LIBGGI_GC(vis)->cliptl.y==0 &&
-	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_VIRTX(vis) &&
-	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_VIRTY(vis))
-		memset((uint8 *)(LIBGGI_CURWRITE(vis)),
-		       -(LIBGGI_GC_FGCOLOR(vis)&1)+0x100,
-		       LIBGGI_FB_W_STRIDE(vis)*LIBGGI_VIRTY(vis));
- 	else
-		ggiDrawBox(vis, LIBGGI_GC(vis)->cliptl.x,LIBGGI_GC(vis)->cliptl.y,
-				LIBGGI_GC(vis)->clipbr.x,LIBGGI_GC(vis)->clipbr.y);
-	return 0;
-}
+ggifunc_getcharsize	GGI_t32_getcharsize;
+ggifunc_putc		GGI_t32_putc;
+
+ggifunc_drawpixel_nc	GGI_t32_drawpixel_nc;
+ggifunc_drawpixel	GGI_t32_drawpixel;
+ggifunc_putpixel_nc	GGI_t32_putpixel_nc;
+ggifunc_putpixel	GGI_t32_putpixel;
+ggifunc_getpixel	GGI_t32_getpixel;
+
+ggifunc_drawpixel_nc	GGI_t32_drawpixel_nca;
+ggifunc_drawpixel	GGI_t32_drawpixela;
+ggifunc_putpixel_nc	GGI_t32_putpixel_nca;
+ggifunc_putpixel	GGI_t32_putpixela;
+ggifunc_getpixel	GGI_t32_getpixela;

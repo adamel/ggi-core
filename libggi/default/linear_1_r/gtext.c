@@ -3,8 +3,6 @@
 
    Linear 1 character drawing (high-bit-right)
 
-   Copyright (C) 1995 Andreas Beck    [becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
    Copyright (C) 1998 Andrew Apted   [andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -27,18 +25,11 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
-
+#include "lin1rlib.h"
 #include <ggi/internal/font/8x8>
 
 
-int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
-{
-	*width = *height = 8;
-	return 0;
-}
-
-int GGIputc(ggi_visual *vis, int x, int y, char c)
+int GGI_lin1r_putc(ggi_visual *vis, int x, int y, char c)
 {
 	int h=8, stride, rev;
 
@@ -70,6 +61,8 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 	if (y+h > LIBGGI_GC(vis)->clipbr.y) {
 		h = LIBGGI_GC(vis)->clipbr.y - y;
 	}
+
+	PREPARE_FB(vis);
 
 	stride = LIBGGI_FB_W_STRIDE(vis);
 	dest = (uint8 *) LIBGGI_CURWRITE(vis) + y*stride + (x>>3);

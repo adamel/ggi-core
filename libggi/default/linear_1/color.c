@@ -1,4 +1,6 @@
-/* 
+/* $Id$
+******************************************************************************
+
    Linear 1 pixel handling
 
    Copyright (C) 1997 Jason McMullan  [jmcc@ggi-project.org]
@@ -20,14 +22,16 @@
    THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin1lib.h"
 
 
 /* Pack the colors into an array
  */
-int GGIpackcolors(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
+int GGI_lin1_packcolors(ggi_visual *vis, void *outbuf, ggi_color *cols,int len)
 {
 	uint8 tmp=0,*obuf=(uint8 *)outbuf;
 	int mask,i;
@@ -47,7 +51,7 @@ int GGIpackcolors(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 	
 /* Unpack into the ggi_color array the values of the pixels
  */
-int GGIunpackpixels(ggi_visual *vis,void *inbuf,ggi_color *cols,int len)
+int GGI_lin1_unpackpixels(ggi_visual *vis,void *inbuf,ggi_color *cols,int len)
 {
 	uint8 *ibuf=(uint8 *)inbuf;
 	int i,mask;

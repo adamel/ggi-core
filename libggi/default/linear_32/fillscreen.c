@@ -37,9 +37,12 @@ int GGI_lin32_fillscreen(ggi_visual *vis)
 	    LIBGGI_GC(vis)->cliptl.y==0 &&
 	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_VIRTX(vis) &&
 	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_VIRTY(vis)) {
-		uint32 *fb=(uint32 *)LIBGGI_CURWRITE(vis);
-		int x,y;
+		uint32 *fb;
+		int x, y;
 		
+		PREPARE_FB(vis);
+		fb = LIBGGI_CURWRITE(vis);
+
 		for (y=0; y < LIBGGI_VIRTY(vis); y++) {
 			for (x=0; x < LIBGGI_VIRTX(vis); x++)
 				*(fb++) = LIBGGI_GC_FGCOLOR(vis);

@@ -37,6 +37,7 @@ int GGI_lin8_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	uint8 col = LIBGGI_GC_FGCOLOR(vis);
 
 	LIBGGICLIP_XYWH(vis, x, y, w, h);
+	PREPARE_FB(vis);
 
 	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x);
 
@@ -63,6 +64,7 @@ int GGI_lin8_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	int destwidth = LIBGGI_FB_W_STRIDE(vis);
 
 	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, );
+	PREPARE_FB(vis);
 
 	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x);
 
