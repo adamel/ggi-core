@@ -90,6 +90,7 @@ GGI_glide_gcchanged(ggi_visual *vis, int mask)
 	}
 }
 
+#ifdef GGI_GLIDE_USEDB
 static int glide_acquire(ggi_resource *res, uint32 actype)
 {
 	ggi_directbuffer *dbuf;
@@ -182,6 +183,7 @@ static int glide_release(ggi_resource *res)
 
 	return 0;
 }
+#endif /* GGI_GLIDE_USEDB */
 
 int GGI_glide_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
@@ -411,6 +413,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	vis->d_frame_num = 0;
 	
+#ifdef GGI_GLIDE_USEDB
 	_GGI_glide_freedbs(vis);
 
 	if (grLfbLock(GR_LFB_WRITE_ONLY, GR_BUFFER_FRONTBUFFER,
@@ -456,6 +459,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 			= LIBGGI_APPLIST(vis)->last_targetbuf - (mode->frames-1);
 		grLfbUnlock(GR_LFB_WRITE_ONLY, GR_BUFFER_FRONTBUFFER);
 	}
+#endif /* GGI_GLIDE_USEDB */
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
