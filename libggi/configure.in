@@ -59,8 +59,11 @@ build_palemu_target="auto"
 build_sub_target="auto"
 build_suidkgi_target="no"
 build_svga_target="auto"
-build_tele_target="auto"
-build_terminfo_target="auto"
+
+# !!! FIXME !!! Disabled because they're not converted to GII
+build_tele_target="no"
+build_terminfo_target="no"
+
 build_tile_target="auto"
 build_truemu_target="auto"
 build_vcsa_target="auto"
