@@ -997,6 +997,6 @@ int main(int argc, char **argv)
 		shmctl(shmid[x],IPC_RMID, NULL);
 	}
 	ggiClose(vis);
-	ggiExit();	
+	ggiExit();
 	return 0;
 }
