@@ -1,2 +1,8 @@
+rm_list_fit
+rm_list_exit
+rm_list_print
+rm_list_add
+rm_list_alloc
+rm_list_init
 bo_def_go
 bo_def_match
