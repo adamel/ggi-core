@@ -99,7 +99,7 @@ int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
 
 	/* The stubs target only knows how to handle GA_RT_FRAME resources. */
 	if (ggiGA_TYPE(handle) != GA_RT_FRAME) {
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		return GALLOC_EUNAVAILABLE;
 	}	/* if */
 
@@ -111,7 +111,7 @@ int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
 		rc = ggiCheckMode(vis, &(frame.mode));
 
 		if (rc != GALLOC_OK) {
-			handle->res_state |= GA_STATE_FAILED;
+			ggiGAFlagFailed(handle);
 			rc = GALLOC_EFAILED;
 		}       /* if */
 		return rc;
@@ -239,7 +239,7 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 	rc = ggiSetMode(vis, &(frame_p->mode));
 
 	if (rc != GALLOC_OK) {
-		handle->res_state = GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		return rc;
 	}       /* if */
 
@@ -247,14 +247,12 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 	        /* Increase usage-counter */
                 handle->res_count++;
                 handle->vis = vis;
-                handle->res_state |= GA_STATE_NORESET;
-                handle->res_state |= GA_STATE_NOCHANGE;
+		ggiGAFlagActive(handle);
 
 		/* Do we have a cap?   If so, flag it so template doesn't
 		   send it back to us. */
 		if (ggiGAIsCAP(handle->next)) {
-			handle->next->res_state |= GA_STATE_NORESET;
-			handle->next->res_state |= GA_STATE_NOCHANGE;
+			ggiGAFlagActive(handle);
 		}	/* if */
         }       /* if */
 
