@@ -155,7 +155,7 @@ static int do_setmode(ggi_visual *vis)
 	vis->op2d->copybox=GGIcopybox;
 	vis->op2d->fillscreen=GGIfillscreen;
 
-	vis->op2d->setsplitline=GGIsetsplitline;
+/*	vis->op2d->setsplitline=GGIsetsplitline;*/
 	vis->op2d->setorigin=GGIsetorigin;
 
 	/* Nuke the directbuffer -- this forces applications to use

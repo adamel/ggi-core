@@ -61,7 +61,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		vis->opdisplay->eventread = GGIeventread;
 	}
 	
-	vis->op2d->setsplitline = GGIsetsplitline;
+/*	vis->op2d->setsplitline = GGIsetsplitline;*/
 	vis->op2d->setorigin = GGIsetorigin;
 
 	return GGI_DL_OPDISPLAY | GGI_DL_OP2D;
