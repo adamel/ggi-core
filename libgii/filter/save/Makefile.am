@@ -1,4 +1,4 @@
-AM_CFLAGS = -DPKG_NAME='"GII:filter:save"'
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libgii:filter:save"'
 INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 save_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 
