@@ -37,7 +37,7 @@ man_MANS = \
  ggiGA_tank_props.3	\
  ggiGAanprintf.3	\
  libgalloc-usage.7	\
- libgalloc.7	\
+ libgalloc.7
 
 
 EXTRA_DIST = $(man_MANS)
