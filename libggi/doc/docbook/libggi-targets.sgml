@@ -1057,7 +1057,6 @@ options.</member>
 <member>Accelerated in no-DB mode if the underlying target is,
 otherwise unaccelerated.</member>
 </simplelist>
-</refsect1>
 
 <tip><para>
 <systemitem/display-tile/ can be used to emulate DirectBuffer for
@@ -1065,6 +1064,7 @@ obstinate applications that cannot run without it, by specifying one
 tile which maps the whole screen.
 </para></tip>
 
+</refsect1>
 </refentry>
 
 
