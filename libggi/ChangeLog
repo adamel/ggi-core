@@ -1,5 +1,9 @@
 1999-02-24 Marcus Sundberg [marcus@ggi-project.org]
 
+	* include/ggi/display/aa.h, display/aa/giievents.c,display/aa/visual.c:
+	Fixed up event code so that it is functional at least, still needs
+	more work though.
+
 	* display/xf86dga/visual.c:
 	Set gglock in xwin_args struct.
 
