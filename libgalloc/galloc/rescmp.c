@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
 #include <ggi/ga_prop.h>
