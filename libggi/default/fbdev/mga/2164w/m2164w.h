@@ -71,8 +71,9 @@ struct m2164w_priv {
 
 /* Cast values for insertion in registers */
 #define RS16(val)	( (uint16)((sint16)(val)))
-#define RS18(val)	(((uint32)((sint32)(val)))&0x03ffff)
-#define RS24(val)	(((uint32)((sint32)(val)))&0xffffff)
+#define RS18(val)	(((uint32)((sint32)(val)))&0x003ffff)
+#define RS24(val)	(((uint32)((sint32)(val)))&0x0ffffff)
+#define RS27(val)	(((uint32)((sint32)(val)))&0x7ffffff)
 
 
 /* Update GC components if needed */
