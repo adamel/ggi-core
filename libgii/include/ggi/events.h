@@ -145,7 +145,7 @@ typedef struct gii_cmddata_getdevinfo {
 } gii_cmddata_getdevinfo;
 
 typedef struct gii_valrange {
-	sint32		mix, center, max;
+	sint32		min, center, max;
 } gii_valrange;
 
 typedef enum gii_physical_quantity_measured { 
