@@ -215,7 +215,7 @@ DFBResult dfb_surface_create( int                      width,
                               CoreSurface            **surface )
 {
   /* Used for overlays only */
-  return -1;
+  return GGI_ENOFUNC;
 }
 
 CoreWindowStack* dfb_windowstack_new( DisplayLayer *layer )

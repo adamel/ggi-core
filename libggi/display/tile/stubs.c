@@ -642,5 +642,5 @@ int GGI_tile_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 			x - cliptl.x, y - cliptl.y, col);
 	}
 
-	return -1;
+	return GGI_ENOSPACE;
 }

@@ -105,6 +105,7 @@ int _GGI_mansync_deinit(ggi_visual *vis)
 
 int _GGI_mansync_start(ggi_visual *vis)
 {
+	int rc = GGI_OK;
 	int fpsrate = 0;
 	char *str;
 	int tick;
@@ -131,12 +132,13 @@ int _GGI_mansync_start(ggi_visual *vis)
 	MANSYNC_ISASYNC(vis) = 0;
 	MANSYNC_IGNORE(vis) = 0;
 
-	if (ggAddTask(&MANSYNC_TASK(vis))) {
-		return -1;
+	rc = ggAddTask(&MANSYNC_TASK(vis));
+	if (rc < 0) {
+		return rc;
 	}
 
 	MANSYNC_HOOK(vis)->running = 1;
-	return 0;
+	return rc;
 }
 
 

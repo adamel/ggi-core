@@ -133,12 +133,12 @@ GGI_vgl_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	if (maxlen > 256) {
 		GGIDPRINT("display-vgl: incorrect palette maxlen (%d)\n", maxlen);
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	if (start < 0 || start+len > maxlen) {
 		GGIDPRINT("display-vgl: incorrect palette len (%d)\n", maxlen);
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	/* XXX Why should we modify vis from here? */

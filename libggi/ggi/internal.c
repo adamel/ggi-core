@@ -454,7 +454,7 @@ int _ggi_default_setreadframe(ggi_visual *vis, int num)
         ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
         if (db == NULL) {
-                return -1;
+                return GGI_ENOSPACE;
         }
 
         vis->r_frame_num = num;
@@ -468,7 +468,7 @@ int _ggi_default_setwriteframe(ggi_visual *vis, int num)
         ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
         if (db == NULL) {
-                return -1;
+                return GGI_ENOSPACE;
         }
 
         vis->w_frame_num = num;

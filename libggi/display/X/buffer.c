@@ -115,7 +115,7 @@ int GGI_X_setwriteframe_slave(ggi_visual *vis, int num) {
 	db = _ggi_db_find_frame(vis, num);
 
         if (db == NULL) {
-                return -1;
+                return GGI_ENOSPACE;
         }
 	
 	priv = GGIX_PRIV(vis);

@@ -34,7 +34,7 @@
 int GGI_color_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 {
 	if (start < 0 || start+len > COLOR_PALPRIV(vis)->numcols)
-		return -1;
+		return GGI_ENOSPACE;
 
 	memcpy(colmap, LIBGGI_PAL(vis)->clut.data+start, len*sizeof(ggi_color));
 
@@ -49,7 +49,7 @@ int GGI_color_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 		   || (start < 0)
 		   || (start+len > COLOR_PALPRIV(vis)->numcols)) 
 		{
-			return -1;
+			return GGI_ENOSPACE;
 		}
 
 		return LIBGGI_PAL(vis)->setPalette(vis, start, len, colmap);
@@ -196,7 +196,7 @@ int GGI_color_PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 			"PAL_unmappixel with LIBGGI_PAL(vis)->clut.data==NULL");
 	
 	if (pixel >= (unsigned)COLOR_PALPRIV(vis)->numcols)
-		return -1;
+		return GGI_ENOSPACE;
 	
 	*col = LIBGGI_PAL(vis)->clut.data[pixel];
 		

@@ -329,7 +329,7 @@ int GGI_trueemu_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
 		GGIDPRINT("display-trueemu: vis/mode == NULL\n");
-		return -1;
+		return GGI_ENOSPACE;
 	}
 	
 	GGIDPRINT("display-trueemu: getmode.\n");

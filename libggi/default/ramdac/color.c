@@ -54,7 +54,7 @@ int GGI_ramdac_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colorma
 	}
 	
 	if ((start < 0) || (start+len > nocols)) {
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
@@ -67,7 +67,7 @@ int GGI_ramdac_getpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	LIBGGI_ASSERT(colormap != NULL, "colormap == NULL");
 
 	if (start < 0 || start+len > 256)
-		return -1;
+		return GGI_ENOSPACE;
 
 	memcpy(colormap, vis->palette+start, len*sizeof(ggi_color));
 

@@ -43,7 +43,7 @@ int GGI_palemu_setPalette(ggi_visual_t vis, size_t start, size_t len, const ggi_
  	GGIDPRINT("display-palemu: SetPalette(%d,%d)\n", start, len);
 	
 	if (start < 0 || start + len > 256) {
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	memcpy(LIBGGI_PAL(vis)->clut.data+start, src, len*sizeof(ggi_color));

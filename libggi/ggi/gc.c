@@ -69,7 +69,7 @@ int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
 	    (bottom > LIBGGI_VIRTY(vis)) ||
 	    (left>right) || 
 	    (top>bottom)) {
-		return -1;
+		return GGI_ENOSPACE;
 	}
 
 	LIBGGI_GC(vis)->cliptl.x = left;

@@ -48,7 +48,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			                 MACH64_BUFFER_NUM, 0);
 	
 	if(!accel)
-		return -1;
+		return GGI_ENODEVICE;
 
 	KGI_ACCEL_PRIV(vis) = accel;
 
