@@ -142,7 +142,7 @@ typedef struct ggi_visual {
 	ggi_float	gamma_blue;
 	
 	/*
-	  Integer values [7/15]
+	  Integer values [9/15]
 	*/
 	int		fd;		/* File descriptor for use by target */
 	int 		d_frame_num;	/* Current display frame */
@@ -151,7 +151,10 @@ typedef struct ggi_visual {
 	int		origin_x;	/* Current origin */
 	int		origin_y;
 	int		numknownext;	/* Number of registered extensions */
-	int		dummyint[8];	/* For future expansion */
+	int		needidleaccel;	/* Accelerator must be idled before
+					   acessing framebuffer */
+	int		accelactive;	/* Accelerator is active */
+	int		dummyint[6];	/* For future expansion */
 
 	/*
 	  Operation struct pointers [4/10]
@@ -216,8 +219,8 @@ struct ggi_visual_opdisplay {
 	void		*dummy;	/* For future expansion */
 	void		*null;	/* Start of functions */
 
-/*------- Section: Misc management (4/10 slots) -------------*/
-	/* Flush all pending accel commands */
+/*------- Section: Misc management (5/10 slots) -------------*/
+	/* Flush all pending operations */
 	ggifunc_flush *flush;
 	/* Send a KGI command if possible */
 	ggifunc_kgicommand *kgicommand;
@@ -225,8 +228,10 @@ struct ggi_visual_opdisplay {
 	ggifunc_getapi *getapi;
 	/* Set various flags for visual, e.g. ASYNC mode */
 	ggifunc_setflags *setflags;
+	/* Idle the accelerator */
+	ggifunc_idleaccel *idleaccel;
 
-	void	*dummy_miscman[6];	/* Place holder */
+	void	*dummy_miscman[5];	/* Place holder */
 
 /*------- Section: Mode management (3/5 slots) -------------*/
 	/* Get the display mode */
