@@ -12,6 +12,6 @@ cocoa_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-EXTRA_DIST = EXPSYMS keysyms.h
+EXTRA_DIST = EXPSYMS keysyms.h cocoa.h
 AM_CPPFLAGS = -no-cpp-precomp -I/System/Library/Frameworks
 
