@@ -11,4 +11,4 @@ dxinput_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-EXTRA_DIST = EXPSYMS dxinput.h dxinputkb.h dinput.h.patch
+EXTRA_DIST = EXPSYMS dxinput.h dxinputkb.h

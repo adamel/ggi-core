@@ -64,15 +64,3 @@ Bugs
 
 - It is not possible to not open game controllers, which wastes system
   resources should the application not be interrested.
-
-- When using the dinput.h header found in the DirectX SDK version 8.0a
-  through 9.0c (at least) there are some types that are redefined.
-  This causes problems for gcc, and unfortunately I can't see any other
-  workaround than to patch the header file in the SDK. The patch can be
-  found in the file ``input/directx/dinput.h.patch`` and is intended to
-  be applied with the command::
-
-    patch -p0 < [path-to-patch]/dinput.h.patch
-
-  when the current working directory is the path of the dinput.h to
-  patch.
