@@ -124,7 +124,7 @@ int ggiExit(void)
 	ggi_extension *tmp, *next;
 
 	GGIDPRINT_CORE("ggiExit called\n");
-	if (!_ggiLibIsUp) return -1;
+	if (!_ggiLibIsUp) return GGI_ENOTALLOC;
 
 	if (_ggiLibIsUp > 1) {
 		_ggiLibIsUp--;
@@ -358,8 +358,7 @@ int ggiClose(ggi_visual *visual)
 
 	GGIDPRINT_CORE("ggiClose(\"%p\") called\n", visual);
 
-	if (!_ggiLibIsUp)
-		return -1;
+	if (!_ggiLibIsUp) return GGI_ENOTALLOC;
 
 	GGIDPRINT_CORE("ggiClose: closing\n");
 
@@ -367,7 +366,7 @@ int ggiClose(ggi_visual *visual)
 		if (vis == visual) break;
 	}
 
-	if (vis == NULL) return -1;
+	if (vis == NULL) return GGI_EARGINVAL;
 
 	ggLock(_ggiVisuals.mutex);
 
@@ -381,170 +380,196 @@ int ggiClose(ggi_visual *visual)
 	_ggiDestroyVisual(vis);
 
 	GGIDPRINT_CORE("ggiClose: done!\n");
+
 	return 0;
 }
 
 /*
- * Extension handling.
- */
+  Extension handling.
+*/
 
 /*
- * Register an Extension for usage. It will return an extension ID 
- * (ggi_extid) that can be used to address this extension.
- */
-ggi_extid ggiExtensionRegister(char *name,int size,
-			int (*change)(ggi_visual_t,int whatchanged))
+  Register an Extension for usage. It will return an extension ID 
+  (ggi_extid) that can be used to address this extension.
+*/
+ggi_extid
+ggiExtensionRegister(char *name, int size, int (*change)(ggi_visual_t, int))
 {
-	ggi_extension *tmp,*ext;
+	ggi_extension *tmp, *ext;
 
 	GGIDPRINT_CORE("ggiExtensionRegister(\"%s\", %d, %p) called\n",
-		    name, size, change);
-	if (_ggiExtension)
-		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
-			if (strcmp(tmp->name,name)==0)
-			{
+		       name, size, change);
+	if (_ggiExtension) {
+		for (tmp = _ggiExtension; tmp == NULL; tmp=tmp->next) {
+			if (strcmp(tmp->name, name) == 0) {
 				tmp->initcount++;
 				GGIDPRINT_CORE("ggiExtensionRegister: accepting copy #%d of extension %s\n",
-				       tmp->initcount,tmp->name);
+					       tmp->initcount,tmp->name);
 				return tmp->id;
 			}
+		}
+	}
 
-	ext=_ggi_malloc(sizeof(ggi_extension));
+	ext = malloc(sizeof(ggi_extension));
+	if (ext == NULL) return GGI_ENOMEM;
 
-	ext->size=size;
-	ext->paramchange=change;
-	ext->next=NULL;
-	ext->initcount=1;
-	strncpy(ext->name,name,sizeof(ext->name));
-	ext->name[sizeof(ext->name)-1]='\0';	/* Make sure it terminates */
-	
+	ext->size = size;
+	ext->paramchange = change;
+	ext->next = NULL;
+	ext->initcount = 1;
+	strncpy(ext->name, name, sizeof(ext->name));
+	ext->name[sizeof(ext->name)-1] = '\0';	/* Make sure it terminates */
+
 	if (_ggiExtension) {
-		for (tmp=_ggiExtension;tmp->next;tmp=tmp->next) ;
-		tmp->next=ext;
-		ext->prev=tmp;			
+		for (tmp = _ggiExtension; tmp->next; tmp=tmp->next) ;
+		tmp->next = ext;
+		ext->prev = tmp;
 	} else {
-		_ggiExtension=ext;
-		ext->prev=NULL;
+		_ggiExtension = ext;
+		ext->prev = NULL;
 	}
 
 	GGIDPRINT_CORE("ggiExtensionRegister: installing first copy of extension %s\n", name);
-	return ext->id=numextensions++;
+
+	ext->id = numextensions;
+	numextensions++;
+
+	return ext->id;
 }
 
+
 /*
- * Unregister an Extension.It takes the ggi_extid gotten from
- * ggiExtensionRegister. It disallows further calls to 
- * ggiExtensionAttach (for that extid) and frees memory for the
- * extension registry. 
- * It dos NOT automatically ggiExtensionDetach it from all visuals.
- */
+  Unregister an Extension. It takes the ggi_extid gotten from
+  ggiExtensionRegister. It disallows further calls to ggiExtensionAttach
+  (for that extid) and frees memory for the extension registry. 
+  It dos NOT automatically ggiExtensionDetach it from all visuals.
+*/
 int ggiExtensionUnregister(ggi_extid id)
 {
 	ggi_extension *tmp;
 
 	GGIDPRINT_CORE("ggiExtensionUnregister(%d) called\n", id);
-	if (_ggiExtension)
-		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
-			if (tmp->id==id)
-			{
-				if (--tmp->initcount) {
-					GGIDPRINT_CORE("ggiExtensionUnregister: removing #%d copy of extension %s\n",tmp->initcount+1,tmp->name);
-					return 0;	/* Removed copy */
-				}
+	if (!_ggiExtension) return GGI_ENOTALLOC;
 
-				if (tmp->prev==NULL) 
-					_ggiExtension=tmp->next;
-				else 
-					tmp->prev->next=tmp->next;
+	for (tmp = _ggiExtension; tmp != NULL; tmp=tmp->next) {
+		if (tmp->id != id) continue;
+		if (--tmp->initcount) {
+			GGIDPRINT_CORE("ggiExtensionUnregister: removing #%d copy of extension %s\n", tmp->initcount+1, tmp->name);
+			/* Removed copy */
+			return 0;	
+		}
 
-				if (tmp->next!=NULL) 
-					tmp->next->prev=tmp->prev;
+		if (tmp->prev == NULL) _ggiExtension = tmp->next;
+		else tmp->prev->next = tmp->next;
 
-				GGIDPRINT_CORE("ggiExtensionUnregister: removing last copy of extension %s\n",tmp->name);
+		if (tmp->next != NULL) tmp->next->prev = tmp->prev;
 
-				free(tmp);
-				return 0;
-			}
-	return -1;
+		GGIDPRINT_CORE("ggiExtensionUnregister: removing last copy of extension %s\n",
+			       tmp->name);
+
+		free(tmp);
+
+		return 0;
+	}
+
+	return GGI_ENOTALLOC;
 }
 
 /*
- * Make an extension available for a given visual.
- * The extension has to be registered for that. 
- * RC: -1 for trying to attach an unkown extension
- *      x for the number of times this extension had already been
- *        registered to that visual. So
- *      0 means you installed the extension as the first one. Note that
- *    >=0 should be regarded as "success". It is legal to attach an 
- *        extension multiple times. You might want to set up private
- *        data if RC==0.
- */
-int ggiExtensionAttach(ggi_visual *vis,ggi_extid id)
+  Make an extension available for a given visual.
+  The extension has to be registered for that.
+  RC: negative  Error.
+       x	for the number of times this extension had already been
+         	registered to that visual. So
+       0 	means you installed the extension as the first one. Note that
+     >=0 	should be regarded as "success". It is legal to attach an 
+         	extension multiple times. You might want to set up private
+         	data if RC==0.
+*/
+int ggiExtensionAttach(ggi_visual *vis, ggi_extid id)
 {
-	ggi_extension *tmp=NULL;
+	ggi_extension *tmp = NULL;
 
 	GGIDPRINT_CORE("ggiExtensionAttach(%p, %d) called\n", vis, id);
-	if (_ggiExtension)
-		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
-			if (tmp->id==id)
-				break;
-	if ( ! tmp )
-		return -1;
 
-	if ( vis->numknownext<=id)
-	{
-		vis->extlist=_ggi_realloc(vis->extlist,sizeof(vis->extlist[0])*(id+1));
-		memset(&vis->extlist[vis->numknownext],0,
-			sizeof(vis->extlist[0])*(id+1-vis->numknownext));
-		vis->numknownext=id+1;
-		GGIDPRINT_CORE("ggiExtensionAttach: ExtList now at %p (%d)\n",vis->extlist,vis->numknownext);
+	if (_ggiExtension) {
+		for (tmp = _ggiExtension; tmp != NULL; tmp = tmp->next) {
+			if (tmp->id == id) break;
+		}
+	}
+	if (! tmp) return GGI_EARGINVAL;
+
+	if (vis->numknownext <= id) {
+		ggi_extlist *newlist;
+		int extsize = sizeof(*vis->extlist);
+		
+		newlist = realloc(vis->extlist, extsize*(id+1));
+		if (newlist == NULL) return GGI_ENOMEM;
+
+		vis->extlist = newlist;
+		memset(&vis->extlist[vis->numknownext], 0,
+		       extsize*(id+1-vis->numknownext));
+		vis->numknownext = id+1;
+		GGIDPRINT_CORE("ggiExtensionAttach: ExtList now at %p (%d)\n",
+			       vis->extlist, vis->numknownext);
 	}
 
-	if ( 0==vis->extlist[id].attachcount ) 
-		vis->extlist[id].private=_ggi_malloc(tmp->size);
+	if (vis->extlist[id].attachcount == 0) {
+		vis->extlist[id].priv = malloc(tmp->size);
+		if (vis->extlist[id].priv == NULL) return GGI_ENOMEM;
+	}
 
 	return vis->extlist[id].attachcount++;
 }
 
 /*
- * Destroy an extension for a given visual.
- * The extension need not be registered for that anymore, though the extid
- * has to be valid. 
- * RC: -1 for trying to detach an unkown extension
- *      x for the number of times this extension remains attached. So
- *      0 means you removed the last copy of the extension. Note that
- *    >=0 should be regarded as "success". It is legal to attach an 
- *        extension multiple times.
- */
-int ggiExtensionDetach(ggi_visual *vis,ggi_extid id)
+  Destroy an extension for a given visual.
+  The extension need not be registered for that anymore, though the extid
+  has to be valid. 
+  RC: negative	Error.
+       x	for the number of times this extension remains attached. So
+       0	means you removed the last copy of the extension. Note that
+     >=0	should be regarded as "success". It is legal to attach an 
+		extension multiple times.
+*/
+int ggiExtensionDetach(ggi_visual *vis, ggi_extid id)
 {
 	GGIDPRINT_CORE("ggiExtensionDetach(%p, %d) called\n", vis, id);
-	if ( vis->numknownext<=id ||
-	     0==vis->extlist[id].attachcount ) 
-	     	return -1;
 
-	if (--vis->extlist[id].attachcount) 
+	if (vis->numknownext <= id || vis->extlist[id].attachcount == 0) {
+	     	return GGI_EARGINVAL;
+	}
+
+	if (--vis->extlist[id].attachcount) {
 		return vis->extlist[id].attachcount;
+	}
 	
-	free(vis->extlist[id].private);
-	vis->extlist[id].private=NULL;	/* Make sure ... */
+	free(vis->extlist[id].priv);
+	vis->extlist[id].priv = NULL;	/* Make sure ... */
+
 	return 0;
 }
 
 int ggiIndicateChange(ggi_visual_t vis, int whatchanged)
 {
-	ggi_extension *tmp=NULL;
+	ggi_extension *tmp = NULL;
 
-	GGIDPRINT_CORE("ggiIndicateChange(%p, 0x%x) called\n", vis, whatchanged);
+	GGIDPRINT_CORE("ggiIndicateChange(%p, 0x%x) called\n",
+		       vis, whatchanged);
 
-	/* tell all attached extensions on this visual */
+	/* Tell all attached extensions on this visual */
+	GGIDPRINT_CORE("ggiIndicateChange: %i changed for %p.\n",
+		       whatchanged, vis);
 
-	GGIDPRINT_CORE("ggiIndicateChange: %i changed for %p.\n",whatchanged,vis);
+	if (_ggiExtension) {
+		for (tmp = _ggiExtension; tmp != NULL; tmp=tmp->next) {
+			if (tmp->id < vis->numknownext &&
+			    vis->extlist[tmp->id].attachcount) {
+				tmp->paramchange(vis, whatchanged);
+			}
+		}
+	}
 
-	if (_ggiExtension)
-		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
-			if (tmp->id<vis->numknownext && vis->extlist[tmp->id].attachcount)
-				tmp->paramchange(vis,whatchanged);
 	return 0;
 }
 
