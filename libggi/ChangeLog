@@ -1,6 +1,6 @@
 1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
 
-	* default/*/Makefile.am:
+	* default/*/Makefile.am, extensions/misc/display/X/Makefile.am, extensions/misc/display/svgalib/Makefile.am:
 	Use <sublib>_LDFLAGS, not LDFLAGS, because LDFLAGS might be set in
 	configure.
 
