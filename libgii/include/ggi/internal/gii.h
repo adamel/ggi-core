@@ -123,7 +123,7 @@ typedef struct gii_input {
 	void 			*priv;
 
 	gii_inputchain_cache	*cache;
-	GG_SLIST_HEAD(, gii_deviceinfo) devinfo;
+	GG_SLIST_HEAD(devinfo, gii_deviceinfo) devinfo;
 } gii_input;
 
 #define GII_FLAGS_HASPOLLED	0x00000001
