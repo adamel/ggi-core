@@ -356,7 +356,7 @@ int  ggiSetGamma(ggi_visual_t vis,ggi_float r,ggi_float g,ggi_float b);
 int  ggiGetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
 int  ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
 
-/* Set origin, splitline and raypos features...
+/* Set origin
  */
 int ggiSetOrigin(ggi_visual_t vis,int x,int y);
 
