@@ -323,11 +323,13 @@ const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum);
 #define GGI_ACTYPE_WRITE	(1<<1)
 
 /* API functions */
-int ggiResourceAcquire(ggi_resource_t res, uint32 actype);
+#define ggiResourceAcquire(res, actype) \
+	(((res) == NULL) ? 0 : ggiResourceFastAcquire((res), (actype)))
 
-int ggiResourceRelease(ggi_resource_t res);
+#define ggiResourceRelease(res) \
+	(((res) == NULL) ? 0 : ggiResourceFastRelease((res)))
                         
-int ggiResourceMustAcquire(ggi_resource_t res);
+#define ggiResourceMustAcquire(res)	((res) != NULL)
 
 int ggiResourceFastAcquire(ggi_resource_t res, uint32 actype);
 
