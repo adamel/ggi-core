@@ -687,7 +687,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 	{
 		gii_event ev;
 		gii_xwin_cmddata_setparam *data
-			= (gii_xwin_cmddata_setparam *) &ev.cmd.data;
+			= (gii_xwin_cmddata_setparam *) ev.cmd.data;
 		ev.cmd.size = sizeof(gii_cmd_event);
 		ev.cmd.type = evCommand;
 		ev.cmd.target = priv->inp->origin;
