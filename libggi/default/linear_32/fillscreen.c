@@ -4,10 +4,6 @@
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -35,14 +31,18 @@ int GGIfillscreen(ggi_visual *vis)
 {
 	if (LIBGGI_GC(vis)->cliptl.x==0 &&
 	    LIBGGI_GC(vis)->cliptl.y==0 &&
-	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_FB_WIDTH(vis) &&
-	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_FB_HEIGHT(vis))
-	{
-		ggi_uint *fb=(ggi_uint *)LIBGGI_CURWRITE(vis);
-		int i,len=LIBGGI_FB_WIDTH(vis)*LIBGGI_FB_HEIGHT(vis);
+	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_VIRTX(vis) &&
+	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_VIRTY(vis)) {
+		uint32 *fb=(uint32 *)LIBGGI_CURWRITE(vis);
+		int x,y;
 		
-		for (i=0;i<len;i++)
-			*(fb++)=LIBGGI_GC_FGCOLOR(vis);
+		for (y=0; y < LIBGGI_VIRTY(vis); y++) {
+			for (x=0; x < LIBGGI_VIRTX(vis); x++)
+				*(fb++) = LIBGGI_GC_FGCOLOR(vis);
+			fb = (uint32 *)((uint8 *)fb
+					+ (LIBGGI_FB_W_STRIDE(vis)
+					   - LIBGGI_VIRTX(vis)*sizeof(uint32)));
+		}
 	} else
 		ggiDrawBox(vis, LIBGGI_GC(vis)->cliptl.x,LIBGGI_GC(vis)->cliptl.y,
 			        LIBGGI_GC(vis)->clipbr.x,LIBGGI_GC(vis)->clipbr.y);

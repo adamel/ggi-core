@@ -25,13 +25,6 @@
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
-	/* Color mapping 
-	 */
-	visual->opcolor->mapcolor=GGImapcolor;
-	visual->opcolor->unmappixel=GGIunmappixel;
-	visual->opcolor->packcolors=GGIpackcolors;
-	visual->opcolor->unpackpixels=GGIunpackpixels;
-
 	/* Frame handling
 	 */
 
@@ -61,7 +54,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	visual->opdraw->drawline=GGIdrawline;
 	visual->opdraw->copybox=GGIcopybox;
 
-	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
+	return GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *visual)

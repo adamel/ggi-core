@@ -4,10 +4,6 @@
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -31,7 +27,7 @@
 int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
 	uint8 *ptr;
-	int w=LIBGGI_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
 	uint8 color=LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
 	uint8 mask = 0x0f << shift;
@@ -49,7 +45,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
 	uint8 *ptr;
-	int w=LIBGGI_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
 	uint8 color=LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
 	uint8 mask = 0x0f << shift;
@@ -65,7 +61,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	uint8 *ptr,*pixels=(uint8 *)buffer;
-	int w=LIBGGI_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
 	uint8 mask = 0x0f << shift;
 	uint8 antishift = shift ^ 4;
@@ -89,13 +85,11 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	uint8 *ptr,*pixels=(uint8 *)buffer;
-	int w=LIBGGI_FB_WIDTH(vis)>>1;
+	int w=LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
 	uint8 mask = 0x0f << shift;
 	uint8 antishift = shift ^ 4;
 	
-	CHECKXYH(vis,x,y,height);
-
 	ptr=(uint8 *)LIBGGI_CURREAD(vis)+y*((w+x)>>1);
 
 	/* Warning: unnecessary bit operations ahead! */
@@ -111,4 +105,3 @@ int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	
 	return 0;
 }
-

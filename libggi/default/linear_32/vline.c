@@ -4,10 +4,6 @@
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -30,9 +26,9 @@
 /********************************/
 int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
-	ggi_uint *ptr;
-	int w=LIBGGI_FB_WIDTH(vis);
-	ggi_uint color=LIBGGI_GC_FGCOLOR(vis);
+	uint32 *ptr;
+	int w=LIBGGI_FB_W_STRIDE(vis);
+	ggi_pixel color=LIBGGI_GC_FGCOLOR(vis);
 
 	/* Clipping */
 	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
@@ -46,9 +42,9 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
 
-	ptr=((ggi_uint *)LIBGGI_CURWRITE(vis))+y*w+x;
+	ptr = (uint32*) ((uint8 *)LIBGGI_CURREAD(vis)+y*w+x*sizeof(uint32));
 
-	for(;height>0;height--,ptr+=w) 
+	for(;height>0;height--,ptr = (uint32*) ((uint8 *)ptr + w))
 		*ptr=color; 
 	
 	return 0;
@@ -56,13 +52,13 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
-	ggi_uint *ptr;
-	int w=LIBGGI_FB_WIDTH(vis);
-	ggi_uint color=LIBGGI_GC_FGCOLOR(vis);
+	uint32 *ptr;
+	int w=LIBGGI_FB_W_STRIDE(vis);
+	ggi_pixel color=LIBGGI_GC_FGCOLOR(vis);
 
-	ptr=((ggi_uint *)LIBGGI_CURWRITE(vis))+y*w+x;
+	ptr = (uint32*) ((uint8 *)LIBGGI_CURREAD(vis)+y*w+x*sizeof(uint32));
 
-	for(;height>0;height--,ptr+=w) 
+	for(;height>0;height--,ptr = (uint32*) ((uint8 *)ptr + w)) 
 		*ptr=color; 
 	
 	return 0;
@@ -70,8 +66,8 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
-	ggi_uint *ptr,*pixels=(ggi_uint *)buffer;
-	int w=LIBGGI_FB_WIDTH(vis);
+	uint32 *ptr,*pixels=(uint32 *)buffer;
+	int w=LIBGGI_FB_W_STRIDE(vis);
 
 	/* Clipping */
 	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
@@ -80,15 +76,15 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
 		y     +=diff;
 		height-=diff;
-		buffer =((ggi_uint *)buffer)+diff;
+		buffer =((uint32 *)buffer)+diff;
 	}
 	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
 		height=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}
 
-	ptr=((ggi_uint *)LIBGGI_CURWRITE(vis))+y*w+x;
+	ptr = (uint32*) ((uint8 *)LIBGGI_CURREAD(vis)+y*w+x*sizeof(uint32));
 
-	for(;height>0;height--,ptr+=w) 
+	for(;height>0;height--,ptr = (uint32*) ((uint8 *)ptr + w)) 
 		*ptr=*(pixels++); 
 	
 	return 0;
@@ -96,14 +92,12 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
-	ggi_uint *ptr,*pixels=(ggi_uint *)buffer;
-	int w=LIBGGI_FB_WIDTH(vis);
+	uint32 *ptr,*pixels=(uint32 *)buffer;
+	int w=LIBGGI_FB_R_STRIDE(vis);
 
-	if (x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y+height>LIBGGI_FB_HEIGHT(vis)) return -1;
+	ptr = (uint32*) ((uint8 *)LIBGGI_CURREAD(vis)+y*w+x*sizeof(uint32));
 
-	ptr=((ggi_uint *)LIBGGI_CURREAD(vis))+y*w+x;
-
-	for(;height>0;height--,ptr+=w) 
+	for(;height>0;height--,ptr = (uint32*) ((uint8 *)ptr + w))
 		*(pixels++)=*ptr; 
 	
 	return 0;

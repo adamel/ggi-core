@@ -3,44 +3,30 @@
 
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
 
-  This library is free software; you can redistribute it and/or
-  modify it under the terms of the GNU Library General Public
-  License as published by the Free Software Foundation; either
-  version 2 of the License, or (at your option) any later version.
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
 
-  This library is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-  Library General Public License for more details.
-
-  You should have received a copy of the GNU Library General Public
-  License along with this library; if not, write to the Free
-  Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
 #include "ggi-dl.h"
 #include "color-magic.h"
 
-
-#if 0
-
-/* The stub GGImapcolor and GGIunmappixel were really
- * stupid functions.  They must be overridden by the display target
- * or the generic-linear-NN target.  This code is obsolete and will 
- * be removed soon.
- */
-
 ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
-	switch (LIBGGI_MODE(vis)->graphtype) {
+	switch (GT_DEPTH(LIBGGI_MODE(vis)->graphtype)) {
+	case 1: {
 		/* Return `BW' mapping
 		 */
-	case GT_1BIT: {
 		int intensity;
 		
 		/* If more that two colors are brighter than
@@ -51,32 +37,27 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 		
 		return	intensity;
 	}
+	case 4:
 		/* Return `1:2:1' mapping
 		 */
-	case GT_4BIT:
 		return	((col->r>>(GGI_COLOR_PRECISION-1))<<3)|
 			((col->g>>(GGI_COLOR_PRECISION-2))<<1)|
 			(col->b>>(GGI_COLOR_PRECISION-1));
-		/* Don't make any assumptions. Return error
-		 */
-	case GT_8BIT:
-		return -1;
+	case 15:
 		/* Return `5:5:5' mapping
 		 */
-	case GT_15BIT:
 		return	((col->r>>(GGI_COLOR_PRECISION-5))<<10)|
 			((col->g>>(GGI_COLOR_PRECISION-5))<<5)|
 			(col->b>>(GGI_COLOR_PRECISION-5));
+	case 16:
 		/* Return `5:6:5' mapping
 		 */
-	case GT_16BIT:
 		return ((col->r>>(GGI_COLOR_PRECISION-5))<<11)|
 			((col->g>>(GGI_COLOR_PRECISION-6))<<5)|
 			(col->b>>(GGI_COLOR_PRECISION-5));
+	case 24:
 		/* Return `8:8:8' mapping
 		 */
-	case GT_24BIT:
-	case GT_32BIT:
 		return	((col->r>>(GGI_COLOR_PRECISION-8))<<16)|
 			((col->g>>(GGI_COLOR_PRECISION-8))<<8)|
 			(col->b>>(GGI_COLOR_PRECISION-8));
@@ -85,55 +66,41 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 	}
 }
 
-int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
+int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 {
-	if (col==NULL) 
-		return -1;
-	
-	switch (LIBGGI_MODE(vis)->graphtype) {
+	switch (GT_DEPTH(LIBGGI_MODE(vis)->graphtype)) {
+	case 1:
 		/* Map `BW' pixel to color
 		 */
-	case GT_1BIT:
-		if (pixel > 1)
-			return -1;
 		if (pixel&1) 
 			col->r=col->g=col->b=0xFFFF;
 		else
 			col->r=col->g=col->b=0;
 		break;
+	case 4:
 		/* Map `1:2:1' pixel to color
 		 */
-	case GT_4BIT:
-		if (pixel>255 || col==NULL) 
-			return -1;
-		
 		col->b=(pixel & 0x1) * MAGIC_1; 
 		col->g=((pixel>>1)&0x3) * MAGIC_2;
 		col->r=((pixel>>3)&0x1) * MAGIC_1;
 		break;
-		/* Don't make any assumptions. Return error
-		 */
-	case GT_8BIT:
-		return -1;
-		break;
+	case 15:
 		/* Map `5:5:5' pixel to color
 		 */
-	case GT_15BIT:
 		col->b=(pixel & 0x1F) * MAGIC_5; 
 		col->g=((pixel>>5)&0x1F) * MAGIC_5;
 		col->r=((pixel>>10)&0x1F) * MAGIC_5;
 		break;
+	case 16:
 		/* Map `5:6:5' pixel to color
 		 */
-	case GT_16BIT:
 		col->b=(pixel & 0x1F) * MAGIC_5; 
 		col->g=((pixel>>5)&0x3F) * MAGIC_6;
 		col->r=((pixel>>11)&0x1F) * MAGIC_5;
 		break;
+	case 24:
 		/* Map `8:8:8' pixel to color
 		 */
-	case GT_24BIT:
-	case GT_32BIT:
 		col->b=( pixel     & 0xFF) * MAGIC_8; 
 		col->g=((pixel>> 8)& 0xFF) * MAGIC_8;
 		col->r=((pixel>>16)& 0xFF) * MAGIC_8;
@@ -144,12 +111,6 @@ int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
 	return 0;	
 }
 
-#endif
-
-
-/** The following two functions, GGIpackcolors and GGIunpackpixels,
- ** are also stupid being here.  They also probably should be removed.
- **/
 
 /* Pack the colors into an array
  */
@@ -239,8 +200,8 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 {
 	int i;
 	
-	switch (LIBGGI_MODE(vis)->graphtype) {
-	case GT_1BIT:
+	switch (GT_SIZE(LIBGGI_MODE(vis)->graphtype)) {
+	case 1:
 	{
 		uint8 *ibuf=(uint8 *)outbuf;
 		int mask;
@@ -257,7 +218,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 		}
 	}
 	break;
-	case GT_4BIT:
+	case 4:
 	{
         uint8 *obuf=(uint8 *)outbuf;
         unsigned int tmp;
@@ -275,7 +236,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
         }
   	}
 	break;
-	case GT_8BIT:
+	case 8:
 	{
         uint8 *obuf=(uint8 *)outbuf;
 		
@@ -283,11 +244,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 			ggiUnmapPixel(vis,*(obuf++),(cols++));
 	}
 	break;
-	case GT_15BIT:
-	{
-	}
-	break;
-	case GT_16BIT:
+	case 16:
 	{
 		uint16 *obuf=(uint16 *)outbuf;
 		
@@ -295,7 +252,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 			ggiUnmapPixel(vis,*(obuf++),(cols++));
 	}
 	break;
-	case GT_24BIT:
+	case 24:
 	{
         uint8 *obuf=(uint8 *)outbuf;
         uint32 color;
@@ -307,7 +264,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 		}
 	}
 	break;
-	case GT_32BIT:
+	case 32:
 	{
         uint32 *obuf=(uint32 *)outbuf;
 		
@@ -316,7 +273,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 	}
 	break;
 	default:
-		break;
+		return -1;
 	}
 	
 	return 0;

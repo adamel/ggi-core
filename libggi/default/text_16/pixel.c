@@ -6,10 +6,6 @@
    Copyright (C) 1998 MenTaLguY - mentalg@geocities.com
    Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -28,7 +24,7 @@
 #include "ggi-dl.h"
 
 #define PIXEL_ADDR(vis, x, y)  \
-	((uint16 *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
+	((uint16 *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis)/sizeof(uint16) + x)
 
 int GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
@@ -46,7 +42,7 @@ int _GGIdrawpixel(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_uint col)
+int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	CHECKXY(vis, x, y);
 
@@ -57,15 +53,10 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_uint col)
 
 #undef PIXEL_ADDR
 #define PIXEL_ADDR(vis, x, y)  \
-	((uint16 *) LIBGGI_CURREAD(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
+	((uint16 *) LIBGGI_CURREAD(vis) + y*LIBGGI_FB_R_STRIDE(vis)/sizeof(uint16) + x)
 
-int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_uint *pixel)
+int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 { 
-	if (pixel == NULL)
-		return -1;
-
-	CHECKXY(vis, x, y);
-
 	*pixel = *PIXEL_ADDR(vis, x, y);
 
 	return 0;

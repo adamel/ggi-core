@@ -5,10 +5,6 @@
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1998 MenTaLguY - mentalg@geocities.com	
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -27,7 +23,7 @@
 #include "ggi-dl.h"
 
 #define PIXEL_ADDR(vis, x, y)  \
-	((uint32 *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
+	((uint32 *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis)/sizeof(uint32) + x)
 
 int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
 {

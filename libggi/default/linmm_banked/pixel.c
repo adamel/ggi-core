@@ -5,10 +5,6 @@
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -54,7 +50,7 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis,int x, int y, ggi_uint color)
+int GGIputpixel(ggi_visual *vis,int x, int y, ggi_pixel color)
 { 
 	CHECKXY(vis,x,y);
 
@@ -66,13 +62,8 @@ int GGIputpixel(ggi_visual *vis,int x, int y, ggi_uint color)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
+int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
-	if (pixel==NULL)
-		return -1;
-
-	CHECKXY(vis,x,y);
-
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */
 	*pixel = 0;

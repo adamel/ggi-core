@@ -66,7 +66,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 
 /* Map pixel to color
  */
-int GGIunmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
+int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 {
 	if (col==NULL || pixel>=_GGInocols)
 		return -1;

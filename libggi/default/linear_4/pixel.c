@@ -4,10 +4,6 @@
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -40,7 +36,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
  	
 	/* Read-modify-write. */
 	
-	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x>>1);
 	pel = *fb;
 
 	/* This does:
@@ -64,7 +60,7 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	
 	/* Read-modify-write. */
 	
-	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x>>1);
 	pel = *fb;
 
 	/* This does:
@@ -87,7 +83,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	
 	CHECKXY(vis,x,y);
  	
-	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x>>1);
 	pel = *fb;
 
 	xs = (x & 1) << 2;
@@ -102,12 +98,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 	int pel;
 	uint8 xs;
 	
-	if (pixel==NULL)
-		return -1;
-	
-	CHECKXY(vis,x,y);
- 	
-	pel = *(uint8 *)LIBGGI_CURREAD(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	pel = *(uint8 *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_R_STRIDE(vis)+(x>>1);
 
 	xs = (x & 1) << 2;
 	*pixel = (ggi_pixel)((pel & (0x0f << xs)) >> (xs ^ 4)); 

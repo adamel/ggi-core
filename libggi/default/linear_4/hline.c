@@ -3,10 +3,6 @@
 
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -37,7 +33,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	
 	CHECKXYW(vis,x,y,w);
 
-	fb = (uint8 *) LIBGGI_CURWRITE(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
+	fb = (uint8 *) LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x/2);
 	fg = (uint8) LIBGGI_GC_FGCOLOR(vis) & 0x0F;
 	
 	/* x is odd.  Read-modify-write left pixel. */
@@ -61,7 +57,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	uint8 *fb;
 	uint8 fg;
 
-	fb = (uint8 *) LIBGGI_CURWRITE(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
+	fb = (uint8 *) LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x/2);
 	fg = (uint8) LIBGGI_GC_FGCOLOR(vis) & 0x0F;
 	
 	/* x is odd.  Read-modify-write left pixel. */
@@ -88,7 +84,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 	CHECKXYW(vis,x,y,w);
 	
-	fb=(uint8 *)LIBGGI_CURWRITE(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
+	fb=(uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x/2);
 	
 	/* Might as well take the memcpy speed up (multiple byte copy). */
 	if (!(x & 0x01)) {
@@ -127,9 +123,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	uint16 color;
 	uint8 *buf = (uint8 *)buffer;
 
-	CHECKXYW(vis,x,y,w);
-	
-	fb=(uint8 *)LIBGGI_CURREAD(vis)+y*((LIBGGI_FB_WIDTH(vis)+x)>>1);
+	fb=(uint8 *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_R_STRIDE(vis)+(x/2);
 	
 	/* If width is odd, the last 4 bits of the buffer's last
 	 * byte will hold an extraneous pixel.  No big deal. */

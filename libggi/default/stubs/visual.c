@@ -34,6 +34,8 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	/* Color mapping
 	 */
 
+	visual->opcolor->mapcolor=GGImapcolor;
+	visual->opcolor->unmappixel=GGIunmappixel;
 	visual->opcolor->packcolors=GGIpackcolors;
 	visual->opcolor->unpackpixels=GGIunpackpixels;
 

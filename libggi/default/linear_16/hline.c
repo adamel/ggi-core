@@ -3,24 +3,19 @@
 
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
 
-  This library is free software; you can redistribute it and/or
-  modify it under the terms of the GNU Library General Public
-  License as published by the Free Software Foundation; either
-  version 2 of the License, or (at your option) any later version.
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
 
-  This library is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-  Library General Public License for more details.
-
-  You should have received a copy of the GNU Library General Public
-  License along with this library; if not, write to the Free
-  Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
 #include <string.h>
@@ -47,7 +42,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	}
 	if (w>0) {
 		fb=(uint16 *)LIBGGI_CURWRITE(vis);
-		fb+=y*LIBGGI_FB_WIDTH(vis)+x;
+		fb+=y*LIBGGI_FB_W_STRIDE(vis)/2+x;
 		for (i=0;i<w;i++) 
 			*(fb++)=LIBGGI_GC_FGCOLOR(vis);
 	}
@@ -60,7 +55,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 	/* no Clipping */
 	fb=(uint16 *)LIBGGI_CURWRITE(vis);
-	fb+=y*LIBGGI_FB_WIDTH(vis)+x;
+	fb+=y*LIBGGI_FB_W_STRIDE(vis)/2+x;
 	for (i=0;i<w;i++) 
 	  *(fb++)=LIBGGI_GC_FGCOLOR(vis);
 
@@ -84,7 +79,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	}
 	if (w>0) {
 		mem=(uint16 *)LIBGGI_CURWRITE(vis);
-		mem+=y*LIBGGI_FB_WIDTH(vis)+x;
+		mem+=y*LIBGGI_FB_W_STRIDE(vis)/2+x;
 		memcpy(mem,buffer,w*sizeof(uint16));
 	}
 	return 0;
@@ -92,12 +87,8 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	uint16 *mem;
-
-	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
-
-	mem =(uint16 *)LIBGGI_CURREAD(vis);
-	mem+=y*LIBGGI_FB_WIDTH(vis)+x;
+	uint16 *mem = (uint16 *)LIBGGI_CURREAD(vis);
+	mem+=y*LIBGGI_FB_R_STRIDE(vis)/2+x;
 
 	memcpy(buffer,mem,w*sizeof(uint16));
 
