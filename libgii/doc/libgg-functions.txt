@@ -113,8 +113,8 @@ ggExit returns:
     
 
 `<0`
-    If there was an :man:`gg-error(3)`, including the case where `ggExit` has been 
-    invoked more times than `ggInit` has.
+    If there was an :man:`gg-error(3)`, including the case where
+    `ggExit` has been invoked more times than `ggInit` has.
 
 
 Portable Time Routines
@@ -274,7 +274,7 @@ where locks are appropriate to use.  These two situations are
 described in the examples below.
 
 
-Cleanup handlers created with `ggRegisterCleanup` should not 
+Cleanup handlers created with :man:`ggRegisterCleanup(3)` should not 
 call any of these functions.
 
 
@@ -348,11 +348,11 @@ Return value
 `ggLockCreate` returns a non-NULL opaque pointer to a mutex, hiding 
 its internal implementation.  On failure, ggLockCreate returns NULL.
 
-`ggTryLock` returns `0` if the lock was unlocked, or some non-zero 
-value if the lock was already locked.
+`ggTryLock` returns `0` if the lock was unlocked, or GGI_EBUSY 
+if the lock was already locked.
 
-ggLockDestroy returns `0` on success, or some non-zero value if
-something went wrong.
+`ggLockDestroy` returns `0` on success, otherwise
+an :man:`gg-error(3)` code.
 
 
 Examples
@@ -518,13 +518,14 @@ have been installed, the most recently installed one is canceled.
 `ggCleanupForceExit` may only be called from within a LibGG cleanup
 handler.  Once `ggCleanupForceExit` is called, :man:`_exit(2)` will 
 be explicitly called after all registered cleanup callbacks have
-completed by `ggExit`, assuming there is no error that prevents them 
-from completing.  It is not possible to cancel such a request once it 
-has been made.
+completed by :man:`ggExit(3)`, assuming there is no error that prevents
+them from completing.  It is not possible to cancel such a request once
+it has been made.
 
 
 Cleanup functions are executed in LIFO order.  They are guaranteed
-to only be executed once during program termination or during `ggExit`.
+to only be executed once during program termination or during
+:man:`ggExit(3)`.
 
 
 These functions are for emergency use only, and should not be
@@ -533,27 +534,27 @@ They should only be used to restore system state that would
 otherwise be left corrupted after an abnormal program termination, 
 for example, a video-card timing mode or tty mode.  When normal 
 termination occurs, `ggUnregisterCleanup` should be called to 
-systematically remove the emergency callbacks before `ggExit` or
-:man:`exit(3)` are called.
+systematically remove the emergency callbacks before
+:man:`ggExit(3)` or :man:`exit(3)` are called.
 
 
 Callback functions registered with `ggRegisterCleanup` should not 
 themselves invoke (or invoke any subroutines that may in turn invoke) 
-any of the LibGG locking functions `ggLockCreate`, `ggLockDestroy`, 
-`ggLock`, `ggUnlock`, or `ggTryLock`.  However, since callbacks 
-are only invoked during emergencies, they should be ignoring locks 
-in general.  If a callback function may be used by anything other 
-than LibGG, it must also be reentrant.  Callback functions can
-come at any time, so write them with this in mind -- make them 
-minimal and tolerant of concurrent access to global read/write 
-data and avoid accessing such data in the first place if it is 
-not absolutely necessary.
+any of the LibGG locking functions :man:`ggLockCreate(3)`,
+:man:`ggLockDestroy(3)`, :man:`ggLock(3)`, :man:`ggUnlock(3)`, or
+:man:`ggTryLock(3)`.  However, since callbacks are only invoked
+during emergencies, they should be ignoring locks in general. 
+If a callback function may be used by anything other than LibGG,
+it must also be reentrant.  Callback functions can come at any time,
+so write them with this in mind -- make them minimal and tolerant of
+concurrent access to global read/write data and avoid accessing such
+data in the first place if it is not absolutely necessary.
 
 
-The callback functions may be called by a normal call to ggExit().
-As such, it is considered best practice to use ggUnRegisterCleanup()
+The callback functions may be called by a normal call to :man:`ggExit(3)`.
+As such, it is considered best practice to use `ggUnRegisterCleanup`
 to remove cleanups when gracefully deinitializing LibGG or a library 
-that uses LibGG, before ggExit() is called.
+that uses LibGG, before :man:`ggExit(3)` is called.
 
 
 `ggRegisterCleanup` and `ggUnregisterCleanup` are threadsafe, however, 
@@ -588,44 +589,44 @@ LibGG installs signal handlers for those signals which are normally
 fatal to the program.  The exact set of functions that is caught depends
 on the software platform.  LibGG installs signal handlers when the
 first LibGG cleanup handler is installed.  These may in fact be installed
-in `ggInit` as LibGG may use cleanups internally.  The only way to be
-sure that the LibGG signal handlers are installed is to install a 
-cleanup after `ggInit`.
+in :man:`ggInit(3)` as LibGG may use cleanups internally.  The only way
+to be sure that the LibGG signal handlers are installed is to install a 
+cleanup after :man:`ggInit(3)`.
 
 
-By setting any signal handler to SIG_IGN before calling `ggInit`, the 
-application can force LibGG to ignore the signal, so that cleanups
+By setting any signal handler to `SIG_IGN` before calling :man:`ggInit(3)`,
+the application can force LibGG to ignore the signal, so that cleanups
 are not run when that particular signal is received.  LibGG will 
 also overload any application signal handlers for fatal signals that 
 are present when it installs a signal handler.  Overloaded signal 
 handlers will be run before cleanups are run when the signal occurs.  
 The overloaded signal handler is not guaranteed to be called exactly as it 
 would be by the main application, for example, support for the long form
-of the signal handler prototype available through sigaction() on some
-systems is not yet implemented, though it may be in the future.
+of the signal handler prototype available through :man:`sigaction(2)` on
+some systems is not yet implemented, though it may be in the future.
 
 
 If the system uses the tradition (broken) UNIX signal behavior where
-signal handlers are set to SIG_DFL to 'block' additional occurances,
+signal handlers are set to `SIG_DFL` to 'block' additional occurances,
 this may result in rare instances where signal handlers are reentered.
 Thus the signal handler for a given signal may call the overloaded
 cleanup multiple times before cleanup functions are called.  This will
 also apply to signal handlers that manipulate the signal mask on more
-advanced sigaction() based systems.
+advanced :man:`sigaction(2)` based systems.
 
 
 Signals that arrive after that signal which triggers the cleanup callbacks
 may have their handlers run before or during the execution of the cleanups.
 
 
-After `ggInit` and `ggRegisterCleanup` are called, individual signals may 
-be overridden by application-specific signal handlers or set to SIG_IGN
-or SIG_DFL.  This will prevent LibGG cleanups from being run when the 
-signal occurs.  Within limits, it is also acceptable to overload the 
-LibGG signal handler.  However it is not acceptable to call the LibGG
-signal handler with signum equal to any signal on which LibGG did not 
-initially install the handler function, and deinitializing LibGG while
-overloading its signal handler may cause undefined bahavior.
+After :man:`ggInit(3)` and `ggRegisterCleanup` are called, individual
+signals may be overridden by application-specific signal handlers or
+set to `SIG_IGN` or `SIG_DFL`.  This will prevent LibGG cleanups from
+being run when the signal occurs.  Within limits, it is also acceptable
+to overload the LibGG signal handler.  However it is not acceptable to
+call the LibGG signal handler with signum equal to any signal on which
+LibGG did not initially install the handler function, and deinitializing
+LibGG while overloading its signal handler may cause undefined bahavior.
 
 
 Short tutorial on writing decent signal handlers
@@ -648,9 +649,9 @@ code for a simple, overloadable signal handler is such::
 This code looks circumlocuitous but each part is important for 
 maintaining overloadability in a portable fashion.  The signal handler 
 should not reinstall itself unless it detects original UNIX signals 
-are in effect by detecting the automatically installed SIG_DFL, or else 
+are in effect by detecting the automatically installed `SIG_DFL`, or else 
 it might get called directly, skipping the parent signal handler.  
-Installing SIG_DFL temporarily should be harmless to BSD style signals 
+Installing `SIG_DFL` temporarily should be harmless to BSD style signals 
 because the OS is required to block stacked signals through some other 
 mechanism until the signal handler returns.
 
@@ -673,7 +674,7 @@ modified as such::
 This is not perfect because it may allow lasthandler to be reentered
 when used on a system with the original UNIX behavior, in the short
 period between when lasthandler is reinstalled and the oldhandler 
-installs SIG_DFL.  However, if the handlers are all reentrant this
+installs `SIG_DFL`.  However, if the handlers are all reentrant this
 should work fine.  In the BSD behavior, this again is harmless because
 other OS mechanisms prevent reentry.
 
@@ -681,7 +682,7 @@ other OS mechanisms prevent reentry.
 Systems without sigaction are pretty cretinous and rarer these days,
 however.  When :man:`sigaction(2)` is available we can assume that
 signal handlers do not need to reinstall themselves as per the
-original UNIX SIG_DFL behavior.  As such no special consideration is
+original UNIX `SIG_DFL` behavior.  As such no special consideration is
 needed to write a proper overloading/overloadable handler, however, in
 order to assure that cleanup functions are only run once even in
 multithreaded, multiprocessor environments, LibGG may need to
@@ -932,7 +933,7 @@ handler, however, the task handler is free to alter the :p:`pticks`
 and :p:`ncalls` members in the task control structure :p:`task` in order
 to change its period, or increase or decrease the number of calls
 before auto-deletion.  For example, to cancel itself, a task need
-only set `nticks` to 1 before returning.  The task handler may also 
+only set :p:`nticks` to 1 before returning.  The task handler may also 
 change it's callback function or data hook members.  A write memory
 barrier is included in the scheduler to prevent old values from 
 being seen by other processors on SMP systems.
@@ -943,13 +944,13 @@ makes every effort to ensure that drift due to runtime factors is kept
 at a minimum.  When a process is suspended, however, LibGG ticks stop 
 and resume where they left off.  Likewise, when system utilization is 
 very high or tasks are misused the LibGG scheduler may fail to count 
-ticks.  However the `ggCurTime` function will still be accurate in 
-these cases and can be used to detect such situations. 
+ticks.  However the :man:`ggCurTime(3)` function will still be accurate
+in these cases and can be used to detect such situations. 
 
 
 All scheduled LibGG tasks may in the worst case have to be run 
-serialized, and may be postponed slightly while a call to ggAddTask
-or ggDelTask is in progress, so there may be some delay between the 
+serialized, and may be postponed slightly while a call to `ggAddTask`
+or `ggDelTask` is in progress, so there may be some delay between the 
 start of a LibGG tick and the actual execution of the task.  This 
 can be minimized by limiting the duties of task handlers to very 
 short, quick operations.
@@ -970,12 +971,12 @@ locks that may already be locked.  In addition, there may be limits
 imposed on the functions which are safe to use inside task handlers
 (that is, only reentrant functions may be safe.)  More detailed
 information on using locks inside LibGG task handlers is contained
-in the manpage for `ggLock`.
+in the manpage for :man:`ggLock(3)`.
 
 
 Scheduled tasks will be canceled, in a somewhat precarious fashion, by 
-a normal call to ggExit().  As such, it is considered best practice to 
-use ggDelTask() to cancel tasks when gracefully deinitializing LibGG or 
+a normal call to :man:`ggExit(3)`.  As such, it is considered best practice to 
+use `ggDelTask` to cancel tasks when gracefully deinitializing LibGG or 
 a library that uses LibGG.
 
 
@@ -994,15 +995,15 @@ Environment Variables
 ---------------------
 
 
-If the "-schedhz=speed" option is present in the $GG_OPTS 
+If the "-schedhz=speed" option is present in the `GG_OPTS` 
 environment variable when ggInit is first called, the scheduler
 time base will be set such that the scheduler executes :p:`speed`
-ticks per second.  If this is not possible, ggInit() will fail.
+ticks per second.  If this is not possible, :man:`ggInit(3)` will fail.
 The default speed is 60HZ, or the maximum that the environment
 can support, whichever is less.
 
 
-If the "-signum=n" option is present in the $GG_OPTS 
+If the "-signum=n" option is present in the `GG_OPTS` 
 environment variable when ggInit is first called, and LibGG is
 not compiled with threads support, the UNIX signal used by the
 scheduler may be selected.  If :p:`n` is not a valid signal
@@ -1014,8 +1015,8 @@ Applications using LibGG are forbidden from using this signal for
 other purposes, whether or not tasks are used.
 
 
-If the "-schedthreads=numthreads" option is present in the $GG_OPTS 
-environment variable when ggInit is first called, and LibGG is
+If the "-schedthreads=numthreads" option is present in the `GG_OPTS` 
+environment variable when ggInit is first called, and `LibGG` is
 compiled with threading support, the scheduler will create 
 :p:`numthreads` additional threads to call task handlers.  The default 
 is one additional thread.  If :p:`numthreads` is not valid or causes
@@ -1066,11 +1067,11 @@ example of SWAR is Intel MMX technology.
 `ggGetSwarType` tells which specific SWAR instruction sets the CPU
 implements.  This is useful to choose at runtime a machine-specific 
 implementation of a very calculation-intensive routine.  SWAR detection 
-is done once during ggInit() and the value is cached for future use,
+is done once during :man:`ggInit(3)` and the value is cached for future use,
 thus it should be fast enough to choose implementations on the fly.
 However, due to this, SMP machines must have identical feature sets
 in all processors in order to ensure accurate results (see the
-GG_OPTS option description below.)
+`GG_OPTS` option description below.)
 
 
 Return value
@@ -1156,7 +1157,7 @@ Additionally, 64 bits architectures define the following flags:
 Environment Variable
 --------------------
 
-If the "-banswar=0xhexnumber" option is present in the $GG_OPTS 
+If the "-banswar=0xhexnumber" option is present in the `GG_OPTS` 
 environment variable when ggInit is first called, bits set in the
 :p:`0xhexnumber` field will not be presented to the application 
 in the return value of `ggGetSwarType`.  This feature can be used
@@ -1196,22 +1197,22 @@ Synopsis
 Description
 -----------
 
-The `ggstrlcpy()` and `ggstrlcat()` functions copy and concatenate strings
+The `ggstrlcpy` and `ggstrlcat` functions copy and concatenate strings
 respectively.  They are designed to be safer, more consistent, and less
 error prone replacements for :man:`strncpy(3)` and :man:`strncat(3)`.
-Unlike those functions, `ggstrlcpy()` and `ggstrlcat()` take the full size
+Unlike those functions, `ggstrlcpy` and `ggstrlcat` take the full size
 of the buffer (not just the length) and guarantee to NUL-terminate the
-result (as long as size is larger than 0 or, in the case of `ggstrlcat()`,
+result (as long as size is larger than 0 or, in the case of `ggstrlcat`,
 as long as there is at least one byte free in dst).  Note that you should
-include a byte for the NUL in size.  Also note that `ggstrlcpy()` and
-`ggstrlcat()` only operate on true :p:`C` strings.  This means that for
-`ggstrlcpy()` src must be NUL-terminated and for `ggstrlcat()` both src
+include a byte for the NUL in size.  Also note that `ggstrlcpy` and
+`ggstrlcat` only operate on true :p:`C` strings.  This means that for
+`ggstrlcpy` src must be NUL-terminated and for `ggstrlcat` both src
 and dst must be NUL-terminated.
 
-The `ggstrlcpy()` function copies up to siz - 1 characters from the
+The `ggstrlcpy` function copies up to siz - 1 characters from the
 NUL-terminated string src to dst, NUL-terminating the result.
 
-The `ggstrlcat()` function appends the NUL-terminated string src to the
+The `ggstrlcat` function appends the NUL-terminated string src to the
 end of dst.  It will append at most siz - strlen(dst) - 1 bytes,
 NUL-terminating the result.
 
@@ -1219,16 +1220,16 @@ NUL-terminating the result.
 Return values
 -------------
 
-The `ggstrlcpy()` and `ggstrlcat()` functions return the total length of the
-string they tried to create.  For `ggstrlcpy()` that means the length of src.
-For `ggstrlcat()` that means the initial length of dst plus the length of
+The `ggstrlcpy` and `ggstrlcat` functions return the total length of the
+string they tried to create.  For `ggstrlcpy` that means the length of src.
+For `ggstrlcat` that means the initial length of dst plus the length of
 src.  While this may seem somewhat confusing it was done to make truncation
 detection simple.
 
-Note however, that if `ggstrlcat()` traverses size characters without finding
+Note however, that if `ggstrlcat` traverses size characters without finding
 a NUL, the length of the string is considered to be size and the destination
 string will not be NUL-terminated (since there was no space for the
-NUL).  This keeps `ggstrlcat()` from running off the end of a string.  In
+NUL).  This keeps `ggstrlcat` from running off the end of a string.  In
 practice this should not happen (as it means that either size is incorrect
 or that dst is not a proper :p:`C` string).  The check exists to prevent
 potential security problems in incorrect code.
@@ -1273,7 +1274,7 @@ things up a bit by using a copy instead of an append::
                 goto toolong;
 
 However, one may question the validity of such optimizations, as they defeat
-the whole purpose of ggstrlcpy() and ggstrlcat().
+the whole purpose of `ggstrlcpy` and `ggstrlcat`.
 
 
 See Also
@@ -1286,7 +1287,7 @@ See Also
 History
 -------
 
-`strlcpy()` and `strlcat()` first appeared in OpenBSD 2.4, then in
+`strlcpy` and `strlcat` first appeared in OpenBSD 2.4, then in
 NetBSD 1.4.3 and FreeBSD 3.3.0.
-`ggstrlcpy()` and `ggstrlcat()` has been added to libgg for
+`ggstrlcpy` and `ggstrlcat` has been added to libgg for
 portability.
