@@ -1,7 +1,2 @@
-rm_init
-rm_exit
-rm_remove
-rm_add
-rm_squish
 bo_def_go
 bo_def_match
