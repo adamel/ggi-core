@@ -28,7 +28,12 @@
 #include "mansync.h"
 
 #include <stdlib.h>
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
+#ifdef HAVE_SIGNAL_H
+#include <signal.h>
+#endif
 #include <pthread.h>
 
 
@@ -50,17 +55,17 @@ struct mansync_hook {
 #define MANSYNC_ISASYNC(vis)	(MANSYNC_PRIV(vis)->isasync)
 
 
-static void _GGI_mansync_thread(ggi_visual *vis)
+static void *_GGI_mansync_thread(void *arg)
 {
+	ggi_visual *vis = arg;
+	int retval = 0;
+
 	while(!MANSYNC_ISASYNC(vis)) {
 		ggiFlush(vis);
 
-		/* Does this cause the whole process to sleep ? 
-		   Not under LinuxThreads, but undefined ?
-		   In that case, use select(). */
-
 		_ggi_usleep(1000000/MANSYNC_FPS);
 	}
+	pthread_exit(&retval);
 }
 
 
@@ -108,7 +113,7 @@ int _GGI_mansync_stop(ggi_visual *vis)
 
 	/* Thread should die automatically */
 	MANSYNC_ISASYNC(vis) = 1;
-
+	
 	return pthread_join(MANSYNC_PRIV(vis)->thread, NULL);
 }
 
