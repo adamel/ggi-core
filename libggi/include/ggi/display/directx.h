@@ -66,6 +66,11 @@ ggifunc_drawline                GGI_directx_drawline;
 
 typedef struct directx_priv
 {
+	int physzflags;
+	ggi_coord physz;
+
+	gii_input *inp;
+
         HANDLE hWnd;
         HANDLE hInstance;
         long pitch;
