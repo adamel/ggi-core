@@ -415,7 +415,7 @@ int _ggi_x_dress_parentwin(ggi_visual *vis, ggi_mode *tm)
 	hint.x = hint.y         = 0;
 	hint.width              = tm->visible.x;
 	hint.height             = tm->visible.y;
-	hint.flags              = PPosition | PSize | PMinSize | PMaxSize;
+	hint.flags              = PSize | PMinSize | PMaxSize;
 	hint.min_width          = tm->visible.x;
 	hint.min_height         = tm->visible.y;
 	hint.max_width          = tm->visible.x;
