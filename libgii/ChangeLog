@@ -1,3 +1,14 @@
+1999-03-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	Fixed Solaris bug and added some sane default values.
+
+	* demos/Makefile.am:
+	Make sure the linker finds LibGG.
+
+	* input/x/xev.c:
+	XK_dead_belowdot doesn't exist on all systems.
+
 1999-03-28 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/linux_kbd/input.c, input/mouse/packetparse.c:
