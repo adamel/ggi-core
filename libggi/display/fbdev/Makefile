@@ -17,7 +17,7 @@
 #
 # ----------------------------------------------------------------------------
 
-SOURCES=visual.c mode.c pan.c color.c events.c kbd.c mouse.c vtswitch.c
+SOURCES=visual.c mode.c pan.c color.c events.c
 
 SUBLIB=$(DIR)
 

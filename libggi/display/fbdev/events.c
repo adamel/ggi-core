@@ -37,6 +37,58 @@
 #include "../common/evqueue.inc"
 
 
+#define VTSWITCH_PRIV(vis)	(FBDEV_PRIV(vis)->vtswitch_priv)
+#define KEYBOARD_PRIV(vis)	(FBDEV_PRIV(vis)->kbd_priv)
+#define MOUSE_FD(vis)		(FBDEV_PRIV(vis)->mouse_fd)
+#define MOUSE_PRIV(vis)		(FBDEV_PRIV(vis)->mouse_priv)
+#define JOYSTICK_FD(vis)	(FBDEV_PRIV(vis)->joy_fd)
+#define JOYSTICK_PRIV(vis)	(FBDEV_PRIV(vis)->joy_priv)
+#define SPACEORB_FD(vis)	(FBDEV_PRIV(vis)->orb_fd)
+#define SPACEORB_PRIV(vis)	(FBDEV_PRIV(vis)->orb_priv)
+
+#include "../L_common/vtswitch.inc"
+#include "../L_common/key_trans.inc"
+#include "../L_common/keyboard.inc"
+#include "../L_common/mouse.inc"
+
+/* #include "../L_common/joystick.inc" */
+/* #include "../L_common/spaceorb.inc" */
+
+
+/* ---------------------------------------------------------------------- */
+
+
+static int vt_need_redraw=0;  /* !!! FIXME: belongs in fbdev_hook */
+
+void fbdev_handle_switch_data(ggi_visual *vis)
+{
+	ggi_event ev;
+
+
+	if (! vt_need_redraw) {
+		return;
+	}
+
+	vt_need_redraw=0;
+
+
+	/* queue the expose event */
+
+	ev.any.size   = sizeof(ggi_expose_event);
+	ev.any.type   = evExpose;
+	ev.any.origin = EV_ORIGIN_NONE;
+	ev.any.target = EV_TARGET_NONE;
+
+	EV_TIMESTAMP(& ev);
+
+	ev.expose.x = ev.expose.y = 0;
+	ev.expose.w = ev.expose.h = 0;   /* i.e. the whole screen */
+
+	_ggiEvQueueAdd(vis, &ev);
+
+	DPRINT("display-fbdev: EXPOSE sent.\n");
+}
+
 ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
@@ -65,8 +117,8 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 		FD_ZERO(&fds);
 		
-		FD_SET(ff->kbd_fd, &fds);
-		fdmax = ff->kbd_fd;
+		FD_SET(LIBGGI_SELECT_FD(vis), &fds);
+		fdmax = LIBGGI_SELECT_FD(vis);
 
 		if (ff->mouse_fd >= 0) {
 			FD_SET(ff->mouse_fd, &fds);
@@ -101,12 +153,12 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 		}
 
 
-		if (FD_ISSET(ff->kbd_fd, &fds)) {
-			fbdev_handle_kbd_data(vis);
+		if (FD_ISSET(LIBGGI_SELECT_FD(vis), &fds)) {
+			keyboard_handle_data(vis);
 
 		} else if ((ff->mouse_fd >= 0) &&
 		           FD_ISSET(ff->mouse_fd, &fds)) {
-			fbdev_handle_mouse_data(vis);
+			mouse_handle_data(vis);
 		}
 	}
 
@@ -130,3 +182,4 @@ int GGIevqueueadd(ggi_visual *vis, ggi_event *ev)
 {
 	return _ggiEvQueueAdd(vis, ev);
 }
+

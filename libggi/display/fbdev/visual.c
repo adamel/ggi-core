@@ -34,14 +34,16 @@
 #define NO_GGIparsetarget
 #include "../common/parsing.inc"
 
+
 extern void _GGIresetmode(ggi_visual *vis);
+
+static ggi_option fbdev_options[2] = {
+	{ "-mouse",    "none" },
+	{ "-joystick", "none" },
+};
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
-	ggi_option fbdev_options[2] = {
-		{ "-mouse",    "none" },
-		{ "-joystick", "none" },
-	};
 	int fd;
 	fbdev_hook *ff;
 
@@ -51,7 +53,6 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(fbdev_hook));
 
 	ff->fb_fd    = -1;
-	ff->kbd_fd   = -1;
 	ff->mouse_fd = -1;
 
 	ff->fb_ptr = NULL;
@@ -140,28 +141,6 @@ int GGIdlcleanup(ggi_visual *vis)
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
 	_GGIresetmode(vis);
-
-#if 0  /* NOTE: moved to _GGIresetmode() */
-
-	if (ff->fb_ptr != NULL) {
-		munmap(ff->fb_ptr, ff->mmap_size);
-		ff->fb_ptr = NULL;
-	}
-
-	if (ff->fb_fd >= 0) {
-		fbdev_restore_palette(vis);
-		fbdev_framebuf_close(vis);
-	}
-
-	if (ff->kbd_fd >= 0) {
-		fbdev_exit_keyboard(vis);
-		fbdev_exit_mouse(vis);
-
-		vtswitch_close(vis);
-
-		ff->kbd_fd = -1;
-	}
-#endif
 
 	if (ff->devicetype)   free(ff->devicetype);
 	if (ff->mousetype)    free(ff->mousetype);

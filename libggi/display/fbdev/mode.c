@@ -290,9 +290,9 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	ff->kbd_fd = vtswitch_open(vis); if (ff->kbd_fd < 0) {
+	err = vtswitch_open(vis); if (err < 0) {
 		fbdev_framebuf_close(vis);
-		return ff->kbd_fd;
+		return err;
 	}
 
 	fbdev_save_palette(vis);
@@ -306,8 +306,8 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* setup input devices */
 
-	fbdev_init_keyboard(vis);
-	fbdev_init_mouse(vis, FBDEV_PRIV(vis)->mousetype);
+	keyboard_init(vis);
+	mouse_init(vis, FBDEV_PRIV(vis)->mousetype);
 
 
 	DPRINT("display-fbdev: setmode Success.\n");
@@ -330,13 +330,13 @@ void _GGIresetmode(ggi_visual *vis)
 		fbdev_framebuf_close(vis);
 	}
 
-	if (ff->kbd_fd >= 0) {
-		fbdev_exit_keyboard(vis);
-		fbdev_exit_mouse(vis);
+	if (LIBGGI_SELECT_FD(vis) >= 0) {
+		keyboard_exit(vis);
+		mouse_exit(vis);
 
 		vtswitch_close(vis);
 
-		ff->kbd_fd = -1;
+		LIBGGI_SELECT_FD(vis) = -1;
 	}
 }
 
@@ -520,4 +520,6 @@ void handle_switched_back(ggi_visual *vis)
 	/* Nothing to do.  
 	 * Fbcon will take care of the hardware for us
 	 */
+
+	/* !!! fbdev_need_redraw=1 */
 }
