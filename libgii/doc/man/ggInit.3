@@ -1,4 +1,4 @@
-.TH "ggInit" 3 "2004-10-18" "libgg-0.9.x" GGI
+.TH "ggInit" 3 "2004-11-15" "libgg-0.9.x" GGI
 .SH NAME
 \fBggInit\fR, \fBggExit\fR : Initialize and uninitialize LibGG
 .SH SYNOPSIS
@@ -72,7 +72,7 @@ the \fBggRegisterCleanup(3)\fR manpage for more detail on this subject.
 The same applies to cancelation of tasks scheduled with \fBggAddTask(3)\fR.  
 See the \fBggAddTask(3)\fR manpage for more detail on that subject.
 .SH RETURN VALUE
-\fBggInit\fR returns \fB0\fR for OK, otherwise an error code.
+\fBggInit\fR returns \fB0\fR for OK, otherwise an \fBgg-error(3)\fR code.
 
 ggExit returns:
 .TP
@@ -88,7 +88,7 @@ properly nested pairs, for example, the first \fBggExit\fR after two
 
 .TP
 \fB<0\fR
-If there was an error, including the case where \fBggExit\fR has been 
+If there was an \fBgg-error(3)\fR, including the case where \fBggExit\fR has been 
 invoked more times than \fBggInit\fR has.
 
 .PP

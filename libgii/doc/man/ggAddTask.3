@@ -1,4 +1,4 @@
-.TH "ggAddTask" 3 "2004-10-18" "libgg-0.9.x" GGI
+.TH "ggAddTask" 3 "2004-11-15" "libgg-0.9.x" GGI
 .SH NAME
 \fBggAddTask\fR, \fBggDelTask\fR, \fBggTimeBase\fR : LibGG simple task scheduler routines
 .SH SYNOPSIS
@@ -145,8 +145,8 @@ a normal call to ggExit().  As such, it is considered best practice to
 use ggDelTask() to cancel tasks when gracefully deinitializing LibGG or 
 a library that uses LibGG.
 .SH RETURN VALUE
-\fBggAddTask\fR and \fBggDelTask\fR return \fB0\fR on success, a negative error 
-code otherwise.
+\fBggAddTask\fR and \fBggDelTask\fR return \fB0\fR on success, an \fBgg-error(3)\fR 
+code on failure.
 
 \fBggTimeBase\fR returns an integer between 1 and 1000000, inclusive, which
 represents the number on microseconds between each tick of the LibGG

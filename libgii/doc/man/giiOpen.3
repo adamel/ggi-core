@@ -1,4 +1,4 @@
-.TH "giiOpen" 3 "2004-10-16" "libgii-0.9.x" GGI
+.TH "giiOpen" 3 "2004-11-15" "libgii-0.9.x" GGI
 .SH NAME
 \fBgiiOpen\fR, \fBgiiJoinInputs\fR, \fBgiiSplitInputs\fR, \fBgiiClose\fR : Open, join, split and close inputs
 .SH SYNOPSIS
@@ -70,12 +70,13 @@ the LibGGI visual instead.
 for error.  The \fBgii_input_t\fR type is opaque to the programmer and can
 only be used through GII functions.
 
-\fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an error code.
+\fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an
+\fBgii-error(3)\fR code.
 
 \fBgiiSplitInputs\fR returns \fBGGI_OK\fR (== \fB0\fR) for normal success, or \fB1\fR
 if the input which was split off was the same as the one passed in
 \fIinp\fR (in which case, \fInewhand\fR may contain a handle to a joined
-set of visuals.)  Otherwise, it returns an error code.
+set of visuals.)  Otherwise, it returns an \fBgii-error(3)\fR code.
 .SH EXAMPLES
 GII input management:
 

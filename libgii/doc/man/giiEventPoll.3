@@ -1,4 +1,4 @@
-.TH "giiEventPoll" 3 "2004-10-16" "libgii-0.9.x" GGI
+.TH "giiEventPoll" 3 "2004-11-15" "libgii-0.9.x" GGI
 .SH NAME
 \fBgiiEventPoll\fR, \fBgiiEventSelect\fR, \fBgiiEventsQueued\fR, \fBgiiEventRead\fR : Wait for and receive events
 .SH SYNOPSIS
@@ -44,8 +44,8 @@ to the location pointed to by \fIev\fR. The event with the earliest
 timestamp that matches the given mask is returned to the application.
 .SH RETURN VALUE
 \fBgiiEventPoll\fR returns a mask of available events (constrained by the
-given mask).  It is \fB0\fR if no events are available.  On error, a
-negative error code is returned.
+given mask).  It is \fB0\fR if no events are available.  On error, an
+negative \fBgii-error(3)\fR code is returned.
 
 \fBgiiEventSelect\fR returns the same values as \fBselect(2)\fR.  Unlike
 other LibGGI/LibGII functions, it also uses \fBerrno\fR. It will update
