@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.16  1998/08/13 01:56:04  marcus
+ *	Added ggiGetSelectFD()
+ *	
  *	Revision 1.15  1998/08/11 12:04:59  ajapted
  *	Overhauled the visual structure for [drw]_frame_num and [rw]_frame, and
  *	LIBGGI_CUR{READ,WRITE} handling.  Added support for ggi{Get,Set}
@@ -192,6 +195,12 @@
 #undef putc
 
 /************** Mode info ****************/
+
+int
+ggiGetSelectFD(ggi_visual *vis)
+{
+	return vis->select_fd;
+}
 
 int ggiSetFlags(ggi_visual *vis,ggi_flags flags)
 {  
