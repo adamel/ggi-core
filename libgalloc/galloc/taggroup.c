@@ -96,7 +96,7 @@ int ggiGATagGroupAdd(ggiGA_resource_list list,
 	 */
 	if (ggiGAIsCap(resource)) return GALLOC_OK;
 
-	if (!ggiGAInTagGroup(list, ggiGA_TAG(resource))) {
+	if (!ggiGAInTagGroup(list, (signed)ggiGA_TAG(resource))) {
 		return GALLOC_EFAILED;
 	}	/* if */
 
@@ -153,7 +153,7 @@ int ggiGAAddTagHead(ggiGA_resource_list list,
 	if (variant_list != variant_taghead) return GALLOC_EFAILED;
 
 	th = (ggiGA_taghead_t)taghead;
-	if (!ggiGAInTagGroup(list, th->tag2)) return GALLOC_EFAILED;
+	if (!ggiGAInTagGroup(list, (signed)th->tag2)) return GALLOC_EFAILED;
 
 	th->left2 = list;
 	th->right2 = list->right;

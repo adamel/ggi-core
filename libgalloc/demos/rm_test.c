@@ -37,7 +37,7 @@ ggi_pixel blue;
 
 #define MIN(a,b) (a<b?a:b)
 
-void draw_block(size_t x, size_t l) {
+static void draw_block(size_t x, size_t l) {
 	int sx,sy,w,remaining;
 	sy=(x/mode.visible.x)*LINEHEIGHT;
 	sx=x%mode.visible.x;
@@ -51,8 +51,8 @@ void draw_block(size_t x, size_t l) {
 	}
 }
 
-void draw_range(rm_range_list_t * rm, int idx) {
-	int i;
+static void draw_range(rm_range_list_t * rm, int idx) {
+	unsigned int i;
 	size_t off;
 	
 	off=RM_START(rm,idx);
@@ -63,26 +63,28 @@ void draw_range(rm_range_list_t * rm, int idx) {
 	}
 }
 
-void display_chunk(rm_chunk_list_t * rl, ggi_pixel color) {
+#if 0	/* Defined, but unused */
+static void display_chunk(rm_chunk_list_t * rl, ggi_pixel color) {
 	int i;
 	ggiSetGCForeground(vis,color);
 	for(i=0;i<rl->count;i++) {
 		draw_block(CHK_START(rl,i),CHK_WIDTH(rl,i));
 	}
 }
+#endif
 
-void display_clean(void) {
+static void display_clean(void) {
 	ggiSetGCForeground(vis,black);
 	ggiFillscreen(vis);
 }
 
-void display_wait(void) {
+static void display_wait(void) {
 	ggiFlush(vis);
 	ggiGetc(vis);
 }
 
-void display_grid(ggi_pixel color, int max) {
-	int x,y,i;
+static void display_grid(ggi_pixel color, unsigned int max) {
+	int x,y, i;
 	int count;
 
 	ggiSetGCForeground(vis,color);
@@ -102,14 +104,14 @@ void display_grid(ggi_pixel color, int max) {
 	ggiDrawVLine(vis,x,y-LINEHEIGHT+1,LINEHEIGHT);
 }
 
-void display_list(rm_range_list_t * rm) {
+static void display_list(rm_range_list_t * rm) {
 	int i;
 	for(i=0;i<rm->count;i++) {
 		draw_range(rm,i);
 	}
 }
 
-int display_init(void) {
+static int display_init(void) {
 	ggi_color c;
 	ggiInit();
 	vis=ggiOpen(NULL);
@@ -126,13 +128,13 @@ int display_init(void) {
 	return 0;
 }
 
-int display_exit(void) {
+static int display_exit(void) {
 	ggiClose(vis);
 	return ggiExit();
 }
 
 int main(void) {
-	int size=20000;
+	size_t size=20000;
 	rm_range_list_t * rm1;
 	rm_range_list_t * list;
 	rm_range_t r;

@@ -116,7 +116,7 @@ int GALLOC_Stubs_CheckIfShareable(ggi_visual *vis,
  * list is returned, else a string containing the pointer value
  * is returned. 
  */
-static int idx_str(char *buf, int size, ggiGA_resource_list list, 
+static int idx_str(char *buf, size_t size, ggiGA_resource_list list, 
 		   ggiGA_resource_handle this)
 {
 	int i;
@@ -132,7 +132,7 @@ static int idx_str(char *buf, int size, ggiGA_resource_list list,
 /* Generates a string for the common attributes of a resource, minus the 
  * inter-resource relationships.
  */
-static int common_str(char *buf, int size, ggiGA_resource_handle res,
+static int common_str(char *buf, size_t size, ggiGA_resource_handle res,
 		      ggi_visual_t vis)
 {
 	enum ggiGA_resource_state s;
@@ -155,7 +155,7 @@ static int common_str(char *buf, int size, ggiGA_resource_handle res,
 			(s & GA_STATE_CAP)	? " +cap"	 : "");
 }
 
-static int storage_str(char *buf, int size, enum ggiGA_storage_type st)
+static int storage_str(char *buf, size_t size, enum ggiGA_storage_type st)
 {
 	return snprintf(buf, size, "%s%s%s%s%s%s%s%s%s%s%s",
 			(st == GA_STORAGE_DONTCARE)	? " +any"	: "",
@@ -173,7 +173,7 @@ static int storage_str(char *buf, int size, enum ggiGA_storage_type st)
 			 (!st == GA_STORAGE_DONTCARE)   ? ""	: " -read");
 }
 
-static int motor_str(char *buf, int size, struct ggiGA_resource_props *props)
+static int motor_str(char *buf, size_t size, struct ggiGA_resource_props *props)
 {
 	struct ggiGA_motor_props *m;
 	m = &(props->sub.motor);
@@ -197,7 +197,7 @@ static int motor_str(char *buf, int size, struct ggiGA_resource_props *props)
 			);
 }
 
-static int carb_str(char *buf, int size, struct ggiGA_resource_props *props)
+static int carb_str(char *buf, size_t size, struct ggiGA_resource_props *props)
 {
 	struct ggiGA_carb_props *c;
 	c = &(props->sub.carb);
@@ -213,7 +213,7 @@ static int carb_str(char *buf, int size, struct ggiGA_resource_props *props)
 			);
 }
 
-static int tank_str(char *buf, int size, struct ggiGA_resource_props *props)
+static int tank_str(char *buf, size_t size, struct ggiGA_resource_props *props)
 {
 	struct ggiGA_tank_props *t;
 	t = &(props->sub.tank);
@@ -339,7 +339,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		}	/* if */
 		if (ptr->priv != NULL)	{
 			tsize = snprintf(curr, size, 
-					 "     +Private (size %i)\n", 
+					 "     +Private (size %lu)\n", 
 					 ptr->priv_size);
 			POST_SNPRINTF;
 		}

@@ -711,7 +711,7 @@ struct batchop {
 
 };
 
-batchop_t bo_calloc(int numparms, uint64 *defblock);
+batchop_t bo_calloc(size_t numparms, uint64 *defblock);
 void bo_free(batchop_t this);
 bo_match_func	bo_def_match;
 bo_go_func	bo_def_go;

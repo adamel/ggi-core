@@ -27,6 +27,13 @@
 #include <ggi/galloc.h>
 
 
+/* This code uses some functions NOT in the external API:
+ */
+extern int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle);
+extern int ggiGACopyList(ggiGA_resource_list in, ggiGA_resource_list *out);
+extern int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis);
+
+
 static int do_demo(ggi_visual_t vis)
 {
 	int rc = 0;
@@ -43,8 +50,6 @@ static int do_demo(ggi_visual_t vis)
 
 	memset(&p, 0, sizeof(p));
 
-#warning This code uses some functions not in the external API
-#warning Expect some implicit declaration warnings.
 
 	/* Do some calisthenics with the internal list operations */
 	printf("ggiGAanprintf of an empty list:\n");
@@ -190,7 +195,7 @@ static int do_demo(ggi_visual_t vis)
                 struct timeval timeout={0,1000};
 
                 ggiEventPoll(vis, emAll, &timeout);
-                usleep(timeout.tv_usec);
+                ggUSleep(timeout.tv_usec);
 
 		while (ggiEventsQueued(vis, emAll)) {
 			ggiEventRead(vis, &ev, emAll);

@@ -77,7 +77,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			 */
 			if ((variant_cur == variant_grep) &&
 			    (ggiGAIsTagHead(grep)) &&
-			    (ggiGAInTagGroup(cur, ((ggiGA_taghead_t)grep)->tag2)))
+			    (ggiGAInTagGroup(cur, (signed)((ggiGA_taghead_t)grep)->tag2)))
 			{
 				ggiGAAddTagHead(cur, grep);
 #if 0
@@ -127,7 +127,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 					(ggiGAIsCarb(grep) ? 2 : 0);
 
 				if ((variant_cur == variant_grep) &&
-				    ggiGAInTagGroup(grep, th->tag2))
+				    ggiGAInTagGroup(grep, (signed)th->tag2))
 				{
 					ggiGAAddTagHead(grep, cur);
 #if 0
@@ -1165,8 +1165,12 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	 */
 	tmp1 = GA_RESLIST(vis);
 	while (tmp1 != NULL) {
-		if (tmp1 != res && !ggiGAInTagGroup(tmp1, ggiGA_TAG(res)) && 
-		    tmp1->left == res) break;
+		if ((tmp1 != res)
+		  && (!ggiGAInTagGroup(tmp1, (signed)ggiGA_TAG(res)))
+		  && (tmp1->left == res))
+		{
+			break;
+		}
 		tmp1 = ggiGAGetNextSkipCap(tmp1);
 	}	/* while */
 	if (tmp1 != NULL) return GGI_EBUSY;
@@ -1245,7 +1249,7 @@ int ggiGA_default_match(CALLBACK_ARGS)
  * other resources in the list (because do_fit has not yet been called.)
  */
 
-int ggiGA_default_motor_precheck (CALLBACK_ARGS)
+static int ggiGA_default_motor_precheck (CALLBACK_ARGS)
 {
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
@@ -1253,7 +1257,7 @@ int ggiGA_default_motor_precheck (CALLBACK_ARGS)
 }	/* ggiGA_default_motor_precheck */
 
 
-int ggiGA_default_carb_precheck(CALLBACK_ARGS)
+static int ggiGA_default_carb_precheck(CALLBACK_ARGS)
 {
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
@@ -1261,7 +1265,7 @@ int ggiGA_default_carb_precheck(CALLBACK_ARGS)
 }	/* ggiGA_default_carb_precheck */
 
 
-int ggiGA_default_tank_precheck (CALLBACK_ARGS)
+static int ggiGA_default_tank_precheck (CALLBACK_ARGS)
 {
 	ggiGA_resource_handle res_c = NULL;
 	ggiGA_resource_handle has_c = NULL;
@@ -1479,7 +1483,7 @@ int ggiGA_default_tank_precheck (CALLBACK_ARGS)
 }	/* ggiGA_default_tank_precheck */
 
 
-int ggiGA_default_mode_precheck (CALLBACK_ARGS)
+static int ggiGA_default_mode_precheck (CALLBACK_ARGS)
 {
 	/* This can be used by targets to provide alternative resource
 	 * trees for modes of different schemes/resolutions.
@@ -1673,8 +1677,8 @@ int ggiGA_default_tank_set (CALLBACK_ARGS)
 	 */
 	if (res_p->storage_ok != GA_STORAGE_SWAP) return 4;
 	res_sp->read = res_sp->write =
-          calloc(res_p->size.area.x * res_p->size.area.y,
-		 GT_SIZE(res_sp->gt) / 8);
+		calloc((size_t)(res_p->size.area.x * res_p->size.area.y),
+			GT_ByPP(res_sp->gt));
 
         if (res_sp->read == NULL) return 2;
 	ggiGAFlagModified(res);

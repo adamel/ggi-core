@@ -632,7 +632,7 @@ ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list)
 	return list;
 }	/* ggiGAGetNextSkipCap */
 
-
+#if 0
 int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 {
 	if (handle == NULL) return GGI_EARGINVAL;
@@ -656,7 +656,7 @@ int ggiGASetPriv(ggiGA_resource_handle handle, void *priv, size_t size)
 
 	return GALLOC_OK;
 }	/* ggiGASetPriv */
-
+#endif
 
 enum ggiGA_resource_type ggiGAGetType(ggiGA_resource_handle handle) 
 {
@@ -689,7 +689,7 @@ enum ggiGA_resource_state ggiGASetState(ggiGA_resource_handle handle,
 
 	tmp = (handle->res_state & GA_STATE_RESPONSE_MASK);
 	rs &= GA_STATE_REQUEST_MASK;
-	rs |= (handle->res_state & ~GA_STATE_REQUEST_MASK);
+	rs |= (handle->res_state & ~(unsigned)(GA_STATE_REQUEST_MASK));
 
 	handle->res_state = rs;
 	return tmp;
@@ -721,7 +721,7 @@ enum ggiGA_storage_share ggiGASetStorageShareState(ggiGA_resource_handle handle,
 
 	tmp = (handle->storage_share & GA_SHARE_RESPONSE_MASK);
 	ss &= GA_SHARE_REQUEST_MASK;
-	ss |= (handle->storage_share & ~GA_SHARE_REQUEST_MASK);
+	ss |= (handle->storage_share & ~(unsigned)(GA_SHARE_REQUEST_MASK));
 
 	handle->storage_share = ss;
 	return tmp;

@@ -288,9 +288,8 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 				struct ggiGA_template_state *state,
 				void *privstate)
 {
-	int rc;
-	struct ggiGA_resource_props *res_p;
 	ggi_mode *mode;
+	struct ggiGA_resource_props *res_p;
 
 	/* We probably don't even need these asserts, remove later. */
 	LIB_ASSERT(ggiGA_TYPE(head) == GA_RT_FRAME);

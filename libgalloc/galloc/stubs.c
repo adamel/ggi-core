@@ -28,10 +28,12 @@
 
 #include "config.h"
 #include <ggi/internal/galloc.h>
+#include <ggi/internal/galloc_int.h>
 #include <ggi/internal/galloc_debug.h>
 #include <ggi/ga_prop.h>
 #include <stdio.h>
 #include <string.h>
+
 
 int ggiGACheck(ggi_visual_t vis, ggiGA_resource_list request,
                ggiGA_resource_list *result)
@@ -59,6 +61,8 @@ int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list request,
 	return LIBGGI_GALLOCEXT(vis)->anprintf(vis,request,size,format,out);
 }	/* ggiGAanprintf */
 
+
+
 /* Internal use only */
 int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out)
 {
@@ -66,9 +70,11 @@ int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out)
 }	/* ggiGA_Mode */
 
 
+#if 0	/* Disabled */
 int ggiGACheckIfShareable(ggi_visual_t vis, 
 		    ggiGA_resource_handle reshandle,
 		    ggiGA_resource_handle tocompare)
 {
 	return LIBGGI_GALLOCEXT(vis)->checkifshareable(vis, reshandle, tocompare);
 }	/* ggiGACheckIfShareable */
+#endif

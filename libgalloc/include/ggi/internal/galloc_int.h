@@ -30,6 +30,7 @@
 
 
 #include <ggi/internal/internal.h>
+#include <ggi/internal/galloc_debug.h>	/* macro requires LIB_ASSERT */
 #include <ggi/mmutil.h>
 
 
@@ -41,6 +42,10 @@
 
 /* tag.c
  */
+
+int ggiGAGetTagTail(ggiGA_resource_handle handle);
+
+int ggiGASetTagTail(ggiGA_resource_handle handle, int tag);
 
 int ggiGACompareTag(ggiGA_resource_handle handle1,
 		    ggiGA_resource_handle handle2);

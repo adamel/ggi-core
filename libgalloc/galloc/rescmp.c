@@ -33,10 +33,11 @@
 #include <string.h>
 
 
+#if 0	/* Defined, but unused */
 /* Helper math function: Euclidian Reduction by GCD. */
-void _ga_factor_euclid(unsigned long *n, unsigned long *p)
+static void _ga_factor_euclid(unsigned long *n, unsigned long *p)
 {
-	long v1, v2;
+	unsigned long v1, v2;
 	if (*n > *p) {
 		v1 = *n; v2 = *p;
 	} else {
@@ -44,7 +45,7 @@ void _ga_factor_euclid(unsigned long *n, unsigned long *p)
 	}	/* if */
 
 	while (v2) {
-		long tmp;
+		unsigned long tmp;
 		tmp = v1 % v2;
 		v1 = v2;
 		v2 = tmp;
@@ -55,7 +56,9 @@ void _ga_factor_euclid(unsigned long *n, unsigned long *p)
 
 	return;
 }	/* _ga_factor_euclid */
+#endif
 
+#if 0	/* Defined, but unused */
 
 /* Find a ratio of one resource's coordbase to another.
  * This does not include subunits, as that's motor specific.
@@ -63,7 +66,7 @@ void _ga_factor_euclid(unsigned long *n, unsigned long *p)
  * (Essentially these functions convert the coordbases to 
  * micrometers and then reduce the results by their GCD.)
  */
-void _ga_find_cb_hfactors(struct ggiGA_resource_props *res,
+static void _ga_find_cb_hfactors(struct ggiGA_resource_props *res,
 			  struct ggiGA_resource_props *has,
 			  ggi_mode *mode,
 			  unsigned long *rmul, 
@@ -104,9 +107,11 @@ void _ga_find_cb_hfactors(struct ggiGA_resource_props *res,
 	if (hascb == LL_COORDBASE_1_64_INCH) *hmul = 39688;
 	_ga_factor_euclid(rmul, hmul);
 }	/* _ga_find_cb_hfactors */
+#endif
 
 
-void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
+#if 0	/* Defined, but unused */
+static void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
 			  struct ggiGA_resource_props *has,
 			  ggi_mode *mode,
 			  unsigned long *rmul, 
@@ -147,7 +152,7 @@ void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
 	if (hascb == LL_COORDBASE_1_64_INCH) *hmul = 39688;
 	_ga_factor_euclid(rmul, hmul);
 }	/* _ga_find_cb_vfactors */
-
+#endif
 
 /* All functions below must define "res", "rescap", "has", and
  * "hascap" as pointers to some type of structure, and "rc" as an integer.
@@ -202,8 +207,9 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 }	/* _ga_cmp_qty */
 
 
+#if 0	/* Defined, but unused */
 /* Motors only. */
-int ga_cmp_scaling(ggiGA_resource_handle *res,
+static int ga_cmp_scaling(ggiGA_resource_handle *res,
 		   ggiGA_resource_handle *rescap,
 		   ggiGA_resource_handle *has,
 		   ggiGA_resource_handle *hascap,
@@ -226,7 +232,7 @@ int ga_cmp_scaling(ggiGA_resource_handle *res,
 
 	/* FIXME: return value missing! */
 }	/* ga_cmp_scaling */
-
+#endif
 
 
 int _ga_cmp_storage(struct ggiGA_resource_props *res,

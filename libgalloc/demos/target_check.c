@@ -27,7 +27,7 @@
 #include <ggi/galloc.h>
 
 
-int sweat2theoldies(ggi_visual_t vis, char *newlist)
+static int sweat2theoldies(ggi_visual_t vis, char *newlist)
 {
 	char *ptr;
 	ggiGA_resource_list reqlist = NULL;
@@ -182,8 +182,8 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 }	/* sweat2theoldies */
 
 
-
-int andstretch (ggi_visual_t vis, int torelease)
+#if 0	/* Defined, but unused */
+static int andstretch (ggi_visual_t vis, int torelease)
 {
 #if 0
 	ggiGA_resource_list reslist;
@@ -202,13 +202,14 @@ int andstretch (ggi_visual_t vis, int torelease)
 	return 0;
 #endif
 }	/* andstretch */
+#endif
 
-
-int andbreath (ggi_visual_t vis, char *addlist)
+#if 0	/* Defined, but unused */
+static int andbreath (ggi_visual_t vis, char *addlist)
 {
 	return 0;
 }	/* andbreath */
-
+#endif
 
 static int do_demo(ggi_visual_t vis)
 {
@@ -250,7 +251,7 @@ static int do_demo(ggi_visual_t vis)
 		struct timeval timeout={0,1000};
 
 		ggiEventPoll(vis, emAll, &timeout);
-		usleep(timeout.tv_usec);
+		ggUSleep(timeout.tv_usec);
 
 		while (ggiEventsQueued(vis, emAll)) {
 			ggiEventRead(vis, &ev, emAll);
