@@ -1,3 +1,4 @@
+/* $Id$ */
 /* $XFree86: xc/include/extensions/xf86dga.h,v 3.5 1996/10/18 14:57:24 dawes Exp $ */
 /*
 

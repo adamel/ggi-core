@@ -1,4 +1,4 @@
-/*
+/* $Id$
 
 Copyright (c) 1995  Jon Tombs
 Copyright (c) 1995,1996  The XFree86 Project, Inc

@@ -1,4 +1,4 @@
-
+/* $Id$ */
 
 /* workaround for relative paths */
 

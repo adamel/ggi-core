@@ -1,3 +1,4 @@
+/* $Id$ */
 /* $XFree86: xc/include/extensions/xf86dgastr.h,v 3.3 1996/10/18 14:57:25 dawes Exp $ */
 /*
 

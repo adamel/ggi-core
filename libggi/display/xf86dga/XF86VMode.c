@@ -1,6 +1,4 @@
-
-
-/*
+/* $Id$
 
 This is a modified version of the XF86VMode API functions for use
 internally by the LibGGI xf86dga target.  Mods by Marcus Sundberg and

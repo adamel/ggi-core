@@ -1,3 +1,4 @@
+/* $Id$ */
 /*
  * $XConsortium: extutil.h,v 1.15 94/10/07 15:36:33 kaleb Exp $
  *

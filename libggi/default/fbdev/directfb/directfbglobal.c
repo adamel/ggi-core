@@ -1,4 +1,4 @@
-
+/* $Id$ */
 /* Get the global variables needed to make the card drivers happy */
 
 #define _FBDEV_DIRECTFB_GLOBALS
