@@ -76,31 +76,37 @@ extern mansync_hook mansync_hook_with_a_clashpreventing_name;
 
 struct Xhooks { 
 	Display *display;
+	int screen;
+	Window window;
 	XImage *ximage;
+	GC gc;
+	Colormap cmap;
+	int cmap_first,cmap_last;
+	int xoff,yoff;       /* We can pan, too */
+	int ysplit;          /* Emulating Splitline ;-) */
+	int XLibLock;        /* SpinLock would probably be more secure, but ... */
+	ggi_color *colormap;
+	int        nocols;   /* Number of colors in the colormap */
+	int viswidth, visheight;
+	int  isasync;
+	int  relptr;
+	unsigned int relptr_keymask;
+	sint32 oldmousex;
+	sint32 oldmousey;
+	unsigned long red_mask;
+	unsigned long green_mask;
+	unsigned long blue_mask;
+	short red_shift;
+	short green_shift;
+	short blue_shift;
 #ifndef NO_SHM
 	XShmSegmentInfo shminfo;               /* Segment info.  */
 	int have_shm;
 #endif
-	Colormap cmap;
-	int cmap_first,cmap_last;
-	Window window;
-	int xoff,yoff;       /* We can pan, too */
-	int ysplit;          /* Emulating Splitline ;-) */
-	GC gc;
-	int screen;
-	int XLibLock;        /* SpinLock would probably be more secure, but ... */
-	int        nocols;   /* Number of colors in the colormap */
-	ggi_color *colormap;
-	int viswidth, visheight;
-	int  isasync;
 #ifdef MANSYNC_CHILD
 	int  syncpid;
 	void (*oldsynchandler) (int);
 #endif
-	int  relptr;
-	sint16 oldmousex;
-	sint16 oldmousey;
-	uint8 relptr_keymask;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

@@ -37,9 +37,15 @@ struct Xhooks {
 	ggi_color *colormap;
 	int viswidth, visheight;
 	int  relptr;
-	sint16 oldmousex;
-	sint16 oldmousey;
-	uint8 relptr_keymask;
+	unsigned int relptr_keymask;
+	sint32 oldmousex;
+	sint32 oldmousey;
+	unsigned long red_mask;
+	unsigned long green_mask;
+	unsigned long blue_mask;
+	short red_shift;
+	short green_shift;
+	short blue_shift;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
