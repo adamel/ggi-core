@@ -152,7 +152,7 @@ int GGI_vgl_setmode(ggi_visual *vis, ggi_mode *tm)
 		/* Set up DirectBuffer(s) */
 		for (i = 0; i<tm->frames; i++) {
 			if (LIBGGI_FB_SIZE(tm) >
-				(VGLDisplay->Xsize*VGLDisplay->Ysize*
+				(unsigned)(VGLDisplay->Xsize*VGLDisplay->Ysize*
 					pixelBytes)) {
 				fprintf(stderr, "display-vgl: framebuffer too large! (%d > %d*%d*%d)\n",
 					LIBGGI_FB_SIZE(tm),
