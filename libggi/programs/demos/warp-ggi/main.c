@@ -227,7 +227,7 @@ int main(int argc, char **argv)
 				step++;
 			else {
 				fprintf(stderr,
-					"Error switching to %dx%d %d bpp mode.\n"
+					"Error switching to %ux%u %u bpp mode.\n"
 					"Under X, try using -d depth_of_your_screen.\n",
 					swidth, sheight, udepth);
 				done = -1;
