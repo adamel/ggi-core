@@ -44,7 +44,6 @@ ggi_pixel white;
 ggi_pixel red;
 ggi_pixel black;
 
-
 /* In case we were called with wrong parameters, give an explanation.
  */
 void usage(const char *prog)
@@ -134,6 +133,11 @@ Polygon3D the_polys[6]={
 	{ 4, the_points+16, the_texcoord, {0,0,0}, {0,0,0}, 0, the_textures+ 4 },
 	{ 4, the_points+20, the_texcoord, {0,0,0}, {0,0,0}, 0, the_textures+ 5 },
 };
+
+typedef struct {
+	int polynum;
+	double zmiddle;
+} zorder3D;
 
 typedef struct {
 	int 		numpolys;
@@ -251,7 +255,7 @@ void midvec_poly(Polygon3D *poly)
 	while(x--) {
 		Vector_Add(poly->middle,poly->points[x].origin,poly->middle);
 	}
-	Vector_Scale(1/poly->numedges,poly->middle,poly->middle);
+	Vector_Scale(1.0/poly->numedges,poly->middle,poly->middle);
 }
 
 Matrix3D	current={
@@ -546,6 +550,7 @@ int main(int argc, char **argv)
 	int transparency=1;	/* make color 0 transparent */
 	int progarg=0;
 	int slavesizex,slavesizey;
+	zorder3D *zorder;
 	
 	/* The mode we want. 2 frames for doublebuffering */
 	ggi_mode mode = { /* This will cause the default mode to be set */
@@ -577,6 +582,13 @@ int main(int argc, char **argv)
 		return 1;	/* Tell the user how to call and fail. */
 	}
 
+
+	/* Allocate Z order array.
+	 */
+	if (NULL==(zorder=malloc(sizeof(zorder3D)*the_scene.numpolys))) {
+		fprintf(stderr, "unable to allocate zorder buffer.\n");
+		exit(1);
+	}
 
 	/* Open up GGI and a visual.
 	 */
@@ -750,9 +762,19 @@ int main(int argc, char **argv)
 
 		/* Calculate the new normals. */
 		for(x=0;x<the_scene.numpolys;x++) {
+			int y,z;
+			
 			normvec_poly(the_scene.polys+x);
 			midvec_poly(the_scene.polys+x);
 			visible_poly(the_scene.polys+x);
+			
+			for(y=0;y<x;y++) 
+				if (the_scene.polys[x].middle[2]>zorder[y].zmiddle)
+					break;
+			for(z=x;z>y;z--) 
+				zorder[z]=zorder[z-1];
+			zorder[y].zmiddle=the_scene.polys[x].middle[2];
+			zorder[y].polynum=x;
 		}
 
 		/* Check, if textures have changed properties. */
@@ -791,31 +813,34 @@ int main(int argc, char **argv)
 
 		if (backfaces) {
 			for(x=0;x<the_scene.numpolys;x++) {
-				if (0.0>the_scene.polys[x].visible) {
-					doblit(	&the_scene.polys[x], transparency);
-					if (x==active_face) {
+				int y=zorder[x].polynum;
+				if (0.0>the_scene.polys[y].visible) {
+					doblit(	&the_scene.polys[y], transparency);
+					if (y==active_face) {
 						ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
-						highlight_face(&the_scene.polys[x]);
+						highlight_face(&the_scene.polys[y]);
 					}
 				}
 			}
 		} else {
 			for(x=0;x<6;x++) {
-				if (0.0>the_scene.polys[x].visible && x==active_face) {
+				int y=zorder[x].polynum;
+				if (0.0>the_scene.polys[y].visible && y==active_face) {
 					ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
-					highlight_face(&the_scene.polys[x]);
+					highlight_face(&the_scene.polys[y]);
 				}
 			}
 		}
 
 		for(x=0;x<6;x++)
 		{
-			if (0.0<=the_scene.polys[x].visible)
+			int y=zorder[x].polynum;
+			if (0.0<=the_scene.polys[y].visible)
 			{
-				doblit(	&the_scene.polys[x], transparency);
-				if (x==active_face) {
+				doblit(	&the_scene.polys[y], transparency);
+				if (y==active_face) {
 					ggiSetGCForeground(vis, blink ? black : (is_escape ? red : white));
-					highlight_face(&the_scene.polys[x]);
+					highlight_face(&the_scene.polys[y]);
 				}
 			}
 		}
