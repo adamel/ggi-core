@@ -534,7 +534,7 @@ int main(int argc, char **argv)
 	
 	int err,x;		/* counters and other helpers. */
 
-	int frame=0;		/* The frame we are drawing on. */
+	int frame=-1;		/* The frame we are drawing on. */
 	int frcnt=0;		/* framecounter for profiling performace */
 	clock_t clk;		/* clock helper for profiling */
 
@@ -624,7 +624,7 @@ int main(int argc, char **argv)
 		ggiExit();
 		return 2;
 	}
-
+	if (mode.frames>1) frame=0;	/* We can frameflip. */
 
 	type=mode.graphtype;
 	vissizex=mode.visible.x;
@@ -956,10 +956,12 @@ int main(int argc, char **argv)
 				giiEventSend(ggiJoinInputs(memvis[active_face],NULL),&event);
 			}
 		}
-		ggiSetDisplayFrame(vis,frame);
+		if (frame>=0)
+			ggiSetDisplayFrame(vis,frame);
 		ggiFlush(vis);
 		frcnt++;
-		ggiSetWriteFrame(vis,frame=!frame);
+		if (frame>=0)
+			ggiSetWriteFrame(vis,frame=!frame);
         	ggiSetGCForeground(vis, black);
         	ggiFillscreen(vis);
 	}
