@@ -217,6 +217,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
 	termios.h windows.h shlobj.h				\
+	c_asm.h							\
 	)
 
 AC_CHECK_HEADERS(sys/sysctl.h, [], [],
@@ -288,6 +289,9 @@ elif test "$ac_cv_header_winsock_h" = "yes"; then
   TIMEVAL_INCLUDE='#include <winsock.h>		/* defines struct timeval */'
 fi
 
+if test "$ac_cv_header_c_asm_h" = "yes"; then
+  C_ASM_INCLUDE='#include <c_asm.h> /* for asm, fasm, dasm */'
+fi
 
 if test "x$ac_cv_c_bigendian" = "xyes"; then 
   GGI_ENDIAN="#define GGI_BIG_ENDIAN		1"
@@ -393,7 +397,9 @@ fi
 
 AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
-	connect gethostbyname)
+	connect gethostbyname					\
+	strtol strtoul strtoll strtoull				\
+	)
 
 AC_REPLACE_FUNCS(strtoul)
 
@@ -878,6 +884,7 @@ AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",
 		[Set to install path])
 
 AC_SUBST(TIMEVAL_INCLUDE)
+AC_SUBST(C_ASM_INCLUDE)
 AC_SUBST(GGI_8)
 AC_SUBST(GGI_16)
 AC_SUBST(GGI_32)

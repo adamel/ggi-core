@@ -13,6 +13,7 @@
 
 @TIMEVAL_INCLUDE@
 @FD_INCLUDE@
+@C_ASM_INCLUDE@
 
 #ifndef __BEGIN_DECLS
 # ifdef __cplusplus
