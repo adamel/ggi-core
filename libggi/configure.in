@@ -328,7 +328,7 @@ AC_TYPE_SIGNAL
 GGI_DLLEXT
 
 dnl check for socklen_t
-dnl Define HAVE_SOCKETLEN_T if found.
+dnl Define HAVE_SOCKLEN_T if found.
 if test "$ac_cv_header_sys_socket_h" = "yes"; then
 
 	AC_MSG_CHECKING([whether socklen_t is available])
