@@ -1,0 +1,75 @@
+.TH ggiOpen 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiOpen, ggiClose - Open and close a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "ggi_visual_t ggiOpen" "(const char *display, ...);"
+
+.BI "int ggiClose" "(ggi_visual_t vis);"
+
+.SH DESCRIPTION
+
+\fBggiOpen\fP opens a visual. This function is given a \fBNULL\fP- terminated list of the names of LibGGI dynamic drivers to load. This is usually one display target. Once loaded, they will all be associated with the \fBsingle\fP visual. Giving no arguments except the \fBNULL\fP instructs LibGGI to open the default display target. Please see for more information on the display target names.
+
+\fBggiClose\fP releases and destroys an open visual and its associated internal control structures. This will close X windows, return consoles to text-mode, etc.
+
+.SH RETURN VALUE
+
+\fBggiOpen\fP returns the opened visual (\fBggi_visual_t\fP), or NULL for error.
+
+\fBggiClose\fP returns 0 for OK, otherwise an error code.
+
+.SH EXAMPLES
+
+OPEN DEFAULT VISUAL
+
+.RS
+.ft 3
+.nf
+.sp
+ggi_visual_t vis = ggiOpen(NULL);
+
+if(vis==NULL)
+{
+	ggiPanic("Couldn't open default visual!\n");
+}
+
+.ft
+.LP
+.RE
+.fi
+
+OPEN A MEMORY VISUAL
+
+.RS
+.ft 3
+.nf
+.sp
+ggi_visual_t memvis = ggiOpen("display-memory", NULL);
+
+if(memvis==NULL) {
+	return -1;
+}
+
+.ft
+.LP
+.RE
+.fi
+
+CLOSING VISUALS
+
+.RS
+.ft 3
+.nf
+.sp
+ggiClose(memvis);
+ggiClose(vis);
+
+.ft
+.LP
+.RE
+.fi
+

@@ -1,0 +1,20 @@
+.TH ggiFlush 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiFlush - Flush all pending output
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiFlush" "(ggi_visual_t vis);"
+
+.SH DESCRIPTION
+
+\fBggiFlush\fP waits for the visual to finish pending accelerator commands, and in some targets refreshes the framebuffer.
+
+This function is not needed if the visual is in synchronous mode.
+
+.SH RETURN VALUE
+
+No meaningful return value.
+

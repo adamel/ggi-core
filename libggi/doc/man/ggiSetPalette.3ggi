@@ -1,0 +1,26 @@
+.TH ggiSetPalette 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiSetPalette, ggiGetPalette - Manipulate the palette of a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiGetPalette" "(ggi_visual_t vis, int s, int len, ggi_color *cmap);"
+
+.BI "int ggiSetPalette" "(ggi_visual_t vis, int s, int len, ggi_color *cmap);"
+
+.SH DESCRIPTION
+
+LibGGI visuals in \fBGT_PALETTE\fP mode maps all pixelvalues to the corresponding \fBggi_color\fP entry in the visual's palette (also known as a colormap or CLUT).
+
+\fBggiSetPalette\fP sets a range of palette values, of length \fBlen\fP, starting at index number \fBs\fP. The index can be -1 to indicate to indicate that the palette can be installed anywhere in the CLUT. This allows optimised use in windowing environments (to minimize color flashing between windows) and should be used if possible.
+
+\fBggiGetPalette\fP copies the specified colors (starting from \fBs\fP, for \fBlen\fP colors) from the visual's palette to the array pointed by \fBcmap\fP.
+
+.SH RETURN VALUE
+
+\fBggiSetPalette\fP returns the number of the first entry changed. Negative values indicate error (codes).
+
+\fBggiGetPalette\fP returns 0 for OK, otherwise an error code. When called with len=0 this function will not automatically succeed, but the return code will indicate whether there is a readable CLUT.
+

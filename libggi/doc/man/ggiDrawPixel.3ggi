@@ -1,0 +1,22 @@
+.TH ggiDrawPixel 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiDrawPixel, ggiPutPixel, ggiGetPixel - Draw, put, and get a single pixel from a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "ggiDrawPixel" "(ggi_visual_t vis, int x, int y);"
+
+.BI "ggiPutPixel" "(ggi_visual_t vis, int x, int y, ggi_pixel col);"
+
+.BI "ggiGutPixel" "(ggi_visual_t vis, int x, int y, ggi_pixel *col);"
+
+.SH DESCRIPTION
+
+Draw, put, or get a single pixelvalue at (\fBx\fP,\fBy\fP).
+
+.SH RETURN VALUE
+
+All three functions return 0 to indicate success. Any other value indicates an error.
+

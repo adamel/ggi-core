@@ -1,0 +1,28 @@
+.TH ggiSetGCClipping 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiSetGCClipping, ggiGetGCClipping - Set or get the clipping rectangle for a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiSetGCClipping" "(ggi_visual_t vis, int left, int top, int right, int bottom);"
+
+.BI "int ggiGetGCClipping" "(ggi_visual_t vis, int *left, *int top, *int right, *int bottom);"
+
+.SH DESCRIPTION
+
+\fBggiSetGCClipping\fP sets the the current clipping rectangle to (left,top)-(right,bottom). \fBright\fP and \fBbottom\fP are the bottom right corner of the rectangle + 1.
+
+Initially the clipping rectangle is the whole virtual screen.
+
+All libGGI drawing primitives obey the clipping rectangle.
+
+For more advanced clipping please use libggi2d.
+
+\fBggiGetGCClipping\fP reads the coordinates of the current clipping rectangle.
+
+.SH RETURN VALUE
+
+Both functions 0 for OK, otherwise an error code.
+

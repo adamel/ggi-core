@@ -1,0 +1,75 @@
+List of DocBook elements commonly used in GGI documentation.  
+
+DocBook covers everything you will ever imagine to write technical
+documentation (to the point of overly verbose).  Linuxdoc used things like
+<tt> <b> for everything, which of course is not very good and not very
+descriptive, but now you should get it right for once and for all.
+
+See DocBook reference for the attributes, content model, description and
+examples.  Sorry, I can't afford to re-explain everything here again.
+
+
+
+Book (as opposed to an article or something...)
+Chapter (next division after 'Book')
+Para (your standard paragraph :)
+
+Reference (used for collection of RefEntries, but I just stick them in a
+           chapter, works fine that way too.)
+RefEntry (corresponds to a manpage entry)
+
+Synopsis
+Arg (argument in CmdSynopsis)
+FuncSynopsis
+
+Emphasis
+
+Example (any sort of example with a title)
+InformalExample (example without any title.  It's good that DocBook makes
+                 this distinction since that forces you to write better :)
+
+ProgramListing
+Replaceable (placeholder code in examples)
+
+ComputerOutput 
+Prompt (from shell, etc.)
+UserInput (the other part)
+
+Date
+Function (function names)
+ReturnValue
+EnVar (environment variables)
+Email (address)
+Filename
+Hardware (I say you'd use this if you defining what a 'trackball' is or something)
+MouseButton (!) (oh, and there are KeyCaps/Syms too...)
+Option (in a command)
+
+Literal (literal strings, used in-line.  Any sort of string data you'd feed
+         to a target, etc.)
+Symbol (name that is replaced by a value before processing - e.g. NULL)
+       (note that Arg is only valid in certain elements, so we use Symbol
+        for function arguments...)
+Type (a typedef such as ggi_visual_t)
+Property (Any property, e.g. the dimensions of a ggi_mode)
+StructName (ok, if you typedef your structs you'd use this too)
+StructField
+
+ItemizedList (regular list)
+ListItem (this needs a <Para> too!!)
+OrderedList
+VariableList (a term-with-definition -format list)
+
+
+XRef (use this if you want to cross-reference another section)
+Link (do a hypertext link instead of cross-reference, subtle difference :)
+
+Important (all blocks marking 'special' info)
+Note
+Warning
+Caution
+Tip
+
+Comment (content normally suppressed during rendering)
+
+

@@ -1,0 +1,42 @@
+.TH ggiSetDisplayFrame 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiSetDisplayFrame, ggiSetWriteFrame, ggiSetReadFrame, ggiGetDisplayFrame, ggiGetWriteFrame, ggiGetReadFrame - Set or get the current frame for display, writing and reading
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiSetDisplayFrame" "(ggi_visual_t vis, int frameno);"
+
+.BI "int ggiSetWriteFrame" "(ggi_visual_t vis, int frameno);"
+
+.BI "int ggiSetReadFrame" "(ggi_visual_t vis, int frameno);"
+
+.BI "int ggiGetDisplayFrame" "(ggi_visual_t vis);"
+
+.BI "int ggiGetWriteFrame" "(ggi_visual_t vis);"
+
+.BI "int ggiGetReadFrame" "(ggi_visual_t vis);"
+
+.SH DESCRIPTION
+
+\fBggiSetDisplayFrame\fP sets the frame that gets displayed.
+
+\fBggiSetWriteFrame\fP sets the frame for write operations such as \fBggiPuts\fP and \fBggiHLine\fP.
+
+\fBggiSetReadFrame\fP sets the frame for read operations, like \fBggiGetPixel\fP and the \fBggiCrossBlit\fP source.
+
+\fBggiGetDisplayFrame\fP reports the frame currently displayed.
+
+\fBggiGetWriteFrame\fP reports the frame currently written to.
+
+\fBggiSetReadFrame\fP reports the frame currently read from.
+
+Side note: setting different frames for reading and writing the screen is necessary to be able to copy across the frames. Separating that into two function calls makes the Get function easier - a ggiSetDrawingFrames(vis, src,dest) would lead to a ggiGetDrawingFrames(vis,&src,&dest) ... I like this better (HN).
+
+.SH RETURN VALUE
+
+The \fBggiSet*Frame\fP functions return 0 if they succeed, and -1 if they fail.
+
+The \fBggiGet*Frame\fP functions never fail.
+

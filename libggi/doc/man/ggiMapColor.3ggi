@@ -1,0 +1,34 @@
+.TH ggiMapColor 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiMapColor, ggiUnmapPixel, ggiPackColors, ggiUnpackPixels - Convert from ggi_color(s) to ggi_pixel(s) and vice versa
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "ggi_pixel ggiMapColor" "(ggi_visual_t vis, ggi_color *col);"
+
+.BI "int ggiUnmapPixel" "(ggi_visual_t vis, ggi_pixel pixel, ggi_color *col);"
+
+.BI "int ggiPackColors" "(ggi_visual_t vis, void *buf, ggi_color *cols, int len);"
+
+.BI "int ggiUnpackPixels" "(ggi_visual_t vis, void *buf, ggi_color *cols, int len);"
+
+.SH DESCRIPTION
+
+\fBggiMapColor\fP gets the pixelvalue for the given color.
+
+\fBggiUnmapPixel\fP gets the color associated with the given pixelvalue.
+
+\fBggiPackColors\fP converts the colors in \fBcols\fP to pixelvalues in \fBbuf\fP. The output from this function is suitable for input to the \fBggiPut{HLine,VLine,Box}\fP functions.
+
+\fBggiUnpackPixels\fP converts the pixelvalues in \fBbuf\fP to individual elements of \fBcols\fP. This function maybe used to convert buffers output by the \fBggiGet{HLine,VLine,Box}\fP functions from the pixelvalue representation to their actual colors.
+
+The buffers output from \fBggiPackColors\fP and the input to \fBggiUnpackPixels\fP are in the same format as the get/put buffers. Their format is defined in \fBggi_pixelformat\fP.
+
+.SH RETURN VALUE
+
+\fBggiMapColor\fP returns a \fBggi_pixel\fP.
+
+\fBggiUnmapPixel\fP, \fBggiPackColors\fP, and \fBggiUnpackPixels\fP returns 0 for OK, otherwise an error code.
+

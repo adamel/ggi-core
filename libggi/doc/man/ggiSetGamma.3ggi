@@ -1,0 +1,28 @@
+.TH ggiSetGamma 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiSetGammaMap, ggiGetGammaMap, ggiSetGamma, ggiGetGamma - Manipulate the gamma maps and the gamma correction of a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiSetGammaMap" "(ggi_visual_t vis, int s, int len, ggi_color *gammamap);"
+
+.BI "int ggiGetGammaMap" "(ggi_visual_t vis, int s, int len, ggi_color *gammamap);"
+
+.BI "int ggiSetGamma" "(ggi_visual_t vis, ggi_float r, ggi_float g, ggi_float b);"
+
+.BI "int ggiGetGamma" "(ggi_visual_t vis, ggi_float *r, ggi_float *g, ggi_float *b);"
+
+.SH DESCRIPTION
+
+Some truecolor modes on some hardware can use the DAC's palette to lookup the values before sending to the monitor. Generally this is used for gamma correction by filling the lookup table with a curve, hence the name "gamma map", but it could be used for other things e.g. special effects in games.
+
+\fBggiSetGammaMap\fP and \fBggiGetGammaMap\fP sets or gets the gamma map, for \fBlen\fP colors starting at \fBs\fP.
+
+\fBggiSetGamma\fP and \fBggiGetGamma\fP sets or gets the gamma correction for the visual.
+
+.SH RETURN VALUE
+
+All four functions 0 for OK, otherwise an error code.
+

@@ -1,0 +1,18 @@
+.TH ggiGetPixelFormat 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiGetPixelFormat - Get a structure describing the format of a pixelvalue from a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "ggi_pixelformat *ggiGetPixelFormat" "(ggi_visual_t vis);"
+
+.SH DESCRIPTION
+
+This function obtains the default pixel format for the given visual.
+
+.SH RETURN VALUE
+
+Returns a pointer to the \fBggi_pixelformat\fP structure. FIXME! Somehow include the ggi_pixelformat stuff here.
+

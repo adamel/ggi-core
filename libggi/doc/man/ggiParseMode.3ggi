@@ -1,0 +1,90 @@
+.TH ggiParseMode 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiParseMode - Parse a text mode-string into a mode
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiParseMode" "(const char *s, ggi_mode *m);"
+
+.SH DESCRIPTION
+
+\fBggiParseMode\fP parses a string into a \fBggi_mode\fP, using the following template: \fBvisible-x\fP x \fBvisible-y\fP # \fBvirtual-x\fP x \fBvirtual-y\fP D \fBdpp-x\fP x \fBdpp-y\fP F \fBframes\fP(T) [\fBgraphtype or bpp value\fP]
+
+Whitspace is ignored before and after each number. All values can be omitted (and default to GGI_AUTO).
+
+T indicates text modes, as an alternative the graphtype can be T also (or e.g. \fBGT_TEXT16\fP, of course).
+
+MODE STRINGS
+
+.TP
+.B 640x480
+
+just a visible size
+
+.TP
+.B 640x480#640x960
+
+same size, but double-height virtual screen
+
+.TP
+.B #1024x768
+
+only virtual size defined
+
+.TP
+.B 80x40T
+
+(default-bitsized) text mode with 80x40 characters
+
+.TP
+.B #x100T
+
+.TP
+.B #x100[T]
+
+text mode with 100 virtual lines
+
+.TP
+.B 640x400[8]
+
+.TP
+.B 640x400[8bpp]
+
+.TP
+.B 640x400[8BIT]
+
+.TP
+.B 640x400[GT_8BIT]
+
+640x400 at 8 bits per pixel
+
+.TP
+.B [T32]
+
+.TP
+.B [32T]
+
+.TP
+.B [GT_TEXT32]
+
+.TP
+.B [TEXT32]
+
+32bit text mode
+
+.SH RETURN VALUE
+
+.TP
+.B 0
+
+on success, i.e. the string was correct. However, errors involving \fBGT_*\fP, position information, or mismatched brackets do not make it fail; these errors are simply ignored.
+
+.TP
+.B -1
+
+if there is text that can not be parsed. This text is printed to stderr. All parameters parsed so far are written into \fBm\fP.
+
+So \fBm\fP contains all parameters that have been successfully parsed. For most applications there will be no need for testing \fBggiParseMode\fP for failure.
+

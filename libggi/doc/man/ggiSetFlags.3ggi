@@ -1,0 +1,69 @@
+.TH ggiSetFlags 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiRemoveFlags - Set or get flags affecting operation on a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiSetFlags" "(ggi_visual_t vis, ggi_flags flags);"
+
+.BI "ggi_flags ggiGetFlags" "(ggi_visual_t vis);"
+
+.BI "int ggiAddFlags" "(ggi_visual_t vis, ggi_flags flags);"
+
+.BI "int ggiRemoveFlags" "(ggi_visual_t vis, ggi_flags flags);"
+
+.SH DESCRIPTION
+
+\fBggiSetFlags\fP sets the specified flags (bitwise OR'd together) on a visual. This function is usually used to set async mode on a visual (see below).
+
+\fBggiGetFlags\fP obtains the flags currently in effect.
+
+\fBggiAddFlags\fP and \fBggiRemoveFlags\fP are macros that set or unsets the specified flags.
+
+.SH RETURN VALUE
+
+\fBggiSetFlags\fP, \fBggiAddFlags\fP, and \fBggiRemoveFlags\fP return 0 on success, -1 on failure.
+
+\fBggiGetFlags\fP returns the current flags.
+
+.SH SYNCHRONOUS AND ASYNCHRONOUS DRAWING MODES
+
+Some targets allow different modes with regard to when the screen is updated and the actual drawing takes place.
+
+The synchronous mode is default because it is what most programmers expect: when the drawing command returns, it is already or will be executed very shortly. So the visible effect is that everything is drawn immediately. (It is not guaranteed in the strict sense in that it is already drawn when the function call returns, but almost.)
+
+The asynchronous mode is faster on many targets, but does not guarantee that the command is executed immediately. To make sure that all pending graphics operations are actually done and the screen is updated, you need to call \fBggiFlush\fP.
+
+WARNING:
+
+The screen refresh the X target does every 1/20 s (faking a SYNC mode) can take about half the execution time of a program. So synchronous mode can \fBreally\fP slow things down.
+
+NOTE:
+
+As it stands now, all operations are guaranteed to be performed in the order given in both modes. Reordering is currently not done. GGIFLAG_FULLASYNC flag for reorder possible?
+
+So the recommendation for all graphics applications is to set the asynchronous mode. It will be far more efficient on some platforms and will \fBnever\fP be worse. (If asynchronous mode is not supported by a target, setting it is still allowed, but has no effect.)
+
+HOW TO SET UP ASYNCHRONOUS MODE?
+
+.RS
+.ft 3
+.nf
+.sp
+ggiAddFlags(vis, GGIFLAG_ASYNC);	/* switches to asynchronous mode */
+
+ggiFlush(vis);				/* updates the screen */
+
+ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
+
+.ft
+.LP
+.RE
+.fi
+
+.SH SEE ALSO
+
+ggiFlush(3).
+

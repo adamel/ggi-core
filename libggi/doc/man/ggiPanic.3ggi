@@ -1,0 +1,40 @@
+.TH ggiPanic 3ggi "October 1998" "LibGGI" ""
+
+.SH NAME
+ggiPanic - Exit LibGGI programs for fatal errors
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiPanic" "(const char *format, ...);"
+
+.SH DESCRIPTION
+
+\fBggiPanic\fP does a graceful shutdown, in the case of fire or fatal errors, with reporting. The syntax is the same as printf(3), taking a format string and any additional variables. It will shut down the graphics modes active, close all visuals, print the error message given and then exit the application.
+
+\fBggiPanic\fP should only be used by usermode programs when something is really screwed, and they do not know what to do. The same applies for libraries, but might be used in rare situations such as corruption of critical data structures.
+
+.SH RETURN VALUE
+
+Never returns.
+
+.SH EXAMPLES
+
+AN UNRECOVERABLE ERROR
+
+.RS
+.ft 3
+.nf
+.sp
+ggi_visual_t vis = ggiOpen(NULL);
+
+if(vis==NULL)
+{
+	ggiPanic("Couldn't open default visual!\n");
+}
+
+.ft
+.LP
+.RE
+.fi
+

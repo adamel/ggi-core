@@ -1,0 +1,25 @@
+$Id$
+
+Ok, I've committed my working version.  Some stuff is still missing, but
+it's useful at least.
+
+libggi.sgml is here (lib/libggi/doc/docbook).
+As you can see, this is in the newer DocBook format; don't try Linuxdoc
+SGML-Tools on it... :-)
+
+It has the automatically generated manpages in the ../man directory.  
+Hope they aren't too bad... docbook2man conversion right now is a horrible hack.
+(The *.3GGI ones are really old, from Stefan Mars, but I want to keep them
+there right now just in case.)
+
+There are other stuff such as the HTML version that I've haven't committed. 
+If you want that, go get SGML-Tools 2.0 (www.sgmltools.org); it was just
+released now.  I'm not committing the docbook2man I'm not sure anybody would
+be interested.
+
+Diffs, comments, and advice on manpage writing greatly appreciated.
+If you need me to validate or run through the conversion, anything, etc.
+feel free to ask me.
+
+- Steve Cheng <steve@ggi-project.org>
+
