@@ -79,7 +79,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 			for (;w%4 != 0;w--)
 				ggiPutPixel(vis, x, y, *((char*)buffer+w));	
 		}
-        vga_drawscansegment(buffer, x, y, w*LIBGGI_FB_BPP(vis)/8);
+        vga_drawscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
 	}
 	return 0;
 }
@@ -88,7 +88,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-    vga_getscansegment(buffer, x, y, w*LIBGGI_FB_BPP(vis)/8);
+    vga_getscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
 
 	return 0;
 }

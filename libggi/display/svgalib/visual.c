@@ -42,6 +42,17 @@ static int vga_signals[] = {
 	SIGPROF, SIGPWR};
 static struct sigaction old_signals[sizeof(vga_signals)];
 
+
+
+void _GGIfreedbs(ggi_visual *vis) {
+	int i;
+
+	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+	}
+}
+
+
 static void _GGIexitfunc(void)
 {
 	keyboard_close();
@@ -128,6 +139,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		ggiPanic("SVGAlib target called from the SVGAlib wrapper! Terminating.\n");
 	}
 	LIBGGI_PRIVATE(vis)=_ggi_malloc(sizeof(struct svga_priv));
+
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 	
 	SVGA_PRIV(vis)->nocols=0;
 	SVGA_PRIV(vis)->colormap=NULL;
@@ -180,6 +193,8 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	_GGIexitfunc();
 
+	_GGIfreedbs(vis);
+
 	/* Get rid of SVGAlib's signal handlers */
 	for(i = 0; i<sizeof(vga_signals); i++)
 		sigaction(vga_signals[i], old_signals+i, NULL);
@@ -196,6 +211,8 @@ int GGIdlcleanup(ggi_visual *vis)
 		free(SVGA_PRIV(vis)->availmodes);
 	if (LIBGGI_PRIVATE(vis) != NULL)
 		free(LIBGGI_PRIVATE(vis)); 
+
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }

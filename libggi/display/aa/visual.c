@@ -30,15 +30,25 @@
 #include "aavisual.h"
 #include "../common/mansync.inc"
 
+void _GGIfreedbs(ggi_visual *vis) {
+	int i;
+
+	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+	}
+}
+
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	struct AAhooks *aainfo;
-	int nrvisuals;
 
 	DPRINT("AA-lib starting.\n");
 	
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+
 	LIBGGI_PRIVATE(vis)=aainfo=_ggi_malloc(sizeof(struct AAhooks));
 
+	aainfo->lock=0;
 	aainfo->context=0;
 	aainfo->colormap=NULL;
 	aainfo->isasync=1;  /* Yes, this SHOULD be initialized to 1. */
@@ -72,6 +82,8 @@ int GGIdlcleanup(ggi_visual *vis)
 	/* prevents a soon-to-be unloaded function from being called */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
+	_GGIfreedbs(vis);
+
 	/* FIXME !!! */
 	if ((aainfo=LIBGGI_PRIVATE(vis)) != NULL)
 	{
@@ -91,6 +103,8 @@ int GGIdlcleanup(ggi_visual *vis)
 		free(LIBGGI_PRIVATE(vis));
 	}
 	
+	free(LIBGGI_GC(vis));
+
 	return 0;
 }
 

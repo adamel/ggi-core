@@ -65,7 +65,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
-	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8 * width;
 	ggi_coord  tl=LIBGGI_GC(vis)->cliptl, br=LIBGGI_GC(vis)->clipbr;
 
 	/* Pre-Clipping, so we don't call PutHline without need. */

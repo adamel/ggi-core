@@ -50,8 +50,6 @@ int GGIflush(ggi_visual *vis)
 	
 int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	int depth;
-	
 	switch(num) {
 		case 0:
 			strcpy(apiname, "display-svga");
@@ -83,7 +81,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	char modestr[64], *colors;
-	int modenum, depth;
+	int modenum;
 	vga_modeinfo *modeinfo;
 	int err;
 	struct svga_priv *visinfo;
@@ -100,17 +98,18 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	
 	/* See GGIcheckmode() for details... */
-	colors = "0"; depth = 0;
 	switch(tm->graphtype) {
-	case GT_1BIT : colors = "2"; depth = 1; break;
-	case GT_4BIT : colors = "16"; depth = 4; break;
-	case GT_8BIT : colors = "256"; depth = 8; break;
-	case GT_15BIT: colors = "32K"; depth = 16; break;
-	case GT_16BIT: colors = "64K"; depth = 16; break;
-	case GT_24BIT : colors = "16M"; depth = 24; break;
-	case GT_32BIT : colors = "16M4"; depth = 32; break;
+	case GT_1BIT : colors = "2"; break;
+	case GT_4BIT : colors = "16"; break;
+	case GT_8BIT : colors = "256"; break;
+	case GT_15BIT: colors = "32K"; break;
+	case GT_16BIT: colors = "64K"; break;
+	case GT_24BIT : colors = "16M"; break;
+	case GT_32BIT : colors = "16M4"; break;
 	default: return -EINVAL;
 	}
+
+	_GGIfreedbs(vis);
 
 	/* Form a SVGAlib mode number */
 	sprintf(modestr, "G%dx%dx%s", tm->visible.x, tm->visible.y, colors);
@@ -143,23 +142,34 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		}
 	}
 	
+	/* Fill in ggi_pixelformat; FIXME shifts*/
+	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
+		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(tm->graphtype)) - 1;
+	else
+		LIBGGI_PIXFMT(vis)->clut_mask = 0;
+
 	if (visinfo->islinear) {
-		LIBGGI_FB_LINEAR(vis)=vga_getgraphmem();
-		LIBGGI_FB_LINEAR_SIZE(vis) = modeinfo->linewidth * tm->virt.y;
+		_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+		LIBGGI_APPBUFS(vis)[0]->frame = 0;
+		LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+		LIBGGI_APPBUFS(vis)[0]->read = 
+		LIBGGI_APPBUFS(vis)[0]->write = vga_getgraphmem();
+		LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+		LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = modeinfo->linewidth;
 	}
 
 /* virt.x != visible.x should be possible with this,
    but currently it doesn't work. */
 #if 0
-	vga_setlogicalwidth((tm->virt.x*depth)/8);
+	vga_setlogicalwidth((tm->virt.x*GT_SIZE(tm->graphtype)/8);
 #endif
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	_ggiSetupMode(vis);
-		
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 

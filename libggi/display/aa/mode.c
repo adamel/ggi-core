@@ -58,8 +58,6 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	_ggiSetupMode(vis);
-
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
@@ -91,29 +89,26 @@ static int _GGIdomode(ggi_visual *vis)
 		vis->opcolor->mapcolor=GGImapcolor;
 		vis->opcolor->setpalvec=GGIsetpalvec;
 		vis->opcolor->getpalvec=GGIgetpalvec;
+		vis->opcolor->unmappixel=GGIunmappixel;
 		/* This is just to trigger the initial setup. */
 		GGIsetpalvec(vis,0,256,AA_PRIV(vis)->colormap);
 	}
-	/* color */
-	vis->opcolor->unmappixel=GGIunmappixel;
 
 	return 0;
 }
 
 int GGIflush(ggi_visual *vis)
 {
-	static int lock=0;
-	struct AAhooks *aahook;
+	struct AAhooks *aahook = AA_PRIV(vis);
 	
-	if (lock++!=0) {lock--;return -EAGAIN;}	/* FXIME use spinlocks here !*/
+	if (aahook->lock++!=0) 
+		{aahook->lock--;return -EAGAIN;}	/* FXIME use spinlocks here !*/
 	
-	aahook = AA_PRIV(vis);
-
 	aa_renderpalette(aahook->context,aahook->pal, &aa_defrenderparams, 0, 0, 
 			aa_scrwidth(aahook->context), aa_scrheight(aahook->context));
 	aa_flush(aahook->context);
 
-	lock--;	/* FIXME Spinlocks ... */
+	aahook->lock--;	/* FIXME Spinlocks ... */
 
 	return 0;
 }
@@ -130,11 +125,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (!MANSYNC_ISASYNC(vis))
 		_mansync_ignore(vis);
 
-	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
-	}
-	
+	_GGIfreedbs(vis);
+
 	aa_defparams.width  = tm->virt.x/2;
 	aa_defparams.height = tm->virt.y/2;
 	
@@ -145,9 +137,21 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	tm->visible.x = tm->virt.x=aa_imgwidth (aahook->context);
 	tm->visible.y = tm->virt.y=aa_imgheight(aahook->context);
-	
-	LIBGGI_FB_LINEAR(vis)=aa_image(aahook->context);
-	LIBGGI_FB_LINEAR_SIZE(vis)=tm->virt.x*tm->virt.y;
+
+	/* Fill in ggi_pixelformat; FIXME shifts, get from X */
+	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->clut_mask = 0xFF;
+
+	_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+	LIBGGI_APPBUFS(vis)[0]->frame = 0;
+	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_APPBUFS(vis)[0]->read = 
+	LIBGGI_APPBUFS(vis)[0]->write = aa_image(aahook->context);
+	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = tm->virt.x;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
 	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
 	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);
 	
