@@ -8,7 +8,6 @@
 generic-stubs-galloc		display/stubs_galloc.@DLLEXT@
 #display-x-galloc		display/X_galloc.@DLLEXT@
 display-fbdev-galloc		display/fbdev_galloc.@DLLEXT@
-#display-xlib-galloc		display/Xlib_galloc.@DLLEXT@
 display-libkgi-galloc		display/libkgi_galloc.@DLLEXT@
 
 
