@@ -1,0 +1,172 @@
+/*
+******************************************************************************
+
+   LibGalloc: extension internals
+
+   Copyright (C) 2003 Christoph Egger   [Christoph_Egger@t-online.de]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#ifndef _GGI_GALLOC_INT_INT_H
+#define _GGI_GALLOC_INT_INT_H
+
+
+#include <ggi/internal/internal.h>
+#include <ggi/mmutil.h>
+
+
+/* Functions for libgalloc internal use only!
+ * Note, this file must be included explicitely by
+ * libgalloc core files.
+ */
+
+
+/* tag.c
+ */
+
+int ggiGACompareTag(ggiGA_resource_handle handle1,
+		    ggiGA_resource_handle handle2);
+
+ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
+				       ggiGA_resource_handle handle);
+
+ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
+					ggiGA_resource_handle handle);
+
+ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
+				       ggiGA_resource_handle handle);
+
+
+/* Find last resource before "handle" in "reslist" with the same type and
+ * tag as "handle" has.  Or, if "handle" is not in "reslist", finds the
+ * last one in the entire list instead.  This function has asserts that
+ * flag suspicious calls from API functions, so if you need it for other
+ * purposes, dup it.
+ */
+ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
+				       ggiGA_resource_handle handle);
+
+/* Find the compound resource to which the first resource with the
+ * same type and tag belongs.
+ */
+ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
+					     ggiGA_resource_handle handle);
+
+
+
+/* taggroup.c
+ */
+
+int ggiGAIsTagHead(ggiGA_resource_handle handle);
+
+int ggiGAInTagGroup(ggiGA_resource_handle handle, int tag);
+
+int ggiGATagGroupInit(ggiGA_resource_handle handle);
+
+int ggiGATagGroupAdd(ggiGA_resource_list list,
+			ggiGA_resource_handle resource);
+
+int ggiGATagGroupRemove(ggiGA_resource_list list,
+			ggiGA_resource_handle resource);
+
+int ggiGAAddTagHead(ggiGA_resource_list list,
+			ggiGA_resource_handle taghead);
+
+int ggiGARemoveTagHead(ggiGA_resource_list list,
+			ggiGA_resource_handle taghead);
+
+ggiGA_taghead_t ggiGAFindTagHead(ggiGA_resource_list list,
+			ggiGA_resource_handle cthis);
+
+
+static inline ggiGA_resource_handle ggiGAGetLeft(ggiGA_resource_handle handle)
+{
+	/* A ring list has NEVER an empty member */
+	LIB_ASSERT(handle->left != NULL);
+	return handle->left;
+}	/* ggiGAGetLeft */
+
+static inline ggiGA_resource_handle ggiGAGetRight(ggiGA_resource_handle handle)
+{
+	/* A ring list has NEVER an empty member */
+	LIB_ASSERT(handle->right != NULL);
+	return handle->right;
+}	/* ggiGAGetRight */
+
+static inline ggiGA_resource_handle ggiGAHeadGetLeft(ggiGA_resource_handle handle)
+{
+	ggiGA_taghead_t th;
+	LIB_ASSERT(handle != NULL);
+	if (!ggiGAIsTagHead(handle)) return NULL;
+	th = (ggiGA_taghead_t)handle;
+	/* A ring list has NEVER an empty member */
+	LIB_ASSERT(th->left2 != NULL);
+	return th->left2;
+}	/* ggiGAHeadGetLeft */
+
+static inline ggiGA_resource_handle ggiGAHeadGetRight(ggiGA_resource_handle handle)
+{
+	ggiGA_taghead_t th;
+	LIB_ASSERT(handle != NULL);
+	if (!ggiGAIsTagHead(handle)) return NULL;
+	th = (ggiGA_taghead_t)handle;
+	/* A ring list has NEVER an empty member */
+	LIB_ASSERT(th->right2 != NULL);
+	return th->right2;
+}	/* ggiGAHeadGetRight */
+
+
+
+/* storage.c
+ */
+
+void ggiGA_mode2rm (ggi_mode *resmode, rm_range_t *rm, int falign, int lalign);
+void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb);
+
+
+/* stubs.c
+ */
+int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
+
+
+/* share.c
+ */
+
+#if 0
+int ggiGACheckIfShareable(ggi_visual_t vis, 
+		     ggiGA_resource_handle reshandle,
+		     ggiGA_resource_handle tocompare);
+
+/* Compares handle1 and handle2, if their props and priv-fields are
+ * identical, even their own pointer is different...
+ * Returns GALLOC_OK, if true.
+ */
+int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2);
+
+
+/* Compares the two lists. Note, that list1 may have more list-members
+ * than list2. Returns GALLOC_OK, if successfull.
+ */
+int ggiGACompareList(ggiGA_resource_list list1, ggiGA_resource_list list2);
+
+#endif
+
+#endif	/* _GGI_GALLOC_INT_INT_H */

@@ -195,37 +195,6 @@ int ggiGAIsSeeabove(ggiGA_resource_handle handle);
 int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
                               ggiGA_resource_handle handle);
 
-/* Black ops - section: Utils for tagged groups manipulation
- */
-
-int ggiGACompareTag(ggiGA_resource_handle handle1,
-		    ggiGA_resource_handle handle2);
-
-ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
-				       ggiGA_resource_handle handle);
-
-ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
-					ggiGA_resource_handle handle);
-
-ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
-				       ggiGA_resource_handle handle);
-
-
-/* Find last resource before "handle" in "reslist" with the same type and
- * tag as "handle" has.  Or, if "handle" is not in "reslist", finds the
- * last one in the entire list instead.  This function has asserts that
- * flag suspicious calls from API functions, so if you need it for other
- * purposes, dup it.
- */
-ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
-				       ggiGA_resource_handle handle);
-
-/* Find the compound resource to which the first resource with the
- * same type and tag belongs.
- */
-ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
-					     ggiGA_resource_handle handle);
-
 
 /* Basic sanity check functions for resources and their caps. */
 int ggiGAModeCapSanity(ggiGA_resource_handle mode);
@@ -337,33 +306,5 @@ maxwidth = cap_width;							\
 maxheight = cap_height;							\
 maxdepth = cap_depth;							\
 }
-
-
-/* Stuff from storage.c */
-void ggiGA_mode2rm (ggi_mode *resmode, rm_range_t *rm, int falign, int lalign);
-void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb);
-
-/* The "for internal use only" stubs.
- */
-int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
-
-#if 0
-int ggiGACheckIfShareable(ggi_visual_t vis, 
-		     ggiGA_resource_handle reshandle,
-		     ggiGA_resource_handle tocompare);
-
-/* Compares handle1 and handle2, if their props and priv-fields are
- * identical, even their own pointer is different...
- * Returns GALLOC_OK, if true.
- */
-int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2);
-
-
-/* Compares the two lists. Note, that list1 may have more list-members
- * than list2. Returns GALLOC_OK, if successfull.
- */
-int ggiGACompareList(ggiGA_resource_list list1, ggiGA_resource_list list2);
-
-#endif
 
 #endif	/* _GGI_GALLOC_INT_OPS_H */
