@@ -14,4 +14,6 @@ case "${target}" in
 esac
 AC_MSG_RESULT($DLLEXT)
 
+AC_SUBST(DLLEXT)
+
 ])
