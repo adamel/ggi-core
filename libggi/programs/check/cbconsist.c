@@ -33,6 +33,13 @@
 
 #include <ggi/ggi.h>
 
+#ifdef HAVE_GETOPT_H
+# include <getopt.h>
+#endif
+#ifdef HAVE_UNISTD_H
+# include <unistd.h>
+#endif
+
 struct cbcstate_s;
 typedef struct cbcstate_s cbcstate;
 
