@@ -707,7 +707,7 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 			  
 			*/
 #ifdef RM_DEBUG
-			printf("Range %p couldn't be allocated.\n");
+			printf("Range %p couldn't be allocated.\n", req);
 #endif
 			RM_SET_FLAGS(req,i,RANGE_NO_FIT);
 		}
