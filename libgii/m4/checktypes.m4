@@ -105,7 +105,6 @@ else
   fi
 fi
 
-AC_MSG_CHECKING([for uintptr_t])
 if test "$ac_cv_type_uintptr_t" = "yes"; then
   AC_SUBST(UINTPTR_T, [uintptr_t])
 else
