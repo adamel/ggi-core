@@ -1,14 +1,16 @@
-.TH "display-x" 7 GGI
+.TH "display-x" 7 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBdisplay-x\fR : Displays to an X11 server
 .SH SYNOPSIS
 .nb
+.nf
 display-x: [ [-screen=<screenidx>] | [-inwin=<winid>|root] ] [-noinput]
            [-nocursor] [-keepcursor] [-physz==<sizex>,<sizey>[dpi]]
            [-nobuffer] [-noaccel] [-nomansync] [-noshm]
            [-nodga] [-novidmode]
            [-nodbe] [-noevi] [<display>]
 .fi
+
 .SH DESCRIPTION
 \fBdisplay-x\fR displays a GGI application via an X11 server.  The server
 may be local or remote, and options are provided to tune performance

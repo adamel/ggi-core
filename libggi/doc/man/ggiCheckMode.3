@@ -1,8 +1,9 @@
-.TH "ggiCheckMode" 3 GGI
+.TH "ggiCheckMode" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiCheckMode\fR, \fBggiCheckTextMode\fR, \fBggiCheckGraphMode\fR, \fBggiCheckSimpleMode\fR : Check or negotiate a text/graphics mode on a visual
 .SH SYNOPSIS
 .nb
+.nf
 int ggiCheckMode(ggi_visual_t visual,ggi_mode *tm);
 
 
@@ -17,6 +18,7 @@ int ggiCheckGraphMode(ggi_visual_t visual, int x, int y,
 int ggiCheckSimpleMode(ggi_visual_t visual, int xsize, int ysize, int frames,
                        ggi_graphtype type, ggi_mode *md);
 .fi
+
 .SH DESCRIPTION
 \fBggiCheckMode\fR checks whether or not the given mode will work on the
 visual.  If it does not work, it will modify the values of passed
@@ -97,6 +99,7 @@ available, the type is adjusted down.
 Try a 320x200x8 mode:
 
 .nb
+.nf
 err = ggiCheckGraphMode(vis, 320, 200, GGI_AUTO, GGI_AUTO, GT_8BIT, 
                       &sug_mode);
 if(err) {
@@ -106,5 +109,6 @@ else {
       ggiSetMode(vis, &sug_mode);
 }
 .fi
+
 .SH SEE ALSO
 \fBggiOpen(3)\fR, \fBggiSetMode(3)\fR, \fBggi_mode(3)\fR

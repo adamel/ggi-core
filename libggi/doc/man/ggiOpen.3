@@ -1,14 +1,16 @@
-.TH "ggiOpen" 3 GGI
+.TH "ggiOpen" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiOpen\fR, \fBggiClose\fR : Open and close a visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 ggi_visual_t ggiOpen(const char *display, ...);
 
 int ggiClose(ggi_visual_t vis);
 .fi
+
 .SH DESCRIPTION
 \fBggiOpen\fR opens a visual.  The visual is specified as a display
 string, followed by \fBNULL\fR.  If only \fBNULL\fR is specified, the default
@@ -28,19 +30,22 @@ through GGI functions.
 Open and closing default visual:
 
 .nb
+.nf
 ggi_visual_t vis = ggiOpen(NULL);
 
 if(vis==NULL) {
-      ggiPanic("Couldn't open default visual!\n");
+      ggiPanic("Couldn't open default visual!\en");
 }
 
 /* do stuff */
 
 ggiClose(vis);
 .fi
+
 Open and closing a memory visual:
 
 .nb
+.nf
 ggi_visual_t memvis = ggiOpen("display-memory", NULL);
 
 if(memvis==NULL) {
@@ -51,5 +56,6 @@ if(memvis==NULL) {
 
 ggiClose(memvis);
 .fi
+
 .SH SEE ALSO
 \fBggiInit(3)\fR

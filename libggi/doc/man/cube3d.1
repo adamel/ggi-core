@@ -1,10 +1,12 @@
-.TH "cube3d" 1 GGI
+.TH "cube3d" 1 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBcube3d\fR : 3D cube console
 .SH SYNOPSIS
 .nb
+.nf
 cube3d
 .fi
+
 .SH DESCRIPTION
 \fBcube3d\fR is a LibGGI "middleend", that allows to run up to 6 LibGGI
 applications on one screen, mapped to the six sides of a cube.
@@ -19,8 +21,10 @@ You can add more programs while 3d is running by setting some
 environment variables and starting them:
 
 .nb
+.nf
 GGI_DISPLAY=display-memory:-input:keyfile:1048576:[0-5]:/dev/null
 .fi
+
 The [0-5] selects on which face of the cube you want the
 application to run.
 

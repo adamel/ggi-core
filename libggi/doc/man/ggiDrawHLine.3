@@ -1,8 +1,9 @@
-.TH "ggiDrawHLine" 3 GGI
+.TH "ggiDrawHLine" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiDrawHLine\fR, \fBggiPutHLine\fR, \fBggiGetHLine\fR : Draw, put, and get a horizontal line from a visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiDrawHLine(ggi_visual_t vis, int x, int y, int w);
@@ -11,6 +12,7 @@ int ggiPutHLine(ggi_visual_t vis, int x, int y, int w, void *buf);
 
 int ggiGetHLine(ggi_visual_t vis, int x, int y, int w, void *buf);
 .fi
+
 .SH DESCRIPTION
 Draw, put, or get a horizontal line from (\fBx\fR, \fBy\fR), extending
 \fBw\fR pixels in the positive x direction (normally right).  The

@@ -1,11 +1,13 @@
-.TH "ggiDrawLine" 3 GGI
+.TH "ggiDrawLine" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiDrawLine\fR : Draw a line on a visual
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiDrawLine(ggi_visual_t vis, int x, int y, int xe, int ye);
 .fi
+
 .SH DESCRIPTION
 Draws any line, using the current foreground color, from (\fBx\fR,
 \fBy\fR) to (\fBxe\fR, \fBye\fR). The line is exact; the pixel set is no

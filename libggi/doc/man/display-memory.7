@@ -1,13 +1,15 @@
-.TH "display-memory" 7 GGI
+.TH "display-memory" 7 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBdisplay-memory\fR : Display on buffer in main memory
 .SH SYNOPSIS
 .nb
+.nf
 display-memory: [-input] [-noblank] [-physz=<sizex>,<sizey>[dpi]]
                 [-pixfmt=<format_string>]
                 [-layout=<fstride>[[plb<lstride>]|[plan<pstride>,<plstride>]]]
                 [ [shmid:<sid> ] | [keyfile:<size>:<id>:<fname>] | pointer ]
 .fi
+
 .SH DESCRIPTION
 Emulates a linear framebuffer in main memory. The framebuffer can be a
 shared memory segment, an area specified by the application, or an
@@ -94,7 +96,7 @@ applications calling \fBggiOpen\fR.
 
 .PP
 .RS
-\fBImprotant:\fR
+\fBImportant:\fR
 If you specify a memory area to use - be sure it's big enough as
 no checks can or will be made that a certain mode fits into it.
 .RE

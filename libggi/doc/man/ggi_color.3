@@ -1,14 +1,16 @@
-.TH "ggi_color" 3 GGI
+.TH "ggi_color" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggi_color\fR, \fBggi_pixel\fR : LibGGI color description
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 typedef struct { uint16 r,g,b,a; }   ggi_color;
 
 typedef uint32   ggi_pixel;
 .fi
+
 .SH DESCRIPTION
 Colors in ggi are described genericaly through the display-independent
 \fBggi_color\fR structure. 16 bit channels are used to ensure sufficient

@@ -1,11 +1,13 @@
-.TH "display-file" 7 GGI
+.TH "display-file" 7 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBdisplay-file\fR : Render display into image file
 .SH SYNOPSIS
 .nb
+.nf
 display-file: [-flushcmd=<command>] [-flushframe=<n>]
               [-flushtime=<t>] <filename>
 .fi
+
 .SH DESCRIPTION
 Renders an image into a file.  The file can be a framebuffer device
 (e.g. \fB/dev/fb0\fR), in which case a reasonable representation of the
@@ -30,8 +32,10 @@ to execute at the times given by one of the two other parameters. This
 looks typically like:
 
 .nb
+.nf
 ppmtogif foo.ppm > foo.%04d.gif
 .fi
+
 The command is passed through a \fBprintf(3)\fR which has the current
 count of saved frames as an argument (or rather as 10 arguments to
 allow a few more complex commands).

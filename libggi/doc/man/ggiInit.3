@@ -1,14 +1,16 @@
-.TH "ggiInit" 3 GGI
+.TH "ggiInit" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiInit\fR, \fBggiExit\fR : Initialize and uninitialize LibGGI
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiInit(void);
 
 int ggiExit(void);
 .fi
+
 .SH DESCRIPTION
 \fBggiInit\fR initalizes the library. This function must be called before
 using other LibGGI functions; otherwise the results will be undefined.
@@ -47,8 +49,9 @@ error, especially if more \fBggiExit\fR calls have been done than
 Initialize and uninitialize LibGGI:
 
 .nb
+.nf
 if (ggiInit() < 0) {
-    fprintf(stderr, "Cannot initalize LibGGI!\n");
+    fprintf(stderr, "Cannot initalize LibGGI!\en");
     exit(1);
 }
 
@@ -56,5 +59,6 @@ if (ggiInit() < 0) {
 
 ggiExit();
 .fi
+
 .SH SEE ALSO
 \fBggiOpen(3)\fR

@@ -1,8 +1,9 @@
-.TH "ggiSetMode" 3 GGI
+.TH "ggiSetMode" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiSetMode\fR, \fBggiSetTextMode\fR, \fBggiSetGraphMode\fR, \fBggiSetSimpleMode\fR, \fBggiGetMode\fR : Set or get a mode on a visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiSetMode(ggi_visual_t visual,ggi_mode *tm);
@@ -19,6 +20,7 @@ int ggiSetSimpleMode(ggi_visual_t visual, int xsize, int ysize, int frames,
 
 int ggiGetMode(ggi_visual_t visual, ggi_mode *tm);
 .fi
+
 .SH DESCRIPTION
 \fBggiSetMode\fR sets any mode (text or graphics).  It also performs mode
 negotiation like \fBggiCheckMode\fR, but if any non-\fBGGI_AUTO\fR/\fBGT_AUTO\fR

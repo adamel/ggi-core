@@ -1,14 +1,16 @@
-.TH "ggiSetPalette" 3 GGI
+.TH "ggiSetPalette" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiSetPalette\fR, \fBggiGetPalette\fR : Manipulate the palette of a visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiSetPalette(ggi_visual_t vis, int s, int len, ggi_color *cmap);
 
 int ggiGetPalette(ggi_visual_t vis, int s, int len, ggi_color *cmap);
 .fi
+
 .SH DESCRIPTION
 LibGGI visuals in \fBGT_PALETTE\fR mode maps all pixelvalues to the
 corresponding \fBggi_color\fR entry in the visual's palette.

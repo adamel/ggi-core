@@ -1,14 +1,16 @@
-.TH "ggiFlush" 3 GGI
+.TH "ggiFlush" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiFlush\fR, \fBggiFlushRegion\fR : Flush pending output
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiFlush(ggi_visual_t vis);
 
 int ggiFlushRegion(ggi_visual_t vis, int x, int y, int w, int h);
 .fi
+
 .SH DESCRIPTION
 \fBggiFlush\fR waits for the visual to finish pending accelerator
 commands, and in some targets, it refreshes the framebuffer.

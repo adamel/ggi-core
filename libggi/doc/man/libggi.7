@@ -1,4 +1,4 @@
-.TH "libggi" 7 GGI
+.TH "libggi" 7 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBlibggi\fR : A fast, simple, small and flexible user-space graphics library
 .SH DESCRIPTION
@@ -215,6 +215,7 @@ a lower \fBGGI_MANSYNC_FPS\fR setting.
 Example \fBGGI_DISPLAY\fR settings:
 
 .nb
+.nf
 # see ASCII art flying GGIs
 
 $ GGI_DISPLAY=aa ./flying_ggis          
@@ -225,15 +226,18 @@ $ GGI_DISPLAY=aa ./flying_ggis
 
 $ GGI_DISPLAY=multi:(Xlib:crono:0.0):(X::0.0) ./demo
 .fi
+
 Example \fBGGI_INPUT\fR string:
 
 .nb
+.nf
 $ export GGI_INPUT=linux-mouse:auto
 
 # for "multi" target only
 
 $ export GGI_INPUT_multi=linux-mouse:auto
 .fi
+
 Examples of \fBGGI_DEFMODE\fR strings:
 .IP \(bu 4
 \fB640x480\fR : just the visible size

@@ -1,11 +1,13 @@
-.TH "display-fbdev" 7 GGI
+.TH "display-fbdev" 7 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBdisplay-fbdev\fR : Display using Linux kernel framebuffer devices
 .SH SYNOPSIS
 .nb
+.nf
 display-fbdev: [ [-noinput] | [ [-nokbd] | [-nomouse] ] ] [-novt]
                [-physz=<sizex>,<sizey>[dpi]] [<framebuffer>]
 .fi
+
 .SH DESCRIPTION
 Uses the Linux \fB/dev/fb*\fR devices to do fullscreen
 graphics.

@@ -1,20 +1,22 @@
-.TH "ggiSetFlags" 3 GGI
+.TH "ggiSetFlags" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiSetFlags\fR, \fBggiGetFlags\fR, \fBggiAddFlags\fR, \fBggiRemoveFlags\fR : Set or get flags affecting operation on a visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiSetFlags(ggi_visual_t vis, ggi_flags flags);
 
 ggi_flags ggiGetFlags(ggi_visual_t vis);
 
-#define ggiAddFlags(vis,flags)  \
+#define ggiAddFlags(vis,flags)  \e
               ggiSetFlags((vis), ggiGetFlags((vis)) | (flags))
 
-#define ggiRemoveFlags(vis,flags) \
+#define ggiRemoveFlags(vis,flags) \e
               ggiSetFlags((vis), ggiGetFlags((vis)) & ~(flags))
 .fi
+
 .SH DESCRIPTION
 \fBggiSetFlags\fR sets the specified flags (bitwise
 OR'd together) on a visual.
@@ -65,7 +67,7 @@ and the screen is updated, you need to call \fBggiFlush(3)\fR.
 This call is not needed in synchronous mode.
 .PP
 .RS
-\fBImprotant:\fR
+\fBImportant:\fR
 On some targets such as the X target there is no real synchronous
 mode, so LibGGI fakes one by periodically calling
 \fBggiFlush\fR in the background.  This process can
@@ -86,10 +88,12 @@ and will \fInever\fR be worse.
 Setting up asynchronous mode:
 
 .nb
+.nf
 ggiAddFlags(vis, GGIFLAG_ASYNC);      /* switches to asynchronous mode */
 ggiFlush(vis);                        /* updates the screen */
 ggiRemoveFlags(vis, GGIFLAG_ASYNC);   /* switches to synchronous mode */
 .fi
+
 .SH TIDY BUFFER MODE
 Some visuals allow applications to manage their own dirty regions when
 using the directbuffer.

@@ -1,8 +1,9 @@
-.TH "ggiMapColor" 3 GGI
+.TH "ggiMapColor" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiMapColor\fR, \fBggiUnmapPixel\fR, \fBggiPackColors\fR, \fBggiUnpackPixels\fR : Convert from ggi_color(s) to ggi_pixel(s) and vice versa
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 
@@ -14,6 +15,7 @@ int ggiPackColors(ggi_visual_t vis, void *buf, ggi_color *cols, int len);
 
 int ggiUnpackPixels(ggi_visual_t vis, void *buf, ggi_color *cols, int len);
 .fi
+
 .SH DESCRIPTION
 \fBggiMapColor\fR gets the pixelvalue for the given color.
 

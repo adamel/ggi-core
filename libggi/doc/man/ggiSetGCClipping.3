@@ -1,8 +1,9 @@
-.TH "ggiSetGCClipping" 3 GGI
+.TH "ggiSetGCClipping" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiSetGCClipping\fR, \fBggiGetGCClipping\fR : Set or get the clipping rectangle for a visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiSetGCClipping(ggi_visual_t vis, int left, int top,
@@ -11,6 +12,7 @@ int ggiSetGCClipping(ggi_visual_t vis, int left, int top,
 int ggiGetGCClipping(ggi_visual_t vis, int *left, int *top,
                      int *right, int *bottom);
 .fi
+
 .SH DESCRIPTION
 \fBggiSetGCClipping\fR sets the the current clipping rectangle to
 (\fBleft\fR, \fBtop\fR) - (\fBright\fR-1, \fBbottom\fR-1), inclusive.

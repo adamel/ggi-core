@@ -1,12 +1,14 @@
-.TH "display-tile" 7 GGI
+.TH "display-tile" 7 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBdisplay-tile\fR : Divide display into tiles similar to a video wall
 .SH SYNOPSIS
 .nb
+.nf
 display-tile : [ [-usedb] | [-nodb] ]
                <offset-x>,<offset-y>,<size-x>,<size-y>,<child-target-spec>
                ...
 .fi
+
 .SH DESCRIPTION
 Emulates one big target, where one or more areas are mapped to
 different child visuals.

@@ -1,8 +1,9 @@
-.TH "ggi_directbuffer" 3 GGI
+.TH "ggi_directbuffer" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggi_directbuffer\fR, \fBggi_pixellinearbuffer\fR, \fBggi_pixelplanarbuffer\fR, \fBggi_samplelinearbuffer\fR, \fBggi_sampleplanarbuffer\fR : LibGGI direct buffer structure description
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 typedef struct {
@@ -29,6 +30,7 @@ typedef struct {
       } buffer;
 } ggi_directbuffer;
 .fi
+
 .SH DESCRIPTION
 The \fBggi_directbuffer\fR structure contains information on
 target-dependent buffers to allow applications to access them
@@ -37,6 +39,7 @@ directly.
 \fBtype\fR
 .RS
 .nb
+.nf
 /* Buffer types */
 #define GGI_DB_NORMAL               0x0001  /* "frame" is valid when set */
 #define GGI_DB_EXTENDED             0x0002
@@ -53,6 +56,7 @@ directly.
   layout == blPixelLinearBuffer
 */
 .fi
+
 .RE
 .TP
 \fBframe\fR
@@ -138,18 +142,22 @@ which member of use.
 .PP
 .SH PIXEL LINEAR BUFFER
 .nb
+.nf
 typedef struct {
       int             stride;         /* bytes per row                */
       ggi_pixelformat *pixelformat;   /* format of the pixels         */
 } ggi_pixellinearbuffer;
 .fi
+
 A linear buffer is a region in the application's virtual memory
 address space. A pixel with the pixel coordinates (\fBx\fR, \fBy\fR) is
 assigned a pixel number according to the following formula:
 
 .nb
+.nf
 pixel_number = (origin_y + y) * stride + origin_x + x;
 .fi
+
 In any case both \fBx\fR and \fBy\fR must not be negative, and less than the
 buffer's width and height respectively. For top-left-origin screen
 coordinates, \fBstride\fR and \fBorigin_y\fR will both be positive. For
@@ -164,28 +172,34 @@ might not be in host CPU native format and swapping operations need to
 be performed before writes or after reads.
 .SH PIXEL PLANAR BUFFER
 .nb
+.nf
 typedef struct {
       int             next_line;      /* bytes until next line        */
       int             next_plane;     /* bytes until next plane       */
       ggi_pixelformat *pixelformat;   /* format of the pixels         */
 } ggi_pixelplanarbuffer;
 .fi
+
 .SH SAMPLE LINEAR BUFFER
 .nb
+.nf
 typedef struct {
       int             num_pixels;     /* how many pixelformats        */
       int             stride;         /* bytes per row                */
       ggi_pixelformat *pixelformat[4];/* format of the pixels         */
 } ggi_samplelinearbuffer;
 .fi
+
 .SH SAMPLE PLANAR BUFFER
 .nb
+.nf
 typedef struct {
       int             next_line[3];   /* bytes until next line        */
       int             next_plane[3];  /* bytes until next plane       */
       ggi_pixelformat *pixelformat[4];/* format of the pixels         */
 } ggi_sampleplanarbuffer;
 .fi
+
 .SH EXTENDED BUFFER
 TODO : write something here.
 .SH SEE ALSO

@@ -1,13 +1,15 @@
-.TH "ggiCrossBlit" 3 GGI
+.TH "ggiCrossBlit" 3 "2003-12-20" "branch_2_0" GGI
 .SH NAME
 \fBggiCrossBlit\fR : Copy a rectangular area between two visuals
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ggi.h>
 
 int ggiCrossBlit(ggi_visual_t src, int sx, int sy, int w, int h,
                  ggi_visual_t dst, int dx, int dy);
 .fi
+
 .SH DESCRIPTION
 Blits a rectangular memory area from one visual to another. It handles
 colorspace-conversion. (Though it can be quite expensive, so take
