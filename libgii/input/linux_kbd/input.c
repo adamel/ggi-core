@@ -3,7 +3,7 @@
 
    Linux_kbd: input
 
-   Copyright (C) 1998-1999 Andrew Apted     [andrew@ggi-project.org]
+   Copyright (C) 1998-1999  Andrew Apted   [andrew@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -62,6 +62,7 @@ typedef struct keyboard_hook
 	int	call_vtswitch;
 	int	needctrl2switch;
 	int	ctrlstate;
+
 #ifdef DO_VTSWITCHING
 	gii_inputlinkbd_arg vthandling;
 	int	vtnum;
@@ -69,6 +70,7 @@ typedef struct keyboard_hook
 	int	vt_switched_away;
 	int	queue_expose_event;
 #endif
+
 } linkbd_priv;
 
 #define LINKBD_PRIV(inp)	((linkbd_priv *) inp->priv)
@@ -349,6 +351,8 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	priv->fd = fd;
 	priv->eof = 0;
 	priv->call_vtswitch = 1;
+	memset(priv->keydown_buf, 0, sizeof(priv->keydown_buf));
+
 	if (getenv("GII_CTRLALT_VTSWITCH")) {
 		priv->needctrl2switch = 1;
 		priv->ctrlstate = 0;
@@ -424,6 +428,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	ev.key.label = _gii_linkey_labeltrans(entry.kb_value, shift);
 
 	/* Now look up the full keysym in the kernel's table */
+
 	entry.kb_table = shift;
 	entry.kb_index = code;
 	
@@ -433,13 +438,21 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	}
 
 	switch (entry.kb_value) {
-		case K_NOSUCHMAP: case K_HOLE:
-			return 0;
+
+		case K_HOLE:
+			DPRINT_EVENTS("Linux_kbd: NOSUCHKEY\n");
+			break;
+
+		case K_NOSUCHMAP:
+			DPRINT_EVENTS("Linux_kbd: NOSUCHMAP\n");
+			entry.kb_value = K_HOLE;
+			break;
 	}
 	ev.key.sym = _gii_linkey_symtrans(entry.kb_value, shift);
 
 	/* keep track of shift state */
-	if (GII_KTYP(ev.key.sym) == GII_KT_SHIFT) {
+	
+	if (GII_KTYP(ev.key.label) == GII_KT_SHIFT) {
 		int mask = 1 << (ev.key.sym & GII_KM_MASK);
 		
 		if (ev.key.type == evKeyRelease) {
@@ -452,7 +465,8 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 
 	GIIDPRINT_EVENTS("KEY-%s button=0x%02x effect=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
-		(ev.key.type == evKeyRelease) ? "UP" : "DN",
+		(ev.key.type == evKeyRelease) ? "UP" : 
+		((ev.key.type == evKeyPress) ? "DN" : "RP"),
 		ev.key.button, ev.key.effect, 
 		ev.key.sym,  ev.key.label);
 
@@ -468,14 +482,24 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 		 * recognize KT_CONS when the keyboard is in RAW or MEDIUMRAW
 		 * mode, so _we_ have to.  Sigh.
 		 */
-		if (KTYP(entry.kb_value) == KT_CONS && priv->ctrlstate) {
+		if ((ev.key.type == evKeyPress) &&
+		    (KTYP(entry.kb_value) == KT_CONS) && priv->ctrlstate) {
+
 			int new_cons = 1+KVAL(entry.kb_value);
 
-			GIIDPRINT_MISC("Switching to console %d.\n",
-				    new_cons);
+			GIIDPRINT_MISC("Switching to console %d.\n", new_cons);
+
 			if (ioctl(priv->fd, VT_ACTIVATE, new_cons) < 0) {
 				perror("ioctl(VT_ACTIVATE)");
 			}
+
+			/* Clear the keydown buffer, since we'll never
+			 * know what keys the user pressed (or released)
+			 * while they were away.
+			 */
+			memset(priv->keydown_buf, 0, 
+			       sizeof(priv->keydown_buf));
+
 			return 0;
 		}
 	}
