@@ -74,7 +74,7 @@ static inline void handle_relptr(xwin_priv *priv)
 		XUngrabPointer(priv->disp, CurrentTime);
 		XUndefineCursor(priv->disp, priv->win);
 		priv->relptr = 0;
-		DPRINT_EVENTS("GIIeventpoll: Using absolute pointerevents\n");
+		DPRINT_EVENTS("GII_xwin_eventpoll: Using absolute pointerevents\n");
 	} else {
 		XGrabPointer(priv->disp, priv->win, 1, 0,
 			     GrabModeAsync, GrabModeAsync,
@@ -84,7 +84,7 @@ static inline void handle_relptr(xwin_priv *priv)
 		priv->relptr = 1;
 		priv->oldx = priv->width/2;
 		priv->oldy = priv->height/2;
-		DPRINT_EVENTS("GIIeventpoll: Using relative pointerevents\n");
+		DPRINT_EVENTS("GII_xwin_eventpoll: Using relative pointerevents\n");
 	}
 }
 
@@ -127,7 +127,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 	Time      releasetime = 0;
 	int       havecached = 0;
 	
-
+	DPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", inp);
 	n = XEventsQueued(priv->disp, QueuedAfterReading);
 
 	while (n) {
@@ -338,6 +338,8 @@ static int GII_xwin_close(gii_input *inp)
 	
 	free(priv);
 	
+	DPRINT_MISC("GII_xwin_close(%p) called\n", inp);
+
 	return 0;
 }
 
@@ -346,6 +348,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	gii_inputxwin_arg *xwinarg = argptr;
 	xwin_priv  *priv;
+
+	DPRINT_MISC("GIIdlinit(%p) called for input-xwin\n", inp);
 
 	if (xwinarg == NULL || xwinarg->disp == NULL) {
 		return GGI_EARGREQ;
