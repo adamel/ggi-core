@@ -110,7 +110,7 @@ main(int argc, char *argv[])
 		fflush(stdout);
 		ggiClose(vis);
 		if ((vis = ggiOpen(NULL)) == NULL)
-			err("ggiInit() number %d failed\n", i);
+			err("ggiOpen() number %d failed\n", i);
 	}
 	curr = get_size();
 	inform_mem("\nggiOpen()\n", prev, curr);
