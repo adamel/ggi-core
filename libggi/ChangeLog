@@ -1,5 +1,22 @@
 1999-06-07 Marcus Sundberg [marcus@ggi-project.org]
 
+	* Makefile.am, configure.in:
+	Added m4/ directory to build system.
+
+	* acinclude.m4, libtool.m4:
+	Moved to m4/ directory.
+
+	* autogen.sh:
+	Generate acinclude.m4 from m4/*.m4
+
+	* m4/:
+	New directory in which to put autoconf macros.
+
+	* display/xf86dga/*, include/ggi/display/xf86dga.h:
+	Use the new xcommon.h structures for private data.
+
+1999-06-07 Marcus Sundberg [marcus@ggi-project.org]
+
 	* display/X/*, display/Xlib/*, extensions/misc/display/X/init.c, include/ggi/display/x.h, include/ggi/display/xcommon.h, include/ggi/display/xlib.h:
 	Moved common data of X-based targets into their own structures.
 
