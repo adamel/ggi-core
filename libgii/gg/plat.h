@@ -58,7 +58,9 @@ extern void	*_gg_global_mutex;
 # define GGCLOSELIB(handle)	FreeLibrary((handle))
 # define GGDLERROR()		NULL
 #else
+# ifdef HAVE_DLFCN_H
 # include <dlfcn.h>
+# endif
 # ifdef RTLD_LAZY
 #  define GGOPENLIB(filename)		dlopen((filename), RTLD_LAZY)
 #  ifdef RTLD_GLOBAL
