@@ -3,8 +3,8 @@
 
    LibGII API header file
  
-   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
-   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998      Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1999-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,8 +32,12 @@
 #include <ggi/events.h>
 
 #ifndef _INTERNAL_LIBGII
-typedef void *gii_input_t;
-typedef void *gii_filter_t;
+/* Opaque pointer types.
+   This little magic gains us some type checking. */
+struct gii_h_dummy1 { char dummy1; };
+struct gii_h_dummy2 { char dummy2; };
+typedef struct gii_h_dummy1 *gii_input_t;
+typedef struct gii_h_dummy2 *gii_filter_t;
 #endif
 
 
