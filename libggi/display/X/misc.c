@@ -433,7 +433,7 @@ void _ggi_x_set_xclip (ggi_visual *vis, Display *disp, GC gc,
 
 
 	if (vis != NULL) {
-		frames = vis->mode->frames;
+		frames = LIBGGI_MODE(vis)->frames;
 		virty = LIBGGI_VIRTY(vis);
 	} else {
 		frames = 1;

@@ -269,7 +269,7 @@ static int _ggi_xshm_create_ximage(ggi_visual *vis)
 	/* The core doesn't init this soon enough for us. */
 	vis->w_frame = LIBGGI_APPBUFS(vis)[0];
 
-	/* We assume vis->mode structure has already been filled out */
+	/* We assume LIBGGI_MODE(vis) structure has already been filled out */
 	memcpy(&tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
 
 	/* Make sure we do not fail due to physical size constraints,

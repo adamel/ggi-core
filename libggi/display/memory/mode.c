@@ -43,7 +43,7 @@
  * by calling fillscreen when -noblank option is specified.
  */
 static int _strawman_fillscreen(ggi_visual *vis) {
-	if (vis->w_frame_num == vis->mode->frames - 1) 
+	if (vis->w_frame_num == LIBGGI_MODE(vis)->frames - 1) 
 		vis->opdraw->fillscreen = MEMORY_PRIV(vis)->oldfillscreen;
 	return GGI_OK;
 }
