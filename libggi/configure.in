@@ -184,6 +184,8 @@ dnl LibGII must be built
 
 gii_missing_part=no
 
+save_LDFLAGS="$LDFLAGS"
+LDFLAGS="$LDFLAGS -lgg"
 AC_CHECK_LIB(gii,giiInit,
   AC_CHECK_LIB(gii,giiEventsQueued,
 	foo=bar,
@@ -191,6 +193,7 @@ AC_CHECK_LIB(gii,giiInit,
   ),
   gii_missing_part=yes
 )
+LDFLAGS="$save_LDFLAGS"
 
 if test "$ac_cv_header_ggi_gii_h" != "yes"; then
   gii_missing_part=yes
@@ -222,8 +225,8 @@ dnl Checks for target-specific libraries and headers
 
 
 if test "x$ac_cv_func_connect" = "xno"; then
-  AC_MSG_CHECKING([for connect in -lwsock32])
   SAVELIBS="$LIBS"
+  AC_MSG_CHECKING([for connect in -lwsock32])
   LIBS="$LIBS -lwsock32"
   AC_TRY_LINK([
 #include <winsock.h>
@@ -233,7 +236,11 @@ connect(0, NULL, 42);
     bsdsock_libs="$bsdsock_libs -lwsock32"
     ac_cv_func_connect=yes
     AC_MSG_RESULT(yes),
-    AC_MSG_RESULT(no))
+      AC_MSG_RESULT(no)
+      LIBS="$SAVELIBS"
+      AC_CHECK_LIB(socket,connect,bsdsock_libs="$bsdsock_libs -lsocket")
+  )
+)
   LIBS="$SAVELIBS"
 fi
 
