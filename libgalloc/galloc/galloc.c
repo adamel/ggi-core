@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   LibGalloc: plain functions
+   LibGAlloc: plain functions
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
    Copyright (C) 2001 Brian S. Julin    [bri@calyx.com]
@@ -455,7 +455,6 @@ int ggiGAReleaseVis(ggi_visual_t vis,
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
 
-
 	if (vis != ggiGAGetVisual(handle[0])) return GALLOC_EFAILED;
 
 	return ggiGARelease(vis, list, handle);
@@ -463,62 +462,49 @@ int ggiGAReleaseVis(ggi_visual_t vis,
 
 
 int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
-		ggiGA_resource_handle *handle)
+		     ggiGA_resource_handle *handle)
 {
 	int rc;
-	int ret = GALLOC_OK;
 	ggiGA_resource_handle startfrom = NULL;
 	ggiGA_resource_handle lastmode = NULL;
-	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle next_res = NULL;
-	char *str;
+	ggiGA_resource_handle current = NULL;
 
 	if (list == NULL) return GGI_EARGINVAL;
 
-	if (list[0] == NULL) {
-		/* obviously, we cannot release an empty list */
-		return GALLOC_OK;
-	}	/* if */
+	if (list[0] == NULL) return GALLOC_OK; /* That was easy.  :-) */
 
 	if (handle == NULL) startfrom = list[0];
-	if ((handle != NULL) && (handle[0] != NULL)) {
-		startfrom = handle[0];
-	}	/* if */
+	else if (handle[0] != NULL) startfrom = handle[0];
+	else return GGI_EARGINVAL;
 
-	/* ggiGAFind will check that list != NULL */
 	rc = ggiGAFind(list[0], startfrom);
-	if (rc != GALLOC_OK) return rc;
+	if (rc != GALLOC_OK) return GGI_EARGINVAL;
 
-	current = startfrom;
-	while (current != NULL) {
-		next_res = current->next;
+	startfrom = ggiGAGetPrevSkipCap(list[0], startfrom);
 
-		GALLOCDPRINT("%s:%s:%i: current: %p, next_res: %p\n",
-			     DEBUG_INFO, current, next_res);
+	/* Releasing tail-first results in less failures.  Note
+	 * failures are not fatal, and can sometimes be expected, 
+	 * so they should not be noisy.
+	 */
+	do {
+		int success;
 
-		while ((next_res != NULL) && (!ggiGAIsCompoundHead(next_res))) {
-		  	next_res = next_res->next;
-		}	/* while */
+		success = 0;
+		current = ggiGAGetPrevSkipCap(list[0], NULL);
+		while (current != startfrom) {
+			
+			rc = ggiGARelease(vis, list, &current);
+			if (rc == GALLOC_OK) {
+				success = 1; 
+				break;
+			}
+			current = ggiGAGetPrevSkipCap(list[0], current);
+		}
+		if (!success) break;
+	} while (1);
 
-
-		GALLOCDPRINT("%s:%s:%i: current: %p, next_res: %p\n",
-			      DEBUG_INFO, current, next_res);
-
-		ggiGAanprintf(vis, list[0], 8092, NULL, &str);
-		GALLOCDPRINT("list before release: \n%s\n", str);
-		free(str);
-
-		rc = ggiGARelease(vis, list, &current);
-		LIB_ASSERT(rc == GALLOC_OK);
-
-		ggiGAanprintf(vis, list[0], 8092, NULL, &str);
-		GALLOCDPRINT("list after release: \n%s\n", str);
-		free(str);
-
-
-		current = next_res;
-	}	/* while */
-
+	if (rc) return rc;
 
 	/* The list should now be clean, with the only time a resource
 	 * was not freed when asked being GA_RT_FRAMEs, but those should
@@ -528,8 +514,9 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 	 */
 
 	lastmode = ggiGAFindLastMode(startfrom, NULL);
+	LIB_ASSERT(lastmode);
 
-	current = startfrom;
+	current = ggiGAGetNextSkipCap(startfrom);
 	while (current != NULL) {
 		next_res = current->next;
 
@@ -542,30 +529,8 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 		current = next_res;
 	}	/* while */
 
-	if (list[0] == NULL) {
-		/* Note, that lastmode == NULL here then, too */
+	return GALLOC_OK;
 
-		/* That happens, for example, when a successfull
-		 * GA_RT_FRAME resource with a failed marked CAP
-		 * is the only and only one GA_RT_FRAME resource
-		 * in the whole list...
-		 */
-		ggiGAGet(vis, list);
-	}	/* if */
-
-
-	/* There should be one resource remaining, that being the 
-	 * main video mode.
-	 */
-	LIB_ASSERT(list != NULL);
-	LIB_ASSERT(list[0]->res_type == GA_RT_FRAME);
-	LIB_ASSERT( (list[0]->next != NULL
-		 && list[0]->next->res_type == GA_RT_FRAME)
-		 || (list[0]->next == NULL));
-
-	if (list[0]->res_type != GA_RT_FRAME) ret = GALLOC_EFAILED;
-
-	return ret;
 }	/* ggiGAReleaseList */
 
 

@@ -63,12 +63,21 @@ typedef struct ggiGA_resource *ggiGA_resource_handle;
 #include <ggi/errors.h>
 
 #define GALLOC_OK		GGI_OK
+
+/* LibGAlloc sometimes return LibGGI error codes. (See ggi/errors.h)
+ * The following error codes are used for LibGAlloc-specific circumstances.
+ */
+
+/* This occurs when a request cannot be honored due to lack of resources. 
+ */
 #define GALLOC_EUNAVAILABLE	-1
+
+/* This occurs when there is some sort of normal failure condition.
+ */
 #define GALLOC_EFAILED		-2
 
-/* This means, that the resource wasn't specified enough
- * for the target to handle. This should never happen, when
- * the caller has the resource specified enough.
+/* This means that a request was too vague, resulting in an ambiguity.  
+ * This will not happen if the caller is specific enough.
  */
 #define GALLOC_ESPECIFY		-3
 
@@ -294,6 +303,12 @@ ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
  */
 ggiGA_resource_list ggiGAGetNextSkipCap(ggiGA_resource_list list);
 
+/* As above, but returns the previous member (or last member if handle == NULL)
+ */
+ggiGA_resource_list ggiGAGetPrev(ggiGA_resource_list list, 
+				 ggiGA_resource_handle handle);
+ggiGA_resource_list ggiGAGetPrevSkipCap(ggiGA_resource_list list,
+					ggiGA_resource_handle handle);
 
 /* Set/Get a tag number to the handle.
  */

@@ -76,6 +76,44 @@ ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list,
 }	/* ggiGAPropsHandle */
 
 
+ggiGA_resource_handle ggiGAGetPrev(ggiGA_resource_list list, 
+				   ggiGA_resource_handle handle) {
+  
+  /* Note: If (handle == NULL) we want to return the last item. */
+
+  /* If handle is the first element in the list, we return NULL 
+   * since there is nothing before it.  Note this also correctly
+   * handles the case where handle == list == NULL.
+   */
+  if (list == handle) return NULL;
+
+  while (list != NULL) {
+  	if (list->next == handle) return(list);
+  	list = list->next;
+  }
+  return NULL;
+
+}	/* ggiGAGetPrev */
+
+
+ggiGA_resource_handle ggiGAGetPrevSkipCap(ggiGA_resource_list list, 
+					   ggiGA_resource_handle handle) {
+	/* Note: If (handle == NULL) we want to return the last item. */
+
+	/* If handle is the first element in the list, we return NULL 
+	 * since there is nothing before it.  Note this also correctly
+	 * handles the case where handle == list == NULL.
+	 */
+	if (list == handle) return NULL;
+
+	while (list != NULL) {
+		if (ggiGAGetNextSkipCap(list) == handle) return(list);
+		list = ggiGAGetNextSkipCap(list);
+	}
+	return NULL;
+}	/* ggiGAGetPrevSkipCap */
+
+
 int ggiGAFreeDetachedHandle(ggiGA_resource_list list, 
 			     ggiGA_resource_handle *handle) 
 {

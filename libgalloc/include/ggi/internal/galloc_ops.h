@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   LibGalloc: extension internals
+   LibGAlloc: extension internals
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
 
