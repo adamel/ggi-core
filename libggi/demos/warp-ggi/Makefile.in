@@ -3,7 +3,7 @@
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 
-SHBINLDLIBS = $(GGILIBS)
+SHBINLDLIBS = $(GGILIBS) -lm
 
 SOURCES=main.c dowarp.c readpcx.c readtga.c color.c
 
