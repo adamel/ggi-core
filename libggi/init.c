@@ -24,6 +24,9 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.6  1998/07/09 21:16:29  marcus
+ *	Plugged memoryleaks with _ggiLoadConfig()
+ *	
  *	Revision 1.5  1998/06/23 19:11:47  marcus
  *	User lowercase only for display-x string
  *	
@@ -311,10 +314,11 @@ int ggiExit(void)
 		next=tmp->next;
 		free(tmp);
 	}
-	
+
+	_ggiFreeConfig();
 	_ggiLibIsUp=0;
 
-	return _ggiLibIsUp;
+	return 0;
 }
 
 void ggiPanic(const char *format,...)

@@ -32,6 +32,7 @@ typedef struct ggi_dlconfig {
 
 /* conf.c */
 int         _ggiLoadConfig(const char *filename);
+void        _ggiFreeConfig(void);
 const char *_ggiMatchConfig(const char *name,const char *rev);
 
 /* dl.c */

@@ -33,6 +33,9 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.4  1998/07/09 21:16:30  marcus
+ *	Plugged memoryleaks with _ggiLoadConfig()
+ *	
  *	Revision 1.3  1998/07/09 18:20:27  marcus
  *	WIN32 support: dynamic loading and directorydelimiters
  *	
@@ -96,7 +99,6 @@ int _ggiLoadConfig(const char *file)
 	char root[2048],line[2048],buff[2048],*cp,*bp;
 	char *name,*fname;
 	ggi_dlconfig *dltmp,*dlconf;
-	int i;
 	static int incl=0;
 	root[0]=0;
 
@@ -140,6 +142,7 @@ int _ggiLoadConfig(const char *file)
 				fprintf(stderr,"libggi: .include recursion "
 						"too deep\n");
 			}
+			incl--;
 
 		}	
 		bp=buff;
@@ -157,8 +160,7 @@ int _ggiLoadConfig(const char *file)
 		while (!isspace(*cp)) *(bp++)=*(cp++);
 		*(bp)=0;
 		if (buff[0]!=CHAR_DIRDELIM) {
-			i=strlen(buff)+strlen(root)+2;
-			fname=(char *)malloc(i);
+			fname=(char *)malloc(strlen(buff)+strlen(root)+2);
 			strcpy(fname,root);
 			strcat(fname,STRING_DIRDELIM);
 			strcat(fname,buff);
@@ -195,6 +197,35 @@ int _ggiLoadConfig(const char *file)
 	_ggiMasterConfig=dlconf;
 
 	return 0;
+}
+
+
+/*
+ * _ggiFreeConfig()
+ *
+ * Free the entire _ggiMasterConfig list
+ */
+
+void
+_ggiFreeConfig(void)
+{
+	ggi_dlconfig *confptr = _ggiMasterConfig, *conftmp;
+	
+	while (confptr != NULL) {
+		ggi_string_list *strlist = confptr->version, *strtmp;
+		free((char*)confptr->name);
+		free((char*)confptr->filename);
+		while (strlist != NULL) {
+			strtmp = strlist->next;
+			free((char*)strlist->str);
+			free(strlist);
+			strlist = strtmp;
+		}
+		conftmp = confptr->next;
+		free(confptr);
+		confptr = conftmp;
+	}
+	_ggiMasterConfig = NULL;
 }
 
 
