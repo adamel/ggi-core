@@ -1,8 +1,9 @@
-.TH "gii_key_event" 3 GGI
+.TH "gii_key_event" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgii_key_event\fR : LibGII key events
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/events.h>
 
 typedef struct gii_key_event {
@@ -16,6 +17,7 @@ typedef struct gii_key_event {
 
 } gii_key_event;
 .fi
+
 .SH DESCRIPTION
 The \fBgii_key_event\fR structure represents key/button events from
 keyboards and other devices.
@@ -131,7 +133,7 @@ scalars and their use is optional. However, it is recommended to use
 them for the symbols \fBGIIUC_BackSpace\fR, \fBGIIUC_Return\fR, \fBGIIUC_Escape\fR
 and \fBGIIUC_Delete\fR.
 .RS
-\fBImprotant:\fR
+\fBImportant:\fR
 In the LibGII system, no key is guaranteed to exist; the key
 values are for identification only.  Particularly, applications
 should \*fBnot*\fR rely on their presence.  Also, because not all

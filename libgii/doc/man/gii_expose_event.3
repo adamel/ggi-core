@@ -1,8 +1,9 @@
-.TH "gii_expose_event" 3 GGI
+.TH "gii_expose_event" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgii_expose_event\fR : LibGII expose events
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/events.h>
 
 typedef struct gii_expose_event {
@@ -14,6 +15,7 @@ typedef struct gii_expose_event {
 
 } gii_expose_event;
 .fi
+
 .SH DESCRIPTION
 If an application loses the focus and is not physically displayed
 (e.g. console switching, iconifying), it may be stopped. Some targets
@@ -29,6 +31,7 @@ The fields describe the region which needs to be redrawn.
 \fBevExpose\fR handling skeleton:
 
 .nb
+.nf
 ggi_visual_t vis;
 ggi_event ev;
 
@@ -45,5 +48,6 @@ if (ev.any.type == evExpose) {
 
 /* ... etc ... */
 .fi
+
 .SH SEE ALSO
 \fBgii_event(3)\fR

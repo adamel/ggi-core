@@ -1,14 +1,16 @@
-.TH "giiInit" 3 GGI
+.TH "giiInit" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgiiInit\fR, \fBgiiExit\fR : Initialize and uninitialize LibGII
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 int giiInit(void);
 
 int giiExit(void);
 .fi
+
 .SH DESCRIPTION
 \fBgiiInit\fR initalizes the library. This function must be called before
 using other LibGII functions; otherwise the results will be undefined.
@@ -47,6 +49,7 @@ error, especially if more \fBgiiExit\fR calls have been done than
 Initialize and uninitialize LibGII:
 
 .nb
+.nf
 if (!giiInit()) {
   exit(EXIT_FAILURE);  /* can't start! */
 }
@@ -55,5 +58,6 @@ if (!giiInit()) {
 
 giiExit();
 .fi
+
 .SH SEE ALSO
 \fBgiiMTInit(3)\fR, \fBgiiOpen(3)\fR

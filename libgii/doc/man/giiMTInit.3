@@ -1,12 +1,14 @@
-.TH "giiMTInit" 3 GGI
+.TH "giiMTInit" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgiiMTInit\fR : Make LibGII thread-safe
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 int giiMTInit(void);
 .fi
+
 .SH DESCRIPTION
 \fBgiiMTInit\fR sets up LibGII so that it is fully thread-safe. This
 allows the application to call LibGII functions (on the same input)

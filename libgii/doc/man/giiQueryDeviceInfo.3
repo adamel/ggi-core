@@ -1,8 +1,9 @@
-.TH "giiQueryDeviceInfo" 3 GGI
+.TH "giiQueryDeviceInfo" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgiiQueryDeviceInfo\fR, \fBgiiQueryDeviceInfoByNumber\fR : Get information about input sources
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>`
 
 int giiQueryDeviceInfo (gii_input_t inp, uint32 origin,
@@ -11,6 +12,7 @@ int giiQueryDeviceInfo (gii_input_t inp, uint32 origin,
 int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number,
                                uint32 *origin, gii_cmddata_getdevinfo *info);
 .fi
+
 .SH DESCRIPTION
 Though when using GII inputs the exact type of device is fully
 transparent to the program, information about the device that is

@@ -1,10 +1,12 @@
-.TH "filter-mouse" 7 GGI
+.TH "filter-mouse" 7 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBfilter-mouse\fR : Generic mouse event translator
 .SH SYNOPSIS
 .nb
+.nf
 filter-mouse: [<file>]
 .fi
+
 .SH DESCRIPTION
 This filter translates mouse events according to a set of
 translation rules.
@@ -25,6 +27,7 @@ marks the rest of the line as a comment.
 A set of mouse translation rules:
 
 .nb
+.nf
 # Syntax is:
 # incoming-type [type-specifics] TO outgoing type [type-specifics]
 
@@ -88,3 +91,4 @@ REL 0x0004 0x0004 Y TO REL Y 1          5        4
 BUT 0x0004 0x0004 1 TO BUT 2
 BUT 0x0004 0x0004 2 TO BUT 1
 .fi
+

@@ -1,12 +1,14 @@
-.TH "ggGetSwarType" 3 GGI
+.TH "ggGetSwarType" 3 "2004-04-09 17:12:10" "ggi-current" GGI
 .SH NAME
 \fBggGetSwarType\fR : Get CPU features
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gg.h>
 
 enum gg_swartype ggGetSwarType(void);
 .fi
+
 .SH DESCRIPTION
 \fBggGetSwarType\fR tells which specific instruction sets the CPU
 handle. This is useful to choose at runtime a specific implementation

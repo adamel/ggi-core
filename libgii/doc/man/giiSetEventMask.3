@@ -1,8 +1,9 @@
-.TH "giiSetEventMask" 3 GGI
+.TH "giiSetEventMask" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgiiSetEventMask\fR, \fBgiiGetEventMask\fR, \fBgiiAddEventMask\fR, \fBgiiRemoveEventMask\fR : Set the types of events queued
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 int giiSetEventMask(gii_input_t inp, gii_event_mask evm);
@@ -13,6 +14,7 @@ int giiAddEventMask(gii_input_t inp, gii_event_mask evm);
 
 int giiRemoveEventMask(gii_input_t inp, gii_event_mask evm);
 .fi
+
 .SH DESCRIPTION
 Calling \fBgiiSetEventMask\fR indicates to LibGII that only the types of
 events that match the specified event mask will be read by the

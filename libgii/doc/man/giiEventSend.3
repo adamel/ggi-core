@@ -1,12 +1,14 @@
-.TH "giiEventSend" 3 GGI
+.TH "giiEventSend" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgiiEventSend\fR : Inject an event into the input
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 int giiEventSend(gii_input_t inp, gii_event *ev);
 .fi
+
 .SH DESCRIPTION
 \fBgiiEventSend\fR injects an event into the queue. Such events can be
 identified by \fB(event->any.target == GII_EV_TARGET_QUEUE)\fR.  There

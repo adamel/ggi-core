@@ -1,12 +1,14 @@
-.TH "filter-key" 7 GGI
+.TH "filter-key" 7 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBfilter-key\fR, \fBfilter-keytrans\fR : Generic key event translator
 .SH SYNOPSIS
 .nb
+.nf
 filter-key: [<file>]
 
 filter-keytrans: [<file>]
 .fi
+
 .SH DESCRIPTION
 This filter translates key events according to a set of
 translation rules. This can be used to remap a keyboard.
@@ -55,8 +57,10 @@ incoming event.
 Mapping a symbol:
 
 .nb
+.nf
 # Take any key that produces a symbol of 0x41 ('A') map it to ESC
 #
 # modmsk modval buttin lablin symin  modchg modor  butout labout symout
 0x0000 0x0000 0xffff 0xffff 0x0041 0x0000 0x0000 0xffff 0xffff 0x001b
 .fi
+

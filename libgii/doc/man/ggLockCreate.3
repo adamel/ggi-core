@@ -1,8 +1,9 @@
-.TH "ggLockCreate" 3 GGI
+.TH "ggLockCreate" 3 "2004-04-09 17:12:10" "ggi-current" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Mutex facilities
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gg.h>
 
 void *ggLockCreate(void);
@@ -15,6 +16,7 @@ int ggUnlock(void *lock);
 
 int ggTryLock(void *lock);
 .fi
+
 .SH DESCRIPTION
 These functions allow sensitive resources protection in a threaded
 environmment, by ensuring exclusive access to them by a thread or

@@ -1,12 +1,14 @@
-.TH "giiPanic" 3 GGI
+.TH "giiPanic" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgiiPanic\fR : Exit LibGII programs for fatal errors
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 `int giiPanic(const char * format, ...);
 .fi
+
 .SH DESCRIPTION
 \fBggiPanic\fR shuts down the application, closing all inputs, with
 \fBprintf(3)\fR-style reporting to stderr, taking a format string and
@@ -20,7 +22,9 @@ critical data structures.
 An unrecoverable error:
 
 .nb
+.nf
 if (my_important_struct->magic != MAGIC) {
-  giiPanic("Fatal error: magic corrupted\n");
+  giiPanic("Fatal error: magic corrupted\en");
 }
 .fi
+

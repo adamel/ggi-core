@@ -1,13 +1,15 @@
-.TH "giiQueryValInfo" 3 GGI
+.TH "giiQueryValInfo" 3 "2003-12-20" "branch_0_8" GGI
 .SH NAME
 \fBgiiQueryValInfo\fR : Get data about valuators
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/gii.h>
 
 int giiQueryValInfo(gii_input_t inp, uint32 origin,
                     uint32 valnumber, gii_cmddata_getvalinfo *info);
 .fi
+
 .SH DESCRIPTION
 Though when using GII inputs the exact type of device is fully
 transparent to the program, information about the device that is
