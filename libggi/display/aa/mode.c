@@ -111,10 +111,10 @@ int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 	}
 	
 	aa_renderpalette(priv->context, *pal, &aa_defrenderparams, 
-									 x / AA_SCRMULT_X,
-									 y / AA_SCRMULT_Y,
-									 (x + w + AA_SCRMULT_X-1) / AA_SCRMULT_X,
-									 (y + h + AA_SCRMULT_Y-1) / AA_SCRMULT_Y);
+			 x / AA_SCRMULT_X,
+			 y / AA_SCRMULT_Y,
+			 (x + w + AA_SCRMULT_X-1) / AA_SCRMULT_X,
+			 (y + h + AA_SCRMULT_Y-1) / AA_SCRMULT_Y);
 	
 	aa_flush(priv->context);
 
