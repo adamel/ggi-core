@@ -58,9 +58,9 @@ void _GGI_X_freedbs(ggi_visual *vis, ggi_x_priv *priv) {
 
 #ifdef HAVE_SHM
 		if (priv->shminfo[i].shmid != -1) {
-			XShmDetach(priv->x.display, &(priv->shminfo[i]));
+			XShmDetach(priv->xwin.x.display, &(priv->shminfo[i]));
 			GGIDPRINT_MISC("_GGI_X_freedbs: XShmDetach(%p, %d)\n",
-			       priv->x.display, priv->shminfo[i]);
+			       priv->xwin.x.display, priv->shminfo[i]);
 			if (LIBGGI_APPLIST(vis)->bufs[i]->write != NULL)
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
 			priv->shminfo[i].shmid = -1;
@@ -125,15 +125,15 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	priv = _ggi_malloc(sizeof(ggi_x_priv));
 
-	priv->x.display = disp;
+	priv->xwin.x.display = disp;
 	priv->xwin.window = DefaultRootWindow(disp);
 	priv->ximage = NULL;
-	priv->x.cmap = 0;
-	priv->x.gc = 0;
-	priv->x.xliblock = lock;
+	priv->xwin.x.cmap = 0;
+	priv->xwin.x.gc = 0;
+	priv->xwin.x.xliblock = lock;
 
-	priv->x.screen = DefaultScreen(priv->x.display);
-	GGIDPRINT_MISC("X: has screen %d\n", priv->x.screen);
+	priv->xwin.x.screen = DefaultScreen(priv->xwin.x.display);
+	GGIDPRINT_MISC("X: has screen %d\n", priv->xwin.x.screen);
 
 	/* Get size of root window */
 	{
@@ -181,7 +181,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 
 #ifdef HAVE_SHM
-	if (XShmQueryExtension(priv->x.display)) {
+	if (XShmQueryExtension(priv->xwin.x.display)) {
 		
 		GGIDPRINT_MISC("X: Enabling use of XSHM extension\n");
 		priv->have_shm = 1;
@@ -206,7 +206,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
-		args.disp = priv->x.display;
+		args.disp = priv->xwin.x.display;
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		args.exposefunc = (gii_inputxwin_exposefunc*)_ggi_x_do_blit;
@@ -219,7 +219,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			return GGI_DL_ERROR;
 		}
 
-		priv->x.inp = inp;
+		priv->xwin.x.inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
@@ -237,22 +237,22 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	MANSYNC_deinit(vis);
 
-	if (priv->x.cmap)	XFreeColormap(priv->x.display, priv->x.cmap);
+	if (priv->xwin.x.cmap)	XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
 	_GGI_X_freedbs(vis, priv);
-	if (priv->x.gc) XFreeGC(priv->x.display, priv->x.gc);
+	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
 	if (priv->xwin.window) {
-		XDestroyWindow(priv->x.display, priv->xwin.window);
+		XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
 	}
 	if (priv->xwin.cursor != None) {
-		XFreeCursor(priv->x.display, priv->xwin.cursor);
+		XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
 	}
-	XSync(priv->x.display,0);
-	if (priv->x.display) {
-		XCloseDisplay(priv->x.display);
+	XSync(priv->xwin.x.display,0);
+	if (priv->xwin.x.display) {
+		XCloseDisplay(priv->xwin.x.display);
 	}
 	free(priv->opmansync);
 	
-	ggLockDestroy(priv->x.xliblock);
+	ggLockDestroy(priv->xwin.x.xliblock);
 	
 	free(priv);
 

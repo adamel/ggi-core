@@ -83,39 +83,39 @@ int _ggi_x_do_blit(ggi_x_priv *priv, int x, int y, int w, int h)
 	}
 #ifdef HAVE_SHM
 	if (priv->have_shm) {
-		XShmPutImage(priv->x.display, priv->xwin.window, priv->x.gc,
+		XShmPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
 			     priv->ximage, 
 			     priv->xoff+x, priv->yoff+y, /* panning ! */
 			     x, y,
 			     w, h, 0);
 
 		if (priv->ysplit<priv->visheight) {
-			XShmPutImage(priv->x.display, priv->xwin.window, priv->x.gc,
+			XShmPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
 				     priv->ximage, 
 				     priv->xoff+x, priv->yoff+y,
 				     x, priv->ysplit,
 				     w, priv->visheight-priv->ysplit, 0);
 		}
 		/* We must sync before the app starts drawing to the buffer */
-		XSync(priv->x.display, 0);
+		XSync(priv->xwin.x.display, 0);
 	} else 
 #endif
 		{
-		XPutImage(priv->x.display, priv->xwin.window, priv->x.gc,
+		XPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
 			  priv->ximage, 
 			  priv->xoff+x, priv->yoff+y, /* panning ! */
 			  x, y,
 			  w, h);
 
 		if (priv->ysplit<priv->visheight) {
-			XPutImage(priv->x.display, priv->xwin.window, priv->x.gc,
+			XPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
 				  priv->ximage, 
 				  priv->xoff+x, priv->yoff+y,
 				  x, priv->ysplit,
 				  w, priv->visheight - priv->ysplit);
 		}
 		/* Here a flush is enough */
-		XFlush(priv->x.display);
+		XFlush(priv->xwin.x.display);
 	}
 
 	return 0;
@@ -130,15 +130,15 @@ int GGI_X_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 
 
 	if (tryflag == 0) {
-		if (ggTryLock(priv->x.xliblock) != 0) {
+		if (ggTryLock(priv->xwin.x.xliblock) != 0) {
 			GGIDPRINT_MISC("TRYLOCK fail!\n");
 			return 0;
 		}
 	} else {
-		ggLock(priv->x.xliblock);
+		ggLock(priv->xwin.x.xliblock);
 	}
 
-	if (priv->x.cmap && priv->xwin.cmap_first < priv->xwin.cmap_last) {
+	if (priv->xwin.x.cmap && priv->xwin.cmap_first < priv->xwin.cmap_last) {
 		int x;
 		XColor xcol;
 	       	for (x=priv->xwin.cmap_first; x < priv->xwin.cmap_last; x++) {
@@ -147,17 +147,17 @@ int GGI_X_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
        			xcol.blue  = vis->palette[x].b;
        			xcol.pixel = x;
 	       		xcol.flags = DoRed | DoGreen | DoBlue;
-       			XStoreColor(priv->x.display, priv->x.cmap, &xcol);
+       			XStoreColor(priv->xwin.x.display, priv->xwin.x.cmap, &xcol);
 	       	}
-		priv->xwin.cmap_first = priv->x.nocols;
+		priv->xwin.cmap_first = priv->xwin.x.nocols;
 		priv->xwin.cmap_last = 0;
-		XSetWindowColormap(priv->x.display, priv->xwin.window,
-				   priv->x.cmap);
+		XSetWindowColormap(priv->xwin.x.display, priv->xwin.window,
+				   priv->xwin.x.cmap);
 	}
 
 	_ggi_x_do_blit(priv, x, y, w, h);
 
-	ggUnlock(priv->x.xliblock);
+	ggUnlock(priv->xwin.x.xliblock);
 
 	return 0;
 }

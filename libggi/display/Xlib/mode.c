@@ -45,18 +45,18 @@ static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 			= LIBGGI_GC(vis)->clipbr.x-LIBGGI_GC(vis)->cliptl.x;
 		xrect.height 
 			= LIBGGI_GC(vis)->clipbr.y-LIBGGI_GC(vis)->cliptl.y;
-		XSetClipRectangles(priv->x.display, priv->x.gc,
+		XSetClipRectangles(priv->xwin.x.display, priv->xwin.x.gc,
 				   0, 0, &xrect, 1, Unsorted);
-		XSetClipRectangles(priv->x.display, 
+		XSetClipRectangles(priv->xwin.x.display, 
 				   priv->tempgc,
 				   0, 0, &xrect, 1, Unsorted);
 	}
 	if ((mask & GGI_GCCHANGED_FG)) {
-		XSetForeground(priv->x.display, priv->x.gc,
+		XSetForeground(priv->xwin.x.display, priv->xwin.x.gc,
 			       LIBGGI_GC(vis)->fg_color);
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
-		XSetBackground(priv->x.display, priv->x.gc,
+		XSetBackground(priv->xwin.x.display, priv->xwin.x.gc,
 			       LIBGGI_GC(vis)->fg_color);
 	}
 }
@@ -65,9 +65,9 @@ int GGI_Xlib_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	
-	ggLock(priv->x.xliblock);
+	ggLock(priv->xwin.x.xliblock);
 
-	if (priv->x.cmap && priv->xwin.cmap_first<priv->xwin.cmap_last) {
+	if (priv->xwin.x.cmap && priv->xwin.cmap_first<priv->xwin.cmap_last) {
 		int x;
 		XColor xcol;
 		for(x=priv->xwin.cmap_first;x<priv->xwin.cmap_last;x++)	{
@@ -76,16 +76,16 @@ int GGI_Xlib_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 			xcol.blue =vis->palette[x].b;
 			xcol.pixel=x;
 			xcol.flags= DoRed | DoGreen | DoBlue ;
-			XStoreColor(priv->x.display, priv->x.cmap,&xcol);
+			XStoreColor(priv->xwin.x.display, priv->xwin.x.cmap,&xcol);
 		}
 		priv->xwin.cmap_first=256;
 		priv->xwin.cmap_last=0;
-		XSetWindowColormap(priv->x.display, priv->xwin.window, priv->x.cmap);
+		XSetWindowColormap(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.cmap);
 	}
 	
-	XFlush(priv->x.display);
+	XFlush(priv->xwin.x.display);
 
-	ggUnlock(priv->x.xliblock);
+	ggUnlock(priv->xwin.x.xliblock);
 	
 	return 0;
 }

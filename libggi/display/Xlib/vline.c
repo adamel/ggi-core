@@ -32,7 +32,7 @@ int GGI_Xlib_drawvline(ggi_visual *vis,int x,int y,int h)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	XDrawLine(priv->x.display, priv->xwin.window, priv->x.gc,
+	XDrawLine(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
 		  x, y, x, y+h);
 	
 	XLIB_DOSYNC(vis);
@@ -44,11 +44,11 @@ int GGI_Xlib_putvline(ggi_visual *vis, int x, int y, int h, void *data)
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	XImage *ximg;
 	
-	ximg = XCreateImage(priv->x.display, priv->xwin.visual.visual,
+	ximg = XCreateImage(priv->xwin.x.display, priv->xwin.visual.visual,
 			    LIBGGI_PIXFMT(vis)->depth, ZPixmap, 0,
 			    data, 1, h, 8, 0);
-	XPutImage(priv->x.display, priv->xwin.window,
-		  priv->x.gc, ximg, 0, 0, x, y, 1, h);
+	XPutImage(priv->xwin.x.display, priv->xwin.window,
+		  priv->xwin.x.gc, ximg, 0, 0, x, y, 1, h);
 	XFree(ximg);
 	
 	XLIB_DOSYNC(vis);

@@ -49,15 +49,15 @@ static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
 	for (i=0; i < len; i++) {
 		XColor xcol;
 
-		ggLock(priv->x.xliblock);
+		ggLock(priv->xwin.x.xliblock);
 
 		xcol.pixel = i;
 
-		XQueryColor(priv->x.display,
-			    DefaultColormap(priv->x.display, priv->x.screen), 
+		XQueryColor(priv->xwin.x.display,
+			    DefaultColormap(priv->xwin.x.display, priv->xwin.x.screen), 
 			    &xcol);
 
-		ggUnlock(priv->x.xliblock);
+		ggUnlock(priv->xwin.x.xliblock);
 
 		X_pal[i].r = xcol.red;
 		X_pal[i].g = xcol.green;
@@ -95,18 +95,18 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 			 "ggiSetPalette() called with NULL colormap!");
 
 	if (start == GGI_PALETTE_DONTCARE) {
-		if (len > priv->x.nocols) {
+		if (len > priv->xwin.x.nocols) {
 			return -1;
 		}
 
-		if (COLOR_THRESHOLD(len, priv->x.nocols)) {
+		if (COLOR_THRESHOLD(len, priv->xwin.x.nocols)) {
 			return _ggi_smart_allocate(vis, len, colormap);
 		}
 
-		start = priv->x.nocols - len;
+		start = priv->xwin.x.nocols - len;
 	}
 
-	if (start+len > priv->x.nocols || start < 0) return -1;
+	if (start+len > priv->xwin.x.nocols || start < 0) return -1;
 
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 

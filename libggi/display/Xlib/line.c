@@ -32,7 +32,7 @@ int GGI_Xlib_drawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	XDrawLine(priv->x.display, priv->xwin.window, priv->x.gc,
+	XDrawLine(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
 		  x1, y1, x2, y2);
 
 	XLIB_DOSYNC(vis);

@@ -55,7 +55,6 @@ ggifunc_setflags	GGI_X_setflags;
 ggifunc_setpalvec	GGI_X_setpalvec;
 
 typedef struct {
-	ggi_x_common     x;
 	ggi_xwin_common	 xwin;
 
 	/* x only data */

@@ -43,8 +43,8 @@ int GGI_Xlib_putc(ggi_visual *vis, int x, int y, char c)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	XDrawString(priv->x.display, priv->xwin.window,
-		    priv->x.gc,
+	XDrawString(priv->xwin.x.display, priv->xwin.window,
+		    priv->xwin.x.gc,
 		    x, y+priv->textfont->max_bounds.ascent, &c, 1);
 	
 	XLIB_DOSYNC(vis);

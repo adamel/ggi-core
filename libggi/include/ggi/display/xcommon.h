@@ -47,12 +47,13 @@ typedef struct {
 
 /* x/xlib common data */
 typedef struct {
-	XVisualInfo visual;
-	Window      window;
-	Cursor      cursor;
+	ggi_x_common  x;
+	XVisualInfo   visual;
+	Window        window;
+	Cursor        cursor;
 
-	int       wintype;
-	ggi_coord defsize;
+	int           wintype;
+	ggi_coord     defsize;
 
-	int      cmap_first, cmap_last; /* Info for palettized modes */
+	int     cmap_first, cmap_last; /* Info for palettized modes */
 } ggi_xwin_common;

@@ -38,8 +38,8 @@ int GGI_Xlib_drawpixel(ggi_visual *vis,int x,int y)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	XDrawPoint(priv->x.display, priv->xwin.window,
-		   priv->x.gc, x, y); 
+	XDrawPoint(priv->xwin.x.display, priv->xwin.window,
+		   priv->xwin.x.gc, x, y); 
 	
 	XLIB_DOSYNC(vis);
 	return 0;
@@ -49,8 +49,8 @@ int GGI_Xlib_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	XSetForeground(priv->x.display, priv->tempgc, col);
-	XDrawPoint(priv->x.display, priv->xwin.window, priv->tempgc, x, y);
+	XSetForeground(priv->xwin.x.display, priv->tempgc, col);
+	XDrawPoint(priv->xwin.x.display, priv->xwin.window, priv->tempgc, x, y);
 
 	XLIB_DOSYNC(vis);
 	return 0;
@@ -81,7 +81,7 @@ int GGI_Xlib_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	olderrorhandler = XSetErrorHandler(errorhandler);
 	/* This will cause a BadMatch error when the window is
 	   iconified or on another virtual screen... */
-	ximg = XGetImage(priv->x.display, priv->xwin.window, x, y,
+	ximg = XGetImage(priv->xwin.x.display, priv->xwin.window, x, y,
 			  1, 1, AllPlanes, ZPixmap);
 	XSetErrorHandler(olderrorhandler);
 	*pixel = 0;

@@ -65,7 +65,6 @@ ggifunc_getcharsize	GGI_Xlib_getcharsize;
 ggifunc_putc		GGI_Xlib_putc;
 
 typedef struct {
-	ggi_x_common     x;
 	ggi_xwin_common	 xwin;
 
 	/* xlib only data */

@@ -34,7 +34,7 @@ int GGI_Xlib_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	XFillRectangle(priv->x.display, priv->xwin.window, priv->x.gc,
+	XFillRectangle(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
 		       x, y, w, h);
 
 	XLIB_DOSYNC(vis);
@@ -46,10 +46,10 @@ int GGI_Xlib_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	XImage *ximg;
 	
-	ximg = XCreateImage(priv->x.display, priv->xwin.visual.visual,
+	ximg = XCreateImage(priv->xwin.x.display, priv->xwin.visual.visual,
 			    LIBGGI_PIXFMT(vis)->depth, ZPixmap, 0,
 			    data, w, h, 8, 0);
-	XPutImage(priv->x.display, priv->xwin.window, priv->x.gc, ximg,
+	XPutImage(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc, ximg,
 		  0, 0, x, y, w, h);
 	XFree(ximg);
 
@@ -61,8 +61,8 @@ int GGI_Xlib_copybox(ggi_visual *vis, int x, int y,
 			   int w, int h, int nx, int ny)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
-	XCopyArea(priv->x.display,  priv->xwin.window, priv->xwin.window,
-		  priv->x.gc, x, y, w, h, nx, ny);
+	XCopyArea(priv->xwin.x.display,  priv->xwin.window, priv->xwin.window,
+		  priv->xwin.x.gc, x, y, w, h, nx, ny);
 
 	XLIB_DOSYNC(vis);
 	return 0;
@@ -73,7 +73,7 @@ int GGI_Xlib_getbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	XImage *ximg;
 
-	ximg = XGetImage(priv->x.display, priv->xwin.window, x, y,
+	ximg = XGetImage(priv->xwin.x.display, priv->xwin.window, x, y,
 			 w, h, AllPlanes, ZPixmap);
 	memcpy(data, ximg->data, w*h*LIBGGI_PIXFMT(vis)->size/8);
 	XFree(ximg);

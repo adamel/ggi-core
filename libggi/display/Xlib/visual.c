@@ -89,16 +89,16 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	priv = _ggi_malloc(sizeof(ggi_xlib_priv));
 
-	priv->x.display = disp;
-	priv->xwin.window = RootWindow(priv->x.display, priv->x.screen);
-	priv->x.cmap = 0;
-	priv->x.gc = 0;
+	priv->xwin.x.display = disp;
+	priv->xwin.window = RootWindow(priv->xwin.x.display, priv->xwin.x.screen);
+	priv->xwin.x.cmap = 0;
+	priv->xwin.x.gc = 0;
 	priv->tempgc = 0;
 	priv->xwin.wintype = GGIX_NORMAL;
-	priv->x.xliblock = lock;
+	priv->xwin.x.xliblock = lock;
 
-	priv->x.screen = DefaultScreen(priv->x.display);
-	GGIDPRINT_MISC("Xlib: has screen %d\n", priv->x.screen);
+	priv->xwin.x.screen = DefaultScreen(priv->xwin.x.display);
+	GGIDPRINT_MISC("Xlib: has screen %d\n", priv->xwin.x.screen);
 
 	/* Get size of root window */
 	{
@@ -155,7 +155,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		gii_inputxwin_arg args;
 		gii_input *inp;
 		
-		args.disp = priv->x.display;
+		args.disp = priv->xwin.x.display;
 		args.ptralwaysrel = 0;
 		args.wait = 1;
 		args.exposefunc = args.exposearg = NULL;
@@ -167,7 +167,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			return GGI_DL_ERROR;
 		}
 
-		priv->x.inp = inp;
+		priv->xwin.x.inp = inp;
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
         }
@@ -183,16 +183,16 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
-	if (priv->x.cmap) XFreeColormap(priv->x.display, priv->x.cmap);
-	if (priv->textfont) XUnloadFont(priv->x.display, priv->textfont->fid);
-	if (priv->x.gc) XFreeGC(priv->x.display, priv->x.gc);
-	if (priv->tempgc) XFreeGC(priv->x.display, priv->tempgc);
-	if (priv->xwin.window) XDestroyWindow(priv->x.display, priv->xwin.window);
-	if (priv->xwin.cursor != None) XFreeCursor(priv->x.display, priv->xwin.cursor);
-	XSync(priv->x.display, 0);
-	if (priv->x.display) XCloseDisplay(priv->x.display);
+	if (priv->xwin.x.cmap) XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
+	if (priv->textfont) XUnloadFont(priv->xwin.x.display, priv->textfont->fid);
+	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
+	if (priv->tempgc) XFreeGC(priv->xwin.x.display, priv->tempgc);
+	if (priv->xwin.window) XDestroyWindow(priv->xwin.x.display, priv->xwin.window);
+	if (priv->xwin.cursor != None) XFreeCursor(priv->xwin.x.display, priv->xwin.cursor);
+	XSync(priv->xwin.x.display, 0);
+	if (priv->xwin.x.display) XCloseDisplay(priv->xwin.x.display);
 	
-	ggLockDestroy(priv->x.xliblock);
+	ggLockDestroy(priv->xwin.x.xliblock);
 	
 	free(LIBGGI_PRIVATE(vis));
 
