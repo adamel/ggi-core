@@ -96,3 +96,4 @@ See Also
 .. include:: ../input/lk201/man.txt
 
 .. include:: ../demos/mhub.txt
+.. include:: ../demos/xsendbut.txt
