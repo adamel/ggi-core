@@ -46,7 +46,7 @@ GGI_lcd823_setPalette(ggi_visual *vis, size_t start, size_t size, const ggi_colo
 		return -1;
 	}
 
-	memcpy(vis->palette+start, colormap, size*sizeof(ggi_color));
+	memcpy(LIBGGI_PAL(vis)->clut.data+start, colormap, size*sizeof(ggi_color));
 
 	for (i = 0; i < size; i ++) {
 		     pal[i+start] =

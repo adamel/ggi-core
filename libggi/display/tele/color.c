@@ -61,7 +61,7 @@ int GGI_tele_setPalette(ggi_visual_t vis, size_t start, size_t size, const ggi_c
 		return -1;
 	}
 
-	memcpy(LIBGGI_PAL(vis)->clut+start, cols, size*sizeof(ggi_color)); 
+	memcpy(LIBGGI_PAL(vis)->clut.data+start, cols, size*sizeof(ggi_color)); 
 
 
 	/* send palette to the server */

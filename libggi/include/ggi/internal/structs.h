@@ -88,8 +88,7 @@ enum ggi_colormap_region {
 };
 
 typedef struct ggi_colormap {
-		size_t size;		/* 0 means, no CLUT available */
-		ggi_color *clut;	/* color lookup table */
+		ggi_clut clut;		/* color lookup table */
 		
 		size_t rw_start;	/* start index of r/w indeces */
 		size_t rw_stop;		/* end index of r/w indices */
