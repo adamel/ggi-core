@@ -3,8 +3,8 @@
 
    Graphics library for GGI.  Events for AA target.
 
-   Copyright (C) 1997 Andreas Beck    [becka@ggi-project.org]
-   Copyright (C) 1998 Steve Cheng     [steve@ggi-project.org]
+   Copyright (C) 1998-2000 Steve Cheng     [steve@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck         [becka@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -65,7 +65,6 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_ggiZapMode(vis, 0);
 
-	/* Palette -- it's all zero, you better call ggiSetPalette() */
 	if(!vis->palette)
 		vis->palette = _ggi_malloc(256*sizeof(ggi_color));
 
@@ -99,8 +98,11 @@ int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 		ggLock(priv->aalock);
 	}
 	
-	aa_renderpalette(priv->context, priv->pal, &aa_defrenderparams, 0, 0, 
-			 aa_scrwidth(priv->context), aa_scrheight(priv->context));
+	aa_renderpalette(priv->context, priv->pal, &aa_defrenderparams, 
+		x / AA_SCRTOPIXEL_XMULT,
+		y / AA_SCRTOPIXEL_YMULT,
+		(x + w) / AA_SCRTOPIXEL_XMULT,
+		(y + h) / AA_SCRTOPIXEL_YMULT);
 	aa_flush(priv->context);
 
 	ggUnlock(priv->aalock);
@@ -108,12 +110,107 @@ int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 	return 0;
 }
 
+/* AAlib's mode-setting is broken in several ways, in that
+ * it is impossible to query a device's capabilities without
+ * actually setting a mode and at least the terminal driver takes
+ * suggestions too seriously and sets impossible modes like (80x25
+ * on a 100x50 console).
+ *
+ * We try to work around as much as possible.
+ */
+int _GGIcursorycheckmode(ggi_visual *vis, ggi_mode *tm)
+{
+	int err = 0;
+	
+	/* FIXME AAlib can do greyscale but LibGGI has no rendering libs
+	 * for it ! */
+#if 0
+	ggi_graphtype gt;
+	if(GT_SIZE(gt) != 8) {
+		if(GT_SIZE(gt) != GT_AUTO) err = -1;
+		GT_SETSIZE(gt, 8);
+	}
+
+	if(GT_DEPTH(gt) != 4 && GT_DEPTH(gt) != 8) {
+		if(GT_DEPTH(gt) != GT_AUTO) err = -1;
+		GT_SETDEPTH(gt, 8);
+	}
+	
+	switch(GT_SCHEME(gt)) {
+	case GT_GREYSCALE:
+		/* Okay at both 4-bit and 8-bit */
+		break;
+
+	case GT_PALETTE:
+		if(GT_DEPTH(gt)==8) break;	
+		/* else fallthrough to fail */
+
+	default:
+		if(GT_SCHEME(gt)!=GGI_AUTO) err = -1;
+		if(GT_DEPTH(gt)==4)
+			GT_SETSCHEME(gt, GT_GREYSCALE);
+		else
+			GT_SETSCHEME(Gt, GT_PALETTE);
+		break;
+	}
+	tm->graphtype = gt;
+#else
+	if(tm->graphtype!=GT_8BIT) {
+		if(tm->graphtype!=GGI_AUTO) err = -1;
+		tm->graphtype = GT_8BIT;
+	}
+#endif
+
+	/* Yeah, right ... */
+	if(tm->frames != 1) {
+		if(tm->frames!=GGI_AUTO) err = -1;
+		tm->frames = 1;
+	}
+	
+	/* Satisfy visible size over virtual size, unless that is
+	 * GGI_AUTO then use virtual size for both.
+	 * So what comes out is either:
+	 *  1. vis=virt=GGI_AUTO
+	 *  2. vis=virt=somevalue
+	 */
+	
+	if(tm->visible.x==GGI_AUTO)
+		tm->visible.x = tm->virt.x;
+	else {
+		if(tm->virt.x!=tm->visible.x && tm->virt.x!=GGI_AUTO)
+			err = -1;
+		tm->virt.x = tm->visible.x;
+	}
+			
+	if(tm->visible.y==GGI_AUTO)
+		tm->visible.y = tm->virt.y;
+	else {
+		if(tm->virt.y!=tm->visible.y && tm->virt.y!=GGI_AUTO)
+			err = -1;
+		tm->virt.y = tm->visible.y;
+	}
+
+	if(     (tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
+		(tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO)) {
+		err = -1;
+	}
+	tm->dpp.x = tm->dpp.y = 1;
+
+	return err;
+}
+
+
+
 int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	ggi_aa_priv *priv; 
-	
-	if(GGI_aa_checkmode(vis, tm))
+	struct aa_hardware_params ap = aa_defparams;
+	int nx, ny;
+
+	if(_GGIcursorycheckmode(vis, tm)) {
+		GGIDPRINT_MODE("display-aa: setmode: cursory checkmode failed\n");
 		return -1;
+	}
 
 	priv=LIBGGI_PRIVATE(vis);
 
@@ -121,18 +218,48 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	_GGI_aa_freedbs(vis);
 
-	aa_defparams.width  = tm->virt.x/2;
-	aa_defparams.height = tm->virt.y/2;
-	
     	if(priv->context)
     		aa_close(priv->context);
     	
-	priv->context = aa_autoinit(&aa_defparams);
-	if(!priv->context)
-		return -1;
+	if(tm->visible.x != GGI_AUTO) {
+		ap.width = 
+#if 0 /* for some reason this doesn't work */
+		ap.minwidth =
+		ap.maxwidth = 
+#endif
+		tm->visible.x / AA_SCRTOPIXEL_XMULT;
+	}
+	if(tm->visible.y != GGI_AUTO) {
+		ap.height = 
+#if 0
+		ap.minheight =
+		ap.maxheight = 
+#endif
+		tm->visible.y / AA_SCRTOPIXEL_YMULT;
+	}
 
-	tm->visible.x = tm->virt.x=aa_imgwidth (priv->context);
-	tm->visible.y = tm->virt.y=aa_imgheight(priv->context);
+	priv->context = aa_autoinit(&ap);
+	if(!priv->context) {
+		GGIDPRINT_MODE("display-aa: setmode: aa_autoinit failed\n");
+		return -1;
+	}
+
+	nx = aa_imgwidth(AA_PRIV(vis)->context);
+	ny = aa_imgheight(AA_PRIV(vis)->context);
+	
+	if(tm->visible.x == GGI_AUTO)
+		tm->visible.x = tm->virt.x = nx;
+	if(tm->visible.y == GGI_AUTO)
+		tm->visible.y = tm->virt.y = ny;
+	
+	/* Either AAlib disobeyed us or application is being obstinate */
+	if(nx != tm->visible.x || ny != tm->visible.y)
+	{
+		GGIDPRINT_MODE("display-aa: setmode: AAlib returned different"
+				"mode than requested, failing\n");
+		aa_close(priv->context);
+		return -1;
+	}
 
 	/* Set up pixelformat */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
@@ -160,47 +287,55 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	return _GGIdomode(vis);
 }
 
+
+
+
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
 int GGI_aa_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
-	int err = 0;
-
-	if (vis==NULL)
-		return -1;
+	int nx, ny;
+	int err = _GGIcursorycheckmode(vis, tm);
 	
-	if(tm->graphtype==GT_AUTO) tm->graphtype=GT_8BIT;
-	if(tm->graphtype!=GT_8BIT) err = -1;
+	if(AA_PRIV(vis)->context) {
+		/* Don't shut down existing mode, just copy
+		 * its current parameters */
+		nx = aa_imgwidth(AA_PRIV(vis)->context);
+		ny = aa_imgheight(AA_PRIV(vis)->context);
+	}
+	else {
+		/* Test by setting mode , ARGH */
+		struct aa_hardware_params ap = aa_defparams;
+		aa_context *c;
 
-	if (tm->frames == GGI_AUTO) tm->frames = 1;
-	if (tm->frames > 1) {
-		tm->frames = 1;
-		err = -1;
+		if(tm->visible.x != GGI_AUTO) 
+			ap.width = tm->visible.x / AA_SCRTOPIXEL_XMULT;
+		
+		if(tm->visible.y != GGI_AUTO)
+			ap.height = tm->visible.y / AA_SCRTOPIXEL_YMULT;
+		
+		c = aa_autoinit(&ap);
+		if(c) {
+			nx = aa_imgwidth(c);
+			ny = aa_imgheight(c);
+			aa_close(c);
+		} else {
+			GGIDPRINT_MODE("display-aa: checkmode: aa_autoinit failed\n");
+			/* Last ditch attempt */
+			nx = 80*AA_SCRTOPIXEL_XMULT;
+			ny = 25*AA_SCRTOPIXEL_YMULT;
+		}
 	}
 
-	/* This is the *image* size, not the device dimensions!
-	   Default is 80x25, like aalib itself, and every four pixels to one char */
-
-	if(tm->visible.x==GGI_AUTO)
-		tm->visible.x = tm->virt.x==GGI_AUTO? 80*2 : tm->virt.x;
-	if(tm->visible.y==GGI_AUTO)
-		tm->visible.y = tm->virt.y==GGI_AUTO? 25*2 : tm->virt.y;
-
-
-	if(	(tm->virt.x!=tm->visible.x && tm->virt.x!=GGI_AUTO) ||
-		(tm->virt.y!=tm->visible.y && tm->virt.y!=GGI_AUTO)) {
+	if((tm->visible.x!=nx && tm->visible.x!=GGI_AUTO) ||
+	   (tm->visible.y!=ny && tm->visible.y!=GGI_AUTO))
+	{
 		err = -1;
 	}
-
-	tm->virt.x = tm->visible.x;
-	tm->virt.y = tm->visible.y;
-
-	if(     (tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
-		(tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO)) {
-		err = -1;
-	}
-	tm->dpp.x = tm->dpp.y = 1;
+	
+	tm->visible.x = tm->virt.x = nx;
+	tm->visible.y = tm->virt.y = ny;
 
 	return err;
 }

@@ -3,6 +3,7 @@
 
    AAlib target for GGI.
 
+   Copyright (C) 2000 Steve Cheng	[steve@ggi-project.org]
    Copyright (C) 1997 Andreas Beck	[becka@ggi-project.org]
    Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
@@ -47,8 +48,6 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 
 	_GGI_aa_freedbs(vis);
 
-	/* FIXME !!!
-	   How? //Marcus */
 	if ((priv = LIBGGI_PRIVATE(vis)) != NULL) {
 		if (priv->context) {
 			aa_uninitmouse(priv->context);
@@ -71,7 +70,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	ggi_aa_priv *priv;
 	void *lock;
 	int err;
-
+	gg_option optlist[] = {
+		{ "fastrender", "" }};
+	
 	GGIDPRINT_LIBS("display-aa: Starting\n");
 	
 	if ((lock = ggLockCreate()) == NULL) {
@@ -93,6 +94,15 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (!aa_parseoptions(NULL, NULL, NULL, NULL)) {
 		fprintf(stderr,
 			"display-aa: warning: parsing AAOPTS failed\n");
+	}
+
+	if(args) {
+		args = ggParseOptions((char *)args, optlist,
+					sizeof(optlist)/sizeof(gg_option));
+		if(!args)
+			fprintf(stderr, "display-aa: error in arguments\n");
+
+		priv->fastrender = (*args && optlist[0].result[0]=='y');
 	}
 
 	err = _ggiAddDL(vis, "helper-mansync", NULL, priv->opmansync, 0);

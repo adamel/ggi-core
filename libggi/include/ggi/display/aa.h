@@ -50,6 +50,9 @@ giifunc_sendevent	GII_aa_sendevent;
 
 #define AA_PRIV(vis) ((ggi_aa_priv *)LIBGGI_PRIVATE(vis))
 
+#define AA_SCRTOPIXEL_XMULT 2
+#define AA_SCRTOPIXEL_YMULT 2
+
 #define MANSYNC_init(vis)   AA_PRIV(vis)->opmansync->init(vis)
 #define MANSYNC_deinit(vis) AA_PRIV(vis)->opmansync->deinit(vis)
 #define MANSYNC_start(vis)  AA_PRIV(vis)->opmansync->start(vis)
@@ -60,8 +63,12 @@ giifunc_sendevent	GII_aa_sendevent;
 typedef struct { 
 	aa_context *context;
 	aa_palette pal;
-	void *aalock;
+	
 	_ggi_opmansync *opmansync;
+	void *aalock;
+
+	int fastrender;
+
 	int lx, ly, lb;
 	unsigned int lastkey, lastkeyticks;
 	int haverelease;
