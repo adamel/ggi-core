@@ -1067,7 +1067,7 @@ int ggiGASet_template(ggi_visual_t vis,
 		rc = (do_callback(vis, resultlist, GA_CB_SET,
 				  tmp, compound, taghead,
 				  tmp->master, state, privstate));
-		GALLOCDPRINT("%s:%s:%d: do_callback() failed with rc = %i\n",
+		GALLOCDPRINT("%s:%s:%d: do_callback() returned with rc = %i\n",
 				DEBUG_INFO, rc);
 		if (rc != GALLOC_OK) {
 			ggiGAFlagFailed(tmp);
