@@ -53,7 +53,7 @@ static char          *giiconfdir = giiconfstub + GIITAGLEN;
 
 
 /* 
- * Returns the directory wher global config files are kept
+ * Returns the directory where global config files are kept
  */
 
 const char *giiGetConfDir(void)
