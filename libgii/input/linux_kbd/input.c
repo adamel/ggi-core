@@ -347,6 +347,10 @@ static int GII_linux_kbd_close(gii_input *inp)
 
 	DPRINT_MISC("Linux_kbd cleanup\n");
 
+	if (kk == NULL) {
+		return -1;
+	}
+
 	if (ioctl(kk->fd, KDSKBMODE, kk->old_mode) < 0) {
 		perror("Linux_kbd: couldn't set mode");
 	}
