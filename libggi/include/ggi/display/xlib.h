@@ -28,12 +28,11 @@
 #ifndef _GGI_DISPLAY_XLIB_H
 #define _GGI_DISPLAY_XLIB_H
 
-#include <X11/Xlib.h>
-#include <X11/Xutil.h>
-#include <X11/keysym.h>
-
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/input/xwin.h>
+
+#include <ggi/display/xcommon.h>
+
 
 ggifunc_flush		GGI_Xlib_flush;
 ggifunc_getmode		GGI_Xlib_getmode;
@@ -61,24 +60,20 @@ ggifunc_getbox		GGI_Xlib_getbox;
 ggifunc_fillscreen	GGI_Xlib_fillscreen;
 
 struct Xhooks { 
-	Display *display;
+	Display	   *display;
+	int	    screen;
+	XVisualInfo visual;
+	Window      window;
+	int	    wintype;
+
+	GC       gc;
 	Colormap cmap;
-	int cmap_first,cmap_last;
-	Window window;
-	GC  gc;
-	GC  tempgc;          /* Used in putpixel */
-	void *XLibLock;
-	int screen;
-	int        nocols;   /* Number of colors in the colormap */
-	int viswidth, visheight;
-	unsigned long red_mask;
-	unsigned long green_mask;
-	unsigned long blue_mask;
-	short red_shift;
-	short green_shift;
-	short blue_shift;
+	int      cmap_first, cmap_last, nocols; /* Info for palettized modes */
 
 	gii_input *inp;
+	void   *XLibLock;
+
+	GC      tempgc;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

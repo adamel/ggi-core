@@ -30,11 +30,9 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/input/xwin.h>
-#include "ggi/display/mansync.h"
+#include <ggi/display/mansync.h>
 
-#include <X11/Xlib.h>
-#include <X11/Xutil.h>
-#include <X11/keysym.h>
+#include <ggi/display/xcommon.h>
 
 #ifdef HAVE_SYS_SHM_H
 #define HAVE_SHM
@@ -56,28 +54,26 @@ ggifunc_setflags	GGI_X_setflags;
 ggifunc_setpalvec	GGI_X_setpalvec;
 
 struct Xhooks {
-	Display *display;
-	int     screen;
-	Window  window;
-	XImage *ximage;		/* Current frame */
-	XImage *ximage_list[8];	/* List of frames */
-	GC      gc;
-	Colormap cmap;
-	int     cmap_first,cmap_last;
-	int     xoff,yoff;	/* We can pan, too */
-	int     ysplit;		/* Emulating Splitline ;-) */
+	Display	   *display;
+	int	    screen;
+	XVisualInfo visual;
+	Window      window;
+	int	    wintype;
 
-	int     nocols;		/* Number of colors in the colormap */
-	int     viswidth, visheight;
-	short   red_shift;
-	short   green_shift;
-	short   blue_shift;
+	GC       gc;
+	Colormap cmap;
+	int      cmap_first, cmap_last, nocols; /* Info for palettized modes */
 
 	gii_input *inp;
-
 	void   *XLibLock;
-	_ggi_opmansync *opmansync;
 
+	int      xoff, yoff;	/* We can pan, too */
+	int      ysplit;	/* Emulating Splitline ;-) */
+	int      viswidth, visheight;
+	XImage  *ximage;		/* Current frame */
+	XImage  *ximage_list[8];	/* List of frames */
+	_ggi_opmansync *opmansync;
+	
 #ifdef HAVE_SHM
 	XShmSegmentInfo shminfo[8];	/* Segment info. */
 	int     have_shm;
