@@ -135,8 +135,6 @@ typedef struct gii_input {
 
 #define GII_FLAGS_HASPOLLED	0x00000001
 
-#define GII_EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
-
 #define GII_QUEUE_SIZE      8192
 #define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - sizeof(gii_event) - 1)
 

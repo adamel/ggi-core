@@ -50,6 +50,18 @@
 static uint32	_gii_origin_count = GII_MAXSUBLIBS;
 
 
+/* Macros */
+#if defined(HAVE_GETTIMEOFDAY)
+#define GII_EV_TIMESTAMP(ev)  { gettimeofday(&(ev)->any.time, NULL); }
+#elif defined(HAVE_GETSYSTEMTIME)
+#define GII_EV_TIMESTAMP(ev)  { SYSTEMTIME stim; GetSystemTime(&stim); \
+	(ev)->any.time.tv_sec = stim.wSecond; \
+	(ev)->any.time.tv_usec = stim.wMilliseconds*1000; }
+#else
+#error You need to define GII_EV_TIMESTAMP for this OS!
+#endif
+
+
 /*
 ******************************************************************************
  Internal standard handlers
