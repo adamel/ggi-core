@@ -60,7 +60,10 @@ int giiInit(void)
 	}
 
 	err = ggInit();
-	if (err != GGI_OK) return err;
+	if (err != GGI_OK) {
+		fprintf(stderr, "LibGII: unable to initialize LibGG\n");
+		return err;
+	}
 
 	err = ggLoadConfig(giiconffile, &_giiconfhandle);
 	if (err != GGI_OK) {
