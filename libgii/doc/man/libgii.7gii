@@ -1,0 +1,72 @@
+.TH "libgii" "7gii" "June 1999" "GGI" ""
+.SH NAME
+libgii \- A flexible library for input handling
+.SH DESCRIPTION
+.PP
+\fBLibGII\fR is an input library developed by the GGI Project <URL:http://www.ggi-project.org>.  Its design
+philosophy is similar to \fBLibGGI\fR, which deals with graphics
+output.
+.PP
+\fBLibGII\fR is based on the concept of \fIinput
+streams\fR, which virtualize access to the underlying input drivers.
+Events from various input devices are abstracted into easy-to-use
+structures.  \fBLibGII\fR also allows the application to join
+streams together, receiving input from an arbitrary combination of
+devices.
+.PP
+\fBLibGII\fR is a separate component from LibGGI, although LibGGI
+depends on \fBLibGII\fR for input purposes.  (LibGGI's input
+functions are simply wrappers for LibGII functions.)
+.SH ENVIRONMENT VARIABLES
+.PP
+The following outlines the environment variables, intended for the user,
+which affect the behaviour of LibGII:
+.TP
+.B \fBGII_INPUT\fR
+The default input source to use.  The format is:
+
+.nf
+\fI<input>\fR[:\fI<inputargs>\fR]
+.fi
+
+Multiple inputs can be specified by this notation:
+
+.nf
+(\fI<i1>\fR):(\fI<i2>\fR) ...
+.fi
+.TP
+.B \fBGGI_DEBUG\fR
+The debug level for \fBLibGII\fR:
+.RS
+.TP
+.B 0 or unset
+debug output is off; debugging is off
+.TP
+.B 255
+all debug output is on
+.RE
+
+You may also bitwise 'or' any of the following together:
+.RS
+.TP
+.B 2
+debug core
+.TP
+.B 32
+misc debugging output
+.TP
+.B 64
+debug dynamic library handling
+.TP
+.B 128
+debug event handling
+.RE
+.TP
+.B \fBGGI_DEBUGSYNC\fR
+Turn on synchronous debug output, flushing the output buffers
+before returning from \fBDPRINT\fR calls.
+.SH SEE ALSO
+
+\fIinputs.txt\fR (in the LibGII distribution) for details of specific input drivers.
+
+\fIenv.txt\fR for any updates to the information here.

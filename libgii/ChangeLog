@@ -1,3 +1,11 @@
+1999-06-06 Steve Cheng [steve@ggi-project.org]
+
+	* doc/libggi-api.sgml, doc/man/*.3gii, doc/man/Makefile.am
+	Added some new functions: giiEventSelect, giiEventsQueued
+	
+	* doc/libggi-user.sgml, doc/man/libgii.7gii
+	SGML'ized the env.txt file and some introductory text.
+
 1999-06-04 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in, gg/Makefile.am, gg/gglock.c, gg/gglock.h:
