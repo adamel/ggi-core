@@ -179,8 +179,44 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
+static void fbdev_send_expose_event(ggi_visual *vis)
+{
+	ggi_event ev;
+
+	ev.any.size   = sizeof(ggi_expose_event);
+	ev.any.type   = evExpose;
+	ev.any.origin = GII_EV_ORIGIN_NONE;
+	ev.any.target = GII_EV_TARGET_ALL;
+
+	ev.expose.x = ev.expose.y = 0;
+	ev.expose.w = LIBGGI_VIRTX(vis);
+	ev.expose.h = LIBGGI_VIRTY(vis);
+
+	if (vis->input) {
+		giiEventSend(vis->input, &ev);
+	}
+
+	DPRINT_EVENTS("display-fbdev: EXPOSE sent.\n");
+}
+
 int GGI_fbdev_flush(ggi_visual *vis, int tryflag)
 {
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+
+	/* Putting this here is far from ideal.  If the application
+	 * never calls ggiFlush (and when in SYNC mode, that is
+	 * perfectly OK), then it will never receive evExpose events.  
+	 *
+	 * But it can't be put into handle_switched_back() since that
+	 * function is called from a signal handler -- which could have
+	 * interrupted a "critical section" in the event queuing code.
+	 */
+
+	if (tryflag && ff->need_redraw) {
+		fbdev_send_expose_event(vis);
+		ff->need_redraw = 0;
+	}
+	 
 	return 0;
 }
 
