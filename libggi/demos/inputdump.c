@@ -72,7 +72,7 @@ static void show_pmove(ggi_visual_t vis, gii_pmove_event *ev)
 
 static void show_pbutton(ggi_visual_t vis, gii_pbutton_event *ev)
 {
-	fprintf(stderr, "button=%0x02x\n", ev->button);
+	fprintf(stderr, "button=0x%02x\n", ev->button);
 }
 
 static void show_valuator(ggi_visual_t vis, gii_val_event *ev)
@@ -101,9 +101,9 @@ static void show_devinfo(ggi_visual_t vis, gii_cmd_event *ev)
 	}
 	
 	fprintf(stderr, "short='%s' long='%s'\n"
-		"    axes=%d buttons=%d generate=0x%06x\n", 
+		"    axes=%d buttons=%d generate=0x%06x from=0x%08x\n", 
 		DI->shortname, DI->longname,
-		DI->num_axes, DI->num_buttons, DI->can_generate);
+		DI->num_axes, DI->num_buttons, DI->can_generate,ev->origin);
 
 	/* ask device for valuator info */
 
