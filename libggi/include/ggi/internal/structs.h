@@ -130,7 +130,7 @@ typedef struct ggi_extension {
 	char name[32];
 	int id;
 	int initcount;
-	int size;
+	size_t size;
 	int (*paramchange)(ggi_visual_t,int whatchanged);
 	struct ggi_extension *next,*prev;
 } ggi_extension;
