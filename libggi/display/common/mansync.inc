@@ -41,7 +41,7 @@
    that the application can ever open more than one visual
    should adopt the mansync_hook_with_a_clashpreventing_name
    scheme (but with a diffrent name obviously!)
-   (If you don't know what this is, have a look at ../X/* )
+   (If you don't know what this is, have a look at ../X/.*)
  
    All targets that uses mansync.inc and can only have one
    visual per application open at a time should have a
