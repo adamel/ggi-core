@@ -5,7 +5,7 @@ noinst_PROGRAMS = parsetarget time
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
         -I${top_builddir} ${extra_includes} ${X_CFLAGS}
 
-EXTRA_DIST = $(man_MANS) common.inc.c
+EXTRA_DIST = $(man_MANS)
 
 LIBGG = ${top_builddir}/gg/libgg.la
 
