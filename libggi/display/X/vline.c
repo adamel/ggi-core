@@ -228,7 +228,7 @@ int GGI_X_getvline_draw(ggi_visual *vis, int x, int y, int h, void *data)
 			(ximg->xoffset * ximg->bits_per_pixel)/8;
 		data8 = (uint8 *)data;
 		while (h--) {
-			memcpy(data, ximgptr,
+			memcpy(data8, ximgptr,
 				(unsigned)ximg->bits_per_pixel/8);
 			ximgptr += ximg->bytes_per_line;
 			data8 += ximg->bits_per_pixel/8;
