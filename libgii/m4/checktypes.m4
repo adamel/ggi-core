@@ -10,6 +10,12 @@ AC_CHECK_SIZEOF(long, 4)
 AC_CHECK_SIZEOF(long long, 8)
 AC_CHECK_SIZEOF(__int64)
 
+AC_CHECK_SIZEOF(ssize_t)
+AC_CHECK_SIZEOF(SSIZE_T, , [$ac_includes_default
+			    #ifdef HAVE_WINDOWS_H
+			    #include <windows.h>
+			    #endif])
+
 if test "x$cross_compiling" = "xyes"; then
   AC_MSG_WARN([
   You are using a cross-compiler, please set the SIZEOF_* defines in config.h
@@ -81,6 +87,19 @@ if test "x$have_64bit_int" = "xno"; then
 else
   GGI_DEFINE_INT64="#define"
   AC_MSG_RESULT(Using type $GGI_64 for 64-bit integers)
+fi
+
+
+AC_MSG_CHECKING([for ssize_t])
+if test "$ac_cv_sizeof_ssize_t" != "0"; then
+  AC_MSG_RESULT([yes])
+  AC_SUBST(SSIZE_T, [ssize_t])
+elif test "$ac_cv_sizeof_SSIZE_T" != "0"; then
+  AC_MSG_RESULT([using SSIZE_T])
+  AC_SUBST(SSIZE_T, [SSIZE_T])
+else
+  AC_MSG_RESULT([no, falling back to type long])
+  AC_SUBST(SSIZE_T, [long])
 fi
 
 ])
