@@ -118,29 +118,35 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap) {
 	XColor xcol;
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 
-	DPRINT("X setpalette.\n");
-
-	if (start == -1) start = 0;
-	if (colormap==NULL || start+len >xhook->nocols)
+	if (colormap==NULL || start+len >XLIB_PRIV(vis)->nocols)
 		return -1;
 
 	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
 
 	if (xhook->XLibLock++!=0)
-		{xhook->XLibLock--;return -EAGAIN;}     /* FIXME use spinlocks here !*/
+		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
 
 	for(i = start; i<start+len; i++) {
-		xcol.red   = vis->palette[i].r;
-		xcol.green = vis->palette[i].g;
-		xcol.blue  = vis->palette[i].b;
-		xcol.pixel = i;
-		xcol.flags = DoRed | DoGreen | DoBlue ;
-		XStoreColor(xhook->display, xhook->cmap, &xcol);
+		xcol.red  =vis->palette[i].r;
+		xcol.green=vis->palette[i].g;
+		xcol.blue =vis->palette[i].b;
+		xcol.pixel=i;
+		xcol.flags= DoRed | DoGreen | DoBlue ;
+		XStoreColor(xhook->display, xhook->cmap,&xcol);
+		XStoreColor(xhook->display, xhook->cmap2,&xcol);
 	}
 
-	XF86DGAInstallColormap(xhook->display, xhook->screen, xhook->cmap);
+	/* Work around a nasty DGA bug */
+	if (xhook->activecmap)
+		XF86DGAInstallColormap(xhook->display,
+				       xhook->screen, xhook->cmap);
+	else
+		XF86DGAInstallColormap(xhook->display,
+				       xhook->screen, xhook->cmap2);
 
-	xhook->XLibLock--;      /* FIXME Spinlocks ... */
+	xhook->activecmap = !xhook->activecmap;
+
+	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 
 	return 0;
 }
