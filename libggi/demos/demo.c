@@ -246,7 +246,7 @@ int main(int argc, char **argv)
 	
 	/* Pretty meaningless helpers used everywhere. */
 
-	int c,r,x,y,dx,dy,w,h,i,err;
+	int c,x,y,dx,dy,w,h,i,err;
 
 	int sx_5, sx_12;   /* 1/5 and 1/12 respectively */
 	int sy_5, sy_12;
@@ -472,8 +472,8 @@ int main(int argc, char **argv)
 		ggiSetGCBackground(vis, ggiMapColor(vis, &col));
 
 		/* Get some random starting point on the virtual screen. */
-		x=random()%vx;
-		y=random()%vy;
+		x=random() % vx;
+		y=random() % vy;
 		
 		ggiPuts(vis,x,y,"ggiPuts test!");
 
@@ -574,8 +574,8 @@ int main(int argc, char **argv)
 		col.g = random() & 0xFFFF;
 		col.b = random() & 0xFFFF;
 
-		x=random()%sx;
-		y=random()%(sy-8);
+		x=random() % sx;
+		y=random() % (sy-8);
 
 		ggiSetGCForeground(memvis, ggiMapColor(memvis, &col));
 		ggiPuts(memvis, 0, 0, "ggiXBLit !");
@@ -776,10 +776,10 @@ int main(int argc, char **argv)
 		col.g = random() & 0xFFFF;
 		col.b = random() & 0xFFFF;
 
-		x=random()%vx;
-		y=random()%vy;
-		w=random()%(vx-x)+1;
-		h=random()%(vy-y)+1;
+		x=random() % vx;
+		y=random() % vy;
+		w=random() % (vx-x) + 1;
+		h=random() % (vy-y) + 1;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawBox(vis,x,y,w,h);
@@ -801,10 +801,10 @@ int main(int argc, char **argv)
 		col.g = random() & 0xFFFF;
 		col.b = random() & 0xFFFF;
 
-		x=random()%vx;
-		y=random()%vy;
-		w=random()%vx;	/* really x2, y2 */
-		h=random()%vy;
+		x=random() % vx;
+		y=random() % vy;
+		w=random() % vx;	/* really x2, y2 */
+		h=random() % vy;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
 		ggiDrawLine(vis, x, y, w, h);
@@ -887,16 +887,17 @@ int main(int argc, char **argv)
 		col.g = random() & 0xFFFF;
 		col.b = random() & 0xFFFF;
 
-		r=random()%vy;
-		x=random()%(vx-r);
-		y=random()%(vy-r);
+		x=random() % vx;
+		y=random() % vy;
+		w=random() % (vx-x) + 1;
+		h=random() % (vy-y) + 1;
 
 		ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-		ggiDrawBox(vis, x, y, r, r);
+		ggiDrawBox(vis, x, y, w, h);
 
 		/* This will only _force_ an update every 1024 boxes.
 		 */
-		if ((i&0x3ff)==0x3ff) ggiFlush(vis);
+		if ((i & 0x3ff)==0x3ff) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
 
