@@ -1,0 +1,17 @@
+.TH "ggGetUserDir" 3 GGI
+.SH NAME
+\fBggGetUserDir\fR : Get user home directory
+.SH SYNOPSIS
+.nb
+#include <ggi/gg.h>
+
+const char * ggGetUserDir(void);
+.fi
+.SH DESCRIPTION
+\fBggGetUserDir\fR returns a path to the user's home directory, whatever
+it can be on a given system.  On unix systems it will be the \fBHOME\fR
+environment variable.
+.SH RETURN VALUE
+\fBggGetUserDir\fR returns a NULL-terminated string holding the path the
+the current user home directory.  This string is just a reference and
+\*fBmust not*\fR be freed.

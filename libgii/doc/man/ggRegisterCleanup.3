@@ -1,0 +1,27 @@
+.TH "ggRegisterCleanup" 3 GGI
+.SH NAME
+\fBggRegisterCleanup\fR, \fBggUnregisterCleanup\fR, \fBggCleanupForceExit\fR : Cleanup callback facilities
+.SH SYNOPSIS
+.nb
+#include <ggi/gg.h>
+
+typedef void (ggcleanup_func)(void *);
+
+int ggRegisterCleanup(ggcleanup_func *func, void *arg);
+
+int ggUnregisterCleanup(ggcleanup_func *func, void *arg);
+
+void ggCleanupForceExit(void);
+.fi
+.SH DESCRIPTION
+\fBggRegisterCleanup\fR registers a callback to be executed on exit. The
+\fBfunc\fRtion will be called with its \fBarg\fRument.
+
+\fBggUnregisterCleanup\fR cancels a callback installed with
+\fBggRegisterCleanup\fR.
+
+Once \fBggCleanupForceExit\fR is called, \fB_exit(2)\fR will be
+explicitly called after all cleanup callbacks.
+.SH RETURN VALUE
+\fBggRegisterCleanup\fR and \fBggUnregisterCleanup\fR return \fB0\fR on success, a
+negative error code otherwise.

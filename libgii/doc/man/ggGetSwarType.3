@@ -1,0 +1,94 @@
+.TH "ggGetSwarType" 3 GGI
+.SH NAME
+\fBggGetSwarType\fR : Get CPU features
+.SH SYNOPSIS
+.nb
+#include <ggi/gg.h>
+
+enum gg_swartype ggGetSwarType(void);
+.fi
+.SH DESCRIPTION
+\fBggGetSwarType\fR tells which specifc instruction sets the CPU
+handle. This is useful to choose at runtime a specific implementation
+of a very time-consuming routine.
+.SH RETURN VALUE
+\fBggGetSwarType\fR returns an integer in which each bit set means that a
+specific SWAR is available.
+.SH RECOGNIZED SWARS
+The following flags are defined for all architectures.  All of these
+flags can be OR'ed and are exclusive even between architecture.  Note
+at this stage of development some of these SIMD sets are not yet detected
+correctly.
+.TP
+\fBGG_SWAR_NONE\fR
+The CPU can run a vanilla C program. (hopefully!)
+
+.TP
+\fBGG_SWAR_32BITC\fR
+The CPU can perform 32-bit math fast enough to give an advantage over 
+16-bit math for software SWAR implementations.
+
+.TP
+\fBGG_SWAR_ALTIVEC\fR
+The CPU has an AltiVec matrix coprocessor (Motorolla G4.)
+
+.TP
+\fBGG_SWAR_SSE\fR
+The CPU supports Intel Streaming SIMD Extensions.
+
+.TP
+\fBGG_SWAR_SSE2\fR
+The CPU supports Intel Streaming SIMD Extensions Version 2.
+
+.TP
+\fBGG_SWAR_MMX\fR
+The CPU supports Intel Multimedia Extensions.
+
+.TP
+\fBGG_SWAR_MMXPLUS\fR
+The CPU supports Cyrix enhancements to Intel Multimedia Extensions.
+
+.TP
+\fBGG_SWAR_3DNOW\fR
+The CPU supports AMD 3DNOW! instructions (and thus, also MMX.)
+
+.TP
+\fBGG_SWAR_ADV3DNOW\fR
+The CPU supports AMD Advanced 3DNOW! instructions (and thus, also MMX.)
+
+.TP
+\fBGG_SWAR_MAX\fR
+The CPU supports PA-RISC MAX Instructions.
+
+.TP
+\fBGG_SWAR_SIGD\fR
+The CPU supports Microunity Mediaprocessor SIGD instructions.
+
+.PP
+Additionnaly, 64 bits architectures defines the following flags:
+.TP
+\fBGG_SWAR_64BITC\fR
+The CPU can perform 64-bit math fast enough to give an advantage over 
+32-bit and 16-bit math for software SWAR implementations.
+
+.TP
+\fBGG_SWAR_MVI\fR
+The CPU supports DEC (Compaq) Alpha Motion Video Instructions.
+
+.TP
+\fBGG_SWAR_MAX2\fR
+The CPU supports PA-RISC MAX2 Instructions.
+
+.TP
+\fBGG_SWAR_MDMX\fR
+The CPU supports MIPS Digital Media Extension (MaDMaX) Instructions.
+
+.TP
+\fBGG_SWAR_MAJC\fR
+The CPU supports SUN Microprocessor Architecture for Java Computing.
+
+.TP
+\fBGG_SWAR_VIS\fR
+The CPU supports the SUN Visual Instruction Set
+
+.PP
