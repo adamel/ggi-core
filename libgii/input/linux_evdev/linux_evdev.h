@@ -49,4 +49,5 @@ typedef struct {
 
 gii_event_mask GII_levdev_poll(struct gii_input *inp, void *arg);
 
-uint32 GII_levdev_key2label(struct gii_input *inp, unsigned short key);
+/* __u16 type OK here as should be defined when including linux/input.h */
+uint32 GII_levdev_key2label(struct gii_input *inp, __u16 key);

@@ -144,7 +144,7 @@ char **names[EV_MAX + 1] =
 
 static void init_devinfo(gii_input * inp)
 {
-	int i, n = 0;
+	unsigned int i, n = 0;
 	int _abs[5];
 
 	gii_levdev_priv *priv = inp->priv;

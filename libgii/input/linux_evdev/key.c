@@ -29,11 +29,64 @@
 #include "linux_evdev.h"
 
 
+
+
 uint32
-GII_levdev_key2label(struct gii_input *inp, unsigned short key)
+GII_levdev_key2label(struct gii_input *inp, __u16 key)
 {
 	uint32 label = GIIK_NIL;
 
+	if ((key >= KEY_1) && key <= KEY_9)
+		label = GIIUC_1 + (key - KEY_1);
+	if ((key >= KEY_F1) && key <= KEY_F10)
+		label = GIIK_F1 + (key - KEY_F1);
+	if ((key >= KEY_F14) && (key <= KEY_F20))
+		label = GIIK_F14 + (key - KEY_F14);
+	if ((key >= KEY_STOP) && (key <= KEY_MEDIA)) {
+		switch (key) {
+		case KEY_STOP:
+			label = GIIK_Stop;
+			break;
+		case KEY_UNDO:
+			label = GIIK_Undo;
+			break;
+		case KEY_FIND:
+			label = GIIK_Find;
+			break;
+		case KEY_HELP:
+			label = GIIK_Help;
+			break;
+		case KEY_MENU:
+			label = GIIK_Menu;
+			break;
+		case KEY_CANCEL:
+			label = GIIK_Cancel;
+			break;
+		default:
+			label = GIIK_Stop + (key - KEY_STOP);
+			break;
+		}
+	}
+	if ((key >= BTN_DIGI) && (key <= KEY_TWEN)) {
+		switch (key) {
+		case KEY_SELECT:
+			label = GIIK_Select;
+			break;
+		case KEY_CLEAR:
+			label = GIIK_Clear;
+			break;
+		case KEY_NEXT:
+			label = GIIK_Next;
+			break;
+		case KEY_BREAK:
+			label = GIIK_Break;
+			break;
+		default:
+			label = GIIK_Digi + (key - BTN_DIGI);
+			break;
+		}
+	}
+	if (label != GIIK_NIL) return label;
 	switch (key) {
 	case KEY_RESERVED:
 		label = GIIK_NIL;
@@ -41,33 +94,7 @@ GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 	case KEY_ESC:
 		label = GIIUC_Escape;
 		break;
-	case KEY_1:
-		label = GIIUC_1;
-		break;
-	case KEY_2:
-		label = GIIUC_2;
-		break;
-	case KEY_3:
-		label = GIIUC_3;
-		break;
-	case KEY_4:
-		label = GIIUC_4;
-		break;
-	case KEY_5:
-		label = GIIUC_5;
-		break;
-	case KEY_6:
-		label = GIIUC_6;
-		break;
-	case KEY_7:
-		label = GIIUC_7;
-		break;
-	case KEY_8:
-		label = GIIUC_8;
-		break;
-	case KEY_9:
-		label = GIIUC_9;
-		break;
+	/* KEY_1 to KEY_9 handled above */
 	case KEY_0:
 		label = GIIUC_0;
 		break;
@@ -212,36 +239,34 @@ GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 	case KEY_CAPSLOCK:
 		label = GIIK_CapsLock;
 		break;
-	case KEY_F1:
-		label = GIIK_F1;
+	case KEY_1:
+		label = GIIUC_1;
 		break;
-	case KEY_F2:
-		label = GIIK_F2;
+	case KEY_2:
+		label = GIIUC_2;
 		break;
-	case KEY_F3:
-		label = GIIK_F3;
+	case KEY_3:
+		label = GIIUC_3;
 		break;
-	case KEY_F4:
-		label = GIIK_F4;
+	case KEY_4:
+		label = GIIUC_4;
 		break;
-	case KEY_F5:
-		label = GIIK_F5;
+	case KEY_5:
+		label = GIIUC_5;
 		break;
-	case KEY_F6:
-		label = GIIK_F6;
+	case KEY_6:
+		label = GIIUC_6;
 		break;
-	case KEY_F7:
-		label = GIIK_F7;
+	case KEY_7:
+		label = GIIUC_7;
 		break;
-	case KEY_F8:
-		label = GIIK_F8;
+	case KEY_8:
+		label = GIIUC_8;
 		break;
-	case KEY_F9:
-		label = GIIK_F9;
+	case KEY_9:
+		label = GIIUC_9;
 		break;
-	case KEY_F10:
-		label = GIIK_F10;
-		break;
+	/* KEY_F1 to KEY_F10 handled above */
 	case KEY_NUMLOCK:
 		label = GIIK_NumLock;
 		break;
@@ -308,27 +333,7 @@ GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 	case KEY_F12:
 		label = GIIK_F12;
 		break;
-	case KEY_F14:
-		label = GIIK_F14;
-		break;
-	case KEY_F15:
-		label = GIIK_F15;
-		break;
-	case KEY_F16:
-		label = GIIK_F16;
-		break;
-	case KEY_F17:
-		label = GIIK_F17;
-		break;
-	case KEY_F18:
-		label = GIIK_F18;
-		break;
-	case KEY_F19:
-		label = GIIK_F19;
-		break;
-	case KEY_F20:
-		label = GIIK_F20;
-		break;
+	/* KEY_F14 to KEY_F20 handled above */
 	case KEY_KPENTER:
 		label = GIIK_PEnter;
 		break;
@@ -380,20 +385,18 @@ GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 	case KEY_MACRO:
 		label = GIIK_Macro;
 		break;
-#if 0
 	case KEY_MUTE:
-		label = GIIK_MUTE;
+		label = GIIK_Mute;
 		break;
 	case KEY_VOLUMEDOWN:
-		label = GIIK_VOLUMEDOWN;
+		label = GIIK_VolumeDown;
 		break;
 	case KEY_VOLUMEUP:
-		label = GIIK_VOLUMEUP;
+		label = GIIK_VolumeUp;
 		break;
 	case KEY_POWER:
-		label = GIIK_POWER;
+		label = GIIK_Power;
 		break;
-#endif
 	case KEY_KPEQUAL:
 		label = GIIK_PEqual;
 		break;
@@ -430,157 +433,6 @@ GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 		/* This is actually the Windows Menu key on PC-keyobards... */
 		label = GIIK_Compose;
 		break;
-
-	case KEY_STOP:
-		label = GIIK_Stop;
-		break;
-#if 0
-	case KEY_AGAIN:
-		label = GII;
-		break;
-	case KEY_PROPS:
-		label = GII;
-		break;
-#endif
-	case KEY_UNDO:
-		label = GIIK_Undo;
-		break;
-#if 0
-	case KEY_FRONT:
-		label = GII;
-		break;
-	case KEY_COPY:
-		label = GII;
-		break;
-	case KEY_OPEN:
-		label = GII;
-		break;
-	case KEY_PASTE:
-		label = GII;
-		break;
-#endif
-	case KEY_FIND:
-		label = GIIK_Find;
-		break;
-#if 0
-	case KEY_CUT:
-		label = GII;
-		break;
-#endif
-	case KEY_HELP:
-		label = GIIK_Help;
-		break;
-	case KEY_MENU:
-		label = GIIK_Menu;
-		break;
-#if 0
-	case KEY_CALC:
-		label = GII;
-		break;
-	case KEY_SETUP:
-		label = GII;
-		break;
-	case KEY_SLEEP:
-		label = GII;
-		break;
-	case KEY_WAKEUP:
-		label = GII;
-		break;
-	case KEY_FILE:
-		label = GII;
-		break;
-	case KEY_SENDFILE:
-		label = GII;
-		break;
-	case KEY_DELETEFILE:
-		label = GII;
-		break;
-	case KEY_XFER:
-		label = GII;
-		break;
-	case KEY_PROG1:
-		label = GII;
-		break;
-	case KEY_PROG2:
-		label = GII;
-		break;
-	case KEY_WWW:
-		label = GII;
-		break;
-	case KEY_MSDOS:
-		label = GII;
-		break;
-	case KEY_COFFEE:
-		label = GII;
-		break;
-	case KEY_DIRECTION:
-		label = GII;
-		break;
-	case KEY_CYCLEWINDOWS:
-		label = GII;
-		break;
-	case KEY_MAIL:
-		label = GII;
-		break;
-	case KEY_BOOKMARKS:
-		label = GII;
-		break;
-	case KEY_COMPUTER:
-		label = GII;
-		break;
-	case KEY_BACK:
-		label = GII;
-		break;
-	case KEY_FORWARD:
-		label = GII;
-		break;
-	case KEY_CLOSECD:
-		label = GII;
-		break;
-	case KEY_EJECTCD:
-		label = GII;
-		break;
-	case KEY_EJECTCLOSECD:
-		label = GII;
-		break;
-	case KEY_NEXTSONG:
-		label = GII;
-		break;
-	case KEY_PLAYPAUSE:
-		label = GII;
-		break;
-	case KEY_PREVIOUSSONG:
-		label = GII;
-		break;
-	case KEY_STOPCD:
-		label = GII;
-		break;
-	case KEY_RECORD:
-		label = GII;
-		break;
-	case KEY_REWIND:
-		label = GII;
-		break;
-	case KEY_PHONE:
-		label = GII;
-		break;
-	case KEY_CONFIG:
-		label = GII;
-		break;
-	case KEY_HOMEPAGE:
-		label = GII;
-		break;
-	case KEY_REFRESH:
-		label = GII;
-		break;
-	case KEY_EXIT:
-		label = GII;
-		break;
-	case KEY_MOVE:
-		label = GII;
-		break;
-#endif
-
 	case KEY_UNKNOWN:
 		label = GIIK_NIL;
 		break;
