@@ -517,7 +517,7 @@ int GGI_xf86dga_checkmode(ggi_visual * vis, ggi_mode * tm)
 ((SCREENHMM <= 0) ?  0 : (SCREENH * tm->dpp.x * 254 / SCREENHMM / 10))
 
 	if (!err) {
-		err = _ggi_figure_physz(tm,
+		err = _ggi_physz_figure_size(tm,
 					priv->x.physzflags,
 					&(priv->x.physz), SCREENDPIX,
 					SCREENDPIY, SCREENW, SCREENH);

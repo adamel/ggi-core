@@ -166,7 +166,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		return GGI_EARGREQ;
 	}	/* if */
 
-	if (_ggi_parse_physz(options[OPT_PHYSZ].result,
+	if (_ggi_physz_parse_option(options[OPT_PHYSZ].result,
 			     &(priv->physzflags), &(priv->physz)))
 	{
 		free(priv);

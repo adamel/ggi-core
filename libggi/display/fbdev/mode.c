@@ -806,7 +806,7 @@ do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 	 (mode->visible.d * mode->dpp.d * 254 / priv->orig_var.dim / 10))
 
 	if (!err) {
-		err = _ggi_figure_physz(mode, priv->physzflags, &(priv->physz),
+		err = _ggi_physz_figure_size(mode, priv->physzflags, &(priv->physz),
 					(signed)(DPI(width, x)),
 					(signed)(DPI(height,y)), 
 					mode->visible.x, mode->visible.y);

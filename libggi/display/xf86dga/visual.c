@@ -235,7 +235,7 @@ static int GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 	if (priv->x.xliblock == NULL)
 		goto out_freegc;
 
-	err = _ggi_parse_physz(options[OPT_PHYSZ].result,
+	err = _ggi_physz_parse_option(options[OPT_PHYSZ].result,
 			       &(priv->x.physzflags), &(priv->x.physz));
 	if (err != GGI_OK)
 		goto out_freegc;

@@ -345,7 +345,7 @@ int _ggi_x_fit_geometry(ggi_visual *vis, ggi_mode *tm,
 #define SCREENDPIY \
 ((screenhmm <= 0) ?  0 : (screenh * 254 / screenhmm / 10))
 
-        res = _ggi_figure_physz(suggest, priv->physzflags, &(priv->physz),
+        res = _ggi_physz_figure_size(suggest, priv->physzflags, &(priv->physz),
                                 (signed)SCREENDPIX,
 				(signed)SCREENDPIY,
 				(signed)screenw, 
