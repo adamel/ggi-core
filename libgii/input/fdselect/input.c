@@ -1,10 +1,10 @@
-/* 
+/* $Id$
 ******************************************************************************
 
-   Input-fdselect: initialization
+   fdselect inputlib - send information when filedescriptors become
 
-   Copyright (C) 1999 Alexander Peuchert      [peuc@comnets.rwth-aachen.de]
-   Some fixes (c) 1999 Andreas Beck           [becka@ggi-project.org]
+   Copyright (C) 1999 Alexander Peuchert	[peuc@comnets.rwth-aachen.de]
+   Copyright (C) 1999 Andreas Beck		[becka@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -123,7 +123,8 @@ static void send_devinfo(gii_input *inp)
 
 static int GII_fd_sendevent(gii_input *inp, gii_event *ev)
 {
-	if (ev->any.target != inp->origin && ev->any.target != GII_EV_TARGET_ALL) {
+	if (ev->any.target != inp->origin && ev->any.target
+	    != GII_EV_TARGET_ALL) {
 		/* not for us */
 		return GGI_EEVNOTARGET;
 	}
@@ -141,42 +142,28 @@ static int GII_fd_sendevent(gii_input *inp, gii_event *ev)
 	return GGI_EEVUNKNOWN;	/* Unknown command */
 }
 
+#define SKIPNONNUM(str)	while(!isdigit((int)(str)) && (str) != '\0'){str++;}
 static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 {
-	int curfd=0;
-	int run=1;
+	SKIPNONNUM(result);
 
-	/* atoi isn't sufficient, and strtol isn't standard. I'll just
-	 * make it myself.
-	 */
-	while(run) {
-		switch(*result++) {
-			case '0':
-			case '1':
-			case '2':
-			case '3':
-			case '4':
-			case '5':
-			case '6':
-			case '7':
-			case '8':
-			case '9': /* parse decimal */
-				curfd*=10;
-				curfd+=(*result-'0');
-				break;
-			case '\0': /* last char */ 
-				run=0;
-			case ' ':
-			case '\t':
-			case ',':
-			case ';': /* separators */
-				FD_SET(curfd,fdset);
-				if (curfd+1>*maxfd) *maxfd=curfd+1;
-				break;
-			default:
-				return -1;
+	while (*result != '\0') {
+		int curfd;
+		char *remain;
+		
+		curfd = strtol(result, &remain, 0);
+		if (remain == result) {
+			/* Parse error */
+			return -1;
 		}
+
+		FD_SET(curfd,fdset);
+		if (curfd+1 > *maxfd) *maxfd = curfd+1;
+
+		result = remain;
+		SKIPNONNUM(result);
 	}
+
 	return 0;
 }
 
@@ -201,36 +188,38 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 	inp->priv = priv;
-	priv->maxread=priv->maxwrite=priv->maxexcept=priv->maxfd=0;
+	priv->maxread = priv->maxwrite = priv->maxexcept = priv->maxfd = 0;
         FD_ZERO(&priv->readfds);
         FD_ZERO(&priv->writefds);
         FD_ZERO(&priv->exceptfds);
 
-	if (dosetup(fd_options[0].result,&priv->readfds  ,&priv->maxread)) {
+	if (dosetup(fd_options[0].result, &priv->readfds, &priv->maxread)) {
 		GIIDPRINT_MISC("input-fdselect: error parsing -read arguments\n");
 	}
-	if (priv->maxread>priv->maxfd) priv->maxfd=priv->maxread;
-	if (dosetup(fd_options[1].result,&priv->writefds ,&priv->maxwrite)) {
+	if (priv->maxread > priv->maxfd) priv->maxfd = priv->maxread;
+	if (dosetup(fd_options[1].result, &priv->writefds, &priv->maxwrite)) {
 		GIIDPRINT_MISC("input-fdselect: error parsing -write arguments\n");
 	}
-	if (priv->maxwrite>priv->maxfd) priv->maxfd=priv->maxwrite;
-	if (dosetup(fd_options[2].result,&priv->exceptfds,&priv->maxexcept)) {
+	if (priv->maxwrite > priv->maxfd) priv->maxfd = priv->maxwrite;
+	if (dosetup(fd_options[2].result, &priv->exceptfds,&priv->maxexcept)) {
 		GIIDPRINT_MISC("input-fdselect: error parsing -except arguments\n");
 	}
-	if (priv->maxexcept>priv->maxfd) priv->maxfd=priv->maxexcept;
+	if (priv->maxexcept > priv->maxfd) priv->maxfd = priv->maxexcept;
 
-	if (priv->maxfd<1) {
+	if (priv->maxfd < 1) {
 		GIIDPRINT_MISC("input-fdselect: no argument[s] given\n");
 		free(priv);
 		return -1;
 	}
 
 	inp->curreventmask = inp->targetcan = emInformation;
-	dosetup(fd_options[0].result,&(inp->fdset),&inp->maxfd);
+	dosetup(fd_options[0].result, &(inp->fdset), &inp->maxfd);
 	/* Add read fds */
 
-	if (priv->maxwrite||priv->maxexcept)	/* Oh - we have non-read FDs. Then we must poll. */
-		inp->flags|=GII_FLAGS_HASPOLLED;
+	if (priv->maxwrite || priv->maxexcept) {
+		/* Oh - we have non-read FDs. Then we must poll. */
+		inp->flags |= GII_FLAGS_HASPOLLED;
+	}
 
 	inp->GIIsendevent = GII_fd_sendevent;
 	inp->GIIeventpoll = GII_fd_poll;

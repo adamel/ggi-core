@@ -1,3 +1,14 @@
+1999-03-05 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/fdselect/input.c:
+	Some minor cleanups.
+
+1999-03-05 Andreas Beck [becka@ggi-project.org]
+
+	* input/fdselect/*:
+	Added preliminary fdselect target. Completely untested. Don't include
+	in build system yet !
+
 1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gg/plat.h:
