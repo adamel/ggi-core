@@ -209,7 +209,8 @@ int ggiInit(void)
 	if ((_ggiVisuals.mutex = ggLockCreate()) == NULL) {
 		fprintf(stderr,"LibGGI: unable to init core mutex.\n");
 		giiExit();
-		return GGI_UNKNOWN;
+		return /* GGI_UNKNOWN*/ -42;   /* HN 3.11.98 */
+#warning GGI_UNKNOWN is unknown. returning -42
 	}
 	_ggiVisuals.visuals = 0;
 	_ggiVisuals.visual = NULL;
