@@ -9,4 +9,4 @@ lk201_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${s
 
 inputlibdir = ${libdir}/ggi/input
 
-EXTRA_DIST = EXPSYMS
+EXTRA_DIST = EXPSYMS keytable.dat keysymShift.dat
