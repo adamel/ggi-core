@@ -27,7 +27,6 @@
 
 #include "cpuid.h"
 
-#ifndef HAVE_NO_SWARTYPE_IMPLEMENTATION
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
 enum gg_swartype swars_detected = 0;
@@ -616,7 +615,5 @@ enum gg_swartype ggGetSwarType(void)
 	cpuid_tested = 1;
 	return (swars_enabled & (swars_detected | GG_SWAR_NONE));
 }	/* ggGetSwarType */
-
-#endif
 
 #endif
