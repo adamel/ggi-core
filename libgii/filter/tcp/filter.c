@@ -34,6 +34,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 
 static int
 GII_tcp_handler(gii_input *inp, gii_event *event)
@@ -51,7 +54,7 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 
 	FD_ZERO(&fds);
 	if (priv->state == GIITCP_LISTEN) {
-		FD_SET(priv->listenfd, &fds);
+		FD_SET((unsigned)(priv->listenfd), &fds);
 		if (select(priv->listenfd + 1, &fds, NULL, NULL, &tv) <= 0) {
 			return 0;
 		}
@@ -63,7 +66,7 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 		return 0;
 	}
 
-	FD_SET(priv->fd, &fds);
+	FD_SET((unsigned)(priv->fd), &fds);
 	if (select(priv->fd + 1, NULL, &fds, NULL, &tv) <= 0) {
 		GIIDPRINT_EVENTS("filter-tcp: unable to write event\n");
 		return 0;
