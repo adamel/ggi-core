@@ -26,6 +26,7 @@
 */
 
 #include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
 
 #include <ggi/internal/gii-dl.h>
@@ -252,7 +253,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 	inp->priv = priv;
         
-	if (tolower(stdin_options[1].result[0]) != 'n') {
+	if (tolower((int)stdin_options[1].result[0]) != 'n') {
 		priv->ansikey=1;
 	} else {
 		priv->ansikey = 0;
@@ -260,7 +261,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	priv->rawmode = 0;
 #ifdef USE_TERMIOS
-	if (tolower(stdin_options[0].result[0]) == 'n') {
+	if (tolower((int)stdin_options[0].result[0]) == 'n') {
 		/* turn on `raw' mode (i.e. non-canonical mode) */
 		priv->rawmode = 1;
 		GII_stdin_setraw(inp);

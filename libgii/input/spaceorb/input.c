@@ -443,7 +443,7 @@ static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 
-	for (; *opt && isdigit(*opt); opt++) {
+	for (; *opt && isdigit((int)*opt); opt++) {
 		*val = ((*val) * 10) + ((*opt) - '0');
 	}
 
