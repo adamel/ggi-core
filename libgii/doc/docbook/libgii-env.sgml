@@ -1,0 +1,72 @@
+<chapter id="libgii-env">
+<title>Environment variables</title>
+
+<para>
+The following outlines the environment variables, intended for the user,
+which affect the behaviour of LibGII:
+
+<variablelist>
+
+<varlistentry>
+<term><EnVar>GII_INPUT</EnVar></term>
+
+<listitem>
+<para>
+The default input source to use.  The format is:
+<Synopsis>
+<Token><replaceable/input/</Token><Optional>:<Token><replaceable/inputargs/</Token></Optional>
+</Synopsis>
+</para>
+
+<para>
+Multiple inputs can be specified by this notation:
+<Synopsis>
+(<Token><replaceable/i1/</Token>):(<Token><replaceable/i2/</Token>) ...
+</Synopsis>
+</para>
+</listitem>
+</varlistentry>
+
+<varlistentry>
+<term><EnVar>GGI_DEBUG</EnVar></term>
+
+<listitem>
+
+<para>
+The debug level for <Application/LibGII/:
+
+<variablelist>
+<varlistentry><term>0 or unset</term>
+<listitem><para>debug output is off; debugging is off</para></listitem></varlistentry>
+<varlistentry><term>255</term>
+<listitem><para>all debug output is on</para></listitem></varlistentry>
+</variablelist>
+</para>
+
+<para>
+You may also bitwise 'or' any of the following together:
+<variablelist>
+<varlistentry><term>2</term><listitem><para>debug core</para></listitem></varlistentry>
+<varlistentry><term>32</term><listitem><para>misc debugging output</para></listitem></varlistentry>
+<varlistentry><term>64</term><listitem><para>debug dynamic library handling</para></listitem></varlistentry>
+<varlistentry><term>128</term><listitem><para>debug event handling</para></listitem></varlistentry>
+</variablelist>
+</para>
+</listitem>
+</varlistentry>
+
+<varlistentry>
+<term><EnVar>GGI_DEBUGSYNC</EnVar></term>
+<listitem>
+<para>
+Turn on synchronous debug output, flushing the output buffers
+before returning from <function/DPRINT/ calls.
+</para>
+</listitem>
+</varlistentry>
+</variablelist>
+
+</para>
+</chapter>
+
+

@@ -1,0 +1,15 @@
+<chapter id="gii-event-masks">
+<title/Event masks/
+
+<comment/should this be one whole chapter? it's not even finished/
+
+<para>
+<type/gii_event_mask/ is passed to various event handling functions to
+indicate which types of events the program is
+interested in.  They are similar to event types, but have a different
+prefix.  See <filename>gii/gii.h</> for possible masks.
+</para>
+
+
+</chapter>
+
