@@ -66,6 +66,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 #endif
 
 
+#if 0 /* generic-color does this, too! */
 /* Map pixel to color
  */
 int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
@@ -84,6 +85,7 @@ int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 
 	return 0;	
 }
+#endif
 
 #ifndef GGI_DGA_TARGET
 
