@@ -111,7 +111,7 @@ AC_PROG_RANLIB
 dnl Make Objective-C work with automake 1.7.x
 AM_CONDITIONAL([am__fastdepOBJC], false)
 
-LT_INIT([disable-static dlopen win32-dll])
+LT_INIT([disable-static win32-dll])
 
 dnl ========================================================================
 dnl Generate libtool
