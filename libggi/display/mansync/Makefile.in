@@ -3,9 +3,10 @@
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 
-SOURCES=visual.c child.c #pthread.c alarm.c
-# Choose one of child, pthread, or alarm.
+SOURCES=visual.c mansync.c
 
-SUBLIB=$(DIR)
+SHLIBLDLIBS = ${THREADLIBS}
+
+SUBLIB = mansync
 
 include ${top_srcdir}/Makerules
