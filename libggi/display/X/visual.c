@@ -23,20 +23,17 @@
 ***************************************************************************
 */
 
-#define USE_GII
-#define _BUILDING_LIBGII
-
 #include <stdlib.h>
 #include <dlfcn.h>
+
+#include <ggi/gii_source.h>	/* This MUST go first, or we get a name-clash 
+				 * with gii.h which is implicitly included below 
+				 */
 
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-#ifdef USE_GII
-#include <ggi/internal/gii.h>
 #include "../X_common/giievents.inc"
-#endif
-
 
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
@@ -139,7 +136,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opdisplay->getapi =GGI_X_getapi;
 	vis->opdisplay->setflags=GGI_X_setflags;
 
-#ifdef USE_GII
 	{
 		gii_input *inp;
 		DPRINT_MISC("gii starting\n");
@@ -178,12 +174,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		/* Now join the new event source in. */
 		vis->input=giiJoinInputs(vis->input,inp);
         }
-#else
-	/* Has Event management - traditional style */
-	vis->opdisplay->eventpoll=GGI_X_eventpoll;
-	vis->opdisplay->eventread=GGI_X_eventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
-#endif
 
 	out:
 	DPRINT_MISC("X-target fully up\n");

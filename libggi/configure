@@ -594,7 +594,7 @@ THREADLIBS=""
 THREADFLAGS=""
 
 sublib_libs=""
-dynload_libs=""
+dynload_libs="-lgii"
 libc_malloc_hook="auto"
 
 build_x_target="auto"
@@ -3800,28 +3800,8 @@ fi
 fi
 
 
-echo $ac_n "checking if we should build stdio inputlib""... $ac_c" 1>&6
-echo "configure:3805: checking if we should build stdio inputlib" >&5
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS stdin"
-  echo "$ac_t""yes" 1>&6
-else
-  echo "$ac_t""no" 1>&6
-fi
-
-echo $ac_n "checking if we should build pcjoy inputlib""... $ac_c" 1>&6
-echo "configure:3814: checking if we should build pcjoy inputlib" >&5
-if test "x$ac_cv_header_unistd_h" = "xyes" \
-     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
-  echo "$ac_t""yes" 1>&6
-else
-  echo "$ac_t""no" 1>&6
-fi
-
-
 echo $ac_n "checking if we should build x        target""... $ac_c" 1>&6
-echo "configure:3825: checking if we should build x        target" >&5
+echo "configure:3805: checking if we should build x        target" >&5
 if test "x$build_x_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3832,7 +3812,7 @@ else
 fi
 
 echo $ac_n "checking if we should build xlib     target""... $ac_c" 1>&6
-echo "configure:3836: checking if we should build xlib     target" >&5
+echo "configure:3816: checking if we should build xlib     target" >&5
 if test "x$build_xlib_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3843,7 +3823,7 @@ fi
 
 
 echo $ac_n "checking if we should build aa       target""... $ac_c" 1>&6
-echo "configure:3847: checking if we should build aa       target" >&5
+echo "configure:3827: checking if we should build aa       target" >&5
 if test "x$build_aa_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3853,7 +3833,7 @@ else
 fi
 
 echo $ac_n "checking if we should build fbdev    target""... $ac_c" 1>&6
-echo "configure:3857: checking if we should build fbdev    target" >&5
+echo "configure:3837: checking if we should build fbdev    target" >&5
 if test "x$build_fbdev_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3863,7 +3843,7 @@ else
 fi
 
 echo $ac_n "checking if we should build file     target""... $ac_c" 1>&6
-echo "configure:3867: checking if we should build file     target" >&5
+echo "configure:3847: checking if we should build file     target" >&5
 if test "x$build_file_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3873,7 +3853,7 @@ else
 fi
 
 echo $ac_n "checking if we should build glide    target""... $ac_c" 1>&6
-echo "configure:3877: checking if we should build glide    target" >&5
+echo "configure:3857: checking if we should build glide    target" >&5
 if test "x$build_glide_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3883,7 +3863,7 @@ else
 fi
 
 echo $ac_n "checking if we should build memory   target""... $ac_c" 1>&6
-echo "configure:3887: checking if we should build memory   target" >&5
+echo "configure:3867: checking if we should build memory   target" >&5
 if test "x$build_memory_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3893,7 +3873,7 @@ else
 fi
 
 echo $ac_n "checking if we should build monotext target""... $ac_c" 1>&6
-echo "configure:3897: checking if we should build monotext target" >&5
+echo "configure:3877: checking if we should build monotext target" >&5
 if test "x$build_monotext_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3903,7 +3883,7 @@ else
 fi
 
 echo $ac_n "checking if we should build multi    target""... $ac_c" 1>&6
-echo "configure:3907: checking if we should build multi    target" >&5
+echo "configure:3887: checking if we should build multi    target" >&5
 if test "x$build_multi_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3913,7 +3893,7 @@ else
 fi
 
 echo $ac_n "checking if we should build palemu   target""... $ac_c" 1>&6
-echo "configure:3917: checking if we should build palemu   target" >&5
+echo "configure:3897: checking if we should build palemu   target" >&5
 if test "x$build_palemu_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3923,7 +3903,7 @@ else
 fi
 
 echo $ac_n "checking if we should build sub      target""... $ac_c" 1>&6
-echo "configure:3927: checking if we should build sub      target" >&5
+echo "configure:3907: checking if we should build sub      target" >&5
 if test "x$build_sub_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3933,7 +3913,7 @@ else
 fi
 
 echo $ac_n "checking if we should build svga     target""... $ac_c" 1>&6
-echo "configure:3937: checking if we should build svga     target" >&5
+echo "configure:3917: checking if we should build svga     target" >&5
 if test "x$build_svga_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3944,7 +3924,7 @@ else
 fi
 
 echo $ac_n "checking if we should build vgagl    helper (used by svga target)""... $ac_c" 1>&6
-echo "configure:3948: checking if we should build vgagl    helper (used by svga target)" >&5
+echo "configure:3928: checking if we should build vgagl    helper (used by svga target)" >&5
 if test "x$build_vgagl_helper" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3954,7 +3934,7 @@ else
 fi
 
 echo $ac_n "checking if we should build tele     target""... $ac_c" 1>&6
-echo "configure:3958: checking if we should build tele     target" >&5
+echo "configure:3938: checking if we should build tele     target" >&5
 if test "x$build_tele_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3964,7 +3944,7 @@ else
 fi
 
 echo $ac_n "checking if we should build terminfo target""... $ac_c" 1>&6
-echo "configure:3968: checking if we should build terminfo target" >&5
+echo "configure:3948: checking if we should build terminfo target" >&5
 if test "x$build_terminfo_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3974,7 +3954,7 @@ else
 fi
 
 echo $ac_n "checking if we should build tile     target""... $ac_c" 1>&6
-echo "configure:3978: checking if we should build tile     target" >&5
+echo "configure:3958: checking if we should build tile     target" >&5
 if test "x$build_tile_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3984,7 +3964,7 @@ else
 fi
 
 echo $ac_n "checking if we should build trueemu  target""... $ac_c" 1>&6
-echo "configure:3988: checking if we should build trueemu  target" >&5
+echo "configure:3968: checking if we should build trueemu  target" >&5
 if test "x$build_trueemu_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -3994,7 +3974,7 @@ else
 fi
 
 echo $ac_n "checking if we should build dga      target""... $ac_c" 1>&6
-echo "configure:3998: checking if we should build dga      target" >&5
+echo "configure:3978: checking if we should build dga      target" >&5
 if test "x$build_dga_target" = "xno"; then
   echo "$ac_t""no" 1>&6
 else
@@ -4007,7 +3987,7 @@ INCLUDES='-I${top_srcdir}/include'
 
 
 echo $ac_n "checking for malloc in -lc""... $ac_c" 1>&6
-echo "configure:4011: checking for malloc in -lc" >&5
+echo "configure:3991: checking for malloc in -lc" >&5
 ac_lib_var=`echo c'_'malloc | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -4015,7 +3995,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lc  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 4019 "configure"
+#line 3999 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -4026,7 +4006,7 @@ int main() {
 malloc()
 ; return 0; }
 EOF
-if { (eval echo configure:4030: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:4010: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -4048,7 +4028,7 @@ else
 fi
 
 echo $ac_n "checking for dlopen in -lc""... $ac_c" 1>&6
-echo "configure:4052: checking for dlopen in -lc" >&5
+echo "configure:4032: checking for dlopen in -lc" >&5
 ac_lib_var=`echo c'_'dlopen | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -4056,7 +4036,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lc  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 4060 "configure"
+#line 4040 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -4067,7 +4047,7 @@ int main() {
 dlopen()
 ; return 0; }
 EOF
-if { (eval echo configure:4071: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:4051: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -4087,7 +4067,7 @@ else
   echo "$ac_t""no" 1>&6
 \
   echo $ac_n "checking for dlopen in -ldl""... $ac_c" 1>&6
-echo "configure:4091: checking for dlopen in -ldl" >&5
+echo "configure:4071: checking for dlopen in -ldl" >&5
 ac_lib_var=`echo dl'_'dlopen | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -4095,7 +4075,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-ldl  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 4099 "configure"
+#line 4079 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -4106,7 +4086,7 @@ int main() {
 dlopen()
 ; return 0; }
 EOF
-if { (eval echo configure:4110: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:4090: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -4130,7 +4110,7 @@ fi
 
 
 echo $ac_n "checking for __malloc_hook in -lc""... $ac_c" 1>&6
-echo "configure:4134: checking for __malloc_hook in -lc" >&5
+echo "configure:4114: checking for __malloc_hook in -lc" >&5
 ac_lib_var=`echo c'_'__malloc_hook | sed 'y%./+-%__p_%'`
 if eval "test \"`echo '$''{'ac_cv_lib_$ac_lib_var'+set}'`\" = set"; then
   echo $ac_n "(cached) $ac_c" 1>&6
@@ -4138,7 +4118,7 @@ else
   ac_save_LIBS="$LIBS"
 LIBS="-lc  $LIBS"
 cat > conftest.$ac_ext <<EOF
-#line 4142 "configure"
+#line 4122 "configure"
 #include "confdefs.h"
 /* Override any gcc2 internal prototype to avoid an error.  */
 /* We use char because int might match the return type of a gcc2
@@ -4149,7 +4129,7 @@ int main() {
 __malloc_hook()
 ; return 0; }
 EOF
-if { (eval echo configure:4153: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
+if { (eval echo configure:4133: \"$ac_link\") 1>&5; (eval $ac_link) 2>&5; } && test -s conftest; then
   rm -rf conftest*
   eval "ac_cv_lib_$ac_lib_var=yes"
 else
@@ -4234,11 +4214,6 @@ done
 DEFAULTSUBMAKEFILES=""
 for mfil in $DEFAULTSUBDIRS; do
   DEFAULTSUBMAKEFILES="$DEFAULTSUBMAKEFILES default/$mfil/Makefile"
-done
-
-INPUTSUBMAKEFILES=""
-for mfil in $INPUTSUBDIRS; do
-  INPUTSUBMAKEFILES="$INPUTSUBMAKEFILES input/$mfil/Makefile"
 done
 
 DISPMISCEXTSUBMAKEFILES=""
@@ -4350,7 +4325,6 @@ trap 'rm -fr `echo "Makefile
 Makerules
 display/Makefile
 default/Makefile
-input/Makefile
 $INPUTSUBMAKEFILES
 $DISPLAYSUBMAKEFILES
 $DEFAULTSUBMAKEFILES
@@ -4468,7 +4442,6 @@ CONFIG_FILES=\${CONFIG_FILES-"Makefile
 Makerules
 display/Makefile
 default/Makefile
-input/Makefile
 $INPUTSUBMAKEFILES
 $DISPLAYSUBMAKEFILES
 $DEFAULTSUBMAKEFILES

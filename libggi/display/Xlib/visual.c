@@ -23,18 +23,14 @@
 ***************************************************************************
 */
 
-#define USE_GII
-#define _BUILDING_LIBGII
-
 #include <stdlib.h>
+
+#include <ggi/gii_source.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-#ifdef USE_GII
-#include <ggi/internal/gii.h>
 #include "../X_common/giievents.inc"
-#endif
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
@@ -81,7 +77,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opdisplay->getapi =GGI_X_getapi;
 	vis->opdisplay->setflags=GGI_Xlib_setflags;
 
-#ifdef USE_GII
 	{
 		gii_input *inp;
 		DPRINT_MISC("gii starting\n");
@@ -120,12 +115,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		/* Now join the new event source in. */
 		vis->input=giiJoinInputs(vis->input,inp);
         }
-#else
-	/* Has Event management */
-	vis->opdisplay->eventpoll=GGI_X_eventpoll;
-	vis->opdisplay->eventread=GGI_X_eventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
-#endif
 
 	out:
 	return GGI_DL_OPDISPLAY;

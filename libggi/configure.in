@@ -36,7 +36,7 @@ THREADLIBS=""
 THREADFLAGS=""
 
 sublib_libs=""
-dynload_libs=""
+dynload_libs="-lgii"
 libc_malloc_hook="auto"
 
 dnl Targets
@@ -301,24 +301,6 @@ fi
 dnl ========================================================================
 dnl Check for targets
 
-AC_MSG_CHECKING(if we should build stdio inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS stdin"
-  AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
-fi
-
-AC_MSG_CHECKING(if we should build pcjoy inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes" \
-     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
-  AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
-fi
-
-
 AC_MSG_CHECKING(if we should build x        target)
 if test "x$build_x_target" = "xno"; then
   AC_MSG_RESULT(no)
@@ -566,11 +548,6 @@ for mfil in $DEFAULTSUBDIRS; do
   DEFAULTSUBMAKEFILES="$DEFAULTSUBMAKEFILES default/$mfil/Makefile"
 done
 
-INPUTSUBMAKEFILES=""
-for mfil in $INPUTSUBDIRS; do
-  INPUTSUBMAKEFILES="$INPUTSUBMAKEFILES input/$mfil/Makefile"
-done
-
 DISPMISCEXTSUBMAKEFILES=""
 for mfil in $DISPMISCEXTSUBDIRS; do
   DISPMISCEXTSUBMAKEFILES="$DISPMISCEXTSUBMAKEFILES extensions/misc/display/$mfil/Makefile"
@@ -581,7 +558,6 @@ Makefile
 Makerules
 display/Makefile
 default/Makefile
-input/Makefile
 $INPUTSUBMAKEFILES
 $DISPLAYSUBMAKEFILES
 $DEFAULTSUBMAKEFILES

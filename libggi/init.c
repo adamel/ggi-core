@@ -196,6 +196,12 @@ int ggiInit(void)
 		_ggi_memdebug_init = 1;
 	}
 #endif
+	err=giiInit();
+	if (err) {
+		fprintf(stderr,"LibGGI: couldn't initialize LibGII.\n");
+		return err;
+	}
+
 	_ggiLockInit(_ggiVisuals.mutex);
 	_ggiVisuals.visuals=0;
 	_ggiVisuals.visual=NULL;
@@ -253,6 +259,7 @@ int ggiExit(void)
 	}
 
 	_ggiFreeConfig();
+	giiExit();
 	_ggiLibIsUp=0;
 
 #ifdef HAVE_GGIMEMDEBUG
