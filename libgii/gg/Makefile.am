@@ -63,21 +63,28 @@ endif # ARCH_ALPHA
 EXTRA_DIST =
 
 include $(srcdir)/quad/quad.am
+if OS_SOLARIS
 extra_src = $(quad_src)
+GGEXPSYMS = EXPSYMS.quad
+else   
+extra_src =   
+GGEXPSYMS = EXPSYMS
+endif # OS_SOLARIS 
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
 	parse.c string.c time.c \
 	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src) $(dl_src) \
 	$(cleanup_src)
 
-libgg_la_LDFLAGS = $(extra_libraries) \
-	-version-info 0:9:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
+libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:9:0 -no-undefined \
+	-export-symbols $(srcdir)/$(GGEXPSYMS)
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
 			dl_win32.c win32lock.c task.c ptsched.c win32sched.c \
 			sigsched.c cleanup_stubs.c cleanup_win32.c
 
-EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h cleanup.h misc_win32.c
+EXTRA_DIST += EXPSYMS EXPSYMS.quad cleanup.h cpuid.h gglock.h \
+	misc_win32.c plat.h
 
 DIST_SUBDIRS = ggtick
