@@ -1,9 +1,9 @@
 /* $Id$
 ***************************************************************************
 
-   LibGG - General Module loading code
+   LibGG - General Module loading code and scope abstraction
 
-   Copyright (C) 2004  Eric Faurot [eric.faurot@gmail.com]
+   Copyright (C) 2004-2005  Eric Faurot [eric.faurot@gmail.com]
    Copyright (C) 1998  MenTaLguY   [mentalg@geocities.com]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -33,6 +33,14 @@
 #include <ggi/gg-queue.h>
 #include <ggi/internal/gg.h>
 #include <ggi/internal/gg_debug.h>
+
+/* 
+**  Implementaton notes: The number of live scopes can become rather
+**  high, considering that they can be used for a lot of things. The
+**  list implementation provided here is not really effecient. If it
+**  is heavily used, it might be a good idea to reimplement it with a
+**  hash table.
+*/
 
 #define	GG_SCOPE_CUSTOM 0
 #define	GG_SCOPE_DYNOBJ 1
@@ -65,14 +73,23 @@ struct _gg_custom_scope {
 #define APPEND_SCOPE(n)  GG_LIST_INSERT_HEAD(&scopes, n, entries)
 
 static GG_LIST_HEAD(scope_list, _gg_scope) scopes;
+static void * scopes_lock;
 
-int _ggScopeInit(void) {
+int _ggScopeInit(void)
+{
+	if ((scopes_lock = ggLockCreate()) == NULL) {
+		DPRINT_CORE("could not allocate scope mutex.\n");
+		return GGI_EUNKNOWN;
+	}
+	
 	GG_LIST_INIT(&scopes);
+	
 	return GGI_OK;
 }
 
 static struct _gg_scope *
-_new_scope(int type, const char * location, void * handle) {
+_new_scope(int type, const char * location, void * handle)
+{
 	struct _gg_scope   * res;
 	
 	switch(type) {
@@ -105,13 +122,20 @@ _new_scope(int type, const char * location, void * handle) {
 	return res;
 }
 
-gg_scope ggGetScope(const char *location) {
+gg_scope ggGetScope(const char *location)
+{
 	struct _gg_scope   * scope;
 	void * ret;
 	
 	DPRINT_SCOPE("ggGetScope(\"%s\")\n", location);
 	
-	/* See if it is already there */
+        /* 
+	**  Protect to ensure that:
+	**  - a scope will not arrive after we found it is not there,
+	**  - the selected scope is not destroyed before we can refcount it.
+	*/
+	
+	ggLock(scopes_lock);
 	
 	FOREACH_SCOPE(scope) {
 		if (strcmp(scope->location, location) == 0) {
@@ -131,27 +155,35 @@ gg_scope ggGetScope(const char *location) {
 		if (err != NULL) {
 			DPRINT_SCOPE("unable to open lib: %s\n", err);
 		}
+		ggUnlock(scopes_lock);
 		return NULL;
 	}
 	
 	DPRINT_SCOPE("new scope \"%s\" from library\n", location);
-	scope = _new_scope(GG_SCOPE_DYNOBJ, location, ret);
-	if (scope) goto ok;
-	
-	GGCLOSELIB(ret);
-	
-	/* Failed */
-	
-	return NULL;
+
+	if ((scope = _new_scope(GG_SCOPE_DYNOBJ, location, ret)) == NULL) {
+		DPRINT_SCOPE("could not allocate scope structure.\n");
+		GGCLOSELIB(ret);
+		ggUnlock(scopes_lock);
+		return NULL;
+	}
 	
 ok:
-	if(scope) scope->usage++;
+	scope->usage++;
+	ggUnlock(scopes_lock);
 	return (gg_scope)scope;
 }
 
 
-void ggDelScope(gg_scope scope) {
+void ggDelScope(gg_scope scope)
+{
 	struct _gg_scope *s = (struct _gg_scope *)scope;
+	
+	/*
+	**  Protect to ensure that the scope is not freed twice
+	*/
+	ggLock(scopes_lock);
+	
 	if(--s->usage == 0) {
 		switch(s->type) {
 		case GG_SCOPE_DYNOBJ:
@@ -168,11 +200,14 @@ void ggDelScope(gg_scope scope) {
 		free(s->location);
 		free(s);
 	}
+	
+	ggUnlock(scopes_lock);
 }
 
 
 
-void * ggFromScope(gg_scope scope, const char *symbol) {
+void * ggFromScope(gg_scope scope, const char *symbol)
+{
 	struct _gg_scope *s = (struct _gg_scope *)scope;
 	
 	switch(s->type) {
@@ -187,16 +222,24 @@ void * ggFromScope(gg_scope scope, const char *symbol) {
 }
 
 gg_scope ggNewScope(const char * location, void * handle,
-		    ggfunc_scope_get get, ggfunc_scope_del del) {
+		    ggfunc_scope_get get, ggfunc_scope_del del)
+{
 	struct _gg_custom_scope   * scope;
 	
 	DPRINT_SCOPE("ggNewScope(\"%s\", %p, %p, %p)\n", location, handle, get, del);
 	
-	/* See if it is already there */
+	/* 
+	**  Protect to ensure that:
+	**  - a scope will not arrive after we found it is not there,
+	**  - the selected scope is not destroyed before we can refcount it.
+	*/
+	
+	ggLock(scopes_lock);
 	
 	FOREACH_SCOPE((struct _gg_scope*)scope) {
 		if (strcmp(scope->location, location) == 0) {
 			DPRINT_SCOPE("scope \"%s\" exists\n", location);
+			ggUnlock(scopes_lock);
 			return NULL;
 		}
 	}
@@ -207,5 +250,7 @@ gg_scope ggNewScope(const char * location, void * handle,
 	scope->get = del;
 	scope->del = del;
 	scope->usage++;
+	ggUnlock(scopes_lock);
+	
 	return scope;
 }
