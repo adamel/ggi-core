@@ -80,7 +80,7 @@ static int _ggiLoadDL(const char *filename, const char *symprefix,
 		*nameptr = '\0';
 	}
 
-	hand.entry = ggGetSymbolAddress(hand.handle, symname);
+	hand.entry = (ggifunc_dlentry*)ggGetSymbolAddress(hand.handle, symname);
 	GGIDPRINT_LIBS("&(%s) = %p\n", symname, hand.entry);
 	if (hand.entry == NULL) {
 		ggFreeModule(hand.handle);
