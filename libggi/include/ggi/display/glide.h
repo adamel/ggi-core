@@ -29,8 +29,15 @@
 #ifndef _GGI_DISPLAY_GLIDE_H
 #define _GGI_DISPLAY_GLIDE_H
 
-#include <glide.h>
 #include <ggi/internal/ggi-dl.h>
+
+#ifdef HAVE_GLIDE_H
+#include <glide.h>
+#else
+#ifdef HAVE_GLIDE_GLIDE_H
+#include <glide/glide.h>
+#endif
+#endif
 
 #define GGIGLIDE_DEFAULT_VFREQ	70
 #define GGIGLIDE_DEFAULT_HFREQ	48
