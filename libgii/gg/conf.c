@@ -231,3 +231,36 @@ const char *ggMatchConfig(const void *conf, const char *name,const char *ver)
 
 	return (best == NULL) ? NULL : best->filename;
 }
+
+int ggConfigExpandAlias(void *confhandle, const char *list_in, 
+	char *list_out, size_t outmax) {
+	
+	char *current,*newcur;
+	const char *match;
+	char buffer[1024];
+	int loopcnt=0;
+	int matchlen,outremain;
+
+	if (outmax>0) *list_out='\0';
+	if (strlen(list_in)+1>outmax) return GGI_ENOMEM;
+	strcpy(list_out,list_in);
+	outremain=outmax-strlen(list_out)-1;
+
+	current=list_out;
+	while(*current) {
+		if (*current==':') {current++;continue;}
+		newcur=ggParseTarget(current,buffer,sizeof(buffer));
+		if (NULL==newcur) return GGI_EARGINVAL;
+		match=ggMatchConfig(confhandle, buffer, NULL);
+		if (match&&match[0]=='*') {
+			if (loopcnt++>100) return GGI_EARGINVAL; /* FIXME ELOOP */
+			matchlen=strlen(match+2);
+			if (outremain+newcur-current-matchlen>0) {
+				 memmove(current+matchlen,newcur,strlen(newcur)+1);
+				 memcpy(current,match+2,matchlen);
+				 outremain+=newcur-current-matchlen-1;
+			} else return GGI_ENOMEM;
+		} else current=newcur;
+	}
+	return 0;
+}

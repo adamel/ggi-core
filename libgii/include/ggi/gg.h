@@ -86,6 +86,9 @@ void ggFreeConfig(void *conf);
 const char *ggMatchConfig(const void *conf, const char *name,
 			  const char *version);
 
+int ggConfigExpandAlias(void *confhandle, const char *list_in,
+			char *list_out, size_t outmax);
+
 /*
 ******************************************************************************
  Dynamic module loading
