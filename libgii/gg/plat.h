@@ -43,6 +43,15 @@ extern void	*_gg_global_mutex;
 # define inline __inline__
 #endif
 
+#if (defined(__SVR4) || defined(__svr4) || defined(SVR4) || defined(svr4)) && !defined(__svr4__)
+# define __svr4__	1
+#endif
+
+#if (defined(__APPLE__) && defined(__MACH__)) && !defined(__darwin__)
+# define __darwin__	1
+#endif
+
+
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 # define CHAR_DIRDELIM '\\'
 # define STRING_DIRDELIM "\\"
@@ -58,13 +67,15 @@ extern void	*_gg_global_mutex;
 #   define _POSIX_C_SOURCE	199506L
 # endif
 
-/* Solaris */
-# if defined(sun)
+/* SYSTEM V Release IV systems (almost all commercial unices) */
+# if defined(__svr4__)
 #   define _POSIX_SOURCE
 
     /* on solaris, HAVE_DLOPEN isn't defined
      * although configure finds dlopen... */
-#   define HAVE_DLOPEN
+#   ifndef HAVE_DLOPEN
+#	define HAVE_DLOPEN
+#   endif
 # endif
 
 /* other posix systems */
