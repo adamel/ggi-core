@@ -1,7 +1,9 @@
-/* 
-   Graphics library for GGI. Pixels.
+/* $Id$
+***************************************************************************
 
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+  Graphics library for GGI. Pixels.
+
+  Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
 
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Library General Public
@@ -17,6 +19,7 @@
   License along with this library; if not, write to the Free
   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
+***************************************************************************
 */
 
 #include <string.h>
@@ -57,4 +60,3 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	}
 	return RC;
 }
-

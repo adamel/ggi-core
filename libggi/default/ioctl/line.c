@@ -1,8 +1,10 @@
 /* 
-   Graphics library for GGI.
+***************************************************************************
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+  Graphics library for GGI.
+
+  Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
+  Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
 
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Library General Public
@@ -18,6 +20,7 @@
   License along with this library; if not, write to the Free
   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
+***************************************************************************
 */
 
 #ifdef _AIX
@@ -60,4 +63,3 @@ int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 
 	return RC;
 }
-
