@@ -62,6 +62,9 @@
 /* Define to use pthreads for locking */
 #undef USE_THREADS
 
+/* Define to enable run-time debugging code */
+#undef DEBUG
+
 /* Define if your libc has a __malloc_hook */
 #undef HAVE_MALLOC_HOOK
 

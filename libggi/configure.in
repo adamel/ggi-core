@@ -31,6 +31,7 @@ if test "x$release" = "x"; then
 fi
 
 use_threads="auto"
+use_debug="yes"
 THREADLIBS=""
 THREADFLAGS=""
 
@@ -74,6 +75,10 @@ ggi_confdir="$enable_ggi_confdir")
 AC_ARG_ENABLE(threads,
 [  --disable-threads       don't use pthreads for locking, even if available],
 use_threads=$enableval)
+
+AC_ARG_ENABLE(debug,
+[  --disable-debug         don't build with run-time debugging (speed freaks)],
+use_debug=$enableval)
 
 dnl TARGETS:
 
@@ -539,6 +544,10 @@ if test "x$use_threads" = "xpthread"; then
   AC_DEFINE(USE_THREADS)
   THREADLIBS="-lpthread"
   THREADFLAGS="-D_REENTRANT"
+fi
+
+if test "x$use_debug" = "xyes"; then
+  AC_DEFINE(DEBUG)
 fi
 
 if test "x$libc_malloc_hook" = "xyes"; then
