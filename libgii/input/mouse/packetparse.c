@@ -25,7 +25,7 @@
 
 ******************************************************************************
 */
-
+#include "config.h"
 #include "mouse.h"
 #include <string.h>
 #include <unistd.h>

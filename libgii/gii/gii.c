@@ -35,6 +35,7 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 

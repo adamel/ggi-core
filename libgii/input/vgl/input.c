@@ -29,6 +29,7 @@
 #include <sys/fbio.h>
 #include <vgl.h>
 
+#include "config.h"
 #include "input-vgl.h"
 
 static gii_cmddata_getdevinfo devinfo =

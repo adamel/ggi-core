@@ -26,6 +26,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include "linux_evdev.h"
 #include <ggi/internal/gii.h>
 #include <stdlib.h>

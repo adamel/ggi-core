@@ -45,6 +45,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 
+#include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 

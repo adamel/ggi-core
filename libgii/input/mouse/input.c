@@ -24,7 +24,7 @@
 
 ******************************************************************************
 */
-
+#include "config.h"
 #include "mouse.h"
 #include <stdlib.h>
 #include <string.h>

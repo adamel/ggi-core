@@ -37,7 +37,7 @@
 #include <fcntl.h>
 
 #include <linux/joystick.h>
-
+#include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
 

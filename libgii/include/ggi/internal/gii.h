@@ -31,7 +31,6 @@
 
 #define _INTERNAL_LIBGII
 
-#include "config.h"
 #include <ggi/system.h>
 #include <ggi/events.h>
 

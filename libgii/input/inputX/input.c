@@ -28,6 +28,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/internal/gii.h>
 
 #include <stdio.h>
