@@ -1,4 +1,4 @@
-.TH "gg-errors" 3 "2004-11-13" "libgg-current" GGI
+.TH "gg-errors" 3 "2004-11-14" "libgg-current" GGI
 .SH NAME
 \fBgg-errors\fR, \fBgii-errors\fR, \fBggi-errors\fR : GGI error definitions
 .SH SYNOPSIS
@@ -43,6 +43,7 @@ GGI_ENOTFOUND         -31     /* The requested object was not found */
 GGI_EEXCLUSIVE        -32     /* Tried to get non-exclusive access to object
                                  which only supports exclusive access */
 GGI_ENOMATCH          -33     /* No matching entry found */
+GGI_ERANGE            -34     /* Out of range */
 
 GGI_EEVUNKNOWN        -40     /* Unknown event sent to input source */
 GGI_EEVNOTARGET       -41     /* No apropriate target for for sent event */
