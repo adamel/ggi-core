@@ -125,7 +125,7 @@ addfds_from_inp(gii_input *inp, fd_set *dest)
 	int i;
 	for (i = 0; i < inp->cache->maxfd; i++) {
 		if (FD_ISSET(i, &inp->cache->fdset)) {
-			FD_SET(i, dest);
+			FD_SET((unsigned)(i), dest);
 		}
 	}
 }
@@ -466,7 +466,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 				if (FD_ISSET(i, &allfds)) {
 					if (FD_ISSET(i, &fdcopyread)) {
 						/* fd was passed by app */
-						FD_SET(i, readfds);
+						FD_SET((unsigned)(i), readfds);
 					} else {
 						selectret--;
 					}
@@ -577,7 +577,7 @@ int giiEventSelect(gii_input *inp, gii_event_mask *mask, int n,
 			if (FD_ISSET(i, &allfds)) {
 				if (FD_ISSET(i, &fdcopyread)) {
 					/* fd was passed by app */
-					FD_SET(i, readfds);
+					FD_SET((unsigned)(i), readfds);
 				} else {
 					/* fd belongs only to a gii source */
 					selectret--;
@@ -694,7 +694,7 @@ void _giiUpdateCache(gii_input *inp)
 
 	FD_ZERO(&inp->cache->fdset);
 #ifdef USE_ASYNCPIPES
-	FD_SET(inp->cache->asyncpipes[0], &inp->cache->fdset);
+	FD_SET((unsigned)(inp->cache->asyncpipes[0]), &inp->cache->fdset);
 	inp->cache->maxfd = inp->cache->asyncpipes[0] + 1;
 #else
 	inp->cache->maxfd = 0;
@@ -711,7 +711,7 @@ void _giiUpdateCache(gii_input *inp)
 			for (i = 0; i < sourcemax; i++) {
 				if (FD_ISSET(i, &hlpfd)) {
 					GIIDPRINT_EVENTS("Found fd: %d \n", i);
-					FD_SET(i, &inp->cache->fdset);
+					FD_SET((unsigned)(i), &inp->cache->fdset);
 				}
 			}
 			if (sourcemax > inp->cache->maxfd) {
