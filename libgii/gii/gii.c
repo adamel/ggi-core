@@ -934,10 +934,36 @@ int	     giiQueryDeviceInfo(gii_input_t inp, uint32 origin, gii_cmddata_getdevin
 	return -1;
 }
 
+static gii_deviceinfo *giiFindDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin)
+{
+	struct gii_input *curr = inp;
+	gii_deviceinfo   *di;
+
+	do {
+		for(di=curr->devinfo;di;di=di->next)
+			if (number--==0) {
+				if (origin) *origin=di->origin;
+				return di;
+			}
+		curr = curr->next;
+	} while(curr != inp);	/* looped through once. */
+	return NULL;
+}
+
+int	     giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin, gii_cmddata_getdevinfo *info)
+{
+	gii_deviceinfo *di=giiFindDeviceInfoByNumber(inp,number,origin);
+	if (di) {
+		*info=*di->dev;return 0;
+	}
+	return -1;
+}
+
 int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info)
 {
 	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);
 	if (di) {
+		if (valnumber>=di->dev->num_axes) return -1;
 		*info=di->val[valnumber];return 0;
 	}
 	return -1;

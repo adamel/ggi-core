@@ -66,6 +66,7 @@ typedef struct joystick_hook
 
 /* ---------------------------------------------------------------------- */
 
+extern gii_cmddata_getdevinfo linux_joy_devinfo;
 
 static int GII_joystick_init(gii_input *inp, char *filename)
 {
@@ -134,6 +135,9 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 	if (priv->num_buttons > MAX_NR_JBUTTONS) {
 		priv->num_buttons = MAX_NR_JBUTTONS;
 	}
+
+	linux_joy_devinfo.num_axes   =priv->num_axes;
+	linux_joy_devinfo.num_buttons=priv->num_buttons;
 	
 	priv->fd = fd;
 	inp->priv = priv;
@@ -287,7 +291,7 @@ static gii_cmddata_getdevinfo linux_joy_devinfo =
 	0, 0				/* filled in later */
 };
 
-static gii_cmddata_getvalinfo linux_joy_valinfo[3] =
+static gii_cmddata_getvalinfo linux_joy_valinfo[MAX_NR_JAXES] =
 {
     {	0,				/* valuator number */
     	"Side to side",			/* long valuator name */
