@@ -72,6 +72,7 @@ static void _GGI_free_dbs(ggi_visual *vis)
 int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	int size = GT_SIZE(LIBGGI_GT(vis));
 
 	strcpy(arguments, "");
 
@@ -87,8 +88,7 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		return 0;
 
 	case 3: if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
-			sprintf(apiname, "generic-text-%d",
-				GT_SIZE(LIBGGI_GT(vis)));
+			sprintf(apiname, "generic-text-%d", size);
 			return 0;
 		} 
 		
@@ -103,9 +103,13 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 				"iplanar-2p" : "ilbm");
 			return 0;
 		}
-		
-		sprintf(apiname, "generic-linear-%d", 
-			GT_SIZE(LIBGGI_GT(vis)));
+
+		if ((size == 1 && (priv->flags & GGI_FBDEV_1BPP_REV)) ||
+		    (size == 4 && (priv->flags & GGI_FBDEV_4BPP_REV))) {
+			sprintf(apiname, "generic-linear-%d-r", size);
+		} else {
+			sprintf(apiname, "generic-linear-%d", size);
+		}
 		return 0;
 		
 	case 4:

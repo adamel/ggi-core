@@ -80,38 +80,45 @@ static char accel_prefix[] = "tgt-fbdev-";
 #define PREFIX_LEN	(sizeof(accel_prefix))
 
 typedef struct {
-	int   async;
 	char *str;
+	int   async;
+	int   flags;
 } accel_info;
 
 
 static accel_info accel_strings[] = {
-	{ 0, "kgicon-generic",},	/* no accel - check for KGIcon	*/
-	{ 0, NULL },			/* Atari Blitter		*/
-	{ 0, NULL },			/* Amiga Blitter                */
-	{ 0, NULL },			/* Cybervision64 (S3 Trio64)    */
-	{ 0, NULL },			/* RetinaZ3 (NCR 77C32BLT)      */
-	{ 1, "s3-virge" },		/* Cybervision64/3D (S3 ViRGE)	*/
-	{ 0, NULL },			/* ATI Mach 64GX family		*/
-	{ 0, NULL },			/* DEC 21030 TGA		*/
-	{ 0, NULL },			/* ATI Mach 64CT family		*/
-	{ 0, NULL },			/* ATI Mach 64CT family VT class */
-	{ 0, NULL },			/* ATI Mach 64CT family GT class */
-	{ 0, NULL },			/* Sun Creator/Creator3D	*/
-	{ 0, NULL },			/* Sun cg6			*/
-	{ 0, NULL },			/* Sun leo/zx			*/
-	{ 0, NULL },			/* IMS Twin Turbo		*/
-	{ 0, NULL },			/* 3Dlabs Permedia 2		*/
-	{ 1, "mga-2164w" },		/* Matrox MGA2064W (Millenium)	*/
-	{ 1, "mga-2164w" },		/* Matrox MGA1064SG (Mystique)	*/
-	{ 1, "mga-2164w" },		/* Matrox MGA2164W (Millenium II) */
-	{ 1, "mga-2164w" },		/* Matrox MGA2164W (Millenium II AGP)*/
-	{ 1, "mga-2164w" },		/* Matrox G100 (Productiva G100) */
-	{ 1, "mga-2164w" },		/* Matrox G200 (Myst, Mill, ...) */
-	{ 0, NULL },			/* Sun cgfourteen		 */
-	{ 0, NULL },			/* Sun bwtwo			 */
-	{ 0, NULL },			/* Sun cgthree			 */
-	{ 0, NULL }			/* Sun tcx			 */
+	{ "kgicon-generic", 0, 0 },	/* no accel - check for KGIcon	*/
+	{ NULL, 0, 0 },			/* Atari Blitter		*/
+	{ NULL, 0, 0 },			/* Amiga Blitter                */
+	{ NULL, 0, 0 },			/* Cybervision64 (S3 Trio64)    */
+	{ NULL, 0, 0 },			/* RetinaZ3 (NCR 77C32BLT)      */
+	{ NULL, 0, 0 },			/* Cybervision64/3D (S3 ViRGE)	*/
+	{ NULL, 0, 0 },			/* ATI Mach 64GX family		*/
+	{ NULL, 0, 0 },			/* DEC 21030 TGA		*/
+	{ NULL, 0, 0 },			/* ATI Mach 64CT family		*/
+	{ NULL, 0, 0 },			/* ATI Mach 64CT family VT class */
+	{ NULL, 0, 0 },			/* ATI Mach 64CT family GT class */
+	{ NULL, 0, 0 },			/* Sun Creator/Creator3D	*/
+	{ NULL, 0, 0 },			/* Sun cg6			*/
+	{ NULL, 0, 0 },			/* Sun leo/zx			*/
+	{ NULL, 0, 0 },			/* IMS Twin Turbo		*/
+	{ NULL, 0, 0 },			/* 3Dlabs Permedia 2		*/
+	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+	},				/* Matrox MGA2064W (Millenium)	*/
+	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+	},				/* Matrox MGA1064SG (Mystique)	*/
+	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+	},				/* Matrox MGA2164W (Millenium II) */
+	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+	},				/* Matrox MGA2164W (Millenium II AGP)*/
+	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+	},				/* Matrox G100 (Productiva G100) */
+	{ "mga-2164w", 1, GGI_FBDEV_4BPP_REV
+	},				/* Matrox G200 (Myst, Mill, ...) */
+	{ NULL, 0, 0 },			/* Sun cgfourteen		 */
+	{ NULL, 0, 0 },			/* Sun bwtwo			 */
+	{ NULL, 0, 0 },			/* Sun cgthree			 */
+	{ NULL, 0, 0 }			/* Sun tcx			 */
 };
 
 #define NUM_ACCELS	(sizeof(accel_strings)/sizeof(accel_info))
@@ -507,6 +514,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 	
 	priv->fb_ptr = NULL;
+	priv->flags = 0;
 	priv->dohalt = 1;
 	priv->autoswitch = 1;
 	priv->switchpending = 0;
@@ -708,8 +716,12 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 #ifdef HAVE_NEW_FBDEV
 	GGIDPRINT_MISC("display-fbdev: accel: %d, supported: %d\n",
 		       priv->orig_fix.accel, NUM_ACCELS);
-	if (priv->orig_fix.accel >= 0 && priv->orig_fix.accel < NUM_ACCELS &&
-	    accel_strings[priv->orig_fix.accel].str != NULL) {
+	if (priv->orig_fix.accel >= 0 && priv->orig_fix.accel < NUM_ACCELS) {
+		vis->needidleaccel = accel_strings[priv->orig_fix.accel].async;
+		priv->flags |= accel_strings[priv->orig_fix.accel].flags;
+		if (accel_strings[priv->orig_fix.accel].str == NULL) {
+			goto no_accel_lib;
+		}
 		priv->accel
 			= malloc(strlen(accel_strings[priv->orig_fix.accel].str)
 				 + PREFIX_LEN);
@@ -719,10 +731,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 		sprintf(priv->accel, "%s%s", accel_prefix,
 			accel_strings[priv->orig_fix.accel].str);
-		vis->needidleaccel = accel_strings[priv->orig_fix.accel].async;
 		GGIDPRINT_MISC("display-fbdev: Has accel: \"%s\"\n",
 			       accel_strings[priv->orig_fix.accel].str);
 	}
+  no_accel_lib:
 #endif /* HAVE_NEW_FBDEV */
 
 	/* Mode management */

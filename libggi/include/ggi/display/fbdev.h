@@ -59,6 +59,9 @@ typedef struct fbdev_hook
 	int   fbnum;
 	int   vtnum;
 	int   visidx;
+	int   flags;
+#define		GGI_FBDEV_1BPP_REV	1 /* 1bpp uses high-bit right */
+#define		GGI_FBDEV_4BPP_REV	1 /* 4bpp uses high-bit right */
 
 	struct fb_var_screeninfo var;
 	struct fb_fix_screeninfo fix;
