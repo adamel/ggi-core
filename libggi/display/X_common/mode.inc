@@ -5,7 +5,7 @@
 
    Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
    Copyright (C) 1998 Steve Cheng       [steve@ggi-project.org]
-   Copyright (C) 1997 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1998 Andreas Beck      [becka@ggi-project.org]
    Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
@@ -330,6 +330,11 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 	xhook->red_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
 	xhook->green_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
 	xhook->blue_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
+
+	/* we count on how much to shift _down_ a 32 bit value.*/
+	LIBGGI_PIXFMT(vis)->red_shift  =16+xhook->red_shift;	
+	LIBGGI_PIXFMT(vis)->green_shift=16+xhook->green_shift;	
+	LIBGGI_PIXFMT(vis)->blue_shift =16+xhook->blue_shift;	
 	LIBGGI_PIXFMT(vis)->depth=GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size=GT_SIZE(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->clut_mask = 0;
@@ -337,6 +342,22 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 		for (i=0; i < GT_DEPTH(tm->graphtype); i++)
 			LIBGGI_PIXFMT(vis)->clut_mask
 				= (LIBGGI_PIXFMT(vis)->clut_mask << 1) | 1;
+	}
+	LIBGGI_PIXFMT(vis)->stdformat=0;
+	/* FIXME ! check prerequisites right ! */
+	switch(tm->graphtype)
+	{
+		case GT_CONSTRUCT(8, GT_PALETTE, 8):
+			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_8a8i8;break;
+		case GT_CONSTRUCT(15, GT_TRUECOLOR, 16):
+			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_16a16r5g5b5A1;break;
+		case GT_CONSTRUCT(16, GT_TRUECOLOR, 16):
+			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_16a16r5g6b5;break;
+		case GT_CONSTRUCT(24, GT_TRUECOLOR, 24):
+			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_24a8b8g8r8;break;
+		case GT_CONSTRUCT(24, GT_TRUECOLOR, 32):
+			LIBGGI_PIXFMT(vis)->stdformat=GGI_DB_STD_32a32b8g8r8A8;break;
+
 	}
 	
 	DPRINT_MODE("X: Red,   shift: %ld, mask: 0x%x\n", xhook->red_shift, LIBGGI_PIXFMT(vis)->red_mask);

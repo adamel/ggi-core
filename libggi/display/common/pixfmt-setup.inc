@@ -36,6 +36,23 @@ static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
 	pixfmt->depth = GT_DEPTH(gt);
 	pixfmt->size  = GT_SIZE(gt);
 
+	pixfmt->stdformat=0;
+	/* FIXME ! check prerequisites right ! */
+	switch(gt)
+	{
+		case GT_CONSTRUCT(8, GT_PALETTE, 8):
+			pixfmt->stdformat=GGI_DB_STD_8a8i8;break;
+		case GT_CONSTRUCT(15, GT_TRUECOLOR, 16):
+			pixfmt->stdformat=GGI_DB_STD_16a16r5g5b5A1;break;
+		case GT_CONSTRUCT(16, GT_TRUECOLOR, 16):
+			pixfmt->stdformat=GGI_DB_STD_16a16r5g6b5;break;
+		case GT_CONSTRUCT(24, GT_TRUECOLOR, 24):
+			pixfmt->stdformat=GGI_DB_STD_24a8b8g8r8;break;
+		case GT_CONSTRUCT(24, GT_TRUECOLOR, 32):
+			pixfmt->stdformat=GGI_DB_STD_32a32b8g8r8A8;break;
+
+	}
+
 	switch (GT_SCHEME(gt)) {
 
 	case GT_PALETTE:
@@ -77,6 +94,7 @@ static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
 			return 0;
 		}
 	}
+
 
 	ggiPanic("SETUP_PIXFMT: called with unsupported graphtype!"
 		" (0x%08x)\n"

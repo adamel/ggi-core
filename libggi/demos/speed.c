@@ -526,7 +526,7 @@ parse_args(int argc,char **argv)
 int
 setup_mode(void)
 {
-	int err, i;
+	int err, i, j;
 	ggi_color map[256];
 	const ggi_directbuffer *buf;
 	const ggi_pixelformat *pixfmt;
@@ -585,7 +585,38 @@ setup_mode(void)
 			case blPixelLinearBuffer: 
 				printf("Layout: Linear Pixel Buffer\n");
 				printf("Stride=%d\n", buf->buffer.plb.stride);
-
+				printf("Pixelformat: (%d/%d bits) flags=%x stdform=%x\n",
+					buf->buffer.plb.pixelformat->depth,
+					buf->buffer.plb.pixelformat->size,
+					buf->buffer.plb.pixelformat->flags,
+					buf->buffer.plb.pixelformat->stdformat);
+				printf("Mask red   : %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->red_mask,
+					buf->buffer.plb.pixelformat->red_shift);
+				printf("Mask green : %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->green_mask,
+					buf->buffer.plb.pixelformat->green_shift);
+				printf("Mask blue  : %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->blue_mask,
+					buf->buffer.plb.pixelformat->blue_shift);
+				printf("Mask alpha : %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->alpha_mask,
+					buf->buffer.plb.pixelformat->alpha_shift);
+				printf("Mask clut  : %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->clut_mask,
+					buf->buffer.plb.pixelformat->clut_shift);
+				printf("Mask fg    : %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->fg_mask,
+					buf->buffer.plb.pixelformat->fg_shift);
+				printf("Mask bg    : %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->bg_mask,
+					buf->buffer.plb.pixelformat->bg_shift);
+				printf("Mask textur: %8x Shift:%2d\n",
+					buf->buffer.plb.pixelformat->texture_mask,
+					buf->buffer.plb.pixelformat->texture_shift);
+				for(j=0;j<buf->buffer.plb.pixelformat->size;j++)
+					printf("Bit %d: %08x\n",j,
+						buf->buffer.plb.pixelformat->bitmeaning[j]);
 				break;
 			default: 
 				printf("Layout: Unknown\n");
