@@ -32,4 +32,6 @@ pcjoy				input/pcjoy.@DLLEXT@
 # Filter libs ...
 #
 filter-mouse			filter/mouse.@DLLEXT@
+filter-key			filter/keytrans.@DLLEXT@
+filter-keytrans			filter/keytrans.@DLLEXT@
 filter-save			filter/save.@DLLEXT@

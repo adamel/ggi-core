@@ -78,7 +78,7 @@ int giiInit(void)
 {
 	int err;
 	const char *str;
-	char conffile[1024];
+	char *conffile;
 	
 	if (_giiLibIsUp>0) {
 		/* Initialize only at first call. */
@@ -98,6 +98,14 @@ int giiInit(void)
 		return GGI_EUNKNOWN;
 	}
 
+	if ( NULL== (conffile=malloc( strlen(giiGetConfDir())
+					+1
+					+strlen(GIICONFFILE)
+					+1)) ) {
+		fprintf(stderr,"LibGII: unable to allocate memory for config filename.\n");
+		ggExit();
+		return GGI_ENOMEM;
+	}
 	sprintf(conffile, "%s%c%s",
 		giiGetConfDir(), CHAR_DIRDELIM,	GIICONFFILE);
 	err = ggLoadConfig(conffile, &_giiconfhandle);
@@ -106,8 +114,10 @@ int giiInit(void)
 		ggExit();
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
 			conffile);
+		free(conffile);
 		return err;
 	}
+	free(conffile);
 
 	str = getenv("GGI_DEBUG");
 	if (str != NULL) {

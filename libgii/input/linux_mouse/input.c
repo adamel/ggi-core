@@ -360,7 +360,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			char appendstr[] = "/input/linux-mouse";
 
 			dirname = ggGetUserDir();
-			if (strlen(dirname) + sizeof(appendstr) < 2040) {
+			if (strlen(dirname) + sizeof(appendstr) < 2048) {
 				sprintf(fname, "%s%s", dirname, appendstr);
 				if (get_from_file(fname, protname, devname)
 				    == 0) {

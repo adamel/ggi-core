@@ -42,11 +42,6 @@ typedef struct mapentry {
 	uint32  symout,labelout,buttonout;	/* outgoing keyvalues */
 } mapping_entry;
 
-mapping_entry test[]={
-	{0,0,GIIK_NIL,GIIK_NIL,
-	 0,0,'A','A',GIIK_NIL}
-};
-
 typedef struct {
 	mapping_entry *table;
 	int numentries;
@@ -89,18 +84,21 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 		event->any.type!=evKeyRepeat)
 		return 0; /* No keyboard event - ignore it */
 
+	GIIDPRINT_MISC("filter-keymap: Key event - looking.\n");
+
 	for(x=priv->numentries,entry=priv->table;x--;entry++) {
 		GIIDPRINT_MISC("filter-keymap: Table.\n");
 		if ( (event->key.modifiers&entry->modifier_mask) == entry->modifier_value &&
 		     (entry->symin   ==GIIK_NIL || entry->symin   ==event->key.sym) && 
 		     (entry->labelin ==GIIK_NIL || entry->labelin ==event->key.label) && 
 		     (entry->buttonin==GIIK_NIL || entry->buttonin==event->key.button) ) {
+			GIIDPRINT_MISC("filter-keymap: Key event - got it - sending.\n");
 			fkey_send_key(inp,
 				event->key.type,
 				(event->key.modifiers&~entry->modifier_changemask)|entry->modifier_ormask,
-				(entry->buttonin==GIIK_NIL) ? event->key.button : entry->buttonin,
-				(entry->labelin ==GIIK_NIL) ? event->key.label  : entry->labelin,
-				(entry->symin   ==GIIK_NIL) ? event->key.sym    : entry->symin
+				(entry->buttonout==GIIK_NIL) ? event->key.button : entry->buttonout,
+				(entry->labelout ==GIIK_NIL) ? event->key.label  : entry->labelout,
+				(entry->symout   ==GIIK_NIL) ? event->key.sym    : entry->symout
 				);
 			return 1;
 		}
@@ -110,8 +108,10 @@ GII_fkey_handler(gii_input *inp, gii_event *event)
 
 static int GII_fkey_close(gii_input *inp)
 {
+	fkey_priv   *priv = inp->priv;
 	GIIDPRINT_MISC("GII_fkey_close(%p) called\n", inp);
 
+	free(priv->table);
 	free(inp->priv);
 
 	return 0;
@@ -153,9 +153,72 @@ static void send_devinfo(gii_input *inp)
 	_giiEvQueueAdd(inp, &ev);
 }
 
-static int fkey_loadmap(const char *args) {
-	if (!args) args="defaultpath";
-	return 1;	/* FIXME ! */
+static int fkey_doload(const char *filename,fkey_priv *priv) {
+
+	FILE *infile;
+	mapping_entry *new,mapbuf;
+	char buffer[2048];
+
+	GIIDPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
+		       filename ? filename : "(nil)");
+	if ( NULL==(infile=fopen(filename,"r")) ) {
+		return GGI_ENOFILE;
+	}
+	while(fgets(buffer,2048,infile)) {
+		if ( 10 != sscanf(buffer,"%i %i %i %i %i %i %i %i %i %i",
+			&mapbuf.modifier_mask,
+			&mapbuf.modifier_value,
+			&mapbuf.buttonin,
+			&mapbuf.labelin,
+			&mapbuf.symin,
+			&mapbuf.modifier_changemask,
+			&mapbuf.modifier_ormask,
+			&mapbuf.buttonout,
+			&mapbuf.labelout,
+			&mapbuf.symout
+			) ) continue;	/* Seems not a legal entry */
+		GIIDPRINT_MISC("filter-keymap have entry #%d\n",priv->numentries);
+		new=realloc(priv->table,(priv->numentries+1)*sizeof(mapping_entry));
+		if (new) {
+			priv->table=new;
+			priv->table[priv->numentries]=mapbuf;
+			priv->numentries++;
+		} else {
+			free(priv->table);
+			fclose(infile);
+			return GGI_ENOMEM;
+		}
+	}
+	fclose(infile);
+	return 0;
+}
+
+static int fkey_loadmap(const char *args,fkey_priv *priv) {
+
+	const char *dirname;
+	char fname[2048];
+	char appendstr[] = "/input/linux-mouse";
+
+	if (args) return fkey_doload(args,priv);
+
+	dirname = ggGetUserDir();
+	if (strlen(dirname) + sizeof(appendstr) < 2048) {
+		sprintf(fname, "%s%s", dirname, appendstr);
+		if (fkey_doload(fname,priv)
+		    == 0) {
+			return 0;
+		}
+	}
+
+	dirname = giiGetConfDir();
+	if (strlen(dirname) + sizeof(appendstr) < 2048) {
+		sprintf(fname, "%s%s", dirname, appendstr);
+		if (fkey_doload(fname,priv)
+		    == 0) {
+			return 0;
+		}
+	}
+	return 1;	/* Failure */
 }
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
@@ -168,9 +231,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv = malloc(sizeof(fkey_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
-	priv->table = &test[0];	/* TEST */
-	priv->numentries = 1;
-	fkey_loadmap(args);
+	priv->table = NULL;
+	priv->numentries = 0;
+	fkey_loadmap(args,priv);
 	
 	inp->priv       = priv;
 	inp->GIIhandler = GII_fkey_handler;

@@ -119,7 +119,9 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 		*(bp) = '\0';
 		if (buff[0] != CHAR_DIRDELIM) {
 			if ((fname = (char *) malloc(strlen(buff)
-						     +strlen(root)+2))
+						     +strlen(root)
+						     +strlen(STRING_DIRDELIM)
+						     +1))
 			    == NULL) {
 				return GGI_ENOMEM;
 			}

@@ -96,7 +96,9 @@ void _ggExitLocks(void)
 {
 
 /*	ARGH ! LibC seems to see the symbols from the dlopened pthreads and
-	causes a segfault, when it is gone ... AAAAAHHH ! [becka] */
+	causes a segfault, when it is gone ... AAAAAHHH ! [becka] 
+	This is why this code is disabled, though it would be "the right
+	thing to do". */
 #if 0
 	if (isup) dlclose(handle);
 #endif
