@@ -54,7 +54,7 @@ GGI_stubs_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 
 	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
 
-	size = (GT_SIZE(LIBGGI_GT(vis))*w+7)/8;
+	size = GT_ByPPP(w, LIBGGI_GT(vis));
 	if (size <= MAX_STACKBYTES) {
 		uint8 buf[MAX_STACKBYTES];
 
