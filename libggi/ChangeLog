@@ -17,6 +17,11 @@
 
 	* configure.in:
 	Don't build fbdev accels on old fbdev.
+	Check for linux/kdev_t.h, linux/kd.h and sys/kd.h.
+	Only check for linux/vt.h once.
+
+	* display/vcsa/visual.c:
+	Handle linux/vt.h and sys/vt.h properly.
 
 1999-05-17 Steve Cheng [steve@ggi-project.org]
 
