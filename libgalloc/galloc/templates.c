@@ -865,14 +865,15 @@ tmp1, compound, taghead, tmp2, state, privstate)
 }	/* ggiGACheck_template */
 
 
-int ggiGASet_template(ggi_visual_t vis, 
+int ggiGASet_template(ggi_visual_t vis,
 		      ggiGA_resource_list request,
-		      ggiGA_resource_list *result, 
+		      ggiGA_resource_list *result,
 		      struct ggiGA_template_state *state,
 		      void *privstate)
 {
 	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_list haslist = NULL;
+	ggiGA_resource_list resultlist = NULL;
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle tmp, compound, active, appendat;
 	ggiGA_taghead_t taghead;
@@ -880,14 +881,16 @@ int ggiGASet_template(ggi_visual_t vis,
 	LIB_ASSERT(request != NULL);
 	if (request == NULL) return GALLOC_ESPECIFY;
 
-	LIB_ASSERT(result != NULL /* FIXME: for this case. */)
+	if (result != NULL) {
+		LIB_ASSERT(result[0] != NULL);
+		resultlist = result[0];
+	}	/* if */
 
 	/* Decide if handle-preserving special case or not */
 	if ((result != NULL) && (request == result[0])) {
 		reqlist = request; /* Work directly with user handles. */
-	}
-	else {
-		ggiGACopyList(request, &reqlist); /* Work with a copy */  
+	} else {
+		ggiGACopyList(request, &reqlist); /* Work with a copy */
 	}
 
 	/* Ignore/turn off GA_STATE_NOCHANGE_FLAGS */
@@ -897,7 +900,7 @@ int ggiGASet_template(ggi_visual_t vis,
 		tmp = tmp->next;
 	}
 
-	rc = ggiGACheck_template(vis, reqlist, result, state, privstate);
+	rc = ggiGACheck_template(vis, reqlist, &resultlist, state, privstate);
 
 	/* Don't need this anymore (but don't empty result in special case.) */
 	if (reqlist != request) ggiGAEmptyList(&reqlist);
@@ -905,10 +908,12 @@ int ggiGASet_template(ggi_visual_t vis,
 	/* Just returning here gives identical behavior to ggiGACheck,
 	 * except for handling of immutable resources.  No fuss, no muss.
 	 */
-	if (rc != GALLOC_OK) return rc;
+	if (rc != GALLOC_OK) {
+		goto err0;
+	}
 
 	/* request was cleaned of parsing results, so recreate them. */
-	ggiGA_basic_parse_list(result[0]);
+	ggiGA_basic_parse_list(resultlist);
 
 	/* We need the masters referred to by the resources in result */
 	haslist = state->haslist;  
@@ -925,15 +930,15 @@ int ggiGASet_template(ggi_visual_t vis,
 	 * are at the same memory location.
 	 */
 	active = appendat = GA_RESLIST(vis);
-	tmp = result[0];
+	tmp = resultlist;
 	while ((tmp != NULL) && (appendat != NULL)) {
 		ggiGA_resource_handle mutual;
 
 		if (!(tmp->res_state & GA_STATE_NORESET)) break;
-		mutual = ggiGAPropsHandle(result[0], tmp);
+		mutual = ggiGAPropsHandle(resultlist, tmp);
 		if ((mutual != NULL) && (mutual != tmp) &&
 		    (ggiGAPropsHandle(active, appendat)
-		     != ggiGAHandle(active, result[0], mutual))) break;
+		     != ggiGAHandle(active, resultlist, mutual))) break;
 		tmp = tmp->next;
 		appendat = appendat->next;
 	};
@@ -950,20 +955,20 @@ int ggiGASet_template(ggi_visual_t vis,
 
 	do {
 	  char *foo = NULL;
-	  ggiGAanprintf(vis, result[0], 9000, "", &foo);
+	  ggiGAanprintf(vis, resultlist, 9000, "", &foo);
 	  fprintf(stderr, "preset = \n%s\n", foo);
 	  free(foo);
 	} while (0);
 #endif
 
-	tmp = result[0];
+	tmp = resultlist;
 	appendat = active = GA_RESLIST(vis);
 	while (tmp != NULL) {
 		if (ggiGAIsCap(tmp)) goto setact;
 
-		taghead = find_taghead(result[0], tmp);
-		compound = find_compound(result[0], tmp);
-		rc = (do_callback(vis, result[0], GA_CB_SET,
+		taghead = find_taghead(resultlist, tmp);
+		compound = find_compound(resultlist, tmp);
+		rc = (do_callback(vis, resultlist, GA_CB_SET,
 				  tmp, compound, taghead,
 				  tmp->master, state, privstate));
 		LIB_ASSERT(rc == GALLOC_OK);
@@ -977,11 +982,11 @@ setact:
 			ggiGA_resource_handle tmp2;
 			ggiGAFlagActive(tmp);
 
-			tmp2 = ggiGAPropsHandle(result[0], tmp);
+			tmp2 = ggiGAPropsHandle(resultlist, tmp);
 			if (tmp2 == tmp)
 				ggiGAAppend(tmp, &active);
 			else {
-				tmp2 = ggiGAHandle(active, result[0], tmp2);
+				tmp2 = ggiGAHandle(active, resultlist, tmp2);
 				ggiGAAddMutual(active, &tmp2);
 				/* The new mutual is flagged failed. */
 				ggiGAFlagSuccess(tmp2);
@@ -994,17 +999,17 @@ setact:
 	GA_RESLIST(vis) = active;
 
 	do {
-	  char *foo = NULL;
-	  ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
-	  fprintf(stderr, "setresult = \n%s\n", foo);
-	  free(foo);
+		char *foo = NULL;
+		ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
+		fprintf(stderr, "setresult = \n%s\n", foo);
+		free(foo);
 	} while (0);
 
 
 	/* Clean up the result list for use by the caller, by removing parsed 
 	 * state and master links which they have no business touching.
 	 */
-	tmp = result[0];
+	tmp = resultlist;
 	while (tmp) {
 		struct ggiGA_resource_props *props;
 
@@ -1020,8 +1025,16 @@ setact:
 	}
 
 	LIB_ASSERT(rc == GALLOC_OK);
-	if (rc != GALLOC_OK) return rc;
+	if (rc != GALLOC_OK) {
+		goto err0;
+	}
 
+	return rc;
+
+err0:
+	if (result == NULL) {
+		ggiGAEmptyList(&resultlist);
+	}
 	return rc;
 }	/* ggiGASet_template */
 
