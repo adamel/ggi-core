@@ -1,4 +1,4 @@
-.TH "libgg" 7 "2004-04-09" "branch_0_8" GGI
+.TH "libgg" 7 "2004-05-26" "libgg-0.8.x" GGI
 .SH NAME
 \fBlibgg\fR : Handy, portable wrappers for several basic OS features
 .SH DESCRIPTION
@@ -40,10 +40,6 @@ System and CPU detection utilities (\fBggGetSwarType\fR, \fBGG_HAVE_INT64\fR,
 \fBGG_LITTLE_ENDIAN\fR) to allow you to detect CPU endianness and the 
 presence of features such as SIMD instruction sets (e.g. MMX), and 
 to turn on/off or change SWARs for testing or as a workaround.
-
-Very basic overrun-proof string operations (\fBggstrlcpy\fR, \fBggstrlcat\fR)
-which are a horrible mess for cross-platform programs to map to 
-OS-local string functions/headers.
 
 Pluggable module management functions (\fBggLoadModule\fR, \fBggMLoadModule\fR,
 \fBggGetSymbolAddress\fR, \fBggFreeModule\fR) that allow you to create a plugin
