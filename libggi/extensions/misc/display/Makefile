@@ -35,15 +35,5 @@ SUBDIRS+=$(filter X,$(DISPLAY_TARGETS))
 include $(LIBGGI_TOPLEVEL)/Makerules
 
 install::
-ifeq ($(OS),IRIX)
-	mkdir -p $(INST_DLL)/display
-	cp -f $(DLLDIR)/*.so $(INST_DLL)/display
-else
-ifeq ($(OS),AIX)
-	mkdir -p $(INST_DLL)/display
-	cp -f $(DLLDIR)/*.so $(INST_DLL)/display
-else
-	install -d $(INST_DLL)/display
-	install dll/*.so $(INST_DLL)/display
-endif
-endif
+	$(MKDIR) $(INST_DLL)/display
+	$(INSTALL) dll/*.so $(INST_DLL)/display
