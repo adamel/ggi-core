@@ -241,10 +241,10 @@ ggi_visual *_ggiNewVisual(void)
 	vis->numknownext=0;
 	vis->extlist=NULL;
 	
-	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
-	LIBGGI_PIXFMT(vis)=_ggi_malloc(sizeof(ggi_pixelformat));
-	LIBGGI_APPLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
-	LIBGGI_PRIVLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
+	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_calloc(sizeof(ggi_mode));
+	LIBGGI_PIXFMT(vis)=_ggi_calloc(sizeof(ggi_pixelformat));
+	LIBGGI_APPLIST(vis)=_ggi_calloc(sizeof(ggi_db_list));
+	LIBGGI_PRIVLIST(vis)=_ggi_calloc(sizeof(ggi_db_list));
 	LIBGGI_APPLIST(vis)->num = LIBGGI_PRIVLIST(vis)->num = 0;
 	LIBGGI_APPLIST(vis)->first_targetbuf
 		= LIBGGI_PRIVLIST(vis)->first_targetbuf = -1;
