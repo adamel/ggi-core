@@ -36,7 +36,7 @@ static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
 {
 	gii_event ev;
 
-	if (dx || dy) {
+	if (dx || dy || dz || wheel) {
 		_giiEventBlank(&ev);
 
 		ev.pmove.size   = sizeof(gii_pmove_event);
@@ -58,30 +58,29 @@ static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
 static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
 {
 	gii_event ev;
+	uint32 mask;
+	uint32 changed = buttons ^ last;
+	int nr;
 
-	int mask, count;
-	int changed = buttons ^ last;
+	for (nr = 1, mask = 1; mask != 0; nr++, mask <<= 1) {
+		if (changed & mask) {
+			_giiEventBlank(&ev);
 
-	
-	/* change in button state ? */
+			if (buttons & mask) {
+				ev.pbutton.type = evPtrButtonPress;
+				MOUSE_PRIV(inp)->sent |= emPtrButtonPress;
+			} else {
+				ev.pbutton.type = evPtrButtonRelease;
+				MOUSE_PRIV(inp)->sent |= emPtrButtonRelease;
+			}			
 
-	for (mask = count = 1; mask > 0; mask <<= 1 , count++ )
-	if (changed & mask) {
-		int state = buttons & mask;
-
-		_giiEventBlank(&ev);
-
-		ev.pbutton.size = sizeof(gii_pbutton_event);
-		ev.pbutton.type = state ?
-			evPtrButtonPress : evPtrButtonRelease;
-		ev.pmove.origin = inp->origin;
-		ev.pmove.target = GII_EV_TARGET_ALL;
-
-		ev.pbutton.button = count;
-
-		_giiEvQueueAdd(inp, &ev);
-
-		MOUSE_PRIV(inp)->sent |= (1 << ev.any.type);
+			ev.pbutton.size = sizeof(gii_pbutton_event);
+			ev.pmove.origin = inp->origin;
+			ev.pmove.target = GII_EV_TARGET_ALL;
+			ev.pbutton.button = nr;
+			
+			_giiEvQueueAdd(inp, &ev);
+		}
 	}
 }
 
@@ -339,30 +338,72 @@ static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 {
 	int dx, dy, buttons;
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
-	static uint32 B_ps2[] = {
-		0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7
-	};
 
 	/* Check header byte. */
 	if ((buf[0] & 0xc0) != 0) {
-		DPRINT_EVENTS("Invalid PS2 packet\n");
+		DPRINT_EVENTS("Invalid PS/2 packet\n");
 		return 1;
 	}
 
-	buttons = B_ps2[(buf[0] & 0x07)];
+	buttons = (buf[0] & 0x07);
 
 	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
 	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
 
 	mouse_send_movement(inp, dx, dy, 0, 0);
-	mouse_send_buttons(inp, buttons, mpriv->button_state);
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+	}
 
 	mpriv->button_state = buttons;
 
-	DPRINT_EVENTS("Got PS2 packet\n");
+	DPRINT_EVENTS("Got PS/2 packet\n");
 
 	return 3;
 }
+
+
+/*
+***************************************************************************
+ MouseMan+ PS/2 protocol
+***************************************************************************
+*/
+
+static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
+{
+	int dx = 0, dy = 0, wheel = 0, buttons;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
+
+	/* Check header byte. */
+	if ((buf[0] & ~0x07) == 0xc8) {
+		/* Extended packet */
+		buttons = (buf[0] & 0x07)
+			| ((buf[2] & 0x10) ? 0x08 : 0); /* Fourth button */
+		wheel = ((buf[2] & 0x0f) < 0x08) ? (buf[2] & 0x0f)
+			: (buf[2] & 0x0f) - 16;
+	} else {
+		if ((buf[0] & 0xc0) != 0) {
+			DPRINT_EVENTS("Invalid MouseMan+ PS/2 packet\n");
+			return 1;
+		}
+		buttons = (buf[0] & 0x07)
+			| (mpriv->button_state & ~0x07); /* Fourth button */
+		dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
+		dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
+	}
+
+	mouse_send_movement(inp, dx, dy, 0, wheel);
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+	}
+
+	mpriv->button_state = buttons;
+
+	DPRINT_EVENTS("Got MouseMan+ PS/2 packet\n");
+
+	return 3;
+}
+
 
 parser_type _gii_mouse_parsers[] = {
 	{ { "null", NULL }, parse_null, 0 },
@@ -377,8 +418,8 @@ parser_type _gii_mouse_parsers[] = {
 	{ { "ms3", "IntelliMouse", "mman+", NULL }, parse_null },
 
 	{ { "ps2", "PS/2", NULL }, parse_ps2, 3 },
-	/* PS/2 MouseMan+ (unsupported) */
-	{ { "mman+ps2", "MouseManPlusPS/2", NULL }, parse_null },
+	/* PS/2 MouseMan+ */
+	{ { "mmanps2", "MouseManPlusPS/2", NULL }, parse_mmanps2, 3},
 	/* PS/2 IntelliMouse (unsupported) */
 	{ { "imps2", "IMPS/2", NULL }, parse_null },
 

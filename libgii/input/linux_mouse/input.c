@@ -64,7 +64,6 @@ typedef struct {
 	int oflag;  int lflag;
 
 	char *name;
-
 } MouseType;
 
 typedef struct {
@@ -83,78 +82,46 @@ typedef struct {
 /* ---------------------------------------------------------------------- */
 
 
-static MouseType T_microsoft =
-{
-	{ "Microsoft", "ms", NULL, },
-	B1200, C_NORM | CS7, I_NORM, 0, 0,
-	"ms"
-};
-
-static MouseType T_mousesys =
-{
-	{ "MouseSystems", "msc", NULL, },
-	B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
-	"msc"
-};
-
-static MouseType T_logitech = 
-{
-	{ "Logitech", "logi", NULL, },
-	B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
-	"logi"
-};
-
-static MouseType T_mmseries =
-{
-	{ "MMSeries", "mm", NULL, },
-	B1200, C_NORM | CS8 | PARENB | PARODD, I_NORM, 0, 0,
-	"logi"
-};
-	
-static MouseType T_sun =
-{
-	{ "sun", NULL, },
-	B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
-	"sun"
-};
-
-static MouseType T_busmouse =
-{
-	{ "BusMouse", "bm", NULL, },
-	-1, 0, 0, 0, 0,
-	"sun"
-};
-
-static MouseType T_mouseman =
-{
-	{  "MouseMan", "mman", NULL, },
-	B1200, C_NORM | CS7, I_NORM, 0, 0,
-	"mman"
-};
-
-static MouseType T_ps2 =
-{
- 	{ "PS/2", "ps2", NULL, },
-	-1, 0, 0, 0, 0,
- 	"ps2"
-};
-
-/* The Holy Table of Mouse Parsers
+/* The Holy Table of Mouse Types
 */
 
-static MouseType *mice_types[] =
+static MouseType mice_types[] =
 {
-	& T_microsoft, 
-	& T_mousesys,
-	& T_logitech,
-	& T_sun,
-	& T_mmseries,
-	& T_mouseman,
-	& T_busmouse,
-	& T_ps2,
-	
-	NULL,
+	{ { "Microsoft", "ms", NULL },
+	  B1200, C_NORM | CS7, I_NORM, 0, 0,
+	  "ms" },
+	{ { "MouseSystems", "msc", NULL },
+	  B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
+	  "msc" },
+	{ { "Logitech", "logi", NULL },
+	  B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
+	  "logi" },
+	{ { "MMSeries", "mm", NULL },
+	  B1200, C_NORM | CS8 | PARENB | PARODD, I_NORM, 0, 0,
+	  "logi" },
+	{ { "sun", NULL },
+	  B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
+	  "sun" },
+	{ { "BusMouse", "bm", NULL },
+	  -1, 0, 0, 0, 0,
+	  "sun" },
+	{ { "MouseMan", "mman", NULL },
+	  B1200, C_NORM | CS7, I_NORM, 0, 0,
+	  "mman" },
+	{ { "PS/2", "ps2", NULL },
+	  -1, 0, 0, 0, 0,
+	  "ps2" },
+	{ { "mmanps2", "MouseManPlusPS/2", NULL },
+	  -1, 0, 0, 0, 0,
+	  "mmanps2" },
+
+
+	/* Terminator */
+	{ { NULL },
+	  -1, 0, 0, 0, 0,
+	  NULL }
 };
+
 
 #define DEFAULT_MOUSE  0
 
@@ -166,8 +133,8 @@ static int find_mouse(char *name)
 {
 	int m, n;
 
-	for (m=0; mice_types[m] != NULL; m++) {
-		MouseType *mtype = mice_types[m];
+	for (m=0; mice_types[m].name != NULL; m++) {
+		MouseType *mtype = mice_types+m;
 		for (n=0; (n < MAX_MOUSE_NAMES) && 
 			     (mtype->names[n] != NULL); n++) {
 			if (strcasecmp(mtype->names[n], name) == 0) {
@@ -433,7 +400,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	mindex = find_mouse(protname);
 
-	mhook->type = mice_types[mindex];
+	mhook->type = mice_types + mindex;
 
 	if ((ret = do_mouse_open(inp, devname, dtr, rts, baud)) < 0) {
 		free(mhook);
