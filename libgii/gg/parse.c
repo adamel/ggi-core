@@ -63,7 +63,10 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 				continue;
 			}
 			tmpptr = lineptr;
+#if 0
 			SKIPNONWHITE(tmpptr);
+#endif
+			SKIPTOEND(tmpptr);
 			*tmpptr = '\0';
 			if ((tmpptr - lineptr) + 1 > ressize) {
 				return GGI_ENOMEM;
