@@ -22,16 +22,46 @@
  * 
 */
 
+#ifndef _GGI_AAVISUAL_H
+#define _GGI_AAVISUAL_H
+
 #include <aalib.h>
 #include "ggi-dl.h"
 
+#define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
+
 #define MANSYNC_CHILD
-#define MANSYNC_ISASYNC (((struct AAhooks *)LIBGGI_PRIVATE(vis))->isasync)
-#define MANSYNC_DOFLUSH _GGIdoflush(ahk)
+#define MANSYNC_ISASYNC ((AA_PRIV(vis))->isasync)
 
 #ifdef MANSYNC_CHILD
-#define MANSYNC_CHILDPID (((struct AAhooks *)LIBGGI_PRIVATE(vis))->syncpid)
-#define MANSYNC_OLDHANDLER (((struct AAhooks *)LIBGGI_PRIVATE(vis))->oldsynchandler)
+
+typedef struct {
+	ggi_visual	**visuals;
+	int		nrvisuals;
+	int		nrsync;
+} mansync_hook;
+
+/* This is defined in visual.c */
+extern mansync_hook mansync_aa_hook_with_a_clashpreventing_name;
+
+#define MANSYNC_CHILDPID ((AA_PRIV(vis))->syncpid)
+#define MANSYNC_OLDHANDLER ((AA_PRIV(vis))->oldsynchandler)
+
+#define MANSYNC_DOFLUSH { \
+	if (mansync_aa_hook_with_a_clashpreventing_name.nrsync) { \
+		int i = 0; \
+		while (i < mansync_aa_hook_with_a_clashpreventing_name.nrvisuals) { \
+			if (!AA_PRIV(mansync_aa_hook_with_a_clashpreventing_name.visuals[i])->isasync) { \
+				_GGIdoflush(AA_PRIV(mansync_aa_hook_with_a_clashpreventing_name.visuals[i])); \
+			} \
+			i++; \
+		} \
+	} \
+}
+#elif defined(MANSYNC_PTHREAD)
+#define MANSYNC_DOFLUSH _GGIdoflush(AA_PRIV(vis))
+#else
+#define MANSYNC_DOFLUSH #error NEED TO DEFINE MANSYNC_PTHREAD or MANSYNC_CHILD
 #endif
 
 
@@ -47,4 +77,5 @@ struct AAhooks {
 	ggi_color *colormap;
 };
 
-#define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
+
+#endif

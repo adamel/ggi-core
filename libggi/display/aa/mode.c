@@ -117,17 +117,39 @@ int _GGIdoflush(struct AAhooks *aahook)
 static struct AAhooks *ahk;
 #include "../common/mansync.inc"
 
+#ifdef MANSYNC_CHILD
 int GGIflush(ggi_visual *vis)
 {
-	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-	   _mansync_start(vis);
+        if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+                if (!mansync_aa_hook_with_a_clashpreventing_name.nrsync) {
+                        _mansync_start(vis);
+                        DPRINT("_mansync_start() called!\n");
+                } else
+                        MANSYNC_ISASYNC = 0;
+                mansync_aa_hook_with_a_clashpreventing_name.nrsync++;
+        } else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+                mansync_aa_hook_with_a_clashpreventing_name.nrsync--;
+                if (!mansync_aa_hook_with_a_clashpreventing_name.nrsync)
+                        _mansync_stop(vis);
+                else
+                        MANSYNC_ISASYNC = 1;
+        }
 
-	else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-	     _mansync_stop(vis);
+        return _GGIdoflush(AA_PRIV(vis));
+}
+#else
+int GGIflush(ggi_visual *vis)
+{
+	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+		_mansync_start(vis);
+
+	} else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+		_mansync_stop(vis);
+	}
 
 	return MANSYNC_ISASYNC;
 }
-
+#endif
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct AAhooks *aahook; 
@@ -144,15 +166,20 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_FB_LINEAR(vis)=NULL;
 		LIBGGI_FB_LINEAR_SIZE(vis)=0;
 	}
-
+	
+	if (tm->virt.x != GGI_AUTO) aa_defparams.width  = tm->virt.x;
+	if (tm->virt.y != GGI_AUTO) aa_defparams.height = tm->virt.y;
+	
     	aahook->context=aa_autoinit(&aa_defparams);
+
 	tm->virt.x=aa_imgwidth (aahook->context);
 	tm->virt.y=aa_imgheight(aahook->context);
+	
 	LIBGGI_FB_LINEAR(vis)=aa_image(aahook->context);
 	LIBGGI_FB_LINEAR_SIZE(vis)=tm->virt.x*tm->virt.y;
 	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
 	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);
-
+	
 	_GGIdoflush(ahk=aahook);
 
 	if (!(aahook->isasync))
@@ -173,13 +200,18 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 	
-	if(tm->graphtype==GGI_AUTO) tm->graphtype=GT_8BIT;
+	if(tm->graphtype==GT_AUTO) tm->graphtype=GT_8BIT;
 	if(tm->graphtype!=GT_8BIT) err = -1;
 
 	if(	(tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
 		(tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO))
 		{ err = -1; }
 	tm->dpp.x = tm->dpp.y = 1;
+	
+	if (tm->virt.x == GGI_AUTO) tm->virt.x= 80;	// look at aalib-1.x:aalib.c
+	if (tm->virt.y == GGI_AUTO) tm->virt.y= 25; // look at aalib-1.x:aalib.c
+	if (tm->visible.x == GGI_AUTO) tm->visible.x= tm->virt.x;
+	if (tm->visible.y == GGI_AUTO) tm->visible.y= tm->virt.y;
 
 	/* FIXME: Still doesn't check visible and virt size */
 
