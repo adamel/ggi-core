@@ -25,22 +25,49 @@
 #ifndef _GGI_INTERNAL_GII_H
 #define _GGI_INTERNAL_GII_H
 
+#include <ggi/events.h>
 #include <ggi/internal/internal.h>
+
+#define GII_QUEUE_SIZE      8192
+#define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - sizeof(ggi_event) - 1)
+
+/* The threshold the point where events wrap back to the start of the
+ * buffer.  Events are stored in the buffer in whole; they do not get
+ * split in half at the end of the buffer.  Instead, the event that
+ * crosses the threshold will physically be the last, and the next event
+ * has offset 0 in the buffer.
+ *
+ * Corollary: head is always <= Q_THRESHOLD.
+ */
+
+typedef struct gii_ev_queue {
+	int count;	/* number of events in the buffer */
+	int head;	/* offset into buf[] where next event is put */
+	int tail;	/* offset into buf[] of last event */
+	uint8 buf[GII_QUEUE_SIZE];
+} gii_ev_queue;
+
+typedef struct gii_ev_queue_set {
+	ggi_event_mask seen;
+	gii_ev_queue * queues[evLast];
+} gii_ev_queue_set;
+
+typedef ggi_dlhandle	gii_dlhandle;	/* FIXME ! */
 
 typedef struct gii_input {
 	unsigned int		version;
 	ggi_mutex		mutex;        /* Lock when changing.. */
 	struct gii_input *next,*prev;        /* Ring structure */
 
-	ggi_dlhandle		*dlhand;	/* for closing */
+	gii_dlhandle		*dlhand;	/* for closing */
 
 	uint32			origin;
 	int 			maxfd;
 	fd_set			fdset;
-	ggi_event_mask		curreventmask;
+	ggi_event_mask		curreventmask,targetcan;
+	gii_ev_queue_set	*queue;
 
-	ggi_event_mask		(*GIIeventpoll)(struct gii_input *vis,ggi_event_mask mask,struct timeval *t);
-	int			(*GIIeventread)(struct gii_input *vis,ggi_event *ev,ggi_event_mask mask);
+	ggi_event_mask		(*GIIeventpoll)(struct gii_input *vis);
 	int			(*GIIseteventmask)(struct gii_input *vis, ggi_event_mask evm);
 	ggi_event_mask		(*GIIgeteventmask)(struct gii_input *vis);
 	int			(*GIIgetselectfdset)(struct gii_input *vis, fd_set *readfds);
@@ -52,5 +79,12 @@ typedef struct gii_input {
 typedef struct gii_input *gii_input_t;
 
 #include <ggi/gii.h>
+
+/* Internal API calls
+ */
+
+void			_giiEventBlank(ggi_event *ev);
+int			_giiEvQueueAdd(gii_input *inp, ggi_event *ev);
+struct gii_input	*_giiInputAlloc(void);
 
 #endif /* _GGI_INTERNAL_GII_H */

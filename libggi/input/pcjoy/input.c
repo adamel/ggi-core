@@ -83,82 +83,64 @@ static void _GII_pcjoy_getnew(struct joyinfo *joy)
 	}
 }
 
-ggi_event_mask GII_pcjoy_poll(struct gii_input *inp,ggi_event_mask mask,
-				struct timeval *t)
+ggi_event_mask GII_pcjoy_poll(struct gii_input *inp)
 {
 	struct joyinfo *joy=inp->priv;
 	ggi_event_mask rc=0;
+	ggi_event ev;
 	int x;
 	
-	DPRINT_MISC("input-pcjoy: poll(%p,%08x,%d.%06ds);\n",
-			inp,mask,t->tv_sec,t->tv_usec);
+	DPRINT_MISC("input-pcjoy: poll(%p);\n",inp);
+
+	/* Get new data first. */
+	_GII_pcjoy_getnew(joy);
 
 	if (memcmp(&joy->new,&joy->last,sizeof(joy->last))==0)
-		_GII_pcjoy_getnew(joy);
-
-	if ((joy->new.button&joy->last.button)!=joy->new.button) 
-		rc|=emKeyRelease;
-	if ((joy->new.button&joy->last.button)!=joy->last.button) 
-		rc|=emKeyPress;
-
-	for(x=0;x<4;x++) 
-		if (joy->last.axis[x]!=joy->new.axis[x])
-			rc|=emValAbsolute;
-			
-	return rc;
-}
-
-int GII_pcjoy_read(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
-{
-	unsigned char buf;
-	struct joyinfo *joy=inp->priv;
-	int x;
-	struct timeval t={0,0};
-	
-	while(!GII_pcjoy_poll(inp,mask,&t)) _ggi_usleep(1000);
+		return 0;	/* Nothing happened */
 
 	for(x=0;x<4;x++)
 		if ((joy->last.button&(1<<x))!=(joy->new.button&(1<<x)))
 		{
-			ev->size=sizeof(ggi_key_event);
-			ev->key.type=(joy->new.button&(1<<x)) ?
+			_giiEventBlank(&ev);
+			ev.key.size=sizeof(ggi_key_event);
+			ev.key.type=(joy->new.button&(1<<x)) ?
 				evKeyPress : evKeyRelease;
+			rc |= (joy->new.button&(1<<x)) ?
+				emKeyPress : emKeyRelease;
 			DPRINT_MISC("input-pcjoy: read KEY\n");
-			ev->key.origin=inp->origin;
-			ev->key.target=0;
-			/*ev->key.time;*/
-			ev->key.effect=ev->key.normal=
-			ev->key.locked=ev->key.sticky=0;
-			ev->key.sym=ev->key.label=
-			ev->key.code=GGI_KEY(GGI_KT_FN, x);
-			joy->last.button^=(1<<x);	/* remember ... */
-			return 0;
+			ev.key.origin=inp->origin;
+			ev.key.target=0;
+			ev.key.effect=ev.key.normal=
+			ev.key.locked=ev.key.sticky=0;
+			ev.key.sym=ev.key.label=
+			ev.key.code=GGI_KEY(GGI_KT_FN, x);
+			_giiEvQueueAdd(inp,&ev);
 		}
 	for(x=0;x<4;x++)
 		if (joy->last.axis[x]!=joy->new.axis[x])
 		{
-			ev->size=sizeof(ggi_val_event);
+			_giiEventBlank(&ev);
+			ev.size=sizeof(ggi_val_event);
 			DPRINT_MISC("input-pcjoy: read VAL\n");
-			ev->val.type=evValAbsolute;
-			ev->val.origin=inp->origin;
-			ev->val.target=0;
-			/*ev->val.time;*/
-			ev->val.first=x;
-			ev->val.changed=1;
-			ev->val.value[0]=joy->new.axis[x];
-			joy->last.axis[x]=joy->new.axis[x];	/* remember ... */
+			ev.val.type=evValAbsolute;
+			rc |= emValAbsolute;
+			ev.val.origin=inp->origin;
+			ev.val.target=0;
+			ev.val.first=x;
+			ev.val.changed=1;
+			ev.val.value[0]=joy->new.axis[x];
 			for(;x<4;x++)
 				if (joy->last.axis[x]!=joy->new.axis[x])
 				{
-					ev->val.value[ev->val.changed]=joy->new.axis[x];
-					ev->val.changed++;
-					joy->last.axis[x]=joy->new.axis[x];	/* remember ... */
+					ev.val.value[ev.val.changed]=joy->new.axis[x];
+					ev.val.changed++;
 				}
-			return 0;
+			_giiEvQueueAdd(inp,&ev);
 		}
 
-	/* FIXME ! */
-	return 0;
+	joy->last=joy->new;
+
+	return rc;
 }
 
 int GII_pcjoy_close(gii_input *inp)
@@ -199,15 +181,17 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	 *	inp->GIIgeteventmask=_GIIstdgeteventmask;
 	 *	inp->GIIgetselectfdset=_GIIstdgetselectfd;
 	 */
+
 	/* They are already set, so we can as well use them instead of
 	 * accessing the curreventmask member directly.
 	 */
+	inp->targetcan=emKeyPress | emKeyRelease | emValAbsolute;
 	inp->GIIseteventmask(inp,emKeyPress | emKeyRelease | emValAbsolute);
+
 	inp->maxfd=0;			/* We poll - ouch ! */
 
 	inp->GIIclose	 =GII_pcjoy_close;
 	inp->GIIeventpoll=GII_pcjoy_poll;
-	inp->GIIeventread=GII_pcjoy_read;
 
 	DPRINT_MISC("input-pcjoy fully up\n");
 

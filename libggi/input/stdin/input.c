@@ -30,103 +30,60 @@
 #include <unistd.h>
 #endif
 
-struct queue {
-	int haverelease;
-	ggi_key_event key;
-};
-
-ggi_event_mask GII_stdin_poll(struct gii_input *inp,ggi_event_mask mask,
-				struct timeval *t)
+ggi_event_mask GII_stdin_poll(struct gii_input *inp)
 {
-	fd_set readset;
-	struct queue *queue=inp->priv;
+	fd_set		readset;
+	ggi_event	ev;
+	unsigned char	buf;
+	struct timeval	t={0,0};
 	
 	FD_ZERO(&readset);
 	FD_SET(0,&readset);
 
-	DPRINT_MISC("input-stdin: poll(%p,%08x,%d.%06ds);\n",
-			inp,mask,t->tv_sec,t->tv_usec);
+	DPRINT_MISC("input-stdin: poll(%p);\n",inp);
 	
-	if (mask & (emKeyPress | emKeyRelease))
+	if (select(1,&readset,NULL,NULL,&t)>0)
 	{
-		if (queue->haverelease)
-			return emKeyRelease;
-		else if (select(1,&readset,NULL,NULL,t)>0)
-			return (emKeyPress | emKeyRelease);
-		else
-			return 0;
+		read(0,&buf,sizeof(buf));
+		_giiEventBlank(&ev);
+		ev.key.size=sizeof(ggi_key_event);
+		ev.key.type=evKeyPress;
+		ev.key.origin=inp->origin;
+		ev.key.target=0;
+		ev.key.effect=ev.key.normal=
+		ev.key.locked=ev.key.sticky=0;
+		ev.key.sym =ev.key.label=ev.key.code=(uint32)buf;
+		_giiEvQueueAdd(inp,&ev);
+		ev.key.type=evKeyRelease;
+		_giiEvQueueAdd(inp,&ev);
+		return (emKeyPress | emKeyRelease);
 	}
-	else return 0;
-}
-
-int GII_stdin_read(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
-{
-	unsigned char buf;
-	struct queue *queue=inp->priv;
-
-	if (queue->haverelease)
-	{	ev->key=queue->key;
-		ev->any.type=evKeyRelease;
-		queue->haverelease=0;
-		return 0;
-	}
-	/* FIXME keyev->time=;*/
-	read(0,&buf,sizeof(buf));
-
-	/* We just pretend to have a key for each sym ... */
-	queue->key.sym =queue->key.label=
-	queue->key.code=(uint32)buf;
-	queue->haverelease=1;
-
-	ev->key=queue->key;
-	return 0;
-}
-
-int GII_stdin_close(gii_input *inp)
-{
-	free(inp->priv);
-	
-	DPRINT_MISC("input-stdin: close %p\n",inp);
 	return 0;
 }
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	gii_input *inp=(gii_input *)vis;	/* FIXME ! HACKHACKHACK !*/
-	struct queue *queue;
 
 	DPRINT_MISC("input-stdin starting.\n");
 
-	if (NULL==(inp->priv=queue=malloc(sizeof(struct queue))))
-	{
-		DPRINT_MISC("input-stdin: no memory.\n");
-		return GGI_DL_ERROR;
-	}
-	
-	queue->haverelease=0;
-
-	queue->key.size=sizeof(ggi_key_event);
-	queue->key.type=evKeyPress;
-	queue->key.origin=inp->origin;
-	queue->key.target=0;
-	queue->key.effect=queue->key.normal=
-	queue->key.locked=queue->key.sticky=0;
-	
 	/* We leave these on the default handlers
 	 *	inp->GIIseteventmask=_GIIstdseteventmask;
 	 *	inp->GIIgeteventmask=_GIIstdgeteventmask;
 	 *	inp->GIIgetselectfdset=_GIIstdgetselectfd;
+	 *	inp->GIIclose	 =GII_stdin_close;
+
+
 	 */
 	/* They are already set, so we can as well use them instead of
 	 * accessing the curreventmask member directly.
 	 */
+	inp->targetcan=emKeyPress | emKeyRelease;
 	inp->GIIseteventmask(inp,emKeyPress | emKeyRelease);
+
 	FD_SET(0,&(inp->fdset));	/* Add stdin */
 	inp->maxfd=1;			/* Show it */
-
-	inp->GIIclose	 =GII_stdin_close;
 	inp->GIIeventpoll=GII_stdin_poll;
-	inp->GIIeventread=GII_stdin_read;
 
 	DPRINT_MISC("input-stdin fully up\n");
 
