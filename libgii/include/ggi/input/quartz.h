@@ -40,7 +40,13 @@ typedef struct {
 #define GII_CMDCODE_QZSETPARAM	(0x01 | GII_CMDFLAG_PRIVATE)
 typedef struct {
 	WindowRef theWindow;
+	int (*resizefunc)(WindowRef theWindow, Rect orig, Rect prev, Rect cur);
+
+	unsigned int flags;
 } gii_quartz_cmddata_setparam;
+
+#define GII_QZFLAG_UPDATE_WINDOW	1
+#define GII_QZFLAG_UPDATE_RESIZEFUNC	2
 
 #endif /* _GGI_INPUT_QUARTZ_H */
 
