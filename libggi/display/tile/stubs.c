@@ -6,6 +6,8 @@
    visuals.  However, if using DirectBuffer, operations are done to the
    linear framebuffer by generic-linear-*, instead of using these functions.
 
+   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
+
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
    to improve existing ones.
@@ -54,10 +56,9 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 	for(i=0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
 
-#if 0
+#if 0	/* Don't blindly copy the GC. */
 		memcpy(LIBGGI_GC(currvis), LIBGGI_GC(vis), sizeof(ggi_gc));
-#endif                
-
+#else
 		if(mask & GGI_GCCHANGED_FG)
 			LIBGGI_GC(currvis)->fg_color=LIBGGI_GC(vis)->fg_color;
 
@@ -65,6 +66,7 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 			LIBGGI_GC(currvis)->bg_color=LIBGGI_GC(vis)->bg_color;
 
 		LIBGGI_GC(currvis)->version++;
+#endif
 
 		if(currvis->opgc->gcchanged)
 			currvis->opgc->gcchanged(currvis, mask);

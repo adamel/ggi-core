@@ -36,7 +36,7 @@
 #include "../common/evqueue.inc"
 
 extern char *_GGIkeystate;
-extern ggi_visual_t _ev_vis;
+extern ggi_visual_t _GGI_ev_vis;
 
 static int translate_sym(int sym)
 {
@@ -81,7 +81,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 	 */
 	buf[0] = 6;
 
-	if (ioctl(LIBGGI_SELECT_FD(_ev_vis), TIOCLINUX, buf) < 0) {
+	if (ioctl(LIBGGI_SELECT_FD(_GGI_ev_vis), TIOCLINUX, buf) < 0) {
 		DPRINT("display-svga: Couldn't read shift state.\n");
 		entry.kb_table = 0;
 	}
@@ -94,7 +94,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 	entry.kb_table = ggievent.key.effect;
 	entry.kb_index = ggievent.key.code;
 
-	if (ioctl(LIBGGI_SELECT_FD(_ev_vis), KDGKBENT, &entry) < 0) {
+	if (ioctl(LIBGGI_SELECT_FD(_GGI_ev_vis), KDGKBENT, &entry) < 0) {
 		DPRINT("display-svga: ioctl(KDGKBENT) failed.\n");
 		return;
 	}
@@ -105,7 +105,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 	/* Do it one more time to get the key 'label' */
 	entry.kb_table = 0;
 
-	if (ioctl(LIBGGI_SELECT_FD(_ev_vis), KDGKBENT, &entry) < 0) {
+	if (ioctl(LIBGGI_SELECT_FD(_GGI_ev_vis), KDGKBENT, &entry) < 0) {
 		DPRINT("display-svga: ioctl(KDGKBENT) failed.\n");
 		return;
 	}
@@ -118,7 +118,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 		ggievent.key.effect, ggievent.key.normal, ggievent.key.locked, ggievent.key.sticky, 
 		ggievent.key.code, ggievent.key.sym, ggievent.key.label);
 
-	_ggiEvQueueAdd(_ev_vis,&ggievent);
+	_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 }	
 
 void _GGImousehandler(int button, int dx, int dy, int dz,
@@ -140,7 +140,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 		DPRINT("mouse move: dx: %d, dy: %d, dz: %d, drx: %d, dry: %d, drz: %d\n",
 			dx, dy, dz, drx, dry, drz);
 		
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	
 	/* Buttons changed? */
@@ -158,7 +158,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_RIGHTBUTTON) {
 		ggievent.pbutton.button = 2;
@@ -169,7 +169,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_MIDDLEBUTTON) {
 		ggievent.pbutton.button = 4;
@@ -180,7 +180,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 #ifdef MOUSE_FOURTHBUTTON
 	if(button_change & MOUSE_FOURTHBUTTON) {
@@ -192,7 +192,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_FIFTHBUTTON) {
 		ggievent.pbutton.button = 16;
@@ -203,7 +203,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_SIXTHBUTTON) {
 		ggievent.pbutton.button = 32;
@@ -214,7 +214,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_RESETBUTTON) {
 		ggievent.pbutton.button = 64;
@@ -225,7 +225,7 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
-		_ggiEvQueueAdd(_ev_vis,&ggievent);
+		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 #endif
 }

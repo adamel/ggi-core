@@ -232,6 +232,15 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	return GGIkgicommand(vis,DRIVER_GETGRAPHMODE,tm);
 }
 
+/*************************/
+/* set the current flags */
+/*************************/
+int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis)=flags;
+	return 0;
+}
+
 
 void handle_switched_away(ggi_visual *vis)
 {

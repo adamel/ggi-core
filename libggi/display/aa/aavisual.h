@@ -30,49 +30,13 @@
 
 #define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
 
-#define MANSYNC_CHILD
-#define MANSYNC_ISASYNC ((AA_PRIV(vis))->isasync)
-
-#ifdef MANSYNC_CHILD
-
-typedef struct {
-	ggi_visual	**visuals;
-	int		nrvisuals;
-	int		nrsync;
-} mansync_hook;
-
-/* This is defined in visual.c */
-extern mansync_hook mansync_aa_hook_with_a_clashpreventing_name;
-
-#define MANSYNC_CHILDPID ((AA_PRIV(vis))->syncpid)
-#define MANSYNC_OLDHANDLER ((AA_PRIV(vis))->oldsynchandler)
-
-#define MANSYNC_DOFLUSH { \
-	if (mansync_aa_hook_with_a_clashpreventing_name.nrsync) { \
-		int i = 0; \
-		while (i < mansync_aa_hook_with_a_clashpreventing_name.nrvisuals) { \
-			if (!AA_PRIV(mansync_aa_hook_with_a_clashpreventing_name.visuals[i])->isasync) { \
-				_GGIdoflush(AA_PRIV(mansync_aa_hook_with_a_clashpreventing_name.visuals[i])); \
-			} \
-			i++; \
-		} \
-	} \
-}
-#elif defined(MANSYNC_PTHREAD)
-#define MANSYNC_DOFLUSH _GGIdoflush(AA_PRIV(vis))
-#else
-#define MANSYNC_DOFLUSH #error NEED TO DEFINE MANSYNC_PTHREAD or MANSYNC_CHILD
-#endif
-
+#define MANSYNC_DOFLUSH(vis) GGIflush(vis)
+#define MANSYNC_ISASYNC(vis) ((AA_PRIV(vis))->isasync)
 
 struct AAhooks { 
 	aa_context *context;
 	aa_palette pal;
 	int isasync;
-#ifdef MANSYNC_CHILD
-	int syncpid;
-	void (*oldsynchandler) (int);
-#endif
 	int nocols;
 	ggi_color *colormap;
 };

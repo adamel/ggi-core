@@ -41,8 +41,9 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-static int _GGIdoflush(struct Xhooks *xhook)
+int GGIflush(ggi_visual *vis)
 {
+	struct Xhooks *xhook = XLIB_PRIV(vis);
 	
 	if (xhook->XLibLock++!=0) 
 		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
@@ -110,41 +111,6 @@ static int _GGIdoflush(struct Xhooks *xhook)
 
 #include "../common/mansync.inc"
 
-#ifdef MANSYNC_CHILD
-int GGIflush(ggi_visual *vis)
-{
-	if (!XLIB_PRIV(vis)->ximage) return -1;
-	
-	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		if (!mansync_hook_with_a_clashpreventing_name.nrsync) {
-			_mansync_start(vis);
-			DPRINT("_mansync_start() called!\n");
-		} else
-			MANSYNC_ISASYNC = 0;
-		mansync_hook_with_a_clashpreventing_name.nrsync++;
-	} else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		mansync_hook_with_a_clashpreventing_name.nrsync--;
-		if (!mansync_hook_with_a_clashpreventing_name.nrsync)
-			_mansync_stop(vis);
-		else
-			MANSYNC_ISASYNC = 1;
-	}
-	
-	return _GGIdoflush(XLIB_PRIV(vis));
-}
-#else
-int GGIflush(ggi_visual *vis)
-{
-	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-		_mansync_start(vis);
-	
-	else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-		_mansync_stop(vis);
-	
-	return MANSYNC_ISASYNC;
-}
-#endif /* MANSYNC_CHILD */
-
 #ifndef NO_SHM
 /* Hack to fall back when shm is not working. */
 static int	shmerror;
@@ -159,6 +125,18 @@ static int shmerrorhandler (Display * disp, XErrorEvent * event)
 	return 0;
 }
 #endif
+
+/*************************/
+/* set the current flags */
+/*************************/
+int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis)=flags;
+
+	MANSYNC_SETFLAGS(vis,flags);
+
+	return 0;
+}
 
 #define GGI_X_TARGET
 #include "../X_common/mode.inc"

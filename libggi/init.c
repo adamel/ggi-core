@@ -24,6 +24,9 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.10  1998/08/05 03:07:12  steve
+ *	ggiSetFlags() are now passed onto targets; major mansync cleanups and fixes (possible to use multiple mansync visuals at once)
+ *	
  *	Revision 1.9  1998/07/19 13:21:44  ajapted
  *	Minor: Fixed a problem with the thread locking with targets that open
  *	other targets -- the lock would be set for the first target, and then
@@ -221,6 +224,8 @@ static char *ggiconffile=ggiconfstub+4;
 int ggiDebugState=0;
 
 ggi_extension *_ggiExtension;
+
+void *_GGI_mansync_hook = NULL;	/* mansync structure */
 
 int ggiInit(void)
 {

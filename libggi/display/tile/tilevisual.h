@@ -35,9 +35,7 @@ struct TileHooks {
 
 	void *buf;			/* Blitting buffer */
 
-	void (*oldsynchandler) (int);	/* Mansync stuff */
 	int isasync;
-	int syncpid;
 	int flushlock;
 
 	int xoff, yoff;			/* Set origin when emulating DB */
@@ -47,3 +45,8 @@ struct TileHooks {
 #define SYNCSIGNAL	SIGPROF
 
 #define TILE_PRIV(vis)	((struct TileHooks *)LIBGGI_PRIVATE(vis))
+
+#define MANSYNC_DOFLUSH(vis) GGIflush_db(vis)
+#define MANSYNC_ISASYNC(vis) (TILE_PRIV(vis)->isasync)
+
+int GGIflush_db(ggi_visual *vis);       /* Prototype */

@@ -235,3 +235,9 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 		tm->dpp.x, tm->dpp.y);
 	return 0;
 }
+
+int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis) = flags;
+	return 0;
+}

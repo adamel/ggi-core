@@ -193,6 +193,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		vis->opdisplay->getmode   = GGIgetmode;
 		vis->opdisplay->setmode   = GGIsetmode;
 		vis->opdisplay->checkmode = GGIcheckmode;
+		vis->opdisplay->setflags  = GGIsetflags;
 	}
 
 	/* event management */

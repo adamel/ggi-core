@@ -380,6 +380,14 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
+int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis) = flags;
+
+	return 0;
+}
+
+
 void handle_switched_away(ggi_visual *vis)
 {
 	/* Nothing to do.  

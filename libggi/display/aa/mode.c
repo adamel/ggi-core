@@ -28,6 +28,7 @@
 #include <signal.h>
 
 #include "aavisual.h"
+#include "../common/mansync.inc"
 
 int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
@@ -99,11 +100,14 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 }
 
-int _GGIdoflush(struct AAhooks *aahook)
+int GGIflush(ggi_visual *vis)
 {
 	static int lock=0;
+	struct AAhooks *aahook;
 	
 	if (lock++!=0) {lock--;return -EAGAIN;}	/* FXIME use spinlocks here !*/
+	
+	aahook = AA_PRIV(vis);
 
 	aa_renderpalette(aahook->context,aahook->pal, &aa_defrenderparams, 0, 0, 
 			aa_scrwidth(aahook->context), aa_scrheight(aahook->context));
@@ -114,42 +118,6 @@ int _GGIdoflush(struct AAhooks *aahook)
 	return 0;
 }
 
-static struct AAhooks *ahk;
-#include "../common/mansync.inc"
-
-#ifdef MANSYNC_CHILD
-int GGIflush(ggi_visual *vis)
-{
-	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		if (!mansync_aa_hook_with_a_clashpreventing_name.nrsync) {
-			_mansync_start(vis);
-			DPRINT("_mansync_start() called!\n");
-		} else
-			MANSYNC_ISASYNC = 0;
-		mansync_aa_hook_with_a_clashpreventing_name.nrsync++;
-	} else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		mansync_aa_hook_with_a_clashpreventing_name.nrsync--;
-		if (!mansync_aa_hook_with_a_clashpreventing_name.nrsync)
-			_mansync_stop(vis);
-		else
-			MANSYNC_ISASYNC = 1;
-	}
-
-	return _GGIdoflush(AA_PRIV(vis));
-}
-#else
-int GGIflush(ggi_visual *vis)
-{
-	if (MANSYNC_ISASYNC && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		_mansync_start(vis);
-
-	} else if (!MANSYNC_ISASYNC && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		_mansync_stop(vis);
-	}
-
-	return MANSYNC_ISASYNC;
-}
-#endif
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct AAhooks *aahook; 
@@ -159,7 +127,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	aahook=LIBGGI_PRIVATE(vis);
 
-	if (!(aahook->isasync))
+	if (!MANSYNC_ISASYNC(vis))
 		_mansync_ignore(vis);
 
 	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
@@ -183,10 +151,18 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
 	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);
 	
-	_GGIdoflush(ahk=aahook);
-
-	if (!(aahook->isasync))
-		_mansync_cont(vis);
+	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+#ifdef MANSYNC_CHILD
+		if (_GGI_mansync_hook->nrsync)
+			_mansync_cont(vis);
+		else {
+			_GGI_mansync_hook->nrsync++;
+			_mansync_start(vis);
+		}
+#else
+		_mansync_start(vis);
+#endif
+	}
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 

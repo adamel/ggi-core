@@ -79,5 +79,14 @@ int GGIflush(ggi_visual *vis)
 	return 0;
 }
 
+/*************************/
+/* set the current flags */
+/*************************/
+int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis)=flags;
+	return 0;
+}
+
 #define GGI_XLIB_TARGET
 #include "../X_common/mode.inc"

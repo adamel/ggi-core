@@ -63,6 +63,23 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 	return ggiGetMode(mm->vis_list->vis, tm);
 }
 
+int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+{
+	MultiHook *mm = LIBGGI_PRIVATE(vis);
+	MultiVis *cur;
+
+	int err=0;
+
+	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
+		if (ggiSetFlags(cur->vis, flags) != 0) err--;
+	}
+
+	LIBGGI_FLAGS(vis) = flags;
+
+	return err;
+}
+                
+
 int GGIflush(ggi_visual *vis)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);

@@ -148,8 +148,10 @@ struct ggi_visual_opdisplay {
 	int (*kgicommand)(ggi_visual *vis,int cmd,void *args);
 	/* Get current list of active APIs */
 	int (*getapi)(ggi_visual *vis,int num, char *apiname, char *arguments);
+	/* Set various flags for visual, e.g. ASYNC mode */
+	int (*setflags)(ggi_visual *vis,ggi_flags flags);
 
-	int (*dummy_miscman[2])(void);	/* Place holder */
+	int (*dummy_miscman[1])(void);	/* Place holder */
 
 /*------- Section: Mode management (3/5 slots) -------------*/
 	/* Get the display mode */

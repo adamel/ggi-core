@@ -24,13 +24,11 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
-#include <signal.h>
-#include <sys/time.h>
-#include <sys/wait.h>
 
 #include "tilevisual.h"
+#include "../common/mansync.inc"
 
-static int _GGIdoflush(ggi_visual *vis)
+int GGIflush_db(ggi_visual *vis)
 {
 	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i, width, height;
@@ -86,46 +84,6 @@ static int _GGIdoflush(ggi_visual *vis)
 	tilehook->flushlock--;		/* FIXME Spinlocks ... */
 
 	return 0;
-}
-
-/* Weird code stolen from X target to flush periodically from separate process */
-
-static ggi_visual *_vis;
-
-static void _doflush_SYNC(int unused)
-{
-	signal(SYNCSIGNAL,_doflush_SYNC);
-	_GGIdoflush(_vis);
-}
-
-int db_GGIflush(ggi_visual *vis)
-{
-	struct TileHooks *tilehook=LIBGGI_PRIVATE(vis);
-
-	if (tilehook->isasync && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-	switch (tilehook->syncpid = fork()) {
-	case 0: {
-	    int ppid = getppid();
-	    while(1) {
-		usleep(1000000/SYNCFPS);
-		if (kill(ppid, SYNCSIGNAL) != 0)
-		    _exit(0);
-	    }
-	} break;
-	case -1:
-	    break;
-	default:
-	    tilehook->oldsynchandler = signal(SYNCSIGNAL,_doflush_SYNC);
-	    tilehook->isasync = 0;
-	    break;
-	}
-	} else if (!tilehook->isasync && (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		signal(SYNCSIGNAL,tilehook->oldsynchandler);
-	kill(tilehook->syncpid, SIGKILL);
-	waitpid(tilehook->syncpid, NULL, 0);
-		tilehook->isasync = 1;
-	}
-	return _GGIdoflush(vis);
 }
 
 int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
@@ -284,9 +242,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	if(tilehook->use_db) {
-		if (!(tilehook->isasync))
-			signal(SYNCSIGNAL, SIG_IGN);
-		
+		if (!MANSYNC_ISASYNC(vis))
+			_mansync_ignore(vis);
+
 		tilehook->xoff=tilehook->yoff=0;
 
 		if (LIBGGI_FB_LINEAR(vis)) {
@@ -350,11 +308,17 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		return GGI_DL_ERROR;
 	}
 
-	if(tilehook->use_db) {
-		_GGIdoflush(_vis=vis);
-	
-		if (!(tilehook->isasync))
-			signal(SYNCSIGNAL,_doflush_SYNC);
+	if(tilehook->use_db && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+#ifdef MANSYNC_CHILD
+		if (_GGI_mansync_hook->nrsync)
+			_mansync_cont(vis);
+		else {
+			_GGI_mansync_hook->nrsync++;
+			_mansync_start(vis);
+		}
+#else
+		_mansync_start(vis);
+#endif
 	}
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
@@ -441,6 +405,26 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 
 	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
+	return 0;
+}
+
+/*************************/
+/* set the current flags */
+/*************************/
+int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+{
+	struct TileHooks *tilehook = TILE_PRIV(vis);
+
+	LIBGGI_FLAGS(vis)=flags;
+
+	if(tilehook->use_db)
+		MANSYNC_SETFLAGS(vis,flags)
+	else {
+		int i;
+		for(i = 0; i<tilehook->numvis; i++)
+			ggiSetFlags(tilehook->vislist[i], flags);
+	}	
+
 	return 0;
 }
 

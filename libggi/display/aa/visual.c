@@ -28,8 +28,7 @@
 #include <signal.h>
 
 #include "aavisual.h"
-
-mansync_hook mansync_aa_hook_with_a_clashpreventing_name = { NULL, 0, 0 };
+#include "../common/mansync.inc"
 
 /* 
  * We are guaranteed to have been checked already...
@@ -48,13 +47,11 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	aainfo->context=0;
 	aainfo->colormap=NULL;
+	aainfo->isasync=1;  /* Yes, this SHOULD be initialized to 1. */
 	
-	nrvisuals = ++mansync_aa_hook_with_a_clashpreventing_name.nrvisuals;
-	if ((mansync_aa_hook_with_a_clashpreventing_name.visuals =
-		realloc(mansync_aa_hook_with_a_clashpreventing_name.visuals,
-			sizeof(ggi_visual*)*nrvisuals)) == NULL)
-		return GGI_DL_ERROR;
-	mansync_aa_hook_with_a_clashpreventing_name.visuals[nrvisuals-1] = vis;
+#ifdef MANSYNC_CHILD
+	MANSYNC_CHILD_INIT(vis);
+#endif
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
 		/* Has mode management */
@@ -80,13 +77,10 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	/* prevents a soon-to-be unloaded function from being called */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	ggiFlush(vis);
 
 	/* FIXME !!! */
 	if ((aainfo=LIBGGI_PRIVATE(vis)) != NULL)
 	{
-		int i;
-		int nrvisuals = mansync_aa_hook_with_a_clashpreventing_name.nrvisuals;
 		if (aainfo->context)
 		{
 			aa_uninitmouse(aainfo->context);
@@ -96,21 +90,9 @@ int GGIdlcleanup(ggi_visual *vis)
 		if(aainfo->colormap)
 			free(aainfo->colormap);
 		
-		for (i = 0; i < nrvisuals; i++) {
-			if (mansync_aa_hook_with_a_clashpreventing_name.visuals[i] == vis) {
-				i++;
-				while (i < nrvisuals) {
-					memcpy(mansync_aa_hook_with_a_clashpreventing_name.visuals[i-1],
-						mansync_aa_hook_with_a_clashpreventing_name.visuals[i],
-						sizeof(ggi_visual *));
-					i++;
-				}
-				mansync_aa_hook_with_a_clashpreventing_name.nrvisuals--;
-				realloc(mansync_aa_hook_with_a_clashpreventing_name.visuals,
-				sizeof(ggi_visual*)*(nrvisuals-1));
-			}
-		}
-
+#ifdef MANSYNC_CHILD
+		MANSYNC_CHILD_DEINIT(vis);
+#endif
 
 		free(LIBGGI_PRIVATE(vis));
 	}

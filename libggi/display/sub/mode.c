@@ -52,6 +52,19 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 	return -1;
 }
 
+/*************************/
+/* set the current flags */
+/*************************/
+int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+{
+	SubHook *hook=LIBGGI_PRIVATE(vis);
+	if(ggiSetFlags(hook->parent, flags))
+		return -1;
+	
+	LIBGGI_FLAGS(vis)=flags;
+	return 0;	
+}
+
 int GGIflush(ggi_visual *vis)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);

@@ -36,6 +36,9 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm);
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm);
 int GGIcheckmode(ggi_visual *vis,ggi_mode *tm);
 
+/* Flag settings */
+int GGIsetflags(ggi_visual *vis,ggi_flags flags);
+
 /* Accel management 
  */
 int GGIflush(ggi_visual *vis);

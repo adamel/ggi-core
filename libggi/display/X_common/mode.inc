@@ -316,7 +316,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
 	
 #ifdef GGI_X_TARGET
-	if (!(MANSYNC_ISASYNC))
+	if (!MANSYNC_ISASYNC(vis))
 		_mansync_ignore(vis);
 #endif /* GGI_X_TARGET */
 
@@ -531,8 +531,18 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 
 #ifdef GGI_X_TARGET
-	if (!(MANSYNC_ISASYNC))
-		_mansync_cont(vis);
+	if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+#ifdef MANSYNC_CHILD
+		if (_GGI_mansync_hook->nrsync)
+			_mansync_cont(vis);
+		else {
+			_GGI_mansync_hook->nrsync++;
+			_mansync_start(vis);
+		}
+#else
+		_mansync_start(vis);
+#endif
+	}
 #endif /* GGI_X_TARGET */
 
 	return _GGIdomode(vis);

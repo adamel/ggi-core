@@ -30,8 +30,8 @@
 
 #include "tilevisual.h"
 #include "../common/parsing.inc"
+#include "../common/mansync.inc"
 
-int db_GGIflush(ggi_visual *vis);	/* Prototype */
 
 #define ARGUMENT_FORMAT  "display-tile:\n\
     The argument format is `offx,offy,sizex,sizey,(subdisplay):...',\n\
@@ -48,6 +48,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	if (! args) {
 		fprintf(stderr, "display-tile needs the real targets as arguments.\n");
+		fprintf(stderr, ARGUMENT_FORMAT);
 		return -1;
 	}
 
@@ -58,7 +59,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	}
 
 	tilehook->buf=NULL;
-	tilehook->isasync=1;  /* Yes, this SHOULD be initialized to 1. */
+	tilehook->isasync=1;
 	tilehook->flushlock=0;
 	tilehook->use_db=1;
 	
@@ -142,15 +143,21 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	LIBGGI_SELECT_FD(vis) = LIBGGI_SELECT_FD(tilehook->vislist[0]);
 
+#ifdef MANSYNC_CHILD
+	if(tilehook->use_db)
+		MANSYNC_CHILD_INIT(vis);
+#endif
+
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
 		/* Has mode management */
 		vis->opdisplay->getmode=GGIgetmode;
 		vis->opdisplay->setmode=GGIsetmode;
 		vis->opdisplay->checkmode=GGIcheckmode;
 		vis->opdisplay->getapi=GGIgetapi;
+		vis->opdisplay->setflags=GGIsetflags;
 		
 		if(tilehook->use_db)
-			vis->opdisplay->flush=db_GGIflush;
+			vis->opdisplay->flush=GGIflush_db;
 		else
 			vis->opdisplay->flush=GGIflush;
 	}
@@ -168,11 +175,12 @@ int GGIdlcleanup(ggi_visual *vis)
 	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i;
 
-	ggiFlush(vis);
-
-	/* prevents a soon-to-be unloaded function from being called */
-	if (tilehook->use_db && !(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
-		signal(SYNCSIGNAL, SIG_IGN);
+	if(tilehook->use_db) {
+		ggiSetFlags(vis, GGIFLAG_ASYNC);
+#ifdef MANSYNC_CHILD
+		MANSYNC_CHILD_DEINIT(vis);
+#endif
+	}
 
 	if(tilehook->buf)
 		free(tilehook->buf);

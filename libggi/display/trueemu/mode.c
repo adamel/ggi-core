@@ -312,6 +312,14 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
+int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis) = flags;
+
+	return 0;
+}
+
+
 int GGIflush(ggi_visual *vis)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);

@@ -78,6 +78,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->checkmode=GGIcheckmode;
 		vis->opdisplay->flush=GGIflush;
 		vis->opdisplay->kgicommand=GGIkgicommand;
+		vis->opdisplay->setflags=GGIsetflags;
 	}
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {

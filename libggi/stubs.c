@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.12  1998/08/05 03:07:13  steve
+ *	ggiSetFlags() are now passed onto targets; major mansync cleanups and fixes (possible to use multiple mansync visuals at once)
+ *	
  *	Revision 1.11  1998/07/24 06:43:56  ajapted
  *	Added a check to ggiCrossBlit() s.t. it resorts to using ggiCopyBox() if
  *	source visual == dest visual.
@@ -171,9 +174,7 @@ const ggi_info *ggiGetInfo(ggi_visual *vis)
 
 int ggiSetFlags(ggi_visual *vis,ggi_flags flags)
 {  
-	LIBGGI_FLAGS(vis)=flags;
-	/* BUGBUG - we should do something.. */
-	return 0;
+	return vis->opdisplay->setflags(vis,flags);
 }
 ggi_flags ggiGetFlags(ggi_visual *vis)
 {  

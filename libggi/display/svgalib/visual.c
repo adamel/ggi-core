@@ -31,7 +31,7 @@
 #include "vgavisual.h"
 
 char *_GGIkeystate;
-ggi_visual_t _ev_vis;
+ggi_visual_t _GGI_ev_vis;
 
 /* SVGAlib's signal handlers */
 static int vga_signals[] = {
@@ -136,7 +136,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	SVGA_PRIV(vis)->nocols=0;
 	SVGA_PRIV(vis)->colormap=NULL;
 	
-	_ev_vis = vis;
+	_GGI_ev_vis = vis;
 
 	/* Save original signal handlers because SVGAlib will set its own */
 	for(i = 0; i<sizeof(vga_signals); i++)
@@ -170,6 +170,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->setmode=GGIsetmode;
 		vis->opdisplay->getapi=GGIgetapi;
 		vis->opdisplay->checkmode=GGIcheckmode;
+		vis->opdisplay->setflags=GGIsetflags;
 	}
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
