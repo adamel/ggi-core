@@ -576,6 +576,8 @@ static inline int do_callback(CALLBACK_ARGS)
 {
 	ggiGA_reslist_callback *cb;
 	cb = NULL;
+
+	LIB_ASSERT(has != NULL);
 	if (has->cbflags1 & command) {
 		cb = has->cb1;
 	} else if (has->cbflags2 & command) {
@@ -849,6 +851,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 					tmp2->master = NULL;
 					tmp2 = tmp2->next;
 				}	/* while */
+
+				LIB_ASSERT(tmp1->master != NULL);
 				need_reset = do_callback(vis, reqlist, 
 							 GA_CB_UNCHECK,
 							 tmp1, compound, 
@@ -1064,9 +1068,11 @@ int ggiGASet_template(ggi_visual_t vis,
 
 		taghead = find_taghead(resultlist, tmp);
 		compound = find_compound(resultlist, tmp);
-		rc = (do_callback(vis, resultlist, GA_CB_SET,
+
+		LIB_ASSERT(tmp->master != NULL);
+		rc = do_callback(vis, resultlist, GA_CB_SET,
 				  tmp, compound, taghead,
-				  tmp->master, state, privstate));
+				  tmp->master, state, privstate);
 		GALLOCDPRINT("%s:%s:%d: do_callback() returned with rc = %i\n",
 				DEBUG_INFO, rc);
 		if (rc != GALLOC_OK) {
