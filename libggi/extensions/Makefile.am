@@ -1,1 +1,1 @@
-SUBDIRS = test misc 
+SUBDIRS = test

@@ -53,11 +53,11 @@ static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 	}
 	if ((mask & GGI_GCCHANGED_FG)) {
 		XSetForeground(priv->xwin.x.display, priv->xwin.x.gc,
-			       LIBGGI_GC(vis)->fg_color);
+			       LIBGGI_GC_FGCOLOR(vis));
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
 		XSetBackground(priv->xwin.x.display, priv->xwin.x.gc,
-			       LIBGGI_GC(vis)->fg_color);
+			       LIBGGI_GC_BGCOLOR(vis));
 	}
 }
 

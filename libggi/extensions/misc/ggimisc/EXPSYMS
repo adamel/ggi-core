@@ -1,8 +1,0 @@
-ggiMiscID
-ggiMiscInit
-ggiMiscExit
-ggiMiscAttach
-ggiMiscDetach
-ggiSetSplitline
-ggiGetRayPos 
-ggiWaitRayPos

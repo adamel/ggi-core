@@ -1,9 +1,0 @@
-# Mapping file for suggest-strings to libraries
-#
-# suggest_name			library_name			versions
-# ------------			-----------------------------	--------
-# Displays
-display-kgi-misc		display/kgi_misc.@DLLEXT@
-display-suidkgi-misc		display/suidkgi_misc.@DLLEXT@
-display-x-misc			display/X_misc.@DLLEXT@
-display-svga-misc		display/svgalib_misc.@DLLEXT@
