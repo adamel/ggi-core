@@ -136,7 +136,8 @@ void flatpanel(ggi_visual_t vis)
 					mousex += (boxsizex >> 1);
 					break;
 
-				default:
+				/*default:*/
+				case 'q':
 					keeprunning=0;
 					break;
 				}

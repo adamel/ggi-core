@@ -305,6 +305,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 	char target[1024];
 	int  success=0;
 	void *argptr;
+	static int globalopencount=0;
 
 	if (!_ggiLibIsUp)
 		return NULL;
@@ -412,9 +413,27 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	va_end(drivers);
 
-	DPRINT_CORE("Loading extra inputs %s\n",driver);
+	DPRINT_CORE("Loading extra inputs for %s\n",driver);
 
-	inplist = getenv("GGI_INPUT");
+	inplist=NULL;
+
+	sprintf(str,"GGI_INPUT_%s_%d",target,++globalopencount);
+	if (!inplist) { 
+		inplist = getenv(str);
+		DPRINT_CORE("Checking %s : %s\n",str,inplist);
+	}
+
+	sprintf(str,"GGI_INPUT_%s",target);
+	if (!inplist) {
+		inplist = getenv(str);
+		DPRINT_CORE("Checking %s : %s\n",str,inplist);
+	}
+
+	strcpy(str,"GGI_INPUT");
+	if (!inplist) {
+		inplist = getenv(str);
+		DPRINT_CORE("Checking %s : %s\n",str,inplist);
+	}
 
 	if (inplist) for (;;) {
 
@@ -437,7 +456,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 			fprintf(stderr, "LibGGI: failed to load input: %s\n",
 				target);
 		} else {
-			vis->input = giiJoinInputs(inp, vis->input);
+			vis->input = giiJoinInputs(vis->input, inp);
 		}
 
 		while (*inplist && isspace((int) *inplist)) {
@@ -450,6 +469,64 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 		inplist++;   /* skip ':' */
 	}
+
+	DPRINT_CORE("Loading input filters for %s\n",driver);
+
+	inplist=NULL;
+
+	sprintf(str,"GGI_FILTER_%s_%d",target,++globalopencount);
+	if (!inplist) {
+		inplist = getenv(str);
+		DPRINT_CORE("Checking %s : %s\n",str,inplist);
+	}
+
+	sprintf(str,"GGI_FILTER_%s",target);
+	if (!inplist) {
+		inplist = getenv(str);
+		DPRINT_CORE("Checking %s : %s\n",str,inplist);
+	}
+
+	strcpy(str,"GGI_FILTER");
+	if (!inplist) {
+		inplist = getenv(str);
+		DPRINT_CORE("Checking %s : %s\n",str,inplist);
+	}
+
+	if (inplist) for (;;) {
+
+		gii_input *inp;
+
+		inplist = ggParseTarget(inplist, target, 1024);
+
+		if (inplist == NULL) {
+			break;
+		}
+
+		if (strlen(target) == 0) {
+			fprintf(stderr,"LibGGI: Missing filter descriptor !\n");
+			break;
+		}
+		
+		inp = giiOpen(target, vis->input);
+
+		if (inp == NULL) {
+			fprintf(stderr, "LibGGI: failed to load filter: %s\n",
+				target);
+		} else {
+			vis->input = inp;
+		}
+
+		while (*inplist && isspace((int) *inplist)) {
+			inplist++;
+		}
+
+		if (*inplist != ':') {
+			break;
+		}
+
+		inplist++;   /* skip ':' */
+	}
+
 	
 	return vis;
 }
