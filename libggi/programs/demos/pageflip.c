@@ -147,7 +147,7 @@ int main(int argc, char *argv[])
 		ggiParseMode(argv[1], &mode);
 	} else {
 		ggiParseMode("", &mode);
-		mode.frames = 2;
+		if (mode.frames < 2) mode.frames = 2;
 	}
 
 	if (ggiSetMode(vis, &mode)) {
