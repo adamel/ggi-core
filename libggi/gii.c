@@ -25,6 +25,12 @@
 ***************************************************************************
 */
 
+/* FIXME!!! Autoconf this */
+#ifdef __linux__
+#define HAVE_LINUXCOMPATIBLE_SELECT	1
+#endif
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -543,20 +549,48 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 
 	maxfd=giiGetSelectFdset(inp,&readset,&haspolled);
 
-	if(!haspolled)		/* No polled drivers - good ! So we just select();. */
-		while(1)
-		{
-			if (maxfd<=0)	/* Nothing here at all ... */
-				return 0;
-
-			if (select(maxfd,&readset,NULL,NULL,t)==0) 
-				return 0;	/* Time is up ... */
+	if(!haspolled) {		/* No polled drivers - good ! So we just select();. */
+		if (maxfd<=0)	/* Nothing here at all ... */
+			return 0;
+		while(1) {
+#ifdef HAVE_LINUXCOMPATIBLE_SELECT
+			if (select(maxfd,&readset,NULL,NULL,t)<=0) 
+				return 0; /* Time is up, or error ... */
+#else
+			struct timeval old, new, temp, *ptemp=NULL;
+			if (t) {
+				/* We need to have a pointer to a _copy_ ... */
+				temp = *t;
+				ptemp = &temp;
+			}
+			gettimeofday(&old, NULL);
+			rc = select(maxfd,&readset,NULL,NULL,ptemp);
+			gettimeofday(&new, NULL);
+			if (t) {
+				t->tv_sec -= (new.tv_sec - old.tv_sec);
+				t->tv_usec -= (new.tv_usec - old.tv_usec);
+				if (t->tv_usec < 0) {
+					t->tv_usec += 1000000;
+					t->tv_sec--;
+					if (t->tv_sec < 0) {
+						/* Time is up, set to zero */
+						t->tv_sec = 0;
+						t->tv_usec = 0;
+					}
+				}
+			}
+			if (rc<=0) return 0; /* Time is up, or error ... */
+#endif
 
 			giiPollall(inp,mask);
 			rc = mask & inp->queue->seen;
 			if (rc) return rc;
-		}	/* FIXME ! t isn't guaranteed to be updated right. 
-		           Works under Linux, but ...*/
+			if (t && t->tv_sec == 0 && t->tv_usec == 0) {
+				/* Time is up, no need to select() again */
+				return 0;
+			}
+		}
+	}
 
 	/* We have polled drivers, so we have to split the select and
 	   poll at regular intervals. */
