@@ -17,36 +17,35 @@ Due : ???
 
 - Implement per-device key/value hash.
 
-  The problem that started this idea was that device names and 
-  other information sometimes does not fit in a gii_event.
+  The problem that started this idea was that device names and other
+  information sometimes does not fit in a gii_event.
 
-  Since there are many other data structures that an input device
-  may have that also do not fit, we should solve all such problems
-  with a general solution.  One example of such a data structure 
-  is a force feedback function curve, which can sometimes be 
-  programmed in great detail.  As such, we want the solution to
-  handle both reading and writing of values from the device.
+  Since there are many other data structures that an input device may have
+  that also do not fit, we should solve all such problems with a general
+  solution.  One example of such a data structure is a force feedback
+  function curve, which can sometimes be programmed in great detail.  As
+  such, we want the solution to handle both reading and writing of values
+  from the device.
 
-  The proposed solution in the 06/2001 thread on the mailing list
-  entitled "device info" was to implement an array who's indexes 
-  are strings called "keys" and who's values are strings as well, 
-  like those used in Perl and many scripting languages.  This 
-  hash would exist inside the input driver (which could be on 
-  another machine, when using network connection between LibGII
-  and a remote event server.)
+  The proposed solution in the 06/2001 thread on the mailing list entitled
+  "device info" (http://marc.theaimsgroup.com/?t=99360726100002&r=1&w=2)  
+  was to implement an array who's indexes are strings called "keys" and
+  who's values are strings as well, like those used in Perl and many
+  scripting languages.  This hash would exist inside the input driver
+  (which could be on another machine, when using network connection 
+  between LibGII and a remote event server.)
 
-  The application must then be able to do some basic things you 
-  might expect to do to a hash -- add and delete keys, change key
-  values, and retreive an index of all keys.  But it has to do
-  so by exchanging gii_event size chunks of data, so we must 
-  essential perform SAR (segmentation and reassembly) of the 
-  requests to read/change data.
+  The application must then be able to do some basic things you might 
+  expect to do to a hash -- add and delete keys, change key values, and 
+  retreive an index of all keys.  But it has to do so by exchanging 
+  gii_event size chunks of data, so we must essential perform SAR 
+  (segmentation and reassembly) of the requests to read/change data.
 
-  In addition, we must not allow multiple hash operations to 
-  overlap, or if they do, the SAR must be done correctly.  We
-  also have to watch out for little gotchas, like when a device
-  is removed from a driver for an input system like USB
-  when a request to access that device's hash is in-flight.
+  In addition, we must not allow multiple hash operations to overlap, or 
+  if they do, the SAR must be done correctly.  We also have to watch out 
+  for little gotchas, like when a device is removed from a driver for an 
+  input system like USB when a request to access that device's hash is 
+  in-flight.
 
 - Allow an input/filter to destroy/remove itself in response to an 
   event, leaving the rest of the inputs in a joined input intact.
