@@ -944,10 +944,11 @@ int main(int argc, char **argv)
 		/* Check, if textures have changed properties. */
 		for (x = 0; x < the_scene.numpolys; x++) {
 			ggiGetMode(memvis[x], &submode[x]);
-			if (the_textures[x].filex !=
-			    submode[x].visible.x ||
-			    the_textures[x].filey !=
-			    submode[x].visible.y) {
+			if (submode[x].frames != 0 &&
+			    (the_textures[x].filex !=
+			     submode[x].visible.x ||
+			     the_textures[x].filey !=
+			     submode[x].visible.y)) {
 				ggiSetMode(memvis[x], &submode[x]);
 				if (GT_SCHEME(submode[x].graphtype) ==
 				    GT_PALETTE) {
