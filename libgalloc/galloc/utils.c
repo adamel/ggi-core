@@ -393,6 +393,8 @@ int ggiGARemoveWithCAP(ggiGA_resource_list *list,
 {
 	int rc = GALLOC_OK;
 
+	fprintf(stderr, "removing %p from %p\n", handle[0], list[0]);
+
 	LIB_ASSERT(list != NULL);
 	LIB_ASSERT(list[0] != NULL);
 	LIB_ASSERT(handle != NULL);

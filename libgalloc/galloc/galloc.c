@@ -395,19 +395,13 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 	while (current != NULL) {
 		next_res = current->next;
 
-		printf("%s:%s:%i: current: %p, next_res: %p\n",
+		fprintf(stderr, "%s:%s:%i: current: %p, next_res: %p\n",
 			DEBUG_INFO, current, next_res);
 
-		if (ggiGA_TYPE(current) != GA_RT_FRAME) {
+		while ((next_res != NULL) && (!ggiGAIsCompoundHead(next_res)))
+		  	next_res = next_res->next;
 
-			while ((next_res != NULL)
-			  && (!ggiGAIsCompoundHead(next_res)))
-			{
-				next_res = next_res->next;
-			}	/* while */
-		}	/* if */
-
-		printf("%s:%s:%i: current: %p, next_res: %p\n",
+		fprintf(stderr, "%s:%s:%i: current: %p, next_res: %p\n",
 			DEBUG_INFO, current, next_res);
 
 		ggiGAanprintf(vis, list[0], 8092, NULL, &str);

@@ -355,7 +355,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	ggiGA_resource_handle req = NULL;
 	int rc = GALLOC_OK;
 
-	printf("%s:%s:%i: check-point A\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point A\n", DEBUG_INFO);
 
 	if (list == NULL) return GGI_EARGINVAL;
 	if (handle == NULL) return GGI_EARGINVAL;
@@ -369,7 +369,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	GALLOCDPRINT("reslist = %p\n", reslist);
 
-	printf("%s:%s:%i: check-point B\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point B\n", DEBUG_INFO);
 
 	rc = ggiGAIsPresent(reqlist, req);
 	if (rc != GALLOC_OK) {
@@ -380,7 +380,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	res = ggiGAHandle(reslist, reqlist, req);
 
-	printf("%s:%s:%i: check-point C\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point C\n", DEBUG_INFO);
 
 	/* We have option of doing more thorough sanity checking here. */
 	if (res == NULL) {
@@ -403,19 +403,14 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 	}	/* if */
 #endif
 
-	printf("%s:%s:%i: check-point D\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point D\n", DEBUG_INFO);
 
-	/* All GA_RT_FRAMES are kept, since in order to
-	 * change the mode you need to set() anyway.
-	 */
-	if (ggiGA_TYPE(res) == GA_RT_FRAME) goto cleanup;
-
-	printf("%s:%s:%i: check-point E\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point E\n", DEBUG_INFO);
 
 	/* Caps cannot be freed separately; user must free the one above. */
 	if (ggiGAIsCAP(res)) goto cleanup;
 
-	printf("%s:%s:%i: check-point F\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point F\n", DEBUG_INFO);
 
 	/* If we release a compound head, then we release it together
 	 * with all attached seeaboves (and CAPs).  We release from the
@@ -426,76 +421,82 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 		ggiGA_resource_handle tmp = NULL;
 
 
-		printf("%s:%s:%i: check-point G1\n", DEBUG_INFO);
+		fprintf(stderr,"%s:%s:%i: check-point G1\n", DEBUG_INFO);
 
 		LIB_ASSERT(ggiGAIsCompoundHead(res));
 
 		while (resnext != res) {
-			printf("%s:%s:%i: check-point G2\n", DEBUG_INFO);
+			fprintf(stderr,"%s:%s:%i: check-point G2\n", DEBUG_INFO);
 
-			resnext = ggiGAFindLastSeeabove(
-					LIBGGI_GALLOCEXT(vis)->current_reslist,
-					res);
+			resnext = ggiGAFindLastSeeabove(reslist, res);
 
-			printf("%s:%s:%i: check-point G3\n", DEBUG_INFO);
+			/* All GA_RT_FRAMES are kept, since in order to
+			 * change the mode you need to set() anyway.
+			 */
+			if (ggiGA_TYPE(resnext) == GA_RT_FRAME) goto install;
+
+			fprintf(stderr,"%s:%s:%i: check-point G3\n", DEBUG_INFO);
 
 			tmp = ggiGAHandle(
 					LIBGGI_GALLOCEXT(vis)->current_reslist,
 					reslist, resnext);
 
-			printf("%s:%s:%i: check-point G4\n", DEBUG_INFO);
+			fprintf(stderr,"%s:%s:%i: check-point G4\n", DEBUG_INFO);
 
 			rc = release(vis, tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
 
-			printf("%s:%s:%i: check-point G5\n", DEBUG_INFO);
+			fprintf(stderr,"%s:%s:%i: check-point G5\n", DEBUG_INFO);
 
 			tmp = ggiGAHandle(reqlist, reslist, resnext);
 			rc = ggiGARemoveWithCAP(&reqlist, &tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
 
-			printf("%s:%s:%i: check-point G6\n", DEBUG_INFO);
+			fprintf(stderr,"%s:%s:%i: check-point G6\n", DEBUG_INFO);
 
 			tmp = resnext;
 			rc = ggiGARemoveWithCAP(&reslist, &tmp);
 			LIB_ASSERT(rc == GALLOC_OK);
 
-			printf("%s:%s:%i: check-point G7\n", DEBUG_INFO);
+			fprintf(stderr,"%s:%s:%i: check-point G7\n", DEBUG_INFO);
 		}	/* while */
 
 	} else {
 		ggiGA_resource_handle tmp;
 
-		printf("%s:%s:%i: check-point H1\n", DEBUG_INFO);
+		/* All GA_RT_FRAMES are kept, since in order to
+		 * change the mode you need to set() anyway.
+		 */
+		if (ggiGA_TYPE(res) == GA_RT_FRAME) goto cleanup;
+
+		fprintf(stderr,"%s:%s:%i: check-point H1\n", DEBUG_INFO);
 
 		tmp = ggiGAHandle(LIBGGI_GALLOCEXT(vis)->current_reslist,
 				reslist, res);
 
-		printf("%s:%s:%i: check-point H2\n", DEBUG_INFO);
+		fprintf(stderr,"%s:%s:%i: check-point H2\n", DEBUG_INFO);
 
 		rc = release(vis, tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
 
-		printf("%s:%s:%i: check-point H3\n", DEBUG_INFO);
+		fprintf(stderr,"%s:%s:%i: check-point H3\n", DEBUG_INFO);
+		fprintf(stderr,"reslist = %p, res = %p\n", reslist, res);
 
 		rc = ggiGARemoveWithCAP(&reslist, &res);
 		LIB_ASSERT(rc == GALLOC_OK);
 
-		printf("%s:%s:%i: check-point H4\n", DEBUG_INFO);
+		fprintf(stderr,"%s:%s:%i: check-point H4\n", DEBUG_INFO);
 
 		rc = ggiGARemoveWithCAP(&reqlist, &req);
 		LIB_ASSERT(rc == GALLOC_OK);
 
-		printf("%s:%s:%i: check-point H5\n", DEBUG_INFO);
+		fprintf(stderr,"%s:%s:%i: check-point H5\n", DEBUG_INFO);
 	}	/* if */
 
 
  install:
-	printf("%s:%s:%i: check-point INSTALL\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point INSTALL\n", DEBUG_INFO);
 
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	rc = ggiGAEmptyList(&reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	rc = ggiGAEmptyList(&(LIBGGI_GALLOCEXT(vis)->current_reslist));
@@ -505,18 +506,16 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 			   &(LIBGGI_GALLOCEXT(vis)->current_reslist));
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	list[0] = reslist;
-
-	printf("%s:%s:%i: check-point INSTALL2\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point INSTALL2\n", DEBUG_INFO);
 	return rc;
 
  cleanup:
-	printf("%s:%s:%i: check-point CLEANUP\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point CLEANUP\n", DEBUG_INFO);
 
 	LIB_ASSERT(rc == GALLOC_OK);
 	ggiGAEmptyList(&reslist);
 
-	printf("%s:%s:%i: check-point CLEANUP2\n", DEBUG_INFO);
+	fprintf(stderr,"%s:%s:%i: check-point CLEANUP2\n", DEBUG_INFO);
 	return rc;
 
 }	/* ggiGARelease_template */
