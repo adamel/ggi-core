@@ -178,7 +178,7 @@ gii_inputchain_cache *_giiCacheAlloc(void);
 void _giiCacheFree(gii_inputchain_cache *cache);
 GIIAPIFUNC void _giiUpdateCache(gii_input *inp);
 
-int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
+GIIAPIFUNC int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
 int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
 
 void _giiAsyncNotify(gii_input *inp);
