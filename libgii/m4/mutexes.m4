@@ -5,12 +5,12 @@ AC_DEFUN([GGI_MUTEXTYPE],
 [
 
 dnl Valid mutextype list
-valid_mutextypes="auto pthread win32 builtin"
+valid_mutextypes="yes pthread win32 builtin"
 
 dnl Set mutextype to autodetect (yes) if not already
 dnl specified via configure
-if test -z "$mutextype" -o "$mutextype" = "yes"; then
-	mutextype="auto"
+if test -z "$mutextype" -o "$mutextype" = "auto"; then
+	mutextype="yes"
 fi
 
 dnl Check, if the user specified a valid value
@@ -30,7 +30,7 @@ THREADLIBS=""
 
 dnl Check for pthread library
 
-if test "$mutextype" = "auto" -o \
+if test "$mutextype" = "yes" -o \
 	"$mutextype" = "pthread"; then
 
 AC_CHECK_HEADERS([pthread.h])
