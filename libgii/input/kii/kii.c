@@ -54,10 +54,19 @@ static int open_event_dev(int flags)
 
 	/* Find an event device to open */
 	for (kiidev = 0; kiidev < KII_MAX_NR_DEVICES; i++) {
+#ifdef HAVE_SNPRINTF
+		snprintf(devname, PATH_MAX, "/dev/event%d", kiidev);
+#else
 		sprintf(devname, "/dev/event%d", kiidev);
+#endif
 		fd = open(devname, flags);
 		if (fd >= 0) return fd;
+
+#ifdef HAVE_SNPRINTF
+		snprintf(devname, PATH_MAX, "/dev/kii/event%d", kiidev);
+#else
 		sprintf(devname, "/dev/kii/event%d", kiidev);
+#endif
 		fd = open(devname, flags);
 		if (fd >= 0) return fd;
 	}	/* for */
@@ -118,14 +127,18 @@ kii_error_t kiiInit(kii_context_t **ctx)
 	/* Close /dev/event then open the true one */
 	close((*ctx)->mapper.fd);
 
+#ifdef HAVE_SNPRINTF
+	snprintf(fname, 16, "/dev/event%i", get_unit.result.unit);
+#else
 	sprintf(fname, "/dev/event%i", get_unit.result.unit);
+#endif
 	(*ctx)->mapper.fd = open(fname, O_RDWR | O_NONBLOCK);
 	if ((*ctx)->mapper.fd < 0) {
 		perror("failed to open /dev/eventX");
 		free(*ctx); *ctx = NULL;
 		return errno;
 	}
-	
+
 	memset(&attach, 0, sizeof(attach));
 
 	/* Pass an invalid device id to force auto attachement */
@@ -138,8 +151,12 @@ kii_error_t kiiInit(kii_context_t **ctx)
 #endif
 
 	memset(&identify, 0, sizeof(identify));
+#ifdef HAVE_STRNCPY
 	strncpy(identify.request.client, "libkii",
-		sizeof(identify.request.client));
+		sizeof(identify.request.client) - 1);
+#else
+	strcpy(identify.request.client, "libkii");
+#endif
 	identify.request.client[sizeof(identify.request.client) - 1] = 0;
 	identify.request.client_version.major = 0;
 	identify.request.client_version.minor = 0;
