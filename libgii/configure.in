@@ -29,6 +29,7 @@ mutextype="builtin"
 GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
+GGSUBDIRS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
 DEMOS=""
@@ -553,6 +554,9 @@ AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
 AM_CONDITIONAL(DLPTLOCK, test "$mutextype" = "dynpthread")
 AM_CONDITIONAL(WIN32LOCK, test "$mutextype" = "win32")
 AM_CONDITIONAL(BUILTINLOCK, test "$mutextype" = "builtin")
+if test "$mutextype" = "builtin"; then
+	GGSUBDIRS=ggtick
+fi
 AC_MSG_RESULT($mutextype)
 
 
@@ -903,6 +907,7 @@ AC_SUBST(GG_USLEEP)
 AC_SUBST(GG_CURTIME)
 AC_SUBST(GG_ATEXIT)
 
+AC_SUBST(GGSUBDIRS)
 AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(FILTERSUBDIRS)
 AC_SUBST(DEMOS)
@@ -949,6 +954,7 @@ AM_CONFIG_HEADER(config.h)
 AC_OUTPUT(
 Makefile
 gg/Makefile
+gg/ggtick/Makefile
 gii/Makefile
 input/Makefile
 input/null/Makefile

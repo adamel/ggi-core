@@ -1,3 +1,4 @@
+SUBDIRS = $(GGSUBDIRS)
 INCLUDES = -DBUILDING_LIBGG -I$(top_srcdir)/include -I$(top_builddir)/include \
 	$(extra_includes)
 libgg_la_LIBADD = $(GGDLLIBS)

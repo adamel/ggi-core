@@ -31,6 +31,8 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <ggi/system.h>
+#include <sys/types.h>
+#include <signal.h>
 
 int main (int argc, char **argv) {
 	unsigned long parm;
