@@ -1,8 +1,4 @@
-<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN" [
-	<!ENTITY lt "<">
-	<!ENTITY gt ">">
-	<!ENTITY amp "&">
-]>
+<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
 
 <Book>
 <Title>LibGGI API Manual</Title>
@@ -18,12 +14,9 @@
 <Para>
 Steve Cheng (<Email>steve@ggi-project.org</Email>)
 likes to hack GGI.
-</Para>
-</AuthorBlurb>
-</Author>
+</Para> </AuthorBlurb> </Author>
 
-<Author>
-<FirstName/Hartmut/ <SurName/Niemann/
+<Author> <FirstName/Hartmut/ <SurName/Niemann/
 <AuthorBlurb>
 <Para>
 Hartmut Niemann maintains documentation for
@@ -112,7 +105,7 @@ can be used to generate Unix manpages, HTML and text formats automatically.
 <Title>Introduction</Title>
 
 <Para>
-LibGGI, the dynamic GGI (General Graphics Interface) library 
+<Application/LibGGI/, the dynamic GGI (General Graphics Interface) library 
 is a flexible drawing library.
 </Para>
 <Para>
@@ -299,7 +292,7 @@ ggiExit();
 
 <Para>
 <Function/ggiPanic/ does a graceful shutdown, with
-<CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 -style
 reporting, taking a format string and any additional variables. It will shut
 down the graphics modes active, close all visuals, print the given error message
@@ -399,11 +392,12 @@ the structure directly. It may change without notice.
 <RefSect1>
 <Title>Description</Title>
 
-<Para>
-<Function/ggiOpen/ opens a visual.  The visual is specified as a display
-string, followed by <Symbol/NULL/.  If only <Symbol/NULL/ is specified, the
-default display target is opened.  (This may be specified by the user.)
+<Para><Function/ggiOpen/ opens a visual (along with associated inputs).
+The visual is specified as a display string, followed by <Symbol/NULL/.
+If only <Symbol/NULL/ is specified, the default display target is
+opened.  (This may be specified by the user.)
 </Para>
+
 <Para>The other arguments are for internal purposes only, such as
 <Parameter/argptr/, used to pass driver-specific, non-textual information to
 the driver.
@@ -471,12 +465,16 @@ ggiClose(vis);
 <Member>
 <XRef LinkEnd="ggiInit">
 </Member>
+<Member>
+<CiteRefEntry><RefEntryTitle><Application/libggi/</RefEntryTitle><ManVolNum/7/</CiteRefEntry>
+</Member>
 </SimpleList>
 
 </RefSect1>
 
 </RefEntry>
 </Chapter>
+
 
 <Chapter>
 <Title>Mode management</Title>
@@ -854,7 +852,7 @@ settings.  The presence of <Symbol/GGI_AUTO/ is <Emphasis>not</Emphasis>
 flagged as an error. </Para>
 
 <Para>
-If <Function/ggiSet{Graph/Text}Mode/ is given
+If <Function/ggiSet{Graph,Text}Mode/ is given
 <Symbol/GGI_AUTO/ as one or more of its arguments, it will silently set a
 mode.  To get back this mode, you must use <Function/ggiGetMode/.
 </Para>
@@ -926,7 +924,7 @@ negotiation is performed, and if the given mode is not possible,
 modifications will be made to the passed structure to make it work.
 If <Symbol/GGI_AUTO/ (or <Symbol/GT_AUTO/ for the graphtype) is specified
 for any of the members of <Parameter/*tm/, these are filled in with the
-'recommended' parameters.
+recommended parameters.
 </Para>
 
 <Para>
@@ -1133,25 +1131,16 @@ For <Function/ggiSetTextMode/ and <Function/ggiSetGraphMode/, a return of
 <Title>Examples</Title>
 
 <Example>
-<Title>Require a 320x200x8 mode</Title>
-<ProgramListing>
-err = ggiSetGraphMode(vis, 320, 200, GGI_AUTO, GGI_AUTO, GT_8BIT);
-
-if(err) {
-	/* Very rude! */
-	ggiPanic("Cannot set 320x200x8 mode!\n");
-}
-</ProgramListing>
-</Example>
-
-<Example>
 <Title>Try a 320x200x8 mode</Title>
 <ProgramListing>
-/* Try suggested mode if 320x200x8 is not possible */
 err = ggiCheckGraphMode(vis, 320, 200, GGI_AUTO, GGI_AUTO, GT_8BIT, 
 			&amp;sug_mode, NULL);
-
-ggiSetMode(&amp;sug_mode);
+if(err) {
+        <Replaceable>/* Check if returned mode is ok... /*</Replaceable>
+}
+else {
+        ggiSetMode(&amp;sug_mode);
+}
 </ProgramListing>
 </Example>
 
@@ -1220,15 +1209,15 @@ human-readable form.  <Function/ggiSPrintMode/ outputs to a preallocated
 string buffer, <Function/ggiFPrintMode/ outputs to a stdio <Type/FILE/, and
 <Function/ggiPrintMode/ outputs to standard output.  These functions
 correspond to
-<CiteRefEntry><RefEntryTitle><Function/sprintf/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>, 
-<CiteRefEntry><RefEntryTitle><Function/fprintf/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>, 
-<CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>, 
+<CiteRefEntry><RefEntryTitle><Function/sprintf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>, 
+<CiteRefEntry><RefEntryTitle><Function/fprintf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>, 
+<CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>, 
 respectively.
 </Para>
 
 <Para>
 The format of the string used by these functions is exactly the same as the one used in
-<CiteRefEntry><RefEntryTitle>libggi</RefEntryTitle><ManVolNum>7</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Application/libggi/</RefEntryTitle><ManVolNum/7/</CiteRefEntry>
 environment variables.
 </Para>
 
@@ -1272,7 +1261,7 @@ For most applications there will be no need for testing
 
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle>libggi</RefEntryTitle><ManVolNum>7</ManVolNum></>
+<CiteRefEntry><RefEntryTitle><Application/libggi/</RefEntryTitle><ManVolNum/7/</CiteRefEntry>
 </Member>
 </SimpleList>
 
@@ -1582,17 +1571,19 @@ flashing between windows) and should be used if possible.
 pointed by <Parameter/cmap/.
 </Para>
 
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title>Return value</Title>
 
 <Para><Function/ggiSetPalette/ returns the number of the first entry
-changed.  Negative values indicate error (codes).
-</Para>
-<Para><Function/ggiGetPalette/ returns <ReturnValue/0/ for OK, otherwise an
-error code. When called with len=0 this function will not automatically
-succeed, but the return code will indicate whether there is a readable CLUT.
+changed.  Negative values indicate error (codes).  </Para>
 
-</Para>
+<Para><Function/ggiGetPalette/ returns <ReturnValue/0/ for OK, otherwise
+an error code. When called with len=0 this function will not
+automatically succeed, but the return code will indicate whether there
+is a readable CLUT.  </Para>
+
 </RefSect1>
 
 <RefSect1>
@@ -1751,23 +1742,23 @@ gamma map, for <Parameter/len/ colors starting at <Parameter/s/.
 <Function/ggiSetGamma/ and <Function/ggiGetGamma/ sets or gets the gamma
 correction for the visual.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title>Return value</Title>
 
 <Para>All four functions <ReturnValue/0/ for OK, otherwise an
-error code. 
-
-
-</Para>
+error code. </Para>
 
 </RefSect1>
 </RefEntry>
 </Sect1>
 </Chapter>
 
+
+
 <Chapter ID="pixelformat">
 <Title>ggi_pixelformat</Title>
-
 
 <RefEntry>
 
@@ -2131,7 +2122,7 @@ byte), and is multiplied by the width and the height of the buffer.)
 Note:
 We need to care for strange things like 5x7 rectangles in 2bpp modes!
 Does the stride need to be an integral byte count?
-</>
+</Comment>
 
 
 <RefEntry ID="ggiDrawPixel">
@@ -2814,7 +2805,7 @@ Use <Function/ggiDBGetBuffer/ to obtain the DirectBuffers at 0 to
 n-1, where n is the number returned by <Function/ggiDBGetNumBuffers/.
 </Para>
 <Para>
-Pixel-linear buffers have type==GGI_DB_SIMPLE_PLB | GGI_DB_NORMAL.
+Pixel-linear buffers have <Literal/type==GGI_DB_SIMPLE_PLB | GGI_DB_NORMAL/.
 You're on your own now.
 </Para>
 
@@ -3656,7 +3647,8 @@ ggi_visual_t <Parameter/vis/, gii_event_mask <Parameter/mask/, struct timeval *<
 <Title>Description</Title>
 
 <Para>
-LibGGI provides input facilities through an auxiliary library, LibGII.
+LibGGI provides input facilities through an auxiliary library,
+<Application/LibGII/.
 Each LibGGI visual internally contains a <Type/gii_input_t/ input, and
 all LibGII functions are available to manipulate and process inputs.
 The LibGGI version of LibGII functions simply take a <Type/ggi_visual_t/
@@ -3669,31 +3661,31 @@ semantics are the same; see the <CiteTitle/LibGII API Manual/ for details.
 <Title>See Also</Title>
 <SimpleList TYPE=inline>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiJoinInputs/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiJoinInputs/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiEventPoll/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiEventPoll/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiEventsQueued/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiEventsQueued/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiEventRead/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiEventRead/</RefEntryTitle><ManVolNum/3</</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiEventSend/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiEventSend/</RefEntryTitle><ManVolNum/3</</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiSetEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiSetEventMask/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiGetEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiGetEventMask/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiAddEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiAddEventMask/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 <Member>
-<CiteRefEntry><RefEntryTitle><Function/giiRemoveEventMask/</RefEntryTitle><ManVolNum>3</ManVolNum></CiteRefEntry>
+<CiteRefEntry><RefEntryTitle><Function/giiRemoveEventMask/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>
 </Member>
 </SimpleList>
 </RefSect1>
