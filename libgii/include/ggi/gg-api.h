@@ -33,7 +33,6 @@
 struct gg_stem;
 struct gg_api;
 struct gg_realm;
-struct gg_implementation;
 
 typedef struct gg_stem  * gg_stem_t;
 typedef struct gg_api   * gg_api_t;
@@ -58,7 +57,7 @@ struct gg_api_slot {
 	int usage;
 	
 	/*
-	**  Private data added to the scheme by the API. 
+	**  Private data added to the stem by the API. 
 	*/
 	void * priv;
 	
@@ -73,7 +72,10 @@ struct gg_stem {
 	
 	/* not too public */
 	
-	/* Array indexed by API id */
+	/*
+	** Array indexed by API id. Use the provided macros to access
+	** api data.
+	*/
 	struct gg_api_slot * api_slots;
 	/* Size of the array       */
 	int                  api_num;
@@ -195,17 +197,20 @@ struct gg_realm {
 
 /*
 ************************************************************************
-** Realm functions
+**  Realm functions
 ************************************************************************
 */
 
 /*
 ** Realm initialisation. use NULL to get the default libgg realm.
+** For conveniency, the realm object may become hidden in the standard
+** API. In this case the following functions would not take the realm
+** parameter, and additional functions would be provided when the
+** realm is not the default.
 **
 ** @realm: the realm to initialise. Unless something very special
 **         is done, this should be set to NULL to use the default
 **         realm.
-**
 ** @stem_alloc: the extra space alloced for stem. usually 0;
 **
 ** @stem_init:  an optional initializer for new stem objects.
@@ -232,18 +237,6 @@ gg_stem_t ggNewStem(gg_realm_t realm);
 */
 gg_api_t ggNewAPI(gg_realm_t realm, const char *name, int alloc);
 
-
-#define  ggInitAPI(api, al, ch, at, de, ex) do {   \
-                api->alloc = al;                   \
-		api->ops.exit = ex;                \
-		api->ops.attach = at;              \
-		api->ops.detach = de;              \
-		api->ops.changed = ch;             \
-         } while (0)
-
-
-int      ggDelAPI(gg_api_t api, int force);
-
 /*
 ** Retrieve an new API by its canonical name.
 **
@@ -257,9 +250,22 @@ gg_api_t ggGetAPI(gg_realm_t realm, const char *name);
 
 /*
 ************************************************************************
-** APIs fucntions
+**  APIs functions
 ************************************************************************
 */
+
+
+#define  ggInitAPI(api, al, ch, at, de, ex) do {   \
+                api->alloc = al;                   \
+		api->ops.exit = ex;                \
+		api->ops.attach = at;              \
+		api->ops.detach = de;              \
+		api->ops.changed = ch;             \
+         } while (0)
+
+
+int ggDelAPI(gg_api_t api, int force);
+
 int ggAttachAPI(gg_api_t api, gg_stem_t stem);
 int ggDetachAPI(gg_api_t api, gg_stem_t stem);
 
@@ -267,10 +273,43 @@ void ggNotifyChange(gg_api_t api, gg_stem_t stem, gg_change_code_t code);
 
 /*
 ************************************************************************
-** Stem functions
+**  Stem functions
 ************************************************************************
 */
 
 void ggDelStem(gg_stem_t stem);
+
+
+/*
+************************************************************************
+**  Modules
+************************************************************************
+*/
+
+/*
+  Just a few notes at the moment.
+  
+  A module is a piece of code that:
+
+  - is known by a canonical name
+  - has one (or more?) hook function that is found as a symbol
+    in a scope. This function is used to 'init' the module.
+  - is related to an API, so it applies can apply to stems...
+  
+  The configuration is where mappings between canonical names and
+  locations are specified.
+  
+  A module can provide implementation (or part of it) to an api
+  attached on a stem.
+  
+  A generic bind function signature:
+  
+  int bindModule(void * thing,
+                 const char * featureCanonicalName,
+		 const char * argString,
+		 void * argPointer);
+		 
+*/
+
 
 #endif /* _GGI_GG_API_H */
