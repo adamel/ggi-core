@@ -282,6 +282,14 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 	}	/* while */
 }
 
+static void reset_state(ggi_visual_t vis, struct ggiGA_template_state *state,
+                        void *privstate) {
+	if (LIBGGI_GALLOCEXT(vis)->reset_privstate &&
+	    LIBGGI_GALLOCEXT(vis)->reset_privstate(vis, state, privstate))
+		return;
+	state->mode = NULL;
+}	/* reset_state */
+
 
 /* Finds the taghead of res, (but only if it occurs before res 
  * in the list).  Returns NULL when nothing found.
@@ -530,7 +538,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 		if (need_reset > 1) {
 			reset_reqlist(request, reqlist);
 			reset_haslist(vis, haslist);
-			/* TODO: process storage state/privstate ... */
+			reset_state(vis, state, privstate);
 			tmp2 = reqlist;
 			while (tmp2 != tmp1) {
 				taghead = find_taghead(reqlist, tmp2);
@@ -614,6 +622,9 @@ int ggiGACheck_template (ggi_visual_t vis,
 				while (tmp2->next != tmp1) tmp2 = tmp2->next;
 			}	/* if */
 			fprintf(stderr, "rolling back to %p\n", tmp2);
+			if (at_farthest) 
+				/* Take a snapshot for the result */
+				ggiGACopyList(reqlist, &reslist);
 			tmp1 = tmp2;
 			at_farthest = 0;
 			if (tmp2 != NULL) {
@@ -945,42 +956,43 @@ int ggiGA_default_match(ggi_visual_t vis,
  * match callback left off.  We know that any resource that gets 
  * to the precheck callback has succeeded the match callback.
  * However, we are still only checking for basic incompatibility,
- * so the storage (or other allocatable quantities) are not checked.
+ * so the availability of storage (or other allocatable quantities) 
+ * are not checked.
  */
 
 int ggiGA_default_motor_precheck (ggi_visual_t vis,
-			       ggiGA_resource_list reslist,
-			       enum ggiGA_callback_command command,
-			       ggiGA_resource_handle res,
-			       ggiGA_resource_handle head,
-			       ggiGA_taghead_t taghead,
-			       ggiGA_resource_handle has,
-			       struct ggiGA_template_state *state,
-			       void *privstate) {
+				  ggiGA_resource_list reslist,
+				  enum ggiGA_callback_command command,
+				  ggiGA_resource_handle res,
+				  ggiGA_resource_handle head,
+				  ggiGA_taghead_t taghead,
+				  ggiGA_resource_handle has,
+				  struct ggiGA_template_state *state,
+				  void *privstate) {
 	return 0;
 }
 
 int ggiGA_default_carb_precheck(ggi_visual_t vis,
-			     ggiGA_resource_list reslist,
-			     enum ggiGA_callback_command command,
-			     ggiGA_resource_handle res,
-			     ggiGA_resource_handle head,
-			     ggiGA_taghead_t taghead,
-			     ggiGA_resource_handle has,
-			     struct ggiGA_template_state *state,
-			     void *privstate) {
+				ggiGA_resource_list reslist,
+				enum ggiGA_callback_command command,
+				ggiGA_resource_handle res,
+				ggiGA_resource_handle head,
+				ggiGA_taghead_t taghead,
+				ggiGA_resource_handle has,
+				struct ggiGA_template_state *state,
+				void *privstate) {
 	return 0;
 }
 
 int ggiGA_default_tank_precheck (ggi_visual_t vis,
-			      ggiGA_resource_list reslist,
-			      enum ggiGA_callback_command command,
-			      ggiGA_resource_handle res,
-			      ggiGA_resource_handle head,
-			      ggiGA_taghead_t taghead,
-			      ggiGA_resource_handle has,
-			      struct ggiGA_template_state *state,
-			      void *privstate) {
+				 ggiGA_resource_list reslist,
+				 enum ggiGA_callback_command command,
+				 ggiGA_resource_handle res,
+				 ggiGA_resource_handle head,
+				 ggiGA_taghead_t taghead,
+				 ggiGA_resource_handle has,
+				 struct ggiGA_template_state *state,
+				 void *privstate) {
 	ggiGA_resource_handle res_c = NULL;
 	ggiGA_resource_handle has_c = NULL;
 	struct ggiGA_resource_props *res_p, *has_p, *res_c_p, *has_c_p;

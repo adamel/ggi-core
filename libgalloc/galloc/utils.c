@@ -217,13 +217,8 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 		return GALLOC_OK;
 	}	/* if */
 
-	LIB_ASSERT (ggiGAIsMotor(handle->next));
-	if (!ggiGAIsMotor(handle->next)) {
-		return GALLOC_EUNAVAILABLE;
-	}	/* if */
-
-	LIB_ASSERT (handle->next->props != NULL);
-	if (handle->next->props == NULL) {
+	LIB_ASSERT (handle->next->priv != NULL);
+	if (handle->next->priv == NULL) {
 		return GALLOC_ESPECIFY;
 	}	/* if */
 
@@ -235,6 +230,8 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 		GA_CAPCMP_ASSERT(mode.visible.y, >=);
 		GA_CAPCMP_ASSERT(mode.virt.x, >=);
 		GA_CAPCMP_ASSERT(mode.virt.y, >=);
+		GA_CAPCMP_ASSERT(mode.size.x, >=);
+		GA_CAPCMP_ASSERT(mode.size.y, >=);
 		GA_CAPCMP_ASSERT(mode.frames, >=);
 		/* TODO: db.* */
 	}	/* if */
