@@ -1,7 +1,7 @@
 1999-02-25 Marcus Sundberg [marcus@ggi-project.org]
 
-	* display/fbdev/Makefile.am:
-	Link with -lgii -lgg
+	* display/*/Makefile.am:
+	Explicitly link to -lgii and/or -lgg when we use it.
 
 	* display/monotext/Makefile.am:
 	Added missing text.c and link with -lgii -lgg
