@@ -23,8 +23,6 @@ input-zaurus-touchscreen	input/zaurus.@DLLEXT@
 input-kii			input/kii.@DLLEXT@
 input-cocoa			input/cocoa.@DLLEXT@
 
-# builtin test
-input-null-static               /!builtin:gii
 
 # Aliases
 null				input/null.@DLLEXT@
@@ -56,3 +54,16 @@ filter-key			filter/keytrans.@DLLEXT@
 filter-keytrans			filter/keytrans.@DLLEXT@
 filter-save			filter/save.@DLLEXT@
 filter-tcp			filter/tcp.@DLLEXT@
+
+# builtins
+
+input-null-bi              	/!builtin:inputs:null
+input-file-bi              	/!builtin:inputs:file
+input-stdin-bi            	/!builtin:inputs:stdin
+input-tcp-bi             	/!builtin:inputs:tcp
+
+filter-mouse-bi			/!builtin:filters:mouse
+filter-key-bi			/!builtin:filters:keytrans
+filter-keytrans-bi		/!builtin:filters:keytrans
+filter-save-bi			/!builtin:filters:save
+filter-tcp-bi			/!builtin:filters:tcp
