@@ -308,7 +308,17 @@ if test "x$ac_cv_func_mmap_fixed_mapped" != "xyes"; then
 fi
 
 if test "x$build_fbdev_target" != "xno"; then
-  AC_CHECK_HEADER(linux/fb.h, ,build_fbdev_target="no")
+  AC_CHECK_HEADER(linux/fb.h,
+    AC_TRY_COMPILE([
+#include <linux/fb.h>
+],[
+void tstfunc(struct fb_fix_screeninfo *fix)
+{
+	fix->accel = 0;
+}
+],
+      AC_DEFINE(HAVE_NEW_FBDEV)),
+    build_fbdev_target="no")
 fi
 
 if test "x$build_genkgi_driver" != "xno"; then

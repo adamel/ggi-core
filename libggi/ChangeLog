@@ -1,3 +1,9 @@
+1999-05-09 Marcus Sundberg [marcus@ggi-project.org]
+
+	* accinclude.h, configure.in, display/fbdev/mode.c, display/fbdev/visual.c:
+	Fixed fbdev target to compile on 2.0 kernels. Someone with the
+	apropriate hardware might want to try whether it works.
+
 1999-05-05 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/linvtsw/visual.c:

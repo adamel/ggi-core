@@ -59,6 +59,7 @@ static gg_option options[] =
 #define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
 
 
+#ifdef HAVE_NEW_FBDEV
 static char accel_prefix[] = "tgt-fbdev-";
 #define PREFIX_LEN	(sizeof(accel_prefix))
 
@@ -97,8 +98,8 @@ static accel_info accel_strings[] = {
 	{ 0, NULL }			/* Sun tcx			 */
 };
 
-
 #define NUM_ACCELS	(sizeof(accel_strings)/sizeof(accel_info))
+#endif /* HAVE_NEW_FBDEV */
 
 static void
 switched_away(void *arg)
@@ -603,6 +604,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
+#ifdef HAVE_NEW_FBDEV
 	GGIDPRINT_MISC("display-fbdev: accel: %d, supported: %d\n",
 		       priv->orig_fix.accel, NUM_ACCELS);
 	if (priv->orig_fix.accel >= 0 && priv->orig_fix.accel < NUM_ACCELS &&
@@ -620,6 +622,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		GGIDPRINT_MISC("display-fbdev: Has accel: \"%s\"\n",
 			       accel_strings[priv->orig_fix.accel].str);
 	}
+#endif /* HAVE_NEW_FBDEV */
 
 	/* Mode management */
 	vis->opdisplay->getmode   = GGI_fbdev_getmode;

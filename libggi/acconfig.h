@@ -22,5 +22,8 @@
 /* Define if you have the <curses.h> header file.  */
 #undef HAVE_CURSES_H
 
-/* Define if you want to use the included XF86DGA implementation */
+/* Define if you want to use the included XF86DGA implementation. */
 #undef GGI_INTERNAL_XF86DGA
+
+/* Define if struct fb_fix_screeninfo has an 'accel' member. */
+#undef HAVE_NEW_FBDEV

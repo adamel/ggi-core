@@ -238,11 +238,12 @@ static int do_change_mode(ggi_visual *vis)
 			break;
 	}
 
+#ifdef HAVE_NEW_FBDEV
 	if (priv->accel) {
 		/* Enable user space acceleration */
 		var.accel_flags = 0;
 	}
-
+#endif /* HAVE_NEW_FBDEV */
 
 	/* Try to get the timing from the standard database */
 	if (get_timing(TIMINGFILE,&var)) {
