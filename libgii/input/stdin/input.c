@@ -61,10 +61,8 @@ ggi_event_mask GII_stdin_poll(struct gii_input *inp)
 	return 0;
 }
 
-int GGIdlinit(ggi_visual *vis,const char *args)
+int GGIdlinit(gii_input *inp,const char *args)
 {
-	gii_input *inp=(gii_input *)vis;	/* FIXME ! HACKHACKHACK !*/
-
 	DPRINT_MISC("input-stdin starting.\n");
 
 	/* We leave these on the default handlers
@@ -89,10 +87,3 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	return 0;
 }
-
-int GGIdlcleanup(ggi_visual *vis)
-{
-	DPRINT_MISC("dlcleanup called ... WHAT ?\n");
-	return 0;
-}
-

@@ -1,6 +1,6 @@
 AUTOMAKE_OPTIONS = foreign
-SUBDIRS = input
+SUBDIRS = input demos
 
 lib_LTLIBRARIES = libgii.la
 
-libgii_la_SOURCES = gii.c
+libgii_la_SOURCES = gii.c debug.c conf.c dl.c init.c

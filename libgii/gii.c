@@ -33,6 +33,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdarg.h>
 #include <string.h>
 
 #define GII_POLLINTERVAL 10000	/* Poll in 10ms intervals */
@@ -41,16 +42,14 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#define GII_DLINIT_SYM		GII_SYMPREFIX##"GGIdlinit"
-#define GII_DLCLEANUP_SYM	GII_SYMPREFIX##"GGIdlcleanup" 
+#define GII_DLINIT_SYM		GII_SYMPREFIX##"GIIdlinit"
 
 #define GII_VERSIONCODE		0x00000001
 #define GII_COMPATIBLE_MASK	0xffffff00
 
 #include <ggi/internal/gii.h>
 
-#include "display/common/parse-target.inc"
-
+#include "input/common/parse-source.inc"
 
 /* 
  * ** Internal standard handlers **
@@ -188,7 +187,7 @@ static int _giiEvQueueRelease(gii_input *inp, ggi_event *ev,
 	}
 
 	/* Shouldn't happen.. */
-	LIBGGI_ASSERT(qp != NULL, "_giiEvQueueRelease: Arrgghh!! Nothing plausible");
+	LIBGII_ASSERT(qp != NULL, "_giiEvQueueRelease: Arrgghh!! Nothing plausible");
 	if (qp == NULL) {
 		return 0;
 	}
@@ -338,22 +337,12 @@ struct gii_input	*_giiInputAlloc(void)
 
 	return ret;
 }
-/*
- * ** LibGII (de)initialization **
- */
- 
-/*
- * Fixme: Implement DL-tracking, free them all etc.
- */
-
-int  giiInit(void);
-int  giiExit(void);
 
 /*
  * ** Opening/Closing/Joining of sources **
  */
 
-extern ggi_dlhandle *_ggiLoadDL(const char *filename, int type);
+extern gii_dlhandle *_giiLoadDL(const char *filename);
 
 struct gii_input *    giiOpen(const char *input,...)
 {
@@ -377,7 +366,7 @@ struct gii_input *    giiOpen(const char *input,...)
 
 		DPRINT_CORE("Loading input %s\n",input);
 
-		if (_GGIparsetarget((char *)input,target,1024) == NULL) {
+		if (_GIIparsesource((char *)input,target,1024) == NULL) {
 			continue;
 		}
 		cp=strchr(target, ':');
@@ -389,17 +378,17 @@ struct gii_input *    giiOpen(const char *input,...)
 		DPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
 		    ret, input, cp);
 	
-		fname=_ggiMatchConfig(input,cp);
+		fname=_giiMatchConfig(input,cp);
 
 		if (fname==NULL) {
-			fprintf(stderr, "LibGGI: libggi.conf doesn't have an entry for: %s\n", input);
+			fprintf(stderr, "LibGII: libgii.conf doesn't have an entry for: %s\n", input);
 			free(ret->queue);
 			free(ret);
 			return NULL;
 		}
 
-		ret->dlhand=_ggiLoadDL(fname, GGI_DLTYPE_INTERNAL);
-		DPRINT_LIBS("_ggiLoadDL returned %p\n", ret->dlhand);
+		ret->dlhand=_giiLoadDL(fname);
+		DPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
 		if (ret->dlhand==NULL)
 		{
 			free(ret->queue);
@@ -409,7 +398,7 @@ struct gii_input *    giiOpen(const char *input,...)
 	
 		err=ret->dlhand->init((void *)ret,cp);	/* Yeah - I know ... FIXME ! */
 		DPRINT_LIBS("%d=dlh->init(%p,\"%s\") - %s %s\n",err,ret,cp,input,fname);
-		if (err & GGI_DL_ERROR) {
+		if (err) {
 			free(ret->queue);
 			free(ret->dlhand);
 			free(ret);
@@ -659,7 +648,7 @@ int giiSetEventMask(struct gii_input *inp, ggi_event_mask evm)
 
 	} while(curr!=inp);	/* looped through once. */
 
-	DPRINT_EVENTS("GGIseteventmask(%p, 0x%x) called\n", inp, evm);
+	DPRINT_EVENTS("GIIseteventmask(%p, 0x%x) called\n", inp, evm);
 
 	/* Flush any events whose bit is 0 in the new mask.
 	 * Is that really desireable ? Andy
