@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   Test of the Range Manager.
+   Test for the Range Manager.
 
    Authors:     2001 Eric Faurot     [eric.faurot@info.unicaen.fr]
   
@@ -35,7 +35,6 @@ ggi_pixel blue;
 #define LINEHEIGHT 12
 
 #define MIN(a,b) (a<b?a:b)
-
 
 void draw_block(size_t x, size_t l) {
 	int sx,sy,w,remaining;
@@ -71,12 +70,12 @@ void display_chunk(rm_chunk_list_t * rl, ggi_pixel color) {
 	}
 }
 
-void display_clean() {
+void display_clean(void) {
 	ggiSetGCForeground(vis,black);
 	ggiFillscreen(vis);
 }
 
-void display_wait() {
+void display_wait(void) {
 	ggiFlush(vis);
 	ggiGetc(vis);
 }
@@ -108,7 +107,7 @@ void display_list(rm_range_list_t * rm) {
 	}
 }
 
-int display_init() {
+int display_init(void) {
 	ggi_color c;
 	ggiInit();
 	vis=ggiOpen(NULL);
@@ -119,115 +118,79 @@ int display_init() {
 	c.r=0x0; c.g=0x0; c.b=0x0;          black = ggiMapColor(vis, &c);
 	c.r=0x8f8f; c.g=0x8f8f; c.b=0x8f8f; grey  = ggiMapColor(vis, &c);
 	c.r=0xffff; c.g=0xffff; c.b=0xffff; white = ggiMapColor(vis, &c);
-	c.r=0xffff; c.g=0x0000; c.b=0x0000; red = ggiMapColor(vis, &c);
+	c.r=0xffff; c.g=0x0000; c.b=0x0000; red =   ggiMapColor(vis, &c);
 	c.r=0x0000; c.g=0xffff; c.b=0x0000; green = ggiMapColor(vis, &c);
-	c.r=0x0000; c.g=0x0000; c.b=0xffff; blue = ggiMapColor(vis, &c);
+	c.r=0x0000; c.g=0x0000; c.b=0xffff; blue =  ggiMapColor(vis, &c);
 	return 0;
 }
 
-int display_exit() {
+int display_exit(void) {
 	ggiClose(vis);
 	return ggiExit();
 }
 
-int main() {
-  int i;
-  int size=10000;
-  rm_range_list_t * rm1;
-  rm_range_list_t * rm2;
-  rm_range_t r;
-  size_t offset;
-  rm_chunk_list_t * cl1;
+int main(void) {
+	int size=20000;
+	rm_range_list_t * rm1;
+	rm_range_list_t * list;
+	rm_range_t r;
+	
+	display_init();
+	
+	rm_list_init(&rm1);
+	rm_list_init(&list);
+	rm_list_print(rm1,size);
+	
+	display_clean();
+	display_list(rm1);
+	display_grid(grey,size);
+	display_wait();
+	
+	
 
-  display_init();
-
-  printf("-------------- range list  -----------------\n");
-
-
-  rm_list_init(&rm1);
-  rm_list_print(rm1,size);
-  
-  display_clean();
-  display_list(rm1);
-  display_grid(grey,size);
-  display_wait();
-
-  r.attribute.start=0;
-  r.attribute.width=70;
-  r.attribute.height=20;
-  r.attribute.stride=120;
-  r.attribute.owner=&red;
-  rm_list_add(rm1,&r);
-  
-  r.attribute.start=3000;
-  r.attribute.width=200;
-  r.attribute.height=20;
-  r.attribute.stride=210;
-  r.attribute.owner=&blue;
-  rm_list_add(rm1,&r);
-  
-  rm_list_print(rm1,size);
-
-  display_clean();
-  display_list(rm1);
-  display_grid(grey,size);
-  display_wait();
-
-  rm_list_exit(&rm1);
-
-  printf("-------------- chunk allocating -----------------\n");
-
-  rm_chunk_init(&cl1,size);
- 
-  rm_chunk_print(cl1);
-
-  display_clean();
-  display_chunk(cl1,green);
-  display_grid(grey,size);
-  display_wait();
-
-  offset=r.attribute.start;
-
-  for(i=0;i<r.attribute.height;i++) {
-	  rm_chunk_use(cl1,offset,r.attribute.width);
-	  offset+=r.attribute.stride;
-	  rm_chunk_print(cl1);
-	  
-	  display_clean();
-	  display_chunk(cl1,green);
-	  display_grid(grey,size);
-	  display_wait();  
-  }
-
-  printf("-------------- chunk freeing -----------------\n");
-
-  rm_chunk_exit(&cl1);
-
-  rm_chunk_init(&cl1,size);
-  rm_chunk_print(cl1);
-
-  rm_chunk_use(cl1,0,size);
-  rm_chunk_print(cl1);
-
-  display_clean();
-  display_chunk(cl1,green);
-  display_grid(grey,size);
-  display_wait();
-  offset=r.attribute.start;
-  for(i=0;i<r.attribute.height;i++) {
-	  rm_chunk_free(cl1,offset,r.attribute.width);
-	  offset+=r.attribute.stride;
-	  rm_chunk_print(cl1);
-	  
-	  display_clean();
-	  display_chunk(cl1,green);
-	  display_grid(grey,size);
-	  display_wait();  
-  }
-
-  printf("done\n");
-
-  display_exit();
-
-  return 0;
+	r.attribute.width=100;
+	r.attribute.height=50;
+	r.attribute.owner=&white;
+	r.constraint.stride_align=17;
+	r.attribute.flags=RANGE_STRIDE_ALIGN;
+	rm_list_add(rm1,&r);
+	
+	r.attribute.width=70;
+	r.attribute.height=20;
+	r.attribute.owner=&red;
+	r.attribute.flags=0;
+	rm_list_add(rm1,&r);
+	
+	r.attribute.width=200;
+	r.attribute.height=20;
+	r.attribute.owner=&blue;
+	r.attribute.flags=0;
+	rm_list_add(rm1,&r);
+	
+	r.attribute.width=40;
+	r.attribute.height=30;
+	r.attribute.owner=&green;
+	r.constraint.start_min=0;
+	r.constraint.start_max=0;
+	r.constraint.stride_align=3;
+	r.attribute.flags= RANGE_START_MIN | RANGE_START_MAX | RANGE_STRIDE_ALIGN ;
+	rm_list_add(rm1,&r);
+	
+	
+	rm_list_fit(list,rm1,size);
+	rm_list_alloc(list,rm1);
+	
+	rm_list_print(list,size);
+	
+	display_clean();
+	display_list(list);
+	display_grid(grey,size);
+	display_wait();
+	
+	rm_list_exit(&rm1);
+	rm_list_exit(&list);
+	
+	display_exit();
+	
+	return 0;
 }

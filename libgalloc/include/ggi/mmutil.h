@@ -40,7 +40,6 @@
  * 2D RANGE MANAGER
  */
 
-
 #ifndef RM_ALLOC_STEP
 #define RM_ALLOC_STEP 16
 #endif
@@ -48,17 +47,6 @@
 #define RM_OK		0
 #define RM_ENOMEM	-1
 #define RM_EINDEX       -2
-
-
-/*
-  Not used yet. This callback registered to notify the
-  is used to notify the range's owner when its attribute
-  has changed. The first arg is a pointer given the owner,
-  the second arg is the (possibly new) index in the range list
-  and the last one should really be an enum stating what has changed:
-  start pos, stride ...
-*/
-typedef void(ownercb)(void *, int, int);
 
 /*
   These are OR'ed to set the range properties
@@ -77,25 +65,25 @@ typedef enum {
 	RANGE_RELOCATABLE     = 0x00000001, /* set if the range can be
 					   moved around*/
 
-	    /* constraint */
+	   /* constraint */
 
 	RANGE_CONSTRAINT_MASK = 0x0000ff00,
 
-	RANGE_START_MIN       = 0x00000200,
-	RANGE_START_MAX       = 0x00000400,
-	RANGE_START_ALIGN     = 0x00000800,
+	RANGE_START_MIN       = 0x00000100,
+	RANGE_START_MAX       = 0x00000200,
+	RANGE_START_ALIGN     = 0x00000400,
 
 	RANGE_STRIDE_ALIGN    = 0x00001000,
 
 	/* range manager response */
 
-	RANGE_OK              = 0x00010000, /* set if successfuly
-					      assigned */
+	RANGE_OK_MASK         = 0x000f0000,
+	RANGE_ALLOCATED       = 0x00010000, /* For newly allocated ranges.           */
+	RANGE_RELOCATED       = 0x00020000, /* Existing range has been moved around. */
 
-	RANGE_INVALID         = 0x00020000, /* e.g. start_max < start_min */
-	RANGE_NO_FIT          = 0x00040000,
-
-	RANGE_KO              = 0x00060000
+	RANGE_KO_MASK         = 0x00f00000,
+	RANGE_INVALID         = 0x00100000, /* e.g. start_max < start_min            */
+	RANGE_NO_FIT          = 0x00200000, /* Couldn't find a space.                */
 
 } rangeFlags;
 
@@ -106,9 +94,8 @@ typedef struct rm_range_attribute {
 	size_t width;
 	size_t height;
 	
-	ownercb * callback;
 	void    * owner;
-
+	
 	rangeFlags flags;
 
 	/* These are set by the range manager algorithm. */
@@ -156,7 +143,7 @@ typedef struct rm_range_list {
 
 #define RM_PADDING(r,i)      (RM_STRIDE(r,i)-RM_WIDTH(r,i))
 #define RM_SURFACE(r,i)      (RM_STRIDE(r,i)*RM_HEIGHT(r,i)-RM_PADDING(r,i))
-#define RM_END(r,i)          (RM_START(r,i) + RM_SURFACE(r,i))
+#define RM_END(r,i)          (RM_START(r,i) + RM_SURFACE(r,i) - 1)
 
 #define RM_CSTR_START_MIN(r,i) (r->range[i].constraint.start_min)
 #define RM_CSTR_START_MAX(r,i) (r->range[i].constraint.start_max)
@@ -187,13 +174,20 @@ int rm_list_fit(rm_range_list_t * rl,
 		rm_range_list_t * req,
 		size_t size);
 
+/*
+  Allocate in rl the valid ranges found in req.
+  It must follow a call to rm_list_fit.
+ */
+int rm_list_alloc(rm_range_list_t * rl,
+		  rm_range_list_t * req);
+
 /* Print out debugging info */
 void rm_range_print(rm_range_list_t * r, int i);
 void rm_list_print(rm_range_list_t * rl,size_t i);
 
 
 /**********************************************************
- * 
+ * Memory chunks, used to keep track of free chunks.
  */
 
 #define CHK_START(l,i) (l->chunk[i].offset)
@@ -610,7 +604,6 @@ struct batchparm {
 			int32_t   *s32; /* 32bit-aligned signed */
 			int16_t   *s16; /* 16bit-aligned signed */
 			int8_t    *s8;  /* 8bit-aligned  signed */
-			void	  *v;
 		} ptr;
                 int boff; 		/* Bit offset from ptr */
 		int flags;		/* Other transfer state */
@@ -625,11 +618,8 @@ struct batchparm {
 
 typedef struct batchparm *batchparm_t;
 typedef struct batchop *batchop_t;
-typedef int (bo_pt_callback)(int srcpt, int destpt);
-typedef int (bo_match_func)(batchop_t src, batchop_t dest, 
-			    bo_pt_callback *cmp);
-typedef int (bo_go_func)(batchop_t src, batchop_t dest, int numrows);
-
+typedef int (bo_match_func)(batchop_t src, batchop_t dest);
+typedef int (bo_go_func)(batchop_t src, batchop_t dest, int n);
 
 struct batchop {
 
@@ -649,13 +639,12 @@ struct batchop {
 
 batchop_t bo_calloc(int numparms, u_int64_t *defblock);
 void bo_free(batchop_t this);
-bo_match_func	bo_def_match;
-bo_go_func	bo_def_go;
+int bo_def_match(batchop_t src, batchop_t dest);
+int bo_def_go(batchop_t src, batchop_t dest, int num);
 
 /* Use of ternary gives us return code and sanity check. */
-#define bo_match(src, dest, cmp) \
-((dest->match == NULL) ? \
-bo_def_match(src, dest, cmp) : dest->match(src, dest, cmp))
+#define bo_match(src, dest) \
+((dest->match == NULL) ? bo_def_match(src, dest) : dest->match(src, dest))
 
 #define bo_go(src, dest, n) \
 ((dest->go == NULL)    ? bo_def_go(src, dest, n) : dest->go(src, dest, n))
