@@ -37,7 +37,7 @@ int GGI_sub_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		return 0;
 	}
 
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 int GGI_sub_setmode(ggi_visual *vis,ggi_mode *tm)
