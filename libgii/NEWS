@@ -14,6 +14,10 @@ New in 0.6: 1999-05-16;
 * input-linux-kbd
   - Fixed to compile on pre 2.2 kernels.
   - Pressing dead key+space now works properly.
+  - Better handling of Backspace/Delete.
+  - PrintScreen now works.
+  - If Win* keys are not mapped to anything by the kernel we map them to
+    Left/Right Meta and GIIK_Menu respectively.
 
 
 
