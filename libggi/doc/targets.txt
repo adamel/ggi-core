@@ -231,6 +231,37 @@ Other features
 Unaccelerated.
 
 
+=========
+aa-target
+=========
+
+Description
++++++++++++
+
+Uses the AAlib (see http://horac.ta.jcu.cz/aa/aalib/) for output and input.
+Only supports 8bit palette modes.  Parses standard AA_OPTS env. var. 
+
+Arguments
++++++++++
+
+None.
+
+Hotkeys
++++++++
+
+None.
+
+DirectBuffer support
+++++++++++++++++++++
+
+Always.
+
+Other features
+++++++++++++++
+
+Unaccelerated.
+
+
 ============
 multi-target
 ============
@@ -315,7 +346,7 @@ Depends on the -usedb/-nodb options.
 Other features
 ++++++++++++++
 
-Unaccelerated.
+Accelerated in non-DB mode if the underlying target is, otherwise unaccelerated.
 
 Examples
 ++++++++
