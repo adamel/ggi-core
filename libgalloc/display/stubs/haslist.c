@@ -287,17 +287,17 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 				struct ggiGA_template_state *state,
 				void *privstate)
 {
-        int rc;
-        struct ggiGA_resource_props *res_p;
+	int rc;
+	struct ggiGA_resource_props *res_p;
 	ggi_mode *mode;
 
 	/* We probably don't even need these asserts, remove later. */
 	LIB_ASSERT(ggiGA_TYPE(head) == GA_RT_FRAME);
 	LIB_ASSERT(head->priv != NULL);
 
-        if (command == GA_CB_POSTCHECK) return 0;
-        if (command == GA_CB_UNCHECK) return 0;
-        if (command == GA_CB_RECHECK) return 0;
+	if (command == GA_CB_POSTCHECK) return 0;
+	if (command == GA_CB_UNCHECK) return 0;
+	if (command == GA_CB_RECHECK) return 0;
 
 	/* Storage type checks were handled by precheck */
 
@@ -306,9 +306,9 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 		goto fail;
 	}
 
-        res_p = res->props;
+	res_p = res->props;
 
-        mode = ggiGAGetGGIMode(head);
+ 	mode = ggiGAGetGGIMode(head);
 
 	if ((res_p->size.area.x != GGI_AUTO) &&
 	    (res_p->size.area.x != mode->virt.x)) goto fail;

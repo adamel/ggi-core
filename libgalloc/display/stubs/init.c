@@ -80,7 +80,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (priv->_mode == priv->dummy)
 		priv->_mode = GALLOC_Stubs__Mode;
 
-        /*-* Apply initial values */
+	/*-* Apply initial values */
 	if (priv->haslist == priv->dummy)
 		priv->haslist = stubs_haslist;
 
