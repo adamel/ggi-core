@@ -27,6 +27,14 @@
 
 #include "m2164w.h"
 
+
+/* This is needed for mga_waitidle() ... */
+void ggi_m2164w_dummyfunction(void)
+{
+	return;
+}
+	
+
 static int m2164w_acquire(ggi_resource *res, uint32 actype)
 {
 	ggi_visual *vis;
@@ -119,8 +127,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	M2164W_PRIV(vis) = priv;
 	
-//	vis->opdraw->drawhline = GGI_m2164w_drawhline;
-//	vis->opdraw->drawvline = GGI_m2164w_drawvline;
+	vis->opdraw->drawhline = GGI_m2164w_drawhline;
+	vis->opdraw->drawvline = GGI_m2164w_drawvline;
 	vis->opdraw->drawline = GGI_m2164w_drawline;
 	vis->opdraw->drawbox = GGI_m2164w_drawbox;
 	vis->opdraw->copybox = GGI_m2164w_copybox;
@@ -134,7 +142,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
 
-	munmap(fbdevpriv->mmioaddr, fbdevpriv->orig_fix.mmio_len);
+	munmap((void*)fbdevpriv->mmioaddr, fbdevpriv->orig_fix.mmio_len);
 
 	GGIDPRINT_MISC("mga-2164w: Unmapped MMIO\n");
 	

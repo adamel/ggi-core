@@ -30,7 +30,7 @@
 
 int GGI_m2164w_drawvline(ggi_visual *vis, int x, int y, int h)
 {
-	uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 
 	GGIDPRINT_DRAW("GGI_m2164w_drawvline() called\n");
 

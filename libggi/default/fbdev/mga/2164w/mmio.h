@@ -27,14 +27,16 @@
 
 /* This file is included by m2164w.h */
 
+void ggi_m2164w_dummyfunction(void);
+
 static inline void
-mga_out32(uint8 *mmioaddr, uint32 value, uint32 reg)
+mga_out32(volatile uint8 *mmioaddr, uint32 value, uint32 reg)
 {
 	*((uint32*)(mmioaddr+reg)) = value;
 }
 
 static inline uint32
-mga_in32(uint8 *mmioaddr, uint32 reg)
+mga_in32(volatile uint8 *mmioaddr, uint32 reg)
 {
 	return *((uint32*)(mmioaddr+reg));
 }
@@ -42,22 +44,23 @@ mga_in32(uint8 *mmioaddr, uint32 reg)
 
 /* Wait for idle accelerator */
 static inline void
-mga_waitidle(uint8 *mmioaddr)
+mga_waitidle(volatile uint8 *mmioaddr)
 {
 	int count = 0;
 
 	while (mga_in32(mmioaddr, STATUS) & 0x10000) {
-		if (! (count%1000)) {
-			fprintf(stderr, "mga_waitidle: %d\n", count);
-		}
 		count++;
+		if (!(count%1000)) {
+			/* We seem to need a function call here for gcc
+			   to work... */
+			ggi_m2164w_dummyfunction();
+		}
 	}
 }
 
-
 /* Set the accelerator's foreground color */
 static inline void
-mga_setfg(uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg)
+mga_setfg(volatile uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg)
 {
 	switch (GT_SIZE(mode->graphtype)) {
 	case 8:
@@ -77,17 +80,18 @@ mga_setfg(uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg)
 	case 32:
 		pixelfg |= 0xff000000;
 		break;
-	default:
-		return;
 	}
 
+	if (mga_in32(mmioaddr, FCOL) == pixelfg) return;
+
+	mga_waitidle(mmioaddr);
 	mga_out32(mmioaddr, pixelfg, FCOL);
 }
 
 
 /* Set the accelerator's clipping rectangle */
 static inline void
-mga_setclip(uint8 *mmioaddr, ggi_gc *gc, int virtx)
+mga_setclip(volatile uint8 *mmioaddr, ggi_gc *gc, int virtx)
 {
 	mga_out32(mmioaddr, (gc->cliptl.x & 0x07FF)
 		  | (((gc->clipbr.x-1) & 0x07FF) << 16), CXBNDRY);

@@ -30,13 +30,11 @@
 
 int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	ggi_gc *gc = LIBGGI_GC(vis);
 
 	GGIDPRINT_DRAW("GGI_m2164w_drawbox(%d, %d, %d, %d) called\n",
 		       x, y, w, h);
-
-	mga_waitidle(mmioaddr);
 
 	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
 		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);
@@ -63,15 +61,13 @@ int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_m2164w_fillscreen(ggi_visual *vis)
 {
-	uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	ggi_gc *gc = LIBGGI_GC(vis);
 	int virtx = LIBGGI_VIRTX(vis);
 	int virty = LIBGGI_VIRTY(vis);
 	int y;
 
 	GGIDPRINT_DRAW("GGI_m2164w_fillscreen() called\n");
-
-	mga_waitidle(mmioaddr);
 
 	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
 		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);

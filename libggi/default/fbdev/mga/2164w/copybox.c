@@ -29,9 +29,9 @@
 
 
 int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
-			int dstx, int dsty)
+		       int dstx, int dsty)
 {
-	uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	volatile uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
 	ggi_gc *gc = LIBGGI_GC(vis);
 	int virtx = LIBGGI_VIRTX(vis);
 	sint32 ar5 = virtx;
@@ -42,8 +42,6 @@ int GGI_m2164w_copybox(ggi_visual *vis, int x, int y, int w, int h,
 #define COPY_UP		4
 
 	GGIDPRINT_DRAW("GGI_m2164w_copybox() called\n");
-
-	mga_waitidle(mmioaddr);
 
 	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
 		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);
