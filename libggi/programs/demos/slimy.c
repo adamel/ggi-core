@@ -1,41 +1,39 @@
+/* $Id$
+******************************************************************************
 
-/* 
- *   Slimy Plasma Spinner by WolfWings ShadowFlight 
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- *
- */
+   Slimy Plasma Spinner by WolfWings ShadowFlight
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <ggi/ggi.h>
 #include <math.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <sys/time.h>
 
-ggi_visual_t	disp = NULL;
-const ggi_directbuffer	*dbuf;
-unsigned char		*bitmap;
+static ggi_visual_t		 disp = NULL;
+static const ggi_directbuffer	*dbuf;
+static uint8			*bitmap;
 
-signed long int xcosv[1024+512];
-signed long int ycosv[1024+512];
-signed long int *sx, *sy;
+static signed long int xcosv[1024+512];
+static signed long int ycosv[1024+512];
+static signed long int *sx, *sy;
 
-int	stride;		/* Virtual screen width, in bytes   */
-int	width;	        /* Visible screen width, in pixels  */
-int	height;	        /* Visible screen height, in pixels */
+static int width;	        /* Visible screen width, in pixels  */
+static int height;	        /* Visible screen height, in pixels */
 
-void fail(char *reason) { 
-	fprintf (stderr, "%s", reason); 
+void fail(char *reason) {
+	fprintf(stderr, "%s", reason); 
 	if (disp != NULL) {
-		ggiClose (disp);
-		ggiExit ();
+		ggiClose(disp);
+		ggiExit();
 	}
 	exit(1); 
 }
@@ -46,6 +44,7 @@ void load_bitmap(void) {
 	ggi_color gc;
 
 	bitmap = malloc(32*32);
+	if (bitmap == NULL) fail("Error allocating memory!\n");
 
 	for (y = 0; y < 16; y++) {
 		for (x = 0; x < 16; x++) {
@@ -75,20 +74,25 @@ void load_bitmap(void) {
 	}
 
 	sx = malloc(sizeof(signed long int) * width * 2);
-	for (p = 0; p < width; p++)
+	if (sx == NULL) fail("Error allocating memory!\n");
+
+	for (p = 0; p < width; p++) {
 		sx[p] = sx[p + width] = cos(p * 2 * (M_PI / width)) * xm * 64;
+	}
 
 	sy = malloc(sizeof(signed long int) * height * 2);
-	for (p = 0; p < height; p++)
-		sy[p] = sy[p + height] = cos(p * 2 * (M_PI / height)) * ym * 64 * 32;
+	if (sy == NULL) fail("Error allocating memory!\n");
+
+	for (p = 0; p < height; p++) {
+		sy[p] = sy[p + height] = cos(p * 2 * (M_PI / height))
+			* ym * 64 * 32;
+	}
 }
 
 void draw_rotation(int angle, int basex, int basey, int movex, int movey) {
 	unsigned int xrowadd, yrowadd, xcoladd, ycoladd;
 	unsigned int x, y, vx, vy, padd;
-	unsigned char *p = dbuf->write;
-
-	padd = stride - width;
+	uint8 *fbptr;
 
 	xrowadd = ycosv[angle];
 	yrowadd = ycosv[angle + 256];
@@ -102,19 +106,32 @@ void draw_rotation(int angle, int basex, int basey, int movex, int movey) {
 	yrowadd -= (ycoladd * width);
 	sy += basey;
 	sx += basex;
+
+	/* Acquire DirectBuffer before we use it. */
+	if (ggiResourceAcquire(dbuf->resource, GGI_ACTYPE_WRITE) != 0) {
+		fail("Error acquiring DirectBuffer\n");
+	}
+	fbptr = dbuf->write;
+	padd = dbuf->buffer.plb.stride - width;
+
 	for (y = height; y > 0; y--) {
 		vy += *sy;
 		for (x = width; x > 0; x--) {
 			vx += xcoladd;
 			vy += ycoladd;
-			*p++ = bitmap[(((vx + *sx++) & 0x1F0000) | (vy & 0x3E00000)) >> 16];
+			*fbptr++ = bitmap[(((vx + *sx++) & 0x1F0000)
+					   | (vy & 0x3E00000)) >> 16];
 		}
 		sx -= width;
 		vy -= *sy++;
 		vx += xrowadd;
 		vy += yrowadd;
-		p += padd;
+		fbptr += padd;
 	}
+
+	/* Release DirectBuffer when done with it. */
+	ggiResourceRelease(dbuf->resource);
+
 	sy -= height;
 	sy -= basey;
 	sx -= basex;
@@ -147,18 +164,20 @@ void SmoothPalette(ggi_color *c) {
 
 void InitGraphics(void) {
   	ggi_mode m;
-	ggiInit();
 
-	if (!(disp = ggiOpen (NULL)) )
-		fail ("Error opening GGI display.\n");
+	if (ggiInit() < 0) {
+		fprintf(stderr, "Unable to initialize libggi, exiting.\n");
+		exit(1);
+	}
+
+	if (!(disp = ggiOpen(NULL))) {
+		ggiPanic("Unable to open default visual, exiting.\n");
+	}
 
 	ggiSetFlags(disp, GGIFLAG_ASYNC);
 
 	if (ggiSetSimpleMode(disp, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) {
-		fprintf (stderr,
-			 "Error switching to %dx%d 8 bpp mode.\n",
-			 width, height);
-		fail ("");
+		fail("Error switching to 8bpp mode.\n");
 	}
 
 	ggiGetMode(disp, &m);
@@ -166,24 +185,18 @@ void InitGraphics(void) {
 	width = m.virt.x;
 	height = m.virt.y;
 
-	if (!(dbuf = ggiDBGetBuffer (disp, 0)) )
-		fail ("Error getting display buffer.\n");
+	if (! (dbuf = ggiDBGetBuffer (disp, 0))) {
+		fail("No DirectBuffer available.\n");
+	}
 
-	if (dbuf->layout != blPixelLinearBuffer)
-		fail ("Error: nonlinear display buffer\n");
-
-	if (dbuf->layout != blPixelLinearBuffer)
-		fail ("Error: nonlinear display buffer\n");
-
-	if (! (dbuf->type & GGI_DB_SIMPLE_PLB))
-		fail ("Error: non-standard display buffer\n");
-
-	stride = dbuf->buffer.plb.stride;
+	if (! (dbuf->type & GGI_DB_SIMPLE_PLB)) {
+		fail("Error: non-standard display buffer\n");
+	}
 }
 
 void CloseGraphics(void) {
-	ggiClose (disp);
-	ggiExit ();
+	ggiClose(disp);
+	ggiExit();
 }
 
 void RunSpinner(void) {
@@ -196,10 +209,14 @@ void RunSpinner(void) {
 	y = rand() % height;
 	vx = rand() % width;
 	vy = rand() % height;
-	xdir = (rand() & 1) ? ((rand() & 1) ? width-2 : 2) : ((rand() & 1) ? width-1 : 1);
-	ydir = (rand() & 1) ? ((rand() & 1) ? height-2 : 2) : ((rand() & 1) ? height-1 : 1);
-	vxdir = (rand() & 1) ? ((rand() & 1) ? -2 : 2) : ((rand() & 1) ? -1 : 1);
-	vydir = (rand() & 1) ? ((rand() & 1) ? -2 : 2) : ((rand() & 1) ? -1 : 1);
+	xdir = (rand() & 1) ? ((rand() & 1) ? width-2 : 2)
+		: ((rand() & 1) ? width-1 : 1);
+	ydir = (rand() & 1) ? ((rand() & 1) ? height-2 : 2)
+		: ((rand() & 1) ? height-1 : 1);
+	vxdir = (rand() & 1) ? ((rand() & 1) ? -2 : 2)
+		: ((rand() & 1) ? -1 : 1);
+	vydir = (rand() & 1) ? ((rand() & 1) ? -2 : 2)
+		: ((rand() & 1) ? -1 : 1);
 	adir = 7;
 	g = 0;
 	a = 0;
@@ -208,9 +225,15 @@ void RunSpinner(void) {
 		a = (a + adir) & 1023;
 		if (!(rand() & 1023)) adir = -adir;
 		x = (x + xdir) % width;
-		if (!(rand() & 1023)) xdir = (rand() & 1) ? ((rand() & 1) ? width-2 : 2) : ((rand() & 1) ? width-1 : 1);
+		if (!(rand() & 1023)) {
+			xdir = (rand() & 1) ? ((rand() & 1) ? width-2 : 2)
+				: ((rand() & 1) ? width-1 : 1);
+		}
 		y = (y + ydir) % height;
-		if (!(rand() & 1023)) ydir = (rand() & 1) ? ((rand() & 1) ? height-2 : 2) : ((rand() & 1) ? height-1 : 1);
+		if (!(rand() & 1023)) {
+			ydir = (rand() & 1) ? ((rand() & 1) ? height-2 : 2)
+				: ((rand() & 1) ? height-1 : 1);
+		}
 		vx += vxdir;
 		     if (vx < 0)	vxdir = (rand() & 1) + 1;
 		else if (vx > width)	vxdir = (rand() & 1) - 2;

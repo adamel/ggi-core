@@ -8,9 +8,6 @@
    Written by Emmanuel Marty <core@ggi-project.org>
    Thanks to Jaromir Koutek <miri@punknet.cz> for TGA reader and hacks.
   
-   This is a demonstration of LibGGI's functions and can be used as a
-   reference programming example.
-  
    This software is placed in the public domain and can be used
    freely for any purpose. It comes with absolutely NO WARRANTY,
    either expressed or implied, including, but not limited to the
@@ -237,7 +234,7 @@ int main (int argc, char **argv) {
          break;
 
       case 3:
-         ggiInit();
+         if (ggiInit() < 0) fail("Error initializing LibGGI.\n");
 
          if ( (disp = ggiOpen (NULL)) )
             step++;
@@ -264,7 +261,7 @@ int main (int argc, char **argv) {
 	 break;
 
       case 6:
-         if (dbuf->layout == blPixelLinearBuffer)
+         if ( (dbuf->type & GGI_DB_SIMPLE_PLB) )
 	    step++;
 	 else fail ("Error: nonlinear display buffer.\n");
 	 break;
@@ -285,7 +282,6 @@ int main (int argc, char **argv) {
 
 	 width = rp.width * spixsize;
 	 height = rp.height;
-	 stride = dbuf->buffer.plb.stride;
 
          if (spixsize == 1)      warpfunc = doWarp8bpp;
          else if (spixsize == 2) warpfunc = doWarp16bpp;
@@ -309,22 +305,29 @@ int main (int argc, char **argv) {
             warpfunc (w, xw, yw, cw);
 
             src = w->framebuf;
+
+	    /* Acquire DirectBuffer before we use it. */
+	    if (ggiResourceAcquire(dbuf->resource, GGI_ACTYPE_WRITE) != 0) {
+		    fail("Error acquiring DirectBuffer\n");
+	    }
             dest = dbuf->write;
+	    stride = dbuf->buffer.plb.stride;
 
             /* one would wait start of vblank here. */
-
 	    if (width == stride) {
-	       memcpy (dest, src, width*height);
-	    }
-	    else {
+	       memcpy(dest, src, width*height);
+	    } else {
                uint32 y;
 
 	       for (y = 0; y < height; y++) {
-	          memcpy (dest, src, width);
+	          memcpy(dest, src, width);
 		  src += width;
 		  dest += stride;
 	       }
 	    }
+
+	    /* Release DirectBuffer when done with it. */
+	    ggiResourceRelease(dbuf->resource);
 
 	    tval = (tval+1) & 511;
          }

@@ -149,6 +149,23 @@ print_pixfmt(const ggi_pixelformat *pixfmt)
 	}
 }
 
+
+int db_doacquire(const ggi_directbuffer *dbuf)
+{
+	if (ggiResourceAcquire(dbuf->resource,
+			       GGI_ACTYPE_READ | GGI_ACTYPE_WRITE) == 0) {
+		return 2;
+	}
+	if (ggiResourceAcquire(dbuf->resource, GGI_ACTYPE_WRITE) == 0) {
+		return 1;
+	}
+	if (ggiResourceAcquire(dbuf->resource, GGI_ACTYPE_READ) == 0) {
+		return 0;
+	}
+	return -1;
+}
+
+
 /* Set the default mode and do all the work. We might want to split 
  * that later ...
  */
@@ -187,15 +204,37 @@ setup_mode(void)
 	print_pixfmt(ggiGetPixelFormat(visual));
 
 	for (i = 0; ; i++) {
+		int acquired = 0;
+
 		buf = ggiDBGetBuffer(visual, i);
-		
-		if (buf==NULL)
-			break;
-		printf("Direct buffer (frame #%d):\n", buf->frame);
+		if (buf == NULL) break;
+
+		printf("DirectBuffer (frame #%d):\n", buf->frame);
+		if (ggiResourceMustAcquire(buf->resource)) {
+			switch (db_doacquire(buf)) {
+			case 2:
+				printf("Acquired DirectBuffer read/write\n");
+				acquired = 1;
+				break;
+			case 1:
+				printf("Acquired DirectBuffer for writing\n");
+				acquired = 1;
+				break;
+			case 0:
+				printf("Acquired DirectBuffer for read-only\n");
+				acquired = 1;
+				break;
+			default:
+				printf("DirectBuffer can not be Acquired!\n");
+				break;
+			}
+		} else {
+			printf("Does not need to be acquired\n");
+		}
+
 		printf("Mapped at read:%p, write:%p (paged %d)\n",
-		buf->read, buf->write, buf->page_size);
-		switch(buf->layout)
-		{
+		       buf->read, buf->write, buf->page_size);
+		switch (buf->layout) {
 			case blPixelLinearBuffer: 
 				printf("Layout: Linear Pixel Buffer\n");
 				printf("Stride=%d\n", buf->buffer.plb.stride);
@@ -204,8 +243,9 @@ setup_mode(void)
 				break;
 			default: 
 				printf("Layout: Unknown\n");
-				continue;	/* Skip it. Don't know it. */
+				break;	/* Skip it. Don't know it. */
 		}
+		if (acquired) ggiResourceRelease(buf->resource);
 	}
 
 	return 0;
