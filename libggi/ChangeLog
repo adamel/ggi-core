@@ -1,3 +1,9 @@
+1999-08-31 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	Made deplibs_check_method default to 'pass_all' as it should do.
+	Set need_lib_prefix=no and need_version=no on OpenBSD and NetBSD.
+
 1999-08-30 Marcus Sundberg [marcus@ggi-project.org]
 
 	* config.guess, config.sub:
