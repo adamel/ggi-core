@@ -33,6 +33,7 @@
 
 
 #include <stdio.h>
+#include "config.h"
 #include <ggi/gg.h>
 
 int main(void)

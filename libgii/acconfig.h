@@ -34,8 +34,10 @@
 /*  Define if you have the sched_yield function.  */
 #undef HAVE_SCHED_YIELD
 
-/*  Defines for optional target-dependent ifdefs */
+/*  Defines for optional host-dependent ifdefs */
+#undef GG_USE_64BIT
 #undef COMPILING_FOR_X86
+#undef COMPILING_FOR_SPARC64
 
 /*  Defines if CC can compile various asm opcodes  */
 #undef CC_CAN_CPUID

@@ -25,15 +25,28 @@
 ***************************************************************************
 */
 
-#include <ggi/gg.h>
 #include "config.h"
+#include <ggi/gg.h>
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
 enum gg_swartype swars_detected = 0;
 enum gg_swartype swars_enabled = GG_SWAR_ALL;
 
+#ifdef  COMPILING_FOR_SPARC64
+#define HAVE_THIS_ARCH
+#define HAVE_SWARTYPE_IMPLEMENTATION
+
+/* If I read things right, all sparc64 have VIS. */
+enum gg_swartype ggGetSwarType(void) {
+	cpuid_tested = 1;
+	return (swars_enabled & (GG_SWAR_VIS | GG_SWAR_64BITC | GG_SWAR_NONE));
+}
+
+#endif
+
 #ifdef	COMPILING_FOR_X86
+#define HAVE_THIS_ARCH
 
 #ifndef CC_CAN_CPUID
 #warning You must implement CPU detection for this compiler or OS to use SWAR
@@ -549,12 +562,15 @@ void docyrix(int maxi){
 
 enum gg_swartype ggGetSwarType(void) {
   if (!cpuid_tested) x86cpuid();
+  cpuid_tested = 1;
   return (swars_enabled & (swars_detected | GG_SWAR_NONE));
 }
 
 #endif
 
-#else
+#endif
+
+#ifndef HAVE_THIS_ARCH
 #warning You must implement cpuid for this architecture to use SWAR.
 #endif
 
