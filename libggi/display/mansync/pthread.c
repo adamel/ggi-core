@@ -62,12 +62,19 @@ static void *_GGI_mansync_thread(void *arg)
 {
 	ggi_visual *vis = arg;
 	int retval = 0;
+	int fpsrate = MANSYNC_FPS;
+	char *str = getenv("GGI_MANSYNC_FPS");
 
-	while(!MANSYNC_ISASYNC(vis)) {
+	if (str) {
+		fpsrate = atoi(str);
+		if (fpsrate <= 0) fpsrate = MANSYNC_FPS;
+	}
+
+	while (!MANSYNC_ISASYNC(vis)) {
 		GGIDPRINT("Doing mansync-flush.\n");
 		ggiFlush(vis);
 
-		ggUSleep(1000000/MANSYNC_FPS);
+		ggUSleep(1000000/fpsrate);
 	}
 	pthread_exit(&retval);
 }

@@ -118,11 +118,21 @@ int _GGI_mansync_start(ggi_visual *vis)
 
 	_GGI_mansync_state.ignore_counter = 0;
 
+
 	switch (_GGI_mansync_state.childpid = fork()) {
 		case 0: {
 			int ppid = getppid();
+			int fpsrate = MANSYNC_FPS;
+			char *str = getenv("GGI_MANSYNC_FPS");
+
+			if (str) {
+				fpsrate = atoi(str);
+				if (fpsrate <= 0) fpsrate = MANSYNC_FPS;
+				GGIDPRINT_MISC("mansync: fpsrate: %d\n",
+					       fpsrate);
+			}
 			for(;;) {
-				ggUSleep(1000000/MANSYNC_FPS);
+				ggUSleep(1000000/fpsrate);
 				if (kill(ppid, MANSYNC_SIGNAL) != 0)
 					_exit(0);
 			}
@@ -131,7 +141,8 @@ int _GGI_mansync_start(ggi_visual *vis)
 			fprintf(stderr, "_GGI_mansync_start(): fork() failed!\n");
 			return -1;
 		default:
-			_GGI_mansync_state.oldsynchandler = signal(MANSYNC_SIGNAL,_GGI_mansync_handler);
+			_GGI_mansync_state.oldsynchandler
+				= signal(MANSYNC_SIGNAL,_GGI_mansync_handler);
 			_GGI_mansync_state.nrsync++;
 			MANSYNC_ISASYNC(vis) = 0;
 	}

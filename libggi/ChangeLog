@@ -15,6 +15,10 @@
 	* display/glide/mode.c, display/glide/visual.c:
 	Disabled non-working DirectBuffer support for the release.
 
+	* display/mansync/child.c, display/mansync/pthread.c, doc/env.txt:
+	Added support for specifying the mansync framerate with
+	GGI_MANSYNC_FPS environment variable.
+
 	* display/memory.c:
 	Fixed unaligned acesses in event code.
 
