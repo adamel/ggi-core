@@ -31,8 +31,10 @@
 typedef void (ggi_linvtsw_func)(void *vis);
 
 typedef struct {
-	/* Function to call when switched away */
-	ggi_linvtsw_func *switchaway;
+	/* Function to call when switch away is requested */
+	ggi_linvtsw_func *switchreq;
+	/* Function to call when switch away is actually done */
+	ggi_linvtsw_func *switching;
 	/* Function to call when switched back to */
 	ggi_linvtsw_func *switchback;
 	/* Argument to pass to the functions */
@@ -48,12 +50,18 @@ typedef struct {
 	int   onconsole;
 	/* The helper returns the current VT number here */
 	int   vtnum;
+	/* Set by linvtsw uppon return. If autoswitch is not set the target
+	   should call this when switch away should occur. */
+	ggi_linvtsw_func *doswitch;
 	/* If this is non-zero a new VT will always be allocated.
 	   If this can't be done we will fail. */
 	int   forcenew;
-	/* Set by linvtsw uppon return. If autoswitch is set the target should
-	   call this when switchaway should occur. */
-	ggi_linvtsw_func *doswitch;
+	/* Completely detach from the VT system. */
+	int   novt;
+	/* The helper returns the usage count here. If it is > 1 it is not
+	   advisable to open things like input-linux-kbd, because it's most
+	   likely already open. */
+	int refcount;
 } ggi_linvtsw_arg;
 
 #endif /* _GGI_DISPLAY_LINVTSW_H */
