@@ -850,6 +850,7 @@ default/iplanar_2p/Makefile
 default/fbdev/Makefile
 default/fbdev/mga/Makefile
 default/fbdev/mga/2164w/Makefile
+default/fbdev/mga/g400/Makefile
 extensions/Makefile
 extensions/test/Makefile
 programs/Makefile
