@@ -55,7 +55,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/* Stubs target functions are fine for the rest. */
 
         /*-* Apply initial values */
-	gapriv->haslist = kgi_Radeon_haslist;
+	gapriv->haslist = kgi_Radeon_create_master_haslist(vis);
+	if (!gapriv->haslist) return -1;
 
 	/* Stubs target will load default callbacks for us. */
 
@@ -71,7 +72,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 			  vis, dlh);
 
 	/*-* Free target-private structure */
-
+	kgi_Radeon_destroy_master_haslist(vis);
 
 	return 0;
 }	/* GGIclose */

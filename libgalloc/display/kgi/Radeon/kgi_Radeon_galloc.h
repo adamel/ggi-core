@@ -43,6 +43,9 @@ GASet			GALLOC_Kgi_Radeon_Set;
 
 extern ggiGA_resource_list kgi_Radeon_haslist;
 
+void kgi_Radeon_destroy_master_haslist(ggi_visual_t vis);
+ggiGA_resource_list kgi_Radeon_create_master_haslist(ggi_visual_t vis);
+
 ggiGA_reslist_callback kgi_Radeon_galloc_check_mode;
 ggiGA_reslist_callback kgi_Radeon_galloc_check_cladbuf;
 ggiGA_reslist_callback kgi_Radeon_galloc_check_hwz;

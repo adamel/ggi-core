@@ -33,118 +33,6 @@
 #include "kgi_Radeon_galloc.h"
 #include <string.h>
 
-static struct ggiGA_resource_props drawcarb_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_REALRAM,
-  sub: {
-    carb: {
-      can: {
-	rop:	LL_ROP_ALPHA_AUX | LL_ROP_Z,
-	math:   0xffffffff,  /* All math functions supported. */
-	adj:    0
-      },
-      must: {
-	rop:    LL_ROP_AUX,     /* side-buffers only */
-	math:   0,           /* No math is mandatory. */
-	adj:    0
-      }
-    }
-  }
-};
-
-static struct ggiGA_resource drawcarb_res = {
-  res_type:	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB,
-  res_state:	GA_STATE_SEEABOVE | 1,
-  next: NULL,
-  props: &drawcarb_props,
-};
-
-static struct ggiGA_resource_props hwzbuf_props = {
-  storage_ok:   GA_STORAGE_VRAM,
-  storage_need: GA_STORAGE_VRAM,
-};
-
-static struct ggiGA_resource hwzbuf_res = {
-  res_type: GA_RT_BUFFER_ZBUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &drawcarb_res,
-  props: &hwzbuf_props,
-  cbflags1: GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
-  cb1: &kgi_Radeon_galloc_check_hwz,
-  cbflags2: GA_CB_SET,
-  cb2: &kgi_Radeon_galloc_set_hwz
-};
-
-static struct ggiGA_resource_props swzbuf_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_REALRAM,
-};
-
-static struct ggiGA_resource swzbuf_res = {
-  res_type: GA_RT_BUFFER_ZBUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &hwzbuf_res,
-  props: &swzbuf_props,
-  cbflags1: GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
-  cb1: &kgi_Radeon_galloc_check_cladbuf
-};
-
-static struct ggiGA_resource_props swalpha_props = {
-  storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_REALRAM,
-};
-
-static struct ggiGA_resource swalpha_res = {
-  res_type: GA_RT_BUFFER_ABUFFER,
-  res_state: GA_STATE_SEEABOVE,
-  next: &swzbuf_res,
-  props: &swalpha_props,
-  cbflags1: GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK,
-  cb1: &kgi_Radeon_galloc_check_cladbuf
-};
-
-static struct ggiGA_mode frame_priv = {
-  mode: {
-    frames:	GGI_AUTO,
-    visible:	{ GGI_AUTO, GGI_AUTO },
-    virt:	{ GGI_AUTO, GGI_AUTO },
-    size:	{ GGI_AUTO, GGI_AUTO },
-    graphtype:	GT_AUTO,
-    dpp:	{ GGI_AUTO, GGI_AUTO },
-  },
-};
-
-static struct ggiGA_resource frame_res = {
-  res_type: GA_RT_FRAME,
-  priv: &frame_priv,
-  priv_size: sizeof(struct ggiGA_mode),
-  next: &swalpha_res,
-  cbflags1: GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK,
-  cb1: kgi_Radeon_galloc_check_mode,
-  cbflags2: GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE,
-  cb2: kgi_Radeon_galloc_set_mode
-};
-
-static struct ggiGA_resource_props drawops_motor_props = {
-  sub: {
-    motor: {	/* No scaling/pixeldoubling supported. */
-      mul_min: {1, 1},
-      mul_max: {1, 1},
-      div_min: {1, 1},
-      div_max: {1, 1},
-    }
-  },
-};
-
-static struct ggiGA_resource drawops_motor_res = {
-  res_type: GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR,
-  res_state: 1,		/* Tag group 1 */
-  next: &frame_res,
-  props: &drawops_motor_props
-};
-
-ggiGA_resource_list kgi_Radeon_haslist = &drawops_motor_res;
-
 
 /******************************** callbacks *********************************/
 
@@ -487,4 +375,189 @@ int kgi_Radeon_galloc_set_hwz(ggi_visual_t vis,
 	pstate->vram_used += zbuf_vram + zbuf_align;
 
 	return GALLOC_OK;
+}
+
+/********************************* haslist **********************************/
+
+ggiGA_resource_list kgi_Radeon_create_master_haslist(ggi_visual_t vis) {
+	ggiGA_resource_list ret, haslist;
+	struct ggiGA_resource *res;
+	struct ggiGA_resource_props *propslist, *props;
+	struct ggiGA_mode *gamodelist, *gamode;
+	struct ggiGA_tank_props *tank;
+	struct ggiGA_carb_props *carb;
+	struct ggiGA_motor_props *motor;
+	int i;
+	
+	ret = haslist = calloc(9, sizeof(struct ggiGA_resource));
+	propslist = calloc(7, sizeof(struct ggiGA_resource_props));
+	gamodelist = calloc(2, sizeof(struct ggiGA_resource_props));
+	if (!(haslist && propslist && gamodelist)) goto err;
+	for (i = 0; i < 8; i++) haslist[i].next = haslist + i + 1;
+
+	/* Tag group usage:
+
+	   Group 1 and 2: used on the motor/carb level to separate
+	   software-rendered from hardware-rendered resources, respectively.
+	   LibBuf does not support mixing the two yet.
+
+	   Group 3: used to designate that software-rendered Z and alpha 
+	   tanks may share storage.
+
+	   Group 4: used to designate that hardware-rendered Z and alpha 
+	   tanks may share storage.
+
+	*/
+	
+	/* Add drawops resource for visuals without hardware Z/alpha. */
+	res = haslist; haslist++; 
+	props = res->props = propslist; propslist++;
+	motor = &(props->sub.motor);
+	res->res_type = GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR;
+	res->res_state = 1;	/* Tag group */
+	props->qty = 1;
+	motor->mul_min.x = motor->mul_max.x = 1;
+	motor->mul_min.y = motor->mul_max.y = 1;
+	motor->div_min.x = motor->div_max.x = 1;
+	motor->div_min.y = motor->mul_max.y = 1;
+
+	/* Add drawops resource for visuals with hardware Z/alpha. */
+	res = haslist; haslist++; 
+	props = res->props = propslist; propslist++;
+	motor = &(props->sub.motor);
+	res->res_type = GA_RT_RENDERER_DRAWOPS | GA_RT_MOTOR;
+	res->res_state = 2;	/* Tag group */
+	props->qty = 1;
+	motor->mul_min.x = motor->mul_max.x = 1;
+	motor->mul_min.y = motor->mul_max.y = 1;
+	motor->div_min.x = motor->div_max.x = 1;
+	motor->div_min.y = motor->mul_max.y = 1;
+
+	/* Add a frame resource for visuals without hardware Z/Alpha */
+	res = haslist; haslist++; 
+	gamode = res->priv = gamodelist; gamodelist++;
+	res->priv_size = sizeof(struct ggiGA_mode);
+	res->res_type = GA_RT_FRAME;
+        res->cbflags1 =
+	  GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK;
+	res->cb1 = &kgi_Radeon_galloc_check_mode;
+	res->cbflags2 = GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE;
+	res->cb2 = &kgi_Radeon_galloc_set_mode;
+	/* gamode is set to all GGI_AUTOS by virtue of calloc. */
+
+
+	/* To the frame we attach a resource representing the 
+	 * software-emulated alpha and Z side-buffer implemented by LibBuf's
+	 * default renderers.
+	 */
+	res = haslist; haslist++; 
+	props = res->props = propslist; propslist++;
+	tank = &(props->sub.tank);
+	res->res_type = GA_RT_BUFFER_ABUFFER;
+	res->res_state = GA_STATE_SEEABOVE | 3;
+	res->cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK;
+	res->cb1 = &kgi_Radeon_galloc_check_cladbuf;
+	props->storage_ok = GA_STORAGE_SWAP;
+	props->storage_need = GA_STORAGE_REALRAM;
+	/* Since aligning the Z buffer may help SWAR implementations, 
+	 * we tell the user we expectthe Z origin to be aligned to a
+	 * 128 byte boundary.
+	 */
+	tank->buf_snap.linear = 128;
+	/* Currently LibBuf only supports 8-bit grayscale (that is, 
+	 * one value affecting all channels) alpha buffers. 
+	 */
+	tank->gt = GT_CONSTRUCT(8, GT_GREYSCALE, 8);
+
+	/* Now the software emulated Z buffer */
+	res = haslist; haslist++; 
+	props = res->props = propslist; propslist++;
+	tank = &(props->sub.tank);
+	res->res_type = GA_RT_BUFFER_ZBUFFER;
+	res->res_state = GA_STATE_SEEABOVE | 3;
+	res->cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK;
+	res->cb1 = &kgi_Radeon_galloc_check_cladbuf;
+	props->storage_ok = GA_STORAGE_SWAP;
+	props->storage_need = GA_STORAGE_REALRAM;
+	/* Since aligning the Z buffer may help SWAR implementations, 
+	 * we tell the user we expectthe Z origin to be aligned to a
+	 * 128 byte boundary.
+	 */
+	tank->buf_snap.linear = 128;
+	/* Currently LibBuf only supports 8-bit grayscale (that is, 
+	 * one value affecting all channels) alpha buffers. 
+	 */
+	tank->gt = GT_CONSTRUCT(8, GT_GREYSCALE, 8);
+
+	/* We attach a carb representing the link between the available
+	 * Z and alpha buffers to the LibBuf default drawops resource. 
+	 */
+	res = haslist; haslist++; 
+	props = res->props = propslist; propslist++;
+	carb = &(props->sub.carb);
+	res->res_type =	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB;
+	res->res_state = GA_STATE_SEEABOVE | 1;
+	carb->can.rop = LL_ROP_ALPHA_AUX | LL_ROP_Z;
+	carb->can.math = 0xffffffff;  /* All math functions supported. */
+	carb->must.rop = LL_ROP_AUX;  /* side-buffers only */
+
+	/* Add a frame resource for visuals with hardware Z/Alpha */
+	res = haslist; haslist++; 
+	gamode = res->priv = gamodelist; gamodelist++;
+	res->priv_size = sizeof(struct ggiGA_mode);
+	res->res_type = GA_RT_FRAME;
+        res->cbflags1 =
+	  GA_CB_PRECHECK | GA_CB_CHECK | GA_CB_UNCHECK | GA_CB_RECHECK;
+	res->cb1 = &kgi_Radeon_galloc_check_mode;
+	res->cbflags2 = GA_CB_SET | GA_CB_UNSET | GA_CB_RELEASE;
+	res->cb2 = &kgi_Radeon_galloc_set_mode;
+	/* gamode is set to all GGI_AUTOS by virtue of calloc. */
+
+
+	/* To the frame we attach a resource representing the 
+	 * hardware alpha and Z side-buffer implemented by LibBuf's
+	 * Radeon-specific renderers.  (Currently only Z.)
+	 */
+	res = haslist; haslist++; 
+	props = res->props = propslist; propslist++;
+	tank = &(props->sub.tank);
+	res->res_type = GA_RT_BUFFER_ZBUFFER;
+	res->res_state = GA_STATE_SEEABOVE | 4;
+	res->cbflags1 = GA_CB_CHECK | GA_CB_RECHECK | GA_CB_POSTCHECK;
+	res->cb1 = &kgi_Radeon_galloc_check_hwz;
+	res->cbflags2 = GA_CB_SET;
+	res->cb2 = &kgi_Radeon_galloc_set_hwz;
+	props->storage_ok = GA_STORAGE_VRAM;
+	props->storage_need = GA_STORAGE_VRAM;
+	/* Radeon Z origin must be 16-byte aligned. */
+	tank->buf_snap.linear = 16;
+	tank->gt = GT_CONSTRUCT(16, GT_GREYSCALE, 16);
+
+	/* We attach a carb representing the link between the available
+	 * Z and alpha buffers to the LibBuf Radeon drawops resource. 
+	 */
+	res = haslist; haslist++; 
+	props = res->props = propslist; propslist++;
+	carb = &(props->sub.carb);
+	res->res_type =	GA_RT_RENDERER_DRAWOPS | GA_RT_CARB;
+	res->res_state = GA_STATE_SEEABOVE | 2;
+	carb->can.rop = LL_ROP_Z;
+	carb->can.math = LL_MATH_CMP_SIGNED |
+	  LL_MATH_CMP_GT | LL_MATH_CMP_LT | LL_MATH_CMP_GTE | LL_MATH_CMP_LTE;
+
+	return ret;
+
+ err:
+	if (haslist)	free(haslist);
+	if (propslist)	free(propslist);
+	if (gamodelist)	free(gamodelist);
+	return NULL;
+}
+
+/* Since the above was allocated chunks we need to free the chunks. */
+void kgi_Radeon_destroy_master_haslist(ggi_visual_t vis) {
+	free(GA_PRIV(vis)->haslist[2].priv);
+	free(GA_PRIV(vis)->haslist[0].props);
+	free(GA_PRIV(vis)->haslist);
+	GA_PRIV(vis)->haslist = NULL;
 }
