@@ -255,7 +255,6 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	DPRINT_EVENTS("_giiEvQueueAdd(%p, %p) called\n", inp, ev);
 
 	/* Check if type is in range */
-
 	if (ev->any.type >= evLast) {
 		DPRINT_EVENTS("_giiEvQueueAdd: bad type!\n");
 		return 0;
@@ -264,7 +263,6 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	qp = _giiEvQueueSetup(inp, ev->any.type);
 
 	/* Enough free space ? */
-
 	freespace=1;
 
 	if (qp->head < qp->tail) {
