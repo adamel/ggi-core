@@ -227,6 +227,14 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 		    ggi_coord pixel, ggi_coord *coord);
 
 
+/* Convert any nature measure to pixels and vice versa.
+ */
+int ggiGAConv2Dot(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		    ggi_coord coord, ggi_coord *dot);
+int ggiGAConvDot2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		    ggi_coord dot, ggi_coord *coord);
+
+
 /* return-value GALLOC_OK indicates the present in the reslist.
  * return-value of != 0 indicates an error.
  */

@@ -610,7 +610,9 @@ int ggiGAConv2Pixel(ggi_visual_t vis, enum ggiGA_coordbase cb,
 	ggi_float mmpp_x;	/* mm per pixel */
 	ggi_float mmpp_y;	/* mm per pixel */
 	ggi_coord size;
+
 	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(pixel != NULL);
 
 	/* We know, this size is always given in mm */
 	size = LIBGGI_MODE(vis)->size;
@@ -674,7 +676,9 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 	ggi_float mmpp_x;	/* mm per pixel */
 	ggi_float mmpp_y;	/* mm per pixel */
 	ggi_coord size;
+
 	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(coord != NULL);
 
 	/* We know, this size is always given in mm */
 	size = LIBGGI_MODE(vis)->size;
@@ -726,6 +730,50 @@ int ggiGAConvPixel2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 
 	return GALLOC_OK;
 }	/* ggiGAConvPixel2 */
+
+
+/* Convert any nature measure to pixels and vice versa.
+ */
+int ggiGAConv2Dot(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		  ggi_coord coord, ggi_coord *dot)
+{
+	int rc;
+	ggi_coord pixel;
+
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(dot != NULL);
+
+	rc = ggiGAConv2Pixel(vis, cb, coord, &pixel);
+	LIB_ASSERT(rc != GALLOC_OK);
+	if (rc != GALLOC_OK) goto exit;
+
+	rc = ggiGAPixel2Dot(vis, pixel, dot);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+exit:
+	return rc;
+}	/* ggiGAConv2Dot */
+
+
+int ggiGAConvDot2(ggi_visual_t vis, enum ggiGA_coordbase cb,
+		  ggi_coord dot, ggi_coord *coord)
+{
+	int rc;
+	ggi_coord pixel;
+
+	LIB_ASSERT(vis != NULL);
+	LIB_ASSERT(coord != NULL);
+
+	rc = ggiGADot2Pixel(vis, dot, &pixel);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	rc = ggiGAConvPixel2(vis, cb, pixel, coord);
+	LIB_ASSERT(rc != GALLOC_OK);
+
+	return rc;
+}	/* ggiGAConvDot2 */
+
+
 
 
 
