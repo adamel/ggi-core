@@ -52,7 +52,7 @@ static int do_demo(ggi_visual_t vis)
 	free(pr);
 
 	/* Make a 1-element list, using the "gray area" functions. */
-	r1 = ggiGAResourceFromProps(&p);
+	r1 = ggiGACopyIntoResource(&p, NULL, 0);
 	ggiGASetType(r1, GA_RT_BUFFER_SBUFFER);
 	printf("ggiGAanprintf of a one element list:\n");
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
