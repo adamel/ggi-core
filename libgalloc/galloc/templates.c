@@ -667,11 +667,11 @@ int ggiGACheck_template (ggi_visual_t vis,
 	do {
 		char *foo = NULL;
 
-		ggiGAanprintf(vis, haslist, 9000, "", &foo);
+		ggiGAanprintf(vis, haslist, (size_t)9000, "", &foo);
 		fprintf(stderr, "haslist = \n%s\n", foo);
 		free(foo);
 		foo = NULL;
-		ggiGAanprintf(vis, reqlist, 9000, "", &foo);
+		ggiGAanprintf(vis, reqlist, (size_t)9000, "", &foo);
 		fprintf(stderr, "reqlist = \n%s\n", foo);
 		free(foo);
 	} while (0);
@@ -932,7 +932,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 	do {
 		char *foo = NULL;
-		ggiGAanprintf(vis, reslist, 9000, "", &foo);
+		ggiGAanprintf(vis, reslist, (size_t)9000, "", &foo);
 		fprintf(stderr, "internal res(ult)list = \n%s\n", foo);
 		free(foo);
 	} while (0);
@@ -940,7 +940,7 @@ tmp1, compound, taghead, tmp2, state, privstate)
 	if (result && result[0]) {
 		do {
 			char *foo = NULL;
-			ggiGAanprintf(vis, result[0], 9000, "", &foo);
+			ggiGAanprintf(vis, result[0], (size_t)9000, "", &foo);
 	 		fprintf(stderr, "result = \n%s\n", foo);
 			free(foo);
 		} while (0);
@@ -1093,7 +1093,7 @@ setact:
 
 	do {
 		char *foo = NULL;
-		ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
+		ggiGAanprintf(vis, GA_RESLIST(vis), (size_t)9000, "", &foo);
 		fprintf(stderr, "setresult = \n%s\n", foo);
 		free(foo);
 	} while (0);
@@ -1678,7 +1678,7 @@ int ggiGA_default_tank_set (CALLBACK_ARGS)
 	if (res_p->storage_ok != GA_STORAGE_SWAP) return 4;
 	res_sp->read = res_sp->write =
 		calloc((size_t)(res_p->size.area.x * res_p->size.area.y),
-			GT_ByPP(res_sp->gt));
+			(size_t)(GT_ByPP(res_sp->gt)));
 
         if (res_sp->read == NULL) return 2;
 	ggiGAFlagModified(res);
