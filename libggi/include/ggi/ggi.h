@@ -343,21 +343,23 @@ int ggiGetMode(ggi_visual_t visual,ggi_mode *tm);
 int ggiCheckMode(ggi_visual_t visual,ggi_mode *tm);
 
 int ggiSetTextMode(ggi_visual_t visual,int cols,int rows,
-					   int vcols,int vrows,
-                                           int fontx,int fonty,
-					   ggi_graphtype type);
+		   int vcols,int vrows,int fontx,int fonty,
+		   ggi_graphtype type);
 int ggiCheckTextMode(ggi_visual_t visual,int cols,int rows,
-					     int vcols,int vrows,
-                                             int fontx,int fonty,
-					     ggi_graphtype type,
-					     ggi_mode *suggested_mode,
-					     ...);
+		     int vcols,int vrows, int fontx,int fonty,
+		     ggi_graphtype type, ggi_mode *suggested_mode);
 
-int ggiSetGraphMode(ggi_visual_t visual,int x,int y,
-			int xv,int yv,ggi_graphtype type);
-int ggiCheckGraphMode(ggi_visual_t visual,int x,int y,
-			  int xv,int yv,ggi_graphtype type,
-			   ggi_mode *suggested_mode,...);
+int ggiSetGraphMode(ggi_visual_t visual, int x, int y,
+		    int xv,int yv,ggi_graphtype type);
+int ggiCheckGraphMode(ggi_visual_t visual, int x, int y,
+		      int xv, int yv, ggi_graphtype type,
+		      ggi_mode *suggested_mode);
+
+int ggiSimpleSetMode(ggi_visual_t visual, int xsize, int ysize, int frames,
+		     ggi_graphtype type);
+int ggiSimpleCheckMode(ggi_visual_t visual, int xsize, int ysize, int frames,
+		       ggi_graphtype type, ggi_mode *md);
+
 /*
  * Mode input/output
  */
