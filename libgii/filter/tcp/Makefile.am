@@ -7,7 +7,8 @@ filterlib_LTLIBRARIES = tcp.la
 
 tcp_la_SOURCES = filter.c libtcp.c
 libtcp.c: $(top_srcdir)/input/tcp/libtcp.c
-	cp $(top_srcdir)/input/tcp/libtcp.c .
+	rm -f libtcp.c
+	ln -s $(top_srcdir)/input/tcp/libtcp.c .
 
 tcp_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
