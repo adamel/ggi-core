@@ -156,18 +156,17 @@ AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(limits.h strings.h unistd.h fcntl.h sys/select.h \
 sys/ioctl.h signal.h sys/time.h sys/shm.h \
-linux/vt.h linux/joystick.h asm/io.h sys/io.h \
-ggi/gii.h )
+linux/vt.h linux/joystick.h asm/io.h sys/io.h )
 
 dnl ========================================================================
-dnl LibGII must be preinstalled, or we will fail
+dnl LibGII must be built
 
-if test "x$ac_cv_header_ggi_gii_h" != "xyes"; then
-  AC_MSG_ERROR([
-Include file ggi/gii.h was not found. You need a preinstalled LibGII for
-building LibGGI. Please compile/install LibGII first.
-])
-fi
+AC_CHECK_LIB(gii, giiInit,foo=bar,
+  dynload_libs="-L../libgii/.libs $dynload_libs"
+  AC_MSG_WARN([
+Include file LibGII was not found on the system. You need LibGII for
+building LibGGI. Please compile LibGII first.
+]))
 
 
 dnl ========================================================================
@@ -237,7 +236,6 @@ dnl Checks for target-specific libraries and headers
 
 DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r	linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
-INPUTSUBDIRS=""
 DISPMISCEXTSUBDIRS=""
 
 mansync_dependent="x aa tile"
@@ -531,7 +529,6 @@ AC_SUBST(MKDIRTREE)
 AC_SUBST(INSTALL)
 AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
-AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(DISPMISCEXTSUBDIRS)
 
 AC_DEFINE_UNQUOTED(GGICONFFILE,"$TAG1$ggi_confdir/$ggi_conffile")
@@ -571,7 +568,6 @@ Makefile
 Makerules
 display/Makefile
 default/Makefile
-$INPUTSUBMAKEFILES
 $DISPLAYSUBMAKEFILES
 $DEFAULTSUBMAKEFILES
 demos/Makefile
