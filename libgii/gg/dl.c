@@ -61,7 +61,7 @@ static struct _gg_bundle   * _bundles   = NULL;
 ** Symbol tables
 */
 
-int ggNewSymtable(const char * name, struct gg_symbol * symbols) {
+int ggAddSymtable(const char * name, struct gg_symbol * symbols) {
 	struct _gg_symtable * n;
 	
 	n = _symtables;
@@ -149,7 +149,8 @@ static struct _gg_symtable * _trySymtables(const char * name) {
 ** Bundles
 */
 
-static struct _gg_bundle * _ggNewBundle(int type, const char * location, void * hand) {
+static struct _gg_bundle * _ggNewBundle(int type,
+					const char * location, void * hand) {
 	struct _gg_bundle   * res;
 	res = malloc(sizeof(*res));
 	if (res == NULL) {
@@ -200,14 +201,6 @@ gg_bundle ggLoadBundle(const char *location) {
 	
 	/* Fallback to system dl */
 	
-	/* XXX: Global should not be necessary, confirm this. */
-	/*
-	if ((flags & GG_MODULE_GLOBAL) != 0) {
-		ret = GGOPENLIBGLOBAL(location);
-	} else {
-		ret = GGOPENLIB(location);
-	}
-	*/
 	ret = GGOPENLIB(location);
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
@@ -270,54 +263,4 @@ void * ggSearchBundle(gg_bundle _bundle, const char *symbol) {
 		break;
 	}
 	return NULL;
-}
-
-
-
-/*
-** Legacy API
-*/
-
- 
-gg_module ggLoadModule(const char *filename, int flags)
-{
-	ggDPrintf(1,"LibGG","ggLoadModule is obsolete. Use ggLoadBundle.\n");
-	return (gg_module)ggGetBundle(filename);
-	flags = 0;
-}
-
-gg_module ggMLoadModule(const void *conf, const char *name,
-			const char *version, int flags)
-{
-	const char *filename;
-	
-	if ((filename = ggMatchConfig(conf, name, version)) == NULL) {
-		return GG_MODULE_NULL;
-	}
-	
-	return ggLoadModule(filename, flags);
-}
-
-void *ggGetSymbolAddress(gg_module module, const char *symbol)
-{
-#ifdef GG_SYMPREFIX
-	void *ret;
-	char *buffer;
-	int buffer_len;
-	
-	buffer_len = strlen(GG_SYMPREFIX) + strlen(symbol) + 1;
-	buffer = malloc(buffer_len);
-	ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
-	ggstrlcat(buffer, symbol, buffer_len);
-	ret = ggSearchBundle((gg_bundle)module, buffer);
-	free(buffer);
-	return ret;
-#else
-	return ggSearchBundle((gg_bundle)module, symbol);
-#endif
-}
-
-void ggFreeModule(gg_module module)
-{
-	ggDropBundle((gg_bundle)module);
 }

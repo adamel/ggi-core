@@ -150,60 +150,17 @@ GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 
 /*
 ******************************************************************************
- Configuration file handling
-******************************************************************************
-*/
-
-GGAPIFUNC int ggLoadConfig(const char *file, void **confret);
-
-GGAPIFUNC void ggFreeConfig(void *conf);
-
-GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
-				    const char *version);
-
-GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
-				  char *list_out, size_t outmax);
-
-/*
-******************************************************************************
- Dynamic module loading
-******************************************************************************
-*/
-
-/* The legacy interface is left for backward compatibility */
-typedef void *gg_module;
-
-#define GG_MODULE_NULL	NULL
-
-#define GG_MODULE_GLOBAL 1
-
-/* Dynamicly load file */
-GGAPIFUNC gg_module ggLoadModule(const char *filename, int flags);
-
-/* Try to match name in conf and load the resulting filename */
-GGAPIFUNC gg_module ggMLoadModule(const void *conf, const char *name, 
-				  const char *version, int flags);
-
-/* Get Address of symbol in module */
-GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
-
-/* Unload a module and free resources */
-GGAPIFUNC void ggFreeModule(gg_module module);
-
-/*
-******************************************************************************
  Symbol tables
 ******************************************************************************
 */
 
-/* This might move to internal */
 struct gg_symbol {
 	const char * name;
 	void *       addr;
 };
 
-GGAPIFUNC int  ggNewSymtable(const char * name,
-			     struct gg_symbol * symbols);
+GGAPIFUNC int  ggAddSymtable(const char * name, struct gg_symbol * symbols);
+
 GGAPIFUNC void ggDelSymtable(const char * name);
 
 /*

@@ -36,35 +36,59 @@
 #include <string.h>
 
 
-/* Open the dynamic libary requested
- */
+static void _findBundleAndSymbolFor(const char *name, const char *version,
+				    char ** location, char ** symbol) {
+	*location = NULL;
+	*symbol   = NULL;
+	
+	/* parse config file and look for the correct module location */
+	
+}
+
+/* Open the dynamic libary requested */
 gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 {
-	gii_dlhandle hand,*hp;
-
+	gii_dlhandle hand, *hp;
+	
+	char * location;
+	char * hooksym;
+	
 	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		       version ? version : "(NULL)");
-
-	hand.handle=ggMLoadModule(_giiconfhandle, name, version, 0);
-
+	
+	/* 1) find the bundle and symbol name for the given module name */
+	
+	_findBundleAndSymbolFor(name, version, &location, &hooksym);
+	
+	if(location == NULL)
+		return NULL;
+	
+	/* 2) load the bundle */
+	
+	hand.handle = ggLoadBundle(location);
+	
 	GIIDPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		return NULL;
-
-	hand.init = ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
-
+	
+	/* 3) get the hook function; */
+	
+	hand.init = ggSearchBundle(hand.handle, hooksym);
+	
 	GIIDPRINT_LIBS("hand.init=%p\n",hand.init);
+	
 	if (hand.init == NULL ||
 	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
-		ggFreeModule(hand.handle);
+		ggFreeBundle(hand.handle);
 		return NULL;
 	}
+	
 	memcpy(hp, &hand, sizeof(gii_dlhandle));
-
+	
 	return hp;
 }
 
 int _giiCloseDL(gii_dlhandle *hand) {
-	ggFreeModule(hand->handle);
+	ggFreeBundle(hand->handle);
 	return 0;
 }

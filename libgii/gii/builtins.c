@@ -29,7 +29,7 @@ static struct gg_symbol _gii_builtins[] = {
 };
 
 void _giiInitBuiltins(void) {
-	ggNewSymtable("gii", _gii_builtins);
+	ggAddSymtable("gii", _gii_builtins);
 }
 
 void _giiExitBuiltins(void) {

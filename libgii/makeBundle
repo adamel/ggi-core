@@ -56,7 +56,7 @@ EOF
 };
 
 void _${library}InitBuiltins(void) {
-	ggNewSymtable("${_library}", _${_library}_builtins);
+	ggAddSymtable("${_library}", _${_library}_builtins);
 }
 
 void _giiExitBuiltins(void) {
