@@ -86,7 +86,7 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 #ifdef DEBUG
 	if ((_ggiDebug & GGIDEBUG_CORE)
 	    || (_ggiDebug & GGIDEBUG_MODE)) {
-		fprintf(stderr, "LibGGI: ggiSetMode(%p, ", vis);
+		fprintf(stderr, "LibGGI: ggiSetMode(%p, ", (void *)vis);
 		ggiFPrintMode(stderr, tm);
 		fprintf(stderr, ") called\n");
 	}
