@@ -56,7 +56,7 @@ static void handle_telecmd_event(TeleHook *th, TeleEvent *ev)
 	memcpy(th->wait_event, ev, ev->size * sizeof(long));
 }
 
-static int translate_to_ggi(ggi_event *ev, TeleEvent *th)
+static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 {
 	if ((th->type & TELE_EVENT_TYPE_MASK) != TELE_INP_BASE) {
 		DPRINT("display-tele: unrecognised event from server "
@@ -169,11 +169,11 @@ static int translate_to_ggi(ggi_event *ev, TeleEvent *th)
 			ev->any.type = evExpose;
 			
 			/* the whole screen */
+
 			ev->expose.x = ev->expose.y = 0;
-/*	ARGH ! Who broke this ? Andy.
 			ev->expose.w = LIBGGI_VIRTX(vis);
 			ev->expose.h = LIBGGI_VIRTY(vis);
-*/
+
 			return 0;
 		}
 	}
@@ -262,7 +262,7 @@ ggi_event_mask GGI_tele_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			continue;
 		}
 
-		if (translate_to_ggi(&ev, &th_ev) == 0) {
+		if (translate_to_ggi(vis, &ev, &th_ev) == 0) {
 			_ggiEvQueueAdd(vis, &ev);
 		}
 		
