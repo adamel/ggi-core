@@ -5,33 +5,22 @@ dnl Return: $mutextype and $THREADLIB
 AC_DEFUN([GGI_MUTEXTYPE],
 [
 
-dnl Set default mutextype if not already specified via configure
+dnl Set mutextype to autodetect (yes) if not already
+dnl specified via configure
 if test -z "$mutextype"; then
-	mutextype="builtin"
+	mutextype="yes"
 fi
 THREADLIB=""
 
 
-dnl First check for OS specific thread support
-
-dnl Win32:
-AC_CHECK_HEADERS([windows.h])
-AC_MSG_CHECKING(for win32 critical sections)
-if test "$mutextype" = "builtin" -a "x$ac_cv_header_windows_h" = "xyes"; then
-	AC_MSG_RESULT(yes)
-	mutextype="win32"
-	THREADLIB=""
-else
-	AC_MSG_RESULT(no)
-fi
-
-
-
 dnl Check for pthread library
+
+if test "$mutextype" = "yes" -o \
+	"$mutextype" = "pthread"; then
 
 AC_CHECK_HEADERS([pthread.h])
 have_pthread=no
-if test "$mutextype" = "builtin" -a "$ac_cv_header_pthread_h" = "yes"; then
+if test "$ac_cv_header_pthread_h" = "yes"; then
 	AC_MSG_CHECKING(for pthread library)
 	TMP_SAVE_LIBS=$LIBS
 	LIBS="$LIBS -lpthread"
@@ -75,11 +64,45 @@ if test "$mutextype" = "builtin" -a "$ac_cv_header_pthread_h" = "yes"; then
 		])
 	])
 	LIBS=$TMP_SAVE_LIBS
+fi
 
-	dnl Use pthread library if present
-	if test "$have_pthread" = "yes"; then
-		mutextype="pthread"
+dnl Use pthread library if present
+if test "$have_pthread" = "yes"; then
+	mutextype="pthread"
+elif test "$mutextype" = "pthread"; then
+	mutextype="no"
+fi
+
+fi
+
+
+dnl Check for OS specific thread support
+
+if test "$mutextype" = "yes" -o \
+	"$mutextype" = "win32"; then
+
+dnl Win32 (after pthread since pthread is prefered on cygwin)
+AC_CHECK_HEADERS([windows.h])
+AC_MSG_CHECKING(for win32 semaphores)
+if test "x$ac_cv_header_windows_h" = "xyes"; then
+	AC_MSG_RESULT(yes)
+	mutextype="win32"
+	THREADLIB=""
+else
+	AC_MSG_RESULT(no)
+	if test "$mutextype" = "win32"; then
+		mutextype="no"
 	fi
+fi
+
+fi
+
+
+dnl Fall back to builtin mutexes, if nothing else was found
+
+if test "$mutextype" = "yes" -o \
+	"$mutextype" = "no"; then
+	mutextype="builtin"
 fi
 
 AC_SUBST(THREADLIB)
