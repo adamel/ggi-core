@@ -10,10 +10,8 @@ Pr Task						Developer
 
 ++ move all these input drivers to GII system		
 	aa					steve cheng	100%
-	svgalib					Andrew		0%
 	terminfo				mentalguy	0%
 	xf86dga,tele				???
-	file					??? needed ?
 
 ++ Improve speed.c to do more regression tests  becka		2%
    Add a test script that runs the tests on a selected set of
@@ -41,6 +39,7 @@ CHECKed working:
 	X, Xlib, tile, multi, trueemu, palemu, memory	becka		100%
 	fbdev						Andrew		100%
 	glide						Marcus,Andrew	100%
+	svgalib						Andrew		100%
 
 
 DONE:
