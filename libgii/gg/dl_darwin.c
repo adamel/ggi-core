@@ -228,6 +228,8 @@ void ggDarwinDLClose(gg_module module)
 	/* Darwin < 6.1 doesn't have this function implemented */
 	NSDestroyObjectFileImage(darwin_module->objectFileImage);
 #endif
+
+	free(darwin_module);
 	return;
 }	/* ggDarwinDLClose */
 
