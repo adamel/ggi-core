@@ -67,9 +67,10 @@ int GGI_lin4_drawvline_nc(ggi_visual *vis,int x,int y,int h)
 	return 0;
 }
 
-int GGI_lin4_putvline(ggi_visual *vis,int x,int y,int h,void *buffer)
+int GGI_lin4_putvline(ggi_visual *vis,int x,int y,int h,const void *buffer)
 {
-	uint8 *ptr,*buf8=(uint8 *)buffer;
+	uint8 *ptr;
+	const uint8 *buf8=(const uint8 *)buffer;
 	int stride=LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
 	uint8 mask = 0x0f << shift;

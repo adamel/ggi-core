@@ -78,11 +78,11 @@ int GGI_lin4r_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 	return 0;
 }
 
-int GGI_lin4r_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_lin4r_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 { 
 	uint8 *fb;
 	uint16 color;
-	uint8 *buf = (uint8 *)buffer;
+	const uint8 *buf = (const uint8 *)buffer;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf, /2);
 	PREPARE_FB(vis);

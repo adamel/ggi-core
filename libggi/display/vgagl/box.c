@@ -39,11 +39,11 @@ int GGI_vgagl_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return 0;
 }
 
-int GGI_vgagl_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_vgagl_putbox(ggi_visual *vis, int x, int y, int w, int h, const void *buffer)
 { 
 	int pixelsize = (LIBGGI_PIXFMT(vis)->size+7)/8;
 	int rowadd = w * pixelsize;
-	uint8 *buf = buffer;
+	const uint8 *buf = buffer;
 
 	LIBGGICLIP_PUTBOX(vis, x, y, w, h, buf, rowadd, * pixelsize);
 

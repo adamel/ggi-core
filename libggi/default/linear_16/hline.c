@@ -78,9 +78,9 @@ int GGI_lin16_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 }
 
 
-int GGI_lin16_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_lin16_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 {
-	uint16 *buf16 = buffer;
+	const uint16 *buf16 = buffer;
 	uint8  *mem;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf16, *1);

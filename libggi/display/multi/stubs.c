@@ -98,7 +98,7 @@ int GGI_multi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return err;
 }
 
-int GGI_multi_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_multi_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 { 
 	ggi_multi_priv *priv = GGIMULTI_PRIV(vis);
 	MultiVis *cur;
@@ -111,7 +111,7 @@ int GGI_multi_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return err;
 }
 
-int GGI_multi_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int GGI_multi_putvline(ggi_visual *vis, int x, int y, int h, const void *buffer)
 {
 	ggi_multi_priv *priv = GGIMULTI_PRIV(vis);
 	MultiVis *cur;
@@ -124,7 +124,7 @@ int GGI_multi_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	return err;
 }
 
-int GGI_multi_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_multi_putbox(ggi_visual *vis, int x, int y, int w, int h, const void *buffer)
 { 
 	ggi_multi_priv *priv = GGIMULTI_PRIV(vis);
 	MultiVis *cur;

@@ -293,8 +293,8 @@ ggifunc_drawbox		GGI_X_drawbox_draw;
 ggifunc_putbox		GGI_X_putbox_slave;
 ggifunc_putbox		GGI_X_putbox_draw;
 
-ggifunc_putbox		GGI_X_getbox_slave;
-ggifunc_putbox		GGI_X_getbox_draw;
+ggifunc_getbox		GGI_X_getbox_slave;
+ggifunc_getbox		GGI_X_getbox_draw;
 
 ggifunc_copybox		GGI_X_copybox_slave;
 ggifunc_copybox		GGI_X_copybox_slave_draw;

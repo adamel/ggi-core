@@ -86,9 +86,9 @@ int GGI_lin24_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 	return 0;
 }
 
-int GGI_lin24_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_lin24_puthline(ggi_visual *vis, int x, int y, int w, const void *buffer)
 { 
-	uint8 *buf8 = buffer;
+	const uint8 *buf8 = buffer;
 
 	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf8, *3);
 	PREPARE_FB(vis);

@@ -56,9 +56,9 @@ int GGI_lin8_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 }
 
 
-int GGI_lin8_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_lin8_putbox(ggi_visual *vis, int x, int y, int w, int h, const void *buffer)
 {
-	uint8 *src = buffer;
+	const uint8 *src = buffer;
 	uint8 *dest;
 	int srcwidth = w;
 	int destwidth = LIBGGI_FB_W_STRIDE(vis);

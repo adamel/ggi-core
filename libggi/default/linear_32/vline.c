@@ -61,9 +61,10 @@ int GGI_lin32_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 	return 0;
 }
 
-int GGI_lin32_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int GGI_lin32_putvline(ggi_visual *vis, int x, int y, int h, const void *buffer)
 {
-	uint32 *ptr, *buf32 = buffer;
+	uint32 *ptr;
+	const uint32 *buf32 = buffer;
 	int stride = LIBGGI_FB_W_STRIDE(vis)/4;
 
 	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf32, *1);

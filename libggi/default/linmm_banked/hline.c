@@ -155,9 +155,10 @@ int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
+int GGIputhline(ggi_visual *vis,int x,int y,int w,const void *buff)
 { 
-	uint8 *pixpt,*buffer=(uint8 *)buff;
+	uint8 *pixpt;
+	const uint8 *buffer=(const uint8 *)buff;
 	unsigned int align;
 
 	/* Clipping */

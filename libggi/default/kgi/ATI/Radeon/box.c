@@ -212,7 +212,7 @@ int GGI_kgi_radeon_copybox_3d(ggi_visual *vis, int x, int y, int w, int h,
 
 
 int GGI_kgi_radeon_putbox_3d(ggi_visual *vis, int x, int y, int w, int h, 
-			     void *buf)
+			     const void *buf)
 {
 	int y2, h2, wb, w32;
 	radeon_context_t *ctx;

@@ -49,9 +49,10 @@ int GGI_lin1_drawvline_nc(ggi_visual *vis,int x,int y,int height)
 	return 0;
 }
 
-int GGI_lin1_putvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_lin1_putvline(ggi_visual *vis,int x,int y,int height,const void *buffer)
 { 
-	uint8 *adr,*buff=(uint8 *)buffer;
+	uint8 *adr;
+	const uint8 *buff=(const uint8 *)buffer;
 	int mask=0x80,sw,i,bm;
 
 	/* Clipping */
