@@ -42,7 +42,7 @@ Due : ???
   takes care of the copy, or assume it's the driver's responsability to
   copy the array. I like the first one better.
 
-
+- Remove comment from keyboard.h to make GII_KT_RC keysyms official
 
 [Target specific issues]
 
