@@ -1,30 +1,25 @@
-##############################################################################
-##                                                                           #
-## Prepare a module to be part of a bundle                                   #
-##                                                                           #
-## - create a config.h redefining exported symbols                           #
-## - add the new symbol to the bundle symbol list                            #
-## - make clean                                                              #
-##                                                                           #
-##############################################################################
 prepareModule() {
     local _path=$1
     local _name=$2
     local _base=$3
-    local _builtins=$4
-    local _prefix=$5
+    local _symbols=$4
+    local _builtins=$5
+    local _prefix=$6
     
     echo "#include \"${_base}/config.h\"" > ${_path}/config.h
     for i in `cat ${_path}/EXPSYMS`; do
 	nn=${_prefix}${COUNT}
+	# define to rename symbol
 	echo "#define ${i} ${nn}" >> ${_path}/config.h
-	echo "  { \"${i}_${_name}\", ${nn} }," >> ${_builtins}
+	# add the symbol entry in our symtable
+	echo "  { \"${i}_${_name}\", &${nn} }," >> ${_builtins}
+	# declare the symbol as void *
+	echo "extern void * ${nn};" >> ${_symbols}
+	# keep this symmbol on partial link
 	echo "-K ${nn}" >> ${_path}/KEEPSYMBOL
 	COUNT=$((COUNT+1))
     done
 }
-
-
 
 makeStaticBundle() {
     local _cwd
@@ -35,6 +30,7 @@ makeStaticBundle() {
     
     local _destination=`pwd`/bundle.${_name}
     local _builtins=${_destination}/builtins.c
+    local _symbols=${_destination}/symbols
     local _objs=${_destination}/objects
     local _bundleobj=${_destination}/bundle.o
     local _prefix=_ggbi__
@@ -57,15 +53,19 @@ EOF
     echo packaging modules...
     for _path in ${_modules}; do
 	echo packaging ${_path}...
+        # cleanup
 	rm -f ${_path}/KEEPSYMBOL ${_path}/config.h _bundle.o bundle.o
 	touch KEEPSYMBOL
+	# process module
 	prepareModule ${_path} `basename ${_path}` ${BASEDIR} \
-	              ${_builtins} ${_prefix}
+	              ${_symbols} ${_builtins} ${_prefix}
 	cd ${_path}
+	# build
 	make clean; make > /dev/null
 	# gather .o into bundle.o and export only requried symbols
 	ld -r -o _bundle.o *.o
 	objcopy -x `cat KEEPSYMBOL` _bundle.o bundle.o 
+	# list this into the bundle objects list
 	echo ${_path}/bundle.o >> ${_objs}
 	cd ${BASEDIR}
     done
@@ -121,18 +121,16 @@ makeStaticBundle filters gii/libgii.la ${ALL}
 
 # Write new builtins.c
 
-if [ ! -f gii/builtins.c.orig ]; then
-    cp gii/builtins.c gii/builtins.c.orig
-fi
-
-cat > gii/builtins.c <<EOF
+cat > nbuiltins.c <<EOF
 #include "config.h"
 #include <ggi/gg.h>
+
 EOF
 
-cat bundle.filters/builtins.c  bundle.inputs/builtins.c >> gii/builtins.c
+cat bundle.filters/symbols  bundle.inputs/symbols >> nbuiltins.c
+cat bundle.filters/builtins.c  bundle.inputs/builtins.c >> nbuiltins.c
 
-cat >> gii/builtins.c <<EOF
+cat >> nbuiltins.c <<EOF
 void _giiInitBuiltins(void) {
     _filtersInstall();
     _inputsInstall();
@@ -145,4 +143,12 @@ void _${name}ExitBuiltins(void) {
 
 EOF
 
+echo building new builtins.o
+gcc -Wall -W -o nbuiltins.o -c nbuiltins.c -I. -Iinclude
+
+echo replacing older
+ld -r -o gii/builtins.lo nbuiltins.o bundle.filters/bundle.o bundle.inputs/bundle.o 
 # Rebuild libgii
+cd gii
+make
+make install
