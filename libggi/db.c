@@ -20,6 +20,10 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.8  1998/08/13 05:00:58  steve
+ *	Calls to _ggi_realloc() were not multipled by sizeof(ggi_directbuffer *)!
+ *	DirectBuffer was not freed by _ggi_db_del_buffer().  Fixed.
+ *	
  *	Revision 1.7  1998/08/11 12:04:56  ajapted
  *	Overhauled the visual structure for [drw]_frame_num and [rw]_frame, and
  *	LIBGGI_CUR{READ,WRITE} handling.  Added support for ggi{Get,Set}
@@ -101,7 +105,7 @@ ggi_directbuffer *_ggi_db_get_new(void)
 int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf)
 {
 	dbl->num++;
-	dbl->bufs = _ggi_realloc(dbl->bufs, dbl->num);
+	dbl->bufs = _ggi_realloc(dbl->bufs, sizeof(ggi_directbuffer *) * dbl->num);
 	dbl->bufs[dbl->num-1] = buf;
 
 	return dbl->num;
@@ -111,12 +115,13 @@ int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf)
 int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 {
 	dbl->num--;
+	free(dbl->bufs[idx]);
 	memcpy(dbl->bufs+idx, dbl->bufs+idx+1, dbl->num-idx);
 	if (dbl->num == 0) {
 		free(dbl->bufs);
 		dbl->bufs = NULL;
 	} else {
-		dbl->bufs = _ggi_realloc(dbl->bufs, dbl->num);
+		dbl->bufs = _ggi_realloc(dbl->bufs, sizeof(ggi_directbuffer *) * dbl->num);
 	}
 	
 	return dbl->num;
@@ -126,11 +131,11 @@ int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx)
 {
 	dst->num++;
-	dst->bufs = _ggi_realloc(dst->bufs, dst->num);
+	dst->bufs = _ggi_realloc(dst->bufs, sizeof(ggi_directbuffer *) * dst->num);
 	dst->bufs[dst->num-1] = src->bufs[idx];
 	src->num--;
 	memcpy(src->bufs+idx, src->bufs+idx+1, src->num-idx);
-	src->bufs = _ggi_realloc(src->bufs, src->num);
+	src->bufs = _ggi_realloc(src->bufs, sizeof(ggi_directbuffer *) * src->num);
 
 	return dst->num;
 }
