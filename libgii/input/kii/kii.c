@@ -154,6 +154,7 @@ kii_error_t kiiInit(kii_context_t **ctx)
 #ifdef HAVE_STRNCPY
 	strncpy(identify.request.client, "libkii",
 		sizeof(identify.request.client) - 1);
+	identify.request.client[sizeof(identify.request.client) - 1] = '\0';
 #else
 	strcpy(identify.request.client, "libkii");
 #endif
