@@ -33,6 +33,10 @@ ggi_visual_t vis;
 int randnum(int max)
 { return (rand()%max); }
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #ifdef  __sgi
 static int slow_drawbox(int x,int y,int w,int h)
 { while(h--) ggiDrawHLine(vis,x,y++,w); return 0; }

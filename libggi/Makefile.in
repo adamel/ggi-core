@@ -83,6 +83,9 @@ bindist::
 demos:
 	$(MAKE) -C demos $(MFLAGS)
 
+test:
+	-$(MAKE) 2>&1 | grep -v "^gcc\|^make\|^ln\|^rm\|^cat templates"
+
 basicclean::
 	$(RM) $(PATCHLIB) $(PATCHLIBOBJS) ${ggi_conffile} \
 		$(SHLIBGGI) $(SHLIBGGI_A) libggi.$(DLLEXT)

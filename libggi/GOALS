@@ -6,9 +6,9 @@ TODO:
 
 Pr Task						Developer
 
-++ Fix that damned pthread-locking		becka
+++ Fix that damned pthread-locking		becka		90%
    Status: Bug is in glibc/lpthread. 
-   Workaround required.
+   Workaround using dlopen() applied.
 
 ++ move all these input drivers to GII system		
 	terminfo				mentalguy	78%

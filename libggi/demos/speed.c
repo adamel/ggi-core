@@ -426,8 +426,8 @@ Box(void)
 		if (pass) printf("passed.\n"); else printf("failed.\n");
 		pass=1;
 		fprintf(stderr,"Consistency: Testing box all aspects ... ");
-		for (x=0;x<100;x++) {
-			for (y=0;y<=100;y++) {
+		for (x=0;x<32;x++) {
+			for (y=0;y<=32;y++) {
 				ggiSetGCForeground(mode.vis,white_pixel);
 				ggiDrawBox(mode.vis,0,0,x,y);
 				ggiSetGCForeground(mode.vis,0);
@@ -519,14 +519,14 @@ CopyBox(void)
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for (x=0;x<100;x++) {
-			for (y=0;y<100;y++) { 
+		for (x=0;x<32;x++) {
+			for (y=0;y<32;y++) { 
 				ggiSetGCForeground(mode.vis,0);
 				ggiFillscreen(mode.vis);
 				ggiSetGCForeground(mode.vis,white_pixel);
 				drawrandom(10,10,x+10-1,y+10-1);
-				ggiCopyBox(mode.vis,10,10,x,y,120,10);
-				pass=!checkrandom(120,10,x+120-1,y+10-1);
+				ggiCopyBox(mode.vis,10,10,x,y,50,10);
+				pass=!checkrandom(50,10,x+50-1,y+10-1);
 				if (!pass) break;
 			}
 			if (!pass) break;
@@ -578,8 +578,8 @@ CopyBox(void)
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for (x=0;x<100;x++) {
-			for (y=0;y<100;y++) { 
+		for (x=0;x<32;x++) {
+			for (y=0;y<32;y++) { 
 				ggiSetGCForeground(mode.vis,0);
 				ggiFillscreen(mode.vis);
 				ggiSetGCForeground(mode.vis,white_pixel);
@@ -637,8 +637,8 @@ CopyBox(void)
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for (x=0;x<100;x++) {
-			for (y=0;y<100;y++) { 
+		for (x=0;x<32;x++) {
+			for (y=0;y<32;y++) { 
 				ggiSetGCForeground(mode.vis,0);
 				ggiFillscreen(mode.vis);
 				ggiSetGCForeground(mode.vis,white_pixel);
@@ -683,8 +683,8 @@ CopyBox(void)
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for (x=0;x<100;x++) {
-			for (y=0;y<100;y++) { 
+		for (x=0;x<32;x++) {
+			for (y=0;y<32;y++) { 
 				ggiSetGCForeground(mode.vis,0);
 				ggiFillscreen(mode.vis);
 				ggiSetGCForeground(mode.vis,white_pixel);
@@ -729,8 +729,8 @@ CopyBox(void)
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for (x=0;x<100;x++) {
-			for (y=0;y<100;y++) { 
+		for (x=0;x<32;x++) {
+			for (y=0;y<32;y++) { 
 				ggiSetGCForeground(mode.vis,0);
 				ggiFillscreen(mode.vis);
 				ggiSetGCForeground(mode.vis,white_pixel);
@@ -775,8 +775,8 @@ CopyBox(void)
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for (x=0;x<100;x++) {
-			for (y=0;y<100;y++) { 
+		for (x=0;x<32;x++) {
+			for (y=0;y<32;y++) { 
 				ggiSetGCForeground(mode.vis,0);
 				ggiFillscreen(mode.vis);
 				ggiSetGCForeground(mode.vis,white_pixel);

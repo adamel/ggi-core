@@ -61,7 +61,7 @@ main(int argc, char *argv[])
 		ggiSetPalette(vis, 0, 256, colormap);
 	}
 
-#if 1
+#if 0
 	for (y=0; y<ymax; y++) {
 		for (x=0; x<xmax; x++) {
 			ggiPutPixel(vis,x,y,((x+y)/25)&15);
@@ -69,9 +69,32 @@ main(int argc, char *argv[])
 	}
 #endif
 
+#if 1
+	ggiSetGCForeground(vis,15);
+	ggiDrawBox(vis, 6*xmax/21,  ymax/4        ,5*xmax/21,ymax/20);
+	ggiDrawBox(vis, 6*xmax/21,  ymax/4        ,  xmax/21,ymax/ 2);
+	ggiDrawBox(vis, 6*xmax/21,3*ymax/4-ymax/20,5*xmax/21,ymax/20);
+	ggiDrawBox(vis, 8*xmax/21,  ymax/2        ,3*xmax/21,ymax/20);
+	ggiDrawBox(vis,10*xmax/21,  ymax/2        ,  xmax/21,ymax/ 4);
+
+	ggiSetGCForeground(vis,5);
+	ggiDrawBox(vis,12*xmax/21,  ymax/4        ,5*xmax/21,ymax/20);
+	ggiDrawBox(vis,12*xmax/21,  ymax/4        ,  xmax/21,ymax/ 2);
+	ggiDrawBox(vis,12*xmax/21,3*ymax/4-ymax/20,5*xmax/21,ymax/20);
+	ggiDrawBox(vis,14*xmax/21,  ymax/2        ,3*xmax/21,ymax/20);
+	ggiDrawBox(vis,16*xmax/21,  ymax/2        ,  xmax/21,ymax/ 4);
+
+	ggiSetGCForeground(vis,10);
+	ggiDrawBox(vis,6*xmax/7        ,  ymax/4        ,xmax/7 ,ymax/20);
+	ggiDrawBox(vis,6*xmax/7+xmax/21,  ymax/4        ,xmax/21,ymax/ 2);
+	ggiDrawBox(vis,6*xmax/7        ,3*ymax/4-ymax/20,xmax/7 ,ymax/20);
+#endif
+
+
 	ggiSetGCForeground(vis,15);
 	ggiSetGCBackground(vis, 0);
 
+#if 0
 	if (mode.graphtype==GT_TEXT16 || mode.graphtype==GT_TEXT32) {
 		ggiPuts(vis,10, 7,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
 		ggiPuts(vis,10, 8,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
@@ -91,6 +114,7 @@ main(int argc, char *argv[])
 		ggiPuts(vis,xmax/2-80,ymax/2   ,"\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\xdb\x20\x20\x20\x20\xdb\x20\x20\x20\xdb\x20");
 		ggiPuts(vis,xmax/2-80,ymax/2+ 8,"\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\x20\xdb\xdb\xdb\xdb\x20\x20\x20\xdb\xdb\xdb");
 	}
+#endif
 
 	for (y=0; y<ymax; y++) {
 		for (x=0; x<xmax/5; x++)

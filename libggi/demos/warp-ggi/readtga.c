@@ -29,6 +29,10 @@
 #include <ggi/ggi.h>
 #include "rawpict.h"
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 struct TargaHeader {
   unsigned char id;
   unsigned char color_map;

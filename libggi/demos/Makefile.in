@@ -17,11 +17,11 @@ shmdemo giidemo inputdump
 
 SOURCES=$(SHBINS:%=%.c)
 
-all::
-	@echo Making demos ...
-
-SUBDIRS-all::
-	@echo Demo subdirs : $(SUBDIRS)
+#all::
+#	@echo Making demos ...
+#
+#SUBDIRS-all::
+#	@echo Demo subdirs : $(SUBDIRS)
 
 include ${top_srcdir}/Makerules
 
