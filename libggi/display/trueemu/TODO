@@ -1,19 +1,19 @@
 TODO
 ====
 
--  Fix the argument passing to match the README.
-
 -  Implement GGI_AUTO / GT_AUTO which attempts to open the best mode
    on the parent.
 
 -  Bypassing memory target when parent_gt == child_gt.
 
--  Handle evExpose events.
-
 -  Use DirectBuffer / GeneralBuffer / PutPixel(MapColor) ?
 
--  Think about emulating SetOrigin when parent doesn't allow 
-   virt != vis (such as vesafb).
+-  Think about emulating virtual > vis (& ggiSetOrigin) when parent
+   doesn't allow virt != vis (such as vesafb).
+
+-  Implement ggiSetGamma emulation.
 
 [DONE]  Handle GGI_AUTO in setmode & checkmode properly.
+[DONE]  Fix the argument passing to match the README.
+[DONE]  Handle evExpose events.
 

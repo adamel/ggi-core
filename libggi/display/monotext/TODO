@@ -14,3 +14,5 @@ TODO
 
 -  Handle evExpose events
 
+-  Fix event handler as per display/trueemu/events.c.
+
