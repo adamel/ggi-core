@@ -52,7 +52,6 @@ extern void	*_gg_global_mutex;
 
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 #define HAVE_ARCH
-#warning WIN32 arch!
 # include <windows.h>
 # define GGOPENLIB(filename)	LoadLibrary((filename))
 # define GGOPENLIBGLOBAL(filename) GGOPENLIB(filename)
