@@ -51,7 +51,8 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 		case 'm':	/* Add a GA_RT_FRAME CAP */
 			printf("Adding a mode cap with ggiGAAddSimpleMode...");
 			rc = ggiGAAddSimpleMode(vis, &reqlist,
-						810, 620, 810, 620, &handle);
+						810, 620, GGI_AUTO, GT_AUTO,
+						&handle);
 			ggiGASetState(handle, ggiGAGetState(handle) |
 				      GA_STATE_CAP);
 			printf("%s\n",
