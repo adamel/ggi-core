@@ -42,7 +42,8 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 #ifndef NO_SHM
 		if (xhook->shminfo[i].shmid!=-1) {	
 			XShmDetach(xhook->display, &(xhook->shminfo[i]));
-			DPRINT("Detach\n");
+			DPRINT_MISC("_GGIfreedbs: XShmDetach(%p, %d)\n",
+			       xhook->display, xhook->shminfo[i]);
 			if (LIBGGI_APPLIST(vis)->bufs[i]->write!=NULL)
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
 		}
@@ -61,7 +62,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	DPRINT("X-lib starting.\n");
+	DPRINT_MISC("X-target starting.\n");
 	LIBGGI_PRIVATE(vis)=xinfo=_ggi_malloc(sizeof(struct Xhooks));
 	xinfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
 	
@@ -89,17 +90,17 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	
 	/* We do not use the XLibLock here, as there is no concurrent thread yet. */
 	
-	DPRINT("X-lib wants display %s.\n",args);
+	DPRINT_MISC("X-target wants display %s\n",args);
 	xinfo->display = XOpenDisplay(args);
 	if (xinfo->display == NULL)
 		return GGI_DL_ERROR;
 
-	DPRINT("X-lib has display %s.\n",args);
+	DPRINT_MISC("X-target has display %s\n",args);
 
 #ifndef NO_SHM
 	if (XShmQueryExtension(xinfo->display)) {
 		
-		DPRINT("Enabling use of XSHM extension.\n");
+		DPRINT_MISC("X-target: Enabling use of XSHM extension\n");
 		xinfo->have_shm=1;
 	}
 #endif
@@ -107,8 +108,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xinfo->display);
 
 	xinfo->screen = DefaultScreen (xinfo->display);
-	DPRINT("X-lib has screen.\n");
-	DPRINT("X-lib fully up.\n");
+	DPRINT_MISC("X-target has screen %d\n", xinfo->screen);
 
 	if(!_ggiAddDL(vis, "helper-mansync", (char*) xinfo->opmansync, 0)) {
 		fprintf(stderr, "display-X: Cannot load required helper-mansync!\n");
@@ -129,6 +129,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opdisplay->eventpoll=GGIeventpoll;
 	vis->opdisplay->eventread=GGIeventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
+
+	DPRINT_MISC("X-target fully up\n");
 
 	return GGI_DL_OPDISPLAY;
 }

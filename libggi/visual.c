@@ -25,7 +25,7 @@
 
 static int _default_error(void)
 {
-        DPRINT("_default_error() called\n");
+        DPRINT_ALL("_default_error() called\n");
 	return -1;
 }
 

@@ -60,7 +60,7 @@ int ggiInit(void)
 {
 	int err;
 	const char *str;
-
+	
 	_ggiLibIsUp++;
 	if (_ggiLibIsUp>1) return 0;	/* Initialize only at first call. */
 
@@ -71,7 +71,7 @@ int ggiInit(void)
 	str=getenv("GGI_DEBUG");
 	if (str!=NULL) {
 		_ggiDebugState=atoi(str);
-		DPRINT("Debugging=%d\n",_ggiDebugState);
+		DPRINT_CORE("Debugging=%d\n",_ggiDebugState);
 	}
 
 	str=getenv("GGI_DEFMODE");
@@ -83,7 +83,7 @@ int ggiInit(void)
 	if (err==0)
 		return 0;
 
-	fprintf(stderr,"libggi: couldn't open %s", ggiconffile );
+	fprintf(stderr,"LibGGI: couldn't open %s", ggiconffile );
 
 	_ggiLockDestroy(&_ggiVisuals);
 	_ggiLibIsUp--;
@@ -94,6 +94,7 @@ int ggiExit(void)
 {
 	ggi_extension *tmp,*next;
 
+	DPRINT_CORE("ggiExit called\n");
 	if (!_ggiLibIsUp)
 		return -1;
 
@@ -102,7 +103,7 @@ int ggiExit(void)
 		return _ggiLibIsUp;
 	}
 
-	DPRINT("ggiExit: really destroying.\n");
+	DPRINT_CORE("ggiExit: really destroying.\n");
 	while (_ggiVisuals.visual!=NULL) 
 		ggiClose(_ggiVisuals.visual);
 
@@ -117,11 +118,13 @@ int ggiExit(void)
 	_ggiFreeConfig();
 	_ggiLibIsUp=0;
 
+	DPRINT_CORE("ggiExit: done!\n");
 	return 0;
 }
 
 void ggiPanic(const char *format,...)
 {
+	DPRINT_CORE("ggiPanic called\n");
 	while(ggiExit()>0);	/* kill all instances ! */
 	fprintf(stderr,"%s",format);
 	exit(1);
@@ -178,13 +181,15 @@ ggi_visual *ggiOpen(const char *driver,...)
 		return ggiOpen("display-aa",NULL);
 	}
 
+	DPRINT_CORE("ggiOpen(\"%s\") called\n", driver);
+	
 	vis=_ggiNewVisual();
 
 	va_start(drivers,driver);
 
 	for (;driver!=NULL;driver=va_arg(drivers,const char *)) {
 
-		DPRINT("Loading driver %s\n",driver);
+		DPRINT_CORE("Loading driver %s\n",driver);
 
 		if (_GGIparsetarget((char *)driver,target,1024) == NULL) {
 			continue;
@@ -205,9 +210,11 @@ ggi_visual *ggiOpen(const char *driver,...)
 		vis->next=_ggiVisuals.visual;
 		_ggiVisuals.visual=vis;
 		_ggiVisuals.visuals++;
+		DPRINT_CORE("ggiOpen: returning %p\n", vis);
 	} else {
 		_ggiDestroyVisual(vis);
 		vis=NULL;
+		DPRINT_CORE("ggiOpen: failure\n");
 	}
 	
 	_ggiUnlock(&_ggiVisuals);
@@ -225,10 +232,14 @@ int ggiClose(ggi_visual *visual)
 {
 	ggi_visual *vis,*pvis=NULL;
 
+	DPRINT_CORE("ggiClose(\"%p\") called\n", visual);
+
 	if (!_ggiLibIsUp)
 		return -1;
 
 	_ggiLock(&_ggiVisuals);
+
+	DPRINT_CORE("ggiClose: closing\n");
 
 	for (vis=_ggiVisuals.visual;vis!=NULL;pvis=vis,vis=vis->next)
 		if (vis==visual)
@@ -251,6 +262,7 @@ int ggiClose(ggi_visual *visual)
 	_ggiUnlock(&_ggiVisuals);
 	_ggiDestroyVisual(vis);
 
+	DPRINT_CORE("ggiClose: done!\n");
 	return 0;
 }
 
@@ -267,12 +279,15 @@ ggi_extid ggiExtensionRegister(char *name,int size,
 {
 	ggi_extension *tmp,*ext;
 
+	DPRINT_CORE("ggiExtensionRegister(\"%s\", %d, %p) called\n",
+		    name, size, change);
 	if (_ggiExtension)
 		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
 			if (strcmp(tmp->name,name)==0)
 			{
 				tmp->initcount++;
-				DPRINT("Accepting copy #%d of extension %s\n",tmp->initcount,tmp->name);
+				DPRINT_CORE("ggiExtensionRegister: accepting copy #%d of extension %s\n",
+				       tmp->initcount,tmp->name);
 				return tmp->id;
 			}
 
@@ -294,7 +309,7 @@ ggi_extid ggiExtensionRegister(char *name,int size,
 		ext->prev=NULL;
 	}
 
-	DPRINT("Installing first copy of extension %s\n",name);
+	DPRINT_CORE("ggiExtensionRegister: installing first copy of extension %s\n", name);
 	return ext->id=numextensions++;
 }
 
@@ -309,12 +324,13 @@ int ggiExtensionUnregister(ggi_extid id)
 {
 	ggi_extension *tmp;
 
+	DPRINT_CORE("ggiExtensionUnregister(%d) called\n", id);
 	if (_ggiExtension)
 		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
 			if (tmp->id==id)
 			{
 				if (--tmp->initcount) {
-					DPRINT("Removing #%d copy of extension %s\n",tmp->initcount+1,tmp->name);
+					DPRINT_CORE("ggiExtensionUnregister: removing #%d copy of extension %s\n",tmp->initcount+1,tmp->name);
 					return 0;	/* Removed copy */
 				}
 
@@ -326,7 +342,7 @@ int ggiExtensionUnregister(ggi_extid id)
 				if (tmp->next!=NULL) 
 					tmp->next->prev=tmp->prev;
 
-				DPRINT("Removing last copy of extension %s\n",tmp->name);
+				DPRINT_CORE("ggiExtensionUnregister: removing last copy of extension %s\n",tmp->name);
 
 				free(tmp);
 				return 0;
@@ -349,6 +365,7 @@ int ggiExtensionAttach(ggi_visual *vis,ggi_extid id)
 {
 	ggi_extension *tmp=NULL;
 
+	DPRINT_CORE("ggiExtensionAttach(%p, %d) called\n", vis, id);
 	if (_ggiExtension)
 		for (tmp=_ggiExtension;tmp;tmp=tmp->next)
 			if (tmp->id==id)
@@ -362,7 +379,7 @@ int ggiExtensionAttach(ggi_visual *vis,ggi_extid id)
 		memset(&vis->extlist[vis->numknownext],0,
 			sizeof(vis->extlist[0])*(id+1-vis->numknownext));
 		vis->numknownext=id+1;
-		DPRINT("ExtList now at %p (%d)\n",vis->extlist,vis->numknownext);
+		DPRINT_CORE("ggiExtensionAttach: ExtList now at %p (%d)\n",vis->extlist,vis->numknownext);
 	}
 
 	if ( 0==vis->extlist[id].attachcount ) 
@@ -383,6 +400,7 @@ int ggiExtensionAttach(ggi_visual *vis,ggi_extid id)
  */
 int ggiExtensionDetach(ggi_visual *vis,ggi_extid id)
 {
+	DPRINT_CORE("ggiExtensionDetach(%p, %d) called\n", vis, id);
 	if ( vis->numknownext<=id ||
 	     0==vis->extlist[id].attachcount ) 
 	     	return -1;
@@ -399,9 +417,11 @@ int ggiIndicateChange(ggi_visual_t vis, int whatchanged)
 {
 	ggi_extension *tmp=NULL;
 
+	DPRINT_CORE("ggiIndicateChange(%p, 0x%x) called\n", vis, whatchanged);
+
 	/* tell all attached extensions on this visual */
 
-	DPRINT("ggiIndicate Change: %i changed for %p.\n",whatchanged,vis);
+	DPRINT_CORE("ggiIndicateChange: %i changed for %p.\n",whatchanged,vis);
 
 	if (_ggiExtension)
 		for (tmp=_ggiExtension;tmp;tmp=tmp->next)

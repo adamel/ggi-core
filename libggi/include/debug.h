@@ -1,53 +1,77 @@
-#ifndef _debug_h_
-#define _debug_h_
+#ifndef _GGI_INTERNAL_DEBUG_H
+#define _GGI_INTERNAL_DEBUG_H
 
 #include <stdio.h>
 #include <stdarg.h>
+#include <ggi/types.h>
 
-extern int _ggiDebugState;
+extern uint32 _ggiDebugState;
 
-#ifdef __GNUC__
+/* debug.c */
+void _ggi_dprint(uint32 type, const char *file, int line, const char *format, ...);
 
-void _ggi_dprint(const char *file,int line,const char *format,...);
+/* Debugging types
+ * bit 0 is reserved! */
 
-#ifdef DEBUG
-#define DPRINT(form,args...)  _ggi_dprint(__FILE__,__LINE__,form, ##args)
-#define LIBGGI_ASSERT(x,str) \
-{ if (x) { \
-		fprintf(stderr,"LIBGGI:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
-		exit(1); \
-} }
-#define LIBGGI_APPASSERT(x,str) \
-{ if (x) { \
-		fprintf(stderr,"LIBGGI:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
-		exit(1); \
-} }
-#else /* DEBUG */
-#define DPRINT(form,args...) {}
-#define LIBGGI_ASSERT(x,str) {}
-#define LIBGGI_APPASSERT(x,str) {}
-#endif /* DEBUG */
+#define GGIDEBUG_CORE		(1<<1)	/*   2 */
+#define GGIDEBUG_MODE		(1<<2)	/*   4 */
+#define GGIDEBUG_COLOR		(1<<3)	/*   8 */
+#define GGIDEBUG_DRAW		(1<<4)	/*  16 */
+#define GGIDEBUG_MISC		(1<<5)	/*  32 */
+#define GGIDEBUG_LIBS		(1<<6)	/*  64 */
+#define GGIDEBUG_EVENTS		(1<<7)	/* 128 */
 
-#else /* __GNUC__ */
+#define GGIDEBUG_ALL 0xffffffff
 
+#ifndef __GNUC__
 extern void DPRINT(const char *format,...);
+#define DPRINT_CORE	DPRINT
+#define DPRINT_MODE	DPRINT
+#define DPRINT_COLOR	DPRINT
+#define DPRINT_DRAW	DPRINT
+#define DPRINT_MISC	DPRINT
+#define DPRINT_LIBS	DPRINT
+#define DPRINT_EVENTS	DPRINT
+
+#else /* !__GNUC__ */
+
+#ifdef DEBUG
+#define DPRINT(form,args...)	    _ggi_dprint(GGIDEBUG_ALL,__FILE__,__LINE__,form, ##args)
+#define DPRINT_CORE(form,args...)   _ggi_dprint(GGIDEBUG_CORE,__FILE__,__LINE__,form, ##args)
+#define DPRINT_MODE(form,args...)   _ggi_dprint(GGIDEBUG_MODE,__FILE__,__LINE__,form, ##args)
+#define DPRINT_COLOR(form,args...)  _ggi_dprint(GGIDEBUG_COLOR,__FILE__,__LINE__,form, ##args)
+#define DPRINT_DRAW(form,args...)   _ggi_dprint(GGIDEBUG_DRAW,__FILE__,__LINE__,form, ##args)
+#define DPRINT_MISC(form,args...)   _ggi_dprint(GGIDEBUG_MISC,__FILE__,__LINE__,form, ##args)
+#define DPRINT_LIBS(form,args...)   _ggi_dprint(GGIDEBUG_LIBS,__FILE__,__LINE__,form, ##args)
+#define DPRINT_EVENTS(form,args...) _ggi_dprint(GGIDEBUG_EVENTS,__FILE__,__LINE__,form, ##args)
+#else /* DEBUG */
+#define DPRINT(form,args...)		{}
+#define DPRINT_CORE(form,args...)	{}
+#define DPRINT_MODE(form,args...)	{}
+#define DPRINT_COLOR(form,args...)	{}
+#define DPRINT_DRAW(form,args...)	{}
+#define DPRINT_MISC(form,args...)	{}
+#define DPRINT_LIBS(form,args...)	{}
+#define DPRINT_EVENTS(form,args...)	{}
+#endif /* DEBUG */
+#endif /* !__GNUC__ */
+
+#define DPRINT_ALL			DPRINT
 
 #ifdef DEBUG
 #define LIBGGI_ASSERT(x,str) \
-{ if (x) { \
-		fprintf(stderr,"LIBGGI: INTERNAL ERROR: %s\n",str); \
-		exit(1); \
+{ if (!(x)) { \
+	fprintf(stderr,"LIBGGI:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
+	exit(1); \
 } }
 #define LIBGGI_APPASSERT(x,str) \
-{ if (x) { \
-		fprintf(stderr,"LIBGGI: APPLICATION ERROR: %s\n",str); \
-		exit(1); \
+{ if (!(x)) { \
+	fprintf(stderr,"LIBGGI:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
+	exit(1); \
 } }
-#else /* DEBUG */
+#else 
 #define LIBGGI_ASSERT(x,str) {}
 #define LIBGGI_APPASSERT(x,str) {}
 #endif /* DEBUG */
 
-#endif /* __GNUC__ */
-
-#endif /* _debug_h_ */
+#endif /* _GGI_INTERNAL_DEBUG_H */

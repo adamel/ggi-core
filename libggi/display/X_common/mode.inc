@@ -132,10 +132,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	struct Xhooks *xhook;
 	int err = 0;
 
-	if (vis==NULL) {
-		DPRINT("Visual==NULL\n");
-		return -1;
-	}
+	LIBGGI_APPASSERT(vis != NULL, "GGIcheckmode: Visual == NULL");
 
 	xhook=LIBGGI_PRIVATE(vis);
 
@@ -189,11 +186,9 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
-	if (vis==NULL)
-		return -1;
-	
-		/* We assume the mode in the visual to be o.k. */
+	LIBGGI_APPASSERT(vis != NULL, "GGIgetmode: Visual == NULL");
+
+	/* We assume the mode in the visual to be o.k. */
 	memcpy(tm,LIBGGI_MODE(vis),sizeof(ggi_mode));
 
 	return 0;
@@ -249,7 +244,7 @@ static int _GGIdomode(ggi_visual *vis)
 			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n",sugname,args);
+			DPRINT_LIBS("X: GGIsetmode: success in loading %s (%s)\n",sugname,args);
 		}
 	}
 
@@ -337,9 +332,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				= (LIBGGI_PIXFMT(vis)->clut_mask << 1) | 1;
 	}
 	
-	DPRINT("Red,   shift: %ld, mask: 0x%x\n", xhook->red_shift, LIBGGI_PIXFMT(vis)->red_mask);
-	DPRINT("Green, shift: %ld, mask: 0x%x\n", xhook->green_shift, LIBGGI_PIXFMT(vis)->green_mask);
-	DPRINT("Blue,  shift: %ld, mask: 0x%x\n", xhook->blue_shift, LIBGGI_PIXFMT(vis)->blue_mask);
+	DPRINT_MODE("X: Red,   shift: %ld, mask: 0x%x\n", xhook->red_shift, LIBGGI_PIXFMT(vis)->red_mask);
+	DPRINT_MODE("X: Green, shift: %ld, mask: 0x%x\n", xhook->green_shift, LIBGGI_PIXFMT(vis)->green_mask);
+	DPRINT_MODE("X: Blue,  shift: %ld, mask: 0x%x\n", xhook->blue_shift, LIBGGI_PIXFMT(vis)->blue_mask);
 	
 #ifdef GGI_X_TARGET
 	xhook->xoff=xhook->yoff=0;
@@ -361,7 +356,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	/* Get some colors */
 	bg = WhitePixel (xhook->display, xhook->screen);
 	fg = BlackPixel (xhook->display, xhook->screen);
-	DPRINT("X-lib has colors.\n");
+	DPRINT_MODE("X-lib has colors.\n");
   
 	if (xhook->window) 
 		XDestroyWindow(xhook->display,xhook->window);
@@ -376,7 +371,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				 hint.width, hint.height,
 				 2, fg, bg);
   
-	DPRINT("X-lib has window.\n");
+	DPRINT_MODE("X-lib has window 0x%x\n", xhook->window);
 
 	/* Tell other applications about this window */
 	XSetStandardProperties (xhook->display, xhook->window, "GGI-on-X", "GGI-on-X", None, NULL, 0, &hint);
@@ -386,16 +381,16 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #ifdef GGI_XLIB_TARGET
 	if (!xhook->tempgc)
 		xhook->tempgc = XCreateGC(xhook->display, xhook->window, 0, 0);
-	DPRINT("X-lib GCs allocated.\n");
+	DPRINT_MODE("X-lib GCs allocated.\n");
 #endif
 #ifdef GGI_X_TARGET
-	DPRINT("X-lib GC allocated.\n");
+	DPRINT_MODE("X-lib GC allocated.\n");
 
 #ifndef NO_SHM
 	if (xhook->have_shm) {
 		for(i = 0; i<tm->frames; i++) {
 
-			DPRINT("X: Creating shm image #%d\n", i);
+			DPRINT_MODE("X: Creating shm image #%d\n", i);
 
 			xhook->ximage = XShmCreateImage(
 				xhook->display, vinfo.visual, vinfo.depth,
@@ -422,7 +417,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				(char *) shmat(xhook->shminfo[i].shmid,0,0);
 			xhook->shminfo[i].readOnly=False;
 	
-			DPRINT("X: shmat success at %p.\n", fbaddr);
+			DPRINT_MODE("X: shmat success at %p.\n", fbaddr);
 
 			/* Check if XShm is available */
 			/* FIXME: This is a nasty hack to do global locking */
@@ -449,11 +444,11 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				}
 				xhook->shminfo[i].shmid = -1;
 				xhook->have_shm = 0;
-				DPRINT("X: XShmAttach failed - trying without shm.\n");
+				DPRINT_MODE("X: XShmAttach failed - trying without shm\n");
 				break;
 			} else {
 				shmctl(xhook->shminfo[i].shmid, IPC_RMID, 0);
-				DPRINT("X: ShmImage #%d allocated.\n", i);
+				DPRINT_MODE("X: ShmImage #%d allocated\n", i);
 				xhook->ximage_list[i] = xhook->ximage;
 			}
 			curvis = NULL;
@@ -465,7 +460,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	{
 		for(i = 0; i < tm->frames; i++) {
 			fbaddr = (char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
-			DPRINT("X: Buffer allocated %p.\n", fbaddr);
+			DPRINT_MODE("X: Buffer allocated %p\n", fbaddr);
 
 			xhook->ximage_list[i] = XCreateImage(
 				xhook->display, vinfo.visual, vinfo.depth,
@@ -475,7 +470,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				tm->virt.x,tm->virt.y, /* size */
 				8,	/* bitmap_pad*/
 				0);
-			DPRINT("X: Image #%d allocated.\n", i);
+			DPRINT_MODE("X: Image #%d allocated\n", i);
 		}
 	}
 	/* Set up directbuffers */
@@ -497,9 +492,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 #endif /* GGI_X_TARGET */
 
 	XResizeWindow(xhook->display, xhook->window, tm->visible.x, tm->visible.y);
-	DPRINT("X: Resize.\n");
+	DPRINT_MODE("X: Resize\n");
 
-	DPRINT("X: About to map.\n");
+	DPRINT_MODE("X: About to map\n");
 	/* Map window. */
 	XSelectInput (xhook->display, xhook->window, ExposureMask);
 	XMapRaised(xhook->display, xhook->window);
@@ -509,7 +504,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		XEvent        event;
 		XNextEvent (xhook->display, &event);
 	}
-	DPRINT("X: Window Mapped.\n");
+	DPRINT_MODE("X: Window Mapped\n");
 
 	/* Select input events to listen for */
 	XSelectInput(xhook->display, xhook->window, 
@@ -566,7 +561,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		xhook->cmap_first=256;
 		xhook->cmap_last=0;
 		 
-		DPRINT("X: copied default colormap into private colormap (%x)\n", xhook->cmap);
+		DPRINT_MODE("X: copied default colormap into private colormap (%x)\n", xhook->cmap);
 	} else {
 		xhook->cmap = XCreateColormap(xhook->display, xhook->window, 
 									  vinfo.visual, 
@@ -575,7 +570,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	GGIflush(vis);
 	
-	DPRINT("X: Flush.\n");
+	DPRINT_MODE("X: Flush\n");
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 

@@ -61,15 +61,15 @@ static ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 	else
 		hand.handle=GGIOPENLIB(filename);
 
-	DPRINT("hand.handle=%p\n",hand.handle);
+	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		return NULL;
 
 	hand.init=(int (*)(struct ggi_visual *, const char *))  GGIGETSYM(hand.handle,GGI_DLINIT_SYM);
 	hand.cleanup=(int (*)(struct ggi_visual *)) GGIGETSYM(hand.handle,GGI_DLCLEANUP_SYM);
 
-	DPRINT("hand.init=%p\n",hand.init);
-	DPRINT("hand.cleanup=%p\n",hand.cleanup);
+	DPRINT_LIBS("hand.init=%p\n",hand.init);
+	DPRINT_LIBS("hand.cleanup=%p\n",hand.cleanup);
 	if (hand.init==NULL || hand.cleanup==NULL) {
 		GGICLOSELIB(hand.handle);
 		return NULL;
@@ -92,16 +92,18 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 
 	fname=_ggiMatchConfig(driver,args);
 
-	if (fname==NULL)
+	if (fname==NULL) {
+		fprintf(stderr, "LibGGI: libggi.conf doesn't have an entry for: %s\n", driver);
 		return NULL;
+	}
 
 	dlh=_ggiLoadDL(fname, type);
-	DPRINT("%p=_ggiLoadDL(\"%s\", %x)\n",dlh,fname,type);
+	DPRINT_LIBS("%p=_ggiLoadDL(\"%s\", %x)\n",dlh,fname,type);
 	if (dlh==NULL)
 		return NULL;
 	
 	err=dlh->init(vis,args);
-	DPRINT("%d=dlh->init(%p,\"%s\") - %s %s\n",err,vis,args,driver,fname);
+	DPRINT_LIBS("%d=dlh->init(%p,\"%s\") - %s %s\n",err,vis,args,driver,fname);
 	if (err & GGI_DL_ERROR) 
 		return NULL;
 	dlh->type=type;
@@ -176,10 +178,10 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 	for (libprev=lib,libtmp=*lib;libtmp!=NULL; libtmp=libnext) {
 		libnext=libtmp->next;
 		if (libtmp->handle->use<=0) {
-			DPRINT("Disposing \"%s\"\n",libtmp->handle->name);
+			DPRINT_LIBS("Disposing \"%s\"\n",libtmp->handle->name);
 			*libprev=libtmp->next;
 			libtmp->handle->cleanup(vis);
-			DPRINT("Closing handle: 0x%x\n", libtmp->handle->handle);
+			DPRINT_LIBS("Closing handle: 0x%x\n", libtmp->handle->handle);
 			GGICLOSELIB(libtmp->handle->handle);
 			
 			/* Now, clean up the master visual */
@@ -188,7 +190,7 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 				if (tmp->handle==libtmp->handle) break;
 				prev=&tmp->next;
 			}
-			if (!tmp) DPRINT("Error: handle not in master list.\n");
+			if (!tmp) DPRINT_LIBS("Error: handle not in master list.\n");
 			*prev=tmp->next;
 			free(tmp);
 
@@ -205,7 +207,7 @@ static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 {
 	ggi_dlhandle_l *tmp,*next;
 
-	DPRINT("ZAPDL call: %p %p\n",vis,lib);
+	DPRINT_LIBS("ZAPDL call: %p %p\n",vis,lib);
 
 	for (tmp=*lib;tmp;tmp=tmp->next) 
 		tmp->handle->use--;

@@ -68,7 +68,8 @@ static void __NewEvent(ggi_event *ev)
  */
 static ev_queue_set *_ggiEvQSetSetup(ggi_visual *vis)
 {
-
+	DPRINT_EVENTS("_ggiEvQSetSetup(%p) called\n", vis);
+	
 	if (LIBGGI_EVQUEUE(vis) == NULL) {
 		LIBGGI_EVQUEUE(vis) = (ev_queue_set *) _ggi_malloc(sizeof(ev_queue_set));
 		memset(LIBGGI_EVQUEUE(vis), 0, sizeof(ev_queue_set));
@@ -90,7 +91,11 @@ static ev_queue *_ggiEvQueueSetup(ev_queue_set *evq, int type)
 
 static ggi_event_mask _ggiEvQueueSeen(ggi_visual *vis, ggi_event_mask mask)
 {
-	ev_queue_set *evq = _ggiEvQSetSetup(vis);
+	ev_queue_set *evq;
+	
+	DPRINT_EVENTS("_ggiEvQueueSeen(%p, 0x%x) called\n", vis, mask);
+
+	evq = _ggiEvQSetSetup(vis);
 
 	return (evq->seen & mask);
 }
@@ -100,17 +105,19 @@ static ggi_event_mask _ggiEvQueueSeen(ggi_visual *vis, ggi_event_mask mask)
  */
 static int _ggiEvQueueAdd(ggi_visual *vis, ggi_event *ev)
 {
-	ev_queue_set *evq = _ggiEvQSetSetup(vis);
+	ev_queue_set *evq;
 	ev_queue *qp;
 	ggi_event_mask evm = 1 << ev->any.type;
 	int freespace;
 
-	DPRINT("Add called.\n");
+	DPRINT_EVENTS("_ggiEvQueueAdd(%p, %p) called\n", vis, ev);
+
+	evq = _ggiEvQSetSetup(vis);
 
 	/* Check if type is in range */
 
 	if (ev->any.type >= evLast) {
-		DPRINT("_ggiEvQueueAdd() with bad type !\n");
+		DPRINT_EVENTS("_ggiEvQueueAdd: bad type!\n");
 		return 0;
 	}
 	
@@ -120,7 +127,7 @@ static int _ggiEvQueueAdd(ggi_visual *vis, ggi_event *ev)
 		return 0;
 	}
 	
-	DPRINT("Passed mask test.\n");
+	DPRINT_EVENTS("_ggiEvQueueAdd: passed mask test.\n");
 
 	qp = _ggiEvQueueSetup(evq, ev->any.type);
 
@@ -147,12 +154,12 @@ static int _ggiEvQueueAdd(ggi_visual *vis, ggi_event *ev)
 	}
 
 	if (! freespace) {
-		DPRINT("Queue overflow.\n");
+		DPRINT_EVENTS("_ggiEvQueueAdd: Queue overflow\n");
 		return -1;
 	}
 
-	DPRINT("Adding event type %d (0x%08x), size %d at pos %d.\n", 
-	       ev->any.type, evm, ev->size, qp->count);
+	DPRINT_EVENTS("_ggiEvQueueAdd: Adding event type %d (0x%08x), size %d at pos %d.\n", 
+		     ev->any.type, evm, ev->size, qp->count);
 
 	/* Add the event, and mark that we've seen it.. */
 	memcpy(qp->buf + qp->head, ev, ev->size);
@@ -172,15 +179,17 @@ static int _ggiEvQueueAdd(ggi_visual *vis, ggi_event *ev)
 static int _ggiEvQueueRelease(ggi_visual *vis, ggi_event *ev,
 			      ggi_event_mask mask)
 {
-	ev_queue_set *evq = _ggiEvQSetSetup(vis);
+	ev_queue_set *evq;
 	ev_queue *qp = NULL;
 	ggi_event_mask evm;
 	struct timeval t_min;
 	int queue;
 
-	evm = mask & evq->seen;
+	DPRINT_EVENTS("_ggiEvQueueRelease(%p, %p, 0x%x) called\n",
+		      vis, ev, mask);
 
-	DPRINT("Release checking for event seen.\n");
+	evq = _ggiEvQSetSetup(vis);
+	evm = mask & evq->seen;
 
 	/* Got nothing.. */
 	if (evm == 0) {
@@ -207,16 +216,16 @@ static int _ggiEvQueueRelease(ggi_visual *vis, ggi_event *ev,
 			    (t_tmp.tv_sec == t_min.tv_sec &&
                              t_tmp.tv_usec < t_min.tv_usec)) {
 
-				DPRINT("Plausible found.\n");
+				DPRINT_EVENTS("_ggiEvQueueRelease: Plausible found.\n");
 				qp = qp_tmp;
 				t_min = t_tmp;
 			}
 		}
 	}
 
+	/* Shouldn't happen.. */
+	LIBGGI_ASSERT(qp != NULL, "_ggiEvQueueRelease: Arrgghh!! Nothing plausible");
 	if (qp == NULL) {
-		/* Probably can't happen.. */
-		DPRINT("Arrgghh!! Nothing plausible.\n");
 		return 0;
 	}
 	
@@ -233,7 +242,7 @@ static int _ggiEvQueueRelease(ggi_visual *vis, ggi_event *ev,
 		evq->seen &= ~(1 << ev->any.type);
 	}
 	
-	DPRINT("Retrieved event type %d (0x%08x), size %d.\n", 
+	DPRINT_EVENTS("_ggiEvQueueRelease: Retrieved event type %d (0x%08x), size %d.\n", 
 	       ev->any.type, 1 << ev->any.type, ev->size);
 
 	return ev->size;
@@ -241,9 +250,11 @@ static int _ggiEvQueueRelease(ggi_visual *vis, ggi_event *ev,
 
 int GGIseteventmask(ggi_visual *vis, ggi_event_mask mask)
 {
-	ev_queue_set *evq = _ggiEvQSetSetup(vis);
-	
+	ev_queue_set *evq;
 	int i;
+	
+	DPRINT_EVENTS("GGIseteventmask(%p, 0x%x) called\n", vis, mask);
+	evq = _ggiEvQSetSetup(vis);
 
 	LIBGGI_EVMASK(vis) = mask;
 

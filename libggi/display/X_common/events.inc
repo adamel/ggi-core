@@ -6,10 +6,6 @@
    Copyright (C) 1998 Steve Cheng     [steve@ggi-project.org]
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -725,11 +721,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	ggi_event ggievent;
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 
-	DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
+	DPRINT_EVENTS("GGIeventpoll(%p,0x%.8x",vis,mask);
 	if (t==NULL) {
-	    DPRINT(",NULL)\n");
+		DPRINT_EVENTS(",NULL)\n");
 	} else {
-	    DPRINT(",{%d,%d})\n",t->tv_sec,t->tv_usec);
+		DPRINT_EVENTS(",{%d,%d})\n",t->tv_sec,t->tv_usec);
 	}
 
 	evmask=_ggiEvQueueSeen(vis,mask);
@@ -740,44 +736,47 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 
 	do {
 		retry:	/* sorry .. I know ... */
-		DPRINT("retry:");
-
+		DPRINT_EVENTS("retry:");
+		
 		XlibWaitLock;
 		n=XEventsQueued(xhook->display,QueuedAfterReading);
 		XlibReleaseLock;
 
-		if (! n ) {	/* No event read. Use select(); */
-
-				if (t && ( t->tv_sec<0 ||
-				           ( t->tv_sec==0 && t->tv_usec==0) ) )
-					break;	/* Fast poll. */
-				
-				FD_ZERO(&fds);
-				FD_SET(LIBGGI_SELECT_FD(vis),&fds);
-				err=select(LIBGGI_SELECT_FD(vis)+1,&fds,NULL,NULL,t);
-
+		if (! n ) {
+			/* No event read. Use select(); */
+			if (t && ( t->tv_sec<0 ||
+				   ( t->tv_sec==0 && t->tv_usec==0) ) )
+				break;	/* Fast poll. */
+			
+			FD_ZERO(&fds);
+			FD_SET(LIBGGI_SELECT_FD(vis),&fds);
+			err=select(LIBGGI_SELECT_FD(vis)+1,&fds,NULL,NULL,t);
+			
 				/* Now update the time remaining. */
-				if (t) {
-					DPRINT("t before: %ld,%ld",t->tv_sec,t->tv_usec);
-					gettimeofday(&tnew,NULL);
-					tod.tv_sec-=tnew.tv_sec;tod.tv_usec-=tnew.tv_usec;
-					if (tod.tv_usec>0) {tod.tv_usec-=1000000;tod.tv_sec++;}
-					t->tv_sec +=tod.tv_sec ;t->tv_usec +=tod.tv_usec ;
-					if (t->tv_usec<0) {t->tv_usec+=1000000;t->tv_sec--;}
-					tod=tnew;
-					DPRINT("t after: %ld,%ld",t->tv_sec,t->tv_usec);
+			if (t) {
+				DPRINT_EVENTS("t before: %ld,%ld",t->tv_sec,t->tv_usec);
+				gettimeofday(&tnew,NULL);
+				tod.tv_sec-=tnew.tv_sec;tod.tv_usec-=tnew.tv_usec;
+				if (tod.tv_usec>0) {tod.tv_usec-=1000000;tod.tv_sec++;}
+				t->tv_sec +=tod.tv_sec ;t->tv_usec +=tod.tv_usec ;
+				if (t->tv_usec<0) {t->tv_usec+=1000000;t->tv_sec--;}
+				tod=tnew;
+				DPRINT_EVENTS("t after: %ld,%ld",t->tv_sec,t->tv_usec);
+			}
+			if (err<0) {
+				/* Something bad happened. Break out. */
+				if (errno==EINTR) {
+					/* Except if it is only the itimer ... */
+					DPRINT_EVENTS("GGIeventpoll: select interrupted\n");
+					goto retry;
+				} else {
+					break;
 				}
-				
-				if (err<0)	/* Something bad happened. Break out. */
-				{	if (errno==EINTR)	/* Except if it is only the itimer ... */
-						goto retry;
-					else
-						break;
-				}
-				if (FD_ISSET(LIBGGI_SELECT_FD(vis),&fds)) 
-					goto retry;	/* retry ... otherwise it was a timeout. */
+			}
+			if (FD_ISSET(LIBGGI_SELECT_FD(vis),&fds)) 
+				goto retry;	/* retry ... otherwise it was a timeout. */
 		}
-
+		
 		while(n--) {
  			XEvent event;
 
@@ -793,7 +792,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			case KeyPress:
 			{
 				KeySym sym=XLookupKeysym((XKeyEvent*)&event, 0);
-				DPRINT("KeyPress.\n");
+				DPRINT_EVENTS("GGIeventpoll: KeyPress\n");
 #ifndef GGI_DGA_TARGET
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
 					if (sym == relsyms[i]) {
@@ -807,7 +806,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 						XUndefineCursor(xhook->display,
 								xhook->window);
 						xhook->relptr=0;
-						DPRINT("Using absolute pointerevents.\n");
+						DPRINT_EVENTS("GGIeventpoll: Using absolute pointerevents\n");
 					} else {
 						char emptybm[] = {0};
 						Pixmap crsrpix;
@@ -834,7 +833,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 						xhook->relptr=1;
 						xhook->oldmousex=xhook->viswidth/2;
 						xhook->oldmousey=xhook->visheight/2;
-						DPRINT("Using relative pointerevents.\n");
+						DPRINT_EVENTS("GGIeventpoll: Using relative pointerevents\n");
 					}
 				}
 #endif /* !GGI_DGA_TARGET */
@@ -863,19 +862,19 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				XlibReleaseLock;
 				ggievent.key.code=event.xkey.keycode;
 				ggievent.key.label=translate_key(sym);
-				DPRINT("KeyRelease.\n"); break;
+				DPRINT_EVENTS("GGIeventpoll: KeyRelease\n"); break;
 			}
 			case ButtonPress:
 				ggievent.any.type=evPtrButtonPress;
 				ggievent.pbutton.state=event.xbutton.state;
 				ggievent.pbutton.button=translate_button(event.xbutton.button);
-				DPRINT("ButtonPress %x,%x.\n",event.xbutton.state,ggievent.pbutton.button); 
+				DPRINT_EVENTS("GGIeventpoll: ButtonPress %x,%x\n",event.xbutton.state,ggievent.pbutton.button); 
 				break;
 			case ButtonRelease:
 				ggievent.any.type=evPtrButtonRelease;
 				ggievent.pbutton.state=event.xbutton.state;
 				ggievent.pbutton.button=translate_button(event.xbutton.button);
-				DPRINT("ButtonRelease %x,%x.\n",event.xbutton.state,ggievent.pbutton.button); 
+				DPRINT_EVENTS("GGIeventpoll: ButtonRelease %x,%x\n",event.xbutton.state,ggievent.pbutton.button); 
 				break;
 			case MotionNotify:
 #ifndef GGI_DGA_TARGET
@@ -922,11 +921,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				ggievent.pmove.x=event.xmotion.x_root;
 				ggievent.pmove.y=event.xmotion.y_root;
 #endif /* !GGI_DGA_TARGET */
-				DPRINT("MouseMove %d,%d.\n",
+				DPRINT_EVENTS("GGIeventpoll: MouseMove %d,%d\n",
 				       ggievent.pmove.x,ggievent.pmove.y); 
 				break;
 			default: 
-				DPRINT("Other Event (%d).\n",event.type); break;
+				DPRINT_EVENTS("GGIeventpoll: Other Event (%d)\n",event.type); break;
 			}      
 			switch(ggievent.any.type) {
 			case evKeyPress:

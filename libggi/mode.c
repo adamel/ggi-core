@@ -3,10 +3,6 @@
 
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -70,16 +66,25 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int retval;
 	ggi_mode oldmode;
+
+#ifdef DEBUG
+	if ((_ggiDebugState & GGIDEBUG_CORE)
+	    || (_ggiDebugState & GGIDEBUG_MODE)) {
+		fprintf(stderr, "libggi: ggiSetMode(%p, ", vis);
+		ggiFPrintMode(stderr, tm);
+		fprintf(stderr, ") called\n");
+	}
+#endif
 	_ggiLock(vis);
 
-	DPRINT("setmode trying (vis %dx%d virt %dx%d)\n",
-		tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
+	DPRINT_MODE("ggiSetMode: trying (vis %dx%d virt %dx%d)\n",
+		    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 	_ggiCheck4Defaults(tm);
                
 	memcpy(&oldmode, tm, sizeof(ggi_mode));
-	DPRINT("setmode trying2 (vis %dx%d virt %dx%d)\n",
+	DPRINT_MODE("ggiSetMode: trying2 (vis %dx%d virt %dx%d)\n",
 		tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
-	DPRINT("setmode calling %p\n",vis->opdisplay->setmode);
+	DPRINT_MODE("ggiSetMode: calling %p\n",vis->opdisplay->setmode);
 
 	retval=vis->opdisplay->setmode(vis,tm);
 
@@ -92,32 +97,32 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		goto ender;
 	}
 
-	DPRINT("setframes\n");
+	DPRINT_CORE("ggiSetMode: setframes\n");
 	ggiSetDisplayFrame(vis, 0);
 	ggiSetReadFrame(vis, 0);
 	ggiSetWriteFrame(vis, 0);
-	DPRINT("setorigin\n");
+	DPRINT_CORE("ggiSetMode: setorigin\n");
 	ggiSetOrigin(vis,0,0);
-	DPRINT("set GC\n");
+	DPRINT_CORE("ggiSetMode: set GC\n");
 	ggiSetGCForeground(vis,0);
 	ggiSetGCBackground(vis,0);
 	ggiSetGCClipping(vis,0,0,tm->virt.x,tm->virt.y);
 
 	if(_ggi_db_find_frame(vis,0)) {
-		DPRINT(
+		DPRINT_CORE(
 "DirectBuffer Info:\n"
-"Stride:  %d\n"
-"Address: 0x%x\n", LIBGGI_FB_W_STRIDE(vis), LIBGGI_CURWRITE(vis));
+"  Stride:  %d\n"
+"  Address: 0x%x\n", LIBGGI_FB_W_STRIDE(vis), LIBGGI_CURWRITE(vis));
 	}
 	
-	DPRINT("fillscreen\n");
+	DPRINT_CORE("ggiSetMode: fillscreen\n");
 	ggiFillscreen(vis);
-	DPRINT("setmode success (vis %dx%d virt %dx%d)\n",
-		tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
+	DPRINT_CORE("ggiSetMode: success (vis %dx%d virt %dx%d)\n",
+		    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 
 ender:
 
-	DPRINT("setmode - done\n");
+	DPRINT_CORE("ggiSetMode: done!\n");
 	_ggiUnlock(vis);
 	return retval;
 }
@@ -127,6 +132,8 @@ ender:
 /**********************************/
 int ggiCheckMode(ggi_visual *vis,ggi_mode *tm)
 {
+	DPRINT_CORE("ggiCheckMode(%p, %p) called\n", vis, tm);
+
 	_ggiCheck4Defaults(tm);
 	return vis->opdisplay->checkmode(vis,tm);
 }
@@ -136,6 +143,8 @@ int ggiCheckMode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int ggiGetMode(ggi_visual *vis,ggi_mode *tm)
 {
+	DPRINT_CORE("ggiGetMode(%p, %p) called\n", vis, tm);
+
 	return vis->opdisplay->getmode(vis,tm);
 }
 
@@ -147,27 +156,22 @@ int ggiSetTextMode(ggi_visual *vis,int cols,int rows,
 				   int fontsizex,int fontsizey,
 				   ggi_graphtype mode)
 {
-	ggi_mode tim = {
-		1,		/* 1 frame [???] */
-		{80,25},	/* Default size */
-		{80,25},
-		{300,220},
-		GT_TEXT16,
-		{9,14}
-	};
+	ggi_mode tim;
 	
-  if (fontsizex<4||fontsizex>32) return -EINVAL;	/* Maybe some card can do it ... */
-  if (fontsizey<4||fontsizey>32) return -EINVAL;
-
-  tim.virt.x=vcols;
-  tim.virt.y=vrows;
-  tim.visible.x=cols;
-  tim.visible.y=rows;
-  tim.dpp.x=fontsizex;
-  tim.dpp.y=fontsizey;
-  tim.graphtype=mode;
-
-  return ggiSetMode(vis,&tim);
+	DPRINT_CORE("ggiSetTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x) called\n",
+		    cols, rows, vcols, vrows, fontsizex, fontsizey, mode);
+	
+	tim.frames    = 1;
+	tim.visible.x = cols;
+	tim.visible.y = rows;
+	tim.virt.x    = vcols;
+	tim.virt.y    = vrows;
+	tim.size.x    = tim.size.y = 0;
+	tim.graphtype = mode;
+	tim.dpp.x     = fontsizex;
+	tim.dpp.y     = fontsizey;
+	
+	return ggiSetMode(vis,&tim);
 }
 
 /*************************/
@@ -179,29 +183,25 @@ int ggiCheckTextMode(ggi_visual *vis,int cols,int rows,
 				     ggi_graphtype mode,
 				     ggi_mode *md,...)
 {
-  int rc;
-  ggi_mode tim = {
-	  1,		/* 1 frame [???] */
-	  {80,25},	/* Default size */
-	  {80,25},
-	  {300,220},
-	  GT_TEXT16,
-	  {9,14}
-  };
-                        
-  if (fontsizex<4||fontsizex>32) return -EINVAL;	/* Maybe some card can do it ... */
-  if (fontsizey<4||fontsizey>32) return -EINVAL;
+	int rc;
+	ggi_mode tim;
+        
+	DPRINT_CORE("ggiCheckTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x, %p) called\n",
+		    cols, rows, vcols, vrows, fontsizex, fontsizey, mode, md);
+	
+	tim.frames    = 1;
+	tim.visible.x = cols;
+	tim.visible.y = rows;
+	tim.virt.x    = vcols;
+	tim.virt.y    = vrows;
+	tim.size.x    = tim.size.y = 0;
+	tim.graphtype = mode;
+	tim.dpp.x     = fontsizex;
+	tim.dpp.y     = fontsizey;
 
-  tim.virt.x=vcols;
-  tim.virt.y=vcols;
-  tim.visible.x=cols;
-  tim.visible.y=rows;
-  tim.dpp.x=fontsizex;
-  tim.dpp.y=fontsizey;
-
-  rc=ggiCheckMode(vis,&tim);
-  if (md) *md=tim;	/* give back the mode if asked for. */
-  return rc;
+	rc = ggiCheckMode(vis,&tim);
+	if (md) *md = tim;	/* give back the mode if asked for. */
+	return rc;
 }
 
 /***********************/
@@ -210,18 +210,20 @@ int ggiCheckTextMode(ggi_visual *vis,int cols,int rows,
 int ggiSetGraphMode(ggi_visual *vis,int xsize,int ysize,
 		    int xvirtual,int yvirtual,ggi_graphtype type)
 {
-  ggi_mode tim;
-
-  tim.frames = 1;
-  tim.visible.x=xsize;
-  tim.visible.y=ysize;
-  tim.virt.x=xvirtual;
-  tim.virt.y=yvirtual;
-  tim.size.x = tim.size.y = 0;
-  tim.graphtype=type;
-  tim.dpp.x = tim.dpp.y = 1;
-
-  return ggiSetMode(vis,&tim);
+	ggi_mode tim;
+	DPRINT_CORE("ggiSetGraphMode(%p, %d, %d, %d, %d, 0x%x) called\n",
+		    xsize, ysize, xvirtual, yvirtual, type);
+	
+	tim.frames    = 1;
+	tim.visible.x = xsize;
+	tim.visible.y = ysize;
+	tim.virt.x    = xvirtual;
+	tim.virt.y    = yvirtual;
+	tim.size.x    = tim.size.y = 0;
+	tim.graphtype = type;
+	tim.dpp.x     = tim.dpp.y = 1;
+	
+	return ggiSetMode(vis,&tim);
 }
 
 /*************************/
@@ -231,24 +233,24 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 		      int xvirtual,int yvirtual,ggi_graphtype type,
 		      ggi_mode *md,...)
 {
-  int rc;
-  ggi_mode tim={ 1,
-		 { 800, 600},
-	         {1024,1024},
-	         { 300, 220},
-	         GT_8BIT,
-	         {1,1},
-	         /*0*/      };
-  tim.visible.x=xsize;
-  tim.visible.y=ysize;
-  tim.virt.x=xvirtual;
-  tim.virt.y=yvirtual;                       
-  tim.dpp.x = tim.dpp.y = 1;
-  tim.graphtype=type;
+	int rc;
+	ggi_mode tim;
+	
+	DPRINT_CORE("ggiCheckGraphMode(%p, %d, %d, %d, %d, 0x%x, %p) called\n",
+		    xsize, ysize, xvirtual, yvirtual, type, md);
+	
+	tim.frames    = 1;
+	tim.visible.x = xsize;
+	tim.visible.y = ysize;
+	tim.virt.x    = xvirtual;
+	tim.virt.y    = yvirtual;
+	tim.size.x    = tim.size.y = 0;
+	tim.graphtype = type;
+	tim.dpp.x     = tim.dpp.y = 1;
 
-  rc=ggiCheckMode(visual,&tim);
-  if (md) *md=tim;	/* give back the mode if asked for. */
-  return rc;
+	rc = ggiCheckMode(visual,&tim);
+	if (md) *md = tim;	/* give back the mode if asked for. */
+	return rc;
 }
 
 /*******************/
@@ -332,6 +334,8 @@ int ggiParseMode(const char * s, ggi_mode * m)
 
 	int xposition=0;
 	int yposition=0;
+	
+	DPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
 
 	*m=_ggiDefaultMode;
 
