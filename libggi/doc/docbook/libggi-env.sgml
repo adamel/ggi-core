@@ -67,16 +67,16 @@ targets are tried in order until one works:
 
 
 
-<varlistentry>
+<varlistentry id="GGI-INPUT">
 <term><envar>GGI_INPUT_<replaceable/target/_<replaceable/n/</envar></term>
 <term><envar>GGI_INPUT_<replaceable/target/</envar></term>
 <term><envar>GGI_INPUT</envar></term>
 
 <listitem>
 <para>
-<envar>GGI_INPUT_<replaceable/target/</envar> specifies extra LibGII
-!!!
-input sources and/or filters for visuals using <replaceable/target/.
+<envar>GGI_INPUT_<replaceable/target/</envar> specifies extra <link
+linkend="inputs">LibGII input sources</link> and/or filters for visuals 
+using <replaceable/target/.
 </para>
 
 <para>
