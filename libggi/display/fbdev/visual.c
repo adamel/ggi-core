@@ -107,7 +107,7 @@ switched_away(void *arg)
 	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT_MISC("display-fbdev: switched_away() called\n");
-	if (!priv->dohalt && !priv->switchpending) {
+	if (!priv->autoswitch && !priv->switchpending) {
 		gii_event ev;
 		ggi_cmddata_switchrequest *data;
 		
@@ -126,8 +126,45 @@ switched_away(void *arg)
 		_giiSafeAdd(vis->input, &ev);
 		
 		priv->switchpending = 1;
+	} else if (priv->autoswitch) {
+		priv->ismapped = 0;
+	}
+
+}
+
+
+static void
+do_setpalette(ggi_visual *vis)
+{
+	ggi_graphtype gt = LIBGGI_MODE(vis)->graphtype;
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_color *colormap;
+	struct fb_cmap cmap;
+	int len, i;
+
+	if (GT_SCHEME(gt) != GT_PALETTE) return;
+
+	len = 1 << GT_DEPTH(gt);
+	cmap.start  = 0;
+	cmap.len    = len;
+	cmap.red    = priv->reds;
+	cmap.green  = priv->greens;
+	cmap.blue   = priv->blues;
+	cmap.transp = NULL;
+	colormap = vis->palette;
+
+	for (i = 0; i < len; i++) {
+		priv->reds[i]   = colormap[i].r;
+		priv->greens[i] = colormap[i].g;
+		priv->blues[i]  = colormap[i].b;
+	}
+
+	if (ioctl(LIBGGI_FD(vis), FBIOPUTCMAP, &cmap) < 0) {
+		GGIDPRINT_COLOR("display-fbdev: PUTCMAP failed.");
 	}
 }
+
+
 
 static void
 switched_back(void *arg)
@@ -147,8 +184,10 @@ switched_back(void *arg)
 	ev.expose.h = LIBGGI_VIRTY(vis);
 
 	_giiSafeAdd(vis->input, &ev);
-
 	GGIDPRINT_MISC("fbdev: EXPOSE sent.\n");
+
+	do_setpalette(vis);
+	FBDEV_PRIV(vis)->ismapped = 1;
 }
 
 
@@ -166,8 +205,9 @@ GGI_fbdev_sendevent(ggi_visual *vis, gii_event *ev)
 	case GGICMD_ACKNOWLEDGE_SWITCH:
 		GGIDPRINT_MISC("display-fbdev: switch acknowledge\n");
 		if (priv->switchpending) {
-			priv->doswitch(vis);
 			priv->switchpending = 0;
+			priv->doswitch(vis);
+			priv->ismapped = 0;
 			return 0;
 		} else {
 			/* No switch pending */
@@ -187,6 +227,7 @@ GGI_fbdev_sendevent(ggi_visual *vis, gii_event *ev)
 			/* Do switch and halt */
 			priv->switchpending = 0;
 			priv->doswitch(vis);
+			priv->ismapped = 0;
 			pause();
 		}
 		break;
@@ -290,15 +331,16 @@ static int do_cleanup(ggi_visual *vis)
 
 	GGIDPRINT("display-fbdev: GGIdlcleanup start.\n");
 
-	GGI_fbdev_resetmode(vis);
-	restore_palette(vis);
+	if (LIBGGI_FD(vis) >= 0) {
+		GGI_fbdev_resetmode(vis);
+		restore_palette(vis);
+		close(LIBGGI_FD(vis));
+	}
 
 	if (vis->input != NULL) {
 		giiClose(vis->input);
 		vis->input = NULL;
 	}
-
-	close(LIBGGI_FD(vis));
 
 	if (priv->normalgc) {
 		free(priv->normalgc);
@@ -424,12 +466,14 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv->dohalt = 1;
 	priv->autoswitch = 1;
 	priv->switchpending = 0;
+	priv->ismapped = 1;
 	priv->accel = NULL;
 	priv->have_accel = 0;
 	priv->accelpriv = NULL;
 	priv->mmioaddr = NULL;
 	priv->flush = NULL;
 	priv->idleaccel = NULL;
+	priv->orig_reds = NULL;
 
 	/* handle args */
 	while (args && *args && isspace(*args)) args++;
@@ -460,35 +504,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	if (toupper(options[OPT_NOVT].result[0]) != 'N') {
 		priv->inputs &= ~FBDEV_INP_VT;
 	}
-	
-	/* now open the framebuffer device */
-	if (*devicename != '\0') {
-		LIBGGI_FD(vis) = open(devicename, O_RDWR);
-	} else {
-		LIBGGI_FD(vis) = open("/dev/fb0", O_RDWR);
-		if (LIBGGI_FD(vis) < 0) {
-			LIBGGI_FD(vis) = open("/dev/fb/0", O_RDWR);
-		}
-	}
-
-	if (LIBGGI_FD(vis) < 0) {
-		fprintf(stderr, "display-fbdev: Couldn't open "
-			"framebuffer device %s: %s\n", devicename,
-			strerror(errno));
-
-		free(priv);
-		return GGI_DL_ERROR;
-	}
-
-	/* read original mode on framebuffer */
-	if ((ioctl(LIBGGI_FD(vis),FBIOGET_FSCREENINFO,&priv->orig_fix) < 0) ||
-	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&priv->orig_var) < 0)) {
-		perror("display-fbdev: GET_SCREENINFO");
-		close(LIBGGI_FD(vis));
-		free(priv);
-		return GGI_DL_ERROR;
-	}
-	save_palette(vis);
 
 	/* Open keyboard and mouse input */
 	if (priv->inputs & FBDEV_INP_KBD) {
@@ -550,6 +565,37 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
 	}
+
+	/* Now open the framebuffer device */
+	if (*devicename != '\0') {
+		LIBGGI_FD(vis) = open(devicename, O_RDWR);
+	} else {
+		strcpy(devicename, "/dev/fb0");
+		LIBGGI_FD(vis) = open(devicename, O_RDWR);
+		if (LIBGGI_FD(vis) < 0) {
+			strcpy(devicename, "/dev/fb/0");
+			LIBGGI_FD(vis) = open(devicename, O_RDWR);
+		}
+	}
+
+	if (LIBGGI_FD(vis) < 0) {
+		fprintf(stderr, "display-fbdev: Couldn't open "
+			"framebuffer device %s: %s\n", devicename,
+			strerror(errno));
+		do_cleanup(vis);
+		return GGI_DL_ERROR;
+	}
+
+	/* Read original mode on framebuffer */
+	if ((ioctl(LIBGGI_FD(vis),FBIOGET_FSCREENINFO,&priv->orig_fix) < 0) ||
+	    (ioctl(LIBGGI_FD(vis),FBIOGET_VSCREENINFO,&priv->orig_var) < 0)) {
+		perror("display-fbdev: GET_SCREENINFO");
+		close(LIBGGI_FD(vis));
+		LIBGGI_FD(vis) = -1;
+		do_cleanup(vis);
+		return GGI_DL_ERROR;
+	}
+	save_palette(vis);
 
 	LIBGGI_GC(vis) = priv->normalgc = malloc(sizeof(ggi_gc));
 	if (priv->normalgc == NULL) {

@@ -55,6 +55,8 @@ GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
+	if (!ff->ismapped) return 0;
+
 	cmap.start  = start;
 	cmap.len    = len;
 	cmap.red    = & ff->reds[start];

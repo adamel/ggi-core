@@ -76,6 +76,7 @@ typedef struct fbdev_hook
 	int dohalt;
 	int autoswitch;
 	int switchpending;
+	int ismapped;
 	ggi_linvtsw_func *doswitch;
 	int inputs;
 	gii_input *inp;
