@@ -93,7 +93,7 @@ __BEGIN_DECLS
 static inline void GIIDPRINT(const char *form,...)        { GIIDPRINTIF(GIIDEBUG_ALL);    }
 static inline void GIIDPRINT_CORE(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_CORE);   }
 static inline void GIIDPRINT_MISC(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_MISC);   }
-static inline void GIIDPRINT_LIBS(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_LOCK);   }
+static inline void GIIDPRINT_LIBS(const char *form,...)   { GIIDPRINTIF(GIIDEBUG_LIBS);   }
 static inline void GIIDPRINT_EVENTS(const char *form,...) { GIIDPRINTIF(GIIDEBUG_EVENTS); }
 
 
