@@ -216,7 +216,7 @@ cleanup:
 
 	printf("galloctest: call ggiGAReleaseList\n");
 	fflush(stdout);
-	rc = ggiGAReleaseList(vis, &r1);
+	rc = ggiGAReleaseList(vis, &r1, NULL);
 
 	printf("galloctest: done - rc: %i\n", rc);
 	fflush(stdout);

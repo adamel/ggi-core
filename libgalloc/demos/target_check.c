@@ -227,7 +227,7 @@ static int do_demo(ggi_visual_t vis)
 
 
 #define RELEASE	ggiGAGet(vis, &reslist);		\
-		ggiGAReleaseList(vis, &reslist);	\
+		ggiGAReleaseList(vis, &reslist, NULL);	\
 		ggiGAEmptyList(&reslist);
 
 	TRY("M");

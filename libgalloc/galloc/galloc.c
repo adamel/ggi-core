@@ -28,6 +28,7 @@
 
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
+#include <ggi/internal/galloc_int.h>
 
 #include <string.h>
 
@@ -461,10 +462,12 @@ int ggiGAReleaseVis(ggi_visual_t vis,
 }	/* ggiGAReleaseVis */
 
 
-int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
+int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
+		ggiGA_resource_handle *handle)
 {
 	int rc;
 	int ret = GALLOC_OK;
+	ggiGA_resource_handle startfrom = NULL;
 	ggiGA_resource_handle lastmode = NULL;
 	ggiGA_resource_handle current = NULL;
 	ggiGA_resource_handle next_res = NULL;
@@ -477,7 +480,16 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 		return GALLOC_OK;
 	}	/* if */
 
-	current = list[0];
+	if (handle == NULL) startfrom = list[0];
+	if ((handle != NULL) && (handle[0] != NULL)) {
+		startfrom = handle[0];
+	}	/* if */
+
+	/* ggiGAFind will check that list != NULL */
+	rc = ggiGAFind(list[0], startfrom);
+	if (rc != GALLOC_OK) return rc;
+
+	current = startfrom;
 	while (current != NULL) {
 		next_res = current->next;
 
@@ -515,9 +527,9 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 	 * lastmode and its cap.
 	 */
 
-	lastmode = ggiGAFindLastMode(list[0], NULL);
+	lastmode = ggiGAFindLastMode(startfrom, NULL);
 
-	current = list[0];
+	current = startfrom;
 	while (current != NULL) {
 		next_res = current->next;
 

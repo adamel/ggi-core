@@ -99,9 +99,10 @@ int ggiGARelease(ggi_visual_t vis, ggiGA_resource_list *list,
 		 ggiGA_resource_handle *handle);
 
 int ggiGAReleaseVis(ggi_visual_t vis, ggiGA_resource_list *list,
-		    ggiGA_resource_handle *handle);
+		ggiGA_resource_handle *handle);
 
-int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list);
+int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
+		ggiGA_resource_handle *handle);
 
 
 
