@@ -27,6 +27,7 @@ mutextype="builtin"
 
 GGDLLIBS=""
 SELECTLIBS=""
+NETLIBS=""
 DEMOS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
@@ -230,7 +231,10 @@ GGI_DLLEXT
 dnl ========================================================================
 dnl Checks for library functions.
 
-AC_CHECK_FUNCS(select pipe dlopen fcntl signal sigaction readlink sched_yield)
+dnl Must undefine select here :-(
+unset ac_cv_func_select
+AC_CHECK_FUNCS(select pipe dlopen fcntl signal sigaction readlink sched_yield \
+	inet_aton)
 
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
@@ -246,6 +250,12 @@ if test "x$ac_cv_func_usleep" = "xyes"; then
     USLEEP_INCLUDE1="#include <unistd.h>"
   fi
   AC_DEFINE(GG_USLEEP_DEFINED)
+elif test "x$ac_cv_func_Sleep" = "xyes"; then
+  GG_USLEEP="#define ggUSleep(val)	Sleep((unsigned int)((val)/1000))"
+  if test "x$ac_cv_header_windows_h" = "xyes"; then
+    USLEEP_INCLUDE1="#include <windows.h>"
+  fi
+  AC_DEFINE(GG_USLEEP_DEFINED)
 elif test "x$ac_cv_func_select" = "xyes"; then
   GG_USLEEP="#define ggUSleep(val) do {struct timeval tv; \
 tv.tv_sec=(val)/1000000; tv.tv_usec=(val)%1000000; \
@@ -255,12 +265,6 @@ select(0, NULL, NULL, NULL, &tv);} while(0);"
   fi
   if test "x$ac_cv_header_unistd_h" = "xyes"; then
     USLEEP_INCLUDE2="#include <unistd.h>"
-  fi
-  AC_DEFINE(GG_USLEEP_DEFINED)
-elif test "x$ac_cv_func_Sleep" = "xyes"; then
-  GG_USLEEP="#define ggUSleep(val)	Sleep((unsigned int)((val)/1000))"
-  if test "x$ac_cv_header_windows_h" = "xyes"; then
-    USLEEP_INCLUDE1="#include <windows.h>"
   fi
   AC_DEFINE(GG_USLEEP_DEFINED)
 else
@@ -290,6 +294,7 @@ if test "x$ac_cv_func_select" = "xno"; then
 select(1, NULL, NULL, NULL, NULL);
 ],
     SELECTLIBS="$SELECTLIBS -lwsock32"
+    NETLIBS="$NETLIBS -lwsock32"
     ac_cv_func_select=yes
     AC_MSG_RESULT(yes),
     AC_MSG_RESULT(no))
@@ -626,6 +631,7 @@ AC_SUBST(DEMOS)
 
 AC_SUBST(GGDLLIBS)
 AC_SUBST(SELECTLIBS)
+AC_SUBST(NETLIBS)
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
