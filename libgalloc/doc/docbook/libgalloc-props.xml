@@ -334,7 +334,7 @@ fields.
 <title>ROPs (raster operations)</title>
 <para>
 A 32-bit set of flags and bitmasks is defined in the enumerated type
-ggiGA_rop.  These represent the types of operations that can be 
+ggi_ll_rop.  These represent the types of operations that can be 
 performed by a "ROP".  For our purposes a ROP is an operation that
 takes two tanks as "operands", which are compared either bit-by-bit or 
 pixel-by-pixel, and some sort of result is produced by taking each
@@ -349,72 +349,72 @@ that the two tanks of data being operated on were a "source" tank, and
 the data which was to be replaced by the result of the operation.  
 Later implementations allow operations between two tanks to be performed 
 without the data to be replaced by the result being one of them.  As such, 
-many of the symbols in the ggiGA_rop type have two names; the
+many of the symbols in the ggi_ll_rop type have two names; the
 former being a *_SOURCE and *_DEST pair and the latter being an 
 *_OPERAND1, *_OPERAND2 pair.  These symbols are equivalent and are
 merely to allow code clarity in either context.  When we refer to
 a symbol in the below descriptions, we will omit the suffixes and
-may be refer to a pair of bits by their common root e.g. ROP_KEYVAL
-refers to the two bits ROP_KEYVAL_SOURCE (a.k.a. ROP_KEYVAL_OPERAND1)
-and ROP_KEYVAL_DEST (a.k.a. ROP_KEYVAL_OPERAND2).
+may be refer to a pair of bits by their common root e.g. LL_ROP_KEYVAL
+refers to the two bits LL_ROP_KEYVAL_SOURCE (a.k.a. LL_ROP_KEYVAL_OPERAND1)
+and LL_ROP_KEYVAL_DEST (a.k.a. LL_ROP_KEYVAL_OPERAND2).
 </para>
 <para>
-The least signifigant 16 bits of the ggiGA_rop type are used to 
+The least signifigant 16 bits of the ggi_ll_rop type are used to 
 supply one bit for each of the "boolean" ROPs.  These rops compare
 the two operands bit-by-bit and the resulting value is a logical
 operation between the two bit values.  There are 16 "truth tables"
 possible, some of which have, in addition to a name like 
-ROP_TRUTHTABLE_0001, a commonly used name like ROP_NOR.
+LL_ROP_TRUTHTABLE_0001, a commonly used name like LL_ROP_NOR.
 </para>
 <para>
-The ROP_KEVAL bits represent the ability to perform "keying", which
+The LL_ROP_KEVAL bits represent the ability to perform "keying", which
 is sometimes imprecisely referred to "comparing".  To key is to
 apply the ROP only when the data in one or the other operand matches,
-or does not match, a specific value.  Further, the ROP_KEYMASK bits
+or does not match, a specific value.  Further, the LL_ROP_KEYMASK bits
 designate the ability to exempt certain bits from the key comparison,
 such that these bits are "don't care" bits.
 </para>
 <para>
-The ROP_COEFF bits represent the ability to scale the value of each
+The LL_ROP_COEFF bits represent the ability to scale the value of each
 pixel by a constant coeeficient.  This is not multiplication unless
 the tank is grayscale -- each of the color channels is separately scaled,
 and may be adapted for gamma correction.  Further, when the tank 
 contains an Alpha channel, the coeeficient used is not a constant,
 but rather the contents of the alpha channel in that pixel.  When used
-in this manner, the alternative ROP_ALPHA symbol is clearer to say.
+in this manner, the alternative LL_ROP_ALPHA symbol is clearer to say.
 </para>
 <para>
-The ROP_THRESH bits represent the ability of the ROP to only be performed
+The LL_ROP_THRESH bits represent the ability of the ROP to only be performed
 when the pixel data is above (or below) a certain threshold value.
 This value represents the pixel's intensity as calculated by weighting the 
 values in each channel, not a simple integer value derived from the 
 whole pixel.  Further, when the tank contains a Z channel, the comparison
 is assumed to be between Z values, rather than by intensity.  When used
-in this manner, the alternative ROP_DEPTH symbol is clearer to say.
+in this manner, the alternative LL_ROP_DEPTH symbol is clearer to say.
 </para>
 <para>
-The ROP_ADD bit represents the ability to "add" the two pixels together.
+The LL_ROP_ADD bit represents the ability to "add" the two pixels together.
 This is not always plain addition of the pixel's bit values, it is addition 
 of colors and uses a formula appropriate to the tanks' color spaces.  
-Further the ROP_KEY_CMP bit designates the ability to "key" on the result
+Further the LL_ROP_KEY_CMP bit designates the ability to "key" on the result
 of this "addition".
 </para>
 <para>
-The ROP_TESSLATE, ROP_XWRAP, and ROP_YWRAP values are used for 
+The LL_ROP_TESSLATE, LL_ROP_XWRAP, and LL_ROP_YWRAP values are used for 
 "pattern fills".  They apply only to the source, or operand1.  
-ROP_TESSLATE indicates that the ROP can take a pattern inside a tank
+LL_ROP_TESSLATE indicates that the ROP can take a pattern inside a tank
 and repeat it many times to fill a larger region with that pattern.
 The others indicate that the pattern can be "pinned", such that the
 resulting fill begins at some offset inside the pattern, rather than
 at the pattern's top left corner.
 </para>
 <para>
-The ROP_AUX bits indicate that this ROP feeds into another ROP
-before being passed into the motor.  If ROP_OPERAND1_AUX
+The LL_ROP_AUX bits indicate that this ROP feeds into another ROP
+before being passed into the motor.  If LL_ROP_OPERAND1_AUX
 is set, then the result from this rop becomes the first operand
-of another ROP.  If ROP_OPERAND2_AUX is set, then the result 
+of another ROP.  If LL_ROP_OPERAND2_AUX is set, then the result 
 from this rop becomes the second operand of another ROP.  IF
-both are set (ROP_AUX) this is a special case indicating a 
+both are set (LL_ROP_AUX) this is a special case indicating a 
 "side-by-side" rop, which is most often used such that two tanks
 can be compared for keying purposes, deciding whether or not
 to perform a different ROP on a corresponding pixel in two other 
@@ -429,14 +429,14 @@ the Z or Alpha data is contained in a channel alongside the data
 for each color channel in the pixel itself.  In another mode, 
 most common for Z and rare for Alpha, the Z or Alpha data is 
 kept in a separate tank of the same geometry as the tank containing
-the color data.  In the latter case ROP_AUX bits are both set 
+the color data.  In the latter case LL_ROP_AUX bits are both set 
 as described in the last paragraph.
 </para>
 <para>
-The ROP_ALT bit is there to deal with unforseen or quirky ROPs that 
+The LL_ROP_ALT bit is there to deal with unforseen or quirky ROPs that 
 may need to be added to this API at a later date.  If it is set, assume
-you know nothing about the meaning of the ggiGA_rop value in question.
-A ggiGA_rop item with a value of ROP_NOP does absolutely nothing.
+you know nothing about the meaning of the ggi_ll_rop value in question.
+A ggi_ll_rop item with a value of LL_ROP_NOP does absolutely nothing.
 </para>
 </sect2>
 <sect2 id="carb-adj">
@@ -446,20 +446,20 @@ Adjusters represent the ability of a carb to adjust data between various
 pixel formats.
 </para>
 <para>
-The ADJ_ENDIAN* bit flags represent the ability of the hardware to
+The LL_ADJ_ENDIAN* bit flags represent the ability of the hardware to
 compensate for differences between the endiannes (in 4, 8, 16, or 32 bit
-endian slices) of tanks.  The ADJ_BACKASS_WORDS bit represents the 
+endian slices) of tanks.  The LL_ADJ_BACKASS_WORDS bit represents the 
 ability to reassemble the pixel with the bits in reverse order, as
 a format that carries the bits backwards was unfortunately popularized 
 by an certain notorious operating system whose name should not be spoken.
 </para>
 <para>
-The ADJ_UPSIZE and ADJ_DOWNSIZE indicate an ability to translate 
+The LL_ADJ_UPSIZE and LL_ADJ_DOWNSIZE indicate an ability to translate 
 pixels between different bit-depths.
 </para>
 <para>
-The ADJ_USE_OWN_CLUT flag indicates that an internal CLUT separate 
-from CLUTs of the involved tanks is available for use.  The ADJ_COLORSPACE
+The LL_ADJ_USE_OWN_CLUT flag indicates that an internal CLUT separate 
+from CLUTs of the involved tanks is available for use.  The LL_ADJ_COLORSPACE
 flag indicates the ability to gamma correct or adjust between colorspaces
 (YUV/RGB/CMYK).
 </para>
@@ -467,8 +467,8 @@ flag indicates the ability to gamma correct or adjust between colorspaces
 <sect2 id="carb-members">
 <title>Organization of the carb resource</title>
 <para>
-The carb properties members named "must" and "can" contain each a ggiGA_rop
-named rop, a ggiGA_adjuster named adj, and a ggiGA_storage_type named
+The carb properties members named "must" and "can" contain each a ggi_ll_rop
+named rop, a ggi_ll_adjuster named adj, and a ggiGA_storage_type named
 tostorage.  The former are described above; the latter refer to the type
 of storage of the destination resource, which the carb and the motor that
 owns it has been created to send the data to.  This does *not* mean that

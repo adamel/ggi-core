@@ -13,7 +13,7 @@ other LibGAlloc accounting information.  Since it is opaque, access to the
 values inside is forbidden, except for the items for which API functions
 are provided to access, which mainly alter the type and the state of the
 resource.  Values that may be assigned to the type and the state
-parameters are defined in <filename>ggi/ga_prop.h</filename>.
+parameters are defined in <filename>ggi/ga_types.h</filename>.
 </para>
 <para>
 LibGAlloc's API is designed such that many extensions will not need to
@@ -21,27 +21,32 @@ manipulate resources directly.  Instead a lot of resources will be
 manipulated solely with the "properties" structure described elsewhere.  
 However, some features will exceed the properties structure, and in
 addition to, or instead of, the properties structure, a resource can have
-a private data structure which can be loaded with the ggiGASetPriv,
-ggiGAGetPriv functions.  Those are functions only to be used by extension
-authors, however, because using a private structure implies that you will
-be placing special support in a LibGAlloc helper library or target that
-will handle the data on the other side of LibGAlloc's information flow.  
-LibGAlloc will faithfully copy and free the contents of the private data,
-but it does not understand them.  An important consequence of this fact is
-that no nested data structures are allowed in a private data area.
+a private data structure which can be loaded with the <function>
+ggiGASetPriv</function>, <function>ggiGAGetPriv</function> functions.
+Those are functions only to be used by extension authors, however,
+because using a private structure implies that you will be placing
+special support in a LibGAlloc helper library or target that will
+handle the data on the other side of LibGAlloc's information
+flow. LibGAlloc will faithfully copy and free the contents of the
+private data, but it does not understand them.  An important
+consequence of this fact is that no nested data structures are allowed
+in a private data area.
 </para>
 <sect1 id="resource-types">
 <title>Types of Resources</title>
 
 <para>
-The res_type indicates to LibGAlloc the general type of feature that the
-resource represents.  It is used by LibGAlloc targets to route the feature
-to code in the target or in a helper library that is designed specifically
-to handle resources of that type.  There are families of types and,
-subordinate to those, individual subtypes. The family can be extracted by
-using the value <symbol>GA_RT_TYPE_MASK</symbol> to mask out subtype and other
-bits.  The subtype can be determined by masking with the value
-<symbol>GA_RT_SUBTYPE_MASK</symbol>.
+The <structfield>res_type</structfield> member indicates to LibGAlloc
+the general type of feature that the resource represents.  It is used
+by LibGAlloc targets to route the feature to callback code in the
+target or in a helper library that is designed specifically to handle
+resources of that type.  There are families of types and, subordinate
+to those, individual subtypes. The family can be extracted by
+using the macro <function>ggiGA_TYPE</function> to mask out subtype
+and other bits.  The subtype can be determined by masking with the
+macro <function>ggiGA_SUBTYPE</function>. The macro <function>
+ggiGA_FULLTYPE</function> gives both the type and the subtype
+together, a commonly needed value.
 </para>
 
 <sect2 id="frame-resource">
@@ -53,18 +58,22 @@ represent a main video mode.  LibGAlloc has its own operations for setting
 and getting the video mode, which treat the video mode as just one other
 type of feature.  Although LibGAlloc's API has been designed to allow easy
 addition of LibGAlloc using extensions to existing code by doing its best
-to accomodate when the regular ggiSetMode operation has been used on the
-visual, it is recommended that calls to ggiGetMode and ggiSetMode and its
-variants be reworked to use the LibGAlloc method for setting modes.  More
-on that later.
+to accomodate when the regular <function>ggiSetMode</function> operation
+has been used on the visual, it is recommended that calls to
+<function>ggiGetMode</function> and <function>ggiSetMode</function>
+and its variants be reworked to use the LibGAlloc method for setting
+modes.  More on that later.
 </para>
 <para>
-The function ggiGAAddMode can be used to add a framebuffer resource to the
-request list.  You can use ggiGAGetGGIMode() and ggiGAGetGGIDB()  to get a
-pointer to the ggi_mode and ggi_directbuffer structures in the framebuffer
-resources, just remember if the resource is destroyed that this pointer
-becomes invalid.  Also, resource structures are treated differently when
-they are of this type, as explained in the next section.
+The function <function>ggiGAAddMode</function> can be used to add a
+framebuffer resource to the request list.  You can use
+<function>ggiGAGetGGIMode</function> and <function>ggiGAGetGGIDB</function>
+to get a pointer to the <structname>ggi_mode</structname> and
+<structname>ggi_directbuffer</structname> structures in the
+framebuffer resources, just remember if the resource is destroyed that
+this pointer becomes invalid.  Also, resource structures are treated
+differently when they are of this type, as explained in the next
+section.
 </para>
 </sect2>
 
@@ -76,17 +85,18 @@ Resources of type <symbol>GA_RT_TYPE_BUFFER</symbol> represent
 companion buffers
 to other features.  There are many kinds.  A buffer is usually attached to
 another resource with the <symbol>GA_STATE_SEEABOVE</symbol> state
-flag described
-later in this chapter.  That is because anciliary buffers usually define
-extra data for each pixel in a resource that contains pixel data, and
-would be meaningless without a resource to be associated with.
+flag described later in this chapter.  That is because anciliary
+buffers usually define extra data for each pixel in a resource that
+contains pixel data, and would be meaningless without a resource to be
+associated with.
 </para>
 <para>
 Resource of sub-type <symbol>GA_RT_BUFFER_ZBUFFER</symbol> represent a 3D
 Z-buffer. These are used to apply to each point on the screen a depth into
-or out of the screen.  This data must be stored onboard the card because
-it is a critical element in the mathematics that graphics card
-accelerators use when drawing 3D objects.
+or out of the screen.  This data should be stored onboard the card because
+it is a critical element in the mathematics that some graphics card
+accelerators use when drawing 3D objects, however it is also possible
+to emulate a Z buffer in normal RAM in some cases.
 </para>
 <para>
 Resources of sub-type <symbol>GA_RT_BUFFER_ABUFFER</symbol> represent an Alpha
@@ -240,7 +250,8 @@ a "carb" resource;  if neither flag is set, the resource is a "tank" resource.
 <para>
 Motor resources represent the capabilities of the target to perform
 the operations required to implement a feature, and usually occupy
-little or no memory space.  For example, GA_RT_MOTOR &amp; GA_RT_SPRITE_SPRITE
+little or no memory space.  For example, (<symbol>GA_RT_MOTOR</symbol>
+&amp; <symbol>GA_RT_SPRITE_SPRITE</symbol>)
 would refer to the circuitry that places sprites on the screen, moves
 them around, and performs prioritization and collision detection.
 </para>
@@ -255,7 +266,7 @@ Carb resources are halfway between motors and tanks, both in meaning and
 in fact.  A carb resource defines a mixing, blending, or other operation
 which is performed on data from one or more tank resources while it is on 
 its way to the motor for positioning.  This can be a software or hardware 
-operation.
+operation. In order to attach a tank to a motor, a carb resource is needed.
 </para>
 <para>
 Motor, tank, and carb resources all use the resource properties structure 
@@ -295,25 +306,24 @@ and may consume all the available space, so that any more resources that
 need space will be failed.  This would make it very tedious to get a
 feature to be an optimal size because the application would have to submit
 the request with <symbol>GGI_AUTO</symbol>, find out what size the
-resource was
-budgeted at, and then reduce the size until everything fit.  This would be
-basically doing most of the work LibGAlloc is supposed to take off of our
-hands, so we have built in a way to get around this problem.
+resource was budgeted at, and then reduce the size until everything fit.
+This would result in the application needing to do a lot of the work
+LibGAlloc is supposed to take off of our hands, so we have built in a
+way to get around this problem.
 </para>
 <para>
-First, any feature which by its very nature can only have one instance in
-a visual, and by this we mean mainly GA_RT_FRAME resources, can be placed
-into the list multiple times with different values.  This allows you to
-put a request for, say 640x480x8 at the top of the list, and then request
-all of your features, and the put a request for
+First, there is a way which you can put a resource into the list multiple 
+times with different values.  This allows you to put a request for, 
+say a 640x480x8 video mode at the top of the list, and then request all 
+of your features, and the put a request for 
 <symbol>GGI_AUTO</symbol>x<symbol>GGI_AUTO</symbol>x<symbol>GT_AUTO</symbol>
-at the end of the
-list.  That would guarantee you to get 640x480x8 at least, and then if
-there was space left over after the features had been allocated, the video
-mode would be upsized.
+at the end of the list. That would guarantee you to get 640x480x8 at
+least, and then if there was space left over after the features had
+been allocated, the video mode would be upsized.  The section on "tag
+groups" describes this process in more detail.
 </para>
 <para>
-Second, a resource can be flagged so that it is a "resource cap". A
+Second, a resource can be flagged such that it is a "resource cap". A
 "resource cap" immediately follows a resource of the same type, and any
 size in the cap resource must be set higher than the same value in the
 resource before it, or to <symbol>GGI_AUTO</symbol>. It is known that these two
@@ -328,27 +338,10 @@ with another resource.  Resources can be either be a regular resource or a
 resource which refers to a regular resource.  All resources that refer to
 a regular resource must immediately follow the regular resource (or its
 cap if it has one) in the list.  Each group of resource, resource cap and
-referring resources and their caps can be called a "compound resource".
+referring resources and their caps can be called a "compound
+resource".  These are described in more detail later.
 </para>
-<para>
-Hopefully you are not now saying "Huh?".  Here is a quick cheat sheet for
-Perl users -- suppose you have a string $req representing a request list,
-where resources are the character "R", resource caps are the character
-"C", and referring resources are the character "r", then the command $req
-=~ m/((?:RC?)(?:rC?)*)/g would return an array of the compound resources in any
-valid $req.  Capish?
-</para>
-<para>
-The special way GA_RT_FRAME resources are treated, as described above, is a 
-desirable behavior for resources of other types in some situations.  However,
-since there may be more than one of each of these resources, there must
-be a way to tell which of the resources you are attempting to upsize.
-To do this you place the resource in a tag group, by picking an integer
-value to be your "tag" and applying it to the resource.  All resources that 
-have the same (non-zero) tag value are considered to be part of the same 
-tag group.  There is more to tag groups than upsizing, though; see the section 
-on tag groups for more information.
-</para>
+
 </sect1>
 <sect1 id="resource-state">
 <title>The Resource State</title>
@@ -378,15 +371,14 @@ list did not fit.
 <title>LibGAlloc sets the "modified" flag if it makes a suggestion</title>
 <para>
 The <symbol>RS_STATE_MODIFIED</symbol> flag is only set by LibGAlloc.
-When it has
-been set it means LibGAlloc has altered the valus of the sizes of the
-resource.  This can be one of two cases -- if the resource contained
-<symbol>GGI_AUTO</symbol> sizes, then the <symbol>GGI_AUTO</symbol>s
-have been replaced by
-the largest sizes that would fit.  The other case, which you can tell by
-the <symbol>RS_STATE_FAILED</symbol> flag returned by LibGAlloc, is that the
-resource failed.  In this case, the sizes have been replaced with the
-largest sizes that would suceed, whether or not they contained
+When it has been set it means LibGAlloc has altered the valus of the
+sizes of the resource.  This can be one of two cases -- if the
+resource contained <symbol>GGI_AUTO</symbol> sizes, then the
+<symbol>GGI_AUTO</symbol>s have been replaced by the largest sizes
+that would fit.  The other case, which you can tell by the
+<symbol>RS_STATE_FAILED</symbol> flag returned by LibGAlloc, is that
+the resource failed.  In this case, the sizes have been replaced with
+the largest sizes that would suceed, whether or not they contained
 <symbol>GGI_AUTO</symbol>.
 </para>
 </sect2>
@@ -478,18 +470,18 @@ responsible at this point for not trying to use the resources simultaneously,
 and for initializing the storage areas after another resource has been using 
 them.  Note that GA_RT_FRAME resources are implicitly in a tag group with 
 any other GA_RT_FRAME resources.  Now, it is easy to see that the process 
-of "upsizing" a resource is nothing more than requesting a second, bigger
-resource that shares the same storage area, and forgetting that the first one
-exists.
+of "upsizing" a resource which was described earlier is nothing more than 
+requesting a second, bigger resource that shares the same storage area, and 
+simply not using the smaller resource.
 </para>
 <para>
 In a tank tag group, compound resources interact with the tag group
-as follows: any resources marked seeabove and in the same compound must 
+as follows: any resources marked "seeabove" and in the same compound must 
 exist simultaneously with each other and so they do not share storage
 area with each other even though they share the same tag; they only 
 share storage with resources in other compound resources.  Any resources in
 the compound which are not marked as part of the tag group cause allocation 
-of new storage areas, even if they exist in previous compunds in that 
+of new storage areas, even if they exist in previous compounds in that 
 tag group... so be sure to join your seeaboves into the tag group,
 as well.
 </para>
@@ -502,12 +494,12 @@ for other resources in the same tag group; it is not.
 </para>
 <para>
 Now, for tag groups containing motors and carbs, the handling is slightly
-different.  Generally these consist of one or more motors and a lot of carbs.
-The carbs are attached to tank compound resources, and this is how the
-tank-carb-motor pipleine is glued together.  If negotiation of a carb 
-succeeds, it means that the tank it is attached to has a valid path (the carb)
-through which its data can be sent to any of the motors which are in the 
-same tag group as the carb.
+different.  Generally these consist of one or more motors and a lot of
+carbs. The carbs are attached to tank compound resources seeabove, and
+this is how the tank-carb-motor pipleine is glued together.  If
+negotiation of a carb succeeds, it means that the tank it is attached
+to has a valid path (the carb) through which its data can be sent to
+any of the motors which are in the same tag group as the carb.
 </para>
 </sect2>
 
