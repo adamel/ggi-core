@@ -39,13 +39,16 @@ typedef struct vcsa_hook
 	int height;
 
 	int inputs;
+	int flags;
 
 } VcsaHook;
 
 #define VCSA_HOOK(vis) ((VcsaHook *) LIBGGI_PRIVATE(vis))
 
-#define VCSA_INP_KBD    0x01
-#define VCSA_INP_MOUSE  0x02
+#define VCSA_INP_KBD     0x01
+#define VCSA_INP_MOUSE   0x02
+
+#define VCSA_FLAG_ASCII  0x01
 
 
 /** 

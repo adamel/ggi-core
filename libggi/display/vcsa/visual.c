@@ -42,13 +42,14 @@
 #include "vcsahook.h"
 
 
-#define VCSA_OPTIONS  3
+#define VCSA_OPTIONS  4
 
 static gg_option vcsa_options[VCSA_OPTIONS] =
 {
 	{ "noinput", "no" },
 	{ "nokbd",   "no" },
-	{ "nomouse", "no" }
+	{ "nomouse", "no" },
+	{ "ascii",   "no" }
 };
 
 static int which_console(void)
@@ -140,6 +141,12 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		vv->inputs &= ~VCSA_INP_MOUSE;
 	}
 	
+	vv->flags = 0;
+
+	if (toupper(vcsa_options[3].result[0]) != 'N') {
+		vv->flags |= VCSA_FLAG_ASCII;
+	}
+
 	/* work out which console we're on */
 	if (filename[0] == 0) {
 		vt = which_console();
