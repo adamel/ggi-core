@@ -1,0 +1,530 @@
+/*
+ * speed.c - (c) 1998 Andreas Beck   becka@ggi-project.org
+ *
+ * This is a demonstration of LibGGI's functions and can be used as a
+ * reference programming example.
+ *
+ *   This software is placed in the public domain and can be used freely
+ *   for any purpose. It comes without any kind of warranty, either
+ *   expressed or implied, including, but not limited to the implied
+ *   warranties of merchantability or fitness for a particular purpose.
+ *   Use it at your own risk. the author is not responsible for any damage
+ *   or consequences raised by use or inability to use this program.
+ */
+
+/*
+ * This is a GGI speed- and consistency-test application.
+ * Policy : Speed-Tests send their output to stdout,
+ *          Consistency-Tests report to stderr.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/times.h>
+
+#include <ggi/ggi.h>
+
+
+struct {
+	ggi_visual_t vis;
+	int sx,sy,vx,vy;
+} mode;
+
+/**********************************************************************/
+
+struct tms timer;
+double u_time,s_time;
+
+void
+time_start(void)
+{
+	times(&timer);
+}
+
+void
+time_offset(void)
+{
+	struct tms end; 
+	times(&end);
+	u_time=-(end.tms_utime-timer.tms_utime)/(double)CLK_TCK;
+	s_time=-(end.tms_stime-timer.tms_stime)/(double)CLK_TCK;
+	time_start();
+}
+
+void
+time_stop(void)
+{
+	struct tms end; 
+	times(&end);
+	u_time+=(end.tms_utime-timer.tms_utime)/(double)CLK_TCK;
+	s_time+=(end.tms_stime-timer.tms_stime)/(double)CLK_TCK;
+}
+
+ggi_uint white_pixel;
+
+void
+TestName(const char *name)
+{
+	ggiSetGCForeground(mode.vis,white_pixel);
+	ggiPuts(mode.vis,0,0,name);
+}
+
+void
+nothing(ggi_visual_t vis, int foo, int bar, int foo2, int bar2)
+{}
+
+int
+getnumpixels(int x1,int y1,int x2,int y2)
+{
+	int x,y,c; 
+	ggi_uint i;
+	c=0;
+	for (y=y1; y<=y2; y++) {
+		for (x=x1; x<=x2; x++) {
+	  		ggiGetPixel(mode.vis,x,y,&i);
+	  		if (i != 0) c++;
+		}
+	}
+	return c;
+}
+
+#define RANDSEED 0x12345678
+
+void
+drawrandom(int x1,int y1,int x2,int y2)
+{
+	int x,y; 
+	srand(RANDSEED);
+	for (y=y1; y<=y2; y++) {
+		for (x=x1; x<=x2; x++) {
+	  		if (rand()&1) ggiDrawPixel(mode.vis,x,y);
+		}
+	}
+}
+
+int
+checkrandom(int x1,int y1,int x2,int y2)
+{
+	int x,y; 
+	ggi_uint i;
+	srand(RANDSEED);
+	for (y=y1; y<=y2; y++) {
+		for (x=x1; x<=x2; x++) {
+	  		ggiGetPixel(mode.vis,x,y,&i);
+	  		if ( ! i != !(rand()&1) ) return 1;
+		}
+	}
+	return 0;
+}
+
+void
+Line(void)
+{
+	int x,c,mxcnt;
+
+	for (mxcnt=1000;mxcnt<1000000000;mxcnt*=10) {
+		time_start();
+		for (c=mxcnt;c>0;c--)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=mxcnt;c>0;c--)
+			ggiDrawLine(mode.vis,10,10,10,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("Line          1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=mxcnt/10;c>0;c--)
+			for (x=10;x<20;x++)
+				nothing(mode.vis,10,10,19,x);
+		time_offset();
+		for (c=mxcnt/10;c>0;c--)
+			for (x=10;x<20;x++)
+				ggiDrawLine(mode.vis,10,10,19,x);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("Line         10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=mxcnt/100;c>0;c--)
+			for (x=10;x<110;x++)
+				nothing(mode.vis,10,10,109,x);
+		time_offset();
+		for (c=mxcnt/100;c>0;c--)
+			for (x=10;x<110;x++)
+				ggiDrawLine(mode.vis,10,10,109,x);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("Line        100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+}
+
+void
+Box(void)
+{
+	int c,mxcnt;
+
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
+		time_start();
+		for (c=0;c<mxcnt;c++) {
+			nothing(mode.vis,10,10,1,1);
+		}
+		time_offset();
+		for (c=0;c<mxcnt;c++) {
+			ggiDrawBox(mode.vis,10,10,1,1);
+		}
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("Box           1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiDrawBox(mode.vis,10,10,10,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("Box          10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,100,100);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiDrawBox(mode.vis,10,10,100,100);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("Box         100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+}
+
+void
+CopyBox(void)
+{
+	int c,mxcnt;
+
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
+		time_start();
+		for (c=0;c<mxcnt;c++) {
+			nothing(mode.vis,10,10,1,1);
+		}
+		time_offset();
+		for (c=0;c<mxcnt;c++) {
+			ggiCopyBox(mode.vis,10,10,1,1,120,10);
+		}
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox no    1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,10,10,10,120,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox no   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,100,100);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,10,100,100,120,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox no  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
+		time_start();
+		for (c=0;c<mxcnt;c++) {
+			nothing(mode.vis,10,10,1,1);
+		}
+		time_offset();
+		for (c=0;c<mxcnt;c++) {
+				ggiCopyBox(mode.vis,10,10,1,1,10,10);
+		}
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox ful   1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,10,10,10,10,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox ful  10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,100,100);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,10,100,100,10,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox ful 100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,10,10,10,15,15);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox rd   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,100,100);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,10,100,100,60,60);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox rd  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,15,10,10,10,10,15);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox ld   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,100,100);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,60,10,100,100,10,60);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox ld  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,15,10,10,15,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox ru   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,100,100);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,10,60,100,100,60,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox ru  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,10,10);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,15,15,10,10,10,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox lu   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+	{
+		time_start();
+		for (c=0;c<mxcnt;c++)
+			nothing(mode.vis,10,10,100,100);
+		time_offset();
+		for (c=0;c<mxcnt;c++)
+			ggiCopyBox(mode.vis,60,60,100,100,10,10);
+		time_stop();
+		if ( u_time+s_time > 1.0 ) break;
+	}
+	printf("CopyBox lu  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+}
+
+
+struct test 
+{	char *name;
+	void (*func)(void);
+	int active;
+} tests[]=
+{
+	{"Line",	Line,		0},
+	{"Box",		Box,		0},
+	{"CopyBox",	CopyBox,	0},
+	{ NULL,NULL,0 }
+};
+
+void
+usage(const char *prog)
+{
+	fprintf(stderr,"Usage:\n\n"
+		       "%s [-flags] [--tests] \n\n"
+		       "Default: %s --all 8 320 200 320 200\n"
+		       "Supported flags are :\n",prog,prog);
+
+	fprintf(stderr,	"-? list available tests\n");
+
+	exit(1);
+}
+
+void
+list_tests(void)
+{
+	int testnum;
+	
+	fprintf(stderr,"Available tests are :\n");
+	
+	for (testnum=0;tests[testnum].name;testnum++)
+	{
+		fprintf(stderr,"--%s\n",tests[testnum].name);
+	}
+}
+
+int
+parse_args(int argc,char **argv)
+{
+	int x,testnum;
+
+	for (x=1;x<argc;x++) {
+		if (*argv[x]=='-') {
+			switch(argv[x][1]) {
+
+				case '?': list_tests();return 1;
+				case '-':
+					for (testnum=0;tests[testnum].name;testnum++)
+					{
+						if (strcmp(tests[testnum].name,argv[x]+2)==0 ||
+						    strcmp("all",              argv[x]+2)==0 )
+							tests[testnum].active=1;
+					} break;
+				default:
+					fprintf(stderr,"%s: Unknown switch '%s' !\n\n",argv[0],argv[x]);
+					usage(argv[0]);
+					return 1;
+			}
+		}
+		else {
+			fprintf(stderr,"%s: Can't parse '%s'.\n\n",argv[0],argv[x]);
+			usage(argv[0]);
+			return 1;
+		}
+	}	
+
+	return 0;
+}
+
+int
+setup_mode(void)
+{
+	int err;
+	ggi_color map[256];
+	ggi_mode gmode;
+
+	if ((mode.vis=ggiOpen(NULL)) == NULL) {
+		fprintf(stderr,
+			"unable to open default visual, exiting.\n");
+		exit(1);
+	}
+
+	if (0==(err=ggiSetGraphMode(mode.vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_AUTO))) {
+
+		ggiGetMode(mode.vis,&gmode);
+		mode.sx=gmode.visible.x;
+		mode.sy=gmode.visible.y;
+		mode.vx=gmode.virt.x;
+		mode.vy=gmode.virt.y;
+		printf("Graph mode %dx%d (%dx%d virt)\n",
+			mode.sx,mode.sy,mode.vx,mode.vy);
+	}
+
+	if (err) {
+		fprintf(stderr,"Can't set mode\n");
+		return 1;
+	}
+
+	map[0].r=0xFFFF;
+	map[0].g=0xFFFF;
+	map[0].b=0xFFFF;
+	white_pixel=ggiMapColor(mode.vis, &map[0]);
+	printf("white=%d\n",white_pixel);
+
+	return 0;
+}
+
+int
+main(int argc,char **argv)
+{
+	int testnum;
+
+	if (parse_args(argc,argv)) return 1;
+
+	srandom(time(NULL));
+	if (ggiInit() != 0) {
+		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+			argv[0]);
+		exit(1);
+	}
+
+	if (setup_mode()) return 2;
+	
+	for (testnum=0;tests[testnum].name;testnum++) {
+		if (!tests[testnum].active) continue;
+		TestName(tests[testnum].name);
+		tests[testnum].func();
+	}
+
+	ggiClose(mode.vis);
+	ggiExit();	
+
+	return 0;
+}
