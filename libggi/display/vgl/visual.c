@@ -37,7 +37,12 @@
 
 static int usagecounter = 0;
 
-void _GGI_vgl_freedbs(ggi_visual *vis) {
+
+
+void _GGI_vgl_freedbs(ggi_visual *vis);
+
+void _GGI_vgl_freedbs(ggi_visual *vis)
+{
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
@@ -304,6 +309,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	return do_cleanup(vis);
 }
 
+
+int GGIdl_vgl(int func, void **funcptr);
 
 int GGIdl_vgl(int func, void **funcptr)
 {
