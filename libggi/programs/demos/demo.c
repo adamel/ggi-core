@@ -404,6 +404,8 @@ int main(int argc, char **argv)
 
 	sx_5 = sx/5; sx_12 = sx/12;
 	sy_5 = sy/5; sy_12 = sy/12;
+
+	printf("Visual size is %d mm x %d mm (0 means unknown)\n", mode.size.x, mode.size.y);
 	
 	/* Set a colorful palette for the tests.
 	   Please note that GGI always uses 16 bit color components,

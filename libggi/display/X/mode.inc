@@ -688,6 +688,11 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 	XSync(priv->xwin.x.display, 0);	
 	GGIDPRINT_MODE("X: Sync done\n");
 
+	tm->size.x=tm->visible.x*DisplayWidthMM (priv->xwin.x.display, priv->xwin.x.screen)
+				/DisplayWidth   (priv->xwin.x.display, priv->xwin.x.screen);
+	tm->size.y=tm->visible.y*DisplayHeightMM(priv->xwin.x.display, priv->xwin.x.screen)
+				/DisplayHeight  (priv->xwin.x.display, priv->xwin.x.screen);
+
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	rc = _GGIdomode(vis);
