@@ -36,7 +36,7 @@
 #include <string.h>
 
 
-static char * _builtin = "/!builtin:gii";
+static char * _builtin = "/!builtin:inputs";
 static char * _prefix  = "GIIdlinit_";
 
 static void _findBundleAndSymbolFor(const char *name, const char *version,
@@ -45,7 +45,6 @@ static void _findBundleAndSymbolFor(const char *name, const char *version,
 	int l;
 		
 	l = strlen(name) + strlen(_prefix);
-
 	/*
 	
 	XXX here, we should retrieve the location and symbol name from
@@ -53,7 +52,10 @@ static void _findBundleAndSymbolFor(const char *name, const char *version,
 	entries.
 	
 	*/
-	
+	/*
+	  For now, only inputs with name found in ../nbuiltins.c
+	  will work.
+	*/
 	*location = strdup(_builtin);
 	*symbol   = malloc(l+1);
 	strncpy(*symbol, _prefix, l);
