@@ -53,8 +53,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 			rc = ggiGAAddSimpleMode(vis, &reqlist,
 						810, 620, GGI_AUTO, GT_AUTO,
 						&handle);
-			ggiGASetState(handle, ggiGAGetState(handle) |
-				      GA_STATE_CAP);
+			ggiGAAddStateFlag(handle, GA_STATE_CAP);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
 			break;
@@ -73,8 +72,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 			ggiGAClearProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_SPRITE_POINTER, &handle);
-			ggiGASetState(handle, ggiGAGetState(handle) 
-				      | GA_STATE_CAP);
+			ggiGAAddStateFlag(handle, GA_STATE_CAP);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
 			break;
@@ -92,10 +90,9 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 			ggiGAClearProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_BUFFER_TBUFFER, &handle);
+			ggiGAAddStateFlag(handle, GA_STATE_CAP);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
-			ggiGASetState(handle, ggiGAGetState(handle) |
-				      GA_STATE_CAP);
 			break;
 
 		case '1':	/* Tag the last resource "1" */
@@ -116,8 +113,7 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 			handle = reqlist;
 			while (ggiGAGetNext(handle) != NULL)
 				handle = ggiGAGetNext(handle);
-			ggiGASetState(handle, ggiGAGetState(handle) |
-				      GA_STATE_SEEABOVE);
+			ggiGAAddStateFlag(handle, GA_STATE_SEEABOVE);
 			break;
 
 		default:
