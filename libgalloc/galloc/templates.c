@@ -555,7 +555,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 tmp2, compound, taghead, tmp2->master, state, privstate)
 
 #define CALLBACK_HAS(_cbflag) do_callback(vis, reqlist, _cbflag, \
-tmp2, compound, taghead, tmp2, state, privstate)
+tmp1, compound, taghead, tmp2, state, privstate)
 
 	tmp1 = reqlist;
 	reset_reqlist(request, reqlist);  
@@ -640,7 +640,12 @@ tmp2, compound, taghead, tmp2, state, privstate)
 					tmp2->master = NULL;
 					tmp2 = tmp2->next;
 				}	/* while */
-				need_reset = CALLBACK_REQ(GA_CB_UNCHECK);
+				need_reset = do_callback(vis, reqlist, 
+							 GA_CB_UNCHECK,
+							 tmp1, compound, 
+							 taghead, 
+							 tmp1->master, 
+							 state, privstate);
 			}	/* if */
 		}	/* if */
 		else { 
