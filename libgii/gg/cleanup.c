@@ -30,6 +30,7 @@
 #include "plat.h"
 #include <stdlib.h>
 #include <ggi/internal/gg.h>
+#include "cleanup.h"
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
@@ -791,40 +792,6 @@ static funclist *grab_cleanup(void) {
 
 #endif /* HAVE_SIGNAL || HAVE_SIGACTION */			
 
-#ifdef __WIN32__
-
-static WINAPI LONG (*PrevUnhandledExceptionFilter)(LPEXCEPTION_POINTERS);
-
-static WINAPI LONG ggUnhandledExceptionFilter(LPEXCEPTION_POINTERS ep);
-
-/* If an UnhandledExceptionFilter (UEF) is installed after ours,
- * libgg introduces the rule that it should call us if it doesn't
- * handle the exception and check for EXCEPTION_CONTINUE_SEARCH as
- * we do if there is a PrevUnhandledExceptionFilter.
- */
-static WINAPI LONG ggUnhandledExceptionFilter(LPEXCEPTION_POINTERS ep)
-{
-	if(PrevUnhandledExceptionFilter) {
-		/* If there was a previous UEF, run it. */
-		long res = PrevUnhandledExceptionFilter(ep);
-		if(res != EXCEPTION_CONTINUE_SEARCH)
-			/* The previous UEF said it handled it, trust it */
-			return res;
-	}
-
-	if(ep->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW)
-		/* Stack overflow, aiee...
-		 * Don't do cleanups, that uses stack.
-		 */
-		return EXCEPTION_CONTINUE_SEARCH;
-
-	_gg_do_graceful_cleanup();
-	/* Didn't handle the exception, tell the OS so. */
-	return EXCEPTION_CONTINUE_SEARCH;
-}
-
-#endif /* __WIN32__ */
-
 /* Cleanup function for atexit, for fallback mode.
  * (Global lock and force_exit really do not matter at this point.)
  */
@@ -839,10 +806,8 @@ int ggRegisterCleanup(ggcleanup_func *func, void *arg)
 	funclist *newlist;
 
 	ggLock(_gg_global_mutex);
-#ifdef __WIN32__
-	PrevUnhandledExceptionFilter
-		= SetUnhandledExceptionFilter(ggUnhandledExceptionFilter);
-#endif /* __WIN32__ */
+	ret = _gg_register_os_cleanup();
+	if (ret) goto out;
 	register_sighandler();
 	if (!nofallback) {
 		if (atexit(do_graceful_cleanup) != 0) {
@@ -915,9 +880,7 @@ int ggUnregisterCleanup(ggcleanup_func *func, void *arg)
 	if (cleanups_grabbed) return GGI_EBUSY;
 	if (cleanups == NULL) {
 		unregister_sighandler();
-#ifdef __WIN32__
-		SetUnhandledExceptionFilter(PrevUnhandledExceptionFilter);
-#endif /* __WIN32__ */
+		_gg_unregister_os_cleanup();
 	}
 	ggLockDestroy(barrier);
 	ggUnlock(_gg_global_mutex);

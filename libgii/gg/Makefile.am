@@ -42,6 +42,13 @@ endif # OS_WIN32_MINGW
 endif # OS_DARWIN
 
 
+if OS_WIN32
+cleanup_src = cleanup_win32.c
+else
+cleanup_src = cleanup_stubs.c
+endif # OS_WIN32
+
+
 if ARCH_ALPHA
 cpuid_src = cpuid_alpha.c
 else
@@ -72,13 +79,15 @@ endif # OS_SOLARIS
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
 	parse.c string.c \
-	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src) $(dl_src)
+	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src) $(dl_src) \
+	$(cleanup_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) \
 	-version-info 0:8:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
-			dl_win32.c win32lock.c
+			dl_win32.c win32lock.c ptsched.c task.c \
+			cleanup_stubs.c cleanup_win32.c
 
-EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h
+EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h cleanup.h
