@@ -72,7 +72,7 @@ ggi_event_mask GII_aa_poll(gii_input_t inp)
 
 	struct AAhooks *aahook=inp->priv;
 	ggi_event_mask evmask = 0;
-	int lastkey = 0, lastbutton = 0;
+	int lastkey = 0;
 	int n;
 
 	DPRINT_EVENTS("GII_aa_poll\n");
