@@ -91,7 +91,7 @@ struct TileHooks {
 	void *buf;			/* Blitting buffer */
 	ggi_directbuffer *d_frame;	/* Current display frame */
 
-	int flushlock;
+	ggi_mutex flushlock;
 	_ggi_opmansync *opmansync;
 };
 

@@ -57,9 +57,9 @@ int GGI_X_flush(ggi_visual *vis)
 {
 	struct Xhooks *xhook=(struct Xhooks *)LIBGGI_PRIVATE(vis);
 	
-	if (xhook->XLibLock++!=0) 
-		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
-	
+	if (_ggiTryLock(xhook->XLibLock))
+		return -EAGAIN;
+
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
 		
 		int x;
@@ -78,7 +78,8 @@ int GGI_X_flush(ggi_visual *vis)
 	}
 	
 	XFlush(xhook->display);
-	xhook->XLibLock--;	/* FIXME Spinlocks ... */
+
+	_ggiUnlock(xhook->XLibLock);
 	
 	return 0;
 }

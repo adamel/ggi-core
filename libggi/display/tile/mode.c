@@ -36,8 +36,8 @@ int GGI_tile_flush_db(ggi_visual *vis)
 	ggi_visual_t currvis;
 
 #if 0
-	if (tilehook->flushlock++!=0)
-		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
+	if(_ggiTryLock(tilehook->flushlock))
+		return -EAGAIN;
 
 	for(i = 0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
@@ -58,9 +58,9 @@ int GGI_tile_flush_db(ggi_visual *vis)
 	int rowadd, stride;
 	uint8 *buf;
 		
-	if (tilehook->flushlock++!=0)
-		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
-
+	if(_ggiTryLock(tilehook->flushlock))
+		return -EAGAIN;
+                        
 	rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
 	stride = tilehook->d_frame->buffer.plb.stride;
 	
@@ -82,7 +82,7 @@ int GGI_tile_flush_db(ggi_visual *vis)
 		ggiFlush(currvis);
 	}
 	
-	tilehook->flushlock--;		/* FIXME Spinlocks ... */
+	_ggiUnlock(tilehook->flushlock);
 
 	return 0;
 }

@@ -44,13 +44,13 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	xinfo->window=0;
 	xinfo->gc=0;
 	xinfo->tempgc=0;
-	xinfo->XLibLock=0;
 	xinfo->viswidth=0;
 	xinfo->visheight=0;
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
  	
 	/* We do not use the XLibLock here, as there is no concurrent thread yet. */
+	_ggiLockInit(xinfo->XLibLock);
 	
 	DPRINT("X-lib wants display %s.\n",args);
 	xinfo->display = XOpenDisplay(args);
@@ -97,6 +97,9 @@ int GGIdlcleanup(ggi_visual *vis)
 		XSync(xinfo->display,0);
 		if (xinfo->display)
 			XCloseDisplay(xinfo->display);
+
+		_ggiLockDestroy(xinfo->XLibLock);
+
 		free(LIBGGI_PRIVATE(vis));
 	}
 

@@ -93,8 +93,7 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap)
 
 	memcpy(vis->palette+start,colormap,len*sizeof(ggi_color));
 
-	if (xhook->XLibLock++!=0)
-		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
+	_ggiLock(xhook->XLibLock);
 
 	for(i = start; i<start+len; i++) {
 		xcol.red  =vis->palette[i].r;
@@ -116,7 +115,7 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len,ggi_color *colormap)
 
 	xhook->activecmap = !xhook->activecmap;
 
-	xhook->XLibLock--;	/* FIXME Spinlocks ... */
+	_ggiUnlock(xhook->XLibLock);
 
 	return 0;
 }

@@ -321,9 +321,8 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 	
 	if ((rc=GGI_X_checkmode(vis,tm))) return rc;
 
-	if (xhook->XLibLock++!=0) 
-		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
-	
+	_ggiLock(xhook->XLibLock);
+
 #ifdef GGI_X_TARGET
 	MANSYNC_ignore(vis);
 #endif /* GGI_X_TARGET */
@@ -610,7 +609,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
-	xhook->XLibLock--;	/* FIXME Spinlocks ... */
+	_ggiUnlock(xhook->XLibLock);
 
 	rc = _GGIdomode(vis);
 

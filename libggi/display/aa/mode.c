@@ -89,14 +89,14 @@ int GGI_aa_flush(ggi_visual *vis)
 {
 	struct AAhooks *aahook = AA_PRIV(vis);
 	
-	if (aahook->lock++!=0) 
-		{aahook->lock--;return -EAGAIN;}	/* FXIME use spinlocks here !*/
+	if (_ggiTryLock(aahook->aalock))
+		return -EAGAIN; 
 	
 	aa_renderpalette(aahook->context,aahook->pal, &aa_defrenderparams, 0, 0, 
 			aa_scrwidth(aahook->context), aa_scrheight(aahook->context));
 	aa_flush(aahook->context);
 
-	aahook->lock--;	/* FIXME Spinlocks ... */
+	_ggiUnlock(aahook->aalock);
 
 	return 0;
 }

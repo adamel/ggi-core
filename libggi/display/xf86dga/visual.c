@@ -94,8 +94,9 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	xhook->cmap=0;
 	xhook->cmap2=0;
-	xhook->XLibLock=0;
 	xhook->nocols=0;
+
+	_ggiLockInit(xhook->XLibLock);
 
 	DPRINT("XF86DGA wants display %s.\n",args);
 	xhook->display = XOpenDisplay(args);
@@ -231,6 +232,8 @@ int GGIdlcleanup(ggi_visual *vis)
 		
 		if (xhook->display)
 			XCloseDisplay(xhook->display);
+
+		_ggiLockDestroy(xhook->XLibLock);
 
 		free(LIBGGI_PRIVATE(vis));
 	}

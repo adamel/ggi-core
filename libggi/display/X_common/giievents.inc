@@ -725,18 +725,18 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 	rc=0;	/* No new events queued */
 
 	/* Check how many events are waiting. Lock, or we will be in trouble. */
-	XlibWaitLock;
+	_ggiLock(xhook->XLibLock);
 	n=XEventsQueued(xhook->display,QueuedAfterReading);
-	XlibReleaseLock;
+	_ggiUnlock(xhook->XLibLock);
 
 	/* Now analyze each event. */
 	while(n--) {
 		XEvent event;
 
 		/* Retrieve one event. Lock, or we will be in trouble. */
-		XlibWaitLock;
+		_ggiLock(xhook->XLibLock);
 		XNextEvent(xhook->display,&event);
-		XlibReleaseLock;
+		_ggiUnlock(xhook->XLibLock);
 
 		/* Blank out the to-be-queued ggi-event. */
 		_giiEventBlank(&ggievent);
@@ -794,9 +794,9 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 #endif /* !GGI_DGA_TARGET */
 			ggievent.any.type=evKeyPress;
 			rc|=emKeyPress;
-			XlibWaitLock;
+			_ggiLock(xhook->XLibLock);
 			ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
-			XlibReleaseLock;
+			_ggiUnlock(xhook->XLibLock);
 			ggievent.key.code=event.xkey.keycode;
 			ggievent.key.label=translate_key(sym);
 			break;
@@ -814,9 +814,9 @@ ggi_event_mask GII_X_poll(gii_input_t inp)
 #endif /* !GGI_DGA_TARGET */
 			ggievent.any.type=evKeyRelease;
 			rc|=emKeyRelease;
-			XlibWaitLock;
+			_ggiLock(xhook->XLibLock);
 			ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
-			XlibReleaseLock;
+			_ggiUnlock(xhook->XLibLock);
 			ggievent.key.code=event.xkey.keycode;
 			ggievent.key.label=translate_key(sym);
 			DPRINT_EVENTS("GIIeventpoll: KeyRelease\n"); break;

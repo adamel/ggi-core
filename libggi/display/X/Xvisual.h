@@ -63,7 +63,7 @@ struct Xhooks {
 	int     cmap_first,cmap_last;
 	int     xoff,yoff;   /* We can pan, too */
 	int     ysplit;      /* Emulating Splitline ;-) */
-	int     XLibLock;    /* SpinLock would probably be more secure, but ... */
+
 	int     nocols;      /* Number of colors in the colormap */
 	int     viswidth, visheight;
 	int     relptr;
@@ -79,6 +79,7 @@ struct Xhooks {
 	int	shmerror;
 	int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
 #endif
+	ggi_mutex XLibLock;
 	_ggi_opmansync *opmansync;
 };
 

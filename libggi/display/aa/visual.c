@@ -48,7 +48,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_PRIVATE(vis)=aainfo=_ggi_malloc(sizeof(struct AAhooks));
 	aainfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
 
-	aainfo->lock=0;
+	_ggiLockInit(aainfo->aalock);
+
 	aainfo->context=0;
 	aainfo->lx=0;
 	aainfo->ly=0;
@@ -102,6 +103,9 @@ int GGIdlcleanup(ggi_visual *vis)
 			aa_close(aainfo->context);
 		}
 		free(aainfo->opmansync);		
+
+		_ggiLockDestroy(aainfo->aalock);
+
 		free(LIBGGI_PRIVATE(vis));
 	}
 	

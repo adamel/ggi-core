@@ -709,10 +709,6 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 #define BUFFER_SIZE (sizeof(ggi_event)*4)
 	
 	
-#define XlibWaitLock	while(xhook->XLibLock++!=0) \
-	{xhook->XLibLock--;_ggi_usleep(1000);}     /* FIXME use spinlocks here !*/
-#define	XlibReleaseLock	xhook->XLibLock--
-
 #ifndef GGI_DGA_TARGET	
 	KeySym relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 	int i;
@@ -741,9 +737,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 		retry:	/* sorry .. I know ... */
 		DPRINT_EVENTS("retry:");
 		
-		XlibWaitLock;
+		_ggiLock(xhook->XLibLock);
 		n=XEventsQueued(xhook->display,QueuedAfterReading);
-		XlibReleaseLock;
+		_ggiUnlock(xhook->XLibLock);
 
 		if (! n ) {
 			/* No event read. Use select(); */
@@ -788,9 +784,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 		while(n--) {
  			XEvent event;
 
-			XlibWaitLock;
+			_ggiLock(xhook->XLibLock);
 			XNextEvent(xhook->display,&event);
-			XlibReleaseLock;
+			_ggiUnlock(xhook->XLibLock);;
 
 			__NewEvent(&ggievent);
 
@@ -846,9 +842,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				}
 #endif /* !GGI_DGA_TARGET */
 				ggievent.any.type=evKeyPress;
-				XlibWaitLock;
+				_ggiLock(xhook->XLibLock);
 				ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
-				XlibReleaseLock;
+				_ggiUnlock(xhook->XLibLock);;
 				ggievent.key.code=event.xkey.keycode;
 				ggievent.key.label=translate_key(sym);
 				break;
@@ -865,9 +861,9 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				}
 #endif /* !GGI_DGA_TARGET */
 				ggievent.any.type=evKeyRelease;
-				XlibWaitLock;
+				_ggiLock(xhook->XLibLock);
 				ggievent.key.sym=translate_key(get_keysym((XKeyEvent*)&event));
-				XlibReleaseLock;
+				_ggiUnlock(xhook->XLibLock);;
 				ggievent.key.code=event.xkey.keycode;
 				ggievent.key.label=translate_key(sym);
 				DPRINT_EVENTS("GGIeventpoll: KeyRelease\n"); break;

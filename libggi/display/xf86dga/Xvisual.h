@@ -82,13 +82,14 @@ struct Xhooks {
 	Colormap cmap2; /* We need two colormaps to work around a bug
 			   in XFree86 DGA... */
 	int     activecmap;
-	int     XLibLock;   /* SpinLock would probably be more secure... */
         int     nocols;	    /* Number of colors in the colormap */
 	int     pixperframe;
 	void   *fb;
 	int     stride;
 	int     bank_size;
 	int     mem_size;
+
+	ggi_mutex XLibLock;
 };
 
 /* prototypes
