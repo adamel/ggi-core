@@ -25,8 +25,8 @@ use_debug="yes"
 dnl Targets
 dnl build_stubs_target="yes"
 build_x_target="auto"
-build_fbdev_target="auto"
-dnl build_fbdev_target="no"
+dnl build_fbdev_target="auto"
+build_fbdev_target="no"
 dnl build_terminfo_target="auto"
 build_terminfo_target="no"
 
