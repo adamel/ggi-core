@@ -154,7 +154,7 @@ void InitGraphics(void)
 		Palette[i].b = i * 256;
 	}
 
-	if (mode.graphtype == GT_8BIT) {
+	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
 		ggiSetPalette(vis, 0, 256, Palette);
 	}
 	

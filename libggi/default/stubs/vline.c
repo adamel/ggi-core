@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -46,7 +46,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
-	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
 
 	for(;height>0;height--,y++)
 	{
@@ -59,7 +59,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
-	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
 
 	for(;height>0;height--,y++)
 	{

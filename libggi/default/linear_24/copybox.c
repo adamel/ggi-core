@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Pixels.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -61,13 +61,13 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	if (w<=0||h<=0||x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y+h>LIBGGI_FB_HEIGHT(vis)) return 0;
 	
 	if (ny < y) {
-		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+y*linew+3*x;
-		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+ny*linew+3*nx;
+		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+y*linew+3*x;
+		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+ny*linew+3*nx;
 		for (line=0;line<h;line++,obox+=linew,nbox+=linew)
 			memmove(nbox,obox,3*w);
 	} else {
-		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(y+h-1)*linew+3*x;
-		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(ny+h-1)*linew+3*nx;
+		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+(y+h-1)*linew+3*x;
+		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+(ny+h-1)*linew+3*nx;
 		for (line=0;line<h;line++,obox-=linew,nbox-=linew)
 			memmove(nbox,obox,3*w);
 	}

@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI. Pixels.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -34,14 +34,14 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
 	CHECKXY(vis,x,y);
  
-	*(((uint16 *)LIBGGI_FB_LINEAR(vis))+y*LIBGGI_FB_WIDTH(vis)+x)=LIBGGI_GC_FGCOLOR(vis);
+	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_WIDTH(vis)+x)=LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
 
 int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
-	*(((uint16 *)LIBGGI_FB_LINEAR(vis))+y*LIBGGI_FB_WIDTH(vis)+x)=LIBGGI_GC_FGCOLOR(vis);
+	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_WIDTH(vis)+x)=LIBGGI_GC_FGCOLOR(vis);
 
 	return 0;
 }
@@ -50,7 +50,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 { 
 	CHECKXY(vis,x,y);
 
-	*(((uint16 *)LIBGGI_FB_LINEAR(vis))+y*LIBGGI_FB_WIDTH(vis)+x)=col;
+	*(((uint16 *)LIBGGI_CURWRITE(vis))+y*LIBGGI_FB_WIDTH(vis)+x)=col;
 
 	return 0;
 }
@@ -60,7 +60,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	if (pixel==NULL||x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis))
 		return -1;
 
-	*pixel=*(((uint16 *)LIBGGI_FB_LINEAR(vis))+y*LIBGGI_FB_WIDTH(vis)+x);
+	*pixel=*(((uint16 *)LIBGGI_CURREAD(vis))+y*LIBGGI_FB_WIDTH(vis)+x);
 
 	return 0;
 	

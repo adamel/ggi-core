@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Mode management.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -81,7 +81,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 		int x;
 		AA_PRIV(vis)->nocols=256;
-		AA_PRIV(vis)->colormap=malloc(256*sizeof(ggi_color));
+		AA_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
 		for(x=0;x<AA_PRIV(vis)->nocols;x++)
 		{
 			AA_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;

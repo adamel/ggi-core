@@ -71,8 +71,14 @@ fill_info()
 {
 }
 
+long
+get_size(void)
+{
+	return 0;
+}
+
 void
-inform_mem(void)
+inform_mem(char *info, long prev, long now)
 {
 	printf("Check memory stats now!\n");
 	getchar();

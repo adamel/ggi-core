@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -37,30 +37,22 @@ void _ignore_SIGBUS(int unused)
 	sleep(1);	/* Ignore the SIGBUSes */
 }
 
-/* 
- * We are guaranteed to have been checked already...
- */
-
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=open(args,O_RDWR);
 	if (LIBGGI_FD(vis)<0)
 		return GGI_DL_ERROR;
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->checkmode=GGIcheckmode;
-		vis->opdisplay->kgicommand=GGIkgicommand;
-		vis->opdisplay->setflags=GGIsetflags;
-	}
+	/* Has mode management */
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->kgicommand=GGIkgicommand;
+	vis->opdisplay->setflags=GGIsetflags;
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-		/* Has Event management */
-		vis->opdisplay->eventpoll=GGIeventpoll;
-		vis->opdisplay->eventread=GGIeventread;
-	}
+	/* Has Event management */
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
 
 	vis->opdraw->setorigin=GGIsetorigin;
 

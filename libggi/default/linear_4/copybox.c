@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Pixels.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -50,8 +50,8 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	
 	if (ny < y) {
 
-		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+y*linew+(x>>1);
-		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+ny*linew+(nx>>1);
+		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+y*linew+(x>>1);
+		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+ny*linew+(nx>>1);
 		if (left) {
 			nbox++; obox++;
 		}
@@ -67,8 +67,8 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 		}
 		
 	} else {
-		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(y+h-1)*linew+(x>>1);
-		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(ny+h-1)*linew+(nx>>1);
+		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+(y+h-1)*linew+(x>>1);
+		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+(ny+h-1)*linew+(nx>>1);
 		if (left) {
 			nbox++; obox++;
 		}

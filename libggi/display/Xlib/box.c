@@ -43,7 +43,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	
 	ximg=XCreateImage(XLIB_PRIV(vis)->display, 
 					  DefaultVisual(XLIB_PRIV(vis)->display, 0),
-					  LIBGGI_FB_BPP(vis), ZPixmap, 0,
+					  LIBGGI_PIXFMT(vis)->size, ZPixmap, 0,
 					  data, w, h, 8, 0);
 	XPutImage(XLIB_PRIV(vis)->display, 
 			  XLIB_PRIV(vis)->window,
@@ -74,7 +74,7 @@ int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 
 	ximg = XGetImage(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->window, x, y,
 			  w, h, AllPlanes, ZPixmap);
-	memcpy(data, ximg->data, w*h*LIBGGI_FB_BPP(vis)/8);
+	memcpy(data, ximg->data, w*h*LIBGGI_PIXFMT(vis)->size/8);
 	XFree(ximg);
 
 	XLIB_DOSYNC(vis);

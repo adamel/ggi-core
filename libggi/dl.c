@@ -1,7 +1,7 @@
 /* 
  *  Graphics library for GGI. Mode management.
  *
- *  Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+ *  Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
  *
  *  If you do any modifications, I would like you to send diffs to me
  *  to allow for collecting a more and more complete set of drivers and
@@ -66,7 +66,7 @@ static ggi_dlhandle *_ggiLoadDL(const char *filename)
 		return NULL;
 	}
 
-	hp=(ggi_dlhandle *)malloc(sizeof(ggi_dlhandle));
+	hp=(ggi_dlhandle *)_ggi_malloc(sizeof(ggi_dlhandle));
 	memcpy(hp,&hand,sizeof(ggi_dlhandle));
 
 	return hp;
@@ -98,7 +98,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	dlh->type=type;
 	if (type==GGI_DLTYPE_INTERNAL) {
 		if (err & GGI_DL_OPDISPLAY) {
-			tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
+			tmp=(ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle=dlh;
 			tmp->next=vis->opdisplay->dlhandle;
 			vis->opdisplay->dlhandle=tmp;
@@ -106,7 +106,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 		}
 	
 		if (err & GGI_DL_OPCOLOR) {
-			tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
+			tmp=(ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle=dlh;
 			tmp->next=vis->opcolor->dlhandle;
 			vis->opcolor->dlhandle=tmp;
@@ -114,7 +114,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 		}
 
 		if (err & GGI_DL_OPDRAW) {
-			tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
+			tmp=(ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle=dlh;
 			tmp->next=vis->opdraw->dlhandle;
 			vis->opdraw->dlhandle=tmp;
@@ -122,7 +122,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 		}
 
 		if (err & GGI_DL_OPGC) {
-			tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
+			tmp=(ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle=dlh;
 			tmp->next=vis->opgc->dlhandle;
 			vis->opgc->dlhandle=tmp;
@@ -130,7 +130,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 		}
 	} else {
 		dlh->use=1;
-		tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
+		tmp=(ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 		tmp->handle=dlh;
 		tmp->next=vis->extlib;
 		vis->extlib=tmp;
@@ -143,7 +143,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 		free(dlh);
 		return NULL;
 	} else {
-		tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
+		tmp=(ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 		tmp->handle=dlh;
 		tmp->next=LIBGGI_DLHANDLE(vis);
 		LIBGGI_DLHANDLE(vis)=tmp;

@@ -4,7 +4,7 @@
 # -----------------------------------------------------------------------------
 #
 #	Copyright (C) 1997 by Andreas Vogler [asvogler@cip.informatik.uni-erlangen.de]
-#	Copyright (C) 1997 by Marcus Sundberg [e94_msu@e.kth.se]
+#	Copyright (C) 1997 by Marcus Sundberg [marcus@ggi-project.org]
 #
 # -----------------------------------------------------------------------------
 #
@@ -78,11 +78,11 @@ read_config () {
         return;
     fi
 
-    PREFIX=`grep ^PREFIX= .config | sed -e 's/^.*=//'`
-    CONFDIR=`grep ^CONFDIR= .config | sed -e 's/^.*=//'`
+    PREFIX=`grep '^PREFIX=' .config | sed -e 's/^.*=//'`
+    CONFDIR=`grep '^CONFDIR=' .config | sed -e 's/^.*=//'`
     USE_THREADS=no
-    grep ^THREADS= .config | grep -q -w "yes" && USE_THREADS=on
-    grep ^DISPLAY_TARGETS= .config | sed -e 's/^.*=//' > /tmp/libggicurr
+    grep '^THREADS=' .config | grep -q -w "yes" && USE_THREADS=on
+    grep '^DISPLAY_TARGETS=' .config | sed -e 's/^.*=//' > /tmp/libggicurr
 
     grep -q -w "kgi" /tmp/libggicurr && TARG_kgi=on
     grep -q -w "fbdev" /tmp/libggicurr && TARG_fbdev=on
@@ -158,7 +158,7 @@ fi
 
 DISPLAY_TARGETS=""
 targ_on () {
-	if [ ""`set | grep '^TARG_'$1'=' | cut -d= -f2` = "on" ]; then
+	if [ "`set | grep 'TARG_'$1'=' | cut -d= -f2`" = "on" ]; then
 		DISPLAY_TARGETS="$DISPLAY_TARGETS $1"
 		echo "TARG_$1=on" >>.config
 	fi

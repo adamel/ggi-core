@@ -29,10 +29,6 @@
 #include "ggi-dl.h"
 #include "SubVisual.h"
 
-/* 
- * We are guaranteed to have been checked already...
- */
-
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	SubHook *subinfo;
@@ -45,26 +41,22 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		return -1;
 	}
 
-	LIBGGI_PRIVATE(vis)=subinfo=malloc(sizeof(SubHook));
+	LIBGGI_PRIVATE(vis)=subinfo=_ggi_malloc(sizeof(SubHook));
 
 	subinfo->parent=NULL;
 	sscanf(args,"%p",&subinfo->parent);
 	subinfo->position.x=subinfo->position.y=0;
 	subinfo->botright.x=subinfo->botright.y=0;
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->checkmode=GGIcheckmode;
-                vis->opdisplay->flush=GGIflush;                                 
-		vis->opdisplay->setflags=GGIsetflags;
-	}
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-		/* Has event management */
-		vis->opdisplay->eventpoll=GGIeventpoll;
-		vis->opdisplay->eventread=GGIeventread;
-	}
+	/* Has mode management */
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->flush=GGIflush;                                 
+	vis->opdisplay->setflags=GGIsetflags;
+
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
 
 	vis->opdraw->fillscreen=GGIfillscreen;
 

@@ -195,7 +195,7 @@ static void _mansync_cont(ggi_visual *vis)
 {									\
 	/* Change from async to sync. */				\
 	if(MANSYNC_ISASYNC(vis) && !(flags & GGIFLAG_ASYNC) &&		\
-		LIBGGI_FB_LINEAR(vis))	/* Don't start mansync if no mode set */	\
+		LIBGGI_DBLIST(vis)->app.num > 0) /* Don't start mansync if no mode set */	\
 	{								\
 		if (!_GGI_mansync_hook->nrsync)				\
 			_mansync_start(vis);				\
@@ -229,9 +229,9 @@ static void _mansync_cont(ggi_visual *vis)
 									\
 	nrvisuals = ++_GGI_mansync_hook->nrvisuals;			\
 									\
-	if ((_GGI_mansync_hook->visuals = realloc(_GGI_mansync_hook->visuals,	\
-			sizeof(ggi_visual*)*nrvisuals)) == NULL)	\
-		return GGI_DL_ERROR;					\
+	_GGI_mansync_hook->visuals					\
+	= _ggi_realloc(_GGI_mansync_hook->visuals,			\
+	sizeof(ggi_visual*)*nrvisuals);					\
 									\
 	_GGI_mansync_hook->visuals[nrvisuals-1] = vis;			\
 }
@@ -253,7 +253,7 @@ static void _mansync_cont(ggi_visual *vis)
 					_GGI_mansync_hook->visuals+i,	\
 					sizeof(ggi_visual*) * (nrvisuals-i));	\
 									\
-				realloc(_GGI_mansync_hook->visuals,	\
+				_ggi_realloc(_GGI_mansync_hook->visuals,	\
 					sizeof(ggi_visual*) * (nrvisuals-1));	\
 			} else {					\
 				free(_GGI_mansync_hook->visuals);	\

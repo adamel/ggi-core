@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Horizontal lines.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -43,7 +43,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
-		memset((char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x,
+		memset((char *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_WIDTH(vis)+x,
 		       LIBGGI_GC_FGCOLOR(vis),w);
 	}
 	return 0;
@@ -51,7 +51,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-        memset((char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x,
+        memset((char *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_WIDTH(vis)+x,
 	       LIBGGI_GC_FGCOLOR(vis),w);
 	return 0;
 }
@@ -72,7 +72,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
-		mem=(char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x;
+		mem=(char *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_WIDTH(vis)+x;
 		memcpy(mem,buffer,w);
 	}
 	return 0;
@@ -82,7 +82,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	memcpy(buffer,(char *)LIBGGI_FB_LINEAR(vis)+y*LIBGGI_FB_WIDTH(vis)+x,w);
+	memcpy(buffer,(char *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_WIDTH(vis)+x,w);
 
 	return 0;
 }

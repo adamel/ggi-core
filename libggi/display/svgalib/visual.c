@@ -55,7 +55,7 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 	int i;
 
 	SVGA_PRIV(vis)->availmodes =
-		malloc(vga_lastmodenumber()*sizeof(ggi_modelistmode));
+		_ggi_malloc(vga_lastmodenumber()*sizeof(ggi_modelistmode));
 
 	for (i=1; i <= vga_lastmodenumber(); i++) {
 		if (vga_hasmode(i)) {
@@ -108,11 +108,9 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 		free(SVGA_PRIV(vis)->availmodes);
 		SVGA_PRIV(vis)->availmodes=NULL;
 	} else {
-		if ((SVGA_PRIV(vis)->availmodes =
-		     realloc (SVGA_PRIV(vis)->availmodes,
-			      (modes+1)*sizeof(ggi_modelistmode)))
-		    == NULL)
-			ggiPanic("no memory available!\n");
+		SVGA_PRIV(vis)->availmodes =
+			_ggi_realloc(SVGA_PRIV(vis)->availmodes,
+				     (modes+1)*sizeof(ggi_modelistmode));
 		SVGA_PRIV(vis)->availmodes[modes].bpp=0;
 	}
 }
@@ -129,9 +127,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	if (__svgalib_graph_mem == (void*) 42) {
 		ggiPanic("SVGAlib target called from the SVGAlib wrapper! Terminating.\n");
 	}
-	LIBGGI_PRIVATE(vis)=malloc(sizeof(struct svga_priv));
-	if (LIBGGI_PRIVATE(vis)==NULL)
-		return GGI_DL_ERROR;
+	LIBGGI_PRIVATE(vis)=_ggi_malloc(sizeof(struct svga_priv));
 	
 	SVGA_PRIV(vis)->nocols=0;
 	SVGA_PRIV(vis)->colormap=NULL;
@@ -163,21 +159,17 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	
 	_GGIchecksvgamodes(vis);
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->flush=GGIflush;
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->getapi=GGIgetapi;
-		vis->opdisplay->checkmode=GGIcheckmode;
-		vis->opdisplay->setflags=GGIsetflags;
-	}
+	/* Has mode management */
+	vis->opdisplay->flush=GGIflush;
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->getapi=GGIgetapi;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->setflags=GGIsetflags;
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-		/* Has Event management */
-		vis->opdisplay->eventpoll=GGIeventpoll;
-		vis->opdisplay->eventread=GGIeventread;
-	}
+	/* Has Event management */
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -200,6 +192,8 @@ int GGIdlcleanup(ggi_visual *vis)
 	fflush(stderr);
 	fflush(stdout);
 
+	if (SVGA_PRIV(vis)->availmodes != NULL)
+		free(SVGA_PRIV(vis)->availmodes);
 	if (LIBGGI_PRIVATE(vis) != NULL)
 		free(LIBGGI_PRIVATE(vis)); 
 

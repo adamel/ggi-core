@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI. Pixels.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -36,7 +36,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 
 	CHECKXY(vis,x,y);
  
-	adr=(uint8 *)LIBGGI_FB_LINEAR(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
+	adr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 	col=LIBGGI_GC_FGCOLOR(vis);
 
 	adr[0]=col;
@@ -50,7 +50,7 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
 	uint8 *adr;ggi_uint col;
  
-	adr=(uint8 *)LIBGGI_FB_LINEAR(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
+	adr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 	col=LIBGGI_GC_FGCOLOR(vis);
 
 	adr[0]=col;
@@ -66,7 +66,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 
 	CHECKXY(vis,x,y);
 
-	adr=(uint8 *)LIBGGI_FB_LINEAR(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
+	adr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 
 	adr[0]=col;
 	adr[1]=(col>>=8);
@@ -82,7 +82,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	if (pixel==NULL||x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis))
 		return -1;
 
-	adr=(uint8 *)LIBGGI_FB_LINEAR(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
+	adr=(uint8 *)LIBGGI_CURREAD(vis)+(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 
 	*pixel=adr[0]+(adr[1]<<8)+(adr[2]<<16);
 

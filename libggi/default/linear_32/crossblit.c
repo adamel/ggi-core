@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
@@ -36,7 +36,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 {
 	uint32 *srcp, *dstp;
 
-	ggi_directbuffer_t buf;
+	ggi_directbuffer buf;
         ggi_pixellinearbuffer *plb = NULL;
         	
 	/* search for a directbuffer where we can blit from faster ... */
@@ -96,7 +96,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 
 	
 	srcp = (uint32 *) plb->read;
-	dstp = (uint32 *) LIBGGI_FB_LINEAR(dst);
+	dstp = (uint32 *) LIBGGI_CURWRITE(dst);
 
 	srcp += LIBGGI_FB_WIDTH(src)*sy + sx;
 	dstp += LIBGGI_FB_WIDTH(dst)*dy + dx;

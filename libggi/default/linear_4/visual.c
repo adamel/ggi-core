@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1997 Jim Ursetto [ursetto@uiuc.edu]
+   Copyright (C) 1997 Jim Ursetto [murasaki@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -24,8 +24,6 @@
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
-	GGIdbinit(visual);
-	
 	/* Color mapping 
 	 */
 	visual->opcolor->mapcolor=GGImapcolor;

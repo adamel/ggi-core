@@ -190,9 +190,10 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 		case 0:
 #ifdef GGI_X_TARGET
 			strcpy(apiname  ,"display-x");
-#else
+#endif
+#ifdef GGI_XLIB_TARGET
 			strcpy(apiname  ,"display-xlib");
-#endif /* GGI_X_TARGET */
+#endif
 			strcpy(arguments,"");
 			return 0;
 		case 1: strcpy(apiname ,"generic-stubs"); 
@@ -200,7 +201,7 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 			return 0;
 #ifdef GGI_X_TARGET
                 case 2:
-			sprintf(apiname, "generic-linear-%d",  GT_ACCESS(LIBGGI_MODE(vis)->graphtype));
+			sprintf(apiname, "generic-linear-%d",  GT_SIZE(LIBGGI_MODE(vis)->graphtype));
                 	strcpy(arguments,"");
 			return 0;
 #endif /* GGI_X_TARGET */
@@ -222,10 +223,11 @@ static int _GGIdomode(ggi_visual *vis)
 #ifdef GGI_X_TARGET
 			fprintf(stderr, "display-x: Can't open the %s (%s) library.\n",				
 				sugname,args);
-#else
+#endif
+#ifdef GGI_XLIB_TARGET
 			fprintf(stderr,"display-xlib: Can't open the %s (%s) library.\n",
 				sugname,args);
-#endif /* GGI_X_TARGET */
+#endif
 			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
@@ -260,7 +262,8 @@ static int _GGIdomode(ggi_visual *vis)
 #ifdef GGI_X_TARGET
 	/* X can pan on a larger bitmap ;-) */
 	vis->opdraw->setorigin=GGIsetorigin;
-#else
+#endif
+#ifdef GGI_XLIB_TARGET
 	vis->opgc->gcchanged=GGIgcchanged;
 	 
 		/* pixels */
@@ -286,18 +289,20 @@ static int _GGIdomode(ggi_visual *vis)
 		/* text */
 /*	Not operational yet. */
 /*	vis->opdraw->putc=GGIputc; */
-#endif /* GGI_X_TARGET */
+#endif /* GGI_XLIB_TARGET */
         
 	return 0;
 }
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
-{ 
+{
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	XSizeHints hint;
 	unsigned int fg, bg;
 	XVisualInfo vinfo;
 	int rc;
+	void *fbaddr;
+	int i;
 	
 	if ((rc=GGIcheckmode(vis,tm))) return rc;
 
@@ -311,13 +316,23 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	_GGIbasiccheck(vis,tm,&vinfo);
 	
-	/* Fill in masks and shifts */
-	xhook->red_shift=_GGImaskgetshift(xhook->red_mask=vinfo.red_mask);
-	xhook->green_shift=_GGImaskgetshift(xhook->green_mask=vinfo.green_mask);
-	xhook->blue_shift=_GGImaskgetshift(xhook->blue_mask=vinfo.blue_mask);
-	DPRINT("Red,   shift: %ld, mask: 0x%x\n", xhook->red_shift, xhook->red_mask);
-	DPRINT("Green, shift: %ld, mask: 0x%x\n", xhook->green_shift, xhook->green_mask);
-	DPRINT("Blue,  shift: %ld, mask: 0x%x\n", xhook->blue_shift, xhook->blue_mask);
+	/* Fill in ggi_pixelformat and shifts */
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
+	xhook->red_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
+	xhook->green_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
+	xhook->blue_shift=_GGImaskgetshift(LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
+	LIBGGI_PIXFMT(vis)->depth=GT_DEPTH(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->size=GT_SIZE(tm->graphtype);
+	LIBGGI_PIXFMT(vis)->clut_mask = 0;
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		for (i=0; i < GT_DEPTH(tm->graphtype); i++)
+			LIBGGI_PIXFMT(vis)->clut_mask
+				= (LIBGGI_PIXFMT(vis)->clut_mask << 1) | 1;
+	}
+	
+	DPRINT("Red,   shift: %ld, mask: 0x%x\n", xhook->red_shift, LIBGGI_PIXFMT(vis)->red_mask);
+	DPRINT("Green, shift: %ld, mask: 0x%x\n", xhook->green_shift, LIBGGI_PIXFMT(vis)->green_mask);
+	DPRINT("Blue,  shift: %ld, mask: 0x%x\n", xhook->blue_shift, LIBGGI_PIXFMT(vis)->blue_mask);
 	
 #ifdef GGI_X_TARGET
 	xhook->xoff=xhook->yoff=0;
@@ -348,21 +363,19 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (xhook->ximage)
 		XDestroyImage(xhook->ximage);
 
+	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
 #ifndef NO_SHM
-	if (xhook->shminfo.shmid!=-1) {	
-		XShmDetach(xhook->display, &(xhook->shminfo));
-		DPRINT("Detach\n");
-		if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-			shmdt(LIBGGI_FB_LINEAR(vis));
+		if (xhook->shminfo.shmid!=-1) {	
+			XShmDetach(xhook->display, &(xhook->shminfo));
+			DPRINT("Detach\n");
+			if (LIBGGI_DBLIST(vis)->app.bufs[i]->write!=NULL) {
+				shmdt(LIBGGI_DBLIST(vis)->app.bufs[i]->write);
+			}
 		}
-	}
 #endif
-#endif /* GGI_X_TARGET */
-
-	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
+		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
 	}
+#endif /* GGI_X_TARGET */
 
 	xhook->window = XCreateSimpleWindow (xhook->display,
 				 RootWindow (xhook->display,xhook->screen),
@@ -381,7 +394,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (!xhook->tempgc)
 		xhook->tempgc = XCreateGC(xhook->display, xhook->window, 0, 0);
 	DPRINT("X-lib GCs allocated.\n");
-#else
+#endif
+#ifdef GGI_X_TARGET
 	DPRINT("X-lib GC allocated.\n");
 
 #ifndef NO_SHM
@@ -408,12 +422,12 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				tm->virt.x*tm->virt.y*vinfo.depth,
 				IPC_CREAT | 0777);
 
-		LIBGGI_FB_LINEAR(vis) = xhook->shminfo.shmaddr
+		fbaddr = xhook->shminfo.shmaddr
 			= xhook->ximage->data =
 			(char *) shmat(xhook->shminfo.shmid,0,0);
 		xhook->shminfo.readOnly=False;
 	
-		DPRINT("X: shmat success at %p.\n",LIBGGI_FB_LINEAR(vis));
+		DPRINT("X: shmat success at %p.\n", fbaddr);
 
 		/* Check if XShm is available */
 		shmerror = 0;
@@ -424,9 +438,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		XSetErrorHandler(oldshmerrorhandler);
 
 		if (shmerror) {
-			if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-				shmdt(LIBGGI_FB_LINEAR(vis));
-				LIBGGI_FB_LINEAR(vis)=NULL;
+			if (fbaddr!=NULL) {
+				shmdt(fbaddr);
 			}
 			if (xhook->ximage) {
 				XDestroyImage(xhook->ximage);
@@ -442,17 +455,16 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	if (! xhook->have_shm)
-#endif
+#endif /* ! NO_SHM */
 	{
-		LIBGGI_FB_LINEAR(vis)= 
-			(char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
-		DPRINT("X: Buffer allocated %p.\n",LIBGGI_FB_LINEAR(vis));
+		fbaddr = (char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
+		DPRINT("X: Buffer allocated %p.\n", fbaddr);
 
 		xhook->ximage = XCreateImage(
 			xhook->display, vinfo.visual, vinfo.depth,
 			ZPixmap, /* format */
 			0, 	 /* offset */
-			LIBGGI_FB_LINEAR(vis),	/* data */
+			fbaddr,	/* data */
 			tm->virt.x,tm->virt.y, /* size */
 			8,	/* bitmap_pad*/
 			0 
@@ -460,7 +472,17 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 		DPRINT("X: Image allocated.\n");
 	}
-#endif /* GGI_XLIB_TARGET */
+
+	/* Set up directbuffer */
+	_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+	LIBGGI_APPBUFS(vis)[0]->frame = 0;
+	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
+	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
+		= xhook->ximage->bytes_per_line;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+#endif /* GGI_X_TARGET */
 
 	XResizeWindow(xhook->display, xhook->window, tm->visible.x, tm->visible.y);
 	DPRINT("X: Resize.\n");

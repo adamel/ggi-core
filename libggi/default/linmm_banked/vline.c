@@ -2,8 +2,8 @@
    Graphics library for GGI.
 
    Copyright (C) 1998 Brian S. Julin - bri@calyx.com
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -32,9 +32,9 @@
 /********************************/
 int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 {
-  unsigned char *pixpt;
-  unsigned int w=LIBGGI_FB_WIDTH(vis);
-  unsigned int color = LIBGGI_GC_FGCOLOR(vis);
+	uint8 *pixpt;
+	unsigned int w=LIBGGI_FB_WIDTH(vis);
+	ggi_pixel color = LIBGGI_GC_FGCOLOR(vis);
 
 	/* Clipping */
 	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
@@ -48,39 +48,39 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 		h=(LIBGGI_GC(vis)->clipbr.y)-y;
 	}  
 
-  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
-  
-  /* Supports only 8, 16, 32 bit modes -- 
-     impossible to pixel nonaligned */ 
-  
-  for(;h--;pixpt+=w << LOGBYTPP) 
-    memcpy(pixpt, &color, 1 << LOGBYTPP);
+	pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	
+	/* Supports only 8, 16, 32 bit modes -- 
+	   impossible to pixel nonaligned */ 
+	
+	for(;h--;pixpt+=w << LOGBYTPP) 
+		memcpy(pixpt, &color, 1 << LOGBYTPP);
   
   return 0;
 }
 
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int h)
 {
-  unsigned char *pixpt;
-  unsigned int w=LIBGGI_FB_WIDTH(vis);
-  unsigned int color = LIBGGI_GC_FGCOLOR(vis);
-
-  pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
-  
-  /* Supports only 8, 16, 32 bit modes -- 
-     impossible to pixel nonaligned */ 
-  
-  for(;h--;pixpt+=w << LOGBYTPP) 
-    memcpy(pixpt, &color, 1 << LOGBYTPP);
-  
-  return 0;
+	uint8 *pixpt;
+	unsigned int w=LIBGGI_FB_WIDTH(vis);
+	ggi_pixel color = LIBGGI_GC_FGCOLOR(vis);
+	
+	pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
+	
+	/* Supports only 8, 16, 32 bit modes -- 
+	   impossible to pixel nonaligned */ 
+	
+	for(;h--;pixpt+=w << LOGBYTPP) 
+		memcpy(pixpt, &color, 1 << LOGBYTPP);
+	
+	return 0;
 }
 
 
 
 int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
-  unsigned char *pixpt, *buffer=(unsigned char *)buff;
+  uint8 *pixpt, *buffer=(uint8 *)buff;
   unsigned int w=LIBGGI_FB_WIDTH(vis);
 
 
@@ -111,7 +111,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 
 int _GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
-  unsigned char *pixpt, *buffer=(unsigned char *)buff;
+  uint8 *pixpt, *buffer=(uint8 *)buff;
   unsigned int w=LIBGGI_FB_WIDTH(vis);
 
   pixpt = BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP);
@@ -128,7 +128,7 @@ int _GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int h,void *buff)
 {
-  unsigned char *pixpt,*buffer=(unsigned char *)buff;
+  uint8 *pixpt,*buffer=(uint8 *)buff;
   unsigned int w=LIBGGI_FB_WIDTH(vis);
   
   CHECKXYH(vis,x,y,h);

@@ -77,7 +77,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 
   w = LIBGGI_FB_WIDTH(vis);
   
-  fb = ((FBTYPE *)LIBGGI_FB_LINEAR(vis)) + y1*w+x1;
+  fb = ((FBTYPE *)LIBGGI_CURWRITE(vis)) + y1*w+x1;
   
   if (dx==0) {
     if (sy<0)

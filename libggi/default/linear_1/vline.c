@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Vertical lines.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -33,7 +33,7 @@
 
 int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
-	unsigned char *adr;
+	uint8 *adr;
 	int i,sw,bm;
 
 	/* Clipping */
@@ -51,7 +51,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 	bm=(0x80>>(x&7));
 	sw=(LIBGGI_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
 	adr+=(x>>3)+y*sw;
 
 	if(LIBGGI_GC_FGCOLOR(vis)&1) 
@@ -64,12 +64,12 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 {
-	unsigned char *adr;
+	uint8 *adr;
 	int i,sw,bm;
 
 	bm=(0x80>>(x&7));
 	sw=(LIBGGI_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
 	adr+=(x>>3)+y*sw;
 
 	if(LIBGGI_GC_FGCOLOR(vis)&1) 
@@ -82,7 +82,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 
 int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 { 
-	unsigned char *adr,*buff=(unsigned char *)buffer;
+	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask=0x80,sw,i,bm;
 
 	/* Clipping */
@@ -101,7 +101,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 
 	bm=(0x80>>(x&7));
 	sw=(LIBGGI_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
 	adr+=(x>>3)+y*sw;
 
 	for (i=0;i<height;i++,adr+=sw) {
@@ -121,13 +121,13 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 
 int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 { 
-	unsigned char *adr,*buff=(unsigned char *)buffer;
+	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask,sw,i,bm;
 
 	if (x<0||y<0||x>=LIBGGI_FB_WIDTH(vis)||y+height>LIBGGI_FB_HEIGHT(vis)) return -1;
 
 	sw=(LIBGGI_FB_WIDTH(vis))>>3;
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURREAD(vis)));
 	adr+=(x>>3)+y*sw;
 
 	bm=(0x80>>(x&7));

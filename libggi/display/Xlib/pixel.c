@@ -87,7 +87,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 	*pixel=0;
 	if (geterror)
 		return -1;
-	memcpy(pixel, ximg->data, LIBGGI_FB_BPP(vis)/8);
+	memcpy(pixel, ximg->data, LIBGGI_PIXFMT(vis)->size/8);
 	XDestroyImage(ximg);
 
 	return 0;

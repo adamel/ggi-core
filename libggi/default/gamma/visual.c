@@ -2,7 +2,7 @@
    Graphics library for GGI.
    Generic Gamma Map driver
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Library General Public
@@ -38,9 +38,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	/* Gamma mapping 
 	 */
 	_GGInocols=256;
-	_GGIcolormap=(ggi_color *)malloc(sizeof(ggi_color)*256);
-	if (_GGIcolormap==NULL)
-		return -1;
+	_GGIcolormap=(ggi_color *)_ggi_malloc(sizeof(ggi_color)*256);
 
 	err=ioctl(visual->fd,(int)RAMDAC_GETCLUT,_GGIcolormap);
 	if (err<0) {

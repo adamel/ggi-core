@@ -2,7 +2,7 @@
    Generic 8, 16, 32 Banked Graphics library for GGI. Horizontal lines.
 
    Copyright (C) 1998 Brian S. Julin - bri@forcade.calyx.com
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -34,9 +34,9 @@
 
 int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-	unsigned int color;
+	ggi_pixel color;
 	unsigned int align;
-	unsigned char *pixpt;
+	uint8 *pixpt;
 
 	/* Clipping */
 	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) 
@@ -100,9 +100,9 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-	unsigned int color;
+	ggi_pixel color;
 	unsigned int align;
-	unsigned char *pixpt;
+	uint8 *pixpt;
 
 	color = LIBGGI_GC_FGCOLOR(vis);
 
@@ -154,7 +154,7 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 { 
-	unsigned char *pixpt,*buffer=(unsigned char *)buff;
+	uint8 *pixpt,*buffer=(uint8 *)buff;
 	unsigned int align;
 
 	/* Clipping */
@@ -164,7 +164,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
 		w-=diff;
-		buffer=((unsigned char *)buffer)+diff;
+		buffer=((uint8 *)buffer)+diff;
 	}
 	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
 		w=(LIBGGI_GC(vis)->clipbr.x)-x;
@@ -203,7 +203,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buff)
 { 
-	unsigned char *pixpt,*buffer=(unsigned char *)buff;
+	uint8 *pixpt,*buffer=(uint8 *)buff;
 	unsigned int align;
 
 	CHECKXYW(vis,x,y,w);

@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Mode management.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -45,7 +45,27 @@ void _ggi_mem_error(void) {
 
 void *_ggi_malloc(size_t siz)
 {
+	void *mem=calloc(1,siz);
+	
+	if (mem == NULL) {
+		_ggi_mem_error();
+	}
+	return mem;
+}
+
+void *_ggi_calloc(size_t siz)
+{
 	void *mem=calloc(1, siz);
+	
+	if (mem == NULL) {
+		_ggi_mem_error();
+	}
+	return mem;
+}
+
+void *_ggi_realloc(void *ptr, size_t siz)
+{
+	void *mem=realloc(ptr, siz);
 	
 	if (mem == NULL) {
 		_ggi_mem_error();
@@ -57,7 +77,6 @@ void *_ggi_malloc(size_t siz)
  * Creation and destruction of visuals *
  ***************************************/
 typedef int   (*__simp_int)(void);
-typedef void *(*__simp_ptr)(void);
 
 static void _ggiZapOpDisplay(ggi_visual *vis)
 {
@@ -67,13 +86,13 @@ static void _ggiZapOpDisplay(ggi_visual *vis)
 	_ggiCloseDL(vis,GGI_DL_OPDISPLAY);
 
 	if (vis->opdisplay==NULL)
-		vis->opdisplay=(struct ggi_visual_opdisplay *)malloc(sizeof(struct ggi_visual_opdisplay));
+		vis->opdisplay=(struct ggi_visual_opdisplay *)_ggi_malloc(sizeof(struct ggi_visual_opdisplay));
 	vis->opdisplay->version=GGI_VERSION_VISUAL_OPDISPLAY;
 	vis->opdisplay->dlhandle=NULL;
 
 	/** Display **/
 	funcarr=(__simp_int *)(&vis->opdisplay->null);
-	for (i=0;i<GGI_VERSION_FUNCS(vis->opdisplay->version);i++)
+	for (i=1;i<=GGI_OPDISPLAY_NUMFUNCS;i++)
 		funcarr[i]=_default_error;
 }
 
@@ -85,13 +104,13 @@ static void _ggiZapOpColor(ggi_visual *vis)
 	_ggiCloseDL(vis,GGI_DL_OPCOLOR);
 
 	if (vis->opcolor==NULL)
-		vis->opcolor=(struct ggi_visual_opcolor *)malloc(sizeof(struct ggi_visual_opcolor));
+		vis->opcolor=(struct ggi_visual_opcolor *)_ggi_malloc(sizeof(struct ggi_visual_opcolor));
 	vis->opcolor->version=GGI_VERSION_VISUAL_OPCOLOR;
 	vis->opcolor->dlhandle=NULL;
 
 	/** Color **/
 	funcarr=(__simp_int *)(&vis->opcolor->null);
-	for (i=0;i<GGI_VERSION_FUNCS(vis->opcolor->version);i++)
+	for (i=1;i<=GGI_OPCOLOR_NUMFUNCS;i++)
 		funcarr[i]=_default_error;
 	vis->opcolor->mapcolor=(ggi_pixel (*)(ggi_visual *, ggi_color *)) _default_zero;
 }
@@ -104,13 +123,13 @@ static void _ggiZapOpDraw(ggi_visual *vis)
 	_ggiCloseDL(vis,GGI_DL_OPDRAW);
 
 	if (vis->opdraw==NULL)
-		vis->opdraw=(struct ggi_visual_opdraw *)malloc(sizeof(struct ggi_visual_opdraw));
+		vis->opdraw=(struct ggi_visual_opdraw *)_ggi_malloc(sizeof(struct ggi_visual_opdraw));
 	vis->opdraw->version=GGI_VERSION_VISUAL_OPDRAW;
 	vis->opdraw->dlhandle=NULL;
 	
 	/** 2D **/
 	funcarr=(__simp_int *)(&vis->opdraw->null);
-	for (i=0;i<GGI_VERSION_FUNCS(vis->opdraw->version);i++)
+	for (i=1;i<=GGI_OPDRAW_NUMFUNCS;i++)
 		funcarr[i]=_default_error;
 
 	/* Exceptions...
@@ -125,13 +144,13 @@ static void _ggiZapOpGC(ggi_visual *vis)
 	_ggiCloseDL(vis,GGI_DL_OPGC);
 
 	if (vis->opgc==NULL)
-		vis->opgc=(struct ggi_visual_opgc *)malloc(sizeof(struct ggi_visual_opgc));
+		vis->opgc=(struct ggi_visual_opgc *)_ggi_malloc(sizeof(struct ggi_visual_opgc));
 	vis->opgc->version=GGI_VERSION_VISUAL_OPGC;
 	vis->opgc->dlhandle=NULL;
 	
 	/** GC **/
 	funcarr=(__simp_int *)(&vis->opgc->null);
-	for (i=0;i<GGI_VERSION_FUNCS(vis->opgc->version);i++)
+	for (i=1;i<=GGI_OPGC_NUMFUNCS;i++)
 		funcarr[i]=NULL;
 }
 
@@ -165,8 +184,9 @@ ggi_visual *_ggiNewVisual(void)
 
 	LIBGGI_DBLIST(vis)=_ggi_malloc(sizeof(ggi_db_internal));
 	LIBGGI_DBLIST(vis)->app.num=LIBGGI_DBLIST(vis)->priv.num=0;
-	LIBGGI_DBLIST(vis)->app.bufs=LIBGGI_DBLIST(vis)->priv.bufs=NULL;
+	LIBGGI_APPBUFS(vis)=LIBGGI_PRIVBUFS(vis)=NULL;
 
+	LIBGGI_CURFRAME(vis)=0;
 	LIBGGI_FLAGS(vis)=0;
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
 	LIBGGI_EVMASK(vis)=emAll;

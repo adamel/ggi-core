@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -61,7 +61,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
-	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size*width+7)/8/sizeof(uint8);
 
 	/* Pre-Clipping, so we don't call PutHline without need. */
 
@@ -87,7 +87,7 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 
 int GGIgetbox(ggi_visual *vis,int x,int y,int width,int length,void *buffer)
 { 
-	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	int rowadd = (LIBGGI_PIXFMT(vis)->size*width+7)/8/sizeof(uint8);
 
 	/* Unclipped - get */
 	while (length--) {

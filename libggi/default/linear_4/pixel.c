@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI. Pixels.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -40,7 +40,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
  	
 	/* Read-modify-write. */
 	
-	fb = (uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 	pel = *fb;
 
 	/* This does:
@@ -64,7 +64,7 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	
 	/* Read-modify-write. */
 	
-	fb = (uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 	pel = *fb;
 
 	/* This does:
@@ -87,7 +87,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	
 	CHECKXY(vis,x,y);
  	
-	fb = (uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	fb = (uint8 *)LIBGGI_CURWRITE(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 	pel = *fb;
 
 	xs = (x & 1) << 2;
@@ -107,7 +107,7 @@ int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 	
 	CHECKXY(vis,x,y);
  	
-	pel = *(uint8 *)LIBGGI_FB_LINEAR(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
+	pel = *(uint8 *)LIBGGI_CURREAD(vis)+y*(LIBGGI_FB_WIDTH(vis)>>1)+(x>>1);
 
 	xs = (x & 1) << 2;
 	*pixel = (ggi_pixel)((pel & (0x0f << xs)) >> (xs ^ 4)); 

@@ -56,7 +56,7 @@ static int do_getmmap(ggi_visual *vis)
 	size = _ggiSetupMode(vis);
 
 	if (size > 0) {
-		LIBGGI_FB_LINEAR(vis) = malloc(size);
+		LIBGGI_FB_LINEAR(vis) = _ggi_malloc(size);
 
 		if (LIBGGI_FB_LINEAR(vis) == NULL) {
 			DPRINT("display-monotext: Failed to mmap a "
@@ -136,7 +136,7 @@ static int do_setmode(ggi_visual *vis)
 	 * own (which then call on these backups to do the work).
 	 */
 
-	mt->mem_opdraw = malloc(sizeof(struct ggi_visual_opdraw));
+	mt->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
 
 	*mt->mem_opdraw = *vis->opdraw;
 

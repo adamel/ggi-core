@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
@@ -42,7 +42,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	MultiHook *mm;
 	char target[1024];
-
 
 	LIBGGI_FD(vis)=-1;
 
@@ -103,19 +102,18 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		args++;  /* skip ':' */
 	}
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->checkmode=GGIcheckmode;
-                vis->opdisplay->flush=GGIflush;                                 
-		vis->opdisplay->setflags=GGIsetflags;
-	}
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-		/* Has event management */
-		vis->opdisplay->eventpoll=GGIeventpoll;
-		vis->opdisplay->eventread=GGIeventread;
-	}
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+
+	/* Has mode management */
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->flush=GGIflush;                                 
+	vis->opdisplay->setflags=GGIsetflags;
+
+	/* Has event management */
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
 
 	vis->opgc->gcchanged=GGIgcchanged;
 
@@ -176,7 +174,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	}
 	
 	free(mm);
-	LIBGGI_PRIVATE(vis) = NULL;
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }

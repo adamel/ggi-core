@@ -54,7 +54,7 @@ static int do_getmmap(ggi_visual *vis)
 	size = _ggiSetupMode(vis);
 
 	if (size > 0) {
-		LIBGGI_FB_LINEAR(vis) = malloc(size);
+		LIBGGI_FB_LINEAR(vis) = _ggi_malloc(size);
 
 		if (LIBGGI_FB_LINEAR(vis) == NULL) {
 			DPRINT("display-trueemu: Failed to mmap a "
@@ -135,7 +135,7 @@ static int do_setmode(ggi_visual *vis)
 	 * own (which then call on these backups to do the work).
 	 */
 
-	th->mem_opdraw = malloc(sizeof(struct ggi_visual_opdraw));
+	th->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
 
 	*th->mem_opdraw = *vis->opdraw;
 
@@ -223,8 +223,8 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		mode->graphtype |= 24;
 	}
 
-	if (GT_ACCESS(mode->graphtype) == GT_AUTO) {
-		mode->graphtype |= 24 << GT_ACCESS_SHIFT;
+	if (GT_SIZE(mode->graphtype) == GT_AUTO) {
+		mode->graphtype |= 24 << GT_SIZE_SHIFT;
 	}
 
 	if ((mode->visible.x == GGI_AUTO) &&
@@ -285,8 +285,8 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	if ((GT_ACCESS(mode->graphtype) != 24) &&
-	    (GT_ACCESS(mode->graphtype) != 32)) {
+	if ((GT_SIZE(mode->graphtype) != 24) &&
+	    (GT_SIZE(mode->graphtype) != 32)) {
 
 		DPRINT("display-trueemu: graphtype "
 			"not supported (access not 24 or 32).\n");

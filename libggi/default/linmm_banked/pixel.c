@@ -2,8 +2,8 @@
    Generic Banked 8,16,32Bpp MMAP Graphics library for GGI. Pixels.
 
    Copyright (C) 1997 Brian S. Julin -- bri@forcade.calyx.com
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and

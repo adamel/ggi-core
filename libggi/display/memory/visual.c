@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -27,35 +27,37 @@
 
 #include "ggi-dl.h"
 
-/* 
- * We are guaranteed to have been checked already...
- */
+void _GGIfreedbs(ggi_visual *vis) {
+	int i;
+
+	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+		free(LIBGGI_APPBUFS(vis)[i]->write);
+		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+	}
+}
+
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	LIBGGI_FD(vis)=-1;
 
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+
 	DPRINT("display-memory coming up.\n");
 	
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->getapi =GGIgetapi;
-		vis->opdisplay->checkmode=GGIcheckmode;
-		vis->opdisplay->setflags=GGIsetflags;
-	}
-
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->getapi=GGIgetapi;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->setflags=GGIsetflags;
+	
 	return GGI_DL_OPDISPLAY;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	if (LIBGGI_FB_LINEAR(vis)!=NULL) {
-		free(LIBGGI_FB_LINEAR(vis));
-		LIBGGI_FB_LINEAR(vis)=NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
-	}
+	_GGIfreedbs(vis);
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }

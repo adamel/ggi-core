@@ -143,20 +143,16 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	XF86DGAForkApp(xhook->screen);
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->checkmode=GGIcheckmode;
-		vis->opdisplay->getapi=GGIgetapi;
-		vis->opdisplay->setflags=GGIsetflags;
-	}
+	/* Has mode management */
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->getapi=GGIgetapi;
+	vis->opdisplay->setflags=GGIsetflags;
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-		/* Has Event management */
-		vis->opdisplay->eventpoll=GGIeventpoll;
-		vis->opdisplay->eventread=GGIeventread;
-	}
+	/* Has Event management */
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
 
 	return GGI_DL_OPDISPLAY;
 }

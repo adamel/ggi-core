@@ -7,10 +7,13 @@
  *  It   does   not   export  user      functions.
  *  It   does   not   export  extension functions.
  *  It exports the following  internal  functions:
- *  * int         _ggiLoadConfig (const char *file)
+ *  * int         _ggiLoadConfig(const char *file)
+ *  * void        _ggiFreeConfig(void)
  *  * const char *_ggiMatchConfig(const char *name,const char *ver)
+ *  It exports the following global variables:
+ *  * ggi_dlconfig *_ggiMasterConfig
  * 
- *  Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+ *  Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
  * 
  *  If you do any modifications, I would like you to send diffs to me
  *  to allow for collecting a more and more complete set of drivers and
@@ -33,6 +36,15 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.5  1998/08/10 01:49:39  marcus
+ *	Continued adding the new DirectBuffer and pixelformat scheme.
+ *	Changed email-addresses to @ggi-project.org ones
+ *	Changed LIBGGI_* environment variables to GGI_*
+ *	Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
+ *	and made the default libs use those.
+ *	Added _ggi_calloc() and _ggi_realloc()
+ *	General cleanups
+ *	
  *	Revision 1.4  1998/07/09 21:16:30  marcus
  *	Plugged memoryleaks with _ggiLoadConfig()
  *	
@@ -160,7 +172,7 @@ int _ggiLoadConfig(const char *file)
 		while (!isspace(*cp)) *(bp++)=*(cp++);
 		*(bp)=0;
 		if (buff[0]!=CHAR_DIRDELIM) {
-			fname=(char *)malloc(strlen(buff)+strlen(root)+2);
+			fname=(char *)_ggi_malloc(strlen(buff)+strlen(root)+2);
 			strcpy(fname,root);
 			strcat(fname,STRING_DIRDELIM);
 			strcat(fname,buff);
@@ -169,7 +181,7 @@ int _ggiLoadConfig(const char *file)
 
 		/* Add the config entry....
 		 */	
-		dltmp=(ggi_dlconfig *)malloc(sizeof(ggi_dlconfig));
+		dltmp=(ggi_dlconfig *)_ggi_malloc(sizeof(ggi_dlconfig));
 		dltmp->name=name;
 		dltmp->filename=fname;
 		dltmp->version=NULL;
@@ -185,7 +197,7 @@ int _ggiLoadConfig(const char *file)
 			bp=buff;
 			while (!isspace(*cp)) *(bp++)=*(cp++);
 			*(bp)=0;
-			vtmp=(ggi_string_list *)malloc(sizeof(ggi_string_list));
+			vtmp=(ggi_string_list *)_ggi_malloc(sizeof(ggi_string_list));
 			vtmp->str=strdup(buff);
 			vtmp->next=dltmp->version;
 			dltmp->version=vtmp;

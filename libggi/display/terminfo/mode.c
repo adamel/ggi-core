@@ -187,7 +187,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 	}
 
 	fb_size = ( ( tm->graphtype == GT_TEXT16 ) ? 2 : 4 ) * tm->virt.x * tm->virt.y;
-	fb = malloc(fb_size);
+	fb = _ggi_malloc(fb_size);
 	LIBGGI_FB_LINEAR(vis) = fb;
 	LIBGGI_FB_LINEAR_SIZE(vis) = fb_size / ( ( tm->graphtype == GT_TEXT16 ) ? 2 : 4 );
 

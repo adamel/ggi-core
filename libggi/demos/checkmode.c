@@ -5,6 +5,15 @@
 **
 ** $Id$ 
 ** $Log$
+** Revision 1.5  1998/08/10 01:51:21  marcus
+** Continued adding the new DirectBuffer and pixelformat scheme.
+** Changed email-addresses to @ggi-project.org ones
+** Changed LIBGGI_* environment variables to GGI_*
+** Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
+** and made the default libs use those.
+** Added _ggi_calloc() and _ggi_realloc()
+** General cleanups
+**
 ** Revision 1.4  1998/07/14 19:15:42  marcus
 ** Fixed to work with the new graphtype scheme.
 **
@@ -105,7 +114,7 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 
 	if (verbose){
 		printf ("\n %d/%d:", GT_DEPTH(defaultgraphtypes[j]),
-			GT_ACCESS(defaultgraphtypes[j]));
+			GT_SIZE(defaultgraphtypes[j]));
 	}
 	/*printf("Checking %d %d %d %d ", x,y,xvir,yvir);*/
 
@@ -131,7 +140,7 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 			       suggest.visible.x,suggest.visible.y,
 			       suggest.virt.x,suggest.virt.y,
 			       GT_DEPTH(defaultgraphtypes[j]),
-			       GT_ACCESS(defaultgraphtypes[j]));
+			       GT_SIZE(defaultgraphtypes[j]));
 		} else {
 			if (GT_DEPTH(suggest.graphtype)
 			    > GT_DEPTH(defaultgraphtypes[j])) {
@@ -175,7 +184,7 @@ void checkstandardresolutions(void)
 		for (j=0;defaultgraphtypes[j]!=GT_INVALID;j++){
 			printf("%d/%d\t",
 			       GT_DEPTH(defaultgraphtypes[j]),
-			       GT_ACCESS(defaultgraphtypes[j]));
+			       GT_SIZE(defaultgraphtypes[j]));
 		}
 		printf("\n");
 	}

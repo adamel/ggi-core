@@ -1,13 +1,9 @@
 /* 
    Banked Access Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1997 Brian S. Julin -- bri@calyx.com
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -43,15 +39,14 @@
 #define BANK_PAGE_SIZE (32 * 1024) /* Later get from new ioctl */
 #define MMAP_PAGE_SIZE ((PAGE_SIZE > BANK_PAGE_SIZE) ? PAGE_SIZE : BANK_PAGE_SIZE)
 
-unsigned char *__localrfb=NULL;  /* Read only bank */
-unsigned char *__localwfb=NULL;  /* Write-only bank */
-unsigned char *__localafb=NULL;  /* Bank that anticipate ascending access */
-unsigned char *__localdfb=NULL;  /* Bank that anticipates descending access */
+uint8 *__localrfb=NULL;  /* Read only bank */
+uint8 *__localwfb=NULL;  /* Write-only bank */
+uint8 *__localafb=NULL;  /* Bank that anticipate ascending access */
+uint8 *__localdfb=NULL;  /* Bank that anticipates descending access */
 static int __localafb_len;
 static int __localdfb_len;
 static int __localrfb_len;
 static int __localwfb_len;
-static ggi_gc *_ggiGC=NULL;
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
@@ -76,7 +71,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
   };
 
 
-  __localafb=(unsigned char *)mmap(NULL,
+  __localafb=(uint8 *)mmap(NULL,
 				   __localafb_len,
 				   PROT_READ | PROT_WRITE,
 				   MAP_SHARED,
@@ -84,10 +79,10 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 4);
-  if ((long)(__localafb) == -1) { __localafb = (unsigned char *)NULL; }; 
+  if ((long)(__localafb) == -1) { __localafb = (uint8 *)NULL; }; 
 
 
-  __localdfb=(unsigned char *)mmap(NULL,
+  __localdfb=(uint8 *)mmap(NULL,
 				   __localdfb_len,
 				   PROT_READ | PROT_WRITE,
 				   MAP_SHARED,
@@ -95,10 +90,10 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 8);
-  if ((long)(__localdfb) == -1) { __localdfb = (unsigned char *)NULL; }; 
+  if ((long)(__localdfb) == -1) { __localdfb = (uint8 *)NULL; }; 
   
   
-  __localrfb=(unsigned char *)mmap(NULL,
+  __localrfb=(uint8 *)mmap(NULL,
 				   __localrfb_len,
 				   PROT_READ,
 				   MAP_SHARED,
@@ -106,10 +101,10 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 16);
-  if ((long)(__localrfb) == -1) { __localrfb = (unsigned char *)NULL; }; 
+  if ((long)(__localrfb) == -1) { __localrfb = (uint8 *)NULL; }; 
   
   
-  __localwfb=(unsigned char *)mmap(NULL,
+  __localwfb=(uint8 *)mmap(NULL,
 				   __localwfb_len,
 				   PROT_WRITE,
 				   MAP_SHARED,
@@ -117,7 +112,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 				   MMAP_TYPE_MMIO |
 				   MMAP_PER_REGION_TYPE| 
 				   MMAP_PRIVATE | 32);
-  if ((long)(__localwfb) == -1) { __localwfb = (unsigned char *)NULL; }; 
+  if ((long)(__localwfb) == -1) { __localwfb = (uint8 *)NULL; }; 
   
 
   /* Now attempt make-do with whatever the graphics hardware provided. */
@@ -145,48 +140,13 @@ int GGIdlinit(ggi_visual *visual,const char *version)
   DPRINT("afb=%p, dfb=%p, rfb=%p, wfb=%p\n",
 	 __localafb, __localdfb, __localrfb, __localwfb);
 
-	if (LIBGGI_GC(visual)==NULL) {
-		_ggiGC=malloc(sizeof(ggi_gc));
-		if (_ggiGC==NULL) {
-		  if (__localafb!=NULL)
-		    free(__localafb);
-		  if (__localdfb!=NULL && __localdfb!=__localafb)
-		    free(__localdfb);
-		  if (__localrfb!=NULL && __localrfb!=__localafb)
-		    free(__localrfb);
-		  if (__localwfb!=NULL && __localwfb!=__localafb
-		      && __localwfb!=__localdfb)
-		    free(__localwfb);
-		  return -1;
-		}
-
-		_ggiGC->version=0;
-/*		_ggiLockInit(_ggiGC);*/
-	}
-
-	if (LIBGGI_GC(visual)==NULL)
-		LIBGGI_GC(visual)=_ggiGC;
-
 	/* Linear framebuffer setup */
-	if (LIBGGI_FB_LINEAR(visual) != NULL) {
-	  munmap(LIBGGI_FB_LINEAR(visual), LIBGGI_FB_LINEAR_SIZE(visual));
+	if (LIBGGI_CURWRITE(visual) != NULL) {
+		munmap(LIBGGI_CURWRITE(visual), LIBGGI_FB_LINEAR_SIZE(visual));
 	}
-	LIBGGI_FB_LINEAR(visual) = BANKFB;
+	LIBGGI_CURREAD(visual) = LIBGGI_CURWRITE(visual) = BANKFB;
 	LIBGGI_FB_LINEAR_SIZE(visual) = BANKFB_LEN;
-	LIBGGI_FB_BPP(visual) = 8;
-	LIBGGI_FB_BPC(visual) = 8;
-	LIBGGI_FB_BPA(visual) = 0;
 
-	GGIdbinit(visual);
-
-	/* Color mapping 
-	 */
-
-	/* Positioning is not supported...
-	 */
-
-	/* Sprites aren't supported...
-	 */
 
 	/* Generic drawing
 	 */
@@ -236,13 +196,6 @@ int GGIdlcleanup(ggi_visual *visual)
 	    && __localwfb!=__localdfb) {
 	  munmap((char *)__localwfb,__localwfb_len); 
 	};
-	
-	if (LIBGGI_GC(visual)==_ggiGC) {
-	  /*		_ggiLockDestroy(LIBGGI_GC(visual));*/
-	  free(LIBGGI_GC(visual));
-	  LIBGGI_GC(visual)=NULL;
-	  _ggiGC=NULL;
-	}
 	
 	return 0;
 }

@@ -2,7 +2,7 @@
    Graphics library for GGI.
    Generic RAMDAC via IOCTL driver
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -53,9 +53,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 		return -1;
 	}
 
-	_GGIcolormap=(ggi_color *)malloc(sizeof(ggi_color)*256);
-	if (_GGIcolormap==NULL)
-		return -1;
+	_GGIcolormap=(ggi_color *)_ggi_malloc(sizeof(ggi_color)*256);
 
 	err=_ggiSendKGICommand(visual,(int)RAMDAC_GETCLUT,_GGIcolormap);
 	if (err<0) {

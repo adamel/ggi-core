@@ -192,21 +192,10 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->opcolor->setpalvec=GGIsetpalvec;
 	vis->opcolor->getpalvec=GGIgetpalvec;
 
-	/* This is just to trigger the initial setup. */
 	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
-		int x;
-		ggi_color *_GGIcolormap=malloc(256*sizeof(ggi_color));
-		for(x=0;x<256;x++)
-		{
-			_GGIcolormap[x].r=((x&0xe0)>>5)*0x2492;
-			_GGIcolormap[x].g=((x&0x1c)>>2)*0x2492;
-			_GGIcolormap[x].b=((x&0x03)   )*0x5555;
-		}
 		vis->opcolor->mapcolor=GGImapcolor;
 		vis->opcolor->setpalvec=GGIsetpalvec;
 		vis->opcolor->getpalvec=GGIgetpalvec;
-		GGIsetpalvec(vis,0,256,_GGIcolormap);
-		free(_GGIcolormap);
 	}
 
 	return 0;
@@ -254,7 +243,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		}
 
 		LIBGGI_FB_LINEAR_SIZE(vis) = tm->virt.x * tm->virt.y * depth/8;
-		LIBGGI_FB_LINEAR(vis) = malloc(LIBGGI_FB_LINEAR_SIZE(vis));
+		LIBGGI_FB_LINEAR(vis) = _ggi_malloc(LIBGGI_FB_LINEAR_SIZE(vis));
 		if(!LIBGGI_FB_LINEAR(vis)) {
 			fprintf(stderr, "display-tile: Out of memory for framebuffer\n");
 			return GGI_DL_ERROR;
@@ -302,7 +291,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	
 	/* Might be able to optimize better with a buffer ...
 	*/
-	tilehook->buf = malloc(maxbuf*depth/8);
+	tilehook->buf = _ggi_malloc(maxbuf*depth/8);
 	if(!tilehook->buf) {
 		fprintf(stderr, "display-tile: Out of memory for copybox buffer\n");
 		return GGI_DL_ERROR;

@@ -3,3 +3,4 @@
 * Implement ggi_pixelformat stuff in all targets
 * Allocate ggi_gc in the proper place
 * Fix usage of static variables in libs
+* Make all the linear-* libs use the proper stride value

@@ -1072,7 +1072,7 @@ int trueemuNewMode(ggi_visual *vis)
 	 * a happy coincidence that black is always at color number 0.
 	 */
 
-	if (GT_SCHEME(th->parent_gt) == GT_INDEXED) {
+	if (GT_SCHEME(th->parent_gt) == GT_PALETTE) {
 
 		ggiSetGCForeground(th->parent, 0);
 		ggiFillscreen(th->parent);

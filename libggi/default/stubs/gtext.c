@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1998 MenTaLguY - mentalg@geocities.com
    Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
 
@@ -75,7 +75,7 @@ int GGIputc(ggi_visual *vis,int x,int y,char c)
 		return -1;
 	}
 
-	return GGIblit2c(vis, x, y, 8, 8, font+((unsigned char)c<<3));
+	return GGIblit2c(vis, x, y, 8, 8, font+((uint8)c<<3));
 }
 
 /* Write a null-terminated string of characters, returns the number of

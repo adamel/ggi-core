@@ -3,7 +3,7 @@
 
    Copyright (C) 1998 Marcus Sundberg - marcus@ggi-project.org
    Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -72,7 +72,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			}
 
 			/* else islinear */
-			sprintf(apiname, "generic-linear-%d", GT_ACCESS(LIBGGI_MODE(vis)->graphtype));
+			sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_MODE(vis)->graphtype));
 			strcpy(arguments,"");
 			return 0;
 	}
@@ -181,7 +181,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 		int x;
 		SVGA_PRIV(vis)->nocols=256;
-		SVGA_PRIV(vis)->colormap=malloc(256*sizeof(ggi_color));
+		SVGA_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
 		for(x=0;x<SVGA_PRIV(vis)->nocols;x++)
 			{
 				SVGA_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;

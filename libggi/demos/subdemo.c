@@ -1,6 +1,6 @@
 /*
  * demo.c - (c) 1997 Andreas Beck   becka@sunserver1.rz.uni-duesseldorf.de
- *              1997 Jason McMullan jmcc@ontv.com
+ *              1997 Jason McMullan jmcc@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a 
  * reference programming example.

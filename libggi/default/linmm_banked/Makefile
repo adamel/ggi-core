@@ -17,7 +17,7 @@
 #
 # ----------------------------------------------------------------------------
 
-SOURCES= db.c visual.c pixel.c hline.c vline.c
+SOURCES= visual.c pixel.c hline.c vline.c
 
 .DEFAULT : linmm_banked.h
 

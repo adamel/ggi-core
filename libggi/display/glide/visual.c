@@ -22,14 +22,6 @@
 #include "glidevisual.h"
 #include "ggi-dl.h"
 
-int        _GGIbpc = 0;
-int        _GGInocols = 0;
-ggi_color *_GGIcolormap = NULL;
-
-/* 
-** We are guaranteed to have been checked already...
-*/
-
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
 	struct glide_hooks *glideinfo;
@@ -38,33 +30,18 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	grGlideInit();
 	grSstSelect(0);
 	
-	LIBGGI_PRIVATE(vis) = glideinfo = malloc(sizeof(struct glide_hooks));
-	if (LIBGGI_PRIVATE(vis) == NULL)
-	{
-		
-		return GGI_DL_ERROR;
-	}
+	LIBGGI_PRIVATE(vis) = glideinfo = _ggi_malloc(sizeof(struct glide_hooks));
+	/* Has mode management */
+	vis->opdisplay->flush = GGIflush;
+	vis->opdisplay->getmode = GGIgetmode;
+	vis->opdisplay->setmode = GGIsetmode;
+	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->setflags = GGIsetflags;
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) 
-	{
-		/* Has mode management */
-		vis->opdisplay->flush = GGIflush;
-		vis->opdisplay->getmode = GGIgetmode;
-		vis->opdisplay->setmode = GGIsetmode;
-		vis->opdisplay->checkmode = GGIcheckmode;
-		vis->opdisplay->setflags = GGIsetflags;
-	}
-
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) 
-	{
-		/* Has Event management */
-		vis->opdisplay->eventpoll = GGIeventpoll;
-		vis->opdisplay->eventread = GGIeventread;
-	}
+	/* Has Event management */
+	vis->opdisplay->eventpoll = GGIeventpoll;
+	vis->opdisplay->eventread = GGIeventread;
 	
-/*	vis->opdraw->setsplitline = GGIsetsplitline;*/
-	vis->opdraw->setorigin = GGIsetorigin;
-
 	return GGI_DL_OPDISPLAY | GGI_DL_OPDRAW;
 }
 

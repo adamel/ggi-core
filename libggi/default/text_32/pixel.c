@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI. Pixels.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1998 MenTaLguY - mentalg@geocities.com
    Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
 
@@ -28,7 +28,7 @@
 #include "ggi-dl.h"
 
 #define PIXEL_ADDR(vis, x, y)  \
-	((uint32 *) LIBGGI_FB_LINEAR(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
+	((uint32 *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
 
 int GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
@@ -54,6 +54,10 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_uint col)
 
 	return 0;
 }
+
+#undef PIXEL_ADDR
+#define PIXEL_ADDR(vis, x, y)  \
+	((uint32 *) LIBGGI_CURREAD(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
 
 int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_uint *pixel)
 { 

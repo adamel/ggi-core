@@ -1,7 +1,7 @@
 /* 
  *  Graphics library for GGI. Mode management.
  *
- *  Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+ *  Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
  *
  *  If you do any modifications, I would like you to send diffs to me
  *  to allow for collecting a more and more complete set of drivers and
@@ -24,6 +24,15 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.14  1998/08/10 01:49:47  marcus
+ *	Continued adding the new DirectBuffer and pixelformat scheme.
+ *	Changed email-addresses to @ggi-project.org ones
+ *	Changed LIBGGI_* environment variables to GGI_*
+ *	Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
+ *	and made the default libs use those.
+ *	Added _ggi_calloc() and _ggi_realloc()
+ *	General cleanups
+ *	
  *	Revision 1.13  1998/08/08 11:48:23  marcus
  *	Added new DirectBuffer scheme and ggi_pixelformat
  *	Removed all messing with ggi_gc from the generic driverlibs,

@@ -66,7 +66,7 @@ typedef ggi_uint ggi_flags;
 	
 /* Pixelformat for ggiGet/Put* buffers and pixellinearbuffers */
 typedef struct {
-	int		bits;		/* Number of significant bits */
+	int		depth;		/* Number of significant bits */
 	int		size;		/* Physical size in bits */
 
 	ggi_pixel	red_mask;	/* Bitmask of red bits */
@@ -86,6 +86,7 @@ typedef struct {
 #define GGI_PF_REVERSE_ENDIAN	0x01
 #define GGI_PF_HIGHBIT_RIGHT	0x02
 #define GGI_PF_HAM		0x04
+#define GGI_PF_EXTENDED		0x08
 
 /***************************************************************
  * DirectBuffer

@@ -20,6 +20,15 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.6  1998/08/10 01:49:40  marcus
+ *	Continued adding the new DirectBuffer and pixelformat scheme.
+ *	Changed email-addresses to @ggi-project.org ones
+ *	Changed LIBGGI_* environment variables to GGI_*
+ *	Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
+ *	and made the default libs use those.
+ *	Added _ggi_calloc() and _ggi_realloc()
+ *	General cleanups
+ *	
  *	Revision 1.5  1998/08/08 17:10:20  marcus
  *	General cleanup of structures.
  *	
@@ -83,8 +92,7 @@ ggi_directbuffer *_ggi_db_get_new(void)
 int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf)
 {
 	dbl->num++;
-	if ((dbl->bufs = realloc(dbl->bufs, dbl->num)) == NULL)
-		_ggi_mem_error();
+	dbl->bufs = _ggi_realloc(dbl->bufs, dbl->num);
 	dbl->bufs[dbl->num-1] = buf;
 
 	return dbl->num;
@@ -99,8 +107,7 @@ int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 		free(dbl->bufs);
 		dbl->bufs = NULL;
 	} else {
-		if ((dbl->bufs = realloc(dbl->bufs, dbl->num)) == NULL)
-			_ggi_mem_error();
+		dbl->bufs = _ggi_realloc(dbl->bufs, dbl->num);
 	}
 	
 	return dbl->num;
@@ -110,13 +117,12 @@ int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
 int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx)
 {
 	dst->num++;
-	if ((dst->bufs = realloc(dst->bufs, dst->num)) == NULL)
-		_ggi_mem_error();
+	dst->bufs = _ggi_realloc(dst->bufs, dst->num);
 	dst->bufs[dst->num-1] = src->bufs[idx];
 	src->num--;
 	memcpy(src->bufs+idx, src->bufs+idx+1, src->num-idx);
-	if ((src->bufs = realloc(src->bufs, src->num)) == NULL)
-		_ggi_mem_error();
+	src->bufs = _ggi_realloc(src->bufs, src->num);
+
 	return dst->num;
 }
 

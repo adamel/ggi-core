@@ -52,11 +52,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		return -1;
 	}
 
-	LIBGGI_PRIVATE(vis) = tilehook = malloc(sizeof(struct TileHooks));
-	if (! tilehook) {
-		fprintf(stderr,"display-tile: Out of memory allocating TileHooks.\n");
-		return GGI_DL_ERROR;
-	}
+	LIBGGI_PRIVATE(vis) = tilehook = _ggi_malloc(sizeof(struct TileHooks));
 
 	tilehook->buf=NULL;
 	tilehook->isasync=1;
@@ -148,24 +144,21 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		MANSYNC_CHILD_INIT(vis);
 #endif
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->checkmode=GGIcheckmode;
-		vis->opdisplay->getapi=GGIgetapi;
-		vis->opdisplay->setflags=GGIsetflags;
-		
-		if(tilehook->use_db)
-			vis->opdisplay->flush=GGIflush_db;
-		else
-			vis->opdisplay->flush=GGIflush;
-	}
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-		/* Has event management */
-		vis->opdisplay->eventpoll=GGIeventpoll;
-		vis->opdisplay->eventread=GGIeventread;
-	}
+	/* Has mode management */
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->getapi=GGIgetapi;
+	vis->opdisplay->setflags=GGIsetflags;
+	
+	if(tilehook->use_db)
+		vis->opdisplay->flush=GGIflush_db;
+	else
+		vis->opdisplay->flush=GGIflush;
+
+	/* Has event management */
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
 
 	return GGI_DL_OPDISPLAY;
 }

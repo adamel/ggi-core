@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1998 MenTaLguY - mentalg@geocities.com	
    Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
 
@@ -28,7 +28,7 @@
 #include "ggi-dl.h"
 
 #define PIXEL_ADDR(vis, x, y)  \
-        ((uint16 *) LIBGGI_FB_LINEAR(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
+        ((uint16 *) LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_WIDTH(vis) + x)
 
 int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
 {

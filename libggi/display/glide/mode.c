@@ -28,21 +28,6 @@
 #include "ggi-dl.h"
 #include "glidevisual.h"
 
-extern int        _GGIbpc;
-extern int        _GGInocols;
-extern ggi_color *_GGIcolormap;
-
-int GGIsetorigin(ggi_visual *vis, int x, int y)
-{
-	return -1;
-}
-
-int GGIsetsplitline(ggi_visual *vis, int y)
-{
-	
-	return -1;
-}
-
 int GGIdoflush(struct glide_hooks *glidehook)
 {
 
@@ -83,7 +68,7 @@ static const char *_GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 	}
 	
 	LIBGGI_FB_LINEAR_SIZE(vis) = size;
-	LIBGGI_FB_LINEAR(vis) = malloc(size);
+	LIBGGI_FB_LINEAR(vis) = _ggi_malloc(size);
 	
 	if (LIBGGI_FB_LINEAR(vis) == NULL)
 	{
@@ -216,7 +201,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	/* FIXME: Allocate the proper size for the bit depth,
 	** not always 32
 	*/
-	LIBGGI_FB_LINEAR(vis) = (char *)malloc(mode->virt.x * mode->virt.y * 32);
+	LIBGGI_FB_LINEAR(vis) = (char *)_ggi_malloc(mode->virt.x * mode->virt.y * 32);
 	glidehook->data = LIBGGI_FB_LINEAR(vis);
 	DPRINT("GLIDE: Buffer allocated %p", LIBGGI_FB_LINEAR(vis));
 	

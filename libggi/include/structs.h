@@ -14,9 +14,9 @@
 /* Create a OP version number from the revision
  * (ABI compatability) and number of functions
  */
-#define	GGI_VERSION_MK(num_funcs)	  ((GGI_VERSION_DLL<<16)|num_funcs)
-#define GGI_VERSION_REV(vers)		  (((unsigned int)vers)>>16)
-#define GGI_VERSION_FUNCS(vers)	  ((vers) & 0xFFFF)
+#define	GGI_VERSION_MK(num_funcs)	((GGI_VERSION_DLL<<16)|num_funcs)
+#define GGI_VERSION_REV(vers)		(((unsigned int)vers)>>16)
+#define GGI_VERSION_FUNCS(vers)		((vers) & 0xFFFF)
 
 #define GGI_GCCHANGED_FG	(1<<0)
 #define GGI_GCCHANGED_BG	(1<<1)
@@ -102,6 +102,7 @@ typedef struct ggi_visual {
 	ggi_mutex	  mutex;	/* Lock when changing.. */
 	struct ggi_visual *next;	/* Next one in the list... */
 
+	int		curframe;	/* Currently active frame */
 	ggi_flags	flags;	/* Flags */
 	int		fd;	/* File descriptor of device/fifo/file */
 	int		select_fd;/* Filedescriptor that apps can 
@@ -115,7 +116,7 @@ typedef struct ggi_visual {
 	struct ggi_visual_opgc      *opgc;	/* GC operations */
 	void  			    *opdummy[6];/* For future expansion */
 
-	/* Some misc data items [10/10] */
+	/* Some misc data items [11] */
 	ggi_mode	*mode;		/* Current mode */
 	ggi_pixelformat	*pixfmt;	/* Format of the pixels */
 	ggi_gc		*gc;		/* Graphics context */
@@ -156,14 +157,16 @@ typedef struct ggi_visual {
 #define GGI_DLPRIVFUNC_SYM "GGIdlprivfunc"
 
 /* Display and mode setting management
- * Increment the function number every time you add a function.
+ * Increment the version number every time you change/add a function.
  */
 #define GGI_VERSION_VISUAL_OPDISPLAY GGI_VERSION_MK(1)
+#define GGI_OPDISPLAY_NUMFUNCS 20
 struct ggi_visual_opdisplay {
 	unsigned int	version;
 	ggi_dlhandle_l 	*dlhandle;
 
 	void		*dummy;	/* For future expansion */
+	void		*null;	/* Start of functions */
 
 /*------- Section: Misc management (4/10 slots) -------------*/
 	/* Flush all pending accel events */
@@ -200,14 +203,16 @@ struct ggi_visual_opdisplay {
 };
 
 /* Color and palette management
- * Increment the function number every time you add a function.
+ * Increment the version number every time you change/add a function.
  */
 #define GGI_VERSION_VISUAL_OPCOLOR GGI_VERSION_MK(1)
+#define GGI_OPCOLOR_NUMFUNCS 20
 struct ggi_visual_opcolor {
 	unsigned int	version;
 	ggi_dlhandle_l 	*dlhandle;
 
 	void		*dummy;	/* For future expansion */
+	void		*null;	/* Start of functions */
 
 /*------- Section: Color (6/10 slots) -------------*/
 	/* Map a color into a ggi_pixel - used for the drawinfo structure */	
@@ -250,15 +255,17 @@ struct ggi_visual_opcolor {
 };
 
 
-/* 2D Drawing functions
- * Increment the function number every time you add a function.
+/* Drawing functions
+ * Increment the version number every time you change/add a function.
  */
 #define GGI_VERSION_VISUAL_OPDRAW	GGI_VERSION_MK(1)
+#define GGI_OPDRAW_NUMFUNCS 55
 struct ggi_visual_opdraw {
 	unsigned int	version;
 	ggi_dlhandle_l 	*dlhandle;
 
 	void		*dummy;	/* For future expansion */
+	void		*null;	/* Start of functions */
 
 /*------- Section: Framebuffer (3/10 slots) -------------*/
 	/* Open fb */
@@ -316,14 +323,16 @@ struct ggi_visual_opdraw {
 };
 
 /* GC operation
- * Increment the function number every time you add a function.
+ * Increment the version number every time you change/add a function.
  */
 #define GGI_VERSION_VISUAL_OPGC	GGI_VERSION_MK(1)
+#define GGI_OPGC_NUMFUNCS 5
 struct ggi_visual_opgc {
 	unsigned int	version;
 	ggi_dlhandle_l 	*dlhandle;
 
 	void		*dummy;	/* For future expansion */
+	void		*null;	/* Start of functions */
 
 /*------- Section: Misc (1/5 slots) -------------*/
 	/* Report gc changes */

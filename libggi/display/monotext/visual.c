@@ -158,24 +158,16 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* override stuff */
 	
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-
-		/* Has mode management */
-
-		vis->opdisplay->getmode = GGIgetmode;
-		vis->opdisplay->setmode = GGIsetmode;
-		vis->opdisplay->checkmode = GGIcheckmode;
-                vis->opdisplay->flush = GGIflush;
-	}
+	/* Has mode management */
 	
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-
-		/* Has event management */
-
-		vis->opdisplay->eventpoll = GGIeventpoll;
-		vis->opdisplay->eventread = GGIeventread;
-	}
-
+	vis->opdisplay->getmode = GGIgetmode;
+	vis->opdisplay->setmode = GGIsetmode;
+	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->flush = GGIflush;
+	
+	vis->opdisplay->eventpoll = GGIeventpoll;
+	vis->opdisplay->eventread = GGIeventread;
+	
 	DPRINT("display-monotext: GGIdlinit succeeded.\n");
 
 	return GGI_DL_OPDISPLAY;

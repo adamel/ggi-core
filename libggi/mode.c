@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Mode management.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -228,7 +228,7 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 /* print mode      */
 /*******************/
 
-#define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,GT_DEPTH(m->graphtype),GT_ACCESS(m->graphtype)
+#define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,GT_DEPTH(m->graphtype),GT_SIZE(m->graphtype)
 
 
 int ggiSPrintMode(char * s, ggi_mode * m)

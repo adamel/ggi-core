@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -38,7 +38,7 @@ int GGIfillscreen(ggi_visual *vis)
 	    LIBGGI_GC(vis)->cliptl.y==0 &&
 	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_FB_WIDTH(vis) &&
 	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_FB_HEIGHT(vis))
-		memset((unsigned char *)(LIBGGI_FB_LINEAR(vis)),
+		memset((uint8 *)(LIBGGI_CURWRITE(vis)),
 		       -(LIBGGI_GC_FGCOLOR(vis)&1)+0x100,
 		       LIBGGI_FB_WIDTH(vis)*LIBGGI_FB_HEIGHT(vis)>>3);
  	else

@@ -62,6 +62,8 @@ int _ggiSendKGICommand(ggi_visual_t vis,int cmd,void *arg);
 
 /* visual.c */
 void *_ggi_malloc(size_t siz);
+void *_ggi_calloc(size_t siz);
+void *_ggi_realloc(void *ptr, size_t siz);
 void _ggi_mem_error(void);
 void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 
@@ -70,22 +72,29 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGI_EXT(vis,extid)	(vis->extlist[(extid)].private)
 
+#define LIBGGI_CURFRAME(vis)	(vis->curframe)
+#define LIBGGI_FLAGS(vis)	(vis->flags)
 #define LIBGGI_FD(vis)		(vis->fd)
+#define LIBGGI_SELECT_FD(vis)	(vis->select_fd)
+#define LIBGGI_EVMASK(vis)	(vis->evmask)
+
+#define LIBGGI_MODE(vis)	(vis->mode)
+#define LIBGGI_PIXFMT(vis)	(vis->pixfmt)
 #define LIBGGI_GC(vis)		(vis->gc)
 #define LIBGGI_GC_FGCOLOR(vis)	(vis->gc->fg_color)
 #define LIBGGI_GC_BGCOLOR(vis)	(vis->gc->bg_color)
-#define LIBGGI_EVQUEUE(vis)	(vis->evqueue)
-#define LIBGGI_EVMASK(vis)	(vis->evmask)
-#define LIBGGI_PRIVATE(vis)	(vis->targetpriv)
-#define LIBGGI_DLHANDLE(vis)	(vis->dlhandle)
-#define LIBGGI_PIXFMT(vis)	(vis->pixfmt)
 #define LIBGGI_DBLIST(vis)	(vis->dblist)
-#define LIBGGI_FLAGS(vis)	(vis->flags)
-#define LIBGGI_MODE(vis)	(vis->mode)
-#define LIBGGI_SELECT_FD(vis)	(vis->select_fd)
+#define LIBGGI_APPBUFS(vis)	(vis->dblist->app.bufs)
+#define LIBGGI_PRIVBUFS(vis)	(vis->dblist->priv.bufs)
+#define LIBGGI_CURREAD(vis)	(LIBGGI_APPBUFS(vis)[vis->curframe]->read)
+#define LIBGGI_CURWRITE(vis)	(LIBGGI_APPBUFS(vis)[vis->curframe]->write)
+
+#define LIBGGI_EVQUEUE(vis)	(vis->evqueue)
+#define LIBGGI_DLHANDLE(vis)	(vis->dlhandle)
+#define LIBGGI_PRIVATE(vis)	(vis->targetpriv)
 
 #define LIBGGI_FB_DEPTH(vis)	GT_DEPTH(vis->mode->graphtype)
-#define LIBGGI_FB_ACCESS(vis)	GT_ACCESS(vis->mode->graphtype)
+#define LIBGGI_FB_ACCESS(vis)	GT_SIZE(vis->mode->graphtype)
 #define LIBGGI_FB_WIDTH(vis)	(vis->mode->visible.x)
 #define LIBGGI_FB_HEIGHT(vis)	(vis->mode->visible.y)
 

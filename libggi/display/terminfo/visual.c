@@ -66,8 +66,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	DPRINT("display-terminfo: initializing %s on %s.\n", term_type, ( ( *term_path == '\000' ) ? "stdin/stdout" : term_path ));
 
-	tiinfo = (struct TIhooks *)malloc(sizeof(struct TIhooks));
-	if ( tiinfo == NULL ) return GGI_DL_ERROR;
+	tiinfo = (struct TIhooks *)_ggi_malloc(sizeof(struct TIhooks));
 
 	tiinfo->origin.x = tiinfo->origin.y = 0;
 	tiinfo->splitline = 0;
@@ -188,19 +187,15 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	LIBGGI_FB_LINEAR(vis) = NULL;
 
 	/* mode management */
-	if ( GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10 ) {
-		vis->opdisplay->flush     = GGIflush;
-		vis->opdisplay->getmode   = GGIgetmode;
-		vis->opdisplay->setmode   = GGIsetmode;
-		vis->opdisplay->checkmode = GGIcheckmode;
-		vis->opdisplay->setflags  = GGIsetflags;
-	}
+	vis->opdisplay->flush     = GGIflush;
+	vis->opdisplay->getmode   = GGIgetmode;
+	vis->opdisplay->setmode   = GGIsetmode;
+	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->setflags  = GGIsetflags;
 
 	/* event management */
-	if ( GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15 ) {
-		vis->opdisplay->eventpoll = GGIeventpoll;
-		vis->opdisplay->eventread = GGIeventread;
-	}
+	vis->opdisplay->eventpoll = GGIeventpoll;
+	vis->opdisplay->eventread = GGIeventread;
 
 	return GGI_DL_OPDISPLAY;
 }

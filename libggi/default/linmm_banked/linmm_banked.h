@@ -24,10 +24,10 @@
  * ------------------------------------------------------------------------
  */ 
 
-extern unsigned char *__localafb;
-extern unsigned char *__localdfb;
-extern unsigned char *__localrfb;
-extern unsigned char *__localwfb;
+extern uint8 *__localafb;
+extern uint8 *__localdfb;
+extern uint8 *__localrfb;
+extern uint8 *__localwfb;
 
 /* Later these get fed from visual.c or CHECKXY global variables */
 #define BANKFB __localafb

@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -34,12 +34,12 @@
 int GGIfillscreen(ggi_visual *vis)
 {
 	DPRINT("fillscreen: fb=%p, fg=0x%.2x, width=%d, height=%d\n",
-		LIBGGI_FB_LINEAR(vis),LIBGGI_GC_FGCOLOR(vis),LIBGGI_FB_WIDTH(vis),LIBGGI_FB_HEIGHT(vis));
+		LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),LIBGGI_FB_WIDTH(vis),LIBGGI_FB_HEIGHT(vis));
 	if (LIBGGI_GC(vis)->cliptl.x==0 &&
 	    LIBGGI_GC(vis)->cliptl.y==0 &&
 	    LIBGGI_GC(vis)->clipbr.x==LIBGGI_FB_WIDTH(vis) &&
 	    LIBGGI_GC(vis)->clipbr.y==LIBGGI_FB_HEIGHT(vis))
-		memset(LIBGGI_FB_LINEAR(vis),LIBGGI_GC_FGCOLOR(vis),
+		memset(LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),
 				 LIBGGI_FB_WIDTH(vis)*LIBGGI_FB_HEIGHT(vis)); 
 	else
 		ggiDrawBox(vis, LIBGGI_GC(vis)->cliptl.x,LIBGGI_GC(vis)->cliptl.y,

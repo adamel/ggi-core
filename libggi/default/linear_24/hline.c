@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Horizontal lines.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -33,8 +33,8 @@
 
 int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-	unsigned int colors[3],*bla,i;
-	unsigned char *colp =(unsigned char *)colors, *foo;
+	uint32 colors[3],*bla,i;
+	uint8 *colp =(uint8 *)colors, *foo;
 	
 	/* Clipping */
 	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
@@ -48,7 +48,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	}
 	if (w<=0) return 0;
 
-	foo=(unsigned char *)LIBGGI_FB_LINEAR(vis)+
+	foo=(uint8 *)LIBGGI_CURWRITE(vis)+
 		(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 	while(((x)&3)&&w)
 	{  
@@ -63,14 +63,14 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>8);
 		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 	}
-	bla=(unsigned int *)foo;
+	bla=(uint32 *)foo;
 	while (w>3) {
 		*bla++=colors[0];
 		*bla++=colors[1];
 		*bla++=colors[2];
 		w-=4;
 	};
-	foo=(unsigned char *)bla;
+	foo=(uint8 *)bla;
 	while (w) {
 		*foo++=(LIBGGI_GC_FGCOLOR(vis));
 		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>8);
@@ -82,10 +82,10 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-	unsigned int colors[3],*bla,i;
-	unsigned char *colp =(unsigned char *)colors, *foo;
+	uint32 colors[3],*bla,i;
+	uint8 *colp =(uint8 *)colors, *foo;
 	
-	foo=(unsigned char *)LIBGGI_FB_LINEAR(vis)+
+	foo=(uint8 *)LIBGGI_CURWRITE(vis)+
 		(y*LIBGGI_FB_WIDTH(vis)+x)*3;
 	while(((x)&3)&&w)
 	{  
@@ -100,14 +100,14 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>8);
 		*colp++=(LIBGGI_GC_FGCOLOR(vis)>>16);
 	}
-	bla=(unsigned int *)foo;
+	bla=(uint32 *)foo;
 	while (w>3) {
 		*bla++=colors[0];
 		*bla++=colors[1];
 		*bla++=colors[2];
 		w-=4;
 	};
-	foo=(unsigned char *)bla;
+	foo=(uint8 *)bla;
 	while (w) {
 		*foo++=(LIBGGI_GC_FGCOLOR(vis));
 		*foo++=(LIBGGI_GC_FGCOLOR(vis)>>8);
@@ -133,7 +133,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 		w=(LIBGGI_GC(vis)->clipbr.x)-x;
 	}
 	if (w>0) {
-		memcpy((unsigned char *)LIBGGI_FB_LINEAR(vis)+
+		memcpy((uint8 *)LIBGGI_CURWRITE(vis)+
 		       (y*LIBGGI_FB_WIDTH(vis)+x)*3,buffer,w*3);
 	}
 	return 0;
@@ -143,7 +143,7 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
 	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	memcpy(buffer,(unsigned char *)LIBGGI_FB_LINEAR(vis)+
+	memcpy(buffer,(uint8 *)LIBGGI_CURREAD(vis)+
 	       (y*LIBGGI_FB_WIDTH(vis)+x)*3,w*3);
 
 	return 0;

@@ -1,7 +1,7 @@
 /* 
  *  Graphics library for GGI.
  * 
- *  Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+ *  Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
  * 
  *  If you do any modifications, I would like you to send diffs to me
  *  to allow for collecting a more and more complete set of drivers and
@@ -24,6 +24,15 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.11  1998/08/10 01:49:45  marcus
+ *	Continued adding the new DirectBuffer and pixelformat scheme.
+ *	Changed email-addresses to @ggi-project.org ones
+ *	Changed LIBGGI_* environment variables to GGI_*
+ *	Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
+ *	and made the default libs use those.
+ *	Added _ggi_calloc() and _ggi_realloc()
+ *	General cleanups
+ *	
  *	Revision 1.10  1998/08/05 03:07:12  steve
  *	ggiSetFlags() are now passed onto targets; major mansync cleanups and fixes (possible to use multiple mansync visuals at once)
  *	
@@ -239,13 +248,13 @@ int ggiInit(void)
 	_ggiVisuals.visuals=0;
 	_ggiVisuals.visual=NULL;
 
-	str=getenv("LIBGGI_DEBUG");
+	str=getenv("GGI_DEBUG");
 	if (str!=NULL) {
 		ggiDebugState=atoi(str);
 		DPRINT("Debugging=%d\n",ggiDebugState);
 	}
 
-	str=getenv("LIBGGI_DEFMODE");
+	str=getenv("GGI_DEFMODE");
 	if (str!=NULL) {
 #if 1
 		ggiParseMode(str,&_ggiDefaultMode);
@@ -364,8 +373,8 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	if (driver==NULL) {
 		void *ret;
-		/* LIBGGI_DISPLAY _always_ overrides */
-		cp=getenv("LIBGGI_DISPLAY");
+		/* GGI_DISPLAY _always_ overrides */
+		cp=getenv("GGI_DISPLAY");
 		if (cp!=NULL)
 			return ggiOpen(cp,NULL);
 
@@ -495,7 +504,7 @@ ggi_extid ggiExtensionRegister(char *name,int size,
 				return tmp->id;
 			}
 
-	ext=malloc(sizeof(ggi_extension));
+	ext=_ggi_malloc(sizeof(ggi_extension));
 
 	ext->size=size;
 	ext->paramchange=change;
@@ -577,7 +586,7 @@ int ggiExtensionAttach(ggi_visual *vis,ggi_extid id)
 
 	if ( vis->numknownext<=id)
 	{
-		vis->extlist=realloc(vis->extlist,sizeof(vis->extlist[0])*(id+1));
+		vis->extlist=_ggi_realloc(vis->extlist,sizeof(vis->extlist[0])*(id+1));
 		memset(&vis->extlist[vis->numknownext],0,
 			sizeof(vis->extlist[0])*(id+1-vis->numknownext));
 		vis->numknownext=id+1;
@@ -585,7 +594,7 @@ int ggiExtensionAttach(ggi_visual *vis,ggi_extid id)
 	}
 
 	if ( 0==vis->extlist[id].attachcount ) 
-		vis->extlist[id].private=malloc(tmp->size);	/* Get memory ... */
+		vis->extlist[id].private=_ggi_malloc(tmp->size);
 
 	return vis->extlist[id].attachcount++;
 }

@@ -86,7 +86,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 		int add_stride;
 
 		add_stride = LIBGGI_FB_WIDTH(vis);
-		fb = (uint8 *)LIBGGI_FB_LINEAR(vis) + ( y * add_stride ) + x;
+		fb = (uint8 *)LIBGGI_CURWRITE(vis) + ( y * add_stride ) + x;
 		add_stride -= x_run;
 		y_run += y; x_run += x;
 

@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -38,7 +38,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	
 	CHECKXYH(vis,x,y,height);
 
-	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+y*((w+x)>>1);
 
 	for(;height>0;height--,ptr+=w) 
 		*ptr=color | (*ptr & mask); 
@@ -54,7 +54,7 @@ int _GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	uint8 color=LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
 	uint8 mask = 0x0f << shift;
 	
-	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+y*((w+x)>>1);
 
 	for(;height>0;height--,ptr+=w) 
 		*ptr=color | (*ptr & mask); 
@@ -72,7 +72,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	
 	CHECKXYH(vis,x,y,height);
 
-	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+y*((w+x)>>1);
 
 	for(; height > 1; height-=2, ptr+=(w<<1)) {
 		*ptr=(*pixels >> shift) | (*ptr & mask);
@@ -96,7 +96,7 @@ int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	
 	CHECKXYH(vis,x,y,height);
 
-	ptr=(uint8 *)LIBGGI_FB_LINEAR(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_CURREAD(vis)+y*((w+x)>>1);
 
 	/* Warning: unnecessary bit operations ahead! */
 	for (; height > 1; height-=2, ptr+=w<<1) {

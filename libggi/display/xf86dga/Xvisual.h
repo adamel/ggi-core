@@ -21,7 +21,7 @@
 
    --
 
-   Copyright (C) 1997 Steve Cheng <elmert@ipoline.com>
+   Copyright (C) 1997 Steve Cheng <steve@ggi-project.org>
 
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU Library General Public License as 

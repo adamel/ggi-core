@@ -1,6 +1,6 @@
 /*
  * demo.c - (c) 1997 Andreas Beck   becka@sunserver1.rz.uni-duesseldorf.de
- *              1997 Jason McMullan jmcc@ontv.com
+ *              1997 Jason McMullan jmcc@ggi-project.org
  *
  * This is a demonstration of LibGGI's functions and can be used as a 
  * reference programming example.
@@ -532,7 +532,8 @@ int main(int argc, char **argv)
 	 * in memory. You can draw on it as you would on a screen.
 	 * Nifty for preparing things in the background.
 	 */
-	memvis=ggiOpen("display-memory",NULL);
+	if ((memvis=ggiOpen("display-memory",NULL)) == NULL)
+		ggiPanic("Unable to open memory visual!\n");
 
 	/* Set it to a small 32 bit mode. 
 	 */

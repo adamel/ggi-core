@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Horizontal lines.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -33,7 +33,7 @@
 
 int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-	unsigned char *adr;
+	uint8 *adr;
 	int i,j,mask,color;
 
 	/* Clipping */
@@ -50,7 +50,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 	color=(LIBGGI_GC_FGCOLOR(vis)&1)*0xFF;
 
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
 	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	/* Draw 'front' pixels */ 
@@ -78,12 +78,12 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
-	unsigned char *adr;
+	uint8 *adr;
 	int i,j,mask,color;
 
 	color=(LIBGGI_GC_FGCOLOR(vis)&1)*0xFF;
 
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
 	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	/* Draw 'front' pixels */ 
@@ -111,9 +111,9 @@ int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 
 int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	unsigned char *adr,*buff=(unsigned char *)buffer;
+	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask,i,j,diff=0;
-	unsigned char foo,color;
+	uint8 foo,color;
 
 	/* Clipping */
 	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
@@ -127,7 +127,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 	}
 	if (w<=0) return 0;
 
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURWRITE(vis)));
 	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	color=buff[0];
@@ -169,13 +169,13 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	unsigned char *adr,*buff=(unsigned char *)buffer;
+	uint8 *adr,*buff=(uint8 *)buffer;
 	int mask,i,j;
-	unsigned char color;
+	uint8 color;
 
 	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
 
-	adr=((unsigned char *)(LIBGGI_FB_LINEAR(vis)));
+	adr=((uint8 *)(LIBGGI_CURREAD(vis)));
 	adr+=(x+y*LIBGGI_FB_WIDTH(vis))>>3;
 
 	if ((i=x&7)) {
@@ -209,4 +209,3 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
   
 	return 0;
 }
-

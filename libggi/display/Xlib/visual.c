@@ -1,8 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -28,18 +28,14 @@
 #include "ggi-dl.h"
 #include "Xvisual.h"
 
-/* 
- * We are guaranteed to have been checked already...
- */
-
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	struct Xhooks *xinfo;
 
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+
 	DPRINT("X-lib starting.\n");
-	LIBGGI_PRIVATE(vis)=xinfo=malloc(sizeof(struct Xhooks));
-	if (LIBGGI_PRIVATE(vis)==NULL)
-		return GGI_DL_ERROR;
+	LIBGGI_PRIVATE(vis)=xinfo=_ggi_malloc(sizeof(struct Xhooks));
 	
 	xinfo->display=NULL;
 	xinfo->cmap=0;
@@ -70,21 +66,17 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	DPRINT("X-lib has screen.\n");
 	DPRINT("X-lib fully up.\n");
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
-		/* Has mode management */
-		vis->opdisplay->flush=GGIflush;
-		vis->opdisplay->getmode=GGIgetmode;
-		vis->opdisplay->setmode=GGIsetmode;
-		vis->opdisplay->checkmode=GGIcheckmode;
-		vis->opdisplay->getapi =GGIgetapi;
-		vis->opdisplay->setflags=GGIsetflags;
-	}
+	/* Has mode management */
+	vis->opdisplay->flush=GGIflush;
+	vis->opdisplay->getmode=GGIgetmode;
+	vis->opdisplay->setmode=GGIsetmode;
+	vis->opdisplay->checkmode=GGIcheckmode;
+	vis->opdisplay->getapi =GGIgetapi;
+	vis->opdisplay->setflags=GGIsetflags;
 
-	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
-		/* Has Event management */
-		vis->opdisplay->eventpoll=GGIeventpoll;
-		vis->opdisplay->eventread=GGIeventread;
-	}
+	/* Has Event management */
+	vis->opdisplay->eventpoll=GGIeventpoll;
+	vis->opdisplay->eventread=GGIeventread;
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -93,9 +85,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	struct Xhooks *xinfo;
 
-	/* FIXME !!! */
-	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL)
-	{
+	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
 		if (xinfo->cmap)
 			XFreeColormap(xinfo->display,xinfo->cmap);
 		if (xinfo->gc)
@@ -106,6 +96,7 @@ int GGIdlcleanup(ggi_visual *vis)
 			XCloseDisplay(xinfo->display);
 		free(LIBGGI_PRIVATE(vis));
 	}
+	free(LIBGGI_GC(vis));
 
 	return 0;
 }

@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Mode management.
 
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -31,26 +31,26 @@
 static const char *_GGIgetlinearsugstr(ggi_visual *vis,ggi_mode *mode)
 {
 	switch (mode->graphtype) {
-		case GT_TEXT16:
-			return "generic-text-16";
-		case GT_TEXT32:
-			return "generic-text-32";
-		case GT_1BIT:
-			return "generic-linear-1";
-		case GT_4BIT:
-			return "generic-linear-4";
-		case GT_8BIT:
-			return "generic-linear-8";
-		case GT_15BIT:
-			return "generic-linear-15";
-		case GT_16BIT:
-			return "generic-linear-16";
-		case GT_24BIT:
-			return "generic-linear-24";
-		case GT_32BIT:
-			return "generic-linear-32";
-		default:
-			return NULL;
+	case GT_TEXT16:
+		return "generic-text-16";
+	case GT_TEXT32:
+		return "generic-text-32";
+	case GT_1BIT:
+		return "generic-linear-1";
+	case GT_4BIT:
+		return "generic-linear-4";
+	case GT_8BIT:
+		return "generic-linear-8";
+	case GT_15BIT:
+		return "generic-linear-15";
+	case GT_16BIT:
+		return "generic-linear-16";
+	case GT_24BIT:
+		return "generic-linear-24";
+	case GT_32BIT:
+		return "generic-linear-32";
+	default:
+		return NULL;
 	}
 	return NULL;
 }
@@ -62,31 +62,30 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 {
 	int size;
 	const char *cp;
+	char *fbaddr;
 
-	if (LIBGGI_FB_LINEAR(vis)!=NULL)
-		free(LIBGGI_FB_LINEAR(vis));
+	_GGIfreedbs(vis);
 
 	cp=_GGIgetlinearsugstr(vis,mode);
 
 	if (cp==NULL) {
 		fprintf(stderr,"Unknown bit size used!\n");
-		LIBGGI_FB_LINEAR(vis)=NULL;
 		return NULL;
 	}
 
-	size = _ggiSetupMode(vis);
-	if (size <= 0)
-		return cp;
+	size = (GT_SIZE(mode->graphtype)+7)/8*mode->virt.x*mode->virt.y;
+	fbaddr = _ggi_malloc(size);
 
-	LIBGGI_FB_LINEAR_SIZE(vis)=size;	
-	LIBGGI_FB_LINEAR(vis)=malloc(size);
+	/* Set up directbuffer */
+	_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+	LIBGGI_APPBUFS(vis)[0]->frame = 0;
+	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
+	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
+		= (GT_SIZE(mode->graphtype)+7)/8*mode->virt.y;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
-	if (LIBGGI_FB_LINEAR(vis) == NULL) {
-		LIBGGI_FB_LINEAR_SIZE(vis)=0;
-		DPRINT("Failed to mmap a %dK area\n",size/1024);
-		return NULL;
-	}
-	
 	return cp;
 }
 

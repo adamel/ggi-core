@@ -3,7 +3,7 @@
 
    Copyright (C) 1998 Jim Ursetto - jim.ursetto@ggi-project.org
    Copyright (C) 1998 Andrew Apted - andrew.apted@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -66,12 +66,10 @@ static void __NewEvent(ggi_event *ev)
  */
 static ev_queue_set *_ggiEvQSetSetup(ggi_visual *vis)
 {
-	ev_queue_set *evq;
 
 	if (LIBGGI_EVQUEUE(vis) == NULL) {
-		evq = (ev_queue_set *) malloc(sizeof(ev_queue_set));
-		memset(evq, 0, sizeof(ev_queue_set));
-		LIBGGI_EVQUEUE(vis) = evq;
+		LIBGGI_EVQUEUE(vis) = (ev_queue_set *) _ggi_malloc(sizeof(ev_queue_set));
+		memset(LIBGGI_EVQUEUE(vis), 0, sizeof(ev_queue_set));
 	}
 
 	return (ev_queue_set *) LIBGGI_EVQUEUE(vis);
@@ -79,10 +77,8 @@ static ev_queue_set *_ggiEvQSetSetup(ggi_visual *vis)
 
 static ev_queue *_ggiEvQueueSetup(ev_queue_set *evq, int type)
 {
-	ev_queue *qp;
-
 	if (evq->queues[type] == NULL) {
-		qp = (ev_queue *) malloc(sizeof(ev_queue));
+		ev_queue *qp = (ev_queue *) _ggi_malloc(sizeof(ev_queue));
 		memset(qp, 0, sizeof(ev_queue));
 		evq->queues[type] = qp;
 	}
