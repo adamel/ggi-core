@@ -1,15 +1,27 @@
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
+libgg_la_LIBADD = $(GGDLLIBS)
 
 lib_LTLIBRARIES = libgg.la
+
+if PTLOCK
+mutex_src = ptlock.c
+else
+if DLPTLOCK
+mutex_src = dlptlock.c
+else
+mutex_src = intlock.c
+endif
+endif
+
+if MEMDEBUG
+memdebug_src = memdebug.c
+else
+memdebug_src =
+endif
+
 libgg_la_SOURCES = cleanup.c conf.c debug.c dl.c init.c misc.c parse.c \
-	${GGEXTRASRC}
-libgg_la_LDFLAGS = ${extra_libraries} -version-info 0:1
+	$(mutex_src) $(memdebug_src)
+
+libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:1
 
 EXTRA_libgg_la_SOURCES = intlock.c ptlock.c dlptlock.c memdebug.c
-
-libgg_la_LIBADD = ${MUTEXLIBS} ${GGDLLIBS}
-
-# Work around a bug in the stupid automake
-libgg.la: $(libgg_la_OBJECTS) $(GGEXTRAOBJ) $(libgg_la_DEPENDENCIES)
-	$(LINK) -rpath $(libdir) $(libgg_la_LDFLAGS) $(libgg_la_OBJECTS) \
-		$(GGEXTRAOBJ) $(libgg_la_LIBADD) $(LIBS)
