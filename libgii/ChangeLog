@@ -1,4 +1,4 @@
-1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
+1999-02-03 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
 	Made need_lib_prefix and need_version default to "no".
