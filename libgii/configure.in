@@ -750,6 +750,7 @@ CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
 if test "x$use_debug" = "xyes"; then
   AC_DEFINE(DEBUG)
+  CFLAGS="$CFLAGS -DDEBUG"
   if test "$ac_cv_prog_gcc" = "yes"; then
     CFLAGS="$CFLAGS -g -Wall"
   fi
