@@ -238,12 +238,14 @@ static int get_from_file(char *fname, char *protname, char *mdev)
 {
 	FILE *fp;
 	const char *options[] = { "mouse", "mdev", NULL };
-	char *optres [] = { protname, mdev };
+	char *optres[2];
 	
 	*protname = '\0';
 	if ((fp = fopen(fname, "r")) == NULL) {
 		return GGI_ENOFILE;
 	}
+	optres[0] = protname;
+	optres[1] = mdev;
 	while (ggGetFileOpt(fp, options, optres, MAX_OPTLEN) >= 0) continue;
 	
 	fclose(fp);
