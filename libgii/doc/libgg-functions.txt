@@ -528,7 +528,7 @@ otherwise be left corrupted after an abnormal program termination,
 for example, a video-card timing mode or tty mode.  When normal 
 termination occurs, `ggUnregisterCleanup` should be called to 
 systematically remove the emergency callbacks before `ggExit` or
-`exit`() are called.
+:man:`exit(3)` are called.
 
 
 Callback functions registered with `ggRegisterCleanup` should not 
@@ -570,12 +570,12 @@ Interaction with UNIX signals
 
 
 On UNIX systems the LibGG cleanup facilities install signal handlers
-as per `signal`() or `sigaction`().  It is advisible to use LibGG cleanup 
-handlers instead of UNIX signals for the purpose of catching fatal
-signals because they are implemented portably, however, this is not 
-always an option when mixing LibGG with other libraries.  When LibGG 
-must be used with other code that also installs signal handlers, 
-consult the following section.
+as per :man:`signal(3)` or :man:`sigaction(2)`.  It is advisible to
+use LibGG cleanup handlers instead of UNIX signals for the purpose of
+catching fatal signals because they are implemented portably, however,
+this is not always an option when mixing LibGG with other libraries.
+When LibGG must be used with other code that also installs signal
+handlers, consult the following section.
 
 
 LibGG installs signal handlers for those signals which are normally
@@ -622,16 +622,15 @@ initially install the handler function, and deinitializing LibGG while
 overloading its signal handler may cause undefined bahavior.
 
 
-
 Short tutorial on writing decent signal handlers
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+------------------------------------------------
 
 LibGG attempts to be tolerant of badly written signal handlers, but
 consistant, correct behavior can only be guaranteed if signal handlers
 are written within the following guidelines.  First, a signal handler
 must be written using sigaction if sigaction is available, or the 
 results may not be perfect.  If sigaction is not available, the proper 
-code for a simple, overloadable signal handler is such:
+code for a simple, overloadable signal handler is such::
 
 
      lasthandler = signal(signum, SIG_DFL));
@@ -652,7 +651,7 @@ mechanism until the signal handler returns.
 
 In order to overload a signal handler, again still dealing with
 the situation where sigaction is not available, the above code can be 
-modified as such:
+modified as such::
 
 
      lasthandler = signal(signum, SIG_DFL);
@@ -674,16 +673,16 @@ other OS mechanisms prevent reentry.
 
 
 Systems without sigaction are pretty cretinous and rarer these days,
-however.  When `sigaction`() is available we can assume that signal 
-handlers do not need to reinstall themselves as per the original
-UNIX SIG_DFL behavior.  As such no special consideration is needed to
-write a proper overloading/overloadable handler, however, in order
-to assure that cleanup functions are only run once even in multithreaded,
-multiprocessor environments, LibGG may need to temporarily overload a 
-signal handler which has overloaded LibGG's signal handler with a 
-dummy pass-through handler, and as of this writing LibGG's behavior
-when the signal mask is altered is not yet specified and should be 
-considered undefined.
+however.  When :man:`sigaction(2)` is available we can assume that
+signal handlers do not need to reinstall themselves as per the
+original UNIX SIG_DFL behavior.  As such no special consideration is
+needed to write a proper overloading/overloadable handler, however, in
+order to assure that cleanup functions are only run once even in
+multithreaded, multiprocessor environments, LibGG may need to
+temporarily overload a signal handler which has overloaded LibGG's
+signal handler with a dummy pass-through handler, and as of this
+writing LibGG's behavior when the signal mask is altered is not yet
+specified and should be considered undefined.
 
 
 Measures are taken within LibGG to limit the impact of interaction
@@ -705,14 +704,14 @@ other means.
 
 
 Fallback mode
-~~~~~~~~~~~~~
+-------------
 
 LibGG expects some sort of signal-like system to be present in
 the environment, otherwise there is no way to implement the behavior
 described above.  When LibGG is compiled on a system that has no
 such support, a fallback mode is invoked where cleanup handlers
-are registered with the `atexit`() facility, or anything it may
-have that is like `atexit`().  It may not be possible to unregister
+are registered with the :man:`atexit(3)` facility, or anything it may
+have that is like :man:`atexit(3)`.  It may not be possible to unregister
 cleanups supported in such a way, and they will always run at
 normal program exit, even after LibGG is exited.  There is no way 
 for them to run during abnormal termination.
