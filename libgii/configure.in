@@ -8,6 +8,8 @@ dnl to AC_INIT but it's a bit unfriendly to require a subscription
 dnl to report bugs...
 AC_INIT([libgii],[1.0.0])
 AC_CONFIG_SRCDIR(input/stdin/input.c)
+AC_CONFIG_MACRO_DIR(m4)
+
 AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
 
 AM_MAINTAINER_MODE
