@@ -88,7 +88,7 @@ static void usage(const char *prog)
 		"%s [[-slavex,slavey] [program]]* \n\n"
 		"Example: %s -320,200 nixterm -160,100 ./demo", prog,
 		prog);
-	exit(1);
+	exit(EXIT_FAILURE);
 }
 
 typedef double Matrix3D[3][3];
