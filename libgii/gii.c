@@ -543,6 +543,7 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 			return 0;
 		while(1) {
 #ifdef HAVE_LINUXCOMPATIBLE_SELECT
+			/* FIXME !!! doesn't handle -EINTR */
 			if (select(maxfd,&readset,NULL,NULL,t)<=0) 
 				return 0; /* Time is up, or error ... */
 #else
@@ -553,6 +554,7 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 				ptemp = &temp;
 			}
 			gettimeofday(&old, NULL);
+			/* FIXME !!! doesn't handle -EINTR */
 			rc = select(maxfd,&readset,NULL,NULL,ptemp);
 			gettimeofday(&new, NULL);
 			if (t) {
@@ -568,6 +570,7 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 					}
 				}
 			}
+			/* FIXME !!! doesn't handle -EINTR */
 			if (rc<=0) return 0; /* Time is up, or error ... */
 #endif
 
@@ -592,10 +595,8 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 
 		if (t && t->tv_sec==0 && t->tv_usec < tv.tv_usec) tv=*t;
 
-		/* FIXME: Is that guaranteed just sleep for tv, 
-		 * if maxfd=0, readset=empty ? 
-		 * Under Linux it seems it works, but ... 
-		 * FIXME: We disregard the actual polling time ...
+		/* FIXME: We disregard the actual polling time ...
+		 * FIXME !!! doesn't handle -EINTR
 		 */
 		select(maxfd,&readset,NULL,NULL,&tv);	
 

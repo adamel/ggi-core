@@ -52,12 +52,12 @@ typedef struct gii_input {
 	gii_event_mask		curreventmask,targetcan;
 	struct gii_ev_queue_set	*queue;
 
-	gii_event_mask		(*GIIeventpoll)(struct gii_input *vis);
-	int			(*GIIsendevent)(struct gii_input *vis, gii_event *event);
-	int			(*GIIseteventmask)(struct gii_input *vis, gii_event_mask evm);
-	gii_event_mask		(*GIIgeteventmask)(struct gii_input *vis);
-	int			(*GIIgetselectfdset)(struct gii_input *vis, fd_set *readfds);
-	int			(*GIIclose)(struct gii_input *vis);
+	gii_event_mask		(*GIIeventpoll)(struct gii_input *inp);
+	int			(*GIIsendevent)(struct gii_input *inp, gii_event *event);
+	int			(*GIIseteventmask)(struct gii_input *inp, gii_event_mask evm);
+	gii_event_mask		(*GIIgeteventmask)(struct gii_input *inp);
+	int			(*GIIgetselectfdset)(struct gii_input *inp, fd_set *readfds);
+	int			(*GIIclose)(struct gii_input *inp);
 
 	void 			*priv;
 } gii_input;
