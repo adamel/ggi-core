@@ -470,7 +470,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 	/* Set up directbuffers */
 	for(i = 0; i < tm->frames; i++) {
-		vis->app_dbs->last_targetbuf = _ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+		LIBGGI_APPLIST(vis)->last_targetbuf = _ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 		LIBGGI_APPBUFS(vis)[i]->frame = i;
 		LIBGGI_APPBUFS(vis)[i]->type
 			= GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
@@ -481,7 +481,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 			= xhook->ximage_list[i]->bytes_per_line;
 		LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 	}
-	vis->app_dbs->first_targetbuf = vis->app_dbs->last_targetbuf - (tm->frames-1);
+	LIBGGI_APPLIST(vis)->first_targetbuf = LIBGGI_APPLIST(vis)->last_targetbuf - (tm->frames-1);
 	xhook->ximage = xhook->ximage_list[0];
 
 #endif /* GGI_X_TARGET */

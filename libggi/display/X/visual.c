@@ -27,10 +27,10 @@
 
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
-	int first = vis->app_dbs->first_targetbuf;
-	int last = vis->app_dbs->last_targetbuf;
+	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
+	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
 
-	if (vis->app_dbs->num == 0) {
+	if (first < 0) {
 		return;
 	}
 	for (i = (last - first); i >= 0; i--) {
@@ -77,7 +77,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		xinfo->shminfo[i].shmid=-1;
 	}
 	xinfo->have_shm=0;
-#else
+#else	
 	}
 #endif
 	xinfo->XLibLock=0;
