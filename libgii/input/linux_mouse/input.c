@@ -155,6 +155,7 @@ static int do_mouse_open(gii_input *inp, char *filename,
 			 int dtr, int rts, int baud)
 {
 	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
+	int ispipe = 0;
 
 	mhook->readonly = 0;
 	mhook->fd = open(filename, O_RDWR | O_NOCTTY | O_NONBLOCK);
@@ -173,7 +174,18 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	GIIDPRINT_MISC("linux-mouse: Opened mouse file '%s' %s.\n",
 		       filename, mhook->readonly ? "ReadOnly" : "Read/Write");
 
-	if (mhook->type->default_baud >= 0) {
+#ifdef HAVE_LINUX_DEVICE_CHECK
+	do {
+		struct stat m_stat;
+			
+		if (fstat(mhook->fd, &m_stat) == 0 &&
+		    S_ISFIFO(m_stat.st_mode)) {
+			ispipe = 1;
+		}
+	} while (0);
+#endif
+
+	if (!ispipe && mhook->type->default_baud >= 0) {
 		int dowarn = 0;
 
 		/* Set up the termios state and baud rate */
