@@ -759,7 +759,7 @@ for them to run during abnormal termination.
 Portable code module loading facilities
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggLoadModule ggFreeModule ggGetSymbolAddress
+.. manpage:: 3 ggGetScope ggFromScope ggDelScope
 
 
 Synopsis
@@ -769,11 +769,11 @@ Synopsis
 
    #include <ggi/gg.h>
 
-   gg_module ggLoadModule(const char *name, int flags);
-
-   void ggFreeModule(gg_module module);
-
-   void *ggGetSymbolAddress(gg_module module, const char *symbol);
+   gg_scope ggGetScope(const char *location);
+   
+   void ggDelScope(gg_scope scope);
+   
+   void *ggFromScope(gg_scope, const char *symbol);
 
 Description
 -----------
@@ -787,63 +787,61 @@ to load additional code into an application on demand vary drastically,
 however, minus OS-specific frills, they can all be mapped to the above 
 three LibGG API functions.
 
+`ggGetScope` finds a loadable collection of symbols known by its
+:p:`location` through whatever system is available on the operating
+system.  Those symbols were once supposed to be code from modules, but
+the scope abstraction does not impose this restriction. The scopes can
+have different implementations and are not restricted to dynamic
+libraries. They could also be used as an interface to a
+attribute/value configuration system.
 
-A more sophisticated module system (a layer above these functions)
-is also provided as part of the LibGG configuration abstraction system 
-(see `ggMLoadModule`.)
-
-
-`ggLoadModule` finds a loadable collection of code symbols known by
-the name :p:`name` through whatever system is available on the operating
-system.  The symbols are loaded into the address space of the caller.
-If the :p:`flags` parameter contains the bitflag GG_MODULE_GLOBAL, then
-certain symbols in the collection are also made accessible to any modules
-also loaded through `ggLoadModule`.  This may happen even if the bitflag
-is not supplied, depending on the underlying system, but to guarantee
-it you must use the bitflag.
+Note that when a scope happens to be dynamic library, the symbols are
+loaded into the address space of the caller, but libgg does not
+guarantee that the imported symbols will be seen by other modules.
 
 
-`ggFreeModule` unloads the symbol collection represented by the 
-handle :p:`module`, which must have been previously loaded with 
-`ggLoadModule`  (:p:`module` should be a return value from a previous 
-call to `ggLoadModule`.)  Reference counts are kept to ensure that 
+`ggDelScope` unloads the symbol collection represented by the 
+handle :p:`scope`, which must have been previously loaded with 
+`ggGetScope`  (:p:`scope` should be a return value from a previous 
+call to `scope`.)  Reference counts are kept to ensure that 
 redundantly loaded symbol collections are not discarded until their 
-last owner releases them.  Calling `ggFreeModule` on a handle too
+last owner releases them.  Calling `ggDelScope` on a handle too
 many times, or on an invalid handle, may produce undefined results.
 Accessing symbols after the collections they were contained in are 
 unloaded will produce undesirable and undefined results.
 
 
-`ggGetSymbolAddress` searches the symbol collection represented by the 
-handle :p:`module`, which has been loaded with `ggLoadModule` (and
-not yet unloaded with `ggFreeModule`, of course) for a symbol named
-:p:`symbol`, so that the application may use the item associated with the
-symbol.  The parameter :p:`module` should be a return value from 
-a previous call to `ggLoadModule`.   As `ggGetSymbolAddress` may 
-have no way of knowing what the symbol represents, the application 
-must take the responsibility for assigning the item a correct C type.
+`ggFromScope` searches the symbol collection represented by the handle
+:p:`scope`, which has been loaded with `ggGetScope` (and not yet
+unloaded with `ggDelScope`, of course) for a symbol named :p:`symbol`,
+so that the application may use the item associated with the symbol.
+The parameter :p:`scope` should be a return value from a previous call
+to `ggDelScope`.  As `ggFromScope` may have no way of knowing what the
+symbol represents, the application must take the responsibility for
+assigning the item a correct C type.
 
 
 Return value
 ------------
 
-On success, `ggLoadModule` returns an opaque pointer to a handle 
-representing a newly loaded symbol collection (which must be retained 
-in order to use or free the collection.)  These pointers are not 
-guaranteed to be unique.  On failure, `ggLoadModule` returns the 
-special value GG_MODULE_NULL, which is guaranteed never to be used
-as a valid handle.
+On success, `ggGetScope` returns an opaque pointer to a handle
+representing a newly loaded symbol collection (which must be retained
+in order to use or free the collection.)  These pointers are not
+guaranteed to be unique.  On failure, `ggDelScope` returns NULL.
 
-`ggGetSymbolAddress` returns the address of the item that the named 
-symbol represents, if it has been loaded into the caller's address 
-space.  Otherwise it returns NULL.
+`ggFromScope` returns the address of the item that the named symbol
+represents, if it has been loaded into the caller's address space.
+Otherwise it returns NULL. Note that the value associated to a symbol
+really depends on the scope itself and the caller must know what is
+behind it. So a NULL value does not necessarily means failure. It
+could be a valid value for a specific scope.
 
 
 
-Generic configuration file/registry extraction routines
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Option parsing
+~~~~~~~~~~~~~~
 
-.. manpage:: 3 ggParseOptions ggSystemOptions
+.. manpage:: 3 ggParseOptions
 
 
 Synopsis
@@ -853,38 +851,11 @@ Synopsis
 
    #include <ggi/gg.h>
 
-   int ggSystemOptions(char **rls, gg_option *optlist, int count);
-
    char *ggParseOptions(const char *str, gg_option *optlist, int count, int flag);
 
 
 Description
 -----------
-
-`ggSystemOptions` is a front-end for various utilities to retrieve
-configuration information from configuration files/registries/etc
-present in the operating system environment.  What utility is used is
-determined by the first part of each of the strings in :p:`rls`, which
-use a URL-like syntax.  Currently the only supported utility
-``basicfile://`` is one that extracts an option value from some of the
-more basic UNIX configuration file formats.  Each string in :p:`rls`
-corresponds to the respective name/result pair in the array
-:p:`optlist` (:p:`count` indicates how many options are being looked
-for).  The general form of the strings in :p:`rls` is
-``method://[rname]/[section]/[subsection]/config_optname``, which
-looks for a variable named :p:`config_optname` in the subsection named
-:p:`subsection` of the section named :p:`section` of the resource
-(usually a file name) named :p:`rname` using the utility that
-corresponds to the :p:`method`.
-
-In the above any character (other than ``\0``) may be substituted for
-the slashes, to avoid conflict with resource, section, or variable
-names The section/subsection parts may be omitted or more subsections
-added as needed.  If a blank section is given before the
-:p:`config_optname` then all sections on the most specific level will
-be searched (For example, to search for an option named "useaccel"
-without respect to section globally in a file, one would specify
-``basicfile:||/path/to/file||useaccel`` in the :p:`rls` string.)
 
 `ggParseOptions` parses a string :p:`str` of options in LibGG's option 
 format and places the results in the ".name" members of the :p:`optlist`.  
@@ -953,13 +924,134 @@ one byte for a terminating NULL character.
 Return value
 ------------
 
-`ggSystemOptions` returns `0` on success and an :man:`gg-error(3)` code on
-failure.
-
 `ggParseOptions` returns the position in :p:`str` after the last character
 of a valid option string, or NULL if :p:`str` was determined not to be
 a valid option string.  Even on failure, the contents of :p:`optlist` 
 may have been altered.
+
+
+Configuration helpers
+~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggLoadConfig ggFreeConfig ggMatchConfig
+
+Synopsis
+--------
+
+::
+
+  gg_config ggLoadConfig(const char *file);
+
+  void ggFreeConfig(gg_config config);
+
+  int ggMatchConfig(gg_config config, const char *name,
+		    char **location, char **symbol,
+		    void **state);
+
+Description
+-----------
+
+These functions provides a simple way of handling configuration files.
+
+`ggLoadConfig` tries to load the configuration file given as
+parameter. It returns an opaque configuration handle for use with the
+other functions.
+
+`ggFreeConfig` deletes the internal structure for the configuration
+handle :p:`config`. This handle becomes invalid and should not be used
+anymore.
+
+`ggMatchConfig` allows to retrieve the location and symbol associated
+to canonical names. This function is mainly used together with the
+scope abstraction to enable application modules at runtime.  This
+function works as a generator that will produce all correct matches.
+:p:`config` is a configuration handle obtained through a call to
+`ggLoadConfig`. :p:`name` is the canonical name of the *module* that
+is being looked for. :p:`location` and :p:`symbol` are placeholder in
+which the results will be found when the function returns. The
+resulting strings do belong to libgg and **must not** be freed or
+altered, and are invalidated if not used right after the function
+returns. They must be copied if needed later.  :p:`state` is an
+pointer to an opaque pointer that hold the current query state.  This
+pointer must initially be set to the address of a ''void *'' variable
+which is set as NULL. Its value must not be altered after.
+
+Return value
+------------
+
+`ggLoadConfig` returns the newly created handle, or NULL if the file
+could not be loaded.
+
+`ggMatchConfig` will return 0 if no more match is found. In this case
+:p:`*location` and :p:`*symbol` have no meaningful values. Note that
+if it succeed, the symbol can be NULL if no specific symbol was given
+in the configuration file. It is then up to the caller to know the
+default value, or what to otherwise do in this case.
+
+
+Config file format
+------------------
+
+The configuration file is line oriented. Each line may define a
+mapping between a canonical name and a location. The generic format
+is::
+
+  <pattern>  <location>[:<symbol>]
+
+where ``pattern'' is a canonical name that may contain one ``*'' as a
+wildcard, ``location'' is a string that corresponds to a scope, and
+``symbol`` is an optional string that gives the name of the symbol to
+retreive from the scope. If not given, NULL will be reported.
+
+In additionn the configuration file loader knowns the following
+directives::
+
+  .root <path>
+
+  .include <file>
+
+When locations following the ``.root'' directive are given as relative
+path, ``path'' will be prepended. ``.include' will parse the given
+file recursively, before continuing with the current one.
+
+Example
+-------
+
+This code demonstrate how to get the first module init function
+accessible from a scope for a given name::
+
+  int openModule(gg_config cfg, const char * moduleName,
+				const char * defaultSymbol) {
+    char *location, *symbol;
+    void * state;
+    gg_scope scope;
+    state = NULL;
+    
+    while(ggMatchConfig(cfg, moduleName, &location, &symbol, &state) {
+       if((scope = ggGetScope(location)) == NULL)
+		 continue;
+       if (symbol == NULL) symbol = defaultSymbol;
+       
+       if((init = ggFromScope(scope, symbol)) == NULL) {
+		ggDelScope(scope);
+		continue;
+       }
+       if(init() != GGI_OK) {
+		ggDelScope(scope);
+		continue;
+       }
+       return GGI_OK;
+    }
+    return GGI_ENOTFOUND;
+
+Note that this code is not completely correct, because the scope
+cannot be deleted later if we do not remember it somewhere.
+
+
+See also
+--------
+
+:man:`ggGetScope(3)`
 
 
 LibGG simple task scheduler routines
