@@ -1,3 +1,19 @@
+/*
+ * titler.c - (c) 1998 Andreas Beck   andreas.beck@ggi-project.org
+ *
+ *   This software is placed in the public domain and can be used freely
+ *   for any purpose. It comes without any kind of warranty, either
+ *   expressed or implied, including, but not limited to the implied
+ *   warranties of merchantability or fitness for a particular purpose.
+ *   Use it at your own risk. the author is not responsible for any damage
+ *   or consequences raised by use or inability to use this program.
+ *
+ * This is a demonstration of LibGGI's functions, but it should not be used
+ * as a reference programming example. It is very very badly coded, and I am
+ * not proud of it. The reason it's there, is that you can nicely make
+ * presentations on top of LibGGI with it ...
+ *
+ */
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
