@@ -300,7 +300,7 @@ int main(int argc,char **argv)
 		
 		/*mo=ggiDefaultMode; gives the default, I wish it existed */
 		mo.virt.x=mo.virt.y=mo.visible.x=mo.visible.y=GGI_AUTO;
-		mo.frames=1 ; mo.graphtype=GT_AUTO;mo.dpp.x=mo.dpp.y=1;
+		mo.frames = GGI_AUTO; mo.graphtype=GT_AUTO;mo.dpp.x=mo.dpp.y=1;
  
 	} else if (argc==2) {
 		if (argv[1][0]=='-'){
@@ -311,7 +311,7 @@ int main(int argc,char **argv)
        
                 /*mo=ggiDefaultMode; gives the default, I wish it existed */
 		mo.virt.x=mo.virt.y=mo.visible.x=mo.visible.y=GGI_AUTO;
-		mo.frames=1 ; mo.graphtype=GT_AUTO;mo.dpp.x=mo.dpp.y=1;
+		mo.frames = GGI_AUTO; mo.graphtype=GT_AUTO;mo.dpp.x=mo.dpp.y=1;
  
 	} else if (argc==3) {
 		timeout=atoi(argv[1]); 
