@@ -151,6 +151,22 @@ GGAPIFUNC size_t ggstrlcat(char *dst, const char *src, size_t siz);
 
 /*
 ******************************************************************************
+ Configuration file handling
+******************************************************************************
+*/
+
+GGAPIFUNC int ggLoadConfig(const char *file, void **confret);
+
+GGAPIFUNC void ggFreeConfig(void *conf);
+
+GGAPIFUNC const char *ggMatchConfig(const void *conf, const char *name,
+				    const char *version);
+
+GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
+				  char *list_out, size_t outmax);
+
+/*
+******************************************************************************
  Symbol tables
 ******************************************************************************
 */
