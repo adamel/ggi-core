@@ -31,6 +31,11 @@
 #define _DISPLAY_SUIDKGI_H
 
 #include <ggi/internal/ggi-dl.h>
+#include <kgi/kgi_commands.h>
+
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/mman.h>
 
 
 typedef struct suid_hook
@@ -72,9 +77,7 @@ int graph_ioctl(unsigned int cmd, ...);
 ggifunc_getmode		GGI_suidkgi_getmode;
 ggifunc_setmode		GGI_suidkgi_setmode;
 ggifunc_checkmode	GGI_suidkgi_checkmode;
-ggifunc_resetmode	GGI_suidkgi_resetmode;
 ggifunc_getapi		GGI_suidkgi_getapi;
-ggifunc_flush		GGI_suidkgi_flush;
 ggifunc_setflags	GGI_suidkgi_setflags;
 ggifunc_kgicommand	GGI_suidkgi_kgicommand;
 		

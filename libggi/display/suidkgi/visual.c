@@ -26,14 +26,12 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/display/linvtsw.h>
+
 #include <fcntl.h>
-#include <sys/mman.h>
 #include <signal.h>
 
-#include <ggi/internal/ggi-dl.h>
 #include <kgi/kgi_commands.h>
 
 #include "suidhook.h"
@@ -55,7 +53,9 @@ static void get_killed(int signum)
 	raise(signum);
 }
 
-int GGI_suidkgi_flush(ggi_visual *vis,int tryflag)
+
+static int
+GGI_suidkgi_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	/* Mainly here to stop those annoying '_default_error' messages
 	 * in the debugging output.
@@ -73,22 +73,22 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	int x;
 	ggi_mode mode;
 	void *memptr=NULL;
-  	suid_hook *shark;
+  	suid_hook *priv;
 
-	shark = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(suid_hook));
+	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(suid_hook));
   	
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	shark->is_up=0;
-	shark->dev_mem=_suidtarget_dev_mem=-1;
-	shark->mmap_length=0;
+	priv->is_up=0;
+	priv->dev_mem=_suidtarget_dev_mem=-1;
+	priv->mmap_length=0;
 
 	/* Open GII for input */
 	vis->input = giiOpen("input-linux-kbd", NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-suidkgi: Couldn't open kbd.\n");
 /*		close(LIBGGI_FD(vis));
-		free(shark);
+		free(priv);
 		return GGI_ENODEVICE;		PUT ME BACK IN ! TESTING ! */
 	}
 
@@ -109,8 +109,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (iopl(3)) {perror("iopl");exit(2); }
 	GGIDPRINT("IOPL is here.\n");
   
-	if (-1 == (shark->dev_mem = _suidtarget_dev_mem = open("/dev/mem",O_RDWR))) { perror("opening /dev/mem");exit(3); }
-	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,shark->dev_mem,0xa0000);
+	if (-1 == (priv->dev_mem = _suidtarget_dev_mem = open("/dev/mem",O_RDWR))) { perror("opening /dev/mem");exit(3); }
+	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,priv->dev_mem,0xa0000);
 	GGIDPRINT("Have mmap at %p.\n",memptr);
 
 /*	law_base=0xf3000000; */
@@ -120,7 +120,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	signal(SIGSEGV,get_killed);
 	signal(SIGINT,get_killed);
 	signal(SIGTERM,get_killed);
-	shark->is_up=1;
+	priv->is_up=1;
 
 #if 1
 	/* Not sure, if this is needed, but ... */
@@ -185,7 +185,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	suidkgi_cleanup_module();
 
 	GGIDPRINT("Cleanup went well.\n");
-	close(shark->dev_mem);
+	close(priv->dev_mem);
 	exit(1);
 #endif
 
@@ -195,15 +195,15 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-  	suid_hook *shark = SUIDHOOK(vis);
+  	suid_hook *priv = SUIDHOOK(vis);
 	ggi_mode mode;
 	int x;
 	
-	if (! shark) {
+	if (! priv) {
 		return -1;
 	}
 
-	if (shark->is_up) {
+	if (priv->is_up) {
 #if 1
 		/* Not sure, if this is needed, but ... */
 		mode.frames=1;
@@ -219,14 +219,14 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 		
 /*		suidkgi_cleanup_module(); */
 
-		if (shark->vt_fd >= 0) {
+		if (priv->vt_fd >= 0) {
 			vtswitch_close(vis);
-			shark->vt_fd = -1;
+			priv->vt_fd = -1;
 		}
 
 		GGIDPRINT("Cleanup went well.\n");
-		close(shark->dev_mem);
-		shark->is_up=0;
+		close(priv->dev_mem);
+		priv->is_up=0;
 	}
 
 	if (vis->input) {
@@ -234,7 +234,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 		vis->input = NULL;
 	}
 	
-	free(shark);
+	free(priv);
 
 	return 0;
 }

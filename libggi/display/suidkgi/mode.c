@@ -25,15 +25,9 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-
-#include <ggi/internal/ggi-dl.h>
-
-#include <kgi/kgi_commands.h>
 #include "suidhook.h"
-#include "../Linux_common/vtswitch.inc"
+
+#include <signal.h>
 
 
 int GGI_suidkgi_kgicommand(ggi_visual *vis,int cmd,void *args)
@@ -44,7 +38,6 @@ int GGI_suidkgi_kgicommand(ggi_visual *vis,int cmd,void *args)
 int GGI_suidkgi_setorigin(ggi_visual *vis,int x,int y)
 {
 	ggi_coord where;
-
 	int err;
 
 	CHECKXY(vis,x,y);
@@ -81,7 +74,7 @@ void get_primary_fb(long *sz,long *psz,long *pstart);
  */
 static void _GGIgetmmio(ggi_visual *vis)
 {
-	suid_hook *shark = SUIDHOOK(vis);
+	suid_hook *priv = SUIDHOOK(vis);
 
 	long regsize,regpsize,regpstart;
 	int size=LIBGGI_MODE(vis)->virt.x*LIBGGI_MODE(vis)->virt.y;
@@ -89,9 +82,9 @@ static void _GGIgetmmio(ggi_visual *vis)
 	printf("Getmmio: %d %d\n",LIBGGI_MODE(vis)->virt.x,LIBGGI_MODE(vis)->virt.y);
 
 	if (LIBGGI_CURWRITE(vis)!=NULL) {
-		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
+		munmap(LIBGGI_CURWRITE(vis),priv->mmap_length);
 		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
-		shark->mmap_length=0;
+		priv->mmap_length=0;
 	}
 
 	size=64*1024;	/* FIXME ! Was _ggiSetupMode(vis); */
@@ -100,7 +93,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	if (size <= 0) 
 		return;
 
-	shark->mmap_length=size;	
+	priv->mmap_length=size;	
 
 	/* Now we map the FB ... */
 	get_primary_fb(&regsize,&regpsize,&regpstart);
@@ -126,7 +119,7 @@ static void _GGIgetmmio(ggi_visual *vis)
                      size,
                      PROT_READ|PROT_WRITE,
                      MAP_SHARED,
-                     shark->dev_mem,
+                     priv->dev_mem,
 	             regpstart);
 /*	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER); */
 
@@ -137,7 +130,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	GGIDPRINT("Linear FB=%p\n",LIBGGI_CURWRITE(vis));
 	if (LIBGGI_CURWRITE(vis) == (void *)(-1)) {
 		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
-		shark->mmap_length=0;
+		priv->mmap_length=0;
 	}
 }
 
@@ -148,16 +141,14 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_GGIgetmmio(vis);
 
-	err=(_ggiOpenDL(vis,"generic-stubs","",NULL)==NULL);
+	err = _ggiOpenDL(vis, "generic-stubs", "", NULL);
 	if (err) {
-		fprintf(stderr,"display-suidkgi: Can't load the \"generic-stubs\" "
-			       "library\n");
+		fprintf(stderr, "display-suidkgi: Can't load the \"generic-stubs\" library\n");
 	}
 
-	err=(_ggiOpenDL(vis,"generic-color","",NULL)==NULL);
+	err = _ggiOpenDL(vis, "generic-color", "", NULL);
 	if (err) {
-		fprintf(stderr,"display-suidkgi: Can't load the \"generic-color\" "
-			       "library\n");
+		fprintf(stderr,"display-suidkgi: Can't load the \"generic-color\" library\n");
 	}
 		
 /*	vis->opdraw->setsplitline=GGI_suidkgi_setsplitline;*/
@@ -174,7 +165,7 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 
 		GGIDPRINT("display-suid - attempting %s (%s)\n",sug.name,sug.args);
-		err=(_ggiOpenDL(vis,sug.name,sug.args,NULL)==NULL);
+		err = _ggiOpenDL(vis, sug.name, sug.args, NULL);
 		if (err) {
 			fprintf(stderr,"display-suidkgi: Can't find an appropriate "
 				       "library for %s (%s)\n",
@@ -287,7 +278,7 @@ static void mode_kgi2ggi(kgi_modereq *km, ggi_mode *gm)
 int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int err;
-	suid_hook *shark = SUIDHOOK(vis);
+	suid_hook *priv = SUIDHOOK(vis);
 	
 	kgi_modereq kgimode;
 	
@@ -300,7 +291,7 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 	
 	/* Temporary */
 	if (LIBGGI_CURWRITE(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
-		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
+		munmap(LIBGGI_CURWRITE(vis),priv->mmap_length);
 		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
 	}
 	_ggiZapMode(vis, 0);
@@ -309,7 +300,7 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 #if 0	/* What the hell was that ? */
 	/* Setup new VT 
 	*/
-	shark->vt_fd = vtswitch_open(vis); if (shark->vt_fd < 0) {
+	priv->vt_fd = vtswitch_open(vis); if (priv->vt_fd < 0) {
 		return -1;
 	}
 #endif
@@ -356,9 +347,11 @@ int GGI_suidkgi_getmode(ggi_visual *vis,ggi_mode *tm)
 	return rc;
 }
 
+
 int GGI_suidkgi_setflags(ggi_visual *vis,ggi_flags flags)
 {
-	LIBGGI_FLAGS(vis)=flags;
+	LIBGGI_FLAGS(vis) = flags;
+
 	return 0;
 }
 
