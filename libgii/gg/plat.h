@@ -158,7 +158,7 @@ __END_DECLS
  * does no longer need the GG_SYMPREFIX.
  */
 
-#if defined(SYMBOL_UNDERSCORE) || defined(__CYGWIN__) || defined(__OS2__) || \
+#if defined(SYMBOL_UNDERSCORE) || defined(__OS2__) || \
 	(defined(__OpenBSD__) && !defined(__ELF__))
 # define GG_SYMPREFIX		"_"
 #endif
