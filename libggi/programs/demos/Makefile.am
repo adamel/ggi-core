@@ -14,4 +14,4 @@ saver_LDADD = ${top_builddir}/ggi/libggi.la -lgg -lm
 slimy_LDADD = ${top_builddir}/ggi/libggi.la -lm
 stars_LDADD = ${top_builddir}/ggi/libggi.la -lgg -lm
 textdemo_LDADD =  ${top_builddir}/ggi/libggi.la -lgg
-shmdemo_LDADD   = ${top_builddir}/ggi/libggi.la -lgii
+shmdemo_LDADD   = ${top_builddir}/ggi/libggi.la -lgii -lgg
