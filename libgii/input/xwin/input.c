@@ -77,22 +77,35 @@ static inline Cursor make_cursor(Display *disp, Window win)
 	return mycrsr;
 }
 
-static inline void handle_relptr(xwin_priv *priv)
+
+static void do_grab(xwin_priv *priv)
+{
+	XGrabPointer(priv->disp, priv->win, 1, 0,
+		     GrabModeAsync, GrabModeAsync,
+		     priv->win, priv->cursor, CurrentTime);
+	XWarpPointer(priv->disp, None, priv->win, 0, 0, 0, 0,
+		     priv->width/2, priv->height/2);
+	priv->relptr = 1;
+	priv->oldx = priv->width/2;
+	priv->oldy = priv->height/2;
+	GIIDPRINT_EVENTS("GII_xwin: Using relative pointerevents\n");
+}
+
+
+static void do_ungrab(xwin_priv *priv)
+{
+	XUngrabPointer(priv->disp, CurrentTime);
+	priv->relptr = 0;
+	GIIDPRINT_EVENTS("GII_xwin: Using absolute pointerevents\n");
+}
+
+
+static void handle_relptr(xwin_priv *priv)
 {
 	if (priv->relptr) {
-		XUngrabPointer(priv->disp, CurrentTime);
-		priv->relptr = 0;
-		GIIDPRINT_EVENTS("GII_xwin_eventpoll: Using absolute pointerevents\n");
+		do_ungrab(priv);
 	} else {
-		XGrabPointer(priv->disp, priv->win, 1, 0,
-			     GrabModeAsync, GrabModeAsync,
-			     priv->win, priv->cursor, CurrentTime);
-		XWarpPointer(priv->disp, None, priv->win, 0, 0, 0, 0,
-			     priv->width/2, priv->height/2);
-		priv->relptr = 1;
-		priv->oldx = priv->width/2;
-		priv->oldy = priv->height/2;
-		GIIDPRINT_EVENTS("GII_xwin_eventpoll: Using relative pointerevents\n");
+		do_grab(priv);
 	}
 }
 
@@ -285,11 +298,11 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 						xev.xmotion.y - priv->oldy;
 					realmove = 1;
 #undef ABS
-#define ABS(a) (((a)<0) ? -(a) : (a) )
+#define ABS(a) (((int)(a)<0) ? -(a) : (a) )
 					if (ABS(priv->width/2 - xev.xmotion.x)
-					    > 3 * priv->width / 8 ||
+					    > priv->width / 4 ||
 					    ABS(priv->height/2 - xev.xmotion.y)
-					    > 3 * priv->height / 8) {
+					    > priv->height / 4) {
 						center_pointer(priv);
 					}
 #undef ABS			
@@ -496,6 +509,14 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 		
 		update_winparam(priv);
 
+		return 0;
+	} else if (ev->cmd.code == GII_CMDCODE_PREFER_ABSPTR) {
+		xwin_priv  *priv = XWIN_PRIV(inp);
+		if (priv->relptr) do_ungrab(priv);
+		return 0;
+	} else if (ev->cmd.code == GII_CMDCODE_PREFER_RELPTR) {
+		xwin_priv  *priv = XWIN_PRIV(inp);
+		if (!priv->relptr) do_grab(priv);
 		return 0;
 	}
 
