@@ -5,7 +5,7 @@ directx_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
 directxnt_la_LIBADD = $(top_builddir)/ggi/libggi.la -lgg -lgii \
         -lddraw -ldxguid -lgdi32
-directxmt_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
+directxnt_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
 
 sublib_LTLIBRARIES = directx.la directxnt.la
