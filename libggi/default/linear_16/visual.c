@@ -31,7 +31,7 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
-	enum gg_swartype swar;
+	gg_swartype swar;
 	/* Frame handling
 	 */
 
