@@ -145,16 +145,19 @@ int touchscreen_senddevinfo(gii_input * inp)
 
 void touchscreen_pentoscreen(long *x, long *y)
 {
-  if(tc.s)
-    {          /* apply the calibrated transformation */
-      long m, n;
-      // yes, x and y should be the other way around:
-      // but then the image is rotated;-)
-      m=(tc.a*(*y)+tc.b*(*x)+tc.c)/tc.s;
-      n=(tc.d*(*y)+tc.e*(*x)+tc.f)/tc.s;
-      *x=m;
-      *y=n;
-    }
+	if(tc.s) {
+		long m, n;
+
+		/* apply the calibrated transformation
+		 *
+		 * yes, x and y should be the other way around:
+		 * but then the image is rotated;-)
+		 */
+		m=(tc.a*(*y)+tc.b*(*x)+tc.c)/tc.s;
+		n=(tc.d*(*y)+tc.e*(*x)+tc.f)/tc.s;
+		*x=m;
+		*y=n;
+	}
 }
 
 

@@ -215,8 +215,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	if (KII_EOK != kiiMapDevice(KII_CTX(inp))) {
-
-//		kiiShutdown(KII_CTX(inp));
+#if 0
+		kiiShutdown(KII_CTX(inp));
+#endif
 		free(priv);	
 		return GGI_ENODEVICE;
 	}
@@ -225,7 +226,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_kii_poll;
 	inp->GIIclose     = GII_kii_close;
    
-	//inp->targetcan = emPointer;
+#if 0
+	inp->targetcan = emPointer;
+#endif
 	inp->GIIseteventmask(inp, emAll);
 
 	inp->targetcan = emAll;

@@ -132,12 +132,14 @@ static gii_event_mask GII_pcjoy_poll(gii_input *inp, void *arg)
 			ev.val.first=x;
 			ev.val.count=1;
 			ev.val.value[0]=joy->curr.axis[x];
-//--			for(;x<4;x++)
-//--			if (joy->last.axis[x]!=joy->curr.axis[x])
-//--			{
-//--				ev.val.value[ev.val.changed]=joy->curr.axis[x];
-//--				ev.val.changed++;
-//--			}
+#if 0
+			for(;x<4;x++)
+			if (joy->last.axis[x]!=joy->curr.axis[x])
+			{
+				ev.val.value[ev.val.changed]=joy->curr.axis[x];
+				ev.val.changed++;
+			}
+#endif
 			_giiEvQueueAdd(inp,&ev);
 		}
 

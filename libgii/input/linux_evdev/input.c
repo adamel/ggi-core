@@ -115,7 +115,7 @@ static void init_devinfo(gii_input *inp)
 
   memset(bit, 0, sizeof(bit));
   ioctl(priv->fd, EVIOCGBIT(0, EV_MAX), bit[0]);
-  // key events
+  /* key events */
   if (test_bit(1, bit[0]))
     {
       ioctl(priv->fd, EVIOCGBIT(1, KEY_MAX), bit[1]);
@@ -124,7 +124,7 @@ static void init_devinfo(gii_input *inp)
     }
   devinfo.num_buttons = n;
   
-  // find highest indexed valuator
+  /* find highest indexed valuator */
   n = 0;
   if (test_bit(3, bit[0]))
     {
@@ -140,7 +140,7 @@ static void init_devinfo(gii_input *inp)
    */
   devinfo.num_axes = n + 1;
   
-  // now find valuators
+  /* now find valuators */
   if (test_bit(EV_ABS, bit[0]))
     {
       ioctl(priv->fd, EVIOCGBIT(EV_ABS, KEY_MAX), bit[EV_ABS]);
