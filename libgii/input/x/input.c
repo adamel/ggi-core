@@ -34,12 +34,24 @@
 #include <ggi/internal/gii_debug.h>
 #include "xev.h"
 
+
+static const gg_option optlist[] =
+{
+	{ "nokeyfocus",   "no" }
+};
+
+#define OPT_NOKEYFOCUS	0
+
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
+
+
 enum {
 	X_DEV_KEY=0,
 	X_DEV_MOUSE,
 
 	X_DEV_MAX
 };
+
 
 typedef struct {
 	Display	       *disp;
@@ -53,6 +65,8 @@ typedef struct {
 	int      oldx, oldy;
 
 	uint32   origin[X_DEV_MAX];
+
+	int	keyfocus;
 } x_priv;
 
 #define X_PRIV(inp)	((x_priv*)((inp)->priv))
@@ -212,9 +226,11 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 
 		case EnterNotify:
 		case LeaveNotify:
-			/* active window get the input focus */
-			XSetInputFocus(priv->disp, priv->win,
-					RevertToParent, CurrentTime);
+			if (priv->keyfocus) {
+				/* active window get the key input focus */
+				XSetInputFocus(priv->disp, priv->win,
+						RevertToParent, CurrentTime);
+			}	/* if */
 			break;
 
 		case FocusIn:
@@ -400,6 +416,21 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	XEvent   xev;
 	x_priv  *priv;
 	int minkey, maxkey;
+	gg_option options[NUM_OPTS];
+
+
+	/* handle args */
+	memcpy(options, optlist, sizeof(options));
+
+	if (args) {
+		args = ggParseOptions((char *)args, options, NUM_OPTS);
+		if (args == NULL) {
+			fprintf(stderr, "input-x: error in "
+				"arguments.\n");
+			return -1;
+		}
+	}
+
 
 	if ((disp = XOpenDisplay(NULL)) == NULL) {
 		GIIDPRINT_LIBS("input-X: Unable to open display\n");
@@ -486,17 +517,24 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->targetcan = emKey | emPointer;
 	inp->curreventmask = emKey | emPointer;
 
-	if(0==(priv->origin[X_DEV_KEY]=
-	       _giiRegisterDevice(inp,&key_devinfo,NULL))) {
-		
+	if (tolower(options[OPT_NOKEYFOCUS].result[0]) != 'n') {
+		priv->keyfocus = 1;
+	} else {
+		priv->keyfocus = 0;
+	}
+
+
+	if (0 == (priv->origin[X_DEV_KEY] =
+		_giiRegisterDevice(inp,&key_devinfo,NULL)))
+	{
 		GII_x_close(inp);
 		return GGI_ENOMEM;
 		
 	}
 	
-	if(0==(priv->origin[X_DEV_MOUSE]=
-	       _giiRegisterDevice(inp,&mouse_devinfo,NULL))) {
-		
+	if (0 == (priv->origin[X_DEV_MOUSE] =
+		_giiRegisterDevice(inp,&mouse_devinfo,NULL)))
+	{
 		GII_x_close(inp);
 		return GGI_ENOMEM;
 	}
