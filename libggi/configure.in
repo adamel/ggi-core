@@ -44,6 +44,7 @@ build_palemu_target="auto"
 build_sub_target="auto"
 build_suidkgi_target="no"
 build_svga_target="auto"
+build_vgl_target="auto"
 build_tele_target="auto"
 build_terminfo_target="auto"
 build_tile_target="auto"
@@ -116,6 +117,9 @@ build_palemu_target=$enableval)
 AC_ARG_ENABLE(sub,
 [  --disable-sub           don't build the sub target],
 build_sub_target=$enableval)
+AC_ARG_ENABLE(vgl,
+[  --disable-vgl           don't build the vgl target],
+build_vgl_target=$enableval)
 AC_ARG_ENABLE(svga,
 [  --disable-svga          don't build the svga target],
 build_svga_target=$enableval)
@@ -177,7 +181,7 @@ AC_CHECK_HEADERS(ggi/gii.h limits.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/ipc.h sys/wait.h \
 asm/io.h sys/io.h sys/kd.h linux/kd.h sys/vt.h linux/vt.h \
 linux/kdev_t.h linux/major.h glide.h glide/glide.h kgimon.h sys/un.h \
-sys/socket.h netinet/in.h netdb.h windows.h ddraw.h)
+sys/socket.h netinet/in.h netdb.h windows.h ddraw.h vgl.h)
 
 dnl ========================================================================
 dnl LibGII must be built
@@ -381,6 +385,15 @@ case "$host" in
 	;;
 esac
 
+
+if test "x$build_vgl_target" != "xno"; then
+    if test "x$ac_cv_header_vgl.h" = "xno"; then
+	build_vgl_target="no"
+    else
+	AC_CHECK_LIB(vgl, VGLInit, foo=bar,
+		     build_vgl_target="no")
+    fi
+fi
 
 if test "x$build_svga_target" != "xno"; then
   AC_CHECK_HEADER(vga.h,
@@ -615,6 +628,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
+AC_MSG_CHECKING(if we should build vgl      target)
+if test "x$build_vgl_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS vgl"
+  build_vgl_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
 AC_MSG_CHECKING(if we should build svga     target)
 if test "x$build_svga_target" = "xno"; then
   AC_MSG_RESULT(no)
@@ -783,6 +805,7 @@ display/multi/Makefile
 display/palemu/Makefile
 display/sub/Makefile
 display/svgalib/Makefile
+display/vgl/Makefile
 display/tele/Makefile
 display/terminfo/Makefile
 display/tile/Makefile
