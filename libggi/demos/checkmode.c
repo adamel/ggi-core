@@ -1,59 +1,14 @@
 /*
-** checkmode
-**
-** test for all available modes and output a list of them.
-**
-** $Id$ 
-** $Log$
-** Revision 1.5  1998/08/10 01:51:21  marcus
-** Continued adding the new DirectBuffer and pixelformat scheme.
-** Changed email-addresses to @ggi-project.org ones
-** Changed LIBGGI_* environment variables to GGI_*
-** Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
-** and made the default libs use those.
-** Added _ggi_calloc() and _ggi_realloc()
-** General cleanups
-**
-** Revision 1.4  1998/07/14 19:15:42  marcus
-** Fixed to work with the new graphtype scheme.
-**
-** Revision 1.3  1998/07/04 23:28:02  marcus
-** Changed ggiSetInfoFlags to ggiSetFlags
-** Added ggiGetFlags
-** Added ggiUnsetFlags macro
-** Removed GGIFLAG_SYNC, use ggiUnsetFlags(vis, GGIFLAG_ASYNC) instead.
-**
-** Revision 1.2  1998/07/04 00:54:26  marcus
-** Changed ggi.h -> types.h and libggi.h -> ggi.h
-**
-** Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
-** Degas initial checkin
-**
-** Revision 1.1.1.1  1998/06/06 20:31:04  ggiscvs
-** Degas initial checkin
-**
-** Revision 1.1.1.1  1998/06/04 06:11:49  cvsggi
-** Initial Degas checkin
-**
-** Revision 1.4  1998/03/09 19:07:16  msundberg
-** Demos now check returncode of ggiInit() and ggiOpen().
-** Link flying_ggis and stars with -lm on Digital Unix.
-**
-** Revision 1.3  1998/02/26 01:06:09  msundberg
-** Changed dots.c to ASYNC mode.
-** Minor fix for checkmode.c
-**
-** Revision 1.2  1998/02/15 16:44:06  msundberg
-** Fixed to use ASYNC mode.
-**
-** Revision 1.1  1998/02/10 18:17:59  becka
-** checkmode added.
-**
-** Revision 1.1  1998/02/10 10:47:54  ha
-** Initial revision
-**
-**
-*/
+ *  Checkmode
+ *  ---------
+ *
+ *  Test for all available modes and output a list of them.
+ * 
+ * ------------------------------------------------------------------------
+ *
+ *  $Id$ 
+ *
+ */
 
 #include <ggi/ggi.h>
 #include <stdio.h>
@@ -292,7 +247,3 @@ int main(int argc, char **argv)
 
 	return (0);
 }
-
-
-
-

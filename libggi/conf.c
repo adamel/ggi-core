@@ -1,18 +1,6 @@
 /* 
- *  Graphics library for GGI.
+ *  Configuration handling
  *
- *  MODULE SYNOPSIS conf.c :
- *  
- *  This module deal with parsing /etc/ggi/libggi.conf .
- *  It   does   not   export  user      functions.
- *  It   does   not   export  extension functions.
- *  It exports the following  internal  functions:
- *  * int         _ggiLoadConfig(const char *file)
- *  * void        _ggiFreeConfig(void)
- *  * const char *_ggiMatchConfig(const char *name,const char *ver)
- *  It exports the following global variables:
- *  * ggi_dlconfig *_ggiMasterConfig
- * 
  *  Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
  * 
  *  If you do any modifications, I would like you to send diffs to me
@@ -35,67 +23,23 @@
  * 
  * ----------------------------------------------------------------------
  * 
- *	$Log$
- *	Revision 1.5  1998/08/10 01:49:39  marcus
- *	Continued adding the new DirectBuffer and pixelformat scheme.
- *	Changed email-addresses to @ggi-project.org ones
- *	Changed LIBGGI_* environment variables to GGI_*
- *	Removed LIBGGI_FB_LINEAR, added LIBGGI_CURREAD and LIBGGI_CURWRITE
- *	and made the default libs use those.
- *	Added _ggi_calloc() and _ggi_realloc()
- *	General cleanups
- *	
- *	Revision 1.4  1998/07/09 21:16:30  marcus
- *	Plugged memoryleaks with _ggiLoadConfig()
- *	
- *	Revision 1.3  1998/07/09 18:20:27  marcus
- *	WIN32 support: dynamic loading and directorydelimiters
- *	
- *	Revision 1.2  1998/07/05 08:11:44  ajapted
- *	Minor: Removed uppercased versions of the display targets name from
- *	libggi.conf.temp and made the comparison routine use strcasecmp().
- *	
- *	Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
- *	Degas initial checkin
- *	
- *	Revision 1.1.1.1  1998/06/06 20:31:04  ggiscvs
- *	Degas initial checkin
- *
- *	Revision 1.1.1.1  1998/06/04 06:11:48  cvsggi
- *	Initial Degas checkin
- *
- *	Revision 1.3  1997/11/30 13:55:55  becka
- *	Threads fixes, Extension handling.
- *	
- *	Revision 1.2  1997/11/15 01:07:58  willie
- *	Changed GPL to LGPL License
- *	
- *	Revision 1.1  1997/10/12 04:53:38  tfries
- *	new subdir
- *	
- *	Revision 1.4  1997/05/16 05:12:11  ezrec
- *	Major: Event support, and updated ggilib shim. Xggi 0.0.8 binaries should
- *		work now, with a minor caveat on mouse buttons..
- *	
- *	Revision 1.3  1997/05/07 15:47:35  ezrec
- *	Minor: Fixed bug with `.root' parsing
- *
- *	Revision 1.2  1997/04/17 05:08:10  ezrec
- *	Major: 	New ggiOpen() semantics ie ggiOpen("display-KGI:/dev/graph3",NULL)
- *		First attempt at linear_1 frame buffer
- *		Moved thread support `to the side'
- *		Added DPRINT() support
- *		Added display-KGI driver
- *
- *	Revision 1.1  1997/03/25 04:54:09  ezrec
- *	Major: libggi now handles libggi.conf files, IBM vga driver suggests
- *	      default ioctl RAMDAC DLL, default ioctl RAMDAC DLL support,
- *	      -Wall added to the libggi-dynamic Makefiles.
- *
+ *  MODULE SYNOPSIS conf.c :
+ *  
+ *  This module deal with parsing /etc/ggi/libggi.conf .
+ *  It   does   not   export  user      functions.
+ *  It   does   not   export  extension functions.
+ *  It exports the following  internal  functions:
+ *  * int         _ggiLoadConfig(const char *file)
+ *  * void        _ggiFreeConfig(void)
+ *  * const char *_ggiMatchConfig(const char *name,const char *ver)
+ *  It exports the following global variables:
+ *  * ggi_dlconfig *_ggiMasterConfig
  * 
  * ----------------------------------------------------------------------
+ * 
+ *  $Id$
+ * 
  */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>

@@ -1,5 +1,5 @@
 /* 
-   Graphics library for GGI. Mode management.
+   Mode management.
 
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
