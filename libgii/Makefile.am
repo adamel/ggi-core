@@ -3,7 +3,7 @@ AUTOMAKE_OPTIONS = foreign
 
 SUBDIRS = include gg gii input filter demos doc m4
 
-giiconfdatadir = $(sysconfdir)/@gii_confdir@
+giiconfdatadir = ${sysconfdir}/${gii_subdir}
 giiconfdata_DATA = libgii.conf
 
 DISTCLEANFILES = libgii.conf
