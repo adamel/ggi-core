@@ -14,7 +14,7 @@ Due : ???
   Note: This is related to endian detection done by a compiled and
   executed program AC_C_BIGENDIAN.  It might be better to create a catalog
   of endianess that is indexed by $host_cpu set by AC_CANONICAL_HOST.
-- Document using filters in the docbook.
+* Document using filters in the docbook (May need double check)
 - Write a device driver/filter developers guide.
 - Check that all drivers are giving a device name, not just name of driver.
 

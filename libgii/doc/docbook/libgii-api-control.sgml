@@ -144,7 +144,8 @@ that are off by default to avoid overhead.
 </para>
 
 <para>
-This function has not been well tested.
+This function does not replace <function/giiInit/, which must
+still be called at least once.
 </para>
 
 </refsect1>
@@ -153,6 +154,15 @@ This function has not been well tested.
 <title/Return Value/
 
 <para>giiMTInit returns <returnvalue/0/ on sucessful execution.
+</para>
+
+</refsect1>
+
+<refsect1>
+<title/Bugs/
+
+<para>
+This function has not been well tested.
 </para>
 
 </refsect1>
