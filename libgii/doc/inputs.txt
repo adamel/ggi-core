@@ -21,7 +21,7 @@ None.
 
 Optional.
 <filename>
-	* <filenme> - which tty to open, the default is /dev/tty.
+	* <filename> - which tty to open, the default is /dev/tty.
 
 Environment variables
 +++++++++++++++++++++
@@ -67,13 +67,16 @@ Optional:
 		+ mmanps2	PS/2 Logitech MouseMan+ and compatible.
 
 		Most of the strings supported by GPM, SVGAlib and XFree can
-		also be given as mousetypes.
-		You may also specify 'file' as the mousetype. In that case
-		we try to read ~/.ggi/input-linux-mouse, and if that doesn't
-		exist - /etc/vga/libvga.config. In the first file found we
-		look for the following entries:
+		be given as mousetypes.
+		You may also specify 'auto' as the mousetype. In that case
+		we first try to read ~/.ggi/input/linux-mouse and then
+		$prefix/etc/ggi/input/linux-mouse. In the first file found
+		we look for the following entries:
 		mouse <moustype>
 		mdev <file>
+		If none of the files are found we first try to autodetect
+		the mouse, and as a last resort we try parsing
+		/etc/vga/libvga.config to find out the necessary info.
 
 	* <file> - The file to read from. Defaults to /dev/mouse
 

@@ -1,5 +1,8 @@
 1999-05-09 Marcus Sundberg [marcus@ggi-project.org]
 
+	* doc/inputs.txt:
+	Updated info about input-linux-mouse and fixed a small typo.
+
 	* input/x/input.c, input/xwin/input.c:
 	Casting structs doesn't work on all compilers.
 
