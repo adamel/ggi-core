@@ -221,18 +221,15 @@ struct ggi_visual_op2d {
 	ggi_dlhandle_l *dlhandle;
 	int 		(*null)(void);	/* Placeholder... */
 
-/*------- Section: Framebuffer (4/10 slots) -------------*/
+/*------- Section: Framebuffer (3/10 slots) -------------*/
 	/* Open fb */
 	int (*openfb)(ggi_visual *vis);
 	/* Close fb */
 	int (*closefb)(ggi_visual *vis);
 
 	int (*setorigin)(ggi_visual *vis,int x,int y);	
-	int (*setsplitline)(ggi_visual *vis,int y);			/* Splitline */
-	int (*getraypos)(ggi_visual* vis,sint32 *x,sint32 *y);
-	int (*waitraypos)(ggi_visual_t vis,sint32 *x,sint32 *y);
 
-	int (*dummy_fb[4])(void);	/* Place holders */
+	int (*dummy_fb[7])(void);	/* Place holders */
 
 /*------- Section: Sprites (0/10 slots) -------------*/
 

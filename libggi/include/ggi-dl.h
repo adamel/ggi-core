@@ -62,9 +62,6 @@ int GGIsetgammamap(ggi_visual *vis,int start,int len,ggi_color *gammamap);
 int GGIgetgammamap(ggi_visual *vis,int start,int len,ggi_color *gammamap);
 
 int GGIsetorigin(ggi_visual *vis,int x,int y);
-int GGIsetsplitline(ggi_visual *vis,int y);
-int GGIgetraypos(ggi_visual *vis,sint32 *x,sint32 *y);
-int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y);
 
 int GGIputc(ggi_visual *vis,int x,int y,char c);
 int GGIputs(ggi_visual *vis,int x,int y,const char *string);
