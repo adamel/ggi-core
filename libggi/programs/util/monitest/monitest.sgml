@@ -13,13 +13,13 @@ This document describes the 'monitest' demo for ggi
 <sect>Introduction
 
 <p>
-Why is there a testpattern generator using the libggi API?
+Why is there a testpattern generator using the LibGGI API?
 <p>
 Well, for several reasons.
 <itemize>
 <item> I wanted a tool to test (quickly) whether a certain resolution
 works as expected. And often enough it does not.
-<item> I wanted to learn how the libggi API works. Sort of succeeded :-).
+<item> I wanted to learn how the LibGGI API works. Sort of succeeded :-).
 <item> There are several tools like this, most notably
      <itemize>
      <item> ctmon for DOS, from the Heise Verlag,
@@ -109,7 +109,7 @@ blending from full intensity (left) to zero intensity (right), i.e. black.
 <p>
 In the middle the current resolution is printed. Maybe horizontal and vertical 
 frequency will be printed too, if I can get the information, which is not
-(yet) implemented in the libggi API.
+(yet) implemented in the LibGGI API.
 
 <sect1>Convergence
 <p>

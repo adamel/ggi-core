@@ -1,36 +1,33 @@
-/*
- * inputdump.c 
- *
- * by Andrew Apted  <andrew@ggi-project.org>
- *
- * This is a demonstration of LibGGI's functions and can be used as a
- * reference programming example.
- *
- *   This program is placed in the public domain and can be used freely
- *   for any purpose. It comes with absolutely NO WARRANTY, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   USE IT AT YOUR OWN RISK. The author is not responsible for any
- *   damage or consequences raised by use or inability to use this
- *   program.
- *
- * This program outputs (to stderr) information about the GII input
- * devices present and the events they produce, whilst showing some
- * half-useful stuff on the screen.
- *
- * USAGE:  inputdump  [ --mode <mode> ]  [ --target <target> ]
- *                    [ --input <input> ]  [ --long ]  [ --short ]
- *
- */
+/* $Id$
+******************************************************************************
+
+   inputdump.c - display input events
+
+   Authors:	1998 Andrew Apted	[andrew@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+
+   This program outputs (to stderr) information about the GII input
+   devices present and the events they produce, whilst showing some
+   half-useful stuff on the screen.
+
+   USAGE:  inputdump  [ --mode <mode> ]  [ --target <target> ]
+                      [ --input <input> ]  [ --long ]  [ --short ]
+
+******************************************************************************
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <unistd.h>
-#include <time.h>
-#include <sys/time.h>
-#include <math.h>
 
 #include <ggi/ggi.h>
 
@@ -38,6 +35,7 @@
 const char *giik2str(uint32 giik, int issym);
 
 static struct timeval start_time;
+static int firstevent = 1;
 static enum { SHOW_NIL, SHOW_SHORT, SHOW_LONG } do_show = SHOW_NIL;
 
 static ggi_visual_t vis;
@@ -294,15 +292,25 @@ static mydev_info *find_input_device(int origin)
 /* ------------------------------------------------------------------------ */
 
 
+#if 0
 #define TO_SI(v,n)					   \
 	((v->SI_mul == 0) ? (n) :			   \
 	 (float) (v->SI_add + (n)) * (float) v->SI_mul /   \
 	 (float) v->SI->SI_div * pow(2.0, v->SI_shift))
+#endif
 
 static void show_common(gii_event *ev)
 {
-	int sec  = ev->any.time.tv_sec  - start_time.tv_sec;
-	int usec = ev->any.time.tv_usec - start_time.tv_usec;
+	int sec, usec;
+
+	if (firstevent) {
+		start_time.tv_sec = ev->any.time.tv_sec;
+		start_time.tv_usec = ev->any.time.tv_usec;
+		firstevent = 0;
+	}
+
+	sec  = ev->any.time.tv_sec  - start_time.tv_sec;
+	usec = ev->any.time.tv_usec - start_time.tv_usec;
 
 	while (usec < 0) {
 		usec += 1000000;
@@ -682,23 +690,12 @@ int main(int argc, char **argv)
 	char *target_str = NULL;
 	char *input_str  = NULL;
 	int   quit = 0;
-
 	gii_event ev;
-
 	int ch_w, ch_h;
-
-	
-	/* initialize */
-	
-	gettimeofday(&start_time, NULL);
 
 	ggiParseMode("", &vis_mode);
 
-	srand(time(NULL));
-
-
 	/* handle args */
-
 	prog = *argv++; argc--;
 
 #define CMP_OPT(short, long, extra)  \
@@ -754,7 +751,7 @@ int main(int argc, char **argv)
 	/* setup graphics mode */
 
 	if (ggiInit() != 0) {
-		fprintf(stderr, "Unable to initialize libggi, exiting.\n");
+		fprintf(stderr, "Unable to initialize LibGGI, exiting.\n");
 		exit(1);
 	}
 

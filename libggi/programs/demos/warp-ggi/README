@@ -1,20 +1,18 @@
 Warp - Realtime picture 'gooing' GGI demo. Version 1.1.5 (sep. 27, 1998)
 
 This program is intended to be a demonstration of GGI, the General Graphics
-Interface. This means that you need libggi installed on your system for this
-to run.
+Interface.
 
-If you don't have GGI running, before anything, download the latest snapshot
-of GGI at http://www.ggi-project.org . For best performance, this demo should
-be tried fullscreen under the console (currently only under Linux) with KGIcon.
+For best performance, this demo should be tried fullscreen on a target
+with direct access to the framebuffer.
 Refer to the GGI installation for that. If you don't want to, or your
-operating system doesn't support it, you can compile libggi for X under
+operating system doesn't support it, you can compile LibGGI for X under
 any *nix system and try this demo on a regular X server :)
 
 version 1.1.5 (09/27/1998)
- Warp now supports the new libggi DirectBuffer API. The description of
+ Warp now supports the new LibGGI DirectBuffer API. The description of
  screen modes is now more consistant and other minor changes have happened
- too, breaking the program. Now fixed. Works with libggi 1.4.99 (soon
+ too, breaking the program. Now fixed. Works with LibGGI 1.4.99 (soon
  to be 2.0beta).
  
  Trying to use a Targa image (with Jaromir's loader) saved from the Gimp,
@@ -33,7 +31,7 @@ version 1.1.5 (09/27/1998)
  
  License changed from GPL to Public Domain, following the decision
  made among GGI developers to release GGI demos as public domain so
- that they can be used as examples of libggi programming for any purpose.
+ that they can be used as examples of LibGGI programming for any purpose.
 
  Checked in GGI CVS repository as DirectBuffer usage example. This demo
  has never been checked in, and there is no DirectBuffer demo in the
@@ -50,7 +48,7 @@ version 1.1.3 (11/12/1997)
 version 1.1.2 (11/10/1997)
 
  Bug fixed in readpcx.c: didn't work on big-endian architectures, stupid
- me. Successfully compiled and tested with my port of libggi to Silicon
+ me. Successfully compiled and tested with my port of LibGGI to Silicon
  Graphics IRIX(tm) 6.3 - tested on a 32-bit R5000 O2 workstation. Woo !!
 
  Forgot to default 24-bit pictures to 16-bit display. Fixed.
@@ -148,7 +146,7 @@ internals and to provide the project with a good demo, which was
 lacking at the time. Matthias Grimrath wrote the Mystique driver,
 the ATI chips didn't motivate anyone that much yet :), and I wrote
 the driver for the Cyrix MediaGX chipset, in cooperation with Cyrix
-themselves, which was a really interesting project. I did the libggi
+themselves, which was a really interesting project. I did the LibGGI
 port to IRIX and I manage the ggi-project domain name and CVS repository
 aswell, now, and I want to hope I know GGI quite well. 
 
@@ -171,16 +169,16 @@ any resolution and color depth, as long as your display target supports it,
 it will work.
 
 The program demonstrates the use of direct frame buffer access by dereferencing
-a pointer, and the ability of libggi to catch that and redirect it to an X
-window, if you compiled libggi for X target. It will take most of your CPU
+a pointer, and the ability of LibGGI to catch that and redirect it to an X
+window, if you compiled LibGGI for X target. It will take most of your CPU
 time, since sleeping until a vertical retrace event happens, hasn't STILL been
-implemented in GGI yet for all targets (there's a libggi extension, but it
+implemented in GGI yet for all targets (there's a LibGGI extension, but it
 never catched so far). And if i do any usleep(), it becomes jaggy. So, don't
 run this if you have your multimillion business web server running in the
 background :)
 
 There is no KGI-specific or even linux-specific code in the program. It
-compiles fine for other display targets, and on ports of libggi to other
+compiles fine for other display targets, and on ports of LibGGI to other
 operating systems and architectures. It has been tested to work on IRIX and
 Digital Unix. It now uses GGI datatypes (uint32 instead of int, for example),
 for portability.

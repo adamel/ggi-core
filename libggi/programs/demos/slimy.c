@@ -166,7 +166,7 @@ void InitGraphics(void) {
   	ggi_mode m;
 
 	if (ggiInit() < 0) {
-		fprintf(stderr, "Unable to initialize libggi, exiting.\n");
+		fprintf(stderr, "Unable to initialize LibGGI, exiting.\n");
 		exit(1);
 	}
 

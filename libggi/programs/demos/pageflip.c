@@ -1,26 +1,29 @@
-/* 
- *   pageflip.c
- *
- *   by Steve Cheng <steve@ggi-project.org>
- *
- * This is a demonstration of LibGGI's functions and can be used as a
- * reference programming example.
- *
- *   This program is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- *
- *   Usage: ./pageflip [mode-spec]
- *
- *   Example: ./pageflip F2
- *   Example: ./pageflip 320x200F8[8]
- *
- *   Test new multiple buffering functions of libGGI.
- *
- */
+/* $Id$
+******************************************************************************
+
+   pageflip.c - test the multiple buffering functions of LibGGI
+
+   Authors:	1998 	  Steve Cheng	[steve@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+
+   This is a demonstration of LibGGI's functions and can be used as a 
+   reference programming example.
+
+   Usage: ./pageflip [mode-spec]
+
+   Example: ./pageflip F2
+   Example: ./pageflip 320x200F8[8]
+
+******************************************************************************
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,9 +45,9 @@ int main(int argc, char *argv[])
 	/* Set up the random number generator */
 	srandom(time(NULL));
 
-	/* Initialize libGGI */
+	/* Initialize LibGGI */
 	if(ggiInit()) {
-		fprintf(stderr, "Cannot initialize libGGI!\n");
+		fprintf(stderr, "Cannot initialize LibGGI!\n");
 		return 1;
 	}
 	

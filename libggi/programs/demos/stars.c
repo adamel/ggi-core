@@ -1,35 +1,46 @@
-/* stars.c		by Nathan Strong
- *
- * based on stars.bas, written by a friend of mine who goes by 'beek' in
- * the world of the internet :-) There is no copyright, no restrictions,
- * and most definitely no warranty on this software. I won't guarantee
- * that it will compile, or that it will not cause damage to your system
- * or your hardware. It's not like this is incredibly complicated code,
- * anyway, so it's your own fault for not checking the code first!
- *
- * You can do anything you want with this code. Use it in your next demo!
- * print it out and use it as wallpaper! Write me flamemail telling me how
- * much I suck at programming (my e-mail is gblues@gstis.net)!
- *
- * The only thing I ask is for credit, even if it's a "This portion
- * based on stars.c by Nathan Strong" buried deep in the source code
- * that nobody will ever see. I was nice enough to credit my friend beek
- * in the source, you can do the same for me :)
- *
- * You're still reading this? What's the matter with you? You must be
- * a lawyer or something :)
- */
+/* $Id$
+******************************************************************************
 
-/* Responsible for bad reformatting : <andreas.beck@ggi-project.org> */
+   stars.c - rotating startfield
 
-/* Flame <andrew@ggi-project.org> for the command line arg silliness */
+   Authors:	1998 	  Nathan Strong
+   		1998	  Andreas Beck		[becka@ggi-project.org]
+   		1998	  Andrew Apted		[andrew@ggi-project.org]
+   		1999	  Marcus Sundberg	[marcus@ggi-project.org]
 
-#include<stdlib.h>
-#include<stdio.h>
-#include<unistd.h>
-#include<time.h>
-#include<math.h>
-#include<ggi/ggi.h>
+   Based on stars.bas, written by a friend of mine who goes by 'beek' in
+   the world of the internet :-) There is no copyright, no restrictions,
+   and most definitely no warranty on this software. I won't guarantee
+   that it will compile, or that it will not cause damage to your system
+   or your hardware. It's not like this is incredibly complicated code,
+   anyway, so it's your own fault for not checking the code first!
+
+   You can do anything you want with this code. Use it in your next demo!
+   print it out and use it as wallpaper! Write me flamemail telling me how
+   much I suck at programming (my e-mail is gblues@gstis.net)!
+
+   The only thing I ask is for credit, even if it's a "This portion
+   based on stars.c by Nathan Strong" buried deep in the source code
+   that nobody will ever see. I was nice enough to credit my friend beek
+   in the source, you can do the same for me :)
+
+   You're still reading this? What's the matter with you? You must be
+   a lawyer or something :)
+
+******************************************************************************
+
+   This is a demonstration of LibGGI's functions and can be used as a 
+   reference programming example.
+
+******************************************************************************
+*/
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <unistd.h>
+#include <time.h>
+#include <math.h>
+#include <ggi/ggi.h>
 
 ggi_visual_t vis = NULL, dgavis = NULL;
 static ggi_pixel lookup[256];
@@ -72,7 +83,7 @@ int main(int argc, char **argv)
 	}
 
 	if (ggiInit() != 0) {
-		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		fprintf(stderr, "unable to initialize LibGGI, exiting.\n");
 		exit(1);
 	}
 

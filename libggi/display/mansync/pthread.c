@@ -41,7 +41,7 @@
 #endif
 
 #ifndef USE_THREADS
-#warning You might want to compile libGGI with multithreading support.
+#warning You might want to compile LibGGI with multithreading support.
 #endif
 
 
@@ -145,5 +145,3 @@ int _GGI_mansync_cont(ggi_visual *vis)
 		
 	return _GGI_mansync_start(vis);
 }
-
-

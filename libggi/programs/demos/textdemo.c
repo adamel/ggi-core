@@ -1,21 +1,24 @@
-/*
- * textdemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
- *
- * This is a demonstration of LibGGI's functions and can be used as a
- * reference programming example.
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
+/* $Id$
+******************************************************************************
 
-#include <unistd.h>
+   textdemo.c - demonstrate text mode on apropriate targets
+
+   Authors:	1998 Andreas Beck		[becka@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+*/
+
 #include <stdio.h>
-#include <ggi/ggi.h>
 #include <string.h>
+
+#include <ggi/ggi.h>
 
 ggi_visual_t vis;
 
@@ -28,7 +31,7 @@ main(int argc, char *argv[]) {
 
 	if (ggiInit() != 0) {
 		fprintf(stderr,
-			"%s: unable to initialize libggi, exiting.\n",
+			"%s: unable to initialize LibGGI, exiting.\n",
 			argv[0]);
 		exit(1);
 	}

@@ -1,16 +1,20 @@
-/*
- * cubedemo.c - written in 1998 by Andreas Beck   becka@ggi-project.org
- *
- * This is just a pretty cool demo which runs up to 6 other GGI programs
- * on the sides of a spinning 3D cube.
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
+/* $Id$
+******************************************************************************
+
+   cube3d.c - display up top 6 other LibGGI applications on the sides of
+   	      a spinning 3D cube. See the man page for more info.
+
+   Authors:	1998-1999 Andreas Beck		[becka@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+*/
 
 /* Include the necessary headers used for e.g. error-reporting.
  */
@@ -599,7 +603,7 @@ int main(int argc, char **argv)
 	/* Open up GGI and a visual.
 	 */
 	if (ggiInit() != 0) {
-		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		fprintf(stderr, "unable to initialize LibGGI, exiting.\n");
 		exit(1);
 	}
 

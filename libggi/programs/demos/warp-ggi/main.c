@@ -17,40 +17,15 @@
    this program.
 
 ******************************************************************************
-  
-   Program history:
-  
-   1.1.5: September 27th, 1997
-      Supports the new libggi DirectBuffer API.
-      Fixed Jaromir's targa loader.
-      Changed command line parsing to a real one.
-      Sourcecode cosmetic changes.
-      License changed from GPL to Public Domain.
-      Checked in GGI CVS repository as DirectBuffer usage example.
-
-   1.1.4:
-      Jaromir Koutek added support for Targa (.TGA) pictures
-
-   1.1.3: November 12th, 1997
-      Moved color depth conversion code to color.c.
-  
-   1.1: November 9th, 1997
-      Support for any resolution.
-      Support for 8,15,16,24,32 bpp.
-      Color depth conversion.
-      Usage of GGI datatypes.
-  
-   1.0: November 1st, 1997
-      Initial version.
-  
-******************************************************************************
 */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+
 #include <ggi/ggi.h>
+
 #include "rawpict.h"
 #include "warp.h"
 

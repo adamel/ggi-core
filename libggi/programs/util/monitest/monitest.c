@@ -538,7 +538,7 @@ int main(int argc,char **argv)
 	
 	
 	if (ggiInit() < 0) {
-		fprintf(stderr, "unable to initialize libggi, exiting.\n");
+		fprintf(stderr, "unable to initialize LibGGI, exiting.\n");
 		exit(1);
 	}
 

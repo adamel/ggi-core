@@ -1,37 +1,44 @@
-/*
- * showaccel.c - (c) 1998 Andreas Beck   becka@ggi-project.org
- *
- * This is a demonstration of LibGGI's functions and can be used as a
- * reference programming example.
- *
- * This programs gives an estimate about the amount of acceleration in a
- * target. It measures the speed of drawing lines using drawbox as compared
- * to drawing them with multiple horizontal lines.
- *
- * As a rough guideline, here are values from to targets as measured on the
- * authors system:
- *
- * GGI_DISPLAY="x"    ./showaccel  Ratio :   134479 :   114610 = 1.173362
- * GGI_DISPLAY="xlib" ./showaccel  Ratio :   226929 :    23071 = 9.836115
- *
- * What you can derive from the above example is: 
- *
- * Ratios of up to around 1.2 are not indicating a significant drawing
- * acceleration. This is just calling overhead
- * Running over xlib _dramatically_ shows another kind of "calling overhead", 
- * as the xlib target produces a network call for each primitive call.
- * So be careful when interpreting the results.
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
+/* $Id$
+******************************************************************************
+
+   showaccel.c
+
+   Written in 1998 by Andreas Beck	[becka@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+
+   This programs gives an estimate about the amount of acceleration in a
+   target. It measures the speed of drawing lines using drawbox as compared
+   to drawing them with multiple horizontal lines.
+
+   As a rough guideline, here are values from to targets as measured on the
+   authors system:
+
+   GGI_DISPLAY="x"    ./showaccel  Ratio :   134479 :   114610 = 1.173362
+   GGI_DISPLAY="xlib" ./showaccel  Ratio :   226929 :    23071 = 9.836115
+
+   What you can derive from the above example is: 
+
+   Ratios of up to around 1.2 are not indicating a significant drawing
+   acceleration. This is just calling overhead
+   Running over xlib _dramatically_ shows another kind of "calling overhead", 
+   as the xlib target produces a network call for each primitive call.
+   So be careful when interpreting the results.
+
+******************************************************************************
+*/
 
 #include <stdlib.h>
 #include <unistd.h>
+#include <sys/time.h>
+
 #include <ggi/ggi.h>
 
 #include "config.h"
@@ -87,7 +94,7 @@ int main(int argc, char *argv[])
 	/* Initialize GGI. Error out, if it fails.
 	 */
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",
 			argv[0]);
 		exit(1);
 	}

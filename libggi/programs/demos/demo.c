@@ -1,21 +1,27 @@
-/*
- * demo.c - written in 1997 by Andreas Beck   becka@ggi-project.org
- *                     1997 by Jason McMullan jmcc@ggi-project.org
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- *
- * This is a demonstration of LibGGI's functions and can be used as a 
- * reference programming example.
- *
- * Thus it is heavily commented to explain you every single step to make
- * your own applications.
- *
- */
+/* $Id$
+******************************************************************************
+
+   demo.c - the main LibGGI demo
+
+   Authors:	1997 	  Jason McMullan	[jmcc@ggi-project.org]
+   		1997-1998 Andreas Beck		[becka@ggi-project.org]
+   		1999	  Marcus Sundberg	[marcus@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+
+   This is a demonstration of LibGGI's functions and can be used as a 
+   reference programming example. Thus it is heavily commented to explain
+   you every single step to make your own applications.
+
+******************************************************************************
+*/
 
 /* Include the necessary headers used for e.g. error-reporting.
  */
@@ -291,7 +297,7 @@ int main(int argc, char **argv)
 	 * GGI function. Otherwise behaviour is undefined.
 	 */
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",
 			prog);
 		exit(1);
 	}
@@ -458,7 +464,7 @@ int main(int argc, char **argv)
 	/* Now for the first test. Put some text at random places. 
 	 * ggiPuts and friends are very simple and always use a small
 	 * pixmap font.   Scalable and outline fonts are found in
-	 * libggi-2D.
+	 * LibGGI2D.
 	 */
 	TestStart();
 	for (i=0; TestTime() < 3; i++) {

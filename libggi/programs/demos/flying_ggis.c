@@ -1,21 +1,24 @@
-/*
- *  Flying-GGIs
- *
- *  Another neat GGI demo...
- *
- *  written by Andrew Apted.  <andrew@ggi-project.org>
- *
- *  This is a demonstration of LibGGI's functions and can be used as a
- *  reference programming example.
- *
- *    This program is placed in the public domain and can be used
- *    freely for any purpose. It comes with absolutely NO WARRANTY,
- *    either expressed or implied, including, but not limited to the
- *    implied warranties of merchantability or fitness for a particular
- *    purpose.  USE IT AT YOUR OWN RISK. The author is not responsible
- *    for any damage or consequences raised by use or inability to use
- *    this program.
- */
+/* $Id$
+******************************************************************************
+
+   Flying-GGIs - Another neat GGI demo...
+
+   Authors:	1998 	  Andrew Apted		[andrew@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+
+   This is a demonstration of LibGGI's functions and can be used as a 
+   reference programming example.
+
+******************************************************************************
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -438,7 +441,7 @@ int main(int argc, char **argv)
         /* setup graphics mode */
 
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",
 			argv[0]);
 		exit(1);
 	}
@@ -446,8 +449,7 @@ int main(int argc, char **argv)
         vis = ggiOpen(target_str, NULL);
 
         if (vis == NULL) {
-                fprintf(stderr, "Failed to open visual.\n");
-                exit(1);
+                ggiPanic("Failed to open visual.\n");
         }
 
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
@@ -455,8 +457,7 @@ int main(int argc, char **argv)
 	ggiCheckMode(vis, &vis_mode);
 
         if (ggiSetMode(vis, &vis_mode) < 0) {
-		fprintf(stderr, "%s: mode refused.\n", argv[0]);
-		exit(1);
+		ggiPanic("%s: mode refused.\n", argv[0]);
 	}
 	
         setup_palette();

@@ -1,14 +1,19 @@
-/*
- * Checkmode
- * ---------
- *
- * Test for all available modes and output a list of them.
- * 
- * (c) H. Niemann 1998
- *
- * $Id$ 
- *
- */
+/* $Id$
+******************************************************************************
+
+   Checkmode - Test for all available modes and output a list of them.
+
+   Written in 1998 by Hartmut Niemann
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+*/
 
 #include <ggi/ggi.h>
 #include <stdio.h>
@@ -547,7 +552,7 @@ int main(int argc, char **argv)
 	/*usage(myself);*/
 	
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",
 			argv[0]);
 		exit(1);
 	}

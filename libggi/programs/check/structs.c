@@ -264,7 +264,7 @@ main(int argc,char **argv)
 	if (parse_args(argc,argv)) return 1;
 
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",
 			argv[0]);
 		exit(1);
 	}

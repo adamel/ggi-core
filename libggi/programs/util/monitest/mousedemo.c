@@ -113,7 +113,7 @@ int main(int argc, char **argv)
 	 * GGI function. Otherwise behaviour is undefined.
 	 */
 	if (ggiInit() != 0) {
-		fprintf(stderr, "Unable to initialize libggi, exiting.\n");
+		fprintf(stderr, "Unable to initialize LibGGI, exiting.\n");
 		exit(1);
 	}
 

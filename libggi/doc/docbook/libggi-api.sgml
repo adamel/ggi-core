@@ -36,7 +36,7 @@
 	by the GGI project.
 	</Para></Abstract>
 
-	<ReleaseInfo/For libggi 2.0, imminent release/
+	<ReleaseInfo/For LibGGI 2.0, imminent release/
 
 	<LegalNotice>
 
@@ -229,7 +229,7 @@ if (!ggiInit())
         exit(1);  /* can't start! */
 }
 
-<Replaceable>/* Do some libggi stuff */</Replaceable>
+<Replaceable>/* Do some LibGGI stuff */</Replaceable>
 
 ggiExit();
 </ProgramListing>

@@ -1,16 +1,19 @@
-/*
- * saver.c - written in 1998 by Andreas Beck   becka@ggi-project.org
- *
- * This is a demonstration of LibGGI's functions and can be used as a
- * reference programming example.
- *
- *   This software is placed in the public domain and can be used freely
- *   for any purpose. It comes without any kind of warranty, either
- *   expressed or implied, including, but not limited to the implied
- *   warranties of merchantability or fitness for a particular purpose.
- *   Use it at your own risk. the author is not responsible for any damage
- *   or consequences raised by use or inability to use this program.
- */
+/* $Id$
+******************************************************************************
+
+   speed.c - screensaver like application
+
+   Written in 1998 by Andreas Beck	[becka@ggi-project.org]
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+*/
 
 #include <stdlib.h>
 #include <string.h>
@@ -439,7 +442,7 @@ int main(int argc,char *argv[])
 	int ic,ic2,cnt,x;
 	
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",
+		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",
 			argv[0]);
 		exit(1);
 	}
@@ -465,14 +468,12 @@ int main(int argc,char *argv[])
 		if ((ic2=getic())==ic) {
 			if (++cnt>=timeout) { 
 				if ((visual=ggiOpen(NULL))==NULL) { 
-					fprintf(stderr,
-						"cannot open device.\n");
-					exit(1);
+					ggiPanic("cannot open default visual.\n");
 				}
 
 				if (ggiSetSimpleMode(visual, GGI_AUTO,GGI_AUTO,
 						     GGI_AUTO, GT_8BIT)) {
-					ggiPanic("Cannot open one of the default modes.");
+					ggiPanic("cannot set 8bpp mode.");
 				} else {
 					ggi_mode mode;
 
