@@ -48,9 +48,9 @@ int check_buffer(ggi_visual_t vis,
 	struct GA_x_buffer *buffer = NULL;
 	ggi_mode mode;
 
-	sint16 *width,*height;
-	uint32 *linear_size;
-	ggi_graphtype *depth;
+	sint16 *width = NULL, *height = NULL;
+	uint32 *linear_size = NULL;
+	ggi_graphtype *depth = NULL;
 	int maxwidth, maxheight, maxsize, maxdepth;
 
 	int dbnum;
@@ -452,10 +452,11 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 		goto error;					\
 	}	/* if */					\
 								\
-	/* FIXME: Check size and depth here			\
+	/* Directbuffer has always the same size as		\
+	 * the video-mode.					\
 	 */							\
-	/* fail as long as there is no check of size */		\
-	rc = GALLOC_EFAILED;					\
+	if (width[0] != maxwidth) rc = GALLOC_EFAILED;		\
+	if (height[0] != maxheight) rc = GALLOC_EFAILED;	\
 								\
 	if (rc < GALLOC_OK) {					\
 		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
@@ -668,7 +669,9 @@ int set_buffer(ggi_visual_t vis,
 			}	/* if */
 
 			buffer->db = ggiDBGetBuffer(vis, dbnum);
+			LIB_ASSERT(buffer->db != NULL);
 
+#warning Should not we support all types of dbs?
 			if (!(buffer->db->type & GGI_DB_SIMPLE_PLB)) {
 				goto buffer_fail;
 			}	/* if */
@@ -687,8 +690,8 @@ int set_buffer(ggi_visual_t vis,
 
 			buffer->buf = NULL;
 			buffer->buf_size = 0;
-			buffer->read = buffer->db->read;
-			buffer->write = buffer->db->write;
+			buffer->read = (buffer->db->read);
+			buffer->write = (buffer->db->write);
 
 			rc = GALLOC_OK;
 			goto buffer_exit;
@@ -708,8 +711,8 @@ int set_buffer(ggi_visual_t vis,
 			}	/* if */
 
 			buffer->buf_size = size;
-			buffer->read = buffer->buf;
-			buffer->write = buffer->buf;
+			buffer->read = (buffer->buf);
+			buffer->write = (buffer->buf);
 
 			rc = GALLOC_OK;
 			goto buffer_exit;
@@ -776,7 +779,9 @@ buffer_fail:
 			}	/* if */
 
 			buffer->db = ggiDBGetBuffer(vis, dbnum);
+			LIB_ASSERT(buffer->db != NULL);
 
+#warning Should not we support all types of dbs?
 			if (!(buffer->db->type & GGI_DB_SIMPLE_PLB)) {
 				goto swatch_buffer_fail;
 			}	/* if */
@@ -795,8 +800,8 @@ buffer_fail:
 
 			buffer->buf = NULL;
 			buffer->buf_size = 0;
-			buffer->read = buffer->db->read;
-			buffer->write = buffer->db->write;
+			buffer->read = (buffer->db->read);
+			buffer->write = (buffer->db->write);
 
 #warning Check here, if swatch has same pixelformat as the mode
 
@@ -817,8 +822,8 @@ buffer_fail:
 			}	/* if */
 
 			buffer->buf_size = size;
-			buffer->read = buffer->buf;
-			buffer->write = buffer->buf;
+			buffer->read = (buffer->buf);
+			buffer->write = (buffer->buf);
 
 #warning Check here, if swatch has same pixelformat as the mode
 
