@@ -148,6 +148,7 @@ int GGI_X_putbox_draw(ggi_visual *vis, int x, int y, int w, int h, const void *d
 
 #warning 1,2,4-bit support needed.
 	ximg = _ggi_x_create_ximage( vis, (char*)data, w, h );
+	if (ximg == NULL) return GGI_ENOMEM;
 
 	y = GGI_X_WRITE_Y;
 
