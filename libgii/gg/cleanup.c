@@ -47,7 +47,10 @@ static void cleanup_function(void)
 {
 	funclist *curr = firstfunc, *prev = NULL;
 	
-	currentfunc = curr->func;
+	if (curr != NULL) {
+		currentfunc = curr->func;
+	}
+
 	while (curr != NULL) {
 		curr->func(curr->arg);
 		prev = curr;
