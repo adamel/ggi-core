@@ -41,7 +41,8 @@ ggi_visual_t vis;
 void usage(const char *prog)
 {
 	fprintf(stderr, "Usage:\n\n"
-		        "%s [--clip] <xsize>x<ysize>[#<virtx>x<virty>]"
+		        "%s [--clip] [--target <target>] "
+			"<xsize>x<ysize>[#<virtx>x<virty>]"
 			"['['<bpp>']']\n\n"
 		       "Example: %s 320x200[8]\n"
 		"For textmode, try %s 80x25T\n",prog,prog,prog);
@@ -237,6 +238,10 @@ int main(int argc, char **argv)
 
 	int doclip=0;
 
+	/* Use a different target than the default ? */
+
+	char *target_name=NULL;
+
 	/* These holde the visible screen size (sx,sy) and
 	 * the virtual size (vx,vy). On most targets you can 
 	 * request a certain larger area on which the visible
@@ -258,7 +263,7 @@ int main(int argc, char **argv)
 
 	ggi_color map[256];
 		
-	 	ggi_visual_t memvis;
+	ggi_visual_t memvis;
 
 	/* This buffer will hold data for the Get/Put functions.
 	 * Hope this is enough ... 
@@ -301,6 +306,13 @@ int main(int argc, char **argv)
 		doclip=1; argv++; argc--;
 	}
 	
+	if ((argc > 1) && 
+	    ((strcmp(*argv, "-t") == 0) ||
+	     (strcmp(*argv, "--target") == 0))) {
+
+		target_name=argv[1]; argv+=2; argc-=2;
+	}
+	
 	if (argc > 1) {
 		usage(prog);	/* This is not an allowed call format. */
 		return 1;	/* Tell the user how to call and fail. */
@@ -318,11 +330,27 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 
-	/* Open the default visual. This is automatically selected depending
-	 * on the calling environment (Linux console, X, ...). You can 
-	 * explicitly set this in the LIBGGI_DISPLAY environment variable.
-	 */
-	if ((vis=ggiOpen(NULL)) == NULL) {
+	if (target_name == NULL) {
+
+		/* Open the default visual. This is automatically
+		 * selected depending on the calling environment (Linux
+		 * console, X, ...). You can explicitly set this in the
+		 * GGI_DISPLAY environment variable.
+		 */
+
+		vis=ggiOpen(NULL);
+	} else {
+
+		/* Open a specific visual.  Note the NULL, which is used
+		 * to mark the end of a *list* of LibGGI sub-library names
+		 * to be loaded (although at present, it only makes sense 
+		 * having either 0 or 1 names in the list).
+		 */
+		
+		vis=ggiOpen(target_name, NULL);
+	}
+
+	if (vis == NULL) {
 		fprintf(stderr,
 			"%s: unable to open default visual, exiting.\n",
 			prog);
