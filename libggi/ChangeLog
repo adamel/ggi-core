@@ -1,3 +1,8 @@
+1999-03-05 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/fbdev/visual.c, display/glide/visual.c, display/svgalib/visual.c, display/vcsa/visual.c:
+	Changed linux-mouse protocol from "file" to "auto".
+
 1999-03-04 Marcus Sundberg [marcus@ggi-project.org]
 
 	* default/*/*:

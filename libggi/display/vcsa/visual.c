@@ -195,7 +195,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		}
 	}
 	if (priv->inputs & VCSA_INP_MOUSE) {
-		inp = giiOpen("linux-mouse:file", &args, NULL);
+		inp = giiOpen("linux-mouse:auto", &args, NULL);
 		if (inp != NULL) {
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
