@@ -821,6 +821,7 @@ if test "x$use_debug" != "xno"; then
   fi
 
   if test "$ac_cv_c_compiler_gnu" = "yes"; then
+    CFLAGS="$CFLAGS -pedantic"
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
