@@ -298,7 +298,7 @@ GGIunpackpixels(...)
 	}
 	break;
 	default:
-		return -1;
+		return GGI_ENOMATCH;
 	}
 	
 	return 0;
