@@ -37,7 +37,7 @@ may not be possible to implement on some operating systems, some may
 be possible, just nobody has done so yet.  We try to make them all 
 available where we can find the time and/or expertise:
 
-Time functions (`ggUsleep`) to handle high-resolution timing without
+Time functions (`ggUSleep`) to handle high-resolution timing without
 busy-looping.
 
 Cleanup callbacks (`ggRegisterCleanup`, `ggUnregisterCleanup`, 
