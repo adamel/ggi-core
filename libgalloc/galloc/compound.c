@@ -36,9 +36,11 @@ int ggiGAAddSeeabove(ggiGA_resource_list *reqlist,
 		     ggiGA_resource_handle *handle)
 {
 	int rc;
-	rc = ggiGAAdd(reqlist, props, rt, handle);
+	ggiGA_resource_handle tmp;
+	rc = ggiGAAdd(reqlist, props, rt, &tmp);
+	if (handle != NULL) handle[0] = tmp;
 	if (rc != GALLOC_OK) return rc;
-	handle[0]->res_state |= GA_STATE_SEEABOVE;
+	tmp->res_state |= GA_STATE_SEEABOVE;
 	return rc;
 }	/* ggiGAAdd */
 
