@@ -14,7 +14,6 @@ TAG1="TaG1"
 ggi_confdir="/etc/ggi"
 ggi_conffile="libggi.conf"
 
-echo $OS
 if test "x$OS" = "x"; then
   OS=`uname -s`
 fi
@@ -24,6 +23,8 @@ fi
 if test "x$release" = "x"; then
   release=`uname -r`
 fi
+
+use_threads="auto"
 
 dnl Targets
 build_x_target="auto"
@@ -148,6 +149,27 @@ AC_FUNC_MMAP
 AC_FUNC_VPRINTF
 AC_CHECK_FUNCS(gettimeofday select strdup strerror)
 
+if test "x$use_threads" != "xno"; then
+  AC_MSG_CHECKING(for pthread library)
+  TMP_SAVE_CFLAGS=$CFLAGS
+  TMP_SAVE_LIBS=$LIBS
+  # Workaround for bug in Digital Unix headers
+  CFLAGS="$CFLAGS -D__C_ASM_H"
+  LIBS="$LIBS -lpthread"
+  AC_TRY_LINK([
+#include "confdefs.h"
+#include <pthread.h>],[
+void foo(void)
+{
+pthread_exit (0);
+}],
+use_threads="yes"
+AC_MSG_RESULT(yes),
+use_threads="no"
+AC_MSG_RESULT(no))
+  CFLAGS=$TMP_SAVE_CFLAGS
+  LIBS=$TMP_SAVE_LIBS
+fi
 
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
@@ -434,7 +456,10 @@ AC_SUBST(DEFAULTSUBDIRS)
 AC_SUBST(DISPMISCEXTSUBDIRS)
 
 dnl CFLAGS="$CFLAGS -DGGICONFFILE=\\\"$TAG1$ggi_confdir/$ggi_conffile\\\""
-dnl AC_DEFINE(GGICONFFILE,[$ggi_confdir/$ggi_conffile])
+AC_DEFINE_UNQUOTED(GGICONFFILE,"$TAG1$ggi_confdir/$ggi_conffile")
+if test "x$use_threads" = "xyes"; then
+  AC_DEFINE(USE_THREADS)
+fi
 
 AC_CONFIG_HEADER(include/ggi/config.h)
 

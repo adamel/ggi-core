@@ -46,7 +46,7 @@ _GNU_COPTS   = -O2 -funroll-loops -fomit-frame-pointer $($(cpu)$(compilertype)OP
 _GNU_DFLAGS  = -pedantic -Wall -Wstrict-prototypes -g -DDEBUG
 
 COPTS =$($(compilertype)COPTS)
-DFLAGS=$($(compilertype)DFLAGS) -DGGICONFFILE=\"$(TAG1)${ggi_instconfig}\"
+DFLAGS=$($(compilertype)DFLAGS)
 
 define _INCS
 $($(OS)INCS) $(INCS) -I${top_srcdir}/include $($(OS)I_THREADS)

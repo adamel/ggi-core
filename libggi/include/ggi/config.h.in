@@ -52,6 +52,12 @@
 /* Define if the X Window System is missing or not being used.  */
 #undef X_DISPLAY_MISSING
 
+/* Tag plus full path to libggi.conf */
+#define GGICONFFILE "TaG1/etc/ggi/libggi.conf"
+
+/* Define to use pthreads for locking */
+#undef USE_THREADS
+
 /* Define if you have the getpagesize function.  */
 #undef HAVE_GETPAGESIZE
 
