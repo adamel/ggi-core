@@ -27,7 +27,7 @@
    -----
 	1. Define MOUSE_FD(vis) to be a variable (type: int) which
 	can be used to hold the mouse file descriptor, and initialize
-	it to NULL for good measure.
+	it to -1 for good measure.
 	
 	2. Define MOUSE_PRIV(vis) to be a variable (type: void *)
 	where some private information can be stored.  Initialize the
@@ -45,6 +45,8 @@
 	restorations and close the mouse device.
 */
 
+#include <unistd.h>
+#include <fcntl.h>
 #include <ctype.h>
 #include <string.h>
 #include <termios.h>
@@ -471,16 +473,46 @@ static MouseType T_busmouse =
 	M_sun, 3
 };
 
+static int B_ps2[16] =
+{	0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7,
+	0x0, 0x2, 0x1, 0x3, 0x4, 0x5, 0x6, 0x7
+};
 
-/*** PS/2 NOT IMPLEMENTED YET
+static int M_ps2(ggi_visual *vis, uint8 *buf, int len)
+{
+	MouseHook *mhook = MOUSE_HOOK(vis);
+
+	int dx, dy, buttons;
+	int hand = mhook->left_hand ? 8 : 0;
+
+	/* Check header byte. */
+	if ((buf[0] & 0xc0) != 0) {
+		DPRINT_EVENTS("Invalid PS2 packet\n");
+		return 1;
+	}
+
+	buttons = B_ps2[hand | (buf[0] & 0x07)];
+
+	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
+	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
+
+	mouse_send_movement(vis, dx, dy);
+	mouse_send_buttons(vis, buttons, mhook->button_state);
+
+	mhook->button_state = buttons;
+
+	DPRINT_EVENTS("Got PS2 packet\n");
+
+	return 3;
+}
 
 static MouseType T_ps2 =
 {
-	{ "PS2", NULL, },
+ 	{ "PS2", "ps", NULL, },
 	-1, 0, 0, 0, 0,
-	M_ps2, 3
+ 	M_ps2, 3
 };
-***/
+
 
 
 /* ---------------------------------------------------------------------- */
@@ -498,8 +530,7 @@ static MouseType *mice_types[MAX_MOUSE_TYPES] =
 	& T_mmseries,
 	& T_mouseman,
 	& T_busmouse,
-
-	/* !!! T_ps2 */
+	& T_ps2,
 	
 	NULL,
 };

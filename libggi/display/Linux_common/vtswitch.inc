@@ -48,6 +48,8 @@
 	5. Call vtswitch_close(vis) to restore the tty to normal.
 */
 
+#include <unistd.h>
+#include <fcntl.h>
 #include <signal.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
@@ -174,7 +176,7 @@ int vtswitch_open(ggi_visual *vis)
 		return -1;
 	}
 
-	fprintf(stderr, "L/vtswitch: Using VT %d.\n", our_vt);
+	DPRINT_MISC("L/vtswitch: Using VT %d.\n", our_vt);
 	
 	
 	/* Disable normal text on the console */

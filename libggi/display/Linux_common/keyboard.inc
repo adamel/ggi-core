@@ -38,6 +38,7 @@
 	the keyboard to normal.  Then you can close the handle.  
 */
 
+#include <unistd.h>
 #include <termios.h>
 
 #include <sys/time.h>
