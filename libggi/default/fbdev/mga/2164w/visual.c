@@ -209,6 +209,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->dmaaddr = (void*)fbdevpriv->mmioaddr;
 	priv->dma_len = 0x1c00;
 
+	vis->needidleaccel = 1;
 	fbdevpriv->idleaccel = m2164w_idleaccel;
 
 	/* Accelerate fonts if possible */
