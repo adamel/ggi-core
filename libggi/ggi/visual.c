@@ -285,6 +285,7 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	free(vis->opcolor);
 	free(vis->opdraw);
 	free(vis->opgc);
+	if (vis->palette) free(vis->palette);
 	free(LIBGGI_MODE(vis));
 	free(LIBGGI_PIXFMT(vis));
 	free(LIBGGI_APPLIST(vis));
