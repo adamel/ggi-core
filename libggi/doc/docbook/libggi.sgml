@@ -927,9 +927,9 @@ the current mode on return.
 <Sect2>
 <Title/Convenience functions/
 <Para>
-The <Function/ggiCheck{Text,Graph}Mode/ and
-<Function/ggiSet{Text,Graph}Mode/ functions simply accept mode parameters as
-arguments rather than having the application muck with the
+The <Function/ggiCheck{Text,Graph,Simple}Mode/ and
+<Function/ggiSet{Text,Graph,Simple}Mode/ functions simply accept mode
+parameters as arguments rather than having the application muck with the
 <StructName/ggi_mode/ struct itself.  Otherwise, they are functionally
 equivalent to the "master" <Function/ggiCheckMode/ and <Function/ggiSetMode/
 functions, and the same mode-setting rules apply.
@@ -947,6 +947,8 @@ that, fill in a <StructName/ggi_mode/ and use <Function/ggiSetMode/ above.
 <RefName/ggiCheckTextMode/
 <RefName/ggiSetGraphMode/
 <RefName/ggiCheckGraphMode/
+<RefName/ggiSetSimpleMode/
+<RefName/ggiCheckSimpleMode/
 <RefPurpose>Set and check a text/graphics mode on a visual
 </RefNameDiv>
 
@@ -954,18 +956,27 @@ that, fill in a <StructName/ggi_mode/ and use <Function/ggiSetMode/ above.
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
 <FuncPrototype>
 <FuncDef/int ggiSetTextMode/
-<ParamDef/ggi_visual_t visual, int cols, int rows, int vcols, int vrows, int fontx, int fonty/
+<ParamDef/ggi_visual_t visual, int cols, int rows, int vcols, int vrows,
+int fontx, int fonty/
 <FuncPrototype>
 <FuncDef/int ggiCheckTextMode/
-<ParamDef/ggi_visual_t visual, int cols, int rows, int vcols, int vrows, int fontx, int
-fonty, ggi_mode *suggested_mode/
+<ParamDef/ggi_visual_t visual, int cols, int rows, int vcols, int vrows,
+int fontx, int fonty, ggi_mode *suggested_mode/
 <FuncPrototype>
 <FuncDef/int ggiSetGraphMode/
-<ParamDef/ggi_visual_t visual, int x, int y, int xv, int yv, ggi_graphtype type/
+<ParamDef/ggi_visual_t visual, int x, int y, int xv, int yv,
+ggi_graphtype type/
 <FuncPrototype>
 <FuncDef/int ggiCheckGraphMode/
-<ParamDef/ggi_visual_t visual, int x, int y, int xv,
-int yv, ggi_graphtype type, ggi_mode *suggested_mode, .../
+<ParamDef/ggi_visual_t visual, int x, int y, int xv, int yv,
+ggi_graphtype type, ggi_mode *suggested_mode/
+<FuncPrototype>
+<FuncDef/int ggiSetSimpleMode/
+<ParamDef/ggi_visual_t visual, int x, int y, int frames, ggi_graphtype type/
+<FuncPrototype>
+<FuncDef/int ggiCheckSimpleMode/
+<ParamDef/ggi_visual_t visual, int x, int y, int frames, ggi_graphtype type,
+ggi_mode *suggested_mode/
 </FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -990,12 +1001,17 @@ graphics type. (You can pan around the virtual area using
 features.
 
 <Para>
-For <Function/ggiCheckTextMode/ and <Function/ggiCheckGraphMode/, the
-arguments <Emphasis/must/ be <Symbol/NULL/-terminated.  Also, if
-<Parameter/suggested_mode/ is not <Symbol/NULL/, then it will be filled with
-the suggested mode, as documented under <Function/ggiCheckMode/. In the
-future, there may be more arguments, but currently there is nothing that may
-be put between the final <Symbol/NULL/ and <Parameter/suggested_mode/.
+<Function/ggiSetSimpleMode/ sets a graphics mode with a visible area of size
+<Parameter/x,y/ and <Parameter/frames/ number of frames and the specified
+graphics type.
+
+<Para>
+<Function/ggiCheckSimpleMode/ checks a graphics mode with the specified mode
+features.
+
+<Para>
+If <Parameter/suggested_mode/ is not <Symbol/NULL/, then it will be filled
+with the suggested mode, as documented under <Function/ggiCheckMode/.
 
 <Para>
 In text modes, the font size is the size of the pixel
