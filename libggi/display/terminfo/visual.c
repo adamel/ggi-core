@@ -41,6 +41,135 @@ void _GGI_terminfo_freedbs(ggi_visual *vis) {
 	}
 }
 
+/* Constructs an approximate mapping from IBM-ASCII to the charset of the
+   current display */
+static void construct_charmap(chtype charmap[256])
+{
+	int i;
+
+	/* low ascii ( control characters ) */
+	for ( i = 0 ; i < 32 ; i++ ) charmap[i] = '*';
+	charmap[4] = ACS_DIAMOND;
+	charmap[7] = ACS_BULLET;
+	charmap[8] = ACS_BULLET | A_REVERSE;
+	charmap[9] = 'o';
+	charmap[10] = 'o' | A_REVERSE;
+	charmap[16] = '>';
+	charmap[17] = '<';
+	charmap[24] = ACS_UARROW;
+	charmap[25] = ACS_DARROW;
+	charmap[26] = ACS_RARROW;
+	charmap[27] = ACS_DARROW;
+	charmap[30] = '^';
+	charmap[31] = 'v';
+
+	for ( ; i < 127 ; i++ ) charmap[i] = i;
+	charmap[127] = '^';
+	for ( ; i < 256 ; i++ ) charmap[i] = '*';
+
+	/* "international" characters */
+	charmap[128] = 'C'; /* capital cedila */
+	charmap[129] = 'u'; /* u + umlaut */
+	charmap[130] = 'e';
+	charmap[131] = charmap[132] = charmap[133] = charmap[134] = 'a';
+	charmap[135] = 'c'; /* lower-case cedila */
+	charmap[136] = charmap[137] = charmap[138] = 'e';
+	charmap[139] = charmap[140] = charmap[141] = 'i';
+	charmap[142] = charmap[143] = 'A';
+	charmap[144] = 'E';
+	charmap[145] = 'e'; /* ae digraph */
+	charmap[146] = 'E'; /* AE digraph */
+	charmap[147] = charmap[148] = charmap[149] = 'o';
+	charmap[150] = charmap[151] = 'u';
+	charmap[152] = 'y';
+	charmap[153] = 'O';
+	charmap[154] = 'U'; /* U + umlaut */
+	charmap[160] = 'a';
+	charmap[161] = 'i';
+	charmap[162] = 'o';
+	charmap[163] = 'u';
+	charmap[164] = 'n'; /* n + ~ */
+	charmap[165] = 'N'; /* N + ~ */
+	charmap[168] = '?'; /* spanish inverted question mark */
+	charmap[169] = '!'; /* spanish inverted exclamation mark */
+
+	/* line drawing characters */
+	charmap[179] = ACS_VLINE;
+	charmap[180] = charmap[181] = charmap[182] = ACS_RTEE;
+	charmap[183] = charmap[184] = ACS_LLCORNER;
+	charmap[185] = ACS_RTEE;
+	charmap[186] = ACS_VLINE;
+	charmap[187] = ACS_LLCORNER;
+	charmap[188] = charmap[189] = charmap[190] = ACS_ULCORNER;
+	charmap[191] = ACS_LLCORNER;
+	charmap[192] = ACS_URCORNER;
+	charmap[193] = ACS_BTEE;
+	charmap[194] = ACS_TTEE;
+	charmap[195] = ACS_LTEE;
+	charmap[196] = ACS_HLINE;
+	charmap[197] = ACS_PLUS;
+	charmap[198] = charmap[199] = ACS_LTEE;
+	charmap[200] = ACS_URCORNER;
+	charmap[201] = ACS_LRCORNER;
+	charmap[202] = ACS_BTEE;
+	charmap[203] = ACS_TTEE;
+	charmap[204] = ACS_LTEE;
+	charmap[205] = ACS_HLINE;
+	charmap[206] = ACS_PLUS;
+	charmap[207] = charmap[208] = ACS_BTEE;
+	charmap[209] = charmap[210] = ACS_TTEE;
+	charmap[211] = charmap[212] = ACS_URCORNER;
+	charmap[213] = charmap[214] = ACS_LRCORNER;
+	charmap[215] = charmap[216] = ACS_PLUS;
+	charmap[217] = ACS_ULCORNER;
+	charmap[218] = ACS_LRCORNER;
+
+	charmap[218] = ACS_ULCORNER;
+	charmap[192] = ACS_LLCORNER;
+	charmap[191] = ACS_URCORNER;
+	charmap[217] = ACS_LRCORNER;
+	charmap[180] = ACS_RTEE;
+	charmap[195] = ACS_LTEE;
+	charmap[193] = ACS_BTEE;
+	charmap[194] = ACS_TTEE;
+	charmap[196] = ACS_HLINE;
+	charmap[179] = ACS_VLINE;
+	charmap[197] = ACS_PLUS;
+
+	/* block drawing characters */
+	charmap[176] = ACS_CKBOARD;
+	charmap[177] = ACS_CKBOARD;
+	charmap[178] = ACS_CKBOARD;
+	charmap[219] = ACS_BLOCK;
+
+	/* miscellaneous characters */
+	charmap[155] = 'c'; /* cents */
+#ifdef ACS_STERLING
+	charmap[156] = ACS_STERLING; /* pounds sterling symbol */
+#endif
+	charmap[157] = 'Y'; /* yen symbol */
+	charmap[158] = 'P'; /* Pt symbol */
+	charmap[159] = 'f'; /* cursive 'f' */
+	charmap[174] = '<'; /* << */
+	charmap[175] = '>'; /* >> */
+#ifdef ACS_PI
+	charmap[227] = ACS_PI;
+#endif ACS_PI
+	charmap[232] = ACS_LANTERN; /* iota */
+#ifdef ACS_LEQUAL
+	charmap[243] = ACS_LEQUAL;
+#endif
+#ifdef ACS_GEQUAL
+	charmap[242] = ACS_GEQUAL;
+#endif
+	charmap[248] = ACS_DEGREE;
+	charmap[241] = ACS_PLMINUS;
+	charmap[249] = charmap[250] = ACS_BULLET;
+	charmap[251] = 'J'; /* radical sign */
+	charmap[253] = '2'; /* superscript 2 */
+	/* what, no euro symbol? :) */
+}
+
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct TIhooks *tiinfo;
@@ -129,35 +258,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	} else {
 		DPRINT("display-terminfo: terminal lacks color support\n");
 	}
-	for ( i = 0 ; i < 256 ; i++ ) tiinfo->charmap[i] = i;
-	/* FIXME mapping needs to be more complete; i.e. 'fake'
-	   double-line versions of ACS_??CORNER and friends with the
-	   single-line version we know through terminfo */
-	tiinfo->charmap[219] = ACS_BLOCK;
-	tiinfo->charmap[218] = ACS_ULCORNER;
-	tiinfo->charmap[192] = ACS_LLCORNER;
-	tiinfo->charmap[191] = ACS_URCORNER;
-	tiinfo->charmap[217] = ACS_LRCORNER;
-	tiinfo->charmap[180] = ACS_RTEE;
-	tiinfo->charmap[195] = ACS_LTEE;
-	tiinfo->charmap[193] = ACS_BTEE;
-	tiinfo->charmap[194] = ACS_TTEE;
-	tiinfo->charmap[196] = ACS_HLINE;
-	tiinfo->charmap[179] = ACS_VLINE;
-	tiinfo->charmap[197] = ACS_PLUS;
-	tiinfo->charmap[177] = ACS_CKBOARD;
-	tiinfo->charmap[248] = ACS_DEGREE;
-	tiinfo->charmap[241] = ACS_PLMINUS;
-	tiinfo->charmap[254] = tiinfo->charmap[249] = tiinfo->charmap[250] = ACS_BULLET;
-	/* we need arrows, diamond and such ... they're all below
-	   ascii 26 in IBM-ASCII, though, so looking them up on the
-	   console doesn't work too well. Someone who has time, please
-	   find them out and add them */
-	tiinfo->charmap[243] = ACS_LEQUAL;
-	tiinfo->charmap[242] = ACS_GEQUAL;
-	tiinfo->charmap[227] = ACS_PI;
-	tiinfo->charmap[155] = ACS_NEQUAL; /* is this right? */
-	tiinfo->charmap[156] = ACS_STERLING;
+	construct_charmap(tiinfo->charmap);
 #if ( NCURSES_MOUSE_VERSION == 1 ) 
 	DPRINT("display-terminfo: mouse support is enabled\n");
 	mousemask(REPORT_MOUSE_POSITION | BUTTON1_PRESSED | BUTTON1_RELEASED |
