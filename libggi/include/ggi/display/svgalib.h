@@ -32,21 +32,8 @@
    unusable. (but shouldn't)." Of course, SVGAlib is inherently dangerous,
    so this is nothing new.
    
-   When using the SVGAlib target, LibGGI programs will always segfault at
-   the end. This happens because SVGAlib likes to attach itself to the end
-   of programs to do some 'cleanup'. The problem is, SVGAlib would be
-   unloaded along with the target by ggiClose(), and hence it won't be there
-   at the end of the program (cannot access memory). However, this behavior
-   normally shouldn't cause any problems.
-
-   This behaviour is avoided by doing a signal(SIGSEGV,_exit) in
-   ggiClose(). This is only done if LIBGGI_DEBUG is != 0.
-   To completely disable this, define ALWAYS_SEGFAULT_ON_EXIT below.
-   
-   Likewise, SVGAlib will also install its own signal handlers, so beware.
-   
    See source for miscellaneous stuff. 
-   The SVGAlib target now supports banked and modeX modes.
+   The SVGAlib target also supports banked and modeX modes.
 
 ******************************************************************************
 */
@@ -54,26 +41,10 @@
 #ifndef _GGI_DISPLAY_SVGALIB_H
 #define _GGI_DISPLAY_SVGALIB_H
 
-/*
- * ------------------------------------------------------------------------
- * Things you might want to change.
- * ------------------------------------------------------------------------
- */ 
-
-/* Never prevent apps from segfaulting on exit */
-/*
-#define ALWAYS_SEGFAULT_ON_EXIT
-*/
-
-/*
- * ------------------------------------------------------------------------
- * Do not change anything below this line.
- * ------------------------------------------------------------------------
- */ 
-
 #include <vga.h>
 
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/display/linvtsw.h>
 #include <ggi/display/modelist.h>
 
 ggifunc_flush		GGI_svga_flush;
@@ -98,15 +69,33 @@ ggifunc_putbox		GGI_svga_putbox;
 
 ggifunc_setpalvec	GGI_svga_setpalvec;
 
-struct svga_priv {
+
+/* We must use a wrapper around vga_setmode() because SVGAlib messes
+   with terminal settings. */
+void _ggi_svgalib_setmode(int mode);
+
+
+typedef struct svga_priv {
 	ggi_modelistmode *availmodes;
 	uint8	         *memorigin;
-	uint32		pixperframe;
-	char		islinear;
-	char		ismodex;
-	char		isbanked;
-};
+	int		 *savepalette;
+	uint32	pixperframe;
+	int	islinear;
+	int	ismodex;
+	int	isbanked;
+	int	inputs;
+	int	dohalt;
+	int	autoswitch;
+	int	switchpending;
+	int	ismapped;
+	ggi_linvtsw_func *doswitch;
+	int	gfxmode;
+} svga_priv;
 
-#define SVGA_PRIV(vis) ((struct svga_priv*)LIBGGI_PRIVATE(vis))
+#define SVGA_PRIV(vis) ((svga_priv*)LIBGGI_PRIVATE(vis))
+
+#define INP_KBD    0x01
+#define INP_MOUSE  0x02
+#define INP_VT     0x04   /* not really an input. too bad */
 
 #endif /* _GGI_DISPLAY_SVGALIB_H */

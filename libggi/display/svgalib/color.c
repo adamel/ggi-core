@@ -3,8 +3,9 @@
 
    SVGAlib target: palette driver
 
-   Copyright (C) 1997 Steve Cheng   [steve@ggi-project.org]
-   Copyright (C) 1997 Andreas Beck  [becka@ggi-project.org]
+   Copyright (C) 1997 Steve Cheng	[steve@ggi-project.org]
+   Copyright (C) 1997 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,19 +30,25 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/svgalib.h>
 
-int GGI_svga_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap) {
+
+int
+GGI_svga_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+{
 	int i;
 
 	if (start == GGI_PALETTE_DONTCARE) start = 0;
 
-	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
+	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis)))) {
 		return -1;
+	}
                         
-	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color)); 
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
+
+	if (!SVGA_PRIV(vis)->ismapped) return 0;
 
 	/* vga_setpalette takes 6-bit r,g,b,
 	   so we need to scale ggi_color's 16-bit values. */
-	for(i = start; i<start+len; i++) {
+	for (i = start; i<start+len; i++) {
 		vga_setpalette(i, colormap->r >>10,
 				  colormap->g >>10,
 				  colormap->b >>10);

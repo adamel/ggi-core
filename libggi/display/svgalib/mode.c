@@ -3,9 +3,9 @@
 
    SVGAlib target: mode management
 
-   Copyright (C) 1998 Marcus Sundberg   [marcus@ggi-project.org]
-   Copyright (C) 1998 Steve Cheng       [steve@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan    [jmcc@ggi-project.org]
+   Copyright (C) 1997      Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998      Steve Cheng		[steve@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,7 +37,34 @@
 
 #include "../common/pixfmt-setup.inc"
 
+
 void _GGI_svga_freedbs(ggi_visual *);
+
+extern int __svgalib_tty_fd;
+void _ggi_svgalib_setmode(int mode)
+{
+	struct termios temp_term;
+	int dorestore = 1;
+
+	/* Save and restore the termios on stdin (fd 0) around the call
+	   to vga_setmode().  This is a workaround because SVGAlib
+	   messes with the termios in vga_setmode() and this interferes
+	   with linux-kbd input driver.
+	 */
+	if (tcgetattr(__svgalib_tty_fd, &temp_term) < 0) {
+		dorestore = 0;
+		perror("display-svga: tcgetattr failed");
+	}
+
+	vga_setmode(mode);
+
+	if (dorestore) {
+		if (tcsetattr(__svgalib_tty_fd, TCSANOW, &temp_term) < 0) {
+			perror("display-svga: tcsetattr failed");
+		}
+	}
+
+}
 
 #if 0 /* Doesn't work yet */
 int GGI_svga_setorigin(ggi_visual *vis,int x,int y)
@@ -102,17 +129,12 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	int err;
 	struct svga_priv *visinfo;
 	int id;
-	struct termios temp_term;
 	char sugname[256];
 	char args[256];
 
-	if (vis==NULL) {
-		GGIDPRINT("Visual==NULL\n");
-		return -1;
-	}
+	LIBGGI_APPASSERT(vis != NULL, "GGI_svga_setmode: vis == NULL");
 
-	if(GGI_svga_checkmode(vis, tm))
-		return -1;
+	if (GGI_svga_checkmode(vis, tm)) return -1;
 	
 	/* See GGI_svga_checkmode() for details... */
 	switch(tm->graphtype) {
@@ -133,20 +155,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
  	modenum = vga_getmodenumber(modestr);
 	GGIDPRINT("Setting SVGAlib mode %d: %s\n", modenum, modestr);
 
-	/* Save and restore the termios on stdin (fd 0) around the call
-	 * to vga_setmode().  This is a workaround because SVGAlib
-	 * messes with the termios in vga_setmode() and this interferes
-	 * with linux-kbd input driver.
-	 */
-	if (tcgetattr(0, &temp_term) < 0) {
-		perror("display-svga: tcgetattr failed");
-	}
-
-	vga_setmode(modenum);
-
-	if (tcsetattr(0, TCSANOW, &temp_term) < 0) {
-		perror("display-svga: tcsetattr failed");
-	}
+	_ggi_svgalib_setmode(modenum);
 
 	modeinfo = vga_getmodeinfo(modenum);
 
@@ -184,6 +193,8 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_APPBUFS(vis)[0]->write = vga_getgraphmem();
 		LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 		LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = modeinfo->linewidth;
+		LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat
+			= LIBGGI_PIXFMT(vis);
 	}
 
 	/* set up palette */
@@ -235,22 +246,23 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	/*vis->opdraw->setorigin=GGIsetorigin;*/
 	
 	if (visinfo->ismodex) {
-		vis->opdraw->putpixel_nc=GGI_svga_putpixel_nc;
-		vis->opdraw->putpixel=GGI_svga_putpixel;
-		vis->opdraw->getpixel=GGI_svga_getpixel;
-		vis->opdraw->drawpixel_nc=GGI_svga_drawpixel_nc;
-		vis->opdraw->drawpixel=GGI_svga_drawpixel;
-		vis->opdraw->drawhline_nc=GGI_svga_drawhline_nc;
-		vis->opdraw->drawhline=GGI_svga_drawhline;
-		vis->opdraw->drawvline_nc=GGI_svga_drawvline_nc;
-		vis->opdraw->drawvline=GGI_svga_drawvline;
-		vis->opdraw->drawbox=GGI_svga_drawbox;
-		vis->opdraw->puthline=GGI_svga_puthline;
-		vis->opdraw->putbox=GGI_svga_putbox;
+		vis->opdraw->putpixel_nc	= GGI_svga_putpixel_nc;
+		vis->opdraw->putpixel		= GGI_svga_putpixel;
+		vis->opdraw->getpixel		= GGI_svga_getpixel;
+		vis->opdraw->drawpixel_nc	= GGI_svga_drawpixel_nc;
+		vis->opdraw->drawpixel		= GGI_svga_drawpixel;
+		vis->opdraw->drawhline_nc	= GGI_svga_drawhline_nc;
+		vis->opdraw->drawhline		= GGI_svga_drawhline;
+		vis->opdraw->drawvline_nc	= GGI_svga_drawvline_nc;
+		vis->opdraw->drawvline		= GGI_svga_drawvline;
+		vis->opdraw->drawbox		= GGI_svga_drawbox;
+		vis->opdraw->puthline		= GGI_svga_puthline;
+		vis->opdraw->putbox		= GGI_svga_putbox;
 	}
 
-	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
-		vis->opcolor->setpalvec=GGI_svga_setpalvec;
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		vis->opcolor->setpalvec = GGI_svga_setpalvec;
+	}
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
