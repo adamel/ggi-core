@@ -195,8 +195,13 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
-	termios.h vgl.h windows.h winsock.h winsock2.h dinput.h	\
+	termios.h vgl.h windows.h				\
 	)
+
+AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
+	[#ifdef HAVE_WINDOWS_H
+	 # include <windows.h>
+	 #endif])
 
 
 dnl ========================================================================
