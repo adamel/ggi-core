@@ -1,0 +1,37 @@
+Goals:
+
+++ means : Highest priority, then + o -, until lowest --
+
+TODO:
+
+Pr Task						Developer
+
+++ Fix that damned pthread-locking		becka
+
+++ move all input drivers to GII system		?? various ? I'll assist
+
+++ Improve speed.c to do more regression tests  ???
+
+++ Add something like a "make test" that	???
+	verifies it compiles cleanly
+
++  Add GGI_E* error codes (negative consts)	???
+
++  Prepare a separate dir struct for LibGII	Marcus ? due to autoconf ?
+
++  Move LibGII out of LibGGI			becka, when I have the above
+
++  Make manpages for all LibGGI functions	???
+
++  Add Makefile targets that package 		???
+       source and binary distributions of LibGGI
+
+o  make the suidkgi target work again		???
+
+-  Check the DPRINTs for right subsystems	???
+
+-- Check the whole thing for typos		???
+
+CHECKed working:
+
+DONE:

@@ -603,7 +603,8 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 
 		if (t && t->tv_sec==0 && t->tv_usec < tv.tv_usec) tv=*t;
 
-		/* FIXME: Is that guaranteed to if maxfd=0, readset=empty ? 
+		/* FIXME: Is that guaranteed just sleep for tv, 
+		 * if maxfd=0, readset=empty ? 
 		 * Under Linux it seems it works, but ... 
 		 * FIXME: We disregard the actual polling time ...
 		 */
