@@ -1,3 +1,25 @@
+1999-03-04 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/*/*:
+	Cleanups and optimizations.
+	Added optimized crossblit to linear 8/16/24/32 libs.
+
+	* ggi/internal.c:
+	Use less accurate but slightly faster algorithm in _ggi_match_palette.
+
+	* ggi/stubs.c:
+	Cosmetic change in ggiCrossBlit().
+
+	* include/ggi/internal/ggi-dl.h:
+	Check for no-op case in all clipping macros.
+
+	* include/ggi/internal/internal.h:
+	Added macros for quickly accessing some LibGGI drawing primitives.
+
+	* display/X_common/mode.inc:
+	Set stdformat in pixelformat properly.
+	No need to set pixelformat shifts here - it's set by _ggi_build_pixfmt.
+
 1999-03-03 Andreas Beck [becka@ggi-project.org]
 
 	* updated programs/demos/textdemo to use terminfo.
@@ -215,7 +237,6 @@
 	* configure.in:
 	Added code for tunemode functionality of monitest.
 
->>>>>>> 1.14
 1999-02-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
