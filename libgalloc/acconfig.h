@@ -19,9 +19,6 @@
 /* Define if you have the <curses.h> header file.  */
 #undef HAVE_CURSES_H
 
-/* Define to use run-time debugging */
-#undef DEBUG
-
 /* Define if your libc has a __malloc_hook */
 #undef HAVE_MALLOC_HOOK
 
