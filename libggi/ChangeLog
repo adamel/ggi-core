@@ -1,3 +1,13 @@
+1999-08-12 Steve Cheng [steve@ggi-project.org]
+
+	* doc/man/*.3ggi:
+	Regenerated manpages.  See next entry.
+
+	* doc/docbook/libggi-api.sgml, doc/docbook/README
+	Tell users to use LibGGI functions instead of LibGII
+	functions in ggiEventRead(3).  Fixed contradictory docs.  
+	README is updated with more information.
+
 1999-07-12 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/tele/libtele.c (tclient_open_inet):
