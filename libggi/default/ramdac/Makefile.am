@@ -4,6 +4,8 @@ ramdac_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${
 
 sublib_LTLIBRARIES = ramdac.la
 
-ramdac_la_SOURCES = color visual.c
+ramdac_la_SOURCES = color.c visual.c
 
 sublibdir = ${libdir}/ggi/default
+
+EXTRA_DIST = EXPSYMS
