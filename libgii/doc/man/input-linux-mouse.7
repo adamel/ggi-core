@@ -12,47 +12,47 @@ This input opens a file (usually a device file or pipe) and reads
 mouse protocol data from it.
 .SH OPTIONS
 .TP
-\fBmousetype\fR
+\fImousetype\fR
 Indicates what type of mouse is attached.  The following
 types are supported:
 .RS
 .IP \(bu 4
-\fBms\fR, \fBMicrosoft\fR : Two button Microsoft compatible mice.
+\fB'ms'\fR, \fB'Microsoft'\fR : Two button Microsoft compatible mice.
 .IP \(bu 4
-\fBms3\fR, \fBIntelliMouse\fR, \fBmman+\fR : Serial Intellimouse or
+\fB'ms3'\fR, \fB'IntelliMouse'\fR, \fB'mman+'\fR : Serial Intellimouse or
 compatible. Supports four buttons for mice like the Logitech
 MouseMan+.
 .IP \(bu 4
-\fBMouseSystems\fR, \fBmsc\fR : MouseSystems compatible (used in
+\fB'MouseSystems'\fR, \fB'msc'\fR : MouseSystems compatible (used in
 most 3-button mice).
 .IP \(bu 4
-\fBLogitech\fR, \fBlogi\fR :  Used in older Logitech serial mice.
+\fB'Logitech'\fR, \fB'logi'\fR :  Used in older Logitech serial mice.
 .IP \(bu 4
-\fBmm\fR, \fBMMSeries\fR :    MM series mice.
+\fB'mm'\fR, \fB'MMSeries'\fR :    MM series mice.
 .IP \(bu 4
-\fBSun\fR : Sun mice. The protocol is the same as 'msc' protocol
+\fB'Sun'\fR : Sun mice. The protocol is the same as 'msc' protocol
 except it used only 3 bytes per packet.
 .IP \(bu 4
-\fBMouseMan\fR, \fBmman\fR :  MouseMan protocol.
+\fB'MouseMan'\fR, \fB'mman'\fR :  MouseMan protocol.
 .IP \(bu 4
-\fBBusMouse\fR, \fBbm\fR : Non-PS/2 busmice.
+\fB'BusMouse'\fR, \fB'bm'\fR : Non-PS/2 busmice.
 .IP \(bu 4
-\fBLinuxUSB\fR, \fBlnxusb\fR : IMPS2 that doesn't choke on USB (no
+\fB'LinuxUSB'\fR, \fB'lnxusb'\fR : IMPS2 that doesn't choke on USB (no
 init attempted).
 .IP \(bu 4
-\fBps2\fR, \fBPS/2\fR : PS/2 mice (most non-serial mice use this
+\fB'ps2'\fR, \fB'PS/2'\fR : PS/2 mice (most non-serial mice use this
 protocol)
 .IP \(bu 4
-\fBimps2\fR, \fBIMPS/2\fR : PS/2 IntelliMouse and compatible (not
+\fB'imps2'\fR, \fB'IMPS/2'\fR : PS/2 IntelliMouse and compatible (not
 USB, see lnxusb for that.)
 .IP \(bu 4
-\fBmmanps2\fR, \fBMouseManPlusPS/2\fR : PS/2 Logitech MouseMan+ and
+\fB'mmanps2'\fR, \fB'MouseManPlusPS/2'\fR : PS/2 Logitech MouseMan+ and
 compatible.
 .PP
 Most of the strings supported by GPM, SVGAlib and XFree can be
 specified.  If you find one that isn't, please report.
 
-The special value \fBauto\fR tells \fBinput-linux-mouse\fR to read
+The special value \fB'auto'\fR tells \fBinput-linux-mouse\fR to read
 \fB~/.ggi/input/linux-mouse\fR, and if that fails,
 \fB$sysconfdir/ggi/input/linux-mouse\fR.  If none of the two files are
 found, \fBinput-linux-mouse\fR tries to auto-detect the mouse, and as
@@ -61,22 +61,22 @@ a last resort uses the mouse information specified in
 
 .RE
 .TP
-\fBfile\fR
+\fIfile\fR
 The file to read mouse protocol data from; defaults to
 \fB/dev/mouse\fR.
 
 .TP
-\fBbaud\fR
+\fIbaud\fR
 Baud rate of mouse device.
 
 .TP
-\fBrts\fR
-Turns off RTS if set to \fB0\fR; turns RTS on if
+\fIrts\fR
+Turns off RTS if set to \fB'0'\fR; turns RTS on if
 set to a number greater than 0.
 
 .TP
-\fBdtr\fR
-Turns off DTR if set to \fB0\fR; turns DTR on if set
+\fIdtr\fR
+Turns off DTR if set to \fB'0'\fR; turns DTR on if set
 to a number greater than 0.
 
 .PP
@@ -94,5 +94,5 @@ mouse mousetype
 mdev file
 .fi
 
-where \fBmousetype\fR and \fBfile\fR has the same semantics as the
+where \fImousetype\fR and \fIfile\fR has the same semantics as the
 invocation options of the same names.

@@ -10,16 +10,16 @@ input-mouse: <fd>:<proto>
 .SH DESCRIPTION
 \fBinput-mouse\fR reads mouse protocol data from the specified file
 descriptor. This input is mainly designed to be opened automatically
-by \fBinput-linux-mouse\fR, but can also be used stand alone.
+by \fBinput-linux-mouse(7)\fR, but can also be used stand alone.
 .SH OPTIONS
 .TP
-\fBfd\fR
+\fIfd\fR
 Specifies the file descriptor to read from.
 
 .TP
-\fBproto\fR
+\fIproto\fR
 Specifies the mouse protocol to use.  This argument takes the same
-values as \fBmousetypes\fR in \fBinput-linux-mouse\fR, except
+values as \fImousetypes\fR in \fBinput-linux-mouse(7)\fR, except
 auto-detection is not supported.
 
 .PP

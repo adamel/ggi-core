@@ -15,7 +15,7 @@ allows the application to call LibGII functions (on the same input)
 without doing its own locking. This will enable extra checks and locks
 that are off by default to avoid overhead.
 
-This function does not replace \fBgiiInit\fR, which must still be called
+This function does not replace \fBgiiInit(3)\fR, which must still be called
 at least once.
 .SH RETURN VALUE
 \fBgiiMTInit\fR returns \fB0\fR on sucessful execution.

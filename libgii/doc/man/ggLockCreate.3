@@ -1,4 +1,4 @@
-.TH "ggLockCreate" 3 "2004-05-26" "libgg-0.8.x" GGI
+.TH "ggLockCreate" 3 "2004-04-09" "libgg-0.8.x" GGI
 .SH NAME
 \fBggLockCreate\fR, \fBggLockDestroy\fR, \fBggLock\fR, \fBggUnlock\fR, \fBggTryLock\fR : Mutex facilities
 .SH SYNOPSIS
@@ -24,14 +24,14 @@ process.
 
 \fBggLockCreate\fR creates a new open lock. \fBggLockDestroy\fR destroys a lock.
 
-\fBggLock\fR blocks until the \fBlock\fR becomes available and acquire it
+\fBggLock\fR blocks until the \fIlock\fR becomes available and acquire it
 before returning. This operation is atomic, so it guarantees that no
 other thread or process hold the lock after this function returns.
 
-\fBggUnlock\fR releases the \fBlock\fR, waking up a process that is
-currently waiting for this \fBlock\fR in \fBggLock\fR.
+\fBggUnlock\fR releases the \fIlock\fR, waking up a process that is
+currently waiting for this \fIlock\fR in \fBggLock\fR.
 
-\fBggTryLock\fR attempts to acquire the \fBlock\fR, but unlike \fBggLock\fR it
+\fBggTryLock\fR attempts to acquire the \fIlock\fR, but unlike \fBggLock\fR it
 will not block if the lock is not available.
 .SH RETURN VALUE
 \fBggLockCreate\fR returns an opaque pointer to a mutex, hiding its internal implementation.

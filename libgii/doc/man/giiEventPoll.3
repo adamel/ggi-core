@@ -23,8 +23,8 @@ int giiEventRead(gii_input_t inp, gii_event *ev, gii_event_mask mask);
 input. This call somewhat resembles the Unix \fBselect(2)\fR call,
 but only for LibGII events and is more portable.  The function returns
 after an event matching the given event mask is available or after the
-amount of time specified by \fBt\fR has elapsed, whichever occurs
-first.  If \fBt\fR is \fBNULL\fR, there is no timeout.
+amount of time specified by \fIt\fR has elapsed, whichever occurs
+first.  If \fIt\fR is \fBNULL\fR, there is no timeout.
 
 The timeout value on return is updated to the time that would have
 been remaining. So make sure to re-setup this value when calling
@@ -40,7 +40,7 @@ is \*fBnot*\fR available if the operating system does not support the
 event mask that are currently queued in the input.
 
 \fBgiiEventRead\fR blocks for and transfers an event from the given input
-to the location pointed to by \fBev\fR. The event with the earliest
+to the location pointed to by \fIev\fR. The event with the earliest
 timestamp that matches the given mask is returned to the application.
 .SH RETURN VALUE
 \fBgiiEventPoll\fR returns a mask of available events (constrained by the

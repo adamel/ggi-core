@@ -24,19 +24,19 @@ mechanism, which currently means examining the contents of
 
 The optional arguments are a \fBNULL\fR-terminated list of pointers, which
 are used to give additional information to the targets.  Currently
-only the first pointer is specified: \fBvoid *\fR \fBargptr\fR, a pointer
+only the first pointer is specified: \fBvoid *\fR \fIargptr\fR, a pointer
 to a library-specific struct. It is used to pass parameters that are
 not easily transferable in textual form.
 
 Parameters which can be represented in text format are usually
-transfered in the \fBinput\fR parameter, in the format:
-\fBlibrary_name:arguments\fR
+transfered in the \fIinput\fR parameter, in the format:
+\fB'library_name:arguments'\fR
 
 \fBgiiJoinInputs\fR joins two inputs into one. From a programmers' point
-of view, this closes both \fBinp\fR and \fBinp2\fR and opens an new
+of view, this closes both \fIinp\fR and \fIinp2\fR and opens an new
 input that combines both inputs into one. That is, after
-\fBgiiJoinInputs\fR has completed, there is no need to \fBgiiClose\fR \fBinp\fR
-and \fBinp2\fR any more. When cleaning up, you need to close the
+\fBgiiJoinInputs\fR has completed, there is no need to \fBgiiClose\fR \fIinp\fR
+and \fIinp2\fR any more. When cleaning up, you need to close the
 returned input instead. See the example for details. However the
 inputs are not actually closed or reopened internally. That is, you
 will not get any startup-events or similar the driver generates,
@@ -44,15 +44,15 @@ though pending events of both old inputs are transferred to the newly
 created input.
 
 \fBgiiSplitInputs\fR splits one of the inputs from a group of joined
-inputs and returns the handle. The parameter \fBorigin\fR can be used
+inputs and returns the handle. The parameter \fIorigin\fR can be used
 to choose which input to detach (use \fBGGI_EV_ORIGIN_NONE\fR to match any
 input.)  The detached handle is returned in newhand. Note, though,
-that if the detached input is the same one given in \fBinp\fR, then the
-handle returned in \fBnewhand\fR will be that of the rest of the joined
+that if the detached input is the same one given in \fIinp\fR, then the
+handle returned in \fInewhand\fR will be that of the rest of the joined
 inputs instead.  You can tell whether this happened by checking the
 return code.  Events queued in the joined input for the newly split
 input are not transferred automatically.  You must drain them out
-yourself. The parameter \fBflags\fR is reserved for future use and
+yourself. The parameter \fIflags\fR is reserved for future use and
 should be set to 0.
 
 \fBgiiClose\fR releases and destroys an open input and its associated
@@ -74,7 +74,7 @@ only be used through GGI functions.
 
 \fBgiiSplitInputs\fR returns \fBGGI_OK\fR (== \fB0\fR) for normal success, or \fB1\fR
 if the input which was split off was the same as the one passed in
-\fBinp\fR (in which case, \fBnewhand\fR may contain a handle to a joined
+\fIinp\fR (in which case, \fInewhand\fR may contain a handle to a joined
 set of visuals.)  Otherwise, it returns an error code.
 .SH EXAMPLES
 GII input management:
