@@ -31,7 +31,7 @@
 /* draw a vertical line */
 /********************************/
 
-int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
+int GGI_vgagl_drawvline(ggi_visual *vis,int x,int y,int height)
 {
 	/* Clipping */
 	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
@@ -51,13 +51,13 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
 	return 0;
 }
 
-int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
+int GGI_vgagl_drawvline_nc(ggi_visual *vis,int x,int y,int height)
 {
 	gl_line(x,y,x,y+height-1,LIBGGI_GC_FGCOLOR(vis));	
 	return 0;
 }
 
-int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_vgagl_putvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
         /* Clipping */
 	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
@@ -78,7 +78,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 	return 0;
 }
 
-int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_vgagl_getvline(ggi_visual *vis,int x,int y,int height,void *buffer)
 {
 	gl_getbox(x, y, 1, height, buffer);
 

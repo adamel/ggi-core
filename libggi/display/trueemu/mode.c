@@ -33,7 +33,7 @@
 #include "../common/pixfmt-setup.inc"
 
 
-static void _GGIfreedbs(ggi_visual *vis) 
+static void _GGI_trueemu_freedbs(ggi_visual *vis) 
 {
 	int i;
 
@@ -43,7 +43,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 	}
 }
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_trueemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	strcpy(arguments, "");
 
@@ -113,7 +113,7 @@ static int do_setmode(ggi_visual *vis)
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 
 
-	_GGIfreedbs(vis);
+	_GGI_trueemu_freedbs(vis);
 
 	if ((err = do_dbstuff(vis)) != 0) {
 		return err;
@@ -122,7 +122,7 @@ static int do_setmode(ggi_visual *vis)
 
 	/* load libraries */
 
-	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
+	for(id=1; GGI_trueemu_getapi(vis, id, libname, libargs) == 0; id++) {
 
 		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
 
@@ -143,27 +143,27 @@ static int do_setmode(ggi_visual *vis)
 
 	*th->mem_opdraw = *vis->opdraw;
 
-	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-	vis->opdraw->drawhline=GGIdrawhline;
-	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->drawline=GGIdrawline;
+	vis->opdraw->drawpixel_nc=GGI_trueemu_drawpixel_nc;
+	vis->opdraw->drawpixel=GGI_trueemu_drawpixel;
+	vis->opdraw->drawhline_nc=GGI_trueemu_drawhline_nc;
+	vis->opdraw->drawhline=GGI_trueemu_drawhline;
+	vis->opdraw->drawvline_nc=GGI_trueemu_drawvline_nc;
+	vis->opdraw->drawvline=GGI_trueemu_drawvline;
+	vis->opdraw->drawline=GGI_trueemu_drawline;
 
-	vis->opdraw->putc=GGIputc;
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->puthline=GGIputhline;
-	vis->opdraw->putvline=GGIputvline;
-	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->putc=GGI_trueemu_putc;
+	vis->opdraw->putpixel_nc=GGI_trueemu_putpixel_nc;
+	vis->opdraw->putpixel=GGI_trueemu_putpixel;
+	vis->opdraw->puthline=GGI_trueemu_puthline;
+	vis->opdraw->putvline=GGI_trueemu_putvline;
+	vis->opdraw->putbox=GGI_trueemu_putbox;
 
-	vis->opdraw->drawbox=GGIdrawbox;
-	vis->opdraw->copybox=GGIcopybox;
-	vis->opdraw->crossblit=GGIcrossblit;
-	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->drawbox=GGI_trueemu_drawbox;
+	vis->opdraw->copybox=GGI_trueemu_copybox;
+	vis->opdraw->crossblit=GGI_trueemu_crossblit;
+	vis->opdraw->fillscreen=GGI_trueemu_fillscreen;
 
-	vis->opdraw->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGI_trueemu_setorigin;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
@@ -174,7 +174,7 @@ static int do_setmode(ggi_visual *vis)
 }
 
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	int err;
 
@@ -186,7 +186,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT("display-trueemu: TE_setmode %dx%d (gt=%d)\n",
 		mode->visible.x, mode->visible.y, mode->graphtype);
 
-	if ((err = GGIcheckmode(vis, mode)) != 0) {
+	if ((err = GGI_trueemu_checkmode(vis, mode)) != 0) {
 		return err;
 	}
 
@@ -202,7 +202,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL)) {
 		DPRINT("display-trueemu: vis/mode == NULL\n");
@@ -296,7 +296,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_trueemu_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
 		DPRINT("display-trueemu: vis/mode == NULL\n");
@@ -311,7 +311,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 }
 
 
-int _GGIresetmode(ggi_visual *vis)
+int _GGI_trueemu_resetmode(ggi_visual *vis)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
@@ -336,7 +336,7 @@ int _GGIresetmode(ggi_visual *vis)
 }
 
 
-int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+int GGI_trueemu_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 
@@ -344,7 +344,7 @@ int GGIsetflags(ggi_visual *vis, ggi_flags flags)
 }
 
 
-int GGIflush(ggi_visual *vis)
+int GGI_trueemu_flush(ggi_visual *vis)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;

@@ -37,7 +37,7 @@
 #define MAX_COLORS  TELE_MAXIMUM_TLONG(TeleCmdSetPaletteData)
 
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *cols)
+int GGI_tele_setpalvec(ggi_visual *vis, int start, int len, ggi_color *cols)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdSetPaletteData *c;

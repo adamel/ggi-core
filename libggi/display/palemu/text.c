@@ -32,7 +32,7 @@
 #undef putc
 
 
-int GGIputc(ggi_visual *vis, int x, int y, char c)
+int GGI_palemu_putc(ggi_visual *vis, int x, int y, char c)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 

@@ -49,7 +49,7 @@ char *alloca ();
 	pthread_mutex_t _tivisual_ncurses_mutex = PTHREAD_MUTEX_INITIALIZER;
 #endif
 
-void _GGIfreedbs(ggi_visual *vis) {
+void _GGI_terminfo_freedbs(ggi_visual *vis) {
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
@@ -216,17 +216,17 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	/* mode management */
-	vis->opdisplay->flush     = GGIflush;
-	vis->opdisplay->getmode   = GGIgetmode;
-	vis->opdisplay->setmode   = GGIsetmode;
-	vis->opdisplay->checkmode = GGIcheckmode;
-	vis->opdisplay->getapi    = GGIgetapi;
-	vis->opdisplay->setflags  = GGIsetflags;
+	vis->opdisplay->flush     = GGI_terminfo_flush;
+	vis->opdisplay->getmode   = GGI_terminfo_getmode;
+	vis->opdisplay->setmode   = GGI_terminfo_setmode;
+	vis->opdisplay->checkmode = GGI_terminfo_checkmode;
+	vis->opdisplay->getapi    = GGI_terminfo_getapi;
+	vis->opdisplay->setflags  = GGI_terminfo_setflags;
 
 	/* event management */
-	vis->opdisplay->eventpoll = GGIeventpoll;
-	vis->opdisplay->eventread = GGIeventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
+	vis->opdisplay->eventpoll = GGI_terminfo_eventpoll;
+	vis->opdisplay->eventread = GGI_terminfo_eventread;
+	vis->opdisplay->seteventmask = GGI_terminfo_seteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -256,7 +256,7 @@ int GGIdlcleanup(ggi_visual *vis) {
 			}
 		}
 
-		_GGIfreedbs(vis);
+		_GGI_terminfo_freedbs(vis);
 
 		free(tiinfo);
 	}	

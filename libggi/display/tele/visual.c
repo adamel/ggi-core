@@ -56,14 +56,14 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->flush=GGIflush;
+	vis->opdisplay->getmode=GGI_tele_getmode;
+	vis->opdisplay->setmode=GGI_tele_setmode;
+	vis->opdisplay->checkmode=GGI_tele_checkmode;
+	vis->opdisplay->flush=GGI_tele_flush;
 
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
+	vis->opdisplay->eventpoll=GGI_tele_eventpoll;
+	vis->opdisplay->eventread=GGI_tele_eventread;
+	vis->opdisplay->seteventmask=GGI_tele_seteventmask;
 
 	fprintf(stderr, "Connecting to the TeleServer...\n");
 
@@ -92,7 +92,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	TeleHook *th = TELE_PRIV(vis);
 
 	if (th->mode_up) {
-		GGIresetmode(vis);
+		GGI_tele_resetmode(vis);
 	}
 	
 	if (th->connected) {
@@ -107,7 +107,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_tele_flush(ggi_visual *vis)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleEvent ev;

@@ -93,4 +93,16 @@ struct Xhooks {
 	short   blue_shift;
 };
 
+/* prototypes
+ */
+ggifunc_getmode		GGI_xf86dga_getmode;
+ggifunc_setmode		GGI_xf86dga_setmode;
+ggifunc_checkmode	GGI_xf86dga_checkmode;
+ggifunc_getapi		GGI_xf86dga_getapi;
+ggifunc_setflags	GGI_xf86dga_setflags;
+ggifunc_eventpoll	GGI_xf86dga_eventpoll;
+ggifunc_eventread	GGI_xf86dga_eventread;
+ggifunc_seteventmask	GGI_xf86dga_seteventmask;
+ggifunc_setpalvec	GGI_xf86dga_setpalvec;
+
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

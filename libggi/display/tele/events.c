@@ -185,7 +185,7 @@ static int translate_to_ggi(ggi_event *ev, TeleEvent *th)
 /* ---------------------------------------------------------------------- */
 
 
-ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
+ggi_event_mask GGI_tele_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
 	TeleHook *th = TELE_PRIV(vis);
@@ -271,7 +271,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	return evmask;
 }
 
-int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
+int GGI_tele_eventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 {
 	TeleHook *th = TELE_PRIV(vis);
 
@@ -281,7 +281,7 @@ int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 
 	/* Block if we don't have anything queued... */
 
-	GGIeventpoll(vis, mask, NULL);
+	GGI_tele_eventpoll(vis, mask, NULL);
 
 	return _ggiEvQueueRelease(vis, ev, mask);
 }
@@ -309,7 +309,7 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 
 		tv.tv_sec = tv.tv_usec = 0;
 
-		GGIeventpoll(vis, 0, &tv);
+		GGI_tele_eventpoll(vis, 0, &tv);
 
 		if (ev->size != 0) {
 			break;

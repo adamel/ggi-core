@@ -38,13 +38,13 @@
 #include "telehook.h"
 
 
-int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
+int GGI_tele_getcharsize(ggi_visual *vis, int *width, int *height)
 {
 	*width = *height = 8;
 	return 0;
 }
 
-int GGIputc(ggi_visual *vis, int x, int y, char c)
+int GGI_tele_putc(ggi_visual *vis, int x, int y, char c)
 {
 	/* !!! use CMD_PUTSTR */
 

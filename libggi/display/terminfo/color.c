@@ -246,7 +246,7 @@ int paint_ncurses_window(ggi_visual *vis, WINDOW *win, int width, int height)
 }
 
 #if 0
-ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
+ggi_pixel GGI_terminfo_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16: {
@@ -269,7 +269,7 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 	}
 }
 
-int GGIunmappixel(ggi_visual *vis, ggi_pixel pix, ggi_color *col)
+int GGI_terminfo_unmappixel(ggi_visual *vis, ggi_pixel pix, ggi_color *col)
 {
 	switch (LIBGGI_MODE(vis)->graphtype) {
 		case GT_TEXT16: {

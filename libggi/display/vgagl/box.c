@@ -31,7 +31,7 @@
 /**********************/
 /* draw/get/put a box */
 /**********************/
-int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int height)
+int GGI_vgagl_drawbox(ggi_visual *vis,int x,int y,int width,int height)
 {
 	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
 		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
@@ -57,7 +57,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int height)
 	return 0;
 }
 
-int GGIputbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
+int GGI_vgagl_putbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
 { 
 	int rowadd = LIBGGI_FB_W_STRIDE(vis);
 	ggi_coord  tl=LIBGGI_GC(vis)->cliptl, br=LIBGGI_GC(vis)->clipbr;
@@ -86,7 +86,7 @@ int GGIputbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
 	return 0;
 }
 
-int GGIgetbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
+int GGI_vgagl_getbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
 { 
 	/* Unclipped - get */
 	gl_getbox(x,y,width,height,buffer);

@@ -118,6 +118,41 @@ extern int palemuOpen(ggi_visual *vis);
 extern int palemuClose(ggi_visual *vis);
 extern int palemuTransfer(ggi_visual*vis, int x, int y, int w, int h);
 extern int palemuFlush(ggi_visual*vis);
- 
+
+/* LibGGI interfaces
+ */
+
+ggifunc_getmode         GGI_palemu_getmode;
+ggifunc_setmode         GGI_palemu_setmode;
+ggifunc_checkmode       GGI_palemu_checkmode;
+ggifunc_getapi          GGI_palemu_getapi;
+ggifunc_flush           GGI_palemu_flush;
+ggifunc_setflags        GGI_palemu_setflags;
+
+ggifunc_eventpoll       GGI_palemu_eventpoll;
+ggifunc_eventread       GGI_palemu_eventread;
+ggifunc_seteventmask    GGI_palemu_seteventmask;
+
+ggifunc_drawpixel	GGI_palemu_drawpixel;
+ggifunc_drawpixel_nc	GGI_palemu_drawpixel_nc;
+ggifunc_drawhline_nc	GGI_palemu_drawhline_nc;
+ggifunc_drawhline	GGI_palemu_drawhline;
+ggifunc_drawvline_nc	GGI_palemu_drawvline_nc;
+ggifunc_drawvline	GGI_palemu_drawvline;
+ggifunc_drawline	GGI_palemu_drawline;
+
+ggifunc_putc		GGI_palemu_putc;
+ggifunc_putpixel_nc	GGI_palemu_putpixel_nc;
+ggifunc_putpixel	GGI_palemu_putpixel;
+ggifunc_puthline	GGI_palemu_puthline;
+ggifunc_putvline	GGI_palemu_putvline;
+
+ggifunc_putbox		GGI_palemu_putbox;
+ggifunc_drawbox		GGI_palemu_drawbox;
+ggifunc_copybox		GGI_palemu_copybox;
+ggifunc_crossblit	GGI_palemu_crossblit;
+ggifunc_fillscreen	GGI_palemu_fillscreen;
+ggifunc_setorigin	GGI_palemu_setorigin;
+ggifunc_setpalvec	GGI_palemu_setpalvec;
 
 #endif  /* _DISPLAY_PALEMU_H */

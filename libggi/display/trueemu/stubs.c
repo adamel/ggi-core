@@ -33,7 +33,7 @@
  * limit the area blit to the parent at ggiFlush() time.
  */
 
-int GGIputc(ggi_visual *vis, int x, int y, char c)
+int GGI_trueemu_putc(ggi_visual *vis, int x, int y, char c)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
@@ -52,7 +52,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_trueemu_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -67,7 +67,7 @@ int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_trueemu_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -82,7 +82,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
+int GGI_trueemu_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -97,7 +97,7 @@ int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGI_trueemu_drawpixel(ggi_visual *vis, int x, int y)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -112,7 +112,7 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
+int GGI_trueemu_drawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 { 
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -133,7 +133,7 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 	return 0;
 }
 
-int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
+int GGI_trueemu_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -148,7 +148,7 @@ int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 	return 0;
 }
 
-int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_trueemu_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -163,7 +163,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 	return 0;
 }
 
-int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int GGI_trueemu_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -186,7 +186,7 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
  * they simply perform the blit to the parent.
  */
  
-int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
+int GGI_trueemu_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -198,7 +198,7 @@ int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
 	return trueemuUpdate(vis, x, y, w, 1);
 }
 
-int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+int GGI_trueemu_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -210,7 +210,7 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	return trueemuUpdate(vis, x, y, w, 1);
 }
 
-int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_trueemu_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -222,7 +222,7 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return trueemuUpdate(vis, x, y, w, 1);
 }
 
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_trueemu_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -234,7 +234,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	return trueemuUpdate(vis, x, y, w, h);
 }
 
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_trueemu_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -246,7 +246,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return trueemuUpdate(vis, x, y, w, h);
 }
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_trueemu_fillscreen(ggi_visual *vis)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -260,7 +260,7 @@ int GGIfillscreen(ggi_visual *vis)
 			LIBGGI_MODE(vis)->virt.y);
 }
 
-int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+int GGI_trueemu_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
                  ggi_visual *vis, int dx, int dy)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
@@ -283,7 +283,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
  * (especially when the parent uses acceleration).
  */
 
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGI_trueemu_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
@@ -306,14 +306,14 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 /* The following functions are just pass-throughs to the parent visual.
  */
 
-int GGIgetcharsize(ggi_visual *vis, int *width, int *height)
+int GGI_trueemu_getcharsize(ggi_visual *vis, int *width, int *height)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	return ggiGetCharSize(th->parent, width, height);
 }
 
-int GGIsetorigin(ggi_visual *vis, int x, int y)
+int GGI_trueemu_setorigin(ggi_visual *vis, int x, int y)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;

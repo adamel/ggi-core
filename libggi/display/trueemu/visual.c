@@ -34,7 +34,7 @@
 #include "trueemu.h"
 
 
-extern int _GGIresetmode(ggi_visual *vis);
+extern int _GGI_trueemu_resetmode(ggi_visual *vis);
 
 static ggi_option trueemu_options[3] =
 {
@@ -162,17 +162,17 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 
 	/* Mode management */
-	vis->opdisplay->getmode = GGIgetmode;
-	vis->opdisplay->setmode = GGIsetmode;
-	vis->opdisplay->checkmode = GGIcheckmode;
-	vis->opdisplay->getapi = GGIgetapi;
-	vis->opdisplay->flush = GGIflush;
-	vis->opdisplay->setflags = GGIsetflags;
+	vis->opdisplay->getmode = GGI_trueemu_getmode;
+	vis->opdisplay->setmode = GGI_trueemu_setmode;
+	vis->opdisplay->checkmode = GGI_trueemu_checkmode;
+	vis->opdisplay->getapi = GGI_trueemu_getapi;
+	vis->opdisplay->flush = GGI_trueemu_flush;
+	vis->opdisplay->setflags = GGI_trueemu_setflags;
 	
 	/* Event management */
-	vis->opdisplay->eventpoll = GGIeventpoll;
-	vis->opdisplay->eventread = GGIeventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
+	vis->opdisplay->eventpoll = GGI_trueemu_eventpoll;
+	vis->opdisplay->eventread = GGI_trueemu_eventread;
+	vis->opdisplay->seteventmask = GGI_trueemu_seteventmask;
 
 	DPRINT("display-trueemu: GGIdlinit succeeded.\n");
 
@@ -184,7 +184,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	DPRINT("display-trueemu: GGIdlcleanup start.\n");
 
-	_GGIresetmode(vis);
+	_GGI_trueemu_resetmode(vis);
 
 	DPRINT("display-trueemu: GGIdlcleanup done.\n");
 

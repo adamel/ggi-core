@@ -26,7 +26,7 @@
 #include <string.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "subtarget.h"
+#include "SubVisual.h"
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {

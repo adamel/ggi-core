@@ -29,7 +29,7 @@
 
 #include "Xvisual.h"
 
-void _GGIfreedbs(ggi_visual *vis) {
+void _GGI_xf86dga_freedbs(ggi_visual *vis) {
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
@@ -39,7 +39,7 @@ void _GGIfreedbs(ggi_visual *vis) {
 }
 
 
-static int _GGIgetbpp(ggi_visual *vis)
+static int _GGI_xf86dga_getbpp(ggi_visual *vis)
 {
 	XImage *bppcheckimage;
 	unsigned int bits_per_pixel=0;
@@ -130,7 +130,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		(unsigned int*)&z,
 		&xhook->depth);
 	
-	xhook->size = _GGIgetbpp(vis);
+	xhook->size = _GGI_xf86dga_getbpp(vis);
 
 	DPRINT("Virtwidth: %d, depth: %d, size: %d\n", 
 		xhook->width, xhook->depth, xhook->size);
@@ -155,16 +155,16 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	XF86DGAForkApp(xhook->screen);
 
 	/* Has mode management */
-	vis->opdisplay->getmode=GGIgetmode;
-	vis->opdisplay->setmode=GGIsetmode;
-	vis->opdisplay->checkmode=GGIcheckmode;
-	vis->opdisplay->getapi=GGIgetapi;
-	vis->opdisplay->setflags=GGIsetflags;
+	vis->opdisplay->getmode=GGI_xf86dga_getmode;
+	vis->opdisplay->setmode=GGI_xf86dga_setmode;
+	vis->opdisplay->checkmode=GGI_xf86dga_checkmode;
+	vis->opdisplay->getapi=GGI_xf86dga_getapi;
+	vis->opdisplay->setflags=GGI_xf86dga_setflags;
 
 	/* Has Event management */
-	vis->opdisplay->eventpoll=GGIeventpoll;
-	vis->opdisplay->eventread=GGIeventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
+	vis->opdisplay->eventpoll=GGI_xf86dga_eventpoll;
+	vis->opdisplay->eventread=GGI_xf86dga_eventread;
+	vis->opdisplay->seteventmask=GGI_xf86dga_seteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -174,7 +174,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	struct Xhooks *xhook;
 	int i;
 
-	_GGIfreedbs(vis);
+	_GGI_xf86dga_freedbs(vis);
 
 	if ((xhook=LIBGGI_PRIVATE(vis)) != NULL)
 	{

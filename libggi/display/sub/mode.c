@@ -23,7 +23,7 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
-#include "subtarget.h"
+#include "SubVisual.h"
 
 int GGI_sub_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {

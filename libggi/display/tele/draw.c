@@ -28,21 +28,21 @@
 #include "telehook.h"
 
 
-int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
+int GGI_tele_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	return GGIputpixel_nc(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+	return GGI_tele_putpixel_nc(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
 }
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGI_tele_drawpixel(ggi_visual *vis, int x, int y)
 {
 	CHECKXY(vis, x, y);
 
-	return GGIputpixel_nc(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+	return GGI_tele_putpixel_nc(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
 }
 
 /* FIXME !!! this is confused */
 
-int GGIdrawbox_nc(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_tele_drawbox_nc(ggi_visual *vis, int x, int y, int w, int h)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdDrawBoxData *p;
@@ -67,7 +67,7 @@ int GGIdrawbox_nc(ggi_visual *vis, int x, int y, int w, int h)
 	return err;
 }
 
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_tele_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdDrawBoxData *p;
@@ -113,7 +113,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return err;
 }
 
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGI_tele_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdCopyBoxData *p;
@@ -174,22 +174,22 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 /* ---------------------------------------------------------------------- */
 
 
-int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
+int GGI_tele_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
-	return GGIdrawbox_nc(vis, x, y, w, 1);
+	return GGI_tele_drawbox_nc(vis, x, y, w, 1);
 }
 
-int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
+int GGI_tele_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
-	return GGIdrawbox_nc(vis, x, y, 1, h);
+	return GGI_tele_drawbox_nc(vis, x, y, 1, h);
 }
 
-int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+int GGI_tele_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	return GGIdrawbox(vis, x, y, w, 1);
+	return GGI_tele_drawbox(vis, x, y, w, 1);
 }
 
-int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_tele_drawvline(ggi_visual *vis, int x, int y, int h)
 {
-	return GGIdrawbox(vis, x, y, 1, h);
+	return GGI_tele_drawbox(vis, x, y, 1, h);
 }

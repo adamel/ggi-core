@@ -218,6 +218,36 @@ extern int trueemuClose(ggi_visual *vis);
 extern int trueemuUpdate(ggi_visual*vis, int x, int y, int w, int h);
 extern int trueemuFlush(ggi_visual*vis);
 extern int trueemuNewMode(ggi_visual *vis);
-  
+
+/* Prototypes
+ */  
+
+ggifunc_getmode		GGI_trueemu_getmode;
+ggifunc_setmode		GGI_trueemu_setmode;
+ggifunc_checkmode	GGI_trueemu_checkmode;
+ggifunc_getapi		GGI_trueemu_getapi;
+ggifunc_flush		GGI_trueemu_flush;
+ggifunc_setflags	GGI_trueemu_setflags;
+ggifunc_eventpoll	GGI_trueemu_eventpoll;
+ggifunc_eventread	GGI_trueemu_eventread;
+ggifunc_seteventmask	GGI_trueemu_seteventmask;
+ggifunc_drawpixel_nc	GGI_trueemu_drawpixel_nc;
+ggifunc_drawpixel	GGI_trueemu_drawpixel;
+ggifunc_drawhline_nc	GGI_trueemu_drawhline_nc;
+ggifunc_drawhline	GGI_trueemu_drawhline;
+ggifunc_drawvline_nc	GGI_trueemu_drawvline_nc;
+ggifunc_drawvline	GGI_trueemu_drawvline;
+ggifunc_drawline	GGI_trueemu_drawline;
+ggifunc_putc		GGI_trueemu_putc;
+ggifunc_putpixel_nc	GGI_trueemu_putpixel_nc;
+ggifunc_putpixel	GGI_trueemu_putpixel;
+ggifunc_puthline	GGI_trueemu_puthline;
+ggifunc_putvline	GGI_trueemu_putvline;
+ggifunc_putbox		GGI_trueemu_putbox;
+ggifunc_drawbox		GGI_trueemu_drawbox;
+ggifunc_copybox		GGI_trueemu_copybox;
+ggifunc_crossblit	GGI_trueemu_crossblit;
+ggifunc_fillscreen	GGI_trueemu_fillscreen;
+ggifunc_setorigin	GGI_trueemu_setorigin;
 
 #endif  /* _DISPLAY_TRUEEMU_H */

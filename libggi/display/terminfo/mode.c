@@ -33,9 +33,9 @@
 
 #include "../common/pixfmt-setup.inc"
 
-extern void _GGIfreedbs(ggi_visual *);
+extern void _GGI_terminfo_freedbs(ggi_visual *);
 
-int GGIsetorigin(ggi_visual *vis, int x, int y)
+int GGI_terminfo_setorigin(ggi_visual *vis, int x, int y)
 {
 	struct TIhooks *tiinfo;
 	ggi_mode *mode;
@@ -62,7 +62,7 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 }
 
 #if 0
-int GGIsetsplitline(ggi_visual *vis, int line)
+int GGI_terminfo_setsplitline(ggi_visual *vis, int line)
 {
 	struct TIhooks *tiinfo;
 	ggi_mode *mode;
@@ -85,7 +85,7 @@ int GGIsetsplitline(ggi_visual *vis, int line)
 }
 #endif
 
-int GGIflush(ggi_visual *vis)
+int GGI_terminfo_flush(ggi_visual *vis)
 {
 	struct TIhooks *tiinfo;
 	ggi_mode *mode;
@@ -102,7 +102,7 @@ int GGIflush(ggi_visual *vis)
 	return 0;
 }
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_terminfo_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	switch(num) {
 		case 0:
@@ -127,13 +127,13 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
-static int _GGIloadstubs(ggi_visual *vis)
+static int _GGI_terminfo_loadstubs(ggi_visual *vis)
 {
 	int i, status;
 	char sugname[256];
 	char args[256];
 
-	for(i = 1; GGIgetapi(vis, i, sugname, args)==0; i++) {
+	for(i = 1; GGI_terminfo_getapi(vis, i, sugname, args)==0; i++) {
 		status = ( _ggiOpenDL(vis, sugname, args) == NULL );
 		if ( status ) {
 			fprintf(stderr, "display-terminfo: Unable to load an "
@@ -150,25 +150,25 @@ static int _GGIloadstubs(ggi_visual *vis)
 	return 0;
 }
 
-static int _GGIdomode(ggi_visual *vis)
+static int _GGI_terminfo_domode(ggi_visual *vis)
 {
 	struct TIhooks *tiinfo = LIBGGI_PRIVATE(vis);
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 
-	_GGIloadstubs(vis);
+	_GGI_terminfo_loadstubs(vis);
 
-	vis->opdraw->setorigin = GGIsetorigin;
+	vis->opdraw->setorigin = GGI_terminfo_setorigin;
 #if 0
-	vis->opdraw->setsplitline = GGIsetsplitline;
+	vis->opdraw->setsplitline = GGI_terminfo_setsplitline;
 #endif
 
 #if 0   /* ++Andrew: The generic-text-* libraries supply versions of
 	 * these functions which do the job.
 	 */
 	 
-	vis->opcolor->mapcolor = GGImapcolor;
-	vis->opcolor->unmappixel = GGIunmappixel;
+	vis->opcolor->mapcolor = GGI_terminfo_mapcolor;
+	vis->opcolor->unmappixel = GGI_terminfo_unmappixel;
 #endif
 
 	tiinfo->virgin = 0;
@@ -183,7 +183,7 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 } 
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 {
 	struct TIhooks *tiinfo;
 	int status;
@@ -196,7 +196,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
 		tm->dpp.x, tm->dpp.y);
 
-	status = GGIcheckmode(vis, tm);
+	status = GGI_terminfo_checkmode(vis, tm);
 	if ( status ) return status;
 
 	DPRINT("display-terminfo: approved mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
@@ -205,7 +205,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
 		tm->dpp.x, tm->dpp.y);
 
-	_GGIfreedbs(vis);
+	_GGI_terminfo_freedbs(vis);
 
 	setup_pixfmt(LIBGGI_PIXFMT(vis), tm->graphtype);
 
@@ -222,10 +222,10 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 
 	memcpy(LIBGGI_MODE(vis), tm, sizeof(ggi_mode));
 
-	return _GGIdomode(vis);
+	return _GGI_terminfo_domode(vis);
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_terminfo_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
 	int status=0;
 	struct TIhooks *tiinfo;
@@ -253,7 +253,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 	return status;
 }
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
+int GGI_terminfo_getmode(ggi_visual *vis, ggi_mode *tm)
 {
 	if ( vis == NULL ) return -1;
 	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
@@ -265,7 +265,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 	return 0;
 }
 
-int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+int GGI_terminfo_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	/* Doesn't support sync mode */
 	LIBGGI_FLAGS(vis) = flags;

@@ -31,7 +31,7 @@
  * limit the area blit to the parent at ggiFlush() time.
  */
 
-int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
+int GGI_palemu_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -46,7 +46,7 @@ int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGI_palemu_drawpixel(ggi_visual *vis, int x, int y)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -61,7 +61,7 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_palemu_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -76,7 +76,7 @@ int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+int GGI_palemu_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -91,7 +91,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
+int GGI_palemu_drawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 { 
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -123,7 +123,7 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
  
 /* (!!! FIXME: some of these are confused) */
 
-int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
+int GGI_palemu_drawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -138,7 +138,7 @@ int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
 	return err;
 }
 
-int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+int GGI_palemu_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -153,7 +153,7 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	return err;
 }
 
-int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
+int GGI_palemu_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -168,7 +168,7 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return err;
 }
 
-int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
+int GGI_palemu_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -183,7 +183,7 @@ int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 	return err;
 }
 
-int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGI_palemu_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -198,7 +198,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 	return 0;
 }
 
-int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+int GGI_palemu_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -213,7 +213,7 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	return 0;
 }
 
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+int GGI_palemu_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 { 
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -225,7 +225,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	return palemuTransfer(vis, x, y, w, h);
 }
 
-int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+int GGI_palemu_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -237,7 +237,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	return palemuTransfer(vis, x, y, w, h);
 }
 
-int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+int GGI_palemu_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -249,7 +249,7 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 	return palemuTransfer(vis, nx, ny, w, h);
 }
 
-int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+int GGI_palemu_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
                  ggi_visual *vis, int dx, int dy)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
@@ -263,7 +263,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 	return palemuTransfer(vis, dx, dy, w, h);
 }
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_palemu_fillscreen(ggi_visual *vis)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
@@ -283,7 +283,7 @@ int GGIfillscreen(ggi_visual *vis)
 /* The following functions are just pass-throughs to the parent visual.
  */
 
-int GGIsetorigin(ggi_visual *vis, int x, int y)
+int GGI_palemu_setorigin(ggi_visual *vis, int x, int y)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 

@@ -50,4 +50,19 @@ struct TIhooks {
 	#define unlock_ncurses()
 #endif
 
+/* Prototypes
+ */
+
+ggifunc_flush		GGI_terminfo_flush;
+ggifunc_getmode		GGI_terminfo_getmode;
+ggifunc_setmode		GGI_terminfo_setmode;
+ggifunc_checkmode	GGI_terminfo_checkmode;
+ggifunc_getapi		GGI_terminfo_getapi;
+ggifunc_setflags	GGI_terminfo_setflags;
+ggifunc_eventpoll	GGI_terminfo_eventpoll;
+ggifunc_eventread	GGI_terminfo_eventread;
+ggifunc_seteventmask	GGI_terminfo_seteventmask;
+
+
+
 extern int paint_ncurses_window(ggi_visual *, WINDOW *, int, int);

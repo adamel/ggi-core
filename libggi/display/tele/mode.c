@@ -41,7 +41,7 @@
 #include "telehook.h"
 
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_tele_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	ggi_graphtype gt = LIBGGI_GT(vis);
 
@@ -66,7 +66,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
-int GGIresetmode(ggi_visual *vis)
+int GGI_tele_resetmode(ggi_visual *vis)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleEvent ev;
@@ -83,7 +83,7 @@ int GGIresetmode(ggi_visual *vis)
 	return tclient_write(th->client, &ev);
 }
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdOpenData *w;
@@ -97,11 +97,11 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	/* if window already open, close it */
 	
 	if (th->mode_up) {
-		GGIresetmode(vis);
+		GGI_tele_resetmode(vis);
 	}
 
 
-        if ((err = GGIcheckmode(vis, mode)) != 0) {
+        if ((err = GGI_tele_checkmode(vis, mode)) != 0) {
 		return err;
 	}
 
@@ -112,7 +112,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* load libraries */
 
-	for (id=1; 0==GGIgetapi(vis, id, libname, libargs); id++) {
+	for (id=1; 0==GGI_tele_getapi(vis, id, libname, libargs); id++) {
 
 		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
 
@@ -131,37 +131,37 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
 					sizeof(ggi_color));
-		vis->opcolor->setpalvec = GGIsetpalvec;
+		vis->opcolor->setpalvec = GGI_tele_setpalvec;
 	}
 
 
 	/* override stuff */
 
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->puthline=GGIputhline;
-	vis->opdraw->putvline=GGIputvline;
-	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->putpixel_nc=GGI_tele_putpixel_nc;
+	vis->opdraw->putpixel=GGI_tele_putpixel;
+	vis->opdraw->puthline=GGI_tele_puthline;
+	vis->opdraw->putvline=GGI_tele_putvline;
+	vis->opdraw->putbox=GGI_tele_putbox;
 
-	vis->opdraw->getpixel=GGIgetpixel;
-	vis->opdraw->gethline=GGIgethline;
-	vis->opdraw->getvline=GGIgetvline;
-	vis->opdraw->getbox=GGIgetbox;
+	vis->opdraw->getpixel=GGI_tele_getpixel;
+	vis->opdraw->gethline=GGI_tele_gethline;
+	vis->opdraw->getvline=GGI_tele_getvline;
+	vis->opdraw->getbox=GGI_tele_getbox;
 
-	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-	vis->opdraw->drawhline=GGIdrawhline;
-	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->drawbox=GGIdrawbox;
-	vis->opdraw->copybox=GGIcopybox;
+	vis->opdraw->drawpixel_nc=GGI_tele_drawpixel_nc;
+	vis->opdraw->drawpixel=GGI_tele_drawpixel;
+	vis->opdraw->drawhline_nc=GGI_tele_drawhline_nc;
+	vis->opdraw->drawhline=GGI_tele_drawhline;
+	vis->opdraw->drawvline_nc=GGI_tele_drawvline_nc;
+	vis->opdraw->drawvline=GGI_tele_drawvline;
+	vis->opdraw->drawbox=GGI_tele_drawbox;
+	vis->opdraw->copybox=GGI_tele_copybox;
 
-	vis->opdraw->putc=GGIputc;
-/* !!!	vis->opdraw->puts=GGIputs; */
-	vis->opdraw->getcharsize=GGIgetcharsize;
+	vis->opdraw->putc=GGI_tele_putc;
+/* !!!	vis->opdraw->puts=GGI_tele_puts; */
+	vis->opdraw->getcharsize=GGI_tele_getcharsize;
 
-	vis->opdraw->setorigin=GGIsetorigin; 
+	vis->opdraw->setorigin=GGI_tele_setorigin; 
 
 
 	/* send open window request */
@@ -214,7 +214,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	return w->error;
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdOpenData *w;
@@ -298,7 +298,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	return w->error;
 }
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_tele_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	TeleHook *th = TELE_PRIV(vis);
 
@@ -311,7 +311,7 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIsetorigin(ggi_visual *vis, int x, int y)
+int GGI_tele_setorigin(ggi_visual *vis, int x, int y)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdSetOriginData *d;

@@ -28,7 +28,7 @@
 #include "palemu.h"
 
 
-int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 

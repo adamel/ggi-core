@@ -56,10 +56,42 @@ typedef struct tele_hook
 
 /* internal functions */
 
-extern int GGIresetmode(ggi_visual *vis);
+extern int GGI_tele_resetmode(ggi_visual *vis);
 
 extern int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 				long type, long seq);
 
+/* Prototypes
+ */
+
+ggifunc_getmode		GGI_tele_getmode;
+ggifunc_setmode		GGI_tele_setmode;
+ggifunc_checkmode	GGI_tele_checkmode;
+ggifunc_flush		GGI_tele_flush;
+ggifunc_eventpoll	GGI_tele_eventpoll;
+ggifunc_eventread	GGI_tele_eventread;
+ggifunc_seteventmask	GGI_tele_seteventmask;
+
+ggifunc_setpalvec	GGI_tele_setpalvec;
+ggifunc_putpixel_nc	GGI_tele_putpixel_nc;
+ggifunc_putpixel	GGI_tele_putpixel;
+ggifunc_puthline	GGI_tele_puthline;
+ggifunc_putvline	GGI_tele_putvline;
+ggifunc_putbox		GGI_tele_putbox;
+ggifunc_getpixel	GGI_tele_getpixel;
+ggifunc_gethline	GGI_tele_gethline;
+ggifunc_getvline	GGI_tele_getvline;
+ggifunc_getbox		GGI_tele_getbox;
+ggifunc_drawpixel_nc	GGI_tele_drawpixel_nc;
+ggifunc_drawpixel	GGI_tele_drawpixel;
+ggifunc_drawhline_nc	GGI_tele_drawhline_nc;
+ggifunc_drawhline	GGI_tele_drawhline;
+ggifunc_drawvline_nc	GGI_tele_drawvline_nc;
+ggifunc_drawvline	GGI_tele_drawvline;
+ggifunc_drawbox		GGI_tele_drawbox;
+ggifunc_copybox		GGI_tele_copybox;
+ggifunc_putc		GGI_tele_putc;
+ggifunc_getcharsize	GGI_tele_getcharsize;
+ggifunc_setorigin	GGI_tele_setorigin;
 
 #endif /* _LIBGGI_DISPLAY_TELE_TELEHOOK_H */

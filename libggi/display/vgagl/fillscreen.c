@@ -30,7 +30,7 @@
 /* fill (erase) the (virtual) screen */
 /*************************************/
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_vgagl_fillscreen(ggi_visual *vis)
 {
 	
 	if (LIBGGI_GC(vis)->cliptl.x > 0

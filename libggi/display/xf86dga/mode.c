@@ -30,9 +30,9 @@
 
 #include "Xvisual.h"
 
-extern void _GGIfreedbs(ggi_visual *);
+extern void _GGI_xf86dga_freedbs(ggi_visual *);
 
-int GGIsetorigin(ggi_visual *vis,int x,int y)
+int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
@@ -52,7 +52,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 /*
 ** Finds the appropriate XF86VidMode modeline for x/y.
 */
-static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
+static int _GGI_xf86dga_findmode(ggi_visual *vis, int visible_x, int visible_y)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	int i;
@@ -68,7 +68,7 @@ static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
 }
 
 
-int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+int GGI_xf86dga_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	switch(num) {
 		case 0: strcpy(apiname, "display-dga");
@@ -89,7 +89,7 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 }
 
 
-static int _GGImaskgetshift(int mask)
+static int _GGI_xf86dga_maskgetshift(int mask)
 {
 	int shift;
 	for (shift = 16; mask != 0; mask >>= 1) {
@@ -99,7 +99,7 @@ static int _GGImaskgetshift(int mask)
 }
 
 
-static int _GGIdomode(ggi_visual *vis)
+static int _GGI_xf86dga_domode(ggi_visual *vis)
 {
 	int err,id;
 	char sugname[256],args[256];
@@ -116,7 +116,7 @@ static int _GGIdomode(ggi_visual *vis)
 		vis->palette = _ggi_malloc(sizeof(ggi_color) * XLIB_PRIV(vis)->nocols);
 	}
 
-	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+	for(id=1;0==GGI_xf86dga_getapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
 			fprintf(stderr,"display-dga: Can't open the %s (%s) library.\n",
@@ -128,14 +128,14 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	}
 
-	vis->opdraw->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGI_xf86dga_setorigin;
 
 	/* color */
 	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE)
-		vis->opcolor->setpalvec=GGIsetpalvec;
+		vis->opcolor->setpalvec=GGI_xf86dga_setpalvec;
 #if 0	/* generic-color does this for us */
-	vis->opcolor->mapcolor=GGImapcolor;
-	vis->opcolor->unmappixel=GGIunmappixel;
+	vis->opcolor->mapcolor=GGI_xf86dga_mapcolor;
+	vis->opcolor->unmappixel=GGI_xf86dga_unmappixel;
 #endif
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
@@ -143,24 +143,24 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct Xhooks *xhook;
 	XVisualInfo    vinfo;
 	int flags;
 
 	/* First, check if the mode can be set */
-	if(GGIcheckmode(vis, tm))
+	if(GGI_xf86dga_checkmode(vis, tm))
 		return -1;
 
 	xhook=LIBGGI_PRIVATE(vis);
 
-	_GGIfreedbs(vis);
+	_GGI_xf86dga_freedbs(vis);
 
 	/* Set XF86VidMode */
 	XF86VidModeSwitchToMode(xhook->display, xhook->screen,
 		xhook->dgamodes[
-			_GGIfindmode(vis, tm->visible.x, tm->visible.y)
+			_GGI_xf86dga_findmode(vis, tm->visible.x, tm->visible.y)
 		]);
 
 	DPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
@@ -189,9 +189,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	/* Fill in ggi_pixelformat */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
-	xhook->red_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
-	xhook->green_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
-	xhook->blue_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
+	xhook->red_shift = _GGI_xf86dga_maskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
+	xhook->green_shift = _GGI_xf86dga_maskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
+	xhook->blue_shift = _GGI_xf86dga_maskgetshift(LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
 
@@ -249,7 +249,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
-	return _GGIdomode(vis);
+	return _GGI_xf86dga_domode(vis);
 }
 
 #define WANT_CHECKONEBPP
@@ -258,7 +258,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
-int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	struct Xhooks *xhook;
 	int err = 0;	/* Flag: if the mode being checked is not found */
@@ -290,10 +290,10 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	
 	/* Try to find a suitable XF86DGA mode. */
 #if 1
-	if (_GGIcheckonebpp(vis, tm, XLIB_PRIV(vis)->modes))
+	if (_GGI_xf86dga_checkonebpp(vis, tm, XLIB_PRIV(vis)->modes))
 		err = -1;
 #else
-	if(_GGIfindmode(vis, tm->visible.x, tm->visible.y)==-1) {
+	if(_GGI_xf86dga_findmode(vis, tm->visible.x, tm->visible.y)==-1) {
 		int sug_x, sug_y, new_x, new_y, i;
 
 		/* If that cannot be done, flag it as an error */
@@ -360,9 +360,9 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 /* get the current mode */
 /************************/
-int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
+int GGI_xf86dga_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
+	DPRINT("In GGI_xf86dga_getmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 	
@@ -377,7 +377,7 @@ int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 /* set the current flags */
 /*************************/
-int GGIsetflags(ggi_visual *vis,ggi_flags flags)
+int GGI_xf86dga_setflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
 	return 0;

@@ -63,7 +63,7 @@ static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 
 #include "../common/evqueue.inc"
 
-ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
+ggi_event_mask GGI_palemu_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
@@ -110,11 +110,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	return evmask;
 }
 
-int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
+int GGI_palemu_eventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 {
 	/* Block if we don't have anything queued... */
 	
-	GGIeventpoll(vis, mask, NULL);
+	GGI_palemu_eventpoll(vis, mask, NULL);
 
 	return _ggiEvQueueRelease(vis, ev, mask);
 }

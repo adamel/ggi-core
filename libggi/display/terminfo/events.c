@@ -291,7 +291,7 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 
 /************************** GGI Functions ***************************/
 /* Event Handling */
-ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
+ggi_event_mask GGI_terminfo_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
 	fd_set fds;
@@ -299,9 +299,9 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	ggi_event_mask evmask;
 
 if (t==NULL) {
-	DPRINT("GGIeventpoll(%p,0x%.8x,NULL)\n",vis,mask);
+	DPRINT("GGI_terminfo_eventpoll(%p,0x%.8x,NULL)\n",vis,mask);
 } else {
-	DPRINT("GGIeventpoll(%p,0x%.8x,{%d,%d})\n",vis,mask,t->tv_sec,t->tv_usec);
+	DPRINT("GGI_terminfo_eventpoll(%p,0x%.8x,{%d,%d})\n",vis,mask,t->tv_sec,t->tv_usec);
 }
 
 	evmask = _ggiEvQueueSeen(vis, mask);
@@ -331,9 +331,9 @@ if (t==NULL) {
 	return evmask;
 }
 
-int GGIeventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
+int GGI_terminfo_eventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
 {
 	/* Block if we don't have anything queued... */
-	GGIeventpoll(vis, mask, NULL);
+	GGI_terminfo_eventpoll(vis, mask, NULL);
 	return _ggiEvQueueRelease(vis, ev, mask);
 }

@@ -24,3 +24,24 @@
 
 #include <vga.h>
 #include <vgagl.h>
+
+/* Prototypes
+ */
+ 
+ggifunc_drawpixel_nc	GGI_vgagl_drawpixel_nc;
+ggifunc_drawpixel	GGI_vgagl_drawpixel;
+ggifunc_putpixel_nc	GGI_vgagl_putpixel_nc;
+ggifunc_putpixel	GGI_vgagl_putpixel;
+ggifunc_getpixel	GGI_vgagl_getpixel;
+ggifunc_drawhline_nc	GGI_vgagl_drawhline_nc;
+ggifunc_drawhline	GGI_vgagl_drawhline;
+ggifunc_gethline	GGI_vgagl_gethline;
+ggifunc_puthline	GGI_vgagl_puthline;
+ggifunc_drawvline_nc	GGI_vgagl_drawvline_nc;
+ggifunc_drawvline	GGI_vgagl_drawvline;
+ggifunc_getvline	GGI_vgagl_getvline;
+ggifunc_putvline	GGI_vgagl_putvline;
+ggifunc_drawbox		GGI_vgagl_drawbox;
+ggifunc_putbox		GGI_vgagl_putbox;
+ggifunc_getbox		GGI_vgagl_getbox;
+ggifunc_fillscreen	GGI_vgagl_fillscreen;

@@ -30,7 +30,7 @@
 #include "palemu.h"
 
 
-static void _GGIfreedbs(ggi_visual *vis) 
+static void _GGI_palemu_freedbs(ggi_visual *vis) 
 {
 	int i;
 
@@ -40,7 +40,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 	}
 }
 
-int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+int GGI_palemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	strcpy(arguments, "");
 
@@ -114,7 +114,7 @@ static int do_setmode(ggi_visual *vis)
 	int err, id;
 
 
-	_GGIfreedbs(vis);
+	_GGI_palemu_freedbs(vis);
 
 	if ((err = do_dbstuff(vis)) != 0) {
 		return err;
@@ -123,7 +123,7 @@ static int do_setmode(ggi_visual *vis)
 
 	/* load libraries */
 
-	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
+	for(id=1; GGI_palemu_getapi(vis, id, libname, libargs) == 0; id++) {
 
 		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
 
@@ -144,35 +144,35 @@ static int do_setmode(ggi_visual *vis)
 
 	*ph->mem_opdraw = *vis->opdraw;
 
-	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
-	vis->opdraw->drawhline=GGIdrawhline;
-	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
-	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->drawline=GGIdrawline;
+	vis->opdraw->drawpixel_nc=GGI_palemu_drawpixel_nc;
+	vis->opdraw->drawpixel=GGI_palemu_drawpixel;
+	vis->opdraw->drawhline_nc=GGI_palemu_drawhline_nc;
+	vis->opdraw->drawhline=GGI_palemu_drawhline;
+	vis->opdraw->drawvline_nc=GGI_palemu_drawvline_nc;
+	vis->opdraw->drawvline=GGI_palemu_drawvline;
+	vis->opdraw->drawline=GGI_palemu_drawline;
 
-	vis->opdraw->putc=GGIputc;
-	vis->opdraw->putpixel_nc=GGIputpixel_nc;
-	vis->opdraw->putpixel=GGIputpixel;
-	vis->opdraw->puthline=GGIputhline;
-	vis->opdraw->putvline=GGIputvline;
-	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->putc=GGI_palemu_putc;
+	vis->opdraw->putpixel_nc=GGI_palemu_putpixel_nc;
+	vis->opdraw->putpixel=GGI_palemu_putpixel;
+	vis->opdraw->puthline=GGI_palemu_puthline;
+	vis->opdraw->putvline=GGI_palemu_putvline;
+	vis->opdraw->putbox=GGI_palemu_putbox;
 
-	vis->opdraw->drawbox=GGIdrawbox;
-	vis->opdraw->copybox=GGIcopybox;
-	vis->opdraw->crossblit=GGIcrossblit;
-	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->drawbox=GGI_palemu_drawbox;
+	vis->opdraw->copybox=GGI_palemu_copybox;
+	vis->opdraw->crossblit=GGI_palemu_crossblit;
+	vis->opdraw->fillscreen=GGI_palemu_fillscreen;
 
-	vis->opdraw->setorigin=GGIsetorigin;
-	vis->opcolor->setpalvec=GGIsetpalvec;
+	vis->opdraw->setorigin=GGI_palemu_setorigin;
+	vis->opcolor->setpalvec=GGI_palemu_setpalvec;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
 	return 0;
 }
 
-int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	int err;
 
@@ -184,7 +184,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	DPRINT("display-palemu: setmode %dx%d (gt=%d)\n",
 		mode->visible.x, mode->visible.y, mode->graphtype);
 
-	if ((err = GGIcheckmode(vis, mode)) != 0) {
+	if ((err = GGI_palemu_checkmode(vis, mode)) != 0) {
 		return err;
 	}
 
@@ -209,7 +209,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL)) {
 		DPRINT("display-palemu: vis/mode == NULL\n");
@@ -295,7 +295,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+int GGI_palemu_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
 		DPRINT("display-palemu: vis/mode == NULL\n");
@@ -309,14 +309,14 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
-int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+int GGI_palemu_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 
 	return ggiFlush(vis);
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_palemu_flush(ggi_visual *vis)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;

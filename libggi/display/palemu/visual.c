@@ -103,16 +103,16 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* Has mode management */
 	
-	vis->opdisplay->getmode = GGIgetmode;
-	vis->opdisplay->setmode = GGIsetmode;
-	vis->opdisplay->checkmode = GGIcheckmode;
-	vis->opdisplay->getapi = GGIgetapi;
-	vis->opdisplay->flush = GGIflush;
-	vis->opdisplay->setflags = GGIsetflags;
+	vis->opdisplay->getmode = GGI_palemu_getmode;
+	vis->opdisplay->setmode = GGI_palemu_setmode;
+	vis->opdisplay->checkmode = GGI_palemu_checkmode;
+	vis->opdisplay->getapi = GGI_palemu_getapi;
+	vis->opdisplay->flush = GGI_palemu_flush;
+	vis->opdisplay->setflags = GGI_palemu_setflags;
 	
-	vis->opdisplay->eventpoll = GGIeventpoll;
-	vis->opdisplay->eventread = GGIeventread;
-	vis->opdisplay->seteventmask = GGIseteventmask;
+	vis->opdisplay->eventpoll = GGI_palemu_eventpoll;
+	vis->opdisplay->eventread = GGI_palemu_eventread;
+	vis->opdisplay->seteventmask = GGI_palemu_seteventmask;
 	
 	DPRINT("display-palemu: GGIdlinit succeeded.\n");
 

@@ -33,7 +33,7 @@
 #define MAX_PIXELS  TELE_MAXIMUM_RAW(TeleCmdGetPutData)
 
 
-int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_uint col)
+int GGI_tele_putpixel_nc(ggi_visual *vis, int x, int y, ggi_uint col)
 { 
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
@@ -59,7 +59,7 @@ int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_uint col)
 	return err;
 }
 
-int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_uint *col)
+int GGI_tele_getpixel(ggi_visual *vis, int x, int y, ggi_uint *col)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
@@ -101,7 +101,7 @@ int GGIgetpixel(ggi_visual *vis, int x, int y, ggi_uint *col)
 /* ---------------------------------------------------------------------- */
 
 
-int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
+int GGI_tele_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 { 
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
@@ -194,7 +194,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 /* ---------------------------------------------------------------------- */
 
 
-int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
+int GGI_tele_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 { 
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
@@ -276,29 +276,29 @@ int GGIgetbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 /* ---------------------------------------------------------------------- */
 
 
-int GGIputpixel(ggi_visual *vis, int x, int y, ggi_uint col)
+int GGI_tele_putpixel(ggi_visual *vis, int x, int y, ggi_uint col)
 { 
 	CHECKXY(vis, x, y);
 
-	return GGIputpixel_nc(vis, x, y, col);
+	return GGI_tele_putpixel_nc(vis, x, y, col);
 }
 
-int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buf)
+int GGI_tele_puthline(ggi_visual *vis, int x, int y, int w, void *buf)
 {
-	return GGIputbox(vis, x, y, w, 1, buf);
+	return GGI_tele_putbox(vis, x, y, w, 1, buf);
 }
 
-int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buf)
+int GGI_tele_putvline(ggi_visual *vis, int x, int y, int h, void *buf)
 {
-	return GGIputbox(vis, x, y, 1, h, buf);
+	return GGI_tele_putbox(vis, x, y, 1, h, buf);
 }
 
-int GGIgethline(ggi_visual *vis, int x, int y, int w, void *buf)
+int GGI_tele_gethline(ggi_visual *vis, int x, int y, int w, void *buf)
 {
-	return GGIgetbox(vis, x, y, w, 1, buf);
+	return GGI_tele_getbox(vis, x, y, w, 1, buf);
 }
 
-int GGIgetvline(ggi_visual *vis, int x, int y, int h, void *buf)
+int GGI_tele_getvline(ggi_visual *vis, int x, int y, int h, void *buf)
 {
-	return GGIgetbox(vis, x, y, 1, h, buf);
+	return GGI_tele_getbox(vis, x, y, 1, h, buf);
 }
