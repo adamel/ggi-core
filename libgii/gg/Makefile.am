@@ -25,3 +25,5 @@ libgg_la_SOURCES = cleanup.c conf.c debug.c dl.c init.c misc.c parse.c \
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:5
 
 EXTRA_libgg_la_SOURCES = intlock.c ptlock.c dlptlock.c memdebug.c
+
+EXTRA_DIST = plat.h

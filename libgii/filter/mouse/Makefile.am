@@ -7,3 +7,5 @@ mouse_la_SOURCES = filter.c
 mouse_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 filterlibdir = ${libdir}/ggi/filter
+
+EXTRA_DIST = EXPSYMS

@@ -511,6 +511,7 @@ input/linux_mouse/Makefile
 input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/spaceorb/Makefile
+input/fdselect/Makefile
 input/pcjoy/Makefile
 filter/Makefile
 filter/mouse/Makefile

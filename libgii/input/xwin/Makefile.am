@@ -10,8 +10,12 @@ xwin_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${sr
 
 inputlibdir = ${libdir}/ggi/input
 
-xev.c:
+xev.c:	../x/xev.c
+	rm -f xev.c
 	ln -s ../x/xev.c .
 
 xev.lo:
+	rm -f xev.lo
 	ln -s ../x/xev.lo .
+
+EXTRA_DIST = EXPSYMS

@@ -7,3 +7,5 @@ fdselect_la_SOURCES = input.c
 fdselect_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/ggi/input
+
+EXTRA_DIST = EXPSYMS

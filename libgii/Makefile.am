@@ -7,3 +7,5 @@ giiconfdatadir = @gii_confdir@
 giiconfdata_DATA = libgii.conf
 
 DISTCLEANFILES = libgii.conf
+
+EXTRA_DIST = INSTALL.autoconf autogen.sh libtool.m4

@@ -12,3 +12,5 @@ filter_LDADD = ${LIBGII}
 mhub_LDADD = ${LIBGII}
 
 xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
+
+EXTRA_DIST = $(man_MANS)
