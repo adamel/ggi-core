@@ -213,7 +213,7 @@ gg_bundle ggGetBundle(const char *location, int flags) {
 		return NULL;
 	}
 	
-	res = _ggNewBundle(GG_BUNDLE_BUILTIN, location, ret);
+	res = _ggNewBundle(GG_BUNDLE_DYNAMIC, location, ret);
 	if(res == NULL) GGCLOSELIB(ret);
 	
 	return (gg_bundle)res;

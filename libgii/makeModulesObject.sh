@@ -44,3 +44,6 @@ echo building modules
 cd filter && make clean > /dev/null && make > /dev/null && cd ..
 
 makeGIIModules "$ALL"
+
+echo testing if the modules are there
+./demos/bundle ./giimodules.so GIIdlinit_mouse GIIdlinit_keytrans GIIdlinit_save GIIdlinit_tcp
