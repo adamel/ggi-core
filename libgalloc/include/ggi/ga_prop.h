@@ -678,9 +678,35 @@ struct ggiGA_carb_props {
 /* Bit 5-8 */
 /* reserved for future development */
 
+/* resource specific meanings */
+
+/* libOVL:
+ */
+
 /* Bit 9 */
-#define GA_FLAG_SET_AUTOTRACK(val)		(val & 0x0100)
-#define GA_FLAG_GET_AUTOTRACK(props)		(GA_FLAG(props) & 0x0100)
+#define GA_FLAG_SET_AUTOTRACK(val)		((val << 8) & 0x0100)
+#define GA_FLAG_GET_AUTOTRACK(props)		((GA_FLAG(props) & 0x0100) >> 8)
+
+
+/* libBUF:
+ */
+
+/* Bit 9-16 */
+#define GA_FLAG_SET_BUF_FLAGS(val)		(((uint32)(val) << 8) & 0xFF00))
+#define GA_FLAG_GET_BUF_FLAGS(props)		((GA_FLAG(props) & 0xFF00) >> 8)
+
+/* Bit 9 */
+#define GA_FLAG_SET_SIGNNESS(val)		(((uint32)(val) << 8) & 0x0100)
+#define GA_FLAG_GET_SIGNNESS(props)		((GA_FLAG(props) & 0x0100) >> 8)
+
+/* Bit 10-11 */
+#define GA_FLAG_SET_STEREO(val)			(((uint32)(val) << 8) & 0x0600)
+#define GA_FLAG_GET_STEREO(props)		((GA_FLAG(props) & 0x0600) >> 8)
+
+/* Bit 12- */
+
+
+
 
 /* Bit 10-16 */
 /* currently unused by all resources */
