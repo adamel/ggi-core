@@ -1,5 +1,40 @@
 1999-08-29 Marcus Sundberg [marcus@ggi-project.org]
 
+	* programs/demo/demo.c:
+	Print all test results to stdout.
+	Made crossblit code more suitable for benchmarking.
+	Properly break out of copybox test when a key is pressed.
+
+	* display/fbdev/visual.c:
+	Set LIBGGI_PRIVATE(vis) = NULL when done with do_cleanup().
+
+	* default/linear_32/crossblit.c:
+	Calling memcpy() in crossblit_same() gives crappy performance.
+	Use our own C code instead.
+
+	* default/fbdev/mga/2164w/Makefile.am:
+	Added crossblit.c
+
+	* default/fbdev/mga/2164w/m2164w.h:
+	New private entries: dwgctl, curopmode, origopmode, dmaaddr, dma_len
+	and crossblit.
+
+	* default/fbdev/mga/2164w/mmio.h:
+	Added mga_out16(), mga_in16() and mga_setdwgctl().
+
+	* default/fbdev/mga/2164w/regs.h:
+	Added defines for OPMODE register.
+
+	* default/fbdev/mga/2164w/crossblit.c, default/fbdev/mga/2164w/visual.c:
+	Accelerated crossblit.
+	We only use it for palettized modes, as the generic code in linear-*
+	is much faster for truecolor-to-truecolor blits.
+
+	* default/fbdev/mga/2164w/*.c:
+	Cache current DWGCTL value to save space in the accel FIFO.
+
+1999-08-29 Marcus Sundberg [marcus@ggi-project.org]
+
 	* configure.in:
 	Added include/ggi/default and default/linear_4_r directories.
 
