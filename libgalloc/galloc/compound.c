@@ -56,11 +56,7 @@ int ggiGAIsCap(ggiGA_resource_handle handle)
 
 	state = (handle->res_state & GA_STATE_CAP);
 
-	if (state != 0) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((state != 0) ? 1 : 0);
 }	/* ggiGAIsCap */
 
 
@@ -75,11 +71,7 @@ int ggiGAIsSeeabove(ggiGA_resource_handle handle)
 
 	state = (handle->res_state & GA_STATE_SEEABOVE);
 
-	if (state != 0) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((state != 0) ? 1 : 0);
 }	/* ggiGAIsSeeabove */
 
 
@@ -94,11 +86,7 @@ int ggiGAIsCompoundHead(ggiGA_resource_handle handle)
 
 	state = (handle->res_state & (GA_STATE_SEEABOVE | GA_STATE_CAP));
 
-	if (state == 0) {
-		return 1;
-	} else {
-		return 0;
-	}	/* if */
+	return ((state == 0) ? 1 : 0);
 }	/* ggiGAIsCompoundHead */
 
 /* Determine if the resource has members below it in a compound resource.
