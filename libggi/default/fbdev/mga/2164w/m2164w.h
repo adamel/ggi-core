@@ -69,6 +69,11 @@ struct m2164w_priv {
 /* We need the above struct here. */
 #include "mmio.h"
 
+/* Cast values for insertion in registers */
+#define RS16(val)	( (uint16)((sint16)(val)))
+#define RS18(val)	(((uint32)((sint32)(val)))&0x03ffff)
+#define RS24(val)	(((uint32)((sint32)(val)))&0xffffff)
+
 
 /* Update GC components if needed */
 static inline void
