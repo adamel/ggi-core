@@ -81,4 +81,7 @@ EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 EXTRA_DIST += EXPSYMS.in EXPSYMS.quad cleanup.h cpuid.h gglock.h \
 	misc_win32.c plat.h
 
+DISTCLEANFILES = Makefile .deps EXPSYMS
+MAINTAINERCLEANFILES = Makefile.in
+
 DIST_SUBDIRS = ggtick

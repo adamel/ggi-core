@@ -9,3 +9,7 @@ libmissing_la_SOURCES =
 libmissing_la_LDFLAGS = $(extra_libraries)
 
 EXTRA_DIST = memcmp.c strtoul.c
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+

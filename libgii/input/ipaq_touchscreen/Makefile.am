@@ -12,3 +12,6 @@ ipaq_touchscreen_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-ve
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in
+

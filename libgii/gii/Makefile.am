@@ -10,3 +10,7 @@ libgii_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_DIST = EXPSYMS
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+

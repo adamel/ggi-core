@@ -14,3 +14,6 @@ giiconfdata_DATA = mouse
 filterlibdir = ${libdir}/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS mouse
+
+MAINTAINERCLEANFILES = Makefile.in
+

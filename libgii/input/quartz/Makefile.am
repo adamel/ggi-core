@@ -14,3 +14,6 @@ inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS keysyms.h man.txt quartz.h
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.quartz"' -no-cpp-precomp -I/System/Library/Frameworks
+
+MAINTAINERCLEANFILES = Makefile.in
+

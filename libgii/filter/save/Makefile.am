@@ -11,3 +11,6 @@ save_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 filterlibdir = ${libdir}/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS
+
+MAINTAINERCLEANFILES = Makefile.in
+

@@ -7,6 +7,8 @@ INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
 
 EXTRA_DIST = $(man_MANS)
 
+MAINTAINERCLEANFILES = Makefile.in
+
 LIBGII = ${top_builddir}/gii/libgii.la
 
 LDADD = ${LIBGII} ${GGDLLIBS}

@@ -9,4 +9,8 @@ linux_evdev_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbo
 
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
-EXTRA_DIST = EXPSYMS linux_evdev.h
+EXTRA_DIST = EXPSYMS linux_evdev.h‹
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+

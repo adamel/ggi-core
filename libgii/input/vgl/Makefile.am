@@ -11,3 +11,7 @@ vgl_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 inputlibdir = $(libdir)/ggi/input
 
 EXTRA_DIST = EXPSYMS keycodes.h input-vgl.h
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+

@@ -14,3 +14,5 @@ giiconfdata_DATA = keytrans
 filterlibdir = ${libdir}/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS keytrans
+
+MAINTAINERCLEANFILES = Makefile.in

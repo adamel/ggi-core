@@ -13,4 +13,8 @@ cocoa_la_LDFLAGS = ${extra_libraries} -module -avoid-version \
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS keysyms.h cocoa.h
+
 AM_CPPFLAGS = -DDEBUG_NAMESPACE='"libgii.input.cocoa"' -no-cpp-precomp -I/System/Library/Frameworks
+
+MAINTAINERCLEANFILES = Makefile.in
+

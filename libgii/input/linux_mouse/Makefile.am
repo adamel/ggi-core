@@ -12,3 +12,6 @@ linux_mouse_la_LDFLAGS = ${extra_libraries} -module -no-undefined \
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS man.txt
+
+MAINTAINERCLEANFILES = Makefile.in
+

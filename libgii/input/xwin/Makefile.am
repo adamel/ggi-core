@@ -20,3 +20,7 @@ ${top_builddir}/input/xwin/xev.h:
 	ln -s ${top_srcdir}/input/x/xev.h ${top_builddir}/input/xwin/xev.h
 
 EXTRA_DIST = EXPSYMS
+
+CLEANFILES = xev.c xev.h
+MAINTAINERCLEANFILES = Makefile.in
+

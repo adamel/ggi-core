@@ -12,3 +12,7 @@ linux_kbd_la_LDFLAGS = ${extra_libraries} -module -no-undefined \
 inputlibdir = ${libdir}/ggi/input
 
 EXTRA_DIST = EXPSYMS linkey.h
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+

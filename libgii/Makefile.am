@@ -8,7 +8,9 @@ DIST_SUBDIRS = include lib gg gii input filter regress demos doc m4 dist
 giiconfdatadir = ${sysconfdir}/${ggi_subdir}
 giiconfdata_DATA = libgii.conf
 
-DISTCLEANFILES = libgii.conf
+DISTCLEANFILES = libgii.conf Makefile config.status config.log .libs stamp-h1
+MAINTAINERCLEANFILES = configure aclocal.m4 acinclude.m4 autom4te.cache \
+	Makefile.in config.h.in genlibtool
 
 EXTRA_DIST = ChangeLog.1999 ChangeLog FAQ INSTALL.autoconf \
 	autogen.sh checkversion.sh genlibtool genlibtool.in

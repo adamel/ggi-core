@@ -18,3 +18,7 @@ tcp_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 filterlibdir = $(libdir)/${ggi_subdir}/filter
 
 EXTRA_DIST = EXPSYMS
+
+CLEANFILES = libtcp.c
+MAINTAINERCLEANFILES = Makefile.in
+

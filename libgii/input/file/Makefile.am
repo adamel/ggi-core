@@ -12,3 +12,7 @@ file_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
 inputlibdir = ${libdir}/${ggi_subdir}/input
 
 EXTRA_DIST = EXPSYMS
+
+DISTCLEANFILES = Makefile .deps
+MAINTAINERCLEANFILES = Makefile.in
+
