@@ -48,38 +48,6 @@ int check_bob(ggi_visual_t vis,
 	int maxwidth, maxheight, maxdepth;
 
 
-	/* Steps of what to do here:
-	 *
-	 * 1) It is assumed for now that if a field in the resource is
-	 *    not GGI_AUTO, that it is <= the same field in the cap, and
-	 *    that the cap is not GGI_AUTO.  This is the users responsibility,
-	 *    but perhaps we should put in asserts.
-	 *
-	 * 2) The mode in the cap should be double-checked (once to get
-	 *    any non-ggi-autos adjusted, the other to ensure that it
-	 *    is a success with the new values) but the values in the
-	 *    cap should not be adjusted.  When this happens the resource
-	 *    should be made as big as possible without exceeding the cap.
-	 *
-	 * 3) If the cap negotiation was successful, the values from
-	 *    the negotiation are put in the resource, not in the cap,
-	 *    unless the resource has nochange specified, in which case
-	 *    the values are thrown away -- or -- if we are making the
-	 *    reslist for Set, we ignore the nochange flags. 
-	 *
-	 * 4) If the cap failed, try to negotiate the original resource
-	 *    and see if for some reason we luck out and the returned
-	 *    value is less than the cap.
-	 *
-	 * In short, maximize to the full size of the cap, but if that
-	 * is not possible, at least make sure that any minimum values
-	 * are set at least that high, and never alter the cap (so then,
-	 * the user knows that the values that tell them what they got
-	 * in the reslist are always in the res, not sometimes in the
-	 * res and sometimes in the cap.)
-	 */
-
-
 	LIB_ASSERT(handle != NULL);
 
 	priv = LIBGGI_PRIVATE(vis);
@@ -211,23 +179,6 @@ if (!bob->bobimage) {							\
 	rc = GALLOC_OK;							\
 }	/* if */
 
-
-
-	/* Handle GA_STATE_NOCHANGE */
-	if (res_state & GA_STATE_NOCHANGE) {
-
-		if ((handle_width[0] > maxwidth)
-		   || (handle_height[0] > maxheight)
-		   || (handle_depth[0] > maxdepth))
-		{
-			rc = GALLOC_EFAILED;
-			goto err0;
-		}	/* if */
-
-		GA_CHECK_BOB(exit, err0);
-		if (rc < GALLOC_OK) goto err0;
-		goto exit;
-	}	/* if */
 
 
 	/* Is there a CAP ?

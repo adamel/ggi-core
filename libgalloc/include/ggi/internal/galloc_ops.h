@@ -274,15 +274,9 @@ if (r->x == GGI_AUTO) {                    \
 									\
 if (handle->props->size.linear == GGI_AUTO) {				\
 	handle->props->size.linear = maxsize;				\
-	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
-		handle->res_state |= GA_STATE_MODIFIED;			\
-	}	/* if */						\
 }	/* if */							\
 if (handle->props->sub.tank.gt == GT_AUTO) {				\
 	handle->props->sub.tank.gt = maxdepth;				\
-	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
-		handle->res_state |= GA_STATE_MODIFIED;			\
-	}	/* if */						\
 }	/* if */
 
 
@@ -290,21 +284,12 @@ if (handle->props->sub.tank.gt == GT_AUTO) {				\
 									\
 if (handle->props->size.area.x == GGI_AUTO) {				\
 	handle->props->size.area.x = maxwidth;				\
-	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
-		handle->res_state |= GA_STATE_MODIFIED;			\
-	}	/* if */						\
 }	/* if */							\
 if (handle->props->size.area.y == GGI_AUTO) {				\
 	handle->props->size.area.y = maxheight;				\
-	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
-		handle->res_state |= GA_STATE_MODIFIED;			\
-	}	/* if */						\
 }	/* if */							\
 if (handle->props->sub.tank.gt == GT_AUTO) {				\
 	handle->props->sub.tank.gt = maxdepth;				\
-	if (!(handle->res_state & GA_STATE_NOCHANGE)) {			\
-		handle->res_state |= GA_STATE_MODIFIED;			\
-	}	/* if */						\
 }	/* if */
 
 

@@ -53,28 +53,11 @@ int check_frame(ggi_visual_t vis,
 
 	LIB_ASSERT(frame_p != NULL);
 
-	if (res_state & GA_STATE_NOCHANGE) {
-		memcpy(&frame, frame_p, sizeof(struct ggiGA_mode));
-		rc = ggiCheckMode(vis, &(frame.mode));
-
-		if (rc != GGI_OK) {
-			ggiGAFlagFailed(handle);
-			rc = GALLOC_EFAILED;
-			goto err0;
-		}	/* if */
-
-		goto exit;
-	}	/* if */
-
 	/* Is there a cap? */
 	if (!ggiGAIsCAP(handle->next)) {
 		rc = ggiCheckMode(vis, &(frame_p->mode));
 
 		if (rc != GGI_OK) {
-			/* modifications are allowed by
-			 * ggiCheckMode(), because
-			 * GA_STATE_NOCHANGED is NOT set.
-			 */
 			handle->res_state |= GA_STATE_MODIFIED;
 			rc = GALLOC_OK;
 		}	/* if */

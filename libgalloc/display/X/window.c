@@ -168,22 +168,6 @@ if (rc != GGI_OK) {					\
 
 
 
-		/* Handle GA_STATE_NOCHANGE */
-		if (res_state & GA_STATE_NOCHANGE) {
-			if ((mode.virt.x > maxmode.virt.x)
-			   || (mode.virt.y > maxmode.virt.y)
-			   || (mode.graphtype > maxmode.graphtype))
-			{
-				rc = GALLOC_EFAILED;
-				goto win_mm_err;
-			}	/* if */
-
-			GA_CHECK_WINDOW_MM(win_mm_exit, win_mm_err);
-			if (rc < GALLOC_OK) goto win_mm_err;
-			goto win_mm_exit;
-		}	/* if */
-
-
 		/* Is there a CAP ?
 		 */
 		if (!ggiGAIsCAP(handle->next)) {

@@ -336,22 +336,6 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 }
 
 
-		/* Handle GA_STATE_NOCHANGE */
-		if (res_state & GA_STATE_NOCHANGE) {
-			if ((width[0] > maxwidth)
-			   || (height[0] > maxheight)
-			   || (depth[0] > maxdepth))
-			{
-				rc = GALLOC_EFAILED;
-				goto buffer_err;
-			}	/* if */
-
-			GA_CHECK_BUFFER(buffer_exit, buffer_err);
-			if (rc < GALLOC_OK) goto buffer_err;
-			goto buffer_exit;
-		}	/* if */
-
-
 		/* Is there a CAP ?
 		 */
 		if (!ggiGAIsCAP(handle->next)) {
@@ -642,21 +626,6 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 								\
 }	/* for */						\
 }
-
-
-		/* Handle GA_STATE_NOCHANGE */
-		if (res_state & GA_STATE_NOCHANGE) {
-			if ((linear_size[0] > maxsize)
-			   || (depth[0] != maxdepth))
-			{
-				rc = GALLOC_EFAILED;
-				goto swatch_buffer_err;
-			}	/* if */
-
-			GA_CHECK_BUFFER(swatch_buffer_exit, swatch_buffer_err);
-			if (rc < GALLOC_OK) goto swatch_buffer_err;
-			goto swatch_buffer_exit;
-		}	/* if */
 
 
 		/* Is there a CAP ?

@@ -54,7 +54,7 @@ int check_sprite(ggi_visual_t vis,
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_SPRITE_DONTCARE & GA_RT_SUBTYPE_MASK):
-		/* Oops! We know, X can handle kind of sprites:
+		/* Oops! We know, X can handle two kind of sprites:
 		 * X-mouse-cursor-sprite and X-text-cursor-sprite.
 		 * But nothing is specified to allocate, so we fail here.
 		 */
@@ -155,23 +155,6 @@ if ((width[0] == ret_width) && (height[0] == ret_height)) {	\
 } else {							\
 	rc = GALLOC_EFAILED;					\
 }	/* if */
-
-
-		/* Handle GA_STATE_NOCHANGE */
-		if (res_state & GA_STATE_NOCHANGE) {
-			if ((width[0] > maxwidth)
-			   || (height[0] > maxheight)
-			   || (depth[0] > maxdepth))
-			{
-				rc = GALLOC_EFAILED;
-				goto sprite_cursor_err;
-			}	/* if */
-
-			GA_CHECK_SPRITE(sprite_cursor_exit, sprite_cursor_err);
-			if (rc < GALLOC_OK) goto sprite_cursor_err;
-			goto sprite_cursor_exit;
-		}	/* if */
-
 
 
 		/* Is there a CAP ?
