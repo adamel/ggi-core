@@ -82,5 +82,5 @@ static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
 		" (0x%08x)\n"
 		"Please report this error to the target maintainer", gt);
 
-	return -1; /* Avoid compiler warning */
+	return GGI_ENOMATCH; /* Avoid compiler warning */
 }
