@@ -200,7 +200,7 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 
 	_GGIfreedbs(vis);
 
-	PIXFMT_SETUP(LIBGGI_PIXFMT(vis), tm->graphtype);
+	setup_pixfmt(LIBGGI_PIXFMT(vis), tm->graphtype);
 
 	/* These are private or public buffers ? (-steve) */
 

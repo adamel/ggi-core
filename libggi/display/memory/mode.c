@@ -34,66 +34,19 @@
 
 #include "ggi-dl.h"
 
+#include "../common/pixfmt-setup.inc"
+
 static void _GGIfreedbs(ggi_visual *vis) 
 {
 	int i;
 
 	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
 		free(LIBGGI_APPBUFS(vis)[i]->write);
+		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
 }
 
-static void setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
-{
-	pixfmt->depth = GT_DEPTH(gt);
-        pixfmt->size  = GT_SIZE(gt);
-
-	switch (GT_SCHEME(gt)) {
-
-	case GT_PALETTE:
-	case GT_GREYSCALE:
-
-		pixfmt->clut_mask = (1 << pixfmt->depth) - 1;
-		return;
-
-	case GT_TEXT:
-
-		switch (GT_SIZE(gt)) {
-
-		case 16:
-			pixfmt->texture_mask = 0x00FF;
-			pixfmt->fg_mask      = 0x0F00;
-			pixfmt->bg_mask      = 0xF000;
-			return;
-
-		case 32:
-			pixfmt->texture_mask = 0xFF000000;
-			pixfmt->fg_mask      = 0x000000FF;
-			pixfmt->bg_mask      = 0x0000FF00;
-			return;
-		}
-		break;
-		
-	case GT_TRUECOLOR:
-
-		if (pixfmt->depth >= 3) {
-
-			int rnum = (pixfmt->depth+1) / 3;
-			int gnum = (pixfmt->depth+2) / 3;
-			int bnum = (pixfmt->depth)   / 3;
-
-			pixfmt->red_mask   = ((1 << rnum)-1) << (bnum+gnum);
-			pixfmt->green_mask = ((1 << gnum)-1) << (bnum);
-			pixfmt->blue_mask  = ((1 << bnum)-1);
-		}
-	}
-
-	fprintf(stderr, "SETUP_PIXFMT: unsupported graphtype!"
-		" (0x%08x)\n", gt);
-
-	pixfmt->depth = pixfmt->size = 0;
-}
 
 /*
  * _Attempt_ to get the default framebuffer.. 

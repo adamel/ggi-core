@@ -149,7 +149,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		}
 	}
 	
-	PIXFMT_SETUP(LIBGGI_PIXFMT(vis), tm->graphtype);
+	setup_pixfmt(LIBGGI_PIXFMT(vis), tm->graphtype);
 
 	if (visinfo->islinear) {
 		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());

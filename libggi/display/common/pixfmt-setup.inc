@@ -2,6 +2,8 @@
    Set up vis->pixfmt for 'default' modes when the target doesn't care. 
    E.g. memory target. 
 
+   TODO:  Support mode negotiation and other strange modes.
+
    If your target's mode deviate in any way from the 'default' then do
    NOT use this code.
 
@@ -29,53 +31,58 @@
 /* Assumes pixfmt is zero'ed, but you could also set some
    flags and this will not overwrite it. */
 
-#define PIXFMT_SETUP(pixfmt, graphtype)				\
-{								\
-	pixfmt->depth = GT_DEPTH(graphtype);			\
-        pixfmt->size = GT_SIZE(graphtype);			\
-								\
-	switch(graphtype) {					\
-		case GT_1BIT:					\
-			pixfmt->clut_mask = 0x1;		\
-			break;					\
-		case GT_4BIT:					\
-			pixfmt->clut_mask = 0x3;		\
-			break;					\
-		case GT_8BIT:					\
-			pixfmt->clut_mask = 0xFF;		\
-			break;					\
-		/* 5:5:5 */					\
-		case GT_15BIT:					\
-			pixfmt->red_mask = 0x7C00;		\
-			pixfmt->green_mask = 0x03E0;		\
-			pixfmt->blue_mask = 0x001f;		\
-			break;					\
-		/* 5:6:5 */					\
-		case GT_16BIT:					\
-			pixfmt->red_mask = 0xF800;		\
-			pixfmt->green_mask = 0x07E0;		\
-			pixfmt->blue_mask = 0x001F;		\
-			break;					\
-		/* 8:8:8 */					\
-		case GT_24BIT:					\
-		case GT_32BIT:					\
-			pixfmt->red_mask = 0xFF0000;		\
-			pixfmt->green_mask = 0xFF00;		\
-			pixfmt->blue_mask = 0xFF;		\
-			break;					\
-		case GT_TEXT16:					\
-			pixfmt->texture_mask = 0xFF;		\
-			pixfmt->fg_mask = 0x0F00;		\
-			pixfmt->bg_mask = 0xF000;		\
-			break;					\
-		case GT_TEXT32:					\
-			pixfmt->texture_mask = 0xFFFF;		\
-			pixfmt->fg_mask = 0xFF0000;		\
-			pixfmt->bg_mask = 0xFF000000;		\
-			break;					\
-		default:					\
-			fprintf(stderr, "SETUP_PIXFMT: unsupported graphtype!\n");	\
-			pixfmt->depth = pixfmt->size = 0;	\
-	}							\
-}
+static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
+{
 
+	pixfmt->depth = GT_DEPTH(gt);
+	pixfmt->size  = GT_SIZE(gt);
+
+	switch (GT_SCHEME(gt)) {
+
+	case GT_PALETTE:
+	case GT_GREYSCALE:
+
+		pixfmt->clut_mask = (1 << pixfmt->depth) - 1;
+		return 0;
+
+	case GT_TEXT:
+
+		switch (GT_SIZE(gt)) {
+
+		case 16:
+			pixfmt->texture_mask = 0x00FF;
+			pixfmt->fg_mask      = 0x0F00;
+			pixfmt->bg_mask      = 0xF000;
+			return 0;
+
+		case 32:
+			pixfmt->texture_mask = 0xFF000000;
+			pixfmt->fg_mask      = 0x000000FF;
+			pixfmt->bg_mask      = 0x0000FF00;
+			return 0;
+		}
+		break;
+
+	case GT_TRUECOLOR:
+
+		if (pixfmt->depth >= 3) {
+
+			int rnum = (pixfmt->depth+1) / 3;
+			int gnum = (pixfmt->depth+2) / 3;
+			int bnum = (pixfmt->depth)   / 3;
+
+			pixfmt->red_mask   = ((1 << rnum)-1) << (bnum+gnum);
+			pixfmt->green_mask = ((1 << gnum)-1) << (bnum);
+			pixfmt->blue_mask  = ((1 << bnum)-1);
+
+			return 0;
+		}
+	}
+
+	fprintf(stderr, "SETUP_PIXFMT: unsupported graphtype!"
+		" (0x%08x)\n", gt);
+
+	pixfmt->depth = pixfmt->size = 0;
+
+	return -1;
+}
