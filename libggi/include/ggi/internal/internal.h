@@ -31,10 +31,11 @@
 #define _INTERNAL_LIBGGI
 
 #include <ggi/types.h>
+#include <ggi/gg.h>
+#include <ggi/ggi-defs.h>
 #include <ggi/internal/gii.h>
 #include <ggi/internal/plat.h>
 #include <ggi/internal/structs.h>
-#include <ggi/ggi-defs.h>
 
 
 /*
