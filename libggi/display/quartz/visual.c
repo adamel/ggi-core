@@ -220,10 +220,10 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		/* Now join the new event source in. */
 		vis->input = giiJoinInputs(vis->input, inp);
 	} else {
+
+		DPRINT_MISC("no input handling\n");
 		priv->inp = NULL;
 	}	/* if */
-
-	priv->inp = NULL;
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
