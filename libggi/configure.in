@@ -1500,11 +1500,12 @@ default/fbdev/ati/mach64/Makefile
 extensions/Makefile
 extensions/test/Makefile
 programs/Makefile
+programs/check/Makefile
 programs/demos/Makefile
 programs/demos/warp-ggi/Makefile
+programs/regress/Makefile
 programs/util/Makefile
 programs/util/monitest/Makefile
-programs/check/Makefile
 doc/Makefile
 doc/man/Makefile
 m4/Makefile
