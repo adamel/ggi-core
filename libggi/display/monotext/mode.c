@@ -136,30 +136,30 @@ static int do_setmode(ggi_visual *vis)
 	 * own (which then call on these backups to do the work).
 	 */
 
-	mt->mem_op2d = malloc(sizeof(struct ggi_visual_op2d));
+	mt->mem_opdraw = malloc(sizeof(struct ggi_visual_opdraw));
 
-	*mt->mem_op2d = *vis->op2d;
+	*mt->mem_opdraw = *vis->opdraw;
 
-	vis->op2d->_drawpixel=_GGIdrawpixel;
-	vis->op2d->_drawhline=_GGIdrawhline;
-	vis->op2d->_drawvline=_GGIdrawvline;
-	vis->op2d->drawpixel=GGIdrawpixel;
-	vis->op2d->drawhline=GGIdrawhline;
-	vis->op2d->drawvline=GGIdrawvline;
-	vis->op2d->drawline=GGIdrawline;
+	vis->opdraw->_drawpixel=_GGIdrawpixel;
+	vis->opdraw->_drawhline=_GGIdrawhline;
+	vis->opdraw->_drawvline=_GGIdrawvline;
+	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->drawhline=GGIdrawhline;
+	vis->opdraw->drawvline=GGIdrawvline;
+	vis->opdraw->drawline=GGIdrawline;
 
-	vis->op2d->putc=GGIputc;
-	vis->op2d->putpixel=GGIputpixel;
-	vis->op2d->puthline=GGIputhline;
-	vis->op2d->putvline=GGIputvline;
-	vis->op2d->putbox=GGIputbox;
+	vis->opdraw->putc=GGIputc;
+	vis->opdraw->putpixel=GGIputpixel;
+	vis->opdraw->puthline=GGIputhline;
+	vis->opdraw->putvline=GGIputvline;
+	vis->opdraw->putbox=GGIputbox;
 
-	vis->op2d->drawbox=GGIdrawbox;
-	vis->op2d->copybox=GGIcopybox;
-	vis->op2d->crossblit=GGIcrossblit;
-	vis->op2d->fillscreen=GGIfillscreen;
+	vis->opdraw->drawbox=GGIdrawbox;
+	vis->opdraw->copybox=GGIcopybox;
+	vis->opdraw->crossblit=GGIcrossblit;
+	vis->opdraw->fillscreen=GGIfillscreen;
 
-	vis->op2d->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGIsetorigin;
 
 	vis->opcolor->setpalvec=GGIsetpalvec;
 	vis->opcolor->getpalvec=GGIgetpalvec;

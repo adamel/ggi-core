@@ -30,7 +30,6 @@
 
 #include <kgi/ioctl.h>
 #include "ggi-dl.h"
-#include "debug.h"
 
 void _ignore_SIGBUS(int unused)
 { 
@@ -63,12 +62,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->eventread=GGIeventread;
 	}
 
-	vis->op2d->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGIsetorigin;
 
 	/* temporary hack to do away with the SIGBUS ... */
 	signal(SIGBUS,_ignore_SIGBUS);
 
-	return GGI_DL_OPDISPLAY|GGI_DL_OP2D;
+	return GGI_DL_OPDISPLAY|GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *vis)

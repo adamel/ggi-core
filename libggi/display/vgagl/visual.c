@@ -40,35 +40,35 @@ int GGIdlinit(ggi_visual *visual,const char *args)
 
 	/* Generic drawing
 	 */
-	visual->op2d->drawpixel=GGIdrawpixel;
-	visual->op2d->putpixel=GGIputpixel;
-	visual->op2d->getpixel=GGIgetpixel;
-	visual->op2d->_drawpixel=_GGIdrawpixel;
+	visual->opdraw->drawpixel=GGIdrawpixel;
+	visual->opdraw->putpixel=GGIputpixel;
+	visual->opdraw->getpixel=GGIgetpixel;
+	visual->opdraw->_drawpixel=_GGIdrawpixel;
 
-	visual->op2d->drawhline=GGIdrawhline;
-	visual->op2d->_drawhline=_GGIdrawhline;
-	visual->op2d->gethline=GGIgethline;
-	visual->op2d->puthline=GGIputhline;
+	visual->opdraw->drawhline=GGIdrawhline;
+	visual->opdraw->_drawhline=_GGIdrawhline;
+	visual->opdraw->gethline=GGIgethline;
+	visual->opdraw->puthline=GGIputhline;
 
-	visual->op2d->drawvline=GGIdrawvline;
-	visual->op2d->_drawvline=_GGIdrawvline;
-	visual->op2d->getvline=GGIgetvline;
-	visual->op2d->putvline=GGIputvline;
+	visual->opdraw->drawvline=GGIdrawvline;
+	visual->opdraw->_drawvline=_GGIdrawvline;
+	visual->opdraw->getvline=GGIgetvline;
+	visual->opdraw->putvline=GGIputvline;
 	
-	visual->op2d->fillscreen=GGIfillscreen;
+	visual->opdraw->fillscreen=GGIfillscreen;
 
-	visual->op2d->drawbox=GGIdrawbox;
-	visual->op2d->putbox=GGIputbox;
-	visual->op2d->getbox=GGIgetbox;
+	visual->opdraw->drawbox=GGIdrawbox;
+	visual->opdraw->putbox=GGIputbox;
+	visual->opdraw->getbox=GGIgetbox;
 
 	/* 
-	visual->op2d->putc=GGIputc;
-	visual->op2d->getcharsize=GGIgetcharsize;
-	visual->op2d->drawline=GGIdrawline;
-	visual->op2d->crossblit=GGIcrossblit;
+	visual->opdraw->putc=GGIputc;
+	visual->opdraw->getcharsize=GGIgetcharsize;
+	visual->opdraw->drawline=GGIdrawline;
+	visual->opdraw->crossblit=GGIcrossblit;
 	*/
 
-	return GGI_DL_OP2D;
+	return GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *visual)

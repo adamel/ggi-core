@@ -27,26 +27,8 @@
 
 #include "ggi-dl.h"
 
-/* 
- * We are guaranteed to have been checked already...
- */
-
-static ggi_gc *_ggiGC=NULL;
-
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
-	if (LIBGGI_GC(visual)==NULL) {
-		_ggiGC=malloc(sizeof(ggi_gc));
-		if (_ggiGC==NULL) {
-			return GGI_DL_ERROR;
-		}
-		_ggiGC->version=0;
-/*		_ggiLockInit(_ggiGC);*/
-	}
-
-	if (LIBGGI_GC(visual)==NULL)
-		LIBGGI_GC(visual)=_ggiGC;
-		
 	GGIdbinit(visual);
 	
 	/* Color mapping 
@@ -64,41 +46,34 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	/* Generic drawing
 	 */
-	visual->op2d->fillscreen=GGIfillscreen;
+	visual->opdraw->fillscreen=GGIfillscreen;
 
-        visual->op2d->putc=GGIputc;
+        visual->opdraw->putc=GGIputc;
         /* puts is inherited from the generic stubs */
 
-	visual->op2d->drawpixel=GGIdrawpixel;
-	visual->op2d->_drawpixel=_GGIdrawpixel;
-	visual->op2d->putpixel=GGIputpixel;
-	visual->op2d->getpixel=GGIgetpixel;
+	visual->opdraw->drawpixel=GGIdrawpixel;
+	visual->opdraw->_drawpixel=_GGIdrawpixel;
+	visual->opdraw->putpixel=GGIputpixel;
+	visual->opdraw->getpixel=GGIgetpixel;
 
-	visual->op2d->drawhline=GGIdrawhline;
-	visual->op2d->_drawhline=_GGIdrawhline;
-	visual->op2d->puthline=GGIputhline;
-	visual->op2d->gethline=GGIgethline;
+	visual->opdraw->drawhline=GGIdrawhline;
+	visual->opdraw->_drawhline=_GGIdrawhline;
+	visual->opdraw->puthline=GGIputhline;
+	visual->opdraw->gethline=GGIgethline;
 
-	visual->op2d->drawvline=GGIdrawvline;
-	visual->op2d->_drawvline=_GGIdrawvline;
-	visual->op2d->putvline=GGIputvline;
-	visual->op2d->getvline=GGIgetvline;
+	visual->opdraw->drawvline=GGIdrawvline;
+	visual->opdraw->_drawvline=_GGIdrawvline;
+	visual->opdraw->putvline=GGIputvline;
+	visual->opdraw->getvline=GGIgetvline;
 
-	visual->op2d->drawline=GGIdrawline;
-	visual->op2d->copybox=GGIcopybox;
+	visual->opdraw->drawline=GGIdrawline;
+	visual->opdraw->copybox=GGIcopybox;
 
-	return GGI_DL_OPCOLOR|GGI_DL_OP2D;
+	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *visual)
 {
-	if (LIBGGI_GC(visual)==_ggiGC) {
-/*		_ggiLockDestroy(LIBGGI_GC(visual));*/
-		free(LIBGGI_GC(visual));
-		LIBGGI_GC(visual)=NULL;
-		_ggiGC=NULL;
-	}
-
 	return 0;
 }
 

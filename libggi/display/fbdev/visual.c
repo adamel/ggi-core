@@ -114,11 +114,11 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		vis->opdisplay->eventread = GGIeventread;
 	}
 
-	vis->op2d->setorigin = GGIsetorigin;
+	vis->opdraw->setorigin = GGIsetorigin;
 
 	DPRINT("display-fbdev: GGIdlinit success.\n");
 
-	return GGI_DL_OPDISPLAY | GGI_DL_OP2D;
+	return GGI_DL_OPDISPLAY | GGI_DL_OPDRAW;
 }
 
 

@@ -107,7 +107,7 @@ static int _GGIdomode(ggi_visual *vis)
 			       "library\n");
 	}
 		
-	vis->op2d->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGIsetorigin;
 
 	sug.id=0;
 	do {

@@ -7,7 +7,6 @@ struct ggi_visual;
 struct ggi_directbuffer;
 typedef struct ggi_visual *ggi_visual_t;
 typedef struct ggi_dlhandle *ggi_lib_id;
-typedef struct ggi_directbuffer *ggi_directbuffer_t;
 
 #include "debug.h"
 #include "structs.h"
@@ -39,6 +38,12 @@ int         _ggiLoadConfig(const char *filename);
 void        _ggiFreeConfig(void);
 const char *_ggiMatchConfig(const char *name,const char *rev);
 
+/* db.c */
+ggi_directbuffer *_ggi_db_get_new(void);
+int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf);
+int _ggi_db_del_buffer(ggi_db_list *dbl, int idx);
+int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx);
+
 /* dl.c */
 ggi_dlhandle *_ggiOpenDL(ggi_visual *vis,const char *driver,const char *args);
 void _ggiCloseDL(ggi_visual *vis,ggi_uint types);
@@ -49,8 +54,6 @@ void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
 /* mode.c */
 extern	ggi_mode _ggiDefaultMode;
 
-int _ggiSetupMode(ggi_visual *vis);
-
 /* stubs.c */
 int _ggiDrawHLine(ggi_visual_t vis,int x,int y,int w);
 int _ggiDrawVLine(ggi_visual_t vis,int x,int y,int h);
@@ -59,6 +62,7 @@ int _ggiSendKGICommand(ggi_visual_t vis,int cmd,void *arg);
 
 /* visual.c */
 void *_ggi_malloc(size_t siz);
+void _ggi_mem_error(void);
 void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 
 ggi_visual *_ggiNewVisual(void);
@@ -66,26 +70,24 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGI_EXT(vis,extid)	(vis->extlist[(extid)].private)
 
-#define LIBGGI_FD(vis)   (vis->fd)
-#define LIBGGI_GC(vis)   (vis->gc)
-#define LIBGGI_GC_FGCOLOR(vis) (vis->gc->fg_color)
-#define LIBGGI_GC_BGCOLOR(vis) (vis->gc->bg_color)
-#define LIBGGI_EVQUEUE(vis) (vis->evqueue)
-#define LIBGGI_EVMASK(vis) (vis->evmask)
-#define LIBGGI_PRIVATE(vis) (vis->priv)
-#define LIBGGI_DLHANDLE(vis) (vis->dlhandle)
-#define LIBGGI_MODE(vis) (vis->info.mode)
-#define LIBGGI_FLAGS(vis) (vis->info.flags)
-#define LIBGGI_SELECT_FD(vis) (vis->info.select_fd)
-#define LIBGGI_DB(vis)   (vis->info.db)
+#define LIBGGI_FD(vis)		(vis->fd)
+#define LIBGGI_GC(vis)		(vis->gc)
+#define LIBGGI_GC_FGCOLOR(vis)	(vis->gc->fg_color)
+#define LIBGGI_GC_BGCOLOR(vis)	(vis->gc->bg_color)
+#define LIBGGI_EVQUEUE(vis)	(vis->evqueue)
+#define LIBGGI_EVMASK(vis)	(vis->evmask)
+#define LIBGGI_PRIVATE(vis)	(vis->priv)
+#define LIBGGI_DLHANDLE(vis)	(vis->dlhandle)
+#define LIBGGI_PIXFMT(vis)	(vis->pixfmt)
+#define LIBGGI_DBS(vis)		(vis->dblist)
+#define LIBGGI_FLAGS(vis)	(vis->flags)
+#define LIBGGI_MODE(vis)	(vis->mode)
+#define LIBGGI_SELECT_FD(vis)	(vis->select_fd)
 
-#define LIBGGI_FB_BPP(vis) (vis->info.fb.bpp)
-#define LIBGGI_FB_BPC(vis) (vis->info.fb.bpc)
-#define LIBGGI_FB_BPA(vis) (vis->info.fb.bpa)
-#define LIBGGI_FB_LINEAR(vis) (vis->info.fb.linear)
-#define LIBGGI_FB_LINEAR_SIZE(vis) (vis->info.fb.linear_size)
-#define LIBGGI_FB_WIDTH(vis) (vis->info.fb.width)
-#define LIBGGI_FB_HEIGHT(vis) (vis->info.fb.height)
+#define LIBGGI_FB_DEPTH(vis)	GT_DEPTH(vis->mode->graphtype)
+#define LIBGGI_FB_ACCESS(vis)	GT_ACCESS(vis->mode->graphtype)
+#define LIBGGI_FB_WIDTH(vis)	(vis->mode->visible.x)
+#define LIBGGI_FB_HEIGHT(vis)	(vis->mode->visible.y)
 
 #endif /* _ggi_internal_h_ */
 

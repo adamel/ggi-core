@@ -224,94 +224,12 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
   return rc;
 }
 
-/*
- * Setup the vis->info.fb stuff, from vis->mode
- *
- * Provides initial guesses for:
- *     LIBGGI_FB_WIDTH
- *     LIBGGI_FB_HEIGHT
- *     LIBGGI_FB_BPP	bits/pixel 
- *     LIBGGI_FB_BPC	bits for color/pixel
- *     LIBGGI_FB_BPA	bits for alpha/pixel 
- *
- * NOTE: These can be overriden by each fb driver.
- */
-int _ggiSetupMode(ggi_visual *vis)
-{
-	int size;
-
-	LIBGGI_FB_WIDTH(vis)=LIBGGI_MODE(vis)->virt.x;
-	LIBGGI_FB_HEIGHT(vis)=LIBGGI_MODE(vis)->virt.y;
-
-	size=LIBGGI_FB_WIDTH(vis)*LIBGGI_FB_HEIGHT(vis);
-
-	LIBGGI_FB_BPP(vis)=0;
-	LIBGGI_FB_BPC(vis)=0;
-	LIBGGI_FB_BPA(vis)=0;
-
-	switch (LIBGGI_MODE(vis)->graphtype) {
-		case GT_TEXT16:
-		case GT_TEXT32:
-			size *= (LIBGGI_MODE(vis)->graphtype==GT_TEXT16) ? 2 : 4;
-			LIBGGI_FB_BPP(vis) = (LIBGGI_MODE(vis)->graphtype == GT_TEXT16) ? 16 : 32;
-			LIBGGI_FB_BPC(vis) = LIBGGI_FB_BPP(vis);
-			break;
-		case GT_1BIT:
-			size /= 8;
-			LIBGGI_FB_BPP(vis)=1;
-			LIBGGI_FB_BPC(vis)=1;
-			break;
-		case GT_4BIT:
-			size /= 2;
-			LIBGGI_FB_BPP(vis)=4;
-			LIBGGI_FB_BPC(vis)=4;
-			break;
-		case GT_8BIT:
-			LIBGGI_FB_BPP(vis)=8;
-			LIBGGI_FB_BPC(vis)=8;
-			break;
-		case GT_15BIT:
-			size *= 2;
-			LIBGGI_FB_BPP(vis)=16;
-			LIBGGI_FB_BPC(vis)=15;
-			LIBGGI_FB_BPA(vis)=1;
-			break;
-		case GT_16BIT:
-			size *= 2;
-			LIBGGI_FB_BPP(vis)=16;
-			LIBGGI_FB_BPC(vis)=16;
-			break;
-		case GT_24BIT:
-			size *= 3;
-			LIBGGI_FB_BPP(vis)=24;
-			LIBGGI_FB_BPC(vis)=24;
-			break;
-		case GT_32BIT:
-			size *= 4;
-			LIBGGI_FB_BPP(vis)=32;
-			LIBGGI_FB_BPC(vis)=32;
-			break;
-		default:
-			fprintf(stderr,"Unknown bit size used!\n");
-			return -1;
-	}
-
-	/* round up to a multible of 4K */
-
-	return (size + 0xfff) & ~0xfff;
-}
-
 /*******************/
 /* print mode      */
 /*******************/
 
 #define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,GT_DEPTH(m->graphtype),GT_ACCESS(m->graphtype)
 
-
-int ggiPrintMode(ggi_mode * m)
-{
-	return printf(_MODESTRING);
-}
 
 int ggiSPrintMode(char * s, ggi_mode * m)
 {

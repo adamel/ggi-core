@@ -126,7 +126,7 @@ typedef struct trueemu_hook
 
 	/* 2D operations on memory buffer */
 
-	struct ggi_visual_op2d *mem_op2d;
+	struct ggi_visual_opdraw *mem_opdraw;
 
 	ggi_coord dirty_tl;	/* dirty region */
 	ggi_coord dirty_br;

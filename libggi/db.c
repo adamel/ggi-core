@@ -1,22 +1,7 @@
 /* 
- *  Graphics library for GGI. Mode management.
+ *  Graphics library for GGI. DirectBuffer
  *
- *  MODULE SYNOPSIS db.c :
- *  
- *  This module deal with parsing /etc/ggi/libggi.conf .
- *  It exports the following  user      functions:
- *  * int                    ggiDBGetBuffer(ggi_visual *vis, ggi_directbuffer_t *buf)
- *  * ggi_buffer_layout      ggiDBGetLayout(ggi_directbuffer_t buf)
- *  * ggi_pixellinearbuffer *ggiDBGetPLB   (ggi_directbuffer_t buf)
- *  It   does   not   export  extension functions.
- *  It   does   not   export  internal  functions.
- * 
- *
- *  Copyright (C) 1997 Andreas Beck - becka@sunserver1.rz.uni-duesseldorf.de
- *
- *  If you do any modifications, I would like you to send diffs to me
- *  to allow for collecting a more and more complete set of drivers and
- *  to improve existing ones.
+ *  Copyright (C) 1998 Marcus Sundberg  [marcus@ggi-project.org]
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Library General Public
@@ -35,6 +20,14 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.4  1998/08/08 11:48:19  marcus
+ *	Added new DirectBuffer scheme and ggi_pixelformat
+ *	Removed all messing with ggi_gc from the generic driverlibs,
+ *	 it should be done in the targets.
+ *	Removed many static/global variables from driverlibs.
+ *	Misc cleanups.
+ *	Check libggi/TODO file for info about what still has to be done.
+ *	
  *	Revision 1.3  1998/07/04 01:02:23  marcus
  *	Changed ggi.h -> types.h and libggi.h -> ggi.h
  *	
@@ -66,39 +59,74 @@
  * ---------------------------------------------------------------------
  */
 
+#include <stdlib.h>
 #include "internal.h"
-#include <ggi/ggi.h>
+
+/* Internal functions */
+
+ggi_directbuffer *_ggi_db_get_new(void)
+{
+	ggi_directbuffer *db = _ggi_malloc(sizeof(ggi_directbuffer));
+	
+	db->frame = 0;
+	db->type = GGI_DB_NORMAL;
+	db->read = db->write = NULL;
+	db->page_size = 0;
+	
+	return db;
+}
+
+
+int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf)
+{
+	dbl->num++;
+	if ((dbl->bufs = realloc(dbl->bufs, dbl->num)) == NULL)
+		_ggi_mem_error();
+	dbl->bufs[dbl->num-1] = buf;
+
+	return dbl->num;
+}
+
+
+int _ggi_db_del_buffer(ggi_db_list *dbl, int idx)
+{
+	dbl->num--;
+	memcpy(dbl->bufs+idx, dbl->bufs+idx+1, dbl->num-idx);
+	if (dbl->num == 0) {
+		free(dbl->bufs);
+		dbl->bufs = NULL;
+	} else {
+		if ((dbl->bufs = realloc(dbl->bufs, dbl->num)) == NULL)
+			_ggi_mem_error();
+	}
+	
+	return dbl->num;
+}
+
+
+int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx)
+{
+	dst->num++;
+	if ((dst->bufs = realloc(dst->bufs, dst->num)) == NULL)
+		_ggi_mem_error();
+	dst->bufs[dst->num-1] = src->bufs[idx];
+	src->num--;
+	memcpy(src->bufs+idx, src->bufs+idx+1, src->num-idx);
+	if ((src->bufs = realloc(src->bufs, src->num)) == NULL)
+		_ggi_mem_error();
+	return dst->num;
+}
 
 /************** DirectBuffer calls ****************/
 
-int  ggiDBGetBuffer(ggi_visual *vis, ggi_directbuffer_t *buf)
+int  ggiDBGetNumBuffers(ggi_visual_t vis)
 {
-	ggi_directbuffer *curbuf=vis->info.db;
-
-	if (*buf==NULL) {
-  		*buf=curbuf;
-  		return 0;
-  	}
-
-  	while(curbuf)
-  	{
-		if (*buf==curbuf) {
-			*buf=curbuf->next;
-			return 0;
-		}
-		curbuf=curbuf->next;
-  	}
-
-	*buf=NULL;	/* Be kind even to simple-minded buggy apps. */
-	return -EINVAL;
+	return LIBGGI_DBS(vis)->app.num;
 }
 
-ggi_buffer_layout ggiDBGetLayout(ggi_directbuffer_t buf)
+const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum)
 {
-	return buf->layout;
-}
-
-ggi_pixellinearbuffer *ggiDBGetPLB(ggi_directbuffer_t buf)
-{
-	return &(buf->buffer.pixellinearbuffer);
+	if (bufnum > 0 && bufnum <= LIBGGI_DBS(vis)->app.num)
+		return LIBGGI_DBS(vis)->app.bufs[bufnum-1];
+	return NULL;
 }

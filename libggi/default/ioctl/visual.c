@@ -4,10 +4,6 @@
    Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Library General Public
   License as published by the Free Software Foundation; either
@@ -32,12 +28,6 @@
 #include "ggi-dl.h"
 #include <kgi/ioctl.h>
 
-/* 
- * We are guaranteed to have been checked already...
- */
-
-struct ggi_visual_op2d fallback_op2d;
-
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
 	ggi_gc *mygc;
@@ -60,7 +50,7 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	/**** 2D ops ****/
 
 	/* Save away the old operations. We might need to use them. */
-	fallback_op2d=*visual->op2d;
+	fallback_opdraw=*visual->opdraw;
 
 	/* Positioning is not supported...
 	 */
@@ -74,14 +64,14 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	if (mygc) /* These functions need the Gc and thus only work,
 		     when mapping it worked. */
 	{
-		visual->op2d->drawline=GGIdrawline;
-		visual->op2d->drawbox=GGIdrawbox;
-		visual->op2d->fillscreen=GGIfillscreen;
+		visual->opdraw->drawline=GGIdrawline;
+		visual->opdraw->drawbox=GGIdrawbox;
+		visual->opdraw->fillscreen=GGIfillscreen;
 	}
 	
-	visual->op2d->copybox=GGIcopybox;
+	visual->opdraw->copybox=GGIcopybox;
 
-	return GGI_DL_OP2D;
+	return GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *visual)

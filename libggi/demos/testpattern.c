@@ -23,16 +23,7 @@
 */
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include <unistd.h>
-#define DEBUG_LEVEL 1
-#include <debug.h>
-
-#ifdef _POSIX_PRIORITY_SCHEDULING
-#  include <sched.h>
-#else
-#  define sched_yield() ;
-#endif
 
 #include <ggi/ggi.h>
 

@@ -97,7 +97,7 @@ typedef struct monotext_hook
 
 	/* 2D operations on memory buffer */
 
-	struct ggi_visual_op2d *mem_op2d;
+	struct ggi_visual_opdraw *mem_opdraw;
 
 	ggi_coord dirty_tl;
 	ggi_coord dirty_br;

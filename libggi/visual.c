@@ -3,33 +3,25 @@
 
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
- *  This library is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Library General Public
- *  License as published by the Free Software Foundation; either
- *  version 2 of the License, or (at your option) any later version.
- *
- *  This library is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  Library General Public License for more details.
- *
- *  You should have received a copy of the GNU Library General Public
- *  License along with this library; if not, write to the Free
- *  Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
- */
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+ 
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+ 
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "internal.h"
-
-#if 0
-extern int _ggiExtensionSize;	/* init.c*/
-#endif
 
 static int _default_error(void)
 {
@@ -47,12 +39,16 @@ static void *_default_null(void)	/* currently unused. Might come in handy again 
 	return NULL;
 }
 
+void _ggi_mem_error(void) {
+	ggiPanic("LibGGI is out of memory!\n");
+}
+
 void *_ggi_malloc(size_t siz)
 {
 	void *mem=calloc(1, siz);
 	
 	if (mem == NULL) {
-		ggiPanic("LibGGI is out of memory!\n");
+		_ggi_mem_error();
 	}
 	return mem;
 }
@@ -100,21 +96,21 @@ static void _ggiZapOpColor(ggi_visual *vis)
 	vis->opcolor->mapcolor=(ggi_pixel (*)(ggi_visual *, ggi_color *)) _default_zero;
 }
 
-static void _ggiZapOp2D(ggi_visual *vis)
+static void _ggiZapOpDraw(ggi_visual *vis)
 {
 	__simp_int *funcarr;	
 	int i;
 
-	_ggiCloseDL(vis,GGI_DL_OP2D);
+	_ggiCloseDL(vis,GGI_DL_OPDRAW);
 
-	if (vis->op2d==NULL)
-		vis->op2d=(struct ggi_visual_op2d *)malloc(sizeof(struct ggi_visual_op2d));
-	vis->op2d->version=GGI_VERSION_VISUAL_OP2D;
-	vis->op2d->dlhandle=NULL;
+	if (vis->opdraw==NULL)
+		vis->opdraw=(struct ggi_visual_opdraw *)malloc(sizeof(struct ggi_visual_opdraw));
+	vis->opdraw->version=GGI_VERSION_VISUAL_OPDRAW;
+	vis->opdraw->dlhandle=NULL;
 	
 	/** 2D **/
-	funcarr=(__simp_int *)(&vis->op2d->null);
-	for (i=0;i<GGI_VERSION_FUNCS(vis->op2d->version);i++)
+	funcarr=(__simp_int *)(&vis->opdraw->null);
+	for (i=0;i<GGI_VERSION_FUNCS(vis->opdraw->version);i++)
 		funcarr[i]=_default_error;
 
 	/* Exceptions...
@@ -147,8 +143,8 @@ void _ggiZapMode(ggi_visual *vis,ggi_uint type)
 	if (type & GGI_DL_OPCOLOR)
 		_ggiZapOpColor(vis);
 
-	if (type & GGI_DL_OP2D)
-		_ggiZapOp2D(vis);
+	if (type & GGI_DL_OPDRAW)
+		_ggiZapOpDraw(vis);
 
 	if (type & GGI_DL_OPGC)
 		_ggiZapOpGC(vis);
@@ -164,8 +160,12 @@ ggi_visual *_ggiNewVisual(void)
 	vis->version=GGI_VERSION_VISUAL;
 	vis->numknownext=0;
 	vis->extlist=NULL;
+	LIBGGI_PIXFMT(vis)=_ggi_malloc(sizeof(ggi_pixelformat));
+	LIBGGI_DBS(vis)=_ggi_malloc(sizeof(ggi_db_internal));
+	LIBGGI_DBS(vis)->app.num=LIBGGI_DBS(vis)->priv.num=0;
+	LIBGGI_DBS(vis)->app.bufs=LIBGGI_DBS(vis)->priv.bufs=NULL;
+	LIBGGI_FLAGS(vis)=0;
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
-	LIBGGI_DB(vis)=NULL;
 	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
 	LIBGGI_GC(vis)=(ggi_gc *)_ggi_malloc(sizeof(ggi_gc));
  	LIBGGI_GC(vis)->version=0;
@@ -181,10 +181,12 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	_ggiCloseDL(vis,~0);
 	free(vis->opdisplay);
 	free(vis->opcolor);
-	free(vis->op2d);
+	free(vis->opdraw);
 	free(vis->opgc);
 	free(LIBGGI_MODE(vis));
 	free(LIBGGI_GC(vis));
+	free(LIBGGI_PIXFMT(vis));
+	free(LIBGGI_DBS(vis));
 	free(vis);
 }
 

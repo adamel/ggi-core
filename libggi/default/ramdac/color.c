@@ -4,10 +4,6 @@
 
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -33,10 +29,6 @@
 
 #include "ggi-dl.h"
 #include <kgi/ioctl.h>
-
-extern ggi_color *_GGIcolormap;
-extern int _GGIbpc;
-extern int _GGInocols;
 
 /* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
  * and the measure for "closest" istn't well defined for RGB anyway.

@@ -40,171 +40,16 @@ typedef double ggi_float;
 #ifndef _BUILDING_LIBGGI
 typedef void *ggi_visual_t;
 typedef void *ggi_lib_id;
-typedef void *ggi_directbuffer_t;
 #endif
 
-/*******************
- * DirectBuffer
- *******************/
+/***********************************************************
+ * Misc macros
+ ***********************************************************/
 
-/*	Pixel Attributes	*/
-typedef enum ggi_pixel_attribute {
-
-	paPrivate,		/* Don't touch				P */
-	paApplication,		/* store what you want in here		A */
-	paBackgroundIndex,	/* index of the color of the pixel	i */
-	paForegroundIndex,	/* index of the color of the texture	T */
-	paTextureIndex,		/* index of the texture			t */
-	paBlink,		/* blink bit/frequency			B */
-	paColor1,		/* intensity of color channel 1		r */
-	paColor2,		/* intensity of color channel 2		g */
-	paColor3,		/* intensity of color channel 3		b */
-	paAlpha,		/* alpha value (all channels)		a */
-	paAlpha1,		/* alpha value channel 1		1 */
-	paAlpha2,		/* alpha value channel 2		2 */
-	paAlpha3,		/* alpha value channel 3		3 */
-	paZValue,		/* z-value				z */
-	paStencil,		/* stencil buffer value			s */
-	paBlendKey,		/* a key used for blending		*/
-	paBlendLow1,		/* keying low value channel 1		*/
-	paBlendHigh1,		/* keying high value channel 1		*/
-	paBlendLow2,		/* keying low value channel 2		*/
-	paBlendHigh2,		/* keying high value channel 2		*/
-	paBlendLow3,		/* keying low value channel 3		*/
-	paBlendHigh3,		/* keying high value channel 3		*/
-
-	paLastPixelAttribute	/* the last defined, must(!) be less 32	*/
-
-} ggi_pixel_attribute;
-
-/* Common setups for pixel-linear-buffers. 
- * Values here are sp[bit-stride]a[acces/alignment widths][bitmasks]
- * Where bitmasks is a string lowbit->highbit,lowbyte->highbyte with the 
- * above letters.
- */
-typedef enum ggi_common_plb_setup {
-
-	spUncommon,	/* The layout is not near any defined standard */
-
-	sp1a8lbl	=0x01000000,	/* Mono, low bit left */
-	sp1a8hbl,			/* Mono, high bit left */
-
-	sp2a8lpl	=0x02000000,	/* 2 bit, low pair left */
-	sp2a8hpl,			/* 2 bit, high pair left */
-
-	sp4a8lnl	=0x04000000,	/* 4 bit, low nibble left */
-	sp4a8hnl,			/* 4 bit, high nibble left */
-
-	sp8a8i8		=0x08000000,	/* 8 bit indexed */
-
-	sp16a16r5g5b5A1	=0x10000000,	/* 15 bit BGR 5/5/5 native endian */
-	sp16a16r5g5b5A1rev,		/* 15 bit BGR 5/5/5 reverse endian */
-	sp16a16b5g5r5A1,		/* 15 bit RGB 5/5/5 native endian */
-	sp16a16b5g5r5A1rev,		/* 15 bit RGB 5/5/5 reverse endian */
-
-	sp16a16r5g6b5	=0x11000000,	/* 16 bit BGR 5/6/5 native endian */
-	sp16a16r5g6b5rev,		/* 16 bit BGR 5/6/5 reverse endian */
-	sp16a16b5g6r5,			/* 16 bit RGB 5/6/5 native endian */
-	sp16a16b5g6r5rev,		/* 16 bit RGB 5/6/5 reverse endian */
-
-	sp24a8b8g8r8	=0x18000000,	/* 24 bit BGR */
-	sp24a8r8g8b8,			/* 24 bit RGB */
-
-	sp32a32b8g8r8A8	=0x20000000,	/* 32 bit ARGB native endian */
-	sp32a32b8g8r8A8rev,		/* 32 bit ARGB reverse endian */
-	sp32a32r8g8b8A8,		/* 32 bit ABGR native endian */
-	sp32a32r8g8b8A8rev,		/* 32 bit ABGR reverse endian */
-
-	spLastSetup		/* the last defined */
-} ggi_common_plb_setup;
-
-typedef enum ggi_buffer_layout {
-
-	blPixelLinearBuffer,
-
-	blLastBufferLayout
-} ggi_buffer_layout;
-
-typedef struct ggi_pixelattributedesc {
-
-	ggi_pixel_attribute
-		 left_frame_last_attr;
-	ggi_uint	*left_frame_attr_mask;
-
-	ggi_pixel_attribute
-		 right_frame_last_attr;
-	ggi_uint	*right_frame_attr_mask;
-
-} ggi_pixelattributedesc;
-
-typedef struct ggi_pixellinearbuffer
-{
-	void	*read;		/* buffer address for reads	*/
-	void	*write;		/* buffer address for writes	*/
-	ggi_uint	page_size;	/* zero for true linear buffers	*/
-
-	ggi_uint	access;		/* supported access widths	*/
-	ggi_uint	align;		/* alignment requirements	*/
-	ggi_uint	swap;		/* swapping requirements	*/
-
-	uint32		write_mask;
-
-	/*	buffer layout	*/
-	ggi_uint	bpp;		/* bits per pixel		*/
-	ggi_sint	stride;		/* pixels per row		*/
-	ggi_coord	origin; /* application area origin	*/
-	ggi_coord	size;	/* size of application area	*/
-
-	char 	colorstring[17];	/* Define the meaning of the paColor? attributes. */
-
-	/* Enumerator for often used modes for fast checks. */
-	ggi_common_plb_setup	setup;	
-
-	ggi_uint	numpad;		/* number of PADs */
-
-	ggi_pixelattributedesc	pad[1];	/* allocate struct longer if necessary */
-
-} ggi_pixellinearbuffer;
-
-/* Annotation : known colorstrings are :
- *              - RGB
- *              - CMY
- *              - CMYK
- *              - K (greyscale)
- *		- I (indexed)
- *              - YUV
- *              - YCC
- */
-
-typedef struct ggi_directbuffer
-{
-	/*	administrative. DONT TOUCH !	*/
-	struct ggi_directbuffer	*next;
-
-	void	*app_private;	/* Steffen : what are these for ? */
-	void	*lib_private;
-	void	*drv_private;
-
-	/*	access info	*/
-	ggi_buffer_layout	layout;
-
-	/* The actual buffer info. Depends on layout. */
-	union {
-		ggi_pixellinearbuffer pixellinearbuffer;
-	} buffer;
-
-} ggi_directbuffer;
-
-/* DB management */
-int  ggiDBGetBuffer(ggi_visual_t vis, ggi_directbuffer_t *buf);
-
-ggi_buffer_layout ggiDBGetLayout(ggi_directbuffer_t buf);
-
-ggi_pixellinearbuffer *ggiDBGetPLB   (ggi_directbuffer_t buf);
-
-ggi_uint ggiDB_PLBAttributeMask(ggi_visual_t vis, ggi_pixellinearbuffer *buf,
-			ggi_uint eye, ggi_uint frame,
-			enum ggi_pixel_attribute attr);
+/* Swap the bytes in a 16 respective 32 bit number */
+#define GGI_BYTEREV16(x) ((x)<<8 | (x)>>8)
+#define GGI_BYTEREV32(x) (((x)<<24 | (x)>>24) | \
+			  (((x)<<8 & 0xff<<16) | ((x)>>8 & 0xff<<8)))
 
 /***********************************************************
  * Information that can be returned to user apps
@@ -218,25 +63,82 @@ typedef ggi_uint ggi_flags;
 
 /* SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync */
 #define GGIFLAG_ASYNC	0x0001
+	
+/* Pixelformat for ggiGet/Put* buffers and pixellinearbuffers */
+typedef struct {
+	int		bits;		/* Number of significant bits */
+	int		size;		/* Physical size in bits */
 
+	ggi_pixel	red_mask;	/* Bitmask of red bits */
+	ggi_pixel	green_mask;	/* Bitmask of green bits */
+	ggi_pixel	blue_mask;	/* Bitmask of blue bits */
+	ggi_pixel	alpha_mask;	/* Bitmask of alphachannel bits */
 
-typedef struct ggi_info_fb {
-	int	bpp;	/* Bits per pixel */
-	int	bpc;	/* Bits for color per pixel */
-	int	bpa;	/* Bits for alpha per pixel */
-	ggi_uint	width;	/* Width in pixels */
-	ggi_uint	height;	/* Height in pixels */
-	void   *linear;		/* Linear framebuffer */
-	ggi_uint	linear_size;	/* Size of framebuffer in bytes */
-} ggi_info_fb;
+	ggi_pixel	clut_mask;	/* Bitmask of bits for the clut */
+	ggi_pixel	fg_mask;	/* Bitmask of foreground color */
+	ggi_pixel	bg_mask;	/* Bitmask of background color */
+	ggi_pixel	texture_mask;	/* Bitmask of the texture (for
+					   textmodes - the actual character) */
+	uint32		flags;		/* Pixelformat flags */
+} ggi_pixelformat;
 
-typedef struct ggi_info {
-	ggi_flags	 flags;
-	ggi_mode	*mode;
-	ggi_info_fb	 fb;
-	ggi_directbuffer *db;
-	int		 select_fd;
-} ggi_info;
+/* Pixelformat flags */
+#define GGI_PF_REVERSE_ENDIAN	0x01
+#define GGI_PF_HIGHBIT_RIGHT	0x02
+#define GGI_PF_HAM		0x04
+
+/***************************************************************
+ * DirectBuffer
+ ***************************************************************/
+
+typedef enum {
+	blPixelLinearBuffer,
+	blExtended,
+
+	blLastBufferLayout
+} ggi_bufferlayout;
+
+typedef struct {
+	int		stride;		/* bytes per row		*/
+	ggi_pixelformat *pixelformat;	/* format of the pixels		*/
+} ggi_pixellinearbuffer;
+
+/* Buffer types */
+#define GGI_DB_NORMAL		0x01
+#define GGI_DB_EXTENDED		0x02
+#define GGI_DB_MULTI_LEFT	0x04
+#define GGI_DB_MULTI_RIGHT	0x08
+
+/* Flags that may be or'ed with the buffer type */
+#define GGI_DB_SIMPLE_PLB	0x80000000
+/* GGI_DB_SIMPLE_PLB means that the buffer has the following properties:
+      type=GGI_DB_NORMAL
+      read=write
+      layout=blPixelLinearBuffer
+*/
+
+typedef struct {
+	int		frame;		/* framenumber */
+	uint32		type;		/* buffer type */
+ 
+	/*	access info	*/
+	void		*read;		/* buffer address for reads	*/
+	void		*write;		/* buffer address for writes	*/
+	unsigned int	page_size;	/* zero for true linear buffers	*/
+
+	ggi_bufferlayout	layout;
+
+	/* The actual buffer info. Depends on layout. */
+	union {
+		ggi_pixellinearbuffer plb;
+		void *extended;
+	} buffer;
+} ggi_directbuffer;
+
+/* DB functions
+*/
+int  ggiDBGetNumBuffers(ggi_visual_t vis);
+const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum);
 
 /***************************************************************
  * libGGI function definitions 
@@ -256,10 +158,10 @@ int          ggiClose(ggi_visual_t vis);
 
 /* Get info 
  */
-const ggi_info *ggiGetInfo(ggi_visual_t vis);
-int             ggiSetFlags(ggi_visual_t vis,ggi_flags flags);
-ggi_flags       ggiGetFlags(ggi_visual_t vis);
-#define ggiUnsetFlags(vis,flags) ggiSetFlags((vis),ggiGetFlags(vis)&~(flags))
+int        ggiGetSelectFD(ggi_visual_t vis);
+int        ggiSetFlags(ggi_visual_t vis,ggi_flags flags);
+ggi_flags  ggiGetFlags(ggi_visual_t vis);
+#define    ggiUnsetFlags(vis,flags) ggiSetFlags((vis),ggiGetFlags(vis)&~(flags))
 
 /* Library management
  */
@@ -302,9 +204,9 @@ int ggiCheckGraphMode(ggi_visual_t visual,int x,int y,
 /*
  * Mode input/output
  */
-int ggiPrintMode(ggi_mode *m);
 int ggiSPrintMode(char * s, ggi_mode *m);
 int ggiFPrintMode(FILE * s, ggi_mode *m);
+#define ggiPrintMode(m) ggiFPrintMode(stdout,m)
 /* print all members of the mode struct */
 
 int ggiParseMode(const char * s, ggi_mode * m);

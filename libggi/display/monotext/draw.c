@@ -38,7 +38,7 @@ int _GGIdrawpixel(ggi_visual *vis, int x, int y)
 	
 	UPDATE_MOD(mt, x, y, 1, 1);
 	
-	if ((err = mt->mem_op2d->_drawpixel(vis, x, y)) < 0) {
+	if ((err = mt->mem_opdraw->_drawpixel(vis, x, y)) < 0) {
 		return err;
 	}
 
@@ -53,7 +53,7 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 	
 	UPDATE_MOD(mt, x, y, 1, 1);
 	
-	if ((err = mt->mem_op2d->drawpixel(vis, x, y)) < 0) {
+	if ((err = mt->mem_opdraw->drawpixel(vis, x, y)) < 0) {
 		return err;
 	}
 
@@ -68,7 +68,7 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	
 	UPDATE_MOD(mt, x, y, 1, 1);
 	
-	if ((err = mt->mem_op2d->putpixel(vis, x, y, col)) < 0) {
+	if ((err = mt->mem_opdraw->putpixel(vis, x, y, col)) < 0) {
 		return err;
 	}
 
@@ -89,7 +89,7 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 
 	UPDATE_MOD(mt, sx, sy, ex-sx, ey-sy);
 
-	if ((err = mt->mem_op2d->drawline(vis, x1, y1, x2, y2)) < 0) {
+	if ((err = mt->mem_opdraw->drawline(vis, x1, y1, x2, y2)) < 0) {
 		return err;
 	}
 
@@ -102,7 +102,7 @@ int _GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->_drawhline(vis, x, y, w);
+	err = mt->mem_opdraw->_drawhline(vis, x, y, w);
 
 	if (! err) {
 		monotextUpdate(vis, x, y, w, 1);
@@ -118,7 +118,7 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->drawhline(vis, x, y, w);
+	err = mt->mem_opdraw->drawhline(vis, x, y, w);
 
 	if (! err) {
 		monotextUpdate(vis, x, y, w, 1);
@@ -134,7 +134,7 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = mt->mem_op2d->puthline(vis, x, y, w, buffer);
+	err = mt->mem_opdraw->puthline(vis, x, y, w, buffer);
 	
 	if (! err) {
 		monotextUpdate(vis, x, y, w, 1);
@@ -152,7 +152,7 @@ int _GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 	
 	UPDATE_MOD(mt, x, y, 1, h);
 	
-	if ((err = mt->mem_op2d->_drawvline(vis, x, y, h)) < 0) {
+	if ((err = mt->mem_opdraw->_drawvline(vis, x, y, h)) < 0) {
 		return err;
 	}
 
@@ -167,7 +167,7 @@ int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
 	
 	UPDATE_MOD(mt, x, y, 1, h);
 	
-	if ((err = mt->mem_op2d->drawvline(vis, x, y, h)) < 0) {
+	if ((err = mt->mem_opdraw->drawvline(vis, x, y, h)) < 0) {
 		return err;
 	}
 
@@ -182,7 +182,7 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 	
 	UPDATE_MOD(mt, x, y, 1, h);
 	
-	if ((err = mt->mem_op2d->putvline(vis, x, y, h, buffer)) < 0) {
+	if ((err = mt->mem_opdraw->putvline(vis, x, y, h, buffer)) < 0) {
 		return err;
 	}
 
@@ -204,7 +204,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	if ((err = mt->mem_op2d->putbox(vis, x, y, w, h, buffer)) < 0) {
+	if ((err = mt->mem_opdraw->putbox(vis, x, y, w, h, buffer)) < 0) {
 		return err;
 	}
 
@@ -216,7 +216,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	if ((err = mt->mem_op2d->drawbox(vis, x, y, w, h)) < 0) {
+	if ((err = mt->mem_opdraw->drawbox(vis, x, y, w, h)) < 0) {
 		return err;
 	}
 
@@ -228,7 +228,7 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	if ((err = mt->mem_op2d->copybox(vis, x, y, w, h, nx, ny)) < 0) {
+	if ((err = mt->mem_opdraw->copybox(vis, x, y, w, h, nx, ny)) < 0) {
 		return err;
 	}
 
@@ -241,7 +241,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	if ((err = mt->mem_op2d->crossblit(src, sx, sy, w, h, 
+	if ((err = mt->mem_opdraw->crossblit(src, sx, sy, w, h, 
 					   vis, dx, dy)) < 0) {
 		return err;
 	}
@@ -254,7 +254,7 @@ int GGIfillscreen(ggi_visual *vis)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	if ((err = mt->mem_op2d->fillscreen(vis)) < 0) {
+	if ((err = mt->mem_opdraw->fillscreen(vis)) < 0) {
 		return err;
 	}
 

@@ -153,38 +153,38 @@ static int _GGIdomode(ggi_visual *vis)
 	}
 
 	if(!TILE_PRIV(vis)->use_db) {
-		vis->op2d->_drawpixel=_GGIdrawpixel;
-		vis->op2d->drawpixel=GGIdrawpixel;
-		vis->op2d->putpixel=GGIputpixel;
-		vis->op2d->getpixel=GGIgetpixel;
+		vis->opdraw->_drawpixel=_GGIdrawpixel;
+		vis->opdraw->drawpixel=GGIdrawpixel;
+		vis->opdraw->putpixel=GGIputpixel;
+		vis->opdraw->getpixel=GGIgetpixel;
 
-		vis->op2d->_drawhline=_GGIdrawhline;
-		vis->op2d->drawhline=GGIdrawhline;
-		vis->op2d->puthline=GGIputhline;
-		vis->op2d->gethline=GGIgethline;
+		vis->opdraw->_drawhline=_GGIdrawhline;
+		vis->opdraw->drawhline=GGIdrawhline;
+		vis->opdraw->puthline=GGIputhline;
+		vis->opdraw->gethline=GGIgethline;
 
-		vis->op2d->_drawvline=_GGIdrawvline;
-		vis->op2d->drawvline=GGIdrawvline;
-		vis->op2d->putvline=GGIputvline;
-		vis->op2d->getvline=GGIgetvline;
+		vis->opdraw->_drawvline=_GGIdrawvline;
+		vis->opdraw->drawvline=GGIdrawvline;
+		vis->opdraw->putvline=GGIputvline;
+		vis->opdraw->getvline=GGIgetvline;
 
-		vis->op2d->drawbox=GGIdrawbox;
-		vis->op2d->putbox=GGIputbox;
-		vis->op2d->getbox=GGIgetbox;
+		vis->opdraw->drawbox=GGIdrawbox;
+		vis->opdraw->putbox=GGIputbox;
+		vis->opdraw->getbox=GGIgetbox;
 
-		vis->op2d->copybox=GGIcopybox;
-		vis->op2d->fillscreen=GGIfillscreen;
+		vis->opdraw->copybox=GGIcopybox;
+		vis->opdraw->fillscreen=GGIfillscreen;
 
 #if 0
-		vis->op2d->drawline=GGIdrawline;
-		vis->op2d->putc=GGIputc;
-		vis->op2d->puts=GGIputs;
+		vis->opdraw->drawline=GGIdrawline;
+		vis->opdraw->putc=GGIputc;
+		vis->opdraw->puts=GGIputs;
 #endif
 
 		vis->opgc->gcchanged=GGIgcchanged;
 	} 
 	else {
-		vis->op2d->setorigin=GGIsetorigin;
+		vis->opdraw->setorigin=GGIsetorigin;
 	}
 
 	vis->opcolor->mapcolor=GGImapcolor;

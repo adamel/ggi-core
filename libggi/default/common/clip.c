@@ -101,7 +101,7 @@ static int CeilDiv(int a,int b)
     return FloorDiv(-a-1,-b)+1;
 }
 
-int clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1, int *clip_first, int *clip_last)
+int _ggi_clip2d(ggi_visual *vis,int *_x0, int *_y0, int *_x1, int *_y1, int *clip_first, int *clip_last)
 {
   int first,last, code;
   int x0,y0,x1,y1;

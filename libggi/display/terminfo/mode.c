@@ -131,9 +131,9 @@ static int _GGIdomode(ggi_visual *vis)
 
 	_GGIloadstub(vis, &sug);
 
-	vis->op2d->setorigin = GGIsetorigin;
+	vis->opdraw->setorigin = GGIsetorigin;
 #if 0
-	vis->op2d->setsplitline = GGIsetsplitline;
+	vis->opdraw->setsplitline = GGIsetsplitline;
 #endif
 
 #if 0   /* ++Andrew: The generic-text-* libraries supply versions of

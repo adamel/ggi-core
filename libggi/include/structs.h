@@ -77,6 +77,22 @@ typedef struct {
 	void *private;
 } ggi_extlist;
 
+/* Direct Buffer stuff */
+typedef struct {
+	int			num;
+	ggi_directbuffer	**bufs;
+} ggi_db_list;
+
+typedef struct {
+	/* Application visible buffers */
+	ggi_db_list		app;
+
+	/* Internal buffers */
+	ggi_db_list		priv;
+
+	void	*dummy[4];	/* for future expansion */
+} ggi_db_internal;
+
 /* Increment the version number every time you add 
  * new features.
  */
@@ -88,21 +104,27 @@ typedef struct ggi_visual {
 
 	/* Some misc data items [6/10] */
 	int fd;			/* File descriptor of device/fifo/file */
-	ggi_gc *gc;		/* Graphics context */
-	void  *evqueue;		/* Event queue */
-	void  *priv;		/* Display private data */
+	ggi_gc *gc;			/* Graphics context */
+	void  *evqueue;			/* Event queue */
+	void  *priv;			/* Display private data */
 	ggi_dlhandle_l	*dlhandle;	/* Handles to dynamic libs */
 	ggi_event_mask evmask;
-	void  *dummy[4];	/* For future expansion */
+	void  *dummy[4];		/* For future expansion */
 
 	/* Operation structs [5/10] */
 	struct ggi_visual_opdisplay *opdisplay;	/* Display open/mode setting */
 	struct ggi_visual_opcolor   *opcolor;	/* Color & Palette Ops */
-	struct ggi_visual_op2d      *op2d;	/* 2D operations */
-	struct ggi_visual_opgc      *opgc;  /* GC operations */
+	struct ggi_visual_opdraw      *opdraw;	/* Drawing operations */
+	struct ggi_visual_opgc      *opgc;	/* GC operations */
 	void  			    *opdummy[5];/* For future expansion */
 
-	struct ggi_info info;		/* Info on the mode */
+	/* Other stuff */
+	ggi_pixelformat	*pixfmt;	/* Format of the pixels */
+	ggi_db_internal	*dblist;	/* List of DBs */
+	ggi_flags	flags;		/* Flags */
+	ggi_mode	*mode;		/* Current mode */
+	int		select_fd;	/* Filedescriptor that apps can 
+					   select() on */
 	int size; 			/* Size of all extensions */
 	ggi_dlhandle_l	*extlib;	/* Dynamic libs from extensions */
 
@@ -114,7 +136,7 @@ typedef struct ggi_visual {
 #define GGI_DL_ERROR		0x80000000
 #define GGI_DL_OPDISPLAY	0x00000001
 #define GGI_DL_OPCOLOR		0x00000002
-#define GGI_DL_OP2D		0x00000004
+#define GGI_DL_OPDRAW		0x00000004
 #define GGI_DL_EXTENSION	0x00000008
 #define GGI_DL_OPGC		0x00000010
 #define GGI_DLTYPE_INTERNAL 	0x01
@@ -230,8 +252,8 @@ struct ggi_visual_opcolor {
 /* 2D Drawing functions
  * Increment the function number every time you add a function.
  */
-#define GGI_VERSION_VISUAL_OP2D	GGI_VERSION_MK(67)
-struct ggi_visual_op2d {
+#define GGI_VERSION_VISUAL_OPDRAW	GGI_VERSION_MK(67)
+struct ggi_visual_opdraw {
 	ggi_uint		 version;
 	ggi_dlhandle_l *dlhandle;
 	int 		(*null)(void);	/* Placeholder... */

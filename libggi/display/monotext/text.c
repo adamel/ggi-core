@@ -42,7 +42,7 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 
 	UPDATE_MOD(mt, x, y, char_w, char_h);
 	
-	if ((err = mt->mem_op2d->putc(vis, x, y, c)) < 0) {
+	if ((err = mt->mem_opdraw->putc(vis, x, y, c)) < 0) {
 		return err;
 	}
 

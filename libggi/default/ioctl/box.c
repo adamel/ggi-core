@@ -4,10 +4,6 @@
    Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Library General Public
   License as published by the Free Software Foundation; either
@@ -36,8 +32,6 @@
 
 #define SPEED_TRESHOLD 7
 
-extern struct ggi_visual_op2d fallback_op2d;
-
 /**************/
 /* draw a box */
 /**************/
@@ -48,7 +42,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 
 	if ( ((width  & ~SPEED_TRESHOLD) == 0) &&
 	     ((length & ~SPEED_TRESHOLD) == 0) ) 
-		return fallback_op2d.drawbox(vis,x,y,width,length);
+		return fallback_opdraw.drawbox(vis,x,y,width,length);
 	    
 	if ((RC=ioctl(vis->fd,(int)GRAPHICS_DRAWBOX,&x))<0) 
 	{ 
@@ -57,9 +51,9 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int length)
 		if ((result&NOSUP_MASK)==NOSUP)
 		{	switch(result&AVE_MASK)
 			{ case AVE_NOW:
-				return fallback_op2d.drawbox(vis,x,y,width,length);
+				return fallback_opdraw.drawbox(vis,x,y,width,length);
 			  default:
-				return (vis->op2d->drawbox=fallback_op2d.drawbox)(vis,x,y,width,length);
+				return (vis->opdraw->drawbox=fallback_opdraw.drawbox)(vis,x,y,width,length);
 			}
 		}
 	}
@@ -88,15 +82,15 @@ int GGIfillscreen(ggi_visual *vis)
 				{ case AVM_LOWER:
 				  	return lower_fillscreen(vis);
 				  default:
-					return fallback_op2d.fillscreen(vis);
+					return fallback_opdraw.fillscreen(vis);
 				}
 				break;
 			  default:
 				switch(result&AVM_MASK)
 				{ case AVM_LOWER:
-					return (vis->op2d->fillscreen=lower_fillscreen)(vis);
+					return (vis->opdraw->fillscreen=lower_fillscreen)(vis);
 				  default:
-					return (vis->op2d->fillscreen=fallback_op2d.fillscreen)(vis);
+					return (vis->opdraw->fillscreen=fallback_opdraw.fillscreen)(vis);
 				}
 			}
 		}

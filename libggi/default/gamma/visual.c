@@ -4,10 +4,6 @@
 
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
   This library is free software; you can redistribute it and/or
   modify it under the terms of the GNU Library General Public
   License as published by the Free Software Foundation; either
@@ -34,13 +30,6 @@
 
 #include "ggi-dl.h"
 #include <kgi/ioctl.h>
-
-int        _GGInocols=0;
-ggi_color *_GGIcolormap=NULL;
-
-/* 
- * We are guaranteed to have been checked already...
- */
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {

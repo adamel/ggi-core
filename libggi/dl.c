@@ -113,11 +113,11 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 			dlh->use++;
 		}
 
-		if (err & GGI_DL_OP2D) {
+		if (err & GGI_DL_OPDRAW) {
 			tmp=(ggi_dlhandle_l *)malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle=dlh;
-			tmp->next=vis->op2d->dlhandle;
-			vis->op2d->dlhandle=tmp;
+			tmp->next=vis->opdraw->dlhandle;
+			vis->opdraw->dlhandle=tmp;
 			dlh->use++;
 		}
 
@@ -223,8 +223,8 @@ void _ggiCloseDL(ggi_visual *vis,ggi_uint type)
 		_ggiZapDL(vis,&vis->opcolor->dlhandle);
 	}
 
-	if ((type & GGI_DL_OP2D) && vis->op2d) {
-		_ggiZapDL(vis,&vis->op2d->dlhandle);
+	if ((type & GGI_DL_OPDRAW) && vis->opdraw) {
+		_ggiZapDL(vis,&vis->opdraw->dlhandle);
 	}
 
 	if ((type & GGI_DL_OPGC) && vis->opgc) {

@@ -26,7 +26,7 @@
 
 #include "ggi-dl.h"
 
-extern int clip2d(ggi_visual *vis,
+extern int _ggi_clip2d(ggi_visual *vis,
 		  int *_x0, int *_y0, int *_x1, int *_y1,
 		  int *clip_first, int *clip_last);
 
@@ -90,7 +90,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
   y2 = orig_y2;
 
   /* clip x1,y1 and x2,y2. Set clip_first and clip_last if clipped */
-  if (!clip2d(vis, &x1,&y1,&x2,&y2,&clip_first,&clip_last))
+  if (!_ggi_clip2d(vis, &x1,&y1,&x2,&y2,&clip_first,&clip_last))
     return 0; /* Clipped */
   
   dy = y2 - y1;

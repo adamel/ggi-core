@@ -216,8 +216,6 @@ static int _GGIdomode(ggi_visual *vis)
 	
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	_ggiSetupMode(vis);
-
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
@@ -261,33 +259,33 @@ static int _GGIdomode(ggi_visual *vis)
 
 #ifdef GGI_X_TARGET
 	/* X can pan on a larger bitmap ;-) */
-	vis->op2d->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGIsetorigin;
 #else
 	vis->opgc->gcchanged=GGIgcchanged;
 	 
 		/* pixels */
-	vis->op2d->drawpixel=GGIdrawpixel;
-	vis->op2d->_drawpixel=GGIdrawpixel;
-	vis->op2d->putpixel=GGIputpixel;
-	vis->op2d->getpixel=GGIgetpixel;
+	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->_drawpixel=GGIdrawpixel;
+	vis->opdraw->putpixel=GGIputpixel;
+	vis->opdraw->getpixel=GGIgetpixel;
 
 		/* lines */
-	vis->op2d->drawline=GGIdrawline;
-	vis->op2d->_drawhline=GGIdrawhline;
-	vis->op2d->puthline=GGIputhline;
-	vis->op2d->drawvline=GGIdrawvline;
-	vis->op2d->_drawvline=GGIdrawvline;
-	vis->op2d->putvline=GGIputvline;
+	vis->opdraw->drawline=GGIdrawline;
+	vis->opdraw->_drawhline=GGIdrawhline;
+	vis->opdraw->puthline=GGIputhline;
+	vis->opdraw->drawvline=GGIdrawvline;
+	vis->opdraw->_drawvline=GGIdrawvline;
+	vis->opdraw->putvline=GGIputvline;
 	 
 		/* boxes */
-	vis->op2d->drawbox=GGIdrawbox;
-	vis->op2d->putbox=GGIputbox;
-	vis->op2d->copybox=GGIcopybox;
-	vis->op2d->getbox=GGIgetbox;
-	vis->op2d->fillscreen=GGIfillscreen;
+	vis->opdraw->drawbox=GGIdrawbox;
+	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->copybox=GGIcopybox;
+	vis->opdraw->getbox=GGIgetbox;
+	vis->opdraw->fillscreen=GGIfillscreen;
 		/* text */
 /*	Not operational yet. */
-/*	vis->op2d->putc=GGIputc; */
+/*	vis->opdraw->putc=GGIputc; */
 #endif /* GGI_X_TARGET */
         
 	return 0;

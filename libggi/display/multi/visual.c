@@ -119,30 +119,30 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	vis->opgc->gcchanged=GGIgcchanged;
 
-	vis->op2d->fillscreen=GGIfillscreen;
-	vis->op2d->setorigin=GGIsetorigin;
+	vis->opdraw->fillscreen=GGIfillscreen;
+	vis->opdraw->setorigin=GGIsetorigin;
 
-	vis->op2d->putc=GGIputc;
-	vis->op2d->puts=GGIputs;
-	vis->op2d->getcharsize=GGIgetcharsize;
+	vis->opdraw->putc=GGIputc;
+	vis->opdraw->puts=GGIputs;
+	vis->opdraw->getcharsize=GGIgetcharsize;
 
-	vis->op2d->drawpixel=GGIdrawpixel;
-	vis->op2d->putpixel=GGIputpixel;
-	vis->op2d->getpixel=GGIgetpixel;
+	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->putpixel=GGIputpixel;
+	vis->opdraw->getpixel=GGIgetpixel;
 
-	vis->op2d->drawline=GGIdrawline;
-	vis->op2d->drawhline=GGIdrawhline;
-	vis->op2d->puthline=GGIputhline;
-	vis->op2d->gethline=GGIgethline;
+	vis->opdraw->drawline=GGIdrawline;
+	vis->opdraw->drawhline=GGIdrawhline;
+	vis->opdraw->puthline=GGIputhline;
+	vis->opdraw->gethline=GGIgethline;
 
-	vis->op2d->drawvline=GGIdrawvline;
-	vis->op2d->putvline=GGIputvline;
-	vis->op2d->getvline=GGIgetvline;
+	vis->opdraw->drawvline=GGIdrawvline;
+	vis->opdraw->putvline=GGIputvline;
+	vis->opdraw->getvline=GGIgetvline;
 
-	vis->op2d->drawbox=GGIdrawbox;
-	vis->op2d->putbox=GGIputbox;
-	vis->op2d->getbox=GGIgetbox;
-	vis->op2d->copybox=GGIcopybox;
+	vis->opdraw->drawbox=GGIdrawbox;
+	vis->opdraw->putbox=GGIputbox;
+	vis->opdraw->getbox=GGIgetbox;
+	vis->opdraw->copybox=GGIcopybox;
 
 	vis->opcolor->getgamma=GGIgetgamma;                                  
 	vis->opcolor->setgamma=GGIsetgamma;                                  
@@ -155,7 +155,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opcolor->getpalvec=GGIgetpalvec;                                
 
 	return GGI_DL_OPDISPLAY | GGI_DL_OPCOLOR |
-	       GGI_DL_OP2D | GGI_DL_OPGC;
+	       GGI_DL_OPDRAW | GGI_DL_OPGC;
 }
 
 int GGIdlcleanup(ggi_visual *vis)

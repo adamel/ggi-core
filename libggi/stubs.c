@@ -24,6 +24,14 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.13  1998/08/08 11:48:23  marcus
+ *	Added new DirectBuffer scheme and ggi_pixelformat
+ *	Removed all messing with ggi_gc from the generic driverlibs,
+ *	 it should be done in the targets.
+ *	Removed many static/global variables from driverlibs.
+ *	Misc cleanups.
+ *	Check libggi/TODO file for info about what still has to be done.
+ *	
  *	Revision 1.12  1998/08/05 03:07:13  steve
  *	ggiSetFlags() are now passed onto targets; major mansync cleanups and fixes (possible to use multiple mansync visuals at once)
  *	
@@ -167,11 +175,6 @@
 
 /************** Mode info ****************/
 
-const ggi_info *ggiGetInfo(ggi_visual *vis)
-{
-	return &vis->info;
-}
-
 int ggiSetFlags(ggi_visual *vis,ggi_flags flags)
 {  
 	return vis->opdisplay->setflags(vis,flags);
@@ -259,89 +262,89 @@ int  ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap)
 /* Origin, Splitline, etc...
  */
 int ggiSetOrigin(ggi_visual *vis,int x,int y)
-{ return vis->op2d->setorigin(vis,x,y); }
+{ return vis->opdraw->setorigin(vis,x,y); }
 
 /* Generic drawing routines 
  */
 int ggiPutc(ggi_visual *vis,int x,int y,char c)
-{ return vis->op2d->putc(vis,x,y,c); }
+{ return vis->opdraw->putc(vis,x,y,c); }
 
 int ggiPuts(ggi_visual *vis,int x,int y,const char *str)
-{ return vis->op2d->puts(vis,x,y,str); }
+{ return vis->opdraw->puts(vis,x,y,str); }
 
 int ggiGetCharSize(ggi_visual *vis, int *width, int *height)
-{ return vis->op2d->getcharsize(vis, width, height); }
+{ return vis->opdraw->getcharsize(vis, width, height); }
 
 
 int ggiFillscreen(ggi_visual *vis)
-{ return vis->op2d->fillscreen(vis); }
+{ return vis->opdraw->fillscreen(vis); }
 
 
 
 int ggiDrawPixel(ggi_visual *vis,int x,int y)
-{ return vis->op2d->drawpixel(vis,x,y); }
+{ return vis->opdraw->drawpixel(vis,x,y); }
 
 int _ggiDrawPixel(ggi_visual *vis,int x,int y)
-{ return vis->op2d->_drawpixel(vis,x,y); }
+{ return vis->opdraw->_drawpixel(vis,x,y); }
 
 int ggiPutPixel(ggi_visual *vis,int x,int y,ggi_pixel col)
-{ return vis->op2d->putpixel(vis,x,y,col); }
+{ return vis->opdraw->putpixel(vis,x,y,col); }
 
 int ggiGetPixel(ggi_visual *vis,int x,int y,ggi_pixel *col)
-{ return vis->op2d->getpixel(vis,x,y,col); }
+{ return vis->opdraw->getpixel(vis,x,y,col); }
 
 
 
 int ggiDrawLine(ggi_visual *vis,int x,int y,int xe,int ye)
-{ return vis->op2d->drawline(vis,x,y,xe,ye); }
+{ return vis->opdraw->drawline(vis,x,y,xe,ye); }
 
 int ggiDrawHLine(ggi_visual *vis,int x,int y,int w)
-{ return vis->op2d->drawhline(vis,x,y,w); }
+{ return vis->opdraw->drawhline(vis,x,y,w); }
 
 int _ggiDrawHLine(ggi_visual *vis,int x,int y,int w)
-{ return vis->op2d->_drawhline(vis,x,y,w); }
+{ return vis->opdraw->_drawhline(vis,x,y,w); }
 
 int ggiPutHLine(ggi_visual *vis,int x,int y,int w,void *buf)
-{ return vis->op2d->puthline(vis,x,y,w,buf); }
+{ return vis->opdraw->puthline(vis,x,y,w,buf); }
 
 int ggiGetHLine(ggi_visual *vis,int x,int y,int w,void *buf)
-{ return vis->op2d->gethline(vis,x,y,w,buf); }
+{ return vis->opdraw->gethline(vis,x,y,w,buf); }
 
 
 
 int ggiDrawVLine(ggi_visual *vis,int x,int y,int h)
-{ return vis->op2d->drawvline(vis,x,y,h); }
+{ return vis->opdraw->drawvline(vis,x,y,h); }
 
 int _ggiDrawVLine(ggi_visual *vis,int x,int y,int h)
-{ return vis->op2d->_drawvline(vis,x,y,h); }
+{ return vis->opdraw->_drawvline(vis,x,y,h); }
 
 int ggiPutVLine(ggi_visual *vis,int x,int y,int h,void *buf)
-{ return vis->op2d->putvline(vis,x,y,h,buf); }
+{ return vis->opdraw->putvline(vis,x,y,h,buf); }
 
 int ggiGetVLine(ggi_visual *vis,int x,int y,int h,void *buf)
-{ return vis->op2d->getvline(vis,x,y,h,buf); }
+{ return vis->opdraw->getvline(vis,x,y,h,buf); }
 
 
 
 int ggiDrawBox(ggi_visual *vis,int x,int y,int w,int h)
-{ return vis->op2d->drawbox(vis,x,y,w,h); }
+{ return vis->opdraw->drawbox(vis,x,y,w,h); }
 
 int ggiPutBox(ggi_visual *vis,int x,int y,int w,int h,void *buf)
-{ return vis->op2d->putbox(vis,x,y,w,h,buf); }
+{ return vis->opdraw->putbox(vis,x,y,w,h,buf); }
 
 int ggiGetBox(ggi_visual *vis,int x,int y,int w,int h,void *buf)
-{ return vis->op2d->getbox(vis,x,y,w,h,buf); }
+{ return vis->opdraw->getbox(vis,x,y,w,h,buf); }
 
 
 
 int ggiCopyBox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
-{ return vis->op2d->copybox(vis,x,y,w,h,nx,ny); }
+{ return vis->opdraw->copybox(vis,x,y,w,h,nx,ny); }
 
 int ggiCrossBlit(ggi_visual *src,int sx,int sy,int w,int h,
 		 ggi_visual *dst,int dx,int dy)
 { if (src==dst)
-     return dst->op2d->copybox(dst,sx,sy,w,h,dx,dy);
+     return dst->opdraw->copybox(dst,sx,sy,w,h,dx,dy);
   /* Note: We use dst to map the request to, as it will normally be
      the "smarter" device. */
-  return dst->op2d->crossblit(src,sx,sy,w,h,dst,dx,dy); }
+  return dst->opdraw->crossblit(src,sx,sy,w,h,dst,dx,dy); }
 

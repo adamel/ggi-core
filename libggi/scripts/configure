@@ -374,9 +374,9 @@ else
 	case "$SELECTION" in
 	    1)
 		if [ ! -z "$PAGER" ]; then
-		    $PAGER README
+		    $PAGER doc/README
 		else
-		    more README
+		    more doc/README
 		fi;;
 	    2)
 		config_auto

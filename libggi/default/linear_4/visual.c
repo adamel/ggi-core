@@ -1,12 +1,7 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1997 Jim Ursetto [ursetto@uiuc.edu]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -23,32 +18,12 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
-/* linear_4 library written by Jim Ursetto <ursetto@uiuc.edu> */
-
 #include <stdlib.h>
 
 #include "ggi-dl.h"
 
-/* 
- * We are guaranteed to have been checked already...
- */
-
-static ggi_gc *_ggiGC=NULL;
-
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
-	if (LIBGGI_GC(visual)==NULL) {
-		_ggiGC=malloc(sizeof(ggi_gc));
-		if (_ggiGC==NULL) {
-			return GGI_DL_ERROR;
-		}
-		_ggiGC->version=0;
-/*		_ggiLockInit(_ggiGC);*/
-	}
-
-	if (LIBGGI_GC(visual)==NULL)
-		LIBGGI_GC(visual)=_ggiGC;
-		
 	GGIdbinit(visual);
 	
 	/* Color mapping 
@@ -66,37 +41,30 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	/* Generic drawing
 	 */
-	visual->op2d->fillscreen=GGIfillscreen;
+	visual->opdraw->fillscreen=GGIfillscreen;
 
-	visual->op2d->drawpixel=GGIdrawpixel;
-	visual->op2d->_drawpixel=_GGIdrawpixel;
-	visual->op2d->putpixel=GGIputpixel;
-	visual->op2d->getpixel=GGIgetpixel;
+	visual->opdraw->drawpixel=GGIdrawpixel;
+	visual->opdraw->_drawpixel=_GGIdrawpixel;
+	visual->opdraw->putpixel=GGIputpixel;
+	visual->opdraw->getpixel=GGIgetpixel;
 
-	visual->op2d->drawhline=GGIdrawhline;
-	visual->op2d->_drawhline=_GGIdrawhline;
-	visual->op2d->puthline=GGIputhline;
-	visual->op2d->gethline=GGIgethline;
+	visual->opdraw->drawhline=GGIdrawhline;
+	visual->opdraw->_drawhline=_GGIdrawhline;
+	visual->opdraw->puthline=GGIputhline;
+	visual->opdraw->gethline=GGIgethline;
 
-	visual->op2d->drawvline=GGIdrawvline;
-	visual->op2d->_drawvline=_GGIdrawvline;
-	visual->op2d->putvline=GGIputvline;
-	visual->op2d->getvline=GGIgetvline;
+	visual->opdraw->drawvline=GGIdrawvline;
+	visual->opdraw->_drawvline=_GGIdrawvline;
+	visual->opdraw->putvline=GGIputvline;
+	visual->opdraw->getvline=GGIgetvline;
 
-	visual->op2d->copybox=GGIcopybox;
+	visual->opdraw->copybox=GGIcopybox;
 
-	return GGI_DL_OPCOLOR|GGI_DL_OP2D;
+	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *visual)
 {
-	if (LIBGGI_GC(visual)==_ggiGC) {
-/*		_ggiLockDestroy(LIBGGI_GC(visual));*/
-		free(LIBGGI_GC(visual));
-		LIBGGI_GC(visual)=NULL;
-		_ggiGC=NULL;
-	}
-
 	return 0;
 }
 

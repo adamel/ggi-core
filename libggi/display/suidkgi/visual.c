@@ -87,8 +87,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->eventread=GGIeventread;
 	}
 
-	vis->op2d->setsplitline=GGIsetsplitline;
-	vis->op2d->setorigin   =GGIsetorigin;
+	vis->opdraw->setsplitline=GGIsetsplitline;
+	vis->opdraw->setorigin   =GGIsetorigin;
 
 	if (iopl(3)) {perror("iopl");exit(2); }
 	DPRINT("IOPL is here.\n");
@@ -166,7 +166,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	exit(1);
 #endif
 
-	return GGI_DL_OPDISPLAY|GGI_DL_OP2D;
+	return GGI_DL_OPDISPLAY|GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *vis)

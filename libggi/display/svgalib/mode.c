@@ -66,24 +66,13 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 				return -1;
 			
 			if(SVGA_PRIV(vis)->isbanked) {
-				strcpy(apiname, "help-vgagl");
+				strcpy(apiname, "helper-vgagl");
 				strcpy(arguments, "sVgALIb");
 				return 0;
 			}
 
 			/* else islinear */
-			switch(LIBGGI_MODE(vis)->graphtype) {
-			case GT_1BIT : depth = 1; break;
-			case GT_4BIT : depth = 4; break;
-			case GT_8BIT : depth = 8; break;
-			case GT_15BIT: depth = 16; break;
-			case GT_16BIT: depth = 16; break;
-			case GT_24BIT : depth = 24; break;
-			case GT_32BIT : depth = 32; break;
-			default: return -1;
-			}
-
-			sprintf(apiname, "generic-linear-%d", depth);
+			sprintf(apiname, "generic-linear-%d", GT_ACCESS(LIBGGI_MODE(vis)->graphtype));
 			strcpy(arguments,"");
 			return 0;
 	}
@@ -208,21 +197,21 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	/* Doesn't work correct */
-	/*vis->op2d->setorigin=GGIsetorigin;*/
+	/*vis->opdraw->setorigin=GGIsetorigin;*/
 	
 	if (visinfo->ismodex) {
-		vis->op2d->drawpixel=GGIdrawpixel;
-		vis->op2d->putpixel=GGIputpixel;
-		vis->op2d->getpixel=GGIgetpixel;
-		vis->op2d->_drawpixel=_GGIdrawpixel;
-		vis->op2d->drawhline=GGIdrawhline;
-		vis->op2d->_drawhline=_GGIdrawhline;
-		vis->op2d->drawvline=GGIdrawvline;
-		vis->op2d->_drawvline=_GGIdrawvline;
-		vis->op2d->drawbox=GGIdrawbox;
-		vis->op2d->puthline=GGIputhline;
-		vis->op2d->gethline=GGIgethline;
-		vis->op2d->putbox=GGIputbox;
+		vis->opdraw->drawpixel=GGIdrawpixel;
+		vis->opdraw->putpixel=GGIputpixel;
+		vis->opdraw->getpixel=GGIgetpixel;
+		vis->opdraw->_drawpixel=_GGIdrawpixel;
+		vis->opdraw->drawhline=GGIdrawhline;
+		vis->opdraw->_drawhline=_GGIdrawhline;
+		vis->opdraw->drawvline=GGIdrawvline;
+		vis->opdraw->_drawvline=_GGIdrawvline;
+		vis->opdraw->drawbox=GGIdrawbox;
+		vis->opdraw->puthline=GGIputhline;
+		vis->opdraw->gethline=GGIgethline;
+		vis->opdraw->putbox=GGIputbox;
 	}
 	return 0;
 }

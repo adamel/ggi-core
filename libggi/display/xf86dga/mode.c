@@ -109,7 +109,7 @@ static int _GGIdomode(ggi_visual *vis)
 		}
 	}
 
-	vis->op2d->setorigin=GGIsetorigin;
+	vis->opdraw->setorigin=GGIsetorigin;
 
         /* Override the color operations for X if we are 8 bit palette. */
         if (XLIB_PRIV(vis)->colormap) {

@@ -36,11 +36,13 @@
 #include <stdio.h>
 #include <stdarg.h>
 
-#include <debug.h>
+#include "debug.h"
 
 extern int ggiDebugState;
 
 #if !defined(__GNUC__)
+
+#if 0 /* These are unused AFAIK */
 
 void PASSERT(int x, char *arg, ...) {
 	va_list args;
@@ -125,6 +127,8 @@ void debug_printf (char *form, ...) {
 	va_start(args, form);
 	vfprintf (stderr, form, args);
 }
+
+#endif /* 0 */
 
 void DPRINT(const char *form, ...) {
 	va_list args;

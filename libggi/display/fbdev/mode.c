@@ -120,7 +120,7 @@ static int do_setmode(ggi_visual *vis)
 		return -1;
 	}
 
-	vis->op2d->setorigin = GGIsetorigin;
+	vis->opdraw->setorigin = GGIsetorigin;
 
 	vis->opcolor->setpalvec  = GGIsetpalvec;
 	vis->opcolor->getpalvec  = GGIgetpalvec;
