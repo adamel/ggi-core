@@ -52,6 +52,22 @@ const char *ggGetUserDir(void)
 	int len;
 
 	ptr = getenv("HOME");
+	if (ptr == NULL) {
+		/* hmm... $HOME is not there... */
+
+#if defined(__USE_POSIX) || defined(__USE_POSIX2)
+		/* this hopefully catches all unix environments */
+		ptr = "/tmp";
+
+#elif defined(__WIN32__)
+		/* Should catch all win32 platforms */
+#error Set ptr to an appropriate common default path for win32 platforms.
+#else
+		/* Catch all other platforms */
+#error You need to set ptr for this system
+#endif
+	}	/* if */
+
 	len = strlen(ptr);
 	if (len + APPENDLEN > PATH_MAX) return NULL;
 
