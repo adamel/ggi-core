@@ -30,54 +30,6 @@
 #include "ggi-dl.h"
 #include "vgavisual.h"
 
-int GGIwaitraypos(ggi_visual *vis,sint32 *x,sint32 *y)
-{
-	if (*y == GGIRP_SYNC && *x == GGIRP_DONTCARE) {
-		vga_waitretrace();
-		return 0;
-	}
-	*x = GGIRP_DONTCARE;
-	*y = GGIRP_SYNC;
-
-	return 1;
-}
-
-#if defined(__linux__) && defined (WANT_DANGEROUS_SPLITLINE)
-#include <asm/io.h>
-int GGIsetsplitline(ggi_visual *vis,int y)
-{
-#define CRT_LINECOMPARE      0x18
-#define CR07_LINECOMPARE_B8  0x10
-#define CR09_LINECOMPARE_B9  0x40
-#define outbCRT(val,reg) outw(((val) << 8) | (reg), CRTI)
-	register uint8 foo;
-	unsigned short CRTI,CRTD;
-
-	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
-	if (LIBGGI_MODE(vis)->visible.y<0x100) y <<= 1;
-
-	CRTI=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTI;
-	CRTD=((struct svga_priv*)LIBGGI_PRIVATE(vis))->CRTD;
-
-	outbCRT(y & 0xFF, CRT_LINECOMPARE);
-
-	outb(0x07, CRTI);
-
-	foo = (y & 0x0100)
-		? inb(CRTD) | CR07_LINECOMPARE_B8
-		: inb(CRTD) & ~CR07_LINECOMPARE_B8;
-	outbCRT(foo, 0x07);
-
-	outb(0x09, CRTI);
-	foo = (y & 0x0200)
-		? inb(CRTD) | CR09_LINECOMPARE_B9
-		: inb(CRTD) & ~CR09_LINECOMPARE_B9;
-	outbCRT(foo, 0x09);
-	
-	return 0;
-}
-#endif
-
 /*int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
 	if (x != 0 || y<0 || y> LIBGGI_MODE(vis)->virt.y )

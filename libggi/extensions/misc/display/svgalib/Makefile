@@ -17,10 +17,10 @@
 #
 # ----------------------------------------------------------------------------
 
-SOURCES=visual.c mode.c color.c events.c hline.c vline.c pixel.c box.c
+SOURCES=visual.c mode.c
 
 SUBLIB=$(DIR)-misc
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 
 SHLIBLDLIBS=-lvga

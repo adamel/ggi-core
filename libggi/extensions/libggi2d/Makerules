@@ -16,15 +16,15 @@
 #
 # ----------------------------------------------------------------------------
 ifndef _DEFS_MH_
-include $(TOPLEVEL)/rules/defs
+include $(CONFLEVEL)/rules/defs
 endif
 
 define empty
 endef
 
 ifndef PREFIX
-ifeq ($(TOPLEVEL)/.config,$(wildcard $(TOPLEVEL)/.config))
-include $(TOPLEVEL)/.config
+ifeq ($(CONFLEVEL)/.config,$(wildcard $(CONFLEVEL)/.config))
+include $(CONFLEVEL)/.config
 endif
 endif
 
@@ -35,8 +35,8 @@ INST_LIB=$(PREFIX)/lib
 INST_DLL=$(PREFIX)/lib/ggi
 INST_INCLUDE=$(PREFIX)/include/ggi
 
-include $(TOPLEVEL)/rules/$(OS)
-include $(TOPLEVEL)/rules/cpu
+include $(CONFLEVEL)/rules/$(OS)
+include $(CONFLEVEL)/rules/cpu
 
 # XXX perhaps this should go elsewhere
 _GNU_COPTS   = -O2 -funroll-loops -fomit-frame-pointer $($(cpu)$(compilertype)OPT)
@@ -46,7 +46,7 @@ COPTS =$($(compilertype)COPTS) -pedantic
 DFLAGS=$($(compilertype)DFLAGS) -DGGICONFFILE=\"$(TAG1)$(CONFDIR)/libggi.conf\"
 
 define _INCS
-$($(OS)INCS) $(INCS) -I$(TOPLEVEL)/include -I$(TOPLEVEL)/../libggi/include -I$(TOPLEVEL)/../../include -I$(TOPLEVEL)/../../driver/include $($(OS)I_THREADS)
+$($(OS)INCS) $(INCS) -I$(LIBGGI_TOPLEVEL)/include -I$(LIBGGI_TOPLEVEL)/../../include $($(OS)I_THREADS)
 endef
 
 # Switch the following to compile shared libs and binaries in the same subdir
@@ -74,7 +74,7 @@ endef
 SHLIBLINKER  =$($(OS)SHLIBLINKER)
 SHLIBOBJECTS+=$(SOURCES:.c=.$(SHLIBOBEXT)) $(SHLIBSRC:.c=.$(SHLIBOBEXT))
 
-MFLAGS      +=TOPLEVEL=$(TOPLEVEL)
+MFLAGS      +=LIBGGI_TOPLEVEL=$(LIBGGI_TOPLEVEL)
 
 CP      =$($(OS)CP)
 AS      =as

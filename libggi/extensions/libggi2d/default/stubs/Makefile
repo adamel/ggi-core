@@ -22,4 +22,4 @@ SOURCES= misc.c hline.c vline.c rect.c line.c linef.c \
 
 SHLIB=$(DLLDIR)/$(DIR)_2d.so
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules

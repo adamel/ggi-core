@@ -32,13 +32,9 @@ SUBDIRS=default
 
 SOURCES=main.c gc.c stubs.c debug.c
 
-TOPLEVEL=$(shell pwd)
+#TOPLEVEL=$(shell pwd)
 
-include $(TOPLEVEL)/rules/defs
-
-ifeq (${ARCH},ix86)
-#SUBDIRS+= vendor
-endif
+include $(CONFLEVEL)/rules/defs
 
 MFLAGS += GGILIBS=$(GGILIBS)
 

@@ -45,6 +45,10 @@
 #include <ggi/libggi.h>
 #include "../include/structs.h"
 
+/* We want to draw circles, but not use LibGGI2D.
+ */
+#include "mycircle.inc"
+
 /* This should probably go into another .h ... ggi_keys.h ? */
 
 #define KEY_CUR_LEFT	0xf601
@@ -219,7 +223,7 @@ void testpic(struct kgi_preset  *pp,enum movemode mm)
     ggiDrawPixel(vis,               x,widthy-1-x); }
 
   ggiSetGCForeground(vis,4);
-  ggiDrawCircle(vis,mx,my,my-my%10-10);
+  myDrawCircle(vis,mx,my,my-my%10-10);
 
   ggiSetGCForeground(vis,5);
   ggiPrintf(vis,10,my+ 1,"        wdth blnk sync send bend total");

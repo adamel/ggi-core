@@ -391,6 +391,10 @@ int ggiCrossBlit(ggi_visual_t src,int sx,int sy,int sw,int sh,
 #define inline
 #endif
 
+#if defined(__GNUC__)
+#define inline __inline__
+#endif
+
 /* Event Handling */
 ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval *t);
 int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask);

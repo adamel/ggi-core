@@ -15,7 +15,7 @@
 #	Cambridge, MA 02139, USA.
 #
 # ----------------------------------------------------------------------------
-include $(TOPLEVEL)/rules/defs
+include $(CONFLEVEL)/rules/defs
 
 DLLDIR=$(shell pwd)/dll
 EDLLDIR=$(shell pwd)/dll
@@ -31,7 +31,7 @@ else
 #SUBDIRS += ramdac gamma ioctl
 endif
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
 
 install::
 #	strip --strip-debug --strip-unneeded $(DLLDIR)/*.so

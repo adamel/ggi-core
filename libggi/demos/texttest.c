@@ -100,6 +100,8 @@ void main(int argc, char *argv[]) {
 	ggiGetMode(vis, &mode);
 
 	b = mode.visible.y * mode.dpp.y;
+
+#if 0	/* This requires linking to the misc extension and initializing it. */
 	for ( a = b ; a >= 0 ; a-- ) {
 		ggiSetSplitline(vis, a);
 		usleep(10000);
@@ -108,6 +110,7 @@ void main(int argc, char *argv[]) {
 		ggiSetSplitline(vis, a);
 		usleep(10000);
 	}
+#endif
 
 	ggiGetc(vis);
 

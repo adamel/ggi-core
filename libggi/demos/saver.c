@@ -243,8 +243,8 @@ void ge_pong(void)
     ggiDrawCircle(visual,x,y,1);
 #endif
     x+=dx;y+=dy;
-#if 0
     ggiSetGCForeground(visual,64);
+#if 0
     ggiDrawCircle(visual,x,y,3);
     ggiDrawCircle(visual,x,y,2);
     ggiDrawCircle(visual,x,y,1);

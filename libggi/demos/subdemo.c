@@ -24,6 +24,10 @@
  */
 #include <ggi/libggi.h>
 
+/* We want to draw circles, but not use LibGGI2D.
+ */
+#include "mycircle.inc"
+
 /* We are (not:-) running on a single primary visual which is made accessible
  * globally so subroutines like "waitabit" can access it.
  * See its allocation in main() for details.
@@ -705,7 +709,7 @@ waitabit();
 
 	for (i=0;i<64;i++) {	
 		ggiSetGCForeground(vis,pack[i]);
-		ggiDrawCircle(vis,100,100,i);
+		myDrawCircle(vis,100,100,i);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -718,7 +722,7 @@ waitabit();
 		x=random()%(vx-r);
 		y=random()%(vy-r);
 		ggiSetGCForeground(vis,i);
-		ggiDrawCircle(vis,x,y,r);
+		myDrawCircle(vis,x,y,r);
 		if (ggiKbhit(vis)) break;
 	}
 
@@ -742,7 +746,7 @@ waitabit();
 		x=random()%(vx-r);
 		y=random()%(vy-r);
 		ggiSetGCForeground(vis,i);
-		ggiDrawCircle(vis,x,y,r);
+		myDrawCircle(vis,x,y,r);
 
 		/* This will only _force_ an update every 1024 circles.
 		 */

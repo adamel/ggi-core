@@ -23,4 +23,4 @@ SHLIBOBJECTS=$(wildcard )
 
 SHLIB=$(DLLDIR)/$(DIR)_2d.so
 
-include $(TOPLEVEL)/Makerules
+include $(LIBGGI_TOPLEVEL)/Makerules
