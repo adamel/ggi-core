@@ -77,3 +77,6 @@ Long-term plan
 
 - Update our userspace drivers from other sources (GPM, linux-console) thus
   porting the code from these projects to non-Linux platforms.
+
+- Add a -dllsafe flag to GG_OPTS that prevents atexit handlers from being
+installed, so libgg can be used by other plugin systems.
