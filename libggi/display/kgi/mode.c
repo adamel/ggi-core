@@ -180,7 +180,7 @@ int GGI_kgi_setmode(ggi_visual *vis, ggi_mode *tm)
 		return -1;
 	}
 
-	GGIDPRINT("Found fb as resource %d", fb->resource);
+	GGIDPRINT("Found fb as resource %d\n", fb->resource);
 
 	kgiSetupMmapFB(&KGI_CTX(vis), fb->resource);
 
