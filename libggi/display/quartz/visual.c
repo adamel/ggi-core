@@ -188,7 +188,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}	/* if */
 
 
-	priv->windowAttrs = kWindowStandardDocumentAttributes
+	priv->windowAttrs = kWindowCollapseBoxAttribute
 				| kWindowStandardHandlerAttribute
 				| kWindowCompositingAttribute;
 #if 0	/* This belongs into libggiwmh */
