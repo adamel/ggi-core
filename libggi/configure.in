@@ -1,6 +1,8 @@
 dnl $Id$
 dnl Process this file with autoconf to produce a configure script.
 
+AC_PREREQ(2.13)
+
 AC_INIT(include/ggi/ggi.h)
 
 AM_INIT_AUTOMAKE(libggi,2.0,-)
@@ -329,9 +331,9 @@ fi
 
 if test "x$build_dga_target" != "xno"; then
   AC_CHECK_HEADER(X11/extensions/xf86dga.h,[
-  if true; then
-    xf86dga_extra="XF86DGA.c XF86VMode.c"
-    xf86dga_extraobj="XF86DGA.lo XF86VMode.lo"
+  internal_xf86dga="yes"
+  AM_CONDITIONAL(INTERNAL_XF86DGA, test "x$internal_xf86dga" = "xyes")
+  if test "x$internal_xf86dga" = "xyes"; then
     xf86dga_libs=""
     AC_DEFINE(GGI_INTERNAL_XF86DGA)
   else
@@ -599,8 +601,6 @@ AC_SUBST(DISPMISCEXTSUBDIRS)
 
 dnl Target specific substitutions
 AC_SUBST(terminfolibs)
-AC_SUBST(xf86dga_extra)
-AC_SUBST(xf86dga_extraobj)
 AC_SUBST(xf86dga_libs)
 
 AC_DEFINE_UNQUOTED(GGITAGLEN,$TAGLEN)
