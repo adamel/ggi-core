@@ -5,7 +5,7 @@ inputlib_LTLIBRARIES = xwin.la
 
 xwin_la_SOURCES = input.c xev.c
 xwin_la_LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
-xwin_la_LIBADD =  ${X_LIBS} -lX11
+xwin_la_LIBADD =  ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 
 inputlibdir = ${libdir}/ggi/input
 
