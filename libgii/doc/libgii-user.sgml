@@ -114,8 +114,9 @@ before returning from <Function/DPRINT/ calls.
 <Title>See Also</Title>
 
 <SimpleList TYPE=vert>
-<Member><Filename/inputs.txt/ (in the LibGII distribution) for details of specific input drivers.</Member>
+<Member><Filename/inputs.txt/ (from the LibGII distribution) for details of specific input drivers.</Member>
 <Member><Filename/env.txt/ for any updates to the information here.</Member>
+<Member><CiteTitle/The LibGII API Manual/</Member>
 </SimpleList>
 
 </RefEntry>
