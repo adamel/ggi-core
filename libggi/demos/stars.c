@@ -142,13 +142,14 @@ void InitGraphics(void)
 		exit(1);
 	}
 	if ((vis=ggiOpen(NULL)) == NULL) {
-		fprintf(stderr,
-			"unable to open default visual, exiting.\n");
-		exit(1);
+		ggiPanic("unable to open default visual, exiting.\n");
 	}
 
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	ggiSetGraphMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO , GGI_AUTO);
+	if (ggiSetGraphMode(vis, GGI_AUTO, GGI_AUTO, 
+			    GGI_AUTO, GGI_AUTO , GGI_AUTO) != 0) {
+		ggiPanic("Cannot set default mode!\n");
+	}
 
 	ggiGetMode(vis, &mode);
 	xoff = mode.visible.x/2;
