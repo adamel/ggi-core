@@ -71,6 +71,13 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		sprintf(apiname, "generic-linear-%d", 
 			GT_SIZE(LIBGGI_MODE(vis)->graphtype));
 		return 0;
+
+	case 3:
+		if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_TEXT)
+			return -1;
+
+		strcpy(apiname, "generic-color");
+		return 0;
 	}
 
 	return -1;
@@ -81,6 +88,8 @@ static int do_getmmap(ggi_visual *vis)
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
 	ggi_mode *m = LIBGGI_MODE(vis);
+
+	ggi_graphtype gt;
 
 
         /* calculate framebuffer size */
@@ -102,59 +111,6 @@ static int do_getmmap(ggi_visual *vis)
 	}
 
 
-	/* set up direct buffers */
-
-	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
-
-	LIBGGI_APPBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-	LIBGGI_APPBUFS(vis)[0]->frame = 0;
-	LIBGGI_APPBUFS(vis)[0]->read  = ff->fb_ptr;
-	LIBGGI_APPBUFS(vis)[0]->write = ff->fb_ptr;
-	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = ff->orig_fix.line_length;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
-
-	return 0;
-}
-
-
-static int do_setmode(ggi_visual *vis)
-{
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
-
-	int err, id;
-	ggi_graphtype gt;
-
-	char libname[256], libargs[256];
-
-	err = do_getmmap(vis); if (err) {
-		return err;
-	}
-
-	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
-
-		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
-
-			fprintf(stderr,"display-fbdev: Error opening the "
-				"%s (%s) library.\n", libname, libargs);
-			return -1;
-		}
-
-		DPRINT("Success in loading %s (%s)\n", libname, libargs);
-	}
-
-	vis->opdraw->setorigin  = GGIsetorigin;
-
-	vis->opcolor->setpalvec = GGIsetpalvec;
-	vis->opcolor->getpalvec = GGIgetpalvec;
-
-	/* !!! This is a temporary hack */
-	if (LIBGGI_MODE(vis)->graphtype != GT_TEXT16) {
-		vis->opcolor->mapcolor   = GGImapcolor;
-		vis->opcolor->unmappixel = GGIunmappixel;
-	}
-
-
 	/* set up pixel format */
 
 	gt = LIBGGI_MODE(vis)->graphtype;
@@ -170,6 +126,11 @@ static int do_setmode(ggi_visual *vis)
 		break;
 
 	case GT_TRUECOLOR:
+		DPRINT("fbdev: RGB %d:%d:%d offsets %d:%d:%d\n",
+		ff->orig_var.red.length, ff->orig_var.green.length,
+		ff->orig_var.blue.length, ff->orig_var.red.offset,
+		ff->orig_var.green.offset, ff->orig_var.blue.offset);
+
 		LIBGGI_PIXFMT(vis)->red_mask =
 			((1 << ff->orig_var.red.length) - 1) << 
 			ff->orig_var.red.offset;
@@ -191,7 +152,56 @@ static int do_setmode(ggi_visual *vis)
 		break;
 	}
 
+	/* set up direct buffers */
+
+	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+
+	LIBGGI_APPBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_APPBUFS(vis)[0]->frame = 0;
+	LIBGGI_APPBUFS(vis)[0]->read  = ff->fb_ptr;
+	LIBGGI_APPBUFS(vis)[0]->write = ff->fb_ptr;
+	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = ff->orig_fix.line_length;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
+	/* set up palette */
+
+	if (GT_SCHEME(gt) == GT_PALETTE) {
+		vis->palette = _ggi_malloc((1 << GT_DEPTH(gt))*sizeof(ggi_color));
+	}
 	
+	return 0;
+}
+
+
+static int do_setmode(ggi_visual *vis)
+{
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+
+	int err, id;
+
+	char libname[256], libargs[256];
+
+	err = do_getmmap(vis); if (err) {
+		return err;
+	}
+
+	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
+
+		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
+
+			fprintf(stderr,"display-fbdev: Error opening the "
+				"%s (%s) library.\n", libname, libargs);
+			return -1;
+		}
+
+		DPRINT("Success in loading %s (%s)\n", libname, libargs);
+	}
+
+	vis->opdraw->setorigin  = GGIsetorigin;
+	vis->opcolor->setpalvec = GGIsetpalvec;
+
+
 	DPRINT("display-fbdev: do_setmode SUCCESS\n");
 
 	return 0;

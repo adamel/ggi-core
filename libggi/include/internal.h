@@ -56,9 +56,10 @@ void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
 extern	ggi_mode _ggiDefaultMode;
 
 /* stubs.c */
-int _ggiDrawHLine(ggi_visual_t vis,int x,int y,int w);
-int _ggiDrawVLine(ggi_visual_t vis,int x,int y,int h);
-int _ggiDrawPixel(ggi_visual_t vis,int x,int y);
+int ggiPutPixelNC(ggi_visual_t vis,int x,int y,ggi_pixel p);
+int ggiDrawPixelNC(ggi_visual_t vis,int x,int y);
+int ggiDrawHLineNC(ggi_visual_t vis,int x,int y,int w);
+int ggiDrawVLineNC(ggi_visual_t vis,int x,int y,int h);
 int _ggiSendKGICommand(ggi_visual_t vis,int cmd,void *arg);
 
 /* visual.c */

@@ -79,20 +79,21 @@ int GGIgetcharsize(ggi_visual *vis,int *width,int *height);
 
 int GGIfillscreen(ggi_visual *vis);
 
+int GGIdrawpixel_nc(ggi_visual *vis,int x,int y);
 int GGIdrawpixel(ggi_visual *vis,int x,int y);
-int _GGIdrawpixel(ggi_visual *vis,int x,int y);
+int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel pixel);
 int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel pixel);
 int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel);
 
 int GGIdrawline(ggi_visual *vis,int x,int y,int xe,int ye);
 
+int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w);
 int GGIdrawhline(ggi_visual *vis,int x,int y,int w);
-int _GGIdrawhline(ggi_visual *vis,int x,int y,int w);
 int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buf);
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buf);
 
+int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int h);
 int GGIdrawvline(ggi_visual *vis,int x,int y,int h);
-int _GGIdrawvline(ggi_visual *vis,int x,int y,int h);
 int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buf);
 int GGIgetvline(ggi_visual *vis,int x,int y,int h,void *buf);
 

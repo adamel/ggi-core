@@ -47,6 +47,21 @@ int GGIputc(ggi_visual *vis, int x, int y, char c)
 	return 0;
 }
 
+int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+{ 
+	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(th, x, y, 1, 1);
+	
+	if ((err = th->mem_opdraw->putpixel_nc(vis, x, y, col)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
 int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
@@ -62,14 +77,14 @@ int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	return 0;
 }
 
-int _GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	UPDATE_MOD(th, x, y, 1, 1);
 	
-	if ((err = th->mem_opdraw->_drawpixel(vis, x, y)) < 0) {
+	if ((err = th->mem_opdraw->drawpixel_nc(vis, x, y)) < 0) {
 		return err;
 	}
 
@@ -113,14 +128,14 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
 	return 0;
 }
 
-int _GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	UPDATE_MOD(th, x, y, 1, h);
 	
-	if ((err = th->mem_opdraw->_drawvline(vis, x, y, h)) < 0) {
+	if ((err = th->mem_opdraw->drawvline_nc(vis, x, y, h)) < 0) {
 		return err;
 	}
 
@@ -166,12 +181,12 @@ int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
  * they simply perform the blit to the parent.
  */
  
-int _GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	if ((err = th->mem_opdraw->_drawhline(vis, x, y, w)) < 0) {
+	if ((err = th->mem_opdraw->drawhline_nc(vis, x, y, w)) < 0) {
 		return err;
 	}
 

@@ -46,7 +46,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
         memset((char *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+x,
 	       LIBGGI_GC_FGCOLOR(vis),w);

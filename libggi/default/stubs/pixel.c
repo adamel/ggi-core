@@ -30,14 +30,19 @@
 /* draw a pixel */
 /****************/
 
-int _GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 {
-	/* This will clip... oh well... */
-
-	return ggiPutPixel(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+	return ggiPutPixelNC(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
 }
 
 int GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
 	return ggiPutPixel(vis, x, y, LIBGGI_GC_FGCOLOR(vis));
+}
+
+int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+{
+	CHECKXY(vis, x, y);
+
+	return ggiPutPixelNC(vis, x, y, col);
 }

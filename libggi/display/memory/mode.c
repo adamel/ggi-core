@@ -77,6 +77,8 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(mode->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(mode->graphtype);
 
+	/* !!! FIXME: should set up the masks ! */
+
 
 	/* Set up directbuffer */
 	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
@@ -88,22 +90,40 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 		= ((GT_SIZE(mode->graphtype) * mode->virt.x)+7) / 8;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
+	/* Set up palette */
+
+	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
+		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
+					sizeof(ggi_color));
+	}
+	
 	return cp;
 }
 
 int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
 	switch(num) { 
-		case 0: strcpy(apiname  ,"display-memory");
-			strcpy(arguments,"");
-			return 0;
-		case 1: strcpy(apiname  ,"generic-stubs");
-			strcpy(arguments,"");
-			return 0;
-		case 2: strcpy(apiname  ,_GGIgetlinearsugstr(vis,LIBGGI_MODE(vis)));
-			strcpy(arguments,"");
-			return 0;
+
+	case 0: strcpy(apiname, "display-memory");
+		strcpy(arguments,"");
+		return 0;
+
+	case 1: strcpy(apiname, "generic-stubs");
+		strcpy(arguments,"");
+		return 0;
+		
+	case 2: strcpy(apiname, _GGIgetlinearsugstr(vis,LIBGGI_MODE(vis)));
+		strcpy(arguments,"");
+		return 0;
+
+	case 3: if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_TEXT)
+			return -1;
+
+		strcpy(apiname, "generic-color");
+		strcpy(arguments,"");
+		return 0;
 	}
+
 	return -1;
 }
 

@@ -38,9 +38,17 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int _GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	vga_setcolor(vis->gc->fg_color);
+	vga_drawpixel(x,y);
+
+	return 0;
+}
+
+int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_uint col)
+{ 
+	vga_setcolor(col);
 	vga_drawpixel(x,y);
 
 	return 0;

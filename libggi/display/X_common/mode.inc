@@ -285,17 +285,18 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->opgc->gcchanged=GGIgcchanged;
 	 
 		/* pixels */
+	vis->opdraw->drawpixel_nc=GGIdrawpixel;
 	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->_drawpixel=GGIdrawpixel;
+	vis->opdraw->putpixel_nc=GGIputpixel;
 	vis->opdraw->putpixel=GGIputpixel;
 	vis->opdraw->getpixel=GGIgetpixel;
 
 		/* lines */
 	vis->opdraw->drawline=GGIdrawline;
-	vis->opdraw->_drawhline=GGIdrawhline;
+	vis->opdraw->drawhline_nc=GGIdrawhline;
 	vis->opdraw->puthline=GGIputhline;
+	vis->opdraw->drawvline_nc=GGIdrawvline;
 	vis->opdraw->drawvline=GGIdrawvline;
-	vis->opdraw->_drawvline=GGIdrawvline;
 	vis->opdraw->putvline=GGIputvline;
 	 
 		/* boxes */

@@ -179,21 +179,23 @@ ggi_visual *_ggiNewVisual(void)
 	vis->version=GGI_VERSION_VISUAL;
 	vis->numknownext=0;
 	vis->extlist=NULL;
+
 	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
 	LIBGGI_PIXFMT(vis)=_ggi_malloc(sizeof(ggi_pixelformat));
-
 	LIBGGI_APPLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
 	LIBGGI_PRIVLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
 	LIBGGI_APPLIST(vis)->num = LIBGGI_PRIVLIST(vis)->num = 0;
 	LIBGGI_APPBUFS(vis) = LIBGGI_PRIVBUFS(vis) = NULL;
 
-	vis->d_frame_num = vis->r_frame_num = vis->w_frame_num = 0;
-	vis->r_frame = vis->w_frame = NULL;
-
 	LIBGGI_FLAGS(vis)=0;
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
 	LIBGGI_EVMASK(vis)=emAll;
+	
+	vis->d_frame_num = vis->r_frame_num = vis->w_frame_num = 0;
+	vis->r_frame = vis->w_frame = NULL;
 	vis->origin_x = vis->origin_y = 0;
+	vis->gamma_red = vis->gamma_green = vis->gamma_blue = 1.0;
+	vis->palette = NULL;
 
 	_ggiZapMode(vis,~0);
 

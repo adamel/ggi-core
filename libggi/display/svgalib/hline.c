@@ -47,7 +47,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
 	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
 	vga_drawline(x,y,x+w-1,y);

@@ -149,17 +149,18 @@ static int _GGIdomode(ggi_visual *vis)
 	}
 
 	if(!TILE_PRIV(vis)->use_db) {
-		vis->opdraw->_drawpixel=_GGIdrawpixel;
+		vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
 		vis->opdraw->drawpixel=GGIdrawpixel;
+		vis->opdraw->putpixel_nc=GGIputpixel_nc;
 		vis->opdraw->putpixel=GGIputpixel;
 		vis->opdraw->getpixel=GGIgetpixel;
 
-		vis->opdraw->_drawhline=_GGIdrawhline;
+		vis->opdraw->drawhline_nc=GGIdrawhline_nc;
 		vis->opdraw->drawhline=GGIdrawhline;
 		vis->opdraw->puthline=GGIputhline;
 		vis->opdraw->gethline=GGIgethline;
 
-		vis->opdraw->_drawvline=_GGIdrawvline;
+		vis->opdraw->drawvline_nc=GGIdrawvline_nc;
 		vis->opdraw->drawvline=GGIdrawvline;
 		vis->opdraw->putvline=GGIputvline;
 		vis->opdraw->getvline=GGIgetvline;

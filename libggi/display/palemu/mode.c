@@ -43,16 +43,16 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 	switch(num) {
 
-	case 0:
-		strcpy(apiname, "display-palemu");
+	case 0: strcpy(apiname, "display-palemu");
 		return 0;
 
-	case 1:
-		strcpy(apiname, "generic-stubs");
+	case 1: strcpy(apiname, "generic-stubs");
 		return 0;
 
-	case 2:
-		strcpy(apiname, "generic-linear-8");
+	case 2: strcpy(apiname, "generic-linear-8");
+		return 0;
+
+	case 3: strcpy(apiname, "generic-color");
 		return 0;
 	}
 
@@ -91,6 +91,13 @@ static int do_getmmap(ggi_visual *vis)
 	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.stride = 
 		(LIBGGI_VIRTX(vis) * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
 	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
+	/* Set up palette */
+
+	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
+		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
+					sizeof(ggi_color));
+	}
 
 	return 0;
 }
@@ -136,15 +143,16 @@ static int do_setmode(ggi_visual *vis)
 
 	*ph->mem_opdraw = *vis->opdraw;
 
-	vis->opdraw->_drawpixel=_GGIdrawpixel;
-	vis->opdraw->_drawhline=_GGIdrawhline;
-	vis->opdraw->_drawvline=_GGIdrawvline;
+	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
 	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
 	vis->opdraw->drawhline=GGIdrawhline;
+	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
 	vis->opdraw->drawvline=GGIdrawvline;
 	vis->opdraw->drawline=GGIdrawline;
 
 	vis->opdraw->putc=GGIputc;
+	vis->opdraw->putpixel_nc=GGIputpixel_nc;
 	vis->opdraw->putpixel=GGIputpixel;
 	vis->opdraw->puthline=GGIputhline;
 	vis->opdraw->putvline=GGIputvline;
@@ -156,11 +164,7 @@ static int do_setmode(ggi_visual *vis)
 	vis->opdraw->fillscreen=GGIfillscreen;
 
 	vis->opdraw->setorigin=GGIsetorigin;
-
 	vis->opcolor->setpalvec=GGIsetpalvec;
-	vis->opcolor->getpalvec=GGIgetpalvec;
-	vis->opcolor->mapcolor=GGImapcolor;
-	vis->opcolor->unmappixel=GGIunmappixel;
 
 	return 0;
 }

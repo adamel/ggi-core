@@ -3,6 +3,7 @@
    Generic RAMDAC via IOCTL driver
 
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -30,69 +31,32 @@
 #include "ggi-dl.h"
 #include <kgi/ioctl.h>
 
-/* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
- * and the measure for "closest" istn't well defined for RGB anyway.
- */
-ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
+
+int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	int closest=0;
-	int i;
-	unsigned short closedist=0xffff,dist,d;
+	int nocols = 256;
+
+	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR) {
+		nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
+	}
 	
-#undef ABS
-#define ABS(a,b) ( (a>b) ? a-b : b-a )
-		for (i=0;i<_GGInocols;i++) {
-			dist=ABS(col->r,_GGIcolormap[i].r);
-			if (dist >= closedist) continue;
-			d   =ABS(col->g,_GGIcolormap[i].g);
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			d   =ABS(col->b,_GGIcolormap[i].b);
-#undef ABS
-			if (d>dist) dist=d;
-			if (dist >= closedist) continue;
-			closest=i;
-			if (dist==0) break;
-			closedist=dist;
-		}
-		DPRINT("colmap: chose %x,%x,%x (%d) for %x,%x,%x.\n",
-			_GGIcolormap[closest].r,
-			_GGIcolormap[closest].g,
-			_GGIcolormap[closest].b,closest,
-			col->r,col->g,col->b
-			);
-		return closest;
-}
-
-/* Map pixel to color
- */
-int GGIunmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
-{
-	if (col==NULL || pixel>=_GGInocols)
+	if ((colormap==NULL) || (start < 0) || (start+len > nocols)) {
 		return -1;
+	}
 
-	*col=_GGIcolormap[pixel];
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
-	return 0;	
+	return _ggiSendKGICommand(vis, (int)RAMDAC_SETCLUT, vis->palette);
 }
 
-int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
-{
-	if (colormap==NULL || start+len >_GGInocols)
-		return -1;
-
-	memcpy(_GGIcolormap+start,colormap,len*sizeof(ggi_color));
-
-	return _ggiSendKGICommand(vis,(int)RAMDAC_SETCLUT,_GGIcolormap);
-}
-
+#if 0   /* we rely on generic-color's version */
 int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
-	if (colormap==NULL || start+len >_GGInocols)
+	if (colormap==NULL || start+len > 256)
 		return -1;
 
-	memcpy(colormap,_GGIcolormap+start,len*sizeof(ggi_color));
+	memcpy(colormap, vis->palette+start, len*sizeof(ggi_color));
 
 	return 0;
 }
-  
+#endif

@@ -3,6 +3,7 @@
    Generic RAMDAC via IOCTL driver
 
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -31,52 +32,43 @@
 #include "ggi-dl.h"
 #include <kgi/ioctl.h>
 
-int GGIdlinit(ggi_visual *visual,const char *version)
+int GGIdlinit(ggi_visual *vis, const char *version)
 {
-	int err,bpc;
+	int err;
 
-	/* Color mapping 
-	 */
-	bpc=LIBGGI_FB_BPC(visual);
-	if (LIBGGI_MODE(visual)->graphtype==GT_TEXT16) bpc=8;
-	if (bpc<=0) {
-		fprintf(stderr,"generic-ramdac: No BPC for this visual!\n");
+	DPRINT("generic-ramdac: Init.\n");
+
+	if ((GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR) &&
+	    (GT_DEPTH(LIBGGI_GT(vis)) > 8)) {
+		fprintf(stderr, "generic-ramdac: too many colors (%d)\n",
+			1 << GT_DEPTH(LIBGGI_GT(vis)));
 		return -1;
 	}
 
-	_GGIbpc=bpc;
-	_GGInocols=(1<<bpc);
-	DPRINT("generic-ramdac: bpc=%d nocols=%d\n",_GGIbpc,_GGInocols);
-	if (_GGInocols > 256) {
-		fprintf(stderr,"generic-ramdac: too many colors (%d)\n",
-				_GGInocols);
-		return -1;
-	}
+#if 0  /* default colormap ??? */
+	{
+		ggi_color testmap[256];
 
-	_GGIcolormap=(ggi_color *)_ggi_malloc(sizeof(ggi_color)*256);
+		err=_ggiSendKGICommand(vis, (int)RAMDAC_GETCLUT, testmap);
 
-	err=_ggiSendKGICommand(visual,(int)RAMDAC_GETCLUT,_GGIcolormap);
-	if (err<0) {
-		fprintf(stderr,"generic-ramdac: Can't get default colormap\n");
-		free(_GGIcolormap);
-		return -1;
+		if (err<0) {
+			fprintf(stderr,"generic-ramdac: Can't get "
+				"default colormap\n");
+			return -1;
+		}
 	}
+#endif
 		
-	if (LIBGGI_MODE(visual)->graphtype != GT_TEXT16) {
-		visual->opcolor->mapcolor=GGImapcolor;
-		visual->opcolor->unmappixel=GGIunmappixel;
-	}
-
-	visual->opcolor->setpalvec=GGIsetpalvec;
+#if 0  /* rely on generic-color */
 	visual->opcolor->getpalvec=GGIgetpalvec;
+#endif
+	visual->opcolor->setpalvec=GGIsetpalvec;
 
 	return GGI_DL_OPCOLOR;
 }
 
 int GGIdlcleanup(ggi_visual *visual)
 {
-	free(_GGIcolormap);
-
 	return 0;
 }
 

@@ -75,7 +75,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
 	uint32 colors[3],*bla,i;
 	uint8 *colp =(uint8 *)colors, *foo;

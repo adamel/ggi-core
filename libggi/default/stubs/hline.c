@@ -37,10 +37,10 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
 	for (;w>0;w--,x++)
-		_ggiDrawPixel(vis,x,y);
+		ggiDrawPixelNC(vis,x,y);
 	return 0;
 }
 

@@ -124,7 +124,9 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opdraw->puts=GGIputs;
 	vis->opdraw->getcharsize=GGIgetcharsize;
 
+	vis->opdraw->drawpixel_nc=GGIdrawpixel;
 	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->putpixel_nc=GGIputpixel;
 	vis->opdraw->putpixel=GGIputpixel;
 	vis->opdraw->getpixel=GGIgetpixel;
 

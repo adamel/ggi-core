@@ -38,6 +38,8 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		return -1;
 	}
 
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
+	
 	if (len > 0) {
 		UPDATE_MOD(mt, 0, 0, mt->size.x, mt->size.y);
 	}
@@ -56,79 +58,4 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 	
 	UPDATE_SYNC;
 	return 0;
-}
-
-int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
-{
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
-
-	DPRINT("display-monotext: SetPalVec(%d,%d)\n", start, len);
-	
-	if ((start < 0) || (len < 0) || (start+len > 256)) {
-		return -1;
-	}
-
-	for (; len > 0; len--, start++, colormap++) {
-		*colormap = mt->colormap[start];
-	}
-
-	return 0;
-}
-
-/* Do closest-match-mapping.
- * Note we use the sum of the squares for distance checking.
- */
-
-ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
-{
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
-
-	int closest=0;
-	int i;
-
-	uint32 closedist;
-
-	closedist = (1 << 24) * 4;
-	
-	for (i=0; i < 256; i++) {
-
-		int dr = (col->r - mt->colormap[i].r) >> 4;
-		int dg = (col->g - mt->colormap[i].g) >> 4;
-		int db = (col->b - mt->colormap[i].b) >> 4;
-
-		int dist = (dr*dr) + (dg*dg) + (db*db);
-
-		if (dist < closedist) {
-			closest = i;
-			closedist = dist;
-		}
-
-		if (closedist == 0) {
-			/* direct hit */
-			break;
-		}
-	}
-
-	DPRINT("display-monotext: mapcolor %02x%02x%02x -> %02x%02x%02x.\n",
-		col->r >> 8, col->g >> 8, col->b >> 8,
-		mt->colormap[closest].r >> 8, mt->colormap[closest].g >> 8,
-		mt->colormap[closest].b >> 8);
-
-	return closest;
-}
-
-/* Map pixel to color
- */
-
-int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
-{
-	MonotextHook *mt = LIBGGI_PRIVATE(vis);
-
-	if ((col == NULL) || (pixel >= 256)) {
-		return -1;
-	}
-
-	*col = mt->colormap[pixel];
-
-	return 0;	
 }

@@ -45,7 +45,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int width)
 	return 0;
 }
 
-int _GGIdrawhline(ggi_visual *vis,int x,int y,int width)
+int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int width)
 {
 	gl_hline(x,y,x+width-1,LIBGGI_GC_FGCOLOR(vis));
 	return 0;

@@ -1,8 +1,3 @@
-_ggiSetupMode
-_ggiZapMode
-_ggiOpenDL
-_DPRINT
-
 ggiInit
 ggiExit
 ggiPanic
@@ -59,10 +54,6 @@ ggiSetGammaMap
 ggiSetOrigin
 ggiGetOrigin
 
-_ggiDrawPixel
-_ggiDrawHLine
-_ggiDrawVLine
-
 ggiPutc
 ggiPuts
 ggiGetCharSize
@@ -100,5 +91,13 @@ ggiGetc
 ggiDBGetNumBuffers
 ggiDBGetBuffer
 
+ggiPutPixelNC
+ggiDrawPixelNC
+ggiDrawHLineNC
+ggiDrawVLineNC
+
+_ggiOpenDL
 _ggiAddDL
+_ggiZapMode
 _ggiSendKGICommand
+_DPRINT

@@ -26,14 +26,14 @@
  * limit the area blit to the parent at ggiFlush() time.
  */
 
-int _GGIdrawpixel(ggi_visual *vis, int x, int y)
+int GGIdrawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	UPDATE_MOD(ph, x, y, 1, 1);
 	
-	if ((err = ph->mem_opdraw->_drawpixel(vis, x, y)) < 0) {
+	if ((err = ph->mem_opdraw->drawpixel_nc(vis, x, y)) < 0) {
 		return err;
 	}
 
@@ -49,6 +49,21 @@ int GGIdrawpixel(ggi_visual *vis, int x, int y)
 	UPDATE_MOD(ph, x, y, 1, 1);
 	
 	if ((err = ph->mem_opdraw->drawpixel(vis, x, y)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIputpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
+{ 
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(ph, x, y, 1, 1);
+	
+	if ((err = ph->mem_opdraw->putpixel_nc(vis, x, y, col)) < 0) {
 		return err;
 	}
 
@@ -103,12 +118,12 @@ int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
  
 /* (!!! FIXME: some of these are confused) */
 
-int _GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
 	
-	err = ph->mem_opdraw->_drawhline(vis, x, y, w);
+	err = ph->mem_opdraw->drawhline_nc(vis, x, y, w);
 
 	if (! err) {
 		palemuTransfer(vis, x, y, w, 1);
@@ -148,14 +163,14 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	return err;
 }
 
-int _GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+int GGIdrawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 	int err;
 	
 	UPDATE_MOD(ph, x, y, 1, h);
 	
-	if ((err = ph->mem_opdraw->_drawvline(vis, x, y, h)) < 0) {
+	if ((err = ph->mem_opdraw->drawvline_nc(vis, x, y, h)) < 0) {
 		return err;
 	}
 

@@ -59,6 +59,10 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			strcpy(arguments, "");
 			return 0;
 		case 2:
+			strcpy(apiname, "generic-color");
+			strcpy(arguments, "");
+			return 0;
+		case 3:
 			if(SVGA_PRIV(vis)->ismodex)
 				return -1;
 			
@@ -159,6 +163,12 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = modeinfo->linewidth;
 	}
 
+	/* set up palette */
+	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
+		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
+					sizeof(ggi_color));
+	}
+
 /* virt.x != visible.x should be possible with this,
    but currently it doesn't work. */
 #if 0
@@ -209,14 +219,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	/*vis->opdraw->setorigin=GGIsetorigin;*/
 	
 	if (visinfo->ismodex) {
-		vis->opdraw->drawpixel=GGIdrawpixel;
+		vis->opdraw->putpixel_nc=GGIputpixel_nc;
 		vis->opdraw->putpixel=GGIputpixel;
 		vis->opdraw->getpixel=GGIgetpixel;
-		vis->opdraw->_drawpixel=_GGIdrawpixel;
+		vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
+		vis->opdraw->drawpixel=GGIdrawpixel;
+		vis->opdraw->drawhline_nc=GGIdrawhline_nc;
 		vis->opdraw->drawhline=GGIdrawhline;
-		vis->opdraw->_drawhline=_GGIdrawhline;
+		vis->opdraw->drawvline_nc=GGIdrawvline_nc;
 		vis->opdraw->drawvline=GGIdrawvline;
-		vis->opdraw->_drawvline=_GGIdrawvline;
 		vis->opdraw->drawbox=GGIdrawbox;
 		vis->opdraw->puthline=GGIputhline;
 		vis->opdraw->gethline=GGIgethline;

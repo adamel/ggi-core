@@ -21,16 +21,15 @@ DLLDIR=$(shell pwd)/dll
 
 MFLAGS=DLLDIR=$(DLLDIR)
 
-SUBDIRS=stubs text_16 text_32 linear_1 linear_4 linear_8 linear_16 linear_24 linear_32
+SUBDIRS=stubs text_16 text_32 linear_1 linear_4 linear_8 linear_16 \
+	linear_24 linear_32 color
 
 ifeq ($(TARG_kgi),on)
 SUBDIRS += linmm_banked
 endif
 
 ifeq ($(TARG_kgi),on)
-SUBDIRS += ramdac gamma ioctl
-else
-SUBDIRS +=
+SUBDIRS += ramdac ioctl
 endif
 
 include $(LIBGGI_TOPLEVEL)/Makerules

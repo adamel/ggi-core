@@ -42,17 +42,17 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 	switch(num) {
 
-	case 0:
-		strcpy(apiname, "display-trueemu");
+	case 0: strcpy(apiname, "display-trueemu");
 		return 0;
 
-	case 1:
-		strcpy(apiname, "generic-stubs");
+	case 1: strcpy(apiname, "generic-stubs");
 		return 0;
 
-	case 2:
-		sprintf(apiname, "generic-linear-%d", 
+	case 2: sprintf(apiname, "generic-linear-%d", 
 			GT_SIZE(LIBGGI_GT(vis)));
+		return 0;
+
+	case 3: strcpy(apiname, "generic-color");
 		return 0;
 	}
 
@@ -141,15 +141,16 @@ static int do_setmode(ggi_visual *vis)
 
 	*th->mem_opdraw = *vis->opdraw;
 
-	vis->opdraw->_drawpixel=_GGIdrawpixel;
-	vis->opdraw->_drawhline=_GGIdrawhline;
-	vis->opdraw->_drawvline=_GGIdrawvline;
+	vis->opdraw->drawpixel_nc=GGIdrawpixel_nc;
 	vis->opdraw->drawpixel=GGIdrawpixel;
-	vis->opdraw->drawline=GGIdrawline;
+	vis->opdraw->drawhline_nc=GGIdrawhline_nc;
 	vis->opdraw->drawhline=GGIdrawhline;
+	vis->opdraw->drawvline_nc=GGIdrawvline_nc;
 	vis->opdraw->drawvline=GGIdrawvline;
+	vis->opdraw->drawline=GGIdrawline;
 
 	vis->opdraw->putc=GGIputc;
+	vis->opdraw->putpixel_nc=GGIputpixel_nc;
 	vis->opdraw->putpixel=GGIputpixel;
 	vis->opdraw->puthline=GGIputhline;
 	vis->opdraw->putvline=GGIputvline;

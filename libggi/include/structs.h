@@ -92,37 +92,6 @@ typedef struct ggi_visual {
 	ggi_mutex	  mutex;	/* Lock when changing.. */
 	struct ggi_visual *next;	/* Next one in the list... */
 
-	/* Miscellaneous data items [22/40] */
-	ggi_flags	flags;	/* Flags */
-	int		fd;	/* File descriptor of device/fifo/file */
-	int		select_fd;/* Filedescriptor that apps can 
-				     select() on */
-	ggi_event_mask	evmask;
-
-	ggi_mode	*mode;		/* Current mode */
-	ggi_pixelformat	*pixfmt;	/* Format of the pixels */
-	ggi_gc		*gc;		/* Graphics context */
-	ggi_db_list	*app_dbs;	/* List of public DBs */
-	ggi_db_list	*priv_dbs;	/* List of private DBs */
-	void		*evqueue;	/* Event queue */
-	ggi_dlhandle_l	*dlhandle;	/* Handles to dynamic libs */
-	void		*targetpriv;	/* Target private data */
-	void		*helperpriv;	/* Helper private data */
-	void		*genericpriv;	/* Generic library private data */
-	void		*hwdrvpriv;	/* HW-driver private data */
-
-	ggi_frame	d_frame_num;	/* Current display frame */
-	ggi_frame	r_frame_num;	/* Current read frame */
-	ggi_frame	w_frame_num;	/* Current write frame */
-	int		origin_x;	/* Current origin */
-	int		origin_y;
-
-	/* Quick access pointers for the linear-* libraries */
-	ggi_directbuffer *r_frame;
-	ggi_directbuffer *w_frame;
-
-	void	*miscdummy[18];		/* For future expansion */
-
 	/* Operation structs [4/10] */
 	struct ggi_visual_opdisplay *opdisplay;	/* Display open/mode setting */
 	struct ggi_visual_opcolor   *opcolor;	/* Color & Palette Ops */
@@ -138,6 +107,44 @@ typedef struct ggi_visual {
 	ggi_extlist	*extlist;	/* Pointer to array of private data */
 
 	void	*extdummy[6];		/* For future expansion */
+
+	/* Miscellaneous data items [26/40] */
+	ggi_flags	flags;	/* Flags */
+	int		fd;	/* File descriptor of device/fifo/file */
+	int		select_fd;/* Filedescriptor that apps can 
+				     select() on */
+	ggi_event_mask	evmask;
+
+	ggi_mode	*mode;		/* Current mode */
+	ggi_pixelformat	*pixfmt;	/* Format of the pixels */
+	ggi_gc		*gc;		/* Graphics context */
+	ggi_db_list	*app_dbs;	/* List of public DBs */
+	ggi_db_list	*priv_dbs;	/* List of private DBs */
+	void		*evqueue;	/* Event queue */
+	ggi_dlhandle_l	*dlhandle;	/* Handles to dynamic libs */
+
+	void		*targetpriv;	/* Target private data */
+	void		*helperpriv;	/* Helper private data */
+	void		*genericpriv;	/* Generic library private data */
+	void		*hwdrvpriv;	/* HW-driver private data */
+	void		*colorpriv;	/* Color library private data */
+
+	ggi_frame	d_frame_num;	/* Current display frame */
+	ggi_frame	r_frame_num;	/* Current read frame */
+	ggi_frame	w_frame_num;	/* Current write frame */
+	int		origin_x;	/* Current origin */
+	int		origin_y;
+
+	/* Quick access pointers for the linear-* libraries */
+	ggi_directbuffer *r_frame;
+	ggi_directbuffer *w_frame;
+
+	ggi_color	*palette;	/* Current palette */
+	ggi_float	gamma_red;	/* Current gamma settings */
+	ggi_float	gamma_green;
+	ggi_float	gamma_blue;
+
+	void	*miscdummy[14];		/* For future expansion */
 } ggi_visual;
 
 #define GGI_DL_ERROR		0x80000000
@@ -242,7 +249,7 @@ struct ggi_visual_opcolor {
 	void	*dummy_color[4];	/* Place holder */
 
 /*------- Section: Gamma (4/10 slots) -------------*/
-	/* Set the gamma value */
+	/* Get the gamma value */
 	int (*getgamma)(ggi_visual *vis,ggi_float *gamma_red,
 			ggi_float *gamma_green,
 			ggi_float *gamma_blue);
@@ -255,7 +262,6 @@ struct ggi_visual_opcolor {
 
 	/* Set the gamma map explicitly */
 	int (*setgammamap)(ggi_visual *vis,int start,int len,ggi_color *map);
-
 
 	void	*dummy_gamma[6];	/* Place holder */
 };
@@ -301,9 +307,10 @@ struct ggi_visual_opdraw {
 	int (*putpixel)(ggi_visual *vis,int x,int y,ggi_pixel pixel);
 	int (*getpixel)(ggi_visual *vis,int x,int y,ggi_pixel *pixel);
 
-	int (*_drawpixel)(ggi_visual *vis,int x,int y);
+	int (*drawpixel_nc)(ggi_visual *vis,int x,int y);
+	int (*putpixel_nc)(ggi_visual *vis,int x,int y,ggi_pixel pixel);
 
-	void	*dummy_pixel[6];	/* Place holders */
+	void	*dummy_pixel[5];	/* Place holders */
 
 /*------- Section: Simple Line graphics (9/15 slots) -------------*/
 	int (*drawline)(ggi_visual *vis,int xs,int ys,int xe,int ye);
@@ -316,8 +323,8 @@ struct ggi_visual_opdraw {
 	int (*putvline)(ggi_visual *vis,int x,int y,int width,void *buffer);
 	int (*getvline)(ggi_visual *vis,int x,int y,int width,void *buffer);
 
-  	int (*_drawhline)(ggi_visual *vis,int x,int y,int width);
-	int (*_drawvline)(ggi_visual *vis,int x,int y,int width);
+  	int (*drawhline_nc)(ggi_visual *vis,int x,int y,int width);
+	int (*drawvline_nc)(ggi_visual *vis,int x,int y,int width);
 
 	void	*dummy_line[6];		/* Place holders */
 

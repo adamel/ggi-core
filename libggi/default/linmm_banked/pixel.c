@@ -40,12 +40,22 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int _GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	/* Supports only 8, 16, 32 bit modes -- 
 	   impossible to pixel nonaligned */ 
 	memcpy(BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP),
 	       &LIBGGI_GC_FGCOLOR(vis), (1 << LOGBYTPP));
+
+	return 0;
+}
+
+int GGIputpixel_nc(ggi_visual *vis,int x, int y, ggi_pixel color)
+{ 
+	/* Supports only 8, 16, 32 bit modes -- 
+	   impossible to pixel nonaligned */ 
+	memcpy(BANKFB + ((y * LIBGGI_FB_WIDTH(vis) + x) << LOGBYTPP),
+	       &color, (1 << LOGBYTPP));
 
 	return 0;
 }

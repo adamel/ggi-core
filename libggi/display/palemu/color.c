@@ -38,6 +38,8 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		return -1;
 	}
 
+	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
+
 	if (len > 0) {
 		UPDATE_MOD(ph, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 	}
@@ -50,78 +52,4 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 	
 	UPDATE_SYNC;
 	return 0;
-}
-
-int GGIgetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
-{
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
-
-	DPRINT("display-palemu: SetPalVec(%d,%d)\n", start, len);
-	
-	if ((start < 0) || (len < 0) || (start+len > 256)) {
-		return -1;
-	}
-
-	for (; len > 0; len--, start++, colormap++) {
-		*colormap = ph->palette[start];
-	}
-
-	return 0;
-}
-
-/* Do closest-match-mapping.
- * Note we use the sum of the squares for distance checking.
- */
-
-ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
-{
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
-
-	int closest=0, i;
-
-	uint32 closedist = (1 << 24) * 4;
-	
-
-	for (i=0; i < 256; i++) {
-
-		int dr = (col->r - ph->palette[i].r) >> 4;
-		int dg = (col->g - ph->palette[i].g) >> 4;
-		int db = (col->b - ph->palette[i].b) >> 4;
-
-		int dist = (dr*dr) + (dg*dg) + (db*db);
-
-		if (dist < closedist) {
-			closest = i;
-			closedist = dist;
-		}
-
-		if (closedist == 0) {
-			/* direct hit */
-			break;
-		}
-	}
-
-	DPRINT("display-palemu: mapcolor %02x%02x%02x -> %02x%02x%02x.\n",
-		col->r >> 8, col->g >> 8, col->b >> 8,
-		ph->palette[closest].r >> 8, 
-		ph->palette[closest].g >> 8,
-		ph->palette[closest].b >> 8);
-
-	return closest;
-}
-
-/* Map pixel to color
- */
-
-int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
-{
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
-
-	if ((col == NULL) || (pixel >= 256)) {
-		return -1;
-	}
-
-	*col = ph->palette[pixel];
-
-	return 0;	
 }

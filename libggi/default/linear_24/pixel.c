@@ -41,7 +41,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int _GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	uint8 *adr;ggi_pixel col;
  
@@ -51,6 +51,19 @@ int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 	adr[0]=col;
 	adr[1]=(col>>=8);
 	adr[2]=col>>8;
+
+	return 0;
+}
+
+int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+{ 
+	uint8 *adr;
+
+	adr=(uint8 *)LIBGGI_CURWRITE(vis)+(y*LIBGGI_FB_R_STRIDE(vis)+x*3);
+
+	adr[0]=col;
+	adr[1]=(col>>=8);
+	adr[2]=(col>>8);
 
 	return 0;
 }

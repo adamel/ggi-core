@@ -59,7 +59,7 @@ int GGIdrawvline(ggi_visual *vis,int x,int y,int h)
   return 0;
 }
 
-int _GGIdrawvline(ggi_visual *vis,int x,int y,int h)
+int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int h)
 {
 	uint8 *pixpt;
 	unsigned int w=LIBGGI_FB_WIDTH(vis);
@@ -109,7 +109,7 @@ int GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
 }
 
 
-int _GGIputvline(ggi_visual *vis,int x,int y,int h,void *buff)
+int GGIputvline_nc(ggi_visual *vis,int x,int y,int h,void *buff)
 {
   uint8 *pixpt, *buffer=(uint8 *)buff;
   unsigned int w=LIBGGI_FB_WIDTH(vis);

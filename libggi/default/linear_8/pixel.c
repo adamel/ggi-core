@@ -35,9 +35,16 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int _GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	*((uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+x)=LIBGGI_GC_FGCOLOR(vis);
+
+	return 0;
+}
+
+int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+{ 
+	*((uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+x)=(col&0xff);
 
 	return 0;
 }

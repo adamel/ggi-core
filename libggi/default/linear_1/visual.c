@@ -45,17 +45,18 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	/* puts is inherited from the generic stubs */
 
 	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->_drawpixel=_GGIdrawpixel;
+	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
 	visual->opdraw->putpixel=GGIputpixel;
+	visual->opdraw->putpixel_nc=GGIputpixel_nc;
 	visual->opdraw->getpixel=GGIgetpixel;
 
 	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->_drawhline=_GGIdrawhline;
+	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
 	visual->opdraw->puthline=GGIputhline;
 	visual->opdraw->gethline=GGIgethline;
 
 	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->_drawvline=_GGIdrawvline;
+	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
 	visual->opdraw->putvline=GGIputvline;
 	visual->opdraw->getvline=GGIgetvline;
 

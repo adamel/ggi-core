@@ -50,7 +50,7 @@ int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-int _GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
 	int i;
 	uint32 *fb=(uint32 *)LIBGGI_CURWRITE(vis);

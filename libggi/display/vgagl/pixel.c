@@ -27,6 +27,13 @@
 /* draw/get/put a single pixel */
 /*******************************/
 
+int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
+{
+	gl_setpixel(x,y,LIBGGI_GC_FGCOLOR(vis));
+
+	return 0;
+}
+
 int GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
 	/* This already clips right. */
@@ -37,9 +44,9 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int _GGIdrawpixel(ggi_visual *vis,int x,int y)
-{
-	gl_setpixel(x,y,LIBGGI_GC_FGCOLOR(vis));
+int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+{ 
+	gl_setpixel(x,y,col);
 
 	return 0;
 }

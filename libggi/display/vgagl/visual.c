@@ -40,26 +40,26 @@ int GGIdlinit(ggi_visual *visual,const char *args)
 
 	/* Generic drawing
 	 */
+	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
 	visual->opdraw->drawpixel=GGIdrawpixel;
+	visual->opdraw->putpixel_nc=GGIputpixel_nc;
 	visual->opdraw->putpixel=GGIputpixel;
 	visual->opdraw->getpixel=GGIgetpixel;
-	visual->opdraw->_drawpixel=_GGIdrawpixel;
 
+	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
 	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->_drawhline=_GGIdrawhline;
 	visual->opdraw->gethline=GGIgethline;
 	visual->opdraw->puthline=GGIputhline;
 
+	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
 	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->_drawvline=_GGIdrawvline;
 	visual->opdraw->getvline=GGIgetvline;
 	visual->opdraw->putvline=GGIputvline;
 	
-	visual->opdraw->fillscreen=GGIfillscreen;
-
 	visual->opdraw->drawbox=GGIdrawbox;
 	visual->opdraw->putbox=GGIputbox;
 	visual->opdraw->getbox=GGIgetbox;
+	visual->opdraw->fillscreen=GGIfillscreen;
 
 	/* 
 	visual->opdraw->putc=GGIputc;

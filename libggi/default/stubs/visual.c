@@ -31,32 +31,19 @@
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
-	/* Color mapping
-	 */
-
-	visual->opcolor->mapcolor=GGImapcolor;
-	visual->opcolor->unmappixel=GGIunmappixel;
-	visual->opcolor->packcolors=GGIpackcolors;
-	visual->opcolor->unpackpixels=GGIunpackpixels;
-
-	/**** 2D ops ****/
-	/* Positioning is not supported...
-	 */
-
 	/* Generic drawing
 	 */
-	visual->opdraw->fillscreen=GGIfillscreen;
-
 	visual->opdraw->putc=GGIputc;
 	visual->opdraw->puts=GGIputs;
 	visual->opdraw->getcharsize=GGIgetcharsize;
 
+	visual->opdraw->putpixel=GGIputpixel;
 	visual->opdraw->drawpixel=GGIdrawpixel;
+	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
 	visual->opdraw->drawhline=GGIdrawhline;
+	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
 	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->_drawpixel=_GGIdrawpixel;
-	visual->opdraw->_drawhline=_GGIdrawhline;
-	visual->opdraw->_drawvline=_GGIdrawvline;
+	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
 	visual->opdraw->drawbox=GGIdrawbox;
 	visual->opdraw->drawline=GGIdrawline;
 	
@@ -70,8 +57,9 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 
 	visual->opdraw->copybox=GGIcopybox;
 	visual->opdraw->crossblit=GGIcrossblit;
+	visual->opdraw->fillscreen=GGIfillscreen;
 
-	return GGI_DL_OPCOLOR|GGI_DL_OPDRAW;
+	return GGI_DL_OPDRAW;
 }
 
 int GGIdlcleanup(ggi_visual *visual)

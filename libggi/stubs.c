@@ -24,6 +24,11 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.17  1998/08/13 14:30:48  ajapted
+ *	Two far-reaching changes:  1) Reworked non-clipping routines to have the
+ *	suffix "_nc", and added a putpixel_nc to opdraw.  2) Updated some stuff
+ *	(especially fbdev) to work with the new generic-color library.
+ *	
  *	Revision 1.16  1998/08/13 01:56:04  marcus
  *	Added ggiGetSelectFD()
  *	
@@ -313,11 +318,14 @@ int ggiFillscreen(ggi_visual *vis)
 { return vis->opdraw->fillscreen(vis); }
 
 
+int ggiDrawPixelNC(ggi_visual *vis,int x,int y)
+{ return vis->opdraw->drawpixel_nc(vis,x,y); }
+
 int ggiDrawPixel(ggi_visual *vis,int x,int y)
 { return vis->opdraw->drawpixel(vis,x,y); }
 
-int _ggiDrawPixel(ggi_visual *vis,int x,int y)
-{ return vis->opdraw->_drawpixel(vis,x,y); }
+int ggiPutPixelNC(ggi_visual *vis,int x,int y,ggi_pixel col)
+{ return vis->opdraw->putpixel_nc(vis,x,y,col); }
 
 int ggiPutPixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { return vis->opdraw->putpixel(vis,x,y,col); }
@@ -330,11 +338,11 @@ int ggiGetPixel(ggi_visual *vis,int x,int y,ggi_pixel *col)
 int ggiDrawLine(ggi_visual *vis,int x,int y,int xe,int ye)
 { return vis->opdraw->drawline(vis,x,y,xe,ye); }
 
+int ggiDrawHLineNC(ggi_visual *vis,int x,int y,int w)
+{ return vis->opdraw->drawhline_nc(vis,x,y,w); }
+
 int ggiDrawHLine(ggi_visual *vis,int x,int y,int w)
 { return vis->opdraw->drawhline(vis,x,y,w); }
-
-int _ggiDrawHLine(ggi_visual *vis,int x,int y,int w)
-{ return vis->opdraw->_drawhline(vis,x,y,w); }
 
 int ggiPutHLine(ggi_visual *vis,int x,int y,int w,void *buf)
 { return vis->opdraw->puthline(vis,x,y,w,buf); }
@@ -343,11 +351,11 @@ int ggiGetHLine(ggi_visual *vis,int x,int y,int w,void *buf)
 { return vis->opdraw->gethline(vis,x,y,w,buf); }
 
 
+int ggiDrawVLineNC(ggi_visual *vis,int x,int y,int h)
+{ return vis->opdraw->drawvline_nc(vis,x,y,h); }
+
 int ggiDrawVLine(ggi_visual *vis,int x,int y,int h)
 { return vis->opdraw->drawvline(vis,x,y,h); }
-
-int _ggiDrawVLine(ggi_visual *vis,int x,int y,int h)
-{ return vis->opdraw->_drawvline(vis,x,y,h); }
 
 int ggiPutVLine(ggi_visual *vis,int x,int y,int h,void *buf)
 { return vis->opdraw->putvline(vis,x,y,h,buf); }
