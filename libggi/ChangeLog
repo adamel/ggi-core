@@ -4,6 +4,13 @@
 	Fixed fbdev target to compile on 2.0 kernels. Someone with the
 	apropriate hardware might want to try whether it works.
 
+	* programs/demos/cube3d.c:
+	Fixed inlining.
+	Use INT_MAX and INT_MIN instead of hardcoded values.
+
+	* programs/demos/warp-ggi/readtga.c:
+	Declare inline functions as also static.
+
 1999-05-05 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/linvtsw/visual.c:
