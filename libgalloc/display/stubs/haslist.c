@@ -186,7 +186,6 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		       GT_DEPTH(mode.graphtype));
 		rc |= (GT_SCHEME(minmode->graphtype) != 
 		       GT_SCHEME(mode.graphtype));
-                return 4;
         }       /* if */
 
 	if (rc == GALLOC_OK) goto done;
