@@ -1,6 +1,3 @@
-/*
-This file is just for testing purpose
-*/
 #include "config.h"
 #include <ggi/gg.h>
 
