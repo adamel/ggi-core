@@ -622,11 +622,6 @@ default/text_32/Makefile
 default/ilbm/Makefile
 default/planar/Makefile
 default/iplanar_2p/Makefile
-demos/Makefile
-demos/monitest/Makefile
-demos/titler/Makefile
-demos/vr/Makefile
-demos/warp-ggi/Makefile
 extensions/Makefile
 extensions/misc/Makefile
 extensions/misc/ggimisc/Makefile
@@ -635,6 +630,13 @@ extensions/misc/display/X/Makefile
 extensions/misc/display/svgalib/Makefile
 extensions/misc/demos/Makefile
 extensions/test/Makefile
+demos/Makefile
+demos/monitest/Makefile
+demos/titler/Makefile
+demos/vr/Makefile
+demos/warp-ggi/Makefile
+doc/Makefile
+doc/man/Makefile
 libggi.conf
 extensions/misc/libggimisc.conf
 )
