@@ -41,7 +41,7 @@ void  *ggLockCreate(void)
 	
 	if ((ret = malloc(sizeof(pthread_mutex_t))) != NULL) {
 		if (pthread_mutex_init(ret, NULL) != 0) {
-			free(ret);
+			free((void*)ret);
 			return (void *) NULL;
 		}
 	}
