@@ -873,10 +873,10 @@ tmp1, compound, taghead, tmp2, state, privstate)
 							 tmp1->master, 
 							 state, privstate);
 				if (tmp1->res_state & GA_STATE_MODIFIED) {
-					reset_reqres(reqlist, request, tmp1);
+					reset_reqres(request, reqlist, tmp1);
 				}	/* if */
 			}	/* if */
-		} else { 
+		} else {
 			if (at_farthest) {
 				farthest = tmp1;
 				/* Take a snapshot for the result */
@@ -885,8 +885,8 @@ tmp1, compound, taghead, tmp2, state, privstate)
 				at_farthest = 1;
 			}	/* if */
 
-			tmp1 = tmp1->next; 
-			if(ggiGAIsCap(tmp1)) tmp1 = tmp1->next; 
+			tmp1 = tmp1->next;
+			if(ggiGAIsCap(tmp1)) tmp1 = tmp1->next;
 		}	/* if-else */
 	}	/* while */
 	if (tmp2 == NULL) rc = GALLOC_EUNAVAILABLE;
