@@ -63,6 +63,21 @@
 # endif
 #endif
 
+/* KGIcon compability */
+#ifndef KGICON_PROBE
+# define KGICON_PROBE		_IOR('F', 0xe8, int)
+#endif
+#ifndef KGICON_PROBE_MAGIC
+# define KGICON_PROBE_MAGIC	0x0049474b
+#endif
+#ifndef DRIVER_GETINFO
+struct kgi_driver {
+	char manufact[64], model[64];
+	int version;
+};
+# define DRIVER_GETINFO		_IOR(0x00, 0x00, struct kgi_driver)
+#endif
+
 
 static int refcount = 0;
 static int vtnum;
@@ -538,19 +553,24 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 	
 	priv->fb_ptr = NULL;
+	priv->need_modedb = 1;
 	priv->flags = 0;
+
+	priv->orig_reds = NULL;
+
 	priv->dohalt = 1;
 	priv->autoswitch = 1;
 	priv->switchpending = 0;
 	priv->ismapped = 1;
 	priv->doswitch = NULL;
+
+	priv->iskgi = 0;
 	priv->accel = NULL;
 	priv->have_accel = 0;
 	priv->accelpriv = NULL;
 	priv->mmioaddr = NULL;
 	priv->flush = NULL;
 	priv->idleaccel = NULL;
-	priv->orig_reds = NULL;
 
 	/* handle args */
 	while (args && *args && isspace(*args)) args++;
@@ -721,19 +741,22 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 #endif
 
 	{
-		int iskgi,rc;
-		iskgi=0;
-		rc=ioctl(LIBGGI_FD(vis), 0x800446e8, &iskgi);
-		if (!rc&&iskgi==0x0049474b) {
-			struct info {
-				char manuf[64],model[64];
-				int version;
-			} info;
-			GGIDPRINT("display-fbdev: Detected KGI driver.\n");
-			rc=ioctl(LIBGGI_FD(vis), 0x80840000, &info);
-			if (!rc)
-				GGIDPRINT("display-fbdev: KGI driver by %s, type %s, version %08x.\n",
-					info.manuf,info.model,info.version);
+		int rc, iskgi = 0;
+
+		rc = ioctl(LIBGGI_FD(vis), KGICON_PROBE, &iskgi);
+		if (rc == 0 && iskgi== KGICON_PROBE_MAGIC) {
+			struct kgi_driver info;
+
+			GGIDPRINT_MISC("display-fbdev: Detected KGI driver.\n");
+			priv->iskgi = 1;
+			priv->need_modedb = 0;
+
+			rc = ioctl(LIBGGI_FD(vis), DRIVER_GETINFO, &info);
+			if (!rc) {
+				GGIDPRINT_MISC("display-fbdev: KGI driver by %s, type %s, version %08x.\n",
+					       info.manufact, info.model,
+					       info.version);
+			}
 		}
 	}
 
