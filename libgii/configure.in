@@ -278,6 +278,19 @@ fi
 
 GGI_CHECK_TYPES
 
+QUAD_SYMBOLS=""
+if test "$have_64bit_int" = "yes"; then
+	AC_CC_CAN_INT64
+	if test "$ac_cc_can_int64" = "no"; then
+		# We need quad!
+		QUAD_SYMBOLS="
+`cat ${top_srcdir}/gg/EXPSYMS.quad`"
+	fi
+fi
+
+AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ac_cc_can_int64" = "no")
+AC_SUBST(QUAD_SYMBOLS)
+
 
 if test "$ac_cv_header_sys_time_h" = "yes"; then
   TIMEVAL_INCLUDE='#include <sys/time.h>'
@@ -956,6 +969,7 @@ AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_FILES([Makefile
 lib/Makefile
 gg/Makefile
+gg/EXPSYMS
 gg/ggtick/Makefile
 gii/Makefile
 input/Makefile

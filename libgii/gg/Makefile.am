@@ -60,27 +60,25 @@ EXTRA_DIST =
 
 include $(srcdir)/quad/quad.am
 
-if OS_SOLARIS
+if NEED_QUAD
 extra_src = $(quad_src)
-GGEXPSYMS = EXPSYMS.quad
 else   
 extra_src =   
-GGEXPSYMS = EXPSYMS
-endif # OS_SOLARIS
+endif # NEED_QUAD
 
 libgg_la_SOURCES = $(cleanup_src) $(cpuid_src) conf.c debug.c dl.c \
 		init.c misc.c parse.c string.c time.c \
 		$(extra_src) $(dl_src) $(memdebug_src) $(mutex_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 1:0:0 -no-undefined \
-	-export-symbols $(srcdir)/$(GGEXPSYMS)
+	-export-symbols $(top_builddir)/gg/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
 			dl_win32.c win32lock.c task.c ptsched.c win32sched.c \
 			sigsched.c cleanup_stubs.c cleanup_win32.c
 
-EXTRA_DIST += EXPSYMS EXPSYMS.quad cleanup.h cpuid.h gglock.h \
+EXTRA_DIST += EXPSYMS.in EXPSYMS.quad cleanup.h cpuid.h gglock.h \
 	misc_win32.c plat.h
 
 DIST_SUBDIRS = ggtick
