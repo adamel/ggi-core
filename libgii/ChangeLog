@@ -1,3 +1,8 @@
+1999-02-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/xwin/input.c:
+	Don't undefine the cursor when we exit rel-mouse mode.
+
 1999-02-10 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gg/dlptlock.c:
