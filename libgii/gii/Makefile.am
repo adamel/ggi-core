@@ -1,6 +1,6 @@
 INCLUDES = -DBUILDING_LIBGII -I$(top_srcdir)/include -I$(top_srcdir)/gg \
 	-I$(top_builddir)/include $(extra_includes)
-libgii_la_LIBADD = -L../gg -lgg $(SELECTLIBS)
+libgii_la_LIBADD = $(top_builddir)/gg/libgg.la $(SELECTLIBS)
 
 lib_LTLIBRARIES = libgii.la
 
