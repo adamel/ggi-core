@@ -150,7 +150,7 @@ int GGI_X_putbox_draw(ggi_visual *vis, int x, int y, int w, int h, const void *d
 #warning 1,2,4-bit support needed.
 	ximg = XCreateImage(priv->disp, priv->vilist[priv->viidx].vi->visual,
 			    (unsigned)LIBGGI_PIXFMT(vis)->depth, ZPixmap, 0,
-			    data, (unsigned)w, (unsigned)h, 8, 0);
+			    (char *)data, (unsigned)w, (unsigned)h, 8, 0);
 	y = GGI_X_WRITE_Y;
 
 #ifdef GGI_LITTLE_ENDIAN
