@@ -188,7 +188,7 @@ int ggiGAExit(void)
 		_gallocLibIsUp--;
 		return 0;
 	}	/* if */
-	
+
 	rc = ggiExtensionUnregister(_gallocID);
 	ggFreeConfig(_gallocConfigHandle);
 
@@ -238,11 +238,11 @@ int ggiGADetach(ggi_visual_t vis)
 
 	GALLOCDPRINT_CORE("ggiGADetach(%p) called\n", vis);
 
-	rc = ggiExtensionDetach(vis, _gallocID);
-	if (rc != 0) return rc;
-
 	cur_reslist = GA_RESLIST(vis);
 	priv = LIBGGI_GALLOCEXT(vis)->priv;
+
+	rc = ggiExtensionDetach(vis, _gallocID);
+	if (rc != 0) return rc;
 
 	/* Free the currently active request structure
 	 * if not already.
