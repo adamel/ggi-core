@@ -153,9 +153,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 						MEMLIB_PRIV(vis)->memptr);
 				}
 			}
-		}
+		} else 
 #endif
-		else if (strncmp(args,"pointer",7)==0)
+		if (strncmp(args,"pointer",7)==0)
 		{
 			MEMLIB_PRIV(vis)->memptr = argptr;
 			if (MEMLIB_PRIV(vis)->memptr)
