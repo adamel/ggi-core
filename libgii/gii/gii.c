@@ -47,7 +47,7 @@
 
 
 /* Static variables */
-static int giiorigincount = 0x100;
+static uint32	_gii_origin_count = 0x100;
 
 
 /*
@@ -471,7 +471,7 @@ struct gii_input *_giiInputAlloc(void)
 	ret->next = ret->prev = ret;	/* Ring structure ... self<->self */
 	ret->dlhand = NULL;
 
-	ret->origin = giiorigincount++;
+	ret->origin = _gii_origin_count++;
 
 	ret->maxfd = 0;
 	FD_ZERO(&(ret->fdset));
@@ -643,12 +643,12 @@ struct gii_input *giiOpen(const char *input,...)
 
 		GIIDPRINT_LIBS("giiOpen adding \"%s\", \"%s\", %p\n",
 			       target, args, argptr);
-
+		
 		/* Leave space for up to 256 subsystems ...
 		   I don't think we will wrap around - will we ? */
-		giiorigincount += 0x100;	/* Start at next boundary */
-		giiorigincount &= ~0x0ff;
-		giiorigincount &= ~GII_EV_ORIGIN_SENDEVENT;
+		_gii_origin_count += 0x100;	/* Start at next boundary */
+		_gii_origin_count &= ~0x0ff;
+		_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
 
 		inp->dlhand = _giiLoadDL(target, NULL);
 		GIIDPRINT_LIBS("_giiLoadDL returned %p\n", inp->dlhand);
@@ -869,7 +869,7 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 		if (curr->GIIsendevent) {
 			if (event->any.target == GII_EV_TARGET_ALL) {
 				curr->GIIsendevent(curr, event);
-			} else if (event->any.target == curr->origin) {
+			} else if ((event->any.target&0x100) == curr->origin) {
 				return curr->GIIsendevent(curr, event);
 			}
 		}
