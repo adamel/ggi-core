@@ -246,7 +246,7 @@ dnl Checks for library functions.
 dnl Must undefine select here :-(
 unset ac_cv_func_select
 AC_CHECK_FUNCS(select pipe dlopen fcntl signal sigaction readlink sched_yield \
-	inet_aton strncat strncpy snprintf)
+	inet_aton strncat strncpy snprintf atexit on_exit)
 
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
@@ -294,6 +294,17 @@ elif test "x$ac_cv_func_GetSystemTime" = "xyes"; then
   AC_DEFINE(GG_CURTIME_DEFINED)
 else
   GG_CURTIME="void ggCurTime(struct timeval *);"
+fi
+
+
+if test "x$ac_cv_func_atexit" = "xno"; then
+  if test "x$ac_cv_func_on_exit" = "xyes"; then
+     GG_ATEXIT="#define atexit(f) on_exit((void (*)(int,void*))f,NULL)"
+  else
+     AC_MSG_ERROR(No atexit alternative on this system.)
+  fi
+else
+  GG_ATEXIT=""
 fi
 
 if test "x$ac_cv_func_select" = "xno"; then
@@ -683,6 +694,7 @@ AC_SUBST(GGI_32)
 AC_SUBST(GGI_ENDIAN)
 AC_SUBST(GG_USLEEP)
 AC_SUBST(GG_CURTIME)
+AC_SUBST(GG_ATEXIT)
 
 AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(FILTERSUBDIRS)

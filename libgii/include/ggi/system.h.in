@@ -71,4 +71,6 @@ __BEGIN_DECLS
 @GG_CURTIME@
 __END_DECLS
 
+@GG_ATEXIT@
+
 #endif /* _GGI_SYSTEM_H */
