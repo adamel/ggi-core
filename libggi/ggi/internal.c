@@ -235,17 +235,16 @@ void _ggi_build_palette(ggi_color *pal, int num)
 	for (i=0; i < num; i++) {
 
 		/* When num < (1 << depth), we interpolate the values so
-		 * that we still get a good range (including white !).
-		 * There's probably a better way; if you know it,
-		 * enlighten me !
+		 * that we still get a good range.  There's probably a
+		 * better way...
 		 */
 		
 		int j = i * ((1 << depth) - 1) / (num - 1);
 		int r, g, b;
 		
 		b = j & bmask;  j >>= bnum;
-		g = j & gmask;  j >>= gnum;
-		r = j & rmask;
+		r = j & rmask;  j >>= rnum;
+		g = j & gmask;
 
 		pal[i].r = r * 0xffff / rmask;
 		pal[i].g = g * 0xffff / gmask;
