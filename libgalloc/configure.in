@@ -209,13 +209,16 @@ dnl See if stuff is available for build of terminfo target
 if test "x$build_terminfo_target" != "xno"; then
   curseslib=""
   AC_CHECK_HEADER(ncurses.h,
-	[AC_DEFINE(HAVE_NCURSES_H)
+	[AC_DEFINE([HAVE_NCURSES_H], [1],
+		[Define if you have the <ncurses.h> header file.])
 	curseslib="ncurses"],[
-  AC_CHECK_HEADER(ncurses/ncurses.h,
-	[AC_DEFINE(HAVE_NCURSES_NCURSES_H)
+  AC_CHECK_HEADER([ncurses/ncurses.h],
+	[AC_DEFINE([HAVE_NCURSES_NCURSES_H], [1],
+		[Define if you have the <ncurses/ncurses.h> header file.])
 	curseslib="ncurses"],[
   AC_CHECK_HEADER(curses.h,
-	[AC_DEFINE(HAVE_CURSES_H)
+	[AC_DEFINE([HAVE_CURSES_H], [1],
+		[Define if you have the <curses.h> header file.])
 	curseslib="curses"],[
 	build_terminfo_target="no"])])])
   if test -n "$curseslib"; then
@@ -281,12 +284,15 @@ dnl ========================================================================
 dnl System specific things
 
 if test "x$USE_SYMBOL_UNDERSCORE" = "xyes"; then
-  AC_DEFINE(SYMBOL_UNDERSCORE)
+  AC_DEFINE([SYMBOL_UNDERSCORE], [1],
+		[Define if symbols are prefixed with underscore])
 fi
 
 AM_CONDITIONAL(MEMDEBUG, test "$use_memdebug" = "yes")
 if test "$use_memdebug" = "yes"; then
-  AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
+  AC_CHECK_LIB(c, __malloc_hook,
+	AC_DEFINE([HAVE_MALLOC_HOOK], [1],
+		[Define if your libc has a __malloc_hook]))
 fi
 
 
@@ -369,10 +375,11 @@ AC_SUBST(ggi_sysconfdir_to_libdir)
 AC_SUBST(ggi_sysconfdir)
 AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
-AC_DEFINE_UNQUOTED(GALLOCTAGLEN,$TAGLEN)
-AC_DEFINE_UNQUOTED(GALLOCPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(GALLOCCONFFILE,"$galloc_conffile")
-AC_DEFINE_UNQUOTED(GALLOCCONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir")
+AC_DEFINE_UNQUOTED([GALLOCTAGLEN],$TAGLEN, [The length of the tag])
+AC_DEFINE_UNQUOTED([GALLOCPATHTAG],"$PATHTAG", [Tag to identify path to $galloc_conffile])
+AC_DEFINE_UNQUOTED([GALLOCCONFFILE],"$galloc_conffile", [Name of LibGAlloc master config file])
+AC_DEFINE_UNQUOTED([GALLOCCONFDIR],"$PATHTAG$static_sysconfdir/$ggi_subdir",
+		[Tag plus path to config dir])
 
 AM_CONFIG_HEADER(config.h)
 
