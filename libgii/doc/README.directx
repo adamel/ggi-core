@@ -1,0 +1,32 @@
+README for Win32 Direct-X port of libGGI.
+Created: 8 Jul 2001 by John Fortin (fortinj@attglobal.net)
+Updated:
+
+
+Quick Installation Guide
+========================
+
+I) Software needed:
+	- Cygwin for Win32 (www.cygwin.com)
+	    (Installing all packages from setup.exe is recommended)	
+	- Automake (Select from cygwin install)
+	- Autoconf (select form cygwin install)
+	- Perl for Cygwin (needed for automake) (select from cygwin install)
+	- DirectX SDK 6.1 of newer 
+		(http://download.microsoft.com/download/win2000pro/dx8asdk/8.0a/W9X2KMe/EN-US/DX8a_SDK.exe)
+    	
+II) Compilation:
+	- from libgii directory
+		./autogen.sh
+		./configure --without-x --with-directx
+		make all
+		make install
+	- libs and headers will be installed into /usr/local/lib and 
+          /usr/local/include.
+
+III) Notes:
+	- libGII must be build prior to libGGI
+	- This target cannot be used without libGGI
+	- A Native Win32 version using MingW will be forthcoming.
+	
+		
