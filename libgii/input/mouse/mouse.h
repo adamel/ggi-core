@@ -27,7 +27,7 @@
 #define MAX_PACKET_BUF	128
 
 typedef struct {
-	char *names[5];				  /* Case insensitive names */
+	char *names[8];				  /* Case insensitive names */
 	int (*parser)(gii_input *, uint8 *, int); /* Parser function */
 	int min_packet_len;
 } parser_type;
