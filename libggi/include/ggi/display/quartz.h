@@ -79,8 +79,10 @@ typedef struct {
 
 	gii_input	*inp;
 
+	int enableUserResize;
+
 	/* functions for use of extensions */
-	int (*updateWindowContext)(ggi_visual *vis);
+	int (*updateWindowContext)(ggi_visual *vis, int manualrefresh);
 } ggi_quartz_priv;
 
 
@@ -99,7 +101,8 @@ typedef struct {
 #define GGI_WINDOW_TITLEBORDER		15
 
 /* functions for use of extensions */
-#define GGI_quartz_updateWindowContext(vis)	QUARTZ_PRIV(vis)->updateWindowContext(vis)
+#define GGI_quartz_updateWindowContext(vis, refresh)	\
+		QUARTZ_PRIV(vis)->updateWindowContext(vis, refresh)
 
 
 #endif /* _GGI_DISPLAY_QUARTZ_H */
