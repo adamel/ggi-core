@@ -1026,7 +1026,6 @@ if test -n "$GG_EXTRA_SYMBOLS"; then
 	$mkdir_p gg
 	echo "$GG_EXTRA_SYMBOLS" > gg/EXPSYMS.extra
 	GG_EXTRA_SYMBOLS=gg/EXPSYMS.extra
-	GGSUBDIRS="lib $GGSUBDIRS"
 else
 	GG_EXTRA_SYMBOLS=/dev/null
 fi
@@ -1035,6 +1034,7 @@ AC_SUBST_FILE(GG_EXTRA_SYMBOLS)
 dnl Check if we need to build the "replace" convenience library
 
 if test -n "$gg_link_with_replace"; then
+	GGSUBDIRS="lib $GGSUBDIRS"
 	REPLACELIB="-L\$(top_builddir)/gg/lib -lreplace"
 	AC_SUBST(REPLACELIB)
 fi
