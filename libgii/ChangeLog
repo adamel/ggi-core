@@ -1,3 +1,8 @@
+1999-05-25 Andreas Beck [becka@ggi-project.org]
+	
+	* filter/mouse.c:
+	Completely restructured. File loading still missing but prepared.
+
 1999-05-24 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gg/conf.c:

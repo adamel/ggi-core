@@ -1,9 +1,9 @@
 /* $Id$
 ******************************************************************************
 
-   Filter-mouse - generic mouse event generator.
+   Filter-mouse - generic mouse event translaator.
 
-   Copyright (C) 1998 Andreas Beck      [becka@ggi-project.org]
+   Copyright (C) 1999 Andreas Beck      [becka@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -25,6 +25,7 @@
 ******************************************************************************
 */
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -33,105 +34,61 @@
 static void send_devinfo(gii_input *inp);
 
 enum maptype { 
-	MAP_NONE, 
-	MAP_KEY_TO_BUTTON,
-	MAP_KEY_TO_REL,
-	MAP_KEY_TO_ABS,
-	MAP_ACCELERATE
+	MAP_KEY,
+	MAP_REL,
+	MAP_ABS,
+	MAP_BUTTON
+};
+
+enum axis {
+	AX_X,
+	AX_Y,
+	AX_Z,
+	AX_WHEEL
+};
+
+struct transform {
+	enum axis axis;
+	double factor,treshold,higher;
 };
 
 typedef struct mapping_entry {
 
 	struct mapping_entry *next;
 
-	enum maptype type;
-	uint32	number;		/* key/axis */
+	enum maptype from;
 	uint32	modifier_mask;	/* all modifiers in mask */
 	uint32	modifier_value;	/* must match value */
-	uint32	to;		/* key/axis */
-	sint32	speed;		/* ticks to go */
+	union	{
+		struct key {
+			uint32 button, label, symbol;
+		} key;
+		enum axis axis;
+		int button;
+	} fromdata;
+	enum maptype to;
 	union {
-		struct accel {
-			int treshold,linear,quadratic;
-		} accel[4];
-	} priv;
+		struct transform trans;
+		int button;
+	} todata;
 } mapping_entry;
 
-static mapping_entry test[]= {
+mapping_entry test={ 
+	NULL,
+	MAP_KEY,
+	0,0,
 	{
-		NULL,
-		MAP_KEY_TO_BUTTON,
-		
-		GIIK_Enter,
-		(1<<GII_KM_ALT),
-		(1<<GII_KM_ALT),
-
-		GII_PBUTTON_LEFT,
-		0,
+		{0xffff,0xffff,0xffff}
 	},
+	MAP_BUTTON,
 	{
-		NULL,
-		MAP_KEY_TO_REL,
-
-		GIIK_Left,
-		(1<<GII_KM_ALT),
-		(1<<GII_KM_ALT),
-
-		0,
-		-1,
-	},
-	{
-		NULL,
-		MAP_KEY_TO_REL,
-
-		GIIK_Right,
-		(1<<GII_KM_ALT),
-		(1<<GII_KM_ALT),
-
-		0,
-		1,
-	},
-	{
-		NULL,
-		MAP_KEY_TO_REL,
-
-		GIIK_Up,
-		(1<<GII_KM_ALT),
-		(1<<GII_KM_ALT),
-
-		1,
-		-1,
-	},
-	{
-		NULL,
-		MAP_KEY_TO_REL,
-
-		GIIK_Down,
-		(1<<GII_KM_ALT),
-		(1<<GII_KM_ALT),
-
-		1,
-		1,
-	},
-	{
-		NULL,
-		MAP_ACCELERATE,
-		
-		0,
-		0,0,
-		0,0,
-		{
-			{	{ 0, 400,   0 },
-				{ 0, 400,   0 },
-				{ 0, 400,   0 },
-				{ 0, 400,   0 }
-			}
-		}
+		5
 	}
 };
 
 typedef struct {
 	mapping_entry *entry;
+	uint32 modifiers;
 } fmouse_priv;
 
 static void
@@ -148,64 +105,34 @@ fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 	_giiEvQueueAdd(inp, &ev);
 }
 
-static void
-fmouse_send_pmoveall(gii_input *inp, uint8 type, sint32 x, sint32 y, sint32 z, sint32 w)
-{
-	gii_event ev;
-
-	_giiEventBlank(&ev, sizeof(gii_pmove_event));
-	ev.pmove.type = type;
-	ev.pmove.size = sizeof(gii_pmove_event);
-	ev.pmove.origin = inp->origin;
-	ev.pmove.target = GII_EV_TARGET_ALL;
-	ev.pmove.x = x;
-	ev.pmove.y = y;
-	ev.pmove.z = z;
-	ev.pmove.wheel = w;
-	_giiEvQueueAdd(inp, &ev);
-}
-
-static void
-fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
-{
-	int x,y,z,w;
-	x=y=z=w=0;
-	switch(nr)
-	{ case 0:
-	  default:
-		x = speed;break;
-	  case 1:
-		y = speed;break;
-	  case 2:
-		z = speed;break;
-	  case 3:
-		w = speed;break;
-	}
-	fmouse_send_pmoveall(inp, type, x, y, z, w);
-}
-
 #define abs(x) (x<0 ? -x : x)
 
-void doaccel(gii_input *inp,gii_event *event,struct accel *acc)
-{
-	int x,w,erg[4];
-	
-	for (x=0;x<4;x++) {
-		w=0;
-		switch(x) {
-			case 0:w=event->pmove.x;break;
-			case 1:w=event->pmove.y;break;
-			case 2:w=event->pmove.z;break;
-			case 3:w=event->pmove.wheel;break;
-		}
-		erg[x]=abs(w)<acc[x].treshold ? 0 : 
-		       (double)w*acc[x].linear/100.0 +
-		       (double)w*abs(w)*acc[x].quadratic/10000.0;
+static sint32 getaxis(gii_pmove_event *move,enum axis axis) {
+	switch(axis) {
+		case AX_X:	return move->x;
+		case AX_Y:	return move->y;
+		case AX_Z: 	return move->z;
+		case AX_WHEEL:	return move->wheel;
 	}
-	fmouse_send_pmoveall(inp, evPtrRelative, 
-				erg[0], erg[1], erg[2], erg[3]);
-	return;
+	return 0;	/* shouldn't happen. */
 }
+
+static void setaxis(gii_pmove_event *move,enum axis axis,sint32 value) {
+	switch(axis) {
+		case AX_X:	move->x=value;
+		case AX_Y:	move->y=value;
+		case AX_Z: 	move->z=value;
+		case AX_WHEEL:	move->wheel=value;
+	}
+}
+
+static sint32 gettrans(struct transform *tf,double invalue) {
+	return invalue*tf->factor+
+		(fabs(invalue)>tf->treshold) ? invalue*tf->higher : 0 ;
+}
+
+#define HASREL 1
+#define HASABS 2
 
 static int
 GII_fmouse_handler(gii_input *inp, gii_event *event)
@@ -213,7 +140,10 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 	fmouse_priv   *priv = inp->priv;
 	mapping_entry *entry;
 	int ret = 0;
+	int has = 0;
+	int invalue=0;
 	static int di_sent=0;
+	gii_pmove_event pmrel,pmabs;
 	
 	if (di_sent==0) { di_sent=1;send_devinfo(inp); }
 	
@@ -222,70 +152,98 @@ GII_fmouse_handler(gii_input *inp, gii_event *event)
 		return 0;	/* avoid recursion ! */
 	GIIDPRINT_MISC("filter-mouse: Real check.\n");
 
-	entry = priv->entry;
-	while (entry) {
-		switch (entry->type) {
-		case MAP_KEY_TO_BUTTON:
-			if ((event->any.type==evKeyPress ||
-			     event->any.type==evKeyRelease) &&
-			    event->key.sym==entry->number &&
-			    (event->key.modifiers & entry->modifier_mask)
-			    == entry->modifier_value) {
-				fmouse_send_pbutton(inp, event->any.type
-						    == evKeyRelease
-						    ? evPtrButtonRelease
-						    : evPtrButtonPress,
-						    entry->to);
-				GIIDPRINT_MISC("filter-mouse:Have Key-to-button.\n");
-			}
-			break;
-		case MAP_KEY_TO_REL:
-			if ((event->any.type==evKeyPress ||
-			       event->any.type==evKeyRepeat) &&
-			    event->key.sym==entry->number &&
-			    (event->key.modifiers & entry->modifier_mask)
-			    == entry->modifier_value) {
-				fmouse_send_pmove(inp, evPtrRelative,
-						  entry->to, entry->speed);
-				GIIDPRINT_MISC("filter-mouse:Have Key-to-Rel Press.\n");
-			}
-			break;
-		case MAP_KEY_TO_ABS:
-			if ((event->any.type==evKeyPress ||
-			     event->any.type==evKeyRepeat) &&
-			    event->key.sym==entry->number &&
-			    (event->key.modifiers & entry->modifier_mask) 
-			    == entry->modifier_value ) {
-				fmouse_send_pmove(inp, evPtrAbsolute,
-						  entry->to, entry->speed);
-				GIIDPRINT_MISC("filter-mouse:Have Key-to-Abs Press.\n");
-			}
-			break;
-		case MAP_ACCELERATE:
-			{
-				if ((event->any.type==evPtrRelative)) {
-	
-					GIIDPRINT_MISC("filter-mouse:Have accelerate.\n");
-					doaccel(inp, event, entry->priv.accel);
-					ret=1; /* Eat old event */
-				}
-			}
-			break;
-		default:
-			GIIDPRINT_MISC("filter-mouse: illegal mapping.\n");
-			break;
+	if (event->any.type==evKeyPress  ||
+	    event->any.type==evKeyRepeat ||
+	    event->any.type==evKeyRelease) {
+		priv->modifiers=event->key.modifiers;
+	}
+
+	for(entry = priv->entry;entry;entry = entry->next) {
+
+
+		GIIDPRINT_MISC("filter-mouse: Checking entry %p.\n",entry);
+		if ((priv->modifiers&entry->modifier_mask)!=
+		    entry->modifier_value) continue;	/* Modifiers are wrong. Forget it. */
+
+		switch(entry->from) {
+			case MAP_KEY: 
+				if (event->any.type==evKeyPress||
+				    event->any.type==evKeyRepeat) invalue=1;
+				else if (event->any.type==evKeyRelease) invalue=0;
+				else continue;
+				if (entry->fromdata.key.button!=GIIK_NIL&&
+				    entry->fromdata.key.button!=event->key.button) continue;
+				if (entry->fromdata.key.label!=GIIK_NIL&&
+				    entry->fromdata.key.label!=event->key.label) continue;
+				if (entry->fromdata.key.symbol!=GIIK_NIL&&
+				    entry->fromdata.key.symbol!=event->key.sym) continue;
+				break;
+			case MAP_REL:
+				if (event->any.type==evPtrRelative) 
+					invalue=getaxis(&event->pmove,entry->fromdata.axis);
+				else continue;
+				break;
+			case MAP_ABS:
+				if (event->any.type==evPtrAbsolute) 
+					invalue=getaxis(&event->pmove,entry->fromdata.axis);
+				else continue;
+				break;
+			case MAP_BUTTON:
+				if (event->any.type==evPtrButtonPress &&
+				    event->pbutton.button==entry->fromdata.button) invalue=1;
+				else if (event->any.type==evPtrButtonRelease &&
+				    event->pbutton.button==entry->fromdata.button) invalue=0;
+				else continue;
+				break;
 		}
-		entry = entry->next;
+		switch(entry->to) {
+			case MAP_REL:
+				setaxis(&pmrel,entry->todata.trans.axis,gettrans(&entry->todata.trans,invalue));
+				ret=1;has|=HASREL;
+				break;
+			case MAP_ABS:
+				setaxis(&pmabs,entry->todata.trans.axis,gettrans(&entry->todata.trans,invalue));
+				ret=1;has|=HASABS;
+				break;
+			case MAP_BUTTON:
+				fmouse_send_pbutton(inp, 
+					invalue ? evPtrButtonPress :
+						evPtrButtonRelease, 
+					entry->todata.button);
+				ret=1;
+				break;
+			default:continue; /* Something is WRONG here. */
+		}
+	}
+	GIIDPRINT_MISC("filter-mouse: Checking entry %p.\n",entry);
+
+	if (has&HASABS) {
+		_giiEvQueueAdd(inp, (gii_event *) &pmabs);
+	}
+	if (has&HASREL) {
+		_giiEvQueueAdd(inp, (gii_event *) &pmrel);
 	}
 	
+	if (ret) GIIDPRINT_MISC("filter-mouse: Eating event.\n");
+
 	return ret;
 }
 
 static int GII_fmouse_close(gii_input *inp)
 {
+	fmouse_priv   *priv = inp->priv;
+	mapping_entry *entry,*next;
+
 	GIIDPRINT_MISC("GII_fmouse_close(%p) called\n", inp);
 
-	free(inp->priv);
+	entry=priv->entry;
+	while(entry) {
+		next=entry->next;
+		free(entry);
+		entry=next;
+	}
+
+	free(priv);
 
 	return 0;
 }
@@ -326,6 +284,51 @@ static void send_devinfo(gii_input *inp)
 	_giiEvQueueAdd(inp, &ev);
 }
 
+static int fmouse_doload(const char *filename,fmouse_priv *priv) {
+
+	FILE *infile;
+	mapping_entry *new,mapbuf;
+	char buffer[2048];
+
+	GIIDPRINT_MISC("filter-keymap opening config \"%s\" called\n", 
+		       filename ? filename : "(nil)");
+	if ( NULL==(infile=fopen(filename,"r")) ) {
+		return GGI_ENOFILE;
+	}
+	while(fgets(buffer,2048,infile)) {
+		GIIDPRINT_MISC("filter-mouse should parse %s\n",buffer);
+	}
+	fclose(infile);
+	return 0;
+}
+
+static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
+
+	const char *dirname;
+	char fname[2048];
+	char appendstr[] = "/filter/mouse";
+
+	if (args&&*args) return fmouse_doload(args,priv);
+
+	dirname = ggGetUserDir();
+	if (strlen(dirname) + sizeof(appendstr) < 2048) {
+		sprintf(fname, "%s%s", dirname, appendstr);
+		if (fmouse_doload(fname,priv)
+		    == 0) {
+			return 0;
+		}
+	}
+
+	dirname = giiGetConfDir();
+	if (strlen(dirname) + sizeof(appendstr) < 2048) {
+		sprintf(fname, "%s%s", dirname, appendstr);
+		if (fmouse_doload(fname,priv)
+		    == 0) {
+			return 0;
+		}
+	}
+	return 1;	/* Failure */
+}
 
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
@@ -337,12 +340,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv = malloc(sizeof(fmouse_priv));
         if (priv == NULL) return GGI_ENOMEM;
 
-	test[0].next = &test[1];
-	test[1].next = &test[2];
-	test[2].next = &test[3];
-	test[3].next = &test[4];
-	test[4].next = &test[5];
-	priv->entry = &test[0];	/* TEST */
+	priv->entry = NULL;
+	priv->entry = &test;
+	priv->modifiers = 0;
+        fmouse_loadmap(args,priv);
 	
 	inp->priv       = priv;
 	inp->GIIhandler = GII_fmouse_handler;
