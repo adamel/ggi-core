@@ -15,7 +15,7 @@ man_MANS = ggiInit.3ggi ggiExit.3ggi ggiPanic.3ggi ggiOpen.3ggi ggiClose.3ggi \
 	ggiSetMode.3ggi ggiSetGraphMode.3ggi ggiSetTextMode.3ggi \
 	ggiCheckMode.3ggi ggiCheckGraphMode.3ggi ggiCheckTextMode.3ggi \
 	ggiGetMode.3ggi	ggiSetOrigin.3ggi \
-	ggiSetPalette.3ggi ggiGetPalette.3ggi
+	ggiSetPalette.3ggi ggiGetPalette.3ggi \
 	ggiSetGamma.3ggi ggiGetGamma.3ggi \
 	ggiMapColor.3ggi ggiUnmapPixel.3ggi \
 	ggiPackColors.3ggi ggiUnpackPixels.3ggi
