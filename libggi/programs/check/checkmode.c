@@ -142,8 +142,14 @@ static void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 			} else if (GT_DEPTH(suggest.graphtype) >
 				   GT_DEPTH(defaultgraphtypes[j])) {
 				printf(">");
+			} else if (GT_SIZE(suggest.graphtype) >
+				   GT_SIZE(defaultgraphtypes[j])){
+				printf(">");
 			} else if (GT_DEPTH(suggest.graphtype) <
 				   GT_DEPTH(defaultgraphtypes[j])) {
+				printf("<");
+			} else if (GT_SIZE(suggest.graphtype) <
+				   GT_SIZE(defaultgraphtypes[j])){
 				printf("<");
 			} else if (((suggest.visible.x < x)&&
 				    (suggest.visible.y <= y))||
@@ -491,7 +497,7 @@ static void usage(char * s)
 		   " C for success, but the virtual size changed (which is not allowed)\n"
 	       " B for impossible modes, when the suggested mode doesn't work"
 	       " either (broken),\n"
-	       " > for 'higher' graphtypes (=bitdepth) suggested,\n"
+	       " > for 'higher' graphtypes (=bitdepth or size) suggested,\n"
 	       " < for lower graphtypes\n"
 	       " ^ for lower x AND y resolution\n"
 	       " v for higher x AND y resolution\n"
