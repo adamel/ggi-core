@@ -40,12 +40,12 @@
 #include "../Linux_common/vtswitch.inc"
 
 
-int GGIkgicommand(ggi_visual *vis,int cmd,void *args)
+int GGI_suidkgi_kgicommand(ggi_visual *vis,int cmd,void *args)
 {
 	return graph_ioctl(cmd,args);
 }
 
-int GGIsetorigin(ggi_visual *vis,int x,int y)
+int GGI_suidkgi_setorigin(ggi_visual *vis,int x,int y)
 {
 	ggi_coord where;
 
@@ -58,7 +58,7 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 
 	DPRINT("GGIsetorigin:\n");
 
-	if ((err=GGIkgicommand(vis,CHIP_SETVISFRAME,&where)) != 0) {
+	if ((err=GGI_suidkgi_kgicommand(vis,CHIP_SETVISFRAME,&where)) != 0) {
 		return err;
 	}
 
@@ -69,12 +69,12 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 }
 
 #if 0
-int GGIsetsplitline(ggi_visual *vis,int y)
+int GGI_suidkgi_setsplitline(ggi_visual *vis,int y)
 {
 	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
 
 	DPRINT("GGIsetsplitline:\n");
-	return GGIkgicommand(vis,CHIP_SETSPLITLINE,y);
+	return GGI_suidkgi_kgicommand(vis,CHIP_SETSPLITLINE,y);
 }
 #endif
 
@@ -152,12 +152,12 @@ static int _GGIdomode(ggi_visual *vis)
 			       "library\n");
 	}
 		
-/*	vis->opdraw->setsplitline=GGIsetsplitline;*/
-	vis->opdraw->setorigin=GGIsetorigin;
+/*	vis->opdraw->setsplitline=GGI_suidkgi_setsplitline;*/
+	vis->opdraw->setorigin=GGI_suidkgi_setorigin;
 
 	sug.id=0;
 	do {
-		err=GGIkgicommand(vis,ACCEL_GETSUGGEST,&sug);
+		err=GGI_suidkgi_kgicommand(vis,ACCEL_GETSUGGEST,&sug);
 		if (err!=0) {
 			fprintf(stderr,"display-suidkgi: Failed getting suggestion %d err=%x\n",
 				       sug.id,err);
@@ -206,9 +206,9 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 #endif
 
 	DPRINT_CORE("DRIVER_SETGRAPHMODE:\n");
-	err=GGIkgicommand(vis,DRIVER_SETGRAPHMODE,tm);
+	err=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,tm);
 	if (err) {
-		DPRINT("%d=GGIkgicommand(vis,DRIVER_SETGRAPHMODE,%p)\n",err,tm);
+		DPRINT("%d=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,%p)\n",err,tm);
 		return err;
 	}
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(kgi_modereq));
@@ -223,7 +223,7 @@ int GGI_suidkgi_checkmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	
 	DPRINT("DRIVER_TESTMODE:\n");
-	return GGIkgicommand(vis,DRIVER_TESTMODE,tm);
+	return GGI_suidkgi_kgicommand(vis,DRIVER_TESTMODE,tm);
 }
 
 int GGI_suidkgi_getmode(ggi_visual *vis,ggi_mode *tm)
@@ -233,7 +233,7 @@ int GGI_suidkgi_getmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	
 	DPRINT("DRIVER_GETGRAPHMODE:\n");
-	return GGIkgicommand(vis,DRIVER_GETGRAPHMODE,tm);
+	return GGI_suidkgi_kgicommand(vis,DRIVER_GETGRAPHMODE,tm);
 }
 
 int GGI_suidkgi_setflags(ggi_visual *vis,ggi_flags flags)

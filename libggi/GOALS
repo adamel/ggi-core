@@ -24,7 +24,7 @@ Pr Task						Developer
 +  Add Makefile targets that package 		???
        source and binary distributions of LibGGI
 
-o  make the suidkgi target work again		becka	10%
+o  make the suidkgi target work again		becka	20%
 
 -  Check the DPRINTs for right subsystems	???
 

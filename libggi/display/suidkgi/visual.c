@@ -36,11 +36,11 @@
 
 #include "suidhook.h"
 
+int _suidtarget_dev_mem=-1;
 
 extern struct kgi_device  mydevice;
 
 static ggi_visual *_vis;  /* unix signal handlers suck ass */
-
 
 static void get_killed(int signum)
 {
@@ -52,7 +52,7 @@ static void get_killed(int signum)
 	raise(signum);
 }
 
-int GGIflush(ggi_visual *vis)
+int GGI_suidkgi_flush(ggi_visual *vis,int tryflag)
 {
 	/* Mainly here to stop those annoying '_default_error' messages
 	 * in the debugging output.
@@ -74,7 +74,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1; /* There are no FDs for suidKGI. */
 
 	shark->is_up=0;
-	shark->dev_mem=-1;
+	shark->dev_mem=_suidtarget_dev_mem=-1;
 	shark->mmap_length=0;
 
 	/* Open GII for input */
@@ -98,7 +98,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	if (iopl(3)) {perror("iopl");exit(2); }
 	DPRINT("IOPL is here.\n");
   
-	if (-1 == (shark->dev_mem = open("/dev/mem",O_RDWR))) { perror("opening /dev/mem");exit(3); }
+	if (-1 == (shark->dev_mem = _suidtarget_dev_mem = open("/dev/mem",O_RDWR))) { perror("opening /dev/mem");exit(3); }
 	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,shark->dev_mem,0xa0000);
 	DPRINT("Have mmap at %p.\n",memptr);
 

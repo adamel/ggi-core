@@ -44,6 +44,8 @@ typedef struct suid_hook
 
 } suid_hook;
 
+extern int _suidtarget_dev_mem;	/* Required as global for the KGI module */
+
 #define SUIDHOOK(vis)  ((suid_hook *) LIBGGI_PRIVATE(vis))
 
 #define VTSWITCH_VT_FD(vis)  (SUIDHOOK(vis)->vt_fd)
