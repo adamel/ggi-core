@@ -19,15 +19,11 @@ lib_LTLIBRARIES = libgg.la
 if PTLOCK
 mutex_src = ptlock.c ptsched.c task.c
 else
-if DLPTLOCK
-mutex_src = dlptlock.c dummytask.c
-else
 if WIN32LOCK
 mutex_src = win32lock.c win32sched.c task.c
 else
 mutex_src = gglock.c dummytask.c
 endif # WIN32LOCK
-endif # DLPTLOCK
 endif # PTLOCK
 
 if MEMDEBUG
@@ -90,7 +86,7 @@ libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
 libgg_la_LDFLAGS = $(extra_libraries) \
 	-version-info 0:8:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
 
-EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c \
+EXTRA_libgg_la_SOURCES = gglock.c ptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c \
 			dl_win32.c win32lock.c task.c ptsched.c win32sched.c \
 			cleanup_stubs.c cleanup_win32.c

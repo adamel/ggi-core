@@ -23,7 +23,6 @@ use_memdebug="no"
 
 have_pthreads="no"
 use_pthreads="no"
-use_dlpthreads="yes"
 mutextype="builtin"
 
 GGDLLIBS=""
@@ -143,7 +142,7 @@ build_cocoa_input=$enableval)
 
 AC_ARG_ENABLE(mutexes,
 [  --enable-mutexes=TYPE   force the kind of mutexes to use
-                            (builtin, pthread, dynpthread or win32)],
+                            (builtin, pthread or win32)],
 mutextype="$enableval")
 AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
@@ -456,21 +455,8 @@ return 1;
 }
 ],
       AC_MSG_RESULT(yes)
-      if test "$mutextype" != "dynpthread"; then
-        AC_MSG_CHECKING(if this system is known to have broken pthread mutexes)
-        if test `uname -s` = "Linux"; then
-          AC_MSG_RESULT(yes)
-          if test "$mutextype" != "pthread"; then
-            mutextype=dynpthread
-          fi
-        else
-          AC_MSG_RESULT(no)
-        fi
-      fi
-      if test "$mutextype" != "dynpthread"; then
-        mutextype=pthread
-        GGDLLIBS="$GGDLLIBS -lpthread"
-      fi
+      mutextype=pthread
+      GGDLLIBS="$GGDLLIBS -lpthread"
      ,
       AC_MSG_RESULT(no)
       if test "$host_os" = "openbsd3.0"; then
@@ -489,14 +475,11 @@ return 1;
 }
 ],
         AC_MSG_RESULT(yes) 
-        if test "$mutextype" != "dynpthread"; then
-          mutextype=pthread
-	  if test "$host_os" = "openbsd3.0"; then
+	if test "$host_os" = "openbsd3.0"; then
 		GGDLLIBS="$GGDLLIBS -pthread"
-	  else
+	else
           	GGDLLIBS="$GGDLLIBS -lc_r"
-	  fi
-        fi
+	fi
        ,
         AC_MSG_RESULT(no)
         mutextype=builtin
@@ -516,8 +499,7 @@ return 1;
 fi
 
 if test "$orig_mutextype" != "builtin" -a \
-        "$mutextype" != "pthread" -a \
-        "$mutextype" != "dynpthread"; then
+        "$mutextype" != "pthread"; then
   AC_MSG_CHECKING(for win32 critical sections)
   if test "x$ac_cv_header_windows_h" = "xyes"; then
     AC_MSG_RESULT(yes) 
@@ -530,7 +512,6 @@ fi
 
 AC_MSG_CHECKING(what kind of mutexes to use)
 AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
-AM_CONDITIONAL(DLPTLOCK, test "$mutextype" = "dynpthread")
 AM_CONDITIONAL(WIN32LOCK, test "$mutextype" = "win32")
 AM_CONDITIONAL(BUILTINLOCK, test "$mutextype" = "builtin")
 if test "$mutextype" = "builtin"; then
