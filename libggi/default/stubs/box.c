@@ -66,7 +66,7 @@ int GGI_stubs_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 	int rowadd;
 
 	if (LIBGGI_GT(vis) & GT_SUB_PACKED_GETPUT) {
-		rowadd = (w * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+		rowadd = GT_ByPPP(w, LIBGGI_GT(vis));
 	} else {
 		rowadd = w * GT_ByPP(LIBGGI_GT(vis));
 	}
@@ -103,8 +103,9 @@ int GGI_stubs_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 
 	/* Unclipped */
 
+
 	if (LIBGGI_GT(vis) & GT_SUB_PACKED_GETPUT) {
-		rowadd = (w * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+		rowadd = GT_ByPPP(w, LIBGGI_GT(vis));
 	} else {
 		rowadd = w * GT_ByPP(LIBGGI_GT(vis));
 	}
