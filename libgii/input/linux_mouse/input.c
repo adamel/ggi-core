@@ -48,13 +48,16 @@
 #define MAX_MOUSE_NAMES		8
 
 typedef struct {
+	/* Synonyms */
 	const char *names[MAX_MOUSE_NAMES];
+
+	/* The protocol name to pass to input-mouse */
+	char *name;
+	
 	/* Serial parameters.  If the mouse is not a serial mouse
 	 * (for example, a busmouse), then default_baud should be < 0.
 	 */
 	int default_baud, cflag;
-	/* The protocol name to pass to input-mouse */
-	char *name;
 } MouseType;
 
 #define C_NORM	(CREAD | CLOCAL | HUPCL)
@@ -76,44 +79,20 @@ typedef struct {
 
 static MouseType mice_types[] =
 {
-	{ { "Microsoft", "ms", NULL },
-	  B1200, C_NORM | CS7,
-	  "ms" },
-	{ { "ms3", "IntelliMouse", "mman+", NULL },
-	  B1200, C_NORM | CS7,
-	  "ms3" },
-	{ { "MouseSystems", "msc", NULL },
-	  B1200, C_NORM | CS8 | CSTOPB,
-	  "msc" },
-	{ { "Logitech", "logi", NULL },
-	  B1200, C_NORM | CS8 | CSTOPB,
-	  "logi" },
-	{ { "MMSeries", "mm", NULL },
-	  B1200, C_NORM | CS8 | PARENB | PARODD,
-	  "logi" },
-	{ { "sun", NULL },
-	  B1200, C_NORM | CS8 | CSTOPB,
-	  "sun" },
-	{ { "MouseMan", "mman", NULL },
-	  B1200, C_NORM | CS7,
-	  "mman" },
-	{ { "BusMouse", "bm", NULL },
-	  -1, 0,
-	  "sun" },
-	{ { "PS/2", "ps2", NULL },
-	  -1, 0,
-	  "ps2" },
-	{ { "mmanps2", "MouseManPlusPS/2", NULL },
-	  -1, 0,
-	  "mmanps2" },
-	{ { "imps2", "IMPS/2", NULL },
-	  -1, 0,
-	  "imps2" },
+    {{ "Microsoft", "ms", NULL }, "ms", B1200, C_NORM|CS7 },
+    {{ "ms3", "IntelliMouse", "mman+", NULL }, "ms3", B1200, C_NORM|CS7 },
+    {{ "MouseSystems", "msc", NULL }, "msc", B1200, C_NORM|CS8|CSTOPB },
+    {{ "Logitech", "logi", NULL }, "logi", B1200, C_NORM|CS8|CSTOPB },
+    {{ "MMSeries", "mm", NULL }, "logi", B1200, C_NORM|CS8|PARENB|PARODD },
+    {{ "Sun", NULL }, "sun", B1200, C_NORM|CS8|CSTOPB },
+    {{ "MouseMan", "mman", NULL }, "mman", B1200, C_NORM|CS7 },
+    {{ "BusMouse", "bm", NULL }, "sun", -1, 0 },
+    {{ "PS/2", "ps2", NULL }, "ps2", -1, 0 },
+    {{ "mmanps2", "MouseManPlusPS/2", NULL }, "mmanps2", -1, 0 },
+    {{ "imps2", "IMPS/2", NULL }, "imps2", -1, 0 },
 
-	/* Terminator */
-	{ { NULL },
-	  -1, 0,
-	  NULL }
+    /* Terminator */
+    {{ NULL }, NULL, -1, 0 }
 };
 
 
@@ -237,7 +216,16 @@ static char *parse_field(char *dst, int max, char *src)
 }
 
 
-static inline int get_from_file(char *fname, char *protname, char *mdev)
+static void trunc_to_word(char *fromfile)
+{
+	while (*fromfile && ! isspace((int) *fromfile)) {
+		fromfile++;
+	}
+	fromfile[0] = 0;
+}
+
+
+static int get_from_file(char *fname, char *protname, char *mdev)
 {
 	FILE *fp;
 	const char *options[] = { "mouse", "mdev", NULL };
@@ -252,6 +240,48 @@ static inline int get_from_file(char *fname, char *protname, char *mdev)
 	fclose(fp);
 
 	return 0;
+}
+
+
+static void libvga_to_options(char *str, char *options)
+{
+	char buf[MAX_OPTLEN];
+	int len;
+
+	options[0] = 0;
+
+	/* skip protocol name */
+	while (*str && ! isspace((int) *str)) {
+		str++;
+	}
+
+	/* handle the libvga options */
+	while (sscanf(str, " %s%n", buf, &len) == 1) {
+		
+		if (strcasecmp(buf, "SetRTS") == 0) {
+			strcat(options, "r1");
+		} else
+		if (strcasecmp(buf, "ClearRTS") == 0) {
+			strcat(options, "r0");
+		} else
+		if (strcasecmp(buf, "LeaveRTS") == 0) {
+			/* nothing to do */
+		} else
+		if (strcasecmp(buf, "SetDTR") == 0) {
+			strcat(options, "d1");
+		} else
+		if (strcasecmp(buf, "ClearDTR") == 0) {
+			strcat(options, "d0");
+		} else
+		if (strcasecmp(buf, "LeaveDTR") == 0) {
+			/* nothing to do */
+		} else {
+			fprintf(stderr, "linux-mouse: Unknown libvga "
+				"mouse option `%s'.\n", buf);
+		}
+
+		str += len;
+	}
 }
 
 
@@ -304,13 +334,28 @@ static void parse_mouse_specifier(char *spec, char *protname,
  		if (strlen(udir) + strlen(appendstr) < 2048) {
 			strcpy(fname, udir);
 			strcat(fname, appendstr);
-			if (get_from_file(fname, protname,
-					  devname) == 0) return ;
+			if (get_from_file(fname, protname, devname) == 0) {
+				trunc_to_word(protname);
+				trunc_to_word(devname);
+				return;
+			}
 		}
+
 		/* FIXME - try <confdir>/input-linux-mouse when we have a 
 		   way to get <confdir> */
+		   
 		if (get_from_file("/etc/vga/libvga.config",
-				  protname, devname) == 0) return;
+				  protname, devname) == 0) {
+			if (strlen(options) == 0) {
+				libvga_to_options(protname, options);
+			}
+			trunc_to_word(protname);
+			trunc_to_word(devname);
+			return;
+		}
+		
+		/* looks like we failed -- use default */
+		strcpy(protname, "ms");
 	}
 }
 
@@ -394,6 +439,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	/* parse the mouse specifier */
 	parse_mouse_specifier(spec, protname, devname, options);
 	parse_options(options, &baud, &dtr, &rts);
+	DPRINT_MISC("linux_mouse: prot=`%s' dev=`%s' opts=`%s'\n",
+		    protname, devname, options);
 
 	if (strlen(protname) > MAX_OPTLEN) {
 		return GGI_EARGINVAL;
@@ -438,4 +485,3 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	return 0;
 }
-
