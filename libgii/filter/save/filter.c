@@ -23,17 +23,23 @@
 */
 
 #include <stdlib.h>
+#include <stdio.h>
 
 #include <ggi/internal/gii-dl.h>
 
+enum outtype { STDOUT,FIL,PIPE };
+
 typedef struct save_state {
 	struct gii_input *inp;
-	/* FIXME ! File handle etc. */
+	FILE *output;
+	enum outtype type;
 } save_state;
 
 static void save_do(gii_input *inp,gii_event *event)
 {
 	save_state   *state=inp->priv;
+	
+	fwrite(event,event->any.size,1,state->output);
 }
 
 gii_event_mask GII_save_poll(struct gii_input *inp)
@@ -80,6 +86,11 @@ int GII_save_close(gii_input *inp)
 {
 	save_state   *state=inp->priv;
 
+	switch(state->type)
+	{ case FIL: fclose(state->output);
+	  case PIPE: pclose(state->output);
+	  default: break;
+	}
 	giiClose(state->inp);	/* Get rid of old inputlib */
 
 	free(state);
@@ -119,6 +130,25 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	state->inp=argptr;
+	state->output=stdout;
+	state->type=STDOUT;
+	
+	if (args) {
+		if (*args=='|') {
+			state->output=popen(args+1,"w");
+			state->type=PIPE;
+		}
+		else 		{
+			state->output=fopen(args  ,"w"); /* Maybe better "a" ? */
+			state->type=FIL;
+		}
+	}
+
+	if (!state->output) {
+		fprintf(stderr,"Couldn't open %s. Falling back to stdout.\n",args);
+		state->output=stdout;
+		state->type=STDOUT;
+	}
 	
 	/* We leave these on the default handlers
 	 *	inp->GIIgeteventmask=_GIIstdgeteventmask;

@@ -126,6 +126,20 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 	printf("Doing test of input-stdin.\n");
+	for(x=0;x<5;x++)
+	{
+		tval.tv_sec = 0;
+		tval.tv_usec = 100000*x;
+		test_gii_poll(inp,&tval);
+	}
+	printf("Now adding save filter.\n");
+	if ((inp=giiOpen("filter-save:test",inp)) == NULL) {
+		fprintf(stderr,
+			"%s: unable to open filter-save, exiting.\n",
+			argv[0]);
+		giiExit();
+		exit(1);
+	}
 	for(x=0;x<10;x++)
 	{
 		tval.tv_sec = 0;
