@@ -150,7 +150,7 @@
  * and GIIUC_Delete, but they get #defined far below
  * from here. Thus use the hardcoded ASCII values. */
 #define GIIK_Enter		0x0d
-#define GIIK_Delete		0x1b
+#define GIIK_Delete		0x7f
 
 #define GIIK_Break		GII_KEY(GII_KT_SPEC, 5)
 
