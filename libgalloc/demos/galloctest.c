@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   Demo of the Galloc extension.
+   Demo of the LibGAlloc extension.
 
    Authors:	2001 Christoph Egger	[Christoph_Egger@t-online.de]
   
@@ -186,6 +186,7 @@ cleanup:
 
 	printf("galloctest: call ggiGAReleaseList\n");
 	rc = ggiGAReleaseList(vis, &r1);
+
 	printf("galloctest: done - rc: %i\n", rc);
 
 #if 1

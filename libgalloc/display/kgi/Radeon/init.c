@@ -51,6 +51,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	gapriv->check = GALLOC_Kgi_Radeon_Check;
 	gapriv->set = GALLOC_Kgi_Radeon_Set;
 	gapriv->reset_privstate = kgi_Radeon_galloc_reset_checkstate;
+	gapriv->migrate_privstate = kgi_Radeon_galloc_migrate_checkstate;
 
 	/* Stubs target functions are fine for the rest. */
 

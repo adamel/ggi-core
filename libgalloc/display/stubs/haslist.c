@@ -186,8 +186,7 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		       GT_DEPTH(mode.graphtype));
 		rc |= (GT_SCHEME(minmode->graphtype) != 
 		       GT_SCHEME(mode.graphtype));
-		if (rc != GALLOC_OK) rc = GALLOC_EFAILED;
-                return rc;
+                return 4;
         }       /* if */
 
 	if (rc == GALLOC_OK) goto done;
@@ -198,12 +197,12 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
         rc = ggiCheckMode(vis, &mode);
 
 	if (rc == GALLOC_OK) {
-		res->res_state |= GA_STATE_MODIFIED;
+		ggiGAFlagModified(res);
 		memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-		if (!ggiGAIsCap(res->next)) return rc;
+		if (!ggiGAIsCap(res->next)) return 0;
 		res->next->res_state |= GA_STATE_MODIFIED;
 		memcpy(ggiGAGetGGIMode(res->next), &mode, sizeof(ggi_mode));
-		return rc;
+		return 0;
 	}
 	
         /* Now we try again, using the adjusted values that came 
@@ -247,13 +246,13 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
  done:	  
 	res->res_state |= GA_STATE_MODIFIED;
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
-	if (!ggiGAIsCap(res->next)) return rc;
+	if (!ggiGAIsCap(res->next)) return (rc ? 0 : 2);
 	res->next->res_state |= GA_STATE_MODIFIED;
 	memcpy(ggiGAGetGGIMode(res->next), &mode, sizeof(ggi_mode));
-	return rc;
+	return (rc ? 0 : 2);
 	
 uncheck:
-	return 2;
+	return 0;
 }
 
 
@@ -297,8 +296,9 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 	LIB_ASSERT(ggiGA_TYPE(head) == GA_RT_FRAME);
 	LIB_ASSERT(head->priv != NULL);
 
-	/* For now, we should not be getting any rechecks. */
-        LIB_ASSERT (command != GA_CB_RECHECK);
+        if (command == GA_CB_POSTCHECK) return 0;
+        if (command == GA_CB_UNCHECK) return 0;
+        if (command == GA_CB_RECHECK) return 0;
 
 	/* Storage type checks were handled by precheck */
 
@@ -318,13 +318,9 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 
 	res_p->size.area.x = mode->virt.x;
 	res_p->size.area.y = mode->virt.y;
+	ggiGAFlagModified(res);
 
-	if (command != GA_CB_POSTCHECK) goto nomark;
-
-	/* Here we would use the storage manager */
-
- nomark:
-	return GALLOC_OK;
+	return 0;
  fail:
-	return GALLOC_EFAILED;
+	return 4;
 }

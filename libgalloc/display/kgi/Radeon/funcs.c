@@ -60,9 +60,37 @@ int kgi_Radeon_galloc_reset_checkstate(ggi_visual_t vis,
 
 	state->mode = NULL;
 	state->haslist = NULL;
-	pstate->vram_used = 0;
-	pstate->vram_available = kpriv->fb_size;
+	if(pstate->vram) rm_list_exit(&(pstate->vram));
+	rm_list_init(&(pstate->vram));
 
+	return GALLOC_OK;
+}
+
+int kgi_Radeon_galloc_migrate_checkstate(ggi_visual_t vis, 
+					 struct ggiGA_template_state *state,
+					 void *privstate,
+					 ggiGA_resource_list from,
+					 ggiGA_resource_list to) {
+	struct kgi_radeon_galloc_container_t *pstate;
+	int idx;
+
+	pstate = privstate;
+
+	fprintf(stderr, "privstate = %p\n", pstate);
+	fprintf(stderr, "migrating from %p to %p (rl is %p)\n",
+		from, to, pstate->vram);
+
+	if (!pstate->vram) goto skip;
+
+	for (idx = 0; idx < pstate->vram->count; idx++) {
+		rm_range_t *r;
+		r = pstate->vram->range + idx;
+		r->attribute.owner = 
+			ggiGAHandle(to, from, r->attribute.owner);
+	}
+	fprintf(stderr, "migrated %i owners\n", idx);
+
+ skip:
 	return GALLOC_OK;
 }
 
@@ -74,6 +102,7 @@ int GALLOC_Kgi_Radeon_Check(ggi_visual_t vis, ggiGA_resource_list request,
 	struct kgi_radeon_galloc_container_t pstate;
 	int rc;
 
+	pstate.vram = NULL;
 	kgi_Radeon_galloc_reset_checkstate(vis, &state, &pstate);
 
 	rc = ggiGACheck_template(vis, request, result, &state, &pstate);
@@ -89,6 +118,7 @@ int GALLOC_Kgi_Radeon_Set(ggi_visual_t vis, ggiGA_resource_list request,
 	struct kgi_radeon_galloc_container_t pstate;
 	int rc;
 
+	pstate.vram = NULL;
 	kgi_Radeon_galloc_reset_checkstate(vis, &state, &pstate);
 
 	rc = ggiGASet_template(vis, request, result, &state, &pstate);

@@ -30,7 +30,7 @@
 
 
 #include <ggi/internal/internal.h>
-
+#include <ggi/mmutil.h>
 
 
 
@@ -44,6 +44,7 @@
 	res->res_state |= GA_STATE_NORESET | GA_STATE_NOCHANGE;
 #define ggiGAFlagFailed(res) res->res_state |= GA_STATE_FAILED
 #define ggiGAFlagSuccess(res) res->res_state &= ~GA_STATE_FAILED
+#define ggiGAFlagModified(res) res->res_state |= GA_STATE_MODIFIED
 
 /* Copy properties of a resource structure. Properties of the destination
  * resource structure is overwritten then. So you are warned.
@@ -338,6 +339,9 @@ maxdepth = cap_depth;							\
 }
 
 
+/* Stuff from storage.c */
+void ggiGA_mode2rm (ggi_mode *resmode, rm_range_t *rm, int falign, int lalign);
+void ggiGA_visdb2rm (ggi_visual *vis, rm_range_t *rm, char *fb);
 
 /* The "for internal use only" stubs.
  */

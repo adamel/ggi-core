@@ -26,6 +26,8 @@ use_memdebug="no"
 dnl Targets
 build_stubs_target="yes"
 build_x_target="no"
+build_kgi_targets="auto"
+dnl build_libkgi_target="auto"
 build_libkgi_target="no"
 build_fbdev_target="no"
 build_terminfo_target="no"
@@ -39,6 +41,7 @@ AC_PROG_CPP
 AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
+AC_PROG_RANLIB
 
 AC_LIBTOOL_WIN32_DLL
 AM_PROG_LIBTOOL
@@ -72,12 +75,16 @@ AC_ARG_ENABLE(libkgi,
 [  --disable-libkgi        don't build the LibKGI target],
 build_libkgi_target=$enableval)
 
+AC_ARG_ENABLE(kgi,
+[  --disable-kgi           don't build any kgi targets],
+build_kgi_targets=$enableval)
+
 AC_ARG_ENABLE(fbdev,
-[  --disable-fbdev            don't build the fbdev target],
+[  --disable-fbdev         don't build the fbdev target],
 build_fbdev_target=$enableval)
 
 AC_ARG_ENABLE(terminfo,
-[  --disable-terminfo            don't build the terminfo target],
+[  --disable-terminfo      don't build the terminfo target],
 build_terminfo_target=$enableval)
 
 dnl Support the --with-extra-libs and --with-extra-includes command line
@@ -91,7 +98,8 @@ dnl Checks for header files.
 dnl Check for standard C headers
 AC_HEADER_STDC
 dnl Check for ggi/ggi.h and linux/fb.h
-AC_CHECK_HEADERS(ggi/ggi.h linux/fb.h libkgi/libkgi.h)
+AC_CHECK_HEADERS([fcntl.h stdint.h stdlib.h string.h unistd.h \
+		ggi/ggi.h linux/fb.h libkgi/libkgi.h])
 
 
 dnl ========================================================================
@@ -103,6 +111,8 @@ AC_C_CONST
 dnl Check if the compiler supports inlining. If it does define 'inline' to
 dnl the apropriate keyword, otherwise define it to empty.
 AC_C_INLINE
+AC_TYPE_SIZE_T
+AC_HEADER_TIME
 
 dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
@@ -112,6 +122,10 @@ GGI_DLLEXT
 dnl ========================================================================
 dnl Checks for library functions.
 
+AC_FUNC_MEMCMP
+AC_FUNC_MMAP
+AC_FUNC_VPRINTF
+AC_CHECK_FUNCS([memmove memset munmap])
 
 dnl ========================================================================
 dnl LibGGI must be built
@@ -134,6 +148,11 @@ dnl Checks for target-specific libraries and headers
 DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS=""
 
+if test "x$ac_cv_func_mmap_fixed_mapped" != "xyes"; then
+	build_fbdev_target="no"
+	build_kgi_target="no"
+fi
+
 dnl Use AC_PATH_XTRA if you want to build something that uses X
 if test "x$build_x_target" != "xno"; then
   AC_PATH_XTRA
@@ -151,6 +170,18 @@ dnl If libkgi/libkgi.h was not found above we disable the "LibKGI" target.
 if test "x$ac_cv_header_libkgi_libkgi_h" != "xyes"; then
   build_libkgi_target="no"
 fi
+
+if test "x$build_kgi_targets" != "xno"; then
+   AC_TRY_COMPILE([
+#include "kgi/config.h"
+#include <kgi/system.h>
+#include <kgi/kgi.h>
+   ],[
+kgi_u32_t i;
+   ], build_kgi_targets="yes", build_kgi_targets="no"
+   )
+fi
+
 
 dnl See if stuff is available for build of terminfo target
 if test "x$build_terminfo_target" != "xno"; then
@@ -184,6 +215,15 @@ if test "x$build_x_target" = "xno"; then
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS X"
   build_x_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build any KGI  targets)
+if test "x$build_kgi_targets" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS kgi"
+  build_kgi_targets="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -279,7 +319,7 @@ AC_DEFINE_UNQUOTED(GALLOCTAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GALLOCPATHTAG,"$PATHTAG")
 AC_DEFINE_UNQUOTED(GALLOCCONFFILE,"$PATHTAG$static_sysconfdir/$ggi_subdir/$galloc_conffile")
 
-AM_CONFIG_HEADER(config.h)
+AM_CONFIG_HEADER([config.h])
 
 AC_OUTPUT(
 Makefile
@@ -296,6 +336,8 @@ display/X/Makefile
 display/fbdev/Makefile
 display/libkgi/Makefile
 display/terminfo/Makefile
+display/kgi/Makefile
+display/kgi/Radeon/Makefile
 demos/Makefile
 doc/Makefile
 doc/man/Makefile

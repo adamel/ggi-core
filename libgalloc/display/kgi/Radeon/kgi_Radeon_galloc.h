@@ -35,6 +35,7 @@
 #include <ggi/internal/galloc_debug.h>
 #include <kgi/config.h>
 #include <ggi/display/kgi.h>
+#include <ggi/mmutil.h>
 
 /*-* Function prototypes */
 
@@ -52,10 +53,10 @@ ggiGA_reslist_callback kgi_Radeon_galloc_check_hwz;
 ggiGA_reslist_callback kgi_Radeon_galloc_set_mode;
 ggiGA_reslist_callback kgi_Radeon_galloc_set_hwz;
 ggiGA_reset_checkstate kgi_Radeon_galloc_reset_checkstate;
+ggiGA_migrate_checkstate kgi_Radeon_galloc_migrate_checkstate;
 
 struct kgi_radeon_galloc_container_t {
-	kgi_size_t vram_available;
-	kgi_size_t vram_used;
+  	rm_range_list_t *vram;
 };
 
 /*-* Structure holding private data. */
