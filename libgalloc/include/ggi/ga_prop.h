@@ -429,12 +429,20 @@ enum ggiGA_resource_state {
 
 enum ggiGA_coordbase {
 	/* all coordinates are given in pixels */
-	GA_COORDBASE_PIXEL = 0,
-	GA_COORDBASE_PIXELS = 0,
+	GA_COORDBASE_PIXEL	= 0x0000,
+	GA_COORDBASE_PIXELS	= 0x0000,
 
 	/* all coordinates are given in dots */
-	GA_COORDBASE_DOT = 1,
-	GA_COORDBASE_DOTS = 1,
+	GA_COORDBASE_DOT	= 0x0001,
+	GA_COORDBASE_DOTS	= 0x0001,
+
+	/* all coordinates are given in units or sub-units,
+	 * where "unit" is either pixel or dot.
+	 */
+	GA_COORDBASE_UNIT	= 0x0000,
+	GA_COORDBASE_UNITS	= 0x0000,
+	GA_COORDBASE_SUBUNIT	= 0x0002,
+	GA_COORDBASE_SUBUNITS	= 0x0002,
 };
 
 
@@ -650,15 +658,20 @@ struct ggiGA_carb_props {
 #define GA_FLAG_SET_COORDBASE(val)		(val & 0x0001)
 #define GA_FLAG_GET_COORDBASE(props)		(GA_FLAG(props) & 0x0001)
 
-/* Bit 2-4 */
+/* Bit 2 */
+#define GA_FLAG_SET_UNIT(val)			(val & 0x0002)
+#define GA_FLAG_GET_UNIT(props)			(GA_FLAGS(props) & 0x0002)
+
+/* Bit 3-8 */
 /* reserved for future development */
 
-/* Bit 6 */
-#define GA_FLAG_SET_AUTOTRACK(val)		(val & 0x0020)
-#define GA_FLAG_GET_AUTOTRACK(props)		(GA_FLAG(props) & 0x0020)
+/* Bit 9 */
+#define GA_FLAG_SET_AUTOTRACK(val)		(val & 0x0100)
+#define GA_FLAG_GET_AUTOTRACK(props)		(GA_FLAG(props) & 0x0100)
 
-/* Bit 7-16 */
+/* Bit 10-16 */
 /* currently unused by all resources */
+
 
 
 
