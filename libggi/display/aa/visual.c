@@ -51,7 +51,6 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	aainfo->lock=0;
 	aainfo->context=0;
 	aainfo->colormap=NULL;
-	aainfo->isasync=1;  /* Yes, this SHOULD be initialized to 1. */
 	
 	/* Get options from environment variable AAOPTS */
 	if(!aa_parseoptions(NULL, NULL, NULL, NULL))
