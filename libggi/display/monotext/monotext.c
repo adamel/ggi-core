@@ -478,9 +478,9 @@ int monotextOpen(ggi_visual *vis)
 		"squish=%dx%d)\n", mt->size.x, mt->size.y,
 		mt->accuracy.x, mt->accuracy.y, mt->squish.x, mt->squish.y);
 
-	mt->colormap    = malloc(256 * sizeof(ggi_color));
-	mt->greymap     = malloc(256);
-	mt->rgb_to_grey = malloc(32 * 32 * 32);
+	mt->colormap    = _ggi_malloc(256 * sizeof(ggi_color));
+	mt->greymap     = _ggi_malloc(256);
+	mt->rgb_to_grey = _ggi_malloc(32 * 32 * 32);
 
 	child_size.x = mt->size.x / mt->accuracy.x / mt->squish.x;
 	child_size.y = mt->size.y / mt->accuracy.y / mt->squish.y;

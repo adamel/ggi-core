@@ -538,7 +538,7 @@ static int find_mouse(char *name)
 	int m, n;
 
 	for (m=0; (m < MAX_MOUSE_TYPES) && 
-	          (mice_types[m]->names[0] != NULL); m++) {
+	          (mice_types[m] != NULL); m++) {
 
 		MouseType *mtype = mice_types[m];
 

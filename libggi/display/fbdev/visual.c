@@ -38,7 +38,7 @@ static char *fbdev_copy_arg(char **argvar)
 	for (s=*argvar; *s && (*s != ':'); s++) {
 	}
 
-	result = t = malloc(s - *argvar + 1);
+	result = t = _ggi_malloc(s - *argvar + 1);
 
 	for (s=*argvar; *s && (*s != ':'); s++) {
 		*t++ = *s;
@@ -62,7 +62,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	DPRINT("display-fbdev: GGIdlinit start.\n");
 
 
-	LIBGGI_PRIVATE(vis) = ff = malloc(sizeof(fbdev_hook));
+	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(fbdev_hook));
 
 	ff->fb_fd    = -1;
 	ff->kbd_fd   = -1;

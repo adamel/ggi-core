@@ -188,7 +188,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	TrueemuHook *th;
 
 	char buf[256];
-	char target[512];
+	char target[1024];
 	char *s;
 
 
@@ -202,12 +202,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		return -1;
 	}
 
-	th = LIBGGI_PRIVATE(vis) = malloc(sizeof(TrueemuHook));
-
-	if (th == NULL) {
-		fprintf(stderr, "display-trueemu: Out of memory.\n");
-		return -1;
-	}
+	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
 
 	/* get mode string, e.g. '15d4' */
@@ -245,7 +240,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	DPRINT("display-trueemu: opening target: %s\n", args);
 
-	if (_GGIparsetarget((char *) args, target) == NULL) {
+	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
 		/* error occurred */
 		free(th);
 		return -1;

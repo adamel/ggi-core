@@ -96,7 +96,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		tilehook->vis_sizes[i].x = vx;
 		tilehook->vis_sizes[i].y = vy;
 
-		args = _GGIparsetarget((char *)args, target);
+		args = _GGIparsetarget((char *)args, target, 1024);
 
 		if (! args) {
 			fprintf(stderr,"display-tile: parsetarget error.\n");

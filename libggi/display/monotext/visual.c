@@ -99,7 +99,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	MonotextHook *mt;
 
 	char buf[256];
-	char target[512];
+	char target[1024];
 	char *s;
 
 
@@ -113,12 +113,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		return -1;
 	}
 
-	mt = LIBGGI_PRIVATE(vis) = malloc(sizeof(MonotextHook));
-
-	if (mt == NULL) {
-		fprintf(stderr, "display-monotext: Out of memory.\n");
-		return -1;
-	}
+	mt = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(MonotextHook));
 
 
 	/* set defaults */
@@ -161,7 +156,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	DPRINT("display-monotext: opening target: %s\n", args);
 
-	if (_GGIparsetarget((char *) args, target) == NULL) {
+	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
 		/* error occurred */
 		free(mt);
 		return -1;
@@ -172,7 +167,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		free(mt);
 		return -1;
 	}
-
+DPRINT("ggiOpen('%s')\n", target);
 	mt->parent = ggiOpen(target, NULL);
 
 	if (mt->parent == NULL) {
@@ -198,7 +193,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		free(mt);
 		return -1;
 	}
-	
+DPRINT("fork() == %d\n", mt->sync_process);
+
 	if (mt->sync_process == 0) {
 		/* we are the child */
 		syncer_process(vis);

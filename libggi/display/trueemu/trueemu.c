@@ -457,15 +457,9 @@ static void calc_hi16_dither(TrueemuHook *th, int shift)
 	/* allocate lookup tables */
 		
 	if (th->R == NULL) {
-		
-		th->R = malloc(256 * 4 * 2);
-		th->G = malloc(256 * 4 * 2);
-		th->B = malloc(256 * 4 * 2);
-
-		if ((th->R == NULL) || (th->G == NULL) || (th->B == NULL)) {
-			ggiPanic("No memory for hi16 dither.\n");
-			return;
-		}
+		th->R = _ggi_malloc(256 * 4 * 2);
+		th->G = _ggi_malloc(256 * 4 * 2);
+		th->B = _ggi_malloc(256 * 4 * 2);
 	}
 
 
@@ -494,15 +488,9 @@ static void calc_hi15_dither(TrueemuHook *th, int shift)
 	/* allocate lookup tables */
 		
 	if (th->R == NULL) {
-		
-		th->R = malloc(256 * 4 * 2);
-		th->G = malloc(256 * 4 * 2);
-		th->B = malloc(256 * 4 * 2);
-
-		if ((th->R == NULL) || (th->G == NULL) || (th->B == NULL)) {
-			ggiPanic("No memory for hi15 dither.\n");
-			return;
-		}
+		th->R = _ggi_malloc(256 * 4 * 2);
+		th->G = _ggi_malloc(256 * 4 * 2);
+		th->B = _ggi_malloc(256 * 4 * 2);
 	}
 
 
@@ -531,13 +519,7 @@ static void calc_332_dither(TrueemuHook *th, int shift)
 	/* allocate lookup table */
 		
 	if (th->T == NULL) {
-		
-		th->T = malloc(32768 * 4);
-
-		if (th->T == NULL) {
-			ggiPanic("No memory for 3:3:2 dither.\n");
-			return;
-		}
+		th->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -568,13 +550,7 @@ static void calc_cube_dither(TrueemuHook *th, int shift)
 	/* allocate lookup table */
 		
 	if (th->T == NULL) {
-		
-		th->T = malloc(32768 * 4);
-
-		if (th->T == NULL) {
-			ggiPanic("No memory for cube dither.\n");
-			return;
-		}
+		th->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -607,13 +583,7 @@ static void calc_pastel_dither(TrueemuHook *th, int shift)
 	/* allocate lookup table */
 		
 	if (th->T == NULL) {
-		
-		th->T = malloc(32768 * 4);
-
-		if (th->T == NULL) {
-			ggiPanic("No memory for pastel dither.\n");
-			return;
-		}
+		th->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -656,13 +626,7 @@ static void calc_col16_dither(TrueemuHook *th, int shift)
 	/* allocate lookup table */
 		
 	if (th->T == NULL) {
-		
-		th->T = malloc(32768 * 4);
-
-		if (th->T == NULL) {
-			ggiPanic("No memory for col16 dither.\n");
-			return;
-		}
+		th->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -749,13 +713,7 @@ static void calc_121_dither(TrueemuHook *th, int shift)
 	/* allocate lookup table */
 		
 	if (th->T == NULL) {
-		
-		th->T = malloc(32768 * 4);
-
-		if (th->T == NULL) {
-			ggiPanic("No memory for 1:2:1 dither.\n");
-			return;
-		}
+		th->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -786,13 +744,7 @@ static void calc_bw_dither(TrueemuHook *th, int shift)
 	/* allocate lookup table */
 		
 	if (th->T == NULL) {
-		
-		th->T = malloc(32768 * 4);
-
-		if (th->T == NULL) {
-			ggiPanic("No memory for bw dither.\n");
-			return;
-		}
+		th->T = _ggi_malloc(32768 * 4);
 	}
 
 
@@ -1053,12 +1005,7 @@ int trueemuOpen(ggi_visual *vis)
 			if (th->parent_gt == GT_1BIT) num_cols = 2;
 
 			th->colormap = (ggi_color *)
-				malloc(num_cols * sizeof(ggi_color));
-
-			if (th->colormap == NULL) {
-				ggiPanic("No memory for colormap.\n");
-				return -2;
-			}
+				_ggi_malloc(num_cols * sizeof(ggi_color));
 
 			break;
 		}
@@ -1078,13 +1025,8 @@ int trueemuOpen(ggi_visual *vis)
 
 	bufsize = th->width * 4;
 
-	th->src_buf  = malloc(bufsize);
-	th->dest_buf = malloc(bufsize);
-
-	if ((th->src_buf == NULL) || (th->dest_buf == NULL)) {
-		ggiPanic("No memory for buffers.\n");
-		return -2;
-	}
+	th->src_buf  = _ggi_malloc(bufsize);
+	th->dest_buf = _ggi_malloc(bufsize);
 
 
 	/* set the parent mode */

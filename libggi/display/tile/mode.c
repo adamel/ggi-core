@@ -160,7 +160,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			}
 
 			if(LIBGGI_MODE(vis)->graphtype==GT_TEXT16 || LIBGGI_MODE(vis)->graphtype==GT_TEXT32)
-				sprintf(apiname, "text_%d", depth);
+				sprintf(apiname, "generic-text-%d", depth);
 			else
 				sprintf(apiname, "generic-linear-%d", depth);
 
