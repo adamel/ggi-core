@@ -30,7 +30,7 @@ endif
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
 	parse.c $(mutex_src) $(memdebug_src) $(extra_src)
 
-libgg_la_LDFLAGS = $(extra_libraries) -release 0.8.2 -no-undefined \
+libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:8:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c
