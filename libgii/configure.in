@@ -373,8 +373,12 @@ fi
 AC_MSG_CHECKING(if we should build linux-joy inputlib)
 if test "x$build_linux_joy_input" != "xno" -a \
 	"x$ac_cv_header_linux_joystick_h" = "xyes"; then
-  AC_EGREP_HEADER([^a-zA-Z_0-9]JSIOCGVERSION[^a-zA-Z_0-9],linux/joystick.h,
-    INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
+  AC_EGREP_CPP(wonkdummy,
+     [#include <linux/joystick.h>
+#ifdef JSIOCGVERSION
+      wonkdummy
+#endif
+],  INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
     AC_MSG_RESULT(yes),
     AC_MSG_RESULT(no))
 else
