@@ -26,8 +26,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GALLOC_INT_H
-#define _GGI_GALLOC_INT_H
+#ifndef _GGI_INTERNAL_GALLOC_H
+#define _GGI_INTERNAL_GALLOC_H
 
 #include <ggi/internal/internal.h>
 #include <ggi/internal/mmutil/rm.h>
@@ -409,4 +409,4 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 #endif
 
-#endif /* _GGI_GALLOC_INT_H */
+#endif /* _GGI_INTERNAL_GALLOC_H */

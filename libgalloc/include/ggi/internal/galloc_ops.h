@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GALLOC_INT_OPS_H
-#define _GGI_GALLOC_INT_OPS_H
+#ifndef _GGI_INTERNAL_GALLOC_OPS_H
+#define _GGI_INTERNAL_GALLOC_OPS_H
 
 
 #include <ggi/internal/internal.h>
@@ -320,4 +320,4 @@ maxheight = cap_height;							\
 maxdepth = cap_depth;							\
 }
 
-#endif	/* _GGI_GALLOC_INT_OPS_H */
+#endif	/* _GGI_INTERNAL_GALLOC_OPS_H */

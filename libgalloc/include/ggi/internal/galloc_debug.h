@@ -25,9 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GALLOC_INTERNAL_DEBUG_H
-#define _GALLOC_INTERNAL_DEBUG_H
-
+#ifndef _GGI_INTERNAL_GALLOC_DEBUG_H
+#define _GGI_INTERNAL_GALLOC_DEBUG_H
 
 #include <ggi/galloc-defs.h>
 #include <ggi/internal/galloc.h>
@@ -58,4 +57,4 @@ static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_gallocDebug,D
 
 __END_DECLS
 
-#endif /* _GALLOC_INTERNAL_DEBUG_H */
+#endif /* _GGI_INTERNAL_GALLOC_DEBUG_H */

@@ -25,9 +25,9 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GALLOC_DISPLAY_LIBKGI_H
-#define _GGI_GALLOC_DISPLAY_LIBKGI_H
+#ifndef _GGI_DISPLAY_LIBKGI_GALLOC_H
+#define _GGI_DISPLAY_LIBKGI_GALLOC_H
 
 #include <libkgi/libkgi.h>
 
-#endif
+#endif /* _GGI_DISPLAY_LIBKGI_GALLOC_H */

@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GALLOC_INT_INT_H
-#define _GGI_GALLOC_INT_INT_H
+#ifndef _GGI_INTERNAL_GALLOC_INT_H
+#define _GGI_INTERNAL_GALLOC_INT_H
 
 
 #include <ggi/internal/internal.h>
@@ -195,4 +195,4 @@ int ggiGACompareList(ggiGA_resource_list list1, ggiGA_resource_list list2);
 
 #endif
 
-#endif	/* _GGI_GALLOC_INT_INT_H */
+#endif	/* _GGI_INTERNAL_GALLOC_INT_H */

@@ -25,8 +25,8 @@
 ******************************************************************************
 */
 
-#ifndef _GGI_GALLOC_DISPLAY_X_H
-#define _GGI_GALLOC_DISPLAY_X_H
+#ifndef _GGI_DISPLAY_X_GALLOC_H
+#define _GGI_DISPLAY_X_GALLOC_H
 
 
 #include <ggi/display/xcommon.h>
@@ -86,4 +86,4 @@ struct GA_x_window {
 
 
 
-#endif
+#endif /* _GGI_DISPLAY_X_GALLOC_H */
