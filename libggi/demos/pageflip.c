@@ -140,6 +140,7 @@ int main(int argc, char *argv[])
 			return EXIT_FAILURE;
 		}
 		
+		ggiSetGCBackground(vis, ggiMapColor(vis, &black));
 		ggiSetGCForeground(vis, ggiMapColor(vis, &black));
 		ggiFillscreen(vis);
 
@@ -150,17 +151,16 @@ int main(int argc, char *argv[])
 			ggi_color col;
 
 			int x = random() % mode.virt.x;
-			int k = random() & 0xffff;
+
+			int h = (random() & 0x7fff) + 0x8000;
+			int l = (random() & 0x7fff);
 
 			/* Use different colors for different frames */
-			col.r = ((i+1) & 1) ? k : 0;
-			col.g = ((i+1) & 2) ? k : 0;
-			col.b = ((i+1) & 4) ? k : 0;
+			col.r = ((i+1) & 1) ? h : l;
+			col.g = ((i+1) & 2) ? h : l;
+			col.b = ((i+1) & 4) ? h : l;
 
 			ggiSetGCForeground(vis, ggiMapColor(vis, &col));
-			ggiSetGCBackground(vis, ggiMapColor(vis,
-				((i&7) == 7) ? &white : &black));
-
 			ggiPuts(vis, x, j, buf);
 		}
 	}	
