@@ -32,6 +32,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <errno.h>
 #include <sys/ioctl.h>
 
 #include <ggi/internal/ggi-dl.h>
