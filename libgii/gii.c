@@ -688,7 +688,7 @@ gii_event_mask giiGetEventMask(struct gii_input *inp)
 	return mask;
 }
 
-int		giiSendEvent(struct gii_input *inp, gii_event *event)
+int		giiEventSend(struct gii_input *inp, gii_event *event)
 {
 	struct gii_input *curr;
 
