@@ -247,7 +247,7 @@ static void show_usage(char *progname)
 	printf("\nUSAGE: "
 		"%s OPTIONS...\n\n"
 		"Options:\n"
-		"    -d, --dim       <width> <height>\n" 
+		"    -m, --mode      <width> <height>\n" 
 		"    -g, --gentime   <generation time>   (ms)\n"
 		"    -l, --lifetime  <life time>         (ms)\n"
 		"    -s, --speed     <speed>\n"
@@ -299,7 +299,7 @@ main(int argc, char **argv)
 			exit(0);
 		}
 
-		if (CMPOPT(argv[i], "-m", "--mode", 2)) {
+		if (CMPOPT(argv[i], "-m", "--mode", 1)) {
 		    
 			i++; ggiParseMode(argv[i], &vis_mode);
 			continue;
