@@ -191,16 +191,25 @@ int ggExit(void)
 	 * if things blow up, but we do our best.
 	 */
 	_ggTaskExit();
-        _gg_do_graceful_cleanup();
+
+	/* If a graceful cleanup is _NOT_ possible, we try to shut down 
+	 * as nicely as possible. However this is _NOT_ a normal condition,
+	 * and we should clearly indicate this to the user.
+	 */
+	if ( _gg_do_graceful_cleanup() ) {
 #ifdef HAVE__EXIT
-        _exit(0);
+	        _exit(123);	/* weird exit code to hint the user here */
+#elif defined(HAVE_RAISE) && defined(SIGSEGV)
+		raise(SIGSEGV);
 #elif defined(HAVE_RAISE) && defined(SIGKILL)
-	raise(SIGKILL);
+		raise(SIGKILL);
 #elif defined(HAVE_RAISE)
-	raise(9);
+		raise(9);
 #elif defined(HAVE_ABORT)
-        abort();
+        	abort();
 #endif
+	}
+
 	ggUnlock(_gg_global_mutex);
 
 	ggLockDestroy(_gg_global_mutex);
