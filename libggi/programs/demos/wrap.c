@@ -41,6 +41,14 @@
 /* For autoconf inline support */
 #include "config.h"
 
+
+/* GNU Hurd hasn't defined it.
+ */
+#ifndef PATH_MAX
+#define PATH_MAX	255
+#endif
+
+
 struct client_t
 {
 	ggi_visual_t visual;
