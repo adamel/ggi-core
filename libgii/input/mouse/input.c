@@ -143,11 +143,13 @@ static void mouse_send_buttons(gii_input *inp, int buttons, int last)
 
 	int mask;
 	int changed = buttons ^ last;
+	int num;
 
 	
 	/* change in button state ? */
 
-	for (mask = 1; mask > 0; mask <<= 1)
+	for (mask=1, num=0; mask > 0; mask <<= 1, num++)
+
 	if (changed & mask) {
 
 		int state = buttons & mask;
@@ -160,7 +162,7 @@ static void mouse_send_buttons(gii_input *inp, int buttons, int last)
 
 		EV_TIMESTAMP(&ev);
 
-		ev.pbutton.button = mask;  /* !!! */
+		ev.pbutton.button = num;
 
 		_giiEvQueueAdd(inp, &ev);
 
