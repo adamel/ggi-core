@@ -43,9 +43,13 @@
 #ifdef __WIN32__
 # define EXPORTVAR	__declspec(dllexport)
 # define IMPORTVAR	extern __declspec(dllimport)
+# define EXPORTFUNC	__declspec(dllexport)
+# define IMPORTFUNC	extern __declspec(dllimport)
 #else
 # define EXPORTVAR	/* empty */
 # define IMPORTVAR	extern
+# define EXPORTFUNC	/* empty */
+# define IMPORTFUNC	extern
 #endif
 
 
