@@ -236,7 +236,10 @@ void testpattern(void)
 	xmax = currmode.visible.x;
 	ymax = currmode.visible.y;
 
-	ggiGetCharSize(vis, &FONTX, &FONTY);	
+	ggiGetCharSize(vis, &FONTX, &FONTY);
+
+	ggiSetGCForeground(vis,black);
+	ggiFillscreen(vis);
 
 #if 0
 	ggiSetGCForeground(vis,yellow);
