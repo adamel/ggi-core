@@ -1,4 +1,4 @@
-# Makefile.in generated automatically by automake 1.3 from Makefile.am
+# Makefile.in generated automatically by automake 1.3b from Makefile.am
 
 # Copyright (C) 1994, 1995, 1996, 1997, 1998 Free Software Foundation, Inc.
 # This Makefile.in is free software; the Free Software Foundation
@@ -32,7 +32,7 @@ mandir = @mandir@
 includedir = @includedir@
 oldincludedir = /usr/include
 
-DISTDIR =
+DESTDIR =
 
 pkgdatadir = $(datadir)/@PACKAGE@
 pkglibdir = $(libdir)/@PACKAGE@
@@ -59,14 +59,17 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 host_alias = @host_alias@
 host_triplet = @host@
+AS = @AS@
 CC = @CC@
+DEMOS = @DEMOS@
 DLLEXT = @DLLEXT@
+DLLTOOL = @DLLTOOL@
 FILTERSUBDIRS = @FILTERSUBDIRS@
+GGDLLIBS = @GGDLLIBS@
 GGI_16 = @GGI_16@
 GGI_32 = @GGI_32@
 GGI_8 = @GGI_8@
 GGI_ENDIAN = @GGI_ENDIAN@
-GIIDLLIBS = @GIIDLLIBS@
 INPUTSUBDIRS = @INPUTSUBDIRS@
 LD = @LD@
 LIBTOOL = @LIBTOOL@
@@ -84,20 +87,24 @@ VERSION = @VERSION@
 gii_confdir = @gii_confdir@
 gii_conffile = @gii_conffile@
 
-check_PROGRAMS = demo filter mhub xsendbut
+EXTRA_PROGRAMS = xsendbut
+bin_PROGRAMS = @DEMOS@
+noinst_PROGRAMS = demo filter
 
-INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
-DEPS = ../libgii.la
-demo_LDADD = $(DEPS)
-filter_LDADD = $(DEPS)
-mhub_LDADD = $(DEPS)
+LIBGII = ../gii/libgii.la
+demo_LDADD = ${LIBGII}
+filter_LDADD = ${LIBGII}
+mhub_LDADD = ${LIBGII}
 
 xsendbut_INCLUDES = ${X_CFLAGS}
 xsendbut_LDADD = ${X_LIBS} -lX11
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = ../config.h
 CONFIG_CLEAN_FILES = 
+PROGRAMS =  $(bin_PROGRAMS) $(noinst_PROGRAMS)
+
 
 DEFS = @DEFS@ -I. -I$(srcdir) -I..
 CPPFLAGS = @CPPFLAGS@
@@ -107,26 +114,22 @@ X_CFLAGS = @X_CFLAGS@
 X_LIBS = @X_LIBS@
 X_EXTRA_LIBS = @X_EXTRA_LIBS@
 X_PRE_LIBS = @X_PRE_LIBS@
-demo_SOURCES = demo.c
-demo_OBJECTS =  demo.o
-demo_DEPENDENCIES =  ../libgii.la
-demo_LDFLAGS = 
-filter_SOURCES = filter.c
-filter_OBJECTS =  filter.o
-filter_DEPENDENCIES =  ../libgii.la
-filter_LDFLAGS = 
-mhub_SOURCES = mhub.c
-mhub_OBJECTS =  mhub.o
-mhub_DEPENDENCIES =  ../libgii.la
-mhub_LDFLAGS = 
 xsendbut_SOURCES = xsendbut.c
 xsendbut_OBJECTS =  xsendbut.o
 xsendbut_DEPENDENCIES = 
 xsendbut_LDFLAGS = 
+demo_SOURCES = demo.c
+demo_OBJECTS =  demo.o
+demo_DEPENDENCIES =  ../gii/libgii.la
+demo_LDFLAGS = 
+filter_SOURCES = filter.c
+filter_OBJECTS =  filter.o
+filter_DEPENDENCIES =  ../gii/libgii.la
+filter_LDFLAGS = 
 CFLAGS = @CFLAGS@
-COMPILE = $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
-LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
-LINK = $(LIBTOOL) --mode=link $(CC) $(CFLAGS) $(LDFLAGS) -o $@
+COMPILE = $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
+LINK = $(LIBTOOL) --mode=link $(CC) $(AM_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@
 DIST_COMMON =  Makefile.am Makefile.in
 
 
@@ -134,11 +137,11 @@ DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
 TAR = tar
 GZIP = --best
-DEP_FILES =  .deps/demo.P .deps/filter.P .deps/mhub.P .deps/xsendbut.P
-SOURCES = demo.c filter.c mhub.c xsendbut.c
-OBJECTS = demo.o filter.o mhub.o xsendbut.o
+DEP_FILES =  .deps/demo.P .deps/filter.P .deps/xsendbut.P
+SOURCES = xsendbut.c demo.c filter.c
+OBJECTS = xsendbut.o demo.o filter.o
 
-all: Makefile
+all: Makefile $(PROGRAMS)
 
 .SUFFIXES:
 .SUFFIXES: .S .c .lo .o .s
@@ -150,14 +153,39 @@ Makefile: $(srcdir)/Makefile.in  $(top_builddir)/config.status $(BUILT_SOURCES)
 	  && CONFIG_FILES=$(subdir)/$@ CONFIG_HEADERS= $(SHELL) ./config.status
 
 
-mostlyclean-checkPROGRAMS:
+mostlyclean-binPROGRAMS:
 
-clean-checkPROGRAMS:
-	-test -z "$(check_PROGRAMS)" || rm -f $(check_PROGRAMS)
+clean-binPROGRAMS:
+	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
 
-distclean-checkPROGRAMS:
+distclean-binPROGRAMS:
 
-maintainer-clean-checkPROGRAMS:
+maintainer-clean-binPROGRAMS:
+
+install-binPROGRAMS: $(bin_PROGRAMS)
+	@$(NORMAL_INSTALL)
+	$(mkinstalldirs) $(DESTDIR)$(bindir)
+	@list='$(bin_PROGRAMS)'; for p in $$list; do \
+	  if test -f $$p; then \
+	    echo " $(LIBTOOL)  --mode=install $(INSTALL_PROGRAM) $$p $(DESTDIR)$(bindir)/`echo $$p|sed 's/$(EXEEXT)$$//'|sed '$(transform)'|sed 's/$$/$(EXEEXT)/'`"; \
+	    $(LIBTOOL)  --mode=install $(INSTALL_PROGRAM) $$p $(DESTDIR)$(bindir)/`echo $$p|sed 's/$(EXEEXT)$$//'|sed '$(transform)'|sed 's/$$/$(EXEEXT)/'`; \
+	  else :; fi; \
+	done
+
+uninstall-binPROGRAMS:
+	@$(NORMAL_UNINSTALL)
+	list='$(bin_PROGRAMS)'; for p in $$list; do \
+	  rm -f $(DESTDIR)$(bindir)/`echo $$p|sed 's/$(EXEEXT)$$//'|sed '$(transform)'|sed 's/$$/$(EXEEXT)/'`; \
+	done
+
+mostlyclean-noinstPROGRAMS:
+
+clean-noinstPROGRAMS:
+	-test -z "$(noinst_PROGRAMS)" || rm -f $(noinst_PROGRAMS)
+
+distclean-noinstPROGRAMS:
+
+maintainer-clean-noinstPROGRAMS:
 
 .s.o:
 	$(COMPILE) -c $<
@@ -191,6 +219,10 @@ distclean-libtool:
 
 maintainer-clean-libtool:
 
+xsendbut: $(xsendbut_OBJECTS) $(xsendbut_DEPENDENCIES)
+	@rm -f xsendbut
+	$(LINK) $(xsendbut_LDFLAGS) $(xsendbut_OBJECTS) $(xsendbut_LDADD) $(LIBS)
+
 demo: $(demo_OBJECTS) $(demo_DEPENDENCIES)
 	@rm -f demo
 	$(LINK) $(demo_LDFLAGS) $(demo_OBJECTS) $(demo_LDADD) $(LIBS)
@@ -198,14 +230,6 @@ demo: $(demo_OBJECTS) $(demo_DEPENDENCIES)
 filter: $(filter_OBJECTS) $(filter_DEPENDENCIES)
 	@rm -f filter
 	$(LINK) $(filter_LDFLAGS) $(filter_OBJECTS) $(filter_LDADD) $(LIBS)
-
-mhub: $(mhub_OBJECTS) $(mhub_DEPENDENCIES)
-	@rm -f mhub
-	$(LINK) $(mhub_LDFLAGS) $(mhub_OBJECTS) $(mhub_LDADD) $(LIBS)
-
-xsendbut: $(xsendbut_OBJECTS) $(xsendbut_DEPENDENCIES)
-	@rm -f xsendbut
-	$(LINK) $(xsendbut_LDFLAGS) $(xsendbut_OBJECTS) $(xsendbut_LDADD) $(LIBS)
 
 tags: TAGS
 
@@ -274,10 +298,9 @@ maintainer-clean-depend:
 	@-rm -f .deps/$(*F).p
 info:
 dvi:
-check: all $(check_PROGRAMS)
-	$(MAKE)
+check: all
 installcheck:
-install-exec: 
+install-exec: install-binPROGRAMS
 	@$(NORMAL_INSTALL)
 
 install-data: 
@@ -286,56 +309,58 @@ install-data:
 install: install-exec install-data all
 	@:
 
-uninstall: 
+uninstall: uninstall-binPROGRAMS
 
 install-strip:
-	$(MAKE) INSTALL_PROGRAM='$(INSTALL_PROGRAM) -s' INSTALL_SCRIPT='$(INSTALL_PROGRAM)' install
+	$(MAKE) $(AM_MAKEFLAGS) INSTALL_PROGRAM='$(INSTALL_PROGRAM) -s' INSTALL_SCRIPT='$(INSTALL_PROGRAM)' install
 installdirs:
+	$(mkinstalldirs)  $(DESTDIR)$(bindir)
 
 
 mostlyclean-generic:
-	-test -z "$(MOSTLYCLEANFILES)" || rm -f $(MOSTLYCLEANFILES)
 
 clean-generic:
-	-test -z "$(CLEANFILES)" || rm -f $(CLEANFILES)
 
 distclean-generic:
-	-rm -f Makefile $(DISTCLEANFILES)
+	-rm -f Makefile $(CONFIG_CLEAN_FILES)
 	-rm -f config.cache config.log stamp-h stamp-h[0-9]*
-	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 
 maintainer-clean-generic:
-	-test -z "$(MAINTAINERCLEANFILES)" || rm -f $(MAINTAINERCLEANFILES)
-	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
-mostlyclean:  mostlyclean-checkPROGRAMS mostlyclean-compile \
-		mostlyclean-libtool mostlyclean-tags mostlyclean-depend \
-		mostlyclean-generic
+mostlyclean:  mostlyclean-binPROGRAMS mostlyclean-noinstPROGRAMS \
+		mostlyclean-compile mostlyclean-libtool \
+		mostlyclean-tags mostlyclean-depend mostlyclean-generic
 
-clean:  clean-checkPROGRAMS clean-compile clean-libtool clean-tags \
-		clean-depend clean-generic mostlyclean
+clean:  clean-binPROGRAMS clean-noinstPROGRAMS clean-compile \
+		clean-libtool clean-tags clean-depend clean-generic \
+		mostlyclean
 
-distclean:  distclean-checkPROGRAMS distclean-compile distclean-libtool \
-		distclean-tags distclean-depend distclean-generic clean
+distclean:  distclean-binPROGRAMS distclean-noinstPROGRAMS \
+		distclean-compile distclean-libtool distclean-tags \
+		distclean-depend distclean-generic clean
 	-rm -f config.status
 	-rm -f libtool
 
-maintainer-clean:  maintainer-clean-checkPROGRAMS \
+maintainer-clean:  maintainer-clean-binPROGRAMS \
+		maintainer-clean-noinstPROGRAMS \
 		maintainer-clean-compile maintainer-clean-libtool \
 		maintainer-clean-tags maintainer-clean-depend \
 		maintainer-clean-generic distclean
 	@echo "This command is intended for maintainers to use;"
 	@echo "it deletes files that may require special tools to rebuild."
 
-.PHONY: mostlyclean-checkPROGRAMS distclean-checkPROGRAMS \
-clean-checkPROGRAMS maintainer-clean-checkPROGRAMS mostlyclean-compile \
-distclean-compile clean-compile maintainer-clean-compile \
-mostlyclean-libtool distclean-libtool clean-libtool \
-maintainer-clean-libtool tags mostlyclean-tags distclean-tags \
-clean-tags maintainer-clean-tags distdir mostlyclean-depend \
-distclean-depend clean-depend maintainer-clean-depend info dvi \
-installcheck install-exec install-data install uninstall all \
-installdirs mostlyclean-generic distclean-generic clean-generic \
-maintainer-clean-generic clean mostlyclean distclean maintainer-clean
+.PHONY: mostlyclean-binPROGRAMS distclean-binPROGRAMS clean-binPROGRAMS \
+maintainer-clean-binPROGRAMS uninstall-binPROGRAMS install-binPROGRAMS \
+mostlyclean-noinstPROGRAMS distclean-noinstPROGRAMS \
+clean-noinstPROGRAMS maintainer-clean-noinstPROGRAMS \
+mostlyclean-compile distclean-compile clean-compile \
+maintainer-clean-compile mostlyclean-libtool distclean-libtool \
+clean-libtool maintainer-clean-libtool tags mostlyclean-tags \
+distclean-tags clean-tags maintainer-clean-tags distdir \
+mostlyclean-depend distclean-depend clean-depend \
+maintainer-clean-depend info dvi installcheck install-exec install-data \
+install uninstall all installdirs mostlyclean-generic distclean-generic \
+clean-generic maintainer-clean-generic clean mostlyclean distclean \
+maintainer-clean
 
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.

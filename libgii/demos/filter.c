@@ -17,8 +17,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
-#include <unistd.h>
 
 /* Include the LibGII declarations.
  */
@@ -72,7 +70,8 @@ void test_gii_poll(gii_input_t inp, struct timeval *tval)
 	gii_event	event;
 
 	mask=giiEventPoll(inp,emAll,tval);
-	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,inp,tval->tv_sec,tval->tv_usec);
+	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n", mask, inp,
+	       (int)tval->tv_sec, (int)tval->tv_usec);
 	if (mask) 
 	{
 		printf("0x%8x ",mask);

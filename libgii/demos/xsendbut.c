@@ -27,7 +27,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
 
 #include <X11/Xlib.h>
 
@@ -95,7 +94,7 @@ main(int argc, char *argv[])
 		exit (1);
 	}
 	
-	while (read(0, buf, 2) == 2) {
+	while (fread(buf, 1, 2, stdin) == 2) {
 		int press = 0;
 		if ((buf[0] & (1<<7))) {
 			press = 1;

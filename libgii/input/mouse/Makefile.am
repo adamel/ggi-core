@@ -1,8 +1,8 @@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
-lib_LTLIBRARIES = mouse.la
+inputlib_LTLIBRARIES = mouse.la
 
 mouse_la_SOURCES = input.c packetparse.c
-mouse_la_LDFLAGS = -export-symbols ${srcdir}/EXPSYMS
+mouse_la_LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
 
-libdir = $(prefix)/lib/ggi/input
+inputlibdir = ${libdir}/ggi/input

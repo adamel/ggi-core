@@ -1,8 +1,8 @@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
-lib_LTLIBRARIES = save.la
+filterlib_LTLIBRARIES = save.la
 
 save_la_SOURCES = filter.c
-save_la_LDFLAGS = -export-symbols ${srcdir}/EXPSYMS
+save_la_LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
 
-libdir = $(prefix)/lib/ggi/filter
+filterlibdir = ${libdir}/ggi/filter

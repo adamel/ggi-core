@@ -1,12 +1,12 @@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${X_CFLAGS}
 
-xlib_LTLIBRARIES = xwin.la
+inputlib_LTLIBRARIES = xwin.la
 
 xwin_la_SOURCES = input.c xev.c
-xwin_la_LDFLAGS = -export-symbols ${srcdir}/EXPSYMS
+xwin_la_LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
 xwin_la_LIBADD =  ${X_LIBS} -lX11
 
-xlibdir = $(libdir)/ggi/input
+inputlibdir = ${libdir}/ggi/input
 
 xev.c:
 	ln -s ../x/xev.c .

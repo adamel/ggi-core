@@ -3,15 +3,10 @@ dnl Process this file with autoconf to produce a configure script.
 
 AC_INIT(input/stdin/input.c)
 
-dnl Library version
-LIBGIIVERSION=`cat $srcdir/.version`
-LIBGIIMAJOR=`echo $LIBGIIVERSION | cut -d. -f1`
-LIBGIIMINOR=`echo $LIBGIIVERSION | cut -d. -f2`
-LIBGIIMICRO=`echo $LIBGIIVERSION | cut -d. -f3`
-
-AM_INIT_AUTOMAKE(libgii,$LIBGIIVERSION,-)
+AM_INIT_AUTOMAKE(libgii,0.1,-)
 
 AM_MAINTAINER_MODE
+AM_DISABLE_STATIC
 
 dnl ========================================================================
 dnl Set some defaults
@@ -29,7 +24,8 @@ THREADLIBS=""
 MUTEXSRC=""
 MUTEXOBJ=""
 
-GIIDLLIBS=""
+GGDLLIBS=""
+DEMOS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
 
@@ -67,8 +63,10 @@ dnl Checks for header files.
 
 AC_HEADER_STDC
 AC_HEADER_TIME
-AC_CHECK_HEADERS(sys/time.h unistd.h pthread.h asm/io.h sys/io.h \
+AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sys/types.h sys/stat.h \
+	pthread.h asm/io.h sys/io.h \
 	linux/keyboard.h linux/joystick.h linux/kdev_t.h linux/major.h \
+	termios.h
 	)
 
 
@@ -144,10 +142,10 @@ fi
 dnl ========================================================================
 dnl Checks for library functions.
 
-AC_CHECK_FUNCS(gettimeofday select strdup usleep dlopen)
+AC_CHECK_FUNCS(gettimeofday select strdup usleep dlopen fcntl signal)
 
 if test "x$ac_cv_func_dlopen" = "xno"; then
-  AC_CHECK_LIB(dl, dlopen, GIIDLLIBS="$GIIDLLIBS -ldl")
+  AC_CHECK_LIB(dl, dlopen, GGDLLIBS="$GGDLLIBS -ldl")
 fi
 
 if test "x$use_pthreads" = "xyes"; then
@@ -157,7 +155,7 @@ fi
 
 if test "x$use_dlpthreads" = "xyes"; then
   AC_CHECK_LIB(pthread,pthread_mutex_init, foo=bar, \
-    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_pthreads=no))
+    AC_CHECK_LIB(pthread,__pthread_mutex_init, foo=bar, use_dlpthreads=no))
 fi
 
 
@@ -168,6 +166,25 @@ AC_PATH_XTRA
 
 dnl ========================================================================
 dnl Check for inputlibs
+
+AC_MSG_CHECKING(if we should build the mhub program)
+if test "x$ac_cv_header_unistd_h" = "xyes" \
+	-a "x$ac_cv_func_fcntl" = "xyes" \
+	-a "x$ac_cv_func_signal" = "xyes"; then
+  DEMOS="$DEMOS mhub"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
+AC_MSG_CHECKING(if we should build the xsendbut program)
+if test "x$no_x" != "xyes"; then
+  DEMOS="$DEMOS xsendbut"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 
 AC_MSG_CHECKING(if we should build null inputlib)
 INPUTSUBDIRS="$INPUTSUBDIRS null"
@@ -181,7 +198,7 @@ else
   AC_MSG_RESULT(no)
 fi
 
-AC_MSG_CHECKING(if we should build X inputlib)
+AC_MSG_CHECKING(if we should build X inputlibs)
 if test "x$no_x" != "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS x xwin"
   AC_MSG_RESULT(yes)
@@ -256,6 +273,13 @@ dnl Finally add some flags
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
+if test "x$use_debug" = "xyes"; then
+  AC_DEFINE(DEBUG)
+  if test "$ac_cv_prog_gcc" = "yes"; then
+    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes -Werror"
+  fi
+fi
+
 dnl ========================================================================
 dnl Write output
 
@@ -270,11 +294,14 @@ AC_SUBST(gii_conffile)
 AC_SUBST(DLLEXT)
 AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(FILTERSUBDIRS)
+AC_SUBST(DEMOS)
 
-AC_SUBST(GIIDLLIBS)
+AC_SUBST(GGDLLIBS)
 AC_SUBST(THREADLIBS)
 AC_SUBST(MUTEXSRC)
 AC_SUBST(MUTEXOBJ)
+
+AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")
 
 AC_MSG_CHECKING(if we should use pthread mutexes)
 if test "x$use_pthreads" = "xyes"; then
@@ -292,20 +319,12 @@ else
   AC_MSG_RESULT(no)
 fi
 
-
-AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")
-if test "x$use_debug" = "xyes"; then
-  AC_DEFINE(DEBUG)
-  if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
-  fi
-fi
-
 AM_CONFIG_HEADER(config.h)
 
 AC_OUTPUT(
 Makefile
 gg/Makefile
+gii/Makefile
 input/Makefile
 input/null/Makefile
 input/stdin/Makefile

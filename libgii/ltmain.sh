@@ -427,6 +427,7 @@ if test -z "$show_help"; then
     temp_rpath=
     vinfo=
     no_version=no
+    sublib=
 
     # We need to know -static, to get the right output filenames.
     for arg
@@ -605,6 +606,11 @@ if test -z "$show_help"; then
           compile_command="$compile_command $link_static_flag"
 	  finalize_command="$finalize_command $link_static_flag"
         fi
+	continue
+	;;
+
+      -sublib)
+	sublib=yes
 	continue
 	;;
 
@@ -969,7 +975,10 @@ if test -z "$show_help"; then
       install_libdir="$2"
 
       # Now set the variables for building old libraries.
-      oldlibs="$objdir/$libname.$libext"
+      if test "$build_old_libs" = "yes"; then
+	oldlibs="$objdir/$libname.$libext"
+      fi
+
       if test -z "$rpath"; then
 	# Building a libtool convenience library.
 	oldlibs="$objdir/$libname.al $oldlibs"
@@ -1091,6 +1100,13 @@ if test -z "$show_help"; then
 	    versuffix=".0.0"
 	    ;;
 	  esac
+	fi
+	
+	# Remove version info from name if we are building a sublib
+	if test -n "$sublib"; then
+	  major=
+	  versuffix=
+	  verstring=""
 	fi
 
 	# Check to see if the archive will have undefined symbols.
