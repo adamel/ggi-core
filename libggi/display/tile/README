@@ -47,10 +47,6 @@ All input comes from the first tile (child visual).
 Long-standing bug where display garbage results from bltting to a tile
 extending over a null area.
 
-In DB mode, you can also blit using direct ggiPutHLine() instead of using a
-GetBox()/PutBox() combo.  The latter being the default, though the former
-might be faster.  See beginning of mode.c.
-
 
 
 The default behavior of the tile target is to emulate a DirectBuffer

@@ -36,7 +36,7 @@ static int _GGIdoflush(ggi_visual *vis)
 	int i, width, height;
 	ggi_visual_t currvis;
 
-#if 1
+#if 0
 	if (tilehook->flushlock++!=0)
 		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
 
@@ -52,7 +52,12 @@ static int _GGIdoflush(ggi_visual *vis)
 		ggiPutBox(currvis, 0, 0, width, height, tilehook->buf);
 
 #else
+
+	/* This is a better CrossBlit. 
+	*/
+
 	int rowadd, stride;
+	uint8 *buf;
 		
 	if (tilehook->flushlock++!=0)
 		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
@@ -65,11 +70,13 @@ static int _GGIdoflush(ggi_visual *vis)
 		width = tilehook->vis_sizes[i].x;
 		height = tilehook->vis_sizes[i].y;
 
+		buf = (uint8*)LIBGGI_FB_LINEAR(vis) +
+				stride * (tilehook->vis_origins[i].y + tilehook->yoff + height - 1) +
+				rowadd * (tilehook->vis_origins[i].x + tilehook->xoff);
+
 		while(height--) {
-			ggiPutHLine(currvis, 0, height, width, 
-				((uint8*)LIBGGI_FB_LINEAR(vis) + 
-					rowadd*stride*(tilehook->vis_origins[i].y + tilehook->yoff + height) 
-					+ rowadd*(tilehook->vis_origins[i].x+tilehook->xoff)));
+			ggiPutHLine(currvis, 0, height, width, buf);
+			buf -= stride;
 		}
 #endif
 
