@@ -32,6 +32,8 @@
 
 #include <ggi/display/tile.h>
 
+#include "../common/gt-auto.inc"
+
 int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
@@ -104,8 +106,6 @@ int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 
 int GGI_tile_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	int depth;
-
 	switch(num) {
 		case 0:
 			strcpy(apiname, "display-tile");
@@ -119,24 +119,18 @@ int GGI_tile_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			if(!TILE_PRIV(vis)->use_db)
 				return -1;
 
-			switch(LIBGGI_MODE(vis)->graphtype)
-			{
-			  case GT_8BIT : depth=8;break;
-			  case GT_15BIT: depth=15;break;
-			  case GT_16BIT: depth=16;break;
-			  case GT_24BIT: depth=24;break;
-			  case GT_32BIT: depth=32;break;
-			  case GT_TEXT16: depth=16;break;
-			  case GT_TEXT32: depth=32;break;
-			  default: return -1;
+			strcpy(arguments, "");
+
+			if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
+				sprintf(apiname, "generic-text-%d",
+					GT_SIZE(LIBGGI_GT(vis))); 
+				return 0;
 			}
 
-			if(LIBGGI_MODE(vis)->graphtype==GT_TEXT16 || LIBGGI_MODE(vis)->graphtype==GT_TEXT32)
-				sprintf(apiname, "generic-text-%d", depth);
-			else
-				sprintf(apiname, "generic-linear-%d", depth);
-
-			strcpy(arguments, "");
+			sprintf(apiname, "generic-linear-%d%s", 
+				GT_SIZE(LIBGGI_GT(vis)),
+				(LIBGGI_GT(vis) & GT_SUB_HIGHBIT_RIGHT) 
+				? "-r" : "");
 			return 0;
 	}
 
@@ -414,9 +408,11 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 			return GGI_DL_ERROR;
 		}
 		
-		/* Just hope this works :( */
-		if(tm->graphtype==GGI_AUTO)
-			tm->graphtype = sugmode.graphtype;
+                /* Fill out any remaining GT_AUTO fields in the
+                 * graphtype.
+                 */
+
+		tm->graphtype = _GGIhandle_gtauto(sugmode.graphtype);
 	}
 
 	return 0;
