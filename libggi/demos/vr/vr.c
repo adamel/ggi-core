@@ -16,6 +16,7 @@
 ggi_visual_t vis;
 ggi_mode mode;
 ggi_color pal[256];
+ggi_pixel lookup[256];
 
 unsigned char field[MAXY][MAXX];
 unsigned char color[MAXY][MAXX];
@@ -81,14 +82,17 @@ void display(void)
    }
    while (mxh<=WINY) {mxh++;*grphptr=0;grphptr-=320;}
   }
-  if(mode.graphtype==GT_8BIT)
+  if (mode.graphtype==GT_8BIT && mode.virt.x==320) {
     ggiPutBox(vis,0,0,320,200,drawscreen);
-  else {
+  } else {
     /* Messy and slow */
+    int offx=(mode.virt.x-320)/2;
+    int offy=(mode.virt.y-200)/2;
     for(dy=0; dy<200; dy++)
       for(dx=0; dx<320; dx++)
-        ggiPutPixel(vis,dx,dy,ggiMapColor(vis,pal+drawscreen[dy*320+dx]));
+        ggiPutPixel(vis,offx+dx,offy+dy, lookup[drawscreen[dy*320+dx]]);
   }
+  ggiFlush(vis);
 }
 
 void calc_line(void)
@@ -120,7 +124,8 @@ int get_input(void) {
 	case evKeyRepeat:
 		if (ev.key.sym <= 0xff) {
 		  	switch(ev.key.sym) {
-			case '\x1b': /* esc */
+			case '\033': /* esc */
+			case 'q': case'Q':
 		 	 	return 1;
 			case ';':
 			  	pdt.alpha-=M_PI/8.0;calc_line();
@@ -249,6 +254,7 @@ int main(int argc,char *argv[])
   if ( ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO) )
     ggiPanic(vis,"Defaultmode not available. Patch me !\n");
 
+  ggiSetFlags(vis, GGIFLAG_ASYNC);
   ggiGetMode(vis, &mode);
   if(mode.virt.x < 320 || mode.virt.y < 200)
     ggiPanic(vis,"Defaultmode too small!\n");
@@ -265,6 +271,9 @@ int main(int argc,char *argv[])
 
     if(mode.graphtype==GT_8BIT)
       ggiSetPalette(vis,0,256,pal);
+
+    for(yy=0;yy<256;yy++)
+    { lookup[yy]=ggiMapColor(vis,pal+yy); }
 
     read(xx,&color,64000);close(xx);
   }
