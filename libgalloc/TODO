@@ -20,14 +20,15 @@ Due : ?
   black-ops for deep dark magics.
 - Make building block functions inlines (only) when compiling the file 
   they are defined in.
-- LibKGI target framework
 
 ------------------------------------------
 Generic things to do
 ------------------------------------------
 
 - Make all basic list operators treat tagheads specially/correctly
-- further test the 2d range manager and improve the algorithms. (eric)
+- further test the 2d range manager and improve the algorithms.
 - finish batchop in libmmutil.
 - merge the storage handlers, implement storage sharing
 - re-do X, fbdev, targets to use new templates
+- LibKGI target framework
+
