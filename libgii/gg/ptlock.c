@@ -66,7 +66,7 @@ int ggUnlock(void *lock) {
 }
 
 
-int ggTryLock(void *mutex) {
+int ggTryLock(void *lock) {
 	switch (pthread_mutex_trylock((pthread_mutex_t*)lock)) {
 	case 0:	return 0;
 
