@@ -37,49 +37,49 @@
 #include "debug.h"
 #include "aavisual.h"
 
+int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+{
+	switch(num) {
+		case 0: strcpy(apiname  ,"display-aa");
+			strcpy(arguments,"");
+			return 0;
+		case 1: strcpy(apiname ,"generic-stubs");
+			strcpy(arguments,"");
+			return 0;
+		case 2:
+			if(LIBGGI_MODE(vis)->graphtype!=GT_8BIT)
+				return -1;
+
+			sprintf(apiname, "generic-linear-8");
+			strcpy(arguments,"");
+			return 0;
+	}
+	return -1;
+}
+
+
 static int _GGIdomode(ggi_visual *vis)
 {
-	int err;
-	ggi_suggest sug;
-
-	char sugs[1][80];
-	
-	switch(LIBGGI_MODE(vis)->graphtype)
-	{
-	  case GT_8BIT : err=8;break;
-	  default: return -EINVAL;
-	}
-
-	sprintf(sugs[0],"generic-linear-%d",err);
+	int err,id;
+	char sugname[256],args[256];
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	_ggiSetupMode(vis);
 
-	err=(_ggiOpenDL(vis,"generic-stubs","")==NULL);
-	if (err) {
-		fprintf(stderr,"display-AA: Can't open the \"generic-stubs\" "
-				"library.\n");
-	}
-
-	sug.id=0;
-	do {
-		/* FIXME ! */
-		strcpy(sug.name,sugs[sug.id]);
-		strcpy(sug.args,"");
-
-		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
+	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
-			fprintf(stderr,"display-X: Can't find an appropriate "
-				       "library for %s (%s)\n",
-					sug.name,sug.args);
+			fprintf(stderr,"display-aa: Can't open the %s (%s) library.\n",
+				sugname,args);
+			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
+			DPRINT("Success in loading %s (%s)\n",sugname,args);
 		}
-	} while (sug.id!=0);
+	}
 
-	/* Override the color operations for X if we are 8 bit palette. */
+	/* Override the color operations for 8 bit palette. */
 	if (AA_PRIV(vis)->colormap) { 
 		free(AA_PRIV(vis)->colormap);AA_PRIV(vis)->colormap=NULL;
 	}

@@ -2,7 +2,7 @@
    Graphics library for GGI. Mode management.
 
    Copyright (C) 1998 Marcus Sundberg - marcus@ggi-project.org
-   Copyright (C) 1998 Steve Cheng <elmert@ipoline.com>
+   Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
    If you do any modifications, I would like you to send diffs to me
@@ -94,6 +94,49 @@ int GGIflush(ggi_visual *vis)
 	return 0;
 }
 	
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+{
+	int depth;
+	
+	switch(num) {
+		case 0:
+			strcpy(apiname, "display-svga");
+			strcpy(arguments, "");
+			return 0;
+		case 1:
+			strcpy(apiname, "generic-stubs");
+			strcpy(arguments, "");
+			return 0;
+		case 2:
+			if(SVGA_PRIV(vis)->ismodex)
+				return -1;
+			
+			if(SVGA_PRIV(vis)->isbanked) {
+				strcpy(apiname, "help-vgagl");
+				strcpy(arguments, "sVgALIb");
+				return 0;
+			}
+
+			/* else islinear */
+			switch(LIBGGI_MODE(vis)->graphtype) {
+			case GT_1BIT : depth = 1; break;
+			case GT_4BIT : depth = 4; break;
+			case GT_8BIT : depth = 8; break;
+			case GT_15BIT: depth = 16; break;
+			case GT_16BIT: depth = 16; break;
+			case GT_24BIT : depth = 24; break;
+			case GT_32BIT : depth = 32; break;
+			default: return -1;
+			}
+
+			sprintf(apiname, "generic-linear-%d", depth);
+			strcpy(arguments,"");
+			return 0;
+	}
+			
+	return -1;
+}
+
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	char modestr[64], *colors;
@@ -101,6 +144,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	vga_modeinfo *modeinfo;
 	int err;
 	struct svga_priv *visinfo;
+	int id;
+	char sugname[256];
+	char args[256];
 
 	if (vis==NULL) {
 		DPRINT("Visual==NULL\n");
@@ -171,30 +217,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	_ggiSetupMode(vis);
 		
-	err=(_ggiOpenDL(vis,"generic-stubs","")==NULL);
-	if (err) {
-		fprintf(stderr,"display-SVGAlib: Can't load the \"generic-stubs\" "
-				"library\n");
-	}
+	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 
-	if (!visinfo->ismodex) {
-		char sugname[80];
-		char arg[80];
-		*arg = '\0';
-		if (visinfo->islinear) {
-			sprintf(sugname,"generic-linear-%d",depth);
-		} else if (visinfo->isbanked) {
-			sprintf(sugname,"helper-vgagl");
-			sprintf(arg,"sVgALIb");
-		}
-		err=(_ggiOpenDL(vis,sugname,arg)==NULL);
 		if (err) {
-			fprintf(stderr,"display-SVGAlib: Can't find an appropriate "
-					"library for %s\n",
-					sugname);
+			fprintf(stderr,"display-svga: Can't open the %s (%s) library.\n",
+				sugname, args);
 			return err;
 		} else {
-			DPRINT("Success in loading %s\n",sugname);
+			DPRINT("Success in loading %s (%s)\n", sugname, args);
 		}
 	}
 

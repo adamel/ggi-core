@@ -1,7 +1,7 @@
 /* 
    Graphics library for GGI. Events for SVGAlib.
 
-   Copyright (C) 1997 Steve Cheng <elmert@ipoline.com>
+   Copyright (C) 1997 Steve Cheng <steve@ggi-project.org>
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
 
    If you do any modifications, I would like you to send diffs to me

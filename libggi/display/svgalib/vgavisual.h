@@ -25,7 +25,7 @@
  * 
  * ------------------------------------------------------------------------
  *      Copyright (C) 1998 Marcus Sundberg <marcus@ggi-project.org>
- *      Copyright (C) 1998 Steve Cheng <elmert@ipoline.com>
+ *      Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
  * ------------------------------------------------------------------------
  *
  *	This program is free software; you can redistribute it and/or modify

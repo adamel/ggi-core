@@ -23,8 +23,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <string.h>
 #include <signal.h>
-#include <fcntl.h>
 #include <errno.h>
 #include <sys/time.h>
 #include <sys/wait.h>
@@ -101,58 +101,68 @@ int GGIflush(ggi_visual *vis)
 	return _GGIdoflush(vis);
 }
 
-static int _GGIdomode(ggi_visual *vis)
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	int err;
-	ggi_suggest sug;
+	int depth;
 
-	char sugs[1][80];
+	switch(num) {
+		case 0:
+			strcpy(apiname, "display-tile");
+			strcpy(arguments, "");
+			return 0;
+		case 1:
+			strcpy(apiname, "generic-stubs");
+			strcpy(arguments, "");
+			return 0;
+		case 2:
+			switch(LIBGGI_MODE(vis)->graphtype)
+			{
+			  case GT_1BIT : depth=1;break;
+			  case GT_4BIT : depth=4;break;
+			  case GT_8BIT : depth=8;break;
+			  case GT_15BIT: depth=15;break;
+			  case GT_16BIT: depth=16;break;
+			  case GT_24BIT: depth=24;break;
+			  case GT_32BIT: depth=32;break;
+			  case GT_TEXT16: depth=16;break;
+			  case GT_TEXT32: depth=32;break;
+			  default: return -1;
+			}
 
-	switch(LIBGGI_MODE(vis)->graphtype)
-	{
-	  case GT_1BIT : err=1;break;
-	  case GT_4BIT : err=4;break;
-	  case GT_8BIT : err=8;break;
-	  case GT_15BIT: err=15;break;
-	  case GT_16BIT: err=16;break;
-	  case GT_24BIT: err=24;break;
-	  case GT_32BIT: err=32;break;
-	  case GT_TEXT16: err=16;break;
-	  case GT_TEXT32: err=32;break;
-	  default: return -EINVAL;
+			if(LIBGGI_MODE(vis)->graphtype==GT_TEXT16 || LIBGGI_MODE(vis)->graphtype==GT_TEXT32)
+				sprintf(apiname, "text_%d", depth);
+			else
+				sprintf(apiname, "generic-linear-%d", depth);
+
+			strcpy(arguments, "");
+			return 0;
 	}
 
-	if(LIBGGI_MODE(vis)->graphtype==GT_TEXT16 || LIBGGI_MODE(vis)->graphtype==GT_TEXT32)
-		sprintf(sugs[0],"text_%d",err);
-	else
-		sprintf(sugs[0],"generic-linear-%d",err);
+	return -1;
+}
+
+
+static int _GGIdomode(ggi_visual *vis)
+{
+	int err, id;
+	char sugname[256];
+	char args[256];
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	_ggiSetupMode(vis);
 
-	err=(_ggiOpenDL(vis,"generic-stubs","")==NULL);
-	if (err) {
-		fprintf(stderr,"display-tile: Can't open the \"generic-stubs\" "
-				"library.\n");
-	}
+	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 
-	sug.id=0;
-	do {
-		/* FIXME ! */
-		strcpy(sug.name,sugs[sug.id]);
-		strcpy(sug.args,"");
-
-		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
 		if (err) {
-			fprintf(stderr,"display-XF86DGA: Can't find an appropriate "
-				       "library for %s (%s)\n",
-					sug.name,sug.args);
+			fprintf(stderr,"display-tile: Can't open the %s (%s) library.\n",
+				sugname, args);
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
+			DPRINT("Success in loading %s (%s)\n", sugname, args);
 		}
-	} while (sug.id!=0);
+	}
 
 	/* This is just to trigger the initial setup. */
 	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {

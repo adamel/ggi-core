@@ -1,10 +1,8 @@
 /* 
    Graphics library for GGI. Mode management for XF86.
 
-   Copyright (C) 1997 Steve Cheng <elmert@ipoline.com>
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1997 Andreas Beck - becka@uni-duesseldorf.de
-   
+   Copyright (C) 1997,1998 Steve Cheng <steve@ggi-project.org>
+
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
    to improve existing ones.
@@ -68,51 +66,54 @@ static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
 	return -1;
 }
 
+int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+{
+	int depth;
+
+	switch(num) {
+		case 0: strcpy(apiname  ,"display-dga");
+			strcpy(arguments,"");
+			return 0;
+		case 1: strcpy(apiname ,"generic-stubs");
+			strcpy(arguments,"");
+			return 0;
+		case 2:
+			switch(LIBGGI_MODE(vis)->graphtype)
+			{
+			  case GT_8BIT : depth=8;break;
+			  case GT_15BIT: depth=15;break;
+			  case GT_16BIT: depth=16;break;
+			  case GT_24BIT: depth=24;break;
+			  case GT_32BIT: depth=32;break;
+			  default: return -1;
+			}
+			sprintf(apiname, "generic-linear-%d", depth);
+			strcpy(arguments,"");
+			return 0;
+	}
+	return -1;
+}
+
 static int _GGIdomode(ggi_visual *vis)
 {
-	int err;
-	ggi_suggest sug;
-
-	char sugs[1][80];
-
-	switch(LIBGGI_MODE(vis)->graphtype)
-	{
-	  case GT_8BIT : err=8;break;
-	  case GT_15BIT: err=15;break;
-	  case GT_16BIT: err=16;break;
-	  case GT_24BIT: err=24;break;
-	  case GT_32BIT: err=32;break;
-	  default: return -EINVAL;
-	}
-
-	sprintf(sugs[0],"generic-linear-%d",err);
+	int err,id;
+	char sugname[256],args[256];
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	_ggiSetupMode(vis);
 
-	err=(_ggiOpenDL(vis,"generic-stubs","")==NULL);
-	if (err) {
-		fprintf(stderr,"display-XF86DGA: Can't open the \"generic-stubs\" "
-				"library.\n");
-	}
-
-	sug.id=0;
-	do {
-		/* FIXME ! */
-		strcpy(sug.name,sugs[sug.id]);
-		strcpy(sug.args,"");
-
-		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
+	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+		err=(_ggiOpenDL(vis,sugname,args)==NULL);
 		if (err) {
-			fprintf(stderr,"display-XF86DGA: Can't find an appropriate "
-				       "library for %s (%s)\n",
-					sug.name,sug.args);
+			fprintf(stderr,"display-dga: Can't open the %s (%s) library.\n",
+				sugname,args);
+			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
+			DPRINT("Success in loading %s (%s)\n",sugname,args);
 		}
-	} while (sug.id!=0);
+	}
 
 	vis->op2d->setorigin=GGIsetorigin;
 
@@ -139,7 +140,7 @@ static int _GGIdomode(ggi_visual *vis)
                 GGIsetpalvec(vis,0,256,XLIB_PRIV(vis)->colormap);
         }
         /* color */
-        vis->opcolor->unmappixel=GGIunmappixel;
+	vis->opcolor->unmappixel=GGIunmappixel;
 
 	return 0;
 }
@@ -254,14 +255,12 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 	if(tm->virt.x==GGI_AUTO) tm->virt.x = xhook->width;
 	if(tm->virt.y==GGI_AUTO) tm->virt.y = xhook->height;
 
-/*
 	if(	(tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
 		(tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO))
 		{ err = -1; }
 	
-	dpp.x = 1;
-	dpp.y = 1;
-*/
+	tm->dpp.x = 1;
+	tm->dpp.y = 1;
 
 	switch(tm->graphtype)
 	{

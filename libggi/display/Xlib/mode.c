@@ -54,28 +54,39 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 	}
 }
 
+int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
+{
+	switch(num) {
+		case 0: strcpy(apiname  ,"display-Xlib");
+			strcpy(arguments,"");
+			return 0;
+		case 1: strcpy(apiname ,"generic-stubs");
+			strcpy(arguments,"");
+			return 0;
+	}
+
+	return -1;
+}
+
 static int _GGIdomode(ggi_visual *vis)
 {
-	int err;
-	
-	switch(LIBGGI_MODE(vis)->graphtype)
-		{
-		case GT_8BIT : err=8;break;
-		case GT_15BIT: err=15;break;
-		case GT_16BIT: err=16;break;
-		case GT_24BIT: err=24;break;
-		case GT_32BIT: err=32;break;
-		default: return -EINVAL;
-		}
+	int err,id;
+	char sugname[256],args[256];
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	_ggiSetupMode(vis);
 
-	err=(_ggiOpenDL(vis,"generic-stubs","")==NULL);
-	if (err) {
-		fprintf(stderr,"display-X: Can't open the \"generic-stubs\" "
-				"library.\n");
+	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
+		err=(_ggiOpenDL(vis,sugname,args)==NULL);
+		if (err) {
+			fprintf(stderr,"display-Xlib: Can't open the %s (%s) library.\n",
+				sugname,args);
+			/* In our special case, fail is always fatal. */
+			return err;
+		} else {
+			DPRINT("Success in loading %s (%s)\n",sugname,args);
+		}
 	}
 
 		/* Override the color operations for X if we are 8 bit palette. */
@@ -198,7 +209,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	XFlush(xhook->display);
 		/* Wait for window to become mapped */
 	{
-		XEvent        event;
+		XEvent	event;
 		XNextEvent (xhook->display, &event);
 	}
 	DPRINT("X: Window Mapped.\n");

@@ -2,9 +2,7 @@
    Graphics library for GGI.
    XF86 display target.
 
-   Copyright (C) 1997 Steve Cheng <elmert@ipoline.com>
-   Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
-   Copyright (C) 1997 Andreas Beck - becka@uni-duesseldorf.de
+   Copyright (C) 1997,1998 Steve Cheng <steve@ggi-project.org>
             
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -49,6 +47,9 @@ static int _GGIgetbpp(ggi_visual *vis)
 	return bits_per_pixel;
 }
 
+/* DGA-installed signal handlers.  I don't know it does with them, but they 
+   don't handle all the error conditions. Thus we also need to fork
+   to prevent dead apps from locking up the console. */
 static int dga_signals[] = {
 	SIGSEGV, SIGBUS, SIGHUP, SIGFPE};
 static struct sigaction old_signals[sizeof(dga_signals)];
@@ -133,11 +134,14 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			xhook->modes[x]->vdisplay);
 	}
 
+	XF86DGAForkApp(xhook->screen);
+
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 10) {
 		/* Has mode management */
 		vis->opdisplay->getmode=GGIgetmode;
 		vis->opdisplay->setmode=GGIsetmode;
 		vis->opdisplay->checkmode=GGIcheckmode;
+		vis->opdisplay->getapi=GGIgetapi;
 	}
 
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {

@@ -35,6 +35,8 @@
 
 #define MAX_VISUALS	256	/* This is an outrage! */
 
+/* by the way, the argument format is "sx,sy,vx,vy,(target)" */
+
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	struct TileHooks *tilehook;
@@ -127,6 +129,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		vis->opdisplay->getmode=GGIgetmode;
 		vis->opdisplay->setmode=GGIsetmode;
 		vis->opdisplay->checkmode=GGIcheckmode;
+		vis->opdisplay->getapi=GGIgetapi;
 		vis->opdisplay->flush=GGIflush;
 	}
 	if (GGI_VERSION_FUNCS(vis->opdisplay->version) >= 15) {
