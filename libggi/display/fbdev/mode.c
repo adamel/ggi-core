@@ -437,7 +437,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 
 	if ((mode->visible.x != ff->orig_var.xres) || (mode->visible.y != ff->orig_var.yres) ||
 	    (mode->virt.x    != ff->orig_var.xres) || (mode->virt.y    != ff->orig_var.yres)) {
-		DPRINT("display-fbdev: checkmode: Bad Geometry.\n");
+		DPRINT("display-fbdev: checkmode: This version is unable to switch modes.\n");
 		return -1;
 	}
 
