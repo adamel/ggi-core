@@ -167,7 +167,7 @@ int GIIdlinit(gii_input *inp,const char *args, void *argptr)
 	if (NULL==(inp->priv=joy=malloc(sizeof(struct joyinfo))))
 	{
 		GIIDPRINT_MISC("input-pcjoy: no memory.\n");
-		return -1;
+		return GGI_ENOMEM;
 	}
 
 	if (ioperm(0x201,1,1))

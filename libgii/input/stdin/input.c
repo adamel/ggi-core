@@ -288,7 +288,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		if (str == NULL) {
 			fprintf(stderr, "input-stdin: error in "
 				"$GII_STDIN_OPTIONS.\n");
-			return -1;
+			return GGI_EARGINVAL;
 		}
 	}
 	
@@ -297,7 +297,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		if (args == NULL) {
 			fprintf(stderr, "input-stdin: error in "
 				"arguments.\n");
-			return -1;
+			return GGI_EARGINVAL;
 		}
 	}
 

@@ -183,8 +183,8 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 	_gg_task_sig.rate = 1000000/rate;
 
 	/* This bounds check also prevents string truncation below. */
-	if (_gg_signum_dead > 1000) return -1;
-	if (_gg_signum_dead < 1) return -1;
+	if (_gg_signum_dead > 1000) return GGI_ENOSPACE;
+	if (_gg_signum_dead < 1) return GGI_ENOSPACE;
 
 	_gg_task_sig.done = 1;
 

@@ -104,7 +104,7 @@ static int do_grab(Display *disp, Window win, Cursor crsr)
 			 GrabModeAsync, GrabModeAsync, win, crsr, CurrentTime)
 	    != GrabSuccess) {
 		GIIDPRINT_LIBS("input-X: Unable to grab input\n");
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	return 0;
@@ -430,7 +430,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		if (args == NULL) {
 			fprintf(stderr, "input-x: error in "
 				"arguments.\n");
-			return -1;
+			return GGI_EARGINVAL;
 		}
 	}
 

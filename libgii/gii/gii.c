@@ -443,7 +443,7 @@ int _giiStdSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
 	GIIDPRINT_EVENTS("_giiStdSendValEvent(%p, %p, %i, %i) called\n",
 			inp, VI, val, maxval);
 
-	if (val >= maxval) return -1;
+	if (val >= maxval) return GGI_EARGINVAL;
 
 	size = sizeof(gii_cmd_nodata_event) +
 			sizeof(gii_cmddata_getvalinfo);
@@ -1279,7 +1279,7 @@ int giiQueryDeviceInfo(gii_input_t inp, uint32 origin,
 		*info = *di->dev;
 		return 0;
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 static gii_deviceinfo *
@@ -1308,7 +1308,7 @@ int giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin,
 		*info = *di->dev;
 		return 0;
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 int giiQueryValInfo(gii_input_t inp, uint32 origin, uint32 valnumber,
@@ -1316,9 +1316,9 @@ int giiQueryValInfo(gii_input_t inp, uint32 origin, uint32 valnumber,
 {
 	gii_deviceinfo *di=giiFindDeviceInfo(inp,origin);
 	if (di) {
-		if (valnumber >= di->dev->num_axes) return -1;
+		if (valnumber >= di->dev->num_axes) return GGI_ENOSPACE;
 		*info = di->val[valnumber];return 0;
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 

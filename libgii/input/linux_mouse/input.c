@@ -136,7 +136,7 @@ static int find_mouse(char *name)
 	}
 	fprintf(stderr, "Unknown mouse type '%s'\n", name);
 
-	return -1;
+	return GGI_ENOTFOUND;
 }
 
 #if 0

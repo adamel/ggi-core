@@ -27,6 +27,7 @@
 
 #include "config.h" /* For autoconf defines */
 #include <ggi/gii.h>
+#include <ggi/errors.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -133,7 +134,7 @@ parse_args(int *argc, char **argv)
 		if (*argv[i] != '-') {
 			fprintf(stderr, "%s: unknown arg: %s\n",
 				progname, argv[i]);
-			return -1;
+			return GGI_EARGINVAL;
 		}
 		switch (argv[i][1]) {
 		case 'v':
@@ -154,7 +155,7 @@ parse_args(int *argc, char **argv)
 			if (num_butout >= MAX_OUTPUTS) {
 				fprintf(stderr, "%s: too many button"
 					" outputs specified\n", progname);
-				return -1;
+				return GGI_ENOSPACE;
 			}
 			if (argv[i][2] != '\0') {
 				but_names[num_butout] = argv[i]+2;
@@ -162,7 +163,7 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, 'b');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				but_names[num_butout] = argv[i];
 			}
@@ -172,7 +173,7 @@ parse_args(int *argc, char **argv)
 			if (num_dataout >= MAX_OUTPUTS) {
 				fprintf(stderr, "%s: too many data outputs"
 					" specified\n", progname);
-				return -1;
+				return GGI_ENOSPACE;
 			}
 			if (argv[i][2] != '\0') {
 				data_names[num_dataout] = argv[i]+2;
@@ -180,7 +181,7 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, '2');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				data_names[num_dataout] = argv[i];
 			}
@@ -191,7 +192,7 @@ parse_args(int *argc, char **argv)
 			if (num_dataout >= MAX_OUTPUTS) {
 				fprintf(stderr, "%s: too many data outputs"
 					" specified\n", progname);
-				return -1;
+				return GGI_ENOSPACE;
 			}
 			if (argv[i][2] != '\0') {
 				data_names[num_dataout] = argv[i]+2;
@@ -199,7 +200,7 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, 'i');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				data_names[num_dataout] = argv[i];
 			}
@@ -210,7 +211,7 @@ parse_args(int *argc, char **argv)
 			if (num_dataout >= MAX_OUTPUTS) {
 				fprintf(stderr, "%s: too many data outputs"
 					" specified\n", progname);
-				return -1;
+				return GGI_ENOSPACE;
 			}
 			if (argv[i][2] != '\0') {
 				data_names[num_dataout] = argv[i]+2;
@@ -218,7 +219,7 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, 'm');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				data_names[num_dataout] = argv[i];
 			}
@@ -233,7 +234,7 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, 'e');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				min_extended_button = strtol(argv[i], NULL, 0);
 			}
@@ -248,14 +249,14 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, 'r');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				from = strtol(argv[i], NULL, 0);
 			}
 			if (++i >= count) {
 				fprintf(stderr, missing_arg,
 					progname, 'r');
-				return -1;
+				return GGI_EARGREQ;
 			}
 			to = strtol(argv[i], NULL, 0);	
 			if ((remaps = realloc(remaps,
@@ -263,7 +264,7 @@ parse_args(int *argc, char **argv)
 			    == NULL) {
 				fprintf(stderr, "%s: out of memory\n",
 					progname);
-				return -1;
+				return GGI_ENOMEM;
 			}
 			remaps[num_remaps].from = from;
 			remaps[num_remaps].to = to;
@@ -278,7 +279,7 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, 'w');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				wheel_up_button = strtol(argv[i], NULL, 0);
 			}
@@ -292,7 +293,7 @@ parse_args(int *argc, char **argv)
 				if (++i >= count) {
 					fprintf(stderr, missing_arg,
 						progname, 'W');
-					return -1;
+					return GGI_EARGREQ;
 				}
 				wheel_down_button = strtol(argv[i], NULL, 0);
 			}
@@ -301,7 +302,7 @@ parse_args(int *argc, char **argv)
 		default:
 			fprintf(stderr, "%s: unknown option: %s\n",
 				progname, argv[i]+1);
-			return -1;
+			return GGI_EUNKNOWN;
 		}
 	}
 	return 0;
@@ -327,14 +328,14 @@ open_array(int num, int *fds, char **names)
 		if (tmpfd < 0) {
 			fprintf(stderr, "%s: unable to open file for reading:"
 				" %s\n", progname, names[i]);
-			return -1;
+			return GGI_ENODEVICE;
 		}
 		fds[i] = open(names[i], O_WRONLY, 00644);
 		close(tmpfd);
 		if (fds[i] < 0) {
 			fprintf(stderr, "%s: unable to open file for writing:"
 				" %s\n", progname, names[i]);
-			return -1;
+			return GGI_ENODEVICE;
 		}
 		fcntl(fds[i], F_SETFL, O_NONBLOCK);
 	}

@@ -339,7 +339,7 @@ static int checkkeyword(char *str,char **endptr,const char *list[],int numlist) 
 			return x;
 		}
 	}
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 static int fmouse_doload(const char *filename,fmouse_priv *priv) {

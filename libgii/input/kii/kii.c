@@ -405,8 +405,7 @@ kii_error_t kiiGetKeymap(kii_context_t *kii, kii_unicode_t *map,
 	kii_u_t key;
 
 	if ((NULL == map) || (keymax < keymin)) {
-
-		return -EINVAL;
+		return -KII_ERRNO(LIB, INVAL);
 	}
 
 	get_keymap.request.keymap = keymap;

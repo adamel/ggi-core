@@ -157,7 +157,7 @@ static int dosetup(const char *result,fd_set *fdset,int *maxfd)
 		curfd = strtol(result, &remain, 0);
 		if (remain == result) {
 			/* Parse error */
-			return -1;
+			return GGI_ENOMATCH;
 		}
 
 		FD_SET(curfd,fdset);
@@ -183,7 +183,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		args = ggParseOptions((char *)args, fd_options, FD_OPTIONS);
 		if (args == NULL) {
 			fprintf(stderr, "input-fdselect: error in arguments.\n");
-			return -1;
+			return GGI_EARGINVAL;
 		}
 	}
 
@@ -219,7 +219,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if (priv->maxfd < 1) {
 		GIIDPRINT_MISC("input-fdselect: no argument[s] given\n");
 		free(priv);
-		return -1;
+		return GGI_EARGREQ;
 	}
 
 	inp->curreventmask = inp->targetcan = emInformation;

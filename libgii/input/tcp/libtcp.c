@@ -116,7 +116,7 @@ _gii_tcp_htonev(gii_event *ev)
 		break;
 	default:
 		/* Unable to convert this event. */
-		return -1;
+		return GGI_EEVUNKNOWN;
 	}
 
 	return 0;
@@ -167,7 +167,7 @@ _gii_tcp_ntohev(gii_event *ev)
 		break;
 	default:
 		/* Unable to convert this event. */
-		return -1;
+		return GGI_EEVUNKNOWN;
 	}
 
 	return 0;
@@ -200,7 +200,7 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 				fprintf(stderr,
 					"giitcp: Unknown address type: %d\n",
 					type);
-			return -1;
+			return GGI_ENOTFOUND;
 		}
 		memcpy(&in, hent->h_addr, sizeof(in));
 		ggUnlock(priv->lock);
@@ -214,14 +214,14 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 			fprintf(stderr,
 				"giitcp: Unknown or invalid address: %s\n",
 				host);
-			return -1;
+			return GGI_EUNKNOWN;
 		}
 	}
 
 	sockfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (sockfd < 0) {
 		perror("giitcp");
-		return -1;
+		return GGI_ENOFILE;
 	}
 
 	memset(&addr, 0, sizeof(addr));
@@ -230,7 +230,7 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 	addr.sin_port = htons(port);
 	if (connect(sockfd, (struct sockaddr*)&addr, sizeof(addr)) != 0) {
 		perror("giitcp: connection failed");
-		return -1;
+		return GGI_ENODEVICE;
 	}
 	priv->fd = sockfd;
 	priv->state = GIITCP_CONNECTED;
@@ -248,7 +248,7 @@ _gii_tcp_listen(gii_tcp_priv *priv, int port)
 	sockfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (sockfd < 0) {
 		perror("giitcp: unable to create socket");
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	memset(&addr, 0, sizeof(addr));
@@ -258,13 +258,13 @@ _gii_tcp_listen(gii_tcp_priv *priv, int port)
 	if (bind(sockfd, (struct sockaddr*)&addr, sizeof(addr)) != 0) {
 		perror("giitcp: unable to bind socket");
 		_gii_tcp_close(sockfd);
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	if (listen(sockfd, 1) != 0) {
 		perror("giitcp: unable to listen to socket");
 		_gii_tcp_close(sockfd);
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	priv->listenfd = sockfd;
@@ -289,7 +289,7 @@ _gii_tcp_accept(gii_tcp_priv *priv)
 	fd = accept(priv->listenfd, (struct sockaddr *)&addr, &size);
 	if (fd < 0) {
 		perror("giitcp: unable to accept connection");
-		return -1;
+		return GGI_ENODEVICE;
 	}
 
 	priv->fd = fd;
