@@ -1,4 +1,4 @@
-INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/../libgii/include ${X_CFLAGS}
+INCLUDES = -I${top_srcdir}/include ${X_CFLAGS}
 Xlib_la_LIBADD = ${top_builddir}/ggi/libggi.la ${X_LIBS} -lX11 -lXext
 LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
 
