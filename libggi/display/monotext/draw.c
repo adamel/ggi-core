@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------------ 
- *	draw.c  - part of the MonoText target of GGI.
+ *	draw.c  :  part of the MonoText target of GGI.
  * ------------------------------------------------------------------------
  *
  *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
@@ -9,15 +9,10 @@
  *	License as published by the Free Software Foundation; either
  *	version 2, or (at your option) any later version.
  *
- *	This library is distributed in the hope that it will be useful,
- *	but WITHOUT ANY WARRANTY; without even the implied warranty of
- *	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *	GNU Library General Public License for more details.
- *
  *	You should have received a copy of the GNU Library General
- *	Public License along with this library; see the file
+ *	Public License along with this program; see the file
  *	COPYING.LGPL.  If not, write to the Free Software Foundation,
- *	675 Mass Ave, Cambridge, MA 02139, USA.
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
  *
  * ------------------------------------------------------------------------
  */
@@ -30,6 +25,8 @@
 /* The following operations update the 'dirty region', which is used to
  * limit the area blit to the parent at ggiFlush() time.
  */
+
+/* (!!! FIXME some of these are confused) */
 
 int _GGIdrawpixel(ggi_visual *vis, int x, int y)
 {
@@ -107,10 +104,9 @@ int _GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	if (! err) {
 		monotextUpdate(vis, x, y, w, 1);
 	}
-	return err;
 
 	UPDATE_SYNC;
-	return 0;
+	return err;
 }
 
 int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
@@ -123,10 +119,9 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	if (! err) {
 		monotextUpdate(vis, x, y, w, 1);
 	}
-	return err;
 
 	UPDATE_SYNC;
-	return 0;
+	return err;
 }
 
 int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
@@ -139,10 +134,9 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	if (! err) {
 		monotextUpdate(vis, x, y, w, 1);
 	}
-	return err;
 
 	UPDATE_SYNC;
-	return 0;
+	return err;
 }
 
 int _GGIdrawvline(ggi_visual *vis, int x, int y, int h)
