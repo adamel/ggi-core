@@ -620,8 +620,8 @@ int main(int argc, char **argv)
 		
 		if (x<0) { x=0; dx=-dx; }
 		if (y<0) { y=0; dy=-dy; }
-		if (x>=(vx-sy_5)) { x=vx-sy_5-1; dx=-dx; }
-		if (y>=(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
+		if (x>(vx-sy_5)) { x=vx-sy_5-1; dx=-dx; }
+		if (y>(vy-sy_5)) { y=vy-sy_5-1; dy=-dy; }
 		if (ggiKbhit(vis)) break;
 	}
 	fprintf(stderr,"DrawBox(): %d boxes\n", i);
