@@ -4,7 +4,6 @@
 
 # Native drivers
 tgt-fbdev-mga-2164w		default/fbdev/mga/m2164w.@DLLEXT@
-tgt-fbdev-s3-virge		default/fbdev/s3/virge.@DLLEXT@
 
 # KGIcon drivers
 tgt-fbdev-kgicon-generic	default/fbdev/kgi/genkgi.@DLLEXT@
