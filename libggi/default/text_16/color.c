@@ -97,7 +97,8 @@ ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
 	 * pixel, and choose a character that is as solid as possible.
 	 */
 
-	return (closest << 8) | 0xdb;
+	return (closest == 0) ? 0x20 /* space */ :
+		((closest << 8) | 0xdb /* block */ );
 }
 
 /* Map pixel to color
