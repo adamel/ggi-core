@@ -206,6 +206,8 @@ int GGIdlcleanup(ggi_visual *vis)
 	if (LIBGGI_PRIVATE(vis) != NULL)
 		free(LIBGGI_PRIVATE(vis)); 
 
+	if(vis->palette)
+		free(vis->palette);
 	free(LIBGGI_GC(vis));
 
 	return 0;

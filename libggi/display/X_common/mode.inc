@@ -255,7 +255,7 @@ static int _GGIdomode(ggi_visual *vis)
 
 	/* color */
 	/*vis->opcolor->mapcolor=GGImapcolor;*/
-	vis->opcolor->unmappixel=GGIunmappixel;
+	/*vis->opcolor->unmappixel=GGIunmappixel;*/
 	if(GT_SCHEME(LIBGGI_GT(vis))==GT_PALETTE)
 		vis->opcolor->setpalvec=GGIsetpalvec;
 
@@ -519,6 +519,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	if (xhook->cmap)
 		XFreeColormap(xhook->display,xhook->cmap);
+	if (vis->palette)
+		free(vis->palette);
 
 	/* FIXME: X/Xlib target should support any other modes X supports
 	   besides GT_8BIT, etc. */

@@ -63,7 +63,8 @@ static int _GGIdomode(ggi_visual *vis)
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 	/* Palette -- it's all zero, you better call ggiSetPalette() */
-	vis->palette = _ggi_malloc(256*sizeof(ggi_color));
+	if(!vis->palette)
+		vis->palette = _ggi_malloc(256*sizeof(ggi_color));
 
 	for(id=1;0==GGIgetapi(vis,id,sugname,args);id++) {
 		err=(_ggiOpenDL(vis,sugname,args)==NULL);
@@ -114,8 +115,10 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	aa_defparams.width  = tm->virt.x/2;
 	aa_defparams.height = tm->virt.y/2;
 	
-    	aahook->context=aa_autoinit(&aa_defparams);
-
+    	if(aahook->context)
+    		aa_close(aahook->context);
+    	
+	aahook->context = aa_autoinit(&aa_defparams);
 	if(!aahook->context)
 		return -1;
 

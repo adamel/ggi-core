@@ -160,6 +160,9 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	/* set up palette */
+	if(vis->palette)
+		free(vis->palette);
+
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
 		int i = (1 << GT_DEPTH(tm->graphtype)) - 1;
 		int r, g, b;
