@@ -52,11 +52,14 @@ static int do_cleanup(ggi_visual *vis)
 		if (ioctl(priv->fd, WSDISPLAYIO_SMODE, &priv->mode) == -1) {
 			GGIDPRINT("ioctl WSDISPLAYIO_SMODE error: %s %s\n",
 				priv->devname, strerror(errno));
-			return 1;
 		}
 	}
 
 	munmap(priv->base, priv->mapsize);
+	if(ioctl(priv->fd, WSDISPLAYIO_PUTCMAP, &priv->ocmap) < 0) {
+		GGIDPRINT("ioctl WSDISPLAYIO_PUTCMAP error: %s %s\n",
+			priv->devname, strerror(errno));
+	}
 	close(priv->fd);
 
 	free(LIBGGI_GC(vis));

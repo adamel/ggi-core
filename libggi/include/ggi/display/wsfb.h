@@ -59,6 +59,8 @@ typedef struct wsfb_priv {
 	unsigned long Base, size, mapsize;
 
 	struct wsdisplay_fbinfo info;
+	struct wsdisplay_cmap   cmap;   /* working color map */
+	struct wsdisplay_cmap   ocmap;  /* old color map */
 
 	int linebytes, wstype, pagemask, origmode, mode;
 } wsfb_priv;
