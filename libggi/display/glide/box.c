@@ -39,20 +39,21 @@ GGI_glide_fillscreen(ggi_visual *vis)
 
 int GGI_glide_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
-	GrVertex br = GLIDE_PRIV(vis)->fgvertex;
-	GrVertex var = GLIDE_PRIV(vis)->fgvertex;
+	glide_priv *priv = GLIDE_PRIV(vis);
+	GrVertex br = priv->fgvertex;
+	GrVertex var = priv->fgvertex;
 	
-	GLIDE_PRIV(vis)->fgvertex.x = x;
-	GLIDE_PRIV(vis)->fgvertex.y = y;
+	priv->fgvertex.x = x;
+	priv->fgvertex.y = y;
 	br.x = x+w;
 	br.y = y+h;
 
 	var.x = x;
 	var.y = y+h;
-	guDrawTriangleWithClip(&GLIDE_PRIV(vis)->fgvertex, &br, &var);
+	guDrawTriangleWithClip(&priv->fgvertex, &br, &var);
 	var.x = x+w;
 	var.y = y;
-	guDrawTriangleWithClip(&GLIDE_PRIV(vis)->fgvertex, &br, &var);
+	guDrawTriangleWithClip(&priv->fgvertex, &br, &var);
 
 	return 0;
 
@@ -60,13 +61,14 @@ int GGI_glide_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_glide_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
-	int rowadd = GLIDE_PRIV(vis)->bytes_per_pixel*w;
+	glide_priv *priv = GLIDE_PRIV(vis);
+	int bpp = priv->bytes_per_pixel;
 
 	if (y< LIBGGI_GC(vis)->cliptl.y) {
 		int diff=LIBGGI_GC(vis)->cliptl.y-y;
 		y+=diff;
 		h-=diff;
-		data = ((uint8 *)data)+rowadd*diff; 
+		data = (uint8 *)data + diff*bpp*w;
 	}
 	if (y+h>LIBGGI_GC(vis)->clipbr.y) {
 		h=LIBGGI_GC(vis)->clipbr.y-y;
@@ -77,30 +79,32 @@ int GGI_glide_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 		int diff=LIBGGI_GC(vis)->cliptl.x-x;
 		x+=diff;
 		w-=diff;
-		data = ((uint8 *)data)+diff;
-		}
+		data = (uint8*)data + diff*bpp;
+	}
 	if (x+w>LIBGGI_GC(vis)->clipbr.x) {
 		w=LIBGGI_GC(vis)->clipbr.x-x;
 	}
 	if (w<1) return 0;
 
-	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x, y,
-			 GLIDE_PRIV(vis)->src_format,
-			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
+	grLfbWriteRegion(priv->writebuf, x, y,
+			 priv->src_format,
+			 w, h, bpp*w, data);
 
 	return 0;
 }
 
 int GGI_glide_getbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
-	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x, y,
-			w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
+	glide_priv *priv = GLIDE_PRIV(vis);
+	grLfbReadRegion(priv->readbuf, x, y, w, h,
+			priv->bytes_per_pixel*w, data);
 	return 0;
 }
 
 #if 0 /* Doesn't seem to make any difference... */
 int GGI_glide_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
+	glide_priv *priv = GLIDE_PRIV(vis);
 	void *chunkbuf;
 
 	/* Clipping */
@@ -128,14 +132,14 @@ int GGI_glide_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int n
 		return 0;
 	}
 	
-	chunkbuf = _ggi_malloc(w*h*GLIDE_PRIV(vis)->bytes_per_pixel);
+	chunkbuf = _ggi_malloc(w*h*priv->bytes_per_pixel);
 	
-	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x, y,
-			w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w,
+	grLfbReadRegion(priv->readbuf, x, y,
+			w, h, priv->bytes_per_pixel*w,
 			chunkbuf);
-	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, nx, ny,
-			 GLIDE_PRIV(vis)->src_format,
-			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w,
+	grLfbWriteRegion(priv->writebuf, nx, ny,
+			 priv->src_format,
+			 w, h, priv->bytes_per_pixel*w,
 			 chunkbuf);
 
 	free(chunkbuf);

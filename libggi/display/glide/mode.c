@@ -41,6 +41,8 @@
 static void
 GGI_glide_gcchanged(ggi_visual *vis, int mask)
 {
+	glide_priv *priv = GLIDE_PRIV(vis);
+
 	if ((mask & GGI_GCCHANGED_CLIP)) {
 		int 
 			tlx = LIBGGI_GC(vis)->cliptl.x,
@@ -56,36 +58,129 @@ GGI_glide_gcchanged(ggi_visual *vis, int mask)
 	}
 	if ((mask & GGI_GCCHANGED_FG)) {
 		color_hook *ck = (color_hook *) vis->colorpriv;
-		GLIDE_PRIV(vis)->fgvertex.r
+		priv->fgvertex.r
 			= DOSHIFT(LIBGGI_GC(vis)->fg_color
 				  & LIBGGI_PIXFMT(vis)->red_mask,
 				  8 - ck->red_total);
-		GLIDE_PRIV(vis)->fgvertex.g
+		priv->fgvertex.g
 			= DOSHIFT(LIBGGI_GC(vis)->fg_color
 				  & LIBGGI_PIXFMT(vis)->green_mask,
 				  8 - ck->green_total);
-		GLIDE_PRIV(vis)->fgvertex.b =
+		priv->fgvertex.b =
 			DOSHIFT(LIBGGI_GC(vis)->fg_color
 				& LIBGGI_PIXFMT(vis)->blue_mask,
 				8 - ck->blue_total);
-		GLIDE_PRIV(vis)->fgvertex.a = 255;
+		priv->fgvertex.a = 255;
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
 		color_hook *ck = (color_hook *) vis->colorpriv;
-		GLIDE_PRIV(vis)->bgvertex.r
+		priv->bgvertex.r
 			= DOSHIFT(LIBGGI_GC(vis)->bg_color
 				  & LIBGGI_PIXFMT(vis)->red_mask,
 				  8 - ck->red_total);
-		GLIDE_PRIV(vis)->bgvertex.g
+		priv->bgvertex.g
 			= DOSHIFT(LIBGGI_GC(vis)->bg_color
 				  & LIBGGI_PIXFMT(vis)->green_mask,
 				  8 - ck->green_total);
-		GLIDE_PRIV(vis)->bgvertex.b =
+		priv->bgvertex.b =
 			DOSHIFT(LIBGGI_GC(vis)->bg_color
 				& LIBGGI_PIXFMT(vis)->blue_mask,
 				8 - ck->blue_total);
-		GLIDE_PRIV(vis)->bgvertex.a = 255;
+		priv->bgvertex.a = 255;
 	}
+}
+
+static int glide_acquire(ggi_resource *res, uint32 actype)
+{
+	ggi_directbuffer *dbuf;
+	ggi_visual *vis;
+	int bufnum;
+	int type;
+	GrBuffer_t buffer;
+	GrLfbInfo_t inf;
+
+	if (actype & ~(GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) {
+		return GGI_EARGINVAL;
+	}
+	
+	if ((actype & (GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) ==
+	    (GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) {
+		return GGI_EEXCLUSIVE;
+	}
+
+	if (res->count > 0) {
+		if (actype != res->curactype) return GGI_EEXCLUSIVE;
+		res->count++;
+		return 0;
+	}
+
+	vis = res->priv;
+	dbuf = res->self;
+	bufnum = dbuf->frame;
+
+	if (actype == GGI_ACTYPE_WRITE) {
+		type = GR_LFB_WRITE_ONLY | GR_LFB_IDLE;
+	} else {
+		type = GR_LFB_READ_ONLY | GR_LFB_IDLE;
+	}
+
+	if (bufnum == vis->d_frame_num) {
+		buffer = GR_BUFFER_FRONTBUFFER;
+	} else {
+		buffer = GR_BUFFER_BACKBUFFER;
+	}
+
+	if (! grLfbLock(type, buffer, GLIDE_PRIV(vis)->write_mode,
+			GR_ORIGIN_UPPER_LEFT, FXFALSE, &inf)) {
+		return GGI_EUNKNOWN;
+	}
+
+	if (actype == GGI_ACTYPE_WRITE) {
+		dbuf->write = inf.lfbPtr;
+	} else {
+		dbuf->read = inf.lfbPtr;
+	}
+	
+	res->count++;
+
+	return 0;
+}
+
+
+static int glide_release(ggi_resource *res)
+{
+	ggi_directbuffer *dbuf;
+	ggi_visual *vis;
+	int bufnum;
+	GrBuffer_t buffer;
+
+	if (res->count < 1) return GGI_ENOTALLOC;
+
+	res->count--;
+	
+	if (res->count > 0) return 0;
+
+	vis = res->priv;
+	dbuf = res->self;
+	bufnum = dbuf->frame;
+
+	if (bufnum == vis->d_frame_num) {
+		buffer = GR_BUFFER_FRONTBUFFER;
+	} else {
+		buffer = GR_BUFFER_BACKBUFFER;
+	}
+
+	if ((res->curactype & GGI_ACTYPE_WRITE)) {
+		grLfbUnlock(GR_LFB_WRITE_ONLY, buffer);
+	}
+	if ((res->curactype & GGI_ACTYPE_READ)) {
+		grLfbUnlock(GR_LFB_READ_ONLY, buffer);
+	}
+
+	dbuf->write = NULL;
+	dbuf->read  = NULL;
+
+	return 0;
 }
 
 int GGI_glide_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
@@ -136,7 +231,7 @@ static struct {
 };
 
 static GrScreenRefresh_t
-getglidefreq(struct glide_hooks *priv, ggi_mode *mode)
+getglidefreq(glide_priv *priv, ggi_mode *mode)
 {
 	int i = 0;
 	GrScreenRefresh_t ret = GR_REFRESH_NONE;
@@ -184,7 +279,7 @@ static struct {
 };
 	
 static int
-res2glideres(struct glide_hooks *priv, ggi_mode *mode,
+res2glideres(glide_priv *priv, ggi_mode *mode,
 	     GrScreenResolution_t *glideres)
 {
 	int i, err = -1, x = 640, y = 480;
@@ -230,11 +325,13 @@ res2glideres(struct glide_hooks *priv, ggi_mode *mode,
 		
 int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 {
-	struct glide_hooks *priv = LIBGGI_PRIVATE(vis);
+	glide_priv *priv = LIBGGI_PRIVATE(vis);
 	char libname[256], libargs[256];
 	GrScreenResolution_t resolution;
-	GrScreenRefresh_t    freq;	
+	GrScreenRefresh_t    freq;
+	GrLfbInfo_t inf;
 	int id;
+	int i;
 
 	if (GGI_glide_checkmode(vis, mode)) return -1;
 
@@ -267,6 +364,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+5);
 
 		priv->src_format = GR_LFB_SRC_FMT_555;
+		priv->write_mode = GR_LFBWRITEMODE_555;
 		priv->bytes_per_pixel = 2;
 		break;
 		
@@ -276,6 +374,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+6);
 
 		priv->src_format = GR_LFB_SRC_FMT_565;
+		priv->write_mode = GR_LFBWRITEMODE_565;
 		priv->bytes_per_pixel = 2;
 		break;
 		
@@ -284,7 +383,8 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->green_mask = ((1<<8)-1)<<8;
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
-		priv->src_format = GR_LFB_SRC_FMT_8888;
+		priv->src_format = GR_LFB_SRC_FMT_888;
+		priv->write_mode = GR_LFBWRITEMODE_888;
 		priv->bytes_per_pixel = 3;
 		break;
 		
@@ -294,6 +394,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
 		priv->src_format = GR_LFB_SRC_FMT_8888;
+		priv->write_mode = GR_LFBWRITEMODE_8888;
 		priv->bytes_per_pixel = 4;
 		break;
 	default:
@@ -308,6 +409,54 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	priv->writebuf = GR_BUFFER_FRONTBUFFER;
 	grRenderBuffer(GR_BUFFER_FRONTBUFFER);
 	
+	vis->d_frame_num = 0;
+	
+	_GGI_glide_freedbs(vis);
+
+	if (grLfbLock(GR_LFB_WRITE_ONLY, GR_BUFFER_FRONTBUFFER,
+			GLIDE_PRIV(vis)->write_mode,
+			GR_ORIGIN_UPPER_LEFT, FXFALSE, &inf)) {
+
+		/* Set up directbuffers */
+		for (i = 0; i < mode->frames; i++) {
+			ggi_resource *res;
+		
+			res = malloc(sizeof(ggi_resource));
+			if (res == NULL) return GGI_EFATAL;
+			LIBGGI_APPLIST(vis)->last_targetbuf
+				= _ggi_db_add_buffer(LIBGGI_APPLIST(vis),
+						     _ggi_db_get_new());
+			LIBGGI_APPBUFS(vis)[i]->resource = res;
+			LIBGGI_APPBUFS(vis)[i]->resource->acquire
+				= glide_acquire;
+			LIBGGI_APPBUFS(vis)[i]->resource->release
+				= glide_release;
+			LIBGGI_APPBUFS(vis)[i]->resource->self
+				= LIBGGI_APPBUFS(vis)[i];
+			LIBGGI_APPBUFS(vis)[i]->resource->priv = vis;
+			LIBGGI_APPBUFS(vis)[i]->resource->count = 0;
+			LIBGGI_APPBUFS(vis)[i]->resource->curactype = 0;
+		
+			LIBGGI_APPBUFS(vis)[i]->frame = i;
+			LIBGGI_APPBUFS(vis)[i]->type
+				= GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+			LIBGGI_APPBUFS(vis)[i]->read
+				= LIBGGI_APPBUFS(vis)[i]->write
+				= NULL;
+			LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
+				= inf.strideInBytes;
+			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat
+				= LIBGGI_PIXFMT(vis);
+			GGIDPRINT_MODE("DB: %d, addr: %p, stride: %d\n", i, 
+				       LIBGGI_APPBUFS(vis)[i]->read,
+				       LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride);
+		}
+		LIBGGI_APPLIST(vis)->first_targetbuf
+			= LIBGGI_APPLIST(vis)->last_targetbuf - (mode->frames-1);
+		grLfbUnlock(GR_LFB_WRITE_ONLY, GR_BUFFER_FRONTBUFFER);
+	}
+
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);

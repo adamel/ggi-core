@@ -32,6 +32,28 @@
 #include <ggi/display/glide.h>
 #include <ggi/display/linvtsw.h>
 
+
+void _GGI_glide_freedbs(ggi_visual *vis)
+{
+	int i;
+	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
+	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
+	
+	if (first < 0) {
+		return;
+	}
+	for (i = (last - first); i >= 0; i--) {
+		while (LIBGGI_APPBUFS(vis)[i+first]->resource->count > 0) {
+			ggiResourceRelease(LIBGGI_APPBUFS(vis)[i+first]->resource);
+		}
+		free(LIBGGI_APPBUFS(vis)[i+first]->resource);
+		_ggi_db_free(LIBGGI_APPBUFS(vis)[i+first]);
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i+first);
+	}
+	LIBGGI_APPLIST(vis)->first_targetbuf = -1;
+}
+
+
 static void
 switched_away(void *vis)
 {
@@ -54,7 +76,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	GrHwConfiguration hwconf;
 	int currentcard = 0;
-	struct glide_hooks *priv;
+	glide_priv *priv;
 	char strbuf[32];
 	const char *inputname;
 	char *str;
@@ -85,7 +107,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	if ((priv = malloc(sizeof(struct glide_hooks))) == NULL) {
+	if ((priv = malloc(sizeof(glide_priv))) == NULL) {
 		return GGI_DL_ERROR;
 	}
 	if ((LIBGGI_GC(vis) = malloc(sizeof(ggi_gc))) == NULL) {
@@ -194,7 +216,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct glide_hooks *priv = LIBGGI_PRIVATE(vis);
+	glide_priv *priv = LIBGGI_PRIVATE(vis);
 
 	giiClose(vis->input);
 	vis->input = NULL;

@@ -42,13 +42,13 @@
 #define GGIGLIDE_DEFAULT_VFREQ	70
 #define GGIGLIDE_DEFAULT_HFREQ	48
 
-struct glide_hooks
-{
-	GrVertex      fgvertex;
-	GrVertex      bgvertex;
-	GrLfbSrcFmt_t src_format;
-	GrBuffer_t    readbuf;
-	GrBuffer_t    writebuf;
+typedef struct {
+	GrVertex	 fgvertex;
+	GrVertex	 bgvertex;
+	GrLfbSrcFmt_t	 src_format;
+	GrLfbWriteMode_t write_mode;
+	GrBuffer_t	 readbuf;
+	GrBuffer_t	 writebuf;
 	FxI32         bytes_per_pixel;
 	int           maxvfreq;
 	int           maxhfreq;
@@ -58,7 +58,7 @@ struct glide_hooks
 	int setmodesuccess;
 	int		dohalt;
 	int		autoswitch;
-};
+} glide_priv;
 
 ggifunc_flush		GGI_glide_flush;
 ggifunc_getmode		GGI_glide_getmode;
@@ -93,6 +93,8 @@ ggifunc_getbox		GGI_glide_getbox;
 ggifunc_putc		GGI_glide16_putc;
 ggifunc_putc		GGI_glide32_putc;
 
-#define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
+void _GGI_glide_freedbs(ggi_visual *vis);
+
+#define GLIDE_PRIV(vis) ((glide_priv *)LIBGGI_PRIVATE(vis))
 
 #endif /* _GGI_DISPLAY_GLIDE_H */
