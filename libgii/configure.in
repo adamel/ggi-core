@@ -90,6 +90,9 @@ build_spaceorb_input=$enableval)
 AC_ARG_ENABLE(pcjoy,
 [  --enable-pcjoy          build the pcjoy inputlib],
 build_pcjoy_input=$enableval)
+AC_ARG_ENABLE(lk201,
+[  --enable-lk201          build the lk201 DEC serial terminal inputlib],
+build_lk201_input=$enableval)
 
 AC_ARG_ENABLE(mutexes,
 [  --enable-mutexes=TYPE   force the kind of mutexes to use
@@ -460,6 +463,16 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build lk201 inputlib)
+if test "x$build_lk201_input" = "xyes" -a \
+	"x$ac_cv_header_unistd_h" = "xyes" -a \
+	"x$ac_cv_header_termios_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS lk201"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 dnl ========================================================================
 dnl Check for filterlibs
 
@@ -555,6 +568,7 @@ input/linux_joy/Makefile
 input/spaceorb/Makefile
 input/fdselect/Makefile
 input/pcjoy/Makefile
+input/lk201/Makefile
 filter/Makefile
 filter/mouse/Makefile
 filter/keytrans/Makefile

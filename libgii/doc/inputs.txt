@@ -108,3 +108,63 @@ Required:
 		as for linux-mouse, except that 'auto' is not supported.
 		Also note that some of the mousetypes in linux-mouse uses the
 		same protocol.
+
+=====
+lk201
+=====
+
+Description
++++++++++++
+
+The lk201 and lk401 devices are keyboards made by Digital Equipment
+Corporation for some of there older micro computer systems and terminals.
+
+They connect via a 4 pin RJ connector, which carries 11.8V (+/- 6%), GND,
+and two bidirectional async RS423 (RS232 Compatible) serial lines, which are
+Receive and Transmit.
+
+The pins are as follows (looking on to the male (lk201 side) connector):
+   -------------------
+  | "    "    "    "  |
+  | L    V    G    D  |
+  | K    +    N    E  |
+  | ->        D    C  |
+  | D             ->  |
+  | E              L  |
+  | C              K  |
+   --               --
+     |             |
+      --         --
+        |       |
+         -------
+
+For more information, as well as the diagram from where this picture was
+taken from, see: http://www.mit.edu/%7Emcmahill/NetBSD/pmax/LK201/lk201.html
+
+This input driver sets up the keyboard and reads keyboard data from from the 
+specified serial port, and generates evKey* events for the respective key 
+actions.
+
+Arguments
++++++++++
+
+Required:
+None, if serial port is specified in environment variable.
+
+Optional:
+<filename>
+        * <filename> - 	file name of the serial port to open (ie
+			/dev/ttyS1). Overrides GII_LK201_OPTIONS.
+
+Environment variables
++++++++++++++++++++++
+
+GII_LK201_OPTIONS - file name of serial port.
+
+Bugs/TODO
++++++++++
+
+- Key repeat messages are not sent, which can annoy users who want to use the
+  cursor keys.
+
+- Handle setting of keyclick and bell, which can also annoy users.
