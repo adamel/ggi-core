@@ -507,13 +507,16 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 	if (reslist == NULL) return NULL;
 	if (handle == NULL) return NULL;
 
-	if (!ggiGAIsShareable(handle)) {
+	if (!ggiGAIsShareable(handle)
+	   || ggiGAIsCAP(handle) || ggiGAIsCarb(handle))
+	{
 		return NULL;
 	}	/* if */
 
-	if (toshare->storage_share & GA_SHARE_FORCEDONTSHARE) {
+	if (handle->storage_share & GA_SHARE_FORCEDONTSHARE) {
 		return NULL;
 	}	/* if */
+
 
 	/* Note: You can't use ggiGAHandle() here */
 
