@@ -106,40 +106,39 @@ void _ggiDestroyVisual(ggi_visual *vis);
 ******************************************************************************
 */
 
-#define LIBGGI_EXT(vis,extid)	(vis->extlist[(extid)].private)
+#define LIBGGI_EXT(vis,extid)	((vis)->extlist[(extid)].private)
 
-#define LIBGGI_FLAGS(vis)	(vis->flags)
-#define LIBGGI_FD(vis)		(vis->fd)
+#define LIBGGI_FLAGS(vis)	((vis)->flags)
+#define LIBGGI_FD(vis)		((vis)->fd)
 
-#define LIBGGI_MODE(vis)	(vis->mode)
-#define LIBGGI_PIXFMT(vis)	(vis->pixfmt)
-#define LIBGGI_GC(vis)		(vis->gc)
-#define LIBGGI_GC_FGCOLOR(vis)	(vis->gc->fg_color)
-#define LIBGGI_GC_BGCOLOR(vis)	(vis->gc->bg_color)
+#define LIBGGI_MODE(vis)	((vis)->mode)
+#define LIBGGI_PIXFMT(vis)	((vis)->pixfmt)
+#define LIBGGI_GC(vis)		((vis)->gc)
+#define LIBGGI_GC_FGCOLOR(vis)	((vis)->gc->fg_color)
+#define LIBGGI_GC_BGCOLOR(vis)	((vis)->gc->bg_color)
 
-#define LIBGGI_APPLIST(vis)	(vis->app_dbs)
-#define LIBGGI_PRIVLIST(vis)	(vis->priv_dbs)
+#define LIBGGI_APPLIST(vis)	((vis)->app_dbs)
+#define LIBGGI_PRIVLIST(vis)	((vis)->priv_dbs)
 #define LIBGGI_APPBUFS(vis)	(LIBGGI_APPLIST(vis)->bufs)
 #define LIBGGI_PRIVBUFS(vis)	(LIBGGI_PRIVLIST(vis)->bufs)
-#define LIBGGI_CURREAD(vis)	(vis->r_frame->read)
-#define LIBGGI_CURWRITE(vis)	(vis->w_frame->write)
+#define LIBGGI_CURREAD(vis)	((vis)->r_frame->read)
+#define LIBGGI_CURWRITE(vis)	((vis)->w_frame->write)
 
-#define LIBGGI_DLHANDLE(vis)	(vis->dlhandle)
-#define LIBGGI_PRIVATE(vis)	(vis->targetpriv)
-#define LIBGGI_DRVPRIV(vis,idx)	(vis->drvpriv[(idx)])
+#define LIBGGI_DLHANDLE(vis)	((vis)->dlhandle)
+#define LIBGGI_PRIVATE(vis)	((vis)->targetpriv)
+#define LIBGGI_DRVPRIV(vis,idx)	((vis)->drvpriv[(idx)])
 
-#define LIBGGI_X(vis)		(vis->mode->visible.x)
-#define LIBGGI_Y(vis)		(vis->mode->visible.y)
-#define LIBGGI_VIRTX(vis)	(vis->mode->virt.x)
-#define LIBGGI_VIRTY(vis)	(vis->mode->virt.y)
-#define LIBGGI_GT(vis)		(vis->mode->graphtype)
+#define LIBGGI_X(vis)		((vis)->mode->visible.x)
+#define LIBGGI_Y(vis)		((vis)->mode->visible.y)
+#define LIBGGI_VIRTX(vis)	((vis)->mode->virt.x)
+#define LIBGGI_VIRTY(vis)	((vis)->mode->virt.y)
+#define LIBGGI_GT(vis)		((vis)->mode->graphtype)
 
-#define LIBGGI_FB_SIZE(mode)	(((GT_SIZE(mode->graphtype)*mode->virt.x*mode->virt.y)+7)/8)
-#define LIBGGI_FB_R_STRIDE(vis)	(vis->r_frame->buffer.plb.stride)
-#define LIBGGI_FB_W_STRIDE(vis)	(vis->w_frame->buffer.plb.stride)
+#define LIBGGI_FB_SIZE(mode)	(((GT_SIZE((mode)->graphtype)*(mode)->virt.x*(mode)->virt.y)+7)/8)
+#define LIBGGI_FB_R_STRIDE(vis)	((vis)->r_frame->buffer.plb.stride)
+#define LIBGGI_FB_W_STRIDE(vis)	((vis)->w_frame->buffer.plb.stride)
 
-#define LIBGGI_R_PLAN(vis)	(vis->r_frame->buffer.plan)
-#define LIBGGI_W_PLAN(vis)	(vis->w_frame->buffer.plan)
-
+#define LIBGGI_R_PLAN(vis)	((vis)->r_frame->buffer.plan)
+#define LIBGGI_W_PLAN(vis)	((vis)->w_frame->buffer.plan)
 
 #endif /* _GGI_INTERNAL_H */
