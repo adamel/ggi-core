@@ -115,7 +115,7 @@ int ggInit(void)
 	/* parse flags that are easiest done here due to code layout. */
 	if (_gg_optlist[_GG_OPT_BANSWAR].result[0] != 'n') {
 		errno = 0;
-#ifdef GG_HAVE_INT64
+#if defined(GG_HAVE_INT64) && defined(HAVE_STRTOULL) && !defined(__STRICT_ANSI__)
 		swars_enabled = ~strtoull(_gg_optlist[_GG_OPT_BANSWAR].result,
 					  NULL, 16);
 #else
