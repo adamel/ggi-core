@@ -52,23 +52,28 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
 			DPRINT("display-memory: shmat at %p.\n",
 				MEMLIB_PRIV(vis)->memptr);
-			if (MEMLIB_PRIV(vis)->memptr!=-1) 
+			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
 				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
 		}
 		else if (strncmp(args,"keyfile:",8)==0)
 		{
-			DPRINT("display-memory has keyfile-arg:%c:%s. FIXME ! NOT IMPLEMENTED !\n",
-				args[8],args+10);
-#if 0
-			sscanf(args+6,"%i",&(MEMLIB_PRIV(vis)->shmid);
-			DPRINT("display-memory has shmid-arg:%d.\n",
+			int size;
+			char id;
+			char filename[1024];
+
+			sscanf(args+8,"%d:%c:%s",&size,&id,filename);
+			DPRINT("display-memory has keyfile-arg:%d:%c:%s.\n",
+				size,id,filename);
+
+			MEMLIB_PRIV(vis)->shmid=shmget(ftok(filename,id), size, IPC_CREAT|0666);
+			DPRINT("display-memory has shmid:%d.\n",
 				MEMLIB_PRIV(vis)->shmid);
+
 			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
 			DPRINT("display-memory: shmat at %p.\n",
 				MEMLIB_PRIV(vis)->memptr);
 			if (MEMLIB_PRIV(vis)->memptr) 
 				MEMLIB_PRIV(vis)->memtype=MT_SHMID;
-#endif
 		}
 		else
 #endif
@@ -97,10 +102,9 @@ int GGIdlcleanup(ggi_visual *vis)
 	  case MT_MALLOC:
 	  case MT_EXTERN:	/* Nothing to be done. */
 	  	break;
+	  case MT_SHMKEYFILE: /* FIXME ? Should we RMID the area ? */
 	  case MT_SHMID: 
 	  	shmdt(MEMLIB_PRIV(vis)->memptr);
-	  	break;
-	  case MT_SHMKEYFILE: /* FIXME !*/
 	  	break;
 	}
 

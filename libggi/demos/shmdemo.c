@@ -25,6 +25,7 @@
  */
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#include <signal.h>
                      
 /* In case we were called with wrong parameters, give an explanation.
  */
@@ -297,37 +298,17 @@ int main(int argc, char **argv)
 			ggiFlush(vis);
 		}
 	} else {
-#if 1
 		/* Open the same "memory-visual" again. */
-		sprintf(text,"display-memory:shmid:%d",shmid);
+		sprintf(text,"display-memory:keyfile:%d:%c:%s",1024*1024,'G',"/dev/null");
 		setenv("GGI_DISPLAY",text,1);
 		ggiSPrintMode(text,&mode);
 		setenv("GGI_DEFMODE",text,1);
 		printf("mode: %s\n",text);
-		system("./flying_ggis");
-#else
-		/* Open the same "memory-visual" again. */
-		sprintf(text,"display-memory:shmid:%d",shmid);
-
-		if ((memvis2=ggiOpen(text, NULL)) == NULL) {
-			ggiPanic("Ouch - can't open the shmem target in child !");
-		}
-
-		/* Set it to the same mode as the main visual */
-		err=ggiSetMode(memvis2,&mode);
-		
-		if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-			Setup_Palette(memvis2,pal);
-		}
-
-		/* Check for errors */
-		if (err) ggiPanic("Ouch - can't setmode on shmem target in child !");
-
-		while(1)
-		{
-			ggiPutPixel(memvis2,rand()%vx,rand()%vy,rand());
-		}
-#endif
+		printf("Server is running, environment has been set.\n");
+		printf("Start another GGI demo to run on the server.\n");
+		printf("Exit the shell to kill the server.\n");
+		system("/bin/sh");
+		kill(getppid(),SIGTERM);
 	}
 
 	ggiClose(memvis);
