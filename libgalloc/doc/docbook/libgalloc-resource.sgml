@@ -468,8 +468,8 @@ details on how shared resources work.
 </funcprototype>
 <funcprototype>
 <funcdef>enum GA_resource_type <function/ggiGASetType/</funcdef>
-<paramdef>ggiGA_resource_handle <parameter/res/</paramdef>
-<paramdef>enum GA_resource_type <parameter/state/</paramdef>
+<paramdef>ggiGA_resource_handle <parameter/res/,
+enum GA_resource_type <parameter/state/</paramdef>
 </funcprototype>
 </funcsynopsis>
 </refsynopsisdiv>
