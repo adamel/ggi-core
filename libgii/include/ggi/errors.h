@@ -23,6 +23,8 @@
 #define GGI_ENOMEM	-20	/* Out of memory */
 #define GGI_ENOFILE	-21	/* File does not exist */
 #define GGI_ENODEVICE	-22	/* Input/Output device can not be opened */
+#define GGI_EARGREQ	-23	/* Required argument missing */
+#define GGI_EARGINVAL	-24	/* Invalid argument(s) */
 
 #define GGI_ELOCKBUSY	-30	/* Lock is in use */
 
