@@ -162,7 +162,15 @@ typedef struct {
 
 /* This one is posted, if at least one event has been lost due to queue 
    overflow: */
-#define GII_CMDCODE_EVENTLOST  (0x01 | GII_CMDFLAG_NODATA)
+#define GII_CMDCODE_EVENTLOST		(0x01 | GII_CMDFLAG_NODATA)
+
+/* This event tell inputlibs that the application prefer absolute pointer
+   events. */
+#define GII_CMDCODE_PREFER_ABSPTR	(0x02 | GII_CMDFLAG_NODATA)
+
+/* This event tell inputlibs that the application prefer relative pointer
+   events. */
+#define GII_CMDCODE_PREFER_RELPTR	(0x03 | GII_CMDFLAG_NODATA)
 
 /* This event is sent/received to require/get the capabilities of a device
  * as specified in target/origin.
