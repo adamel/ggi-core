@@ -616,8 +616,7 @@ enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
 
 int ggiGAIsShared(ggiGA_resource_handle handle)
 {
-	return ((handle->storage_ok & GA_STORAGE_SHARED)
-		== GA_STORAGE_SHARED);
+	return ((handle->storage_ok & GA_STORAGE_SHARED) ? 1 : 0);
 }	/* ggiGAIsShared */
 
 
