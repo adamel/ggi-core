@@ -143,6 +143,12 @@ static int _GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 
 	DPRINT("display-fbdev: File mmap'd at 0x%x.\n", ff->file_mmap);
 
+	if (ff->file_mmap == (void *) -1) {
+		perror("display-file: mmap failed");
+		close(LIBGGI_FD(vis));
+		return -1;
+	}
+
 
 	/* Set up DirectBuffer 
 	 */
