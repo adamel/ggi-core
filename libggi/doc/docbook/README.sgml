@@ -310,6 +310,7 @@ Currently, the GGI documentation uses <sgmltag class=element/paramdef/
 markup in a slightly incorrect way, but you need not worry about that;
 when the time comes they will all be corrected by the maintainer.
 </para>
+</listitem>
 </varlistentry>
 
 
