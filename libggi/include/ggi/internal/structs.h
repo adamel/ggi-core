@@ -165,7 +165,7 @@ typedef struct ggi_visual {
 	int		origin_y;
 	int		numknownext;	/* Number of registered extensions */
 	int		needidleaccel;	/* Accelerator must be idled before
-					   acessing framebuffer */
+					   accessing framebuffer */
 	int		accelactive;	/* Accelerator is active */
 	int		dummyint[6];	/* For future expansion */
 
