@@ -134,9 +134,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	if (*target == 0) {
-		fprintf(stderr, "display-monotext: missing target.\n");
-		free(mt);
-		return GGI_DL_ERROR;
+		strcpy(target, "auto");
 	}
 
 	mt->parent = ggiOpen(target, NULL);

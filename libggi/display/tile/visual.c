@@ -120,6 +120,10 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			return GGI_DL_ERROR;
 		}
 
+		if (*target == 0) {
+			strcpy(target, "auto");
+		}
+		
 		DPRINT_MISC("display-tile: visual #%d is %s (%d,%d)[%dx%d]\n",
 			i, target, sx, sy, vx, vy);
 

@@ -121,10 +121,10 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	if (*target == 0) {
-		ph->parent = ggiOpen(NULL);
-	} else {
-		ph->parent = ggiOpen(target, NULL);
+		strcpy(target, "auto");
 	}
+
+	ph->parent = ggiOpen(target, NULL);
 
 	if (ph->parent == NULL) {
 		fprintf(stderr, "display-palemu: Failed to open "

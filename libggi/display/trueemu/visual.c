@@ -149,10 +149,10 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 
 	if (*target == 0) {
-		th->parent = ggiOpen(NULL);
-	} else {
-		th->parent = ggiOpen(target, NULL);
+		strcpy(target, "auto");
 	}
+
+	th->parent = ggiOpen(target, NULL);
 
 	if (th->parent == NULL) {
 		fprintf(stderr, "display-trueemu: Failed to open "
