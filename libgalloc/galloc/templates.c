@@ -1137,11 +1137,9 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 			  struct ggiGA_template_state *state,
 			  void *privstate)
 {
-	ggiGA_resource_list haslist = NULL;
 	ggiGA_resource_list res = NULL;
 
 	ggiGA_resource_handle tmp1 = NULL;
-	ggiGA_resource_handle tmp2 = NULL;
 
 	int rc = GALLOC_OK;
 	
