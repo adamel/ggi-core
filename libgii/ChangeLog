@@ -1,5 +1,25 @@
 1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
 
+	* acconfig.h, configure.in:
+	Check for TIOCMSET in sys/ioctl.h.
+
+	* ltmain.sh:
+	Work around win32 brokenness.
+
+	* include/ggi/gg.h:
+	Removed broken WIN32 stuff.
+
+	* include/ggi/system.h.in:
+	Cleaned up WIN32 related defines.
+
+	* gg/plat.h:
+	Use dlopen() on cygwin until LibGG works with LoadLibrary.
+
+	* input/linux_mouse/input.c, input/spaceorb/input.c:
+	Support for systems which doesn't have TIOCMSET.
+
+1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
+
 	* include/ggi/system.h.in:
 	Add __BEGIN_DECLS and __END_DECLS macros in case they are not defined
 	by the system.
