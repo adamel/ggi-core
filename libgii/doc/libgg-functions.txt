@@ -66,7 +66,7 @@ returns `0`, it is again safe to invoke `ggInit`.
 
 
 `ggInit` and `ggExit` are threadsafe functions with a few small 
-exceptions.  First, do not call ggInit at the same time from two 
+exceptions.  First, do not call `ggInit` at the same time from two 
 threads unless LibGG is already initialized.  This is easily 
 avoided by calling `ggInit` once before threads that might call 
 it are started.  Secondly, it is illegal to call `ggExit` after 
@@ -99,7 +99,7 @@ Return value
 `ggInit` returns `0` for OK, otherwise an :man:`gg-error(3)` code.
 
 
-ggExit returns:
+`ggExit` returns:
 
 `0`
     when LibGG has been completely, successfully, deinitialized,
@@ -142,7 +142,7 @@ Description
 `ggCurTime` fills the timeval structure pointed to by :p:`tv` with 
 the current time to the best precision available on the executing platform.
 
-`ggUSleep` sleeps for at least :p:`usec` microseconds, to the best 
+`ggUSleep` sleeps for at least :p:`usecs` microseconds, to the best 
 precision available on the executing platform, but may be woken up by
 a signal or other unspecified condition.  It is not guaranteed that
 ggUSleep will wake up prematurely for any specific reason.  It is mainly
@@ -307,7 +307,7 @@ time :p:`lock` is unlocked.  Order is **not** guaranteed by LibGG --
 if two calls to `ggLock` are made at different times on the same 
 :p:`lock`, either one may return when the :p:`lock` is unlocked 
 regardless of which call was made first.  (It is even possible 
-for a call to `ggTrylock` to grab the :p:`lock` right after it is 
+for a call to `ggTryLock` to grab the :p:`lock` right after it is 
 unlocked, even though a call to `ggLock` was already waiting on the 
 :p:`lock`.)
 
@@ -552,7 +552,7 @@ data in the first place if it is not absolutely necessary.
 
 
 The callback functions may be called by a normal call to :man:`ggExit(3)`.
-As such, it is considered best practice to use `ggUnRegisterCleanup`
+As such, it is considered best practice to use `ggUnregisterCleanup`
 to remove cleanups when gracefully deinitializing LibGG or a library 
 that uses LibGG, before :man:`ggExit(3)` is called.
 
@@ -906,7 +906,7 @@ after `ggDelTask` is called, but is guaranteed not to be called after
 
 
 A task can be put to sleep for a certain amount of time in microseconds
-by altering the period of the task to the correct # of ticks, and then
+by altering the period of the task to the correct number of ticks, and then
 that task itself can reset it's period back based on a value in it's
 private hook when it next runs.
 
@@ -1212,17 +1212,17 @@ error prone replacements for :man:`strncpy(3)` and :man:`strncat(3)`.
 Unlike those functions, `ggstrlcpy` and `ggstrlcat` take the full size
 of the buffer (not just the length) and guarantee to NUL-terminate the
 result (as long as size is larger than 0 or, in the case of `ggstrlcat`,
-as long as there is at least one byte free in dst).  Note that you should
+as long as there is at least one byte free in :p:`dst`).  Note that you should
 include a byte for the NUL in size.  Also note that `ggstrlcpy` and
-`ggstrlcat` only operate on true :p:`C` strings.  This means that for
-`ggstrlcpy` src must be NUL-terminated and for `ggstrlcat` both src
-and dst must be NUL-terminated.
+`ggstrlcat` only operate on true C strings.  This means that for
+`ggstrlcpy` :p:`src` must be NUL-terminated and for `ggstrlcat` both :p:`src`
+and :p:`dst` must be NUL-terminated.
 
-The `ggstrlcpy` function copies up to siz - 1 characters from the
-NUL-terminated string src to dst, NUL-terminating the result.
+The `ggstrlcpy` function copies up to :p:`siz` - 1 characters from the
+NUL-terminated string :p:`src` to :p:`dst`, NUL-terminating the result.
 
-The `ggstrlcat` function appends the NUL-terminated string src to the
-end of dst.  It will append at most siz - strlen(dst) - 1 bytes,
+The `ggstrlcat` function appends the NUL-terminated string :p:`src` to the
+end of :p:`dst`.  It will append at most :p:`siz` - strlen(:p:`dst`) - 1 bytes,
 NUL-terminating the result.
 
 
@@ -1230,9 +1230,9 @@ Return values
 -------------
 
 The `ggstrlcpy` and `ggstrlcat` functions return the total length of the
-string they tried to create.  For `ggstrlcpy` that means the length of src.
-For `ggstrlcat` that means the initial length of dst plus the length of
-src.  While this may seem somewhat confusing it was done to make truncation
+string they tried to create.  For `ggstrlcpy` that means the length of :p:`src`.
+For `ggstrlcat` that means the initial length of :p:`dst` plus the length of
+:p:`src`.  While this may seem somewhat confusing it was done to make truncation
 detection simple.
 
 Note however, that if `ggstrlcat` traverses size characters without finding
@@ -1240,7 +1240,7 @@ a NUL, the length of the string is considered to be size and the destination
 string will not be NUL-terminated (since there was no space for the
 NUL).  This keeps `ggstrlcat` from running off the end of a string.  In
 practice this should not happen (as it means that either size is incorrect
-or that dst is not a proper :p:`C` string).  The check exists to prevent
+or that :p:`dst` is not a proper C string).  The check exists to prevent
 potential security problems in incorrect code.
 
 
