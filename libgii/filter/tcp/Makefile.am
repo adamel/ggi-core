@@ -5,10 +5,10 @@ tcp_la_LIBADD = $(top_builddir)/gii/libgii.la $(top_builddir)/gg/libgg.la \
 
 filterlib_LTLIBRARIES = tcp.la
 
-tcp_la_SOURCES = filter.c libtcp.c
-libtcp.c: $(top_srcdir)/input/tcp/libtcp.c
-	rm -f libtcp.c
-	ln -s $(top_srcdir)/input/tcp/libtcp.c .
+tcp_la_SOURCES = filter.c $(top_builddir)/filter/tcp/libtcp.c
+$(top_builddir)/filter/tcp/libtcp.c: $(top_srcdir)/input/tcp/libtcp.c
+	rm -f $(top_builddir)/filter/tcp/libtcp.c
+	ln -s $(top_srcdir)/input/tcp/libtcp.c $(top_builddir)/filter/tcp/libtcp.c
 
 tcp_la_LDFLAGS = $(extra_libraries) -module -no-undefined \
 	-avoid-version -export-symbols $(srcdir)/EXPSYMS
