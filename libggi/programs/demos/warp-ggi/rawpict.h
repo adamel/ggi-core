@@ -37,4 +37,17 @@ struct raw_pict {
    void *framebuf;
 };
 
+/* Defined in readpcx.c */
+
+extern int readPCX (char *name, struct raw_pict *rp, uint32 udepth);
+
+/* Defined in readtga.c */
+
+extern int readTGA (char *name, struct raw_pict *rp, uint32 udepth);
+
+/* Defined in color.c */
+
+extern int convertbpp (struct raw_pict *rp, uint32 udepth);
+
+
 #endif   /* RAWPICT_H */
