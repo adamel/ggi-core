@@ -1,9 +1,9 @@
 /* $Id$
 ******************************************************************************
 
-   Graphics library for GGI. Vertical lines for Xlib.
+   LibGGI - vertical lines for Xlib
 
-   Copyright (C) 1998 Marcus Sundberg [marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -33,7 +33,7 @@ int GGI_Xlib_drawvline(ggi_visual *vis,int x,int y,int h)
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 
 	XDrawLine(priv->xwin.x.display, priv->xwin.window, priv->xwin.x.gc,
-		  x, y, x, y+h);
+		  x, y, x, y+h-1);
 	
 	XLIB_DOSYNC(vis);
 	return 0;     
