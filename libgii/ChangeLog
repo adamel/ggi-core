@@ -1,5 +1,12 @@
 1999-03-27 Marcus Sundberg [marcus@ggi-project.org]
 
+	* libtool.m4:
+	Macro definitions from libtool, ship with LibGII so developers and
+	CVS users don't have to have latest libtool version installed.
+
+	* ltconfig, ltmain.sh:
+	Updated from current libtool CVS.
+
 	* input/x/input.c, input/xwin/input.c
 	include string.h for memset().
 
