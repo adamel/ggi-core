@@ -31,10 +31,6 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#ifdef HAVE_SIGNAL_H
-#include <signal.h>
-#endif
-
 void _GGI_xf86dga_freedbs(ggi_visual *vis)
 {
 	int i;
@@ -67,12 +63,58 @@ static int _GGI_xf86dga_getbpp(struct Xhooks *priv)
 	return bits_per_pixel;
 }
 
-/* DGA-installed signal handlers.  I don't know it does with them, but they 
-   don't handle all the error conditions. Thus we also need to fork
-   to prevent dead apps from locking up the console. */
-static int dga_signals[] = {
-	SIGSEGV, SIGBUS, SIGHUP, SIGFPE};
-static struct sigaction old_signals[sizeof(dga_signals)];
+
+static int do_cleanup(ggi_visual *vis)
+{
+	struct Xhooks *priv = LIBGGI_PRIVATE(vis);
+	int i;
+
+	/* We may be called more than once due to the LibGG cleanup stuff */
+	if (priv == NULL) return 0;
+
+	_GGI_xf86dga_freedbs(vis);
+
+	_ggi_XF86DGADirectVideo(priv->display, priv->screen, 0);
+	XSync(priv->display, False);
+
+	XUngrabPointer(priv->display, CurrentTime);
+	XUngrabKeyboard(priv->display, CurrentTime);
+
+	if (priv->cmap)	XFreeColormap(priv->display,priv->cmap);
+	if (priv->cmap2) XFreeColormap(priv->display,priv->cmap2);
+
+	if (priv->dgamodes) {
+		XF86VidModeSwitchToMode(priv->display, priv->screen,
+					priv->dgamodes[0]);
+		/* Free the modelines */
+		for (i = 0; i < priv->num_modes; i++) {
+			if (priv->dgamodes[i]->privsize > 0)
+				XFree(priv->dgamodes[i]->private);
+		}
+		XFree(priv->dgamodes);
+	}
+	if (priv->modes) free(priv->modes);
+	
+	_ggi_XF86DGAUnmap();
+
+	XSync(priv->display, False);
+	XCloseDisplay(priv->display);
+
+	ggLockDestroy(priv->XLibLock);
+
+	free(LIBGGI_PRIVATE(vis));
+
+	if (vis->palette) free(vis->palette);
+	
+	free(LIBGGI_GC(vis));
+	
+	LIBGGI_PRIVATE(vis) = NULL;
+
+	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
+	
+	return 0;
+}
+
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
@@ -84,7 +126,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	Window root;
 
 	if (geteuid()) {
-		fprintf(stderr, "Need root privs to do XF86DGA.\n");
+		fprintf(stderr, "display-DGA: need root privs!\n");
 	        return GGI_DL_ERROR;
 	}
 
@@ -97,7 +139,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	DPRINT("XF86DGA starting.\n");
+	DPRINT("display-DGA starting.\n");
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 	
@@ -105,17 +147,17 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	priv->cmap2=0;
 	priv->nocols=0;
 
-	DPRINT("XF86DGA wants display %s.\n",args);
+	DPRINT("display-DGA wants display %s.\n",args);
 	priv->display = XOpenDisplay(args);
 	if (priv->display == NULL)
 		return GGI_DL_ERROR;
 
-	DPRINT("XF86DGA has display %s.\n",args);
+	DPRINT("display-DGA has display %s.\n",args);
 
 	priv->screen = DefaultScreen(priv->display);
 
-	XF86DGAQueryVersion(priv->display, &x, &y);
-	DPRINT("XF86DGA version %d.%d\n", x, y);
+	_ggi_XF86DGAQueryVersion(priv->display, &x, &y);
+	DPRINT("display-DGA version %d.%d\n", x, y);
 	if(x < 1) {
 		fprintf(stderr, "Your XF86DGA is too old (%d.%d).\n", x, y);
 		return GGI_DL_ERROR;
@@ -124,14 +166,14 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	XF86VidModeQueryVersion(priv->display, &x, &y);
 	DPRINT("XF86VidMode version %d.%d\n", x, y);
 	
-	XF86DGAQueryDirectVideo(priv->display, priv->screen, &x);
+	_ggi_XF86DGAQueryDirectVideo(priv->display, priv->screen, &x);
 	if (!(x && XF86DGADirectPresent)) {
-		fprintf(stderr, "No direct video capability available!\n");
+		fprintf(stderr, "display-DGA: No direct video capability available!\n");
 		return GGI_DL_ERROR;
 	}
 
 	GET_ROOT;
-	XF86DGAGetVideo(priv->display, priv->screen, (char**) &priv->fb,
+	_ggi_XF86DGAGetVideo(priv->display, priv->screen, (char**) &priv->fb,
 		&priv->stride, &priv->bank_size, &priv->mem_size);
 	PERM_GIVE_UP_ROOT;
 
@@ -139,7 +181,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	       priv->fb, priv->stride, priv->bank_size, priv->mem_size);
 
 	if (priv->bank_size != priv->mem_size*1024) {
-		fprintf(stderr,"DGA-target: Sorry, banked framebuffer layout not supported.\n");
+		fprintf(stderr, "display-DGA: Sorry, banked framebuffer layout not supported.\n");
 		return GGI_DL_ERROR;
 	}
 
@@ -175,8 +217,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	}
 	priv->modes[priv->num_modes].bpp=0;
 
-	XF86DGAForkApp(priv->screen);
-
 	/* Has mode management */
 	vis->opdisplay->getmode=GGI_xf86dga_getmode;
 	vis->opdisplay->setmode=GGI_xf86dga_setmode;
@@ -203,70 +243,18 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		vis->input = giiJoinInputs(vis->input, inp);
         }
 
-	for(x = 0; x < sizeof(dga_signals); x++)
-		sigaction(dga_signals[x], NULL, old_signals + x);
+	/* Register cleanup handler */
+	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
 	LIBGGI_PRIVATE(vis) = priv;
 
 	return GGI_DL_OPDISPLAY;
 }
 
+
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct Xhooks *priv;
-	int i;
-
-	_GGI_xf86dga_freedbs(vis);
-
-	if ((priv=LIBGGI_PRIVATE(vis)) != NULL)
-	{
-		XF86DGADirectVideo(priv->display, priv->screen, 0);
-
-		XUngrabPointer(priv->display, CurrentTime);
-		XUngrabKeyboard(priv->display, CurrentTime);
-
-		/* Get rid of DGA's signals */
-		for(i = 0; i<sizeof(dga_signals); i++)
-			sigaction(dga_signals[i], old_signals+i, NULL);
-
-#ifndef ALWAYS_SEGFAULT_ON_EXIT
-		/* prevent-segfault hack */
-		if(!_ggiDebugState)
-			signal(SIGSEGV, _exit);
-#endif
-
-		if (priv->cmap)
-			XFreeColormap(priv->display,priv->cmap);
-		if (priv->cmap2)
-			XFreeColormap(priv->display,priv->cmap2);
-
-		if (priv->dgamodes) {
-			XF86VidModeSwitchToMode(priv->display, priv->screen,
-				priv->dgamodes[0]);
-
-			/* Free the modelines */
-			for (i = 0; i < priv->num_modes; i++)
-				if (priv->dgamodes[i]->privsize > 0)
-					XFree(priv->dgamodes[i]->private);
-
-			XFree(priv->dgamodes);
-		}
-		if (priv->modes)
-			free(priv->modes);
-		
-		if (priv->display)
-			XCloseDisplay(priv->display);
-
-		ggLockDestroy(priv->XLibLock);
-
-		free(LIBGGI_PRIVATE(vis));
-	}
-
-	if(vis->palette)
-		free(vis->palette);
-	free(LIBGGI_GC(vis));
-
-	return 0;
+	return do_cleanup(vis);
 }
 
 #include <ggi/internal/ggidlinit.h>

@@ -27,20 +27,6 @@
 
    Programs need SUID root. You really should use KGI :-)
 
-   This target makes a number of assumptions about the XFree86
-   implementation of X Window System. So if DGA actually gets outside of
-   XFree86 this target might not work. Blame it on XF86DGA's stupid design.
-
-   When using the XF86DGA target, LibGGI programs will always segfault at
-   the end. This happens because XF86DGA puts an atexit function to do some
-   'cleanup' when the program exits.  However, the XF86DGA static library
-   would be unloaded along with the target by ggiClose(), and calling the
-   then-non-existent atexit function causes the segfault. A 'solution' used
-   here is to _exit() when SIGSEGV is received.
-
-   Likewise, XF86DGA will install a couple of new signal handlers; these are
-   removed automatically on unloading of this target.
-
    See source for miscellaneous stuff.
 
 ******************************************************************************
@@ -59,11 +45,6 @@
 
 #include <X11/extensions/xf86dga.h>
 #include <X11/extensions/xf86vmode.h>
-
-/* Never prevent apps from segfaulting on exit */
-/*
-#define ALWAYS_SEGFAULT_ON_EXIT
-*/
 
 /* Macros to gain and give up root privs, for mmapping /dev/mem. Note that
    they use the non-POSIX (but BSD 4.3 conformant) call seteuid() because
@@ -96,11 +77,37 @@ struct Xhooks {
 	int     stride;
 	int     bank_size;
 	int     mem_size;
+	int	deinited;
 
 	gii_input *inp;
         
 	void *XLibLock;
 };
+
+/* The XF86DGA functions */
+#ifdef GGI_INTERNAL_XF86DGA
+Bool _ggi_XF86DGAQueryExtension(Display *dpy, int *event_basep,
+				int *error_basep);
+Bool _ggi_XF86DGAQueryVersion(Display* dpy, int* majorVersion,
+			      int* minorVersion);
+Bool _ggi_XF86DGASetViewPort(Display* dpy, int screen, int x, int y);
+Bool _ggi_XF86DGAInstallColormap(Display* dpy, int screen, Colormap cmap);
+Bool _ggi_XF86DGAQueryDirectVideo(Display *dpy, int screen, int *flags);
+int _ggi_XF86DGADirectVideo(Display *dis, int screen, int enable);
+int _ggi_XF86DGAGetVideo(Display *dis, int screen, char **addr,
+			 int *width, int *bank, int *ram);
+void _ggi_XF86DGAUnmap(void);
+#else
+#define _ggi_XF86DGAQueryExtension	XF86DGAQueryExtension
+#define _ggi_XF86DGAQueryVersion	XF86DGAQueryVersion
+#define _ggi_XF86DGASetViewPort		XF86DGASetViewPort
+#define _ggi_XF86DGAInstallColormap	XF86DGAInstallColormap
+#define _ggi_XF86DGAQueryDirectVideo	XF86DGAQueryDirectVideo
+#define _ggi_XF86DGADirectVideo		XF86DGADirectVideo
+#define _ggi_XF86DGAGetVideo		XF86DGAGetVideo
+#define _ggi_XF86DGAUnmap()		do{}while(0)
+#endif
+
 
 /* prototypes
  */

@@ -57,10 +57,10 @@ int GGI_xf86dga_setpalvec(ggi_visual *vis, int start, int len,
 
 	/* Work around a nasty DGA bug */
 	if (xhook->activecmap)
-		XF86DGAInstallColormap(xhook->display,
+		_ggi_XF86DGAInstallColormap(xhook->display,
 				       xhook->screen, xhook->cmap);
 	else
-		XF86DGAInstallColormap(xhook->display,
+		_ggi_XF86DGAInstallColormap(xhook->display,
 				       xhook->screen, xhook->cmap2);
 
 	xhook->activecmap = !xhook->activecmap;

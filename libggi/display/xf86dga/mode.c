@@ -43,7 +43,7 @@ static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
 
 	vis->d_frame_num = num;
 
-	XF86DGASetViewPort(priv->display, priv->screen,
+	_ggi_XF86DGASetViewPort(priv->display, priv->screen,
 			   vis->origin_x, LIBGGI_MODE(vis)->virt.y 
 			   * vis->d_frame_num + vis->origin_y);
 
@@ -60,7 +60,7 @@ static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 	    y<0 || y > mode->virt.y - mode->visible.y)
 	     return -1;
 
-	XF86DGASetViewPort(priv->display, priv->screen,
+	_ggi_XF86DGASetViewPort(priv->display, priv->screen,
 			   x, mode->virt.y*vis->d_frame_num + y);
 
 	vis->origin_x=x;
@@ -147,7 +147,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
  * against the information here, and panic if they don't match.
  */
 #if 0
-	XF86DGAGetViewPortSize(priv->display, priv->screen, 
+	_ggi_XF86DGAGetViewPortSize(priv->display, priv->screen, 
 		(int*) &tm->visible.x, (int*) &tm->visible.y);
 	DPRINT("viewport: %dx%d\n", tm->visible.x, tm->visible.y);
 #endif	
@@ -188,7 +188,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	DPRINT("Ready, now taking crash course!\n"); 
 
 	flags = XF86DGADirectGraphics | XF86DGADirectMouse;
-	XF86DGADirectVideo(priv->display, priv->screen, flags);
+	_ggi_XF86DGADirectVideo(priv->display, priv->screen, flags);
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
