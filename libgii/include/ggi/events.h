@@ -130,7 +130,7 @@ typedef struct gii_cmd_event {
 
 /* This event is sent/received to require/get the capabilities of a device
  * as specified in target/origin.
- * An event stating max_button=max_axis=0 says, that the device is inactive,
+ * An event stating num_buttons=num_axes=0 says, that the device is inactive,
  * unplugged, whatever. Devices automatically report (detectable) state
  * changes via devinfo. But you need to re-query the valinfo records.
  */
@@ -142,8 +142,8 @@ typedef struct gii_cmddata_getdevinfo {
 	
 	gii_event_mask	can_generate;
 
-	int 		max_button;	/* Maximum number of buttons. */
-	int		max_axis;	/* Maximum number of axis. */
+	int 		num_buttons;	/* Maximum number of buttons. */
+	int		num_axes;	/* Maximum number of axes. */
 
 } gii_cmddata_getdevinfo;
 
@@ -166,7 +166,8 @@ typedef enum gii_physical_quantity_measured {
 	GII_PT_MASS, 			/* base unit kg */
 	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
 	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
-	GII_PT_ENERGY,			/* base unit Nm or VAs */
+	GII_PT_TORQUE,	 		/* base unit Nm */
+	GII_PT_ENERGY,			/* base unit Nm, VAs, J */
 	GII_PT_POWER,			/* base unit Nm/s, VA, W */
 	GII_PT_TEMPERATURE,		/* base unit K */
 	GII_PT_CURRENT,			/* base unit A */
