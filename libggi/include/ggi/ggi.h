@@ -65,9 +65,22 @@ typedef gii_pbutton_event	ggi_pbutton_event;
 typedef gii_val_event		ggi_val_event;
 typedef gii_event		ggi_event;
 
-/***********************************************************
- * Misc macros
- ***********************************************************/
+
+/* 
+ * Flags & Frames
+ */
+
+typedef unsigned int ggi_flags;
+
+/* SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync */
+#define GGIFLAG_ASYNC	0x0001
+
+
+/*
+******************************************************************************
+ Misc macros
+******************************************************************************
+*/
 
 /* Swap the bytes in a 16 respective 32 bit unsigned number */
 #define GGI_BYTEREV16(x) ((x)<<8 | (x)>>8)
@@ -82,66 +95,67 @@ typedef gii_event		ggi_event;
 	((x)>>7 | ((x)&0x40)>>5 | ((x)&0x20)>>3 | ((x)&0x10)>>1 |  \
 	 ((x)&0x08)<<1 | ((x)&0x04)<<3 | ((x)&0x02)<<5 | (x)<<7)
 
-/***********************************************************
- * Information that can be returned to user apps
- ***********************************************************/
 
-/* 
- * Flags & Frames
- */
+/*
+******************************************************************************
+ Information that can be returned to user apps
+******************************************************************************
+*/
 
-typedef unsigned int ggi_flags;
+/* Bitmeaning defines */
 
-/* SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync */
-#define GGIFLAG_ASYNC	0x0001
+#define GGI_BM_TYPE_NONE	0x000000	/* This bit is not in use */
 
-#define GGI_MAKE_BITMEANING(reserved,type,subtype,bitvalue) \
-	((reserved<<24)|(type<<16)|(subtype<<8)|bitvalue)
+/*
+  Bit influences color of displayed pixel
+*/
+#define GGI_BM_TYPE_COLOR	0x010000
 
-#define GGI_BM_BIT(x)	(x)
+#define		GGI_BM_SUB_RED		0x0100
+#define		GGI_BM_SUB_GREEN	0x0200
+#define		GGI_BM_SUB_BLUE		0x0300
 
-#define GGI_BM_RES	0x01	/* leave all-0 for "no meaning" */
+#define		GGI_BM_SUB_CYAN		0x1000
+#define		GGI_BM_SUB_MAGENTA	0x1100
+#define		GGI_BM_SUB_YELLOW	0x1200
+#define		GGI_BM_SUB_K		0x1300
 
- #define GGI_BM_TYPE_COLOR	0x00	/* Bit influences color of displayed pixel */
+#define		GGI_BM_SUB_Y		0x2000
+#define		GGI_BM_SUB_U		0x2100
+#define		GGI_BM_SUB_V		0x2200
 
-  #define GGI_BM_SUB_RED	0x00
-  #define GGI_BM_SUB_GREEN	0x01
-  #define GGI_BM_SUB_BLUE	0x02
+#define		GGI_BM_SUB_CLUT		0xf000	/* This bit Color or attrib ? */
 
-  #define GGI_BM_SUB_CYAN	0x10
-  #define GGI_BM_SUB_MAGENTA	0x11
-  #define GGI_BM_SUB_YELLOW	0x12
-  #define GGI_BM_SUB_K		0x13
+/*
+  Bit changes appearance of pixel/glyph
+*/
+#define GGI_BM_TYPE_ATTRIB	0x020000
 
-  #define GGI_BM_SUB_Y		0x20
-  #define GGI_BM_SUB_U		0x21
-  #define GGI_BM_SUB_V		0x22
+#define 	GGI_BM_SUB_ALPHA		0x0100
 
-  #define GGI_BM_SUB_CLUT	0xf0	/* Color or attrib ? */
+#define 	GGI_BM_SUB_BLINK		0x1000
+#define		GGI_BM_SUB_INTENSITY		0x1100
+#define		GGI_BM_SUB_UNDERLINE		0x1200
+#define		GGI_BM_SUB_BOLD			0x1300
+#define		GGI_BM_SUB_ITALIC		0x1400
 
- #define GGI_BM_TYPE_ATTRIB	0x01	/* Bit changes appearance of pixel/glyph */
+#define		GGI_BM_SUB_FGCOL		0x2000
+#define		GGI_BM_SUB_BGCOL		0x2100
 
-  #define GGI_BM_SUB_ALPHA	0x00
+#define		GGI_BM_SUB_TEXNUM		0x3000
+#define		GGI_BM_SUB_FONTSEL		0x3100  /*select different font banks*/
+#define		GGI_BM_SUB_PALSEL		0x3200	/* select different palettes */
+#define		GGI_BM_SUB_MODESEL		0x3300	/* select different palettes */
 
-  #define GGI_BM_SUB_BLINK	0x10
-  #define GGI_BM_SUB_INTENSITY	0x11
-  #define GGI_BM_SUB_UNDERLINE	0x12
-  #define GGI_BM_SUB_BOLD	0x13
-  #define GGI_BM_SUB_ITALIC	0x14
+/*
+  Bit that influence drawing logic
+*/
+#define GGI_BM_TYPE_LOGIC	0x030000
 
-  #define GGI_BM_SUB_FGCOL	0x20
-  #define GGI_BM_SUB_BGCOL	0x21
+#define		GGI_BM_SUB_ZBUFFER		0x0100
+#define		GGI_BM_SUB_WRITEPROT		0x1000
+#define		GGI_BM_SUB_WINDOWID		0x2000
 
-  #define GGI_BM_SUB_TEXNUM	0x30
-  #define GGI_BM_SUB_FONTSEL	0x31	/* select different font banks */
-  #define GGI_BM_SUB_PALSEL	0x32	/* select different palettes   */
-  #define GGI_BM_SUB_MODESEL	0x33	/* select different palettes   */
-
- #define GGI_BM_TYPE_LOGIC	0x02	/* Bits that influence drawing logic */
-
-  #define GGI_BM_SUB_ZBUFFER	0x00
-  #define GGI_BM_SUB_WRITEPROT	0x10
-  #define GGI_BM_SUB_WINDOWID	0x20
 	
 /* Pixelformat for ggiGet/Put* buffers and pixellinearbuffers */
 typedef struct {
