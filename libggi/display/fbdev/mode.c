@@ -57,13 +57,6 @@ static void _GGI_free_dbs(ggi_visual *vis)
 	int i;
 
 	for (i = LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
-		if (LIBGGI_APPBUFS(vis)[i]->resource) {
-			while (LIBGGI_APPBUFS(vis)[i]->resource->count > 0) {
-				ggiResourceRelease(LIBGGI_APPBUFS(vis)[i]
-						   ->resource);
-			}
-			free(LIBGGI_APPBUFS(vis)[i]->resource);
-		}
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
