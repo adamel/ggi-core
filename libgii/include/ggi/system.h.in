@@ -12,6 +12,7 @@
 #include <stdlib.h>
 
 @TIMEVAL_INCLUDE@
+@FD_INCLUDE@
 
 #ifndef __BEGIN_DECLS
 # ifdef __cplusplus

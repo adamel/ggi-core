@@ -29,6 +29,7 @@ mutextype="builtin"
 GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
+FD_INCLUDE=""
 GGSUBDIRS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
@@ -323,17 +324,19 @@ if test "x$ac_cv_func_select" = "xno"; then
 		AC_TRY_LINK([#include <winsock2.h>],
 			[select(0, NULL, NULL, NULL, NULL);
 			return 0;],
-			ac_cv_func_select="yes"
+			[ac_cv_func_select="yes"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
-			NETLIBS="$NETLIBS -lwsock32",
+			NETLIBS="$NETLIBS -lwsock32"
+			FD_INCLUDE="#include <winsock2.h>"],
 			ac_cv_func_select="no")
 	elif test "$ac_cv_header_winsock_h" = "yes"; then
 		AC_TRY_LINK([#include <winsock.h>],
 			[select(0, NULL, NULL, NULL, NULL);
 			return 0;],
-			ac_cv_func_select="yes"
+			[ac_cv_func_select="yes"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
-			NETLIBS="$NETLIBS -lwsock32",
+			NETLIBS="$NETLIBS -lwsock32"
+			FD_INCLUDE="#include <winsock.h>"],
 			ac_cv_func_select="no")
 	else
 		ac_cv_func_select="no"
@@ -891,6 +894,7 @@ AC_SUBST(DEMOS)
 AC_SUBST(GGDLLIBS)
 AC_SUBST(SELECTLIBS)
 AC_SUBST(NETLIBS)
+AC_SUBST(FD_INCLUDE)
 
 dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
