@@ -154,7 +154,11 @@ __END_DECLS
 #endif
 
 
-#if defined(SYMBOL_UNDERSCORE) || defined(__OpenBSD__) || defined(__NetBSD__)
+/* Remark: NetBSD 1.4.x is marked as dead. NetBSD >= 1.5.x
+ * does no longer need the GG_SYMPREFIX.
+ */
+
+#if defined(SYMBOL_UNDERSCORE) || defined(__OpenBSD__)
 # define GG_SYMPREFIX		"_"
 #endif
 
