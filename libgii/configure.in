@@ -192,7 +192,7 @@ AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
-	termios.h vgl.h windows.h				\
+	termios.h windows.h				\
 	)
 
 AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
@@ -201,6 +201,11 @@ AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
 	 #endif
 	 #define DIRECTINPUT_VERSION 0x0300])
 
+AC_CHECK_HEADERS([sys/fbio.h])
+AC_CHECK_HEADERS([vgl.h], [], [],
+	[#ifdef HAVE_SYS_FBIO_H
+	 # include <sys/fbio.h>
+	 #endif])
 
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
