@@ -35,6 +35,7 @@ build_fbdev_target="auto"
 build_file_target="auto"
 build_glide_target="auto"
 build_kgi_target="no"
+build_lcd823_target="auto"
 build_mansync_helper="auto"
 build_memory_target="yes"
 build_monotext_target="auto"
@@ -172,7 +173,7 @@ dnl Checks for header files.
 AC_HEADER_DIRENT
 AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS(ggi/gii.h limits.h strings.h unistd.h fcntl.h sys/select.h \
+AC_CHECK_HEADERS(ggi/gii.h limits.h unistd.h fcntl.h sys/select.h \
 pthread.h sys/ioctl.h signal.h sys/time.h sys/shm.h sys/ipc.h sys/wait.h \
 asm/io.h sys/io.h sys/kd.h linux/kd.h sys/vt.h linux/vt.h \
 linux/kdev_t.h linux/major.h glide.h glide/glide.h kgimon.h sys/un.h \
@@ -366,6 +367,15 @@ if test "x$build_glide_target" != "xno"; then
   fi
 fi
 
+case "$host" in
+  powerpc-*-linux*)
+	;;
+  *)
+	build_lcd823_target="no"
+	;;
+esac
+
+
 if test "x$build_svga_target" != "xno"; then
   AC_CHECK_HEADER(vga.h,
 	AC_CHECK_LIB(vga, vga_init, foo=bar,
@@ -542,6 +552,15 @@ else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS suidkgi"
   DEFAULTSUBDIRS="$DEFAULTSUBDIRS linmm_banked ramdac ioctl"
   build_suidkgi_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build lcd823   target)
+if test "x$build_lcd823_target" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DISPLAYSUBDIRS="$DISPLAYSUBDIRS lcd823"
+  build_lcd823_target="yes"
   AC_MSG_RESULT(yes)
 fi
 
@@ -749,6 +768,7 @@ display/directx/Makefile
 display/fbdev/Makefile
 display/file/Makefile
 display/glide/Makefile
+display/lcd823/Makefile
 display/linvtsw/Makefile
 display/mansync/Makefile
 display/memory/Makefile

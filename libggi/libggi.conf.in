@@ -18,6 +18,7 @@ display-directxnt		display/directxnt.@DLLEXT@
 display-file			display/file.@DLLEXT@
 display-fbdev			display/fbdev.@DLLEXT@
 display-glide			display/glide.@DLLEXT@
+display-lcd823			display/lcd823.@DLLEXT@
 display-memory			display/memory.@DLLEXT@
 display-monotext		display/monotext.@DLLEXT@
 display-multi			display/multi.@DLLEXT@
@@ -44,6 +45,7 @@ directxnt			display/directxnt.@DLLEXT@
 file				display/file.@DLLEXT@
 fbdev				display/fbdev.@DLLEXT@
 glide				display/glide.@DLLEXT@
+lcd823				display/lcd823.@DLLEXT@
 memory				display/memory.@DLLEXT@
 monotext			display/monotext.@DLLEXT@
 multi				display/multi.@DLLEXT@
