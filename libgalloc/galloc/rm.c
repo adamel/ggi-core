@@ -368,6 +368,7 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 		}
 		if (flag == 0) {
 			int idx3;
+
 			/* We haven't fit it yet, so we fit it at the 
 			   beginning of the list, even if we cannot meet
 			   or goal as a result. */
@@ -441,13 +442,13 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 			/* No.  But check if this might be the biggest 
 			   available gap we've encountered so far. */
 			if ((((RM_END(nc,idx2) + RM_ALIGN(j,idx))/
-			      RM_ALIGN(j,idx)) * RM_ALIGN(j,idx)) < gaptop) {
+			      RM_ALIGN(j,idx)) * RM_ALIGN(j,idx)) < gaptop2) {
 			  
-			  if ((gaptop - 
+			  if ((gaptop2 - 
 			       (((RM_END(nc,idx2) + RM_ALIGN(j,idx))/
 				 RM_ALIGN(j,idx)) * RM_ALIGN(j,idx))) > last) {
 			    last = 
-			      (gaptop - 
+			      (gaptop2 - 
 			       (((RM_END(nc, idx2) + RM_ALIGN(j,idx))/
 				 RM_ALIGN(j,idx)) * RM_ALIGN(j,idx)));
 			    RM_START(j,idx) = 
@@ -485,12 +486,12 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 			if (((acheived + RM_ALIGN(j,idx))/
 			     RM_ALIGN(j,idx)) * RM_ALIGN(j,idx) < bottom) {
 			  
-			  if ((gaptop - 
+			  if ((bottom - 
 			       ((acheived + RM_ALIGN(j,idx))/
 				RM_ALIGN(j,idx)) * RM_ALIGN(j,idx)) > last) 
 			    {
 			      last = 
-				(gaptop - 
+				(bottom - 
 				 ((acheived + RM_ALIGN(j,idx))/
 				  RM_ALIGN(j,idx)) * RM_ALIGN(j,idx));
 			      RM_START(j,idx) = 
@@ -504,17 +505,19 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 	}	/* while */
 
 	if (flag == 0) { /* Consolation prize. */
+		flag = 1;
 		/* Resize the last checked resource to fit. */
 		RM_W(j,idx) = last;
 		/* Zero the rest of the range start points after that, 
 		 * to indicate failure. */
 		idx++;
 		while(RM_OWNER(j,idx) != NULL) {
+		        flag = 0;
 			RM_START(j,idx) = 0;
 			idx++;
 		}	/* while */
 	}	/* if */
-	return (acheived);
+	return (flag ? acheived : 0);
 
 
 	/* TODO: replace the above with something worth 300 lines of code. */
