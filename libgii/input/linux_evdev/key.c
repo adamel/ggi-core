@@ -287,12 +287,14 @@ GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 	case KEY_KPDOT:
 		label = GIIK_PDecimal;
 		break;
+#ifdef KEY_103RD
 	case KEY_103RD:
 		printf("KEY_103RD\n");
 #if 0
 		label = GIIK_103RD;
 #endif
 		break;
+#endif
 	case KEY_F13:
 		label = GIIK_F13;
 		break;
