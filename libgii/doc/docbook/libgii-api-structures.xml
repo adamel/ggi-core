@@ -8,7 +8,7 @@
 
 <refmeta>
 <refentrytitle><structname>gii_event</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -257,7 +257,7 @@ typedef enum gii_event_type {
 
 <refmeta>
 <refentrytitle><structname>gii_key_event</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -478,7 +478,7 @@ might be 1 to 4, and on a spaceorb it will be 1 to 8.
 
 <refmeta>
 <refentrytitle><structname>gii_pmove_event</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -606,7 +606,7 @@ This structure is used for <symbol>evPtrRelative</symbol> and
 
 <refmeta>
 <refentrytitle><structname>gii_pbutton_event</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -692,7 +692,7 @@ typedef struct gii_pbutton_event {
 
 <refmeta>
 <refentrytitle><structname>gii_cmd_event</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -792,7 +792,7 @@ the data information is needed afterwards, copy it!
 
 <refmeta>
 <refentrytitle><structname>gii_val_event</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -866,7 +866,7 @@ typedef struct {
 
 <refmeta>
 <refentrytitle><structname>gii_expose_event</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -957,7 +957,7 @@ typedef struct gii_expose_event {
 <refentry id="ref-struct-gii-cmddata-getdevinfo">
 <refmeta>
 <refentrytitle><structname>gii_cmddata_getdevinfo</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
@@ -1043,7 +1043,7 @@ not known.
 <refentry id="ref-struct-gii-cmddata-getvalinfo">
 <refmeta>
 <refentrytitle><structname>gii_cmddata_getvalinfo</structname></refentrytitle>
-<manvolnum>3gii</manvolnum>
+<manvolnum>3</manvolnum>
 <refmiscinfo>GGI</refmiscinfo>
 </refmeta>
 
