@@ -47,17 +47,21 @@ static int do_demo(ggi_visual_t vis)
 
 	/* Do some calisthenics with the internal list operations */
 	printf("ggiGAanprintf of an empty list:\n");
+	fflush(stdout);
 	r1 = NULL;
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("%s", pr);	    
+	fflush(stdout);
 	free(pr);
 
 	/* Make a 1-element list, using the "gray area" functions. */
 	r1 = ggiGACopyIntoResource(&p, NULL, 0);
 	ggiGASetType(r1, GA_RT_BUFFER_SBUFFER);
 	printf("ggiGAanprintf of a one element list:\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("%s", pr);	    
+	fflush(stdout);
 	free(pr);
 
 	/* Add 5 elements using the regular API. */
@@ -67,51 +71,65 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAAdd(&r1, &p, GA_RT_SPRITE_POINTER, &res4);
 	ggiGAAdd(&r1, &p, GA_RT_MOTOR | GA_RT_MISC_RAYPOS, &res5);
 	printf("ggiGAanprintf of a six element list:\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8192, NULL, &pr);
 	printf("%s", pr);	    
+	fflush(stdout);
 	free(pr);
 
 	/* Delete the second element */
 	ggiGARemove(&r1, &res1);
 	printf("Same list with second resource ggiGARemove()d:\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("%s", pr);	    
+	fflush(stdout);
 	free(pr);
 
 	/* Delete the first element */
 	ggiGARemove(&r1, &r1);
 	printf("Same list with first resource ggiGARemove()d:\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("%s", pr);	    
+	fflush(stdout);
 	free(pr);
 
 	/* Delete the last element */
 	ggiGARemove(&r1, &res5);
 	printf("Same list with last resource ggiGARemove()d:\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("%s", pr);	    
+	fflush(stdout);
 	free(pr);
 
 	/* Test CopyList */
 	r2 = NULL;
 	ggiGACopyList(r1, &r2);
 	printf("A ggiGACopyList of that last list\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r2, 8092, NULL, &pr);
 	printf("%s", pr);	    
+	fflush(stdout);
 	free(pr);
 
 	/* Test AppendList */
 	ggiGAAppendList(r2, &r1);
 	printf("ggiGAAppendList of those last two\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("%s", pr);
+	fflush(stdout);
 	free(pr);
 
 	/* Test EmptyList */
 	ggiGAEmptyList(&r1);
 	printf("Destroying the list; This should print an empty list:\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("%s", pr);
+	fflush(stdout);
 	free(pr);
 
 	r2 = NULL;
@@ -121,35 +139,47 @@ static int do_demo(ggi_visual_t vis)
 
 	/* Check Addmode */
         printf("Adding a mode to the list with ggiGAAddSimpleMode\n");
+	fflush(stdout);
 	frame_res = NULL;
 	rc = ggiGAAddSimpleMode(vis, &r1,
 				GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_AUTO, 
 				&frame_res);
 	printf("galloctest: done - rc: %i\n", rc);
+	fflush(stdout);
 
 	printf("galloctest: call ggiGAanprintf\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
+	fflush(stdout);
 	free(pr);
 
 	r2 = NULL;
 
 	printf("galloctest: call ggiGACheck\n");
+	fflush(stdout);
 	rc = ggiGACheck(vis, r1, &r1);
 	printf("galloctest: done - rc: %i\n", rc);
+	fflush(stdout);
 
 	printf("galloctest: call ggiGAanprintf\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
+	fflush(stdout);
 	free(pr);
 
 	printf("galloctest: call ggiGASet\n");
+	fflush(stdout);
 	rc = ggiGASet(vis, r1, &r1);
 	printf("galloctest: done - rc: %i\n", rc);
+	fflush(stdout);
 
 	printf("galloctest: call ggiGAanprintf\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
+	fflush(stdout);
 	free(pr);
 
 	for (;;) {
@@ -185,14 +215,18 @@ static int do_demo(ggi_visual_t vis)
 cleanup:
 
 	printf("galloctest: call ggiGAReleaseList\n");
+	fflush(stdout);
 	rc = ggiGAReleaseList(vis, &r1);
 
 	printf("galloctest: done - rc: %i\n", rc);
+	fflush(stdout);
 
 #if 1
 	printf("galloctest: call ggiGAanprintf\n");
+	fflush(stdout);
 	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
+	fflush(stdout);
 	free(pr);
 #endif
 

@@ -41,58 +41,70 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 		switch(*ptr) {
 		case 'M':	/* Add a GA_RT_FRAME */
 			printf("Adding a mode with ggiGAAddSimpleMode...");
+			fflush(stdout);
 			rc = ggiGAAddSimpleMode(vis, &reqlist,
 						GGI_AUTO, GGI_AUTO,
 						GGI_AUTO, GT_AUTO, NULL);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
+			fflush(stdout);
 			break;
 
 		case 'm':	/* Add a GA_RT_FRAME CAP */
 			printf("Adding a mode cap with ggiGAAddSimpleMode...");
+			fflush(stdout);
 			rc = ggiGAAddSimpleMode(vis, &reqlist,
 						810, 620, GGI_AUTO, GT_AUTO,
 						&handle);
 			ggiGAAddStateFlag(handle, GA_STATE_CAP);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
+			fflush(stdout);
 			break;
 
 		case 'S':	/* Add a GA_RT_SPRITE */
 			printf("Add sprite-pointer...");
+			fflush(stdout);
 			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_SPRITE_POINTER, NULL);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
+			fflush(stdout);
 			break;
 
 		case 's':	/* Add a GA_RT_SPRITE CAP */    
 			printf("Add sprite-pointer cap...");
+			fflush(stdout);
 			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_SPRITE_POINTER, &handle);
 			ggiGAAddStateFlag(handle, GA_STATE_CAP);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
+			fflush(stdout);
 			break;
 
 		case 'T':	/* Add a GA_RT_BUFFER_TBUFFER */
 			printf("Add texture-buffer...");
+			fflush(stdout);
 			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p, GA_RT_BUFFER_TBUFFER, NULL);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
+			fflush(stdout);
 			break;
 
 		case 't':	/* Add a GA_RT_BUFFER_TBUFFER */
 			printf("Add texture-buffer cap...");
+			fflush(stdout);
 			ggiGAClearTankProperties(&p);
 			rc = ggiGAAdd(&reqlist, &p,
 					GA_RT_BUFFER_TBUFFER, &handle);
 			ggiGAAddStateFlag(handle, GA_STATE_CAP);
 			printf("%s\n",
 				(rc == GALLOC_OK) ? "passed" : "failed");
+			fflush(stdout);
 			break;
 
 		case '1':	/* Tag the last resource "1" */
@@ -123,12 +135,16 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 	}	/* while */
 
 	printf("Checking...");
+	fflush(stdout);
 	rc = ggiGACheck(vis, reqlist, NULL);
 	printf("%s\n", (rc == GALLOC_OK) ? "passed" : "failed");
+	fflush(stdout);
 
 	printf("Setting...");
+	fflush(stdout);
 	rc = ggiGASet(vis, reqlist, NULL);
 	printf("%s\n", (rc == GALLOC_OK) ? "passed" : "failed");
+	fflush(stdout);
 
 	ggiGAEmptyList(&reqlist);
 
@@ -202,9 +218,11 @@ static int do_demo(ggi_visual_t vis)
 	pr = calloc(1024, sizeof(char));
 
 #define TRY(s)	printf("trying \"" s "\"...");		\
+		fflush(stdout);				\
 		strncpy(pr, s, (strlen(s) + 1));	\
 		sweat2theoldies(vis, pr);		\
 		printf("got %s (rc = %i)\n", pr, rc);	\
+		fflush(stdout);				\
 		sleep(1);
 
 
