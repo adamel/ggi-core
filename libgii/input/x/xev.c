@@ -33,7 +33,7 @@
 
 #include <ctype.h>
 
-static uint32 basic_trans(KeySym sym, int islabel)
+uint32 basic_trans(KeySym sym, int islabel)
 {
 	if (sym < 256) {  /* Latin1 - map through */
 		if (islabel &&
