@@ -36,12 +36,12 @@
 
 int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	int max_x = LIBGGI_VIRTX(vis) - LIBGGI_X(vis);
 	int max_y = LIBGGI_VIRTY(vis) - LIBGGI_Y(vis);
-	int err=0;
+	int err = 0;
 
-	if ((ff->fix.xpanstep == 0) && (ff->fix.ypanstep == 0)) {
+	if ((priv->fix.xpanstep == 0) && (priv->fix.ypanstep == 0)) {
 		GGIDPRINT("display-fbdev: panning not supported.\n");
 		return -1;
 	}
@@ -52,17 +52,17 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 		return -1;
 	}
 
-	if (ff->fix.xpanstep == 0) {
+	if (priv->fix.xpanstep == 0) {
 		x = 0;
 	}
-	if (ff->fix.ypanstep == 0) {
+	if (priv->fix.ypanstep == 0) {
 		y = 0;
 	}
 
-	ff->var.xoffset = x;
-	ff->var.yoffset = y + vis->d_frame_num * LIBGGI_VIRTY(vis);
+	priv->var.xoffset = x;
+	priv->var.yoffset = y + vis->d_frame_num * LIBGGI_VIRTY(vis);
 
-	err = fbdev_doioctl(vis, FBIOPAN_DISPLAY, &ff->var); 
+	err = fbdev_doioctl(vis, FBIOPAN_DISPLAY, &priv->var); 
 	
 	if (err) {
 		GGIDPRINT("display-fbdev: PAN_DISPLAY failed.\n");

@@ -38,7 +38,7 @@
 int
 GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	struct fb_cmap cmap;
 	int nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
 
@@ -54,19 +54,19 @@ GGI_fbdev_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
-	if (!ff->ismapped) return 0;
+	if (!priv->ismapped) return 0;
 
 	cmap.start  = start;
 	cmap.len    = len;
-	cmap.red    = & ff->reds[start];
-	cmap.green  = & ff->greens[start];
-	cmap.blue   = & ff->blues[start];
+	cmap.red    = &priv->reds[start];
+	cmap.green  = &priv->greens[start];
+	cmap.blue   = &priv->blues[start];
 	cmap.transp = NULL;
 
 	for (; len > 0; start++, colormap++, len--) {
-		ff->reds[start]   = colormap->r;
-		ff->greens[start] = colormap->g;
-		ff->blues[start]  = colormap->b;
+		priv->reds[start]   = colormap->r;
+		priv->greens[start] = colormap->g;
+		priv->blues[start]  = colormap->b;
 	}
 
 	if (fbdev_doioctl(vis, FBIOPUTCMAP, &cmap) < 0) {
