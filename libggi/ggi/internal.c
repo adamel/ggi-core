@@ -42,6 +42,9 @@ int _ggi_mask2shift(uint32 mask)
 void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
 {
 	int i, j = 0, bmsub = 0, oldbmsub = 0, bmtype = 0, oldbmtype = 0;
+	int revendian;
+
+	revendian = (pixfmt->flags & GGI_PF_REVERSE_ENDIAN);
 
 	for (i = 0; i < pixfmt->depth; i++) {
 		int bitmask = (1<<i);
@@ -109,6 +112,113 @@ void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
 	pixfmt->fg_shift      = _ggi_mask2shift(pixfmt->fg_mask);
 	pixfmt->bg_shift      = _ggi_mask2shift(pixfmt->bg_mask);
 	pixfmt->texture_shift = _ggi_mask2shift(pixfmt->texture_mask);
+
+	if ((pixfmt->flags && pixfmt->flags != GGI_PF_REVERSE_ENDIAN) ||
+	    (pixfmt->alpha_mask|pixfmt->fg_mask|pixfmt->bg_mask|
+	     pixfmt->texture_mask)) {
+		/* Not a standard format */
+		return;
+	}
+	switch (pixfmt->size) {
+	case 32:
+		if (pixfmt->clut_mask) break;
+		if (pixfmt->red_mask	== 0x00ff0000 &&
+		    pixfmt->green_mask	== 0x0000ff00 &&
+		    pixfmt->blue_mask	== 0x000000ff) {
+			pixfmt->stdformat = GGI_DB_STD_24a32u8r8g8b8;
+			break;
+		}
+		if (pixfmt->red_mask	== 0x0000ff00 &&
+		    pixfmt->green_mask	== 0x00ff0000 &&
+		    pixfmt->blue_mask	== 0xff000000) {
+			pixfmt->stdformat = GGI_DB_STD_24a32b8g8r8u8;
+			break;
+		}
+		if (pixfmt->red_mask	== 0xff000000 &&
+		    pixfmt->green_mask	== 0x00ff0000 &&
+		    pixfmt->blue_mask	== 0x0000ff00) {
+			pixfmt->stdformat = GGI_DB_STD_24a32r8g8b8u8;
+			break;
+		}
+		if (pixfmt->red_mask	== 0x000000ff &&
+		    pixfmt->green_mask	== 0x0000ff00 &&
+		    pixfmt->blue_mask	== 0x00ff0000) {
+			pixfmt->stdformat = GGI_DB_STD_24a32u8b8g8r8;
+			break;
+		}
+		break;
+	case 24:
+		if (pixfmt->clut_mask) break;
+		if (pixfmt->red_mask	== 0xff0000 &&
+		    pixfmt->green_mask	== 0x00ff00 &&
+		    pixfmt->blue_mask	== 0x0000ff) {
+			pixfmt->stdformat = GGI_DB_STD_24a24r8g8b8;
+			break;
+		}
+		if (pixfmt->red_mask	== 0x0000ff &&
+		    pixfmt->green_mask	== 0x00ff00 &&
+		    pixfmt->blue_mask	== 0xff0000) {
+			pixfmt->stdformat = GGI_DB_STD_24a24b8g8r8;
+			break;
+		}
+		break;
+	case 16:
+		if (pixfmt->clut_mask) break;
+		if (pixfmt->red_mask	== 0xf800 &&
+		    pixfmt->green_mask	== 0x07e0 &&
+		    pixfmt->blue_mask	== 0x001f) {
+			if (revendian) {
+				pixfmt->stdformat = GGI_DB_STD_16a16r5g6b5rev;
+			} else {
+				pixfmt->stdformat = GGI_DB_STD_16a16r5g6b5;
+			}
+			break;
+		}
+		if (pixfmt->red_mask	== 0x001f &&
+		    pixfmt->green_mask	== 0x07e0 &&
+		    pixfmt->blue_mask	== 0xf800) {
+			if (revendian) {
+				pixfmt->stdformat = GGI_DB_STD_16a16b5g6r5rev;
+			} else {
+				pixfmt->stdformat = GGI_DB_STD_16a16b5g6r5;
+			}
+			break;
+		}
+		if (pixfmt->red_mask	== 0x7c00 &&
+		    pixfmt->green_mask	== 0x03f0 &&
+		    pixfmt->blue_mask	== 0x001f) {
+			if (revendian) {
+				pixfmt->stdformat
+					= GGI_DB_STD_15a16u1r5g5b5rev;
+			} else {
+				pixfmt->stdformat
+					= GGI_DB_STD_15a16u1r5g5b5;
+			}
+			break;
+		}
+		if (pixfmt->red_mask	== 0x001f &&
+		    pixfmt->green_mask	== 0x03f0 &&
+		    pixfmt->blue_mask	== 0x7c00) {
+			if (revendian) {
+				pixfmt->stdformat
+					= GGI_DB_STD_15a16u1b5g5r5rev;
+			} else {
+				pixfmt->stdformat
+					= GGI_DB_STD_15a16u1b5g5r5;
+			}
+			break;
+		}
+		break;
+	case 8:
+		if ((pixfmt->red_mask|pixfmt->green_mask|pixfmt->blue_mask)) {
+			break;
+		}
+		if (pixfmt->clut_mask == 0xff) {
+			pixfmt->stdformat = GGI_DB_STD_8a8i8;
+			break;
+		}
+		break;
+	}
 }
 
 int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)

@@ -40,34 +40,15 @@ static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
 	pixfmt->size  = GT_SIZE(gt);
 
 	pixfmt->stdformat=0;
-	/* FIXME ! check prerequisites right ! */
-	switch(gt)
-	{
-		case GT_CONSTRUCT(8, GT_PALETTE, 8):
-			pixfmt->stdformat=GGI_DB_STD_8a8i8;break;
-		case GT_CONSTRUCT(15, GT_TRUECOLOR, 16):
-			pixfmt->stdformat=GGI_DB_STD_16a16r5g5b5A1;break;
-		case GT_CONSTRUCT(16, GT_TRUECOLOR, 16):
-			pixfmt->stdformat=GGI_DB_STD_16a16r5g6b5;break;
-		case GT_CONSTRUCT(24, GT_TRUECOLOR, 24):
-			pixfmt->stdformat=GGI_DB_STD_24a8b8g8r8;break;
-		case GT_CONSTRUCT(24, GT_TRUECOLOR, 32):
-			pixfmt->stdformat=GGI_DB_STD_32a32b8g8r8A8;break;
-
-	}
 
 	switch (GT_SCHEME(gt)) {
-
 	case GT_PALETTE:
 	case GT_GREYSCALE:
-
 		pixfmt->clut_mask = (1 << pixfmt->depth) - 1;
 		return 0;
 
 	case GT_TEXT:
-
 		switch (pixfmt->size) {
-
 		case 16:
 			pixfmt->texture_mask = 0x00FF;
 			pixfmt->fg_mask      = 0x0F00;
@@ -83,9 +64,7 @@ static int setup_pixfmt(ggi_pixelformat *pixfmt, ggi_graphtype gt)
 		break;
 
 	case GT_TRUECOLOR:
-
 		if (pixfmt->depth >= 3) {
-
 			int rnum = (pixfmt->depth+1) / 3;
 			int gnum = (pixfmt->depth+2) / 3;
 			int bnum = (pixfmt->depth)   / 3;
