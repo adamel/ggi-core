@@ -102,6 +102,11 @@ int _ggiInternFlush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 	return vis->opdisplay->flush(vis, x, y, w, h, tryflag);
 }
 
+/* Idle the accelerator */
+int _ggiIdleAccel(ggi_visual *vis)
+{
+	return vis->opdisplay->idleaccel(vis);
+}
 
 /* Directly call a KGI command. DONT DO THAT IN NORMAL PROGRAMS !
  */
