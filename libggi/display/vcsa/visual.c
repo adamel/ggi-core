@@ -43,7 +43,7 @@
 #include <ggi/display/vcsa.h>
 
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "noinput", "no" },
 	{ "nokbd",   "no" },
@@ -58,7 +58,7 @@ static gg_option options[] =
 #define OPT_ASCII	3
 #define OPT_SHADE	4
 
-#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
 static int which_console(void)
@@ -90,12 +90,15 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
 	VcsaHook *priv;
+	gg_option options[NUM_OPTS];
 	char filename[80];
 	unsigned char buf[4];
 	int vt = -1;
 	gii_input *inp;
 
 	GGIDPRINT("display-vcsa: GGIdlinit start.\n");
+
+	memcpy(options, optlist, sizeof(options));
 
 	if (getenv("GGI_VCSA_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_VCSA_OPTIONS"),

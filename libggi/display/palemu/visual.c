@@ -34,25 +34,28 @@
 #include <ggi/display/palemu.h>
 
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "parent", "[]" }
 };
 
 #define OPT_PARENT	0
 
-#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
 	PalemuHook *ph;
+	gg_option options[NUM_OPTS];
 	char target[1024];
 	int err;
 
 	/* initialize */
 	GGIDPRINT("display-palemu: GGIdlinit start.\n");
+
+	memcpy(options, optlist, sizeof(options));
 
 	LIBGGI_PRIVATE(vis) = ph = _ggi_malloc(sizeof(PalemuHook));
 

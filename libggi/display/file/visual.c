@@ -34,7 +34,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/file.h>
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "flushcmd", "" },
 	{ "flushframe",  "0" },
@@ -45,14 +45,17 @@ static gg_option options[] =
 #define OPT_FLUSHFRAME	1
 #define OPT_FLUSHTIME	2
 
-#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
 	FileHook *ff;
+	gg_option options[NUM_OPTS];
 	double fltime;
+
+	memcpy(options, optlist, sizeof(options));
 
 	/* Initialize */
 	if (!args || !args[0]) {

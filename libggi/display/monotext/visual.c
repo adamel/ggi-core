@@ -34,7 +34,7 @@
 #include <ggi/display/monotext.h>
 
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "a",	"0" },
 	{ "x",	"2" },
@@ -45,7 +45,7 @@ static gg_option options[] =
 #define OPT_X		1
 #define OPT_Y		2
 
-#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
@@ -53,10 +53,13 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	MonotextHook *priv;
 	ggi_visual *parentvis;
+	gg_option options[NUM_OPTS];
 	char target[1024] = "";
 	int  val;
 
 	GGIDPRINT("display-monotext: GGIdlinit start.\n");
+
+	memcpy(options, optlist, sizeof(options));
 
 	if (args) {
 		args = ggParseOptions(args, options, NUM_OPTS);

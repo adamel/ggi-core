@@ -32,14 +32,14 @@
 
 #include <ggi/display/memory.h>
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "input", "" }
 };
 
 #define OPT_INPUT	0
 
-#define NUM_OPTS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 ggi_event_mask GII_memory_poll(gii_input_t inp, void *arg)
 {
@@ -87,6 +87,10 @@ int GII_memory_send(gii_input_t inp, ggi_event *event)
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			const char *args, void *argptr, uint32 *dlret)
 {
+	gg_option options[NUM_OPTS];
+
+	memcpy(options, optlist, sizeof(options));
+
 	LIBGGI_FD(vis)=-1;
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
