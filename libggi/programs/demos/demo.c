@@ -33,6 +33,7 @@
 /* Include the LibGGI declarations.
  */
 #include <ggi/ggi.h>
+#include <ggi/gg.h>
 
 /* Include the necessary headers used for e.g. error-reporting.
  */

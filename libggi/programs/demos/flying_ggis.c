@@ -27,6 +27,7 @@
 #endif
 
 #include <ggi/ggi.h>
+#include <ggi/gg.h>
 
 #include <stdio.h>
 #include <stdlib.h>

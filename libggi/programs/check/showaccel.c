@@ -36,6 +36,7 @@
 */
 
 #include <ggi/ggi.h>
+#include <ggi/gg.h> 
 
 #include <stdlib.h>
 #include <unistd.h>
