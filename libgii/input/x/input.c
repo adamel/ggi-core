@@ -485,10 +485,9 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	{
 		Window dummywin;
-		unsigned int w, h;
-		int dummy;
-		
-		XGetGeometry(disp, win, &dummywin, &dummy, &dummy,
+		unsigned int w, h, dummy;
+
+		XGetGeometry(disp, win, &dummywin, (int *)&dummy, (int *)&dummy,
 			     &w, &h, &dummy, &dummy);
 		priv->width = w;
 		priv->height = h;

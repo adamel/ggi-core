@@ -797,7 +797,7 @@ struct gii_input *giiOpen(const char *input,...)
 		if (inp->dlhand == NULL) {
 			_giiInputFree(inp);
 		} else {
-			giifunc_inputinit *init = inp->dlhand->init;
+			giifunc_inputinit *init = (giifunc_inputinit *)inp->dlhand->init;
 			err = init(inp, args, argptr);
 			GIIDPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
 				       err, inp, args, argptr, target);

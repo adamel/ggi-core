@@ -146,7 +146,7 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 	    read(STDIN_FD, buf+4, 1);
 	}
 	
-#define CMP_KEY(S,K) if (strcmp(buf+2, (S)) == 0) {GII_send_key(inp, (K));}
+#define CMP_KEY(S,K) if (strcmp((const char*)buf+2, (S)) == 0) {GII_send_key(inp, (K));}
 		
 	CMP_KEY("A", GIIK_Up);    CMP_KEY("B", GIIK_Down);
 	CMP_KEY("C", GIIK_Right); CMP_KEY("D", GIIK_Left);

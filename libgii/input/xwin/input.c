@@ -141,13 +141,13 @@ static inline void update_winparam(xwin_priv *priv)
 {
 	if (!priv->alwaysrel) {
 		Window dummywin;
-		unsigned int w, h;
-		int dummy;
-		
+		unsigned int w, h, dummy;
+
 		if (priv->cursor == None) {
 			priv->cursor = make_cursor(priv->disp, priv->win);
 		}
-		XGetGeometry(priv->disp, priv->win, &dummywin, &dummy, &dummy,
+		XGetGeometry(priv->disp, priv->win, &dummywin,
+			     (int *)&dummy, (int *)&dummy,
 			     &w, &h, &dummy, &dummy);
 		priv->width = w;
 		priv->height = h;
