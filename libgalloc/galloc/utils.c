@@ -202,23 +202,6 @@ exit:
 }	/* ggiGAAppend */
 
 
-int ggiGAInsert(ggiGA_resource_handle handle,
-		ggiGA_resource_handle afterthis)
-{
-	ggiGA_resource_handle tmp = NULL;
-
-	if (afterthis == NULL) return GGI_EARGINVAL;
-
-	LIB_ASSERT(handle != NULL);
-
-	ggiGACopy(handle, &tmp);
-	tmp->next = afterthis->next;
-	afterthis->next = tmp;
-
-	return GALLOC_OK;
-}	/* ggiGAInsert */
-
-
 int ggiGAEmptyList(ggiGA_resource_list *list)
 {
 	ggiGA_resource_handle next = NULL;
@@ -428,28 +411,6 @@ int ggiGAAppendList(ggiGA_resource_list this, ggiGA_resource_list *tothis)
  exit:
 	return GALLOC_OK;
 }	/* ggiGAAppendList */
-
-
-int ggiGAInsertList(ggiGA_resource_list list,
-		ggiGA_resource_handle afterthis)
-{
-	ggiGA_resource_handle current = NULL;
-	ggiGA_resource_handle tmp = NULL;
-
-	if (afterthis == NULL) return GGI_EARGINVAL;
-
-	LIB_ASSERT(list != NULL);
-
-	current = list;
-	tmp = afterthis;
-	while(current != NULL) {
-		ggiGAInsert(current, tmp);
-		current = current->next;
-		tmp = tmp->next;
-	}	/* while */
-
-	return GALLOC_OK;
-}	/* ggiGAInsertList */
 
 
 
