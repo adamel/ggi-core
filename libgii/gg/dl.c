@@ -155,11 +155,17 @@ static struct _gg_symtable * _trySymtables(const char * name) {
 ** Bundles
 */
 
-static struct _gg_bundle * _ggNewBundle(int type, void * hand) {
+static struct _gg_bundle * _ggNewBundle(int type, const char * location, void * hand) {
 	struct _gg_bundle   * res;
 	res = malloc(sizeof(*res));
 	if (res == NULL) {
 		ggDPrintf(1, "LibGG", "out of memory in _ggNewBundle()\n");
+		return NULL;
+	}
+	res->name  = strdup(location);
+	if (res->name == NULL) {
+		ggDPrintf(1, "LibGG", "out of memory in _ggNewBundle()\n");
+		free(res);
 		return NULL;
 	}
 	res->type  = type;
@@ -195,7 +201,7 @@ gg_bundle ggGetBundle(const char *location, int flags) {
 	
 	symtable = _trySymtables(location);
 	if(symtable) {
-		return (gg_bundle)_ggNewBundle(GG_BUNDLE_BUILTIN, symtable);
+		return (gg_bundle)_ggNewBundle(GG_BUNDLE_BUILTIN, location, symtable);
 	}
 	
 	/* Fallback to system dl */
@@ -213,7 +219,7 @@ gg_bundle ggGetBundle(const char *location, int flags) {
 		return NULL;
 	}
 	
-	res = _ggNewBundle(GG_BUNDLE_BUILTIN, ret);
+	res = _ggNewBundle(GG_BUNDLE_BUILTIN, location, ret);
 	if(res == NULL) GGDLCLOSELIB(ret);
 	
 	return (gg_bundle)res;
@@ -245,6 +251,7 @@ void ggDropBundle(gg_bundle _bundle) {
 		if(bundle->next) {
 			bundle->next->prev = bundle->prev;
 		}
+		free(bundle->name);
 		free(bundle);
 	}
 }
