@@ -225,7 +225,7 @@ static int do_demo(ggi_visual_t vis)
 		rc = sweat2theoldies(vis, pr);		\
 		printf("got %s (rc = %i)\n", pr, rc);	\
 		fflush(stdout);				\
-		sleep(1);
+		ggUSleep(1000);
 
 
 #define RELEASE	ggiGAGet(vis, &reslist);		\
