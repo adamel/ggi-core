@@ -116,6 +116,7 @@ int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list,
 
 
 /* See manual page ggiGAEmptyList(3GGI) */
+int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle);
 int ggiGAEmptyList(ggiGA_resource_list *list);
 
 int ggiGAEmptyFailures(ggiGA_resource_list *list);
@@ -129,12 +130,6 @@ int ggiGAAdd(ggiGA_resource_list *reqlist,
 int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
 		 ggi_mode *mode, ggi_directbuffer *db,
 		 ggiGA_resource_handle *handle);
-
-int ggiGAAttach2Handle(ggiGA_resource_list *reqlist,
-			ggiGA_resource_handle handle,
-			ggiGA_resource_handle tothis);
-
-
 
 
 /* See manual page ggiGAGetProperties(3GGI) */
@@ -258,8 +253,9 @@ ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
 int ggiGASetTag(ggiGA_resource_handle handle, int tag);
 int ggiGAGetTag(ggiGA_resource_handle handle);
 
-/* Search the highest tag-number and increases it automatically.
- * Then it sets the tag-number to the handle.
+/* If the given handle has a nonzero tag value, this does nothing.
+ * Otherwise, searches for an unused nonzero tag number in "reslist", then
+ * sets the tag-number of the resource pointed to by "handle" to that.
  * It returns 0, when no more tag-numbers are available and < 0 when an
  * error occured.
  */
@@ -271,7 +267,24 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
  * indeed applied to the rest of the resources in the compound.
  */
 int ggiGASetAutoTagCompound(ggiGA_resource_list reslist,
-			     ggiGA_resource_handle handle);
+			    ggiGA_resource_handle handle);
+
+/* Like ggiGAAdd, but instead of adding a copy of a resource+props+priv
+ * to a resource list, it duplicates one resource into "mutual resources",
+ * both of which use the same props/priv structure.  These are mostly used to
+ * propagate changes forward in a tag group during negotiation, but this
+ * function is provided in order to allow them to be used outside of a
+ * tag group, if that is desired.
+ */
+int ggiGAAddMutual(ggiGA_resource_list list,
+		    ggiGA_resource_handle *handle);
+
+/* As above, but duplicates a whole compound.  Naturally, the first resource
+ * in the new compound and the first on the old one are "mutual resources", and+ * the second resource (if any) in the new compound and the second one in the
+ * old one are "mutual resources" and so on.
+ */
+int ggiGAAddMutualCompound(ggiGA_resource_list list,
+			   ggiGA_resource_handle *handle);
 
 #if 0
 /* Set the private structure in a resource. Note: It frees, allocates, and

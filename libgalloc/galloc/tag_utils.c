@@ -101,32 +101,44 @@ int ggiGACompareTag(ggiGA_resource_handle handle1,
 int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 			      ggiGA_resource_handle handle)
 {
-	ggiGA_resource_handle tmp = NULL;
+	int rc;
 
 	if (handle == NULL) return 0;
-	if (!(handle->res_state & GA_STATE_TAG_MASK)) return 0;
+	rc = ggiGAIsPresent(list, handle);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) return 0;
 
-	if (ggiGAIsCompoundHead(handle)) {
-		tmp = handle;
-	} else {
-		tmp = ggiGAFindCompoundByTag(list, handle);
-		LIB_ASSERT(tmp != NULL);
+	if (handle->next == NULL) return 0;
+	if (ggiGAIsCAP(handle->next)) {
+		handle = handle->next;
+		if (handle->next == NULL) return 0;
 	}	/* if */
+	if (ggiGAIsSeeabove(handle->next)) return 1;
 
-	if ((tmp->next != NULL) &&
-	   !ggiGAIsCompoundHead(tmp->next))
-	{
-		if (!ggiGAIsCAP(tmp->next))
-			return 0;
-		if ((tmp->next->next != NULL) &&
-		   !ggiGAIsCompoundHead(tmp->next->next))
-			return 0;
-	}	/* if */
-
-	return 1;
+	return 0;
 }	/* ggiGAHasAttachedSeeAboves */
 
+#if 0
+int ggiGAAddMutualCompound(ggiGA_resource_list list,
+			   ggiGA_resource_handle *handle) {
+	ggiGA_resource_handle current;
+	int rc;
 
+	current = handle[0];
+
+	rc = ggiGAIsPresent(list, handle[0]);
+	if (rc != GALLOC_OK) return rc; 
+	if (!ggiGAIsCompoundHead(handle[0])) return GALLOC_EFAILED;
+
+	while(ggiGAHasAttachedSeeAboves(list, current)) {
+		rc = ggiGAAddMutual(list, handle);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) return GALLOC_EFAILED; /* limit damage. */
+		current = current->next;
+	}
+	return GALLOC_OK;
+}
+#endif
 
 /* Find last resource before "handle" in "reslist" with the same 
  * tag as "handle" has.  This function has asserts that flag 

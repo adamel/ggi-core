@@ -111,49 +111,6 @@ err0:
 }	/* ggiGAAddMode */
 
 
-int ggiGAAttach2Handle(ggiGA_resource_list *reqlist,
-			ggiGA_resource_handle handle,
-			ggiGA_resource_handle tothis)
-{
-	int rc;
-	int tag;
-
-	if (handle == NULL) return GGI_EARGINVAL;
-	if (tothis == NULL) return GGI_EARGINVAL;
-
-	if (!ggiGAIsPresent(reqlist[0], tothis)) return GALLOC_EFAILED;
-
-	tag = ggiGAGetTag(tothis);
-	if (tag == 0) {
-		/* tothis has no tag yet */
-		tag = ggiGASetAutoTag(reqlist[0], tothis);
-		if (tag <= 0) {
-			/* error occured or no more tag-numbers
-			 * available
-			 */
-			return GALLOC_EFAILED;
-		}	/* if */
-	}	/* if */
-	rc = ggiGASetTag(handle, tag);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-
-	handle->res_state |= GA_STATE_SEEABOVE;
-
-	rc = ggiGAAppend(tothis, reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
-	if ((tothis->next != NULL) && (ggiGAIsCAP(tothis->next))) {
-		rc = ggiGAAppend(tothis->next, reqlist);
-		LIB_ASSERT(rc == GALLOC_OK);
-	}	/* if */
-	rc = ggiGAAppend(handle, reqlist);
-	LIB_ASSERT(rc == GALLOC_OK);
-
-	return GALLOC_OK;
-}	/* ggiGAAttach2Handle */
-
-
-
 
 /* These are just rips from the corresponding GGI core Set* functions. */
 int ggiGAAddTextMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
@@ -430,10 +387,9 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 	if (list == NULL) return GGI_EARGINVAL;
 
 	if (list[0] == NULL) {
-		/* obviously, that we can't release an empty list */
+		/* obviously, we cannot release an empty list */
 		return GALLOC_OK;
 	}	/* if */
-
 
 	current = list[0];
 	while (current != NULL) {
@@ -757,6 +713,8 @@ int ggiGAIsReadOnly(ggiGA_resource_handle handle)
 }	/* ggiGAIsReadOnly */
 
 
+#if 0
+
 int ggiGACopy2Write(ggiGA_resource_handle *handle)
 {
 	ggiGA_resource_list list = NULL;
@@ -855,3 +813,4 @@ err0:
 	return rc;
 }	/* ggiGACopy2Write */
 
+#endif
