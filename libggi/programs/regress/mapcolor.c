@@ -60,6 +60,8 @@ static void testcase1(const char *desc)
 	err = ggiSetMode(vis, &mode);
 	printassert(err == GGI_OK, "mode setting failed\n");
 
+	ggiSetColorfulPalette(vis);
+
 	white_pixel = ggiMapColor(vis, &white_color);
 	black_pixel = ggiMapColor(vis, &black_color);
 	red_pixel = ggiMapColor(vis, &red_color);
