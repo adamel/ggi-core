@@ -78,8 +78,8 @@ THREADLIBS = @THREADLIBS@
 VERSION = @VERSION@
 dynload_libs = @dynload_libs@
 extra_includes = @extra_includes@
+extra_libraries = @extra_libraries@
 ggi_confdir = @ggi_confdir@
-ggi_conffile = @ggi_conffile@
 sublib_libs = @sublib_libs@
 
 man_MANS = ggiInit.3ggi ggiExit.3ggi ggiPanic.3ggi ggiOpen.3ggi ggiClose.3ggi \

@@ -11,7 +11,8 @@ AM_DISABLE_STATIC
 dnl ========================================================================
 dnl Set some defaults
 
-TAG1="TaG1"
+PATHTAG="pAtHTAg"
+TAGLEN="7"
 ggi_confdir="/etc/ggi"
 ggi_conffile="libggi.conf"
 DLLEXT="so"
@@ -242,7 +243,7 @@ AC_MSG_CHECKING(if we should use pthreads for mansync)
 if test "$have_pthreads" = "yes" -a "x$use_threads" != "xno"; then 
   AC_TRY_CPP([
 #include <features.h>
-if !defined(__linux__) || __GNU_LIBRARY__ != 1
+if !defined(__linux__)
 #error We're not on a bad system - this line makes compilation fail...
 #endif
 ],
@@ -526,11 +527,6 @@ fi
 
 INCLUDES='-I${top_srcdir}/include'
 
-dnl ========================================================================
-dnl System specific things
-
-AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
-
 
 dnl ========================================================================
 dnl Finally add some flags
@@ -550,7 +546,6 @@ dnl ========================================================================
 dnl Write output
 
 AC_SUBST(ggi_confdir)
-AC_SUBST(ggi_conffile)
 AC_SUBST(DLLEXT)
 AC_SUBST(THREADLIBS)
 AC_SUBST(sublib_libs)
@@ -561,7 +556,9 @@ AC_SUBST(DISPLAYSUBDIRS)
 AC_SUBST(DEFAULTSUBDIRS)
 AC_SUBST(DISPMISCEXTSUBDIRS)
 
-AC_DEFINE_UNQUOTED(GGICONFFILE,"$TAG1$ggi_confdir/$ggi_conffile")
+AC_DEFINE_UNQUOTED(GGITAGLEN,$TAGLEN)
+AC_DEFINE_UNQUOTED(GGIPATHTAG,"$PATHTAG")
+AC_DEFINE_UNQUOTED(GGICONFFILE,"$PATHTAG$ggi_confdir/$ggi_conffile")
 
 if test "x$use_threads" = "xpthread"; then
   AC_DEFINE(USE_THREADS)

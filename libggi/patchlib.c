@@ -32,13 +32,15 @@
 #include <fcntl.h> 
 #include <sys/stat.h>
 
+#include "config.h"
+
 void print_usage(char *fname)
 {
         fprintf(stderr, "Usage : %s libggi.so-filename [new_path_to_patch_in]\n", fname);
         fprintf(stderr, "        Output will be located in libggi.so.patched\n");
 }
 
-static char tag[]="TaG1";
+static char tag[]=GGIPATHTAG;
 static char *newname = "libggi.so.patched";
 
 int main(int argc, char *argv[])
@@ -66,7 +68,7 @@ int main(int argc, char *argv[])
         path=solib;
         while ((path=memchr(path, tag[0], size-offset)) != NULL) {
                 if (memcmp(path, tag, strlen(tag)) == 0) {
-                        path += 4;
+                        path += GGITAGLEN;
                         offset = path-solib;
                         break;
                 }
