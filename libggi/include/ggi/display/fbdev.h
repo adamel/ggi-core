@@ -47,6 +47,8 @@ ggifunc_setpalvec	GGI_fbdev_setpalvec;
 ggifunc_setorigin	GGI_fbdev_setorigin;
 ggifunc_setdisplayframe	GGI_fbdev_setdisplayframe;
 
+ggifunc_kgicommand	GGI_fbdev_kgicommand;
+
 
 /* Visual-specific private data */
 typedef struct fbdev_hook

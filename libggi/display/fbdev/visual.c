@@ -146,7 +146,6 @@ static accel_info accel_strings[] = {
 #define NUM_ACCELS	(sizeof(accel_strings)/sizeof(accel_info))
 #endif /* HAVE_NEW_FBDEV */
 
-extern int GGI_fbdev_kgicommand(ggi_visual *vis,int cmd,void *args);
 
 static void
 switchreq(void *arg)
