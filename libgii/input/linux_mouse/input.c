@@ -102,6 +102,7 @@ static MouseType mice_types[] =
     {{ "PS/2", "ps2", NULL }, "ps2", -1, 0 },
     {{ "mmanps2", "MouseManPlusPS/2", NULL }, "mmanps2", -1, 0 },
     {{ "imps2", "IMPS/2", NULL }, "imps2", -1, 0 },
+    {{ "lnxusb", "LinuxUSB", NULL }, "lnxusb", -1, 0 },
 
     /* Terminator */
     {{ NULL }, NULL, -1, 0 }
