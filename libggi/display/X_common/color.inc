@@ -48,15 +48,11 @@ static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
 		
 		XColor xcol;
 
-		ggLock(xhook->XLibLock);
-
 		xcol.pixel = i;
 
 		XQueryColor(xhook->display,
 			DefaultColormap(xhook->display, xhook->screen), 
 			&xcol);
-
-		ggUnlock(xhook->XLibLock);
 
 		X_pal[i].r = xcol.red;
 		X_pal[i].g = xcol.green;
