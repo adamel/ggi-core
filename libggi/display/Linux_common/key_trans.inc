@@ -68,7 +68,9 @@ static uint32 basic_trans(int sym)
 		case K_HELP:		return GIIK_Help;
 		case K_DO:		return GIIK_Do;
 		case K_PAUSE:		return GIIK_Pause;
+#ifdef K_UNDO
 		case K_UNDO:		return GIIK_Undo;
+#endif
 
 		case K_ENTER:		return GIIK_Enter;
 		case K_SH_REGS:		return GIIK_ShowRegs;
@@ -83,7 +85,9 @@ static uint32 basic_trans(int sym)
 		case K_CAPSON:		return GIIK_CapsLock;
 		case K_COMPOSE:		return GIIK_Compose;
 		case K_SAK:		return GIIK_SAK;
+#ifdef K_CAPSSHIFT
 		case K_CAPSSHIFT:	return GIIK_CapsLock;
+#endif
 
 		case K_SCROLLFORW:	return GIIK_ScrollForw;
 		case K_SCROLLBACK:	return GIIK_ScrollBack;
@@ -110,8 +114,10 @@ static uint32 basic_trans(int sym)
 		case K_PCOMMA:		return GIIK_PComma;
 		case K_PDOT:		return GIIK_PDot;
 		case K_PPLUSMINUS:	return GIIK_PPlusMinus;
+#ifdef K_PPARENL
 		case K_PPARENL:		return GIIK_PParenLeft;
 		case K_PPARENR:		return GIIK_PParenRight;
+#endif
 
 		case K_DOWN:		return GIIK_Down;
 		case K_LEFT:		return GIIK_Left;
