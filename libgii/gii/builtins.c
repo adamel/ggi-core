@@ -6,6 +6,10 @@
 #include <ggi/internal/gii_target.h>
 
 
+void _giiInitBuiltins(void);
+void _giiExitBuiltins(void);
+
+
 static int _ggbi__(gii_input *inp,const char *args,void *argptr)
 {
 	GIIDPRINT_MISC("input-fake starting. (args=%s,argptr=%p)\n",
