@@ -677,7 +677,8 @@ int tserver_init(TeleServer *s, int display)
 	s->endianness = MY_ENDIAN;
 
 	if (s->inet) {
-		fprintf(stderr, "tserver: Creating inet socket...\n");
+		fprintf(stderr, "tserver: Creating inet socket [%d]\n",
+				TELE_PORT_BASE + display);
 
 		me_in.sin_family      = AF_INET;
 		me_in.sin_port        = htons(TELE_PORT_BASE + display);
