@@ -62,10 +62,11 @@ static int _GGIdoflush(ggi_visual *vis)
 
 	for(i = 0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
+		width = tilehook->vis_sizes[i].x;
 		height = tilehook->vis_sizes[i].y;
 
 		while(height--) {
-			ggiPutHLine(currvis, 0, height, tilehook->vis_sizes[i].x, 
+			ggiPutHLine(currvis, 0, height, width, 
 				((uint8*)LIBGGI_FB_LINEAR(vis) + 
 					rowadd*stride*(tilehook->vis_origins[i].y + tilehook->yoff + height) 
 					+ rowadd*(tilehook->vis_origins[i].x+tilehook->xoff)));
