@@ -24,9 +24,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <errno.h>
 
 #include <ggi/internal/ggi-dl.h>
 
@@ -70,7 +67,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
  * Attempt to get the default framebuffer.
  */
 
-static int do_getmmap(ggi_visual *vis)
+static int do_dbstuff(ggi_visual *vis)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 
@@ -117,11 +114,9 @@ static int do_setmode(ggi_visual *vis)
 	int err, id;
 
 
-	/* get mmap */
-
 	_GGIfreedbs(vis);
 
-	if ((err = do_getmmap(vis)) != 0) {
+	if ((err = do_dbstuff(vis)) != 0) {
 		return err;
 	}
 	

@@ -25,9 +25,7 @@
 #ifndef _DISPLAY_PALEMU_H
 #define _DISPLAY_PALEMU_H
 
-#include <unistd.h>
-
-#include <ggi/ggi.h>
+#include <ggi/internal/ggi-dl.h>
 
 
 /**************************************************

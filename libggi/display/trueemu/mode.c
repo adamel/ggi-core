@@ -71,20 +71,15 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
  * Attempt to get the default framebuffer.
  */
 
-static int do_getmmap(ggi_visual *vis)
+static int do_dbstuff(ggi_visual *vis)
 {
 	TrueemuHook *th = LIBGGI_PRIVATE(vis);
 
 	th->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
-	th->fb_ptr  = malloc(th->fb_size);
+	th->fb_ptr  = _ggi_malloc(th->fb_size);
 	
 	DPRINT("display-trueemu: FB ptr=%p size=%d\n", 
 		th->fb_ptr, th->fb_size);
-
-	if (th->fb_ptr == NULL) {
-		fprintf(stderr, "display-trueemu: Out of memory.\n");
-		return -1;
-	}
 
 	setup_pixfmt(LIBGGI_PIXFMT(vis), LIBGGI_MODE(vis)->graphtype);
 	
@@ -118,11 +113,9 @@ static int do_setmode(ggi_visual *vis)
 	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
 
 
-	/* get mmap */
-
 	_GGIfreedbs(vis);
 
-	if ((err = do_getmmap(vis)) != 0) {
+	if ((err = do_dbstuff(vis)) != 0) {
 		return err;
 	}
 	

@@ -22,12 +22,9 @@
 ***************************************************************************
 */
 
-#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <signal.h>
-#include <sys/wait.h>
 
 #include <ggi/internal/ggi-dl.h>
 
