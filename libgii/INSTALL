@@ -46,15 +46,14 @@ to autodetect the type of mutexes to use. If you know what you are doing you
 can choose a suitable kind of locking for your machine using:
 
   --enable-mutexes=TYPE   force the kind of mutexes to use
-                            (pthread, dynpthread or int)
+                            (builtin, pthread, dynpthread)
 
-Note that pthread triggers a weird bug in glibc on Linux, and you are
-advised to use the dynpthread option there, which ensures that real pthread
-mutextes are used instead of the empty stubs contained in the libc.
+Note that pthread triggers a weird bug in glibc on Linux, where the empty
+stubs contained in the libc are used instead of the real pthread mutextes.
 If pthread mutexes are used on FreeBSD applications _MUST_ be explicitly
 linked to -lc_r or _really_ bad things will happen.
-If you have no pthreads or if it is broken, choose int. But that's only a
-"last resort". It's _not_ 100% safe for threaded applications.
+If you are compiling with gcc you definitely want to leave this untouched,
+which will give you the builtin mutexes.
 
 In case you are never ever interested in debugging LibGII, you can compile
 out all debugging code, making it a bit smaller and faster:
