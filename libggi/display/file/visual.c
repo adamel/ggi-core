@@ -22,21 +22,30 @@
 ***************************************************************************
 */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #include <ggi/internal/ggi-dl.h>
 
 #include "filehook.h"
 
 
-int GGI_file_resetmode(ggi_visual *vis);
+#if 0  /* This may come in handy later on */
+static ggi_option file_options[1] =
+{
+};
+#endif
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
 	FileHook *ff;
 	
 	LIBGGI_FD(vis) = -1;
+
+
+	/* initialize */
 
 	if (!args || !args[0]) {
 		fprintf(stderr, "display-file: Missing filename.\n");
@@ -48,8 +57,44 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(FileHook));
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
+	ff->flags = 0;
+	ff->writer = (file_writer_func *) NULL;
+	ff->fb_ptr = ff->file_mmap = NULL;
+
+
+	/* handle arguments */
+#if 0
+	if (getenv("GGI_FILE_OPTIONS") != NULL) {
+		if (_GGIparseoptions(getenv("GGI_FILE_OPTIONS"),
+			file_options, 2) == NULL) {
+			
+			fprintf(stderr, "display-file: error in "
+				"$GGI_FILE_OPTIONS.\n");
+			free(ff);
+			return GGI_DL_ERROR;
+		}
+	}
+	
+	args = _GGIparseoptions((char *) args, file_options, 2);
+			
+	if (args == NULL) {
+		fprintf(stderr, "display-file: error in "
+			"arguments.\n");
+		free(ff);
+		return GGI_DL_ERROR;
+	}
+#endif
+
+
 	ff->filename = strdup(args);
 	
+	if (_ggi_file_ppm_detect(ff->filename)) {
+		ff->writer = &_ggi_file_ppm_write;
+	} else {
+		ff->flags |= FILEFLAG_RAW;
+	}
+
+
 	vis->opdisplay->getmode=GGI_file_getmode;
 	vis->opdisplay->setmode=GGI_file_setmode;
 	vis->opdisplay->getapi=GGI_file_getapi;
@@ -65,12 +110,16 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-file: going down.\n");
 	
-	GGI_file_resetmode(vis);
+	if (ff->fb_ptr != NULL) {
+		GGI_file_resetmode(vis);
+	}
 
 	free(ff->filename);
 
 	free(FILE_PRIV(vis));
 	free(LIBGGI_GC(vis));
+
+	LIBGGI_PRIVATE(vis) = LIBGGI_GC(vis) = NULL;
 
 	return 0;
 }
