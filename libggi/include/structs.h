@@ -54,7 +54,7 @@ typedef pthread_mutex_t * ggi_mutex;
 /* Returns non-zero if failed to lock. */
 #define _ggiTryLock(vis) pthread_mutex_trylock((vis)->mutex)
 
-#else	/* !defined(USE_THREADS)
+#else	/* !defined(USE_THREADS) */
 
 typedef void * ggi_mutex;
 
