@@ -86,7 +86,6 @@ int main(void)
 	
 	/* Draw a bunch of lines... */
 	inc = height/66;
-	printf("inc: %d, width: %d, height: %d\n", inc, width, height);
 	for (temp = 0; temp <= (height-inc); temp += inc) {
 		ggiDrawLine(vis, 0, temp, width-1, height-temp);
 	}
