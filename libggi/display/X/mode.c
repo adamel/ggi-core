@@ -68,8 +68,6 @@ static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 	vis->d_frame_num = num;
 	xhook->ximage = xhook->ximage_list[num];
 
-	ggiFlush(vis);
-
 	return 0;
 }
 
