@@ -72,6 +72,9 @@ build_file_input=$enableval)
 AC_ARG_ENABLE(ipaq_ts,
 [  --disable-ipaq_ts       don't build the ipaq touchscreen inputlib],
 build_ipaq_ts_input=$enableval)
+AC_ARG_ENABLE(zaurus_ts,    
+[  --disable-zaurus_ts     don't build the zaurus touchscreen inputlib],
+build_zaurus_ts_input=$enableval)
 AC_ARG_ENABLE(tcp,
 [  --disable-tcp           don't build the tcp inputlib],
 build_tcp_input=$enableval)
@@ -424,7 +427,6 @@ else
 	build_ipaq_ts_input="no"
 fi
 
-
 dnl ========================================================================
 dnl Check for inputlibs
 
@@ -470,6 +472,15 @@ if test "x$build_ipaq_ts_input" != "xno"; then
 else
   AC_MSG_RESULT(no)
 fi
+
+AC_MSG_CHECKING(if we should build zaurus_touchscreen inputlib)
+if test "x$build_zaurus_ts_input" != "xno"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS touchscreen"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 
 AC_MSG_CHECKING(if we should build tcp inputlib)
 if test "x$build_tcp_input" != "xno"; then
@@ -727,6 +738,7 @@ input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/linux_evdev/Makefile
 input/ipaq_touchscreen/Makefile
+input/touchscreen/Makefile
 input/spaceorb/Makefile
 input/vgl/Makefile
 input/directx/Makefile
