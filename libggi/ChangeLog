@@ -1,3 +1,19 @@
+2000-01-29 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/directx/Makefile.am:
+	Fixed typo, thanks to Christoph Egger for noticing.
+
+2000-01-25 Andreas Beck [becka@ggi-project.org]
+
+	* default/linear_24/box.c:
+	24 Bit renderer fixed for correct alignment when accelerating boxes.
+
+2000-01-22 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in, libggi.conf.in, display/directx/Makefile.am, display/directx/ddinit.c, display/directx/ddinit.h, display/directx/mode.c, display/directx/visual.c, ggi/init.c, display/directx/line.c, display/directx/pixel.c:
+	Updated DirectX target and new DirectXNT target from John Fortin
+	(fortinj@ibm.net).
+
 2000-01-16 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/ggi.h, include/ggi/ggi_ext.h:
