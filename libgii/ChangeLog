@@ -1,5 +1,8 @@
 1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
 
+	* input/*/Makefile.am:
+	Always link against gg when we link against gii.
+
 	* acinclude.m4:
 	Use $extra_includes in CPPFLAGS.
 
