@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <unistd.h>
 
 #define SKIPWHITE(str)	while (isspace((int)*(str))) (str)++
 
@@ -65,6 +66,12 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if ((parser = match_mtype(mtype)) == NULL) {
 		return GGI_EARGINVAL;
 	}
+	if (parser->init_data) {
+		if (write(fd, parser->init_data, parser->init_len)
+		    != parser->init_len) {
+			return GGI_ENODEVICE;
+		}
+	}
 
 	if ((mpriv = malloc(sizeof(mouse_priv))) == NULL) {
 		return GGI_ENOMEM;
@@ -85,7 +92,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	mpriv->eof = 0;
 
 	mpriv->parse_state = mpriv->button_state = 0;
-	mpriv->left_hand = 0;
 	mpriv->packet_len = 0;
 	mpriv->sent = 0;
 

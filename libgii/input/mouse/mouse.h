@@ -29,7 +29,9 @@
 typedef struct {
 	char *names[8];				  /* Case insensitive names */
 	int (*parser)(gii_input *, uint8 *, int); /* Parser function */
-	int min_packet_len;
+	int	 min_packet_len;
+	uint8	*init_data;
+	int	 init_len;
 } parser_type;
 	
 typedef struct {
@@ -38,9 +40,8 @@ typedef struct {
 	int	fd;
 	int	eof;	/* Non-zero when end-of-file has occured */
 	
-	int	button_state;
-	int	parse_state;
-	int	left_hand;
+	uint32	button_state;
+	uint32	parse_state;
 
 	int		packet_len;
 	uint8 		packet_buf[MAX_PACKET_BUF];

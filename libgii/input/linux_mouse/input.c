@@ -90,6 +90,9 @@ static MouseType mice_types[] =
 	{ { "Microsoft", "ms", NULL },
 	  B1200, C_NORM | CS7, I_NORM, 0, 0,
 	  "ms" },
+	{ { "ms3", "IntelliMouse", "mman+", NULL },
+	  B1200, C_NORM | CS7, I_NORM, 0, 0,
+	  "ms3" },
 	{ { "MouseSystems", "msc", NULL },
 	  B1200, C_NORM | CS8 | CSTOPB, I_NORM, 0, 0,
 	  "msc" },
@@ -114,16 +117,15 @@ static MouseType mice_types[] =
 	{ { "mmanps2", "MouseManPlusPS/2", NULL },
 	  -1, 0, 0, 0, 0,
 	  "mmanps2" },
-
+	{ { "imps2", "IMPS/2", NULL },
+	  -1, 0, 0, 0, 0,
+	  "imps2" },
 
 	/* Terminator */
 	{ { NULL },
 	  -1, 0, 0, 0, 0,
 	  NULL }
 };
-
-
-#define DEFAULT_MOUSE  0
 
 
 /* ---------------------------------------------------------------------- */
@@ -146,7 +148,7 @@ static int find_mouse(char *name)
 	fprintf(stderr, "Unknown mouse type '%s' -- using the default.\n", 
 		name);
 
-	return DEFAULT_MOUSE;
+	return -1;
 }
 
 #if 0
@@ -385,20 +387,19 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	parse_mouse_specifier(spec, protname, devname, options);
 	parse_options(options, &baud, &dtr, &rts);
 
-	if (strcmp(protname, "none") == 0
-	    || strlen(protname) > MAX_PROTNAME_LEN) {
-		return GGI_ENODEVICE;
+	if (strlen(protname) > MAX_PROTNAME_LEN) {
+		return GGI_EARGINVAL;
+	}
+	if ((mindex = find_mouse(protname)) < 0) {
+		return GGI_EARGINVAL;
 	}
 
 	/* allocate mouse private structure */
-
 	if ((mhook = inp->priv = malloc(sizeof(MouseHook))) == NULL) {
 		return GGI_ENOMEM;
 	}
 
  	/* open mouse */
-
-	mindex = find_mouse(protname);
 
 	mhook->type = mice_types + mindex;
 

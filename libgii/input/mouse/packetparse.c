@@ -106,9 +106,6 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 {
 	int dx, dy, buttons;
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
-	static uint32 B_microsoft[] = {
-		0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7
-	};
 
 	/* check header */
 	if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
@@ -119,17 +116,82 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 	dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
 	dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
 
-	buttons = B_microsoft[((buf[0] & 0x30) >> 4)];
-
+	buttons = ((buf[0] & 0x10) >> 3)
+		| ((buf[0] & 0x20) >> 5);
+	
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
 		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
 	}
-	mpriv->button_state = buttons;
 
 	DPRINT_EVENTS("Got microsoft packet\n");
 
 	return 3;
+} 
+
+
+/*
+***************************************************************************
+ IntelliMouse protocol
+***************************************************************************
+*/
+
+static int parse_ms3(gii_input *inp, uint8 *buf, int len)
+{
+	int buttons, wheel;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
+
+	if (mpriv->parse_state == 0) {
+		int dx, dy;
+		/* check header */
+		if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
+			DPRINT_EVENTS("Invalid IntelliMouse packet\n");
+			return 1;
+		}
+		
+		dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
+		dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
+		
+		buttons = ((buf[0] & 0x10) >> 3)
+			| ((buf[0] & 0x20) >> 5)
+			| (mpriv->button_state & ~0x03);
+		
+		mouse_send_movement(inp, dx, dy, 0, 0);
+		if (buttons != mpriv->button_state) {
+			mouse_send_buttons(inp, buttons, mpriv->button_state);
+			mpriv->button_state = buttons;
+		}
+		DPRINT_EVENTS("Got IntelliMouse base packet\n");
+	}
+
+	if (len < 4) {
+		/* Wait for next byte before deciding anything */
+		return 0;
+	}
+	mpriv->parse_state = 0;
+
+	if ((buf[3] & 0x40) == 0x40) {
+		/* 4th byte must be a header byte */
+		DPRINT_EVENTS("Got 3-byte IntelliMouse packet\n");
+		return 3;
+	}
+
+	if ((wheel = (buf[3] & 0x08) ? (buf[3] & 0x0f) - 16
+	     : (buf[3] & 0x0f))) {
+		mouse_send_movement(inp, 0, 0, 0, wheel);
+	}
+	buttons = ((int)(buf[3] & 0x30) >> 2)
+		| (mpriv->button_state & 0x03);
+
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
+	}
+
+	DPRINT_EVENTS("Got 4-byte IntelliMouse packet\n");
+	
+	return 4;
 } 
 
 
@@ -161,9 +223,8 @@ static int parse_msc(gii_input *inp, uint8 *buf, int len)
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
 		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
 	}
-
-	mpriv->button_state = buttons;
 
 	DPRINT_EVENTS("Got mousesys packet\n");
 
@@ -199,9 +260,8 @@ static int parse_logi(gii_input *inp, uint8 *buf, int len)
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
 		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
 	}
-
-	mpriv->button_state = buttons;
 
 	DPRINT_EVENTS("Got logitech packet\n");
 
@@ -237,9 +297,8 @@ static int parse_sun(gii_input *inp, uint8 *buf, int len)
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
 		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
 	}
-
-	mpriv->button_state = buttons;
 
 	DPRINT_EVENTS("Got sun packet\n");
 
@@ -353,9 +412,8 @@ static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 	mouse_send_movement(inp, dx, dy, 0, 0);
 	if (buttons != mpriv->button_state) {
 		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
 	}
-
-	mpriv->button_state = buttons;
 
 	DPRINT_EVENTS("Got PS/2 packet\n");
 
@@ -395,9 +453,8 @@ static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
 	mouse_send_movement(inp, dx, dy, 0, wheel);
 	if (buttons != mpriv->button_state) {
 		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
 	}
-
-	mpriv->button_state = buttons;
 
 	DPRINT_EVENTS("Got MouseMan+ PS/2 packet\n");
 
@@ -405,27 +462,37 @@ static int parse_mmanps2(gii_input *inp, uint8 *buf, int len)
 }
 
 
-parser_type _gii_mouse_parsers[] = {
-	{ { "null", NULL }, parse_null, 0 },
-	{ { "ms", "Microsoft", NULL }, parse_ms, 3 },
-	{ { "msc", "MouseSystems", NULL }, parse_msc, 5 },
-	/* Logitech and MMSeries use the same protocol */
-	{ { "logi", "Logitech", "mm", "MMSeries", NULL }, parse_logi, 3 },
-	/* Sun and busmice use the same protocol */
-	{ { "sun", "bm", "BusMouse", NULL }, parse_sun, 3 },
-	{ { "mman", "MouseMan", NULL }, parse_mman, 3 },
-	/* Serial IntelliMouse or MouseMan+ (unsupported) */
-	{ { "ms3", "IntelliMouse", "mman+", NULL }, parse_null },
+/*
+***************************************************************************
+ IntelliMouse PS/2 protocol
+***************************************************************************
+*/
 
-	{ { "ps2", "PS/2", NULL }, parse_ps2, 3 },
-	/* PS/2 MouseMan+ */
-	{ { "mmanps2", "MouseManPlusPS/2", NULL }, parse_mmanps2, 3},
-	/* PS/2 IntelliMouse (unsupported) */
-	{ { "imps2", "IMPS/2", NULL }, parse_null },
+static int parse_imps2(gii_input *inp, uint8 *buf, int len)
+{
+	int dx, dy, wheel, buttons;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
 
-	/* Terminator */
-	{ { NULL }, NULL, -1 }
-};
+	if ((buf[0] & 0xc0) != 0) {
+		DPRINT_EVENTS("Invalid IntelliMouse PS/2 packet\n");
+		return 1;
+	}
+
+	buttons = buf[0] & 0x07;
+	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
+	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
+	wheel = (sint8)buf[3];
+
+	mouse_send_movement(inp, dx, dy, 0, wheel);
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+		mpriv->button_state = buttons;
+	}
+
+	DPRINT_EVENTS("Got IntelliMouse PS/2 packet\n");
+
+	return 3;
+}
 
 
 /*
@@ -433,7 +500,76 @@ parser_type _gii_mouse_parsers[] = {
  Common code
 ***************************************************************************
 */
+
+#define PS2_SCALE11	230	/* Set 1:1 scale factor */
+#define PS2_SCALE21	231	/* Set 2:1 scale factor */
+#define PS2_SETRES	232	/* Set resolution */
+#define PS2_GETSCALE	233	/* Get scale factor */
+#define PS2_SETSTREAM	234	/* Set stream mode */
+#define PS2_SETSAMPLE	243	/* Set sample rate */
+#define PS2_ENABLE	244	/* Enable PS/2 device */
+#define PS2_DISABLE	245	/* Disable PS/2 device */
+#define PS2_DEFAULT	246	/* Set default settings */
+#define PS2_RESET	255	/* Reset PS/2 device */
  
+/* Init data
+***************************************************************************
+*/
+static uint8 initdata_ps2[] = 
+/* Make sure the mouse is enabled and in a sane state */
+{ PS2_DEFAULT, PS2_SCALE11, PS2_ENABLE };
+
+static uint8 initdata_imps2[] =
+/* This is a "magic" sequence turning on native mode */
+{ PS2_SETSAMPLE, 200, PS2_SETSAMPLE, 100, PS2_SETSAMPLE, 80,
+/* Make sure the mouse is enabled and in a sane state */
+  PS2_DEFAULT, PS2_SCALE11, PS2_ENABLE };
+
+static uint8 initdata_mmanps2[] =
+/* This is a "magic" sequence turning on native mode */
+{ PS2_SCALE11, PS2_SETRES, 0, PS2_SETRES, 3, PS2_SETRES, 2, PS2_SETRES, 1,
+  PS2_SCALE11, PS2_SETRES, 3, PS2_SETRES, 1, PS2_SETRES, 2, PS2_SETRES, 3,
+/* Make sure the mouse is enabled and in a sane state */
+  PS2_DEFAULT, PS2_SCALE11, PS2_ENABLE,
+/* The MousMan+ is really slow by default, so we increase the resolution */
+  PS2_SETRES, 3 };
+
+/* Mouse parsers
+***************************************************************************
+*/
+parser_type _gii_mouse_parsers[] = {
+	{ { "null", NULL }, parse_null, 0,
+	  NULL, 0 },
+	{ { "ms", "Microsoft", NULL }, parse_ms, 3,
+	  NULL, 0 },
+	{ { "msc", "MouseSystems", NULL }, parse_msc, 5,
+	  NULL, 0 },
+	/* Logitech and MMSeries use the same protocol */
+	{ { "logi", "Logitech", "mm", "MMSeries", NULL }, parse_logi, 3,
+	  NULL, 0 },
+	/* Sun and busmice use the same protocol */
+	{ { "sun", "bm", "BusMouse", NULL }, parse_sun, 3,
+	  NULL, 0 },
+	{ { "mman", "MouseMan", NULL }, parse_mman, 3,
+	  NULL, 0 },
+	/* Serial IntelliMouse or MouseMan+ */
+	{ { "ms3", "IntelliMouse", "mman+", NULL }, parse_ms3, 3,
+	  NULL, 0 },
+
+	{ { "ps2", "PS/2", NULL }, parse_ps2, 3,
+	  initdata_ps2, sizeof(initdata_ps2) },
+	/* PS/2 MouseMan+ */
+	{ { "mmanps2", "MouseManPlusPS/2", NULL }, parse_mmanps2, 3,
+	  initdata_mmanps2, sizeof(initdata_mmanps2) },
+	/* PS/2 IntelliMouse */
+	{ { "imps2", "IMPS/2", NULL }, parse_imps2, 4,
+	  initdata_imps2 , sizeof(initdata_imps2) },
+
+	/* Terminator */
+	{ { NULL }, NULL, -1, NULL, 0 }
+};
+
+
 static int do_parse_packet(gii_input *inp)
 {
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
