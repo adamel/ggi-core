@@ -138,10 +138,10 @@ ggiGA_reslist_callback ggiGA_default_release;
 	/* The following are used internally to contain parsed structure. */\
 	ggiGA_resource_handle master, left, right; 			    \
 	/* These are used to provide target-specific hooks */		    \
-        enum ggiGA_callback_command cbflags1;				    \
-        ggiGA_reslist_callback *cb1;					    \
-        enum ggiGA_callback_command cbflags2;				    \
-        ggiGA_reslist_callback *cb2
+	enum ggiGA_callback_command cbflags1;				    \
+	ggiGA_reslist_callback *cb1;					    \
+	enum ggiGA_callback_command cbflags2;				    \
+	ggiGA_reslist_callback *cb2
 
 
 struct ggiGA_resource {
@@ -159,7 +159,7 @@ struct ggiGA_resource {
 	ggiGA_resource_handle next;
 
 	/* The visual this resource contains to */
-	ggi_visual_t vis;        
+	ggi_visual_t vis;
 
 	/* usage-counter for this instance of the structure.  Structures
 	 * should not be freed unless it is 0.

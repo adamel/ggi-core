@@ -35,23 +35,25 @@
 /* Helper math function: Euclidian Reduction by GCD. */
 void _ga_factor_euclid(unsigned long *n, unsigned long *p)
 {
-        long v1, v2;
-        if (*n > *p) { v1 = *n; v2 = *p; }
-        else { v2 = *n; v1 = *p; }
+	long v1, v2;
+	if (*n > *p) {
+		v1 = *n; v2 = *p;
+	} else {
+		v2 = *n; v1 = *p;
+	}	/* if */
 
-        while (v2) {
-          long tmp;
-          tmp = v1 % v2;
-          v1 = v2;
-          v2 = tmp;
-        }
+	while (v2) {
+		long tmp;
+		tmp = v1 % v2;
+		v1 = v2;
+		v2 = tmp;
+	}	/* while */
 
-        *n /= v1;
-        *p /= v1;
+	*n /= v1;
+	*p /= v1;
 
-        return;
-
-}       /* _ga_factor_euclid */
+	return;
+}	/* _ga_factor_euclid */
 
 
 /* Find a ratio of one resource's coordbase to another.
@@ -86,12 +88,12 @@ void _ga_find_cb_hfactors(struct ggiGA_resource_props *res,
 		*rmul *= mode->size.x * 1000;
 		*hmul *= mode->visible.x;
 		_ga_factor_euclid(rmul, hmul);
-	}
+	}	/* if */
 	if (hascb == LL_COORDBASE_DOTS || hascb == LL_COORDBASE_PIXELS) {
 		*hmul *= mode->size.x * 1000;
 		*rmul *= mode->visible.x;
 		_ga_factor_euclid(rmul, hmul);
-	}
+	}	/* if */
 
 	if (rescb == LL_COORDBASE_MILLIMETER) *rmul *= 1000;
 	if (hascb == LL_COORDBASE_MILLIMETER) *hmul *= 1000;
@@ -100,7 +102,8 @@ void _ga_find_cb_hfactors(struct ggiGA_resource_props *res,
 	if (rescb == LL_COORDBASE_1_64_INCH) *rmul = 39688;
 	if (hascb == LL_COORDBASE_1_64_INCH) *hmul = 39688;
 	_ga_factor_euclid(rmul, hmul);
-}
+}	/* _ga_find_cb_hfactors */
+
 
 void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
 			  struct ggiGA_resource_props *has,
@@ -128,12 +131,12 @@ void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
 		*rmul *= mode->size.y * 1000;
 		*hmul *= mode->visible.y;
 		_ga_factor_euclid(rmul, hmul);
-	}
+	}	/* if */
 	if (hascb == LL_COORDBASE_DOTS || hascb == LL_COORDBASE_PIXELS) {
 		*hmul *= mode->size.y * 1000;
 		*rmul *= mode->visible.y;
 		_ga_factor_euclid(rmul, hmul);
-	}
+	}	/* if */
 
 	if (rescb == LL_COORDBASE_MILLIMETER) *rmul *= 1000;
 	if (hascb == LL_COORDBASE_MILLIMETER) *hmul *= 1000;
@@ -142,7 +145,7 @@ void _ga_find_cb_vfactors(struct ggiGA_resource_props *res,
 	if (rescb == LL_COORDBASE_1_64_INCH) *rmul = 39688;
 	if (hascb == LL_COORDBASE_1_64_INCH) *hmul = 39688;
 	_ga_factor_euclid(rmul, hmul);
-}
+}	/* _ga_find_cb_vfactors */
 
 
 /* All functions below must define "res", "rescap", "has", and
@@ -195,7 +198,7 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 	_GA_CHECKMEMBER(qty, out, 1, 1);
  out:
 	return rc;
-}
+}	/* _ga_cmp_qty */
 
 
 /* Motors only. */
@@ -209,16 +212,19 @@ int ga_cmp_scaling(ggiGA_resource_handle *res,
 	unsigned long (rmul), (hmul);
 	enum ggi_ll_coordbase rescb, hascb;
 
-	LIB_ASSERT(ggiGAIsMotor(*res)); /* change to APPASSERT */
-	LIB_ASSERT(ggiGAIsMotor(*has));
+	LIB_ASSERT(ggiGAIsMotor(res[0])); /* change to APPASSERT */
+	LIB_ASSERT(ggiGAIsMotor(has[0]));
 
 	/* res and has are expected to be type
 	 * of ggiGA_resource_props
 	 */
+	fprintf(stderr, "fixme: %s:%s:%d: res and has are used"
+			"from incompatible pointer type",
+			DEBUG_INFO);
 	_ga_find_cb_hfactors(res, has, mode, &(rmul), &(hmul));
 
-
-}
+	/* FIXME: return value missing! */
+}	/* ga_cmp_scaling */
 
 
 
@@ -238,7 +244,7 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 	    res->storage_need != rescap->storage_need) {
 		fprintf(stderr,  "LibGAlloc: Behavior when cap storage "
 			"!= resource storage is undefined. \n");
-	}
+	}	/* if */
 
 	/* Compare storage type with haslist */
 	storage_mask_has = ~(has->storage_ok ^ has->storage_need);
@@ -250,7 +256,8 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 		res->storage_need &= ~storage_mask_has;
 		res->storage_need |= storage_mask_has & has->storage_need;
 		res->storage_ok   ^= res->storage_need & ~storage_mask_has;
-	}
+	}	/* if */
+
 	storage_mask_res = ~(res->storage_ok ^ res->storage_need);
 	storage_mask = storage_mask_res & storage_mask_has;
 	if ((storage_mask & has->storage_ok) !=
@@ -258,7 +265,7 @@ int _ga_cmp_storage(struct ggiGA_resource_props *res,
 		if (rc == 1) {
 			res->storage_ok   = has->storage_ok;
 			res->storage_need = has->storage_need;
-		}
+		}	/* if */
 		rc |= 2;
 	} else {
 		storage_mask = ~storage_mask_res & storage_mask_has;
