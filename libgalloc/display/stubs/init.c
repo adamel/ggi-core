@@ -58,8 +58,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		LIBGGI_GALLOCEXT(vis)->release = GALLOC_Stubs_Release;
 	}	/* if */
 
-	if (LIBGGI_GALLOCEXT(vis)->isshareable == LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->isshareable = GALLOC_Stubs_IsShareable;
+	if (LIBGGI_GALLOCEXT(vis)->checkifshareable == LIBGGI_GALLOCEXT(vis)->dummy) {
+		LIBGGI_GALLOCEXT(vis)->checkifshareable = GALLOC_Stubs_CheckIfShareable;
 	}	/* if */
 
 	if (LIBGGI_GALLOCEXT(vis)->anprintf == LIBGGI_GALLOCEXT(vis)->dummy) {

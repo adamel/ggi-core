@@ -507,7 +507,7 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 	if (reslist == NULL) return NULL;
 	if (handle == NULL) return NULL;
 
-	if (handle->res_type & GA_STATE_SHAREABLE) {
+	if (!ggiGAIsShareable(handle)) {
 		return NULL;
 	}	/* if */
 
@@ -522,11 +522,8 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 	res_current = reslist;
 
 	storage_unmask |= GA_STORAGE_READONLY;
-	storage_unmask |= GA_STORAGE_COPYONWRITE;
 	storage_unmask |= GA_STORAGE_TRANSFER;
 	storage_unmask |= GA_STORAGE_DIRECT;
-
-	state_unmask |= ~GA_STATE_SHAREABLE;
 
 
 	/* Go through the _reslist_
@@ -548,7 +545,7 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 		 *       Some storage-bits may differ.
 		 */
 
-		if (!(tmp->res_state & GA_STATE_SHAREABLE)) {
+		if (!ggiGAIsShareable(tmp)) {
 			goto cont;
 		}	/* if */
 
@@ -585,7 +582,7 @@ ggiGA_resource_handle ggiGASearchShareable(ggi_visual_t vis,
 
 
 		/* Compare target and resource specific stuff */
-		rc = ggiGAIsShareable(vis, tmp, handle);
+		rc = ggiGACheckIfShareable(vis, tmp, handle);
 		if (rc != GALLOC_OK) goto cont;
 
 		/* Success! */
@@ -612,6 +609,9 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	if (shareable == NULL) return GGI_EARGINVAL;
 	if (toshare == NULL) return GGI_EARGINVAL;
 
+	LIB_ASSERT(ggiGAIsShareable(shareable));
+	LIB_ASSERT(ggiGAIsShareable(toshare));
+
 	/* We have to take care of some flags and other
 	 * property stuff like the storage_ok -flag, we
 	 * don't have to share blindy!
@@ -623,15 +623,16 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	/* Never force a copy-on-write! Maybe the user wanna change
 	 * all shared sprites at once, for example!
 	 *
-	 * The user has to set GA_STORAGE_COPYONWRITE.
+	 * The user has to set GA_SHARE_COPYONWRITE.
 	 * Maybe it is set as default by ggiGAClearProperties()
 	 */
-	toshare->storage_ok |= GA_STORAGE_SHARED;
+	toshare->storage_share |= GA_SHARE_SHARED;
 	toshare->res_count++;
 
-	shareable->storage_ok |= GA_STORAGE_SHARED;
+	shareable->storage_share |= GA_SHARE_SHARED;
 	shareable->res_count++;
 
+	LIB_ASSERT(toshare->res_count >= 1);
 	LIB_ASSERT(shareable->res_count > 1);
 
 	rc = GALLOC_OK;
@@ -680,10 +681,12 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 			sizeof(struct ggiGA_ResourceProperties));
 		handle->props = props;
 
-		/* This is necessary for the case of "copy-to-write"
+		/* This is necessary for the case of "copy-on-write"
 		 */
+		handle->storage_share |= ~GA_SHARE_SHARED;
+		handle->props->storage_ok = handle->storage_ok;
 		handle->props->storage_need = handle->storage_ok;
-		handle->res_state |= GA_STATE_NOCHANGE;
+		handle->props->storage_share = handle->storage_share;
 
 		/* When this cofuses ggiGARelease(), then we
 		 * have to fix ggiGARelease()

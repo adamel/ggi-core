@@ -95,6 +95,7 @@ struct ggiGA_resource {
 
 	/* Will accept types of storage */
 	enum ggiGA_storage_type storage_ok;
+	enum ggiGA_storage_share storage_share;
 
 	/* usage-counter: 0 indicates, that the resource is
 	 * not or have to be allocated. counter > 1 means,
@@ -121,7 +122,7 @@ typedef int (GAanprintf)(ggi_visual_t vis, ggiGA_resource_list request,
 typedef int (GA_Mode)(ggi_visual_t vis, ggiGA_resource_handle *out);
 
 /* This one is private, for use by  ggiGASearchShareable */
-typedef int (GAIsShareable)(ggi_visual_t vis,
+typedef int (GACheckIfShareable)(ggi_visual_t vis,
 			    ggiGA_resource_handle reshandle,
 			    ggiGA_resource_handle tocompare);
 
@@ -131,7 +132,7 @@ typedef struct gallocpriv {
 	GARelease	*release;
 	GAanprintf	*anprintf;
 	GA_Mode		*_mode;
-	GAIsShareable	*isshareable;
+	GACheckIfShareable	*checkifshareable;
 
 	/* The list of currently allocated resources in this visual */
 	ggiGA_resource_list current_reslist;

@@ -50,7 +50,7 @@ int check_buffer(ggi_visual_t vis,
 	int w,h,depth;
 
 	int dbnum;
-	int storage_need;
+	int storage_need, storage_ok;
 
 	int rc = GALLOC_EUNAVAILABLE;
 
@@ -59,7 +59,8 @@ int check_buffer(ggi_visual_t vis,
 	LIB_ASSERT(handle != NULL);
 	priv = LIBGGI_PRIVATE(vis);
 
-	storage_need = handle->props->storage_need & GA_STORAGE_NEED_MASK;
+	storage_need = (handle->props->storage_need & GA_STORAGE_REQUEST_MASK);
+	storage_ok = (handle->props->storage_ok & GA_STORAGE_REQUEST_MASK);
 
 	if (lastmode != NULL) {
 		struct ggiGA_mode *ga_mode;
@@ -121,8 +122,6 @@ int check_buffer(ggi_visual_t vis,
 		LIB_ASSERT(buffer != NULL);
 
 		if ( (storage_need == GA_STORAGE_DONTCARE)
-		  || (storage_need & GA_STORAGE_TRANSFER)
-		  || (storage_need & GA_STORAGE_DIRECT)
 		  || (storage_need & GA_STORAGE_VRAM) )
 		{
 			dbnum = ggiDBGetNumBuffers(vis);
@@ -136,17 +135,16 @@ int check_buffer(ggi_visual_t vis,
 			}	/* if */
 
 			rc = GALLOC_OK;
-			handle->res_state |= GA_STATE_SHAREABLE;
+			handle->storage_share |= GA_SHARE_SHAREABLE;
 			handle->storage_ok =
-				(GA_STORAGE_TRANSFER | GA_STORAGE_DIRECT | GA_STORAGE_VRAM);
+				(GA_STORAGE_DIRECT | GA_STORAGE_VRAM);
 			goto exit;
 		}	/* if */
 
 
 try_dontcare_ram:
 		if ( (storage_need == GA_STORAGE_DONTCARE)
-		  || (storage_need & GA_STORAGE_VIRT)
-		  || (storage_need & GA_STORAGE_RAM) )
+		  || (storage_need & GA_STORAGE_VIRT) )
 		{
 			buffer->buf = malloc(buf_size);
 			if (!buffer->buf) {
@@ -164,9 +162,8 @@ try_dontcare_ram:
 			buffer->buf = NULL;
 
 			rc = GALLOC_OK;
-			handle->res_state |= GA_STATE_SHAREABLE;
-			handle->storage_ok =
-				(GA_STORAGE_VIRT | GA_STORAGE_RAM);
+			handle->storage_share |= GA_SHARE_SHAREABLE;
+			handle->storage_ok = GA_STORAGE_VIRT;
 			goto exit;
 		}	/* if */
 
@@ -211,6 +208,7 @@ fail_dontcare:
 	}	/* switch */
 
 exit:
+	handle->props->storage_ok = storage_ok;
 	return rc;
 
 fail:
@@ -239,7 +237,7 @@ int set_buffer(ggi_visual_t vis,
 
 	buffer = (struct GA_x_buffer *)handle->priv;
 
-	storage_ok = handle->storage_ok & GA_STORAGE_OK_MASK;
+	storage_ok = handle->storage_ok;
 
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
@@ -296,9 +294,7 @@ int set_buffer(ggi_visual_t vis,
 		}	/* if */
 
 
-		if ( (storage_ok & GA_STORAGE_VIRT)
-		  || (storage_ok & GA_STORAGE_RAM) )
-		{
+		if (storage_ok & GA_STORAGE_VIRT) {
 			size_t size;
 
 			size = handle->props->size.area.x *
@@ -396,7 +392,7 @@ int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
 	priv = LIBGGI_PRIVATE(handle->vis);
 
 	buffer = (struct GA_x_buffer *)handle->priv;
-	storage_ok = handle->storage_ok & GA_STORAGE_OK_MASK;
+	storage_ok = handle->storage_ok;
 
 
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
@@ -436,9 +432,7 @@ int release_buffer(ggi_visual_t vis, ggiGA_resource_handle handle)
 		}	/* if */
 
 
-		if ( (storage_ok & GA_STORAGE_VIRT)
-		  || (storage_ok & GA_STORAGE_RAM) )
-		{
+		if (storage_ok & GA_STORAGE_VIRT) {
 			LIB_ASSERT(buffer->buf != NULL);
 
 			free(buffer->buf);

@@ -303,7 +303,7 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 		}	/* if */
 
 		/* Is resource shareable? */
-		if (current->res_state & GA_STATE_SHAREABLE) {
+		if (ggiGAIsShareable(current)) {
 			ggiGA_resource_handle shandle = NULL;
 
 			/* Search for a proper resource to share with */

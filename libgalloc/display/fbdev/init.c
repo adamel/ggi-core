@@ -58,7 +58,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 #endif
   LIBGGI_GALLOCEXT(vis)->check = GALLOC_Fbdev_Check;
   LIBGGI_GALLOCEXT(vis)->_mode = GALLOC_Fbdev__Mode;
-  LIBGGI_GALLOCEXT(vis)->isshareable = GALLOC_Fbdev_IsShareable;
+  LIBGGI_GALLOCEXT(vis)->checkifshareable = GALLOC_Fbdev_CheckIfShareable;
   
   /*-* Apply initial values */
   

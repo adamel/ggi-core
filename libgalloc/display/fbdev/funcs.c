@@ -838,9 +838,9 @@ int GALLOC_Fbdev__Mode(ggi_visual *vis, ggiGA_resource_handle *out) {
 }	/* Galloc_Fbdev__Mode */
 
 
-int GALLOC_Fbdev_IsShareable(ggi_visual_t vis,
+int GALLOC_Fbdev_CheckIfShareable(ggi_visual_t vis,
                             ggiGA_resource_handle reshandle,
                             ggiGA_resource_handle tocompare)
 {
-  return(GALLOC_EUNAVAILABLE);
-}      /* GALLOC_Fbdev_IsShareable */
+	return (GALLOC_EUNAVAILABLE);
+}	/* GALLOC_Fbdev_CheckIfShareable */

@@ -42,12 +42,12 @@
 
 /*-* Function prototypes */
 
-GASet GALLOC_Stubs_Set;
-GARelease GALLOC_Stubs_Release;
-GAIsShareable GALLOC_Stubs_IsShareable;
-GAanprintf GALLOC_Stubs_anprintf;
-GACheck GALLOC_Stubs_Check;
-GA_Mode GALLOC_Stubs__Mode;
+GASet			GALLOC_Stubs_Set;
+GARelease		GALLOC_Stubs_Release;
+GACheckIfShareable	GALLOC_Stubs_CheckIfShareable;
+GAanprintf		GALLOC_Stubs_anprintf;
+GACheck			GALLOC_Stubs_Check;
+GA_Mode			GALLOC_Stubs__Mode;
 
 /*-* Structure holding private data. */
 

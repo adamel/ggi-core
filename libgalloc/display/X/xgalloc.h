@@ -41,7 +41,7 @@ GACheck		GALLOC_X_check;
 GASet		GALLOC_X_set;
 GARelease	GALLOC_X_release;
 GA_Mode		GALLOC_X__mode;
-GAIsShareable	GALLOC_X_isshareable;
+GACheckIfShareable	GALLOC_X_checkifshareable;
 
 
 /* Structure holding private data.

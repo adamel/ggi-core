@@ -283,10 +283,10 @@ extern char ***ggiGArtsubstrings;
 enum ggiGA_storage_type {
 
 	/* Bits that are used to talk to Galloc */
-	GA_STORAGE_NEED_MASK =		0x0000003F,
+	GA_STORAGE_REQUEST_MASK =	0x0000007F,
 
 	/* Bits Galloc uses to talk back to caller. */
-	GA_STORAGE_OK_MASK =		0xFFFFFFFF,
+	GA_STORAGE_RESPONSE_MASK =	0xFFFFFFFF,
 
 
 	/* Doesn't matter how the resource is stored. */
@@ -315,17 +315,35 @@ enum ggiGA_storage_type {
 	 * so it has at least one, but that's it!
 	 */
 	GA_STORAGE_READONLY =		0x00000040,
+};
+
+enum ggiGA_storage_share {
+	GA_SHARE_REQUEST_MASK	= 0x0000000F,
+	GA_SHARE_RESPONSE_MASK	= 0xFFFFFFFF,
+
+	/* Force resource never to share the storage */
+	GA_SHARE_FORCEDONTSHARE	= 0x00000001,
 
 	/* The resource has to be copyied before writing. This is i.e.
 	 * necessary, when you share the resource with an read-only one. 
 	 */
-	GA_STORAGE_COPYONWRITE =	0x00000080,
+	GA_SHARE_COPYONWRITE	= 0x00000002,
 
-	/* This resource _is_ shared!
+	/* This resource is capable to be shared.
+	 * NEVER set it - only ggiGACheck() does this!
 	 */
-	GA_STORAGE_SHARED =		0x00000100,
+	GA_SHARE_SHAREABLE	= 0x00000010,
 
+	/* Set by ggiGASet(), if resource is shared
+	 * and it doesn't allow any modifications in the
+	 * size, place and layout of storage.
+	 * This flag combines the meaning, that the resource _is_
+	 * shared and being the GA_STATE_NOCHANGE flag.
+	 */
+	GA_SHARE_SHARED		= 0x00000020,
 };
+
+
 
 
 
@@ -373,13 +391,11 @@ enum ggiGA_resource_state {
 
 	/* Upper bounds cap resource */
 	GA_STATE_CAP =		        0x00002000,
-
-
-	/* This resource is capable to be shared.
-	 * NEVER set it - only libGAlloc does this!
-	 */
-	GA_STATE_SHAREABLE =		0x00004000,
 };
+
+
+
+
 
 
 /* "Public" resource structure.  GAlloc's linked list management won't hose
@@ -388,7 +404,7 @@ enum ggiGA_resource_state {
  * confuse some extensions/targets if you access them directly.
  */
 
-enum ggiGA_coord_mode {
+enum ggiGA_coord_base {
 	/* all coordinates are given in dots */
 	GA_COORD_BASE_DOTS = 0,	
 
@@ -602,7 +618,40 @@ struct ggiGA_carb_props {
 struct ggiGA_ResourceProperties {
 
 	/* Must support types of storage */
+
+	/* Brian: Please move this into the docs:
+	 *
+	 * >From user:
+	 * storage_ok "I know how to use this type of storage,
+	 *            so it OK to give it to me, I will find
+	 *            it useful"
+	 *
+	 * storage_need "I need this type of storage, or I cannot use
+	 *              what you give me at all, so if you cannot get it,
+	 *              then you should just fail the resource"
+	 *
+	 * >From LibGalloc (successful resource):
+	 * storage_ok    "This is the kind of storage that I managed to get.
+	 *                It is OK to use the resource and assume that this
+	 *                is the type of storage you did get."
+	 *
+	 * storage_need  <unchanged>
+	 *
+	 * >From LibGalloc (failed resource):
+	 * storage_ok    "This is as close as I would have been able to get to
+	 *                your request.  This much would have been OK."
+	 *
+	 * storage_need  "Things would have worked if you had only insisted on this
+	 *                type of storage, instead of what you did insist on.  In
+	 *                order to get requests approved, I need you to only use
+	 *                these bits."
+	 */
+
 	enum ggiGA_storage_type storage_need;
+	enum ggiGA_storage_type storage_ok;
+
+	/* bits to control sharing by the user */
+	enum ggiGA_storage_share storage_share;
 
 	/* Common attributes */
 	uint16 qty;

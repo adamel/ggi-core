@@ -431,7 +431,7 @@ static struct GA_shareable_types shareable[] = {
 #define NUM_SHAREABLE	(sizeof(shareable)/sizeof(struct GA_shareable_types))
 
 
-int GALLOC_X_isshareable(ggi_visual_t vis,
+int GALLOC_X_checkifshareable(ggi_visual_t vis,
 			 ggiGA_resource_handle reshandle,
 			 ggiGA_resource_handle tocompare)
 {
@@ -471,4 +471,4 @@ int GALLOC_X_isshareable(ggi_visual_t vis,
 
 	/* fail as long as this function is not finished! */
 	return GALLOC_EFAILED;
-}	/* GALLOC_X_isshareable */
+}	/* GALLOC_X_checkifshareable */

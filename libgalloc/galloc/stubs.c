@@ -64,10 +64,10 @@ int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out)
 }	/* ggiGA_Mode */
 
 
-int ggiGAIsShareable(ggi_visual_t vis, 
+int ggiGACheckIfShareable(ggi_visual_t vis, 
 		    ggiGA_resource_handle reshandle,
 		    ggiGA_resource_handle tocompare)
 {
-	return LIBGGI_GALLOCEXT(vis)->isshareable(vis, reshandle, tocompare);
-}	/* ggiGA_Mode */
+	return LIBGGI_GALLOCEXT(vis)->checkifshareable(vis, reshandle, tocompare);
+}	/* ggiGACheckIfShareable */
 

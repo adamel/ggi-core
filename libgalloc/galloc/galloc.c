@@ -179,7 +179,7 @@ int ggiGAClearProperties(struct ggiGA_ResourceProperties *prop)
 	memset(prop, 0, sizeof(*prop));
 
 	/* Set useful default flags here */
-	prop->storage_need |= GA_STORAGE_COPYONWRITE;
+	prop->storage_share |= GA_SHARE_COPYONWRITE;
 
 	return GALLOC_OK;
 }	/* ggiGAClearProperties */
@@ -593,7 +593,7 @@ enum ggiGA_resource_type ggiGASetType(ggiGA_resource_handle handle,
 
 enum ggiGA_resource_state ggiGAGetState(ggiGA_resource_handle handle) 
 {
-	return (handle->res_state);
+	return (handle->res_state & GA_STATE_RESPONSE_MASK);
 }	/* ggiGAGetState */
 
 
@@ -602,22 +602,34 @@ enum ggiGA_resource_state ggiGASetState(ggiGA_resource_handle handle,
 {
 	enum ggiGA_resource_state tmp;
 
-	tmp = handle->res_state;
-	handle->res_state = rs;
+	tmp = (handle->res_state & GA_STATE_RESPONSE_MASK);
+	handle->res_state = (rs & GA_STATE_REQUEST_MASK);
 	return (tmp);
 }	/* ggiGASetState */
 
 
 enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle)
 {
-	return handle->storage_ok;
+	return (handle->storage_ok & GA_STORAGE_RESPONSE_MASK);
 }	/* ggiGAGetStorage */
+
+
+enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle)
+{
+	return (handle->storage_share & GA_SHARE_RESPONSE_MASK);
+}	/* ggiGAGetStorageShareState */
 
 
 int ggiGAIsShared(ggiGA_resource_handle handle)
 {
-	return ((handle->storage_ok & GA_STORAGE_SHARED) ? 1 : 0);
+	return ((handle->storage_share & GA_SHARE_SHARED) ? 1 : 0);
 }	/* ggiGAIsShared */
+
+int ggiGAIsShareable(ggiGA_resource_handle handle)
+{
+	return ((handle->storage_share & GA_SHARE_SHAREABLE) ? 1 : 0);
+}	/* ggiGAIsShareable */
+
 
 
 int ggiGACopy2Write(ggiGA_resource_handle handle, ggiGA_resource_handle copy)

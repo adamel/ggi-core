@@ -76,7 +76,7 @@ static void clearfuncs(gallocpriv *priv)
 	priv->release = (void *) dummyfunc;
 	priv->anprintf = (void *) dummyfunc;
 	priv->_mode = (void *) dummyfunc;
-	priv->isshareable = (void *) dummyfunc;
+	priv->checkifshareable = (void *) dummyfunc;
 }	/* clearfuncs */
 
 

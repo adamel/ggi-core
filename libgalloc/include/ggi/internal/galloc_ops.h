@@ -36,7 +36,7 @@
 /* The "for internal use only" stubs.
  */
 int ggiGA_Mode(ggi_visual_t vis, ggiGA_resource_handle *out);
-int ggiGAIsShareable(ggi_visual_t vis, 
+int ggiGACheckIfShareable(ggi_visual_t vis, 
 		     ggiGA_resource_handle reshandle,
 		     ggiGA_resource_handle tocompare);
 

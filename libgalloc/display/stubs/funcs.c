@@ -337,8 +337,9 @@ int GALLOC_Stubs_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 }	/* GALLOC_Stubs_Release */
 
 
-int GALLOC_Stubs_IsShareable(ggi_visual *vis, ggiGA_resource_handle handle, 
-			     ggiGA_resource_handle tocompare)
+int GALLOC_Stubs_CheckIfShareable(ggi_visual *vis,
+				  ggiGA_resource_handle handle, 
+				  ggiGA_resource_handle tocompare)
 {
 	/* Silence compiler warnings */
 	vis = vis;
@@ -346,7 +347,7 @@ int GALLOC_Stubs_IsShareable(ggi_visual *vis, ggiGA_resource_handle handle,
 	tocompare = tocompare;
 
 	return (GALLOC_EFAILED);
-}	/* GALLOC_Stubs_IsShareable */
+}	/* GALLOC_Stubs_CheckIfShareable */
 
 
 int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request, 
@@ -394,12 +395,12 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		  (ptr->res_state & GA_STATE_TAG_MASK), 
 		  ptr,
 		  ptr->res_count,
-		  (ptr->res_state & GA_STATE_NORESET)	? " -resetable"  : "",
+		  (ptr->res_state & GA_STATE_NORESET)	? " -resetable"	 : "",
 		  (ptr->res_state & GA_STATE_NOCHANGE)	? " -negotiable" : "",
-		  (ptr->res_state & GA_STATE_MODIFIED)	? " +modified"   : "",
-		  (ptr->res_state & GA_STATE_FAILED)	? " *failure"    : "",
-		  (ptr->res_state & GA_STATE_SHAREABLE) ? " +shareable"  : "",
-		  (ptr->res_state & GA_STATE_CAP)	? " +cap"        : "",
+		  (ptr->res_state & GA_STATE_MODIFIED)	? " +modified"	 : "",
+		  (ptr->res_state & GA_STATE_FAILED)	? " *failure"	 : "",
+		  ggiGAIsShareable(ptr)			? " +shareable"	 : "",
+		  (ptr->res_state & GA_STATE_CAP)	? " +cap"	 : "",
 		  (ptr->priv == NULL) ? "" : "\n     +Private");
 
 		size -= tsize;   /* we know tsize <= size */
@@ -492,7 +493,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 				" +onboard"   : "",
 			  (ptr->props->storage_need & GA_STORAGE_READONLY) ? 
 				" -read"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_COPYONWRITE) ? 
+			  (ptr->props->storage_share & GA_SHARE_COPYONWRITE) ? 
 				" +copy on write"   : ""
 					 ); /* snprintf */
 
@@ -515,9 +516,9 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 				" +onboard" : "",
 			  (ptr->storage_ok & GA_STORAGE_READONLY) ? 
 				" -read" : "",
-			  (ptr->storage_ok & GA_STORAGE_COPYONWRITE) ? 
+			  (ptr->storage_share & GA_SHARE_COPYONWRITE) ? 
 				" +copy on write" : "",
-			  (ptr->storage_ok & GA_STORAGE_SHARED) ?
+			  (ptr->storage_share & GA_SHARE_SHARED) ?
 				" +shared" : ""
 					 ); /* snprintf */
 

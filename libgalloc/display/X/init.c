@@ -49,12 +49,12 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	LIBGGI_GALLOCEXT(vis)->set = GALLOC_X_set;
 	LIBGGI_GALLOCEXT(vis)->release = GALLOC_X_release;
 	LIBGGI_GALLOCEXT(vis)->_mode = GALLOC_X__mode;
-	LIBGGI_GALLOCEXT(vis)->isshareable = GALLOC_X_isshareable;
+	LIBGGI_GALLOCEXT(vis)->checkifshareable = GALLOC_X_checkifshareable;
 
 
 	*dlret = (GGI_DL_EXTENSION | GGI_DL_OPDISPLAY);
 	return 0;
-}
+}	/* GGIopen */
 
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
@@ -68,7 +68,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 #endif
 
 	return 0;
-}
+}	/* GGIclose */
+
 
 int GALLOCdl_X_galloc(int func, void **funcptr)
 {
@@ -84,10 +85,10 @@ int GALLOCdl_X_galloc(int func, void **funcptr)
 		return 0;
 	default:
 		*funcptr = NULL;
-	}
+	}	/* switch */
 
 	return GGI_ENOTFOUND;
-}
+}	/* GALLOCdl_X_galloc */
 
 /* This should be included by exactly _one_ file in each sublib. */
 #include <ggi/internal/ggidlinit.h>
