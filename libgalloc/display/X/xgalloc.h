@@ -38,11 +38,18 @@
 /*
  *	"exported" Function prototypes
  */
-GACheck		GALLOC_X_check;
-GASet		GALLOC_X_set;
-GARelease	GALLOC_X_release;
-GA_Mode		GALLOC_X__mode;
+GASet			GALLOC_X_set;
+GACheck			GALLOC_X_check;
+GARelease		GALLOC_X_release;
+GA_Mode			GALLOC_X__mode;
 GACheckIfShareable	GALLOC_X_checkifshareable;
+
+
+extern ggiGA_resource_list x_haslist;
+
+ggiGA_reslist_callback x_galloc_check_mode;
+ggiGA_reslist_callback x_galloc_check_cladbuf;
+ggiGA_reslist_callback x_galloc_set_mode;
 
 
 /* Structure holding private data.
