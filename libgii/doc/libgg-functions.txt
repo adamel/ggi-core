@@ -1,8 +1,10 @@
-LibGG Function
-==============
+LibGG Functions
+===============
 
 Initialize and uninitialize LibGG
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 ggInit ggExit
 
 Synopsis
 --------

@@ -2,7 +2,8 @@
 LibGG Documentation
 ====================
 
-.. include:: libggi-functions.txt
+
+.. include:: libgg-functions.txt
 
 
 LibGG Library
