@@ -291,63 +291,63 @@ int _ga_cmp_qty(struct ggiGA_resource_props *res,
 /* Default strings for ggiGAanprintf */
 
 #define GA_RTSTRINGS \
-        "Unspecified Type",         /* GA_RT_DONTCARE  */     \
+	"Unspecified Type",         /* GA_RT_DONTCARE  */     \
 	"Main Framebuffer",         /* GA_RT_FRAME     */     \
-	"Ancilary Buffer",          /* GA_RT_BUFFER    */     \
+	"Anciliary Buffer",         /* GA_RT_BUFFER    */     \
 	"Blitting Object",	    /* GA_RT_BOB       */     \
-        "Sprite",                   /* GA_RT_SPRITE    */     \
-        "Video",                    /* GA_RT_VIDEO     */     \
-        "Translation Window",       /* GA_RT_WINDOW    */     \
-        "Miscellaneous",            /* GA_RT_MISC      */     \
-        "Renderer",                 /* GA_RT_MISC      */     \
-        "Reslist Internal"          /* GA_RT_MISC      */      
+	"Sprite",                   /* GA_RT_SPRITE    */     \
+	"Video",                    /* GA_RT_VIDEO     */     \
+	"Translation Window",       /* GA_RT_WINDOW    */     \
+	"Miscellaneous",            /* GA_RT_MISC      */     \
+	"Renderer",                 /* GA_RT_MISC      */     \
+	"Reslist Internal"          /* GA_RT_MISC      */      
 
 #define GA_RTFRAMESTRINGS \
-        "Unspecified"               /* GA_RT_FRAME_DONTCARE */ 
+	"Unspecified"               /* GA_RT_FRAME_DONTCARE */ 
 
 #define GA_RTBUFFERSTRINGS \
-        "Unspecified",              /* GA_RT_BUFFER_DONTCARE */   \
+	"Unspecified",              /* GA_RT_BUFFER_DONTCARE */   \
 	"Raw",			    /* GA_RT_BUFFER_RAW	     */   \
-        "Z",                        /* GA_RT_BUFFER_ZBUFFER  */   \
-        "Alpha",                    /* GA_RT_BUFFER_ABUFFER  */   \
-        "Stencil",                  /* GA_RT_BUFFER_SBUFFER  */   \
-        "Texture",                  /* GA_RT_BUFFER_TBUFFER  */   \
+	"Z",                        /* GA_RT_BUFFER_ZBUFFER  */   \
+	"Alpha",                    /* GA_RT_BUFFER_ABUFFER  */   \
+	"Stencil",                  /* GA_RT_BUFFER_SBUFFER  */   \
+	"Texture",                  /* GA_RT_BUFFER_TBUFFER  */   \
 	"Spare Drawing Space",      /* GA_RT_BUFFER_SWATCH   */
 
 #define GA_RTBOBSTRINGS \
-        "Unspecified"               /* GA_RT_BOB_DONTCARE */
+	"Unspecified"               /* GA_RT_BOB_DONTCARE */
 
 #define GA_RTSPRITESTRINGS \
-        "Unspecified",              /* GA_RT_SPRITE_DONTCARE */   \
-        "Hardware Mouse Cursor",    /* GA_RT_SPRITE_POINTER  */   \
-        "Hardware Text Cursor",     /* GA_RT_SPRITE_CURSOR   */   \
-        "Basic Sprite"              /* GA_RT_SPRITE_SPRITE   */
+	"Unspecified",              /* GA_RT_SPRITE_DONTCARE */   \
+	"Hardware Mouse Cursor",    /* GA_RT_SPRITE_POINTER  */   \
+	"Hardware Text Cursor",     /* GA_RT_SPRITE_CURSOR   */   \
+	"Basic Sprite"              /* GA_RT_SPRITE_SPRITE   */
 
 #define GA_RTVIDEOSTRINGS \
-        "Unspecified",              /* GA_RT_VIDEO_DONTCARE  */   \
-        "Motion Source",            /* GA_RT_VIDEO_MOTION    */   \
-        "Streaming Source",         /* GA_RT_VIDEO_STREAMING */
+	"Unspecified",              /* GA_RT_VIDEO_DONTCARE  */   \
+	"Motion Source",            /* GA_RT_VIDEO_MOTION    */   \
+	"Streaming Source",         /* GA_RT_VIDEO_STREAMING */
 
 #define GA_RTWINDOWSTRINGS \
-        "Unspecified",              /* GA_RT_WINDOW_DONTCARE */   \
+	"Unspecified",              /* GA_RT_WINDOW_DONTCARE */   \
 	"YUV Viewport",             /* GA_RT_WINDOW_YUV      */   \
 	"Address Translation Port"  /* GA_RT_WINDOW_MM       */
 
 #define GA_RTMISCSTRINGS \
-        "Unspecified",              /* GA_RT_MISC_DONTCARE   */     \
-        "Ray Position",             /* GA_RT_MISC_RAYPOS     */     \
-        "VBlank AutoFlip",          /* GA_RT_MISC_RAYTRIG_SET*/     \
-        "VBlank AutoPalette",       /* GA_RT_MISC_RAYTRIG_PAL*/     \
-        "Hardware Splitline",       /* GA_RT_MISC_SPLITLINE  */     \
-        "Font Data"                 /* GA_RT_MISC_FONTCELL   */
+	"Unspecified",              /* GA_RT_MISC_DONTCARE   */     \
+	"Ray Position",             /* GA_RT_MISC_RAYPOS     */     \
+	"VBlank AutoFlip",          /* GA_RT_MISC_RAYTRIG_SET*/     \
+	"VBlank AutoPalette",       /* GA_RT_MISC_RAYTRIG_PAL*/     \
+	"Hardware Splitline",       /* GA_RT_MISC_SPLITLINE  */     \
+	"Font Data"                 /* GA_RT_MISC_FONTCELL   */
 
 #define GA_RTRENDERERSTRINGS \
-        "Unspecified",              /* GA_RT_RENDERER_DONTCARE */   \
-        "GGI drawop renderer"       /* GA_RT_RENDERER_DRAWOPS  */ 
+	"Unspecified",              /* GA_RT_RENDERER_DONTCARE */   \
+	"GGI drawop renderer"       /* GA_RT_RENDERER_DRAWOPS  */ 
 
 #define GA_RTRESLISTSTRINGS \
-        "NOOP",                     /* GA_RT_RESLIST_DONTCARE */   \
-        "Tag Group Head"            /* GA_RT_RESLIST_DRAWOPS  */ 
+	"NOOP",                     /* GA_RT_RESLIST_DONTCARE */   \
+	"Tag Group Head"            /* GA_RT_RESLIST_DRAWOPS  */ 
 
 #define GA_RTSTRING(vis, r) LIBGGI_GALLOCEXT(vis)->\
 rtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]

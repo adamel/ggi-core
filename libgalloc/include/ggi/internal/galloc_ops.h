@@ -128,7 +128,7 @@ int ggiGASpliceList(ggiGA_resource_list *onto, ggiGA_resource_list *list);
 
 /* Link "tothis" to the end of "this" (syntax sugar).  Note swapped types. */
 #define ggiGAPrependList(this, tothis)      \
-                ggiGAAppendList(tothis, this);
+			ggiGAAppendList(tothis, this);
 
 /* Finds the first resource in the list which points to the 
  * same properties as "handle".  This is used by ggiGACopyList and
@@ -139,7 +139,7 @@ int ggiGASpliceList(ggiGA_resource_list *onto, ggiGA_resource_list *list);
  * what you are doing to use correctly.
  */
 ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list, 
-                                       ggiGA_resource_handle handle);
+					ggiGA_resource_handle handle);
 
 /* Find the last resource in the compound resource to which "handle"
  * belongs.  The "list" parameter is not needed now, but may be if we
