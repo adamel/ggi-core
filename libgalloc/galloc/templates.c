@@ -144,6 +144,9 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 
 		if (rc != GALLOC_OK) rc_stat = rc;
+		if (rc != GALLOC_OK) 
+		  GALLOCDPRINT("check failed for type %x resource\n",
+			       current->res_type);
 	skip:
 		rc = ggiGAAppend(current, &reslist_tmp);
 		LIB_ASSERT(rc == GALLOC_OK);

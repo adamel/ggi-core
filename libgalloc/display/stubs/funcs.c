@@ -105,12 +105,23 @@ int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
                 return rc;
         }       /* if */
 
-	/* The stubs target only knows how to handle GA_RT_FRAME resources. */
-	if (ggiGA_TYPE(handle) != GA_RT_FRAME) {
-		ggiGAFlagFailed(handle);
-		return GALLOC_EUNAVAILABLE;
+
+
+	/* Temporary cheezy hacks to keep LibBuf working */
+	switch (ggiGA_FULLTYPE(handle)) {
+	case GA_RT_FRAME:
+	  goto frame;
+	case GA_RT_BUFFER_ZBUFFER:
+	case GA_RT_BUFFER_ABUFFER:
+	case GA_RT_RENDERER_DRAWOPS:
+	  ggiGAFlagSuccess(handle);
+	  return GALLOC_OK;
+	default:
+	  ggiGAFlagFailed(handle);
+	  return GALLOC_EUNAVAILABLE;
 	}	/* if */
 
+ frame:
 	LIB_ASSERT(handle->priv != NULL);
 
 	if (res_state & GA_STATE_NOCHANGE) {
@@ -209,23 +220,49 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 
 	LIB_ASSERT(handle != NULL);
 
+        GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+
 	if (handle == lastmode) {
 		if (*setstate == NULL) {
 			/* This is the first callback. */
 			*setstate = malloc(sizeof(int));
 			*((int *)*setstate) = 1;
+			/* We set now for targets like xlib. */
 		} else {
 			/* This is the last callback. */
 			free(*setstate);
 			*setstate = NULL;
-			/* X target sets on the first callback. */
 			return GALLOC_OK;
 		}	/* if */
 	}	/* if */
 
+	/* Temporary hacks to keep LibBuf working */
+	switch (ggiGA_FULLTYPE(handle)) {
+	case GA_RT_FRAME:
+	  if (*setstate != NULL) return GALLOC_OK;
+	  break;
+	case GA_RT_RENDERER_DRAWOPS:
+	  rc = GALLOC_OK;
+	  goto skipmode;
+	case GA_RT_BUFFER_ZBUFFER:
+	case GA_RT_BUFFER_ABUFFER:
+	  goto buffer;
+	default:
+	  return GALLOC_EUNAVAILABLE;
+	}	/* if */
 
+	LIB_ASSERT(handle->priv != NULL);
 
-        GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+	LIB_ASSERT(ggiGA_TYPE(handle) == GA_RT_FRAME);
+
+	if (!handle->res_state && GA_STATE_NORESET) {
+		frame_p = (struct ggiGA_mode *)handle->priv;
+
+		rc = ggiSetMode(vis, &(frame_p->mode));
+	}
+
+ skipmode:
+
         res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 
 	/* No sharing in generic stubs yet, but who knows? */
@@ -235,16 +272,6 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
                 rc = GALLOC_OK;
                 return rc;
         }       /* if */
-
-	LIB_ASSERT(handle->priv != NULL);
-
-	/* The stubs target only knows how to handle GA_RT_FRAME resources.
-	   Others should never get here as they are screened by ggiGACheck */
-	LIB_ASSERT(ggiGA_TYPE(handle) == GA_RT_FRAME);
-
-	frame_p = (struct ggiGA_mode *)handle->priv;
-
-	rc = ggiSetMode(vis, &(frame_p->mode));
 
 	if (rc != GALLOC_OK) {
 		ggiGAFlagFailed(handle);
@@ -265,6 +292,22 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
         }       /* if */
 
         return rc;
+
+ buffer: /* Temporary cheezy code */
+	if (lastmode == NULL) return GALLOC_EFAILED;
+	handle->props->size.area.x = 
+	  ((struct ggiGA_mode *)lastmode->priv)->mode.virt.x;
+	handle->props->size.area.y = 
+	  ((struct ggiGA_mode *)lastmode->priv)->mode.virt.y;
+	handle->props->sub.tank.read = 	handle->props->sub.tank.write =
+	  calloc(handle->props->size.area.x * handle->props->size.area.y,
+		 GT_SIZE(handle->props->sub.tank.gt) / 8);
+
+	if (handle->props->sub.tank.read == NULL) return GALLOC_EUNAVAILABLE;
+
+	rc = GALLOC_OK;
+	goto skipmode;
+	
 }	/* GALLOC_Stubs_Set_callback */
 
 
@@ -303,6 +346,21 @@ int GALLOC_Stubs_Release_callback(ggi_visual_t vis,
 		rc = GALLOC_OK;
 		return rc;
 	}	/* if */
+
+	/* Temporary cheezy hacks to keep LibBuf working */
+	switch (ggiGA_FULLTYPE(handle)) {
+	case GA_RT_FRAME:
+	case GA_RT_RENDERER_DRAWOPS:
+	  return GALLOC_OK;
+	case GA_RT_BUFFER_ZBUFFER:
+	case GA_RT_BUFFER_ABUFFER:
+	  free (handle->props->sub.tank.read);
+	  handle->props->sub.tank.read = handle->props->sub.tank.write = NULL;
+	  return GALLOC_OK;
+	default:
+	  return GALLOC_EUNAVAILABLE;
+	}	/* if */
+
 
 	/* The stubs target only knows how to handle GA_RT_FRAME resources.
 	   Others should never get here as they are screened by ggiGACheck */
@@ -446,7 +504,14 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 			curr += tsize;
 		}
 		if ((ptr->props != NULL) && ggiGAIsCarb(ptr)) {
-		  /* TODO */
+			tsize = snprintf(curr, size, 
+					 "     +Props:  \n"
+					 "     %i blocks",
+					 ptr->props->sub.carb.numblock
+					 );
+			size -= tsize;   /* we know tsize <= size */
+			if (size <= 0) break;
+			curr += tsize;
 		}
 		if ((ptr->props != NULL) && ggiGAIsTank(ptr)) {
 			tsize = snprintf(curr, size, 
