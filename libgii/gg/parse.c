@@ -135,7 +135,7 @@ char *ggParseTarget(const char *str, char *target, int max)
 			if (bracket_count == 0) {
 				fprintf(stderr, "libgg: Bad target "
 					"descriptor : unexpected ')'\n");
-				*target = 0;
+				*target = '\0';
 				return NULL;
 			}
 
