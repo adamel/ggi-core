@@ -23,7 +23,7 @@ static int _null(gii_input *inp,const char *args,void *argptr)
 }
 
 
-static struct gg_symbol * _gii_builtins = {
+static struct gg_symbol _gii_builtins[] = {
 	{ "GIIdlinit", _null },
 	{ NULL, NULL } 
 };
