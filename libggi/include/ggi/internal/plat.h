@@ -32,6 +32,10 @@
 #endif
 
 
+#if defined(__GNUC__) && !defined(inline)
+#define inline __inline__
+#endif
+
 #if  defined(__CYGWIN32__) \
   || defined(__MINGW32__)
 #ifndef __WIN32__
