@@ -482,6 +482,8 @@ main(int argc, char **argv)
                 exit(1);
         }
 
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
+	
 	ggiCheckMode(vis, &vis_mode);
 
         if (ggiSetMode(vis, &vis_mode) < 0) {
@@ -489,10 +491,7 @@ main(int argc, char **argv)
 		exit(1);
 	}
 	
-	ggiSetFlags(vis, GGIFLAG_ASYNC);
-	
         setup_palette();
-        
 
 	screen_width  = vis_mode.visible.x;
 	screen_height = vis_mode.visible.y;
