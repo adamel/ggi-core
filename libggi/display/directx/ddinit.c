@@ -79,6 +79,15 @@ DDShutdown(directx_priv *priv)
 	}
 	DDDestroySurface(priv);
 
+	if (priv->lpddext != NULL) {
+		IDirectDraw2_Release(priv->lpddext);
+		priv->lpddext = NULL;
+	}
+	if (priv->lpdd != NULL) {
+		IDirectDraw_Release(priv->lpdd);
+		priv->lpdd = NULL;
+	}
+
 	/* stop the event loop */
 	if (priv->hThread &&
 	    WaitForSingleObject(priv->hThread, 2000) != WAIT_OBJECT_0) {
