@@ -25,9 +25,9 @@
 ******************************************************************************
 */
 
+#include "plat.h"
 #include <stdio.h>
 #include <ggi/gg.h>
-#include "plat.h"
 
 #if defined(HAVE_MALLOC_HOOK) && defined(HAVE_SIGNAL)
 

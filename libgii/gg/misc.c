@@ -25,12 +25,12 @@
 ******************************************************************************
 */
 
+#include "plat.h"
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
 
 #include <ggi/gg.h>
-#include "plat.h"
 
 #ifndef PATH_MAX
 # ifdef _POSIX_PATH_MAX

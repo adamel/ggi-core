@@ -35,6 +35,7 @@
 # include <unistd.h>
 #endif
 
+
 /* Mutex for protecting LibGG global data */
 extern void	*_gg_global_mutex;
 

@@ -25,10 +25,10 @@
 ******************************************************************************
 */
 
+#include "plat.h"
 #include <stdlib.h>
 #include <errno.h>
 #include <ggi/internal/gg.h>
-#include "plat.h"
 
 #ifdef HAVE_PTHREAD_H
 #define __C_ASM_H /* Fix for retarded Digital Unix header */

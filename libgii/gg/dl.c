@@ -25,11 +25,11 @@
 ***************************************************************************
 */
 
+#include "plat.h"
 #include <stdlib.h>
 #include <string.h>
 
 #include <ggi/gg.h>
-#include "plat.h"
 
  
 gg_module ggLoadModule(const char *filename, int flags)

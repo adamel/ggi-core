@@ -25,10 +25,10 @@
 ******************************************************************************
 */
 
+#include "plat.h"
 #include <stdlib.h>
 
 #include <ggi/internal/gg.h>
-#include "plat.h"
 
 void		*_gg_global_mutex = NULL;
 static int	 _ggLibIsUp = 0;

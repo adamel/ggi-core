@@ -25,9 +25,9 @@
 ******************************************************************************
 */
 
+#include "plat.h"
 #include <stdlib.h>
 #include <ggi/gg.h>
-#include "plat.h"
 
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>

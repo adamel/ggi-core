@@ -25,12 +25,12 @@
 ******************************************************************************
 */
 
+#include "plat.h"
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 
 #include <ggi/gg.h>
-#include "plat.h"
 
 #define MAX_LINELEN	2048
 #define COMMENT_CHAR	'#'

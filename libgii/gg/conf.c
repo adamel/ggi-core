@@ -26,13 +26,13 @@
 ******************************************************************************
 */
 
+#include "plat.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
 #include <ggi/gg.h>
-#include "plat.h"
 
 /* Private structures */
 typedef struct gg_string_list {
