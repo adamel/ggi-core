@@ -747,7 +747,7 @@ if test "x$build_kii_input" != "xno" ; then
 #include <kgi/system.h>
 #include <kii/kii.h>
   ],[
-kii_u64_t i;
+__kgi_u64_t i;
   ],build_kii_input=yes,build_kii_input=no
   )
 fi
