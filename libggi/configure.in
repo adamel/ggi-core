@@ -833,6 +833,7 @@ programs/check/Makefile
 doc/Makefile
 doc/docbook/Makefile
 doc/man/Makefile
+packaging/Makefile
 m4/Makefile
 libggi.conf
 display/fbdev/fbdev.conf
