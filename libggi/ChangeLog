@@ -1,3 +1,8 @@
+1999-04-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for Glide and SVGAlib headers as well as libraries.
+
 1999-04-28 Marcus Sundberg [marcus@ggi-project.org]
 
 	* default/fbdev/mga/2164w/*:
