@@ -61,6 +61,7 @@ static void *_GGI_mansync_thread(void *arg)
 	int retval = 0;
 
 	while(!MANSYNC_ISASYNC(vis)) {
+		DPRINT("Doing mansync-flush.\n");
 		ggiFlush(vis);
 
 		_ggi_usleep(1000000/MANSYNC_FPS);

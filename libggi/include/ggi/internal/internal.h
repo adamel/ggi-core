@@ -53,24 +53,28 @@
 	do { \
 		(mutex).m = _ggi_malloc(sizeof(pthread_mutex_t)); \
 		pthread_mutex_init((mutex).m, NULL); \
+		DPRINT("Created Lock %p from %ld.\n",mutex.m,pthread_self()); \
 	} while (0)
 
 #define _ggiLockDestroy(mutex) \
 	do { \
+		DPRINT("Destryoing Lock %p from %ld.\n",mutex.m,pthread_self()); \
 		pthread_mutex_destroy((mutex).m); \
 		free((mutex).m); (mutex).m=NULL; \
 	} while (0)
 
 #define _ggiLock(mutex)		\
 	do { \
+		DPRINT("Before Locking %p from %ld.\n",mutex.m,pthread_self()); \
 		pthread_mutex_lock((mutex).m); \
-		DPRINT("Locking %p\n",mutex.m); \
+		DPRINT("After  Locking %p from %ld.\n",mutex.m,pthread_self()); \
 	} while(0)
 
 #define _ggiUnlock(mutex)	\
 	do { \
+		DPRINT("Before UnLocking %p from %ld.\n",mutex.m,pthread_self()); \
 		pthread_mutex_unlock((mutex).m); \
-		DPRINT("UnLocking %p\n",mutex.m); \
+		DPRINT("After  UnLocking %p from %ld.\n",mutex.m,pthread_self()); \
 	} while(0)
 
 /* Returns non-zero if failed to lock. */
@@ -96,7 +100,7 @@
 	do { (*(mutex).i)--; } while (0)
 
 /* Returns non-zero if failed to lock. */
-static inline int _ggiTryLock(ggi_mutex mutex) {
+static __inline int _ggiTryLock(ggi_mutex mutex) {
 
 	if (++(*mutex.i) != 1) { 
 		(*mutex.i)--; 

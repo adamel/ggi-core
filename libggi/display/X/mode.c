@@ -76,15 +76,20 @@ int GGI_X_flush(ggi_visual *vis)
 	struct Xhooks *xhook = XLIB_PRIV(vis);
 	int x;
 
-/*	DPRINT("TryLock %p !\n",xhook->XLibLock.m);*/
+#ifdef USE_THREADS
+	/* It looks like TryLock is broken in pthreads. 
+	 * Well - as we have concurrent execution then, we can just Lock
+	 * instead.
+	 */
+	_ggiLock(xhook->XLibLock);
+#else
 	if ((x=_ggiTryLock(xhook->XLibLock)) != 0)
 	{
 		DPRINT("TRYLOCK fail %d !\n",x);
-		printf("FIXME!!! - TryLock is wrong here!\n");
 		return 0;
 	}
-
-	MANSYNC_ignore(vis);
+#endif
+//	MANSYNC_ignore(vis);
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
 
 		int x;
@@ -143,7 +148,7 @@ int GGI_X_flush(ggi_visual *vis)
 	XSync(xhook->display,0);
 
 	_ggiUnlock(xhook->XLibLock);
-	MANSYNC_cont(vis);
+//	MANSYNC_cont(vis);
 
 	return 0;
 }

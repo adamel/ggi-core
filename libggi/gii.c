@@ -549,7 +549,7 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 			if (maxfd<=0)	/* Nothing here at all ... */
 				return 0;
 
-			if (select(maxfd,&readset,NULL,NULL,t)<1) 
+			if (select(maxfd,&readset,NULL,NULL,t)==0) 
 				return 0;	/* Time is up ... */
 
 			giiPollall(inp,mask);
