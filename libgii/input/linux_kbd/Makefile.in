@@ -89,7 +89,7 @@ INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include
 
 lib_LTLIBRARIES = linux_kbd.la
 
-linux_kbd_la_SOURCES = input.c
+linux_kbd_la_SOURCES = input.c linkey.c
 linux_kbd_la_LDFLAGS = -export-symbols ${srcdir}/EXPSYMS
 
 libdir = $(prefix)/lib/ggi/input
@@ -104,7 +104,7 @@ CPPFLAGS = @CPPFLAGS@
 LDFLAGS = @LDFLAGS@
 LIBS = @LIBS@
 linux_kbd_la_LIBADD = 
-linux_kbd_la_OBJECTS =  input.lo
+linux_kbd_la_OBJECTS =  input.lo linkey.lo
 CFLAGS = @CFLAGS@
 COMPILE = $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
 LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS)
@@ -116,7 +116,7 @@ DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
 TAR = gtar
 GZIP = --best
-DEP_FILES =  .deps/input.P
+DEP_FILES =  .deps/input.P .deps/linkey.P
 SOURCES = $(linux_kbd_la_SOURCES)
 OBJECTS = $(linux_kbd_la_OBJECTS)
 

@@ -37,13 +37,7 @@
 #include <linux/keyboard.h>
 
 #include <ggi/internal/gii.h>
-
-#ifdef HAVE_UNISTD_H
-#include <unistd.h>
-#endif
-
-#include "../../../libggi/display/Linux_common/key_trans.inc"
-
+#include "linkey.h"
 
 typedef struct keyboard_hook
 {
@@ -196,7 +190,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 		return 0;
 	}
 
-	ev.key.label = translate_label(entry.kb_value, shift);
+	ev.key.label = _gii_linkey_labeltrans(entry.kb_value, shift);
 
 
 	/* Now look up the full keysym in the kernel's table */
@@ -214,7 +208,7 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 			return 0;
 	}
 
-	ev.key.sym = translate_sym(entry.kb_value, shift);
+	ev.key.sym = _gii_linkey_symtrans(entry.kb_value, shift);
 
 
 	/* keep track of shift state */
