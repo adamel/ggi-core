@@ -38,7 +38,8 @@ BUILDINGDLL=YES
 
 SUBDIRS=display default extensions
 
-SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c visual.c debug.c db.c
+SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c \
+	visual.c debug.c db.c
 
 LIBGGI_TOPLEVEL=$(shell pwd)
 TOPLEVEL=$(shell cd ../../ ; pwd)
