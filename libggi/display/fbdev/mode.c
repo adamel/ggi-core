@@ -344,10 +344,17 @@ static int do_mmap(ggi_visual *vis)
 			buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
 
 		} else {
-
 			buf->type  |= GGI_DB_SIMPLE_PLB;
 			buf->layout = blPixelLinearBuffer;
-			buf->buffer.plb.stride = ff->fix.line_length;
+
+			if (ff->fix.line_length) {
+				buf->buffer.plb.stride =
+					ff->fix.line_length;
+			} else {
+				buf->buffer.plb.stride =
+					ff->var.xres_virtual *
+					ff->var.bits_per_pixel/8;
+			}
 			buf->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 		}
 	}
