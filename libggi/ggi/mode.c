@@ -276,11 +276,11 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 /*
   Set a graphics mode with frames
 */
-int ggiSimpleSetMode(ggi_visual *vis, int xsize, int ysize, int frames,
+int ggiSetSimpleMode(ggi_visual *vis, int xsize, int ysize, int frames,
 		     ggi_graphtype type)
 {
 	ggi_mode mode;
-	DPRINT_CORE("ggiSimpleSetMode(%p, %d, %d, %d, 0x%x) called\n",
+	DPRINT_CORE("ggiSetSimpleMode(%p, %d, %d, %d, 0x%x) called\n",
 		    vis, xsize, ysize, frames, type);
 	
 	mode.frames    = frames;
@@ -297,13 +297,13 @@ int ggiSimpleSetMode(ggi_visual *vis, int xsize, int ysize, int frames,
 /*
   Check a graphics mode with frames
 */
-int ggiSimpleCheckMode(ggi_visual *visual, int xsize, int ysize, int frames,
+int ggiCheckSimpleMode(ggi_visual *visual, int xsize, int ysize, int frames,
 		       ggi_graphtype type, ggi_mode *md)
 {
 	int rc;
 	ggi_mode mode;
 	
-	DPRINT_CORE("ggiSimpleCheckMode(%p, %d, %d, %d, 0x%x, %p) called\n",
+	DPRINT_CORE("ggiCheckSimpleMode(%p, %d, %d, %d, 0x%x, %p) called\n",
 		    visual, xsize, ysize, frames, type, md);
 	
 	mode.frames    = frames;

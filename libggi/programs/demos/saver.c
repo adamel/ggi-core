@@ -372,7 +372,7 @@ void blank_screen2(int interactive)
 		fprintf(stderr,"cannot open device.\n");exit(1);
 	}
 
-	if (ggiSimpleSetMode(visual, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) {
+	if (ggiSetSimpleMode(visual, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) {
 		ggiPanic("Cannot open one of the default modes.");
 	} else {
 		ggi_mode mode;
@@ -470,7 +470,7 @@ int main(int argc,char *argv[])
 					exit(1);
 				}
 
-				if (ggiSimpleSetMode(visual, GGI_AUTO,GGI_AUTO,
+				if (ggiSetSimpleMode(visual, GGI_AUTO,GGI_AUTO,
 						     GGI_AUTO, GT_8BIT)) {
 					ggiPanic("Cannot open one of the default modes.");
 				} else {

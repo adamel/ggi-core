@@ -245,7 +245,7 @@ int main (int argc, char **argv) {
          break;
 
       case 4:
-         if ( !(err = ggiSimpleSetMode(disp, swidth, sheight,
+         if ( !(err = ggiSetSimpleMode(disp, swidth, sheight,
 				       GGI_AUTO, smode)) )
             step++;
          else {

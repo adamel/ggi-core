@@ -154,7 +154,7 @@ void InitGraphics(void) {
 
 	ggiSetFlags(disp, GGIFLAG_ASYNC);
 
-	if (ggiSimpleSetMode(disp, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) {
+	if (ggiSetSimpleMode(disp, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) {
 		fprintf (stderr,
 			 "Error switching to %dx%d 8 bpp mode.\n",
 			 width, height);

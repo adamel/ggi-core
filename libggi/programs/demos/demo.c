@@ -610,7 +610,7 @@ int main(int argc, char **argv)
 
 	/* Set it to a small 32 bit mode. 
 	 */
-	err=ggiSimpleSetMode(memvis, 160, 20, 1, GT_32BIT);
+	err=ggiSetSimpleMode(memvis, 160, 20, 1, GT_32BIT);
 		
 	/* Check for errors
 	 */

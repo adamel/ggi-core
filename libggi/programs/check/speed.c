@@ -516,7 +516,7 @@ setup_mode(void)
 		exit(1);
 	}
 
-	if ((err = ggiSimpleSetMode(mode.vis, GGI_AUTO, GGI_AUTO, 1, GT_AUTO))
+	if ((err = ggiSetSimpleMode(mode.vis, GGI_AUTO, GGI_AUTO, 1, GT_AUTO))
 	    == 0) {
 		ggiGetMode(mode.vis,&gmode);
 		mode.sx=gmode.visible.x;

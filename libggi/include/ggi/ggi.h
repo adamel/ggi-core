@@ -355,9 +355,9 @@ int ggiCheckGraphMode(ggi_visual_t visual, int x, int y,
 		      int xv, int yv, ggi_graphtype type,
 		      ggi_mode *suggested_mode);
 
-int ggiSimpleSetMode(ggi_visual_t visual, int xsize, int ysize, int frames,
+int ggiSetSimpleMode(ggi_visual_t visual, int xsize, int ysize, int frames,
 		     ggi_graphtype type);
-int ggiSimpleCheckMode(ggi_visual_t visual, int xsize, int ysize, int frames,
+int ggiCheckSimpleMode(ggi_visual_t visual, int xsize, int ysize, int frames,
 		       ggi_graphtype type, ggi_mode *md);
 
 /*

@@ -137,7 +137,7 @@ setup_mode(void)
 		exit(1);
 	}
 
-	if ((err = ggiSimpleSetMode(visual, GGI_AUTO, GGI_AUTO,
+	if ((err = ggiSetSimpleMode(visual, GGI_AUTO, GGI_AUTO,
 				    GGI_AUTO, GT_AUTO)) == 0) {
 		ggiGetMode(visual, &gmode);
 		printf("Graph mode %dx%d (%dx%d virt)\n",

@@ -246,7 +246,7 @@ void interactive(int wantx,int wanty)
 	       			trymode.y.total);
 #endif
 
-      if (ggiSimpleSetMode(vis, widthx, widthy, 1, GT_8BIT)) return;
+      if (ggiSetSimpleMode(vis, widthx, widthy, 1, GT_8BIT)) return;
 
       testpic(&trymode,mmode);
 	retry:
@@ -490,7 +490,7 @@ int main(int argc, char *argv[])
   /* Make sure at least 640x400 is reasonable for crash-recovery */
   if (ggi_ioctl(MONITOR_SETPRESETMODE,&prefmode[0])) { perror("setprefmode : "); }
 
-  if (ggiSimpleSetMode(vis, widthx, widthy, 1, GT_8BIT)) return 1;
+  if (ggiSetSimpleMode(vis, widthx, widthy, 1, GT_8BIT)) return 1;
   if (x<400) x*=2;if (y<300) y*=2;
   
   /* Fixme ... need something better : */
