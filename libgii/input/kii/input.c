@@ -33,6 +33,85 @@
 
 #include "kii.h"
 
+
+
+
+#define KIIGII_N 51
+static struct { kii_u32_t ksym; uint32 gsym; int len; } kiigii[KIIGII_N] =
+	{
+	  /*
+	   *    Translation table KII symbols to GII symbols...
+	   *
+	   *    KGI symbol, corresp GGI label, # sequential entries
+	   *    First matching KGI symbol exits the table, else try next row.
+	   */
+	  	{ K_FIRST_ASCII,	'\0',		0x80 },
+		{ K_TYPE_LATIN,		'\0',		0x80 },
+		{ K_F21,		GIIK_F21,	44 },
+		{ K_F1,			GIIK_F1,        20 },
+		{ K_P0,			GIIK_P0,	10 },
+		{ K_DOWN,		GIIK_Down,	1 },
+		{ K_LEFT,		GIIK_Left,	1 },
+		{ K_RIGHT,		GIIK_Right,	1 },
+		{ K_UP,			GIIK_Up,	1 },
+		{ K_PPLUS,		GIIK_PPlus,	1 },
+		{ K_PMINUS,		GIIK_PMinus,	1 },
+		{ K_PSTAR,		GIIK_PStar,	1 },
+		{ K_PSLASH,		GIIK_PSlash,	1 },
+		{ K_PENTER,		GIIK_PEnter,	1 },
+		{ K_PCOMMA,		GIIK_PSeparator,1 },
+		{ K_PDOT,		GIIK_PDecimal,	1 },
+		{ K_PPLUSMINUS,		GIIK_PPlusMinus,1 },
+		{ K_PARENL,		GIIK_PParenLeft,2 },
+		{ K_NORMAL_SHIFT,	GIIK_Shift,	1 },
+		{ K_NORMAL_CTRL,	GIIK_Ctrl,	1 },
+		{ K_NORMAL_ALT,		GIIK_Alt,	1 },
+		{ K_NORMAL_ALTGR,	GIIK_AltGr,	1 },
+		{ K_NORMAL_SHIFTL,	GIIK_ShiftL,	1 },
+		{ K_NORMAL_SHIFTR,	GIIK_ShiftR,	1 },
+		{ K_NORMAL_CTRLL,	GIIK_CtrlL,	1 },
+		{ K_NORMAL_CTRLR,	GIIK_CtrlR,	1 },
+		{ K_FIND,		GIIK_Find,	1 },
+		{ K_INSERT,		GIIK_Insert,	1 },
+		{ K_SELECT,		GIIK_Select,	1 },
+		{ K_PGUP,		GIIK_PageUp,	2 },
+		{ K_MACRO,		GIIK_Macro,	1 },
+		{ K_HELP,		GIIK_Help,	3 },
+		{ K_UNDO,		GIIK_Undo,	1 },
+		{ K_ENTER,		GIIK_Enter,	1 },
+		{ K_BREAK,		GIIK_Break,	1 },
+		{ K_CAPS,		GIIK_CapsLock,	3 },
+		{ K_BOOT,		GIIK_Boot,	1 },
+		{ K_COMPOSE,		GIIK_Compose,	2 },
+		{ K_SYSTEM_REQUEST,	GIIK_SysRq,	1 },
+		{ K_DGRAVE,		GIIK_DeadGrave, 1 },
+		{ K_DACUTE,		GIIK_DeadAcute, 1 },
+		{ K_DCIRCM,		GIIK_DeadCircumflex, 1 },
+		{ K_DTILDE,		GIIK_DeadTilde, 1 },
+		{ K_DDIERE,		GIIK_DeadDiaeresis, 1 },
+		{ K_DCEDIL,		GIIK_DeadCedilla, 1 },
+		{ K_LOCKED_SHIFT,	GIIK_ShiftLock,	3 },
+		{ K_LOCKED_ALTGR,	GIIK_AltGrLock, 1 },
+		{ K_LOCKED_SHIFTL,	GIIK_ShiftLock, 1 },
+		{ K_LOCKED_SHIFTR,	GIIK_ShiftLock, 1 },
+		{ K_LOCKED_CTRLL,	GIIK_CtrlLock,	1 },
+		{ K_LOCKED_CTRLR,	GIIK_CtrlLock,	1 }
+	};
+
+#define SYMLAB_N 2
+static struct { uint32 sym; uint32 label; int len; } symlab[SYMLAB_N] = 
+	{
+	  /*
+	   *    Translation table GII symbols to GII labels...
+	   *
+	   *    GII symbol, corresp GII label, # sequential entries
+	   *    First matching GII symbol exits the table, else try next row.
+	   */
+		{ 'a',/* ucase labels */ GIIUC_A,	26 }, 
+		{ 0,  /* CTRL chars */   GIIUC_At,	32 }
+	};
+
+
 typedef struct {
 	kii_context_t *ctx;
 } kii_priv;
@@ -71,62 +150,41 @@ static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
 	if (ke->key.effect & KII_MM_ALTGR)
 		ge->key.modifiers |= GII_MOD_ALTGR;
 	
-	switch (ke->key.sym) {
-	
-	case K_UP:
-		ge->key.sym = GIIK_Up;
-		break;
-	case K_DOWN:
-		ge->key.sym = GIIK_Down;
-		break;
-	case K_LEFT:
-		ge->key.sym = GIIK_Left;
-		break;
-	case K_RIGHT:
-		ge->key.sym = GIIK_Right;
-		break;
-
-	case K_ENTER:
-		ge->key.sym = GIIK_Enter;
-		break;
-
-	case K_NORMAL_SHIFT:
-		ge->key.sym = GIIK_Shift;
-		break;
-	case K_NORMAL_SHIFTL:
-		ge->key.sym = GIIK_ShiftL;
-		break;
-	case K_NORMAL_SHIFTR:
-		ge->key.sym = GIIK_ShiftR;
-		break;
-	case K_NORMAL_CTRL:
-		ge->key.sym = GIIK_Ctrl;
-		break;
-	case K_NORMAL_CTRLL:
-		ge->key.sym = GIIK_CtrlL;
-		break;
-	case K_NORMAL_CTRLR:
-		ge->key.sym = GIIK_CtrlR;
-		break;
-	case K_NORMAL_ALT:
-		ge->key.sym = GIIK_AltL;
-		break;
-	case K_NORMAL_ALTGR:
-		ge->key.sym = GIIK_AltR;
-		break;
-
-	default:
-		if (ke->key.sym < 0x80)
-			ge->key.sym = ke->key.sym;
-		else
-			return emZero;
-	}
 	/* Event types are the same */
 	ge->any.type = ke->any.type;
+
 	/* Button number is the scancode */
 	ge->key.button = ke->key.code;
-	/* FIXME: Do labels */
-	ge->key.label = ge->key.sym;
+
+        if (ke->key.code < 0x100) {
+                /* Keyboard key. */
+		int i;
+
+		for (i = 0; i < KIIGII_N; i++) {
+			if (ke->key.sym < kiigii[i].ksym) continue;
+			if (ke->key.sym >= kiigii[i].ksym + kiigii[i].len) 
+			  continue;
+			ge->key.sym = 
+			  kiigii[i].gsym + (ke->key.sym - kiigii[i].ksym);
+			break;
+		}
+
+		if (i >= KIIGII_N) goto voidkey;
+
+		ge->key.label = ge->key.sym;
+		for (i = 0; i < SYMLAB_N; i++) {
+			if (ge->key.sym < symlab[i].sym) continue;
+			if (ge->key.sym >= symlab[i].sym + symlab[i].len)
+			  continue;
+			ge->key.label =
+			  symlab[i].label + (ge->key.sym - symlab[i].sym);
+			break;
+		}
+        } else {
+                /* Other button. */
+	voidkey:
+                ge->key.label = ge->key.sym = GIIK_VOID;
+        }
 	
 	_giiEvQueueAdd(inp, ge);
 	
