@@ -676,15 +676,15 @@ static uint32 translate_button(unsigned int button)
 {
 	switch(button) {
 		case Button1:
-			return 1;
+			return 0;
 		case Button2:
-			return 4;
-		case Button3:
 			return 2;
+		case Button3:
+			return 1;
 		case Button4:
-			return 8;
+			return 3;
 		case Button5:
-			return 16;
+			return 4;
 	}
 	return 0;
 }
@@ -869,13 +869,11 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 			}
 			case ButtonPress:
 				ggievent.any.type=evPtrButtonPress;
-				ggievent.pbutton.state=event.xbutton.state;
 				ggievent.pbutton.button=translate_button(event.xbutton.button);
 				DPRINT_EVENTS("GGIeventpoll: ButtonPress %x,%x\n",event.xbutton.state,ggievent.pbutton.button); 
 				break;
 			case ButtonRelease:
 				ggievent.any.type=evPtrButtonRelease;
-				ggievent.pbutton.state=event.xbutton.state;
 				ggievent.pbutton.button=translate_button(event.xbutton.button);
 				DPRINT_EVENTS("GGIeventpoll: ButtonRelease %x,%x\n",event.xbutton.state,ggievent.pbutton.button); 
 				break;

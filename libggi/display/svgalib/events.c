@@ -141,28 +141,26 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 		switch(button_change)
 		{
 		case MOUSE_LEFTBUTTON: i = MOUSE_LEFTBUTTON;
-			ggievent.pbutton.button = 1; break;
+			ggievent.pbutton.button = 0; break;
 		case MOUSE_RIGHTBUTTON: i = MOUSE_RIGHTBUTTON;
-			ggievent.pbutton.button = 2; break;
+			ggievent.pbutton.button = 1; break;
 		case MOUSE_MIDDLEBUTTON: i = MOUSE_MIDDLEBUTTON;
-			ggievent.pbutton.button = 4; break;
+			ggievent.pbutton.button = 2; break;
 #ifdef MOUSE_FOURTHBUTTON
 		case MOUSE_FOURTHBUTTON: i = MOUSE_FOURTHBUTTON;
-			ggievent.pbutton.button = 8; break;
+			ggievent.pbutton.button = 3; break;
 		case MOUSE_FIFTHBUTTON: i = MOUSE_FIFTHBUTTON;
-			ggievent.pbutton.button = 16; break;
+			ggievent.pbutton.button = 4; break;
 		case MOUSE_SIXTHBUTTON: i = MOUSE_SIXTHBUTTON;
-			ggievent.pbutton.button = 32; break;
+			ggievent.pbutton.button = 5; break;
 		case MOUSE_RESETBUTTON: i = MOUSE_RESETBUTTON;
-			ggievent.pbutton.button = 64; break;
+			ggievent.pbutton.button = 6; break;
 #endif
 		}
 		
 		if(button & i) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 
@@ -171,79 +169,65 @@ void _GGImousehandler(int button, int dx, int dy, int dz,
 #endif
 
 	if(button_change & MOUSE_LEFTBUTTON) {
-		ggievent.pbutton.button = 1;
+		ggievent.pbutton.button = 0;
 		if(button & MOUSE_LEFTBUTTON) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_RIGHTBUTTON) {
-		ggievent.pbutton.button = 2;
+		ggievent.pbutton.button = 1;
 		if(button & MOUSE_RIGHTBUTTON) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_MIDDLEBUTTON) {
-		ggievent.pbutton.button = 4;
+		ggievent.pbutton.button = 2;
 		if(button & MOUSE_MIDDLEBUTTON) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 #ifdef MOUSE_FOURTHBUTTON
 	if(button_change & MOUSE_FOURTHBUTTON) {
-		ggievent.pbutton.button = 8;
+		ggievent.pbutton.button = 3;
 		if(button & MOUSE_FOURTHBUTTON) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_FIFTHBUTTON) {
-		ggievent.pbutton.button = 16;
+		ggievent.pbutton.button = 4;
 		if(button & MOUSE_FIFTHBUTTON) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_SIXTHBUTTON) {
-		ggievent.pbutton.button = 32;
+		ggievent.pbutton.button = 5;
 		if(button & MOUSE_SIXTHBUTTON) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);
 	}
 	if(button_change & MOUSE_RESETBUTTON) {
-		ggievent.pbutton.button = 64;
+		ggievent.pbutton.button = 6;
 		if(button & MOUSE_RESETBUTTON) {
-			ggievent.pbutton.state = 1;
 			ggievent.any.type = evPtrButtonPress;
 		} else {
-			ggievent.pbutton.state = 0;
 			ggievent.any.type = evPtrButtonRelease;
 		}
 		_ggiEvQueueAdd(_GGI_ev_vis,&ggievent);

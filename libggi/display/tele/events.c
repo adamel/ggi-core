@@ -101,8 +101,6 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 				evPtrButtonPress : evPtrButtonRelease;
 			
 			ev->pbutton.button = d->button;
-			ev->pbutton.state = 0;  /* !!! */
-
 			return 0;
 		}
 
