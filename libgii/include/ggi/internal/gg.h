@@ -90,6 +90,15 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 			 _gg_task_fn *xit, int rate);
 
 
+/*
+******************************************************************************
+ Bundle infrastructure
+******************************************************************************
+*/
+
+int _ggBundleInit(void);
+
+
 __END_DECLS
 
 #endif /* _GGI_INTERNAL_GG_H */

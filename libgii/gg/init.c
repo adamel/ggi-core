@@ -181,6 +181,7 @@ int ggInit(void)
 	ggLock(_gg_global_mutex);
 	_gg_init_cleanups();
 	_ggTaskInit();
+	_ggBundleInit();
 	_ggLibIsUp++;
 	ggUnlock(_gg_global_mutex);
 
