@@ -28,7 +28,7 @@
 #include <sys/mman.h>
 #include <signal.h>
 
-#include <kgi/ioctl.h>
+#include <kgi/kgi_commands.h>
 #include "ggi-dl.h"
 
 void _ignore_SIGBUS(int unused)
