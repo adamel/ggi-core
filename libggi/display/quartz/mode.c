@@ -702,6 +702,12 @@ int GGI_quartz_flush(ggi_visual *vis,
 
 	priv = QUARTZ_PRIV(vis);
 
+	/* do not flush on a invalid context
+	 * This happens at startup when we are in
+	 * sync mode and no mode has been set.
+	 */
+	if (priv->context == NULL) return 0;
+
 	if (priv->opmansync) MANSYNC_ignore(vis);
 
 	bounds = CGRectMake(x, y, w, h);
