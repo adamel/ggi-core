@@ -387,7 +387,8 @@ oldparent:
 	XSetGraphicsExposures(priv->disp, priv->tempgc, True);
 	if (priv->textfont)
 		XSetFont(priv->disp, priv->tempgc, priv->textfont->fid);
-	_ggi_x_set_xclip(priv->disp, priv->tempgc, 0, 0, LIBGGI_VIRTX(vis), 
+	_ggi_x_set_xclip(NULL, priv->disp, priv->tempgc, 0, 0, 
+			 LIBGGI_VIRTX(vis), 
 			 LIBGGI_VIRTY(vis) * (vis->mode->frames + 1));
 	GGIDPRINT_MODE("X GCs allocated.\n");
 
@@ -536,7 +537,8 @@ int GGI_X_setmode_fixed(ggi_visual *vis, ggi_mode *tm)
 	if (priv->tempgc) XFreeGC(priv->disp, priv->tempgc);
 	priv->tempgc = XCreateGC(priv->disp, priv->win, 0, 0);
 	XSetGraphicsExposures(priv->disp, priv->tempgc, True);
-	_ggi_x_set_xclip(priv->disp, priv->tempgc, 0, 0, LIBGGI_VIRTX(vis), 
+	_ggi_x_set_xclip(NULL, priv->disp, priv->tempgc, 0, 0, 
+			 LIBGGI_VIRTX(vis), 
 			 LIBGGI_VIRTY(vis) * (vis->mode->frames + 1));
 	GGIDPRINT_MODE("X GCs allocated.\n");
 
