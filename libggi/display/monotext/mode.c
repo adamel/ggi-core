@@ -359,6 +359,13 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
 	return 0;
 }
 
+int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis) = flags;
+
+	return ggiFlush(vis);
+}
+
 int GGIflush(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
