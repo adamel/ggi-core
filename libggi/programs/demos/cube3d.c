@@ -774,7 +774,7 @@ int main(int argc, char **argv)
 		the_textures[x].mapper = PatNomap;
 		CheckDB(&the_textures[x]);
 
-		sprintf(text, "display-memory:-input:keyfile:%d:%d:%s",
+		sprintf(text, "display-memory:-input:keyfile:%lu:%d:%s",
 			memlen, x, "/dev/null");
 		sprintf(envtext, "GGI_DISPLAY=%s", text);
 		putenv(envtext);
@@ -789,7 +789,7 @@ int main(int argc, char **argv)
 		} else {
 			printf("GGI_DEFMODE=\"%s\"\n", text);
 			sprintf(text,
-				"display-memory:-input:keyfile:%d:%d:%s",
+				"display-memory:-input:keyfile:%lu:%d:%s",
 				memlen, x, "/dev/null");
 			printf("GGI_DISPLAY=%s\n", text);
 		}
