@@ -1,8 +1,10 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Generic 8, 16, 32 Banked Graphics library for GGI. Horizontal lines.
 
-   Copyright (C) 1998 Brian S. Julin - bri@forcade.calyx.com
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1998 Brian S. Julin   [bri@forcade.calyx.com]
+   Copyright (C) 1995 Andreas Beck     [becka@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -17,6 +19,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include <string.h>
@@ -147,7 +151,6 @@ int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
 	return 0;
 }
 
-
 int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 { 
 	uint8 *pixpt,*buffer=(uint8 *)buff;
@@ -194,8 +197,6 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buff)
 
 	return 0;
 }
-
-
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buff)
 { 
@@ -244,10 +245,3 @@ int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buff)
 
 	return 0;
 }
-
-
-
-
-
-
-

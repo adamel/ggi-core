@@ -1,4 +1,6 @@
-/* 
+/* $Id$
+***************************************************************************
+
   Linear 1 bit graphics (high-bit-right)
 
   Copyright (C) 1995 Andreas Beck   [becka@ggi-project.org]
@@ -19,6 +21,7 @@
   License along with this library; if not, write to the Free
   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 
+***************************************************************************
 */
 
 #include <stdlib.h>

@@ -1,7 +1,9 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Graphics library for GGI. Horizontal lines.
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
+   Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -16,6 +18,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #include <string.h>

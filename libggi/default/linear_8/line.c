@@ -1,7 +1,9 @@
-/* 
+/* $Id$
+***************************************************************************
+
    Graphics library for GGI.
 
-   Copyright (C) 1998 Alexander Larsson - alla@lysator.liu.se
+   Copyright (C) 1998 Alexander Larsson   [alla@lysator.liu.se]
    
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -20,6 +22,8 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
 */
 
 #define FBTYPE uint8
