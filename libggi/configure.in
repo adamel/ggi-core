@@ -240,7 +240,6 @@ connect(0, NULL, 42);
       LIBS="$SAVELIBS"
       AC_CHECK_LIB(socket,connect,bsdsock_libs="$bsdsock_libs -lsocket")
   )
-)
   LIBS="$SAVELIBS"
 fi
 
