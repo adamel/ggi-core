@@ -268,7 +268,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 }
 
 
-int GGIdl_(int func, void **funcptr)
+int GGIdl_m2164w(int func, void **funcptr)
 {
 	switch (func) {
 	case GGIFUNC_open:
