@@ -84,6 +84,7 @@ int _ggiPutPixelNC(ggi_visual *vis,int x,int y,ggi_pixel p);
 int _ggiDrawPixelNC(ggi_visual *vis,int x,int y);
 int _ggiDrawHLineNC(ggi_visual *vis,int x,int y,int w);
 int _ggiDrawVLineNC(ggi_visual *vis,int x,int y,int h);
+int _ggiIdleAccel(ggi_visual *vis);
 int _ggiSendKGICommand(ggi_visual *vis,int cmd,void *arg);
 
 /* visual.c */
@@ -101,7 +102,7 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 /*
 ******************************************************************************
- Macros for quickly accessing LibGGI drawing primitives.
+ Macros for quickly accessing performance critical LibGGI functions.
 ******************************************************************************
 */
 
@@ -115,6 +116,7 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGIPutPixelNC(vis,x,y,col)	(vis->opdraw->putpixel_nc(vis,x,y,col))
 #define LIBGGIGetPixel(vis,x,y,col)	(vis->opdraw->getpixel(vis,x,y,col))
 
+#define LIBGGIIdleAccel(vis)		(vis->opdisplay->idleaccel(vis))
 
 /*
 ******************************************************************************
