@@ -1,1 +1,1 @@
-SUBDIRS = mga s3
+SUBDIRS = mga
