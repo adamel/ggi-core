@@ -222,9 +222,11 @@ int _ggi_palemu_Close(ggi_visual *vis)
 
 	if (ph->palette != NULL) {
 		free(ph->palette);
+		ph->palette = NULL;
 	}
 	if (ph->lookup != NULL) {
 		free(ph->lookup);
+		ph->lookup = NULL;
 	}
 
 	return 0;
