@@ -184,6 +184,7 @@
 #define GIIK_PD			GII_KEY(GII_KT_PAD, 13)
 #define GIIK_PE			GII_KEY(GII_KT_PAD, 14)
 #define GIIK_PF			GII_KEY(GII_KT_PAD, 15)
+
 #define GIIK_PPlus		GII_KEY(GII_KT_PAD, 16)
 #define GIIK_PMinus		GII_KEY(GII_KT_PAD, 17)
 #define GIIK_PAsterisk		GII_KEY(GII_KT_PAD, 18)
@@ -201,6 +202,8 @@
 #define GIIK_PInsert		GII_KEY(GII_KT_PAD, 29)
 #define GIIK_PEqual		GII_KEY(GII_KT_PAD, 30)
 #define GIIK_PSeparator		GII_KEY(GII_KT_PAD, 31)
+#define GIIK_PNumber		GII_KEY(GII_KT_PAD, 32)
+#define GIIK_PHash		GIIK_PNumber
 
 #define GIIK_PF0		GII_KEY(GII_KT_PAD, 40)
 #define GIIK_PF1		GII_KEY(GII_KT_PAD, 41)
@@ -263,6 +266,7 @@
 #define GIIUC_DoubleQuote	0x22
 #define GIIUC_QuoteDbl		GIIUC_DoubleQuote
 #define GIIUC_NumberSign	0x23
+#define GIIUC_Hash		GIIUC_NumberSign
 #define GIIUC_Dollar		0x24
 #define GIIUC_Percent		0x25
 #define GIIUC_Ampersand		0x26
