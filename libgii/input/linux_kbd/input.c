@@ -95,6 +95,7 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 
 	new.c_lflag &= ~(ICANON | ECHO  | ISIG);
 	new.c_iflag &= ~(ISTRIP | IGNCR | ICRNL | INLCR | IXOFF | IXON);
+	new.c_iflag |= IGNBRK;
 	new.c_cc[VMIN]  = 0;
 	new.c_cc[VTIME] = 0;
 
