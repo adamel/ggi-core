@@ -1,3 +1,8 @@
+1999-03-28 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/linux_kbd/input.c, input/mouse/packetparse.c:
+	Don't queue unwanted events.
+
 1999-03-27 Marcus Sundberg [marcus@ggi-project.org]
 
 	* libtool.m4:
