@@ -31,7 +31,8 @@
  **  Event dispatching routines
  **/
 
-static void mouse_send_movement(gii_input *inp, int dx, int dy)
+static void mouse_send_movement(gii_input *inp, sint32 dx, sint32 dy,
+				sint32 dz, sint32 wheel)
 {
 	gii_event ev;
 
@@ -45,6 +46,8 @@ static void mouse_send_movement(gii_input *inp, int dx, int dy)
 
 		ev.pmove.x = dx;
 		ev.pmove.y = dy;
+		ev.pmove.z = dz;
+		ev.pmove.wheel = wheel;
 
 		_giiEvQueueAdd(inp, &ev);
 
@@ -52,33 +55,32 @@ static void mouse_send_movement(gii_input *inp, int dx, int dy)
 	}
 }
 
-static void mouse_send_buttons(gii_input *inp, int buttons, int last)
+static void mouse_send_buttons(gii_input *inp, uint32 buttons, uint32 last)
 {
 	gii_event ev;
+	uint32 mask;
+	uint32 changed = buttons ^ last;
+	int nr;
 
-	int mask;
-	int changed = buttons ^ last;
+	for (nr = 1, mask = 1; mask != 0; nr++, mask <<= 1) {
+		if (changed & mask) {
+			_giiEventBlank(&ev);
 
-	
-	/* change in button state ? */
+			if (buttons & mask) {
+				ev.pbutton.type = evPtrButtonPress;
+				MOUSE_PRIV(inp)->sent |= emPtrButtonPress;
+			} else {
+				ev.pbutton.type = evPtrButtonRelease;
+				MOUSE_PRIV(inp)->sent |= emPtrButtonRelease;
+			}			
 
-	for (mask = 1; mask > 0; mask <<= 1)
-	if (changed & mask) {
-		int state = buttons & mask;
-
-		_giiEventBlank(&ev);
-
-		ev.pbutton.size = sizeof(gii_pbutton_event);
-		ev.pbutton.type = state ?
-			evPtrButtonPress : evPtrButtonRelease;
-		ev.pmove.origin = inp->origin;
-		ev.pmove.target = GII_EV_TARGET_ALL;
-
-		ev.pbutton.button = mask;  /* !!! */
-
-		_giiEvQueueAdd(inp, &ev);
-
-		MOUSE_PRIV(inp)->sent |= (1 << ev.any.type);
+			ev.pbutton.size = sizeof(gii_pbutton_event);
+			ev.pmove.origin = inp->origin;
+			ev.pmove.target = GII_EV_TARGET_ALL;
+			ev.pbutton.button = nr;
+			
+			_giiEvQueueAdd(inp, &ev);
+		}
 	}
 }
 
@@ -102,32 +104,27 @@ static int parse_null(gii_input *inp, uint8 *buf, int len)
 
 static int parse_ms(gii_input *inp, uint8 *buf, int len)
 {
+	int dx, dy, buttons;
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
-
-	static int B_microsoft[16] =
-	{	0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7,
-		0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7
+	static uint32 B_microsoft[] = {
+		0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7
 	};
 
-	int dx, dy, buttons;
-	int hand = mpriv->left_hand ? 8 : 0;
-
 	/* check header */
-
 	if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
-
 		DPRINT_EVENTS("Invalid microsoft packet\n");
 		return 1;
 	}
 
-	buttons = B_microsoft[hand | ((buf[0] & 0x30) >> 4)];
-
 	dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
 	dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
 
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mpriv->button_state);
+	buttons = B_microsoft[((buf[0] & 0x30) >> 4)];
 
+	mouse_send_movement(inp, dx, dy, 0, 0);
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+	}
 	mpriv->button_state = buttons;
 
 	DPRINT_EVENTS("Got microsoft packet\n");
@@ -144,31 +141,27 @@ static int parse_ms(gii_input *inp, uint8 *buf, int len)
 
 static int parse_msc(gii_input *inp, uint8 *buf, int len)
 {
-	static int B_mousesys[16] =
-	{	0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7,
-		0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x7
+	int dx, dy, buttons;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
+	static uint32 B_mousesys[] = {
+		0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7
 	};
 
-	mouse_priv *mpriv = MOUSE_PRIV(inp);
-
-	int dx, dy, buttons;
-	int hand = mpriv->left_hand ? 8 : 0;
-
 	/* check header */
-
 	if ((buf[0] & 0xf8) != 0x80) {
-
 		DPRINT_EVENTS("Invalid mousesys packet\n");
 		return 1;
 	}
 
-	buttons = B_mousesys[hand | (~buf[0] & 0x07)];
+	buttons = B_mousesys[(~buf[0] & 0x07)];
 
 	dx =  (sint8) buf[1] + (sint8) buf[3];
 	dy = -(sint8) buf[2] - (sint8) buf[4];
 
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mpriv->button_state);
+	mouse_send_movement(inp, dx, dy, 0, 0);
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+	}
 
 	mpriv->button_state = buttons;
 
@@ -186,31 +179,27 @@ static int parse_msc(gii_input *inp, uint8 *buf, int len)
 
 static int parse_logi(gii_input *inp, uint8 *buf, int len)
 {
-	static int B_logitech[16] =
-	{	0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7,
-		0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x7
+	int dx, dy, buttons;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
+	static uint32 B_logitech[] = {
+		0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7
 	};
 
-	mouse_priv *mpriv = MOUSE_PRIV(inp);
-
-	int dx, dy, buttons;
-	int hand = mpriv->left_hand ? 8 : 0;
-
 	/* check header */
-
 	if (((buf[0] & 0xe0) != 0x80) || ((buf[1] & 0x80) != 0x00)) {
-
 		DPRINT_EVENTS("Invalid logitech packet\n");
 		return 1;
 	}
 
-	buttons = B_logitech[hand | (buf[0] & 0x07)];
+	buttons = B_logitech[(buf[0] & 0x07)];
 
 	dx = (buf[0] & 0x10) ?	(sint8)buf[1] : -(sint8)buf[1];
 	dy = (buf[0] & 0x08) ? -(sint8)buf[2] :  (sint8)buf[2];
 
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mpriv->button_state);
+	mouse_send_movement(inp, dx, dy, 0, 0);
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+	}
 
 	mpriv->button_state = buttons;
 
@@ -228,31 +217,27 @@ static int parse_logi(gii_input *inp, uint8 *buf, int len)
 
 static int parse_sun(gii_input *inp, uint8 *buf, int len)
 {
-	static int B_sun[16] =
-	{	0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7,
-		0x0, 0x1, 0x4, 0x5, 0x2, 0x3, 0x6, 0x7
+	int dx, dy, buttons;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
+	static uint32 B_sun[] = {
+		0x0, 0x2, 0x4, 0x6, 0x1, 0x3, 0x5, 0x7
 	};
 
-	mouse_priv *mpriv = MOUSE_PRIV(inp);
-
-	int dx, dy, buttons;
-	int hand = mpriv->left_hand ? 8 : 0;
-
 	/* check header */
-
 	if ((buf[0] & 0xf8) != 0x80) {
-
 		DPRINT_EVENTS("Invalid sun packet\n");
 		return 1;
 	}
 
-	buttons = B_sun[hand | (~buf[0] & 0x07)];
+	buttons = B_sun[(~buf[0] & 0x07)];
 
 	dx =  (sint8) buf[1];
 	dy = -(sint8) buf[2];
 
-	mouse_send_movement(inp, dx, dy);
-	mouse_send_buttons(inp, buttons, mpriv->button_state);
+	mouse_send_movement(inp, dx, dy, 0, 0);
+	if (buttons != mpriv->button_state) {
+		mouse_send_buttons(inp, buttons, mpriv->button_state);
+	}
 
 	mpriv->button_state = buttons;
 
@@ -268,55 +253,48 @@ static int parse_sun(gii_input *inp, uint8 *buf, int len)
 ***************************************************************************
 */
 
+/*
+  The damned MouseMan has 3/4 byte packets.  The extra byte
+  is only there if the middle button is active.
+
+  This is what we do: when we get the first 3 bytes, we parse
+  the info and send off the events, and set a flag to say we
+  have seen the first three bytes.
+
+  When we get the fourth byte (maybe with the first three,
+  or maybe later on), we check if it is a header byte.
+  If so, we return 3, otherwise we parse the buttons in it,
+  send off the events, and return 4.
+
+  Note also that unlike the other mice, the mouseman parser
+  stores the RAW buttons in priv->button_state.
+*/
+
 static int parse_mman(gii_input *inp, uint8 *buf, int len)
 {
-	static int B_mouseman[16] =
-	{	0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7,
-		0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7
+	int dx, dy, buttons;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
+	static uint32 B_mouseman[] = {
+		0x0, 0x2, 0x1, 0x3, 0x4, 0x6, 0x5, 0x7
 	};
 
-	/*  The damned MouseMan has 3/4 byte packets.  The extra byte
-	 *  is only there if the middle button is active.
-	 *
-	 *  This is what we do: when we get the first 3 bytes, we parse
-	 *  the info and send off the events, and set a flag to say we
-	 *  have seen the first three bytes.
-	 * 
-	 *  When we get the fourth byte (maybe with the first three,
-	 *  or maybe later on), we check if it is a header byte.
-	 *  If so, we return 3, otherwise we parse the buttons in it,
-	 *  send off the events, and return 4.
-	 *
-	 *  Note also that unlike the other mices, the mouseman parser
-	 *  stores the RAW buttons in priv->button_state.
-	 */
-
-	mouse_priv *mpriv = MOUSE_PRIV(inp);
-
-	int dx, dy, buttons;
-	int hand = mpriv->left_hand ? 8 : 0;
-
 	/* check header */
-
 	if (((buf[0] & 0x40) != 0x40) || ((buf[1] & 0x40) != 0x00)) {
-
 		DPRINT_EVENTS("Invalid mouseman packet\n");
 		return 1;
 	}
 
 	/* handle the common 3 bytes */
-
 	if (mpriv->parse_state == 0) {
-
 		buttons = (mpriv->button_state & 0x4) |
 			((buf[0] & 0x30) >> 4);
-
+		
 		dx = (sint8) (((buf[0] & 0x03) << 6) | (buf[1] & 0x3f));
 		dy = (sint8) (((buf[0] & 0x0c) << 4) | (buf[2] & 0x3f));
 
-		mouse_send_movement(inp, dx, dy);
-		mouse_send_buttons(inp, B_mouseman[hand | buttons],
-			B_mouseman[hand | mpriv->button_state]);
+		mouse_send_movement(inp, dx, dy, 0, 0);
+		mouse_send_buttons(inp, B_mouseman[buttons],
+				   B_mouseman[mpriv->button_state]);
 
 		mpriv->button_state = buttons;
 		mpriv->parse_state  = 1;
@@ -324,9 +302,7 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 		DPRINT_EVENTS("Got mouseman base packet\n");
 	}
 
-
 	/* now look for extension byte */
-
 	if (len < 4) {
 		return 0;
 	}
@@ -334,18 +310,15 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 	mpriv->parse_state = 0;
 
 	if ((buf[3] & 0xc0) != 0) {
-	
 		/* 4th byte must be a header byte */
-		
 		return 3;
 	}
 
 	/* handle the extension byte */
-
 	buttons = (mpriv->button_state & 0x3) | ((buf[3] & 0x20) >> 3);
 
-	mouse_send_buttons(inp, B_mouseman[hand | buttons],
-		B_mouseman[hand | mpriv->button_state]);
+	mouse_send_buttons(inp, B_mouseman[buttons],
+			   B_mouseman[mpriv->button_state]);
 
 	mpriv->button_state = buttons;
 
@@ -363,15 +336,11 @@ static int parse_mman(gii_input *inp, uint8 *buf, int len)
 
 static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 {
-	static int B_ps2[16] =
-	{	0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7,
-		0x0, 0x2, 0x1, 0x3, 0x4, 0x5, 0x6, 0x7
-	};
-
-	mouse_priv *mpriv = MOUSE_PRIV(inp);
-
 	int dx, dy, buttons;
-	int hand = mpriv->left_hand ? 8 : 0;
+	mouse_priv *mpriv = MOUSE_PRIV(inp);
+	static uint32 B_ps2[] = {
+		0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7
+	};
 
 	/* Check header byte. */
 	if ((buf[0] & 0xc0) != 0) {
@@ -379,12 +348,12 @@ static int parse_ps2(gii_input *inp, uint8 *buf, int len)
 		return 1;
 	}
 
-	buttons = B_ps2[hand | (buf[0] & 0x07)];
+	buttons = B_ps2[(buf[0] & 0x07)];
 
 	dx = (buf[0] & 0x10) ? buf[1] - 256 : buf[1];
 	dy = (buf[0] & 0x20) ? -(buf[2] - 256) : -buf[2];
 
-	mouse_send_movement(inp, dx, dy);
+	mouse_send_movement(inp, dx, dy, 0, 0);
 	mouse_send_buttons(inp, buttons, mpriv->button_state);
 
 	mpriv->button_state = buttons;

@@ -666,18 +666,18 @@ uint32 _gii_xev_buttontrans(unsigned int button)
 	/* X assumes a middle button, while GGI goes in order
 	   of availability. */
 	case Button1:
-		return 0;
-	case Button2:
-		return 2;
-	case Button3:
 		return 1;
-	case Button4:
+	case Button2:
 		return 3;
-	case Button5:
+	case Button3:
+		return 2;
+	case Button4:
 		return 4;
+	case Button5:
+		return 5;
 	}
 
-	return button - 1;
+	return button;
 }
 
 uint16 _gii_xev_state2effect(unsigned int state)
