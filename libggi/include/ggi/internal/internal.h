@@ -35,66 +35,6 @@
 #include <ggi/internal/structs.h>
 
 /*
- * Locking functions for thread-safety
- */
-
-#ifdef USE_THREADS
-
-#define _ggiLockInit(mutex) \
-	do { \
-		(mutex).m = _ggi_malloc(sizeof(pthread_mutex_t)); \
-		pthread_mutex_init((mutex).m, NULL); \
-	} while (0)
-
-#define _ggiLockDestroy(mutex) \
-	do { \
-		pthread_mutex_destroy((mutex).m); \
-		free((mutex).m); (mutex).m=NULL; \
-	} while (0)
-
-#define _ggiLock(mutex)		pthread_mutex_lock((mutex).m)
-
-#define _ggiUnlock(mutex)	pthread_mutex_unlock((mutex).m)
-
-/* Returns non-zero if failed to lock. */
-#define _ggiTryLock(mutex)	pthread_mutex_trylock((mutex).m)
-
-#else	/* USE_THREADS */
-
-#define _ggiLockInit(mutex) \
-	do { \
-		(mutex).i = _ggi_malloc(sizeof(int)); \
-		*(mutex).i = 0; \
-	} while (0)
-
-#define _ggiLockDestroy(mutex) \
-	do { \
-		free((mutex).i); (mutex).i=NULL; \
-	} while (0)
-
-#define _ggiLock(mutex)	\
-	while (++(*(mutex).i) != 1) { \
-		 (*(mutex).i)--; _ggi_usleep(10000); \
-	}
-
-#define _ggiUnlock(mutex) \
-	do { (*(mutex).i)--; } while (0)
-
-/* Returns non-zero if failed to lock. */
-static inline int _ggiTryLock(ggi_mutex mutex) {
-
-	if (++(*mutex.i) != 1) { 
-		(*mutex.i)--; 
-		return -1;
-	} else {
-		return 0;
-	}
-}
-
-#endif /* USE_THREADS */
-
-
-/*
 ***************************************************************************
  Library internal functions and variables
 ***************************************************************************

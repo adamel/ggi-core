@@ -76,20 +76,6 @@ typedef struct ggi_gc
 
 } ggi_gc;
 
-/* ggi_mutex */
-#ifdef USE_THREADS
-#include <pthread.h>
-typedef union {
-	pthread_mutex_t *m;
-	void *dummy;
-} ggi_mutex;
-#else /* USE_THREADS */
-typedef union {
-	int *i;
-	void *dummy;
-} ggi_mutex;
-#endif /* USE_THREADS */
-
 
 /*
 ***************************************************************************
@@ -142,8 +128,8 @@ typedef struct {
 
 #define GGI_VERSION_VISUAL	GGI_VERSION_MK(1)
 typedef struct ggi_visual {
-	unsigned int      version;
-	ggi_mutex	  mutex;	/* Lock when changing.. */
+	unsigned int       version;
+	void		  *mutex;	/* Lock when changing.. */
 	struct ggi_visual *next;	/* Next one in the list... */
 
 	/* Operation structs [4/10] */
