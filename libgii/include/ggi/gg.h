@@ -202,7 +202,7 @@ GGAPIFUNC int ggMatchConfig(gg_config, const char *name,
 typedef void * gg_scope;
 
 typedef  void *(*ggfunc_scope_get)(void * handle, const char * symbol);
-typedef   void (*ggfunc_scope_del)(void * handle);
+typedef  void (*ggfunc_scope_del)(void * handle);
 
 /* Get a scope by its location */
 GGAPIFUNC gg_scope ggGetScope(const char * location);

@@ -40,9 +40,9 @@ static char error_str[PATH_MAX];
 
 /* ggWin32DLOpen implements a "dlopen" wrapper
  */
-gg_module ggWin32DLOpen(const char *filename)
+gg_dlhand ggWin32DLOpen(const char *filename)
 {
-	gg_module ret;
+	gg_dlhand ret;
 	static char message[PATH_MAX];
 	
 	result = ERROR_SUCCESS;
