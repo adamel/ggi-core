@@ -288,6 +288,9 @@ enum ggiGA_storage_type {
 	/* Bits Galloc uses to talk back to caller. */
 	GA_STORAGE_RESPONSE_MASK =	0xFFFFFFFF,
 
+	/* Bits to mask real storage bits without cap bits */
+	GA_STORAGE_STORAGE_MASK =	0x0000000F,
+
 
 	/* Doesn't matter how the resource is stored. */
 	GA_STORAGE_DONTCARE =		0x00000000,
@@ -301,15 +304,15 @@ enum ggiGA_storage_type {
 	/* Data is stored in a physical RAM buffer */
 	GA_STORAGE_RAM =		0x00000004,
 
+	/* Onboard storage -- data is on the other side of the BUS */
+	GA_STORAGE_VRAM =		0x00000008,
+
+
 	/* capable of hardware accelerated transfer to the card */
-	GA_STORAGE_TRANSFER =		0x00000008,
+	GA_STORAGE_TRANSFER =		0x00000010,
 
 	/* capable of MMIO or other direct random access */
-	GA_STORAGE_DIRECT =		0x00000010,
-
-	/* Onboard storage -- data is on the other side of the BUS */
-	GA_STORAGE_VRAM =		0x00000020,
-
+	GA_STORAGE_DIRECT =		0x00000020,
 
 	/* Readonly resource - means you can e.g. set an image to a sprite,
 	 * so it has at least one, but that's it!
