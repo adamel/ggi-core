@@ -111,6 +111,35 @@ getnumpixels(int x1,int y1,int x2,int y2)
 	return c;
 }
 
+#define RANDSEED 0x12345678
+
+void
+drawrandom(int x1,int y1,int x2,int y2)
+{
+	int x,y; 
+	srand(RANDSEED);
+	for (y=y1; y<=y2; y++) {
+		for (x=x1; x<=x2; x++) {
+	  		if (rand()&1) ggiDrawPixel(mode.vis,x,y);
+		}
+	}
+}
+
+int
+checkrandom(int x1,int y1,int x2,int y2)
+{
+	int x,y; 
+	ggi_uint i;
+	srand(RANDSEED);
+	for (y=y1; y<=y2; y++) {
+		for (x=x1; x<=x2; x++) {
+	  		ggiGetPixel(mode.vis,x,y,&i);
+	  		if ( ! i != !(rand()&1) ) return 1;
+		}
+	}
+	return 0;
+}
+
 void
 BasicConsistency(void)
 {
@@ -317,7 +346,7 @@ Line(void)
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
-		printf("Line   1: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		printf("Line          1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
@@ -331,7 +360,7 @@ Line(void)
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
-		printf("Line  10: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		printf("Line         10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
@@ -345,24 +374,97 @@ Line(void)
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
-		printf("Line 100: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		printf("Line        100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 	}
 }
 
 void
 Box(void)
 {
-	int x,y,c,mxcnt;
+	int x,y,c,mxcnt,pass;
 
 	if (flags&CONSISTENCY) {
-		fprintf(stderr,"Consistency: Testing box ... ");
+		pass=1;
+		fprintf(stderr,"Consistency: Testing box height=0 ... ");
 		ggiSetGCForeground(mode.vis,0);
 		ggiFillscreen(mode.vis);
 
-		for (x=10;x<110;x++) {
-			for (y=10;y<110;y++) ;	/* Fixme go through all alignments */
+		/* Degenerate case - height=0 */
+		for (x=0;x<mode.vx;x++) {
+			for (y=0;y<=mode.vx-x;y++) {
+				ggiSetGCForeground(mode.vis,white_pixel);
+				ggiDrawBox(mode.vis,x,0,y,0);
+				ggiSetGCForeground(mode.vis,0);
+				/* for speed reasons, we hope for no stray pixels far away ... */
+				if ((c=getnumpixels(0,0,mode.vx-1,1))!=0) {
+					ggiFillscreen(mode.vis);
+					pass=0;
+					fprintf(stderr,"Error:Box(%d,0,%d,0); consistency failed (%d pixels measured - should be 0).\n",x,y,c);
+				} else {
+					ggiDrawBox(mode.vis,x,0,y,0);
+				}
+			}
 		}
-		fprintf(stderr,"not implemented \n");
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+		pass=1;
+		fprintf(stderr,"Consistency: Testing box height=1 ... ");
+		for (x=0;x<mode.vx;x++) {
+			for (y=0;y<=mode.vx-x;y++) {
+				ggiSetGCForeground(mode.vis,white_pixel);
+				ggiDrawBox(mode.vis,x,0,y,1);
+				ggiSetGCForeground(mode.vis,0);
+				/* for speed reasons, we hope for no stray pixels far away ... */
+				if ((c=getnumpixels(0,0,mode.vx-1,1))!=y || getnumpixels(x,0,x+y-1,0)!=y) {
+					ggiFillscreen(mode.vis);
+					pass=0;
+					fprintf(stderr,"Error:Box(%d,0,%d,0); consistency failed (%d pixels measured - should be %d).\n",x,y,c,y);
+				} else {
+					ggiDrawBox(mode.vis,x,0,y,0);
+				}
+			}
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+		pass=1;
+		fprintf(stderr,"Consistency: Testing box all aspects ... ");
+		for (x=0;x<100;x++) {
+			for (y=0;y<=100;y++) {
+				ggiSetGCForeground(mode.vis,white_pixel);
+				ggiDrawBox(mode.vis,0,0,x,y);
+				ggiSetGCForeground(mode.vis,0);
+				/* for speed reasons, we hope for no stray pixels far away ... */
+				if ((c=getnumpixels(0,0,120,120))!=x*y || getnumpixels(0,0,x-1,y-1)!=x*y) {
+					ggiFillscreen(mode.vis);
+					pass=0;
+					fprintf(stderr,"Error:Box(0,0,%d,%d); consistency failed (%d pixels measured - should be %d).\n",x,y,c,x*y);
+				} else {
+					ggiDrawBox(mode.vis,0,0,x,y);
+				}
+			}
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+		pass=1;
+		fprintf(stderr,"Consistency: Testing box all alignments ... ");
+		for (x=0;x<15;x++) {
+			for (y=0;y<=15;y++) {
+				int x1,y1;
+				for (x1=0;x1<15;x1++) {
+					for (y1=0;y1<=15;y1++) {
+						ggiSetGCForeground(mode.vis,white_pixel);
+						ggiDrawBox(mode.vis,x,y,x1,y1);
+						ggiSetGCForeground(mode.vis,0);
+						/* for speed reasons, we hope for no stray pixels far away ... */
+						if ((c=getnumpixels(0,0,40,40))!=x1*y1 || getnumpixels(x,y,x+x1-1,y+y1-1)!=x1*y1) {
+							ggiFillscreen(mode.vis);
+							pass=0;
+							fprintf(stderr,"Error:Box(%d,%d,%d,%d); consistency failed (%d pixels measured - should be %d).\n",x,y,x1,y1,c,x1*y1);
+						} else {
+							ggiDrawBox(mode.vis,x,y,x1,y1);
+						}
+					}
+				}
+			}
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
 	}
 	if (flags&SPEED) {
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
@@ -377,7 +479,7 @@ Box(void)
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
-		printf("Box    1: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		printf("Box           1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
@@ -389,7 +491,7 @@ Box(void)
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
-		printf("Box   10: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		printf("Box          10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
 		{
 			time_start();
@@ -401,9 +503,320 @@ Box(void)
 			time_stop();
 			if ( u_time+s_time > 1.0 ) break;
 		}
-		printf("Box  100: %f %f %f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		printf("Box         100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
 	}
 }
+
+void
+CopyBox(void)
+{
+	int x,y,c,mxcnt;
+	int pass;
+
+	if (flags&CONSISTENCY) {
+		pass=1;
+		fprintf(stderr,"Consistency: Testing copybox - no overlap ... ");
+		ggiSetGCForeground(mode.vis,0);
+		ggiFillscreen(mode.vis);
+
+		for (x=0;x<100;x++) {
+			for (y=0;y<100;y++) { 
+				ggiSetGCForeground(mode.vis,0);
+				ggiFillscreen(mode.vis);
+				ggiSetGCForeground(mode.vis,white_pixel);
+				drawrandom(10,10,x+10-1,y+10-1);
+				ggiCopyBox(mode.vis,10,10,x,y,120,10);
+				pass=!checkrandom(120,10,x+120-1,y+10-1);
+				if (!pass) break;
+			}
+			if (!pass) break;
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+	}
+	if (flags&SPEED) {
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
+			time_start();
+			for (c=0;c<mxcnt;c++) {
+					nothing(mode.vis,10,10,1,1);
+			}
+			time_offset();
+			for (c=0;c<mxcnt;c++) {
+					ggiCopyBox(mode.vis,10,10,1,1,120,10);
+			}
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox no    1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,10,10);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,10,10,10,120,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox no   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,100,100);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,10,100,100,120,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox no  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	}
+	if (flags&CONSISTENCY) {
+		pass=1;
+		fprintf(stderr,"Consistency: Testing copybox - full overlap ... ");
+		ggiSetGCForeground(mode.vis,0);
+		ggiFillscreen(mode.vis);
+
+		for (x=0;x<100;x++) {
+			for (y=0;y<100;y++) { 
+				ggiSetGCForeground(mode.vis,0);
+				ggiFillscreen(mode.vis);
+				ggiSetGCForeground(mode.vis,white_pixel);
+				drawrandom(10,10,x+10-1,y+10-1);
+				ggiCopyBox(mode.vis,10,10,x,y,10,10);
+				pass=!checkrandom(10,10,x+10-1,y+10-1);
+				if (!pass) break;
+			}
+			if (!pass) break;
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+	}
+	if (flags&SPEED) {
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)	{
+			time_start();
+			for (c=0;c<mxcnt;c++) {
+					nothing(mode.vis,10,10,1,1);
+			}
+			time_offset();
+			for (c=0;c<mxcnt;c++) {
+					ggiCopyBox(mode.vis,10,10,1,1,10,10);
+			}
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox ful   1: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,10,10);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,10,10,10,10,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox ful  10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,100,100);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,10,100,100,10,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox ful 100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	}
+	if (flags&CONSISTENCY) {
+		pass=1;
+		fprintf(stderr,"Consistency: Testing copybox - rightdown overlap ... ");
+		ggiSetGCForeground(mode.vis,0);
+		ggiFillscreen(mode.vis);
+
+		for (x=0;x<100;x++) {
+			for (y=0;y<100;y++) { 
+				ggiSetGCForeground(mode.vis,0);
+				ggiFillscreen(mode.vis);
+				ggiSetGCForeground(mode.vis,white_pixel);
+				drawrandom(10,10,x+10-1,y+10-1);
+				ggiCopyBox(mode.vis,10,10,x,y,10+x/2,10+y/2);
+				pass=!checkrandom(10+x/2,10+y/2,x+10+x/2-1,y+10+y/2-1);
+				if (!pass) break;
+			}
+			if (!pass) break;
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+	}
+	if (flags&SPEED) {
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,10,10);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,10,10,10,15,15);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox rd   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,100,100);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,10,100,100,60,60);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox rd  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	}
+	if (flags&CONSISTENCY) {
+		pass=1;
+		fprintf(stderr,"Consistency: Testing copybox - leftdown overlap ... ");
+		ggiSetGCForeground(mode.vis,0);
+		ggiFillscreen(mode.vis);
+
+		for (x=0;x<100;x++) {
+			for (y=0;y<100;y++) { 
+				ggiSetGCForeground(mode.vis,0);
+				ggiFillscreen(mode.vis);
+				ggiSetGCForeground(mode.vis,white_pixel);
+				drawrandom(10+x/2,10,x+x/2+10-1,y+10-1);
+				ggiCopyBox(mode.vis,10+x/2,10,x,y,10,10+y/2);
+				pass=!checkrandom(10,10+y/2,x+10-1,y+10+y/2-1);
+				if (!pass) break;
+			}
+			if (!pass) break;
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+	}
+	if (flags&SPEED) {
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,10,10);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,15,10,10,10,10,15);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox ld   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,100,100);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,60,10,100,100,10,60);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox ld  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	}
+	if (flags&CONSISTENCY) {
+		pass=1;
+		fprintf(stderr,"Consistency: Testing copybox - rightup overlap ... ");
+		ggiSetGCForeground(mode.vis,0);
+		ggiFillscreen(mode.vis);
+
+		for (x=0;x<100;x++) {
+			for (y=0;y<100;y++) { 
+				ggiSetGCForeground(mode.vis,0);
+				ggiFillscreen(mode.vis);
+				ggiSetGCForeground(mode.vis,white_pixel);
+				drawrandom(10,10+y/2,x+10-1,y+y/2+10-1);
+				ggiCopyBox(mode.vis,10,10+y/2,x,y,10+x/2,10);
+				pass=!checkrandom(10+x/2,10,x+10+x/2-1,y+10-1);
+				if (!pass) break;
+			}
+			if (!pass) break;
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+	}
+	if (flags&SPEED) {
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,10,10);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,15,10,10,15,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox ru   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,100,100);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,10,60,100,100,60,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox ru  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	}
+	if (flags&CONSISTENCY) {
+		pass=1;
+		fprintf(stderr,"Consistency: Testing copybox - leftup overlap ... ");
+		ggiSetGCForeground(mode.vis,0);
+		ggiFillscreen(mode.vis);
+
+		for (x=0;x<100;x++) {
+			for (y=0;y<100;y++) { 
+				ggiSetGCForeground(mode.vis,0);
+				ggiFillscreen(mode.vis);
+				ggiSetGCForeground(mode.vis,white_pixel);
+				drawrandom(10+x/2,10+y/2,x+x/2+10-1,y+10-1+y/2);
+				ggiCopyBox(mode.vis,10+x/2,10+y/2,x,y,10,10);
+				pass=!checkrandom(10,10,x+10-1,y+10-1);
+				if (!pass) break;
+			}
+			if (!pass) break;
+		}
+		if (pass) printf("passed.\n"); else printf("failed.\n");
+	}
+	if (flags&SPEED) {
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,10,10);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,15,15,10,10,10,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox lu   10: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+		for (mxcnt=1;mxcnt<1000000000;mxcnt*=10)
+		{
+			time_start();
+			for (c=0;c<mxcnt;c++)
+				nothing(mode.vis,10,10,100,100);
+			time_offset();
+			for (c=0;c<mxcnt;c++)
+				ggiCopyBox(mode.vis,60,60,100,100,10,10);
+			time_stop();
+			if ( u_time+s_time > 1.0 ) break;
+		}
+		printf("CopyBox lu  100: %15.2f %6.3f %6.3f\n",mxcnt/(u_time+s_time),u_time,s_time);
+	}
+}
+
 
 struct test 
 {	char *name;
@@ -418,6 +831,7 @@ struct test
 	{"Vline",	Vline,		0},
 	{"Line",	Line,		0},
 	{"Box",		Box,		0},
+	{"CopyBox",	CopyBox,	0},
 	{ NULL,NULL,0 }
 };
 

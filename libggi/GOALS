@@ -11,17 +11,15 @@ Pr Task						Developer
    Workaround required.
 
 ++ move all these input drivers to GII system		
-	terminfo				mentalguy	0%
+	terminfo				mentalguy	78%
 
-++ Improve speed.c to do more regression tests  becka		2%
+++ Improve speed.c to do more regression tests  becka		20%
+   Are more tests needed ? COMMENTS PLEASE ...
    Add a test script that runs the tests on a selected set of
    targets/depths.
 
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
-
-+  Add GGI_E* error codes (negative consts)	Marcus		(new ones added
-								when needed)
 
 +  Make manpages for all LibGGI functions	steve		50%
 	workable manpages+documention but not finished yet.
@@ -54,3 +52,6 @@ DONE:
 	void* argument
 +  Prepare a separate dir struct for LibGII	Marcus
 +  Move LibGII out of LibGGI			becka
++  Add GGI_E* error codes (negative consts)	Marcus		(new ones added
+								when needed)
+
