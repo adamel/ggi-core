@@ -5,7 +5,8 @@ m2164w_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 
 sublib_LTLIBRARIES = m2164w.la
 
-m2164w_la_SOURCES = box.c copybox.c gtext.c hline.c line.c visual.c vline.c
+m2164w_la_SOURCES = box.c copybox.c crossblit.c gtext.c hline.c line.c \
+	visual.c vline.c
 
 sublibdir = $(libdir)/ggi/default/fbdev/mga
 
