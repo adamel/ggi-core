@@ -95,8 +95,8 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGI_FB_DEPTH(vis)	GT_DEPTH(vis->mode->graphtype)
 #define LIBGGI_FB_ACCESS(vis)	GT_SIZE(vis->mode->graphtype)
-#define LIBGGI_FB_WIDTH(vis)	(vis->mode->visible.x)
-#define LIBGGI_FB_HEIGHT(vis)	(vis->mode->visible.y)
+#define LIBGGI_FB_WIDTH(vis)	(vis->mode->virt.x)
+#define LIBGGI_FB_HEIGHT(vis)	(vis->mode->virt.y)
 
 #endif /* _ggi_internal_h_ */
 
