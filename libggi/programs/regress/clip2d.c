@@ -275,9 +275,7 @@ static void testcase7(void)
 		100,              5,
 		0,                5,
 		100,              5,
-		1, 0);
-
-	printsuccess();
+		1, 1);
 }
 
 
