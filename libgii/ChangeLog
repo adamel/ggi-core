@@ -2,6 +2,7 @@
 
 	* include/ggi/gii.h:
 	Added some simple type checking to opaque pointer types.
+	Added prototype for giiMTInit().
 
 	* demos/mhub.c:
 	It's gii_input_t inp, not gii_input_t *inp...
