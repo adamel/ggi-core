@@ -138,6 +138,8 @@ int GGI_m2164w_fastputc(ggi_visual *vis, int x, int y, char c)
 	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 	uint32 ar3, dwgctl;
 	
+	y += yadd;
+	
 	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis),
 		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
 
@@ -170,6 +172,8 @@ int GGI_m2164w_fastputs(ggi_visual *vis, int x, int y, const char *str)
 	int virtx = LIBGGI_VIRTX(vis);
 	uint32 oldar3 = 0xffffffff;
 	
+	y += yadd;
+
 	mga_gcupdate(mmioaddr, priv, LIBGGI_MODE(vis),
 		     LIBGGI_GC(vis), LIBGGI_VIRTX(vis), yadd);
 
