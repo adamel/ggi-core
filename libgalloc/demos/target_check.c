@@ -244,13 +244,12 @@ static int do_demo(ggi_visual_t vis)
 	RELEASE;
 
 	for (;;) {
-
 		ggi_event ev;
 
-                struct timeval timeout={0,1000};
+		struct timeval timeout={0,1000};
 
-                ggiEventPoll(vis, emAll, &timeout);
-                usleep(timeout.tv_usec);
+		ggiEventPoll(vis, emAll, &timeout);
+		usleep(timeout.tv_usec);
 
 		while (ggiEventsQueued(vis, emAll)) {
 			ggiEventRead(vis, &ev, emAll);
@@ -267,17 +266,15 @@ static int do_demo(ggi_visual_t vis)
 					goto cleanup;
 
 				}	/* switch */
-			}	/* switch */	
+			}	/* switch */
 		}	/* while */
-
 
 		ggiFlush(vis);
 	}	/* for */
 
  cleanup:
-
 	return rc;
-}
+}	/* do_demo */
 
 
 
@@ -289,17 +286,17 @@ int main(void)
 	if (ggiInit() != 0) {
 		fprintf(stderr, "Unable to initialize LibGGI\n");
 		exit(1);
-	}
+	}	/* if */
 	
 	/* Initialize Galloc extension */
 	if (ggiGAInit() != 0) {
 		ggiPanic("Unable to initialize LibGalloc extension\n");
-	}
+	}	/* if */
 
 	/* Open the default visual */
 	if ((vis = ggiOpen(NULL)) == NULL) {
 		ggiPanic("Unable to open default visual\n");
-	}
+	}	/* if */
 	
 	/* Turn on asynchronous mode (which should always be used) */
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
@@ -307,7 +304,7 @@ int main(void)
 	/* Attach the Galloc extension to the visual */
 	if (ggiGAAttach(vis) < 0) {
 		ggiPanic("Unable to attach Galloc extension to visual\n");
-	}
+	}	/* if */
 
 
 
@@ -328,4 +325,4 @@ int main(void)
 	ggiExit();
 
 	return 0;
-}
+}	/* main */
