@@ -149,9 +149,15 @@ int ggiExit(void)
 
 void ggiPanic(const char *format,...)
 {
+	va_list ap;
+
 	DPRINT_CORE("ggiPanic called\n");
-	fprintf(stderr,"%s",format);
+
+	va_start(ap,format);
+	vfprintf(stderr,format,ap);
 	fflush(stderr);
+	va_end(ap);
+
 	while(ggiExit()>0);	/* kill all instances ! */
 	exit(1);
 }

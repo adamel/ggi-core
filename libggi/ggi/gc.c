@@ -65,7 +65,9 @@ int ggiSetGCClipping(ggi_visual_t vis,int left,int top,int right,int bottom)
 {
 	if ((left < 0) || (top < 0) || 
 	    (right  > LIBGGI_MODE(vis)->virt.x) || 
-	    (bottom > LIBGGI_MODE(vis)->virt.y)) {
+	    (bottom > LIBGGI_MODE(vis)->virt.y) ||
+	    (left>right) || 
+	    (top>bottom)) {
 		return -1;
 	}
 
