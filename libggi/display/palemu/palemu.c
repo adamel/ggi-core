@@ -173,7 +173,7 @@ int _ggi_palemu_Open(ggi_visual *vis)
 
 	/* setup tables and choose blitter function */
 
-	switch ((GT_SIZE(priv->mode.graphtype) + 7) / 8) {
+	switch (GT_ByPP(priv->mode.graphtype)) {
 
 	case 1: priv->do_blit = &blitter_1;
 		break;
