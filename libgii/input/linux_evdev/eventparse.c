@@ -29,6 +29,9 @@
 #include "linux_evdev.h"
 #include <errno.h>
 
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 
 static gii_event_mask
 dispatch_pmove(struct gii_input *inp, struct input_event *event,
