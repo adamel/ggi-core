@@ -643,6 +643,22 @@ static uint32 translate_key(KeySym sym)
 	return 0;
 }
 
+static uint16 translate_modifier(unsigned int state)
+{
+	uint16 mask = 0;
+
+	if(state & ShiftMask)
+		mask |= 1 << KVAL(K_NORMAL_SHIFT);
+	
+	if(state & ControlMask)
+		mask |= 1 << KVAL(K_NORMAL_CTRL);
+		
+	if(state & Mod1Mask)	/* No name, but it appears to be Alt */
+		mask |= 1 << KVAL(K_NORMAL_ALT);
+
+	return mask;
+}
+
 static uint32 translate_button(unsigned int button)
 {
 	switch(button) {
@@ -658,6 +674,17 @@ static uint32 translate_button(unsigned int button)
 			return 16;
 	}
 	return 0;
+}
+
+/* Use this instead of XLookupKeysym: will handle modifiers */
+static KeySym get_keysym(XKeyEvent *event)
+{
+	char buf[32];	/* We don't care about rebound keys */
+	KeySym sym;
+
+	XLookupString(event, buf, 32, &sym, NULL);
+	
+	return sym;
 }
 
 /************************** GGI Functions ***************************/
@@ -748,7 +775,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				case KeyPress:
 				{
 					int i;
-					KeySym sym=XLookupKeysym(&event.xkey,0);
+					KeySym sym=get_keysym((XKeyEvent*)&event);
 					DPRINT("KeyPress.\n");
 					for (i=0; i < RELPTR_NUMKEYS; i++) {
 						if (sym == relsyms[i]) {
@@ -802,7 +829,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				case KeyRelease: 
 				{
 					int i;
-					KeySym sym=XLookupKeysym(&event.xkey,0);
+					KeySym sym=get_keysym((XKeyEvent*)&event);
 					for (i=0; i < RELPTR_NUMKEYS; i++) {
 						if (sym == relsyms[i]) {
 							xhook->relptr_keymask |= (1<<i);
@@ -877,23 +904,23 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 				case evKeyPress:
 				case evKeyRelease:
 					ggievent.any.size=sizeof(ggi_key_event);
-					ggievent.key.effect=0;
-					ggievent.key.normal=0;
+					ggievent.key.effect=
+					ggievent.key.normal=translate_modifier(event.xkey.state);
 					ggievent.key.locked=0;
 					ggievent.key.sticky=0;
 					break;
 				case evPtrButtonPress:
 				case evPtrButtonRelease:
 					ggievent.any.size=sizeof(ggi_pbutton_event);
-					ggievent.pbutton.effect=0;
-					ggievent.pbutton.normal=0;
+					ggievent.pbutton.effect=
+					ggievent.pbutton.normal=translate_modifier(event.xbutton.state);
 					ggievent.pbutton.locked=0;
 					ggievent.pbutton.sticky=0;
 					break;
 				case evPtrAbsolute:
 					ggievent.any.size=sizeof(ggi_pmove_event);
-					ggievent.pmove.effect=0;
-					ggievent.pmove.normal=0;
+					ggievent.pmove.effect=
+					ggievent.pmove.normal=translate_modifier(event.xmotion.state);
 					ggievent.pmove.locked=0;
 					ggievent.pmove.sticky=0;
 					break;
