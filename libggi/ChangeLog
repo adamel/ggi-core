@@ -1,3 +1,10 @@
+1999-05-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/fbdev/mga/2164w/*:
+	Removed unused ggi_m2164w_dummyfunction().
+	Partial acceleration for ggiPutc() and ggiPuts() - quite noticable
+	though.
+
 1999-05-10 Marcus Sundberg [marcus@ggi-project.org]
 
 	* extensions/misc/ggimisc/Makefile.am:
