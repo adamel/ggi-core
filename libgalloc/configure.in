@@ -101,7 +101,7 @@ dnl Check for standard C headers
 AC_HEADER_STDC
 dnl Check for ggi/ggi.h and linux/fb.h
 AC_CHECK_HEADERS([fcntl.h stdint.h stdlib.h string.h unistd.h \
-		ggi/ggi.h linux/fb.h libkgi/libkgi.h])
+		linux/fb.h libkgi/libkgi.h])
 
 
 dnl ========================================================================
@@ -146,6 +146,8 @@ dnl Check for the extension of shared libraries (excluding the dot) and
 dnl put it in the @DLLEXT@ Makefile variable.
 GGI_DLLEXT
 
+dnl Thread autodetection. Sets $THREADLIBS
+GGI_THREADLIBS
 
 dnl ========================================================================
 dnl Checks for library functions.
@@ -158,15 +160,10 @@ AC_CHECK_FUNCS([memmove memset munmap])
 dnl ========================================================================
 dnl LibGGI must be built
 
-LDFLAGS_old=$LDFLAGS
-LDFLAGS="$LDFLAGS -lgg"
-AC_CHECK_LIB(ggi,ggiInit,foo=bar,build_libgalloc="no")
-LDFLAGS="$LDFLAGS_old"
+GGI_CHECKLIB([LibGalloc])
 
-if test "x$build_libgalloc" = "xno"; then
-  AC_MSG_ERROR([Either wrong include path is used or LibGGI is
-		not properly installed on the sytem. You need LibGGI for
-		building LibGalloc. Please compile LibGGI first.])
+if test "$ggi_missing_part" = "yes"; then
+	build_libgalloc="no"
 fi
 
 
@@ -307,7 +304,7 @@ if test "x$use_debug" = "xyes"; then
   if test "$ac_cv_prog_gcc" = "yes"; then
     # Common warning flags   
     CFLAGS="$CFLAGS -g -Wall -Wpointer-arith -Wsign-compare"
-    CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
+    CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch -fstrict-aliasing"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-types -Wshadow"
 
     # Advanced warning flags  
