@@ -20,6 +20,8 @@ TAG1="TaG1"
 ggi_confdir="/etc/ggi"
 ggi_conffile="libggi.conf"
 
+CPPFLAGS=-Iinclude
+
 if test "x$OS" = "x"; then
   OS=`uname -s`
 fi
