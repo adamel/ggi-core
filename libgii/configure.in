@@ -118,6 +118,7 @@ mv ./config.log ./conf.log
 
 save_cache_file="$cache_file"
 cache_file=./genlibtool.cache
+>$cache_file
 AC_CACHE_SAVE
 cache_file="$save_cache_file"
 
