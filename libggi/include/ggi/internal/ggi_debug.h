@@ -55,6 +55,9 @@ static inline void DPRINT_MISC(const char *form,...)   { DPRINTIF(_ggiDebug,DEBU
 static inline void DPRINT_LIBS(const char *form,...)   { DPRINTIF(_ggiDebug,DEBUG_LIBS);   }
 static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_ggiDebug,DEBUG_EVENTS); }
 
+/* XXX handle this nicely */
+#define DPRINT2_COLOR(...) do{}while(0)
+
 __END_DECLS
 
 #endif /* _GGI_INTERNAL_GGI_DEBUG_H */
