@@ -858,6 +858,9 @@ esac
 dnl ========================================================================
 dnl Write output
 
+INSTALL_PREFIX=${prefix}
+AC_SUBST(INSTALL_PREFIX)
+
 AC_SUBST(TIMEVAL_INCLUDE)
 AC_SUBST(GGI_8)
 AC_SUBST(GGI_16)
