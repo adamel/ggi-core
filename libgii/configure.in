@@ -376,7 +376,7 @@ if test "x$ac_cv_func_usleep" = "xyes"; then
   AC_DEFINE(GG_USLEEP_DEFINED)
 
 elif test "x$ac_cv_func_Sleep" = "xyes"; then
-  GG_USLEEP="#define ggUSleep(val)	Sleep((unsigned int)((val)/1000))"
+  GG_USLEEP="#define ggUSleep(val) Sleep((unsigned int)(((val)+999)/1000))"
 
   if test "x$ac_cv_header_windows_h" = "xyes"; then
     USLEEP_INCLUDE1="#include <windows.h>"
