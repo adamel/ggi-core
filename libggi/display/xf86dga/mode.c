@@ -494,7 +494,7 @@ int GGI_xf86dga_checkmode(ggi_visual * vis, ggi_mode * tm)
 	    (tm->frames * (GT_ByPPP(priv->stride, tm->graphtype))
 	     * tm->virt.y) > priv->mem_size * 1024) {
 		tm->frames = priv->mem_size * 1024 /
-		    (((GT_SIZE(tm->graphtype) * priv->stride + 7) / 8)
+		    (GT_ByPPP(priv->stride, tm->graphtype)
 		     * tm->virt.y);
 		err = -1;
 	}
