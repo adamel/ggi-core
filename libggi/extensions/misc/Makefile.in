@@ -25,7 +25,7 @@ include ${top_srcdir}/Makerules
 
 ifeq ($(OS),OSF1)
 define _SHLIBLDFLAGS
-$(_SHLIBLDLIBS) $(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS:-Wl,-hidden= )
+$(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS:-Wl,-hidden= ) ${LDFLAGS}
 endef
 endif
 
