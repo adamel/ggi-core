@@ -8,7 +8,10 @@ AC_DEFUN([GGI_CHECK_IMPLICIT_DECLARATIONS],
 
 AC_CHECK_HEADERS([string.h strings.h signal.h])
 
-AC_CHECK_DECLS([strncasecmp, snprintf, siginterrupt])
+AC_CHECK_DECLS([strncasecmp, snprintf, siginterrupt],
+		[#ifdef HAVE_SIGNAL_H
+		#include <signal.h>
+		#endif])
 
 AC_CHECK_FUNCS([strncasecmp snprintf siginterrupt])
 
