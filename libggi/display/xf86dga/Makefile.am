@@ -1,6 +1,6 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes} ${X_CFLAGS}
-xf86dga_la_LIBADD = ${top_builddir}/ggi/libggi.la ${X_LIBS} -lX11 -lXext \
-	${X_EXTRA_LIBS} ${xf86dga_libs}
+xf86dga_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgii -lgg \
+	${X_LIBS} -lX11 -lXext ${X_EXTRA_LIBS} ${xf86dga_libs}
 LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = xf86dga.la

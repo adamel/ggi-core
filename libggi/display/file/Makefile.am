@@ -1,5 +1,5 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
-file_la_LIBADD = ${top_builddir}/ggi/libggi.la
+file_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgg
 LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = file.la

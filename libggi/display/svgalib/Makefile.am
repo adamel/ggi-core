@@ -1,5 +1,5 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
-svgalib_la_LIBADD = ${top_builddir}/ggi/libggi.la -lvga
+svgalib_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgii -lgg -lvga
 LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = svgalib.la

@@ -1,5 +1,5 @@
 INCLUDES = -I${top_srcdir}/include ${extra_includes}
-mansync_la_LIBADD = ${top_builddir}/ggi/libggi.la ${THREADLIBS}
+mansync_la_LIBADD = ${top_builddir}/ggi/libggi.la -lgg ${THREADLIBS}
 LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 sublib_LTLIBRARIES = mansync.la
