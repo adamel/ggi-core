@@ -58,6 +58,8 @@ static void _GGIfreedbs(ggi_visual *vis)
 
 int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
+
 	strcpy(arguments, "");
 
 	switch(num) {
@@ -76,6 +78,18 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 				GT_SIZE(LIBGGI_GT(vis)));
 			return 0;
 		} 
+		
+		if (ff->fix.type == FB_TYPE_PLANES) {
+			strcpy(apiname, "generic-planar");
+			return 0;
+		}
+		
+		if (ff->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
+			sprintf(apiname, "generic-%s",
+				(ff->fix.type_aux == 2) ? 
+				"iplanar-2p" : "ilbm");
+			return 0;
+		}
 		
 		sprintf(apiname, "generic-linear-%d", 
 			GT_SIZE(LIBGGI_GT(vis)));
@@ -105,6 +119,7 @@ static int do_change_mode(ggi_visual *vis)
 	ff->var.xres_virtual = mode->virt.x * mode->dpp.x;
 	ff->var.yres_virtual = mode->virt.y * mode->dpp.y;
 	
+	ff->var.activate = FB_ACTIVATE_NOW;
 	ff->var.nonstd = 0;
 	ff->var.accel_flags = 0;
 	ff->var.grayscale = (GT_SCHEME(gt) == GT_PALETTE) ? 1 : 0;
@@ -152,7 +167,9 @@ static int do_change_mode(ggi_visual *vis)
 		case GT_GREYSCALE:
 			if (! ff->var.grayscale ||
 			    GT_DEPTH(gt) != ff->var.bits_per_pixel ||
+#ifdef FB_TYPE_TEXT
 			    ff->fix.type == FB_TYPE_TEXT ||
+#endif
 			    ff->fix.visual == FB_VISUAL_TRUECOLOR ||
 			    ff->fix.visual == FB_VISUAL_DIRECTCOLOR)
 				err--;
@@ -160,7 +177,9 @@ static int do_change_mode(ggi_visual *vis)
 	
 		case GT_PALETTE:
 			if (GT_DEPTH(gt) != ff->var.bits_per_pixel ||
+#ifdef FB_TYPE_TEXT
 			    ff->fix.type == FB_TYPE_TEXT ||
+#endif
 			    ff->fix.visual == FB_VISUAL_TRUECOLOR ||
 			    ff->fix.visual == FB_VISUAL_DIRECTCOLOR)
 				err--;
@@ -169,14 +188,18 @@ static int do_change_mode(ggi_visual *vis)
 		case GT_TRUECOLOR:
 			if ((GT_SIZE(gt)  != ff->var.bits_per_pixel &&
 			     GT_DEPTH(gt) != ff->var.bits_per_pixel) ||
+#ifdef FB_TYPE_TEXT
 			    ff->fix.type  == FB_TYPE_TEXT ||
+#endif
 			    (ff->fix.visual != FB_VISUAL_TRUECOLOR &&
 			     ff->fix.visual != FB_VISUAL_DIRECTCOLOR))
 				err--;
 			break;
 		
+#ifdef FB_TYPE_TEXT
 		case GT_TEXT:
 			if (ff->fix.type != FB_TYPE_TEXT)
+#endif
 				err--;
 	}
 	
@@ -191,19 +214,21 @@ static int do_change_mode(ggi_visual *vis)
 }
 
 
-static int do_getmmap(ggi_visual *vis)
+static int do_mmap(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	ggi_mode *m = LIBGGI_MODE(vis);
-
 	ggi_graphtype gt;
+
+	ggi_directbuffer *buf;
 
 
         /* calculate framebuffer size */
 	
-	ff->fb_size = m->virt.x * m->virt.y;
-	ff->fb_size = (ff->fb_size * GT_SIZE(m->graphtype) + 7) / 8;
+	gt = LIBGGI_MODE(vis)->graphtype;
+
+	ff->fb_size = LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis);
+	ff->fb_size = (ff->fb_size * GT_SIZE(gt) + 7) / 8;
 	ff->mmap_size = (ff->fb_size + 0x0fff) & ~0x0fff;
 	
 	DPRINT_MODE("display-fbdev: Calculated size=%d\n", ff->fb_size);
@@ -220,8 +245,6 @@ static int do_getmmap(ggi_visual *vis)
 
 
 	/* set up pixel format */
-
-	gt = LIBGGI_MODE(vis)->graphtype;
 
 	LIBGGI_PIXFMT(vis)->size  = GT_SIZE(gt);
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(gt);
@@ -261,13 +284,48 @@ static int do_getmmap(ggi_visual *vis)
 
 	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 
-	LIBGGI_APPBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-	LIBGGI_APPBUFS(vis)[0]->frame = 0;
-	LIBGGI_APPBUFS(vis)[0]->read  = ff->fb_ptr;
-	LIBGGI_APPBUFS(vis)[0]->write = ff->fb_ptr;
-	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = ff->fix.line_length;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+	buf = LIBGGI_APPBUFS(vis)[0];
+
+	buf->type  = GGI_DB_NORMAL;
+	buf->frame = 0;
+	buf->read  = ff->fb_ptr;
+	buf->write = ff->fb_ptr;
+
+	if (ff->fix.type == FB_TYPE_PLANES) {
+	
+		buf->layout = blPixelPlanarBuffer;
+		if (ff->fix.line_length) {
+			buf->buffer.plan.next_line = ff->fix.line_length;
+		} else {
+			buf->buffer.plan.next_line = ff->var.xres_virtual/8;
+		}
+		buf->buffer.plan.next_plane = 
+			ff->fix.line_length * LIBGGI_VIRTY(vis);
+		buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
+
+		return 0;
+	}
+		
+	if (ff->fix.type == FB_TYPE_INTERLEAVED_PLANES) {
+
+		buf->layout = blPixelPlanarBuffer;
+		if (ff->fix.line_length) {
+			buf->buffer.plan.next_line = 
+			ff->fix.line_length*ff->var.bits_per_pixel;
+		} else {
+			buf->buffer.plan.next_line = 
+			ff->var.xres_virtual*ff->var.bits_per_pixel/8;
+		}
+		buf->buffer.plan.next_plane = ff->fix.type_aux;
+		buf->buffer.plan.pixelformat = LIBGGI_PIXFMT(vis);
+
+		return 0;
+	}
+
+	buf->type  |= GGI_DB_SIMPLE_PLB;
+	buf->layout = blPixelLinearBuffer;
+	buf->buffer.plb.stride = ff->fix.line_length;
+	buf->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	return 0;
 }
@@ -288,7 +346,7 @@ static int do_setmode(ggi_visual *vis)
 		return err;
 	}
 
-	err = do_getmmap(vis); 
+	err = do_mmap(vis); 
 	
 	if (err) {
 		return err;
