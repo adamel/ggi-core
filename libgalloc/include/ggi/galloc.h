@@ -157,8 +157,18 @@ int ggiGAIsCarb(ggiGA_resource_handle handle);
 ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle);
 
 
-int ggiGAMotorHasTanks(ggiGA_resource_list list,
-			ggiGA_resource_handle motor);
+/* returns the first tank after tank. If tank == NULL, then it returns the
+ * first tank, it'll find.
+ */
+ggiGA_resource_handle ggiGAMotorGetTank(ggiGA_resource_list list,
+				ggiGA_resource_handle motor,
+				ggiGA_resource_handle tank);
+
+
+ggiGA_resource_handle ggiGATankGetCarb(ggiGA_resource_list list,
+				ggiGA_resource_handle tank,
+				ggiGA_resource_handle carb);
+
 
 int ggiGATagMotorCarb(ggiGA_resource_list reslist,
 			ggiGA_resource_handle handle_motor,
