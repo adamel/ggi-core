@@ -78,19 +78,11 @@ static void docyrix(unsigned long);
 #define cpuid(in,a,b,c,d)           \
 __asm {                             \
 	__asm mov	eax, in     \
-	__asm xor	edx, edx    \
-	__asm xor	ecx, ecx    \
-	__asm push	ebx         \
 	__asm cpuid                 \
+	__asm mov	a, eax      \
+	__asm mov	b, ebx      \
 	__asm mov	c, ecx      \
 	__asm mov	d, edx      \
-	__asm mov	eax, in     \
-	__asm cpuid                 \
-	__asm push	ebx         \
-	__asm pop	ecx         \
-	__asm pop	ebx         \
-	__asm mov	a, eax      \
-	__asm mov	b, ecx      \
 }
 #else
 #define cpuid(in,a,b,c,d) do { \
