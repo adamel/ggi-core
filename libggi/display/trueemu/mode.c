@@ -129,7 +129,7 @@ static int do_dbstuff(ggi_visual *vis)
 static int do_setmode(ggi_visual *vis)
 {
 	ggi_trueemu_priv *priv = TRUEEMU_PRIV(vis);
-	char libname[256], libargs[256];
+	char libname[GGI_MAX_APILEN], libargs[GGI_MAX_APILEN];
 	int err, id;
 
 	_GGI_trueemu_freedbs(vis);

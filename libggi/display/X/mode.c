@@ -263,7 +263,7 @@ int GGI_X_checkmode_fixed(ggi_visual *vis, ggi_mode *tm)
 static int ggi_x_load_mode_libs(ggi_visual *vis)
 {
 	int err,id;
-	char sugname[256],args[256];
+	char sugname[GGI_MAX_APILEN],args[GGI_MAX_APILEN];
 
 	_ggiZapMode(vis, 0);
         for (id=1; 0 == vis->opdisplay->getapi(vis,id,sugname,args); id++) {

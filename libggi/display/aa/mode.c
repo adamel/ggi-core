@@ -59,7 +59,7 @@ int GGI_aa_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 static int _GGIdomode(ggi_visual *vis)
 {
 	int err,id;
-	char sugname[256],args[256];
+	char sugname[GGI_MAX_APILEN],args[GGI_MAX_APILEN];
 
 	_ggiZapMode(vis, 0);
 

@@ -59,7 +59,7 @@ int GGI_vcsa_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	char libname[256], libargs[256];
+	char libname[GGI_MAX_APILEN], libargs[GGI_MAX_APILEN];
 	int err, id;
 
         if ((err = ggiCheckMode(vis, mode)) != 0) {

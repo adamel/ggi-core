@@ -211,8 +211,8 @@ int GGI_memory_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 {
 	int err, i;
-	char	name[256];
-	char	args[256];
+	char	name[GGI_MAX_APILEN];
+	char	args[GGI_MAX_APILEN];
 	
 	GGIDPRINT("display-memory: _GGIdomode: called\n");
 

@@ -167,8 +167,8 @@ int GGI_svga_setmode(ggi_visual *vis, ggi_mode *tm)
 	vga_modeinfo *modeinfo;
 	int err = 0;
 	int id, i;
-	char sugname[256];
-	char args[256];
+	char sugname[GGI_MAX_APILEN];
+	char args[GGI_MAX_APILEN];
 
 	err = GGI_svga_checkmode(vis, tm);
 	if (err) return err;
