@@ -48,7 +48,7 @@ can choose a suitable kind of locking for your machine using:
   --enable-mutexes=TYPE   force the kind of mutexes to use
                             (pthread, dynpthread or int)
 
-Note that pthread this triggers a weird bug in glibc on Linux, and you are
+Note that pthread triggers a weird bug in glibc on Linux, and you are
 advised to use the dynpthread option there, which ensures that real pthread
 mutextes are used instead of the empty stubs contained in the libc.
 If pthread mutexes are used on FreeBSD applications _MUST_ be explicitly

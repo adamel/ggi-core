@@ -39,16 +39,11 @@ variables, please see the file doc/env.txt for a list of those.
 There is a description of some of the more common inputlibs in doc/inputs.txt.
 
 
-The GGI mailing list
-====================
+The GGI mailing lists
+=====================
 
-To subscribe to the GGI mailing list, send a message with the word
-"subscribe" in the Subject: field to ggi-develop-request@eskimo.com
-To unsubscribe from the GGI mailing list, send a message with the word
-"unsubscribe" in the Subject: field to ggi-develop-request@eskimo.com
-
-This is a high volume mailing list with well over 1000 messages a month!
-So be prepared.
+There are several mailing lists available for discussion of GGI-related
+topics. Please see http://www.ggi-project.org/mailinglist.html for more info.
 
 
 GGI resources
