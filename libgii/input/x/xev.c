@@ -232,7 +232,9 @@ static uint32 basic_trans(KeySym sym, int islabel)
 	case XK_dead_iota:		return GIIK_DeadIota;
 	case XK_dead_voiced_sound:	return GIIK_DeadVoicedSound;
 	case XK_dead_semivoiced_sound:	return GIIK_DeadSemiVoicedSound;
+#ifdef XK_dead_belowdot
 	case XK_dead_belowdot:		return GIIK_DeadBelowDot;
+#endif
 #endif
 
 	/* 3270 Terminal Keys missing */
