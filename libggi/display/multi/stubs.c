@@ -271,7 +271,7 @@ int GGI_multi_setgammamap(ggi_visual *vis, int start, int len, ggi_color *cmap)
 }
 
 
-int GGI_multi_setpalvec(ggi_visual *vis, int start, int len, ggi_color *cmap)
+int GGI_multi_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *cmap)
 {
 	ggi_multi_priv *priv = GGIMULTI_PRIV(vis);
 	MultiVis *cur;

@@ -120,7 +120,7 @@ int GGI_vgl_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 }
 
 int
-GGI_vgl_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+GGI_vgl_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *colormap)
 {
 	vgl_priv *priv = VGL_PRIV(vis);
 	int maxlen = 1 << GT_DEPTH(LIBGGI_GT(vis));

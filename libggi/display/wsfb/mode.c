@@ -230,7 +230,7 @@ int GGI_wsfb_getmode(ggi_visual *vis,ggi_mode *tm)
 
 
 int
-GGI_wsfb_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+GGI_wsfb_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *colormap)
 {
 	wsfb_priv *priv = WSFB_PRIV(vis);
 	int nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));

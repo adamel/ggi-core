@@ -34,7 +34,7 @@
 #include <ggi/display/quartz.h>
 
 
-int GGI_quartz_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_quartz_setpalvec(ggi_visual *vis,int start,int len,const ggi_color *colormap)
 {
 	CGTableCount  i;
 	CGDeviceColor color;

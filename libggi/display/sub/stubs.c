@@ -344,7 +344,7 @@ int GGI_sub_unmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 	return ggiUnmapPixel(priv->parent,pixel,col);
 }
 
-int GGI_sub_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
+int GGI_sub_setpalvec(ggi_visual *vis,int start,int len,const ggi_color *colormap)
 {
 	ggi_sub_priv *priv = SUB_PRIV(vis);
 

@@ -481,7 +481,7 @@ GGIAPIFUNC int ggiUnpackPixels(ggi_visual_t vis,void *buf,ggi_color *cols,
 			       int len);
 
 GGIAPIFUNC int ggiGetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
-GGIAPIFUNC int ggiSetPalette(ggi_visual_t vis,int s,int len,ggi_color *cmap);
+GGIAPIFUNC int ggiSetPalette(ggi_visual_t vis,int s,int len,const ggi_color *cmap);
 GGIAPIFUNC int ggiSetColorfulPalette(ggi_visual_t vis);
 
 #define GGI_PALETTE_DONTCARE  -1

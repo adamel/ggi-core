@@ -41,7 +41,7 @@ int GGI_color_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 	return 0;
 }
 
-int GGI_color_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
+int GGI_color_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *colmap)
 {
 		if (start == GGI_PALETTE_DONTCARE) start = 0;
 		

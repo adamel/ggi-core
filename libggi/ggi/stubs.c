@@ -104,7 +104,7 @@ int _ggiSendKGICommand(ggi_visual *vis,int cmd,void *arg)
 
 /* Palette, colors, etc...
  */
-int ggiSetPalette(ggi_visual *vis,int s,int len,ggi_color *cmap)
+int ggiSetPalette(ggi_visual *vis,int s,int len,const ggi_color *cmap)
 { return vis->opcolor->setpalvec(vis,s,len,cmap); }
 
 int ggiGetPalette(ggi_visual *vis,int s,int len,ggi_color *cmap)

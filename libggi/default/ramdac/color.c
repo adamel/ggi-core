@@ -39,7 +39,7 @@
 #include <kgi/kgi_commands.h>
 
 
-int GGI_ramdac_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
+int GGI_ramdac_setpalvec(ggi_visual *vis, int start, int len, const ggi_color *colormap)
 {
 	int nocols = 256;
 
