@@ -172,7 +172,7 @@ static inline int
 _giiAddEvent(gii_ev_queue *qp, gii_event *ev)
 {
 	if (qp->head < qp->tail) {
-		if ((qp->tail - qp->head - 1) < ev->size) {
+		if ((unsigned)(qp->tail - qp->head - 1) < ev->size) {
 			return GGI_EEVOVERFLOW;
 		}	
 	} else if (qp->head > qp->tail) {

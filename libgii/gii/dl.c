@@ -25,15 +25,16 @@
 ******************************************************************************
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #define GII_DLINIT_SYM         "GIIdlinit"
 
 #include "config.h"
 #include <ggi/internal/gii.h>
 #include <ggi/internal/gii_debug.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 
 /* Open the dynamic libary requested
  */
