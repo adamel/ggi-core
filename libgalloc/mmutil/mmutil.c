@@ -37,11 +37,16 @@
 /*****************************************************************************
  * Range Manager
  */
-//#define MYREALLOC(a,b) realloc(a,b);  printf("reallocated : %i\n",b);
+#if 0
+#define MYREALLOC(a,b) realloc(a,b);  printf("reallocated : %i\n",b);
+#else
 #define MYREALLOC(a,b) realloc(a,b);
+#endif
 
-//#define DEBUG_CHUNK_USE
-//#define DEBUG_CHUNK_INSERT
+#if 0
+#define DEBUG_CHUNK_USE
+#define DEBUG_CHUNK_INSERT
+#endif
 
 #define RM_DEBUG
 
