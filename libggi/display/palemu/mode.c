@@ -71,7 +71,7 @@ int GGI_palemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		return 0;
 	}
 
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 
@@ -94,7 +94,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 	if (priv->fb_ptr == NULL) {
 		fprintf(stderr, "display-palemu: Out of memory.\n");
-		return -1;
+		return GGI_ENOMEM;
 	}
 
         /* clear all frames */
@@ -384,7 +384,7 @@ int GGI_palemu_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
 		GGIDPRINT_MODE("display-palemu: vis/mode == NULL\n");
-		return -1;
+		return GGI_EARGINVAL;
 	}
 	
 	GGIDPRINT_MODE("display-palemu: getmode.\n");

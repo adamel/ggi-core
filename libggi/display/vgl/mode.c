@@ -75,7 +75,7 @@ int GGI_vgl_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			break;
 	}
 			
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 int GGI_vgl_setmode(ggi_visual *vis, ggi_mode *tm)
@@ -107,7 +107,7 @@ int GGI_vgl_setmode(ggi_visual *vis, ggi_mode *tm)
 	case GT_15BIT:
 	case GT_24BIT:
 	default:
-		return -1;
+		return GGI_ENOMATCH;
 	}
 
 	modeinfo.vi_width = tm->visible.x;
