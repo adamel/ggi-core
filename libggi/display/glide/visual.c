@@ -55,7 +55,7 @@ void _GGI_glide_freedbs(ggi_visual *vis)
 
 
 static void
-switched_away(void *vis)
+switching(void *vis)
 {
 	if (GLIDE_PRIV((ggi_visual*)vis)->setmodesuccess) {
 		grSstControl(GR_CONTROL_DEACTIVATE);
@@ -64,7 +64,7 @@ switched_away(void *vis)
 
 
 static void
-switched_back(void *vis)
+switchback(void *vis)
 {
 	if (GLIDE_PRIV((ggi_visual*)vis)->setmodesuccess) {
 		grSstControl(GR_CONTROL_ACTIVATE);
@@ -74,13 +74,14 @@ switched_back(void *vis)
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
+	ggi_linvtsw_arg vtswarg;
 	GrHwConfiguration hwconf;
 	int currentcard = 0;
 	glide_priv *priv;
 	char strbuf[32];
 	const char *inputname;
 	char *str;
-	int vtnum = -1;
+	int vtnum = -1, novt = 0, useinput = 1;
 	int on_linux_cons;
 	gii_input *inp;
 	
@@ -121,11 +122,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		inputname = "linux-kbd";
 	}
 	if (strstr(inputname, "linux-kbd") != NULL) {
-		/* Try to open VT switching helper if possible */
-		ggi_linvtsw_arg vtswarg;
+		priv->autoswitch = 1;
 
-		vtswarg.switchaway = switched_away;
-		vtswarg.switchback = switched_back;
+		vtswarg.switchreq = NULL;
+		vtswarg.switching = switching;
+		vtswarg.switchback = switchback;
 		vtswarg.funcarg = vis;
 
 		if (getenv("GGI_GLIDE_HALTONSWITCH")) {
@@ -133,7 +134,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		} else {
 			priv->dohalt = 0;
 		}
-		priv->autoswitch = 1;
 		vtswarg.dohalt     = &priv->dohalt;
 		vtswarg.autoswitch = &priv->autoswitch;
 		vtswarg.onconsole = 0;
@@ -142,11 +142,20 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		} else {
 			vtswarg.forcenew = 0;
 		}
+		vtswarg.novt = novt;
 
 		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
 		    != NULL) {
 			vtnum = vtswarg.vtnum;
+		} else {
+			vtnum = -1;
 		}
+
+		if (vtswarg.refcount > 1) {
+			/* No inputs unless we're first */
+			useinput = 0;
+		}
+
 		if (vtnum != -1) {
 			sprintf(strbuf, "linux-kbd:/dev/tty%d", vtnum);
 			inputname = strbuf;
@@ -157,23 +166,26 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 
 	/* Open keyboard and mouse input */
-	vis->input = giiOpen(inputname, NULL);
-	if (vis->input == NULL) {
-		if (vtnum != -1) {
-			sprintf(strbuf, "linux-kbd:/dev/vc/%d", vtnum);
-			vis->input = giiOpen(inputname, NULL);
-		}
+	if (useinput) {
+		vis->input = giiOpen(inputname, NULL);
 		if (vis->input == NULL) {
-			fprintf(stderr,
-				"display-glide: Couldn't open input.\n");
-			free(LIBGGI_GC(vis));
-			free(priv);
-			return GGI_DL_ERROR;
+			if (vtnum != -1) {
+				sprintf(strbuf, "linux-kbd:/dev/vc/%d", vtnum);
+				vis->input = giiOpen(inputname, NULL);
+			}
+			if (vis->input == NULL) {
+				fprintf(stderr,
+					"display-glide: Couldn't open input.\n");
+				free(LIBGGI_GC(vis));
+				free(priv);
+				return GGI_DL_ERROR;
+			}
 		}
-	}
-	if (on_linux_cons) {
-		if ((inp = giiOpen("linux-mouse:auto", &args, NULL)) != NULL) {
-			vis->input = giiJoinInputs(vis->input, inp);
+		if (on_linux_cons) {
+			if ((inp = giiOpen("linux-mouse:auto", &args, NULL))
+			    != NULL) {
+				vis->input = giiJoinInputs(vis->input, inp);
+			}
 		}
 	}
 

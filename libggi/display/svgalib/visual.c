@@ -190,7 +190,7 @@ save_palette(ggi_visual *vis)
 
 
 static void 
-restore_palette(ggi_visual *vis)
+do_setpalette(ggi_visual *vis)
 {
 	ggi_graphtype gt = LIBGGI_MODE(vis)->graphtype;
 	int *vgapal, *palptr;
@@ -217,59 +217,54 @@ restore_palette(ggi_visual *vis)
 		palptr[i*3+1] = vis->palette[i].g >> 10;
 		palptr[i*3+2] = vis->palette[i].b >> 10;
 	}
-		
+
 	vga_setpalvec(0, len, vgapal);
-	
+
 	free(vgapal);
 }
 
 
 static void
-really_switch(ggi_visual *vis)
+switching(void *arg)
 {
+	ggi_visual *vis = arg;
 	svga_priv *priv = LIBGGI_PRIVATE(vis);
 
 #if 0
 	save_palette(vis);
 #endif
 	priv->ismapped = 0;
+	priv->switchpending = 0;
 	priv->gfxmode = vga_getcurrentmode();
 	_ggi_svgalib_setmode(TEXT);
 }
 
 static void
-switched_away(void *arg)
+switchreq(void *arg)
 {
 	ggi_visual *vis = arg;
 	svga_priv *priv = LIBGGI_PRIVATE(vis);
+	gii_event ev;
+	ggi_cmddata_switchrequest *data;
 
 	GGIDPRINT_MISC("display-svga: switched_away() called\n");
-	if (!priv->autoswitch && !priv->switchpending) {
-		gii_event ev;
-		ggi_cmddata_switchrequest *data;
 		
-		GGIDPRINT_MISC("display-svga: queueing GGICMD_REQUEST_SWITCH"
-			       " event\n");
+	_giiEventBlank(&ev, sizeof(gii_cmd_event));
 
-		_giiEventBlank(&ev, sizeof(gii_cmd_event));
+	data = (void *)ev.cmd.data;
 
-		data = (void *)ev.cmd.data;
+	ev.size   = sizeof(gii_cmd_event);
+	ev.cmd.type = evCommand;
+	ev.cmd.code = GGICMD_REQUEST_SWITCH;
+	data->request = GGI_REQSW_UNMAP;
 
-		ev.size   = sizeof(gii_cmd_event);
-		ev.cmd.type = evCommand;
-		ev.cmd.code = GGICMD_REQUEST_SWITCH;
-		data->request = GGI_REQSW_UNMAP;
-
-		_giiSafeAdd(vis->input, &ev);
+	_giiSafeAdd(vis->input, &ev);
 		
-		priv->switchpending = 1;
-	} else if (priv->autoswitch) {
-		really_switch(vis);
-	}
+	priv->switchpending = 1;
 }
 
 static void
-switched_back(void *arg)
+switchback(void *arg)
 {
 	ggi_visual *vis = arg;
 	gii_event ev;
@@ -289,7 +284,7 @@ switched_back(void *arg)
 	GGIDPRINT_MISC("svga: EXPOSE sent.\n");
 
 	_ggi_svgalib_setmode(SVGA_PRIV(vis)->gfxmode);
-	restore_palette(vis);
+	do_setpalette(vis);
 	SVGA_PRIV(vis)->ismapped = 1;
 }
 
@@ -308,9 +303,7 @@ GGI_svga_sendevent(ggi_visual *vis, gii_event *ev)
 	case GGICMD_ACKNOWLEDGE_SWITCH:
 		GGIDPRINT_MISC("display-svga: switch acknowledge\n");
 		if (priv->switchpending) {
-			priv->switchpending = 0;
 			priv->doswitch(vis);
-			really_switch(vis);
 			return 0;
 		} else {
 			/* No switch pending */
@@ -328,9 +321,7 @@ GGI_svga_sendevent(ggi_visual *vis, gii_event *ev)
 		priv->autoswitch = 1;
 		if (priv->switchpending) {
 			/* Do switch and halt */
-			priv->switchpending = 0;
 			priv->doswitch(vis);
-			really_switch(vis);
 			pause();
 		}
 		break;
@@ -347,6 +338,8 @@ extern int __svgalib_tty_fd;
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
+	ggi_linvtsw_arg vtswarg;
+	int  vtnum = -1, novt = 0;
 	svga_priv *priv;
 	struct sigaction old_signals[NUMVGASIGS];
 #ifdef HAVE_VTSTUFF
@@ -433,22 +426,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		GGIdlcleanup(vis);
 		return GGI_DL_ERROR;
 	}
-	priv->inputs = INP_KBD | INP_MOUSE | INP_VT;
+	priv->inputs = INP_KBD | INP_MOUSE;
 	priv->dohalt = 1;
 	priv->autoswitch = 1;
 	priv->switchpending = 0;
 	priv->ismapped = 1;
 
-	/* Open keyboard and mouse input */
-	if (priv->inputs & INP_KBD) {
-		ggi_linvtsw_arg vtswarg;
-		int  vtnum = -1;
-		char strbuf[64];
-		char *inputstr = "input-linux-kbd";
-
-		/* Fbcon handles the hw on console switch */
-		vtswarg.switchaway = switched_away;
-		vtswarg.switchback = switched_back;
+	do {
+		vtswarg.switchreq = switchreq;
+		vtswarg.switching = switching;
+		vtswarg.switchback = switchback;
 		vtswarg.funcarg = vis;
 
 		vtswarg.dohalt     = &priv->dohalt;
@@ -459,14 +446,30 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		} else {
 			vtswarg.forcenew = 0;
 		}
+		vtswarg.novt = novt;
 
 		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
 		    != NULL) {
 			vtnum = vtswarg.vtnum;
 			priv->doswitch = vtswarg.doswitch;
 		} else {
+			vtnum = -1;
 			priv->doswitch = NULL;
 		}
+	} while (0);
+
+	if (vtswarg.refcount > 1) {
+		/* No inputs unless we're first */
+		GGIDPRINT_MISC("display-svga: linvtsw refcount: %d\n",
+			       vtswarg.refcount); 
+		priv->inputs = 0;
+	}
+
+	/* Open keyboard and mouse input */
+	if (priv->inputs & INP_KBD) {
+		char strbuf[64];
+		char *inputstr = "input-linux-kbd";
+
 		if (vtnum != -1) {
 			sprintf(strbuf, "linux-kbd:/dev/tty%d", vtnum);
 			inputstr = strbuf;
