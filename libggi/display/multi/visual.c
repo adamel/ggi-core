@@ -87,6 +87,13 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		mm->vis_list = cur;
 		mm->vis_num++;
 
+		/* Add giiInputs, if we have them. */
+		if (cur->vis->input)
+		{
+			vis->input=giiJoinInputs(vis->input,cur->vis->input);
+			cur->vis->input=NULL;	/* Destroy old reference */
+		}
+
 		while (*args && isspace((int)*args)) args++;
 
 		if (*args == 0) {

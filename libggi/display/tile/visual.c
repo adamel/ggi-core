@@ -130,6 +130,13 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 			return GGI_DL_ERROR;
 		}
 
+		/* Add giiInputs, if we have them. */
+		if (tilehook->vislist[i]->input)
+		{
+			vis->input=giiJoinInputs(vis->input,tilehook->vislist[i]->input);
+			tilehook->vislist[i]->input=NULL;	/* Destroy old reference */
+		}
+
 		if(tilehook->use_db) {
 			/* Don't need SYNC mode, we do it ourselves */
 			ggiSetFlags(tilehook->vislist[i], GGIFLAG_ASYNC);

@@ -138,6 +138,12 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	
 	ggiSetFlags(ph->parent, GGIFLAG_ASYNC);
 
+	/* Add giiInputs, if we have them. */
+	if (ph->parent->input)
+	{
+		vis->input=giiJoinInputs(vis->input,ph->parent->input);
+		ph->parent->input=NULL;	/* Destroy old reference */
+	}
 
 	/* Has mode management */
 	

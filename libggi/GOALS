@@ -34,4 +34,8 @@ o  make the suidkgi target work again		???
 
 CHECKed working:
 
+++ move all input drivers to GII system		becka:
+	X, tile, multi, trueemu, palemu
+
+
 DONE:

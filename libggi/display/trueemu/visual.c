@@ -165,6 +165,12 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	
 	ggiSetFlags(th->parent, GGIFLAG_ASYNC);
 
+	/* Add giiInputs, if we have them. */
+	if (th->parent->input)
+	{
+		vis->input=giiJoinInputs(vis->input,th->parent->input);
+		th->parent->input=NULL; /* Destroy old reference */
+	}
 
 	/* Mode management */
 	vis->opdisplay->getmode = GGI_trueemu_getmode;
