@@ -126,7 +126,7 @@ int ggiGAAttach2Handle(ggiGA_resource_list *reqlist,
 	tag = ggiGAGetTag(tothis);
 	if (tag == 0) {
 		/* tothis has no tag yet */
-		tag = ggiSetAutoTag(reqlist[0], tothis);
+		tag = ggiGASetAutoTag(reqlist[0], tothis);
 		if (tag <= 0) {
 			/* error occured or no more tag-numbers
 			 * available

@@ -343,7 +343,7 @@ int ggiGAGetTag(ggiGA_resource_handle handle)
 }	/* ggiGAGetTag */
 
 
-int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
+int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 {
         ggiGA_resource_handle current = NULL;
 	int tag;
@@ -351,6 +351,12 @@ int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(reslist != NULL);
+
+	rc = ggiGAIsPresent(reslist, handle);
+	if (rc != GALLOC_OK) return rc;
+
+	rc = ggiGAGetTag(handle);
+	if (rc) return rc;
 
 	for (tag = 1; ((tag & GA_STATE_TAG_MASK) == tag); tag++) {
         	current = reslist;
@@ -370,4 +376,34 @@ int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return tag;
-}	/* ggiSetAutoTag */
+}	/* ggiGASetAutoTag */
+
+
+int ggiGASetAutoTagCompound(ggiGA_resource_list reslist,
+			    ggiGA_resource_handle handle)
+{
+	ggiGA_resource_handle current = NULL;
+	int rc;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(reslist != NULL);
+
+	current = handle;
+
+	rc = ggiGAIsPresent(reslist, current);
+	if (rc != GALLOC_OK) return rc;
+	if (!ggiGAIsCompoundHead(current)) return GALLOC_EFAILED;
+
+	rc = ggiGAGetTag(current);
+	if (rc == 0) {
+		rc = ggiGASetAutoTag(reslist, current);
+		if (rc == 0) return 0;
+	}	/* if */
+
+	while (ggiGAHasAttachedSeeAboves(reslist, current)) {
+		ggiGASetTag(current, rc);
+		current = current->next;
+	}	/* while */
+
+	return rc;
+}	/* ggiGASetAutoTagCompound */

@@ -263,9 +263,15 @@ int ggiGAGetTag(ggiGA_resource_handle handle);
  * It returns 0, when no more tag-numbers are available and < 0 when an
  * error occured.
  */
-int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
+int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
 
-
+/* As above, but can only be called on compound heads.  Applies the
+ * newly aquired tag group to all the resources in the compound.  Also
+ * differs in that if the compound head has a nonzero tag, this tag is
+ * indeed applied to the rest of the resources in the compound.
+ */
+int ggiGASetAutoTagCompound(ggiGA_resource_list reslist,
+			     ggiGA_resource_handle handle);
 
 #if 0
 /* Set the private structure in a resource. Note: It frees, allocates, and
