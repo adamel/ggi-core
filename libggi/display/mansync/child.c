@@ -31,7 +31,7 @@
 #include <sys/wait.h>
 
 
-#define MANSYNC_SIGNAL	SIGPROF
+#define MANSYNC_SIGNAL SIGPROF
 
 
 /* Because each process can only have one signal handler, all mansync visuals
@@ -44,6 +44,7 @@ static struct {
 	int		nrsync;		/* SYNC mode usage counter: start or stop mansync when zero. */
 	int		childpid;	/* Child process which periodically sends signals to flush */
 	void	(*oldsynchandler)(int);	/* Previous signal handler */
+	int             ignore_counter; /* Allows nested ignore/cont calls */
 }
 
 _GGI_mansync_state = {NULL,0,0,0,NULL};
@@ -72,6 +73,8 @@ static void _GGI_mansync_handler(int unused)
 	int i;
 
 	signal(MANSYNC_SIGNAL, _GGI_mansync_dummy);
+	_GGI_mansync_state.ignore_counter++;
+
 
 	if(_GGI_mansync_state.nrsync) {
 		for(i = 0; i< _GGI_mansync_state.nrvisuals; i++) {
@@ -80,6 +83,7 @@ static void _GGI_mansync_handler(int unused)
 		}
 	}
 
+	_GGI_mansync_state.ignore_counter--;
 	signal(MANSYNC_SIGNAL,_GGI_mansync_handler);
 }
 
@@ -87,7 +91,7 @@ static void _GGI_mansync_handler(int unused)
 int _GGI_mansync_start(ggi_visual *vis)
 {
 	DPRINT("_GGI_mansync_start() (MANSYNC_CHILD) called.\n");
-
+	
 	if(!MANSYNC_ISASYNC(vis))
 		return -1;
 
@@ -97,6 +101,8 @@ int _GGI_mansync_start(ggi_visual *vis)
 		MANSYNC_ISASYNC(vis) = 0;
 		return 0;
 	}
+
+	_GGI_mansync_state.ignore_counter = 0;
 
 	switch (_GGI_mansync_state.childpid = fork()) {
 		case 0: {
@@ -147,7 +153,9 @@ int _GGI_mansync_ignore(ggi_visual *vis)
 	if (MANSYNC_ISASYNC(vis)) 
 		return -1;
 	
-	signal(MANSYNC_SIGNAL, _GGI_mansync_dummy);
+	if (_GGI_mansync_state.ignore_counter == 0)
+		signal(MANSYNC_SIGNAL, _GGI_mansync_dummy);
+	_GGI_mansync_state.ignore_counter++;
 
 	return 0;
 }
@@ -162,15 +170,17 @@ int _GGI_mansync_cont(ggi_visual *vis)
 		if (_GGI_mansync_state.nrsync) {
 			signal(MANSYNC_SIGNAL, _GGI_mansync_handler);
 			return 0;
-		} 
-		else
+		} else
 			return -1;
 	}	
 
 	if (MANSYNC_ISASYNC(vis))
 		return _GGI_mansync_start(vis);
-	else
-		signal(MANSYNC_SIGNAL, _GGI_mansync_handler);
+	else {
+		_GGI_mansync_state.ignore_counter--;
+		if (_GGI_mansync_state.ignore_counter == 0)
+			signal(MANSYNC_SIGNAL, _GGI_mansync_handler);
+	}
 
 	return 0;
 }
