@@ -473,7 +473,7 @@ static gii_event_mask GII_mouse_handle_data(gii_input *inp)
 		mpriv->eof = 1;
 		DPRINT_EVENTS("Mouse: EOF occured on fd: %d\n", mpriv->fd);
 		return 0;
-	} else if (read_len < 1) {
+	} else if (read_len < 0) {
 		/* Error, we try again next time */
 		perror("Mouse: Error reading mouse");
 		return 0;
@@ -510,6 +510,7 @@ static gii_event_mask GII_mouse_handle_data(gii_input *inp)
 gii_event_mask GII_mouse_poll(gii_input *inp)
 {
 	mouse_priv *mpriv = MOUSE_PRIV(inp);
+	gii_event_mask result = 0;
 
 	if (mpriv->eof) {
 		/* End-of-file, don't do any polling */
@@ -519,7 +520,6 @@ gii_event_mask GII_mouse_poll(gii_input *inp)
 	DPRINT_EVENTS("Mouse: poll(%p)\n", inp);
 	
 	for (;;) {
-		gii_event_mask result = 0;
 		fd_set readset;
 		struct timeval t = {0,0};
 		int rc;
@@ -529,10 +529,12 @@ gii_event_mask GII_mouse_poll(gii_input *inp)
 
 		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
 
-		if (rc <= 0) return result;
+		if (rc <= 0) break;
 
 		result |= GII_mouse_handle_data(inp);
 
-		if (mpriv->eof) return result;
+		if (mpriv->eof) break;
 	}
+
+	return result;
 }
