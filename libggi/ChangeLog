@@ -1,10 +1,16 @@
 1999-04-01 Marcus Sundberg [marcus@ggi-project.org]
 
+	* NEWS:
+	Added list of user-visible changes.
+
 	* README, INSTALL, doc/env.txt:
 	Updated docs for the release.
 
 	* configure.in:
 	The confdir now defaults to PREFIX/etc/ggi instead of /etc/ggi.
+
+	* doc/targets.txt:
+	Added info about -inroot and -inwin flags for X and Xlib targets.
 
 	* libggi.conf.in, extensions/misc/libggimisc.conf.in:
 	Use @ggi_libdir@ instead of @prefix@/lib in .root
