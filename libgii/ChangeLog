@@ -1,6 +1,22 @@
+1999-06-11 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/spaceorb/input.c, input/linux_mouse/input.c, input/pcjoy/input.c:
+	Don't use C++ keywords in the code.
+
+	* input/linux_kbd/input.c:
+	Make 'modifiers' field use the state _after_ the event in question.
+	Don't use C++ keywords in the code.
+
+	* input/lk201/input.c:
+	Fixed the worst evilness. _PLEASE_ fix the gcc-specific stuff ASAP!
+
+	* input/Makefile.am:
+	Added lk201 to EXTRA_SUBDIRS.
+
 1999-06-11 Andreas Beck [becka@ggi-project.org]
 
-	* Added lk201 serial terminal target by John Weismiller
+	* configure.in, /input/lk201/*, doc/inputs.txt:
+	Added lk201 serial terminal target by John Weismiller.
 
 1999-06-07 Marcus Sundberg [marcus@ggi-project.org]
 
