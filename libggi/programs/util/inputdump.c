@@ -754,8 +754,7 @@ int main(int argc, char **argv)
 	/* setup graphics mode */
 
 	if (ggiInit() != 0) {
-		fprintf(stderr, "%s: unable to initialize libggi, "
-			"exiting.\n", argv[0]);
+		fprintf(stderr, "Unable to initialize libggi, exiting.\n");
 		exit(1);
 	}
 
