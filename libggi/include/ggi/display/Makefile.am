@@ -1,4 +1,4 @@
 ggiincludedir = ${includedir}/ggi/display
-ggiinclude_HEADERS = aa.h fbdev.h file.h glide.h linvtsw.h mansync.h memory.h \
-	modelist.h monotext.h multi.h palemu.h sub.h svgalib.h tele.h \
-	tile.h trueemu.h vcsa.h x.h xf86dga.h xlib.h xcommon.h
+ggiinclude_HEADERS = aa.h directx.h fbdev.h file.h glide.h linvtsw.h \
+	mansync.h memory.h modelist.h monotext.h multi.h palemu.h sub.h \
+	svgalib.h tele.h tile.h trueemu.h vcsa.h x.h xf86dga.h xlib.h xcommon.h
