@@ -27,6 +27,9 @@
 #define _GGI_H_
 
 #include <ggi/types.h>
+#ifndef _BUILDING_LIBGII
+#include <ggi/gii.h>
+#endif
 
 #include <stdio.h>     /* need FILE for ggiFPrintMode */
 
@@ -429,11 +432,15 @@ int ggiGetCharSize(ggi_visual_t vis,int *width,int *height);
 
 /* Event Handling */
 
-ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval *t);
-int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask);
-int ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
-ggi_event_mask ggiGetEventMask(ggi_visual_t vis);
-
+ggi_event_mask	ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval *t);
+int		ggiEventRead(ggi_visual_t vis,ggi_event     *ev  ,ggi_event_mask mask);
+int		ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
+ggi_event_mask	ggiGetEventMask(ggi_visual_t vis);
+int		ggiGetSelectFdset(ggi_visual_t vis, fd_set *readfds,int *haspolled);
+#ifndef _BUILDING_LIBGII
+gii_input_t	ggiJoinInputs    (ggi_visual_t vis, gii_input_t inp);
+#endif
+                          
 #define ggiAddEventMask(vis,mask)  \
 		ggiSetEventMask((vis), ggiGetEventMask(vis) | (mask))
 #define ggiRemoveEventMask(vis,mask)  \

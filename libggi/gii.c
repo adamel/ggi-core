@@ -123,6 +123,7 @@ static int _giiEvQueueAllocate(gii_input *inp)
 	return 0;
 }
 
+#if 0
 /* Check which queues (from mask) have at least 1 event.
  */
 static ggi_event_mask _giiEvQueueSeen(gii_input *inp, ggi_event_mask mask)
@@ -130,6 +131,7 @@ static ggi_event_mask _giiEvQueueSeen(gii_input *inp, ggi_event_mask mask)
 	DPRINT_EVENTS("_giiEvQueueSeen(%p, 0x%x) called\n", inp, mask);
 	return (inp->queue->seen & mask);
 }
+#endif
 
 /* Release an event from the queue. Select the earliest one.
  * returns event-size. 0=fail.
@@ -444,6 +446,9 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 {
 	DPRINT_LIBS("giiJoinInputs called for %p and %p.\n",inp,inp2);
 
+	if (!inp2) return inp;
+	if (!inp)  return inp2;	/* This shouldn't happen, but ... */
+
 	_giiEvQueueDestroy(inp2);	/* Destroy inp2 queue */
 	_giiSetQueue(inp2,inp->queue);	/* Set inp queue instead */
 
@@ -459,7 +464,7 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
  * ** Selection/polling/reading **
  */
 
-int	giiGetSelectFdset(gii_input *inp, fd_set *readfds)
+int	giiGetSelectFdset(gii_input *inp, fd_set *readfds,int *haspolled)
 {
 	struct gii_input *curr;
 	fd_set	hlpfd;
@@ -467,6 +472,7 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds)
 	
 	DPRINT_LIBS("giiGetSelectFdset called for %p.\n",inp);
 	FD_ZERO(readfds);max=0;
+	if (haspolled) *haspolled=0;
 
 	if (!(curr=inp)) return 0;
 	do {
@@ -474,6 +480,7 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds)
 		if (curr->GIIgetselectfdset)
 		{
 			xx=curr->GIIgetselectfdset(curr,&hlpfd);
+			if (haspolled && curr->maxfd==0) *haspolled=1;
 			for (x=0;x<xx;x++)
 				if (FD_ISSET(x,&hlpfd))
 					FD_SET(x,readfds);
@@ -489,27 +496,23 @@ int	giiGetSelectFdset(gii_input *inp, fd_set *readfds)
  * polled sources for that mask, haspolled is set to true, if it is not NULL.
  * It returns a maks of all newly acquired events.
  */
-static ggi_event_mask giiPollall(struct gii_input *inp,ggi_event_mask mask,int *haspolled)
+static ggi_event_mask giiPollall(struct gii_input *inp,ggi_event_mask mask)
 {
 	struct gii_input *curr;
 	ggi_event_mask	max,xx;
 	
 	DPRINT_LIBS("giiPollAll called for %p mask %08x.\n",inp,mask);
-	if (haspolled) *haspolled=0;
 	max=0;
 
 	if (!(curr=inp)) return 0;
 	do {
 		if ( (curr->curreventmask & mask) && curr->GIIeventpoll)
 		{
-			if (haspolled && curr->maxfd==0) *haspolled=1;
-
 			/* This is expected to do the following:
 			 * 1. queue all pending events.
 			 * 2. return the or-ed mask of all queued events
 			 */
 			xx=curr->GIIeventpoll(curr);
-
 			max|=xx;
 		}
 		curr=curr->next;
@@ -529,7 +532,7 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 	if (rc) return rc;
 	        
 	/* Give the sources a try. rc is not used ... */
-	giiPollall(inp,mask,&haspolled);
+	giiPollall(inp,mask);
 
 	/* Something queued now ? */
 	rc = mask & inp->queue->seen;
@@ -538,7 +541,7 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 	/* Catch common case, avoid underflow and select() */
 	if (t && t->tv_sec==0 && t->tv_usec==0) return 0;
 
-	maxfd=giiGetSelectFdset(inp,&readset);
+	maxfd=giiGetSelectFdset(inp,&readset,&haspolled);
 
 	if(!haspolled)		/* No polled drivers - good ! So we just select();. */
 		while(1)
@@ -549,7 +552,7 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 			if (select(maxfd,&readset,NULL,NULL,t)<1) 
 				return 0;	/* Time is up ... */
 
-			giiPollall(inp,mask,&haspolled);
+			giiPollall(inp,mask);
 			rc = mask & inp->queue->seen;
 			if (rc) return rc;
 		}	/* FIXME ! t isn't guaranteed to be updated right. 
@@ -574,7 +577,7 @@ ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct tim
 
 		/* Time is up or we have something ... */
 
-		rc=giiPollall(inp,mask,&haspolled);
+		rc=giiPollall(inp,mask);
 		if (rc&mask) return rc;
 
 		if (t)

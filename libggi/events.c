@@ -28,22 +28,41 @@
 ggi_event_mask ggiEventPoll(ggi_visual *vis,ggi_event_mask mask,
 			    struct timeval *t)
 {
+	/* FIXME - when all targets are converted - remove the branch */
+	if (vis->input) return giiEventPoll(vis->input,mask,t);
 	return vis->opdisplay->eventpoll(vis,mask,t);
 }
 
 int ggiEventRead(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
 {
+	if (vis->input) return giiEventRead(vis->input,ev,mask);
 	return vis->opdisplay->eventread(vis,ev,mask);
 }
 
 int ggiSetEventMask(ggi_visual *vis, ggi_event_mask evm)
 {
+	if (vis->input) return giiSetEventMask(vis->input,evm);
 	return vis->opdisplay->seteventmask(vis, evm);
 }
 
 ggi_event_mask ggiGetEventMask(ggi_visual *vis)
 {
+	if (vis->input) return giiGetEventMask(vis->input);
 	return vis->evmask;
+}
+
+int     ggiGetSelectFdset(ggi_visual *vis, fd_set *readfds,int *haspolled)
+{
+	if (vis->input) return giiGetSelectFdset(vis->input,readfds,haspolled);
+	if (haspolled) *haspolled=1;	/* Assume polled operation if old target */
+	return -1;
+}
+
+/* This can also be used to query the vis->input member.
+ */
+gii_input_t ggiJoinInputs(ggi_visual *vis, gii_input_t inp)
+{
+	return vis->input=giiJoinInputs(vis->input,inp);
 }
 
 int ggiKbhit(ggi_visual_t vis)

@@ -25,7 +25,7 @@
 #ifndef _GGI_INTERNAL_GII_H
 #define _GGI_INTERNAL_GII_H
 
-#include <ggi/events.h>
+#define _BUILDING_LIBGII
 #include <ggi/internal/internal.h>
 
 #define GII_QUEUE_SIZE      8192
@@ -78,13 +78,13 @@ typedef struct gii_input {
 
 typedef struct gii_input *gii_input_t;
 
-#include <ggi/gii.h>
-
 /* Internal API calls
  */
 
 void			_giiEventBlank(ggi_event *ev);
 int			_giiEvQueueAdd(gii_input *inp, ggi_event *ev);
 struct gii_input	*_giiInputAlloc(void);
+
+#include <ggi/gii.h>
 
 #endif /* _GGI_INTERNAL_GII_H */

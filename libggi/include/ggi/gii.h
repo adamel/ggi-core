@@ -20,13 +20,13 @@
 #ifndef _GGI_GII_H
 #define _GGI_GII_H
 
-#include <ggi/ggi.h>
+#include <ggi/events.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif /* __cplusplus */
 
-#ifndef _BUILDING_LIBGGI
+#ifndef _BUILDING_LIBGII
 typedef void *gii_input_t;
 #endif
 
@@ -50,7 +50,7 @@ int		giiClose(gii_input_t vis);
 
 /* Get info 
  */
-int		giiGetSelectFdset(gii_input_t vis, fd_set *readfds);
+int		giiGetSelectFdset(gii_input_t vis, fd_set *readfds, int *haspolled);
 
 /* Input management
  */

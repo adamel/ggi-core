@@ -30,6 +30,9 @@
 
 int ggiGetSelectFD(ggi_visual *vis)
 {
+	fprintf(stderr, "ggiGetSelectFD() is deprecated !\n"
+			"Use ggiGetSelectFdset or LibGII instead.\n");
+	/* FIXME - Removeme somewhere. */
 	return vis->select_fd;
 }
 
