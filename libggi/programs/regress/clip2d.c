@@ -246,6 +246,7 @@ static void generate_clipdb(void)
 			fprintf(f, " }\n");
 	}
 	fprintf(f, "};\n");
+	fclose(f);
 }
 #endif
 
