@@ -80,6 +80,7 @@ static int do_cleanup(ggi_visual *vis)
 {
 	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
 	struct m2164w_priv *priv = NULL;
+	int i;
 
 	GGIDPRINT_MISC("mga-2164w: Starting cleanup\n");
 
@@ -90,16 +91,24 @@ static int do_cleanup(ggi_visual *vis)
 	/* We may be called more than once due to the LibGG cleanup stuff */
 	if (priv == NULL) return 0;
 
-	/* Restore OPMODE and terminate any pending DMA operations */
-	mga_waitidle(fbdevpriv->mmioaddr);
-	/* Manual says we should write to byte 0 to terminate DMA sequence,
+	/* Restore OPMODE and terminate any pending DMA operations
+	   Manual says we should write to byte 0 to terminate DMA sequence,
 	   but it doesn't say whether a 8 bit access is required, or if any
 	   access will do. We play it safe here... */
 	mga_out8(fbdevpriv->mmioaddr, priv->origopmode&0xff, OPMODE);
 	mga_out16(fbdevpriv->mmioaddr, priv->origopmode, OPMODE);
+	mga_waitidle(fbdevpriv->mmioaddr);
 
 	munmap((void*)fbdevpriv->mmioaddr, fbdevpriv->orig_fix.mmio_len);
 	GGIDPRINT_MISC("mga-2164w: Unmapped MMIO\n");
+
+	/* Free DB resource structures */
+	for (i = LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+		if (LIBGGI_APPBUFS(vis)[i]->resource) {
+			free(LIBGGI_APPBUFS(vis)[i]->resource);
+			LIBGGI_APPBUFS(vis)[i]->resource = NULL;
+		}
+	}
 
 	free(priv);
 	M2164W_PRIV(vis) = NULL;
@@ -207,7 +216,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		fbdevpriv->fix.line_length * LIBGGI_MODE(vis)->virt.y;
 	fontlen = 256*8;
 	priv->fontoffset = fbdevpriv->orig_fix.smem_len - fontlen;
-	priv->fontoffset &= ~128; /* Align */
+	priv->fontoffset &= ~127; /* Align */
 	GGIDPRINT_MISC("mga-2164w: usedmemend: %ld, fontoffset: %ld\n",
 		       usedmemend, priv->fontoffset);
 	if (usedmemend <= priv->fontoffset) {
