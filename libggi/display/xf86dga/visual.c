@@ -49,16 +49,16 @@ void _GGI_xf86dga_freedbs(ggi_visual *vis)
 }
 
 
-static int _GGI_xf86dga_getbpp(ggi_visual *vis)
+static int _GGI_xf86dga_getbpp(struct Xhooks *priv)
 {
 	XImage *bppcheckimage;
-	unsigned int bits_per_pixel=0;
+	unsigned int bits_per_pixel = 0;
 	
-	if ((bppcheckimage=XGetImage(XLIB_PRIV(vis)->display,
-				     RootWindow(XLIB_PRIV(vis)->display,
-						XLIB_PRIV(vis)->screen),
-				     0, 0, 1, 1, AllPlanes, ZPixmap)) != NULL) {
-		bits_per_pixel=bppcheckimage->bits_per_pixel;
+	if ((bppcheckimage = XGetImage(priv->display,
+				       RootWindow(priv->display, priv->screen),
+				       0, 0, 1, 1, AllPlanes, ZPixmap))
+	    != NULL) {
+		bits_per_pixel = bppcheckimage->bits_per_pixel;
 		XDestroyImage(bppcheckimage);
 	}
 	return bits_per_pixel;
@@ -73,7 +73,7 @@ static struct sigaction old_signals[sizeof(dga_signals)];
 
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
-	struct Xhooks *xhook;
+	struct Xhooks *priv;
 
 	/* Just dummy variables */
 	int x, y;
@@ -87,10 +87,10 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	GIVE_UP_ROOT;
 
-	xhook = _ggi_malloc(sizeof(struct Xhooks));
+	priv = _ggi_malloc(sizeof(struct Xhooks));
 
-	if ((xhook->XLibLock = ggLockCreate()) == NULL) {
-		free(xhook);
+	if ((priv->XLibLock = ggLockCreate()) == NULL) {
+		free(priv);
 		return GGI_DL_ERROR;
 	}
 
@@ -98,83 +98,83 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 	
-	xhook->cmap=0;
-	xhook->cmap2=0;
-	xhook->nocols=0;
+	priv->cmap=0;
+	priv->cmap2=0;
+	priv->nocols=0;
 
 	DPRINT("XF86DGA wants display %s.\n",args);
-	xhook->display = XOpenDisplay(args);
-	if (xhook->display == NULL)
+	priv->display = XOpenDisplay(args);
+	if (priv->display == NULL)
 		return GGI_DL_ERROR;
 
 	DPRINT("XF86DGA has display %s.\n",args);
 
-	xhook->screen = DefaultScreen(xhook->display);
+	priv->screen = DefaultScreen(priv->display);
 
-	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xhook->display);
+	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(priv->display);
 
-	XF86DGAQueryVersion(xhook->display, &x, &y);
+	XF86DGAQueryVersion(priv->display, &x, &y);
 	DPRINT("XF86DGA version %d.%d\n", x, y);
 	if(x < 1) {
 		fprintf(stderr, "Your XF86DGA is too old (%d.%d).\n", x, y);
 		return GGI_DL_ERROR;
 	}
 
-	XF86VidModeQueryVersion(xhook->display, &x, &y);
+	XF86VidModeQueryVersion(priv->display, &x, &y);
 	DPRINT("XF86VidMode version %d.%d\n", x, y);
 	
-	XF86DGAQueryDirectVideo(xhook->display, xhook->screen, &x);
+	XF86DGAQueryDirectVideo(priv->display, priv->screen, &x);
 	if (!(x && XF86DGADirectPresent)) {
 		fprintf(stderr, "No direct video capability available!\n");
 		return GGI_DL_ERROR;
 	}
 
 	GET_ROOT;
-	XF86DGAGetVideo(xhook->display, xhook->screen, (char**) &xhook->fb,
-		&xhook->stride, &xhook->bank_size, &xhook->mem_size);
+	XF86DGAGetVideo(priv->display, priv->screen, (char**) &priv->fb,
+		&priv->stride, &priv->bank_size, &priv->mem_size);
 	PERM_GIVE_UP_ROOT;
 
 	DPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
-	       xhook->fb, xhook->stride, xhook->bank_size, xhook->mem_size);
+	       priv->fb, priv->stride, priv->bank_size, priv->mem_size);
 
-	if (xhook->bank_size != xhook->mem_size*1024) {
+	if (priv->bank_size != priv->mem_size*1024) {
 		fprintf(stderr,"DGA-target: Sorry, banked framebuffer layout not supported.\n");
 		return GGI_DL_ERROR;
 	}
 
 	/* Get virtual dimensions */
-	XGetGeometry(xhook->display,
-		RootWindow(xhook->display, xhook->screen),
+	XGetGeometry(priv->display,
+		RootWindow(priv->display, priv->screen),
 		&root, &x, &y,
-		&xhook->width, &xhook->height,
+		&priv->width, &priv->height,
 		(unsigned int*)&z,
-		&xhook->depth);
+		&priv->depth);
 	
-	xhook->size = _GGI_xf86dga_getbpp(vis);
+	priv->size = _GGI_xf86dga_getbpp(priv);
 
 	DPRINT("Virtwidth: %d, depth: %d, size: %d\n", 
-		xhook->width, xhook->depth, xhook->size);
+		priv->width, priv->depth, priv->size);
 
 	/* Get XF86VidMode modelines */
-	XF86VidModeGetAllModeLines(xhook->display, xhook->screen,
-		&xhook->num_modes, &xhook->dgamodes);
+	XF86VidModeGetAllModeLines(priv->display, priv->screen,
+		&priv->num_modes, &priv->dgamodes);
 
-	xhook->modes = _ggi_malloc((xhook->num_modes+1)*sizeof(ggi_modelistmode));
+	priv->modes = _ggi_malloc((priv->num_modes+1)*sizeof(ggi_modelistmode));
 	
-	for(x = 0; x<xhook->num_modes; x++) {
-		xhook->modes[x].x = xhook->dgamodes[x]->hdisplay;
-		xhook->modes[x].y = xhook->dgamodes[x]->vdisplay;
-		xhook->modes[x].bpp = xhook->depth;
-		xhook->modes[x].gt = GT_CONSTRUCT(xhook->depth,
-			(xhook->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
-			xhook->size);
+	for(x = 0; x<priv->num_modes; x++) {
+		priv->modes[x].x = priv->dgamodes[x]->hdisplay;
+		priv->modes[x].y = priv->dgamodes[x]->vdisplay;
+		priv->modes[x].bpp = priv->depth;
+		priv->modes[x].gt = GT_CONSTRUCT(priv->depth,
+			(priv->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
+			priv->size);
 		DPRINT("Found mode: %dx%d\n",
-			xhook->modes[x].x,
-			xhook->modes[x].y);
+			priv->modes[x].x,
+			priv->modes[x].y);
 	}
-	xhook->modes[xhook->num_modes].bpp=0;
+	priv->modes[priv->num_modes].bpp=0;
 
-	XF86DGAForkApp(xhook->screen);
+	XF86DGAForkApp(priv->screen);
 
 	/* Has mode management */
 	vis->opdisplay->getmode=GGI_xf86dga_getmode;
@@ -183,32 +183,46 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->getapi=GGI_xf86dga_getapi;
 	vis->opdisplay->setflags=GGI_xf86dga_setflags;
 
-	/* Has Event management */
-	vis->opdisplay->eventpoll=GGI_xf86dga_eventpoll;
-	vis->opdisplay->eventread=GGI_xf86dga_eventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
+	{
+		gii_inputxwin_arg args;
+		gii_input *inp;
+		
+		args.disp = priv->display;
+		args.ptralwaysrel = 1;
+		args.wait = 1;
+		
+		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
+			DPRINT_MISC("Unable to open xwin inputlib\n");
+			GGIdlcleanup(vis);
+			return GGI_DL_ERROR;
+		}
+
+		priv->inp = inp;
+		/* Now join the new event source in. */
+		vis->input = giiJoinInputs(vis->input, inp);
+        }
 
 	for(x = 0; x < sizeof(dga_signals); x++)
 		sigaction(dga_signals[x], NULL, old_signals + x);
 
-	LIBGGI_PRIVATE(vis) = xhook;
+	LIBGGI_PRIVATE(vis) = priv;
 
 	return GGI_DL_OPDISPLAY;
 }
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct Xhooks *xhook;
+	struct Xhooks *priv;
 	int i;
 
 	_GGI_xf86dga_freedbs(vis);
 
-	if ((xhook=LIBGGI_PRIVATE(vis)) != NULL)
+	if ((priv=LIBGGI_PRIVATE(vis)) != NULL)
 	{
-		XF86DGADirectVideo(xhook->display, xhook->screen, 0);
+		XF86DGADirectVideo(priv->display, priv->screen, 0);
 
-		XUngrabPointer(xhook->display, CurrentTime);
-		XUngrabKeyboard(xhook->display, CurrentTime);
+		XUngrabPointer(priv->display, CurrentTime);
+		XUngrabKeyboard(priv->display, CurrentTime);
 
 		/* Get rid of DGA's signals */
 		for(i = 0; i<sizeof(dga_signals); i++)
@@ -220,29 +234,29 @@ int GGIdlcleanup(ggi_visual *vis)
 			signal(SIGSEGV, _exit);
 #endif
 
-		if (xhook->cmap)
-			XFreeColormap(xhook->display,xhook->cmap);
-		if (xhook->cmap2)
-			XFreeColormap(xhook->display,xhook->cmap2);
+		if (priv->cmap)
+			XFreeColormap(priv->display,priv->cmap);
+		if (priv->cmap2)
+			XFreeColormap(priv->display,priv->cmap2);
 
-		if (xhook->dgamodes) {
-			XF86VidModeSwitchToMode(xhook->display, xhook->screen,
-				xhook->dgamodes[0]);
+		if (priv->dgamodes) {
+			XF86VidModeSwitchToMode(priv->display, priv->screen,
+				priv->dgamodes[0]);
 
 			/* Free the modelines */
-			for (i = 0; i < xhook->num_modes; i++)
-				if (xhook->dgamodes[i]->privsize > 0)
-					XFree(xhook->dgamodes[i]->private);
+			for (i = 0; i < priv->num_modes; i++)
+				if (priv->dgamodes[i]->privsize > 0)
+					XFree(priv->dgamodes[i]->private);
 
-			XFree(xhook->dgamodes);
+			XFree(priv->dgamodes);
 		}
-		if (xhook->modes)
-			free(xhook->modes);
+		if (priv->modes)
+			free(priv->modes);
 		
-		if (xhook->display)
-			XCloseDisplay(xhook->display);
+		if (priv->display)
+			XCloseDisplay(priv->display);
 
-		ggLockDestroy(xhook->XLibLock);
+		ggLockDestroy(priv->XLibLock);
 
 		free(LIBGGI_PRIVATE(vis));
 	}

@@ -35,7 +35,7 @@
 
 static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
 {
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
 	if (db == NULL) {
@@ -44,7 +44,7 @@ static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
 
 	vis->d_frame_num = num;
 
-	XF86DGASetViewPort(xhook->display, xhook->screen,
+	XF86DGASetViewPort(priv->display, priv->screen,
 			   vis->origin_x, LIBGGI_MODE(vis)->virt.y 
 			   * vis->d_frame_num + vis->origin_y);
 
@@ -54,14 +54,14 @@ static int GGI_xf86dga_setdisplayframe(ggi_visual *vis, int num)
 
 static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 {
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
 
 	if (x<0 || x > mode->virt.x - mode->visible.x ||
 	    y<0 || y > mode->virt.y - mode->visible.y)
 	     return -1;
 
-	XF86DGASetViewPort(xhook->display, xhook->screen,
+	XF86DGASetViewPort(priv->display, priv->screen,
 			   x, mode->virt.y*vis->d_frame_num + y);
 
 	vis->origin_x=x;
@@ -75,13 +75,13 @@ static int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 */
 static int _GGI_xf86dga_findmode(ggi_visual *vis, int visible_x, int visible_y)
 {
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
 	int i;
 
 	/* Find a suitable XF86VidMode and return it */
-	for(i = 0; i<xhook->num_modes; i++)
-		if(	visible_x == xhook->modes[i].x &&
-			visible_y == xhook->modes[i].y)
+	for(i = 0; i<priv->num_modes; i++)
+		if(	visible_x == priv->modes[i].x &&
+			visible_y == priv->modes[i].y)
 			{ return i; }
 
 	/* mode not found */
@@ -122,7 +122,7 @@ static int _GGI_xf86dga_maskgetshift(int mask)
 
 int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
-	struct Xhooks *xhook;
+	struct Xhooks *priv;
 	XVisualInfo    vinfo;
 	int flags, i, err, id;
 	char sugname[256],args[256];
@@ -132,65 +132,65 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 	if(GGI_xf86dga_checkmode(vis, tm))
 		return -1;
 
-	xhook=LIBGGI_PRIVATE(vis);
+	priv=LIBGGI_PRIVATE(vis);
 
 	_GGI_xf86dga_freedbs(vis);
 
 	/* Set XF86VidMode */
-	XF86VidModeSwitchToMode(xhook->display, xhook->screen,
-		xhook->dgamodes[
+	XF86VidModeSwitchToMode(priv->display, priv->screen,
+		priv->dgamodes[
 			_GGI_xf86dga_findmode(vis, tm->visible.x, tm->visible.y)
 		]);
 
 /* 
  * Not needed. We already have the information.
  *
- * However, for the paranoid, the fields in xhook can be checked 
+ * However, for the paranoid, the fields in priv can be checked 
  * against the information here, and panic if they don't match.
  */
 #if 0
-	XF86DGAGetViewPortSize(xhook->display, xhook->screen, 
+	XF86DGAGetViewPortSize(priv->display, priv->screen, 
 		(int*) &tm->visible.x, (int*) &tm->visible.y);
 	DPRINT("viewport: %dx%d\n", tm->visible.x, tm->visible.y);
 #endif	
 	
 	/* Get all the events */
-	XGrabKeyboard(xhook->display, DefaultRootWindow(xhook->display), 
+	XGrabKeyboard(priv->display, DefaultRootWindow(priv->display), 
 		True, GrabModeAsync, GrabModeAsync, CurrentTime);
 
-	XGrabPointer(xhook->display, DefaultRootWindow(xhook->display),
+	XGrabPointer(priv->display, DefaultRootWindow(priv->display),
 		True, PointerMotionMask | ButtonPressMask | ButtonReleaseMask,
 		GrabModeAsync, GrabModeAsync, None, None, CurrentTime);
 
-	if (xhook->cmap)
-		XFreeColormap(xhook->display,xhook->cmap);
-	if (xhook->cmap2)
-		XFreeColormap(xhook->display,xhook->cmap2);
+	if (priv->cmap)
+		XFreeColormap(priv->display,priv->cmap);
+	if (priv->cmap2)
+		XFreeColormap(priv->display,priv->cmap2);
 
-	XMatchVisualInfo(xhook->display, xhook->screen,
+	XMatchVisualInfo(priv->display, priv->screen,
 			 GT_DEPTH(tm->graphtype),
 			 GT_SCHEME(tm->graphtype) == GT_PALETTE ? PseudoColor
 			 : TrueColor, &vinfo);
 
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
-		xhook->cmap = XCreateColormap(xhook->display,
-				DefaultRootWindow(xhook->display),
+		priv->cmap = XCreateColormap(priv->display,
+				DefaultRootWindow(priv->display),
 				vinfo.visual, AllocAll);
-		xhook->cmap2 = XCreateColormap(xhook->display,
-				DefaultRootWindow(xhook->display),
+		priv->cmap2 = XCreateColormap(priv->display,
+				DefaultRootWindow(priv->display),
 				vinfo.visual, AllocAll);
 
 		DPRINT("%d-bit visual: X-lib colormap allocated %x.\n",
-		       GT_DEPTH(tm->graphtype), xhook->cmap);
+		       GT_DEPTH(tm->graphtype), priv->cmap);
 	} else {
-		xhook->cmap=0;
-		xhook->cmap2=0;
+		priv->cmap=0;
+		priv->cmap2=0;
 	}
 
 	DPRINT("Ready, now taking crash course!\n"); 
 
 	flags = XF86DGADirectGraphics | XF86DGADirectMouse | XF86DGADirectKeyb;
-	XF86DGADirectVideo(xhook->display, xhook->screen, flags);
+	XF86DGADirectVideo(priv->display, priv->screen, flags);
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
@@ -204,7 +204,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 		vis->palette = _ggi_malloc(sizeof(ggi_color) * XLIB_PRIV(vis)->nocols);
 	}
 
-	xhook->pixperframe = ((GT_SIZE(tm->graphtype)*xhook->stride + 7)/8)
+	priv->pixperframe = ((GT_SIZE(tm->graphtype)*priv->stride + 7)/8)
 		* tm->virt.y;
 	vis->d_frame_num = 0;
 	
@@ -215,10 +215,10 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_APPBUFS(vis)[i]->type
 			= GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 		LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write
-			= (unsigned char*)(xhook->fb) + xhook->pixperframe * i;
+			= (unsigned char*)(priv->fb) + priv->pixperframe * i;
 		LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
 		LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
-			= (GT_SIZE(tm->graphtype) * xhook->stride + 7)/8;
+			= (GT_SIZE(tm->graphtype) * priv->stride + 7)/8;
 		LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat
 			= LIBGGI_PIXFMT(vis);
 		DPRINT_MODE("DB: %d, addr: %p, stride: %d\n", i, 
@@ -287,6 +287,21 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
+	/* Tell inputlib about the new window */
+	{
+		gii_event ev;
+		gii_xwin_cmddata_setparam *data
+			= (gii_xwin_cmddata_setparam *) &ev.cmd.data;
+		ev.cmd.size = sizeof(gii_cmd_event);
+		ev.cmd.type = evCommand;
+		ev.cmd.target = priv->inp->origin;
+		ev.cmd.code = GII_CMDCODE_XWINSETPARAM;
+		data->win = DefaultRootWindow(priv->display);
+		data->ptralwaysrel = 1;
+
+		giiEventSend(priv->inp, &ev);
+	}
+
 	return 0;
 }
 
@@ -299,7 +314,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 /**********************************/
 int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
-	struct Xhooks *xhook;
+	struct Xhooks *priv;
 	int err = 0;	/* Flag: if the mode being checked is not found */
 
 	if (vis==NULL) {
@@ -307,9 +322,9 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 		return -1;
 	}
 
-	xhook=LIBGGI_PRIVATE(vis);
+	priv=LIBGGI_PRIVATE(vis);
 
-	if (tm->visible.x == GGI_AUTO) tm->visible.x = xhook->width;
+	if (tm->visible.x == GGI_AUTO) tm->visible.x = priv->width;
 	if (tm->visible.y == GGI_AUTO) tm->visible.y = tm->virt.y;
 
 	if ((tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
@@ -319,13 +334,13 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 	tm->dpp.x = 1;
 	tm->dpp.y = 1;
 
-	if (GT_DEPTH(tm->graphtype) != xhook->depth 
-	    || GT_SIZE(tm->graphtype) != xhook->size) {
+	if (GT_DEPTH(tm->graphtype) != priv->depth 
+	    || GT_SIZE(tm->graphtype) != priv->size) {
 		if (tm->graphtype != GT_AUTO)
 			err = -1;
-		tm->graphtype = GT_CONSTRUCT(xhook->depth,
-		      (xhook->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
-		      xhook->size);
+		tm->graphtype = GT_CONSTRUCT(priv->depth,
+		      (priv->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
+		      priv->size);
 	}
 	
 	/* Try to find a suitable XF86DGA mode. */
@@ -344,9 +359,9 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 
 		sug_x = sug_y = 0x7FFFFFFF;	/* Just the maximum */
 
-		for(i = 0; i<xhook->num_modes; i++) {
-			new_x = xhook->modes[i].x;
-			new_y = xhook->modes[i].y;
+		for(i = 0; i<priv->num_modes; i++) {
+			new_x = priv->modes[i].x;
+			new_y = priv->modes[i].y;
 			if(	new_x >= tm->visible.x &&
 				new_y >= tm->visible.y &&
 				new_x <= sug_x &&
@@ -364,9 +379,9 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 		{
 			sug_x = sug_y = 0;
 
-			for(i = 0; i<xhook->num_modes; i++) {
-				new_x = xhook->modes[i].x;
-				new_y = xhook->modes[i].y;
+			for(i = 0; i<priv->num_modes; i++) {
+				new_x = priv->modes[i].x;
+				new_y = priv->modes[i].y;
 				if(new_x >= sug_x && new_y >= sug_y) {
 					sug_x = new_x;
 					sug_y = new_y;
@@ -378,26 +393,26 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 		tm->visible.y = sug_y;
 	}			
 #endif
-	if (tm->virt.x==GGI_AUTO) tm->virt.x = xhook->width;
+	if (tm->virt.x==GGI_AUTO) tm->virt.x = priv->width;
 	if (tm->virt.y==GGI_AUTO) tm->virt.y = tm->visible.y;
 
 	/* Virtual x-resolution is unchangeable */
-	if(tm->virt.x != xhook->width) {
-		tm->virt.x = xhook->width;
+	if(tm->virt.x != priv->width) {
+		tm->virt.x = priv->width;
 		err = -1;
 	}
-	if (tm->virt.y > xhook->height) {
-		tm->virt.y = xhook->height;
+	if (tm->virt.y > priv->height) {
+		tm->virt.y = priv->height;
 		err = -1;
 	} else if (tm->virt.y < tm->visible.y) {
 		tm->virt.y = tm->visible.y;
 		err = -1;
 	}	
 	
-	if (tm->frames * ((GT_SIZE(tm->graphtype)*xhook->stride + 7)/8) 
-	    * tm->virt.y > xhook->mem_size*1024) {
-		tm->frames = xhook->mem_size*1024 /
-			(((GT_SIZE(tm->graphtype)*xhook->stride + 7)/8)
+	if (tm->frames * ((GT_SIZE(tm->graphtype)*priv->stride + 7)/8) 
+	    * tm->virt.y > priv->mem_size*1024) {
+		tm->frames = priv->mem_size*1024 /
+			(((GT_SIZE(tm->graphtype)*priv->stride + 7)/8)
 			 * tm->virt.y);
 		err = -1;
 	}

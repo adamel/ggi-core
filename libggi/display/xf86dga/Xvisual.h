@@ -47,7 +47,9 @@
 */
 
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/input/xwin.h>
 #include "../common/modelist.h"
+
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
@@ -92,7 +94,9 @@ struct Xhooks {
 	int     bank_size;
 	int     mem_size;
 
-        void *XLibLock;
+	gii_input *inp;
+        
+	void *XLibLock;
 };
 
 /* prototypes

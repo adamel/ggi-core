@@ -559,10 +559,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 		     KeyPressMask | KeyReleaseMask |
 		     ButtonPressMask | ButtonReleaseMask |
 		     EnterWindowMask | LeaveWindowMask |
-#ifndef GGI_DGA_TARGET
-		     ExposureMask |
-#endif
-		     PointerMotionMask);
+		     ExposureMask | PointerMotionMask);
 
 #ifdef GGI_XLIB_TARGET
 	/* Turn on backing store */
