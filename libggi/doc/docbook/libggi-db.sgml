@@ -126,7 +126,7 @@ and it is released by calling <function/ggiResourceRelease/.
 
 <para>
 You can determine whether the DirectBuffer needs to be acquired by using
-<function/ggiResourceMustAcquire/
+<function/ggiResourceMustAcquire/.
 </para>
 
 <para>
@@ -332,8 +332,9 @@ You're on your own now.
 <para>
 DirectBuffers where <function/ggiResourceMustAcquire/ is true need to be
 'acquired' (i.e. locked) before using.  An acquire is done by using
-<xref linkEnd="ggiResourceAcquire"> and is released by calling
-<function/ggiResourceRelease/.
+<function/ggiResourceAcquire/ and is released by calling
+<function/ggiResourceRelease/.  
+(See <xref linkend="ggiResourceAcquire">.)
 
 Beware that the <structfield/read/, <structfield/write/ and
 <structfield/stride/ fields of the DirectBuffer may be changed by an

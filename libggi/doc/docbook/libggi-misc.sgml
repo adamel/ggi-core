@@ -89,8 +89,8 @@ effect.
 </para>
 <para>
 To make sure that all pending graphics operations are actually done and
-the screen is updated, you need to call <xref linkend="ggiFlush">.
-(<function/ggiFlush/ is not needed in synchronous mode.)
+the screen is updated, you need to call <link linkend="ggiFlush">
+<function/ggiFlush/</link>.  This call is not needed in synchronous mode.)
 </para>
 </listitem>
 </itemizedlist>

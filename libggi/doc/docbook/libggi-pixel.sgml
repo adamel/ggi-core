@@ -28,9 +28,9 @@ The pixelvalue is represented by the type <type/ggi_pixel/.
 </para>
 
 <para>
-A pixelvalue is usually obtained from a <structname/ggi_color/ by <xref
-linkend="ggiMapColor"> or read from the visual by <link
-linkend="ggiDrawPixel"><function/ggiGetPixel/</link>.
+A pixelvalue is usually obtained from a <structname/ggi_color/ by 
+<link linkend="ggiMapColor"><function/ggiMapColor/</link> or read from
+the visual by <link linkend="ggiDrawPixel"><function/ggiGetPixel/</link>.
 </para>
 
 <para>
@@ -409,8 +409,9 @@ error code. </para>
 <para>
 The <structname/ggi_pixelformat/ structure describes the format of a
 <type/ggi_pixel/.  An application would use this if it wanted to
-directly output pixelvalues, rather than calling <xref
-linkend="ggiMapColor"> or <function/ggiPackColors/ to convert a
+directly output pixelvalues, rather than calling <link
+linkend="ggiMapColor"><function/ggiMapColor/</link> or 
+<function/ggiPackColors/ to convert a
 <structname/ggi_color/ to a <type/ggi_pixel/ value.  
 </para>
 
@@ -420,8 +421,8 @@ specifically request at mode setting, there is no other way to change
 the parameters of <structname/ggi_pixelformat/.  An application must not
 assume the presence of any particular pixelformat.  If the application
 cannot handle a particular pixelformat, it should fall back on
-<function/ggiMapColor/, <function/ggiPackColors/ or <xref
-linkend="ggiCrossBlit">.
+<function/ggiMapColor/, <function/ggiPackColors/ or 
+<link linkend="ggiCrossBlit"><function/ggiCrossBlit/</link>.
 </para>
 
 <programlisting>

@@ -2,28 +2,35 @@
 <!ENTITY dbstyle PUBLIC "-//Norman Walsh//DOCUMENT DocBook HTML Stylesheet//EN" CDATA DSSSL>
 ]>
 
-<!-- stolen from Brian Julin's GGPG stylesheet -->
+<!-- parts stolen from Brian Julin's GGPG stylesheet -->
 
 <style-sheet>
 <style-specification use="docbook">
 <style-specification-body>
 
-(define %use-id-as-filename%
-  ;; Use ID attributes as name for component HTML files?
-  #t)
+;; Use ID attributes as name for component HTML files?
+(define %use-id-as-filename% #t)
 
-(define %html-ext%
-  ".html")
+;; Default extension for generated HTML files
+(define %html-ext% ".html")
 
-(define ($mycomment-seq$)
-    (make element gi: "I"
-	  attributes: '(("CLASS" "COMMENT"))
-	  (make sequence
-		(literal "Comment: ")
-		(process-children))))
+;; Display comments in documentation
+(element comment
+	 (make element gi: "I"
+	       attributes: '(("CLASS" "COMMENT"))
+	       (make sequence
+		     (literal "Comment: ")
+		     (process-children))))
 
-(element comment ($mycomment-seq$))
+;; Some literals should be quoted so text browsers can see them.
+(define ($quoted-mono-seq$)
+  (make sequence
+	(literal (gentext-start-quote))
+	($mono-seq$)
+	(literal (gentext-end-quote))))
 
+(element literal ($quoted-mono-seq$))
+(element computeroutput ($quoted-mono-seq$))
 
 </style-specification-body>
 </style-specification>
