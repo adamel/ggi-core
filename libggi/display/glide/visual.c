@@ -71,8 +71,10 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		free(priv);
 		return GGI_DL_ERROR;
 	}
-	if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
-		vis->input = giiJoinInputs(vis->input, inp);
+	if (priv->on_linux_cons) {
+		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
+			vis->input = giiJoinInputs(vis->input, inp);
+		}
 	}
 
 	/* Prevent 3DFX splash-screen from being displayed */
