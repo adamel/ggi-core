@@ -1,3 +1,30 @@
+1999-12-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	No need to check for linux/joystick.h in LibGGI.
+
+	* ggi/visual.c:
+	Free vis->palette here so targets don't have to.
+	Targets freeing vis->palette must set it to NULL afterwards.
+
+	* display/X/mode.inc, display/fbdev/mode.c, display/file/mode.c, display/memory/mode.c, display/monotext/mode.c, display/palemu/mode.c, display/xf86dga/mode.c:
+	Set vis->palette to NULL after freeing it.
+
+	* display/X/visual.c, display/Xlib/visual.c, display/aa/visual.c, display/svgalib/visual.c, display/xf86dga/visual.c:
+	vis->palette is freed in _ggiDestroyVisual(), no need to do it here.
+
+	* display/memory/mode.c:
+	Use LIBGGI_APPASSERT macro when checking for vis == NULL.
+
+	* display/palemu/palemu.c:
+	Set ph->palette and ph->lookup to NULL after freeing them.
+
+	* display/svaglib/mode.c:
+	Set vis->palette and priv->savepalette to NULL after freeing them.
+
+	* display/tele/mode.c:
+	Check for vis->palette != NULL instead of graphtype == GT_PALETTE.
+
 1999-12-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ggi/dl.c, ggi/visual.c:
