@@ -57,11 +57,8 @@ static void testcase1(void)
 			return;
 		}
 
-#if 0		/* This is too precise. Consider, that the call of ggCurTime() also consumes time... */
 		actual_pause = (now.tv_sec - prev.tv_sec) * 1000000 + (now.tv_usec - prev.tv_usec);
-#endif
-		actual_pause = (now.tv_sec - prev.tv_sec) * 1000000;
-		if (actual_pause != expected_pause) {
+		if (actual_pause < expected_pause) {
 			printfailure("expected pause: %i nanoseconds\n"
 					"actual pause: %i nanoseconds\n"
 					"ggUSlumber() probably incorrect implemented\n",
