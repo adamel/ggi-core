@@ -294,6 +294,7 @@ enum ggiGA_storage_type {
 
 	/* Offboard storage in swap or RAM. */
 	GA_STORAGE_VIRT =		0x00000002,
+	GA_STORAGE_SWAP =		0x00000002,
 
 	/* Data is stored in a physical RAM buffer */
 	GA_STORAGE_RAM =		0x00000004,
