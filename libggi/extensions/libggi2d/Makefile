@@ -52,9 +52,9 @@ $(LIBGGI2DCONF):: templates/libggi2d.conf.templ
 	cat templates/libggi2d.conf.templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" > libggi2d.conf
 
 install::
-	$(MKDIR) $(INST_CONFIG)
-	$(MKDIR) $(INST_LIB)
-	$(MKDIR) $(INST_INCLUDE)
+	$(MKDIRTREE) $(INST_CONFIG)
+	$(MKDIRTREE) $(INST_LIB)
+	$(MKDIRTREE) $(INST_INCLUDE)
 ifeq ($(OS),IRIX)
 	install -F $(INST_CONFIG) libggi2d.conf
 	install -F $(INST_LIB) $(SHLIB)

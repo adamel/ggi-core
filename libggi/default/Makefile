@@ -36,5 +36,5 @@ endif
 include $(LIBGGI_TOPLEVEL)/Makerules
 
 install::
-	$(MKDIR) $(INST_DLL)/default
+	$(MKDIRTREE) $(INST_DLL)/default
 	$(INSTALL) $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/default

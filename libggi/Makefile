@@ -68,8 +68,8 @@ $(_SHLIBLDLIBS) $(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS:-Wl,-hidden= )
 endef
 endif
 
-$(LIBGGICONF):: templates/libggi.conf.templ
-	cat templates/libggi.conf.templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > libggi.conf
+$(LIBGGICONF):: templates/$(LIBGGICONF).templ
+	cat templates/$(LIBGGICONF).templ | sed -e "s|CONFDIR|$(CONFDIR)|g" -e "s|GGIDIR|$(PREFIX)/lib/ggi|g" -e "s|DLLEXT|$(DLLEXT)|g" > $(LIBGGICONF)
 
 $(SHLIBGGI):: $(SHLIBOBJECTS)
 ifndef HOST_LIBGGI_RULE
@@ -82,9 +82,9 @@ else
 endif
 
 install::
-	$(MKDIR) $(INST_CONFIG)
+	$(MKDIRTREE) $(INST_CONFIG)
 	rm -rf $(INST_INCLUDE)/*.h $(INST_INCLUDE)/internal
-	$(MKDIR) $(INST_INCLUDE)/internal/libggi
+	$(MKDIRTREE) $(INST_INCLUDE)/internal/libggi
 	$(INSTALL) libggi.conf $(INST_CONFIG)
 	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)

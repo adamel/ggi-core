@@ -39,5 +39,5 @@ SUBDIRS = $(DISPLAY_TARGETS)
 include $(LIBGGI_TOPLEVEL)/Makerules
 
 install::
-	$(MKDIR) $(INST_DLL)/display
+	$(MKDIRTREE) $(INST_DLL)/display
 	$(INSTALL) $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/display

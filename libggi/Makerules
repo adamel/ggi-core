@@ -105,9 +105,9 @@ AR      =ar
 STRIP   =strip
 MAKE    =$(word 1,$($(OS)make) make)
 RM      =rm -f
-MKDIR   =$(TOPLEVEL)/config/scripts/mkdirtree
-INSTALL =$(TOPLEVEL)/config/scripts/install
-LDCONFIG=$($(OS)LDCONFIG)
+MKDIRTREE = $(TOPLEVEL)/config/scripts/mkdirtree
+INSTALL   = $(TOPLEVEL)/config/scripts/install
+LDCONFIG  = $($(OS)LDCONFIG)
 
 %.s: %.c
 	echo _______THIS: $(CC) :THIS______
@@ -153,7 +153,7 @@ $(SHBINS):: %: %.$(SHBINOBEXT)
 $(PATCHLIB):: $(PATCHLIBOBJS)
 	$(SHBINLINKER) $(SHBINCFLAGS) $(CFLAGS) -o $@ $(PATCHLIBOBJS)
 
-rmfiles=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
+rmfiles+=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
 	  $(wildcard $(DLLDIR)/$(DIR).$(DLLEXT) libggi.$(DLLEXT) core *~ ) \
 	  $(wildcard $(SHLIB) $(EXPORTSFILE) $(SHLIBGGI_A) $(EXTRARMFILES) ) \
 	  $(wildcard $(SHBIN) $(SHBINS) $(SHLIBOBJECTS) $(SHBINOBJECTS)  ) \

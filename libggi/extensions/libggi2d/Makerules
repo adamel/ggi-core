@@ -93,7 +93,7 @@ AR      =ar
 STRIP   =strip
 MAKE    =$(word 1,$($(OS)make) make)
 RM      =rm -f
-MKDIR   =$($(OS)MKDIR)
+MKDIRTREE   =$($(OS)MKDIRTREE)
 LDCONFIG=$($(OS)LDCONFIG)
 
 %.s: %.c
