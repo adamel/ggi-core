@@ -69,7 +69,7 @@ int GGI_trueemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		return 0;
 		
 	case 4: strcpy(apiname, "generic-pseudo-stubs");
-		sprintf(arguments, "%p", TRUEEMU_PRIV(vis)->parent);
+		sprintf(arguments, "%p", (void *)TRUEEMU_PRIV(vis)->parent);
 		return 0;
 	}
 
