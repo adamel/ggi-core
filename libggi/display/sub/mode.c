@@ -22,18 +22,7 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <dlfcn.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <sys/ioctl.h>
-#include <sys/mman.h>
-
 #include "ggi-dl.h"
-#include "internal.h"
-#include "debug.h"
 #include "SubVisual.h"
 
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
