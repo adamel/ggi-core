@@ -641,6 +641,7 @@ do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	ggi_graphtype gt = mode->graphtype;
 	ggi_mode oldmode = *mode;
+	int xdpp, ydpp;
 	int maxframes;
 	int err = 0, ret;
 
@@ -692,14 +693,19 @@ do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 
 	mode->graphtype = _GGIhandle_gtauto(gt);
 
-	if (mode->dpp.x == GGI_AUTO) {
-		mode->dpp.x = (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
-		     FB_KLUDGE_FONTX : 1;
+	xdpp = (GT_SCHEME(mode->graphtype) == GT_TEXT) ? FB_KLUDGE_FONTX : 1;
+	ydpp = (GT_SCHEME(mode->graphtype) == GT_TEXT) ? FB_KLUDGE_FONTY : 1;
+	if ((mode->dpp.x != xdpp && mode->dpp.x != GGI_AUTO) ||
+	    (mode->dpp.y != ydpp && mode->dpp.y != GGI_AUTO)) {
+		err = -1;
 	}
-	if (mode->dpp.y == GGI_AUTO) {
-		mode->dpp.y = (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
-		     FB_KLUDGE_FONTY : 1;
+	mode->dpp.x = xdpp;
+	mode->dpp.y = ydpp;
+
+	if (mode->size.x != GGI_AUTO || mode->size.y != GGI_AUTO) {
+		err = -1;
 	}
+	mode->size.x = mode->size.y = GGI_AUTO;
 
 	if (mode->frames == GGI_AUTO) {
 		mode->frames = 1;

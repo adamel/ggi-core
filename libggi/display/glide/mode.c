@@ -589,10 +589,16 @@ int GGI_glide_checkmode(ggi_visual *vis, ggi_mode *tm)
 		err = -1;
 	}
 
-        if(     (tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
-                (tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO))
-                { err = -1; }
-        tm->dpp.x = tm->dpp.y = 1;
+	if ((tm->dpp.x != 1 && tm->dpp.x != GGI_AUTO) ||
+	    (tm->dpp.y != 1 && tm->dpp.y != GGI_AUTO)) {
+		err = -1;
+	}
+	tm->dpp.x = tm->dpp.y = 1;
+
+	if (tm->size.x != GGI_AUTO || tm->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	tm->size.x = tm->size.y = GGI_AUTO;
 
 	if (GT_SCHEME(tm->graphtype) != GT_TRUECOLOR
 	    && GT_SCHEME(tm->graphtype) != GT_AUTO) {

@@ -363,17 +363,23 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 	if(tm->frames==GGI_AUTO)
 		tm->frames = 1;
 
+	if (tm->size.x != GGI_AUTO || tm->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	tm->size.x = tm->size.y = GGI_AUTO;
+
 	for(i = 0; i < priv->numvis; i++) {
 		/* Note that we don't use ggiCheckMode() since we don't want 
 		   GGI_AUTO to be substituted by GGI_DEFMODE values */
 		   
 		sugmode.frames = priv->use_db ? 1 : tm->frames;
-		sugmode.visible.x=priv->vis_sizes[i].x;
-		sugmode.visible.y=priv->vis_sizes[i].y;
-		sugmode.virt.x=sugmode.virt.y=GGI_AUTO;
-		sugmode.size.x=sugmode.size.y=GGI_AUTO;
-		sugmode.graphtype=tm->graphtype;
-		sugmode.dpp=tm->dpp;
+		sugmode.visible.x = priv->vis_sizes[i].x;
+		sugmode.visible.y = priv->vis_sizes[i].y;
+		sugmode.virt.x = sugmode.virt.y = GGI_AUTO;
+		sugmode.size.x = sugmode.size.y = GGI_AUTO;
+		sugmode.graphtype = tm->graphtype;
+		sugmode.dpp  = tm->dpp;
+		sugmode.size = tm->size;
 
 		err = ggiCheckMode(priv->vislist[i], &sugmode);
 		if (err) {

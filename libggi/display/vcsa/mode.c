@@ -135,56 +135,56 @@ int GGI_vcsa_checkmode(ggi_visual *vis, ggi_mode *mode)
 		GT_SETSIZE(mode->graphtype, 16);
 	}
 
-
 	/* handle GGI_AUTO in ggi_mode */
+	if ((mode->dpp.x != 1 && mode->dpp.x != GGI_AUTO) ||
+	    (mode->dpp.y != 1 && mode->dpp.y != GGI_AUTO)) {
+		err = -1;
+	}
+	mode->dpp.x = mode->dpp.y = 1;
 
-	if (mode->dpp.x == GGI_AUTO) {
-		mode->dpp.x = 1;
+	if (mode->size.x != GGI_AUTO || mode->size.y != GGI_AUTO) {
+		err = -1;
 	}
-	if (mode->dpp.y == GGI_AUTO) {
-		mode->dpp.y = 1;
-	}
+	mode->size.x = mode->size.y = GGI_AUTO;
 
 	_GGIhandle_ggiauto(mode, priv->width, priv->height);
 
-
 	/* now check stuff */
-
 	err = 0;
 
 	if (GT_SCHEME(mode->graphtype) != GT_TEXT) {
 		GT_SETSCHEME(mode->graphtype, GT_TEXT);
-		err--;
+		err = -1;
 	}
 	if (GT_DEPTH(mode->graphtype) != 4) {
 		GT_SETDEPTH(mode->graphtype, 4);
-		err--;
+		err = -1;
 	}
 	if (GT_SIZE(mode->graphtype) != 16) {
 		GT_SETSIZE(mode->graphtype, 16);
-		err--;
+		err = -1;
 	}
 
 	if (mode->visible.x != priv->width) {
 		mode->visible.x = priv->width;
-		err--;
+		err = -1;
 	}
 	if (mode->visible.y != priv->height) {
 		mode->visible.y = priv->height;
-		err--;
+		err = -1;
 	}
 	if (mode->virt.x != priv->width) {
 		mode->virt.x = priv->width;
-		err--;
+		err = -1;
 	}
 	if (mode->virt.y != priv->height) {
 		mode->virt.y = priv->height;
-		err--;
+		err = -1;
 	}
 
 	if (mode->frames != 1) {
 		mode->frames = 1;
-		err--;
+		err = -1;
 	}
 		
 	GGIDPRINT_MODE("display-vcsa: result %d %dx%d#%dx%dF%d[0x%02x]\n",

@@ -206,45 +206,54 @@ int GGI_memory_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_memory_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	int err=0;
-
-	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL)
-		return -1;
-
+	int err = 0;
 
 	/* handle AUTO */
-
 	_GGIhandle_ggiauto(mode, 640, 400);
 
 	mode->graphtype = _GGIhandle_gtauto(mode->graphtype);
 
-
 	/* do some checks */
-
 	if (GT_SIZE(mode->graphtype) < 8) {
 	
 		int align = 8 / GT_SIZE(mode->graphtype);
 
 		if (mode->visible.x % align != 0) {
 			mode->visible.x += align-(mode->visible.x % align);
-			err--;
+			err = -1;
 		}
 		
 		if (mode->virt.x % align != 0) {
 			mode->virt.x += align-(mode->virt.x % align);
-			err--;
+			err = -1;
 		}
 	}
 	
 	if (mode->virt.x < mode->visible.x) {
 		mode->virt.x = mode->visible.x;
-		err--;
+		err = -1;
 	}
 
 	if (mode->virt.y < mode->visible.y) {
 		mode->virt.y = mode->visible.y;
-		err--;
+		err = -1;
 	}
+
+	if (mode->frames != 1 && mode->frames != GGI_AUTO) {
+		err = -1;
+	}
+	mode->frames = 1;
+
+	if ((mode->dpp.x != 1 && mode->dpp.x != GGI_AUTO) ||
+	    (mode->dpp.y != 1 && mode->dpp.y != GGI_AUTO)) {
+		err = -1;
+	}
+	mode->dpp.x = mode->dpp.y = 1;
+
+	if (mode->size.x != GGI_AUTO || mode->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	mode->size.x = mode->size.y = GGI_AUTO;
 
 	return err;	
 }
@@ -253,9 +262,6 @@ int GGI_memory_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	ggi_mode mymode;
 	GGIDPRINT("display-memory: GGIgetmode(%p,%p)\n", vis, mode);
-
-	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL)
-		return -1;
 
 	memcpy(&mymode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 	if (MEMORY_PRIV(vis)->inputbuffer) {

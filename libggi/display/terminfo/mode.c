@@ -210,8 +210,9 @@ int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 	_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
 	LIBGGI_PRIVBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 	LIBGGI_PRIVBUFS(vis)[0]->frame = 0;
-	LIBGGI_PRIVBUFS(vis)[0]->read  =
-	LIBGGI_PRIVBUFS(vis)[0]->write = _ggi_malloc(LIBGGI_FB_SIZE(tm));
+	LIBGGI_PRIVBUFS(vis)[0]->read 
+		= LIBGGI_PRIVBUFS(vis)[0]->write
+		= _ggi_malloc(LIBGGI_FB_SIZE(tm));
 	LIBGGI_PRIVBUFS(vis)[0]->layout = blPixelLinearBuffer;
 	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.stride = tm->virt.x * GT_SIZE(tm->graphtype) / 8;
 	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
@@ -224,34 +225,54 @@ int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 int GGI_terminfo_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
 	struct TIhooks *priv = LIBGGI_PRIVATE(vis);
+	int xdpp, ydpp;
 	int err = 0;
 
-	_terminfo_select_screen(priv->scr);
-	if (tm->dpp.x == GGI_AUTO) tm->dpp.x = 8;
-	if (tm->dpp.y == GGI_AUTO) tm->dpp.y = 8;
-	if (tm->visible.x > COLS
-	    || tm->visible.y > LINES) {
+	if (tm->frames != 1 && tm->frames != GGI_AUTO) {
 		err = -1;
 	}
-	/* FIXME!!!
-	   we should also take into account the number of pages desired. */
+	tm->frames = 1;
+
+	xdpp = ydpp = 8;
+	if ((tm->dpp.x != xdpp && tm->dpp.x != GGI_AUTO) ||
+	    (tm->dpp.y != ydpp && tm->dpp.y != GGI_AUTO)) {
+		err = -1;
+	}
+	tm->dpp.x = xdpp;
+	tm->dpp.y = ydpp;
+
+	if (tm->size.x != GGI_AUTO || tm->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	tm->size.x = tm->size.y = GGI_AUTO;
+
+	_terminfo_select_screen(priv->scr);
+	if (tm->visible.x != COLS || tm->visible.y != LINES) {
+		err = -1;
+	}
 	tm->visible.x = COLS;
 	tm->visible.y = LINES;
 	_terminfo_release_screen();
-	if (tm->virt.x < tm->visible.x) tm->virt.x = tm->visible.x;
-	if (tm->virt.y < tm->visible.y) tm->virt.y = tm->visible.y;
-	tm->frames = (tm->virt.x / tm->visible.x)
-		* (tm->virt.y / tm->visible.y);
+
+	if (tm->virt.x < tm->visible.x) {
+		tm->virt.x = tm->visible.x;
+		err = -1;
+	}
+	if (tm->virt.y < tm->visible.y) {
+		tm->virt.y = tm->visible.y;
+		err = -1;
+	}
+
 	if (tm->graphtype != GT_TEXT16 && tm->graphtype != GT_TEXT32) {
 		tm->graphtype = GT_TEXT16;
 		err = -1;
 	}
+
 	return err;
 }
 
 int GGI_terminfo_getmode(ggi_visual *vis, ggi_mode *tm)
 {
-	if ( vis == NULL ) return -1;
 	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
 	GGIDPRINT("display-terminfo: getmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
 		tm->graphtype,

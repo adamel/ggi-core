@@ -214,10 +214,6 @@ int GGI_lcd823_checkmode(ggi_visual *vis, ggi_mode *mode)
 		mode->graphtype = GT_8BIT;
 		err = -1;
 	}
-	if (mode->frames > 1) {
-		mode->frames = 1;
-		err = -1;
-	}
 	if (mode->virt.x != mode->visible.x || mode->visible.x != XRES) {
 		mode->virt.x = mode->visible.x = XRES;
 		err = -1;
@@ -226,10 +222,22 @@ int GGI_lcd823_checkmode(ggi_visual *vis, ggi_mode *mode)
 		mode->virt.y = mode->visible.y = YRES;
 		err = -1;
 	}
-	if (mode->dpp.x != 1 || mode->dpp.y != 1) {
-		mode->dpp.x = mode->dpp.y = 1;
+
+	if (mode->frames != 1 && mode->frames != GGI_AUTO) {
 		err = -1;
 	}
+	mode->frames = 1;
+
+	if ((tm->dpp.x != 1 && tm->dpp.x != GGI_AUTO) ||
+	    (tm->dpp.y != 1 && tm->dpp.y != GGI_AUTO)) {
+		err = -1;
+	}
+	tm->dpp.x = tm->dpp.y = 1;
+
+	if (tm->size.x != GGI_AUTO || tm->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	tm->size.x = tm->size.y = GGI_AUTO;
 
 	GGIDPRINT_MODE("display-lcd823: result %d %dx%d#%dx%dF%d[0x%02x]\n",
 		       err, mode->visible.x, mode->visible.y,

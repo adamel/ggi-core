@@ -300,17 +300,21 @@ int GGI_monotext_checkmode(ggi_visual *vis, ggi_mode *mode)
 	    mode->visible.y = mode->virt.y;
 	}
 
-	if (mode->dpp.x == GGI_AUTO) {
-		mode->dpp.x = 1;
+	if (mode->frames != 1 && mode->frames != GGI_AUTO) {
+		err = -1;
 	}
+	mode->frames = 1;
 
-	if (mode->dpp.y == GGI_AUTO) {
-		mode->dpp.y = mode->dpp.x;
+	if ((mode->dpp.x != 1 && mode->dpp.x != GGI_AUTO) ||
+	    (mode->dpp.y != 1 && mode->dpp.y != GGI_AUTO)) {
+		err = -1;
 	}
+	mode->dpp.x = mode->dpp.y = 1;
 
-	if (mode->frames == GGI_AUTO) {
-		mode->frames = 1;
+	if (mode->size.x != GGI_AUTO || mode->size.y != GGI_AUTO) {
+		err = -1;
 	}
+	mode->size.x = mode->size.y = GGI_AUTO;
 
 	/* Check stuff */
 	if (mode->graphtype != GT_8BIT) {

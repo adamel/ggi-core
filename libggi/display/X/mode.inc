@@ -197,6 +197,7 @@ int GGI_X_checkmode(ggi_visual *vis, ggi_mode *tm)
 {
 	XVisualInfo vinfo;      /* Dummy here */
 	ggi_x_priv *priv;
+	int xsize, ysize;
 	int err = 0;
 
 	LIBGGI_APPASSERT(vis != NULL, "GGIcheckmode: Visual == NULL");
@@ -248,6 +249,19 @@ int GGI_X_checkmode(ggi_visual *vis, ggi_mode *tm)
 		err = -1;
 	}
 	tm->dpp.x = tm->dpp.y = 1;
+
+	xsize = tm->visible.x
+		* DisplayWidthMM(priv->xwin.x.display, priv->xwin.x.screen)
+		/ DisplayWidth(priv->xwin.x.display, priv->xwin.x.screen);
+	ysize = tm->visible.y
+		* DisplayHeightMM(priv->xwin.x.display, priv->xwin.x.screen)
+		/ DisplayHeight  (priv->xwin.x.display, priv->xwin.x.screen);
+	if ((tm->size.x != xsize && tm->size.x != GGI_AUTO) ||
+	    (tm->size.y != ysize && tm->size.y != GGI_AUTO)) {
+		err = -1;
+	}
+	tm->size.x = xsize;
+	tm->size.y = ysize;
 
 	if (_GGIbasiccheck(vis,tm,&vinfo) != 0) err = -1;
 
@@ -688,12 +702,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 	XSync(priv->xwin.x.display, 0);	
 	GGIDPRINT_MODE("X: Sync done\n");
 
-	tm->size.x=tm->visible.x*DisplayWidthMM (priv->xwin.x.display, priv->xwin.x.screen)
-				/DisplayWidth   (priv->xwin.x.display, priv->xwin.x.screen);
-	tm->size.y=tm->visible.y*DisplayHeightMM(priv->xwin.x.display, priv->xwin.x.screen)
-				/DisplayHeight  (priv->xwin.x.display, priv->xwin.x.screen);
-
-	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
+	memcpy(LIBGGI_MODE(vis), tm, sizeof(ggi_mode));
 
 	rc = _GGIdomode(vis);
 	

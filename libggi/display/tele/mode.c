@@ -211,41 +211,39 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 	ggi_tele_priv *priv = TELE_PRIV(vis);
 	TeleCmdOpenData *w;
 	TeleEvent ev;
-
 	int err = 0;
-
 
 	mode->graphtype = _GGIhandle_gtauto(mode->graphtype);
 
 	if (GT_SCHEME(mode->graphtype) & GT_SUB_PACKED_GETPUT) {
-		
 		mode->graphtype &= ~GT_SUB_PACKED_GETPUT;
-		err--;
+		err = -1;
 	}
 
 	if (GT_SIZE(mode->graphtype) != 8) {
-
 		/* !!! FIXME: only 8 bits supported now */
-
 		GGIDPRINT("display-tele: checkmode: Unsupported GT.\n");
 
 		mode->graphtype = GT_8BIT;
-		err--;
+		err = -1;
 	}
 
 	if (mode->visible.x > mode->virt.x) {
 		mode->virt.x = mode->visible.x;
-		err--;
+		err = -1;
 	}
 
 	if (mode->visible.y > mode->virt.y) {
 		mode->virt.y = mode->visible.y;
-		err--;
+		err = -1;
 	}
 
+	if (mode->size.x != GGI_AUTO || mode->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	mode->size.x = mode->size.y = GGI_AUTO;
 
 	/* pass check onto server */
-
 	GGIDPRINT("display-tele: Sending check request...\n");
 
 	w = tclient_new_event(priv->client, &ev, TELE_CMD_CHECK,
@@ -267,14 +265,11 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 	} else if (err < 0) {
 		return err;
 	}
-
 	
 	/* get reply */
-	
 	GGIDPRINT("display-tele: Waiting for reply...\n");
 
 	tele_receive_reply(vis, &ev, TELE_CMD_CHECK, ev.sequence);
-
 
 	GGIDPRINT("display-tele: REPLY %d...\n", (int) w->error);
 

@@ -369,7 +369,8 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
 	ggidga_priv *priv;
-	int err = 0;	/* Flag: if the mode being checked is not found */
+	int xsize, ysize;
+	int err = 0;
 
 	if (vis==NULL) {
 		GGIDPRINT("Visual==NULL\n");
@@ -381,12 +382,20 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 	if (tm->visible.x == GGI_AUTO) tm->visible.x = priv->width;
 	if (tm->visible.y == GGI_AUTO) tm->visible.y = tm->virt.y;
 
-	if ((tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
-	    (tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO)) {
+	if ((tm->dpp.x != 1 && tm->dpp.x != GGI_AUTO) ||
+	    (tm->dpp.y != 1 && tm->dpp.y != GGI_AUTO)) {
 		err = -1;
 	}
-	tm->dpp.x = 1;
-	tm->dpp.y = 1;
+	tm->dpp.x = tm->dpp.y = 1;
+
+	xsize = DisplayWidthMM(priv->x.display, priv->x.screen);
+	ysize = DisplayHeightMM(priv->x.display, priv->x.screen);
+	if ((tm->size.x != xsize && tm->size.x != GGI_AUTO) ||
+	    (tm->size.y != ysize && tm->size.y != GGI_AUTO)) {
+		err = -1;
+	}
+	tm->size.x = xsize;
+	tm->size.y = ysize;
 
 	if (GT_DEPTH(tm->graphtype) != priv->depth 
 	    || GT_SIZE(tm->graphtype) != priv->size) {

@@ -380,57 +380,58 @@ int GGI_file_resetmode(ggi_visual *vis)
 int GGI_file_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
 	/* ggi_file_priv *priv = FILE_PRIV(vis); */
-
 	int err = 0;
-
-	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL) {
-		return -1;
-	}
 
 	GGIDPRINT_MODE("display-file: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
 
-
 	/* handle GT_AUTO and GGI_AUTO */
-
 	_GGIhandle_ggiauto(mode, 320, 200);
 
 	mode->graphtype = _GGIhandle_gtauto(mode->graphtype);
 
-
 	/* do some checks */
-
-	if (mode->frames != 1) {
-		mode->frames = 1;
-		err--;
-	}
-
 	if (GT_SIZE(mode->graphtype) < 8) {
-	
 		int align = 8 / GT_SIZE(mode->graphtype);
 
 		if (mode->visible.x % align != 0) {
 			mode->visible.x += align-(mode->visible.x % align);
-			err--;
+			err = -1;
 		}
 		
 		if (mode->virt.x % align != 0) {
 			mode->virt.x += align-(mode->virt.x % align);
-			err--;
+			err = -1;
 		}
 	}
 	
 	if (mode->virt.x < mode->visible.x) {
 		mode->virt.x = mode->visible.x;
-		err--;
+		err = -1;
 	}
 
 	if (mode->virt.y < mode->visible.y) {
 		mode->virt.y = mode->visible.y;
-		err--;
+		err = -1;
 	}
+
+	if (mode->frames != 1 && mode->frames != GGI_AUTO) {
+		err = -1;
+	}
+	mode->frames = 1;
+
+	if ((mode->dpp.x != 1 && mode->dpp.x != GGI_AUTO) ||
+	    (mode->dpp.y != 1 && mode->dpp.y != GGI_AUTO)) {
+		err = -1;
+	}
+	mode->dpp.x = mode->dpp.y = 1;
+
+	if (mode->size.x != GGI_AUTO || mode->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	mode->size.x = mode->size.y = GGI_AUTO;
 
 	GGIDPRINT_MODE("display-file: result %d %dx%d#%dx%dF%d[0x%02x]\n",
 			err, mode->visible.x, mode->visible.y,

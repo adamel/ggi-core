@@ -213,11 +213,16 @@ int _GGIcursorycheckmode(ggi_visual *vis, ggi_mode *tm)
 		tm->virt.y = tm->visible.y;
 	}
 
-	if(     (tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
-		(tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO)) {
+	if ((tm->dpp.x != 1 && tm->dpp.x != GGI_AUTO) ||
+	    (tm->dpp.y != 1 && tm->dpp.y != GGI_AUTO)) {
 		err = -1;
 	}
 	tm->dpp.x = tm->dpp.y = 1;
+
+	if (tm->size.x != GGI_AUTO || tm->size.y != GGI_AUTO) {
+		err = -1;
+	}
+	tm->size.x = tm->size.y = GGI_AUTO;
 
 	return err;
 }
