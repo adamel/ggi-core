@@ -78,7 +78,10 @@ static int try_checkmode(ggi_visual *vis, ggi_mode *tm, int count)
 
 	for (cur = priv->vis_list; cur != NULL; cur = cur->next) {
 		err = ggiCheckMode(cur->vis, tm);
-		if (err) return try_checkmode(vis, tm, count);
+		if (err) {
+			try_checkmode(vis, tm, count);
+			return err;
+		}
 	}
 
 	return 0;
