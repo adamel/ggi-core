@@ -26,7 +26,7 @@ struct menu _defaultmenu = {
 	6,{0xffff,0xffff,0xffff}, /* white border */
 	"notitle",{0xffff,0,0}},
 #else
-	{},   /* Window */
+	{NULL },   /* Window */
 #endif
 	1,{{"firstentry"}},
 	{0xffff,0xffff,0x0000}, /* entry */
@@ -264,8 +264,10 @@ int do_menu(struct menu * m , int selected)
 					break;
 				default: 
 /*printf("unknown sym=%4x code=%4x\n",ev.key.sym,ev.key.code);*/
+					break;
 				}
 			default: /*printf("can't handle this event yet.\n");*/
+				break;
 			}
 		}
 

@@ -27,11 +27,11 @@ void chessboardone(ggi_visual_t vis,
                  
 void stripevert(ggi_visual_t vis,
 		int x1,int y1,int x2,int y2,
-		ggi_pixel col1, ggi_pixel col2, uint s);
+		ggi_pixel col1, ggi_pixel col2, unsigned int s);
 
 void stripehor(ggi_visual_t vis,
 	       int x1,int y1,int x2,int y2,
-	       ggi_pixel col1, ggi_pixel col2,uint s);
+	       ggi_pixel col1, ggi_pixel col2,unsigned int s);
 
 void starone(ggi_visual_t vis,
 	     int x1,int y1,int x2,int y2,

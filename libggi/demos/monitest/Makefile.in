@@ -1,0 +1,13 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SHBINLDLIBS = $(GGILIBS)
+
+SOURCES = drawlib.c pattern.c menu.c window.c ggitext.c \
+	resolution.c monitest.c 
+
+SHBIN = monitest
+
+include ${top_srcdir}/Makerules

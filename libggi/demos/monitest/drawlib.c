@@ -73,7 +73,7 @@ void chessboardone(ggi_visual_t vis,int x1,int y1,int x2,int y2,ggi_pixel col1, 
 
 }
                  
-void stripevert(ggi_visual_t vis,int x1,int y1,int x2,int y2,ggi_pixel col1, ggi_pixel col2, uint s)
+void stripevert(ggi_visual_t vis,int x1,int y1,int x2,int y2,ggi_pixel col1, ggi_pixel col2, unsigned int s)
 {
 	int x,xi;
 	ASSERT(s>0);
@@ -89,7 +89,7 @@ void stripevert(ggi_visual_t vis,int x1,int y1,int x2,int y2,ggi_pixel col1, ggi
 	}
 }
 
-void stripehor(ggi_visual_t vis,int x1,int y1,int x2,int y2,ggi_pixel col1, ggi_pixel col2,uint s)
+void stripehor(ggi_visual_t vis,int x1,int y1,int x2,int y2,ggi_pixel col1, ggi_pixel col2,unsigned int s)
 {
 	int y,yi;
 	ASSERT(s>0);

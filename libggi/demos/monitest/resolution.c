@@ -19,7 +19,7 @@
 
 void resolution(ggi_visual_t vis)
 {
-	uint xmax,ymax;
+	unsigned int xmax,ymax;
 	ggi_mode currmode;
 
 	ggiGetMode(vis,&currmode);
