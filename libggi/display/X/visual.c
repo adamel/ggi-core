@@ -33,7 +33,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/x.h>
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "inroot", "no" },
 	{ "inwin",  "no" },
@@ -44,7 +44,7 @@ static gg_option options[] =
 #define OPT_INWIN	1
 #define OPT_NOINPUT	2
 
-#define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
 void _GGI_X_freedbs(ggi_visual *vis, ggi_x_priv *priv) {
@@ -138,12 +138,14 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	ggi_x_priv *priv;
 	Display *disp;
+	gg_option options[NUM_OPTS];
 	void *lock;
 	int err, i;
 
+	memcpy(options, optlist, sizeof(options));
+
 	if (args) {
-		args = ggParseOptions((char *)args, options,
-				      NUM_OPTIONS);
+		args = ggParseOptions((char *)args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-x: error in arguments.\n");
 			return GGI_EARGINVAL;

@@ -33,7 +33,7 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xlib.h>
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "inroot", "no" },
 	{ "inwin",  "no" },
@@ -44,7 +44,7 @@ static gg_option options[] =
 #define OPT_INWIN	1
 #define OPT_NOINPUT	2
 
-#define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
 static inline Cursor make_cursor(Display *disp)
@@ -101,11 +101,14 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	ggi_xlib_priv *priv;
 	Display *disp;
+	gg_option options[NUM_OPTS];
 	void *lock;
+
+	memcpy(options, optlist, sizeof(options));
 
 	if (args) {
 		args = ggParseOptions((char *)args, options,
-				      NUM_OPTIONS);
+				      NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-xlib: error in arguments.\n");
 			return GGI_EARGINVAL;
