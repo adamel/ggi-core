@@ -24,6 +24,15 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.15  1998/08/11 12:04:59  ajapted
+ *	Overhauled the visual structure for [drw]_frame_num and [rw]_frame, and
+ *	LIBGGI_CUR{READ,WRITE} handling.  Added support for ggi{Get,Set}
+ *	{Display,Read,Write}Frame functions, but no target handles more than 1
+ *	frame yet.  Added the ggiGetOrigin function to complement ggiSetOrigin.
+ *	Added the internal function "seteventmask" which now gets passed on like
+ *	"setflags" does.  Updated fbdev target to handle all the new changes and
+ *	to implement the "ggiGetAPI" function.
+ *	
  *	Revision 1.14  1998/08/10 01:49:47  marcus
  *	Continued adding the new DirectBuffer and pixelformat scheme.
  *	Changed email-addresses to @ggi-project.org ones
@@ -253,6 +262,7 @@ int ggiPackColors(ggi_visual *vis,void *buf,ggi_color *cols,int len)
 int ggiUnpackPixels(ggi_visual *vis,void *buf,ggi_color *cols,int len)
 { return vis->opcolor->unpackpixels(vis,buf,cols,len); }
 
+
 /* Gamma mapping ...
  */
 
@@ -268,10 +278,15 @@ int  ggiGetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap)
 int  ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap)
 { return vis->opcolor->setgammamap(vis,s,len,gammamap); }
 
-/* Origin, Splitline, etc...
+
+/* Origin
  */
 int ggiSetOrigin(ggi_visual *vis,int x,int y)
 { return vis->opdraw->setorigin(vis,x,y); }
+
+int ggiGetOrigin(ggi_visual *vis,int *x, int *y)
+{ *x = vis->origin_x; *y = vis->origin_y; return 0; }
+
 
 /* Generic drawing routines 
  */
@@ -287,7 +302,6 @@ int ggiGetCharSize(ggi_visual *vis, int *width, int *height)
 
 int ggiFillscreen(ggi_visual *vis)
 { return vis->opdraw->fillscreen(vis); }
-
 
 
 int ggiDrawPixel(ggi_visual *vis,int x,int y)
@@ -320,7 +334,6 @@ int ggiGetHLine(ggi_visual *vis,int x,int y,int w,void *buf)
 { return vis->opdraw->gethline(vis,x,y,w,buf); }
 
 
-
 int ggiDrawVLine(ggi_visual *vis,int x,int y,int h)
 { return vis->opdraw->drawvline(vis,x,y,h); }
 
@@ -334,7 +347,6 @@ int ggiGetVLine(ggi_visual *vis,int x,int y,int h,void *buf)
 { return vis->opdraw->getvline(vis,x,y,h,buf); }
 
 
-
 int ggiDrawBox(ggi_visual *vis,int x,int y,int w,int h)
 { return vis->opdraw->drawbox(vis,x,y,w,h); }
 
@@ -343,7 +355,6 @@ int ggiPutBox(ggi_visual *vis,int x,int y,int w,int h,void *buf)
 
 int ggiGetBox(ggi_visual *vis,int x,int y,int w,int h,void *buf)
 { return vis->opdraw->getbox(vis,x,y,w,h,buf); }
-
 
 
 int ggiCopyBox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
@@ -356,4 +367,26 @@ int ggiCrossBlit(ggi_visual *src,int sx,int sy,int w,int h,
   /* Note: We use dst to map the request to, as it will normally be
      the "smarter" device. */
   return dst->opdraw->crossblit(src,sx,sy,w,h,dst,dx,dy); }
+
+
+/* Frames
+ */
+
+int ggiSetDisplayFrame(ggi_visual_t vis, ggi_frame frameno)
+{ return vis->opdraw->setdisplayframe(vis, frameno); }
+
+int ggiSetReadFrame(ggi_visual_t vis, ggi_frame frameno)
+{ return vis->opdraw->setreadframe(vis, frameno); }
+
+int ggiSetWriteFrame(ggi_visual_t vis, ggi_frame frameno)
+{ return vis->opdraw->setwriteframe(vis, frameno); }
+
+ggi_frame ggiGetDisplayFrame(ggi_visual_t vis)
+{ return vis->d_frame_num; }
+
+ggi_frame ggiGetReadFrame(ggi_visual_t vis)
+{ return vis->r_frame_num; }
+
+ggi_frame ggiGetWriteFrame(ggi_visual_t vis)
+{ return vis->w_frame_num; }
 

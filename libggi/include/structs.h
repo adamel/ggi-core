@@ -83,16 +83,6 @@ typedef struct {
 	ggi_directbuffer	**bufs;
 } ggi_db_list;
 
-typedef struct {
-	/* Application visible buffers */
-	ggi_db_list		app;
-
-	/* Internal buffers */
-	ggi_db_list		priv;
-
-	void	*dummy[4];	/* for future expansion */
-} ggi_db_internal;
-
 /* Increment the version number every time you add 
  * new features.
  */
@@ -102,25 +92,18 @@ typedef struct ggi_visual {
 	ggi_mutex	  mutex;	/* Lock when changing.. */
 	struct ggi_visual *next;	/* Next one in the list... */
 
-	int		curframe;	/* Currently active frame */
+	/* Miscellaneous data items [22/40] */
 	ggi_flags	flags;	/* Flags */
 	int		fd;	/* File descriptor of device/fifo/file */
 	int		select_fd;/* Filedescriptor that apps can 
 				     select() on */
 	ggi_event_mask	evmask;
 
-	/* Operation structs [4/10] */
-	struct ggi_visual_opdisplay *opdisplay;	/* Display open/mode setting */
-	struct ggi_visual_opcolor   *opcolor;	/* Color & Palette Ops */
-	struct ggi_visual_opdraw    *opdraw;	/* Drawing operations */
-	struct ggi_visual_opgc      *opgc;	/* GC operations */
-	void  			    *opdummy[6];/* For future expansion */
-
-	/* Some misc data items [11] */
 	ggi_mode	*mode;		/* Current mode */
 	ggi_pixelformat	*pixfmt;	/* Format of the pixels */
 	ggi_gc		*gc;		/* Graphics context */
-	ggi_db_internal	*dblist;	/* List of DBs */
+	ggi_db_list	*app_dbs;	/* List of public DBs */
+	ggi_db_list	*priv_dbs;	/* List of private DBs */
 	void		*evqueue;	/* Event queue */
 	ggi_dlhandle_l	*dlhandle;	/* Handles to dynamic libs */
 	void		*targetpriv;	/* Target private data */
@@ -128,13 +111,33 @@ typedef struct ggi_visual {
 	void		*genericpriv;	/* Generic library private data */
 	void		*hwdrvpriv;	/* HW-driver private data */
 
-	/* Extension stuff */
+	ggi_frame	d_frame_num;	/* Current display frame */
+	ggi_frame	r_frame_num;	/* Current read frame */
+	ggi_frame	w_frame_num;	/* Current write frame */
+	int		origin_x;	/* Current origin */
+	int		origin_y;
+
+	/* Quick access pointers for the linear-* libraries */
+	ggi_directbuffer *r_frame;
+	ggi_directbuffer *w_frame;
+
+	void	*miscdummy[18];		/* For future expansion */
+
+	/* Operation structs [4/10] */
+	struct ggi_visual_opdisplay *opdisplay;	/* Display open/mode setting */
+	struct ggi_visual_opcolor   *opcolor;	/* Color & Palette Ops */
+	struct ggi_visual_opdraw    *opdraw;	/* Drawing operations */
+	struct ggi_visual_opgc      *opgc;	/* GC operations */
+
+	void	*opdummy[6];		/* For future expansion */
+
+	/* Extension stuff [4/10] */
 	int		size;		/* Size of all extensions */
 	ggi_extid	numknownext;
 	ggi_dlhandle_l	*extlib;	/* Dynamic libs from extensions */
 	ggi_extlist	*extlist;	/* Pointer to array of private data */
 
-	void		*dummy[5];	/* For future expansion */
+	void	*extdummy[6];		/* For future expansion */
 } ggi_visual;
 
 #define GGI_DL_ERROR		0x80000000
@@ -197,8 +200,10 @@ struct ggi_visual_opdisplay {
 				    struct timeval *timeout);
 	/* Read a single event */
 	int (*eventread)(ggi_visual *vis, ggi_event *ev, ggi_event_mask mask);
+	/* Set the event mask */
+	int (*seteventmask)(ggi_visual *vis, ggi_event_mask mask);
 
-	void	*dummy_event[3];/* Place holder */
+	void	*dummy_event[2];/* Place holder */
 
 };
 
@@ -275,7 +280,11 @@ struct ggi_visual_opdraw {
 
 	int (*setorigin)(ggi_visual *vis,int x,int y);	
 
-	void	*dummy_fb[7];		/* Place holders */
+	int (*setdisplayframe)(ggi_visual *vis, ggi_frame num);
+	int (*setreadframe)(ggi_visual *vis, ggi_frame num);
+	int (*setwriteframe)(ggi_visual *vis, ggi_frame num);
+
+	void	*dummy_fb[4];		/* Place holders */
 
 /*------- Section: Misc graphics (4/10 slots) -------------*/
 	int (*fillscreen)(ggi_visual *vis);

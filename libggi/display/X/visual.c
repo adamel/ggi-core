@@ -34,17 +34,17 @@
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
 
-	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
 #ifndef NO_SHM
 		if (xhook->shminfo.shmid!=-1) {	
 			XShmDetach(xhook->display, &(xhook->shminfo));
 			DPRINT("Detach\n");
-			if (LIBGGI_DBLIST(vis)->app.bufs[i]->write!=NULL) {
-				shmdt(LIBGGI_DBLIST(vis)->app.bufs[i]->write);
+			if (LIBGGI_APPLIST(vis)->bufs[i]->write!=NULL) {
+				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
 			}
 		}
 #endif
-		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
 }
 
@@ -114,6 +114,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	/* Has Event management */
 	vis->opdisplay->eventpoll=GGIeventpoll;
 	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }

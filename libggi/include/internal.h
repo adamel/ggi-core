@@ -43,6 +43,7 @@ ggi_directbuffer *_ggi_db_get_new(void);
 int _ggi_db_add_buffer(ggi_db_list *dbl, ggi_directbuffer *buf);
 int _ggi_db_del_buffer(ggi_db_list *dbl, int idx);
 int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx);
+ggi_directbuffer *_ggi_db_find_frame(ggi_visual *vis, ggi_frame frameno);
 
 /* dl.c */
 ggi_dlhandle *_ggiOpenDL(ggi_visual *vis,const char *driver,const char *args);
@@ -72,7 +73,6 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGI_EXT(vis,extid)	(vis->extlist[(extid)].private)
 
-#define LIBGGI_CURFRAME(vis)	(vis->curframe)
 #define LIBGGI_FLAGS(vis)	(vis->flags)
 #define LIBGGI_FD(vis)		(vis->fd)
 #define LIBGGI_SELECT_FD(vis)	(vis->select_fd)
@@ -83,11 +83,13 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGI_GC(vis)		(vis->gc)
 #define LIBGGI_GC_FGCOLOR(vis)	(vis->gc->fg_color)
 #define LIBGGI_GC_BGCOLOR(vis)	(vis->gc->bg_color)
-#define LIBGGI_DBLIST(vis)	(vis->dblist)
-#define LIBGGI_APPBUFS(vis)	(vis->dblist->app.bufs)
-#define LIBGGI_PRIVBUFS(vis)	(vis->dblist->priv.bufs)
-#define LIBGGI_CURREAD(vis)	(LIBGGI_APPBUFS(vis)[vis->curframe]->read)
-#define LIBGGI_CURWRITE(vis)	(LIBGGI_APPBUFS(vis)[vis->curframe]->write)
+
+#define LIBGGI_APPLIST(vis)	(vis->app_dbs)
+#define LIBGGI_PRIVLIST(vis)	(vis->priv_dbs)
+#define LIBGGI_APPBUFS(vis)	(LIBGGI_APPLIST(vis)->bufs)
+#define LIBGGI_PRIVBUFS(vis)	(LIBGGI_PRIVLIST(vis)->bufs)
+#define LIBGGI_CURREAD(vis)	(vis->r_frame->read)
+#define LIBGGI_CURWRITE(vis)	(vis->w_frame->write)
 
 #define LIBGGI_EVQUEUE(vis)	(vis->evqueue)
 #define LIBGGI_DLHANDLE(vis)	(vis->dlhandle)

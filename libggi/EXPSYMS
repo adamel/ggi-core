@@ -12,10 +12,11 @@ ggiExtensionUnregister
 ggiExtensionAttach
 ggiExtensionDetach
 ggiIndicateChange
+ggiGetAPI
 
 ggiOpen
 ggiClose
-ggiGetInfo
+ggiGetFlags
 ggiSetFlags
 ggiLoadLibrary
 ggiGetLibraryFunc
@@ -29,16 +30,12 @@ ggiSetTextMode
 ggiCheckTextMode
 ggiSetGraphMode
 ggiCheckGraphMode
+ggiFlush
 
 ggiPrintMode
 ggiSPrintMode
 ggiFPrintMode
 ggiParseMode
-
-ggiFlush
-
-ggiBPP2GT
-ggiGT2BPP
 
 ggiSetGCForeground
 ggiGetGCForeground
@@ -60,6 +57,7 @@ ggiGetGammaMap
 ggiSetGammaMap
 
 ggiSetOrigin
+ggiGetOrigin
 
 _ggiDrawPixel
 _ggiDrawHLine
@@ -85,6 +83,13 @@ ggiGetBox
 ggiCopyBox
 ggiCrossBlit
 
+ggiSetDisplayFrame
+ggiGetDisplayFrame
+ggiSetReadFrame
+ggiGetReadFrame
+ggiSetWriteFrame
+ggiGetWriteFrame
+
 ggiEventPoll
 ggiEventRead
 ggiSetEventMask
@@ -92,11 +97,8 @@ ggiGetEventMask
 ggiKbhit
 ggiGetc
 
+ggiDBGetNumBuffers
 ggiDBGetBuffer
-ggiDBGetLayout
-ggiDBGetPLB
-
-ggiGetAPI
 
 _ggiAddDL
 _ggiSendKGICommand

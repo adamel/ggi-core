@@ -38,41 +38,81 @@
 #include "fbdev.h"
 
 
+static void _GGIfreedbs(ggi_visual *vis) 
+{
+	int i;
+
+	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
+	}
+}
+
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+{
+	strcpy(arguments, "");
+
+	switch(num) {
+
+	case 0:
+		strcpy(apiname, "display-fbdev");
+		return 0;
+
+	case 1:
+		strcpy(apiname, "generic-stubs");
+		return 0;
+
+	case 2:
+		if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_TEXT) {
+			sprintf(apiname, "generic-text-%d",
+				GT_SIZE(LIBGGI_MODE(vis)->graphtype));
+			return 0;
+		} 
+		
+		sprintf(apiname, "generic-linear-%d", 
+			GT_DEPTH(LIBGGI_MODE(vis)->graphtype));
+		return 0;
+	}
+
+	return -1;
+}
+
 static int do_trymmap(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	int size;
+	ggi_mode *m = LIBGGI_MODE(vis);
 
-	if (LIBGGI_FB_LINEAR(vis) != NULL) {
-		munmap(LIBGGI_FB_LINEAR(vis), LIBGGI_FB_LINEAR_SIZE(vis));
-		LIBGGI_FB_LINEAR(vis) = NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
+
+        /* calculate framebuffer size */
+	
+	ff->fb_size = m->virt.x * m->virt.y;
+	ff->fb_size = (ff->fb_size * GT_SIZE(m->graphtype) + 7) / 8;
+	ff->mmap_size = (ff->fb_size + 0x0fff) & ~0x0fff;
+	
+	DPRINT("display-fbdev: Calculated size=%d\n", ff->fb_size);
+
+	ff->fb_ptr = mmap(NULL, ff->mmap_size, PROT_READ | PROT_WRITE, 
+			  MAP_SHARED, LIBGGI_FD(vis), 0);
+
+	DPRINT("display-fbdev: FB_PTR=%p\n", ff->fb_ptr);
+
+	if (ff->fb_ptr == (void *)(-1)) {
+		ff->fb_ptr = NULL;
+		return -1;
 	}
 
-        /* setup defaults for FB width, height, bpp etc. */
-	
-	size = _ggiSetupMode(vis);
 
-	DPRINT("display-fbdev: Calculated size=%d\n", size);
+	/* set up direct buffers */
 
-	if (size > 0) {
+	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 
-		LIBGGI_FB_LINEAR_SIZE(vis) = size;
-	
-		LIBGGI_FB_LINEAR(vis) = ff->fb_ptr = mmap(NULL, 
-			LIBGGI_FB_LINEAR_SIZE(vis), PROT_READ | PROT_WRITE, 
-			MAP_SHARED, LIBGGI_FD(vis), 0);
-
-		DPRINT("display-fbdev: FB=%p\n", LIBGGI_FB_LINEAR(vis));
-
-		if (LIBGGI_FB_LINEAR(vis) == (void *)(-1)) {
-			LIBGGI_FB_LINEAR(vis) = NULL;
-			LIBGGI_FB_LINEAR_SIZE(vis) = 0;
-
-			return -1;
-		}
-	}
+	LIBGGI_APPBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_APPBUFS(vis)[0]->frame = 0;
+	LIBGGI_APPBUFS(vis)[0]->read  = ff->fb_ptr;
+	LIBGGI_APPBUFS(vis)[0]->write = ff->fb_ptr;
+	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = ff->orig_fix.line_length;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	return 0;
 }
@@ -80,50 +120,33 @@ static int do_trymmap(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	int err;
+	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
-	char *libname;
+	int err, id;
+	ggi_graphtype gt;
 
-
-	switch (LIBGGI_MODE(vis)->graphtype) {
-		case GT_1BIT:  libname = "generic-linear-1";  break;
-		case GT_4BIT:  libname = "generic-linear-4";  break;
-		case GT_8BIT:  libname = "generic-linear-8";  break;
-		case GT_15BIT: libname = "generic-linear-15"; break;
-		case GT_16BIT: libname = "generic-linear-16"; break;
-		case GT_24BIT: libname = "generic-linear-24"; break;
-		case GT_32BIT: libname = "generic-linear-32"; break;
-
-		case GT_TEXT16: libname = "generic-text-16";  break;
-
-		default:
-			fprintf(stderr, "display-fbdev: Unsupported mode "
-				"(0x%02x).\n", LIBGGI_MODE(vis)->graphtype);
-			return -1;
-	}
+	char libname[256], libargs[256];
 
 	err = do_trymmap(vis); if (err) {
 		return err;
 	}
 
-	err = (_ggiOpenDL(vis, "generic-stubs", "") == NULL); if (err) {
-	
-		fprintf(stderr,"display-fbdev: Can't load the "
-			"generic-stubs library\n");
-		return -1;
-	}
-	
-	if (_ggiOpenDL(vis, libname, "") == NULL) {
+	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
 
-		fprintf(stderr, "display-fbdev: Couldn't load the "
-			"%s library.\n", libname);
-		return -1;
+		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
+
+			fprintf(stderr,"display-fbdev: Error opening the "
+				"%s (%s) library.\n", libname, libargs);
+			return -1;
+		}
+
+		DPRINT("Success in loading %s (%s)\n", libname, libargs);
 	}
 
-	vis->opdraw->setorigin = GGIsetorigin;
+	vis->opdraw->setorigin  = GGIsetorigin;
 
-	vis->opcolor->setpalvec  = GGIsetpalvec;
-	vis->opcolor->getpalvec  = GGIgetpalvec;
+	vis->opcolor->setpalvec = GGIsetpalvec;
+	vis->opcolor->getpalvec = GGIgetpalvec;
 
 	/* !!! This is a temporary hack */
 	if (LIBGGI_MODE(vis)->graphtype != GT_TEXT16) {
@@ -131,6 +154,44 @@ static int do_setmode(ggi_visual *vis)
 		vis->opcolor->unmappixel = GGIunmappixel;
 	}
 
+
+	/* set up pixel format */
+
+	gt = LIBGGI_MODE(vis)->graphtype;
+
+	LIBGGI_PIXFMT(vis)->size  = GT_SIZE(gt);
+	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(gt);
+
+	switch (GT_SCHEME(gt)) {
+
+	case GT_PALETTE:
+	case GT_GREYSCALE:
+		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(gt)) - 1;
+		break;
+
+	case GT_TRUECOLOR:
+		LIBGGI_PIXFMT(vis)->red_mask =
+			((1 << ff->orig_var.red.length) - 1) << 
+			ff->orig_var.red.offset;
+			
+		LIBGGI_PIXFMT(vis)->green_mask =
+			((1 << ff->orig_var.green.length) - 1) << 
+			ff->orig_var.green.offset;
+			
+		LIBGGI_PIXFMT(vis)->blue_mask =
+			((1 << ff->orig_var.blue.length) - 1) << 
+			ff->orig_var.blue.offset;
+		break;
+
+	case GT_TEXT:
+		/* !!! Assumes VGA text (native endian too) */
+		LIBGGI_PIXFMT(vis)->texture_mask = 0x00ff;
+		LIBGGI_PIXFMT(vis)->fg_mask = 0x0f00;
+		LIBGGI_PIXFMT(vis)->bg_mask = 0xf000;
+		break;
+	}
+
+	
 	DPRINT("display-fbdev: do_setmode SUCCESS\n");
 
 	return 0;
@@ -190,12 +251,13 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-	if (LIBGGI_FB_LINEAR(vis) != NULL) {
-		munmap(LIBGGI_FB_LINEAR(vis), LIBGGI_FB_LINEAR_SIZE(vis));
-		LIBGGI_FB_LINEAR(vis) = NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
-	}
+	_GGIfreedbs(vis);
 
+	if (ff->fb_ptr != NULL) {
+		munmap(ff->fb_ptr, ff->mmap_size);
+		ff->fb_ptr = NULL;
+	}
+	
 
 	DPRINT("display-fbdev: setmode %dx%d#%dx%d[0x%02x]\n",
 		mode->visible.x, mode->visible.y,
@@ -348,7 +410,8 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (mode->frames != 1) {
-		DPRINT("display-fbdev: checkmode: Bad NR Frames.\n");
+		DPRINT("display-fbdev: checkmode: Frames > 1 not yet "
+			"implemented.\n");
 		return -1;
 	}
 
@@ -357,6 +420,9 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		DPRINT("display-fbdev: checkmode: Bad Geometry.\n");
 		return -1;
 	}
+
+	/* !!! temporary hack */
+	if (GT_SCHEME(mode->graphtype) != GT_TEXT) 
 
 	if ((mode->visible.x != ff->orig_var.xres) || (mode->visible.y != ff->orig_var.yres) ||
 	    (mode->virt.x    != ff->orig_var.xres) || (mode->virt.y    != ff->orig_var.yres)) {

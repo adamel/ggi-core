@@ -47,6 +47,9 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 	tiinfo->origin.x = x;
 	tiinfo->origin.y = y;
 
+	vis->origin_x=x;
+	vis->origin_y=y;
+	
 	ggiFlush(vis);
 	
 	return 0;

@@ -30,6 +30,7 @@
 /* Event handling routines */
 ggi_event_mask GGIeventpoll(ggi_visual *vis,ggi_event_mask mask,struct timeval *t);
 int GGIeventread(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask);
+int GGIseteventmask(ggi_visual *vis, ggi_event_mask mask);
 
 /* Mode Setting routines */
 int GGIgetmode(ggi_visual *vis,ggi_mode *tm);
@@ -47,6 +48,12 @@ int GGIflush(ggi_visual *vis);
  */
 int GGIdbinit(ggi_visual *vis);
 
+/* Frame handling
+ */
+
+int GGIsetdisplayframe(ggi_visual *vis, ggi_frame num);
+int GGIsetreadframe(ggi_visual *vis, ggi_frame num);
+int GGIsetwriteframe(ggi_visual *vis, ggi_frame num);
 
 /* Generic drawing routines
  */

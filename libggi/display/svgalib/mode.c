@@ -39,6 +39,9 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	vga_setdisplaystart(y * (LIBGGI_FB_BPP(vis)*LIBGGI_MODE(vis)->virt.x)/8
 			    + (x * LIBGGI_FB_BPP(vis))/8);
 	
+	vis->origin_x=x;
+	vis->origin_y=y;
+	
 	return 0;
 }
 #endif
@@ -151,7 +154,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		LIBGGI_PIXFMT(vis)->clut_mask = 0;
 
 	if (visinfo->islinear) {
-		_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 		LIBGGI_APPBUFS(vis)[0]->frame = 0;
 		LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 		LIBGGI_APPBUFS(vis)[0]->read = 

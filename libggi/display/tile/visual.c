@@ -36,9 +36,9 @@
 void _GGIfreedbs(ggi_visual *vis) {
 	int i;
         
-	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
+	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
 		free(LIBGGI_APPBUFS(vis)[i]->write);
-		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
 }
 

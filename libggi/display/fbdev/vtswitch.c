@@ -252,9 +252,7 @@ int vtswitch_close(ggi_visual *vis)
 
 	close(vt_fd);
 		
-
 	LIBGGI_SELECT_FD(vis) = -1;
-	LIBGGI_FB_LINEAR(vis) = NULL;
 
 	DPRINT("display-fbdev: vtswitch_close Success.\n");
 

@@ -210,6 +210,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	/* Has event management */
 	vis->opdisplay->eventpoll = GGIeventpoll;
 	vis->opdisplay->eventread = GGIeventread;
+	vis->opdisplay->seteventmask = GGIseteventmask;
 
 	DPRINT("display-trueemu: GGIdlinit succeeded.\n");
 

@@ -39,6 +39,12 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	/* Sprites aren't supported...
 	 */
 
+	/* Frame handling
+	 */
+
+	visual->opdraw->setreadframe=GGIsetreadframe;
+	visual->opdraw->setwriteframe=GGIsetwriteframe;
+	
 	/* Generic drawing
 	 */
 	visual->opdraw->fillscreen=GGIfillscreen;

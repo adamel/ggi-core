@@ -53,6 +53,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	/* Has Event management */
 	vis->opdisplay->eventpoll=GGIeventpoll;
 	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	vis->opdraw->setorigin=GGIsetorigin;
 

@@ -462,7 +462,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	}
 
 	/* Set up directbuffer */
-	_ggi_db_add_buffer(&LIBGGI_DBLIST(vis)->app, _ggi_db_get_new());
+	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 	LIBGGI_APPBUFS(vis)[0]->frame = 0;
 	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;

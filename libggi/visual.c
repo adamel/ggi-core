@@ -182,14 +182,18 @@ ggi_visual *_ggiNewVisual(void)
 	LIBGGI_MODE(vis)=(ggi_mode *)_ggi_malloc(sizeof(ggi_mode));
 	LIBGGI_PIXFMT(vis)=_ggi_malloc(sizeof(ggi_pixelformat));
 
-	LIBGGI_DBLIST(vis)=_ggi_malloc(sizeof(ggi_db_internal));
-	LIBGGI_DBLIST(vis)->app.num=LIBGGI_DBLIST(vis)->priv.num=0;
-	LIBGGI_APPBUFS(vis)=LIBGGI_PRIVBUFS(vis)=NULL;
+	LIBGGI_APPLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
+	LIBGGI_PRIVLIST(vis)=_ggi_malloc(sizeof(ggi_db_list));
+	LIBGGI_APPLIST(vis)->num = LIBGGI_PRIVLIST(vis)->num = 0;
+	LIBGGI_APPBUFS(vis) = LIBGGI_PRIVBUFS(vis) = NULL;
 
-	LIBGGI_CURFRAME(vis)=0;
+	vis->d_frame_num = vis->r_frame_num = vis->w_frame_num = 0;
+	vis->r_frame = vis->w_frame = NULL;
+
 	LIBGGI_FLAGS(vis)=0;
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
 	LIBGGI_EVMASK(vis)=emAll;
+	vis->origin_x = vis->origin_y = 0;
 
 	_ggiZapMode(vis,~0);
 
@@ -205,7 +209,8 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	free(vis->opgc);
 	free(LIBGGI_MODE(vis));
 	free(LIBGGI_PIXFMT(vis));
-	free(LIBGGI_DBLIST(vis));
+	free(LIBGGI_APPLIST(vis));
+	free(LIBGGI_PRIVLIST(vis));
 	free(vis);
 }
 
@@ -214,6 +219,7 @@ int _ggiGetVisualFD(ggi_visual *vis)
 	return vis->fd;
 }
 
+/* !!! The following two functions are deprecated */
 ggi_graphtype ggiBPP2GT(int bpp)
 {
 	switch (bpp) {

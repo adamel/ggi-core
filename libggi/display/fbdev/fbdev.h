@@ -59,6 +59,8 @@ typedef struct fbdev_hook
 	int mouse_fd;
 
 	void *fb_ptr;
+	long  fb_size;
+	long  mmap_size;
 
 	char *devfilename;
 	char *mousetypename;

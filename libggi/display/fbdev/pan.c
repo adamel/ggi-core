@@ -65,5 +65,8 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 		return err;
 	}
 
+	vis->origin_x=x;
+	vis->origin_y=y;
+	
 	return 0;
 }

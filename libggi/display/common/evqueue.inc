@@ -236,3 +236,15 @@ static int _ggiEvQueueRelease(ggi_visual *vis, ggi_event *ev,
 
 	return ev->size;
 }
+
+
+int GGIseteventmask(ggi_visual *vis, ggi_event_mask mask)
+{
+	/* !!! FIXME: flush any events whose bit in the mask is being
+	 * changed from 1 -> 0.
+	 */
+
+	LIBGGI_EVMASK(vis) = mask;
+
+	return 0;
+}

@@ -77,6 +77,10 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		goto ender;
 	}
 
+	DPRINT("setframes\n");
+	ggiSetDisplayFrame(vis, 0);
+	ggiSetReadFrame(vis, 0);
+	ggiSetWriteFrame(vis, 0);
 	DPRINT("setorigin\n");
 	ggiSetOrigin(vis,0,0);
 	DPRINT("set GC\n");

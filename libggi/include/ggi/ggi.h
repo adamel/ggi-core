@@ -5,6 +5,7 @@
    Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
    Copyright (C) 1997 Steffen Seeger	[seeger@ggi-project.org]
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted      [andrew@ggi-project.org]
   
    This program is free software; you can redistribute it and/or modify
    it under the terms of the GNU Library General Public License as 
@@ -56,10 +57,11 @@ typedef void *ggi_lib_id;
  ***********************************************************/
 
 /* 
- * Flags
+ * Flags & Frames
  */
 
 typedef ggi_uint ggi_flags;
+typedef ggi_uint ggi_frame;
 
 /* SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync */
 #define GGIFLAG_ASYNC	0x0001
@@ -105,13 +107,13 @@ typedef struct {
 } ggi_pixellinearbuffer;
 
 /* Buffer types */
-#define GGI_DB_NORMAL		0x01
-#define GGI_DB_EXTENDED		0x02
-#define GGI_DB_MULTI_LEFT	0x04
-#define GGI_DB_MULTI_RIGHT	0x08
+#define GGI_DB_NORMAL		0x0001  /* "frame" is valid when set */
+#define GGI_DB_EXTENDED		0x0002
+#define GGI_DB_MULTI_LEFT	0x0004
+#define GGI_DB_MULTI_RIGHT	0x0008
 
 /* Flags that may be or'ed with the buffer type */
-#define GGI_DB_SIMPLE_PLB	0x80000000
+#define GGI_DB_SIMPLE_PLB	0x00010000
 /* GGI_DB_SIMPLE_PLB means that the buffer has the following properties:
       type=GGI_DB_NORMAL
       read=write
@@ -119,8 +121,8 @@ typedef struct {
 */
 
 typedef struct {
-	int		frame;		/* framenumber */
 	uint32		type;		/* buffer type */
+	ggi_frame	frame;		/* framenumber (GGI_DB_NORMAL) */
  
 	/*	access info	*/
 	void		*read;		/* buffer address for reads	*/
@@ -253,9 +255,20 @@ int ggiSetGamma(ggi_visual_t vis,ggi_float r,ggi_float g,ggi_float b);
 int ggiGetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
 int ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap);
 
-/* Set origin
+/* Origin handling
  */
 int ggiSetOrigin(ggi_visual_t vis,int x,int y);
+int ggiGetOrigin(ggi_visual_t vis,int *x,int *y);
+
+/* Frame handling
+ */
+int ggiSetDisplayFrame(ggi_visual_t vis, ggi_frame frameno);
+int ggiSetReadFrame(ggi_visual_t vis, ggi_frame frameno);
+int ggiSetWriteFrame(ggi_visual_t vis, ggi_frame frameno);
+
+ggi_frame ggiGetDisplayFrame(ggi_visual_t vis);
+ggi_frame ggiGetReadFrame(ggi_visual_t vis);
+ggi_frame ggiGetWriteFrame(ggi_visual_t vis);
 
 /* Generic drawing routines 
  */

@@ -20,6 +20,15 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.7  1998/08/11 12:04:56  ajapted
+ *	Overhauled the visual structure for [drw]_frame_num and [rw]_frame, and
+ *	LIBGGI_CUR{READ,WRITE} handling.  Added support for ggi{Get,Set}
+ *	{Display,Read,Write}Frame functions, but no target handles more than 1
+ *	frame yet.  Added the ggiGetOrigin function to complement ggiSetOrigin.
+ *	Added the internal function "seteventmask" which now gets passed on like
+ *	"setflags" does.  Updated fbdev target to handle all the new changes and
+ *	to implement the "ggiGetAPI" function.
+ *	
  *	Revision 1.6  1998/08/10 01:49:40  marcus
  *	Continued adding the new DirectBuffer and pixelformat scheme.
  *	Changed email-addresses to @ggi-project.org ones
@@ -126,16 +135,41 @@ int _ggi_db_move_buffer(ggi_db_list *dst, ggi_db_list *src, int idx)
 	return dst->num;
 }
 
-/************** DirectBuffer calls ****************/
 
-int  ggiDBGetNumBuffers(ggi_visual_t vis)
+ggi_directbuffer *_ggi_db_find_frame(ggi_visual *vis, ggi_frame frameno)
 {
-	return LIBGGI_DBLIST(vis)->app.num;
+	int i;
+
+	for (i=0; i < LIBGGI_APPLIST(vis)->num; i++) {
+		ggi_directbuffer *cur = LIBGGI_APPBUFS(vis)[i];
+
+		if ((cur->type & GGI_DB_NORMAL) && (cur->frame == frameno)) {
+			return cur;
+		}
+	}
+
+	for (i=0; i < LIBGGI_PRIVLIST(vis)->num; i++) {
+		ggi_directbuffer *cur = LIBGGI_PRIVBUFS(vis)[i];
+
+		if ((cur->type & GGI_DB_NORMAL) && (cur->frame == frameno)) {
+			return cur;
+		}
+	}
+
+	return NULL;  /* not found */
 }
 
-const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum)
+
+/************** DirectBuffer calls ****************/
+
+int  ggiDBGetNumBuffers(ggi_visual *vis)
 {
-	if (bufnum > 0 && bufnum <= LIBGGI_DBLIST(vis)->app.num)
-		return LIBGGI_DBLIST(vis)->app.bufs[bufnum-1];
+	return LIBGGI_APPLIST(vis)->num;
+}
+
+const ggi_directbuffer *ggiDBGetBuffer(ggi_visual *vis, int bufnum)
+{
+	if (bufnum > 0 && bufnum <= LIBGGI_APPLIST(vis)->num)
+		return LIBGGI_APPLIST(vis)->bufs[bufnum-1];
 	return NULL;
 }

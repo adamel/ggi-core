@@ -50,13 +50,22 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 {
 	ggi_coord where;
 
+	int err;
+
 	CHECKXY(vis,x,y);
 
 	where.x=x;
 	where.y=y;
 
 	DPRINT("GGIsetorigin:\n");
-	return GGIkgicommand(vis,CHIP_SETVISFRAME,&where);
+
+	if ((err=GGIkgicommand(vis,CHIP_SETVISFRAME,&where) != 0)
+		return err;
+
+	vis->origin_x=x;
+	vis->origin_y=y;
+	
+	return 0;
 }
 
 int GGIsetsplitline(ggi_visual *vis,int y)

@@ -94,17 +94,21 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	fprintf(stderr, "display-fbdev: devfile='%s' mousetype='%s'.\n",
 		ff->devfilename, ff->mousetypename);
 
+	vis->gc = _ggi_malloc(sizeof(ggi_gc));
+
 
 	/* Has mode management */
 	vis->opdisplay->getmode   = GGIgetmode;
 	vis->opdisplay->setmode   = GGIsetmode;
 	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->getapi    = GGIgetapi;
 	vis->opdisplay->flush     = GGIflush;
 	vis->opdisplay->setflags  = GGIsetflags;
 		
 	/* Has Event management */
 	vis->opdisplay->eventpoll = GGIeventpoll;
 	vis->opdisplay->eventread = GGIeventread;
+	vis->opdisplay->seteventmask = GGIseteventmask;
 
 	vis->opdraw->setorigin = GGIsetorigin;
 
@@ -120,11 +124,9 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
-	if (LIBGGI_FB_LINEAR(vis) != NULL) {
-		munmap(LIBGGI_FB_LINEAR(vis), LIBGGI_FB_LINEAR_SIZE(vis));
-
-		LIBGGI_FB_LINEAR(vis) = ff->fb_ptr = NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
+	if (ff->fb_ptr != NULL) {
+		munmap(ff->fb_ptr, ff->mmap_size);
+		ff->fb_ptr = NULL;
 	}
 
 	if (ff->fb_fd >= 0) {

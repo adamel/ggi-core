@@ -25,6 +25,17 @@
 
 int GGIdlinit(ggi_visual *visual,const char *version)
 {
+	/* Color handling
+	 */
+	visual->opcolor->mapcolor=GGImapcolor;
+	visual->opcolor->unmappixel=GGIunmappixel;
+
+	/* Frame handling
+	 */
+
+	visual->opdraw->setreadframe=GGIsetreadframe;
+	visual->opdraw->setwriteframe=GGIsetwriteframe;
+	
 	/* Generic drawing is minimal
 	 */
 	visual->opdraw->_drawpixel=_GGIdrawpixel;
@@ -34,9 +45,6 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	visual->opdraw->putc=GGIputc;
 	visual->opdraw->getcharsize=GGIgetcharsize;
 	
-	visual->opcolor->mapcolor=GGImapcolor;
-	visual->opcolor->unmappixel=GGIunmappixel;
-
 	return GGI_DL_OPDRAW|GGI_DL_OPCOLOR;
 }
 

@@ -273,5 +273,13 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
-	return ggiSetOrigin(mt->parent, x, y);
+	int err;
+	
+	if (err=ggiSetOrigin(mt->parent, x, y) != 0)
+		return err;
+
+	vis->origin_x=x;
+	vis->origin_y=y;
+	
+	return 0;
 }

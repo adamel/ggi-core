@@ -368,5 +368,10 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 		if (ggiSetOrigin(cur->vis, x, y) != 0) err--;
 	}
 
+	if (! err) {
+		vis->origin_x=x;
+		vis->origin_y=y;
+	}
+	
 	return err;
 }

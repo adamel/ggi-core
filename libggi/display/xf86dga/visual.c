@@ -32,8 +32,8 @@
 void _GGIfreedbs(ggi_visual *vis) {
 	int i;
 
-	for (i=LIBGGI_DBLIST(vis)->app.num-1; i >= 0; i--) {
-		_ggi_db_del_buffer(&LIBGGI_DBLIST(vis)->app,i);
+	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
 }
 
@@ -164,6 +164,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	/* Has Event management */
 	vis->opdisplay->eventpoll=GGIeventpoll;
 	vis->opdisplay->eventread=GGIeventread;
+	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }

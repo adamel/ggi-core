@@ -196,6 +196,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	/* event management */
 	vis->opdisplay->eventpoll = GGIeventpoll;
 	vis->opdisplay->eventread = GGIeventread;
+	vis->opdisplay->seteventmask = GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }

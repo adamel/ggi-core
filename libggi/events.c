@@ -34,17 +34,17 @@
 /************************** GGI Functions ***************************/
 
 /* Event Handling */
-ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,
+ggi_event_mask ggiEventPoll(ggi_visual *vis,ggi_event_mask mask,
 			    struct timeval *t)
 { return vis->opdisplay->eventpoll(vis,mask,t); }
 
-int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
+int ggiEventRead(ggi_visual *vis,ggi_event *ev,ggi_event_mask mask)
 { return vis->opdisplay->eventread(vis,ev,mask); }
 
-int ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm)
-{ vis->evmask = evm; return 0; }
+int ggiSetEventMask(ggi_visual *vis, ggi_event_mask evm)
+{ return vis->opdisplay->seteventmask(vis, evm); }
 
-ggi_event_mask ggiGetEventMask(ggi_visual_t vis)
+ggi_event_mask ggiGetEventMask(ggi_visual *vis)
 { return vis->evmask; }
 
 int ggiKbhit(ggi_visual_t vis)

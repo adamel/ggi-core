@@ -195,7 +195,7 @@ static void _mansync_cont(ggi_visual *vis)
 {									\
 	/* Change from async to sync. */				\
 	if(MANSYNC_ISASYNC(vis) && !(flags & GGIFLAG_ASYNC) &&		\
-		LIBGGI_DBLIST(vis)->app.num > 0) /* Don't start mansync if no mode set */	\
+		LIBGGI_APPLIST(vis)->num > 0) /* Don't start mansync if no mode set */	\
 	{								\
 		if (!_GGI_mansync_hook->nrsync)				\
 			_mansync_start(vis);				\
