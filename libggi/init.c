@@ -24,6 +24,9 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.5  1998/06/23 19:11:47  marcus
+ *	User lowercase only for display-x string
+ *	
  *	Revision 1.4  1998/06/21 15:09:02  becka
  *	Misc lib backported. A.Beck
  *	
@@ -346,7 +349,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 		/* Try the X display.. */
 		cp=getenv("DISPLAY");
 		if (cp!=NULL) {
-			strcpy(str,"display-X:");
+			strcpy(str,"display-x:");
 			strcat(str,cp);
 			ret = ggiOpen(str,NULL);
 			if (ret != NULL)
