@@ -119,9 +119,10 @@ config_auto () {
     if [ -f /usr/local/lib/libaa.a -o -f /usr/lib/libaa.a ]; then
 	TARG_aa=on
     fi
-    if [ -c /dev/graphic ]; then
-	TARG_kgi=on
-    fi
+# Disabled until there is a working kgi...
+#    if [ -c /dev/graphic ]; then
+#	TARG_kgi=on
+#    fi
     if [ -c /dev/fb0 -o -c /dev/fb0current ]; then
 	TARG_fbdev=on
     fi
