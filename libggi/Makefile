@@ -84,12 +84,15 @@ install::
 	$(MKDIR) $(INST_CONFIG)
 	$(MKDIR) $(INST_LIB)
 	$(MKDIR) $(INST_INCLUDE)
+	$(MKDIR) $(INST_INCLUDE)/internal
+	$(MKDIR) $(INST_INCLUDE)/internal/libggi
 ifeq ($(OS),IRIX)
 	install -F $(INST_CONFIG) libggi.conf
 	install -F $(INST_LIB) $(SHLIBGGI)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
 	cp -f include/ggi/libggi.h $(INST_INCLUDE)
+	cp -f include/*.h $(INST_INCLUDE)/internal/libggi
 	chmod 644 $(INST_INCLUDE)/libggi.h
 	ln -sf $(INST_LIB)/ggi /usr/lib$(_IRIX_ARCH)/ggi
 	ln -sf $(INST_LIB)/libggi.$(DLLEXT) /usr/lib$(_IRIX_ARCH)/libggi.$(DLLEXT)
@@ -101,6 +104,7 @@ else
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
 	install -m 0644 include/ggi/*.h $(INST_INCLUDE)
+	install -m 0644 include/*.h $(INST_INCLUDE)/internal/libggi
 	$(LDCONFIG)
 endif
 
