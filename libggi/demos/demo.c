@@ -201,14 +201,10 @@ int main(int argc, char **argv)
 		
 	 	ggi_visual_t memvis;
 
-	/* This will hold some mapped pixels. */
-
-	ggi_pixel pack[256];
-
 	/* This buffer will hold data for the Get/Put functions.
 	 * Hope this is enough ... 
 	 */
-	char get_buf[64*1024];
+	char put_buf[64*1024];
 
 	int textmode=0;		/* Flag to indicate we want a textmode. */
 
@@ -717,10 +713,10 @@ int main(int argc, char **argv)
 	TestName("Hline Put");
 	waitabit();
 
-	for(x=0; x<sizeof(get_buf); x++) get_buf[x]=x&0xff;
+	for(x=0; x<sizeof(put_buf); x++) put_buf[x]=x&0xff;
 
 	for(y=10; y<vy; y++) {
-		ggiPutHLine(vis, 0, y, vx, get_buf);
+		ggiPutHLine(vis, 0, y, vx, put_buf);
 	}
 
 	/* The same with boxes.
@@ -729,7 +725,7 @@ int main(int argc, char **argv)
 	waitabit();
 
 	for(y=10; y<vy; y+=30) {
-		ggiPutBox(vis, y, y, 40, 40, get_buf);
+		ggiPutBox(vis, y, y, 40, 40, put_buf);
 	}
 
 	/* check if "getting" a box works.
@@ -737,14 +733,14 @@ int main(int argc, char **argv)
 	TestName("GetBox");
 	waitabit();
 
-	ggiGetBox(vis, 0, 0, 40, 40, get_buf);
+	ggiGetBox(vis, 0, 0, 40, 40, put_buf);
 
 	for(y=10; y<vy; y+=40) {
-		ggiPutBox(vis, vx/2+y, y, 40, 40, get_buf);
+		ggiPutBox(vis, vx/2+y, y, 40, 40, put_buf);
 	}
 
 	/* The usual "draw random sized box" test */
-	TestName("Box");
+	TestName("Boxes");
 	waitabit();
 
 	ggiSetGCForeground(vis,0);
@@ -769,7 +765,7 @@ int main(int argc, char **argv)
 	}
 
 	/* Linedrawing tests */
-	TestName("Line");
+	TestName("Lines");
 	waitabit();
 	
 	ggiSetGCForeground(vis, black);
@@ -815,7 +811,8 @@ int main(int argc, char **argv)
 		if (ggiKbhit(vis)) break;
 	}
 	
-	/* Check color packing i.e. multi-"color-to-index" conversion 
+	/* Check color packing i.e. converting an array of ggi_color to
+	 * somethat that ggiPutHline() etc. can use.
 	 */
 	TestName("ColorPack");
 	waitabit();
@@ -825,20 +822,20 @@ int main(int argc, char **argv)
 
 	/* Make up a grayscale map.
 	 */
-	for (i=0; i<64; i++) {
-		map[i].r=0xffff*i/63;
-		map[i].g=0xffff*i/63;
-		map[i].b=0xffff*i/63;
+	for (i=0; i<128; i++) {
+		map[i].r=0xffff*i/127;
+		map[i].g=0xffff*i/127;
+		map[i].b=0xffff*i/127;
 	}
 
-	/* Convert it to an array of ggi_pixel
+	/* Convert it to get/put buffer format, and the blit it to the
+	 * screen.
 	 */
-	ggiPackColors(vis,pack,map,64);
+	ggiPackColors(vis, put_buf, map, 128);
 
-	for (i=63; i >= 0; i--) {	
-		ggiSetGCForeground(vis,pack[i]);
-		ggiDrawBox(vis, 70-i, 70-i, 2+i*2, 2+i*2);
-		if (ggiKbhit(vis)) break;
+	for (i=0; i<128; i++) {
+		ggiPutHLine(vis, 16, 16+i,  128, put_buf);
+		ggiPutVLine(vis, 160+i, 16, 128, put_buf);
 	}
 
 
