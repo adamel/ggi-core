@@ -3,4 +3,6 @@ Makefile
 .libs
 demo
 filter
+mhub
+xsendbut
 *.lo
