@@ -238,7 +238,7 @@ int GGI_directx_setmode(ggi_visual * vis, ggi_mode * mode)
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
 	for (id = 1; GGI_directx_getapi(vis, id, libname, libargs) == 0; id++) {
-		if (_ggiOpenDL(vis, libname, libargs, NULL) == NULL) {
+		if (_ggiOpenDL(vis, libname, libargs, NULL) != 0) {
 			fprintf(stderr, "display-directx: Error opening the "
 				"%s (%s) library\n", libname, libargs);
 			return -1;
