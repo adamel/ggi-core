@@ -43,7 +43,6 @@ void                 *_giiconfhandle = NULL;
 static int 	      _giiLibIsUp =0 ;
 static char           giiconfstub[512] = GIICONFFILE;
 static char          *giiconffile = giiconfstub+4;
-static int            numextensions = 0;
 
 /*
  * Initalize the strutures for the library

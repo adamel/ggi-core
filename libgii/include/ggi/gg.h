@@ -29,12 +29,24 @@
 #define _GGI_GG_H
 
 #include <stdlib.h>
-#include <string.h>
 #include <ggi/errors.h>
 
 /*
 ******************************************************************************
- Types
+ Configuration file handling
+******************************************************************************
+*/
+
+int ggLoadConfig(const char *file, void **confret);
+
+void ggFreeConfig(void *conf);
+
+const char *ggMatchConfig(const void *conf, const char *name,
+			  const char *version);
+
+/*
+******************************************************************************
+ Dynamic module loading
 ******************************************************************************
 */
 
@@ -44,35 +56,26 @@ typedef HMODULE gg_module;
 typedef void *gg_module;
 #endif
 
-/*
-***************************************************************************
- Constants
-***************************************************************************
-*/
-
 #define GG_MODULE_GLOBAL 1
+
 #ifdef _WIN32
-#define GG_NULL_MODULE NULL /* FIXME ??? */
+#define GG_MODULE_NULL NULL /* FIXME ??? */
 #else
-#define GG_NULL_MODULE NULL
+#define GG_MODULE_NULL NULL
 #endif 
 
-/*
-***************************************************************************
- Module configuration handling
-***************************************************************************
-*/
+/* Dynamicly load file */
+gg_module ggLoadModule(const char *filename, int flags);
 
-int ggLoadConfig(const char *file, void **confret);
+/* Try to match name in conf and load the resulting filename */
+gg_module ggMLoadModule(const void *conf, const char *name, 
+			const char *version, int flags);
 
-void ggFreeConfig(void *conf);
-
-gg_module ggLoadModule(void *conf, const char *name, const char *version,
-			int flags);
-
+/* Get Address of symbol in module */
 void *ggGetSymbolAddress(gg_module module, const char *symbol);
 
-void *ggFreeModule(gg_module module);
+/* Unload a module and free resources */
+void ggFreeModule(gg_module module);
 
 /*
 ******************************************************************************

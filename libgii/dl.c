@@ -41,7 +41,7 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 
 	DPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name, version);
 
-	hand.handle=ggLoadModule(_giiconfhandle, name, version, 0);
+	hand.handle=ggMLoadModule(_giiconfhandle, name, version, 0);
 
 	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 

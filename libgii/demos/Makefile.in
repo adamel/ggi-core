@@ -86,7 +86,7 @@ gii_conffile = @gii_conffile@
 
 check_PROGRAMS = demo filter mhub xsendbut
 
-INCLUDES = -I$(top_srcdir)/include -I$(top_srcdir)/../libggi/include
+INCLUDES = -I$(top_srcdir)/include -I$(top_builddir)/include
 
 DEPS = ../libgii.la
 demo_LDADD = $(DEPS)
@@ -132,7 +132,7 @@ DIST_COMMON =  Makefile.am Makefile.in
 
 DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
-TAR = tar
+TAR = gtar
 GZIP = --best
 DEP_FILES =  .deps/demo.P .deps/filter.P .deps/mhub.P .deps/xsendbut.P
 SOURCES = demo.c filter.c mhub.c xsendbut.c

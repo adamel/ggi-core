@@ -47,7 +47,7 @@ void ggDPrintf(int sync, const char *file, int line, const char *form,...)
 	va_list args;
 
 	va_start(args, form);
-	fprintf(stderr,"libggi: %s:%i: ",file,line);
+	fprintf(stderr,"LibGG: %s:%i: ",file,line);
 	vfprintf(stderr,form,args);
 	if (sync) {
 		fflush(stderr);

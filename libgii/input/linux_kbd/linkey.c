@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Convert Linux keysyms into libggi syms and labels
+   Convert Linux keysyms into LibGII syms and labels
 
    Copyright (C) 1998  Andrew Apted  [andrew@ggi-project.org]
 

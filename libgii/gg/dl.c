@@ -25,54 +25,51 @@
 ***************************************************************************
 */
 
-#include <ggi/internal/gg.h>
- 
-#ifdef __GNUC__
-# define alloca __builtin_alloca
-#else
-# if HAVE_ALLOCA_H
-#  include <alloca.h>
-# else
-#  ifdef _AIX
-#pragma alloca
-#  else
-#   ifndef alloca /* predefined by HP cc +Olibcalls */
-char *alloca ();
-#   endif
-#  endif
-# endif
-#endif
+#include <stdlib.h>
+#include <string.h>
 
-gg_module ggLoadModule(void *conf, const char *name, const char *version,
-                       int flags)
+#include <ggi/gg.h>
+#include "plat.h"
+
+ 
+gg_module ggLoadModule(const char *filename, int flags)
+{
+	if ((flags & GG_MODULE_GLOBAL)) {
+		return GGOPENLIBGLOBAL(filename);
+	} else {
+		return GGOPENLIB(filename);
+	}
+}
+
+gg_module ggMLoadModule(const void *conf, const char *name,
+			const char *version, int flags)
 {
 	const char *filename;
-	filename = _ggMatchConfig(conf, name, version);
-	if ( filename != NULL ) {
-		if ( flags & GG_MODULE_GLOBAL ) {
-			return GGOPENLIB(filename);
-		} else {
-			return GGOPENLIBGLOBAL(filename);
-		}
-	} else {
-		return GG_NULL_MODULE;
+
+	if ((filename = ggMatchConfig(conf, name, version)) == NULL) {
+		return GG_MODULE_NULL;
 	}
+
+	return ggLoadModule(filename, flags);
 }
 
 void *ggGetSymbolAddress(gg_module module, const char *symbol)
 {
-#ifdef GG_SYMPREFIX
+#ifdef GG_SYMPREFIX	
+	void *ret;
 	char *buffer;
-	buffer = alloca(strlen(GG_SYMPREFIX) + strlen(symbol) + 1);
+	buffer = malloc(strlen(GG_SYMPREFIX) + strlen(symbol) + 1);
 	strcpy(buffer, GG_SYMPREFIX);
 	strcat(buffer, symbol);
-	return GGGETSYM(module, buffer);
+	ret = GGGETSYM(module, buffer);
+	free(buffer);
+	return ret;
 #else
 	return GGGETSYM(module, symbol);
 #endif
 }
 
-void *ggFreeModule(gg_module module)
+void ggFreeModule(gg_module module)
 {
 	GGCLOSELIB(module);
 }

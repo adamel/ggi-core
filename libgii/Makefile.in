@@ -130,7 +130,7 @@ libgii.conf.in ltconfig ltmain.sh missing mkinstalldirs stamp-h.in
 
 DISTFILES = $(DIST_COMMON) $(SOURCES) $(HEADERS) $(TEXINFOS) $(EXTRA_DIST)
 
-TAR = tar
+TAR = gtar
 GZIP = --best
 DEP_FILES =  .deps/dl.P .deps/gii.P .deps/init.P
 SOURCES = $(libgii_la_SOURCES)

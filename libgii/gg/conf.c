@@ -200,7 +200,7 @@ void ggFreeConfig(void *conf)
 /* Takes a gg_dlconfig, lib name, and a version. Returns the
  * closest match (Ha!)
  */
-const char *_ggMatchConfig(void *conf, const char *name,const char *ver)
+const char *ggMatchConfig(const void *conf, const char *name,const char *ver)
 {
 	gg_dlconfig *dlc,*dtmp,*best = NULL;
 	gg_string_list *vtmp;
