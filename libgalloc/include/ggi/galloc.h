@@ -110,7 +110,7 @@ int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list,
 		  size_t size, char *format, char **out);
 
 
-
+#include <ggi/ga_types.h>
 #include <ggi/ga_prop.h>
 
 
