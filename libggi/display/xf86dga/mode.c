@@ -30,8 +30,6 @@
 
 #include "Xvisual.h"
 
-extern void _GGI_xf86dga_freedbs(ggi_visual *);
-
 int GGI_xf86dga_setorigin(ggi_visual *vis,int x,int y)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
@@ -253,6 +251,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 }
 
 #define WANT_CHECKONEBPP
+#define _GGIcheckonebpp _GGI_xf86dga_checkonebpp
 #include "../common/modelist.inc"
 
 /**********************************/

@@ -39,7 +39,7 @@
 #include "fbdev.h"
 
 
-int GGIsetorigin(ggi_visual *vis, int x, int y)
+int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -71,7 +71,7 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 	return 0;
 }
 
-int GGIsetdisplayframe(ggi_visual *vis, int num)
+int GGI_fbdev_setdisplayframe(ggi_visual *vis, int num)
 {
         ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
@@ -81,5 +81,5 @@ int GGIsetdisplayframe(ggi_visual *vis, int num)
 
         vis->d_frame_num = num;
 
-	return GGIsetorigin(vis, vis->origin_x, vis->origin_y);
+	return GGI_fbdev_setorigin(vis, vis->origin_x, vis->origin_y);
 }

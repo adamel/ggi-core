@@ -145,8 +145,8 @@ extern void mouse_handle_data(ggi_visual *vis);
 
 /* internal routines */
 
-extern void fbdev_save_palette(ggi_visual *vis);
-extern void fbdev_restore_palette(ggi_visual *vis);
+void _GGI_fbdev_save_palette(ggi_visual *vis);
+void _GGI_fbdev_restore_palette(ggi_visual *vis);
 
 
 #endif  /* _DISPLAY_FBDEV_H */

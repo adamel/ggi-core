@@ -28,22 +28,6 @@
 
 #include "TIvisual.h"
 
-#ifdef __GNUC__
-# define alloca __builtin_alloca
-#else
-# if HAVE_ALLOCA_H
-#  include <alloca.h>
-# else
-#  ifdef _AIX
-#pragma alloca
-#  else
-#   ifndef alloca /* predefined by HP cc +Olibcalls */
-char *alloca ();
-#   endif
-#  endif
-# endif
-#endif
-
 #ifdef USE_THREADS
 	#include <pthread.h>
 	pthread_mutex_t _tivisual_ncurses_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -226,7 +210,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	/* event management */
 	vis->opdisplay->eventpoll = GGI_terminfo_eventpoll;
 	vis->opdisplay->eventread = GGI_terminfo_eventread;
-	vis->opdisplay->seteventmask = GGI_terminfo_seteventmask;
+	vis->opdisplay->seteventmask = GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }

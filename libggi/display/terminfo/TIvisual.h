@@ -22,10 +22,29 @@
 
 #include <ggi/internal/ggi-dl.h>
 
+#ifdef __GNUC__
+# undef alloca
+# define alloca __builtin_alloca
+#else
+# if HAVE_ALLOCA_H
+#  include <alloca.h>
+# else
+#  ifdef _AIX
+#pragma alloca
+#  else
+#   ifndef alloca /* predefined by HP cc +Olibcalls */
+char *alloca ();
+#   endif
+#  endif
+# endif
+#endif
+
 #ifdef HAVE_NCURSES_H
 #include <ncurses.h>
 #else
+#ifdef HAVE_NCURSES_NCURSES_H
 #include <ncurses/ncurses.h>
+#endif
 #endif
 
 struct TIhooks {
@@ -61,8 +80,6 @@ ggifunc_getapi		GGI_terminfo_getapi;
 ggifunc_setflags	GGI_terminfo_setflags;
 ggifunc_eventpoll	GGI_terminfo_eventpoll;
 ggifunc_eventread	GGI_terminfo_eventread;
-ggifunc_seteventmask	GGI_terminfo_seteventmask;
-
-
+ggifunc_seteventmask	GGIseteventmask;
 
 extern int paint_ncurses_window(ggi_visual *, WINDOW *, int, int);

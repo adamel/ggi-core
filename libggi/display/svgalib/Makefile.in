@@ -5,8 +5,8 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c mode.c color.c events.c hline.c vline.c pixel.c box.c
 
+SHLIBLDLIBS=-lvga
+
 SUBLIB = svgalib
 
 include ${top_srcdir}/Makerules
-
-SHLIBLDLIBS=-lvga

@@ -5,8 +5,8 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c hline.c vline.c pixel.c box.c fillscreen.c
 
+SHLIBLDLIBS = -lvga -lvgagl
+
 SUBLIB = vgagl
 
 include ${top_srcdir}/Makerules
-
-SHLIBLDLIBS = -lvga -lvgagl

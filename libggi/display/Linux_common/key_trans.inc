@@ -45,7 +45,9 @@ static uint32 translate_label(uint32 sym, int shift)
 	return translate_sym(sym);
 }
 
+#ifndef DONTWANT_TRANSLATE_SHIFT
 static int translate_shift(int shift)
 {
 	return shift;
 }
+#endif

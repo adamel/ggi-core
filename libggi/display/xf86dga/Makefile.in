@@ -5,8 +5,10 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c mode.c events.c color.c
 
+INCS = @X_CFLAGS@
+
+SHLIBLDLIBS = @X_LIBS@ -lX11 -lXext -lXxf86dga -lXxf86vm
+
 SUBLIB=xf86dga
 
 include ${top_srcdir}/Makerules
-
-SHLIBLDLIBS=-L/usr/X11R6/lib -lX11 -lXext -lXxf86dga -lXxf86vm

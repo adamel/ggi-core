@@ -102,7 +102,9 @@ ggifunc_getapi		GGI_xf86dga_getapi;
 ggifunc_setflags	GGI_xf86dga_setflags;
 ggifunc_eventpoll	GGI_xf86dga_eventpoll;
 ggifunc_eventread	GGI_xf86dga_eventread;
-ggifunc_seteventmask	GGI_xf86dga_seteventmask;
+ggifunc_seteventmask	GGIseteventmask;
 ggifunc_setpalvec	GGI_xf86dga_setpalvec;
+
+void _GGI_xf86dga_freedbs(ggi_visual *);
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

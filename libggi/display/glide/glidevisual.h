@@ -86,8 +86,6 @@ struct glide_hooks
 	char *mousetype;
 };
 
-extern void _GGIfreedbs(ggi_visual *vis);
-
 /* Linux_common routines */
 
 extern int  vtswitch_open(ggi_visual *vis);

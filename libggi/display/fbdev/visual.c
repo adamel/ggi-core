@@ -40,7 +40,7 @@
 #include "../common/parse-options.inc"
 
 
-int _GGI_aa_resetmode(ggi_visual *vis);
+int _GGI_fbdev_resetmode(ggi_visual *vis);
 
 static ggi_option fbdev_options[2] = 
 {
@@ -160,7 +160,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	DPRINT("display-fbdev: GGIdlcleanup start.\n");
 
 	if (LIBGGI_FD(vis) >= 0) {
-		_GGI_aa_resetmode(vis);
+		_GGI_fbdev_resetmode(vis);
 		close(LIBGGI_FD(vis));
 	}
 
@@ -178,7 +178,7 @@ int GGIdlcleanup(ggi_visual *vis)
 }
 
 
-int GGIflush(ggi_visual *vis)
+int GGI_fbdev_flush(ggi_visual *vis)
 {
 	/* !!! Call GGIpollevent here.  This is so that stupid
 	 * applications (or maybe very slow ones :) that don't call

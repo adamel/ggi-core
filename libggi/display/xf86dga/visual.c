@@ -164,7 +164,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	/* Has Event management */
 	vis->opdisplay->eventpoll=GGI_xf86dga_eventpoll;
 	vis->opdisplay->eventread=GGI_xf86dga_eventread;
-	vis->opdisplay->seteventmask=GGI_xf86dga_seteventmask;
+	vis->opdisplay->seteventmask=GGIseteventmask;
 
 	return GGI_DL_OPDISPLAY;
 }

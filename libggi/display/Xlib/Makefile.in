@@ -5,9 +5,9 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c mode.c events.c color.c pixel.c line.c vline.c hline.c box.c fillscreen.c
 
-INCS=-I$(strip $(word 1,$(wildcard /usr/X11*/include /usr/openwin/include /usr/include/X11)))
+INCS = @X_CFLAGS@
 
-SHLIBLDLIBS=-L/usr/X11R6/lib -lX11 -lXext
+SHLIBLDLIBS = @X_LIBS@ -lX11 -lXext
 
 SUBLIB = Xlib
 
