@@ -85,6 +85,9 @@ GGAPIFUNC void ggCleanupForceExit(void);
 /* Scheduler tick counter wraps at this value */
 #define GG_SCHED_TICK_WRAP      32768
 
+#define GG_SCHED_TICKS2USECS(ticks) ((ticks) * ggTimeBase())
+#define GG_SCHED_USECS2TICKS(usecs) ((usecs) / ggTimeBase())
+
 struct gg_task;
 typedef int (gg_task_callback_fn)(struct gg_task *task);
 
