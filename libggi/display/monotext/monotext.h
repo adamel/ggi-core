@@ -25,9 +25,7 @@
 #ifndef _DISPLAY_MONOTEXT_H
 #define _DISPLAY_MONOTEXT_H
 
-#include <unistd.h>
-
-#include <ggi/ggi.h>
+#include <ggi/internal/ggi-dl.h>
 
 
 /**************************************************
@@ -115,9 +113,6 @@ typedef struct monotext_hook
 } MonotextHook;
 
 
-extern unsigned char font_data[127*8];
-
-
 /****************************************************
  **
  **  MonoText private functions
@@ -125,10 +120,10 @@ extern unsigned char font_data[127*8];
  ****************************************************/
  
   
-extern int monotextOpen(ggi_visual *vis);
-extern int monotextClose(ggi_visual *vis);
-extern int monotextUpdate(ggi_visual*vis, int x, int y, int w, int h);
-extern int monotextFlush(ggi_visual*vis);
+extern int _ggi_monotextOpen(ggi_visual *vis);
+extern int _ggi_monotextClose(ggi_visual *vis);
+extern int _ggi_monotextUpdate(ggi_visual*vis, int x, int y, int w, int h);
+extern int _ggi_monotextFlush(ggi_visual*vis);
  
 
 #endif  /* _DISPLAY_MONOTEXT_H */

@@ -49,7 +49,7 @@ static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 
 	if (ev->any.type == evExpose) {
 
-		monotextUpdate(vis, 0, 0, 
+		_ggi_monotextUpdate(vis, 0, 0, 
 				LIBGGI_MODE(vis)->virt.x,
 				LIBGGI_MODE(vis)->virt.y);
 		return 1;

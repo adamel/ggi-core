@@ -26,15 +26,13 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
 #include <string.h>
-#include <signal.h>
 #include <math.h>
-#include <string.h>
 
 #include <ggi/internal/ggi-dl.h>
 
 #include "monotext.h"
+#include "font_data.h"
 
 
 /**************************************************
@@ -42,13 +40,6 @@
  ***  Various Defines
  ***
  **************************************************/
-
-#ifdef __GNUC__
-#define INLINE __inline__
-#else
-#define INLINE
-#endif
-
 
 /**************************************************
  ***
@@ -62,7 +53,7 @@ static uint8 ascii_template[256*4*4];
 static uint8 greyblock_to_ascii[65536];
 
 
-static INLINE int count_bits(uint8 *ch, int x, int y, int w, int h)
+static inline int count_bits(uint8 *ch, int x, int y, int w, int h)
 {
 	int cx, cy;
 	int result=0;
@@ -97,7 +88,7 @@ static void setup_templates(ggi_coord accuracy)
 	}
 }
 
-static INLINE int sum_of_squared_diffs(uint8 *ta, uint8 *tb, 
+static inline int sum_of_squared_diffs(uint8 *ta, uint8 *tb, 
 					ggi_coord accuracy)
 {
 	int n, diff;
@@ -361,7 +352,7 @@ static uint8 src_buf[8192];
 static uint8 dest_buf[8192];
 
 
-static INLINE void get_source_lines(ggi_visual *vis, int x, int y, int w,
+static inline void get_source_lines(ggi_visual *vis, int x, int y, int w,
 				   uint8 *src)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
@@ -381,7 +372,7 @@ static INLINE void get_source_lines(ggi_visual *vis, int x, int y, int w,
 	}
 }
 
-int monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
+int _ggi_monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
@@ -419,7 +410,7 @@ int monotextUpdate(ggi_visual *vis, int x, int y, int w, int h)
 	return 0;
 }
 
-int monotextFlush(ggi_visual *vis)
+int _ggi_monotextFlush(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
@@ -439,13 +430,13 @@ int monotextFlush(ggi_visual *vis)
 
 
 	if ((sx < ex) && (sy < ey)) {
-		return monotextUpdate(vis, sx, sy, ex-sx, ey-sy);
+		return _ggi_monotextUpdate(vis, sx, sy, ex-sx, ey-sy);
 	}
 
 	return 0;
 }
 
-int monotextOpen(ggi_visual *vis)
+int _ggi_monotextOpen(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
@@ -528,7 +519,7 @@ int monotextOpen(ggi_visual *vis)
 	return 0;
 }
 
-int monotextClose(ggi_visual *vis)
+int _ggi_monotextClose(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 

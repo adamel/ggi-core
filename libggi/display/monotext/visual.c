@@ -185,7 +185,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	DPRINT("display-monotext: GGIdlcleanup start.\n");
 
 	if (mt->fb_ptr != NULL) {
-		monotextClose(vis);
+		_ggi_monotextClose(vis);
 		free(mt->fb_ptr);
 		mt->fb_ptr = NULL;
 	}

@@ -24,9 +24,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <errno.h>
 
 #include <ggi/internal/ggi-dl.h>
 
@@ -73,12 +70,12 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
  * Attempt to get the default framebuffer.
  */
 
-static int do_getmmap(ggi_visual *vis)
+static int do_dbstuff(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
 	mt->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
-	mt->fb_ptr  = malloc(mt->fb_size);
+	mt->fb_ptr  = _ggi_malloc(mt->fb_size);
 	
 	DPRINT("display-monotext: fb=%p size=%d\n", 
 		mt->fb_ptr, mt->fb_size);
@@ -120,11 +117,9 @@ static int do_setmode(ggi_visual *vis)
 	int err, id;
 
 
-	/* get mmap */
-
 	_GGIfreedbs(vis);
 
-	if ((err = do_getmmap(vis)) != 0) {
+	if ((err = do_dbstuff(vis)) != 0) {
 		return err;
 	}
 	
@@ -180,7 +175,7 @@ static int do_setmode(ggi_visual *vis)
 	DPRINT("display-monotext: Attempting to setmode on parent "
 		"visual...\n");
 
-	return monotextOpen(vis);
+	return _ggi_monotextOpen(vis);
 }
 
 int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
@@ -378,7 +373,7 @@ int GGIflush(ggi_visual *vis)
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
 
-	if ((err = monotextFlush(vis)) < 0) {
+	if ((err = _ggi_monotextFlush(vis)) < 0) {
 		return err;
 	}
 

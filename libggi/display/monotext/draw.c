@@ -122,7 +122,7 @@ int GGIdrawhline_nc(ggi_visual *vis, int x, int y, int w)
 	err = mt->mem_opdraw->drawhline_nc(vis, x, y, w);
 
 	if (! err) {
-		monotextUpdate(vis, x, y, w, 1);
+		_ggi_monotextUpdate(vis, x, y, w, 1);
 	}
 
 	UPDATE_SYNC;
@@ -137,7 +137,7 @@ int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
 	err = mt->mem_opdraw->drawhline(vis, x, y, w);
 
 	if (! err) {
-		monotextUpdate(vis, x, y, w, 1);
+		_ggi_monotextUpdate(vis, x, y, w, 1);
 	}
 
 	UPDATE_SYNC;
@@ -152,7 +152,7 @@ int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
 	err = mt->mem_opdraw->puthline(vis, x, y, w, buffer);
 	
 	if (! err) {
-		monotextUpdate(vis, x, y, w, 1);
+		_ggi_monotextUpdate(vis, x, y, w, 1);
 	}
 
 	UPDATE_SYNC;
@@ -222,7 +222,7 @@ int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 		return err;
 	}
 
-	return monotextUpdate(vis, x, y, w, h);
+	return _ggi_monotextUpdate(vis, x, y, w, h);
 }
 
 int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
@@ -234,7 +234,7 @@ int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
 		return err;
 	}
 
-	return monotextUpdate(vis, x, y, w, h);
+	return _ggi_monotextUpdate(vis, x, y, w, h);
 }
 
 int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
@@ -246,7 +246,7 @@ int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 		return err;
 	}
 
-	return monotextUpdate(vis, nx, ny, w, h);
+	return _ggi_monotextUpdate(vis, nx, ny, w, h);
 }
 
 int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
@@ -260,7 +260,7 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		return err;
 	}
 
-	return monotextUpdate(vis, dx, dy, w, h);
+	return _ggi_monotextUpdate(vis, dx, dy, w, h);
 }
 
 int GGIfillscreen(ggi_visual *vis)
@@ -272,7 +272,7 @@ int GGIfillscreen(ggi_visual *vis)
 		return err;
 	}
 
-	return monotextUpdate(vis, 0, 0,
+	return _ggi_monotextUpdate(vis, 0, 0,
 		LIBGGI_MODE(vis)->virt.x, LIBGGI_MODE(vis)->virt.y);
 }
 

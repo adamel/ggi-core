@@ -3,7 +3,7 @@
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 
-SOURCES = visual.c mode.c events.c draw.c color.c text.c monotext.c font.c
+SOURCES = visual.c mode.c events.c draw.c color.c text.c monotext.c
 
 SUBLIB = monotext
 
