@@ -348,7 +348,7 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 /* These operations are used to adjust endianness when 
    reading/writing batchparm data. */
 
-#if __BYTE_ORDER == __LITTLE_ENDIAN
+#if BYTE_ORDER == LITTLE_ENDIAN
 
 #define BO_DO_BLOCKSWAB64(p, v) \
 	do {								\
@@ -422,7 +422,7 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 #define BO_ENDIANNESS_IMPLEMENTED
 #endif
 
-#if __BYTE_ORDER == __BIG_ENDIAN
+#if BYTE_ORDER == BIG_ENDIAN
 #define BO_DO_BLOCKSWAB64(p, v) \
 	do {								\
 		if (p->access & BO_EB_RE_32) v = BO_SWAB64_32(v);	\
@@ -494,7 +494,7 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 #define BO_ENDIANNESS_IMPLEMENTED
 #endif
 
-#if __BYTE_ORDER == __PDP_ENDIAN
+#if BYTE_ORDER == PDP_ENDIAN
 #define BO_DO_BLOCKSWAB64(p, v) \
 	do {								\
 		if (p->access & BO_EB_RE_32) v = BO_SWAB64_32(v);	\
