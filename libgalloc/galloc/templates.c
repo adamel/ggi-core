@@ -3,8 +3,8 @@
 
    LibGAlloc: Templates for use by simpler extensions.
 
-   Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
-   Copyright (C) 2001 Brian S. Julin    [bri@calyx.com]
+   Copyright (C) 2001-2003 Christoph Egger	[Christoph_Egger@t-online.de]
+   Copyright (C) 2001 Brian S. Julin	[bri@calyx.com]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,6 +28,7 @@
 
 #include <ggi/internal/galloc.h>
 #include <ggi/internal/galloc_debug.h>
+#include <ggi/internal/galloc_int.h>
 #include <ggi/ga_prop.h>
 #include <stdio.h>
 #include <string.h>
@@ -45,13 +46,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		int variant_cur;
 
 		/* Initialize resource by making it a 1-member list */
-		cur->left = cur->right = cur;
-
-		/* Also initialize second link in Tag Group Heads */
-		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
-			((ggiGA_taghead_t)cur)->left2 =
-			  ((ggiGA_taghead_t)cur)->right2 = cur;
-		}	/* if */
+		ggiGATagGroupInit(cur);
 
 		/* Caps get pointed to their owners. */
 		if (ggiGAIsCap(cur)) {
@@ -80,9 +75,11 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			 * tag matches.
 			 */
 			if ((variant_cur == variant_grep) &&
-			    (ggiGA_FULLTYPE(grep) == GA_RT_RESLIST_TAGHEAD) &&
-			    (((ggiGA_taghead_t)grep)->tag2 == ggiGA_TAG(cur)))
+			    (ggiGAIsTagHead(grep)) &&
+			    (ggiGAInTagGroup(cur, ((ggiGA_taghead_t)grep)->tag2)))
 			{
+				ggiGAAddTagHead(cur, grep);
+#if 0
 				ggiGA_taghead_t th;
 
 				th = (ggiGA_taghead_t)grep;
@@ -90,16 +87,20 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				cur->right = th->right2;
 				th->right2->left = cur;
 				th->right2 = cur;
+#endif
 				break;
 			}	/* if */
 
 			if ((variant_cur == variant_grep) &&
 			    ggiGA_TAG(cur) == ggiGA_TAG(grep))
 			{
+				ggiGATagGroupAdd(cur, grep);
+#if 0
 				cur->left = grep;
 				cur->right = grep->right;
 				grep->right->left = cur;
 				grep->right = cur;
+#endif
 				break;
 			}	/* if */
 		nextgrep1:
@@ -110,7 +111,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 		/* More or less repeat of the above code using the
 		 * second link in the tag head as the starting point.
 		 */
-		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
+		if (ggiGAIsTagHead(cur)) {
 			ggiGA_taghead_t th;
 
 			th = (ggiGA_taghead_t)cur;
@@ -125,12 +126,15 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 					(ggiGAIsCarb(grep) ? 2 : 0);
 
 				if ((variant_cur == variant_grep) &&
-				    th->tag2 == ggiGA_TAG(grep))
+				    ggiGAInTagGroup(grep, th->tag2))
 				{
+					ggiGAAddTagHead(grep, cur);
+#if 0
 					th->left2 = grep;
 					th->right2 = grep->right;
 					grep->right->left = cur;
 					grep->right = cur;
+#endif
 					break;
 				}	/* if */
 			nextgrep2:
@@ -172,7 +176,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				ggiGA_taghead_t th;
 
 				th = (ggiGA_taghead_t)grep->right;
-				LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
+				LIB_ASSERT(ggiGAIsTagHead(grep->right));
 				LIB_ASSERT(th->left2 == grep);
 				LIB_ASSERT(th->tag2 == ggiGA_TAG(cur));
 				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(cur));
@@ -209,7 +213,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 				ggiGA_taghead_t th;
 
 				th = (ggiGA_taghead_t)grep->right;
-			 	LIB_ASSERT(ggiGA_FULLTYPE(th) == GA_RT_RESLIST_TAGHEAD);
+			 	LIB_ASSERT(ggiGAIsTagHead(grep->right));
 				LIB_ASSERT(th->left2 == grep);
 				LIB_ASSERT(th->tag2 == ggiGA_TAG(last));
 				LIB_ASSERT(ggiGA_TAG(grep) != ggiGA_TAG(last));
@@ -393,32 +397,7 @@ static void migrate_state(ggi_visual_t vis, struct ggiGA_template_state *state,
 }	/* migrate_state */
 
 
-/* Finds the taghead of res, (but only if it occurs before res 
- * in the list).  Returns NULL when nothing found.
- */
-static inline ggiGA_taghead_t find_taghead(ggiGA_resource_list list,
-					   ggiGA_resource_handle this)
-{
-	ggiGA_resource_handle tmp2;
-	ggiGA_taghead_t taghead;
-
-	if (!ggiGA_TAG(this)) return NULL;
-
-	tmp2 = list;
-	taghead = NULL;
-
-	while (tmp2 != this) {
-		if (ggiGA_FULLTYPE(tmp2) != GA_RT_RESLIST_TAGHEAD) 
-		  goto skip;
-		taghead = (ggiGA_taghead_t)tmp2;
-		if (ggiGA_TAG(this) == taghead->tag2) break;
-		taghead = NULL;
-	skip: 
-		tmp2 = tmp2->next;
-	}
-	return taghead;
-}
-
+#define find_taghead(list, cthis) ggiGAFindTagHead(list, cthis)
 #define find_compound(list,res) ggiGAFindCompoundHead(list, res)
 
 /* This function checks to see if has in haslist, which is a proposed 
