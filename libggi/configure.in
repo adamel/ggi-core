@@ -866,6 +866,7 @@ default/kgi/Makefile
 default/linear_1/Makefile
 default/linear_1_r/Makefile
 default/linear_2/Makefile
+default/fbdev/directfb/Makefile
 default/linear_4/Makefile
 default/linear_4_r/Makefile
 default/linear_8/Makefile
