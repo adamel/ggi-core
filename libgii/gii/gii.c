@@ -789,8 +789,12 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 
 void giiPanic(char *format, ...)
 {
-	fprintf(stderr, "%s", format);
+	va_list ap;
+
+	va_start(ap, format);
+	vfprintf(stderr, format, ap);
 	fflush(stderr);
+	va_end(ap);
 
 	while(giiExit() > 0);	/* kill all instances ! */
 	exit(1);
