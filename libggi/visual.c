@@ -203,7 +203,7 @@ ggi_graphtype ggiBPP2GT(int bpp)
 	case 16: return GT_16BIT;
 	case 24: return GT_24BIT;
 	case 32: return GT_32BIT;
-	default: return GT_LAST;
+	default: return GT_INVALID;
 	}
 }
 

@@ -205,7 +205,7 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
                 case 2:
 		{
 			int depth;
-			if ((depth = ggiGT2BPP(LIBGGI_MODE(vis)->graphtype)) == GT_LAST) {
+			if ((depth = ggiGT2BPP(LIBGGI_MODE(vis)->graphtype)) == GT_INVALID) {
 				return -1;
 			}
 			sprintf(apiname, "generic-linear-%d", depth);
