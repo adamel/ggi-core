@@ -1,0 +1,44 @@
+/* $Id$
+***************************************************************************
+
+   LibGG - General runtime CPU-type detection code.
+
+   Copyright (C) 2002  Brian S. Julin   [bri@tull.umassp.edu]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+***************************************************************************
+*/
+
+#include "cpuid.h"
+
+#ifndef HAVE_NO_SWAR_IMPLEMENTATION
+/* State of CPU detection/selection is kept here. */
+static int cpuid_tested = 0;
+enum gg_swartype swars_detected = 0;
+enum gg_swartype swars_enabled = GG_SWAR_ALL;
+
+/* If I read things right, all sparc64 have VIS. */
+enum gg_swartype ggGetSwarType(void)
+{
+	cpuid_tested = 1;
+	return (swars_enabled &
+		(GG_SWAR_VIS | GG_SWAR_64BITC | GG_SWAR_NONE));
+}
+
+#endif

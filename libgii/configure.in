@@ -29,9 +29,9 @@ mutextype="builtin"
 GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
-DEMOS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
+DEMOS=""
 
 dnl ========================================================================
 dnl Checks for programs.
@@ -321,16 +321,30 @@ else
   GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
 fi
 
-case "$host" in
-i386-* | i486-* | i586-* | i686-*)
-	AC_DEFINE(COMPILING_FOR_X86);;
-sparc64-*)
-	AC_DEFINE(COMPILING_FOR_SPARC64);;
+case "${host}" in
 alpha-*)
-	AC_DEFINE(COMPILING_FOR_ALPHA);;
+	arch_cpu="alpha"
+	;;
+i386-* | i486-* | i586-* | i686-* | i786-* )
+	arch_cpu="ia32"
+	;;
 powerpc-*)
-	AC_DEFINE(COMPILING_FOR_POWERPC);;
+	arch_cpu="ppc"
+	;;
+sparc64-* | sparc-* )
+	arch_cpu="sparc"
+	;;
+*)
+	AC_DEFINE(HAVE_NO_CPUID)
+	AC_DEFINE(HAVE_NO_SWARTYPE_IMPLEMENTATION)
+	;;
 esac
+
+AM_CONDITIONAL(ARCH_ALPHA, test "x${arch_cpu}" = "xalpha")
+AM_CONDITIONAL(ARCH_IA32, test "x${arch_cpu}" = "xia32")
+AM_CONDITIONAL(ARCH_PPC, test "x${arch_cpu}" = "xppc")
+AM_CONDITIONAL(ARCH_SPARC, test "x${arch_cpu}" = "xsparc")
+
 
 AC_MSG_CHECKING([for TIOCMSET in termios.h or sys/ioctl.h])
 AC_EGREP_CPP(giitiocmset,
@@ -858,7 +872,7 @@ if test "x$use_debug" = "xyes"; then
     CFLAGS="$CFLAGS -Wno-uninitialized -Wstrict-prototypes -Wswitch"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-types -Wshadow"
 
-    # Advanced warning flags    
+    # Advanced warning flags
     CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
 
     # Buggy warning flag

@@ -31,11 +31,9 @@
 /*  Define if you have the sched_yield function.  */
 #undef HAVE_SCHED_YIELD
 
-/*  Defines for optional host-dependent ifdefs */
-#undef COMPILING_FOR_X86
-#undef COMPILING_FOR_SPARC64
-#undef COMPILING_FOR_ALPHA
-#undef COMPILING_FOR_POWERPC
+/* Defines for SWAR */
+#undef HAVE_NO_CPUID
+#undef HAVE_NO_SWARTYPE_IMPLEMENTATION
 
 /*  Defines if CC can compile various asm opcodes  */
 #undef CC_CAN_CPUID

@@ -20,19 +20,33 @@ else
 memdebug_src =
 endif
 
-## FIXME: Make this more generic!
-if OS_DARWIN
-extra_src = dl_darwin.c
-else
 extra_src =
+if OS_DARWIN
+extra_src += dl_darwin.c
 endif
 
-libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
+cpuid_src =
+if ARCH_ALPHA
+cpuid_src += cpuid_alpha.c
+endif
+if ARCH_IA32
+cpuid_src += cpuid_ia32.c
+endif
+if ARCH_PPC
+cpuid_src += cpuid_ppc.c
+endif
+if ARCH_SPARC
+cpuid_src += cpuid_sparc.c
+endif
+
+
+libgg_la_SOURCES = cleanup.c conf.c cpuid.c $(cpuid_src) debug.c dl.c init.c misc.c \
 	parse.c $(mutex_src) $(memdebug_src) $(extra_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:8:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
 
-EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c
+EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c \
+			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c
 
-EXTRA_DIST = EXPSYMS gglock.h plat.h
+EXTRA_DIST = EXPSYMS gglock.h plat.h cpuid.h
