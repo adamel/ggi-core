@@ -133,7 +133,7 @@ int _GGI_mansync_cont(ggi_visual *vis);
 /* Convenience macro */
 
 #define MANSYNC_SETFLAGS(vis,flags)					\
-{									\
+do {									\
 	/* Change from async to sync. */				\
 	if(MANSYNC_ISASYNC(vis) && !(flags & GGIFLAG_ASYNC) &&		\
 	   /* Don't start mansync if no DB */				\
@@ -143,6 +143,6 @@ int _GGI_mansync_cont(ggi_visual *vis);
 	/* From sync to async */					\
 	else if(!MANSYNC_ISASYNC(vis) && (flags & GGIFLAG_ASYNC))	\
 		MANSYNC_stop(vis);					\
-}
+} while(0);
 
 #endif /* _GGI_DISPLAY_MANSYNC_H */
