@@ -30,7 +30,6 @@
 #include <ggi/internal/ggi-dl.h>
 
 #include <kgi/kgi_commands.h>
-#include <kgi/errno.h>
 
 #include "ioctllib.h"
 

@@ -28,7 +28,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <errno.h>
 
 #include <ggi/display/trueemu.h>
 
@@ -88,7 +87,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 	if (th->fb_ptr == NULL) {
 		fprintf(stderr, "display-trueeemu: Out of memory.\n");
-		return -ENOMEM;
+		return GGI_ENOMEM;
 	}
 
 	

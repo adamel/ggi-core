@@ -29,19 +29,15 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
-#include <dlfcn.h>
 #include <fcntl.h>
-#include <errno.h>
-#include <signal.h>
 
 #include <sys/types.h>
 #include <sys/stat.h>
 
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/display/vcsa.h>
 
 #include "../common/ggi-auto.inc"
-
-#include <ggi/display/vcsa.h>
 
 
 int GGI_vcsa_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)

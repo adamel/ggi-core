@@ -29,7 +29,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <errno.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/svgalib.h>
@@ -42,7 +41,7 @@ void _GGI_svga_freedbs(ggi_visual *);
 int GGI_svga_setorigin(ggi_visual *vis,int x,int y)
 {
 	if (x != 0 || y<0 || y> LIBGGI_MODE(vis)->virt.y )
-		return -EINVAL;
+		return -1;
 	
 	vga_setdisplaystart(y * (LIBGGI_BPP(vis)*LIBGGI_MODE(vis)->virt.x)/8
 			    + (x * LIBGGI_BPP(vis))/8);
@@ -121,7 +120,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	case GT_16BIT: colors = "64K"; break;
 	case GT_24BIT : colors = "16M"; break;
 	case GT_32BIT : colors = "16M4"; break;
-	default: return -EINVAL;
+	default: return -1;
 	}
 
 	_GGI_svga_freedbs(vis);

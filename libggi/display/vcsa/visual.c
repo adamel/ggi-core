@@ -31,14 +31,10 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <fcntl.h>
-#include <signal.h>
-#include <errno.h>
 #include <sys/ioctl.h>
-#include <sys/mman.h>
 #include <linux/vt.h>
 
 #include <ggi/internal/ggi-dl.h>
-
 #include <ggi/display/vcsa.h>
 
 
