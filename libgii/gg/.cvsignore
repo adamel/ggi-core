@@ -1,5 +1,0 @@
-libgg.la
-.libs
-*.lo
-.deps
-Makefile
