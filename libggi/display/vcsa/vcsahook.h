@@ -28,25 +28,10 @@
 #include <ggi/internal/ggi-dl.h>
 
 
-//#ifndef MIN
-//#define MIN(a, b)  ((a) < (b) ? (a) : (b))
-//#endif
-//
-//#ifndef MAX
-//#define MAX(a, b)  ((a) > (b) ? (a) : (b))
-//#endif
-//
-//#ifndef ABS
-//#define ABS(n)  (((n) < 0) ? -(n) : (n))
-//#endif
-
-
 /* Visual-private data */
 
 typedef struct vcsa_hook
 {	
-//	int fd;
-
 	int width;
 	int height;
 
@@ -74,10 +59,6 @@ ggifunc_getcharsize	GGI_vcsa_getcharsize;
 
 ggifunc_mapcolor	GGI_vcsa_mapcolor;
 ggifunc_unmappixel	GGI_vcsa_unmappixel;
-
-// ggifunc_eventpoll	GGI_vcsa_eventpoll;
-// ggifunc_eventread	GGI_vcsa_eventread;
-// ggifunc_seteventmask	GGIseteventmask;
 
 
 #endif  /* _DISPLAY_VCSA_H */

@@ -58,8 +58,6 @@ int GGI_vcsa_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-//	VcsaHook *vv = VCSA_HOOK(vis);
-
 	char libname[256], libargs[256];
 
 	int err, id;

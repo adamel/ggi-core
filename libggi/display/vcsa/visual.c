@@ -38,12 +38,6 @@
 #include "vcsahook.h"
 
 
-//static gg_option vcsa_options[2] = 
-//{
-//	{ "mouse",    "none" },
-//	{ "joystick", "none" }
-//};
-
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	VcsaHook *vv;
@@ -63,29 +57,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	
 	/* handle args */
-
-//	if (getenv("GGI_VCSA_OPTIONS") != 0) {
-//		if (ggParseOptions(getenv("GGI_VCSA_OPTIONS"),
-//			vcsa_options, 2) == NULL) {
-//			
-//			fprintf(stderr, "display-vcsa: error in "
-//				"$GGI_VCSA_OPTIONS.\n");
-//			free(vv);
-//			return GGI_DL_ERROR;
-//		}
-//	}
-//	
-//	if (args) {
-//		args = ggParseOptions((char *)args, vcsa_options, 2);
-//
-//		if (args == NULL) {
-//			
-//			fprintf(stderr, "display-vcsa: error in "
-//				"arguments.\n");
-//			free(vv);
-//			return GGI_DL_ERROR;
-//		}
-//	}
 
 	while (args && *args && isspace(*args)) {
 		args++;
@@ -140,12 +111,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush     = GGI_vcsa_flush;
 	vis->opdisplay->setflags  = GGI_vcsa_setflags;
 		
-//	/* event management */
-//	
-//	vis->opdisplay->eventpoll = GGI_vcsa_eventpoll;
-//	vis->opdisplay->eventread = GGI_vcsa_eventread;
-//	vis->opdisplay->seteventmask = GGIseteventmask;
-
 	DPRINT("display-vcsa: GGIdlinit success.\n");
 
 	return GGI_DL_OPDISPLAY;
