@@ -291,19 +291,19 @@ ggi_visual *ggiOpen(const char *driver,...)
 	sprintf(str,"GGI_INPUT_%s_%d",target,++globalopencount);
 	if (!inplist) { 
 		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist);
+		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
 	sprintf(str,"GGI_INPUT_%s",target);
 	if (!inplist) {
 		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist);
+		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
 	strcpy(str,"GGI_INPUT");
 	if (!inplist) {
 		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist);
+		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
 	if (inplist) for (;;) {
@@ -348,19 +348,19 @@ ggi_visual *ggiOpen(const char *driver,...)
 	sprintf(str,"GGI_FILTER_%s_%d",target,globalopencount);
 	if (!inplist) {
 		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist);
+		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
 	sprintf(str,"GGI_FILTER_%s",target);
 	if (!inplist) {
 		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist);
+		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
 	strcpy(str,"GGI_FILTER");
 	if (!inplist) {
 		inplist = getenv(str);
-		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist);
+		GGIDPRINT_CORE("Checking %s : %s\n",str,inplist ? inplist : "(nil)");
 	}
 
 	if (inplist) for (;;) {

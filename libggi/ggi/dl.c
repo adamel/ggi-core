@@ -42,7 +42,7 @@ ggi_dlhandle *_ggiLoadDL(const char *name, const char *version, int type)
 	ggi_dlhandle hand,*hp;
 
 	GGIDPRINT_LIBS("_ggiLoadDL(\"%s\",\"%s\", 0x%x) called \n", 
-			name, version, type);
+			name, version ? version : "(nil)", type);
 
 	hand.name=NULL;
 	hand.use=0;
