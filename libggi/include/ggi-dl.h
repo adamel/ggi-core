@@ -8,24 +8,24 @@
 	{ if ((xloc)< (LIBGGI_GC(vis)->cliptl.x) || \
 	      (yloc)< (LIBGGI_GC(vis)->cliptl.y) || \
 	      (xloc)>=(LIBGGI_GC(vis)->clipbr.x) || \
-	      (yloc)>=(LIBGGI_GC(vis)->clipbr.y)) return -1; }
+	      (yloc)>=(LIBGGI_GC(vis)->clipbr.y)) return 0; }
 
 #define CHECKXYW(vis,xloc,yloc,w) \
 	{ CHECKXY(vis,xloc,yloc); \
-	  if (((xloc)+(w)) > (LIBGGI_GC(vis)->clipbr.x)) return -1; \
-	  if ((w) <= 0) return -1; }
+	  if (((xloc)+(w)) > (LIBGGI_GC(vis)->clipbr.x)) return 0; \
+	  if ((w) <= 0) return 0; }
 
 #define CHECKXYH(vis,xloc,yloc,h) \
 	{ CHECKXY(vis,xloc,yloc); \
-	  if (((yloc)+(h)) > (LIBGGI_GC(vis)->clipbr.y)) return -1; \
-	  if ((h) <= 0) return -1; }
+	  if (((yloc)+(h)) > (LIBGGI_GC(vis)->clipbr.y)) return 0; \
+	  if ((h) <= 0) return 0; }
 
 #define CHECKXYWH(vis,xloc,yloc,w,h) \
 	{ CHECKXY(vis,xloc,yloc); \
-	  if (((xloc)+(w)) > (LIBGGI_GC(vis)->clipbr.x)) return -1; \
-	  if ((w) <= 0) return -1; \
-	  if (((yloc)+(h)) > (LIBGGI_GC(vis)->clipbr.y)) return -1; \
-	  if ((h) <= 0) return -1; }
+	  if (((xloc)+(w)) > (LIBGGI_GC(vis)->clipbr.x)) return 0; \
+	  if ((w) <= 0) return 0; \
+	  if (((yloc)+(h)) > (LIBGGI_GC(vis)->clipbr.y)) return 0; \
+	  if ((h) <= 0) return 0; }
 
 /* Event handling routines */
 ggi_event_mask GGIeventpoll(ggi_visual *vis,ggi_event_mask mask,struct timeval *t);
