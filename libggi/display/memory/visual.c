@@ -227,9 +227,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 	}
 
-	/* Explicit pixelformat: braindead parser until GGI core gets a 
-	 * generic function.  Note we know the string is NULL terminated.
-	 */
+	/* Explicit pixelformat. */
 	if (options[OPT_PIXFMT].result[0]) {
 		_ggi_parse_pixfmtstr(options[OPT_PIXFMT].result, '\0', NULL,
 				strlen(options[OPT_PIXFMT].result)+1,
