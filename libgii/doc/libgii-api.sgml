@@ -1,17 +1,8 @@
-<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
-
-
-
-
-
-
-
-
 <Book>
 	<Title>LibGII API Documentation
-	<TitleAbbrev>LibGII DocBook
+	</Title><TitleAbbrev>LibGII DocBook
 
-	<BookInfo>
+	</TitleAbbrev><BookInfo>
 	<AuthorGroup>
 		<Author>
 			<FirstName>Steve</>
@@ -19,7 +10,7 @@
 			<AuthorBlurb><Para>
 				Steve Cheng (<Email>steve@ggi-project.org</Email>)
 				likes to hack GGI.
-			</AuthorBlurb>
+			</Para></AuthorBlurb>
 		</Author>
 
 	</AuthorGroup>
@@ -27,7 +18,7 @@
 	<Abstract><Para>
 	This document describes the application programming interface for LibGII, 
 	a flexible library for input.  It is used by LibGGI.
-	</Abstract>
+	</Para></Abstract>
 
 	<ReleaseInfo/For libggi 2.0, imminent release/
 
@@ -41,11 +32,11 @@
    and/or sell copies of the Software, and to permit persons to whom the
    Software is furnished to do so, subject to the following conditions:
 
-	<Para>
+	</Para><Para>
    The above copyright notice and this permission notice shall be included in
    all copies or substantial portions of the Software.
 
-	<Para>
+	</Para><Para>
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
@@ -53,7 +44,7 @@
    IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-	</LegalNotice>
+	</Para></LegalNotice>
 
 	</BookInfo>
 
@@ -67,7 +58,7 @@ encounter any differences between this documentation and the implementation,
 or have any other questions or comments on this documentation, please mail us
 at <Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
 
-<Para>
+</Para><Para>
 You are now looking at the DocBook version of the LibGII documentation,
 This SGML source can be used to generate Unix manpages, HTML and text
 automatically.
@@ -90,35 +81,35 @@ automatically.
 LibGII (General Input Interface Library) is a flexible library for handling
 input from a variety of sources, including keyboards, mice, joysticks, etc.
 
-<Para>
+</Para><Para>
 LibGII consists of a main library (<Filename/libgii.so/) and a multitude of
 dynamic drivers. The library then loads the necessary "drivers" for the
 requested input.
 
 
 
-<Chapter>
+</Para></Chapter><Chapter>
 <Title/General/
 
 <Para>To use LibGII, #include <Filename>ggi/gii.h</FileName> in a C program.
 
-<Para>Most LibGII functions return <ReturnValue/0/ to indicate success, and
+</Para><Para>Most LibGII functions return <ReturnValue/0/ to indicate success, and
 a negative error code to indicate errors.  <ReturnValue/Return codes greater than
 0/ are usually additional hints or other non-negative integer data.
 
-<Para>A list of error codes and descriptions can be found in the
+</Para><Para>A list of error codes and descriptions can be found in the
 <Filename>ggi/errors.h</Filename> file, which is part of the
 <Application>LibGGI/LibGG</> package.
  
-<Chapter>
+</Para></Chapter><Chapter>
 <Title/Library control/
 
 <RefEntry>
 
 <RefMeta>
 <RefEntryTitle>giiInit
-<ManVolNum>3gii
-<RefMiscInfo/LibGII/
+</RefEntryTitle><ManVolNum>3gii
+</ManVolNum><RefMiscInfo/GGI/
 </RefMeta>
 
 <RefNameDiv>
@@ -129,13 +120,13 @@ a negative error code to indicate errors.  <ReturnValue/Return codes greater tha
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int giiInit/
 <Void>
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int giiExit/
 <Void>
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -144,46 +135,46 @@ a negative error code to indicate errors.  <ReturnValue/Return codes greater tha
 <Function/giiInit/ initalizes the library. This function must be called
 before using other LibGII functions; otherwise the results will be undefined.
 
-<Para>
+</Para><Para>
 <Function/giiExit/ uninitializes the library (after being initalized by
 <Function/giiInit/) and automatically cleanup if necessary.  This should be
 called after an application is finished with the library.  If any GGI
 functions are called after the library has been uninitialized, the results
 will be undefined.
 
-<Para>
+</Para><Para>
 <Function/giiInit/ allows multiple invocations.  A reference count is
 maintained, and to completely uninitialize the library, <Function/giiExit/
 must be called as many times as <Function/giiInit/ has been called
 beforehand.
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>
 <Function/giiInit/ returns <ReturnValue/0/ for OK, otherwise an error code.
 
-<Para>
+</Para><Para>
 <Function/giiExit/ returns:
 
 <VariableList>
 <VarListEntry><Term><ReturnValue/0/
-	<ListItem><Para>
+	</Term><ListItem><Para>
 		after successfully cleaning up,
-<VarListEntry><Term><ReturnValue/&gt; 0/
-	<ListItem><Para>
+</Para></ListItem></VarListEntry><VarListEntry><Term><ReturnValue/&gt; 0/
+	</Term><ListItem><Para>
 		the number of 'open' <Function/giiInit/ calls,
 		if there has been more than one call to <Function/giiInit/.
 		As <Function/giiInit/ and <Function/giiExit/ must be used in
 		properly nested pairs, e.g. the first <Function/giiExit/
 		after two <Function/giiInit/s will return 1.
-<VarListEntry><Term><ReturnValue/&lt; 0/
-	<ListItem><Para>
+</Para></ListItem></VarListEntry><VarListEntry><Term><ReturnValue/&lt; 0/
+	</Term><ListItem><Para>
 		error, especially if more <Function/giiExit/ calls have
 		been done than <Function/giiInit/ calls.
-</VariableList>
+</Para></ListItem></VarListEntry></VariableList>
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Examples/
 
 <Example>
@@ -204,40 +195,40 @@ giiExit();
 
 
 
-<RefEntry>
+</RefSect1></RefEntry><RefEntry>
 
-<RefMeta><RefEntryTitle>giiPanic<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefMeta><RefEntryTitle>giiPanic</RefEntryTitle><ManVolNum>3gii</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/giiPanic/<RefPurpose/Exit LibGII programs for fatal
 errors/</RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int giiPanic/
 <ParamDef/const char *format, .../
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
 
 <Para>
 <Function/giiPanic/ does a graceful shutdown, with
-<CiteRefEntry><RefEntryTitle><Function/printf/<ManVolNum/3/</>-style
+<CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum/3/</>-style
 reporting, taking a format string and any additional variables. It will
 close all inputs, print the given error message to stderr, and
 then exit the application.
 
-<Para>
+</Para><Para>
 <Function/giiPanic/ should only be used by usermode programs when something
 is really screwed, and they do not know what to do. The same applies for
 libraries, but might be used in rare situations such as corruption of
 critical data structures.
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Return value/
 <Para>Never returns.
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Examples/
 
 <Example>
@@ -255,12 +246,12 @@ if (my_important_struct->magic != MAGIC) {
 
 
 
-<Chapter>
+</RefSect1></RefEntry></Chapter><Chapter>
 <Title/Input management/
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>giiOpen<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefMeta><RefEntryTitle>giiOpen</RefEntryTitle><ManVolNum>3gii</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/giiOpen/
 <RefName/giiJoinInputs/
@@ -270,16 +261,16 @@ if (my_important_struct->magic != MAGIC) {
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/gii_input_t giiOpen/
 <ParamDef/const char *input, .../
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/gii_input_t giiJoinInputs/
 <ParamDef/gii_input_t inp, gii_input_t inp2/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int giiClose/
 <ParamDef/gii_visual_t vis/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -290,18 +281,18 @@ input driver to load. Passing <Symbol/NULL/ here results in an autoselect
 mechanism, which currently means examining the contents of
 <EnVar/GII_INPUT/.
 
-<Para>
+</Para><Para>
 The optional arguments are a <Symbol/NULL/-terminated list of
 pointers, which are used to give additional information to the targets.
 Currently only the first pointer is specified. It is the <Parameter/void
 *argptr/, a pointer to a library-specific struct. It is used to pass
 parameters that are not easily transferable in textual form.
 
-<Para> Parameters which can be represented in ascii are usually transfered
+</Para><Para> Parameters which can be represented in ascii are usually transfered
 in the <Parameter/input/ parameter which has the format: libname:arguments
 <!-- FIXME formatting here! -->
 
-<Para>
+</Para><Para>
 <Function/giiJoinInputs/ joins two inputs into one. From a programmers'
 point of view, this closes both <Parameter/inp/ and <Parameter/inp2/ and
 opens an new input that combines both inputs into one. That is: After
@@ -313,22 +304,22 @@ internally. That is, you will not get any startup-events or similar the
 driver generates, though pending events of both old inputs are transferred
 to the newly created input.
 
-<Para>
+</Para><Para>
 <Function/giiClose/ releases and destroys an open input and its
 associated internal control structures. This will put back
 input streams to their default modes, etc.
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Return value/
 
 <Para><Function/giiOpen/ and <Function/giiJoin/ return the
 opened or joined input (<Type/gii_input_t/), or <Symbol/NULL/ for error.
 
-<Para><Function/giiClose/ returns <ReturnValue/0/ for OK, otherwise an error
+</Para><Para><Function/giiClose/ returns <ReturnValue/0/ for OK, otherwise an error
 code.
 
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Examples/
 
 <InformalExample>
@@ -365,13 +356,13 @@ code.
 </ProgramListing>
 </InformalExample>
 
-<RefSect1>
+</RefSect1><RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/giiInit/<ManVolNum/3/</>
+<Para><CiteRefEntry><RefEntryTitle><Function/giiInit/</RefEntryTitle><ManVolNum/3/</>
 
 
-<RefEntry>
-<RefMeta><RefEntryTitle>giiGetSelectFdset<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+</Para></RefSect1></RefEntry><RefEntry>
+<RefMeta><RefEntryTitle>giiGetSelectFdset</RefEntryTitle><ManVolNum>3gii</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/giiGetSelectFdset/
 <RefPurpose/get the fdset from an input/
@@ -379,10 +370,10 @@ code.
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int giiGetSelectFdset/
 <ParamDef/gii_input_t vis, fd_set *readfds, int *haspolled/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -392,7 +383,7 @@ code.
 using. This may contain multiple file descriptors, as inputs may be joined
 and some inputs might use multiple sources of input. The descriptors are
 returned in the <Type/fd_set/ (see
-<CiteRefEntry><RefEntryTitle><Function/select/<ManVolNum/2/</> for a
+<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</> for a
 detailed description on how to use this structure). The max_fd (the highest
 fd in the set+1), i.e. the first <Function/select/ argument is the return
 value. A <ReturnValue/0/ indicates the input uses no fds. If the
@@ -401,13 +392,13 @@ pointing to is filled with a boolean at return, indicating that there are
 polled devices present in the input, and one should call <Function/giiEventPoll/
 from time to time in addition to just monitoring the fds.
 
-<Para>
+</Para><Para>
 The use of <Function/giiGetSelectFdset/ is discouraged for normal user
 programs. It is there for quick porting, but we rather recommend
 to include the other sources you want to monitor as a LibGII
 inputlib. At worst, you can make it send rawdata type events.
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Return value/
 
 <Para>
@@ -417,9 +408,9 @@ indicates that there are no <Function/select/able devices in the input, and
 negative values indicate an error.
 
 
-<RefEntry>
+</Para></RefSect1></RefEntry><RefEntry>
 
-<RefMeta><RefEntryTitle>giiSetEventMask<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefMeta><RefEntryTitle>giiSetEventMask</RefEntryTitle><ManVolNum>3gii</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/giiSetEventMask/
 <RefName/giiGetEventMask/
@@ -430,19 +421,19 @@ negative values indicate an error.
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int giiSetEventMask/
 <ParamDef/gii_input_t vis, gii_event_mask evm/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/gii_event_mask giiGetEventMask/
 <ParamDef/gii_input_t vis/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int giiAddEventMask/
 <ParamDef/gii_input_t vis, gii_event_mask mask/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int giiRemoveEventMask/
 <ParamDef/gii_input_t vis, gii_event_mask maskk/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -453,28 +444,28 @@ Keep that down to those you really handle, as this allows to save
 time and memory by skipping checks and not allocating queues for
 events you will never read out.
 
-<Para>
+</Para><Para>
 <Function/giiGetEventMask/ lets you query the currently set mask.
 
-<Para>
+</Para><Para>
 <Function/giiAddEventMask/ and <Function/giiRemoveEventMask/ are macros that
 set or delete individual bits in the bitmask.
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Return value/
 
 <Para><Function/giiSetEventMask/, <Function/giiAddEventMask/ and
 <Function/giiRemoveEventMask/ return <ReturnValue/0/ on success or an error
 code otherwise.
 
-<Para><Function/giiGetEventMask/ returns the currently set mask.
+</Para><Para><Function/giiGetEventMask/ returns the currently set mask.
 
 
-<RefEntry>
+</Para></RefSect1></RefEntry><RefEntry>
 
 
 
-<RefMeta><RefEntryTitle>giiEventPoll<ManVolNum>3gii<RefMiscInfo/LibGII/</RefMeta>
+<RefMeta><RefEntryTitle>giiEventPoll</RefEntryTitle><ManVolNum>3gii</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/giiEventPoll/
 <RefName/giiEventRead/
@@ -484,16 +475,16 @@ code otherwise.
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
-<FuncPrototype>
+</FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int giiEventPoll/
 <ParamDef/gii_input_t vis, gii_event_mask mask, struct timeval *t/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int giiEventRead/
 <ParamDef/gii_input_t vis, gii_event *ev, gii_event_mask mask/
-<FuncPrototype>
+</FuncPrototype><FuncPrototype>
 <FuncDef/int giiEventSend/
 <ParamDef/gii_input_t vis, gii_event *ev/
-</FuncSynopsis></RefSynopsisDiv>
+</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
 <Title/Description/
@@ -501,7 +492,7 @@ code otherwise.
 <Para>
         <Function/giiEventPoll/ waits for specific events to become available on
         an input. This call basically resembles the Unix
-<CiteRefEntry><RefEntryTitle><Function/select/<ManVolNum/2/</> function,
+<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</> function,
         though in a more portable manner. It is preferred to add inputs to
         LibGII instead of using giiGetSelectFdset.
         This function is given the input to wait on, a mask of events, any of which
@@ -512,44 +503,46 @@ code otherwise.
 <Function/giiEventPoll/
         in a loop.
 
-<Para>
+</Para><Para>
         <Function/giiEventRead/ transfers (and blocks for) an event from the given input to the struct
         pointed to by <Parameter/ev/. The event with the earliest timestamp that matches
         the given mask is returned to the application.
 
-<Para>
+</Para><Para>
         <Function/giiEventSend/ injects an event into the queue. Such events can be
         identified by ( event->any.origin == GII_EV_ORIGIN_SENDEVENT ).
         There are three main uses for this function:
 <ItemizedList>
 <ListItem><Para>"Simulating" input for independent subprograms.
-<ListItem><Para>Sending events to externally attached programs via specialized
+</Para></ListItem><ListItem><Para>Sending events to externally attached programs via specialized
            "inputs", that are actually rather "outputs".
-<ListItem><Para>Sending command events to inputs, like querying the axis of a
+</Para></ListItem><ListItem><Para>Sending command events to inputs, like querying the axis of a
            valuator device.
-</ItemizedList>
+</Para></ListItem></ItemizedList>
 
-<RefSect1>
+</Para></RefSect1><RefSect1>
 <Title/Return value/
 
 <Para><Function/giiEventPoll/ returns <ReturnValue/0/ on success, or an
 error code otherwise.
 
-<Para><Function/giiEventRead/ returns the size of event on success, and
+</Para><Para><Function/giiEventRead/ returns the size of event on success, and
 <ReturnValue/0/ on error.
 
-<Para><Function/giiEventPoll/ returns a mask of available events
+</Para><Para><Function/giiEventPoll/ returns a mask of available events
 (constrained by the given mask).  It is <ReturnValue/0/ if no events are
 available.  On error, a negative error code is returned.
 
 
 
 
-<Chapter>
+</Para></RefSect1></RefEntry></Chapter><Chapter>
 <Title/Event Structures/
 
-
 <Para>
+All of the event structures are included by <Filename>ggi/events.h</>.
+
+</Para><Para>
 Events are of type <StructName/gii_event/.  It is a union of all of the
 LibGII event structures:
 
@@ -569,7 +562,7 @@ typedef union gii_event {
 } gii_event;
 </ProgramListing>
 
-<Para>All of the event structures begin with <Symbol/COMMON_DATA/, which
+</Para><Para>All of the event structures begin with <Symbol/COMMON_DATA/, which
 contains housekeeping information:
 
 <ProgramListing>
@@ -587,14 +580,14 @@ contains housekeeping information:
 
 <VarListEntry>
 <Term><StructField/size/
-<ListItem><Para>
+</Term><ListItem><Para>
 specifies the size of the given event
 (in bytes).  Note that <StructField/size/ is also accessable as the first
 member of <StructName/gii_event/ as well.
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/type/
-<ListItem><Para>
+</Term><ListItem><Para>
 is an enumeration of the possible types of LibGII events:
 
 <ProgramListing>
@@ -625,49 +618,56 @@ typedef enum gii_event_type {
 }  gii_event_type;
 </ProgramListing>
 
-<Para>
+</Para><Para>
 Thus, by analyzing the contents of <StructField/any.type/, you can determine
 what the given event is, and select the appropriate member of the
 <StructName/gii_event/ union to access to get at the event data.
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/error/
-<ListItem><Para>
+</Term><ListItem><Para>
 is mainly there to round things
 up to a 32 bit boundary, but could be used to signal an error in a
 send-reply sequence.
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/origin/
-<ListItem><Para>
+</Term><ListItem><Para>
 is a device handle; it distinguishes one input device from
 another, other than that there's no real meaning to the number.
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/target/
-<ListItem><Para>
+</Term><ListItem><Para>
 is also a device handle, but for distinguishes input devices
 when sending events <Emphasis/to/ an input device (e.g. via
 <Function/giiEventSend/).
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/time/
-<ListItem><Para>
+</Term><ListItem><Para>
 indicates when the event in question has been generated.
 
-</VariableList>
+</Para></ListItem></VarListEntry></VariableList>
 
 
 
 
 
 
-<Sect1>
+</Para><Sect1>
 <Title/Key events/
 
 <Para>
 The <StructName/gii_key_event/ structure represents key/button events from
 keyboards and other devices.  
+
+</Para><Para>Event types:
+<ItemizedList>
+<ListItem><Para><Symbol/evKeyPress/
+</Para></ListItem><ListItem><Para><Symbol/evKeyRepeat/
+</Para></ListItem><ListItem><Para><Symbol/evKeyRelease/
+</Para></ListItem></ItemizedList>
 
 <ProgramListing>
 /*      key events should be used to report events obtained from keys and
@@ -689,34 +689,34 @@ typedef struct gii_key_event {
 
 <VarListEntry>
 <Term><StructField/effect/
-<ListItem><Para>
+</Term><ListItem><Para>
 specifies the modifiers currently in effect, for example, the shift keys on
 a keyboard.
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/sym/
-<ListItem><Para>
+</Term><ListItem><Para>
 is the 'symbol' of the key, describing the resultant character produced by
 the key.  This is roughly the '<StructField/label/' on the key (described
 below) combined with the <StructField/effect/.
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/label/
-<ListItem><Para>
+</Term><ListItem><Para>
 is the actual label which is present on the key in question, and the main
 '<StructField/sym/bol' on the key.  <StructField/label/ can be used as a generalized,
 portable keycode or scancode of the key.
 
-<VarListEntry>
+</Para></ListItem></VarListEntry><VarListEntry>
 <Term><StructField/button/
-<ListItem><Para>
+</Term><ListItem><Para>
 is the button number distinguishing between the different buttons on the
 device.  For example, on a keyboard it is a number from 0 to 127 (i.e. a
 'scancode'), on a joystick it might be 1 to 4, and on a spaceorb it will be 1 to 8.
 
-</VariableList>
+</Para></ListItem></VarListEntry></VariableList>
 
-<Para>
+</Para><Para>
 In GGI, key values and characters are specified in accordance to
 <Filename>ggi/keyboard.h</>.  They are organized in a similar way to Linux
 keysyms and Unicode.  However, in the GGI system, no key is guaranteed to
@@ -726,11 +726,18 @@ not all keyboards are configured in the same way, GGI application are
 encouraged to allow user configuration of the keys used and not hardcode
 them.
 
+</Para><Sect2>
+<Title/GGI keysym system/
+
+<Para>
+A list of GGI keysyms and some macros for manipulating them are found in
+<Filename>gii/keyboard.h</>.
+
+</Para><Para>To be done.
 
 
 
-
-<Sect1>
+</Para></Sect2></Sect1><Sect1>
 <Title/Pointer movement events/
 
 <ProgramListing>
@@ -752,14 +759,15 @@ typedef struct gii_pmove_event {
 The <StructName/gii_pmove_event/ structure describes pointer motion in terms
 of the x, y, z coordinates and the 'wheel'.  The motion described may be
 relative (offset from the current location) or absolute (a specific location
-on the 'screen'), depending on whether the event is <Symbol/evPtrRelative/
+on the 'screen'), depending on whether the event is of type <Symbol/evPtrRelative/
 or <Symbol/evPtrAbsolute/, respectively.
 
 
 
 
 
-<Sect1>
+
+</Para></Sect1><Sect1>
 <Title/Pointer button events/
 
 <ProgramListing>
@@ -778,10 +786,10 @@ typedef struct gii_pbutton_event {
 
 <Para>
 <StructName/gii_pbutton_event/ simply specifies that the
-<StructField/button/ is being pressed (<Symbol/evPtrButtonPress/) or released
-(<Symbol/evPtrButtonRelease/).
+<StructField/button/ is being pressed (type <Symbol/evPtrButtonPress/) or released
+(type <Symbol/evPtrButtonRelease/).
 
-<Para>
+</Para><Para>
 Pointer buttons are specified in order of common usage, with 1 being the
 primary button:
 
@@ -799,15 +807,20 @@ primary button:
 #define GII_PBUTTON_THIRD       3
 </ProgramListing>
 
-<Para>
+</Para><Para>
 Of course, applications should avoid hardcoding mouse button values.
 
 
 
 
 
-<Sect1>
+</Para></Sect1><Sect1>
 <Title/Commands and information/
+
+<Para>
+<StructName/gii_cmd_event/ is the basic structure for <Symbol/evCommand/ and
+<Symbol/evInformation/ events.  It may need to be casted to some other
+structure (depending on <StructField/code/) to access the data.
 
 <ProgramListing>
 #define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
@@ -827,13 +840,13 @@ typedef struct gii_cmd_event {
 } gii_cmd_event;
 </ProgramListing>
 
-<Para>
-The above is the basic structure for <Symbol/evCommand/ and
-<Symbol/evInformation/ events.  It may need to be casted to some other
-structure (depending on <StructField/code/) to access the data.
 
-<Para>
-For example:
+</Para><Sect2>
+<Title/Device information
+
+</Title><Para>
+One use of <Symbol/evCommand/ is to convey some capabilities of a GII
+device:
 
 <ProgramListing>
 /* This event is sent/received to require/get the capabilities of a device
@@ -856,10 +869,70 @@ typedef struct gii_cmddata_getdevinfo {
 } gii_cmddata_getdevinfo;
 </ProgramListing>
 
-<Para>
+</Para><Para>
 This event is guaranteed to be generated immediately after opening an input
-source.  It reports to the application the basic characteristics of the
-device.
+source.  
+
+</Para><Para>
+<StructField/can_generate/ is a mask of all events that the device can
+generate.  <StructField/num_buttons/ and <StructField/num_axes/ are the
+number of buttons and axes that the device can report on.
+
+
+
+
+</Para></Sect2></Sect1><Sect1>
+<Title/Valuators/
+
+<Para>
+To be done.
+
+
+
+
+
+</Para></Sect1><Sect1>
+<Title/Expose events/
+
+<Para>
+If an application loses the focus and is not physically displayed (e.g.
+console switching, iconifying), it may be stopped. Some targets may
+implement a backbuffer and allow continuing, though.
+
+</Para><Para>
+After reactivation, the application will receive a redraw event,
+<Symbol/evExpose/.  This is its structure, describing the region which needs
+to be redrawn:
+
+<ProgramListing>
+typedef struct gii_expose_event {
+
+        COMMON_DATA;
+
+        uint32  x,y;
+        uint32  h,w;
+
+} gii_expose_event;
+
+</ProgramListing>
+
+<Example>
+<Title/How to use/
+<ProgramListing>
+        ggi_event ev;
+
+        <Replaceable>/* ... wait and get the event... */</>
+
+        if (ev.any.type == evExpose) {
+
+                /* redraw part of screen... */
+                redraw_screen(ev.expose.x, ev.expose.y,
+                        ev.expose.w, ev.expose.h);
+        }
+
+        <Replaceable>/* ... etc ... */</>
+</ProgramListing>
+</Example>
 
 
 <!--
@@ -899,6 +972,6 @@ prefix.  See <Filename>gii/gii.h</> for possible masks.
 
 
 
-</Chapter>
+</Para></Sect1></Chapter>
 </Book>
 
