@@ -43,8 +43,9 @@
 #include <linux/keyboard.h>
 
 #include <ggi/internal/gii.h>
-#include <ggi/input/lin_kbd.h>
 #include "linkey.h"
+
+#undef DO_VTSWITCHING
 
 typedef struct keyboard_hook
 {
@@ -58,16 +59,21 @@ typedef struct keyboard_hook
 
 	unsigned char keydown_buf[128];
 
+	int	call_vtswitch;
+	int	needctrl2switch;
+	int	ctrlstate;
+#ifdef DO_VTSWITCHING
 	gii_inputlinkbd_arg vthandling;
 	int	vtnum;
 	int 	vtfd;
 	int	vt_switched_away;
 	int	queue_expose_event;
+#endif
 } linkbd_priv;
 
 #define LINKBD_PRIV(inp)	((linkbd_priv *) inp->priv)
 
-
+#ifdef DO_VTSWITCHING
 /*
 ******************************************************************************
  VT switch handling
@@ -278,7 +284,7 @@ vtswitch_close(gii_input *inp)
 
 	DPRINT_MISC("L/vtswitch: close OK.\n");
 }
-
+#endif /* DO_VTSWITCHING */
 
 /*
 ******************************************************************************
@@ -342,11 +348,17 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 
 	priv->fd = fd;
 	priv->eof = 0;
-	priv->vtfd = -1;
-	priv->queue_expose_event = 0;
+	priv->call_vtswitch = 1;
+	if (getenv("GII_CTRLALT_VTSWITCH")) {
+		priv->needctrl2switch = 1;
+		priv->ctrlstate = 0;
+	} else {
+		priv->needctrl2switch = 0;
+		priv->ctrlstate = 1;
+	}
 	inp->priv = priv;
 
-	DPRINT("Linux_kbd: init OK.\n");
+	DPRINT_MISC("Linux_kbd: init OK.\n");
 
 	return 0;
 }
@@ -444,21 +456,25 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 		ev.key.button, ev.key.effect, 
 		ev.key.sym,  ev.key.label);
 
-	if (priv->vtfd >= 0) {
+	if (priv->call_vtswitch) {
+		if (ev.key.label == GIIK_CtrlL && priv->needctrl2switch) {
+			if (ev.key.type == evKeyRelease) {
+				priv->ctrlstate = 0;
+			} else if (ev.key.type == evKeyPress) {
+				priv->ctrlstate = 1;
+			}
+		}
 		/* Check for console switch.  Unfortunately, the kernel doesn't
 		 * recognize KT_CONS when the keyboard is in RAW or MEDIUMRAW
 		 * mode, so _we_ have to.  Sigh.
 		 */
-		if (KTYP(entry.kb_value) == KT_CONS) {
+		if (KTYP(entry.kb_value) == KT_CONS && priv->ctrlstate) {
 			int new_cons = 1+KVAL(entry.kb_value);
 
-			if (new_cons != priv->vtnum) {
-				DPRINT_MISC("Switching to console %d.\n",
-					    new_cons);
-				if (ioctl(priv->fd, VT_ACTIVATE, new_cons)
-				    < 0) {
-					perror("ioctl(VT_ACTIVATE)");
-				}
+			DPRINT_MISC("Switching to console %d.\n",
+				    new_cons);
+			if (ioctl(priv->fd, VT_ACTIVATE, new_cons) < 0) {
+				perror("ioctl(VT_ACTIVATE)");
 			}
 			return 0;
 		}
@@ -480,17 +496,19 @@ static gii_event_mask GII_keyboard_poll(gii_input *inp)
 	linkbd_priv *priv = LINKBD_PRIV(inp);
 	gii_event_mask result = 0;
 
+#ifdef DO_VTSWITCHING
 	if (priv->queue_expose_event) {
 		send_expose_event(inp);
 		priv->queue_expose_event = 0;
 	}
-	
+#endif
+
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
 		return 0;
 	}
 
-	DPRINT_MISC("linux_kbd: poll(%p)\n", inp);
+	DPRINT_EVENTS("linux_kbd: poll(%p)\n", inp);
 	
 	for (;;) {
 		fd_set readset;
@@ -544,6 +562,8 @@ static int GII_lin_kbd_getdevinfo(gii_input *inp, gii_event *ev)
 	return 0;
 }
 
+
+#ifdef DO_VTSWITCHING
 static int GII_linkbd_sendevent(gii_input *inp, gii_event *ev)
 {
 	linkbd_priv *priv = LINKBD_PRIV(inp);	
@@ -563,6 +583,7 @@ static int GII_linkbd_sendevent(gii_input *inp, gii_event *ev)
 
 	return GGI_EEVUNKNOWN;
 }
+#endif
 
 /* ---------------------------------------------------------------------- */
 
@@ -578,9 +599,11 @@ static int GII_lin_kbd_close(gii_input *inp)
 		return 0;
 	}
 
+#ifdef DO_VTSWITCHING
 	if (priv->vtfd >= 0) {
 		vtswitch_close(inp);
 	}
+#endif
 
 	if (ioctl(priv->fd, KDSKBMODE, priv->old_mode) < 0) {
 		perror("Linux_kbd: couldn't restore mode");
@@ -623,16 +646,20 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return -1;
 	}
 
+#ifdef DO_VTSWITCHING
 	if (argptr) {
 		LINKBD_PRIV(inp)->vthandling = *((gii_inputlinkbd_arg*)argptr);
 		/* If this fails we just do without VT switching */
 		vtswitch_open(inp);
 	}
+#endif
 	
 	/* Make sure the keyboard is reset when the app terminates */
 	ggRegisterCleanup((ggcleanup_func *)GII_lin_kbd_close, inp);
 
+#ifdef DO_VTSWITCHING
 	inp->GIIsendevent = GII_linkbd_sendevent;
+#endif
 	inp->GIIeventpoll = GII_keyboard_poll;
 	inp->GIIclose = GII_lin_kbd_close;
 
