@@ -169,6 +169,8 @@ int GGI_tele_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 }
 
 
+int GGIdl_tele(int func, void **funcptr);
+
 int GGIdl_tele(int func, void **funcptr)
 {
 	switch (func) {

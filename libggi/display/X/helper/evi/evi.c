@@ -106,6 +106,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	return GGI_OK;
 }
 
+int GGIdl_helper_x_evi(int func, void **funcptr);
+
 int GGIdl_helper_x_evi(int func, void **funcptr)
 {
 	switch (func) {

@@ -85,9 +85,9 @@ void _ggi_file_ppm_write(ggi_visual *vis)
 			ggiUnmapPixel(vis, pix, &col);
 		}
 
-		_ggi_file_write_byte(vis, col.r >> 8);
-		_ggi_file_write_byte(vis, col.g >> 8);
-		_ggi_file_write_byte(vis, col.b >> 8);
+		_ggi_file_write_byte(vis, (unsigned)(col.r >> 8));
+		_ggi_file_write_byte(vis, (unsigned)(col.g >> 8));
+		_ggi_file_write_byte(vis, (unsigned)(col.b >> 8));
 
 		last = pix;
 	}

@@ -87,3 +87,4 @@ giifunc_eventpoll	GII_terminfo_eventpoll;
 giifunc_sendevent	GII_terminfo_sendevent;
 
 extern int paint_ncurses_window(ggi_visual *, WINDOW *, int, int);
+extern void _GGI_terminfo_freedbs(ggi_visual *);

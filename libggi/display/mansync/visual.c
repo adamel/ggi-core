@@ -59,6 +59,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	return 0;
 }
 
+int GGIdl_mansync(int func, void **funcptr);
+
 int GGIdl_mansync(int func, void **funcptr)
 {
 	switch (func) {

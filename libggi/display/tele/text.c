@@ -88,7 +88,7 @@ int GGI_tele_puts(ggi_visual *vis, int x, int y, const char * s)
 
 	p = tclient_new_event(priv->client, &ev, TELE_CMD_PUTSTR,
 				sizeof(TeleCmdPutStrData)-4,
-				(strlen(s) + 1) * sizeof(T_Long));
+				(signed)((strlen(s) + 1) * sizeof(T_Long)));
 
 	p->x = (T_Long)(x);
 	p->y = (T_Long)(y);

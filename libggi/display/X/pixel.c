@@ -212,7 +212,7 @@ int GGI_X_getpixel_draw(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 	noswab:
 		ximgptr = ximg->data + 
 			(ximg->xoffset * ximg->bits_per_pixel)/8;
-		memcpy(pixel, ximgptr, ximg->bits_per_pixel/8);
+		memcpy(pixel, ximgptr, (size_t)ximg->bits_per_pixel/8);
 	}
 	XDestroyImage(ximg);
  out:

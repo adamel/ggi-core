@@ -76,7 +76,8 @@ int GGI_tele_setpalvec(ggi_visual *vis, int start, int len, ggi_color *cols)
 		}
 
 		c = tclient_new_event(priv->client, &ev, TELE_CMD_SETPALETTE,
-				sizeof(TeleCmdSetPaletteData) + num*4, 0);
+				(signed)(sizeof(TeleCmdSetPaletteData) + num*4),
+				0);
 				
 		c->start = start;
 		c->len   = num;

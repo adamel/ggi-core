@@ -49,8 +49,6 @@ static const gg_option optlist[] =
 #define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 
-extern int GGI_file_resetmode(ggi_visual *vis);
-
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
@@ -149,6 +147,8 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	return 0;
 }
 
+
+int GGIdl_file(int func, void **funcptr);
 
 int GGIdl_file(int func, void **funcptr)
 {

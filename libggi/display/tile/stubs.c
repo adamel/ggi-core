@@ -246,7 +246,7 @@ int GGI_tile_copybox(ggi_visual *vis, int x, int y, int width, int height,
 	}
 
 	/* ARGGH!!! */
-	buf = malloc((LIBGGI_PIXFMT(vis)->size+7)/8*width*height);
+	buf = malloc((size_t)((LIBGGI_PIXFMT(vis)->size+7)/8*width*height));
 	if (buf == NULL) {
 		/* Tough luck kid... */
 		return GGI_ENOMEM;

@@ -119,7 +119,7 @@ int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
  *
  * We try to work around as much as possible.
  */
-int _GGIcursorycheckmode(ggi_visual *vis, ggi_mode *tm)
+static int _GGIcursorycheckmode(ggi_visual *vis, ggi_mode *tm)
 {
 	int err = 0;
 	

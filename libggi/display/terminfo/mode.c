@@ -36,9 +36,7 @@
 
 #include "../common/pixfmt-setup.inc"
 
-extern void _GGI_terminfo_freedbs(ggi_visual *);
-
-int GGI_terminfo_setorigin(ggi_visual *vis, int x, int y)
+static int GGI_terminfo_setorigin(ggi_visual *vis, int x, int y)
 {
 	ggi_mode *mode;
 

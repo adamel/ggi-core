@@ -104,7 +104,7 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 	_GGIfreedbs(vis);
 
 	if (priv->memtype==MT_MALLOC) {
-		fbaddr = malloc(fstride * mode->frames);
+		fbaddr = malloc((size_t)(fstride * mode->frames));
 		if (! fbaddr) {
 			GGIDPRINT("Out of memory!");
 			return -1;

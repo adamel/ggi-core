@@ -74,7 +74,7 @@ static ggi_graphtype _GGIhandle_gtauto(ggi_graphtype gt)
 				GT_SETSIZE(gt, GT_DEPTH(gt));
 			}
 		} else {
-			GT_SETSIZE(gt, (GT_DEPTH(gt) + 7) & ~7);
+			GT_SETSIZE(gt, (GT_DEPTH(gt) + 7U) & ~(7U));
 		}
 	}
 
