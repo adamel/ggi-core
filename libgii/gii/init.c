@@ -41,6 +41,7 @@
 EXPORTVAR uint32      _giiDebugState	= 0;
 EXPORTVAR int         _giiDebugSync	= 0;
 EXPORTVAR int         _gii_threadsafe	= 0;
+EXPORTVAR void       *_gii_global_lock  = NULL;
 
 /* Global variables */
 void                 *_giiconfhandle	= NULL;
@@ -100,30 +101,31 @@ int giiInit(void)
 		return err;
 	}
 
+	err = GGI_ENOMEM;
 	if ((_gii_safe_lock = ggLockCreate()) == NULL) {
 		fprintf(stderr,"LibGII: unable to initialize safe mutex.\n");
-		ggExit();
-		return GGI_EUNKNOWN;
+		goto out_ggexit;
 	}
 
-	if ( NULL== (conffile=malloc( strlen(giiGetConfDir())
-					+1
-					+strlen(GIICONFFILE)
-					+1)) ) {
+	if ((_gii_global_lock = ggLockCreate()) == NULL) {
+		fprintf(stderr,"LibGII: unable to initialize global mutex.\n");
+		goto out_destroy_safe;
+	}
+
+	conffile = malloc(strlen(giiGetConfDir()) + 1
+			  + strlen(GIICONFFILE) +1);
+	if (conffile == NULL) {
 		fprintf(stderr,"LibGII: unable to allocate memory for config filename.\n");
-		ggExit();
-		return GGI_ENOMEM;
+		goto out_destroy_global;
 	}
 	sprintf(conffile, "%s%c%s",
 		giiGetConfDir(), CHAR_DIRDELIM,	GIICONFFILE);
 	err = ggLoadConfig(conffile, &_giiconfhandle);
 	if (err != GGI_OK) {
-		ggLockDestroy(_gii_safe_lock);
-		ggExit();
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
 			conffile);
 		free(conffile);
-		return err;
+		goto out_destroy_global;
 	}
 	free(conffile);
 
@@ -141,6 +143,15 @@ int giiInit(void)
 	_giiLibIsUp++;
 
 	return 0;
+
+  out_destroy_global:
+	ggLockDestroy(_gii_global_lock);
+  out_destroy_safe:
+	ggLockDestroy(_gii_safe_lock);
+  out_ggexit:
+	ggExit();
+
+	return err;
 }
 
 int giiExit(void)
@@ -157,6 +168,7 @@ int giiExit(void)
 	GIIDPRINT_CORE("giiExit: really destroying.\n");
 
 	ggFreeConfig(_giiconfhandle);
+	ggLockDestroy(_gii_global_lock);
 	ggLockDestroy(_gii_safe_lock);
 	ggExit();
 	_giiLibIsUp=0;

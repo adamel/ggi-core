@@ -50,8 +50,10 @@ __BEGIN_DECLS
 /* Exported variables */
 #ifdef BUILDING_LIBGII
 extern int                   _gii_threadsafe;
+extern void                 *_gii_global_lock;
 #else
 IMPORTVAR int                _gii_threadsafe;
+IMPORTVAR void              *_gii_global_lock;
 #endif
 
 /* Global variables */
