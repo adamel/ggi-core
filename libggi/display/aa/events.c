@@ -79,12 +79,12 @@ if (t==NULL) {
 		    if ( (b^lb) & b ) {
 			  ggievent.any.type=evPtrButtonPress;
 			  /* FIXME - is the former pbutton.state needed? */
-			  ggievent.pbutton.button=b^lb;
+			  ggievent.pbutton.button=b^lb;	/* FIXME ! */
 			  lb=b;
 		    } else {
 			  ggievent.any.type=evPtrButtonRelease;
 			  /* FIXME - is the former pbutton.state needed? */
-			  ggievent.pbutton.button=b^lb;
+			  ggievent.pbutton.button=b^lb;/* FIXME ! */
 			  lb=b;
 		    }
 		  }

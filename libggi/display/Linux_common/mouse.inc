@@ -153,26 +153,29 @@ static void mouse_send_buttons(ggi_visual *vis, int buttons, int last)
 {
 	ggi_event mouse_event;
 
-	int mask;
+	int mask,count;
 	int changed = buttons ^ last;
-	int nr;
 	
 	/* change in button state ? */
-	for (nr = 1, mask = 1; mask != 0; nr++, mask <<= 1) {
-		if (changed & mask) {
-			int state = buttons & mask;
-			
-			mouse_event.pbutton.size = sizeof(ggi_pbutton_event);
-			mouse_event.pbutton.type = state ?
-				evPtrButtonPress : evPtrButtonRelease;
-			mouse_event.pmove.origin = 2;
-			mouse_event.pmove.target = GII_EV_TARGET_ALL;
-			
-			EV_TIMESTAMP(& mouse_event);
-			
-			mouse_event.pbutton.button = nr;
-			
-			_ggiEvQueueAdd(vis, &mouse_event);
+
+	for (mask = count = 1; mask > 0; mask <<= 1 , count ++)
+
+	if (changed & mask) {
+
+		int state = buttons & mask;
+
+		mouse_event.pbutton.size = sizeof(ggi_pbutton_event);
+		mouse_event.pbutton.type = state ?
+			evPtrButtonPress : evPtrButtonRelease;
+		mouse_event.pmove.origin = 2;
+		mouse_event.pmove.target = GII_EV_TARGET_ALL;
+
+		EV_TIMESTAMP(& mouse_event);
+
+		mouse_event.pbutton.button = count;
+
+		_ggiEvQueueAdd(vis, &mouse_event);
+
 		}
 	}
 }

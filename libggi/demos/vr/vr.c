@@ -217,12 +217,12 @@ int get_input(void) {
 		}
 		break;
 	   case evPtrButtonPress:
-		if (ev.pbutton.button&2) break;
-		if (ev.pbutton.button&1) break;
+		if (ev.pbutton.button==GII_PBUTTON_RIGHT) break;
+		if (ev.pbutton.button==GII_PBUTTON_LEFT) break;
 	    	break;
 	   case evPtrButtonRelease:
-		if (ev.pbutton.button&2) break;
-		if (ev.pbutton.button&1) break;
+		if (ev.pbutton.button==GII_PBUTTON_RIGHT) break;
+		if (ev.pbutton.button==GII_PBUTTON_LEFT) break;
 	    	break;
 	   case evPtrAbsolute:
 	    	/*ev.pmove*/
