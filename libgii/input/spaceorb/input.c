@@ -1,0 +1,668 @@
+/* $Id$
+***************************************************************************
+
+   SpaceOrb: input
+
+   Copyright (C) 1998 Andrew Apted     [andrew@ggi-project.org]
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
+
+   This code was derived from the following sources of information:
+
+   [1] Brett Viren's "Unsupported Secrets of the SpaceOrb Protocol"
+       web page and his driver code `sorb.c', `sorb.h' and `sorbT.c'
+       files.  Damn good stuff.
+
+***************************************************************************
+*/
+
+#include <stdlib.h>
+#include <unistd.h>
+#include <termios.h>
+
+#include <sys/time.h>
+#include <sys/types.h>
+#include <sys/ioctl.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+
+#include <ggi/internal/gii.h>
+
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
+
+
+#define DEFAULT_WOBBLE  10
+
+#ifndef ABS
+#define ABS(n)	((n) < 0 ? -(n) : (n))
+#endif
+
+
+#define MAX_PACKET_BUF  128
+#define MAX_GREETING	100
+
+
+typedef struct orb_hook
+{
+	int fd;
+
+	struct termios old_termios;
+
+	int axes[6];
+	int buttons;
+
+	/* packet buffer */
+	
+	int packet_len;
+	unsigned char packet_buf[MAX_PACKET_BUF];
+
+	gii_event_mask sent;
+
+} SpaceOrbHook;
+
+#define SPACEORB_HOOK(inp)  ((SpaceOrbHook *) inp->priv)
+
+
+/* ---------------------------------------------------------------------- */
+
+
+/**
+ **  Event dispatching code
+ **/
+
+static void orb_send_axes(gii_input *inp, int axes[6], int last_axes[6],
+			  int wobble)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	gii_event ev;
+
+	int i, num_changed=0;
+	
+
+	_giiEventBlank(&ev);
+
+	ev.any.size   = sizeof(gii_val_event);
+	ev.any.type   = evValAbsolute;
+	ev.any.origin = inp->origin;
+	ev.any.target = 0;
+	ev.val.first  = 0;
+	ev.val.count  = 6;
+
+	/* check if wobble threshold exceeded */
+
+	for (i=0; i < 6; i++) {
+
+		if (ABS(axes[i] - last_axes[i]) >= wobble) {
+			last_axes[i] = axes[i];
+			num_changed++;
+		}
+
+		ev.val.value[i] = axes[i];
+	}
+	
+	if (num_changed == 0) {
+		return;		/* no change */
+	}
+
+	_giiEvQueueAdd(inp, &ev);
+
+	orb->sent |= emValAbsolute;
+}
+
+static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	gii_event ev;
+
+	int i, changed_buttons = buttons ^ last_buttons;
+
+
+	/* change in button state ? */
+
+	for (i=0; i < 6; i++)
+	if (changed_buttons & (1 << i)) {
+
+		int state = (buttons & (1 << i));
+
+		_giiEventBlank(&ev);
+
+		ev.any.size   = sizeof(gii_key_event);
+		ev.any.type   = state ? evKeyPress : evKeyRelease;
+		ev.any.origin = inp->origin;
+		ev.any.target = 0;
+		ev.key.effect = 0;
+		ev.key.sym    = GIIK_VOID;
+		ev.key.label  = GIIK_VOID;
+		ev.key.button = i;
+
+		_giiEvQueueAdd(inp, &ev);
+
+		orb->sent |= (1 << ev.any.type);
+	}
+}
+
+/**
+ **  SpaceOrb parser
+ **/
+
+static int orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	char name[MAX_GREETING];
+
+	int i;
+	int actual;
+
+
+	DPRINT_EVENTS("spaceorb greeting packet (len=%d).\n", len);
+
+	/* check for trailing CR */
+
+	for (actual=0; actual < len; actual++) {
+		if (buf[actual] == '\r')
+			break;
+	}
+	
+	if (actual >= (MAX_GREETING-2)) {
+
+		/* Something is wrong, this greeting packet is way too
+		 * long.  Maybe the serial port was setup incorrectly,
+		 * and the 'R' header byte was just random.  We might
+		 * as well ditch the whole packet.
+		 */
+		 
+		return actual;
+	}
+		 
+	if (actual == len) {
+		DPRINT_EVENTS("spaceorb: short packet\n");
+		return 0;  /* none */
+	}
+	
+
+	/* show the greeting message */
+
+	buf++;
+
+	for (i=0; i < (actual-1); i++) {
+		name[i] = isprint(buf[i]) ? buf[i] : '.';
+	}
+
+	name[i] = 0;
+
+	DPRINT_MISC("SpaceOrb: Device greeting is `%s'.\n", name);
+
+	return actual+1;
+}
+
+static int orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	
+	int time_ms;
+	int buts;
+	int checksum;
+	
+	DPRINT_EVENTS("spaceorb button packet (len=%d).\n", len);
+
+	if (len < 5) {
+		DPRINT_EVENTS("spaceorb: short packet\n");
+		return 0;
+	}
+	
+	time_ms  = buf[1];
+	buts     = buf[2];
+	checksum = buf[4];
+
+	orb_send_buttons(inp, buts, orb->buttons);
+
+	orb->buttons = buts;
+
+	DPRINT_EVENTS("spaceorb button packet OK.\n");
+
+	return 5;
+}
+
+static int orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
+{
+	const char SpaceWare[] = "SpaceWare!";
+
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	int buts;
+	int axes[6];
+	int checksum;
+	
+	int i;
+
+
+	DPRINT_EVENTS("spaceorb motion packet (len=%d).\n", len);
+
+	if (len < 12) {
+		DPRINT_EVENTS("spaceorb: short packet\n");
+		return 0;
+	}
+	
+	buts     = buf[1];
+	checksum = buf[11];
+
+	buf += 2;
+
+	/* convert data */
+
+	for (i=0; i < 9; i++) {
+		buf[i] ^= SpaceWare[i];   /* What's this doing in there ? */
+	}
+	
+	/* mask out the axis values */
+
+	axes[0] = ((buf[0] & 0x7f) << 3) | ((buf[1] & 0x70) >> 4);
+	axes[1] = ((buf[1] & 0x0f) << 6) | ((buf[2] & 0x7e) >> 1);
+	axes[2] = ((buf[2] & 0x01) << 9) | ((buf[3] & 0x7f) << 2) |
+			((buf[4] & 0x60) >> 5);
+	axes[3] = ((buf[4] & 0x1f) << 5) | ((buf[5] & 0x7c) >> 2);
+	axes[4] = ((buf[5] & 0x03) << 8) | ((buf[6] & 0x7f) << 1) |
+			((buf[7] & 0x40) >> 6);
+	axes[5] = ((buf[7] & 0x3f) << 4) | ((buf[8] & 0x78) >> 3);
+
+	/* get the sign right */
+
+	for (i=0; i < 6; i++) {
+		if (axes[i] > 511) {
+			axes[i] -= 1024;
+		}
+	}
+
+	orb_send_axes(inp, axes, orb->axes, DEFAULT_WOBBLE);
+
+	DPRINT_EVENTS("spaceorb motion packet OK.\n");
+
+	return 12;
+}
+
+static int M_spaceorb(gii_input *inp, unsigned char *buf, int len)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	/* what kind of packet do we have ? */
+
+	switch (buf[0])
+	{
+		case 'R': return orb_parse_greeting(inp, buf, len);
+		case 'K': return orb_parse_buttons(inp,  buf, len);
+		case 'D': return orb_parse_motion(inp,   buf, len);
+
+		/* skip any intervening CRs */
+
+		case '\r': return 1;
+
+		default:
+			break;
+	}
+
+	DPRINT_EVENTS("Invalid spaceorb packet (0x%02x).\n", buf[0]);
+
+	return 1;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+static int do_spaceorb_open(gii_input *inp, char *filename,
+			    int dtr, int rts, int baud)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	struct termios new;
+
+
+	orb->fd = open(filename, O_RDWR | O_NOCTTY);
+
+	if (orb->fd < 0) {
+		perror("SpaceOrb: Failed to open spaceorb device");
+		return -1;
+	}
+
+	/* set up the termios state and baud rate */
+
+	tcflush(orb->fd, TCIOFLUSH);
+
+	if (tcgetattr(orb->fd, &orb->old_termios) < 0) {
+		DPRINT("tcgetattr failed.\n");
+/*		close(orb->fd);		*/
+/*		return -1;		*/
+	}
+
+	new = orb->old_termios;
+
+	if (baud < 0) {
+		baud = B9600;
+	}
+	
+	new.c_cflag = CREAD | CLOCAL | HUPCL | CS7 | baud;
+	new.c_iflag = IGNBRK;
+	new.c_oflag = 0;
+	new.c_lflag = 0;
+	new.c_cc[VMIN]  = 1;
+	new.c_cc[VTIME] = 0;
+
+	if (tcsetattr(orb->fd, TCSANOW, &new) < 0) {
+		DPRINT("tcsetattr failed.\n");
+/*		close(orb->fd);		*/
+/*		return -1;		*/
+	}
+
+	/* set up RTS and DTR modem lines */
+
+	if ((dtr >= 0) || (rts >= 0)) {
+
+		unsigned int modem_lines;
+
+		if (ioctl(orb->fd, TIOCMGET, &modem_lines) == 0) {
+
+			if (dtr == 0) modem_lines &= ~TIOCM_DTR;
+			if (rts == 0) modem_lines &= ~TIOCM_RTS;
+
+			if (dtr > 0) modem_lines |= TIOCM_DTR;
+			if (rts > 0) modem_lines |= TIOCM_RTS;
+			
+			ioctl(orb->fd, TIOCMSET, &modem_lines);
+		}
+	}
+
+	return 0;
+}
+
+/* !!! All this parsing stuff is probably best done with the
+ * ggParseOption() code, with things like "-file=/dev/spaceorb",
+ * "-baud=9600", and that sort of thing...
+ */
+ 
+static char *parse_field(char *dst, int max, char *src)
+{
+	int len=1;   /* includes trailing NUL */
+
+	for (; *src && (*src != ','); src++) {
+
+		if (len < max) {
+			*dst++ = *src;
+			len++;
+		}
+	}
+
+	*dst = 0;
+
+	if (*src == ',') {
+		src++;
+	}
+	return src;
+}
+
+static void parse_spaceorb_specifier(char *spec, char *devname, 
+				     char *options)
+{
+	*devname = *options = 0;
+
+	if (spec) 
+		parse_field(options, 255,
+			parse_field(devname, 255, spec));
+
+	/* supply defaults for missing bits */
+
+	if (*devname == 0) {
+		strcpy(devname, "/dev/spaceorb");
+	}
+}
+
+static char *parse_opt_int(char *opt, int *val)
+{
+	*val = 0;
+
+	for (; *opt && isdigit(*opt); opt++) {
+		*val = ((*val) * 10) + ((*opt) - '0');
+	}
+
+	return opt;
+}
+
+static void parse_options(char *opt, int *baud, int *dtr, int *rts)
+{
+	while (*opt) switch (*opt++) {
+
+		case 'b': case 'B':    /* baud */
+			opt = parse_opt_int(opt, baud);
+			break;
+
+		case 'd': case 'D':    /* dtr */
+			opt = parse_opt_int(opt, dtr);
+			break;
+
+		case 'r': case 'R':    /* rts */
+			opt = parse_opt_int(opt, rts);
+			break;
+
+		default:
+			fprintf(stderr, "Unknown spaceorb option "
+				"'%c' -- rest ignored.\n", *opt);
+			return;
+	}
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+static int GII_spaceorb_init(gii_input *inp, char *typename)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	char devname[256];
+	char options[256];
+
+	int dtr=-1, rts=-1, baud=-1;
+
+	/* allocate spaceorb private structure */
+
+	orb = inp->priv = _gii_malloc(sizeof(SpaceOrbHook));
+
+	/* parse the spaceorb specifier */
+	
+	parse_spaceorb_specifier(typename, devname, options);
+	parse_options(options, &baud, &dtr, &rts);
+
+	if (strcmp(devname, "none") == 0) {
+		return -1;
+	}
+
+ 	/* open spaceorb */
+
+	if (do_spaceorb_open(inp, devname, dtr, rts, baud) < 0) {
+		fprintf(stderr, "SpaceOrb: Couldn't open spaceorb.\n");
+		return -1;
+	}
+
+	
+	DPRINT("SpaceOrb: init OK.\n");
+
+	return 0;
+}
+
+static void GII_spaceorb_exit(gii_input *inp)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	if (tcsetattr(orb->fd, TCSANOW, &orb->old_termios) < 0) {
+		DPRINT("tcsetattr failed.\n");
+	}
+
+	close(orb->fd);
+	orb->fd = -1;
+
+	free(orb);
+	inp->priv = NULL;
+
+	DPRINT("SpaceOrb: exit OK.\n");
+}
+
+
+static gii_event_mask GII_spaceorb_handle_data(gii_input *inp)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+
+	int read_len;
+
+
+	orb->sent = 0;
+
+	/* read the spaceorb data */
+
+	read_len = MAX_PACKET_BUF - orb->packet_len - 1;
+
+	/* ASSERT(read_len >= 1) */
+
+	read_len = read(orb->fd, orb->packet_buf + orb->packet_len, 
+			read_len);
+
+	if (read_len < 1) {
+		perror("SpaceOrb: Error reading spaceorb");
+		return 0;
+	}
+
+	orb->packet_len += read_len;
+	
+
+	/* parse any packets */
+
+	while (orb->packet_len > 0) {
+
+		int used;
+
+		used = M_spaceorb(inp, orb->packet_buf, orb->packet_len);
+
+		if (used <= 0) {
+			break;	 /* not enough data yet */
+		}
+
+		orb->packet_len -= used;
+
+		if (orb->packet_len > 0) {
+		
+			memmove(orb->packet_buf, orb->packet_buf + used,
+				orb->packet_len);
+		} else {
+			orb->packet_len = 0;
+		}
+	}
+
+	return orb->sent;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+static gii_event_mask GII_spaceorb_poll(gii_input *inp)
+{
+	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
+	
+	gii_event_mask result = 0;
+
+
+	DPRINT_MISC("spaceorb: poll(%p)\n", inp);
+	
+	for (;;) {
+
+		fd_set readset;
+
+		struct timeval t = {0,0};
+		int rc;
+
+		FD_ZERO(&readset);
+		FD_SET(orb->fd, &readset);
+
+		/* FIXME !!! doesn't handle -EINTR */
+		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
+
+		if (rc <= 0)
+			break;
+
+		result |= GII_spaceorb_handle_data(inp);
+	}
+
+	return result;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+int GIIdlinit(void *vis, const char *args)  /* !!! */
+{
+	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
+
+	char *spec = "";
+
+	
+	DPRINT_MISC("SpaceOrb starting.\n");
+
+	/* Initialize */
+
+	if (args && *args) {
+		spec = (char *) args;
+	}
+
+	if (GII_spaceorb_init(inp, spec) < 0) {
+		return -1;
+	}
+	
+	/* We leave these on the default handlers
+	 *	inp->GIIseteventmask = _GIIstdseteventmask;
+	 *	inp->GIIgeteventmask = _GIIstdgeteventmask;
+	 *	inp->GIIgetselectfdset = _GIIstdgetselectfd;
+	 *	inp->GIIclose = GII_spaceorb_close;
+	 */
+	inp->GIIeventpoll = GII_spaceorb_poll;
+
+	inp->targetcan = emKey | emValuator;
+	inp->GIIseteventmask(inp, emKey | emValuator);
+
+	inp->maxfd = SPACEORB_HOOK(inp)->fd + 1;
+	FD_SET(SPACEORB_HOOK(inp)->fd, &inp->fdset);
+
+	DPRINT_MISC("SpaceOrb fully up\n");
+
+	return 0;
+}
+
+int GIIdlcleanup(void *vis)  /* !!! */
+{
+	gii_input *inp = (gii_input *) vis;   /* FIXME ! HACKHACKHACK !*/
+
+	DPRINT_MISC("SpaceOrb cleanup\n");
+
+	if (SPACEORB_HOOK(inp)) {
+		GII_spaceorb_exit(inp);
+	}
+
+	return 0;
+}
