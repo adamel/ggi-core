@@ -5,6 +5,7 @@
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
    Copyright (C) 2001 Brian S. Julin    [bri@calyx.com]
+   Copyright (C) 2001 Eric Faurot       [eric.faurot@info.unicaen.fr]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -36,9 +37,8 @@
 
 
 /*******************************************
- *        RANGE MANAGER
+ * 2D RANGE MANAGER
  */
-
 
 
 #ifndef RM_ALLOC_STEP
@@ -47,89 +47,192 @@
 
 #define RM_OK		0
 #define RM_ENOMEM	-1
-
-#define BO_OK		0
-#define BO_ENOMEM	-1
-
-#ifdef DEBUG
-
-#define RM_ASSERT(x)   \
-        if (!(x))       \
-                fprintf(stderr,"mmutils: assertion \"%s\" failed.\n", #x);
-#else
-#define RM_ASSERT(x)   do{}while(0)
-#endif
+#define RM_EINDEX       -2
 
 
+/*
+  Not used yet. This callback registered to notify the
+  is used to notify the range's owner when its attribute
+  has changed. The first arg is a pointer given the owner,
+  the second arg is the (possibly new) index in the range list
+  and the last one should really be an enum stating what has changed:
+  start pos, stride ...
+*/
+typedef void(ownercb)(void *, int, int);
 
-/* An allocation "range", units defined by app. */
-typedef struct {
-	void *owner;    /* NULL means range marks end of list.  
-			 * Otherwise usage of this field is up to the app. */
-	size_t w, h;
-	size_t align, stride;
+/*
+  These are OR'ed to set the range properties
+  when adding in a range list. The user should only use
+  the 'user flags'
+ */
+typedef enum {
+	
+	RANGE_REQUEST_MASK    = 0x0000ffff,
+	RANGE_ANSWER_MASK     = 0xffff0000,
+
+	/* user flags */
+	    
+	   /* misc */
+
+	RANGE_RELOCATABLE     = 0x00000001, /* set if the range can be
+					   moved around*/
+
+	    /* constraint */
+
+	RANGE_CONSTRAINT_MASK = 0x0000ff00,
+
+	RANGE_START_MIN       = 0x00000200,
+	RANGE_START_MAX       = 0x00000400,
+	RANGE_START_ALIGN     = 0x00000800,
+
+	RANGE_STRIDE_ALIGN    = 0x00001000,
+
+	/* manager response */
+
+	RANGE_OK              = 0x00010000, /* set if successfuly
+					      assigned */
+	RANGE_INVALID         = 0x00020000, /* e.g. start_max < start_min */
+	RANGE_NO_FIT          = 0x00040000
+
+} rangeFlags;
+
+typedef struct rm_range_attribute {
+
+	/* Set by the caller. */
+	
+	size_t width;
+	size_t height;
+	
+	ownercb * callback;
+	void    * owner;
+
+	rangeFlags flags;
+
+	/* These are set by the range manager algorithm. */
+	
 	size_t start;
-} *rm_range;
+	size_t stride;
 
-/* For slab management of range_t structures. */
-typedef struct {
-	rm_range range;
-	int alloced;
-} *rm_rangelist;
+} rm_range_attribute_t;
 
-#define RM_OWNER(rangelist, idx)   rangelist->range[idx].owner
-#define RM_W(rangelist, idx)       rangelist->range[idx].w
-#define RM_H(rangelist, idx)       rangelist->range[idx].h
-#define RM_ALIGN(rangelist, idx)   rangelist->range[idx].align
-#define RM_STRIDE(rangelist, idx)  rangelist->range[idx].stride
-#define RM_START(rangelist, idx)   rangelist->range[idx].start
 
-#define RM_END(rangelist, idx) (RM_START(rangelist,idx) + RM_W(rangelist,idx))
+typedef struct rm_range_constraint {
+	size_t start_min;
+	size_t start_max;
+	size_t start_align;
+	size_t stride_align;
+} rm_range_constraint_t;
 
-/* Allocate a new, empty list of ranges.
- * A pointer to it is stored in *rangelist_ptr 
+
+typedef struct rm_range {
+	rm_range_attribute_t attribute;
+	rm_range_constraint_t constraint;
+} rm_range_t;
+
+
+typedef struct rm_range_list {
+	rm_range_t * range;
+	int count;         /* number of used ranges        */
+	int allocated;     /* number of slots   */
+} rm_range_list_t;
+
+/* A set of convienience macros */
+
+#define RM_FLAGS(r,i)             (r->range[i].attribute.flags)
+#define RM_SET_FLAGS(r,i,f)       (RM_FLAGS(r,i)|=f)
+#define RM_UNSET_FLAGS(r,i,f)     (RM_FLAGS(r,i)&=~f)
+#define RM_CHECK_ALL_FLAGS(r,i,f) (RM_FLAGS(r,i)&f==f)
+#define RM_CHECK_FLAGS(r,i,f)     (RM_FLAGS(r,i)&f)
+
+#define RM_OWNER(r,i)        (r->range[i].attribute.owner)
+#define RM_WIDTH(r,i)        (r->range[i].attribute.width)
+#define RM_HEIGHT(r,i)       (r->range[i].attribute.height)
+
+#define RM_START(r,i)        (r->range[i].attribute.start)
+#define RM_STRIDE(r,i)       (r->range[i].attribute.stride)
+
+#define RM_PADDING(r,i)      (RM_STRIDE(r,i)-RM_WIDTH(r,i))
+#define RM_SURFACE(r,i)      (RM_STRIDE(r,i)*RM_HEIGHT(r,i)-RM_PADDING(r,i))
+#define RM_END(r,i)          (RM_START(r,i) + RM_SURFACE(r,i))
+
+#define RM_CSTR_START_MIN(r,i) (r->range[i].constraint.start_min)
+#define RM_CSTR_START_MAX(r,i) (r->range[i].constraint.start_max)
+#define RM_CSTR_START_GAP(r,i) (RM_CSTR_START_MAX(r,i)-RM_CSTR_START_MIN(r,i))
+#define RM_CSTR_START_ALIGN(r,i) (r->range[i].constraint.start_align)
+
+#define RM_CSTR_STRIDE_ALIGN(r,i) (r->range[i].constraint.stride_align)
+
+
+/* Allocates/frees a range list. */
+int rm_list_init(rm_range_list_t ** rl);
+int rm_list_exit(rm_range_list_t ** rl);
+
+/*
+  Adds a new range in the list (by copy). return the index;
+*/
+int rm_list_add(rm_range_list_t * rl, rm_range_t * range);
+
+/* Removes the range at the given index */
+int rm_list_remove(rm_range_list_t * rl, int idx);
+
+/* Tries to fit the ranges in the request list into rl.
+   The req->range[*] attributes will be set accordingly.
+   'size' is the size of the range. */
+int rm_list_fit(rm_range_list_t * rl,
+		rm_range_list_t * req,
+		size_t size);
+
+/* Print out debugging info */
+void rm_range_print(rm_range_list_t * r, int i);
+void rm_list_print(rm_range_list_t * rl,size_t i);
+
+
+/**********************************************************
+ * 
  */
-int rm_init(rm_rangelist *rangelist_ptr);
 
-/* Free a list of ranges.
- * *rangelist_ptr is set to NULL. 
- */
-int rm_exit(rm_rangelist *rangelist_ptr);
+#define CHK_START(l,i) (l->chunk[i].offset)
+#define CHK_WIDTH(l,i) (l->chunk[i].length)
 
-/* Mark the range at index idx in the list as unused and groom the list. 
- */
-int rm_remove(rm_rangelist rangelist, int idx);
+#define CHK_END(l,i) (CHK_START(l,i)+CHK_WIDTH(l,i)-1)
 
-/* Add a new range at the end of the list.
- * The index of the added range is returned, or a negative error code.
- * Don't set start != 0 unless you are adding an unmovable range.
- * Align should be > 0. 
- */
-int rm_add(rm_rangelist rangelist, 
-	   void *owner,
-	   size_t w, size_t h,
-	   size_t align, size_t stride,
-	   size_t start);
+#define CHK_BEFORE(l,i,v) (CHK_START(l,i)>v)
+#define CHK_AFTER(l,i,v) (CHK_END(l,i)<v)
+#define CHK_IN(l,i,v) (CHK_START(l,i)<=v && CHK_END(l,i)>=v)
 
-#define RM_ALIGN_1D_BELOW(range, idx, end) \
-((end > RM_W(range,idx)) ? \
-(((end - RM_W(range,idx)) / RM_ALIGN(range,idx)) * RM_ALIGN(range,idx)) : 0)
+typedef struct rm_chunk {
+	size_t offset;
+	size_t length;
+} rm_chunk_t;
 
-/* Fits ranges in nc and j below max and perhaps above goal.
- * Ranges in nc are never altered.  If the goal can be met by
- * resizing any new (start == 0) ranges in j, that is done.
- * If the goal can be met with space to spare, tends to fragmentation
- * concerns.  Otherwise, if the goal cannot be met, fits as close
- * to goal as possible.  Return value of 0 means something went wrong.
- */
-size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
+typedef struct rm_chunk_list {
+	rm_chunk_t * chunk;
+	int count;
+	int allocated;
+	size_t size;
+} rm_chunk_list_t;
+
+int rm_chunk_init(rm_chunk_list_t ** cl, size_t size);
+int rm_chunk_exit(rm_chunk_list_t ** cl);
+
+/* Marks a simple area as used */
+int rm_chunk_use(rm_chunk_list_t * cl, size_t start, size_t length);
+
+/* Frees a used area */
+int rm_chunk_free(rm_chunk_list_t * cl, size_t start, size_t length);
+
+/* Marks the area covered by a range as used */
+int rm_chunk_allocate_range(rm_chunk_list_t * cl, rm_range_t * r);
+
+/* Prints out debugging info */
+void rm_chunk_print(rm_chunk_list_t * cl);
 
 
 /*******************************************
  *        BATCH OPERATION
  */
 
-
+#define BO_OK 0
 
 
 /***************** Generic endian/bitorder swapping macros *******************

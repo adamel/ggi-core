@@ -29,9 +29,10 @@
    commandline defines that alter mmutils.h */
 #include <ggi/mmutil.h>
 
+#if 0
 int ggiGArm_check(rm_rangelist frame, 
 		  rm_rangelist nochange, rm_rangelist juggle);
-
+#endif
 
 
 

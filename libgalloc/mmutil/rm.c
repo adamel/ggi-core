@@ -47,6 +47,7 @@
  * algorithm.
  */
 
+#if 0
 int ggiGArm_check(rm_rangelist frame, 
 		  rm_rangelist nochange,
 		  rm_rangelist juggle)
@@ -147,3 +148,4 @@ int ggiGArm_check(rm_rangelist frame,
 	return res;
 }	/* rm_check */
 
+#endif
