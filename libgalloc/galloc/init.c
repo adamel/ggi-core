@@ -122,20 +122,22 @@ int ggiGAInit(void)
 	int err;
 	char *str;
 
+	_gallocLibIsUp++;
+	if (_gallocLibIsUp > 1) return 0; /* Initialize only at first call. */
+
 	str = getenv("GA_DEBUG");
+	if (str == NULL) str = getenv("GALLOC_DEBUG");
 	if (str != NULL) {
 		_gallocDebugState = atoi(str);
 		GALLOCDPRINT_CORE("Debugging=%d\n", _gallocDebugState);
 	}	/* if */
 
 	str = getenv("GA_DEBUGSYNC");
+	if (str == NULL) str = getenv("GALLOC_DEBUGSYNC");
 	if (str != NULL) {
 		_gallocDebugSync = 1;
 	}	/* if */
 
-
-	_gallocLibIsUp++;
-	if (_gallocLibIsUp > 1) return 0; /* Initialize only at first call. */
 
 	err = ggLoadConfig(_gallocconffile, &_gallocConfigHandle);
 	if (err != GGI_OK) {
