@@ -22,6 +22,6 @@
 #include <ggi/ggi.h>
 
 
-#define DISPLAYSTR	"display-tile:0,0,320,200,(display-auto)"
+#define DISPLAYSTR	"display-tile:0,0,320,200,(display-memory)"
 
 #include "../display.mansync/mansync.inc.c"
