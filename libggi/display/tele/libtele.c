@@ -36,7 +36,9 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#ifdef HAVE_SYS_UN_H
 #include <sys/un.h>
+#endif
 
 #include <netinet/in.h>
 #include <arpa/inet.h>
@@ -403,6 +405,7 @@ static void *do_prepare_event(TeleEvent *event, TeleEventType type,
 /* ---------------------------------------------------------------------- */
 
 
+#ifdef HAVE_UNIX_DOMAIN_SOCKET
 static int tclient_open_unix(TeleClient *c, const char *addr)
 {
 	struct sockaddr_un dest_un;
@@ -436,6 +439,7 @@ static int tclient_open_unix(TeleClient *c, const char *addr)
 
 	return TELE_OK;
 }
+#endif /* HAVE_UNIX_DOMAIN_SOCKET */
 
 static int tclient_open_inet(TeleClient *c, const char *addr)
 {
@@ -464,8 +468,8 @@ static int tclient_open_inet(TeleClient *c, const char *addr)
 
 	h = gethostbyname(name);
 
-	if(!h) {
-		perror("tclient: gethostbyname");
+	if (!h) {
+		herror("tclient: gethostbyname");
 		return -1;
 	}
 
@@ -518,9 +522,14 @@ int tclient_open(TeleClient *c, const char *addrspec)
 	}
 	/* Unix domain sockets */
 	else if (!strncmp(addrspec, "unix", n)) {
+#ifdef HAVE_UNIX_DOMAIN_SOCKET
 		fprintf(stderr, "tclient: Trying unix socket (%s)...\n", addr);
 		
 		err = tclient_open_unix(c, addr);
+#else /* HAVE_UNIX_DOMAIN_SOCKET */
+		fprintf(stderr, "tclient: Unix-domain sockets not supported\n");
+		err = -1;			/* shut up compiler. */
+#endif /* HAVE_UNIX_DOMAIN_SOCKET */
 	}
 	else {
 		fprintf(stderr, "tclient: unknown socket type (%*s)\n",
@@ -598,11 +607,13 @@ int tclient_write(TeleClient *c, TeleEvent *event)
 
 int tserver_init(TeleServer *s, int display)
 {
+#ifdef HAVE_UNIX_DOMAIN_SOCKET
 	struct sockaddr_un me_un;
+#endif /* HAVE_UNIX_DOMAIN_SOCKET */
 	struct sockaddr_in me_in;
 
-	struct sockaddr *me;	
-	int me_len;
+	struct sockaddr *me = NULL;
+	int me_len = 0;
 
 	int inet = (display < 10);
 
@@ -630,6 +641,7 @@ int tserver_init(TeleServer *s, int display)
 		s->conn_fd = socket(AF_INET, SOCK_STREAM, 0);
 	
 	} else {
+#ifdef HAVE_UNIX_DOMAIN_SOCKET
 		fprintf(stderr, "tserver: Creating unix socket...\n");
 
 		me_un.sun_family = AF_UNIX;
@@ -641,6 +653,10 @@ int tserver_init(TeleServer *s, int display)
 		me_len = sizeof(me_un);
 
 		s->conn_fd = socket(AF_UNIX, SOCK_STREAM, 0);
+#else /* HAVE_UNIX_DOMAIN_SOCKET */
+		fprintf(stderr, "tserver: Unix domain sockets not supported\n");
+		s->conn_fd = -1;
+#endif /* HAVE_UNIX_DOMAIN_SOCKET */
 	}
 
 	if (s->conn_fd < 0) {
@@ -685,11 +701,13 @@ int tserver_check(TeleServer *s)
 
 int tserver_open(TeleServer *s, TeleUser *u)
 {
+#ifdef HAVE_UNIX_DOMAIN_SOCKET
 	struct sockaddr_un you_un;
+#endif /* HAVE_UNIX_DOMAIN_SOCKET */
 	struct sockaddr_in you_in;
 
-	struct sockaddr *you;
-	int you_len;
+	struct sockaddr *you = NULL;
+	int you_len = 0;
 
 
 	u->server = s;
@@ -697,10 +715,13 @@ int tserver_open(TeleServer *s, TeleUser *u)
 	if (s->inet) {
 		you = (struct sockaddr *) &you_in;
 		you_len = sizeof(you_in);
-	} else {
+	} 
+#ifdef HAVE_UNIX_DOMAIN_SOCKET
+	else {
 		you = (struct sockaddr *) &you_un;
 		you_len = sizeof(you_un);
 	}
+#endif /* HAVE_UNIX_DOMAIN_SOCKET */
 
 	do {
 		u->sock_fd = accept(s->conn_fd, you, &you_len);
