@@ -32,8 +32,8 @@
 #include <stdio.h>
 #include <string.h>
 
-/* This function parses through a list, building a linked list
- * list structure to respresent the tag groups found.
+/* This function parses through a list, linking resources to one-another
+ * in a manner that represents the tag groups found.
  */
 int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 	ggiGA_resource_handle cur, last, grep;
@@ -98,7 +98,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 		}	/* while */
 	taghead:
 		/* More or less repeat of the above code using the
-		 * second link in the tag head.
+		 * second link in the tag head as the starting point.
 		 */
 		if (ggiGA_FULLTYPE(cur) == GA_RT_RESLIST_TAGHEAD) {
 			ggiGA_taghead_t th;
@@ -147,9 +147,10 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 		/* Check if there is a tag group head for this
 		 * ring (Note: "for this ring", not "in this ring").
 		 * What we are looking for is a tag group head 
-		 * which is linked in via it's second set of pointers.
-		 * Those linked in by the normal set receive no
-		 * special treatment.
+		 * which is linked into the ring via it's second set of 
+		 * pointers. Those linked in by the first set are just
+		 * regular members of this tag group which happen to have
+		 * a subordinate tag group, so they don't count.
 		 */
 		grep = cur;
 		found = 0;
@@ -224,11 +225,10 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 /* When we need to "start from the top" we copy the master haslist
  * back into a *pre-existing* copy of the haslist, without altering
  * the parsed list structure and keeping the pointers to the master
- * resources.
+ * resources intact.
  */
 static inline void reset_haslist(ggi_visual_t vis, 
 				 ggiGA_resource_list haslist) {
-	/* Internal, error checking not needed here. */
 	struct ggiGA_resource res;
 	ggiGA_resource_handle master;
 
@@ -247,6 +247,13 @@ static inline void reset_haslist(ggi_visual_t vis,
 		haslist->priv   = res.priv;
 		haslist->left   = res.left;
 		haslist->right  = res.right;
+		if ((res.res_type & GA_RT_FULLTYPE_MASK)
+		    == GA_RT_RESLIST_TAGHEAD) {
+			((ggiGA_taghead_t)haslist)->left2 =
+			  ((ggiGA_taghead_t)&res)->left2;
+			((ggiGA_taghead_t)haslist)->right2 =
+			  ((ggiGA_taghead_t)&res)->right2;
+		}
 		haslist->next   = res.next;
 
 		master = master->next;
@@ -254,10 +261,10 @@ static inline void reset_haslist(ggi_visual_t vis,
 	}	/* while */
 }
 
-/* Approximately as above, for the reslist */
+/* Approximately as above, for the reslist.
+ */
 static inline void reset_reqlist(ggiGA_resource_list origreq, 
 				 ggiGA_resource_list reqlist) {
-	/* Internal, error checking not needed here. */
 	struct ggiGA_resource res;
 
 	while (origreq) {
@@ -274,6 +281,13 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 		reqlist->priv   = res.priv;
 		reqlist->left   = res.left;
 		reqlist->right  = res.right;
+		if ((res.res_type & GA_RT_FULLTYPE_MASK)
+		    == GA_RT_RESLIST_TAGHEAD) {
+			((ggiGA_taghead_t)reqlist)->left2 =
+			  ((ggiGA_taghead_t)&res)->left2;
+			((ggiGA_taghead_t)reqlist)->right2 =
+			  ((ggiGA_taghead_t)&res)->right2;
+		}
 		reqlist->next   = res.next;
 		reqlist->res_state |= GA_STATE_FAILED;
 
@@ -285,7 +299,7 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 static void reset_state(ggi_visual_t vis, struct ggiGA_template_state *state,
                         void *privstate) {
 	if (LIBGGI_GALLOCEXT(vis)->reset_privstate &&
-	    LIBGGI_GALLOCEXT(vis)->reset_privstate(vis, state, privstate))
+	    !(LIBGGI_GALLOCEXT(vis)->reset_privstate(vis, state, privstate)))
 		return;
 	state->mode = NULL;
 }	/* reset_state */
@@ -330,9 +344,10 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	ggiGA_resource_handle has_tmp, req_tmp;
 
 	/* All resources before req (e.g. resources which
-	 * have already been checked) in req's compound 
-	 * must have masters in the same compound that 
-	 * has belongs to in the haslist.
+	 * have already been checked) which are in req's 
+	 * compound must have masters in the corresponding
+         * compound in haslist (that is, the compound which
+	 * has belongs to.)
 	 *
 	 * Since resources prior to this have succeeded
 	 * this test already, it is only necessary to 
@@ -344,17 +359,17 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	    (find_compound(haslist, req_tmp->master) != has_tmp)) return -1;
 
 	/* All resources before and including req which are in 
-	 * req's ring must have masters in the same ring that 
-	 * has belongs to in the haslist.
+	 * the same ring as req must have masters in the corresponding
+         * ring in haslist (that is, the ring that has belongs to.)
 	 *
 	 * Since resources prior to this have succeeded
 	 * this test already, it is only necessary to 
-	 * check one such resource.  But first we must find
-	 * one (one which is not the tag group head of the ring.)
+	 * check one such resource.  But first we must find it.
+	 * (It cannot be the tag group head.)
 	 */
 	req_tmp = req;
 	do {
-		/* Simply traverse through the tag group head of the ring. */
+		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
 		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
@@ -367,7 +382,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	has_tmp = has;
 	do {
 		if (req_tmp->master == has_tmp) break; 
-		/* Simply traverse through the tag group heads of the ring. */
+		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
 		  LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
 			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
@@ -378,15 +393,19 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	if (req_tmp->master != has_tmp) return -1;
 
 	/* If the req's left pointer is pointing out if its ring, 
-	 * we check to make sure that the ring it is hooked to 
-	 * contains resources which have masters which are in the 
-	 * same ring that has's left pointer is hooked to.
+	 * we check to make sure that ring it is hooked to corresponds
+	 * to the ring that has's left pointer points to.  (That is, 
+	 * all the resources in that ring have masters which are in the 
+	 * corresponding ring in haslist ring.
+	 *
+	 * Again, this test only applies to resources which have
+	 * already passed a check; unchecked resources are ignored.
 	 */
  alone:
 	req_tmp = req->left;
 	do {
 		if (req_tmp == req) return GALLOC_OK; /* ring is 2-way */
-		/* Simply traverse through tag group head of the ring. */
+		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
 		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
@@ -399,7 +418,7 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 	req_tmp = req->left;
 	do {
 		if (!ggiGAIsFailed(req_tmp)) break;
-		/* Simply traverse through tag group head of the ring. */
+		/* Skip past the tag group head of the ring. */
 		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
 		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
 			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
@@ -407,13 +426,13 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 		}	/* if */
 		req_tmp = req_tmp->right;
 	} while (req_tmp != req->left);
-	/* If there are no successful resources in that ring, we will
-	 * give the resource the benefit of the doubt.
+	/* If there are no successful resources yet in that ring, we will
+	 * give the requested resource the benefit of the doubt.
 	 *
-	 * Right now this case is not handled elsewhere in the code, 
+	 * However, right now this case is not handled elsewhere in the code, 
 	 * so we complain. 
 	 */
-	LIB_ASSERT(req_tmp != req->left);
+	LIB_ASSERT(req_tmp != req->left /* beware: unchecked ring! */);
 	if (req_tmp == req->left) return GALLOC_OK;
  skip:
 	/* Finally, we look for its master in the haslist */
@@ -503,6 +522,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 	if (rc != GALLOC_OK) return rc;
 	ggiGA_basic_parse_list(haslist);
 	reset_haslist(vis, haslist);
+	reset_state(vis, state, privstate);
 
 	state->haslist = haslist;
 
@@ -516,8 +536,9 @@ int ggiGACheck_template (ggi_visual_t vis,
 		tmp1->master = NULL;
 		tmp1 = tmp1->next;
 	}	/* while */
-	reset_reqlist(request, reqlist);
 
+#if 0
+	reset_reqlist(request, reqlist);
 	do {
 	  char *foo = NULL;
 	  ggiGAanprintf(vis, haslist, 9000, "", &foo); 
@@ -528,6 +549,13 @@ int ggiGACheck_template (ggi_visual_t vis,
 	  fprintf(stderr, "reqlist = \n%s\n", foo);
 	  free(foo);
 	} while (0);
+#endif
+
+#define CALLBACK_REQ(_cbflag) do_callback(vis, reqlist, _cbflag, \
+tmp2, compound, taghead, tmp2->master, state, privstate)
+
+#define CALLBACK_HAS(_cbflag) do_callback(vis, reqlist, _cbflag, \
+tmp2, compound, taghead, tmp2, state, privstate)
 
 	tmp1 = reqlist;
 	reset_reqlist(request, reqlist);  
@@ -545,24 +573,16 @@ int ggiGACheck_template (ggi_visual_t vis,
 				compound = find_compound(reqlist, tmp2);
 				if (tmp2->res_state & GA_STATE_NORESET) 
 					goto nocheck1;
-				rc = do_callback(vis, reqlist, GA_CB_PRECHECK,
-						  tmp2, compound, taghead,
-						  tmp2->master, 
-						 state, privstate);
+#warning why no CB_MATCH here I ask myself
+				rc = CALLBACK_REQ(GA_CB_PRECHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
-				rc = do_callback(vis, reqlist, GA_CB_CHECK,
-						  tmp2, compound, taghead,
-						  tmp2->master, 
-						 state, privstate); 
+				rc = CALLBACK_REQ(GA_CB_CHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
 			nocheck1:
 				ggiGAFlagSuccess(tmp2);
 				if (ggiGAIsCap(tmp2->next)) 
 					ggiGAFlagSuccess(tmp2);
-				rc = do_callback(vis, reqlist, GA_CB_POSTCHECK,
-						 tmp2, compound, taghead,
-						 tmp2->master, 
-						 state, privstate);
+				rc = CALLBACK_REQ(GA_CB_POSTCHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
 				tmp2 = tmp2->next;
 			}
@@ -573,10 +593,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 			while (tmp2 != tmp1) {
 				taghead = find_taghead(reqlist, tmp2);
 				compound = find_compound(reqlist, tmp2);
-				rc = do_callback(vis, reqlist, GA_CB_RECHECK,
-						 tmp2, compound, taghead,
-						 tmp2->master, 
-						 state, privstate);
+				rc = CALLBACK_REQ(GA_CB_RECHECK);
 				LIB_ASSERT(rc == GALLOC_OK);
 				tmp2 = tmp2->next;
 			}
@@ -586,28 +603,15 @@ int ggiGACheck_template (ggi_visual_t vis,
 		compound = find_compound(reqlist, tmp1);
 		tmp2 = (tmp1->master == NULL) ? haslist : tmp1->master->next;
 		while (tmp2 != NULL) {
-			fprintf(stderr, "matching %p to %p\n", tmp1, tmp2);
-			if (do_callback(vis, reqlist, GA_CB_MATCH,
-					tmp1, compound, taghead,
-					tmp2, state, privstate)) 
-				goto nexthas;
+			if (CALLBACK_HAS(GA_CB_MATCH)) goto nexthas;
 			if (tmp2->res_state & GA_STATE_NORESET) 
 				goto nocheck2;
-			if (do_callback(vis, reqlist, GA_CB_PRECHECK,
-					tmp1, compound, taghead,
-					tmp2, state, privstate)) 
-				goto nexthas;
+			if (CALLBACK_HAS(GA_CB_PRECHECK)) goto nexthas;
 			if (do_fit(reqlist, tmp1, haslist, tmp2))
 				goto nexthas;
-			if (do_callback(vis, reqlist, GA_CB_CHECK,
-					tmp1, compound, taghead,
-					tmp2, state, privstate)) 
-				goto nexthas;
+			if (CALLBACK_HAS(GA_CB_CHECK)) goto nexthas;
 		nocheck2:
-		        if (do_callback(vis, reqlist, GA_CB_POSTCHECK,
-					tmp1, compound, taghead,
-					tmp2, state, privstate)) 
-				goto nexthas;
+			if (CALLBACK_HAS(GA_CB_POSTCHECK)) goto nexthas;
 			ggiGAFlagSuccess(tmp1);
 			if (ggiGAIsCap(tmp1->next)) ggiGAFlagSuccess(tmp1);
 			tmp1->master = tmp2;
@@ -636,12 +640,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 					tmp2->master = NULL;
 					tmp2 = tmp2->next;
 				}	/* while */
-				need_reset = do_callback(vis, reqlist, 
-							 GA_CB_UNCHECK,
-							 tmp1, compound, 
-							 taghead,
-							 tmp1->master, 
-							 state, privstate);
+				need_reset = CALLBACK_REQ(GA_CB_UNCHECK);
 			}	/* if */
 		}	/* if */
 		else { 
@@ -784,7 +783,8 @@ int ggiGASet_template(ggi_visual_t vis,
 	 * Even with these restrictions it is a bit tricky to
 	 * figure out where the old resources end and the new
 	 * ones begin, because new mutual resources will be flagged
-	 * active also.
+	 * active also.  They can be told apart because their properties
+	 * are at the same memory location.
 	 */
 	active = appendat = GA_RESLIST(vis);
 	tmp = result[0];
@@ -802,6 +802,7 @@ int ggiGASet_template(ggi_visual_t vis,
 #warning release instead of just truncate here.
 	if (appendat != NULL) ggiGATruncateList(GA_RESLIST(vis), &appendat);
 
+#if 0
 	do {
 	  char *foo = NULL;
 	  ggiGAanprintf(vis, GA_RESLIST(vis), 9000, "", &foo);
@@ -815,7 +816,7 @@ int ggiGASet_template(ggi_visual_t vis,
 	  fprintf(stderr, "preset = \n%s\n", foo);
 	  free(foo);
 	} while (0);
-
+#endif
 
 	tmp = result[0];
 	appendat = active = GA_RESLIST(vis);
@@ -863,7 +864,9 @@ setact:
 	} while (0);
 
 
-	/* Remove parsed state and master links from result list */
+	/* Clean up the result list for use by the caller, by removing parsed 
+	 * state and master links which they have no business touching.
+	 */
 	tmp = result[0];
 	while (tmp) {
 		struct ggiGA_resource_props *props;
