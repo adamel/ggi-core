@@ -644,7 +644,7 @@ GII_di_close(gii_input *inp)
 
 static gii_cmddata_getdevinfo di_devinfo_key =
 {
-	"MS Direct Input Keyboard",	/* long device name */
+	"Direct Input Keyboard",	/* long device name */
 	"dik",			/* shorthand */
 	emKeyPress | emKeyRelease,	/* can_generate */
 	256,			/* 256 pseudo buttons */
@@ -653,7 +653,7 @@ static gii_cmddata_getdevinfo di_devinfo_key =
 
 static gii_cmddata_getdevinfo di_devinfo_ptr =
 {
-	"MS Direct Input Mouse",	/* long device name */
+	"Direct Input Mouse",	/* long device name */
 	"dim",			/* shorthand */
 	emPtrButtonRelease | emPtrButtonPress |	/* can_generate */
 	    emPtrRelative,
