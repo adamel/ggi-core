@@ -262,7 +262,7 @@ typedef struct gallocpriv {
 #define GA_RESLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reslist
 #define GA_REQLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reqlist
 #define GA_HASLIST(vis)	LIBGGI_GALLOCEXT(vis)->haslist
-#define GA_PRIV(vis)	LIBGGI_GALLOCEXT(vis)->priv
+#define GA_PRIV(vis)	((gallocpriv *)LIBGGI_GALLOCEXT(vis)->priv)
 
 /* Stuff that is potentially useful to get non-LibGAlloc sublibs out
  * of sticky situations is separated into a separate include file.
