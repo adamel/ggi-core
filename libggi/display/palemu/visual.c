@@ -28,10 +28,19 @@
 
 #include <ggi/internal/ggi-dl.h>
 
+#include "../common/parse-target.inc"
+#include "../common/parse-options.inc"
+
 #include "palemu.h"
 
-#include "../common/parse-target.inc"
-/* faciturum: #include "../common/parse-options.inc" */
+
+extern int _GGI_palemu_resetmode(ggi_visual *vis);
+
+static ggi_option palemu_options[3] =
+{
+	{ "parent", "[C]" },
+};
+
 
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
@@ -44,52 +53,64 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	LIBGGI_FD(vis) = -1;
 
-	if ((args == NULL) || (*args == 0)) {
-		fprintf(stderr, "display-palemu: needs the real target "
-			"as argument.\n");
-		return -1;
-	}
-
 	ph = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(PalemuHook));
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 
 
-	/* set defaults */
-
-	ph->parent_gt = GT_32BIT;  /* !!! */
-	ph->flags = 0;
-	
-
-#if 0  /* !!! implement "-f" option */
-
 	/* handle arguments */
 
-	args = parse_arguments(ph, (char *) args);
+	ph->flags = 0;
 
-	if (args == NULL) {
-		free(ph);
-		return GGI_DL_ERROR;
+	if (getenv("GGI_PALEMU_OPTIONS") != 0) {
+		if (_GGIparseoptions(getenv("GGI_PALEMU_OPTIONS"),
+			palemu_options, 1) == NULL) {
+			
+			fprintf(stderr, "display-palemu: error in "
+				"$GGI_PALEMU_OPTIONS.\n");
+			free(ph);
+			return GGI_DL_ERROR;
+		}
 	}
-#endif 
+	
+	if (args) {
+		if (_GGIparseoptions((char *)args, 
+			palemu_options, 3) == NULL) {
+			
+			fprintf(stderr, "display-palemu: error in "
+				"arguments.\n");
+			free(ph);
+			return GGI_DL_ERROR;
+		}
+	}
+
+	DPRINT("display-palemu: parent mode is '%s'\n",
+		palemu_options[0].result);
+
+	ggiParseMode(palemu_options[0].result, &ph->mode);
+	
 
 	/* open the parent visual */
 
+	while (args && *args && isspace((int)*args)) args++;
+
 	DPRINT("display-palemu: opening target: %s\n", args);
 
-	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
-		/* error occurred */
-		free(ph);
-		return GGI_DL_ERROR;
+	strcpy(target, "");
+
+	if (args) {
+		if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
+			/* error occurred */
+			free(ph);
+			return GGI_DL_ERROR;
+		}
 	}
 
 	if (*target == 0) {
-		fprintf(stderr, "display-palemu: missing target.\n");
-		free(ph);
-		return GGI_DL_ERROR;
+		ph->parent = ggiOpen(NULL);
+	} else {
+		ph->parent = ggiOpen(target, NULL);
 	}
-
-	ph->parent = ggiOpen(target, NULL);
 
 	if (ph->parent == NULL) {
 		fprintf(stderr, "display-palemu: Failed to open "
@@ -126,9 +147,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	DPRINT("display-palemu: GGIdlcleanup start.\n");
 
 	if (ph->fb_ptr != NULL) {
-		palemuClose(vis);
-		free(ph->fb_ptr);
-		ph->fb_ptr = NULL;
+		_GGI_palemu_resetmode(vis);
 	}
 
 	if (ph->parent != NULL) {

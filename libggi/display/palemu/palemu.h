@@ -73,15 +73,16 @@
 
 typedef struct palemu_hook
 {
-	ggi_visual_t parent;
-
 	int flags;
-	int parent_gt;
+	
+	ggi_visual_t parent;
+	ggi_mode mode;
 
 	/* framebuffer */
 
 	void *fb_ptr;
 	long  fb_size;
+	long  frame_size;
 	
 	/* color info */
 	
@@ -119,6 +120,7 @@ extern int palemuClose(ggi_visual *vis);
 extern int palemuTransfer(ggi_visual*vis, int x, int y, int w, int h);
 extern int palemuFlush(ggi_visual*vis);
 
+
 /* LibGGI interfaces
  */
 
@@ -154,5 +156,10 @@ ggifunc_crossblit	GGI_palemu_crossblit;
 ggifunc_fillscreen	GGI_palemu_fillscreen;
 ggifunc_setorigin	GGI_palemu_setorigin;
 ggifunc_setpalvec	GGI_palemu_setpalvec;
+
+ggifunc_setdisplayframe	GGI_palemu_setdisplayframe;
+ggifunc_setreadframe	GGI_palemu_setreadframe;
+ggifunc_setwriteframe	GGI_palemu_setwriteframe;
+
 
 #endif  /* _DISPLAY_PALEMU_H */

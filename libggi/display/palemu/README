@@ -27,11 +27,11 @@ Here's how it works:
 
 	Currently supported arguments:
 
-		-f<n>  :  force depth of parent to be <n>
+		-parent=<modestr>
 
 	For example:
 
-		export LIBGGI_DISPLAY=palemu:-f24:X
+		export LIBGGI_DISPLAY=palemu:-p=[c32]:X
 
     3)	Finally, just run a program that uses a GT_PALETTE mode.  It
         obviously won't be as fast as a native palettized mode, but it

@@ -159,33 +159,27 @@ int palemuOpen(ggi_visual *vis)
 {
 	PalemuHook *ph = LIBGGI_PRIVATE(vis);
 
-	ggi_mode mode;
-
 
 	DPRINT("display-palemu: Open %dx%d#%dx%d\n", LIBGGI_X(vis), 
 		LIBGGI_Y(vis), LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 
 
 	/* set the parent mode */
+	
+	if (ggiSetMode(ph->parent, &ph->mode) < 0) {
 
-	/* !!! Use ggiSetMode (for frames, etc) */
-
-	if (ggiSetGraphMode(ph->parent, LIBGGI_X(vis), LIBGGI_Y(vis),
-		LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis), ph->parent_gt) < 0) {
-
-		DPRINT("Couldn't set child graphic mode.\n");
+		DPRINT("display-palemu: Couldn't set parent mode.\n");
 		return -1;
 	}
 
-	ggiGetMode(ph->parent, &mode);
-
 	DPRINT("display-palemu: parent is %d/%d\n",
-		GT_DEPTH(mode.graphtype), GT_SIZE(mode.graphtype));
+		GT_DEPTH(ph->mode.graphtype), 
+		GT_SIZE(ph->mode.graphtype));
 	
 
 	/* setup tables and choose blitter function */
 
-	switch ((GT_SIZE(mode.graphtype) + 7) / 8) {
+	switch ((GT_SIZE(ph->mode.graphtype) + 7) / 8) {
 
 	case 1: ph->do_blit = &blitter_1;
 		break;
@@ -201,8 +195,7 @@ int palemuOpen(ggi_visual *vis)
 		
 	default:
 		DPRINT("Unsupported pixel size '%d'.\n",
-			GT_SIZE(mode.graphtype));
-		ggiClose(ph->parent);
+			GT_SIZE(ph->mode.graphtype));
 		return -1;
 	}
 
@@ -233,8 +226,6 @@ int palemuClose(ggi_visual *vis)
 	if (ph->lookup != NULL) {
 		free(ph->lookup);
 	}
-
-	ggiClose(ph->parent);
 
 	return 0;
 }
