@@ -231,7 +231,7 @@ int _ggi_x_create_ximage(ggi_visual *vis)
 				(unsigned)priv->vilist[priv->viidx].vi->depth,
 				ZPixmap,	/* format */
 				0,		/* offset */
-				priv->fb,	/* data */
+				(char *)priv->fb,	/* data */
 				(unsigned)LIBGGI_VIRTX(vis), 
 				(unsigned)LIBGGI_VIRTY(vis) * LIBGGI_MODE(vis)->frames,
 				8,		/* bitmap_pad*/
