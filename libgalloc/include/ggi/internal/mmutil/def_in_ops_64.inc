@@ -13,59 +13,58 @@
 */
 
 
-  if (bP->parmtype & BO_PT_INVERT) *((uint64 *)bB) = ~*((uint64 *)bB);
-  if (bP->parmtype & BO_PT_SINT) {
-    switch (bP->parmtype & BO_PT_IN_ARG_MASK) {
-    case 0:
-      break;
-    case BO_PT_IN_CMP_EQ:
-      *((sint64 *)bB) = (*((sint64 *)bB) == bP->arg.s64);
-      break;
-    case BO_PT_IN_CMP_LT:
-      *((sint64 *)bB) = (*((sint64 *)bB) < bP->arg.s64);
-      break;
-    case BO_PT_IN_CMP_LTE:
-      *((sint64 *)bB) = (*((sint64 *)bB) <= bP->arg.s64);
-      break;
-    case BO_PT_IN_CMP_GT:
-      *((sint64 *)bB) = (*((sint64 *)bB) > bP->arg.s64);
-      break;
-    case BO_PT_IN_CMP_GTE:
-      *((sint64 *)bB) = (*((sint64 *)bB) >= bP->arg.s64);
-      break;
-    case BO_PT_IN_CMP_NE:
-      *((sint64 *)bB) = (*((sint64 *)bB) != bP->arg.s64);
-      break;
-    case BO_PT_IN_ADD:
-      *((sint64 *)bB) += bP->arg.s64;
-      break;
-    }
-  }
-  else {
-    switch (bP->parmtype & BO_PT_IN_ARG_MASK) {
-    case 0:
-      break;
-    case BO_PT_IN_CMP_EQ:
-      *((uint64 *)bB) = (*((uint64 *)bB) == bP->arg.u64);
-      break;
-    case BO_PT_IN_CMP_LT:
-      *((uint64 *)bB) = (*((uint64 *)bB) < bP->arg.u64);
-      break;
-    case BO_PT_IN_CMP_LTE:
-      *((uint64 *)bB) = (*((uint64 *)bB) <= bP->arg.u64);
-      break;
-    case BO_PT_IN_CMP_GT:
-      *((uint64 *)bB) = (*((uint64 *)bB) > bP->arg.u64);
-      break;
-    case BO_PT_IN_CMP_GTE:
-      *((uint64 *)bB) = (*((uint64 *)bB) >= bP->arg.u64);
-      break;
-    case BO_PT_IN_CMP_NE:
-      *((uint64 *)bB) = (*((uint64 *)bB) != bP->arg.u64);
-      break;
-    case BO_PT_IN_ADD:
-      *((uint64 *)bB) += bP->arg.u64;
-      break;
-    }
-  }
-
+if (bP->parmtype & BO_PT_INVERT)
+	*((uint64 *) bB) = ~*((uint64 *) bB);
+if (bP->parmtype & BO_PT_SINT) {
+	switch (bP->parmtype & BO_PT_IN_ARG_MASK) {
+	case 0:
+		break;
+	case BO_PT_IN_CMP_EQ:
+		*((sint64 *) bB) = (*((sint64 *) bB) == bP->arg.s64);
+		break;
+	case BO_PT_IN_CMP_LT:
+		*((sint64 *) bB) = (*((sint64 *) bB) < bP->arg.s64);
+		break;
+	case BO_PT_IN_CMP_LTE:
+		*((sint64 *) bB) = (*((sint64 *) bB) <= bP->arg.s64);
+		break;
+	case BO_PT_IN_CMP_GT:
+		*((sint64 *) bB) = (*((sint64 *) bB) > bP->arg.s64);
+		break;
+	case BO_PT_IN_CMP_GTE:
+		*((sint64 *) bB) = (*((sint64 *) bB) >= bP->arg.s64);
+		break;
+	case BO_PT_IN_CMP_NE:
+		*((sint64 *) bB) = (*((sint64 *) bB) != bP->arg.s64);
+		break;
+	case BO_PT_IN_ADD:
+		*((sint64 *) bB) += bP->arg.s64;
+		break;
+	}
+} else {
+	switch (bP->parmtype & BO_PT_IN_ARG_MASK) {
+	case 0:
+		break;
+	case BO_PT_IN_CMP_EQ:
+		*((uint64 *) bB) = (*((uint64 *) bB) == bP->arg.u64);
+		break;
+	case BO_PT_IN_CMP_LT:
+		*((uint64 *) bB) = (*((uint64 *) bB) < bP->arg.u64);
+		break;
+	case BO_PT_IN_CMP_LTE:
+		*((uint64 *) bB) = (*((uint64 *) bB) <= bP->arg.u64);
+		break;
+	case BO_PT_IN_CMP_GT:
+		*((uint64 *) bB) = (*((uint64 *) bB) > bP->arg.u64);
+		break;
+	case BO_PT_IN_CMP_GTE:
+		*((uint64 *) bB) = (*((uint64 *) bB) >= bP->arg.u64);
+		break;
+	case BO_PT_IN_CMP_NE:
+		*((uint64 *) bB) = (*((uint64 *) bB) != bP->arg.u64);
+		break;
+	case BO_PT_IN_ADD:
+		*((uint64 *) bB) += bP->arg.u64;
+		break;
+	}
+}
