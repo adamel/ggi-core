@@ -3,7 +3,8 @@
 
    Generic color mapping
 
-   Copyright (C) 1998 Andrew Apted  [andrew@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -35,15 +36,7 @@
 
 int GGI_color_getpalvec(ggi_visual *vis, int start, int len, ggi_color *colmap)
 {
-	int nocols = 256;
-	
-	if (vis->palette == NULL) return -1;
-
-	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR) {
-		nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
-	}
-
-	if (start < 0 || start+len > nocols) return -1;
+	if (start < 0 || start+len > COLOR_PALPRIV(vis)->numcols) return -1;
 
 	memcpy(colmap, vis->palette+start, len*sizeof(ggi_color));
 
@@ -63,20 +56,18 @@ ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 	int i, r, g, b;
 
 	pal = vis->palette;
-	if (pal == NULL) {
-		GGIDPRINT_COLOR("PAL_mapcolor with vis->palette==NULL !\n");
-		return -1;
-	}
+	LIBGGI_ASSERT(pal != NULL, "PAL_mapcolor with vis->palette==NULL");
 
 	r = col->r;
 	g = col->g;
 	b = col->b;
-	pal_len = 1 << GT_DEPTH(LIBGGI_GT(vis));
+	pal_len = COLOR_PALPRIV(vis)->numcols;
 	closest_dist = (1 << 31);
 
 	for (i=0; i < pal_len; i++) {
-#undef ABS
+#ifndef ABS
 #define ABS(val)	((val) < 0 ? -(val) : val)
+#endif
 		int dist =
 			ABS(r - pal[i].r) +
 			ABS(g - pal[i].g) +
@@ -92,11 +83,11 @@ ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 		}
 	}
 
-	GGIDPRINT_COLOR(
+	GGID2(GGIDPRINT_COLOR(
 		"PAL_mapcolor(%p): %04x%04x%04x -> %04x%04x%04x (%d)\n",
-			vis, r, g, b,
-			pal[closest].r, pal[closest].g,	pal[closest].b,
-			closest);
+		vis, r, g, b,
+		pal[closest].r, pal[closest].g,	pal[closest].b,
+		closest));
 
 	return closest;
 }
@@ -104,19 +95,20 @@ ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 ggi_pixel GGI_color_TRUE_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	ggi_pixel ret;
-	color_hook *ck = (color_hook *) vis->colorpriv;
+	color_truepriv *priv = vis->colorpriv;
 
-	GGIDPRINT_COLOR("TRUE_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
-		     vis, col->r, col->g, col->b);
+	GGID2(GGIDPRINT_COLOR("TRUE_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
+			      vis, col->r, col->g, col->b));
 
-	ret = (DOSHIFT(col->r, ck->red_total - 16) & 
-			LIBGGI_PIXFMT(vis)->red_mask)   |
-	       (DOSHIFT(col->g, ck->green_total - 16) & 
-			LIBGGI_PIXFMT(vis)->green_mask) |
-	       (DOSHIFT(col->b, ck->blue_total - 16) & 
-			LIBGGI_PIXFMT(vis)->blue_mask);
+	ret =   (DOSHIFT(col->r, priv->red_map) & 
+		 priv->red_mask) |
+		(DOSHIFT(col->g, priv->green_map) & 
+		 priv->green_mask) |
+		(DOSHIFT(col->b, priv->blue_map) & 
+		 priv->blue_mask);
 
-	GGIDPRINT_COLOR("TRUE_mapcolor returning 0x%x\n", ret);
+	GGID2(GGIDPRINT_COLOR("TRUE_mapcolor returning 0x%x\n", ret));
+
 	return ret;
 }
 
@@ -124,14 +116,15 @@ ggi_pixel GGI_color_GREY_mapcolor(ggi_visual *vis, ggi_color *col)
 {
 	ggi_pixel ret;
 
-	GGIDPRINT_COLOR("GREY_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
-		     vis, col->r, col->g, col->b);
+	GGID2(GGIDPRINT_COLOR("GREY_mapcolor(%p, {r=0x%x, g=0x%x, b=0x%x}) called\n",
+			      vis, col->r, col->g, col->b));
 
 	/* NB: This formula is not very good... */
-	
 	ret = (col->r*82 + col->g*124 + col->b*50)
-		>> (24 - GT_DEPTH(LIBGGI_GT(vis)));
-	GGIDPRINT_COLOR("GREY_mapcolor returning 0x%x\n", ret);
+		>> COLOR_GREYPRIV(vis)->shift;
+
+	GGID2(GGIDPRINT_COLOR("GREY_mapcolor returning 0x%x\n", ret));
+
 	return ret;
 }
 
@@ -141,38 +134,33 @@ ggi_pixel GGI_color_GREY_mapcolor(ggi_visual *vis, ggi_color *col)
 
 int GGI_color_PAL_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
-	if (vis->palette == NULL) {
-		GGIDPRINT_COLOR("Error: GGIunmappixel with vis->palette==NULL !\n");
-		return -1;
-	}
+	LIBGGI_ASSERT(vis->palette != NULL, 
+		      "PAL_unmappixel with vis->palette==NULL");
 
-	if (pixel >= (1 << GT_DEPTH(LIBGGI_GT(vis)))) return -1;
+	if (pixel >= COLOR_PALPRIV(vis)->numcols) return -1;
 
 	*col = vis->palette[pixel];
+
 	return 0;
 }
 
 int GGI_color_TRUE_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
-	color_hook *ck = (color_hook *) vis->colorpriv;
+	color_truepriv *priv = vis->colorpriv;
 
-	col->r = DOSHIFT(pixel & LIBGGI_PIXFMT(vis)->red_mask,
-			 16 - ck->red_total);
-	col->g = DOSHIFT(pixel & LIBGGI_PIXFMT(vis)->green_mask,
-			 16 - ck->green_total);
-	col->b = DOSHIFT(pixel & LIBGGI_PIXFMT(vis)->blue_mask,
-			 16 - ck->blue_total);
+	col->r = DOSHIFT(pixel & priv->red_mask,
+			 priv->red_unmap);
+	col->g = DOSHIFT(pixel & priv->green_mask,
+			 priv->green_unmap);
+	col->b = DOSHIFT(pixel & priv->blue_mask,
+			 priv->blue_unmap);
 
 	return 0;
 }
 
 int GGI_color_GREY_unmappixel(ggi_visual *vis, ggi_pixel pixel, ggi_color *col)
 {
-	int intensity;
-	
-	intensity = (pixel << (24 - GT_DEPTH(LIBGGI_GT(vis)))) >> 8;
-
-	col->r = col->g = col->b = intensity;
+	col->r = col->g = col->b = (pixel << COLOR_GREYPRIV(vis)->shift) >> 8;
 
 	return 0;
 }
