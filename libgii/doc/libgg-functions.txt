@@ -1089,7 +1089,7 @@ Return value
 `ggAddTask` and `ggDelTask` return `0` on success, a negative error 
 code otherwise.
 
-`ggTimeBase` returns an integer between 1 and 100000, inclusive, which
+`ggTimeBase` returns an integer between 1 and 1000000, inclusive, which
 represents the number on microseconds between each tick of the LibGG
 scheduler.
 
