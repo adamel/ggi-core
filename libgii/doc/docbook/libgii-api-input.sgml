@@ -87,8 +87,7 @@ cleaning up, you need to close the returned input instead. See the
 example for details. However the inputs are not actually closed or
 reopened internally. That is, you will not get any startup-events or
 similar the driver generates, though pending events of both old inputs
-are transferred to the newly created input.  The parameter <parameter/flags/
-is reserved for future use and should be set to 0.
+are transferred to the newly created input.
 </para>
 
 <para>
@@ -101,7 +100,8 @@ Note, though, that if the detached input is the same one given in
 will be that of the rest of the joined inputs instead.  You can tell 
 whether this happened by checking the return code.  Events queued in 
 the joined input for the newly split input are not transferred 
-automatically.  You must drain them out yourself.
+automatically.  You must drain them out yourself.   The parameter 
+<parameter/flags/ is reserved for future use and should be set to 0.
 </para>
 
 <para>
