@@ -25,14 +25,14 @@
 
 ggi_visual_t vis;
 
-void
-wait4key(void)
+#if 0
+static void wait4key(void)
 {
 	getchar();
 }
+#endif
 
-void
-err(char *s,...)
+static void err(char *s,...)
 {
 	printf("Fatal error: ");
 	printf(s);
@@ -43,15 +43,13 @@ err(char *s,...)
 int pid;
 char statpath[1024];
 
-void
-fill_info(void)
+static void fill_info(void)
 {
 	pid = getpid();
 	sprintf(statpath, "/proc/%d/status", pid);
 }
 
-long
-get_size(void)
+static long get_size(void)
 {
 	long size=0;
 	FILE *fil;
@@ -68,7 +66,7 @@ get_size(void)
 }
 
 
-void
+static void
 inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 {
 	printf(info);
