@@ -194,10 +194,18 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 					ev.any.type = evPtrButtonPress;
 					ev.any.size = sizeof(ggi_pbutton_event);
 					switch (mev.bstate) {
-						case BUTTON1_PRESSED: ev.pbutton.button = 0;
-						case BUTTON2_PRESSED: ev.pbutton.button = 2;
-						case BUTTON3_PRESSED: ev.pbutton.button = 1;
-						case BUTTON4_PRESSED: ev.pbutton.button = 3;
+					case BUTTON1_PRESSED:
+						ev.pbutton.button = 1;
+						break;
+					case BUTTON2_PRESSED:
+						ev.pbutton.button = 3;
+						break;
+					case BUTTON3_PRESSED:
+						ev.pbutton.button = 2;
+						break;
+					case BUTTON4_PRESSED:
+						ev.pbutton.button = 4;
+						break;
 					}
 				} break;
 				case BUTTON1_RELEASED:
@@ -207,10 +215,18 @@ static int _ggiGetAndQueueEvents(ggi_visual_t vis)
 					ev.any.type = evPtrButtonRelease;
 					ev.any.size = sizeof(ggi_pbutton_event);
 					switch (mev.bstate) {
-						case BUTTON1_RELEASED: ev.pbutton.button = 0;
-						case BUTTON2_RELEASED: ev.pbutton.button = 2;
-						case BUTTON3_RELEASED: ev.pbutton.button = 1;
-						case BUTTON4_RELEASED: ev.pbutton.button = 3;
+					case BUTTON1_PRESSED:
+						ev.pbutton.button = 1;
+						break;
+					case BUTTON2_PRESSED:
+						ev.pbutton.button = 3;
+						break;
+					case BUTTON3_PRESSED:
+						ev.pbutton.button = 2;
+						break;
+					case BUTTON4_PRESSED:
+						ev.pbutton.button = 4;
+						break;
 					}
 				} break;
 				default: {

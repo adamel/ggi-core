@@ -676,17 +676,17 @@ static uint32 translate_button(unsigned int button)
 {
 	switch(button) {
 		case Button1:
-			return 0;
-		case Button2:
-			return 2;
-		case Button3:
 			return 1;
-		case Button4:
+		case Button2:
 			return 3;
-		case Button5:
+		case Button3:
+			return 2;
+		case Button4:
 			return 4;
+		case Button5:
+			return 5;
 	}
-	return 0;
+	return button;
 }
 
 /* Use this instead of XLookupKeysym: will handle modifiers */
