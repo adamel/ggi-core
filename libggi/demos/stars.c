@@ -30,7 +30,7 @@
 #include<ggi/ggi.h>
 
 static ggi_visual_t *vis;
-static ggi_pixel pallookup[256];
+static ggi_pixel lookup[256];
 static ggi_mode mode;
 static int xoff, yoff;
 
@@ -80,8 +80,8 @@ int main(void)
 		
 			color = (ggi_uint) floor((starsr[i][2] + 721) / 5.5);
 
-			ggiPutPixel(vis, oldx, oldy, pallookup[0]);
-			ggiPutPixel(vis, x, y, pallookup[color]);
+			ggiPutPixel(vis, oldx, oldy, lookup[0]);
+			ggiPutPixel(vis, x, y, lookup[color]);
 		}
 		usleep(10000);
 		ggiFlush(vis);
@@ -127,7 +127,6 @@ void InitStars(void)
 
 void InitGraphics(void) 
 {
-	ggi_color Palette[256];
 	int i;
 
 	if (ggiInit() != 0) {
@@ -148,20 +147,30 @@ void InitGraphics(void)
 	xoff = mode.visible.x/2;
 	yoff = mode.visible.y/2;
 
-	for (i = 0; i < 256; i++) {
-		Palette[i].r = i * 256;
-		Palette[i].g = i * 256;
-		Palette[i].b = i * 256;
-	}
-
 	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
-		ggiSetPalette(vis, 0, 256, Palette);
+
+		int nocols = 1 << GT_DEPTH(mode.graphtype);
+
+		ggi_color Palette[256];
+
+		for (i = 0; i < nocols; i++) {
+			Palette[i].r = i*0xffff/(nocols-1);
+			Palette[i].g = i*0xffff/(nocols-1);
+			Palette[i].b = i*0xffff/(nocols-1);
+		}
+
+		ggiSetPalette(vis, 0, nocols, Palette);
 	}
 	
 	for (i = 0; i < 256; i++) {
-		pallookup[i] = ggiMapColor(vis, Palette+i);
+	
+		ggi_color col;
+
+		col.r = col.g = col.b = i*0xffff/255;
+
+		lookup[i] = ggiMapColor(vis, &col);
 	}
 
-	ggiSetGCForeground(vis, pallookup[0]);
+	ggiSetGCForeground(vis, lookup[0]);
 	ggiFillscreen(vis);
 }

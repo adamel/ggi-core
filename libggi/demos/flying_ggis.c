@@ -55,11 +55,15 @@ fixed max_size;   /* default 1.0 = full screen */
 ggi_visual_t *vis;
 ggi_mode vis_mode;
 
+int vis_depth, vis_cols;
+
 ggi_color palette[256];
-ggi_pixel lookup[256];
 
 void *image_buf;
 int image_size;
+
+ggi_color black = { 0, 0, 0 };
+ggi_color white = { 0xffff, 0xffff, 0xffff };
 
 
 typedef struct texture
@@ -96,19 +100,40 @@ static void banner_size(int *width, int *height)
 
 static void setup_palette(void)
 {
-        int i;
+	vis_depth = GT_DEPTH(vis_mode.graphtype);
+	vis_cols  = 1 << vis_depth;
 
-        for (i=0; i < 256; i++) {
-                palette[i].r = ((i >> 5) & 0x7) << (16-3);
-                palette[i].g = ((i >> 2) & 0x7) << (16-3);
-                palette[i].b = ((i)      & 0x3) << (16-2);
+	if (vis_cols == 2) {
+
+		palette[0] = black;
+		palette[1] = white;
+
+	} else {
+		int i;
+
+		int rnum = (vis_depth+1) / 3;
+		int gnum = (vis_depth)   / 3;
+		int bnum = (vis_depth+2) / 3;
+
+		int rmask = (1 << rnum) - 1;
+		int gmask = (1 << gnum) - 1;
+		int bmask = (1 << bnum) - 1;
+
+		for (i=0; i < vis_cols; i++) {
+
+			int j=i, r, g, b;
+			
+			b = j & bmask;  j >>= bnum;
+			g = j & gmask;  j >>= gnum;
+			r = j & rmask;
+
+			palette[i].r = r * 0xffff / rmask;
+			palette[i].g = g * 0xffff / gmask;
+			palette[i].b = b * 0xffff / bmask;
+		}
         }
 
-        ggiSetPalette(vis, 0, 256, palette);
-
-	for (i=0; i < 256; i++) {
-		lookup[i] = ggiMapColor(vis, palette+i);
-	}
+        ggiSetPalette(vis, 0, vis_cols, palette);
 }
 
 void update_frame(void)
@@ -119,7 +144,7 @@ void update_frame(void)
 
 static void init_textures(void)
 {
-        texture_list=NULL;
+        texture_list = NULL;
 }
 
 static void free_textures(void)
@@ -136,7 +161,7 @@ static void free_textures(void)
 	
 }
 
-static void add_texture(int x, int y, uint8 col)
+static void add_texture(int x, int y, uint8 color)
 {
         Texture *t;
 
@@ -146,7 +171,7 @@ static void add_texture(int x, int y, uint8 col)
         t->mid_y = y << 16;
 
         t->millis = 0;
-        t->color  = lookup[col];
+        t->color  = color;
         t->speed  = 8 + (random() % speed);
 
         t->succ = texture_list;
@@ -370,8 +395,9 @@ main(int argc, char **argv)
 
 	ggiCheckMode(vis, &vis_mode);
 
-	if (vis_mode.graphtype != GT_8BIT) {
-		fprintf(stderr, "%s: only GT_8BIT supported.\n", argv[0]);
+	if (GT_SCHEME(vis_mode.graphtype) != GT_PALETTE) {
+		fprintf(stderr, "%s: only palettized modes supported.\n", 
+			argv[0]);
 		exit(1);
 	}
 	
@@ -452,7 +478,7 @@ main(int argc, char **argv)
 
                         add_texture(random() % screen_width,
                                     random() % screen_height,
-                                    random() % 256);
+                                    random() % vis_cols);
                 }
         }
 
