@@ -1,5 +1,5 @@
 /* 
-   Graphics library for GGI. Mode management for XF86.
+   Graphics library for GGI. Mode management for XF86DGA.
 
    Copyright (C) 1997,1998 Steve Cheng <steve@ggi-project.org>
 
@@ -40,8 +40,8 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
 
-	if (x<0 || x> mode->virt.x-mode->visible.x ||
-	    y<0 || y> mode->virt.y-mode->visible.y)
+	if (x<0 || x > mode->virt.x - mode->visible.x ||
+	    y<0 || y > mode->virt.y - mode->visible.y)
 	     return -EINVAL;
 
 	XF86DGASetViewPort(xhook->display, xhook->screen, x, y);
@@ -59,8 +59,8 @@ static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
 
 	/* Find a suitable XF86VidMode and return it */
 	for(i = 0; i<xhook->num_modes; i++)
-		if(	visible_x == xhook->modes[i]->hdisplay &&
-			visible_y == xhook->modes[i]->vdisplay)
+		if(	visible_x == xhook->modes[i].x &&
+			visible_y == xhook->modes[i].y)
 			{ return i; }
 
 	/* mode not found */
@@ -127,7 +127,7 @@ static int _GGIdomode(ggi_visual *vis)
 
                 int x;
                 XLIB_PRIV(vis)->nocols=256;
-                XLIB_PRIV(vis)->colormap=malloc(256*sizeof(ggi_color));
+                XLIB_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
                 for(x=0;x<XLIB_PRIV(vis)->nocols;x++)
                 {
                         XLIB_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
@@ -166,7 +166,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	/* Set XF86VidMode */
 	XF86VidModeSwitchToMode(xhook->display, xhook->screen,
-		xhook->modes[
+		xhook->dgamodes[
 			_GGIfindmode(vis, tm->visible.x, tm->visible.y)
 		]);
 
@@ -229,13 +229,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	return _GGIdomode(vis);
 }
 
+#define WANT_CHECKONEBPP
+#include "../common/modelist.inc"
+
 /**********************************/
 /* check any mode (text/graphics) */
 /**********************************/
 int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 {
 	struct Xhooks *xhook;
-	int depth;
 	int err = 0;	/* Flag: if the mode being checked is not found */
 
 	if (vis==NULL) {
@@ -245,49 +247,27 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 
 	xhook=LIBGGI_PRIVATE(vis);
 
-	if(tm->visible.x==GGI_AUTO) tm->visible.x = xhook->modes[0]->hdisplay;
-	if(tm->visible.y==GGI_AUTO) tm->visible.y = xhook->modes[0]->vdisplay;
-	if(tm->virt.x==GGI_AUTO) tm->virt.x = xhook->width;
-	if(tm->virt.y==GGI_AUTO) tm->virt.y = xhook->height;
+	if (tm->visible.x == GGI_AUTO) tm->visible.x = xhook->width;
+	if (tm->visible.y == GGI_AUTO) tm->visible.y = tm->virt.y;
 
-	if(	(tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
-		(tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO))
-		{ err = -1; }
-	
+	if ((tm->dpp.x!=1 && tm->dpp.x!=GGI_AUTO) ||
+	    (tm->dpp.y!=1 && tm->dpp.y!=GGI_AUTO)) {
+		err = -1;
+	}
 	tm->dpp.x = 1;
 	tm->dpp.y = 1;
 
-	switch(tm->graphtype)
-	{
-	  case GT_8BIT : depth=8;break;
-	  case GT_15BIT: depth=15;break;
-	  case GT_16BIT: depth=16;break;
-	  case GT_24BIT: depth=24;break;
-	  case GT_32BIT: depth=32;break;
-	  default: depth=0;
-	}
-	if(depth != xhook->depth) {
+	if(ggiGT2BPP(tm->graphtype) != xhook->depth) {
 		if(tm->graphtype != GGI_AUTO)
 			err = -1;
-		switch(xhook->depth)
-		{
-		  case 8 : tm->graphtype=GT_8BIT; break;
-		  case 15: tm->graphtype=GT_15BIT; break;
-		  case 16: tm->graphtype=GT_16BIT; break;
-		  case 24: tm->graphtype=GT_24BIT; break;
-		  case 32: tm->graphtype=GT_32BIT; break;
-		  ggiPanic("Current bitdepth is unsupported by LibGGI!\n");
-		}
-	}
-
-	/* Virtual resolution is unchangeable */
-	if(tm->virt.x != xhook->width || tm->virt.y != xhook->height) {
-		tm->virt.x = xhook->width;
-		tm->virt.y = xhook->height;
-		err = -1;
+		tm->graphtype = ggiBPP2GT(xhook->depth);
 	}
 	
-	/* Try to find a suitable XF86 mode. */
+	/* Try to find a suitable XF86DGA mode. */
+#if 1
+	if (_GGIcheckonebpp(vis, tm, XLIB_PRIV(vis)->modes))
+		err = -1;
+#else
 	if(_GGIfindmode(vis, tm->visible.x, tm->visible.y)==-1) {
 		int sug_x, sug_y, new_x, new_y, i;
 
@@ -300,8 +280,8 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		sug_x = sug_y = 0x7FFFFFFF;	/* Just the maximum */
 
 		for(i = 0; i<xhook->num_modes; i++) {
-			new_x = xhook->modes[i]->hdisplay;
-			new_y = xhook->modes[i]->vdisplay;
+			new_x = xhook->modes[i].x;
+			new_y = xhook->modes[i].y;
 			if(	new_x >= tm->visible.x &&
 				new_y >= tm->visible.y &&
 				new_x <= sug_x &&
@@ -320,8 +300,8 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 			sug_x = sug_y = 0;
 
 			for(i = 0; i<xhook->num_modes; i++) {
-				new_x = xhook->modes[i]->hdisplay;
-				new_y = xhook->modes[i]->vdisplay;
+				new_x = xhook->modes[i].x;
+				new_y = xhook->modes[i].y;
 				if(new_x >= sug_x && new_y >= sug_y) {
 					sug_x = new_x;
 					sug_y = new_y;
@@ -332,6 +312,17 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		tm->visible.x = sug_x;
 		tm->visible.y = sug_y;
 	}			
+#endif
+	if (tm->virt.x==GGI_AUTO) tm->virt.x = xhook->width;
+	if (tm->virt.y==GGI_AUTO) tm->virt.y = tm->visible.y;
+
+	/* Virtual x-resolution is unchangeable */
+	if(tm->virt.x != xhook->width ||
+	   tm->virt.y > xhook->height || tm->virt.y < tm->visible.y) {
+		tm->virt.x = xhook->width;
+		tm->virt.y = tm->visible.y;
+		err = -1;
+	}
 
 	return err;	
 }

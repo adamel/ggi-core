@@ -1,6 +1,6 @@
 /* 
    Graphics library for GGI.
-   XF86 display target.
+   XF86DGA display target.
 
    Copyright (C) 1997,1998 Steve Cheng <steve@ggi-project.org>
             
@@ -73,22 +73,20 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	for(x = 0; x<sizeof(dga_signals); x++)
 		sigaction(dga_signals[x], NULL, old_signals+x);
 
-	DPRINT("X-lib starting.\n");
-	LIBGGI_PRIVATE(vis)=xhook=malloc(sizeof(struct Xhooks));
-	if (LIBGGI_PRIVATE(vis)==NULL)
-		return GGI_DL_ERROR;
+	DPRINT("XF86DGA starting.\n");
+	LIBGGI_PRIVATE(vis)=xhook=_ggi_malloc(sizeof(struct Xhooks));
 
 	xhook->cmap=0;
 	xhook->XLibLock=0;
 	xhook->nocols=0;
 	xhook->colormap=NULL;
 
-	DPRINT("X-lib wants display %s.\n",args);
+	DPRINT("XF86DGA wants display %s.\n",args);
 	xhook->display = XOpenDisplay(args);
 	if (xhook->display == NULL)
 		return GGI_DL_ERROR;
 
-	DPRINT("X-lib has display %s.\n",args);
+	DPRINT("XF86DGA has display %s.\n",args);
 
 	xhook->screen = DefaultScreen(xhook->display);
 
@@ -126,18 +124,25 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	if (xhook->depth == 24)
 		xhook->depth = _GGIgetbpp(vis);
 
-	DPRINT("Virt: %dx%d, depth: %d\n", 
-		xhook->width, xhook->height, xhook->depth);
+	DPRINT("Virtwidth: %d, depth: %d\n", 
+		xhook->width, xhook->depth);
 
 	/* Get XF86VidMode modelines */
 	XF86VidModeGetAllModeLines(xhook->display, xhook->screen,
-		&xhook->num_modes, &xhook->modes);
+		&xhook->num_modes, &xhook->dgamodes);
 
+	xhook->modes = _ggi_malloc((xhook->num_modes+1)*sizeof(ggi_modelistmode));
+	
 	for(x = 0; x<xhook->num_modes; x++) {
+		xhook->modes[x].x = xhook->dgamodes[x]->hdisplay;
+		xhook->modes[x].y = xhook->dgamodes[x]->vdisplay;
+		xhook->modes[x].bpp = xhook->depth;
+		xhook->modes[x].gt = ggiBPP2GT(xhook->depth);
 		DPRINT("Found mode: %dx%d\n",
-			xhook->modes[x]->hdisplay,
-			xhook->modes[x]->vdisplay);
+			xhook->modes[x].x,
+			xhook->modes[x].y);
 	}
+	xhook->modes[xhook->num_modes].bpp=0;
 
 	XF86DGAForkApp(xhook->screen);
 
@@ -188,18 +193,20 @@ int GGIdlcleanup(ggi_visual *vis)
 		if (xhook->cmap)
 			XFreeColormap(xhook->display,xhook->cmap);
 
-		if (xhook->modes) {
+		if (xhook->dgamodes) {
 			XF86VidModeSwitchToMode(xhook->display, xhook->screen,
-				xhook->modes[0]);
+				xhook->dgamodes[0]);
 
 			/* Free the modelines */
 			for (i = 0; i < xhook->num_modes; i++)
-				if (xhook->modes[i]->privsize > 0)
-					XFree(xhook->modes[i]->private);
+				if (xhook->dgamodes[i]->privsize > 0)
+					XFree(xhook->dgamodes[i]->private);
 
-			XFree(xhook->modes);
+			XFree(xhook->dgamodes);
 		}
-
+		if (xhook->modes)
+			free(xhook->modes);
+		
 		if (xhook->display)
 			XCloseDisplay(xhook->display);
 

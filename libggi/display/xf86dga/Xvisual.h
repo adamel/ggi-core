@@ -39,13 +39,12 @@
    Cambridge, MA 02139, USA.
 */ 
 
-#include <ggi/ggi.h>
+#include "ggi-dl.h"
+#include "../common/modelist.h"
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
 
-#include <sys/ipc.h>
-#include <sys/shm.h>
 #include <X11/extensions/xf86dga.h>
 #include <X11/extensions/xf86vmode.h>
 
@@ -68,10 +67,11 @@
 struct Xhooks { 
 	Display *display;
 	int screen;
-	XF86VidModeModeInfo **modes;
+	XF86VidModeModeInfo **dgamodes;
+	ggi_modelistmode *modes;
 	int num_modes;
-	unsigned height;
 	unsigned width;
+	unsigned height;
 	unsigned depth;
 	Colormap cmap;
 	int XLibLock;	/* SpinLock would probably be more secure, but ... */
