@@ -4,10 +4,6 @@
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -28,7 +24,6 @@
 #include <signal.h>
 
 #include "aavisual.h"
-#include "../mansync/mansync.h"
 
 void _GGIfreedbs(ggi_visual *vis) {
 	int i;
@@ -47,6 +42,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	LIBGGI_PRIVATE(vis)=aainfo=_ggi_malloc(sizeof(struct AAhooks));
+	aainfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
 
 	aainfo->lock=0;
 	aainfo->context=0;
@@ -56,12 +52,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		fprintf(stderr, "display-aa: warning: parsing AAOPTS failed\n");
 
 
-	if(!_ggiAddDL(vis, "helper-mansync", "", GGI_DLTYPE_GLOBAL)) {
+	if(!_ggiAddDL(vis, "helper-mansync", (char*) aainfo->opmansync, GGI_DLTYPE_GLOBAL)) {
 		fprintf(stderr, "display-aa: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
 
-	_GGI_mansync_init(vis);
+	MANSYNC_init(vis);
 
 	/* Has mode management */
 	vis->opdisplay->flush=GGIflush;
@@ -82,7 +78,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	struct AAhooks *aainfo;
 
-	_GGI_mansync_deinit(vis);
+	MANSYNC_deinit(vis);
 
 	_GGIfreedbs(vis);
 
@@ -95,7 +91,7 @@ int GGIdlcleanup(ggi_visual *vis)
 			aa_uninitkbd(aainfo->context);
 			aa_close(aainfo->context);
 		}
-
+		free(aainfo->opmansync);		
 		free(LIBGGI_PRIVATE(vis));
 	}
 	

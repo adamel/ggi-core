@@ -107,7 +107,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 	aahook=LIBGGI_PRIVATE(vis);
 
-	_GGI_mansync_ignore(vis);
+	MANSYNC_ignore(vis);
 
 	_GGIfreedbs(vis);
 
@@ -139,7 +139,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	aa_autoinitkbd(aahook->context,AA_SENDRELEASE);
 	aa_autoinitmouse(aahook->context,AA_MOUSEALLMASK);
 	
-	_GGI_mansync_cont(vis);
+	MANSYNC_cont(vis);
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 

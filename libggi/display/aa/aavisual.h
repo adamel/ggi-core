@@ -27,14 +27,22 @@
 
 #include <aalib.h>
 #include "ggi-dl.h"
+#include "../mansync/mansync.h"
 
 #define AA_PRIV(vis) ((struct AAhooks *)LIBGGI_PRIVATE(vis))
+
+#define MANSYNC_init(vis)   AA_PRIV(vis)->opmansync->init(vis)
+#define MANSYNC_deinit(vis) AA_PRIV(vis)->opmansync->deinit(vis)
+#define MANSYNC_start(vis)  AA_PRIV(vis)->opmansync->start(vis)
+#define MANSYNC_stop(vis)   AA_PRIV(vis)->opmansync->stop(vis)
+#define MANSYNC_ignore(vis) AA_PRIV(vis)->opmansync->ignore(vis)
+#define MANSYNC_cont(vis)   AA_PRIV(vis)->opmansync->cont(vis)
 
 struct AAhooks { 
 	aa_context *context;
 	aa_palette pal;
 	int lock;
+	_ggi_opmansync *opmansync;
 };
-
 
 #endif
