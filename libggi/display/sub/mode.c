@@ -79,9 +79,11 @@ int GGI_sub_getmode(ggi_visual *vis,ggi_mode *tm)
 /*************************/
 int GGI_sub_setflags(ggi_visual *vis,ggi_flags flags)
 {
+	int rc;
 	ggi_sub_priv *priv = SUB_PRIV(vis);
 
-	if (ggiSetFlags(priv->parent, flags)) return -1;
+	rc = ggiSetFlags(priv->parent, flags);
+	if (rc < 0) return rc;
 
 	LIBGGI_FLAGS(vis) = flags;
 	LIBGGI_FLAGS(vis) &= GGIFLAG_ASYNC; /* Unkown flags don't take. */
