@@ -66,6 +66,7 @@ TARG_svgalib=off
 TARG_vgagl=off
 TARG_mansync=off
 TARG_memory=off
+TARG_file=off
 TARG_multi=off
 TARG_sub=off
 TARG_tile=off
@@ -94,6 +95,7 @@ read_config () {
     grep -q -w "xf86dga" /tmp/libggicurr && TARG_xf86dga=on
     grep -q -w "svgalib" /tmp/libggicurr && TARG_svgalib=on && TARG_vgagl=on
     grep -q -w "memory" /tmp/libggicurr && TARG_memory=on
+    grep -q -w "file" /tmp/libggicurr && TARG_file=on
     grep -q -w "multi" /tmp/libggicurr && TARG_multi=on
     grep -q -w "sub" /tmp/libggicurr && TARG_sub=on
     grep -q -w "tile" /tmp/libggicurr && TARG_tile=on && TARG_mansync=on
@@ -139,6 +141,7 @@ config_auto () {
     fi
     TARG_mansync=on
     TARG_memory=on
+    TARG_file=on
     TARG_multi=on
     TARG_sub=on
     TARG_tile=on
@@ -180,6 +183,7 @@ targ_on glide
 targ_on kgi
 targ_on mansync
 targ_on memory
+targ_on file
 targ_on monotext
 targ_on multi
 targ_on sub
@@ -251,6 +255,7 @@ display target Xlib: $TARG_Xlib
 display target XF86DGA: $TARG_xf86dga
 display target SVGAlib: $TARG_svgalib
 display target memory: $TARG_memory
+display target file: $TARG_file
 display target multi: $TARG_multi
 display target sub: $TARG_sub
 display target tile: $TARG_tile
@@ -294,6 +299,7 @@ display target Glide: $TARG_glide" 21 60
 	    "xf86dga"   "XFree86 DGA" $TARG_xf86dga \
 	    "SVGA"   "Linux SVGAlib" $TARG_svgalib \
 	    "MEM"    "simulate display in memory" $TARG_memory \
+	    "FILE"   "simulate display in a file" $TARG_file \
 	    "MULTI"  "display to multiple targets" $TARG_multi \
 	    "SUB"    "display on subwindows" $TARG_sub \
 	    "TILE"   "tile display to multiple targets" $TARG_tile \
@@ -312,6 +318,7 @@ display target Glide: $TARG_glide" 21 60
 	    TARG_vgagl=off
 	    TARG_mansync=off
 	    TARG_memory=off
+	    TARG_file=off
 	    TARG_multi=off
 	    TARG_sub=off
 	    TARG_tile=off
@@ -343,6 +350,9 @@ display target Glide: $TARG_glide" 21 60
 	    fi
 	    if { cat /tmp/libggiselect | grep MEM - > /dev/null ; } ; then
 		TARG_memory=on
+	    fi
+	    if { cat /tmp/libggiselect | grep FILE - > /dev/null ; } ; then
+		TARG_file=on
 	    fi
 	    if { cat /tmp/libggiselect | grep MULTI - > /dev/null ; } ; then
 		TARG_multi=on
@@ -417,6 +427,7 @@ display target Xlib: $TARG_Xlib
 display target XF86DGA: $TARG_xf86dga
 display target SVGAlib: $TARG_svgalib
 display target memory: $TARG_memory
+display target file: $TARG_file
 display target multi: $TARG_multi
 display target sub: $TARG_sub
 display target tile: $TARG_tile
@@ -454,6 +465,7 @@ the libggi.conf file be placed in $CONFDIR
 		TARG_vgagl=off
 		TARG_mansync=off
 		TARG_memory=off
+		TARG_file=off
 		TARG_multi=off
 		TARG_sub=off
 		TARG_tile=off
@@ -499,6 +511,11 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_memory=on
+		fi
+		$ECHON "Enable file-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_file=on
 		fi
 		$ECHON "Enable multi-display-target [y/N] "
 		read REPLY
