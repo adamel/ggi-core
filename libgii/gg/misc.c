@@ -45,10 +45,11 @@ const char *ggGetUserDir(void)
 {
 	static char curpath[PATH_MAX+1];
 	char *ptr;
-	int len;
+	size_t len;
+	int need_ptr2free = 0;
 
 	ggLock(_gg_global_mutex);
-	
+
 	if (curpath[0] != '\0') {
 		/* The user dir has already been calculated */
 		ggUnlock(_gg_global_mutex);
@@ -71,8 +72,8 @@ const char *ggGetUserDir(void)
 #define HAVE_TMP_PATH
 		/* Darwin 6.x */
 		const char *uid = getenv("UID");
-		ptr = malloc(strlen(uid) + strlen("/tmp//Temporary Items")+1);
-		sprintf(ptr, "/tmp/%s/Temporary Items", uid);
+		asprintf(&ptr, "/tmp/%s/Temporary Items", uid);
+		need_ptr2free = 1;
 
 #endif	/* MAC OS / DARWIN */
 
@@ -117,6 +118,10 @@ const char *ggGetUserDir(void)
 	ggstrlcpy(curpath, ptr, sizeof(curpath));
 	ggstrlcpy(curpath+len, APPENDNAME, sizeof(curpath) - len);
 	ggUnlock(_gg_global_mutex);
+
+	if (need_ptr2free) {
+		free(ptr);
+	}
 
 	return curpath;
 }
