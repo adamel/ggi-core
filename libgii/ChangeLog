@@ -1,3 +1,27 @@
+1999-09-02 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for windows.h.
+	Ugly special-hack with AC_C_BIGENDIAN for cross-compiling to mingw32.
+	Use AC_CHECK_WINFUNCS to check for common functions.
+
+	* ltconfig:
+	libtool's "smart" checks doesn't work as usual.
+	Just let deplibs_check_method be pass_all for mingw/cygwin targets.
+
+	* gg/cleanup.c:
+	Mingw32 only defines a subset of the common signals - arm all signals
+	with ifdefs and be done with it.
+
+	* include/gii/internal/gii.h, gii/gii.c:
+	Moved GII_EV_TIMESTAMP define to gii.c and added support for using
+	GetSystemTime().
+
+	* m4/Makefile.am, m4/winfuncs.m4:
+	New macro AC_CHECK_WINFUNCS. Same syntax as AC_CHECK_FUNCS, but
+	AC_CHECK_WINFUNCS will also find name-mangled functions prototyped
+	in windows.h (or files included by it).
+
 1999-08-31 Marcus Sundberg [marcus@ggi-project.org]
 
 	* ltconfig:
