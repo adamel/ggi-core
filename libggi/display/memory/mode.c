@@ -35,6 +35,8 @@
 #include "ggi-dl.h"
 
 #include "../common/pixfmt-setup.inc"
+#include "../common/ggi-auto.inc"
+#include "../common/gt-auto.inc"
 
 static void _GGIfreedbs(ggi_visual *vis) 
 {
@@ -51,7 +53,7 @@ static void _GGIfreedbs(ggi_visual *vis)
 /*
  * _Attempt_ to get the default framebuffer.. 
  */
-static int _GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
+static int _GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
 {
 	char *fbaddr;
 
@@ -76,7 +78,6 @@ static int _GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis)))*
 					sizeof(ggi_color));
-		vis->opcolor->setpalvec=GGIsetpalvec;
 	}
 	
 	return 0;
@@ -117,7 +118,7 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 	return -1;
 }
 
-static int _GGIdomode(ggi_visual *vis,ggi_mode *mode)
+static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 {
 	int err;
 	ggi_suggest sug;
@@ -147,6 +148,10 @@ static int _GGIdomode(ggi_visual *vis,ggi_mode *mode)
 		}
 	}
 
+	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
+		vis->opcolor->setpalvec = GGIsetpalvec;
+	}
+	
 	return 0;
 }
 
@@ -185,47 +190,13 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL)
 		return -1;
 
+
 	/* handle AUTO */
 
-	if (mode->visible.x==GGI_AUTO && mode->virt.x==GGI_AUTO) {
-		mode->visible.x = mode->virt.x = 640;
-	} else if (mode->visible.x == GGI_AUTO) {
-		mode->visible.x = mode->virt.x;
-	} else if (mode->virt.x == GGI_AUTO) {
-		mode->virt.x = mode->visible.x;
-	}
+	_GGIhandle_ggiauto(mode, 640, 400);
 
-	if (mode->visible.y==GGI_AUTO && mode->virt.y==GGI_AUTO) {
-		mode->visible.y = mode->virt.y = 400;
-	} else if (mode->visible.y == GGI_AUTO) {
-		mode->visible.y = mode->virt.y;
-	} else if (mode->virt.y == GGI_AUTO) {
-		mode->virt.y = mode->visible.y;
-	}
+	mode->graphtype = _GGIhandle_gtauto(mode->graphtype);
 
-	if (GT_SCHEME(mode->graphtype) == GT_AUTO) {
-		mode->graphtype |= (GT_DEPTH(mode->graphtype) <= 8) ?
-			GT_PALETTE : GT_TRUECOLOR;
-	}
-		
-	/* !!! FIXME: the following isn't quite right */
-	if (GT_SIZE(mode->graphtype)==GT_AUTO &&
-	    GT_DEPTH(mode->graphtype)==GT_AUTO) {
-		mode->graphtype |= 8 | (8 << GT_SIZE_SHIFT);
-	} else if (GT_DEPTH(mode->graphtype)==GT_AUTO) {
-		mode->graphtype |= GT_SIZE(mode->graphtype);
-	} else if (GT_SIZE(mode->graphtype)==GT_AUTO) {
-		mode->graphtype |= ((GT_DEPTH(mode->graphtype)+7)/8) <<
-			GT_SIZE_SHIFT;
-	}
-
-	if (mode->frames == GGI_AUTO) mode->frames = 1;
-
-	if (mode->dpp.x == GGI_AUTO) mode->dpp.x = 
-		(GT_SCHEME(mode->graphtype) == GT_TEXT) ? 8 : 1;
-
-	if (mode->dpp.y == GGI_AUTO) mode->dpp.y = 
-		(GT_SCHEME(mode->graphtype) == GT_TEXT) ? 8 : 1;
 
 	/* do some checks */
 
