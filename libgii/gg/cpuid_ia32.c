@@ -108,7 +108,7 @@ static void x86cpuid(void)
 {
 	unsigned int i;
 	unsigned long li, maxi, maxei, unused;
-	unsigned long eax, ebx, ecx, edx;
+	unsigned long eax_r, ebx_r, ecx_r, edx_r;
 
 	/* Insert code here to test if CPUID instruction is available */
 
@@ -116,18 +116,18 @@ static void x86cpuid(void)
 	cpuid(0, maxi, unused, unused, unused);
 	maxi &= 0xffff;		/* The high-order word is non-zero on some Cyrix CPUs */
 	for (i = 0; i <= maxi; i++) {
-		cpuid(i, eax, ebx, ecx, edx);
+		cpuid(i, eax_r, ebx_r, ecx_r, edx_r);
 	}	/* for */
 
 	cpuid(0x80000000, maxei, unused, unused, unused);
 	for (li = 0x80000000; li <= maxei; li++) {
-		cpuid(li, eax, ebx, ecx, edx);
+		cpuid(li, eax_r, ebx_r, ecx_r, edx_r);
 	}	/* for */
 
 	/* Vendor ID and max CPUID level supported */
-	cpuid(0, unused, ebx, ecx, edx);
+	cpuid(0, unused, ebx_r, ecx_r, edx_r);
 
-	switch (ebx) {
+	switch (ebx_r) {
 	case 0x756e6547:	/* Intel */
 		dointel(maxi);
 		break;
@@ -148,7 +148,7 @@ static void x86cpuid(void)
 /* Intel-specific information */
 static void dointel(unsigned long maxi)
 {
-	unsigned long eax, ebx, ecx, edx, unused;
+	unsigned long eax_r, ebx_r, ecx_r, edx_r, unused;
 
 	if (maxi >= 1) {
 		/* Family/model/type etc */
@@ -157,16 +157,16 @@ static void dointel(unsigned long maxi)
 		unsigned long stepping, model, family,
 			type, reserved, brand, siblings;
 
-		cpuid(1, eax, ebx, unused, edx);
-		stepping = eax & 0xf;
-		model = (eax >> 4) & 0xf;
-		family = (eax >> 8) & 0xf;
-		type = (eax >> 12) & 0x3;
-		reserved = eax >> 14;
-		clf = (ebx >> 8) & 0xff;
-		apic_id = (ebx >> 24) & 0xff;
-		siblings = (ebx >> 16) & 0xff;
-		feature_flags = edx;
+		cpuid(1, eax_r, ebx_r, unused, edx_r);
+		stepping = eax_r & 0xf;
+		model = (eax_r >> 4) & 0xf;
+		family = (eax_r >> 8) & 0xf;
+		type = (eax_r >> 12) & 0x3;
+		reserved = eax_r >> 14;
+		clf = (ebx_r >> 8) & 0xff;
+		apic_id = (ebx_r >> 24) & 0xff;
+		siblings = (ebx_r >> 16) & 0xff;
+		feature_flags = edx_r;
 
 		switch (family) {	/* switch kept in case we want it */
 		case 3:
@@ -187,7 +187,7 @@ static void dointel(unsigned long maxi)
 		}	/* switch */
 
 		if (family == 15) {
-			extended_family = (eax >> 20) & 0xff;
+			extended_family = (eax_r >> 20) & 0xff;
 		}	/* if */
 
 		switch (family) {
@@ -264,19 +264,19 @@ static void dointel(unsigned long maxi)
 		}	/* switch */
 
 		if (model == 15) {
-			extended_model = (eax >> 16) & 0xf;
+			extended_model = (eax_r >> 16) & 0xf;
 		}	/* if */
 
-		brand = ebx & 0xff;
-		cpuid(0x80000000, eax, ebx, unused, edx);
-		if (eax & 0x80000000) {
+		brand = ebx_r & 0xff;
+		cpuid(0x80000000, eax_r, ebx_r, unused, edx_r);
+		if (eax_r & 0x80000000) {
 			/* Extended feature/signature bits supported */
-			unsigned long maxe = eax;
+			unsigned long maxe = eax_r;
 			if (maxe >= 0x80000004UL) {
 				unsigned long i;
 
 				for (i = 0x80000002UL; i <= 0x80000004UL; i++) {
-					cpuid(i, eax, ebx, ecx, edx);
+					cpuid(i, eax_r, ebx_r, ecx_r, edx_r);
 				}	/* for */
 			}	/* if */
 		}
@@ -314,7 +314,7 @@ static void dointel(unsigned long maxi)
 static void doamd(unsigned long maxi)
 {
 	unsigned long maxei;
-	unsigned long eax, ebx, ecx, edx, unused;
+	unsigned long eax_r, ebx_r, ecx_r, edx_r, unused;
 
 	int family = 0;
 
@@ -322,11 +322,11 @@ static void doamd(unsigned long maxi)
 	if (maxi >= 1) {
 		unsigned long stepping, model, reserved;
 
-		cpuid(1, eax, ebx, unused, edx);
-		stepping = eax & 0xf;
-		model = (eax >> 4) & 0xf;
-		family = (eax >> 8) & 0xf;
-		reserved = eax >> 12;
+		cpuid(1, eax_r, ebx_r, unused, edx_r);
+		stepping = eax_r & 0xf;
+		model = (eax_r >> 4) & 0xf;
+		family = (eax_r >> 8) & 0xf;
+		reserved = eax_r >> 12;
 
 		switch (family) {
 		case 4:
@@ -391,7 +391,7 @@ static void doamd(unsigned long maxi)
 					/* 13 - reserved \ n */
 #endif
 				} else {
-					if (edx & (1 << i)) {
+					if (edx_r & (1 << i)) {
 						switch (i) {
 						case 22:
 							/* Extra MMX instructions
@@ -439,17 +439,17 @@ static void doamd(unsigned long maxi)
 		unsigned long stepping, model, generation, reserved;
 		int i;
 
-		cpuid(0x80000001, eax, ebx, ecx, edx);
-		stepping = eax & 0xf;
-		model = (eax >> 4) & 0xf;
-		generation = (eax >> 8) & 0xf;
-		reserved = eax >> 12;
+		cpuid(0x80000001, eax_r, ebx_r, ecx_r, edx_r);
+		stepping = eax_r & 0xf;
+		model = (eax_r >> 4) & 0xf;
+		generation = (eax_r >> 8) & 0xf;
+		reserved = eax_r >> 12;
 
 		for (i = 0; i < 32; i++) {
 			if (family == 5 && model == 0 && i == 9) {
 				/* Global Paging Extensions\n */
 			} else {
-				if (edx & (1 << i)) {
+				if (edx_r & (1 << i)) {
 					switch (i) {
 					case 22:
 						/* Extra MMX instructions
@@ -492,24 +492,24 @@ static void docyrix(unsigned long maxi)
 {
 	unsigned long maxei;
 	unsigned int i;
-	unsigned long eax, ebx, ecx, edx, unused;
+	unsigned long eax_r, ebx_r, ecx_r, edx_r, unused;
 
 	cpuid(0x80000000, maxei, unused, unused, unused);
 
 	/* Dump extended info, if any, in raw hex */
 	for (i = 0x80000000; i <= maxei; i++) {
-		cpuid(i, eax, ebx, ecx, edx);
+		cpuid(i, eax_r, ebx_r, ecx_r, edx_r);
 	}	/* for */
 
 	/* Do standard stuff */
 	if (maxi >= 1) {
 		unsigned long stepping, model, family, reserved;
 
-		cpuid(1, eax, unused, unused, edx);
-		stepping = eax & 0xf;
-		model = (eax >> 4) & 0xf;
-		family = (eax >> 8) & 0xf;
-		reserved = eax >> 12;
+		cpuid(1, eax_r, unused, unused, edx_r);
+		stepping = eax_r & 0xf;
+		model = (eax_r >> 4) & 0xf;
+		family = (eax_r >> 8) & 0xf;
+		reserved = eax_r >> 12;
 
 		switch (family) {
 		case 4:
@@ -540,7 +540,7 @@ static void docyrix(unsigned long maxi)
 
 		if (family == 5 && model == 0) {
 			for (i = 0; i < 32; i++) {
-				if (edx & (1 << i)) {
+				if (edx_r & (1 << i)) {
 					switch (i) {
 					case 8:
 						/* "COMPXCHG8B Instruction" */
@@ -558,7 +558,7 @@ static void docyrix(unsigned long maxi)
 			}	/* for */
 		} else {
 			for (i = 0; i < 32; i++) {
-				if (edx & (1 << i)) {
+				if (edx_r & (1 << i)) {
 					switch (i) {
 					case 8:
 						/* "COMPXCHG8B Instruction" */
@@ -585,11 +585,11 @@ static void docyrix(unsigned long maxi)
 	if (maxei >= 0x80000001UL) {
 		unsigned long stepping, model, family, reserved;
 
-		cpuid(0x80000001, eax, ebx, ecx, edx);
-		stepping = eax & 0xf;
-		model = (eax >> 4) & 0xf;
-		family = (eax >> 8) & 0xf;
-		reserved = eax >> 12;
+		cpuid(0x80000001, eax_r, ebx_r, ecx_r, edx_r);
+		stepping = eax_r & 0xf;
+		model = (eax_r >> 4) & 0xf;
+		family = (eax_r >> 8) & 0xf;
+		reserved = eax_r >> 12;
 
 		switch (family) {
 		case 4:
@@ -604,7 +604,7 @@ static void docyrix(unsigned long maxi)
 		}	/* switch */
 
 		for (i = 0; i < 32; i++) {
-			if (edx & (1 << i)) {
+			if (edx_r & (1 << i)) {
 				switch (i) {
 				case 8:
 					/* "COMPXCHG8B Instruction" */
