@@ -84,7 +84,7 @@ int main (int argc, char **argv) {
 		}
 		if (kill(parent, sig)) {
 			fprintf(stderr, "Failed to kill(%i,%i) (error %i).\n", 
-				parent, sig, errno);
+				(int)parent, sig, errno);
 		}
 	}
 
