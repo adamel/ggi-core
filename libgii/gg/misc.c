@@ -51,6 +51,14 @@ const char *ggGetUserDir(void)
 	char *ptr;
 	int len;
 
+	ggLock(_gg_global_mutex);
+	
+	if (curpath[0] != '\0') {
+		/* The user dir has already been calculated */
+		ggUnlock(_gg_global_mutex);
+		return curpath;
+	}
+
 	ptr = getenv("HOME");
 	if (ptr == NULL) {
 		/* hmm... $HOME is not there... */
@@ -102,8 +110,6 @@ const char *ggGetUserDir(void)
 	len = strlen(ptr);
 	if (len + APPENDLEN > PATH_MAX) return NULL;
 
-	/* Must lock here */
-	ggLock(_gg_global_mutex);
 	strcpy(curpath, ptr);
 	strcpy(curpath+len, APPENDNAME);
 	ggUnlock(_gg_global_mutex);
