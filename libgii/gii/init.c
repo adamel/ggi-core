@@ -36,10 +36,13 @@
 
 #include "plat.h"
 
+
+/* Exported variables */
+EXPORTVAR uint32      _giiDebugState	= 0;
+EXPORTVAR int         _giiDebugSync	= 0;
+EXPORTVAR int         _gii_threadsafe	= 0;
+
 /* Global variables */
-uint32                _giiDebugState	= 0;
-int                   _giiDebugSync	= 0;
-int                   _gii_threadsafe	= 0;
 void                 *_giiconfhandle	= NULL;
 void                 *_gii_safe_lock	= NULL;
 
