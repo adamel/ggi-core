@@ -81,7 +81,7 @@ extra_includes = @extra_includes@
 ggi_confdir = @ggi_confdir@
 sublib_libs = @sublib_libs@
 
-INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/../libgii/include
+INCLUDES = -I${top_srcdir}/include
 LDADD = ${top_builddir}/ggi/libggi.la
 
 SUBDIRS = warp-ggi

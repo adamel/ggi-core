@@ -81,7 +81,7 @@ extra_includes = @extra_includes@
 ggi_confdir = @ggi_confdir@
 sublib_libs = @sublib_libs@
 
-INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/../libgii/include
+INCLUDES = -I${top_srcdir}/include
 mansync_la_LIBADD = ${top_builddir}/ggi/libggi.la ${THREADLIBS}
 LDFLAGS = -sublib -export-symbols ${srcdir}/EXPSYMS
 
