@@ -2159,7 +2159,7 @@ ggi_pixel <Parameter/col/
 </ParamDef>
 </FuncPrototype>
 <FuncPrototype>
-<FuncDef>int <Function/ggiGutPixel/</FuncDef>
+<FuncDef>int <Function/ggiGetPixel/</FuncDef>
 <ParamDef>
 ggi_visual_t <Parameter/vis/, 
 int <Parameter/x/, 

@@ -18,7 +18,7 @@ int \fIx\fB,
 int \fIy\fB, 
 ggi_pixel \fIcol\fB);
 .sp
-int ggiGutPixel(ggi_visual_t \fIvis\fB, 
+int ggiGetPixel(ggi_visual_t \fIvis\fB, 
 int \fIx\fB, 
 int \fIy\fB, 
 ggi_pixel *\fIcol\fB);
