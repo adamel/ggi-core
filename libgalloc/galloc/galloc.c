@@ -481,7 +481,9 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 	rc = ggiGAFind(list[0], startfrom);
 	if (rc != GALLOC_OK) return GGI_EARGINVAL;
 
-	startfrom = ggiGAGetPrevSkipCap(list[0], startfrom);
+	current = ggiGAGetPrevSkipCap(list[0], startfrom);
+	if (current != NULL) startfrom = current;
+	LIB_ASSERT(startfrom != NULL);
 
 	/* Releasing tail-first results in less failures.  Note
 	 * failures are not fatal, and can sometimes be expected, 
@@ -498,9 +500,9 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 			if (rc == GALLOC_OK) {
 				success = 1; 
 				break;
-			}
+			}	/* if */
 			current = ggiGAGetPrevSkipCap(list[0], current);
-		}
+		}	/* while */
 		if (!success) break;
 	} while (1);
 
@@ -513,8 +515,9 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 	 * lastmode and its cap.
 	 */
 
+	LIB_ASSERT(startfrom != NULL);
 	lastmode = ggiGAFindLastMode(startfrom, NULL);
-	LIB_ASSERT(lastmode);
+	LIB_ASSERT(lastmode != NULL);
 
 	current = ggiGAGetNextSkipCap(startfrom);
 	while (current != NULL) {
