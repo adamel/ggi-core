@@ -107,7 +107,6 @@ typedef struct ggi_dlhandle {
 	struct ggi_visual *visual;
 	int	(*init)(struct ggi_visual *vis,const char *args,void *argptr);
 	int	(*cleanup)(struct ggi_visual *vis);
-	ggi_lib_func (*privfunc)(struct ggi_visual *vis,ggi_uint funcid);
 } ggi_dlhandle;
 
 typedef struct ggi_dlhandle_l {
