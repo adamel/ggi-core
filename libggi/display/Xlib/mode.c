@@ -57,8 +57,7 @@ int GGI_X_flush(ggi_visual *vis)
 {
 	struct Xhooks *xhook=(struct Xhooks *)LIBGGI_PRIVATE(vis);
 	
-	if (_ggiTryLock(xhook->XLibLock))
-		return -EAGAIN;
+	_ggiLock(xhook->XLibLock);
 
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
 		

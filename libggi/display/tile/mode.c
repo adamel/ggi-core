@@ -58,8 +58,10 @@ int GGI_tile_flush_db(ggi_visual *vis)
 	int rowadd, stride;
 	uint8 *buf;
 		
-	if(_ggiTryLock(tilehook->flushlock))
-		return -EAGAIN;
+	if(tilehook->use_db) {
+		MANSYNC_ignore(vis);
+	}
+	_ggiLock(tilehook->flushlock);
                         
 	rowadd = (LIBGGI_PIXFMT(vis)->size+7)/8/sizeof(uint8);
 	stride = tilehook->d_frame->buffer.plb.stride;
@@ -83,6 +85,9 @@ int GGI_tile_flush_db(ggi_visual *vis)
 	}
 	
 	_ggiUnlock(tilehook->flushlock);
+	if(tilehook->use_db) {
+		MANSYNC_cont(vis);
+	}
 
 	return 0;
 }
@@ -446,7 +451,7 @@ int GGI_tile_setorigin(ggi_visual *vis,int x,int y)
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x ||
 	     y<0 || y> mode->virt.y-mode->visible.y )
-	     return -EINVAL;
+	     return -1;
 
 	vis->origin_x=x;
 	vis->origin_y=y;

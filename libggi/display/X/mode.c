@@ -40,7 +40,7 @@ static int GGI_X_setorigin(ggi_visual *vis,int x,int y)
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x ||
 	     y<0 || y> mode->virt.y-xhook->ysplit )
-	     return -EINVAL;
+	     return -1;
 
 	xhook->xoff=x;
 	xhook->yoff=y;
@@ -74,8 +74,9 @@ int GGI_X_flush(ggi_visual *vis)
 {
 	struct Xhooks *xhook = XLIB_PRIV(vis);
 	
-	if (_ggiTryLock(xhook->XLibLock))
-		return -EAGAIN;
+	MANSYNC_ignore(vis);
+
+	_ggiLock(xhook->XLibLock);
 
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
 
@@ -135,6 +136,7 @@ int GGI_X_flush(ggi_visual *vis)
 	XSync(xhook->display,0);
 
 	_ggiUnlock(xhook->XLibLock);
+	MANSYNC_cont(vis);
 
 	return 0;
 }
