@@ -1,7 +1,7 @@
 AUTOMAKE_OPTIONS = 1.4
 AUTOMAKE_OPTIONS = foreign
 
-SUBDIRS = include ggi display default extensions programs doc
+SUBDIRS = include ggi display default extensions programs doc m4
 
 ggiconfdatadir = @ggi_confdir@
 ggiconfdata_DATA = libggi.conf

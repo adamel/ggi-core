@@ -750,6 +750,7 @@ programs/check/Makefile
 doc/Makefile
 doc/docbook/Makefile
 doc/man/Makefile
+m4/Makefile
 libggi.conf
 display/fbdev/fbdev.conf
 extensions/misc/libggimisc.conf
