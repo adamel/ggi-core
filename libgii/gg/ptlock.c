@@ -27,7 +27,7 @@
 
 #include <stdlib.h>
 #include <errno.h>
-#include <ggi/gg.h>
+#include <ggi/internal/gg.h>
 #include "plat.h"
 
 #ifdef HAVE_PTHREAD_H

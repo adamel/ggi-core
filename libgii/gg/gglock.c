@@ -36,7 +36,7 @@
 
 #include <stdlib.h>
 #include <time.h>
-#include <ggi/gg.h>
+#include <ggi/internal/gg.h>
 
 #include "gglock.h"
 

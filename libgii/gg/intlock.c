@@ -26,7 +26,7 @@
 */
 
 #include <stdlib.h>
-#include <ggi/gg.h>
+#include <ggi/internal/gg.h>
 #include "plat.h"
 
 #define SLEEP_TIME	1000 /* 1/1000 sec */

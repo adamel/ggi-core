@@ -27,14 +27,11 @@
 
 #include <stdlib.h>
 
-#include <ggi/gg.h>
+#include <ggi/internal/gg.h>
 #include "plat.h"
 
 void		*_gg_global_mutex = NULL;
 static int	 _ggLibIsUp = 0;
-
-int  _ggInitLocks(void);
-void _ggExitLocks(void);
 
 int ggInit(void)
 {
