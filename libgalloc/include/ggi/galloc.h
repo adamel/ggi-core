@@ -334,7 +334,7 @@ int ggiGAGetTag(ggiGA_resource_handle handle);
 int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
 
 /* As above, but can only be called on compound heads.  Applies the
- * newly aquired tag group to all the resources in the compound.  Also
+ * newly acquired tag group to all the resources in the compound.  Also
  * differs in that if the compound head has a nonzero tag, this tag is
  * indeed applied to the rest of the resources in the compound.
  */

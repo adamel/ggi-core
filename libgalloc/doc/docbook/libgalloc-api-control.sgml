@@ -153,7 +153,7 @@ add a request for the type of objects that they manage.
 <para>
 ggiGAAddMode places a resource of type GA_RT_FRAME with a copy of the
 ggi_mode pointed to by *mode at the end of a request list. If not NULL,
-the paramter res is set to a handle to the framebuffer resource in the
+the parameter res is set to a handle to the framebuffer resource in the
 request list, for use retreiving information from it later.
 </para>
 <para>
