@@ -720,7 +720,7 @@ reslist, or if fed any invalid parameters.
 <funcprototype>
 <funcdef>int <function/ggiGAanprintf/</funcdef>
 <paramdef>ggi_visual_t <parameter/vis/,
-ggiGA_resource_list *<parameter/request/,
+ggiGA_resource_list <parameter/list/,
 size_t <parameter/size/,
 char *<parameter/format/,
 char **<parameter/out/</paramdef>
