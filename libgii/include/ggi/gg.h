@@ -3,6 +3,7 @@
   
    LibGG - API header file
   
+   Copyright (C) 2004  Eric Faurot              [eric.faurot@info.unicaen.fr]
    Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -187,6 +188,35 @@ GGAPIFUNC void *ggGetSymbolAddress(gg_module module, const char *symbol);
 
 /* Unload a module and free resources */
 GGAPIFUNC void ggFreeModule(gg_module module);
+
+/*
+******************************************************************************
+ Symbol tables
+******************************************************************************
+*/
+
+struct gg_symbol {
+	const char * name;
+	void *       addr;
+};
+
+GGAPIFUNC int  ggNewSymtable(const char * name,
+			     struct gg_symbol * symbols);
+GGAPIFUNC void ggDelSymtable(const char * name);
+
+/*
+******************************************************************************
+ Bundles
+******************************************************************************
+*/
+
+typedef void * gg_bundle;
+
+GGAPIFUNC   gg_bundle ggGetBundle(const char * location);
+  
+GGAPIFUNC   gg_bundle ggDropBundle(gg_bundle bundle);
+  
+GGAPIFUNC   void    * ggBundleLookup(gg_bundle bundle, const char * symbol)
 
 
 /*

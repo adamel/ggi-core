@@ -1,0 +1,228 @@
+Library, bundles, modules
+=========================
+
+Terminology
+-----------
+
+bundle
+
+  An opaque libgg item from which symbols can be retrieved.  They can
+  be dynamic library or builtins symbol tables (other ideas?).  A
+  bundle is retrieved by libgg by a location.  Note they are not
+  called module because it is confusing with GGI input and display
+  target (see later).
+
+location
+
+  A string identifying a unique bundle.
+
+
+These are specific to libgg and do not know about the following
+concepts::
+
+library
+
+  libgii, libggi... everything lib<libname> developed
+  by the GGI project.
+  
+  They implement  <libname>Init() and <libname>Exit() pair.
+  
+  They may define a number of 'module interface', that is
+  basically a function signature and a well-known generic symbol name
+  for that function. This function allow pluggable code to provide
+  implementation for a service defined by the library.
+  
+  For example, in libgii, the main service is to provide inputs.
+  Thus, there is one module interface allowing different modules to
+  implement it, and whose generic symbol name is 'GIIdlinit'.
+
+module
+
+  The specific implementation of _one_ service of a library.
+  Basically, a source file with _one_ external symbol: the well-known
+  generic symbol name for that module interface. For example
+  libgii/input/file/input.c is a module.
+
+  Note that the way modules are packaged is not specified yet.
+
+hook function
+
+  The function used as an entry point to a module.
+
+module packaging
+
+  The way modules are built into bundles. All modules available to
+  a library will be found into bundles and retrieved through libgg.
+
+
+Modification to libgg
+---------------------
+
+Replace (int the long term) the legacy gg_module interface with::
+
+  typedef void * gg_bundle;
+
+  gg_bundle ggGetBundle(const char * location);
+  
+  gg_bundle ggDropBundle(gg_bundle bundle);
+  
+  void    * ggBundleLookup(gg_bundle bundle, const char * symbol)
+
+
+
+Two functions allow to register and unregister symbol tables to
+libgg. These tables can then be used as bundles::
+
+  struct gg_symbol {
+	const char * name;
+	void *       addr;
+  };
+  
+  int  ggNewSymtable(const char * name, struct gg_symbol * symbols);
+  
+  void ggDelSymtable(const char * name);
+
+
+Concerned files::
+
+  libgii/include/ggi/gg.h
+  libgii/gg/dl
+
+
+Internal modification to the core libraries
+-------------------------------------------
+
+We want to be able to provide modules that are build with the
+library. i.e. the hook functions will be found in buitlins bundles.
+These hook functions will all live in a single symbol table and
+retrieved from a static bundle named after the library. For libgii:
+
+  extern struct gg_symbol * _gii_builtins
+
+Then in giiInit:
+
+  /* In giiInit */
+
+  ggNewSymtable("gii", _gii_builtins);
+
+  /* ... */
+
+  /* In giiExit */
+
+  ggDelSymtable("gii");
+
+So the only requirement is to have '_gii_builtins' resolvable.  This
+can allow different 'deployement' scenarii. Here are example with
+libgii:
+
+- libgii.so with '_gii_builtins' defined at compile time and including
+  all modules defined as static during the configuration. The
+  configure script will generate a gii/builtins.c file. See later
+  for module packaging
+
+- libgii.a with unresolved _gii_builtins, leaving the possibility
+  to link 
+
+- libgii.so with '_gii_builtins' linked to an interchangeable
+  'libgiibuiltins.so' defining it. The builtins modules can be
+  chosen at runtime.
+
+- libgii.so with unresolved '_gii_builtins', but I'm not sure how that
+  could actually work
+
+Concerned files::
+
+  libgii/gii/init.c
+  libggi/ggi/init.c
+  ...
+
+
+Modification to the modules lib
+-------------------------------
+
+The current modules could be used almost without change.
+
+The `#include "config.h"` must be changed to `#include "moduleconfig.h"`
+This file must be created by the configure script. It will include
+'config.h' and redefine all exported symbols by mangling
+them with a unique name if the module is static. For example::
+
+  #include "config.h"
+  
+  #define GIIdlinit __ggsym_foo_GIIdlinit
+
+The glue file dl_builtins.c will be automatically created at config time
+(by scanning all static modules) and will contains in this case::
+  
+  static struct _gg_symbol foo_syms[] {
+	{ "GIIdlinit" , __ggsym_foo_GIIdlinit },
+	{ NULL, NULL }
+  };
+
+  void _giiRegisterStaticModules(void) {
+	_ggSymtable("foo", foo_syms);
+  }
+
+  void _giiUnregisterStaticModules(void) {
+	_ggUnloadSymtable("foo");
+  }
+
+
+Modification to the build system
+--------------------------------
+
+TODO
+
+Proposed modification to the conf file format
+---------------------------------------------
+
+The purpose of the config file (at least the one we are concerned
+with) is to tell libraries where to find hook functions for services
+their provide.
+
+The proposed format uses the following notation::
+
+  module_name      location		version
+
+- Locations begining with '/!' are called 'directives'. (This allows to
+  escape the effect of '.root')
+
+- A directive is specified as::
+    
+    directive :=  "/!", name, directive_parameters
+
+    directive_parameters := directive_parameter, directive_parameters 
+
+    directive_parameter := ":", parameter | NOTHING
+
+- The 'alias' directive takes a single parameter, which is an
+  existing common_name (becareful of cycling references).
+
+- The 'builtin' directive specifies that the bundle has been compiled
+  as static, so no dlopen is required. It takes one parameter which
+  is the name of the symbol table from which the hook may be retrieved.
+
+- By default, locations are considered as path to loadable library files,
+  relative to the absolute path specified by '.root'
+
+- A bundle location may have an optional parameter (the last one)
+  that alters the generic name for the symbol.
+
+
+For example, in libgii.conf::
+
+  # look for the symbol 'GIIdlinit' in input/null.so
+  input-file			input/file.so
+  
+  # look for the symbol 'GIIdlinit_kii' in mixed/kii.so:
+  input-kii			mixed/kii.so:kii
+
+  # look for the symbol 'GIIdlinit' in symbol table named 'input-null'
+  
+  input-null		/!builtin:input-null
+  
+  # look for the symbol 'GIIdlinit_static' in symbol table named 'inputs'
+  
+  input-file-static	/!builtin:inputs:static
+
+Note that current config files will still work as expected.
