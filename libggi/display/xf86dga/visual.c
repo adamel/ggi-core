@@ -111,8 +111,6 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	priv->screen = DefaultScreen(priv->display);
 
-	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(priv->display);
-
 	XF86DGAQueryVersion(priv->display, &x, &y);
 	DPRINT("XF86DGA version %d.%d\n", x, y);
 	if(x < 1) {

@@ -48,8 +48,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	DPRINT("display-palemu: GGIdlinit start.\n");
 
-	LIBGGI_FD(vis) = -1;
-
 	LIBGGI_PRIVATE(vis) = ph = _ggi_malloc(sizeof(PalemuHook));
 
 	if ((ph->flush_lock = ggLockCreate()) == NULL) {

@@ -49,8 +49,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	DPRINT("display-trueemu: GGIdlinit start.\n");
 
-	LIBGGI_FD(vis) = -1;
-
 	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
 	if ((th->flush_lock = ggLockCreate()) == NULL) {
