@@ -1,0 +1,279 @@
+/* ------------------------------------------------------------------------ 
+ *	draw.c   /   PalEmu target of LibGGI
+ * ------------------------------------------------------------------------
+ *
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
+ *
+ *	This library is free software; you can redistribute it and/or
+ *	modify it under the terms of the GNU Library General Public
+ *	License as published by the Free Software Foundation; either
+ *	version 2, or (at your option) any later version.
+ *
+ *	You should have received a copy of the GNU Library General
+ *	Public License along with this program; see the file
+ *	COPYING.LGPL.  If not, write to the Free Software Foundation,
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
+ *
+ * ------------------------------------------------------------------------
+ */
+
+#include "ggi-dl.h"
+
+#include "palemu.h"
+
+
+/* The following operations update the 'dirty region', which is used to
+ * limit the area blit to the parent at ggiFlush() time.
+ */
+
+int _GGIdrawpixel(ggi_visual *vis, int x, int y)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(ph, x, y, 1, 1);
+	
+	if ((err = ph->mem_opdraw->_drawpixel(vis, x, y)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIdrawpixel(ggi_visual *vis, int x, int y)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(ph, x, y, 1, 1);
+	
+	if ((err = ph->mem_opdraw->drawpixel(vis, x, y)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIputpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
+{ 
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(ph, x, y, 1, 1);
+	
+	if ((err = ph->mem_opdraw->putpixel(vis, x, y, col)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIdrawline(ggi_visual *vis, int x1, int y1, int x2, int y2)
+{ 
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+
+	int sx = MIN(x1, x2);
+	int sy = MIN(y1, y2);
+
+	int ex = MAX(x1, x2);
+	int ey = MAX(y1, y2);
+
+	UPDATE_MOD(ph, sx, sy, ex-sx, ey-sy);
+
+	if ((err = ph->mem_opdraw->drawline(vis, x1, y1, x2, y2)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+/* The following operations DON'T update the 'dirty region', instead
+ * they simply perform the blit to the parent.  Note: it is assumed that
+ * the affected area is relatively large. 
+ */
+ 
+/* (!!! FIXME: some of these are confused) */
+
+int _GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	err = ph->mem_opdraw->_drawhline(vis, x, y, w);
+
+	if (! err) {
+		palemuTransfer(vis, x, y, w, 1);
+	}
+
+	UPDATE_SYNC;
+	return err;
+}
+
+int GGIdrawhline(ggi_visual *vis, int x, int y, int w)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	err = ph->mem_opdraw->drawhline(vis, x, y, w);
+
+	if (! err) {
+		palemuTransfer(vis, x, y, w, 1);
+	}
+
+	UPDATE_SYNC;
+	return err;
+}
+
+int GGIputhline(ggi_visual *vis, int x, int y, int w, void *buffer)
+{ 
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	err = ph->mem_opdraw->puthline(vis, x, y, w, buffer);
+	
+	if (! err) {
+		palemuTransfer(vis, x, y, w, 1);
+	}
+
+	UPDATE_SYNC;
+	return err;
+}
+
+int _GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(ph, x, y, 1, h);
+	
+	if ((err = ph->mem_opdraw->_drawvline(vis, x, y, h)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return err;
+}
+
+int GGIdrawvline(ggi_visual *vis, int x, int y, int h)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(ph, x, y, 1, h);
+	
+	if ((err = ph->mem_opdraw->drawvline(vis, x, y, h)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIputvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	UPDATE_MOD(ph, x, y, 1, h);
+	
+	if ((err = ph->mem_opdraw->putvline(vis, x, y, h, buffer)) < 0) {
+		return err;
+	}
+
+	UPDATE_SYNC;
+	return 0;
+}
+
+int GGIputbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
+{ 
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	if ((err = ph->mem_opdraw->putbox(vis, x, y, w, h, buffer)) < 0) {
+		return err;
+	}
+
+	return palemuTransfer(vis, x, y, w, h);
+}
+
+int GGIdrawbox(ggi_visual *vis, int x, int y, int w, int h)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	if ((err = ph->mem_opdraw->drawbox(vis, x, y, w, h)) < 0) {
+		return err;
+	}
+
+	return palemuTransfer(vis, x, y, w, h);
+}
+
+int GGIcopybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	if ((err = ph->mem_opdraw->copybox(vis, x, y, w, h, nx, ny)) < 0) {
+		return err;
+	}
+
+	return palemuTransfer(vis, nx, ny, w, h);
+}
+
+int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
+                 ggi_visual *vis, int dx, int dy)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	if ((err = ph->mem_opdraw->crossblit(src, sx, sy, w, h, 
+					   vis, dx, dy)) < 0) {
+		return err;
+	}
+
+	return palemuTransfer(vis, dx, dy, w, h);
+}
+
+int GGIfillscreen(ggi_visual *vis)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+	
+	if ((err = ph->mem_opdraw->fillscreen(vis)) < 0) {
+		return err;
+	}
+
+	return palemuTransfer(vis, 0, 0,
+		LIBGGI_MODE(vis)->virt.x, LIBGGI_MODE(vis)->virt.y);
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+
+/* The following functions are just pass-throughs to the parent visual.
+ */
+
+int GGIsetorigin(ggi_visual *vis, int x, int y)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+
+	int err;
+	
+	if ((err = ggiSetOrigin(ph->parent, x, y)) != 0)
+		return err;
+
+	vis->origin_x = x;
+	vis->origin_y = y;
+	
+	return 0;
+}

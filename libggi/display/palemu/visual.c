@@ -1,0 +1,145 @@
+/* ------------------------------------------------------------------------
+ *	visual.c   /   PalEmu target of LibGGI
+ * ------------------------------------------------------------------------
+ *
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
+ *
+ *	This library is free software; you can redistribute it and/or
+ *	modify it under the terms of the GNU Library General Public
+ *	License as published by the Free Software Foundation; either
+ *	version 2, or (at your option) any later version.
+ *
+ *	You should have received a copy of the GNU Library General
+ *	Public License along with this program; see the file
+ *	COPYING.LGPL.  If not, write to the Free Software Foundation,
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
+ *
+ * ------------------------------------------------------------------------
+ */
+
+#include <stdlib.h>
+#include <string.h>
+#include <signal.h>
+#include <ctype.h>
+#include <sys/wait.h>
+
+#include "ggi-dl.h"
+
+#include "palemu.h"
+
+#include "../common/parsing.inc"
+
+
+int GGIdlinit(ggi_visual *vis, const char *args)
+{
+	PalemuHook *ph;
+
+	char buf[256];
+	char target[1024];
+
+
+	DPRINT("display-palemu: GGIdlinit start.\n");
+
+	LIBGGI_FD(vis) = -1;
+
+	if ((args == NULL) || (*args == 0)) {
+		fprintf(stderr, "display-palemu: needs the real target "
+			"as argument.\n");
+		return -1;
+	}
+
+	ph = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(PalemuHook));
+
+	vis->gc = _ggi_malloc(sizeof(ggi_gc));
+
+
+	/* set defaults */
+
+	ph->parent_gt = GT_32BIT;  /* !!! */
+	ph->flags = 0;
+	
+
+#if 0  /* !!! implement "-f" option */
+
+	/* handle arguments */
+
+	args = parse_arguments(ph, (char *) args);
+
+	if (args == NULL) {
+		free(ph);
+		return GGI_DL_ERROR;
+	}
+#endif 
+
+	/* open the parent visual */
+
+	DPRINT("display-palemu: opening target: %s\n", args);
+
+	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
+		/* error occurred */
+		free(ph);
+		return GGI_DL_ERROR;
+	}
+
+	if (*target == 0) {
+		fprintf(stderr, "display-palemu: missing target.\n");
+		free(ph);
+		return GGI_DL_ERROR;
+	}
+
+	ph->parent = ggiOpen(target, NULL);
+
+	if (ph->parent == NULL) {
+		fprintf(stderr, "display-palemu: Failed to open "
+			"target: %s\n", target);
+		free(ph);
+		return GGI_DL_ERROR;
+	}
+	
+	ggiSetFlags(ph->parent, GGIFLAG_ASYNC);
+
+
+	/* Has mode management */
+	
+	vis->opdisplay->getmode = GGIgetmode;
+	vis->opdisplay->setmode = GGIsetmode;
+	vis->opdisplay->checkmode = GGIcheckmode;
+	vis->opdisplay->getapi = GGIgetapi;
+	vis->opdisplay->flush = GGIflush;
+	vis->opdisplay->setflags = GGIsetflags;
+	
+	vis->opdisplay->eventpoll = GGIeventpoll;
+	vis->opdisplay->eventread = GGIeventread;
+	vis->opdisplay->seteventmask = GGIseteventmask;
+	
+	DPRINT("display-palemu: GGIdlinit succeeded.\n");
+
+	return GGI_DL_OPDISPLAY;
+}
+
+int GGIdlcleanup(ggi_visual *vis)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+
+	DPRINT("display-palemu: GGIdlcleanup start.\n");
+
+	if (ph->fb_ptr != NULL) {
+		palemuClose(vis);
+		free(ph->fb_ptr);
+		ph->fb_ptr = NULL;
+	}
+
+	if (ph->parent != NULL) {
+		ggiClose(ph->parent);
+		ph->parent = NULL;
+	}
+
+	free(ph);
+	LIBGGI_PRIVATE(vis) = NULL;
+
+	DPRINT("display-palemu: GGIdlcleanup done.\n");
+
+	return 0;
+}
+
+#include "ggidlinit.h"

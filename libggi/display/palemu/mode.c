@@ -1,0 +1,325 @@
+/* ------------------------------------------------------------------------ 
+ *	mode.c  /   PalEmu target of LIbGGI
+ * ------------------------------------------------------------------------
+ *
+ *	Copyright (c) 1998  Andrew Apted  <andrew.apted@ggi-project.org>
+ *
+ *	This library is free software; you can redistribute it and/or
+ *	modify it under the terms of the GNU Library General Public
+ *	License as published by the Free Software Foundation; either
+ *	version 2, or (at your option) any later version.
+ *
+ *	You should have received a copy of the GNU Library General
+ *	Public License along with this program; see the file
+ *	COPYING.LGPL.  If not, write to the Free Software Foundation,
+ *	Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA
+ *
+ * ------------------------------------------------------------------------
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
+
+#include "ggi-dl.h"
+
+#include "palemu.h"
+
+
+static void _GGIfreedbs(ggi_visual *vis) 
+{
+	int i;
+
+	for (i=LIBGGI_PRIVLIST(vis)->num-1; i >= 0; i--) {
+		_ggi_db_del_buffer(LIBGGI_PRIVLIST(vis), i);
+	}
+}
+
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
+{
+	strcpy(arguments, "");
+
+	switch(num) {
+
+	case 0:
+		strcpy(apiname, "display-palemu");
+		return 0;
+
+	case 1:
+		strcpy(apiname, "generic-stubs");
+		return 0;
+
+	case 2:
+		strcpy(apiname, "generic-linear-8");
+		return 0;
+	}
+
+	return -1;
+}
+
+
+/*
+ * Attempt to get the default framebuffer.
+ */
+
+static int do_getmmap(ggi_visual *vis)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+
+	ph->fb_size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
+	ph->fb_ptr  = malloc(ph->fb_size);
+	
+	DPRINT("display-palemu: fb=%p size=%d\n", 
+		ph->fb_ptr, ph->fb_size);
+
+	if (ph->fb_ptr == NULL) {
+		fprintf(stderr, "display-palemu: Out of memory.\n");
+		return -1;
+	}
+
+	/* set up direct buffers */
+
+	_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
+
+	LIBGGI_PRIVBUFS(vis)[0]->type  = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_PRIVBUFS(vis)[0]->frame = 0;
+	LIBGGI_PRIVBUFS(vis)[0]->read  = ph->fb_ptr;
+	LIBGGI_PRIVBUFS(vis)[0]->write = ph->fb_ptr;
+	LIBGGI_PRIVBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.stride = 
+		(LIBGGI_VIRTX(vis) * GT_SIZE(LIBGGI_GT(vis)) + 7) / 8;
+	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+
+	return 0;
+}
+
+static int do_setmode(ggi_visual *vis)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+
+	char libname[256], libargs[256];
+
+	int err, id;
+
+
+	/* get mmap */
+
+	_GGIfreedbs(vis);
+
+	if ((err = do_getmmap(vis)) != 0) {
+		return err;
+	}
+	
+
+	/* load libraries */
+
+	for(id=1; GGIgetapi(vis, id, libname, libargs) == 0; id++) {
+
+		if (_ggiOpenDL(vis, libname, libargs) == NULL) {
+
+			fprintf(stderr, "display-palemu: Error opening "
+				" %s (%s) library.\n", libname, libargs);
+			return -1;
+		}
+
+		DPRINT("Success in loading %s (%s)\n", libname, libargs);
+	}
+
+
+	/* Backup the current 2D operations, and override them with our
+	 * own (which then call on these backups to do the work).
+	 */
+
+	ph->mem_opdraw = _ggi_malloc(sizeof(struct ggi_visual_opdraw));
+
+	*ph->mem_opdraw = *vis->opdraw;
+
+	vis->opdraw->_drawpixel=_GGIdrawpixel;
+	vis->opdraw->_drawhline=_GGIdrawhline;
+	vis->opdraw->_drawvline=_GGIdrawvline;
+	vis->opdraw->drawpixel=GGIdrawpixel;
+	vis->opdraw->drawhline=GGIdrawhline;
+	vis->opdraw->drawvline=GGIdrawvline;
+	vis->opdraw->drawline=GGIdrawline;
+
+	vis->opdraw->putc=GGIputc;
+	vis->opdraw->putpixel=GGIputpixel;
+	vis->opdraw->puthline=GGIputhline;
+	vis->opdraw->putvline=GGIputvline;
+	vis->opdraw->putbox=GGIputbox;
+
+	vis->opdraw->drawbox=GGIdrawbox;
+	vis->opdraw->copybox=GGIcopybox;
+	vis->opdraw->crossblit=GGIcrossblit;
+	vis->opdraw->fillscreen=GGIfillscreen;
+
+	vis->opdraw->setorigin=GGIsetorigin;
+
+	vis->opcolor->setpalvec=GGIsetpalvec;
+	vis->opcolor->getpalvec=GGIgetpalvec;
+	vis->opcolor->mapcolor=GGImapcolor;
+	vis->opcolor->unmappixel=GGIunmappixel;
+
+	return 0;
+}
+
+int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
+{ 
+	int err;
+
+	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
+		DPRINT("display-palemu: vis/mode == NULL\n");
+		return -1;
+	}
+	
+	DPRINT("display-palemu: setmode %dx%d (gt=%d)\n",
+		mode->visible.x, mode->visible.y, mode->graphtype);
+
+	if ((err = GGIcheckmode(vis, mode)) != 0) {
+		return err;
+	}
+
+	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+
+	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
+	
+	if ((err = do_setmode(vis)) != 0) {
+		DPRINT("display-palemu: setmode failed (%d).\n", err);
+		return err;
+	}
+
+	DPRINT("display-palemu: Attempting to setmode on parent "
+		"visual...\n");
+
+	if ((err = palemuOpen(vis)) != 0) {
+		return err;
+	}
+	
+	DPRINT("display-palemu: setmode succeeded.\n", vis, mode);
+
+	return 0;
+}
+
+int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+
+
+	if ((vis == NULL) || (mode == NULL)) {
+		DPRINT("display-palemu: vis/mode == NULL\n");
+		return -1;
+	}
+
+	DPRINT("display-palemu: checkmode %dx%d (gt=%d)\n",
+		mode->visible.x, mode->visible.y, mode->graphtype);
+
+
+	/* Handle GGI_AUTO */
+
+	if (mode->graphtype == GGI_AUTO) {
+		mode->graphtype = GT_8BIT;
+	}
+
+	if ((mode->visible.x == GGI_AUTO) &&
+	    (mode->virt.x    == GGI_AUTO)) {
+
+	    mode->visible.x = mode->virt.x = 640;  /* !!! */
+	    
+	} else if (mode->virt.x == GGI_AUTO) {
+
+	    mode->virt.x = mode->visible.x;
+
+	} else if ((mode->visible.x == GGI_AUTO) ||
+		   (mode->visible.x > mode->virt.x)) {
+
+	    mode->visible.x = mode->virt.x;
+	}
+
+	if ((mode->visible.y == GGI_AUTO) &&
+	    (mode->virt.y == GGI_AUTO)) {
+
+	    mode->visible.y = mode->virt.y = 400;   /* !!! */
+	    
+	} else if (mode->virt.y == GGI_AUTO) {
+
+	    mode->virt.y = mode->visible.y;
+
+	} else if ((mode->visible.y == GGI_AUTO) ||
+		   (mode->visible.y > mode->virt.y)) {
+
+	    mode->visible.y = mode->virt.y;
+	}
+
+	if (mode->dpp.x == GGI_AUTO) {
+		mode->dpp.x = 1;
+	}
+
+	if (mode->dpp.y == GGI_AUTO) {
+		mode->dpp.y = mode->dpp.x;
+	}
+
+	if ((sint32) mode->frames == GGI_AUTO) {
+		mode->frames = 1;
+	}
+
+
+	/* check stuff */
+
+	if (mode->graphtype != GT_8BIT) {
+
+		DPRINT("display-palemu: checkmode: graphtype "
+			"not supported.\n");
+		return -1;
+	}
+
+	if ((mode->visible.x != mode->virt.x) ||
+	    (mode->visible.y != mode->virt.y)) {
+
+		DPRINT("display-palemu: checkmode: "
+			"Larger virtual area not yet supported.\n");
+		return -1;
+	}
+
+	if (mode->frames != 1) {
+		DPRINT("display-palemu: checkmode: "
+			"Multible frames not yet supported.\n");
+		return -1;
+	}
+
+	return 0;
+}
+
+int GGIgetmode(ggi_visual *vis, ggi_mode *mode)
+{
+	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
+		DPRINT("display-palemu: vis/mode == NULL\n");
+		return -1;
+	}
+	
+	DPRINT("display-palemu: getmode.\n");
+
+	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
+
+	return 0;
+}
+
+int GGIsetflags(ggi_visual *vis, ggi_flags flags)
+{
+	LIBGGI_FLAGS(vis) = flags;
+
+	return ggiFlush(vis);
+}
+
+int GGIflush(ggi_visual *vis)
+{
+	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	int err;
+
+	if ((err = palemuFlush(vis)) < 0) {
+		return err;
+	}
+
+	return ggiFlush(ph->parent);
+}
