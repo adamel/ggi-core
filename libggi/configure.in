@@ -782,7 +782,6 @@ display/monotext/Makefile
 display/multi/Makefile
 display/palemu/Makefile
 display/sub/Makefile
-display/suidkgi/Makefile
 display/svgalib/Makefile
 display/tele/Makefile
 display/terminfo/Makefile
@@ -838,6 +837,7 @@ extensions/misc/libggimisc.conf
 )
 
 dnl Removed dirs
+dnl  display/suidkgi/Makefile
 dnl  default/ramdac/Makefile
 dnl  default/linmm_banked/Makefile
 dnl  default/ioctl/Makefile
