@@ -16,18 +16,12 @@
 */
 
 
-/* TODO:
- *
- * - Loop over number of CPU's once SWAR supports that.
- */
-
-
 #include <ggi/gg.h>
 #include <stdio.h>
 
 int main(void)
 {
-	enum gg_swartype swar;
+	gg_swartype swar;
 
 	if (ggInit()) exit(-1);
 
@@ -46,7 +40,7 @@ int main(void)
 	}	/* if */
 
 	if (swar & GG_SWAR_ALTIVEC) {
-		printf("- PowerPC G4 Altivec\n");
+		printf("- PowerPC Altivec\n");
 	}	/* if */
 
 	if (swar & GG_SWAR_SSE) {
@@ -55,6 +49,10 @@ int main(void)
 
 	if (swar & GG_SWAR_SSE2) {
 		printf("- x86 SSE2\n");
+	}	/* if */
+
+	if (swar & GG_SWAR_SSE3) {
+		printf("- x86 SSE3\n");
 	}	/* if */
 
 	if (swar & GG_SWAR_MMX) {

@@ -46,7 +46,7 @@ extern gg_option _gg_optlist[];
 #define _GG_OPT_BANSWAR      3
 
 /* Parsed result of -banswar flag */
-extern enum gg_swartype swars_enabled;
+extern gg_swartype swars_enabled;
 
 /*
 ******************************************************************************

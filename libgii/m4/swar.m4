@@ -42,8 +42,15 @@ AC_DEFUN([AC_CC_CAN_CPUID],
 
 AC_DEFUN([AC_CC_CAN_AMASK],
 [AC_CACHE_CHECK([whether $CC can assemble amask instruction], ac_cc_can_amask,
-        [ AC_TRY_LINK(,[unsigned long a,b; 
+        [ AC_TRY_LINK([#ifdef __DECC
+	#include <c_asm.h>
+	#endif
+	],[unsigned long a,b; 
+	#ifdef __DECC
+	asm("amask %1, %0", (a), (b));
+	#else
 	asm("amask %1, %0": "=r" (a) : "ri" (b));
+	#endif
 	return a;],
 	ac_cc_can_amask="yes", ac_cc_can_amask="no")])
 	if test "x$ac_cc_can_amask" = "xyes"; then

@@ -29,13 +29,35 @@
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
-enum gg_swartype swars_detected = 0;
-enum gg_swartype swars_enabled = GG_SWAR_ALL;
+gg_swartype swars_detected = 0;
+gg_swartype swars_enabled = GG_SWAR_ALL;
 
-/* If I read things right, all sparc64 have VIS. */
-enum gg_swartype ggGetSwarType(void)
+
+gg_swartype ggGetSwarType(void)
 {
-	cpuid_tested = 1;
+	if (!cpuid_tested) {
+		/* When 64bit CPUs actually run in 64bit mode,
+		 * sizeof(void *) == 8  
+		 */
+		if (sizeof(void *) == 8) {
+			/* Yeah, we are on Sparc64 (sparc v9)
+			 * in 64bit mode
+			 */
+			swars_detected |= GG_SWAR_64BITC;
+
+			/* We also know, that sparc v9 has
+			 * the VIS extension.
+			 *
+			 * TODO: Distinguish between VIS I and VIS II
+			 * here. VIS II is available in Ultrasparc III
+			 * and newer.
+			 */
+			swars_detected |= GG_SWAR_VIS;
+		}
+
+		cpuid_tested = 1;
+	}
+
 	return (swars_enabled &
-		(GG_SWAR_VIS | GG_SWAR_64BITC | GG_SWAR_NONE));
+		(swars_detected | GG_SWAR_32BITC | GG_SWAR_NONE));
 }

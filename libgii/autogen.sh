@@ -1,7 +1,7 @@
 #!/bin/sh
 
-AC_VERSION="2.13"
-AM_VERSION="1.5"
+AC_VERSION="2.59"
+AM_VERSION="1.9.2"
 
 printf "Checking for required autoconf ${AC_VERSION}..."
 ./checkversion.sh autoconf $AC_VERSION
@@ -20,5 +20,7 @@ echo "Running autoheader..."
 autoheader
 echo "Running automake..."
 automake --add-missing
-echo "Running autoconf..."
+echo "Running autoconf - generating genlibtool..."
+autoconf -o genlibtool genlibtool.in
+echo "Running autoconf - generating configure..."
 autoconf

@@ -33,9 +33,7 @@
 #include <ggi/system.h>
 #include <ggi/gg-defs.h>
 
-#include <stdio.h>
-#include <stdlib.h>
-
+#include <stdio.h>	/* needed for FILE structure */
 
 
 __BEGIN_DECLS
@@ -244,42 +242,53 @@ GGAPIFUNC int ggTryLock(void *lock);
 ******************************************************************************
 */
 
-/* These are exclusive even between architectures to limit cpp complexity.
- * And who knows, perhaps cross-arch emulations may happen.
+/* There's a reason not to use enums:
+ *
+ * All versions of the C standard contain this wording:
+ * "The expression that defines the value of an enumeration
+ * constant shall be an integer constant expression that has
+ * a value representable as an int."
  */
-enum gg_swartype {
-	GG_SWAR_NONE	=	0x00000001, /* Vanilla C implementation */
-	GG_SWAR_32BITC	=	0x00000002, /* Fast 32b math vs 16b */
-	GG_SWAR_ALTIVEC	=	0x00000004,
-	GG_SWAR_SSE	=	0x00000008,
-	GG_SWAR_SSE2	=	0x00000010,
-	GG_SWAR_MMX	=	0x00000020,
-	GG_SWAR_MMXPLUS	=	0x00000040, /* Cyrix. */
-	GG_SWAR_3DNOW	=	0x00000080, /* Implies MMX enhancements */
-	GG_SWAR_ADV3DNOW=	0x00000100, /* Implies MMX enhancements */
-	GG_SWAR_MAX	=	0x00000200,
-	GG_SWAR_SIGD	=	0x00000400, /* 32b or 64b?? */
-	GG_SWAR_SSE3    =	0x00000800,
+
+#ifdef GG_HAVE_INT64
+typedef uint64 gg_swartype;
+#else
+typedef uint32 gg_swartype;
+#endif
+
+#define GG_SWAR_NONE		0x00000001 /* Vanilla C implementation */
+#define	GG_SWAR_32BITC		0x00000002 /* Fast 32b math vs 16b */
+#define	GG_SWAR_ALTIVEC		0x00000004
+#define	GG_SWAR_SSE		0x00000008
+#define	GG_SWAR_SSE2		0x00000010
+#define	GG_SWAR_MMX		0x00000020
+#define	GG_SWAR_MMXPLUS		0x00000040 /* Cyrix. */
+#define	GG_SWAR_3DNOW		0x00000080 /* Implies MMX enhancements */
+#define	GG_SWAR_ADV3DNOW	0x00000100 /* Implies MMX enhancements */
+#define	GG_SWAR_MAX		0x00000200
+#define	GG_SWAR_SIGD		0x00000400 /* 32b or 64b?? */
+#define	GG_SWAR_SSE3    	0x00000800
+
 
 #ifdef GG_HAVE_INT64
 
-	GG_SWAR_64BITC	=	0x0000000100000000LL, /* Fast 64b vs 32b    */
-	GG_SWAR_MVI	=	0x0000000200000000LL, /* avail in 32b mode? */
-	GG_SWAR_MAX2	=	0x0000000400000000LL,
-	GG_SWAR_MDMX	=	0x0000000800000000LL, /* avail in 32b mode? */
-	GG_SWAR_MAJC	=	0x0000001000000000LL,
-	GG_SWAR_VIS	=	0x0000002000000000LL,
+#define	GG_SWAR_64BITC		0x0000000100000000LL /* Fast 64b vs 32b    */
+#define	GG_SWAR_MVI		0x0000000200000000LL /* avail in 32b mode? */
+#define	GG_SWAR_MAX2		0x0000000400000000LL
+#define	GG_SWAR_MDMX		0x0000000800000000LL /* avail in 32b mode? */
+#define	GG_SWAR_MAJC		0x0000001000000000LL
+#define	GG_SWAR_VIS		0x0000002000000000LL
 
 
-	GG_SWAR_ALL = 0xffffffffffffffffLL
+#define	GG_SWAR_ALL		0xffffffffffffffffLL
 #else
-	GG_SWAR_ALL = 0xffffffff
+#define	GG_SWAR_ALL		0xffffffff
 
 #endif
 
-};
 
-GGAPIFUNC enum gg_swartype ggGetSwarType(void);
+
+GGAPIFUNC gg_swartype ggGetSwarType(void);
 
 __END_DECLS
 

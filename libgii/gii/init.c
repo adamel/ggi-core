@@ -66,7 +66,7 @@ static char          *giiconfdir = giiconfstub + GIITAGLEN;
 
 const char *giiGetConfDir(void)
 {
-#ifdef __WIN32__
+#if defined(__WIN32__) && !defined(__CYGWIN__)
 	/* On Win32 we allow overriding of the compiled in path. */
 	const char *envdir = getenv("GGI_CONFDIR");
 	if (envdir) return envdir;

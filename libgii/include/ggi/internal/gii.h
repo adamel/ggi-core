@@ -37,6 +37,7 @@
 typedef struct gii_input  *gii_input_t;
 
 #include <ggi/gii.h>
+#include <ggi/gg-queue.h>
 
 
 #define GII_MAXSUBLIBS	256
@@ -75,7 +76,7 @@ typedef int		(giifunc_inputinit)(struct gii_input *inp,
 
 /* Deviceinfo */
 typedef struct gii_deviceinfo {
-	struct gii_deviceinfo	*next;	/* For multi-device libs */
+	GG_SLIST_ENTRY(gii_deviceinfo) devlist; /* For multi-device libs */
 	uint32                  origin;	/* Multi-device libs */
 	gii_cmddata_getdevinfo  *dev;	/* Info about device */
 	gii_cmddata_getvalinfo  *val;	/* Array of valuator info */
@@ -121,7 +122,7 @@ typedef struct gii_input {
 	void 			*priv;
 
 	gii_inputchain_cache	*cache;
-	gii_deviceinfo		*devinfo;
+	GG_SLIST_HEAD(, gii_deviceinfo) devinfo;
 } gii_input;
 
 #define GII_FLAGS_HASPOLLED	0x00000001

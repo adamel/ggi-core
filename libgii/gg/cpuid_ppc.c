@@ -27,20 +27,69 @@
 
 #include "cpuid.h"
 
+#ifdef HAVE_SYS_TYPES_H
+#include <sys/types.h>
+#endif
+#ifdef HAVE_SYS_PARAM_H
+#include <sys/param.h>
+#endif
+#ifdef HAVE_SYS_SYSCTL_H
+#include <sys/sysctl.h>
+#endif
+
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
-enum gg_swartype swars_detected = 0;
-enum gg_swartype swars_enabled = GG_SWAR_ALL;
+gg_swartype swars_detected = 0;
+gg_swartype swars_enabled = GG_SWAR_ALL;
 
 
-enum gg_swartype ggGetSwarType(void)
+gg_swartype ggGetSwarType(void)
 {
 	if (!cpuid_tested) {
-#warning Add test to distinguish between Motorola G3 and G4. G4 has ALTIVEC.
-#warning Add test for IBM PPC, which is a 64bit CPU.
+
+/* This Altivec detection has some major issues:
+ * - CTL_HW only exists on BSD Unix
+ * - HW_VECTORUNIT only exists on Darwin
+ * - Motorola added two SIMD extensions:
+ *        Altivec and SPE (Signal Processing Engine)
+ *        HW_VECTORUNIT provides no way to distinguish
+ *        between them.
+ *        SPE is found in Motorola's E500 core. The
+ *        first PowerPC to contain the E500 core is
+ *        the MPC8540.
+ * - sysctl(2) doesn't exist on System V (Solaris / AIX)
+ */
+#if defined(HAVE_SYS_SYSCTL_H) && defined(CTL_HW)
+		int selectors[2];
+		int error = 0;
+		size_t length = 0;
+
+		selectors[0] = CTL_HW;
+#if defined(HW_VECTORUNIT)
+		selectors[1] = HW_VECTORUNIT;
+		int hasVectorUnit = 0;
+
+		length = sizeof(hasVectorUnit);
+		error = sysctl(selectors, 2, &hasVectorUnit,
+				&length, NULL, 0);
+		if (( 0 == error ) && (hasVectorUnit != 0)) {
+			swars_detected |= GG_SWAR_ALTIVEC;
+		}
+#endif	/* HW_VECTORUNIT */
+
+#endif	/* HAVE_SYS_SYSCTL_H && CTL_HW*/
+
+		/* When 64bit CPUs actually run in 64bit mode,
+		 * sizeof(void *) == 8
+		 */
+		if (sizeof(void *) == 8) {
+			/* Yeah, we are on PPC64 in 64bit mode */
+			swars_detected |= GG_SWAR_64BITC;
+		}
 
 		cpuid_tested = 1;
 	}	/* if */
+
 	return (swars_enabled &
 		(swars_detected | GG_SWAR_32BITC | GG_SWAR_NONE));
 }	/* ggGetSwarType */

@@ -39,7 +39,7 @@ makeStaticBundle() {
     local _path
     
     echo building bundle ${_name}...
-    
+    COUNT=`cat ${_destination}/COUNT`
     cat > ${_builtins} <<EOF
 
 static struct gg_symbol _${_name}_builtins[] = {
@@ -76,10 +76,11 @@ EOF
     #echo making builtin bundle...
     #ld -o ${_bundleobj} -r `cat ${_objs}` # ${_libdeps}
     echo done
+    echo ${COUNT} > ${_destination}/COUNT
 }
 
 # XXX this should go ointo giibundle/COUNT
-COUNT=0
+
 
 BASEDIR=`pwd`
 rm -rf bundle.*
@@ -92,6 +93,7 @@ make
 
 # Build static bundles
 mkdir giibundle
+echo 0 > giibundle/COUNT
 ALL=""
 for I in @INPUTSUBDIRS@; do
     ALL="${ALL} input/${I}"
@@ -131,4 +133,4 @@ EOF
 echo building new builtins.a
 gcc -I. -Iinclude -c -o giibundle/giibuiltins.o -c giibundle/giibuiltins.c
 
-/bin/sh ./libtool --mode=link gcc -static -g -O2 -D_REENTRANT -D_THREAD_SAFE -DDEBUG -g -o `cat giibundle/archives.*`
+/bin/sh ./libtool --mode=link gcc -static -g -O2 -D_REENTRANT -D_THREAD_SAFE -DDEBUG -g -o giibundle/giibuiltins.a `cat giibundle/archives.*`

@@ -1,10 +1,13 @@
 dnl $Id$
 dnl Process this file with autoconf to produce a configure script.
 
-AC_PREREQ(2.13)
+AC_PREREQ(2.59)
 
-AC_INIT(input/stdin/input.c)
-
+dnl Should perhaps add the ggi-develop ML as the 3rd argument
+dnl to AC_INIT but it's a bit unfriendly to require a subscription
+dnl to report bugs...
+AC_INIT([libgii],[1.0.0])
+AC_CONFIG_SRCDIR(input/stdin/input.c)
 AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
 
 AM_MAINTAINER_MODE
@@ -25,6 +28,7 @@ GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
 FD_INCLUDE=""
+TOPLEVELSUBDIRS="include gg gii input filter regress demos doc m4 dist"
 GGSUBDIRS=""
 INPUTSUBDIRS=""
 FILTERSUBDIRS=""
@@ -44,9 +48,29 @@ AC_PROG_RANLIB
 dnl Make Objective-C work with automake 1.7.x
 AM_CONDITIONAL([am__fastdepOBJC], false)
 
-AC_LIBTOOL_DLOPEN
-AC_LIBTOOL_WIN32_DLL
-AM_PROG_LIBTOOL
+LT_INIT([disable-static win32-dll])
+
+
+dnl ========================================================================
+dnl Generate libtool
+
+AC_MSG_NOTICE([======= Running genlibtool now =======])
+
+dnl Safe confdefs.h and config.log
+cp ./confdefs.h ./conf.bak
+mv ./config.log ./conf.log
+
+$SHELL ${srcdir}/genlibtool --quiet
+
+dnl Restore confdefs.h and config.log
+if test ! -f ./confdefs.h; then
+        mv ./conf.bak ./confdefs.h
+	cat ./config.log >>./conf.log
+	mv ./conf.log ./config.log
+fi
+
+AC_MSG_NOTICE([======= genlibtool finished ==========])
+
 
 dnl ========================================================================
 dnl tests for CPU type
@@ -186,14 +210,23 @@ AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
-	unistd.h fcntl.h signal.h sched.h malloc.h limits.h	\
-	netinet/in.h arpa/inet.h netdb.h 			\
-	asm/io.h asm/sharp_ts.h					\
+	sys/param.h unistd.h fcntl.h signal.h sched.h malloc.h 	\
+	limits.h netinet/in.h arpa/inet.h netdb.h 		\
+	asm/sharp_ts.h						\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
 	linux/joystick.h linux/kdev_t.h linux/major.h		\
 	linux/h3600_ts.h 					\
 	termios.h windows.h shlobj.h				\
+	c_asm.h							\
 	)
+
+AC_CHECK_HEADERS(sys/sysctl.h, [], [],
+	[#ifdef HAVE_SYS_TYPES_H
+	 # include <sys/types.h>
+	 #endif
+	 #ifdef HAVE_SYS_PARAM_H
+	 # include <sys/param.h>
+	 #endif])
 
 AC_CHECK_HEADERS(winsock.h winsock2.h dinput.h, [], [],
 	[#ifdef HAVE_WINDOWS_H
@@ -213,7 +246,15 @@ dnl Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
 AC_C_INLINE
 AC_TYPE_SIZE_T
-AC_STRUCT_ST_RDEV
+AC_DIAGNOSE([obsolete],[AC_STRUCT_ST_RDEV:
+	your code should no longer depend upon `HAVE_ST_RDEV', but
+	`HAVE_STRUCT_STAT_ST_RDEV'.  Remove this warning and
+	the `AC_DEFINE' when you adjust the code.])
+AC_CHECK_MEMBERS([struct stat.st_rdev],[AC_DEFINE(HAVE_ST_RDEV, 1,
+			    [Define to 1 if your `struct stat' has `st_rdev'.
+			     Deprecated, use `HAVE_STRUCT_STAT_ST_RDEV'
+			     instead.])])
+
 
 
 dnl Hack for cross-compiling to win32
@@ -248,6 +289,9 @@ elif test "$ac_cv_header_winsock_h" = "yes"; then
   TIMEVAL_INCLUDE='#include <winsock.h>		/* defines struct timeval */'
 fi
 
+if test "$ac_cv_header_c_asm_h" = "yes"; then
+  C_ASM_INCLUDE='#include <c_asm.h> /* for asm, fasm, dasm */'
+fi
 
 if test "x$ac_cv_c_bigendian" = "xyes"; then 
   GGI_ENDIAN="#define GGI_BIG_ENDIAN		1"
@@ -332,23 +376,17 @@ if test "x$ac_cv_func_select" = "xno"; then
 	save_LIBS="$LIBS"
 	LIBS="$LIBS -lwsock32"
 	if test "$ac_cv_header_winsock2_h" = "yes"; then
-		AC_TRY_LINK([#include <winsock2.h>],
-			[select(0, NULL, NULL, NULL, NULL);
-			return 0;],
-			[ac_cv_func_select="yes"
+		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock2.h>]], [[select(0, NULL, NULL, NULL, NULL);
+			return 0;]])],[ac_cv_func_select="yes"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
 			NETLIBS="$NETLIBS -lwsock32"
-			FD_INCLUDE="#include <winsock2.h>"],
-			ac_cv_func_select="no")
+			FD_INCLUDE="#include <winsock2.h>"],[ac_cv_func_select="no"])
 	elif test "$ac_cv_header_winsock_h" = "yes"; then
-		AC_TRY_LINK([#include <winsock.h>],
-			[select(0, NULL, NULL, NULL, NULL);
-			return 0;],
-			[ac_cv_func_select="yes"
+		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock.h>]], [[select(0, NULL, NULL, NULL, NULL);
+			return 0;]])],[ac_cv_func_select="yes"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
 			NETLIBS="$NETLIBS -lwsock32"
-			FD_INCLUDE="#include <winsock.h>"],
-			ac_cv_func_select="no")
+			FD_INCLUDE="#include <winsock.h>"],[ac_cv_func_select="no"])
 	else
 		ac_cv_func_select="no"
 	fi
@@ -359,7 +397,11 @@ fi
 
 AC_CHECK_FUNCS(pipe fcntl signal raise sigaction siginterrupt	\
 	readlink sched_yield atexit on_exit	\
-	connect gethostbyname)
+	connect gethostbyname					\
+	strtol strtoul strtoll strtoull				\
+	)
+
+AC_REPLACE_FUNCS(strtoul)
 
 case "${host}" in
  *-*-mingw | *-*-cygwin)
@@ -485,23 +527,23 @@ fi
 
 if test "x$ac_cv_header_ApplicationServices_ApplicationServices_h" != "xno"; then
   AC_CHECK_HEADER(ApplicationServices/ApplicationServices.h,
-    AC_TRY_COMPILE([
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <ApplicationServices/ApplicationServices.h>
-],[
+]], [[
 CGDirectDisplayID id;
-], foo=bar), build_cocoa_input="no")
+]])],[foo=bar],[]), build_cocoa_input="no")
 fi
 
 
 if test "x$build_kii_input" != "xno" ; then
-  AC_TRY_COMPILE([
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include "kgi/config.h"
 #include <kgi/system.h>
 #include <kii/kii.h>
-  ],[
+  ]], [[
 __kgi_u64_t i;
-  ],build_kii_input=yes,build_kii_input=no
-  )
+  ]])],[build_kii_input=yes],[build_kii_input=no
+  ])
 fi
 
 
@@ -766,7 +808,7 @@ if test "x$use_debug" != "xno"; then
   fi
 
   if test "$blah_prog_cc_is_gcc" = "yes"; then
-  if test "$ac_cv_prog_gcc" = "yes"; then
+  if test "$ac_cv_c_compiler_gnu" = "yes"; then
     # Common warning flags
     CFLAGS="$CFLAGS -Wall -Wpointer-arith -Wsign-compare"
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
@@ -790,14 +832,14 @@ if test "x$use_debug" != "xno"; then
 fi
 
 dnl only a few gcc-compatible compilers support __PRETTY_FUNCTION__
-AC_TRY_COMPILE([
+AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
 #include <stdio.h>
-],[
+]], [[
 int main(void) {
   printf("Hello, %s !\n", __PRETTY_FUNCTION__);
   return 0;
 }
-], [], [CFLAGS="$CFLAGS -D__PRETTY_FUNCTION__=\\\"?\\\""])
+]])],[],[CFLAGS="$CFLAGS -D__PRETTY_FUNCTION__=\\\"?\\\""])
 
 # Check for darwin at the very end and set up the Objective C compiler
 # We do this here so that we get the full CFLAGS into OBJCFLAGS
@@ -823,12 +865,26 @@ esac
 
 
 dnl ========================================================================
+dnl Check if we need to build the "missing" convinience library
+
+dnl Just testing if LIBOBJS is non-empty, so allow it!
+m4_pattern_allow(LIBOBJS)
+
+if test -n "$LIBOBJS"; then
+	TOPLEVELSUBDIRS="lib $TOPLEVELSUBDIRS"
+	MISSINGLIB="-L\$(top_builddir)/lib -lmissing"
+	AC_SUBST(MISSINGLIB)
+fi
+
+
+dnl ========================================================================
 dnl Write output
 
 AC_DEFINE_UNQUOTED(INSTALL_PREFIX, "${prefix}",
 		[Set to install path])
 
 AC_SUBST(TIMEVAL_INCLUDE)
+AC_SUBST(C_ASM_INCLUDE)
 AC_SUBST(GGI_8)
 AC_SUBST(GGI_16)
 AC_SUBST(GGI_32)
@@ -837,6 +893,7 @@ AC_SUBST(GGI_DEFINE_INT64)
 AC_SUBST(GGI_ENDIAN)
 AC_SUBST(GG_ATEXIT)
 
+AC_SUBST(TOPLEVELSUBDIRS)
 AC_SUBST(GGSUBDIRS)
 AC_SUBST(INPUTSUBDIRS)
 AC_SUBST(FILTERSUBDIRS)
@@ -898,10 +955,10 @@ AC_DEFINE_UNQUOTED(GIICONFFILE,"$gii_conffile",[Name of LibGII main conf file])
 AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$static_sysconfdir/$ggi_subdir",
 		   [Full path of configuration directory (including tag)])
 
-AM_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
-AC_OUTPUT(
-Makefile
+AC_CONFIG_FILES([Makefile
+lib/Makefile
 gg/Makefile
 gg/ggtick/Makefile
 gii/Makefile
@@ -949,4 +1006,5 @@ giibuiltins.sh
 dist/Makefile
 dist/rpm/Makefile
 dist/rpm/libgii.spec
-)
+])
+AC_OUTPUT

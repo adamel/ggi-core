@@ -29,22 +29,26 @@
 
 /* State of CPU detection/selection is kept here. */
 static int cpuid_tested = 0;
-enum gg_swartype swars_detected = 0;
-enum gg_swartype swars_enabled = GG_SWAR_ALL;
+gg_swartype swars_detected = 0;
+gg_swartype swars_enabled = GG_SWAR_ALL;
 
 
 #ifndef CC_CAN_AMASK
 #warning Compiler must be able to test CPU capabilities with AMASK for SWAR. 
 #else
 
-enum gg_swartype ggGetSwarType(void)
+gg_swartype ggGetSwarType(void)
 {
 	if (!cpuid_tested) {
 		unsigned long rvb, rc;
 
 		cpuid_tested = 1;
 		rvb = 0x0000000000000100;	/* Bit 8 = MVI (a.k.a. MAX) */
+#ifdef __DECC
+		rc = asm("amask %a0, %r0", (rvb));
+#else
 		__asm__ __volatile__("amask %1, %0":"=r"(rc):"rI"(rvb));
+#endif
 		/* will clear bits representing features that ARE present. */
 		if (!rc)
 			swars_detected |= GG_SWAR_MVI;
