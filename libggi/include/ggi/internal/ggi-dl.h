@@ -34,6 +34,8 @@
 #include <ggi/internal/dltypes.h>
 #include <ggi/internal/dlprotos.h>
 
+#define PREPARE_FB(vis) if (vis->accelactive) { LIBGGIIdleAccel(vis); }
+
 #define CHECKXY(vis,cx,cy) \
 do { \
 	if ((cx) <  LIBGGI_GC((vis))->cliptl.x || \
