@@ -18,6 +18,11 @@
 #include <ggi/ggi.h>
 #include <math.h>
 
+#ifndef M_PI
+# define M_PI	3.141592654
+#endif
+
+
 static ggi_visual_t		 disp = NULL;
 static const ggi_directbuffer	*dbuf;
 static uint8			*bitmap;
