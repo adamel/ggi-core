@@ -382,7 +382,7 @@ int GGI_trueemu_setflags(ggi_visual *vis, ggi_flags flags)
 }
 
 
-int GGI_trueemu_flush(ggi_visual *vis, int tryflag)
+int GGI_trueemu_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	TrueemuHook *th = TRUEEMU_PRIV(vis);
 	
@@ -395,7 +395,7 @@ int GGI_trueemu_flush(ggi_visual *vis, int tryflag)
 	err = _ggi_trueemu_Flush(vis);
 
 	if (! err) {
-		err = _ggiInternFlush(th->parent, tryflag);
+		err = _ggiInternFlush(th->parent, x, y, w, h, tryflag);
 	}
 
 	ggUnlock(th->flush_lock);

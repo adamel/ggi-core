@@ -690,9 +690,10 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 	ggUnlock(priv->XLibLock);
 
-	GGI_X_flush(vis, 1);
-	GGIDPRINT_MODE("X: Flush\n");
-	
+	GGIDPRINT_MODE("X: Sync\n");
+	XSync(priv->display, 0);	
+	GGIDPRINT_MODE("X: Sync done\n");
+
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 
 	rc = _GGIdomode(vis);
@@ -711,6 +712,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 		giiEventSend(priv->inp, &ev);
 	}
+
 #ifdef GGI_X_TARGET
 	MANSYNC_cont(vis);
 #endif /* GGI_X_TARGET */

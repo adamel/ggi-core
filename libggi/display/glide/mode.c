@@ -88,7 +88,7 @@ GGI_glide_gcchanged(ggi_visual *vis, int mask)
 	}
 }
 
-int GGI_glide_flush(ggi_visual *vis, int tryflag)
+int GGI_glide_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	grSstIdle();
 	

@@ -61,7 +61,8 @@ typedef int (ggifunc_setflags)(struct ggi_visual *vis,ggi_flags flags);
 
 /* Flushing the display
  */
-typedef int (ggifunc_flush)(struct ggi_visual *vis, int tryflag);
+typedef int (ggifunc_flush)(struct ggi_visual *vis, int x, int y, int w, int h,
+			    int tryflag);
 
 /* Frame handling
  */

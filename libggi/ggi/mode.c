@@ -140,6 +140,7 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 			ggiFillscreen(vis);
 		}
 		ggiSetWriteFrame(vis, 0);
+		ggiFlush(vis);
 	}
 
 	GGIDPRINT_CORE("ggiSetMode: done!\n");

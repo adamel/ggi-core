@@ -388,7 +388,12 @@ int ggiParseMode(const char * s, ggi_mode * m);
 /*
  * Flush all pending operations to the display device
  */
-int ggiFlush(ggi_visual_t visual);
+
+/* Normal flush */
+int ggiFlush(ggi_visual_t vis);
+
+/* Flush only the specified region if it would improve performance */
+int ggiFlushRegion(ggi_visual_t vis, int x, int y, int w, int h);
 
 /* Graphics context
  */

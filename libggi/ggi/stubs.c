@@ -74,21 +74,34 @@ int        ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments)
 
 /*************** Display management *******************/
 
-/* Flush _all_ pending accel commands, and ready the visual for software 
- * drawing
+/* Flush pending operations to the display device.
  */
-int
-ggiFlush(ggi_visual *vis)
+
+int ggiFlush(ggi_visual *vis)
 {
-	return vis->opdisplay->flush(vis, 1);
+        return vis->opdisplay->flush(vis, 0, 0,
+				     LIBGGI_X(vis), LIBGGI_Y(vis), 1);
+}
+
+int ggiFlushRegion(ggi_visual *vis, int x, int y, int w, int h)
+{
+	/* Do sanity check here so targets can assume correct values */
+	if (x < 0) x = 0;
+	else if (x > LIBGGI_X(vis)) return GGI_EARGINVAL;
+	if (y < 0) x = 0;
+	else if (y > LIBGGI_Y(vis)) return GGI_EARGINVAL;
+	if (x + w > LIBGGI_X(vis)) w = LIBGGI_X(vis) - x;
+	if (y + h > LIBGGI_Y(vis)) h = LIBGGI_Y(vis) - y;
+
+	return vis->opdisplay->flush(vis, x, y, w, h, 1);
 }
 
 /* Internal flush function */
-int
-_ggiInternFlush(ggi_visual *vis, int tryflag)
+int _ggiInternFlush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	return vis->opdisplay->flush(vis, tryflag);
+	return vis->opdisplay->flush(vis, x, y, w, h, tryflag);
 }
+
 
 /* Directly call a KGI command. DONT DO THAT IN NORMAL PROGRAMS !
  */

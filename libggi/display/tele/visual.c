@@ -146,7 +146,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	return 0;
 }
 
-int GGI_tele_flush(ggi_visual *vis, int tryflag)
+int GGI_tele_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleEvent ev;

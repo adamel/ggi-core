@@ -43,7 +43,7 @@ int GGI_multi_setmode(ggi_visual *vis, ggi_mode *tm)
 	int err=0;
 
 	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
-		if (ggiSetMode(cur->vis, tm) != 0) err--;
+		if (ggiSetMode(cur->vis, tm) != 0) err = -1;
 	}
 
 	if (err) return err;
@@ -75,7 +75,7 @@ int GGI_multi_setflags(ggi_visual *vis,ggi_flags flags)
 	int err=0;
 
 	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
-		if (ggiSetFlags(cur->vis, flags) != 0) err--;
+		if (ggiSetFlags(cur->vis, flags) != 0) err = -1;
 	}
 
 	LIBGGI_FLAGS(vis) = flags;
@@ -84,16 +84,19 @@ int GGI_multi_setflags(ggi_visual *vis,ggi_flags flags)
 }
                 
 
-int GGI_multi_flush(ggi_visual *vis, int tryflag)
+int GGI_multi_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
+	int err = 0;
 
-	int err=0;
-
-	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
-		if (_ggiInternFlush(cur->vis, tryflag) != 0) err--;
+	for (cur = mm->vis_list; cur != NULL; cur = cur->next) {
+		if (_ggiInternFlush(cur->vis, x, y, w, h, tryflag) != 0) {
+			err = -1;
+		}
 	}
 
 	return err;
 }
+
+

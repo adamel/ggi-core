@@ -1,3 +1,17 @@
+1999-02-17 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig:
+	Hopefully fixed to work out of the box on FreeBSD.
+
+	* ggi/unix.c:
+	Include <gii-unix.h>
+
+	* programs/util/giik2str.c:
+	Minor update to keep up with LibGII.
+
+	* */*:
+	Added ggiFlushRegion(). Changed ggifunc_flush prototype to handle this.
+
 1999-02-16 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/linvtsw/visual.c:

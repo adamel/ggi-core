@@ -32,7 +32,7 @@
 
 #include <ggi/display/tile.h>
 
-int GGI_tile_flush_db(ggi_visual *vis, int tryflag)
+int GGI_tile_flush_db(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	struct TileHooks *tilehook = LIBGGI_PRIVATE(vis);
 	int i, width, height;
@@ -80,7 +80,7 @@ int GGI_tile_flush_db(ggi_visual *vis, int tryflag)
 		} while(height--);
 #endif
 
-		_ggiInternFlush(currvis, tryflag);
+		_ggiInternFlush(currvis, x, y, w, h, tryflag);
 	}
 	
 	if(tilehook->use_db) {

@@ -58,7 +58,7 @@ static void GGI_Xlib_gcchanged(ggi_visual *vis, int mask)
 	}
 }
 
-int GGI_Xlib_flush(ggi_visual *vis, int tryflag)
+int GGI_Xlib_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	struct Xhooks *xhook=(struct Xhooks *)LIBGGI_PRIVATE(vis);
 	

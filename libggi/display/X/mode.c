@@ -74,13 +74,8 @@ static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 
 int _ggi_x_do_blit(struct Xhooks *priv, int x, int y, int w, int h)
 {
-	if (ggTryLock(priv->XLibLock) != 0) {
-		GGIDPRINT_MISC("TRYLOCK fail!\n");
-		/* Send the expose event if we're called from input-xwin */
-		return 1;
-	}
 	GGIDPRINT_DRAW("_ggi_x_do_blit(%p, %dx%d, %dx%d) called\n",
-		    priv, x, y, w, h);
+		       priv, x, y, w, h);
 
 	if (y+h > priv->ysplit) {
 		h = priv->ysplit - y;
@@ -122,13 +117,12 @@ int _ggi_x_do_blit(struct Xhooks *priv, int x, int y, int w, int h)
 		/* Here a flush is enough */
 		XFlush(priv->display);
 	}
-	ggUnlock(priv->XLibLock);
 
 	return 0;
 }
 
 
-int GGI_X_flush(ggi_visual *vis, int tryflag)
+int GGI_X_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	struct Xhooks *priv = XLIB_PRIV(vis);
 
@@ -161,9 +155,9 @@ int GGI_X_flush(ggi_visual *vis, int tryflag)
 		XSetWindowColormap(priv->display, priv->window, priv->cmap);
 	}
 
-	ggUnlock(priv->XLibLock);
+	_ggi_x_do_blit(priv, x, y, w, h);
 
-	_ggi_x_do_blit(priv, 0, 0, priv->viswidth, priv->visheight);
+	ggUnlock(priv->XLibLock);
 
 	return 0;
 }

@@ -87,22 +87,22 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 }
 
-int GGI_aa_flush(ggi_visual *vis, int tryflag)
+int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	struct AAhooks *aahook = AA_PRIV(vis);
+	struct AAhooks *priv = AA_PRIV(vis);
 	
 	if (tryflag == 0) {
-		if (ggTryLock(aahook->aalock))
+		if (ggTryLock(priv->aalock))
 			return 0;
 	} else {
-		ggLock(aahook->aalock);
+		ggLock(priv->aalock);
 	}
 	
-	aa_renderpalette(aahook->context,aahook->pal, &aa_defrenderparams, 0, 0, 
-			aa_scrwidth(aahook->context), aa_scrheight(aahook->context));
-	aa_flush(aahook->context);
+	aa_renderpalette(priv->context, priv->pal, &aa_defrenderparams, 0, 0, 
+			 aa_scrwidth(priv->context), aa_scrheight(priv->context));
+	aa_flush(priv->context);
 
-	ggUnlock(aahook->aalock);
+	ggUnlock(priv->aalock);
 
 	return 0;
 }

@@ -61,7 +61,6 @@ ggifunc_setmode		GGI_vcsa_setmode;
 ggifunc_checkmode	GGI_vcsa_checkmode;
 ggifunc_resetmode	GGI_vcsa_resetmode;
 ggifunc_getapi		GGI_vcsa_getapi;
-ggifunc_flush		GGI_vcsa_flush;
 ggifunc_setflags	GGI_vcsa_setflags;
 
 ggifunc_putpixel_nc	GGI_vcsa_putpixel_nc;

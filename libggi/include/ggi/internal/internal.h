@@ -79,7 +79,7 @@ void _ggi_smart_match_palettes(ggi_color *pal, int size,
 void _ggiSetDefaultMode(const char *str);
 
 /* stubs.c */
-int _ggiInternFlush(ggi_visual *vis, int tryflag);
+int _ggiInternFlush(ggi_visual *vis, int x, int y, int w, int h, int tryflag);
 int _ggiPutPixelNC(ggi_visual *vis,int x,int y,ggi_pixel p);
 int _ggiDrawPixelNC(ggi_visual *vis,int x,int y);
 int _ggiDrawHLineNC(ggi_visual *vis,int x,int y,int w);

@@ -367,7 +367,8 @@ int GGI_monotext_setflags(ggi_visual *vis, ggi_flags flags)
 	return ggiFlush(vis);
 }
 
-int GGI_monotext_flush(ggi_visual *vis, int tryflag)
+int
+GGI_monotext_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 	int err;
@@ -376,5 +377,5 @@ int GGI_monotext_flush(ggi_visual *vis, int tryflag)
 		return err;
 	}
 
-	return _ggiInternFlush(mt->parent, tryflag);
+	return _ggiInternFlush(mt->parent, x, y, w, h, tryflag);
 }

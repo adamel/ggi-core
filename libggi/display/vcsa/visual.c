@@ -209,7 +209,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->setmode   = GGI_vcsa_setmode;
 	vis->opdisplay->checkmode = GGI_vcsa_checkmode;
 	vis->opdisplay->getapi    = GGI_vcsa_getapi;
-	vis->opdisplay->flush     = GGI_vcsa_flush;
 	vis->opdisplay->setflags  = GGI_vcsa_setflags;
 		
 	GGIDPRINT("display-vcsa: GGIdlinit success.\n");
@@ -243,11 +242,5 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	return 0;
 }
-
-int GGI_vcsa_flush(ggi_visual *vis, int tryflag)
-{
-	return 0;
-}
-
 
 #include <ggi/internal/ggidlinit.h>

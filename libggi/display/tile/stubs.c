@@ -33,13 +33,14 @@
 #include <stdlib.h>
 #include <ggi/display/tile.h>
 
-int GGI_tile_flush(ggi_visual *vis, int tryflag)
+int GGI_tile_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	struct TileHooks *tilehook = TILE_PRIV(vis);
+	struct TileHooks *priv = TILE_PRIV(vis);
 	int i;
 	
-	for(i=0; i<tilehook->numvis; i++)
-		ggiFlush(tilehook->vislist[i]);
+	for (i=0; i < priv->numvis; i++) {
+		ggiFlushRegion(priv->vislist[i], x, y, w, h);
+	}
 	
 	return 0;
 }
