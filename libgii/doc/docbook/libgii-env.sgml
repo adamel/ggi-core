@@ -24,6 +24,13 @@ Multiple inputs can be specified by this notation:
 (<Token><replaceable/i1/</Token>):(<Token><replaceable/i2/</Token>) ...
 </Synopsis>
 </para>
+
+<note><para>
+This setting does not affect LibGGI visuals automatically opening inputs.
+Use the <link linkend="GGI-INPUT"><envar>GGI_INPUT<replaceable/x/</envar>
+</link> instead.
+</para></note>
+
 </listitem>
 </varlistentry>
 
