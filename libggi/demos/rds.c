@@ -29,24 +29,20 @@ void main(int argc, char *argv[])
   ggiGetMode(vis, &mode);
   xmax = mode.virt.x;
   ymax = mode.virt.y;
-  switch(mode.graphtype) {
-    case GT_8BIT: colorsmax=256; {
-		int i;
-		ggi_color colormap[256];		
 
-		for(i=0; i<256; i++) {
-			colormap[i].r=((i&0xe0)>>5)*0x2492;
-			colormap[i].g=((i&0x1c)>>2)*0x2492;
-			colormap[i].b=((i&0x03)   )*0x5555;
-		}
+  colorsmax = 1 << GT_DEPTH(mode.graphtype);
 
-		ggiSetPalette(vis, 0, 256, colormap);
-    } break;
-    case GT_15BIT: colorsmax=32768; break;
-    case GT_16BIT: colorsmax=65536; break;
-    case GT_24BIT:
-    case GT_32BIT: colorsmax=16777216; break;
-    default: ggiPanic("Default bitdepth unsupported!\n");
+  if(mode.graphtype == GT_8BIT) {
+    int i;
+    ggi_color colormap[256];		
+
+    for(i=0; i<256; i++) {
+      colormap[i].r=((i&0xe0)>>5)*0x2492;
+      colormap[i].g=((i&0x1c)>>2)*0x2492;
+      colormap[i].b=((i&0x03)   )*0x5555;
+    }
+
+    ggiSetPalette(vis, 0, 256, colormap);
   }
 
 #if 1
