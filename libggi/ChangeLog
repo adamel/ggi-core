@@ -1,7 +1,8 @@
 1999-04-01 Steve Cheng [steve@ggi-project.org]
 
-	* doc/man/ggiResourceAcquire.3ggi, doc/man/ggiSetColorfulPalette, doc/docbook/libggi-api.sgml
+	* doc/man/ggiResourceAcquire.3ggi, doc/man/ggiSetColorfulPalette, doc/docbook/libggi-api.sgml, doc/man/ggiResourceMustAcquire.3ggi, doc/man/Makefile.am
 	Fixed man page and documentation typos.
+	Added link for function ggiResourceMustAcquire(3).
 
 1999-04-01 Steve Cheng [steve@ggi-project.org]
 

@@ -22,7 +22,8 @@ man_MANS = ggiAddFlags.3ggi ggiCheckGraphMode.3ggi ggiCheckMode.3ggi \
 	ggiSetTextMode.3ggi \
 	ggiSetWriteFrame.3ggi ggiUnmapPixel.3ggi ggiUnpackPixels.3ggi \
 	ggiSetColorfulPalette.3ggi \
-	ggiFlushRegion.3ggi ggiResourceAcquire.3ggi ggiResourceRelease.3ggi \
+	ggiFlushRegion.3ggi \
+	ggiResourceAcquire.3ggi ggiResourceRelease.3ggi ggiResourceMustAcquire.3ggi \
 	libggi.7ggi
 
 EXTRA_DIST = $(man_MANS)
