@@ -31,14 +31,20 @@
 
 /* A little math for the 3d stuff not much ...
  */
+#define _USE_MATH_DEFINES
 #include <math.h>
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 
 /* For autoconf inline support */
 #include "config.h"
 
 /* We do shm here !
  */
+#ifdef HAVE_UNISTD_H
 #include <unistd.h>
+#endif
 
 #ifdef HAVE_SYS_IPC_H
 #include <sys/ipc.h>

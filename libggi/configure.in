@@ -924,9 +924,9 @@ AC_CHECK_LIB(kgimon,set_monitor,
 INSTDEMOS=""
 
 AC_MSG_CHECKING(if we should build the cube3d program)
-if test "x$ac_cv_header_unistd_h" = "xyes" \
-	-a "x$ac_cv_func_putenv" = "xyes" \
-	-a \( \( "x$ac_cv_header_signal_h" = "xyes" \
+if test "x$ac_cv_func_putenv" = "xyes" \
+	-a \( \( "x$ac_cv_header_unistd_h" = "xyes" \
+		 -a "x$ac_cv_header_signal_h" = "xyes" \
 	         -a "x$ac_cv_func_fork" = "xyes" \
 	         -a "x$ac_cv_func_kill" = "xyes" \
 		 -a "x$ac_cv_header_sys_shm_h" = "xyes" \
