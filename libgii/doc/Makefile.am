@@ -1,3 +1,3 @@
 SUBDIRS = man
 
-EXTRA_DIST =
+EXTRA_DIST = README.directx
