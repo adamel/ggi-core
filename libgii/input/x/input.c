@@ -200,7 +200,18 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			giiev.any.origin = priv->origin[X_DEV_MOUSE];
 			rc |= emPtrButtonRelease;
 			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
-				      xev.xbutton.state); 
+					xev.xbutton.state);
+			break;
+
+		case EnterNotify:
+		case LeaveNotify:
+			/* active window get the input focus */
+			XSetInputFocus(priv->disp, priv->win,
+					RevertToParent, CurrentTime);
+			break;
+
+		case FocusIn:
+		case FocusOut:
 			break;
 
 		case MotionNotify:
@@ -237,7 +248,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 				      giiev.pmove.x, giiev.pmove.y);
 			break;
 		}
-		}
+		}	/* switch */
 		switch(giiev.any.type) {
 		case evPtrButtonPress:
 		case evPtrButtonRelease:
