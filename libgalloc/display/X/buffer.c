@@ -85,7 +85,6 @@ int check_buffer(ggi_visual_t vis,
 
 
 
-
 	switch (handle->res_type & GA_RT_SUBTYPE_MASK) {
 	case (GA_RT_BUFFER_DONTCARE & GA_RT_SUBTYPE_MASK):
 
@@ -201,7 +200,19 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 								\
 	/* FIXME: Check size and depth here			\
 	 */							\
-	rc = GALLOC_OK;						\
+	/* fail as long as there is no check of size */		\
+	rc = GALLOC_EFAILED;					\
+								\
+	if (rc < GALLOC_OK) {					\
+		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
+			DEBUG_INFO);				\
+		if (storage_need == GA_STORAGE_DONTCARE) {	\
+			continue;	/* Try next */		\
+		}	/* if */				\
+								\
+		goto error;					\
+	}	/* if */					\
+								\
 	handle->storage_share |= GA_SHARE_SHAREABLE;		\
 	handle->storage_ok =					\
 			(GA_STORAGE_DIRECT | GA_STORAGE_VRAM);	\
@@ -442,7 +453,19 @@ if (  ((storage_need == GA_STORAGE_DONTCARE) && (try == 0))	\
 								\
 	/* FIXME: Check size and depth here			\
 	 */							\
-	rc = GALLOC_OK;						\
+	/* fail as long as there is no check of size */		\
+	rc = GALLOC_EFAILED;					\
+								\
+	if (rc < GALLOC_OK) {					\
+		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
+			DEBUG_INFO);				\
+		if (storage_need == GA_STORAGE_DONTCARE) {	\
+			continue;	/* Try next */		\
+		}	/* if */				\
+								\
+		goto error;					\
+	}	/* if */					\
+								\
 	handle->storage_share |= GA_SHARE_SHAREABLE;		\
 	handle->storage_ok =					\
 			(GA_STORAGE_DIRECT | GA_STORAGE_VRAM);	\
@@ -614,6 +637,7 @@ int set_buffer(ggi_visual_t vis,
 	LIB_ASSERT(handle != NULL);
 	priv = LIBGGI_PRIVATE(vis);
 
+
 	buffer = (struct GA_x_buffer *)handle->priv;
 
 	storage_ok = handle->storage_ok;
@@ -634,10 +658,7 @@ int set_buffer(ggi_visual_t vis,
 	case (GA_RT_BUFFER_LSTEREO & GA_RT_SUBTYPE_MASK):
 	case (GA_RT_BUFFER_RSTEREO & GA_RT_SUBTYPE_MASK):
 
-		if ( (storage_ok & GA_STORAGE_TRANSFER)
-		  || (storage_ok & GA_STORAGE_DIRECT)
-		  || (storage_ok & GA_STORAGE_VRAM) )
-		{
+		if (storage_ok & GA_STORAGE_VRAM) {
 			int actype;
 
 			dbnum = ggiDBGetNumBuffers(vis);
@@ -694,9 +715,7 @@ int set_buffer(ggi_visual_t vis,
 		}	/* if */
 
 
-		if ( (storage_ok & GA_STORAGE_DONTCARE)
-		  || (storage_ok & GA_STORAGE_SECONDARY) )
-		{
+		if (storage_ok & GA_STORAGE_SECONDARY) {
 #if 0
 			int fd;
 			int prot, flags;
