@@ -68,7 +68,7 @@ static int translate_to_ggi(gii_input *inp, gii_event *ev, TeleEvent *tv)
 		return -1;
 	}
 	
-	_giiEventBlank(ev);
+	_giiEventBlank(ev, sizeof(gii_event));
 
 	ev->any.time.tv_sec  = tv->time.sec;
 	ev->any.time.tv_usec = tv->time.nsec / 1000;

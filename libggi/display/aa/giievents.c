@@ -37,7 +37,7 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 {
 	ggi_event ggievent;
 
-	_giiEventBlank(&ggievent);
+	_giiEventBlank(&ggievent, sizeof(ggi_key_event));
 
 	if(type==evKeyRelease)
 		key &= ~AA_RELEASE;
@@ -56,9 +56,7 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 	ggievent.any.size = sizeof(ggi_key_event);
 	ggievent.any.type = type;
 
-	ggievent.key.sym
-		= ggievent.key.label
-		= ggievent.key.button = key;
+	ggievent.key.sym = ggievent.key.label = ggievent.key.button = key;
 	
 	_giiEvQueueAdd(inp, &ggievent);
 }
@@ -95,7 +93,7 @@ ggi_event_mask GII_aa_poll(gii_input_t inp, void *arg)
 
 			evmask |= emPtrAbsolute;
 
-			_giiEventBlank(&ggievent);
+			_giiEventBlank(&ggievent, sizeof(ggi_pmove_event));
 			ggievent.any.size = sizeof(ggi_pmove_event);
 			ggievent.any.type = evPtrAbsolute;
 
@@ -110,7 +108,8 @@ ggi_event_mask GII_aa_poll(gii_input_t inp, void *arg)
 			/* Now check the buttons */
 			if (b!=lb)
 			{
-				_giiEventBlank(&ggievent);
+				_giiEventBlank(&ggievent,
+					       sizeof(ggi_pbutton_event));
 				ggievent.any.size = sizeof(ggi_pbutton_event);
 
 				if ( (b^lb) & b )

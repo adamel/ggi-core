@@ -184,7 +184,7 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp, void *arg)
 			MEVENT mev;
 
 			getmouse(&mev);
-			_giiEventBlank(&ev);
+			_giiEventBlank(&ev, sizeof(gii_event));
 
 			switch (mev.bstate) {
 				case BUTTON1_PRESSED:
@@ -252,7 +252,7 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp, void *arg)
 			temp = wgetch(stdscr);
 			timeout(0);
 			if ( temp != ERR ) {
-				_giiEventBlank(&ev);
+				_giiEventBlank(&ev, sizeof(ggi_key_event));
 				ev.any.size = sizeof(ggi_key_event);
 				ev.any.type = evKeyPress;
 				ev.key.modifiers = GII_MOD_ALT;
@@ -261,7 +261,7 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp, void *arg)
 				ev.key.button = temp;
 				_giiEvQueueAdd(inp, &ev);
 
-				_giiEventBlank(&ev);
+				_giiEventBlank(&ev, sizeof(ggi_key_event));
 				ev.any.size = sizeof(ggi_key_event);
 				ev.any.type = evKeyRelease;
 				ev.key.modifiers = GII_MOD_ALT;
@@ -276,7 +276,7 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp, void *arg)
 			} /* else, normal key, and default... */
 		} 
 		default: {
-			_giiEventBlank(&ev);
+			_giiEventBlank(&ev, sizeof(ggi_key_event));
 			ev.any.size = sizeof(ggi_key_event);
 			ev.any.type = evKeyPress;
 			ev.key.modifiers = 0;
@@ -285,7 +285,7 @@ gii_event_mask GII_terminfo_eventpoll(gii_input *inp, void *arg)
 			ev.key.button = key;
 			_giiEvQueueAdd(inp, &ev);
 
-			_giiEventBlank(&ev);
+			_giiEventBlank(&ev, sizeof(ggi_key_event));
 			ev.any.size = sizeof(ggi_key_event);
 			ev.any.type = evKeyRelease;
 			ev.key.modifiers = 0;
@@ -320,7 +320,8 @@ static gii_cmddata_getdevinfo terminfo_devinfo = {
 static int GII_terminfo_senddevinfo(gii_input *inp) {
 	gii_event ev;
 	
-	_giiEventBlank(&ev);
+	_giiEventBlank(&ev, sizeof(gii_cmd_nodata_event)
+		       + sizeof(gii_cmddata_getdevinfo));
 	ev.any.size = sizeof(gii_cmd_nodata_event)
 	              + sizeof(gii_cmddata_getdevinfo);
 	ev.any.type = evCommand;
