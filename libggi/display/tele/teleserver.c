@@ -26,7 +26,7 @@
 
 	Usage:  teleserver  [OPTIONS...]
 
-	Options: 
+	Options:
 		-d --display   <display num>
 		-t --target    <target spec>
 		-h --help
@@ -74,6 +74,8 @@ static void close_connection(int abnormal)
 {
 	if (abnormal) {
 		fprintf(stderr, "Client vanished... connection closed.\n");
+		/* Only run once for now. */
+		quit = 1;
 	}
 
 	if (user) {
@@ -109,7 +111,7 @@ static void handle_connection(void)
 		}
 		return;
 	}
-	
+
 	vis = ggiOpen(target_name, NULL);
 
 	if (vis == NULL) {
@@ -133,14 +135,14 @@ static void handle_connection(void)
 static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 {
 	switch (ev->any.type) {
-	
+
 		case evKeyPress:
 		case evKeyRepeat:
 		case evKeyRelease:
 		{
 			TeleInpKeyData *d;
 
-			d = tserver_new_event(u, g, 
+			d = tserver_new_event(u, g,
 				(ev->any.type == evKeyRelease) ?
 				TELE_INP_KEYUP : TELE_INP_KEY,
 				sizeof(TeleInpKeyData), 0);
@@ -161,7 +163,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 		{
 			TeleInpButtonData *d;
 
-			d = tserver_new_event(u, g, 
+			d = tserver_new_event(u, g,
 				(ev->any.type == evPtrButtonPress) ?
 				TELE_INP_BUTTON : TELE_INP_BUTTONUP,
 				sizeof(TeleInpButtonData), 0);
@@ -184,7 +186,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 				HASH_ORIG(ev->any.origin);
 
 			d->count = 4;
-			
+
 			d->axes[0] = ev->pmove.x;
 			d->axes[1] = ev->pmove.y;
 			d->axes[2] = ev->pmove.z;
@@ -224,16 +226,16 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 				return -1;
 			}
 
-			d = tserver_new_event(u, g, 
+			d = tserver_new_event(u, g,
 				TELE_INP_JOYSTICK,
-				sizeof(TeleInpAxisData), 
+				sizeof(TeleInpAxisData),
 				4 * ev->val.count);
 
 			g->device = TELE_DEVICE_JOYSTICK |
 				HASH_ORIG(ev->any.origin);
 
 			d->count = ev->val.count;
-			
+
 			for (i=0; i < d->count; i++) {
 				d->axes[i] = ev->val.value[i];
 			}
@@ -248,7 +250,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 			return 0;
 		}
 	}
-	
+
 	return -1;   /* unknown event */
 }
 
@@ -269,7 +271,7 @@ static void handle_event(void)
 		quit=1;
 		return;
 	}
-	
+
 	if (translate_to_tele(user, &g_ev, &ev) == 0) {
 
 		int err = tserver_write(user, &g_ev);
@@ -305,7 +307,7 @@ static void perf_CHECK(TeleUser *u, TeleEvent *ev)
 	mode.virt.y    = (sint16) d->virt.height;
 	mode.dpp.x     = (sint16) d->dot.width;
 	mode.dpp.y     = (sint16) d->dot.height;
-	
+
 	d->error = ggiCheckMode(vis, &mode);
 
 
@@ -357,13 +359,13 @@ static void perf_OPEN(TeleUser *u, TeleEvent *ev)
 	vis_mode.virt.y    = (sint16) d->virt.height;
 	vis_mode.dpp.x     = (sint16) d->dot.width;
 	vis_mode.dpp.y     = (sint16) d->dot.height;
-	
+
 	d->error = ggiSetMode(vis, &vis_mode);
 
 	if (! d->error) {
 		mode_up = 1;
 	}
-	
+
 
 	/* send result back to client */
 
@@ -410,27 +412,27 @@ static void perf_PUTBOX(TeleUser *u, TeleCmdGetPutData *d)
 {
 	/* Put a pixel matrix */
 	unsigned char *src = (unsigned char *) d->pixel;
-	
+
 	if ((d->x < 0) || (d->y < 0) ||
-	    (d->x + d->width  > vis_mode.virt.x) || 
+	    (d->x + d->width  > vis_mode.virt.x) ||
 	    (d->y + d->height > vis_mode.virt.y)) {
 
 		fprintf(stderr, "teleserver: ILLEGAL PUTBOX (%d,%d) "
-			"%dx%d.\n", (int) d->x, (int) d->y, 
+			"%dx%d.\n", (int) d->x, (int) d->y,
 			(int) d->width, (int) d->height);
 		return;
 	}
-	
+
 	ggiPutBox(vis, d->x, d->y, d->width, d->height, src);
 
-/*	for (y=0; y < d->height; y++)
- *	for (x=0; x < d->width;  x++) {
- *
- *		/* horribly inefficient */
- *
- *		ggiPutPixel(vis, d->x + x, d->y + y, *src++);
- *	}
- */
+#if 0
+	/* horribly inefficient */
+	for (y=0; y < d->height; y++) {
+		for (x=0; x < d->width;  x++) {
+			ggiPutPixel(vis, d->x + x, d->y + y, *src++);
+		}
+	}
+#endif
 }
 
 static void perf_GETBOX(TeleUser *u, TeleEvent *ev)
@@ -442,13 +444,13 @@ static void perf_GETBOX(TeleUser *u, TeleEvent *ev)
 	uint8 *dest;
 
 	if ((d->x < 0) || (d->y < 0) ||
-	    (d->x + d->width  >= vis_mode.virt.x) || 
+	    (d->x + d->width  >= vis_mode.virt.x) ||
 	    (d->y + d->height >= vis_mode.virt.y)) {
 
 		fprintf(stderr, "teleserver: ILLEGAL GETBOX.\n");
 		return;
 	}
-	
+
 	if ((d->width * d->height * bpp) >
 	    ((ev->size - ev->rawstart) * sizeof(long))) {
 
@@ -457,7 +459,7 @@ static void perf_GETBOX(TeleUser *u, TeleEvent *ev)
 	}
 
 	reply_sequence = ev->sequence;
-	
+
 	tserver_new_event(u, ev, TELE_CMD_GETBOX,
 		sizeof(TeleCmdGetPutData)-4, d->width * d->height * bpp);
 
@@ -466,34 +468,32 @@ static void perf_GETBOX(TeleUser *u, TeleEvent *ev)
 	dest = (uint8 *) d->pixel;
 
 	ggiGetBox(vis, d->x, d->y, d->width, d->height, dest);
-	
-/*	for (y=0; y < d->height; y++)
- *	for (x=0; x < d->width;  x++) {
- *
- *		ggi_pixel col;
- *
- *		/* horribly inefficient */
- *
- *		ggiGetPixel(vis, d->x + x, d->y + y, &col);
- *
- *		*dest++ = col;
- *	}
- */
+
+#if 0
+	/* horribly inefficient */
+	for (y=0; y < d->height; y++) {
+		for (x=0; x < d->width;  x++) {
+			ggi_pixel col;
+			ggiGetPixel(vis, d->x + x, d->y + y, &col);
+			*dest++ = col;
+		}
+	}
+#endif
 	tserver_write(u, ev);
 }
 
 static void perf_DRAWBOX(TeleUser *u, TeleCmdDrawBoxData *d)
 {
 	/* Put a solid box */
-	
+
 	if ((d->x < 0) || (d->y < 0) ||
-	    (d->x + d->width  > vis_mode.virt.x) || 
+	    (d->x + d->width  > vis_mode.virt.x) ||
 	    (d->y + d->height > vis_mode.virt.y)) {
 
 		fprintf(stderr, "teleserver: ILLEGAL DRAWBOX.\n");
 		return;
 	}
-	
+
 	ggiSetGCForeground(vis, d->pixel);
 	ggiDrawBox(vis, d->x, d->y, d->width, d->height);
 }
@@ -501,19 +501,19 @@ static void perf_DRAWBOX(TeleUser *u, TeleCmdDrawBoxData *d)
 static void perf_COPYBOX(TeleUser *u, TeleCmdCopyBoxData *d)
 {
 	/* Copy a box on-screen */
-	
+
 	if ((d->sx < 0) || (d->sy < 0) ||
 	    (d->dx < 0) || (d->dy < 0) ||
 	    (d->width <= 0) || (d->height <= 0) ||
-	    (d->sx + d->width  > vis_mode.virt.x) || 
-	    (d->sy + d->height > vis_mode.virt.y) || 
-	    (d->dx + d->width  > vis_mode.virt.x) || 
+	    (d->sx + d->width  > vis_mode.virt.x) ||
+	    (d->sy + d->height > vis_mode.virt.y) ||
+	    (d->dx + d->width  > vis_mode.virt.x) ||
 	    (d->dy + d->height > vis_mode.virt.y)) {
 
 		fprintf(stderr, "teleserver: ILLEGAL COPYBOX.\n");
 		return;
 	}
-	
+
 	ggiCopyBox(vis, d->sx, d->sy, d->width, d->height, d->dx, d->dy);
 }
 
@@ -523,7 +523,7 @@ static void perf_SETORIGIN(TeleUser *u, TeleCmdSetOriginData *d)
 
 	ggiSetOrigin(vis, d->x, d->y);
 }
-		
+
 static void perf_SETPALETTE(TeleUser *u, TeleCmdSetPaletteData *d)
 {
 	int i;
@@ -531,7 +531,7 @@ static void perf_SETPALETTE(TeleUser *u, TeleCmdSetPaletteData *d)
 	/* !!! validate */
 
 	for (i=0; i < d->len; i++, d->start++) {
-		
+
 		ggi_color col;
 
 		col.r = (d->colors[i] & 0xff0000) >> 8;
@@ -543,7 +543,7 @@ static void perf_SETPALETTE(TeleUser *u, TeleCmdSetPaletteData *d)
 		ggiSetPalette(vis, d->start, 1, &col);
 	}
 }
-		
+
 static void handle_command(TeleUser *u)
 {
 	TeleEvent ev;
@@ -560,12 +560,12 @@ static void handle_command(TeleUser *u)
 		close_connection(1);
 		return;
 	}
-	
+
 	if (err == TELE_ERROR_BADEVENT) {
 		fprintf(stderr,  "teleserver: Error reading event.\n");
 		return;
 	}
-	
+
 	if (err < 0) {
 		fprintf(stderr, "teleserver: Unspecified read error.\n");
 		return;
@@ -580,7 +580,7 @@ static void handle_command(TeleUser *u)
 	}
 
 	switch (ev.type) {
-		
+
 		case TELE_CMD_CHECK:
 			perf_CHECK(u, &ev);
 			break;
@@ -616,11 +616,11 @@ static void handle_command(TeleUser *u)
 		case TELE_CMD_SETORIGIN:
 			perf_SETORIGIN(u, (TeleCmdSetOriginData *) ev.data);
 			break;
-		
+
 		case TELE_CMD_SETPALETTE:
 			perf_SETPALETTE(u, (TeleCmdSetPaletteData *) ev.data);
 			break;
-		
+
 		/* TELE_CMD_PUTSTR */
 
 		default:
@@ -655,7 +655,7 @@ static int handle_args(int argc, char **argv)
 
 	#define CMP_OPT(x, short, long)  \
 		((strcmp((x), short) == 0) || (strcmp((x), long) == 0))
-	
+
 	while (argc > 0) {
 
 		if (CMP_OPT(argv[0], "-h", "--help")) {
@@ -682,13 +682,13 @@ static int handle_args(int argc, char **argv)
 
 		/* unknown option */
 
-		fprintf(stderr, "\nteleserver: Unknown option '%s'.\n", 
+		fprintf(stderr, "\nteleserver: Unknown option '%s'.\n",
 			argv[0]);
 		fprintf(stderr, "(use --help for usage summary).\n\n");
 
 		return -1;
 	}
-	
+
 	#undef CMP_OPT
 
 	return 0;
@@ -704,7 +704,7 @@ int main(int argc, char *argv[])
 	if (handle_args(argc, argv) < 0) {
 		return 1;
 	}
-	
+
 	/* open visual */
 
 	if (ggiInit() < 0) {
@@ -716,12 +716,12 @@ int main(int argc, char *argv[])
 		ggiExit();
 		return 3;
 	}
-	
+
 	gettimeofday(&flush_time, NULL);
 
-	printf("TeleServer Ready.\n"); 
+	printf("TeleServer Ready.\n");
 	fflush(stdout);
-	
+
 
 	/* main loop */
 
@@ -740,7 +740,7 @@ int main(int argc, char *argv[])
 		}
 
 		/* check for user input */
-		
+
 		tv.tv_sec = tv.tv_usec = 0;
 
 		if (mode_up && (ggiEventPoll(vis, emAll, &tv) != 0)) {
@@ -762,7 +762,7 @@ int main(int argc, char *argv[])
 
 		millies = (cur_time.tv_sec  - flush_time.tv_sec)  * 1000 +
 		          (cur_time.tv_usec - flush_time.tv_usec) / 1000;
-			  
+
 		if (millies >= TSERVER_FLUSH_TIME) {
 			if (mode_up) {
 				ggiFlush(vis);
@@ -772,7 +772,6 @@ int main(int argc, char *argv[])
 	}
 
 	/* shut down */
-
 	tserver_exit(&serv);
 
 	ggiExit();
