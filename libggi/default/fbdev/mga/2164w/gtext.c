@@ -151,7 +151,7 @@ int GGI_m2164w_fastputc(ggi_visual *vis, int x, int y, char c)
 	} else {
 		mga_waitfifo(mmioaddr, 4);
 	}
-	mga_out32(mmioaddr, RS24(ar3), AR3);
+	mga_out32(mmioaddr, RS27(ar3), AR3);
 	mga_out32(mmioaddr, RS18(ar3 + priv->charadd - 1), AR0);
 	mga_out32(mmioaddr, (RS16(x + FWIDTH - 1) << 16) | RS16(x), FXBNDRY);
 	mga_out32(mmioaddr, (RS16(y) << 16) | FHEIGHT, YDSTLEN | EXECUTE);
@@ -188,7 +188,7 @@ int GGI_m2164w_fastputs(ggi_visual *vis, int x, int y, const char *str)
 		} else {
 			mga_waitfifo(mmioaddr, 3);
 		}
-		mga_out32(mmioaddr, RS24(ar3), AR3);
+		mga_out32(mmioaddr, RS27(ar3), AR3);
 		mga_out32(mmioaddr, (RS16(y) << 16) | FHEIGHT, YDSTLEN);
 		mga_out32(mmioaddr, (RS16(x + FWIDTH - 1) << 16) | RS16(x),
 			  FXBNDRY | EXECUTE);
