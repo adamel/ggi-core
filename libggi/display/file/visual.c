@@ -33,12 +33,12 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/file.h>
 
-
-#if 0  /* This may come in handy later on */
-static ggi_option file_options[1] =
+#define NUM_OPTS  2
+static gg_option file_options[NUM_OPTS] =
 {
+	{ "flushcmd", "" },
+	{ "flushevery",  "1" }
 };
-#endif
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
@@ -63,11 +63,9 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	ff->writer = (file_writer_func *) NULL;
 	ff->fb_ptr = ff->file_mmap = NULL;
 
-
 	/* handle arguments */
-#if 0
 	if (getenv("GGI_FILE_OPTIONS") != NULL) {
-		if (_GGIparseoptions(getenv("GGI_FILE_OPTIONS"),
+		if (ggParseOptions(getenv("GGI_FILE_OPTIONS"),
 			file_options, 2) == NULL) {
 			
 			fprintf(stderr, "display-file: error in "
@@ -77,7 +75,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		}
 	}
 	
-	args = _GGIparseoptions((char *) args, file_options, 2);
+	args = ggParseOptions((char *) args, file_options, 2);
 			
 	if (args == NULL) {
 		fprintf(stderr, "display-file: error in "
@@ -85,10 +83,11 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		free(ff);
 		return GGI_DL_ERROR;
 	}
-#endif
-
 
 	ff->filename = strdup(args);
+	ff->flushcmd = file_options[0].result[0] ? strdup(file_options[0].result) : NULL;
+	ff->flushevery = atoi(file_options[1].result);
+	ff->flushcnt = 0;
 	
 	if (_ggi_file_ppm_detect(ff->filename)) {
 		ff->writer = &_ggi_file_ppm_write;
@@ -117,6 +116,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	}
 
 	free(ff->filename);
+	free(ff->flushcmd);
 
 	free(FILE_PRIV(vis));
 	free(LIBGGI_GC(vis));

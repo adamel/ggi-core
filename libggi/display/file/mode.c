@@ -49,6 +49,27 @@
 #define write_zeros   _ggi_file_write_zeros
 #define write_flush   _ggi_file_flush
 
+int GGI_file_flush(ggi_visual *vis, int tryflag)                                   
+{
+	FileHook *ff = FILE_PRIV(vis);
+	char cmdbuf[1024];
+
+	if (ff->flushcmd && ( ff->flushcnt%ff->flushevery) == 0) {
+
+		int cnt=ff->flushcnt/ff->flushevery;
+
+        	if (!(ff->flags & FILEFLAG_RAW)) {
+        		_ggi_file_rewind(vis);
+			(* ff->writer)(vis);
+		}
+
+		/* FIXME ! Need multiword options */
+		sprintf(cmdbuf,"%s %04d",ff->flushcmd,cnt);
+		system(cmdbuf);
+	}
+	ff->flushcnt++;
+	return 0;
+}
 
 static int _ggi_rawstuff(ggi_visual *vis)
 {
@@ -259,6 +280,7 @@ static int _ggi_domode(ggi_visual *vis)
 	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) {
 		vis->opcolor->setpalvec = GGI_file_setpalvec;
 	}
+	vis->opdisplay->flush = GGI_file_flush;
 	
 	return 0;
 }
@@ -306,6 +328,7 @@ int GGI_file_resetmode(ggi_visual *vis)
 	} else {
 		/* This is where we write the non-raw file */
 
+       		_ggi_file_rewind(vis);
 		(* ff->writer)(vis);
 
 		free((void *)ff->fb_ptr);

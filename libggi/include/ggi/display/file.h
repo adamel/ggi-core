@@ -62,6 +62,10 @@ typedef struct file_hook
 	int buf_len;
 	uint8 buffer[FILE_BUFFER_SIZE];
 
+	char *flushcmd;
+	int   flushevery;
+	int   flushcnt;
+
 } FileHook;
 
 #define FILEFLAG_RAW	0x0001
@@ -77,6 +81,7 @@ typedef struct file_hook
 
 extern int  _ggi_file_create_file(ggi_visual *vis, char *filename);
 extern void _ggi_file_close_file(ggi_visual *vis);
+extern void _ggi_file_rewind(ggi_visual *vis);
 extern void _ggi_file_flush(ggi_visual *vis);
 
 extern void _ggi_file_write_byte(ggi_visual *vis, int val);

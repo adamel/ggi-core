@@ -64,6 +64,13 @@ void _ggi_file_close_file(ggi_visual *vis)
 	LIBGGI_FD(vis) = -1;
 }
 
+void _ggi_file_rewind(ggi_visual *vis)
+{
+	_ggi_file_flush(vis);
+
+	lseek(LIBGGI_FD(vis),0L,SEEK_SET);
+}
+
 void _ggi_file_flush(ggi_visual *vis)
 {
 	FileHook *ff = FILE_PRIV(vis);
