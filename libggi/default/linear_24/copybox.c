@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Graphics library for GGI. Pixels.
+   LibGGI linear 24 - copybox
 
    Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
 
@@ -27,51 +27,34 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin24lib.h"
 
-/*******************************/
-/* draw/get/put a single pixel */
-/*******************************/
 
-int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int
+GGI_lin24_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	uint8 *obox,*nbox;
-	int linew=LIBGGI_FB_W_STRIDE(vis);
+	uint8 *src, *dest;
+	int stride = LIBGGI_FB_W_STRIDE(vis);
 	int line;
 
-	/* Clipping */
-	if (nx< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-nx;
-		nx+=diff;
-		x +=diff;
-		w -=diff;
-	}
-	if (nx+w>=(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-nx;
-	}
-	if (ny< (LIBGGI_GC(vis)->cliptl.y)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.y)-ny;
-		ny+=diff;
-		y +=diff;
-		h -=diff;
-	}
-	if (ny+h>(LIBGGI_GC(vis)->clipbr.y)) {
-		h=(LIBGGI_GC(vis)->clipbr.y)-ny;
+	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
+
+	/* Check if there's anything to copy */
+	if (w <= 0 || h <= 0) return 0;
+
+	if (ny < y) {
+		src  = (uint8 *)LIBGGI_CURREAD(vis)  + y*stride  + x*3;
+		dest = (uint8 *)LIBGGI_CURWRITE(vis) + ny*stride + nx*3;
+		for (line=0; line < h; line++, src += stride, dest += stride) {
+			memmove(dest, src, w*3);
+		}
+	} else {
+		src  = (uint8 *)LIBGGI_CURREAD(vis)  + (y+h-1)*stride  + x*3;
+		dest = (uint8 *)LIBGGI_CURWRITE(vis) + (ny+h-1)*stride + nx*3;
+		for (line=0; line < h; line++, src -= stride, dest -= stride) {
+			memmove(dest, src, w*3);
+		}
 	}
 
-	/* If nothing to copy or the source leaves the virtual screen, bail out. */
-	if (w<=0||h<=0||x<0||y<0||x+w>LIBGGI_VIRTX(vis)||y+h>LIBGGI_VIRTY(vis)) return 0;
-	
-	if (ny < y) {
-		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+y*linew+3*x;
-		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+ny*linew+3*nx;
-		for (line=0;line<h;line++,obox+=linew,nbox+=linew)
-			memmove(nbox,obox,3*w);
-	} else {
-		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+(y+h-1)*linew+3*x;
-		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+(ny+h-1)*linew+3*nx;
-		for (line=0;line<h;line++,obox-=linew,nbox-=linew)
-			memmove(nbox,obox,3*w);
-	}
 	return 0;
 }

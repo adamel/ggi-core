@@ -33,65 +33,56 @@
 /* draw/get/put a horizontal line */
 /**********************************/
 
-int GGI_lin4_drawhline(ggi_visual *vis,int x,int y,int w)
-{
-	uint8 *fb;
-	uint8 fg;
-	
-	CHECKXYW(vis,x,y,w);
-
-	fb = (uint8 *) LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x/2);
-	fg = (uint8) LIBGGI_GC_FGCOLOR(vis) & 0x0F;
-	
-	/* x is odd.  Read-modify-write left pixel. */
-	if (x & 0x01) {
-		*fb = (*fb & 0xF0) | fg;
-		fb++;
-		w--;
-	}
-	
-	memset(fb, fg, w>>1);
-
-	/* Dangling right pixel. */
-	if (w & 0x01) {
-		*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0x0F) | (fg << 4);
-	}
-		
-	return 0;
-}
-
-int GGI_lin4_drawhline_nc(ggi_visual *vis,int x,int y,int w)
+static inline void
+do_drawhline(ggi_visual *vis, int x, int y, int w)
 {
 	uint8 *fb;
 	uint8 fg;
 
 	fb = (uint8 *) LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x/2);
-	fg = (uint8) LIBGGI_GC_FGCOLOR(vis) & 0x0F;
+	fg = (uint8) LIBGGI_GC_FGCOLOR(vis) | (LIBGGI_GC_FGCOLOR(vis)<<4);
 	
 	/* x is odd.  Read-modify-write left pixel. */
 	if (x & 0x01) {
-		*fb = (*fb & 0xF0) | fg;
+		*fb = (*fb & 0xF0) | (fg & 0x0F);
 		fb++;
 		w--;
 	}
 	
-	memset(fb, fg, w>>1);
+	memset(fb, fg, w/2);
 
 	/* Dangling right pixel. */
 	if (w & 0x01) {
-		*(fb+(w>>1)) = ( *(fb+(w>>1)) & 0x0F) | (fg << 4);
+		*(fb+(w/2)) = (*(fb+(w/2)) & 0x0F) | (fg & 0xF0);
+	}
+}
+
+
+int GGI_lin4_drawhline(ggi_visual *vis, int x, int y, int w)
+{
+	LIBGGICLIP_XYW(vis, x, y, w);
+
+	if (w > 0) {
+		do_drawhline(vis, x, y, w);
 	}
 		
 	return 0;
 }
 
-int GGI_lin4_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
+int GGI_lin4_drawhline_nc(ggi_visual *vis, int x, int y, int w)
+{
+	do_drawhline(vis, x, y, w);
+		
+	return 0;
+}
+
+int GGI_lin4_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
 	uint8 *fb;
 	uint16 color;
 	uint8 *buf = (uint8 *)buffer;
 
-	CHECKXYW(vis,x,y,w);
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf, /2);
 	
 	fb=(uint8 *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+(x/2);
 	

@@ -28,13 +28,10 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin16lib.h"
 
-/*************************************/
-/* fill (erase) the (virtual) screen */
-/*************************************/
 
-int GGIfillscreen(ggi_visual *vis)
+int GGI_lin16_fillscreen(ggi_visual *vis)
 {
 	if (LIBGGI_GC(vis)->cliptl.x==0 &&
 	    LIBGGI_GC(vis)->cliptl.y==0 &&

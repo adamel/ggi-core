@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Graphics library for GGI. Pixels.
+   LibGGI linear 16 - copybox
 
    Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
 
@@ -27,51 +27,34 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin16lib.h"
 
-/*******************************/
-/* draw/get/put a single pixel */
-/*******************************/
 
-int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int
+GGI_lin16_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	uint16 *obox,*nbox;
-	int linew=LIBGGI_FB_W_STRIDE(vis)/sizeof(uint16);
+	uint8 *src, *dest;
+	int stride = LIBGGI_FB_W_STRIDE(vis);
 	int line;
 
-	/* Clipping */
-	if (nx< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-nx;
-		nx+=diff;
-		x +=diff;
-		w -=diff;
-	}
-	if (nx+w>=(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-nx;
-	}
-	if (ny< (LIBGGI_GC(vis)->cliptl.y)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.y)-ny;
-		ny+=diff;
-		y +=diff;
-		h -=diff;
-	}
-	if (ny+h>(LIBGGI_GC(vis)->clipbr.y)) {
-		h=(LIBGGI_GC(vis)->clipbr.y)-ny;
-	}
+	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
 
-	/* If nothing to copy or the source leaves the virtual screen, bail out. */
-	if (w<=0||h<=0||x<0||y<0||x+w>LIBGGI_VIRTX(vis)||y+h>LIBGGI_VIRTY(vis)) return 0;
+	/* Check if there's anything to copy */
+	if (w <= 0 || h <= 0) return 0;
 
 	if (ny < y) {
-		obox=(uint16 *)(LIBGGI_CURWRITE(vis))+y*linew+x;
-		nbox=(uint16 *)(LIBGGI_CURWRITE(vis))+ny*linew+nx;
-		for (line=0;line<h;line++,obox+=linew,nbox+=linew)
-			memmove(nbox,obox,w*2);
+		src  = (uint8 *)LIBGGI_CURREAD(vis)  + y*stride  + x*2;
+		dest = (uint8 *)LIBGGI_CURWRITE(vis) + ny*stride + nx*2;
+		for (line=0; line < h; line++, src += stride, dest += stride) {
+			memmove(dest, src, w*2);
+		}
 	} else {
-		obox=(uint16 *)(LIBGGI_CURWRITE(vis))+(y+h-1)*linew+x;
-		nbox=(uint16 *)(LIBGGI_CURWRITE(vis))+(ny+h-1)*linew+nx;
-		for (line=0;line<h;line++,obox-=linew,nbox-=linew)
-			memmove(nbox,obox,w*2);
+		src  = (uint8 *)LIBGGI_CURREAD(vis)  + (y+h-1)*stride  + x*2;
+		dest = (uint8 *)LIBGGI_CURWRITE(vis) + (ny+h-1)*stride + nx*2;
+		for (line=0; line < h; line++, src -= stride, dest -= stride) {
+			memmove(dest, src, w*2);
+		}
 	}
+
 	return 0;
 }

@@ -26,13 +26,13 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin24lib.h"
 
 /*******************************/
 /* draw/get/put a single pixel */
 /*******************************/
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGI_lin24_drawpixel(ggi_visual *vis,int x,int y)
 {
 	uint8 *adr;ggi_pixel col;
 
@@ -48,7 +48,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
+int GGI_lin24_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	uint8 *adr;ggi_pixel col;
  
@@ -62,7 +62,7 @@ int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin24_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	uint8 *adr;
 
@@ -75,7 +75,7 @@ int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin24_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	uint8 *adr;
 
@@ -90,7 +90,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int GGI_lin24_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	uint8 *adr;
 

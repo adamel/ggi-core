@@ -29,63 +29,49 @@
 
 #include "lin8lib.h"
 
-/**********************************/
-/* draw/get/put a horizontal line */
-/**********************************/
 
 int GGI_lin8_drawhline(ggi_visual *vis,int x,int y,int w)
 {
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		w-=diff;
+	LIBGGICLIP_XYW(vis, x, y, w);
+
+	if (w > 0) {
+		memset((uint8*)LIBGGI_CURWRITE(vis)
+		       + y*LIBGGI_FB_W_STRIDE(vis) + x,
+		       LIBGGI_GC_FGCOLOR(vis), w);
 	}
-	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (w>0) {
-		memset((char *)LIBGGI_CURWRITE(vis)
-		       + y*LIBGGI_FB_W_STRIDE(vis)+x,
-		       LIBGGI_GC_FGCOLOR(vis),w);
-	}
+
 	return 0;
 }
 
 int GGI_lin8_drawhline_nc(ggi_visual *vis,int x,int y,int w)
 {
-        memset((char *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+x,
-	       LIBGGI_GC_FGCOLOR(vis),w);
+        memset((uint8*)LIBGGI_CURWRITE(vis) + y*LIBGGI_FB_W_STRIDE(vis) + x,
+	       LIBGGI_GC_FGCOLOR(vis), w);
+
 	return 0;
 }
 
 int GGI_lin8_puthline(ggi_visual *vis,int x,int y,int w,void *buffer)
-{ 
-	char *mem;
+{
+	uint8 *buf8 = buffer;
 
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		w-=diff;
-		buffer=((char *)buffer)+diff;
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf8, );
+
+	if (w > 0) {
+		uint8 *mem = (uint8*)LIBGGI_CURWRITE(vis)
+			+ y*LIBGGI_FB_W_STRIDE(vis) + x;
+		memcpy(mem, buf8, w);
 	}
-	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (w>0) {
-		mem=(char *)LIBGGI_CURWRITE(vis)+y*LIBGGI_FB_W_STRIDE(vis)+x;
-		memcpy(mem,buffer,w);
-	}
+
 	return 0;
 }
 
 int GGI_lin8_gethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	memcpy(buffer,(char *)LIBGGI_CURREAD(vis)+y*LIBGGI_FB_R_STRIDE(vis)+x,w);
+	uint8 *mem = (uint8 *)LIBGGI_CURREAD(vis)
+		+ y*LIBGGI_FB_R_STRIDE(vis) + x;
+
+	memcpy(buffer, mem, w);
 
 	return 0;
 }
-

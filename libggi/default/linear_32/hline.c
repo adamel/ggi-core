@@ -27,83 +27,65 @@
 
 #include <string.h>
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin32lib.h"
 
-/**********************************/
-/* draw/get/put a horizontal line */
-/**********************************/
 
-int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+static inline void
+do_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		w-=diff;
-	}
-	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (w>0) {
-		int i;
-		uint32 *fb=(uint32 *)LIBGGI_CURWRITE(vis);
+	uint32 *buf32;
+	uint32 color = LIBGGI_GC_FGCOLOR(vis);
 
-		fb = (uint32 *) ((uint8 *)fb
-				+ y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint32));
-		for (i=0;i<w;i++) 
-			*(fb++)=LIBGGI_GC_FGCOLOR(vis);
+	buf32 = (uint32*)((uint8*)LIBGGI_CURWRITE(vis)
+			  + y*LIBGGI_FB_W_STRIDE(vis) + x*4);
+
+	while (w--) {
+		*(buf32++) = color;
 	}
-	return 0;
 }
 
-int GGIdrawhline_nc(ggi_visual *vis,int x,int y,int w)
+
+int GGI_lin32_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	int i;
-	uint32 *fb=(uint32 *)LIBGGI_CURWRITE(vis);
+	LIBGGICLIP_XYW(vis, x, y, w);
 
-	fb = (uint32 *) ((uint8 *)fb
-			 + y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint32));
-	for (i=0;i<w;i++) 
-		*(fb++)=LIBGGI_GC_FGCOLOR(vis);
+	if (w > 0) {
+		do_drawhline(vis, x, y, w);
+	}
 
 	return 0;
 }
 
-int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
+
+int GGI_lin32_drawhline_nc(ggi_visual *vis, int x, int y, int w)
+{
+	do_drawhline(vis, x, y, w);
+	
+	return 0;
+}
+
+
+int GGI_lin32_puthline(ggi_visual *vis, int x, int y, int w, void *buffer)
+{
+	uint32 *buf32 = buffer;
+
+	LIBGGICLIP_XYW_BUFMOD(vis, x, y, w, buf32, );
+
+	if (w > 0) {
+		uint8 *mem = (uint8 *)LIBGGI_CURWRITE(vis)
+			+ y*LIBGGI_FB_W_STRIDE(vis) + x*4;
+		memcpy(mem, buf32, w*4);
+	}
+	return 0;
+}
+
+
+int GGI_lin32_gethline(ggi_visual *vis, int x, int y, int w, void *buffer)
 { 
-	uint32 *mem;
+	uint8 *mem = (uint8 *)LIBGGI_CURREAD(vis)
+		+ y*LIBGGI_FB_R_STRIDE(vis) + x*4;
 
-	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
-	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
-		x+=diff;
-		w-=diff;
-		buffer=((uint32 *)buffer)+diff;
-	}
-	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
-		w=(LIBGGI_GC(vis)->clipbr.x)-x;
-	}
-	if (w>0) {
-		mem =(uint32 *)LIBGGI_CURWRITE(vis);
-		mem = (uint32 *) ((uint8 *)mem
-				 + y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint32));
-		memcpy(mem,buffer,w*sizeof(uint32));
-	}
-	return 0;
-}
-
-int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
-{ 
-	uint32 *mem;
-
-	mem =(uint32 *)LIBGGI_CURREAD(vis);
-	mem = (uint32 *) ((uint8 *)mem
-			  + y*LIBGGI_FB_R_STRIDE(vis)+x*sizeof(uint32));
-
-	memcpy(buffer,mem,w*sizeof(uint32));
+	memcpy(buffer, mem, w*4);
 
 	return 0;
 }
-

@@ -26,38 +26,47 @@
 */
 
 #include <string.h>
+
 #include "lin32lib.h"
+
+
+int GGI_lin32_drawbox(ggi_visual *vis, int x, int y, int origw, int h)
+{
+	uint32 *buf32;
+	uint32 color = LIBGGI_GC_FGCOLOR(vis);
+	int linediff;
+
+	LIBGGICLIP_XYWH(vis, x, y, origw, h);
+
+	if (origw <= 0 || h <= 0) {
+		return 0;
+	}
+
+	buf32 = (uint32*)((uint8*)LIBGGI_CURWRITE(vis)
+			  + y*LIBGGI_FB_W_STRIDE(vis) + x*4);
+	linediff = LIBGGI_FB_W_STRIDE(vis) - origw*4;
+
+	while (h--) {
+		int w = origw;
+		while (w--) {
+			*(buf32++) = color;
+		}
+		buf32 = (uint32*) ((uint8*)buf32 + linediff);
+	}
+
+	return 0;
+}
+
 
 int GGI_lin32_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 {
-	uint32 *src = (uint32 *) buffer;
+	uint32 *src = buffer;
 	uint8 *dest;
 	int srcwidth = w;
 	int destwidth = LIBGGI_FB_W_STRIDE(vis);
-	int diff;
 
-	/* Vertical clipping */
-	diff = LIBGGI_GC(vis)->cliptl.y - y;
-	if (diff > 0) {
-		y += diff;
-		h -= diff;
-		src += diff*srcwidth;
-	}
-	diff = LIBGGI_GC(vis)->clipbr.y - y;
-	if (h > diff) h = diff;
-	if (h <= 0) return 0;
+	LIBGGICLIP_PUTBOX(vis,x,y,w,h,src,srcwidth, );
 
-	/* Horizontal clipping */
-	diff = LIBGGI_GC(vis)->cliptl.x - x;
-	if (diff > 0) {
-		x += diff;
-		w -= diff;
-		src += diff;
-	}
-	diff = LIBGGI_GC(vis)->clipbr.x - x;
-	if (w > diff) w = diff;
-	if (w <= 0) return 0;
-	
 	dest = (uint8 *)LIBGGI_CURWRITE(vis) + (y*destwidth + x*4);
 
 	/* Width should be in bytes */

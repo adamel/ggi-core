@@ -26,13 +26,14 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin32lib.h"
+
 
 /*******************************/
 /* draw/get/put a single pixel */
 /*******************************/
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+int GGI_lin32_drawpixel(ggi_visual *vis,int x,int y)
 {
 	CHECKXY(vis,x,y);
  
@@ -43,7 +44,7 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
+int GGI_lin32_drawpixel_nc(ggi_visual *vis,int x,int y)
 {
 	*((uint32 *) ((uint8 *)LIBGGI_CURWRITE(vis)
 	   + y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint32)))
@@ -52,7 +53,7 @@ int GGIdrawpixel_nc(ggi_visual *vis,int x,int y)
 	return 0;
 }
 
-int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin32_putpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	*((uint32 *) ((uint8 *)LIBGGI_CURWRITE(vis)
 	   + y*LIBGGI_FB_W_STRIDE(vis)+x*sizeof(uint32)))
@@ -61,7 +62,7 @@ int GGIputpixel_nc(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
+int GGI_lin32_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	CHECKXY(vis,x,y);
 
@@ -72,7 +73,7 @@ int GGIputpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 	return 0;
 }
 
-int GGIgetpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
+int GGI_lin32_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 { 
 	*pixel = *((uint32 *) ((uint8 *)LIBGGI_CURREAD(vis)
 	   + y*LIBGGI_FB_R_STRIDE(vis)+x*sizeof(uint32)));

@@ -3,8 +3,8 @@
 
    Graphics library for GGI.
 
-   Copyright (C) 1997 Jason McMullan [jmcc@ggi-project.org]
-   Copyright (C) 1995 Andreas Beck [becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1995 Andreas Beck	[becka@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -26,90 +26,71 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin16lib.h"
 
-/********************************/
-/* draw/get/put a vertical line */
-/********************************/
-int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
+
+static inline void
+do_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	uint16 *ptr;
-	int w=LIBGGI_FB_W_STRIDE(vis)/2;
-	uint16 color=LIBGGI_GC_FGCOLOR(vis);
+	int stride = LIBGGI_FB_W_STRIDE(vis)/2;
+	uint16 color = LIBGGI_GC_FGCOLOR(vis);
 
-	/* Clipping */
-	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
-	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
-	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
-		y     +=diff;
-		height-=diff;
+	ptr = ((uint16 *)LIBGGI_CURWRITE(vis)) + y*stride + x;
+
+	for (; h > 0; h--, ptr += stride) {
+		*ptr = color; 
 	}
-	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
-		height=(LIBGGI_GC(vis)->clipbr.y)-y;
-	}
-
-	ptr=((uint16 *)LIBGGI_CURWRITE(vis))+y*w+x;
-
-	for(;height>0;height--,ptr+=w) 
-		*ptr=color; 
-	
-	return 0;
 }
 
-int GGIdrawvline_nc(ggi_visual *vis,int x,int y,int height)
+
+int GGI_lin16_drawvline(ggi_visual *vis, int x, int y, int h)
 {
-	uint16 *ptr;
-	int w=LIBGGI_FB_W_STRIDE(vis)/2;
-	uint16 color=LIBGGI_GC_FGCOLOR(vis);
-
-	/* no Clipping */
-	ptr=((uint16 *)LIBGGI_CURWRITE(vis))+y*w+x;
-
-	for(;height>0;height--,ptr+=w) 
-		*ptr=color; 
+	LIBGGICLIP_XYH(vis, x, y, h);
 	
-	return 0;
-}
-
-int GGIputvline(ggi_visual *vis,int x,int y,int height,void *buffer)
-{
-	uint16 *ptr,*pixels=(uint16 *)buffer;
-	int w=LIBGGI_FB_W_STRIDE(vis)/2;
-
-	/* Clipping */
-	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
-	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
-	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
-		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
-		y     +=diff;
-		height-=diff;
-		buffer =((uint16 *)buffer)+diff;
+	if (h > 0) {
+		do_drawvline(vis, x, y, h);
 	}
-	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
-		height=(LIBGGI_GC(vis)->clipbr.y)-y;
-	}
-
-	ptr=((uint16 *)LIBGGI_CURWRITE(vis))+y*w+x;
-
-	for(;height>0;height--,ptr+=w) 
-		*ptr=*(pixels++); 
 	
 	return 0;
 }
 
-int GGIgetvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_lin16_drawvline_nc(ggi_visual *vis, int x, int y, int h)
 {
-	uint16 *ptr,*pixels=(uint16 *)buffer;
-	int w=LIBGGI_FB_R_STRIDE(vis)/2;
+	do_drawvline(vis, x, y, h);
 
-	if (x<0||y<0||x>=LIBGGI_VIRTX(vis)||y+height>LIBGGI_VIRTY(vis)) return -1;
+	return 0;
+}
 
-	ptr=((uint16 *)LIBGGI_CURREAD(vis))+y*w+x;
+int GGI_lin16_putvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	uint16 *ptr, *buf16 = buffer;
+	int stride = LIBGGI_FB_W_STRIDE(vis)/2;
 
-	for(;height>0;height--,ptr+=w) 
-		*(pixels++)=*ptr; 
+	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf16, );
+
+	if (h <= 0) return 0;
+
+	ptr = ((uint16 *)LIBGGI_CURWRITE(vis)) + y*stride + x;
+
+	for(; h > 0; h--, ptr += stride) {
+		*ptr = *(buf16++); 
+	}
 	
 	return 0;
 }
 
+int GGI_lin16_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
+{
+	uint16 *ptr, *buf16;
+	int stride = LIBGGI_FB_R_STRIDE(vis)/2;
+
+	ptr = ((uint16 *)LIBGGI_CURREAD(vis)) + y*stride + x;
+	buf16  = buffer;
+
+	for (; h > 0; h--, ptr += stride) {
+		*(buf16++) = *ptr; 
+	}
+	
+	return 0;
+}

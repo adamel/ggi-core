@@ -28,36 +28,38 @@
 
 #include "lin16lib.h"
 
-int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
+
+int GGIdlinit(ggi_visual *visual, const char *args, void *argptr)
 {
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe = _ggi_default_setreadframe;
+	visual->opdraw->setreadframe  = _ggi_default_setreadframe;
 	visual->opdraw->setwriteframe = _ggi_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->putpixel_nc=GGIputpixel_nc;
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->getpixel=GGIgetpixel;
+	visual->opdraw->drawpixel_nc	= GGI_lin16_drawpixel_nc;
+	visual->opdraw->drawpixel	= GGI_lin16_drawpixel;
+	visual->opdraw->putpixel_nc	= GGI_lin16_putpixel_nc;
+	visual->opdraw->putpixel	= GGI_lin16_putpixel;
+	visual->opdraw->getpixel	= GGI_lin16_getpixel;
 
-	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
-	visual->opdraw->puthline=GGIputhline;
-	visual->opdraw->gethline=GGIgethline;
+	visual->opdraw->drawhline	= GGI_lin16_drawhline;
+	visual->opdraw->drawhline_nc	= GGI_lin16_drawhline_nc;
+	visual->opdraw->puthline	= GGI_lin16_puthline;
+	visual->opdraw->gethline	= GGI_lin16_gethline;
 
-	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
-	visual->opdraw->putvline=GGIputvline;
-	visual->opdraw->getvline=GGIgetvline;
+	visual->opdraw->drawvline	= GGI_lin16_drawvline;
+	visual->opdraw->drawvline_nc	= GGI_lin16_drawvline_nc;
+	visual->opdraw->putvline	= GGI_lin16_putvline;
+	visual->opdraw->getvline	= GGI_lin16_getvline;
 
-	visual->opdraw->drawline=GGIdrawline;
+	visual->opdraw->drawline	= GGI_lin16_drawline;
 
-	visual->opdraw->putbox=GGI_lin16_putbox;
-	visual->opdraw->copybox=GGIcopybox;
+	visual->opdraw->drawbox		= GGI_lin16_drawbox;
+	visual->opdraw->putbox		= GGI_lin16_putbox;
+	visual->opdraw->copybox		= GGI_lin16_copybox;
 
 	return GGI_DL_OPDRAW;
 }

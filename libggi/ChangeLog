@@ -1,3 +1,15 @@
+1999-03-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/kgi/*.c:
+	Handle multiframe visuals properly.
+
+	* default/linear_*/*:
+	Use the readframe as source for copybox.
+	Optimizations and cleanups.
+
+	* include/ggi/internal/ggi-dl.h:
+	Added working clipping macros.
+
 1999-02-27 Andrew Apted [andrew@ggi-project.org]
 
 	* display/fbdev/pan.c:

@@ -27,9 +27,6 @@
 
 #include <ggi/internal/ggi-dl.h>
 
-ggifunc_setreadframe	GGI_default_setreadframe;
-ggifunc_setwriteframe	GGI_default_setwriteframe;
-
 ggifunc_putc		GGI_lin16_putc;
 
 ggifunc_drawpixel_nc	GGI_lin16_drawpixel_nc;
@@ -51,4 +48,5 @@ ggifunc_getvline	GGI_lin16_getvline;
 ggifunc_drawline	GGI_lin16_drawline;
 
 ggifunc_copybox		GGI_lin16_copybox;
+ggifunc_drawbox		GGI_lin16_drawbox;
 ggifunc_putbox		GGI_lin16_putbox;

@@ -26,35 +26,38 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin24lib.h"
+
 
 int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
 	/* Frame handling
 	 */
 
-	visual->opdraw->setreadframe = _ggi_default_setreadframe;
+	visual->opdraw->setreadframe  = _ggi_default_setreadframe;
 	visual->opdraw->setwriteframe = _ggi_default_setwriteframe;
 	
 	/* Generic drawing
 	 */
-	visual->opdraw->drawpixel_nc=GGIdrawpixel_nc;
-	visual->opdraw->drawpixel=GGIdrawpixel;
-	visual->opdraw->putpixel_nc=GGIputpixel_nc;
-	visual->opdraw->putpixel=GGIputpixel;
-	visual->opdraw->getpixel=GGIgetpixel;
+	visual->opdraw->drawpixel_nc	= GGI_lin24_drawpixel_nc;
+	visual->opdraw->drawpixel	= GGI_lin24_drawpixel;
+	visual->opdraw->putpixel_nc	= GGI_lin24_putpixel_nc;
+	visual->opdraw->putpixel	= GGI_lin24_putpixel;
+	visual->opdraw->getpixel	= GGI_lin24_getpixel;
 
-	visual->opdraw->drawhline_nc=GGIdrawhline_nc;
-	visual->opdraw->drawhline=GGIdrawhline;
-	visual->opdraw->puthline=GGIputhline;
-	visual->opdraw->gethline=GGIgethline;
+	visual->opdraw->drawhline_nc	= GGI_lin24_drawhline_nc;
+	visual->opdraw->drawhline	= GGI_lin24_drawhline;
+	visual->opdraw->puthline	= GGI_lin24_puthline;
+	visual->opdraw->gethline	= GGI_lin24_gethline;
 
-	visual->opdraw->drawvline_nc=GGIdrawvline_nc;
-	visual->opdraw->drawvline=GGIdrawvline;
-	visual->opdraw->putvline=GGIputvline;
-	visual->opdraw->getvline=GGIgetvline;
+	visual->opdraw->drawvline_nc	= GGI_lin24_drawvline_nc;
+	visual->opdraw->drawvline	= GGI_lin24_drawvline;
+	visual->opdraw->putvline	= GGI_lin24_putvline;
+	visual->opdraw->getvline	= GGI_lin24_getvline;
 
-	visual->opdraw->copybox=GGIcopybox;
+	visual->opdraw->drawbox		= GGI_lin24_drawbox;
+	visual->opdraw->putbox		= GGI_lin24_putbox;
+	visual->opdraw->copybox		= GGI_lin24_copybox;
 
 	return GGI_DL_OPDRAW;
 }

@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Graphics library for GGI. Pixels.
+   LibGGI linear 4 - copybox
 
    Copyright (C) 1997 Jason McMullan   [jmcc@ggi-project.org]
 
@@ -29,19 +29,19 @@
 
 #include "lin4lib.h"
 
-/*****************************************/
-/* 4-bpp screen->screen rectangular copy */
-/*****************************************/
 
-int GGI_lin4_copybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
+int
+GGI_lin4_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	uint8 *obox,*nbox;
-	int linew=LIBGGI_FB_W_STRIDE(vis);
+	uint8 *src, *dest;
+	int linew = LIBGGI_FB_W_STRIDE(vis);
 	int line;
 	int left, right;
 	
-	CHECKXYWH(vis,x,y,w,h);
-	CHECKXYWH(vis,nx,ny,w,h);
+	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
+
+	/* Check if there's anything to copy */
+	if (w <= 0 || h <= 0) return 0;
 	
 	/* if x is odd, left pixel dangles. */
 	/* if x is odd and w is even, right dangles. */
@@ -52,39 +52,42 @@ int GGI_lin4_copybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	w -= left + right;
 	
 	if (ny < y) {
-
-		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+y*linew+(x>>1);
-		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+ny*linew+(nx>>1);
+		src  = (uint8 *)LIBGGI_CURWRITE(vis) + y*linew  + (x/2);
+		dest = (uint8 *)LIBGGI_CURWRITE(vis) + ny*linew + (nx/2);
 		if (left) {
-			nbox++; obox++;
+			dest++;
+			src++;
 		}
-		for (line=0;line<h;line++,obox+=linew,nbox+=linew) {
-			
-			if (left)
-				*(nbox-1) = (*(nbox-1) & 0xF0) | *(obox-1);
-			
-			memmove(nbox,obox,w>>1);
-			
-			if (right)
-				*(nbox+w) = (*(nbox+w) & 0x0F) | (*(obox+w) << 4);
+		for (line=0; line < h; line++, src += linew, dest += linew) {
+			if (left) {
+				*(dest-1) = (*(dest-1) & 0xF0) | *(src-1);
+			}
+			memmove(dest, src, w/2);
+			if (right) {
+				*(dest+w) = (*(dest+w) & 0x0F)
+					| (*(src+w) << 4);
+			}
 		}
-		
 	} else {
-		obox=(uint8 *)(LIBGGI_CURWRITE(vis))+(y+h-1)*linew+(x>>1);
-		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+(ny+h-1)*linew+(nx>>1);
+		src  = (uint8 *)LIBGGI_CURWRITE(vis) + (y+h-1)*linew + (x/2);
+		dest = (uint8 *)LIBGGI_CURWRITE(vis) + (ny+h-1)*linew+ (nx/2);
 		if (left) {
-			nbox++; obox++;
+			dest++;
+			src++;
 		}
-		for (line=0;line<h;line++,obox-=linew,nbox-=linew) {
-
-			if (left)
-				*(nbox-1) = (*(nbox-1) & 0xF0) | *(obox-1);
-			
-			memmove(nbox,obox,w>>1);
-			
-			if (right)
-				*(nbox+w) = (*(nbox+w) & 0x0F) | (*(obox+w) << 4);
+		for (line=0; line < h; line++, src -= linew, dest -= linew) {
+			if (left) {
+				*(dest-1) = (*(dest-1) & 0xF0) | *(src-1);
+			}
+			memmove(dest, src, w/2);
+			if (right) {
+				*(dest+w) = (*(dest+w) & 0x0F)
+					| (*(src+w) << 4);
+			}
 		}
 	}
+
 	return 0;
 }
+
+

@@ -31,83 +31,85 @@
 /********************************/
 /* draw/get/put a vertical line */
 /********************************/
-int GGI_lin4_drawvline(ggi_visual *vis,int x,int y,int height)
+
+static inline void
+do_drawvline(ggi_visual *vis, int x, int y, int h)
 {
 	uint8 *ptr;
-	int w=LIBGGI_FB_W_STRIDE(vis);
+	int stride = LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
-	uint8 color=LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
+	uint8 color = LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
 	uint8 mask = 0x0f << shift;
+
+	ptr = (uint8*)LIBGGI_CURWRITE(vis) + y*((stride+x)/2);
+
+	for(; h > 0; h--, ptr += stride) {
+		*ptr = color | (*ptr & mask);
+	}
 	
-	CHECKXYH(vis,x,y,height);
+}
 
-	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+y*((w+x)>>1);
+int GGI_lin4_drawvline(ggi_visual *vis, int x, int y, int h)
+{
+	LIBGGICLIP_XYH(vis, x, y, h);
+	
+	if (h > 0) {
+		do_drawvline(vis, x, y, h);
+	}
 
-	for(;height>0;height--,ptr+=w) 
-		*ptr=color | (*ptr & mask); 
+	return 0;
+}
+
+int GGI_lin4_drawvline_nc(ggi_visual *vis,int x,int y,int h)
+{
+	do_drawvline(vis, x, y, h);
 	
 	return 0;
 }
 
-int GGI_lin4_drawvline_nc(ggi_visual *vis,int x,int y,int height)
+int GGI_lin4_putvline(ggi_visual *vis,int x,int y,int h,void *buffer)
 {
-	uint8 *ptr;
-	int w=LIBGGI_FB_W_STRIDE(vis);
-	uint8 shift = (x & 0x01) << 2;
-	uint8 color=LIBGGI_GC_FGCOLOR(vis) >> (shift^4);
-	uint8 mask = 0x0f << shift;
-	
-	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+y*((w+x)>>1);
-
-	for(;height>0;height--,ptr+=w) 
-		*ptr=color | (*ptr & mask); 
-	
-	return 0;
-}
-
-int GGI_lin4_putvline(ggi_visual *vis,int x,int y,int height,void *buffer)
-{
-	uint8 *ptr,*pixels=(uint8 *)buffer;
-	int w=LIBGGI_FB_W_STRIDE(vis);
+	uint8 *ptr,*buf8=(uint8 *)buffer;
+	int stride=LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
 	uint8 mask = 0x0f << shift;
 	uint8 antishift = shift ^ 4;
 	
-	CHECKXYH(vis,x,y,height);
+	LIBGGICLIP_XYH_BUFMOD(vis, x, y, h, buf8, /2);
 
-	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_CURWRITE(vis)+y*((stride+x)>>1);
 
-	for(; height > 1; height-=2, ptr+=(w<<1)) {
-		*ptr=(*pixels >> shift) | (*ptr & mask);
-		*(ptr+w) = (*(pixels++) << antishift) | (*(ptr+w) & mask);
+	for(; h > 1; h-=2, ptr+=(stride<<1)) {
+		*ptr=(*buf8 >> shift) | (*ptr & mask);
+		*(ptr+stride) = (*(buf8++) << antishift) | (*(ptr+stride) & mask);
 	}
 	
-	if (height) {
-		*ptr=(*pixels >> shift) | (*ptr & mask);
+	if (h) {
+		*ptr=(*buf8 >> shift) | (*ptr & mask);
 	}
 		
 	return 0;
 }
 
-int GGI_lin4_getvline(ggi_visual *vis,int x,int y,int height,void *buffer)
+int GGI_lin4_getvline(ggi_visual *vis,int x,int y,int h,void *buffer)
 {
-	uint8 *ptr,*pixels=(uint8 *)buffer;
-	int w=LIBGGI_FB_W_STRIDE(vis);
+	uint8 *ptr,*buf8=(uint8 *)buffer;
+	int stride=LIBGGI_FB_W_STRIDE(vis);
 	uint8 shift = (x & 0x01) << 2;
 	uint8 mask = 0x0f << shift;
 	uint8 antishift = shift ^ 4;
 	
-	ptr=(uint8 *)LIBGGI_CURREAD(vis)+y*((w+x)>>1);
+	ptr=(uint8 *)LIBGGI_CURREAD(vis)+y*((stride+x)>>1);
 
 	/* Warning: unnecessary bit operations ahead! */
-	for (; height > 1; height-=2, ptr+=w<<1) {
-		*pixels = ((*ptr & mask) << shift) | ((*(ptr+w) & mask) >> antishift);
+	for (; h > 1; h-=2, ptr+=stride<<1) {
+		*buf8 = ((*ptr & mask) << shift) | ((*(ptr+stride) & mask) >> antishift);
 	}
 	
 	/* Here we can't lazily stick the extra pixel into the buffer, since
 	 * it might be off the screen. */
-	if (height) {
-		*pixels = ((*ptr & mask) << shift);
+	if (h) {
+		*buf8 = ((*ptr & mask) << shift);
 	}
 	
 	return 0;

@@ -4,6 +4,6 @@ LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EX
 
 sublib_LTLIBRARIES = linear_24.la
 
-linear_24_la_SOURCES = copybox.c hline.c pixel.c visual.c vline.c
+linear_24_la_SOURCES = box.c copybox.c hline.c pixel.c visual.c vline.c
 
 sublibdir = ${libdir}/ggi/default
