@@ -49,7 +49,7 @@ static void add_key_event(gii_input_t inp, int key, ggi_event_mask type)
 		case AA_LEFT:		key = GIIK_Left;
 		case AA_RIGHT:		key = GIIK_Right;
 		case AA_BACKSPACE:	key = GIIUC_BackSpace;
-		case AA_ESC:		key = GIIUC_Esacape;
+		case AA_ESC:		key = GIIUC_Escape;
 		/*default:		key = LATIN_KEY(key);*/
 	}
 
