@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <errno.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
@@ -76,7 +77,7 @@ int GGI_X_flush(ggi_visual *vis)
 	int x;
 
 /*	DPRINT("TryLock %p !\n",xhook->XLibLock.m);*/
-	if (x=_ggiTryLock(xhook->XLibLock))
+	if ((x=_ggiTryLock(xhook->XLibLock)) != 0)
 	{
 		DPRINT("TRYLOCK fail %d !\n",x);
 		printf("FIXME!!! - TryLock is wrong here!\n");

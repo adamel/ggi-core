@@ -26,6 +26,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <errno.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include "vgavisual.h"
