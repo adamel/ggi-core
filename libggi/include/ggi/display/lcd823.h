@@ -33,7 +33,6 @@
 ggifunc_getmode		GGI_lcd823_getmode;
 ggifunc_setmode		GGI_lcd823_setmode;
 ggifunc_checkmode	GGI_lcd823_checkmode;
-ggifunc_resetmode	GGI_lcd823_resetmode;
 ggifunc_getapi		GGI_lcd823_getapi;
 ggifunc_setflags	GGI_lcd823_setflags;
 		
