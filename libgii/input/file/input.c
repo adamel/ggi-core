@@ -67,7 +67,7 @@ is_event_ready(gii_input *inp)
 	struct timeval tv;
 	long milli_here, milli_file;
 
-	gettimeofday(&tv, NULL);
+	ggCurTime(&tv);
 
 	milli_here = (tv.tv_sec  - priv->start_here.tv_sec)  * 1000 +
 	             (tv.tv_usec - priv->start_here.tv_usec) / 1000;
@@ -242,7 +242,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENODEVICE;
 	}
 	
-	gettimeofday(&tv, NULL);
+	ggCurTime(&tv);
 
 	priv->start_here = tv;
 	priv->start_file = priv->event.any.time;
