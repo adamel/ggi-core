@@ -209,7 +209,7 @@ mouse protocol data from it.
      <term><literal/imps2/</term>
      <term><literal>IMPS/2</literal></term>
      <listitem><para>
-      PS/2 IntelliMouse and compatible.
+      PS/2 IntelliMouse and compatible (not USB, see lnxusb for that.)
      </para></listitem>
     </varlistentry>
     
