@@ -1,3 +1,12 @@
+1999-09-08 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for linux/major.h.
+	Fixed check for new/old Linux fbdev.
+
+	* display/fbdev/visual.c:
+	Fixed compilation on old fbdev.
+
 1999-09-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
