@@ -13,6 +13,24 @@
 @USLEEP_INCLUDE1@
 @USLEEP_INCLUDE2@
 
+#ifndef __WIN32__
+#if defined(__CYGWIN32__) || \
+    defined(__CYGWIN__)   || \
+    defined(__MINGW32__)  || \
+    defined(__MINGW__)
+#define __WIN32__
+#endif
+#endif /* ! __WIN32__ */
+
+#ifdef __WIN32__
+#define EXPORTVAR	__declspec(dllexport)
+#define IMPORTVAR	extern __declspec(dllimport)
+#else
+#define EXPORTVAR	/* empty */
+#define IMPORTVAR	extern
+#endif
+
+
 typedef signed @GGI_8@		sint8;
 typedef unsigned @GGI_8@		uint8;
 
