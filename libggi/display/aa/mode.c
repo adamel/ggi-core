@@ -230,7 +230,8 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 	struct aa_hardware_params ap = aa_defparams;
 	int nx, ny, err;
 
-	if(err=_GGIcursorycheckmode(vis, tm)) {
+	err = _GGIcursorycheckmode(vis, tm);
+	if (err) {
 		GGIDPRINT_MODE("display-aa: setmode: cursory checkmode failed\n");
 		return err;
 	}
