@@ -47,7 +47,7 @@ user, which affect the behaviour of LibGII:
         This setting does not affect LibGGI visuals automatically
 	opening inputs. Use the ``GGI_INPUTx`` variable instead.
 
-`GII_DEBUG`
+`GGI_DEBUG`
     The debug level for LibGII:
 
     - 0 or unset : debug output is off; debugging is off
