@@ -66,7 +66,7 @@ extern int GGI_vcsa_resetmode(ggi_visual *vis);
 
 static int which_console(void)
 {
-	int fd; 
+	int fd;
 	struct vt_stat vtinfo;
 
 	fd = open("/dev/tty", O_RDWR);
@@ -83,7 +83,7 @@ static int which_console(void)
 		close(fd);
 		return -1;
 	}
-	
+
 	close(fd);
 
 	return vtinfo.v_active;
@@ -94,33 +94,41 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	ggi_vcsa_priv *priv;
 	gg_option options[NUM_OPTS];
+	gii_input *inp;
 	char filename[80];
 	unsigned char buf[4];
 	int vt = -1;
-	gii_input *inp;
+	int err = GGI_ENOMEM;
 
-	GGIDPRINT("display-vcsa: GGIdlinit start.\n");
+	GGIDPRINT_MISC("display-vcsa: GGIdlinit start.\n");
 
 	memcpy(options, optlist, sizeof(options));
 
 	if (getenv("GGI_VCSA_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_VCSA_OPTIONS"),
-			options, NUM_OPTS) == NULL) {
-			fprintf(stderr, "display-vcsa: error in "
-				"$GGI_VCSA_OPTIONS.\n");
+				   options, NUM_OPTS) == NULL) {
+			fprintf(stderr,
+				"display-vcsa: error in $GGI_VCSA_OPTIONS.\n");
 			return GGI_EARGINVAL;
 		}
 	}
 
 	if (args) {
-		args = ggParseOptions((char *)args, options,
-				NUM_OPTS);
+		args = ggParseOptions((char *)args, options, NUM_OPTS);
 		if (args == NULL) {
-			fprintf(stderr, "display-vcsa: error in "
-				"arguments.\n");
+			fprintf(stderr, "display-vcsa: error in arguments.\n");
 			return GGI_EARGINVAL;
 		}
 	}
+
+ 	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(ggi_vcsa_priv));
+	if (priv == NULL) return GGI_ENOMEM;
+
+	LIBGGI_GC(vis) = malloc(sizeof(ggi_gc));
+	if (LIBGGI_GC(vis) == NULL){
+		goto out_freepriv;
+	}
+
 
 	/* handle args */
 	filename[0] = '\0';
@@ -133,17 +141,18 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		strncpy(filename, args, 79);
 	}
 
+	err = GGI_ENODEVICE;
 	/* work out which console we're on */
 	if (filename[0] == '\0') {
 		vt = which_console();
 		if (vt < 0) {
-			return GGI_ENODEVICE;
+			goto out_freegc;
 		}
 		sprintf(filename, "/dev/vcsa%d", vt);
 	}
-	
+
 	/* now open the vcsa device */
-	GGIDPRINT("display-vcsa: Using file `%s'.\n", filename);
+	GGIDPRINT_MISC("display-vcsa: Using file `%s'.\n", filename);
 
 	LIBGGI_FD(vis) = open(filename, O_RDWR);
 
@@ -155,18 +164,15 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 		if (LIBGGI_FD(vis) < 0) {
 			perror("display-vcsa: Couldn't open vcsa device");
-			return GGI_ENODEVICE;
+			goto out_freegc;
 		}
 	}
 
 	/* read vcsa dimensions */
 	if (read(LIBGGI_FD(vis), buf, 4) < 4) {
 		perror("display-vcsa: Couldn't read vcsa device");
-		close(LIBGGI_FD(vis));
-		return GGI_ENODEVICE;
+		goto out_closefd;
 	}
-
- 	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(ggi_vcsa_priv));
 
 	priv->width  = buf[1];
 	priv->height = buf[0];
@@ -182,7 +188,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	if (toupper(options[OPT_NOMOUSE].result[0]) != 'N') {
 		priv->inputs &= ~VCSA_INP_MOUSE;
 	}
-	
+
 	if (toupper(options[OPT_ASCII].result[0]) != 'N') {
 		priv->flags |= VCSA_FLAG_ASCII;
 	}
@@ -203,9 +209,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 		if (vis->input == NULL) {
 			fprintf(stderr, "display-vcsa: Couldn't open kbd.\n");
-			close(LIBGGI_FD(vis));
-			free(priv);
-			return GGI_ENODEVICE;
+			goto out_closefd;
 		}
 	}
 	if (priv->inputs & VCSA_INP_MOUSE) {
@@ -214,8 +218,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
 	}
-	
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	/* mode management */
 	vis->opdisplay->getmode   = GGI_vcsa_getmode;
@@ -223,23 +225,31 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	vis->opdisplay->checkmode = GGI_vcsa_checkmode;
 	vis->opdisplay->getapi    = GGI_vcsa_getapi;
 	vis->opdisplay->setflags  = GGI_vcsa_setflags;
-		
-	GGIDPRINT("display-vcsa: GGIdlinit success.\n");
+
+	GGIDPRINT_MISC("display-vcsa: GGIdlinit success.\n");
 
 	*dlret = GGI_DL_OPDISPLAY;
 	return 0;
+
+  out_closefd:
+	close(LIBGGI_FD(vis));
+  out_freegc:
+	free(LIBGGI_GC(vis));
+  out_freepriv:
+	free(priv);
+
+	return err;
 }
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_vcsa_priv *priv = VCSA_PRIV(vis);
 
-	GGIDPRINT("display-vcsa: GGIdlcleanup start.\n");
+	GGIDPRINT_MISC("display-vcsa: GGIdlcleanup start.\n");
 
 	if (LIBGGI_FD(vis) >= 0) {
-
 		GGI_vcsa_resetmode(vis);
-		
+
 		if (vis->input != NULL) {
 			giiClose(vis->input);
 			vis->input = NULL;
@@ -252,7 +262,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	free(LIBGGI_GC(vis));
 	free(priv);
 
-	GGIDPRINT("display-vcsa: GGIdlcleanup done.\n");
+	GGIDPRINT_MISC("display-vcsa: GGIdlcleanup done.\n");
 
 	return 0;
 }
