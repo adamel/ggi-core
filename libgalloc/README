@@ -5,7 +5,7 @@
 Introduction
 ============
 
-LibGGIGAlloc is a LibGGI extension meant to act as a central 
+LibGAlloc is a LibGGI extension meant to act as a central 
 management point for allocation of target resources used
 by other extensions.  LibGAlloc is intended to be minimalistic,
 and only will be involved when target/extension combinations
