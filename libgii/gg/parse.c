@@ -49,7 +49,7 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 	while (fgets(line, MAX_LINELEN, fp) != NULL) {
 		int i;
 		for (i = 0; optnames[i] != NULL; i++) {
-			char *tmpptr, *lineptr = line;
+			char *tmpptr, *endptr, *lineptr = line;
 			int len = strlen(optnames[i]);
 			
 			SKIPWHITE(lineptr);
@@ -62,13 +62,16 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 			if (*lineptr == '\0' || *lineptr == COMMENT_CHAR) {
 				continue;
 			}
-			tmpptr = lineptr;
-#if 0
-			SKIPNONWHITE(tmpptr);
-#endif
-			SKIPTOEND(tmpptr);
-			*tmpptr = '\0';
-			if ((tmpptr - lineptr) + 1 > ressize) {
+
+			endptr = tmpptr = lineptr;
+			while (*tmpptr != '\0' && *tmpptr != COMMENT_CHAR) {
+				SKIPNONWHITE(tmpptr);
+				endptr = tmpptr;
+				SKIPWHITE(tmpptr);
+			}
+
+			*endptr = '\0';
+			if ((endptr - lineptr) + 1 > ressize) {
 				return GGI_ENOMEM;
 			}
 			strcpy(results[i], lineptr);
