@@ -27,8 +27,10 @@
 
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
-
-	for (i=LIBGGI_APPLIST(vis)->num-1; i >= 0; i--) {
+	int first = vis->app_dbs.first_targetbuf;
+	int last = vis->app_dbs.last_targetbuf;
+	
+	for (i = (last - first); i >= 0; i--) {
 
 		if (xhook->ximage_list[i])
 			XDestroyImage(xhook->ximage_list[i]);
@@ -43,7 +45,7 @@ void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 		}
 #endif
 
-		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i+first);
 	}
 	
 	xhook->ximage = NULL;
