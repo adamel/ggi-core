@@ -76,18 +76,13 @@ static int which_console(void)
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
-	VcsaHook *vv;
+	VcsaHook *priv;
 	char filename[80];
 	unsigned char buf[4];
-	int vt;
+	int vt = -1;
 	gii_input *inp;
 
 	GGIDPRINT("display-vcsa: GGIdlinit start.\n");
-
-	vv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(VcsaHook));
-	
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-
 
 	if (getenv("GGI_VCSA_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_VCSA_OPTIONS"),
@@ -95,7 +90,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			
 			fprintf(stderr, "display-vcsa: error in "
 				"$GGI_VCSA_OPTIONS.\n");
-			free(vv);
 			return GGI_DL_ERROR;
 		}
 	}
@@ -108,7 +102,6 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			
 			fprintf(stderr, "display-vcsa: error in "
 				"arguments.\n");
-			free(vv);
 			return GGI_DL_ERROR;
 		}
 	}
@@ -116,39 +109,18 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	/* handle args */
 	
-	filename[0] = 0;
+	filename[0] = '\0';
 	while (args && *args && isspace(*args)) {
 		args++;
 	}
 
 	if (args && *args) {
-		filename[79] = 0;
+		filename[79] = '\0';
 		strncpy(filename, args, 79);
-	}
-	
-	vv->inputs = VCSA_INP_KBD | VCSA_INP_MOUSE;
-
-	if (toupper(vcsa_options[0].result[0]) != 'N') {
-		vv->inputs = 0;
-	}
-	if (toupper(vcsa_options[1].result[0]) != 'N') {
-		vv->inputs &= ~VCSA_INP_KBD;
-	}
-	if (toupper(vcsa_options[2].result[0]) != 'N') {
-		vv->inputs &= ~VCSA_INP_MOUSE;
-	}
-	
-	vv->flags = 0;
-
-	if (toupper(vcsa_options[3].result[0]) != 'N') {
-		vv->flags |= VCSA_FLAG_ASCII;
-	}
-	if (toupper(vcsa_options[4].result[0]) != 'N') {
-		vv->flags |= VCSA_FLAG_SHADE;
 	}
 
 	/* work out which console we're on */
-	if (filename[0] == 0) {
+	if (filename[0] == '\0') {
 		vt = which_console();
 		if (vt < 0) {
 			return GGI_DL_ERROR;
@@ -162,21 +134,47 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	LIBGGI_FD(vis) = open(filename, O_RDWR);
 
 	if (LIBGGI_FD(vis) < 0) {
-		perror("display-vcsa: Couldn't open vcsa device");
-		free(vv);
-		return GGI_DL_ERROR;
+		if (vt > -1) {
+			/* Try devfs style device */
+			sprintf(filename, "/dev/vcc/a%d", vt);
+			LIBGGI_FD(vis) = open(filename, O_RDWR);
+		}
+		if (LIBGGI_FD(vis) < 0) {
+			perror("display-vcsa: Couldn't open vcsa device");
+			return GGI_DL_ERROR;
+		}
 	}
 
 	/* read vcsa dimensions */
 	if (read(LIBGGI_FD(vis), buf, 4) < 4) {
 		perror("display-vcsa: Couldn't read vcsa device");
 		close(LIBGGI_FD(vis));
-		free(vv);
 		return GGI_DL_ERROR;
 	}
 
-	vv->width  = buf[1];
-	vv->height = buf[0];
+ 	priv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(VcsaHook));
+
+	priv->width  = buf[1];
+	priv->height = buf[0];
+	priv->inputs = VCSA_INP_KBD | VCSA_INP_MOUSE;
+	priv->flags = 0;
+
+	if (toupper(vcsa_options[0].result[0]) != 'N') {
+		priv->inputs = 0;
+	}
+	if (toupper(vcsa_options[1].result[0]) != 'N') {
+		priv->inputs &= ~VCSA_INP_KBD;
+	}
+	if (toupper(vcsa_options[2].result[0]) != 'N') {
+		priv->inputs &= ~VCSA_INP_MOUSE;
+	}
+	
+	if (toupper(vcsa_options[3].result[0]) != 'N') {
+		priv->flags |= VCSA_FLAG_ASCII;
+	}
+	if (toupper(vcsa_options[4].result[0]) != 'N') {
+		priv->flags |= VCSA_FLAG_SHADE;
+	}
 
 	/* move cursor somewhere relatively out of the way */
         buf[2] = buf[1];  /* cursor_x */
@@ -186,24 +184,25 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	write(LIBGGI_FD(vis), buf, 4);
 
 	/* Open keyboard and mouse input */
-
-	if (vv->inputs & VCSA_INP_KBD) {
+	if (priv->inputs & VCSA_INP_KBD) {
 		vis->input = giiOpen("input-linux-kbd", NULL);
 
 		if (vis->input == NULL) {
 			fprintf(stderr, "display-vcsa: Couldn't open kbd.\n");
 			close(LIBGGI_FD(vis));
-			free(vv);
+			free(priv);
 			return GGI_DL_ERROR;
 		}
 	}
-	if (vv->inputs & VCSA_INP_MOUSE) {
+	if (priv->inputs & VCSA_INP_MOUSE) {
 		inp = giiOpen("linux-mouse:file", &args, NULL);
 		if (inp != NULL) {
 			vis->input = giiJoinInputs(vis->input, inp);
 		}
 	}
 	
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+
 	/* mode management */
 	vis->opdisplay->getmode   = GGI_vcsa_getmode;
 	vis->opdisplay->setmode   = GGI_vcsa_setmode;
@@ -218,7 +217,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	VcsaHook *vv = VCSA_HOOK(vis);
+	VcsaHook *priv = VCSA_HOOK(vis);
 
 	GGIDPRINT("display-vcsa: GGIdlcleanup start.\n");
 
@@ -236,7 +235,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	}
 
 	free(LIBGGI_GC(vis));
-	free(vv);
+	free(priv);
 
 	GGIDPRINT("display-vcsa: GGIdlcleanup done.\n");
 

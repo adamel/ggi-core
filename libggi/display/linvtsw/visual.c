@@ -298,10 +298,15 @@ vtswitch_open(ggi_visual *vis)
 
 	priv->vtfd = open(filename, O_WRONLY);
 	if (priv->vtfd < 0) {
-		fprintf(stderr, "L/vtswitch: open %s: %s\n",
-			filename, strerror(errno));
-		priv->vtfd = -1;
-		return -1;
+		/* Try devfs style device */
+		sprintf(filename, "/dev/vc/%d", priv->vthandling.vtnum);
+		priv->vtfd = open(filename, O_WRONLY);
+		if (priv->vtfd < 0) {
+			fprintf(stderr, "L/vtswitch: open %s: %s\n",
+				filename, strerror(errno));
+			priv->vtfd = -1;
+			return -1;
+		}
 	}
 
         if (ioctl(priv->vtfd, VT_GETSTATE, &vt_state) < 0) {

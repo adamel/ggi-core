@@ -55,7 +55,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	GrHwConfiguration hwconf;
 	int currentcard = 0;
 	struct glide_hooks *priv;
-	char strbuf[64];
+	char strbuf[32];
 	const char *inputname;
 	char *str;
 	int vtnum = -1;
@@ -121,8 +121,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		    != NULL) {
 			vtnum = vtswarg.vtnum;
 		}
-		if (vtswarg.vtnum != -1) {
-			sprintf(strbuf, "%s:/dev/tty%d", inputname, vtnum);
+		if (vtnum != -1) {
+			sprintf(strbuf, "linux-kbd:/dev/tty%d", vtnum);
 			inputname = strbuf;
 		}
 		on_linux_cons = 1;
@@ -133,10 +133,17 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	/* Open keyboard and mouse input */
 	vis->input = giiOpen(inputname, NULL);
 	if (vis->input == NULL) {
-		fprintf(stderr, "display-glide: Couldn't open input.\n");
-		free(LIBGGI_GC(vis));
-		free(priv);
-		return GGI_DL_ERROR;
+		if (vtnum != -1) {
+			sprintf(strbuf, "linux-kbd:/dev/vc/%d", vtnum);
+			vis->input = giiOpen(inputname, NULL);
+		}
+		if (vis->input == NULL) {
+			fprintf(stderr,
+				"display-glide: Couldn't open input.\n");
+			free(LIBGGI_GC(vis));
+			free(priv);
+			return GGI_DL_ERROR;
+		}
 	}
 	if (on_linux_cons) {
 		if ((inp = giiOpen("linux-mouse:file", &args, NULL)) != NULL) {
