@@ -694,7 +694,7 @@ int GALLOC_Fbdev_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	reqlist = list[0];
 	req = handle[0];
-	rc = ggiGAIsPresent(reqlist, req);
+	rc = ggiGAFind(reqlist, req);
 	if (rc != GALLOC_OK) {
 		/* not in this list! */
 		return GALLOC_EUNAVAILABLE;

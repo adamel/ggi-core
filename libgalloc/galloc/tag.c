@@ -55,7 +55,7 @@ ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
 	ggiGA_resource_handle result = NULL;
 
 	LIB_ASSERT(handle != NULL);
-	LIB_ASSERT(ggiGAIsPresent(reslist, handle));
+	LIB_ASSERT(ggiGAFind(reslist, handle));
 
 	current = reslist;
 	while (current != NULL) {
@@ -84,7 +84,7 @@ ggiGA_resource_handle ggiGAFindNextTag(ggiGA_resource_list reslist,
 {
 	ggiGA_resource_handle current = NULL;
 
-	LIB_ASSERT(ggiGAIsPresent(reslist, handle) == GALLOC_OK);
+	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK);
 
 	current = reslist;
 	while (current != NULL) {
@@ -122,7 +122,7 @@ ggiGA_resource_handle ggiGAFindFirstTag(ggiGA_resource_list reslist,
 	if (reslist == NULL) return NULL;
 	if (handle == NULL) return NULL;
 
-	LIB_ASSERT(ggiGAIsPresent(reslist, handle) == GALLOC_OK);
+	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK);
 
 	current = reslist;
 	while (current != NULL) {
@@ -155,7 +155,7 @@ ggiGA_resource_handle ggiGAFindLastTag(ggiGA_resource_list reslist,
 	if (reslist == NULL) return NULL;
 	if (handle == NULL) return NULL;
 
-	LIB_ASSERT(ggiGAIsPresent(reslist, handle) == GALLOC_OK);
+	LIB_ASSERT(ggiGAFind(reslist, handle) == GALLOC_OK);
 
 	current = reslist;
 	while (current != NULL) {
@@ -206,39 +206,6 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 
 }	/* ggiGAFindCompoundByTag */
 
-
-int ggiGAIsLastTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
-{
-	ggiGA_resource_handle current = NULL;
-	ggiGA_resource_handle tag = NULL;
- 
-	LIB_ASSERT(handle != NULL);
-
-	if (ggiGA_TAG(handle) == 0) {
-		/* handle is not tagged */
-		return 1;
-	}	/* if */
-
-	current = reslist;
-	while (current != NULL)  {
-		if (ggiGAIsFailed(current)) goto cont;
-		if (current == handle) goto cont;
-
-		if (ggiGACompareTag(current, tag)) {
-			tag = current;
-			goto finish;
-		}	/* if */
-cont:
-		current = current->next;
-	}	/* while */
-
-	LIB_ASSERT(current == NULL);
-
-finish:
-	return (tag != NULL) ? 0 : 1;
-}	/* ggiGAIsLastTag */
-
-
 int ggiGASetTag(ggiGA_resource_handle handle, int tag)
 {
 	LIB_ASSERT(handle != NULL);
@@ -267,7 +234,7 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(reslist != NULL);
 
-	rc = ggiGAIsPresent(reslist, handle);
+	rc = ggiGAFind(reslist, handle);
 	if (rc != GALLOC_OK) return rc;
 
 	rc = ggiGAGetTag(handle);
@@ -305,7 +272,7 @@ int ggiGASetAutoTagCompound(ggiGA_resource_list reslist,
 
 	current = handle;
 
-	rc = ggiGAIsPresent(reslist, current);
+	rc = ggiGAFind(reslist, current);
 	if (rc != GALLOC_OK) return rc;
 	if (!ggiGAIsCompoundHead(current)) return GALLOC_EFAILED;
 

@@ -248,7 +248,7 @@ int ggiGAConvDot2(ggi_visual_t vis, enum ggiGA_coordbase cb,
 /* return-value GALLOC_OK indicates the present in the reslist.
  * return-value of != 0 indicates an error.
  */
-int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle);
+int ggiGAFind(ggiGA_resource_list list, ggiGA_resource_handle handle);
 
 
 /* This function allows a new resource management structure to be 

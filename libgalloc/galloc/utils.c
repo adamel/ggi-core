@@ -35,7 +35,7 @@
  * ggi/internal/galloc_ops.h headers, or in the API docs.
  */
 
-int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle)
+int ggiGAFind(ggiGA_resource_list list, ggiGA_resource_handle handle)
 {
 	ggiGA_resource_handle current = NULL;
 
@@ -50,7 +50,7 @@ int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle)
 
 	/* There was no such resource */
 	return GALLOC_EUNAVAILABLE;
-}	/* ggiGAIsPresent */
+}	/* ggiGAFind */
 
 ggiGA_resource_handle ggiGAPropsHandle(ggiGA_resource_list list, 
 				       ggiGA_resource_handle handle)
@@ -102,8 +102,8 @@ int ggiGATruncateList(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	if (handle == NULL) return GGI_EARGINVAL;
 	if (handle[0] == NULL) return GGI_EARGINVAL;
 
-	/* ggiGAIsPresent will check that list != NULL */
-	rc = ggiGAIsPresent(list, handle[0]);
+	/* ggiGAFind will check that list != NULL */
+	rc = ggiGAFind(list, handle[0]);
 	if (rc != GALLOC_OK) return rc;
 
 	current = handle[0];
@@ -331,7 +331,7 @@ int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 	int rc = GALLOC_OK;
 	ggiGA_resource_handle result;
 
-	if (ggiGAIsPresent(list, handle[0]) != GALLOC_OK) {
+	if (ggiGAFind(list, handle[0]) != GALLOC_OK) {
 		return GGI_EARGINVAL;
 	}	/* if */
 
@@ -461,7 +461,7 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 	/* Obviously, you cannot remove anything from empty list */
 	if (list[0] == NULL) return GALLOC_EUNAVAILABLE;
 
-	rc = ggiGAIsPresent(list[0], handle[0]);
+	rc = ggiGAFind(list[0], handle[0]);
 	if (rc != GALLOC_OK) {
 		/* not present in list */
 		return GALLOC_EUNAVAILABLE;
@@ -527,7 +527,7 @@ int ggiGARemoveWithCap(ggiGA_resource_list *list,
 	/* Obviously, you cannot remove anything from empty list */
 	if (list[0] == NULL) return GALLOC_EUNAVAILABLE;
 
-	rc = ggiGAIsPresent(list[0], handle[0]);
+	rc = ggiGAFind(list[0], handle[0]);
 	if (rc != GALLOC_OK) {
 		/* not present in list */
 		rc = GALLOC_EUNAVAILABLE;

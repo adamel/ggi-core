@@ -110,7 +110,7 @@ int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 	int rc;
 
 	if (handle == NULL) return 0;
-	rc = ggiGAIsPresent(list, handle);
+	rc = ggiGAFind(list, handle);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return 0;
 
@@ -130,7 +130,7 @@ ggiGA_resource_handle ggiGAFindCompoundHead(ggiGA_resource_list list,
 	int rc;
 	ggiGA_resource_handle cur, comp;
 
-	rc = ggiGAIsPresent(list, handle);
+	rc = ggiGAFind(list, handle);
 	if (rc != GALLOC_OK) return NULL;
 
 	cur = comp = list;
@@ -184,7 +184,7 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 
 	if (handle == NULL) return GALLOC_EFAILED;
 
-	rc = ggiGAIsPresent(list, handle[0]);
+	rc = ggiGAFind(list, handle[0]);
 	if (rc != GALLOC_OK) return rc;
 	if (!ggiGAIsCompoundHead(handle[0])) return GALLOC_EFAILED;
 

@@ -709,7 +709,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 
 	GALLOCDPRINT("reslist = %p\n", reslist);
 
-	rc = ggiGAIsPresent(reqlist, req);
+	rc = ggiGAFind(reqlist, req);
 	if (rc != GALLOC_OK) {
 		/* not in this list! */
 		rc = GALLOC_EUNAVAILABLE;

@@ -454,7 +454,7 @@ int GALLOC_Stubs_CheckIfShareable(ggi_visual *vis,
 static int idx_str(char *buf, int size, ggiGA_resource_list list, 
 		   ggiGA_resource_handle this) {
 	int i;
-	if (ggiGAIsPresent(list, this)) {
+	if (ggiGAFind(list, this)) {
 		return snprintf(buf, size, "<%p>", this);
 	}	/* if */
 	for (i = 0; 

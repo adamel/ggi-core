@@ -1121,7 +1121,7 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) goto err0;
 
-	LIB_ASSERT(ggiGAIsPresent(list, handle[0]));
+	LIB_ASSERT(ggiGAFind(list, handle[0]));
 
 	GALLOCDPRINT_SHARE("%s:%s:%i: unshare\n", DEBUG_INFO);
 
