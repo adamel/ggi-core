@@ -40,7 +40,7 @@
 
 extern int ggiDebugState;
 
-#if (defined(__sgi) || defined(__hpux)) && !defined(__GNUC__)
+#if !defined(__GNUC__)
 
 void PASSERT(int x, char *arg, ...) {
 	va_list args;
@@ -50,7 +50,7 @@ void PASSERT(int x, char *arg, ...) {
 	if (!x) {
 		va_start(args, arg);
 
-		fprintf (stderr, "assertion %s failed.", x);
+		fprintf (stderr, "assertion failed.");
 		vfprintf (stderr, arg, args);
 	}
 }
@@ -91,6 +91,24 @@ void DEBUG3(char *arg, ...) {
 	vfprintf (stderr, arg, args);
 }
 
+void DEBUG4(char *arg, ...) {
+	va_list args;
+
+	if (!ggiDebugState) return;
+
+	va_start(args, arg);
+	vfprintf (stderr, arg, args);
+}
+
+void NOTICE(char *arg, ...) {
+	va_list args;
+
+	if (!ggiDebugState) return;
+
+	va_start(args, arg);
+	vfprintf (stderr, arg, args);
+}
+
 void ERROR (char *format, ...) {
 	va_list args;
 
@@ -118,7 +136,7 @@ void DPRINT(const char *form, ...) {
 	}
 }
 
-#endif /* #ifdef __sgi */
+#endif /* #ifndef __GNUC__ */
 
 void _DPRINT(const char *file,int line, const char *form,...) {
 	va_list args;
