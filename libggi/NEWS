@@ -1,5 +1,39 @@
 NEWS - list of user-visible changes between releases of LibGGI
 
+New in 2.0beta2.2: 2000-12-18
+* Misc bugfixes (see ChangeLog).
+* Minor documentation updates.
+* Major rewrite of the internal sublib handling.
+* Some fixes for PowerPC compatibility.
+* preliminary support for reporting physical screen sizes.
+* Made all headers C++ compatible.
+
+* lcd823-target
+  - target for teh Motorola MPC823 builtin LCD controler,using
+    the /dev/lcd823 Linux kernel device.
+
+* fbdev-target
+  - better detection of kgicon-type fb-devices and old fb implementations
+  - better usage of fbdev mode infos in fb.modes
+  - better acceleration for the Matrox fb
+
+* glide-target
+  - added directbuffer support
+
+* aalib-target
+  - better mode handling
+
+* X-target
+  - propagated X dpi values to give physical screen dimensions.
+  - various fixes to properly init several values.
+
+* tele-target
+  - updated much to make it work
+
+* directX-target
+  - Highly experimental target for Win ... Use at your own risk !
+
+
 New in 2.0beta2.1: 1999-05-17;
 * Misc bugfixes (see ChangeLog).
 * Minor documentation updates.
