@@ -213,6 +213,7 @@ int _ggi_xshm_create_ximage(ggi_visual *vis) {
 			/* The shmid has already been removed, see below. */
 			priv->fb = NULL;
 		}
+		fprintf(stderr, "XSHM extension failed to initialize. Retry with -noshm\n");
 		ggUnlock(_ggi_global_lock); /* Exiting protected section */
 		return GGI_ENOMEM;
 	} else {
