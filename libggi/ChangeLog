@@ -30,3 +30,9 @@
 
 	* ggi/EXPSYMS, ggi/Makefile.am, ggi/unix.c, include/ggi/Makefile.am, include/ggi/ggi-unix.h
 	Added UNIX-specific ggiEventSelect() function.
+
+1999-02-02 Steve Cheng [steve@ggi-project.org]
+
+	* doc/docbook/libggi-api.sgml, doc/docbook/DOC-STYLE
+	Normalized the DocBook files.  SGML tag minimization causes too much troubles.
+
