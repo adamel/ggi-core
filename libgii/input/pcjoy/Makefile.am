@@ -1,8 +1,9 @@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+pcjoy_la_LIBADD = ${top_builddir}/gii/libgii.la
 
 inputlib_LTLIBRARIES = pcjoy.la
 
 pcjoy_la_SOURCES = input.c
-pcjoy_la_LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
+pcjoy_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/ggi/input

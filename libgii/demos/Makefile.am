@@ -3,10 +3,10 @@ bin_PROGRAMS = @DEMOS@
 man_MANS = mhub.1
 noinst_PROGRAMS = demo filter
 
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes} \
-	-I${top_builddir} ${X_CFLAGS}
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
+	-I${top_builddir} ${extra_includes} ${X_CFLAGS}
 
-LIBGII = ../gii/libgii.la
+LIBGII = ${top_builddir}/gii/libgii.la
 demo_LDADD = ${LIBGII}
 filter_LDADD = ${LIBGII}
 mhub_LDADD = ${LIBGII}

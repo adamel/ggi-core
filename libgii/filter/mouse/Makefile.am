@@ -1,8 +1,9 @@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+mouse_la_LIBADD = ${top_builddir}/gii/libgii.la
 
 filterlib_LTLIBRARIES = mouse.la
 
 mouse_la_SOURCES = filter.c
-mouse_la_LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
+mouse_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 filterlibdir = ${libdir}/ggi/filter

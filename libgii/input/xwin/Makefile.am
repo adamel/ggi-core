@@ -1,11 +1,11 @@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}\
 	 ${X_CFLAGS}
+xwin_la_LIBADD = ${top_builddir}/gii/libgii.la ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 
 inputlib_LTLIBRARIES = xwin.la
 
 xwin_la_SOURCES = input.c xev.c
-xwin_la_LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
-xwin_la_LIBADD =  ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
+xwin_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/ggi/input
 
@@ -13,5 +13,4 @@ xev.c:
 	ln -s ../x/xev.c .
 
 xev.lo:
-	ln -s ../x/xev.o .
 	ln -s ../x/xev.lo .

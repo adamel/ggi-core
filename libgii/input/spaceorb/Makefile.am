@@ -1,8 +1,9 @@
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+spaceorb_la_LIBADD = ${top_builddir}/gii/libgii.la
 
 inputlib_LTLIBRARIES = spaceorb.la
 
 spaceorb_la_SOURCES = input.c
-spaceorb_la_LDFLAGS = ${extra_libraries} -sublib -export-symbols ${srcdir}/EXPSYMS
+spaceorb_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/ggi/input
