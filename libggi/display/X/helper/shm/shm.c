@@ -271,6 +271,11 @@ int _ggi_xshm_create_ximage(ggi_visual *vis) {
 	/* We assume vis->mode structure has already been filled out */
 	memcpy(&tm, vis->mode, sizeof(ggi_mode));
 
+	/* Make sure we do not fail due to physical size constraints,
+	 * which are meaningless on a memory visual.
+	 */
+	tm.size.x=tm.size.y=GGI_AUTO;
+
 	i = 0;
 	i += sprintf(target, "display-memory:-pixfmt=");
 	memset(target+i, '\0', 64);

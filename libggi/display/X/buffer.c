@@ -132,8 +132,8 @@ void _ggi_x_free_ximage(ggi_visual *vis) {
 	LIBGGI_APPLIST(vis)->first_targetbuf = -1;
 }
 
-int _ggi_x_create_ximage(ggi_visual *vis) {
-
+int _ggi_x_create_ximage(ggi_visual *vis)
+{
 	char target[256];
 	ggi_mode tm;
 	ggi_x_priv *priv;
@@ -155,6 +155,12 @@ int _ggi_x_create_ximage(ggi_visual *vis) {
 
 	/* We assume vis->mode structure has already been filled out */
 	memcpy(&tm, vis->mode, sizeof(ggi_mode));
+
+
+	/* Make sure we do not fail due to physical size constraints,
+	 * which are meaningless on a memory visual.
+	 */
+	tm.size.x = tm.size.y = GGI_AUTO;
 
 	i = 0;
 	i += sprintf(target, "display-memory:-noblank:-pixfmt=");
