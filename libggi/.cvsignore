@@ -4,3 +4,4 @@ libggi.so.1
 libggi.so.1.4.0
 patchlib
 libc.ver
+libggi.conf
