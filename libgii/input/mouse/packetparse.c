@@ -29,6 +29,8 @@
 #include "mouse.h"
 #include <string.h>
 #include <unistd.h>
+#include <errno.h>
+
 
 /**
  **  Event dispatching routines
@@ -655,6 +657,7 @@ gii_event_mask GII_mouse_poll(gii_input *inp, void *arg)
 			return 0;
 		}
 		/* Error, we try again next time */
+		if (errno == EAGAIN) return 0; /* Don't print warning here */
 		perror("Mouse: Error reading mouse");
 		return 0;
 	}
