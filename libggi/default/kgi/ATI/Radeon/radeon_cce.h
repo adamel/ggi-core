@@ -238,4 +238,25 @@ typedef struct
 	     
 } cce_bitblt_t;
 
+typedef struct
+{
+
+	dword frgd_color;
+	bits bas_x : 16,
+	     bas_y : 16;
+
+} cce_smalltext_t;
+
+typedef struct 
+{
+
+	bits dx : 8,
+	     dy : 8,
+	     w  : 8,
+	     h  : 8;
+	/* using ascii fixed 8x8 mono bitmap */
+	dword raster1,
+	      raster2;
+} cce_smallchar_t;
+
 #endif
