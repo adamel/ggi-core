@@ -940,6 +940,7 @@ default/iplanar_2p/Makefile
 default/fbdev/Makefile
 default/fbdev/directfb/Makefile
 default/fbdev/directfb/core/Makefile
+default/fbdev/directfb/core/fusion/Makefile
 default/fbdev/mga/Makefile
 default/fbdev/mga/2164w/Makefile
 default/fbdev/mga/g400/Makefile
