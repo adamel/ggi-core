@@ -99,7 +99,7 @@ int touchscreen_sendvalinfo(gii_input *inp, int val)
 
   GIIDPRINT_MISC("touchscreen sending valinfo\n");
     
-  if (val >= 2) return -1;
+  if (val >= 2) return GGI_ENOSPACE;
 
   int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getvalinfo);
   
@@ -410,10 +410,10 @@ int touchscreen_sendevent(gii_input *inp,
   if ((ev->any.target != inp->origin) &&
       (ev->any.target != GII_EV_TARGET_ALL))
     /* not for us */
-    return -1;
+    return GGI_EEVNOTARGET;
   
   if (ev->any.type != evCommand)
-    return -1;
+    return GGI_EEVUNKNOWN;
   
   if (ev->cmd.code == GII_CMDCODE_GETDEVINFO)
     {
@@ -438,5 +438,5 @@ int touchscreen_sendevent(gii_input *inp,
       return touchscreen_sendvalinfo(inp, vi->number);
     }
   
-  return -1; /* unknown command */
+  return GGI_EEVUNKNOWN; /* unknown command */
 }
