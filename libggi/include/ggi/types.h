@@ -167,7 +167,7 @@ typedef unsigned int		ggi_uint;
 /* Endianess */
 #if defined(__i386) || defined(__i386__) || defined(__alpha) || defined(__alpha__)
 #define GGI_LITTLE_ENDIAN	1
-#elif defined(__sparc__) || defined(__sparcc_v9__)
+#elif defined(__sparc__) || defined(__sparcc_v9__) || defined(__mc68000) || defined(__mc68000__) || defined(__mc68020) || defined(__mc68020__)
 #define GGI_BIG_ENDIAN		1
 #else
 #error Unknown endianess, please check ggi/types.h!
