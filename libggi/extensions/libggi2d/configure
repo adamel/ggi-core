@@ -1,0 +1,215 @@
+#!/bin/sh
+# -----------------------------------------------------------------------------
+#	configuration script for libGGI2D
+# -----------------------------------------------------------------------------
+#
+#	Copyright (C) 1998 by Thomas Tanner <tanner@ggi-project.org>
+#
+# -----------------------------------------------------------------------------
+#
+#	This program is free software; you can redistribute it and/or modify
+#	it under the terms of the GNU General Public License as published by
+#	the Free Software Foundation; either version 2, or (at your option)
+#	any later version.
+#
+#	This program is distributed in the hope that it will be useful,
+#	but WITHOUT ANY WARRANTY; without even the implied warranty of
+#	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#	GNU General Public License for more details.
+#
+#	You should have received a copy of the GNU General Public License
+#	along with this program; see the file COPYING.  If not, write to
+#	the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.
+#
+# ----------------------------------------------------------------------------
+
+# Force use of the 'dialog' program.
+USE_DIALOG="yes"
+
+# Autodetect the 'dialog' program if none of the above is selected.
+if [ -z "$USE_DIALOG" ]; then
+    type dialog 2>&1 | grep -v "not found" > /dev/null
+    if [ "$?" = "0" ]; then
+	USE_DIALOG=yes
+    else
+	USE_DIALOG=no
+    fi
+fi
+
+# Detect how to print text without a trailing newline.
+echo -n "test" | grep \\-n > /dev/null
+if [ "$?" = "0" ]; then
+    ECHON=scripts/echoc
+else
+    ECHON="echo -n"
+fi
+# Kludge for zsh.
+$ECHON testing 2>&1 | grep testing >/dev/null
+if [ "$?" != "0" ]; then
+    ECHON=scripts/echon
+fi
+
+PREFIX=/usr/local
+CONFDIR=/etc/ggi
+USE_THREADS=off
+LITE=off
+
+autoconfig () {
+	DEBUG=on
+	USE_THREADS=off
+	LITE=off
+}
+
+write_config () {
+	GGIDIR="$PREFIX/lib/ggi"
+	echo "# Configuration for libGGI2D" > .config
+	echo "# automatically created by configuration script" >> .config
+	echo >> .config
+	echo "PREFIX=$PREFIX" >> .config
+	echo "CONFDIR=$CONFDIR" >> .config
+
+	$ECHON "THREADS=" >> .config
+	if [ "$USE_THREADS" = "on" ]; then
+	    echo "yes" >> .config
+	else
+	    echo "no" >> .config
+	fi
+	$ECHON "LITE=" >> .config
+	if [ "$LITE" = "on" ]; then
+	    echo "yes" >> .config
+	else
+	    echo "no" >> .config
+	fi
+	echo >> .config
+
+	cat templates/libggi2d.conf.templ | \
+	sed -e "s|CONFDIR|$CONFDIR|g" -e "s|GGIDIR|$GGIDIR|g" > libggi2d.conf
+}
+
+
+# configuration with 'dialog'
+configdialog() {
+	TITLE="LibGGI2D - configuration"
+
+	while [ true ]; do
+	
+	dialog --backtitle "$TITLE"\
+	--title "Main menu"\
+	--menu "Choose the part of libGGI2D to configure" 12 64 4 \
+	"README"  "Read the README file" \
+	"AUTO"    "Try to autoconfigure" \
+	"OPTIONS" "Choose compile time options" \
+	"EXIT"    "Exit the libGGI2D configuration" 2> /tmp/libggiselect
+	
+	case `cat /tmp/libggiselect` in
+	README)
+		dialog --textbox README 24 78
+		;;
+	AUTO)
+		autoconfig
+		dialog --backtitle "$TITLE" --title "Automatic configuration"\
+		--msgbox \
+"Multithreading: off (by default)
+Lite version: $LITE
+LibGGI2D files will be installed in $PREFIX
+the libggi2d.conf file be placed in $CONFDIR" 13 60
+		;;
+	OPTIONS)
+		dialog --backtitle "$TITLE"\
+		--title "Compile time options"\
+		--checklist "Leave THREADS deactivated if unsure!!" 10 62 2\
+		"THREADS"	"Use multithreading" $USE_THREADS \
+		"LITE"		"Lite version" $LITE 2> /tmp/libggiselect
+		USE_THREADS=off
+		LITE=off
+		if { cat /tmp/libggiselect | grep THREADS - > /dev/null; } ; then
+			USE_THREADS=on
+		fi
+		if { cat /tmp/libggiselect | grep LITE - > /dev/null; } ; then
+			LITE=on
+		fi
+		dialog --backtitle "$TITLE"\
+		--title "Installation paths"\
+		--inputbox "The LibGGI2D should be installed in:" 8 60 $PREFIX \
+		2> /tmp/libggiselect
+		PREFIX=`cat /tmp/libggiselect`
+		dialog --backtitle "$TITLE"\
+		--title "Installation paths"\
+		--inputbox "The LibGGI2D configuration file will be in:" 8 60 $CONFDIR \
+		2> /tmp/libggiselect
+		CONFDIR=`cat /tmp/libggiselect`
+		;;
+	EXIT)
+		write_config
+		rm -f /tmp/libggiselect; clear; exit 1
+		;;
+	*)
+		rm -f /tmp/libggiselect; clear; exit 1
+		;;
+	esac
+	
+	done
+}
+
+# configuration without 'dialog'
+configshell() {	
+	while [ true ]; do
+	echo "
+		LibGGI2D - configuration
+		----------------------
+
+		1) Read the README file
+		2) Try to autoconfigure
+		3) Choose compile time options
+		0) EXIT
+	"
+		
+	$ECHON "Please choose what you want to do: "
+	read SELECTION
+	case "$SELECTION" in
+	1)
+		if [ ! -z "$PAGER" ]; then
+			$PAGER README
+		else
+			more README
+		fi
+		;;
+	2)
+		autoconfig
+		echo "multithreading: off (by default)"
+		echo "lite version: $LITE"
+		echo "LibGGI2D files will be installed in $PREFIX"
+		echo "the libggi2d.conf file be placed in $CONFDIR"
+		;;
+	3)
+		$ECHON "Do you want to use multithreading (requires linuxthreads-lib) [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    USE_THREADS=on
+		else
+		    USE_THREADS=off
+		fi
+		$ECHON "Do you want to have the lite version (limited functionality) [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    LITE=on
+		else
+		    LITE=off
+		fi
+		$ECHON "Where should the LibGGI2D files be installed [/usr/local] "
+		read PREFIX
+		$ECHON "Where should the libggi2d.conf file be [/etc/ggi] "
+		read CONFDIR
+		;;
+	0)
+		write_config
+		exit;;
+	esac
+	done
+}
+
+if [ "$USE_DIALOG" = "yes" ]; then
+	configdialog
+else
+	configshell
+fi

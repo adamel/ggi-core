@@ -1,0 +1,25 @@
+	(ripped from /usr/src/linux/CREDITS)
+
+	This is at least a partial credits-file of people that have
+	contributed to the libGGI2D project.  It is sorted by name, and
+	formatted in a format that allows for easy grepping and
+	beautification by scripts.  The fields are: name (N), email (E),
+	web-address (W), PGP key ID and fingerprint (P), description (D)
+	and snail-mail address (S). 
+	Thanks,
+
+			Andreas Beck <andreas.beck@ggi-project.org>
+----------
+N: Tanner, Thomas
+E: tanner@ggi-project.org
+D: leader, libGGI2D specification and code
+
+N: Beck, Andreas
+E: <andreas.beck@ggi-project.org>
+W: http://sunserver1.rz.uni-duesseldorf.de/~becka
+P: 1024/DA7F2D8D    AB 55 83 D3 74 70 E0 D5  F3 BB B7 A7 B8 9A 16 06
+D: LibGGI2d framework
+
+N: Peters, Teunis
+E: teunis@ggi-project.org
+D: arc code

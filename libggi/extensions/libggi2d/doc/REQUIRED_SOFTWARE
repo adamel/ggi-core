@@ -1,0 +1,4 @@
+To compile LibGGI2d, you will need:
+
+	* a working LibGGI with Extensions functionality (i.e. >0.1.3).
+	* all prerequisites from LibGGI of course ...

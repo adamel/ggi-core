@@ -49,7 +49,7 @@ void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 ggi_visual *_ggiNewVisual(void);
 void _ggiDestroyVisual(ggi_visual *vis);
 
-#define LIBGGI_EXT(vis,extid)	(vis->extlist[extid].private)
+#define LIBGGI_EXT(vis,extid)	(vis->extlist[(extid)].private)
 
 #define LIBGGI_FD(vis)   (vis->fd)
 #define LIBGGI_GC(vis)   (vis->gc)

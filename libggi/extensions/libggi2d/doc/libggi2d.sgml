@@ -1,0 +1,345 @@
+<!doctype linuxdoc system>
+
+<article>
+<!--
+$Id$
+$Log$
+Revision 1.1  1998/06/22 19:35:14  becka
+Added LibGGI2D. T.Tanner
+Slight fixes by A.Beck
+
+Revision 1.1  1998/03/05 10:38:23  hniemann
+added makefile system (makes index and txt currently),
+added 0README1ST
+added new version of libggi2d from Thomas Tanner
+
+Revision 1.4  1998/03/04 21:41:32  ttanner
+added AppendMode and changed SetLineDash
+
+Revision 1.3  1998/02/07 22:24:48  ttanner
+minor updates
+
+Revision 1.2  1998/01/30 20:31:50  ttanner
+*** empty log message ***
+
+Revision 1.1  1998/01/26 20:46:23  ttanner
+-->
+
+<title>The GGI2D interface
+<author>Thomas Tanner, <tt/tanner@gmx.de/
+<date>$Date$
+<abstract>
+This document describes the LibGGI2D, the extension library to LibGGI 
+providing common 2D graphics primitives.
+</abstract>
+
+<#unless output="txt"><toc></#unless>
+
+<sect>Introduction
+<p>
+While the LibGGI is meant to be very low-level and near to the graphics board, 
+libGGI2D's functionality satisfies the demands of user interfaces, window systems,
+non-3D games etc. It's also the base of libGPS, the GGI Display Postscript
+extension.
+
+<sect>General
+  
+<sect1>Start and Exit
+<p>
+<sect2><tt/int	ggi2dInit(void);/
+<p>
+ Initializes the libGGI2D library. 
+ This MUST be called at startup.
+
+<sect2><tt/void	ggi2dExit(void);/
+<p>
+ Deinitializes the libGGI2D library.
+ This MUST be called before exit.
+
+<sect1>Visual
+<p>
+
+<sect2><tt/void	ggi2dOpen(ggi_visual_t vis);/
+<p>
+ Initialize a visual. This MUST be done before any drawing.
+ The default values of a visual are:
+<itemize>
+<item>  arc mode: GGI_ARC_SECTOR
+<item>  poly mode: GGI_POLY_EVENODD
+<item>  line stipple: normal line
+<item>  antialiasing: no
+<item>  clipping rectangle: ((0,0),(width,height)) 
+<item>  drawcolor: 0
+<item>  fillcolor: 0
+<item>  texture: none
+<item>  operator: GGI_SET
+<item>  alpha: GGI_MAX_ALPHA i.e 100%
+</itemize>
+
+<sect2><tt/void	ggi2dClose(ggi_visual_t vis);/
+<p>
+ End drawing on the visual.
+
+<sect2><tt/void	ggi2dReset(ggi_visual vis);
+/
+<p>
+ Reset the visual to the default values (as listed above).
+<p>
+
+<sect>Manipulation of the graphics context
+
+<sect1> Clipping
+<p>
+<sect2><tt/void ggiSetClip(ggi_visual_t vis, int x1, int y1, int x2, int y2);/
+<p>
+ Set the clipping rectangle to the intersection of ((x1,y1),(x2,y2))
+ and the current clipping rectangle.
+ A pixel (x,y) lies inside the clipping rectangle
+ if (x >= x1 && y >= y2 && x < x2 && y < y2).
+ ggiSetClip(dc, x, y, x, y) disables all drawing.
+ 
+<sect2><tt/ggi_bool ggiPointVisible(ggi_visual_t vis, int x, int y);/
+<p>
+ Returns true if the point (x,y) lies inside the clipping rectangle.
+
+<sect2><tt/ggi_bool ggiRectVisible(ggi_visual_t vis, int x1, int y1, int x2, int y2);/
+<p>
+ Returns true if the rectangle ((x1,y1),(x2,y2)) 
+ is at least partially visible.
+ 
+<sect1>Drawing modes
+<sect2><tt/void ggiSetArcMode(ggi_visual_t vis, ggi_arcmode mode);/
+<sect2><tt/ggi_arcmode ggiGetArcMode(ggi_visual_t vis);/
+<p>
+ Set/Get the current arc drawing mode:
+<itemize>
+<item>GGI_ARC_SECTOR   draw a sector, start- and endpoint are connect with the middlepoint
+<item>GGI_ARC_SEGMENT  draw a segment, start- and endpoint are connect
+</itemize>
+ 
+<sect2><tt/void ggiSetPolyMode(ggi_visual_t vis, ggi_polymode mode);/
+<sect2><tt/ggi_polymode ggiGetPolyMode(ggi_visual_t vis);/
+<p>
+ Set/Get the current polygon filling mode:
+<itemize>
+<item> GGI_POLY_EVENODD  even odd rule
+<item> GGI_POLY_WINDING  winding rule
+</itemize>
+   
+ In general, the modes differ only in cases where a complex, 
+ overlapping polygon must be filled (for example, a five-sided polygon 
+ that forms a five-pointed star with a pentagon in the center). 
+ In such cases, EVENODD mode fills every other enclosed region 
+ within the polygon (that is, the points of the star), 
+ but WINDING mode fills all regions (that is, the points and the pentagon). 
+
+ When the fill mode is EVENODD, libGGI2D fills the area between 
+ odd-numbered and even-numbered polygon sides on each scan line. 
+ That is, libGGI2D fills the area between the first and second side, 
+ between the third and fourth side, and so on. 
+
+ When the fill mode is WINDING, libGGI2D fills any region that has 
+ a nonzero winding value. This value is defined as the number 
+ of times a pen used to draw the polygon would go around the region. 
+ The direction of each edge of the polygon is important.
+
+<sect2><tt/void	ggiSetLineDash(ggi_visual_t vis, uint dash[], uint size);/
+<sect2><tt/void	ggiGetLineDash(ggi_visual_t vis, uint dash[], uint *size);/
+<p>
+    Set/Get the current line pattern.
+    A normal line will be drawn if size is 0.
+
+<sect2><tt/void	ggiSetAppendMode(ggi_visual_t vis, ggi_bool append);/
+<sect2><tt/ggi_bool ggiGetAppendMode(ggi_visual_t vis);/
+<p>
+    Set/Get the current append mode.
+
+<sect2><tt/void ggiSetAntialias(ggi_visual_t vis, ggi_bool antialias);/
+<sect2><tt/ggi_bool ggiGetAntialias(ggi_visual_t vis);/
+<p>
+ Set/Get the antialiasing mode.
+ 
+<sect1>Color and texture
+
+<sect2><tt/void ggiSetDrawColor(ggi_visual_t vis, ggi_col color);/
+<sect2><tt/ggi_col ggiGetDrawColor(ggi_visual_t vis);/
+<p>
+ Set/Get the current drawing color.
+
+<sect2><tt/void ggiSetFillColor(ggi_visual_t vis, ggi_col color);/
+<sect2><tt/ggi_col ggiGetFillColor(ggi_visual_t vis);/
+<p>
+ Set/Get the current filling color.
+
+<sect2><tt/void ggiSetFillTexture(ggi_visual_t vis, int refx, int refy, ggi_visual texture);/
+<p>
+ Set the texture and the reference point (refx,refy).
+ The color of a drawn pixel at (x,y) is now the texel at
+ (abs(refx-x) mod texture.width, abs(refy-y) mod texture.height).
+
+<sect2><tt/ggi_visual ggiGetFillTexture(ggi_visual_t vis, int *refx, int *refy);/
+<p>
+ Get the current texture and reference point.
+ Returns NULL and (0,0) if no texture is set.
+ 
+<sect1>Drawing style
+<sect2><tt/void ggiSetOperator(ggi_visual_t vis, ggi_operator operator);/
+<sect2><tt/ggi_operator ggiGetOperator(ggi_visual_t vis);/
+<p>
+ Set/Get the current operator. 
+ The following operators are defined:
+<itemize>
+<item>GGI_NOOP         dest = dest
+<item>GGI_INVERT       dest = ~dest
+<item>GGI_SET          dest = src
+<item>GGI_SET_INVERTED dest = ~src
+<item>GGI_AND          dest = (dest & src)
+<item>GGI_NAND         dest = ~(dest & src)
+<item>GGI_AND_REVERSE  dest = ~dest & src
+<item>GGI_AND_INVERTED dest = dest & ~src
+<item>GGI_OR           dest = (dest | src)
+<item>GGI_NOR          dest = ~(dest | src)
+<item>GGI_OR_REVERSE   dest = ~dest & src
+<item>GGI_OR_INVERTED  dest = dest & ~src
+<item>GGI_XOR          dest = (dest ^ src)
+<item>GGI_EQUIV        dest = ~(dest ^ src)
+<item>GGI_ADD          dest = dest + src
+<item>GGI_SUB          dest = dest - src
+</itemize>
+ GGI_NOOP disables drawing.
+
+<sect2><tt/void ggiSetAlpha(ggi_visual_t vis, ggi_alpha alpha);/
+<sect2><tt/ggi_alpha ggiGetAlpha(ggi_visual_t vis);/
+<p>
+ Set/Get the current alpha value.
+ The alpha value determines the transparency of a drawn pixel.
+ An alpha value of 0 disables drawing. 
+
+<sect>Drawing functions
+<p>
+<sect1>Pixels
+<sect2><tt/void	ggiPutPixel(ggi_visual_t vis, int x, int y, ggi_pixel color);
+/
+<sect2><tt/
+void	ggiDrawPixel(ggi_visual_t vis, int x, int y);
+/
+<p>
+ Draw a pixel at (x,y).
+ Warning: libGGI's ggiPutPixel and ggiDrawPixel are overwritten!
+
+<sect2><tt/void ggiDrawPixels(ggi_visual_t vis, ggi_coord coords[], uint count);/
+<p>
+ Draw several pixels.
+ 
+<sect1>Lines
+
+<sect2><tt/void	ggiScanLine(ggi_visual_t vis, int x1, int x2, int y);/
+<p>
+ Fill a horizontal scanline between (x1,y) and (x2,y) with the current 
+ fillcolor/texture.
+    
+<sect2><tt/void	ggiScanLines(ggi_visual_t vis, int scanlines[], int starty, uint count);/
+<p>
+ Fill several horizontal scanlines with the current fillcolor/texture.
+ "scanlines" is an array of "count" start- and endpoints (x1,x2).
+ All scanlines from starty to starty+count will be filled.
+
+<sect2><tt/void ggiHLine(ggi_visual_t vis, int x1, int x2, int y);/
+<p>
+ Draw a horizontal line from (x1,y) to (x2,y).
+
+<sect2><tt/void ggiVLine(ggi_visual_t vis, int x, int y1, int y2);/
+<p>
+ Draw a vertical line from (x,y1) to (x,y2).
+
+<sect2><tt/void ggiDrawRect(ggi_visual_t vis, int x1, int y1, int x2, int y2);/
+<sect2><tt/void ggiFillRect(ggi_visual_t vis, int x1, int y1, int x2, int y2);/
+<p>
+ Draw/Fill the rectangle ((x1,y1),(x2,y2)). 
+
+<sect2><tt/void ggiLine(ggi_visual_t vis, int x1, int y1, int x2, int y2);/
+<sect2><tt/void ggiLinef(ggi_visual_t vis, ggi_float x1, ggi_float y1, ggi_float x2, ggi_float y2);/
+<p>
+ Draw a line from (x1,y1) to (x2,y2).
+
+<sect2><tt/void ggiDrawLines(ggi_visual_t vis, ggi_line lines[], uint count);/
+<p>
+ Draw several lines.
+ 
+<sect1>Circles and curves
+
+<sect2><tt/void ggiDrawCircle(ggi_visual_t vis, int x, int y, uint r);/
+<sect2><tt/void ggiFillCircle(ggi_visual_t vis, int x, int y, uint r);/
+<p>
+ Draw/Fill a circle with radius r around (x,y).
+
+<sect2><tt/void ggiDrawEllipse(ggi_visual_t vis, int x, int y, uint rx, uint ry);/
+<sect2><tt/void ggiFillEllipse(ggi_visual_t vis, int x, int y, uint rx, uint ry);/
+<p>
+ Draw/Fill an ellipse with radius (rx,ry) around (x,y).
+
+<sect2><tt/void ggiDrawArc(ggi_visual_t vis, int x, int y, uint rx, uint ry, ggi_float start, ggi_float end, ggi_bool close);/
+<p>
+ Draw an arc with radius (rx,ry) around (x,y) 
+ between "start" and "end" (degree). If close is not GGI_FALSE
+ the arc will be closed using the current arc drawing mode.
+    
+<sect2><tt/void ggiFillArc(ggi_visual_t vis, int x, int y, uint rx, uint ry, ggi_float start, ggi_float end);/
+<p>
+ 
+ Fill an arc with radius (rx,ry) around (x,y) between "start" and "end" 
+ (degree) using the current arc drawing mode.
+ 
+<sect2><tt/void ggiBezier(ggi_visual_t vis, int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4);/
+<p>
+ Draw a bezier curve.
+
+<sect1>Polygons
+<sect2><tt/void ggiTrapezoid(ggi_visual_t vis, int xl1, int xr1, int y1, int xl2, int xr2, int y2);/
+<p>
+ Fill a trapezoid.
+ 
+<sect2><tt/void ggiTriangle(ggi_visual_t vis, int x1, int y1, int x2, int y2, int x3, int y3);/
+<p>
+ Fill a triangle.
+
+<sect2><tt/void ggiDrawPoly(ggi_visual_t vis, ggi_coord coords[], uint count);/
+<sect2><tt/void ggiFillPoly(ggi_visual_t vis, ggi_coord coords[], uint count);/
+<p>
+ Draw/Fill a polygon. The polygon may be self overlapping.
+
+<sect2><tt/void ggiFillPolys(ggi_visual_t vis, ggi_coord coords[], uint counts[], uint count);/
+<p>
+ Fill several polygons. The polygon may be overlapping.
+
+<sect1> Blitting functions
+<p>
+
+<sect2><tt/void ggiBlit(ggi_visual_t vis, int dx, int dy, ggi_visual src, int sx, int sy, int width, int height);/
+<sect2><tt/void ggiStretchBlit(ggi_visual dest, int dx, int dy, int dwidth, int dheight, ggi_visual src, int sx, int sy, int swidth, int sheight);/
+<p>
+ Copy the rectangular area ((sx,sy),(sx+width,sy+height)) 
+ from "src" to (dx,dy).
+ ggiStretchBlit() can scale the image.
+ 
+<sect2><tt/void ggiBlitTrans(ggi_visual dest, int dx, int dy, ggi_visual src, int sx, int sy, int width, int height, ggi_col transcol);/
+<sect2><tt/void ggiStretchBlitTrans(ggi_visual dest, int dx, int dy, int dwidth, int dheight,ggi_visual src, int sx, int sy, int swidth, int sheight,ggi_col transcol);/
+<p>
+ Copy the rectangular area ((sx,sy),(sx+width,sy+height)) 
+ from "src" to (dx,dy). Pixels with color "transcol" are not drawn.
+ ggiStretchBlitTrans() can scale the image.
+ 
+<sect2><tt/void ggiBlitOp(ggi_visual dest, int dx, int dy, ggi_visual src1, ggi_visual src2, int sx, int sy, int width, int height, ggi_operator op);/
+<sect2><tt/void ggiStretchBlitOp(ggi_visual dest, int dx, int dy, int dwidth, int dheight, ggi_visual src1, ggi_visual src2, int sx, int sy, int swidth, int sheight, ggi_operator op);/
+<p>
+ Apply the operator "op" to all pixels of the rectangular areas
+ ((sx,sy),(sx+width,sy+height)) of "src1" and "src2"
+ and draw them only if the result is not 0.
+ ggiStretchBlitOp() can scale the image.
+
+</article>
+
+
+
+
+

@@ -19,7 +19,7 @@ include $(CONFLEVEL)/rules/defs
 
 MFLAGS=DLLDIR=$(DLLDIR)
 
-SUBDIRS=test misc
+SUBDIRS=test misc libggi2d
 
 include $(LIBGGI_TOPLEVEL)/Makerules
 

@@ -1,0 +1,40 @@
+TODO (each item is ordered by priority)
+----
+
+GENERAL:
+	- improve the documentation and create man pages
+	- write templates (include/template/*)
+	- write some demos/test programs
+
+IMPLEMENT:
+	- linear_grey8.so:
+
+	  Scanline(),HLine(),VLine(),FillRect(),
+	  Line(),Linef()
+
+	- generic.so:
+
+	  DrawArc(),FillArc()
+	  antialiased polygons, ellipses
+	  line clipping
+	  
+	- add blitting 
+	  
+	  Scroll(),Blit(),BlitTrans(),BlitOp(),
+	  StretchBlit(),StretchBlitTrans(),StretchBlitOp()
+
+	- add line stippling (a little bit difficult)
+
+	  HLine(),VLine,Line(),Linef(),DrawCircle(),DrawEllipse(),
+	  DrawArc(),Bezier(),DrawPoly()
+
+	- add other targets
+	- add KGI acceleration
+	- add X and Win32 drivers
+
+TEST:
+
+FIX:
+
+OPTIMIZE:
+
