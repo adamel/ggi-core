@@ -436,9 +436,13 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list)
 	while (current != NULL) {
 		next_res = current->next;
 
-		while ((next_res != NULL) && (!ggiGAIsCompoundHead(next_res))) {
-			next_res = next_res->next;
-		}	/* while */
+		if (ggiGA_TYPE(current) != GA_RT_FRAME) {
+			while ((next_res != NULL)
+			  && (!ggiGAIsCompoundHead(next_res)))
+			{
+				next_res = next_res->next;
+			}	/* while */
+		}	/* if */
 
 		ggiGAanprintf(vis, list[0], 8092, NULL, &str);
 		GALLOCDPRINT("list before release: \n%s\n", str);
