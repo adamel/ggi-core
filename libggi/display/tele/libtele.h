@@ -20,7 +20,7 @@
 #ifndef _LIBTELE_H
 #define _LIBTELE_H
 
-#include <ggi/types.h>
+#include <ggi/ggi.h>
 
 
 /*** TYPES ***/
