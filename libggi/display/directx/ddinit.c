@@ -494,6 +494,23 @@ WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		if (!priv->hParent)
 			exit(1);
 		break;
+
+	case WM_SETTINGCHANGE:
+		if (priv->inp) {
+			gii_event ev;
+
+			GGIDPRINT("display-directx: tell inputlib about "
+				"new system parameters\n");
+
+			ev.cmd.size = sizeof(gii_cmd_event);
+			ev.cmd.type = evCommand;
+			ev.cmd.target = priv->inp->origin;
+			ev.cmd.code = GII_CMDCODE_DXSETTINGCHANGE;
+
+			giiEventSend(priv->inp, &ev);
+			return 0;
+		}
+		break;
 	}
 	return DefWindowProc(hWnd, message, wParam, lParam);
 }

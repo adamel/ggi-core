@@ -28,6 +28,7 @@
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/directx.h>
+#include <ggi/input/directx.h>
 
 
 #define NAME			"GGI-on-DX"
