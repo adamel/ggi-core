@@ -496,7 +496,7 @@ int main(int argc, char **argv)
 		 */
 		if (ggiKbhit(vis)) break;
 	}
-	fprintf(stderr, "Puts(): %d strings\n", i);
+	printf("Puts(): %d strings\n", i);
 
 	/* Check the colormapping code. Draw four horizontal bars in red/green
 	 * blue and grey.
@@ -562,7 +562,7 @@ int main(int argc, char **argv)
 
 	/* Set it to a small 32 bit mode. 
 	 */
-	err = ggiSetSimpleMode(memvis, 160, 20, 1, GT_32BIT);
+	err = ggiSetSimpleMode(memvis, 160, 40, 1, GT_32BIT);
 		
 	/* Check for errors
 	 */
@@ -571,29 +571,39 @@ int main(int argc, char **argv)
 		goto no_mem_targ;
 	}
 
-	/* Now draw some string in the truecolor visual and blit
-	 * it across. 
+	/* Now draw some strings in the truecolor visual.
 	 */
-	TestStart();
-	for (i=0; TestTime() < 3; i++) {
+	for (i=0; i < 50; i++) {
 		ggi_color col;
+
 		col.r = random();
 		col.g = random();
 		col.b = random();
-
-		x=random() % sx;
-		y=random() % (sy-8);
-
 		ggiSetGCForeground(memvis, ggiMapColor(memvis, &col));
-		ggiPuts(memvis, 0, 0, "ggiXBLit !");
 
+		col.r = random();
+		col.g = random();
+		col.b = random();
+		ggiSetGCBackground(memvis, ggiMapColor(memvis, &col));
+
+		x = random() % 150;
+		y = random() % 35;
+		ggiPuts(memvis, x, y, "ggiXBLit !");
+	}
+
+	/* Repeatedly blit the memory visual to the main visual.
+	 */
+	TestStart();
+	for (i=0; TestTime() < 3; i++) {
+		x = random() % sx;
+		y = random() % (sy-8);
 		/* Note: This automatically converts colorspace. 
 		 * Take care, this might be expensive ...
 		 */
-		ggiCrossBlit(memvis, 0, 0, 80, 8, vis, x, y);
+		ggiCrossBlit(memvis, 0, 0, 160, 40, vis, x, y);
 		if (ggiKbhit(vis)) break;
 	}
-	fprintf(stderr, "CrossBlit(): %d blits\n", i);
+	printf("CrossBlit(): %d blits\n", i);
 
 	ggiClose(memvis);
 	
@@ -827,7 +837,7 @@ int main(int argc, char **argv)
 		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
 			ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
 				   /* to */ sx_5*2, sy_5*2 - 1);
-			if (ggiKbhit(vis)) break;
+			if (ggiKbhit(vis)) goto copybox_end;
 		}
 		count += i;
 		if (TestTime() >= 4) break;
@@ -835,7 +845,7 @@ int main(int argc, char **argv)
 		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
 			ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
 				   /* to */ sx_5 - 1, sy_5);
-			if (ggiKbhit(vis)) break;
+			if (ggiKbhit(vis)) goto copybox_end;
 		}
 		count += i;
 		if (TestTime() >= 4) break;
@@ -843,7 +853,7 @@ int main(int argc, char **argv)
 		for (i=0; (i < sx_5) && (TestTime() < 4); i++) {
 			ggiCopyBox(vis, /* from */ 10, sy_5*2, sx_5*2, sy_5*2,
 				   /* to */ 11, sy_5*2);
-			if (ggiKbhit(vis)) break;
+			if (ggiKbhit(vis)) goto copybox_end;
 		}
 		count += i;
 		if (TestTime() >= 4) break;
@@ -851,10 +861,11 @@ int main(int argc, char **argv)
 		for (i=0; (i < sy_5) && (TestTime() < 4); i++) {
 			ggiCopyBox(vis, /* from */ sx_5, 0, sx_5*2, sy_5*2,
 				   /* to */ sx_5, 1);
-			if (ggiKbhit(vis)) break;
+			if (ggiKbhit(vis)) goto copybox_end;
 		}
 		count += i;
 	}
+  copybox_end:
 	printf("CopyBox(): %d boxes\n", count);
 
 	/* Check color packing i.e. converting an array of ggi_color to
