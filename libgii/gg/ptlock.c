@@ -26,6 +26,7 @@
 */
 
 #include <stdlib.h>
+#include <errno.h>
 #include <ggi/gg.h>
 #include "plat.h"
 
