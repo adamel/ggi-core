@@ -328,7 +328,7 @@ static int ggi_xvidmode_validate_mode(ggi_visual * vis, int num,
 	/* No valid mode found */
 	vidmode->validation_flag = -1;
 
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 /*

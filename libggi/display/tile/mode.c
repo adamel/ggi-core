@@ -118,7 +118,7 @@ int GGI_tile_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			return 0;
 		case 2:
 			if(!TILE_PRIV(vis)->use_db)
-				return -1;
+				return GGI_ENOMATCH;
 
 			if (GT_SCHEME(LIBGGI_GT(vis)) == GT_TEXT) {
 				sprintf(apiname, "generic-text-%u",
@@ -133,7 +133,7 @@ int GGI_tile_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 			return 0;
 	}
 
-	return -1;
+	return GGI_ENOMATCH;
 }
 
 
