@@ -100,7 +100,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 	/* First we give the check function a chance to malloc *checkstate
 	   and do other initialization. */
-	check(vis, NULL, NULL, NULL, NULL, &checkstate);
+	check(vis, NULL, NULL, NULL, &checkstate);
 
 	current = reqlist_tmp;
 	while (current != NULL) {
@@ -129,21 +129,20 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 		 * to renegotiate a previous one of same subtype.
 		 */
 		if (current->res_state & GA_STATE_TAG_MASK) {
-			ggiGA_resource_handle tcomp, prev;
+			ggiGA_resource_handle tcomp;
 
 			tcomp = ggiGAFindCompoundByTag(reqlist_tmp,current);
 			LIB_ASSERT(tcomp != NULL);
-			prev = ggiGAFindPrevTag(reqlist_tmp, current);
 			lastmode = ggiGAFindLastMode(reqlist_tmp, current);
 			rc = check(vis, current, tcomp, 
-				   prev, lastmode, &checkstate);
+				   lastmode, &checkstate);
 
 		} else {
 			ggiGA_resource_handle lastmode;
 
 			lastmode = ggiGAFindLastMode(reqlist_tmp, current);
 			rc = check(vis, current, compound, 
-				   NULL, lastmode, &checkstate);
+				   lastmode, &checkstate);
 
 		}	/* if */
 		if (rc != GALLOC_OK) rc_stat = rc;
@@ -160,7 +159,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 	/* Call to allow target to clean up *checkstate.  It 
 	   also has an opportunity to fail the mode for any
 	   reason not related to an individual resource. */
-	rc = check(vis, NULL, NULL, NULL, NULL, &checkstate);
+	rc = check(vis, NULL, NULL, NULL, &checkstate);
 	if (rc != GALLOC_OK) rc_stat = rc;
 	/* Make sure target didn't leak */
 	LIB_ASSERT(checkstate == NULL);

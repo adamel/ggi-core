@@ -35,7 +35,6 @@
 int check_frame(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
-		ggiGA_resource_handle previous,
 		ggiGA_resource_handle lastmode)
 {
 	ggiGA_resource_handle cap = NULL;
@@ -154,7 +153,7 @@ err0:
 
 int set_frame(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
-		ggiGA_resource_handle previous,
+		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
 	struct ggiGA_mode *frame;

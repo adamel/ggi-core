@@ -34,7 +34,6 @@
 int check_misc(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
-		ggiGA_resource_handle previous,
 		ggiGA_resource_handle lastmode)
 {
 	int rc = GALLOC_EUNAVAILABLE;
@@ -86,7 +85,7 @@ int check_misc(ggi_visual_t vis,
 
 int set_misc(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
-		ggiGA_resource_handle previous,
+		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
 	int rc = GALLOC_EFAILED;

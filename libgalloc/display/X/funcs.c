@@ -32,7 +32,6 @@
 int GALLOC_X_check_callback(ggi_visual_t vis,
 			    ggiGA_resource_handle handle,
 			    ggiGA_resource_handle compound,
-			    ggiGA_resource_handle previous,
 			    ggiGA_resource_handle lastmode,
 			    void **checkstate)
 {
@@ -44,7 +43,6 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	/* This demonstrates how to hold state between callbacks. */
 	if (handle == NULL) {
 		LIB_ASSERT(compound == NULL);
-		LIB_ASSERT(previous == NULL);
 		LIB_ASSERT(lastmode == NULL);
 		if (*checkstate == NULL) {
 			*checkstate = malloc(sizeof(int));
@@ -77,8 +75,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 		GALLOCDPRINT("%s:%s:%i: check frames\n", DEBUG_INFO);
 
-		rc = check_frame(vis, handle, compound,
-                                  previous, lastmode);
+		rc = check_frame(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_BUFFER & GA_RT_TYPE_MASK):
@@ -87,8 +84,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: check buffer\n", DEBUG_INFO);
 
 		/* check for subtypes */
-		rc = check_buffer(vis, handle, compound,
-				  previous, lastmode);
+		rc = check_buffer(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_BOB & GA_RT_TYPE_MASK):
@@ -96,8 +92,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 		GALLOCDPRINT("%s:%s:%i: check bob\n", DEBUG_INFO);
 
-		rc = check_bob(vis, handle, compound,
-				  previous, lastmode);
+		rc = check_bob(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_SPRITE & GA_RT_TYPE_MASK):
@@ -106,8 +101,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: check sprite\n", DEBUG_INFO);
 
 		/* check for subtypes */
-		rc = check_sprite(vis, handle, compound,
-				  previous, lastmode);
+		rc = check_sprite(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_VIDEO & GA_RT_TYPE_MASK):
@@ -123,8 +117,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: check window\n", DEBUG_INFO);
 
 		/* check for subtypes */
-		rc = check_window(vis, handle, compound,
-				  previous, lastmode);
+		rc = check_window(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_MISC & GA_RT_TYPE_MASK):
@@ -133,8 +126,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: check misc\n", DEBUG_INFO);
 
 		/* check for subtypes */
-		rc = check_misc(vis, handle, compound,
-				previous, lastmode);
+		rc = check_misc(vis, handle, compound, lastmode);
 		break;
 
 	default:
@@ -149,7 +141,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 int GALLOC_X_set_callback(ggi_visual_t vis,
 			  ggiGA_resource_handle handle,
-			  ggiGA_resource_handle previous,
+			  ggiGA_resource_handle compound,
 			  ggiGA_resource_handle lastmode,
 			  void **setstate)
 {
@@ -194,7 +186,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 
 		GALLOCDPRINT("%s:%s:%i: set frame\n", DEBUG_INFO);
 
-		rc = set_frame(vis, handle, previous, lastmode);
+		rc = set_frame(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_BUFFER & GA_RT_TYPE_MASK):
@@ -204,7 +196,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: set buffer\n", DEBUG_INFO);
 
 		/* handle subtypes */
-		rc = set_buffer(vis, handle, previous, lastmode);
+		rc = set_buffer(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_BOB & GA_RT_TYPE_MASK):
@@ -213,7 +205,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 
 		GALLOCDPRINT("%s:%s:%i: set bob\n", DEBUG_INFO);
 
-		rc = set_bob(vis, handle, previous, lastmode);
+		rc = set_bob(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_SPRITE & GA_RT_TYPE_MASK):
@@ -222,7 +214,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: set sprite\n", DEBUG_INFO);
 
 		/* handle subtypes */
-		rc = set_sprite(vis, handle, previous, lastmode);
+		rc = set_sprite(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_VIDEO & GA_RT_TYPE_MASK):
@@ -240,7 +232,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: set window\n", DEBUG_INFO);
 
 		/* handle subtypes */
-		rc = set_window(vis, handle, previous, lastmode);
+		rc = set_window(vis, handle, compound, lastmode);
 		break;
 
 	case (GA_RT_MISC & GA_RT_TYPE_MASK):
@@ -249,7 +241,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: set misc\n", DEBUG_INFO);
 
 		/* handle subtypes */
-		rc = set_misc(vis, handle, previous, lastmode);
+		rc = set_misc(vis, handle, compound, lastmode);
 		break;
 
 	}	/* switch */

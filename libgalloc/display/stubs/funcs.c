@@ -59,7 +59,6 @@
 
 int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
 				ggiGA_resource_handle compound,
-				ggiGA_resource_handle previous,
 				ggiGA_resource_handle lastmode,
 				void **checkstate)
 {
@@ -73,7 +72,6 @@ int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
 	/* This demonstrates how to hold state between callbacks. */
 	if (handle == NULL) {
 		LIB_ASSERT(compound == NULL);
-		LIB_ASSERT(previous == NULL);
 		LIB_ASSERT(lastmode == NULL);
 		if (*checkstate == NULL) {
 			*checkstate = malloc(sizeof(int));

@@ -50,12 +50,11 @@ __END_DECLS
 typedef int (GACheck_callback)(ggi_visual_t vis,
 			       ggiGA_resource_handle handle,
 			       ggiGA_resource_handle compound,
-			       ggiGA_resource_handle previous,
 			       ggiGA_resource_handle lastmode,
 			       void **checkstate);
 typedef int (GASet_callback)(ggi_visual_t vis, 
 			     ggiGA_resource_handle handle,
-			     ggiGA_resource_handle previous,
+			     ggiGA_resource_handle compound,
 			     ggiGA_resource_handle lastmode,
 			     void **setstate);
 

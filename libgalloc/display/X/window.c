@@ -35,7 +35,6 @@
 int check_window(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
 		ggiGA_resource_handle compound,
-		ggiGA_resource_handle previous,
 		ggiGA_resource_handle lastmode)
 {
 	ggiGA_resource_handle cap = NULL;
@@ -253,7 +252,7 @@ err0:
 
 int set_window(ggi_visual_t vis,
 		ggiGA_resource_handle handle,
-		ggiGA_resource_handle previous,
+		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
 	struct GA_x_window *window;
