@@ -51,7 +51,7 @@ details.
 Requirements
 ============
 
-* LibGII 0.5 or later.
+* LibGII 0.6 or later.
 * Most likely GNU Make.
 * Fbcon Linux kernel if using display-fbdev target.
 * X Window System if using display-X/Xlib target.
@@ -71,7 +71,11 @@ LibGGI will automatically default to the most suitable display target (the
 method through which LibGGI displays on). However, this can be overridden
 using the GGI_DISPLAY environment variable, set to the name of the display
 target, plus any additional arguments.  Please see doc/env.txt for more
-details on environment variables.
+details on environment variables. You might also want to have a look at
+the doc/env.txt file in the LibGII distribution, as LibGGI uses LibGII for
+input.
+
+For a list of available targets see doc/targets.txt.
 
 
 The GGI mailing list
