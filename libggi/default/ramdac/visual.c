@@ -48,7 +48,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	GGIDPRINT("generic-ramdac: Init.\n");
 
-	vis->palette=_ggi_malloc(256*sizeof(ggi_color));
+	vis->palette = malloc(256*sizeof(ggi_color));
+	if (vis->palette == NULL) return GGI_ENOMEM;
 
 	if ((GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR) &&
 	    (GT_DEPTH(LIBGGI_GT(vis)) > 8)) {
