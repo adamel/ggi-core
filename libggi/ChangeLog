@@ -1,3 +1,8 @@
+1999-02-15 Marcus Sundberg [marcus@ggi-project.org]
+
+	* programs/util/monitest/monitest.c:
+	Fixed to compile without KGI.
+
 1999-02-14 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/tele/events.c, display/tele/teleserver.c,
