@@ -255,6 +255,21 @@ AC_TYPE_SIZE_T
 
 GGI_DLLEXT
 
+dnl check for socklen_t
+dnl Define HAVE_SOCKETLEN_T if found.
+if test "$ac_cv_header_sys_socket_h" = "yes"; then
+
+	AC_MSG_CHECKING([whether socklen_t is available])
+	AC_TRY_COMPILE([   
+		#include <sys/types.h>
+		#include <sys/socket.h>
+		#ifdef HAVE_SYS_UN_H
+		#include <sys/un.h>
+		#endif], [socklen_t len;],
+		[AC_MSG_RESULT(yes)
+		AC_DEFINE(HAVE_SOCKLEN_T)],
+		[AC_MSG_RESULT(no)])
+fi
 
 dnl ========================================================================
 dnl Checks for library functions.
