@@ -3,21 +3,23 @@
 #
 # suggest_name			library_name			      versions
 # ------------			-------------------------------	      --------
-input-stdin			input/stdin.@DLLEXT@
-input-pcjoy			input/pcjoy.@DLLEXT@
 input-null			input/null.@DLLEXT@
-input-linux-kbd			input/linux_kbd.@DLLEXT@
+input-stdin			input/stdin.@DLLEXT@
+input-x				input/x.@DLLEXT@
 input-mouse			input/mouse.@DLLEXT@
 input-linux-mouse		input/linux_mouse.@DLLEXT@
+input-linux-kbd			input/linux_kbd.@DLLEXT@
 input-linux-joy			input/linux_joy.@DLLEXT@
 input-spaceorb			input/spaceorb.@DLLEXT@
+input-pcjoy			input/pcjoy.@DLLEXT@
 
 # Aliases
-stdin				input/stdin.@DLLEXT@
-pcjoy				input/pcjoy.@DLLEXT@
 null				input/null.@DLLEXT@
-linux-kbd			input/linux_kbd.@DLLEXT@
+stdin				input/stdin.@DLLEXT@
+x				input/x.@DLLEXT@
 mouse				input/mouse.@DLLEXT@
 linux-mouse			input/linux_mouse.@DLLEXT@
+linux-kbd			input/linux_kbd.@DLLEXT@
 linux-joy			input/linux_joy.@DLLEXT@
 spaceorb			input/spaceorb.@DLLEXT@
+pcjoy				input/pcjoy.@DLLEXT@

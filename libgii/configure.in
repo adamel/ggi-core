@@ -155,9 +155,14 @@ fi
 dnl ========================================================================
 dnl Checks for target-specific libraries and headers
 
+AC_PATH_XTRA
 
 dnl ========================================================================
 dnl Check for inputlibs
+
+AC_MSG_CHECKING(if we should build null inputlib)
+INPUTSUBDIRS="$INPUTSUBDIRS null"
+AC_MSG_RESULT(yes)
 
 AC_MSG_CHECKING(if we should build stdio inputlib)
 if test "x$ac_cv_header_unistd_h" = "xyes"; then
@@ -167,22 +172,9 @@ else
   AC_MSG_RESULT(no)
 fi
 
-AC_MSG_CHECKING(if we should build pcjoy inputlib)
-if test "x$ac_cv_header_unistd_h" = "xyes" \
-     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
-  AC_MSG_RESULT(yes)
-else
-  AC_MSG_RESULT(no)
-fi
-
-AC_MSG_CHECKING(if we should build null inputlib)
-INPUTSUBDIRS="$INPUTSUBDIRS null"
-AC_MSG_RESULT(yes)
-
-AC_MSG_CHECKING(if we should build linux_kbd inputlib)
-if test "x$ac_cv_header_linux_keyboard_h" = "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
+AC_MSG_CHECKING(if we should build X inputlib)
+if test "x$no_x" != "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS x"
   AC_MSG_RESULT(yes)
 else
   AC_MSG_RESULT(no)
@@ -205,6 +197,14 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build linux_kbd inputlib)
+if test "x$ac_cv_header_linux_keyboard_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS linux_kbd"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 AC_MSG_CHECKING(if we should build linux_joy inputlib)
 if test "x$ac_cv_header_linux_joystick_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
@@ -220,6 +220,16 @@ if test "x$ac_cv_header_unistd_h" = "xyes"; then
 else
   AC_MSG_RESULT(no)
 fi
+
+AC_MSG_CHECKING(if we should build pcjoy inputlib)
+if test "x$ac_cv_header_unistd_h" = "xyes" \
+     -a "x$ac_cv_header_asm_io_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS pcjoy"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 
 dnl ========================================================================
 dnl Finally add some flags
@@ -274,14 +284,15 @@ AC_OUTPUT(
 Makefile
 gg/Makefile
 input/Makefile
-input/stdin/Makefile
-input/pcjoy/Makefile
 input/null/Makefile
+input/stdin/Makefile
+input/x/Makefile
 input/mouse/Makefile
 input/linux_mouse/Makefile
 input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/spaceorb/Makefile
+input/pcjoy/Makefile
 demos/Makefile
 include/Makefile
 include/ggi/system.h
