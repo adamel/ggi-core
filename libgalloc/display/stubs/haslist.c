@@ -33,7 +33,7 @@
 
 static struct ggiGA_resource_props zcarb_props = {
   storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP,
+  storage_need: GA_STORAGE_REALRAM,
 };
 
 static struct ggiGA_resource zcarb_res = {
@@ -45,7 +45,7 @@ static struct ggiGA_resource zcarb_res = {
 
 static struct ggiGA_resource_props zbuf_props = {
   storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP,
+  storage_need: GA_STORAGE_REALRAM,
 };
 
 static struct ggiGA_resource zbuf_res = {
@@ -57,7 +57,7 @@ static struct ggiGA_resource zbuf_res = {
 
 static struct ggiGA_resource_props alphacarb_props = {
   storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP,
+  storage_need: GA_STORAGE_REALRAM,
 };
 
 static struct ggiGA_resource alphacarb_res = {
@@ -69,7 +69,7 @@ static struct ggiGA_resource alphacarb_res = {
 
 static struct ggiGA_resource_props alphabuf_props = {
   storage_ok:   GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_SWAP,
+  storage_need: GA_STORAGE_REALRAM,
 };
 
 static struct ggiGA_resource alphabuf_res = {
@@ -106,8 +106,6 @@ static struct ggiGA_resource_props drawops_motor_props = {
       div_max: {1, 1},
     }
   },
-  storage_ok:   GA_STORAGE_VRAM | GA_STORAGE_SWAP,
-  storage_need: GA_STORAGE_VRAM | GA_STORAGE_SWAP,
 };
 
 static struct ggiGA_resource drawops_motor_res = {

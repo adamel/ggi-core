@@ -1,7 +1,7 @@
 /*
 ******************************************************************************
 
-   LibGalloc: Templates for use by simpler extensions.
+   LibGAlloc: Templates for use by simpler extensions.
 
    Copyright (C) 2001 Christoph Egger   [Christoph_Egger@t-online.de]
    Copyright (C) 2001 Brian S. Julin    [bri@calyx.com]
@@ -220,6 +220,81 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list) {
 }
 
 
+
+/* When we need to "start from the top" we copy the master haslist
+ * back into a *pre-existing* copy of the haslist, without altering
+ * the parsed list structure and keeping the pointers to the master
+ * resources.
+ */
+static inline void reset_haslist(ggi_visual_t vis, 
+				 ggiGA_resource_list haslist) {
+	/* Internal, error checking not needed here. */
+	struct ggiGA_resource res;
+	ggiGA_resource_handle master;
+
+	master = GA_HASLIST(vis);
+	while (master) {
+		memcpy(&res, haslist, sizeof(struct ggiGA_resource));
+		if (haslist->props != NULL)
+			memcpy(haslist->props, master->props, 
+			       sizeof(struct ggiGA_resource_props));
+		if (haslist->priv != NULL)
+			memcpy(haslist->priv, master->priv, 
+			       haslist->priv_size);
+		memcpy(haslist, master, sizeof(struct ggiGA_resource));
+		haslist->master = master;
+		haslist->props = res.props;
+		haslist->priv = res.priv;
+		haslist->left = res.left;
+		haslist->right = res.right;
+		haslist->next = res.next;
+
+		master = master->next;
+		haslist = haslist->next;
+	}	/* while */
+}
+
+/* Approximately as above, for the reslist */
+static inline void reset_reqlist(ggiGA_resource_list origreq, 
+				 ggiGA_resource_list reqlist) {
+	/* Internal, error checking not needed here. */
+	struct ggiGA_resource res;
+
+	while (origreq) {
+		memcpy(&res, reqlist, sizeof(struct ggiGA_resource));
+		if (reqlist->props != NULL)
+			memcpy(reqlist->props, origreq->props, 
+			       sizeof(struct ggiGA_resource_props));
+		if (reqlist->priv != NULL)
+			memcpy(reqlist->priv, origreq->priv, 
+			       reqlist->priv_size);
+		memcpy(reqlist, origreq, sizeof(struct ggiGA_resource));
+		reqlist->master = res.master;
+		reqlist->props = res.props;
+		reqlist->priv = res.priv;
+		reqlist->left = res.left;
+		reqlist->right = res.right;
+		reqlist->next = res.next;
+		reqlist->res_state |= GA_STATE_FAILED;
+
+		origreq = origreq->next;
+		reqlist = reqlist->next;
+	}	/* while */
+}
+
+
+/* This function checks to see if has in haslist, which is a proposed 
+ * master resource for res in reslist, would place res in the "correct"
+ * haslist tag group/compound as determined by resources which res 
+ * is attached to.  The rules defining "correct" are a bit complex:
+ */
+static inline int do_fit(ggiGA_resource_list reqlist,
+			 ggiGA_resource_handle req,
+			 ggiGA_resource_list haslist,
+			 ggiGA_resource_handle has) {
+  return 0;
+}
+
 static inline int do_callback(ggi_visual_t vis,
 			      ggiGA_resource_list reslist,
 			      enum ggiGA_callback_command command,
@@ -228,33 +303,20 @@ static inline int do_callback(ggi_visual_t vis,
 			      ggiGA_resource_handle taghead,
 			      ggiGA_resource_handle has,
 			      void **state,
-			      void **privstate) 
-{
-	ggiGA_reslist_callback *cb;
-	cb = NULL;
-	if (res->cbflags1 & command) cb = res->cb1;
-	else if (res->cbflags2 & command) cb = res->cb2;
-	else {
-		int i = 0;
-		do {
-			if ((command >> i) & 1) break;
-		} while (++i < 32);
-		if (i >= 32) return GGI_EARGINVAL;
-		cb = LIBGGI_GALLOCEXT(vis)->default_callbacks[i];
-	}
-	if (cb == NULL) return GGI_EARGINVAL;
-	return cb(vis, reslist, command, res, head, taghead, has,
-		  state, privstate);
-}
+			      void **privstate);
 
 
 int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 			      ggiGA_resource_list *result)
 {
 	ggiGA_resource_list haslist = NULL;
+	ggiGA_resource_list reqlist = NULL;
 	ggiGA_resource_handle tmp1 = NULL;
 	ggiGA_resource_handle tmp2 = NULL;
+	int need_reset = 0;
 	void *checkstate = NULL;
+	void *state = NULL;
+	void *privstate = NULL;
 
 	int rc = GALLOC_OK;
 
@@ -293,22 +355,24 @@ int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 
 	}	/* if */
 
+	/* Make a copy of the haslist, with links back to the master copy. */
 	rc = ggiGACopyList(GA_HASLIST(vis), &haslist);
 	LIB_ASSERT(rc == GALLOC_OK);
 	if (rc != GALLOC_OK) return rc;
-
-	/* Make a copy of the haslist, with links back to the master copy. */
-	tmp1 = GA_HASLIST(vis);
-	tmp2 = haslist;
-	while (tmp1) {
-		tmp2->master = tmp1;
-		tmp1 = tmp1->next;
-		tmp2 = tmp2->next;
-	}	/* while */
-
 	ggiGA_basic_parse_list(haslist);
+	reset_haslist(vis, haslist);
 
-	ggiGA_basic_parse_list(request);
+	/* Make a copy of the request, with cleared master links. */
+	rc = ggiGACopyList(request, &reqlist);
+	LIB_ASSERT(rc == GALLOC_OK);
+	if (rc != GALLOC_OK) return rc;
+	ggiGA_basic_parse_list(reqlist);
+	tmp1 = reqlist;
+	while (tmp1 != NULL) {
+		tmp1->master = NULL;
+		tmp1 = tmp1->next;
+	}	/* while */
+	reset_reqlist(request, reqlist);
 
 	do {
 	  char *foo = NULL;
@@ -316,13 +380,134 @@ int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 	  fprintf(stderr, "haslist = \n%s\n", foo);
 	  free(foo);
 	  foo = NULL;
-	  ggiGAanprintf(vis, request, 9000, "", &foo); 
-	  fprintf(stderr, "request = \n%s\n", foo);
+	  ggiGAanprintf(vis, reqlist, 9000, "", &foo); 
+	  fprintf(stderr, "reqlist = \n%s\n", foo);
+	  free(foo);
+	} while (0);
+
+	tmp1 = reqlist;
+	reset_reqlist(request, reqlist);  
+	reset_haslist(vis, haslist);
+	while (tmp1 != NULL) {
+		if (need_reset > 1) {
+			reset_reqlist(request, reqlist);
+			reset_haslist(vis, haslist);
+			/* TODO: reset the state/privstate ... */
+			tmp2 = reqlist;
+			while (tmp2 != tmp1) {
+				rc = do_callback(vis, reqlist, GA_CB_PRECHECK,
+						  tmp1, NULL, NULL,
+						  tmp2, &state, &privstate);
+				LIB_ASSERT(rc == GALLOC_OK);
+				rc = do_callback(vis, reqlist, GA_CB_CHECK,
+						  tmp1, NULL, NULL,
+						  tmp2, &state, &privstate); 
+				LIB_ASSERT(rc == GALLOC_OK);
+				rc = do_callback(vis, reqlist, GA_CB_POSTCHECK,
+						 tmp1, NULL, NULL,
+						 tmp2, &state, &privstate);
+				LIB_ASSERT(rc == GALLOC_OK);
+			}
+			need_reset = 0;
+		}
+		if (need_reset) {
+			tmp2 = reqlist;
+			while (tmp2 != tmp1) {
+				rc = do_callback(vis, reqlist, GA_CB_RECHECK,
+						 tmp1, NULL, NULL,
+						 tmp2, &state, &privstate);
+				LIB_ASSERT(rc == GALLOC_OK);
+			}
+			need_reset = 0;
+		}
+		tmp2 = (tmp1->master == NULL) ? haslist : tmp1->master->next;
+		while (tmp2 != NULL) {
+			fprintf(stderr, "matching %p to %p\n", tmp1, tmp2);
+			if (do_callback(vis, reqlist, GA_CB_MATCH,
+					tmp1, NULL, NULL,
+					tmp2, &state, &privstate)) 
+				goto nexthas;
+			if (do_callback(vis, reqlist, GA_CB_PRECHECK,
+					tmp1, NULL, NULL,
+					tmp2, &state, &privstate)) 
+				goto nexthas;
+			if (do_fit(reqlist, tmp1, haslist, tmp2))
+				goto nexthas;
+			if (do_callback(vis, reqlist, GA_CB_CHECK,
+					tmp1, NULL, NULL,
+					tmp2, &state, &privstate)) 
+				goto nexthas;
+		        if (do_callback(vis, reqlist, GA_CB_POSTCHECK,
+					tmp1, NULL, NULL,
+					tmp2, &state, &privstate)) 
+				goto nexthas;
+			tmp1->master = tmp2;
+			break;
+		nexthas:
+			tmp2 = tmp2->next;
+		}	/* while */
+		if (tmp2 == NULL) { /* No match */
+			if (tmp1 != reqlist) {
+				tmp1->master = NULL;
+				tmp2 = reqlist;
+				while (tmp2->next != tmp1) tmp2 = tmp2->next;
+			}	/* if */
+			fprintf(stderr, "rolling back to %p\n", tmp2);
+			tmp1 = tmp2;
+			if (tmp2 != NULL) {
+				tmp2 = tmp2->next;
+				while (tmp2 != NULL) {
+					tmp2->master = NULL;
+					tmp2 = tmp2->next;
+				}	/* while */
+				need_reset = do_callback(vis, reqlist, 
+							 GA_CB_UNCHECK,
+							 tmp1, NULL, NULL,
+							 tmp1->master, 
+							 &state, &privstate);
+			}	/* if */
+		}	/* if */
+		else { tmp1 = tmp1->next; }
+	}	/* while */
+
+	do {
+	  char *foo = NULL;
+	  ggiGAanprintf(vis, reqlist, 9000, "", &foo); 
+	  fprintf(stderr, "reqlist = \n%s\n", foo);
 	  free(foo);
 	} while (0);
 
 	return rc;
 }
+
+
+static inline int do_callback(ggi_visual_t vis,
+			      ggiGA_resource_list reslist,
+			      enum ggiGA_callback_command command,
+			      ggiGA_resource_handle res,
+			      ggiGA_resource_handle head,
+			      ggiGA_resource_handle taghead,
+			      ggiGA_resource_handle has,
+			      void **state,
+			      void **privstate) 
+{
+	ggiGA_reslist_callback *cb;
+	cb = NULL;
+	if (res->cbflags1 & command) cb = res->cb1;
+	else if (res->cbflags2 & command) cb = res->cb2;
+	else {
+		int i = 0;
+		do {
+			if ((command >> i) & 1) break;
+		} while (++i < 32);
+		if (i >= 32) return GGI_EARGINVAL;
+		cb = LIBGGI_GALLOCEXT(vis)->default_callbacks[i];
+	}
+	if (cb == NULL) return GGI_EARGINVAL;
+	return cb(vis, reslist, command, res, head, taghead, has,
+		  state, privstate);
+}
+
 
 
 /* Default functions for callbacks implementing lowest common denominator */
@@ -443,10 +628,20 @@ int ggiGA_default_precheck (ggi_visual_t vis,
  * used (for the duration of the call to ggiGACheck, at least.)
  *
  * The recheck callback re-marks regions as used after
- * they have been temporarily "unchecked" by the uncheck callback.
+ * they have been temporarily "unchecked" by the uncheck callback,
+ * or if the whole list is being rechecked from the top to
+ * roll back to a previous state.  In the former case, the resource
+ * will be marked as failed.
  *
  * These three callbacks will often share the same actual callback 
  * function, as they do here.
+ *
+ * It is known that the resource has passed precheck, and it has
+ * passed the do_fit function before these callbacks are called.
+ * 
+ * NOTE: In-service resources *will* be passed to these callbacks, 
+ * so they should be anticipated (and they can be told apart by
+ * the GA_STATE_NORESET state flag).
  */
 int ggiGA_default_motor_check (ggi_visual_t vis,
 			       ggiGA_resource_list reslist,
@@ -459,6 +654,7 @@ int ggiGA_default_motor_check (ggi_visual_t vis,
 			       void **privstate) {
 
         if (command != GA_CB_PRECHECK) goto skip;
+	fprintf(stderr, "default precheck %p\n", res);
  	/* Precheck-only section */
  skip:
 	/* Common section */
@@ -466,6 +662,7 @@ int ggiGA_default_motor_check (ggi_visual_t vis,
 	/* Preparation for allocation */
 	if (command == GA_CB_RECHECK) goto mark;
 	/* Calculation of size, verification of availability */
+	fprintf(stderr, "default (re)check %p\n", res);
  mark:
 	/* Allocation */
 	return 0;
@@ -480,7 +677,9 @@ int ggiGA_default_carb_check(ggi_visual_t vis,
 			     ggiGA_resource_handle has,
 			     void **state,
 			     void **privstate) {
+
         if (command != GA_CB_PRECHECK) goto skip;
+	fprintf(stderr, "default precheck %p\n", res);
  	/* Precheck-only section */
  skip:
 	/* Common section */
@@ -488,6 +687,7 @@ int ggiGA_default_carb_check(ggi_visual_t vis,
 	/* Preparation for allocation */
 	if (command == GA_CB_RECHECK) goto mark;
 	/* Calculation of size, verification of availability */
+	fprintf(stderr, "default (re)check %p\n", res);
  mark:
 	/* Allocation */
 	return 0;
@@ -505,9 +705,11 @@ int ggiGA_default_tank_check (ggi_visual_t vis,
 
         if (command != GA_CB_PRECHECK) goto skip;
  	/* Precheck-only section */
+	fprintf(stderr, "default precheck %p\n", res);
  skip:
 	/* Common section */
 	if (command == GA_CB_PRECHECK) return 0;
+	fprintf(stderr, "default (re)check %p\n", res);
 	/* Preparation for allocation */
 	if (command == GA_CB_RECHECK) goto mark;
 	/* Calculation of size, verification of availability */
@@ -516,6 +718,14 @@ int ggiGA_default_tank_check (ggi_visual_t vis,
 	return 0;
 }
 
+/* The uncheck callback removes any pre-allocation of storage that
+ * the given resource caused.  It should return 0 if the state of
+ * the target is not disturbed by doing so, 1 if the state must be
+ * restored by calling the recheck callback on all resources in the
+ * list, and 2 if all state hould be wiped clean and the 
+ * precheck/check/postcheck callbacks should be called on all 
+ * resources again.
+ */ 
 int ggiGA_default_check (ggi_visual_t vis,
 			 ggiGA_resource_list reslist,
 			 enum ggiGA_callback_command command,
@@ -525,6 +735,7 @@ int ggiGA_default_check (ggi_visual_t vis,
 			 ggiGA_resource_handle has,
 			 void **state,
 			 void **privstate) {
+
 	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
 	  fprintf(stderr, "Tag group heads not yet implemented\n");
 	  return -1;
@@ -591,6 +802,9 @@ int ggiGA_default_uncheck (ggi_visual_t vis,
 			   ggiGA_resource_handle has,
 			   void **state,
 			   void **privstate) {
+
+	fprintf(stderr, "default uncheck %p\n", res);
+
 	if (ggiGA_FULLTYPE(res) == GA_RT_RESLIST_TAGHEAD) {
 	  fprintf(stderr, "Tag group heads not yet implemented\n");
 	  return -1;
@@ -614,7 +828,9 @@ int ggiGA_default_uncheck (ggi_visual_t vis,
 
 
 /* The set function cements the allocation of resources, and
- * may alter global hardware state.
+ * may alter global hardware state (that is, state which affects
+ * the basic hardware layout scheme of resources but is not specific
+ * to a certain resource.)
  */
 int ggiGA_default_set(ggi_visual_t vis,
 		      ggiGA_resource_list reslist,
