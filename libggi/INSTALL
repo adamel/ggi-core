@@ -14,17 +14,24 @@ found, use:
   --with-x                use the X Window System
 
 If you have not installed LibGII (mind the difference - LibGGI is this
-library, but it depends on LibGII) on your system yet, you can use a compiled
-LibGII tree located anywhere using:
+library, but it depends on LibGII) in a standard location, you can use 
+a LibGII tree installed anywhere (i.e. installed using --prefix at LibGII 
+configure time) using:
 
   --with-gii=DIR          use the LibGII installed with prefix DIR
 
 
-Other missing libraries/includes can be added with:
+Other missing libraries/includes (separated by colons) can be added with:
 
   --with-extra-includes=DIR
                           add extra include paths
   --with-extra-libs=DIR   add extra library paths
+
+In case you are toying with the thought to build LibGGI statically for some
+reason, please note, that due to the dynamic nature of LibGGI this makes no 
+sense and is unsupported, so don't use:
+
+  --enable-static         not supported
 
 LibGGI stores its configuration in /etc/ggi by default, as some targets
 (like SVGAlib and DGA) have to be run with root permissions.
