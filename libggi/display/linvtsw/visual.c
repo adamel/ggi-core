@@ -259,6 +259,11 @@ vtswitch_open(ggi_visual *vis)
 	} else {
 		priv->vthandling.vtnum = vt_state.v_active;
 	}
+	if (neednewvt) {
+		/* Detach from our old controlling tty. */
+		int res = ioctl(fd, TIOCNOTTY);	
+		GGIDPRINT_MISC("L/vtswitch: TIOCNOTTY = %d\n", res);
+	}
 	close(fd);
 
 	if (neednewvt && geteuid() && setsid() < 0) {
