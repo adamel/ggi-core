@@ -1,3 +1,9 @@
+2000-01-20 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in, libgii.conf.in, gii/init.c, input/Makefile.am, input/directx/.cvsignore, input/directx/EXPSYMS, input/directx/Makefile.am, input/directx/di.c, input/directx/dxinput.h, input/directx/dxinputkb.h, input/directx/input.c:
+	Commited John Fortin's (fortinj@ibm.net) DirectX inputlib.
+	Still needs more work and cleanup, but working.
+
 2000-01-16 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/gii.h:
