@@ -1,3 +1,8 @@
+1999-05-29 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/unix.c:
+	Initialize maxfd properly in _giiUpdateCache().
+
 1999-05-25 Andreas Beck [becka@ggi-project.org]
 	
 	* filter/mouse.c:

@@ -671,9 +671,9 @@ void _giiUpdateCache(gii_input *inp)
 	
 	GIIDPRINT_CORE("_giiUpdateCache(%p) called\n", inp);
 
-	inp->cache->maxfd = 0;
 	FD_ZERO(&inp->cache->fdset);
 	FD_SET(inp->cache->asyncpipes[0], &inp->cache->fdset);
+	inp->cache->maxfd = inp->cache->asyncpipes[0] + 1;
 	inp->cache->eventmask = 0;
 	inp->cache->inputcan  = 0;
 	inp->cache->flags     = 0;
@@ -695,8 +695,7 @@ void _giiUpdateCache(gii_input *inp)
 		}
 
 		if (curr->GIIgeteventmask) {
-			inp->cache->eventmask 
-				|= curr->GIIgeteventmask(curr);
+			inp->cache->eventmask |= curr->GIIgeteventmask(curr);
 		}
 
 		inp->cache->inputcan |= curr->targetcan;
