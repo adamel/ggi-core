@@ -135,8 +135,9 @@ int _GGI_mansync_cont(ggi_visual *vis);
 {									\
 	/* Change from async to sync. */				\
 	if(MANSYNC_ISASYNC(vis) && !(flags & GGIFLAG_ASYNC) &&		\
-		LIBGGI_APPLIST(vis)->num)  /* Don't start mansync if no DB */	\
-		MANSYNC_start(vis);				\
+	   /* Don't start mansync if no DB */				\
+	   (LIBGGI_APPLIST(vis)->num || LIBGGI_PRIVLIST(vis)->num))	\
+		MANSYNC_start(vis);					\
 									\
 	/* From sync to async */					\
 	else if(!MANSYNC_ISASYNC(vis) && (flags & GGIFLAG_ASYNC))	\
