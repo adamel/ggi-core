@@ -1,7 +1,7 @@
 SUBDIRS = $(GGSUBDIRS)
 
-INCLUDES = -DBUILDING_LIBGG -DPKG_NAME='"LibGG"' -I$(top_srcdir)/include -I$(top_builddir)/include \
-	$(extra_includes)
+AM_CFLAGS = -DBUILDING_LIBGG -DPKG_NAME='"LibGG"'
+INCLUDES  = -I$(top_srcdir)/include -I$(top_builddir)/include $(extra_includes)
 libgg_la_LIBADD = $(GGDLLIBS)
 
 

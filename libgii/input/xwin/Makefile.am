@@ -1,5 +1,6 @@
-INCLUDES = -DPKG_NAME='"GII:input:xwin"' -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}\
-	 ${X_CFLAGS}
+AM_CFLAGS = -DPKG_NAME='"GII:input:xwin"'
+INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}\
+	${X_CFLAGS}
 xwin_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la \
 	${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 

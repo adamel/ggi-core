@@ -1,4 +1,5 @@
-INCLUDES = -DPKG_NAME='"GII:input:linux_evdev"' -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+AM_CFLAGS = -DPKG_NAME='"GII:input:linux_evdev"'
+INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 linux_evdev_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 
 inputlib_LTLIBRARIES = linux_evdev.la

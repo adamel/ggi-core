@@ -1,4 +1,5 @@
-INCLUDES = -DPKG_NAME='"GII:input:directx"' -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+AM_CFLAGS = -DPKG_NAME='"GII:input:directx"'
+INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 
 dxinput_la_LIBADD = ${top_builddir}/gii/libgii.la \
          -ldinput -lgdi32

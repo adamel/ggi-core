@@ -1,4 +1,5 @@
-INCLUDES = -DPKG_NAME='"GII:input:linux_kbd"' -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+AM_CFLAGS = -DPKG_NAME='"GII:input:linux_kbd"'
+INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 linux_kbd_la_LIBADD = ${top_builddir}/gii/libgii.la \
 	${top_builddir}/gg/libgg.la
 

@@ -1,5 +1,6 @@
-INCLUDES = -DBUILDING_LIBGII -DPKG_NAME='"LibGII"' -I$(top_srcdir)/include -I$(top_srcdir)/gg \
-	-I$(top_builddir)/include $(extra_includes)
+AM_CFLAGS = -DBUILDING_LIBGII -DPKG_NAME='"LibGII"'
+INCLUDES  = -I$(top_srcdir)/include -I$(top_srcdir)/gg \
+		-I$(top_builddir)/include $(extra_includes)
 libgii_la_LIBADD = $(top_builddir)/gg/libgg.la $(SELECTLIBS)
 
 lib_LTLIBRARIES = libgii.la

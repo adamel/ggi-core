@@ -1,4 +1,5 @@
-INCLUDES = -DPKG_NAME='"GII:filter:mouse"' -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+AM_CFLAGS = -DPKG_NAME='"GII:filter:mouse"'
+INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 mouse_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la -lm
 
 filterlib_LTLIBRARIES = mouse.la

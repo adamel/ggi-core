@@ -1,4 +1,5 @@
-INCLUDES = -DPKG_NAME='"GII:input:kii"' -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+AM_CFLAGS = -DPKG_NAME='"GII:input:kii"'
+INCLUDES  = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
 kii_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 
 inputlib_LTLIBRARIES = kii.la
