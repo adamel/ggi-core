@@ -58,7 +58,9 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 	visual->opdraw->getvline=GGI_lin8_getvline;
 
 	visual->opdraw->drawline=GGI_lin8_drawline;
-	visual->opdraw->copybox=GGI_lin8_copybox;
+
+	visual->opdraw->putbox = GGI_lin8_putbox;
+	visual->opdraw->copybox = GGI_lin8_copybox;
 
 	return GGI_DL_OPDRAW;
 }

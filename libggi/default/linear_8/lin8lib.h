@@ -49,4 +49,6 @@ ggifunc_putvline	GGI_lin8_putvline;
 ggifunc_getvline	GGI_lin8_getvline;
 
 ggifunc_drawline	GGI_lin8_drawline;
+
 ggifunc_copybox		GGI_lin8_copybox;
+ggifunc_putbox		GGI_lin8_putbox;

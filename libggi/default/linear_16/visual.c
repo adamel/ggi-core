@@ -26,7 +26,7 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/ggi-dl.h>
+#include "lin16lib.h"
 
 int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 {
@@ -55,6 +55,8 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 	visual->opdraw->getvline=GGIgetvline;
 
 	visual->opdraw->drawline=GGIdrawline;
+
+	visual->opdraw->putbox=GGI_lin16_putbox;
 	visual->opdraw->copybox=GGIcopybox;
 
 	return GGI_DL_OPDRAW;
