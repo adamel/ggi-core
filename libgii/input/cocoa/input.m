@@ -43,8 +43,12 @@ static gii_cmddata_getdevinfo devinfo =
 #if 0
 	emAll,					/* targetcan */
 #endif
+#if 0
 	GII_NUM_UNKNOWN,			/* num buttons */
 	GII_NUM_UNKNOWN				/* num axes */
+#endif
+	0,					/* num buttons */
+	0					/* num axes */
 };
 
 
@@ -830,7 +834,6 @@ static int GII_cocoa_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	int rc = 0;
-	NSAutoreleasePool *pool;
 	gii_inputcocoa_arg *cocoaarg = argptr;
 	cocoa_priv *priv;
 
