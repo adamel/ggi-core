@@ -238,7 +238,6 @@ vtswitch_open(gii_input *inp)
 	qry_mode.acqsig = SWITCHSIG;
 	
 	priv->vt_switched_away = 0;
-	priv->queue_expose_event = 0;
 	vtinput = inp;
 
 	setsig(SWITCHSIG, switching_handler);
@@ -344,6 +343,7 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	priv->fd = fd;
 	priv->eof = 0;
 	priv->vtfd = -1;
+	priv->queue_expose_event = 0;
 	inp->priv = priv;
 
 	DPRINT("Linux_kbd: init OK.\n");
