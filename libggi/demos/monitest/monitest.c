@@ -105,6 +105,9 @@ void setcolors(void)
 
 
 void testpattern(ggi_visual_t vis);
+void resolution(ggi_visual_t vis);
+void flatpanel(ggi_visual_t vis);
+
 
 void convergence(ggi_visual_t vis)
 {
@@ -147,7 +150,6 @@ void convergence(ggi_visual_t vis)
 	}
 }
 
-void resolution(ggi_visual_t vis);
 
 void moiree(ggi_visual_t vis)
 {
@@ -435,13 +437,14 @@ int mainmenu(void)
 	default_menu(&mainm,vis);
 	mainm.w.title=" * Main menu * ";
 
-	mainm.lastentry=5;
+	mainm.lastentry=6;
 	mainm.entry[0].text="1 Geometry and Colors";
 	mainm.entry[1].text="2 Convergence";
 	mainm.entry[2].text="3 Resolution";
 	mainm.entry[3].text="4 Moiree";
 	mainm.entry[4].text="5 Change Resolution";
-	mainm.entry[5].text="6 Exit";
+	mainm.entry[5].text="6 Flat panel check";
+	mainm.entry[6].text="7 Exit";
 
 
 	mainm.toptext="Please choose with arrows";
@@ -473,6 +476,9 @@ int mainmenu(void)
 			changeresmenu();
 			break;
 		case 5:
+			flatpanel(vis);
+			break;
+		case 6:
 			return(0);
 			break;
 		default:

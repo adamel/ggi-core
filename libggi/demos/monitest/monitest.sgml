@@ -155,6 +155,22 @@ combinations black, red, green and blue on white background.
 <item> A chessboard.
 </itemize>
 
+<sect1>Flat panel test
+<p>
+This test allows you to drag a coloured rectangle around, looking for 
+pixels that are always on or off, which is, as far as I know, the most
+common failure of flat panels.
+<p>
+The rectange is moved using the mouse or the arrow keys.
+<p>
+The color of the rectange can be changed by pressing the primary mouse
+button (usually the left one) or &lt;Space&gt;, cycling through
+(black, red, green, blue, white) or by pressing a number between 0 and 4 
+or the first letter of the colour (b is blue).
+<p>
+Dragging with the second button pressed changes the size of the rectangle.
+<p>
+Every other key terminates this test.
 
 <sect>Bugs and limitations
 
@@ -167,3 +183,4 @@ X targets) supports that.
 </itemize>
 
 </article>
+
