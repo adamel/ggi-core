@@ -29,8 +29,8 @@
 #define _GNU_SOURCE
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/linvtsw.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include <string.h>
 #include <errno.h>

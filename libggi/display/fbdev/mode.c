@@ -37,8 +37,8 @@
 #include <linux/fb.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include "../common/gt-auto.inc"
 

@@ -31,8 +31,8 @@
 #include <linux/fb.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)

@@ -28,8 +28,8 @@
 
 #include <string.h>
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xf86dga.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 int GGI_xf86dga_setPalette(ggi_visual * vis, size_t start, size_t size,

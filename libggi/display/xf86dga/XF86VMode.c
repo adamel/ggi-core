@@ -61,6 +61,7 @@ from Kaleb S. KEITHLEY.
 
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/ggi_debug.h>
 
 #ifndef MODE_BAD
 #define MODE_BAD 255

@@ -27,8 +27,8 @@
 */
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/xf86dga.h>
+#include <ggi/internal/ggi_debug.h>
 #include "xf86dga.h"
 
 #include <stdlib.h>

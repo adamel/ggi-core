@@ -32,6 +32,8 @@
 /* The default LibGGI font */
 #include <ggi/internal/font/8x8>
 
+#include <ggi/internal/ggi_debug.h>
+
 
 static int m2164w_acquire(ggi_resource *res, uint32 actype)
 {

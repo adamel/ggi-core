@@ -33,8 +33,8 @@
 #include <linux/fb.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
+#include <ggi/internal/ggi_debug.h>
 
 void GGI_fbdev_color_reset(ggi_visual *vis);
 void GGI_fbdev_color_setup(ggi_visual *vis);

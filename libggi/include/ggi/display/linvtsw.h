@@ -28,6 +28,8 @@
 #ifndef _GGI_DISPLAY_LINVTSW_H
 #define _GGI_DISPLAY_LINVTSW_H
 
+#include <ggi/internal/ggi-dl.h>
+
 typedef void (ggi_linvtsw_func)(void *vis);
 
 typedef struct {
