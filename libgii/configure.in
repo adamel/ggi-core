@@ -290,18 +290,17 @@ fi
 
 GGI_CHECK_TYPES
 
-QUAD_SYMBOLS=""
+QUAD_SYMBOLS="/dev/null"
 if test "$have_64bit_int" = "yes"; then
 	AC_CC_CAN_INT64
 	if test "$ac_cc_can_int64" = "no"; then
 		# We need quad!
-		QUAD_SYMBOLS="
-`cat ${top_srcdir}/gg/EXPSYMS.quad`"
+		QUAD_SYMBOLS="$srcdir/gg/EXPSYMS.quad"
 	fi
 fi
 
 AM_CONDITIONAL(NEED_QUAD, test "$have_64bit_int" = "yes" -a "$ac_cc_can_int64" = "no")
-AC_SUBST(QUAD_SYMBOLS)
+AC_SUBST_FILE(QUAD_SYMBOLS)
 
 
 if test "$ac_cv_header_sys_time_h" = "yes"; then
