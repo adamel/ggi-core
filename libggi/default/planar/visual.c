@@ -44,6 +44,7 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 	 */
 
 	/* Left to generic-color:
+	 *    mapcolor, unmappixel,
 	 *    packcolors, unpackpixels.
 	 */
 
