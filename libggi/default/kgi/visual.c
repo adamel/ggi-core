@@ -38,9 +38,16 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct genkgi_priv *priv;
 	int fd_gc;
+	int fd_kgicommand;
 	
 	fd_gc = open("/proc/kgi/gc", O_RDWR);
 	if (fd_gc == -1)
+	{
+		return GGI_DL_ERROR;
+	}
+	
+	fd_kgicommand = open("/proc/kgi/kgicommand", O_RDWR);
+	if (fd_kgicommand == -1)
 	{
 		return GGI_DL_ERROR;
 	}
@@ -50,13 +57,30 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	if ((priv->mapped_gc = (ggi_gc *) mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_SHARED, fd_gc, 0))
+	if ((priv->mapped_gc = (ggi_gc *) mmap(NULL, getpagesize(), PROT_READ | PROT_WRITE, MAP_SHARED, fd_gc, 0))
 	    == MAP_FAILED) {
 		free(priv);
 		return GGI_DL_ERROR;
 	}
 
 	GGIDPRINT_MISC("gengki: Mapped GC at %p\n", priv->mapped_gc);
+	
+	/* FIXME: Need to handle this more intelligently */
+	priv->kgicommand_buffersize = getpagesize() * 1024;
+	
+	if ((priv->mapped_kgicommand = mmap(NULL, priv->kgicommand_buffersize, PROT_READ | PROT_WRITE, MAP_SHARED, fd_kgicommand, 0))
+	    == MAP_FAILED) {
+		free(priv);
+		return GGI_DL_ERROR;
+	}
+	
+	priv->kgicommand_ptr = priv->mapped_kgicommand;
+
+	GGIDPRINT_MISC("gengki: Mapped kgicommand pingpong FIFO at %p\n", 
+		       priv->mapped_kgicommand);
+	
+	priv->fd_gc = fd_gc;
+	priv->fd_kgicommand = fd_kgicommand;
 	
 	LIBGGI_GC(vis) = priv->mapped_gc;
 	
@@ -71,7 +95,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdraw->drawbox = GGI_genkgi_drawbox;
 	vis->opdraw->copybox = GGI_genkgi_copybox;
 	vis->opdraw->fillscreen = GGI_genkgi_fillscreen;
+	
+//	vis->opdisplay->flush = GGI_genkgi_flush;
 
+//	return GGI_DL_OPDRAW | GGI_DL_OPDISPLAY;
 	return GGI_DL_OPDRAW;
 }
 
@@ -80,6 +107,10 @@ int GGIdlcleanup(ggi_visual *vis)
 	munmap((void*) GENKGI_PRIV(vis)->mapped_gc, 4096);
 
 	GGIDPRINT_MISC("gengki: Unmapped GC\n");
+	
+	munmap((void*) GENKGI_PRIV(vis)->mapped_kgicommand, GENKGI_PRIV(vis)->kgicommand_buffersize);
+
+	GGIDPRINT_MISC("gengki: Unmapped kgicommand\n");
 	
 	free(GENKGI_PRIV(vis));
 	GENKGI_PRIV(vis) = NULL;

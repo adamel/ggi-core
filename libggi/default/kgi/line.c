@@ -32,6 +32,7 @@
 int GGI_genkgi_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 {
 	if (1) {
+#ifndef GENKGI_USE_PPBUF
 		struct kgi_line arg;
 		arg.x = x;
 		arg.y = y + vis->w_frame_num*LIBGGI_VIRTY(vis);
@@ -41,6 +42,37 @@ int GGI_genkgi_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 		if (fbdev_doioctl(vis, (int)ACCEL_DRAWLINE, &arg) == 0) {
 			return GGI_OK;
 		}
+#endif
+#ifdef GENKGI_USE_PPBUF
+		struct kgi_line *linetemp;
+		
+		/* If this command would run us over the page boundary,
+		 * flush the current page first.
+		 */
+		if ((kgiu32)(GENKGI_PRIV(vis)->kgicommand_ptr + 4 + 4 + sizeof(struct kgi_line)) >
+		    ((kgiu32)(GENKGI_PRIV(vis)->kgicommand_ptr + 4096) & 0xfffff000))
+		{
+			GGI_genkgi_flush(vis, 0, 0, 0, 0, 0);
+		}
+		
+		linetemp = (struct kgi_line *)(GENKGI_PRIV(vis)->kgicommand_ptr + 4);
+		*((kgiu32 *)GENKGI_PRIV(vis)->kgicommand_ptr) = (kgiu32)ACCEL_DRAWLINE;
+		
+		linetemp->x = x;
+		linetemp->y = y;
+		linetemp->x2 = x2;
+		linetemp->y2 = y2;
+		
+		GENKGI_PRIV(vis)->kgicommand_ptr += sizeof(struct kgi_line) + 4;
+		
+		if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))
+		  GGI_genkgi_flush(vis, 0, 0, 0, 0, 0);
+		
+		fprintf(stderr, "ppbuf line() succeeded!\n");
+		
+		return GGI_OK;
+#endif
+		
 		vis->opdraw->drawline = GENKGI_PRIV(vis)->drawline;
 	}
 

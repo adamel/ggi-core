@@ -26,6 +26,8 @@
 ******************************************************************************
 */
 
+#define GENKGI_USE_PPBUF
+
 #include <unistd.h>
 #include <sys/mman.h>
 
@@ -39,10 +41,15 @@
 
 struct genkgi_priv {
 	ggi_gc *mapped_gc;
+	char *mapped_kgicommand;
 	ggifunc_drawline   *drawline;
 	ggifunc_drawbox    *drawbox;
 	ggifunc_copybox    *copybox;
 	ggifunc_fillscreen *fillscreen;
+	int fd_gc;
+	int fd_kgicommand;
+	char *kgicommand_ptr;
+	int kgicommand_buffersize;
 };
 
 #define GENKGI_PRIV(vis) ((struct genkgi_priv*)FBDEV_PRIV(vis)->accelpriv)
@@ -51,3 +58,4 @@ ggifunc_drawline	GGI_genkgi_drawline;
 ggifunc_drawbox		GGI_genkgi_drawbox;
 ggifunc_copybox		GGI_genkgi_copybox;
 ggifunc_fillscreen	GGI_genkgi_fillscreen;
+ggifunc_flush		GGI_genkgi_flush;
