@@ -46,6 +46,7 @@ ggi_visual_t _ggiProbeTarget(void)
 
 	GGIDPRINT_CORE("Unload display-auto\n");
 	ggFreeModule(dlh->handle);
+	free(dlh);
 
 	return vis;
 }
