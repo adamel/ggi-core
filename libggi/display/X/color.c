@@ -26,4 +26,4 @@
 */
 
 #include <ggi/display/x.h>
-#include "../X_common/color.inc"
+#include "./color.inc"

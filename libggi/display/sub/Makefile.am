@@ -8,3 +8,5 @@ sublib_LTLIBRARIES = sub.la
 sub_la_SOURCES = mode.c stubs.c visual.c
 
 sublibdir = ${libdir}/ggi/display
+
+EXTRA_DIST = EXPSYMS

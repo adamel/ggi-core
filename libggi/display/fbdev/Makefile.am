@@ -11,3 +11,5 @@ sublibdir = ${libdir}/ggi/display
 
 fbdevconfdir = @ggi_confdir@/targets
 fbdevconf_DATA = fbdev.conf
+
+EXTRA_DIST = EXPSYMS

@@ -8,3 +8,5 @@ stubs_la_SOURCES = box.c copybox.c crossblit.c fillscreen.c gtext.c hline.c \
 	 line.c pixel.c visual.c vline.c 
 
 sublibdir = ${libdir}/ggi/default
+
+EXTRA_DIST = EXPSYMS stublib.h

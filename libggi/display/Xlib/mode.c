@@ -104,4 +104,4 @@ int GGI_Xlib_setflags(ggi_visual *vis,ggi_flags flags)
 #define GGI_X_setpalvec	GGI_Xlib_setpalvec
 
 #define GGI_XLIB_TARGET
-#include "../X_common/mode.inc"
+#include "../X/mode.inc"

@@ -9,3 +9,5 @@ trueemu_la_SOURCES = blit24.c blit32.c frames.c mode.c stubs.c trueemu.c \
 	visual.c
 
 sublibdir = ${libdir}/ggi/display
+
+EXTRA_DIST = EXPSYMS genblit.c

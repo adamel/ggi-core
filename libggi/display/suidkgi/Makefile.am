@@ -8,3 +8,5 @@ sublib_LTLIBRARIES = suidkgi.la
 suidkgi_la_SOURCES = mode.c suidbridge.c visual.c
 
 sublibdir = ${libdir}/ggi/display
+
+EXTRA_DIST = EXPSYMS

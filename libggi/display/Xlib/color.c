@@ -29,4 +29,4 @@
 #include <ggi/display/xlib.h>
 
 #define GGI_X_setpalvec	GGI_Xlib_setpalvec
-#include "../X_common/color.inc"
+#include "../X/color.inc"

@@ -8,3 +8,5 @@ sublib_LTLIBRARIES = text_32.la
 text_32_la_SOURCES = color.c gtext.c pixel.c pixela.c visual.c
 
 sublibdir = ${libdir}/ggi/default
+
+EXTRA_DIST = EXPSYMS t32lib.h

@@ -5,3 +5,4 @@ LDADD = ${top_builddir}/ggi/libggi.la
 noinst_PROGRAMS = checkmode showaccel showaccel2 findleaks speed \
 	consistency structs
 
+EXTRA_DIST = speed.sh

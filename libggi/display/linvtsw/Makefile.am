@@ -11,3 +11,5 @@ AM_CPPFLAGS = -D_XOPEN_SOURCE -D_XOPEN_SOURCE_EXTENDED
 lin_vtsw_la_SOURCES = visual.c
 
 sublibdir = ${libdir}/ggi/display
+
+EXTRA_DIST = EXPSYMS

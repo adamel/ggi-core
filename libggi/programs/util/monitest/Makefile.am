@@ -13,3 +13,6 @@ monitest: $(monitest_OBJECTS) ${monitest_extraobj} $(monitest_DEPENDENCIES)
 	@rm -f monitest
 	$(LINK) $(monitest_LDFLAGS) $(monitest_OBJECTS) ${monitest_extraobj} \
 	$(monitest_LDADD) $(LIBS)
+
+EXTRA_DIST = drawlib.h ggicolors.h ggitext.h kgitune.h menu.h monitest.h \
+	monitest.sgml window.h

@@ -8,3 +8,5 @@ linear_16_la_SOURCES = box.c copybox.c crossblit.c hline.c line.c pixel.c \
 	pixela.c visual.c vline.c
 
 sublibdir = ${libdir}/ggi/default
+
+EXTRA_DIST = EXPSYMS lin16lib.h

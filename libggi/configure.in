@@ -5,7 +5,7 @@ AC_PREREQ(2.13)
 
 AC_INIT(include/ggi/ggi.h)
 
-AM_INIT_AUTOMAKE(libggi,2.0,-)
+AM_INIT_AUTOMAKE(libggi,2.0b2,-)
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -655,11 +655,13 @@ ggi/Makefile
 include/Makefile
 include/ggi/Makefile
 include/ggi/internal/Makefile
+include/ggi/internal/font/Makefile
 include/ggi/display/Makefile
 display/Makefile
 display/X/Makefile
 display/Xlib/Makefile
 display/aa/Makefile
+display/common/Makefile
 display/fbdev/Makefile
 display/file/Makefile
 display/glide/Makefile
@@ -681,6 +683,7 @@ display/vgagl/Makefile
 display/xf86dga/Makefile
 default/Makefile
 default/color/Makefile
+default/common/Makefile
 default/ioctl/Makefile
 default/kgi/Makefile
 default/linear_1/Makefile
@@ -717,6 +720,7 @@ programs/util/Makefile
 programs/util/monitest/Makefile
 programs/check/Makefile
 doc/Makefile
+doc/docbook/Makefile
 doc/man/Makefile
 libggi.conf
 display/fbdev/fbdev.conf

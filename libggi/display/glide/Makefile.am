@@ -8,3 +8,5 @@ sublib_LTLIBRARIES = glide.la
 glide_la_SOURCES = box.c fb.c gtext.c line.c mode.c pixel.c visual.c
 
 sublibdir = ${libdir}/ggi/display
+
+EXTRA_DIST = EXPSYMS

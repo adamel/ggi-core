@@ -8,3 +8,5 @@ sublib_LTLIBRARIES = planar.la
 planar_la_SOURCES = pixel.c pixela.c visual.c
 
 sublibdir = ${libdir}/ggi/default
+
+EXTRA_DIST = EXPSYMS pllib.h

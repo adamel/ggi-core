@@ -189,4 +189,4 @@ int GGI_X_setflags(ggi_visual *vis,ggi_flags flags)
 }
 
 #define GGI_X_TARGET
-#include "../X_common/mode.inc"
+#include "./mode.inc"
