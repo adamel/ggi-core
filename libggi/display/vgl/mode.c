@@ -168,7 +168,7 @@ int GGI_vgl_setmode(ggi_visual *vis, ggi_mode *tm)
 			LIBGGI_APPBUFS(vis)[i]->write = VGLDisplay->Bitmap;
 			LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
 			LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
-				= (GT_SIZE(tm->graphtype)+7)/8 * tm->virt.x;
+				= ((GT_SIZE(tm->graphtype) * tm->virt.x)+7)/8;
 		}
 	}
 
