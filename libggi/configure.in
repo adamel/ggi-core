@@ -214,7 +214,7 @@ DISPLAYSUBDIRS=""
 DEFAULTSUBDIRS="stubs color text_16 text_32 linear_1 linear_1_r linear_2 linear_4 linear_8 linear_16 linear_24 linear_32 planar ilbm iplanar_2p"
 DISPMISCEXTSUBDIRS=""
 
-mansync_dependent="x aa tile"
+mansync_dependent="x aa tile palemu trueemu"
 AC_MSG_CHECKING(if we should build mansync helper)
 if test "x$build_mansync_helper" = "xno"; then
   AC_MSG_RESULT(no)
@@ -223,6 +223,8 @@ if test "x$build_mansync_helper" = "xno"; then
   build_x_target="no"
   build_aa_target="no"
   build_tile_target="no"
+  build_palemu_target="no"
+  build_trueemu_target="no"
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS mansync"
   build_mansync_helper="yes"
