@@ -185,11 +185,11 @@ static gii_event_mask GII_kii_handle_ptr(gii_input *inp, gii_event *ge,
 		}
 		ge->any.origin = inp->origin;
 		ge->any.size = sizeof(gii_pbutton_event);
-		for (i = 0; i < 32; i++) {
+		for (i = 1; i <= 32; i++) {
 		
 			if (ke->pbutton.button & mask) {
 			
-				ge->pbutton.button = i; /* zero based? +1? */
+				ge->pbutton.button = i;
 				_giiEvQueueAdd(inp, ge);
 			}
 			mask <<= 1;
