@@ -85,7 +85,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 		return;
 	}
 
-	ggievent.key.sym = translate_sym(entry.kb_value);
+	ggievent.key.sym = translate_sym(entry.kb_value, ggievent.key.effect);
 
 
 	/* Do it one more time to get the key 'label' */
@@ -96,8 +96,7 @@ void _GGIkeyboardhandler(int scancode, int press)
 		return;
 	}
 
-	ggievent.key.label = translate_label(entry.kb_value,
-				ggievent.key.effect);
+	ggievent.key.label = translate_label(entry.kb_value);
 
 	DPRINT_EVENTS("display-svga: _GGIkeyboardhandler: effect 0x%X, "
 		"button 0x%X, sym 0x%X, label 0x%X\n", 
