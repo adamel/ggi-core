@@ -170,17 +170,17 @@ if (t==NULL) {
 			switch(ggievent.key.button)
 			{ 
 			  case AA_UP:
-			  	ggievent.key.sym=GIIK_UP;break;
+			  	ggievent.key.sym=GIIK_Up;break;
 			  case AA_DOWN:
-			  	ggievent.key.sym=GIIK_DOWN;break;
+			  	ggievent.key.sym=GIIK_Down;break;
 			  case AA_LEFT:
-			  	ggievent.key.sym=GIIK_LEFT;break;
+			  	ggievent.key.sym=GIIK_Left;break;
 			  case AA_RIGHT:
-			  	ggievent.key.sym=GIIK_RIGHT;break;
+			  	ggievent.key.sym=GIIK_Right;break;
 			  case AA_BACKSPACE:
-			  	ggievent.key.sym=LATIN_KEY(8);break;
+			  	ggievent.key.sym=GIIUC_BackSpace;break;
 			  case AA_ESC:
-			  	ggievent.key.sym=LATIN_KEY(27);break;
+			  	ggievent.key.sym=GIIUC_Escape;break;
 			}
 		}
 		
