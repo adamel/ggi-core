@@ -596,5 +596,6 @@ as the tcp inputlib, and anyone of the sublibs can be the listening end.
 <simplelist TYPE=inline>
 <member><xref linkend="ref-filter-tcp"></member>
 </simplelist>
+</refsect1>
 
 </refentry>
