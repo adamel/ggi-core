@@ -554,6 +554,7 @@ batchop_t bo_calloc(int numparms, u_int64_t *defblock) {
 		return NULL;
 	}
 
+	res->numparms = numparms;
 	for (idx = 0; idx < res->numparms; idx++)
 		res->parms[idx].block = defblock;
 

@@ -26,10 +26,46 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/galloc.h>
-#include <ggi/internal/galloc_debug.h>
-
-
 /*
  Put in useful stuff here
  */
+
+#include <ggi/mmutil.h>
+
+int main (void) {
+  u_int64_t inblock[2], outblock[2];
+  batchop_t inbo, outbo;
+  batchparm_t bp;
+
+  inbo = bo_calloc(1, inblock);
+  outbo = bo_calloc(1, outblock);
+
+  inblock[0] = 0x789abcdeffffffff;
+  inblock[1] = 0xffffffffffffffff;
+
+  outblock[0] = 0x123498765fab6789;
+  outblock[1] = 0x48732abdef2837a8;
+
+  bp = &(inbo->parms[0]);
+
+  bp->in.boff = 32;
+  bp->datasize = 32;
+  bp->access = 0;
+  bp->parmtype = BO_PT_JUSTIFY_MS | 1;
+  bp->arg.s64 = 1;
+
+  bp = &(outbo->parms[0]);
+
+  bp->out.boff = 50;
+  bp->datasize = 16;
+  bp->access = 0;
+  bp->parmtype = 1;
+  bp->arg.s64 = 1;
+
+  bo_match(inbo, outbo);
+  bo_set_in_idx(inbo, 0);
+  bo_set_out_idx(outbo, 0);
+  bo_go(inbo, outbo, 1);
+
+}
+

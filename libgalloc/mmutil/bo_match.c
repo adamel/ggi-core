@@ -30,6 +30,8 @@
 
 static void _bo_match_parm(batchop_t s, batchparm_t p) {
 	int idx = -1;
+	p->match.src = -1;
+
 	while (++idx < s->numparms) {
 		batchparm_t try;
 		batchparm_t curr;
