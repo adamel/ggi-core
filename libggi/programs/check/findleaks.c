@@ -23,7 +23,7 @@
 
 #define _get_ggi_alloced() 0
 
-ggi_visual_t vis;
+static ggi_visual_t vis;
 
 #if 0
 static void wait4key(void)
@@ -40,8 +40,8 @@ static void err(char *s,...)
 }
 
 #ifdef __linux__
-int pid;
-char statpath[1024];
+static int pid;
+static char statpath[1024];
 
 static void fill_info(void)
 {
@@ -54,7 +54,7 @@ static long get_size(void)
 	long size=0;
 	FILE *fil;
 	char buf[1024];
-	
+
 	if ((fil = fopen(statpath, "r")) == NULL) {
 		err("opening %s\n", statpath);
 	}
