@@ -66,7 +66,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 				&(LIBGGI_GALLOCEXT(vis)->current_reslist),
 				&mode, NULL, &current);
 
-			current->res_state |= (GA_STATE_NORESET | GA_STATE_NOCHANGE);
+			ggiGAFlagActive(current);
 			current->vis = vis;
 
 			LIB_ASSERT(rc == GALLOC_OK);
@@ -133,6 +133,7 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 			tcomp = ggiGAFindCompoundByTag(reqlist_tmp,current);
 			LIB_ASSERT(tcomp != NULL);
+
 			lastmode = ggiGAFindLastMode(reqlist_tmp, current);
 			rc = check(vis, current, tcomp, 
 				   lastmode, &checkstate);
@@ -146,7 +147,6 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 
 		}	/* if */
 		if (rc != GALLOC_OK) rc_stat = rc;
-
 	skip:
 
 		rc = ggiGAAppend(current, &reslist_tmp);
@@ -284,16 +284,14 @@ int ggiGASet_template(ggi_visual_t vis, ggiGA_resource_list request,
 			 * (including the CAP stuff.)  Similar code
 			 * fragments appear many times.
 			 */
-			current->res_state |= GA_STATE_NORESET;
-			current->res_state |= GA_STATE_NOCHANGE;
+			ggiGAFlagActive(current);
 
 			/* we also need to do this to a cap, if there is one */
 			if (!ggiGAIsCAP(current->next)) {
 				goto cont;
 			}	/* if */
 
-			current->next->res_state |= GA_STATE_NORESET;
-			current->next->res_state |= GA_STATE_NOCHANGE;
+			ggiGAFlagActive(current->next);
 			goto cont;
 		}	/* if */
 
@@ -375,8 +373,7 @@ set:
 		}	/* if */
 
 cont:
-		current->res_state |= GA_STATE_NORESET;
-		current->res_state |= GA_STATE_NOCHANGE;
+		ggiGAFlagActive(current);
 
 		/* tack this onto the future internal resource-list */
 		rc = ggiGAAppend(current, &reslist_tmp);
@@ -396,13 +393,9 @@ cont:
 	LIB_ASSERT(setstate == NULL);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	lastmode->res_state |= GA_STATE_NORESET;
-	lastmode->res_state |= GA_STATE_NOCHANGE;
+	ggiGAFlagActive(lastmode);
 
-	if (ggiGAIsCAP(lastmode->next)) {
-		lastmode->next->res_state |= GA_STATE_NORESET;
-		lastmode->next->res_state |= GA_STATE_NOCHANGE;
-	}	/* if */
+	if (ggiGAIsCAP(lastmode->next)) ggiGAFlagActive(lastmode->next);
 
 
 	rc = ggiGAEmptyList(&reqlist_tmp);

@@ -701,7 +701,7 @@ exit:
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
-	handle->res_state |= GA_STATE_FAILED;
+	ggiGAFlagFailed(handle);
 	LIB_ASSERT(handle->priv != NULL);
 	return rc;
 }	/* check_buffer */
@@ -974,7 +974,7 @@ exit:
 
 fail:
 	rc = GALLOC_EUNAVAILABLE;
-	handle->res_state |= GA_STATE_FAILED;
+	ggiGAFlagFailed(handle);
 	return rc;
 }	/* set_buffer */
 
@@ -1127,6 +1127,6 @@ exit:
 
 fail:
 	rc = GALLOC_EFAILED;
-	handle->res_state |= GA_STATE_FAILED;
+	ggiGAFlagFailed(handle);
 	return rc;
 }	/* release_buffer */

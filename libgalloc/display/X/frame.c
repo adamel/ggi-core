@@ -58,7 +58,7 @@ int check_frame(ggi_visual_t vis,
 		rc = ggiCheckMode(vis, &(frame.mode));
 
 		if (rc != GGI_OK) {
-			handle->res_state |= GA_STATE_FAILED;
+			ggiGAFlagFailed(handle);
 			rc = GALLOC_EFAILED;
 			goto err0;
 		}	/* if */
@@ -143,7 +143,7 @@ exit:
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
-	handle->res_state |= GA_STATE_FAILED;
+	ggiGAFlagFailed(handle);
 	LIB_ASSERT(handle->priv != NULL);
 
 	return rc;
@@ -164,7 +164,7 @@ int set_frame(ggi_visual_t vis,
 
 	rc = ggiSetMode(vis, &(frame->mode));
 	if (rc != GALLOC_OK) {
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		rc = GALLOC_EFAILED;
 		goto exit;
 	}	/* if */

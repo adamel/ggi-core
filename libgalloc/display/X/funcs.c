@@ -269,7 +269,7 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 
 	LIB_ASSERT(handle != NULL);
 
-	if (handle->res_state & GA_STATE_FAILED) {
+	if (ggiGAFlagFailed(handle)) {
 		/* allocation failed! */
 		rc = GALLOC_OK;
 		return rc;

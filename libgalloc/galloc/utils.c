@@ -803,7 +803,7 @@ int ggiGAModeCapSanity(ggiGA_resource_handle r) {
 	if (r->priv == NULL) return GALLOC_ESPECIFY;
 
 	/* Do we have a cap? */
-	if ((r->next == NULL) || !(r->res_state & GA_STATE_CAP))
+	if ((r->next == NULL) || !(ggiGAIsCAP(r)))
 		return GALLOC_OK; /* Nope. */
 
 	LIB_ASSERT (ggiGAIsMotor(r->next));
@@ -892,6 +892,3 @@ int ggiGACarbCapSanity(ggiGA_resource_handle res) {
 	/* TODO */
 	return GALLOC_OK;
 }	/* ggiGACarbCapSanity */
-
-
-

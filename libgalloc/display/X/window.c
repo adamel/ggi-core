@@ -74,7 +74,7 @@ int check_window(ggi_visual_t vis,
 			window = calloc(1, sizeof(struct GA_x_window));
 			if (!window) {
 				rc = GGI_ENOMEM;
-				handle->res_state |= GA_STATE_FAILED;
+				ggiGAFlagFailed(handle);
 				goto win_mm_err;
 			}	/* if */
 
@@ -129,7 +129,7 @@ int check_window(ggi_visual_t vis,
 		subvis = ggiOpen("display-sub", vis, NULL);
 		if (!subvis) {
 			rc = GALLOC_EUNAVAILABLE;
-			handle->res_state = GA_STATE_FAILED;
+			ggiGAFlagFailed(handle);
 			goto win_mm_err;
 		}	/* if */
 
@@ -243,7 +243,7 @@ exit:
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
-	handle->res_state |= GA_STATE_FAILED;
+	ggiGAFlagFailed(handle);
 	LIB_ASSERT(handle->priv != NULL);
 	return rc;
 }	/* check_window */
@@ -263,7 +263,7 @@ int set_window(ggi_visual_t vis,
 	if (handle->priv == NULL) {
 		/* not allocated before */
 		rc = GALLOC_EFAILED;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		goto err0;
 	}	/* if */
 
@@ -274,14 +274,14 @@ int set_window(ggi_visual_t vis,
 		/* Oops! Don't know, what to do here. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_WINDOW_YUV & GA_RT_SUBTYPE_MASK):
 
 		/* not implemented yet */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_WINDOW_MM & GA_RT_SUBTYPE_MASK):
@@ -292,7 +292,7 @@ int set_window(ggi_visual_t vis,
 
 		if (rc != GALLOC_OK) {
 			rc = GALLOC_EFAILED;
-			handle->res_state = GA_STATE_FAILED;
+			ggiGAFlagFailed(handle);
 			goto win_mm_err;
 		}       /* if */
 
@@ -333,14 +333,14 @@ int release_window(ggi_visual_t vis, ggiGA_resource_handle handle)
 		/* Oops! Don't know, what to do here. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_WINDOW_YUV & GA_RT_SUBTYPE_MASK):
 
 		/* Not implemented yet! */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_WINDOW_MM & GA_RT_SUBTYPE_MASK):

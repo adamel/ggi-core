@@ -75,7 +75,7 @@ int check_sprite(ggi_visual_t vis,
 			sprite = malloc(sizeof(struct GA_x_sprite));
 			if (!sprite) {
 				rc = GGI_ENOMEM;
-				handle->res_state |= GA_STATE_FAILED;
+				ggiGAFlagFailed(handle);
 				break;
 			}	/* if */
 			handle->priv = (void *)sprite;
@@ -240,7 +240,7 @@ exit:
 
 err0:
 	handle->res_state &= ~GA_STATE_MODIFIED;
-	handle->res_state |= GA_STATE_FAILED;
+	ggiGAFlagFailed(handle);
 	return rc;
 }	/* check_sprite */
 

@@ -47,7 +47,7 @@ int check_misc(ggi_visual_t vis,
 		/* Oops! Don't know, what to do here. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_MISC_RAYPOS & GA_RT_SUBTYPE_MASK):
@@ -55,7 +55,7 @@ int check_misc(ggi_visual_t vis,
 		/* Not supported by X. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_MISC_SPLITLINE & GA_RT_SUBTYPE_MASK):
@@ -64,7 +64,7 @@ int check_misc(ggi_visual_t vis,
 		 * let's handle it libggmisc
 		 */
 		rc = GALLOC_OK;
-		handle->res_state |= (GA_STATE_NOCHANGE | GA_STATE_NORESET);
+		ggiGAFlagActive(handle);
 		break;
 
 	case (GA_RT_MISC_FONTCELL & GA_RT_SUBTYPE_MASK):
@@ -73,7 +73,7 @@ int check_misc(ggi_visual_t vis,
 		 * know, that X supports this!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	}	/* switch */
@@ -99,7 +99,7 @@ int set_misc(ggi_visual_t vis,
 		/* Oops! Don't know, what to do here. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_MISC_RAYPOS & GA_RT_SUBTYPE_MASK):
@@ -107,7 +107,7 @@ int set_misc(ggi_visual_t vis,
 		/* Not supported by X. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_MISC_SPLITLINE & GA_RT_SUBTYPE_MASK):
@@ -116,7 +116,7 @@ int set_misc(ggi_visual_t vis,
 		 * let's handle it libggmisc
 		 */
 		rc = GALLOC_OK;
-		handle->res_state |= (GA_STATE_NOCHANGE | GA_STATE_NORESET);
+		ggiGAFlagActive(handle);
 		break;
 
 	case (GA_RT_MISC_FONTCELL & GA_RT_SUBTYPE_MASK):
@@ -125,7 +125,7 @@ int set_misc(ggi_visual_t vis,
 		 * know, that X supports this!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	}	/* switch */
@@ -148,7 +148,7 @@ int release_misc(ggi_visual_t vis, ggiGA_resource_handle handle)
 		/* Oops! Don't know, what to do here. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_MISC_RAYPOS & GA_RT_SUBTYPE_MASK):
@@ -156,7 +156,7 @@ int release_misc(ggi_visual_t vis, ggiGA_resource_handle handle)
 		/* Not supported by X. So fail!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	case (GA_RT_MISC_SPLITLINE & GA_RT_SUBTYPE_MASK):
@@ -165,7 +165,7 @@ int release_misc(ggi_visual_t vis, ggiGA_resource_handle handle)
 		 * let's handle it libggmisc
 		 */
 		rc = GALLOC_OK;
-		handle->res_state |= (GA_STATE_NOCHANGE | GA_STATE_NORESET);
+		ggiGAFlagActive(handle);
 		break;
 
 	case (GA_RT_MISC_FONTCELL & GA_RT_SUBTYPE_MASK):
@@ -174,7 +174,7 @@ int release_misc(ggi_visual_t vis, ggiGA_resource_handle handle)
 		 * know, that X supports this!
 		 */
 		rc = GALLOC_EUNAVAILABLE;
-		handle->res_state |= GA_STATE_FAILED;
+		ggiGAFlagFailed(handle);
 		break;
 
 	}	/* switch */

@@ -57,6 +57,11 @@ int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2);
  * than list2. Returns GALLOC_OK, if successfull.
  */
 int ggiGACompareList(ggiGA_resource_list list1, ggiGA_resource_list list2);
+/* Some simple macros to reduce code size/improve legibility.  nuff said. */
+#define ggiGAFlagActive(res) \
+	res->res_state |= GA_STATE_NORESET | GA_STATE_NOCHANGE;
+#define ggiGAFlagFailed(res) res->res_state |= GA_STATE_FAILED
+#define ggiGAFlagSuccess(res) res->res_state &= ~GA_STATE_FAILED
 
 
 /* Create a copy of a of a resource structure and any associated
