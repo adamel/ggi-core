@@ -276,6 +276,52 @@ terminfo target (text modes only)
 <ListItem><Para>allows multiple displays with identical properties.
 </VariableList>
 
+<Sect1 ID="env-INPUT">
+<Title/GGI_INPUT/
+<Para>
+This can be used to specify additional LibGII input libraries that will
+automatically be loaded and joined with the native input of the target.
+
+To allow for specifying different inputs for different visuals and for the
+case where the program opens multiple visuals, there are three versions of
+that variable:
+
+<Literal>GGI_INPUT</Literal>
+<Literal>GGI_INPUT_targetname</Literal>
+<Literal>GGI_INPUT_targetname_number</Literal>
+
+The first one is global and acts on all visuals opened by LibGGI. The second
+acts only on visuals of the given name, and the last one allows to
+differentiate between those by appending a counter (of ggiOpen()s).
+
+A simple way to find out which targets are used and what counter value to
+use is to run the program in question with GGI_DEBUG enabled.
+
+<Sect1 ID="env-FILTER">
+<Title/GGI_FILTER/
+<Para>
+This can be used to specify LibGII filter libraries that will automatically 
+be loaded and placed in the input queue of the target.
+
+These are commonly used for "faking" input devices that are expected by a
+program, but not physically present. A keyboard-mouse (i.e. pointer moves
+by pressing e.g. Alt-Left) is an example.
+
+To allow for specifying different filters for different visuals and for the
+case where the program opens multiple visuals, there are three versions of
+that variable:
+
+<Literal>GGI_FILTER</Literal>
+<Literal>GGI_FILTER_targetname</Literal>
+<Literal>GGI_FILTER_targetname_number</Literal>
+
+The first one is global and acts on all visuals opened by LibGGI. The second
+acts only on visuals of the given name, and the last one allows to
+differentiate between those by appending a counter (of ggiOpen()s).
+
+A simple way to find out which targets are used and what counter value to
+use is to run the program in question with GGI_DEBUG enabled.
+
 </Chapter>
 
 

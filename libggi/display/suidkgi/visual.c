@@ -49,6 +49,7 @@ static void get_killed(int signum)
 		GGIdlcleanup(_vis);
 		_vis = NULL;
 	}
+	raise(9);
 	raise(signum);
 }
 
@@ -72,6 +73,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	shark = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(suid_hook));
   	
 	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1; /* There are no FDs for suidKGI. */
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	shark->is_up=0;
 	shark->dev_mem=_suidtarget_dev_mem=-1;
@@ -81,9 +83,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->input = giiOpen("input-linux-kbd", NULL);
 	if (vis->input == NULL) {
 		fprintf(stderr, "display-suidkgi: Couldn't open kbd.\n");
-		close(LIBGGI_FD(vis));
+/*		close(LIBGGI_FD(vis));
 		free(shark);
-		return GGI_DL_ERROR;
+		return GGI_DL_ERROR;		PUT ME BACK IN ! TESTING ! */
 	}
 
 	/* Has mode management */
@@ -94,6 +96,11 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->kgicommand=GGI_suidkgi_kgicommand;
 	vis->opdisplay->setflags=GGI_suidkgi_setflags;
 	vis->opdraw->setorigin=GGI_suidkgi_setorigin;
+
+	vis->w_frame=malloc(sizeof(ggi_directbuffer)); // FIXME !
+	vis->r_frame=malloc(sizeof(ggi_directbuffer)); // FIXME !
+	LIBGGI_CURWRITE(vis)=NULL;
+	LIBGGI_CURREAD(vis)=NULL;
 
 	if (iopl(3)) {perror("iopl");exit(2); }
 	DPRINT("IOPL is here.\n");
@@ -111,25 +118,27 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	signal(SIGTERM,get_killed);
 	shark->is_up=1;
 
-#if 0
+#if 1
 	/* Not sure, if this is needed, but ... */
 	mode.frames=1;
 	mode.graphtype=GT_TEXT16;
 	mode.visible.x=mode.virt.x=80;
 	mode.visible.y=mode.virt.y=25;
 	mode.dpp.x = 8;mode.dpp.y =16;
-	x=GGIcheckmode(vis,&mode);
-	DPRINT("TESTMODE says %d.\n",x);
-	x=GGIsetmode(vis,&mode);
-	DPRINT("SETMODE says %d.\n",x);
+	x=GGI_suidkgi_checkmode(vis,&mode);
+	DPRINT("TESTMODE1 says %d.\n",x);
+	x=GGI_suidkgi_setmode(vis,&mode);
+	DPRINT("SETMODE1 says %d.\n",x);
 #endif
+
+#undef TESTING_THE_SUID_TARGET
 #ifdef TESTING_THE_SUID_TARGET
 
 	#ifdef GoneByeBye
 	for(x=0;x<480;x++)
 	{
-		GGIsetsplitline(vis, x);
-		_ggi_usleep(1000);
+		GGI_suidkgi_setsplitline(vis, x);
+		_ggi_usleep(100000);
 	}
 	#endif
 
@@ -139,9 +148,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	mode.visible.y=mode.virt.y=200;
 	mode.dpp.x    =mode.dpp.y =1;
 	x=ggiCheckMode(vis,&mode);
-	DPRINT("TESTMODE says %d.\n",x);
+	DPRINT("TESTMODE3 says %d.\n",x);
 	x=ggiSetMode(vis,&mode);
-	DPRINT("SETMODE says %d.\n",x);
+	DPRINT("SETMODE3 says %d.\n",x);
 
 	sleep(1);
 
@@ -151,7 +160,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		{ 
 			*((unsigned char *)memptr+x+y*320)=x+y; 
 		}
-		_ggi_usleep(1);
+		usleep(1);
 	}
 	sleep(1);
 
@@ -160,10 +169,10 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	mode.visible.x=mode.virt.x=80;
 	mode.visible.y=mode.virt.y=25;
 	mode.dpp.x = 8;mode.dpp.y =16;
-	x=GGIcheckmode(vis,&mode);
-	DPRINT("TESTMODE says %d.\n",x);
-	x=GGIsetmode(vis,&mode);
-	DPRINT("SETMODE says %d.\n",x);
+	x=GGI_suidkgi_checkmode(vis,&mode);
+	DPRINT("TESTMODE4 says %d.\n",x);
+	x=GGI_suidkgi_setmode(vis,&mode);
+	DPRINT("SETMODE4 says %d.\n",x);
 
 	sleep(1);
 

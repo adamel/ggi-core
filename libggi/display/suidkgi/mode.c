@@ -92,11 +92,11 @@ static void _GGIgetmmio(ggi_visual *vis)
 
 	if (LIBGGI_CURWRITE(vis)!=NULL) {
 		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
-		LIBGGI_CURWRITE(vis)=NULL;
+		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
 		shark->mmap_length=0;
 	}
 
-	size=_ggiSetupMode(vis);
+	size=64*1024;	// FIXME ! Was _ggiSetupMode(vis);
 	DPRINT("Calculated size=%d bytes\n",size);
 
 	if (size <= 0) 
@@ -124,7 +124,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	}
 	
 	/* FIXME !! */
-	LIBGGI_CURWRITE(vis)=mmap(NULL,
+	LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=mmap(NULL,
                      size,
                      PROT_READ|PROT_WRITE,
                      MAP_SHARED,
@@ -134,7 +134,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 
 	DPRINT("Linear FB=%p\n",LIBGGI_CURWRITE(vis));
 	if (LIBGGI_CURWRITE(vis) == (void *)(-1)) {
-		LIBGGI_CURWRITE(vis)=NULL;
+		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
 		shark->mmap_length=0;
 	}
 }
@@ -179,10 +179,102 @@ static int _GGIdomode(ggi_visual *vis)
 	return 0;
 }
 
+static void mode_ggi2kgi(ggi_mode *gm, kgi_modereq *km)
+{
+	km->frames   =gm->frames;
+	km->visible.x=gm->visible.x;
+	km->visible.y=gm->visible.y;
+	km->virt.x   =gm->virt.x;
+	km->virt.y   =gm->virt.y;
+	km->size.x   =gm->size.x;
+	km->size.y   =gm->size.y;
+	km->dpp.x    =gm->dpp.x;
+	km->dpp.y    =gm->dpp.y;
+	km->graphtype=0;
+	switch(gm->graphtype)
+	{
+		case GT_TEXT16:
+			km->graphtype=KGIGT_TEXT16;
+			break;
+		case GT_TEXT32:
+			km->graphtype=KGIGT_TEXT32;
+			break;
+		case GT_1BIT:
+			km->graphtype=KGIGT_1BIT;
+			break;
+		case GT_4BIT:
+			km->graphtype=KGIGT_4BIT;
+			break;
+		case GT_8BIT:
+			km->graphtype=KGIGT_8BIT;
+			break;
+		case GT_15BIT:
+			km->graphtype=KGIGT_15BIT;
+			break;
+		case GT_16BIT:
+			km->graphtype=KGIGT_16BIT;
+			break;
+		case GT_24BIT:
+			km->graphtype=KGIGT_24BIT;
+			break;
+		case GT_32BIT:
+			km->graphtype=KGIGT_32BIT;
+			break;
+	}
+}
+
+static void mode_kgi2ggi(kgi_modereq *km, ggi_mode *gm)
+{
+	gm->frames   =km->frames;
+	gm->visible.x=km->visible.x;
+	gm->visible.y=km->visible.y;
+	gm->virt.x   =km->virt.x;
+	gm->virt.y   =km->virt.y;
+	gm->size.x   =km->size.x;
+	gm->size.y   =km->size.y;
+	gm->dpp.x    =km->dpp.x;
+	gm->dpp.y    =km->dpp.y;
+	gm->graphtype=0;
+	switch(km->graphtype)
+	{
+		case KGIGT_TEXT16:
+			gm->graphtype=GT_TEXT16;
+			break;
+		case KGIGT_TEXT32:
+			gm->graphtype=GT_TEXT32;
+			break;
+		case KGIGT_1BIT:
+			gm->graphtype=GT_1BIT;
+			break;
+		case KGIGT_4BIT:
+			gm->graphtype=GT_4BIT;
+			break;
+		case KGIGT_8BIT:
+			gm->graphtype=GT_8BIT;
+			break;
+		case KGIGT_15BIT:
+			gm->graphtype=GT_15BIT;
+			break;
+		case KGIGT_16BIT:
+			gm->graphtype=GT_16BIT;
+			break;
+		case KGIGT_24BIT:
+			gm->graphtype=GT_24BIT;
+			break;
+		case KGIGT_32BIT:
+			gm->graphtype=GT_32BIT;
+			break;
+	}
+}
+
 int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	int err;
 	suid_hook *shark = SUIDHOOK(vis);
+	
+	kgi_modereq kgimode;
+	
+	mode_ggi2kgi(tm,&kgimode);
 
 	if (vis==NULL) {
 		DPRINT("Visual==NULL\n");
@@ -192,7 +284,7 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 	/* Temporary */
 	if (LIBGGI_CURWRITE(vis)!=NULL) {	/* Unmap mem - it might be invalid after mode-change */
 		munmap(LIBGGI_CURWRITE(vis),shark->mmap_length);
-		LIBGGI_CURWRITE(vis)=NULL;
+		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
 	}
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
@@ -206,34 +298,44 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 #endif
 
 	DPRINT_CORE("DRIVER_SETGRAPHMODE:\n");
-	err=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,tm);
+	err=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,&kgimode);
 	if (err) {
 		DPRINT("%d=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,%p)\n",err,tm);
 		return err;
 	}
-	memcpy(LIBGGI_MODE(vis),tm,sizeof(kgi_modereq));
-
+	mode_kgi2ggi(&kgimode,tm);
 
 	return _GGIdomode(vis);
 }
 
 int GGI_suidkgi_checkmode(ggi_visual *vis,ggi_mode *tm)
 {
+	kgi_modereq km;
+	int rc;
+	
 	if (vis==NULL)
 		return -1;
 	
 	DPRINT("DRIVER_TESTMODE:\n");
-	return GGI_suidkgi_kgicommand(vis,DRIVER_TESTMODE,tm);
+	mode_ggi2kgi(tm,&km);
+	rc=GGI_suidkgi_kgicommand(vis,DRIVER_TESTMODE,&km);
+	mode_kgi2ggi(&km,tm);
+	return rc;
 }
 
 int GGI_suidkgi_getmode(ggi_visual *vis,ggi_mode *tm)
 {
+	kgi_modereq km;
+	int rc;
+
 	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 	
 	DPRINT("DRIVER_GETGRAPHMODE:\n");
-	return GGI_suidkgi_kgicommand(vis,DRIVER_GETGRAPHMODE,tm);
+	rc=GGI_suidkgi_kgicommand(vis,DRIVER_GETGRAPHMODE,&km);
+	mode_kgi2ggi(&km,tm);
+	return rc;
 }
 
 int GGI_suidkgi_setflags(ggi_visual *vis,ggi_flags flags)
