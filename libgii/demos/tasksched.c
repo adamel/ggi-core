@@ -15,6 +15,7 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <ggi/gg.h>
 #include <stdio.h>
 #include <string.h>
@@ -30,6 +31,12 @@
 #ifdef HAVE_NON_GG_SLEEP
 #include <unistd.h>
 #endif
+
+#ifdef GG_USLEEP_USE_W32SLEEP
+/* sleep does not exist on win32, use Sleep */
+#include <windows.h>
+#define sleep(x) Sleep(1000*(x))
+#endif /* GG_USLEEP_USE_W32SLEEP */
 
 static struct gg_task Hlo, el, space, World, foobar, normal;
 static char *tstr[4] = { "Hlo", "el", " ", "World\n"};
