@@ -206,6 +206,6 @@ static inline void draw_rect(struct ati_mach64_priv *priv,
 	wait_for_fifo(2, priv);
 	aty_st_le32(DST_Y_X, (unsigned)(x << 16) | y, priv);
 	aty_st_le32(DST_HEIGHT_WIDTH, (unsigned)(w << 16) | h, priv);
-};
+}
 
 #endif	/* _GGIFBDEV_ATI_MACH64_H */

@@ -117,7 +117,7 @@ int GGI_ati_mach64_puts(ggi_visual * vis, int x, int y, const char *str)
 		str++;
 	};
 	return count;
-};
+}
 
 int GGI_ati_mach64_fastputc(ggi_visual * vis, int x, int y, char c)
 {
