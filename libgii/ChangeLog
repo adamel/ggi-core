@@ -1,4 +1,13 @@
-Mon Feb 01 1999 Marcus Sundberg [marcus@ggi-project.org]
+1999-02-01 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ltconfig, ltmain.sh, */Makefile.am:
+	Upgraded to current libtool and changed Makefiles accordingly.
+	Now libgii.so get linked properly into sublibs.
+
+	* acconfig.h configure.in gg/plat.h:
+	Make use of AM_SYS_SYMBOL_UNDERSCORE of the new libtool.
+
+1999-02-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gii/unix.c:
 	In giiEventSelect(), properly handle the case when the usersupplied
