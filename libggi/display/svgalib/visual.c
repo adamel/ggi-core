@@ -368,7 +368,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		sigaction(vga_signals[i], NULL, old_signals+i);
 	}
 
-	if (!_ggiDebugState) vga_disabledriverreport();
+	if (!_ggiDebug) vga_disabledriverreport();
 
 	if (vga_init()) {
 		fprintf(stderr, "display-SVGAlib: vga_init() failed\n");
