@@ -67,12 +67,19 @@ enum gg_swartype swars_enabled = GG_SWAR_ALL;
 
 void dointel(int),doamd(int),docyrix(int);
 
+/* Below I do not know why I cannot add edx and ecx into the clobber list,
+ * instead of making them fake inputs.  Kinda weird.  Also note normally
+ * you should NOT have two asm statements in a row like this because GCC
+ * may reorder them.  In this case, it reordering doesn't matter.
+ */
 #define cpuid(in,a,b,c,d) do { \
 __asm__ __volatile__ ("push %%ebx\t\ncpuid\t\npop %%ebx" :                    \
-                      "=a" (a), "=c" (c), "=d" (d) : "a" (in) : "cc");        \
+                      "=a" (a), "=c" (c), "=d" (d) :                          \
+                      "a" (in), "d" (0), "c" (0): "cc");                      \
 __asm__ __volatile__ ("push %%ebx\t\ncpuid\t\npush %%ebx\t\n"                 \
 		      "pop %%ecx\t\npop %%ebx" :                              \
-                      "=a" (a), "=c" (b) : "a" (in) : "cc");                  \
+                      "=a" (a), "=c" (b) : "a" (in) :                         \
+                      "edx", "cc");                                           \
 } while(0);
 
 static void x86cpuid() {
