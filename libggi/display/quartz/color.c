@@ -3,7 +3,7 @@
 
    Display quartz : color management
 
-   Copyright (C) 2002 Christoph Egger
+   Copyright (C) 2004-2005 Christoph Egger
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -31,7 +31,7 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/display/quartz.h>
+#include "quartz.h"
 #include <ggi/internal/ggi_debug.h>
 
 

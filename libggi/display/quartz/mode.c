@@ -30,7 +30,7 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/display/quartz.h>
+#include "quartz.h"
 #include <ggi/internal/ggi_debug.h>
 
 #include "../common/pixfmt-setup.inc"
@@ -38,6 +38,7 @@
 #include "../common/gt-auto.inc"
 
 #include <ggi/input/quartz.h>
+
 
 
 int GGI_quartz_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)

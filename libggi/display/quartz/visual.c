@@ -29,8 +29,8 @@
 #include <string.h>
 
 #include "config.h"
+#include "quartz.h"
 #include <ggi/internal/ggi_debug.h>
-#include <ggi/display/quartz.h>
 #include <ggi/input/quartz.h>
 
 static const gg_option optlist[] =
