@@ -61,7 +61,7 @@ dnl FreeBSD specific Targets
 build_vgl_target="auto"
 
 dnl Win32 specific Targets
-build_directx_target="no"
+build_directx_target="auto"
 
 dnl MacOS X specific Targets
 build_quartz_target="auto"
