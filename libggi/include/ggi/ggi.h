@@ -412,17 +412,22 @@ static inline int ggiKeyPoll(ggi_visual_t vis)
 {
 	struct timeval t={0,0};
 
-	return (ggiEventPoll(vis, (ggi_event_mask) (emKeyPress|emKeyRepeat),&t) != 0);
+	return (ggiEventPoll(vis, emKeyPress|emKeyRepeat, &t) != 0);
 }
 
 static inline int ggiKeyRead(ggi_visual_t vis)
 {
 	ggi_event ev;
 
-	/* Block until we get a key */
-    ggiEventRead(vis,&ev,emKeyPress | emKeyRepeat);
+	/* Block until we get a key. Note that modifier keys like shift
+	 * and ctrl are ignored. Use ggiEventRead() directly if you need
+	 * better keyboard handling than this.
+	 */
+	while ((ggiEventRead(vis, &ev, emKeyPress|emKeyRepeat) <= 0) ||
+	       (KTYP(ev.key.sym) == KT_SHIFT) || (ev.key.sym == K_VOID)) {
+	};
 
-	return ev.key.sym;	
+	return ev.key.sym;
 }
 
 #define ggiKbhit(vis) 	ggiKeyPoll(vis)
