@@ -203,7 +203,7 @@ do {  \
 
 #define LIBGGICLIP_FULLSCREEN(vis) \
 ((LIBGGI_GC(vis)->cliptl.x | LIBGGI_GC(vis)->cliptl.y) == 0 && \
- LIBGGI_GC(vis)->clipbr.x == LIBGGI_MODE(vis)->virt.x && \
- LIBGGI_GC(vis)->clipbr.y == LIBGGI_MODE(vis)->virt.x)
+ LIBGGI_GC(vis)->clipbr.x == LIBGGI_VIRTX(vis) && \
+ LIBGGI_GC(vis)->clipbr.y == LIBGGI_VIRTY(vis))
 
 #endif /* _GGI_INTERNAL_GGI_DL_H */
