@@ -31,8 +31,6 @@
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-#include "../X_common/giievents.inc"
-
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
 	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
@@ -103,21 +101,12 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
 
-	/* autorepeat stuff */
-	xinfo->initial_key_delay = 500; /* delay until the first repeat */
-	xinfo->key_delay = 50;
-	xinfo->last_repeating=0;
-	xinfo->last_sym=0;
-	
 	DPRINT_MISC("X-target wants display %s\n",args);
 	xinfo->display = XOpenDisplay(args);
 	if (xinfo->display == NULL)
 		return GGI_DL_ERROR;
 
 	DPRINT_MISC("X-target has display %s\n",args);
-
-	/* autorepeat stuff */
-	XAutoRepeatOff(xinfo->display);
 
 #ifdef HAVE_SHM
 	if (XShmQueryExtension(xinfo->display)) {
@@ -150,45 +139,24 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->setflags=GGI_X_setflags;
 
 	{
+		gii_inputxwin_arg args;
 		gii_input *inp;
-		DPRINT_MISC("gii starting\n");
-
-		/* First allocate a new gii_input descriptor. */
-
-		if (NULL==(inp=_giiInputAlloc()))
-		{
-			DPRINT_MISC("giiInputAlloc failure.\n");
-			goto out;
+		
+		args.disp = xinfo->display;
+		args.ptralwaysrel = 0;
+		args.wait = 1;
+		
+		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
+			DPRINT_MISC("Unable to open xwin inputlib\n");
+			GGIdlcleanup(vis);
+			return GGI_DL_ERROR;
 		}
-		DPRINT_MISC("gii inp=%p\n",inp);
 
-		/* Now fill in the blanks. */
-
-		inp->priv=xinfo;	/* We need that in GII_X_poll() */
-
-		/* What events _can_  we create at all ? 
-		   Save useless polling time. */
-
-		inp->targetcan= emKeyPress | emKeyRelease |
-				emPtrButtonPress | emPtrButtonRelease |
-				emPtrRelative    | emPtrAbsolute ;
-
-		/* What events _do_ we generate by default ? */
-		inp->GIIseteventmask(inp,inp->targetcan);
-
-		/* Set up the select() mechanism */
-		inp->maxfd=1+ConnectionNumber(xinfo->display);	/* Show it */
-		FD_SET(inp->maxfd-1,&(inp->fdset));        	/* Add stdin */
-
-		/* We only need the "poll" function. For all others, 
-		   defaults are fine. */
-		inp->GIIeventpoll=GII_X_poll;
-
+		xinfo->inp = inp;
 		/* Now join the new event source in. */
-		vis->input=giiJoinInputs(vis->input,inp);
+		vis->input = giiJoinInputs(vis->input, inp);
         }
 
-	out:
 	DPRINT_MISC("X-target fully up\n");
 
 	return GGI_DL_OPDISPLAY;
@@ -209,9 +177,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		if (xinfo->window)
 			XDestroyWindow(xinfo->display,xinfo->window);
 		XSync(xinfo->display,0);
-		if (xinfo->display)
-		{
-			XAutoRepeatOn(xinfo->display);
+		if (xinfo->display) {
 			XCloseDisplay(xinfo->display);
 		}
 		free(xinfo->opmansync);

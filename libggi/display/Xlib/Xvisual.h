@@ -32,6 +32,9 @@
 #include <X11/extensions/xf86misc.h>
 #endif
 
+#include <ggi/internal/ggi-dl.h>
+#include <ggi/input/xwin.h>
+
 ggifunc_flush		GGI_X_flush;
 ggifunc_getmode		GGI_X_getmode;
 ggifunc_setmode		GGI_X_setmode;
@@ -83,23 +86,7 @@ struct Xhooks {
 	short green_shift;
 	short blue_shift;
 
-	/* default kbd rates: */
-	int  initial_key_delay;
-	int  key_delay;
-
-	struct timeval last_tv;
-	int  last_time;
-	int  last_repeating;
-	
-	uint32 last_sym;
-	uint32 last_label;
-	uint32 last_button;
-
-	/* Optional: To get kbd repeat rate settings: */
-#ifdef XF86MISC
-	XF86MiscKbdSettings kbdinfo;
-#endif
-
+	gii_input *inp;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

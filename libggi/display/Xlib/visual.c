@@ -31,8 +31,6 @@
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
 
-#include "../X_common/giievents.inc"
-
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	struct Xhooks *xinfo;
@@ -59,21 +57,13 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	xinfo->visheight=0;
 	xinfo->relptr=0;
 	xinfo->relptr_keymask = RELPTR_KEYINUSE;
-	/* autorepeat stuff */
-	xinfo->initial_key_delay = 500; /* delay until the first repeat */
-	xinfo->key_delay = 50;
-	xinfo->last_repeating=0;
-	xinfo->last_sym=0;
- 	
+
 	DPRINT("X-lib wants display %s.\n",args);
 	xinfo->display = XOpenDisplay(args);
 	if (xinfo->display == NULL)
 		return GGI_DL_ERROR;
 
 	DPRINT("X-lib has display %s.\n",args);
-
-	/* autorepeat stuff */
-	XAutoRepeatOff(xinfo->display);
 
 	LIBGGI_SELECT_FD(vis)=LIBGGI_FD(vis)=ConnectionNumber(xinfo->display);
 
@@ -90,47 +80,26 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->setflags=GGI_Xlib_setflags;
 
 	{
+		gii_inputxwin_arg args;
 		gii_input *inp;
-		DPRINT_MISC("gii starting\n");
-
-		/* First allocate a new gii_input descriptor. */
-
-		if (NULL==(inp=_giiInputAlloc()))
-		{
-			DPRINT_MISC("giiInputAlloc failure.\n");
-			goto out;
+		
+		args.disp = xinfo->display;
+		args.ptralwaysrel = 0;
+		args.wait = 1;
+		
+		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
+			DPRINT_MISC("Unable to open xwin inputlib\n");
+			GGIdlcleanup(vis);
+			return GGI_DL_ERROR;
 		}
-		DPRINT_MISC("gii inp=%p\n",inp);
 
-		/* Now fill in the blanks. */
-
-		inp->priv=xinfo;	/* We need that in GII_X_poll() */
-
-		/* What events _can_  we create at all ? 
-		   Save useless polling time. */
-
-		inp->targetcan= emKeyPress | emKeyRelease |
-				emPtrButtonPress | emPtrButtonRelease |
-				emPtrRelative    | emPtrAbsolute ;
-
-		/* What events _do_ we generate by default ? */
-		inp->GIIseteventmask(inp,inp->targetcan);
-
-		/* Set up the select() mechanism */
-		inp->maxfd=1+ConnectionNumber(xinfo->display);	/* Show it */
-		FD_SET(inp->maxfd-1,&(inp->fdset));        	/* Add stdin */
-
-		/* We only need the "poll" function. For all others, 
-		   defaults are fine. */
-		inp->GIIeventpoll=GII_X_poll;
-
+		xinfo->inp = inp;
 		/* Now join the new event source in. */
-		vis->input=giiJoinInputs(vis->input,inp);
+		vis->input = giiJoinInputs(vis->input, inp);
         }
 
 	LIBGGI_PRIVATE(vis) = xinfo;
 
-	out:
 	return GGI_DL_OPDISPLAY;
 }
 
@@ -150,7 +119,6 @@ int GGIdlcleanup(ggi_visual *vis)
 		XSync(xinfo->display,0);
 		if (xinfo->display)
 		{
-			XAutoRepeatOn(xinfo->display);
 			XCloseDisplay(xinfo->display);
 		}
 

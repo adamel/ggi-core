@@ -43,6 +43,7 @@ extern int XShmQueryExtension(Display *);
 #endif
 
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/input/xwin.h>
 #include "../mansync/mansync.h"
 
 ggifunc_flush		GGI_X_flush;
@@ -80,28 +81,13 @@ struct Xhooks {
 	short   green_shift;
 	short   blue_shift;
 
-	/* default kbd rates: */
-	int  initial_key_delay;
-	int  key_delay;
-
-	struct timeval last_tv;
-	int  last_time;
-	int  last_repeating;
-
-	uint32 last_sym;
-	uint32 last_label;
-	uint32 last_button;
+	gii_input *inp;
 
 #ifdef HAVE_SHM
 	XShmSegmentInfo shminfo[8];               /* Segment info.  */
 	int     have_shm;
 	int	shmerror;
 	int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
-#endif
-
-	/* Optional: To get kbd repeat rate settings: */
-#ifdef XF86MISC
-	XF86MiscKbdSettings kbdinfo;
 #endif
 
 	void   *XLibLock;
