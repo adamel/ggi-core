@@ -1,3 +1,15 @@
+1999-05-04 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/unix.c:
+	In giiEventSelect():
+	+ select() on the FDs even if we have a GII event.
+	+ Only clear readfds once.
+	+ Clear *mask when returning because of no fds selectable.
+	+ Properly handle user passed/GII fds.
+
+	* include/errors.h:
+	Added GGI_EBADFILE and GGI_ENOSPACE.
+
 1999-04-30 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
