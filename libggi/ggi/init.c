@@ -339,9 +339,9 @@ ggi_visual *ggiOpen(const char *driver,...)
 		return NULL;
 	}
 
-	va_start(drivers,driver);
+	va_start(drivers, driver);
 
-	argptr=va_arg(drivers,void *);
+	argptr = va_arg(drivers, void *);
 	va_end(drivers);
 
 	DPRINT_CORE("Loading driver %s\n",driver);
@@ -367,8 +367,6 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 	} while (0);
 	
-
-	va_end(drivers);
 
 	if (success) {
 		ggLock(_ggiVisuals.mutex);
