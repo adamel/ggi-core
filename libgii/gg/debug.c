@@ -25,11 +25,12 @@
 ******************************************************************************
 */
 
+#include <ggi/gg.h>
+#include "plat.h"
+
 #include <stdio.h>
 #include <stdarg.h>
 
-#include <ggi/gg.h>
-#include "plat.h"
 
 void ggDPrintf(int _sync, const char *subsys, const char *form,...)
 {

@@ -28,10 +28,12 @@
 #ifndef _GGI_GG_H
 #define _GGI_GG_H
 
-#include <stdio.h>
-#include <stdlib.h>
 #include <ggi/errors.h>
 #include <ggi/system.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
 
 
 __BEGIN_DECLS
