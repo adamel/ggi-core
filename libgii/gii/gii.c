@@ -359,7 +359,7 @@ void _giiEventBlank(gii_event *ev, size_t size)
 /* Default devinfo sender
  * Most input targets implement the devinfo sender in this way.
  */
-int _giiSendDevInfo(gii_input *inp, gii_cmddata_getdevinfo *data)
+int _giiStdSendDevInfo(gii_input *inp, gii_cmddata_getdevinfo *data)
 {
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
@@ -367,7 +367,7 @@ int _giiSendDevInfo(gii_input *inp, gii_cmddata_getdevinfo *data)
 	int size = sizeof(gii_cmd_nodata_event) +
 			sizeof(gii_cmddata_getdevinfo);
 
-	GIIDPRINT_EVENTS("_giiSendDevInfo(%p, %p\n)", inp, data);
+	GIIDPRINT_EVENTS("_giiStdSendDevInfo(%p, %p\n)", inp, data);
 
 	_giiEventBlank(&ev, size);
 
@@ -380,21 +380,21 @@ int _giiSendDevInfo(gii_input *inp, gii_cmddata_getdevinfo *data)
 	*dinfo = *data;
 
 	return _giiEvQueueAdd(inp, &ev);
-}
+}	/* _giiStdSendDevInfo */
 
 
 
 /* Default valuator sender
  * Most input targets implement the valuator sender in this way.
  */
-int _giiSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
+int _giiStdSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
 			int val, int maxval)
 {
 	gii_cmddata_getvalinfo *VI = NULL;
 	gii_event ev;
 	size_t size;
 
-	GIIDPRINT_EVENTS("_giiSendValEvent(%p, %p, %i, %i) called\n",
+	GIIDPRINT_EVENTS("_giiStdSendValEvent(%p, %p, %i, %i) called\n",
 			inp, VI, val, maxval);
 
 	if (val >= maxval) return -1;
@@ -414,7 +414,7 @@ int _giiSendValEvent(gii_input *inp, gii_cmddata_getvalinfo *vi,
 	*VI = vi[val];
 
 	return _giiEvQueueAdd(inp, &ev);
-}
+}	/* _giiStdSendValEvent */
 
 
 

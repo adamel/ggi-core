@@ -3,8 +3,8 @@ _giiDebugSync
 _gii_threadsafe
 _giiEvQueueAdd
 _giiEventBlank
-_giiSendDevEvent
-_giiSendValEvent
+_giiStdSendDevInfo
+_giiStdSendValEvent
 _giiInputAlloc
 _giiInputFree
 _giiRegisterDevice
