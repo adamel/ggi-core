@@ -69,6 +69,12 @@ static void _GGI_free_dbs(ggi_visual *vis)
 	}
 }
 
+int GGI_fbdev_kgicommand(ggi_visual *vis,int cmd,void *args)
+{
+	return fbdev_doioctl(vis, cmd, args);
+}
+        
+
 int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
 	fbdev_hook *priv = LIBGGI_PRIVATE(vis);

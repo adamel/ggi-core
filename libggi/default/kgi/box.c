@@ -5,6 +5,7 @@
    drawbox, fillscreen
 
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1999 Andreas Beck	[becka@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -40,8 +41,7 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 		arg.w = w;
 		arg.h = h;
 		
-		if (fbdev_doioctl(vis, (int)ACCEL_DRAWBOX, &arg)
-		    == 0) {
+		if (vis->opdisplay->kgicommand(vis, (int)ACCEL_DRAWBOX, &arg) == 0) {
 			GGIDPRINT_DRAW("GGI_genkgi_drawbox() success!\n");
 			return GGI_OK;
 		}
@@ -66,7 +66,7 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 int GGI_genkgi_fillscreen(ggi_visual *vis)
 {
-	if (fbdev_doioctl(vis, (int)ACCEL_FILLSCREEN, NULL) != 0) { 
+	if (vis->opdisplay->kgicommand(vis, (int)ACCEL_FILLSCREEN, NULL) != 0) { 
 		vis->opdraw->fillscreen = GENKGI_PRIV(vis)->fillscreen;
 		return vis->opdraw->fillscreen(vis);
 	}

@@ -42,8 +42,7 @@ int GGI_genkgi_copybox(ggi_visual *vis, int x, int y, int w, int h,
 		arg.x2 = x2;
 		arg.y2 = y2 + vis->w_frame_num*LIBGGI_VIRTY(vis);
 		
-		if (fbdev_doioctl(vis, (int)ACCEL_COPYBOX, &arg)
-		    == 0) {
+		if (vis->opdisplay->kgicommand(vis, (int)ACCEL_COPYBOX, &arg) == 0) {
 			return GGI_OK;
 		}
 #endif		
