@@ -1,3 +1,56 @@
+========================
+Some proposals for LibGG
+========================
+
+
+New config file tools
+=====================
+
+libgg has code for parsing config files used by libgii and libggi. The
+problem is than these files are really GGI specific, and hardly usable
+by user app. For roughly the same amount of code, it is good idea to
+provides libgg users with a much more generic and powerful config file
+parsing API.
+
+The proposition described here is to use a syntax inspired from
+s-expression syntax for such files. The advantages are many:
+
+- data organised in tree
+- source readability and flexibility
+- lightweight parser code
+- easy to generate such files
+- scheme and lisp mode exist for most text editors
+- very well suited for declaritive constructs (what config files are)
+
+The proposed grammar for config files is::
+
+  :: NODES
+  
+  NODES:: ( NODE, NODES ) | nothing
+  
+  NODE::  '(', sep*, SYMBOL, ELEMENTS, ')', sep*
+  
+  ELEMENTS:: (sep+, ELEMENT, ELEMENTS) | sep*
+  
+  ELEMENT:: SYMBOL | STRING | NODE
+  
+  SYMBOL::  token
+  
+  STRING:: "'", escaped_string, "'"
+
+A few notes:
+ 
+- All nodes must be tagged with a symbol.
+- At libgg level, symbols have no specific semantics. libgg
+  only provides infrastructure for retrieving the tree
+  from files and ensure syntax corrrectness. It is up to the code
+  using libgg to take appropriate action 
+- It can be expanded to allow binary data.
+- The parser is stackless and callback-based. No internal data
+  structure is used to store the tree in memory. It is up to the user
+  to construct the tree or any other data structure if needed.
+
+
 Library, bundles, modules
 =========================
 
@@ -62,14 +115,15 @@ Replace (int the long term) the legacy gg_module interface with::
 
   typedef void * gg_bundle;
 
-  gg_bundle ggGetBundle(const char * location);
+  gg_bundle ggLoadBundle(const char * location);
   
-  gg_bundle ggDropBundle(gg_bundle bundle);
+  gg_bundle ggFreeBundle(gg_bundle bundle);
   
-  void    * ggBundleLookup(gg_bundle bundle, const char * symbol)
+  void    * ggSearchBundle(gg_bundle bundle, const char * symbol)
 
 
-Two functions allow to register and unregister 'portable' symbol
+
+Two functions allow to register and unregister *portable* symbol
 tables to libgg. These tables can then be used as bundles::
 
   struct gg_symbol {
@@ -77,15 +131,12 @@ tables to libgg. These tables can then be used as bundles::
 	void *       addr;
   };
   
+  /* symbols must be a { NULL, NULL }-terminated array */
+  
   int  ggNewSymtable(const char * name, struct gg_symbol * symbols);
   
   void ggDelSymtable(const char * name);
 
-
-Concerned files::
-
-  libgii/include/ggi/gg.h
-  libgii/gg/dl.c
 
 
 Internal modification to the core libraries
@@ -126,11 +177,25 @@ Concerned files::
 Packaging modules
 -----------------
 
-NOTE: This is very likely to change (for the best) due to skids'
-      investigation on object twisting.
+A module is defined as the entry point (function) for a service of a
+library. Core libraries only provides the mechanics and infrastructure
+for manipulating objects providing a specific interface, the concrete
+implementation of which are provided by external modules.
 
-The problem is to pack modules into bundles to make them available to
-libraries. Here are the different possibilities to package modules:
+In the current implementation of GGI, modules are individual shared
+libraries, exporting a standard symbol for retrieving the hook
+function.
+
+This is a problem for platforms that do not have dynamic linking
+capabilities; it also can be useful to build modules statically into
+the libraries, debian requires this. Secondly, the number of modules
+grows to much and it is becoming unconvenient, especially since
+modules relies on other more generic modules.
+
+In this proposal, the location of modules is further abstracted as
+bundle. The problem is to pack modules into libgg bundles to make them
+available to libraries. Here are the different possibilities to
+package modules:
 
 - One module as a dynamic library. This is the case in -current.
   Basically, modules are built into .so (or .dll) and this so
@@ -150,14 +215,14 @@ live in the same namespace. The proposed solution is to let the
 configure system rename the hook functions.
 
 Creating a bundle consist of
-  - giving the bundle type   (static or dynamic)
-  - choosing a name for the bundle ()
-  - giving a list of modules that must be packaged
-	(source files + module name in the bundle)
+  - specifying the bundle type (static or dynamic),
+  - choosing a name for the bundle,
+  - giving a list of modules that must be packaged together
+	(source files + module name in the bundle).
 
   The configure process will
-  - rename the hook functions with a unique symbol
-  - provide a mapping between choosen module name and their symbol
+  - rename the hook functions with a unique symbol,
+  - provide a mapping between choosen module name and their symbol.
 
 For example, let say we want to pack null/input.c and file/input.c
 modules together with module name 'one' and 'two' respectively, in
@@ -191,60 +256,25 @@ the bundle is supposed to be part of.
 Modification to the build system
 --------------------------------
 
-TODO
+Different possibilities:
 
+
+- The most generic way to have builtins modules is to use a portable
+  symbol table infrastructure. At compile time, an entry is created for each
+  builtin module in a symbol table that is made available to libgg core.
+
+- On system allowing it dlopen(0, ...) will return an handle to the
+  process image, allowing to look up symbols built in the executable.
+  It is not necessary to use on an intermediate symbol table.
+
+- Modules are packed in system-dependent shared library.
+
+The configure system is also responsible for creating a
+viable configration file (see next section).
 
 Proposed modification to the config file format
 -----------------------------------------------
 
-The purpose (at least the one we are concerned with) of the config
-file is to tell libraries where (i.e. in which bundle) to find hook
-functions for services their provide. The proposed format uses
-the following notation::
+The file format used to specify bundle locations will of course make
+use of the config file infrastructure described above.
 
-  module_name      location		version
-
-- Version remains here for compatibility with current format.
-
-- Locations begining with '/!' are called 'directives'. (This allows to
-  escape the effect of '.root')
-
-- A directive is specified as::
-    
-    directive :=  "/!", name, directive_parameters
-
-    directive_parameters := directive_parameter, directive_parameters 
-
-    directive_parameter := ":", parameter | NOTHING
-
-- The 'alias' directive first parameter, is an existing common_name
-  (becareful of cycling references). Additionaly,
-  other arguments can be given and will be used as argument to
-  the hook.
-
-- The 'builtin' directive specifies that the bundle has been compiled
-  as static, so no dlopen is required. It takes one parameter which
-  is the name of the symbol table from which the hook may be retrieved.
-
-- By default, locations are considered as path to loadable library files,
-  relative to the absolute path specified by '.root'
-
-- A bundle location may have an optional parameter (the last one)
-  that alters the generic name for the symbol.
-
-
-For example, in libgii.conf::
-
-  # look for the symbol 'GIIdlinit' in input/null.so
-  input-file			input/file.so
-  
-  # look for the symbol 'GIIdlinit_kii' in mixed/kii.so:
-  input-kii			mixed/kii.so:kii
-
-  # look for the symbol 'GIIdlinit' in symbol table named 'input-null'
-  
-  input-null		/!builtin:input-null
-  
-  # look for the symbol 'GIIdlinit_static' in symbol table named 'inputs'
-  
-  input-file-static	/!builtin:inputs:static

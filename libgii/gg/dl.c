@@ -39,10 +39,10 @@
 #define GG_DIRECTIVE_BUILTIN "/!builtin:"
 
 struct _gg_bundle {
-	char  *  name;
-	int      type;
-	int      usage;
-	void  *  hand;
+	char  *  name;        /* bundle location    */
+	int      type;        /* GG_BUNDLE_DYNAMIC or GG_BUNDLE_BUILTIN */
+	int      usage;       /* reference counting */
+	void  *  hand;        /* underlying objects */
 	struct _gg_bundle * prev;
 	struct _gg_bundle * next;
 };
@@ -172,13 +172,13 @@ static struct _gg_bundle * _ggNewBundle(int type, const char * location, void * 
 	return res;
 }
 
-gg_bundle ggGetBundle(const char *location, int flags) {
+gg_bundle ggLoadBundle(const char *location) {
 	
 	struct _gg_bundle   * res;
 	struct _gg_symtable * symtable;
 	void   * ret;
 	
-	ggDPrintf(1, "LibGG", "ggGetBundle(\"%s\", %x)\n", location, flags);
+	ggDPrintf(1, "LibGG", "ggGetBundle(\"%s\")\n", location);
 	
 	/* See if it is already there */
 	
@@ -200,11 +200,15 @@ gg_bundle ggGetBundle(const char *location, int flags) {
 	
 	/* Fallback to system dl */
 	
+	/* XXX: Global should not be necessary, confirm this. */
+	/*
 	if ((flags & GG_MODULE_GLOBAL) != 0) {
 		ret = GGOPENLIBGLOBAL(location);
 	} else {
 		ret = GGOPENLIB(location);
 	}
+	*/
+	ret = GGOPENLIB(location);
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
@@ -221,7 +225,7 @@ gg_bundle ggGetBundle(const char *location, int flags) {
 
 
 
-void ggDropBundle(gg_bundle _bundle) {
+void ggFreeBundle(gg_bundle _bundle) {
 	
 	struct _gg_bundle *bundle = (struct _gg_bundle *)_bundle;
 	
@@ -253,7 +257,7 @@ void ggDropBundle(gg_bundle _bundle) {
 
 
 
-void * ggBundleLookup(gg_bundle _bundle, const char *symbol) {
+void * ggSearchBundle(gg_bundle _bundle, const char *symbol) {
 	
 	struct _gg_bundle *bundle = (struct _gg_bundle *)_bundle;
 	
@@ -277,7 +281,9 @@ void * ggBundleLookup(gg_bundle _bundle, const char *symbol) {
  
 gg_module ggLoadModule(const char *filename, int flags)
 {
-	return (gg_module)ggGetBundle(filename, flags);
+	ggDPrintf(1,"LibGG","ggLoadModule is obsolete. Use ggLoadBundle.\n");
+	return (gg_module)ggGetBundle(filename);
+	flags = 0;
 }
 
 gg_module ggMLoadModule(const void *conf, const char *name,
@@ -303,11 +309,11 @@ void *ggGetSymbolAddress(gg_module module, const char *symbol)
 	buffer = malloc(buffer_len);
 	ggstrlcpy(buffer, GG_SYMPREFIX, buffer_len);
 	ggstrlcat(buffer, symbol, buffer_len);
-	ret = ggBundleLookup((gg_bundle)module, buffer);
+	ret = ggSearchBundle((gg_bundle)module, buffer);
 	free(buffer);
 	return ret;
 #else
-	return ggBundleLookup((gg_bundle)module, symbol);
+	return ggSearchBundle((gg_bundle)module, symbol);
 #endif
 }
 

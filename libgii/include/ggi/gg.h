@@ -170,6 +170,7 @@ GGAPIFUNC int ggConfigExpandAlias(void *confhandle, const char *list_in,
 ******************************************************************************
 */
 
+/* The legacy interface is left for backward compatibility */
 typedef void *gg_module;
 
 #define GG_MODULE_NULL	NULL
@@ -213,11 +214,11 @@ GGAPIFUNC void ggDelSymtable(const char * name);
 
 typedef void * gg_bundle;
 
-GGAPIFUNC gg_bundle ggGetBundle(const char * location, int flags);
+GGAPIFUNC gg_bundle ggLoadBundle(const char * location);
   
-GGAPIFUNC void ggDropBundle(gg_bundle bundle);
+GGAPIFUNC void ggFreeBundle(gg_bundle bundle);
   
-GGAPIFUNC void* ggBundleLookup(gg_bundle bundle, const char * symbol);
+GGAPIFUNC void* ggSearchBundle(gg_bundle bundle, const char * symbol);
 
 
 /*

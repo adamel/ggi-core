@@ -5,6 +5,7 @@ ggCurTime
 ggDelTask
 ggDPrintf
 ggExit
+ggFreeBundle
 ggFreeConfig
 ggFreeModule
 ggGetFileOpt
@@ -12,6 +13,7 @@ ggGetSwarType
 ggGetSymbolAddress
 ggGetUserDir
 ggInit
+ggLoadBundle
 ggLoadConfig
 ggLoadModule
 ggLock
@@ -22,6 +24,7 @@ ggMatchConfig
 ggParseOptions
 ggParseTarget
 ggRegisterCleanup
+ggSearchBundle
 ggTimeBase
 ggTryLock
 ggUSleep
