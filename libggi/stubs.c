@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.4  1998/06/21 18:47:35  becka
+ *	slight changes.
+ *	
  *	Revision 1.3  1998/06/19 18:51:27  marcus
  *	Changed all the VIS_* macros to LIBGGI_*
  *	
@@ -227,15 +230,6 @@ int  ggiSetGammaMap(ggi_visual_t vis,int s,int len,ggi_color *gammamap)
 int ggiSetOrigin(ggi_visual *vis,int x,int y)
 { return vis->op2d->setorigin(vis,x,y); }
 
-int ggiSetSplitline(ggi_visual *vis,int y)
-{ return vis->op2d->setsplitline(vis,y); }
-
-int ggiGetRayPos (ggi_visual_t vis,sint32 *x,sint32 *y)
-{ return vis->op2d->getraypos(vis,x,y); }
-
-int ggiWaitRayPos(ggi_visual_t vis,sint32 *x,sint32 *y)
-{ return vis->op2d->waitraypos(vis,x,y); }
-
 /* Generic drawing routines 
  */
 int ggiPutc(ggi_visual *vis,int x,int y,char c)
@@ -315,54 +309,4 @@ int ggiCrossBlit(ggi_visual *src,int sx,int sy,int sw,int sh,
 { /* Note: We use dst to map the request to, as it will normally be
      the "smarter" device. */
   return dst->op2d->crossblit(src,sx,sy,sw,sh,dst,dx,dy,dw,dh); }
-
-/* This is being faded out: */
-int ggiDrawCircle(ggi_visual *vis,int xcenter,int ycenter,int radius)
-{ 
-	int x,y,od,md,sd;
-
-
-	/* Clipping : We only check sick cases here where nothing is to draw.
-	   all other clipping goes to the DrawPixel implementation. */
-
-	if (xcenter+radius< (LIBGGI_GC(vis)->cliptl.x) ||
-	    xcenter-radius>=(LIBGGI_GC(vis)->clipbr.x) ||
-	    ycenter+radius< (LIBGGI_GC(vis)->cliptl.y) ||
-	    ycenter-radius>=(LIBGGI_GC(vis)->clipbr.y)) return -1;
-
-	/* Should we clip more exactly to the 4 quadrants ? */
-
-	x=radius;y=md=0;
-	while(x>=y) {
-	  ggiDrawPixel(vis,xcenter-y,ycenter-x);
-	  ggiDrawPixel(vis,xcenter+y,ycenter-x);
-	  od=md+y+y+1;sd=od-x-x-1;y++;md=od;
-	  if (abs(sd)<abs(od)) {x--;md=sd;}
-	}
-	x=radius;y=md=0;
-	while(x>=y) {
-	  ggiDrawPixel(vis,xcenter+x,ycenter-y);
-	  ggiDrawPixel(vis,xcenter-x,ycenter-y);
-	  od=md+y+y+1;sd=od-x-x-1;y++;md=od;
-	  if (abs(sd)<abs(od)) {x--;md=sd;}
-	}
-	x=radius;y=md=0;
-	while(x>=y) {
-	  ggiDrawPixel(vis,xcenter-x,ycenter+y);
-          ggiDrawPixel(vis,xcenter+x,ycenter+y);
-	  od=md+y+y+1;sd=od-x-x-1;y++;md=od;
-	  if (abs(sd)<abs(od)) {x--;md=sd;}
-	}
-	x=radius;y=md=0;
-	while(x>=y) {
-          ggiDrawPixel(vis,xcenter+y,ycenter+x);
-          ggiDrawPixel(vis,xcenter-y,ycenter+x);
-	  od=md+y+y+1;sd=od-x-x-1;y++;md=od;
-	  if (abs(sd)<abs(od)) {x--;md=sd;}
-	}
-
-	return(0);
-}
-
-
 
