@@ -174,6 +174,7 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 
 	if (rc == GALLOC_OK) {
 		ggi_mode *minmode;
+
 		/* The cap succeeded.  But did it get a mode above the 
 		 * minimum requirements in res?
 		 */
@@ -186,14 +187,14 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		       GT_DEPTH(mode.graphtype));
 		rc |= (GT_SCHEME(minmode->graphtype) != 
 		       GT_SCHEME(mode.graphtype));
-        }       /* if */
+	}	/* if */
 
 	if (rc == GALLOC_OK) goto done;
 
  nocap:
 	/* cap failed, so let's try the original resource. */
 	memcpy(&mode, ggiGAGetGGIMode(res), sizeof(ggi_mode));
-        rc = ggiCheckMode(vis, &mode);
+	rc = ggiCheckMode(vis, &mode);
 
 	if (rc == GALLOC_OK) {
 		ggiGAFlagModified(res);
@@ -202,10 +203,10 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		res->next->res_state |= GA_STATE_MODIFIED;
 		memcpy(ggiGAGetGGIMode(res->next), &mode, sizeof(ggi_mode));
 		return 0;
-	}
+	}	/* if */
 	
-        /* Now we try again, using the adjusted values that came 
-	 * back from ggiCheckMode. 
+	/* Now we try again, using the adjusted values that came
+	 * back from ggiCheckMode.
 	 */
 	rc = ggiCheckMode(vis, &mode);
 	if (rc != GALLOC_OK) {
@@ -215,7 +216,7 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		mode.virt.y = GGI_AUTO;
 		mode.graphtype = GT_AUTO;
 		rc = ggiCheckMode(vis, &mode);
-	}
+	}	/* if */
 
 
 	if (rc == GALLOC_OK) {
@@ -240,9 +241,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 		rc |= (maxmode->virt.y < mode.virt.y);
 		rc |= (GT_DEPTH(maxmode->graphtype) <
 		       GT_DEPTH(mode.graphtype));
-	}
+	}	/* if */
 
- done:	  
+ done:
 	res->res_state |= GA_STATE_MODIFIED;
 	memcpy(ggiGAGetGGIMode(res), &mode, sizeof(ggi_mode));
 	if (!ggiGAIsCap(res->next)) return (rc ? 0 : 2);
@@ -252,7 +253,7 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	
 uncheck:
 	return 0;
-}
+}	/* stubs_galloc_check_mode */
 
 
 int stubs_galloc_set_mode (ggi_visual_t vis,
@@ -304,11 +305,11 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 	if (res == head) {
 		fprintf(stderr, "No support for floaters yet.\n");
 		goto fail;
-	}
+	}	/* if */
 
 	res_p = res->props;
 
- 	mode = ggiGAGetGGIMode(head);
+	mode = ggiGAGetGGIMode(head);
 
 	if ((res_p->size.area.x != GGI_AUTO) &&
 	    (res_p->size.area.x != mode->virt.x)) goto fail;
@@ -322,4 +323,4 @@ int stubs_galloc_check_cladbuf (ggi_visual_t vis,
 	return 0;
  fail:
 	return 4;
-}
+}	/* stubs_galloc_check_cladbuf */

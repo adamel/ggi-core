@@ -32,60 +32,56 @@
 
 #include <ggi/mmutil.h>
 
-int main (void) {
-  u_int64_t inblock[2], outblock[2];
-  batchop_t inbo, outbo;
-  batchparm_t bp;
+int main (void)
+{
+	u_int64_t inblock[2], outblock[2];
+	batchop_t inbo, outbo;
+	batchparm_t bp;
 
-  inbo = bo_calloc(1, inblock);
-  outbo = bo_calloc(1, outblock);
+	inbo = bo_calloc(1, inblock);
+	outbo = bo_calloc(1, outblock);
 
-  inblock[0] = 0x789abcdeffffffff;
-  inblock[1] = 0xffffffffffffffff;
+	inblock[0] = 0x789abcdeffffffff;
+	inblock[1] = 0xffffffffffffffff;
 
-  outblock[0] = 0x123498765fab6789;
-  outblock[1] = 0x48732abdef2837a8;
+	outblock[0] = 0x123498765fab6789;
+	outblock[1] = 0x48732abdef2837a8;
 
-  bp = &(inbo->parms[0]);
+	bp = &(inbo->parms[0]);
 
-  bp->offset = 32;
-  bp->datasize = 32;
-  bp->step = 64;
-  bp->access = 0;
-  bp->parmtype = BO_PT_JUSTIFY_MS | 1;
-  bp->arg.s64 = 1;
+	bp->offset = 32;
+	bp->datasize = 32;
+	bp->step = 64;
+	bp->access = 0;
+	bp->parmtype = BO_PT_JUSTIFY_MS | 1;
+	bp->arg.s64 = 1;
 
-  bp = &(outbo->parms[0]);
+	bp = &(outbo->parms[0]);
 
-  bp->offset = 50;
-  bp->datasize = 16;
-  bp->step = 16;
-  bp->access = 0;
-  bp->parmtype = 1;
-  bp->arg.s64 = 1;
+	bp->offset = 50;
+	bp->datasize = 16;
+	bp->step = 16;
+	bp->access = 0;
+	bp->parmtype = 1;
+	bp->arg.s64 = 1;
 
-  printf("Copying %16.16llx %16.16llx:%i-%i\n", 
-	 inblock[0], inblock[1], inbo->parms[0].offset, 
-	 inbo->parms[0].offset + inbo->parms[0].datasize);
+	printf("Copying %16.16llx %16.16llx:%i-%i\n", 
+		inblock[0], inblock[1], inbo->parms[0].offset, 
+		inbo->parms[0].offset + inbo->parms[0].datasize);
 
-  printf("...into %16.16llx %16.16llx:%i-%i\n", 
-	 outblock[0], outblock[1], outbo->parms[0].offset, 
-	 outbo->parms[0].offset + outbo->parms[0].datasize);
+	printf("...into %16.16llx %16.16llx:%i-%i\n", 
+		outblock[0], outblock[1], outbo->parms[0].offset, 
+		outbo->parms[0].offset + outbo->parms[0].datasize);
 
-  bo_match(inbo, outbo, NULL);
-  bo_set_in_idx(inbo, 0);
-  bo_set_out_idx(outbo, 0);
-  bo_go(inbo, outbo, 1);
+	bo_match(inbo, outbo, NULL);
+	bo_set_in_idx(inbo, 0);
+	bo_set_out_idx(outbo, 0);
+	bo_go(inbo, outbo, 1);
 
-  printf("yeilds  %16.16llx %16.16llx.\n", outblock[0], outblock[1]);
+	printf("yeilds  %16.16llx %16.16llx.\n", outblock[0], outblock[1]);
 
-#if __BYTE_ORDER != __BIG_ENDIAN
-  printf("That might not be obvious to the naked eye, as you are not\n"
-	 "running on a big-endian machine.\n");
+#if BYTE_ORDER != BIG_ENDIAN
+	printf("That might not be obvious to the naked eye, as you are not\n"
+		"running on a big-endian machine.\n");
 #endif
-
-}
-
-
-
-
+}	/* main */
