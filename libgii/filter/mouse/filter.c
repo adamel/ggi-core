@@ -40,9 +40,11 @@ typedef struct mapping_entry {
 	uint32	device;
 
 	enum maptype type;
-	uint32	number;	/* key/axis */
-	uint32	to;	/* key/axis */
-	sint32	speed;	/* ticks to go */
+	uint32	number;		/* key/axis */
+	uint32	modifier_mask;	/* all modifiers in mask */
+	uint32	modifier_value;	/* must match value */
+	uint32	to;		/* key/axis */
+	sint32	speed;		/* ticks to go */
 } mapping_entry;
 
 mapping_entry test[]= {
@@ -50,7 +52,11 @@ mapping_entry test[]= {
 		NULL,
 		0,
 		MAP_KEY_TO_BUTTON,
-		0x000a,
+		
+		GIIK_Enter,
+		(1<<GII_KM_ALT),
+		(1<<GII_KM_ALT),
+
 		GII_PBUTTON_LEFT,
 		0
 	},
@@ -58,33 +64,49 @@ mapping_entry test[]= {
 		NULL,
 		0,
 		MAP_KEY_TO_REL,
-		/*GIIK_Left*/'l',
+
+		GIIK_Left,
+		(1<<GII_KM_ALT),
+		(1<<GII_KM_ALT),
+
 		0,
-		-10
+		-1
 	},
 	{
 		NULL,
 		0,
 		MAP_KEY_TO_REL,
-		/*GIIK_Right*/'r',
+
+		GIIK_Right,
+		(1<<GII_KM_ALT),
+		(1<<GII_KM_ALT),
+
 		0,
-		10
+		1
 	},
 	{
 		NULL,
 		0,
 		MAP_KEY_TO_REL,
+
 		GIIK_Up,
+		(1<<GII_KM_ALT),
+		(1<<GII_KM_ALT),
+
 		1,
-		-10
+		-1
 	},
 	{
 		NULL,
 		0,
 		MAP_KEY_TO_REL,
+
 		GIIK_Down,
+		(1<<GII_KM_ALT),
+		(1<<GII_KM_ALT),
+
 		1,
-		10
+		1
 	}
 };
 
@@ -146,21 +168,22 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 		switch(entry->type)
 		{
 			case MAP_KEY_TO_BUTTON:
-				if ( event->any.type==evKeyPress &&
-				     event->key.sym==entry->number ) {
-					fmouse_send_pbutton(inp, evPtrButtonPress,entry->to);
-					DPRINT_MISC("Have Key-to-button Press.\n");
-				}
-				if ( event->any.type==evKeyRelease &&
-				     event->key.sym==entry->number ) {
-					fmouse_send_pbutton(inp, evPtrButtonRelease,entry->to);
-					DPRINT_MISC("Have Key-to-button Release.\n");
+				if ( ( event->any.type==evKeyPress ||
+				       event->any.type==evKeyRelease ) &&
+				     event->key.sym==entry->number &&
+				     ( event->key.effect & entry->modifier_mask ) 
+				       == entry->modifier_value ) {
+					fmouse_send_pbutton(inp, event->any.type==evKeyRelease ?
+								evPtrButtonRelease : evPtrButtonPress,entry->to);
+					DPRINT_MISC("Have Key-to-button.\n");
 				}
 				break;
 			case MAP_KEY_TO_REL:
 				if ( ( event->any.type==evKeyPress ||
 				       event->any.type==evKeyRepeat ) &&
-				     event->key.sym==entry->number ) {
+				     event->key.sym==entry->number &&
+				     ( event->key.effect & entry->modifier_mask ) 
+				       == entry->modifier_value ) {
 					fmouse_send_pmove(inp, evPtrRelative, entry->to, entry->speed);
 					DPRINT_MISC("Have Key-to-Rel Press.\n");
 				}
@@ -168,7 +191,9 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 			case MAP_KEY_TO_ABS:
 				if ( ( event->any.type==evKeyPress ||
 				       event->any.type==evKeyRepeat ) &&
-				     event->key.sym==entry->number ) {
+				     event->key.sym==entry->number &&
+				     ( event->key.effect & entry->modifier_mask ) 
+				       == entry->modifier_value ) {
 					fmouse_send_pmove(inp, evPtrAbsolute, entry->to, entry->speed);
 					DPRINT_MISC("Have Key-to-Abs Press.\n");
 				}
