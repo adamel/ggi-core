@@ -295,6 +295,8 @@ static int _GGIdomode(ggi_visual *vis)
 /*	vis->opdraw->putc=GGIputc; */
 #endif /* GGI_XLIB_TARGET */
         
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	return 0;
 }
 

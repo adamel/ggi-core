@@ -228,6 +228,8 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
 		vis->opcolor->setpalvec=GGIsetpalvec;
 
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	return 0;
 }
 

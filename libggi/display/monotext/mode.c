@@ -170,6 +170,8 @@ static int do_setmode(ggi_visual *vis)
 	vis->opdraw->setorigin=GGIsetorigin;
 	vis->opcolor->setpalvec=GGIsetpalvec;
 	
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	DPRINT("display-monotext: Attempting to setmode on parent "
 		"visual...\n");
 

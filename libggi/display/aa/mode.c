@@ -80,6 +80,8 @@ static int _GGIdomode(ggi_visual *vis)
 
 	vis->opcolor->setpalvec=GGIsetpalvec;
 
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	return 0;
 }
 

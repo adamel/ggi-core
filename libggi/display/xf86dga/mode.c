@@ -133,6 +133,8 @@ static int _GGIdomode(ggi_visual *vis)
 	vis->opcolor->unmappixel=GGIunmappixel;
 #endif
 
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	return 0;
 }
 

@@ -212,6 +212,8 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 		DPRINT ("Success in loading %s (%s)\n", libname, libargs);
 	}
 	
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	return 0;
 }
 

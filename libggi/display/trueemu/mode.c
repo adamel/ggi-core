@@ -164,6 +164,8 @@ static int do_setmode(ggi_visual *vis)
 
 	vis->opdraw->setorigin=GGIsetorigin;
 
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	DPRINT("display-trueemu: Attempting to setmode on parent "
 		"visual...\n");
 

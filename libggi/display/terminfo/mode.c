@@ -140,6 +140,8 @@ static int _GGIloadstubs(ggi_visual *vis)
 		}
 	}
 
+	ggiIndicateChange(vis, GGI_CHG_APILIST);
+
 	return 0;
 }
 
