@@ -1,3 +1,11 @@
+1999-08-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* config.guess, config.sub:
+	Updated from autoconf CVS.
+
+	* ltconfig, ltmain.sh, m4/libtool.m4:
+	Updated from libtool CVS.
+
 1999-08-12 Steve Cheng [steve@ggi-project.org]
 
 	* doc/libgii-api.sgml, doc/man/*
