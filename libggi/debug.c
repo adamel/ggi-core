@@ -1,17 +1,11 @@
-/* 
-   Graphics library for GGI.
-   
-   MODULE SYNOPSIS conf.c :
-   
-   This module deals with debugging.
-   It   does   not   export  user      functions.
-   It   does   not   export  extension functions.
-   It exports the following  internal  functions:
-   * void _ggi_dprint(const char *file,int line, const char *form,...)
-  
-   Copyright (C) 1997 Todd Fries	[toddf@acm.org]
-   Modifications for SGI architecture by Emmanuel Marty [core@ggi-project.org]
+/* $Id$
+***************************************************************************
 
+   Graphics library for GGI.
+
+   Copyright (C) 1997 Todd Fries [toddf@acm.org]
+   Modifications for IRIX by Emmanuel Marty  [core@ggi-project.org]
+   
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -25,6 +19,18 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+
+***************************************************************************
+
+   MODULE SYNOPSIS conf.c :
+   
+   This module deals with debugging.
+   It   does   not   export  user      functions.
+   It   does   not   export  extension functions.
+   It exports the following  internal  functions:
+   * void _ggi_dprint(const char *file,int line, const char *form,...)
+  
+***************************************************************************
 */
 
 #include <stdio.h>
@@ -36,7 +42,8 @@
 uint32 _ggiDebugState=0;
 
 #ifndef __GNUC__
-void DPRINT(const char *form,...) {
+void DPRINT(const char *form,...)
+{
 	va_list args;
 
 	if ((_ggiDebugState & GGIDEBUG_ALL)) {
@@ -45,10 +52,10 @@ void DPRINT(const char *form,...) {
 		va_end(args);
 	}
 }
-
 #endif /* !__GNUC__ */
 
-void _ggi_dprint(uint32 type, const char *file, int line, const char *form,...) {
+void _ggi_dprint(uint32 type, const char *file, int line, const char *form,...)
+{
 	va_list args;
 
 	if ((_ggiDebugState & type)) {
