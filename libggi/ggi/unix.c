@@ -31,7 +31,7 @@
 #include <ggi/ggi-unix.h>
 
 
-/* Wait for filedescriptors and LibGGI events the the same time */
+/* Wait for filedescriptors and LibGGI events at the same time */
 int ggiEventSelect(ggi_visual *vis, ggi_event_mask *mask, int n,
 		   fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 		   struct timeval *timeout)
