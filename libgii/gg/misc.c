@@ -36,7 +36,7 @@
 #include "misc_win32.c"
 #endif /* __WIN32__ && !__CYGWIN__ */
 
-/* FIXME - make win32 and other systems do the right thing here */
+/* FIXME - make unknown systems do the right thing here */
 
 #define APPENDNAME	"/.ggi"
 #define APPENDLEN	5
@@ -57,11 +57,6 @@ const char *ggGetUserDir(void)
 	}
 
 	ptr = getenv("HOME");
-
-#if defined(__WIN32__) && !defined(__CYGWIN__)
-	if (ptr == NULL)
-		ptr = get_personal_folder_path();
-#endif	/* __WIN32__ && !__CYGWIN__ */
 
 	if (ptr == NULL) {
 		/* hmm... $HOME is not there... */
@@ -97,7 +92,10 @@ const char *ggGetUserDir(void)
 #if defined(__WIN32__) && !defined(__CYGWIN__)
 #define HAVE_TMP_PATH
 		/* Should catch all win32 platforms */
-		ptr = getenv("TMP");
+		if (ptr == NULL)
+			ptr = get_personal_folder_path();
+		if (ptr == NULL)
+			ptr = getenv("TMP");
 		if (ptr == NULL)
 			ptr = getenv("TEMP");
 
