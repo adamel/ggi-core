@@ -523,6 +523,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->compose_status = (XComposeStatus) { NULL, 0 };
 	priv->xim = NULL;
 	priv->xic = NULL;
+	priv->cursor = None;
 	priv->oldcode = 0;
 	memset(priv->symstat, 0, sizeof(priv->symstat));
 
@@ -544,7 +545,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_xwin_eventpoll;
 	inp->GIIclose = GII_xwin_close;
-	inp->devinfo    = &xdevinfo;
+	inp->devinfo    = xdevinfo;
 	xdevinfo[0].origin = inp->origin;
 	xdevinfo[1].origin = inp->origin+1;
 	xdevinfo[0].next   = &xdevinfo[1];

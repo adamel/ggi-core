@@ -1,6 +1,12 @@
+1999-03-23 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/xwin/input.c:
+	Make sure priv->cursor is initialized properly.
+	Fixed bug when setting inp->devinfo.
+
 1999-03-20 Andreas Beck [becka@ggi-project.org]
 
-        * almost all files:
+	* *:
         Added devinfo querying functions.
 
 1999-03-17 Andreas Beck [becka@ggi-project.org]
