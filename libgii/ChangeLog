@@ -1,3 +1,16 @@
+1999-02-16 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/x/xev.c:
+	Replaced broken toupper() with own code.
+	Support more modifiers.
+
+	* input/linux_kbd/*:
+	Made CapsLock, ScrollLock and NumLock LEDs work.
+	Made locked modifiers and AltGr work.
+	Don't repeat modifier keys.
+	Hack to tell left and right shift/control from eachother in spite
+	of the braindamaged Linux keyboard.
+	
 1999-02-15 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/keyboard.h:
