@@ -3,7 +3,7 @@
 	* gii/gii.c, include/ggi/events.h:
 	Implemented GII_EV_TARGET_QUEUE.
 
-	* gii/gii.c, gii/init.c, include/ggi/gii.h, include/ggi/internal/gii.h:
+	* gii/gii.c, gii/init.c, gii/unix.c, include/ggi/gii.h, include/ggi/internal/gii.h:
 	Implemented locking of event queues and interruption of	giiEventPoll()
 	when giiEventSend() is called from another thread.
 
