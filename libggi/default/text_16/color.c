@@ -3,6 +3,7 @@
 
    Copyright (C) 1995 Andreas Beck - becka@hp.rz.uni-duesseldorf.de
    Copyright (C) 1997 Jason McMullan - jmcc@cs.cmu.edu
+   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
 
    If you do any modifications, I would like you to send diffs to me
    to allow for collecting a more and more complete set of drivers and
@@ -35,3 +36,76 @@ int GGIgetcpp(ggi_visual *vis)
 {
 	return 256;
 }	
+
+/* Standard 16 colors */
+
+static ggi_color ansi_16_colors[16] =
+{
+	{ 0x0000, 0x0000, 0x0000 },
+	{ 0x0000, 0x0000, 0xaaaa },
+	{ 0x0000, 0xaaaa, 0x0000 },
+	{ 0x0000, 0xaaaa, 0xaaaa },
+	{ 0xaaaa, 0x0000, 0x0000 },
+	{ 0xaaaa, 0x0000, 0xaaaa },
+	{ 0xaaaa, 0xaaaa, 0x0000 },
+	{ 0xaaaa, 0xaaaa, 0xaaaa },
+
+	{ 0x5555, 0x5555, 0x5555 },
+	{ 0x5555, 0x5555, 0xffff },
+	{ 0x5555, 0xffff, 0x5555 },
+	{ 0x5555, 0xffff, 0xffff },
+	{ 0xffff, 0x5555, 0x5555 },
+	{ 0xffff, 0x5555, 0xffff },
+	{ 0xffff, 0xffff, 0x5555 },
+	{ 0xffff, 0xffff, 0xffff }
+};
+
+/* Do closest-match-mapping.
+ * We use the sum of the squares for distance checking.
+ */
+
+ggi_pixel GGImapcolor(ggi_visual *vis, ggi_color *col)
+{
+	int i;
+	int closest=0;
+
+	uint32 curdist;
+
+
+	curdist = (1 << 24) * 4;
+	
+	for (i=0; i < 16; i++) {
+
+		int dr = (col->r - ansi_16_colors[i].r) >> 4;
+		int dg = (col->g - ansi_16_colors[i].g) >> 4;
+		int db = (col->b - ansi_16_colors[i].b) >> 4;
+
+		int dist = (dr*dr) + (dg*dg) + (db*db);
+
+		if (dist == 0) {
+			/* direct hit */
+			break;
+		}
+
+		if (dist < curdist) {
+			closest = i;
+			curdist = dist;
+		}
+	}
+
+	/* Now put this color into the *foreground* part of the text
+	 * pixel, and choose a character that is as solid as possible.
+	 */
+
+	return (closest << 8) | 0xdb;
+}
+
+/* Map pixel to color
+ */
+
+int GGIunmappixel(ggi_visual *vis, ggi_uint pixel, ggi_color *col)
+{
+	*col = ansi_16_colors[(pixel & 0x0f00) >> 8];
+
+	return 0;
+}

@@ -64,6 +64,9 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	visual->op2d->putpixel=GGIputpixel;
 	visual->op2d->putc=GGIputc;
 	visual->op2d->puts=GGIputs;
+	
+	visual->opcolor->mapcolor=GGImapcolor;
+	visual->opcolor->unmappixel=GGIunmappixel;
 
 	return GGI_DL_OP2D|GGI_DL_OPCOLOR;
 }
