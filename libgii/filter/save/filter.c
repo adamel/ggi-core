@@ -84,7 +84,6 @@ GII_save_close(gii_input *inp)
 }
 
 
-EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	save_priv   *priv;

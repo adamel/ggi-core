@@ -647,7 +647,6 @@ static int GIIsendevent(gii_input *inp, gii_event *ev)
 }
 
 
-EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	XComposeStatus dummyxcs = { NULL, 0 };

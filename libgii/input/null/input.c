@@ -36,7 +36,6 @@
 #include <ggi/internal/gii_target.h>
 
 
-EXPORTFUNC
 int GIIdlinit(gii_input *inp,const char *args,void *argptr)
 {
 	GIIDPRINT_MISC("input-null starting. (args=%s,argptr=%p)\n",

@@ -110,7 +110,6 @@ static inline parser_type *match_mtype(char *mtype) {
 }
 
 
-EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char *mtype;

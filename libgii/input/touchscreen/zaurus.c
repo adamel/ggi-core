@@ -148,7 +148,6 @@ static int GII_zaurus_close(gii_input *inp) {
    GGI init
    ---------------------------------------------------------------------- */
 
-EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
     char             * devname = "/dev/sharp_ts";

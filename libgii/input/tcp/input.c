@@ -219,7 +219,6 @@ static int GII_tcp_close(gii_input *inp)
 
 
 #define MAX_HLEN  256
-EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	char host[MAX_HLEN];

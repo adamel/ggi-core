@@ -307,7 +307,6 @@ static int GIIclose(struct gii_input *inp)
 }
 
 
-EXPORTFUNC
 int GIIdlinit(gii_input * inp, const char *args, void *argptr)
 {
 	const char *devname = "/dev/input/event0";

@@ -589,7 +589,7 @@ static int GII_mouse_close(gii_input *inp)
 	return 0;
 }
 
-EXPORTFUNC
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	l_mouse_priv *mhook;

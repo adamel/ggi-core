@@ -474,7 +474,7 @@ static int fmouse_loadmap(const char *args,fmouse_priv *priv) {
 	return 1;	/* Failure */
 }
 
-EXPORTFUNC
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fmouse_priv   *priv;

@@ -127,7 +127,6 @@ GIIclose(struct gii_input *inp)
 }
 
 
-EXPORTFUNC
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	gii_vgl_priv *priv;
