@@ -86,6 +86,12 @@ get_mouse_acceleration(gii_di_priv *priv)
 		priv->mouse_acc_threshold[1] = iMouseAccel[1];
 		priv->mouse_acceleration = iMouseAccel[2];
 	}
+	else {
+		/* Defualt to no acceleration */
+		priv->mouse_acc_threshold[0] = 0;
+		priv->mouse_acc_threshold[1] = 0;
+		priv->mouse_acceleration = 0;
+	}
 
 	GIIDPRINT("input-directx: mouse acc %d, thresholds %d and %d.\n",
 		priv->mouse_acceleration,
@@ -1037,6 +1043,9 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	inp->maxfd = 0;
 
 	initkb();
+
+	di_devinfo_ptr.num_buttons = GetSystemMetrics(SM_CMOUSEBUTTONS);
+
 	send_devinfo(inp, priv->originkey, &di_devinfo_key);
 	send_devinfo(inp, priv->originptr, &di_devinfo_ptr);
 	for (dev = priv->devs; dev; dev = dev->next)
