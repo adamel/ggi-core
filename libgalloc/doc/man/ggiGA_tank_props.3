@@ -1,8 +1,9 @@
-.TH "ggiGA_tank_props" 3 GGI
+.TH "ggiGA_tank_props" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGA_tank_props\fR : Tank resource properties
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ga_prop.h>
 
 struct ggiGA_tank_props {
@@ -23,13 +24,14 @@ struct ggiGA_tank_props {
       void *read, *write;
 };
 .fi
+
 .SH DESCRIPTION
 A tank resource represents data to be moved by a motor.  The tank
 properties describe the layout this data is stored with.  They are
 accessible under the union member \fBsub.tank\fR.  The common properties
 member size refers to the size of the data stored in the tank; the
 units are usually pixels, but it depends on the type of the resource.
-The qty feild requests several of the same sized objects, or, if set
+The qty field requests several of the same sized objects, or, if set
 to \fBGGI_AUTO\fR (zero), will grab as many of the resources as will
 fit.
 .SH BUFFER LAYOUT

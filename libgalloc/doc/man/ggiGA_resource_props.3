@@ -1,8 +1,9 @@
-.TH "ggiGA_resource_props" 3 GGI
+.TH "ggiGA_resource_props" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGA_resource_props\fR, \fBggiGA_storage_type\fR, \fBggiGA_mode\fR : LibGAlloc resource properties
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ga_prop.h>
 
 #define GA_FLAG(props)        props->flags
@@ -43,6 +44,7 @@ struct ggiGA_mode {
       ggi_directbuffer db;
 };
 .fi
+
 .SH DESCRIPTION
 Most LibGalloc resources will contain a structure called the 
 properties, which is set when the resource is added to a list
@@ -161,7 +163,7 @@ it is available.
 
 .PP
 LibGAlloc also returns values in these fields.  The values in these
-feilds will be always be altered by \fBggiGASet\fR.  When \fBggiGACheck\fR
+fields will be always be altered by \fBggiGASet\fR.  When \fBggiGACheck\fR
 is called the values will not be altered if the resource is flagged with 
 \fBGA_STATE_NOCHANGE\fR (see the section on resource state).  The meanings of 
 the returned flags are as follows when a call to \fBggiGACheck\fR or

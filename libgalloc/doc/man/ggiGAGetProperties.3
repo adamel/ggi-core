@@ -1,8 +1,9 @@
-.TH "ggiGAGetProperties" 3 GGI
+.TH "ggiGAGetProperties" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGAGetProperties\fR, \fBggiGAGetGGIMode\fR, \fBggiGAGetGGIDB\fR : Get a pointer to properties in a LibGAlloc request list
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/galloc.h>
 
 struct ggiGA_resource_props *ggiGAGetProperties(ggiGA_resource_handle handle);
@@ -10,6 +11,7 @@ ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
 
 ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle);
 .fi
+
 .SH DESCRIPTION
 These functions allow data contained in the resource with handle res
 to be accessed.  What is given back is a pointer to a structure inside
@@ -30,6 +32,7 @@ All three functions return a pointer to the requested data, or
 \fBNULL\fR if there is no such data with that handle.
 .SH EXAMPLE
 .nb
+.nf
       ggi_visual_t vis;
       ggiGA_resource_list request, result;
       ggiGA_ResourceProperties props, *propsp;
@@ -62,13 +65,13 @@ All three functions return a pointer to the requested data, or
       modep->visible.x = GGI_AUTO;
       modep->visible.y = GGI_AUTO;
       if (!ggiGACheck(vis, request, &request)) goto done;
-      print("Check failed\n");
+      print("Check failed\en");
       autopsy(request);
       goto fail;
 
 done:
       if (ggiGASet(vis, request, &result)) {
-            print("Unexpected failure to Set\n");
+            print("Unexpected failure to Set\en");
             autopsy(result);
       }
       /* [...] */
@@ -78,3 +81,4 @@ fail:
       ggiGAExit();
       ggiExit();
 .fi
+

@@ -1,8 +1,9 @@
-.TH "ggiGAGet" 3 GGI
+.TH "ggiGAGet" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGAGet\fR, \fBggiGACheck\fR, \fBggiGASet\fR, \fBggiGAHandle\fR : Send and retreive a LibGAlloc request list to/from a visual
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/galloc.h>
 
 int ggiGACheck(ggi_visual_t vis, ggiGA_resource_list request,
@@ -17,6 +18,7 @@ ggiGA_resource_handle ggiGAHandle(ggiGA_resource_list reslist,
                                   ggiGA_resource_list reqlist,
                                   ggiGA_resource_handle reqhandle);
 .fi
+
 .SH DESCRIPTION
 These functions allow a LibGAlloc request list to be gotten, verified,
 and actuated.  The first three functions take the visual being
@@ -98,6 +100,7 @@ parameters.
 ggiGAGet/ggiGACheck/ggiGASet Example:
 
 .nb
+.nf
 ggi_visual_t vis;
 ggiGA_resource_list request, result;
 ggiGA_resource_handle reqmode, resmode;
@@ -112,11 +115,11 @@ ggiGAGet(vis, &request);
 ggiGAAddSimpleMode(vis, &request, 640, 480, 
                    GGI_AUTO, GGI_AUTO, &reqmode);
 if (ggiGACheck(vis, request, &result)) {
-      print("Unknown error in check for more virt\n");
+      print("Unknown error in check for more virt\en");
       autopsy(result);
 }
 else if (ggiGASet(vis, request, &result)) {
-      print("Unexpected failure to allocate more virt\n");
+      print("Unexpected failure to allocate more virt\en");
       autopsy(result);
 }
 resmode = ggiGAHandle(reslist, reqlist, reqmode);
@@ -128,3 +131,4 @@ ggiGADetach(vis);
 ggiGAExit();
 ggiExit();
 .fi
+

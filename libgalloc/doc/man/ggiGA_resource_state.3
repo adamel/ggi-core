@@ -1,12 +1,14 @@
-.TH "ggiGA_resource_state" 3 GGI
+.TH "ggiGA_resource_state" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGA_resource_state\fR : The Resource States
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/ga_types.h>
 
 enum ggiGA_resource_state;
 .fi
+
 .SH DESCRIPTION
 The resource state is a variable that contains bitwise flags that
 represent the status of a resource during negotiation. Some of these flags
@@ -28,7 +30,7 @@ resource.  This can be one of two cases -- if the resource contained
 the largest sizes that would fit.  The other case, which you can tell by
 the \fBRS_STATE_FAILED\fR flag returned by LibGAlloc, is that the
 resource failed.  In this case, the sizes have been replaced with the
-largest sizes that would suceed, whether or not they contained
+largest sizes that would succeed, whether or not they contained
 \fBGGI_AUTO\fR.
 .SH THE "NOCHANGE" FLAG TELLS LIBGALLOC NOT TO MAKE SUGGESTIONS
 The \fBRS_STATE_NOCHANGE\fR flag is only set by the creator of a

@@ -1,4 +1,4 @@
-.TH "libgalloc-usage" 7 GGI
+.TH "libgalloc-usage" 7 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBlibgalloc-usage\fR : Introduction to LibGAlloc usage
 .SH SYNOPSIS
@@ -36,6 +36,7 @@ checking to keep the examples simple.)  You should refer to the LibGGI
 documentation if you are new to LibGGI, to understand the below listing.
 
 .nb
+.nf
 ggi_visual_t vis;
 ggi_mode mode;
 
@@ -47,10 +48,12 @@ ggiSetMode(vis, &mode);
 
 /* We can now draw on the visual. */
 .fi
+
 The same code using LibGAlloc's recommended interface would look like
 this:
 
 .nb
+.nf
 ggi_visual_t vis;
 ggiGA_resource_list reqlist;
 ggiGA_resource_handle mode;
@@ -65,6 +68,7 @@ ggiGASet(vis, reqlist, NULL);
 
 /* We can now draw on the visual. */
 .fi
+
 In the above listing, we see that we have an additional step.  The
 function \fBggiGAAddSimpleMode\fR is a lot like
 \fBggiSetSimpleMode\fR, except that it puts a request for a video
@@ -86,6 +90,7 @@ a request for a dancing gerbil to the reqlist variable, (If the gerbil was
 emulated, it would just pretend to add it.)  It would look like this:
 
 .nb
+.nf
 ggi_visual_t vis;
 ggiGA_resource_list reqlist;
 ggiGA_resource_handle gerbilres;
@@ -109,12 +114,14 @@ GerbilBreakDance(gerry);
 sleep(200);
 GerbilBoogie(gerry);
 .fi
+
 Now, let us show you how that would look in the not-so-recommended
 \fIad hoc\fR interface.  The Gerbil extension would supply a function
 GerbilCreate.  This function would be called to instantly create a
 dancing gerbil after the video mode had already been set:
 
 .nb
+.nf
 ggi_visual_t vis;
 ggi_mode mode;
 gerbil_t gerry;
@@ -134,6 +141,7 @@ GerbilTango(gerry);
 sleep(200);
 GerbilMacarena(gerry);  
 .fi
+
 So, you're saying to yourself now that this last one looks a lot easier to
 use and simpler, right?  Well, it is.  Consider, though, what happens if
 the Gerbil uses video RAM.  In that case, the ggiSetMode call in the last
@@ -142,6 +150,7 @@ fail because there will be none left over.  This last example cannot be
 rewritten to fix this problem, but the one before it can:
 
 .nb
+.nf
 ggi_visual_t vis;
 ggiGA_resource_list reqlist;
 ggiGA_resource_handle gerbilres;
@@ -165,6 +174,7 @@ GerbilUTTauntPelvic(gerry);
 sleep(200);
 GerbilBellyDance(gerry);
 .fi
+
 All we had to do was put the request for the dancing gerbil first in the
 list.  That way, the gerbil gets the video RAM that it needs, and the main
 mode uses up the rest of the RAM.  By using a request list and the
@@ -220,8 +230,10 @@ find a matching result handle for a request handle. You can replace all
 your request handles with result handles like so:
 
 .nb
+.nf
 reshandle3 = ggiGAHandle(reslist, reqlist, reqhandle3);
 .fi
+
 ... and then empty the request list.  Or, you can hang on to the
 request list and handles and use ggiGAHandle to get temporary result
 handles which you can use and discard as you need.

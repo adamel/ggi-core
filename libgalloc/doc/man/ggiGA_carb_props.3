@@ -1,7 +1,8 @@
-.TH "ggiGA_carb_props" 3 GGI
+.TH "ggiGA_carb_props" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGA_carb_props\fR : Carb resource properties
 .nb
+.nf
 #include <ggi/ga_prop.h>
 
 struct ggiGA_carb_props {
@@ -11,6 +12,7 @@ struct ggiGA_carb_props {
       int numblock;
 };
 .fi
+
 .SH DESCRIPTION
 A carb resource represents a translation, alteration, or mixing of 
 data from tank(s) before a motor positions the data.  This kind of
@@ -63,10 +65,10 @@ bits designate the ability to exempt certain bits from the key
 comparison, such that these bits are \fIdon't care\fR bits.
 
 The \fBLL_ROP_COEFF\fR bits represent the ability to scale the value of
-each pixel by a constant coeeficient.  This is not multiplication
+each pixel by a constant coefficient.  This is not multiplication
 unless the tank is grayscale -- each of the color channels is
 separately scaled, and may be adapted for gamma correction.  Further,
-when the tank contains an Alpha channel, the coeeficient used is not a
+when the tank contains an Alpha channel, the coefficient used is not a
 constant, but rather the contents of the alpha channel in that pixel.
 When used in this manner, the alternative \fBLL_ROP_ALPHA\fR symbol is
 clearer to say.

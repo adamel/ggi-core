@@ -1,8 +1,9 @@
-.TH "ggiGAInit" 3 GGI
+.TH "ggiGAInit" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGAInit\fR, \fBggiGAExit\fR, \fBggiGAAttach\fR, \fBggiGADetach\fR : Extension management
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/galloc.h>
 
 int ggiGAInit(void);
@@ -13,6 +14,7 @@ int ggiGAAttach(ggi_visual_t vis);
 
 int ggiGADetach(ggi_visual_t vis);
 .fi
+
 .SH DESCRIPTION
 These are the standard LibGGI extension management functions for the
 LibGAlloc extension.  They allow initialization and deinitialization
@@ -36,6 +38,7 @@ failure.
 ggiGAInit/ggiGAAttach/ggiGADetach/ggiGAExit Example:
 
 .nb
+.nf
 ggi_visual_t vis;
 ggiInit();
 ggiGAInit();
@@ -48,3 +51,4 @@ ggiGADetach(vis);
 ggiGAExit();
 ggiExit();
 .fi
+

@@ -1,13 +1,15 @@
-.TH "ggiGAanprintf" 3 GGI
+.TH "ggiGAanprintf" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGAanprintf\fR : Get a human readable string from a LibGAlloc resource list
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/galloc.h>
 
 int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list, 
                   size_t size, char *format, char **out);
 .fi
+
 .SH DESCRIPTION
 Allocates a string of maximum length \fBsize\fR + 1, and puts in it
 zero terminated string with a textual representation of the resource
@@ -18,13 +20,15 @@ The length of the generated string is returned, less the terminating
 \fB\0\fR.
 .SH EXAMPLE
 .nb
+.nf
 ggi_visual_t vis;
 
 void sub autopsy(ggiGA_resquest_list req) {
      char *str;
      ggiGAanprintf(vis, req, 1024, NULL, &str);
-     fprintf(stderr, "Resource list contained:\n%s\n", str);
+     fprintf(stderr, "Resource list contained:\en%s\en", str);
      free(str);
      exit(-1);
 }
 .fi
+

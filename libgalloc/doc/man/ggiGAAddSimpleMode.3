@@ -1,8 +1,9 @@
-.TH "ggiGAAddSimpleMode" 3 GGI
+.TH "ggiGAAddSimpleMode" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGAAddSimpleMode\fR, \fBggiGAAddTextMode\fR, \fBggiGAAddGraphMode\fR : Simplified forms of ggiGAAddMode
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/galloc.h>
 
 int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
@@ -23,6 +24,7 @@ int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
                       int xvirtual, int yvirtual, ggi_graphtype type,
                       ggiGA_resource_handle *handle);
 .fi
+
 .SH DESCRIPTION
 These functions are to \fBggiGAAddMode\fR what 
 \fBggiSetTextMode\fR, \fBggiSetGraphMode\fR and 

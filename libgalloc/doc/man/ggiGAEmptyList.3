@@ -1,14 +1,16 @@
-.TH "ggiGAEmptyList" 3 GGI
+.TH "ggiGAEmptyList" 3 "2003-04-18 18:58:34" "ggi-current" GGI
 .SH NAME
 \fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR : Free LibGAlloc resource list structure
 .SH SYNOPSIS
 .nb
+.nf
 #include <ggi/galloc.h>
 
 int ggiGAEmptyList(ggiGA_resource_list *list);
 
 int ggiGAEmptyFailures(ggiGA_resource_list *list);
 .fi
+
 .SH DESCRIPTION
 \fBggiGAEmptyList\fR frees the request list linked list structures and all
 attached properties, modes, and private structure members.
@@ -29,6 +31,7 @@ Returns \fBGALLOC_OK\fR (== \fB0\fR) on success, or a non-zero error if passed
 an invalid list.
 .SH EXAMPLE
 .nb
+.nf
 ggi_visual_t vis;
 ggiGA_resource_list list;
 ggiGA_resource_handle handle;
@@ -42,3 +45,4 @@ if (handle != NULL)
 ggiEmptyList(list);
 list == NULL;
 .fi
+
