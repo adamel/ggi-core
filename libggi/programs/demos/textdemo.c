@@ -34,15 +34,33 @@ main(int argc, char *argv[]) {
 	}
 	if ((vis=ggiOpen(NULL)) == NULL) {
 		fprintf(stderr,
-			"%s: unable to open default visual, exiting.\n",
+			"%s: unable to open default visual, retrying with terminfo.\n",
 			argv[0]);
-		exit(1);
+		if ((vis=ggiOpen("terminfo",NULL)) == NULL) {
+			fprintf(stderr,
+				"%s: unable to open terminfo, exiting.\n",
+				argv[0]);
+			exit(1);
+		}
 	}
 	if (ggiSetTextMode(vis, 80, 25, 80, 25, 9, 14, GT_TEXT16) != 0) {
 		fprintf(stderr,
-			"%s: unable to set text mode, exiting.\n",
+			"%s: unable to set text mode, retrying with terminfo.\n",
 			argv[0]);
-		exit(1);
+		ggiClose(vis);
+		if ((vis=ggiOpen("terminfo",NULL)) == NULL) {
+			fprintf(stderr,
+				"%s: unable to open terminfo, exiting.\n",
+				argv[0]);
+			exit(1);
+		}
+		if (ggiSetTextMode(vis, 80, 25, 80, 25, 9, 14, GT_TEXT16) != 0) {
+			fprintf(stderr,
+				"%s: unable to set text mode, exiting.\n",
+				argv[0]);
+			ggiClose(vis);
+			exit(1);
+		}
 	}		
 	ggiSetGCForeground(vis,1<<8);
 
