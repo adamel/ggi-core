@@ -82,10 +82,12 @@ static int _GIIstdgetselectfd(struct gii_input *inp, fd_set *readfds)
  */
 static gii_ev_queue *_giiEvQueueSetup(gii_input *inp, int type)
 {
+	DPRINT_EVENTS("_giiEvQueueSetup(%p,%d) called\n", inp, type);
 	if (inp->queue->queues[type] == NULL) {
 		gii_ev_queue *qp = malloc(sizeof(gii_ev_queue));
 		memset(qp, 0, sizeof(gii_ev_queue));
 		inp->queue->queues[type] = qp;
+		DPRINT_EVENTS("_giiEvQueueSetup alloced %p\n", qp);
 	}
 	
 	return inp->queue->queues[type];
@@ -100,11 +102,15 @@ static void _giiEvQueueDestroy(gii_input *inp)
 	DPRINT_EVENTS("_giiEvQueueDestroy(%p) called\n", inp);
 
 	for (queue=0; queue < evLast; queue++) {
+		DPRINT_EVENTS("_giiEvQueueDestroy(%p) going %d %p,%p,%p\n", inp, queue,
+				inp->queue->queues,inp->queue,
+				inp->queue->queues[queue]);
 		if (inp->queue->queues[queue])
 			free(inp->queue->queues[queue]);
 	}
 	free(inp->queue);
 	inp->queue=NULL;	/* Assure segfault ... */
+	DPRINT_EVENTS("_giiEvQueueDestroy(%p) done\n", inp);
 }
 
 /* Allocate the queue for that input. Individual queues are created on demand.
@@ -723,6 +729,7 @@ int giiSetEventMask(struct gii_input *inp, gii_event_mask evm)
 			inp->queue->queues[i]->head  = 0;
 			inp->queue->queues[i]->tail  = 0;
 			inp->queue->queues[i]->count = 0;
+			inp->queue->seen&=~(1 << i);	/* Not seen ! */
 		}
 	}
 

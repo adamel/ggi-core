@@ -87,8 +87,8 @@ int GII_save_close(gii_input *inp)
 	save_state   *state=inp->priv;
 
 	switch(state->type)
-	{ case FIL: fclose(state->output);
-	  case PIPE: pclose(state->output);
+	{ case FIL: fclose(state->output);break;
+	  case PIPE: pclose(state->output);break;
 	  default: break;
 	}
 	giiClose(state->inp);	/* Get rid of old inputlib */

@@ -44,7 +44,7 @@ void test_showevent(gii_event *ev)
 		case evValAbsolute:
 			printf("ValAbsolute ");goto showval;
 		case evValRelative:
-			printf("ValAbsolute ");
+			printf("ValRelative ");
 			showval:
 			for(y=0;y<ev->val.count;y++)
 				printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
@@ -53,7 +53,7 @@ void test_showevent(gii_event *ev)
 		case evPtrAbsolute:
 			printf("PtrAbsolute ");goto showptr;
 		case evPtrRelative:
-			printf("PtrAbsolute ");
+			printf("PtrRelative ");
 			showptr:
 			printf("x=%4x y=%4x z=%4x w=%4x\n",
 				ev->pmove.x,ev->pmove.y,ev->pmove.z,ev->pmove.wheel);

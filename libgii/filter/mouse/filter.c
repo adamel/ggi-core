@@ -42,15 +42,50 @@ typedef struct mapping_entry {
 	enum maptype type;
 	uint32	number;	/* key/axis */
 	uint32	to;	/* key/axis */
-
+	sint32	speed;	/* ticks to go */
 } mapping_entry;
 
-mapping_entry test= {
-	NULL,
-	0,
-	MAP_KEY_TO_BUTTON,
-	0x000a,
-	GII_PBUTTON_LEFT
+mapping_entry test[]= {
+	{
+		NULL,
+		0,
+		MAP_KEY_TO_BUTTON,
+		0x000a,
+		GII_PBUTTON_LEFT,
+		0
+	},
+	{
+		NULL,
+		0,
+		MAP_KEY_TO_REL,
+		/*GIIK_Left*/'l',
+		0,
+		-10
+	},
+	{
+		NULL,
+		0,
+		MAP_KEY_TO_REL,
+		/*GIIK_Right*/'r',
+		0,
+		10
+	},
+	{
+		NULL,
+		0,
+		MAP_KEY_TO_REL,
+		GIIK_Up,
+		1,
+		-10
+	},
+	{
+		NULL,
+		0,
+		MAP_KEY_TO_REL,
+		GIIK_Down,
+		1,
+		10
+	}
 };
 
 typedef struct fmouse_state {
@@ -68,6 +103,31 @@ static void fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 	ev.pbutton.origin = inp->origin;
 	ev.pbutton.target = GII_EV_TARGET_ALL;
 	ev.pbutton.button = nr;
+	_giiEvQueueAdd(inp, &ev);
+}
+
+static void fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
+{
+	gii_event ev;
+
+	_giiEventBlank(&ev);
+	ev.pmove.type = type;
+	ev.pmove.size = sizeof(gii_pmove_event);
+	ev.pmove.origin = inp->origin;
+	ev.pmove.target = GII_EV_TARGET_ALL;
+	ev.pmove.x = ev.pmove.y = ev.pmove.z = ev.pmove.wheel =0;
+	switch(nr)
+	{ case 0:
+	  default:
+		ev.pmove.x = speed;break;
+	  case 1:
+		ev.pmove.y = speed;break;
+	  case 2:
+		ev.pmove.z = speed;break;
+	  case 3:
+		ev.pmove.wheel = speed;break;
+	}
+
 	_giiEvQueueAdd(inp, &ev);
 }
 
@@ -98,7 +158,21 @@ static void fmouse_check_trans(gii_input *inp,gii_event *event)
 				}
 				break;
 			case MAP_KEY_TO_REL:
+				if ( ( event->any.type==evKeyPress ||
+				       event->any.type==evKeyRepeat ) &&
+				     event->key.sym==entry->number ) {
+					fmouse_send_pmove(inp, evPtrRelative, entry->to, entry->speed);
+					DPRINT_MISC("Have Key-to-Rel Press.\n");
+				}
+				break;
 			case MAP_KEY_TO_ABS:
+				if ( ( event->any.type==evKeyPress ||
+				       event->any.type==evKeyRepeat ) &&
+				     event->key.sym==entry->number ) {
+					fmouse_send_pmove(inp, evPtrAbsolute, entry->to, entry->speed);
+					DPRINT_MISC("Have Key-to-Abs Press.\n");
+				}
+				break;
 			default:
 				DPRINT_MISC("filter-mouse: illegal mapping.\n");
 				break;
@@ -190,7 +264,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	state->inp=argptr;
-	state->entry=&test;	/* TEST */
+	test[0].next=&test[1];
+	test[1].next=&test[2];
+	test[2].next=&test[3];
+	test[3].next=&test[4];
+	state->entry=&test[0];	/* TEST */
 	
 	/* We leave these on the default handlers
 	 *	inp->GIIgeteventmask=_GIIstdgeteventmask;
