@@ -1,3 +1,3 @@
-SUBDIRS = man
+SUBDIRS = docbook man
 
-EXTRA_DIST = env.txt inputs.txt libgii-api.sgml
+EXTRA_DIST = env.txt inputs.txt

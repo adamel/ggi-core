@@ -7,3 +7,5 @@ lib_LTLIBRARIES = libgii.la
 libgii_la_SOURCES = dl.c gii.c init.c unix.c
 libgii_la_LDFLAGS = $(extra_libraries) -version-info 0:7 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
+
+EXTRA_DIST = EXPSYMS

@@ -12,4 +12,4 @@ giiconfdata_DATA = keytrans
 
 filterlibdir = ${libdir}/ggi/filter
 
-EXTRA_DIST = EXPSYMS
+EXTRA_DIST = EXPSYMS keytrans

@@ -28,4 +28,4 @@ libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:7 -no-undefined \
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c
 
-EXTRA_DIST = plat.h
+EXTRA_DIST = EXPSYMS gglock.h plat.h
