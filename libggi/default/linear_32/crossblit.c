@@ -29,6 +29,83 @@
 int (*fallback_crossblit) (ggi_visual *src,int sx,int sy,int w, int h,
 			   ggi_visual *dst,int dx,int dy);
 
+
+/* Help function for 8 bit to 32 bit crossblitting.
+ */
+static void crossblit_8_to_32(ggi_visual *src, int sx, int sy, int w, int h,
+			      ggi_visual *dst, int dx, int dy)
+{
+	char *srcp, *dstp;
+	uint32 conv_tab[256];
+	int i;
+
+	DPRINT_LIBS("linear-32: crossblit_8_to_32.\n");
+
+	/* Creates the conversion table. A bit simplistic approach, perhaps?
+	 */
+	for (i = 0; i < 256; i++) {
+		ggi_pixel pixel;
+		ggi_color col;
+
+		ggiUnmapPixel(src, i, &col);
+		pixel = ggiMapColor(dst, &col);
+		conv_tab[i] = (uint32) pixel;
+	}
+
+	srcp = (char *) LIBGGI_CURREAD (src);
+	dstp = (char *) LIBGGI_CURWRITE(dst);
+	
+	srcp += LIBGGI_FB_R_STRIDE(src)*sy + sx;
+	dstp += LIBGGI_FB_W_STRIDE(dst)*dy + (dx << 2);
+
+	for (; h > 0; h--) {
+		uint32 *dstpl = (uint32 *) dstp;
+		uint8 *srcpb  = (uint8 *)  srcp;
+		i = w >> 3;
+
+		/* We don't believe in the optimizing capabilities of the
+		 * compiler hence unroll manually.
+		 */
+
+		switch (w & 0x7) {
+			for (; i > 0; i--) {
+			case 0x0: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			case 0x7: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			case 0x6: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			case 0x5: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			case 0x4: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			case 0x3: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			case 0x2: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			case 0x1: *dstpl++ = conv_tab[ (uint32) *srcpb++];
+			}
+		}
+
+		srcp += LIBGGI_FB_R_STRIDE(src);
+		dstp += LIBGGI_FB_W_STRIDE(dst);
+	}
+}
+
+/* Help function for crossblitting when destination and source have same stdformat.
+ */
+static void crossblit_same(ggi_visual *src, int sx, int sy, int w, int h,
+			   ggi_visual *dst, int dx, int dy)
+{
+	char *srcp, *dstp;
+	DPRINT_LIBS("linear-32: DB-accelerating crossblit.\n");
+	
+	srcp = (char *) LIBGGI_CURREAD (src);
+	dstp = (char *) LIBGGI_CURWRITE(dst);
+
+	srcp += LIBGGI_FB_R_STRIDE(src)*sy + (sx << 2);
+	dstp += LIBGGI_FB_W_STRIDE(dst)*dy + (dx << 2);
+
+	for (; h > 0; h--) {
+		memcpy(dstp, srcp, w << 2);
+		srcp += LIBGGI_FB_R_STRIDE(src);
+		dstp += LIBGGI_FB_W_STRIDE(dst);
+	}
+}
+
 /* Cross blitting of a rectangular area. Speedup for 32 bit.
  */
 int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h, 
@@ -66,30 +143,29 @@ int GGIcrossblit(ggi_visual *src, int sx, int sy, int w, int h,
 		return fallback_crossblit(src, sx, sy, w, h, dst, dx, dy);
 	}
 
-	/* Check if the src-read and dst-write buffers are in the same format.
-	 * This is a bit simplistic, but the most common case.
+
+	/* Check if the src-read and dst-write buffers are in the same layout and
+	 * that the destination pixelformat is sane.
 	 */
 
-	if (src->r_frame->layout==dst->w_frame->layout &&	/* We _know_ dest layout is plb ...*/
-	    src->r_frame->buffer.plb.pixelformat->stdformat ==	/* Same standard format ? */
-	    dst->w_frame->buffer.plb.pixelformat->stdformat &&
-	    dst->w_frame->buffer.plb.pixelformat->stdformat != 0	/* Not WEIRD ? */
-	)
+	if (src->r_frame->layout==dst->w_frame->layout &&
+	    dst->w_frame->buffer.plb.pixelformat->stdformat != 0)
 	{
-		char *srcp, *dstp;
-		DPRINT_LIBS("linear-32: DB-accelerating crossblit.\n");
-		srcp = (char *) LIBGGI_CURREAD (src);
-		dstp = (char *) LIBGGI_CURWRITE(dst);
+		uint32 srcformat = src->w_frame->buffer.plb.pixelformat->stdformat;
+		uint32 dstformat = dst->w_frame->buffer.plb.pixelformat->stdformat;
 
-		srcp += LIBGGI_FB_R_STRIDE(src)*sy + (sx<<2);
-		dstp += LIBGGI_FB_W_STRIDE(dst)*dy + (dx<<2);
+		/* These are the accelerated cases. If neither suits then
+		 * fall back to the default.
+		 */
 
-		for (; h > 0; h--) {
-			memcpy(dstp, srcp, w << 2);
-			srcp += LIBGGI_FB_R_STRIDE(src);
-			dstp += LIBGGI_FB_W_STRIDE(dst);
+		if (srcformat == GGI_DB_STD_8a8i8 && w * h > 256 ) {
+			crossblit_8_to_32(src, sx, sy, w, h, dst, dx, dy);
+			return 0;
 		}
-		return 0;
+		else if (srcformat == dstformat) {
+			crossblit_same(src, sx, sy, w, h, dst, dx, dy);
+			return 0;
+		}
 	}
 
 	return fallback_crossblit(src, sx, sy, w, h, dst, dx, dy);

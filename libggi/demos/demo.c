@@ -66,6 +66,7 @@ void waitabit(void)
 		struct timeval tv={5,0};
 		key=ggiEventPoll(vis,emKeyPress,&tv);
 		if (! (key & emKeyPress)) return;
+		key = ggiGetc(vis);
 	}
 
 #else

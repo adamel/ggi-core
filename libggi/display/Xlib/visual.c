@@ -23,10 +23,18 @@
 ***************************************************************************
 */
 
+#define USE_GII
+#define _BUILDING_LIBGII
+
 #include <stdlib.h>
 
 #include <ggi/internal/ggi-dl.h>
 #include "Xvisual.h"
+
+#ifdef USE_GII
+#include <ggi/internal/gii.h>
+#include "../X_common/giievents.inc"
+#endif
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
@@ -73,11 +81,53 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opdisplay->getapi =GGI_X_getapi;
 	vis->opdisplay->setflags=GGI_Xlib_setflags;
 
+#ifdef USE_GII
+	{
+		gii_input *inp;
+		DPRINT_MISC("gii starting\n");
+
+		/* First allocate a new gii_input descriptor. */
+
+		if (NULL==(inp=_giiInputAlloc()))
+		{
+			DPRINT_MISC("giiInputAlloc failure.\n");
+			goto out;
+		}
+		DPRINT_MISC("gii inp=%p\n",inp);
+
+		/* Now fill in the blanks. */
+
+		inp->priv=xinfo;	/* We need that in GII_X_poll() */
+
+		/* What events _can_  we create at all ? 
+		   Save useless polling time. */
+
+		inp->targetcan= emKeyPress | emKeyRelease |
+				emPtrButtonPress | emPtrButtonRelease |
+				emPtrRelative    | emPtrAbsolute ;
+
+		/* What events _do_ we generate by default ? */
+		inp->GIIseteventmask(inp,inp->targetcan);
+
+		/* Set up the select() mechanism */
+		inp->maxfd=1+ConnectionNumber(xinfo->display);	/* Show it */
+		FD_SET(inp->maxfd-1,&(inp->fdset));        	/* Add stdin */
+
+		/* We only need the "poll" function. For all others, 
+		   defaults are fine. */
+		inp->GIIeventpoll=GII_X_poll;
+
+		/* Now join the new event source in. */
+		vis->input=giiJoinInputs(vis->input,inp);
+        }
+#else
 	/* Has Event management */
 	vis->opdisplay->eventpoll=GGI_X_eventpoll;
 	vis->opdisplay->eventread=GGI_X_eventread;
 	vis->opdisplay->seteventmask=GGIseteventmask;
+#endif
 
+	out:
 	return GGI_DL_OPDISPLAY;
 }
 
