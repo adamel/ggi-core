@@ -32,7 +32,7 @@
 #include <ggi/input/xwin.h>
 #include "../x/xev.h"
 
-#define RELPTR_KEYS { GIIK_Ctrl, GIIK_Alt, 'm' }
+#define RELPTR_KEYS { GIIK_CtrlL, GIIK_AltL, GIIUC_M }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
 #define RELPTR_NUMKEYS  3
 
@@ -171,7 +171,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 			if (!priv->alwaysrel) {
 				uint32 relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
-					if (giiev.key.sym == relsyms[i]) {
+					if (giiev.key.label == relsyms[i]) {
 						priv->relptr_keymask &= ~(1<<i);
 						break;
 					}
@@ -201,14 +201,14 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 			if (!priv->alwaysrel) {
 				uint32 relsyms[RELPTR_NUMKEYS] = RELPTR_KEYS;
 				for (i=0; i < RELPTR_NUMKEYS; i++) {
-					if (releasecache.key.sym
+					if (releasecache.key.label
 					    == relsyms[i]) {
 						priv->relptr_keymask |= (1<<i);
 						break;
 					}
 				}
 			}
-			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyRelease\n");
+			GIIDPRINT_EVENTS("GII_xwin_eventpoll: KeyRelease\n");
 			break;
 
 		case ButtonPress:
@@ -233,8 +233,6 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 						xev.xmotion.x - priv->oldx;
 					giiev.pmove.y =
 						xev.xmotion.y - priv->oldy;
-					giiev.any.type = evPtrRelative;
-					rc |= emPtrRelative;
 					realmove = 1;
 #undef ABS
 #define ABS(a) (((a)<0) ? -(a) : (a) )
@@ -246,10 +244,13 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 					}
 #undef ABS			
 				}
+				if (!realmove ||
+				    (giiev.pmove.x == 0 && giiev.pmove.y == 0))
+					goto dont_queue_this_event;
 				priv->oldx = xev.xmotion.x;
 				priv->oldy = xev.xmotion.y;
-				if (!realmove)
-					goto dont_queue_this_event;
+				giiev.any.type = evPtrRelative;
+				rc |= emPtrRelative;
 			} else {
 				if (priv->alwaysrel) {
 					giiev.any.type = evPtrRelative;
@@ -271,19 +272,24 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp)
 			break;
 
 		case Expose:
-			if (priv->exposefunc == NULL ||
-			    priv->exposefunc(priv->exposearg,
-					     xev.xexpose.x,
-					     xev.xexpose.y,
-					     xev.xexpose.width,
-					     xev.xexpose.height)) {
-				giiev.any.size = sizeof(gii_expose_event);
-				giiev.any.type = evExpose;
-				giiev.expose.x = xev.xexpose.x;
-				giiev.expose.y = xev.xexpose.y;
-				giiev.expose.w = xev.xexpose.width;
-				giiev.expose.h = xev.xexpose.height;
+			GIIDPRINT_EVENTS("GII_xwin_eventpoll: Expose\n");
+			if (priv->exposefunc != NULL) {
+				int ret;
+				if (priv->lock) ggUnlock(priv->lock);
+				ret = priv->exposefunc(priv->exposearg,
+						       xev.xexpose.x,
+						       xev.xexpose.y,
+						       xev.xexpose.width,
+						       xev.xexpose.height);
+				if (priv->lock) ggLock(priv->lock);
+				if (!ret) goto dont_queue_this_event;
 			}
+			giiev.any.size = sizeof(gii_expose_event);
+			giiev.any.type = evExpose;
+			giiev.expose.x = xev.xexpose.x;
+			giiev.expose.y = xev.xexpose.y;
+			giiev.expose.w = xev.xexpose.width;
+			giiev.expose.h = xev.xexpose.height;
 			break;
 
 		default: 
