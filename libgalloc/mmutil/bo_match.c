@@ -83,7 +83,7 @@ int bo_def_match(batchop_t s, batchop_t d)
 
 	d->lastmatch = s;
 
-	d->go = bo_def_go;
+	d->go = &bo_def_go;
 
 	return BO_OK;
 }	/* bo_def_match */

@@ -182,16 +182,24 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j);
 #define BO_PT_SINT              0x40000000 /* field, arg are signed 2s comp */
 #define BO_PT_JUSTIFY_MS	0x20000000 /* Keep most signifigant */
 #define BO_PT_INVERT		0x10000000 /* Active low bits */
-#define BO_PT_ARG_MASK		0x00f00000 /* Operation with arg member */
-#define BO_PT_CMP_EQ		0x00100000
-#define BO_PT_CMP_LT		0x00200000
-#define BO_PT_CMP_LTE		0x00300000
-#define BO_PT_CMP_GT		0x00400000
-#define BO_PT_CMP_GTE		0x00500000
-#define BO_PT_CMP_NE		0x00600000
-#define BO_PT_ADD               0x00800000
-#define BO_PT_NEGATE            0x50800000 /* arg must contain +1 for this */
-
+#define BO_PT_IN_ARG_MASK       0x00f00000 /* Inbound op with arg member */
+#define BO_PT_IN_CMP_EQ         0x00100000
+#define BO_PT_IN_CMP_LT         0x00200000
+#define BO_PT_IN_CMP_LTE        0x00300000
+#define BO_PT_IN_CMP_GT         0x00400000
+#define BO_PT_IN_CMP_GTE        0x00500000
+#define BO_PT_IN_CMP_NE         0x00600000
+#define BO_PT_IN_ADD            0x00800000
+#define BO_PT_IN_NEGATE         0x50800000 /* arg must contain +1 for this */
+#define BO_PT_OUT_ARG_MASK      0x000f0000 /* Outbound op with arg member */
+#define BO_PT_OUT_CMP_EQ        0x00010000
+#define BO_PT_OUT_CMP_LT        0x00020000
+#define BO_PT_OUT_CMP_LTE       0x00030000
+#define BO_PT_OUT_CMP_GT        0x00040000
+#define BO_PT_OUT_CMP_GTE       0x00050000
+#define BO_PT_OUT_CMP_NE        0x00060000
+#define BO_PT_OUT_ADD           0x00080000
+#define BO_PT_OUT_NEGATE        0x50080000 /* arg must contain +1 for this */
 
 /* The following flags refer to the endian member of the batchparm.
  * BO_EB* pertain to the block in which the feilds are stored
@@ -494,8 +502,8 @@ struct batchparm {
 
 typedef struct batchparm *batchparm_t;
 typedef struct batchop *batchop_t;
-typedef void (bo_match_func)(batchop_t src, batchop_t dest);
-typedef void (bo_go_func)(batchop_t src, batchop_t dest, int n);
+typedef int (bo_match_func)(batchop_t src, batchop_t dest);
+typedef int (bo_go_func)(batchop_t src, batchop_t dest, int n);
 
 struct batchop {
 

@@ -30,7 +30,58 @@
 
 int bo_def_go(batchop_t src, batchop_t dest, int num)
 {
-
-  return BO_OK;
+	int idx, boidx;
+	for (boidx = 0; boidx < num; boidx++) {
+		for (idx = 0; idx < dest->numparms; idx++) {
+			u_int64_t inbuf[2], outbuf[2], mask[2];
+			int bM;
+			batchparm_t inbp, outbp;
+			if (dest->parms[idx].match.src == -1) continue;
+			outbp = &(dest->parms[idx]);
+			inbp = &(src->parms[dest->parms[idx].match.src]);
+#define bP inbp
+#define bB inbuf
+#define bDir in
+#include "ggi/internal/mmutil/def_load_64.inc"
+  printf("loaded = %llx %llx\n",*((u_int64_t*)inbuf),*((u_int64_t*)inbuf + 1));
+#undef bDir
+#include "ggi/internal/mmutil/def_splice_64.inc"
+  printf("splice = %llx %llx\n",*((u_int64_t*)inbuf),*((u_int64_t*)inbuf + 1));
+#include "ggi/internal/mmutil/def_in_ops_64.inc"
+  printf("postop = %llx %llx\n",*((u_int64_t*)inbuf),*((u_int64_t*)inbuf + 1));
+#undef bP
+#define bP outbp
+#include "ggi/internal/mmutil/def_out_ops_64.inc"
+  printf("postop = %llx %llx\n",*((u_int64_t*)inbuf),*((u_int64_t*)inbuf + 1));
+#define WANT_MSB \
+(src->parms[dest->parms[idx].match.src].parmtype & BO_PT_JUSTIFY_MS)
+#include "ggi/internal/mmutil/def_unsplice_64.inc"
+  printf("unspliced = %llx %llx\n",*((u_int64_t*)inbuf),*((u_int64_t*)inbuf + 1));
+			mask[0] = mask[1] = 0xffffffffffffffff;
+#undef bB
+#define bB mask
+#include "ggi/internal/mmutil/def_unsplice_64.inc"
+printf("mask = %llx %llx\n", *((u_int64_t *)mask), *((u_int64_t *)mask + 1));
+#undef WANT_MSB
+#undef bB
+#define bB outbuf
+#define bDir out
+#include "ggi/internal/mmutil/def_load_64.inc"
+ printf("incumb = %llx %llx\n",*((u_int64_t*)outbuf),*((u_int64_t*)outbuf +1));
+#undef bDir
+ outbuf[0] &= ~(mask[0]);
+ outbuf[1] &= ~(mask[1]);
+ printf("masked = %llx %llx\n",*((u_int64_t*)outbuf),*((u_int64_t*)outbuf +1));
+ outbuf[0] |= inbuf[0];
+ outbuf[1] |= inbuf[1];
+ printf("to_store = %llx %llx\n",*((u_int64_t*)outbuf),*((u_int64_t*)outbuf +1));
+#include "ggi/internal/mmutil/def_store_64.inc"
+#undef bP
+#undef bB			
+		}	/* for */
+		bo_inc_in_idx(src);
+		bo_inc_out_idx(dest);
+	}	/* for */
+	return BO_OK;
 
 }	/* bo_def_go */
