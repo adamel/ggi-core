@@ -418,7 +418,7 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 	int err;
 
 
-        if ((err = GGI_fbdev_checkmode(vis, mode)) != 0) {
+        if ((err = ggiCheckMode(vis, mode)) != 0) {
 		return err;
 	}
 
@@ -551,7 +551,17 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (GT_DEPTH(gt) == GT_AUTO) {
-		GT_SETDEPTH(gt, ff->orig_var.bits_per_pixel);
+
+		if ((GT_SCHEME(gt) == GT_TRUECOLOR) &&
+		    (ff->orig_fix.visual == FB_VISUAL_TRUECOLOR ||
+		     ff->orig_fix.visual == FB_VISUAL_TRUECOLOR)) {
+
+			GT_SETDEPTH(gt, ff->orig_var.red.length   +
+					ff->orig_var.green.length +
+					ff->orig_var.blue.length);
+		} else {
+			GT_SETDEPTH(gt, ff->orig_var.bits_per_pixel);
+		}
 	}
 
 	mode->graphtype = _GGIhandle_gtauto(gt);
