@@ -15,9 +15,6 @@
  *    purpose.  USE IT AT YOUR OWN RISK. The author is not responsible
  *    for any damage or consequences raised by use or inability to use
  *    this program.
- *
- *  USAGE: flying_ggis [--mode 320x200] [--gentime 100] [--speed 50]
- *                     [--lifetime 3000] [--maxsize 100 ]
  */
 
 #include <stdio.h>
@@ -37,11 +34,10 @@
 #define DEFAULT_WIDTH   320
 #define DEFAULT_HEIGHT  200
 
-#define DEFAULT_GENTIME   100   /* msec */
-#define DEFAULT_LIFETIME  3000  /* msec */
-#define DEFAULT_MAXSIZE   100   /* percent */
-#define DEFAULT_SPEED     50 
-
+#define DEFAULT_GENTIME      200   /* msec */
+#define DEFAULT_MAXSIZE      100   /* percent */
+#define DEFAULT_CLUSTERSIZE  100   /* percent */
+#define DEFAULT_SPEED        30 
 
 /* Global Info */
 
@@ -53,12 +49,13 @@ static int banner_width;
 static int banner_height;
 static int banner_diag;
 
-static int gen_time;   /* msec */
-static int life_time;  /* msec */
+static int gen_time;	  /* msec */
+static fixed max_size;    /* default 1.0 = full screen */
+static int cluster_size;  /* pixels */
+static int fixed_speed=0;
 static int speed;
 
-static fixed max_size;   /* default 1.0 = full screen */
-
+static char *target_str = NULL;
 static ggi_visual_t vis;
 static ggi_mode vis_mode;
 
@@ -101,6 +98,11 @@ static void banner_size(int *width, int *height)
                         *width = len;
 		}
         }
+}
+
+static int random_in_range(int low, int high)
+{
+	return low + random() % (high-low+1);
 }
 
 static void setup_palette(void)
@@ -251,8 +253,8 @@ static void add_texture(int x, int y, uint8 color)
 
         t->millis = 0;
         t->color  = color;
-        t->speed  = 8 + (random() % speed);
-
+        t->speed  = speed + (fixed_speed ? 0 :
+			random_in_range(-(speed/2), +(speed/2)));
         t->succ = texture_list;
         texture_list = t;
 }
@@ -300,7 +302,7 @@ static void update_texture(Texture *t, Texture ***prev_ptr, int millis)
 
         t->size = t->millis * t->speed;
 
-        if ((t->millis > life_time) || (t->size > max_size)) {
+        if (t->size > max_size) {
                 
                 /* remove texture */
 
@@ -341,13 +343,16 @@ static void show_usage(char *progname)
 	}
 
 	printf("\nUSAGE: "
-		"%s OPTIONS...\n\n"
+		"%s [OPTION]...\n\n"
 		"Options:\n"
-		"    -m, --mode      <width> <height>\n" 
-		"    -g, --gentime   <generation time>   (ms)\n"
-		"    -l, --lifetime  <life time>         (ms)\n"
+		"    -h, --help\n" 
+		"    -m, --mode      <mode spec>\n" 
+		"    -t, --target    <target spec>\n"
+		"    -g, --gentime   <generation time>\n"
 		"    -s, --speed     <speed>\n"
-		"    -z, --maxsize   <percentage>\n\n",
+		"    -z, --size      <percentage>\n"
+		"    -c, --cluster   <percentage>\n"
+		"    -f, --fixed\n\n",
 		progname);
 }
 
@@ -358,7 +363,7 @@ main(int argc, char **argv)
 
         struct timeval prev_time, cur_time;
 
-	int i;
+	int x, y, i;
 
 
         /* initialize */
@@ -375,9 +380,9 @@ main(int argc, char **argv)
 
         gen_time = DEFAULT_GENTIME;
 
-        speed     = -1;
-        life_time = -1;
-        max_size  = -1;
+        speed        = -1;
+        max_size     = -1;
+	cluster_size = -1;
 
         init_textures();
 
@@ -389,7 +394,7 @@ main(int argc, char **argv)
 	for (i=1; i < argc; i++) {
 
 #define CMPOPT(x,s,l,n)  (((strcmp(x,s)==0) || \
-				(strcmp(x,l)==0)) && ((i+n) < argc))
+			   (strcmp(x,l)==0)) && ((i+n) < argc))
 
 		if (CMPOPT(argv[i], "-h", "--help", 0)) {
 		    
@@ -400,6 +405,12 @@ main(int argc, char **argv)
 		if (CMPOPT(argv[i], "-m", "--mode", 1)) {
 		    
 			i++; ggiParseMode(argv[i], &vis_mode);
+			continue;
+		}
+
+		if (CMPOPT(argv[i], "-t", "--target", 1)) {
+
+			i++; target_str = argv[i];
 			continue;
 		}
 
@@ -415,18 +426,23 @@ main(int argc, char **argv)
 			continue;
 		}
 
-		if (CMPOPT(argv[i], "-l", "--lifetime", 1)) {
-
-			i++; life_time = atoi(argv[i]);
-			continue;
-		}
-
-		if (CMPOPT(argv[i], "-z", "--maxsize", 1)) {
+		if (CMPOPT(argv[i], "-z", "--size", 1)) {
 
 			i++; max_size = atoi(argv[i]);
 			continue;
 		}
 
+		if (CMPOPT(argv[i], "-c", "--cluster", 1)) {
+
+			i++; cluster_size = atoi(argv[i]);
+			continue;
+		}
+
+		if (CMPOPT(argv[i], "-f", "--fixed", 0)) {
+
+			fixed_speed = 1;
+			continue;
+		}
 #undef CMPOPT
 
 		fprintf(stderr, "Unknown option '%s'\n", argv[i]);
@@ -440,15 +456,15 @@ main(int argc, char **argv)
 		speed = DEFAULT_SPEED;
 	}
 
-	if (life_time < 0) {
-		life_time = DEFAULT_LIFETIME;
-	}
-
 	if (max_size < 0) {
 		max_size = DEFAULT_MAXSIZE;
 	}
 
 	max_size = (max_size << 16) / 100;
+
+	if (cluster_size < 0) {
+		cluster_size = DEFAULT_CLUSTERSIZE;
+	}
 
 
         /* setup graphics mode */
@@ -459,7 +475,7 @@ main(int argc, char **argv)
 		exit(1);
 	}
 
-        vis = ggiOpen(NULL);
+        vis = ggiOpen(target_str, NULL);
 
         if (vis == NULL) {
                 fprintf(stderr, "Failed to open visual.\n");
@@ -487,6 +503,9 @@ main(int argc, char **argv)
         image_size = screen_width * screen_height * 1;
 
         image_buf = malloc(image_size);
+
+	x = screen_width/2;
+	y = screen_width/2;
 
 
         /* main loop */
@@ -544,9 +563,26 @@ main(int argc, char **argv)
 		     gen_millis >  gen_time;
                      gen_millis -= gen_time) {
 
-                        add_texture(random() % screen_width,
-                                    random() % screen_height,
-                                    random() % vis_cols);
+			int disp_x = screen_width  * cluster_size / 200;
+			int disp_y = screen_height * cluster_size / 141;
+
+			x += random_in_range(-disp_x, +disp_x);
+			y += random_in_range(-disp_y, +disp_y);
+
+			if (x < 0) {
+				x += screen_width;
+			}
+			if (y < 0) {
+				y += screen_height;
+			}
+			if (x >= screen_width) {
+				x -= screen_width;
+			}
+			if (y >= screen_height) {
+				y -= screen_height;
+			}
+
+                        add_texture(x, y, random_in_range(0, vis_cols-1));
                 }
         }
 
@@ -610,4 +646,3 @@ static char *banner[46] = {
 
 NULL
 };
-
