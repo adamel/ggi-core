@@ -409,7 +409,7 @@ static void perf_GETPIXELFMT(TeleUser *u, TeleEvent *ev)
 	T_Long reply_sequence;
 	int err;
 	
-	ggi_pixelformat * format;
+	const ggi_pixelformat * format;
 	format = ggiGetPixelFormat(vis);
 
 	reply_sequence = ev->sequence;
