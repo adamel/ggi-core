@@ -1,3 +1,14 @@
+1999-04-28 Marcus Sundberg [marcus@ggi-project.org]
+
+	* default/fbdev/mga/2164w/*:
+	We don't need to wait for idle accelerator before issuing a new	accel
+	command, we just need to wait for empty slots in the fifo = big speed
+	improvement.
+	Don't use block mode in 24bpp or on cards which may have SDRAM
+	(currently G100 and G200).
+	Optimized GC updating.
+	Return error when running on an unsupported bit depth.
+
 1999-04-26 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:
