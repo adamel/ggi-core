@@ -39,7 +39,7 @@ static int _default_error(void)
 
 static int _default_zero(void)
 {
-	return -1;
+	return 0;
 }
 
 static void *_default_null(void)	/* currently unused. Might come in handy again ... */
