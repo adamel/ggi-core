@@ -3,9 +3,9 @@ tele_la_LIBADD = $(top_builddir)/ggi/libggi.la -lgii -lgg $(bsdsock_libs)
 tele_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \
 	-export-symbols $(srcdir)/EXPSYMS
 
-# bin_PROGRAMS = ggiteleserver
-# ggiteleserver_SOURCES = teleserver.c
-# ggiteleserver_LDADD = $(top_builddir)/ggi/libggi.la libtele.a
+bin_PROGRAMS = ggiteleserver
+ggiteleserver_SOURCES = teleserver.c libtele.c
+ggiteleserver_LDADD = $(top_builddir)/ggi/libggi.la
 
 sublib_LTLIBRARIES = tele.la
 
