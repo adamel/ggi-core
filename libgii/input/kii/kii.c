@@ -10,6 +10,9 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "kgi/config.h"
+#include <kgi/system.h>
+#define KII_NEED_MODIFIER_KEYSYMS
 #include <kii/kii.h>
 
 struct kii_context_s
