@@ -63,7 +63,8 @@ dnl Checks for header files.
 AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h unistd.h pthread.h asm/io.h sys/io.h \
-	linux/keyboard.h linux/joystick.h)
+	linux/keyboard.h linux/joystick.h linux/kdev_t.h linux/major.h \
+	)
 
 
 dnl ========================================================================
@@ -194,6 +195,15 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build linux_mouse inputlib)
+if test "x$ac_cv_header_linux_kdev_t_h" = "xyes" \
+    -a "x$ac_cv_header_linux_major_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS linux_mouse"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 AC_MSG_CHECKING(if we should build linux_joy inputlib)
 if test "x$ac_cv_header_linux_joystick_h" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS linux_joy"
@@ -252,6 +262,9 @@ fi
 AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")
 if test "x$use_debug" = "xyes"; then
   AC_DEFINE(DEBUG)
+  if test "$ac_cv_prog_gcc" = "yes"; then
+    CFLAGS="$CFLAGS -Wall -Wstrict-prototypes"
+  fi
 fi
 
 AM_CONFIG_HEADER(config.h)
@@ -263,8 +276,9 @@ input/Makefile
 input/stdin/Makefile
 input/pcjoy/Makefile
 input/null/Makefile
-input/linux_kbd/Makefile
 input/mouse/Makefile
+input/linux_mouse/Makefile
+input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/spaceorb/Makefile
 demos/Makefile
