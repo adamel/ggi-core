@@ -312,7 +312,7 @@ ggiGA_resource_list ggiGAGetPrevSkipCap(ggiGA_resource_list list,
 
 /* Set/Get a tag number to the handle.
  */
-int ggiGASetTag(ggiGA_resource_handle handle, int tag);
+int ggiGASetTag(ggiGA_resource_handle handle, tag_t tag);
 int ggiGAGetTag(ggiGA_resource_handle handle);
 
 /* If the given handle has a nonzero tag value, this does nothing.

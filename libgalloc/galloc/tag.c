@@ -31,7 +31,7 @@
 #include <ggi/internal/galloc_int.h>
 #include <ggi/internal/galloc_debug.h>
 
-int ggiGASetTag(ggiGA_resource_handle handle, int tag)
+int ggiGASetTag(ggiGA_resource_handle handle, tag_t tag)
 {
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT((tag & GA_STATE_TAG_MASK) == tag);
@@ -48,7 +48,7 @@ int ggiGAGetTag(ggiGA_resource_handle handle)
 	return ggiGA_TAG(handle);
 }	/* ggiGAGetTag */
 
-int ggiGAGetTagTail(ggiGA_resource_handle handle)
+tag_t ggiGAGetTagTail(ggiGA_resource_handle handle)
 {
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD);
@@ -56,7 +56,7 @@ int ggiGAGetTagTail(ggiGA_resource_handle handle)
 	return ((ggiGA_taghead_t) handle)->tag2;
 }	/* ggiGAGetTag */
 
-int ggiGASetTagTail(ggiGA_resource_handle handle, int tag)
+int ggiGASetTagTail(ggiGA_resource_handle handle, tag_t tag)
 {
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(ggiGA_FULLTYPE(handle) == GA_RT_RESLIST_TAGHEAD);
@@ -116,7 +116,7 @@ int ggiGASetAutoTag(ggiGA_resource_list reslist,
 		/* no more tags available */
 		return 0;
 	}	/* if */
-	rc = ggiGASetTag(handle, (signed)tag);
+	rc = ggiGASetTag(handle, tag);
 	LIB_ASSERT(rc == GALLOC_OK);
 
 	return tag;
@@ -133,8 +133,8 @@ ggiGATagOnto(ggiGA_resource_list reslist,
 	     ggiGA_resource_handle onto,
 	     ggiGA_resource_handle handle)
 {
-	int             rc = GALLOC_OK;
-	int             tag;
+	int rc = GALLOC_OK;
+	tag_t tag;
 
 	tag = ggiGAGetTag(onto);
 

@@ -193,13 +193,13 @@ struct ggiGA_taghead {
 	GA_RESOURCE_COMMON_MEMBERS;
 
 	/* The tag group which this is the head of. */
-	unsigned int tag2;
+	tag_t tag2;
 
 	/* Links into the ring formed when tag group tag2 is parsed. */
 	ggiGA_resource_handle left2, right2;
 
 	/* Flags defining the semantic of the tag group head */
-	int flags;
+	unsigned int flags;
 
 	/* If GA_TAGHEAD_EXCLUSIVE is set, the resources must still be 
 	 * use the same type of storage as they must in a normal tag group, 

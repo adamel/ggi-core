@@ -34,6 +34,11 @@
 
 __BEGIN_DECLS
 
+
+/* Datatype used for tag numbers.
+ */
+typedef unsigned int tag_t;
+
 /* Resource types.
 
    Note, if these are changed, the AnPrintf strings in internal/galloc.h

@@ -77,7 +77,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 			 */
 			if ((variant_cur == variant_grep) &&
 			    (ggiGAIsTagHead(grep)) &&
-			    (ggiGAInTagGroup(cur, (signed)((ggiGA_taghead_t)grep)->tag2)))
+			    (ggiGAInTagGroup(cur, ((ggiGA_taghead_t)grep)->tag2)))
 			{
 				ggiGAAddTagHead(cur, grep);
 #if 0
@@ -127,7 +127,7 @@ int ggiGA_basic_parse_list(ggiGA_resource_list list)
 					(ggiGAIsCarb(grep) ? 2 : 0);
 
 				if ((variant_cur == variant_grep) &&
-				    ggiGAInTagGroup(grep, (signed)th->tag2))
+				    ggiGAInTagGroup(grep, th->tag2))
 				{
 					ggiGAAddTagHead(grep, cur);
 #if 0
@@ -1166,7 +1166,7 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 	tmp1 = GA_RESLIST(vis);
 	while (tmp1 != NULL) {
 		if ((tmp1 != res)
-		  && (!ggiGAInTagGroup(tmp1, (signed)ggiGA_TAG(res)))
+		  && (!ggiGAInTagGroup(tmp1, ggiGA_TAG(res)))
 		  && (tmp1->left == res))
 		{
 			break;
