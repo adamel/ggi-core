@@ -1,5 +1,5 @@
-'				===================                 Updated:
-				Inputlibs in LibGII                 990124
+				===================                 Updated:
+				Inputlibs in LibGII                 990514
 				===================
 
 
@@ -105,6 +105,6 @@ Required:
 <fd>,<prot>
 	<fd>   - specifies the file descriptor to read from.
 	<prot> - specifies the mouse-protocol to use. Supported are the same
-		as for linux-mouse, except that 'file' and 'auto' are not
-		supported. Also note that some of the mousetypes in linux-mouse
-		uses the same protocol.
+		as for linux-mouse, except that 'auto' is not supported.
+		Also note that some of the mousetypes in linux-mouse uses the
+		same protocol.
