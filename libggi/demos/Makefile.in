@@ -9,7 +9,7 @@ starsSHBINLDLIBS=-lm
 slimySHBINLDLIBS=-lm
 flying_ggisSHBINLDLIBS=-lm
 
-SUBDIRS = titler vr warp-ggi
+SUBDIRS = titler vr warp-ggi monitest
 
 SHBINS = demo saver showaccel mandel dots testpattern textdemo \
 slimy stars subdemo checkmode te_demo flying_ggis rds pageflip speed \
