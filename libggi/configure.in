@@ -896,6 +896,9 @@ doc/man/Makefile
 m4/Makefile
 libggi.conf
 display/fbdev/fbdev.conf
+dist/Makefile
+dist/rpm/Makefile
+dist/rpm/libggi.spec
 )
 
 dnl Removed dirs
