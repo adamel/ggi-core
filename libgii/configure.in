@@ -814,14 +814,14 @@ if test "x$use_debug" != "xno"; then
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
 
+    # Advanced warning flags
+    CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
+    CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
+
+    # Buggy warning flag
+    # CFLAGS="$CFLAGS -Wconversion"
+
     if test "x$use_debug" = "xrelease"; then
-      # Advanced warning flags
-      CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-      CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
-
-      # Buggy warning flag
-      # CFLAGS="$CFLAGS -Wconversion"
-
       # Super advanced (only used for building releases)
       # CFLAGS="$CFLAGS -Werror"
     fi
