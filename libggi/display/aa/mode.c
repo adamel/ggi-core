@@ -254,7 +254,7 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 		return err;
 	}
 
-	priv=LIBGGI_PRIVATE(vis);
+	priv = AA_PRIV(vis);
 
 	MANSYNC_ignore(vis);
 
