@@ -79,8 +79,8 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize)
 			if ((endptr - lineptr) + 1 > ressize) {
 				return GGI_ENOMEM;
 			}
-			ggstrlcpy(results[i], lineptr, MAX_LINELEN);
 
+			ggstrlcpy(results[i], lineptr, MAX_LINELEN);
 			return i;
 		}
 	}
@@ -351,7 +351,7 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count)
 				cur = optlist + i;
 			}
 			else if (*(optlist[i].name) == ':' &&
-				 strncmp(optlist[i].name + 1, name, len) == 0){
+				strncmp(optlist[i].name + 1, name, len) == 0) {
 				/* found it */
 				cur = optlist + i;
 				*(optlist[i].name) = '-';
@@ -368,7 +368,6 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count)
 
 		if (*str != '=') {
 			strcpy(cur->result, "y");
-			
 		} else {
 			str = ggParseOptionValue(str+1, cur->result);
 		}
