@@ -313,6 +313,10 @@ int GGI_quartz_setmode(ggi_visual *vis, ggi_mode *mode)
 		vis->opcolor->setpalvec = GGI_quartz_setpalvec;
 	}	/* if */
 
+	/* initialize gamma structure */
+	vis->gamma->start = 0;
+	vis->gamma->len = priv->ncols;
+
 	/* Pixel format */
 	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
 	setup_pixfmt(LIBGGI_PIXFMT(vis), mode->graphtype);
