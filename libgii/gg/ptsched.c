@@ -192,11 +192,12 @@ static void * _gg_task_thread_waiter(void *myid) {
 				     (void *)(&_gg_task_thread.mtx));
 		pthread_mutex_lock(&_gg_task_thread.mtx);
 		if (!_gg_task_thread.running) {
-		        done = 1;  /* Do not rely on .running, volatile.     */
-			goto skip; /* push/pop must be cleanly nested.       */
+			/* push/pop must be cleanly nested.       */
+			done = 1;  /* Do not rely on .running, volatile. */
+		} else {
+			/* push/pop must be cleanly nested. */
+			pthread_cond_wait(&_gg_task_thread.tick, &_gg_task_thread.mtx);
 		}
-		pthread_cond_wait(&_gg_task_thread.tick, &_gg_task_thread.mtx);
-	skip:
 		pthread_cleanup_pop(1);
 		if (done) return myid;
 		if (!_gg_task_thread.running) return myid;
