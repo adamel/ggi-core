@@ -8,7 +8,6 @@ SOURCES= visual.c mode.c events.c color.c
 INCS = @X_CFLAGS@
 
 SHLIBLDLIBS = @X_LIBS@ -lX11 -lXext
-OpenBSDINCS = -I/usr/X11R6/include
 
 SUBLIB = X
 
