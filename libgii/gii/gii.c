@@ -284,9 +284,15 @@ _giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 				       inp->queue->queues[queue]));
 		qp_tmp = inp->queue->queues[queue];
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
-			gii_event *e_tmp = (gii_event *)
-				(qp_tmp->buf + qp_tmp->tail);
-			struct timeval t_tmp = e_tmp->any.time;
+			gii_event e_tmp;
+			struct timeval t_tmp;
+
+			/* Assure aligned memory access. Some platforms (i.e. NetBSD/sparc64)
+			 * rely on this.
+			 */
+			memcpy(&e_tmp, (gii_event *)(qp_tmp->buf + qp_tmp->tail),
+				sizeof(gii_event));
+			t_tmp = e_tmp.any.time;
 
 			if (t_tmp.tv_sec < t_min.tv_sec || 
 			    (t_tmp.tv_sec == t_min.tv_sec &&
