@@ -8,7 +8,7 @@
 #include <linux/vt.h>
 #endif __linux__
 #include <string.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 ggi_color pal[256];
 

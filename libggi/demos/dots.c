@@ -13,7 +13,7 @@
 #include <unistd.h>
 #include <string.h>
 #include <stdlib.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 // DOTDENSITY - Number of particles to generate per frame
 int DOTDENSITY=20;

@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 ggi_visual_t *vis;
 

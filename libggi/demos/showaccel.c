@@ -9,7 +9,7 @@
 #include <linux/vt.h>
 #endif
 #include <string.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 ggi_color pal[256];
 ggi_uint paletteval[256];
@@ -48,7 +48,7 @@ int main(int argc, char *argv[])
          
   for(t=0;t<sizeof(sx)/sizeof(int);t++)
   {
-   if (ggiSetGraphMode(vis,sx[t],sy[t],sx[t],sy[t],GGI_AUTO)) continue;
+   if (ggiSetGraphMode(vis,sx[t],sy[t],GGI_AUTO,GGI_AUTO,GT_AUTO)) continue;
    printf("Mode OK:%dx%d    ",sx[t],sy[t]);
 
    ggiSetGCForeground(vis,0);

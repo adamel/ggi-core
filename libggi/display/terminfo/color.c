@@ -24,10 +24,8 @@
 #include <errno.h>
 
 #include "TIvisual.h"
-#include "debug.h"
 #include "ggi-dl.h"
 
-#include <ggi/ggi.h>
 #include <kgi/ioctl.h>
 
 extern int _GGIbpc;

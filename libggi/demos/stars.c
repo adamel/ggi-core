@@ -27,7 +27,7 @@
 #include<unistd.h>
 #include<time.h>
 #include<math.h>
-#include<ggi/libggi.h>
+#include<ggi/ggi.h>
 
 static ggi_visual_t *vis;
 static ggi_pixel pallookup[256];

@@ -27,7 +27,7 @@
 #include <sys/mman.h>
 #include <linux/fb.h>
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 #include "ggi-dl.h"
 #include "internal.h"

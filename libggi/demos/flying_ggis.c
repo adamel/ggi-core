@@ -22,7 +22,7 @@
 #include <math.h>
 #include <sys/time.h>
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 
 #define fixed  sint32   /* 16.16 */

@@ -4,7 +4,7 @@
 #include <unistd.h>
 #include <time.h>
 #include <fcntl.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 int  h,bpp,hx,hy,interlace,loaded,realbytes,EC,IC;
 unsigned char anz;

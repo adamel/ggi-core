@@ -4,7 +4,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <fcntl.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 ggi_visual_t vis;
 

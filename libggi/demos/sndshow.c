@@ -9,7 +9,7 @@
 #include <linux/soundcard.h>
 #endif
 #include <string.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 #define samplen 512*2
 

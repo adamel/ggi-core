@@ -22,7 +22,7 @@
 
 /* Include the LibGGI declarations.
  */
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 /* We want to draw circles, but not use LibGGI2D.
  */

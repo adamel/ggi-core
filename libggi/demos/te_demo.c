@@ -32,7 +32,7 @@
 #include <sys/time.h>
 #include <math.h>
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 
 #ifndef MAX

@@ -22,7 +22,7 @@
 
 /* Include the LibGGI declarations.
  */
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 /* We are running on a single primary visual which is made accessible
  * globally so subroutines like "waitabit" can access it.

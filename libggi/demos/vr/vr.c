@@ -5,7 +5,7 @@
 #include <math.h>
 #include <fcntl.h>
 #include <sys/stat.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 #define MAXX 320
 #define MAXY 400

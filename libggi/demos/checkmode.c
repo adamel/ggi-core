@@ -5,6 +5,9 @@
 **
 ** $Id$ 
 ** $Log$
+** Revision 1.2  1998/07/04 00:54:26  marcus
+** Changed ggi.h -> types.h and libggi.h -> ggi.h
+**
 ** Revision 1.1.1.1  1998/06/06 21:11:46  ggidcvs
 ** Degas initial checkin
 **
@@ -36,7 +39,6 @@
 
 #define NEED_GRAPHTYPE_SYMS
 #include <ggi/ggi.h>
-#include <ggi/libggi.h>
 #include <stdio.h>
 #include <unistd.h>  /* getopt */
 
@@ -207,7 +209,7 @@ void usage(char * s)
 	       " < for lower graphtypes\n"
 	       " ^ for lower x AND y resolution\n"
 	       " v for higher x AND y resolution\n"
-	       " * for different virtual size (broken GGI_AUTO handling??)\n"
+	       " * for different virtual size\n"
 	       " o failing for other reasons.\n");
 	printf(" S checking the mode succeeded, but setting it failed.\n"
 	       "   (note that the original mode is set, not the suggested one.)\n");

@@ -10,7 +10,7 @@
 #include <linux/vt.h>
 #endif
 #include <string.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 int timeout=1;
 

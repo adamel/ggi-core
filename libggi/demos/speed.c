@@ -20,7 +20,7 @@
 #define CLOCKS_PER_SEC CLK_TCK
 #endif
 
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 
 
 /* What to test : */

@@ -1,6 +1,6 @@
 #include <unistd.h>
 #include <stdio.h>
-#include <ggi/libggi.h>
+#include <ggi/ggi.h>
 #include <string.h>
 ggi_visual_t *vis;
 
