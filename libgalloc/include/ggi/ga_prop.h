@@ -641,9 +641,13 @@ struct ggiGA_carb_props {
 
 /* Convinient macros to simplify access to the flags member below.
  */
-#define GA_FLAG_COORD_BASE(props)	props->bit.cb
-#define GA_FLAG_AUTOTRACK(props)	props->bit.rsb01
-
+#ifdef HAVE_STRUCT_GALLOC
+#	define GA_FLAG_COORD_BASE(props)	props->bit.cb
+#	define GA_FLAG_AUTOTRACK(props)		props->bit.rsb01
+#else
+#	define GA_FLAG_COORD_BASE(props)	props.bit.cb
+#	define GA_FLAG_AUTOTRACK(props)		props.bit.rsb01
+#endif
 
 struct ggiGA_resource_props {
 
