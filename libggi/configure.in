@@ -95,9 +95,9 @@ build_file_target=$enableval)
 AC_ARG_ENABLE(glide,
 [  --disable-glide         don't build the glide target],
 build_glide_target=$enableval)
-AC_ARG_ENABLE(suidkgi,
-[  --enable-suidkgi        build the suidkgi target],
-build_suidkgi_target=$enableval)
+dnl AC_ARG_ENABLE(suidkgi,
+dnl [  --enable-suidkgi        build the suidkgi target],
+dnl build_suidkgi_target=$enableval)
 dnl AC_ARG_ENABLE(kgi,
 dnl [  --disable-kgi           don't build the kgi target],
 dnl build_kgi_target=$enableval)
@@ -551,15 +551,15 @@ else
   AC_MSG_RESULT(yes)
 fi
 
-AC_MSG_CHECKING(if we should build suidkgi  target)
-if test "x$build_suidkgi_target" = "xno"; then
-  AC_MSG_RESULT(no)
-else
-  DISPLAYSUBDIRS="$DISPLAYSUBDIRS suidkgi"
-  DEFAULTSUBDIRS="$DEFAULTSUBDIRS linmm_banked ramdac ioctl"
-  build_suidkgi_target="yes"
-  AC_MSG_RESULT(yes)
-fi
+dnl AC_MSG_CHECKING(if we should build suidkgi  target)
+dnl if test "x$build_suidkgi_target" = "xno"; then
+dnl   AC_MSG_RESULT(no)
+dnl else
+dnl   DISPLAYSUBDIRS="$DISPLAYSUBDIRS suidkgi"
+dnl   DEFAULTSUBDIRS="$DEFAULTSUBDIRS linmm_banked ramdac ioctl"
+dnl   build_suidkgi_target="yes"
+dnl   AC_MSG_RESULT(yes)
+dnl fi
 
 AC_MSG_CHECKING(if we should build lcd823   target)
 if test "x$build_lcd823_target" = "xno"; then
@@ -794,7 +794,6 @@ display/xf86dga/Makefile
 default/Makefile
 default/color/Makefile
 default/common/Makefile
-default/ioctl/Makefile
 default/kgi/Makefile
 default/linear_1/Makefile
 default/linear_1_r/Makefile
@@ -805,8 +804,6 @@ default/linear_8/Makefile
 default/linear_16/Makefile
 default/linear_24/Makefile
 default/linear_32/Makefile
-default/linmm_banked/Makefile
-default/ramdac/Makefile
 default/stubs/Makefile
 default/text_16/Makefile
 default/text_32/Makefile
@@ -839,6 +836,11 @@ libggi.conf
 display/fbdev/fbdev.conf
 extensions/misc/libggimisc.conf
 )
+
+dnl Removed dirs
+dnl  default/ramdac/Makefile
+dnl  default/linmm_banked/Makefile
+dnl  default/ioctl/Makefile
 
 if test "$gii_missing_part" = "yes"; then 
   AC_MSG_WARN([
