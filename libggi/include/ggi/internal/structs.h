@@ -135,38 +135,56 @@ typedef struct ggi_visual {
 	void		  *mutex;	/* Lock when changing.. */
 	struct ggi_visual *next;	/* Next one in the list... */
 
-	/* Operation structs [4/10] */
+	ggi_flags	flags;		/* Flags */
+
+	ggi_float	gamma_red;	/* Current gamma settings */
+	ggi_float	gamma_green;
+	ggi_float	gamma_blue;
+	
+	/*
+	  Integer values [7/15]
+	*/
+	int		fd;		/* File descriptor for use by target */
+	int 		d_frame_num;	/* Current display frame */
+	int		r_frame_num;	/* Current read frame */
+	int		w_frame_num;	/* Current write frame */
+	int		origin_x;	/* Current origin */
+	int		origin_y;
+	int		numknownext;	/* Number of registered extensions */
+	int		dummyint[8];	/* For future expansion */
+
+	/*
+	  Operation struct pointers [4/10]
+	*/
 	struct ggi_visual_opdisplay *opdisplay;	/* Display open/mode setting */
 	struct ggi_visual_opcolor   *opcolor;	/* Color & Palette Ops */
 	struct ggi_visual_opdraw    *opdraw;	/* Drawing operations */
 	struct ggi_visual_opgc      *opgc;	/* GC operations */
+	void	*opdummy[6];			/* For future expansion */
 
-	void	*opdummy[6];		/* For future expansion */
+	/*
+	  Other pointers [37/37] (Adding stuff to the end of the visual is no
+	  			  problem as all dynamic libraries only handles
+				  pointers to visuals)
+	*/
+	ggi_directbuffer *r_frame;	/* Quick access pointers for the */
+	ggi_directbuffer *w_frame;	/* linear-* libraries */
 
-	/* Extension stuff [4/10] */
-	int		size;		/* Size of all extensions */
-	ggi_extid	numknownext;
-	ggi_dlhandle_l	*extlib;	/* Dynamic libs from extensions */
-	ggi_extlist	*extlist;	/* Pointer to array of private data */
+	ggi_gc		 *gc;		/* Graphics context */
+	ggi_color	 *palette;	/* Current palette */
+	ggi_mode	 *mode;		/* Current mode */
+	ggi_pixelformat	 *pixfmt;	/* Format of the pixels */
+	struct gii_input *input;	/* Input handle for visual */
+	void	         *targetpriv;	/* Target private data */
 
-	void	*extdummy[6];		/* For future expansion */
+	ggi_db_list 	 *app_dbs;	/* List of public DBs */
+	ggi_db_list	 *priv_dbs;	/* List of private DBs */
+	ggi_dlhandle_l	 *dlhandle;	/* Handles to dynamic libs */
 
-	/* Miscellaneous data items [26/40] */
-	ggi_flags	flags;	/* Flags */
-	int		fd;	/* File descriptor of device/fifo/file */
-	int		select_fd;/* Filedescriptor that apps can 
-				     select() on */
-	gii_event_mask	evmask;
+	/* Extension stuff */
+	ggi_dlhandle_l	 *extlib;	/* Dynamic libs from extensions */
+	ggi_extlist	 *extlist;	/* Pointer to array of private data */
 
-	ggi_mode	*mode;		/* Current mode */
-	ggi_pixelformat	*pixfmt;	/* Format of the pixels */
-	ggi_gc		*gc;		/* Graphics context */
-	ggi_db_list	*app_dbs;	/* List of public DBs */
-	ggi_db_list	*priv_dbs;	/* List of private DBs */
-	void		*evqueue;	/* Event queue */
-	ggi_dlhandle_l	*dlhandle;	/* Handles to dynamic libs */
-
-	void	*targetpriv;			/* Target private data */
 	void	*drvpriv[_GGI_NROF_HELPERS];	/* Driver private data */
 
 	/* Obsolete { */
@@ -175,25 +193,6 @@ typedef struct ggi_visual {
 	void		*hwdrvpriv;	/* HW-driver private data */
 	void		*colorpriv;	/* Color library private data */
 	/* } */
-
-	int 		d_frame_num;	/* Current display frame */
-	int		r_frame_num;	/* Current read frame */
-	int		w_frame_num;	/* Current write frame */
-	int		origin_x;	/* Current origin */
-	int		origin_y;
-
-	/* Quick access pointers for the linear-* libraries */
-	ggi_directbuffer *r_frame;
-	ggi_directbuffer *w_frame;
-
-	ggi_color	*palette;	/* Current palette */
-	ggi_float	gamma_red;	/* Current gamma settings */
-	ggi_float	gamma_green;
-	ggi_float	gamma_blue;
-	
-	struct gii_input	*input;
-
-	void	*miscdummy[14];		/* For future expansion */
 } ggi_visual;
 
 #define GGI_DL_ERROR		0x80000000
@@ -219,7 +218,7 @@ struct ggi_visual_opdisplay {
 	void		*null;	/* Start of functions */
 
 /*------- Section: Misc management (4/10 slots) -------------*/
-	/* Flush all pending accel events */
+	/* Flush all pending accel commands */
 	ggifunc_flush *flush;
 	/* Send a KGI command if possible */
 	ggifunc_kgicommand *kgicommand;
@@ -240,15 +239,9 @@ struct ggi_visual_opdisplay {
 
 	void	*dummy_mode[2];	/* Place holder */
 
-/*------- Section: Event management (3/5 slots) ------------*/
-	/* Poll for events */
-	ggifunc_eventpoll *eventpoll;
-	/* Read a single event */
-	ggifunc_eventread *eventread;
-	/* Set the event mask */
-	ggifunc_seteventmask *seteventmask;
+/*------- Section: Event management (0/5 slots) ------------*/
 
-	void	*dummy_event[2];/* Place holder */
+	void	*dummy_event[5];/* Place holder */
 
 };
 

@@ -96,8 +96,6 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGI_FLAGS(vis)	(vis->flags)
 #define LIBGGI_FD(vis)		(vis->fd)
-#define LIBGGI_SELECT_FD(vis)	(vis->select_fd)
-#define LIBGGI_EVMASK(vis)	(vis->evmask)
 
 #define LIBGGI_MODE(vis)	(vis->mode)
 #define LIBGGI_PIXFMT(vis)	(vis->pixfmt)
@@ -112,7 +110,6 @@ void _ggiDestroyVisual(ggi_visual *vis);
 #define LIBGGI_CURREAD(vis)	(vis->r_frame->read)
 #define LIBGGI_CURWRITE(vis)	(vis->w_frame->write)
 
-#define LIBGGI_EVQUEUE(vis)	(vis->evqueue)
 #define LIBGGI_DLHANDLE(vis)	(vis->dlhandle)
 #define LIBGGI_PRIVATE(vis)	(vis->targetpriv)
 #define LIBGGI_DRVPRIV(vis,idx)	(vis->drvpriv[(idx)])

@@ -50,11 +50,6 @@ int GGIdlcleanup(struct ggi_visual *vis);
 ******************************************************************************
 */
 
-/* Event handling routines */
-typedef ggi_event_mask (ggifunc_eventpoll)(struct ggi_visual *vis, ggi_event_mask mask, struct timeval *tv);
-typedef int (ggifunc_eventread)(struct ggi_visual *vis,ggi_event *ev,ggi_event_mask mask);
-typedef int (ggifunc_seteventmask)(struct ggi_visual *vis, ggi_event_mask mask);
-
 /* Mode Setting routines */
 typedef int (ggifunc_getmode)(struct ggi_visual *vis,ggi_mode *tm);
 typedef int (ggifunc_setmode)(struct ggi_visual *vis,ggi_mode *tm);
