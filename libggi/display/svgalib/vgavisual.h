@@ -100,10 +100,12 @@ ggifunc_putbox		GGI_svga_putbox;
 ggifunc_setpalvec	GGI_svga_setpalvec;
 
 struct svga_priv {
-	ggi_modelistmode  *availmodes;
-	char               islinear;
-	char               ismodex;
-	char               isbanked;
+	ggi_modelistmode *availmodes;
+	uint8	         *memorigin;
+	uint32		pixperframe;
+	char		islinear;
+	char		ismodex;
+	char		isbanked;
 };
 
 #define SVGA_PRIV(vis) ((struct svga_priv*)LIBGGI_PRIVATE(vis))

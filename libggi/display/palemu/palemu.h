@@ -154,10 +154,6 @@ ggifunc_getapi          GGI_palemu_getapi;
 ggifunc_flush           GGI_palemu_flush;
 ggifunc_setflags        GGI_palemu_setflags;
 
-ggifunc_eventpoll       GGI_palemu_eventpoll;
-ggifunc_eventread       GGI_palemu_eventread;
-ggifunc_seteventmask    GGIseteventmask;
-
 ggifunc_drawpixel	GGI_palemu_drawpixel;
 ggifunc_drawpixel_nc	GGI_palemu_drawpixel_nc;
 ggifunc_drawhline_nc	GGI_palemu_drawhline_nc;

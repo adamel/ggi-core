@@ -53,10 +53,6 @@ ggifunc_checkmode	GGI_X_checkmode;
 ggifunc_getapi 		GGI_X_getapi;
 ggifunc_setflags	GGI_X_setflags;
 
-ggifunc_eventpoll	GGI_X_eventpoll;
-ggifunc_eventread	GGI_X_eventread;
-ggifunc_seteventmask	GGIseteventmask;
-
 ggifunc_setpalvec	GGI_X_setpalvec;
 
 struct Xhooks { 

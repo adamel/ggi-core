@@ -80,10 +80,6 @@ ggifunc_getapi		GGI_monotext_getapi;
 ggifunc_flush		GGI_monotext_flush;
 ggifunc_setflags	GGI_monotext_setflags;
 	
-ggifunc_eventpoll	GGI_monotext_eventpoll;
-ggifunc_eventread	GGI_monotext_eventread;
-ggifunc_seteventmask	GGIseteventmask;
-
 ggifunc_drawpixel	GGI_monotext_drawpixel_nc;
 ggifunc_drawpixel	GGI_monotext_drawpixel;
 ggifunc_drawhline	GGI_monotext_drawhline_nc;

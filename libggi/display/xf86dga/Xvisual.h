@@ -106,10 +106,9 @@ ggifunc_setmode		GGI_xf86dga_setmode;
 ggifunc_checkmode	GGI_xf86dga_checkmode;
 ggifunc_getapi		GGI_xf86dga_getapi;
 ggifunc_setflags	GGI_xf86dga_setflags;
-ggifunc_eventpoll	GGI_xf86dga_eventpoll;
-ggifunc_eventread	GGI_xf86dga_eventread;
-ggifunc_seteventmask	GGIseteventmask;
+
 ggifunc_setpalvec	GGI_xf86dga_setpalvec;
+
 ggifunc_setreadframe	GGI_xf86dga_setreadframe;
 ggifunc_setwriteframe	GGI_xf86dga_setwriteframe;
 
