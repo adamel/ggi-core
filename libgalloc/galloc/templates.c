@@ -943,7 +943,9 @@ tmp1, compound, taghead, tmp2, state, privstate)
 	do {
 		char *foo = NULL;
 		ggiGAanprintf(vis, reslist, (size_t)9000, "", &foo);
+#ifdef DEBUG
 		fprintf(stderr, "internal res(ult)list = \n%s\n", foo);
+#endif
 		free(foo);
 	} while (0);
 
@@ -951,7 +953,9 @@ tmp1, compound, taghead, tmp2, state, privstate)
 		do {
 			char *foo = NULL;
 			ggiGAanprintf(vis, result[0], (size_t)9000, "", &foo);
+#ifdef DEBUG
 	 		fprintf(stderr, "result = \n%s\n", foo);
+#endif
 			free(foo);
 		} while (0);
 	}	/* if */
@@ -1101,12 +1105,14 @@ setact:
 	ggiGA_basic_parse_list(active);	/* Keep this parsed for Release. */
 	GA_RESLIST(vis) = active;
 
+#ifdef DEBUG
 	do {
 		char *foo = NULL;
 		ggiGAanprintf(vis, GA_RESLIST(vis), (size_t)9000, "", &foo);
 		fprintf(stderr, "setresult = \n%s\n", foo);
 		free(foo);
 	} while (0);
+#endif
 
 	/* Clean up the result list for use by the caller, by removing parsed 
 	 * state and master links which they have no business touching.
@@ -1351,8 +1357,10 @@ static int ggiGA_default_mode_precheck (CALLBACK_ARGS)
 	 * Implementation of this can wait until such targets exist.
 	 */
 
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 	return 0;
 }	/* ggiGA_default_mode_precheck */
 
@@ -1410,8 +1418,10 @@ int ggiGA_default_motor_check (CALLBACK_ARGS)
 	/* For now, we should not be getting any rechecks. */
 	LIB_ASSERT (command != GA_CB_RECHECK);
 
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 
 	return 0;
 }	/* ggiGA_default_motor_check */
@@ -1422,8 +1432,10 @@ int ggiGA_default_carb_check(CALLBACK_ARGS)
 	/* For now, we should not be getting any rechecks. */
 	LIB_ASSERT (command != GA_CB_RECHECK);
 
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 
 	return 0;
 }	/* ggiGA_default_carb_check */
@@ -1440,8 +1452,10 @@ int ggiGA_default_tank_check (CALLBACK_ARGS)
 	 * in-service storage state.
 	 */
 
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 
 	if (command != GA_CB_POSTCHECK) return GALLOC_OK;
 
@@ -1450,8 +1464,10 @@ int ggiGA_default_tank_check (CALLBACK_ARGS)
 	 * hypothetical storage)
 	 */
 
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 
 	return 0;
 }	/* ggiGA_default_tank_check */
@@ -1503,7 +1519,9 @@ int ggiGA_default_tank_uncheck(CALLBACK_ARGS)
 
 int ggiGA_default_uncheck (CALLBACK_ARGS)
 {
+#ifdef DEBUG
 	fprintf(stderr, "default uncheck %p\n", res);
+#endif
 
 	if (ggiGAIsTagHead(res)) {
 		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
@@ -1530,16 +1548,20 @@ int ggiGA_default_uncheck (CALLBACK_ARGS)
  */
 int ggiGA_default_motor_set (CALLBACK_ARGS)
 {
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 	return 0;
 }	/* ggiGA_default_motor_set */
 
 
 int ggiGA_default_carb_set(CALLBACK_ARGS)
 {
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 	return 0;
 }	/* ggiGA_default_carb_set */
 
@@ -1597,8 +1619,10 @@ int ggiGA_default_set(CALLBACK_ARGS)
  */
 int ggiGA_default_unset(CALLBACK_ARGS)
 {
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: Default unset not implemented\n",
 		DEBUG_INFO);
+#endif
 	return 0;
 }	/* ggiGA_default_unset */
 
@@ -1607,7 +1631,9 @@ int ggiGA_default_unset(CALLBACK_ARGS)
  */
 int ggiGA_default_release(CALLBACK_ARGS)
 {
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: Default release not implemented\n",
 		DEBUG_INFO);
+#endif
 	return 0;
 }	/* ggiGA_default_release */

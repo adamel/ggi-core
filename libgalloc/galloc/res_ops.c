@@ -233,8 +233,10 @@ int ggiGAModeCapSanity(ggiGA_resource_handle handle)
 		GA_CAPCMP_ASSERT(mode.size.y, >=);
 		GA_CAPCMP_ASSERT(mode.frames, >=);
 
+#ifdef DEBUG
 		fprintf(stderr, "fixme: %s:%s:%d: TODO: db.*\n",
 			DEBUG_INFO);
+#endif
 	}	/* if */
 
 	return GALLOC_OK;
@@ -299,8 +301,10 @@ int ggiGAMotorCapSanity(ggiGA_resource_handle res)
  */
 int ggiGATankCapSanity(ggiGA_resource_handle res)
 {
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 	return GALLOC_OK;
 }	/* ggiGATankCapSanity */
 
@@ -310,7 +314,9 @@ int ggiGATankCapSanity(ggiGA_resource_handle res)
  */
 int ggiGACarbCapSanity(ggiGA_resource_handle res)
 {
+#ifdef DEBUG
 	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
 		DEBUG_INFO);
+#endif
 	return GALLOC_OK;
 }	/* ggiGACarbCapSanity */

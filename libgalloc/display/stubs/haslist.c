@@ -145,7 +145,9 @@ int stubs_galloc_check_mode (ggi_visual_t vis,
 	ggi_mode mode;
 	int rc;
 
+#ifdef DEBUG
 	fprintf(stderr, "stubs_galloc_check_mode called\n");
+#endif
 
 	/* TODO: even if active process storage on POSTCHECK */
 	if (res->res_state & GA_STATE_NORESET) return GALLOC_OK;
@@ -266,8 +268,10 @@ int stubs_galloc_set_mode (ggi_visual_t vis,
 			   struct ggiGA_template_state *state,
 			   void *privstate)
 {
+#ifdef DEBUG
 	fprintf(stderr, "stubs_galloc_set_mode called\n");
 	fprintf(stderr, "res_state = %x\n", res->res_state);
+#endif
 	if (!(res->res_state & GA_STATE_NORESET))
 		return ggiSetMode(vis, ggiGAGetGGIMode(res));
 	return GALLOC_OK;	/* Already set, nothing to do. */
