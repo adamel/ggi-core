@@ -34,82 +34,87 @@
 
 static int _GGIgetbpp(ggi_visual *vis)
 {
-	XImage *bppcheckimage;
-	unsigned int bits_per_pixel=0;
+	XVisualInfo vinfo;
+	XVisualInfo *vinfos;
+	int nitems;
+	int bpp=0;
 	
-	if ((bppcheckimage=XGetImage(XLIB_PRIV(vis)->display,
-								 RootWindow(XLIB_PRIV(vis)->display,
-											XLIB_PRIV(vis)->screen),
-								 0, 0, 1, 1, AllPlanes, ZPixmap)) != NULL) {
-		bits_per_pixel=bppcheckimage->bits_per_pixel;
-		XDestroyImage(bppcheckimage);
+	vinfos = XGetVisualInfo(XLIB_PRIV(vis)->display, VisualNoMask,
+				&vinfo, &nitems);
+	while (nitems--) {
+		if (vinfos[nitems].depth > bpp)
+			bpp = vinfos[nitems].depth;
 	}
-	return bits_per_pixel;
+	XFree(vinfos);
+	
+	return bpp;
 }
 
 static int _GGIbasiccheck(ggi_visual *vis,ggi_mode *tm, XVisualInfo *vinfo)
 {
+	int err = 0;
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	unsigned int bits_per_pixel = _GGIgetbpp(vis);
-
+	
 	if (tm->graphtype == GT_AUTO) {
-		XVisualInfo vinfo;
-		XVisualInfo *vinfos;
-		int nitems;
-		int depth=0;
-		
-		vinfos = XGetVisualInfo(XLIB_PRIV(vis)->display, VisualNoMask,
-					&vinfo, &nitems);
-		while (nitems--) {
-			if (vinfos[nitems].depth > depth)
-				depth = vinfos[nitems].depth;
-		}
-		XFree(vinfos);
-		
-		if (depth == 24 || depth == 32)
-			tm->graphtype = ggiBPP2GT(bits_per_pixel);
-		else
-			tm->graphtype = ggiBPP2GT(depth);
+		tm->graphtype = ggiBPP2GT(bits_per_pixel);
 	}
 
 	switch(tm->graphtype) {
 	case GT_8BIT:
-		if ( ! XMatchVisualInfo (xhook->display, xhook->screen, 8, PseudoColor, vinfo) )
-			return -1;
-		if((tm->virt.x & ~3) != tm->virt.x) {
+		if ((tm->virt.x & ~3) != tm->virt.x) {
 			tm->virt.x=((tm->virt.x+3) & ~3);
-			return -1;
+			err = -1;
+			break;
+		}
+		if (! XMatchVisualInfo(xhook->display, xhook->screen,
+				       8, PseudoColor, vinfo)) {
+			err = -1;
 		}
 		break;
 	case GT_15BIT:
-		if ( ! XMatchVisualInfo (xhook->display, xhook->screen, 15, TrueColor, vinfo) )
-			return -1;
-		if((tm->virt.x & ~1) != tm->virt.x) {
+		if ((tm->virt.x & ~1) != tm->virt.x) {
 			tm->virt.x=((tm->virt.x+1) & ~1);
-			return -1;
+			err = -1;
+			break;
+		}
+		if (! XMatchVisualInfo(xhook->display, xhook->screen,
+				       15, TrueColor, vinfo)) {
+			err = -1;
 		}
 		break;
 	case GT_16BIT:
-		if ( ! XMatchVisualInfo (xhook->display, xhook->screen, 16, TrueColor, vinfo) )
-			return -1;
 		if((tm->virt.x & ~1) != tm->virt.x) {
 			tm->virt.x=((tm->virt.x+1) & ~1);
-			return -1;
+			err = -1;
+		}
+		if (! XMatchVisualInfo(xhook->display, xhook->screen,
+				       16, TrueColor, vinfo)) {
+			err = -1;
 		}
 		break;
 	case GT_24BIT:
-		if ( ! XMatchVisualInfo (xhook->display, xhook->screen, 24, TrueColor, vinfo) || bits_per_pixel != 24 )
-			return -1;
+		if (! XMatchVisualInfo(xhook->display, xhook->screen,
+				       24, TrueColor, vinfo)
+		    || bits_per_pixel != 24 ) {
+			err = -1;
+		}
 		break;
 	case GT_32BIT:
-		if ( ! XMatchVisualInfo (xhook->display, xhook->screen, 24, TrueColor, vinfo) || bits_per_pixel != 32 )
-			return -1;
+		if (! XMatchVisualInfo(xhook->display, xhook->screen,
+				       24, TrueColor, vinfo)
+		    || bits_per_pixel != 32 ) {
+			err = -1;
+		}
 		break;
 	default:
-		return -1;
+		err = -1;
 	}
-
-	return 0;
+	if (err) {
+		tm->graphtype = ggiBPP2GT(bits_per_pixel);
+	}		
+		
+	return err;
 }
 
 static int _GGImaskgetshift(int mask)
