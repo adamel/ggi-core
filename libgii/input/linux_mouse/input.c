@@ -56,6 +56,8 @@
 
 #define MAX_OPTLEN	255
 #define MAX_MOUSE_NAMES		8
+#define MAX_LINELEN     2048
+
 
 typedef struct {
 	/* Synonyms */
@@ -285,7 +287,7 @@ static int get_from_file(char *fname, char *protname, char *mdev)
 	
 	fclose(fp);
 
-	return 0;
+	return (*protname=='\0');
 }
 
 
@@ -333,6 +335,86 @@ static void libvga_to_options(char *str, char *options)
 
 		str += len;
 	}
+}
+
+#define COMMENT_CHAR '#'
+
+#define SKIPWHITE(str)  {while (isspace((int)*(str)) && *(str) != '\0' \
+				&& *(str) != COMMENT_CHAR) { (str)++; }}
+
+static char *get_value_from_XF86Config(char *str) 
+{
+	char *hlp;
+	SKIPWHITE(str);
+	if (*str=='"') {
+		hlp=++str;
+		while(*hlp!='"' &&*hlp!='"'&&*hlp!='"') {
+			hlp++;
+		}
+		if (*hlp=='"') *hlp=0;
+		return str;
+	} else {
+		hlp=str;
+		while (!isspace((int)*hlp) && *hlp != '\0' && *hlp != COMMENT_CHAR) 
+			hlp++;
+		if (isspace((int)*hlp)) *hlp=0;
+		return str;
+	}
+}
+
+static int get_from_XF86Config(const char *filename,
+				char *devname,char *protname, char *options)
+{
+	FILE *file;
+	char line[MAX_LINELEN];
+	int InPointerSection=0;
+	int GotKonfig=0;
+	int OptionCount=0;
+	
+	if (NULL==(file=fopen(filename,"r"))) return 1;
+	while(fgets(line, MAX_LINELEN, file) != NULL) {
+		char *lineptr=line;
+		SKIPWHITE(lineptr);
+		if (! InPointerSection) {
+			if (0==strncasecmp(lineptr,"Section",7)) {
+				lineptr+=7;
+				SKIPWHITE(lineptr);
+				if (0==strncasecmp(lineptr,"\"Pointer\"",9)) {
+					InPointerSection=1;
+				}
+			}
+		} else {
+			if (0==strncasecmp(lineptr,"EndSection",10)) {
+				break;
+			} else if (0==strncasecmp(lineptr,"Protocol",8)) {
+				lineptr+=8;
+				strncpy(protname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
+				GotKonfig=1;
+			} else if (0==strncasecmp(lineptr,"Device",6)) {
+				lineptr+=6;
+				strncpy(devname,get_value_from_XF86Config(lineptr),MAX_OPTLEN);
+			} else if (0==strncasecmp(lineptr,"BaudRate",8)) {
+				lineptr+=6;
+				strcat(options, "b");
+				strncat(options,get_value_from_XF86Config(lineptr),10);
+				OptionCount++;
+			} else if (0==strncasecmp(lineptr,"ClearRTS",8)) {
+				strcat(options, "r0");
+				OptionCount++;
+			} else if (0==strncasecmp(lineptr,"ClearDTR",8)) {
+				strcat(options, "d0");
+				OptionCount++;
+			} 
+			if (OptionCount>3) {
+				fprintf(stderr,"linux-mouse: More than 3 mouse options in XF86Config.\n"
+						"Parsing of bogus file aborted.\n");
+				GotKonfig=0;
+				break;
+			}
+		}
+	}
+	fclose(file);
+	return ! GotKonfig;
 }
 
 
@@ -423,6 +505,12 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			}
 		} while (0);
 #endif
+
+		/* Try to parse XF86Config */
+		if (get_from_XF86Config("/etc/X11/XF86Config",
+					devname,protname,options)==0) return;
+		if (get_from_XF86Config("/etc/XF86Config",
+					devname,protname,options)==0) return;
 		
 		/* Try to parse SVGAlib config file as a last resort */
 		if (get_from_file("/etc/vga/libvga.config",
@@ -432,6 +520,7 @@ static void parse_mouse_specifier(char *spec, char *protname,
 			}
 			return;
 		}
+
 	}
 }
 
