@@ -61,18 +61,27 @@ gii_event_mask GII_stdin_poll(struct gii_input *inp)
 	return 0;
 }
 
+static gii_cmddata_getdevinfo stdin_devinfo={
+	"Standard input",		/* long device name */
+	"stin",				/* shorthand */
+	emKeyPress | emKeyRelease,	/* can_generate */
+	256,				/* 256 pseudo buttons */
+	0				/* no valuators */
+};
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
-	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	gii_event diev;
 
+	DPRINT_MISC("input-stdin starting.(args=\"%s\",argptr=%p)\n",args,argptr);
+	
 	/* We leave these on the default handlers
 	 *	inp->GIIseteventmask=_GIIstdseteventmask;
 	 *	inp->GIIgeteventmask=_GIIstdgeteventmask;
 	 *	inp->GIIgetselectfdset=_GIIstdgetselectfd;
 	 *	inp->GIIclose	 =GII_stdin_close;
-
-
 	 */
+
 	/* They are already set, so we can as well use them instead of
 	 * accessing the curreventmask member directly.
 	 */
@@ -82,6 +91,14 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	FD_SET(0,&(inp->fdset));	/* Add stdin */
 	inp->maxfd=1;			/* Show it */
 	inp->GIIeventpoll=GII_stdin_poll;
+
+	diev.cmd.size=sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+	diev.cmd.type=evCommand;
+	diev.cmd.origin=inp->origin;
+	diev.cmd.target=0;
+	diev.cmd.code=GII_CMDCODE_GETDEVINFO;
+	memcpy(diev.cmd.data,&stdin_devinfo,sizeof(gii_cmddata_getdevinfo));
+	_giiEvQueueAdd(inp,&diev);
 
 	DPRINT_MISC("input-stdin fully up\n");
 

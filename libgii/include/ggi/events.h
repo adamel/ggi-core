@@ -130,6 +130,9 @@ typedef struct gii_cmd_event {
 
 /* This event is sent/received to require/get the capabilities of a device
  * as specified in target/origin.
+ * An event stating max_button=max_axis=0 says, that the device is inactive,
+ * unplugged, whatever. Devices automatically report (detectable) state
+ * changes via devinfo. But you need to re-query the valinfo records.
  */
 #define GII_CMDCODE_GETDEVINFO	(0x00004449)
 typedef struct gii_cmddata_getdevinfo {
@@ -139,8 +142,8 @@ typedef struct gii_cmddata_getdevinfo {
 	
 	gii_event_mask	can_generate;
 
-	int 		max_button;
-	int		max_axis;
+	int 		max_button;	/* Maximum number of buttons. */
+	int		max_axis;	/* Maximum number of axis. */
 
 } gii_cmddata_getdevinfo;
 
@@ -164,6 +167,7 @@ typedef enum gii_physical_quantity_measured {
 	GII_PT_FORCE, 			/* base unit N (kg*m/s^2) */
 	GII_PT_PRESSURE, 		/* base unit N/m^2 (Pa) */
 	GII_PT_ENERGY,			/* base unit Nm or VAs */
+	GII_PT_POWER,			/* base unit Nm/s, VA, W */
 	GII_PT_TEMPERATURE,		/* base unit K */
 	GII_PT_CURRENT,			/* base unit A */
 	GII_PT_VOLTAGE,			/* base unit V (kg*m^2/(As^3)) */
@@ -185,18 +189,17 @@ typedef struct gii_cmddata_getvalinfo {
 	gii_valrange	range;
 	gii_phystype	phystype;
 
-#if 0
-	ggi_float SI_base,SI_factor;
-	/* So that the SI value can be computed as follows:
-	 * SI = valinfo.SI_base + SI_factor * (ggi_float) event.value[N]; 
-	 * SI_factor == 0.0 means "factor unknown or nonlinear" 
+	/* The SI value can be computed using the values below
+	 * and the following formula (unless SI_mul is 0, which
+	 * means the device is non-linear or the factor is unknown).
+	 *
+	 *   float SI;
+	 *
+	 *   SI = (float) (SI_add + value[n]) * (float) SI_mul
+	 *        / (float) SI_div * pow(2.0, SI_shift);
 	 */
-	/* Maybe better (floatless) :
-	 * SI = ((event.value[n]+SI_add)*SI_mul/SU_div)<<SI_shift;
-	 * Of course you should rather use doubles from the mul on ...
-	 */
-	uint32	SI_add,SI_mul,SI_div,SI_shift;
-#endif
+
+       	uint32	SI_add,SI_mul,SI_div,SI_shift;
 
 } gii_cmddata_getvalinfo;
 
