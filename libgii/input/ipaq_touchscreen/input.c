@@ -73,7 +73,7 @@ static void GII_touchscreen_send_devinfo(gii_input *inp) {
     ev.any.origin = inp->origin;
     ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
     
-    dinfo = (gii_cmddata_getdevinfo *) ev.cmd.data;
+    dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
     *dinfo = touchscreen_devinfo;
     
     _giiEvQueueAdd(inp, &ev);
