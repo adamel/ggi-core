@@ -842,8 +842,11 @@ tmp1, compound, taghead, tmp2, state, privstate)
 			if (tmp1 != reqlist) {
 				tmp1->master = NULL;
 				tmp2 = reqlist;
-				while (tmp2->next != tmp1) {
-					tmp2 = ggiGAGetNextSkipCap(tmp2);
+				while (tmp2->next != tmp1 &&
+					(!ggiGAIsCap(tmp2->next) ||
+					tmp2->next->next != tmp1))
+				{
+					tmp2 = tmp2->next;
 				}	/* while */
 			}	/* if */
 
