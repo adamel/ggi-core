@@ -107,25 +107,27 @@ giik2str(uint32 giik, int issym)
 
 	case GIIK_Enter:	return "GIIK_Enter";
 	case GIIK_Delete:	return "GIIK_Delete";
+#ifdef GIIK_ShowRegs
 	case GIIK_ShowRegs:	return "GIIK_ShowRegs";
 	case GIIK_ShowMem:	return "GIIK_ShowMem";
 	case GIIK_ShowStat:	return "GIIK_ShowStat";
-	case GIIK_Break:	return "GIIK_Break";
 	case GIIK_LastConsole:	return "GIIK_LastConsole";
-	case GIIK_CapsLock:	return "GIIK_CapsLock";
-	case GIIK_NumLock:	return "GIIK_NumLock";
-	case GIIK_ScrollLock:	return "GIIK_ScrollLock";
-	case GIIK_ScrollForw:	return "GIIK_ScrollForw";
-	case GIIK_ScrollBack:	return "GIIK_ScrollBack";
-	case GIIK_Boot:		return "GIIK_Boot";
-	case GIIK_Compose:	return "GIIK_Compose";
-	case GIIK_SAK:		return "GIIK_SAK";
 	case GIIK_PrevConsole:	return "GIIK_PrevConsole";
 	case GIIK_NextConsole:	return "GIIK_NextConsole";
 	case GIIK_SpawnConsole:	return "GIIK_SpawnConsole";
 	case GIIK_TextScreen:	return "GIIK_TextScreen";
 	case GIIK_GraphScreen:	return "GIIK_GraphScreen";
 	case GIIK_ToggleScreen:	return "GIIK_ToggleScreen";
+	case GIIK_ScrollForw:	return "GIIK_ScrollForw";
+	case GIIK_ScrollBack:	return "GIIK_ScrollBack";
+#endif
+	case GIIK_Break:	return "GIIK_Break";
+	case GIIK_CapsLock:	return "GIIK_CapsLock";
+	case GIIK_NumLock:	return "GIIK_NumLock";
+	case GIIK_ScrollLock:	return "GIIK_ScrollLock";
+	case GIIK_Boot:		return "GIIK_Boot";
+	case GIIK_Compose:	return "GIIK_Compose";
+	case GIIK_SAK:		return "GIIK_SAK";
 
 	case GIIK_Undo:		return "GIIK_Undo";
 	case GIIK_Redo:		return "GIIK_Redo";
@@ -176,20 +178,16 @@ giik2str(uint32 giik, int issym)
 	case GIIK_PAsterisk:	return "GIIK_PAsterisk";
 	case GIIK_PSlash:	return "GIIK_PSlash";
 	case GIIK_PEnter:	return "GIIK_PEnter";
-	case GIIK_PComma:	return "GIIK_PComma";
-	case GIIK_PDot:		return "GIIK_PDot";
 	case GIIK_PPlusMinus:	return "GIIK_PPlusMinus";
 	case GIIK_PParenLeft:	return "GIIK_PParenLeft";
 	case GIIK_PParenRight:	return "GIIK_PParenRight";
 	case GIIK_PSpace:	return "GIIK_PSpace";
 	case GIIK_PTab:		return "GIIK_PTab";
 	case GIIK_PBegin:	return "GIIK_PBegin";
-	case GIIK_PInsert:	return "GIIK_PInsert";
 	case GIIK_PEqual:	return "GIIK_PEqual";
+	case GIIK_PDecimal:	return "GIIK_PDecimal";
 	case GIIK_PSeparator:	return "GIIK_PSeparator";
-	case GIIK_PNumber:	return "GIIK_PNumber";
 
-	case GIIK_PF0:	return "GIIK_PF0";
 	case GIIK_PF1:	return "GIIK_PF1";
 	case GIIK_PF2:	return "GIIK_PF2";
 	case GIIK_PF3:	return "GIIK_PF3";
