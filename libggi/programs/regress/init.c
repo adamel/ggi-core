@@ -126,12 +126,35 @@ static void testcase4(const char *desc)
 	if (dontrun) return;
 
 	err = ggiClose(NULL);
+	if (err != GGI_ENOTALLOC) {
+		printfailure("ggiClose: expected return value: %i\n"
+			"actual return value: %i\n",
+			GGI_ENOTALLOC, err);
+		return;
+	}
+
+	err = ggiInit();
+	if (err != GGI_OK) {
+		printfailure("ggiInit: expected return value: 0\n"
+			"actual return value: %i\n", err);
+		return;
+	}
+
+	err = ggiClose(NULL);
 	if (err != GGI_EARGINVAL) {
 		printfailure("ggiClose: expected return value: %i\n"
 			"actual return value: %i\n",
 			GGI_EARGINVAL, err);
 		return;
 	}
+
+	err = ggiExit();
+	if (err != 0) {
+		printfailure("ggiExit: expected return value: 0\n"
+			"actual return value: %i\n", err);
+		return;
+	}
+
 
 	printsuccess();
 	return;
