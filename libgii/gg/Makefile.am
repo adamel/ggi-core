@@ -20,12 +20,12 @@ if PTLOCK
 mutex_src = ptlock.c ptsched.c task.c
 else
 if DLPTLOCK
-mutex_src = dlptlock.c
+mutex_src = dlptlock.c dummytask.c
 else
 if WIN32LOCK
 mutex_src = win32lock.c win32sched.c task.c
 else
-mutex_src = gglock.c
+mutex_src = gglock.c dummytask.c
 endif # WIN32LOCK
 endif # DLPTLOCK
 endif # PTLOCK
