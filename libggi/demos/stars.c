@@ -147,7 +147,7 @@ void InitGraphics(void)
 		exit(1);
 	}
 
-	ggiSetInfoFlags(vis, GGIFLAG_ASYNC);
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	ggiSetGraphMode(vis, GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO , GGI_AUTO);
 
 	ggiGetMode(vis, &mode);

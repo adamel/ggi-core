@@ -112,7 +112,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		}
 
 		/* Don't need SYNC mode */
-		ggiSetInfoFlags(tilehook->vislist[i], GGIFLAG_ASYNC);
+		ggiSetFlags(tilehook->vislist[i], GGIFLAG_ASYNC);
 
 		/* check for ':' separator */
 		if (*args && (*args != ':')) {

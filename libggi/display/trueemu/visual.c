@@ -266,7 +266,7 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		return -1;
 	}
 	
-	ggiSetInfoFlags(th->parent, GGIFLAG_ASYNC);
+	ggiSetFlags(th->parent, GGIFLAG_ASYNC);
 
 
 	/* start syncer process */

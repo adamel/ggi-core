@@ -21,7 +21,7 @@ void main(int argc, char *argv[])
 		  argv[0]);
 	  exit(1);
   }
-  ggiSetInfoFlags(vis, GGIFLAG_ASYNC);
+  ggiSetFlags(vis, GGIFLAG_ASYNC);
 
   if(ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO))
         ggiPanic("Cannot set default mode!\n");

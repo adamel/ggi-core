@@ -223,10 +223,14 @@ ggi_uint ggiDB_PLBAttributeMask(ggi_visual_t vis, ggi_pixellinearbuffer *buf,
  ***********************************************************/
 
 /* 
- * SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync 
+ * Flags
  */
+
+typedef ggi_uint ggi_flags;
+
+/* SYNC/ASYNC mode. Draw instantly or when thw HW likes to. Default is sync */
 #define GGIFLAG_ASYNC	0x0001
-#define GGIFLAG_SYNC	0x0000
+
 
 typedef struct ggi_info_fb {
 	int	bpp;	/* Bits per pixel */
@@ -239,7 +243,7 @@ typedef struct ggi_info_fb {
 } ggi_info_fb;
 
 typedef struct ggi_info {
-	ggi_uint		 flags;
+	ggi_flags	 flags;
 	ggi_mode	*mode;
 	ggi_info_fb	 fb;
 	ggi_directbuffer *db;
@@ -265,7 +269,9 @@ int          ggiClose(ggi_visual_t vis);
 /* Get info 
  */
 const ggi_info *ggiGetInfo(ggi_visual_t vis);
-int ggiSetInfoFlags(ggi_visual_t vis,ggi_uint flags);
+int             ggiSetFlags(ggi_visual_t vis,ggi_flags flags);
+ggi_flags       ggiGetFlags(ggi_visual_t vis);
+#define ggiUnsetFlags(vis,flags) ggiSetFlags((vis),ggiGetFlags(vis)&~(flags))
 
 /* Library management
  */

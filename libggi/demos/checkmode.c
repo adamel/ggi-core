@@ -5,6 +5,12 @@
 **
 ** $Id$ 
 ** $Log$
+** Revision 1.3  1998/07/04 23:28:02  marcus
+** Changed ggiSetInfoFlags to ggiSetFlags
+** Added ggiGetFlags
+** Added ggiUnsetFlags macro
+** Removed GGIFLAG_SYNC, use ggiUnsetFlags(vis, GGIFLAG_ASYNC) instead.
+**
 ** Revision 1.2  1998/07/04 00:54:26  marcus
 ** Changed ggi.h -> types.h and libggi.h -> ggi.h
 **
@@ -260,7 +266,7 @@ int main(int argc, char **argv)
 			argv[0]);
 		exit(1);
 	}
-	ggiSetInfoFlags(vis, GGIFLAG_ASYNC);
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	
 	checkstandardresolutions();
 

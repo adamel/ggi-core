@@ -24,6 +24,12 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.5  1998/07/04 23:28:01  marcus
+ *	Changed ggiSetInfoFlags to ggiSetFlags
+ *	Added ggiGetFlags
+ *	Added ggiUnsetFlags macro
+ *	Removed GGIFLAG_SYNC, use ggiUnsetFlags(vis, GGIFLAG_ASYNC) instead.
+ *	
  *	Revision 1.4  1998/06/21 18:47:35  becka
  *	slight changes.
  *	
@@ -136,12 +142,19 @@
 /************** Mode info ****************/
 
 const ggi_info *ggiGetInfo(ggi_visual *vis)
-{ return &vis->info; }
+{
+	return &vis->info;
+}
 
-int ggiSetInfoFlags(ggi_visual *vis,ggi_uint flags)
-{  LIBGGI_FLAGS(vis)=flags; 
-   /* BUGBUG - we should do something.. */
-   return 0;
+int ggiSetFlags(ggi_visual *vis,ggi_flags flags)
+{  
+	LIBGGI_FLAGS(vis)=flags;
+	/* BUGBUG - we should do something.. */
+	return 0;
+}
+ggi_flags ggiGetFlags(ggi_visual *vis)
+{  
+	return LIBGGI_FLAGS(vis);
 }
 
 /*************** Lib management ***********************/

@@ -737,7 +737,7 @@ waitabit();
      * Just remember only to call ggiFlush() when it's neccesary,
      * which in most cases equals once every frame.
 	 */
-	ggiSetInfoFlags(vis,GGIFLAG_ASYNC);
+	ggiSetFlags(vis,GGIFLAG_ASYNC);
 waitabit();
 
 	TestName("Async mode");
@@ -757,7 +757,7 @@ waitabit();
 	/* Back to sync mode. One should ggiFlush() here. This
 	 * happens in waitabit(), so no explicit call here.
 	 */
-	ggiSetInfoFlags(vis,GGIFLAG_SYNC);
+	ggiUnsetFlags(vis,GGIFLAG_ASYNC);
 
 waitabit();
 

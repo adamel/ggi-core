@@ -363,7 +363,7 @@ void main(int argc, char **argv, char **envp)
                 exit(1);
         }
 
-	ggiSetInfoFlags(GI.vis, GGIFLAG_ASYNC);
+	ggiSetFlags(GI.vis, GGIFLAG_ASYNC);
 	
         ggiSetGraphMode(GI.vis, GI.screen_width, GI.screen_height,
                         GI.screen_width, GI.screen_height, GT_8BIT);

@@ -118,7 +118,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	struct Xhooks *xinfo;
 
 	/* prevents a soon-to-be unloaded function from being called */
-	ggiSetInfoFlags(vis, GGIFLAG_ASYNC);
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
 	ggiFlush(vis);
 
 	/* FIXME !!! */

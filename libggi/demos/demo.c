@@ -773,7 +773,7 @@ int main(int argc,char **argv)
 	 * which in most cases equals once every frame.
 	 */
 	
-	ggiSetInfoFlags(vis,GGIFLAG_ASYNC);
+	ggiSetFlags(vis,GGIFLAG_ASYNC);
 	
 	TestName("Async mode");
 	waitabit();
@@ -801,7 +801,7 @@ int main(int argc,char **argv)
 	/* Back to sync mode. One should ggiFlush() here. This
 	 * happens in waitabit(), so no explicit call here.
 	 */
-	ggiSetInfoFlags(vis,GGIFLAG_SYNC);
+	ggiUnsetFlags(vis,GGIFLAG_ASYNC);
 
 	/* SetOrigin is for panning around a larger virtual screen.
 	 * There are no guarantees this works. Just as with splitline.

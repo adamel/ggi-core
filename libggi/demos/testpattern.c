@@ -638,7 +638,7 @@ int main(int argc,char **argv)
 			argv[0]);
 		exit(1);
 	}
-	ggiSetInfoFlags(vis, GGIFLAG_ASYNC);
+	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
 	if (textmode) 
 		err=ggiSetTextMode(vis,sx,sy,vx,vy,GGI_AUTO,GGI_AUTO,type);
