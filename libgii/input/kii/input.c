@@ -25,17 +25,13 @@
 ******************************************************************************
 */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include "config.h"
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
 
-
-#define KII_NEED_MODIFIER_KEYSYMS
-#include <kgi/config.h>
-#include <kgi/system.h>
-#include <kii/kii.h>
-
+#include "kii.h"
 
 typedef struct {
 	kii_context_t *ctx;
