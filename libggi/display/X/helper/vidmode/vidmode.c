@@ -143,12 +143,10 @@ static int ggi_xvidmode_enter_mode(ggi_visual * vis, int num)
 static int ggi_xvidmode_validate_mode(ggi_visual * vis, int num,
 				      ggi_mode * maxed)
 {
-	ggi_x_priv *priv;
+	ggi_x_priv *priv = GGIX_PRIV(vis);
 
 	GGIDPRINT_MODE("ggi_xvidmode_validate_mode: %x %x\n", priv,
 		       priv->modes);
-
-	priv = GGIX_PRIV(vis);
 
 	GGIDPRINT_MODE("\tmode number:%d of %d\n", num + 1,
 		       priv->modes_num);
