@@ -548,11 +548,8 @@ available.  On error, a negative error code is returned.
 <Chapter>
 <Title/Event handling/
 
-<Comment>THIS IS OLD STUFF~!!!</>
-
 <Para>
-For a complete treatment of event handling, please see the LibGII
-documentation.
+This is probably outdated and mostly undocumented.  FIXME!
 
 
 <Para>
@@ -667,17 +664,4 @@ prefix.  See <Filename>gii/gii.h</> for possible masks.
 
 </Chapter>
 </Book>
-
-
-
-
-
-
-
-
-
-
-
-
-
 
