@@ -118,7 +118,7 @@ int GGI_glide_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 		
 int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 {
-	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
+	struct glide_hooks *priv = LIBGGI_PRIVATE(vis);
 	char libname[256], libargs[256];
 	int id;
 
@@ -138,8 +138,8 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->green_mask = ((1<<5)-1)<<5;
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+5);
 
-		glidehook->src_format = GR_LFB_SRC_FMT_555;
-		glidehook->bytes_per_pixel = 2;
+		priv->src_format = GR_LFB_SRC_FMT_555;
+		priv->bytes_per_pixel = 2;
 		break;
 		
 	case GT_16BIT:
@@ -147,8 +147,8 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->green_mask = ((1<<6)-1)<<5;
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+6);
 
-		glidehook->src_format = GR_LFB_SRC_FMT_565;
-		glidehook->bytes_per_pixel = 2;
+		priv->src_format = GR_LFB_SRC_FMT_565;
+		priv->bytes_per_pixel = 2;
 		break;
 		
 	case GT_24BIT:
@@ -156,8 +156,8 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->green_mask = ((1<<8)-1)<<8;
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
-		glidehook->src_format = GR_LFB_SRC_FMT_8888;
-		glidehook->bytes_per_pixel = 3;
+		priv->src_format = GR_LFB_SRC_FMT_8888;
+		priv->bytes_per_pixel = 3;
 		break;
 		
 	case GT_32BIT:
@@ -165,8 +165,8 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		LIBGGI_PIXFMT(vis)->green_mask = ((1<<8)-1)<<8;
 		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
-		glidehook->src_format = GR_LFB_SRC_FMT_8888;
-		glidehook->bytes_per_pixel = 4;
+		priv->src_format = GR_LFB_SRC_FMT_8888;
+		priv->bytes_per_pixel = 4;
 		break;
 	default:
 		LIBGGI_ASSERT(0, "Glide: Illegal mode!");
@@ -191,8 +191,8 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	if (glidehook->setmodesuccess) {
-		vtswitch_close(vis);
+	if (priv->setmodesuccess) {
+		if (priv->on_linux_cons) vtswitch_close(vis);
 		grSstWinClose();
 	}
 	
@@ -201,8 +201,8 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	vis->d_frame_num = 0;
 	vis->r_frame_num = 0;
 	vis->w_frame_num = 0;
-	glidehook->readbuf = GR_BUFFER_FRONTBUFFER;
-	glidehook->writebuf = GR_BUFFER_FRONTBUFFER;
+	priv->readbuf = GR_BUFFER_FRONTBUFFER;
+	priv->writebuf = GR_BUFFER_FRONTBUFFER;
 	grRenderBuffer(GR_BUFFER_FRONTBUFFER);
 	
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
@@ -261,11 +261,13 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
-	if (vtswitch_open(vis) < 0) {
-		return -1;
+	if (priv->on_linux_cons) {
+		if (vtswitch_open(vis) < 0) {
+			return -1;
+		}
 	}
-
-	glidehook->setmodesuccess = 1;
+		
+	priv->setmodesuccess = 1;
 
 	return 0;
 }

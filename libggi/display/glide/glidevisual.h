@@ -75,6 +75,7 @@ struct glide_hooks
 	int vt_fd;
 	void *vt_priv;
 	int setmodesuccess;
+	int on_linux_cons;
 };
 
 /* Linux_common routines */

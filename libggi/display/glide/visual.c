@@ -25,6 +25,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "glidevisual.h"
 
@@ -37,26 +38,40 @@ static gg_option glide_options[1] =
 
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
-	struct glide_hooks *glidehook;
+	struct glide_hooks *priv;
+	const char *inputname;
 	
 	DPRINT("GLIDE-lib starting\n");
 
-	LIBGGI_PRIVATE(vis) = glidehook
-		= _ggi_malloc(sizeof(struct glide_hooks));
-
-	glidehook->setmodesuccess = 0;
-
-	LIBGGI_FD(vis) = LIBGGI_SELECT_FD(vis) = -1;
-
-	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
-
+	if ((priv = malloc(sizeof(struct glide_hooks))) == NULL) {
+		return GGI_DL_ERROR;
+	}
+	if ((LIBGGI_GC(vis) = malloc(sizeof(ggi_gc))) == NULL) {
+		free(priv);
+		return GGI_DL_ERROR;
+	}
+	
+	if (args != NULL) {
+		inputname = args;
+	} else {
+		if (getenv("DISPLAY") != NULL) {
+			inputname = "x";
+		} else {
+			inputname = "linux-kbd";
+		}
+	}
+	if (strstr(inputname, "linux-kbd") != NULL) {
+		priv->on_linux_cons = 1;
+	} else {
+		priv->on_linux_cons = 0;
+	}
 
 	/* Open keyboard input */
-	vis->input = giiOpen("input-linux-kbd", NULL);
+	vis->input = giiOpen(inputname, NULL);
 	if (vis->input == NULL) {
-		fprintf(stderr, "display-glide: Couldn't open kbd.\n");
+		fprintf(stderr, "display-glide: Couldn't open input.\n");
 		free(LIBGGI_GC(vis));
-		free(glidehook);
+		free(priv);
 		return GGI_DL_ERROR;
 	}
 
@@ -68,7 +83,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			glide_options, 1) == NULL) {
 			fprintf(stderr, "display-glide: error in "
 				"$GGI_GLIDE_OPTIONS.\n");
-			free(glidehook);
+			free(priv);
 			free(LIBGGI_GC(vis));
 			return GGI_DL_ERROR;
 		}
@@ -79,7 +94,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 			
 			fprintf(stderr, "display-glide: error in "
 				"arguments.\n");
-			free(glidehook);
+			free(priv);
 			free(LIBGGI_GC(vis));
 			return GGI_DL_ERROR;
 		}
@@ -93,6 +108,9 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	grGlideInit();
 	grSstSelect(0);
 	
+	priv->setmodesuccess = 0;
+	LIBGGI_PRIVATE(vis) = priv;
+
 	/* Has mode management */
 	vis->opdisplay->flush = GGI_glide_flush;
 	vis->opdisplay->getmode = GGI_glide_getmode;
@@ -113,16 +131,16 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
+	struct glide_hooks *priv = LIBGGI_PRIVATE(vis);
 
-	if (glidehook->setmodesuccess) {
+	if (priv->on_linux_cons && priv->setmodesuccess) {
 		vtswitch_close(vis);
 	}
 
 	giiClose(vis->input);
 	vis->input = NULL;
 
-	free(glidehook);
+	free(priv);
 	free(LIBGGI_GC(vis));
 	
 	grGlideShutdown();
