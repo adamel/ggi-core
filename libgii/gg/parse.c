@@ -307,7 +307,7 @@ char *ggParseOptions(const char *str, gg_option *optlist, int count)
 	int i;
 
 	for (i = 0; i < count; i++) 
-		if (optlist[i].name[0] == "-") optlist[i].name[0] = ':';
+		if (optlist[i].name[0] == '-') optlist[i].name[0] = ':';
 
 	for (;;) {
 
