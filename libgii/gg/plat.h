@@ -42,8 +42,8 @@ extern void	*_gg_global_mutex;
 # define inline __inline__
 #endif
 
-#ifdef __WIN32__
-# define CHAR_DIRDELIM '\\'
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+# define STRING_DIRDELIM "\\"
 # define STRING_DIRDELIM "\\"
 #else
 # define CHAR_DIRDELIM '/'
