@@ -103,11 +103,34 @@ Arguments
 
 Required:
 <fd>,<prot>
-	<fd>   - specifies the file descriptor to read from.
-	<prot> - specifies the mouse-protocol to use. Supported are the same
+	* <fd>   - specifies the file descriptor to read from.
+	* <prot> - specifies the mouse-protocol to use. Supported are the same
 		as for linux-mouse, except that 'auto' is not supported.
 		Also note that some of the mousetypes in linux-mouse uses the
 		same protocol.
+
+
+===========
+linux-evdev
+===========
+
+Description
++++++++++++
+
+Reads events from the Linux event interface (/dev/input/eventX) and converts
+them to LibGII events.
+
+Arguments
++++++++++
+
+Required:
+None.
+
+Optional:
+<device>
+	* <device> - Specify the device to use, the default is
+		/dev/input/event0.
+
 
 =====
 lk201
@@ -139,7 +162,7 @@ The pins are as follows (looking on to the male (lk201 side) connector):
          -------
 
 For more information, as well as the diagram from where this picture was
-taken from, see: http://www.mit.edu/%7Emcmahill/NetBSD/pmax/LK201/lk201.html
+taken from, see: http://www.mit.edu/~mcmahill/NetBSD/pmax/LK201/lk201.html
 
 This input driver sets up the keyboard and reads keyboard data from from the 
 specified serial port, and generates evKey* events for the respective key 
