@@ -243,7 +243,6 @@ static int do_cleanup(ggi_visual *vis)
 {
 	ggi_fbdev_priv *fbdevpriv = FBDEV_PRIV(vis);
 	struct ati_mach64_priv *priv = NULL;
-	int i;
 
 	GGIDPRINT_MISC("ati_mach64: Starting cleanup\n");
 

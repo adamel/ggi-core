@@ -46,7 +46,6 @@ int GGI_ati_mach64_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 int GGI_ati_mach64_fillscreen(ggi_visual *vis)
 {
 	struct ati_mach64_priv *priv = ATI_MACH64_PRIV(vis);
-	int yadd = vis->w_frame_num * LIBGGI_VIRTY(vis);
 	int virtx = LIBGGI_VIRTX(vis);
 	int virty = LIBGGI_VIRTY(vis);
 
