@@ -76,8 +76,11 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 		return -1;
 	}
 		
-	visual->opcolor->mapcolor=GGImapcolor;
-	visual->opcolor->unmappixel=GGIunmappixel;
+	if (LIBGGI_MODE(visual)->graphtype != GT_TEXT16) {
+		visual->opcolor->mapcolor=GGImapcolor;
+		visual->opcolor->unmappixel=GGIunmappixel;
+	}
+
 	visual->opcolor->setpalvec=GGIsetpalvec;
 	visual->opcolor->getpalvec=GGIgetpalvec;
 

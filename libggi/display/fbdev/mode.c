@@ -127,8 +127,12 @@ static int do_setmode(ggi_visual *vis)
 
 	vis->opcolor->setpalvec  = GGIsetpalvec;
 	vis->opcolor->getpalvec  = GGIgetpalvec;
-	vis->opcolor->mapcolor   = GGImapcolor;
-	vis->opcolor->unmappixel = GGIunmappixel;
+
+	/* !!! This is a hack */
+	if (LIBGGI_MODE(vis)->graphtype != GT_TEXT16) {
+		vis->opcolor->mapcolor   = GGImapcolor;
+		vis->opcolor->unmappixel = GGIunmappixel;
+	}
 
 	DPRINT("display-fbdev: do_setmode SUCCESS\n");
 
