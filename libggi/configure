@@ -1075,9 +1075,9 @@ echo "$ac_t""$ac_cv_prog_cc_g" 1>&6
   if test "$ac_test_CFLAGS" = set; then
     CFLAGS="$ac_save_CFLAGS"
   elif test $ac_cv_prog_cc_g = yes; then
-    CFLAGS="-g -O6"
+    CFLAGS="-g -O2"
   else
-    CFLAGS="-O6"
+    CFLAGS="-O2"
   fi
 else
   GCC=
@@ -4917,11 +4917,12 @@ extensions/misc/display/X/Makefile
 extensions/misc/display/svgalib/Makefile
 extensions/misc/demos/Makefile
 extensions/test/Makefile
-demos/Makefile
-demos/monitest/Makefile
-demos/titler/Makefile
-demos/vr/Makefile
-demos/warp-ggi/Makefile
+programs/Makefile
+programs/demos/Makefile
+programs/demos/warp-ggi/Makefile
+programs/util/Makefile
+programs/util/monitest/Makefile
+programs/check/Makefile
 doc/Makefile
 doc/man/Makefile
 libggi.conf
@@ -5099,11 +5100,12 @@ extensions/misc/display/X/Makefile
 extensions/misc/display/svgalib/Makefile
 extensions/misc/demos/Makefile
 extensions/test/Makefile
-demos/Makefile
-demos/monitest/Makefile
-demos/titler/Makefile
-demos/vr/Makefile
-demos/warp-ggi/Makefile
+programs/Makefile
+programs/demos/Makefile
+programs/demos/warp-ggi/Makefile
+programs/util/Makefile
+programs/util/monitest/Makefile
+programs/check/Makefile
 doc/Makefile
 doc/man/Makefile
 libggi.conf

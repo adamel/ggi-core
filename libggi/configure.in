@@ -629,11 +629,12 @@ extensions/misc/display/X/Makefile
 extensions/misc/display/svgalib/Makefile
 extensions/misc/demos/Makefile
 extensions/test/Makefile
-demos/Makefile
-demos/monitest/Makefile
-demos/titler/Makefile
-demos/vr/Makefile
-demos/warp-ggi/Makefile
+programs/Makefile
+programs/demos/Makefile
+programs/demos/warp-ggi/Makefile
+programs/util/Makefile
+programs/util/monitest/Makefile
+programs/check/Makefile
 doc/Makefile
 doc/man/Makefile
 libggi.conf
