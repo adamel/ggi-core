@@ -160,8 +160,14 @@ int GGI_svga_setmode(ggi_visual *vis, ggi_mode *tm)
 	modeinfo = vga_getmodeinfo(modenum);
 
 	/* Palette */
-	if (vis->palette) free(vis->palette);
-	if (priv->savepalette) free(priv->savepalette);
+	if (vis->palette) {
+		free(vis->palette);
+		vis->palette = NULL;
+	}
+	if (priv->savepalette) {
+		free(priv->savepalette);
+		priv->savepalette = NULL;
+	}
 	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
 		int len = 1 << GT_DEPTH(tm->graphtype);
 
