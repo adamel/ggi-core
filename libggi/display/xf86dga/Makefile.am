@@ -5,12 +5,14 @@ LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EX
 
 sublib_LTLIBRARIES = xf86dga.la
 
-xf86dga_la_SOURCES = color.c mode.c visual.c ${xf86dga_extra}
+if INTERNAL_XF86DGA
+dga_src = XF86DGA.c XF86VMode.c
+else
+dga_src = 
+endif
+
+xf86dga_la_SOURCES = color.c mode.c visual.c ${dga_src}
 
 EXTRA_xf86dga_la_SOURCES = XF86DGA.c XF86VMode.c
 
 sublibdir = ${libdir}/ggi/display
-
-xf86dga.la: $(xf86dga_la_OBJECTS) ${xf86dga_extraobj} $(xf86dga_la_DEPENDENCIES)
-	$(LINK) -rpath $(sublibdir) $(xf86dga_la_LDFLAGS) \
-	$(xf86dga_la_OBJECTS) ${xf86dga_extraobj} $(xf86dga_la_LIBADD) $(LIBS)
