@@ -1,3 +1,8 @@
+1999-06-26 Marcus Sundberg [marcus@ggi-project.org]
+
+	* input/mouse/packetparse.c:
+	Added 3 button support for MS protocol, from Christoph Egger.
+
 1999-06-25 Steve Cheng [steve@ggi-project.org]
 
 	* doc/libgii-api.sgml
