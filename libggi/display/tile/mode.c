@@ -40,6 +40,7 @@ static int _GGIdoflush(ggi_visual *vis)
 	int i, width, height;
 	ggi_visual_t currvis;
 
+#if 1
 	if (tilehook->flushlock++!=0)
 		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
 
@@ -53,6 +54,28 @@ static int _GGIdoflush(ggi_visual *vis)
 			tilehook->vis_origins[i].y+tilehook->yoff,
 			width, height, tilehook->buf);
 		ggiPutBox(currvis, 0, 0, width, height, tilehook->buf);
+
+#else
+	int rowadd, stride;
+		
+	if (tilehook->flushlock++!=0)
+		{tilehook->flushlock--;return -EAGAIN;}		/* FIXME use spinlocks here !*/
+
+	rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
+	stride = LIBGGI_MODE(vis)->virt.x * rowadd;
+
+	for(i = 0; i<tilehook->numvis; i++) {
+		currvis = tilehook->vislist[i];
+		height = tilehook->vis_sizes[i].y;
+
+		while(height--) {
+			ggiPutHLine(currvis, 0, height, tilehook->vis_sizes[i].x, 
+				((uint8*)LIBGGI_FB_LINEAR(vis) + 
+					rowadd*stride*(tilehook->vis_origins[i].y + tilehook->yoff + height) 
+					+ rowadd*(tilehook->vis_origins[i].x+tilehook->xoff)));
+		}
+#endif
+
 		ggiFlush(currvis);
 	}
 	
@@ -168,22 +191,24 @@ static int _GGIdomode(ggi_visual *vis)
 	}
 
 	if(!TILE_PRIV(vis)->use_db) {
-		vis->op2d->_drawpixel=
+		vis->op2d->_drawpixel=_GGIdrawpixel;
 		vis->op2d->drawpixel=GGIdrawpixel;
 		vis->op2d->putpixel=GGIputpixel;
 		vis->op2d->getpixel=GGIgetpixel;
 
-		vis->op2d->_drawhline=
+		vis->op2d->_drawhline=_GGIdrawhline;
 		vis->op2d->drawhline=GGIdrawhline;
 		vis->op2d->puthline=GGIputhline;
 		vis->op2d->gethline=GGIgethline;
 
-		vis->op2d->_drawvline=
+		vis->op2d->_drawvline=_GGIdrawvline;
 		vis->op2d->drawvline=GGIdrawvline;
 		vis->op2d->putvline=GGIputvline;
 		vis->op2d->getvline=GGIgetvline;
 
 		vis->op2d->drawbox=GGIdrawbox;
+		vis->op2d->putbox=GGIputbox;
+		vis->op2d->getbox=GGIgetbox;
 
 		vis->op2d->copybox=GGIcopybox;
 		vis->op2d->fillscreen=GGIfillscreen;
@@ -285,17 +310,13 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 		ggiSetOrigin(currvis,0,0);
 
-		if(tilehook->use_db) {
-			ggiSetGCForeground(currvis,0);
-			ggiSetGCBackground(currvis,0);
+		ggiSetGCForeground(currvis,0);
+		ggiSetGCBackground(currvis,0);
+		ggiSetGCClipping(currvis,0,0,sugmode.virt.x,sugmode.virt.y);
 
-			/* We use visible x/y to avoid GGI_AUTO bugs...
-			   doesn't matter much anyway. */
-			ggiSetGCClipping(currvis,0,0,sugmode.visible.x,sugmode.visible.y);
+		ggiFillscreen(currvis);
 
-			ggiFillscreen(currvis);
-		}
-		else {
+		if(!tilehook->use_db) {
 			/* Adjust clipping rectangle for mode dimensions. */
 		
 			tilehook->vis_clipbr[i].x = tilehook->vis_origins[i].x + tilehook->vis_sizes[i].x;
@@ -306,7 +327,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 			if(tilehook->vis_clipbr[i].y > tm->virt.y)
 				tilehook->vis_clipbr[i].y = tm->virt.y;
 		}
-		
+
 		/* This is to determine the largest buffer size needed for copybox */
 		currbuf = tilehook->vis_sizes[i].x * tilehook->vis_sizes[i].y;
 		if(currbuf > maxbuf) maxbuf=currbuf;
@@ -317,8 +338,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		tilehook->buf=NULL;
 	}
 	
-	/* Even when not emulating DB, we might still need a buffer to
-	   optimize things...
+	/* Might be able to optimize better with a buffer ...
 	*/
 	tilehook->buf = malloc(maxbuf*depth/8);
 	if(!tilehook->buf) {

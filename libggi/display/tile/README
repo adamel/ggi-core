@@ -44,33 +44,36 @@ the physical dimensions are already specified in the arguments.
 
 All input comes from the first tile (child visual).
 
+Long-standing bug where display garbage results from bltting to a tile
+extending over a null area.
+
+In DB mode, you can also blit using direct ggiPutHLine() instead of using a
+GetBox()/PutBox() combo.  The latter being the default, though the former
+might be faster.  See beginning of mode.c.
+
 
 
 The default behavior of the tile target is to emulate a DirectBuffer
 (framebuffer).  It is possible to disable it, which may result in speed ups,
 but currently it still has some rough edges:
 
-I haven't implemented ggiGetBox() and ggiPutBox() -- theoretically they
-should still work as they fallback to generic-stubs, but it will be VERY
-slow.
+There's no ggiDrawLine().  I know almost nothing about graphics algorithms. 
+There's lots of other things that an experienced graphics coder can optimize
+too.
 
-There's no ggiDrawLine() either.  I know nothing about graphics algorithms. 
-There's lots of other things that an experienced graphics coder can
-optimize too.  
+An unavoidable limitation is that the ggiGet* calls will be very slow
+because it has to poll every tile for the data rather than just using the
+backstore.
 
-For the DB-emulating tile, we shouldn't do a ggiGetBox/PutBox() combo, but
-do ggiPutHLine()s directly from the framebuffer.  We should also take care
-of the bug where display garbage results from bltting to a tile extending
-over a null area.
-
-An unavoidable limitation in non-DB tile is that the ggiGet* calls will be
-very slow because it has to poll every tile for the data rather than just
-using the backstore.
+Finally, the biggest obstable to making it fly is that when you set ASYNC
+mode it is not propagated into the child visuals, because ggiSetFlags cannot
+be overrided by targets.  Thus they are stuck in SYNC mode.  Hopefully this
+will be fixed soon.
 
 Ok, enough about my problems. :-)  You're welcome to try, test, and fix this
 mode.  To use, just set:
 
 	tilehook->use_db=0;
 
-near line 71 of visual.c.
+near line 58 of visual.c.
 

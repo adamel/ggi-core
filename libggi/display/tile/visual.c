@@ -55,7 +55,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	}
 
 	/* This should be runtime-configurable option */
-	tilehook->use_db=0;
+	tilehook->use_db=1;
 
 	tilehook->buf=NULL;
 	tilehook->isasync=1;  /* Yes, this SHOULD be initialized to 1. */

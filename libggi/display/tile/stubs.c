@@ -48,18 +48,36 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 	int i;
 	ggi_visual *currvis;
 	
+	/* Irrelevant. */
+	if(mask & GGI_GCCHANGED_CLIP)
+		mask &= ~GGI_GCCHANGED_CLIP;
+
 	for(i=0; i<tilehook->numvis; i++) {
 		currvis = tilehook->vislist[i];
+
+#if 0
 		memcpy(LIBGGI_GC(currvis), LIBGGI_GC(vis), sizeof(ggi_gc));
+#endif                
+
+		if(mask & GGI_GCCHANGED_FG)
+			LIBGGI_GC(currvis)->fg_color=LIBGGI_GC(vis)->fg_color;
+
+		if(mask & GGI_GCCHANGED_BG)
+			LIBGGI_GC(currvis)->bg_color=LIBGGI_GC(vis)->bg_color;
+
+		LIBGGI_GC(currvis)->version++;
+
 		if(currvis->opgc->gcchanged)
 			currvis->opgc->gcchanged(currvis, mask);
 	}
 }
 
 
-/* Draw a box. */
+/**********************/
+/* draw/get/put a box */
+/**********************/
 
-int GGIdrawbox(ggi_visual *vis, int sx, int sy, int sw, int sl)
+int GGIdrawbox(ggi_visual *vis, int _x, int _y, int _width, int _length)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
@@ -68,10 +86,10 @@ int GGIdrawbox(ggi_visual *vis, int sx, int sy, int sw, int sl)
 	for(i=0; i<tilehook->numvis; i++) {
 		cliptl = tilehook->vis_origins[i];
 		clipbr = tilehook->vis_clipbr[i];
-		x = sx;
-		y = sy;
-		width = sw;
-		length = sl;
+		x = _x;
+		y = _y;
+		width = _width;
+		length = _length;
 
 		if (y < cliptl.y) {
 			diff = cliptl.y - y;
@@ -96,6 +114,98 @@ int GGIdrawbox(ggi_visual *vis, int sx, int sy, int sw, int sl)
 
 		ggiDrawBox(tilehook->vislist[i],
 			x - cliptl.x, y - cliptl.y, width, length);
+	}
+
+	return 0;
+}
+
+int GGIputbox(ggi_visual *vis, int _x, int _y, int _width, int _length, void *buffer)
+{
+	struct TileHooks *tilehook = TILE_PRIV(vis);
+	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
+	ggi_coord cliptl, clipbr;
+	int i, x, y, width, length, diff;
+
+	for(i=0; i<tilehook->numvis; i++) {
+		cliptl = tilehook->vis_origins[i];
+		clipbr = tilehook->vis_clipbr[i];
+		x = _x;
+		y = _y;
+		width = _width;
+		length = _length;
+
+		if (y < cliptl.y) {
+			diff = cliptl.y - y;
+			y     +=diff;
+			length-=diff;
+		}
+
+		if (y + length > clipbr.y)
+			length = clipbr.y - y;
+
+		if (x < cliptl.x) {
+			diff = cliptl.x - x;
+			x     +=diff;
+			width-=diff;
+		}
+
+		if (x + width > clipbr.x)
+			width = clipbr.x - x;
+
+		if (length <= 0 || width <= 0 )
+			continue;
+
+		while(length--) {
+			ggiPutHLine(tilehook->vislist[i],
+				x - cliptl.x, y - cliptl.y + length, width,
+				((uint8*)buffer + rowadd*_width*(y-_y+length) + rowadd*(x-_x)));
+		}
+	}
+
+	return 0;
+}
+
+int GGIgetbox(ggi_visual *vis, int _x, int _y, int _width, int _length, void *buffer)
+{
+	struct TileHooks *tilehook = TILE_PRIV(vis);
+	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
+	ggi_coord cliptl, clipbr;
+	int i, x, y, width, length, diff;
+
+	for(i=0; i<tilehook->numvis; i++) {
+		cliptl = tilehook->vis_origins[i];
+		clipbr = tilehook->vis_clipbr[i];
+		x = _x;
+		y = _y;
+		width = _width;
+		length = _length;
+
+		if (y < cliptl.y) {
+			diff = cliptl.y - y;
+			y     +=diff;
+			length-=diff;
+		}
+
+		if (y + length > clipbr.y)
+			length = clipbr.y - y;
+
+		if (x < cliptl.x) {
+			diff = cliptl.x - x;
+			x     +=diff;
+			width-=diff;
+		}
+
+		if (x + width > clipbr.x)
+			width = clipbr.x - x;
+
+		if (length <= 0 || width <= 0 )
+			continue;
+
+		while(length--) {
+			ggiGetHLine(tilehook->vislist[i],
+				x - cliptl.x, y - cliptl.y + length, width,
+				((uint8*)buffer + rowadd*_width*(y-_y+length) + rowadd*(x-_x)));
+		}
 	}
 
 	return 0;
@@ -174,18 +284,17 @@ int GGIdrawline(ggi_visual *vis,int x1,int y1,int x2,int y2)
 }
 #endif
 
-int GGIdrawhline(ggi_visual *vis,int sx,int sy,int sw)
+int _GGIdrawhline(ggi_visual *vis,int _x,int y,int _width)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
-	int i, x, y, width, diff;
+	int i, x, width, diff;
 
 	for(i=0; i<tilehook->numvis; i++) {
 		cliptl = tilehook->vis_origins[i];
 		clipbr = tilehook->vis_clipbr[i];
-		x = sx;
-		y = sy;
-		width = sw;
+		x = _x;
+		width = _width;
 
 		if (y < cliptl.y || y >= clipbr.y)
 			continue;
@@ -209,19 +318,36 @@ int GGIdrawhline(ggi_visual *vis,int sx,int sy,int sw)
 	return 0;
 }
 
-int GGIputhline(ggi_visual *vis,int sx,int sy,int sw,void *buffer)
+int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
+{
+	/* Clipping */
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
+		x+=diff;
+		w-=diff;
+	}
+	if (x+w>(LIBGGI_GC(vis)->clipbr.x)) {
+		w=(LIBGGI_GC(vis)->clipbr.x)-x;
+	}
+	if (w>0)
+		return _GGIdrawhline(vis,x,y,w);
+	else
+		return 0;	/* ??? Shouldn't this be an error? */
+}
+
+int GGIputhline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 { 
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
-        ggi_coord cliptl, clipbr;
-	int i, x, y, width, diff;
+	ggi_coord cliptl, clipbr;
+	int i, x, width, diff;
 
 	for(i=0; i<tilehook->numvis; i++) {
 		cliptl = tilehook->vis_origins[i];
 		clipbr = tilehook->vis_clipbr[i];
-		x = sx;
-		y = sy;
-		width = sw;
+		x = _x;
+		width = _width;
 
 		if (y < cliptl.y || y >= clipbr.y)
 			continue;
@@ -248,19 +374,18 @@ int GGIputhline(ggi_visual *vis,int sx,int sy,int sw,void *buffer)
 	return 0;
 }
 
-int GGIgethline(ggi_visual *vis,int sx,int sy,int sw,void *buffer)
+int GGIgethline(ggi_visual *vis,int _x,int y,int _width,void *buffer)
 { 
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
 	ggi_coord cliptl, clipbr;
-	int i, x, y, width, diff;
+	int i, x, width, diff;
 
 	for(i=0; i<tilehook->numvis; i++) {
 		cliptl = tilehook->vis_origins[i];
 		clipbr = tilehook->vis_clipbr[i];
-		x = sx;
-		y = sy;
-		width = sw;
+		x = _x;
+		width = _width;
 
 		if (y < cliptl.y || y >= clipbr.y)
 			continue;
@@ -287,18 +412,17 @@ int GGIgethline(ggi_visual *vis,int sx,int sy,int sw,void *buffer)
 	return 0;
 }
 
-int GGIdrawvline(ggi_visual *vis,int sx,int sy,int sh)
+int _GGIdrawvline(ggi_visual *vis,int x,int _y,int _height)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
-	int i, x, y, length, diff;
+	int i, y, length, diff;
 
 	for(i=0; i<tilehook->numvis; i++) {
 		cliptl = tilehook->vis_origins[i];
 		clipbr = tilehook->vis_clipbr[i];
-		x = sx;
-		y = sy;
-		length = sh;
+		y = _y;
+		length = _height;
 
 		if (x < cliptl.x || x >= clipbr.x)
 			continue;
@@ -322,19 +446,38 @@ int GGIdrawvline(ggi_visual *vis,int sx,int sy,int sh)
 	return 0;
 }
 
-int GGIputvline(ggi_visual *vis,int sx,int sy,int sh,void *buffer)
+int GGIdrawvline(ggi_visual *vis,int x,int y,int height)
+{
+	/* Clipping */
+	if (x< (LIBGGI_GC(vis)->cliptl.x) ||
+	    x>=(LIBGGI_GC(vis)->clipbr.x)) return 0;
+	if (y< (LIBGGI_GC(vis)->cliptl.y)) {
+		int diff=(LIBGGI_GC(vis)->cliptl.y)-y;
+		y     +=diff;
+		height-=diff;
+	}
+	if (y+height>(LIBGGI_GC(vis)->clipbr.y)) {
+		height=(LIBGGI_GC(vis)->clipbr.y)-y;
+	}
+
+	if (height>0)
+		return _GGIdrawvline(vis,x,y,height);
+	else
+		return 0;	/* ??? Shouldn't this be an error? */
+}
+
+int GGIputvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
 	ggi_coord cliptl, clipbr;
-	int i, x, y, length, diff;
+	int i, y, length, diff;
 
 	for(i=0; i<tilehook->numvis; i++) {
 		cliptl = tilehook->vis_origins[i];
 		clipbr = tilehook->vis_clipbr[i];
-		x = sx;
-		y = sy;
-		length = sh;
+		y = _y;
+		length = _height;
 
 		if (x < cliptl.x || x >= clipbr.x)
 			continue;
@@ -361,19 +504,18 @@ int GGIputvline(ggi_visual *vis,int sx,int sy,int sh,void *buffer)
 	return 0;
 }
 
-int GGIgetvline(ggi_visual *vis,int sx,int sy,int sh,void *buffer)
+int GGIgetvline(ggi_visual *vis,int x,int _y,int _height,void *buffer)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int rowadd = (LIBGGI_FB_BPP(vis)+7)/8/sizeof(uint8);
 	ggi_coord cliptl, clipbr;
-	int i, x, y, length, diff;
+	int i, y, length, diff;
 
 	for(i=0; i<tilehook->numvis; i++) {
 		cliptl = tilehook->vis_origins[i];
 		clipbr = tilehook->vis_clipbr[i];
-		x = sx;
-		y = sy;
-		length = sh;
+		y = _y;
+		length = _height;
 
 		if (x < cliptl.x || x >= clipbr.x)
 			continue;
@@ -400,7 +542,7 @@ int GGIgetvline(ggi_visual *vis,int sx,int sy,int sh,void *buffer)
 	return 0;
 }
 
-int GGIdrawpixel(ggi_visual *vis,int x,int y)
+int _GGIdrawpixel(ggi_visual *vis,int x,int y)
 {
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
@@ -420,6 +562,12 @@ int GGIdrawpixel(ggi_visual *vis,int x,int y)
 	}
 	
 	return 0;
+}
+
+int GGIdrawpixel(ggi_visual *vis,int x,int y)
+{
+	CHECKXY(vis,x,y);
+	return _GGIdrawpixel(vis, x, y);
 }
 
 int GGIputpixel(ggi_visual *vis,int x,int y,ggi_uint col)
