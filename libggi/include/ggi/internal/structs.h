@@ -4,8 +4,8 @@
    LibGGI internal functions and macros
 
    ??? Add yourself in ???
-   Copyright (C) 1998	Andrew Apted		[andrew@ggi-project.org]
-   Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
+   Copyright (C) 1998	   Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -125,7 +125,7 @@ typedef struct ggi_extension {
 
 typedef struct {
 	int   attachcount;
-	void *private;
+	void *priv;
 } ggi_extlist;
 
 /*
