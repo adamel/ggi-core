@@ -346,15 +346,19 @@ else
   GG_USLEEP="void ggUSleep(unsigned int);"
 fi
 
-if test "x$ac_cv_func_gettimeofday" = "xyes"; then
-  GG_CURTIME="#define ggCurTime(tv)	gettimeofday((tv), NULL)"
-  AC_DEFINE(GG_CURTIME_DEFINED)
-elif test "x$ac_cv_func_GetSystemTime" = "xyes"; then
+dnl Check rare case first:
+dnl Cygwin / Mingw should use GetSystemTime()
+if test "x$ac_cv_func_GetSystemTime" = "xyes"; then
   GG_CURTIME="#define ggCurTime(tv)	do{ SYSTEMTIME stim; \
 	GetSystemTime(&stim); \
 	(tv)->tv_sec = stim.wSecond; \
 	(tv)->tv_usec = stim.wMilliseconds*1000; }while(0)"
   AC_DEFINE(GG_CURTIME_DEFINED)
+
+elif test "x$ac_cv_func_gettimeofday" = "xyes"; then
+  GG_CURTIME="#define ggCurTime(tv)	gettimeofday((tv), NULL)"
+  AC_DEFINE(GG_CURTIME_DEFINED)
+
 else
   GG_CURTIME="void ggCurTime(struct timeval *);"
 fi
