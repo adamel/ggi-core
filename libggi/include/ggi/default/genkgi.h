@@ -26,7 +26,10 @@
 ******************************************************************************
 */
 
-#undef GENKGI_USE_PPBUF
+#ifndef _GENKGI_H
+#define _GENKGI_H
+
+#define GENKGI_USE_PPBUF
 
 #include <unistd.h>
 #include <sys/mman.h>
@@ -52,6 +55,7 @@ struct genkgi_priv {
 	uint8 *mapped_kgicommand;
 	uint8 *kgicommand_ptr;
 	unsigned int kgicommand_buffersize;
+	unsigned int pagesize;
 };
 
 #define GENKGI_PRIV(vis) ((struct genkgi_priv*)FBDEV_PRIV(vis)->accelpriv)
@@ -61,3 +65,22 @@ ggifunc_drawbox		GGI_genkgi_drawbox;
 ggifunc_copybox		GGI_genkgi_copybox;
 ggifunc_fillscreen	GGI_genkgi_fillscreen;
 ggifunc_flush		GGI_genkgi_flush;
+
+#define GENKGI_PP_SETUP(val1, val2) \
+val1 *temp; \
+if \
+((kgiu32)(GENKGI_PRIV(vis)->kgicommand_ptr + 4 + 4 + sizeof(val1)) > \
+((kgiu32)(GENKGI_PRIV(vis)->kgicommand_ptr + GENKGI_PRIV(vis)->pagesize) & 0xfffff000)) \
+GGI_genkgi_flush(vis, 0, 0, 0, 0, 0); \
+temp = (val1 *)(GENKGI_PRIV(vis)->kgicommand_ptr + 4); \
+*((kgiu32 *)GENKGI_PRIV(vis)->kgicommand_ptr) = (kgiu32)val2
+
+#define GENKGI_PP_FINISH(val1) \
+GENKGI_PRIV(vis)->kgicommand_ptr += sizeof(val1) + 4; \
+*((kgiu32 *)GENKGI_PRIV(vis)->kgicommand_ptr) = (kgiu32)0; \
+if (!(LIBGGI_FLAGS(vis) * GGIFLAG_ASYNC)) \
+GGI_genkgi_flush(vis, 0, 0, 0, 0, 0); \
+return GGI_OK
+
+
+#endif /* _GENKGI_H */
