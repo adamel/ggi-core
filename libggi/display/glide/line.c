@@ -92,7 +92,7 @@ GGI_glide_puthline(ggi_visual *vis, int x, int y, int w, void *data)
 	}
 	if (w<1) return 0;
 
-	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x-1, y-1,
+	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x, y,
 			 GLIDE_PRIV(vis)->src_format,
 			 w, 1, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
 
@@ -117,7 +117,7 @@ GGI_glide_putvline(ggi_visual *vis, int x, int y, int h, void *data)
 	}
 	if (h<1) return 0;
 
-	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x-1, y-1,
+	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x, y,
 			 GLIDE_PRIV(vis)->src_format,
 			 1, h, GLIDE_PRIV(vis)->bytes_per_pixel, data);
 
@@ -127,7 +127,7 @@ GGI_glide_putvline(ggi_visual *vis, int x, int y, int h, void *data)
 int
 GGI_glide_gethline(ggi_visual *vis, int x, int y, int w, void *data)
 {
-	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
+	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x, y,
 			 w, 1, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
 	return 0;
 }
@@ -135,7 +135,7 @@ GGI_glide_gethline(ggi_visual *vis, int x, int y, int w, void *data)
 int
 GGI_glide_getvline(ggi_visual *vis, int x, int y, int h, void *data)
 {
-	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
+	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x, y,
 			 1, h, GLIDE_PRIV(vis)->bytes_per_pixel, data);
 
 	return 0;

@@ -84,7 +84,7 @@ int GGI_glide_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 	}
 	if (w<1) return 0;
 
-	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x-1, y-1,
+	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x, y,
 			 GLIDE_PRIV(vis)->src_format,
 			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
 
@@ -93,7 +93,7 @@ int GGI_glide_putbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 
 int GGI_glide_getbox(ggi_visual *vis, int x, int y, int w, int h, void *data)
 {
-	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
+	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x, y,
 			w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w, data);
 	return 0;
 }
@@ -130,10 +130,10 @@ int GGI_glide_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int n
 	
 	chunkbuf = _ggi_malloc(w*h*GLIDE_PRIV(vis)->bytes_per_pixel);
 	
-	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x-1, y-1,
+	grLfbReadRegion(GLIDE_PRIV(vis)->readbuf, x, y,
 			w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w,
 			chunkbuf);
-	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, nx-1, ny-1,
+	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, nx, ny,
 			 GLIDE_PRIV(vis)->src_format,
 			 w, h, GLIDE_PRIV(vis)->bytes_per_pixel*w,
 			 chunkbuf);
