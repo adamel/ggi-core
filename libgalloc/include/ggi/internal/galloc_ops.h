@@ -245,24 +245,15 @@ LIB_ASSERT(GA_AUTO2CMP(cap->member, op, res->member));                   \
 if (!GA_AUTO2CMP(cap->member, op, res->member)) return GALLOC_EFAILED;
 
 
-/* Change a value if the resource is not marked GA_STATE_NOCHANGE.
- *  example: (res, props->qty = 2).
- */
-#define GA_CHANGE(r, asgn) \
-if (!(r->res_state & GA_STATE_NOCHANGE)) { \
-        r->asgn;                           \
-        r->res_state |= GA_STATE_MODIFIED; \
+#define GA_LIMIT(r, x, op, y)	\
+if (r->x op y) {		\
+	r->x = y;               \
+	rc = GALLOC_EFAILED;	\
 }
 
-#define GA_LIMIT(r, x, op, y)              \
-if (r->x op y) {                           \
-        GA_CHANGE(r, x = y);               \
-        rc = GALLOC_EFAILED;               \
-}
-
-#define GA_AUTOLIMIT(r, x, op, y) \
-if (r->x == GGI_AUTO) {                    \
-        GA_CHANGE(r, x = y);               \
+#define GA_AUTOLIMIT(r, x, op, y)	\
+if (r->x == GGI_AUTO) {			\
+	r->x = y;			\
 } else GA_LIMIT(r, x, op, y)
 
 
