@@ -31,7 +31,11 @@
 #include <ggi/display/mansync.h>
 
 #ifdef USE_THREADS
-#include "pthread.c"
+# ifdef HAVE_PHREADS_H
+#  include "pthread.c"
+# else
+#  include "win32thread.c"
+# endif
 #else
-#include "child.c"
+# include "child.c"
 #endif
