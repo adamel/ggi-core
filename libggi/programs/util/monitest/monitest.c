@@ -130,8 +130,8 @@ void convergence(ggi_visual_t vis)
 #define PARTY(y) ((y)*(ymax-1)/PARTSVERT)
 #define PARTHEIGHT (ymax/PARTSVERT)
 
-	uint i,j,k,xmax,ymax;
-	uint f[3];
+	unsigned int i,j,k,xmax,ymax;
+	unsigned int f[3];
 	ggi_mode currmode;
 
 	ggiGetMode(vis,&currmode);
@@ -164,7 +164,7 @@ void convergence(ggi_visual_t vis)
 
 void moiree(ggi_visual_t vis)
 {
-	uint xmax,ymax;
+	unsigned int xmax,ymax;
 	ggi_mode currmode;
 
 	ggiGetMode(vis,&currmode);
