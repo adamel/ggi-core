@@ -19,13 +19,16 @@
 #include "config.h"
 #include <ggi/ggi.h>
 #include <ggi/errors.h>
+#include <time.h>
 
 /*#define HALF_MUL_DIVMOD_3  */ /* Uncomment to not use double type */
 /*#define NAIVE_MUL_DIVMOD_3 */ /* Uncomment to use slow naive impl */
 
 #include <ggi/internal/triple-int.h>
 
+#ifdef HAVE_STRING_H
 #include <string.h>
+#endif
 
 #include "testsuite.inc.c"
 
@@ -704,10 +707,11 @@ badluck:
 
 int main(int argc, char * const argv[])
 {
+	unsigned tmp_rand = RAND_MAX;
+
 	parseopts(argc, argv);
 	printdesc("Regression testsuite triple precision int math\n\n");
 
-	unsigned tmp_rand = RAND_MAX;
 	while (tmp_rand < (unsigned)INT_MIN) {
 		++random_shift;
 		tmp_rand <<= 1;
