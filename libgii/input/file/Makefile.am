@@ -1,0 +1,9 @@
+INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+file_la_LIBADD = ${top_builddir}/gii/libgii.la
+
+inputlib_LTLIBRARIES = file.la
+
+file_la_SOURCES = input.c
+file_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+
+inputlibdir = ${libdir}/ggi/input

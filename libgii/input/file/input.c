@@ -1,0 +1,183 @@
+/* $Id$
+******************************************************************************
+
+   Input-file: Read events from a file saved by filter-save
+
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#include <ggi/internal/gii-dl.h>
+
+
+enum outtype { STDIN, FIL, PIPE };
+
+typedef struct {
+	enum outtype	 type;
+	FILE		*fil;
+	long		 timediff;
+	gii_event	 event;
+	uint8		*datastart;
+} file_priv;
+
+#define FILE_PRIV(inp)  ((file_priv *) inp->priv)
+
+static inline int
+read_event(file_priv *priv)
+{
+	if (fread(&priv->event, 1, 1, priv->fil) != 1) return 0;
+	GIIDPRINT_EVENTS("input-file: got event of size: %d\n",
+			 priv->event.size);
+	if (fread(priv->datastart, (priv->event.size - 1), 1, priv->fil)
+	    != 1) {
+		return 0;
+	}
+
+	return 1;
+}
+
+
+static gii_event_mask
+GII_file_poll(gii_input *inp, void *arg)
+{
+	file_priv *priv = inp->priv;
+	struct timeval tv;
+	int rc = 0;
+
+	GIIDPRINT_EVENTS("GII_file_poll(%p, %p) called\n", inp, arg);
+
+	gettimeofday(&tv, NULL);
+	
+	while (tv.tv_sec > priv->event.any.time.tv_sec ||
+	       (tv.tv_sec >= priv->event.any.time.tv_sec &&
+		tv.tv_usec >= priv->event.any.time.tv_usec)) {
+		rc |= (1 << priv->event.any.type);
+		_giiEvQueueAdd(inp, &priv->event);
+		if (!read_event(priv)) {
+			/* No more events to be read */
+			inp->curreventmask = inp->targetcan = 0;
+			inp->flags = 0;
+			inp->GIIeventpoll = NULL;
+			_giiUpdateCache(inp);
+
+			return rc;
+		}
+		priv->event.any.time.tv_sec += priv->timediff;
+		gettimeofday(&tv, NULL);
+	}
+
+	return rc;
+}
+
+static int
+GII_file_close(gii_input *inp)
+{
+	file_priv *priv = inp->priv;
+
+	GIIDPRINT_LIBS("GII_file_close(%p) called\n", inp);
+
+	fflush(priv->fil);
+	
+	switch (priv->type) {
+	case FIL:
+		fclose(priv->fil);
+		break;
+	case PIPE:
+		pclose(priv->fil);
+		break;
+	default: 
+		break;
+	}
+	free(priv);
+
+	GIIDPRINT_LIBS("GII_file_close done\n");
+
+	return 0;
+}
+
+
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
+{
+	struct timeval tv;
+	file_priv *priv;
+
+	GIIDPRINT_LIBS("input-file init(%p, \"%s\") called\n", inp,
+		       args ? args : "");
+
+	priv = malloc(sizeof(file_priv));
+	if (priv == NULL) {
+		return GGI_ENOMEM;
+	}
+
+	if (args == NULL || *args == '\0') {
+		priv->type = STDIN;
+		priv->fil = stdin;
+	} else {
+		if (*args == '|') {
+			GIIDPRINT_LIBS("input-file: pipe\n");
+			fflush(stdin);
+			priv->fil = popen(args+1, "rb");
+			priv->type = PIPE;
+		} else {
+			GIIDPRINT_LIBS("input-file: file\n");
+			priv->fil = fopen(args, "rb");
+			priv->type = FIL;
+		}
+		if (priv->fil == NULL) {
+			free(priv);
+			return GGI_ENODEVICE;
+		}
+	}
+	
+	priv->datastart = ((uint8*)(&priv->event)) + 1;
+	
+	inp->priv = priv;
+
+	GIIDPRINT_EVENTS("input-file: reading first event\n");
+
+	if (!read_event(priv)) {
+		GII_file_close(inp);
+		return GGI_ENODEVICE;
+	}
+	
+	gettimeofday(&tv, NULL);
+
+	priv->timediff = tv.tv_sec - priv->event.any.time.tv_sec;
+	priv->event.any.time.tv_sec = tv.tv_sec;
+
+	GIIDPRINT_EVENTS("input-file: timediff = %d\n", priv->timediff);
+
+	inp->maxfd = 0;
+	inp->curreventmask = inp->targetcan = emAll;
+	inp->flags = GII_FLAGS_HASPOLLED;
+
+	inp->GIIeventpoll = GII_file_poll;
+	inp->GIIclose     = GII_file_close;
+
+	GIIDPRINT_LIBS("input-file fully up\n");
+
+	return 0;
+}

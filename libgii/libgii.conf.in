@@ -4,6 +4,7 @@
 # suggest_name			library_name			      versions
 # ------------			-------------------------------	      --------
 input-null			input/null.@DLLEXT@
+input-file			input/file.@DLLEXT@
 input-stdin			input/stdin.@DLLEXT@
 input-x				input/x.@DLLEXT@
 input-xwin			input/xwin.@DLLEXT@
@@ -16,6 +17,7 @@ input-pcjoy			input/pcjoy.@DLLEXT@
 
 # Aliases
 null				input/null.@DLLEXT@
+file				input/file.@DLLEXT@
 stdin				input/stdin.@DLLEXT@
 x				input/x.@DLLEXT@
 xwin				input/xwin.@DLLEXT@
