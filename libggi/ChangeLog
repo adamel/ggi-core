@@ -1,3 +1,9 @@
+1999-12-20 Marcus Sundberg [marcus@ggi-project.org]
+	
+	* doc/targets.txt, doc/docbook/libggi-user.sgml, doc/man/libggi.7ggi:
+	Parameter to X and Xlib targets is -inwin=<windowid>, not
+	-inwin <windowid>
+
 1999-12-18 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/fbdev/mode.c:
