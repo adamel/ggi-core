@@ -36,8 +36,8 @@
 #include <sys/stat.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/vcsa.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include "../common/ggi-auto.inc"
 

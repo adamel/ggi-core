@@ -30,9 +30,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include "TIvisual.h"
+#include <ggi/internal/ggi_debug.h>
 
 #include "../common/pixfmt-setup.inc"
 

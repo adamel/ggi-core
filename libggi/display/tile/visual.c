@@ -30,7 +30,9 @@
 #include <string.h>
 #include <ctype.h>
 
+#include "config.h"
 #include <ggi/display/tile.h>
+#include <ggi/internal/ggi_debug.h>
 
 void _GGI_tile_freedbs(ggi_visual *vis)
 {

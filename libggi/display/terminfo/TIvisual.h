@@ -20,9 +20,6 @@
    CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-#include <stdlib.h>
-#include <stdio.h>
-
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
 

@@ -29,9 +29,8 @@
 */
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
-
 #include <ggi/display/multi.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 void GGI_multi_gcchanged(ggi_visual *vis, int mask)

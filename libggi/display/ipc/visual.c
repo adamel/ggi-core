@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include <ggi/display/ipc.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include <stdlib.h>
 #include <string.h>

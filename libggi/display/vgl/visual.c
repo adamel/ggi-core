@@ -26,7 +26,6 @@
 */
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -34,6 +33,7 @@
 #include <errno.h>
 
 #include <ggi/display/vgl.h>
+#include <ggi/internal/ggi_debug.h>
 
 static int usagecounter = 0;
 

@@ -33,9 +33,8 @@
 #include <ctype.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
-
 #include <ggi/display/multi.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,

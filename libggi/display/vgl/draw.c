@@ -26,8 +26,8 @@
 */
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/vgl.h>
+#include <ggi/internal/ggi_debug.h>
 
 int
 GGI_vgl_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)

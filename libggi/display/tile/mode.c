@@ -28,6 +28,7 @@
 
 #include "config.h"
 #include <ggi/display/tile.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include <stdio.h>
 #include <stdlib.h>

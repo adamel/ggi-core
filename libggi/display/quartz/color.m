@@ -25,11 +25,12 @@
 ******************************************************************************
 */
 
+#include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/internal/debug.h>
+#include <ggi/internal/ggi_debug.h>
 #include <ggi/display/quartz.h>
 
 

@@ -33,6 +33,7 @@
 
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/ggi_debug.h>
 #include <ggi/display/x.h>
 
 /* return 1 if an X11 Visual (cthis) has a "better" pixelformat (than than)

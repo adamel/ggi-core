@@ -27,9 +27,8 @@
 
 #include <unistd.h>
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
-
 #include <ggi/display/vcsa.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 #define VCSA_SEEK(vis, priv, x, y)  \

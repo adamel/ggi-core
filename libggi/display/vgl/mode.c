@@ -32,8 +32,8 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/vgl.h>
+#include <ggi/internal/ggi_debug.h>
 
 void _GGI_vgl_freedbs(ggi_visual *);
 

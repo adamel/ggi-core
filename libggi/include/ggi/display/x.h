@@ -106,7 +106,7 @@ typedef struct {
 	Colormap    cmap, cmap2;/* Need second for DGA bug workaround */
 	int         activecmap;
 	int         ncols;		/* Number of colors in the colormap */
-	XColor      	*gammamap;
+	XColor      *gammamap;
 	ggi_gammastate gamma;
 
 	GC           gc, tempgc;

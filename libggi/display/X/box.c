@@ -30,6 +30,7 @@
 
 #include "config.h"
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/internal/ggi_debug.h>
 #include <ggi/display/x.h>
 
 int GGI_X_drawbox_slave(ggi_visual *vis, int x, int y, int w, int h)

@@ -31,8 +31,8 @@
 #include <ctype.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/palemu.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 static const gg_option optlist[] =

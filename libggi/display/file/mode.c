@@ -37,8 +37,8 @@
 #include <sys/mman.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/file.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/ggi-auto.inc"

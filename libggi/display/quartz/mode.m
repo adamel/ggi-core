@@ -29,8 +29,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <ggi/internal/debug.h>
 #include <ggi/display/quartz.h>
+#include <ggi/internal/ggi_debug.h>
 
 #include "../common/pixfmt-setup.inc"
 #include "../common/ggi-auto.inc"
