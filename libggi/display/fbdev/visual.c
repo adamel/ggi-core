@@ -99,6 +99,8 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		free(ff);
 		return GGI_DL_ERROR;
 	}
+	close(fd);
+
 	ff->mousetype    = strdup(fbdev_options[0].result);
 	ff->joysticktype = strdup(fbdev_options[1].result);
 
