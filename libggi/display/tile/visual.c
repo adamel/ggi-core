@@ -3,10 +3,6 @@
 
    Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -30,8 +26,6 @@
 
 #include "tilevisual.h"
 #include "../common/parsing.inc"
-#include "../mansync/mansync.h"
-
 
 void _GGIfreedbs(ggi_visual *vis) {
 	int i;
@@ -65,6 +59,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	LIBGGI_PRIVATE(vis) = tilehook = _ggi_malloc(sizeof(struct TileHooks));
+	tilehook->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
 
 	tilehook->buf=NULL;
 	tilehook->flushlock=0;
@@ -163,12 +158,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	LIBGGI_SELECT_FD(vis) = LIBGGI_SELECT_FD(tilehook->vislist[0]);
 
 	if(tilehook->use_db) {
-		if(!_ggiAddDL(vis, "helper-mansync", "", GGI_DLTYPE_GLOBAL)) {
+		if(!_ggiAddDL(vis, "helper-mansync", (char*) tilehook->opmansync, GGI_DLTYPE_GLOBAL)) {
 			fprintf(stderr, "display-tile: Cannot load required helper-mansync! (for DB mode)\n");
 			return GGI_DL_ERROR;
 		}
 
-		_GGI_mansync_init(vis);
+		MANSYNC_init(vis);
 	}
 
 	/* Has mode management */
@@ -196,7 +191,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	int i;
 
 	if(tilehook->use_db) {
-		_GGI_mansync_deinit(vis);
+		MANSYNC_deinit(vis);
 
 		_GGIfreedbs(vis);
 	}
@@ -207,6 +202,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	for(i = 0; i<tilehook->numvis; i++)
 		ggiClose(tilehook->vislist[i]);
 
+	free(tilehook->opmansync);
 	free(tilehook);
 	free(LIBGGI_GC(vis));
 

@@ -26,7 +26,6 @@
 #include <string.h>
 
 #include "tilevisual.h"
-#include "../mansync/mansync.h"
 
 int GGIflush_db(ggi_visual *vis)
 {
@@ -215,7 +214,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if(tilehook->use_db) {
 		char *fbaddr;
 
-		_GGI_mansync_ignore(vis);
+		MANSYNC_ignore(vis);
 
 		_GGIfreedbs(vis);
 
@@ -322,7 +321,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 
 		tilehook->d_frame = LIBGGI_APPBUFS(vis)[0];
 
-		_GGI_mansync_cont(vis);
+		MANSYNC_cont(vis);
 	}
 	
 	return 0;

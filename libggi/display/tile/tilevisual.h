@@ -21,6 +21,7 @@
  */ 
 
 #include "ggi-dl.h"
+#include "../mansync/mansync.h"
 
 #define MAX_VISUALS 256		/* This is an outrage! */
 
@@ -37,12 +38,20 @@ struct TileHooks {
 	ggi_directbuffer *d_frame;	/* Current display frame */
 
 	int flushlock;
+	_ggi_opmansync *opmansync;
 };
 
 #define SYNCFPS		20
 #define SYNCSIGNAL	SIGPROF
 
 #define TILE_PRIV(vis)	((struct TileHooks *)LIBGGI_PRIVATE(vis))
+
+#define MANSYNC_init(vis)   TILE_PRIV(vis)->opmansync->init(vis)
+#define MANSYNC_deinit(vis) TILE_PRIV(vis)->opmansync->deinit(vis)
+#define MANSYNC_start(vis)  TILE_PRIV(vis)->opmansync->start(vis)
+#define MANSYNC_stop(vis)   TILE_PRIV(vis)->opmansync->stop(vis)
+#define MANSYNC_ignore(vis) TILE_PRIV(vis)->opmansync->ignore(vis)
+#define MANSYNC_cont(vis)   TILE_PRIV(vis)->opmansync->cont(vis)
 
 /* Prototypes */
 int GGIflush_db(ggi_visual *vis);
