@@ -24,3 +24,9 @@
 
 /* Define if your libc has a __malloc_hook */
 #undef HAVE_MALLOC_HOOK
+
+/*  Define if you have the nanosleep function.  */
+#undef HAVE_NANOSLEEP
+
+/*  Define if you have the sched_yield function.  */
+#undef HAVE_SCHED_YIELD
