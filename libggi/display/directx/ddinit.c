@@ -43,7 +43,7 @@ static int DDCreateSurface(directx_priv *priv, ggi_mode *mode);
 static void DDDestroySurface(directx_priv *priv);
 static void DDChangeWindow(directx_priv *priv, DWORD width, DWORD height);
 
-long FAR PASCAL
+static long FAR PASCAL
 WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 
 int
@@ -653,7 +653,7 @@ DDSizing(ggi_visual *vis, WPARAM wParam, LPRECT rect)
 
 /* GGI window procedure */
 
-long FAR PASCAL
+static long FAR PASCAL
 WindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	LPCREATESTRUCT lpcs;
