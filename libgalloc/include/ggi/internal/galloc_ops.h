@@ -118,6 +118,8 @@ int ggiGAIsCompoundHead(ggiGA_resource_handle handle);
 
 int ggiGAIsCAP(ggiGA_resource_handle handle);
 
+int ggiGAIsSeeabove(ggiGA_resource_handle handle);
+
 int ggiGACompareTag(ggiGA_resource_handle handle1,
 		    ggiGA_resource_handle handle2);
 

@@ -65,6 +65,24 @@ int ggiGAIsCAP(ggiGA_resource_handle handle)
 
 /* true, if it returns non-zero
  */
+int ggiGAIsSeeabove(ggiGA_resource_handle handle)
+{
+	int state;
+
+	if (handle == NULL) return 0;
+
+	state = (handle->res_state & GA_STATE_SEEABOVE);
+
+	if (state != 0) {
+		return 1;
+	} else {
+		return 0;
+	}	/* if */
+}	/* ggiGAIsSeeabove */
+
+
+/* true, if it returns non-zero
+ */
 int ggiGACompareTag(ggiGA_resource_handle handle1,
 		    ggiGA_resource_handle handle2)
 {
