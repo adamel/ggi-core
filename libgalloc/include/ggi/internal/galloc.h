@@ -82,18 +82,18 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
    This keeps us from losing our minds.  */
 struct ggiGA_resource {
 
-	/* next resource -- see typedef in ggi/galloc.h */
-	ggiGA_resource_handle next;
-
-	/* The visual this resource contains to */
-	ggi_visual_t vis;        
-
 	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */
 	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */
 
 	/* Will accept types of storage */
 	enum ggiGA_storage_type storage_ok;
 	enum ggiGA_storage_share storage_share;
+
+	/* next resource -- see typedef in ggi/galloc.h */
+	ggiGA_resource_handle next;
+
+	/* The visual this resource contains to */
+	ggi_visual_t vis;        
 
 	/* usage-counter: 0 indicates, that the resource is
 	 * not or have to be allocated. counter > 1 means,
