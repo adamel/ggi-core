@@ -31,7 +31,7 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	*dlret = 0;
+	*dlret = GGI_DL_OPDRAW;
 	return 0;
 }
 
