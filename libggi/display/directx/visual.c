@@ -71,6 +71,9 @@ GGIclose(ggi_visual * vis, struct ggi_dlhandle *dlh)
 	DeleteCriticalSection(&priv->sizingcs);
 	free(priv);
 
+	if (LIBGGI_GC(vis))
+		free(LIBGGI_GC(vis));
+
 	return 0;
 }
 
