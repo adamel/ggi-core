@@ -122,6 +122,11 @@ void
 print_pixfmt(const ggi_pixelformat *pixfmt)
 {
 	int i;
+	if (pixfmt == NULL) {
+		fprintf(stderr, "  pixfmt is a NULL pointer!\n");
+		fflush(stderr);
+		return;
+	}
 
 	printf("  depth = %2d, size = %2d, flags = 0x%08x\n"
 	       "  stdformat = 0x%08x\n"
