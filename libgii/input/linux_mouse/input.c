@@ -215,6 +215,7 @@ static int do_mouse_open(gii_input *inp, char *filename,
 
 		/* Set up RTS and DTR modem lines */
 		if ((dtr >= 0) || (rts >= 0)) {
+#ifdef HAVE_TIOCMSET
 			unsigned int modem_lines;
 
 			if (ioctl(mhook->fd, TIOCMGET, &modem_lines) == 0) {
@@ -231,6 +232,12 @@ static int do_mouse_open(gii_input *inp, char *filename,
 			} else {
 				dowarn = 1;
 			}
+#else /* HAVE_TIOCMSET */
+			fprintf(stderr,
+				"input-linux-mouse: warning, this system does"
+				" not support TIOCMSET\n"
+				"        device may not work as expected\n");
+#endif /* HAVE_TIOCMSET */
 		}
 		if (dowarn) fprintf(stderr, serialfailstr);
 	}

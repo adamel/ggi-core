@@ -377,9 +377,8 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 	}
 
 	/* set up RTS and DTR modem lines */
-
 	if ((dtr >= 0) || (rts >= 0)) {
-
+#ifdef HAVE_TIOCMSET
 		unsigned int modem_lines;
 
 		if (ioctl(orb->fd, TIOCMGET, &modem_lines) == 0) {
@@ -392,6 +391,12 @@ static int do_spaceorb_open(gii_input *inp, char *filename,
 			
 			ioctl(orb->fd, TIOCMSET, &modem_lines);
 		}
+#else /* HAVE_TIOCMSET */
+		fprintf(stderr,
+			"input-spaceorb: warning, this system does not"
+			" support TIOCMSET\n"
+			"        device may not work as expected\n");
+#endif /* HAVE_TIOCMSET */
 	}
 
 	return 0;
