@@ -1,3 +1,8 @@
+1999-11-11 Jon Taylor [taylorj@ggi-project.org]
+
+	* include/ggi/default/genkgi.h:
+	GENKGI_USE_PPBUF should have been #undef'ed by default.
+
 1999-11-07 Marcus Sundberg [marcus@ggi-project.org]
 
 	* default/fbdev/mga/2164w/m2164w.h:
