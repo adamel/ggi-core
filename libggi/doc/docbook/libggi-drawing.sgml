@@ -196,11 +196,11 @@ the framebuffer is packed (i.e. pixel size not multiple of 8 bits) or
 non-linear.  Thus, the application does not need to know how to use planar or
 packed pixels for non-direct acccess.
 
-<Note>
+<note>
 <para>
 (You may specify use of packed buffers using the GT_SUB_PACKED_GETPUT
 ggi_graphtype flag, but as of this writing, no targets implement that yet.)</para>
-</Note>
+</note>
 </para>
 <para>
 The get/put buffer passed to the LibGGI functions should be allocated
@@ -217,11 +217,11 @@ bytes.
 byte), and is multiplied by the width and the height of the buffer.)
 </para>
 
-<Comment>
+<comment>
 Note:
 We need to care for strange things like 5x7 rectangles in 2bpp modes!
 Does the stride need to be an integral byte count?
-</Comment>
+</comment>
 
 
 <refentry ID="ggiDrawPixel">

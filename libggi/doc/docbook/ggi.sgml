@@ -15,6 +15,7 @@
 <!ENTITY libggi-events  SYSTEM "libggi-events.sgml">
 
 <!ENTITY libgii-env     SYSTEM "../../../libgii/doc/docbook/libgii-env.sgml">
+<!ENTITY libgii-inputs  SYSTEM "../../../libgii/doc/docbook/libgii-inputs.sgml">
 <!ENTITY libgii-control SYSTEM "../../../libgii/doc/docbook/libgii-control.sgml">
 <!ENTITY libgii-input   SYSTEM "../../../libgii/doc/docbook/libgii-input.sgml">
 <!ENTITY libgii-events  SYSTEM "../../../libgii/doc/docbook/libgii-events.sgml">
@@ -125,7 +126,7 @@ automatically.
 <para>
 For other developers: if you want to change this manual and do not know
 DocBook/SGML, just mail me the ASCII version and I
-(email/steve@ggi-project.org/) will gladly format and include it for you.
+(<email/steve@ggi-project.org/) will gladly format and include it for you.
 </para>
 
 </preface>
@@ -247,6 +248,7 @@ LibGGI/LibGII common functions) internally.
 
 
 &libgii-env;
+&libgii-inputs;
 &libgii-control;
 &libgii-input;
 &libgii-events;

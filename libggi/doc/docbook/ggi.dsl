@@ -16,10 +16,10 @@
   ".html")
 
 (define ($mycomment-seq$)
-    (make element gi: "B"
-	  (make element gi: "FONT"
-		attributes: (list
-			     (list "COLOR" "RED"))
+    (make element gi: "I"
+	  attributes: '(("CLASS" "COMMENT"))
+	  (make sequence
+		(literal "Comment: ")
 		(process-children))))
 
 (element comment ($mycomment-seq$))
