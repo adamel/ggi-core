@@ -40,13 +40,15 @@ if test "$ac_cv_header_pthread_h" = "yes"; then
 		THREADLIB="-lpthread"
 	],[
 		AC_MSG_RESULT(no)
-		if test "$host_os" = "openbsd3.0" -o \
-			"$host_os" = "freebsd5.1" -o \
-			"$host_os" = "freebsd4.10"; then
+		case "$host_os" in
+		openbsd3.0 | freebsd5.1 | freebsd4.*)
 			_pthread="-pthread"
-		else
+			;;
+		*)
 			_pthread="-lc_r"
-		fi
+			;;
+		esac
+
 		AC_MSG_CHECKING(for pthread_mutex_init in $_pthread)
 		LIBS="$TMP_SAVE_LIBS $_pthread"
 		AC_TRY_RUN([
