@@ -6,6 +6,7 @@
 input-null			input/null.@DLLEXT@
 input-stdin			input/stdin.@DLLEXT@
 input-x				input/x.@DLLEXT@
+input-xwin			input/xwin.@DLLEXT@
 input-mouse			input/mouse.@DLLEXT@
 input-linux-mouse		input/linux_mouse.@DLLEXT@
 input-linux-kbd			input/linux_kbd.@DLLEXT@
@@ -17,6 +18,7 @@ input-pcjoy			input/pcjoy.@DLLEXT@
 null				input/null.@DLLEXT@
 stdin				input/stdin.@DLLEXT@
 x				input/x.@DLLEXT@
+xwin				input/xwin.@DLLEXT@
 mouse				input/mouse.@DLLEXT@
 linux-mouse			input/linux_mouse.@DLLEXT@
 linux-kbd			input/linux_kbd.@DLLEXT@
