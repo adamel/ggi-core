@@ -455,8 +455,8 @@ ggi_visual *ggiOpen(const char *driver,...)
 }
 	
 /* ggiClose
- *	Attempt to close the visual associated with a vt
- *      returns 0 on success, nonzero on error
+ *	Closes the requested visual
+ *      Returns 0 on success, < 0 on error
  */
 int ggiClose(ggi_visual *visual)
 {
@@ -480,16 +480,14 @@ int ggiClose(ggi_visual *visual)
 		return -1;
 	}
 
-	if (pvis==NULL)
-		_ggiVisuals.visual=vis->next;
-	else
-		pvis->next=vis->next;
+	if (pvis == NULL) _ggiVisuals.visual=vis->next;
+	else pvis->next=vis->next;
 
 	_ggiVisuals.visuals--;
-
 	vis->next=NULL;
 	
 	ggUnlock(_ggiVisuals.mutex);
+
 	_ggiDestroyVisual(vis);
 
 	DPRINT_CORE("ggiClose: done!\n");
