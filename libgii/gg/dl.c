@@ -32,17 +32,18 @@
 
 #include <ggi/gg.h>
 
-
-#define GG_BUNDLE_DYNAMIC 0
-#define GG_BUNDLE_BUILTIN 1
+typedef enum {
+	GG_BUNDLE_DYNAMIC,
+	GG_BUNDLE_BUILTIN
+} gg_bundle_type_t;
 
 #define GG_DIRECTIVE_BUILTIN "/!builtin:"
 
 struct _gg_bundle {
-	char  *  name;        /* bundle location    */
-	int      type;        /* GG_BUNDLE_DYNAMIC or GG_BUNDLE_BUILTIN */
-	int      usage;       /* reference counting */
-	void  *  hand;        /* underlying objects */
+	char              * name;  /* bundle location    */
+	gg_bundle_type_t    type;  /* GG_BUNDLE_DYNAMIC or GG_BUNDLE_BUILTIN */
+	int                 usage; /* reference counting */
+	void  *             hand;  /* underlying objects */
 	struct _gg_bundle * prev;
 	struct _gg_bundle * next;
 };
@@ -129,7 +130,7 @@ void * _ggSearchSymtable(struct _gg_symtable * symtable, const char * symbol) {
 
 static struct _gg_symtable * _trySymtables(const char * name) {
 	struct _gg_symtable * res;
-	int i;
+	unsigned int i;
 	
 	for(i=0; i < sizeof(GG_DIRECTIVE_BUILTIN)-1; i++)
 		if (name[i] != GG_DIRECTIVE_BUILTIN[i])
@@ -149,7 +150,7 @@ static struct _gg_symtable * _trySymtables(const char * name) {
 ** Bundles
 */
 
-static struct _gg_bundle * _ggNewBundle(int type,
+static struct _gg_bundle * _ggNewBundle(gg_bundle_type_t type,
 					const char * location, void * hand) {
 	struct _gg_bundle   * res;
 	
