@@ -1230,8 +1230,12 @@ case "$host" in
 	OBJCCOMPILE="$CCCOMPILE"
         AC_SUBST(OBJC)
         AC_SUBST(OBJCFLAGS)
-	dnl automake 1.6.x complains about that
-        dnl AC_SUBST(OBJCDEPMODE)
+	dnl automake 1.6.x doesn't like
+	dnl this OBJCDEPMODE, but it is required
+	dnl to make compile the quartz target
+	dnl with automake 1.7.x
+	dnl So it's better to ignore the warning.
+        AC_SUBST(OBJCDEPMODE)
 	AC_SUBST(OBJCCOMPILE)
         ;;
 esac
