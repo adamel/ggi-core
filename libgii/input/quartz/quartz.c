@@ -91,11 +91,18 @@ int QuartzUninitEventHandler(gii_input *inp)
 	LIB_ASSERT(priv != NULL, "invalid argument");
 	LIB_ASSERT(priv->theWindow != NULL, "invalid window reference");
 
-	err = RemoveEventHandler(priv->windowHandler);
-	LIB_ASSERT(err == noErr, "Could not uninstall the window handler.\n");
-	err = RemoveEventHandler(priv->applicationHandler);
-	LIB_ASSERT(err == noErr, "Could not uninstall the application handler.\n");
-	priv->windowHandler = priv->applicationHandler = NULL;
+	if (priv->windowHandler != NULL) {
+		err = RemoveEventHandler(priv->windowHandler);
+		LIB_ASSERT(err == noErr,
+			"Could not uninstall the window handler.\n");
+		priv->windowHandler = NULL;
+	}
+	if (priv->applicationHandler != NULL) {
+		err = RemoveEventHandler(priv->applicationHandler);
+		LIB_ASSERT(err == noErr,
+			"Could not uninstall the application handler.\n");
+		priv->applicationHandler = NULL;
+	}
 
 	return GGI_OK;
 }
