@@ -262,7 +262,7 @@ static Bool _ggi_XF86VidModeGetAllModeLines(Display * dpy, int screen,
 	}
 
 	*modecount = rep.modecount;
-	GGIDPRINT("XF86VidMode extension found %i modelines\n",
+	DPRINT("XF86VidMode extension found %i modelines\n",
 		  rep.modecount);
 
 	if (!(modelines = (XF86VidModeModeInfo **) Xcalloc(rep.modecount,

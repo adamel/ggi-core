@@ -42,7 +42,7 @@ int GGI_quartz_setpalvec(ggi_visual *vis,int start,int len,const ggi_color *colo
 
 	priv = QUARTZ_PRIV(vis);
 
-	GGIDPRINT("quartz setpalette.\n");
+	DPRINT("quartz setpalette.\n");
 
 	fprintf(stderr, "setpalvec (1)\n");
 	if (start == GGI_PALETTE_DONTCARE) {

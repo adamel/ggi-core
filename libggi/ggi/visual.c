@@ -41,7 +41,7 @@
 
 static int _default_error(void)
 {
-        GGIDPRINT_MISC("_default_error() called\n");
+        DPRINT_MISC("_default_error() called\n");
 	return GGI_ENOFUNC;
 }
 

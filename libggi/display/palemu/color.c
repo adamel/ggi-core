@@ -40,7 +40,7 @@ int GGI_palemu_setPalette(ggi_visual_t vis, size_t start, size_t len, const ggi_
 	ggi_color       *src  = (ggi_color*)colormap;
 	size_t          end   = start + len;
 
- 	GGIDPRINT("display-palemu: SetPalette(%d,%d)\n", start, len);
+ 	DPRINT("display-palemu: SetPalette(%d,%d)\n", start, len);
 	
 	if (start < 0 || start + len > 256) {
 		return GGI_ENOSPACE;

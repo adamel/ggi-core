@@ -40,7 +40,7 @@ GGI_lcd823_setPalette(ggi_visual *vis, size_t start, size_t size, const ggi_colo
 	size_t nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
 	size_t i;
 
-	GGIDPRINT_COLOR("GGI_lcd823_setPalette(%p, %d, %d)\n", vis, start, size);
+	DPRINT_COLOR("GGI_lcd823_setPalette(%p, %d, %d)\n", vis, start, size);
 
 	if (start < 0 || start+size > nocols) {
 		return GGI_ENOSPACE;

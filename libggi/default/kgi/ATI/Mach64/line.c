@@ -28,7 +28,7 @@
 
 int GGI_kgi_mach64_drawhline(ggi_visual *vis, int x, int y, int w)
 {
-	GGIDPRINT_LIBS("drawhline\n");
+	DPRINT_LIBS("drawhline\n");
 	GGI_kgi_mach64_drawbox(vis, x, y, w, 1);
 
 	return 0;
@@ -36,7 +36,7 @@ int GGI_kgi_mach64_drawhline(ggi_visual *vis, int x, int y, int w)
 
 int GGI_kgi_mach64_drawvline(ggi_visual *vis, int x, int y, int h)
 {
-        GGIDPRINT_LIBS("drawvline\n");
+        DPRINT_LIBS("drawvline\n");
 	GGI_kgi_mach64_drawbox(vis, x, y, 1, h);
 
 	return 0;

@@ -47,7 +47,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 {
 	int err;
 
-	GGIDPRINT("generic-ramdac: Init.\n");
+	DPRINT("generic-ramdac: Init.\n");
 
 	vis->palette = malloc(256*sizeof(ggi_color));
 	if (vis->palette == NULL) return GGI_ENOMEM;

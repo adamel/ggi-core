@@ -34,7 +34,7 @@ int GGI_X_drawline_slave(ggi_visual *vis,int x1, int y1, int x2, int y2)
 	int dummy;
 	priv = GGIX_PRIV(vis);
 
-	LIBGGI_ASSERT(priv->slave->opdraw->drawline != NULL, "Null pointer bug");
+	LIB_ASSERT(priv->slave->opdraw->drawline != NULL, "Null pointer bug");
 
         priv->slave->opdraw->drawline(priv->slave, x1, y1, x2, y2);
 	if (!_ggi_clip2d(vis,&x1,&y1,&x2,&y2,&dummy,&dummy)) return GGI_OK;
@@ -47,7 +47,7 @@ int GGI_X_drawline_slave_draw(ggi_visual *vis, int x1, int y1, int x2, int y2)
 	ggi_x_priv *priv;
 	priv = GGIX_PRIV(vis);
 
-	LIBGGI_ASSERT(priv->slave->opdraw->drawline != NULL, "Null pointer bug");
+	LIB_ASSERT(priv->slave->opdraw->drawline != NULL, "Null pointer bug");
 
         priv->slave->opdraw->drawline(priv->slave, x1, y1, x2, y2);
 	y1 = (y1 + LIBGGI_VIRTY(vis) * vis->w_frame_num);

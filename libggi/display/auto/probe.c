@@ -73,7 +73,7 @@ ggi_visual_t _GGI_auto_findOptimalTarget(ggi_auto_priv *priv)
 				_ggi_setup_display(display, target, sizeof(display));
 
 				if (target->probe->option[j] != NULL) {
-					GGIDPRINT("display-auto: option = %s\n",
+					DPRINT("display-auto: option = %s\n",
 						target->probe->option[j]);
 
 					ggstrlcat(display, ":", sizeof(display));

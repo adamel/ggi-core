@@ -111,7 +111,7 @@ GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 	GGIGII ggigii;
 	gg_option options[NUM_OPTS];
 
-	GGIDPRINT("DirectX-target starting\n");
+	DPRINT("DirectX-target starting\n");
 
 	memcpy(options, optlist, sizeof(options));
 
@@ -201,7 +201,7 @@ GGIopen(ggi_visual * vis, struct ggi_dlhandle *dlh,
 
 		inp = giiOpen("directx", &ggigii, NULL);
 		if (inp == NULL) {
-			GGIDPRINT_MISC("Unable to open directx inputlib\n");
+			DPRINT_MISC("Unable to open directx inputlib\n");
 			GGIclose(vis, dlh);
 			err = GGI_ENODEVICE;
 			goto err3;

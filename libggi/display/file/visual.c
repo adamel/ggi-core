@@ -57,7 +57,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	double fltime;
 	int err = GGI_ENOMEM;
 
-	GGIDPRINT_MISC("display-file: coming up (filename='%s').\n", args);
+	DPRINT_MISC("display-file: coming up (filename='%s').\n", args);
 
 	if (!args || !args[0]) {
 		fprintf(stderr, "display-file: Missing filename.\n");
@@ -132,7 +132,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_file_priv *priv = FILE_PRIV(vis);
 
-	GGIDPRINT_MISC("display-file: going down.\n");
+	DPRINT_MISC("display-file: going down.\n");
 
 	if (priv->fb_ptr != NULL) {
 		GGI_file_resetmode(vis);

@@ -175,7 +175,7 @@ union ggi_accel {
 			a->t.current = 0;               \
 			touch -= ts;                    \
 		}                                       \
-		GGIDPRINT("touching 0x%.8x", touch*4);  \
+		DPRINT("touching 0x%.8x", touch*4);  \
 		a->t.buffer[touch] = 1;                 \
 	}                                               \
 	else if (a->t.current >= ts) {                  \

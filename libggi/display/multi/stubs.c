@@ -38,7 +38,7 @@ void GGI_multi_gcchanged(ggi_visual *vis, int mask)
 	ggi_multi_priv *priv = GGIMULTI_PRIV(vis);
 	MultiVis *cur;
 
-	GGIDPRINT("display-multi: GCCHANGED %d\n", mask);
+	DPRINT("display-multi: GCCHANGED %d\n", mask);
 
 	GG_SLIST_FOREACH(cur, &priv->vis_list, visuals) {
 		ggi_gc *gc = LIBGGI_GC(vis);

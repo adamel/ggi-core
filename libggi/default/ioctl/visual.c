@@ -56,7 +56,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
  	if (mygc == MAP_FAILED) mygc = NULL;
 	else LIBGGI_GC(visual) = mygc;
-	GGIDPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
+	DPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
 #endif
 	/* This is only an "override library". It will try to override
 	 * functions which it thinks the Accelerator can do better.

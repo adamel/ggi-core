@@ -88,7 +88,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	gii_input *inp;
 	int err;
 	
-	GGIDPRINT("GLIDE-lib starting\n");
+	DPRINT("GLIDE-lib starting\n");
 
 	if (args != NULL) {
 		currentcard = strtol(args, NULL, 0);

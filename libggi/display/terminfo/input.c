@@ -41,7 +41,7 @@
 
 static int translate_key(int key, uint32 *modifiers)
 {
-	GGIDPRINT("terminfo: TRANSLATEKEY %04x\n", key);
+	DPRINT("terminfo: TRANSLATEKEY %04x\n", key);
 
 	*modifiers = 0;
 

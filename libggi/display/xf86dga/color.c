@@ -41,7 +41,7 @@ int GGI_xf86dga_setPalette(ggi_visual * vis, size_t start, size_t size,
 
 	size_t end = start + size;
 
-	GGIDPRINT_COLOR
+	DPRINT_COLOR
 	    ("GGI_xf86dga_setPalette(%p, %d, %d, {%d, %d, %d}) called\n",
 	     vis, start, size, colormap->r, colormap->g, colormap->b);
 
