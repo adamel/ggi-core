@@ -40,12 +40,12 @@
 #include "../common/parse-options.inc"
 
 
-int _GGI_fbdev_resetmode(ggi_visual *vis);
+extern int _GGI_fbdev_resetmode(ggi_visual *vis);
 
 static ggi_option fbdev_options[2] = 
 {
-	{ "-mouse",    "none" },
-	{ "-joystick", "none" }
+	{ "mouse",    "none" },
+	{ "joystick", "none" }
 };
 
 int GGIdlinit(ggi_visual *vis, const char *args)
@@ -78,7 +78,9 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	}
 	
 	if (args) {
-		if (_GGIparseoptions((char *)args, fbdev_options, 2)==NULL) {
+		args = _GGIparseoptions((char *)args, fbdev_options, 2);
+
+		if (args == NULL) {
 			
 			fprintf(stderr, "display-fbdev: error in "
 				"arguments.\n");
@@ -180,12 +182,6 @@ int GGIdlcleanup(ggi_visual *vis)
 
 int GGI_fbdev_flush(ggi_visual *vis)
 {
-	/* !!! Call GGIpollevent here.  This is so that stupid
-	 * applications (or maybe very slow ones :) that don't call
-	 * GGIpollevent very often (but *do* call ggiFlush) don't
-	 * prevent console switching.
-	 */
-	 
 	return 0;
 }
 
