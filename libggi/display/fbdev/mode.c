@@ -160,12 +160,16 @@ ggimode2var(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 
 
 static void
-var2ggimode(ggi_visual *vis, struct fb_var_screeninfo *var, ggi_mode *mode)
+var2ggimode(ggi_visual *vis, struct fb_var_screeninfo *var, ggi_mode *mode,
+	    int frames)
 {
 	mode->visible.x = var->xres;
 	mode->visible.y = var->yres;
 	mode->virt.x = var->xres_virtual;
 	mode->virt.y = var->yres_virtual;
+	if (frames) {
+		mode->virt.y /= frames;
+	}
 	if (var->bits_per_pixel == 0) {
 		mode->graphtype = GT_TEXT16;
 		return;
@@ -189,10 +193,11 @@ var2ggimode(ggi_visual *vis, struct fb_var_screeninfo *var, ggi_mode *mode)
 #define SKIPWHITE(ptr) while(*(ptr)==' '||*(ptr)=='\t'||*(ptr)=='\n'){(ptr)++;}
 
 static int
-get_timing(ggi_visual *vis, struct fb_var_screeninfo *var)
+get_timing(ggi_visual *vis, struct fb_var_screeninfo *var, int frames)
 {
 	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	struct ggi_fbdev_timing *timing, *besttiming;
+	int ret = 1;
 
 	/* Scan for the wanted mode.
 	 */
@@ -207,33 +212,53 @@ get_timing(ggi_visual *vis, struct fb_var_screeninfo *var)
 			     var->xres_virtual == 0)) {
 				/* yres_virtual doesn't matter. */
 				GGIDPRINT_MODE("display-fbdev: found exact match.\n");
+				ret = 0;
 				goto found_mode;
 			}
 			if (timing->bits_per_pixel == var->bits_per_pixel ||
 			    var->bits_per_pixel == FB_BPP_AUTO) {
 				GGIDPRINT_MODE("display-fbdev: found match with xres_virtual = %d.\n",
 					       timing->xres_virtual);
+				ret = 0;
 				besttiming = timing;
-			} else if (besttiming == NULL) {
-				GGIDPRINT_MODE("display-fbdev: found first match.\n");
+			} else if (besttiming == NULL || ret == 1) {
+				GGIDPRINT_MODE("display-fbdev: found first match (exact res) %dx%d.\n",
+					       timing->xres, timing->yres);
+				ret = 0;
+				besttiming = timing;
+			}
+		} else if ((timing->xres >= var->xres || var->xres == 0) &&
+			   (timing->yres >= var->yres || var->yres == 0)) {
+			if (besttiming == NULL) {
+				GGIDPRINT_MODE("display-fbdev: found first match (bigger res) %dx%d.\n",
+					       timing->xres, timing->yres);
+				ret = 1;
+				besttiming = timing;
+			} else if (timing->xres <= besttiming->xres &&
+				   timing->yres <= besttiming->yres &&
+				   ret == 1) {
+				GGIDPRINT_MODE("display-fbdev: found better match (bigger res) %dx%d.\n",
+					       timing->xres, timing->yres);
+				ret = 1;
 				besttiming = timing;
 			}
 		}
 		timing = timing->next;
 	}
 	if (besttiming) {
-		GGIDPRINT_MODE("display-fbdev: Using best match.\n");
 		timing = besttiming;
+		GGIDPRINT_MODE("display-fbdev: Using best match %dx%d.\n",
+			       timing->xres, timing->yres);
 		goto found_mode;
 	}
 
 	return GGI_ENOTFOUND;
 
   found_mode:
-	if (var->xres == 0) var->xres = timing->xres;
-	if (var->yres == 0) var->yres = timing->yres;
+	var->xres = timing->xres;
+	var->yres = timing->yres;
 	if (var->xres_virtual == 0) var->xres_virtual = timing->xres_virtual;
-	if (var->yres_virtual == 0) var->yres_virtual = var->yres;
+	if (var->yres_virtual == 0) var->yres_virtual = var->yres * frames;
 	if (var->bits_per_pixel == FB_BPP_AUTO) {
 		var->bits_per_pixel = timing->bits_per_pixel;
 	}
@@ -248,7 +273,7 @@ get_timing(ggi_visual *vis, struct fb_var_screeninfo *var)
 	var->sync         = timing->sync;
 	var->vmode        = timing->vmode;
 
-	return 0;
+	return ret;
 }
 
 
@@ -617,7 +642,7 @@ do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 	ggi_graphtype gt = mode->graphtype;
 	ggi_mode oldmode = *mode;
 	int maxframes;
-	int err = 0;
+	int err = 0, ret;
 
 	/* Handle GGI_AUTO first */
 	if (gt == GT_AUTO) {
@@ -691,14 +716,17 @@ do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 	ggimode2var(vis, mode, var);
 
 	/* Try to get the timing from the standard database */
-	if (get_timing(vis, var)) {
+	ret = get_timing(vis, var, mode->frames);
+	if (ret < 0) {
 		GGIDPRINT_MODE("display-fbdev: unable to find timing for mode\n");
 		if (priv->need_timings &&
 		    (var->xres != priv->orig_var.xres ||
 		     var->yres != priv->orig_var.yres)) {
-			var2ggimode(vis, &priv->orig_var, mode);
+			var2ggimode(vis, &priv->orig_var, mode, mode->frames);
 			return -1;
 		}
+	} else if (ret != 0) {
+		err = -1;
 	}
 
 	/* Just check the mode */
@@ -710,7 +738,7 @@ do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 		err = -1;
 	}
 
-	var2ggimode(vis, var, mode);
+	var2ggimode(vis, var, mode, mode->frames);
 
 	if ((oldmode.visible.x && mode->visible.x != oldmode.visible.x) ||
 	    (oldmode.visible.y && mode->visible.y != oldmode.visible.y) ||
