@@ -23,11 +23,8 @@
 ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
-	if (LIBGGI_MODE(vis)->graphtype != GT_8BIT) {
-		return ((col->r >> xhook->red_shift) & xhook->red_mask)
-			| ((col->g >> xhook->green_shift) & xhook->green_mask)
-			| ((col->b >> xhook->blue_shift) & xhook->blue_mask);
-	} else {
+
+	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_INDEXED) {
 /* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
  * and the measure for "closest" isn't well defined for RGB anyway.
  */
@@ -57,6 +54,12 @@ ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 			   col->r,col->g,col->b
 			);
 		return closest;
+	} else {
+#define DOSHIFT(val,shift) (((shift) < 0) ? ((ggi_pixel)val) << -(shift) : ((ggi_pixel)val) >> (shift))
+		return (DOSHIFT(col->r,xhook->red_shift) & xhook->red_mask)
+			| (DOSHIFT(col->g,xhook->green_shift) & xhook->green_mask)
+			| (DOSHIFT(col->b,xhook->blue_shift) & xhook->blue_mask);
+#undef DOSHIFT
 	}
 }
 
