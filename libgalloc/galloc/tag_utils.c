@@ -109,9 +109,9 @@ int ggiGAHasAttachedSeeAboves(ggiGA_resource_list list,
 
 
 
-/* Find last resource before "handle" in "reslist" with the same type and 
- * tag as "handle" has.  This function has asserts that 
- * flag suspicious calls from API functions, so if you need it for other
+/* Find last resource before "handle" in "reslist" with the same 
+ * tag as "handle" has.  This function has asserts that flag 
+ * suspicious calls from API functions, so if you need it for other
  * purposes, dup it.
  */
 ggiGA_resource_handle ggiGAFindPrevTag(ggiGA_resource_list reslist,
@@ -288,32 +288,30 @@ int ggiGAGetTag(ggiGA_resource_handle handle)
 int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle)
 {
         ggiGA_resource_handle current = NULL;
-	int tag, maxtag;
+	int tag;
 	int rc;
 
 	LIB_ASSERT(handle != NULL);
 	LIB_ASSERT(reslist != NULL);
 
-        current = reslist;
-	maxtag = tag = ggiGAGetTag(current);
-        while (current != NULL) {
-
-                current = ggiGAFindNextTag(reslist, current);
-
-		tag = ggiGAGetTag(current);
-		if (tag > maxtag) maxtag = tag;
-        }       /* if */
+	for (tag = 1; (tag & GA_STATE_TAG_MASK == tag); tag++) {
+        	current = reslist;
+		while (current != NULL) {
+			if (tag == ggiGAGetTag(current)) continue;
+			current = current->next;
+		}	/* while */
+        }       /* for */
 
         LIB_ASSERT(current == NULL);
 
 	maxtag++;
-	if ((maxtag & GA_STATE_TAG_MASK) != maxtag) {
+	if ((tag & GA_STATE_TAG_MASK) != tag) {
 		/* no more tags available */
 		return 0;
 	}	/* if */
 
-	rc = ggiGASetTag(handle, maxtag);
+	rc = ggiGASetTag(handle, tag);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	return maxtag;
+	return tag;
 }	/* ggiSetAutoTag */
