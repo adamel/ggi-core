@@ -343,7 +343,7 @@ unset ac_cv_func_select
 AC_CHECK_FUNCS(select pipe dlopen fcntl signal sigaction		\
 	readlink sched_yield inet_aton strncat strncpy snprintf		\
 	NSCreateObjectFileImageFromFile NSDestroyObjectFileImage	\
-	atexit on_exit)
+	atexit on_exit connect gethostbyname)
 
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
@@ -419,6 +419,18 @@ select(1, NULL, NULL, NULL, NULL);
     AC_MSG_RESULT(yes),
     AC_MSG_RESULT(no))
   LIBS="$SAVELIBS"
+fi
+
+if test "x$ac_cv_func_connect" = "xyes"; then
+  AC_CHECK_LIB(c, connect, ,
+    AC_CHECK_LIB(socket,connect,NETLIBS="$NETLIBS -lsocket")
+  )
+fi
+
+if test "x$ac_cv_func_gethostbyname" = "xyes"; then
+  AC_CHECK_LIB(c, gethostbyname, ,
+    AC_CHECK_LIB(nsl,gethostbyname,NETLIBS="$NETLIBS -lnsl")
+  )
 fi
 
 if test "x$ac_cv_func_nanosleep" = "xno"; then
