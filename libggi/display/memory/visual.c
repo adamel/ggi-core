@@ -91,8 +91,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	memcpy(options, optlist, sizeof(options));
 
-	LIBGGI_FD(vis)=-1;
-
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
 	GGIDPRINT("display-memory coming up.\n");
