@@ -1,3 +1,10 @@
+1999-03-18 Andreas Beck [becka@ggi-project.org]
+
+	* Added name-mangling for GII_INPUT* variables.
+	* Removed GII_FILTER* variables due to changes in LibGII
+	* Worked around a strange dynamic linker problem by first closing
+	  GII, then the rendering visual DLLs.
+
 1999-03-15 Steve Cheng [steve@ggi-project.org]
 
 	* doc/man/ggiSetColorfulPalette, doc/man/ggiSetPalette, doc/man/Makefile.am, doc/docbook/libggi-api.sgml

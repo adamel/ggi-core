@@ -167,11 +167,11 @@ void ggiPanic(const char *format,...)
  */
 static void mangle_variable(char *str)
 {
-	while(*str) {
-		*str= ( ( *str>='a' && *str<='z' ) || 
-			( *str>='A' && *str<='Z' ) ||
-			( *str>='0' && *str<='9' ) ) ? *str : '_';
-		str++;
+	for(;*str;str++) {
+		/**/ if ( ( *str>='A' && *str<='Z' ) ||
+			  ( *str>='0' && *str<='9' ) ) continue;
+		else if (   *str>='a' && *str<='z' ) *str+='A'-'a';
+		else *str='_';
 	}
 }
 

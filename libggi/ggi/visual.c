@@ -275,10 +275,10 @@ ggi_visual *_ggiNewVisual(void)
 
 void _ggiDestroyVisual(ggi_visual *vis)
 {
-	_ggiCloseDL(vis,~0);
 	if (vis->input) {
 		giiClose(vis->input);
 	}
+	_ggiCloseDL(vis,~0);
 	free(vis->opdisplay);
 	free(vis->opcolor);
 	free(vis->opdraw);
