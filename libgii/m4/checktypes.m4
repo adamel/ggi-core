@@ -8,7 +8,6 @@ AC_CHECK_SIZEOF(short, 2)
 AC_CHECK_SIZEOF(int, 4)
 AC_CHECK_SIZEOF(long, 4)
 AC_CHECK_SIZEOF(long long, 8)
-AC_CHECK_SIZEOF(__int64)
 
 if test "x$cross_compiling" = "xyes"; then
   AC_MSG_WARN([
