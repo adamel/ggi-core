@@ -108,8 +108,7 @@ void _ggi_x_build_vilist(ggi_visual *vis)
 {
 	int viidx, more;
 	int nvisuals;
-	ggi_x_priv *priv;
-	priv = LIBGGI_PRIVATE(vis);
+	ggi_x_priv *priv = GGIX_PRIV(vis);
 
 	nvisuals = priv->nvisuals;
 	for (viidx = 0; viidx < priv->nvisuals; viidx++) {

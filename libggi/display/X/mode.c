@@ -56,7 +56,7 @@ static int GGI_X_checkmode_internal(ggi_visual *vis, ggi_mode *tm, int *viidx)
 
 	LIBGGI_APPASSERT(vis != NULL, "GGIcheckmode: vis == NULL");
 
-	priv = LIBGGI_PRIVATE(vis);
+	priv = GGIX_PRIV(vis);
 
 	best = NULL;
 	w = h = idx = 0;
