@@ -151,7 +151,7 @@ Scene3D	the_scene={
 
 Vector3D eyepos={0,0,-1000};
 
-void Matrix_times_Vector(double *mat, double *vec, double *result)
+void inline Matrix_times_Vector(double *mat, double *vec, double *result)
 {
 	int x,y;
 	for(x=0;x<3;x++) {
@@ -162,7 +162,7 @@ void Matrix_times_Vector(double *mat, double *vec, double *result)
 	}
 }
 
-void Matrix_times_Matrix(double *mat, double *mat2)
+void inline Matrix_times_Matrix(double *mat, double *mat2)
 {
 	int x,y,z;
 	double result[9];
@@ -176,7 +176,7 @@ void Matrix_times_Matrix(double *mat, double *mat2)
 	memcpy(mat,result,sizeof(result));
 }
 
-double Matrix_Deter(double *mat)
+double inline Matrix_Deter(double *mat)
 {
 	return  mat[0+3*0]*mat[1+3*1]*mat[2+3*2]
 	+	mat[1+3*0]*mat[2+3*1]*mat[0+3*2]
@@ -187,52 +187,52 @@ double Matrix_Deter(double *mat)
 	;
 }
 
-double Vector_Length(double *vec)
+double inline Vector_Length(double *vec)
 {
 	return  sqrt(vec[0]*vec[0]+vec[1]*vec[1]+vec[2]*vec[2]);
 }
 
-void Vector_VecProd(double *in1,double *in2,double *out)
+void inline Vector_VecProd(double *in1,double *in2,double *out)
 {
 	out[0]= in1[1]*in2[2]-in1[2]*in2[1];
 	out[1]= in1[2]*in2[0]-in1[0]*in2[2];
 	out[2]= in1[0]*in2[1]-in1[1]*in2[0];
 }
 
-double Vector_ScalarProd(double *in1,double *in2)
+double inline Vector_ScalarProd(double *in1,double *in2)
 {
 	return in1[0]*in2[0]+in1[1]*in2[1]+in1[2]*in2[2];
 }
 
-void Vector_Subtract(double *in1,double *in2,double *out)
+void inline Vector_Subtract(double *in1,double *in2,double *out)
 {
 	out[0]= in1[0]-in2[0];
 	out[1]= in1[1]-in2[1];
 	out[2]= in1[2]-in2[2];
 }
 
-void Vector_Add(double *in1,double *in2,double *out)
+void inline Vector_Add(double *in1,double *in2,double *out)
 {
 	out[0]= in1[0]+in2[0];
 	out[1]= in1[1]+in2[1];
 	out[2]= in1[2]+in2[2];
 }
 
-void Vector_Scale(double scale,double *in1,double *out)
+void inline Vector_Scale(double scale,double *in1,double *out)
 {
 	out[0]= in1[0]*scale;
 	out[1]= in1[1]*scale;
 	out[2]= in1[2]*scale;
 }
 
-void transform_point(double *mat,Point3D *in,Point3D *out)
+void inline transform_point(double *mat,Point3D *in,Point3D *out)
 {
 	Matrix_times_Vector(mat,in->origin,out->origin);
 	out->projected[0]=out->origin[0]*(out->origin[2]+eyepos[2])/eyepos[2]+vissizex/2;	/* Fixme - perspective */
 	out->projected[1]=out->origin[1]*(out->origin[2]+eyepos[2])/eyepos[2]+vissizey/2;
 }
 
-void normvec_poly(Polygon3D *poly)
+void inline normvec_poly(Polygon3D *poly)
 {
 	Vector3D v1,v2;
 	Vector_Subtract(poly->points[1].origin,poly->points[0].origin,v1);
@@ -240,14 +240,14 @@ void normvec_poly(Polygon3D *poly)
 	Vector_VecProd (v1,v2,poly->normal);
 }
 
-void visible_poly(Polygon3D *poly)
+void inline visible_poly(Polygon3D *poly)
 {
 	Vector3D view;
 	Vector_Subtract(poly->middle,eyepos,view);
 	poly->visible=Vector_ScalarProd(view,poly->normal);
 }
 
-void midvec_poly(Polygon3D *poly)
+void inline midvec_poly(Polygon3D *poly)
 {
 	int x;
 	poly->middle[0]=poly->middle[1]=poly->middle[2]=0.0;
@@ -395,19 +395,19 @@ void doblit(Polygon3D *poly,int transp)
 			patyadd=(max.paty-min.paty)/xx;
 			min.patx+=FP_HALF;
 			min.paty+=FP_HALF;
-			for(xx=min.xpos;xx<=max.xpos;xx++,
+			for(x=min.xpos;x<=max.xpos;x++,
 						min.patx+=patxadd,
 						min.paty+=patyadd) {
-				if (xx<0) continue;
-				if (xx>vissizex) break;
+				if (x<0) continue;
+				if (x>vissizex) break;
 				if ((pixel=poly->texture->mapper((min.patx>>FP_SHIFT),(min.paty>>FP_SHIFT),poly->texture))||!transp)
-					ggiPutPixel(vis,xx,y,pixel);
+					ggiPutPixel(vis,x,y,pixel);
 			}
 		}
 	}
 }
 
-void turn_add(int ax1,int ax2,double degree)
+void inline turn_add(int ax1,int ax2,double degree)
 {
 	Matrix3D turnit;
 	memset(turnit,0,sizeof(turnit));
@@ -419,13 +419,13 @@ void turn_add(int ax1,int ax2,double degree)
 	Matrix_times_Matrix((double *)speed,(double *)turnit);
 }
 
-void scale(double fac)
+void inline scale(double fac)
 {
 	int x;
 	for(x=0;x<9;x++) ((double *)speed)[x]*=fac;
 }
 
-void stop_speed(void)
+void inline stop_speed(void)
 {
 	memset(speed,0,sizeof(speed));
 	speed[0][0]=speed[1][1]=speed[2][2]=1.0;
