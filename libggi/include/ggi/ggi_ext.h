@@ -28,15 +28,14 @@
 
 #include <ggi/ggi.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
 
-#ifndef _BUILDING_LIBGGI
+#ifndef _INTERNAL_LIBGGI
 typedef void *ggi_lib_id;
 #endif
 
 typedef int ggi_extid;	/* Don't rely on that ! */
+
+__BEGIN_DECLS
 
 ggi_extid    ggiExtensionRegister(char *name, int size,
 			int (*paramchange)(ggi_visual_t,int whatchanged));
@@ -46,8 +45,6 @@ int	     ggiExtensionDetach(ggi_visual_t vis,ggi_extid id);
 ggi_lib_id   ggiExtensionLoadDL(ggi_visual_t vis, const char *filename,
 				const char *args, void *argptr);
 
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
+__END_DECLS
 
 #endif /* _GGI_GGI_EXT_H */

@@ -3,8 +3,7 @@
 
    LibGGI internal functions and macros
 
-   ??? Add yourself in ???
-   Copyright (C) 1998	Marcus Sundberg		[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -29,7 +28,7 @@
 #ifndef _GGI_INTERNAL_H
 #define _GGI_INTERNAL_H
 
-#define _BUILDING_LIBGGI
+#define _INTERNAL_LIBGGI
 
 #include <ggi/types.h>
 #include <ggi/internal/gii.h>
@@ -42,6 +41,15 @@
  Library internal functions and variables
 ******************************************************************************
 */
+
+__BEGIN_DECLS
+
+/* Exported variables */
+#ifdef BUILDING_LIBGGI
+extern void     *_ggi_global_lock;
+#else
+IMPORTVAR void  *_ggi_global_lock;
+#endif
 
 /* conf.c */
 extern void *_ggiConfigHandle;
@@ -63,9 +71,6 @@ void _ggiCloseDL(ggi_visual *vis,ggi_uint types);
 ggi_dlhandle *_ggiAddDL(ggi_visual *, const char *drv, const char *args,
 			void *argptr,int type);
 void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
-
-/* init.c */
-extern void *_ggi_global_lock;
 
 /* internal.c */
 int _ggi_mask2shift(uint32 mask);
@@ -101,6 +106,8 @@ void _ggiZapMode(ggi_visual *vis,ggi_uint types);
 ggi_visual *_ggiNewVisual(void);
 void _ggiDestroyVisual(ggi_visual *vis);
 
+__END_DECLS
+
 
 /*
 ******************************************************************************
@@ -120,10 +127,11 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 #define LIBGGIIdleAccel(vis)		(vis->opdisplay->idleaccel(vis))
 
+
 /*
 ******************************************************************************
  Macros to access members of LibGGI structures.
- Please use these instead of directly reference the members.
+ Please use these instead of directly referencing the members.
 ******************************************************************************
 */
 

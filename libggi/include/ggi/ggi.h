@@ -3,11 +3,11 @@
 
    LibGGI API header file
 
-   Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
-   Copyright (C) 1997 Steffen Seeger	[seeger@ggi-project.org]
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
-   Copyright (C) 1998 Andrew Apted      [andrew@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan		[jmcc@ggi-project.org]
+   Copyright (C) 1997 Steffen Seeger		[seeger@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted		[andrew@ggi-project.org]
+   Copyright (C) 1998 Andreas Beck		[becka@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -37,14 +37,10 @@
 
 #include <stdio.h>     /* need FILE for ggiFPrintMode */
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
 /* Do we need double here? */
 typedef double ggi_float;
 
-#ifndef _BUILDING_LIBGGI
+#ifndef _INTERNAL_LIBGGI
 typedef void *ggi_visual_t;
 typedef void *ggi_resource_t;
 #endif
@@ -233,9 +229,11 @@ typedef struct {
 #define GGI_PF_HAM		0x04
 #define GGI_PF_EXTENDED		0x08
 
-/***************************************************************
- * DirectBuffer
- ***************************************************************/
+/*
+******************************************************************************
+ DirectBuffer
+******************************************************************************
+*/
 
 typedef enum {
 	blPixelLinearBuffer,
@@ -305,11 +303,6 @@ typedef struct {
 	} buffer;
 } ggi_directbuffer;
 
-/* DB functions
-*/
-int  ggiDBGetNumBuffers(ggi_visual_t vis);
-const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum);
-
 
 /*
 ******************************************************************************
@@ -321,25 +314,13 @@ const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum);
 #define GGI_ACTYPE_READ		(1<<0)
 #define GGI_ACTYPE_WRITE	(1<<1)
 
-/* API functions */
-#define ggiResourceAcquire(res, actype) \
-	(((res) == NULL) ? 0 : ggiResourceFastAcquire((res), (actype)))
-
-#define ggiResourceRelease(res) \
-	(((res) == NULL) ? 0 : ggiResourceFastRelease((res)))
-                        
-#define ggiResourceMustAcquire(res)	((res) != NULL)
-
-int ggiResourceFastAcquire(ggi_resource_t res, uint32 actype);
-
-int ggiResourceFastRelease(ggi_resource_t res);
-
 
 /*
 ******************************************************************************
- libGGI function definitions 
+ LibGGI function definitions 
 ******************************************************************************
 */
+__BEGIN_DECLS
 
 /* Enter and leave the library
  */ 
@@ -347,33 +328,44 @@ int  ggiInit(void);
 int  ggiExit(void);
 void ggiPanic(const char *format,...);
 
-/* Open a new display - use display `NULL' for the current
- * virtual terminal
+/* Open a new visual - use display `NULL' for the default visual
  */
 ggi_visual_t ggiOpen(const char *display,...);
 int          ggiClose(ggi_visual_t vis);
 
-/* Get info 
+/* Get/Set info
  */
 int        ggiSetFlags(ggi_visual_t vis,ggi_flags flags);
 ggi_flags  ggiGetFlags(ggi_visual_t vis);
+#define ggiAddFlags(vis,flags)  \
+		ggiSetFlags((vis), ggiGetFlags((vis)) | (flags))
+#define ggiRemoveFlags(vis,flags)  \
+		ggiSetFlags((vis), ggiGetFlags((vis)) & ~(flags))
 const ggi_pixelformat *ggiGetPixelFormat(ggi_visual_t vis);
 
-#define ggiAddFlags(vis,flags)  \
-		ggiSetFlags((vis), ggiGetFlags(vis) | (flags))
-#define ggiRemoveFlags(vis,flags)  \
-		ggiSetFlags((vis), ggiGetFlags(vis) & ~(flags))
+/* DB functions
+ */
+int  ggiDBGetNumBuffers(ggi_visual_t vis);
+const ggi_directbuffer *ggiDBGetBuffer(ggi_visual_t vis, int bufnum);
+
+/* Resource functions
+ */
+#define ggiResourceAcquire(res, actype) \
+	(((res) == NULL) ? 0 : ggiResourceFastAcquire((res), (actype)))
+#define ggiResourceRelease(res) \
+	(((res) == NULL) ? 0 : ggiResourceFastRelease((res)))
+#define ggiResourceMustAcquire(res)	((res) != NULL)
+int ggiResourceFastAcquire(ggi_resource_t res, uint32 actype);
+int ggiResourceFastRelease(ggi_resource_t res);
 
 /* Library management
  */
-
 int ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments);
 #define GGI_CHG_APILIST 0x00000001
 int ggiIndicateChange(ggi_visual_t vis, int whatchanged);
 
 /* Mode management
  */
-
 int ggiSetMode(ggi_visual_t visual,ggi_mode *tm);
 int ggiGetMode(ggi_visual_t visual,ggi_mode *tm);
 int ggiCheckMode(ggi_visual_t visual,ggi_mode *tm);
@@ -396,24 +388,22 @@ int ggiSetSimpleMode(ggi_visual_t visual, int xsize, int ysize, int frames,
 int ggiCheckSimpleMode(ggi_visual_t visual, int xsize, int ysize, int frames,
 		       ggi_graphtype type, ggi_mode *md);
 
-/*
- * Mode input/output
+/* Print all members of the mode struct
  */
-int ggiSPrintMode(char * s, ggi_mode *m);
-int ggiFPrintMode(FILE * s, ggi_mode *m);
-#define ggiPrintMode(m) ggiFPrintMode(stdout,m)
-/* print all members of the mode struct */
+int ggiSPrintMode(char *s, ggi_mode *m);
+int ggiFPrintMode(FILE *s, ggi_mode *m);
+#define ggiPrintMode(m) ggiFPrintMode(stdout,(m))
 
-int ggiParseMode(const char * s, ggi_mode * m);
-/* fill a mode struct from the text string s */
+/* Fill a mode struct from the text string s
+ */
+int ggiParseMode(const char *s, ggi_mode *m);
 
-/*
- * Flush all pending operations to the display device
+
+/* Flush all pending operations to the display device
  */
 
 /* Normal flush */
 int ggiFlush(ggi_visual_t vis);
-
 /* Flush only the specified region if it would improve performance */
 int ggiFlushRegion(ggi_visual_t vis, int x, int y, int w, int h);
 
@@ -493,8 +483,8 @@ int ggiPutc(ggi_visual_t vis,int x,int y,char c);
 int ggiPuts(ggi_visual_t vis,int x,int y,const char *str);
 int ggiGetCharSize(ggi_visual_t vis,int *width,int *height);
 
-/* Event Handling */
-
+/* Event handling
+ */
 gii_event_mask	ggiEventPoll(ggi_visual_t vis, gii_event_mask mask,
 			     struct timeval *t);
 int 		ggiEventsQueued(ggi_visual_t vis, gii_event_mask mask);
@@ -506,17 +496,15 @@ int		ggiEventSend(ggi_visual_t vis, gii_event *ev);
 gii_input_t	ggiJoinInputs(ggi_visual_t vis, gii_input_t inp);
                           
 #define ggiAddEventMask(vis,mask)  \
-		ggiSetEventMask((vis), ggiGetEventMask(vis) | (mask))
+		ggiSetEventMask((vis), ggiGetEventMask((vis)) | (mask))
 #define ggiRemoveEventMask(vis,mask)  \
-		ggiSetEventMask((vis), ggiGetEventMask(vis) & ~(mask))
+		ggiSetEventMask((vis), ggiGetEventMask((vis)) & ~(mask))
 
 /* Convenience functions */
 
 int ggiKbhit(ggi_visual_t vis);
 int ggiGetc(ggi_visual_t vis);
 
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
+__END_DECLS
 
 #endif /* _GGI_GGI_H */
