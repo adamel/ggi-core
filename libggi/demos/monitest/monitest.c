@@ -405,14 +405,15 @@ int changeresmenu(void)
 			ggiPanic("Internal error, wrong menu selection");
 		}
 		/* try mode */
-		if (ggiCheckGraphMode(vis,xres,yres,xres,yres,
+		if (ggiCheckGraphMode(vis, xres, yres, GGI_AUTO, GGI_AUTO,
 				      graphtypes[gtindex],
-				      &suggmode,NULL)!=0){
+				      &suggmode,NULL) != 0){
 			/* failed */
 			sprintf(bottom,"mode set failed");
 		} else {
-			if (ggiSetGraphMode(vis,xres,yres,xres,yres,
-					    graphtypes[gtindex])!=0) {
+			if (ggiSetGraphMode(vis, xres, yres,
+					    GGI_AUTO, GGI_AUTO,
+					    graphtypes[gtindex]) != 0) {
 				fprintf(stderr,"Set may not fail!!\n");
 			} else {
 				sprintf(bottom,"mode set succeded");
@@ -497,8 +498,10 @@ int main(int argc,char **argv)
 	
 	if (argc==1) {
 		/*mo=ggiDefaultMode; gives the default, I wish it existed */
-		mo.virt.x=mo.virt.y=mo.visible.x=mo.visible.y=GGI_AUTO;
-		mo.frames=1 ; mo.graphtype=GT_AUTO;mo.dpp.x=mo.dpp.y=1;
+		mo.virt.x = mo.virt.y = mo.visible.x = mo.visible.y
+			= mo.frames = GGI_AUTO;
+		mo.graphtype = GT_AUTO;
+		mo.dpp.x = mo.dpp.y = 1;
 	} else if (argc==2){
 		ggiParseMode(argv[1],&mo);
 	}  else {
