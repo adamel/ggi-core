@@ -199,7 +199,7 @@ static int fkey_loadmap(const char *args,fkey_priv *priv) {
 	char fname[2048];
 	char appendstr[] = "/filter/keytrans";
 
-	if (args) return fkey_doload(args,priv);
+	if (args&&*args) return fkey_doload(args,priv);
 
 	dirname = ggGetUserDir();
 	if (strlen(dirname) + sizeof(appendstr) < 2048) {

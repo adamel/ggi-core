@@ -6,6 +6,9 @@ filterlib_LTLIBRARIES = keytrans.la
 keytrans_la_SOURCES = filter.c
 keytrans_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
 
+giiconfdatadir = @gii_confdir@/filter
+giiconfdata_DATA = keytrans
+
 filterlibdir = ${libdir}/ggi/filter
 
 EXTRA_DIST = EXPSYMS
