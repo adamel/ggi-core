@@ -1,13 +1,9 @@
 /* 
    Generic vertical lines.
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
-   Copyright (C) 1998 Andrew Apted - andrew@ggi-project.org
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1995 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -153,8 +149,6 @@ int L3_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 int L4_getvline(ggi_visual *vis, int x, int y, int h, void *buffer)
 {
 	uint32 *dest = (uint32 *) buffer;
-
-	ggi_pixel pix;
 
 	for (; h > 0; h--, y++) {
 
