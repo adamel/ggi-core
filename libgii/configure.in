@@ -285,7 +285,7 @@ if test "x$ac_cc_can_int64" = "xno"; then
   fi
 fi
 if test "x$ac_cc_can_int64" = "xno"; then
-  if test "$ac_cv_sizeof_long_LONG" = "8"; then
+  if test "$ac_cv_sizeof_long_long" = "8"; then
     GGI_64="long long"
     AC_CC_CAN_INT64
   fi
