@@ -671,7 +671,7 @@ main(int argc,char **argv)
 
 	if (parse_args(argc,argv)) return 1;
 
-	srandom(time(NULL));
+	srand(time(NULL));
 	if (ggiInit() != 0) {
 		fprintf(stderr, "%s: unable to initialize LibGGI, exiting.\n",
 			argv[0]);
