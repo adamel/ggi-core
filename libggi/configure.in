@@ -36,6 +36,7 @@ THREADFLAGS=""
 
 sublib_libs=""
 dynload_libs=""
+libc_malloc_hook="auto"
 
 dnl Targets
 build_x_target="auto"
@@ -498,6 +499,8 @@ dynload_libs="$dynload_libs -lc"; sublib_libs="-lc $sublib_libs")
 AC_CHECK_LIB(c, dlopen, foo=bar, \
   AC_CHECK_LIB(dl, dlopen, dynload_libs="$dynload_libs -ldl"))
 
+AC_CHECK_LIB(c, __malloc_hook, libc_malloc_hook="yes")
+
 dnl Add some debugging flags if we have gcc
 dnl if test "x$ac_cv_prog_CC" = "xgcc"; then
 dnl   CFLAGS="$CFLAGS -pedantic -Wall"
@@ -536,6 +539,10 @@ if test "x$use_threads" = "xpthread"; then
   AC_DEFINE(USE_THREADS)
   THREADLIBS="-lpthread"
   THREADFLAGS="-D_REENTRANT"
+fi
+
+if test "x$libc_malloc_hook" = "xyes"; then
+  AC_DEFINE(HAVE_MALLOC_HOOK)
 fi
 
 AC_CONFIG_HEADER(include/ggi/config.h)

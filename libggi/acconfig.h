@@ -4,6 +4,9 @@
 /* Define to use pthreads for locking */
 #undef USE_THREADS
 
+/* Define if your libc has a __malloc_hook */
+#undef HAVE_MALLOC_HOOK
+
 /* Define if you have the <ncurses.h> header file.  */
 #undef HAVE_NCURSES_H
 

@@ -46,7 +46,7 @@ static int            numextensions=0;
 static ggi_extension *_ggiExtension;
 
 
-#if defined(DEBUG) && __GLIBC__ >= 2
+#if defined(DEBUG) && __GLIBC__ >= 2 && defined(HAVE_MALLOC_HOOK)
 #define HAVE_GGIMEMDEBUG
 #include <signal.h>
 #include <malloc.h>
