@@ -99,10 +99,10 @@ int GGI_aa_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 	}
 	
 	aa_renderpalette(priv->context, priv->pal, &aa_defrenderparams, 
-		x / AA_SCRTOPIXEL_XMULT,
-		y / AA_SCRTOPIXEL_YMULT,
-		(x + w) / AA_SCRTOPIXEL_XMULT,
-		(y + h) / AA_SCRTOPIXEL_YMULT);
+		x / AA_SCRMULT_X,
+		y / AA_SCRMULT_Y,
+		(x + w + AA_SCRMULT_X-1) / AA_SCRMULT_X,
+		(y + h + AA_SCRMULT_Y-1) / AA_SCRMULT_Y);
 	aa_flush(priv->context);
 
 	ggUnlock(priv->aalock);
@@ -174,19 +174,42 @@ int _GGIcursorycheckmode(ggi_visual *vis, ggi_mode *tm)
 	 *  2. vis=virt=somevalue
 	 */
 	
-	if(tm->visible.x==GGI_AUTO)
+	if(tm->visible.x==GGI_AUTO) {
+		/* Round up to fit screen resolution */
+		if(tm->virt.x != GGI_AUTO && tm->virt.x % AA_SCRMULT_X) {
+			err = -1;
+			tm->virt.x = AA_SCRMULT_X*(tm->virt.x/AA_SCRMULT_X+1);
+		}
+
 		tm->visible.x = tm->virt.x;
-	else {
+	} else {
 		if(tm->virt.x!=tm->visible.x && tm->virt.x!=GGI_AUTO)
 			err = -1;
+
+		if(tm->visible.x % AA_SCRMULT_X) {
+			err = -1;
+			tm->visible.x = AA_SCRMULT_X*(tm->visible.x/AA_SCRMULT_X+1);
+		}
+		
 		tm->virt.x = tm->visible.x;
 	}
 			
-	if(tm->visible.y==GGI_AUTO)
+	if(tm->visible.y==GGI_AUTO) {
+		if(tm->virt.y != GGI_AUTO && tm->virt.y % AA_SCRMULT_Y) {
+			err = -1;
+			tm->virt.y = AA_SCRMULT_Y*(tm->virt.y/AA_SCRMULT_Y+1);
+		}
+
 		tm->visible.y = tm->virt.y;
-	else {
+	} else {
 		if(tm->virt.y!=tm->visible.y && tm->virt.y!=GGI_AUTO)
 			err = -1;
+		
+		if(tm->visible.y % AA_SCRMULT_Y) {
+			err = -1;
+			tm->visible.y = AA_SCRMULT_Y*(tm->visible.y/AA_SCRMULT_Y+1);
+		}
+		
 		tm->virt.y = tm->visible.y;
 	}
 
@@ -227,7 +250,7 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 		ap.minwidth =
 		ap.maxwidth = 
 #endif
-		tm->visible.x / AA_SCRTOPIXEL_XMULT;
+		tm->visible.x / AA_SCRMULT_X;
 	}
 	if(tm->visible.y != GGI_AUTO) {
 		ap.height = 
@@ -235,7 +258,7 @@ int GGI_aa_setmode(ggi_visual *vis,ggi_mode *tm)
 		ap.minheight =
 		ap.maxheight = 
 #endif
-		tm->visible.y / AA_SCRTOPIXEL_YMULT;
+		tm->visible.y / AA_SCRMULT_Y;
 	}
 
 	priv->context = aa_autoinit(&ap);
@@ -310,10 +333,10 @@ int GGI_aa_checkmode(ggi_visual *vis,ggi_mode *tm)
 		aa_context *c;
 
 		if(tm->visible.x != GGI_AUTO) 
-			ap.width = tm->visible.x / AA_SCRTOPIXEL_XMULT;
+			ap.width = tm->visible.x / AA_SCRMULT_X;
 		
 		if(tm->visible.y != GGI_AUTO)
-			ap.height = tm->visible.y / AA_SCRTOPIXEL_YMULT;
+			ap.height = tm->visible.y / AA_SCRMULT_Y;
 		
 		c = aa_autoinit(&ap);
 		if(c) {
@@ -323,8 +346,8 @@ int GGI_aa_checkmode(ggi_visual *vis,ggi_mode *tm)
 		} else {
 			GGIDPRINT_MODE("display-aa: checkmode: aa_autoinit failed\n");
 			/* Last ditch attempt */
-			nx = 80*AA_SCRTOPIXEL_XMULT;
-			ny = 25*AA_SCRTOPIXEL_YMULT;
+			nx = 80*AA_SCRMULT_X;
+			ny = 25*AA_SCRMULT_Y;
 		}
 	}
 

@@ -50,8 +50,9 @@ giifunc_sendevent	GII_aa_sendevent;
 
 #define AA_PRIV(vis) ((ggi_aa_priv *)LIBGGI_PRIVATE(vis))
 
-#define AA_SCRTOPIXEL_XMULT 2
-#define AA_SCRTOPIXEL_YMULT 2
+/* Multiply screen coordinates by this to get image coordinates */
+#define AA_SCRMULT_X 2
+#define AA_SCRMULT_Y 2
 
 #define MANSYNC_init(vis)   AA_PRIV(vis)->opmansync->init(vis)
 #define MANSYNC_deinit(vis) AA_PRIV(vis)->opmansync->deinit(vis)

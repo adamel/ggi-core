@@ -72,8 +72,8 @@ do_mouse(gii_input_t inp, ggi_aa_priv *priv)
 
 	/* Mouse movement is in screen coordinates;
 	   we assume one screen pixel : four image pixels */
-	x *= AA_SCRTOPIXEL_XMULT;
-	y *= AA_SCRTOPIXEL_YMULT;
+	x *= AA_SCRMULT_X;
+	y *= AA_SCRMULT_Y;
 
 	if (x != priv->lx || y != priv->ly) {
 		_giiEventBlank(&ggievent, sizeof(ggi_pmove_event));
