@@ -26,6 +26,7 @@
 ******************************************************************************
 */
 
+#include <string.h>
 #include <ggi/mmutil.h>
 
 /* Listen, my little batchlings, to a story of fear and terror.  This
