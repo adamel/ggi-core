@@ -49,10 +49,10 @@ int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 		}
 	}
 
-	DPRINT("match-color: %02x%02x%02x -> %02x%02x%02x.\n",
-		col->r >> 8, col->g >> 8, col->b >> 8,
-		pal[closest].r >> 8, pal[closest].g >> 8,
-		pal[closest].b >> 8);
+	DPRINT_COLOR("match-color: %02x%02x%02x -> %02x%02x%02x.\n",
+		     col->r >> 8, col->g >> 8, col->b >> 8,
+		     pal[closest].r >> 8, pal[closest].g >> 8,
+		     pal[closest].b >> 8);
 
 	return closest;
 }
