@@ -28,10 +28,6 @@
 
    Programs need SUID root. You really should use KGI :-)
 
-   Uses raw keyboard mode! That means "a crash might render the console
-   unusable. (but shouldn't)." Of course, SVGAlib is inherently dangerous,
-   so this is nothing new.
-   
    See source for miscellaneous stuff. 
    The SVGAlib target also supports banked and modeX modes.
 
@@ -72,7 +68,7 @@ ggifunc_setpalvec	GGI_svga_setpalvec;
 
 /* We must use a wrapper around vga_setmode() because SVGAlib messes
    with terminal settings. */
-void _ggi_svgalib_setmode(int mode);
+int _ggi_svgalib_setmode(int mode);
 
 
 typedef struct svga_priv {
