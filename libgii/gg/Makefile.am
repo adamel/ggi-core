@@ -63,11 +63,7 @@ endif # ARCH_ALPHA
 EXTRA_DIST =
 
 include $(srcdir)/quad/quad.am
-if OS_SOLARIS
 extra_src = $(quad_src)
-else
-extra_src =
-endif # OS_SOLARIS
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
 	parse.c string.c time.c \
