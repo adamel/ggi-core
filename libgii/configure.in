@@ -236,26 +236,50 @@ if (pthread_mutex_init(&mtex, NULL) == 0) return 0;
 return 1;
 }
 ],
-    AC_MSG_RESULT(yes)
-    if test "$mutextype" != "dynpthread"; then
-      AC_MSG_CHECKING(if this system is known to have broken pthread mutexes)
-      if test `uname -s` = "Linux"; then
       AC_MSG_RESULT(yes)
-      if test "$mutextype" != "pthread"; then
-        mutextype=dynpthread
+      if test "$mutextype" != "dynpthread"; then
+        AC_MSG_CHECKING(if this system is known to have broken pthread mutexes)
+        if test `uname -s` = "Linux"; then
+          AC_MSG_RESULT(yes)
+          if test "$mutextype" != "pthread"; then
+            mutextype=dynpthread
+          fi
+        else
+          AC_MSG_RESULT(no)
+        fi
       fi
-      else
+      if test "$mutextype" != "dynpthread"; then
+        mutextype=pthread
+        GGDLLIBS="$GGDLLIBS -lpthread"
+      fi
+     ,
       AC_MSG_RESULT(no)
-      fi
-    fi
-    if test "$mutextype" != "dynpthread"; then
-      mutextype=pthread
-    fi
-    ,
-    AC_MSG_RESULT(no)
-    mutextype=int,
-    AC_MSG_RESULT(no)
-    mutextype=int)
+      AC_MSG_CHECKING(for pthread_mutex_init in -lc_r)
+      LIBS="$TMP_SAVE_LIBS -lc_r"
+      AC_TRY_RUN([
+#include <pthread.h>
+pthread_mutex_t mtex;
+int main(void) {
+if (pthread_mutex_init(&mtex, NULL) == 0) return 0;
+return 1;
+}
+],
+        AC_MSG_RESULT(yes) 
+        if test "$mutextype" != "dynpthread"; then
+          mutextype=pthread
+          GGDLLIBS="$GGDLLIBS -lc_r"
+        fi
+       ,
+        AC_MSG_RESULT(no)
+        mutextype=int
+       ,
+        AC_MSG_RESULT(no)
+        mutextype=int
+      )
+     ,
+      AC_MSG_RESULT(no)
+      mutextype=int
+    )
     LIBS="$TMP_SAVE_LIBS"
   else
     AC_MSG_RESULT(no)
@@ -264,9 +288,6 @@ return 1;
 fi
 
 AC_MSG_CHECKING(what kind of mutexes to use)
-if test "$mutextype" = "pthread"; then
-  GGDLLIBS="$GGDLLIBS -lpthread"
-fi
 AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
 AM_CONDITIONAL(DLPTLOCK, test "$mutextype" = "dynpthread")
 AM_CONDITIONAL(INTLOCK, test "$mutextype" = "int")
