@@ -84,8 +84,8 @@ typedef struct fbdev_hook
 	ggi_gc *normalgc;
 	char   *accel;
 	int	have_accel;
-	void   *accelpriv;	/* Accel lib private data */
-	uint8  *mmioaddr;	/* Faster access for accel lib */
+	void   *accelpriv;		/* Accel lib private data */
+	volatile uint8  *mmioaddr;	/* Faster access for accel lib */
 	ggifunc_flush	  *flush;
 	ggifunc_idleaccel *idleaccel;
 } fbdev_hook;
