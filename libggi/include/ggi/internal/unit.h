@@ -25,6 +25,9 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_INTERNAL_UNIT_H
+#define _GGI_INTERNAL_UNIT_H
+
 #include "config.h"
 #include <ggi/internal/internal.h>
 
@@ -70,3 +73,4 @@ static inline void _ggi_unit_pix2dpi(ggi_coord *dpi, const ggi_coord *pix,
 	return;
 }
 
+#endif /* _GGI_INTERNAL_UNIT_H */

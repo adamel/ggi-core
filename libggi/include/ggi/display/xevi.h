@@ -25,6 +25,9 @@
 ******************************************************************************
 */
 
+#ifndef _GGI_DISPLAY_XEVI_H
+#define _GGI_DISPLAY_XEVI_H
+
 #include <ggi/display/x.h>
 #include <X11/extensions/XEVI.h>
 
@@ -33,3 +36,4 @@ typedef struct {
 	ExtendedVisualInfo *evi;
 } ggi_xevi_priv;
 
+#endif /* _GGI_DISPLAY_XEVI_H */
