@@ -32,7 +32,7 @@ int GALLOC_terminfo_check_callback(ggi_visual_t vis,
 			    ggiGA_resource_handle compound,
 			    ggiGA_resource_handle previous,
 			    ggiGA_resource_handle lastmode,
-			    void **checkstate)
+			    struct ggiGA_container_t **checkstate)
 {
 	int rc = GALLOC_EUNAVAILABLE;
 	int res_state;
@@ -45,9 +45,13 @@ int GALLOC_terminfo_check_callback(ggi_visual_t vis,
 		LIB_ASSERT(previous == NULL);
 		LIB_ASSERT(lastmode == NULL);
 		if (*checkstate == NULL) {
-			*checkstate = malloc(sizeof(int));
-			*((int *)*checkstate) = 1;
+			*checkstate = malloc(sizeof(struct ggiGA_container_t));
+			checkstate[0]->state = 1;
+			checkstate[0]->target = NULL;
 		} else {
+			if (checkstate[0]->target != NULL) {
+				free(checkstate[0]->target);
+			}	/* if */
 			free(*checkstate);
 			*checkstate = NULL;
 		}	/* if */
