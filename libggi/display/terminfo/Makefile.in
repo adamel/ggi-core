@@ -5,7 +5,8 @@ top_srcdir = @top_srcdir@
 
 SOURCES = visual.c mode.c events.c color.c
 
-SHLIBLDLIBS = -lncurses
+LinuxSHLIBLDLIBS = -lncurses
+OpenBSDSHLIBLDLIBS = -lcurses
 
 SUBLIB = terminfo
 
