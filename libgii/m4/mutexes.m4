@@ -1,4 +1,3 @@
-dnl Requires GGI_CHECKOS have been run before
 dnl Optional: Predefine $mutextype
 dnl Return: $mutextype and $THREADLIBS
 
@@ -22,6 +21,8 @@ AC_CHECK_HEADERS([pthread.h])
 have_pthread=no
 if test "$ac_cv_header_pthread_h" = "yes"; then
 	TMP_SAVE_LIBS=$LIBS
+	TMP_SAVE_CC=$CC
+	CC="$SHELL ./libtool $CC"
 
 	for pthreadlib in -lpthread -lc_r -pthread; do
 		AC_MSG_CHECKING(for pthread_mutex_init with $pthreadlib)
@@ -47,6 +48,7 @@ if test "$ac_cv_header_pthread_h" = "yes"; then
 	done
 
 	LIBS=$TMP_SAVE_LIBS
+	CC="$TMP_SAVE_CC"
 fi
 
 dnl Use pthread library if present
