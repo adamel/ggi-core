@@ -1,3 +1,8 @@
+1999-03-17 Andreas Beck [becka@ggi-project.org]
+
+	* demos/filter.c, filter/mouse/filter.c, filter/save/filter.c, gii/gii.c, gii/init.c, include/ggi/gii.h, include/ggi/internal/gii.h, input/mouse/input.c:
+	Unified Filter/Input handling.
+	
 1999-03-13 Andreas Beck [becka@ggi-project.org]
 
 	* demos/demo.c, filter/mouse/filter.c, gii/gii.c, include/ggi/gii.h, include/ggi/internal/gii.h, input/xwin/input.c:
@@ -23,6 +28,9 @@
 	(Later) Fixed dead keys to handle repeat properly.
 
 1999-03-11 Andreas Beck [becka@ggi-project.org]
+
+	* include/ggi/gg.h:
+	Added resource stuff.
 
 	* filter/mouse/filter.c:
 	Mouse acceleration added to mouse filter.
