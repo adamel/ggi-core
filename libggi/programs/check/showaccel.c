@@ -44,7 +44,7 @@
 
 #include "config.h"
 
-ggi_visual_t vis;
+static ggi_visual_t vis;
 
 /* wrapper function for easy porting. returns a number between
  * 0 and max-1 (including borders).
