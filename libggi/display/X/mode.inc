@@ -684,7 +684,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 	rc = _GGIdomode(vis);
 	
 	/* Tell inputlib about the new window */
-	{
+	if (priv->xwin.x.inp) {
 		gii_event ev;
 		gii_xwin_cmddata_setparam *data
 			= (gii_xwin_cmddata_setparam *) ev.cmd.data;
