@@ -59,7 +59,7 @@ static void _GGI_mansync_thread(ggi_visual *vis)
 		   Not under LinuxThreads, but undefined ?
 		   In that case, use select(). */
 
-		usleep(1000000/MANSYNC_FPS);
+		_ggi_usleep(1000000/MANSYNC_FPS);
 	}
 }
 

@@ -710,7 +710,7 @@ ggi_event_mask GGI_X_eventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	
 	
 #define XlibWaitLock	while(xhook->XLibLock++!=0) \
-	{xhook->XLibLock--;usleep(1000);}     /* FIXME use spinlocks here !*/
+	{xhook->XLibLock--;_ggi_usleep(1000);}     /* FIXME use spinlocks here !*/
 #define	XlibReleaseLock	xhook->XLibLock--
 
 #ifndef GGI_DGA_TARGET	

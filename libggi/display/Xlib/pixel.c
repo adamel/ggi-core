@@ -77,7 +77,7 @@ int GGI_Xlib_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
 
 	/* FIXME: This is a nasty hack to do global locking */
 	while (geterror != -1) {
-		usleep(10000);
+		_ggi_usleep(10000);
 	}
 	geterror = 0;
 	olderrorhandler = XSetErrorHandler(errorhandler);

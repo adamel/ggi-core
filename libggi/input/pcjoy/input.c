@@ -115,7 +115,7 @@ int GII_pcjoy_read(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
 	int x;
 	struct timeval t={0,0};
 	
-	while(!GII_pcjoy_poll(inp,mask,&t)) usleep(1000);
+	while(!GII_pcjoy_poll(inp,mask,&t)) _ggi_usleep(1000);
 
 	for(x=0;x<4;x++)
 		if ((joy->last.button&(1<<x))!=(joy->new.button&(1<<x)))

@@ -115,7 +115,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	for(x=0;x<480;x++)
 	{
 		GGIsetsplitline(vis, x);
-		usleep(1000);
+		_ggi_usleep(1000);
 	}
 
 	mode.frames=1;
@@ -136,7 +136,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		{ 
 			*((unsigned char *)memptr+x+y*320)=x+y; 
 		}
-		usleep(1);
+		_ggi_usleep(1);
 	}
 	sleep(1);
 

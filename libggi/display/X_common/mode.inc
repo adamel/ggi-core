@@ -450,7 +450,7 @@ int GGI_X_setmode(ggi_visual *vis,ggi_mode *tm)
 			/* Check if XShm is available */
 			/* FIXME: This is a nasty hack to do global locking */
 			while (curvis != NULL) {
-				usleep(10000);
+				_ggi_usleep(10000);
 			}
 			curvis = vis;
 

@@ -113,7 +113,7 @@ int _GGI_mansync_start(ggi_visual *vis)
 		case 0: {
 			int ppid = getppid();
 			for(;;) {
-				usleep(1000000/MANSYNC_FPS);
+				_ggi_usleep(1000000/MANSYNC_FPS);
 				if (kill(ppid, MANSYNC_SIGNAL) != 0)
 					_exit(0);
 			}

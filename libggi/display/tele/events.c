@@ -224,9 +224,9 @@ ggi_event_mask GGI_tele_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 				if ((sec == 0) &&
 				    (usec < MINSLEEPTIME)) {
-					usleep(usec);
+					_ggi_usleep(usec);
 				} else {
-					usleep(MINSLEEPTIME);
+					_ggi_usleep(MINSLEEPTIME);
 				}
 
 				usec -= MINSLEEPTIME;
@@ -236,7 +236,7 @@ ggi_event_mask GGI_tele_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 					usec += 1000000;
 				}
 			} else {
-				usleep(MINSLEEPTIME);
+				_ggi_usleep(MINSLEEPTIME);
 			}
 
 			continue;
@@ -315,7 +315,7 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 			break;
 		}
 
-		usleep(MINSLEEPTIME);
+		_ggi_usleep(MINSLEEPTIME);
 	}
 
 	DPRINT("display-tele: WAIT OVER (type=0x%08lx seq=0x%08lx)\n",

@@ -771,7 +771,7 @@ void main(int argc, char **argv, char **envp)
 		}
 
 		if (! busy) {
-			usleep(TSERVER_SLEEP_TIME * 1000);
+			_ggi_usleep(TSERVER_SLEEP_TIME * 1000);
 		}
 
 		gettimeofday(&cur_time, NULL);
