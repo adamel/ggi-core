@@ -1,0 +1,44 @@
+dnl $Id$
+dnl Process this file with autoconf to produce a configure script.
+
+AC_INIT(input/stdin/input.c)
+
+dnl Library version
+LIBGIIVERSION=`cat $srcdir/.version`
+LIBGIIMAJOR=`echo $LIBGIIVERSION | cut -d. -f1`
+LIBGIIMINOR=`echo $LIBGIIVERSION | cut -d. -f2`
+LIBGIIMICRO=`echo $LIBGIIVERSION | cut -d. -f3`
+
+AM_INIT_AUTOMAKE(libgii,$LIBGIIVERSION,-)
+
+dnl ========================================================================
+dnl Set some defaults
+
+dnl ========================================================================
+dnl Checks for programs.
+
+AC_PROG_CC
+AM_PROG_LIBTOOL
+
+dnl ========================================================================
+dnl Checks for libraries.
+
+dnl ========================================================================
+dnl Checks for header files.
+AC_HEADER_STDC
+AC_CHECK_HEADERS(sys/time.h unistd.h)
+
+dnl ========================================================================
+dnl Checks for typedefs, structures, and compiler characteristics.
+AC_C_CONST
+AC_HEADER_TIME
+
+dnl ========================================================================
+dnl Checks for library functions.
+AC_CHECK_FUNCS(gettimeofday select)
+
+AC_OUTPUT([
+Makefile
+input/Makefile
+input/stdin/Makefile
+])
