@@ -314,7 +314,7 @@ static void libvga_to_options(char *str, char *options)
 	/* Put a terminator after the protocol name */
 	*str = '\0';
 	str++;
-	
+
 	/* handle the libvga options */
 	while (sscanf(str, " %s%n", buf, &len) == 1) {
 		
