@@ -35,7 +35,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-#ifdef BUILDING_LIBGGI
+#ifdef BUILDING_LIBGGIMISC
 extern ggi_extid    ggiMiscID;
 #else
 IMPORTVAR ggi_extid ggiMiscID;
