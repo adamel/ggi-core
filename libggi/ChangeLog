@@ -2,6 +2,20 @@
 
 	* configure.in:
 	Check for Glide and SVGAlib headers as well as libraries.
+	Added check for sys/vt.h and linux/vt.h.
+
+	* display/svgalib/*.c, include/ggi/display/svgalib.h:
+	Major update of SVGAlib target:
+	+ Fixed uninitialized pixelformat in DirectBuffers.
+	+ Nullified all of SVGAlib's messing with signals, terminal attributes
+	  and VT switching - now we handle everything with our own sublibs.
+	+ This means VT-switching now works, _and_ you should be able to use
+	  pthreads on the SVGAlib target too.
+	+ Support for GGICMD_NOHALT_ON_UNMPAP.
+
+	* programs/demo/demo.c:
+	Tiny optimization of random() calls.
+	Use SYNC/ASYNC mode and ggiFlush() according to our recommendations.
 
 1999-04-28 Marcus Sundberg [marcus@ggi-project.org]
 
