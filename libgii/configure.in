@@ -26,6 +26,9 @@ ggi_subdir="ggi"
 use_debug="yes"
 use_memdebug="no"
 
+dnl Bleech, select(2) in winsock does not support non-network fds.
+non_network_fd="yes"
+
 GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
@@ -383,12 +386,14 @@ if test "x$ac_cv_func_select" = "xno"; then
 	if test "$ac_cv_header_winsock2_h" = "yes"; then
 		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock2.h>]], [[select(0, NULL, NULL, NULL, NULL);
 			return 0;]])],[ac_cv_func_select="yes"
+			non_network_fd="no"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
 			NETLIBS="$NETLIBS -lwsock32"
 			FD_INCLUDE="#include <winsock2.h>"],[ac_cv_func_select="no"])
 	elif test "$ac_cv_header_winsock_h" = "yes"; then
 		AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <winsock.h>]], [[select(0, NULL, NULL, NULL, NULL);
 			return 0;]])],[ac_cv_func_select="yes"
+			non_network_fd="no"
 			SELECTLIBS="$SELECTLIBS -lwsock32"
 			NETLIBS="$NETLIBS -lwsock32"
 			FD_INCLUDE="#include <winsock.h>"],[ac_cv_func_select="no"])
@@ -617,7 +622,8 @@ fi
 
 AC_MSG_CHECKING(if we should build stdio inputlib)
 if test "x$build_stdio_input" != "xno" -a \
-	"x$ac_cv_header_unistd_h" = "xyes"; then
+	"x$ac_cv_header_unistd_h" = "xyes" -a \
+	"x$non_network_fd" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS stdin"
   AC_MSG_RESULT(yes)
 else
@@ -642,7 +648,8 @@ fi
 
 AC_MSG_CHECKING(if we should build mouse inputlib)
 if test "x$build_mouse_input" != "xno" -a \
-	"x$ac_cv_header_unistd_h" = "xyes"; then
+	"x$ac_cv_header_unistd_h" = "xyes" -a \
+	"x$non_network_fd" = "xyes"; then
   INPUTSUBDIRS="$INPUTSUBDIRS mouse"
   AC_MSG_RESULT(yes)
 else
