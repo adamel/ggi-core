@@ -9,6 +9,10 @@
 	* configure.in:
 	The confdir now defaults to PREFIX/etc/ggi instead of /etc/ggi.
 
+	* gii/unix.c:
+	giiEventSelect(): now accepts NULL fd_sets like select does.
+	giiEventSelect(): does not return fds which were not reported readable
+
 	* libgii.conf.in:
 	Use @gii_libdir@ instead of @prefix@/lib in .root
 
