@@ -11,3 +11,4 @@ libc.ver
 libggi.conf
 Makefile
 Makerules
+config.h
