@@ -597,7 +597,8 @@ uint32 _giiRegisterDevice(gii_input *inp,
 			  gii_cmddata_getvalinfo  *val) {
 	gii_deviceinfo * ret;
 	
-	if(ret=calloc(1,sizeof(*ret))) {
+	ret = calloc(1, sizeof(*ret));
+	if (ret != NULL) {
 		ret->dev=dev;
 		ret->val=val;
 		/* The first dev always has the highest origin */
