@@ -71,18 +71,29 @@ void _ggi_usleep(unsigned int);
 
 #else	/* USE_THREADS */
 
-#define _ggiLockInit(mutex)	do { (mutex).i=0; } while (0)
-#define _ggiLockDestroy(mutex)	
+#define _ggiLockInit(mutex) \
+	do { \
+		(mutex).i = _ggi_malloc(sizeof(int)); \
+		*(mutex).i = 0; \
+	} while (0)
+
+#define _ggiLockDestroy(mutex) \
+	do { \
+		free((mutex).i); (mutex).i=NULL; \
+	} while (0)
+
 #define _ggiLock(mutex)	\
-	while (++(mutex).i != 1) { (mutex).i--; _ggi_usleep(10000); }
-#define _ggiUnlock(mutex)	(mutex).i--
+	while (++(*(mutex).i) != 1) { (*(mutex).i)--; _ggi_usleep(10000); }
+
+#define _ggiUnlock(mutex) \
+	do { (*(mutex).i)--; } while (0)
 
 /* Returns non-zero if failed to lock. */
 static inline int _ggiTryLock(ggi_mutex mutex) {
 
-	if (++mutex.i != 1) { 
-		mutex.i--; 
-		return 1;
+	if (++(*mutex.i) != 1) { 
+		(*mutex.i)--; 
+		return -EBUSY;
 	} else {
 		return 0;
 	}

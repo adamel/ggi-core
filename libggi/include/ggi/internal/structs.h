@@ -25,7 +25,6 @@
 #ifdef USE_THREADS
 #include <pthread.h>
 
-/* We hope pthread_mutex_t* is never larger than void* */
 typedef union {
 	pthread_mutex_t *m;
 	void *dummy;
@@ -34,7 +33,7 @@ typedef union {
 #else /* USE_THREADS */
 
 typedef union {
-	int i;
+	int *i;
 	void *dummy;
 } ggi_mutex;
 #endif /* USE_THREADS */
