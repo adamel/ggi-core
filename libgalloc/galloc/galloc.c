@@ -183,7 +183,10 @@ int ggiGAClearProperties(struct ggiGA_resource_props *prop)
 	memset(prop, 0, sizeof(*prop));
 
 	/* Set useful default flags here */
-	prop->flags = GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+	GA_FLAG(prop) = GA_FLAG_SET_UNIT(GA_COORDBASE_UNIT);
+	GA_FLAG(prop) |= GA_FLAG_SET_COORDBASE(GA_COORDBASE_PIXEL);
+
+	prop->qty = 1;
 
 	prop->storage_share |= GA_SHARE_COPYONWRITE;
 
