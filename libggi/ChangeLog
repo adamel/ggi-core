@@ -1,3 +1,16 @@
+1999-04-26 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Compile default/fbdev subdir if compiling fbdev target.
+
+	* default/fbdev/mga/2164w/*:
+	Synced with my local CVS tree - now it seems to work fine on a
+	Millennium II.
+
+	* display/fbdev/visual.c:
+	Use tgt-fbdev-mga-2164w accel for all the current Matroxes.
+	Added NULL entries for new Sun accel types.
+
 1999-04-23 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/fbdev/visual.c:

@@ -85,12 +85,16 @@ static accel_info accel_strings[] = {
 	{ 0, NULL },			/* Sun leo/zx			*/
 	{ 0, NULL },			/* IMS Twin Turbo		*/
 	{ 0, NULL },			/* 3Dlabs Permedia 2		*/
-	{ 0, NULL },			/* Matrox MGA2064W (Millenium)	*/
-	{ 0, NULL },			/* Matrox MGA1064SG (Mystique)	*/
+	{ 1, "mga-2164w" },		/* Matrox MGA2064W (Millenium)	*/
+	{ 1, "mga-2164w" },		/* Matrox MGA1064SG (Mystique)	*/
 	{ 1, "mga-2164w" },		/* Matrox MGA2164W (Millenium II) */
 	{ 1, "mga-2164w" },		/* Matrox MGA2164W (Millenium II AGP)*/
-	{ 0, NULL },			/* Matrox G100 (Productiva G100) */
-	{ 0, NULL }			/* Matrox G200 (Myst, Mill, ...) */
+	{ 1, "mga-2164w" },		/* Matrox G100 (Productiva G100) */
+	{ 1, "mga-2164w" },		/* Matrox G200 (Myst, Mill, ...) */
+	{ 0, NULL },			/* Sun cgfourteen		 */
+	{ 0, NULL },			/* Sun bwtwo			 */
+	{ 0, NULL },			/* Sun cgthree			 */
+	{ 0, NULL }			/* Sun tcx			 */
 };
 
 
