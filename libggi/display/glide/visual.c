@@ -107,10 +107,13 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		vtswarg.funcarg = vis;
 
 		if (getenv("GGI_GLIDE_HALTONSWITCH")) {
-			vtswarg.dohalt = 1;
+			priv->dohalt = 1;
 		} else {
-			vtswarg.dohalt = 0;
+			priv->dohalt = 0;
 		}
+		priv->autoswitch = 1;
+		vtswarg.dohalt     = &priv->dohalt;
+		vtswarg.autoswitch = &priv->autoswitch;
 		vtswarg.onconsole = 0;
 		vtswarg.forcenew = 0;
 

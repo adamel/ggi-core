@@ -1,3 +1,19 @@
+1999-02-21 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/fbdev/visual.c, display/glide/visual.c, display/linvtsw/visual.c, include/ggi/types.h, include/ggi/display/fbdev.h, include/ggi/display/glide.h, include/ggi/display/linvtsw.h, include/ggi/internal/dltypes.h, include/ggi/internal/structs.h:
+	Added API for requesting the target not to halt application on
+	switch away.
+	See include/ggi/types.h for API definitions.
+
+	* display/aa/giievents.c, display/tele/events.c, display/terminfo/input.c:
+	Updated for new _giiEventBlank().
+
+	* ggi/EXPSYMS, ggi/events.c, include/ggi/ggi.h:
+	Added ggiEventsQueued() and ggiEventSend().
+
+	* configure.in:
+	Added palemu and trueemu as mansync dependent targets.
+
 1999-02-20 Marcus Sundberg [marcus@ggi-project.org]
 
 	* doc/env.txt:

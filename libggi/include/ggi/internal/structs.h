@@ -240,7 +240,9 @@ struct ggi_visual_opdisplay {
 
 /*------- Section: Event management (0/5 slots) ------------*/
 
-	void	*dummy_event[5];/* Place holder */
+	ggifunc_sendevent *sendevent;
+
+	void	*dummy_event[4];/* Place holder */
 
 };
 

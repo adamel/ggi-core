@@ -56,6 +56,8 @@ struct glide_hooks
 	ggi_uint      fbmem;
 	GrHwConfiguration hwconf;
 	int setmodesuccess;
+	int		dohalt;
+	int		autoswitch;
 };
 
 ggifunc_flush		GGI_glide_flush;

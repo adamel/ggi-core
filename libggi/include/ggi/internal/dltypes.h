@@ -64,6 +64,9 @@ typedef int (ggifunc_setflags)(struct ggi_visual *vis,ggi_flags flags);
 typedef int (ggifunc_flush)(struct ggi_visual *vis, int x, int y, int w, int h,
 			    int tryflag);
 
+/* Sending events to a visual */
+typedef int (ggifunc_sendevent)(struct ggi_visual *vis,	ggi_event *event);
+
 /* Frame handling
  */
 

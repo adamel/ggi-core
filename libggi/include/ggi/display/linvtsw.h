@@ -38,7 +38,10 @@ typedef struct {
 	/* Argument to pass to the functions */
 	void *funcarg;
 	/* Flag telling if we should halt the app on switch away */
-	int   dohalt;
+	int  *dohalt;
+	/* Flag telling if we should switch immediately or when the app calls
+	   doswitch (see bellow) */
+	int  *autoswitch;
 	/* Flag telling if we are displaying on the console hardware.
 	   If this is set the console will be put in KD_GRAPHIC mode,
 	   and an expose event will be generated on switchback. */
@@ -48,6 +51,9 @@ typedef struct {
 	/* If this is non-zero a new VT will always be allocated.
 	   If this can't be done we will fail. */
 	int   forcenew;
+	/* Set by linvtsw uppon return. If autoswitch is set the target should
+	   call this when switchaway should occur. */
+	ggi_linvtsw_func *doswitch;
 } ggi_linvtsw_arg;
 
 #endif /* _GGI_DISPLAY_LINVTSW_H */

@@ -31,6 +31,7 @@
 #include <linux/fb.h>
 
 #include <ggi/internal/ggi-dl.h>
+#include <ggi/display/linvtsw.h>
 
 ggifunc_getmode		GGI_fbdev_getmode;
 ggifunc_setmode		GGI_fbdev_setmode;
@@ -73,6 +74,10 @@ typedef struct fbdev_hook
 	uint16 orig_blues[256];
 
 	/* Miscellaneous */
+	int dohalt;
+	int autoswitch;
+	int switchpending;
+	ggi_linvtsw_func *doswitch;
 	int inputs;
 	gii_input *inp;
 	

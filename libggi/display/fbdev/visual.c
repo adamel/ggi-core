@@ -54,6 +54,102 @@ static gg_option fbdev_options[FBDEV_OPTIONS] =
 };
 
 
+static void
+switched_away(void *arg)
+{
+	ggi_visual *vis = arg;
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+
+	GGIDPRINT_MISC("display-fbdev: switched_away() called\n");
+	if (!priv->dohalt) {
+		gii_event ev;
+		ggi_cmddata_switchrequest *data;
+		
+		GGIDPRINT_MISC("display-fbdev: queueing GGICMD_REQUEST_SWITCH"
+			       " event\n");
+
+		_giiEventBlank(&ev, sizeof(gii_cmd_event));
+
+		data = (void *)ev.cmd.data;
+
+		ev.size   = sizeof(gii_cmd_event);
+		ev.cmd.type = evCommand;
+		ev.cmd.code = GGICMD_REQUEST_SWITCH;
+		data->request = GGI_REQSW_UNMAP;
+
+		_giiSafeAdd(vis->input, &ev);
+		
+		priv->switchpending = 1;
+	}
+}
+
+static void
+switched_back(void *arg)
+{
+	ggi_visual *vis = arg;
+	gii_event ev;
+
+	GGIDPRINT_MISC("display-fbdev: switched_back() called\n");
+
+	_giiEventBlank(&ev, sizeof(gii_expose_event));
+
+	ev.any.size   = sizeof(gii_expose_event);
+	ev.any.type   = evExpose;
+
+	ev.expose.x = ev.expose.y = 0;
+	ev.expose.w = LIBGGI_VIRTX(vis);
+	ev.expose.h = LIBGGI_VIRTY(vis);
+
+	_giiSafeAdd(vis->input, &ev);
+
+	GGIDPRINT_MISC("fbdev: EXPOSE sent.\n");
+}
+
+
+static int 
+GGI_fbdev_sendevent(ggi_visual *vis, gii_event *ev)
+{
+	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+
+	GGIDPRINT_MISC("GGI_fbdev_sendevent() called\n");
+
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+	switch (ev->cmd.code) {
+	case GGICMD_ACKNOWLEDGE_SWITCH:
+		GGIDPRINT_MISC("display-fbdev: switch acknowledge\n");
+		if (priv->switchpending) {
+			priv->doswitch(vis);
+			priv->switchpending = 0;
+			return 0;
+		} else {
+			/* No switch pending */
+			return GGI_EEVNOTARGET;
+		}
+		break;
+	case GGICMD_NOHALT_ON_UNMAP:
+		GGIDPRINT_MISC("display-fbdev: nohalt on\n");
+		priv->dohalt = 0;
+		priv->autoswitch = 0;
+		break;
+	case GGICMD_HALT_ON_UNMAP:
+		GGIDPRINT_MISC("display-fbdev: halt on\n");
+		priv->dohalt = 1;
+		priv->autoswitch = 1;
+		if (priv->switchpending) {
+			/* Do switch and halt */
+			priv->switchpending = 0;
+			priv->doswitch(vis);
+			pause();
+		}
+		break;
+	}
+	
+	return GGI_EEVUNKNOWN;
+}
+
+
 static int
 GGI_fbdev_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
@@ -183,7 +279,10 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	priv->fb_ptr = NULL;
 	priv->have_kgi = 0;
-		
+	priv->dohalt = 1;
+	priv->autoswitch = 1;
+	priv->switchpending = 0;
+
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
 			fbdev_options, FBDEV_OPTIONS) == NULL) {
@@ -272,17 +371,23 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		char *inputstr = "input-linux-kbd";
 
 		/* Fbcon handles the hw on console switch */
-		vtswarg.switchaway = vtswarg.switchback = NULL;
-		vtswarg.funcarg = NULL;
+		vtswarg.switchaway = switched_away;
+		vtswarg.switchback = switched_back;
+		vtswarg.funcarg = vis;
 
-		vtswarg.dohalt = 1;
+		vtswarg.dohalt     = &priv->dohalt;
+		vtswarg.autoswitch = &priv->autoswitch;
 		vtswarg.onconsole = 1;
 		vtswarg.forcenew = 0;
 
 		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
 		    != NULL) {
 			vtnum = vtswarg.vtnum;
+			priv->doswitch = vtswarg.doswitch;
+		} else {
+			priv->doswitch = NULL;
 		}
+
 		if (vtnum != -1) {
 			sprintf(strbuf, "%s:/dev/tty%d", inputstr, vtnum);
 			inputstr = strbuf;
@@ -318,6 +423,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->getapi    = GGI_fbdev_getapi;
 	vis->opdisplay->flush     = GGI_fbdev_flush;
 	vis->opdisplay->setflags  = GGI_fbdev_setflags;
+	vis->opdisplay->sendevent = GGI_fbdev_sendevent;
 
 	/* Register cleanup handler */
 	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);

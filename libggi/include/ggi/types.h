@@ -137,4 +137,49 @@ typedef struct		/* requested by user and changed by driver    */
 	ggi_coord	dpp;		/* dots per pixel		    */
 } ggi_mode;
 
+
+/*
+******************************************************************************
+ LibGGI specific events
+******************************************************************************
+*/
+
+#define GGI_CMDFLAG_LIBGGI (GII_CMDFLAG_EXTERNAL>>1)
+
+/* Tell target that the application should not/should be halted when the
+   display is unmapped.	The default is to halt the application.
+*/
+#define GGICMD_NOHALT_ON_UNMAP (GII_CMDFLAG_EXTERNAL | GGI_CMDFLAG_LIBGGI \
+				| GII_CMDFLAG_NODATA | 0x01)
+#define GGICMD_HALT_ON_UNMAP (GII_CMDFLAG_EXTERNAL | GGI_CMDFLAG_LIBGGI \
+			      | GII_CMDFLAG_NODATA | 0x02)
+
+/* Requests the application to switch target/mode, or to stop drawing on
+   the visual.
+   The latter is only sent if the application has explicitly requested
+   GGICMD_NOHALT_ON_UNMAP. When a GGI_REQSW_UNMAP request is sent the
+   application should respond by sending a GGICMD_ACKNOWLEDGE_SWITCH event
+   as quickly as possible. After the acknowledge event is sent the
+   application must not draw onto the visual until it recieves an evExpose
+   event, which tells the application that the visual is mapped back again.
+*/
+
+#define GGICMD_REQUEST_SWITCH (GII_CMDFLAG_EXTERNAL \
+			       | GGI_CMDFLAG_LIBGGI | 0x01)
+
+/* Used for 'request' field in ggi_cmddata_switchrequest */
+#define GGI_REQSW_UNMAP		0x01
+#define GGI_REQSW_MODE		0x02
+#define GGI_REQSW_TARGET	0x04
+
+typedef struct {
+	uint32		request;
+	ggi_mode	mode;
+	char		target[64];
+} ggi_cmddata_switchrequest;
+
+
+#define GGICMD_ACKNOWLEDGE_SWITCH (GII_CMDFLAG_EXTERNAL | GGI_CMDFLAG_LIBGGI \
+				   | GII_CMDFLAG_NODATA | 0x03)
+
 #endif /* _GGI_TYPES_H */

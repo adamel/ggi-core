@@ -109,26 +109,21 @@ setsig(int sig, void (*func)(int))
 #endif
 	sigemptyset(&sa.sa_mask);
 	sigaction(sig, &sa, NULL);
+	
+	siginterrupt(sig, 1);
 }
 
 
-static inline void
-send_expose_event(ggi_visual *vis)
+/* Release the VT */
+static void
+release_vt(void *arg)
 {
-	gii_event ev;
+	ggi_visual *vis = arg;
+	linvtsw_priv *priv = LINVTSW_PRIV(vis);
 
-	ev.any.size   = sizeof(gii_expose_event);
-	ev.any.type   = evExpose;
-	ev.any.origin = GII_EV_ORIGIN_NONE;
-	ev.any.target = GII_EV_TARGET_ALL;
-
-	ev.expose.x = ev.expose.y = 0;
-	ev.expose.w = LIBGGI_VIRTX(vis);
-	ev.expose.h = LIBGGI_VIRTY(vis);
-
-	giiEventSend(vis->input, &ev);
-
-	GGIDPRINT_EVENTS("linvtsw: EXPOSE sent.\n");
+	GGIDPRINT_MISC("acknowledging VT-switch\n");
+	ioctl(priv->vtfd, VT_RELDISP, 1);
+	priv->vt_switched_away = 1;
 }
 
 
@@ -166,16 +161,15 @@ switching_handler(int signo)
 	} else {
 		GGIDPRINT_MISC("release_vt START\n");
 
-		priv->vt_switched_away = 1;
-	
 		if (priv->vthandling.switchaway) {
 			priv->vthandling.switchaway(priv->vthandling.funcarg);
 		}
 
-		/* Now release the VT */
-		ioctl(priv->vtfd, VT_RELDISP, 1);
+		if (*priv->vthandling.autoswitch) {
+			release_vt(vtvisual);
+		}
 
-		if (priv->vthandling.dohalt) {
+		if (*priv->vthandling.dohalt) {
 			/* Suspend program until we get switched back */
 #ifndef SA_NOMASK
 			sigset_t tmpset = oldset;
@@ -434,6 +428,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 	myargs->vtnum = priv->vthandling.vtnum;
+	myargs->doswitch = release_vt;
 
 	return 0;
 }
