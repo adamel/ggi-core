@@ -54,8 +54,8 @@ install::
 	$(MKDIRTREE) $(INST_CONFIG)
 	rm -rf $(INST_INCLUDE)/*.h $(INST_INCLUDE)/internal
 	$(MKDIRTREE) $(INST_INCLUDE)/internal
-	$(INSTALL) libggi.conf $(INST_CONFIG)
-	$(INSTALL) $(SHLIBGGI) $(INST_LIB)
+	$(INSTALL) -m 0644 libggi.conf $(INST_CONFIG)
+	$(INSTALL) -m 0755 $(SHLIBGGI) $(INST_LIB)
 	ln -sf $(SHLIBGGI)  $(INST_LIB)/$(SONAME)
 	ln -sf $(SONAME) $(INST_LIB)/libggi.$(DLLEXT)
 	$(INSTALL) -m 0644 ${top_srcdir}/include/ggi/*.h $(INST_INCLUDE)

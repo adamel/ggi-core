@@ -32,6 +32,7 @@ fi
 
 use_threads="auto"
 THREADLIBS=""
+THREADFLAGS=""
 
 sublib_libs=""
 dynload_libs=""
@@ -145,8 +146,8 @@ AC_HEADER_DIRENT
 AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(limits.h strings.h unistd.h fcntl.h sys/select.h \
-sys/ioctl.h sys/time.h sys/shm.h \
-linux/vt.h linux/joystick.h asm/io.h)
+sys/ioctl.h signal.h sys/time.h sys/shm.h \
+linux/vt.h linux/joystick.h asm/io.h sys/io.h)
 
 dnl ========================================================================
 dnl Checks for typedefs, structures, and compiler characteristics.
@@ -499,6 +500,7 @@ AC_SUBST(ggi_conffile)
 AC_SUBST(top_distdir)
 AC_SUBST(top_confdir)
 AC_SUBST(THREADLIBS)
+AC_SUBST(THREADFLAGS)
 AC_SUBST(sublib_libs)
 AC_SUBST(dynload_libs)
 
@@ -513,6 +515,7 @@ AC_DEFINE_UNQUOTED(GGICONFFILE,"$TAG1$ggi_confdir/$ggi_conffile")
 if test "x$use_threads" = "xpthread"; then
   AC_DEFINE(USE_THREADS)
   THREADLIBS="-lpthread"
+  THREADFLAGS="-D_REENTRANT"
 fi
 
 AC_CONFIG_HEADER(include/ggi/config.h)

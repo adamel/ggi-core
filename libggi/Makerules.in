@@ -21,6 +21,7 @@ cpu = @cpu@
 release = @release@
 
 THREADLIBS = @THREADLIBS@
+THREADFLAGS = @THREADFLAGS@
 
 sublib_libs = @sublib_libs@
 dynload_libs = @dynload_libs@
@@ -54,9 +55,7 @@ _GNU_DFLAGS  = -pedantic -Wall -Wstrict-prototypes -g -DDEBUG
 COPTS =$($(compilertype)COPTS)
 DFLAGS=$($(compilertype)DFLAGS)
 
-define _INCS
-$($(OS)INCS) $(INCS) -I${top_srcdir}/include
-endef
+_INCS = $($(OS)INCS) $(INCS) -I${top_srcdir}/include
 
 # Switch the following to compile shared libs and binaries in the same subdir
 #SHBINOBEXT=shbin-o
@@ -64,16 +63,15 @@ endef
 SHBINOBEXT=o
 SHLIBOBEXT=o
 
-SHBINCFLAGS +=$($(OS)SHBINCFLAGS) $(_INCS) $(COPTS) $(DFLAGS)
+SHBINCFLAGS +=$($(OS)SHBINCFLAGS) $(_INCS) $(COPTS) $(DFLAGS) ${THREADFLAGS}
 SHBINLDLIBS +=$($(OS)SHBINLDLIBS)
-define _SHBINLDFLAGS
-$($(@)SHBINLDLIBS) $(SHBINLDLIBS) $($(OS)SHBINLDFLAGS) $(SHBINLDFLAGS)
-endef
+_SHBINLDFLAGS = $($(@)SHBINLDLIBS) $(SHBINLDLIBS) \
+	$($(OS)SHBINLDFLAGS) $(SHBINLDFLAGS)
 SHBINLINKER  =$(word 1,$($(OS)SHBINLINKER) $(CC))
 SHBINOBJECTS+=$(SOURCES:.c=.$(SHBINOBEXT)) $(SHBINSRC:.c=.$(SHBINOBEXT))
 SHBINOBJECTS+=$(SHBINS:=.$(SHBINOBEXT))
 
-SHLIBCFLAGS +=$($(OS)SHLIBCFLAGS) $(COPTS) $(_INCS) $(DFLAGS)
+SHLIBCFLAGS +=$($(OS)SHLIBCFLAGS) $(COPTS) $(_INCS) $(DFLAGS) ${THREADFLAGS}
 _SHLIBLDLIBS = $(_$(OS)SHLIBLDLIBS) $(SHLIBLDLIBS)
 _SHLIBLDFLAGS = $(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS)
 SHLIBLINKER  =$($(OS)SHLIBLINKER)
