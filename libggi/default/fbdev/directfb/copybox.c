@@ -44,7 +44,6 @@ int GGI_directfb_copybox(ggi_visual *vis, int x, int y, int w, int h,
 	dfbobj.h = h;
 	dfbobj.w = w;
 
-	printf("Copybox\n");
 	priv->gfxcard.Blit(&dfbobj, dstx, dsty);
 
 	vis->accelactive = 1;
