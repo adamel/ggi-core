@@ -1,4 +1,9 @@
-<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
+<!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN" [
+	<!ENTITY lt "<">
+	<!ENTITY gt ">">
+	<!ENTITY amp "&">
+]>
+
 
 <Book>
 	<Title>LibGGI API Manual</Title>
@@ -70,12 +75,13 @@ or have any other questions or comments on this documentation, please mail us
 at <Email/steve@ggi-project.org/, or the GGI mailing list.  Thank you.
 </Para>
 
+<!--
 <Para>
 You are now looking at the DocBook version of the LibGGI documentation,
 This SGML source can be used to generate Unix manpages, HTML and text
 automatically.
 </Para>
-
+-->
 
 </Preface>
 
