@@ -217,7 +217,7 @@ static int do_demo(ggi_visual_t vis)
 	char *pr;
 	ggiGA_resource_list reslist = NULL;
 
-	pr = calloc(1024, sizeof(char));
+	pr = calloc((size_t)1024, sizeof(char));
 
 #define TRY(s)	printf("trying \"" s "\"...");		\
 		fflush(stdout);				\

@@ -242,14 +242,14 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 
 	if (size == 0) {
 		/* This is a silly request, but for consistency... */
-		*out = malloc(1);
+		*out = malloc((size_t)1);
 		**out = '\0';
 		return (0);
 	}	/* if */
 
 	if (request == NULL) { /* This resource list is empty. */
 		if (size > 13) size = 13;
-		result = calloc(size + 1, 1);
+		result = calloc(size + 1, (size_t)1);
 		strncpy(result, "<Empty List>\n", size);
 		*out = result;
 		return (size);
@@ -356,7 +356,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 				tsize = strlen(curr);
 				curr += tsize;
 				size -= tsize;
-				snprintf(curr, 2, "\n");
+				snprintf(curr, (size_t)2, "\n");
 				curr++;
 				size--;
 			}	/* if */
@@ -384,10 +384,10 @@ int GALLOC_Stubs__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 		/* Create new resource and make GGI_AUTO */
 		ggi_mode *tmp;
 
-		out[0] = calloc(1, sizeof(struct ggiGA_resource));
+		out[0] = calloc((size_t)1, sizeof(struct ggiGA_resource));
 		if (out[0] == NULL) goto err0;
 
-		out[0]->priv = calloc(1, sizeof(struct ggiGA_mode));
+		out[0]->priv = calloc((size_t)1, sizeof(struct ggiGA_mode));
 		if (out[0]->priv == NULL) goto err1;
 
 		out[0]->priv_size = sizeof(struct ggiGA_mode);

@@ -55,17 +55,17 @@ static int do_demo(ggi_visual_t vis)
 	printf("ggiGAanprintf of an empty list:\n");
 	fflush(stdout);
 	r1 = NULL;
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);	    
 	fflush(stdout);
 	free(pr);
 
 	/* Make a 1-element list, using the "gray area" functions. */
-	r1 = ggiGACopyIntoResource(&p, NULL, 0);
+	r1 = ggiGACopyIntoResource(&p, NULL, (size_t)0);
 	ggiGASetType(r1, GA_RT_BUFFER_SBUFFER);
 	printf("ggiGAanprintf of a one element list:\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);	    
 	fflush(stdout);
 	free(pr);
@@ -78,7 +78,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAAdd(&r1, &p, GA_RT_MOTOR | GA_RT_MISC_RAYPOS, &res5);
 	printf("ggiGAanprintf of a six element list:\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8192, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8192, NULL, &pr);
 	printf("%s", pr);	    
 	fflush(stdout);
 	free(pr);
@@ -87,7 +87,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGARemove(&r1, &res1);
 	printf("Same list with second resource ggiGARemove()d:\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);	    
 	fflush(stdout);
 	free(pr);
@@ -96,7 +96,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGARemove(&r1, &r1);
 	printf("Same list with first resource ggiGARemove()d:\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);	    
 	fflush(stdout);
 	free(pr);
@@ -105,7 +105,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGARemove(&r1, &res5);
 	printf("Same list with last resource ggiGARemove()d:\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);	    
 	fflush(stdout);
 	free(pr);
@@ -115,7 +115,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGACopyList(r1, &r2);
 	printf("A ggiGACopyList of that last list\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r2, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r2, (size_t)8092, NULL, &pr);
 	printf("%s", pr);	    
 	fflush(stdout);
 	free(pr);
@@ -124,7 +124,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAAppendList(r2, &r1);
 	printf("ggiGAAppendList of those last two\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
@@ -133,7 +133,7 @@ static int do_demo(ggi_visual_t vis)
 	ggiGAEmptyList(&r1);
 	printf("Destroying the list; This should print an empty list:\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("%s", pr);
 	fflush(stdout);
 	free(pr);
@@ -155,7 +155,7 @@ static int do_demo(ggi_visual_t vis)
 
 	printf("galloctest: call ggiGAanprintf\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
 	fflush(stdout);
 	free(pr);
@@ -170,7 +170,7 @@ static int do_demo(ggi_visual_t vis)
 
 	printf("galloctest: call ggiGAanprintf\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
 	fflush(stdout);
 	free(pr);
@@ -183,7 +183,7 @@ static int do_demo(ggi_visual_t vis)
 
 	printf("galloctest: call ggiGAanprintf\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
 	fflush(stdout);
 	free(pr);
@@ -230,7 +230,7 @@ cleanup:
 #if 1
 	printf("galloctest: call ggiGAanprintf\n");
 	fflush(stdout);
-	ggiGAanprintf(vis, r1, 8092, NULL, &pr);
+	ggiGAanprintf(vis, r1, (size_t)8092, NULL, &pr);
 	printf("galloctest: done - pr: \n%s\n", pr);
 	fflush(stdout);
 	free(pr);
