@@ -6,7 +6,7 @@ top_srcdir = @top_srcdir@
 SHBINLDLIBS=-L${top_srcdir} $(GGILIBS)
 
 exttest1:: exttest1.o test1.o test2.o
-	$(SHBINLINKER) -o $@ $^  $(_SHBINLDFLAGS) $(SHBINCFLAGS) -o $@ $(SHBINOBJECTS)
+	$(SHBINLINKER) -o $@ $^  $(_SHBINLDFLAGS) $(SHBINCFLAGS) -o $@ $(SHBINOBJECTS) -ldl
 
 clean::
 	rm -f *.o exttest1

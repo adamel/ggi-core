@@ -126,7 +126,6 @@ static int do_change_mode(ggi_visual *vis)
 	
 	ff->var.activate = FB_ACTIVATE_NOW;
 	ff->var.nonstd = 0;
-	ff->var.accel_flags = 0;
 	ff->var.grayscale = (GT_SCHEME(gt) == GT_PALETTE) ? 1 : 0;
 
 	switch (GT_SCHEME(gt)) {

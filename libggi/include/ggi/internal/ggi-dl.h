@@ -4,6 +4,7 @@
 #include <ggi/types.h>
 #include <ggi/internal/internal.h>
 #include <ggi/internal/dltypes.h>
+#include <ggi/internal/dlprotos.h>
 
 #define CHECKXY(vis,xloc,yloc) \
 	{ if ((xloc)< (LIBGGI_GC(vis)->cliptl.x) || \
