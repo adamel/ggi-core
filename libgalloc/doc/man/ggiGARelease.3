@@ -1,4 +1,4 @@
-.TH "ggiGARelease" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGARelease" 3 "2004-05-29" "libgalloc-current" GGI
 .SH NAME
 \fBggiGARelease\fR, \fBggiGAReleaseList\fR : Release resources allocated by LibGAlloc
 .SH SYNOPSIS
@@ -16,7 +16,7 @@ int ggiGAReleaseList(ggi_visual_t vis, ggiGA_resource_list *list,
 .SH DESCRIPTION
 \fBggiGARelease\fR finds the internal resource corresponding to the
 resource in reqlist referenced by handle, deallocates it, and then
-removes the resource from reqlist.  Resources of type \fBGA_RT_FRAME\fR
+removes the resource from reqlist.  Resources of type \fB'GA_RT_FRAME'\fR
 are simply removed, unless they are the last such in the list, in
 which case they represent the active video mode and cannot be removed
 (requests to do this are ignored.)
@@ -26,7 +26,7 @@ which case they represent the active video mode and cannot be removed
 Care must be taken that the reqlist used has not been altered with any
 \fBAdd\fR functions since it was used to set the mode, or that it is a
 result list that was gotten during or since the last call to
-\fBggiGASet\fR or \fBggiGARelease\fR, in which case the handle must belong to
+\fBggiGASet(3)\fR or \fBggiGARelease\fR, in which case the handle must belong to
 said result list.
 .SH RETURN VALUE
 Returns \fB0\fR on success, or an error code if the removal fails or the

@@ -1,4 +1,4 @@
-.TH "ggiGAEmptyList" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGAEmptyList" 3 "2004-05-29" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAEmptyList\fR, \fBggiGAEmptyFailures\fR : Free LibGAlloc resource list structure
 .SH SYNOPSIS
@@ -17,9 +17,9 @@ attached properties, modes, and private structure members.
 \fBggiGAEmptyFailures\fR empties the rest of the list starting at the
 first failed resource.
 
-Do not worry: if you have used \fBggiGASet\fR successfully on the list,
+Do not worry: if you have used \fBggiGASet(3)\fR successfully on the list,
 then GAlloc is keeping an internal copy which you can get back with
-\fBggiGAGet\fR.
+\fBggiGAGet(3)\fR.
 
 Do worry: If you have gotten any handles, properties, modes,
 directbuffer structures, or private data structures from the destroyed

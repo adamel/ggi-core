@@ -1,4 +1,4 @@
-.TH "ggiGAGetProperties" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGAGetProperties" 3 "2004-05-29" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAGetProperties\fR, \fBggiGAGetGGIMode\fR, \fBggiGAGetGGIDB\fR : Get a pointer to properties in a LibGAlloc request list
 .SH SYNOPSIS
@@ -23,13 +23,13 @@ dereference this pointer after the list has been emptied.
 the given handle.
 
 \fBggiGAGetGGIMode\fR gives back the current mode of the resource of type
-\fBGA_RT_FRAME\fR with the given handle.
+\fB'GA_RT_FRAME'\fR with the given handle.
 
 \fBggiGAGetGGIDB\fR gives back the current directbuffer structure of the
-resource of type \fBGA_RT_FRAME\fR with the given handle.
+resource of type \fB'GA_RT_FRAME'\fR with the given handle.
 .SH RETURN VALUE
 All three functions return a pointer to the requested data, or
-\fBNULL\fR if there is no such data with that handle.
+\fB'NULL'\fR if there is no such data with that handle.
 .SH EXAMPLE
 .nb
 .nf

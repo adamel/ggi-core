@@ -1,4 +1,4 @@
-.TH "ggiGAanprintf" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGAanprintf" 3 "2004-05-29" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAanprintf\fR : Get a human readable string from a LibGAlloc resource list
 .SH SYNOPSIS
@@ -11,13 +11,13 @@ int ggiGAanprintf(ggi_visual_t vis, ggiGA_resource_list list,
 .fi
 
 .SH DESCRIPTION
-Allocates a string of maximum length \fBsize\fR + 1, and puts in it
+Allocates a string of maximum length \fIsize\fR + 1, and puts in it
 zero terminated string with a textual representation of the resource
-\fBlist\fR pointed to by request.  The format argument is for future
-expansion.  \fBout\fR is pointed to the newly allocated string.
+\fIlist\fR pointed to by request.  The format argument is for future
+expansion.  \fIout\fR is pointed to the newly allocated string.
 .SH RETURN VALUE
 The length of the generated string is returned, less the terminating
-\fB\0\fR.
+\fB'\0'\fR.
 .SH EXAMPLE
 .nb
 .nf

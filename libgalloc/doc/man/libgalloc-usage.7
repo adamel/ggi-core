@@ -1,4 +1,4 @@
-.TH "libgalloc-usage" 7 "2003-04-18" "libgalloc-current" GGI
+.TH "libgalloc-usage" 7 "2003-04-29" "libgalloc-current" GGI
 .SH NAME
 \fBlibgalloc-usage\fR : Introduction to LibGAlloc usage
 .SH SYNOPSIS
@@ -70,8 +70,8 @@ ggiGASet(vis, reqlist, NULL);
 .fi
 
 In the above listing, we see that we have an additional step.  The
-function \fBggiGAAddSimpleMode\fR is a lot like
-\fBggiSetSimpleMode\fR, except that it puts a request for a video
+function \fBggiGAAddSimpleMode(3)\fR is a lot like
+\fBggiSetSimpleMode(3)\fR, except that it puts a request for a video
 mode into a request list, rather than checking/setting it right away.  There 
 are also ggiGAAdd* functions that look like the other ggiSet* functions.  
 The variable \fBreqlist\fR is what is then checked and set.
@@ -184,12 +184,12 @@ the most out of our display targets.
 .SS SPECIAL HANDLING OF "MODE RESOURCES"
 To LibGAlloc, the main video mode is just another feature to be negotiated
 along with the rest -- but there are two things that do make it special.  
-The first is that LibGAlloc provides the \fBggiGAAddMode\fR function, instead of
+The first is that LibGAlloc provides the \fBggiGAAddMode(3)\fR function, instead of
 leaving that up to an extension like it does with all other resources.  
 The second is that since it is a given that there can be only one
-\fImain video mode\fR, you are allowed to call \fBggiGAAddMode\fR several times to
+\fImain video mode\fR, you are allowed to call \fBggiGAAddMode(3)\fR several times to
 prioritize the main video mode among the features.  That is to say, when
-you \fBggiGACheck\fR or \fBggiGASet\fR a request list, LibGAlloc will process the
+you \fBggiGACheck(3)\fR or \fBggiGASet(3)\fR a request list, LibGAlloc will process the
 modes you requested in the order they appear in the list, discarding the
 last mode that was requested in favor of the next successful mode and
 adjusting all the features to fit the new mode.  So, for example, you can
@@ -211,16 +211,16 @@ each other.
 First, you should take care with your ggiGA_resource_list variables to
 always initialize them to NULL when they are first created, and to call
 ggiGAEmptyList on them before reusing them after that.  If you put a
-previously used ggiGA_resource_list as the \fB*result\fR parameter of
+previously used ggiGA_resource_list as the \fI*result\fR parameter of
 ggiGACheck, ggiGASet, or ggiGAGet, LibGAlloc will not empty the list
 automatically and memory may be leaked.
 
 Second, you must understand that the only functions that ever alter the
-contents of the \fBreqlist\fR parameter are the Release and Add functions
+contents of the \fIreqlist\fR parameter are the Release and Add functions
 (either ggiGARelease/ggiGAAdd* or the equivalent functions supplied by an
-extension.)  ggiGASet and ggiGACheck will leave \fBreqlist\fR completely
+extension.)  ggiGASet and ggiGACheck will leave \fIreqlist\fR completely
 untouched.  So, if you are wondering how to find what values ggiGACheck is
-suggesting, you must use the \fBreslist\fR parameter to get a result list.
+suggesting, you must use the \fIreslist\fR parameter to get a result list.
 
 Third, handles you got by calling LibGGIAdd on reqlist only have a meaning
 when they are used with reqlist.  Once you have a result list, you must get

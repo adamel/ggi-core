@@ -1,4 +1,4 @@
-.TH "ggiGA_resource_type" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGA_resource_type" 3 "2004-05-21" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_resource_type\fR : Types of resources
 .SH SYNOPSIS
@@ -26,44 +26,44 @@ represent a main video mode.  LibGAlloc has its own operations for
 setting and getting the video mode, which treat the video mode as just
 one other type of feature.  Although LibGAlloc's API has been designed
 to allow easy addition of LibGAlloc using extensions to existing code
-by doing its best to accomodate when the regular \fBggiSetMode\fR
+by doing its best to accomodate when the regular \fBggiSetMode(3)\fR
 operation has been used on the visual, it is recommended that calls to
-\fBggiGetMode\fR and \fBggiSetMode\fR and its variants be reworked to use the
+\fBggiGetMode(3)\fR and \fBggiSetMode(3)\fR and its variants be reworked to use the
 LibGAlloc method for setting modes.  More on that later.
 
-The function \fBggiGAAddMode\fR can be used to add a framebuffer resource
-to the request list.  You can use \fBggiGAGetGGIMode\fR and
-\fBggiGAGetGGIDB\fR to get a pointer to the ggi_mode and ggi_directbuffer
+The function \fBggiGAAddMode(3)\fR can be used to add a framebuffer resource
+to the request list.  You can use \fBggiGAGetGGIMode(3)\fR and
+\fBggiGAGetGGIDB(3)\fR to get a pointer to the ggi_mode and ggi_directbuffer
 structures in the framebuffer resources, just remember if the resource
 is destroyed that this pointer becomes invalid.  Also, resource
 structures are treated differently when they are of this type, as
 explained in the next section.
 .SS ANCILIARY BUFFER RESOURCES
-Resources of type \fBGA_RT_TYPE_BUFFER\fR represent companion buffers
+Resources of type \fB'GA_RT_TYPE_BUFFER'\fR represent companion buffers
 to other features.  There are many kinds.  A buffer is usually attached to
-another resource with the \fBGA_STATE_SEEABOVE\fR state flag described
+another resource with the \fB'GA_STATE_SEEABOVE'\fR state flag described
 later in this chapter.  That is because anciliary buffers usually define
 extra data for each pixel in a resource that contains pixel data, and
 would be meaningless without a resource to be associated with.
 
-Resource of sub-type \fBGA_RT_BUFFER_ZBUFFER\fR represent a 3D
+Resource of sub-type \fB'GA_RT_BUFFER_ZBUFFER'\fR represent a 3D
 Z-buffer. These are used to apply to each point on the screen a depth into
 or out of the screen.  This data should be stored onboard the card because
 it is a critical element in the mathematics that some graphics card
 accelerators use when drawing 3D objects, however it is also possible
 to emulate a Z buffer in normal RAM in some cases.
 
-Resources of sub-type \fBGA_RT_BUFFER_ABUFFER\fR represent an Alpha
+Resources of sub-type \fB'GA_RT_BUFFER_ABUFFER'\fR represent an Alpha
 buffer.  Alpha values tell the graphics processor whether the pixel is
 transparent, translucent, or opaque.  Usually Alpha values are stored
 interleaved with the rest of the color data for a pixel, but this sub-type
 exists to support implementations where the Alpha buffer is separate.
 
-Resources of sub-type \fBGA_RT_BUFFER_SBUFFER\fR are Stencil, or Span,
+Resources of sub-type \fB'GA_RT_BUFFER_SBUFFER'\fR are Stencil, or Span,
 buffers.  These are a popular software rendering technique that may
 some day find itself with hardware assistance.
 
-Resources of type \fBGA_RT_BUFFER_SWATCH\fR will result in the
+Resources of type \fB'GA_RT_BUFFER_SWATCH'\fR will result in the
 allocation of onboard or offboard areas where you can draw in the same
 pixel format as the main framebuffer.  The swatch is different than
 simply allocating off-screen area by adjusting virtual resolution,
@@ -73,8 +73,8 @@ On-board swatch resources are kept only one per visual, and so they
 are more efficient.  (And, unlike virtual area, they can also be
 requested as off-board buffers.)
 
-Resources of sub-types \fBGA_RT_BUFFER_LSTEREO\fR and
-\fBGA_RT_BUFFER_RSTEREO\fR represent data meant to be used to modify the
+Resources of sub-types \fB'GA_RT_BUFFER_LSTEREO'\fR and
+\fB'GA_RT_BUFFER_RSTEREO'\fR represent data meant to be used to modify the
 display data for the user's left and right eyes when using 3D viewing
 devices.  (We put them in for Steffen, author of KGI, he knows more.)
 .SS SPRITE RESOURCES
@@ -85,22 +85,22 @@ The contents of the image are contained either in registers or in the
 video RAM.  The big advantage to sprites is that they remove the need
 to worry about whether the image of the sprite will interfere with
 other drawing operations being performed on the framebuffer. All
-sprite like objects have a type of \fBGA_RT_SPRITE\fR.
+sprite like objects have a type of \fB'GA_RT_SPRITE'\fR.
 
-Resources of sub-type \fBGA_RT_SPRITE_POINTER\fR are sprites that are
+Resources of sub-type \fB'GA_RT_SPRITE_POINTER'\fR are sprites that are
 specifically designed to make happen the little arrow that you move
 around with your mouse.  They sometimes have features that other types
 of sprites implemented on a card may not (like color transforms with
 the image in back of it), and often lack features that generic sprites
 have (like hardware collision detection).
 
-Resources of sub-type \fBGA_RT_SPRITE_CURSOR\fR usually refer to the
+Resources of sub-type \fB'GA_RT_SPRITE_CURSOR'\fR usually refer to the
 blinking hardware cursor in VGA text mode, but there are also targets
 that implement these for graphics modes as well, in which case they
 are very similar to, if not the same as, the pointer sprites described
 above.
 
-Resources of sub-type \fBGA_RT_SPRITE_SPRITE\fR are all-purpose sprites.
+Resources of sub-type \fB'GA_RT_SPRITE_SPRITE'\fR are all-purpose sprites.
 They often come in sets in which certain sprites will appear to be
 over or under other sprites when they overlap, and the sets sometimes
 have hardware registers that keep track if any of the opaque pixels in
@@ -108,18 +108,18 @@ one sprite are occupying the same location as an opaque pixel in
 another sprite.  Some graphics targets can have sprites up to the full
 size of the screen.
 .SS VIDEO RELATED RESOURCES
-Resources of type \fBGA_RT_VIDEO\fR represent areas of the screen which
+Resources of type \fB'GA_RT_VIDEO'\fR represent areas of the screen which
 may be fed data from a TV tuner or hardware DVD/MPEG1/H.32x source.
 .SS WINDOW RESOURCES
-Resources of type \fBGA_RT_WINDOW\fR represent features that are meant
+Resources of type \fB'GA_RT_WINDOW'\fR represent features that are meant
 to aid or accelerate windowing systems.
 
-Resources of sub-type \fBGA_RT_WINDOW_YUV\fR are YUV viewports, which
+Resources of sub-type \fB'GA_RT_WINDOW_YUV'\fR are YUV viewports, which
 cause the pixel data in a certain region of the screen to be
 interperated as YUV colorspace instead of RGB colorspace.  They are
 useful for image processing programs like the GIMP.
 
-Resources of sub-type \fBGA_RT_WINDOW_MM\fR are hardware address
+Resources of sub-type \fB'GA_RT_WINDOW_MM'\fR are hardware address
 translation windows which cause some of the IO space of the target to
 refer to the contents of a region of the screen with the origin and stride
 of the data being that of the window. If you understand modern CPUs, this
@@ -127,27 +127,27 @@ can be thought of as an MMU for rectangles in graphics memory.  If you've
 ever used the display-sub LibGGI target, then this would be a hardware 
 accelerated display-sub with directbuffer.
 .SS MISCELLANEOUS RESOURCES
-The type \fBGA_RT_MISC\fR is a catagory to file features that do not
+The type \fB'GA_RT_MISC'\fR is a catagory to file features that do not
 belong to any family of features big enough to merit its own type.  
 Hence, the name. :)
 
-Resources of sub-type \fBGA_RT_MISC_RAYPOS\fR allow the querying and
+Resources of sub-type \fB'GA_RT_MISC_RAYPOS'\fR allow the querying and
 lazy-polling of the raster position on displays that use cathode ray
 tubes, or internally are structure similar to CRT displays. See
 LibGGIMisc's \fB*RayPos\fR functions.
 
-Resources of sub-type \fBGA_RT_MISC_RAYTRIG_SET\fR and
-\fBGA_RT_MISC_RAYTRIG_PAL\fR allow a way to tell the hardware to
+Resources of sub-type \fB'GA_RT_MISC_RAYTRIG_SET'\fR and
+\fB'GA_RT_MISC_RAYTRIG_PAL'\fR allow a way to tell the hardware to
 automatically set a display attribute (like the frame displayed when
 double-buffering, or the color pallete values) when the raster reaches
 the end of the screen and begins the vertical retrace cycle.
 
-Resources of sub-type \fBGA_RT_MISC_SPLITLINE\fR allow the screen data
+Resources of sub-type \fB'GA_RT_MISC_SPLITLINE'\fR allow the screen data
 to be wrapped into a cylinder which can be scrolled.  See the
 LibGGIMisc \fBggiSetSplitline(3)\fR function documentation for more
 information.
 
-Resources of sub-type \fBGA_RT_MISC_FONTCELL\fR represent the data used
+Resources of sub-type \fB'GA_RT_MISC_FONTCELL'\fR represent the data used
 to display characters in a hardware text mode.  In these modes, the
 frame contains one or two bytes per character, which are used as
 indexes into a table of tiny graphics images of all the letters of the
@@ -155,15 +155,15 @@ alphabet and other characters elsewhere in the video RAM, or in a ROM.
 These features allow you to read or modify the images of the
 characters.
 .SH VARIANTS: MOTORS, TANKS, AND CARBS
-The flag \fBGA_RT_MOTOR\fR, if set, indicates that the resource is a
-\fImotor\fR resource; The flag \fBGA_RT_CARB\fR, if set, indicates that the
+The flag \fB'GA_RT_MOTOR'\fR, if set, indicates that the resource is a
+\fImotor\fR resource; The flag \fB'GA_RT_CARB'\fR, if set, indicates that the
 resource is a \fIcarb\fR resource; if neither flag is set, the resource is
 a \fItank\fR resource.
 
 Motor resources represent the capabilities of the target to perform
 the operations required to implement a feature, and usually occupy
 little or no memory space.  For example,
-(\fBGA_RT_MOTOR & GA_RT_SPRITE_SPRITE\fR)
+(\fB'GA_RT_MOTOR & GA_RT_SPRITE_SPRITE'\fR)
 would refer to the circuitry that places sprites on the screen, moves
 them around, and performs prioritization and collision detection.
 

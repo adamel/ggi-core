@@ -1,4 +1,4 @@
-.TH "ggiGAIsFailed" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGAIsFailed" 3 "2004-05-29" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAIsFailed\fR, \fBggiGAIsModified\fR, \fBggiGAIsMotor\fR, \fBggiGAIsTank\fR, \fBggiGAIsCarb\fR, \fBggiGAGetVisual\fR : Get pieces of information from a LibGAlloc resource handle
 .SH SYNOPSIS
@@ -21,17 +21,17 @@ ggi_visual_t ggiGAGetVisual(ggiGA_resource_handle handle);
 
 .SH DESCRIPTION
 These functions allow data contained in the resource with handle
-\fBhandle\fR to be accessed.
+\fIhandle\fR to be accessed.
 
 \fBggiGAIsFailed\fR tells you whether the given resource was the reason
-why a \fBggiGACheck\fR call failed.  The first resource for which this
+why a \fBggiGACheck(3)\fR call failed.  The first resource for which this
 returns true is the one that caused the failure.
 
 \fBggiGAIsModified\fR tells you whether the properties of the given
-resource were modified during the last call to \fBggiGACheck\fR or
-\fBggiGASet\fR.  This could have happenned because the resource failed, or
+resource were modified during the last call to \fBggiGACheck(3)\fR or
+\fBggiGASet(3)\fR.  This could have happenned because the resource failed, or
 it could just have been that the resource held fields with default
-values like \fBGGI_AUTO\fR, which were filled by a suggestion.
+values like \fB'GGI_AUTO'\fR, which were filled by a suggestion.
 
 \fBggiGAIsMotor\fR tells you whether the given resource is a motor
 resource or not.  \fBggiGAIsCarb\fR tells you whether the given resource
@@ -39,8 +39,8 @@ is a carb resource or not.  \fBggiGAIsTank\fR tells you whether the given
 resource is a tank resource or not.
 
 \fBggiGAGetVisual\fR returns a handle to the visual that the resource belongs
-to, and can only be determined for result handles returned by \fBggiGAGet\fR,
-\fBggiGACheck\fR, or \fBggiGASet\fR.
+to, and can only be determined for result handles returned by \fBggiGAGet(3)\fR,
+\fBggiGACheck(3)\fR, or \fBggiGASet(3)\fR.
 .SH RETURN VALUE
 \fBggiGAIsFailed\fR returns \fB1\fR if the resource failed, a negative value if
 there was an error, or \fB0\fR if the resource was successful.

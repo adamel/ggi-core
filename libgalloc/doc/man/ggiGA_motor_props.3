@@ -1,4 +1,4 @@
-.TH "ggiGA_motor_props" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGA_motor_props" 3 "2004-05-21" "libgalloc-current" GGI
 .SH NAME
 \fBggiGA_motor_props\fR : Motor resource properties
 .nb
@@ -76,11 +76,11 @@ object.
 The scaling factors possible are defined by four vectors contained in
 the \fBmul_min\fR, \fBmul_max\fR, \fBdiv_min\fR, and \fBdiv_max\fR members.  The base
 units that these members operate on are either known implicitly, or
-are determined by flags.  The flag values \fBGA_PIXEL_MODE\fR and
-\fBGA_DOT_MODE\fR are provided for this purpose, and specify that the
+are determined by flags.  The flag values \fB'GA_PIXEL_MODE'\fR and
+\fB'GA_DOT_MODE'\fR are provided for this purpose, and specify that the
 scaling factors apply to pixels or dots, respectively.  It is
 important to note that the snap grid described in the last section
-uses units of \fB1/div_max\fR pixels or dots, as indicated by the
+uses units of \fB'1/div_max'\fR pixels or dots, as indicated by the
 presence of these flag values.  Users will generally be sheilded from
 this fact by an API using integer pixel coordinates or fixed-point
 sub-pixel coordinates, but extension authors are advised to check

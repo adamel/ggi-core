@@ -1,4 +1,4 @@
-.TH "ggiGAGet" 3 "2003-04-18" "libgalloc-current" GGI
+.TH "ggiGAGet" 3 "2004-05-29" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAGet\fR, \fBggiGACheck\fR, \fBggiGASet\fR, \fBggiGAHandle\fR : Send and retreive a LibGAlloc request list to/from a visual
 .SH SYNOPSIS
@@ -22,21 +22,21 @@ ggiGA_resource_handle ggiGAHandle(ggiGA_resource_list reslist,
 .SH DESCRIPTION
 These functions allow a LibGAlloc request list to be gotten, verified,
 and actuated.  The first three functions take the visual being
-manipulated as the first argument \fBvis\fR.
+manipulated as the first argument \fIvis\fR.
 
 \fBggiGACheck\fR will ask the visual if it can support all the resources
-listed in \fBrequest\fR.  If not \fBNULL\fR, \fBresult\fR will be pointed
+listed in \fIrequest\fR.  If not \fB'NULL'\fR, \fIresult\fR will be pointed
 to a new list filled with descriptions of the resources and whether
-they can or cannot be allocated.  If \fBresult\fR was already pointing
+they can or cannot be allocated.  If \fIresult\fR was already pointing
 at a list (make sure to initialize it!) that list will be gracefully
-emptied.  As a special case, if \fBresult\fR points to \fBrequest\fR,
+emptied.  As a special case, if \fIresult\fR points to \fIrequest\fR,
 the results will be placed into the given list without changing any
 handle values in the list.
 
 In \fBggiGACheck\fR's result list, properties of the resources may have
 been adjusted according to LibGAlloc's rules for request list
 processing and automatic sizing: in a successful resource, only
-\fBGGI_AUTO\fRs and values in resources with caps will have been
+\fB'GGI_AUTO'\fRs and values in resources with caps will have been
 adjusted.  In a failed resource, other values are adjusted.  However,
 the properties of resources that have been flagged immutable will not
 be altered.
@@ -48,7 +48,7 @@ been checked, and their properties are not altered.  However, you are
 guaranteed even in the presence of a failure that a list consisting of
 all the requests before the first failure in the list would succeed if
 passed to \fBggiGASet\fR.  (As long as there is at least one successful
-\fBGA_RT_FRAME\fR resource in the list, and provided nothing is done to
+\fB'GA_RT_FRAME'\fR resource in the list, and provided nothing is done to
 alter the visual in the meantime.)
 
 \fBggiGASet\fR will \fBggiGACheck\fR a list, and, if there are no failures, it
@@ -68,12 +68,12 @@ marked as immutable and the properties therein may have been altered.
 
 \fBggiGAGet\fR will get a copy of the last request list successfully
 set. The list passed back will be identical to the one which would
-have been returned in the \fBresult\fR parameter from the last
+have been returned in the \fIresult\fR parameter from the last
 successful call to \fBggiGASet\fR.
 
 As long as no modifications are made to either the request list or the
 result after a call to \fBggiGACheck\fR or \fBggiGASet\fR, or between a call
-to \fBggiSetMode\fR and \fBggiGAGet\fR, a handle to a resource in result
+to \fBggiSetMode(3)\fR and \fBggiGAGet\fR, a handle to a resource in result
 corresponding to a handle to the same resource in request may be
 obtained from result list using \fBggiGAHandle\fR.
 .SH RETURN VALUE
@@ -93,8 +93,8 @@ would with the exception of the handling of immutable resources.
 on failure.
 
 \fBggiGAHandle\fR returns \fBNULL\fR if it could not find handle in
-\fBreqlist\fR matching handle, or if it could not find a resource
-corresponding to handle in \fBreslist\fR, or if fed any invalid
+\fIreqlist\fR matching handle, or if it could not find a resource
+corresponding to handle in \fIreslist\fR, or if fed any invalid
 parameters.
 .SH EXAMPLES
 ggiGAGet/ggiGACheck/ggiGASet Example:
