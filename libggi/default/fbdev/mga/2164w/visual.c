@@ -27,12 +27,55 @@
 
 #include "m2164w.h"
 
+static int m2164w_acquire(ggi_resource *res, uint32 actype)
+{
+	ggi_visual *vis;
+
+	if (actype & ~(GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) {
+		return GGI_EARGINVAL;
+	}
+
+	res->count++;
+	res->curactype |= actype;
+	if (res->count > 1) return 0;
+
+	vis = res->priv;
+	LIBGGIIdleAccel(vis);
+
+	return 0;
+}
+
+static int m2164w_release(ggi_resource *res)
+{
+	if (res->count < 1) return GGI_ENOTALLOC;
+
+	res->count--;
+	if (res->count == 0) {
+		res->curactype = 0;
+	}
+
+	return 0;
+}
+
+static int
+m2164w_idleaccel(ggi_visual *vis)
+{
+	GGIDPRINT_DRAW("m2164w_idleaccel(%p) called \n", vis);
+
+	mga_waitidle(FBDEV_PRIV(vis)->mmioaddr);
+	
+	vis->accelactive = 0;
+
+	return 0;
+}
+
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
 	struct m2164w_priv *priv;
 	int fd = LIBGGI_FD(vis);
+	int i;
 	
 	priv = malloc(sizeof(struct m2164w_priv));
 	if (priv == NULL) {
@@ -43,9 +86,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 				   PROT_READ | PROT_WRITE, MAP_SHARED,
 				   fd, fbdevpriv->orig_fix.smem_len);
 	if (fbdevpriv->mmioaddr == MAP_FAILED) {
-		fprintf(stderr, "accel_flags: %d\n",
-			fbdevpriv->var.accel_flags);
-		perror("mmap");
 		/* Can't mmap() MMIO region - bail out */
 		fbdevpriv->mmioaddr = NULL;
 		free(priv);
@@ -55,14 +95,36 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	GGIDPRINT_MISC("mga-2164w: Mapped MMIO region at %p\n",
 		       fbdevpriv->mmioaddr);
 
+	/* Set up DirectBuffers */
+	for (i=0; i < LIBGGI_MODE(vis)->frames; i++) {
+		ggi_directbuffer *buf = LIBGGI_APPBUFS(vis)[i];
+		ggi_resource *res;
+		
+		res = malloc(sizeof(ggi_resource));
+		if (res == NULL) {
+			GGIdlcleanup(vis);
+			return GGI_DL_ERROR;
+		}
+		buf->resource = res;
+		buf->resource->acquire = m2164w_acquire;
+		buf->resource->release = m2164w_release;
+		buf->resource->self = buf;
+		buf->resource->priv = vis;
+		buf->resource->count = 0;
+		buf->resource->curactype = 0;
+	}
+
+	priv->oldgcversion = LIBGGI_GC(vis)->version - 1;
+	fbdevpriv->idleaccel = m2164w_idleaccel;
+
 	M2164W_PRIV(vis) = priv;
 	
-	vis->opdraw->drawhline = GGI_m2164w_drawhline;
-	vis->opdraw->drawvline = GGI_m2164w_drawvline;
+//	vis->opdraw->drawhline = GGI_m2164w_drawhline;
+//	vis->opdraw->drawvline = GGI_m2164w_drawvline;
 	vis->opdraw->drawline = GGI_m2164w_drawline;
 	vis->opdraw->drawbox = GGI_m2164w_drawbox;
 	vis->opdraw->copybox = GGI_m2164w_copybox;
-//	vis->opdraw->fillscreen = GGI_m2164w_fillscreen;
+	vis->opdraw->fillscreen = GGI_m2164w_fillscreen;
 
 	return GGI_DL_OPDRAW;
 }

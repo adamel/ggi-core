@@ -45,11 +45,10 @@ static inline void
 mga_waitidle(uint8 *mmioaddr)
 {
 	int count = 0;
-	return;
 
 	while (mga_in32(mmioaddr, STATUS) & 0x10000) {
 		if (! (count%1000)) {
-			GGIDPRINT_DRAW("mga_waitidle: %d\n", count);
+			fprintf(stderr, "mga_waitidle: %d\n", count);
 		}
 		count++;
 	}

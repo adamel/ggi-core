@@ -31,11 +31,17 @@
 int GGI_m2164w_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 {
 	uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	ggi_gc *gc = LIBGGI_GC(vis);
 
 	GGIDPRINT_DRAW("GGI_m2164w_drawline() called\n");
 
-	mga_setfg(mmioaddr, LIBGGI_MODE(vis), LIBGGI_GC(vis)->fg_color);
-	mga_setclip(mmioaddr, LIBGGI_GC(vis), LIBGGI_VIRTX(vis));
+	mga_waitidle(mmioaddr);
+
+	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
+		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);
+		mga_setclip(mmioaddr, gc, LIBGGI_VIRTX(vis));
+		M2164W_PRIV(vis)->oldgcversion = gc->version;
+	}
 
 	y += vis->w_frame_num*LIBGGI_VIRTY(vis);
 	y2 += vis->w_frame_num*LIBGGI_VIRTY(vis);
@@ -44,7 +50,7 @@ int GGI_m2164w_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 	mga_out32(mmioaddr, x2 | (y2 << 16), XYEND);
 	mga_out32(mmioaddr, 0x040C4803, DWGCTL | EXECUTE);
 
-	mga_waitidle(mmioaddr);
+	vis->accelactive = 1;
 
 	return 0;
 }

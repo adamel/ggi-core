@@ -30,19 +30,19 @@
 
 #define DWGCTL		0x1C00	/* Drawing control */
 	/* opcod - Operation code */
-#	define LINE_OPEN	0x00
-#	define AUTOLINE_OPEN	0x01
-#	define LINE_CLOSE	0x02
-#	define AUTOLINE_CLOSE	0x03
-#	define TRAP		0x04
-#	define TRAP_ILOAD	0x05
-#	define BITBLT		0x08
-#	define ILOAD		0x09
-#	define ILOAD_SCALE	0x0D
-#	define ILOAD_FILTER	0x0F
-#	define IDUMP		0x0A
-#	define ILOAD_HIQH	0x07
-#	define ILOAD_HIQHV	0x0E
+#	define OP_LINE_OPEN		0x00
+#	define OP_AUTOLINE_OPEN		0x01
+#	define OP_LINE_CLOSE		0x02
+#	define OP_AUTOLINE_CLOSE	0x03
+#	define OP_TRAP			0x04
+#	define OP_TRAP_ILOAD		0x05
+#	define OP_BITBLT		0x08
+#	define OP_ILOAD			0x09
+#	define OP_ILOAD_SCALE		0x0D
+#	define OP_ILOAD_FILTER		0x0F
+#	define OP_IDUMP			0x0A
+#	define OP_ILOAD_HIQH		0x07
+#	define OP_ILOAD_HIQHV		0x0E
 
 	/* atype - Access type */
 #	define ATYPE_MASK	0x70

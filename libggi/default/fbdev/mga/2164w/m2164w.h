@@ -40,10 +40,11 @@
 
 
 struct m2164w_priv {
+	int	oldgcversion;
 	uint32	mmio_len;
 };
 
-#define M2164W_PRIV(vis) ((struct genkgi_priv*)FBDEV_PRIV(vis)->accelpriv)
+#define M2164W_PRIV(vis) ((struct m2164w_priv*)FBDEV_PRIV(vis)->accelpriv)
 
 ggifunc_drawhline	GGI_m2164w_drawhline;
 ggifunc_drawvline	GGI_m2164w_drawvline;

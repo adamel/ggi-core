@@ -43,7 +43,7 @@ int GGI_m2164w_drawvline(ggi_visual *vis, int x, int y, int h)
 	mga_out32(mmioaddr, x | ((y + h-1) << 16), XYEND);
 	mga_out32(mmioaddr, 0x040C4803, DWGCTL | EXECUTE);
 
-	mga_waitidle(mmioaddr);
+	vis->accelactive = 1;
 
 	return 0;
 }

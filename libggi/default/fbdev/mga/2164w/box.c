@@ -31,21 +31,30 @@
 int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 {
 	uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	ggi_gc *gc = LIBGGI_GC(vis);
 
 	GGIDPRINT_DRAW("GGI_m2164w_drawbox(%d, %d, %d, %d) called\n",
 		       x, y, w, h);
 
-	mga_setfg(mmioaddr, LIBGGI_MODE(vis), LIBGGI_GC(vis)->fg_color);
-	mga_setclip(mmioaddr, LIBGGI_GC(vis), LIBGGI_VIRTX(vis));
+	mga_waitidle(mmioaddr);
+
+	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
+		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);
+		mga_setclip(mmioaddr, gc, LIBGGI_VIRTX(vis));
+		M2164W_PRIV(vis)->oldgcversion = gc->version;
+	}
 
 	if (w > 0 && h > 0) {	/* 0 width is not OK! */
 		y += vis->w_frame_num*LIBGGI_VIRTY(vis);
 
 		mga_out32(mmioaddr, ((x + w) << 16) | x, FXBNDRY);
 		mga_out32(mmioaddr, (y << 16) | h, YDSTLEN);
-		mga_out32(mmioaddr, 0x000C7804, DWGCTL | EXECUTE);
+		mga_out32(mmioaddr,
+			  BOP_COPY | SHFTZERO | SGNZERO | ARZERO | SOLID |
+			  ATYPE_BLK | OP_TRAP,
+			  DWGCTL | EXECUTE);
    
-		mga_waitidle(mmioaddr);
+		vis->accelactive = 1;
 	}
 
 	return 0;
@@ -55,14 +64,20 @@ int GGI_m2164w_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 int GGI_m2164w_fillscreen(ggi_visual *vis)
 {
 	uint8 *mmioaddr = FBDEV_PRIV(vis)->mmioaddr;
+	ggi_gc *gc = LIBGGI_GC(vis);
 	int virtx = LIBGGI_VIRTX(vis);
 	int virty = LIBGGI_VIRTY(vis);
 	int y;
 
 	GGIDPRINT_DRAW("GGI_m2164w_fillscreen() called\n");
 
-	mga_setfg(mmioaddr, LIBGGI_MODE(vis), LIBGGI_GC(vis)->fg_color);
-	mga_setclip(mmioaddr, LIBGGI_GC(vis), virtx);
+	mga_waitidle(mmioaddr);
+
+	if (M2164W_PRIV(vis)->oldgcversion != gc->version) {
+		mga_setfg(mmioaddr, LIBGGI_MODE(vis), gc->fg_color);
+		mga_setclip(mmioaddr, gc, LIBGGI_VIRTX(vis));
+		M2164W_PRIV(vis)->oldgcversion = gc->version;
+	}
 
 	GGIDPRINT_DRAW("GGI_m2164w_fillscreen() set clipping\n");
 
@@ -74,7 +89,7 @@ int GGI_m2164w_fillscreen(ggi_visual *vis)
 
 	GGIDPRINT_DRAW("GGI_m2164w_fillscreen() did fill\n");
 	
-	mga_waitidle(mmioaddr);
+	vis->accelactive = 1;
 
 	return 0;
 }
