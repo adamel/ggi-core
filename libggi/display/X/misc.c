@@ -195,11 +195,11 @@ ggi_graphtype _ggi_x_scheme_vs_class(ggi_graphtype gt, ggi_x_vi *vi) {
 	ggi_graphtype size, depth;
 
 	if (!vi) {
-		fprintf(stderr, "vi == %p\n", vi);
+		fprintf(stderr, "vi == %p\n", (void *)vi);
 		return GT_INVALID;
 	}	/* if */
 	if (!vi->vi) {
-		fprintf(stderr, "vi->vi == %p\n", vi->vi);
+		fprintf(stderr, "vi->vi == %p\n", (void *)vi->vi);
 		return GT_INVALID;
 	}	/* if */
 	if (!vi->vi->depth) {
