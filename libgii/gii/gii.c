@@ -1078,10 +1078,9 @@ int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
 		inp->safequeue = NULL;
 		if (idx->cache != NULL) {
 			idx->cache->count--;
-			if (idx->cache->count == 0) {
+			if (idx->cache->count == 0) 
 				_giiCacheFree(idx->cache);
-				idx->cache = _giiCacheAlloc();
-			}
+			idx->cache = _giiCacheAlloc();
 			idx->cache->count++;
 		}
 		if (_gii_threadsafe) {
