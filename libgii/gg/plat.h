@@ -53,9 +53,9 @@
 
 
 #ifdef HAVE_USLEEP
-#define ggUSleep	usleep
+#define _gg_usleep	usleep
 #else
-void ggUSleep(unsigned int);
+void _gg_usleep(unsigned int);
 #endif
 
 #endif /* _GGI_INTERNAL_PLAT_H */
