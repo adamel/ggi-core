@@ -218,7 +218,7 @@ static void init_devinfo(gii_input * inp)
 				 * no shortname is available for now, leave it out
 				 * -stefan
 				 */
-				strcpy(valinfo[i].longname, name);
+				ggstrlcpy(valinfo[i].longname, name, 75);
 			}
 		}
 	}

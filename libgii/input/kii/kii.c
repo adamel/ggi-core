@@ -10,6 +10,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/gg.h>
 
 #include "kii.h"
 
