@@ -234,6 +234,12 @@ else
   GG_USLEEP="void ggUSleep(unsigned int);"
 fi
 
+if test "x$ac_cv_func_nanosleep" = "xno"; then
+  AC_CHECK_LIB(rt, nanosleep,
+	GGDLLIBS="$GGDLLIBS -lrt"
+	AC_DEFINE(HAVE_NANOSLEEP))
+fi
+
 if test "x$ac_cv_func_dlopen" = "xno"; then
   AC_CHECK_LIB(dl, dlopen, GGDLLIBS="$GGDLLIBS -ldl")
 fi
