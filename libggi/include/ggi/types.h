@@ -99,6 +99,7 @@ typedef uint32 ggi_graphtype;
 #define GT_TRUECOLOR		((0x02) << GT_SCHEME_SHIFT)
 #define GT_GREYSCALE		((0x03) << GT_SCHEME_SHIFT)
 #define GT_PALETTE		((0x04) << GT_SCHEME_SHIFT)
+#define GT_STATIC_PALETTE	((0x05) << GT_SCHEME_SHIFT)
 
 /* Subschemes */
 #define GT_SUB_REVERSE_ENDIAN   ((0x01) << GT_SUBSCHEME_SHIFT)

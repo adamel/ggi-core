@@ -63,6 +63,7 @@ int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 	switch (GT_SCHEME(LIBGGI_GT(vis))) {
 
 		case GT_PALETTE:
+		case GT_STATIC_PALETTE:
 			vis->opcolor->mapcolor=GGI_color_PAL_mapcolor;
 			vis->opcolor->unmappixel=GGI_color_PAL_unmappixel;
 			break;
