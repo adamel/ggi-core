@@ -463,7 +463,9 @@ int ggiParseMode(const char * s, ggi_mode * m)
 {
 	int depth;
 
-	GGIDPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
+	if (s == NULL) s = "";
+
+	GGIDPRINT_CORE("ggiParseMode(\"%s\", %p) called\n", s, m);
 
 	*m = _ggiDefaultMode;
 
