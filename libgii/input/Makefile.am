@@ -1,1 +1,1 @@
-SUBDIRS = stdin
+SUBDIRS = stdin pcjoy
