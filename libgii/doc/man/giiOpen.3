@@ -56,11 +56,13 @@ should be set to 0.
 \fBgiiClose\fR releases and destroys an open input and its associated
 internal control structures. This will put back input streams to their
 default modes, etc.
+.RS
 BImprotant:R
 If you want to handle input while also using LibGGI, using LibGII
 functions such as \fBgiiOpen\fR is almost certainly \*fBnot*\fR what you
 want.  Use LibGGI functions such as \fBggiEventRead(3)\fR with
 the LibGGI visual instead.
+.RE
 .SH RETURN VALUE
 \fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input, or \fBNULL\fR
 for error.  The \fBgii_input_t\fR type is opaque to the programmer and can

@@ -27,7 +27,7 @@ notation: \fB(i1):(i2) ...\fR.
 This setting does not affect LibGGI visuals automatically
 opening inputs. Use the \fBGGI_INPUTx\fR variable instead.
 .RE
-.PP
+
 .TP
 \fBGGI_DEBUG\fR
 The debug level for LibGII:
@@ -36,9 +36,8 @@ The debug level for LibGII:
 0 or unset : debug output is off; debugging is off
 .IP \(bu 4
 255 : all debug output is on
-.RE
+.PP
 You may also bitwise 'or' any of the following together:
-.RS
 .IP \(bu 4
 2   : debug core
 .IP \(bu 4
@@ -47,12 +46,14 @@ You may also bitwise 'or' any of the following together:
 64  : debug dynamic library handling
 .IP \(bu 4
 128 : debug event handling
-.RE
 .PP
+
+.RE
 .TP
 \fBGGI_DEBUGSYNC\fR
 Turn on synchronous debug output, flushing the output buffers
 before returning from \fBDPRINT\fR calls.
+
 .PP
 .SH SEE ALSO
 \fBfilter-keytrans(7)\fR, \fBfilter-mouse(7)\fR,

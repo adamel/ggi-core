@@ -24,11 +24,11 @@ keyboards and other devices.
 \fBevKeyPress\fR
 The key specified in the structure is pressed. Not
 repeatedly produced while holding down the key.
-.PP
+
 .TP
 \fBevKeyRelease\fR
 A key specified in the structure is released.
-.PP
+
 .TP
 \fBevKeyRepeat\fR
 Makes sense when dealing with character input. A key is being
@@ -37,6 +37,7 @@ when the key is held down.
 
 The key repeat rate and the delay before repeat is unspecified
 and depends on the user's environment.
+
 .PP
 .SH STRUCTURE MEMBERS
 .TP
@@ -64,15 +65,16 @@ states:
 \fBGII_MOD_NUM\fR
 .IP \(bu 4
 \fBGII_MOD_SCROLL\fR
-.RE
 .PP
+
+.RE
 .TP
 \fBsym\fR
 The \fIsymbol\fR of the key, which is the resultant character produced
 by the key. This is roughly a transformation of the \fBlabel\fR with
 the current \fBmodifiers\fR. It also depends on the user's key
 configuration.
-.PP
+
 .TP
 \fBlabel\fR
 The actual label visible on the key in question.  This is either
@@ -88,18 +90,20 @@ The English letter keys on a keyboard are represented by \fBA\fR
 through \fBZ\fR in \fBlabel\fR. Although in their unshifted state
 these keys produce lowercase letters, the keycaps are printed
 with uppercase by convention, so this is what LibGII returns.
-.RE
+.PP
 \fBlabel\fR can be used as a generalized, portable keycode or scancode
 of the key (That is, if the documentation for an applications says
 that something is is mapped to key \fBy\fR, it is, even for German
 keyboard, where \fBy\fR and \fBz`\fR are swapped)
-.PP
+
+.RE
 .TP
 \fBbutton\fR
 The button number distinguishing between the different buttons on
 the device.  For example, on a keyboard it is a number from 0 to
 127 (i.e. a scancode), on a joystick it might be 1 to 4, and on a
 spaceorb it will be 1 to 8.
+
 .PP
 If an application is interested in what physical keys are pressed and
 released (most games for example), read the \fBlabel\fR field. Usually the
@@ -126,6 +130,7 @@ The \fBGIIUC_\fR #defines represent normal Unicode characters. The
 scalars and their use is optional. However, it is recommended to use
 them for the symbols \fBGIIUC_BackSpace\fR, \fBGIIUC_Return\fR, \fBGIIUC_Escape\fR
 and \fBGIIUC_Delete\fR.
+.RS
 BImprotant:R
 In the LibGII system, no key is guaranteed to exist; the key
 values are for identification only.  Particularly, applications
@@ -133,5 +138,6 @@ should \*fBnot*\fR rely on their presence.  Also, because not all
 keyboards are configured in the same way, applications are
 encouraged to allow user configuration of the keys used and not
 hard-code their values.
+.RE
 .SH SEE ALSO
 \fBgii_event(3)\fR

@@ -29,18 +29,19 @@ be called as many times as \fBgiiInit\fR has been called beforehand.
 .TP
 0
 after successfully cleaning up,
-.PP
+
 .TP
 >0
 the number of 'open' \fBgiiInit\fR calls, if there has been more
 than one call to \fBgiiInit\fR.  As \fBgiiInit\fR and \fBgiiExit\fR must
 be used in properly nested pairs, e.g. the first \fBgiiExit\fR
 after two \fBgiiInit\fR will return 1.
-.PP
+
 .TP
 <0
 error, especially if more \fBgiiExit\fR calls have been done than
 \fBgiiInit\fR calls.
+
 .PP
 .SH EXAMPLES
 Initialize and uninitialize LibGII:

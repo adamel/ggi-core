@@ -37,15 +37,18 @@ Specifies the serial port device to use (e.g. \fB/dev/ttyS1\fR).  If
 this argument is not specified as part of the input's arguments,
 then the device named in the environment variable
 \fBGII_LK201_OPTIONS\fR is used.
+
 .PP
 .SH ENVIRONMENT VARIABLES
 .TP
 \fBGII_LK201_OPTIONS\fR
 File name of serial port.
+
 .PP
 .SH FEATURES
 .IP \(bu 4
 Generates evKey* events.
+.PP
 .SH KNOWN BUGS
 .IP \(bu 4
 key repeat messages are not sent, which can annoy users who want
@@ -53,3 +56,4 @@ to use the cursor keys.
 .IP \(bu 4
 Handle setting of keyclick and bell, which can also annoy
 users.
+.PP

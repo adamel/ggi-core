@@ -47,30 +47,31 @@ The comon fields found in any event structure are:
 .TP
 size
 Specifies the size of the given event (in bytes).
-.PP
+
 .TP
 type
 An enumeration of the possible types of LibGII events (see next section).
-.PP
+
 .TP
 error
 Mainly there to round things up to a 32-bit boundary, but could
 be used to signal an error in a send-reply sequence.
-.PP
+
 .TP
 origin
 A device handle: it distinguishes one input device from another.
 Other than that there's no real meaning to the number.
-.PP
+
 .TP
 target
 Also a device handle, but for distinguishes input devices when
 sending events \*fBto*\fR an input device via \fBgiiEventSend(3)\fR.
-.PP
+
 .TP
 time
 Indicates when the event in question has been generated. See
 \fBgettimeofday(2)\fR for more info on the \fBtimeval\fR structure.
+
 .PP
 .SH EVENT TYPES
 The different types of events are defined as an enumeration of type
@@ -101,6 +102,7 @@ The different types of events are defined as an enumeration of type
 \fBevValRelative\fR      : valuator change reported as a relative value.
 .IP \(bu 4
 \fBevValAbsolute\fR      : valuator change reported as an absolute value.
+.PP
 .SH EVENT MASKS
 \fBgii_event_mask\fR is passed to various event handling functions to
 indicate which types of events the program is interested in. The list
@@ -143,6 +145,7 @@ below sums the available event masks:
 \fBemAll\fR            : Any event type
 .IP \(bu 4
 \fBemNothing\fR        : Matches no event type
+.PP
 .SH SEE ALSO
 \fBgii_key_event(3)\fR, \fBgii_pmove_event(3)\fR,
 \fBgii_pbutton_event(3)\fR, \fBgii_cmd_event(3)\fR,
