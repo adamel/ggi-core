@@ -274,7 +274,7 @@ AC_DEFINE_UNQUOTED(GIICONFFILE,"$TAG2$gii_confdir/$gii_conffile")
 if test "x$use_debug" = "xyes"; then
   AC_DEFINE(DEBUG)
   if test "$ac_cv_prog_gcc" = "yes"; then
-    CFLAGS="$CFLAGS -Wall -Wstrict-prototypes"
+    CFLAGS="$CFLAGS -g -Wall -Wstrict-prototypes"
   fi
 fi
 
