@@ -131,7 +131,7 @@ typedef struct gii_input {
 #define GII_FLAGS_HASPOLLED	0x00000001
 
 #define GII_QUEUE_SIZE      8192
-#define GII_Q_THRESHOLD     (int)(GII_QUEUE_SIZE - sizeof(gii_event) - 1)
+#define GII_Q_THRESHOLD     (GII_QUEUE_SIZE - (int)sizeof(gii_event) - 1)
 
 /* The threshold the point where events wrap back to the start of the
  * buffer.  Events are stored in the buffer in whole; they do not get
