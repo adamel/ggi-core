@@ -73,7 +73,7 @@ ggi_pixel GGI_color_PAL_mapcolor(ggi_visual *vis, ggi_color *col)
 	}
 
 	pal_len = priv->numcols;
-	closest_dist = (1 << 31);
+	closest_dist = (1U << 31U);
 
 	for (i=0; i < pal_len; i++) {
 #ifndef ABS

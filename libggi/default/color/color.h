@@ -64,15 +64,15 @@ typedef struct {
 	 */
 	int red_map;
 	int red_unmap;
-	int red_mask;
+	ggi_pixel red_mask;
 	int red_nbits;
 	int green_map;
 	int green_unmap;
-	int green_mask;
+	ggi_pixel green_mask;
 	int green_nbits;
 	int blue_map;
 	int blue_unmap;
-	int blue_mask;
+	ggi_pixel blue_mask;
 	int blue_nbits;
 } color_truepriv;
 

@@ -51,8 +51,8 @@ int GGI_m2164w_drawhline(ggi_visual *vis, int x, int y, int w)
 		mga_waitfifo(mmioaddr, 2);
 	}
 	/* y has been shifted above */
-	mga_out32(mmioaddr, RS16(x) | y, XYSTRT);
-	mga_out32(mmioaddr, RS16(x + w-1) | y, XYEND | EXECUTE);
+	mga_out32(mmioaddr, (unsigned)RS16(x) | y, XYSTRT);
+	mga_out32(mmioaddr, (unsigned)RS16(x + w-1) | y, XYEND | EXECUTE);
 
 	vis->accelactive = 1;
 

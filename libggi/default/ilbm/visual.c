@@ -52,6 +52,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 }
 
 
+int GGIdl_ilbm(int func, void **funcptr);
+
 int GGIdl_ilbm(int func, void **funcptr)
 {
 	switch (func) {

@@ -25,6 +25,8 @@
 ******************************************************************************
 */
 
+#include "lin32lib.h"
+
 #define FBTYPE uint32
 #define GGIdrawline	GGI_lin32_drawline
 #include "../common/linear-line.c"

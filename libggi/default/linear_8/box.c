@@ -43,12 +43,12 @@ int GGI_lin8_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 
 	/* Optimized full-width case */
 	if (w == destwidth && x == 0) {
-		memset(dest, col, w*h);
+		memset(dest, col, (size_t)(w*h));
 		return 0;
 	}
 	
 	while (h > 0) {
-		memset(dest, col, w);
+		memset(dest, col, (size_t)(w));
 		dest += destwidth;
 		h--;
 	}
@@ -70,12 +70,12 @@ int GGI_lin8_putbox(ggi_visual *vis, int x, int y, int w, int h, void *buffer)
 
 	/* Optimized full-width case */
 	if (w == destwidth && x == 0) {
-		memcpy(dest, src, w*h);
+		memcpy(dest, src, (size_t)(w*h));
 		return 0;
 	}
 	
 	while (h > 0) {
-		memcpy(dest, src, w);
+		memcpy(dest, src, (size_t)(w));
 		dest += destwidth;
 		src += srcwidth;
 		h--;

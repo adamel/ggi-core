@@ -44,13 +44,13 @@ GGI_lin16_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 		src  = (uint8 *)LIBGGI_CURREAD(vis)  + y*stride  + x*2;
 		dest = (uint8 *)LIBGGI_CURWRITE(vis) + ny*stride + nx*2;
 		for (line=0; line < h; line++, src += stride, dest += stride) {
-			memmove(dest, src, w*2);
+			memmove(dest, src, (size_t)(w*2));
 		}
 	} else {
 		src  = (uint8 *)LIBGGI_CURREAD(vis)  + (y+h-1)*stride  + x*2;
 		dest = (uint8 *)LIBGGI_CURWRITE(vis) + (ny+h-1)*stride + nx*2;
 		for (line=0; line < h; line++, src -= stride, dest -= stride) {
-			memmove(dest, src, w*2);
+			memmove(dest, src, (size_t)(w*2));
 		}
 	}
 

@@ -49,8 +49,9 @@ int GGI_mga_g400_drawvline(ggi_visual *vis, int x, int y, int h)
 	} else {
 		mga_waitfifo(mmioaddr, 2);
 	}
-	mga_out32(mmioaddr, RS16(x) | (RS16(y) << 16), XYSTRT);
-	mga_out32(mmioaddr, RS16(x) | (RS16(y + h-1) << 16), XYEND | EXECUTE);
+	mga_out32(mmioaddr, (unsigned)RS16(x) | (RS16(y) << 16), XYSTRT);
+	mga_out32(mmioaddr, (unsigned)RS16(x) | (RS16(y + h-1) << 16), 
+		  XYEND | EXECUTE);
 
 	vis->accelactive = 1;
 

@@ -50,7 +50,7 @@ do_copy(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny, void *buf)
 int
 GGI_stubs_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 {
-	int size;
+	size_t size;
 
 	LIBGGICLIP_COPYBOX(vis, x, y, w, h, nx, ny);
 

@@ -60,7 +60,7 @@ GGI_lin4_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 			if (left) {
 				*(dest-1) = (*(dest-1) & 0xF0) | *(src-1);
 			}
-			memmove(dest, src, w/2);
+			memmove(dest, src, (size_t)(w/2));
 			if (right) {
 				*(dest+w) = (*(dest+w) & 0x0F)
 					| (*(src+w) << 4);
@@ -77,7 +77,7 @@ GGI_lin4_copybox(ggi_visual *vis, int x, int y, int w, int h, int nx, int ny)
 			if (left) {
 				*(dest-1) = (*(dest-1) & 0xF0) | *(src-1);
 			}
-			memmove(dest, src, w/2);
+			memmove(dest, src, (size_t)(w/2));
 			if (right) {
 				*(dest+w) = (*(dest+w) & 0x0F)
 					| (*(src+w) << 4);

@@ -44,7 +44,7 @@ static inline int
 GGIblit2c(ggi_visual *vis, int x, int y, int xwidth, int ywidth, void *field)
 {
 	int xp,bp;
-	int color;
+	ggi_pixel color;
 
 	/* Clipping is done via the PutPixel call ... we should pre-clip */
 

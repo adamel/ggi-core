@@ -90,6 +90,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 }
 
 
+int GGIdl_stubs(int func, void **funcptr);
+
 int GGIdl_stubs(int func, void **funcptr)
 {
 	switch (func) {
