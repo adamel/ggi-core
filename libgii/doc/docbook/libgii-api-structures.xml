@@ -30,15 +30,15 @@
 <programlisting>
 typedef union gii_event {
 
-        uint8                   size;           /* size of this event   */
+        uint8                   size;
 
-        gii_any_event           any;            /* access COMMON_DATA   */
-        gii_cmd_event           cmd;            /* command/information  */
-        gii_expose_event        expose;         /* exposure event       */
-        gii_val_event           val;            /* valuator change      */
-        gii_key_event           key;            /* key press/release    */
-        gii_pmove_event         pmove;          /* pointer move         */
-        gii_pbutton_event       pbutton;        /* pointer buttons      */
+        gii_any_event           any;
+        gii_cmd_event           cmd;
+        gii_expose_event        expose;
+        gii_val_event           val;
+        gii_key_event           key;
+        gii_pmove_event         pmove;
+        gii_pbutton_event       pbutton;
 
 } gii_event;
 </programlisting>
@@ -126,7 +126,7 @@ Other than that there's no real meaning to the number.
 <listitem><para>
 Also a device handle, but for distinguishes input devices when sending
 events <emphasis>to</emphasis> an input device via <link
-linkend="api-giieventsend"> <function>ggiEventSend</function></link>.
+linkend="api-giieventsend"> <function>giiEventSend</function></link>.
 </para></listitem>
 </varlistentry>
 
@@ -187,106 +187,54 @@ typedef enum gii_event_type {
 <para>
     <type>gii_event_mask</type> is passed to various event handling
     functions to indicate which types of events the program is
-    interested in. The chart below sums the available event masks:
+    interested in. The list below sums the available event masks:
+</para>
 
-    <table><title>Event masks</title>
-      <tgroup cols="2">
-        <thead>
-	  <row>
-	    <entry>Event mask</entry>
-	    <entry>Event type</entry>
-	  </row>
-	</thead>
-	<tbody>
-	  <row>
-	    <entry><symbol>emCommand</symbol></entry>
-	    <entry><symbol>evCommand</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emInformation</symbol></entry>
-	    <entry><symbol>evInformation</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emExpose</symbol></entry>
-	    <entry><symbol>evExpose</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emKeyPress</symbol></entry>
-	    <entry><symbol>evKeyPress</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emKeyRelease</symbol></entry>
-	    <entry><symbol>evKeyRelease</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emKeyRepeat</symbol></entry>
-	    <entry><symbol>evKeyRepeat</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emKey</symbol></entry>
-	    <entry>Any of <symbol>evKeyPress</symbol>,
-	      <symbol>evKeyRelease</symbol>,
-	      <symbol>evKeyRepeat</symbol>
-	    </entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emPtrRelative</symbol></entry>
-	    <entry><symbol>evPtrRelative</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emPtrAbsolute</symbol></entry>
-	    <entry><symbol>evPtrAbsolute</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emPtrButtonPress</symbol></entry>
-	    <entry><symbol>evPtrButtomPress</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emPtrButtonRelease</symbol></entry>
-	    <entry><symbol>evPtrButtomRelease</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emPtrMove</symbol></entry>
-	    <entry>Any of <symbol>evPtrRelative</symbol>,
-	      <symbol>evPtrAbsolute</symbol>
-	    </entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emPtrButton</symbol></entry>
-	    <entry>Any of <symbol>evPtrButtonPress</symbol>,
-	      <symbol>evPtrButtonRelease</symbol>
-	    </entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emPointer</symbol></entry>
-	    <entry>All pointer events</entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emValRelative</symbol></entry>
-	    <entry><symbol>evValRelative</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emValAbsolute</symbol></entry>
-	    <entry><symbol>evValAbsolute</symbol></entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emValuator</symbol></entry>
-	    <entry>Any of <symbol>evValRelative</symbol> or
-	      <symbol>evValAbsolute</symbol>
-	    </entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emAll</symbol></entry>
-	    <entry>Any event type</entry>
-	  </row>
-	  <row>
-	    <entry><symbol>emNothing</symbol></entry>
-	    <entry>Matches no event type</entry>
-	  </row>
-	</tbody>
-      </tgroup>
-    </table>
-  </para>
+<!-- support for simplelist in manpages xsl is weird. -->
+<!-- Do not change the formating -->
+
+<simplelist>
+    <member>
+<symbol>emCommand</symbol> : <symbol>evCommand</symbol>
+    </member><member>
+<symbol>emInformation</symbol> : <symbol>evInformation</symbol>
+    </member><member>
+<symbol>emExpose</symbol> : <symbol>evExpose</symbol>
+    </member><member>
+<symbol>emKeyPress</symbol> : <symbol>evKeyPress</symbol>
+    </member><member>
+<symbol>emKeyRelease</symbol> : <symbol>evKeyRelease</symbol>
+    </member><member>
+<symbol>emKeyRepeat</symbol> : <symbol>evKeyRepeat</symbol>
+    </member><member>
+<symbol>emKey</symbol> : Any of <symbol>evKeyPress</symbol>, <symbol>evKeyRelease</symbol> or <symbol>evKeyRepeat</symbol>
+    </member><member>
+<symbol>emPtrRelative</symbol> : <symbol>evPtrRelative</symbol>
+    </member><member>
+<symbol>emPtrAbsolute</symbol> : <symbol>evPtrAbsolute</symbol>
+    </member><member>
+<symbol>emPtrButtonPress</symbol> : <symbol>evPtrButtonPress</symbol>
+    </member><member>
+<symbol>emButtonRelease</symbol> : <symbol>evButtonRelease</symbol>
+    </member><member>
+<symbol>emPtrMove</symbol> : Any of <symbol>evPtrRelative</symbol>, <symbol>evPtrAbsolute</symbol>
+    </member><member>
+<symbol>emPtrButton</symbol> : Any of <symbol>evPtrButtonPress</symbol> or <symbol>evPtrButtonRelease</symbol>
+    </member><member>
+<symbol>emPointer</symbol> : All pointer events
+    </member><member>
+<symbol>emValRelative</symbol> : <symbol>evValRelative</symbol>
+    </member><member>
+<symbol>emValAbsolute</symbol> : <symbol>evValAbsolute</symbol>
+    </member><member>
+<symbol>emValuator</symbol> : Any of <symbol>evValRelative</symbol> or <symbol>evValAbsolute</symbol>
+    </member><member>
+<symbol>emAll</symbol> : Any event type
+    </member><member>
+<symbol>emNothing</symbol> : Matches no event type
+    </member>
+</simplelist>
+
 </refsect1>
 
 <refsect1><title>See Also</title>
