@@ -1,0 +1,20 @@
+Win32 DirectX input
+~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 7 input-directx
+
+ 
+Sysnopsis
+---------
+
+::
+
+  input-directx
+
+
+Description
+-----------
+
+
+Used for Win32 DirectX port of libGGI.  This target cannot be used
+without the DirectX display target, which loads this automatically.
