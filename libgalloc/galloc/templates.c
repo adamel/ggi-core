@@ -978,23 +978,23 @@ int ggiGASet_template(ggi_visual_t vis,
 	if (request == NULL) return GALLOC_ESPECIFY;
 
 	if (result != NULL) {
-		LIB_ASSERT(result[0] != NULL);
 		resultlist = result[0];
 	}	/* if */
 
 	/* Decide if handle-preserving special case or not */
-	if ((result != NULL) && (request == result[0])) {
+	if (request == resultlist) {
 		reqlist = request; /* Work directly with user handles. */
 	} else {
 		ggiGACopyList(request, &reqlist); /* Work with a copy */
-	}
+	}	/* if */
+
 
 	/* Ignore/turn off GA_STATE_NOCHANGE_FLAGS */
 	tmp = reqlist;
 	while (tmp != NULL) {
 		tmp->res_state &= ~GA_STATE_NOCHANGE;
 		tmp = tmp->next;
-	}
+	}	/* while */
 
 	rc = ggiGACheck_template(vis, reqlist, &resultlist, state, privstate);
 
