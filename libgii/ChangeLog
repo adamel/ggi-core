@@ -1,3 +1,10 @@
+1999-06-06 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for nanosleep() in -lposix4 as well.
+	Check for sched_yield() in -lposix4 as well.
+	Check for TIOCMSET in termios.h as well.
+
 1999-06-06 Steve Cheng [steve@ggi-project.org]
 
 	* doc/libggi-api.sgml, doc/man/*.3gii, doc/man/Makefile.am
@@ -5,6 +12,17 @@
 	
 	* doc/libggi-user.sgml, doc/man/libgii.7gii
 	SGML'ized the env.txt file and some introductory text.
+
+1999-06-06 Marcus Sundberg [marcus@ggi-project.org]
+
+	* configure.in:
+	Check for nanosleep() in -lrt as well.
+
+	* gg/gglock.c:
+	Fixed stupid typo.
+
+	* filter/mouse/filter.c:
+	Fixed a warning.
 
 1999-06-04 Marcus Sundberg [marcus@ggi-project.org]
 
