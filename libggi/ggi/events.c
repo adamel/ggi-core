@@ -56,7 +56,8 @@ gii_event_mask ggiGetEventMask(ggi_visual *vis)
 int ggiEventSend(ggi_visual *vis, gii_event *ev)
 {
 	if (ev->any.type == evCommand &&
-	    (ev->cmd.code & (GII_CMDFLAG_EXTERNAL | GGI_CMDFLAG_LIBGGI))) {
+	    (ev->cmd.code & (GII_CMDFLAG_EXTERNAL | GGI_CMDFLAG_LIBGGI))
+	    == (GII_CMDFLAG_EXTERNAL | GGI_CMDFLAG_LIBGGI)) {
 		return vis->opdisplay->sendevent(vis, ev);
 	}
 	return giiEventSend(vis->input, ev);
