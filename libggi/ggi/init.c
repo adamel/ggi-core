@@ -170,17 +170,19 @@ int ggiInit(void)
 	_ggiVisuals.visuals = 0;
 	_ggiVisuals.visual = NULL;
 
-	str = getenv("GGI_DEBUG");
-	if (str != NULL) {
-		_ggiDebugState = atoi(str);
-		GGIDPRINT_CORE("Debugging=%d\n", _ggiDebugState);
-	}
-
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL) {
 		_ggiDebugSync = 1;
 	}
-		
+
+	str = getenv("GGI_DEBUG");
+	if (str != NULL) {
+		_ggiDebugState = atoi(str);
+		GGIDPRINT_CORE("%s debugging=%d\n",
+				_ggiDebugSync ? "sync" : "async",
+				_ggiDebugState);
+	}
+
 	str = getenv("GGI_DEFMODE");
 	if (str != NULL) {
 		_ggiSetDefaultMode(str);
