@@ -44,7 +44,7 @@ static void test_showevent(gii_event *ev)
 		printf("ValRelative ");
 		showval:
 		for(y = 0; y < ev->val.count; y++)
-			printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
+			printf("[%2u]=%d",ev->val.first+y,ev->val.value[y]);
 		printf("\n");
 		break;
 	case evPtrAbsolute:

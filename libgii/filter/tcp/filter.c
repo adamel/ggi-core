@@ -91,7 +91,7 @@ GII_tcp_handler(gii_input *inp, gii_event *event)
 	if (cnt != (signed)(ev.any.size)) {
 		if (cnt >= 0) {
 			fprintf(stderr,
-				"filter-tcp: only wrote %d of %d bytes\n",
+				"filter-tcp: only wrote %d of %u bytes\n",
 				cnt, ev.any.size);
 			return 0;
 		}

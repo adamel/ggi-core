@@ -553,7 +553,7 @@ main(int argc, char *argv[])
 				      gev.pmove.z, gev.pmove.wheel);
 			break;
 		case evPtrButtonPress:
-			if (debug) fprintf(stderr, "\tPress: %d\n",
+			if (debug) fprintf(stderr, "\tPress: %u\n",
 					   gev.pbutton.button);
 			button = do_remap(gev.pbutton.button);
 			buttonstate |= 1 << (button - 1);
@@ -561,7 +561,7 @@ main(int argc, char *argv[])
 				      0, 0, 0, 0);
 			break;
 		case evPtrButtonRelease:
-			if (debug) fprintf(stderr, "\t\tRelease: %d\n",
+			if (debug) fprintf(stderr, "\t\tRelease: %u\n",
 					   gev.pbutton.button);
 			button = do_remap(gev.pbutton.button);
 			buttonstate &= ~(1 << (button - 1));
