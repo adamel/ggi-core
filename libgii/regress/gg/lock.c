@@ -42,7 +42,7 @@ static void testcase1(void)
 		printfailure("Lock should have been locked already.");
 		return;
 	}
-	printassert(result == GGI_EBUSY, "Lock not busy.");
+	printassert(result == GGI_EBUSY, "Lock not busy. result: %i\n", result);
 
 	ggUnlock(lock);
 	result = ggLockDestroy(lock);
