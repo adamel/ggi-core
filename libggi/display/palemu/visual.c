@@ -107,7 +107,9 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* open the parent visual */
 
-	while (args && *args && isspace((int)*args)) args++;
+	while (args && *args && isspace((unsigned char) *args)) {
+		args++;
+	}
 
 	DPRINT("display-palemu: opening target: %s\n", args);
 

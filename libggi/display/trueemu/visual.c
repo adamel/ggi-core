@@ -36,7 +36,7 @@
 
 static ggi_option trueemu_options[3] =
 {
-	{ "parent", "[p]" },
+	{ "parent", ""    },
 	{ "dither", "4"   },
 	{ "model",  "rgb" }
 };
@@ -89,8 +89,6 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 		}
 	}
 
-	while (args && *args && isspace((int)*args)) args++;
-
 
 	/* parse the results */
 
@@ -136,8 +134,14 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	/* open the parent visual */
 
-	DPRINT("display-trueemu: opening target: %s\n", args);
+	while (args && *args && isspace((unsigned char) *args)) {
+		args++;
+	}
 
+	DPRINT("display-trueemu: opening target: %s\n", args);
+        
+	strcpy(target, "");
+	
 	if (args) {
 		if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
 			/* error occurred */
