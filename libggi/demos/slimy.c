@@ -145,6 +145,8 @@ void InitGraphics(void) {
 	if (!(disp = ggiOpen (NULL)) )
 		fail ("Error opening GGI display.\n");
 
+	ggiSetFlags(disp, GGIFLAG_ASYNC);
+
 	if ( (ggiSetGraphMode (disp, GGI_AUTO, GGI_AUTO, GGI_AUTO, GGI_AUTO, GT_8BIT)) ) {
 		fprintf (stderr,
 			 "Error switching to %dx%d 8 bpp mode.\n",
