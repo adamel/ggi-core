@@ -57,6 +57,7 @@ typedef struct gii_input {
 	int			(*GIIgetselectfdset)(struct gii_input *vis, fd_set *readfds);
 	int			(*GIIclose)(struct gii_input *vis);
 
+	void 			*priv;
 } gii_input;
 
 typedef struct gii_input *gii_input_t;

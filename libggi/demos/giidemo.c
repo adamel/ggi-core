@@ -34,8 +34,11 @@ int main(int argc, char **argv)
 	 * main() function. Most of them are pretty meaningless loop-counters
 	 * and helper-variables.
 	 */
-	int err;
+	int x,y,err;
+	ggi_event_mask	mask;
+	ggi_event	event;
 	char text[128];
+	struct timeval tval;
 
  	gii_input_t inp;
 
@@ -51,12 +54,27 @@ int main(int argc, char **argv)
 
 	/* Open some input.
 	 */
-	if ((inp=giiOpen("input-joystick",NULL)) == NULL) {
+	if ((inp=giiOpen("input-stdin",NULL)) == NULL) {
 		fprintf(stderr,
 			"%s: unable to open default visual, exiting.\n",
 			argv[0]);
 		ggiExit();
 		exit(1);
+	}
+	for(x=0;x<10;x++)
+	{
+		tval.tv_sec = 0;
+		tval.tv_usec = 100000*x;
+		mask=giiEventPoll(inp,emAll,&tval);
+		printf("0x%8x=giiEventPoll(%p,emAll,&{0,%d});\n",mask,inp,tval.tv_usec);
+		if (mask) 
+		{
+			giiEventRead(inp,&event,emAll);
+			printf("event: type=%d\n",event.any.type);
+			for(y=0;y<event.any.size;y++)
+				printf("%02x ",((unsigned char *)&event)[y]);
+			printf("\n");
+		}
 	}
 
 	giiClose(inp);

@@ -141,6 +141,8 @@ int	giiClose(struct gii_input *vis)
 	struct gii_input *curr;
 	int rc=-1;
 
+	DPRINT_LIBS("giiClose called for %p.\n",vis);
+
 	if (!(curr=vis)) return -1;
 	do {
 		if (curr->GIIclose)
@@ -158,6 +160,7 @@ int	giiGetSelectFdset(gii_input *vis, fd_set *readfds)
 	fd_set	hlpfd;
 	int x,xx,max;
 	
+	DPRINT_LIBS("giiGetSelectFdset called for %p.\n",vis);
 	FD_ZERO(readfds);max=0;
 
 	if (!(curr=vis)) return 0;
@@ -179,6 +182,8 @@ int	giiGetSelectFdset(gii_input *vis, fd_set *readfds)
 
 struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 {
+	DPRINT_LIBS("giiJoinInputs called for %p and %p.\n",inp,inp2);
+
 	inp2->prev->next=inp ->next;
 	inp ->next->prev=inp2->prev;
 	inp ->next=inp2;
@@ -187,8 +192,66 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 	return inp;
 }
 
-ggi_event_mask giiEventPoll(struct gii_input *vis,ggi_event_mask mask,struct timeval *t);
-int giiEventRead(struct gii_input *vis,ggi_event *ev,ggi_event_mask mask);
+static ggi_event_mask giiPollall(struct gii_input *inp,ggi_event_mask mask,int *haspolled,struct gii_input **actone)
+{
+	struct gii_input *curr;
+	ggi_event_mask	max,xx;
+	struct timeval t={0,0};
+	
+	DPRINT_LIBS("giiPollAll called for %p mask %08x.\n",inp,mask);
+	if (haspolled) *haspolled=0;
+	max=0;
+
+	if (!(curr=inp)) return 0;
+	do {
+		if (curr->GIIeventpoll)
+		{
+			if (haspolled && curr->maxfd==0) *haspolled=1;
+			xx=curr->GIIeventpoll(curr,mask,&t);
+			if (actone && (xx&mask)) *actone=curr;
+			max|=xx;
+			/* Hmm - maybe we should break here ... */
+		}
+		curr=curr->next;
+
+	} while(curr!=inp);	/* looped through once. */
+	return max;
+}
+
+ggi_event_mask giiEventPoll(struct gii_input *inp,ggi_event_mask mask,struct timeval *t)
+{
+	fd_set	readset;
+	int maxfd,haspolled;
+	ggi_event_mask rc;
+
+	rc=giiPollall(inp,mask,&haspolled,NULL);
+	if (rc) return rc;	/* we have something ! */
+
+	if (!haspolled)	
+	{
+		maxfd=giiGetSelectFdset(inp,&readset);
+		if (maxfd<=0)	/* Nothing here at all ... */
+			return 0;
+		select(maxfd,&readset,NULL,NULL,t);
+		/* Time is up or we have something ... return */
+		/* FIXME - check the type and retry ... ! */
+		return giiPollall(inp,mask,&haspolled,NULL);
+	}
+	/* We have polled drivers, so we have to split the select and
+	   poll at regular intervals. FIXME ! do this :-) */
+	return 0;
+}
+
+int giiEventRead(struct gii_input *inp,ggi_event *ev,ggi_event_mask mask)
+{
+	giiEventPoll(inp,mask,NULL);
+	giiPollall(inp,mask,NULL,&inp);
+
+	if (inp->GIIeventread)
+		return inp->GIIeventread(inp,ev,mask);
+                
+	return -1;	/* WHAT ? This shouldn't happen ! */
+}
 
 int giiSetEventMask(struct gii_input *vis, ggi_event_mask evm)
 {
