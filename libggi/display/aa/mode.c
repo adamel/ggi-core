@@ -31,8 +31,8 @@
 #include <string.h>
 
 #include "config.h"
-#include <ggi/internal/ggi-dl.h>
 #include <ggi/display/aa.h>
+#include <ggi/internal/ggi_debug.h>
 
 
 int GGI_aa_getapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
