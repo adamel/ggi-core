@@ -23,15 +23,8 @@
 */
 
 #include <stdio.h>
-#include <sys/time.h>
 #include <stdlib.h>
 #include <unistd.h>
-
-#include <fcntl.h>
-#include <errno.h>
-#include <sys/ioctl.h>
-#include <sys/mman.h>
-#include <signal.h>
 #include <string.h>
 
 #include "ggi-dl.h"

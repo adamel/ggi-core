@@ -26,17 +26,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <fcntl.h>
 #include <signal.h>
-#include <sys/mman.h>
-#include <sys/types.h>
 #include <sys/wait.h>
 
-#include "debug.h"
 #include "ggi-dl.h"
-
 #include "trueemu.h"
-
 #include "../common/parsing.inc"
 
 

@@ -27,13 +27,6 @@
 #include <unistd.h>
 #include <string.h>
 
-#include <fcntl.h>
-#include <errno.h>
-#include <sys/ioctl.h>
-#include <sys/mman.h>
-#include <sys/time.h>
-#include <sys/wait.h>
-
 #include "ggi-dl.h"
 #include "Xvisual.h"
 #include "../common/X-mode.inc"

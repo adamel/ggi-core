@@ -23,14 +23,8 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
-#include <unistd.h>
-#include <fcntl.h>
-
 #include <stdlib.h>
 
-#include <sys/mman.h>
-
-#include "debug.h"
 #include "ggi-dl.h"
 
 /* 

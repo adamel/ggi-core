@@ -24,13 +24,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
-#include <errno.h>
+#include <string.h>
 
 #include "ggi-dl.h"
-#include "internal.h"
-#include "debug.h"
 
 static const char *_GGIgetlinearsugstr(ggi_visual *vis,ggi_mode *mode)
 {

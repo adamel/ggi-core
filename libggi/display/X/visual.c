@@ -24,8 +24,6 @@
 */
 
 #include <stdlib.h>
-#include <unistd.h>
-#include <fcntl.h>
 
 #ifdef _AIX
 int setitimer (int Which, const struct itimerval *value, struct itimerval *ovaue);

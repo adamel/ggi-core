@@ -22,10 +22,8 @@
  * ------------------------------------------------------------------------
  */
 
+#include <string.h>
 #include "ggi-dl.h"
-#include "debug.h"
-#include "structs.h"
-
 #include "trueemu.h"
 
 #undef putc
