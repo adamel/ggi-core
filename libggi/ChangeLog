@@ -1,4 +1,19 @@
-1999-11-07 Marcus Sundberg [marcus@ggi-project.org]
+1999-12-07 Marcus Sundberg [marcus@ggi-project.org]
+
+	* ggi/dl.c, ggi/visual.c:
+	Nuke sublibs in the order GGI_DL_OPDRAW, GGI_DL_OPCOLOR, GGI_DL_OPGC,
+	GGI_DL_OPDISPLAY, GGI_DL_EXTENSION. GGI_DL_EXTENSION should really
+	be nuked first, but currently that breaks mansync.
+
+	* ggi/mode.c:
+	ggiParseMode():	Allow NULL string as argument.
+	ggiParseMode():	Print string as string in debug statement.
+
+	* display/X/mode.c:
+	_ggi_x_do_blit(): Expose event may be queued from a previous (larger)
+	mode. In that case we just ignore it and return.
+
+1999-11-27 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/fbdev/visual.c:
 	Added support for G400 and NULL entries for nVidia, C&T 6555x,
