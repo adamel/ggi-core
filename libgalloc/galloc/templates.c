@@ -64,6 +64,9 @@ int ggiGACheck_template(ggi_visual_t vis, ggiGA_resource_list request,
 			rc = ggiGAAddMode(vis,
 				&(LIBGGI_GALLOCEXT(vis)->current_reslist),
 				&mode, NULL, &current);
+
+			current->res_state |= (GA_STATE_NORESET | GA_STATE_NOCHANGE);
+
 			LIB_ASSERT(rc == GALLOC_OK);
 			if (rc != GALLOC_OK) rc_stat = rc;
 		}	/* if */
