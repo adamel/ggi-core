@@ -210,8 +210,9 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 	GGIDPRINT("display-terminfo: initializing %s on %s.\n", term_type, ( ( *term_path == '\0' ) ? "stdin/stdout" : term_path ));
 
-	priv = TERMINFO_PRIV(vis) = (struct TIhooks *)malloc(sizeof(struct TIhooks));
+	priv = (struct TIhooks *)malloc(sizeof(struct TIhooks));
 	if (priv == NULL) return GGI_ENOMEM;
+	LIBGGI_PRIVATE(vis) = priv;
 
 	err = _ggi_physz_parse_option(options[OPT_PHYSZ].result, 
 			       &(priv->physzflags), &(priv->physz)); 
