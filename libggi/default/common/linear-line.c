@@ -102,7 +102,7 @@ int GGIdrawline(ggi_visual *vis,int orig_x1,int orig_y1,int orig_x2,int orig_y2)
 	if (orig_dx==orig_dy) {
 		if (sy<0)
 			w = -w;
-		w += sx;
+		w += sx*sizeof(FBTYPE);
 		for (i=dx;i>=0; i--) {
 			*fb = color;
 			fb = (FBTYPE *) (((uint8 *)fb) + w);

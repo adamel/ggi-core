@@ -88,6 +88,8 @@ int main(int argc, char *argv[])
 		ggiDrawLine(vis, x, y, x+w-1, y+h-1);
 	}	
 
+	ggiFlush(vis);
+
 	/* wait for keypress */
 	ggiGetc(vis);
 	
