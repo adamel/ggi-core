@@ -109,6 +109,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 		case KeyPress:
 			giiev.any.size = sizeof(gii_key_event);
 			giiev.any.type = evKeyPress;
+			giiev.any.origin = inp->origin;
 			giiev.key.button = xev.xkey.keycode;
 
 			if (havecached &&
@@ -148,6 +149,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 
 		case ButtonPress:
 			giiev.any.type = evPtrButtonPress;
+			giiev.any.origin = inp->origin + 1;
 			rc |= emPtrButtonPress;
 			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonPress %x\n",
 				      xev.xbutton.state); 
@@ -155,6 +157,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 
 		case ButtonRelease:
 			giiev.any.type = evPtrButtonRelease;
+			giiev.any.origin = inp->origin + 1;
 			rc |= emPtrButtonRelease;
 			GIIDPRINT_EVENTS("GII_x_eventpoll: ButtonRelease %x\n",
 				      xev.xbutton.state); 
@@ -188,6 +191,8 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			}
 			giiev.any.size = sizeof(gii_pmove_event);
 			giiev.any.type = evPtrRelative;
+			giiev.any.origin = inp->origin + 1;
+			rc |= emPtrRelative;
 			GIIDPRINT_EVENTS("GII_x_eventpoll: MouseMove %d,%d\n",
 				      giiev.pmove.x, giiev.pmove.y);
 			break;
@@ -202,7 +207,6 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp, void *arg)
 			break;
 		}
 		if (giiev.any.type) {
-			giiev.any.origin = inp->origin;
 			_giiEvQueueAdd(inp, &giiev);
 		}
 		dont_queue_this_event:
@@ -230,6 +234,87 @@ static int GII_x_close(gii_input *inp)
 }
 
 
+static gii_cmddata_getdevinfo mouse_devinfo =
+{
+	"X Mouse",	/* long device name */
+	"xmse",		/* shorthand */
+	emPointer,	/* can_generate */
+	0,		/* num_buttons	(filled in runtime) */
+	0		/* num_axes 	(only for valuators) */
+};
+
+static gii_cmddata_getdevinfo key_devinfo =
+{
+	"X Keyboard",/* long device name */
+	"xkbd",		/* shorthand */
+	emKey,		/* can_generate */
+	0,		/* num_buttons	(filled in runtime) */
+	0		/* num_axes 	(only for valuators) */
+};
+
+/* dev 0 is keyboard, dev 1 is mouse */
+static void send_devinfo(gii_input *inp, int dev)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+
+	_giiEventBlank(&ev, size);
+	
+	ev.any.size   = size;
+	ev.any.type   = evCommand;
+	ev.any.origin = inp->origin + dev;
+	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	switch (dev) {
+	case 1:
+		*dinfo = mouse_devinfo;
+		break;
+	case 0:
+		*dinfo = key_devinfo;
+		break;
+	default:
+		return;
+	}
+
+	_giiEvQueueAdd(inp, &ev);
+}
+
+
+static int
+GIIsendevent(gii_input *inp, gii_event *ev)
+{
+	if ((ev->any.target & 0x100) != inp->origin &&
+	    ev->any.target != GII_EV_TARGET_ALL) {
+		/* not for us */
+		return GGI_EEVNOTARGET;
+	}
+
+	if (ev->any.type != evCommand) {
+		return GGI_EEVUNKNOWN;
+	}
+
+	if (ev->cmd.code == GII_CMDCODE_GETDEVINFO) {
+		if (ev->any.target == GII_EV_TARGET_ALL) {
+			send_devinfo(inp, 0);
+			send_devinfo(inp, 1);
+			return 0;
+		} else {
+			int dev = (ev->any.target & 0xff);
+			
+			if (dev <= 1) {
+				send_devinfo(inp, dev);
+				return 0;
+			}
+			return GGI_EEVNOTARGET;
+		}
+	}
+
+	return GGI_EEVUNKNOWN;	/* Unknown command */
+}
+
+
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	Display *disp;
@@ -240,6 +325,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	Cursor   crsr;
 	XEvent   xev;
 	x_priv  *priv;
+	int minkey, maxkey;
 
 	if ((disp = XOpenDisplay(NULL)) == NULL) {
 		GIIDPRINT_LIBS("input-X: Unable to open display\n");
@@ -251,12 +337,11 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	attr.event_mask =
 		KeyPressMask | KeyReleaseMask |
 		ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
-		ExposureMask;
+		FocusChangeMask;
 	win = XCreateWindow(disp, RootWindow(disp, scr), 0, 0,
-			    WidthOfScreen(sc)/2,  HeightOfScreen(sc)/2, 0,
-			    CopyFromParent,
-			    InputOutput, DefaultVisual(disp, scr),
-			    CWEventMask , &attr);
+			    WidthOfScreen(sc)/2,  HeightOfScreen(sc)/2,
+			    0, 0, InputOnly, CopyFromParent,
+			    CWEventMask, &attr);
 
 	XMapRaised(disp, win);
 	XSync(disp, 0);
@@ -301,6 +386,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->priv = priv;
 	
+	inp->GIIsendevent = GIIsendevent;
 	inp->GIIeventpoll = GII_x_eventpoll;
 	inp->GIIclose = GII_x_close;
 
@@ -309,6 +395,13 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->maxfd = priv->fd + 1;
 	FD_SET(priv->fd, &inp->fdset);
+
+	mouse_devinfo.num_buttons = XGetPointerMapping(priv->disp, NULL, 0);
+	XDisplayKeycodes(priv->disp, &minkey, &maxkey);
+	key_devinfo.num_buttons = (maxkey - minkey) + 1;
+	
+	send_devinfo(inp, 0);
+	send_devinfo(inp, 1);
 
 	return 0;
 }
