@@ -266,8 +266,8 @@ void keyboard_handle_data(ggi_visual *vis)
 	/* finally queue the key event */
 
 	kbd_event.key.size   = sizeof(ggi_key_event);
-	kbd_event.key.origin = EV_ORIGIN_NONE;
-	kbd_event.key.target = EV_TARGET_NONE;
+	kbd_event.key.origin = 1;
+	kbd_event.key.target = GII_EV_TARGET_ALL;
 
 	EV_TIMESTAMP(& kbd_event);
 

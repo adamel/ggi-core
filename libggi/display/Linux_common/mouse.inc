@@ -137,8 +137,8 @@ static void mouse_send_movement(ggi_visual *vis, int dx, int dy)
 
 		mouse_event.pmove.size   = sizeof(ggi_pmove_event);
 		mouse_event.pmove.type   = evPtrRelative;
-		mouse_event.pmove.origin = EV_ORIGIN_NONE;
-		mouse_event.pmove.target = EV_TARGET_NONE;
+		mouse_event.pmove.origin = 2;
+		mouse_event.pmove.target = GII_EV_TARGET_ALL;
 
 		EV_TIMESTAMP(& mouse_event);
 
@@ -168,8 +168,8 @@ static void mouse_send_buttons(ggi_visual *vis, int buttons, int last)
 		mouse_event.pbutton.size = sizeof(ggi_pbutton_event);
 		mouse_event.pbutton.type = state ?
 			evPtrButtonPress : evPtrButtonRelease;
-		mouse_event.pmove.origin = EV_ORIGIN_NONE;
-		mouse_event.pmove.target = EV_TARGET_NONE;
+		mouse_event.pmove.origin = 2;
+		mouse_event.pmove.target = GII_EV_TARGET_ALL;
 
 		EV_TIMESTAMP(& mouse_event);
 
