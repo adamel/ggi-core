@@ -43,17 +43,19 @@ static void _findBundleAndSymbolFor(const char *name, const char *version,
 				    char ** location, char ** symbol) {
 	
 	int l;
-	*location = NULL;
-	*symbol   = NULL;
-	
+		
 	l = strlen(name) + strlen(_prefix);
+
+	/*
 	
-	*symbol = malloc(l+1);
+	XXX here, we should retrieve the location and symbol name from
+	config. Either parse the config file or use pre-constructed
+	entries.
 	
-        /* parse config file and look for the correct module location */
-	/* XXX */
+	*/
 	
 	*location = strdup(_builtin);
+	*symbol   = malloc(l+1);
 	strncpy(*symbol, _prefix, l);
 	strncat(*symbol, name,    l);
 }
@@ -71,8 +73,6 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		       version ? version : "(NULL)");
 	
-	/* 1) find the bundle and symbol name for the given module name */
-	
 	_findBundleAndSymbolFor(name, version, &location, &hooksym);
 	
 	if(location == NULL || hooksym == NULL)
@@ -80,15 +80,11 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	
 	GIIDPRINT_LIBS("location=%s symbol=%s\n", location, hooksym);
 	
-        /* 2) load the bundle */
-	
 	hand.handle = ggLoadBundle(location);
 	
 	GIIDPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
 		goto bailout;
-	
-	/* 3) get the hook function; */
 	
 	hand.init = ggSearchBundle(hand.handle, hooksym);
 	

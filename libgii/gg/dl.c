@@ -152,17 +152,22 @@ static struct _gg_symtable * _trySymtables(const char * name) {
 static struct _gg_bundle * _ggNewBundle(int type,
 					const char * location, void * hand) {
 	struct _gg_bundle   * res;
+	
 	res = malloc(sizeof(*res));
+	
 	if (res == NULL) {
 		ggDPrintf(1, "LibGG", "out of memory in _ggNewBundle()\n");
 		return NULL;
 	}
+	
 	res->name  = strdup(location);
+	
 	if (res->name == NULL) {
 		ggDPrintf(1, "LibGG", "out of memory in _ggNewBundle()\n");
 		free(res);
 		return NULL;
 	}
+	
 	res->type  = type;
 	res->usage = 1;
 	res->hand  = hand;
@@ -170,6 +175,7 @@ static struct _gg_bundle * _ggNewBundle(int type,
 	res->next  = _bundles;
 	if (_bundles) _bundles->prev = res;
 	_bundles   = res;
+	
 	return res;
 }
 
@@ -178,7 +184,9 @@ gg_bundle ggLoadBundle(const char *location) {
 	struct _gg_bundle   * res;
 	struct _gg_symtable * symtable;
 	void   * ret;
+
 	
+	/* XXX we really need a GGDPRINT_DL() */
 	ggDPrintf(1, "LibGG", "ggGetBundle(\"%s\")\n", location);
 	
 	/* See if it is already there */
