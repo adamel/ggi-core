@@ -26,6 +26,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <sys/types.h>
+#include <sys/time.h>
+#include <unistd.h>
+
 #define GII_DLINIT_SYM		GII_SYMPREFIX##"GGIdlinit"
 #define GII_DLCLEANUP_SYM	GII_SYMPREFIX##"GGIdlcleanup" 
 
