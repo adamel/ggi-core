@@ -148,7 +148,7 @@ int get_input(void) {
 			case GIIUC_Return: /* enter */
 				break;
 
-			default: printf("latin sym=%4x code=%4x (%c)\n",ev.key.sym,ev.key.code,ev.key.sym);break;
+			default: printf("latin sym=%4x button=%4x (%c)\n",ev.key.sym,ev.key.button,ev.key.sym);break;
 		  	}
 		  	break;
 		} else {
@@ -194,13 +194,13 @@ int get_input(void) {
 				pdt.vvz-=10;calc_line();break;
 			case GIIK_PPlus:
 				pdt.phi*=1.1;calc_line();break;
-			case GIIK_PminuS:
+			case GIIK_PMinus:
 				pdt.phi/=1.1;calc_line();break;
 
 			case GIIK_Shift:
 				break;
 
-			default: printf("sym=%4x code=%4x\n",ev.key.sym,ev.key.code);break;
+			default: printf("sym=%4x button=%4x\n",ev.key.sym,ev.key.button);break;
 			}
 		}
 		break;
