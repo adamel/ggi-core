@@ -82,7 +82,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	int err;
 
 	GGIDPRINT_LIBS("_ggiAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
-		    vis, driver, args, type);
+		    vis, driver, args ? args : "(nil)", type);
 	
 	dlh=_ggiLoadDL(driver, NULL, type);
 	GGIDPRINT_LIBS("_ggiLoadDL returned %p\n", dlh);
