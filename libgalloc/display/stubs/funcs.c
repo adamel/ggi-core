@@ -340,7 +340,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 		if (ptr->priv != NULL)	{
 			tsize = snprintf(curr, size, 
 					 "     +Private (size %lu)\n", 
-					 ptr->priv_size);
+					 (unsigned long int)ptr->priv_size);
 			POST_SNPRINTF;
 		}
 		if ((ptr->res_type == GA_RT_FRAME) &&
