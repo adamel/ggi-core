@@ -15,8 +15,8 @@
  *   program.
  *
  * This program outputs (to stderr) information about the GII input
- * devices present and the events they produce.  Currently nothing
- * terribly useful is displayed on screen.
+ * devices present and the events they produce, whilst showing some
+ * eye-candy on the screen.
  *
  * USAGE:  inputdump  [ --mode <mode> ]  [ --target <target> ]
  *
@@ -33,8 +33,183 @@
 
 #include <ggi/ggi.h>
 
+
 static struct timeval start_time;
 static int do_full=0;
+
+static ggi_visual_t vis;
+static ggi_mode vis_mode;
+static ggi_coord vis_ch;
+static int placement = 0;
+
+
+#define MAX_NR_DEV  128
+#define MAX_NR_VAL  128
+
+typedef struct mydev_info
+{
+	int origin;
+	int known;
+
+	gii_cmddata_getdevinfo DI;
+	gii_cmddata_getvalinfo *VI[MAX_NR_VAL];
+	
+	sint32 values[MAX_NR_VAL];
+
+	ggi_coord top;
+
+} mydev_info;
+
+static mydev_info *InputDevices[MAX_NR_DEV] = { NULL, };
+
+static mydev_info *cur_dev = NULL;
+
+
+static ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+static ggi_color white  = { 0xffff, 0xffff, 0xffff };
+static ggi_color cyan   = { 0x0000, 0xffff, 0xffff };
+static ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
+static ggi_color red    = { 0xffff, 0x0000, 0x0000 };
+
+
+/* ------------------------------------------------------------------------ */
+
+
+#define CALC_POS(VI,v,w)  ((int) ((w) * (          \
+	(float) ((v) - (VI)->range.min) /           \
+	(float) ((VI)->range.max - (VI)->range.min)  \
+	)))
+
+static void draw_inp_valuator(mydev_info *M, int n)
+{
+	gii_cmddata_getvalinfo *VI = M->VI[n];
+
+	int x = M->top.x + 5 * vis_ch.x;
+	int y = M->top.y + (n+1) * vis_ch.y;
+
+	int w = 10 * vis_ch.x;
+	int h = 1 + vis_ch.y * 2 / 3;
+
+	int left, right, center;
+
+
+	if (! VI) return;
+
+	left   = CALC_POS(VI, M->values[n], w);
+	center = CALC_POS(VI, VI->range.center, w);
+
+	if (left < center) {
+		right = center;
+	} else {
+		right = left;
+		left  = center;
+	}
+	
+	ggiSetGCForeground(vis, ggiMapColor(vis, &black));
+	ggiDrawBox(vis, x, y, w, h);
+
+	ggiSetGCForeground(vis, ggiMapColor(vis, &red));
+	ggiDrawBox(vis, x + left, y, right-left, h);
+
+	ggiSetGCForeground(vis, ggiMapColor(vis, &cyan));
+	ggiDrawVLine(vis, x + center, y, h);
+}
+
+static void draw_inp_device(mydev_info *M)
+{
+	char buf[40];
+
+	int i;
+	
+	sprintf(buf, "Unknown 0x%04x", M->origin);
+	
+	ggiSetGCBackground(vis, ggiMapColor(vis, &black));
+	ggiSetGCForeground(vis, ggiMapColor(vis, &yellow));
+
+	ggiPuts(vis, M->top.x, M->top.y, "              ");
+	ggiPuts(vis, M->top.x, M->top.y, M->known ? M->DI.longname : buf);
+
+	if (! M->known) return;
+	
+	for (i=0; i < M->DI.num_axes; i++) {
+		int y = M->top.y + (i+1) * vis_ch.y;
+
+		sprintf(buf, "? %d", i);
+	
+		ggiSetGCBackground(vis, ggiMapColor(vis, &black));
+		ggiSetGCForeground(vis, ggiMapColor(vis, &white));
+
+		ggiPuts(vis, M->top.x, y, "     ");
+		ggiPuts(vis, M->top.x, y, M->VI[i] ? 
+			M->VI[i]->shortname : buf);
+
+		draw_inp_valuator(M, i);
+	}
+}
+
+static void calc_placement(ggi_coord *c)
+{
+	ggi_coord t;
+
+	int p = placement;
+
+	t.x = vis_mode.virt.x / 2;
+	t.y = vis_mode.virt.y / 2;
+	
+	c->x = c->y = 0;
+
+	while (p != 0) {
+		if (p & 1) c->x += t.x;
+		if (p & 2) c->y += t.y;
+
+		t.x /= 2; t.y /= 2; p >>= 2;
+	}
+}
+
+static mydev_info *find_input_device(int origin)
+{
+	int i;
+
+	if ((origin == GII_EV_ORIGIN_NONE) ||
+	    (origin & GII_EV_ORIGIN_SENDEVENT)) {
+		return NULL;
+	}
+
+	for (i=0; i < MAX_NR_DEV; i++) {
+		if (InputDevices[i] && InputDevices[i]->origin == origin) {
+			/* found it */
+			return InputDevices[i];
+		}
+	}
+
+	/* not found - add a new one */
+
+	for (i=0; i < MAX_NR_DEV; i++) {
+		if (! InputDevices[i]) {
+			break;
+		}
+	}
+
+	if (i >= MAX_NR_DEV) {
+		fprintf(stderr, "Too many input devices !\n");
+		return NULL;
+	}
+
+	InputDevices[i] = (mydev_info *) malloc(sizeof(mydev_info));
+
+	InputDevices[i]->origin = origin;
+	InputDevices[i]->known  = 0;
+
+	calc_placement(& InputDevices[i]->top);
+	placement++; 
+
+	draw_inp_device(InputDevices[i]);
+
+	return InputDevices[i];
+}
+
+
+/* ------------------------------------------------------------------------ */
 
 
 #define TO_SI(v,n)					   \
@@ -42,7 +217,7 @@ static int do_full=0;
 	 (float) (v->SI_add + (n)) * (float) v->SI_mul /   \
 	 (float) v->SI->SI_div * pow(2.0, v->SI_shift))
 
-static void show_common(ggi_visual_t vis, gii_event *ev)
+static void show_common(gii_event *ev)
 {
 	int sec  = ev->any.time.tv_sec  - start_time.tv_sec;
 	int usec = ev->any.time.tv_usec - start_time.tv_usec;
@@ -57,25 +232,25 @@ static void show_common(ggi_visual_t vis, gii_event *ev)
 		sec, usec, ev->any.error);
 }
 
-static void show_key(ggi_visual_t vis, gii_key_event *ev)
+static void show_key(gii_key_event *ev)
 {
 	fprintf(stderr, "button=0x%02x label=0x%04x sym=0x%04x "
 		"effect=0x%02x\n", ev->button, ev->label,
 		ev->sym, ev->effect);
 }
 
-static void show_pmove(ggi_visual_t vis, gii_pmove_event *ev)
+static void show_pmove(gii_pmove_event *ev)
 {
 	fprintf(stderr, "x=%-3d y=%-3d z=%-3d wheel=%-3d\n",
 		ev->x, ev->y, ev->z, ev->wheel);
 }
 
-static void show_pbutton(ggi_visual_t vis, gii_pbutton_event *ev)
+static void show_pbutton(gii_pbutton_event *ev)
 {
 	fprintf(stderr, "button=0x%02x\n", ev->button);
 }
 
-static void show_valuator(ggi_visual_t vis, gii_val_event *ev)
+static void show_valuator(gii_val_event *ev)
 {
 	int i;
 
@@ -87,9 +262,26 @@ static void show_valuator(ggi_visual_t vis, gii_val_event *ev)
 	}
 
 	fprintf(stderr, "\n");
+
+	/* update display */
+
+	if (cur_dev) for (i=0; i < ev->count; i++) {
+
+		int n = ev->first + i;
+	
+		if (n >= MAX_NR_VAL) continue;
+
+		if (ev->type == evValRelative) {
+			cur_dev->values[n] += ev->value[i];
+		} else {
+			cur_dev->values[n] = ev->value[i];
+		}
+
+		draw_inp_valuator(cur_dev, n);
+	}
 }
 
-static void show_devinfo(ggi_visual_t vis, gii_cmd_event *ev)
+static void show_devinfo(gii_cmd_event *ev)
 {	
 	gii_event qev;
 	gii_cmddata_getdevinfo *DI = (void *) ev->data;
@@ -118,9 +310,22 @@ static void show_devinfo(ggi_visual_t vis, gii_cmd_event *ev)
 		
 		giiEventSend(ggiJoinInputs(vis, NULL), &qev);
 	}
+
+	/* update display */
+
+	if (cur_dev) {
+		cur_dev->DI = *DI;
+		cur_dev->known = 1;
+
+		if (cur_dev->DI.num_axes >= MAX_NR_VAL) {
+			cur_dev->DI.num_axes = MAX_NR_VAL-1;
+		}
+
+		draw_inp_device(cur_dev);
+	}
 }
 
-static void show_valinfo(ggi_visual_t vis, gii_cmd_event *ev)
+static void show_valinfo(gii_cmd_event *ev)
 {
 	gii_cmddata_getvalinfo *VI = (void *) ev->data;
 	
@@ -161,72 +366,90 @@ static void show_valinfo(ggi_visual_t vis, gii_cmd_event *ev)
 	}
 	
 	fprintf(stderr, "\n");
+
+	/* update display */
+
+	if (cur_dev && VI->number < MAX_NR_VAL) {
+
+		if (cur_dev->VI[VI->number]) {
+			free(cur_dev->VI[VI->number]);
+		}
+
+		cur_dev->VI[VI->number] =
+			malloc(sizeof(gii_cmddata_getvalinfo));
+
+		*cur_dev->VI[VI->number] = *VI;
+
+		cur_dev->values[VI->number] = VI->range.center;
+
+		draw_inp_device(cur_dev);
+	}
 }
 
-static void show_command(ggi_visual_t vis, gii_cmd_event *ev)
+static void show_command(gii_cmd_event *ev)
 {
 	switch (ev->code) {
 		case GII_CMDCODE_GETDEVINFO:
 			fprintf(stderr, "GetDevInfo: ");
-			show_devinfo(vis, ev);
+			show_devinfo(ev);
 			return;
 
 		case GII_CMDCODE_GETVALINFO:
 			fprintf(stderr, "GetValInfo: ");
-			show_valinfo(vis, ev);
+			show_valinfo(ev);
 			return;
 	}
 
 	fprintf(stderr, "code=%0x08x\n", ev->code);
 }
 
-static void show_event(ggi_visual_t vis, gii_event *ev)
+static void show_event(gii_event *ev)
 {
 	switch(ev->any.type)
 	{
 		case evKeyPress:
 			fprintf(stderr, "KeyPress:    ");
-			show_key(vis, &ev->key);
+			show_key(&ev->key);
 			break;
 
 		case evKeyRepeat:
 			fprintf(stderr, "KeyRepeat:   ");
-			show_key(vis, &ev->key);
+			show_key(&ev->key);
 			break;
 
 		case evKeyRelease:
 			fprintf(stderr, "KeyRelease:  ");
-			show_key(vis, &ev->key);
+			show_key(&ev->key);
 			break;
 
 		case evValAbsolute:
 			fprintf(stderr, "ValAbsolute: ");
-			show_valuator(vis, &ev->val);
+			show_valuator(&ev->val);
 			break;
 
 		case evValRelative:
 			fprintf(stderr, "ValRelative: ");
-			show_valuator(vis, &ev->val);
+			show_valuator(&ev->val);
 			break;
 
 		case evPtrAbsolute:
 			fprintf(stderr, "PtrAbsolute: ");
-			show_pmove(vis, &ev->pmove);
+			show_pmove(&ev->pmove);
 			break;
 
 		case evPtrRelative:
 			fprintf(stderr, "PtrRelative: ");
-			show_pmove(vis, &ev->pmove);
+			show_pmove(&ev->pmove);
 			break;
 
 		case evPtrButtonPress:
 			fprintf(stderr, "PtrButtonPress:   ");
-			show_pbutton(vis, &ev->pbutton);
+			show_pbutton(&ev->pbutton);
 			break;
 
 		case evPtrButtonRelease:
 			fprintf(stderr, "PtrButtonRelease: ");
-			show_pbutton(vis, &ev->pbutton);
+			show_pbutton(&ev->pbutton);
 			break;
 
 		case evExpose:
@@ -238,12 +461,12 @@ static void show_event(ggi_visual_t vis, gii_event *ev)
 
 		case evCommand:
 			fprintf(stderr, "Command: ");
-			show_command(vis, &ev->cmd);
+			show_command(&ev->cmd);
 			break;
 
 		case evInformation:
 			fprintf(stderr, "Information: ");
-			show_command(vis, &ev->cmd);
+			show_command(&ev->cmd);
 			break;
 
 		default:
@@ -252,7 +475,7 @@ static void show_event(ggi_visual_t vis, gii_event *ev)
 	}
 
 	if (do_full) {
-		show_common(vis, ev);
+		show_common(ev);
 	}
 }
 
@@ -320,20 +543,21 @@ static void usage(void)
 
 int main(int argc, char **argv)
 { 
-	ggi_visual_t vis;
-	ggi_mode mode;
-	
 	char *prog;
 	char *target_str = NULL;
 
 	gii_event ev;
+
+	int ch_w, ch_h;
 
 	
 	/* initialize */
 	
 	gettimeofday(&start_time, NULL);
 
-	ggiParseMode("", &mode);
+	ggiParseMode("", &vis_mode);
+
+	srand(time(NULL));
 
 
 	/* handle args */
@@ -353,7 +577,7 @@ int main(int argc, char **argv)
 		}
 
 		if (CMP_OPT("-m", "--mode", 1)) {
-			ggiParseMode(argv[1], &mode);
+			ggiParseMode(argv[1], &vis_mode);
 			argv += 2; argc -= 2;
 			continue;
 		}
@@ -395,21 +619,24 @@ int main(int argc, char **argv)
 
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
 
-	ggiCheckMode(vis, &mode);
+	ggiCheckMode(vis, &vis_mode);
 
-	if (ggiSetMode(vis, &mode) < 0) {
+	if (ggiSetMode(vis, &vis_mode) < 0) {
 		fprintf(stderr, "Could not set mode.\n");
 		ggiClose(vis);
 		ggiExit();
 		exit(1);
 	}
 
-	if (GT_SCHEME(mode.graphtype) == GT_PALETTE) {
+	if (GT_SCHEME(vis_mode.graphtype) == GT_PALETTE) {
 		setup_palette(vis);
 	}
 	
+	ggiGetCharSize(vis, &ch_w, &ch_h);
+	vis_ch.x = ch_w; vis_ch.y = ch_h;
+
 	fprintf(stderr, "Mode is: ");
-	ggiFPrintMode(stderr, &mode);
+	ggiFPrintMode(stderr, &vis_mode);
 	fprintf(stderr, "\n");
 
 
@@ -420,9 +647,9 @@ int main(int argc, char **argv)
 	ev.any.origin = GII_EV_ORIGIN_NONE;
 	ev.any.target = GII_EV_TARGET_ALL;
 	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
-	
+
 	giiEventSend(ggiJoinInputs(vis, NULL), &ev);
-	
+
 
 	/* main loop */
 
@@ -433,7 +660,9 @@ int main(int argc, char **argv)
 		    (ev.key.sym == GIIUC_Escape)) {
 			break;
 		} else {
-			show_event(vis, &ev);
+			cur_dev = find_input_device(ev.any.origin);
+
+			show_event(&ev);
 		}
 	}
 
