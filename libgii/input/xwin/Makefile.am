@@ -17,4 +17,9 @@ xev.c:	../x/xev.c ../x/xev.h
 	rm -f xev.h
 	ln -s ../x/xev.h .
 
+# Workaround for Darwin
+xev.lo:
+	rm -f xev.lo
+	ln -s ../x/xev.lo .
+
 EXTRA_DIST = EXPSYMS
