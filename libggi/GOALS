@@ -9,8 +9,8 @@ Pr Task						Developer
 ++ move all these input drivers to GII system		
 	terminfo				mentalguy	78%
 
-+  Make manpages for all LibGGI functions	steve		50%
-	workable manpages+documention but not finished yet.
++  Make manpages for all LibGGI functions	steve		80%
+	Just need to revise/clarify/check existing docs.
 
 +  Add Makefile targets that package 		???
        source and binary distributions of LibGGI
