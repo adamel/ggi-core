@@ -66,6 +66,8 @@ TARG_SVGA=off
 TARG_VGAGL=off
 TARG_MEM=off
 TARG_MULTI=off
+TARG_SUB=off
+TARG_TILE=off
 TARG_TERMINFO=off
 TARG_TRUEEMU=off
 TARG_MONOTEXT=off
@@ -92,6 +94,8 @@ read_config () {
     grep -q -w "vgagl" /tmp/libggicurr && TARG_VGAGL=on
     grep -q -w "memory" /tmp/libggicurr && TARG_MEM=on
     grep -q -w "multi" /tmp/libggicurr && TARG_MULTI=on
+    grep -q -w "sub" /tmp/libggicurr && TARG_SUB=on
+    grep -q -w "tile" /tmp/libggicurr && TARG_TILE=on
     grep -q -w "terminfo" /tmp/libggicurr && TARG_TERMINFO=on
     grep -q -w "trueemu" /tmp/libggicurr && TARG_TRUEEMU=on
     grep -q -w "monotext" /tmp/libggicurr && TARG_MONOTEXT=on
@@ -132,6 +136,8 @@ config_auto () {
     fi
     TARG_MEM=on
     TARG_MULTI=on
+    TARG_SUB=on
+    TARG_TILE=on
     TARG_TERMINFO=on	
     TARG_TRUEEMU=on	
     TARG_MONOTEXT=on	
@@ -162,6 +168,8 @@ if [ "$TARG_SVGA" = "on" ] ; then $ECHON "svgalib " >> .config; fi
 if [ "$TARG_VGAGL" = "on" ] ; then $ECHON "vgagl " >> .config; fi
 if [ "$TARG_MEM" = "on" ] ; then $ECHON "memory " >> .config; fi
 if [ "$TARG_MULTI" = "on" ] ; then $ECHON "multi " >> .config; fi
+if [ "$TARG_SUB" = "on" ] ; then $ECHON "sub " >> .config; fi
+if [ "$TARG_TILE" = "on" ] ; then $ECHON "tile " >> .config; fi
 if [ "$TARG_TERMINFO" = "on" ] ; then $ECHON "terminfo " >> .config; fi
 if [ "$TARG_TRUEEMU" = "on" ] ; then $ECHON "trueemu " >> .config; fi
 if [ "$TARG_MONOTEXT" = "on" ] ; then $ECHON "monotext " >> .config; fi
@@ -210,7 +218,7 @@ if [ "$USE_DIALOG" = "yes" ]; then
 	fi
 	
 	if [ "$SELECTION" = "README" ]; then
-	    dialog --textbox README 24 78
+	    dialog --textbox doc/README 24 78
 	fi
 
 	if [ "$SELECTION" = "AUTO" ]; then
@@ -228,6 +236,8 @@ display target XF86DGA: $TARG_XDGA
 display target SVGAlib: $TARG_SVGA
 display target memory: $TARG_MEM
 display target multi: $TARG_MULTI
+display target sub: $TARG_SUB
+display target tile: $TARG_TILE
 display target terminfo: $TARG_TERMINFO
 display target trueemu: $TARG_TRUEEMU
 display target monotext: $TARG_MONOTEXT
@@ -268,6 +278,8 @@ display target Glide: $TARG_GLIDE" 21 60
 	    "SVGA"   "Linux SVGAlib" $TARG_SVGA \
 	    "MEM"    "simulate display in memory" $TARG_MEM \
 	    "MULTI"  "display to multiple targets" $TARG_MULTI \
+	    "SUB"    "display on subwindows" $TARG_SUB \
+	    "TILE"   "tile display to multiple targets" $TARG_TILE \
             "TERMINFO" "display textmodes on serial or pty terminal" $TARG_TERMINFO \
             "TRUEEMU" "emulate truecolor (24 bit) display" $TARG_TRUEEMU \
             "MONOTEXT" "emulate graphics on textmode" $TARG_MONOTEXT \
@@ -282,6 +294,8 @@ display target Glide: $TARG_GLIDE" 21 60
 	    TARG_VGAGL=off
 	    TARG_MEM=off
 	    TARG_MULTI=off
+	    TARG_SUB=off
+	    TARG_TILE=off
             TARG_TERMINFO=off
             TARG_TRUEEMU=off
             TARG_MONOTEXT=off
@@ -311,6 +325,12 @@ display target Glide: $TARG_GLIDE" 21 60
 	    fi
 	    if { cat /tmp/libggiselect | grep MULTI - > /dev/null ; } ; then
 		TARG_MULTI=on
+	    fi
+	    if { cat /tmp/libggiselect | grep SUB - > /dev/null ; } ; then
+		TARG_SUB=on
+	    fi
+	    if { cat /tmp/libggiselect | grep TILE - > /dev/null ; } ; then
+		TARG_TILE=on
 	    fi
 	    if { cat /tmp/libggiselect | grep TERMINFO - > /dev/null ; } ; then
 		TARG_TERMINFO=on
@@ -372,6 +392,8 @@ display target XF86DGA: $TARG_XDGA
 display target SVGAlib: $TARG_SVGA
 display target memory: $TARG_MEM
 display target multi: $TARG_MULTI
+display target sub: $TARG_SUB
+display target tile: $TARG_TILE
 display target terminfo: $TARG_TERMINFO
 display target trueemu: $TARG_TRUEEMU
 display target monotext: $TARG_MONOTEXT
@@ -405,6 +427,8 @@ the libggi.conf file be placed in $CONFDIR
 		TARG_VGAGL=off
 		TARG_MEM=off
 		TARG_MULTI=off
+		TARG_SUB=off
+		TARG_TILE=off
 		TARG_TERMINFO=off
 		TARG_TRUEEMU=off
 		TARG_MONOTEXT=off
@@ -450,6 +474,16 @@ the libggi.conf file be placed in $CONFDIR
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
 		    TARG_MULTI=on
+		fi
+		$ECHON "Enable sub-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_SUB=on
+		fi
+		$ECHON "Enable tile-display-target [y/N] "
+		read REPLY
+ 		if [ "$REPLY" = "y" ]; then
+		    TARG_TILE=on
 		fi
 		$ECHON "Enable terminfo-display-target [y/N] "
 		read REPLY

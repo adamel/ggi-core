@@ -382,9 +382,4 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	return -1;
 }
 
-int GGIsetsplitline(ggi_visual *vis,int y)
-{
-	return -1;
-}
-
 

@@ -204,9 +204,3 @@ int GGIsetorigin(ggi_visual *vis, int x, int y)
 	return ggiSetOrigin(th->parent, x, y);
 }
 
-int GGIsetsplitline(ggi_visual *vis, int y)
-{
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
-
-	return ggiSetSplitline(th->parent, y);
-}
