@@ -503,11 +503,7 @@ ggiExtensionRegister(char *name, size_t size, int (*change)(ggi_visual_t, int))
 	ext->initcount = 1;
 	ggstrlcpy(ext->name, name, sizeof(ext->name));
 
-	if (!GG_TAILQ_EMPTY(&_ggiExtension)) {
-		GG_TAILQ_INSERT_TAIL(&_ggiExtension, ext, extlist);
-	} else {
-		GG_TAILQ_INSERT_HEAD(&_ggiExtension, ext, extlist);
-	}
+	GG_TAILQ_INSERT_TAIL(&_ggiExtension, ext, extlist);
 
 	DPRINT_CORE("ggiExtensionRegister: installing first copy of extension %s\n", name);
 
