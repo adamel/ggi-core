@@ -279,23 +279,23 @@ terminfo target (text modes only)
 <Sect1 ID="env-INPUT">
 <Title/GGI_INPUT/
 <Para>
-This can be used to specify additional LibGII input libraries that will
+This can be used to specify additional <Application/LibGII/ input libraries that will
 automatically be loaded and joined with the native input of the target.
 
 To allow for specifying different inputs for different visuals and for the
 case where the program opens multiple visuals, there are three versions of
 that variable:
 
-<Literal>GGI_INPUT</Literal>
-<Literal>GGI_INPUT_targetname</Literal>
-<Literal>GGI_INPUT_targetname_number</Literal>
-
-The first one is global and acts on all visuals opened by LibGGI. The second
-acts only on visuals of the given name, and the last one allows to
-differentiate between those by appending a counter (of ggiOpen()s).
-
-A simple way to find out which targets are used and what counter value to
-use is to run the program in question with GGI_DEBUG enabled.
+<VariableList>
+<VarListEntry><Term><EnVar>GGI_INPUT</>
+	<ListItem><Para>Acts on all visuals opened by <Application/LibGGI/
+<VarListEntry><Term><EnVar>GGI_INPUT_<Replaceable/targetname/</>
+	<ListItem><Para>Acts only on visual of the given name
+<VarListEntry><Term><EnVar>GGI_INPUT_<Replaceable/targetname_number/</>
+	<ListItem><Para>Differentiage between visuals by appending a counter of <Function/ggiOpen/
+	calls. A simple way to find out which targets are used and what counter value to
+	use is to run the program in question with <EnVar/GGI_DEBUG/ enabled.
+</VariableList>
 
 <Sect1 ID="env-FILTER">
 <Title/GGI_FILTER/
@@ -311,16 +311,16 @@ To allow for specifying different filters for different visuals and for the
 case where the program opens multiple visuals, there are three versions of
 that variable:
 
-<Literal>GGI_FILTER</Literal>
-<Literal>GGI_FILTER_targetname</Literal>
-<Literal>GGI_FILTER_targetname_number</Literal>
-
-The first one is global and acts on all visuals opened by LibGGI. The second
-acts only on visuals of the given name, and the last one allows to
-differentiate between those by appending a counter (of ggiOpen()s).
-
-A simple way to find out which targets are used and what counter value to
-use is to run the program in question with GGI_DEBUG enabled.
+<VariableList>
+<VarListEntry><Term><EnVar>GGI_FILTER</>
+	<ListItem><Para>Acts on all visuals opened by <Application/LibGGI/
+<VarListEntry><Term><EnVar>GGI_FILTER_<Replaceable/targetname/</>
+	<ListItem><Para>Acts only on visual of the given name
+<VarListEntry><Term><EnVar>GGI_FILTER_<Replaceable/targetname_number/</>
+	<ListItem><Para>Differentiage between visuals by appending a counter of <Function/ggiOpen/
+	calls. A simple way to find out which targets are used and what counter value to
+	use is to run the program in question with <EnVar/GGI_DEBUG/ enabled.
+</VariableList>
 
 </Chapter>
 
@@ -479,11 +479,9 @@ critical data structures.
 <Example>
 <Title/An unrecoverable error/
 <ProgramListing>
-ggi_visual_t vis = ggiOpen(NULL);
 
-if(vis==NULL)
-{
-	ggiPanic("Couldn't open default visual!\n");
+if (my_important_struct->magic != MAGIC) {
+	ggiPanic("Fatal error: magic corrupted\n");
 }
 </ProgramListing></Example>
 
@@ -546,7 +544,8 @@ the structure directly. It may change without notice.
 <Title/Description/
 
 <Para>
-<Function/ggiOpen/ opens a visual. This function is given a <Symbol/NULL/-
+<Function/ggiOpen/ opens a visual. <COMMENT>FIXME!!! What should this
+be?</> This function is given a <Symbol/NULL/-
 terminated list of the names of LibGGI dynamic drivers to load. This is
 usually one display target. Once loaded, they will all be associated with
 the <Emphasis/single/ visual. Giving no arguments except the <Symbol/NULL/
@@ -924,9 +923,9 @@ successfully, otherwise an error code.
 
 <Para>
 For <Function/ggiCheckMode/, a return of <ReturnValue/0/ means that a
-<Function/ggiSetMode/ call for this mode would succeed. Otherwise, the mode
-is given cannot be set.  (But the modified mode passed back to the
-application <Emphasis/should/ work.
+<Function/ggiSetMode/ call for the given mode mode would succeed. Otherwise,
+the mode given cannot be set.  (But the modified mode passed back to the
+application <Emphasis/should/ work.)
 
 <Para>
 <Function/ggiGetMode/ gets the current mode.  <Parameter/tm/ will be filled with
@@ -2485,6 +2484,11 @@ select(2) -- when there is input available, it becomes readable.  This is
 useful in user interfaces where you need to wait for multiple inputs at
 once.
 
+<Para>
+<Function/ggiGetSelectFD/ is only a simple interface to the input functions
+of LibGGI targets.  An advanced, easy-to-use interface is available through
+LibGII. <COMMENT>FIXME: more on libgii please...</>
+
 <RefSect1>
 <Title/Return Value/
 <Para>
@@ -2611,12 +2615,7 @@ When using a larger virtual area, you can pan the visible area over the
 virtual one to do scrolling. Some targets have extemely efficient means to
 do this (i.e. they do it in hardware).
 
-<Para>
-This is commonly used for double-buffering by requesting a double-
-height virtual screen (i.e. virtual size is double of the visible size), and
-then drawing on the upper/lower half alternatingly and displaying the
-currently "steady" buffer (the one which is not drawn to) using
-<Function/ggiSetOrigin/.  (Though there is an easier way to do this.)
+<COMMENT>Mention something about double-buffering here.</COMMENT>
 
 <Para>
 Note that this call takes <Emphasis/dot/ coordinates, not <Emphasis/pixel/
