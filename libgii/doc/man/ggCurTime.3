@@ -1,4 +1,4 @@
-.TH "ggCurTime" 3 "2005-01-13" "libgg-current" GGI
+.TH "ggCurTime" 3 "2005-01-16" "libgg-current" GGI
 .SH NAME
 \fBggCurTime\fR, \fBggUSleep\fR, \fBggUSlumber\fR : Portable Time Routines
 .SH SYNOPSIS
@@ -43,3 +43,32 @@ on failure.
 
 \fBggUSleep\fR returns \fB0\fR when the alloted time interval has elapsed,
 or a non-zero value if the sleep was interrupted.
+.SH EXAMPLE
+A demonstration on how to measure a framerate.
+
+.nb
+.nf
+struct timeval start, stop, diff;
+long time_of_frame = 1;
+int framerate;
+
+...
+
+ggCurTime(&start);
+
+/* do something here, i.e. render and display a frame */
+
+ggCurTime(&stop);
+diff.tv_sec = stop_tv.tv_sec - start_tv.tv_sec;
+diff.tv_usec = stop_tv.tv_usec - start_tv.tv_usec;
+
+if (diff.tv_usec < 0) {
+        diff.tv_usec += 1000000;
+        diff.tv_sec--;
+}
+time_of_frame = diff.tv_sec * 1000 + diff.tv_usec / 1000;
+if (time_of_frame == 0)
+        time_of_frame = 1;      /* CPU too fast? */
+printf("framerate: %i\en", 1000 / time_of_framerate);
+.fi
+
