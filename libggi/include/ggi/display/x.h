@@ -82,6 +82,10 @@ struct Xhooks {
 #endif
 };
 
+/* Defined in mode.c */
+int _ggi_x_do_blit(struct Xhooks *priv, int x, int y, int w, int h);
+
+
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
 
 void _GGI_X_freedbs(ggi_visual *, struct Xhooks *);

@@ -39,15 +39,15 @@
 
 static int GGI_X_setorigin(ggi_visual *vis,int x,int y)
 {
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
 	ggi_mode *mode=LIBGGI_MODE(vis);
 
 	if ( x<0 || x> mode->virt.x-mode->visible.x ||
-	     y<0 || y> mode->virt.y-xhook->ysplit )
+	     y<0 || y> mode->virt.y-priv->ysplit )
 	     return -1;
 
-	xhook->xoff=x;
-	xhook->yoff=y;
+	priv->xoff=x;
+	priv->yoff=y;
 
 	vis->origin_x=x;
 	vis->origin_y=y;
@@ -58,7 +58,7 @@ static int GGI_X_setorigin(ggi_visual *vis,int x,int y)
 
 static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 {
-	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
+	struct Xhooks *priv=LIBGGI_PRIVATE(vis);
 	ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
 
 	if (db == NULL) {
@@ -66,7 +66,63 @@ static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 	}
 
 	vis->d_frame_num = num;
-	xhook->ximage = xhook->ximage_list[num];
+	priv->ximage = priv->ximage_list[num];
+
+	return 0;
+}
+
+
+int _ggi_x_do_blit(struct Xhooks *priv, int x, int y, int w, int h)
+{
+	if (ggTryLock(priv->XLibLock) != 0) {
+		GGIDPRINT_MISC("TRYLOCK fail!\n");
+		/* Send the expose event if we're called from input-xwin */
+		return 1;
+	}
+	GGIDPRINT_DRAW("_ggi_x_do_blit(%p, %dx%d, %dx%d) called\n",
+		    priv, x, y, w, h);
+
+	if (y+h > priv->ysplit) {
+		h = priv->ysplit - y;
+		if (h < 0) h = 0;
+	}
+#ifdef HAVE_SHM
+	if (priv->have_shm) {
+		XShmPutImage(priv->display, priv->window, priv->gc,
+			     priv->ximage, 
+			     priv->xoff+x, priv->yoff+y, /* panning ! */
+			     x, y,
+			     w, h, 0);
+
+		if (priv->ysplit<priv->visheight) {
+			XShmPutImage(priv->display, priv->window, priv->gc,
+				     priv->ximage, 
+				     priv->xoff+x, priv->yoff+y,
+				     x, priv->ysplit,
+				     w, priv->visheight-priv->ysplit, 0);
+		}
+		/* We must sync before the app starts drawing to the buffer */
+		XSync(priv->display, 0);
+	} else 
+#endif
+		{
+		XPutImage(priv->display, priv->window, priv->gc,
+			  priv->ximage, 
+			  priv->xoff+x, priv->yoff+y, /* panning ! */
+			  x, y,
+			  w, h);
+
+		if (priv->ysplit<priv->visheight) {
+			XPutImage(priv->display, priv->window, priv->gc,
+				  priv->ximage, 
+				  priv->xoff+x, priv->yoff+y,
+				  x, priv->ysplit,
+				  w, priv->visheight - priv->ysplit);
+		}
+		/* Here a flush is enough */
+		XFlush(priv->display);
+	}
+	ggUnlock(priv->XLibLock);
 
 	return 0;
 }
@@ -74,74 +130,40 @@ static int GGI_X_setdisplayframe(ggi_visual *vis, int num)
 
 int GGI_X_flush(ggi_visual *vis, int tryflag)
 {
-	struct Xhooks *xhook = XLIB_PRIV(vis);
+	struct Xhooks *priv = XLIB_PRIV(vis);
+
+	GGIDPRINT_DRAW("GGI_X_flush(%p, %d) called\n", vis, tryflag);
+
 
 	if (tryflag == 0) {
-		if (ggTryLock(xhook->XLibLock) != 0) {
+		if (ggTryLock(priv->XLibLock) != 0) {
 			GGIDPRINT_MISC("TRYLOCK fail!\n");
 			return 0;
 		}
 	} else {
-		ggLock(xhook->XLibLock);
+		ggLock(priv->XLibLock);
 	}
 
-	if (xhook->cmap && xhook->cmap_first < xhook->cmap_last) {
+	if (priv->cmap && priv->cmap_first < priv->cmap_last) {
 		int x;
 		XColor xcol;
-	       	for(x=xhook->cmap_first;x<xhook->cmap_last;x++)
+	       	for(x=priv->cmap_first;x<priv->cmap_last;x++)
        		{
        			xcol.red   = vis->palette[x].r;
 	       		xcol.green = vis->palette[x].g;
        			xcol.blue  = vis->palette[x].b;
        			xcol.pixel = x;
 	       		xcol.flags = DoRed | DoGreen | DoBlue;
-       			XStoreColor(xhook->display, xhook->cmap, &xcol);
+       			XStoreColor(priv->display, priv->cmap, &xcol);
 	       	}
-		xhook->cmap_first=256;
-		xhook->cmap_last=0;
-		XSetWindowColormap(xhook->display, xhook->window, xhook->cmap);
+		priv->cmap_first=256;
+		priv->cmap_last=0;
+		XSetWindowColormap(priv->display, priv->window, priv->cmap);
 	}
 
-#ifdef HAVE_SHM
-	if (xhook->have_shm) {
-		XShmPutImage(xhook->display, xhook->window, xhook->gc,
-			  xhook->ximage, 
-			  xhook->xoff, xhook->yoff, /* panning ! */
-			  0, 0,
-			  xhook->viswidth,
-			  xhook->ysplit, 0);
+	ggUnlock(priv->XLibLock);
 
-		if (xhook->ysplit<xhook->visheight) {
-			XShmPutImage(xhook->display, xhook->window, xhook->gc,
-				  xhook->ximage, 
-				  0, 0,
-				  0, xhook->ysplit,
-				  xhook->viswidth,
-				  xhook->visheight-xhook->ysplit, 0);
-		}
-	} else 
-#endif
-		{
-
-		XPutImage(xhook->display, xhook->window, xhook->gc,
-			  xhook->ximage, 
-			  xhook->xoff, xhook->yoff, /* panning ! */
-			  0, 0,
-			  xhook->viswidth, 
-			  xhook->ysplit);
-
-		if (xhook->ysplit<xhook->visheight)
-			XPutImage(xhook->display, xhook->window, xhook->gc,
-				  xhook->ximage, 
-				  0, 0,
-				  0, xhook->ysplit, /* panning ! */
-				  xhook->viswidth, 
-				  xhook->visheight-xhook->ysplit);
-	}
-
-	XSync(xhook->display,0);
-
-	ggUnlock(xhook->XLibLock);
+	_ggi_x_do_blit(priv, 0, 0, priv->viswidth, priv->visheight);
 
 	return 0;
 }
