@@ -235,10 +235,10 @@ struct ggi_visual_opcolor {
 	int (*unmappixel)(ggi_visual *vis,ggi_pixel pixel,ggi_color *color);
 
 	/* Pack a len size array of ggi_color into buffer - use getbpp! */
-	int (*packcolors)(ggi_visual *vis,void *buffer,ggi_color *colors,int len);
+	int (*packcolors)(ggi_visual *vis,void *buf,ggi_color *cols,int len);
 
 	/* Unpack an array of pixels into an array of colors */
-	int (*unpackpixels)(ggi_visual *vis,void *buffer,ggi_color *colors,int len);
+	int (*unpackpixels)(ggi_visual *vis,void *buf,ggi_color *cols,int len);
 
 	/* Set palette */
 	int (*setpalvec)(ggi_visual *vis,int start,int len,ggi_color *colormap);
