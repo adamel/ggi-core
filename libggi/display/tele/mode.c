@@ -213,6 +213,9 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 	mode->dpp.x     = (sint16) w->dot.width;
 	mode->dpp.y     = (sint16) w->dot.height;
 
+	th->width  = mode->virt.x;
+	th->height = mode->virt.y;
+
 	return w->error;
 }
 

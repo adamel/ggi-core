@@ -31,7 +31,10 @@ teleserver: teleserver.o libtele.o
 
 teleserver.o: teleserver.c libtele.h
 
-libtele.o:
+libtele.o: Makefile
+	$(MAKE) libtele.o
+
+Makefile:
 	@echo
 	@echo "You need to compile the TELE target first..."
 	@echo

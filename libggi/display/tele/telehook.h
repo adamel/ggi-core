@@ -45,6 +45,10 @@ typedef struct tele_hook
 	long wait_type;
 	long wait_sequence;
 
+	gii_input *input;
+
+	int width, height;  /* for generating evExpose events */
+
 } TeleHook;
 
 #define TELE_PRIV(vis)  ((TeleHook *) LIBGGI_PRIVATE(vis))
@@ -64,6 +68,9 @@ extern int GGI_tele_resetmode(ggi_visual *vis);
 extern int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 				long type, long seq);
 
+extern gii_event_mask GII_tele_poll(struct gii_input *inp);
+
+
 /* Prototypes
  */
 
@@ -71,9 +78,6 @@ ggifunc_getmode		GGI_tele_getmode;
 ggifunc_setmode		GGI_tele_setmode;
 ggifunc_checkmode	GGI_tele_checkmode;
 ggifunc_flush		GGI_tele_flush;
-ggifunc_eventpoll	GGI_tele_eventpoll;
-ggifunc_eventread	GGI_tele_eventread;
-ggifunc_seteventmask	GGIseteventmask;
 
 ggifunc_setpalvec	GGI_tele_setpalvec;
 ggifunc_putpixel_nc	GGI_tele_putpixel_nc;
@@ -96,5 +100,6 @@ ggifunc_copybox		GGI_tele_copybox;
 ggifunc_putc		GGI_tele_putc;
 ggifunc_getcharsize	GGI_tele_getcharsize;
 ggifunc_setorigin	GGI_tele_setorigin;
+
 
 #endif /* _LIBGGI_DISPLAY_TELE_TELEHOOK_H */

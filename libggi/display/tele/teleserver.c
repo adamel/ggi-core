@@ -46,10 +46,11 @@
 #include "libtele.h"
 
 
-#define VERSION_STRING  "teleserver 0.7 (c) 1998 Andrew Apted"
+#define VERSION_STRING  "teleserver 0.8 (c) 1998 Andrew Apted"
 
 #define TSERVER_SLEEP_TIME   30    /* milliseconds */
 #define TSERVER_FLUSH_TIME  100    /* milliseconds */
+
 
 /***  Global variables  ***/
 
@@ -126,6 +127,9 @@ static void handle_connection(void)
 	user = u;
 }
 
+/* pretty crap. oh well */
+#define HASH_ORIG(o) ((((o) & 0x1f00) >> 6) | ((o) & 0x03))
+
 static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 {
 	switch (ev->any.type) {
@@ -142,7 +146,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 				sizeof(TeleInpKeyData), 0);
 
 			g->device = TELE_DEVICE_KEYBOARD |
-				(ev->any.origin & 0x7f);
+				HASH_ORIG(ev->any.origin);
 
 			d->key     = ev->key.sym;
 			d->label   = ev->key.label;
@@ -163,7 +167,7 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 				sizeof(TeleInpButtonData), 0);
 
 			g->device = TELE_DEVICE_MOUSE |
-				(ev->any.origin & 0x7f);
+				HASH_ORIG(ev->any.origin);
 			d->button = ev->pbutton.button;
 
 			return 0;
@@ -174,15 +178,17 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 			TeleInpAxisData *d;
 
 			d = tserver_new_event(u, g, TELE_INP_MOUSE,
-				sizeof(TeleInpAxisData), 0);
+				sizeof(TeleInpAxisData), 4*4);
 
 			g->device = TELE_DEVICE_MOUSE |
-				(ev->any.origin & 0x7f);
+				HASH_ORIG(ev->any.origin);
 
-			d->count = 2;
+			d->count = 4;
 			
 			d->axes[0] = ev->pmove.x;
 			d->axes[1] = ev->pmove.y;
+			d->axes[2] = ev->pmove.z;
+			d->axes[3] = ev->pmove.wheel;
 
 			return 0;
 		}
@@ -192,44 +198,48 @@ static int translate_to_tele(TeleUser *u, TeleEvent *g, ggi_event *ev)
 			TeleInpAxisData *d;
 
 			d = tserver_new_event(u, g, TELE_INP_TABLET,
-				sizeof(TeleInpAxisData), 0);
+				sizeof(TeleInpAxisData), 4*4);
 
 			g->device = TELE_DEVICE_TABLET |
-				(ev->any.origin & 0x7f);
+				HASH_ORIG(ev->any.origin);
 
-			d->count = 2;
-			
+			d->count = 4;
+
 			d->axes[0] = ev->pmove.x;
 			d->axes[1] = ev->pmove.y;
+			d->axes[2] = ev->pmove.z;
+			d->axes[3] = ev->pmove.wheel;
 
 			return 0;
 		}
 
-#if 0 /* FIXME ??? */
-		case evValAbsolute:   /* crap event */
+		case evValAbsolute:
 		{
 			TeleInpAxisData *d;
+			int i;
 
 			if ((ev->val.first != 0) ||
-			    ((ev->val.changed & 0x03) != 0x03)) {
+			    (ev->val.count < 1) ||
+			    (ev->val.count > 8)) {
 				return -1;
 			}
 
 			d = tserver_new_event(u, g, 
 				TELE_INP_JOYSTICK,
-				sizeof(TeleInpAxisData), 0);
+				sizeof(TeleInpAxisData), 
+				4 * ev->val.count);
 
 			g->device = TELE_DEVICE_JOYSTICK |
-				(ev->any.origin & 0x7f);
+				HASH_ORIG(ev->any.origin);
 
-			d->count = 2;
+			d->count = ev->val.count;
 			
-			d->axes[0] = ev->val.value[0];
-			d->axes[1] = ev->val.value[1];
+			for (i=0; i < d->count; i++) {
+				d->axes[i] = ev->val.value[i];
+			}
 
 			return 0;
 		}
-#endif
 
 		case evExpose:
 		{
@@ -684,29 +694,27 @@ static int handle_args(int argc, char **argv)
 	return 0;
 }
 
-int
-main(int argc, char *argv[])
+int main(int argc, char *argv[])
 {
 	struct timeval cur_time;
 	struct timeval flush_time;
 
-
 	/* initialize */
 
 	if (handle_args(argc, argv) < 0) {
-		exit(1);
+		return 1;
 	}
 	
 	/* open visual */
 
 	if (ggiInit() < 0) {
 		fprintf(stderr, "teleserver: Error initializing GGI.\n");
-		exit(1);
+		return 1;
 	}
 
 	if (tserver_init(&serv, display_num) < 0) {
 		ggiExit();
-		exit(3);
+		return 3;
 	}
 	
 	gettimeofday(&flush_time, NULL);
@@ -718,11 +726,9 @@ main(int argc, char *argv[])
 	/* main loop */
 
 	for (quit=0; !quit; ) {
-
 		struct timeval tv;
 
 		int millies;
-
 
 		busy=0;
 
@@ -771,5 +777,5 @@ main(int argc, char *argv[])
 
 	ggiExit();
 
-	exit(0);
+	return 0;
 }

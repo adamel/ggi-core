@@ -30,9 +30,7 @@
 #include <unistd.h>
 
 #include <ggi/internal/ggi-dl.h>
-#include "../common/evqueue.inc"
 
-#include "libtele.h"
 #include "telehook.h"
 
 
@@ -47,43 +45,46 @@ static void handle_telecmd_event(TeleHook *th, TeleEvent *ev)
 	    (th->wait_type != ev->type) ||
 	    (th->wait_sequence != ev->sequence)) {
 		
-		fprintf(stderr, "display-tele: UNEXPECTED CMD EVENT "
-			"(type=0x%08x seq=0x%08x)\n",
-			ev->type, ev->sequence);
+		DPRINT_MISC("display-tele: UNEXPECTED CMD EVENT "
+		            "(type=0x%08x seq=0x%08x)\n",
+			    ev->type, ev->sequence);
 		return;
 	}
 
-	DPRINT("display-tele: GOT REPLY (type=0x%08lx seq=0x%08lx)\n",
-		ev->type, ev->sequence);
+	DPRINT_EVENTS("display-tele: GOT REPLY (type=0x%08lx "
+		      "seq=0x%08lx)\n", ev->type, ev->sequence);
 
 	memcpy(th->wait_event, ev, ev->size * sizeof(long));
 }
 
-static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
+
+static int translate_to_ggi(gii_input *inp, gii_event *ev, TeleEvent *tv)
 {
-	if ((th->type & TELE_EVENT_TYPE_MASK) != TELE_INP_BASE) {
-		DPRINT("display-tele: unrecognised event from server "
-			"(0x%08x).\n", th->type);
+	TeleHook *th = (TeleHook *) inp->priv;
+	
+	if ((tv->type & TELE_EVENT_TYPE_MASK) != TELE_INP_BASE) {
+		DPRINT_MISC("display-tele: unrecognised event from "
+			    "server (0x%08x).\n", tv->type);
 		return -1;
 	}
 	
-	ev->any.time.tv_sec  = th->time.sec;
-	ev->any.time.tv_usec = th->time.nsec / 1000;
+	_giiEventBlank(ev);
 
-	ev->any.origin = th->device;
-	ev->any.target = 0;
+	ev->any.time.tv_sec  = tv->time.sec;
+	ev->any.time.tv_usec = tv->time.nsec / 1000;
 
-	switch (th->type) {
+	ev->any.origin = tv->device;
+
+	switch (tv->type) {
 	
 		case TELE_INP_KEY:
 		case TELE_INP_KEYUP:
 		{
-			TeleInpKeyData *d = (void *) th->data;
+			TeleInpKeyData *d = (void *) tv->data;
 
-			ev->any.size = sizeof(ggi_key_event);
-			ev->any.type = (th->type == TELE_INP_KEY) ?
+			ev->any.size = sizeof(gii_key_event);
+			ev->any.type = (tv->type == TELE_INP_KEY) ?
 				evKeyPress : evKeyRelease;
-			/* !!! doesn't handle evKeyRepeat */
 
 			ev->key.effect = d->modifiers;
 
@@ -97,60 +98,44 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 		case TELE_INP_BUTTON:
 		case TELE_INP_BUTTONUP:
 		{
-			TeleInpButtonData *d = (void *) th->data;
+			TeleInpButtonData *d = (void *) tv->data;
 
-			ev->any.size = sizeof(ggi_pbutton_event);
-			ev->any.type = (th->type == TELE_INP_BUTTON) ?
+			ev->any.size = sizeof(gii_pbutton_event);
+			ev->any.type = (tv->type == TELE_INP_BUTTON) ?
 				evPtrButtonPress : evPtrButtonRelease;
 			
 			ev->pbutton.button = d->button;
+
 			return 0;
 		}
 
 		case TELE_INP_MOUSE:
 		case TELE_INP_TABLET:
 		{
-			TeleInpAxisData *d = (void *) th->data;
+			TeleInpAxisData *d = (void *) tv->data;
 
-			if ((d->count < 2) || (d->count > 3)) {
-				return -1;
-			}
-			
-			ev->any.size = sizeof(ggi_pmove_event);
-			ev->any.type = (th->type == TELE_INP_MOUSE) ?
+			ev->any.size = sizeof(gii_pmove_event);
+			ev->any.type = (tv->type == TELE_INP_MOUSE) ?
 				evPtrRelative : evPtrAbsolute;
-			
-			ev->pmove.x = d->axes[0];
-			ev->pmove.y = d->axes[1];
 
-			if (d->count >= 3) {
-				ev->pmove.z = d->axes[2];
-			} else {
-				ev->pmove.z = 0;
-			}
-
-			if (d->count >= 4) {
-				ev->pmove.wheel = d->axes[3];
-			} else {
-				ev->pmove.wheel = 0;
-			}
+			ev->pmove.x     = (d->count >= 1) ? d->axes[0] : 0;
+			ev->pmove.y     = (d->count >= 2) ? d->axes[1] : 0;
+			ev->pmove.z     = (d->count >= 3) ? d->axes[2] : 0;
+			ev->pmove.wheel = (d->count >= 4) ? d->axes[3] : 0;
 
 			return 0;
 		}
 
 		case TELE_INP_JOYSTICK:
 		{
-			/* !!! The following is crap, because joystick
-			 * support in LibGGI is non-existent so far.
-			 */
-			TeleInpAxisData *d = (void *) th->data;
+			TeleInpAxisData *d = (void *) tv->data;
 			int i;
 
-			if ((d->count < 2) || (d->count > 4)) {
+			if (d->count > 32) {
 				return -1;
 			}
 			
-			ev->any.size = sizeof(ggi_val_event);
+			ev->any.size = sizeof(gii_val_event);
 			ev->any.type = evValAbsolute;
 			
 			ev->val.first = 0;
@@ -165,21 +150,22 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 
 		case TELE_INP_EXPOSE:
 		{
-			ev->any.size = sizeof(ggi_expose_event);
+			ev->any.size = sizeof(gii_expose_event);
 			ev->any.type = evExpose;
 			
 			/* the whole screen */
 
-			ev->expose.x = ev->expose.y = 0;
-			ev->expose.w = LIBGGI_VIRTX(vis);
-			ev->expose.h = LIBGGI_VIRTY(vis);
+			ev->expose.x = 0;
+			ev->expose.y = 0;
+			ev->expose.w = th->width;
+			ev->expose.h = th->height;
 
 			return 0;
 		}
 	}
 	
-	DPRINT("display-tele: unknown input event (0x%08x).\n",
-		th->type);
+	DPRINT_MISC("display-tele: unknown input event (0x%08x).\n",
+		    tv->type);
 	return -1;
 }
 
@@ -187,105 +173,49 @@ static int translate_to_ggi(ggi_visual *vis, ggi_event *ev, TeleEvent *th)
 /* ---------------------------------------------------------------------- */
 
 
-ggi_event_mask GGI_tele_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
-			    struct timeval *t)
+gii_event_mask GII_tele_poll(gii_input *inp)
 {
-	TeleHook *th = TELE_PRIV(vis);
+	TeleHook *th = (TeleHook *) inp->priv;
 
-	ggi_event_mask evmask;
+	gii_event_mask evmask = 0;
+	gii_event ev;
 
-	int  sec = t ? t->tv_sec  : 0;
-	int usec = t ? t->tv_usec : 0;
+	TeleEvent th_ev;
 
+	int err;
+
+	DPRINT_EVENTS("display-tele: poll event.\n");
 
   	if (! th->connected) {
   		return 0;
   	}
 
-	evmask = _ggiEvQueueSeen(vis, mask);
-
-	if (evmask != 0)  
-		return evmask;
-
-	do {
-		ggi_event ev;
-
-		TeleEvent th_ev;
-
-		int err;
-
-		if (tclient_poll(th->client) == 0) {
-		
-			if (t != NULL) {
-				if ((sec < 0) ||
-				    ((sec == 0) && (usec <= 0))) {
-
-					/* timeout */
-					return 0;
-				}
-
-				if ((sec == 0) &&
-				    (usec < MINSLEEPTIME)) {
-					_ggi_usleep(usec);
-				} else {
-					_ggi_usleep(MINSLEEPTIME);
-				}
-
-				usec -= MINSLEEPTIME;
-				
-				if (usec < 0) {
-					sec--;
-					usec += 1000000;
-				}
-			} else {
-				_ggi_usleep(MINSLEEPTIME);
-			}
-
-			continue;
-		}
+	if (tclient_poll(th->client)) {
 		
 		err = tclient_read(th->client, &th_ev);
 
 		if (err == TELE_ERROR_SHUTDOWN) {
 			TELE_HANDLE_SHUTDOWN;
+
 		} else if (err < 0) {
-			DPRINT("tclient_read: ZERO\n");
+			DPRINT_EVENTS("tclient_read: ZERO\n");
 			return 0;
 		}
 		
-		DPRINT("display-tele: got event (type=0x%08x "
-			     "seq=0x%08x)\n", (int) th_ev.type,
-			     (int) th_ev.sequence);
+		DPRINT_EVENTS("display-tele: got event (type=0x%08x "
+			"seq=0x%08x)\n", (int) th_ev.type,
+			(int) th_ev.sequence);
 
 		if ((th_ev.type & TELE_EVENT_TYPE_MASK) == TELE_CMD_BASE) {
 			handle_telecmd_event(th, &th_ev);
-			continue;
+
+		} else if (translate_to_ggi(inp, &ev, &th_ev) == 0) {
+			evmask |= (1 << ev.any.type);
+			_giiEvQueueAdd(inp, &ev);
 		}
-
-		if (translate_to_ggi(vis, &ev, &th_ev) == 0) {
-			_ggiEvQueueAdd(vis, &ev);
-		}
-		
-		evmask = _ggiEvQueueSeen(vis, mask);
-		
-	} while (evmask == 0);
-
-	return evmask;
-}
-
-int GGI_tele_eventread(ggi_visual_t vis, ggi_event *ev, ggi_event_mask mask)
-{
-	TeleHook *th = TELE_PRIV(vis);
-
-	if (! th->connected) {
-		return 0;
 	}
 
-	/* Block if we don't have anything queued... */
-
-	GGI_tele_eventpoll(vis, mask, NULL);
-
-	return _ggiEvQueueRelease(vis, ev, mask);
+	return evmask;
 }
 
 
@@ -303,15 +233,15 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 	th->wait_type  = type;
 	th->wait_sequence = seq;
 
-	DPRINT("display-tele: WAITING FOR (type=0x%08lx seq=0x%08lx)\n",
-		type, seq);
+	DPRINT_EVENTS("display-tele: WAITING FOR (type=0x%08lx "
+	              "seq=0x%08lx)\n", type, seq);
 
 	for (;;) {
 		struct timeval tv;
 
 		tv.tv_sec = tv.tv_usec = 0;
 
-		GGI_tele_eventpoll(vis, 0, &tv);
+		GII_tele_poll(th->input);
 
 		if (ev->size != 0) {
 			break;
@@ -320,8 +250,8 @@ int tele_receive_reply(ggi_visual *vis, TeleEvent *ev,
 		_ggi_usleep(MINSLEEPTIME);
 	}
 
-	DPRINT("display-tele: WAIT OVER (type=0x%08lx seq=0x%08lx)\n",
-		type, seq);
+	DPRINT_EVENTS("display-tele: WAIT OVER (type=0x%08lx "
+	              "seq=0x%08lx)\n", type, seq);
 
 	th->wait_event = NULL;
 

@@ -37,16 +37,14 @@
 #include "telehook.h"
 
 
-/* 
- * We are guaranteed to have been smacked already...
- */
-
 int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	TeleHook *th;
 
 	int err;
 
+	
+	/* initialize */
 	
 	LIBGGI_FD(vis)=-1;
 
@@ -59,14 +57,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
 
+
+	/* set up function pointers */
+
 	vis->opdisplay->getmode=GGI_tele_getmode;
 	vis->opdisplay->setmode=GGI_tele_setmode;
 	vis->opdisplay->checkmode=GGI_tele_checkmode;
 	vis->opdisplay->flush=GGI_tele_flush;
 
-	vis->opdisplay->eventpoll=GGI_tele_eventpoll;
-	vis->opdisplay->eventread=GGI_tele_eventread;
-	vis->opdisplay->seteventmask=GGIseteventmask;
+
+	/* connect to the server */
 
 	fprintf(stderr, "Connecting to the TeleServer...\n");
 
@@ -87,6 +87,37 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	fprintf(stderr, "... connection established.\n");
 
+	
+	/* set up GII */
+
+	DPRINT_MISC("gii starting\n");
+
+	/* first allocate a new gii_input descriptor */
+
+	if ((th->input = _giiInputAlloc()) == NULL) {
+		DPRINT_MISC("giiInputAlloc failure.\n");
+		return GGI_DL_ERROR;
+	}
+	DPRINT_MISC("gii input=%p\n", th->input);
+
+	/* now fill in the blanks */
+
+	th->input->priv = th;
+
+	th->input->targetcan = emAll; 
+	th->input->GIIseteventmask(th->input, th->input->targetcan);
+
+	th->input->maxfd = 0;	/* this is polled */
+	th->input->flags |= GII_FLAGS_HASPOLLED;
+
+	/* We only need the "poll" function.  For all others, the
+	 * defaults are fine.
+	 */
+	th->input->GIIeventpoll = GII_tele_poll;
+
+	/* now join the new event source in */
+	vis->input = giiJoinInputs(vis->input, th->input);
+	
 	return GGI_DL_OPDISPLAY;
 }
 
@@ -96,6 +127,11 @@ int GGIdlcleanup(ggi_visual *vis)
 
 	if (th->mode_up) {
 		GGI_tele_resetmode(vis);
+	}
+
+	if (vis->input) {
+		giiClose(vis->input);
+		vis->input = NULL;
 	}
 	
 	if (th->connected) {
@@ -117,7 +153,6 @@ int GGI_tele_flush(ggi_visual *vis, int tryflag)
 
 	int err;
 
-	
 	if (! th->mode_up) {
 		return -1;
 	}

@@ -43,7 +43,7 @@ typedef sint32  T_Long;
 
 #define TELE_BIG_ENDIAN		'B'	/* on-the-wire values */
 #define TELE_LITTLE_ENDIAN	'L'
-#define TELE_NORMAL_ENDIAN	'N'	/* only in recieved events */
+#define TELE_NORMAL_ENDIAN	'N'	/* only in received events */
 #define TELE_REVERSE_ENDIAN	'R'
 
 #define TELE_OK			 0
