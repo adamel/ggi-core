@@ -71,12 +71,6 @@ int ggiGACompareTag(ggiGA_resource_handle handle1,
 	if (handle1 == NULL) return 0;
 	if (handle2 == NULL) return 0;
 
-	/* Tag values are only exclusive within a subtype.
-	 * (...for now, later we may allow one-way renegotiation 
-	 * from a dontcare subtype to a specific subtype.)
-	 */
-	if (ggiGA_TYPE(handle1) != ggiGA_TYPE(handle2)) return 0;
-	if (ggiGA_SUBTYPE(handle1) != ggiGA_SUBTYPE(handle2)) return 0;
 	if (ggiGA_TAG(handle1) != ggiGA_TAG(handle2)) return 0;
 
 	return 1;
@@ -269,3 +263,4 @@ ggiGA_resource_handle ggiGAFindCompoundByTag(ggiGA_resource_list reslist,
 	return compound;
 
 }	/* ggiGAFindCompoundByTag */
+

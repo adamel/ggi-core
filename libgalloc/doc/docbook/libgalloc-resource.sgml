@@ -446,7 +446,7 @@ these cases for efficiency and simplicity of internal code.
 <title>The "tag" feild defines advanced list structure.</title>
 <para>
 Resources are considered to be in a "tag" group if the bits masked 
-by GA_STATE_TAG are non-zero.  There are two types of tag groups,
+by GA_STATE_TAG_MASK are non-zero.  There are two types of tag groups,
 one which has tanks in it, the other which has motors and carbs;
 and they work a bit differently.
 </para>

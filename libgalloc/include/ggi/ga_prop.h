@@ -622,7 +622,6 @@ struct GA_ResourceProperties {
 
 
 struct ggiGA_mode {
-	enum GA_storage_type storage_need, storage_ok;
 	ggi_mode mode;
 	ggi_directbuffer db;
 };
