@@ -93,13 +93,17 @@ int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* setup drawing primitives */
 
-	vis->opdraw->putpixel_nc = GGI_vcsa_putpixel_nc;
-	vis->opdraw->getpixel    = GGI_vcsa_getpixel;
-	vis->opdraw->putc        = GGI_vcsa_putc;
-	vis->opdraw->getcharsize = GGI_vcsa_getcharsize;
+	vis->opdraw->putpixel_nc  = GGI_vcsa_putpixel_nc;
+	vis->opdraw->getpixel     = GGI_vcsa_getpixel;
+	vis->opdraw->putc         = GGI_vcsa_putc;
+	vis->opdraw->puts         = GGI_vcsa_puts;
+	vis->opdraw->getcharsize  = GGI_vcsa_getcharsize;
+	vis->opdraw->drawhline_nc = GGI_vcsa_drawhline_nc;
+	vis->opdraw->puthline     = GGI_vcsa_puthline;
+	vis->opdraw->gethline     = GGI_vcsa_gethline;
 
-	vis->opcolor->mapcolor   = GGI_vcsa_mapcolor;
-	vis->opcolor->unmappixel = GGI_vcsa_unmappixel;
+	vis->opcolor->mapcolor    = GGI_vcsa_mapcolor;
+	vis->opcolor->unmappixel  = GGI_vcsa_unmappixel;
 
 
 	/* indicate API change */

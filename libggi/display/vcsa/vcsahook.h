@@ -55,7 +55,11 @@ ggifunc_setflags	GGI_vcsa_setflags;
 ggifunc_putpixel_nc	GGI_vcsa_putpixel_nc;
 ggifunc_getpixel	GGI_vcsa_getpixel;
 ggifunc_putc		GGI_vcsa_putc;
+ggifunc_puts		GGI_vcsa_puts;
 ggifunc_getcharsize	GGI_vcsa_getcharsize;
+ggifunc_drawhline_nc	GGI_vcsa_drawhline_nc;
+ggifunc_puthline	GGI_vcsa_puthline;
+ggifunc_gethline	GGI_vcsa_gethline;
 
 ggifunc_mapcolor	GGI_vcsa_mapcolor;
 ggifunc_unmappixel	GGI_vcsa_unmappixel;

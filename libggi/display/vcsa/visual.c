@@ -32,19 +32,47 @@
 #include <errno.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <linux/vt.h>
 
 #include <ggi/internal/ggi-dl.h>
 
 #include "vcsahook.h"
 
 
+static int which_console(void)
+{
+	int fd; 
+	struct vt_stat vtinfo;
+
+	fd = open("/dev/tty", O_RDWR);
+
+	if (fd < 0) {
+		perror("display-vcsa: cannot open /dev/tty");
+		return -1;
+	}
+
+	if (ioctl(fd, VT_GETSTATE, &vtinfo) != 0) {
+		perror("display-vcsa: VT_GETSTATE failed");
+		fprintf(stderr, "display-vcsa: (You need to be running "
+			"directly on a virtual console).\n");
+		close(fd);
+		return -1;
+	}
+	
+	close(fd);
+
+	return vtinfo.v_active;
+}
+
 int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	VcsaHook *vv;
 
-	char *filename = "/dev/vcsa";
+	char filename[80];
 
 	unsigned char buf[4];
+
+	int vt;
 
 
 	DPRINT("display-vcsa: GGIdlinit start.\n");
@@ -58,16 +86,32 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	
 	/* handle args */
 
+	filename[0] = 0;
+
 	while (args && *args && isspace(*args)) {
 		args++;
 	}
 
 	if (args && *args) {
-		filename = (char *) args;
+		filename[79] = 0;
+		strncpy(filename, args, 79);
+	}
+
+	
+	/* work out which console we're on */
+
+	if (filename[0] == 0) {
+		vt = which_console();
+		if (vt < 0) {
+			return GGI_DL_ERROR;
+		}
+		sprintf(filename, "/dev/vcsa%d", vt);
 	}
 
 	
 	/* now open the vcsa device */
+
+	DPRINT("display-vcsa: Using file `%s'.\n", filename);
 
 	LIBGGI_FD(vis) = open(filename, O_RDWR);
 
@@ -76,6 +120,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		free(vv);
 		return GGI_DL_ERROR;
 	}
+
 
 	/* read vcsa dimensions */
 
@@ -88,6 +133,15 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	vv->width  = buf[1];
 	vv->height = buf[0];
+
+
+	/* move cursor somewhere relatively out of the way */
+
+        buf[2] = buf[1];  /* cursor_x */
+        buf[3] = buf[0];  /* cursor_y */
+
+	lseek(LIBGGI_FD(vis), 0, SEEK_SET);
+	write(LIBGGI_FD(vis), buf, 4);
 
 
 	/* open keyboard input */
