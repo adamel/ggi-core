@@ -196,7 +196,6 @@ int _ggiAddDL(ggi_visual *vis, const char *name, const char *args,
 {
 	ggi_dlhandle_l *tmp;
 	ggi_dlhandle *dlh;
-	const char *filename;
 	uint32 dlret = 0;
 	int err;
 
