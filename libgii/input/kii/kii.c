@@ -122,13 +122,9 @@ kii_error_t kiiInit(kii_context_t *ctx, const gg_option *options)
 		return -KII_ERRNO(LIB, INVAL);
 	}
 
+	ggstrlcpy(fopt, options[KII_OPT_DEVICE].result, sizeof(fopt));
 	if (strlen(options[KII_OPT_DEVICE].result) > 2047) {
 		fprintf(stderr, "option string too long for device\n");
-		memcpy(fopt, options[KII_OPT_DEVICE].result, 2047);
-		fopt[2047] = '\0';
-	}
-	else {
-		strcpy(fopt, options[KII_OPT_DEVICE].result);
 	}
 	fname = fopt;
 	while (strchr(fname, ',') != NULL) {
