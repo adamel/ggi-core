@@ -569,6 +569,13 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 				8,	 /* bitmap_pad*/
 				0);
 			GGIDPRINT_MODE("X: Image #%d allocated\n", i);
+#ifdef GGI_LITTLE_ENDIAN
+			priv->ximage_list[i]->byte_order = LSBFirst;
+			priv->ximage_list[i]->bitmap_bit_order = LSBFirst;
+#else
+			priv->ximage_list[i]->byte_order = MSBFirst;
+			priv->ximage_list[i]->bitmap_bit_order = MSBFirst;
+#endif
 		}
 	}
 	/* Set up directbuffers */
