@@ -203,7 +203,7 @@ _gii_tcp_connect(gii_tcp_priv *priv, const char *host, int port)
 #ifdef HAVE_INET_ATON
 		if (!inet_aton(host, &in)) {
 #else
-		if ((in.s_addr = inet_addr(host)) == -1) {
+		if ((signed)(in.s_addr = inet_addr(host)) == -1) {
 #endif
 			fprintf(stderr,
 				"giitcp: Unknown or invalid address: %s\n",
