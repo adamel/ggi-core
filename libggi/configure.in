@@ -65,6 +65,7 @@ build_truemu_target="auto"
 build_vgagl_helper="auto"
 build_dga_target="auto"
 
+build_genkgi_driver="auto"
 
 dnl ========================================================================
 dnl User selectable options
@@ -96,6 +97,9 @@ build_aa_target=$enableval)
 AC_ARG_ENABLE(fbdev,
 [  --disable-fbdev         don't build the fbdev target],
 build_fbdev_target=$enableval)
+AC_ARG_ENABLE(genkgi,
+[  --disable-genkgi         don't build the generic KGI driver (used by fbdev)],
+build_genkgi_driver=$enableval)
 AC_ARG_ENABLE(file,
 [  --disable-file          don't build the file target],
 build_file_target=$enableval)
@@ -161,7 +165,7 @@ linux/vt.h linux/joystick.h asm/io.h sys/io.h )
 dnl ========================================================================
 dnl LibGII must be built
 
-AC_CHECK_LIB(gii, giiInit,foo=bar,
+AC_CHECK_LIB(gii,giiInit,foo=bar,
   dynload_libs="-L../libgii/.libs $dynload_libs"
   extra_includes='-I${top_srcdir}/../libgii/include'" $extra_includes"
   AC_MSG_WARN([
@@ -258,12 +262,17 @@ fi
 
 if test "x$ac_cv_func_mmap_fixed_mapped" != "xyes"; then 
   build_fbdev_target="no"
+  build_genkgi_driver="no"
   build_file_target="no"
   build_kgi_target="no"
 fi
 
 if test "x$build_fbdev_target" != "xno"; then
   AC_CHECK_HEADER(linux/fb.h, ,build_fbdev_target="no")
+fi
+
+if test "x$build_genkgi_driver" != "xno"; then
+  AC_CHECK_HEADER(kgi/kgi.h, ,build_genkgi_driver="no")
 fi
 
 if test "x$build_glide_target" != "xno"; then
@@ -344,6 +353,15 @@ if test "x$build_fbdev_target" = "xno"; then
 else
   DISPLAYSUBDIRS="$DISPLAYSUBDIRS fbdev"
   build_fbdev_target="yes"
+  AC_MSG_RESULT(yes)
+fi
+
+AC_MSG_CHECKING(if we should build generic KGI driver)
+if test "x$build_genkgi_driver" = "xno"; then
+  AC_MSG_RESULT(no)
+else
+  DEFAULTSUBDIRS="$DEFAULTSUBDIRS kgi"
+  build_genkgi_driver="yes"
   AC_MSG_RESULT(yes)
 fi
 
