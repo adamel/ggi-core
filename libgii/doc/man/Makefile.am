@@ -108,6 +108,8 @@ man_MANS = \
  filter-mouse.7	\
  filter-save.7	\
  filter-tcp.7	\
+ gg-queue.3	\
+ gg-tree.3	\
  gg-types.3	\
  ggAddTask.3	\
  ggCleanupForceExit.3	\
@@ -180,8 +182,6 @@ man_MANS = \
  libgg.7	\
  libgii.7	\
  mhub.1	\
- queue.3	\
- tree.3	\
  xsendbut.1	
 
 
