@@ -237,7 +237,7 @@ enum ggiGA_resource_state ggiGAGetState (ggiGA_resource_handle handle);
 enum ggiGA_resource_state ggiGASetState (ggiGA_resource_handle handle,
 				      enum ggiGA_resource_state rs);
 
-enum GA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
+enum ggiGA_storage_type ggiGAGetStorage(ggiGA_resource_handle handle);
 enum ggiGA_storage_share ggiGAGetStorageShareState(ggiGA_resource_handle handle);
 
 /* checks, if the given resource is shared and returns 0 for non-shared
