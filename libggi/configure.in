@@ -512,6 +512,7 @@ $DEFAULTSUBMAKEFILES
 demos/Makefile
 demos/titler/Makefile
 demos/vr/Makefile
+demos/warp-ggi/Makefile
 extensions/Makefile
 extensions/misc/Makefile
 extensions/misc/display/Makefile

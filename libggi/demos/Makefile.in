@@ -10,7 +10,7 @@ flying_ggisSHBINLDLIBS=-lm
 
 INCS=-I../include
 
-SUBDIRS = titler vr
+SUBDIRS = titler vr warp-ggi
 SHBINS = findleaks demo saver showaccel mandel dots testpattern texttest \
 stars subdemo checkmode te_demo flying_ggis rds pageflip speed shmdemo \
 giidemo
