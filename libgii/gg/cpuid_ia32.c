@@ -304,7 +304,7 @@ static void dointel(unsigned long maxi)
 		if (feature2_flags & (1 << 0)) {
 			swars_detected |= GG_SWAR_SSE3;
 		}	/* if */
-		if (feature2_flags & 0x20000000) {
+		if (feature2_flags & (1 << 29)) {
 			/* EM64T detected */
 			swars_detected |= GG_SWAR_64BITC;
 		}	/* if */
