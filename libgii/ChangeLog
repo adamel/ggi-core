@@ -1,0 +1,5 @@
+Mon Feb 01 1999 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gii/unix.c:
+	In giiEventSelect(), properly handle the case when the usersupplied
+	fd_set contains an fd used by an input source.
