@@ -205,12 +205,12 @@ int ggiInit(void)
 #endif
 	err = giiInit();
 	if (err) {
-		fprintf(stderr, "LibGGI: couldn't initialize LibGII.\n");
+		fprintf(stderr, "LibGGI: unable to initialize LibGII\n");
 		return err;
 	}
 
 	if ((_ggiVisuals.mutex = ggLockCreate()) == NULL) {
-		fprintf(stderr,"LibGGI: unable to init core mutex.\n");
+		fprintf(stderr, "LibGGI: unable to initialize core mutex.\n");
 		giiExit();
 		return GGI_EUNKNOWN;
 	}
