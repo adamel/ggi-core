@@ -85,10 +85,10 @@ typedef enum gii_event_mask {
 #define	COMMON_DATA  \
 	uint8	size;		/* size of event in bytes	*/\
 	uint8	type;		/* type of this event		*/\
-	uint16  padding;	/* Place sth. reasonable here	*/\
-	uint32	origin;		/* Origin stack/device		*/\
-	uint32	target;		/* Target VT/head/stack		*/\
-	struct timeval	time	/* timestamp			*/
+	sint16  error;		/* error (for replies)		*/\
+	uint32	origin;		/* origin device (etc)		*/\
+	uint32	target;		/* target device (etc)		*/\
+	struct timeval time	/* timestamp			*/
 
 
 /*	this information is reported with all events. Use the <any> field
