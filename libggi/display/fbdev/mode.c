@@ -610,8 +610,8 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	 * & upgrade the mode.  !!! IMPLEMENT ME
 	 */
 
-	DPRINT_MODE("display-fbdev: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
-			mode->visible.x, mode->visible.y,
+	DPRINT_MODE("display-fbdev: result %d %dx%d#%dx%dF%d[0x%02x]\n",
+			err, mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
 

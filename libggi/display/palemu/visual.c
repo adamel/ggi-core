@@ -34,9 +34,9 @@
 #include "palemu.h"
 
 
-static ggi_option palemu_options[3] =
+static ggi_option palemu_options[1] =
 {
-	{ "parent", "[C]" },
+	{ "parent", "[C]" }
 };
 
 

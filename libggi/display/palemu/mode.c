@@ -383,8 +383,8 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	
-	DPRINT_MODE("display-palemu: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
-			mode->visible.x, mode->visible.y,
+	DPRINT_MODE("display-palemu: result %d %dx%d#%dx%dF%d[0x%02x]\n",
+			err, mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
 	return err;
