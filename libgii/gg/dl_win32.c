@@ -54,7 +54,7 @@ gg_module ggWin32DLOpen(const char *filename)
 
 		FormatMessage(
 			FORMAT_MESSAGE_FROM_SYSTEM,
-			FORMAT_MESSAGE_FROM_HMODULE,
+			NULL,
 			result,
 			0,
 			message,
