@@ -37,26 +37,11 @@
 #include <sys/time.h>
 #include <sys/types.h>
 #include <unistd.h>
+
 #include <ggi/internal/gii_debug.h>
 #include <ggi/gg.h>
 
-#include "kii.h"
-
-struct kii_context_s
-{
-	struct {
-		int	fd;
-	} mapper;
-
-	struct {
-
-		kii_u_t  size, curr;
-		kii_u8_t buffer[1024];
-
-	} evbuf;
-	kiic_mapper_get_keymap_info_result_t keymap_info;
-};
-
+#include <ggi/input/kii.h>
 
 #ifndef PATH_MAX	/* GNU Hurd has no PATH_MAX */
 # ifdef _POSIX_PATH_MAX
@@ -105,8 +90,9 @@ static int open_event_dev(int flags)
 }	/* open_event_dev */
 #endif
 
-kii_error_t kiiInit(kii_context_t **ctx)
+kii_error_t kiiInit(kii_context_t *ctx, const gg_option *options)
 {
+	char fopt[2048], *fname;
 	union {
 		kiic_mapper_identify_request_t	request;
 		kiic_mapper_identify_result_t	result;
@@ -120,51 +106,64 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		kiic_mapper_get_unit_request_t	request;
 		kiic_mapper_get_unit_result_t	result;
 	} get_unit;
-	char fname[16];
 #endif
 
 	if (NULL == ctx) {
 		return -KII_ERRNO(LIB, INVAL);
 	}
 
-	*ctx = calloc(1, sizeof(**ctx));
-	if (NULL == *ctx) {
-		return -KII_ERRNO(LIB, NOMEM);
-	}
-
 #if 0
-	(*ctx)->mapper.fd = open_even_dev(O_RDWR | O_NONBLOCK);
+	ctx->mapper.fd = open_even_dev(O_RDWR | O_NONBLOCK);
 #else
-	(*ctx)->mapper.fd = open("/dev/event", O_RDWR | O_NONBLOCK);
+	ctx->mapper.fd = open("/dev/event", O_RDWR | O_NONBLOCK);
 #endif
-	if ((*ctx)->mapper.fd < 0) {
+	if (ctx->mapper.fd < 0) {
 		perror("failed to open /dev/eventX and /dev/kii/eventX: ");
-		free(*ctx); *ctx = NULL;
 		return -KII_ERRNO(LIB, INVAL);
 	}
 
+	if (strlen(options[KII_OPT_DEVICE].result) > 2047) {
+		fprintf(stderr, "option string too long for device\n");
+		memcpy(fopt, options[KII_OPT_DEVICE].result, 2047);
+		fopt[2047] = '\0';
+	}
+	else {
+		strcpy(fopt, options[KII_OPT_DEVICE].result);
+	}
+	fname = fopt;
+	while (strchr(fname, ',') != NULL) {
+		*(strchr(fname, ',')) = '\0';
+		ctx->mapper.fd = open(fname, O_RDWR);
+		if (ctx->mapper.fd >= 0) goto found;
+		fprintf(stderr, "failed to open device %s\n", fname);
+		fname += strlen(fname) + 1;
+	}
 #ifdef __FreeBSD__
+
 	memset(&get_unit, 0, sizeof(get_unit));
 
-	/* Pass an invalid device id to force auto attachement */
-	get_unit.request.unit = -1;
-	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_GET_UNIT, &get_unit)) {
+	/* If the device id is specified, take it */
+	if (sscanf(fname, "/dev/event%d", &get_unit.request.unit) != 1) {
+		/* Pass an invalid device id to force auto attachement */
+		get_unit.request.unit = -1;
+	}
+
+	if (ioctl(ctx->mapper.fd, KIIC_MAPPER_GET_UNIT, &get_unit)) {
 		perror("failed to get free unit");
 		return errno;
 	}
 
 	/* Close /dev/event then open the true one */
-	close((*ctx)->mapper.fd);
+	close(ctx->mapper.fd);
 
 #ifdef HAVE_SNPRINTF
 	snprintf(fname, 16, "/dev/event%i", get_unit.result.unit);
 #else
 	sprintf(fname, "/dev/event%i", get_unit.result.unit);
 #endif
-	(*ctx)->mapper.fd = open(fname, O_RDWR | O_NONBLOCK);
-	if ((*ctx)->mapper.fd < 0) {
+	ctx->mapper.fd = open(fname, O_RDWR | O_NONBLOCK);
+	if (ctx->mapper.fd < 0) {
 		perror("failed to open /dev/eventX");
-		free(*ctx); *ctx = NULL;
 		return errno;
 	}
 
@@ -172,13 +171,13 @@ kii_error_t kiiInit(kii_context_t **ctx)
 
 	/* Pass an invalid device id to force auto attachement */
 	attach.request.device_id = -1;
-	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_ATTACH, &attach)) {
+	if (ioctl(ctx->mapper.fd, KIIC_MAPPER_ATTACH, &attach)) {
 
 		perror("failed to attach to device");
 		return errno;
 	}
 #endif
-
+ found:
 	memset(&identify, 0, sizeof(identify));
 	ggstrlcpy(identify.request.client, "libkii",
 		sizeof(identify.request.client));
@@ -187,9 +186,8 @@ kii_error_t kiiInit(kii_context_t **ctx)
 	identify.request.client_version.patch = 0;
 	identify.request.client_version.extra = 0;
 
-	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_IDENTIFY, &identify) < 0) {
+	if (ioctl(ctx->mapper.fd, KIIC_MAPPER_IDENTIFY, &identify) < 0) {
 		perror("failed to identify to mapper: ");
-		free(*ctx); *ctx = NULL;
 		return errno;
 	}
 
@@ -201,23 +199,22 @@ kii_error_t kiiInit(kii_context_t **ctx)
 		  identify.result.mapper_version.extra);
 
 #if 0
-	memset(&(*ctx)->keymap_info, 0, sizeof((*ctx)->keymap_info));
-	if (ioctl((*ctx)->mapper.fd, KIIC_MAPPER_GET_KEYMAP_INFO,
-		&(*ctx)->keymap_info) < 0)
+	memset(&ctx->keymap_info, 0, sizeof(ctx->keymap_info));
+	if (ioctl(ctx->mapper.fd, KIIC_MAPPER_GET_KEYMAP_INFO,
+		&ctx->keymap_info) < 0)
 	{
 		perror("failed to get keymap info: ");
-		free(*ctx); *ctx = NULL;
 		return errno;
 	}
 
 	GIIDPRINT("keymap info: fn_buf_size %i, fn_str_size %i, "
 		  "keymin %i, keymax %i, keymap_size %i, combine_size %i",
-		  (*ctx)->keymap_info.fn_buf_size,
-		  (*ctx)->keymap_info.fn_str_size,
-		  (*ctx)->keymap_info.keymin,
-		  (*ctx)->keymap_info.keymax,
-		  (*ctx)->keymap_info.keymap_size,
-		  (*ctx)->keymap_info.combine_size);
+		  ctx->keymap_info.fn_buf_size,
+		  ctx->keymap_info.fn_str_size,
+		  ctx->keymap_info.keymin,
+		  ctx->keymap_info.keymax,
+		  ctx->keymap_info.keymap_size,
+		  ctx->keymap_info.combine_size);
 #endif
 
 	return KII_EOK;
@@ -375,13 +372,6 @@ void kiiPrintEvent(kii_context_t *kii, FILE *f, const kii_event_t *e)
 	
 }
 
-
-
-
-
-
-
-
 kii_u_t kiiLegalModifier(kii_context_t *kii, kii_u_t device, kii_u32_t key)
 {
 	return 1;
@@ -408,9 +398,6 @@ void kiiGetu(kii_context_t *kii, kii_enum_t var, kii_u_t *val)
 		return;
 	}
 }
-
-
-
 
 kii_error_t kiiGetKeymap(kii_context_t *kii, kii_unicode_t *map,
 	kii_u_t keymap, kii_u_t keymin, kii_u_t keymax)

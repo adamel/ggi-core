@@ -24,18 +24,10 @@
 
 ******************************************************************************
 */
-
-#include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
-#include "config.h"
-#include <ggi/internal/gii-dl.h>
-#include <ggi/internal/gii_debug.h>
-#include <ggi/internal/gii_target.h>
 
-#include "kii.h"
-
-
-
+#include <ggi/input/kii.h>
 
 #define KIIGII_N 51
 static struct { kii_u32_t ksym; uint32 gsym; int len; } kiigii[KIIGII_N] =
@@ -112,6 +104,10 @@ static struct { uint32 sym; uint32 label; int len; } symlab[SYMLAB_N] =
 		{ 0,  /* CTRL chars */   GIIUC_At,	32 }
 	};
 
+static const gg_option optlist[] =
+{
+	{ "device", "/dev/event,/dev/kgi/event" },
+};
 
 typedef struct {
 	kii_context_t *ctx;
@@ -126,7 +122,7 @@ static gii_cmddata_getdevinfo devinfo =
 	"kii",
 	emAll,
 	0, //GII_NUM_UNKNOWN,
-	0//GII_NUM_UNKNOWN
+	0  //GII_NUM_UNKNOWN
 };
 
 static gii_event_mask GII_kii_handle_key(gii_input *inp, gii_event *ge,
@@ -352,6 +348,7 @@ static int GII_kii_close(gii_input *inp)
 {
 	kii_priv *priv = KII_PRIV(inp);
         
+	free(KII_CTX(inp));
 	free(priv);
 
 	GIIDPRINT_MISC("kii: exit OK.\n");
@@ -363,6 +360,7 @@ static int GII_kii_close(gii_input *inp)
 int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	kii_priv *priv;
+	gg_option options[KII_NUM_OPTS];
 
 	GIIDPRINT_MISC("kii starting. (args=%s,argptr=%p)\n",
 			args, argptr);
@@ -371,15 +369,32 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 		return GGI_ENOMEM;
 	}
+	if ((KII_CTX(inp) = calloc(1, sizeof(kii_context_t))) == NULL) {
+		free(priv);
+		return GGI_ENOMEM;
+	}
+	
+	memcpy(options, optlist, sizeof(options));
+	if (args) {
+		args = ggParseOptions((char*)args, options, KII_NUM_OPTS);
+		if (args == NULL) {
+			GIIDPRINT_LIBS("Error in arguments\n");
+			free(KII_CTX(inp));
+			free(priv);
+			return GGI_EARGINVAL;
+		}
+	}
 
 	if(_giiRegisterDevice(inp, &devinfo, NULL) == 0) {
 		
+		free(KII_CTX(inp));
 		free(priv);
 		return GGI_ENOMEM;
 	}
 
-	if (KII_EOK != kiiInit(&KII_CTX(inp))) {
+	if (KII_EOK != kiiInit(KII_CTX(inp), options)) {
 	
+		free(KII_CTX(inp));
 		free(priv);
 		return GGI_ENODEVICE;
 	}
@@ -387,6 +402,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	if (KII_EOK != kiiMapDevice(KII_CTX(inp))) {
 	
 		/* FIXME: kiiInit now leaks memory */
+		free(KII_CTX(inp));
 		free(priv);	
 		return GGI_ENODEVICE;
 	}
