@@ -9,21 +9,23 @@ New in 2.0beta3: 2000-12-18
 * Made all headers C++ compatible.
 
 * lcd823-target
-  - target for the Motorola MPC823 builtin LCD controler, using
+  - Target for the Motorola MPC823 builtin LCD controler, using
     the /dev/lcd823 Linux kernel device.
 * fbdev-target
-  - better detection of kgicon-type fb-devices and old fb implementations
-  - better usage of fbdev mode infos in fb.modes
-  - better acceleration for the Matrox fb
+  - Better detection of kgicon-type fb-devices and old fb implementations.
+  - Better usage of fbdev mode infos in fb.modes
+  - Better acceleration for the Matrox fb.
 * glide-target
-  - added directbuffer support
+  - Added directbuffer support.
 * aalib-target
-  - better mode handling
+  - Better mode handling.
 * X-target
-  - propagated X dpi values to give physical screen dimensions.
-  - various fixes to properly init several values.
+  - Propagated X dpi values to give physical screen dimensions.
+  - Various fixes to properly init several values.
 * tele-target
-  - updated much to make it work agin
+  - Updated much to make it work again.
+* vgl-target
+  - New target for FreeBSD's VGL library.
 * directX-target
   - Highly experimental target for Win ... Use at your own risk !
 
