@@ -28,10 +28,6 @@
 #include <X11/Xlib.h>
 #include <ggi/internal/gii.h>
 
-uint32 _gii_xev_ev2label(XKeyEvent *event);
-
-uint32 _gii_xev_ev2sym(XKeyEvent *event);
+int _gii_xev_trans(XKeyEvent *xev, gii_key_event *giiev);
 
 uint32 _gii_xev_buttontrans(unsigned int button);
-
-uint16 _gii_xev_state2effect(unsigned int state);

@@ -154,7 +154,7 @@ static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 		ev.any.type   = state ? evKeyPress : evKeyRelease;
 		ev.any.origin = inp->origin;
 
-		ev.key.effect = 0;
+		ev.key.modifiers = 0;
 		ev.key.sym    = GIIK_VOID;
 		ev.key.label  = GIIK_VOID;
 		ev.key.button = 1 + i;

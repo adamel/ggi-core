@@ -55,12 +55,12 @@ typedef struct keyboard_hook
 	int old_mode;
 	struct termios old_termios;
 	
-	int effect;
+	int modifiers;
 
 	uint8  keydown_buf[128];
 	uint32 keydown_sym[128];
 	uint32 keydown_label[128];
-	uint32 keydown_effect[128];
+	uint32 keydown_modifiers[128];
 
 	int	call_vtswitch;
 	int	needctrl2switch;
@@ -397,11 +397,11 @@ static gii_event_mask GII_keyboard_flush_keys(gii_input *inp)
 		ev.key.button = code;
 		ev.key.sym    = priv->keydown_sym[code];
 		ev.key.label  = priv->keydown_label[code];
-		ev.key.effect = priv->keydown_effect[code];
+		ev.key.modifiers = priv->keydown_modifiers[code];
 
 		GIIDPRINT_EVENTS("Linux-kbd: flushing key: button=0x%02x "
-			"effect=0x%02x sym=0x%04x label=0x%04x.\n",
-			ev.key.button, ev.key.effect, ev.key.sym, 
+			"modifiers=0x%02x sym=0x%04x label=0x%04x.\n",
+			ev.key.button, ev.key.modifiers, ev.key.sym, 
 			ev.key.label);
 		
 		_giiEvQueueAdd(inp, &ev);
@@ -409,7 +409,7 @@ static gii_event_mask GII_keyboard_flush_keys(gii_input *inp)
 		rc |= (1 << ev.any.type);
 	}
 
-	priv->effect = 0;
+	priv->modifiers = 0;
 
 	if (priv->needctrl2switch) {
 		priv->ctrlstate = 0;
@@ -425,15 +425,9 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	gii_event ev;
 	struct kbentry entry;
 	unsigned char buf[32];
-	int code, shift;
+	int code;
 	int read_len;
-
-	/* calculate kernel-like shift value */
-
-	shift = ((priv->effect & (1<<GII_KM_SHIFT)) ? (1<<KG_SHIFT) : 0) |
-		((priv->effect & (1<<GII_KM_CTRL))  ? (1<<KG_CTRL)  : 0) |
-		((priv->effect & (1<<GII_KM_ALT))   ? (1<<KG_ALT)   : 0) |
-		((priv->effect & (1<<GII_KM_META))  ? (1<<KG_ALT)   : 0);
+	int symval, labelval;
 
 	_giiEventBlank(&ev);
 
@@ -472,18 +466,22 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	 */
 	entry.kb_table = 0;
 	entry.kb_index = code;
-	
 	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
 		GIIDPRINT("Linux-kbd: ioctl(KDGKBENT) failed.\n");
 		return 0;
 	}
-	ev.key.label = _gii_linkey_labeltrans(entry.kb_value, shift);
+	labelval = entry.kb_value;
 
 	/* Now look up the full keysym in the kernel's table */
 
-	entry.kb_table = shift;
+	/* calculate kernel-like shift value */
+	entry.kb_table =
+		((priv->modifiers & GII_MOD_SHIFT) ? (1<<KG_SHIFT) : 0) |
+		((priv->modifiers & GII_MOD_CTRL)  ? (1<<KG_CTRL)  : 0) |
+		((priv->modifiers & GII_MOD_ALT)   ? (1<<KG_ALT)   : 0) |
+		((priv->modifiers & GII_MOD_META)  ? (1<<KG_ALT)   : 0);
+
 	entry.kb_index = code;
-	
 	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
 		GIIDPRINT("Linux-kbd: ioctl(KDGKBENT) failed.\n");
 		return 0;
@@ -500,32 +498,34 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 			entry.kb_value = K_HOLE;
 			break;
 	}
-	ev.key.sym = _gii_linkey_symtrans(entry.kb_value, shift);
+	symval = entry.kb_value;
+
+	ev.key.modifiers = priv->modifiers;
+
+	_gii_linkey_trans(labelval, symval, &ev.key);
 
 	/* keep track of shift state */
-	
-	if (GII_KTYP(ev.key.label) == GII_KT_SHIFT) {
+	if (GII_KTYP(ev.key.label) == GII_KT_MOD) {
 		int mask = 1 << (ev.key.label & GII_KM_MASK);
 		
 		if (ev.key.type == evKeyRelease) {
-			priv->effect &= ~mask;
+			priv->modifiers &= ~mask;
 		} else {
-			priv->effect |= mask;
+			priv->modifiers |= mask;
 		}
 	}
-	ev.key.effect = priv->effect;
 
-	GIIDPRINT_EVENTS("KEY-%s button=0x%02x effect=0x%02x "
+	GIIDPRINT_EVENTS("KEY-%s button=0x%02x modifiers=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
 		(ev.key.type == evKeyRelease) ? "UP" : 
 		((ev.key.type == evKeyPress) ? "DN" : "RP"),
-		ev.key.button, ev.key.effect, 
+		ev.key.button, ev.key.modifiers, 
 		ev.key.sym,  ev.key.label);
 
 	if (ev.any.type == evKeyPress) {
 		priv->keydown_sym[code]    = ev.key.sym;
 		priv->keydown_label[code]  = ev.key.label;
-		priv->keydown_effect[code] = ev.key.effect;
+		priv->keydown_modifiers[code] = ev.key.modifiers;
 	}
 
 	if (priv->call_vtswitch) {

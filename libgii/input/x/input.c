@@ -125,10 +125,7 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp)
 			} else {
 				rc |= emKeyPress;
 			}
-			giiev.key.sym = _gii_xev_ev2sym((XKeyEvent*)&xev);
-			giiev.key.label = _gii_xev_ev2label((XKeyEvent*)&xev);
-			giiev.key.effect =
-				_gii_xev_state2effect(xev.xkey.state);
+			_gii_xev_trans(&xev.xkey, &giiev.key);
 			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyPress\n");
 			break;
 
@@ -141,14 +138,9 @@ static gii_event_mask GII_x_eventpoll(gii_input *inp)
 			releasecache.any.origin = inp->origin;
 			releasecache.any.type = evKeyRelease;
 			releasecache.any.size = sizeof(gii_key_event);
-			releasecache.key.sym
-				= _gii_xev_ev2sym((XKeyEvent*)&xev);
-			releasecache.key.label
-				= _gii_xev_ev2label((XKeyEvent*)&xev);
 			releasecache.key.button = xev.xkey.keycode;
-			releasecache.key.effect =
-				_gii_xev_state2effect(xev.xkey.state);
 
+			_gii_xev_trans(&xev.xkey, &releasecache.key);
 			havecached = 1;
 			releasetime = xev.xkey.time;
 			GIIDPRINT_EVENTS("GII_x_eventpoll: KeyRelease\n");

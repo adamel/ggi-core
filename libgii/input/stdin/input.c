@@ -72,7 +72,7 @@ static gii_event_mask GII_send_key(gii_input *inp, uint32 sym)
 	ev.any.size=sizeof(gii_key_event);
 	ev.any.type=evKeyPress;
 	ev.any.origin=inp->origin;
-	ev.key.effect=0;
+	ev.key.modifiers=0;
 	ev.key.sym   =sym;
 	ev.key.label =sym;
 	ev.key.button=sym;

@@ -28,15 +28,4 @@
 #include <linux/keyboard.h>
 #include <ggi/internal/gii-dl.h>
 
-uint32 _gii_linkey_labeltrans(int keysym, int shift);
-uint32 _gii_linkey_symtrans(int keysym, int shift);
-
-#ifdef WANT_TRANSLATE_SHIFT
-
-#define SHIFT_MODS  ((1<<KG_SHIFT) | (1<<KG_SHIFTL) | (1<<KG_SHIFTR))
-#define CTRL_MODS   ((1<<KG_CTRL)  | (1<<KG_CTRLL) | (1<<KG_CTRLR))
-#define ALT_MODS    ((1<<KG_ALT)   | (1<<KG_ALTGR))
-
-int _gii_linkey_shifttrans(int shift);
-
-#endif
+int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev);

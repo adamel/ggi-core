@@ -267,7 +267,7 @@ typedef struct gii_key_event {
 
 	COMMON_DATA;
 
-	uint32	effect;		/* current modifiers in effect	*/
+	uint32	modifiers;	/* current modifiers in effect */
 	uint32	sym;		/* meaning of key	*/
 	uint32  label;		/* label on key		*/
 	uint32  button;		/* button number	*/

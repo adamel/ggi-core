@@ -26,8 +26,9 @@
 */
 
 #include "linkey.h"
+#include <ctype.h>
 
-static uint32 basic_trans(int sym)
+static uint32 basic_trans(int sym, int islabel, uint32 *modifiers)
 {
 	int typ = KTYP(sym);
 	int val = KVAL(sym);
@@ -52,11 +53,12 @@ static uint32 basic_trans(int sym)
 			}
 			break;
 
-		case KT_CONS: 
-			return GII_KEY(GII_KT_CONS, val);
-		case KT_META: 
-			return GII_KEY(GII_KT_META, val);
-
+		case KT_CONS:
+			printf("KT_CONS detected: 0x%x\n", val);
+			return GIIK_VOID;
+		case KT_META:
+			*modifiers = *modifiers | GII_MOD_META;
+			return val;
 		case KT_SPEC:
 		case KT_PAD:
 		case KT_CUR:
@@ -84,11 +86,16 @@ static uint32 basic_trans(int sym)
 #endif
 
 		case K_ENTER:		return GIIK_Enter;
+#ifdef GIIK_ShowRegs
 		case K_SH_REGS:		return GIIK_ShowRegs;
 		case K_SH_MEM:		return GIIK_ShowMem;
 		case K_SH_STAT:		return GIIK_ShowStat;
-		case K_BREAK:		return GIIK_Break;
 		case K_CONS:		return GIIK_LastConsole;
+		case K_DECRCONSOLE:	return GIIK_PrevConsole;
+		case K_INCRCONSOLE:	return GIIK_NextConsole;
+		case K_SPAWNCONSOLE:	return GIIK_SpawnConsole;
+#endif
+		case K_BREAK:		return GIIK_Break;
 		case K_CAPS:		return GIIK_CapsLock;
 		case K_NUM:		return GIIK_NumLock;
 		case K_HOLD:		return GIIK_ScrollLock;
@@ -102,9 +109,6 @@ static uint32 basic_trans(int sym)
 
 		case K_SCROLLFORW:	return GIIK_ScrollForw;
 		case K_SCROLLBACK:	return GIIK_ScrollBack;
-		case K_DECRCONSOLE:	return GIIK_PrevConsole;
-		case K_INCRCONSOLE:	return GIIK_NextConsole;
-		case K_SPAWNCONSOLE:	return GIIK_SpawnConsole;
 		case K_BARENUMLOCK:	return GIIK_NumLock;
 
 		case K_P0:		return GIIK_P0;
@@ -122,9 +126,15 @@ static uint32 basic_trans(int sym)
 		case K_PSTAR:		return GIIK_PStar;
 		case K_PSLASH:		return GIIK_PSlash;
 		case K_PENTER:		return GIIK_PEnter;
-		case K_PCOMMA:		return GIIK_PComma;
-		case K_PDOT:		return GIIK_PDot;
 		case K_PPLUSMINUS:	return GIIK_PPlusMinus;
+		/* Won't work on a keyboard which has both, but it's the
+		   best we can do. */
+		case K_PCOMMA:
+			if (islabel)	return GIIK_PDecimal;
+			else return GIIUC_Comma;
+		case K_PDOT:
+			if (islabel)	return GIIK_PDecimal;
+			else return GIIUC_Period;
 #ifdef K_PPARENL
 		case K_PPARENL:		return GIIK_PParenLeft;
 		case K_PPARENR:		return GIIK_PParenRight;
@@ -145,101 +155,88 @@ static uint32 basic_trans(int sym)
 	return GIIK_VOID;
 }
 	
-uint32 _gii_linkey_labeltrans(int keysym, int shift)
+
+int _gii_linkey_trans(int labelval, int symval, gii_key_event *ev)
 {
-	uint32 label;
-	
-	switch (keysym) {
-		case K_ALT:		return GIIK_AltL;
-		case K_ALTGR:		return GIIK_AltR;
-		case K_SHIFT:
-		case K_SHIFTL:		return GIIK_ShiftL;
-		case K_SHIFTR:		return GIIK_ShiftR;
-		case K_CTRL:
-		case K_CTRLL:		return GIIK_CtrlL;
-		case K_CTRLR:		return GIIK_CtrlR;
+	/* Set label field */
+	switch (labelval) {
+	case K_ALT:		ev->label = GIIK_AltL;		break;
+	case K_ALTGR:		ev->label = GIIK_AltR;		break;
+	case K_SHIFT:
+	case K_SHIFTL:		ev->label = GIIK_ShiftL;	break;
+	case K_SHIFTR:		ev->label = GIIK_ShiftR;	break;
+	case K_CTRL:
+	case K_CTRLL:		ev->label = GIIK_CtrlL;		break;
+	case K_CTRLR:		ev->label = GIIK_CtrlR;		break;
 		
 #ifdef K_SHIFTLOCK
-		case K_ALTLOCK:		return GIIK_AltL;
-		case K_ALTGRLOCK:	return GIIK_AltR;
-		case K_SHIFTLOCK:
-		case K_SHIFTLLOCK:	return GIIK_ShiftL;
-		case K_SHIFTRLOCK:	return GIIK_ShiftR;
-		case K_CTRLLOCK:
-		case K_CTRLLLOCK:	return GIIK_CtrlL;
-		case K_CTRLRLOCK:	return GIIK_CtrlR;
+	case K_ALTLOCK:		ev->label = GIIK_AltL;		break;
+	case K_ALTGRLOCK:	ev->label = GIIK_AltR;		break;
+	case K_SHIFTLOCK:
+	case K_SHIFTLLOCK:	ev->label = GIIK_ShiftL;	break;
+	case K_SHIFTRLOCK:	ev->label = GIIK_ShiftR;	break;
+	case K_CTRLLOCK:
+	case K_CTRLLLOCK:	ev->label = GIIK_CtrlL;		break;
+	case K_CTRLRLOCK:	ev->label = GIIK_CtrlR;		break;
 #endif
 
 #ifdef K_SHIFT_SLOCK
-		case K_ALT_SLOCK:	return GIIK_AltL;
-		case K_ALTGR_SLOCK:	return GIIK_AltR;
-		case K_SHIFT_SLOCK:
-		case K_SHIFTL_SLOCK:	return GIIK_ShiftL;
-		case K_SHIFTR_SLOCK:	return GIIK_ShiftR;
-		case K_CTRL_SLOCK:
-		case K_CTRLL_SLOCK:	return GIIK_CtrlL;
-		case K_CTRLR_SLOCK:	return GIIK_CtrlR;
+	case K_ALT_SLOCK:	ev->label = GIIK_AltL;		break;
+	case K_ALTGR_SLOCK:	ev->label = GIIK_AltR;		break;
+	case K_SHIFT_SLOCK:
+	case K_SHIFTL_SLOCK:	ev->label = GIIK_ShiftL;	break;
+	case K_SHIFTR_SLOCK:	ev->label = GIIK_ShiftR;	break;
+	case K_CTRL_SLOCK:
+	case K_CTRLL_SLOCK:	ev->label = GIIK_CtrlL;		break;
+	case K_CTRLR_SLOCK:	ev->label = GIIK_CtrlR;		break;
 #endif
+	default:
+		{
+			uint32 label = basic_trans(labelval, 1,
+						   &ev->modifiers);
+			if (label < 256) {
+				label = toupper(label);
+			}
+			ev->label = label;
+		}
+		break;
 	}
-	
-	label = basic_trans(keysym);
 
-	if (('a' <= label && label <= 'z') ||
-	    (GIIUC_agrave <= label && label <= GIIUC_thorn &&
-	     label != GIIUC_Division)) {
-
-		/* Labels should be uppercase */
-
-		return label - 0x20;
-	}
-
-	return label;
-}
-
-uint32 _gii_linkey_symtrans(int keysym, int shift)
-{
-	switch (keysym) {
-		case K_ALT:
-		case K_ALTGR:		return GIIK_Alt;
-		case K_SHIFT:
-		case K_SHIFTL:
-		case K_SHIFTR:		return GIIK_Shift;
-		case K_CTRL:
-		case K_CTRLL:
-		case K_CTRLR:		return GIIK_Ctrl;
+	/* Set sym field */
+	switch (symval) {
+	case K_ALT:
+	case K_ALTGR:		ev->sym = GIIK_Alt;	break;
+	case K_SHIFT:
+	case K_SHIFTL:
+	case K_SHIFTR:		ev->sym = GIIK_Shift;	break;
+	case K_CTRL:
+	case K_CTRLL:
+	case K_CTRLR:		ev->sym = GIIK_Ctrl;	break;
 		
 #ifdef K_SHIFTLOCK
-		case K_ALTLOCK:
-		case K_ALTGRLOCK:	return GIIK_Alt;
-		case K_SHIFTLOCK:
-		case K_SHIFTLLOCK:
-		case K_SHIFTRLOCK:	return GIIK_Shift;
-		case K_CTRLLOCK:
-		case K_CTRLLLOCK:
-		case K_CTRLRLOCK:	return GIIK_Ctrl;
+	case K_ALTLOCK:
+	case K_ALTGRLOCK:	ev->sym = GIIK_Alt;	break;
+	case K_SHIFTLOCK:
+	case K_SHIFTLLOCK:
+	case K_SHIFTRLOCK:	ev->sym = GIIK_Shift;	break;
+	case K_CTRLLOCK:
+	case K_CTRLLLOCK:
+	case K_CTRLRLOCK:	ev->sym = GIIK_Ctrl;	break;
 #endif
 
 #ifdef K_SHIFT_SLOCK
-		case K_ALT_SLOCK:
-		case K_ALTGR_SLOCK:	return GIIK_Alt;
-		case K_SHIFT_SLOCK:
-		case K_SHIFTL_SLOCK:
-		case K_SHIFTR_SLOCK:	return GIIK_Shift;
-		case K_CTRL_SLOCK:
-		case K_CTRLL_SLOCK:
-		case K_CTRLR_SLOCK:	return GIIK_Ctrl;
+	case K_ALT_SLOCK:
+	case K_ALTGR_SLOCK:	ev->sym = GIIK_Alt;	break;
+	case K_SHIFT_SLOCK:
+	case K_SHIFTL_SLOCK:
+	case K_SHIFTR_SLOCK:	ev->sym = GIIK_Shift;	break;
+	case K_CTRL_SLOCK:
+	case K_CTRLL_SLOCK:
+	case K_CTRLR_SLOCK:	ev->sym = GIIK_Ctrl;	break;
 #endif
+	default:
+		ev->sym = basic_trans(symval, 0, &ev->modifiers);	break;
 	}
 
-	return basic_trans(keysym);
+	return 0;
 }
-
-#ifdef WANT_TRANSLATE_SHIFT
-
-int _gii_linkey_shifttrans(int shift)
-{
-	return  ((shift & SHIFT_MODS) ? (1 << GII_KM_SHIFT) : 0) |
-		((shift & CTRL_MODS)  ? (1 << GII_KM_CTRL)  : 0) |
-		((shift & ALT_MODS)   ? (1 << GII_KM_ALT)   : 0);
-}
-#endif
