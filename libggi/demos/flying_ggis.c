@@ -55,7 +55,7 @@ static fixed max_size;   /* default 1.0 = full screen */
 static ggi_visual_t vis;
 static ggi_mode vis_mode;
 
-static int vis_depth, vis_cols, is_pal;
+static int vis_cols, is_pal;
 
 static ggi_color palette[256];
 static ggi_pixel lookup[256];
@@ -99,9 +99,13 @@ static void banner_size(int *width, int *height)
 static void setup_palette(void)
 {
 	int i;
+	int vis_depth = GT_DEPTH(vis_mode.graphtype);
 
-	vis_depth = GT_DEPTH(vis_mode.graphtype);
-	vis_cols  = (vis_depth > 8) ? 256 : 1 << vis_depth;
+	if (vis_depth > 8) {
+		vis_depth = 8;
+	}
+
+	vis_cols = 1 << vis_depth;
 
 	if (vis_depth < 3) {
 
@@ -458,6 +462,7 @@ main(int argc, char **argv)
 
         if (ggiSetMode(vis, &vis_mode) < 0) {
 		fprintf(stderr, "%s: mode refused.\n", argv[0]);
+		exit(1);
 	}
 	
 	ggiSetFlags(vis, GGIFLAG_ASYNC);
