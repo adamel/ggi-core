@@ -48,12 +48,12 @@
   if (WANT_MSB) {
     if (bP->out.boff + bP->datasize > 64) 
     *((uint64_t *)bB + 1) =
-      (0xffffffffffffffff << (128 - (bP->out.boff + bP->datasize))) &
+      (0xffffffffffffffffLL << (128 - (bP->out.boff + bP->datasize))) &
       (*((uint64_t *)bB) << (64 - bP->out.boff));
     *((uint64_t *)bB) >>= bP->out.boff;
     if (bP->out.boff + bP->datasize < 64) 
     *((uint64_t *)bB) &= 
-      ~(0xffffffffffffffff >> (bP->out.boff + bP->datasize));
+      ~(0xffffffffffffffffLL >> (bP->out.boff + bP->datasize));
   }
   else {
     if ((bP->out.boff + bP->datasize) < 64) {
@@ -61,11 +61,11 @@
 	*((uint64_t *)bB) << (128 - (bP->out.boff + bP->datasize));
       *((uint64_t *)bB) >>= (bP->out.boff + bP->datasize) - 64;
       *((uint64_t *)bB) &= 
-	0xffffffffffffffff >> (bP->out.boff);
+	0xffffffffffffffffLL >> (bP->out.boff);
     }
     else {
       *((uint64_t *)bB) <<= (bP->out.boff + bP->datasize) - 64;
-      *((uint64_t *)bB) &= 0xffffffffffffffff >> bP->out.boff;
+      *((uint64_t *)bB) &= 0xffffffffffffffffLL >> bP->out.boff;
     }
   }
 

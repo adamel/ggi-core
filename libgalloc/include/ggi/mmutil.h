@@ -264,16 +264,16 @@ void rm_chunk_print(rm_chunk_list_t * cl);
 
 #define BO_SWAB64_32(v) ((v<<32) | (v>>32))
 #define BO_SWAB64_16(v) \
-(((v<<16) & 0xffff0000ffff0000) | ((v>>16) & 0x0000ffff0000ffff))
+(((v<<16) & 0xffff0000ffff0000LL) | ((v>>16) & 0x0000ffff0000ffffLL))
 
 #define BO_SWAB64_8(v)  \
-(((v<<8)  & 0xff00ff00ff00ff00) | ((v>>8)  & 0x00ff00ff00ff00ff))
+(((v<<8)  & 0xff00ff00ff00ff00LL) | ((v>>8)  & 0x00ff00ff00ff00ffLL))
 #define BO_SWAB64_4(v)  \
-(((v<<4)  & 0xf0f0f0f0f0f0f0f0) | ((v>>4)  & 0x0f0f0f0f0f0f0f0f))
+(((v<<4)  & 0xf0f0f0f0f0f0f0f0LL) | ((v>>4)  & 0x0f0f0f0f0f0f0f0fLL))
 #define BO_SWAB64_2(v)  \
-(((v<<2)  & 0xcccccccccccccccc) | ((v>>2)  & 0x3333333333333333))
+(((v<<2)  & 0xccccccccccccccccLL) | ((v>>2)  & 0x3333333333333333LL))
 #define BO_SWAB64_1(v)  \
-(((v<<1)  & 0xaaaaaaaaaaaaaaaa) | ((v>>1)  & 0x5555555555555555))
+(((v<<1)  & 0xaaaaaaaaaaaaaaaaLL) | ((v>>1)  & 0x5555555555555555LL))
 #define BO_RE64(v) BO_SWAB64_8(BO_SWAB64_16(BO_SWAB64_32(v)))
 #define BO_BACKASS64(v) BO_SWAB64_1(BO_SWAB64_2(BO_SWAB64_4(BO_RE64(v))))
 

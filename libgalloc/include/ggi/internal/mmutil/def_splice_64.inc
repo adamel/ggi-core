@@ -32,7 +32,7 @@
       *((uint64_t *)bB) |= *((uint64_t *)bB + 1) >> (64 - bP->in.boff);
 
     /* Get rid of cruft from remainder of byte (i.e. when datasize %8 != 0). */
-    *((uint64_t *)bB) &= 0xffffffffffffffff << (64 - bP->datasize);
+    *((uint64_t *)bB) &= 0xffffffffffffffffLL << (64 - bP->datasize);
 
     /* Undo the field's endianness.  Note, we do NOT check for invalid
        combinations of datasize and endianness. (e.g. a 6-bit field can only
@@ -102,8 +102,8 @@
     }
     if ((bP->parmtype & BO_PT_SINT) &&
 	(*((uint64_t *)bB) & 0x1 << (bP->datasize - 1))) {
-      *((uint64_t *)bB) |= 0xffffffffffffffff << (bP->datasize);
+      *((uint64_t *)bB) |= 0xffffffffffffffffLL << (bP->datasize);
     } else {
-      *((uint64_t *)bB) &= 0xffffffffffffffff >> (64 - bP->datasize);      
+      *((uint64_t *)bB) &= 0xffffffffffffffffLL >> (64 - bP->datasize);      
     }
   }
