@@ -41,9 +41,11 @@ typedef struct save_state {
 
 
 static int
-GII_save_handler(gii_filter *filt, gii_input *inp, gii_event *event)
+GII_save_handler(gii_input *inp, gii_event *event)
 {
-	save_priv *priv = filt->priv;
+	save_priv *priv = inp->priv;
+	GIIDPRINT_LIBS("filter-save handler,priv=%p file=%p\n",
+			priv,priv->output);
 	
 	fwrite(event, event->any.size, 1, priv->output);
 	
@@ -52,11 +54,11 @@ GII_save_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 
 
 static int
-GII_save_close(gii_filter *filt)
+GII_save_close(gii_input *inp)
 {
-	save_priv *priv = filt->priv;
+	save_priv *priv = inp->priv;
 
-	GIIDPRINT_LIBS("GII_save_close(%p) called\n", filt);
+	GIIDPRINT_LIBS("GII_save_close(%p) called\n", inp);
 
 	fflush(priv->output);
 	
@@ -78,11 +80,11 @@ GII_save_close(gii_filter *filt)
 }
 
 
-int GIIdlinit(gii_filter *filt, const char *args, void *argptr)
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	save_priv   *priv;
 
-	GIIDPRINT_LIBS("filter-save init(%p, \"%s\") called\n", filt,
+	GIIDPRINT_LIBS("filter-save init(%p, \"%s\") called\n", inp,
 		       args ? args : "");
 
 	priv = malloc(sizeof(save_priv));
@@ -109,11 +111,12 @@ int GIIdlinit(gii_filter *filt, const char *args, void *argptr)
 		}
 	}
 
-	filt->priv    = priv;
-	filt->handler = GII_save_handler;
-	filt->close   = GII_save_close;
+	inp->priv       = priv;
+	inp->GIIhandler = GII_save_handler;
+	inp->GIIclose   = GII_save_close;
 
-	GIIDPRINT_LIBS("filter-save fully up\n");
+	GIIDPRINT_LIBS("filter-save fully up, priv=%p file=%p\n",
+			priv,priv->output);
 
 	return 0;
 }

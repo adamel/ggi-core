@@ -45,8 +45,7 @@ extern void                 *_giiconfhandle;
 extern struct gii_filter    *_giiglobalfilters;
 extern void                 *_gii_safe_lock;
 
-typedef int		(giifunc_handler)(struct gii_filter *filt,
-					  struct gii_input *inp,
+typedef int		(giifunc_handler)(struct gii_input *inp,
 					  gii_event *event);
 typedef int		(giifunc_filterclose)(struct gii_filter *filt);
 typedef int		(giifunc_filterinit)(struct gii_filter *filt,
@@ -65,21 +64,13 @@ typedef int		(giifunc_inputinit)(struct gii_input *inp,
 					    const char *args, void *argptr);
 
 
-typedef struct gii_filter {
-	unsigned int		version;
-	struct gii_filter	*next, *prev; /* Double linked list */
-	struct gii_dlhandle	*dlhand;
+/* Deviceinfo */
+typedef struct gii_deviceinfo {
+	struct gii_deviceinfo	*next;	/* For multi-device libs */
+	gii_cmddata_getdevinfo  *dev;	/* Info about device */
+	gii_cmddata_getvalinfo  *val;	/* Array of valuator info */
+} gii_deviceinfo;
 
-	int			count;
-	uint32			origin;
-	giifunc_handler		*handler;
-	giifunc_sendevent	*sendevent;
-	giifunc_filterclose	*close;
-
-	void 			*priv;
-} gii_filter;
-
-	
 /* Cache data for an entire chain of inputsources */
 typedef struct {
 	int		count;	/* Usage count */
@@ -89,13 +80,6 @@ typedef struct {
 	uint32		flags;
 	int		havesafe;
 } gii_inputchain_cache;
-
-/* Deviceinfo */
-typedef struct gii_deviceinfo {
-	struct gii_deviceinfo	*next;	/* For multi-device libs */
-	gii_cmddata_getdevinfo  *dev;	/* Info about device */
-	gii_cmddata_getvalinfo  *val;	/* Array of valuator info */
-} gii_deviceinfo;
 
 typedef struct gii_input {
 	unsigned int		version;
@@ -119,6 +103,7 @@ typedef struct gii_input {
 	giifunc_seteventmask	*GIIseteventmask;
 	giifunc_geteventmask	*GIIgeteventmask;
 	giifunc_getselectfdset	*GIIgetselectfdset;
+	giifunc_handler		*GIIhandler;
 	giifunc_inputclose	*GIIclose;
 
 	void 			*priv;
@@ -128,7 +113,6 @@ typedef struct gii_input {
 } gii_input;
 
 #define GII_FLAGS_HASPOLLED	0x00000001
-
 
 #define GII_EV_TIMESTAMP(ev)  { gettimeofday(& (ev)->any.time, NULL); }
 

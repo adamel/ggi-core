@@ -85,6 +85,7 @@ gii_event_mask	giiGetEventMask(gii_input_t inp);
 #define giiRemoveEventMask(inp,mask)  \
 		giiSetEventMask((inp), giiGetEventMask((inp)) & ~(mask))
 
+#if 0
 /* Filter handling */
 
 gii_filter_t giiFilterOpen(const char *filter, const char *args, void *argptr);
@@ -92,6 +93,7 @@ int	     giiFilterClose(gii_filter_t filt);
 gii_filter_t giiFilterListOpen(const char *str);
 int 	     giiAttachFilter(gii_input_t inp, gii_filter_t filt);
 int	     giiDetachFilters(gii_input_t inp);
+#endif
 
 /* Deviceinfo stuff */
 

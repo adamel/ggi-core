@@ -108,10 +108,12 @@ int giiInit(void)
 		_giiDebugSync = 1;
 	}
 
+#if 0
 	str = getenv("GII_GLOBAL_FILTERS");
 	if (str != NULL) {
 		_giiglobalfilters = giiFilterListOpen(str);
 	}
+#endif
 		
 	_giiLibIsUp++;
 
@@ -131,8 +133,8 @@ int giiExit(void)
 
 	GIIDPRINT_CORE("giiExit: really destroying.\n");
 
+#if 0
 	/* Fixme close all inputs */
-	
 	if (_giiglobalfilters) {
 		struct gii_filter *filt = _giiglobalfilters;
 
@@ -142,6 +144,7 @@ int giiExit(void)
 			filt = next;
 		}
 	}
+#endif
 	
 	ggFreeConfig(_giiconfhandle);
 	ggLockDestroy(_gii_safe_lock);

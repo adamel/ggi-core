@@ -115,7 +115,7 @@ int main(int argc, char **argv)
 	struct timeval tval;
 
  	gii_input_t inp;
- 	gii_filter_t filt;
+ 	gii_input_t filt;
 	
 	/* Initialize the GII library. This must be called before any other 
 	 * GII function. 
@@ -143,16 +143,17 @@ int main(int argc, char **argv)
 		test_gii_poll(inp, &tval);
 	}
 	printf("Now adding save and mouse filters.\n");
-	filt = giiFilterListOpen("(filter-mouse):(filter-save:evlog)");
+
+	filt=giiOpen("filter-mouse", NULL);
 	if (filt == NULL) {
-		fprintf(stderr,	"%s: unable to open filter-save, exiting.\n",
-			argv[0]);
-		giiClose(inp);
-		giiExit();
-		exit(1);
+		fprintf(stderr,	"%s: warning: unable to open filter-mouse.\n",argv[0]);
 	}
-	/* Attach filters to input */
-	giiAttachFilter(inp, filt);
+	inp=giiJoinInputs(inp,filt);
+	filt=giiOpen("filter-save:evlog", NULL);
+	if (filt == NULL) {
+		fprintf(stderr,	"%s: warning: unable to open filter-save.\n",argv[0]);
+	}
+	inp=giiJoinInputs(inp,filt);
 
 	for (x = 0; x < 10; x++) {
 		tval.tv_sec = 0;

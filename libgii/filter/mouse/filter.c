@@ -30,6 +30,8 @@
 
 #include <ggi/internal/gii-dl.h>
 
+static void send_devinfo(gii_input *inp);
+
 enum maptype { 
 	MAP_NONE, 
 	MAP_KEY_TO_BUTTON,
@@ -133,28 +135,28 @@ typedef struct {
 } fmouse_priv;
 
 static void
-fmouse_send_pbutton(gii_filter *filt,gii_input *inp, uint8 type, uint32 nr)
+fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 {
 	gii_event ev;
 
 	_giiEventBlank(&ev, sizeof(gii_pbutton_event));
 	ev.pbutton.type = type;
 	ev.pbutton.size = sizeof(gii_pbutton_event);
-	ev.pbutton.origin = filt->origin;
+	ev.pbutton.origin = inp->origin;
 	ev.pbutton.target = GII_EV_TARGET_ALL;
 	ev.pbutton.button = nr;
 	_giiEvQueueAdd(inp, &ev);
 }
 
 static void
-fmouse_send_pmoveall(gii_filter *filt,gii_input *inp, uint8 type, sint32 x, sint32 y, sint32 z, sint32 w)
+fmouse_send_pmoveall(gii_input *inp, uint8 type, sint32 x, sint32 y, sint32 z, sint32 w)
 {
 	gii_event ev;
 
 	_giiEventBlank(&ev, sizeof(gii_pmove_event));
 	ev.pmove.type = type;
 	ev.pmove.size = sizeof(gii_pmove_event);
-	ev.pmove.origin = filt->origin;
+	ev.pmove.origin = inp->origin;
 	ev.pmove.target = GII_EV_TARGET_ALL;
 	ev.pmove.x = x;
 	ev.pmove.y = y;
@@ -164,7 +166,7 @@ fmouse_send_pmoveall(gii_filter *filt,gii_input *inp, uint8 type, sint32 x, sint
 }
 
 static void
-fmouse_send_pmove(gii_filter *filt,gii_input *inp, uint8 type, uint32 nr, sint32 speed)
+fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
 {
 	int x,y,z,w;
 	x=y=z=w=0;
@@ -179,16 +181,15 @@ fmouse_send_pmove(gii_filter *filt,gii_input *inp, uint8 type, uint32 nr, sint32
 	  case 3:
 		w = speed;break;
 	}
-	fmouse_send_pmoveall(filt, inp, type, x, y, z, w);
+	fmouse_send_pmoveall(inp, type, x, y, z, w);
 }
 
 #define abs(x) (x<0 ? -x : x)
 
-void doaccel(gii_filter *filt,gii_input *inp,gii_event *event,struct accel *acc)
+void doaccel(gii_input *inp,gii_event *event,struct accel *acc)
 {
 	int x,w,erg[4];
 	
-	return;
 	for (x=0;x<4;x++) {
 		w=0;
 		switch(x) {
@@ -201,21 +202,23 @@ void doaccel(gii_filter *filt,gii_input *inp,gii_event *event,struct accel *acc)
 		       (double)w*acc[x].linear/100.0 +
 		       (double)w*abs(w)*acc[x].quadratic/10000.0;
 	}
-	fmouse_send_pmoveall(filt, inp, evPtrRelative, 
+	fmouse_send_pmoveall(inp, evPtrRelative, 
 				erg[0], erg[1], erg[2], erg[3]);
 	return;
 }
 
 static int
-GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
+GII_fmouse_handler(gii_input *inp, gii_event *event)
 {
-	fmouse_priv   *priv = filt->priv;
+	fmouse_priv   *priv = inp->priv;
 	mapping_entry *entry;
 	int ret = 0;
+	static int di_sent=0;
 	
-	return 0;
+	if (di_sent==0) { di_sent=1;send_devinfo(inp); }
+	
 	GIIDPRINT_MISC("filter-mouse: Filt check.\n");
-	if (event->any.origin==filt->origin) 
+	if (event->any.origin==inp->origin) 
 		return 0;	/* avoid recursion ! */
 	GIIDPRINT_MISC("filter-mouse: Real check.\n");
 
@@ -228,7 +231,7 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 			    event->key.sym==entry->number &&
 			    (event->key.modifiers & entry->modifier_mask)
 			    == entry->modifier_value) {
-				fmouse_send_pbutton(filt, inp, event->any.type
+				fmouse_send_pbutton(inp, event->any.type
 						    == evKeyRelease
 						    ? evPtrButtonRelease
 						    : evPtrButtonPress,
@@ -242,7 +245,7 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 			    event->key.sym==entry->number &&
 			    (event->key.modifiers & entry->modifier_mask)
 			    == entry->modifier_value) {
-				fmouse_send_pmove(filt, inp, evPtrRelative,
+				fmouse_send_pmove(inp, evPtrRelative,
 						  entry->to, entry->speed);
 				GIIDPRINT_MISC("filter-mouse:Have Key-to-Rel Press.\n");
 			}
@@ -253,7 +256,7 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 			    event->key.sym==entry->number &&
 			    (event->key.modifiers & entry->modifier_mask) 
 			    == entry->modifier_value ) {
-				fmouse_send_pmove(filt, inp, evPtrAbsolute,
+				fmouse_send_pmove(inp, evPtrAbsolute,
 						  entry->to, entry->speed);
 				GIIDPRINT_MISC("filter-mouse:Have Key-to-Abs Press.\n");
 			}
@@ -263,7 +266,7 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 				if ((event->any.type==evPtrRelative)) {
 	
 					GIIDPRINT_MISC("filter-mouse:Have accelerate.\n");
-					doaccel(filt, inp, event, entry->priv.accel);
+					doaccel(inp, event, entry->priv.accel);
 					ret=1; /* Eat old event */
 				}
 			}
@@ -278,20 +281,56 @@ GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 	return ret;
 }
 
-static int GII_fmouse_close(gii_filter *filt)
+static int GII_fmouse_close(gii_input *inp)
 {
-	GIIDPRINT_MISC("GII_fmouse_close(%p) called\n", filt);
+	GIIDPRINT_MISC("GII_fmouse_close(%p) called\n", inp);
 
-	free(filt->priv);
+	free(inp->priv);
 
 	return 0;
 }
 
-int GIIdlinit(gii_filter *filt, const char *args, void *argptr)
+static gii_cmddata_getdevinfo devinfo =
+{
+	"Mouse filter",	/* long device name */
+	"mouf",		/* shorthand */
+	emPointer,	/* can_generate */
+	4,		/* num_buttons	(no supported device have more) */
+	0		/* num_axes 	(only for valuators) */
+};
+
+static gii_deviceinfo xdevinfo =
+{
+	NULL,
+	&devinfo,
+	NULL
+};
+
+static void send_devinfo(gii_input *inp)
+{
+	gii_event ev;
+	gii_cmddata_getdevinfo *dinfo;
+	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
+
+	_giiEventBlank(&ev, size);
+	
+	ev.any.size   = size;
+	ev.any.type   = evCommand;
+	ev.any.origin = inp->origin;
+	ev.cmd.code   = GII_CMDCODE_GETDEVINFO;
+
+	dinfo = (gii_cmddata_getdevinfo *) &ev.cmd.data;
+	*dinfo = devinfo;
+
+	_giiEvQueueAdd(inp, &ev);
+}
+
+
+int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 {
 	fmouse_priv   *priv;
 
-	GIIDPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", filt,
+	GIIDPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", inp,
 		       args ? args : "");
 
 	priv = malloc(sizeof(fmouse_priv));
@@ -304,9 +343,10 @@ int GIIdlinit(gii_filter *filt, const char *args, void *argptr)
 	test[4].next = &test[5];
 	priv->entry = &test[0];	/* TEST */
 	
-	filt->priv    = priv;
-	filt->handler = GII_fmouse_handler;
-	filt->close   = GII_fmouse_close;
+	inp->priv       = priv;
+	inp->GIIhandler = GII_fmouse_handler;
+	inp->GIIclose   = GII_fmouse_close;
+	inp->devinfo    = &xdevinfo;
 
 	GIIDPRINT_MISC("filter-mouse fully up\n");
 

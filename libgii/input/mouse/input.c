@@ -61,7 +61,6 @@ static void send_devinfo(gii_input *inp)
 	_giiEvQueueAdd(inp, &ev);
 }
 
-
 static int
 GIIsendevent(gii_input *inp, gii_event *ev)
 {

@@ -335,6 +335,7 @@ void _giiEventBlank(gii_event *ev, int size)
 int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 {
 	gii_ev_queue *qp;
+	struct gii_input *curr = inp;
 	int ret;
 
 	GIIDPRINT_EVENTS("_giiEvQueueAdd(%p, %p) called\n", inp, ev);
@@ -347,26 +348,33 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 	}
 
 	/* Pass events through filters if any */
-	if (inp->filters) {
-		struct gii_filter *filt = inp->filters;
-		do {
-			if (filt->handler(filt, inp, ev)) {
+
+	GIIDPRINT_EVENTS("calling private filters\n");
+
+	if (! curr) return GGI_EARGINVAL;
+
+	/* Tell all the filters */
+	do {
+		if (curr->GIIhandler)
+			if (curr->GIIhandler(curr, ev)) {
 				/* Event eaten by filter */
 				return 0;
 			}
-			filt = filt->next;
-		} while (filt);
-	}
+		curr = curr->next;
+	} while (curr != inp);	/* looped through once. */
+
+#ifdef HAVE_GLOBAL_FILTERS
 	if (_giiglobalfilters) {
 		struct gii_filter *filt = _giiglobalfilters;
 		do {
-			if (filt->handler(filt, inp, ev)) {
+			if (filt->GIIhandler(inp, ev)) {
 				/* Event eaten by filter */
 				return 0;
 			}
 			filt = filt->next;
 		} while (filt);
 	}
+#endif
 
 	if (inp->queue->queues[ev->any.type]) {
 		qp = inp->queue->queues[ev->any.type];
@@ -500,6 +508,8 @@ struct gii_input *_giiInputAlloc(void)
 
 	ret->GIIeventpoll = NULL;
 	ret->GIIsendevent = NULL;
+	ret->GIIsendevent = NULL;
+	ret->GIIhandler   = NULL;
 	ret->GIIseteventmask   = _GIIstdseteventmask;
 	ret->GIIgeteventmask   = _GIIstdgeteventmask;
 	ret->GIIgetselectfdset = _GIIstdgetselectfd;
@@ -723,8 +733,6 @@ int giiClose(struct gii_input *inp)
 			rc = curr->GIIclose(curr);
 		}
 
-		giiDetachFilters(curr);
-
 		if (curr->dlhand) {
 			_giiCloseDL(curr->dlhand);
 			free(curr->dlhand);
@@ -881,26 +889,8 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 	/* FIXME! We should alow this to be or-ed in */
 	event->any.origin = GII_EV_ORIGIN_SENDEVENT;
 
-	/* Pass to filters if any */
-	if (inp->filters) {
-		struct gii_filter *filt = inp->filters;
-		do {
-			/* Notify all filtes that care */
-			if (filt->sendevent) {
-				if (event->any.target == GII_EV_TARGET_ALL) {
-					filt->sendevent(curr, event);
-#if 0
-				} else if ((event->any.target&GII_MAINMASK) 
-						== (curr->origin&GII_MAINMASK)) {
-#else
-				} else if (event->any.target == curr->origin) {
-#endif
-					return filt->sendevent(curr, event);
-				}
-			}
-			filt = filt->next;
-		} while (filt);
-	}
+#ifdef HAVE_GLOBAL_FILTERS
+	/* Pass to global filters */
 	if (_giiglobalfilters) {
 		struct gii_filter *filt = _giiglobalfilters;
 		do {
@@ -908,29 +898,22 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 			if (filt->sendevent) {
 				if (event->any.target == GII_EV_TARGET_ALL) {
 					filt->sendevent(curr, event);
-#if 0
 				} else if ((event->any.target&GII_MAINMASK) 
 						== (curr->origin&GII_MAINMASK)) {
-#else
-				} else if (event->any.target == curr->origin) {
-#endif
 					return filt->sendevent(curr, event);
 				}
 			}
 			filt = filt->next;
 		} while (filt);
 	}
+#endif
 	do {
 		/* Notify all clients that care */
 		if (curr->GIIsendevent) {
 			if (event->any.target == GII_EV_TARGET_ALL) {
 				curr->GIIsendevent(curr, event);
-#if 0
 				} else if ((event->any.target&GII_MAINMASK) 
 						== (curr->origin&GII_MAINMASK)) {
-#else
-				} else if (event->any.target == curr->origin) {
-#endif
 				return curr->GIIsendevent(curr, event);
 			}
 		}
@@ -956,7 +939,7 @@ void giiPanic(char *format, ...)
 	exit(1);
 }
 
-
+#if 0
 struct gii_filter *
 giiFilterOpen(const char *filter, const char *args, void *argptr)
 {
@@ -1139,6 +1122,8 @@ int giiDetachFilters(struct gii_input *inp)
 	return count;
 }
 
+#endif
+
 static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
 {
 	struct gii_input *curr = inp;
@@ -1151,12 +1136,8 @@ static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
 			if (filt->sendevent) {
 				if (event->any.target == GII_EV_TARGET_ALL) {
 					filt->sendevent(curr, event);
-#if 0
 				} else if ((event->any.target&GII_MAINMASK) 
 						== (curr->origin&GII_MAINMASK)) {
-#else
-				} else if (event->any.target == curr->origin) {
-#endif
 					return filt->sendevent(curr, event);
 				}
 			}
@@ -1170,12 +1151,8 @@ static gii_deviceinfo *giiFindDeviceInfo(gii_input_t inp, uint32 origin)
 			if (filt->sendevent) {
 				if (event->any.target == GII_EV_TARGET_ALL) {
 					filt->sendevent(curr, event);
-#if 0
 				} else if ((event->any.target&GII_MAINMASK) 
 						== (curr->origin&GII_MAINMASK)) {
-#else
-				} else if (event->any.target == curr->origin) {
-#endif
 					return filt->sendevent(curr, event);
 				}
 			}
