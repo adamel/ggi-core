@@ -5,6 +5,8 @@
 
    Copyright (C) 1999	Marcus Sundberg		[marcus@ggi-project.org]
 
+   Note: this file should really be renamed.
+
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
    to deal in the Software without restriction, including without limitation
@@ -35,6 +37,11 @@
 
 #define PREPARE_FB(vis) if (vis->accelactive) { LIBGGIIdleAccel(vis); }
 
+/* A shift operator with direction determined by sign of the shift count. */
+#define SSHIFT(val, shift)  \
+        (((shift) >= 0) ? (val) << (shift) : (val) >> -(shift))
+
+/* Macros for applying clip regions */
 #define CHECKXY(vis,cx,cy) \
 do { \
 	if ((cx) <  LIBGGI_GC((vis))->cliptl.x || \
