@@ -69,7 +69,7 @@ typedef struct joystick_hook
 
 /* ---------------------------------------------------------------------- */
 
-extern gii_cmddata_getdevinfo linux_joy_devinfo;
+static gii_cmddata_getdevinfo linux_joy_devinfo;
 
 static int GII_joystick_init(gii_input *inp, char *filename)
 {
@@ -376,7 +376,7 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, uint32 val)
 	if (val >= 2) {
 		char buf[20];
 	
-		sprintf(buf, "%d", val);
+		sprintf(buf, "%u", val);
 
 		VI->number = val;
 		ggstrlcat(VI->longname, buf, sizeof(VI->longname));

@@ -50,7 +50,7 @@ enum maptype {
 	MAP_END
 };
 
-const char *maptypelist[MAP_END]={
+static const char *maptypelist[MAP_END]={
 	"KEY",
 	"REL",
 	"ABS",
@@ -66,7 +66,7 @@ enum axis {
 	AX_END
 };
 
-const char *axislist[AX_END]={
+static const char *axislist[AX_END]={
 	"X",
 	"Y",
 	"Z",

@@ -31,8 +31,8 @@
 #include <unistd.h>
 #endif
 
-struct gg_task Hlo, el, space, World, foobar, normal;
-char *tstr[4] = { "Hlo", "el", " ", "World\n"};
+static struct gg_task Hlo, el, space, World, foobar, normal;
+static char *tstr[4] = { "Hlo", "el", " ", "World\n"};
 
 static int str_task(struct gg_task *task) {
 	char *str;
