@@ -178,7 +178,10 @@ int _gg_task_driver_init(_gg_task_fn *start, _gg_task_fn *stop,
 		sprintf(usecs, "%7.7i", _gg_task_sig.rate);
 		sprintf(sig, "%4.4i", _gg_signum_dead);
 
-		execl("/usr/local/bin/ggtick", "ggtick", usecs, sig, NULL);
+#define GGTICK	INSTALL_PREFIX"/bin/ggtick"
+
+		fprintf(stderr, "Try to run %s\n", GGTICK);
+		execl(GGTICK, "ggtick", usecs, sig, NULL);
 
 		fprintf(stderr, "LibGG: ggtick exec failed!\n");
 		goto bail2;

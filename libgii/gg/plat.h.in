@@ -39,6 +39,10 @@
 # include <limits.h>
 #endif
 
+/* The path where libgg and libgii get installed to */
+#define INSTALL_PREFIX	"@INSTALL_PREFIX@"
+
+
 /* Mutex for protecting LibGG global data */
 extern void	*_gg_global_mutex;
 
@@ -62,6 +66,7 @@ extern void	*_gg_global_mutex;
 # define CHAR_DIRDELIM '/'
 # define STRING_DIRDELIM "/"
 #endif
+
 
 
 #if !defined(PATH_MAX)

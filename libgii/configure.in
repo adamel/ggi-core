@@ -919,6 +919,7 @@ AM_CONFIG_HEADER(config.h)
 AC_OUTPUT(
 Makefile
 gg/Makefile
+gg/plat.h
 gg/ggtick/Makefile
 gii/Makefile
 input/Makefile
