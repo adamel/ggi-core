@@ -378,6 +378,8 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	priv->shmhack_checkmode_fixed = GGI_X_checkmode_fixed;
 
  noshm:
+	priv->use_Xext &= ~GGI_X_USE_EVI;
+	goto noevi; /* Xevi disabled until EVIGetVisualInfo BadLength fixed. */
 	GGI_X_TEST_XEXT(GGI_X_USE_EVI, "helper-x-evi", noevi);
 	/* See if Xevi disqualified all the visuals (should not happen) */
 	tmp1 = tmp2 = 0;
