@@ -59,9 +59,9 @@
 
 int CocoaInit(cocoa_priv *priv)
 {
-	if (NULL == priv) {
-		return GGI_EARGINVAL;
-	}	/* if */
+	if (NULL == priv) return GGI_EARGINVAL;
+
+	priv->giiobject = [ [ GIIObject alloc ] init ];
 
 	fprintf(stderr, "CocoaInit: leave!\n");
 
@@ -74,8 +74,6 @@ int CocoaFinishLaunch(cocoa_priv *priv)
 	NSApplication *GIIApp;
 
 	GIIApp = priv->GIIApp;
-
-	priv->giiobject = [ [ GIIObject alloc ] init ];
 
 	[ GIIApp setDelegate:priv->giiobject ];
 
@@ -118,7 +116,7 @@ NSEvent *CocoaNextEvent(cocoa_priv *priv)
 	/* Poll for an event. This will not block */
 	event = [ priv->GIIApp nextEventMatchingMask:NSAnyEventMask
 			untilDate:distantPast
-			inMode: NSDefaultRunLoopMode dequeue:YES ];
+			inMode:NSDefaultRunLoopMode dequeue:YES ];
 
 	[ pool release ];
 

@@ -43,12 +43,13 @@ static gii_cmddata_getdevinfo devinfo =
 #if 0
 	emAll,					/* targetcan */
 #endif
-#if 0
+#if 1
 	GII_NUM_UNKNOWN,			/* num buttons */
 	GII_NUM_UNKNOWN				/* num axes */
-#endif
+#else
 	0,					/* num buttons */
 	0					/* num axes */
+#endif
 };
 
 
@@ -815,7 +816,7 @@ static int GII_cocoa_send_event(gii_input *inp, gii_event *ev)
 	}	/* if */
 	
 	return GGI_EEVUNKNOWN;
-}	/* GGI_cocoa_send_event */
+}	/* GII_cocoa_send_event */
 
 
 static int GII_cocoa_close(gii_input *inp)
@@ -867,7 +868,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->targetcan = emKey | emPtrButton | emPtrRelative;
 	inp->curreventmask = emKey | emPtrButton | emPtrRelative;
 
-	inp->maxfd = 1;
+	inp->maxfd = 0;	/* We poll from an event queue - ouch! */
+	inp->flags |= GII_FLAGS_HASPOLLED;
 
 	send_devinfo(inp);
 
