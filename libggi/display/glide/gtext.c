@@ -33,95 +33,123 @@
 
 static uint8 buf[BUFSIZE];
 
-#define BITMASK		0x01
+#define BITMASK		0x80
 
 int
 GGI_glide16_putc(ggi_visual *vis, int x, int y, char ch)
 {
+	int tc, lc, rc, bc;
 	int xc, yc;
 	int h = 8;
 	int w = 8;
-	uint16 *data = (uint16 *) (buf + BUFSIZE);
-	uint8 *fontptr = font+((uint8)ch<<3)+8;
-	
-	if (y< LIBGGI_GC(vis)->cliptl.y) {
-		int diff=LIBGGI_GC(vis)->cliptl.y-y;
-		y+=diff;
-		h-=diff;
-	}
-	if (y+h>LIBGGI_GC(vis)->clipbr.y) {
-		h=LIBGGI_GC(vis)->clipbr.y-y;
-	}
-	if (h<1) return 0;
+	uint16 *data = (uint16 *) buf;
+	uint8 *fontptr = font+((uint8)ch<<3);
 
-	if (x< LIBGGI_GC(vis)->cliptl.x) {
-		int diff=LIBGGI_GC(vis)->cliptl.x-x;
-		x+=diff;
-		w-=diff;
-	}
-	if (x+w>LIBGGI_GC(vis)->clipbr.x) {
-		w=LIBGGI_GC(vis)->clipbr.x-x;
-	}
-	if (w<1) return 0;
+	/* Number of clipped lines for each of top, left, bottom, right. */
+	tc = LIBGGI_GC(vis)->cliptl.y - y;
+	lc = LIBGGI_GC(vis)->cliptl.x - x;
+	bc = y + h - LIBGGI_GC(vis)->clipbr.y;
+	rc = x + w - LIBGGI_GC(vis)->clipbr.x;
 
-	for (yc = h; yc != 0; yc--) {
-		uint8 fontrow = *(--fontptr);
-		data -= w-8;
-		for (xc = w; xc != 0; xc--) {
-			*(--data) = (fontrow & BITMASK) ? LIBGGI_GC_FGCOLOR(vis)
+	if (tc >= h || lc >= w || bc >= h || rc >= w)
+		return 0;
+
+	if (tc > 0) {
+		fontptr += tc;
+		y += tc;
+		h -= tc;
+	}
+
+	if (lc > 0) {
+		w -= lc;
+		x += lc;
+	} else {
+		lc = 0;
+	}
+
+	if (bc > 0) {
+		h -= bc;
+	}
+
+	if (rc > 0) {
+		w -= rc;
+	} else {
+		rc = 0;
+	}
+
+	for (yc = 0; yc < h; yc++) {
+		uint8 fontrow = *(fontptr++);
+		fontrow <<= lc;
+		for (xc = 0; xc < w; xc++) {
+			*(data++) = (fontrow & BITMASK) ? LIBGGI_GC_FGCOLOR(vis)
 				: LIBGGI_GC_BGCOLOR(vis);
-			fontrow >>= 1;
+			fontrow <<= 1;
 		}
+		data += lc + rc;
 	}
 
 	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x, y,
-			 GLIDE_PRIV(vis)->src_format, w, h, 16, data);
+			 GLIDE_PRIV(vis)->src_format, w, h, 16, (uint16 *)buf);
 	
 	return 0;
 }
-
 
 int
 GGI_glide32_putc(ggi_visual *vis, int x, int y, char ch)
 {
+	int tc, lc, rc, bc;
 	int xc, yc;
 	int h = 8;
 	int w = 8;
-	uint32 *data = (uint32 *) (buf + BUFSIZE);
-	uint8 *fontptr = font+((uint8)ch<<3)+8;
-	
-	if (y< LIBGGI_GC(vis)->cliptl.y) {
-		int diff=LIBGGI_GC(vis)->cliptl.y-y;
-		y+=diff;
-		h-=diff;
-	}
-	if (y+h>LIBGGI_GC(vis)->clipbr.y) {
-		h=LIBGGI_GC(vis)->clipbr.y-y;
-	}
-	if (h<1) return 0;
+	uint32 *data = (uint32 *) buf;
+	uint8 *fontptr = font+((uint8)ch<<3);
 
-	if (x< LIBGGI_GC(vis)->cliptl.x) {
-		int diff=LIBGGI_GC(vis)->cliptl.x-x;
-		x+=diff;
-		w-=diff;
-	}
-	if (x+w>LIBGGI_GC(vis)->clipbr.x) {
-		w=LIBGGI_GC(vis)->clipbr.x-x;
-	}
-	if (w<1) return 0;
+	/* Number of clipped lines for each of top, left, bottom, right. */
+	tc = LIBGGI_GC(vis)->cliptl.y - y;
+	lc = LIBGGI_GC(vis)->cliptl.x - x;
+	bc = y + h - LIBGGI_GC(vis)->clipbr.y;
+	rc = x + w - LIBGGI_GC(vis)->clipbr.x;
 
-	for (yc = h; yc != 0; yc--) {
-		uint8 fontrow = *(--fontptr);
-		data -= w-8;
-		for (xc = w; xc != 0; xc--) {
-			*(--data) = (fontrow & BITMASK) ? LIBGGI_GC_FGCOLOR(vis)
+	if (tc >= h || lc >= w || bc >= h || rc >= w)
+		return 0;
+
+	if (tc > 0) {
+		fontptr += tc;
+		y += tc;
+		h -= tc;
+	}
+
+	if (lc > 0) {
+		w -= lc;
+		x += lc;
+	} else {
+		lc = 0;
+	}
+
+	if (bc > 0) {
+		h -= bc;
+	}
+
+	if (rc > 0) {
+		w -= rc;
+	} else {
+		rc = 0;
+	}
+
+	for (yc = 0; yc < h; yc++) {
+		uint8 fontrow = *(fontptr++);
+		fontrow <<= lc;
+		for (xc = 0; xc < w; xc++) {
+			*(data++) = (fontrow & BITMASK) ? LIBGGI_GC_FGCOLOR(vis)
 				: LIBGGI_GC_BGCOLOR(vis);
-			fontrow >>= 1;
+			fontrow <<= 1;
 		}
+		data += lc + rc;
 	}
 
 	grLfbWriteRegion(GLIDE_PRIV(vis)->writebuf, x, y,
-			 GLIDE_PRIV(vis)->src_format, w, h, 32, data);
+			 GLIDE_PRIV(vis)->src_format, w, h, 32, (uint32 *)buf);
 	
 	return 0;
 }
+
