@@ -56,8 +56,8 @@
 # Accelerate mouse
 #
 #                             multiplier treshold higher-speed
-#REL 0x0004 0x0004 X TO REL Y 1          5        4
-#REL 0x0004 0x0004 Y TO REL X 1          5        4
+#REL 0x0004 0x0004 X TO REL X 1          5        4
+#REL 0x0004 0x0004 Y TO REL Y 1          5        4
 
 #
 #
