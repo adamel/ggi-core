@@ -1,0 +1,35 @@
+LibGG Types
+===========
+
+Portable types defined by libGG
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. manpage:: 3 gg-types
+
+Synopsis
+--------
+
+::
+
+  #include <ggi/gg.h>
+
+
+Description
+-----------
+
+LibGG defines a few portable types used by othe GGI libraries.
+Application writer may use this types to avoid having to handle
+os/platform specific types directly.
+
+The following types are defined:
+
+- `sint8`: 8 bits signed integer
+- `uint8`: 8 bits unsigned integer
+- `sint16`
+- `uint16`
+- `sint32`
+- `uint32`
+- `sint64`
+- `uint64`
+- `ggi_sint`: native signed integer
+- `ggi_uint`: native unsigned integer
