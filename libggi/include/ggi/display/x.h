@@ -58,7 +58,9 @@ struct Xhooks {
 	int	    screen;
 	XVisualInfo visual;
 	Window      window;
-	int	    wintype;
+
+	int       wintype;
+	ggi_coord defsize;
 
 	GC       gc;
 	Colormap cmap;
@@ -77,8 +79,6 @@ struct Xhooks {
 #ifdef HAVE_SHM
 	XShmSegmentInfo shminfo[8];	/* Segment info. */
 	int     have_shm;
-	int	shmerror;
-	int	(*oldshmerrorhandler) (Display *, XErrorEvent *);
 #endif
 };
 

@@ -64,7 +64,9 @@ struct Xhooks {
 	int	    screen;
 	XVisualInfo visual;
 	Window      window;
-	int	    wintype;
+
+	int       wintype;
+	ggi_coord defsize;
 
 	GC       gc;
 	Colormap cmap;
