@@ -32,7 +32,7 @@
 
 
 uint32
-GII_levdev_key2label(struct gii_input *inp, __u16 key)
+GII_levdev_key2label(struct gii_input *inp, unsigned short key)
 {
 	uint32 label = GIIK_NIL;
 
