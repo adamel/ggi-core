@@ -76,7 +76,7 @@ static int GGI_xf86dga_setdisplayframe(ggi_visual * vis, int num)
 	vis->d_frame_num = num;
 
 	_ggi_XF86DGASetViewPort(priv->x.display, priv->x.screen,
-				vis->origin_x, LIBGGI_MODE(vis)->virt.y
+				vis->origin_x, LIBGGI_VIRTY(vis)
 				* vis->d_frame_num + vis->origin_y);
 
 	return 0;
