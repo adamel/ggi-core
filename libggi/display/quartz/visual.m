@@ -71,10 +71,10 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	CGAssociateMouseAndMouseCursorPosition (1);
 
 	free(vis->gamma);
-	free(LIBGGI_PRIVATE(vis));
+	free(QUARTZ_PRIV(vis));
 	free(LIBGGI_GC(vis));
 	vis->gamma = NULL;
-	LIBGGI_PRIVATE(vis) = NULL;
+	QUARTZ_PRIV(vis) = NULL;
 	LIBGGI_GC(vis) = NULL;
 
 	return 0;
@@ -100,7 +100,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 
 	/* Allocate descriptor for screen memory */
-	priv = LIBGGI_PRIVATE(vis) = calloc(1,sizeof(ggi_quartz_priv));
+	priv = QUARTZ_PRIV(vis) = calloc(1,sizeof(ggi_quartz_priv));
 	if (!priv) {
 		goto err1;
 	}	/* if */
