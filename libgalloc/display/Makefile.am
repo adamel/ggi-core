@@ -1,3 +1,3 @@
 SUBDIRS = @DISPLAYSUBDIRS@
 
-DIST_SUBDIRS = stubs X fbdev terminfo
+DIST_SUBDIRS = libkgi stubs X fbdev terminfo
