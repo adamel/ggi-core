@@ -274,7 +274,7 @@ int GGI_monotext_fillscreen(ggi_visual *vis)
 	}
 
 	return _ggi_monotextUpdate(vis, 0, 0,
-		LIBGGI_MODE(vis)->virt.x, LIBGGI_MODE(vis)->virt.y);
+		LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 }
 
 

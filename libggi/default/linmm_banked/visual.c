@@ -68,8 +68,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 			__localdfb_len =
 			__localrfb_len =
 			__localwfb_len =
-			(((LIBGGI_MODE(vis)->virt.x
-			   * LIBGGI_MODE(vis)->virt.y)
+			(((LIBGGI_VIRTX(vis) * LIBGGI_VIRTY(vis))
 			  & ~(MMAP_PAGE_SIZE - 1)) + MMAP_PAGE_SIZE);
 
 		GGIDPRINT("afb is this big: %d\n",__localafb_len);
