@@ -4,6 +4,7 @@
    LibGII keyboard definitions
 
    Copyright (C) 1998 Andrew Apted	[andrew@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -40,6 +41,7 @@
 #define GII_KT_FN	0xE1
 #define GII_KT_PAD	0xE2
 #define GII_KT_MOD	0xE3
+#define GII_KT_DEAD	0xE4
 
 /* modifiers */
 
@@ -499,5 +501,25 @@
 #define GIIUC_thorn		0xfe
 #define GIIUC_ydiaeresis	0xff
 #define GIIUC_yumlaut		GIIUC_ydiaeresis
+
+/* Dead keys */
+#define GIIK_DeadRing			GII_KEY(GII_KT_DEAD, 0x00)
+#define GIIK_DeadCaron			GII_KEY(GII_KT_DEAD, 0x01)
+#define GIIK_DeadOgonek			GII_KEY(GII_KT_DEAD, 0x02)
+#define GIIK_DeadIota			GII_KEY(GII_KT_DEAD, 0x03)
+#define GIIK_DeadDoubleAcute		GII_KEY(GII_KT_DEAD, 0x04)
+#define GIIK_DeadBreve			GII_KEY(GII_KT_DEAD, 0x05)
+#define GIIK_DeadAboveDot		GII_KEY(GII_KT_DEAD, 0x06)
+#define GIIK_DeadBelowDot		GII_KEY(GII_KT_DEAD, 0x07)
+#define GIIK_DeadVoicedSound		GII_KEY(GII_KT_DEAD, 0x08)
+#define GIIK_DeadSemiVoicedSound	GII_KEY(GII_KT_DEAD, 0x09)
+
+#define GIIK_DeadAcute			GII_KEY(GII_KT_DEAD, GIIUC_Acute)
+#define GIIK_DeadCedilla		GII_KEY(GII_KT_DEAD, GIIUC_Cedilla)
+#define GIIK_DeadCircumflex		GII_KEY(GII_KT_DEAD, GIIUC_Circumflex)
+#define GIIK_DeadDiaeresis		GII_KEY(GII_KT_DEAD, GIIUC_Diaeresis)
+#define GIIK_DeadGrave			GII_KEY(GII_KT_DEAD, GIIUC_Grave)
+#define GIIK_DeadTilde			GII_KEY(GII_KT_DEAD, GIIUC_Tilde)
+#define GIIK_DeadMacron			GII_KEY(GII_KT_DEAD, GIIUC_Macron)
 
 #endif /* _GII_KEYBOARD_H */
