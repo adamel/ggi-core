@@ -257,6 +257,9 @@ static int GGIexit(ggi_visual *vis, struct ggi_dlhandle *dlh)
 	ggi_tile_priv *priv = TILE_PRIV(vis);
 
 	if (priv->use_db) {
+		if (!(LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
+			MANSYNC_stop(vis);
+		}
 		MANSYNC_deinit(vis);
 	}
 
