@@ -84,6 +84,11 @@ typedef struct monotext_hook
 	ggi_coord accuracy;
 	ggi_coord squish;
 
+	/* framebuffer */
+
+	void *fb_ptr;
+	long  fb_size;
+	
 	/* color info */
 	
 	uint8 *greymap;
