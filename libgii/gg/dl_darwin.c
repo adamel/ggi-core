@@ -57,7 +57,7 @@ static char dlerror_filename[PATH_MAX];
  * defined symbols.  The third function allows the programmer
  * to catch all other link editor errors.
  */
-void ggDarwinErrorUndefined(const char *symbolName)
+static void ggDarwinErrorUndefined(const char *symbolName)
 {
 	/* load a module, where symbolName is defined or
 	 * let the application fail here completely with
@@ -68,7 +68,7 @@ void ggDarwinErrorUndefined(const char *symbolName)
 	return;
 }	/* ggDarwinErrorUndefined */
 
-NSModule ggDarwinErrorMultiple(NSSymbol s, NSModule oldModule, NSModule newModule)
+static NSModule ggDarwinErrorMultiple(NSSymbol s, NSModule oldModule, NSModule newModule)
 {
 	/* get the version of the GGI lib, that
 	 * called ggLoadConfig (or the one in libggi),
@@ -79,7 +79,7 @@ NSModule ggDarwinErrorMultiple(NSSymbol s, NSModule oldModule, NSModule newModul
 	return newModule;
 }	/* ggDarwinErrorMultiple */
 
-void ggDarwinErrorLinkEdit(NSLinkEditErrors errorClass, int errorNumber,
+static void ggDarwinErrorLinkEdit(NSLinkEditErrors errorClass, int errorNumber,
 			const char *fileName, const char *errorString)
 {
 	/* Handle as many errorNumber's as possible and fail
@@ -92,7 +92,7 @@ void ggDarwinErrorLinkEdit(NSLinkEditErrors errorClass, int errorNumber,
 }	/* ggDarwinErrorLinkEdit */
 
 
-void splitstring(const char *filename, char **pathname, char **modulename)
+static void splitstring(const char *filename, char **pathname, char **modulename)
 {
 	char *tmp;
 
