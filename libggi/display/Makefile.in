@@ -1,0 +1,14 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+DLLDIR=$(shell pwd)/dll
+
+SUBDIRS = @DISPLAYSUBDIRS@
+
+include ${top_srcdir}/Makerules
+
+install::
+	$(MKDIRTREE) $(INST_DLL)/display
+	$(INSTALL) $(DLLDIR)/*.$(DLLEXT) $(INST_DLL)/display
