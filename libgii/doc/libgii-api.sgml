@@ -269,7 +269,7 @@ if (my_important_struct->magic != MAGIC) {
 <ParamDef/gii_input_t inp, gii_input_t inp2/
 </FuncPrototype><FuncPrototype>
 <FuncDef/int giiClose/
-<ParamDef/gii_visual_t vis/
+<ParamDef/gii_input_t inp/
 </FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -362,53 +362,6 @@ code.
 
 
 </Para></RefSect1></RefEntry><RefEntry>
-<RefMeta><RefEntryTitle>giiGetSelectFdset</RefEntryTitle><ManVolNum>3gii</ManVolNum><RefMiscInfo/GGI/</RefMeta>
-<RefNameDiv>
-<RefName/giiGetSelectFdset/
-<RefPurpose/get the fdset from an input/
-</RefNameDiv>
-
-<RefSynopsisDiv><FuncSynopsis>
-<FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
-</FuncSynopsisInfo><FuncPrototype>
-<FuncDef/int giiGetSelectFdset/
-<ParamDef/gii_input_t vis, fd_set *readfds, int *haspolled/
-</FuncPrototype></FuncSynopsis></RefSynopsisDiv>
-
-<RefSect1>
-<Title/Description/
-
-<Para>
-<Function/giiGetSelectFdset/ retrieves the file descriptors an input is
-using. This may contain multiple file descriptors, as inputs may be joined
-and some inputs might use multiple sources of input. The descriptors are
-returned in the <Type/fd_set/ (see
-<CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</> for a
-detailed description on how to use this structure). The max_fd (the highest
-fd in the set+1), i.e. the first <Function/select/ argument is the return
-value. A <ReturnValue/0/ indicates the input uses no fds. If the
-<Parameter/haspolled/ argument is not <Symbol/NULL/, the integer it is
-pointing to is filled with a boolean at return, indicating that there are
-polled devices present in the input, and one should call <Function/giiEventPoll/
-from time to time in addition to just monitoring the fds.
-
-</Para><Para>
-The use of <Function/giiGetSelectFdset/ is discouraged for normal user
-programs. It is there for quick porting, but we rather recommend
-to include the other sources you want to monitor as a LibGII
-inputlib. At worst, you can make it send rawdata type events.
-
-</Para></RefSect1><RefSect1>
-<Title/Return value/
-
-<Para>
-<Function/giiGetSelectFdset/ returns the highest fd number in the set + 1
-(!), i.e. the first parameter of <Function/select/. <ReturnValue/0/
-indicates that there are no <Function/select/able devices in the input, and
-negative values indicate an error.
-
-
-</Para></RefSect1></RefEntry><RefEntry>
 
 <RefMeta><RefEntryTitle>giiSetEventMask</RefEntryTitle><ManVolNum>3gii</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
@@ -423,16 +376,16 @@ negative values indicate an error.
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
 </FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int giiSetEventMask/
-<ParamDef/gii_input_t vis, gii_event_mask evm/
+<ParamDef/gii_input_t inp, gii_event_mask evm/
 </FuncPrototype><FuncPrototype>
 <FuncDef/gii_event_mask giiGetEventMask/
-<ParamDef/gii_input_t vis/
+<ParamDef/gii_input_t inp/
 </FuncPrototype><FuncPrototype>
 <FuncDef/int giiAddEventMask/
-<ParamDef/gii_input_t vis, gii_event_mask mask/
+<ParamDef/gii_input_t inp, gii_event_mask mask/
 </FuncPrototype><FuncPrototype>
 <FuncDef/int giiRemoveEventMask/
-<ParamDef/gii_input_t vis, gii_event_mask maskk/
+<ParamDef/gii_input_t inp, gii_event_mask mask/
 </FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -477,13 +430,13 @@ code otherwise.
 <FuncSynopsisInfo>#include &lt;ggi/gii.h&gt;
 </FuncSynopsisInfo><FuncPrototype>
 <FuncDef/int giiEventPoll/
-<ParamDef/gii_input_t vis, gii_event_mask mask, struct timeval *t/
+<ParamDef/gii_input_t inp, gii_event_mask mask, struct timeval *t/
 </FuncPrototype><FuncPrototype>
 <FuncDef/int giiEventRead/
-<ParamDef/gii_input_t vis, gii_event *ev, gii_event_mask mask/
+<ParamDef/gii_input_t inp, gii_event *ev, gii_event_mask mask/
 </FuncPrototype><FuncPrototype>
 <FuncDef/int giiEventSend/
-<ParamDef/gii_input_t vis, gii_event *ev/
+<ParamDef/gii_input_t inp, gii_event *ev/
 </FuncPrototype></FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -493,10 +446,9 @@ code otherwise.
         <Function/giiEventPoll/ waits for specific events to become available on
         an input. This call basically resembles the Unix
 <CiteRefEntry><RefEntryTitle><Function/select/</RefEntryTitle><ManVolNum/2/</> function,
-        though in a more portable manner. It is preferred to add inputs to
-        LibGII instead of using giiGetSelectFdset.
-        This function is given the input to wait on, a mask of events, any of which
-        will terminate the waiting, and a timeout <Parameter/t/, after which the
+        though in a more portable manner. This function is given the input
+        to wait on, a mask of events, any of which will terminate the waiting,
+        and a timeout <Parameter/t/, after which the
         waiting will cease anyway. In case an event arrives, the timeout
         value is updated to the time that would have been remaining.
         So make sure to re-setup this value, when calling

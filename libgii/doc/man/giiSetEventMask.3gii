@@ -8,13 +8,13 @@ giiSetEventMask, giiGetEventMask, giiAddEventMask, ggiRemoveEventMask \- set the
 .SH SYNOPSIS
 .B #include <ggi/gii.h>
 
-.BI "int giiSetEventMask" "(gii_input_t vis, gii_event_mask evm);"
+.BI "int giiSetEventMask" "(gii_input_t inp, gii_event_mask evm);"
 .br
-.BI "gii_event_mask giiGetEventMask" "(gii_input_t vis);"
+.BI "gii_event_mask giiGetEventMask" "(gii_input_t inp);"
 .br
-.BI "int giiAddEventMask" "(gii_input_t vis, gii_event_mask mask);"
+.BI "int giiAddEventMask" "(gii_input_t inp, gii_event_mask mask);"
 .br
-.BI "int giiRemoveEventMask" "(gii_input_t vis, gii_event_mask maskk);"
+.BI "int giiRemoveEventMask" "(gii_input_t inp, gii_event_mask maskk);"
 .br
 .SH DESCRIPTION
 .PP

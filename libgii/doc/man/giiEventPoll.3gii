@@ -8,19 +8,18 @@ giiEventPoll, giiEventRead, giiEventSend \- receive, send and wait for events
 .SH SYNOPSIS
 .B #include <ggi/gii.h>
 
-.BI "int giiEventPoll" "(gii_input_t vis, gii_event_mask mask, struct timeval *t);"
+.BI "int giiEventPoll" "(gii_input_t inp, gii_event_mask mask, struct timeval *t);"
 .br
-.BI "int giiEventRead" "(gii_input_t vis, gii_event *ev, gii_event_mask mask);"
+.BI "int giiEventRead" "(gii_input_t inp, gii_event *ev, gii_event_mask mask);"
 .br
-.BI "int giiEventSend" "(gii_input_t vis, gii_event *ev);"
+.BI "int giiEventSend" "(gii_input_t inp, gii_event *ev);"
 .br
 .SH DESCRIPTION
 .PP
 \fBgiiEventPoll\fP waits for specific events to become available on
 an input. This call basically resembles the Unix
 \fBselect\fP(2) function,
-though in a more portable manner. It is preferred to add inputs to
-LibGII instead of using giiGetSelectFdset.
+though in a more portable manner.
 This function is given the input to wait on, a mask of events, any of which
 will terminate the waiting, and a timeout t, after which the
 waiting will cease anyway. In case an event arrives, the timeout
