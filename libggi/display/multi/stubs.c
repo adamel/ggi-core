@@ -107,16 +107,12 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
 
+	DPRINT("display-multi: GCCHANGED %d\n", mask);
+
 	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
 
 		ggi_gc *gc = LIBGGI_GC(vis);
 		ggi_color tmp;
-
-		if (mask & GGI_GCCHANGED_CLIP) {
-			ggiSetGCClipping(cur->vis, 
-				gc->cliptl.x, gc->cliptl.y,
-				gc->clipbr.x, gc->clipbr.y);
-		}
 
 		if (mask & GGI_GCCHANGED_FG) {
 			GGIunmappixel(vis, gc->fg_color, &tmp);
@@ -126,8 +122,14 @@ void GGIgcchanged(ggi_visual *vis, int mask)
 		
 		if (mask & GGI_GCCHANGED_BG) {
 			GGIunmappixel(vis, gc->bg_color, &tmp);
-			ggiSetGCForeground(cur->vis,
+			ggiSetGCBackground(cur->vis,
 				ggiMapColor(cur->vis, &tmp));
+		}
+
+		if (mask & GGI_GCCHANGED_CLIP) {
+			ggiSetGCClipping(cur->vis, 
+				gc->cliptl.x, gc->cliptl.y,
+				gc->clipbr.x, gc->clipbr.y);
 		}
 	}
 }

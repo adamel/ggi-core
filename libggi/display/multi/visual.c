@@ -69,7 +69,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 		
 		cur = _ggi_malloc(sizeof(MultiVis));
 
-		DPRINT("display-multi: opening sub: %s\n", target);
+		DPRINT("display-multi: opening sub #%d: %s\n", 
+			mm->vis_num+1, target);
 
 		cur->vis = ggiOpen(target, NULL);
 
@@ -152,7 +153,8 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	vis->opcolor->setpalvec=GGIsetpalvec;                                
 	vis->opcolor->getpalvec=GGIgetpalvec;                                
 
-	return GGI_DL_OPDISPLAY;
+	return GGI_DL_OPDISPLAY | GGI_DL_OPCOLOR |
+	       GGI_DL_OP2D | GGI_DL_OPGC;
 }
 
 int GGIdlcleanup(ggi_visual *vis)

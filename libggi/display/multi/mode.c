@@ -42,7 +42,11 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *tm)
 		if (ggiSetMode(cur->vis, tm) != 0) err--;
 	}
 
-	return err;
+	if (err) return err;
+
+	memcpy(LIBGGI_MODE(vis), tm, sizeof(ggi_mode));
+
+	return 0;
 }
 
 int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
