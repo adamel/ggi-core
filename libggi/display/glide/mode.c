@@ -28,8 +28,11 @@
 #include "ggi-dl.h"
 #include "glidevisual.h"
 
-int GGIdoflush(struct glide_hooks *glidehook)
+extern void _GGIfreedbs(ggi_visual *vis);
+
+int GGIflush(ggi_visual *vis)
 {
+	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 
 	DPRINT("buffer = %d, x_start = %d, y_start = %d,",
 	       glidehook->buffer, glidehook->x_start, glidehook->y_start);
@@ -47,124 +50,80 @@ int GGIdoflush(struct glide_hooks *glidehook)
 	return 0;
 }
 
-static const char *_GGIgetmmap(ggi_visual *vis, ggi_mode *mode)
+static int do_getmmap(ggi_visual *vis)
 {
-	int size;
-	const char *cp = NULL;
+	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
+	int size = LIBGGI_FB_SIZE(LIBGGI_MODE(vis));
 	
-	cp = "generic-linear-16";
+	glidehook->data = malloc(size);
 	
-	if(LIBGGI_FB_LINEAR(vis) != NULL)
+	DPRINT("display-glide: fb=%p size=%d\n", glidehook->data, size);
+	
+	if (glidehook->data == NULL)
 	{
-		
-		free(LIBGGI_FB_LINEAR(vis));
-	}
-	
-	size = _ggiSetupMode(vis);
-	if (size <= 0)
-	{
-		
-		return cp;
-	}
-	
-	LIBGGI_FB_LINEAR_SIZE(vis) = size;
-	LIBGGI_FB_LINEAR(vis) = _ggi_malloc(size);
-	
-	if (LIBGGI_FB_LINEAR(vis) == NULL)
-	{
-	
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
-		DPRINT("Failed to mmap a %dK area", size / 1024);
-		return NULL;
-	}
-	
-	return cp;
-}
-
-
-static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
-{
-	int err;
-	const char *name;
-	
-	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
-	
-	name = _GGIgetmmap(vis, mode);
-	if (name == NULL)
-	{
-		
+		fprintf(stderr, "display-glide: Out of memory\n");
 		return -1;
 	}
 	
-	err = (_ggiOpenDL(vis, "generic-stubs", "") == NULL);
-	if (err) 
+	/* Set up direct buffers */
+	
+	_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
+	
+	LIBGGI_PRIVBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_PRIVBUFS(vis)[0]->frame = 0;
+	LIBGGI_PRIVBUFS(vis)[0]->read = glidehook->data;
+	LIBGGI_PRIVBUFS(vis)[0]->write = glidehook->data;
+	LIBGGI_PRIVBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.stride = glidehook->stride_in_bytes;
+	   
+	/* Set up palette */
+	
+	if (GT_SCHEME(LIBGGI_GT(vis)) == GT_PALETTE) 
 	{
-		
-		DPRINT("display-glide: Can't open the generic-stubs library");
+		vis->palette = _ggi_malloc((1 << GT_DEPTH(LIBGGI_GT(vis))) *
+					   sizeof(ggi_color));
 	}
 	
-	err = (_ggiOpenDL(vis, name, "") == NULL);
-	if (err)
-	{
-		
-		DPRINT("display-glide: Can't open the generic-linear-16 library");
-	}
-		
 	return 0;
 }
 
-static struct glide_hooks *glhk;
-
-void _doflush_ALRM(int unused)
+int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	
-	struct itimerval tval = {{0, 0},{0, 0}};
-	signal(SIGALRM, _doflush_ALRM);
-	GGIdoflush(glhk);
-	setitimer(ITIMER_REAL, &tval, NULL);
-}
-
-int GGIflush(ggi_visual *vis)
-{
-
-	if (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)
+	switch(num)
 	{
-	
-		struct itimerval tval = {{0, 0},{0, 0}};
-		signal(SIGALRM, _doflush_ALRM);
-		setitimer(ITIMER_REAL, &tval, NULL);
-	}
-	else
-	{
-	
-		struct itimerval tval = {{0, 0},{0, 50000}};
-		signal(SIGALRM, _doflush_ALRM);
-		setitimer(ITIMER_REAL, &tval, NULL);
+	case 0:
+		strcpy(apiname, "display-glide");
+		strcpy(arguments, "");
+		return 0;
+	case 1:
+		strcpy(apiname, "generic-stubs");
+		strcpy(arguments, "");
+		return 0;
+	case 2:
+		strcpy(apiname, "generic-color");
+		strcpy(arguments, "");
+		return 0;
+	case 3:
+		sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_MODE(vis)->graphtype));
+		strcpy(arguments, "");
+		return 0;
 	}
 	
-	return GGIdoflush((struct glide_hooks *)LIBGGI_PRIVATE(vis));
+	return -1;
 }
 
 		
-
 int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 {
-	struct glide_hooks *glidehook;
+	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
+	char libname[256], libargs[256];
+	int id, err;
 
 	GrScreenResolution_t resolution;
 	
 	if(GGIcheckmode(vis, mode))
 		return -1;
-
-	glidehook = LIBGGI_PRIVATE(vis);
-
-	if (LIBGGI_FB_LINEAR(vis) != NULL) 
-	{
-	      
-		LIBGGI_FB_LINEAR(vis) = NULL;
-		LIBGGI_FB_LINEAR_SIZE(vis) = 0;
-	}
-       
+	
 	glidehook->buffer = GR_BUFFER_FRONTBUFFER;
 	glidehook->x_start = 0;
 	glidehook->y_start = 0;
@@ -201,9 +160,6 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	/* FIXME: Allocate the proper size for the bit depth,
 	** not always 32
 	*/
-	LIBGGI_FB_LINEAR(vis) = (char *)_ggi_malloc(mode->virt.x * mode->virt.y * 32);
-	glidehook->data = LIBGGI_FB_LINEAR(vis);
-	DPRINT("GLIDE: Buffer allocated %p", LIBGGI_FB_LINEAR(vis));
 	
 	if (mode->visible.x == 640 && mode->visible.y == 480)
 	{
@@ -234,12 +190,29 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	grBufferSwap(1);
 	grClipWindow(0,0, (FxU32) mode->visible.x, (FxU32) mode->visible.y);
 
-	GGIdoflush(glhk = glidehook);
-	signal(SIGALRM, _doflush_ALRM);
-	alarm(1);
-	
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
-	return _GGIdomode(vis, mode);
+
+	_ggiZapMode(vis, ~GGI_DL_OPDISPLAY);
+	
+	_GGIfreedbs(vis);
+	
+	if((err = do_getmmap(vis)) != 0) 
+	{
+		return err;
+	}
+
+	for (id = 1; GGIgetapi(vis, id, libname, libargs) == 0; id++)
+	{
+		if (_ggiOpenDL(vis, libname, libargs) == NULL) 
+		{
+			fprintf(stderr, "display-glide: Error opening the "
+				"%s (%s) library\n", libname, libargs);
+			return -1;
+		}
+		DPRINT ("Success in loading %s (%s)\n", libname, libargs);
+	}
+	
+	return 0;
 }
 
 /*
@@ -258,6 +231,12 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 	/* FIXME: There are some hardcoded values here; probably it should
 	   check memory available, etc., as well as being smarter when
 	   resetting GGI_AUTO */
+	
+	if (tm->frames == GGI_AUTO)
+	{
+		tm->frames = 1;
+	}
+	
 
 	if(tm->visible.x==GGI_AUTO) tm->visible.x = 512;
 	if(tm->visible.y==GGI_AUTO) tm->visible.y = 384;

@@ -19,15 +19,25 @@
 */
 
 #include <glide.h>
-#include <sys/ipc.h>
-#include <sys/shm.h>
+#include "ggi-dl.h"
+#include "../mansync/mansync.h"
+
+#define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
+
+#define MANSYNC_init(vis)   GLIDE_PRIV(vis)->opmansync->init(vis)
+#define MANSYNC_deinit(vis) GLIDE_PRIV(vis)->opmansync->deinit(vis)
+#define MANSYNC_start(vis)  GLIDE_PRIV(vis)->opmansync->start(vis)
+#define MANSYNC_stop(vis)   GLIDE_PRIV(vis)->opmansync->stop(vis)
+#define MANSYNC_ignore(vis) GLIDE_PRIV(vis)->opmansync->ignore(vis)
+#define MANSYNC_cont(vis)   GLIDE_PRIV(vis)->opmansync->cont(vis)
 
 struct glide_hooks
 {
-	
 	GrBuffer_t buffer;
 	FxU32 x_start, y_start, width, height;
 	GrLfbSrcFmt_t src_format;
 	FxI32 stride_in_bytes;
 	void *data;
+	int lock;
+	_ggi_opmansync *opmansync;
 };

@@ -60,6 +60,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 	do 
 	{
+//		__NewEvent(&ggievent);
 		
 		ggievent.any.type = 0;
 		
@@ -80,14 +81,13 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 
 		if (ggievent.any.type)
 		{
-			
 			_ggiEvQueueAdd(vis, &ggievent);
 		}
 		
 		evmask = _ggiEvQueueSeen(vis, mask);
-DPRINT("Scooby 1 ");
-	} while (evmask == 0);
-DPRINT("Scooby 2 ");
+		
+	} while (evmask == 0 && t == NULL);
+	
 	return evmask;
 }
 

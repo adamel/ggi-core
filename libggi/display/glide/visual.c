@@ -22,15 +22,39 @@
 #include "glidevisual.h"
 #include "ggi-dl.h"
 
+void _GGIfreedbs(ggi_visual *vis)
+{
+	int i;
+	
+	for (i = LIBGGI_APPLIST(vis)->num - 1; i >= 0; i--)
+	{
+		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
+		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
+	}
+}
+	
+
 int GGIdlinit(ggi_visual *vis, const char *args)
 {
 	struct glide_hooks *glideinfo;
-	DPRINT("GLIDE-lib starting");
 	
+	DPRINT("GLIDE-lib starting\n");
+
+	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
+	LIBGGI_PRIVATE(vis) = glideinfo = _ggi_malloc(sizeof(struct glide_hooks));
+	glideinfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
+
+	if (!_ggiAddDL(vis, "helper-mansync", (char *)glideinfo->opmansync, 0))
+	{
+		fprintf(stderr, "display-glide: Could not load required helper-mansync!\n");
+		return GGI_DL_ERROR;
+	}
+	
+	MANSYNC_init(vis);
+
 	grGlideInit();
 	grSstSelect(0);
 	
-	LIBGGI_PRIVATE(vis) = glideinfo = _ggi_malloc(sizeof(struct glide_hooks));
 	/* Has mode management */
 	vis->opdisplay->flush = GGIflush;
 	vis->opdisplay->getmode = GGIgetmode;
@@ -48,10 +72,11 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	signal(SIGALRM, SIG_IGN);
+	struct glide_hooks *glideinfo = LIBGGI_PRIVATE(vis);
 	
-	if (LIBGGI_FD(vis) > -1)
-		close(LIBGGI_FD(vis));
+	MANSYNC_deinit(vis);
+	
+	_GGIfreedbs(vis);
 	
 	grGlideShutdown();
 	
