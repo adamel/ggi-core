@@ -39,8 +39,7 @@
 __BEGIN_DECLS
 
 /* Exported variables */
-GGAPIVAR uint32 _ggDebugState;
-GGAPIVAR int    _ggDebugSync;
+GGAPIVAR uint32 _ggDebug;
 
 __END_DECLS
 
@@ -49,155 +48,64 @@ __END_DECLS
 
 #define GGDEBUG_CORE		(1<<1)	/*   2 */
 #define GGDEBUG_MISC		(1<<5)	/*  32 */
-#define GGDEBUG_DL		(1<<6)	/*  64 */
-#define GGDEBUG_LOCK		(1<<7)	/* 128 */
-#define GGDEBUG_TASK		(1<<8)	/* 256 */
+#define GGDEBUG_LOCK		(1<<6)	/*  64 */
+#define GGDEBUG_TASK		(1<<7)	/* 128 */
+#define GGDEBUG_BNDL		(1<<8)	/* 256 */
 
-#define GGDEBUG_ALL	0xffffffff
+#define GGDEBUG_ALL	 0x7fffffff
+#define GGDEBUG_SYNC	 0x80000000
+
+#define GGDEBUG_ISSYNC  (_ggDebug&GGDEBUG_SYNC)
 
 #ifdef __GNUC__
 
 #ifdef DEBUG
-#define GGDPRINT(args...)        if (_ggDebugState) { ggDPrintf(_ggDebugSync,"LibGG",args); }
-#define GGDPRINT_CORE(args...)   if (_ggDebugState & GGDEBUG_CORE) { ggDPrintf(_ggDebugSync,"LibGG",args); }
-#define GGDPRINT_MISC(args...)   if (_ggDebugState & GGDEBUG_MISC) { ggDPrintf(_ggDebugSync,"LibGG",args); }
-#define GGDPRINT_DL(args...)   if (_ggDebugState & GGDEBUG_DL) { ggDPrintf(_ggDebugSync,"LibGG",args); }
-#define GGDPRINT_LOCK(args...) if (_ggDebugState & GGDEBUG_LOCK) { ggDPrintf(_ggDebugSync,"LibGG",args); }
-#define GGDPRINT_TASK(args...) if (_ggDebugState & GGDEBUG_TASK) { ggDPrintf(_ggDebugSync,"LibGG",args); }
+#define GGDPRINT(args...)      if (_ggDebug&GGDEBUG_ALL)  ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_CORE(args...) if (_ggDebug&GGDEBUG_CORE) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_MISC(args...) if (_ggDebug&GGDEBUG_MISC) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_LOCK(args...) if (_ggDebug&GGDEBUG_LOCK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_TASK(args...) if (_ggDebug&GGDEBUG_TASK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
+#define GGDPRINT_BNDL(args...) if (_ggDebug&GGDEBUG_BNDL) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
 
 #else /* DEBUG */
-#define GGDPRINT(form,args...)		do{}while(0)
-#define GGDPRINT_CORE(form,args...)	do{}while(0)
-#define GGDPRINT_MISC(form,args...)	do{}while(0)
-#define GGDPRINT_DL(args...)            do{}while(0)
-#define GGDPRINT_LOCK(args...)          do{}while(0)
-#define GGDPRINT_TASK(args...)          do{}while(0)
+#define GGDPRINT(form, args...)       do{}while(0)
+#define GGDPRINT_CORE(form, args...)  do{}while(0)
+#define GGDPRINT_MISC(form, args...)  do{}while(0)
+#define GGDPRINT_LOCK(form, args...)  do{}while(0)
+#define GGDPRINT_TASK(form, args...)  do{}while(0)
+#define GGDPRINT_BNDL(form, args...)  do{}while(0)
 #endif /* DEBUG */
 
 #else /* __GNUC__ */
 
 __BEGIN_DECLS
 
-static inline void GGDPRINT(const char *form,...)
-{
 #ifdef DEBUG
-	if (_ggDebugState) {
-		va_list args;
-
-		fprintf(stderr, "LibGG: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ggDebugSync) fflush(stderr);
-	}
+#define GGDPRINTIF(mask) do {                   \
+    if (_ggDebug & mask) {                      \
+	    va_list args;                       \
+	    fprintf(stderr, "LibGG: ");         \
+	    va_start(args, form);               \
+	    vfprintf(stderr, form, args);       \
+	    va_end(args);                       \
+	    if (GGDEBUG_ISSYNC) fflush(stderr); \
+    }                                           \
+} while(0)
+#else
+#define GGDPRINTIF(mask)  do{}while(0)
 #endif
-}
 
-static inline void GGDPRINT_CORE(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ggDebugState & GGDEBUG_CORE) {
-		va_list args;
+static inline void GGDPRINT(const char *form,...)      { GGDPRINTIF(GGDEBUG_ALL);  }
+static inline void GGDPRINT_CORE(const char *form,...) { GGDPRINTIF(GGDEBUG_CORE); }
+static inline void GGDPRINT_MISC(const char *form,...) { GGDPRINTIF(GGDEBUG_MISC); }
+static inline void GGDPRINT_LOCK(const char *form,...) { GGDPRINTIF(GGDEBUG_LOCK); }
+static inline void GGDPRINT_TASK(const char *form,...) { GGDPRINTIF(GGDEBUG_TASK); }
+static inline void GGDPRINT_BNDL(const char *form,...) { GGDPRINTIF(GGDEBUG_BNDL); }
 
-		fprintf(stderr, "LibGG: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ggDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GGDPRINT_MISC(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ggDebugState & GGDEBUG_MISC) {
-		va_list args;
-
-		fprintf(stderr, "LibGG: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ggDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GGDPRINT_LIBS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ggDebugState & GGDEBUG_LIBS) {
-		va_list args;
-
-		fprintf(stderr, "LibGG: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ggDebugSync) fflush(stderr);
-	}
-#endif
-}
-
-static inline void GGDPRINT_EVENTS(const char *form,...)
-{
-#ifdef DEBUG
-	if (_ggDebugState & GGDEBUG_EVENTS) {
-		va_list args;
-
-		fprintf(stderr, "LibGG: ");
-		va_start(args, form);
-		vfprintf(stderr, form, args);
-		va_end(args);
-		if (_ggDebugSync) fflush(stderr);
-	}
-#endif
-}
+#undef GGDPRINTIF
 
 __END_DECLS
 
 #endif /* __GNUC__ */
-
-
-#ifdef DEBUG
-#define LIBGG_ASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LIBGG:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
-	exit(1); \
-} }
-#define LIBGG_APPASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LIBGG:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
-	exit(1); \
-} }
-#else 
-#define LIBGG_ASSERT(x,str)	do{}while(0)
-#define LIBGG_APPASSERT(x,str)	do{}while(0)
-#endif /* DEBUG */
-
-#ifdef DEBUG
-# define GGD0(x)	x
-#else
-# define GGD0(x)	/* empty */
-#endif
-
-#ifdef GGDLEV
-# if GGDLEV == 1
-#  define GGD1(x)	x
-#  define GGD2(x)	/* empty */
-#  define GGD3(x)	/* empty */
-# elif GGDLEV == 2
-#  define GGD1(x)	x
-#  define GGD2(x)	x
-#  define GGD3(x)	/* empty */
-# elif GGDLEV > 2
-#  define GGD1(x)	x
-#  define GGD2(x)	x
-#  define GGD3(x)	x
-# endif
-#else
-# define GGD1(x)	/* empty */
-# define GGD2(x)	/* empty */
-# define GGD3(x)	/* empty */
-#endif
 
 #endif /* _GGI_INTERNAL_GG_DEBUG_H */
