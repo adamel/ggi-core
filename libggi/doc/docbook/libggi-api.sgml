@@ -143,7 +143,7 @@ a negative error code to indicate errors.  <ReturnValue/Return codes greater tha
 <RefMeta>
 <RefEntryTitle>ggiInit
 <ManVolNum>3ggi
-<RefMiscInfo/LibGGI/
+<RefMiscInfo/GGI/
 </RefMeta>
 
 <RefNameDiv>
@@ -231,7 +231,7 @@ ggiExit();
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiPanic<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiPanic<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiPanic/<RefPurpose/Exit LibGGI programs for fatal
 errors/</RefNameDiv>
 
@@ -312,7 +312,7 @@ the structure directly. It may change without notice.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiOpen<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiOpen<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiOpen/
 <RefName/ggiClose/
@@ -668,7 +668,7 @@ mode.  To get back this mode, you must use <Function/ggiGetMode/.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetMode<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetMode/
 <RefName/ggiCheckMode/
@@ -733,7 +733,7 @@ the current mode on return.
 
 
 <RefEntry>
-<RefMeta><RefEntryTitle>ggiSetGraphMode<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetGraphMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiSetTextMode/
@@ -868,7 +868,7 @@ ggiSetMode(&amp;sug_mode);
 
 <RefEntry ID="ref-ggiParseMode">
 
-<RefMeta><RefEntryTitle>ggiParseMode<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiParseMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiParseMode/<RefPurpose/Parse a text mode-string into
 a mode</RefNameDiv>
 
@@ -948,7 +948,7 @@ For most applications there will be no need for testing
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiPrintMode<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiPrintMode<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiPrintMode/
 <RefName/ggiSPrintMode/
@@ -1016,7 +1016,7 @@ After mode setting frame 0 is active for reading, writing and display.
 
 
 <RefEntry>
-<RefMeta><RefEntryTitle>ggiSetDisplayFrame<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetDisplayFrame<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiSetDisplayFrame/
@@ -1122,7 +1122,7 @@ defined in <XREF LINKEND="pixelformat">.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiMapColor<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiMapColor<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiMapColor/
 <RefName/ggiUnmapPixel/
@@ -1182,7 +1182,7 @@ error code.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetPalette<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetPalette<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetPalette/
 <RefName/ggiGetPalette/
@@ -1234,7 +1234,7 @@ succeed, but the return code will indicate whether there is a readable CLUT.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetGamma<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetGamma<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetGammaMap/
 <RefName/ggiGetGammaMap/
@@ -1403,7 +1403,7 @@ are for text modes only, indicating the parts of the text-mode character.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiGetPixelFormat<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiGetPixelFormat<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiGetPixelFormat/
 <RefPurpose>Get a structure describing the format of a pixelvalue from a
@@ -1441,7 +1441,7 @@ the functions mentioned below), or switch the hardware state efficiently.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetGCForeground<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetGCForeground<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetGCForeground/
 <RefName/ggiGetGCForeground/
@@ -1487,7 +1487,7 @@ error code.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetGCClipping<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetGCClipping<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetGCClipping/
 <RefName/ggiGetGCClipping/
@@ -1599,7 +1599,7 @@ Does the stride need to be an integral byte count?
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDrawPixel<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawPixel<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawPixel/
 <RefName/ggiPutPixel/
@@ -1610,11 +1610,11 @@ Does the stride need to be an integral byte count?
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
 <FuncPrototype>
-<FuncDef/ggiDrawPixel/<ParamDef/ggi_visual_t vis, int x, int y/
+<FuncDef/int ggiDrawPixel/<ParamDef/ggi_visual_t vis, int x, int y/
 <FuncPrototype>
-<FuncDef/ggiPutPixel/<ParamDef/ggi_visual_t vis, int x, int y, ggi_pixel col/
+<FuncDef/int ggiPutPixel/<ParamDef/ggi_visual_t vis, int x, int y, ggi_pixel col/
 <FuncPrototype>
-<FuncDef/ggiGutPixel/<ParamDef/ggi_visual_t vis, int x, int y, ggi_pixel *col/
+<FuncDef/int ggiGutPixel/<ParamDef/ggi_visual_t vis, int x, int y, ggi_pixel *col/
 </FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -1632,7 +1632,7 @@ Any other value indicates an error.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDrawHLine<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawHLine<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawHLine/
 <RefName/ggiPutHLine/
@@ -1643,11 +1643,11 @@ Any other value indicates an error.
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
 <FuncPrototype>
-<FuncDef/ggiDrawHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w/
+<FuncDef/int ggiDrawHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w/
 <FuncPrototype>
-<FuncDef/ggiPutHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w, void *buf/
+<FuncDef/int ggiPutHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w, void *buf/
 <FuncPrototype>
-<FuncDef/ggiGetHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w, void *buf/
+<FuncDef/int ggiGetHLine/<ParamDef/ggi_visual_t vis, int x, int y, int w, void *buf/
 </FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -1675,7 +1675,7 @@ Any other value indicates an error.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDrawVLine<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawVLine<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawVLine/
 <RefName/ggiPutVLine/
@@ -1686,11 +1686,11 @@ Any other value indicates an error.
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
 <FuncPrototype>
-<FuncDef/ggiDrawVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h/
+<FuncDef/int ggiDrawVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h/
 <FuncPrototype>
-<FuncDef/ggiPutVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h, void *buf/
+<FuncDef/int ggiPutVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h, void *buf/
 <FuncPrototype>
-<FuncDef/ggiGetVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h, void *buf/
+<FuncDef/int ggiGetVLine/<ParamDef/ggi_visual_t vis, int x, int y, int h, void *buf/
 </FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -1716,7 +1716,7 @@ Any other value indicates an error.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDrawBox<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawBox<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawBox/
 <RefName/ggiPutBox/
@@ -1727,11 +1727,11 @@ Any other value indicates an error.
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
 <FuncPrototype>
-<FuncDef/ggiDrawBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h/
+<FuncDef/int ggiDrawBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h/
 <FuncPrototype>
-<FuncDef/ggiPutBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h, void *buf/
+<FuncDef/int ggiPutBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h, void *buf/
 <FuncPrototype>
-<FuncDef/ggiGetBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h, void *buf/
+<FuncDef/int ggiGetBox/<ParamDef/ggi_visual_t vis, int x, int y, int w, int h, void *buf/
 </FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -1757,7 +1757,7 @@ Any other value indicates an error.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiFillscreen<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiFillscreen<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiFillscreen/
 <RefPurpose>Fills the entire virtual screen
@@ -1765,7 +1765,7 @@ Any other value indicates an error.
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/ggiFillscreen/<ParamDef/ggi_visual_t vis/
+<FuncPrototype><FuncDef/int ggiFillscreen/<ParamDef/ggi_visual_t vis/
 </FuncSynopsis></RefSynopsisDiv>
 
 <RefSect1>
@@ -1784,7 +1784,7 @@ Any other value indicates an error.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDrawLine<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDrawLine<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDrawLine/
 <RefPurpose>Draw a line on a visual
@@ -1792,7 +1792,7 @@ Any other value indicates an error.
 
 <RefSynopsisDiv><FuncSynopsis>
 <FuncSynopsisInfo>#include &lt;ggi/ggi.h&gt;
-<FuncPrototype><FuncDef/ggiDrawLine/
+<FuncPrototype><FuncDef/int ggiDrawLine/
 <ParamDef/ggi_visual_t vis, int x, int y, int xe, int ye/
 </FuncSynopsis></RefSynopsisDiv>
 
@@ -2027,7 +2027,7 @@ pixels for pixel-linear buffers.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiDBGetBuffer<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiDBGetBuffer<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiDBGetNumBuffers/
 <RefName/ggiDBGetBuffer/
@@ -2158,7 +2158,7 @@ for(i = 0; i < numbufs; i++)
 <Title/Miscellaneous functions/
 
 <RefEntry>
-<RefMeta><RefEntryTitle>ggiSetFlags<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetFlags<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiSetFlags/
@@ -2257,7 +2257,7 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 
 
 <RefEntry>
-<RefMeta><RefEntryTitle>ggiFlush<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiFlush<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
 <RefName/ggiFlush/<RefPurpose>Flush all pending output
@@ -2290,7 +2290,7 @@ No meaningful return value.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiCopyBox<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiCopyBox<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiCopyBox/<RefPurpose/Copy a rectangular area/</RefNameDiv>
 
 <RefSynopsisDiv><FuncSynopsis>
@@ -2325,7 +2325,7 @@ not the same as the write frame.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiCrossBlit<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiCrossBlit<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiCrossBlit/<RefPurpose/Copy a rectangular area
 between two visuals/</RefNameDiv>
 
@@ -2371,7 +2371,7 @@ This function does not perform stretching.
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiSetOrigin<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiSetOrigin<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiSetOrigin/
 <RefName/ggiGetOrigin/
@@ -2405,6 +2405,7 @@ Note that this call takes <Emphasis/dot/ coordinates, not <Emphasis/pixel/
 coordinates as the drawing primitives do. This makes a difference in text
 mode.
 
+<Para>
 <Function/ggiGetOrigin/ gets the current top-left corner of the displayed
 area into (<Parameter/x/, <Parameter/y/).
 
@@ -2455,7 +2456,7 @@ the <StructField/dpp/ member of <StructName/ggi_mode/.)
 
 <RefEntry>
 
-<RefMeta><RefEntryTitle>ggiPutc<ManVolNum>3ggi<RefMiscInfo/LibGGI/</RefMeta>
+<RefMeta><RefEntryTitle>ggiPutc<ManVolNum>3ggi<RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
 <RefName/ggiPutc/
 <RefName/ggiPuts/
@@ -2477,6 +2478,7 @@ the <StructField/dpp/ member of <StructName/ggi_mode/.)
 <Function/ggiPutc/ puts a single character on a graphical visual. This is only a very simple
 routine using a fixed-width font.
 
+<Para>
 <Function/ggiPuts/ puts multiple characters (of a <Symbol/NULL/-terminated
 string) at once. No special handling is applied to control
 characters like CR or LF. You will see the associated glyph being displayed,
