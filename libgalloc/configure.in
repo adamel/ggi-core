@@ -257,7 +257,7 @@ AC_SUBST(static_libdir)
 AC_SUBST(static_sysconfdir)
 AC_DEFINE_UNQUOTED(GALLOCTAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GALLOCPATHTAG,"$PATHTAG")
-AC_DEFINE_UNQUOTED(GALLOCCONFFILE,"$PATHTAG$static_sysconfdir/ggi_subdir/$galloc_conffile")
+AC_DEFINE_UNQUOTED(GALLOCCONFFILE,"$PATHTAG$static_sysconfdir/$(ggi_subdir)/$galloc_conffile")
 
 AM_CONFIG_HEADER(config.h)
 
