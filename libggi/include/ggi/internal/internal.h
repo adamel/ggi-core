@@ -8,8 +8,8 @@ struct ggi_directbuffer;
 typedef struct ggi_visual *ggi_visual_t;
 typedef struct ggi_dlhandle *ggi_lib_id;
 
-#include "debug.h"
-#include "structs.h"
+#include <ggi/internal/debug.h>
+#include <ggi/internal/structs.h>
 
 #ifdef _WIN32
 #define CHAR_DIRDELIM '\\'
