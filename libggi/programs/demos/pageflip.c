@@ -34,6 +34,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <ggi/ggi.h>
 
 ggi_color black  = { 0x0000, 0x0000, 0x0000 };
