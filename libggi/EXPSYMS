@@ -62,9 +62,6 @@ ggiGetGammaMap
 ggiSetGammaMap
 
 ggiSetOrigin
-ggiSetSplitline
-ggiGetRayPos 
-ggiWaitRayPos
 
 _ggiDrawPixel
 _ggiDrawHLine
@@ -96,3 +93,7 @@ ggiEventRead
 ggiDBGetBuffer
 ggiDBGetLayout
 ggiDBGetPLB
+
+ggiGetAPI
+
+_ggiAddDL
