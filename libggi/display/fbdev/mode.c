@@ -621,11 +621,6 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 	
-	if (mode->frames > 1) {
-		mode->frames = 1;
-		err--;
-	}
-
 
 	/* Now use FB_ACTIVATE_TEST to let the framebuffer driver check
 	 * & upgrade the mode.  !!! IMPLEMENT ME
