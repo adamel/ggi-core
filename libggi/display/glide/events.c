@@ -1,17 +1,21 @@
-/* ---------------------------------------------------------------------------
-** LibGGI GLIDE target - Event handling
-** ---------------------------------------------------------------------------
-** Copyright (C) 1997, Jon Taylor <taylorj@ecs.csus.edu>
-**
-** This library is free software; you can redistribute it and/or
-** modify it under the terms of the GNU Library General Public
-** License as published by the Free Software Foundation; either
-** version 2 of the License, or (at your option) any later version.
-**
-** You should have received a copy of the GNU Library General Public
-** License along with this library; if not, write to the Free
-** Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-** ---------------------------------------------------------------------------
+/* 
+   LibGGI GLIDE target - Event handling
+
+   Copyright (C) 1997-1998 Jon Taylor	[taylorj@ecs.csus.edu]
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
 #include <sys/time.h>
@@ -40,36 +44,26 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	ggi_event_mask evmask;
 	ggi_event ggievent;
 
-	DPRINT("GGIeventpoll(%p,0x%.8x", vis, mask);
-	if (t == NULL) 
-	{
-		
-		DPRINT(",NULL)");
-	} else 
-	{
-		
-		DPRINT(",{%d,%d})", t->tv_sec, t->tv_usec);
+	if (t==NULL) {
+		DPRINT_EVENTS("glide: GGIeventpoll(%p, 0x%.8x, NULL)\n",
+			      vis,mask);
+	} else {
+		DPRINT_EVENTS("glide: GGIeventpoll(%p, 0x%.8x, {%d,%d})\n",
+			      vis,mask, t->tv_sec,t->tv_usec);
 	}
 
 	evmask = _ggiEvQueueSeen(vis, mask);
-	if (evmask != 0)
-	{
-	
-		return evmask;
-	}
+	if (evmask != 0) return evmask;
 
-	do 
-	{
+	do {
 //		__NewEvent(&ggievent);
 		
 		ggievent.any.type = 0;
 		
-		if (!lin_kbhit) 
-//		    && t &&
-//		    (t->tv_sec < 0 || (t->tv_sec == 0 && t->tv_usec == 0)))
-		    break;
+		/* FIXME! Timeout's aren't possble here! */
+		if (!lin_kbhit() && t != NULL)	break;
 		
-		while (!lin_kbhit());
+		while (!lin_kbhit()) ;
 		c = lin_getch();
 		DPRINT("got event %d", c);
 
@@ -80,10 +74,7 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis, ggi_event_mask mask,
 		ggievent.key.code = c;
 		EV_TIMESTAMP(&ggievent);
 
-		if (ggievent.any.type)
-		{
-			_ggiEvQueueAdd(vis, &ggievent);
-		}
+		_ggiEvQueueAdd(vis, &ggievent);
 		
 		evmask = _ggiEvQueueSeen(vis, mask);
 		

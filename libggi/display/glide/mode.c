@@ -1,17 +1,22 @@
-/* ---------------------------------------------------------------------------
-** LibGGI GLIDE target - Mode handling
-** ---------------------------------------------------------------------------
-** Copyright (C) 1997, Jon Taylor <taylorj@ecs.csus.edu>
-**
-** This library is free software; you can redistribute it and/or
-** modify it under the terms of the GNU Library General Public
-** License as published by the Free Software Foundation; either
-** version 2 of the License, or (at your option) any later version.
-**
-** You should have received a copy of the GNU Library General Public
-** License along with this library; if not, write to the Free
-** Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-** ---------------------------------------------------------------------------
+/* 
+   LibGGI GLIDE target - Mode management.
+
+   Copyright (C) 1997-1998 Jon Taylor	[taylorj@ecs.csus.edu]
+   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
 #include <stdio.h>
@@ -34,12 +39,12 @@ int GGIflush(ggi_visual *vis)
 {
 	struct glide_hooks *glidehook = LIBGGI_PRIVATE(vis);
 
-	DPRINT("buffer = %d, x_start = %d, y_start = %d,",
-	       glidehook->buffer, glidehook->x_start, glidehook->y_start);
-	DPRINT("src_format = %d, width = %d, height = %d,",
-	       glidehook->src_format, glidehook->width, glidehook->height);
-	DPRINT("stride_in_bytes = %d, data = %p",
-	       glidehook->stride_in_bytes, glidehook->data);
+	DPRINT_MISC("buffer = %d, x_start = %d, y_start = %d\n"
+		    "  src_format = %d, width = %d, height = %d,\n"
+		    "  stride_in_bytes = %d, data = %p\n", 
+		    glidehook->buffer, glidehook->x_start, glidehook->y_start, 
+		    glidehook->src_format, glidehook->width, glidehook->height, 
+		    glidehook->stride_in_bytes, glidehook->data);
 	
 	
 	grLfbWriteRegion(glidehook->buffer, glidehook->x_start, 
@@ -67,14 +72,16 @@ static int do_getmmap(ggi_visual *vis)
 	
 	/* Set up direct buffers */
 	
-	_ggi_db_add_buffer(LIBGGI_PRIVLIST(vis), _ggi_db_get_new());
+	_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
 	
-	LIBGGI_PRIVBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-	LIBGGI_PRIVBUFS(vis)[0]->frame = 0;
-	LIBGGI_PRIVBUFS(vis)[0]->read = glidehook->data;
-	LIBGGI_PRIVBUFS(vis)[0]->write = glidehook->data;
-	LIBGGI_PRIVBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_PRIVBUFS(vis)[0]->buffer.plb.stride = glidehook->stride_in_bytes;
+	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+	LIBGGI_APPBUFS(vis)[0]->frame = 0;
+	LIBGGI_APPBUFS(vis)[0]->read = glidehook->data;
+	LIBGGI_APPBUFS(vis)[0]->write = glidehook->data;
+	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
+		= glidehook->stride_in_bytes;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 	   
 	/* Set up palette */
 	
@@ -124,41 +131,64 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	if(GGIcheckmode(vis, mode))
 		return -1;
 	
+	MANSYNC_ignore(vis);
+
 	glidehook->buffer = GR_BUFFER_FRONTBUFFER;
 	glidehook->x_start = 0;
 	glidehook->y_start = 0;
 	glidehook->width = mode->visible.x;
 	glidehook->height = mode->visible.y;
 	
-	switch(mode->graphtype)
-	{
-	
-		case GT_15BIT:
+	/* Fill in ggi_pixelformat */
+	memset(LIBGGI_PIXFMT(vis), 0, sizeof(ggi_pixelformat));
+	LIBGGI_PIXFMT(vis)->depth=GT_DEPTH(mode->graphtype);
+	LIBGGI_PIXFMT(vis)->size=GT_SIZE(mode->graphtype);
+
+	switch(mode->graphtype)	{
+	case GT_15BIT:
+		LIBGGI_PIXFMT(vis)->blue_mask  = ((1<<5)-1);
+		LIBGGI_PIXFMT(vis)->green_mask = ((1<<5)-1)<<5;
+		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+5);
+
 		glidehook->src_format = GR_LFB_SRC_FMT_555;
-		glidehook->stride_in_bytes = mode->visible.x * 2;
+		glidehook->stride_in_bytes = mode->virt.x * 2;
 		break;
 		
-		case GT_16BIT:
+	case GT_16BIT:
+		LIBGGI_PIXFMT(vis)->blue_mask  = ((1<<5)-1);
+		LIBGGI_PIXFMT(vis)->green_mask = ((1<<6)-1)<<5;
+		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<5)-1)<<(5+6);
+
 		glidehook->src_format = GR_LFB_SRC_FMT_565;
-		glidehook->stride_in_bytes = mode->visible.x * 2;
+		glidehook->stride_in_bytes = mode->virt.x * 2;
 		break;
+		
+	case GT_24BIT:
+		LIBGGI_PIXFMT(vis)->blue_mask  = ((1<<8)-1);
+		LIBGGI_PIXFMT(vis)->green_mask = ((1<<8)-1)<<8;
+		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
-		case GT_24BIT:
 		glidehook->src_format = GR_LFB_SRC_FMT_8888;
-		glidehook->stride_in_bytes = mode->visible.x * 2;
+		glidehook->stride_in_bytes = mode->virt.x * 3;
 		break;
+		
+	case GT_32BIT:
+		LIBGGI_PIXFMT(vis)->blue_mask  = ((1<<8)-1);
+		LIBGGI_PIXFMT(vis)->green_mask = ((1<<8)-1)<<8;
+		LIBGGI_PIXFMT(vis)->red_mask   = ((1<<8)-1)<<(8+8);
 
-		case GT_32BIT:
 		glidehook->src_format = GR_LFB_SRC_FMT_8888;
-		glidehook->stride_in_bytes = mode->visible.x * 2;
+		glidehook->stride_in_bytes = mode->virt.x * 4;
 		break;
-		default:
+	default:
 		DPRINT("Illegal mode!");
 		return GGI_DL_ERROR;
 	}
 	
 	/* FIXME: Allocate the proper size for the bit depth,
 	** not always 32
+	**
+	** HUH??? /Marcus
 	*/
 	
 	if (mode->visible.x == 640 && mode->visible.y == 480)
@@ -214,6 +244,8 @@ int GGIsetmode(ggi_visual *vis, ggi_mode *mode)
 	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
+	MANSYNC_cont(vis);
+
 	return 0;
 }
 
@@ -224,40 +256,42 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 {
 	int err = 0;
 
-	if (vis == NULL)
-	{
-		DPRINT("Visual==NULL\n");
-		return -1;
-	}
+	LIBGGI_APPASSERT(vis != NULL, "glide: Visual NULL in GGIcheckmode");
 
 	/* FIXME: There are some hardcoded values here; probably it should
 	   check memory available, etc., as well as being smarter when
 	   resetting GGI_AUTO */
 	
-	if (tm->frames == GGI_AUTO)
-	{
+	if (tm->frames != 1) {
 		tm->frames = 1;
+		if (tm->frames != GGI_AUTO) {
+			err = -1;
+		}
 	}
-	
 
-	if(tm->visible.x==GGI_AUTO) tm->visible.x = 512;
-	if(tm->visible.y==GGI_AUTO) tm->visible.y = 384;
+	if (tm->visible.x == GGI_AUTO) tm->visible.x = 512;
+	if (tm->visible.y == GGI_AUTO) tm->visible.y = 384;
 
 	if(!(	(tm->visible.x == 512 && tm->visible.y == 384) ||
 		(tm->visible.x == 640 && tm->visible.y == 480) ||
-		(tm->visible.x == 800 && tm->visible.y == 600)))
-	{
+		(tm->visible.x == 800 && tm->visible.y == 600))) {
 		tm->visible.x = 512;
 		tm->visible.y = 384;
 		err = -1;
 	}
 
-	if(tm->virt.x < tm->visible.x) {
+	if (tm->virt.x == GGI_AUTO) {
+		tm->virt.x = tm->visible.x;
+	}
+	if (tm->virt.y == GGI_AUTO) {
+		tm->virt.y = tm->visible.y;
+	}	
+
+	if (tm->virt.x < tm->visible.x) {
 		tm->virt.x = tm->visible.x;
 		err = -1;
 	}
-
-	if(tm->virt.y < tm->visible.y) {
+	if (tm->virt.y < tm->visible.y) {
 		tm->virt.y = tm->visible.y;
 		err = -1;
 	}
@@ -267,13 +301,73 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
                 { err = -1; }
         tm->dpp.x = tm->dpp.y = 1;
 
-	switch(tm->graphtype) {
-		case GT_15BIT:
-		case GT_16BIT:
-		case GT_24BIT:
-		case GT_32BIT: break;
-		case GGI_AUTO: tm->graphtype=GT_16BIT; break;
-		default: tm->graphtype=GT_16BIT; err = -1;
+	if (GT_SCHEME(tm->graphtype) != GT_TRUECOLOR
+	    && GT_SCHEME(tm->graphtype) != GT_AUTO) {
+		err = -1;
+	}
+	GT_SETSCHEME(tm->graphtype, GT_TRUECOLOR);
+	if (GT_SUBSCHEME(tm->graphtype) != 0
+	    && GT_SUBSCHEME(tm->graphtype) != GT_AUTO) {
+		err = -1;
+	}
+	GT_SETSUBSCHEME(tm->graphtype, 0);
+
+	/* FIXME!
+	   Could someone please come up with a nice way to handle
+	   SIZE/DEPTH properly...
+	*/
+	switch (GT_DEPTH(tm->graphtype)) {
+	case 15:
+	case 16:
+		if (GT_SIZE(tm->graphtype) != 16
+		    && GT_SIZE(tm->graphtype) != GT_AUTO) {
+			err = -1;
+		}
+		GT_SETSIZE(tm->graphtype, 16);
+		break;
+	case 24:
+		if (GT_SIZE(tm->graphtype) != 24
+		    && GT_SIZE(tm->graphtype) != 32
+		    && GT_SIZE(tm->graphtype) != GT_AUTO) {
+			err = -1;
+		}
+		GT_SETSIZE(tm->graphtype, 32);
+		break;
+	case GT_AUTO:
+		break;
+	default:
+		GT_SETDEPTH(tm->graphtype, GT_AUTO);
+		err = -1;
+		break;
+	}
+	switch (GT_SIZE(tm->graphtype)) {
+	case 16:
+		if (GT_DEPTH(tm->graphtype) != 15
+		    && GT_DEPTH(tm->graphtype) != 16
+		    && GT_DEPTH(tm->graphtype) != GT_AUTO) {
+			err = -1;
+		}
+		GT_SETDEPTH(tm->graphtype, 16);
+		break;
+	case 24:
+	case 32:
+		if (GT_DEPTH(tm->graphtype) != 24
+		    && GT_DEPTH(tm->graphtype) != GT_AUTO) {
+			err = -1;
+		}
+		GT_SETDEPTH(tm->graphtype, 24);
+		break;
+	case GT_AUTO:
+		break;
+	default:
+		GT_SETSIZE(tm->graphtype, GT_AUTO);
+		err = -1;
+		break;
+	}
+	if (GT_DEPTH(tm->graphtype) == GT_AUTO) {
+		tm->graphtype = GT_16BIT;
+	} else if (GT_SIZE(tm->graphtype) == GT_AUTO) {
+		GT_SETSIZE(tm->graphtype, (GT_DEPTH(tm->graphtype)+1)&~8);
 	}
 
         return err;
@@ -284,14 +378,7 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *tm)
 */
 int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 {
-	
-	DPRINT("In GGIgetmode(%p,%p)", vis, tm);
-	
-	if (vis == NULL)
-	{
-		
-		return -1;
-	}
+	LIBGGI_APPASSERT(vis != NULL, "glide: GGIgetmode: Visual == NULL");
 	
 	/* We assume the mode in the visual to be OK 
 	*/
@@ -306,5 +393,8 @@ int GGIgetmode(ggi_visual *vis, ggi_mode *tm)
 int GGIsetflags(ggi_visual *vis,ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis)=flags;
+
+	MANSYNC_SETFLAGS(vis,flags);
+
 	return 0;
 }

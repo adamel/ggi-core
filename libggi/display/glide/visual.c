@@ -1,17 +1,21 @@
-/* --------------------------------------------------------------------------- 
-** LibGGI GLIDE target
-** ---------------------------------------------------------------------------
-** Copyright (C) 1997, Jon Taylor <taylorj@ecs.csus.edu>
-**
-** This library is free software; you can redistribute it and/or
-** modify it under the terms of the GNU Library General Public
-** License as published by the Free Software Foundation; either
-** version 2 of the License, or (at your option) any later version.
-**
-** You should have received a copy of the GNU Library General Public
-** License along with this library; if not, write to the Free
-** Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
-** ---------------------------------------------------------------------------
+/* 
+   LibGGI GLIDE target
+
+   Copyright (C) 1997-1998 Jon Taylor	[taylorj@ecs.csus.edu]
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public
+   License along with this library; if not, write to the Free
+   Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
 #include <unistd.h>
@@ -25,9 +29,13 @@
 void _GGIfreedbs(ggi_visual *vis)
 {
 	int i;
+	int first = LIBGGI_APPLIST(vis)->first_targetbuf;
+	int last = LIBGGI_APPLIST(vis)->last_targetbuf;
 	
-	for (i = LIBGGI_APPLIST(vis)->num - 1; i >= 0; i--)
-	{
+	if (first < 0) {
+		return;
+	}
+	for (i = (last - first); i >= 0; i--) {
 		_ggi_db_free(LIBGGI_APPBUFS(vis)[i]);
 		_ggi_db_del_buffer(LIBGGI_APPLIST(vis), i);
 	}
@@ -53,6 +61,10 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	
 	MANSYNC_init(vis);
 
+	/* Prevent 3DFX splash-screen from being displayed */
+	if (getenv("FX_GLIDE_NO_SPLASH") == NULL)
+		setenv("FX_GLIDE_NO_SPLASH", "1", 0);
+
 	grGlideInit();
 	grSstSelect(0);
 	
@@ -73,12 +85,25 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
+	struct glide_hooks *glideinfo = LIBGGI_PRIVATE(vis);
+
 	MANSYNC_deinit(vis);
-	
+
+	LIBGGI_ASSERT(glideinfo != NULL,
+		      "glide: Visual NULL in GGIdlcleanup!");
+
 	_GGIfreedbs(vis);
+	free(glideinfo->opmansync);
+	free(glideinfo);
+
+	free(LIBGGI_GC(vis));
 	
 	grGlideShutdown();
-	
+
+#ifdef ALWAYS_SEGFAULT_ON_EXIT
+	if(!_ggiDebugState)
+		signal(SIGSEGV,_exit);
+#endif
 	return 0;
 }
 
