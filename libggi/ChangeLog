@@ -1,3 +1,286 @@
+2004-05-29 09:58  cegger
+
+	* ggi/Makefile.am: bump version for 2.0.5 release
+
+2004-05-29 08:54  cegger
+
+	* doc/man/: cube3d.1, display-aa.7, display-dga.7,
+	display-directx.7, display-fbdev.7, display-file.7,
+	display-glide.7, display-memory.7, display-monotext.7,
+	display-multi.7, display-palemu.7, display-sub.7,
+	display-svgalib.7, display-tele.7, display-tile.7,
+	display-trueemu.7, display-vcsa.7, display-vgl.7, display-x.7,
+	ggiCheckMode.3, ggiCopyBox.3, ggiCrossBlit.3, ggiDBGetNumBuffers.3,
+	ggiDrawBox.3, ggiDrawHLine.3, ggiDrawLine.3, ggiDrawPixel.3,
+	ggiDrawVLine.3, ggiEventSend.3, ggiFillscreen.3, ggiFlush.3,
+	ggiGetGamma.3, ggiGetInput.3, ggiGetPixelFormat.3, ggiGetc.3,
+	ggiInit.3, ggiJoinInputs.3, ggiMapColor.3, ggiOpen.3, ggiPanic.3,
+	ggiParseMode.3, ggiPutc.3, ggiResourceAcquire.3,
+	ggiSetColorfulPalette.3, ggiSetDisplayFrame.3, ggiSetFlags.3,
+	ggiSetGCClipping.3, ggiSetGCForeground.3, ggiSetMode.3,
+	ggiSetOrigin.3, ggiSetPalette.3, ggi_color.3, ggi_directbuffer.3,
+	ggi_mode.3, ggi_pixelformat.3, ggiteleserver.1, libggi.7,
+	monitest.1: regeneration
+
+2004-05-29 08:48  cegger
+
+	* doc/libggi-functions.txt: pull up revisions 1.9-1.10:
+	
+	note in documentation that ggi?PrintMode does not add a trailing
+	newline
+
+2004-05-27 21:06  cegger
+
+	* ltmain.sh: 
+	pull up revisions 1.11-1.12:
+	
+	sync with new versions from tools/buildframework/
+	
+	library dependecies are now handled correctly.
+
+2004-05-22 11:15  cegger
+
+	* programs/demos/cube3d.c: pull up revisions 1.4-1.5:
+	
+	execlp() takes (void *)NULL as an argument, fixes 64bit issues
+
+2004-05-22 09:05  cegger
+
+	* doc/man/: cube3d.1, display-aa.7, display-dga.7,
+	display-directx.7, display-fbdev.7, display-file.7,
+	display-glide.7, display-memory.7, display-monotext.7,
+	display-multi.7, display-palemu.7, display-sub.7,
+	display-svgalib.7, display-tele.7, display-tile.7,
+	display-trueemu.7, display-vcsa.7, display-vgl.7, display-x.7,
+	ggiCheckMode.3, ggiCopyBox.3, ggiCrossBlit.3, ggiDBGetNumBuffers.3,
+	ggiDrawBox.3, ggiDrawHLine.3, ggiDrawLine.3, ggiDrawPixel.3,
+	ggiDrawVLine.3, ggiEventSend.3, ggiFillscreen.3, ggiFlush.3,
+	ggiGetGamma.3, ggiGetInput.3, ggiGetPixelFormat.3, ggiGetc.3,
+	ggiInit.3, ggiJoinInputs.3, ggiMapColor.3, ggiOpen.3, ggiPanic.3,
+	ggiParseMode.3, ggiPutc.3, ggiResourceAcquire.3,
+	ggiSetColorfulPalette.3, ggiSetDisplayFrame.3, ggiSetFlags.3,
+	ggiSetGCClipping.3, ggiSetGCForeground.3, ggiSetMode.3,
+	ggiSetOrigin.3, ggiSetPalette.3, ggi_color.3, ggi_directbuffer.3,
+	ggi_mode.3, ggi_pixelformat.3, ggiteleserver.1, libggi.7,
+	monitest.1: regeneration
+
+2004-05-17 23:47  cegger
+
+	* programs/check/showaccel2.c: pull up revisions 1.4-1.7:
+	
+	rev 1.5: - occasionally print counters in the headline - don't draw
+	over headline - use a pipe to pass result for calculating ratio -
+	remove superfluous whitespace
+	
+	rev 1.6: - just cleanup if setting a simple mode failed
+	
+	rev 1.7: - initialize cnt
+
+2004-05-17 07:47  cegger
+
+	* programs/demos/wrap.c: pull up revisions 1.8-1.9:
+	
+	execlp() takes (void *)NULL as an argument, fixes 64bit issue
+
+2004-05-16 17:56  cegger
+
+	* programs/check/cbconsist.c: 
+	pull up revisions 1.12-1.13:
+	
+	opterr, optarg and optopt are defined in <unistd.h>, unless there's
+	a <getopt.h>
+
+2004-05-16 16:45  cegger
+
+	* doc/man/: cube3d.1, display-aa.7, display-dga.7,
+	display-directx.7, display-fbdev.7, display-file.7,
+	display-glide.7, display-memory.7, display-monotext.7,
+	display-multi.7, display-palemu.7, display-sub.7,
+	display-svgalib.7, display-tele.7, display-tile.7,
+	display-trueemu.7, display-vcsa.7, display-vgl.7, display-x.7,
+	ggiCheckMode.3, ggiCopyBox.3, ggiCrossBlit.3, ggiDBGetNumBuffers.3,
+	ggiDrawBox.3, ggiDrawHLine.3, ggiDrawVLine.3, ggiFlush.3,
+	ggiGetGamma.3, ggiGetInput.3, ggiGetPixelFormat.3, ggiGetc.3,
+	ggiInit.3, ggiJoinInputs.3, ggiMapColor.3, ggiOpen.3, ggiPanic.3,
+	ggiParseMode.3, ggiPutc.3, ggiResourceAcquire.3,
+	ggiSetDisplayFrame.3, ggiSetFlags.3, ggiSetGCClipping.3,
+	ggiSetGCForeground.3, ggiSetMode.3, ggiSetOrigin.3,
+	ggiSetPalette.3, ggi_color.3, ggi_directbuffer.3, ggi_mode.3,
+	ggiteleserver.1, libggi.7, monitest.1: regenerate manpages
+
+2004-05-11 07:21  cegger
+
+	* configure.in: pull up revision 1.117-1.118:
+	
+	detect broken dga support on e.g. XFree86 3.x
+
+2004-05-02 09:02  cegger
+
+	* configure.in: pull up revisions 1.107-1.108 and 1.112-1.113:
+	
+	- kill configure 'present but not compiled' warnings on cygwin (rev
+	1.107-1.108) - clean check for vgl.h requires <sys/fbio.h> as
+	default include. Fixes configure   warnings on FreeBSD, when the
+	configure script has been generated   with autoconf 2.5x (rev
+	1.112-1.113)
+
+2004-05-01 23:42  cegger
+
+	* display/X/mode.c: pull up revisions 1.25-1.26:
+	
+	Focus pulling fix.  Key focus should no longer get lost, when the
+	mouse is NOT over the window.
+
+2004-05-01 07:33  cegger
+
+	* .cvsignore: pull up revisions 1.1-1.2:
+	
+	ignore autom4te.cache
+
+2004-04-30 22:09  cegger
+
+	* include/ggi/internal/internal.h: pull up revision 1.5-1.6:
+	
+	add LIBGGI_EXT_CHECK() macro. This easily lets check extensions for
+	extensions attached onto a visual.
+
+2004-03-03 21:46  cegger
+
+	* configure.in: pull up revisions 1.110-1.111:
+	
+	Patch from Martin Albert:
+	
+	This fix keeps libggi/configure from doing the Wrong Thing by
+	possibly assigning to CxxFLAGS=-I<empty here>
+
+2004-03-03 01:21  cegger
+
+	* default/linear_16/crossblit.c: pull up revisions 1.8-1.13:
+	
+	- specify 64bit constants explicitely as long long (rev 1.8-1.9) -
+	make this file compile with gcc 3.x (rev 1.9-1.12) - bugfix: don't
+	read access past end of buffer (rev 1.12-1.13)
+
+2004-02-23 11:21  cegger
+
+	* doc/libggi-libraries.txt: pull up revisions 1.7-1.8:
+	
+	better formating for examples
+	
+	Note, backed out change of the 'See Also' section as -current
+	doesn't reflect -stable tree
+
+2004-02-14 01:31  cegger
+
+	* ltmain.sh: pull up revisions 1.10-1.11:
+	
+	merge libgii's libtool update
+	
+	ltmain.sh (revisions 1.11-1.13) m4/ltdl.m4 (revision 1.3)
+	m4/libtool.m4 (revision 1.10)
+
+2004-02-14 01:28  cegger
+
+	* m4/ltdl.m4: pull up revisions 1.2-1.3:
+	
+	merge libgii's libtool update
+	
+	ltmain.sh (revisions 1.11-1.13) m4/ltdl.m4 (revision 1.3)
+	m4/libtool.m4 (revision 1.10)
+
+2004-02-14 01:26  cegger
+
+	* m4/libtool.m4: pull up revisions 1.7-1.11:
+	
+	- merge libgii's libtool update   ltmain.sh (revisions 1.11-1.13)  
+	m4/ltdl.m4 (revision 1.3)   m4/libtool.m4 (revision 1.10)   (rev
+	1.8)
+	
+	- sync libtool with libgii's one (revision 1.11) (rev 1.9) - sync
+	with libgii's revision 1.12 (rev 1.10) - make install works on
+	mingw. Patch from Peter Ekberg. (rev 1.11)
+
+2004-02-09 16:25  cegger
+
+	* programs/util/Makefile.am: pull up revisions 1.3-1.4:
+	
+	- change buildsystem to check what to build depending on the
+	environment
+
+2004-02-09 16:23  cegger
+
+	* programs/demos/Makefile.am: pull up revisions 1.6-1.7:
+	
+	- change buildsystem to check what to build depending on the
+	environment
+
+2004-02-09 16:21  cegger
+
+	* programs/check/Makefile.am: pull up revisions 1.3-1.4:
+	
+	- change buildsystem to check what to build depending on
+	environments.
+
+2004-02-09 16:16  cegger
+
+	* configure.in: pull up revisions 1.101-1.106:
+	
+	- search connect first in -lwsock32, then in -lsocket and last in
+	-lc. This should make the ipc target   compile on cygwin. Pointed
+	out by Peter Ekberg. (rev 1.102) - final Showdown: libggi compiles
+	on cygwin out of the box now! Patch from Peter Ekberg.
+	Congratulation!   (rev 1.103) - check for connect in libc first to
+	avoid -lwsock32 on cygwin. (rev 1.104) - Make configure checking
+	for which checks, demos and utils to build. Patch from Peter
+	Ekberg.    (rev 1.105, 1.106)
+
+2004-01-30 18:07  cegger
+
+	* display/X/gtext.c: pull up resision 1.6-1.7:
+	
+	Fix "strange colored pixels when re-exposing backbuffer"-Bug. 
+	Don't call drawing routines with arrays that have just been freed
+	as parameter
+
+2004-01-28 09:35  cegger
+
+	* display/X/visual.c: pull up revisions 1.21-1.22 and 1.23-1.24:
+	
+	- many compiler warnings fixes (rev 1.21-1.22) - Hint libgii target
+	to forward expose events when there is no backbuffer. (rev
+	1.23-1.24)
+
+2004-01-08 22:48  cegger
+
+	* display/X/mode.c: pull up revisions 1.22-1.23:
+	
+	Fix over-allocation of win y dimension discovered by hunger.
+
+2004-01-01 18:46  cegger
+
+	* configure.in: pull up revisions 1.98-1.99:
+	
+	Add <X11/Xlib.h> as default-header to include. autoconf newer than
+	2.13 makes more strict checks and caused warnings in the form of
+	
+	checking X11/extensions/xf86vmode.h presence... yes configure:
+	WARNING: X11/extensions/xf86vmode.h: present but cannot be compiled
+	configure: WARNING: X11/extensions/xf86vmode.h: check for missing
+	prerequisite headers? configure: WARNING:
+	X11/extensions/xf86vmode.h: proceeding with the preprocessors
+	result configure: WARNING:     ##
+	------------------------------------ ## configure: WARNING:	##
+	Report this to bug-autoconf@gnu.org. ## configure: WARNING:	##
+	------------------------------------ ## checking for
+	X11/extensions/xf86vmode.h... yes
+	
+	Thanks to Tobias Hunger and Martin Albert for reporting this and to
+	Martin Albert for a hint to the solution.
+
+2003-12-21 00:54  cegger
+
+	* ChangeLog: ChangeLog for 2.0.4
+
 2003-12-21 00:21  cegger
 
 	* doc/man/: cube3d.1, display-aa.7, display-dga.7,
