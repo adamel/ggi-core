@@ -117,6 +117,17 @@ typedef struct gii_any_event {
 
 } gii_any_event;
 
+
+/*
+******************************************************************************
+ Command/Information events
+******************************************************************************
+*/
+
+#define GII_CMDFLAG_NODATA	(1<<31)	/* Event has no data */
+#define GII_CMDFLAG_PRIVATE	(1<<30) /* The code is specific to a certain
+					   inputlib */
+
 /*	These are used internally either to the application or the
 **	kernel. The recipient must not store references to the data.
 **	If the data information is needed afterwards, copy it!
@@ -141,16 +152,14 @@ typedef struct gii_cmd_event {
 	COMMON_DATA;
 
 	uint32	code;			/* command/request code */
-	char	data[GII_CMD_DATA_MAX];	/* command related data */ 
+	uint8	data[GII_CMD_DATA_MAX];	/* command related data */ 
 
 } gii_cmd_event;
 
-/*	Here come a few informative (nodata type) command event codes:
- */
 
 /* This one is posted, if at least one event has been lost due to queue 
    overflow: */
-#define GII_CMDCODE_EVENTLOST  (0x0000454c)
+#define GII_CMDCODE_EVENTLOST  (0x01 | GII_CMDFLAG_NODATA)
 
 /* This event is sent/received to require/get the capabilities of a device
  * as specified in target/origin.
@@ -158,7 +167,7 @@ typedef struct gii_cmd_event {
  * unplugged, whatever. Devices automatically report (detectable) state
  * changes via devinfo. But you need to re-query the valinfo records.
  */
-#define GII_CMDCODE_GETDEVINFO	(0x00004449)
+#define GII_CMDCODE_GETDEVINFO	(0x01)
 typedef struct gii_cmddata_getdevinfo {
 	
 	char		longname[75];
@@ -205,7 +214,7 @@ typedef enum gii_physical_quantity_measured {
 /* This event is sent/received to require/get detailed data about valuator
  * axis.
  */
-#define GII_CMDCODE_GETVALINFO	(0x00005649)
+#define GII_CMDCODE_GETVALINFO	(0x02)
 typedef struct gii_cmddata_getvalinfo {
 	
 	uint32		number;		/* Number of the valuator */
@@ -232,6 +241,13 @@ typedef struct gii_cmddata_getvalinfo {
 
 } gii_cmddata_getvalinfo;
 
+
+/*
+******************************************************************************
+ Other events
+******************************************************************************
+*/
+
 /*	Exposure events give rectangles that need to be refreshed.
 */
 typedef struct gii_expose_event {
@@ -244,17 +260,14 @@ typedef struct gii_expose_event {
 } gii_expose_event;
 
 
-#define	MODIFIER_DATA  \
-	uint32	effect		/* current modifiers in effect	*/
-
 /*	key events should be used to report events obtained from keys and
 **	other switches. 
 */
 typedef struct gii_key_event {
 
 	COMMON_DATA;
-	MODIFIER_DATA;		/* current state of modfiers	*/
 
+	uint32	effect;		/* current modifiers in effect	*/
 	uint32	sym;		/* meaning of key	*/
 	uint32  label;		/* label on key		*/
 	uint32  button;		/* button number	*/
