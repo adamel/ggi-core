@@ -112,6 +112,9 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 	case (GA_RT_VIDEO & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
+
+		/* not implemented */
+		rc = GALLOC_EUNAVAILABLE;
 		break;
 
 	case (GA_RT_WINDOW & GA_RT_TYPE_MASK):
@@ -130,7 +133,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		GALLOCDPRINT("%s:%s:%i: check misc\n", DEBUG_INFO);
 
 		/* check for subtypes */
-		check_misc(vis, handle, compound,
+		rc = check_misc(vis, handle, compound,
 				previous, lastmode);
 		break;
 
@@ -168,7 +171,6 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 			return GALLOC_OK;
 		}	/* if */
 	}
-
 
 	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
@@ -227,6 +229,9 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->props != NULL);
 
 		GALLOCDPRINT("%s:%s:%i: set video\n", DEBUG_INFO);
+
+		/* not implemented */
+		rc = GALLOC_EUNAVAILABLE;
 		break;
 
 	case (GA_RT_WINDOW & GA_RT_TYPE_MASK):
