@@ -1,4 +1,5 @@
-INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include ${extra_includes}
+INCLUDES = -I${top_srcdir}/include -I${top_srcdir}/gg \
+	-I${top_builddir}/include ${extra_includes}
 libgii_la_LIBADD = ${top_builddir}/gg/libgg.la
 
 lib_LTLIBRARIES = libgii.la
