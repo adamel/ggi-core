@@ -53,6 +53,8 @@ static ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 {
 	ggi_dlhandle hand,*hp;
 
+	DPRINT_LIBS("_ggiLoadDL(\"%s\", 0x%x) called \n", filename, type);
+
 	hand.name=NULL;
 	hand.use=0;
 
@@ -90,6 +92,9 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	ggi_dlhandle_l *tmp;
 	int err;
 
+	DPRINT_LIBS("_ggiAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
+		    vis, driver, args, type);
+	
 	fname=_ggiMatchConfig(driver,args);
 
 	if (fname==NULL) {
@@ -98,7 +103,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	}
 
 	dlh=_ggiLoadDL(fname, type);
-	DPRINT_LIBS("%p=_ggiLoadDL(\"%s\", %x)\n",dlh,fname,type);
+	DPRINT_LIBS("_ggiLoadDL returned %p\n", dlh);
 	if (dlh==NULL)
 		return NULL;
 	

@@ -212,7 +212,7 @@ int ggiSetGraphMode(ggi_visual *vis,int xsize,int ysize,
 {
 	ggi_mode tim;
 	DPRINT_CORE("ggiSetGraphMode(%p, %d, %d, %d, %d, 0x%x) called\n",
-		    xsize, ysize, xvirtual, yvirtual, type);
+		    vis, xsize, ysize, xvirtual, yvirtual, type);
 	
 	tim.frames    = 1;
 	tim.visible.x = xsize;
