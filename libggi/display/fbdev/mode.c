@@ -37,7 +37,6 @@
 
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
-#include <ggi/input/lin_kbd.h>
 
 #include "../common/ggi-auto.inc"
 #include "../common/gt-auto.inc"
