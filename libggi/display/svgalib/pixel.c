@@ -34,7 +34,7 @@ int GGI_svga_drawpixel(ggi_visual *vis, int x, int y)
 	CHECKXY(vis, x, y);
 	
 	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
-	vga_drawpixel(x, y);
+	vga_drawpixel(x, y + vis->w_frame_num * LIBGGI_MODE(vis)->virt.y);
 
 	return 0;
 }
@@ -42,7 +42,7 @@ int GGI_svga_drawpixel(ggi_visual *vis, int x, int y)
 int GGI_svga_drawpixel_nc(ggi_visual *vis, int x, int y)
 {
 	vga_setcolor(LIBGGI_GC_FGCOLOR(vis));
-	vga_drawpixel(x, y);
+	vga_drawpixel(x, y + vis->w_frame_num * LIBGGI_MODE(vis)->virt.y);
 
 	return 0;
 }
@@ -50,7 +50,7 @@ int GGI_svga_drawpixel_nc(ggi_visual *vis, int x, int y)
 int GGI_svga_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	vga_setcolor(col);
-	vga_drawpixel(x, y);
+	vga_drawpixel(x, y + vis->w_frame_num * LIBGGI_MODE(vis)->virt.y);
 
 	return 0;
 }
@@ -60,14 +60,15 @@ int GGI_svga_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 	CHECKXY(vis, x, y);
 
 	vga_setcolor(col);
-	vga_drawpixel(x, y);
+	vga_drawpixel(x, y + vis->w_frame_num * LIBGGI_MODE(vis)->virt.y);
 
 	return 0;
 }
 
 int GGI_svga_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *pixel)
 { 
-	*pixel = vga_getpixel(x, y);
+	*pixel = 
+		vga_getpixel(x, y+vis->r_frame_num * LIBGGI_MODE(vis)->virt.y);
 
 	return 0;
 }
