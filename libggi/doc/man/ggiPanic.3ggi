@@ -1,4 +1,4 @@
-.TH ggiPanic 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiPanic 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiPanic \- Exit LibGGI programs for fatal errors
@@ -10,7 +10,7 @@ ggiPanic \- Exit LibGGI programs for fatal errors
 
 .SH DESCRIPTION
 
-\fBggiPanic\fP does a graceful shutdown, with \fBprintf\fP 3-style reporting, taking a format string and any additional variables. It will shut down the graphics modes active, close all visuals, print the given error message to stderr, and then exit the application.
+\fBggiPanic\fP does a graceful shutdown, with \fBprintf\fP(3)-style reporting, taking a format string and any additional variables. It will shut down the graphics modes active, close all visuals, print the given error message to stderr, and then exit the application.
 
 \fBggiPanic\fP should only be used by usermode programs when something is really screwed, and they do not know what to do. The same applies for libraries, but might be used in rare situations such as corruption of critical data structures.
 

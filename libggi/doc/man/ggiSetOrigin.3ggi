@@ -1,4 +1,4 @@
-.TH ggiSetOrigin 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiSetOrigin 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetOrigin, ggiGetOrigin \- Set and get origin of virtual screen

@@ -1,4 +1,4 @@
-.TH ggiSetDisplayFrame 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiSetDisplayFrame 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetDisplayFrame, ggiSetWriteFrame, ggiSetReadFrame, ggiGetDisplayFrame, ggiGetWriteFrame, ggiGetReadFrame \- Set or get the current frame for display, writing and reading

@@ -1,0 +1,20 @@
+.TH ggiPutc 3ggi "December 1998" "GGI" "LibGGI DocBook"
+
+.SH NAME
+ggiPutc, ggiPuts \- Draw one or more characters on visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiPutc" "(ggi_visual_t vis, int x, int y, char c);"
+
+.BI "int ggiPuts" "(ggi_visual_t vis, int x, int y, const char *str);"
+
+.SH DESCRIPTION
+
+\fBggiPutc\fP puts a single character on a graphical visual. This is only a very simple routine using a fixed-width font. \fBggiPuts\fP puts multiple characters (of a \fBNULL\fP-terminated string) at once. No special handling is applied to control characters like CR or LF. You will see the associated glyph being displayed, so do this yourself if you need. \fBggiPuts\fP also only clips text at the clipping rectangle and does not wrap it.
+
+.SH RETURN VALUE
+
+0 for OK, otherwise an error code.
+

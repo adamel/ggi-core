@@ -1,4 +1,4 @@
-.TH ggiSetGraphMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiSetGraphMode 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetTextMode, ggiCheckTextMode, ggiSetGraphMode, ggiCheckGraphMode, ggiSetSimpleMode, ggiCheckSimpleMode \- Set and check a text/graphics mode on a visual
@@ -86,5 +86,5 @@ ggiSetMode(&sug_mode);
 
 .SH SEE ALSO
 
-\fBggiOpen\fP 3, \fBggiSetMode\fP 3
+\fBggiOpen\fP(3), \fBggiSetMode\fP(3)
 

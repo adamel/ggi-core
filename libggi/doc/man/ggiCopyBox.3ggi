@@ -1,4 +1,4 @@
-.TH ggiCopyBox 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiCopyBox 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiCopyBox \- Copy a rectangular area
@@ -20,5 +20,5 @@ This is a area-to-area-blit, all in the same visual. Copy the box described by x
 
 .SH SEE ALSO
 
-\fBggiCrossBlit\fP 3
+\fBggiCrossBlit\fP(3)
 

@@ -1,0 +1,22 @@
+.TH ggiGetSelectFdset 3ggi "December 1998" "GGI" "LibGGI DocBook"
+
+.SH NAME
+ggiGetSelectFdset \- Obtain a file descriptor for a visual
+
+.SH SYNOPSIS
+.B #include <ggi/ggi.h>
+
+.BI "int ggiGetSelectFdset" "(ggi_visual_t vis, fd_set *readfds, int *haspolled));"
+
+.SH DESCRIPTION
+
+\fBggiGetSelectFdset\fP obtains the set of (Unix) file descriptors used for input in the specified visual. The file descriptors then can be passed as part of a set to \fBselect\fP(2) -- when there is input available, it becomes readable. This is useful in user interfaces where you need to wait for multiple inputs at once.
+
+haspolled is a pointer to a integer, which will be set to false if the given visual does not have any polled inputs, or true if it does.
+
+.SH RETURN VALUE
+
+File descriptor, or -1 if it is not available (you will need to poll the visual for events then).
+
+When the file descriptor becomes readable, use \fBggiEventPoll\fP and \fBggiEventRead\fP to get the event.
+

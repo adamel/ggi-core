@@ -1,4 +1,4 @@
-.TH ggiParseMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiParseMode 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiParseMode \- Parse a text mode-string into a mode
@@ -90,5 +90,5 @@ So m contains all parameters that have been successfully parsed. For most applic
 
 .SH SEE ALSO
 
-\fBggiPrintMode\fP 3
+\fBggiPrintMode\fP(3)
 

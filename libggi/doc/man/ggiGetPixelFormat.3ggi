@@ -1,4 +1,4 @@
-.TH ggiGetPixelFormat 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiGetPixelFormat 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiGetPixelFormat \- Get a structure describing the format of a pixelvalue from a visual

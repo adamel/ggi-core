@@ -1,4 +1,4 @@
-.TH ggiDrawBox 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiDrawBox 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiDrawBox, ggiPutBox, ggiGetBox \- Draw, put, and get a rectangle from a visual
@@ -22,5 +22,5 @@ All three functions return 0 to indicate success. Any other value indicates an e
 
 .SH SEE ALSO
 
-\fBggiDrawHLine\fP 3, \fBggiDrawVLine\fP 3, \fBggiDrawLine\fP 3
+\fBggiDrawHLine\fP(3), \fBggiDrawVLine\fP(3), \fBggiDrawLine\fP(3)
 

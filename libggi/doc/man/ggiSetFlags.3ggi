@@ -1,4 +1,4 @@
-.TH ggiSetFlags 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiSetFlags 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetFlags, ggiGetFlags, ggiAddFlags, ggiRemoveFlags \- Set or get flags affecting operation on a visual
@@ -65,5 +65,5 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 
 .SH SEE ALSO
 
-\fBggiFlush\fP 3
+\fBggiFlush\fP(3)
 

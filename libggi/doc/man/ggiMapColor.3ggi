@@ -1,4 +1,4 @@
-.TH ggiMapColor 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiMapColor 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiMapColor, ggiUnmapPixel, ggiPackColors, ggiUnpackPixels \- Convert from ggi_color(s) to ggi_pixel(s) and vice versa

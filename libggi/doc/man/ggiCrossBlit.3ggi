@@ -1,4 +1,4 @@
-.TH ggiCrossBlit 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiCrossBlit 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiCrossBlit \- Copy a rectangular area between two visuals
@@ -22,5 +22,5 @@ This function does not perform stretching.
 
 .SH SEE ALSO
 
-\fBggiCopyBox\fP 3
+\fBggiCopyBox\fP(3)
 

@@ -1,4 +1,4 @@
-.TH ggiSetPalette 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiSetPalette 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetPalette, ggiGetPalette \- Manipulate the palette of a visual

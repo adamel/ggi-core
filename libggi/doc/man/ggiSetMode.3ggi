@@ -1,4 +1,4 @@
-.TH ggiSetMode 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiSetMode 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiSetMode, ggiCheckMode, ggiGetMode \- Set, check or get a mode on a visual
@@ -34,5 +34,5 @@ For \fBggiCheckMode\fP, a return of 0 means that a \fBggiSetMode\fP call for the
 
 .SH SEE ALSO
 
-\fBggiOpen\fP 3, \fBggiSetGraphMode\fP 3
+\fBggiOpen\fP(3), \fBggiSetGraphMode\fP(3)
 

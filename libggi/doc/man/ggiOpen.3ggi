@@ -1,4 +1,4 @@
-.TH ggiOpen 3ggi "November 1998" "GGI" "LibGGI DocBook"
+.TH ggiOpen 3ggi "December 1998" "GGI" "LibGGI DocBook"
 
 .SH NAME
 ggiOpen, ggiClose \- Open and close a visual
@@ -77,5 +77,5 @@ ggiClose(vis);
 
 .SH SEE ALSO
 
-\fBggiInit\fP 3
+\fBggiInit\fP(3)
 
