@@ -23,6 +23,13 @@
 ******************************************************************************
 */
 
+/* This is needed for the HAVE_* macros */
+#include "config.h"
+#ifndef HAVE_RANDOM
+# define random		rand
+# define srandom	srand
+#endif
+
 /* Include the necessary headers used for e.g. error-reporting.
  */
 #include <stdio.h>
@@ -150,7 +157,7 @@ static struct timeval test_start_time;
 
 void TestStart(void)
 {
-	gettimeofday(&test_start_time, NULL);
+	ggCurTime(&test_start_time);
 }
 
 int TestTime(void)	/* result is in seconds */
@@ -160,7 +167,7 @@ int TestTime(void)	/* result is in seconds */
 
 	struct timeval cur_time;
 
-	gettimeofday(&cur_time, NULL);
+	ggCurTime(&cur_time);
 
 	seconds = cur_time.tv_sec  - test_start_time.tv_sec;
 	micros  = cur_time.tv_usec - test_start_time.tv_usec;

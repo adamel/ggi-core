@@ -20,6 +20,12 @@
 ******************************************************************************
 */
 
+/* This is needed for the HAVE_* macros */
+#include "config.h"
+#ifndef HAVE_RANDOM
+# define random		rand
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -478,7 +484,7 @@ int main(int argc, char **argv)
 
         /* main loop */
 
-        gettimeofday(&prev_time, NULL);
+        ggCurTime(&prev_time);
 
         gen_millis=0;
 
@@ -516,7 +522,7 @@ int main(int argc, char **argv)
 
                 /* determine time lapse */
 
-                gettimeofday(&cur_time, NULL);
+                ggCurTime(&cur_time);
 
                 millis = (cur_time.tv_sec  - prev_time.tv_sec)  * 1000
                        + (cur_time.tv_usec - prev_time.tv_usec) / 1000;
