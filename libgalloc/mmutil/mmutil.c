@@ -365,7 +365,7 @@ void rm_range_print(rm_range_list_t * r,int i) {
 	}
 	printf("\n");
 	if(RM_CHECK_FLAGS(r,i,RANGE_OK_MASK)) {
-		printf("- located at offset %i with stride %i, end at %li.\n",
+		printf("- located at offset %i with stride %i, end at %i.\n",
 			RM_START(r,i),RM_STRIDE(r,i),RM_END(r,i));
 	} else {
 		printf("- not allocated\n");
