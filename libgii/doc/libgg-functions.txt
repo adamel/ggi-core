@@ -1231,6 +1231,9 @@ correctly.
 `GG_SWAR_SSE2`
     The CPU supports Intel Streaming SIMD Extensions Version 2.
 
+`GG_SWAR_SSE3`
+    The CPU supports Intel Streaming SIMD Extensions Version 3.
+
 `GG_SWAR_MMX`
     The CPU supports Intel Multimedia Extensions.
 
@@ -1250,7 +1253,7 @@ correctly.
     The CPU supports Microunity Mediaprocessor SIGD instructions.
 
 
-Additionnaly, 64 bits architectures define the following flags:
+Additionally, 64 bits architectures define the following flags:
 
 `GG_SWAR_64BITC`
     The CPU can perform 64-bit math fast enough to give an advantage over 
