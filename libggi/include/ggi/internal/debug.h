@@ -28,8 +28,8 @@
 #ifndef _GGI_INTERNAL_DEBUG_H
 #define _GGI_INTERNAL_DEBUG_H
 
-#include <stdio.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <ggi/types.h>
 #include <ggi/gg.h>
 
