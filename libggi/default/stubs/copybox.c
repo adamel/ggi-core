@@ -25,11 +25,16 @@
 #include "ggi-dl.h"
 
 
-#define MAX_PIXELS  256
+#ifdef __GNUC__
+#define INLINE __inline__
+#else
+#define INLINE
+#endif
 
-/* ideally this would be inlined */
 
-static int copy_one_line(ggi_visual *vis, int x, int y, int w,
+#define MAX_PIXELS  1024
+
+static INLINE int copy_one_line(ggi_visual *vis, int x, int y, int w,
 				int nx, int ny)
 {
 	uint8 buf[MAX_PIXELS * sizeof(ggi_pixel)];
