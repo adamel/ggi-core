@@ -5,5 +5,7 @@ SUBDIRS = monitest
 
 noinst_PROGRAMS = inputdump #tunemode
 
+inputdump_SOURCES = giik2str.c inputdump.c
+
 # -lgg is needed for ggUSleep()
 inputdump_LDADD = ${top_builddir}/ggi/libggi.la -lgii

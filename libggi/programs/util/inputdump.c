@@ -34,6 +34,8 @@
 
 #include <ggi/ggi.h>
 
+/* From giik2str.c */
+const char *giik2str(uint32 giik, int issym);
 
 static struct timeval start_time;
 static enum { SHOW_NIL, SHOW_SHORT, SHOW_LONG } do_show = SHOW_NIL;
@@ -315,9 +317,9 @@ static void show_common(gii_event *ev)
 static void show_key(gii_key_event *ev)
 {
 	if (do_show != SHOW_NIL) {
-		fprintf(stderr, "button=0x%02x label=0x%04x sym=0x%04x "
-			"effect=0x%02x\n", ev->button, ev->label,
-			ev->sym, ev->effect);
+		fprintf(stderr, "button=0x%02x label=%s \tsym=%s \t"
+			"effect=0x%02x\n", ev->button, giik2str(ev->label, 0),
+			giik2str(ev->sym, 1), ev->effect);
 	}
 
 	/* update display */
