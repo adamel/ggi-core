@@ -571,12 +571,6 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-//--	if (mode->frames != 1) {
-//--		DPRINT("display-fbdev: frames STILL not implemented.");
-//--		mode->frames = 1;
-//--		err--;
-//--	}
-	
 	if (mode->virt.x < mode->visible.x) {
 		mode->virt.x = mode->visible.x;
 		err--;
