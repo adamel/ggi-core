@@ -45,6 +45,10 @@ typedef void *gii_filter_t;
 ******************************************************************************
 */
 
+/* Get the master config dir
+ */
+const char *giiGetConfDir(void);
+
 /* Enter and leave the library.
  */ 
 int  giiInit(void);

@@ -34,6 +34,8 @@
 
 #include <ggi/internal/gii.h>
 
+#include "plat.h"
+
 /* Global variables */
 uint32                _giiDebugState = 0;
 int                   _giiDebugSync  = 0;
@@ -43,8 +45,18 @@ void                 *_gii_safe_lock    = NULL;
 
 /* Static variables */
 static int 	      _giiLibIsUp =0 ;
-static char           giiconfstub[512] = GIICONFFILE;
-static char          *giiconffile = giiconfstub + GIITAGLEN;
+static char           giiconfstub[512] = GIICONFDIR;
+static char          *giiconfdir = giiconfstub + GIITAGLEN;
+
+
+/* 
+ * Returns the directory wher global config files are kept
+ */
+
+const char *giiGetConfDir(void)
+{
+	return giiconfdir;
+}
 
 /*
  * Initalize the strutures for the library
@@ -54,6 +66,7 @@ int giiInit(void)
 {
 	int err;
 	const char *str;
+	char conffile[1024];
 	
 	if (_giiLibIsUp>0) {
 		/* Initialize only at first call. */
@@ -73,12 +86,14 @@ int giiInit(void)
 		return GGI_EUNKNOWN;
 	}
 
-	err = ggLoadConfig(giiconffile, &_giiconfhandle);
+	sprintf(conffile, "%s%c%s",
+		giiGetConfDir(), CHAR_DIRDELIM,	GIICONFFILE);
+	err = ggLoadConfig(conffile, &_giiconfhandle);
 	if (err != GGI_OK) {
 		ggLockDestroy(_gii_safe_lock);
 		ggExit();
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
-			giiconffile);
+			conffile);
 		return err;
 	}
 
