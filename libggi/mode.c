@@ -1,7 +1,9 @@
-/* 
-   Mode management.
+/* $Id$
+***************************************************************************
 
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
+   LibGGI Mode management.
+
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -16,18 +18,19 @@
    You should have received a copy of the GNU Library General Public
    License along with this library; if not, write to the Free
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
- */
 
-#include <ctype.h>
+***************************************************************************
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 #include "internal.h"
 
 /* Static variables */
 static ggi_mode _ggiDefaultMode={
-	1,                      /* 1 frame */
+	GGI_AUTO,               /* 1 frame */
 	{GGI_AUTO,GGI_AUTO},    /* Default size */
 	{GGI_AUTO,GGI_AUTO},    /* Virtual */
 	{GGI_AUTO,GGI_AUTO},    /* mm don't care */
@@ -175,7 +178,7 @@ int ggiSetTextMode(ggi_visual *vis,int cols,int rows,
 	DPRINT_CORE("ggiSetTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x) called\n",
 		    cols, rows, vcols, vrows, fontsizex, fontsizey, mode);
 	
-	tim.frames    = 1;
+	tim.frames    = GGI_AUTO;
 	tim.visible.x = cols;
 	tim.visible.y = rows;
 	tim.virt.x    = vcols;
@@ -203,7 +206,7 @@ int ggiCheckTextMode(ggi_visual *vis,int cols,int rows,
 	DPRINT_CORE("ggiCheckTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x, %p) called\n",
 		    cols, rows, vcols, vrows, fontsizex, fontsizey, mode, md);
 	
-	tim.frames    = 1;
+	tim.frames    = GGI_AUTO;
 	tim.visible.x = cols;
 	tim.visible.y = rows;
 	tim.virt.x    = vcols;
@@ -228,7 +231,7 @@ int ggiSetGraphMode(ggi_visual *vis,int xsize,int ysize,
 	DPRINT_CORE("ggiSetGraphMode(%p, %d, %d, %d, %d, 0x%x) called\n",
 		    vis, xsize, ysize, xvirtual, yvirtual, type);
 	
-	tim.frames    = 1;
+	tim.frames    = GGI_AUTO;
 	tim.visible.x = xsize;
 	tim.visible.y = ysize;
 	tim.virt.x    = xvirtual;
@@ -253,7 +256,7 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 	DPRINT_CORE("ggiCheckGraphMode(%p, %d, %d, %d, %d, 0x%x, %p) called\n",
 		    xsize, ysize, xvirtual, yvirtual, type, md);
 	
-	tim.frames    = 1;
+	tim.frames    = GGI_AUTO;
 	tim.visible.x = xsize;
 	tim.visible.y = ysize;
 	tim.virt.x    = xvirtual;
