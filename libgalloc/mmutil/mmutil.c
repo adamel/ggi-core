@@ -323,7 +323,7 @@ rm_chunk_allocate_range(rm_chunk_list_t * cl, rm_range_t * r, size_t relpad)
 		/* if the padding is not relevant, allocate as a whole */
 		return rm_chunk_use(cl, r->attribute.start, (r->attribute.stride * r->attribute.height) - (r->attribute.stride - r->attribute.width));
 	}
-	/* else allocates normaly */
+	/* else allocates normally */
 	offset = r->attribute.start;
 	for (i = 0; i < r->attribute.height; i++) {
 		if (rm_chunk_use(cl, offset, r->attribute.width) < 0)
@@ -346,7 +346,7 @@ rm_chunk_free_range(rm_chunk_list_t * cl, rm_range_t * r, size_t relpad)
 		/* if the padding is not relevant, frees as a whole */
 		return rm_chunk_free(cl, r->attribute.start, (r->attribute.stride * r->attribute.height) - (r->attribute.stride - r->attribute.width));
 	}
-	/* else frees normaly */
+	/* else frees normally */
 	offset = r->attribute.start;
 	for (i = 0; i < r->attribute.height; i++) {
 		if (rm_chunk_free(cl, offset, r->attribute.width) < 0)

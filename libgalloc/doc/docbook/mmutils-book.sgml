@@ -216,7 +216,7 @@ the value set in <structfield/stride/ as the fixed stride for this range.
 <varlistentry><term><structfield/start/,<structfield/stride/</term>
 <listitem>
 <para>Setting these values has no effect, unless the stride is
-fixed. It is normaly the range manager very purpose to do this.
+fixed. It is normally the range manager very purpose to do this.
 </para>
 </listitem>
 </varlistentry>
