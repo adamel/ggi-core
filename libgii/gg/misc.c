@@ -104,10 +104,3 @@ const char *ggGetUserDir(void)
 	return curpath;
 }
 
-#ifndef GG_USLEEP_DEFINED
-#error You need to implement ggUSleep() for this system
-#endif
-
-#ifndef GG_CURTIME_DEFINED
-#error You need to implement ggCurTime() for this system
-#endif

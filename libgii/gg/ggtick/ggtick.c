@@ -30,9 +30,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
-#include <ggi/system.h>
 #include <sys/types.h>
 #include <signal.h>
+
+#include "../time.c"
+
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
 
 int main (int argc, char **argv) {
 	unsigned long parm;
@@ -58,30 +63,11 @@ int main (int argc, char **argv) {
 
 	parent = getppid();
 
-	/* Technically speaking we should not call LibGG primitives
-	 * without initializing LibGG.  However, we are only using
-	 * what we know to be macros in gg/system.h;  We are not even 
-	 * linked to LibGG.
-	 *
-	 * If this ever breaks, the build system will have to implement
-	 * equivalent functions here instead of using the system.h
-	 * definitions.
+	/* Note we are not linking to libgg for ggUSleep, rather
+	 * we are compiling it in, so we do not ggInit().
 	 */
 	while (1) {
-		struct timeval t;
-		int left;
-
-		left = usecs;
-		ggCurTime(&t);
-		while (ggUSleep(left)) {
-			struct timeval t2;
-
-			ggCurTime(&t2);
-			left = t2.tv_usec;
-			if (t2.tv_sec != t.tv_sec) left += 1000000;
-			left -= t.tv_usec;
-			left %= usecs;
-		}
+		ggUSlumber(usecs);
 		if (kill(parent, sig)) {
 			fprintf(stderr, "Failed to kill(%i,%i) (error %i).\n", 
 				(int)parent, sig, errno);

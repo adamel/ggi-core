@@ -12,8 +12,6 @@
 #include <stdlib.h>
 
 @TIMEVAL_INCLUDE@
-@USLEEP_INCLUDE1@
-@USLEEP_INCLUDE2@
 
 #ifndef __BEGIN_DECLS
 # ifdef __cplusplus
@@ -89,14 +87,6 @@ typedef unsigned @GGI_64@		uint64;
 #define GG_BIG_ENDIAN
 #endif
 /* TODO: what about PDP endian? */
-
-__BEGIN_DECLS
-@GG_USLEEP@
-__END_DECLS
-
-__BEGIN_DECLS
-@GG_CURTIME@
-__END_DECLS
 
 @GG_ATEXIT@
 

@@ -23,6 +23,8 @@ ggParseTarget
 ggRegisterCleanup
 ggTimeBase
 ggTryLock
+ggUSleep
+ggUSlumber
 ggUnlock
 ggUnregisterCleanup
 ggstrlcpy

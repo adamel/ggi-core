@@ -1,12 +1,43 @@
-/* TODO:
- *
- * 1) change ggUSleep macro in system.h to _gg_usleep (in plat.h?)
- * 2) Add autoconf test OS sleep returns non-int --> _GG_USLEEP_NEEDS_RETVAL
- * 3) Ditto, OS sleep rejects large usecs (EINVAL) --> _GG_USLEEP_LIM_1000000
- * 4) Polish up this file (includes, proofread, test, copyright, etc)
- * 5) Do we need to ever massage ggCurTime like this?
- */
+/* $Id$
+******************************************************************************
 
+   platform abstraction of time related functions.
+
+   Copyright (C) 2004  Brian S. Julin  [skids@users.sourceforge.net]
+
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the "Software"),
+   to deal in the Software without restriction, including without limitation
+   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+   and/or sell copies of the Software, and to permit persons to whom the
+   Software is furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+   THE AUTHOR(S) BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+   IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+******************************************************************************
+*/
+
+#include "config.h"
+#include <ggi/gg.h>
+#include <ggi/system.h>
+
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
+
+#ifdef HAVE_WINDOWS_H
+#include <windows.h>
+#endif
+
+/* Subtract timeval tv1 from timeval tv2, leaving the result in tv2. */
 #define TVDIF(tv1, tv2) \
 tv2.tv_sec -= tv1.tv_sec;				\
 if (tv2.tv_usec < tv1.tv_usec) {			\
@@ -15,22 +46,33 @@ if (tv2.tv_usec < tv1.tv_usec) {			\
 } else tv2.tv_usec -= tv1.tv_usec;
 
 
-#ifdef _GG_USLEEP_LIM_1000000
+/* Only one of the GG_USLEEP_USE_* macros will be defined by autoconf */
+
+#ifdef GG_USLEEP_USE_USLEEP
+
+/* LibC usleep implementation -- we must deal with different flavors */
+
+#define GG_USLEEP_OK
+
+#ifdef GG_USLEEP_999999
 
 /* We have a pedantic usleep, so we have to split up calls into 1 sec chunks */
 
-int ggUSleep (int usecs) {
+int ggUSleep (sint32 usecs) {
 	struct timeval tv1, tv2;
 	int usecs2;
 
 	ggCurTime(&tv1);
 	usecs2 = usecs;
-	/* We could check each call for interrupt, but why bother? */
+	/* We could check each call for interrupt, but why bother,
+	 * since ggUSleep is interruptible.  Plus we don't have to
+	 * care about GG_USLEEP_VOID this way.
+	 */
 	while (usecs2 >= 1000000) {
-		_gg_usleep(999999);
+		usleep(999999);
 		usecs2 -= 999999;
 	}
-	_gg_usleep(usecs2);
+	usleep(usecs2);
 	ggCurTime(&tv2);
 
 	TVDIF(tv1, tv2);
@@ -40,15 +82,15 @@ int ggUSleep (int usecs) {
 	return 0;
 }
 
-#else
+#else  /* not GG_USLEEP 999999 -- still have to adjust return type/value. */
 
-#ifdef _GG_USLEEP_NEEDS_RETVAL
+#ifdef GG_USLEEP_VOID
 
-int ggUSleep (int usecs) {
+int ggUSleep (sint32 usecs) {
 	struct timeval tv1, tv2;
 
 	ggCurTime(&tv1);
-	_gg_usleep(usecs);
+	usleep(usecs);
 	ggCurTime(&tv2);
 
 	TVDIF(tv1, tv2);
@@ -58,13 +100,97 @@ int ggUSleep (int usecs) {
 	return 0;
 }
 
-#else
-#define ggUSleep(usecs) _gg_usleep(usecs)
-#endif
+#else /* not GG_USLEEP_VOID -- simple C typecasting should suffice. */
+
+int ggUSleep (sint32 usecs) {
+	return (int)usleep(usecs);
+}
+
+#endif /* not GG_USLEEP_VOID */
+#endif /* not GG_USLEEP_999999 */
+#endif /* GG_USLEEP_USE_USLEEP */
+
+
+#ifdef GG_USLEEP_USE_W32SLEEP
+
+/* Win32 implementation, when no usleep() is available i.e. mingw */
+
+#define GG_USLEEP_OK
+
+/* windows.h is included above */
+
+int ggUSleep (sint32 usecs) {
+	return (int)Sleep((usecs + 999) / 1000);
+}
 
 #endif
 
-void ggUSlumber(int usecs) {
+#ifdef GG_USLEEP_USE_SELECT
+
+/* Unix select used as sleep -- when select doesn't choke on an empty fdset. */
+
+#define GG_USLEEP_OK
+
+#ifdef HAVE_SYS_TYPES_H
+#include <sys/types.h>
+#endif
+
+int ggUSleep(sint32 usecs) {
+	struct timeval tv;
+	tv.tv_sec = usecs / 1000000; 
+	tv.tv_usec = usecs % 1000000;
+	select(0, NULL, NULL, NULL, &tv);
+	if (tv.tv_usec || tv.tv_sec) return -1;
+	return 0;
+}
+
+#endif /* GG_USLEEP_USE_SELECT */
+
+#ifndef GG_USLEEP_OK
+#error You need to implement ggUSleep on this platform!
+#endif
+
+
+
+/* Only one of the GG_CURTIME_USE_* macros will be defined by autoconf */
+
+#ifdef GG_CURTIME_USE_GETTIMEOFDAY
+
+/* Headers already included by gg.h since struct timeval needed there */
+
+#define GG_CURTIME_OK
+int ggCurTime(struct timeval *tv) { 
+	return(gettimeofday((tv), NULL));
+}
+
+#endif
+
+#ifdef GG_CURTIME_USE_GETSYSTEMTIME
+
+/* windows.h included above on w32.
+ * Other headers already included by gg.h since struct timeval needed there. 
+ */
+
+#define GG_CURTIME_OK
+int ggCurTime(struct timeval *tv) { 
+	SYSTEMTIME stim;
+
+        GetSystemTime(&stim); \
+        (tv)->tv_sec = stim.wSecond;
+        (tv)->tv_usec = stim.wMilliseconds * 1000;
+
+	return 0;
+}
+
+#endif
+
+#ifndef GG_CURTIME_OK
+#error You need to implement ggCurTime() for this system
+#endif
+
+
+/* Uninterruptible sleep is now easily implemented based on the above work. */
+void ggUSlumber(sint32 usecs) {
 	struct timeval tv1, tv2;
 
 	ggCurTime(&tv1);
@@ -74,7 +200,7 @@ void ggUSlumber(int usecs) {
 		TVDIF(tv1, tv2);
 		if (tv2.tv_sec > usecs / 1000000) return;
 		if (tv2.tv_sec) usecs -= 1000000 * tv2.tv_sec;
-		else if (tv2.tv_usec < usecs % 1000000) return;
+		if (tv2.tv_usec > usecs) return;
 		usecs -= tv2.tv_usec;
 		ggCurTime(&tv1);
 	}

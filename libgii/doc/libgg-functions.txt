@@ -130,9 +130,9 @@ Synopsis
 
   int ggCurTime(struct timeval *tv);
 
-  int ggUSleep(int usecs);
+  int ggUSleep(sint32 usecs);
 
-  void ggUSlumber(int usecs);
+  void ggUSlumber(sint32 usecs);
 
 Description
 -----------

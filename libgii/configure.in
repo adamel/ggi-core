@@ -358,66 +358,34 @@ dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
 
 AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
-		Sleep GetSystemTime)
-
-
-dnl On Cygwin, we have both usleep and Sleep(). But
-dnl usleep() is prefered to get rid of #include <windows.h>
-dnl in <ggi/system.h>
-
-USLEEP_INCLUDE1=""
+		  Sleep GetSystemTime)
 
 if test "x$ac_cv_func_usleep" = "xyes"; then
-  GG_USLEEP="#define ggUSleep(val)	usleep((unsigned int)(val))"
-
-  if test "x$ac_cv_header_unistd_h" = "xyes"; then
-     USLEEP_INCLUDE1="#include <unistd.h>"
-  fi
-  AC_DEFINE(GG_USLEEP_DEFINED)
-
+  AC_DEFINE(GG_USLEEP_USE_USLEEP, 1,
+	    [Define to 1 to use `usleep' for ggUSleep/ggUSlumber.])
+  AC_USLEEP_VOID
+  AC_USLEEP_999999
 elif test "x$ac_cv_func_Sleep" = "xyes"; then
-  GG_USLEEP="#define ggUSleep(val) Sleep((unsigned int)(((val)+999)/1000))"
-
-  if test "x$ac_cv_header_windows_h" = "xyes"; then
-    USLEEP_INCLUDE1="#include <windows.h>"
-  fi
-  AC_DEFINE(GG_USLEEP_DEFINED)
-
+  AC_DEFINE(GG_USLEEP_USE_W32SLEEP, 1,
+            [Define to 1 to use win32 `Sleep' for ggUSleep/ggUSlumber.])
 elif test "x$ac_cv_func_select" = "xyes"; then
-
-  GG_USLEEP="#define ggUSleep(val) do {struct timeval tv; \
-tv.tv_sec=(val)/1000000; tv.tv_usec=(val)%1000000; \
-select(0, NULL, NULL, NULL, &tv);} while(0);"
-
-  if test "x$ac_cv_header_sys_types_h" = "xyes"; then
-    USLEEP_INCLUDE1="#include <sys/types.h>"
-  fi
-  if test "x$ac_cv_header_unistd_h" = "xyes"; then
-    USLEEP_INCLUDE2="#include <unistd.h>"
-  fi
-  AC_DEFINE(GG_USLEEP_DEFINED)
+  AC_DEFINE(GG_USLEEP_USE_SELECT, 1,
+            [Define to 1 to use `select' for ggUSleep/ggUSlumber.])
+dnl TODO: test select with zero fdset before continuing else produce error
+dnl (maybe this is already tested by autoconf suite?)
 else
-  GG_USLEEP="void ggUSleep(unsigned int);"
+  AC_MSG_ERROR([Could not find a usable sleep/usleep function.])
 fi
 
-dnl On Cygwin, we have both gettimeofday and GetSystemTime(). But
-dnl gettimeofday() is prefered to get rid of #include <windows.h>
-dnl in <ggi/system.h>
 if test "x$ac_cv_func_gettimeofday" = "xyes"; then
-  GG_CURTIME="#define ggCurTime(tv)	gettimeofday((tv), NULL)"
-  AC_DEFINE(GG_CURTIME_DEFINED)
-
+  AC_DEFINE(GG_CURTIME_USE_GETTIMEOFDAY, 1,
+            [Define to 1 to use `gettimeofday' for ggCurTime.])
 elif test "x$ac_cv_func_GetSystemTime" = "xyes"; then
-  GG_CURTIME="#define ggCurTime(tv)	do{ SYSTEMTIME stim; \
-	GetSystemTime(&stim); \
-	(tv)->tv_sec = stim.wSecond; \
-	(tv)->tv_usec = stim.wMilliseconds*1000; }while(0)"
-  AC_DEFINE(GG_CURTIME_DEFINED)
-
+  AC_DEFINE(GG_CURTIME_USE_GETSYSTEMTIME, 1,
+            [Define to 1 to use win32 `GetSystemTime' for ggCurTime.])
 else
-  GG_CURTIME="void ggCurTime(struct timeval *);"
+  AC_MSG_ERROR([Could not find a usable function for ggCurTime.])
 fi
-
 
 if test "x$ac_cv_func_atexit" = "xno"; then
   if test "x$ac_cv_func_on_exit" = "xyes"; then
@@ -895,16 +863,12 @@ dnl ========================================================================
 dnl Write output
 
 AC_SUBST(TIMEVAL_INCLUDE)
-AC_SUBST(USLEEP_INCLUDE1)
-AC_SUBST(USLEEP_INCLUDE2)
 AC_SUBST(GGI_8)
 AC_SUBST(GGI_16)
 AC_SUBST(GGI_32)
 AC_SUBST(GGI_64)
 AC_SUBST(GGI_DEFINE_INT64)
 AC_SUBST(GGI_ENDIAN)
-AC_SUBST(GG_USLEEP)
-AC_SUBST(GG_CURTIME)
 AC_SUBST(GG_ATEXIT)
 
 AC_SUBST(GGSUBDIRS)

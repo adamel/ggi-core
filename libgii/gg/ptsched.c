@@ -26,9 +26,6 @@
 ******************************************************************************
 */
 
-/* Temp until USlumber code completed/tested */
-#define ggUSlumber(usecs) ggUSleep(usecs)
-
 #include "plat.h"
 #include <ggi/internal/gg.h>
 

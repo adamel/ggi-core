@@ -48,6 +48,17 @@ GGAPIFUNC int ggInit(void);
 
 GGAPIFUNC int ggExit(void);
 
+/*
+******************************************************************************
+ Time functions
+******************************************************************************
+*/
+
+GGAPIFUNC int ggCurTime(struct timeval *tv);
+
+GGAPIFUNC int ggUSleep(sint32 usecs);
+
+GGAPIFUNC void ggUSlumber(sint32 usecs);
 
 /*
 ******************************************************************************

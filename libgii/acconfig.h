@@ -16,12 +16,6 @@
 /* Define if your system has dlopen */
 #undef HAVE_DLOPEN
 
-/* Define if ggUSleep is a #define in ggi/system.h */
-#undef GG_USLEEP_DEFINED
-
-/* Define if ggCurTime is a #define in ggi/system.h */
-#undef GG_CURTIME_DEFINED
-
 /* Define if sys/ioctl.h defines TIOCMSET */
 #undef HAVE_TIOCMSET
 

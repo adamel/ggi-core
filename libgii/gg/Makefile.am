@@ -9,6 +9,7 @@ INCLUDES = -DBUILDING_LIBGG -I$(top_srcdir)/include -I$(top_builddir)/include \
 	$(extra_includes) $(TEMPSCHEDHACK)
 libgg_la_LIBADD = $(GGDLLIBS)
 
+
 lib_LTLIBRARIES = libgg.la
 
 if PTLOCK
@@ -78,7 +79,7 @@ extra_src =
 endif # OS_SOLARIS
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
-	parse.c string.c \
+	parse.c string.c time.c \
 	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src) $(dl_src) \
 	$(cleanup_src)
 
