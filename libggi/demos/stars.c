@@ -87,7 +87,7 @@ int main(void)
 		ggiFlush(vis);
 		frames++;
 		angle += 0.5;
-	} while(!ggiKeyPoll(vis));
+	} while(! ggiKbhit(vis));
 
 	if ((time(NULL) - st) != 0)
 		fps = frames / (time(NULL) - st);

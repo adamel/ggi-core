@@ -41,8 +41,25 @@ ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,
 int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask)
 { return vis->opdisplay->eventread(vis,ev,mask); }
 
-void ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm)
-{ vis->evmask = evm; }
+int ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm)
+{ vis->evmask = evm; return 0; }
 
 ggi_event_mask ggiGetEventMask(ggi_visual_t vis)
 { return vis->evmask; }
+
+int ggiKbhit(ggi_visual_t vis)
+{
+	struct timeval t={0,0};
+
+	return (ggiEventPoll(vis, emKeyPress|emKeyRepeat, &t) != emZero);
+}
+
+int ggiGetc(ggi_visual_t vis)
+{
+	ggi_event ev;
+
+	/* Block until we get a key. */
+	ggiEventRead(vis, &ev, emKeyPress|emKeyRepeat);
+
+	return ev.key.sym;
+}

@@ -178,7 +178,7 @@ main(int argc, char **argv)
 
 	while (! quit) {
 
-		int sym = ggiKeyRead(vis);
+		int sym = ggiGetc(vis);
 
 		switch (sym) {
 			case 'q': case 'Q':

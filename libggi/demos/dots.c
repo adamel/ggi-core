@@ -22,7 +22,7 @@ int DOTDENSITY=10;
 int NUMSTREAMS=8;
 
 // NUMPARTICLES - Maximum number of particles on screen
-int NUMPARTICLES=5000;
+int NUMPARTICLES=4000;
 
 ggi_visual_t *vis;
 ggi_color Palette[256];
@@ -104,15 +104,8 @@ void GenerateParticles(int Number, int SourceX, int SourceY, int Color) {
   }
 }
 
-#ifdef __sgi
-#define Clamp(X,Max) ( ((X > Max) ? Max : X) < -Max ? -Max : X)
-#else
-inline int Clamp(int X, int Max) {
-  if (X > Max) X = Max;
-  else if (X < -Max) X = -Max;
-  return X;
-}
-#endif
+#define Clamp(X,Max)  \
+	(((X) > (Max)) ? (Max) : (((X) < -(Max)) ? -(Max) : (X)))
 
 void DoSource(void) {
   int i, dx, dy;
@@ -188,7 +181,7 @@ int main(int argc,char *argv[]) {
 
   memset(Particles, 0, sizeof(Particles[0])*NUMPARTICLES);
 
-  while (!ggiKeyPoll(vis)) {
+  while (! ggiKbhit(vis)) {
     DoSource();
     j = 0;
     for (i = 0; (i < NUMPARTICLES) && (j < UsedParticles); i++) 
