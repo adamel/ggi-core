@@ -59,6 +59,9 @@ ggifunc_copybox		GGI_Xlib_copybox;
 ggifunc_getbox		GGI_Xlib_getbox;
 ggifunc_fillscreen	GGI_Xlib_fillscreen;
 
+ggifunc_getcharsize	GGI_Xlib_getcharsize;
+ggifunc_putc		GGI_Xlib_putc;
+
 struct Xhooks { 
 	Display	   *display;
 	int	    screen;
@@ -75,7 +78,8 @@ struct Xhooks {
 	gii_input *inp;
 	void   *XLibLock;
 
-	GC      tempgc;
+	GC           tempgc;
+	XFontStruct *textfont;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
