@@ -41,8 +41,6 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	
 	/* Generic drawing
 	 */
-	visual->opdraw->fillscreen=GGIfillscreen;
-
 	visual->opdraw->putc=GGIputc;
 	/* puts is inherited from the generic stubs */
 

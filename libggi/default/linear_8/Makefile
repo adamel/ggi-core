@@ -17,7 +17,7 @@
 #
 # ----------------------------------------------------------------------------
 
-SOURCES= fillscreen.c hline.c pixel.c vline.c copybox.c visual.c \
+SOURCES= hline.c pixel.c vline.c copybox.c visual.c \
 	line.c gtext.c ../common/clip.c ../common/frames.c
 
 SUBLIB=$(DIR)

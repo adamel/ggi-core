@@ -34,8 +34,6 @@ int GGIdlinit(ggi_visual *visual,const char *version)
 	/* Generic drawing
 	 */
 
-	visual->opdraw->fillscreen=GGIfillscreen;
-
 	visual->opdraw->drawpixel=GGIdrawpixel;
 	visual->opdraw->_drawpixel=_GGIdrawpixel;
 	visual->opdraw->putpixel=GGIputpixel;
