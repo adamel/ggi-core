@@ -1,4 +1,4 @@
-.TH "filter-save" 7 "2003-03-30" "libgii-current" GGI
+.TH "filter-save" 7 "2003-08-11" "libgii-current" GGI
 .SH NAME
 \fBfilter-save\fR : Event saver
 .SH SYNOPSIS
@@ -14,12 +14,12 @@ filter-save: |[cmd]
 repeat the same event flow later.
 .SH OPTIONS
 .TP
-\fBfile\fR
+\fIfile\fR
 Name of the destination file; the default is the standard output.
 
 .TP
-\fBcmd\fR
-If the specified name starts with a \fB|\fR, the following
+\fIcmd\fR
+If the specified name starts with a \fB'|'\fR, the following
 string is executed as a command and the filter output is
 piped into the new process' stdin.
 

@@ -1,4 +1,4 @@
-.TH "giiSetEventMask" 3 "2004-10-27 16:46:56 CEST" "libgii-current" GGI
+.TH "giiSetEventMask" 3 "2004-10-16" "libgii-current" GGI
 .SH NAME
 \fBgiiSetEventMask\fR, \fBgiiGetEventMask\fR, \fBgiiAddEventMask\fR, \fBgiiRemoveEventMask\fR : Set the types of events queued
 .SH SYNOPSIS
@@ -18,7 +18,7 @@ int giiRemoveEventMask(gii_input_t inp, gii_event_mask evm);
 .SH DESCRIPTION
 Calling \fBgiiSetEventMask\fR indicates to LibGII that only the types of
 events that match the specified event mask will be read by the
-application in subsequent \fBgiiEventPoll\fR or \fBgiiEventRead\fR calls.
+application in subsequent \fBgiiEventPoll(3)\fR or \fBgiiEventRead(3)\fR calls.
 LibGII can then save time and memory by skipping checks and not
 allocating queues for events that will never be read out.  The default
 mask allows all events.

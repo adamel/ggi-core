@@ -1,4 +1,4 @@
-.TH "giiEventSend" 3 "2004-10-27 16:46:56 CEST" "libgii-current" GGI
+.TH "giiEventSend" 3 "2004-10-16" "libgii-current" GGI
 .SH NAME
 \fBgiiEventSend\fR : Inject an event into the input
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ int giiEventSend(gii_input_t inp, gii_event *ev);
 
 .SH DESCRIPTION
 \fBgiiEventSend\fR injects an event into the queue. Such events can be
-identified by \fB'(event-&gt;any.target == GII_EV_TARGET_QUEUE)'\fR.  There
+identified by \fB'(event->any.target == GII_EV_TARGET_QUEUE)'\fR.  There
 are three main uses for this function:
 .IP 1 4
 \fISimulating\fR input for independent subprograms.
