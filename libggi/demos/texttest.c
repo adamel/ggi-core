@@ -22,7 +22,12 @@ void main(int argc, char *argv[]) {
 			argv[0]);
 		exit(1);
 	}
-	ggiSetTextMode(vis, 80, 25, 80, 25, 9, 14, GT_TEXT16);
+	if (ggiSetTextMode(vis, 80, 25, 80, 25, 9, 14, GT_TEXT16) != 0) {
+		fprintf(stderr,
+			"%s: unable to set text mode, exiting.\n",
+			argv[0]);
+		exit(1);
+	}		
 	ggiSetGCForeground(vis,1<<8);
 
 	for ( a = 0 ; a < 25 ; a++ ) {
