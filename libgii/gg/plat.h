@@ -53,7 +53,7 @@ extern void	*_gg_global_mutex;
 
 #ifndef _POSIX_SOURCE
 /* *BSD system */
-# if defined(__OpenBSD__) || defined(__NetBSD__) 
+# if defined(__OpenBSD__) || defined(__NetBSD__) || defined(__FreeBSD__)
 #   define _POSIX_SOURCE
 # endif
 
