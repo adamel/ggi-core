@@ -53,6 +53,8 @@
 #include <linux/tty.h>
 
 
+#define DEFAULT_MODEDB	"/etc/fb.modes"
+
 /* Linux 2.0 compability */
 #ifndef FB_MAJOR
 # ifdef GRAPHDEV_MAJOR
@@ -86,7 +88,7 @@ static void *_ggi_fbdev_lock = NULL;
 static struct fb_con2fbmap origconmap;
 #endif
 
-static gg_option options[] =
+static const gg_option optlist[] =
 {
 	{ "nokbd",   "no" },
 	{ "nomouse", "no" },
@@ -99,7 +101,7 @@ static gg_option options[] =
 #define OPT_NOINPUT	2
 #define OPT_NOVT	3
 
-#define NUM_OPTIONS	(sizeof(options)/sizeof(gg_option))
+#define NUM_OPTS	(sizeof(optlist)/sizeof(gg_option))
 
 #define MAX_DEV_LEN	63
 #define DEFAULT_FBNUM	0
@@ -162,11 +164,13 @@ static accel_info accel_strings[] = {
 #endif /* HAVE_NEW_FBDEV */
 
 
+extern int GGI_fbdev_resetmode(ggi_visual *vis);
+
 static void
 switchreq(void *arg)
 {
 	ggi_visual *vis = arg;
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	gii_event ev;
 	ggi_cmddata_switchrequest *data;
 
@@ -191,7 +195,7 @@ static void
 switching(void *arg)
 {
 	ggi_visual *vis = arg;
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT_MISC("display-fbdev: switching(%p) called\n", vis);
 
@@ -211,7 +215,7 @@ static void
 do_setpalette(ggi_visual *vis)
 {
 	ggi_graphtype gt = LIBGGI_MODE(vis)->graphtype;
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	ggi_color *colormap;
 	struct fb_cmap cmap;
 	int len, i;
@@ -246,7 +250,7 @@ static void
 switchback(void *arg)
 {
 	ggi_visual *vis = arg;
-	fbdev_hook *priv = FBDEV_PRIV(vis);
+	ggi_fbdev_priv *priv = FBDEV_PRIV(vis);
 	gii_event ev;
 
 	GGIDPRINT_MISC("display-fbdev: switched_back(%p) called\n", vis);
@@ -279,7 +283,7 @@ switchback(void *arg)
 static int 
 GGI_fbdev_sendevent(ggi_visual *vis, gii_event *ev)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 
 	GGIDPRINT_MISC("GGI_fbdev_sendevent() called\n");
 
@@ -321,7 +325,7 @@ GGI_fbdev_sendevent(ggi_visual *vis, gii_event *ev)
 static int
 GGI_fbdev_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
-	fbdev_hook *priv = FBDEV_PRIV(vis);
+	ggi_fbdev_priv *priv = FBDEV_PRIV(vis);
 	
 	if (priv->flush) return priv->flush(vis, x, y, w, h, tryflag);
 
@@ -331,7 +335,7 @@ GGI_fbdev_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 static int
 GGI_fbdev_idleaccel(ggi_visual *vis)
 {
-	fbdev_hook *priv = FBDEV_PRIV(vis);
+	ggi_fbdev_priv *priv = FBDEV_PRIV(vis);
 
 	GGIDPRINT_DRAW("GGI_fbdev_idleaccel(%p) called \n", vis);
 	
@@ -344,7 +348,7 @@ GGI_fbdev_idleaccel(ggi_visual *vis)
 static void 
 save_palette(ggi_visual *vis)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	struct fb_cmap cmap;
 	int len;
 
@@ -379,7 +383,7 @@ save_palette(ggi_visual *vis)
 static void 
 restore_palette(ggi_visual *vis)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	struct fb_cmap cmap;
 
 	if (priv->orig_reds == NULL) return;
@@ -405,7 +409,8 @@ restore_palette(ggi_visual *vis)
 
 static int do_cleanup(ggi_visual *vis)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_timing *curtim;
 
 	/* We may be called more than once due to the LibGG cleanup stuff */
 	if (priv == NULL) return 0;
@@ -433,6 +438,13 @@ static int do_cleanup(ggi_visual *vis)
 	}
 	if (priv->accel) {
 		free(priv->accel);
+	}
+	curtim = priv->timings;
+	while (curtim) {
+		ggi_fbdev_timing *prevtim = curtim;
+
+		curtim = curtim->next;
+		free(prevtim);
 	}
 	free(priv);
 	LIBGGI_PRIVATE(vis) = NULL;
@@ -515,6 +527,157 @@ get_fbdev(void)
 #endif
 
 
+#define SKIPWHITE(ptr) while(*(ptr)==' '||*(ptr)=='\t'||*(ptr)=='\n'){(ptr)++;}
+
+static int
+get_timings(ggi_fbdev_priv *priv, const char *name)
+{
+	FILE *infile;
+	char buffer[1024],*bufp;
+	ggi_fbdev_timing timing, *curtim;
+
+	/* First add the current mode */
+	priv->timings = malloc(sizeof(*(priv->timings)));
+	if (!priv->timings) return GGI_ENOMEM;
+
+	curtim = priv->timings;
+
+	curtim->xres = priv->orig_var.xres;
+	curtim->yres = priv->orig_var.yres;
+	curtim->xres_virtual = priv->orig_var.xres_virtual;
+	curtim->yres_virtual = priv->orig_var.yres_virtual;
+	curtim->bits_per_pixel = priv->orig_var.bits_per_pixel;
+	curtim->pixclock = priv->orig_var.pixclock;
+	curtim->left_margin = priv->orig_var.left_margin;
+	curtim->right_margin = priv->orig_var.right_margin;
+	curtim->upper_margin = priv->orig_var.upper_margin;
+	curtim->lower_margin = priv->orig_var.lower_margin;
+	curtim->hsync_len = priv->orig_var.hsync_len;
+	curtim->vsync_len = priv->orig_var.vsync_len;
+	curtim->sync = priv->orig_var.sync;
+	curtim->vmode = priv->orig_var.vmode;
+	curtim->next = NULL;
+
+	/* Open the fb.modes file 
+	 */
+	infile = fopen(name, "r");
+	if (infile == NULL) {
+		GGIDPRINT_MODE("display-fbdev: Unable to open: %s\n", name);
+		return GGI_ENOFILE;
+	}
+
+	/* Scan for all modes.
+	 */
+	GGIDPRINT_MODE("display-fbdev: Parsing modedb: %s\n", name);
+	while (!feof(infile)) {
+		/* EOF ? */
+		if (NULL == fgets(buffer, sizeof(buffer), infile)) break;
+
+		/* Kill comments */
+		bufp = strchr(buffer, '#');
+		if (bufp) *bufp = '\0';
+
+		/* Skip whitespace */
+		bufp = buffer;
+		SKIPWHITE(bufp);
+
+		/* Parse keywords
+		 */
+		if (0 == strncmp(bufp, "mode", 4)) {
+			memset(&timing, 0, sizeof(timing));
+			GGIDPRINT_MODE("display-fbdev:   begin: %s",
+				       bufp+4);
+			continue;
+		} else if (0 == strncmp(bufp, "geometry", 8)) {
+			sscanf(bufp+8, " %d %d %d %d %d",
+			       &timing.xres, &timing.yres,
+			       &timing.xres_virtual, &timing.yres_virtual,
+			       &timing.bits_per_pixel);
+			continue;
+		} else if (0 == strncmp(bufp, "timings", 7)) {
+			sscanf(bufp+7, " %d %d %d %d %d %d %d",
+			       &timing.pixclock,
+			       &timing.left_margin, &timing.right_margin,
+			       &timing.upper_margin, &timing.lower_margin,
+			       &timing.hsync_len, &timing.vsync_len);
+			continue;
+		} else if (0 == strncmp(bufp, "hsync", 5)) {
+			bufp += 5;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "high", 4)) {
+				timing.sync |= FB_SYNC_HOR_HIGH_ACT;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "vsync", 5)) {
+			bufp += 5;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "high", 4)) {
+				timing.sync |= FB_SYNC_VERT_HIGH_ACT;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "csync", 5)) {
+			bufp += 5;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "high", 4)) {
+				timing.sync |= FB_SYNC_COMP_HIGH_ACT;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "gsync", 5)) {
+			bufp += 5;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "high", 4)) {
+				timing.sync |= FB_SYNC_ON_GREEN;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "extsync", 7)) {
+			bufp += 7;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "true", 4)) {
+				timing.sync |= FB_SYNC_EXT;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "bcast", 5)) {
+			bufp += 5;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "true", 4)) {
+				timing.sync |= FB_SYNC_BROADCAST;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "laced", 5)) {
+			bufp += 5;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "true", 4)) {
+				timing.vmode |= FB_VMODE_INTERLACED;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "double", 6)) {
+			bufp += 6;
+			SKIPWHITE(bufp);
+			if (0 == strncmp(bufp, "true", 4)) {
+				timing.vmode |= FB_VMODE_DOUBLE;
+			}
+			continue;
+		} else if (0 == strncmp(bufp, "endmode", 7) &&
+			   timing.pixclock /* Valid timing entry ? */ &&
+			   timing.xres && timing.yres) {
+			GGIDPRINT_MODE("display-fbdev:   got %dx%d mode\n",
+				       timing.xres, timing.yres);
+			curtim->next = malloc(sizeof(timing));
+			if (!curtim->next) {
+				fclose(infile);
+				return GGI_ENOMEM;
+			}
+			memcpy(curtim->next, &timing, sizeof(timing));
+			curtim = curtim->next;
+			curtim->next = NULL;
+		}
+	}
+
+	fclose(infile);
+	return 0;
+}
+
+
 #define MAX_DEV_LEN	63
 
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
@@ -525,13 +688,17 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	char  devicename[MAX_DEV_LEN+1];
 	int   fbnum = -1;
 	int   novt = 0;
-	fbdev_hook *priv;
+	char *modedb = DEFAULT_MODEDB;
+	gg_option options[NUM_OPTS];
+	ggi_fbdev_priv *priv;
 
 	GGIDPRINT("display-fbdev: GGIdlinit start.\n");
 
+	memcpy(options, optlist, sizeof(options));
+
 	if (getenv("GGI_FBDEV_OPTIONS") != 0) {
 		if (ggParseOptions(getenv("GGI_FBDEV_OPTIONS"),
-				   options, NUM_OPTIONS) == NULL) {
+				   options, NUM_OPTS) == NULL) {
 			fprintf(stderr, "display-fbdev: error in "
 				"$GGI_FBDEV_OPTIONS\n");
 			return GGI_EARGINVAL;
@@ -539,7 +706,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	}
 	
 	if (args) {
-		args = ggParseOptions(args, options, NUM_OPTIONS);
+		args = ggParseOptions(args, options, NUM_OPTS);
 		if (args == NULL) {
 			fprintf(stderr, "display-fbdev: error in "
 				"arguments.\n");
@@ -547,13 +714,13 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 	}
 
-	LIBGGI_PRIVATE(vis) = priv = malloc(sizeof(fbdev_hook));
+	LIBGGI_PRIVATE(vis) = priv = malloc(sizeof(ggi_fbdev_priv));
 	if (priv == NULL) {
 		return GGI_ENOMEM;
 	}
 	
 	priv->fb_ptr = NULL;
-	priv->need_modedb = 1;
+	priv->need_timings = 1;
 	priv->flags = 0;
 
 	priv->orig_reds = NULL;
@@ -749,7 +916,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 			GGIDPRINT_MISC("display-fbdev: Detected KGI driver.\n");
 			priv->iskgi = 1;
-			priv->need_modedb = 0;
+			priv->need_timings = 0;
 
 			rc = ioctl(LIBGGI_FD(vis), DRIVER_GETINFO, &info);
 			if (!rc) {
@@ -795,11 +962,18 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		}
 		sprintf(priv->accel, "%s%s", accel_prefix,
 			accel_strings[priv->orig_fix.accel].str);
-		GGIDPRINT_MISC("display-fbdev: Has accel: \"%s\"\n",
+		GGIDPRINT_MISC("display-fbdev: Have accel: \"%s\"\n",
 			       accel_strings[priv->orig_fix.accel].str);
 	}
   no_accel_lib:
 #endif /* HAVE_NEW_FBDEV */
+
+	if (get_timings(priv, modedb) == GGI_ENOMEM) {
+		/* If we can't do a simple malloc() it's better to fail
+		   right now. */
+		do_cleanup(vis);
+		return GGI_ENOMEM;
+	}
 
 	/* Mode management */
 	vis->opdisplay->getmode   = GGI_fbdev_getmode;

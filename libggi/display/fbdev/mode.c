@@ -39,18 +39,18 @@
 #include <ggi/internal/ggi-dl.h>
 #include <ggi/display/fbdev.h>
 
-#include "../common/ggi-auto.inc"
 #include "../common/gt-auto.inc"
 
 #ifndef MAP_FAILED
-#define MAP_FAILED ((void*)-1)
+# define MAP_FAILED ((void*)-1)
 #endif
 
-#define FB_KLUDGE_FONTX  8
-#define FB_KLUDGE_FONTY  16
-#define FB_KLUDGE_TEXTMODE  13
-#define TIMINGFILE "/etc/fb.modes"
+#define FB_BPP_AUTO	0xffffffff
+#define FB_KLUDGE_FONTX	 8
+#define FB_KLUDGE_FONTY	16
 
+static int
+do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var);
 
 static void _GGI_free_dbs(ggi_visual *vis) 
 {
@@ -81,7 +81,7 @@ int GGI_fbdev_kgicommand(ggi_visual *vis,int cmd,void *args)
 
 int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	int size = GT_SIZE(LIBGGI_GT(vis));
 
 	strcpy(arguments, "");
@@ -133,145 +133,150 @@ int GGI_fbdev_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
-static int get_timing(const char *file,struct fb_var_screeninfo *var)
+
+static void
+ggimode2var(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 {
-	FILE *infile;
-	char buffer[1024],*bufp;
-	struct timing {
-		uint32 xres;			/* visible resolution		*/
-		uint32 yres;
-		uint32 xres_virtual;		/* virtual resolution		*/
-		uint32 yres_virtual;
-		uint32 bits_per_pixel;		/* guess what			*/
+	var->xres = mode->visible.x * mode->dpp.x;
+	var->yres = mode->visible.y * mode->dpp.y;
+	var->xres_virtual = mode->virt.x * mode->dpp.x;
+	var->yres_virtual = mode->virt.y * mode->dpp.y * mode->frames;
 
-		uint32 pixclock;		/* pixel clock in ps (pico seconds) */
-		uint32 left_margin;		/* time from sync to picture	*/
-		uint32 right_margin;		/* time from picture to sync	*/
-		uint32 upper_margin;		/* time from sync to picture	*/
-		uint32 lower_margin;
-		uint32 hsync_len;		/* length of horizontal sync	*/
-		uint32 vsync_len;		/* length of vertical sync	*/
-	} timing;
+	var->grayscale = (GT_SCHEME(mode->graphtype) == GT_GREYSCALE) ? 1 : 0;
 
-	/* open the fb.modes file 
-	 */
-	if (NULL==(infile=fopen(file,"r"))) 
-		return GGI_ENOFILE;
-	
-	/* Scan for the wanted mode.
-	 */
-	while(!feof(infile)) {
-
-		/* EOF ? */
-		if (NULL==fgets(buffer,sizeof(buffer),infile)) 
-			break;
-
-		/* Kill comments */
-		if (strchr(buffer,'#')) *strchr(buffer,'#')='\0';
-
-		/* Skip whitespace */
-		bufp=buffer;
-		while(*bufp==' '||*bufp=='\t'||*bufp=='\n') 
-			bufp++;
-
-		/* parse keywords 
-		 */
-		if (0==strncmp(bufp,"mode",4)) {
-			memset(&timing,0,sizeof(timing));
-		} else if (0==strncmp(bufp,"geometry",8)) {
-			sscanf(bufp+8," %d %d %d %d %d",
-				&timing.xres        ,&timing.yres,
-				&timing.xres_virtual,&timing.yres_virtual,
-				&timing.bits_per_pixel);
-		} else if (0==strncmp(bufp,"timings",7)) {
-			sscanf(bufp+7," %d %d %d %d %d %d %d",
-				&timing.pixclock    ,
-				/* Apparently the documentation for fb.modes is wrong here ! 
-				   It says <right> <left> <upper> <lower> <hs> <vs> */
-				&timing.left_margin,&timing.right_margin,
-				&timing.upper_margin,&timing.lower_margin,
-				&timing.hsync_len   ,&timing.vsync_len);
-		} else if (0==strncmp(bufp,"endmode",7)) {
-			if (timing.pixclock &&	/* Have a valid timings entry ? */
-			    timing.xres          ==var->xres &&
-			    timing.yres          ==var->yres &&
-			    timing.bits_per_pixel==var->bits_per_pixel) {
-				if (timing.xres_virtual!=var->xres_virtual ||
-				    timing.yres_virtual!=var->yres_virtual ) {
-					GGIDPRINT_MODE("display-fbdev: virtual doesn't match for timing. Hope this doesn't matter.\n");
-				}
-				var->pixclock    =timing.pixclock;
-				var->right_margin=timing.right_margin;
-				var->left_margin =timing.left_margin;
-				var->upper_margin=timing.upper_margin;
-				var->lower_margin=timing.lower_margin;
-				var->hsync_len   =timing.hsync_len;
-				var->vsync_len   =timing.vsync_len;
-				return 0;
-			}
+	if (GT_SIZE(mode->graphtype) == GT_AUTO) {
+		var->bits_per_pixel = FB_BPP_AUTO;
+	} else if (GT_SCHEME(mode->graphtype) == GT_TEXT) {
+		var->bits_per_pixel = 0;
+	} else {
+		var->bits_per_pixel = GT_SIZE(mode->graphtype);
+		if (GT_SIZE(mode->graphtype) == 16 &&
+		    GT_DEPTH(mode->graphtype) == 15) {
+			/* Yes, 15 bit mode is requested this way... */
+			var->green.length = 5;
 		}
 	}
-	return GGI_ENOTFOUND;	
 }
 
-static int do_change_mode(ggi_visual *vis)
+
+static void
+var2ggimode(ggi_visual *vis, struct fb_var_screeninfo *var, ggi_mode *mode)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	mode->visible.x = var->xres;
+	mode->visible.y = var->yres;
+	mode->virt.x = var->xres_virtual;
+	mode->virt.y = var->yres_virtual;
+	if (var->bits_per_pixel == 0) {
+		mode->graphtype = GT_TEXT16;
+		return;
+	}
+	GT_SETSIZE(mode->graphtype, var->bits_per_pixel);
+	if (var->grayscale) {
+		GT_SETSCHEME(mode->graphtype, GT_GREYSCALE);
+		GT_SETDEPTH(mode->graphtype, var->bits_per_pixel);
+	} else if (var->red.length + var->green.length + var->blue.length
+		   > var->bits_per_pixel) {
+		GT_SETSCHEME(mode->graphtype, GT_PALETTE);
+		GT_SETDEPTH(mode->graphtype, var->bits_per_pixel);
+	} else {
+		GT_SETSCHEME(mode->graphtype, GT_TRUECOLOR);
+		GT_SETDEPTH(mode->graphtype, var->red.length
+			    + var->green.length + var->blue.length);
+	}
+}
+
+
+#define SKIPWHITE(ptr) while(*(ptr)==' '||*(ptr)=='\t'||*(ptr)=='\n'){(ptr)++;}
+
+static int
+get_timing(ggi_visual *vis, struct fb_var_screeninfo *var)
+{
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
+	struct ggi_fbdev_timing *timing, *besttiming;
+
+	/* Scan for the wanted mode.
+	 */
+	besttiming = NULL;
+	timing = priv->timings;
+	while (timing) {
+		if ((timing->xres == var->xres || var->xres == 0) &&
+		    (timing->yres == var->yres || var->yres == 0)) {
+			if ((timing->bits_per_pixel == var->bits_per_pixel ||
+			     var->bits_per_pixel == FB_BPP_AUTO) &&
+			    (timing->xres_virtual == var->xres_virtual ||
+			     var->xres_virtual == 0)) {
+				/* yres_virtual doesn't matter. */
+				GGIDPRINT_MODE("display-fbdev: found exact match.\n");
+				goto found_mode;
+			}
+			if (timing->bits_per_pixel == var->bits_per_pixel ||
+			    var->bits_per_pixel == FB_BPP_AUTO) {
+				GGIDPRINT_MODE("display-fbdev: found match with xres_virtual = %d.\n",
+					       timing->xres_virtual);
+				besttiming = timing;
+			} else if (besttiming == NULL) {
+				GGIDPRINT_MODE("display-fbdev: found first match.\n");
+				besttiming = timing;
+			}
+		}
+		timing = timing->next;
+	}
+	if (besttiming) {
+		GGIDPRINT_MODE("display-fbdev: Using best match.\n");
+		timing = besttiming;
+		goto found_mode;
+	}
+
+	return GGI_ENOTFOUND;
+
+  found_mode:
+	if (var->xres == 0) var->xres = timing->xres;
+	if (var->yres == 0) var->yres = timing->yres;
+	if (var->xres_virtual == 0) var->xres_virtual = timing->xres_virtual;
+	if (var->yres_virtual == 0) var->yres_virtual = var->yres;
+	if (var->bits_per_pixel == FB_BPP_AUTO) {
+		var->bits_per_pixel = timing->bits_per_pixel;
+	}
+
+	var->pixclock	  = timing->pixclock;
+	var->right_margin = timing->right_margin;
+	var->left_margin  = timing->left_margin;
+	var->upper_margin = timing->upper_margin;
+	var->lower_margin = timing->lower_margin;
+	var->hsync_len    = timing->hsync_len;
+	var->vsync_len    = timing->vsync_len;
+	var->sync         = timing->sync;
+	var->vmode        = timing->vmode;
+
+	return 0;
+}
+
+
+static int do_change_mode(ggi_visual *vis, struct fb_var_screeninfo *var)
+{
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	ggi_mode *mode = LIBGGI_MODE(vis);
 	ggi_graphtype gt = mode->graphtype;
-	struct fb_var_screeninfo var;
 	int err;
 
-	/* setup var structure */
-	var = priv->orig_var;
+	/* We need this to set virtual resolution correct */
+	ggimode2var(vis, mode, var);
 
-	var.xres = mode->visible.x * mode->dpp.x;
-	var.yres = mode->visible.y * mode->dpp.y;
-	var.xres_virtual = mode->virt.x * mode->dpp.x;
-	var.yres_virtual = mode->virt.y * mode->dpp.y * mode->frames;
-	
-	var.activate = FB_ACTIVATE_NOW;
-	var.nonstd = 0;
-	var.grayscale = (GT_SCHEME(gt) == GT_GREYSCALE) ? 1 : 0;
-        var.xoffset = var.yoffset = 0;
-
-	switch (GT_SCHEME(gt)) {
-		case GT_GREYSCALE:
-		case GT_PALETTE:
-			var.bits_per_pixel = GT_DEPTH(gt);
-			break;
-			
-		case GT_TRUECOLOR:
-			if (GT_DEPTH(gt) <= 16) {
-				var.bits_per_pixel = GT_DEPTH(gt);
-			} else {
-				var.bits_per_pixel = GT_SIZE(gt);
-			}
-			break;
-
-		case GT_TEXT: /* Oh this is such a hack */
-			var.bits_per_pixel = FB_KLUDGE_TEXTMODE;
-			break;
-	}
+	var->activate = FB_ACTIVATE_NOW;
 
 #ifdef HAVE_NEW_FBDEV
 	if (priv->accel) {
 		/* Enable user space acceleration */
-		var.accel_flags = 0;
+		var->accel_flags = 0;
 	}
 #endif /* HAVE_NEW_FBDEV */
 
-	/* Try to get the timing from the standard database */
-	if (get_timing(TIMINGFILE,&var)) {
-		GGIDPRINT_MODE("display-fbdev: cannot get timing from "TIMINGFILE". Just hoping it works.\n");
-	}
-	
-	/* tell framebuffer to change mode */
-	if (fbdev_doioctl(vis, FBIOPUT_VSCREENINFO, &var) < 0) {
+	/* Tell framebuffer to change mode */
+	if (fbdev_doioctl(vis, FBIOPUT_VSCREENINFO, var) < 0) {
 		perror("display-fbdev: FBIOPUT_VSCREENINFO");
 		return -1;
 	}
-	priv->var = var;
+	memcpy(&priv->var, var, sizeof(*var));
 
 	if (fbdev_doioctl(vis, FBIOGET_FSCREENINFO, &priv->fix) < 0) {
 		perror("display-fbdev: FBIOGET_FSCREENINFO");
@@ -299,8 +304,10 @@ static int do_change_mode(ggi_visual *vis)
 			    priv->fix.type == FB_TYPE_TEXT ||
 #endif
 			    priv->fix.visual == FB_VISUAL_TRUECOLOR ||
-			    priv->fix.visual == FB_VISUAL_DIRECTCOLOR)
+			    priv->fix.visual == FB_VISUAL_DIRECTCOLOR) {
 				err = GGI_EFATAL;
+				GGIDPRINT_MODE("display-fbdev: GT_PALETTE mode failed\n");
+			}
 			break;
 
 		case GT_TRUECOLOR:
@@ -310,8 +317,10 @@ static int do_change_mode(ggi_visual *vis)
 			    priv->fix.type  == FB_TYPE_TEXT ||
 #endif
 			    (priv->fix.visual != FB_VISUAL_TRUECOLOR &&
-			     priv->fix.visual != FB_VISUAL_DIRECTCOLOR))
+			     priv->fix.visual != FB_VISUAL_DIRECTCOLOR)) {
 				err = GGI_EFATAL;
+				GGIDPRINT_MODE("display-fbdev: GT_TRUECOLOR mode failed\n");
+			}
 			break;
 		
 #ifdef FB_TYPE_TEXT
@@ -342,7 +351,7 @@ static int do_change_mode(ggi_visual *vis)
 
 static int do_mmap(ggi_visual *vis)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	ggi_graphtype gt;
 	int xres_in_bytes;
 	int i;
@@ -490,14 +499,14 @@ static int do_mmap(ggi_visual *vis)
 }
 
 
-static int do_setmode(ggi_visual *vis)
+static int do_setmode(ggi_visual *vis, struct fb_var_screeninfo *var)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
-	int err, id;
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	char libname[256], libargs[256];
 	ggi_graphtype gt;
+	int err, id;
 
-	err = do_change_mode(vis);
+	err = do_change_mode(vis, var);
 	if (err) {
 		return err;
 	}
@@ -558,12 +567,12 @@ static int do_setmode(ggi_visual *vis)
 
 
 int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
-{ 
+{
+	struct fb_var_screeninfo var;
 	int err;
 
-        if ((err = ggiCheckMode(vis, mode)) != 0) {
-		return err;
-	}
+	err = do_checkmode(vis, mode, &var);
+        if (err != 0) return err;
 
 	GGIDPRINT_MODE("display-fbdev: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
@@ -573,12 +582,10 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
 	/* Now actually set the mode */
-	err = do_setmode(vis);
-	if (err != 0) {
-		return err;
-	}
+	err = do_setmode(vis, &var);
+	if (err != 0) return err;
 
-	GGIDPRINT_MODE("display-fbdev: setmode Success.\n");
+	GGIDPRINT_MODE("display-fbdev: setmode success.\n");
 
 	return 0;
 }
@@ -586,7 +593,7 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_fbdev_resetmode(ggi_visual *vis)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 
 	if (priv->fb_ptr != NULL) {
 		_GGI_free_dbs(vis);
@@ -603,23 +610,21 @@ int GGI_fbdev_resetmode(ggi_visual *vis)
 }
 
 
-int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
+static int
+do_checkmode(ggi_visual *vis, ggi_mode *mode, struct fb_var_screeninfo *var)
 {
-	fbdev_hook *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
 	ggi_graphtype gt = mode->graphtype;
-	int err;
+	ggi_mode oldmode = *mode;
+	int maxframes;
+	int err = 0;
 
-	GGIDPRINT_MODE("display-fbdev: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
-			mode->visible.x, mode->visible.y,
-			mode->virt.x, mode->virt.y, 
-			mode->frames, mode->graphtype);
-	
-	/* handle GT_AUTO in graphtype */
+	/* Handle GGI_AUTO first */
 	if (gt == GT_AUTO) {
 #ifdef FB_TYPE_TEXT
-		if (priv->orig_fix.type == FB_TYPE_TEXT)
+		if (priv->orig_fix.type == FB_TYPE_TEXT) {
 			GT_SETSCHEME(gt, GT_TEXT);
-		else
+		} else
 #endif
 		switch (priv->orig_fix.visual) {
 
@@ -648,9 +653,8 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (GT_DEPTH(gt) == GT_AUTO) {
-
 		if ((GT_SCHEME(gt) == GT_TRUECOLOR) &&
-		    (priv->orig_fix.visual == FB_VISUAL_TRUECOLOR ||
+		    (priv->orig_fix.visual == FB_VISUAL_DIRECTCOLOR ||
 		     priv->orig_fix.visual == FB_VISUAL_TRUECOLOR)) {
 
 			GT_SETDEPTH(gt, priv->orig_var.red.length   +
@@ -663,49 +667,92 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	mode->graphtype = _GGIhandle_gtauto(gt);
 
-	/* handle GGI_AUTO in ggi_mode */
 	if (mode->dpp.x == GGI_AUTO) {
 		mode->dpp.x = (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
 		     FB_KLUDGE_FONTX : 1;
 	}
-
 	if (mode->dpp.y == GGI_AUTO) {
 		mode->dpp.y = (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
 		     FB_KLUDGE_FONTY : 1;
 	}
 
-	_GGIhandle_ggiauto(mode, priv->orig_var.xres / mode->dpp.x,
-				 priv->orig_var.yres / mode->dpp.y);
-
-	/* now check stuff */
-	err = 0;
-	if ((mode->visible.x <= 0) || (mode->visible.y <= 0) ||
-	    (mode->virt.x    <= 0) || (mode->virt.y    <= 0) ||
-	    (GT_SIZE(mode->graphtype) < GT_DEPTH(mode->graphtype))) {
-
-		GGIDPRINT("display-fbdev: checkmode: Bad Geometry.\n");
-		return -1;
-	}
-
-	if (mode->virt.x < mode->visible.x) {
-		mode->virt.x = mode->visible.x;
-		err = -1;
-	}
-		
-	if (mode->virt.y < mode->visible.y) {
-		mode->virt.y = mode->visible.y;
+	if (mode->frames == GGI_AUTO) {
+		mode->frames = 1;
+	} else if (priv->orig_fix.ypanstep == 0 && mode->frames > 1) {
+		mode->frames = 1;
 		err = -1;
 	}
 
-	/* Now use FB_ACTIVATE_TEST to let the framebuffer driver check
-	 * & upgrade the mode.  !!! IMPLEMENT ME
-	 */
-	GGIDPRINT_MODE("display-fbdev: result %d %dx%d#%dx%dF%d[0x%02x]\n",
-			err, mode->visible.x, mode->visible.y,
+	*var = priv->orig_var;
+
+	var->nonstd = 0;
+	var->xoffset = var->yoffset = 0;
+
+	ggimode2var(vis, mode, var);
+
+	/* Try to get the timing from the standard database */
+	if (get_timing(vis, var)) {
+		GGIDPRINT_MODE("display-fbdev: unable to find timing for mode\n");
+		if (priv->need_timings &&
+		    (var->xres != priv->orig_var.xres ||
+		     var->yres != priv->orig_var.yres)) {
+			var2ggimode(vis, &priv->orig_var, mode);
+			return -1;
+		}
+	}
+
+	/* Just check the mode */
+	var->activate = FB_ACTIVATE_TEST;
+
+	/* Check mode with framebuffer */
+	if (fbdev_doioctl(vis, FBIOPUT_VSCREENINFO, var) < 0) {
+		GGIDPRINT_MODE("display-fbdev: FB_ACTIVATE_TEST failed\n");
+		err = -1;
+	}
+
+	var2ggimode(vis, var, mode);
+
+	if ((oldmode.visible.x && mode->visible.x != oldmode.visible.x) ||
+	    (oldmode.visible.y && mode->visible.y != oldmode.visible.y) ||
+	    (oldmode.virt.x && mode->virt.x != oldmode.virt.x) ||
+	    (oldmode.virt.y && mode->virt.y != oldmode.virt.y) ||
+	    (GT_DEPTH(oldmode.graphtype) &&
+	     GT_DEPTH(mode->graphtype) != GT_DEPTH(oldmode.graphtype)) ||
+	    (GT_SIZE(oldmode.graphtype) &&
+	     GT_SIZE(mode->graphtype) != GT_SIZE(oldmode.graphtype)) ||
+	    (GT_SCHEME(oldmode.graphtype) &&
+	     GT_SCHEME(mode->graphtype) != GT_SCHEME(oldmode.graphtype))) {
+		GGIDPRINT_MODE("display-fbdev: checkmode error\n");
+		err = -1;
+	}
+
+	maxframes = priv->orig_fix.smem_len /
+		(mode->virt.x * mode->virt.y *
+		 ((GT_SIZE(mode->graphtype)+7) / 8));
+	if (mode->frames > maxframes) {
+		mode->frames = maxframes;
+		err = -1;
+	}
+
+	GGIDPRINT_MODE("display-fbdev: checkmode returns %dx%d#%dx%dF%d[0x%02x]\n",
+			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
 
 	return err;
+}
+
+
+int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
+{
+	struct fb_var_screeninfo var;
+
+	GGIDPRINT_MODE("display-fbdev: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
+			mode->visible.x, mode->visible.y,
+			mode->virt.x, mode->virt.y, 
+			mode->frames, mode->graphtype);
+
+	return do_checkmode(vis, mode, &var);
 }
 
 
