@@ -11,7 +11,8 @@ Pr Task						Developer
 ++ move all input drivers to GII system		
 	aa,svgalib				steve cheng	0%
 	terminfo				mentalguy	0%
-	xf86dga,fbdev,glide,tele		???
+	fbdev					andrew
+	xf86dga,glide,tele			???
 	file,memory				??? needed ?
 
 ++ Improve speed.c to do more regression tests  ???
