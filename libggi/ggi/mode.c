@@ -128,8 +128,15 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		ggiSetGCBackground(vis, ggiMapColor(vis, &col));
 		/* Clear frames to black */
 		for (i = 0; i < tm->frames; i++) {
-			GGIDPRINT_CORE("ggiSetMode: fillscreen %d\n", i);
+			GGIDPRINT_CORE("ggiSetMode: SetWriteFrame %d\n", i);
 			ggiSetWriteFrame(vis, i);
+#ifdef DEBUG
+			if (vis->w_frame) {
+				GGIDPRINT_CORE("ggiSetMode: frame address: "
+					       "%p\n", vis->w_frame->write);
+			}
+#endif
+			GGIDPRINT_CORE("ggiSetMode: FillScreen %d\n", i);
 			ggiFillscreen(vis);
 		}
 		ggiSetWriteFrame(vis, 0);
