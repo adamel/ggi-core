@@ -142,7 +142,7 @@ GGIAPIFUNC void _ggiZapMode(ggi_visual * vis, int zapall);
 GGIAPIFUNC ggi_visual *_ggiNewVisual(void);
 GGIAPIFUNC void _ggiDestroyVisual(ggi_visual * vis);
 
-GGIAPIFUNC enum gg_swartype _ggiGetSwarType(void);
+GGIAPIFUNC gg_swartype _ggiGetSwarType(void);
 
 /* colormap.c */
 GGIAPIFUNC size_t _ggiColormapGetPrivsize(ggi_visual_t vis);
