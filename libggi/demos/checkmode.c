@@ -68,6 +68,8 @@ int xinc;   /* x increment */
 int fast;   /* check only some y values for each X span, big speed increase! */
 int async;  /* false: sync mode, true: async mode */
 
+int iswrong=0; /* if the checkmode return is wrong. */
+
 void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 {
 	ggi_mode suggest;
@@ -91,12 +93,14 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 			(suggest.virt.y != yvir))
 			) {
 			printf("C"); 
+			iswrong = 1;
                         /* has illegally changed virt but succeeded */
 		} else if (setmod){
 			/*ggiFlush(vis); -- segfaults on the first test */
 			if (ggiSetGraphMode(vis,x,y,xvir,yvir,
 					    defaultgraphtypes[j])){
 				/* failed */
+				iswrong = 1;
 				printf("S");
 			} else {
 				printf("+");
@@ -109,6 +113,9 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 	} else {
 		broken=ggiCheckMode(vis,&suggest); /* does that one work?*/
 		/* it has to! */
+		if (broken) {
+			iswrong = 1;
+		}
 
 		if (verbose){
 			printf("- (%dx%d*%dx%d %d/%d %s)",
@@ -141,8 +148,10 @@ void checkoneresolution(int j, int x, int y, int xvir, int yvir )
 				   ((suggest.virt.x != xvir) ||
 				    (suggest.virt.y != yvir))){
 				printf("*");
+				iswrong = 1;
 			} else {
 				printf("o");
+				iswrong = 1;
 			}
 		}
 	}
@@ -251,7 +260,9 @@ void scanarea(struct area * a,
 			return;
 		}
 	}
-	a->broken=ggiCheckMode(vis,&sugg);
+	if((a->broken=ggiCheckMode(vis,&sugg))!=0){
+		iswrong = 1;
+	}
 	a->supported=!fail;
 	a->xref= sugg.visible.x;
 	a->yref= sugg.visible.y;
@@ -566,6 +577,12 @@ int main(int argc, char **argv)
         ggiClose(vis);
 
         ggiExit();
+
+	if (iswrong){
+		printf("At least for one resolution ggiCheckMode is wrong.\n");
+	} else {
+		printf("ggiCheckMode seems correct for all tested modes.\n");
+	}
 
 	return (0);
 }
