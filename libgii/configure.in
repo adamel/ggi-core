@@ -117,7 +117,8 @@ AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sched.h sys/types.h \
 	sys/stat.h sys/ioctl.h pthread.h asm/io.h sys/io.h \
 	linux/keyboard.h sys/kd.h sys/vt.h linux/kd.h linux/vt.h \
-	linux/joystick.h linux/kdev_t.h linux/major.h termios.h malloc.h
+	linux/joystick.h linux/kdev_t.h linux/major.h termios.h malloc.h \
+	windows.h \
 	)
 
 
@@ -128,7 +129,12 @@ AC_C_CONST
 AC_TYPE_SIZE_T
 AC_STRUCT_ST_RDEV
 AC_C_INLINE
-AC_C_BIGENDIAN
+dnl Hack for cross-compiling to win32
+if test "$CC" = "i386-mingw32-gcc"; then
+  ac_cv_c_bigendian=no
+else
+  AC_C_BIGENDIAN
+fi
 AC_CHECK_SIZEOF(char, 1)
 AC_CHECK_SIZEOF(short, 2)
 AC_CHECK_SIZEOF(int, 4)
@@ -187,7 +193,7 @@ else
   AC_MSG_ERROR(No 32-bit datatype on this system???)
 fi
 
-if test "$ac_cv_c_bigendian" = "yes"; then 
+if test "x$ac_cv_c_bigendian" = "xyes"; then 
   GGI_ENDIAN="#define GGI_BIG_ENDIAN		1"
 else
   GGI_ENDIAN="#define GGI_LITTLE_ENDIAN		1"
@@ -207,8 +213,14 @@ AC_MSG_RESULT($HAVE_TIOCMSET)
 dnl ========================================================================
 dnl Checks for library functions.
 
-AC_CHECK_FUNCS(gettimeofday select strdup nanosleep usleep Sleep dlopen \
-	fcntl signal sigaction readlink _exit sched_yield)
+AC_CHECK_FUNCS(select dlopen fcntl signal sigaction readlink sched_yield)
+
+dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
+dnl should go here instead of above.
+
+AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
+	Sleep GetSystemTime)
+
 
 USLEEP_INCLUDE1=""
 if test "x$ac_cv_func_usleep" = "xyes"; then
