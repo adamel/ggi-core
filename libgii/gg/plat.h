@@ -51,15 +51,45 @@ extern void	*_gg_global_mutex;
 #endif
 
 #if defined(__WIN32__) && !defined(__CYGWIN__)
-# include <windows.h> 
+# include <windows.h>
 # define GGOPENLIB(filename)	LoadLibrary((filename))
 # define GGOPENLIBGLOBAL(filename) GGOPENLIB(filename)
 # define GGGETSYM(handle,sym)	GetProcAddress((handle),(sym))
 # define GGCLOSELIB(handle)	FreeLibrary((handle))
 # define GGDLERROR()		NULL
+
+#else if defined(MAC_OS) || defined(MAC_OS_X_SERVER) || defined(DARWIN)
+# ifdef HAVE_MACH_O_DYLD_H
+#  include <mach-o/dyld.h>
+# endif
+# define GGOPENLIB(filename)	ggDarwinDLOpen((filename), 0)
+# define GGOPENLIBGLOBAL(filename) ggDarwinDLOpen((filename), GG_MODULE_GLOBAL)
+# define GGGETSYM(handle,sym)	ggDarwinDLSym((handle),(sym))
+# define GGCLOSELIB(handle)	ggDarwinDLClose((handle))
+# define GGDLERROR()		ggDarwinDLError()
+
+# define GG_SYMPREFIX		"_"
+
+/* forward declarations
+ */
+
+#include <ggi/gg.h>
+
+__BEGIN_DECLS
+
+gg_module ggDarwinDLOpen(const char *filename, int flags);
+void *ggDarwinDLSym(gg_module module, const char *symbol);
+void ggDarwinDLClose(gg_module module);
+const char *ggDarwinDLError(void);
+
+__END_DECLS
+
 #else
+
+/* should catch all unix system with a native dlopen() implementation
+ */
 # ifdef HAVE_DLFCN_H
-# include <dlfcn.h>
+#  include <dlfcn.h>
 # endif
 # ifdef RTLD_LAZY
 #  define GGOPENLIB(filename)		dlopen((filename), RTLD_LAZY)

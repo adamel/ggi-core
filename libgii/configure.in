@@ -149,7 +149,7 @@ AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sched.h sys/types.h \
 	linux/joystick.h linux/input.h linux/kdev_t.h linux/major.h linux/h3600_ts.h \
 	sys/un.h sys/socket.h netinet/in.h arpa/inet.h netdb.h \
 	termios.h malloc.h vgl.h asm/sharp_ts.h \
-	windows.h dinput.h kii/kii.h \
+	windows.h dinput.h kii/kii.h mach-o/dyld.h \
 	)
 
 
@@ -249,13 +249,14 @@ dnl Checks for library functions.
 dnl Must undefine select here :-(
 unset ac_cv_func_select
 AC_CHECK_FUNCS(select pipe dlopen fcntl signal sigaction readlink sched_yield \
-	inet_aton strncat strncpy snprintf atexit on_exit)
+	inet_aton strncat strncpy snprintf atexit on_exit \
+	NSCreateObjectFileImageFromFile NSDestroyObjectFileImage)
 
 dnl Functions of the form func(num), func(pointer) or func(pointer,pointer)
 dnl should go here instead of above.
 
 AC_CHECK_WINFUNCS(gettimeofday strdup nanosleep usleep _exit \
-	Sleep GetSystemTime)
+		Sleep GetSystemTime)
 
 
 USLEEP_INCLUDE1=""
@@ -679,6 +680,14 @@ AM_CONDITIONAL(MEMDEBUG, test "$use_memdebug" = "yes")
 if test "$use_memdebug" = "yes"; then
   AC_CHECK_LIB(c, __malloc_hook, AC_DEFINE(HAVE_MALLOC_HOOK))
 fi
+
+case "${host}" in
+  *-*-darwin* | *-*-rhapsody*)
+dnl Do a stupid and simple test just to define OS_DARWIN in gg/Makefile.am
+	AM_CONDITIONAL(OS_DARWIN, test "x" = "x")
+	;;
+esac
+
 
 
 dnl ========================================================================

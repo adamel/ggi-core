@@ -9,6 +9,8 @@ case "${host}" in
 	DLLEXT="dll"
         ;;
   *-*-darwin* | *-*-rhapsody*)
+	# FIXME: Check, whether usual dynamic libs or MH_BUNDLES
+	# has to be build.
 	DLLEXT="dylib"
 	;;
   *)
