@@ -56,9 +56,8 @@ gii_event_mask GII_quartz_eventpoll(gii_input *inp, void *arg)
 	theTarget = GetEventDispatcherTarget();
 	theErr = ReceiveNextEvent(0,0, kEventDurationNoWait, TRUE, &theEvent);
 	if (theErr == noErr && theEvent != NULL) {
-		SendEventToEventTarget(theEvent, theTarget);
 		mask = transEvent2Mask(theEvent);
-		ggUSleep(50);
+		SendEventToEventTarget(theEvent, theTarget);
 		ReleaseEvent(theEvent);
 	}	/* if */
 
