@@ -25,7 +25,7 @@
 ******************************************************************************
 */
 
-#include "config.h"
+#include "plat.h"
 
 #ifdef HAVE_SHLOBJ_H
 
@@ -48,7 +48,9 @@ EmulateSHGetSpecialFolderPathA(HWND hwndOwner, LPSTR lpszPath,
 }
 
 /*
- * The stub that probes to decide which version to use.
+ * Stub that probes to decide which version to use.
+ * Probing needed since the Internet Explorer 4.0 Desktop Update
+ * is required on NT4 and Win95.
  */
 static BOOL WINAPI
 ProbeSHGetSpecialFolderPathA(HWND hwndOwner, LPSTR lpszPath,
@@ -57,8 +59,8 @@ ProbeSHGetSpecialFolderPathA(HWND hwndOwner, LPSTR lpszPath,
 	HINSTANCE hinst;
 
 	hinst = LoadLibrary("Shell32");
-	*(FARPROC *)&SHGetSpecialFolderPathAnsi
-		= GetProcAddress(hinst, "SHGetSpecialFolderPathA");
+	*(FARPROC *)&SHGetSpecialFolderPathAnsi = hinst ?
+		GetProcAddress(hinst, "SHGetSpecialFolderPathA") : NULL;
 
 	if(!SHGetSpecialFolderPathAnsi)
 		SHGetSpecialFolderPathAnsi = EmulateSHGetSpecialFolderPathA;
