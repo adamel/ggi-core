@@ -3,8 +3,8 @@
 
    LibGGI GLIDE target - Mode management.
 
-   Copyright (C) 1997-1998 Jon Taylor	[taylorj@ecs.csus.edu]
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1997-1998 Jon Taylor		[taylorj@ecs.csus.edu]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -61,15 +61,15 @@ GGI_glide_gcchanged(ggi_visual *vis, int mask)
 		priv->fgvertex.r
 			= DOSHIFT(LIBGGI_GC(vis)->fg_color
 				  & LIBGGI_PIXFMT(vis)->red_mask,
-				  8 + colorpriv->red_unmap);
+				  colorpriv->red_unmap - 8);
 		priv->fgvertex.g
 			= DOSHIFT(LIBGGI_GC(vis)->fg_color
 				  & LIBGGI_PIXFMT(vis)->green_mask,
-				  8 + colorpriv->green_unmap);
+				  colorpriv->green_unmap - 8);
 		priv->fgvertex.b =
 			DOSHIFT(LIBGGI_GC(vis)->fg_color
 				& LIBGGI_PIXFMT(vis)->blue_mask,
-				8 + colorpriv->blue_unmap);
+				colorpriv->blue_unmap - 8);
 		priv->fgvertex.a = 255;
 	}
 	if ((mask & GGI_GCCHANGED_BG)) {
@@ -77,20 +77,20 @@ GGI_glide_gcchanged(ggi_visual *vis, int mask)
 		priv->bgvertex.r
 			= DOSHIFT(LIBGGI_GC(vis)->bg_color
 				  & LIBGGI_PIXFMT(vis)->red_mask,
-				  8 + colorpriv->red_unmap);
+				  colorpriv->red_unmap - 8);
 		priv->bgvertex.g
 			= DOSHIFT(LIBGGI_GC(vis)->bg_color
 				  & LIBGGI_PIXFMT(vis)->green_mask,
-				  8 + colorpriv->green_unmap);
+				  colorpriv->green_unmap - 8);
 		priv->bgvertex.b =
 			DOSHIFT(LIBGGI_GC(vis)->bg_color
 				& LIBGGI_PIXFMT(vis)->blue_mask,
-				8 + colorpriv->blue_unmap);
+				colorpriv->blue_unmap - 8);
 		priv->bgvertex.a = 255;
 	}
 }
 
-#ifdef GGI_GLIDE_USEDB
+
 static int glide_acquire(ggi_resource *res, uint32 actype)
 {
 	ggi_directbuffer *dbuf;
@@ -100,30 +100,47 @@ static int glide_acquire(ggi_resource *res, uint32 actype)
 	GrBuffer_t buffer;
 	GrLfbInfo_t inf;
 
+	GGIDPRINT_MISC("glide_acquire(%p, 0x%x) called\n", res, actype);
+
 	if (actype & ~(GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) {
 		return GGI_EARGINVAL;
 	}
-	
+
+#ifdef DBUF_EXCLUSIVE
+	/* Despite what the Glide API says it seems we _can_ read and write
+	   at the same time... */
 	if ((actype & (GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) ==
 	    (GGI_ACTYPE_READ | GGI_ACTYPE_WRITE)) {
 		return GGI_EEXCLUSIVE;
 	}
-
-	if (res->count > 0) {
-		if (actype != res->curactype) return GGI_EEXCLUSIVE;
-		res->count++;
-		return 0;
-	}
-
+#endif
 	vis = res->priv;
 	dbuf = res->self;
 	bufnum = dbuf->frame;
 
+	if (res->count > 0) {
+#ifdef DBUF_EXCLUSIVE
+		if (actype != res->curactype) return GGI_EEXCLUSIVE;
+#else
+		if (dbuf->write != NULL) {
+			dbuf->read = dbuf->write;
+		} else if (dbuf->read != NULL) {
+			dbuf->write = dbuf->read;
+		}
+#endif
+		res->count++;
+		return 0;
+	}
+
+#ifndef DBUF_EXCLUSIVE
+	type = GR_LFB_WRITE_ONLY | GR_LFB_IDLE;
+#else
 	if (actype == GGI_ACTYPE_WRITE) {
 		type = GR_LFB_WRITE_ONLY | GR_LFB_IDLE;
 	} else {
 		type = GR_LFB_READ_ONLY | GR_LFB_IDLE;
 	}
+#endif
 
 	if (bufnum == vis->d_frame_num) {
 		buffer = GR_BUFFER_FRONTBUFFER;
@@ -136,13 +153,17 @@ static int glide_acquire(ggi_resource *res, uint32 actype)
 		return GGI_EUNKNOWN;
 	}
 
-	if (actype == GGI_ACTYPE_WRITE) {
+	if (actype & GGI_ACTYPE_WRITE) {
 		dbuf->write = inf.lfbPtr;
-	} else {
+	}
+	if (actype & GGI_ACTYPE_READ) {
 		dbuf->read = inf.lfbPtr;
 	}
 	
+	res->curactype |= actype;
 	res->count++;
+
+	GGIDPRINT_MISC("glide_acquire - success, count: %d\n", res->count);
 
 	return 0;
 }
@@ -155,10 +176,12 @@ static int glide_release(ggi_resource *res)
 	int bufnum;
 	GrBuffer_t buffer;
 
+	GGIDPRINT_MISC("glide_release(%p) called\n", res);
+
 	if (res->count < 1) return GGI_ENOTALLOC;
 
 	res->count--;
-	
+
 	if (res->count > 0) return 0;
 
 	vis = res->priv;
@@ -171,19 +194,23 @@ static int glide_release(ggi_resource *res)
 		buffer = GR_BUFFER_BACKBUFFER;
 	}
 
+#ifndef DBUF_EXCLUSIVE
+	grLfbUnlock(GR_LFB_WRITE_ONLY, buffer);
+#else
 	if ((res->curactype & GGI_ACTYPE_WRITE)) {
 		grLfbUnlock(GR_LFB_WRITE_ONLY, buffer);
 	}
 	if ((res->curactype & GGI_ACTYPE_READ)) {
 		grLfbUnlock(GR_LFB_READ_ONLY, buffer);
 	}
+#endif
 
 	dbuf->write = NULL;
 	dbuf->read  = NULL;
 
 	return 0;
 }
-#endif /* GGI_GLIDE_USEDB */
+
 
 int GGI_glide_flush(ggi_visual *vis, int x, int y, int w, int h, int tryflag)
 {
@@ -413,10 +440,10 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	vis->d_frame_num = 0;
 	
-#ifdef GGI_GLIDE_USEDB
 	_GGI_glide_freedbs(vis);
 
-	if (grLfbLock(GR_LFB_WRITE_ONLY, GR_BUFFER_FRONTBUFFER,
+	if (mode->graphtype == GT_16BIT && /* 3DFX always have 16bpp framebuffer */
+	    grLfbLock(GR_LFB_WRITE_ONLY, GR_BUFFER_FRONTBUFFER,
 			GLIDE_PRIV(vis)->write_mode,
 			GR_ORIGIN_UPPER_LEFT, FXFALSE, &inf)) {
 
@@ -459,7 +486,6 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 			= LIBGGI_APPLIST(vis)->last_targetbuf - (mode->frames-1);
 		grLfbUnlock(GR_LFB_WRITE_ONLY, GR_BUFFER_FRONTBUFFER);
 	}
-#endif /* GGI_GLIDE_USEDB */
 
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
