@@ -424,7 +424,7 @@ negative values indicate an error.
 <RefName/giiSetEventMask/
 <RefName/giiGetEventMask/
 <RefName/giiAddEventMask/
-<RefName/ggiRemoveEventMask/
+<RefName/giiRemoveEventMask/
 <RefPurpose/set the types of events you want to see/
 </RefNameDiv>
 
@@ -463,7 +463,7 @@ set or delete individual bits in the bitmask.
 <RefSect1>
 <Title/Return value/
 
-<Para><Function/giiSetEventMask/, <Function/ggiAddEventMask/ and
+<Para><Function/giiSetEventMask/, <Function/giiAddEventMask/ and
 <Function/giiRemoveEventMask/ return <ReturnValue/0/ on success or an error
 code otherwise.
 
@@ -532,7 +532,7 @@ code otherwise.
 <RefSect1>
 <Title/Return value/
 
-<Para><Function/ggiEventPoll/ returns <ReturnValue/0/ on success, or an
+<Para><Function/giiEventPoll/ returns <ReturnValue/0/ on success, or an
 error code otherwise.
 
 <Para><Function/giiEventRead/ returns the size of event on success, and
@@ -546,15 +546,12 @@ available.  On error, a negative error code is returned.
 
 
 <Chapter>
-<Title/Event handling/
-
-<Para>
-This is probably outdated and mostly undocumented.  FIXME!
+<Title/Event Structures/
 
 
 <Para>
-Events are of type <StructName/gii_event/.  It is a union of all possible
-event structures:
+Events are of type <StructName/gii_event/.  It is a union of all of the
+LibGII event structures:
 
 <ProgramListing>
 typedef union gii_event {
@@ -572,21 +569,33 @@ typedef union gii_event {
 } gii_event;
 </ProgramListing>
 
-<Para>
-The first element, <StructField/size/,
-is the size of the given event (in bytes).  COMMON_DATA is general data
-found in all events:
+<Para>All of the event structures begin with <Symbol/COMMON_DATA/, which
+contains housekeeping information:
 
 <ProgramListing>
-        uint8   size;           /* size of event in bytes       */
-        uint8   type;           /* type of this event           */
-        uint32  origin;         /* Origin stack/device          */
-        uint32  target;         /* Target VT/head/stack         */
-        struct timeval  time;   /* timestamp                   */
+#define COMMON_DATA  \
+        uint8   size;           /* size of event in bytes       */\
+        uint8   type;           /* type of this event           */\
+        sint16  error;          /* error (for replies)          */\
+        uint32  origin;         /* origin device (etc)          */\
+        uint32  target;         /* target device (etc)          */\
+        struct timeval time     /* timestamp                    */
 </ProgramListing>
 
-<Para>
-<StructField/type/ is the type of event, which may be the following:
+
+<VariableList>
+
+<VarListEntry>
+<Term><StructField/size/
+<ListItem><Para>
+specifies the size of the given event
+(in bytes).  Note that <StructField/size/ is also accessable as the first
+member of <StructName/gii_event/ as well.
+
+<VarListEntry>
+<Term><StructField/type/
+<ListItem><Para>
+is an enumeration of the possible types of LibGII events:
 
 <ProgramListing>
 typedef enum gii_event_type {
@@ -602,17 +611,14 @@ typedef enum gii_event_type {
         evKeyPress=5,   /* key has been pressed                 */
         evKeyRelease,   /* key has been released                */
         evKeyRepeat,    /* automatically repeated keypress      */
-        evKeyState,     /* resynchronize keys state             */
 
         evPtrRelative,  /* pointer movements reported relative  */
         evPtrAbsolute,  /* pointer movements reported absolute  */
         evPtrButtonPress,       /* pointer button pressed       */
         evPtrButtonRelease,     /* pointer button released      */
-        evPtrState,     /* resynchronize pointer state          */
 
         evValRelative,  /* valuator change (reported relative)  */
         evValAbsolute,  /* valuator change (reported absolute)  */
-        evValState,     /* resynchronize valuator state         */
 
         evLast          /* must be less than 33                 */
 
@@ -620,12 +626,243 @@ typedef enum gii_event_type {
 </ProgramListing>
 
 <Para>
-Use the appropriate member from the gii_event union to access the event
-data, depending on the given type. See <Filename>gii/event.h</> and
-<Filename>gii/keyboard.h</> for more details. For example:
-</Para>
+Thus, by analyzing the contents of <StructField/any.type/, you can determine
+what the given event is, and select the appropriate member of the
+<StructName/gii_event/ union to access to get at the event data.
 
-<Comment>FIXME!!!</>
+<VarListEntry>
+<Term><StructField/error/
+<ListItem><Para>
+is mainly there to round things
+up to a 32 bit boundary, but could be used to signal an error in a
+send-reply sequence.
+
+<VarListEntry>
+<Term><StructField/origin/
+<ListItem><Para>
+is a device handle; it distinguishes one input device from
+another, other than that there's no real meaning to the number.
+
+<VarListEntry>
+<Term><StructField/target/
+<ListItem><Para>
+is also a device handle, but for distinguishes input devices
+when sending events <Emphasis/to/ an input device (e.g. via
+<Function/giiEventSend/).
+
+<VarListEntry>
+<Term><StructField/time/
+<ListItem><Para>
+indicates when the event in question has been generated.
+
+</VariableList>
+
+
+
+
+
+
+<Sect1>
+<Title/Key events/
+
+<Para>
+The <StructName/gii_key_event/ structure represents key/button events from
+keyboards and other devices.  
+
+<ProgramListing>
+/*      key events should be used to report events obtained from keys and
+**      other switches.
+*/
+typedef struct gii_key_event {
+
+        COMMON_DATA;
+
+        uint32  effect;         /* current modifiers in effect  */
+        uint32  sym;            /* meaning of key       */
+        uint32  label;          /* label on key         */
+        uint32  button;         /* button number        */
+
+} gii_key_event;
+</ProgramListing>
+
+<VariableList>
+
+<VarListEntry>
+<Term><StructField/effect/
+<ListItem><Para>
+specifies the modifiers currently in effect, for example, the shift keys on
+a keyboard.
+
+<VarListEntry>
+<Term><StructField/sym/
+<ListItem><Para>
+is the 'symbol' of the key, describing the resultant character produced by
+the key.  This is roughly the '<StructField/label/' on the key (described
+below) combined with the <StructField/effect/.
+
+<VarListEntry>
+<Term><StructField/label/
+<ListItem><Para>
+is the actual label which is present on the key in question, and the main
+'<StructField/sym/bol' on the key.  <StructField/label/ can be used as a generalized,
+portable keycode or scancode of the key.
+
+<VarListEntry>
+<Term><StructField/button/
+<ListItem><Para>
+is the button number distinguishing between the different buttons on the
+device.  For example, on a keyboard it is a number from 0 to 127 (i.e. a
+'scancode'), on a joystick it might be 1 to 4, and on a spaceorb it will be 1 to 8.
+
+</VariableList>
+
+<Para>
+In GGI, key values and characters are specified in accordance to
+<Filename>ggi/keyboard.h</>.  They are organized in a similar way to Linux
+keysyms and Unicode.  However, in the GGI system, no key is guaranteed to
+exist; the key values are for identification only. Particularly,
+applications should <Emphasis/not/ rely on their presence.  Also, because
+not all keyboards are configured in the same way, GGI application are
+encouraged to allow user configuration of the keys used and not hardcode
+them.
+
+
+
+
+
+<Sect1>
+<Title/Pointer movement events/
+
+<ProgramListing>
+/*      This is used to report change of pointer position.
+**      Depending on the event type, the values are either absolute
+**      or relative.
+*/
+typedef struct gii_pmove_event {
+
+        COMMON_DATA;
+
+        sint32  x, y;           /* absolute/relative position   */
+        sint32  z, wheel;
+
+} gii_pmove_event;
+</ProgramListing>
+
+<Para>
+The <StructName/gii_pmove_event/ structure describes pointer motion in terms
+of the x, y, z coordinates and the 'wheel'.  The motion described may be
+relative (offset from the current location) or absolute (a specific location
+on the 'screen'), depending on whether the event is <Symbol/evPtrRelative/
+or <Symbol/evPtrAbsolute/, respectively.
+
+
+
+
+
+<Sect1>
+<Title/Pointer button events/
+
+<ProgramListing>
+/*      Button events are sent to report a change in pointer button
+**      state.  Depending on the event type, the button is either being
+**      pressed or released.
+*/
+typedef struct gii_pbutton_event {
+
+        COMMON_DATA;
+
+        uint32  button;         /* button number. This is a number, NOT a mask */
+
+} gii_pbutton_event;
+</ProgramListing>
+
+<Para>
+<StructName/gii_pbutton_event/ simply specifies that the
+<StructField/button/ is being pressed (<Symbol/evPtrButtonPress/) or released
+(<Symbol/evPtrButtonRelease/).
+
+<Para>
+Pointer buttons are specified in order of common usage, with 1 being the
+primary button:
+
+<ProgramListing>
+#define GII_PBUTTON_LEFT        1       /* Left or primary button */
+#define GII_PBUTTON_PRIMARY     1
+#define GII_PBUTTON_FIRST       1
+
+#define GII_PBUTTON_RIGHT       2       /* Right/Secondary button */
+#define GII_PBUTTON_SECONDARY   2
+#define GII_PBUTTON_SECOND      2
+
+#define GII_PBUTTON_MIDDLE      3       /* Middle or tertiary  */
+#define GII_PBUTTON_TERTIARY    3
+#define GII_PBUTTON_THIRD       3
+</ProgramListing>
+
+<Para>
+Of course, applications should avoid hardcoding mouse button values.
+
+
+
+
+
+<Sect1>
+<Title/Commands and information/
+
+<ProgramListing>
+#define GII_CMD_DATA_MAX  (248-sizeof(gii_cmd_nodata_event))
+
+/*      These are used internally either to the application or the
+ *      kernel. The same event is used for both Command and Information
+ *      events. The recipient must not store references to the data. If
+ *      the data information is needed afterwards, copy it!
+ */
+typedef struct gii_cmd_event {
+
+        COMMON_DATA;
+
+        uint32  code;                   /* command/request code */
+        uint8   data[GII_CMD_DATA_MAX]; /* command related data */
+
+} gii_cmd_event;
+</ProgramListing>
+
+<Para>
+The above is the basic structure for <Symbol/evCommand/ and
+<Symbol/evInformation/ events.  It may need to be casted to some other
+structure (depending on <StructField/code/) to access the data.
+
+<Para>
+For example:
+
+<ProgramListing>
+/* This event is sent/received to require/get the capabilities of a device
+ * as specified in target/origin.
+ * An event stating num_buttons=num_axes=0 says, that the device is inactive,
+ * unplugged, whatever. Devices automatically report (detectable) state
+ * changes via devinfo. But you need to re-query the valinfo records.
+ */
+#define GII_CMDCODE_GETDEVINFO  (0x01)
+typedef struct gii_cmddata_getdevinfo {
+
+        char            longname[75];
+        char            shortname[5];
+
+        gii_event_mask  can_generate;
+
+        int             num_buttons;    /* Maximum number of buttons. */
+        int             num_axes;       /* Maximum number of axes. */
+
+} gii_cmddata_getdevinfo;
+</ProgramListing>
+
+<Para>
+This event is guaranteed to be generated immediately after opening an input
+source.  It reports to the application the basic characteristics of the
+device.
+
+
+<!--
 <InformalExample>
 <ProgramListing>
         gii_event ev;
@@ -654,7 +891,7 @@ handling functions to indicate which types of events the program is
 interested in.  They are similar to event types, but have a different
 prefix.  See <Filename>gii/gii.h</> for possible masks.
 
-
+-->
 
 
 
