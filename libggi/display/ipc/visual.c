@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Display-memory: mode management
+   display-ipc: transfer drawing commands to other processes
 
    Copyright (C) 2001 Stefan Seefeld	[stefan@berlin-consortium.org]
 

@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Display memory : mode management
+   display-ipc : mode management
 
    Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
    Copyright (C) 1998 Steve Cheng	[steve@ggi-project.org]
