@@ -213,7 +213,7 @@ void _ggiDestroyVisual(ggi_visual *vis)
 	free(LIBGGI_PIXFMT(vis));
 	free(LIBGGI_APPLIST(vis));
 	free(LIBGGI_PRIVLIST(vis));
-	_ggiLockDestroy(vis->mutex)
+	_ggiLockDestroy(vis->mutex);
 	free(vis);
 }
 
