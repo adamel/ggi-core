@@ -127,6 +127,7 @@ AC_CHECK_SIZEOF(short, 0)
 AC_CHECK_SIZEOF(int, 0)
 AC_CHECK_SIZEOF(long, 0)
 AC_CHECK_SIZEOF(long long, 0)
+dnl AM_SYS_SYMBOL_UNDERSCORE
 
 if test "x$cross_compiling" = "xyes"; then
   AC_MSG_WARN([
@@ -238,19 +239,14 @@ return 1;
     AC_MSG_RESULT(yes)
     if test "$mutextype" != "dynpthread"; then
       AC_MSG_CHECKING(if this system is known to have broken pthread mutexes)
-      AC_TRY_CPP([
-#include <features.h>
-#if !defined(__linux__)
-#error We're not on a bad system - this line makes compilation fail...
-#endif
-],
-      AC_MSG_RESULT(no)
-      foo=bar,
+      if test `uname -s` = "Linux"; then
       AC_MSG_RESULT(yes)
       if test "$mutextype" != "pthread"; then
         mutextype=dynpthread
       fi
-      )
+      else
+      AC_MSG_RESULT(no)
+      fi
     fi
     if test "$mutextype" != "dynpthread"; then
       mutextype=pthread
