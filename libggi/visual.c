@@ -251,9 +251,7 @@ ggi_visual *_ggiNewVisual(void)
 	LIBGGI_APPBUFS(vis) = LIBGGI_PRIVBUFS(vis) = NULL;
 
 	LIBGGI_FLAGS(vis)=0;
-	LIBGGI_FD(vis)=LIBGGI_SELECT_FD(vis)=-1;
-	LIBGGI_EVMASK(vis)=emAll;
-	
+	LIBGGI_FD(vis) = -1;
 
 	LIBGGI_DLHANDLE(vis) = NULL;
 	vis->extlib = NULL;
