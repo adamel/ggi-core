@@ -545,24 +545,24 @@ dnl ========================================================================
 dnl Checks for target-specific libraries and headers
 
 
-SAVELIBS="$LIBS"
-AC_MSG_CHECKING([for connect in -lwsock32])
-LIBS="$LIBS -lwsock32"
-AC_TRY_LINK([
-  #include <winsock.h>
-],[
-  connect(0, NULL, 42);
-],
-    bsdsock_libs="$bsdsock_libs -lwsock32"
-    ac_cv_func_connect=yes
-    AC_MSG_RESULT(yes),
+AC_CHECK_LIB(socket, connect,
+  bsdsock_libs="$bsdsock_libs -lsocket",
+  AC_CHECK_LIB(c, connect,
+    ,
+    SAVELIBS="$LIBS"
+    AC_MSG_CHECKING([for connect in -lwsock32])
+    LIBS="$LIBS -lwsock32"
+    AC_TRY_LINK(
+      [#include <winsock.h>],
+      [connect(0, NULL, 42);],
+      bsdsock_libs="$bsdsock_libs -lwsock32"
+      ac_cv_func_connect=yes
+      AC_MSG_RESULT(yes),
       AC_MSG_RESULT(no)
-      LIBS="$SAVELIBS"
-      AC_CHECK_LIB(socket,connect,
-		bsdsock_libs="$bsdsock_libs -lsocket",
-		AC_CHECK_LIB(c, connect, ,))
+    )
+    LIBS="$SAVELIBS"
+  )
 )
-LIBS="$SAVELIBS"
 
 
 if test "x$ac_cv_func_gethostbyname" = "xno"; then
