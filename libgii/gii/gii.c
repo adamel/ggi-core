@@ -660,48 +660,72 @@ uint32 _giiRegisterDevice(gii_input *inp,
 			  gii_cmddata_getdevinfo  *dev,
 			  gii_cmddata_getvalinfo  *val) {
 	gii_deviceinfo * ret;
+
+	if(inp->devinfo)
+		if ((inp->devinfo->origin & GII_SUBLIBMASK) == GII_SUBLIBMASK)
+			/* 
+			   Too many devices registered.
+			   
+			   FIXME: This can actually be incorrect,
+			   since other devices may have been
+			   unregistered, leaving space in the device
+			   count for this one.  We should scan the
+			   devices and try to insert the new one.
+			   (devices *must* then be sorted).
+			   
+			   But hey, do we really expect to exhaust 256
+			   devices this way?
+			*/
+			return 0;
 	
 	ret = calloc(1, sizeof(*ret));
-	if (ret != NULL) {
-		ret->dev=dev;
-		ret->val=val;
-		/* The first dev always has the highest origin */
-		if(inp->devinfo==NULL)
-			ret->origin=inp->origin;
-		else
-			ret->origin=inp->devinfo->origin+1;
-		ret->next=inp->devinfo;
-		inp->devinfo=ret;
-		return ret->origin;
-	}
-	return 0;
+	if (ret == NULL) return 0;
+	
+	ret->dev = dev;
+	ret->val = val;
+	
+	if(inp->devinfo == NULL)
+		/* Device count start as 1, to keep origin designate
+		   the whole input. */
+		ret->origin = inp->origin + 1;
+	else
+		ret->origin = inp->devinfo->origin + 1;
+	ret->next = inp->devinfo;
+	inp->devinfo = ret;
+	
+	return ret->origin;
 }
 
-/* Remove a device given by its origin.
+
+/*
+  Remove a device given by its origin.
+  
+  return GGI_OK, or GGI_ENOTFOUND if no device match the origin.
+  
  */
 int _giiUnregisterDevice(gii_input *inp, uint32 origin) {
 
 	gii_deviceinfo *t, *curr;
 	
-	if(inp->devinfo==NULL) return -1;
+	if(inp->devinfo == NULL) return GGI_ENOTFOUND;
 	
-	if(inp->devinfo->origin==origin) {
-		t=inp->devinfo;
-		inp->devinfo=inp->devinfo->next;
+	if(inp->devinfo->origin == origin) {
+		t = inp->devinfo;
+		inp->devinfo = inp->devinfo->next;
 		free(t);
-		return 0;
+		return GGI_OK;
 	}
-	curr=inp->devinfo;
+	curr = inp->devinfo;
 	while(curr->next) {
-		if(curr->next->origin==origin) {
-			t=curr->next;
-			curr->next=curr->next->next;
+		if(curr->next->origin == origin) {
+			t = curr->next;
+			curr->next = curr->next->next;
 			free(t);
-			return 0;
+			return GGI_OK;
 		}
 		curr=curr->next;
 	}
-	return -1;
+	return GGI_ENOTFOUND;
 }
 
 /*
