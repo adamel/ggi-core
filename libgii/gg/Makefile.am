@@ -46,15 +46,18 @@ endif # ARCH_IA32
 endif # ARCH_ALPHA
 
 
+EXTRA_DIST =
+
+include $(srcdir)/quad/quad.am
 
 libgg_la_SOURCES = cleanup.c conf.c cpuid.c debug.c dl.c init.c misc.c \
-	parse.c string.c \
+	parse.c string.c $(quad_src) \
 	$(mutex_src) $(memdebug_src) $(cpuid_src) $(extra_src)
 
-libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:8:0 -no-undefined \
-	-export-symbols $(srcdir)/EXPSYMS
+libgg_la_LDFLAGS = $(extra_libraries) \
+	-version-info 0:8:0 -no-undefined -export-symbols $(srcdir)/EXPSYMS
 
 EXTRA_libgg_la_SOURCES = gglock.c ptlock.c dlptlock.c memdebug.c dl_darwin.c \
 			cpuid_alpha.c cpuid_ia32.c cpuid_ppc.c cpuid_sparc.c
 
-EXTRA_DIST = EXPSYMS gglock.h plat.h cpuid.h
+EXTRA_DIST += EXPSYMS cpuid.h gglock.h plat.h
