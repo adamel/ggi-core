@@ -231,7 +231,7 @@ int main(int argc,char *argv[])
 		  argv[0]);
 	  exit(1);
   }
-  if (ggiSetGraphMode(vis,-1,-1,-1,-1,GT_8BIT))
+  if (ggiSetGraphMode(vis,GGI_AUTO,GGI_AUTO,GGI_AUTO,GGI_AUTO,GT_8BIT))
     ggiPanic("Cannot open default mode.");
 
   { ggi_mode mode;

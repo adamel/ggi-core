@@ -603,7 +603,7 @@ int main(int argc,char **argv)
 	} else {
 	   switch (depth) {
 		case -1:
-			type=GGI_AUTO;
+			type=GT_AUTO;
 			break;
 		case 1:
 			type=GT_1BIT;
