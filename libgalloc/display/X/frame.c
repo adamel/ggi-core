@@ -46,22 +46,31 @@ int check_frame(ggi_visual_t vis,
 
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 
+
+	LIB_ASSERT(handle->priv != NULL);
+	LIB_ASSERT(handle->props == NULL);
+	frame_p = (struct ggiGA_mode *)handle->priv;
+
+	LIB_ASSERT(frame_p != NULL);
+
 	if (res_state & GA_STATE_NOCHANGE) {
-		memcpy(&frame, handle->priv, handle->priv_size);
+		memcpy(&frame, frame_p, sizeof(struct ggiGA_mode));
 		rc = ggiCheckMode(vis, &(frame.mode));
 
-		if (rc != GALLOC_OK) {
+		if (rc != GGI_OK) {
 			handle->res_state |= GA_STATE_FAILED;
 			rc = GALLOC_EFAILED;
-			return rc;
+			goto err0;
 		}	/* if */
-	}       /* if */
+
+		goto exit;
+	}	/* if */
 
 	/* Is there a cap? */
 	if (!ggiGAIsCAP(handle->next)) {
-		rc = ggiCheckMode(vis, ggiGAGetGGIMode(handle));
+		rc = ggiCheckMode(vis, &(frame_p->mode));
 
-		if (rc != GALLOC_OK) {
+		if (rc != GGI_OK) {
 			/* modifications are allowed by
 			 * ggiCheckMode(), because
 			 * GA_STATE_NOCHANGED is NOT set.
@@ -69,12 +78,12 @@ int check_frame(ggi_visual_t vis,
 			handle->res_state |= GA_STATE_MODIFIED;
 			rc = GALLOC_OK;
 		}	/* if */
-		return rc;
+
+		goto exit;
 	}	/* if */
 
-
 	cap = handle->next;
-	memcpy(&frame, cap->priv, sizeof(frame));
+	memcpy(&frame, cap->priv, sizeof(struct ggiGA_mode));
 	if (ggiCheckMode(vis, &(frame.mode)) == GGI_OK) {
 		/* Lucky us. */
 		rc = GALLOC_OK;
@@ -125,6 +134,17 @@ finish:
 
 	memcpy(handle->priv, &frame, sizeof(frame));
 	handle->res_state |= GA_STATE_MODIFIED;
+
+
+exit:
+	LIB_ASSERT(handle->priv != NULL);
+	rc = GALLOC_OK;
+	return rc;
+
+err0:
+	handle->res_state &= ~GA_STATE_MODIFIED;
+	handle->res_state |= GA_STATE_FAILED;
+	LIB_ASSERT(handle->priv != NULL);
 
 	return rc;
 }	/* check_frame */
