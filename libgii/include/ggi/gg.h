@@ -257,11 +257,11 @@ GGAPIFUNC int ggTryLock(void *lock);
  * a value representable as an int."
  */
 
-/* ILP32 and LP64 specification:
- * long is 32bit wide on 32bit platforms
- * long is 64bit wide on 64bit platforms
- */
-typedef long gg_swartype;
+#ifdef GG_HAVE_INT64
+typedef uint64 gg_swartype;
+#else
+typedef uint32 gg_swartype;
+#endif
 
 #define GG_SWAR_NONE		0x00000001 /* Vanilla C implementation */
 #define	GG_SWAR_32BITC		0x00000002 /* Fast 32b math vs 16b */
