@@ -323,7 +323,7 @@ static int checkkeyword(char *str,char **endptr,const char *list[],int numlist) 
 	int x;
 
 	if (endptr) *endptr=str;
-	while(isspace(*str)) str++;
+	while(isspace((int)*str)) str++;
 
 	for(x=0;x<numlist;x++) {
 		if (0==strncasecmp(str, list[x], strlen(list[x]))) {
