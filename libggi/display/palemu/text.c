@@ -34,19 +34,18 @@
 
 int GGI_palemu_putc(ggi_visual *vis, int x, int y, char c)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	int char_w, char_h;
 	int err;
 	
 	ggiGetCharSize(vis, &char_w, &char_h);
 
-	UPDATE_MOD(ph, x, y, char_w, char_h);
+	UPDATE_MOD(vis, x, y, char_w, char_h);
 	
 	if ((err = ph->mem_opdraw->putc(vis, x, y, c)) < 0) {
 		return err;
 	}
 
-	UPDATE_SYNC;
 	return 0;
 }

@@ -31,7 +31,7 @@
 
 int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	DPRINT("display-palemu: SetPalVec(%d,%d)\n", start, len);
 	
@@ -46,7 +46,7 @@ int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colorma
 	memcpy(vis->palette+start, colormap, len*sizeof(ggi_color));
 
 	if (len > 0) {
-		UPDATE_MOD(ph, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
+		UPDATE_MOD(vis, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 	}
 
 	for (; len > 0; len--, start++, colormap++) {
@@ -55,6 +55,5 @@ int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colorma
 		ph->lookup[start] = ggiMapColor(ph->parent, colormap);
 	}
 	
-	UPDATE_SYNC;
 	return 0;
 }

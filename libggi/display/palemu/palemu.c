@@ -107,40 +107,46 @@ static uint8 src_buf[8192];
 static uint8 dest_buf[8192];
 
 
+/* !!! flesh out all four possibilities: (a) direct access to source
+ * (Y/N), and (b) direct access to destination (Y/N).
+ */
+		
 int palemuTransfer(ggi_visual *vis, int x, int y, int w, int h)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
+	int old_r_frame = vis->r_frame_num;
+
+	ph->mem_opdraw->setreadframe(vis, vis->d_frame_num);
+
+	
 	/* do transfer */
 
 	for (; h > 0; h--, y++) {
 
 		ggiGetHLine(vis, x, y, w, src_buf);
-
+			
 		(* ph->do_blit)(ph, dest_buf, src_buf, w);
 
 		ggiPutHLine(ph->parent, x, y, w, dest_buf);
 	}
 
-	if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		ggiFlush(ph->parent);
-	}
-	
+	ph->mem_opdraw->setreadframe(vis, old_r_frame);
+
 	return 0;
 }
 
 int palemuFlush(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
-	int sx = MAX(ph->dirty_tl.x, vis->gc->cliptl.x);
-	int sy = MAX(ph->dirty_tl.y, vis->gc->cliptl.y);
+	int sx, sy, ex, ey;
 
-	int ex = MIN(ph->dirty_br.x, vis->gc->clipbr.x);
-	int ey = MIN(ph->dirty_br.y, vis->gc->clipbr.y);
+	sx = ph->dirty_tl.x; sy = ph->dirty_tl.y;
+	ex = ph->dirty_br.x; ey = ph->dirty_br.y;
 
 
-	/* clear the 'dirty region' */
+	/* clear the `dirty region' */
 
 	ph->dirty_tl.x = LIBGGI_VIRTX(vis);
 	ph->dirty_tl.y = LIBGGI_VIRTY(vis);
@@ -148,7 +154,13 @@ int palemuFlush(ggi_visual *vis)
 	ph->dirty_br.y = 0;
 
 
-	if ((sx < ex) && (sy < ey)) {
+	/* When write_frame != display_frame, then there is no need to
+	 * update the parent since the affected area(s) are not visible.
+	 */
+	 
+	if ((vis->w_frame_num == vis->d_frame_num) && 
+	    (sx < ex) && (sy < ey)) {
+
 		return palemuTransfer(vis, sx, sy, ex-sx, ey-sy);
 	}
 
@@ -157,7 +169,7 @@ int palemuFlush(ggi_visual *vis)
 
 int palemuOpen(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 
 	DPRINT("display-palemu: Open %dx%d#%dx%d\n", LIBGGI_X(vis), 
@@ -218,7 +230,7 @@ int palemuOpen(ggi_visual *vis)
 
 int palemuClose(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	if (ph->palette != NULL) {
 		free(ph->palette);

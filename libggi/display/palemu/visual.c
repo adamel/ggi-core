@@ -53,9 +53,12 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	LIBGGI_FD(vis) = -1;
 
-	ph = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(PalemuHook));
+	LIBGGI_PRIVATE(vis) = ph = _ggi_malloc(sizeof(PalemuHook));
 
 	vis->gc = _ggi_malloc(sizeof(ggi_gc));
+	ph->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
+
+	_ggiLockInit(ph->flush_lock);
 
 
 	/* handle arguments */
@@ -89,6 +92,17 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 	ggiParseMode(palemu_options[0].result, &ph->mode);
 	
+
+	/* setup mansync */
+
+	if (! _ggiAddDL(vis, "helper-mansync", (char *) ph->opmansync, 0)) {
+		fprintf(stderr, "display-palemu: Cannot load "
+			"helper-mansync!\n");
+		return GGI_DL_ERROR;
+	}
+
+	MANSYNC_init(vis);
+
 
 	/* open the parent visual */
 
@@ -142,9 +156,11 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	DPRINT("display-palemu: GGIdlcleanup start.\n");
+
+	MANSYNC_deinit(vis);
 
 	if (ph->fb_ptr != NULL) {
 		_GGI_palemu_resetmode(vis);
@@ -155,8 +171,13 @@ int GGIdlcleanup(ggi_visual *vis)
 		ph->parent = NULL;
 	}
 
-	free(ph);
 	LIBGGI_PRIVATE(vis) = NULL;
+
+	_ggiLockDestroy(ph->flush_lock);
+
+	free(ph->opmansync);
+	free(vis->gc);
+	free(ph);
 
 	DPRINT("display-palemu: GGIdlcleanup done.\n");
 

@@ -73,7 +73,7 @@ int GGI_palemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 static int do_dbstuff(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	int i;
 
@@ -136,7 +136,7 @@ static int do_dbstuff(ggi_visual *vis)
 
 static int do_setmode(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	char libname[256], libargs[256];
 
@@ -207,7 +207,7 @@ static int do_setmode(ggi_visual *vis)
 
 int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	int err;
 
@@ -223,6 +223,8 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
 
+	MANSYNC_ignore(vis);
+
 	if ((err = ggiCheckMode(vis, mode)) != 0) {
 		return err;
 	}
@@ -234,8 +236,7 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	ph->mode.visible = mode->visible;
 	ph->mode.virt    = mode->virt;
 	ph->mode.dpp     = mode->dpp;
-	ph->mode.frames  = mode->frames;
-
+	ph->mode.frames  = 1;
 
 	if ((err = do_setmode(vis)) != 0) {
 		DPRINT_MODE("display-palemu: setmode failed (%d).\n", err);
@@ -249,6 +250,8 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 	
+	MANSYNC_cont(vis);
+
 	DPRINT_MODE("display-palemu: setmode succeeded.\n", vis, mode);
 
 	return 0;
@@ -256,7 +259,7 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 int _GGI_palemu_resetmode(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	DPRINT("display-palemu: GGIresetmode(%p)\n", vis);
 
@@ -275,7 +278,7 @@ int _GGI_palemu_resetmode(ggi_visual *vis)
 
 int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	ggi_mode par_mode;
 
@@ -338,7 +341,7 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 		mode->dpp.y = ph->mode.dpp.y;
 	}
 	if ((sint32) mode->frames == GGI_AUTO) {
-		mode->frames = ph->mode.frames;
+		mode->frames = 1;
 	}
 
 
@@ -357,7 +360,6 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	mode->visible = par_mode.visible;
 	mode->virt    = par_mode.virt;
 	mode->dpp     = par_mode.dpp;
-	mode->frames  = par_mode.frames;
 
 	/* When the parent is palettized, we must limit the
 	 * resulting depth to be <= the parent depth.
@@ -371,6 +373,7 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 			GT_DEPTH(par_mode.graphtype));
 		GT_SETSIZE(mode->graphtype, 
 			GT_DEPTH(par_mode.graphtype));
+		err--;
 	}
 
 	
@@ -378,7 +381,6 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
-
 	return err;
 }
 
@@ -400,57 +402,28 @@ int GGI_palemu_setflags(ggi_visual *vis, ggi_flags flags)
 {
 	LIBGGI_FLAGS(vis) = flags;
 
-	return ggiFlush(vis);
+	MANSYNC_SETFLAGS(vis, flags);
+
+	return 0;
 }
 
 int GGI_palemu_flush(ggi_visual *vis)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	int err;
 
-	if ((err = palemuFlush(vis)) < 0) {
-		return err;
+	if (_ggiTryLock(ph->flush_lock) != 0) {
+		return -EAGAIN;
 	}
 
-	return ggiFlush(ph->parent);
-}
+	err = palemuFlush(vis);
 
-int GGI_palemu_setreadframe(ggi_visual *vis, int num)
-{
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
-	int err;
-	
-	if ((err = ph->mem_opdraw->setreadframe(vis, num)) < 0) {
-		return err;
+	if (! err) {
+		err = ggiFlush(ph->parent);
 	}
 
-	return ggiSetReadFrame(ph->parent, num);
-}
+	_ggiUnlock(ph->flush_lock);
 
-int GGI_palemu_setwriteframe(ggi_visual *vis, int num)
-{
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
-	int err;
-	
-	if ((err = ph->mem_opdraw->setwriteframe(vis, num)) < 0) {
-		return err;
-	}
-
-	return ggiSetWriteFrame(ph->parent, num);
-}
-
-int GGI_palemu_setdisplayframe(ggi_visual *vis, int num)
-{
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
-
-        ggi_directbuffer *db = _ggi_db_find_frame(vis, num);
-
-        if (db == NULL) {
-                return -1;
-        }
-
-        vis->d_frame_num = num;
-
-	return ggiSetDisplayFrame(ph->parent, num);
+	return err;
 }

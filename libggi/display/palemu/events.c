@@ -66,7 +66,7 @@ static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 ggi_event_mask GGI_palemu_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
-	PalemuHook *ph = LIBGGI_PRIVATE(vis);
+	PalemuHook *ph = PALEMU_PRIV(vis);
 
 	ggi_event_mask evmask;
 

@@ -27,6 +27,8 @@
 
 #include <ggi/internal/ggi-dl.h>
 
+#include "../mansync/mansync.h"
+
 
 /**************************************************
  **
@@ -52,15 +54,20 @@
 #endif
 
 
-#define UPDATE_MOD(ph, xx, yy, w, h)  \
-	if ((xx) < ph->dirty_tl.x) ph->dirty_tl.x = (xx);  \
-	if ((yy) < ph->dirty_tl.y) ph->dirty_tl.y = (yy);  \
-	if ((xx)+(w) > ph->dirty_br.x) ph->dirty_br.x = (xx)+(w);  \
-	if ((yy)+(h) > ph->dirty_br.y) ph->dirty_br.y = (yy)+(h);
-
-#define UPDATE_SYNC  \
-	do { if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))  \
-		ggiFlush(vis);  \
+#define UPDATE_MOD(vis, x1, y1, w, h)  \
+	do {                                                   \
+		PalemuHook *ph = PALEMU_PRIV(vis);             \
+		int x2=(x1)+(w);                               \
+		int y2=(y1)+(h);                               \
+                                                               \
+		if ((x1) < ph->dirty_tl.x) ph->dirty_tl.x =    \
+			MAX((x1), vis->gc->cliptl.x);          \
+		if ((y1) < ph->dirty_tl.y) ph->dirty_tl.y =    \
+			MAX((y1), vis->gc->cliptl.y);          \
+		if ((x2) > ph->dirty_br.x) ph->dirty_br.x =    \
+			MIN((x2), vis->gc->clipbr.x);          \
+		if ((y2) > ph->dirty_br.y) ph->dirty_br.y =    \
+			MIN((y2), vis->gc->clipbr.y);          \
 	} while (0)
 
 
@@ -105,7 +112,15 @@ typedef struct palemu_hook
 	void (* do_blit) (struct palemu_hook *ph, void *dest, 
 			  void *src, int w);
 
+	/* mansync info */
+
+	ggi_mutex flush_lock;
+	_ggi_opmansync *opmansync;
+
 } PalemuHook;
+
+#define PALEMU_PRIV(vis)  ((PalemuHook *) LIBGGI_PRIVATE(vis))
+
 
 
 /****************************************************
@@ -121,9 +136,13 @@ extern int palemuTransfer(ggi_visual*vis, int x, int y, int w, int h);
 extern int palemuFlush(ggi_visual*vis);
 
 
-/* LibGGI interfaces
- */
-
+/****************************************************
+ **
+ **  PalEmu internal interfaces
+ **
+ ****************************************************/
+ 
+  
 ggifunc_getmode         GGI_palemu_getmode;
 ggifunc_setmode         GGI_palemu_setmode;
 ggifunc_checkmode       GGI_palemu_checkmode;
@@ -160,6 +179,14 @@ ggifunc_setpalvec	GGI_palemu_setpalvec;
 ggifunc_setdisplayframe	GGI_palemu_setdisplayframe;
 ggifunc_setreadframe	GGI_palemu_setreadframe;
 ggifunc_setwriteframe	GGI_palemu_setwriteframe;
+
+
+#define MANSYNC_init(vis)    PALEMU_PRIV(vis)->opmansync->init(vis)
+#define MANSYNC_deinit(vis)  PALEMU_PRIV(vis)->opmansync->deinit(vis)
+#define MANSYNC_start(vis)   PALEMU_PRIV(vis)->opmansync->start(vis)
+#define MANSYNC_stop(vis)    PALEMU_PRIV(vis)->opmansync->stop(vis)
+#define MANSYNC_ignore(vis)  PALEMU_PRIV(vis)->opmansync->ignore(vis)
+#define MANSYNC_cont(vis)    PALEMU_PRIV(vis)->opmansync->cont(vis)
 
 
 #endif  /* _DISPLAY_PALEMU_H */
