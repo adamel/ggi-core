@@ -1,0 +1,15 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SOURCES= visual.c mode.c events.c color.c pixel.c line.c vline.c hline.c box.c fillscreen.c gtext.c
+
+INCS=-I$(strip $(word 1,$(wildcard /usr/X11*/include /usr/openwin/include /usr/include/X11)))
+
+SHLIBLDLIBS=-L/usr/X11R6/lib -lX11 -lXext
+
+SUBLIB = Xlib
+
+include ${top_srcdir}/Makerules
+

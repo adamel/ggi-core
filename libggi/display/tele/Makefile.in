@@ -1,0 +1,12 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SOURCES = visual.c mode.c draw.c box.c events.c color.c text.c \
+	  libtele.c
+
+SUBLIB = tele
+
+include ${top_srcdir}/Makerules
+

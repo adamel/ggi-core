@@ -1,0 +1,11 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SOURCES = hline.c pixel.c vline.c copybox.c visual.c \
+	  line.c gtext.c ../common/clip.c ../common/frames.c
+
+SUBLIB = linear_8
+
+include ${top_srcdir}/Makerules

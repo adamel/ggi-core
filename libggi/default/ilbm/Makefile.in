@@ -1,0 +1,10 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SOURCES = pixel.c visual.c ../common/frames.c
+
+SUBLIB = ilbm
+
+include ${top_srcdir}/Makerules

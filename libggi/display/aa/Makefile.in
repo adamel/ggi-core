@@ -1,0 +1,32 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SOURCES= visual.c mode.c events.c color.c
+
+#INCS=-I$(strip $(word 1,$(wildcard /usr/X11*/include /usr/openwin/include)))
+
+ifeq ($(OS),Linux)
+SHLIBLDLIBS=-L/usr/X11R6/lib -L/usr/X11/lib -lX11 -lgpm -lcurses
+else
+ifeq ($(OS),OSF1)
+SHLIBLDLIBS=-lX11 -lcurses
+endif
+endif
+
+ifeq ($(AALIB),)
+SOURCES += libaa.c
+else
+SHLIBLDLIBS += $(AALIB)
+endif
+
+SUBLIB=$(DIR)
+
+include ${top_srcdir}/Makerules
+
+ifdef $(AALIB)
+else
+libaa.o:
+	ln -sfn /usr/local/lib/libaa.a libaa.o
+endif

@@ -1,0 +1,15 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SOURCES = visual.c mode.c events.c suidbridge.c kbd.c mouse.c vtswitch.c
+
+SUBLIB = suidkgi
+
+SHLIBLDLIBS = ../../../../driver/modules/ggidrv.o
+
+include ${top_srcdir}/Makerules
+
+suidbridge.o:	suidbridge.c $(SHLIBLDLIBS)
+	gcc -c -Wall -O2 -DDEBUG -DLINUX_SUID -o suidbridge.o suidbridge.c

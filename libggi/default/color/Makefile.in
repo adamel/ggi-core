@@ -1,0 +1,10 @@
+# $Id$
+
+srcdir = @srcdir@
+top_srcdir = @top_srcdir@
+
+SOURCES = visual.c color.c pack.c gamma.c ../common/match-color.c
+
+SUBLIB = color
+
+include ${top_srcdir}/Makerules
