@@ -24,6 +24,11 @@
  * ----------------------------------------------------------------------
  * 
  *	$Log$
+ *	Revision 1.9  1998/07/19 13:21:44  ajapted
+ *	Minor: Fixed a problem with the thread locking with targets that open
+ *	other targets -- the lock would be set for the first target, and then
+ *	tried to be gotten for the second target : deadlock.
+ *	
  *	Revision 1.8  1998/07/18 09:25:37  ajapted
  *	Minor: Fixed some problems with display-tile's arg parsing.  Added
  *	-usedb and -nodb arguments to display-tile.
@@ -385,8 +390,6 @@ ggi_visual *ggiOpen(const char *driver,...)
 		return ggiOpen("display-svga",NULL);
 	}
 
-	_ggiLock(&_ggiVisuals);
-
 	vis=_ggiNewVisual();
 
 	va_start(drivers,driver);
@@ -395,7 +398,7 @@ ggi_visual *ggiOpen(const char *driver,...)
 
 		DPRINT("Loading driver %s\n",driver);
 
-		if (_GGIparsetarget((char *)driver,target) == NULL) {
+		if (_GGIparsetarget((char *)driver,target,1024) == NULL) {
 			continue;
 		}
 		cp=strchr(target, ':');
@@ -408,6 +411,8 @@ ggi_visual *ggiOpen(const char *driver,...)
 		}
 	}
 	
+	_ggiLock(&_ggiVisuals);
+
 	if (success) {
 		vis->next=_ggiVisuals.visual;
 		_ggiVisuals.visual=vis;
@@ -436,6 +441,7 @@ int ggiClose(ggi_visual *visual)
 		return -1;
 
 	_ggiLock(&_ggiVisuals);
+
 	for (vis=_ggiVisuals.visual;vis!=NULL;pvis=vis,vis=vis->next)
 		if (vis==visual)
 			break;
@@ -453,9 +459,9 @@ int ggiClose(ggi_visual *visual)
 	_ggiVisuals.visuals--;
 
 	vis->next=NULL;
-	_ggiDestroyVisual(vis);
 	
 	_ggiUnlock(&_ggiVisuals);
+	_ggiDestroyVisual(vis);
 
 	return 0;
 }
