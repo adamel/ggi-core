@@ -21,6 +21,7 @@ Requirements
 
 * Most likely GNU Make.
 * dlopen() function in -lc or -ldl
+* Linux for linux-kbd inputlib (but not for linux-mouse, despite the name...)
 * X Window System for x/xwin inputlibs.
 
 
@@ -31,6 +32,11 @@ See the files INSTALL and INSTALL.autoconf for installation instructions.
 
 Demos are found in the programs/demos sub directory.  They are built
 automatically.
+
+LibGII's and some of the targets' behaviour can be modified with environment
+variables, please see the file doc/env.txt for a list of those.
+
+There is a description of some of the more common inputlibs in doc/inputs.txt.
 
 
 The GGI mailing list

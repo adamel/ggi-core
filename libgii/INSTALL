@@ -1,9 +1,16 @@
 Installation notes for LibGII
 -----------------------------
 
+This file contains notes specific to LibGII.
 LibGII uses autoconf for configuration purposes, thus make sure you also
-read the file INSTALL.autoconf. This file contains notes specific to 
-LibGII.
+read the file INSTALL.autoconf which contains some generic info.
+
+Short installation instructions for the impatient:
+
+./configure; make; make install
+will build LibGII and install it in /usr/local.
+Make sure that your dynamic linker has /usr/local/lib in it's search path.
+Under Linux this is accomplished by adding the dir to /etc/ld.so.conf.
 
 Libraries and Includes:
 
