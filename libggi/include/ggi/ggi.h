@@ -382,54 +382,19 @@ int ggiCrossBlit(ggi_visual_t src,int sx,int sy,int w,int h,
 */
 int ggiPutc(ggi_visual_t vis,int x,int y,char c);
 int ggiPuts(ggi_visual_t vis,int x,int y,const char *str);
-int ggiGetCharCellSize(ggi_visual_t vis,int *width,int *height);
+int ggiGetCharSize(ggi_visual_t vis,int *width,int *height);
 
 /* Event Handling */
 
 ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval *t);
 int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask);
-void ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
+int ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
 ggi_event_mask ggiGetEventMask(ggi_visual_t vis);
 
 /* Convenience functions */
 
-#if (defined(__sgi) || defined(__osf__) || defined(__hpux)) && !defined(__GNUC__)
-#define inline
-#endif
-
-#if defined(__GNUC__)
-#define inline __inline__
-#endif
-
-static inline int ggiKeyPoll(ggi_visual_t vis)
-{
-	struct timeval t={0,0};
-
-	return (ggiEventPoll(vis, emKeyPress|emKeyRepeat, &t) != 0);
-}
-
-static inline int ggiKeyRead(ggi_visual_t vis)
-{
-	ggi_event ev;
-
-	/* Block until we get a key. Note that modifier keys like shift
-	 * and ctrl are ignored. Use ggiEventRead() directly if you need
-	 * better keyboard handling than this.
-	 */
-	while ((ggiEventRead(vis, &ev, emKeyPress|emKeyRepeat) <= 0) ||
-	       (GGI_KTYP(ev.key.sym) == GGI_KT_SHIFT) || 
-	       (ev.key.sym == GGI_KEY_VOID)) {
-	};
-
-	return ev.key.sym;
-}
-
-#define ggiKbhit(vis) 	ggiKeyPoll(vis)
-#define ggiGetc(vis)	ggiKeyRead(vis)
-
-#if (defined(__sgi) || defined(__osf__) || defined(__hpux)) && !defined(__GNUC__)
-#undef inline
-#endif
+int ggiKbhit(ggi_visual_t vis);
+int ggiGetc(ggi_visual_t vis);
 
 #ifdef __cplusplus
 }
