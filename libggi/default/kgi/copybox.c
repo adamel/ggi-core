@@ -35,11 +35,11 @@ int GGI_genkgi_copybox(ggi_visual *vis, int x, int y, int w, int h,
 	if (1) {
 		struct kgi_cbox arg;
 		arg.x = x;
-		arg.y = y;
+		arg.y = y + vis->r_frame_num*LIBGGI_VIRTY(vis);
 		arg.w = w;
 		arg.h = h;
 		arg.x2 = x2;
-		arg.y2 = y2;
+		arg.y2 = y2 + vis->w_frame_num*LIBGGI_VIRTY(vis);
 		
 		if (ioctl(GENKGI_PRIV(vis)->fd, (int)ACCEL_COPYBOX, &arg)
 		    == 0) {
@@ -47,5 +47,6 @@ int GGI_genkgi_copybox(ggi_visual *vis, int x, int y, int w, int h,
 		}
 		vis->opdraw->copybox = GENKGI_PRIV(vis)->copybox;
 	}
+
 	return GENKGI_PRIV(vis)->copybox(vis, x, y, w, h, x2, y2);
 }

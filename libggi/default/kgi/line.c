@@ -34,14 +34,16 @@ int GGI_genkgi_drawline(ggi_visual *vis, int x, int y, int x2, int y2)
 	if (1) {
 		struct kgi_line arg;
 		arg.x = x;
-		arg.y = y;
+		arg.y = y + vis->w_frame_num*LIBGGI_VIRTY(vis);
 		arg.x2 = x2;
-		arg.y2 = y2;
+		arg.y2 = y2 + vis->w_frame_num*LIBGGI_VIRTY(vis);
 		
-		if (ioctl(GENKGI_PRIV(vis)->fd, (int)ACCEL_DRAWLINE, &arg) == 0) {
+		if (ioctl(GENKGI_PRIV(vis)->fd, (int)ACCEL_DRAWLINE, &arg)
+		    == 0) {
 			return GGI_OK;
 		}
 		vis->opdraw->drawline = GENKGI_PRIV(vis)->drawline;
 	}
+
 	return GENKGI_PRIV(vis)->drawline(vis, x, y, x2, y2);
 }

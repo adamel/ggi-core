@@ -35,7 +35,7 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 	if (1) {
 		struct kgi_box arg;
 		arg.x = x;
-		arg.y = y;
+		arg.y = y + vis->w_frame_num*LIBGGI_VIRTY(vis);
 		arg.w = w;
 		arg.h = h;
 		
@@ -46,8 +46,10 @@ int GGI_genkgi_drawbox(ggi_visual *vis, int x, int y, int w, int h)
 		}
 		vis->opdraw->drawbox = GENKGI_PRIV(vis)->drawbox;
 	}
+
 	return GENKGI_PRIV(vis)->drawbox(vis, x, y, w, h);
 }
+
 
 int GGI_genkgi_fillscreen(ggi_visual *vis)
 {
@@ -55,5 +57,6 @@ int GGI_genkgi_fillscreen(ggi_visual *vis)
 		vis->opdraw->fillscreen = GENKGI_PRIV(vis)->fillscreen;
 		return vis->opdraw->fillscreen(vis);
 	}
+
 	return GGI_OK;
 }
