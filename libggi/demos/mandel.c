@@ -172,41 +172,34 @@ int waehle_aus(void)
    z=ggiGetc(vis);
    vline(x,32);hline(y,32);
 
-   if (GGI_NORMALKEY(z))
-   { switch(z)
-     { case '0': l=1;break;
-       case '1': l=1;break;
-       case '2': l=4;break;
-       case '3': l=9;break;
-       case '4': l=16;break;
-       case '5': l=25;break;
-       case '6': l=36;break;
-       case '7': l=49;break;
-       case '8': l=64;break;
-       case '9': l=81;break;
-       case 'h': x=y=0;break;
-       case 'e':x=xs-1;y=ys-1;/* End */break;
-     }
-   } else {
-      switch(z)
-      {
-	case GGI_KEY_UP   :if (y>=l) y-=l;break;
-	case GGI_KEY_LEFT :if (x>=l) x-=l;break;
-	case GGI_KEY_RIGHT:if (x<xs-l) x+=l;break;
-	case GGI_KEY_DOWN :if (y<ys-l) y+=l;break;
-	case GGI_KEY_ENTER:
-	case GGI_KEY_PENTER:
-	  switch(mode++)
-	   {case 0:vline(x,64);hline(y,64);x_1=x;y_1=y;break;
-	    case 1:vline(x,64);hline(y,64);x_2=x;y_2=y;
-		   if (x<x_1) {x_2=x_1;x_1=x;}
-		   if (y<y_1) {y_2=y_1;y_1=y;}
-		   break;
-	    case 2:mode=0;
-	           vline(x_1,64);hline(y_1,64);
-	           vline(x_2,64);hline(y_2,64);break;
-	   }
-     }
+   switch(z) {
+   case '0': l=1;break;
+   case '1': l=1;break;
+   case '2': l=4;break;
+   case '3': l=9;break;
+   case '4': l=16;break;
+   case '5': l=25;break;
+   case '6': l=36;break;
+   case '7': l=49;break;
+   case '8': l=64;break;
+   case '9': l=81;break;
+   case 'h': x=y=0;break;
+   case 'e':x=xs-1;y=ys-1;/* End */break;
+   case GGI_KEY_UP   :if (y>=l) y-=l;break;
+   case GGI_KEY_LEFT :if (x>=l) x-=l;break;
+   case GGI_KEY_RIGHT:if (x<xs-l) x+=l;break;
+   case GGI_KEY_DOWN :if (y<ys-l) y+=l;break;
+   case GGI_KV_Return:
+	   switch(mode++)
+		   {case 0:vline(x,64);hline(y,64);x_1=x;y_1=y;break;
+		   case 1:vline(x,64);hline(y,64);x_2=x;y_2=y;
+			   if (x<x_1) {x_2=x_1;x_1=x;}
+			   if (y<y_1) {y_2=y_1;y_1=y;}
+			   break;
+		   case 2:mode=0;
+			   vline(x_1,64);hline(y_1,64);
+			   vline(x_2,64);hline(y_2,64);break;
+		   }
    }
  }while(z!=27);
  return(mode);
@@ -217,8 +210,8 @@ int main(int argc,char *argv[])
   register  double ax,ay,qx,qy;
   w.x1=-2;w.x2=1;w.y1=-1.3;w.y2=1.3;
 
-  if (argc<2) {fputs("APFEL [x1] [x2] [y1] [y2] to calc pic\n"
-		     "APFEL filename            to view pic\n",stderr);return 1;}
+  if (argc<2) {fputs("mandel [x1] [x2] [y1] [y2] to calc pic\n"
+		     "mandel filename            to view pic\n",stderr);return 1;}
 
   if (ggiInit() != 0) {
 	fprintf(stderr, "%s: unable to initialize libggi, exiting.\n",

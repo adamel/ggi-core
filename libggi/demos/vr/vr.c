@@ -116,89 +116,89 @@ int get_input(void) {
 	} while(! ( (1 << ev.any.type) & evmask ) );
 
 	switch(ev.any.type) { 
-	    case evKeyPress:
-	    case evKeyRepeat:
-		if (GGI_NORMALKEY(ev.key.sym))
-		{
-		  	switch(ev.key.sym)
-		  	{
-			  case '\x1b': /* esc */
+	case evKeyPress:
+	case evKeyRepeat:
+		if (ev.key.sym <= 0xff) {
+		  	switch(ev.key.sym) {
+			case '\x1b': /* esc */
 		 	 	return 1;
-			  case ';':
+			case ';':
 			  	pdt.alpha-=M_PI/8.0;calc_line();
 			  	break;
-			  case ':':
-			  	pdt.alpha+=M_PI/8.0;calc_line();
+			case ':':
+				pdt.alpha+=M_PI/8.0;calc_line();
 			  	break;
-			  case 'x':pdt.x++;break;
-			  case 'X':pdt.x--;break;
-			  case 'y':pdt.y++;break;
-			  case 'Y':pdt.y--;break;
-			  case 's':pdt.x+=10;break;
-			  case 'S':pdt.x-=10;break;
-			  case 'a':pdt.y+=10;break;
-			  case 'A':pdt.y-=10;break;
-			  case 't':pdt.z+=10;break;
-			  case 'T':pdt.z-=10;break;
-			  case 'w':pdt.range++;calc_line();break;
-			  case 'W':pdt.range--;calc_line();break;
-			  default: printf("latin sym=%4x code=%4x (%c)\n",ev.key.sym,ev.key.code,GGI_KVAL(ev.key.sym));break;
+			case 'x':pdt.x++;break;
+			case 'X':pdt.x--;break;
+			case 'y':pdt.y++;break;
+			case 'Y':pdt.y--;break;
+			case 's':pdt.x+=10;break;
+			case 'S':pdt.x-=10;break;
+			case 'a':pdt.y+=10;break;
+			case 'A':pdt.y-=10;break;
+			case 't':pdt.z+=10;break;
+			case 'T':pdt.z-=10;break;
+			case 'w':pdt.range++;calc_line();break;
+			case 'W':pdt.range--;calc_line();break;
+			case GGI_KV_Return: /* enter */
+				break;
+
+			default: printf("latin sym=%4x code=%4x (%c)\n",ev.key.sym,ev.key.code,ev.key.sym);break;
 		  	}
 		  	break;
 		} else {
-		  switch(ev.key.sym)
-		  {
-		    case GGI_KEY_UP: /* CrSr up */
-		    case GGI_KEY_P8: /* Keypad 8 */
-			if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
-				{ xh=pdt.x; yh=pdt.y; }
-			while( pdt.x==(int)xh && pdt.y==(int)yh )
-				{ xh+=sin(pdt.alpha);yh+=cos(pdt.alpha); } 
-			if ( (int)xh<0 || (int)xh>MAXX || 
-			     (int)yh<0 || (int)yh>MAXY ||
-			     field[(int)yh][(int)xh] < pdt.z ) 
-				{ pdt.x=xh;pdt.y=yh; }
-			break;
-		    case GGI_KEY_DOWN: /* CrSr down */
-		    case GGI_KEY_P2: /* Keypad 2 */
-			if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
-				{ xh=pdt.x;yh=pdt.y; }
-			while( pdt.x==(int)xh && pdt.y==(int)yh )
-				{ xh-=sin(pdt.alpha);yh-=cos(pdt.alpha); }
-			if ( (int)xh<0 || (int)xh>MAXX || 
-			     (int)yh<0 || (int)yh>MAXY ||
-			     field[(int)yh][(int)xh] < pdt.z ) 
-			     	{ pdt.x=xh;pdt.y=yh; }
-			break;
-		    case GGI_KEY_RIGHT: /* CrSr right */
-		    case GGI_KEY_P6: /* CrSr right */
-			pdt.alpha-=0.08;calc_line();
-			break;
-		    case GGI_KEY_LEFT: /* CrSr left */
-		    case GGI_KEY_P4: /* CrSr left */
-			pdt.alpha+=0.08;calc_line();
-			break;
+			switch(ev.key.sym) {
+			case GGI_KEY_UP: /* CrSr up */
+			case GGI_KEY_P8: /* Keypad 8 */
+				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
+					{ xh=pdt.x; yh=pdt.y; }
+				while( pdt.x==(int)xh && pdt.y==(int)yh )
+					{ xh+=sin(pdt.alpha);yh+=cos(pdt.alpha); } 
+				if ( (int)xh<0 || (int)xh>MAXX || 
+				     (int)yh<0 || (int)yh>MAXY ||
+				     field[(int)yh][(int)xh] < pdt.z ) 
+					{ pdt.x=xh;pdt.y=yh; }
+				break;
+			case GGI_KEY_DOWN: /* CrSr down */
+			case GGI_KEY_P2: /* Keypad 2 */
+				if ( pdt.x!=(int)xh || pdt.y!=(int)yh ) 
+					{ xh=pdt.x;yh=pdt.y; }
+				while( pdt.x==(int)xh && pdt.y==(int)yh )
+					{ xh-=sin(pdt.alpha);yh-=cos(pdt.alpha); }
+				if ( (int)xh<0 || (int)xh>MAXX || 
+				     (int)yh<0 || (int)yh>MAXY ||
+				     field[(int)yh][(int)xh] < pdt.z ) 
+					{ pdt.x=xh;pdt.y=yh; }
+				break;
+			case GGI_KEY_RIGHT: /* CrSr right */
+			case GGI_KEY_P6: /* CrSr right */
+				pdt.alpha-=0.08;calc_line();
+				break;
+			case GGI_KEY_LEFT: /* CrSr left */
+			case GGI_KEY_P4: /* CrSr left */
+				pdt.alpha+=0.08;calc_line();
+				break;
 	
-		    case GGI_KEY_ENTER: /* enter */
-		  	break;
-		    case GGI_KEY_P7:
-			pdt.vvz+=10;calc_line();break;
-		    case GGI_KEY_P9:
-			pdt.z++;break;
-		    case GGI_KEY_P3:
-			pdt.z--;break;
-		    case GGI_KEY_P1:
-			pdt.vvz-=10;calc_line();break;
-		    case GGI_KEY_PPLUS:
-			pdt.phi*=1.1;calc_line();break;
-		    case GGI_KEY_PMINUS:
-			pdt.phi/=1.1;calc_line();break;
+			case GGI_KEY_P7:
+				pdt.vvz+=10;calc_line();break;
+			case GGI_KEY_P9:
+				pdt.z++;break;
+			case GGI_KEY_P3:
+				pdt.z--;break;
+			case GGI_KEY_P1:
+				pdt.vvz-=10;calc_line();break;
+			case GGI_KEY_PPLUS:
+				pdt.phi*=1.1;calc_line();break;
+			case GGI_KEY_PMINUS:
+				pdt.phi/=1.1;calc_line();break;
 
-		    case GGI_KEY_SHIFT:
-		  	break;
+			case GGI_KEY_SHIFT:
+			case GGI_KEY_SHIFTL:
+			case GGI_KEY_SHIFTR:
+				break;
 
-		    default: printf("sym=%4x code=%4x\n",ev.key.sym,ev.key.code);break;
-		  }
+			default: printf("sym=%4x code=%4x\n",ev.key.sym,ev.key.code);break;
+			}
 		}
 		break;
 	   case evPtrButtonPress:

@@ -343,26 +343,29 @@ void blank_screen2(int interactive)
       sprintf(hlpbuf,"+/- Time: %4d minutes",timeout);
       ggiPuts(visual,10,70, hlpbuf);
       ggiPuts(visual,10,100,"Switch away to activate");
-      while(!ggiKbhit(visual));
+      while (!ggiKbhit(visual))
+	      ;
       c=ggiGetc(visual);
-      if (GGI_NORMALKEY(c))
-      {
-          switch(c)
-          {
-		case '+': if (timeout<1440) timeout++;break;
-		case '-': if (timeout>   1) timeout--;break;
-		case 'p': if (SaverActive-SaverList>0) SaverActive--;break;
-		case 'n': if ((SaverActive+1)->func) SaverActive++;break;
-		case 't':  ggiSetGCForeground(visual,0);
-			ggiFillscreen(visual);do_saver();break;
-		case '\x1b':
-		case 'q': ggiSetGCForeground(visual,0);ggiClose(visual);
-      		      ggiExit();exit(0);
-          }
-      } else printf("Sym is %x.\n",c);break;
+      switch(c) {
+      case '+': if (timeout<1440) timeout++;break;
+      case '-': if (timeout>   1) timeout--;break;
+      case 'p': if (SaverActive-SaverList>0) SaverActive--;break;
+      case 'n': if ((SaverActive+1)->func) SaverActive++;break;
+      case 't':  ggiSetGCForeground(visual,0);
+	      ggiFillscreen(visual);do_saver();break;
+      case '\x1b':
+      case 'q':
+	      ggiSetGCForeground(visual,0);
+	      ggiClose(visual);
+	      ggiExit();
+	      exit(0);
+      default:
+	      printf("Sym is %x.\n",c);
+	      break;
+      }
     }
+    ggiClose(visual);
   }
-  ggiClose(visual);
 }
 
 int main(int argc,char *argv[])
