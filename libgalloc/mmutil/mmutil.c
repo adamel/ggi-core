@@ -534,3 +534,35 @@ size_t rm_squish(size_t goal, size_t max, rm_rangelist nc, rm_rangelist j)
 	 */
 
 }	/* rm_squish */
+
+
+
+/*****************************************************************************
+ * Batchop administrative functions
+ */
+
+batchop_t bo_calloc(int numparms, u_int64_t *defblock) {
+	batchop_t res;
+	int idx;
+
+	res = calloc(1, sizeof(struct batchop));
+	if (res == NULL) return NULL;
+
+	res->parms = calloc(numparms, sizeof(struct batchparm));
+	if (res->parms == NULL) {
+		free(res);
+		return NULL;
+	}
+
+	for (idx = 0; idx < res->numparms; idx++)
+		res->parms[idx].block = defblock;
+
+	return res;
+}
+
+void bo_free(batchop_t this) {
+	if (this != NULL) {
+		if (this->parms != NULL) free(this->parms);
+		free (this);
+	}
+}

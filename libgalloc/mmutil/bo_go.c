@@ -26,26 +26,11 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/galloc.h>
-#include <ggi/internal/galloc_debug.h>
-
 #include <ggi/mmutil.h>
-
-
-/* This one is called by the bo_go macro, when dest->go != NULL
- */
-void bo_do_go(batchop_t src, batchop_t dest, int n)
-{
-	/* TODO */
-
-	return;
-}	/* bo_do_go */
-
-
 
 int bo_def_go(batchop_t src, batchop_t dest, int num)
 {
-	/* TODO: merge Brian's code here */
 
-	return GALLOC_EFAILED;
+  return BO_OK;
+
 }	/* bo_def_go */

@@ -48,6 +48,9 @@
 #define RM_OK		0
 #define RM_ENOMEM	-1
 
+#define BO_OK		0
+#define BO_ENOMEM	-1
+
 #ifdef DEBUG
 
 #define RM_ASSERT(x)   \
@@ -489,27 +492,29 @@ struct batchparm {
 };
 
 
+typedef struct batchparm *batchparm_t;
 typedef struct batchop *batchop_t;
 typedef void (bo_match_func)(batchop_t src, batchop_t dest);
 typedef void (bo_go_func)(batchop_t src, batchop_t dest, int n);
 
 struct batchop {
-	struct batchparm *parms;/* Pointer to batchparms contained here. */
+
+	batchparm_t parms;	/* Pointer to batchparms contained here. */
 	int numparms;		/* Number of batchparms contained here. */
-
 	bo_match_func *match;	/* Function to match to a source batchop */
-	struct batchop *lastmatch;   /* Last source batchop we matched to */
-
+	batchop_t lastmatch;	/* Last source batchop we matched to */
 	bo_go_func *go;		/* Function to transfer data from lastmatch */
+
 	struct {		/* Current row of transfer from lastmatch */
 		int idx;
-	} in, out;		
+	} in, out;
 #define BO_IDX_MAX 32767
 #define BO_IDX_MIN 0
+
 };
 
-
-void *bo_calloc(int numparms, u_int64_t *defblock);
+batchop_t bo_calloc(int numparms, u_int64_t *defblock);
+void bo_free(batchop_t this);
 int bo_def_match(batchop_t src, batchop_t dest);
 int bo_def_go(batchop_t src, batchop_t dest, int num);
 
@@ -604,72 +609,5 @@ int bo_def_go(batchop_t src, batchop_t dest, int num);
 
 #define bo_inc_out_idx(bo) _bo_incidx(bo, out)
 #define bo_inc_in_idx(bo)  _bo_incidx(bo, in)
-
-#define _bo_matchparm(s, p) \
-do {                                                            	\
-        int _bo_matchparm_lcv = 0;					\
-        while (_bo_matchparm_lcv < s->numparms) {			\
-		batchparm *_bo_matchparm_try;				\
-		batchparm *_bo_matchparm_cur;				\
-									\
-		_bo_matchparm_try = &(s->parms[_bo_matchparm_lcv]);	\
-									\
-                if ((_bo_matchparm_try->parmtype & BO_PT_TYPE_MASK) != 	\
-		     p.parmtype & BO_PT_TYPE_MASK)) continue;		\
-                if (p.match.src == -1) {				\
-			    p.match.src = _bo_matchparm_lcv;		\
-			    continue;					\
-                }                                               	\
-									\
-		_bo_matchparm_cur = &(s->parms[p.match.src]);		\
-									\
-                if (((_bo_matchparm_try->parmtype & BO_PT_SUBTYPE_MASK)	\
-		     != (p.parmtype & BO_PT_SUBTYPE_MASK)) &&		\
-                    ((_bo_matchparm_try->parmtype & BO_PT_SUBTYPE_MASK)	\
-                     == (bo_matchparm_cur->parmtype & BO_PT_SUBTYPE_MASK\
-			))) {						\
-			p.match.src = _bo_matchparm_lcv;		\
-			continue;					\
-                }                                               	\
-                if (((_bo_matchparm_try->parmtype & BO_PT_SUBTYPE_MASK)	\
-		     == (p.parmtype & BO_PT_SUBTYPE_MASK)) &&		\
-                    ((_bo_matchparm_try->parmtype & BO_PT_SUBTYPE_MASK)	\
-                     != (bo_matchparm_cur->parmtype & BO_PT_SUBTYPE_MASK\
-			))) continue;					\
-									\
-		if ((_bo_matchparm_try->datasize >			\
-		     _bo_matchparm_cur->datasize) &&			\
-		    (_bo_matchparm_cur->datasize < p.datasize)) {	\
-			p.match.src = _bo_matchparm_lcv;		\
-			continue;					\
-                }                                               	\
-		if ((_bo_matchparm_try->datasize <			\
-		     _bo_matchparm_cur->datasize) &&			\
-		    (_bo_matchparm_cur->datasize <= p.datasize))	\
-			continue;					\
-		if ((_bo_matchparm_try->datasize <			\
-		     _bo_matchparm_cur->datasize) &&			\
-		    (_bo_matchparm_try->datasize < p.datasize))		\
-			continue;					\
-									\
-                 _bo_matchparm_lcv++;					\
-        }                                                       	\
-} while (0);
-
-#define _bo_def_match(s, d) \
-        do {								\
-                int _bo_def_match_lcv;					\
-                for (_bo_def_match_lcv = 0;				\
-		     _bo_def_match_lcv < d->numparms;			\
-		     _bo_def_match_lcv++) {				\
-                        _bo_matchparm(s, d->parms[_bo_def_match_lcv],	\
-			~BO_PT_ARG_MASK);				\
-                        _bo_matchparm(s, d->parms[_bo_def_match_lcv],	\
-			~BO_PT_ADJ_MASK);				\
-                }							\
-		d->lastmatch = s;					\
-        } while (0);
-
-
 
 #endif	/* _GGI_MMUTIL_H */

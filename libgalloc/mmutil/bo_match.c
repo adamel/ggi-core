@@ -26,34 +26,64 @@
 ******************************************************************************
 */
 
-#include <ggi/internal/galloc.h>
-#include <ggi/internal/galloc_debug.h>
-
 #include <ggi/mmutil.h>
 
+static void _bo_match_parm(batchop_t s, batchparm_t p) {
+	int idx = -1;
+	while (++idx < s->numparms) {
+		batchparm_t try;
+		batchparm_t curr;
 
-void *bo_calloc(int numparms, u_int64_t *defblock)
+		try = &(s->parms[idx]);
+
+                if ((try->parmtype & BO_PT_TYPE_MASK) !=
+		    (p->parmtype & BO_PT_TYPE_MASK)) continue;
+		if (p->match.src == -1) {
+			p->match.src = idx;
+			continue;
+                }
+
+		curr = &(s->parms[p->match.src]);
+
+                if (((try->parmtype & BO_PT_SUBTYPE_MASK)
+		     == (p->parmtype & BO_PT_SUBTYPE_MASK)) &&
+                    ((curr->parmtype & BO_PT_SUBTYPE_MASK)
+                     != (p->parmtype & BO_PT_SUBTYPE_MASK
+			 ))) {
+			p->match.src = idx;
+			continue;
+                }
+                if (((try->parmtype & BO_PT_SUBTYPE_MASK)
+		     != (p->parmtype & BO_PT_SUBTYPE_MASK)) &&
+                    ((curr->parmtype & BO_PT_SUBTYPE_MASK)
+                     == (p->parmtype & BO_PT_SUBTYPE_MASK
+			 ))) continue;
+		
+		if ((try->datasize > curr->datasize) &&
+		    (curr->datasize < p->datasize)) {
+			p->match.src = idx;
+			continue;
+                }
+		if ((try->datasize < curr->datasize) &&
+		    (curr->datasize <= p->datasize))
+			continue;
+		if ((try->datasize < curr->datasize) &&
+		    (try->datasize < p->datasize))
+			continue;
+		/* TODO: be more thorough */
+        }
+}
+
+
+int bo_def_match(batchop_t s, batchop_t d)
 {
+	int idx;
+	for (idx = 0; idx < d->numparms; idx++)
+		_bo_match_parm(s, &(d->parms[idx]));
 
-#warning request memory from range-manager here
+	d->lastmatch = s;
 
-	return NULL;
-}	/* bo_calloc */
+	d->go = bo_def_go;
 
-
-/* This function is called by bo_match macro, when dest->match != NULL
- */
-void bo_do_match(batchop_t src, batchop_t dest)
-{
-	/* TODO */
-
-	return;
-}	/* bo_do_match */
-
-
-int bo_def_match(batchop_t src, batchop_t dest)
-{
-	/* TODO */
-
-	return GALLOC_EFAILED;
+	return BO_OK;
 }	/* bo_def_match */
