@@ -111,6 +111,7 @@ int ggInit(void)
 		}
 	}
 
+#ifdef SIGPROF
 #if defined(HAVE_SIGNAL) || defined(HAVE_SIGACTION)
 	_gg_signum_dead = SIGPROF;
 	if (_gg_optlist[_GG_OPT_SIGNUM].result[0] != 'n') {
@@ -141,6 +142,12 @@ int ggInit(void)
 		}
 	}
 #endif
+#else
+/* No SIGPROF signal! Ok on Win32 as there is structured exception handling */
+#ifndef (__WIN32__)
+#warning The SIGPROF signal is not available, what to do?
+#endif
+#endif /* SIGPROF */
 
 	ret = _ggInitLocks();
 	if (ret != 0) {

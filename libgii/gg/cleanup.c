@@ -4,6 +4,7 @@
    LibGG - Functions for adding and removing cleanup callbacks
 
    Copyright (C) 2004 Brian S. Julin	[skids@users.sourceforge.net]
+   Copyright (C) 2004 Peter Ekberg	[peda@lysator.liu.se]
    Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -35,6 +36,15 @@
 #endif
 #ifdef HAVE_SIGNAL_H
 #include <signal.h>
+#endif
+
+#if defined(__WIN32__) && !defined(__CYGWIN__)
+/* sleep is really in seconds and Sleep in milliseconds,
+ * but in this file, sleep is only used to take a short
+ * nap. Why not make it shorter than one second when we
+ * have the opportunity?
+ */
+#define sleep(x) Sleep((x)*10)
 #endif
 
 /* The LibGG cleanup handlers only get run once, after any handler that
@@ -74,6 +84,17 @@ static funclist *cleanups = NULL, *free_cus = NULL;
 static int nofallback = 0;
 static int force_exit = 0;
 static int cleanups_grabbed = 0;
+
+/* grab_cleanups_cond is a ggLock that is used as cleanup condition when not
+ * using the _gg_signum_dead signal as cleanup mutex. grap_cleanups_cond
+ * is used when _gg_signum_dead is zero.
+ * Specifically, this is fine on Win32, as there is no restrictions on
+ * using ggLocks in a structured exception handler and there is no
+ * unused signal available that can be used as mutex. And a structured
+ * exception handler is good to have to run cleanups is some extra cases
+ * as there are exceptions that do not generate signals.
+ */
+static void *grab_cleanups_cond = NULL;
 
 static void do_cleanup(funclist *curr)
 {
@@ -184,6 +205,9 @@ static gg_siginfo siglist[] = {
 #endif
 #ifdef SIGUNUSED
 	INITSIG(SIGUNUSED)
+#endif
+#ifdef SIGBREAK
+	INITSIG(SIGBREAK)
 #endif
 };
 
@@ -386,11 +410,17 @@ static void sighandler(int signum)
 	 * Note sleep() is specified as async-signal-safe, which
 	 * is not true of ggUSleep(), so we use it here instead.
 	 */
-	deadact.sa_handler = _gg_sigfunc_dead;
-	deadact.sa_flags = 0;
-	sigemptyset(&deadact.sa_mask);
-	while (sigaction(_gg_signum_dead, &deadact, &curact)) sleep(1);
-	if (curact.sa_handler == deadact.sa_handler) goto oload;
+	if(_gg_signum_dead == 0) {
+		if(ggTryLock(grab_cleanups_cond))
+			goto oload;
+	}
+	else {
+		deadact.sa_handler = _gg_sigfunc_dead;
+		deadact.sa_flags = 0;
+		sigemptyset(&deadact.sa_mask);
+		while (sigaction(_gg_signum_dead, &deadact, &curact)) sleep(1);
+		if (curact.sa_handler == deadact.sa_handler) goto oload;
+	}
 
 	/* Now we *know* we should run the cleanups, noone else will.
 	 * As per manpage, overloaded callbacks are run before we run 
@@ -412,11 +442,18 @@ static funclist *grab_cleanup(void) {
 	cleanups = NULL;
 	if (run_cus == NULL) return run_cus;
 
-	deadact.sa_handler = _gg_sigfunc_dead;
-	deadact.sa_flags = 0;
-	sigemptyset(&deadact.sa_mask);
-	while (sigaction(_gg_signum_dead, &deadact, &curact)) ggUSleep(10000);
-	if (curact.sa_handler == deadact.sa_handler) return NULL;
+	if(_gg_signum_dead == 0) {
+		if(ggTryLock(grab_cleanups_cond))
+			return NULL;
+	}
+	else {
+		deadact.sa_handler = _gg_sigfunc_dead;
+		deadact.sa_flags = 0;
+		sigemptyset(&deadact.sa_mask);
+		while (sigaction(_gg_signum_dead, &deadact, &curact))
+			ggUSleep(10000);
+		if (curact.sa_handler == deadact.sa_handler) return NULL;
+	}
 	return run_cus;
 }
 
@@ -595,7 +632,7 @@ static void sighandler(int signum)
 	/* Uncomment for debug.  Not compiled in normally, because
 	 * calling ggDprintf here is technically illegal.
 	 *
-	 * ggDPrintf("LibGG: Signal %i caught but not ours!\n", sli); 
+	 * ggDPrintf(1, "LibGG", "Signal %i caught but not ours!\n", signum);
 	 */
 	goto restore;
  found:
@@ -603,7 +640,8 @@ static void sighandler(int signum)
 		/* Uncomment for debug.  Not compiled in normally, because
 		 * calling ggDPrintf here is technically illegal.
 		 *
-		 * ggDPrintf("LibGG: Caught unexpected signal (%i)!\n", sli);
+		 * ggDPrintf(1, "LibGG",
+		 *	 "Caught unexpected signal (%i)!\n", signum);
 		 */
 		goto restore;
 	}
@@ -676,12 +714,18 @@ static void sighandler(int signum)
 	 * Note sleep() is specified as async-signal-safe, which
 	 * is not true of ggUSleep(), so we use it here instead.
 	 */
-	while (1) {
-		deadfunc = signal(_gg_signum_dead, _gg_sigfunc_dead);
-		if (deadfunc != SIG_ERR) break;
-		sleep(1);
+	if(_gg_signum_dead == 0) {
+		if(ggTryLock(grab_cleanups_cond))
+			goto oload;
 	}
-	if (deadfunc == _gg_sigfunc_dead) goto oload;
+	else {
+		while (1) {
+			deadfunc = signal(_gg_signum_dead, _gg_sigfunc_dead);
+			if (deadfunc != SIG_ERR) break;
+			sleep(1);
+		}
+		if (deadfunc == _gg_sigfunc_dead) goto oload;
+	}
 
 	/* Now we *know* we should run the cleanups, noone else will.
 	 * As per manpage, overloaded callbacks are run before we run 
@@ -722,12 +766,18 @@ static funclist *grab_cleanup(void) {
 	run_cus = cleanups;
 	cleanups = NULL;
 	if (run_cus == NULL) return run_cus;
-	while (1) {
-		deadfunc = signal(_gg_signum_dead, _gg_sigfunc_dead);
-		if (deadfunc != SIG_ERR) break;
-		ggUSleep(10000);
+	if(_gg_signum_dead == 0) {
+		if(ggTryLock(grab_cleanups_cond))
+			return NULL;
 	}
-	if (deadfunc == _gg_sigfunc_dead) return NULL;
+	else {
+		while (1) {
+			deadfunc = signal(_gg_signum_dead, _gg_sigfunc_dead);
+			if (deadfunc != SIG_ERR) break;
+			ggUSleep(10000);
+		}
+		if (deadfunc == _gg_sigfunc_dead) return NULL;
+	}
 	return run_cus;
 }
 
@@ -740,6 +790,40 @@ static funclist *grab_cleanup(void) {
 #define grab_cleanup()	cleanups
 
 #endif /* HAVE_SIGNAL || HAVE_SIGACTION */			
+
+#ifdef __WIN32__
+
+static WINAPI LONG (*PrevUnhandledExceptionFilter)(LPEXCEPTION_POINTERS);
+
+static WINAPI LONG ggUnhandledExceptionFilter(LPEXCEPTION_POINTERS ep);
+
+/* If an UnhandledExceptionFilter (UEF) is installed after ours,
+ * libgg introduces the rule that it should call us if it doesn't
+ * handle the exception and check for EXCEPTION_CONTINUE_SEARCH as
+ * we do if there is a PrevUnhandledExceptionFilter.
+ */
+static WINAPI LONG ggUnhandledExceptionFilter(LPEXCEPTION_POINTERS ep)
+{
+	if(PrevUnhandledExceptionFilter) {
+		/* If there was a previous UEF, run it. */
+		long res = PrevUnhandledExceptionFilter(ep);
+		if(res != EXCEPTION_CONTINUE_SEARCH)
+			/* The previous UEF said it handled it, trust it */
+			return res;
+	}
+
+	if(ep->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW)
+		/* Stack overflow, aiee...
+		 * Don't do cleanups, that uses stack.
+		 */
+		return EXCEPTION_CONTINUE_SEARCH;
+
+	_gg_do_graceful_cleanup();
+	/* Didn't handle the exception, tell the OS so. */
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+#endif /* __WIN32__ */
 
 /* Cleanup function for atexit, for fallback mode.
  * (Global lock and force_exit really do not matter at this point.)
@@ -755,6 +839,10 @@ int ggRegisterCleanup(ggcleanup_func *func, void *arg)
 	funclist *newlist;
 
 	ggLock(_gg_global_mutex);
+#ifdef __WIN32__
+	PrevUnhandledExceptionFilter
+		= SetUnhandledExceptionFilter(ggUnhandledExceptionFilter);
+#endif /* __WIN32__ */
 	register_sighandler();
 	if (!nofallback) {
 		if (atexit(do_graceful_cleanup) != 0) {
@@ -825,7 +913,12 @@ int ggUnregisterCleanup(ggcleanup_func *func, void *arg)
 	free(curr);
 	ggUnlock(barrier);
 	if (cleanups_grabbed) return GGI_EBUSY;
-	if (cleanups == NULL) unregister_sighandler();
+	if (cleanups == NULL) {
+		unregister_sighandler();
+#ifdef __WIN32__
+		SetUnhandledExceptionFilter(PrevUnhandledExceptionFilter);
+#endif /* __WIN32__ */
+	}
 	ggLockDestroy(barrier);
 	ggUnlock(_gg_global_mutex);
 	return 0;
@@ -854,11 +947,17 @@ void _gg_init_cleanups(void) {
 	cleanup_latch = 0;
 #endif
 #endif	
+	if(_gg_signum_dead == 0) {
+		if(grab_cleanups_cond != NULL)
+			ggLockDestroy(grab_cleanups_cond);
+		grab_cleanups_cond = ggLockCreate();
+		/* TODO: fail ggInit if this lock is not created */
+	}
 }
 
 
 /* Wrapper to call from ggExit for graceful library de-initialization.
- * Note we expect _gg_global_lock to be obtained by the caller, and
+ * Note we expect _gg_global_mutex to be obtained by the caller, and
  * we are in normal execution context, not in a signal handler.
  */
 int _gg_do_graceful_cleanup(void) {
