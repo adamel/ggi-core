@@ -239,11 +239,11 @@ AC_ARG_ENABLE(debug,
 [  --disable-debug         build without run-time debugging (speed freaks)],
 use_debug=$enableval)
 
-AC_ARG_ENABLE(debug,
-[  --enable-gg-api        build with experimental gg api feature],
+AC_ARG_ENABLE(gg_api,
+[  --enable-gg-api         build with experimental gg api feature],
 feature_gg_api=$enableval)
-AC_ARG_ENABLE(debug,
-[  --enable-gg-reactor    build with experimental gg reactor feature],
+AC_ARG_ENABLE(gg_reactor,
+[  --enable-gg-reactor     build with experimental gg reactor feature],
 feature_gg_reactor=$enableval)
 
 GGI_EXTRA_PATHS
@@ -1148,6 +1148,15 @@ if test "x$feature_gg_api" = "xno"; then
 else
   AM_CONDITIONAL(FEATURE_GG_API,     true)
   AC_DEFINE(FEATURE_GG_API,   1, [enable gg api feature])
+  GG_EXTRA_SYMBOLS="ggInitRealm
+ggNewStem
+ggDelStem
+ggNewAPI
+ggGetAPI
+ggDelAPI
+ggAttachAPI
+ggDetachAPI
+$GG_EXTRA_SYMBOLS"
   AC_MSG_RESULT(yes)
 fi
 

@@ -56,10 +56,10 @@ static inline void DPRINT_MISC(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_M
 static inline void DPRINT_LOCK(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_LOCK); }
 static inline void DPRINT_TASK(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_TASK); }
 static inline void DPRINT_SCOPE(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_SCOPE); }
-#ifdef _EXP_API
+#ifdef FEATURE_GG_API
 static inline void DPRINT_API(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_API); }
 #endif
-#ifdef _EXP_REACTOR
+#ifdef FEATURE_GG_REACTOR
 static inline void DPRINT_REACTOR(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_REACTOR); }
 #endif
 

@@ -40,23 +40,6 @@ typedef struct gg_api   * gg_api_t;
 typedef struct gg_realm * gg_realm_t;
 
 /*
- * This could also be gg_monad, gg_atom, gg_particule.
- * It is an empty object on which apis are attached.
- */
-struct gg_stem {
-	
-	/* not too public */
-	
-	struct gg_api_slot * _api_slots; /* private data array */
-	int                  _api_num;  /* size of the array  */
-	
-	/* very private */
-	
-	gg_realm_t             _realm;
-	GG_LIST_ENTRY(gg_stem) _others;
-};
-
-/*
 ** This structure holds the relevant information regarding the link
 ** between an API and a stem.  An implementation can be provided to a
 ** stem by various 'modules'. Modules are responsible for filling the
@@ -71,29 +54,23 @@ struct gg_api_slot {
 };
 
 /*
- * This defines an api that can be attached to a stem.
- * libgii, libggi should be one...
- * This could also be called gg_domain, gg_interface...
+ * This could also be gg_monad, gg_atom, gg_particule.
+ * It is an empty object on which apis are attached.
  */
-struct gg_api {
-	
-	/* very public */
-	
-	int               id;        /* id of this API in the realm */
-	const char      * name;      /* generic name for this API   */
+struct gg_stem {
 	
 	/* not too public */
 	
-	int               _api_fields; /* flags of exising sub API          */
-	int               _api_alloc;  /* size of api data to put on a stem */
-	int               _api_usage;  /* number of attachement             */
+	struct gg_api_slot * _api_slots; /* array indexed by API id */
+	int                  _api_num;   /* size of the array       */
 	
 	/* very private */
 	
-	gg_realm_t            _realm;
-	GG_LIST_ENTRY(gg_api) _others;
-	
+	gg_realm_t             _realm;
+	GG_LIST_ENTRY(gg_stem) _others;
 };
+
+#define API_PRIV(api, stem) (stem->_api_slots[api->id].priv)
 
 typedef void (*ggfunc_api_op_exit_t)(gg_api_t);
 typedef int  (*ggfunc_api_op_attach_t)(gg_api_t, gg_stem_t);
@@ -125,6 +102,34 @@ struct gg_api_ops {
 	*/
 	ggfunc_api_op_changed_t changed;
 };
+
+/*
+ * This defines an api that can be attached to a stem.
+ * libgii, libggi should be one...
+ * This could also be called gg_domain, gg_interface...
+ */
+struct gg_api {
+	
+	/* very public */
+	
+	int               id;        /* id of this API in the realm */
+	const char      * name;      /* generic name for this API   */
+	
+	/* not too public */
+	
+	int               _api_fields; /* flags of exising sub API          */
+	int               _api_alloc;  /* size of api data to put on a stem */
+	int               _api_usage;  /* number of attachement             */
+	
+	struct gg_api_ops _api_ops;    /* standard api ops */
+	
+	/* very private */
+	
+	gg_realm_t            _realm;
+	GG_LIST_ENTRY(gg_api) _others;
+	
+};
+
 
 /*
  * This is the root of it all...
