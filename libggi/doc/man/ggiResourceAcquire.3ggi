@@ -4,13 +4,15 @@
 .\" would like to hear about them.  Thanks.
 .TH "ggiResourceAcquire" "3ggi" "April 1999" "GGI" "LibGGI DocBook"
 .SH NAME
-ggiResourceAcquire, ggiResourceRelease \- Acquire and release a LibGGI resource
+ggiResourceAcquire, ggiResourceRelease, ggiResourceMustAcquire \- Acquire and release a LibGGI resource
 .SH SYNOPSIS
 .B #include <ggi/ggi.h>
 
 .BI "int ggiResourceAcquire" "(ggi_resource_t res, uint32 actype);"
 .br
-.BI "int ggiResourceAcquire" "(ggi_resource_t res);"
+.BI "int ggiResourceRelease" "(ggi_resource_t res);"
+.br
+.BI "int ggiResourceMustAcquire" "(ggi_resource_t res);"
 .br
 .SH DESCRIPTION
 .PP
@@ -27,10 +29,18 @@ write access to the resource
 .PP
 \fBggiResourceRelease\fP releases (unlocks) an already-acquired
 resource.
+.PP
+\fBggiResourceMustAcquire\fP determines whether or not the
+specified resource needs to be acquired before using.
 .SH RETURN VALUE
 .PP
 \fBggiResourceAcquire\fP and \fBggiResourceRelease\fP
 return 0 on success, <0 on failure.
+.PP
+\fBggiResourceMustAcquire\fP is simply a macro that returns true
+if the resource must be explicitly acquired and released, or false if not.
+However, it is still safe to call \fBggiResourceAcquire\fP or
+\fBggiResourceRelease\fP even in the latter case -- it would be a no-op.
 .SH EXAMPLES
 .SS USING DIRECTBUFFERS
 .nf

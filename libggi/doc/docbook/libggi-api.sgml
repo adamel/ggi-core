@@ -1,7 +1,7 @@
 <!DOCTYPE Book PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
 
 <Book>
-	<Title>LibGGI API Documentation</Title>
+	<Title>LibGGI API Manual</Title>
 	<TitleAbbrev>LibGGI DocBook</TitleAbbrev>
 
 	<BookInfo>
@@ -421,7 +421,10 @@ ggiClose(vis);
 
 <RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiInit/</RefEntryTitle><ManVolNum/3/</>
+<Para>
+<CiteRefEntry>
+<RefEntryTitle><Function/ggiInit/</RefEntryTitle><ManVolNum/3/
+</>
 </Para>
 
 </RefSect1>
@@ -638,16 +641,20 @@ is changed to the suggested mode as follows:
 next lower, start out at 1,1 (or somewhere else reasonable) and jump up the
 ladder.
 </Para>
+
 <Para>
 Only if the maximum resolution would be exceeded, resolutions are
 adjusted <Emphasis/down/ to the maximum.
 </Para>
+
 <Para>
 The above applies to visible and virtual size. If there is interference
 between them, the visible size is satified first if possible, then the
 virtual size.
 </Para>
-</ListItem><ListItem>
+</ListItem>
+
+<ListItem>
 <Para>Note that the adjustment of one value do not normally
 affect other values. For example, if 320x100 (320x200) is requested, the
 visible size may be adjusted to 320x200, but virtual size will be left
@@ -655,14 +662,20 @@ alone. Of course, if the virtual size becomes less than visible size, then
 it will be adjusted as well. A good rule of thumb is that anything returned
 by <Function/ggiCheckMode/ is minimally valid.
 </Para>
-</ListItem><ListItem>
+</ListItem>
+
+<ListItem>
 <Para>Font sizes (i.e. the size of the pixel in textmodes) are handled the
 other way round: they are adjusted <Emphasis/down/ except when there is nothing
 below.
 </Para>
-</ListItem><ListItem><Para>Graphtype: Modes are normally card-dependant and not too
+</ListItem>
+
+<ListItem>
+<Para>Graphtype: Modes are normally card-dependant and not too
 dependant on size (except for maximum size limits etc.)
 </Para>
+
 <Para>
 The basic rationale is to change graphtype only, if the card does not
 support it <Emphasis/at all/. If the maximum resolution is exceeded, then
@@ -677,7 +690,10 @@ should be ascending (if possible), i.e. 1->4->8->15->16->24/32 bit. So you
 always get a mode which can do more than you requested. Only when no better
 modes are available, the type is adjusted down.
 </Para>
-</ListItem><ListItem>
+</ListItem>
+
+<ListItem>
+
 <Para>It is possible to pass <Symbol/GGI_AUTO/ as any of the parameters.
 <Symbol/GGI_AUTO/ is a placeholder (e.g. the program does not care about a
 specific parameter). The display target will reset <Symbol/GGI_AUTO/
@@ -685,14 +701,19 @@ parameter to a default, such as the maximum, preferred, or
 <EnVar/GGI_DEFMODE/ resolution, while being compatible with the other
 settings. Note that the presence of <Symbol/GGI_AUTO/ is <Emphasis/not/
 flagged as an error. </Para>
+
 <Para>
 If <Function/ggiSet{Graph/Text}Mode/ is given
 <Symbol/GGI_AUTO/ as one or more of its arguments, it will silently set a
 mode.  To get back this mode, you must use <Function/ggiGetMode/.
 </Para>
-</ListItem></ItemizedList>
+</ListItem>
+
+</ItemizedList>
 </Para>
-</Sect1><Sect1>
+</Sect1>
+
+<Sect1>
 <Title/Functions/
 
 
@@ -719,15 +740,18 @@ mode.  To get back this mode, you must use <Function/ggiGetMode/.
 <Para>
 <Function/ggiSetMode/ sets any mode (text or graphics).
 </Para>
+
 <Para> 
 <Function/ggiCheckMode/ checks whether or not the given mode (text or
 graphics) will work on the visual.
 </Para>
+
 <Para>
 If <Symbol/GGI_AUTO/ (or <Symbol/GT_AUTO/ for the graphtype) is specified
 for any of the members of <Parameter/*tm/, these are filled in with the
 'recommended' parameters.  
 </Para>
+
 <Para>
 For <Function/ggiSetMode/, if the mode cannot be set, a mode is
 suggested in <Parameter/*tm/, but it will not be silently set.
@@ -735,10 +759,13 @@ However, you'll probably want to use the convenience functions
 <Function/ggiSetTextMode/ and <Function/ggiSetGraphMode/ instead of
 <Function/ggiSetMode/.
 </Para>
+
 <Para>
 <Function/ggiGetMode/ gets the current mode set on the visual.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/Return value/
 
 <Para>
@@ -954,7 +981,9 @@ be <Literal/T/ also (or e.g. <Symbol/GT_TEXT16/, of course).
 </ListItem></VarListEntry></VariableList>
 </Example>
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/Return value/
 
 <VariableList>
@@ -975,13 +1004,17 @@ So <Parameter/m/ contains all parameters that have been successfully parsed.
 For most applications there will be no need for testing
 <Function/ggiParseMode/ for failure.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/See Also/
 <Para><CiteRefEntry><RefEntryTitle><Function/ggiPrintMode/</RefEntryTitle><ManVolNum/3/</>
 
 </Para>
+</RefSect1>
+</RefEntry>
 
-</RefSect1></RefEntry><RefEntry>
+<RefEntry>
 
 <RefMeta><RefEntryTitle>ggiPrintMode</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv>
@@ -1018,15 +1051,22 @@ correspond to
 <CiteRefEntry><RefEntryTitle><Function/printf/</RefEntryTitle><ManVolNum/3/</CiteRefEntry>, 
 respectively.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/See Also/
-<Para><CiteRefEntry><RefEntryTitle><Function/ggiParseMode/</RefEntryTitle><ManVolNum/3/</>
-
-
-
+<Para>
+<CiteRefEntry>
+<RefEntryTitle><Function/ggiParseMode/</RefEntryTitle><ManVolNum/3/
+</>
 </Para>
 
-</RefSect1></RefEntry></Sect1></Chapter><Chapter>
+</RefSect1>
+</RefEntry>
+</Sect1>
+</Chapter>
+
+<Chapter>
 <Title/Frame management/
 
 <Para>
@@ -1122,10 +1162,11 @@ which pixel-value.
 Try to cache the results of palette lookups in your application for
 efficiency purposes.
 </Para>
+
 <Sect1>
 <Title/Basic data types/
 
-<sect2>
+<Sect2>
 <Title/ggi_color/
 
 <Para>
@@ -1137,7 +1178,9 @@ libggi, but allow LibGGI extensions to store an alpha value there.
 <Para>
 Please scale your palette values as necessary.
 </Para>
-</sect2><Sect2>
+</Sect2>
+
+<Sect2>
 <Title/ggi_pixel/
 
 <Para>
@@ -1301,12 +1344,14 @@ LibGGI guarantees that there will be a default palette when a palettized mode is
 set.  What this default is, however, is dependent on the target (visual). 
 For example, the X target deliberately avoids setting all colors 
 to avoid color-flashing when moving between windows.
+</Para>
 
 <Para>
 Applications that want to ensure that they have a full scale of all colors
-can call <Function/ggiSetDefaultPalette/ after mode set.  This function uses a
+can call <Function/ggiSetColorfulPalette/ after mode set.  This function uses a
 smarter color allocation scheme, causing good colors but still minimal
 flashing in windowed targets.
+</Para>
 
 </RefSect1>
 
@@ -1324,9 +1369,10 @@ changed.  Negative values indicate error (codes).
 <Para>
 <CiteRefEntry>
 <RefEntryTitle><Function/ggiSetPalette/</RefEntryTitle><ManVolNum/3/
-</CiteRefEntry></Para>
-</RefSect1>
+</CiteRefEntry>
+</Para>
 
+</RefSect1>
 </RefEntry>
 
 
@@ -2003,7 +2049,7 @@ so take care.
 </Para>
 
 <Para>
-More importantly, (certain) DirectBuffers need to be explicitly acquired
+More importantly, certain DirectBuffers need to be explicitly acquired
 (i.e. locked) before using (accessing their pointers).  
 Such a situation may arise if the underlying target supports mixed
 acceleration and framebuffer access, but they cannot occur at the same
@@ -2012,6 +2058,8 @@ framebuffer.  An acquire is done by using
 <CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum/3/</>
 and it is released by calling
 <CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum/3/</>.
+You can determine whether the DirectBuffer needs to be acquired by using
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceMustAcquire/</RefEntryTitle><ManVolNum/3/</>.
 </Para>
 
 <Para>
@@ -2182,8 +2230,9 @@ You're on your own now.
 </Para>
 
 <Para>
-Note that DirectBuffers need to be 'acquired' (i.e. locked) before
-using.  An acquire is done by using
+Note that DirectBuffers where
+<CiteRefEntry><RefEntryTitle><Function/ggiResourceMustAcquire/</RefEntryTitle><ManVolNum/3/</>
+is true need to be 'acquired' (i.e. locked) before using.  An acquire is done by using
 <CiteRefEntry><RefEntryTitle><Function/ggiResourceAcquire/</RefEntryTitle><ManVolNum/3/</>
 and it is released by calling
 <CiteRefEntry><RefEntryTitle><Function/ggiResourceRelease/</RefEntryTitle><ManVolNum/3/</>.
@@ -2298,6 +2347,7 @@ for(i = 0; i < numbufs; i++)
 <RefNameDiv>
 <RefName/ggiResourceAcquire/
 <RefName/ggiResourceRelease/
+<RefName/ggiResourceMustAcquire/
 <RefPurpose>Acquire and release a LibGGI resource
 </RefPurpose></RefNameDiv>
 
@@ -2310,7 +2360,11 @@ for(i = 0; i < numbufs; i++)
 <ParamDef/ggi_resource_t res, uint32 actype/
 </FuncPrototype>
 <FuncPrototype>
-<FuncDef/int ggiResourceAcquire/
+<FuncDef/int ggiResourceRelease/
+<ParamDef/ggi_resource_t res/
+</FuncPrototype>
+<FuncPrototype>
+<FuncDef/int ggiResourceMustAcquire/
 <ParamDef/ggi_resource_t res/
 </FuncPrototype>
 </FuncSynopsis></RefSynopsisDiv>
@@ -2343,6 +2397,11 @@ bitwise-or'ed together:
 resource.
 </Para>
 
+<Para>
+<Function/ggiResourceMustAcquire/ determines whether or not the
+specified resource needs to be acquired before using.
+</Para>
+
 </RefSect1>
 
 <RefSect1>
@@ -2350,6 +2409,12 @@ resource.
 <Para>
 <Function/ggiResourceAcquire/ and <Function/ggiResourceRelease/
 return <ReturnValue/0/ on success, <ReturnValue/<0/ on failure.
+</Para>
+<Para>
+<Function/ggiResourceMustAcquire/ is simply a macro that returns true
+if the resource must be explicitly acquired and released, or false if not.
+However, it is still safe to call <Function/ggiResourceAcquire/ or
+<Function/ggiResourceRelease/ even in the latter case -- it would be a no-op.
 </Para>
 </RefSect1>
 
@@ -2474,11 +2539,12 @@ ggiRemoveFlags(vis, GGIFLAG_ASYNC);	/* switches to synchronous mode */
 <RefSect1>
 <Title/See Also/
 <Para><CiteRefEntry><RefEntryTitle><Function/ggiFlush/</RefEntryTitle><ManVolNum/3/</>
-
-
 </Para>
 
-</RefSect1></RefEntry><RefEntry>
+</RefSect1>
+</RefEntry>
+
+<RefEntry>
 <RefMeta><RefEntryTitle>ggiFlush</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 
 <RefNameDiv>
@@ -2558,21 +2624,29 @@ described by x,y,w,h to the new location nx,ny. This automatically takes
 care of overlaps and optimizes for the given target (e.g. uses HW-accel or
 intermediate buffers as appropriate).
 </Para>
+
 <Para>
 <Function/ggiCopyBox/ will transfer an area between frames when the read frame is
 not the same as the write frame.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/Return value/
 <Para><ReturnValue/0/ for OK, otherwise an error code.
 </Para>
-</RefSect1><RefSect1>
+</RefSect1>
+
+<RefSect1>
 <Title/See Also/
 <Para><CiteRefEntry><RefEntryTitle><Function/ggiCrossBlit/</RefEntryTitle><ManVolNum/3/</>
 
 </Para>
 
-</RefSect1></RefEntry><RefEntry>
+</RefSect1>
+</RefEntry>
+
+<RefEntry>
 
 <RefMeta><RefEntryTitle>ggiCrossBlit</RefEntryTitle><ManVolNum>3ggi</ManVolNum><RefMiscInfo/GGI/</RefMeta>
 <RefNameDiv><RefName/ggiCrossBlit/<RefPurpose/Copy a rectangular area

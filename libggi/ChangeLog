@@ -1,5 +1,10 @@
 1999-04-01 Steve Cheng [steve@ggi-project.org]
 
+	* doc/man/ggiResourceAcquire.3ggi, doc/man/ggiSetColorfulPalette, doc/docbook/libggi-api.sgml
+	Fixed man page and documentation typos.
+
+1999-04-01 Steve Cheng [steve@ggi-project.org]
+
 	* doc/man/*, doc/docbook/libggi-api.sgml:
 	Change from -1 to <0 for error codes, and use GGI_PALETTE_DONTCARE,
 	reflected in documentation.

@@ -18,7 +18,7 @@ For example, the X target deliberately avoids setting all colors
 to avoid color-flashing when moving between windows.
 .PP
 Applications that want to ensure that they have a full scale of all colors
-can call \fBggiSetDefaultPalette\fP after mode set.  This function uses a
+can call \fBggiSetColorfulPalette\fP after mode set.  This function uses a
 smarter color allocation scheme, causing good colors but still minimal
 flashing in windowed targets.
 .SH RETURN VALUE
