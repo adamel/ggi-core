@@ -100,8 +100,8 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	vis->opdisplay->setflags=GGI_suidkgi_setflags;
 	vis->opdraw->setorigin=GGI_suidkgi_setorigin;
 
-	vis->w_frame=malloc(sizeof(ggi_directbuffer)); // FIXME !
-	vis->r_frame=malloc(sizeof(ggi_directbuffer)); // FIXME !
+	vis->w_frame=malloc(sizeof(ggi_directbuffer)); /* FIXME ! */
+	vis->r_frame=malloc(sizeof(ggi_directbuffer)); /* FIXME ! */
 	LIBGGI_CURWRITE(vis)=NULL;
 	LIBGGI_CURREAD(vis)=NULL;
 
@@ -112,7 +112,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,shark->dev_mem,0xa0000);
 	DPRINT("Have mmap at %p.\n",memptr);
 
-//	law_base=0xf3000000;
+/*	law_base=0xf3000000; */
 	if (suidkgi_init_module()) {DPRINT("Init has failed. Tough luck.\n");exit(1); }
 
 	DPRINT("Init was o.k.\n");
@@ -215,7 +215,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		DPRINT("SETMODE1 says %d.\n",x);
 #endif
 		
-//		suidkgi_cleanup_module();
+/*		suidkgi_cleanup_module(); */
 
 		if (shark->vt_fd >= 0) {
 			vtswitch_close(vis);

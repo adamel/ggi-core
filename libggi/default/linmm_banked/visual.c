@@ -152,7 +152,7 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 		munmap(LIBGGI_CURWRITE(visual), LIBGGI_FB_SIZE(LIBGGI_MODE(visual)));
 	}
 	LIBGGI_CURREAD(visual) = LIBGGI_CURWRITE(visual) = BANKFB;
-//	LIBGGI_FB_LINEAR_SIZE(visual) = BANKFB_LEN;
+/*	LIBGGI_FB_LINEAR_SIZE(visual) = BANKFB_LEN; */
 
 
 	/* Generic drawing

@@ -224,7 +224,7 @@ static int graph_driver_command(struct kgi_graphic *graph, kgi_uint cmd, kgi_uin
 {
 	int err,i;
 	struct kgi_mmio_region *mmio;
-//	struct kgi_accel *accel;
+/*	struct kgi_accel *accel; */
 	struct kgi_mode helpkgimode;
 
 	switch(cmd) {

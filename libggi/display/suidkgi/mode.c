@@ -94,7 +94,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 		shark->mmap_length=0;
 	}
 
-	size=64*1024;	// FIXME ! Was _ggiSetupMode(vis);
+	size=64*1024;	/* FIXME ! Was _ggiSetupMode(vis); */
 	DPRINT("Calculated size=%d bytes\n",size);
 
 	if (size <= 0) 
@@ -128,7 +128,7 @@ static void _GGIgetmmio(ggi_visual *vis)
                      MAP_SHARED,
                      shark->dev_mem,
 	             regpstart);
-//	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
+/*	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER); */
 
 	LIBGGI_FB_R_STRIDE(vis)=LIBGGI_FB_W_STRIDE(vis)=
 		LIBGGI_MODE(vis)->virt.x*
@@ -306,7 +306,7 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
 
-#if 0	// What the hell was that ?
+#if 0	/* What the hell was that ? */
 	/* Setup new VT 
 	*/
 	shark->vt_fd = vtswitch_open(vis); if (shark->vt_fd < 0) {

@@ -74,9 +74,9 @@
 
 /* NB: Here the src is not directly translated... */
 int GGI_sub_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
-		 ggi_visual *vis, int dx, int dy)
+		      ggi_visual *vis, int dx, int dy)
 {
-	SubHook *hook=LIBGGI_PRIVATE(vis); // Destination is subvisual
+	SubHook *hook=LIBGGI_PRIVATE(vis); /* Destination is subvisual */
 	int err;
 	IS_SAVING_GC;
 

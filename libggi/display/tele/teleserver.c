@@ -426,7 +426,7 @@ static void perf_PUTBOX(TeleUser *u, TeleCmdGetPutData *d)
 /*	for (y=0; y < d->height; y++)
  *	for (x=0; x < d->width;  x++) {
  *
- *		// horribly inefficient //
+ *		/* horribly inefficient */
  *
  *		ggiPutPixel(vis, d->x + x, d->y + y, *src++);
  *	}
@@ -472,7 +472,7 @@ static void perf_GETBOX(TeleUser *u, TeleEvent *ev)
  *
  *		ggi_pixel col;
  *
- *		// horribly inefficient //
+ *		/* horribly inefficient */
  *
  *		ggiGetPixel(vis, d->x + x, d->y + y, &col);
  *

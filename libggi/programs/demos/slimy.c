@@ -27,9 +27,9 @@ signed long int xcosv[1024+512];
 signed long int ycosv[1024+512];
 signed long int *sx, *sy;
 
-int	stride;		// Virtual screen width, in bytes
-int	width;	        // Visible screen width, in pixels
-int	height;	        // Visible screen height, in pixels
+int	stride;		/* Virtual screen width, in bytes   */
+int	width;	        /* Visible screen width, in pixels  */
+int	height;	        /* Visible screen height, in pixels */
 
 void fail(char *reason) { 
 	fprintf (stderr, "%s", reason); 
