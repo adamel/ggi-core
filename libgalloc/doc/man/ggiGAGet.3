@@ -1,4 +1,4 @@
-.TH "ggiGAGet" 3 "2004-05-29" "libgalloc-current" GGI
+.TH "ggiGAGet" 3 "2004-11-15" "libgalloc-current" GGI
 .SH NAME
 \fBggiGAGet\fR, \fBggiGACheck\fR, \fBggiGASet\fR, \fBggiGAHandle\fR : Send and retreive a LibGAlloc request list to/from a visual
 .SH SYNOPSIS
@@ -89,8 +89,8 @@ fail except for running out of memory, in which case it returns
 verify with \fBggiGACheck\fR, \fBggiGASet\fR behaves exactly like \fBggiGACheck\fR
 would with the exception of the handling of immutable resources.
 
-\fBggiGAGet\fR returns \fBGALLOC_OK\fR (== \fB0\fR) for success or an error code
-on failure.
+\fBggiGAGet\fR returns \fBGALLOC_OK\fR (== \fB0\fR) for success or an error
+code on failure.
 
 \fBggiGAHandle\fR returns \fBNULL\fR if it could not find handle in
 \fIreqlist\fR matching handle, or if it could not find a resource
