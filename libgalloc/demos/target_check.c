@@ -101,16 +101,14 @@ int sweat2theoldies(ggi_visual_t vis, char *newlist)
 			handle = reqlist;
 			while (ggiGAGetNext(handle) != NULL)
 				handle = ggiGAGetNext(handle);
-			ggiGASetState(handle, ggiGAGetState(handle) | 
-				      (1 & GA_STATE_TAG_MASK));
+			ggiGASetTag(handle, 1);
 			break;
 
 		case '2':	/* Tag the last resource "2" */
 			handle = reqlist;
 			while (ggiGAGetNext(handle) != NULL)
 				handle = ggiGAGetNext(handle);
-			ggiGASetState(handle, ggiGAGetState(handle) | 
-				      (2 & GA_STATE_TAG_MASK));
+			ggiGASetTag(handle, 2);
 			break;
 
 		case '^':	/* Make the last resource a seeabove */
