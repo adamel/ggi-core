@@ -25,6 +25,8 @@
 ******************************************************************************
 */
 
+#include <ggi/internal/gii.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,12 +39,20 @@
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 
+#ifdef HAVE_SYS_KD_H
+#include <sys/kd.h>
+#else
 #include <linux/kd.h>
+#endif
+#ifdef HAVE_SYS_VT_H
+#include <sys/vt.h>
+#else
 #include <linux/vt.h>
+#endif
 #include <linux/tty.h>
 #include <linux/keyboard.h>
 
-#include <ggi/internal/gii.h>
+
 #include "linkey.h"
 
 typedef struct keyboard_hook

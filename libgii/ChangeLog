@@ -4,6 +4,10 @@
 	If .root is not found in a config file we use the .root from the
 	level above it.
 
+	* configure.in, input/linux_kbd/input.c:
+	Use sys/kd.h and sys/vt.h instead of their linux/* counterparts if
+	available.
+
 1999-03-06 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/linux_kbd/input.c:

@@ -113,8 +113,8 @@ AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sys/types.h sys/stat.h \
 	sys/ioctl.h pthread.h asm/io.h sys/io.h \
-	linux/keyboard.h linux/joystick.h linux/kdev_t.h linux/major.h \
-	termios.h malloc.h
+	linux/keyboard.h sys/kd.h sys/vt.h linux/kd.h linux/vt.h \
+	linux/joystick.h linux/kdev_t.h linux/major.h termios.h malloc.h
 	)
 
 
