@@ -26,6 +26,11 @@
 */
 
 #include "m2164w.h"
+#include <string.h>
+#include <errno.h>
+
+/* The default LibGGI font */
+#include <ggi/internal/font/8x8>
 
 
 static int m2164w_acquire(ggi_resource *res, uint32 actype)
@@ -75,15 +80,19 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 {
 	struct fbdev_hook  *fbdevpriv = FBDEV_PRIV(vis);
 	struct m2164w_priv *priv;
+	unsigned long usedmemend;
+	int fontlen;
+	int pixbytes;
 	int fd = LIBGGI_FD(vis);
 	int i;
 
-	if (GT_SIZE(LIBGGI_MODE(vis)->graphtype) % 8 != 0 ||
-	    GT_SIZE(LIBGGI_MODE(vis)->graphtype) > 32 ||
-	    GT_SIZE(LIBGGI_MODE(vis)->graphtype) < 8) {
+	if (GT_SIZE(LIBGGI_GT(vis)) % 8 != 0 ||
+	    GT_SIZE(LIBGGI_GT(vis)) > 32 ||
+	    GT_SIZE(LIBGGI_GT(vis)) < 8) {
 		/* Unsupported mode */
 		return GGI_DL_ERROR;
 	}
+	pixbytes = GT_SIZE(LIBGGI_GT(vis)) / 8;
 
 	priv = malloc(sizeof(struct m2164w_priv));
 	if (priv == NULL) {
@@ -95,6 +104,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 				   fd, fbdevpriv->orig_fix.smem_len);
 	if (fbdevpriv->mmioaddr == MAP_FAILED) {
 		/* Can't mmap() MMIO region - bail out */
+		GGIDPRINT_LIBS("mga-2164w: Unable to map MMIO region: %s\n"
+			       "          fd: %d, len: %ld, offset: %ld\n",
+			       strerror(errno), fd,
+			       fbdevpriv->orig_fix.mmio_len,
+			       fbdevpriv->orig_fix.smem_len);
 		fbdevpriv->mmioaddr = NULL;
 		free(priv);
 		return GGI_DL_ERROR;
@@ -124,7 +138,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	priv->drawboxcmd
 		= BOP_COPY | SHFTZERO | SGNZERO | ARZERO | SOLID | OP_TRAP;
-	if (GT_SIZE(LIBGGI_MODE(vis)->graphtype) != 24) {
+	if (pixbytes != 3) {
 		switch (fbdevpriv->orig_fix.accel) {	
 		case FB_ACCEL_MATROX_MGA2064W:
 		case FB_ACCEL_MATROX_MGA1064SG:
@@ -139,6 +153,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 	}
 	priv->oldfgcol = LIBGGI_GC(vis)->fg_color - 1;
+	priv->oldbgcol = LIBGGI_GC(vis)->bg_color - 1;
 	priv->oldtl.x = -1;
 	priv->oldtl.y = -1;
 	priv->oldbr.x = -1;
@@ -146,10 +161,30 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv->oldyadd = -1;
 	fbdevpriv->idleaccel = m2164w_idleaccel;
 
-	M2164W_PRIV(vis) = priv;
-	
-	vis->opdraw->putc	= GGI_m2164w_putc;
-	vis->opdraw->puts	= GGI_m2164w_puts;
+	/* Accelerate fonts if possible */
+	priv->font = font;
+	usedmemend = LIBGGI_MODE(vis)->frames *
+		fbdevpriv->fix.line_length * LIBGGI_MODE(vis)->virt.y;
+	fontlen = 256*8;
+	priv->fontoffset = fbdevpriv->orig_fix.smem_len - fontlen;
+	priv->fontoffset &= ~128; /* Align */
+	GGIDPRINT_MISC("mga-2164w: usedmemend: %ld, fontoffset: %ld\n",
+		       usedmemend, priv->fontoffset);
+	if (usedmemend <= priv->fontoffset) {
+		memcpy((uint8*)fbdevpriv->fb_ptr + priv->fontoffset,
+		       font, fontlen);
+		priv->fontoffset *= 8; /* In bits */
+		priv->charadd = FWIDTH*FHEIGHT;
+		vis->opdraw->putc = GGI_m2164w_fastputc;
+		vis->opdraw->puts = GGI_m2164w_fastputs;
+		GGIDPRINT_MISC("mga-2164w: Using fast chars\n");
+	} else {
+		priv->fontoffset = 0;
+		vis->opdraw->putc = GGI_m2164w_putc;
+		vis->opdraw->puts = GGI_m2164w_puts;
+		GGIDPRINT_MISC("mga-2164w: Using slow chars\n");
+	}
+
 	vis->opdraw->getcharsize= GGI_m2164w_getcharsize;
 	vis->opdraw->drawhline = GGI_m2164w_drawhline;
 	vis->opdraw->drawvline = GGI_m2164w_drawvline;
@@ -157,6 +192,8 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	vis->opdraw->drawbox = GGI_m2164w_drawbox;
 	vis->opdraw->copybox = GGI_m2164w_copybox;
 	vis->opdraw->fillscreen = GGI_m2164w_fillscreen;
+
+	M2164W_PRIV(vis) = priv;
 
 	return GGI_DL_OPDRAW;
 }

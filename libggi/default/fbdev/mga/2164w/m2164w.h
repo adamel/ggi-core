@@ -42,12 +42,20 @@
 #define MAP_FAILED ((void*)-1)
 #endif
 
+/* Size of the font */
+#define FWIDTH	8
+#define FHEIGHT	8
+
 
 struct m2164w_priv {
 	uint32		drawboxcmd;
 	ggi_pixel	oldfgcol;
+	ggi_pixel	oldbgcol;
 	ggi_coord	oldtl, oldbr;
 	int		oldyadd;
+	unsigned long	fontoffset;
+	int		charadd;
+	uint8	       *font;	/* Pointer to font in main RAM. */
 	uint32		mmio_len;
 };
 
@@ -60,17 +68,22 @@ mga_gcupdate(volatile uint8 *mmioaddr, struct m2164w_priv *priv,
 	     ggi_mode *mode, ggi_gc *gc, int virtx, int yadd)
 {
 	int newfg = (gc->fg_color != priv->oldfgcol);
+	int newbg = (gc->bg_color != priv->oldbgcol);
 	int newclip = (yadd != priv->oldyadd) ||
 		(gc->cliptl.x != priv->oldtl.x) ||
 		(gc->clipbr.x != priv->oldbr.x) ||
 		(gc->cliptl.y != priv->oldtl.y) ||
 		(gc->clipbr.y != priv->oldbr.y);
 
-	if (! (newfg || newclip)) return;
+	if (! (newfg || newbg || newclip)) return;
 
 	if (newfg) {
-		mga_setfg(mmioaddr, mode, gc->fg_color);
+		mga_setcol(mmioaddr, mode, gc->fg_color, FCOL);
 		priv->oldfgcol = gc->fg_color;
+	}
+	if (newbg) {
+		mga_setcol(mmioaddr, mode, gc->bg_color, BCOL);
+		priv->oldbgcol = gc->bg_color;
 	}
 	if (newclip) {
 		mga_setclip(mmioaddr, gc, virtx, yadd);
@@ -85,6 +98,8 @@ mga_gcupdate(volatile uint8 *mmioaddr, struct m2164w_priv *priv,
 ggifunc_getcharsize	GGI_m2164w_getcharsize;
 ggifunc_putc		GGI_m2164w_putc;
 ggifunc_puts		GGI_m2164w_puts;
+ggifunc_putc		GGI_m2164w_fastputc;
+ggifunc_puts		GGI_m2164w_fastputs;
 
 ggifunc_drawhline	GGI_m2164w_drawhline;
 ggifunc_drawvline	GGI_m2164w_drawvline;

@@ -79,7 +79,8 @@ mga_waitidle(volatile uint8 *mmioaddr)
 
 /* Set the accelerator's foreground color */
 static inline void
-mga_setfg(volatile uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg)
+mga_setcol(volatile uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg,
+	   uint32 reg)
 {
 	switch (GT_SIZE(mode->graphtype)) {
 	case 8:
@@ -102,7 +103,7 @@ mga_setfg(volatile uint8 *mmioaddr, ggi_mode *mode, ggi_pixel pixelfg)
 	}
 
 	mga_waitfifo(mmioaddr, 1);
-	mga_out32(mmioaddr, pixelfg, FCOL);
+	mga_out32(mmioaddr, pixelfg, reg);
 }
 
 
