@@ -5,10 +5,6 @@
    Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -36,8 +32,8 @@ int GGIsetorigin(ggi_visual *vis,int x,int y)
 	if (x != 0 || y<0 || y> LIBGGI_MODE(vis)->virt.y )
 		return -EINVAL;
 	
-	vga_setdisplaystart(y * (LIBGGI_FB_BPP(vis)*LIBGGI_MODE(vis)->virt.x)/8
-			    + (x * LIBGGI_FB_BPP(vis))/8);
+	vga_setdisplaystart(y * (LIBGGI_BPP(vis)*LIBGGI_MODE(vis)->virt.x)/8
+			    + (x * LIBGGI_BPP(vis))/8);
 	
 	vis->origin_x=x;
 	vis->origin_y=y;

@@ -5,10 +5,6 @@
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -59,7 +55,7 @@ int GGIdrawbox(ggi_visual *vis,int x,int y,int width,int height)
 
 int GGIputbox(ggi_visual *vis,int x,int y,int width,int height,void *buffer)
 { 
-	int rowadd = (LIBGGI_FB_BPP(vis)*width+7)/8/sizeof(uint8);
+	int rowadd = LIBGGI_FB_W_STRIDE(vis);
 	ggi_coord  tl=LIBGGI_GC(vis)->cliptl, br=LIBGGI_GC(vis)->clipbr;
 
 	/* Pre-Clipping, so we don't call PutHline without need. */

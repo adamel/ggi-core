@@ -3,10 +3,6 @@
 
    Copyright (C) 1998 Steve Cheng <steve@ggi-project.org>
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -129,15 +125,15 @@ static void _GGIchecksvgamodes(ggi_visual *vis)
 /* This is exported from svgalib, we use it to check if
    we're called from GGI's svgalib wrapper. */
 
-extern unsigned char *__svgalib_graph_mem;
+//extern unsigned char *__svgalib_graph_mem;
 
 int GGIdlinit(ggi_visual *vis,const char *args)
 {
 	int i;
 	
-	if (__svgalib_graph_mem == (void*) 42) {
+/*	if (__svgalib_graph_mem == (void*) 42) {
 		ggiPanic("SVGAlib target called from the SVGAlib wrapper! Terminating.\n");
-	}
+		}*/
 	LIBGGI_PRIVATE(vis)=_ggi_malloc(sizeof(struct svga_priv));
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));

@@ -5,10 +5,6 @@
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
    Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -34,7 +30,8 @@
 int GGIdrawhline(ggi_visual *vis,int x,int y,int w)
 {
 	/* Clipping */
-	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y)) return 0;
+	if (y<(LIBGGI_GC(vis)->cliptl.y) || y>=(LIBGGI_GC(vis)->clipbr.y))
+		return 0;
 	if (x< (LIBGGI_GC(vis)->cliptl.x)) {
 		int diff=(LIBGGI_GC(vis)->cliptl.x)-x;
 		x+=diff;
@@ -86,9 +83,7 @@ int GGIputhline(ggi_visual *vis,int x,int y,int w,void *buffer)
 
 int GGIgethline(ggi_visual *vis,int x,int y,int w,void *buffer)
 { 
-	if (x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y>=LIBGGI_FB_HEIGHT(vis)) return -1;
-
-    vga_getscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
-
+	vga_getscansegment(buffer, x, y, w*LIBGGI_PIXFMT(vis)->size/8);
+	
 	return 0;
 }

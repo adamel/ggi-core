@@ -4,10 +4,6 @@
    Copyright (C) 1998 Marcus Sundberg - marcus@ggi-project.org
    Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
 
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
-
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
    License as published by the Free Software Foundation; either
@@ -29,7 +25,6 @@
 
 int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 {
-	int linew=LIBGGI_FB_WIDTH(vis);
 	int line;
 
 	/* Clipping */
@@ -53,18 +48,20 @@ int GGIcopybox(ggi_visual *vis,int x,int y,int w,int h,int nx,int ny)
 	}
 
 	/* If nothing to copy or the source leaves the virtual screen, bail out. */
-	if (w<=0||h<=0||x<0||y<0||x+w>LIBGGI_FB_WIDTH(vis)||y+h>LIBGGI_FB_HEIGHT(vis))
+	if (w<=0||h<=0||x<0||y<0||x+w>LIBGGI_VIRTX(vis)||y+h>LIBGGI_VIRTY(vis))
 		return 0;
 	
 	if (ny < y) {
-		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+y*linew+x;
-		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+ny*linew+nx;
-		for (line=0;line<h;line++,obox+=linew,nbox+=linew)
+		obox=(uint8 *)(LIBGGI_CURREAD(vis))+y*LIBGGI_FB_R_STRIDE(vis)+x;
+		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+ny*LIBGGI_FB_W_STRIDE(vis)+nx;
+		for (line=0; line<h; line++,obox+=LIBGGI_FB_R_STRIDE(vis),
+			     nbox+=LIBGGI_FB_W_STRIDE(vis))
 			memmove(nbox,obox,w);
 	} else {
-		obox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(y+h-1)*linew+x;
-		nbox=(uint8 *)(LIBGGI_FB_LINEAR(vis))+(ny+h-1)*linew+nx;
-		for (line=0;line<h;line++,obox-=linew,nbox-=linew)
+		obox=(uint8 *)(LIBGGI_CURREAD(vis))+(y+h-1)*LIBGGI_FB_R_STRIDE(vis)+x;
+		nbox=(uint8 *)(LIBGGI_CURWRITE(vis))+(ny+h-1)*LIBGGI_FB_W_STRIDE(vis)+nx;
+		for (line=0;line<h; line++,obox-=LIBGGI_FB_R_STRIDE(vis),
+			     nbox-=LIBGGI_FB_W_STRIDE(vis))
 			memmove(nbox,obox,w);
 	}
 	return 0;
