@@ -92,6 +92,7 @@ void _ggTaskExit(void) {
 	_gg_task_sched.xit();
 
 	/* And now we are finally ready to clean up our own mess. */
+	ggUnlock(_gg_task_sched.editlock); /* may have been locked since */
 	ggLockDestroy(_gg_task_sched.editlock);
 	_gg_task_sched.editlock = NULL;
 	ggUnlock(_gg_task_sched.deadlock);
@@ -218,10 +219,11 @@ static void _gg_task_run(void) {
 
 	/* Now that our task has been removed from the dl list, and 
 	 * is locked to tell any future ticks that it is running,
-	 * we can let other threads into the scheduler so they can 
-	 * find a task to run.
+	 * we can let other threads (or Add/Del) into the scheduler 
+	 * so they can find a task to run.
 	 */
 	ggUnlock(_gg_task_sched.editlock);
+
 
 	task->lasttick = _gg_task_sched.currtick;
 	if (task->ncalls >= 0) {
@@ -231,8 +233,8 @@ static void _gg_task_run(void) {
 
 		/* Check if the task has been deleted.  
 		 * Note we must unlock exelock to safely destroy it
-		 * but we do not have to acquire editlock because
-		 * ggDelTask will have already removed the task
+		 * but we do not have to acquire editlock for that
+		 * because ggDelTask will have already removed the task
 		 * from .dl and .all, so nothing else will try
 		 * to grab it.
 		 */
@@ -257,7 +259,6 @@ static void _gg_task_run(void) {
 			goto remove;
 		}
 	}
-
 	ggLock(_gg_task_sched.editlock);
 
 	if (task->ncalls < 0) {
@@ -294,18 +295,19 @@ static void _gg_task_run(void) {
 	goto again;
 }
 
-
-/* Used to begin a tick by the primary thread or by a signal handler */
+/* Used to begin a tick by the primary thread or by a signal handler 
+ * Note this leaves the editlock locked, and *must* be followed by
+ * calling gg_task_tick_finish or by explicitly unlocking by something 
+ * else inside this file.
+ */
 int _gg_task_tick(void) {
-	int ret;
-	ret = 0;
 
 	/* If ggAddTask or ggDelTask are editing, we let them finish. */
 	if (ggTryLock(_gg_task_sched.editlock)) {
 	        fprintf(stderr, "defer)");
 		/* Tell ggAddTask/ggDelTask that they have to start the tick */
 		ggUnlock(_gg_task_sched.deadlock);
-		return ret;
+		return 1;
 	}
 	_gg_task_sched.currtick++;
 	_gg_task_sched.currtick %= GG_SCHED_TICK_WRAP;
@@ -314,6 +316,16 @@ int _gg_task_tick(void) {
 	 * from the dl list, so it is safe to build the next one now.
 	 */
 	_gg_task_build_dl();
+	return 0;
+}
+
+/* Used to proceed with tick by the primary thread or signal handler 
+ * Note this assumes the editlock is held (locked by _gg_task_tick.)
+ */
+int _gg_task_tick_finish(void) {
+	int ret;
+
+	ret = 0;
 	_gg_task_run();
 	if (_gg_task_sched.all == NULL) ret = 1;
 	ggUnlock(_gg_task_sched.editlock);
@@ -332,11 +344,6 @@ int _gg_task_tock(void) {
 	 * 2) If _gg_task_tick has it, the tick has already started
 	 * and we wait for the primary thread to let go, which it will
 	 * do when it finds a task to run.
-	 *
-	 * Note: it is possible that we may arrive before the tick
-	 * starts.  Hopefully the threading subsystem is written not
-	 * to let that happen, but if so, we will find an empty dl
-	 * list and thus we will do nothing.
 	 */
 	ret = 0;
 	ggLock(_gg_task_sched.editlock);
@@ -483,7 +490,7 @@ int ggDelTask(struct gg_task *task) {
 		task->exelock = NULL;
 	}
 	/* Otherwise we let code elsewhere detect that the lock needs to
-	 * be removed (it checks if task->next has been NULLed out.)
+	 * be destroyed (it checks if task->next has been NULLed out.)
 	 */
 
 	if (_gg_task_sched.all == NULL) goto stop;
@@ -511,12 +518,14 @@ int ggDelTask(struct gg_task *task) {
 	/* deadlock is normally locked.  If the tick comes while we
 	 * (or some other thread) have editlock locked up, then 
 	 * it will unlock deadlock.  Since we just cleared all the 
-	 * tasks, though, we do not have to run the tick, but to
-	 * be consistant we should leave deadlock locked.
+	 * tasks, we do not have to run the tick, but to be consistant 
+	 * we should leave deadlock locked.
 	 */
 	ggTryLock(_gg_task_sched.deadlock);
 	ggUnlock(_gg_task_sched.editlock);
 	_gg_task_sched.stop();
+	ggTryLock(_gg_task_sched.deadlock);
+	ggUnlock(_gg_task_sched.editlock);
 	return 0;
 }
 

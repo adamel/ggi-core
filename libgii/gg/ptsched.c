@@ -125,6 +125,7 @@ static void _gg_task_thread_signal(void *unused) {
 /* There is one thread that does sleeping.  This is the code it runs.	*/
 static void * _gg_task_thread_sleeper(void *myid) {
 	int done = 0;
+	int defer;
 
 	/* When first started we don't want an instant tick. */
 	ggUSlumber(_gg_task_thread.rate);
@@ -137,15 +138,23 @@ static void * _gg_task_thread_sleeper(void *myid) {
 		_gg_task_thread_crashout();
 		pthread_mutex_lock(&_gg_task_thread.mtx);
 		if (!_gg_task_thread.running) done = 1;
-		if (!done) pthread_cond_broadcast(&_gg_task_thread.tick);
+		else {
+			defer = _gg_task_tick();
+			if (!defer) 
+				pthread_cond_broadcast(&_gg_task_thread.tick);
+		}
 		pthread_mutex_unlock(&_gg_task_thread.mtx);
-		if (done) return myid;
-		if (!_gg_task_thread.running) return myid;
-		_gg_task_thread_crashout();
-		if (_gg_task_tick()) return myid;
-		/* Nix unwanted sleep. */
-		if (!_gg_task_thread.running) return myid; 
-		_gg_task_thread_crashout();
+		if (defer) {
+			if (done) return myid;
+			if (!_gg_task_thread.running) return myid;
+			_gg_task_thread_crashout();
+		}
+		else {
+			if (_gg_task_tick_finish()) return myid;
+			if (done) return myid;
+			if (!_gg_task_thread.running) return myid; 
+			_gg_task_thread_crashout();
+		}
 		ggCurTime(&now);
 
 		/* We skip any missed beats without counting them. */
