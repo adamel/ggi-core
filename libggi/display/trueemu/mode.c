@@ -82,7 +82,7 @@ static int do_dbstuff(ggi_visual *vis)
 	th->fb_size = th->frame_size * LIBGGI_MODE(vis)->frames;
 	th->fb_ptr  = malloc(th->fb_size);
 	
-	DPRINT("display-trueemu: fb=%p size=%d frame=%d\n", 
+	GGIDPRINT("display-trueemu: fb=%p size=%d frame=%d\n", 
 		th->fb_ptr, th->fb_size, th->frame_size);
 
 	if (th->fb_ptr == NULL) {
@@ -150,7 +150,7 @@ static int do_setmode(ggi_visual *vis)
 			return -1;
 		}
 
-		DPRINT("Success in loading %s (%s)\n", libname, libargs);
+		GGIDPRINT("Success in loading %s (%s)\n", libname, libargs);
 	}
 
 
@@ -205,12 +205,12 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	int err;
 
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
-		DPRINT("display-trueemu: vis/mode == NULL\n");
+		GGIDPRINT("display-trueemu: vis/mode == NULL\n");
 		return -1;
 	}
 	
 
-	DPRINT_MODE("display-trueemu: setmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-trueemu: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -231,11 +231,11 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
         th->mode.frames  = 1;
 
 	if ((err = do_setmode(vis)) != 0) {
-		DPRINT_MODE("display-trueemu: setmode failed (%d).\n", err);
+		GGIDPRINT_MODE("display-trueemu: setmode failed (%d).\n", err);
 		return err;
 	}
 
-	DPRINT_MODE("display-trueemu: Attempting to setmode on parent "
+	GGIDPRINT_MODE("display-trueemu: Attempting to setmode on parent "
 		"visual...\n");
 
 	if ((err = _ggi_trueemu_Open(vis)) != 0) {
@@ -244,7 +244,7 @@ int GGI_trueemu_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	MANSYNC_cont(vis);
 
-	DPRINT("display-trueemu: setmode succeeded.\n");
+	GGIDPRINT("display-trueemu: setmode succeeded.\n");
 
 	return 0;
 }
@@ -259,11 +259,11 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	
 	if ((vis == NULL) || (mode == NULL)) {
-		DPRINT("display-trueemu: vis/mode == NULL\n");
+		GGIDPRINT("display-trueemu: vis/mode == NULL\n");
 		return -1;
 	}
 
-        DPRINT_MODE("display-trueemu: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
+        GGIDPRINT_MODE("display-trueemu: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
                         mode->visible.x, mode->visible.y,
                         mode->virt.x, mode->virt.y,
                         mode->frames, mode->graphtype);
@@ -337,7 +337,7 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	mode->dpp     = par_mode.dpp;
 
 
-        DPRINT_MODE("display-trueemu: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
+        GGIDPRINT_MODE("display-trueemu: upgraded to %dx%d#%dx%dF%d[0x%02x]\n",
                         mode->visible.x, mode->visible.y,
                         mode->virt.x, mode->virt.y,
                         mode->frames, mode->graphtype);
@@ -348,11 +348,11 @@ int GGI_trueemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 int GGI_trueemu_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
-		DPRINT("display-trueemu: vis/mode == NULL\n");
+		GGIDPRINT("display-trueemu: vis/mode == NULL\n");
 		return -1;
 	}
 	
-	DPRINT("display-trueemu: getmode.\n");
+	GGIDPRINT("display-trueemu: getmode.\n");
 
 	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 

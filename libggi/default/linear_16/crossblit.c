@@ -41,7 +41,7 @@ static void crossblit_8_to_16(ggi_visual *src, int sx, int sy, int w, int h,
 	uint16 conv_tab[256];
 	int i;
 
-	DPRINT_LIBS("linear-16: crossblit_8_to_16.\n");
+	GGIDPRINT_LIBS("linear-16: crossblit_8_to_16.\n");
 
 	/* Creates the conversion table. A bit simplistic approach, perhaps?
 	 */
@@ -93,7 +93,7 @@ static void crossblit_same(ggi_visual *src, int sx, int sy, int w, int h,
 			   ggi_visual *dst, int dx, int dy)
 {
 	char *srcp, *dstp;
-	DPRINT_LIBS("linear-16: DB-accelerating crossblit.\n");
+	GGIDPRINT_LIBS("linear-16: DB-accelerating crossblit.\n");
 	
 	srcp = (char *) LIBGGI_CURREAD (src);
 	dstp = (char *) LIBGGI_CURWRITE(dst);

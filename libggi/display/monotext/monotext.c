@@ -77,7 +77,7 @@ static void setup_templates(ggi_coord accuracy)
 
 	int a, x, y;
 
-	DPRINT("Calculating character templates...\n");
+	GGIDPRINT("Calculating character templates...\n");
 
 	for (a=32; a <= 126; a++)
 	for (y=0; y < accuracy.y; y++)
@@ -130,7 +130,7 @@ static void setup_rgb2grey_table(uint8 *map)
 {
 	int r, g, b, i;
 
-	DPRINT("Calculating rgb->greyscale table...\n");
+	GGIDPRINT("Calculating rgb->greyscale table...\n");
 
 	for (r=0; r < 32; r++)
 	for (g=0; g < 32; g++)
@@ -445,7 +445,7 @@ int _ggi_monotextOpen(ggi_visual *vis)
 
 	mt->size = LIBGGI_MODE(vis)->visible;
 
-	DPRINT("display-monotext: Open (size=%dx%d accuracy=%dx%d "
+	GGIDPRINT("display-monotext: Open (size=%dx%d accuracy=%dx%d "
 		"squish=%dx%d)\n", mt->size.x, mt->size.y,
 		mt->accuracy.x, mt->accuracy.y, mt->squish.x, mt->squish.y);
 
@@ -465,7 +465,7 @@ int _ggi_monotextOpen(ggi_visual *vis)
 		child_size.x, child_size.y, GGI_AUTO, GGI_AUTO,
 		mt->parent_gt) < 0) {
 
-		DPRINT("Couldn't set child graphic mode.\n");
+		GGIDPRINT("Couldn't set child graphic mode.\n");
 		return -1;
 	}
 

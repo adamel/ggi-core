@@ -44,7 +44,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 {
 	struct AAhooks *aainfo;
 
-	DPRINT("AA-lib starting.\n");
+	GGIDPRINT("AA-lib starting.\n");
 	
 	aainfo = _ggi_malloc(sizeof(struct AAhooks));
 
@@ -89,16 +89,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	{
 		gii_input *inp;
-		DPRINT_MISC("gii starting\n");
+		GGIDPRINT_MISC("gii starting\n");
 
 		/* First allocate a new gii_input descriptor. */
 
 		if (NULL==(inp=_giiInputAlloc()))
 		{
-			DPRINT_MISC("giiInputAlloc failure.\n");
+			GGIDPRINT_MISC("giiInputAlloc failure.\n");
 			return GGI_DL_ERROR;
 		}
-		DPRINT_MISC("gii inp=%p\n",inp);
+		GGIDPRINT_MISC("gii inp=%p\n",inp);
 
 		/* Now fill in the blanks. */
 

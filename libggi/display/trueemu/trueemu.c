@@ -933,11 +933,11 @@ int _ggi_trueemu_Open(ggi_visual *vis)
 	
 	if (ggiSetMode(th->parent, &th->mode) < 0) {
 
-		DPRINT("display-trueemu: Couldn't set parent mode.\n");
+		GGIDPRINT("display-trueemu: Couldn't set parent mode.\n");
 		return -1;
 	}
 
-	DPRINT("display-trueemu: parent is %d/%d\n",
+	GGIDPRINT("display-trueemu: parent is %d/%d\n",
 		GT_DEPTH(th->mode.graphtype), 
 		GT_SIZE(th->mode.graphtype));
 

@@ -64,7 +64,7 @@ static int alloc_fb(ggi_visual *vis, ggi_mode *mode)
 		fbaddr = malloc(LIBGGI_FB_SIZE(mode));
 
 		if (! fbaddr) {
-			DPRINT("Out of memory!");
+			GGIDPRINT("Out of memory!");
 			return -1;
 		}
 	} else {
@@ -136,16 +136,16 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 	char	name[256];
 	char	args[256];
 	
-	DPRINT("display-memory: _GGIdomode: called\n");
+	GGIDPRINT("display-memory: _GGIdomode: called\n");
 
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 
-	DPRINT("display-memory: _GGIdomode: zap\n");
+	GGIDPRINT("display-memory: _GGIdomode: zap\n");
 
 	if ((err=alloc_fb(vis,mode)) != 0)
 		return err;
 
-	DPRINT("display-memory: _GGIdomode: got framebuffer memory\n");
+	GGIDPRINT("display-memory: _GGIdomode: got framebuffer memory\n");
 
 	for(i=1; 0==GGI_memory_getapi(vis, i, name, args); i++) {
 
@@ -156,7 +156,7 @@ static int _GGIdomode(ggi_visual *vis, ggi_mode *mode)
 				"%s (%s) library.\n", name, args);
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n",
+			GGIDPRINT("Success in loading %s (%s)\n",
 				name, args);
 		}
 	}
@@ -172,10 +172,10 @@ int GGI_memory_setmode(ggi_visual *vis, ggi_mode *mode)
 { 
 	int err;
 
-	DPRINT("display-memory: GGIsetmode: called\n");
+	GGIDPRINT("display-memory: GGIsetmode: called\n");
 
 	if (vis==NULL) {
-		DPRINT("Visual==NULL\n");
+		GGIDPRINT("Visual==NULL\n");
 		return -1;
 	}
 	
@@ -186,12 +186,12 @@ int GGI_memory_setmode(ggi_visual *vis, ggi_mode *mode)
 	memcpy(LIBGGI_MODE(vis), mode, sizeof(ggi_mode));
 
 	err=_GGIdomode(vis, mode);
-	DPRINT("display-memory: GGIsetmode: domode=%d\n",err);
+	GGIDPRINT("display-memory: GGIsetmode: domode=%d\n",err);
 	if (err)
 		return err;
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
-	DPRINT("display-memory:GGIsetmode: change indicated\n",err);
+	GGIDPRINT("display-memory:GGIsetmode: change indicated\n",err);
 
 	return 0;
 }
@@ -243,7 +243,7 @@ int GGI_memory_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_memory_getmode(ggi_visual *vis, ggi_mode *mode)
 {
-	DPRINT("display-memory: GGIgetmode(%p,%p)\n", vis, mode);
+	GGIDPRINT("display-memory: GGIgetmode(%p,%p)\n", vis, mode);
 
 	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL)
 		return -1;
@@ -255,7 +255,7 @@ int GGI_memory_getmode(ggi_visual *vis, ggi_mode *mode)
 
 int _GGI_memory_resetmode(ggi_visual *vis)
 {
-	DPRINT("display-memory: GGIresetmode(%p)\n", vis);
+	GGIDPRINT("display-memory: GGIresetmode(%p)\n", vis);
 
 	_GGIfreedbs(vis);
 
@@ -270,7 +270,7 @@ int GGI_memory_setflags(ggi_visual *vis,ggi_flags flags)
 
 int GGI_memory_setpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
-	DPRINT("memory setpalette.\n");
+	GGIDPRINT("memory setpalette.\n");
 	if (start == -1) start = 0;
 	if (colormap==NULL || start+len > (1<<GT_DEPTH(LIBGGI_GT(vis))))
 		return -1;

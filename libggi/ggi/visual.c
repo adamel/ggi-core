@@ -37,7 +37,7 @@
 
 static int _default_error(void)
 {
-        DPRINT_ALL("_default_error() called\n");
+        GGIDPRINT_MISC("_default_error() called\n");
 	return -1;
 }
 

@@ -148,7 +148,7 @@ static int _GGIdomode(ggi_visual *vis)
 				sugname, args);
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n", sugname, args);
+			GGIDPRINT("Success in loading %s (%s)\n", sugname, args);
 		}
 	}
 
@@ -257,7 +257,7 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 		if(tilehook->use_db)
 			sugmode.frames = 1;
 
-		DPRINT("Setting mode for visual #%d...\n", i);
+		GGIDPRINT("Setting mode for visual #%d...\n", i);
 
 		/* Set mode mantra from lib/libggi/mode.c.  Be careful here.
 		   See GGIcheckmode() for why we do this. */
@@ -281,7 +281,7 @@ int GGI_tile_setmode(ggi_visual *vis,ggi_mode *tm)
 
 		ggUnlock(currvis->mutex);
 
-		DPRINT("Success setting mode for visual #%d\n", i);
+		GGIDPRINT("Success setting mode for visual #%d\n", i);
 
 		if(!tilehook->use_db) {
 			/* Adjust clipping rectangle for mode dimensions. */
@@ -344,7 +344,7 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 	ggi_mode sugmode;
 	
 	if (vis==NULL) {
-		DPRINT("Visual==NULL\n");
+		GGIDPRINT("Visual==NULL\n");
 		return -1;
 	}
 	
@@ -415,7 +415,7 @@ int GGI_tile_checkmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGI_tile_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
+	GGIDPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 

@@ -83,7 +83,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	}
 
 	size=_ggiSetupMode(vis);
-	DPRINT("Calculated size=%d bytes\n",size);
+	GGIDPRINT("Calculated size=%d bytes\n",size);
 
 	if (size <= 0) 
 		return;
@@ -96,7 +96,7 @@ static void _GGIgetmmio(ggi_visual *vis)
                      LIBGGI_FD(vis),
 	             MMAP_TYPE_MMIO|MMAP_PER_REGION_TYPE|MMAP_FRAMEBUFFER);
 
-	DPRINT("Linear FB=%p\n",LIBGGI_FB_LINEAR(vis));
+	GGIDPRINT("Linear FB=%p\n",LIBGGI_FB_LINEAR(vis));
 	if (LIBGGI_FB_LINEAR(vis) == (void *)(-1)) {
 		LIBGGI_FB_LINEAR(vis)=NULL;
 		LIBGGI_FB_LINEAR_SIZE(vis)=0;
@@ -128,7 +128,7 @@ static int _GGIdomode(ggi_visual *vis)
 			return -1;	/* Error */
 		}
 
-		DPRINT("display-KGI - attempting %s (%s)\n",sug.name,sug.args);
+		GGIDPRINT("display-KGI - attempting %s (%s)\n",sug.name,sug.args);
 		err=(_ggiOpenDL(vis,sug.name,sug.args)==NULL);
 		if (err) {
 			fprintf(stderr,"display-KGI: Can't find an appropriate "
@@ -136,7 +136,7 @@ static int _GGIdomode(ggi_visual *vis)
 					sug.name,sug.args);
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
+			GGIDPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
 		}
 	} while (sug.id!=0);
 
@@ -148,7 +148,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	int err;
 
 	if (vis==NULL) {
-		DPRINT("Visual==NULL\n");
+		GGIDPRINT("Visual==NULL\n");
 		return -1;
 	}
 	
@@ -162,7 +162,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	GGIkgicommand(vis,DRIVER_RELEASEMODE,NULL);
 	err=GGIkgicommand(vis,DRIVER_SETMODE,tm);
 	if (err) {
-		DPRINT("%d=GGIkgicommand(%d,DRIVER_SETMODE,%p)\n",err,LIBGGI_FD(vis),tm);
+		GGIDPRINT("%d=GGIkgicommand(%d,DRIVER_SETMODE,%p)\n",err,LIBGGI_FD(vis),tm);
 		return err;
 	}
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
@@ -186,7 +186,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGIgetmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
+	GGIDPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 	

@@ -135,7 +135,7 @@ static int _GGI_terminfo_loadstubs(ggi_visual *vis)
 					args);
 			return status;
 		} else {
-			DPRINT("display-terminfo: Loaded %s (%s)\n", sugname, args);
+			GGIDPRINT("display-terminfo: Loaded %s (%s)\n", sugname, args);
 		}
 	}
 
@@ -183,7 +183,7 @@ int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 
 	tiinfo = LIBGGI_PRIVATE(vis);
 
-	DPRINT("display-terminfo: setmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
+	GGIDPRINT("display-terminfo: setmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
 		tm->graphtype,
 		tm->visible.x, tm->visible.y,
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
@@ -192,7 +192,7 @@ int GGI_terminfo_setmode(ggi_visual *vis, ggi_mode *tm)
 	status = GGI_terminfo_checkmode(vis, tm);
 	if ( status ) return status;
 
-	DPRINT("display-terminfo: approved mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
+	GGIDPRINT("display-terminfo: approved mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
 		tm->graphtype,
 		tm->visible.x, tm->visible.y,
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,
@@ -251,7 +251,7 @@ int GGI_terminfo_getmode(ggi_visual *vis, ggi_mode *tm)
 {
 	if ( vis == NULL ) return -1;
 	memcpy(tm, LIBGGI_MODE(vis), sizeof(ggi_mode));
-	DPRINT("display-terminfo: getmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
+	GGIDPRINT("display-terminfo: getmode mode %8x %dx%d (%dx%d dots, %dx%d font)\n",
 		tm->graphtype,
 		tm->visible.x, tm->visible.y,
 		tm->visible.x * tm->dpp.x, tm->visible.y * tm->dpp.y,

@@ -195,7 +195,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 	}
 
-	DPRINT("display-terminfo: initializing %s on %s.\n", term_type, ( ( *term_path == '\000' ) ? "stdin/stdout" : term_path ));
+	GGIDPRINT("display-terminfo: initializing %s on %s.\n", term_type, ( ( *term_path == '\000' ) ? "stdin/stdout" : term_path ));
 
 	tiinfo = (struct TIhooks *)_ggi_malloc(sizeof(struct TIhooks));
 
@@ -236,11 +236,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			COLOR_WHITE
 		};
 		int j;
-		DPRINT("display-terminfo: terminal supports %d colors\n", COLORS);
-		DPRINT("display-terminfo: initializing %d - 1 color pairs\n", COLOR_PAIRS);
+		GGIDPRINT("display-terminfo: terminal supports %d colors\n", COLORS);
+		GGIDPRINT("display-terminfo: initializing %d - 1 color pairs\n", COLOR_PAIRS);
 		for ( i = 1 ; i < COLOR_PAIRS ; i++ ) {
 			if ( init_pair(i, COLORS - ( i % COLORS ) - 1, i / COLORS) == ERR ) {
-				DPRINT("display-terminfo: error initializing color pair %d to %d,%d\n", i, COLORS - ( i % COLORS ) - 1, i / COLORS);
+				GGIDPRINT("display-terminfo: error initializing color pair %d to %d,%d\n", i, COLORS - ( i % COLORS ) - 1, i / COLORS);
 				fprintf(stderr, "display-terminfo: error initializing colors\n");
 				break;
 			}
@@ -256,17 +256,17 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 
 	} else {
-		DPRINT("display-terminfo: terminal lacks color support\n");
+		GGIDPRINT("display-terminfo: terminal lacks color support\n");
 	}
 	construct_charmap(tiinfo->charmap);
 #if ( NCURSES_MOUSE_VERSION == 1 ) 
-	DPRINT("display-terminfo: mouse support is enabled\n");
+	GGIDPRINT("display-terminfo: mouse support is enabled\n");
 	mousemask(REPORT_MOUSE_POSITION | BUTTON1_PRESSED | BUTTON1_RELEASED |
 			BUTTON2_PRESSED | BUTTON2_RELEASED | BUTTON3_PRESSED |
 			BUTTON3_RELEASED | BUTTON4_PRESSED | BUTTON4_RELEASED,
 			NULL);
 #else
-	DPRINT("display-terminfo: mouse support is disabled\n");
+	GGIDPRINT("display-terminfo: mouse support is disabled\n");
 #endif
 	LIBGGI_PRIVATE(vis) = tiinfo;
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));

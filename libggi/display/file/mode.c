@@ -119,7 +119,7 @@ static int _ggi_rawstuff(ggi_visual *vis)
 
 	padding = ff->offset_image - ff->offset_pal - ff->num_cols*3;
 	
-	DPRINT("display-file: stride=0x%x padding=0x%x "
+	GGIDPRINT("display-file: stride=0x%x padding=0x%x "
 		"offset_image=0x%x file_size=0x%x", ff->fb_stride, 
 		padding, ff->offset_image, ff->file_size);
 		
@@ -152,7 +152,7 @@ static int _ggi_rawstuff(ggi_visual *vis)
 	ff->file_mmap = (uint8 *) mmap(0, ff->file_size, 
 		PROT_READ | PROT_WRITE, MAP_SHARED, LIBGGI_FD(vis), 0);
 
-	DPRINT("display-file: File mmap'd at 0x%x.\n", ff->file_mmap);
+	GGIDPRINT("display-file: File mmap'd at 0x%x.\n", ff->file_mmap);
 
 	if (ff->file_mmap == (uint8 *) -1) {
 		perror("display-file: mmap failed");
@@ -199,7 +199,7 @@ static int _ggi_getmmap(ggi_visual *vis)
 		ff->fb_ptr = malloc(ff->fb_size);
 
 		if (ff->fb_ptr == NULL) {
-			DPRINT_MODE("display-file: Out of memory!");
+			GGIDPRINT_MODE("display-file: Out of memory!");
 			return -1;
 		}
 	}
@@ -282,13 +282,13 @@ static int _ggi_domode(ggi_visual *vis)
 	_ggiZapMode(vis,~GGI_DL_OPDISPLAY);
 	_ggi_freedbs(vis);
 
-	DPRINT("display-file: _ggi_domode: zapped\n");
+	GGIDPRINT("display-file: _ggi_domode: zapped\n");
 
 	if ((err = _ggi_getmmap(vis)) != 0) {
 		return err;
 	}
 
-	DPRINT("display-file: _ggi_domode: got mmap\n");
+	GGIDPRINT("display-file: _ggi_domode: got mmap\n");
 
 	for(i=1; GGI_file_getapi(vis, i, name, args) == 0; i++) {
 
@@ -297,7 +297,7 @@ static int _ggi_domode(ggi_visual *vis)
 				"%s (%s) library.\n", name, args);
 			return err;
 		} else {
-			DPRINT("display-file: Success in loading "
+			GGIDPRINT("display-file: Success in loading "
 				"%s (%s)\n", name, args);
 		}
 	}
@@ -319,7 +319,7 @@ int GGI_file_setmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 	
-	DPRINT_MODE("display-file: setmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-file: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -333,12 +333,12 @@ int GGI_file_setmode(ggi_visual *vis, ggi_mode *mode)
 	err = _ggi_domode(vis);
 
 	if (err) {
-		DPRINT("display-file: domode failed (%d)\n",err);
+		GGIDPRINT("display-file: domode failed (%d)\n",err);
 		return err;
 	}
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
-	DPRINT("display-file: change indicated\n",err);
+	GGIDPRINT("display-file: change indicated\n",err);
 
 	ff->flushtotal = 0;
 	gettimeofday(&ff->flushlast,NULL);
@@ -349,7 +349,7 @@ int GGI_file_resetmode(ggi_visual *vis)
 {
 	FileHook *ff = FILE_PRIV(vis);
 
-	DPRINT("display-file: GGIresetmode(%p)\n", vis);
+	GGIDPRINT("display-file: GGIresetmode(%p)\n", vis);
 
 	if (ff->flags & FILEFLAG_RAW) {
 		munmap((void *)ff->file_mmap, ff->file_size);
@@ -380,7 +380,7 @@ int GGI_file_checkmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	DPRINT_MODE("display-file: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-file: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -425,7 +425,7 @@ int GGI_file_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 
-	DPRINT_MODE("display-file: result %d %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-file: result %d %dx%d#%dx%dF%d[0x%02x]\n",
 			err, mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -435,7 +435,7 @@ int GGI_file_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_file_getmode(ggi_visual *vis, ggi_mode *mode)
 {
-	DPRINT("display-file: GGIgetmode(%p,%p)\n", vis, mode);
+	GGIDPRINT("display-file: GGIgetmode(%p,%p)\n", vis, mode);
 
 	if (vis==NULL || mode==NULL || LIBGGI_MODE(vis)==NULL) {
 		return -1;
@@ -460,7 +460,7 @@ int GGI_file_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 	uint8 *file_pal = ff->file_mmap + ff->offset_pal;
 
 
-	DPRINT("display-file: setpalette.\n");
+	GGIDPRINT("display-file: setpalette.\n");
 
 	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_PALETTE)
 		return -1;

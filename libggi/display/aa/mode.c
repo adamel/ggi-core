@@ -76,7 +76,7 @@ static int _GGIdomode(ggi_visual *vis)
 			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n",sugname,args);
+			GGIDPRINT("Success in loading %s (%s)\n",sugname,args);
 		}
 	}
 
@@ -209,7 +209,7 @@ int GGI_aa_checkmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGI_aa_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGI_aa_getmode(%p,%p)\n",vis,tm);
+	GGIDPRINT("In GGI_aa_getmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 	

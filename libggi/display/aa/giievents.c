@@ -75,7 +75,7 @@ ggi_event_mask GII_aa_poll(gii_input_t inp)
 	int lastkey = 0;
 	int n;
 
-	DPRINT_EVENTS("GII_aa_poll\n");
+	GGIDPRINT_EVENTS("GII_aa_poll\n");
 
 	if(!aahook->context) 
 		return 0;
@@ -83,7 +83,7 @@ ggi_event_mask GII_aa_poll(gii_input_t inp)
 	do {
 		n = aa_getevent(aahook->context, 0);
 
-		DPRINT_EVENTS("AA: got event %x\n",n);
+		GGIDPRINT_EVENTS("AA: got event %x\n",n);
 
 
 		if(n==AA_MOUSE)

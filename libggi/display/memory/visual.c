@@ -46,7 +46,7 @@ ggi_event_mask GII_memory_poll(gii_input_t inp)
 	{
 		if (hook->inputbuffer->buffer[hook->inputoffset++]!=MEMINPMAGIC)
 		{
-			DPRINT_MISC("OUT OF SYNC in meminput !\n");
+			GGIDPRINT_MISC("OUT OF SYNC in meminput !\n");
 			hook->inputoffset=0;	/* Try to resync */
 			return 0;
 		}
@@ -83,7 +83,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	DPRINT("display-memory coming up.\n");
+	GGIDPRINT("display-memory coming up.\n");
 	
 	/* Allocate descriptor for screen memory */
 	LIBGGI_PRIVATE(vis)=malloc(sizeof(struct memhooks));
@@ -101,15 +101,15 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 
 	if (args && *args)	/* We have parameters. Analyze them. */
 	{
-		DPRINT("display-memory has args.\n");
+		GGIDPRINT("display-memory has args.\n");
 #ifdef HAVE_SHM
 		if (strncmp(args,"shmid:",6)==0)
 		{
 			sscanf(args+6,"%i",&(MEMLIB_PRIV(vis)->shmid));
-			DPRINT("display-memory has shmid-arg:%d.\n",
+			GGIDPRINT("display-memory has shmid-arg:%d.\n",
 				MEMLIB_PRIV(vis)->shmid);
 			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
-			DPRINT("display-memory: shmat at %p.\n",
+			GGIDPRINT("display-memory: shmat at %p.\n",
 				MEMLIB_PRIV(vis)->memptr);
 			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
 			{
@@ -118,7 +118,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 				{
 					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
 					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;
-					DPRINT("display-memory: moved mem to %p for input-buffer.\n",
+					GGIDPRINT("display-memory: moved mem to %p for input-buffer.\n",
 						MEMLIB_PRIV(vis)->memptr);
 				}
 			}
@@ -130,15 +130,15 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			char filename[1024];
 
 			sscanf(args+8,"%d:%c:%s",&size,&id,filename);
-			DPRINT("display-memory has keyfile-arg:%d:%c:%s.\n",
+			GGIDPRINT("display-memory has keyfile-arg:%d:%c:%s.\n",
 				size,id,filename);
 
 			MEMLIB_PRIV(vis)->shmid=shmget(ftok(filename,id), size, IPC_CREAT|0666);
-			DPRINT("display-memory has shmid:%d.\n",
+			GGIDPRINT("display-memory has shmid:%d.\n",
 				MEMLIB_PRIV(vis)->shmid);
 
 			MEMLIB_PRIV(vis)->memptr=shmat(MEMLIB_PRIV(vis)->shmid,NULL,0);
-			DPRINT("display-memory: shmat at %p.\n",
+			GGIDPRINT("display-memory: shmat at %p.\n",
 				MEMLIB_PRIV(vis)->memptr);
 			if (MEMLIB_PRIV(vis)->memptr!=(void *)-1) 
 			{
@@ -147,7 +147,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 				{
 					MEMLIB_PRIV(vis)->inputbuffer=MEMLIB_PRIV(vis)->memptr;
 					MEMLIB_PRIV(vis)->memptr=(char *)MEMLIB_PRIV(vis)->memptr+INPBUFSIZE;
-					DPRINT("display-memory: moved mem to %p for input-buffer.\n",
+					GGIDPRINT("display-memory: moved mem to %p for input-buffer.\n",
 						MEMLIB_PRIV(vis)->memptr);
 				}
 			}
@@ -170,16 +170,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	if (MEMLIB_PRIV(vis)->inputbuffer)
 	{
 		gii_input *inp;
-		DPRINT_MISC("Adding gii to shmem-memtarget\n");
+		GGIDPRINT_MISC("Adding gii to shmem-memtarget\n");
 
 		/* First allocate a new gii_input descriptor. */
 
 		if (NULL==(inp=_giiInputAlloc()))
 		{
-			DPRINT_MISC("giiInputAlloc failure.\n");
+			GGIDPRINT_MISC("giiInputAlloc failure.\n");
 			goto out;
 		}
-		DPRINT_MISC("gii inp=%p\n",inp);
+		GGIDPRINT_MISC("gii inp=%p\n",inp);
 
 		/* Now fill in the blanks. */
 

@@ -48,11 +48,11 @@ ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,
 	ggi_event_mask evmask;
 	unsigned char *bp,buff[BUFFER_SIZE];
 
-DPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
+GGIDPRINT("GGIeventpoll(%p,0x%.8x",vis,mask);
 if (t==NULL) {
-	DPRINT(",NULL)\n");
+	GGIDPRINT(",NULL)\n");
 } else {
-	DPRINT(",{%d,%d})\n",t->tv_sec,t->tv_usec);
+	GGIDPRINT(",{%d,%d})\n",t->tv_sec,t->tv_usec);
 }
 
 	evmask=_ggiEvQueueSeen(vis,mask);

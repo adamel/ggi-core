@@ -67,10 +67,10 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
       (((LIBGGI_MODE(visual)->virt.x * LIBGGI_MODE(visual)->virt.y) 
 		    & ~(MMAP_PAGE_SIZE - 1)) + MMAP_PAGE_SIZE);
 
-    DPRINT("afb is this big: %d\n",__localafb_len);
-    DPRINT("dfb is this big: %d\n",__localdfb_len);
-    DPRINT("rfb is this big: %d\n",__localrfb_len);
-    DPRINT("wfb is this big: %d\n",__localwfb_len);
+    GGIDPRINT("afb is this big: %d\n",__localafb_len);
+    GGIDPRINT("dfb is this big: %d\n",__localdfb_len);
+    GGIDPRINT("rfb is this big: %d\n",__localrfb_len);
+    GGIDPRINT("wfb is this big: %d\n",__localwfb_len);
   }
   else {
     printf("(fatal) NULL mode provided...\n");
@@ -144,7 +144,7 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
   } 
   
   
-  DPRINT("afb=%p, dfb=%p, rfb=%p, wfb=%p\n",
+  GGIDPRINT("afb=%p, dfb=%p, rfb=%p, wfb=%p\n",
 	 __localafb, __localdfb, __localrfb, __localwfb);
 
 	/* Linear framebuffer setup */

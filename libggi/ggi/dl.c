@@ -41,7 +41,7 @@ ggi_dlhandle *_ggiLoadDL(const char *name, const char *version, int type)
 {
 	ggi_dlhandle hand,*hp;
 
-	DPRINT_LIBS("_ggiLoadDL(\"%s\",\"%s\", 0x%x) called \n", 
+	GGIDPRINT_LIBS("_ggiLoadDL(\"%s\",\"%s\", 0x%x) called \n", 
 			name, version, type);
 
 	hand.name=NULL;
@@ -51,17 +51,17 @@ ggi_dlhandle *_ggiLoadDL(const char *name, const char *version, int type)
 		hand.handle=ggMLoadModule(_ggiConfigHandle, name, version, GG_MODULE_GLOBAL);
 	else
 		hand.handle=ggMLoadModule(_ggiConfigHandle, name, version, 0);
-	DPRINT_LIBS("hand.handle=%p\n",hand.handle);
+	GGIDPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle == NULL) {
-		DPRINT_LIBS("Error loading module %s\n", name);
+		GGIDPRINT_LIBS("Error loading module %s\n", name);
 		return NULL;
 	}
 
 	hand.init=(int (*)(struct ggi_visual *, const char *,void *))  ggGetSymbolAddress(hand.handle,GGI_DLINIT_SYM);
 	hand.cleanup=(int (*)(struct ggi_visual *)) ggGetSymbolAddress(hand.handle,GGI_DLCLEANUP_SYM);
 
-	DPRINT_LIBS("hand.init=%p\n",hand.init);
-	DPRINT_LIBS("hand.cleanup=%p\n",hand.cleanup);
+	GGIDPRINT_LIBS("hand.init=%p\n",hand.init);
+	GGIDPRINT_LIBS("hand.cleanup=%p\n",hand.cleanup);
 	if (hand.init==NULL || hand.cleanup==NULL) {
 		ggFreeModule(hand.handle);
 		return NULL;
@@ -81,16 +81,16 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	ggi_dlhandle_l *tmp;
 	int err;
 
-	DPRINT_LIBS("_ggiAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
+	GGIDPRINT_LIBS("_ggiAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
 		    vis, driver, args, type);
 	
 	dlh=_ggiLoadDL(driver, NULL, type);
-	DPRINT_LIBS("_ggiLoadDL returned %p\n", dlh);
+	GGIDPRINT_LIBS("_ggiLoadDL returned %p\n", dlh);
 	if (dlh==NULL)
 		return NULL;
 	
 	err=dlh->init(vis,args,argptr);
-	DPRINT_LIBS("%d = dlh->init(%p,\"%s\",%p) - %s\n",
+	GGIDPRINT_LIBS("%d = dlh->init(%p,\"%s\",%p) - %s\n",
 		    err, vis, args, argptr, driver);
 	if (err & GGI_DL_ERROR) {
 		ggFreeModule(dlh->handle);
@@ -168,10 +168,10 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 	for (libprev=lib,libtmp=*lib;libtmp!=NULL; libtmp=libnext) {
 		libnext=libtmp->next;
 		if (libtmp->handle->use<=0) {
-			DPRINT_LIBS("Disposing \"%s\"\n",libtmp->handle->name);
+			GGIDPRINT_LIBS("Disposing \"%s\"\n",libtmp->handle->name);
 			*libprev=libtmp->next;
 			libtmp->handle->cleanup(vis);
-			DPRINT_LIBS("Closing handle: 0x%x\n", libtmp->handle->handle);
+			GGIDPRINT_LIBS("Closing handle: 0x%x\n", libtmp->handle->handle);
 			ggFreeModule(libtmp->handle->handle);
 			
 			/* Now, clean up the master visual */
@@ -180,7 +180,7 @@ void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 				if (tmp->handle==libtmp->handle) break;
 				prev=&tmp->next;
 			}
-			if (!tmp) DPRINT_LIBS("Error: handle not in master list.\n");
+			if (!tmp) GGIDPRINT_LIBS("Error: handle not in master list.\n");
 			*prev=tmp->next;
 			free(tmp);
 
@@ -197,7 +197,7 @@ static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 {
 	ggi_dlhandle_l *tmp,*next;
 
-	DPRINT_LIBS("_ggiZapDL(%p, %p) called\n", vis, lib);
+	GGIDPRINT_LIBS("_ggiZapDL(%p, %p) called\n", vis, lib);
 
 	for (tmp=*lib;tmp;tmp=tmp->next) 
 		tmp->handle->use--;

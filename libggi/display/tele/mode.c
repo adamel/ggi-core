@@ -123,7 +123,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 				"%s (%s) library.\n", libname, libargs);
 			return err;
 		} else {
-			DPRINT("display-tele: Success in loading "
+			GGIDPRINT("display-tele: Success in loading "
 				"%s (%s)\n", libname, libargs);
 		}
 	}
@@ -169,7 +169,7 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* send open window request */
 
-	DPRINT("display-tele: Sending open request...\n");
+	GGIDPRINT("display-tele: Sending open request...\n");
 
 	w = tclient_new_event(th->client, &ev, TELE_CMD_OPEN,
 			      sizeof(TeleCmdOpenData), 0);
@@ -194,12 +194,12 @@ int GGI_tele_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* receive reply */
 
-	DPRINT("display-tele: Waiting for reply...\n");
+	GGIDPRINT("display-tele: Waiting for reply...\n");
 	
 	tele_receive_reply(vis, &ev, TELE_CMD_OPEN, ev.sequence);
 
 
-	DPRINT("display-tele: REPLY %d...\n", (int) w->error);
+	GGIDPRINT("display-tele: REPLY %d...\n", (int) w->error);
 
 	if (! w->error) {
 		th->mode_up = 1;
@@ -241,7 +241,7 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 		/* !!! FIXME: only 8 bits supported now */
 
-		DPRINT("display-tele: checkmode: Unsupported GT.\n");
+		GGIDPRINT("display-tele: checkmode: Unsupported GT.\n");
 
 		mode->graphtype = GT_8BIT;
 		err--;
@@ -260,7 +260,7 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* pass check onto server */
 
-	DPRINT("display-tele: Sending check request...\n");
+	GGIDPRINT("display-tele: Sending check request...\n");
 
 	w = tclient_new_event(th->client, &ev, TELE_CMD_CHECK,
 			      sizeof(TeleCmdOpenData), 0);
@@ -285,12 +285,12 @@ int GGI_tele_checkmode(ggi_visual *vis, ggi_mode *mode)
 	
 	/* get reply */
 	
-	DPRINT("display-tele: Waiting for reply...\n");
+	GGIDPRINT("display-tele: Waiting for reply...\n");
 
 	tele_receive_reply(vis, &ev, TELE_CMD_CHECK, ev.sequence);
 
 
-	DPRINT("display-tele: REPLY %d...\n", (int) w->error);
+	GGIDPRINT("display-tele: REPLY %d...\n", (int) w->error);
 
 	mode->graphtype = (uint32) w->graphtype;
 	mode->frames    = (uint32) w->frames;
@@ -330,7 +330,7 @@ int GGI_tele_setorigin(ggi_visual *vis, int x, int y)
 
 
 	if ((x < 0) || (y < 0) || (x > max_x) || (y > max_y)) {
-		DPRINT("display-tele: setorigin out of range:"
+		GGIDPRINT("display-tele: setorigin out of range:"
 			"(%d,%d) > (%d,%d)\n", x, y, max_x, max_y);
 		return -1;
 	}

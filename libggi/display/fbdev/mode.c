@@ -210,14 +210,14 @@ static int do_change_mode(ggi_visual *vis)
 	}
 	
 	if (err) {
-		DPRINT_MODE("display-fbdev: Santa passed us by :-(\n");
+		GGIDPRINT_MODE("display-fbdev: Santa passed us by :-(\n");
 	} else {
-		DPRINT_MODE("display-fbdev: Change mode OK.\n");
+		GGIDPRINT_MODE("display-fbdev: Change mode OK.\n");
 	}
 	
 	if (! err && (ff->fix.ypanstep == 0) && (mode->frames > 1)) {
 		mode->frames = 1;
-		DPRINT_MODE("display-fbdev: cannot do vertical panning "
+		GGIDPRINT_MODE("display-fbdev: cannot do vertical panning "
 				"-- frames reduced to 1.\n");
 	}
 
@@ -244,14 +244,14 @@ static int do_mmap(ggi_visual *vis)
 	ff->fb_size = ff->frame_size * LIBGGI_MODE(vis)->frames;
 	ff->mmap_size = (ff->fb_size + 0x0fff) & ~0x0fff;
 	
-	DPRINT_MODE("display-fbdev: frame_size=0x%x fb_size=0x%x "
+	GGIDPRINT_MODE("display-fbdev: frame_size=0x%x fb_size=0x%x "
 		    "mmap_size=0x%x\n", ff->frame_size,
 		    ff->fb_size, ff->mmap_size);
 
 	ff->fb_ptr = mmap(NULL, ff->mmap_size, PROT_READ | PROT_WRITE, 
 			  MAP_SHARED, LIBGGI_FD(vis), 0);
 
-	DPRINT_MODE("display-fbdev: FB_PTR=%p\n", ff->fb_ptr);
+	GGIDPRINT_MODE("display-fbdev: FB_PTR=%p\n", ff->fb_ptr);
 
 	if (ff->fb_ptr == (void *)(-1)) {
 		ff->fb_ptr = NULL;
@@ -274,7 +274,7 @@ static int do_mmap(ggi_visual *vis)
 		break;
 
 	case GT_TRUECOLOR:
-		DPRINT_MODE("fbdev: RGB %d:%d:%d offsets %d:%d:%d\n",
+		GGIDPRINT_MODE("fbdev: RGB %d:%d:%d offsets %d:%d:%d\n",
 			ff->var.red.length, ff->var.green.length,
 			ff->var.blue.length, ff->var.red.offset,
 			ff->var.green.offset, ff->var.blue.offset);
@@ -387,7 +387,7 @@ static int do_setmode(ggi_visual *vis)
 			return -1;
 		}
 
-		DPRINT_LIBS("Success in loading %s (%s)\n", 
+		GGIDPRINT_LIBS("Success in loading %s (%s)\n", 
 			    libname, libargs);
 	}
 
@@ -416,7 +416,7 @@ static int do_setmode(ggi_visual *vis)
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
-	DPRINT_MODE("display-fbdev: do_setmode SUCCESS\n");
+	GGIDPRINT_MODE("display-fbdev: do_setmode SUCCESS\n");
 
 	return 0;
 }
@@ -441,7 +441,7 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 	}
 	
 
-	DPRINT_MODE("display-fbdev: setmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-fbdev: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -459,7 +459,7 @@ int GGI_fbdev_setmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	DPRINT_MODE("display-fbdev: setmode Success.\n");
+	GGIDPRINT_MODE("display-fbdev: setmode Success.\n");
 
 	return 0;
 }
@@ -495,7 +495,7 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	int err;
 
 
-	DPRINT_MODE("display-fbdev: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-fbdev: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -577,7 +577,7 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	    (mode->virt.x    <= 0) || (mode->virt.y    <= 0) ||
 	    (GT_SIZE(mode->graphtype) < GT_DEPTH(mode->graphtype))) {
 
-		DPRINT("display-fbdev: checkmode: Bad Geometry.\n");
+		GGIDPRINT("display-fbdev: checkmode: Bad Geometry.\n");
 		return -1;
 	}
 
@@ -596,7 +596,7 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 	 * & upgrade the mode.  !!! IMPLEMENT ME
 	 */
 
-	DPRINT_MODE("display-fbdev: result %d %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-fbdev: result %d %dx%d#%dx%dF%d[0x%02x]\n",
 			err, mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -607,7 +607,7 @@ int GGI_fbdev_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_fbdev_getmode(ggi_visual *vis, ggi_mode *mode)
 {
-	DPRINT_MODE("display-fbdev: getmode\n");
+	GGIDPRINT_MODE("display-fbdev: getmode\n");
 	
 	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 

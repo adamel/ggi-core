@@ -49,7 +49,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	/* initialize */
 
-	DPRINT("display-trueemu: GGIdlinit start.\n");
+	GGIDPRINT("display-trueemu: GGIdlinit start.\n");
 
 	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
@@ -93,9 +93,9 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	/* parse the results */
 
-	DPRINT("trueemu: parent is '%s'.\n", trueemu_options[0].result);
-	DPRINT("trueemu: dither is '%s'.\n", trueemu_options[1].result);
-	DPRINT("trueemu: model  is '%s'.\n", trueemu_options[2].result);
+	GGIDPRINT("trueemu: parent is '%s'.\n", trueemu_options[0].result);
+	GGIDPRINT("trueemu: dither is '%s'.\n", trueemu_options[1].result);
+	GGIDPRINT("trueemu: model  is '%s'.\n", trueemu_options[2].result);
 	
 	ggiParseMode(trueemu_options[0].result, &th->mode);
 
@@ -136,7 +136,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		args++;
 	}
 
-	DPRINT("display-trueemu: opening target: %s\n", args);
+	GGIDPRINT("display-trueemu: opening target: %s\n", args);
         
 	strcpy(target, "");
 	
@@ -178,7 +178,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush = GGI_trueemu_flush;
 	vis->opdisplay->setflags = GGI_trueemu_setflags;
 	
-	DPRINT("display-trueemu: GGIdlinit succeeded.\n");
+	GGIDPRINT("display-trueemu: GGIdlinit succeeded.\n");
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -187,7 +187,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	TrueemuHook *th = TRUEEMU_PRIV(vis);
 	
-	DPRINT("display-trueemu: GGIdlcleanup start.\n");
+	GGIDPRINT("display-trueemu: GGIdlcleanup start.\n");
 
 	MANSYNC_deinit(vis);
 
@@ -208,7 +208,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(vis->gc);
 	free(th);
 
-	DPRINT("display-trueemu: GGIdlcleanup done.\n");
+	GGIDPRINT("display-trueemu: GGIdlcleanup done.\n");
 
 	return 0;
 }

@@ -79,12 +79,12 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		if (! *args) break;
 
 		if (strncmp(args, "-usedb:", 7) == 0) {
-			DPRINT_MISC("display-tile: Enabling DB\n");
+			GGIDPRINT_MISC("display-tile: Enabling DB\n");
 			tilehook->use_db = 1;
 			args += 7; continue;
 		}
 		if (strncmp(args, "-nodb:", 6) == 0) {
-			DPRINT_MISC("display-tile: Disabling DB\n");
+			GGIDPRINT_MISC("display-tile: Disabling DB\n");
 			tilehook->use_db = 0;
 			args += 6; continue;
 		}
@@ -128,7 +128,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 			strcpy(target, "auto");
 		}
 		
-		DPRINT_MISC("display-tile: visual #%d is %s (%d,%d)[%dx%d]\n",
+		GGIDPRINT_MISC("display-tile: visual #%d is %s (%d,%d)[%dx%d]\n",
 			i, target, sx, sy, vx, vy);
 
 		if (! (tilehook->vislist[i]=ggiOpen(target,NULL)) ) {

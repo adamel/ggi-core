@@ -106,16 +106,16 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	LIBGGI_CURREAD(vis)=NULL;
 
 	if (iopl(3)) {perror("iopl");exit(2); }
-	DPRINT("IOPL is here.\n");
+	GGIDPRINT("IOPL is here.\n");
   
 	if (-1 == (shark->dev_mem = _suidtarget_dev_mem = open("/dev/mem",O_RDWR))) { perror("opening /dev/mem");exit(3); }
 	memptr=mmap(NULL,64*1024,PROT_READ|PROT_WRITE,MAP_SHARED,shark->dev_mem,0xa0000);
-	DPRINT("Have mmap at %p.\n",memptr);
+	GGIDPRINT("Have mmap at %p.\n",memptr);
 
 /*	law_base=0xf3000000; */
-	if (suidkgi_init_module()) {DPRINT("Init has failed. Tough luck.\n");exit(1); }
+	if (suidkgi_init_module()) {GGIDPRINT("Init has failed. Tough luck.\n");exit(1); }
 
-	DPRINT("Init was o.k.\n");
+	GGIDPRINT("Init was o.k.\n");
 	signal(SIGSEGV,get_killed);
 	signal(SIGINT,get_killed);
 	signal(SIGTERM,get_killed);
@@ -129,9 +129,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	mode.visible.y=mode.virt.y=25;
 	mode.dpp.x = 8;mode.dpp.y =16;
 	x=GGI_suidkgi_checkmode(vis,&mode);
-	DPRINT("TESTMODE1 says %d.\n",x);
+	GGIDPRINT("TESTMODE1 says %d.\n",x);
 	x=GGI_suidkgi_setmode(vis,&mode);
-	DPRINT("SETMODE1 says %d.\n",x);
+	GGIDPRINT("SETMODE1 says %d.\n",x);
 #endif
 
 #undef TESTING_THE_SUID_TARGET
@@ -151,9 +151,9 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	mode.visible.y=mode.virt.y=200;
 	mode.dpp.x    =mode.dpp.y =1;
 	x=ggiCheckMode(vis,&mode);
-	DPRINT("TESTMODE3 says %d.\n",x);
+	GGIDPRINT("TESTMODE3 says %d.\n",x);
 	x=ggiSetMode(vis,&mode);
-	DPRINT("SETMODE3 says %d.\n",x);
+	GGIDPRINT("SETMODE3 says %d.\n",x);
 
 	sleep(1);
 
@@ -175,15 +175,15 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	mode.visible.y=mode.virt.y=25;
 	mode.dpp.x = 8;mode.dpp.y =16;
 	x=GGI_suidkgi_checkmode(vis,&mode);
-	DPRINT("TESTMODE4 says %d.\n",x);
+	GGIDPRINT("TESTMODE4 says %d.\n",x);
 	x=GGI_suidkgi_setmode(vis,&mode);
-	DPRINT("SETMODE4 says %d.\n",x);
+	GGIDPRINT("SETMODE4 says %d.\n",x);
 
 	sleep(1);
 
 	suidkgi_cleanup_module();
 
-	DPRINT("Cleanup went well.\n");
+	GGIDPRINT("Cleanup went well.\n");
 	close(shark->dev_mem);
 	exit(1);
 #endif
@@ -210,9 +210,9 @@ int GGIdlcleanup(ggi_visual *vis)
 		mode.visible.y=mode.virt.y=25;
 		mode.dpp.x = 9;mode.dpp.y =14;
 		x=GGI_suidkgi_checkmode(vis,&mode);
-		DPRINT("TESTMODE1 says %d.\n",x);
+		GGIDPRINT("TESTMODE1 says %d.\n",x);
 		x=GGI_suidkgi_setmode(vis,&mode);
-		DPRINT("SETMODE1 says %d.\n",x);
+		GGIDPRINT("SETMODE1 says %d.\n",x);
 #endif
 		
 /*		suidkgi_cleanup_module(); */
@@ -222,7 +222,7 @@ int GGIdlcleanup(ggi_visual *vis)
 			shark->vt_fd = -1;
 		}
 
-		DPRINT("Cleanup went well.\n");
+		GGIDPRINT("Cleanup went well.\n");
 		close(shark->dev_mem);
 		shark->is_up=0;
 	}

@@ -48,7 +48,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	/* initialize */
 
-	DPRINT("display-palemu: GGIdlinit start.\n");
+	GGIDPRINT("display-palemu: GGIdlinit start.\n");
 
 	LIBGGI_PRIVATE(vis) = ph = _ggi_malloc(sizeof(PalemuHook));
 
@@ -88,7 +88,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		}
 	}
 
-	DPRINT("display-palemu: parent mode is '%s'\n",
+	GGIDPRINT("display-palemu: parent mode is '%s'\n",
 		palemu_options[0].result);
 
 	ggiParseMode(palemu_options[0].result, &ph->mode);
@@ -109,7 +109,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		args++;
 	}
 
-	DPRINT("display-palemu: opening target: %s\n", args);
+	GGIDPRINT("display-palemu: opening target: %s\n", args);
 
 	strcpy(target, "");
 
@@ -153,7 +153,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush = GGI_palemu_flush;
 	vis->opdisplay->setflags = GGI_palemu_setflags;
 	
-	DPRINT("display-palemu: GGIdlinit succeeded.\n");
+	GGIDPRINT("display-palemu: GGIdlinit succeeded.\n");
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -162,7 +162,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
-	DPRINT("display-palemu: GGIdlcleanup start.\n");
+	GGIDPRINT("display-palemu: GGIdlcleanup start.\n");
 
 	MANSYNC_deinit(vis);
 
@@ -183,7 +183,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(vis->gc);
 	free(ph);
 
-	DPRINT("display-palemu: GGIdlcleanup done.\n");
+	GGIDPRINT("display-palemu: GGIdlcleanup done.\n");
 
 	return 0;
 }

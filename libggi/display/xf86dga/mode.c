@@ -149,7 +149,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 #if 0
 	_ggi_XF86DGAGetViewPortSize(priv->display, priv->screen, 
 		(int*) &tm->visible.x, (int*) &tm->visible.y);
-	DPRINT("viewport: %dx%d\n", tm->visible.x, tm->visible.y);
+	GGIDPRINT("viewport: %dx%d\n", tm->visible.x, tm->visible.y);
 #endif	
 	
 	/* Get all the events */
@@ -178,14 +178,14 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 				DefaultRootWindow(priv->display),
 				vinfo.visual, AllocAll);
 
-		DPRINT("%d-bit visual: X-lib colormap allocated %x.\n",
+		GGIDPRINT("%d-bit visual: X-lib colormap allocated %x.\n",
 		       GT_DEPTH(tm->graphtype), priv->cmap);
 	} else {
 		priv->cmap=0;
 		priv->cmap2=0;
 	}
 
-	DPRINT("Ready, now taking crash course!\n"); 
+	GGIDPRINT("Ready, now taking crash course!\n"); 
 
 	flags = XF86DGADirectGraphics | XF86DGADirectMouse;
 	_ggi_XF86DGADirectVideo(priv->display, priv->screen, flags);
@@ -219,7 +219,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 			= (GT_SIZE(tm->graphtype) * priv->stride + 7)/8;
 		LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat
 			= LIBGGI_PIXFMT(vis);
-		DPRINT_MODE("DB: %d, addr: %p, stride: %d\n", i, 
+		GGIDPRINT_MODE("DB: %d, addr: %p, stride: %d\n", i, 
 			    LIBGGI_APPBUFS(vis)[i]->read, 
 			    LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride);
 	}
@@ -252,7 +252,7 @@ int GGI_xf86dga_setmode(ggi_visual *vis,ggi_mode *tm)
 			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
-			DPRINT_MODE("Success in loading %s (%s)\n",sugname,args);
+			GGIDPRINT_MODE("Success in loading %s (%s)\n",sugname,args);
 		}
 	}
 
@@ -300,7 +300,7 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 	int err = 0;	/* Flag: if the mode being checked is not found */
 
 	if (vis==NULL) {
-		DPRINT("Visual==NULL\n");
+		GGIDPRINT("Visual==NULL\n");
 		return -1;
 	}
 
@@ -413,7 +413,7 @@ int GGI_xf86dga_checkmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGI_xf86dga_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGI_xf86dga_getmode(%p,%p)\n",vis,tm);
+	GGIDPRINT("In GGI_xf86dga_getmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 	

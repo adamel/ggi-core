@@ -93,7 +93,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	char target[1024];
 
 
-	DPRINT("display-monotext: GGIdlinit start.\n");
+	GGIDPRINT("display-monotext: GGIdlinit start.\n");
 
 	LIBGGI_FD(vis) = -1;
 
@@ -128,7 +128,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 
 	/* open the parent visual */
 
-	DPRINT("display-monotext: opening target: %s\n", args);
+	GGIDPRINT("display-monotext: opening target: %s\n", args);
 
 	if (ggParseTarget((char *) args, target, 1024) == NULL) {
 		/* error occurred */
@@ -165,7 +165,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush = GGI_monotext_flush;
 	vis->opdisplay->setflags = GGI_monotext_setflags;
 	
-	DPRINT("display-monotext: GGIdlinit succeeded.\n");
+	GGIDPRINT("display-monotext: GGIdlinit succeeded.\n");
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -174,7 +174,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
-	DPRINT("display-monotext: GGIdlcleanup start.\n");
+	GGIDPRINT("display-monotext: GGIdlcleanup start.\n");
 
 	if (mt->fb_ptr != NULL) {
 		_ggi_monotextClose(vis);
@@ -193,7 +193,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(mt);
 	LIBGGI_PRIVATE(vis) = NULL;
 
-	DPRINT("display-monotext: GGIdlcleanup done.\n");
+	GGIDPRINT("display-monotext: GGIdlcleanup done.\n");
 
 	return 0;
 }

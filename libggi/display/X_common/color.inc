@@ -70,7 +70,7 @@ static int _ggi_smart_allocate(ggi_visual *vis, int len, ggi_color *cols)
 	_ggi_smart_match_palettes(vis->palette, len, X_pal, len);
 
 	for (i=0; i < len; i++) {
-		DPRINT_COLOR("Smart alloc %03d: X=%02x%02x%02x "
+		GGIDPRINT_COLOR("Smart alloc %03d: X=%02x%02x%02x "
 		             " GGI=%02x%02x%02x  (orig: %02x%02x%02x)\n", i, 
 			     X_pal[i].r >> 8, X_pal[i].g >> 8, 
 			     X_pal[i].b >> 8, vis->palette[i].r >> 8, 
@@ -89,7 +89,7 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 	
-	DPRINT_COLOR("GGI_X_setpalvec(%p, %d, %d, {%d, %d, %d}) called\n", vis,
+	GGIDPRINT_COLOR("GGI_X_setpalvec(%p, %d, %d, {%d, %d, %d}) called\n", vis,
 		     start, len, colormap->r,colormap->g ,colormap->b);
 
 	if (colormap==NULL)
@@ -116,7 +116,7 @@ int GGI_X_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 	if ( start     < xhook->cmap_first ) xhook->cmap_first = start;
 	if ( start+len > xhook->cmap_last  ) xhook->cmap_last  = start+len;
 
-	DPRINT_COLOR("X setpalvec success\n");
+	GGIDPRINT_COLOR("X setpalvec success\n");
 	
 
 	return 0;

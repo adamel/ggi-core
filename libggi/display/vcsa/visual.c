@@ -81,7 +81,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	int vt;
 	gii_input *inp;
 
-	DPRINT("display-vcsa: GGIdlinit start.\n");
+	GGIDPRINT("display-vcsa: GGIdlinit start.\n");
 
 	vv = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(VcsaHook));
 	
@@ -153,7 +153,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	}
 	
 	/* now open the vcsa device */
-	DPRINT("display-vcsa: Using file `%s'.\n", filename);
+	GGIDPRINT("display-vcsa: Using file `%s'.\n", filename);
 
 	LIBGGI_FD(vis) = open(filename, O_RDWR);
 
@@ -208,7 +208,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	vis->opdisplay->flush     = GGI_vcsa_flush;
 	vis->opdisplay->setflags  = GGI_vcsa_setflags;
 		
-	DPRINT("display-vcsa: GGIdlinit success.\n");
+	GGIDPRINT("display-vcsa: GGIdlinit success.\n");
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -217,7 +217,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	VcsaHook *vv = VCSA_HOOK(vis);
 
-	DPRINT("display-vcsa: GGIdlcleanup start.\n");
+	GGIDPRINT("display-vcsa: GGIdlcleanup start.\n");
 
 	if (LIBGGI_FD(vis) >= 0) {
 
@@ -235,7 +235,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	free(LIBGGI_GC(vis));
 	free(vv);
 
-	DPRINT("display-vcsa: GGIdlcleanup done.\n");
+	GGIDPRINT("display-vcsa: GGIdlcleanup done.\n");
 
 	return 0;
 }

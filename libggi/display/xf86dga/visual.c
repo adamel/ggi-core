@@ -126,17 +126,17 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	unsigned z;
 	Window root;
 
-	DPRINT_MISC("display-DGA starting.\n");
+	GGIDPRINT_MISC("display-DGA starting.\n");
 
-	DPRINT_MISC("display-DGA wants display %s.\n", args);
+	GGIDPRINT_MISC("display-DGA wants display %s.\n", args);
 	disp = XOpenDisplay(args);
 	if (disp == NULL) {
 		return GGI_DL_ERROR;
 	}
-	DPRINT("display-DGA has display %s.\n",args);
+	GGIDPRINT("display-DGA has display %s.\n",args);
 
 	_ggi_XF86DGAQueryVersion(disp, &x, &y);
-	DPRINT("display-DGA version %d.%d\n", x, y);
+	GGIDPRINT("display-DGA version %d.%d\n", x, y);
 	if (x < 1) {
 		fprintf(stderr, "Your XF86DGA is too old (%d.%d).\n", x, y);
 		XCloseDisplay(disp);
@@ -144,7 +144,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 
 	_ggi_XF86VidModeQueryVersion(disp, &x, &y);
-	DPRINT("XF86VidMode version %d.%d\n", x, y);
+	GGIDPRINT("XF86VidMode version %d.%d\n", x, y);
 	
 	_ggi_XF86DGAQueryDirectVideo(disp, DefaultScreen(disp), &x);
 	if (!(x && XF86DGADirectPresent)) {
@@ -170,7 +170,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	DPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
+	GGIDPRINT("fb: %p, stride: %d, bank_size: %d, mem_size: %d\n",
 	       priv->fb, priv->stride, priv->bank_size, priv->mem_size);
 
 	if (priv->bank_size != priv->mem_size*1024) {
@@ -198,7 +198,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	
 	priv->size = _GGI_xf86dga_getbpp(priv);
 
-	DPRINT_MISC("Virtwidth: %d, depth: %d, size: %d\n", 
+	GGIDPRINT_MISC("Virtwidth: %d, depth: %d, size: %d\n", 
 		    priv->width, priv->depth, priv->size);
 
 	/* Get XF86VidMode modelines */
@@ -214,7 +214,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		priv->modes[x].gt = GT_CONSTRUCT(priv->depth,
 			(priv->depth <= 8) ? GT_PALETTE : GT_TRUECOLOR,
 			priv->size);
-		DPRINT_MISC("Found mode: %dx%d\n",
+		GGIDPRINT_MISC("Found mode: %dx%d\n",
 			    priv->modes[x].x,
 			    priv->modes[x].y);
 	}
@@ -243,7 +243,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		args.wait = 1;
 		
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
-			DPRINT_MISC("Unable to open xwin inputlib\n");
+			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
 			GGIdlcleanup(vis);
 			return GGI_DL_ERROR;
 		}

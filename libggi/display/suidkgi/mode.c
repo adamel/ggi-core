@@ -52,7 +52,7 @@ int GGI_suidkgi_setorigin(ggi_visual *vis,int x,int y)
 	where.x=x;
 	where.y=y;
 
-	DPRINT("GGIsetorigin:\n");
+	GGIDPRINT("GGIsetorigin:\n");
 
 	if ((err=GGI_suidkgi_kgicommand(vis,CHIP_SETVISFRAME,&where)) != 0) {
 		return err;
@@ -69,7 +69,7 @@ int GGI_suidkgi_setsplitline(ggi_visual *vis,int y)
 {
 	if (y<0 || y>LIBGGI_MODE(vis)->visible.y) return -1;
 
-	DPRINT("GGIsetsplitline:\n");
+	GGIDPRINT("GGIsetsplitline:\n");
 	return GGI_suidkgi_kgicommand(vis,CHIP_SETSPLITLINE,y);
 }
 #endif
@@ -95,7 +95,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 	}
 
 	size=64*1024;	/* FIXME ! Was _ggiSetupMode(vis); */
-	DPRINT("Calculated size=%d bytes\n",size);
+	GGIDPRINT("Calculated size=%d bytes\n",size);
 
 	if (size <= 0) 
 		return;
@@ -106,16 +106,16 @@ static void _GGIgetmmio(ggi_visual *vis)
 	get_primary_fb(&regsize,&regpsize,&regpstart);
 	
 	if (regpsize!=regsize)
-		DPRINT("Banked framebuffer (%x!=%x) - not implemented !\n",
+		GGIDPRINT("Banked framebuffer (%x!=%x) - not implemented !\n",
 		       regpsize,regsize);
 
 	if (size>regsize)
-		DPRINT("Total framebuffer too small ??? (%x>%x)"
+		GGIDPRINT("Total framebuffer too small ??? (%x>%x)"
 		       "Will probably fail.\n",
 		       size,regsize);
 
 	if (size>regpsize) {
-		DPRINT("Single bank too small. (%x>%x)"
+		GGIDPRINT("Single bank too small. (%x>%x)"
 		       "Cutting down - will probably fail.\n",
 		       size,regpsize);
 		size=regpsize;
@@ -134,7 +134,7 @@ static void _GGIgetmmio(ggi_visual *vis)
 		LIBGGI_MODE(vis)->virt.x*
 		(GT_SIZE(LIBGGI_MODE(vis)->graphtype)/8);
 
-	DPRINT("Linear FB=%p\n",LIBGGI_CURWRITE(vis));
+	GGIDPRINT("Linear FB=%p\n",LIBGGI_CURWRITE(vis));
 	if (LIBGGI_CURWRITE(vis) == (void *)(-1)) {
 		LIBGGI_CURWRITE(vis)=LIBGGI_CURREAD(vis)=NULL;
 		shark->mmap_length=0;
@@ -173,7 +173,7 @@ static int _GGIdomode(ggi_visual *vis)
 			return -1;	/* Error */
 		}
 
-		DPRINT("display-suid - attempting %s (%s)\n",sug.name,sug.args);
+		GGIDPRINT("display-suid - attempting %s (%s)\n",sug.name,sug.args);
 		err=(_ggiOpenDL(vis,sug.name,sug.args,NULL)==NULL);
 		if (err) {
 			fprintf(stderr,"display-suidkgi: Can't find an appropriate "
@@ -181,7 +181,7 @@ static int _GGIdomode(ggi_visual *vis)
 					sug.name,sug.args);
 			/* return err; */
 		} else {
-			DPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
+			GGIDPRINT("Success in loading %s (%s)\n",sug.name,sug.args);
 		}
 	} while (sug.id!=0);
 
@@ -294,7 +294,7 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 	mode_ggi2kgi(tm,&kgimode);
 
 	if (vis==NULL) {
-		DPRINT("Visual==NULL\n");
+		GGIDPRINT("Visual==NULL\n");
 		return -1;
 	}
 	
@@ -314,10 +314,10 @@ int GGI_suidkgi_setmode(ggi_visual *vis,ggi_mode *tm)
 	}
 #endif
 
-	DPRINT_CORE("DRIVER_SETGRAPHMODE:\n");
+	GGIDPRINT_CORE("DRIVER_SETGRAPHMODE:\n");
 	err=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,&kgimode);
 	if (err) {
-		DPRINT("%d=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,%p)\n",err,tm);
+		GGIDPRINT("%d=GGI_suidkgi_kgicommand(vis,DRIVER_SETGRAPHMODE,%p)\n",err,tm);
 		return err;
 	}
 	mode_kgi2ggi(&kgimode,tm);
@@ -334,7 +334,7 @@ int GGI_suidkgi_checkmode(ggi_visual *vis,ggi_mode *tm)
 	if (vis==NULL)
 		return -1;
 	
-	DPRINT("DRIVER_TESTMODE:\n");
+	GGIDPRINT("DRIVER_TESTMODE:\n");
 	mode_ggi2kgi(tm,&km);
 	rc=GGI_suidkgi_kgicommand(vis,DRIVER_TESTMODE,&km);
 	mode_kgi2ggi(&km,tm);
@@ -346,11 +346,11 @@ int GGI_suidkgi_getmode(ggi_visual *vis,ggi_mode *tm)
 	kgi_modereq km;
 	int rc;
 
-	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
+	GGIDPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 	
-	DPRINT("DRIVER_GETGRAPHMODE:\n");
+	GGIDPRINT("DRIVER_GETGRAPHMODE:\n");
 	rc=GGI_suidkgi_kgicommand(vis,DRIVER_GETGRAPHMODE,&km);
 	mode_kgi2ggi(&km,tm);
 	return rc;

@@ -160,7 +160,7 @@ int _ggi_palemu_Open(ggi_visual *vis)
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
 
-	DPRINT("display-palemu: Open %dx%d#%dx%d\n", LIBGGI_X(vis), 
+	GGIDPRINT("display-palemu: Open %dx%d#%dx%d\n", LIBGGI_X(vis), 
 		LIBGGI_Y(vis), LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 
 
@@ -168,11 +168,11 @@ int _ggi_palemu_Open(ggi_visual *vis)
 	
 	if (ggiSetMode(ph->parent, &ph->mode) < 0) {
 
-		DPRINT("display-palemu: Couldn't set parent mode.\n");
+		GGIDPRINT("display-palemu: Couldn't set parent mode.\n");
 		return -1;
 	}
 
-	DPRINT("display-palemu: parent is %d/%d\n",
+	GGIDPRINT("display-palemu: parent is %d/%d\n",
 		GT_DEPTH(ph->mode.graphtype), 
 		GT_SIZE(ph->mode.graphtype));
 	
@@ -194,7 +194,7 @@ int _ggi_palemu_Open(ggi_visual *vis)
 		break;
 		
 	default:
-		DPRINT("Unsupported pixel size '%d'.\n",
+		GGIDPRINT("Unsupported pixel size '%d'.\n",
 			GT_SIZE(ph->mode.graphtype));
 		return -1;
 	}

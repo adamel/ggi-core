@@ -74,7 +74,7 @@ int GGI_stubs_putc(ggi_visual *vis,int x,int y,char c)
 		/* Either we're in text mode, or some sub-library has
 		 * overridden charsize _without_ overriding putc.
 		 */
-		DPRINT("generic-stubs: putc was not overridden.\n");
+		GGIDPRINT("generic-stubs: putc was not overridden.\n");
 		return -1;
 	}
 

@@ -101,7 +101,7 @@ static void _GGI_mansync_handler(int unused)
 
 int _GGI_mansync_start(ggi_visual *vis)
 {
-	DPRINT("_GGI_mansync_start() (MANSYNC_CHILD) called.\n");
+	GGIDPRINT("_GGI_mansync_start() (MANSYNC_CHILD) called.\n");
 	
 	if(!MANSYNC_ISASYNC(vis))
 		return -1;
@@ -139,7 +139,7 @@ int _GGI_mansync_start(ggi_visual *vis)
 
 int _GGI_mansync_stop(ggi_visual *vis)
 {
-	DPRINT("_GGI_mansync_stop() (MANSYNC_CHILD) called.\n");
+	GGIDPRINT("_GGI_mansync_stop() (MANSYNC_CHILD) called.\n");
 
 	if(MANSYNC_ISASYNC(vis))
 		return -1;
@@ -208,7 +208,7 @@ int _GGI_mansync_init(ggi_visual *vis)
 
 	nrvisuals = ++_GGI_mansync_state.nrvisuals;
 
-	DPRINT("_GGI_mansync_init(): nrvisuals = %d\n", nrvisuals);
+	GGIDPRINT("_GGI_mansync_init(): nrvisuals = %d\n", nrvisuals);
 
 	_GGI_mansync_state.visuals = _ggi_realloc(
 		_GGI_mansync_state.visuals, sizeof(ggi_visual*)*nrvisuals);

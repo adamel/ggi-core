@@ -58,7 +58,7 @@ void _GGI_X_freedbs(ggi_visual *vis, struct Xhooks *priv) {
 #ifdef HAVE_SHM
 		if (priv->shminfo[i].shmid != -1) {
 			XShmDetach(priv->display, &(priv->shminfo[i]));
-			DPRINT_MISC("_GGI_X_freedbs: XShmDetach(%p, %d)\n",
+			GGIDPRINT_MISC("_GGI_X_freedbs: XShmDetach(%p, %d)\n",
 			       priv->display, priv->shminfo[i]);
 			if (LIBGGI_APPLIST(vis)->bufs[i]->write != NULL)
 				shmdt(LIBGGI_APPLIST(vis)->bufs[i]->write);
@@ -89,10 +89,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 	}
 
-	DPRINT_MISC("X-target wants display %s\n", args);
+	GGIDPRINT_MISC("X-target wants display %s\n", args);
 	disp = XOpenDisplay(args);
 	if (disp == NULL) return GGI_DL_ERROR;
-	DPRINT_MISC("X: has display %s\n", args);
+	GGIDPRINT_MISC("X: has display %s\n", args);
 
 	if ((lock = ggLockCreate()) == NULL) {
 		XCloseDisplay(disp);
@@ -109,7 +109,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv->XLibLock = lock;
 
 	priv->screen = DefaultScreen(priv->display);
-	DPRINT_MISC("X: has screen %d\n", priv->screen);
+	GGIDPRINT_MISC("X: has screen %d\n", priv->screen);
 
 	/* Get size of root window */
 	{
@@ -128,11 +128,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	if (x_options[0].result[0] != 'n') {
 		priv->wintype = GGIX_ROOT;
-		DPRINT_MISC("X: using root window\n");
+		GGIDPRINT_MISC("X: using root window\n");
 	} else if (x_options[1].result[0] != 'n') {
 		priv->wintype = GGIX_WIN;
 		priv->window = strtol(x_options[1].result, NULL, 0);
-		DPRINT_MISC("X: using window id 0x%x\n", priv->window);
+		GGIDPRINT_MISC("X: using window id 0x%x\n", priv->window);
 	} else {
 		priv->wintype = GGIX_NORMAL;
 	}
@@ -157,7 +157,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 #ifdef HAVE_SHM
 	if (XShmQueryExtension(priv->display)) {
 		
-		DPRINT_MISC("X: Enabling use of XSHM extension\n");
+		GGIDPRINT_MISC("X: Enabling use of XSHM extension\n");
 		priv->have_shm = 1;
 	} else {
 		priv->have_shm = 0;
@@ -185,7 +185,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		args.wait = 1;
 		
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
-			DPRINT_MISC("Unable to open xwin inputlib\n");
+			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
 			GGIdlcleanup(vis);
 			return GGI_DL_ERROR;
 		}
@@ -197,7 +197,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	DPRINT_MISC("X-target fully up\n");
+	GGIDPRINT_MISC("X-target fully up\n");
 
 	return GGI_DL_OPDISPLAY;
 }
@@ -225,7 +225,7 @@ int GGIdlcleanup(ggi_visual *vis)
 	if(vis->palette) free(vis->palette);
 	free(LIBGGI_GC(vis));
 
-	DPRINT_MISC("X-target closed\n");
+	GGIDPRINT_MISC("X-target closed\n");
 	
 	return 0;
 }

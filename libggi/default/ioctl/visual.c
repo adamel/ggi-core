@@ -49,7 +49,7 @@ int GGIdlinit(ggi_visual *visual,const char *version,void *argptr)
 
  	if (mygc==(void *)-1) mygc=NULL;
 	else LIBGGI_GC(visual)=mygc;
-	DPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
+	GGIDPRINT("Signature: %x\n",*(int *)LIBGGI_GC(visual));
 #endif
 	/* This is only an "override library". It will try to override
 	 * functions which it thinks the Accelerator can do better.

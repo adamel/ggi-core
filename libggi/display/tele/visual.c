@@ -90,15 +90,15 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 	
 	/* set up GII */
 
-	DPRINT_MISC("gii starting\n");
+	GGIDPRINT_MISC("gii starting\n");
 
 	/* first allocate a new gii_input descriptor */
 
 	if ((th->input = _giiInputAlloc()) == NULL) {
-		DPRINT_MISC("giiInputAlloc failure.\n");
+		GGIDPRINT_MISC("giiInputAlloc failure.\n");
 		return GGI_DL_ERROR;
 	}
-	DPRINT_MISC("gii input=%p\n", th->input);
+	GGIDPRINT_MISC("gii input=%p\n", th->input);
 
 	/* now fill in the blanks */
 

@@ -64,7 +64,7 @@ static void *_GGI_mansync_thread(void *arg)
 	int retval = 0;
 
 	while(!MANSYNC_ISASYNC(vis)) {
-		DPRINT("Doing mansync-flush.\n");
+		GGIDPRINT("Doing mansync-flush.\n");
 		ggiFlush(vis);
 
 		ggUSleep(1000000/MANSYNC_FPS);
@@ -94,7 +94,7 @@ int _GGI_mansync_deinit(ggi_visual *vis)
 
 int _GGI_mansync_start(ggi_visual *vis)
 {
-	DPRINT("_GGI_mansync_start() (MANSYNC_PTHREAD) called.\n");
+	GGIDPRINT("_GGI_mansync_start() (MANSYNC_PTHREAD) called.\n");
 
 	if(!MANSYNC_ISASYNC(vis))
 		return -1;
@@ -110,7 +110,7 @@ int _GGI_mansync_start(ggi_visual *vis)
 
 int _GGI_mansync_stop(ggi_visual *vis)
 {
-	DPRINT("_GGI_mansync_stop() (MANSYNC_PTHREAD) called.\n");
+	GGIDPRINT("_GGI_mansync_stop() (MANSYNC_PTHREAD) called.\n");
 
 	if(MANSYNC_ISASYNC(vis))
 		return -1;

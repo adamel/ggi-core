@@ -107,7 +107,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	char args[256];
 
 	if (vis==NULL) {
-		DPRINT("Visual==NULL\n");
+		GGIDPRINT("Visual==NULL\n");
 		return -1;
 	}
 
@@ -131,7 +131,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 	/* Form a SVGAlib mode number */
 	sprintf(modestr, "G%dx%dx%s", tm->visible.x, tm->visible.y, colors);
  	modenum = vga_getmodenumber(modestr);
-	DPRINT("Setting SVGAlib mode %d: %s\n", modenum, modestr);
+	GGIDPRINT("Setting SVGAlib mode %d: %s\n", modenum, modestr);
 
 	/* Save and restore the termios on stdin (fd 0) around the call
 	 * to vga_setmode().  This is a workaround because SVGAlib
@@ -205,7 +205,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 			vis->palette[i].r = r << 10;
 			vis->palette[i].g = g << 10;
 			vis->palette[i].b = b << 10;
-			DPRINT("vga_getpalette: r %X g %X b %X\n", r, g, b);
+			GGIDPRINT("vga_getpalette: r %X g %X b %X\n", r, g, b);
 		}
 	}
 
@@ -227,7 +227,7 @@ int GGI_svga_setmode(ggi_visual *vis,ggi_mode *tm)
 				sugname, args);
 			return err;
 		} else {
-			DPRINT("Success in loading %s (%s)\n", sugname, args);
+			GGIDPRINT("Success in loading %s (%s)\n", sugname, args);
 		}
 	}
 
@@ -320,7 +320,7 @@ int GGI_svga_checkmode(ggi_visual *vis,ggi_mode *tm)
 /************************/
 int GGI_svga_getmode(ggi_visual *vis,ggi_mode *tm)
 {
-	DPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
+	GGIDPRINT("In GGIgetmode(%p,%p)\n",vis,tm);
 	if (vis==NULL)
 		return -1;
 

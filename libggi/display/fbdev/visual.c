@@ -66,7 +66,7 @@ static int do_cleanup(ggi_visual *vis)
 	/* We may be called more than once due to the LibGG cleanup stuff */
 	if (priv == NULL) return 0;
 
-	DPRINT("display-fbdev: GGIdlcleanup start.\n");
+	GGIDPRINT("display-fbdev: GGIdlcleanup start.\n");
 
 	if (LIBGGI_FD(vis) >= 0) {
 
@@ -87,7 +87,7 @@ static int do_cleanup(ggi_visual *vis)
 
 	ggUnregisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
-	DPRINT("display-fbdev: GGIdlcleanup done.\n");
+	GGIDPRINT("display-fbdev: GGIdlcleanup done.\n");
 
 	return 0;
 }
@@ -119,7 +119,7 @@ char *determine_default_FB(ggi_visual *vis)
 	
 		map.console = qry_stat.v_active;
 		
-		DPRINT_MISC("display-fbdev: Using VT %d.\n", map.console);
+		GGIDPRINT_MISC("display-fbdev: Using VT %d.\n", map.console);
 	} else {
 		perror("display-fbdev: ioctl(VT_GETSTATE) failed");
 		close(fd);
@@ -145,7 +145,7 @@ char *determine_default_FB(ggi_visual *vis)
 
 	if (fb >= 32) {
 		/* not found */
-		DPRINT_MISC("display-fbdev: Could not find a framebuffer "
+		GGIDPRINT_MISC("display-fbdev: Could not find a framebuffer "
 			"device with read permission.\n");
 		return "/dev/fb0";
 	}
@@ -162,7 +162,7 @@ char *determine_default_FB(ggi_visual *vis)
 
 	sprintf(devname, "/dev/fb%d", map.framebuffer);
 
-	DPRINT_MISC("display-fbdev: Determined VT %d is on FB %d\n",
+	GGIDPRINT_MISC("display-fbdev: Determined VT %d is on FB %d\n",
 		    map.console, map.framebuffer);
 
 	return devname;
@@ -176,7 +176,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 {
 	fbdev_hook *priv;
 
-	DPRINT("display-fbdev: GGIdlinit start.\n");
+	GGIDPRINT("display-fbdev: GGIdlinit start.\n");
 
 	LIBGGI_PRIVATE(vis) = priv = _ggi_malloc(sizeof(fbdev_hook));
 	
@@ -320,7 +320,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 	/* Register cleanup handler */
 	ggRegisterCleanup((ggcleanup_func *)do_cleanup, vis);
 
-	DPRINT("display-fbdev: GGIdlinit success.\n");
+	GGIDPRINT("display-fbdev: GGIdlinit success.\n");
 
 	return GGI_DL_OPDISPLAY;
 }

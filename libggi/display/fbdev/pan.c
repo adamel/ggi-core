@@ -65,12 +65,12 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 
 	if ((ff->fix.xpanstep == 0) && (ff->fix.ypanstep == 0) &&
 	    (ff->fix.ywrapstep == 0)) {
-		DPRINT("display-fbdev: panning not supported.\n");
+		GGIDPRINT("display-fbdev: panning not supported.\n");
 		return -1;
 	}
 	
 	if ((x < 0) || (y < 0) || (x > max_x) || (y > max_y)) {
-		DPRINT("display-fbdev: panning out of range:"
+		GGIDPRINT("display-fbdev: panning out of range:"
 			"(%d,%d) > (%d,%d)\n", x, y, max_x, max_y);
 		return -1;
 	}
@@ -88,7 +88,7 @@ int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 	err = ioctl(LIBGGI_FD(vis), FBIOPAN_DISPLAY, &ff->var); 
 	
 	if (err) {
-		DPRINT("display-fbdev: PAN_DISPLAY failed.\n");
+		GGIDPRINT("display-fbdev: PAN_DISPLAY failed.\n");
 		return err;
 	}
 

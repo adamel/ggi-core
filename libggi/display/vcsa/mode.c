@@ -66,7 +66,7 @@ int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 		return err;
 	}
 
-	DPRINT_MODE("display-vcsa: setmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-vcsa: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -87,7 +87,7 @@ int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 			return -1;
 		}
 
-		DPRINT_LIBS("Success in loading %s (%s)\n", libname, libargs);
+		GGIDPRINT_LIBS("Success in loading %s (%s)\n", libname, libargs);
 	}
 
 	/* setup drawing primitives */
@@ -109,7 +109,7 @@ int GGI_vcsa_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
-	DPRINT_MODE("display-vcsa: setmode Success.\n");
+	GGIDPRINT_MODE("display-vcsa: setmode Success.\n");
 
 	return 0;
 }
@@ -128,7 +128,7 @@ int GGI_vcsa_checkmode(ggi_visual *vis, ggi_mode *mode)
 	int err;
 
 	
-	DPRINT_MODE("display-vcsa: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-vcsa: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -198,7 +198,7 @@ int GGI_vcsa_checkmode(ggi_visual *vis, ggi_mode *mode)
 		err--;
 	}
 		
-	DPRINT_MODE("display-vcsa: result %d %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-vcsa: result %d %dx%d#%dx%dF%d[0x%02x]\n",
 			err, mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -207,7 +207,7 @@ int GGI_vcsa_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 int GGI_vcsa_getmode(ggi_visual *vis, ggi_mode *mode)
 {
-	DPRINT_MODE("display-vcsa: getmode\n");
+	GGIDPRINT_MODE("display-vcsa: getmode\n");
 	
 	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 

@@ -56,7 +56,7 @@ int GGIdlinit(ggi_visual *vis, const char *args,void *argptr)
 		return GGI_DL_ERROR;
 	}
 
-	DPRINT("display-file: coming up (filename='%s').\n", args);
+	GGIDPRINT("display-file: coming up (filename='%s').\n", args);
 	
 	LIBGGI_PRIVATE(vis) = ff = _ggi_malloc(sizeof(FileHook));
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
@@ -117,7 +117,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	FileHook *ff = FILE_PRIV(vis);
 
-	DPRINT("display-file: going down.\n");
+	GGIDPRINT("display-file: going down.\n");
 	
 	if (ff->fb_ptr != NULL) {
 		GGI_file_resetmode(vis);

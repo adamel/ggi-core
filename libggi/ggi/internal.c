@@ -134,7 +134,7 @@ int _ggi_match_palette(ggi_color *pal, int pal_len, ggi_color *col)
 		}
 	}
 
-	DPRINT_COLOR("match-color: %02x%02x%02x -> %02x%02x%02x (%d).\n",
+	GGIDPRINT_COLOR("match-color: %02x%02x%02x -> %02x%02x%02x (%d).\n",
 		     col->r >> 8, col->g >> 8, col->b >> 8,
 		     pal[closest].r >> 8, pal[closest].g >> 8,
 		     pal[closest].b >> 8, closest);

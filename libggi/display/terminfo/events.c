@@ -40,7 +40,7 @@
 
 static int translate_key(int key, uint32 *modifiers)
 {
-	DPRINT("terminfo: TRANSLATEKEY %04x\n", key);
+	GGIDPRINT("terminfo: TRANSLATEKEY %04x\n", key);
 
 	*modifiers = 0;
 
@@ -305,9 +305,9 @@ ggi_event_mask GGI_terminfo_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 	ggi_event_mask evmask;
 
 if (t==NULL) {
-	DPRINT("GGI_terminfo_eventpoll(%p,0x%.8x,NULL)\n",vis,mask);
+	GGIDPRINT("GGI_terminfo_eventpoll(%p,0x%.8x,NULL)\n",vis,mask);
 } else {
-	DPRINT("GGI_terminfo_eventpoll(%p,0x%.8x,{%d,%d})\n",vis,mask,t->tv_sec,t->tv_usec);
+	GGIDPRINT("GGI_terminfo_eventpoll(%p,0x%.8x,{%d,%d})\n",vis,mask,t->tv_sec,t->tv_usec);
 }
 
 	evmask = _ggiEvQueueSeen(vis, mask);

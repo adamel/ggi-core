@@ -78,7 +78,7 @@ int GGI_X_flush(ggi_visual *vis, int tryflag)
 
 	if (tryflag == 0) {
 		if (ggTryLock(xhook->XLibLock) != 0) {
-			DPRINT_MISC("TRYLOCK fail!\n");
+			GGIDPRINT_MISC("TRYLOCK fail!\n");
 			return 0;
 		}
 	} else {

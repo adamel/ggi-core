@@ -49,24 +49,151 @@ extern int _ggiDebugSync;
 
 #define GGIDEBUG_ALL	0xffffffff
 
-#ifndef __GNUC__
-#define DPRINT_MODE	DPRINT
-#define DPRINT_COLOR	DPRINT
-#define DPRINT_DRAW	DPRINT
-
-#else /* !__GNUC__ */
+#ifdef __GNUC__
 
 #ifdef DEBUG
-#define DPRINT_MODE(form,args...)   if (_ggiDebugState & GGIDEBUG_MODE) { ggDPrintf(_ggiDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_COLOR(form,args...)  if (_ggiDebugState & GGIDEBUG_COLOR) { ggDPrintf(_ggiDebugSync,__FILE__,__LINE__,form, ##args); }
-#define DPRINT_DRAW(form,args...)   if (_ggiDebugState & GGIDEBUG_DRAW) { ggDPrintf(_ggiDebugSync,__FILE__,__LINE__,form, ##args); }
+#define GGIDPRINT(form,args...)	    if (_ggiDebugState) { ggDPrintf(_ggiDebugSync,"LibGGI",form, ##args); }
+#define GGIDPRINT_CORE(form,args...)   if (_ggiDebugState & GGIDEBUG_CORE) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
+#define GGIDPRINT_MODE(form,args...)   if (_ggiDebugState & GGIDEBUG_MODE) { ggDPrintf(_ggiDebugSync,form, ##args); }
+#define GGIDPRINT_COLOR(form,args...)  if (_ggiDebugState & GGIDEBUG_COLOR) { ggDPrintf(_ggiDebugSync,form, ##args); }
+#define GGIDPRINT_DRAW(form,args...)   if (_ggiDebugState & GGIDEBUG_DRAW) { ggDPrintf(_ggiDebugSync,form, ##args); }
+#define GGIDPRINT_MISC(form,args...)   if (_ggiDebugState & GGIDEBUG_MISC) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
+#define GGIDPRINT_LIBS(form,args...)   if (_ggiDebugState & GGIDEBUG_LIBS) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
+#define GGIDPRINT_EVENTS(form,args...) if (_ggiDebugState & GGIDEBUG_EVENTS) { ggDPrintf(_ggiDebugSync,"LibGGI:",form, ##args); }
 #else /* DEBUG */
-#define DPRINT(form,args...)		do { } while (0)
-#define DPRINT_MODE(form,args...)	do { } while (0)
-#define DPRINT_COLOR(form,args...)	do { } while (0)
-#define DPRINT_DRAW(form,args...)	do { } while (0)
+#define GGIDPRINT(form,args...)		do{}while(0)
+#define GGIDPRINT_CORE(form,args...)	do{}while(0)
+#define GGIDPRINT_MODE(form,args...)	do{}while(0)
+#define GGIDPRINT_COLOR(form,args...)	do{}while(0)
+#define GGIDPRINT_DRAW(form,args...)	do{}while(0)
+#define GGIDPRINT_MISC(form,args...)	do{}while(0)
+#define GGIDPRINT_LIBS(form,args...)	do{}while(0)
+#define GGIDPRINT_EVENTS(form,args...)	do{}while(0)
 #endif /* DEBUG */
-#endif /* !__GNUC__ */
+
+#else /* __GNUC__ */
+
+static inline void GGIDPRINT(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GGIDPRINT_CORE(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_CORE) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GGIDPRINT_MODE(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_MODE) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GGIDPRINT_COLOR(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_COLOR) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GGIDPRINT_DRAW(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_DRAW) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GGIDPRINT_MISC(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_MISC) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GGIDPRINT_LIBS(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_LIBS) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+static inline void GGIDPRINT_EVENTS(const char *form,...)
+{
+#ifdef DEBUG
+	if (_ggiDebugState & GGIDEBUG_EVENTS) {
+		va_list args;
+
+		fprintf(stderr, "LibGGI: ");
+		va_start(args, form);
+		vfprintf(stderr, form, args);
+		va_end(args);
+		if (_ggiDebugSync) fflush(stderr);
+	}
+#endif
+}
+
+#endif /* __GNUC__ */
 
 #ifdef DEBUG
 #define LIBGGI_ASSERT(x,str) \
@@ -79,9 +206,9 @@ extern int _ggiDebugSync;
 	fprintf(stderr,"LIBGGI:%s:%d: APPLICATION ERROR: %s\n",__FILE__,__LINE__,str); \
 	exit(1); \
 } }
-#else 
-#define LIBGGI_ASSERT(x,str)	do { } while (0)
-#define LIBGGI_APPASSERT(x,str)	do { } while (0)
+#else /* DEBUG */
+#define LIBGGI_ASSERT(x,str)	do{}while(0)
+#define LIBGGI_APPASSERT(x,str)	do{}while(0)
 #endif /* DEBUG */
 
 #endif /* _GGI_INTERNAL_DEBUG_H */

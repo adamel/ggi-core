@@ -92,14 +92,14 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 #endif
 	ggLock(vis->mutex);
 
-	DPRINT_MODE("ggiSetMode: trying (vis %dx%d virt %dx%d)\n",
+	GGIDPRINT_MODE("ggiSetMode: trying (vis %dx%d virt %dx%d)\n",
 		    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 	_ggiCheck4Defaults(tm);
                
 	memcpy(&oldmode, tm, sizeof(ggi_mode));
-	DPRINT_MODE("ggiSetMode: trying2 (vis %dx%d virt %dx%d)\n",
+	GGIDPRINT_MODE("ggiSetMode: trying2 (vis %dx%d virt %dx%d)\n",
 		tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
-	DPRINT_MODE("ggiSetMode: calling %p\n",vis->opdisplay->setmode);
+	GGIDPRINT_MODE("ggiSetMode: calling %p\n",vis->opdisplay->setmode);
 
 	retval=vis->opdisplay->setmode(vis,tm);
 
@@ -111,14 +111,14 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		int i;
 		ggi_color col;
 
-		DPRINT_CORE("ggiSetMode: set to frame 0, origin = {0,0}\n");
+		GGIDPRINT_CORE("ggiSetMode: set to frame 0, origin = {0,0}\n");
 		ggiSetDisplayFrame(vis, 0);
 		ggiSetReadFrame(vis, 0);
 		ggiSetOrigin(vis,0,0);
-		DPRINT_CORE("ggiSetMode: set GC\n");
+		GGIDPRINT_CORE("ggiSetMode: set GC\n");
 		/* Set clipping rectangle to the full (virtual) screen */
 		ggiSetGCClipping(vis,0,0,tm->virt.x,tm->virt.y);
-		DPRINT_CORE("ggiSetMode: success (vis %dx%d virt %dx%d)\n",
+		GGIDPRINT_CORE("ggiSetMode: success (vis %dx%d virt %dx%d)\n",
 			    tm->visible.x,tm->visible.y,tm->virt.x,tm->virt.y);
 		/* Set foreground and background to black */
 		col.r = 0;
@@ -128,14 +128,14 @@ int ggiSetMode(ggi_visual *vis,ggi_mode *tm)
 		ggiSetGCBackground(vis, ggiMapColor(vis, &col));
 		/* Clear frames to black */
 		for (i = 0; i < tm->frames; i++) {
-			DPRINT_CORE("ggiSetMode: fillscreen %d\n", i);
+			GGIDPRINT_CORE("ggiSetMode: fillscreen %d\n", i);
 			ggiSetWriteFrame(vis, i);
 			ggiFillscreen(vis);
 		}
 		ggiSetWriteFrame(vis, 0);
 	}
 
-	DPRINT_CORE("ggiSetMode: done!\n");
+	GGIDPRINT_CORE("ggiSetMode: done!\n");
 	ggUnlock(vis->mutex);
 
 	return retval;
@@ -150,7 +150,7 @@ int ggiCheckMode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPASSERT(vis != NULL, "ggiCheckMode: vis == NULL");
 	LIBGGI_APPASSERT(tm != NULL,  "ggiCheckMode: tm == NULL");
 
-	DPRINT_CORE("ggiCheckMode(%p, %p) called\n", vis, tm);
+	GGIDPRINT_CORE("ggiCheckMode(%p, %p) called\n", vis, tm);
 
 	_ggiCheck4Defaults(tm);
 	return vis->opdisplay->checkmode(vis,tm);
@@ -165,7 +165,7 @@ int ggiGetMode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPASSERT(vis != NULL, "ggiGetMode: vis != NULL");
 	LIBGGI_APPASSERT(tm != NULL,  "ggiGetMode: tm != NULL");
 
-	DPRINT_CORE("ggiGetMode(%p, %p) called\n", vis, tm);
+	GGIDPRINT_CORE("ggiGetMode(%p, %p) called\n", vis, tm);
 
 	return vis->opdisplay->getmode(vis,tm);
 }
@@ -180,7 +180,7 @@ int ggiSetTextMode(ggi_visual *vis,int cols,int rows,
 {
 	ggi_mode mode;
 	
-	DPRINT_CORE("ggiSetTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x) called\n",
+	GGIDPRINT_CORE("ggiSetTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x) called\n",
 		    cols, rows, vcols, vrows, fontsizex, fontsizey, type);
 	
 	mode.frames    = GGI_AUTO;
@@ -208,7 +208,7 @@ int ggiCheckTextMode(ggi_visual *vis,int cols,int rows,
 	int rc;
 	ggi_mode mode;
         
-	DPRINT_CORE("ggiCheckTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x, %p) called\n",
+	GGIDPRINT_CORE("ggiCheckTextMode(%p, %d, %d, %d, %d, %d, %d, 0x%x, %p) called\n",
 		    vis, cols, rows, vcols, vrows, fontsizex, fontsizey,
 		    type, md);
 	
@@ -234,7 +234,7 @@ int ggiSetGraphMode(ggi_visual *vis,int xsize,int ysize,
 		    int xvirtual,int yvirtual,ggi_graphtype type)
 {
 	ggi_mode mode;
-	DPRINT_CORE("ggiSetGraphMode(%p, %d, %d, %d, %d, 0x%x) called\n",
+	GGIDPRINT_CORE("ggiSetGraphMode(%p, %d, %d, %d, %d, 0x%x) called\n",
 		    vis, xsize, ysize, xvirtual, yvirtual, type);
 	
 	mode.frames    = GGI_AUTO;
@@ -259,7 +259,7 @@ int ggiCheckGraphMode(ggi_visual *visual,int xsize,int ysize,
 	int rc;
 	ggi_mode mode;
 	
-	DPRINT_CORE("ggiCheckGraphMode(%p, %d, %d, %d, %d, 0x%x, %p) called\n",
+	GGIDPRINT_CORE("ggiCheckGraphMode(%p, %d, %d, %d, %d, 0x%x, %p) called\n",
 		    visual, xsize, ysize, xvirtual, yvirtual, type, md);
 	
 	mode.frames    = GGI_AUTO;
@@ -284,7 +284,7 @@ int ggiSetSimpleMode(ggi_visual *vis, int xsize, int ysize, int frames,
 		     ggi_graphtype type)
 {
 	ggi_mode mode;
-	DPRINT_CORE("ggiSetSimpleMode(%p, %d, %d, %d, 0x%x) called\n",
+	GGIDPRINT_CORE("ggiSetSimpleMode(%p, %d, %d, %d, 0x%x) called\n",
 		    vis, xsize, ysize, frames, type);
 	
 	mode.frames    = frames;
@@ -307,7 +307,7 @@ int ggiCheckSimpleMode(ggi_visual *visual, int xsize, int ysize, int frames,
 	int rc;
 	ggi_mode mode;
 	
-	DPRINT_CORE("ggiCheckSimpleMode(%p, %d, %d, %d, 0x%x, %p) called\n",
+	GGIDPRINT_CORE("ggiCheckSimpleMode(%p, %d, %d, %d, 0x%x, %p) called\n",
 		    visual, xsize, ysize, frames, type, md);
 	
 	mode.frames    = frames;
@@ -455,7 +455,7 @@ int ggiParseMode(const char * s, ggi_mode * m)
 {
 	int depth;
 
-	DPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
+	GGIDPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
 
 	*m = _ggiDefaultMode;
 
@@ -599,7 +599,7 @@ int ggiParseMode(const char * s, ggi_mode * m)
 	int negative=0;  /* negative flag for positions */
 	int xposition=0;
 	int yposition=0;
-	DPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
+	GGIDPRINT_CORE("ggiParseMode(%p, %p) called\n", s, m);
 	*m = _ggiDefaultMode;
 #define SKIPSPACE   while ( (*s!='\000') && (isspace((int)*s)) ) s++;
 /* scan the integer from the string pointer s */

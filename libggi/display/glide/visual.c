@@ -62,7 +62,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	int on_linux_cons;
 	gii_input *inp;
 	
-	DPRINT("GLIDE-lib starting\n");
+	GGIDPRINT("GLIDE-lib starting\n");
 
 	if (args != NULL) {
 		currentcard = strtol(args, NULL, 0);

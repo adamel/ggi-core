@@ -38,7 +38,7 @@ static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 	int wantw=tm->visible.x, wanth=tm->visible.y;
 	for (i=0; gm[i].bpp != 0; i++) {
 		if (gm[i].gt != tm->graphtype) {
-			DPRINT("_GGIcheckonebpp, wanted: 0x%x, skipping 0x%x\n",
+			GGIDPRINT("_GGIcheckonebpp, wanted: 0x%x, skipping 0x%x\n",
 			       tm->graphtype,  gm[i].gt); 
 			continue;
 		}
@@ -56,7 +56,7 @@ static int _GGIcheckonebpp(ggi_visual *vis,ggi_mode *tm, ggi_modelistmode *gm)
 		      besth <= wanth)
 		     || wanth == GGI_AUTO
 		     || (besth >= wanth && gm[i].y >= wanth))) {
-			DPRINT("_GGIcheckonebpp, best: %dx%d\n",
+			GGIDPRINT("_GGIcheckonebpp, best: %dx%d\n",
 			       gm[i].x, gm[i].y);
 			bestw = gm[i].x;
 			besth = gm[i].y;

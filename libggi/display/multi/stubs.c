@@ -109,7 +109,7 @@ void GGI_multi_gcchanged(ggi_visual *vis, int mask)
 	MultiHook *mm = LIBGGI_PRIVATE(vis);
 	MultiVis *cur;
 
-	DPRINT("display-multi: GCCHANGED %d\n", mask);
+	GGIDPRINT("display-multi: GCCHANGED %d\n", mask);
 
 	for (cur=mm->vis_list; cur != NULL; cur=cur->next) {
 

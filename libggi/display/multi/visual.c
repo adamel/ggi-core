@@ -71,7 +71,7 @@ int GGIdlinit(ggi_visual *vis,const char *args,void *argptr)
 		
 		cur = _ggi_malloc(sizeof(MultiVis));
 
-		DPRINT("display-multi: opening sub #%d: %s\n",
+		GGIDPRINT("display-multi: opening sub #%d: %s\n",
 			mm->vis_num+1, target);
 
 		cur->vis = ggiOpen(target, NULL);

@@ -56,10 +56,10 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		}
 	}
 
-	DPRINT_MISC("X-target wants display %s\n", args);
+	GGIDPRINT_MISC("X-target wants display %s\n", args);
 	disp = XOpenDisplay(args);
 	if (disp == NULL) return GGI_DL_ERROR;
-	DPRINT_MISC("X: has display %s\n", args);
+	GGIDPRINT_MISC("X: has display %s\n", args);
 
 	if ((lock = ggLockCreate()) == NULL) {
 		XCloseDisplay(disp);
@@ -77,7 +77,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	priv->XLibLock = lock;
 
 	priv->screen = DefaultScreen(priv->display);
-	DPRINT_MISC("X: has screen %d\n", priv->screen);
+	GGIDPRINT_MISC("X: has screen %d\n", priv->screen);
 
 	/* Get size of root window */
 	{
@@ -96,11 +96,11 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	if (x_options[0].result[0] != 'n') {
 		priv->wintype = GGIX_ROOT;
-		DPRINT_MISC("X: using root window\n");
+		GGIDPRINT_MISC("X: using root window\n");
 	} else if (x_options[1].result[0] != 'n') {
 		priv->wintype = GGIX_WIN;
 		priv->window = strtol(x_options[1].result, NULL, 0);
-		DPRINT_MISC("X: using window id 0x%x\n", priv->window);
+		GGIDPRINT_MISC("X: using window id 0x%x\n", priv->window);
 	} else {
 		priv->wintype = GGIX_NORMAL;
 	}
@@ -124,7 +124,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 		args.wait = 1;
 		
 		if ((inp = giiOpen("xwin", &args, NULL)) == NULL) {
-			DPRINT_MISC("Unable to open xwin inputlib\n");
+			GGIDPRINT_MISC("Unable to open xwin inputlib\n");
 			GGIdlcleanup(vis);
 			return GGI_DL_ERROR;
 		}
@@ -136,7 +136,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 
 	LIBGGI_GC(vis) = _ggi_malloc(sizeof(ggi_gc));
 
-	DPRINT("X-lib fully up.\n");
+	GGIDPRINT("X-lib fully up.\n");
 
 	return GGI_DL_OPDISPLAY;
 }

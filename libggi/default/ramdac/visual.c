@@ -45,7 +45,7 @@ int GGIdlinit(ggi_visual *vis, const char *version,void *argptr)
 {
 	int err;
 
-	DPRINT("generic-ramdac: Init.\n");
+	GGIDPRINT("generic-ramdac: Init.\n");
 
 	vis->palette=_ggi_malloc(256*sizeof(ggi_color));
 

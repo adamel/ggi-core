@@ -132,9 +132,9 @@ static int _GGIbasiccheck(ggi_visual *vis, ggi_mode *tm, XVisualInfo *vinfo)
 		    vinfo);
 	defgt = GT_CONSTRUCT(vinfo->depth, _class2scheme(vinfo->class), bpp);
 	
-	DPRINT_MODE("_GGIbasiccheck: defgt = 0x%x, tmgt = 0x%x\n",
+	GGIDPRINT_MODE("_GGIbasiccheck: defgt = 0x%x, tmgt = 0x%x\n",
 		    defgt, tm->graphtype);
-	DPRINT_MODE("Default visual -  ID: 0x%x, depth: %d, class: %d\n",
+	GGIDPRINT_MODE("Default visual -  ID: 0x%x, depth: %d, class: %d\n",
 		    vinfo->visualid,
 		    vinfo->depth,
 		    vinfo->class);
@@ -173,8 +173,8 @@ static int _GGIbasiccheck(ggi_visual *vis, ggi_mode *tm, XVisualInfo *vinfo)
 		tm->graphtype = GT_CONSTRUCT(vinfo->depth,
 					     _class2scheme(vinfo->class),
 					     size);
-		DPRINT_MODE("_GGIbasiccheck: gt = 0x%x\n", tm->graphtype);
-		DPRINT_MODE("Visual -  ID: 0x%x, depth: %d, class: %d\n",
+		GGIDPRINT_MODE("_GGIbasiccheck: gt = 0x%x\n", tm->graphtype);
+		GGIDPRINT_MODE("Visual -  ID: 0x%x, depth: %d, class: %d\n",
 			    vinfo->visualid,
 			    vinfo->depth,
 			    vinfo->class);
@@ -310,7 +310,7 @@ static int _GGIdomode(ggi_visual *vis)
 			/* In our special case, fail is always fatal. */
 			return err;
 		} else {
-			DPRINT_LIBS("X: GGIsetmode: success in loading %s (%s)\n",sugname,args);
+			GGIDPRINT_LIBS("X: GGIsetmode: success in loading %s (%s)\n",sugname,args);
 		}
 	}
 
@@ -451,7 +451,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 				priv->visual.visual, 0, NULL);
 		}
 	}
-	DPRINT_MODE("X: has window 0x%x\n", priv->window);
+	GGIDPRINT_MODE("X: has window 0x%x\n", priv->window);
 
 	if (priv->wintype == GGIX_NORMAL) {
 		XSizeHints hint;
@@ -472,7 +472,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 				       None, NULL, 0, &hint);
 		XResizeWindow(priv->display, priv->window,
 			      tm->visible.x, tm->visible.y);
-		DPRINT_MODE("X: Resize\n");
+		GGIDPRINT_MODE("X: Resize\n");
 	}
 
 #ifdef GGI_X_TARGET
@@ -480,7 +480,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 	if (priv->have_shm) {
 		for(i = 0; i<tm->frames; i++) {
 			void *fbaddr;
-			DPRINT_MODE("X: Creating shm image #%d\n", i);
+			GGIDPRINT_MODE("X: Creating shm image #%d\n", i);
 			
 			priv->ximage = XShmCreateImage(
 				priv->display, vinfo.visual, 
@@ -501,7 +501,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 			priv->shminfo[i].readOnly = False;
 	
-			DPRINT_MODE("X: shmat success at %p.\n", fbaddr);
+			GGIDPRINT_MODE("X: shmat success at %p.\n", fbaddr);
 
 			/* Check if XShm is available */
 			ggLock(_ggi_global_lock); /* Entering protected 
@@ -523,11 +523,11 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 				}
 				priv->shminfo[i].shmid = -1;
 				priv->have_shm = 0;
-				DPRINT_MODE("X: XShmAttach failed - trying without shm\n");
+				GGIDPRINT_MODE("X: XShmAttach failed - trying without shm\n");
 				break;
 			} else {
 				shmctl(priv->shminfo[i].shmid, IPC_RMID, 0);
-				DPRINT_MODE("X: ShmImage #%d allocated\n", i);
+				GGIDPRINT_MODE("X: ShmImage #%d allocated\n", i);
 				priv->ximage_list[i] = priv->ximage;
 			}
 			ggUnlock(_ggi_global_lock); /* Exiting protected
@@ -542,7 +542,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 			void *fbaddr = _ggi_malloc((tm->virt.x * tm->virt.y
 						    * GT_SIZE(tm->graphtype)
 						    + 7) / 8);
-			DPRINT_MODE("X: Buffer allocated %p\n", fbaddr);
+			GGIDPRINT_MODE("X: Buffer allocated %p\n", fbaddr);
 
 			priv->ximage_list[i] = XCreateImage(
 				priv->display, vinfo.visual, vinfo.depth,
@@ -552,7 +552,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 				tm->virt.x, tm->virt.y, /* size */
 				8,	 /* bitmap_pad*/
 				0);
-			DPRINT_MODE("X: Image #%d allocated\n", i);
+			GGIDPRINT_MODE("X: Image #%d allocated\n", i);
 		}
 	}
 	/* Set up directbuffers */
@@ -588,12 +588,12 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 		if (priv->gc) XFreeGC(priv->display, priv->gc);
 		priv->gc = XCreateGC(priv->display, priv->window, 0, 0);
-		DPRINT_MODE("X GC allocated.\n");
+		GGIDPRINT_MODE("X GC allocated.\n");
 		
 		XSync(priv->display, 0);
 
 		if (priv->wintype == GGIX_NORMAL) {
-			DPRINT_MODE("X: About to map\n");
+			GGIDPRINT_MODE("X: About to map\n");
 			/* Map window. */
 			XSelectInput(priv->display, priv->window,
 				     ExposureMask);
@@ -601,7 +601,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 
 			/* Wait for window to become mapped */
 			XNextEvent (priv->display, &event);
-			DPRINT_MODE("X: Window Mapped\n");
+			GGIDPRINT_MODE("X: Window Mapped\n");
 			
 			/* Select input events to listen for */
 			XSelectInput(priv->display, priv->window, 
@@ -633,7 +633,7 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 #ifdef GGI_XLIB_TARGET
 		if (priv->tempgc) XFreeGC(priv->display, priv->tempgc);
 		priv->tempgc = XCreateGC(priv->display, priv->window, 0, 0);
-		DPRINT_MODE("X-lib temp GC allocated.\n");
+		GGIDPRINT_MODE("X-lib temp GC allocated.\n");
 
 		/* Turn on backing store */
 		attrib.backing_store = Always;
@@ -670,14 +670,14 @@ int GGI_X_setmode(ggi_visual *vis, ggi_mode *tm)
 		priv->cmap_first=256;
 		priv->cmap_last=0;
 		 
-		DPRINT_MODE("X: copied default colormap into private colormap (%x)\n",
+		GGIDPRINT_MODE("X: copied default colormap into private colormap (%x)\n",
 			    priv->cmap);
 	}
 
 	ggUnlock(priv->XLibLock);
 
 	GGI_X_flush(vis, 1);
-	DPRINT_MODE("X: Flush\n");
+	GGIDPRINT_MODE("X: Flush\n");
 	
 	memcpy(LIBGGI_MODE(vis),tm,sizeof(ggi_mode));
 

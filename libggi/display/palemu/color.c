@@ -36,7 +36,7 @@ int GGI_palemu_setpalvec(ggi_visual *vis, int start, int len, ggi_color *colorma
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
-	DPRINT("display-palemu: SetPalVec(%d,%d)\n", start, len);
+	GGIDPRINT("display-palemu: SetPalVec(%d,%d)\n", start, len);
 	
 	if (start == GGI_PALETTE_DONTCARE) {
 		start = 0;

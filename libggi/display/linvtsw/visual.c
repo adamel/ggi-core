@@ -103,7 +103,7 @@ send_expose_event(ggi_visual *vis)
 
 	giiEventSend(vis->input, &ev);
 
-	DPRINT_EVENTS("linvtsw: EXPOSE sent.\n");
+	GGIDPRINT_EVENTS("linvtsw: EXPOSE sent.\n");
 }
 
 
@@ -120,7 +120,7 @@ switching_handler(int signo)
 	priv = LINVTSW_PRIV(vtvisual);
 	
 	if (priv->vt_switched_away) {
-		DPRINT_MISC("acquire_vt START\n");
+		GGIDPRINT_MISC("acquire_vt START\n");
 
 		/* Acknowledge the VT */
 		ioctl(priv->vtfd, VT_RELDISP, VT_ACKACQ);
@@ -137,9 +137,9 @@ switching_handler(int signo)
 
 		priv->vt_switched_away = 0;
 
-		DPRINT_MISC("acquire_vt DONE\n");
+		GGIDPRINT_MISC("acquire_vt DONE\n");
 	} else {
-		DPRINT_MISC("release_vt START\n");
+		GGIDPRINT_MISC("release_vt START\n");
 
 		priv->vt_switched_away = 1;
 	
@@ -152,7 +152,7 @@ switching_handler(int signo)
 
 		if (priv->vthandling.dohalt) {
 			/* Suspend program until we get switched back */
-			DPRINT_MISC("release_vt SUSPEND\n");
+			GGIDPRINT_MISC("release_vt SUSPEND\n");
 
 			sigprocmask(SIG_SETMASK, &oldset, NULL);
 			while (priv->vt_switched_away) {
@@ -161,7 +161,7 @@ switching_handler(int signo)
 				pause();
 			}
 		}
-		DPRINT_MISC("release_vt DONE\n");
+		GGIDPRINT_MISC("release_vt DONE\n");
 	}
 
 	sigprocmask(SIG_SETMASK, &oldset, NULL);
@@ -236,7 +236,7 @@ vtswitch_open(ggi_visual *vis)
 		}
 	}
 
-	DPRINT_MISC("L/vtswitch: Using VT %d.\n", priv->vthandling.vtnum);
+	GGIDPRINT_MISC("L/vtswitch: Using VT %d.\n", priv->vthandling.vtnum);
 	
 	if (priv->vthandling.onconsole) {
 		/* Disable normal text on the console */
@@ -265,7 +265,7 @@ vtswitch_open(ggi_visual *vis)
 		return -1;
 	}
 	
-	DPRINT_MISC("L/vtswitch: open OK.\n");
+	GGIDPRINT_MISC("L/vtswitch: open OK.\n");
 
 	return 0;
 }
@@ -292,7 +292,7 @@ vtswitch_close(ggi_visual *vis)
 		priv->vtfd = -1;
 	}
 
-	DPRINT_MISC("L/vtswitch: close OK.\n");
+	GGIDPRINT_MISC("L/vtswitch: close OK.\n");
 }
 
 int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)

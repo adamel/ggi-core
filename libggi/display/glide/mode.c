@@ -188,12 +188,12 @@ res2glideres(struct glide_hooks *priv, ggi_mode *mode,
 	for (i = 0; glide_resolutions[i].x != 0; i++) {
 		if (glide_resolutions[i].x * glide_resolutions[i].y * 4
 		    > priv->fbmem) {
-			DPRINT_MODE("res2glideres: breaking on nomem\n");
+			GGIDPRINT_MODE("res2glideres: breaking on nomem\n");
 			break;
 		}
 		if (glide_resolutions[i].y * GGIGLIDE_MINFREQ
 		    > priv->maxhfreq * 1000) {
-			DPRINT_MODE("res2glideres: breaking on highfreq\n");
+			GGIDPRINT_MODE("res2glideres: breaking on highfreq\n");
 			break;
 		}
 			
@@ -242,11 +242,11 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 		grSstWinClose();
 	}
 	
-	DPRINT_MODE("resolution: 0x%02x, freq: 0x%02x\n", resolution, freq);
+	GGIDPRINT_MODE("resolution: 0x%02x, freq: 0x%02x\n", resolution, freq);
 	if (grSstWinOpen(0, resolution, freq,
 			 GR_COLORFORMAT_ABGR, GR_ORIGIN_UPPER_LEFT, 2, 0)
 	    != FXTRUE) {
-		DPRINT_MODE("FAIL!!!");
+		GGIDPRINT_MODE("FAIL!!!");
 		return -1;
 	}
 
@@ -315,7 +315,7 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 				"%s (%s) library\n", libname, libargs);
 			return -1;
 		}
-		DPRINT ("Success in loading %s (%s)\n", libname, libargs);
+		GGIDPRINT ("Success in loading %s (%s)\n", libname, libargs);
 	}
 	
 	/* Drawing functions */

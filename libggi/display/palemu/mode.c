@@ -87,7 +87,7 @@ static int do_dbstuff(ggi_visual *vis)
 	ph->fb_size = ph->frame_size * LIBGGI_MODE(vis)->frames;
 	ph->fb_ptr  = malloc(ph->fb_size);
 	
-	DPRINT_MODE("display-palemu: fb=%p size=%d frame=%d\n", 
+	GGIDPRINT_MODE("display-palemu: fb=%p size=%d frame=%d\n", 
 		ph->fb_ptr, ph->fb_size, ph->frame_size);
 
 	if (ph->fb_ptr == NULL) {
@@ -160,7 +160,7 @@ static int do_setmode(ggi_visual *vis)
 			return -1;
 		}
 
-		DPRINT("Success in loading %s (%s)\n", libname, libargs);
+		GGIDPRINT("Success in loading %s (%s)\n", libname, libargs);
 	}
 
 
@@ -217,12 +217,12 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	int err;
 
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
-		DPRINT_MODE("display-palemu: vis/mode == NULL\n");
+		GGIDPRINT_MODE("display-palemu: vis/mode == NULL\n");
 		return -1;
 	}
 	
 
-	DPRINT_MODE("display-palemu: setmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-palemu: setmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -243,11 +243,11 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	ph->mode.frames  = 1;
 
 	if ((err = do_setmode(vis)) != 0) {
-		DPRINT_MODE("display-palemu: setmode failed (%d).\n", err);
+		GGIDPRINT_MODE("display-palemu: setmode failed (%d).\n", err);
 		return err;
 	}
 
-	DPRINT_MODE("display-palemu: Attempting to setmode on parent "
+	GGIDPRINT_MODE("display-palemu: Attempting to setmode on parent "
 		"visual...\n");
 
 	if ((err = _ggi_palemu_Open(vis)) != 0) {
@@ -256,7 +256,7 @@ int GGI_palemu_setmode(ggi_visual *vis, ggi_mode *mode)
 	
 	MANSYNC_cont(vis);
 
-	DPRINT_MODE("display-palemu: setmode succeeded.\n");
+	GGIDPRINT_MODE("display-palemu: setmode succeeded.\n");
 
 	return 0;
 }
@@ -265,7 +265,7 @@ int GGI_palemu_resetmode(ggi_visual *vis)
 {
 	PalemuHook *ph = PALEMU_PRIV(vis);
 
-	DPRINT("display-palemu: GGIresetmode(%p)\n", vis);
+	GGIDPRINT("display-palemu: GGIresetmode(%p)\n", vis);
 
 	if (ph->fb_ptr != NULL) {
 
@@ -290,11 +290,11 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 
 
 	if ((vis == NULL) || (mode == NULL)) {
-		DPRINT_MODE("display-palemu: vis/mode == NULL\n");
+		GGIDPRINT_MODE("display-palemu: vis/mode == NULL\n");
 		return -1;
 	}
 
-	DPRINT_MODE("display-palemu: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-palemu: checkmode %dx%d#%dx%dF%d[0x%02x]\n",
 			mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -381,7 +381,7 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	
-	DPRINT_MODE("display-palemu: result %d %dx%d#%dx%dF%d[0x%02x]\n",
+	GGIDPRINT_MODE("display-palemu: result %d %dx%d#%dx%dF%d[0x%02x]\n",
 			err, mode->visible.x, mode->visible.y,
 			mode->virt.x, mode->virt.y, 
 			mode->frames, mode->graphtype);
@@ -391,11 +391,11 @@ int GGI_palemu_checkmode(ggi_visual *vis, ggi_mode *mode)
 int GGI_palemu_getmode(ggi_visual *vis, ggi_mode *mode)
 {
 	if ((vis == NULL) || (mode == NULL) || (LIBGGI_MODE(vis) == NULL)) {
-		DPRINT_MODE("display-palemu: vis/mode == NULL\n");
+		GGIDPRINT_MODE("display-palemu: vis/mode == NULL\n");
 		return -1;
 	}
 	
-	DPRINT_MODE("display-palemu: getmode.\n");
+	GGIDPRINT_MODE("display-palemu: getmode.\n");
 
 	memcpy(mode, LIBGGI_MODE(vis), sizeof(ggi_mode));
 

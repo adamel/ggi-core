@@ -36,7 +36,7 @@
 
 int GGI_lin4_fillscreen(ggi_visual *vis)
 {
-	DPRINT("fillscreen: fb=%p, fg=0x%.2x, width=%d, height=%d\n",
+	GGIDPRINT("fillscreen: fb=%p, fg=0x%.2x, width=%d, height=%d\n",
 	       LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),
 	       LIBGGI_VIRTX(vis),LIBGGI_VIRTY(vis));
 	memset(LIBGGI_CURWRITE(vis),LIBGGI_GC_FGCOLOR(vis),

@@ -36,7 +36,7 @@ int GGI_monotext_setpalvec(ggi_visual *vis, int start, int len, ggi_color *color
 {
 	MonotextHook *mt = LIBGGI_PRIVATE(vis);
 
-	DPRINT("display-monotext: SetPalVec(%d,%d)\n", start, len);
+	GGIDPRINT("display-monotext: SetPalVec(%d,%d)\n", start, len);
 	
 	if (start == GGI_PALETTE_DONTCARE) {
 		start = 0;
