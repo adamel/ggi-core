@@ -1,0 +1,153 @@
+.TH LIBGGI 7 "January 1999" "GGI" "GGI User Documentation"
+.SH NAME
+libggi \- fast, simple, small and flexible user-space graphics library
+.SH DESCRIPTION
+.PP
+LibGGI is a fast, simple, small and flexible user-space graphics library. It
+attempts to abstract the many different graphics output systems existing
+under Unix (and in the future, other platforms).  The support for all of
+these different types of displays and hardware are provided by
+dynamically-loaded mini-libraries.
+.PP
+LibGGI can transparently (to the LibGGI-using application) display graphics
+on an X window, under SVGAlib, fbcon, or glide. Then there are some other
+`targets' thrown in for fun, such as `multi' to display simultaneously on
+multiple displays at once, and `tile' to tile your display to different
+monitors.
+.PP
+LibGGI supports acceleration of graphics primitives where possible.
+.PP
+LibGGI is a very generic piece of software, that will run on about every
+platform that has remotely heard of POSIX (ports to other systems such as
+Win32 are underway) and on many display subsystems.
+.SH ENVIRONMENT VARIABLES AFFECTING LIBGGI BEHAVIOR
+.TP
+.B DISPLAY
+If set, assumes you want to use the X target. Can be 
+overriden by the \fBGGI_DISPLAY\fR variable.
+.TP
+.B GGI_DISPLAY
+Default target to use.
+
+Format: <target>[:<targetargs>]
+
+If neither this or \fBDISPLAY\fR is set targets are tried in the
+following order: fbdev, svga, aa
+.TP
+.B GGI_INPUT_<targetname>
+Specify extra input sources for visuals using
+<targetname>.
+
+Format: <input>[:<inputargs>]
+
+Multiple inputs can be specified using the notation:
+(<i1>):(<i2>):(<i3>) etc...
+.TP
+.B GGI_INPUT
+Specify extra input sources for all other visuals.
+Same format as above.
+.TP
+.B GGI_FILTER_<targetname> and \fBGGI_FILTER\fR
+Same as above but specifies input filters for targets.
+.TP
+.B GGI_DEFMODE
+The default mode for LibGGI to use. When \fBGGI_AUTO\fR or
+.TP
+.B GT_AUTO
+are specified in a mode setting call they will be replaced
+with values from \fBGGI_DEFMODE\fR before calling the target's
+setmode function.
+
+.RB "Format: " "size virt dpp frames graphtype"
+.RS
+.TP
+.B size
+['S'] X 'x' Y [ 'x' depth ]
+.TP
+.B virt
+\(aqV' X 'x' Y
+.TP
+.B dpp
+\(aqD' X 'x' Y
+.TP
+.B frames
+\(aqF' frames
+.TP
+.B graphtype
+\(aq[' scheme depth '/' size ']'  |  scheme depth
+.TP
+.B scheme
+\(aqC' | 'P' | 'K' | 'T'
+.RE
+
+All parameters can be specified in any order. Anything and
+Everything (!) can be omitted, all ommitted values default
+to GGI_AUTO (and GT_AUTO for the graphtype). Whitespace
+and '.' symbols ignored.  Case insensitive.
+
+Examples include:
+
+.RS
+.IP 640x480
+just a visible size
+.IP 640x480V640x960
+same size, but double-height virtual screen
+.IP V1024x768
+only virtual size defined
+.IP 80x40[T]
+(default-bitsized) text mode with 80x40 characters
+.IP Vx100[T]
+text mode with 100 virtual lines
+.IP 640x400[8]
+640x400 at 8 bits per pixel
+.IP 640x400[GT_8BIT]
+same as above, but palettized
+.IP 320x200x15
+320x200 with 32768 colors
+.IP 320x200[C15]
+320x200 with 32768 colors (hicolor)
+.IP 320x200[C/16]
+320x200 with 16 bit pixels (also hicolor)
+.IP 320x200[C24/32]
+320x200, 32 bit pixels, 16777216 colors (truecolor)
+.IP 320x200[GT_32BIT]
+same as above
+.RE
+.TP
+.B GGI_DEBUG
+Debug level for LibGGI:
+.RS
+.IP "0 or unset"
+debug output is off; debugging is off
+.IP 255
+all debug output is on
+.PP
+You may also 'or' any of the following together:
+.IP 2
+debug core
+.IP 4
+debug mode setting
+.IP 8
+debug color handling
+.IP 16
+debug drawing
+.IP 32
+misc debugging output
+.IP 64
+debug dynamic library handling
+.IP 128
+debug event handling
+.RE
+.TP
+.B GGI_DEBUGSYNC
+Turn on synchronous debug output. Flush the output buffers
+before returning from DPRINT calls.
+.TP
+.B FRAMEBUFFER
+Specifies which device file the fbdev target should use.
+
+.PP
+.BR "GGI_FBDEV_OPTIONS" ", " "GGI_TRUEEMU_OPTIONS" ", " "GGI_PALEMU_OPTIONS" " and"
+.B "GGI_FILE_OPTIONS"
+are used to specify target specific options. See the file
+targets.txt for descriptions of those.
