@@ -110,6 +110,8 @@ setsig(int sig, void (*func)(int))
 	sigemptyset(&sa.sa_mask);
 	sigaction(sig, &sa, NULL);
 	
+	/* Make sure things like blocking select() are interrupted by the
+	   switch signal */
 	siginterrupt(sig, 1);
 }
 
@@ -167,30 +169,25 @@ switching_handler(int signo)
 
 		if (*priv->vthandling.autoswitch) {
 			release_vt(vtvisual);
-		}
+			if (*priv->vthandling.dohalt) {
+				/* Suspend program until switch back */
+				sigset_t tmpset = oldset;
 
-		if (*priv->vthandling.dohalt) {
-			/* Suspend program until we get switched back */
-#ifndef SA_NOMASK
-			sigset_t tmpset = oldset;
+				GGIDPRINT_MISC("release_vt SUSPEND\n");
 
-			sigdelset(&tmpset, SWITCHSIG);
-			sigprocmask(SIG_SETMASK, &tmpset, NULL);
-#else
-			sigprocmask(SIG_SETMASK, &oldset, NULL);
-#endif
-			GGIDPRINT_MISC("release_vt SUSPEND\n");
+				sigdelset(&tmpset, SWITCHSIG);
+				sigprocmask(SIG_SETMASK, &tmpset, NULL);
 
-			while (priv->vt_switched_away) {
-				/* Note: we rely on the acquire signal
-				   interrupting us  */
-				pause();
+				while (priv->vt_switched_away) {
+					/* Note: we rely on the acquire signal
+					   interrupting us  */
+					pause();
 				GGIDPRINT_MISC("release_vt INTERRUPTED\n");
+				}
 			}
 		}
 		GGIDPRINT_MISC("release_vt DONE\n");
 	}
-
 	sigprocmask(SIG_SETMASK, &oldset, NULL);
 }
 
