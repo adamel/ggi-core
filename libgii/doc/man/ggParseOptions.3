@@ -14,29 +14,28 @@ char *ggParseOpts(const char *str, gg_option *optlist, int count, int flag);
 .SH DESCRIPTION
 \fBggSystemOpts\fR is a front-end for various utilities to retrieve
 configuration information from configuration files/registries/etc
-present in the operating system environment.  What utility is used
-is determined by the first part of each of the strings in :p:'rls',
-which use a URL-like syntax.  Currently the only supported utility
-"basicfile://" is one that extracts an option value from some of 
-the more basic UNIX configuration file formats.  Each string in 
-:p:'rls' corresponds to the respective name/result pair in
-the array :p:'optlist' (\fBcount\fR indicates how many options are 
-being looked for.)  The general form of the strings in \fBrls\fR
-is "method://[rname]/[section]/[subsection]/config_optname",
-which looks for a variable named \fBconfig_optname\fR in the subsection
-named \fBsubsection\fR of the section named \fBsection\fR of the
-resource (usually a file name) named \fBrname\fR using the utility
-that corresponds to the \fBmethod\fR.
+present in the operating system environment.  What utility is used is
+determined by the first part of each of the strings in \fBrls\fR, which
+use a URL-like syntax.  Currently the only supported utility
+\fBbasicfile://\fR is one that extracts an option value from some of the
+more basic UNIX configuration file formats.  Each string in \fBrls\fR
+corresponds to the respective name/result pair in the array
+\fBoptlist\fR (\fBcount\fR indicates how many options are being looked
+for).  The general form of the strings in \fBrls\fR is
+\fBmethod://[rname]/[section]/[subsection]/config_optname\fR, which
+looks for a variable named \fBconfig_optname\fR in the subsection named
+\fBsubsection\fR of the section named \fBsection\fR of the resource
+(usually a file name) named \fBrname\fR using the utility that
+corresponds to the \fBmethod\fR.
 
-In the above any character (other than '0') may be substituted 
-for the slashes, to avoid conflict with resource, section, or 
-variable names The section/subsection parts may be omitted or more 
-subsections added as needed.  If a blank section is given before 
-the \fBconfig_optname\fR then all sections on the most specific 
-level will be searched (For example, to search for an option named 
-"useaccel" without respect to section globally in a file, one 
-would specify "basicfile:||/path/to/file||useaccel" in the :p:'rls' 
-string.)
+In the above any character (other than \fB\0\fR) may be substituted for
+the slashes, to avoid conflict with resource, section, or variable
+names The section/subsection parts may be omitted or more subsections
+added as needed.  If a blank section is given before the
+\fBconfig_optname\fR then all sections on the most specific level will
+be searched (For example, to search for an option named "useaccel"
+without respect to section globally in a file, one would specify
+\fBbasicfile:||/path/to/file||useaccel\fR in the \fBrls\fR string.)
 
 \fBggParseOpts\fR parses a string \fBstr\fR of options in LibGG's option 
 format and places the results in the ".name" members of the \fBoptlist\fR.  

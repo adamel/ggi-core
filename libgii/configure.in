@@ -5,7 +5,7 @@ AC_PREREQ(2.13)
 
 AC_INIT(input/stdin/input.c)
 
-AM_INIT_AUTOMAKE([libgii],[0.9.0-cvs],[-])
+AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
 
 AM_MAINTAINER_MODE
 AM_DISABLE_STATIC
@@ -759,7 +759,7 @@ dnl Finally add some flags
 dnl _THREAD_SAFE is used instead of _REENTRANT on some systems
 CFLAGS="$CFLAGS -D_REENTRANT -D_THREAD_SAFE"
 
-if test "x$use_debug" = "xyes"; then
+if test "x$use_debug" != "xno"; then
   CFLAGS="$CFLAGS -DDEBUG"
   if test "x$ac_cv_prog_cc_g" = "xyes"; then
     CFLAGS="$CFLAGS -g"
@@ -772,24 +772,32 @@ if test "x$use_debug" = "xyes"; then
     CFLAGS="$CFLAGS -Wstrict-prototypes -Wswitch"
     CFLAGS="$CFLAGS -Wmissing-prototypes -Wreturn-type -Wshadow"
 
-    # Advanced warning flags
-    CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
-    CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
+    if test "x$use_debug" = "xrelease"; then
+      # Advanced warning flags
+      CFLAGS="$CFLAGS -Wnested-externs -Wredundant-decls"
+      CFLAGS="$CFLAGS -Werror-implicit-function-declaration"
 
-    # Buggy warning flag
-    # CFLAGS="$CFLAGS -Wconversion"
+      # Buggy warning flag
+      # CFLAGS="$CFLAGS -Wconversion"
 
-    # Super advanced (only used for building releases)
-    # CFLAGS="$CFLAGS -Werror"
+      # Super advanced (only used for building releases)
+      # CFLAGS="$CFLAGS -Werror"
+    fi
   fi
   elif test "$blah_prog_cc_is_icc" = "yes"; then 
     CFLAGS="$CFLAGS -Wall"
   fi
 fi
 
-if test "$blah_prog_cc_is_pgc" = "yes"; then
-  CFLAGS="$CFLAGS -D__PRETTY_FUNCTION__=\\"?\\""
-fi
+dnl only a few gcc-compatible compilers support __PRETTY_FUNCTION__
+AC_TRY_COMPILE([
+#include <stdio.h>
+],[
+int main(void) {
+  printf("Hello, %s !\n", __PRETTY_FUNCTION__);
+  return 0;
+}
+], [], [CFLAGS="$CFLAGS -D__PRETTY_FUNCTION__=\\\"?\\\""])
 
 # Check for darwin at the very end and set up the Objective C compiler
 # We do this here so that we get the full CFLAGS into OBJCFLAGS

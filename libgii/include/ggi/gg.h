@@ -86,6 +86,9 @@ GGAPIFUNC void ggCleanupForceExit(void);
 /* Scheduler tick counter wraps at this value */
 #define GG_SCHED_TICK_WRAP      32768
 
+#define GG_SCHED_TICKS2USECS(ticks) ((ticks) * ggTimeBase())
+#define GG_SCHED_USECS2TICKS(usecs) ((usecs) / ggTimeBase())
+
 struct gg_task;
 typedef int (gg_task_callback_fn)(struct gg_task *task);
 
@@ -250,6 +253,7 @@ enum gg_swartype {
 	GG_SWAR_ADV3DNOW=	0x00000100, /* Implies MMX enhancements */
 	GG_SWAR_MAX	=	0x00000200,
 	GG_SWAR_SIGD	=	0x00000400, /* 32b or 64b?? */
+	GG_SWAR_SSE3    =	0x00000800,
 
 #ifdef GG_HAVE_INT64
 

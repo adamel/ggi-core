@@ -8,12 +8,43 @@ Status symbols
 ------------------------------------------
 Next release
 ------------------------------------------
-Version : 0.9.0
+Version : 1.0.0
 Due : ???
 
 [Building issues]
 
+- update build system to libtool 2.0, make use of latest
+  autotools features
+
+- add support for non-gcc compilers
+
+
 [Common issues]
+
+- enhance config file system: aliases, in-file option strings, wildcards
+  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
+
+- add static linking support: Work is already ongoing in the
+  branch-ggbundle.
+
+- enhance dl system: allow single library to serve multiple suggest strings.
+  When you load a DL, you get a GIIdlinit symbol which defines an 
+  initialization hook at .init.  Pass two additional parameters to .init:
+  the dl handle and a string named "suggest".  When you open a dl, first 
+  try to open it with suggest == the target name in the configuration file.
+  If that fails, try to open it with suggest == NULL as a fallback.  Init 
+  is allowed to alter the other hooks in the dl handle.  This way you can 
+  have one .so file do different things, depending on what it was called 
+  inside the configuration file.  So if you have two very similar input 
+  devices, you do not have to have an extra .so (or whatever) holding 
+  shared code in those cases where the expense of an extra .so is not 
+  justified (and they will be pretty expensive on static embedded systems 
+  when we get that part working).  To phrase it in a different way, this 
+  allows the configuration file to alter the behavior of an .so by 
+  referring to it with a different target name.
+  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
+ 
+- Long term plan
 
 - Implement per-device key/value hash.
 
@@ -73,6 +104,10 @@ Due : ???
   official release is made, so that the LibGII version can be checked
   by the application to see if they are available.)
 
+- Port a lot of programs to use LibGII as their event loop.  This is
+  the best sort of demo.  GPM, X, Wine are obvious targets.
+
+
 [Target specific issues]
 
 - (wishlist) refactor the keytrans/mouse filters:
@@ -91,41 +126,6 @@ Due : ???
   Write a neat GGI app/sublib that allows tuning keyboard/mouse/joystick
   using a GUI.  Applications could use this code and never have to write
   their own again.
-
-------------------------------------------
-Next release
-------------------------------------------
-Version : 1.0.0
-Due : ???
-
-[Building issues]
-
-[Common issues]
-
-- Port a lot of programs to use LibGII as their event loop.  This is
-  the best sort of demo.  GPM, X, Wine are obvious targets.
-- enhance config file system: aliases, in-file option strings, wildcards
-  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
-- enhance dl system: allow single library to serve multiple suggest strings.
-  When you load a DL, you get a GIIdlinit symbol which defines an 
-  initialization hook at .init.  Pass two additional parameters to .init:
-  the dl handle and a string named "suggest".  When you open a dl, first 
-  try to open it with suggest == the target name in the configuration file.
-  If that fails, try to open it with suggest == NULL as a fallback.  Init 
-  is allowed to alter the other hooks in the dl handle.  This way you can 
-  have one .so file do different things, depending on what it was called 
-  inside the configuration file.  So if you have two very similar input 
-  devices, you do not have to have an extra .so (or whatever) holding 
-  shared code in those cases where the expense of an extra .so is not 
-  justified (and they will be pretty expensive on static embedded systems 
-  when we get that part working).  To phrase it in a different way, this 
-  allows the configuration file to alter the behavior of an .so by 
-  referring to it with a different target name.
-  (see http://marc.theaimsgroup.com/?l=ggi-develop&m=105063854017420&w=2)
- 
-- Long term plan
-
-[Target specific issues]
 
 
 ------------------------------------------

@@ -6,6 +6,7 @@ Initialize and uninitialize LibGG
 
 .. manpage:: 3 ggInit ggExit
 
+
 Synopsis
 --------
 
@@ -121,6 +122,7 @@ Portable Time Routines
 
 .. manpage:: 3 ggCurTime ggUSleep ggUSlumber
 
+
 Synopsis
 --------
 
@@ -177,6 +179,7 @@ Get user home directory
 
 .. manpage:: 3 ggGetUserDir
 
+
 Synopsis
 --------
 
@@ -214,6 +217,7 @@ Lowest common denominator locking facilities
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggLockCreate ggLockDestroy ggLock ggUnlock ggTryLock
+
 
 Synopsis
 --------
@@ -481,6 +485,7 @@ Cleanup callback facilities
 
 .. manpage:: 3 ggRegisterCleanup ggUnregisterCleanup ggCleanupForceExit
 
+
 Synopsis
 --------
 
@@ -723,6 +728,7 @@ Portable code module loading facilities
 
 .. manpage:: 3 ggLoadModule ggFreeModule ggGetSymbolAddress
 
+
 Synopsis
 --------
 
@@ -806,6 +812,7 @@ Generic configuration file/registry extraction routines
 
 .. manpage:: 3 ggParseOptions ggSystemOptions
 
+
 Synopsis
 --------
 
@@ -823,29 +830,28 @@ Description
 
 `ggSystemOpts` is a front-end for various utilities to retrieve
 configuration information from configuration files/registries/etc
-present in the operating system environment.  What utility is used
-is determined by the first part of each of the strings in :p:'rls',
-which use a URL-like syntax.  Currently the only supported utility
-"basicfile://" is one that extracts an option value from some of 
-the more basic UNIX configuration file formats.  Each string in 
-:p:'rls' corresponds to the respective name/result pair in
-the array :p:'optlist' (:p:`count` indicates how many options are 
-being looked for.)  The general form of the strings in :p:`rls`
-is "method://[rname]/[section]/[subsection]/config_optname",
-which looks for a variable named :p:`config_optname` in the subsection
-named :p:`subsection` of the section named :p:`section` of the
-resource (usually a file name) named :p:`rname` using the utility
-that corresponds to the :p:`method`.
+present in the operating system environment.  What utility is used is
+determined by the first part of each of the strings in :p:`rls`, which
+use a URL-like syntax.  Currently the only supported utility
+``basicfile://`` is one that extracts an option value from some of the
+more basic UNIX configuration file formats.  Each string in :p:`rls`
+corresponds to the respective name/result pair in the array
+:p:`optlist` (:p:`count` indicates how many options are being looked
+for).  The general form of the strings in :p:`rls` is
+``method://[rname]/[section]/[subsection]/config_optname``, which
+looks for a variable named :p:`config_optname` in the subsection named
+:p:`subsection` of the section named :p:`section` of the resource
+(usually a file name) named :p:`rname` using the utility that
+corresponds to the :p:`method`.
 
-In the above any character (other than '\0') may be substituted 
-for the slashes, to avoid conflict with resource, section, or 
-variable names The section/subsection parts may be omitted or more 
-subsections added as needed.  If a blank section is given before 
-the :p:`config_optname` then all sections on the most specific 
-level will be searched (For example, to search for an option named 
-"useaccel" without respect to section globally in a file, one 
-would specify "basicfile:||/path/to/file||useaccel" in the :p:'rls' 
-string.)
+In the above any character (other than ``\0``) may be substituted for
+the slashes, to avoid conflict with resource, section, or variable
+names The section/subsection parts may be omitted or more subsections
+added as needed.  If a blank section is given before the
+:p:`config_optname` then all sections on the most specific level will
+be searched (For example, to search for an option named "useaccel"
+without respect to section globally in a file, one would specify
+``basicfile:||/path/to/file||useaccel`` in the :p:`rls` string.)
 
 `ggParseOpts` parses a string :p:`str` of options in LibGG's option 
 format and places the results in the ".name" members of the :p:`optlist`.  
@@ -928,6 +934,7 @@ LibGG simple task scheduler routines
 
 .. manpage:: 3 ggAddTask ggDelTask ggTimeBase
 
+
 Synopsis
 --------
 
@@ -1009,6 +1016,17 @@ except by a task handler as noted below, while the task is scheduled.
 after `ggDelTask` is called, but is guaranteed not to be called after 
 `ggDelTask` has returned, until such a point as it is added again with
 `ggAddTask`.
+
+
+A task can be put to sleep for a certain amount of time in microseconds
+by altering the period of the task to the correct # of ticks, and then
+that task itself can reset it's period back based on a value in it's
+private hook when it next runs.
+
+
+A task can wait for an other task to finish either by writing code
+to poll the other task's flags, or by writing a callback into the
+latter task when it is done to reschedule a list of waiting tasks.
 
 
 Each scheduled task is guaranteed never to be reentered by the scheduler.  
@@ -1133,6 +1151,7 @@ Get CPU features
 
 .. manpage:: 3 ggGetSwarType
 
+
 Synopsis
 --------
 
@@ -1212,6 +1231,9 @@ correctly.
 `GG_SWAR_SSE2`
     The CPU supports Intel Streaming SIMD Extensions Version 2.
 
+`GG_SWAR_SSE3`
+    The CPU supports Intel Streaming SIMD Extensions Version 3.
+
 `GG_SWAR_MMX`
     The CPU supports Intel Multimedia Extensions.
 
@@ -1231,7 +1253,7 @@ correctly.
     The CPU supports Microunity Mediaprocessor SIGD instructions.
 
 
-Additionnaly, 64 bits architectures define the following flags:
+Additionally, 64 bits architectures define the following flags:
 
 `GG_SWAR_64BITC`
     The CPU can perform 64-bit math fast enough to give an advantage over 
@@ -1279,6 +1301,7 @@ size-bounded string copying and concatenation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. manpage:: 3 ggstrlcpy ggstrlcat
+
 
 Synopsis
 --------
@@ -1379,6 +1402,7 @@ See Also
 --------
 
 :man:`snprintf(3)` :man:`strncat(3)` :man:`strncpy(3)`
+
 
 
 History

@@ -39,11 +39,11 @@ static int	 _ggLibIsUp = 0;
 /* Globals used for scheduler and/or async-signal-safe mutex trick */
 #if defined(HAVE_SIGNAL) || defined(HAVE_SIGACTION)
 
-int	 	_gg_signum_dead;                    /* Reserved signal      */
+int		_gg_signum_dead;                    /* Reserved signal      */
 void _gg_sigfunc_dead(int unused) {
 	/* Dummy handler installed when dying */
-	return; 
-} 
+	return;
+}
 
 #endif
 
@@ -74,8 +74,8 @@ int ggInit(void)
 
 	/* We don't need to lock here because it is illegal to use
 	 * LibGG API until the first call to ggInit() returns, and
-	 * specificaly illegal to call two overlapping ggInit() calls
-	 * until first ggInit() call returns.  Would be kinda hard 
+	 * specifically illegal to call two overlapping ggInit() calls
+	 * until first ggInit() call returns.  Would be kinda hard
 	 * to lock anyway, considering the lock is not there yet :-).
 	 */
 
@@ -88,7 +88,7 @@ int ggInit(void)
 		/* Apply defaults.  Do this every time in case LibGG exited
 		 * and setenv() used, then LibGG reinitialized.
 		 */
-		if (ggParseOptions(getenv("GG_OPTS"), 
+		if (ggParseOptions(getenv("GG_OPTS"),
 				   _gg_optlist, NUM_OPTS) == NULL) {
 			fprintf(stderr, "LibGG: error in $GG_OPTS\n");
 			return GGI_EARGINVAL;
@@ -166,14 +166,14 @@ int ggInit(void)
 	_ggTaskInit();
 	_ggLibIsUp++;
 	ggUnlock(_gg_global_mutex);
-	
+
 	return 0;
 }
 
 int ggExit(void)
 {
 	/* We voluntarily test this before using the global lock.
-	 * We do not have to because _ggLibIsUp will always be positive 
+	 * We do not have to because _ggLibIsUp will always be positive
 	 * when it is legal API use to call ggExit.  This just reduces
 	 * the chances that misuse will cause a disaster.
 	 */
@@ -192,7 +192,7 @@ int ggExit(void)
 	 */
 	_ggTaskExit();
 
-	/* If a graceful cleanup is _NOT_ possible, we try to shut down 
+	/* If a graceful cleanup is _NOT_ possible, we try to shut down
 	 * as nicely as possible. However this is _NOT_ a normal condition,
 	 * and we should clearly indicate this to the user.
 	 */
@@ -206,7 +206,7 @@ int ggExit(void)
 #elif defined(HAVE_RAISE)
 		raise(9);
 #elif defined(HAVE_ABORT)
-        	abort();
+		abort();
 #endif
 	}
 

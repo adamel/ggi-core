@@ -72,6 +72,15 @@ after \fBggDelTask\fR is called, but is guaranteed not to be called after
 \fBggDelTask\fR has returned, until such a point as it is added again with
 \fBggAddTask\fR.
 
+A task can be put to sleep for a certain amount of time in microseconds
+by altering the period of the task to the correct # of ticks, and then
+that task itself can reset it's period back based on a value in it's
+private hook when it next runs.
+
+A task can wait for an other task to finish either by writing code
+to poll the other task's flags, or by writing a callback into the
+latter task when it is done to reschedule a list of waiting tasks.
+
 Each scheduled task is guaranteed never to be reentered by the scheduler.  
 That is, only one call to a task handler for a given task control structure
 will be run at a time, though a single handler function that handles more 

@@ -17,4 +17,4 @@ bundle_LDADD = ${LIBGII}
 
 xsendbut_LDADD = ${X_LIBS} -lX11 ${X_EXTRA_LIBS}
 
-EXTRA_DIST = $(man_MANS)
+EXTRA_DIST = mhub.txt xsendbut.txt
