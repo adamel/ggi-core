@@ -83,7 +83,7 @@ static const char *_GGIgetmmap(ggi_visual *vis,ggi_mode *mode)
 	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = fbaddr;
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
-		= (GT_SIZE(mode->graphtype)+7)/8*mode->virt.y;
+		= (GT_SIZE(mode->graphtype)+7)/8*mode->virt.x;
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
 	return cp;
