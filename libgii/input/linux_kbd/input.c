@@ -42,7 +42,6 @@
 #include <unistd.h>
 #endif
 
-#define WANT_TRANSLATE_SHIFT  1
 #include "../../../libggi/display/Linux_common/key_trans.inc"
 
 
@@ -53,6 +52,8 @@ typedef struct keyboard_hook
 	int old_mode;
 	struct termios old_termios;
 	
+	int effect;
+
 	unsigned char keydown_buf[128];
 
 } KeyboardHook;
@@ -154,6 +155,14 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	int code, shift;
 
 
+	/* calculate kernel-like shift value */
+
+	shift = ((kk->effect & (1<<GII_KM_SHIFT)) ? (1<<KG_SHIFT) : 0) |
+		((kk->effect & (1<<GII_KM_CTRL))  ? (1<<KG_CTRL)  : 0) |
+		((kk->effect & (1<<GII_KM_ALT))   ? (1<<KG_ALT)   : 0) |
+		((kk->effect & (1<<GII_KM_META))  ? (1<<KG_ALT)   : 0);
+
+
 	_giiEventBlank(&ev);
 
 	/* first get the keycode */
@@ -181,22 +190,6 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	ev.key.button = code;
 	
 	
-	/* Get the kernel's shift state.  This way is easier than
-	 * keeping track of it ourselves.
-	 */
-
-	buf[0] = 6;
-
-	if (ioctl(kk->fd, TIOCLINUX, buf) < 0) {
-		perror("Linux_kbd: Couldn't read shift state");
-		entry.kb_table = 0;
-	}
-
-	shift = buf[0];
-
-	ev.key.effect = translate_shift(shift);
-	
-
 	/* Look up the keysym without modifiers, which will give us
 	 * the key label (more or less).
 	 */
@@ -230,6 +223,22 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 	ev.key.sym = translate_sym(entry.kb_value, shift);
 
 
+	/* keep track of shift state */
+
+	if (GII_KTYP(ev.key.sym) == GII_KT_SHIFT) {
+		
+		int mask = 1 << (ev.key.sym & GII_KM_MASK);
+		
+		if (ev.key.type == evKeyRelease) {
+			kk->effect &= ~mask;
+		} else {
+			kk->effect |= mask;
+		}
+	}
+	
+	ev.key.effect = kk->effect;
+
+
 	DPRINT_EVENTS("KEY-%s button=0x%02x effect=0x%02x "
 		"sym=0x%04x label=0x%04x\n",
 		(ev.key.type == evKeyRelease) ? "UP" : "DN",
@@ -258,13 +267,13 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 		 
 		return 0;
 	}
-	
 
+	
 	/* finally queue the key event */
 
-	ev.key.size   = sizeof(gii_key_event);
-	ev.key.origin = EV_ORIGIN_NONE;
-	ev.key.target = EV_TARGET_NONE;
+	ev.any.size   = sizeof(gii_key_event);
+	ev.any.origin = EV_ORIGIN_NONE;
+	ev.any.target = EV_TARGET_NONE;
 
 	EV_TIMESTAMP(&ev);
 
