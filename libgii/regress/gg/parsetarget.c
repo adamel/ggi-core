@@ -20,7 +20,7 @@
 #include <ggi/internal/gg.h>
 #include <string.h>
 
-#include "common.inc.c"
+#include "../common.inc.c"
 
 
 static void testcase1(void)
