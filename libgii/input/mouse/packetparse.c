@@ -36,13 +36,12 @@ static void mouse_send_movement(gii_input *inp, int dx, int dy)
 	gii_event ev;
 
 	if (dx || dy) {
+		_giiEventBlank(&ev);
 
 		ev.pmove.size   = sizeof(gii_pmove_event);
 		ev.pmove.type   = evPtrRelative;
 		ev.pmove.origin = inp->origin;
 		ev.pmove.target = GII_EV_TARGET_ALL;
-
-		GII_EV_TIMESTAMP(&ev);
 
 		ev.pmove.x = dx;
 		ev.pmove.y = dy;
@@ -65,16 +64,15 @@ static void mouse_send_buttons(gii_input *inp, int buttons, int last)
 
 	for (mask = 1; mask > 0; mask <<= 1)
 	if (changed & mask) {
-
 		int state = buttons & mask;
+
+		_giiEventBlank(&ev);
 
 		ev.pbutton.size = sizeof(gii_pbutton_event);
 		ev.pbutton.type = state ?
 			evPtrButtonPress : evPtrButtonRelease;
 		ev.pmove.origin = inp->origin;
 		ev.pmove.target = GII_EV_TARGET_ALL;
-
-		GII_EV_TIMESTAMP(&ev);
 
 		ev.pbutton.button = mask;  /* !!! */
 
