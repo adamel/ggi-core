@@ -11,7 +11,7 @@ flying_ggisSHBINLDLIBS=-lm
 
 SUBDIRS = titler vr warp-ggi
 
-SHBINS = findleaks demo saver showaccel mandel dots testpattern texttest \
+SHBINS = demo saver showaccel mandel dots testpattern texttest \
 slimy stars subdemo checkmode te_demo flying_ggis rds pageflip speed \
 shmdemo giidemo
 
