@@ -5,7 +5,8 @@ linux_mouse_la_LIBADD = ${top_builddir}/gii/libgii.la \
 inputlib_LTLIBRARIES = linux_mouse.la
 
 linux_mouse_la_SOURCES = input.c
-linux_mouse_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+linux_mouse_la_LDFLAGS = ${extra_libraries} -module -no-undefined \
+	-avoid-version -export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/ggi/input
 

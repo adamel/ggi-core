@@ -4,7 +4,8 @@ stdin_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la
 inputlib_LTLIBRARIES = stdin.la
 
 stdin_la_SOURCES = input.c
-stdin_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+stdin_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/ggi/input
 

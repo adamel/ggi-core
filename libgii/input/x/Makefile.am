@@ -6,7 +6,8 @@ x_la_LIBADD = ${top_builddir}/gii/libgii.la ${top_builddir}/gg/libgg.la \
 inputlib_LTLIBRARIES = x.la
 
 x_la_SOURCES = input.c xev.c
-x_la_LDFLAGS = ${extra_libraries} -module -avoid-version -export-symbols ${srcdir}/EXPSYMS
+x_la_LDFLAGS = ${extra_libraries} -module -no-undefined -avoid-version \
+	-export-symbols ${srcdir}/EXPSYMS
 
 inputlibdir = ${libdir}/ggi/input
 
