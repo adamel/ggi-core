@@ -76,7 +76,7 @@ int GGIgetapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 	return -1;
 }
 
-static int do_trymmap(ggi_visual *vis)
+static int do_getmmap(ggi_visual *vis)
 {
 	fbdev_hook *ff = LIBGGI_PRIVATE(vis);
 
@@ -127,7 +127,7 @@ static int do_setmode(ggi_visual *vis)
 
 	char libname[256], libargs[256];
 
-	err = do_trymmap(vis); if (err) {
+	err = do_getmmap(vis); if (err) {
 		return err;
 	}
 
