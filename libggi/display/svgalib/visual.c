@@ -414,7 +414,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		usagecounter--;
 		return GGI_ENOMEM;
 	}
-	priv = SVGA_PRIV(vis) = malloc(sizeof(struct svga_priv));
+	priv = LIBGGI_PRIVATE(vis) = malloc(sizeof(struct svga_priv));
 	if (priv == NULL) {
 		do_cleanup(vis);
 		return GGI_ENOMEM;
