@@ -70,7 +70,7 @@ Optional:
 		be given as mousetypes.
 		You may also specify 'auto' as the mousetype. In that case
 		we first try to read ~/.ggi/input/linux-mouse and then
-		$prefix/etc/ggi/input/linux-mouse. In the first file found
+		$sysconfdir/ggi/input/linux-mouse. In the first file found
 		we look for the following entries:
 		mouse <moustype>
 		mdev <file>

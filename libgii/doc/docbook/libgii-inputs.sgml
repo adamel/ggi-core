@@ -222,7 +222,7 @@ mouse protocol data from it.
 
    <para>The special value <literal/auto/ tells <systemitem/input-linux-mouse/
    to read <filename>~/.ggi/input/linux-mouse</filename>, and if that
-   fails, <filename><replaceable/$prefix//etc/ggi/input/linux-mouse</filename>.
+   fails, <filename><replaceable/$sysconfdir//ggi/input/linux-mouse</filename>.
    If none of the two files are found, <systemitem/input-linux-mouse/
    tries to auto-detect the mouse, and as a last resort uses the mouse
    information specified in <filename>/etc/vga/libvga.config</filename>.
@@ -273,7 +273,7 @@ mouse protocol data from it.
 <title/Files/
 
 <para><filename>~/.ggi/input/linux-mouse</filename> and 
-<filename><replaceable/$prefix//etc/ggi/input/linux-mouse</filename>
+<filename><replaceable/$sysconfdir//ggi/input/linux-mouse</filename>
 consists of the following entries:
 
 <synopsis>

@@ -651,16 +651,13 @@ dnl Bah! autoconf hasn't set prefix to it's default value yet!
 test "x$prefix" = xNONE && prefix=$ac_default_prefix
 test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
 
-eval foo="$libdir"
-eval gii_libdir="$foo"
-eval gii_confdir="$sysconfdir/ggi"
+eval gii_confdir="ggi"
 
-AC_SUBST(gii_libdir)
 AC_SUBST(gii_confdir)
 AC_DEFINE_UNQUOTED(GIITAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GIIPATHTAG,"$PATHTAG")
 AC_DEFINE_UNQUOTED(GIICONFFILE,"$gii_conffile")
-AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$gii_confdir")
+AC_DEFINE_UNQUOTED(GIICONFDIR,"$PATHTAG$sysconfdir/$gii_confdir")
 
 AM_CONFIG_HEADER(config.h)
 
