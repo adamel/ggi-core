@@ -65,7 +65,11 @@ void _ggi_file_ppm_write(ggi_visual *vis)
 	_ggi_file_write_string(vis, "P6\n");
 	_ggi_file_write_string(vis, PPM_INFO_STRING);
 
+#ifdef HAVE_SNPRINTF
+	snprintf(buf, 200, "%d %d\n255\n", LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
+#else
 	sprintf(buf, "%d %d\n255\n", LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
+#endif
 	_ggi_file_write_string(vis, buf);
 
 
