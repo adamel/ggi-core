@@ -625,7 +625,7 @@ gii_event_mask GII_mouse_poll(gii_input *inp, void *arg)
 	} else {
 		if (! FD_ISSET(mpriv->fd, ((fd_set*)arg))) {
 			/* Nothing to read on our fd */
-			GIIDPRINT_EVENTS("GII_mouse_poll: dummypoll\n", inp);
+			GIIDPRINT_EVENTS("GII_mouse_poll: dummypoll\n");
 			return 0;
 		}
 	}

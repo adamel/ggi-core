@@ -41,8 +41,6 @@ typedef struct mapping_entry {
 
 	struct mapping_entry *next;
 
-	uint32	device;
-
 	enum maptype type;
 	uint32	number;		/* key/axis */
 	uint32	modifier_mask;	/* all modifiers in mask */
@@ -54,7 +52,6 @@ typedef struct mapping_entry {
 static mapping_entry test[]= {
 	{
 		NULL,
-		0,
 		MAP_KEY_TO_BUTTON,
 		
 		GIIK_Enter,
@@ -66,7 +63,6 @@ static mapping_entry test[]= {
 	},
 	{
 		NULL,
-		0,
 		MAP_KEY_TO_REL,
 
 		GIIK_Left,
@@ -78,7 +74,6 @@ static mapping_entry test[]= {
 	},
 	{
 		NULL,
-		0,
 		MAP_KEY_TO_REL,
 
 		GIIK_Right,
@@ -90,7 +85,6 @@ static mapping_entry test[]= {
 	},
 	{
 		NULL,
-		0,
 		MAP_KEY_TO_REL,
 
 		GIIK_Up,
@@ -102,7 +96,6 @@ static mapping_entry test[]= {
 	},
 	{
 		NULL,
-		0,
 		MAP_KEY_TO_REL,
 
 		GIIK_Down,
@@ -114,12 +107,12 @@ static mapping_entry test[]= {
 	}
 };
 
-typedef struct fmouse_state {
-	struct gii_input *inp;
+typedef struct {
 	mapping_entry *entry;
-} fmouse_state;
+} fmouse_priv;
 
-static void fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
+static void
+fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 {
 	gii_event ev;
 
@@ -132,7 +125,8 @@ static void fmouse_send_pbutton(gii_input *inp, uint8 type, uint32 nr)
 	_giiEvQueueAdd(inp, &ev);
 }
 
-static void fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
+static void
+fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 speed)
 {
 	gii_event ev;
 
@@ -157,174 +151,90 @@ static void fmouse_send_pmove(gii_input *inp, uint8 type, uint32 nr, sint32 spee
 	_giiEvQueueAdd(inp, &ev);
 }
 
-static void fmouse_check_trans(gii_input *inp,gii_event *event)
+static int
+GII_fmouse_handler(gii_filter *filt, gii_input *inp, gii_event *event)
 {
-	fmouse_state   *state=inp->priv;
+	fmouse_priv   *priv = filt->priv;
 	mapping_entry *entry;
+	int ret = 0;
 	
-	entry=state->entry;
-	while(entry)
-	{
-		/* Simple generic check. Is the source o.k. ? */
-		if (entry->device!=0 && entry->device!=event->any.origin) 
-			continue;
-
-		switch(entry->type)
-		{
-			case MAP_KEY_TO_BUTTON:
-				if ( ( event->any.type==evKeyPress ||
-				       event->any.type==evKeyRelease ) &&
-				     event->key.sym==entry->number &&
-				     ( event->key.modifiers & entry->modifier_mask ) 
-				       == entry->modifier_value ) {
-					fmouse_send_pbutton(inp, event->any.type==evKeyRelease ?
-								evPtrButtonRelease : evPtrButtonPress,entry->to);
-					GIIDPRINT_MISC("Have Key-to-button.\n");
-				}
-				break;
-			case MAP_KEY_TO_REL:
-				if ( ( event->any.type==evKeyPress ||
-				       event->any.type==evKeyRepeat ) &&
-				     event->key.sym==entry->number &&
-				     ( event->key.modifiers & entry->modifier_mask ) 
-				       == entry->modifier_value ) {
-					fmouse_send_pmove(inp, evPtrRelative, entry->to, entry->speed);
-					GIIDPRINT_MISC("Have Key-to-Rel Press.\n");
-				}
-				break;
-			case MAP_KEY_TO_ABS:
-				if ( ( event->any.type==evKeyPress ||
-				       event->any.type==evKeyRepeat ) &&
-				     event->key.sym==entry->number &&
-				     ( event->key.modifiers & entry->modifier_mask ) 
-				       == entry->modifier_value ) {
-					fmouse_send_pmove(inp, evPtrAbsolute, entry->to, entry->speed);
-					GIIDPRINT_MISC("Have Key-to-Abs Press.\n");
-				}
-				break;
-			default:
-				GIIDPRINT_MISC("filter-mouse: illegal mapping.\n");
-				break;
+	entry = priv->entry;
+	while (entry) {
+		switch (entry->type) {
+		case MAP_KEY_TO_BUTTON:
+			if ((event->any.type==evKeyPress ||
+			     event->any.type==evKeyRelease) &&
+			    event->key.sym==entry->number &&
+			    (event->key.modifiers & entry->modifier_mask)
+			    == entry->modifier_value) {
+				fmouse_send_pbutton(inp, event->any.type
+						    == evKeyRelease
+						    ? evPtrButtonRelease
+						    : evPtrButtonPress,
+						    entry->to);
+				GIIDPRINT_MISC("Have Key-to-button.\n");
+			}
+			break;
+		case MAP_KEY_TO_REL:
+			if ((event->any.type==evKeyPress ||
+			       event->any.type==evKeyRepeat) &&
+			    event->key.sym==entry->number &&
+			    (event->key.modifiers & entry->modifier_mask)
+			    == entry->modifier_value) {
+				fmouse_send_pmove(inp, evPtrRelative,
+						  entry->to, entry->speed);
+				GIIDPRINT_MISC("Have Key-to-Rel Press.\n");
+			}
+			break;
+		case MAP_KEY_TO_ABS:
+			if ((event->any.type==evKeyPress ||
+			     event->any.type==evKeyRepeat) &&
+			    event->key.sym==entry->number &&
+			    (event->key.modifiers & entry->modifier_mask) 
+			    == entry->modifier_value ) {
+				fmouse_send_pmove(inp, evPtrAbsolute,
+						  entry->to, entry->speed);
+				GIIDPRINT_MISC("Have Key-to-Abs Press.\n");
+			}
+			break;
+		default:
+			GIIDPRINT_MISC("filter-mouse: illegal mapping.\n");
+			break;
 		}
-		entry=entry->next;
+		entry = entry->next;
 	}
+	
+	return ret;
 }
 
-static gii_event_mask GII_fmouse_poll(struct gii_input *inp, void *arg)
+static int GII_fmouse_close(gii_filter *filt)
 {
-	gii_event	ev;
-	gii_event_mask	rc,rc2;
-	struct timeval	time={0,0};
+	GIIDPRINT_MISC("GII_fmouse_close(%p) called\n", filt);
 
-	fmouse_state   *state=inp->priv;
+	free(filt->priv);
 
-	GIIDPRINT_MISC("filter-mouse: poll(%p);\n",inp);
-	
-	rc2=0;
-	/* As long as the input we were derived from has something ... */
-	while(giiEventPoll(state->inp,emAll,&time))
-	{
-		/* Get it. */
-		giiEventRead(state->inp,&ev,emAll);
-
-		/* Check if it triggers something. */
-		fmouse_check_trans(inp,&ev);
-		
-		/* Check if we want it. */
-		if ( !( inp->curreventmask & (rc=(1<<ev.any.type)) ) )
-			continue;		/* No. Drop it. */
-
-		rc2|=rc;			/* Remember what it was. */
-		_giiEvQueueAdd(inp,&ev);	/* Post it */
-	}
-
-	return rc2;
 	return 0;
 }
 
-static gii_cmddata_getdevinfo stdin_devinfo={
-	"Mouse event generator",	/* long device name */
-	"fmou",				/* shorthand */
-	emPointer,			/* can_generate */
-	0,				/* no buttons */
-	0				/* no valuators */
-};
-
-static int GII_fmouse_close(gii_input *inp)
+int GIIdlinit(gii_filter *filt, const char *args, void *argptr)
 {
-	fmouse_state   *state=inp->priv;
+	fmouse_priv   *priv;
 
-	giiClose(state->inp);	/* Get rid of old inputlib */
+	GIIDPRINT_MISC("filter-mouse init(%p, \"%s\") called\n", filt,
+		       args ? args : "");
 
-	free(state);
-	GIIDPRINT_MISC("filter-mouse: close %p\n",inp);
-	return 0;
-}
+	priv = malloc(sizeof(fmouse_priv));
+        if (priv == NULL) return GGI_ENOMEM;
 
-static int GII_fmouse_seteventmask(struct gii_input *inp, gii_event_mask evm)
-{
-	fmouse_state   *state=inp->priv;
-
-	inp->curreventmask=( evm & inp->targetcan );
-
-	/* Pass it on ! */
-	giiSetEventMask(state->inp,evm);
-
-	return GGI_OK;
-}
-
-int GIIdlinit(gii_input *inp, const char *args, void *argptr)
-{
-	gii_event diev;
-	fmouse_state   *state;
-
-	GIIDPRINT_MISC("filter-mouse starting.(args=\"%s\",input=%p)\n",args,argptr);
-
-	if (NULL==argptr)
-	{
-		GIIDPRINT_MISC("filter-mouse: filter libs require an argptr.\n");
-		return -1;
-	}
-
-        if (NULL==(state=inp->priv=malloc(sizeof(fmouse_state))))
-	{
-		GIIDPRINT_MISC("filter-mouse: no memory.\n");
-		return -1;
-	}
-
-	state->inp=argptr;
-	test[0].next=&test[1];
-	test[1].next=&test[2];
-	test[2].next=&test[3];
-	test[3].next=&test[4];
-	state->entry=&test[0];	/* TEST */
+	test[0].next = &test[1];
+	test[1].next = &test[2];
+	test[2].next = &test[3];
+	test[3].next = &test[4];
+	priv->entry = &test[0];	/* TEST */
 	
-	/* We leave these on the default handlers
-	 *	inp->GIIgeteventmask=_GIIstdgeteventmask;
-	 *	inp->GIIgetselectfdset=_GIIstdgetselectfd;
-	 */
-
-	/* They are already set, so we can as well use them instead of
-	 * accessing the curreventmask member directly.
-	 */
-	inp->targetcan=emAll;
-	inp->GIIseteventmask=GII_fmouse_seteventmask;
-	inp->GIIeventpoll=GII_fmouse_poll;
-	inp->GIIclose	 =GII_fmouse_close;
-
-	inp->GIIseteventmask(inp,giiGetEventMask(state->inp)|emPointer);
-
-	inp->maxfd=0;		/* We got to poll ... We might have polling children ... */
-	/* Hmm - we should probably copy the fdset ... 
-	   and add a "dummy" polled source to make sure ... FIXME */
-
-	_giiEventBlank(&diev);
-	diev.cmd.size=sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-	diev.cmd.type=evCommand;
-	diev.cmd.origin=inp->origin;
-	diev.cmd.code=GII_CMDCODE_GETDEVINFO;
-	memcpy(diev.cmd.data,&stdin_devinfo,sizeof(gii_cmddata_getdevinfo));
-	_giiEvQueueAdd(inp,&diev);
+	filt->priv    = priv;
+	filt->handler = GII_fmouse_handler;
+	filt->close   = GII_fmouse_close;
 
 	GIIDPRINT_MISC("filter-mouse fully up\n");
 

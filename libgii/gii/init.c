@@ -38,6 +38,7 @@
 uint32                _giiDebugState = 0;
 int                   _giiDebugSync = 0;
 void                 *_giiconfhandle = NULL;
+struct gii_filter    *_giiglobalfilters = NULL;
 
 /* Static variables */
 static int 	      _giiLibIsUp =0 ;
@@ -83,14 +84,20 @@ int giiInit(void)
 	if (str != NULL) {
 		_giiDebugSync = 1;
 	}
+
+	str = getenv("GII_GLOBAL_FILTERS");
+	if (str != NULL) {
+		_giiglobalfilters = giiFilterListOpen(str);
+	}
 		
 	_giiLibIsUp++;
-	return GGI_OK;
+
+	return 0;
 }
 
 int giiExit(void)
 {
-	GIIDPRINT_CORE("giiExit called\n");
+	GIIDPRINT_CORE("giiExit() called\n");
 	if (!_giiLibIsUp)
 		return -1;
 
@@ -100,7 +107,18 @@ int giiExit(void)
 	}
 
 	GIIDPRINT_CORE("giiExit: really destroying.\n");
+
 	/* Fixme close all inputs */
+	
+	if (_giiglobalfilters) {
+		struct gii_filter *filt = _giiglobalfilters;
+
+		while (filt != NULL) {
+			struct gii_filter *next = filt->next;
+			giiFilterClose(filt);
+			filt = next;
+		}
+	}
 	
 	ggFreeConfig(_giiconfhandle);
 	ggExit();
@@ -109,4 +127,3 @@ int giiExit(void)
 	GIIDPRINT_CORE("giiExit: done!\n");
 	return 0;
 }
-

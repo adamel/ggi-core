@@ -47,7 +47,7 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	if (hand.handle==NULL) 
 		return NULL;
 
-	hand.init = (giifunc_init*)ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
+	hand.init = ggGetSymbolAddress(hand.handle, GII_DLINIT_SYM);
 
 	GIIDPRINT_LIBS("hand.init=%p\n",hand.init);
 	if (hand.init == NULL ||
@@ -55,7 +55,6 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 		ggFreeModule(hand.handle);
 		return NULL;
 	}
-	hand.next = NULL;
 	memcpy(hp, &hand, sizeof(gii_dlhandle));
 
 	return hp;

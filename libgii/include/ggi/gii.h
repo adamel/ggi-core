@@ -36,6 +36,7 @@ extern "C" {
 
 #ifndef _BUILDING_LIBGII
 typedef void *gii_input_t;
+typedef void *gii_filter_t;
 #endif
 
 /*
@@ -72,6 +73,14 @@ gii_event_mask	giiGetEventMask(gii_input_t vis);
 		giiSetEventMask((vis), giiGetEventMask(vis) | (mask))
 #define giiRemoveEventMask(vis,mask)  \
 		giiSetEventMask((vis), giiGetEventMask(vis) & ~(mask))
+
+/* Filter handling */
+
+gii_filter_t giiFilterOpen(const char *filter, const char *args, void *argptr);
+int	     giiFilterClose(gii_filter_t filt);
+gii_filter_t giiFilterListOpen(const char *str);
+int 	     giiAttachFilter(gii_input_t inp, gii_filter_t filt);
+int	     giiDetachFilters(gii_input_t inp);
 
 #ifdef __cplusplus
 }

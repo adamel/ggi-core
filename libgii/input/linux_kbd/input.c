@@ -61,6 +61,7 @@ typedef struct keyboard_hook
 	uint32  modifiers;
 	uint32  normalmod;
 	uint32  lockedmod;
+	uint32  lockedmod2;
 
 	int	call_vtswitch;
 	int	needctrl2switch;
@@ -83,7 +84,8 @@ typedef struct keyboard_hook
 ******************************************************************************
 */
 
-static int GII_keyboard_init(gii_input *inp, char *filename)
+static inline int
+GII_keyboard_init(gii_input *inp, char *filename)
 {
 	int fd;
 	struct termios new;
@@ -150,6 +152,7 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 	}
 	priv->normalmod = 0;
 	priv->modifiers = priv->lockedmod | priv->normalmod;
+	priv->lockedmod2 = priv->lockedmod;
 
 	if (getenv("GII_CTRLALT_VTSWITCH")) {
 		priv->needctrl2switch = 1;
@@ -166,7 +169,8 @@ static int GII_keyboard_init(gii_input *inp, char *filename)
 }
 
 
-static gii_event_mask GII_keyboard_flush_keys(gii_input *inp)
+static inline gii_event_mask
+GII_keyboard_flush_keys(gii_input *inp)
 {
 	linkbd_priv *priv = LINKBD_PRIV(inp);
 	gii_event_mask rc = 0;
@@ -215,33 +219,63 @@ static gii_event_mask GII_keyboard_flush_keys(gii_input *inp)
 }
 
 
-static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
+static inline void
+handle_modifier(linkbd_priv *priv, gii_event *ev)
+{
+	uint32 mask;
+		
+	/* Handle AltGr properly */
+	if (ev->key.label == GIIK_AltR) {
+		if (ev->key.sym == GIIK_VOID) {
+			ev->key.sym = GIIK_AltGr;
+		}
+		mask = 1 << (ev->key.sym & GII_KM_MASK);
+	} else {
+		mask = 1 << (ev->key.label & GII_KM_MASK);
+	}
+
+	if (GII_KVAL(ev->key.label) & GII_KM_LOCK) {
+		if (ev->key.type == evKeyPress) {
+			if (!(priv->lockedmod & mask)) {
+				priv->lockedmod |= mask;
+				ioctl(priv->fd, KDSKBLED,
+				      MASK2LED(priv->lockedmod));
+			} else {
+				ev->key.sym = GIIK_VOID;
+			}
+		} else {
+			if ((priv->lockedmod & mask)) {
+				if (!(priv->lockedmod2 & mask)) {
+					priv->lockedmod2 |= mask;
+					ev->key.sym = GIIK_VOID;
+				} else {
+					priv->lockedmod2 &= ~mask;
+					priv->lockedmod &= ~mask;
+					ioctl(priv->fd, KDSKBLED,
+					      MASK2LED(priv->lockedmod));
+				}
+			}
+		}
+	} else {
+		if (ev->key.type == evKeyRelease) {
+			priv->normalmod &= ~mask;
+		} else {
+			priv->normalmod |= mask;
+		}
+	}
+	priv->modifiers = priv->lockedmod | priv->normalmod;
+}	
+
+
+static inline gii_event_mask
+GII_keyboard_handle_data(gii_input *inp, int code)
 {
 	linkbd_priv *priv = LINKBD_PRIV(inp);
 	gii_event ev;
 	struct kbentry entry;
-	unsigned char buf[32];
-	int code;
-	int read_len;
 	int symval, labelval;
 
 	_giiEventBlank(&ev);
-
-	/* First get the keycode */
-
-	read_len = read(priv->fd, buf, 1);
-	if (read_len == 0) {
-		/* End-of-file occured */
-		priv->eof = 1;
-		GIIDPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n", priv->fd);
-		return 0;
-	} else if (read_len < 0) {
-		/* Error, we try again next time */
-		perror("Linux-kbd: Error reading keyboard");
-		return 0;
-	}
-
-	code = buf[0];
 
 	if (code & 0x80) {
 		code &= 0x7f;
@@ -304,39 +338,10 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 
 	/* keep track of shift state */
 	if (GII_KTYP(ev.key.label) == GII_KT_MOD) {
-		uint32 mask;
-		
 		/* Modifers don't repeat */
 		if (ev.key.type == evKeyRepeat) return 0;
 
-		/* Handle AltGr properly */
-		if (ev.key.label == GIIK_AltR) {
-			if (ev.key.sym == GIIK_VOID) {
-				ev.key.sym = GIIK_AltGr;
-			}
-			mask = 1 << (ev.key.sym & GII_KM_MASK);
-		} else {
-			mask = 1 << (ev.key.label & GII_KM_MASK);
-		}
-
-		if (GII_KVAL(ev.key.label) & GII_KM_LOCK) {
-			if (ev.key.type == evKeyPress) {
-				if ((priv->lockedmod & mask)) {
-					priv->lockedmod &= ~mask;
-				} else { 
-					priv->lockedmod |= mask;
-				}
-				ioctl(priv->fd, KDSKBLED,
-				      MASK2LED(priv->lockedmod));
-			}
-		} else {
-			if (ev.key.type == evKeyRelease) {
-				priv->normalmod &= ~mask;
-			} else {
-				priv->normalmod |= mask;
-			}
-		}
-		priv->modifiers = priv->lockedmod | priv->normalmod;
+		handle_modifier(priv, &ev);
 	}
 
 	GIIDPRINT_EVENTS("KEY-%s button=0x%02x modifiers=0x%02x "
@@ -399,30 +404,54 @@ static gii_event_mask GII_keyboard_handle_data(gii_input *inp)
 static gii_event_mask GII_keyboard_poll(gii_input *inp, void *arg)
 {
 	linkbd_priv *priv = LINKBD_PRIV(inp);
+	unsigned char buf[256];
 	gii_event_mask result = 0;
+	int readlen, i;
+
+	GIIDPRINT_EVENTS("GII_keyboard_poll(%p, %p) called\n", inp, arg);
 
 	if (priv->eof) {
 		/* End-of-file, don't do any polling */
 		return 0;
 	}
 
-	GIIDPRINT_EVENTS("linux_kbd: poll(%p)\n", inp);
+	if (arg == NULL) {
+		fd_set fds = inp->fdset;
+		struct timeval tv = { 0, 0 };
+		if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
+			return 0;
+		}
+	} else {
+		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
+			/* Nothing to read on our fd */
+			GIIDPRINT_EVENTS("GII_keyboard_poll: dummypoll\n");
+			return 0;
+		}
+	}
 	
-	for (;;) {
-		fd_set readset;
-		struct timeval t = {0,0};
-		int rc;
+	/* Read keyboard data */
+	while ((readlen = read(priv->fd, buf, 256)) > 0) {
+		for (i = 0; i < readlen; i++) {
+			result |= GII_keyboard_handle_data(inp, buf[i]);
+		}
+		if (readlen != 256) break;
+		else {
+			fd_set fds = inp->fdset;
+			struct timeval tv = { 0, 0 };
+			if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
+				return 0;
+			}
+		}
+	}
 
-		FD_ZERO(&readset);
-		FD_SET(priv->fd, &readset);
-
-		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
-
-		if (rc <= 0) break;
-
-		result |= GII_keyboard_handle_data(inp);
-		
-		if (priv->eof) break;
+	if (readlen == 0) {
+		/* End-of-file occured */
+		priv->eof = 1;
+		GIIDPRINT_EVENTS("Linux-kbd: EOF occured on fd: %d\n",
+				 priv->fd);
+	} else if (readlen < 0) {
+		/* Error, we try again next time */
+		perror("Linux-kbd: Error reading keyboard");
 	}
 
 	return result;

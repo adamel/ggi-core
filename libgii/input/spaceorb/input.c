@@ -59,7 +59,7 @@
 #endif
 
 
-#define MAX_PACKET_BUF  128
+#define MAX_PACKET_BUF  256
 #define MAX_GREETING	100
 
 
@@ -91,8 +91,8 @@ typedef struct orb_hook
  **  Event dispatching code
  **/
 
-static void orb_send_axes(gii_input *inp, int axes[6], int last_axes[6],
-			  int wobble)
+static inline void
+orb_send_axes(gii_input *inp, int axes[6], int last_axes[6], int wobble)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
 
@@ -131,37 +131,33 @@ static void orb_send_axes(gii_input *inp, int axes[6], int last_axes[6],
 	orb->sent |= emValAbsolute;
 }
 
-static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
+static inline void
+orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-
 	gii_event ev;
-
 	int i, changed_buttons = buttons ^ last_buttons;
 
-
 	/* change in button state ? */
-
-	for (i=0; i < 6; i++)
-
-	if (changed_buttons & (1 << i)) {
-
-		int state = (buttons & (1 << i));
-
-		_giiEventBlank(&ev);
-
-		ev.any.size   = sizeof(gii_key_event);
-		ev.any.type   = state ? evKeyPress : evKeyRelease;
-		ev.any.origin = inp->origin;
-
-		ev.key.modifiers = 0;
-		ev.key.sym    = GIIK_VOID;
-		ev.key.label  = GIIK_VOID;
-		ev.key.button = 1 + i;
-
-		_giiEvQueueAdd(inp, &ev);
-
-		orb->sent |= (1 << ev.any.type);
+	for (i=0; i < 6; i++) {
+		if (changed_buttons & (1 << i)) {
+			int state = (buttons & (1 << i));
+			
+			_giiEventBlank(&ev);
+			
+			ev.any.size   = sizeof(gii_key_event);
+			ev.any.type   = state ? evKeyPress : evKeyRelease;
+			ev.any.origin = inp->origin;
+			
+			ev.key.modifiers = 0;
+			ev.key.sym    = GIIK_VOID;
+			ev.key.label  = GIIK_VOID;
+			ev.key.button = 1 + i;
+			
+			_giiEvQueueAdd(inp, &ev);
+			
+			orb->sent |= (1 << ev.any.type);
+		}
 	}
 }
 
@@ -169,7 +165,8 @@ static void orb_send_buttons(gii_input *inp, int buttons, int last_buttons)
  **  SpaceOrb parser
  **/
 
-static int orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
+static inline int
+orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 {
 	char name[MAX_GREETING];
 
@@ -218,7 +215,8 @@ static int orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 	return actual+1;
 }
 
-static int orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
+static inline int
+orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
 	
@@ -246,7 +244,8 @@ static int orb_parse_buttons(gii_input *inp, unsigned char *buf, int len)
 	return 5;
 }
 
-static int orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
+static inline int
+orb_parse_motion(gii_input *inp, unsigned char *buf, int len)
 {
 	const char SpaceWare[] = "SpaceWare!";
 
@@ -423,17 +422,17 @@ static char *parse_field(char *dst, int max, char *src)
 	return src;
 }
 
-static void parse_spaceorb_specifier(char *spec, char *devname, 
-				     char *options)
+static inline void
+parse_spaceorb_specifier(char *spec, char *devname, char *options)
 {
 	*devname = *options = 0;
 
-	if (spec) 
+	if (spec) {
 		parse_field(options, 255,
-			parse_field(devname, 255, spec));
-
+			    parse_field(devname, 255, spec));
+	}
+	
 	/* supply defaults for missing bits */
-
 	if (*devname == 0) {
 		strcpy(devname, "/dev/spaceorb");
 	}
@@ -477,7 +476,8 @@ static void parse_options(char *opt, int *baud, int *dtr, int *rts)
 /* ---------------------------------------------------------------------- */
 
 
-static int GII_spaceorb_init(gii_input *inp, char *typename)
+static inline int
+GII_spaceorb_init(gii_input *inp, char *typename)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
 	char devname[256];
@@ -526,36 +526,28 @@ static void GII_spaceorb_exit(gii_input *inp)
 }
 
 
-static gii_event_mask GII_spaceorb_handle_data(gii_input *inp)
+static inline gii_event_mask
+GII_spaceorb_handle_data(gii_input *inp)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-
+	int buflen;
 	int read_len;
 
-
-	orb->sent = 0;
-
 	/* read the spaceorb data */
-
-	read_len = MAX_PACKET_BUF - orb->packet_len - 1;
+	buflen = MAX_PACKET_BUF - orb->packet_len - 1;
 
 	/* ASSERT(read_len >= 1) */
-
 	read_len = read(orb->fd, orb->packet_buf + orb->packet_len, 
-			read_len);
+			buflen);
 
 	if (read_len < 1) {
 		perror("SpaceOrb: Error reading spaceorb");
 		return 0;
 	}
-
 	orb->packet_len += read_len;
-	
 
 	/* parse any packets */
-
 	while (orb->packet_len > 0) {
-
 		int used;
 
 		used = M_spaceorb(inp, orb->packet_buf, orb->packet_len);
@@ -567,15 +559,20 @@ static gii_event_mask GII_spaceorb_handle_data(gii_input *inp)
 		orb->packet_len -= used;
 
 		if (orb->packet_len > 0) {
-		
 			memmove(orb->packet_buf, orb->packet_buf + used,
 				orb->packet_len);
 		} else {
 			orb->packet_len = 0;
 		}
 	}
-
-	return orb->sent;
+	
+	if (buflen == read_len) {
+		/* Filled the buffer - see if there's more data */
+		return 1;
+	} else {
+		/* Short read - no need to select again */
+		return 0;
+	}
 }
 
 
@@ -584,33 +581,36 @@ static gii_event_mask GII_spaceorb_handle_data(gii_input *inp)
 
 static gii_event_mask GII_spaceorb_poll(gii_input *inp, void *arg)
 {
-	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-	
-	gii_event_mask result = 0;
+	SpaceOrbHook *priv = SPACEORB_HOOK(inp);
+	int doselect = 1;
 
+	GIIDPRINT_EVENTS("GII_spaceorb_poll(%p, %p) called\n", inp, arg);
 
-	GIIDPRINT_MISC("spaceorb: poll(%p)\n", inp);
-	
-	for (;;) {
-
-		fd_set readset;
-
-		struct timeval t = {0,0};
-		int rc;
-
-		FD_ZERO(&readset);
-		FD_SET(orb->fd, &readset);
-
-		/* FIXME !!! doesn't handle -EINTR */
-		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
-
-		if (rc <= 0)
-			break;
-
-		result |= GII_spaceorb_handle_data(inp);
+	if (arg != NULL) {
+		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
+			/* Nothing to read on our fd */
+			GIIDPRINT_EVENTS("GII_spaceorb_poll: dummypoll\n");
+			return 0;
+		}
+		doselect = 0;
 	}
+	
+	priv->sent = 0;
 
-	return result;
+	do {
+		fd_set fds = inp->fdset;
+		struct timeval tv = { 0, 0 };
+
+		if (doselect) {
+			if (select(inp->maxfd, &fds, NULL, NULL, &tv) <= 0) {
+				return priv->sent;
+			}
+		} else {
+			doselect = 1;
+		}
+	} while (GII_spaceorb_handle_data(inp));
+
+	return priv->sent;
 }
 
 

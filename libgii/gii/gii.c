@@ -32,6 +32,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <string.h>
+#include <ctype.h>
 
 #define GII_VERSIONCODE		0x00000001
 #define GII_COMPATIBLE_MASK	0xffffff00
@@ -92,9 +93,8 @@ static void _giiEvQueueDestroy(gii_input *inp)
 	
 	if (! inp->queue) return;
 	for (queue=0; queue < evLast; queue++) {
-		GIIDPRINT_EVENTS("_giiEvQueueDestroy going %d %p,%p,%p\n",
-				 inp, queue,
-				 inp->queue->queues,inp->queue,
+		GIIDPRINT_EVENTS("_giiEvQueueDestroy going %d, %p, %p, %p\n",
+				 queue, inp->queue,inp->queue->queues,
 				 inp->queue->queues[queue]);
 		if (inp->queue->queues[queue]) {
 			free(inp->queue->queues[queue]);
@@ -117,6 +117,8 @@ static int _giiEvQueueAllocate(gii_input *inp)
 	/* O.K. - initialize it */
 	memset(inp->queue, 0, sizeof(gii_ev_queue_set));
 
+	GIIDPRINT_EVENTS("Got queue_set: %p\n", inp->queue);
+
 	return 0;
 }
 
@@ -133,8 +135,8 @@ static gii_event_mask _giiEvQueueSeen(gii_input *inp, gii_event_mask mask)
 /* Release an event from the queue. Select the earliest one.
  * returns event-size. 0=fail.
  */
-static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
-			      gii_event_mask mask)
+static int
+_giiEvQueueRelease(gii_input *inp, gii_event *ev, gii_event_mask mask)
 {
 	gii_ev_queue *qp = NULL;
 	gii_event_mask evm;
@@ -142,7 +144,7 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 	int queue;
 
 	GIIDPRINT_EVENTS("_giiEvQueueRelease(%p, %p, 0x%x) called\n",
-		      inp, ev, mask);
+			 inp, ev, mask);
 
 	evm = mask & inp->queue->seen;
 
@@ -160,8 +162,13 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 	 * waiting the longest.
 	 */
 	for (queue=0; queue < evLast; queue++) {
-		struct gii_ev_queue *qp_tmp = inp->queue->queues[queue];
-
+		struct gii_ev_queue *qp_tmp;
+		
+		GIIDPRINT_EVENTS("queue = %p, queue->queues = %p, "
+				"queue->queues[queue] = %p\n",
+				inp->queue, inp->queue->queues,
+				inp->queue->queues[queue]);
+		qp_tmp = inp->queue->queues[queue];
 		if (qp_tmp && qp_tmp->count && (evm & (1 << queue))) {
 			gii_event *e_tmp = (gii_event *)
 				(qp_tmp->buf + qp_tmp->tail);
@@ -170,7 +177,6 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 			if (t_tmp.tv_sec < t_min.tv_sec || 
 			    (t_tmp.tv_sec == t_min.tv_sec &&
                              t_tmp.tv_usec < t_min.tv_usec)) {
-
 				GIIDPRINT_EVENTS("_giiEvQueueRelease: Plausible found.\n");
 				qp = qp_tmp;
 				t_min = t_tmp;
@@ -198,7 +204,7 @@ static int _giiEvQueueRelease(gii_input *inp, gii_event *ev,
 	}
 	
 	GIIDPRINT_EVENTS("_giiEvQueueRelease: Retrieved event type %d (0x%08x), size %d.\n", 
-	       ev->any.type, 1 << ev->any.type, ev->size);
+			 ev->any.type, 1 << ev->any.type, ev->size);
 
 	return ev->size;
 }
@@ -209,7 +215,7 @@ static void _giiSetQueue(struct gii_input *inp, gii_ev_queue_set *set)
 {
 	struct gii_input *curr = inp;
 
-	GIIDPRINT_EVENTS("_giiSetQueue called for %p.\n",inp);
+	GIIDPRINT_EVENTS("_giiSetQueue(%p, %p) called\n", inp, set);
 
 	if (! curr) return;
 	do {
@@ -250,7 +256,31 @@ int _giiEvQueueAdd(gii_input *inp, gii_event *ev)
 		GIIDPRINT_EVENTS("_giiEvQueueAdd: bad type!\n");
 		return 0;
 	}
-	
+
+	/* Pass events through filters if any */
+	if (inp->filters) {
+		struct gii_filter *filt = inp->filters;
+		GIIDPRINT_EVENTS("Using own filters\n");
+		do {
+			if (filt->handler(filt, inp, ev)) {
+				/* Event eaten by filter */
+				return 0;
+			}
+			filt = filt->next;
+		} while (filt);
+	}
+	if (_giiglobalfilters) {
+		struct gii_filter *filt = _giiglobalfilters;
+		GIIDPRINT_EVENTS("Using private filters\n");
+		do {
+			if (filt->handler(filt, inp, ev)) {
+				/* Event eaten by filter */
+				return 0;
+			}
+			filt = filt->next;
+		} while (filt);
+	}
+
 	qp = _giiEvQueueSetup(inp, ev->any.type);
 
 	/* Enough free space ? */
@@ -381,23 +411,23 @@ void _giiUpdateCache(gii_input *inp)
 	inp->cache->flags     = 0;
 
 	do {
-		GIIDPRINT_CORE("_giiUpdateCache doing %p\n", curr);
-
 		curr->flags |= curr->flags;
 
 		if (curr->GIIgetselectfdset) {
 			int sourcemax = curr->GIIgetselectfdset(curr, &hlpfd);
 
-			for (i = 0; i < sourcemax; i++)
+			for (i = 0; i < sourcemax; i++) {
 				if (FD_ISSET(i, &hlpfd)) {
 					GIIDPRINT_EVENTS("Found fd: %d \n", i);
 
 					FD_SET(i, &inp->cache->fdset);
 				}
+			}
 			if (sourcemax > inp->cache->maxfd) {
 				inp->cache->maxfd = sourcemax;
 			}
 		}
+
 		if (curr->GIIgeteventmask) {
 			inp->cache->eventmask 
 				|= curr->GIIgeteventmask(curr);
@@ -415,11 +445,11 @@ void _giiUpdateCache(gii_input *inp)
 
 struct gii_input *    giiOpen(const char *input,...)
 {
-	struct gii_input *ret;
+	struct gii_input *ret = NULL;
 	va_list	drivers;
 	void *argptr;
 	char target[1024];
-	char *cp;
+	char *args;
 	int err;
 
 	if (input == NULL) {
@@ -434,65 +464,82 @@ struct gii_input *    giiOpen(const char *input,...)
 		va_end(drivers);
 	}
 
-	GIIDPRINT_CORE("Allocating input structure\n");
+	while (1) {
+		struct gii_input *inp;
+		
+		input = ggParseTarget(input, target, 1024);
 
-	ret = _giiInputAlloc();
-	if (ret == NULL) return NULL;
+		if (input == NULL) break;
 
-	GIIDPRINT_CORE("Loading driver %s\n",input);
-
-	/* Leave space for up to 256 subsystems ... */
-	/* I don't think we will wrap around - will we ? */
-	giiorigincount+=0x100;	/* Start at next boundary */
-	giiorigincount&=~0x0ff;
-	giiorigincount&=~GII_EV_ORIGIN_SENDEVENT;
-
-	do {
-		if (ggParseTarget((char *)input, target, 1024) == NULL) {
+		if (*target == '\0') {
+			fprintf(stderr,
+				"giiOpen: missing input descriptor\n");
 			break;
 		}
 
-		if (strlen(target) == 0) {
-			fprintf(stderr,"libgii: Missing input descriptor !\n");
+		args = strchr(target, ':');
+
+		if (args != NULL) {
+			*args++ = '\0';
+		} else {
+			args = "";
+		}
+
+		GIIDPRINT_CORE("Allocating input structure\n");
+		
+		inp = _giiInputAlloc();
+		if (inp == NULL) break;
+
+		GIIDPRINT_LIBS("giiOpen adding \"%s\", \"%s\", %p\n",
+			       target, args, argptr);
+
+		/* Leave space for up to 256 subsystems ...
+		   I don't think we will wrap around - will we ? */
+		giiorigincount += 0x100;	/* Start at next boundary */
+		giiorigincount &= ~0x0ff;
+		giiorigincount &= ~GII_EV_ORIGIN_SENDEVENT;
+
+		inp->dlhand = _giiLoadDL(target, NULL);
+		GIIDPRINT_LIBS("_giiLoadDL returned %p\n", inp->dlhand);
+		if (inp->dlhand == NULL) {
+			_giiInputFree(inp);
+		} else {
+			giifunc_inputinit *init = inp->dlhand->init;
+			err = init(inp, args, argptr);
+			GIIDPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
+				       err, inp, args, argptr, target);
+			if (err) {
+				_giiCloseDL(inp->dlhand);
+				free(inp->dlhand);
+				_giiInputFree(inp);
+			} else {
+				inp->dlhand->identifier = ret;
+				if (ret == NULL) {
+					ret = inp;
+				} else {
+					ret = giiJoinInputs(ret, inp);
+				}
+			}
+		}
+		
+		while (*input && isspace((int)*input)) input++;
+
+		if (*input == '\0') {
 			break;
 		}
 
-		cp = strchr(target, ':');
-
-		if (cp != NULL) {
-			*cp++ = 0;
+		if (*input != ':') {
+			fprintf(stderr,
+				"giiOpen: expecting ':' between targets\n");
+			return ret;
 		}
 
-		GIIDPRINT_LIBS("giiOpen adding (%p, \"%s\", \"%s\")\n",
-			       ret, target, cp);
-	
-		ret->dlhand = _giiLoadDL(target, NULL);
-		GIIDPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
-		if (ret->dlhand == NULL) {
-			_giiInputFree(ret);
-			return NULL;
-		}
-	
-		err = ret->dlhand->init(ret, cp, argptr);
-		GIIDPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s\n",
-			    err, ret, cp, argptr, target);
-		if (err) {
-			_giiCloseDL(ret->dlhand);
-			free(ret->dlhand);
-			_giiInputFree(ret);
-			return NULL;
-		}
-		ret->dlhand->input = ret;
+		input++;  /* skip ':' */
+	}
 
-		/* Update cache */
+	if (ret) {
 		_giiUpdateCache(ret);
-#if 0
-		if ( (ret->flags&GII_FLAGS_HASPOLLED)==0 && ret->maxfd==0 ) {
-			GIIDPRINT_LIBS("Inputlib %s is BROKEN. Neither polled nor select()able.\n",target);
-			/* No, it is not /Marcus */
-		}
-#endif
-	} while(0);
+	}
 
 	return ret;
 }
@@ -502,25 +549,24 @@ int giiClose(struct gii_input *inp)
 	struct gii_input *curr = inp;
 	int rc = -1;
 
-	GIIDPRINT_LIBS("giiClose called for %p\n", inp);
+	GIIDPRINT_LIBS("giiClose(%p) called\n", inp);
 
 	if (! curr) return -1;
 
 	_giiEvQueueDestroy(inp);	/* This destroys _all_ queues ! */
 
 	do {
-		gii_dlhandle *dlh;
 		curr->queue = NULL;	/* For better error catching. */
 
 		if (curr->GIIclose) {
 			rc = curr->GIIclose(curr);
 		}
-		dlh = curr->dlhand;
-		while (dlh) {
-			gii_dlhandle *tmp = dlh;
-			_giiCloseDL(dlh);
-			dlh = dlh->next;
-			free(tmp);
+
+		giiDetachFilters(curr);
+
+		if (curr->dlhand) {
+			_giiCloseDL(curr->dlhand);
+			free(curr->dlhand);
 		}
 		curr = curr->next;
 		_giiInputFree(curr->prev);
@@ -537,7 +583,7 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 	struct gii_input *curr;
 	struct timeval tv={ 0,0 };
 	 
-	GIIDPRINT_EVENTS("giiJoinInputs called for %p and %p.\n",inp,inp2);
+	GIIDPRINT_EVENTS("giiJoinInputs(%p, %p) called\n", inp, inp2);
 
 	if (!inp)  return inp2;
 	if (!inp2) return inp;
@@ -549,7 +595,9 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 	   primary queue. */
 	while (giiEventPoll(inp2, emAll, &tv)) {
 		gii_event ev;
+		GIIDPRINT_CORE("Fetching event from %p\n", inp2);
 		giiEventRead(inp2, &ev, emAll);
+		GIIDPRINT_CORE("Storing event in %p\n", inp);
 		_giiEvQueueAdd(inp, &ev);        /* Post it */
 	}
 	
@@ -570,7 +618,7 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 				free(curr->cache);
 			}
 			curr->cache = inp->cache;
-			inp->cache++;
+			inp->cache->count++;
 		}
 		curr = curr->next;
 	} while (curr != inp);
@@ -589,7 +637,7 @@ _giiPollall(struct gii_input *inp, gii_event_mask mask, void *arg)
 	struct gii_input *curr = inp;
 	gii_event_mask retmask = 0;
 	
-	GIIDPRINT_EVENTS("_giiPollAll called for %p mask %08x.\n", inp, mask);
+	GIIDPRINT_EVENTS("_giiPollAll(%p, 0x%x, %p) called\n", inp, mask, arg);
 
 	if (! curr ||
 	    ! (curr->cache->eventmask & curr->cache->inputcan & mask)) {
@@ -613,7 +661,23 @@ _giiPollall(struct gii_input *inp, gii_event_mask mask, void *arg)
 }
 
 
-int giiEventRead(struct gii_input *inp,gii_event *ev,gii_event_mask mask)
+int giiEventsQueued(struct gii_input *inp, gii_event_mask mask)
+{
+	int count = 0;
+	int i;
+	
+	mask &= inp->queue->seen;
+	for (i = 0; mask; i++, mask >>= 1) {
+		if ((mask & 1)) {
+			count += inp->queue->queues[i]->count;
+		}
+	}
+	
+	return count;
+}
+
+
+int giiEventRead(struct gii_input *inp, gii_event *ev, gii_event_mask mask)
 {
 	if (! (mask & inp->queue->seen)) {
 		/* Block until an event comes in */
@@ -708,4 +772,180 @@ void giiPanic(char *format, ...)
 
 	while(giiExit() > 0);	/* kill all instances ! */
 	exit(1);
+}
+
+
+struct gii_filter *
+giiFilterOpen(const char *filter, const char *args, void *argptr)
+{
+	struct gii_filter  *ret;
+	giifunc_filterinit *init;
+	int err;
+
+	GIIDPRINT_LIBS("_giiFilterLoad(\"%s\", \"%s\", %p) called\n",
+		       filter, args, argptr);
+	
+	ret = malloc(sizeof(struct gii_filter));
+	if (ret == NULL) return NULL;
+
+	ret->version = 0;
+	ret->next    = NULL;
+	ret->prev    = NULL;
+
+	ret->dlhand = _giiLoadDL(filter, NULL);
+	GIIDPRINT_LIBS("_giiLoadDL returned %p\n", ret->dlhand);
+	if (ret->dlhand == NULL) {
+		free(ret);
+		return NULL;
+	}
+	
+	init = ret->dlhand->init;
+	err = init(ret, args, argptr);
+	GIIDPRINT_LIBS("_giiFilterLoad: %d = init(%p, \"%s\", %p) - %s\n",
+		       err, ret, args, argptr, filter);
+	if (err) {
+		_giiCloseDL(ret->dlhand);
+		free(ret->dlhand);
+		free(ret);
+		return NULL;
+	}
+	ret->dlhand->identifier = ret;
+	
+	ret->count = 0;
+
+	return ret;
+}
+
+
+int giiFilterClose(struct gii_filter *filt)
+{
+	int rc = 0;
+
+	GIIDPRINT_LIBS("giiFilterClose(%p) called \n", filt);
+
+	if (filt->close) {
+		rc = filt->close(filt);
+	}
+	if (filt->dlhand) {
+		_giiCloseDL(filt->dlhand);
+		free(filt->dlhand);
+	}
+	free(filt);
+
+	return rc;
+}
+
+
+struct gii_filter *
+giiFilterListOpen(const char *str)
+{
+	struct gii_filter *curr = NULL, *ret = NULL;
+	char target[1024];
+	char *args;
+
+	if (str == NULL) return NULL;
+
+	GIIDPRINT_CORE("giiFilterListOpen(\"%s\") called\n", str);
+
+	while (1) {
+		struct gii_filter *filt;
+		
+		str = ggParseTarget(str, target, 1024);
+
+		if (str == NULL) return ret;
+
+		if (*target == '\0') {
+			fprintf(stderr, "giiFilterListOpen: Missing filter descriptor !\n");
+			return ret;
+		}
+
+		args = strchr(target, ':');
+
+		if (args != NULL) {
+			*args++ = '\0';
+		} else {
+			args = "";
+		}
+
+		GIIDPRINT_LIBS("giiFilterListOpen adding \"%s\", \"%s\")\n",
+			       target, args);
+
+		filt = giiFilterOpen(target, args, NULL);
+		
+		if (filt != NULL) {
+			if (ret == NULL) {
+				ret = curr = filt;
+			} else {
+				curr->next = filt;
+				curr = filt;
+			}
+		}
+
+		while (*str && isspace((int)*str)) str++;
+
+		if (*str == '\0') {
+			break;
+		}
+
+		if (*str != ':') {
+			fprintf(stderr, "giiFilterListOpen: expecting ':' "
+				"between targets.\n");
+			return ret;
+		}
+
+		str++;  /* skip ':' */
+	}
+
+	return ret;
+}
+
+
+int giiAttachFilter(struct gii_input *inp, struct gii_filter *filt)
+{
+	struct gii_input *curr = inp;
+	
+	do {
+		if (curr->filters == NULL) {
+			curr->filters = filt;
+		} else {
+			struct gii_filter *currfilt = curr->filters;
+			while (currfilt->next != NULL) {
+				currfilt = currfilt->next;
+			}
+			currfilt->next = filt;
+		}
+		filt->count++;
+
+		curr = curr->next;
+	} while (curr != inp);
+
+	return 0;
+}
+
+
+/* Detach all filters from an input source.
+   Returns number of filters detached.
+*/
+int giiDetachFilters(struct gii_input *inp)
+{
+	struct gii_input *currinp = inp;
+	int count = 0;
+	
+	do {
+		struct gii_filter *currfilt = currinp->filters;
+		
+		while (currfilt != NULL) {
+			struct gii_filter *next = currfilt->next;
+			currfilt->count--;
+			if (currfilt->count == 0) {
+				giiFilterClose(currfilt);
+				count++;
+			}
+			currfilt = next;
+		}
+		currinp->filters = NULL;
+		currinp = currinp->next;
+	} while (currinp != inp);
+
+	return count;
 }

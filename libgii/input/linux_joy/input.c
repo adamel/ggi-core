@@ -69,7 +69,7 @@ typedef struct joystick_hook
 
 static int GII_joystick_init(gii_input *inp, char *filename)
 {
-	JoystickHook *jj;
+	JoystickHook *priv;
 	int version;
 	int fd;
 	char name[128];
@@ -109,7 +109,7 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 
 	/* allocate joystick hook */
 
-	if ((jj = malloc(sizeof(JoystickHook))) == NULL) {
+	if ((priv = malloc(sizeof(JoystickHook))) == NULL) {
 		close(fd);
 		return GGI_ENOMEM;
 	}
@@ -117,26 +117,26 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 	
 	/* get number of axes and buttons */
 
-	if (ioctl(fd, JSIOCGAXES, &jj->num_axes) ||
-	    ioctl(fd, JSIOCGBUTTONS, &jj->num_buttons)) {
+	if (ioctl(fd, JSIOCGAXES, &priv->num_axes) ||
+	    ioctl(fd, JSIOCGBUTTONS, &priv->num_buttons)) {
 		perror("Linux_joy: error getting axes/buttons");
 		close(fd);
-		free(jj);
+		free(priv);
 		return GGI_ENODEVICE;
 	}
 
-	GIIDPRINT("Linux_joy: Joystick has %d axes.\n", jj->num_axes);
-	GIIDPRINT("Linux_joy: Joystick has %d buttons.\n", jj->num_buttons);
+	GIIDPRINT("Linux_joy: Joystick has %d axes.\n", priv->num_axes);
+	GIIDPRINT("Linux_joy: Joystick has %d buttons.\n", priv->num_buttons);
 
-	if (jj->num_axes > MAX_NR_JAXES) {
-		jj->num_axes = MAX_NR_JAXES;
+	if (priv->num_axes > MAX_NR_JAXES) {
+		priv->num_axes = MAX_NR_JAXES;
 	}
-	if (jj->num_buttons > MAX_NR_JBUTTONS) {
-		jj->num_buttons = MAX_NR_JBUTTONS;
+	if (priv->num_buttons > MAX_NR_JBUTTONS) {
+		priv->num_buttons = MAX_NR_JBUTTONS;
 	}
 	
-	jj->fd = fd;
-	inp->priv = jj;
+	priv->fd = fd;
+	inp->priv = priv;
 
 	GIIDPRINT("Linux_joy: init OK.\n");
 
@@ -145,20 +145,21 @@ static int GII_joystick_init(gii_input *inp, char *filename)
 
 static void GII_joystick_exit(gii_input *inp)
 {
-	JoystickHook *jj = JOYSTICK_HOOK(inp);
+	JoystickHook *priv = JOYSTICK_HOOK(inp);
 
-	close(jj->fd);
-	jj->fd = -1;
+	close(priv->fd);
+	priv->fd = -1;
 
-	free(jj);
+	free(priv);
 	inp->priv = NULL;
 
 	GIIDPRINT("Linux_joy: exit OK.\n");
 }
 
-static gii_event_mask GII_joystick_handle_data(gii_input *inp)
+static inline gii_event_mask
+GII_joystick_handle_data(gii_input *inp)
 {
-	JoystickHook *jj = JOYSTICK_HOOK(inp);
+	JoystickHook *priv = JOYSTICK_HOOK(inp);
 
 	struct js_event js;
 
@@ -170,7 +171,7 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 
 	/* read the joystick packet */
 
-	if (read(jj->fd, &js, sizeof(js)) != sizeof(js)) {
+	if (read(priv->fd, &js, sizeof(js)) != sizeof(js)) {
 		perror("Linux_joy: Error reading joystick");
 		return 0;
 	}
@@ -179,12 +180,12 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 
 	  case JS_EVENT_AXIS:
 
-		if (js.number > jj->num_axes)
+		if (js.number > priv->num_axes)
 			break;
-		if (jj->axes[js.number] == js.value)
+		if (priv->axes[js.number] == js.value)
 			break;
 
-		jj->axes[js.number] = js.value;
+		priv->axes[js.number] = js.value;
 
 		GIIDPRINT_EVENTS("JOY-AXIS[%d] -> %d.\n", js.number,
 				js.value);
@@ -196,10 +197,10 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 		ev.any.origin = inp->origin;
 		ev.any.target = 0;
 		ev.val.first  = 0;
-		ev.val.count  = jj->num_axes;
+		ev.val.count  = priv->num_axes;
 
 		for (i=0; i < ev.val.count; i++) {
-			ev.val.value[i] = jj->axes[i];
+			ev.val.value[i] = priv->axes[i];
 		}
 
 		_giiEvQueueAdd(inp, &ev);
@@ -209,12 +210,12 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 	
 	  case JS_EVENT_BUTTON:
 
-		if (js.number > jj->num_buttons)
+		if (js.number > priv->num_buttons)
 			break;
-		if (jj->buttons[js.number] == js.value)
+		if (priv->buttons[js.number] == js.value)
 			break;
 
-		jj->buttons[js.number] = js.value;
+		priv->buttons[js.number] = js.value;
 
 		GIIDPRINT_EVENTS("JOY-BUTTON[%d] -> %d.\n", js.number,
 				js.value);
@@ -246,28 +247,27 @@ static gii_event_mask GII_joystick_handle_data(gii_input *inp)
 
 static gii_event_mask GII_joystick_poll(gii_input *inp, void *arg)
 {
-	JoystickHook *jj = JOYSTICK_HOOK(inp);
-	
+	JoystickHook *priv = JOYSTICK_HOOK(inp);
 	gii_event_mask result = 0;
 
-
-	GIIDPRINT_MISC("linux_joy: poll(%p)\n", inp);
+	GIIDPRINT_EVENTS("GII_joystick_poll(%p, %p) called\n", inp, arg);
 	
-	for (;;) {
+	if (arg != NULL) {
+		if (! FD_ISSET(priv->fd, ((fd_set*)arg))) {
+			/* Nothing to read on our fd */
+			GIIDPRINT_EVENTS("GII_joystick_poll: dummypoll\n");
+			return 0;
+		}
+	}
 
-		fd_set readset;
-
+	while (1) {
+		fd_set readset = inp->fdset;
 		struct timeval t = {0,0};
 		int rc;
 
-		FD_ZERO(&readset);
-		FD_SET(jj->fd, &readset);
-
-		/* FIXME !!! doesn't handle -EINTR */
 		rc = select(inp->maxfd, &readset, NULL, NULL, &t);
 
-		if (rc <= 0)
-			break;
+		if (rc <= 0) break;
 
 		result |= GII_joystick_handle_data(inp);
 	}
@@ -318,7 +318,7 @@ static gii_cmddata_getvalinfo linux_joy_valinfo[3] =
 
 static int GII_linux_joy_senddevinfo(gii_input *inp)
 {
-	JoystickHook *jj = JOYSTICK_HOOK(inp);
+	JoystickHook *priv = JOYSTICK_HOOK(inp);
 	
 	gii_cmddata_getdevinfo *DI;
 	
@@ -337,22 +337,22 @@ static int GII_linux_joy_senddevinfo(gii_input *inp)
 
 	*DI = linux_joy_devinfo;
 	
-	DI->num_axes    = jj->num_axes;
-	DI->num_buttons = jj->num_buttons;
+	DI->num_axes    = priv->num_axes;
+	DI->num_buttons = priv->num_buttons;
 
 	return _giiEvQueueAdd(inp, &ev);
 }
 
 static int GII_linux_joy_sendvalinfo(gii_input *inp, int val)
 {
-	JoystickHook *jj = JOYSTICK_HOOK(inp);
+	JoystickHook *priv = JOYSTICK_HOOK(inp);
 	
 	gii_cmddata_getvalinfo *VI;
 
 	gii_event ev;
 
 
-	if (val >= jj->num_axes) return -1;
+	if (val >= priv->num_axes) return -1;
 	
 	_giiEventBlank(&ev);
 	
@@ -382,7 +382,7 @@ static int GII_linux_joy_sendvalinfo(gii_input *inp, int val)
 
 static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 {
-	JoystickHook *jj = JOYSTICK_HOOK(inp);
+	JoystickHook *priv = JOYSTICK_HOOK(inp);
 	
 	if ((ev->any.target != inp->origin) &&
 	    (ev->any.target != GII_EV_TARGET_ALL)) {
@@ -406,7 +406,7 @@ static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;
 		
 		if (vi->number == GII_VAL_QUERY_ALL) {
-			for (i=0; i < jj->num_axes; i++) {
+			for (i=0; i < priv->num_axes; i++) {
 				GII_linux_joy_sendvalinfo(inp, i);
 			}
 			return 0;

@@ -147,7 +147,7 @@ static int do_mouse_open(gii_input *inp, char *filename,
 {
 	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
 	struct termios new;
-
+	
 	mhook->readonly = 0;
 	mhook->fd = open(filename, O_RDWR | O_NOCTTY);
 
@@ -157,7 +157,8 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	}
 
 	if (mhook->fd < 0) {
-		GIIDPRINT_MISC("linux_mouse: Failed to open '%s'.\n", filename);
+		GIIDPRINT_MISC("linux_mouse: Failed to open '%s'.\n",
+			       filename);
 		return GGI_ENODEVICE;
 	}
 

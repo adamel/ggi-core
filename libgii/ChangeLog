@@ -1,3 +1,22 @@
+1999-02-20 Marcus Sundberg [marcus@ggi-project.org]
+
+	* */*:
+	Implemented new filter system.
+	Optimized inputlibs to make use of the new "arg" argument to GIIpoll.
+	Support opening multiple input sources with a single giiOpen() call.
+
+	* gg/parse.c, include/ggi/gg.h:
+	Made first argument to ggParseTarget() const char *.
+	
+	* input/xwin/input.c:
+	Fixed a bug with relmouse handling.
+
+	* configure.in, libgii.conf.in, input/Makefile.am, input/file/*:
+	New inputlib which reads events saved by filter-save.
+	
+	* libgii/include/ggi/internal/gii_debug.h:
+	Don't put double colons after "LibGII".
+	
 1999-02-19 Marcus Sundberg [marcus@ggi-project.org]
 
 	* gii/gii.c, gii/unix.c, include/ggi/internal/gii.h, filter/*/filter.c, input/*/*.c:

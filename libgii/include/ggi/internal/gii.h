@@ -34,13 +34,22 @@
 #include <ggi/system.h>
 #include <ggi/events.h>
 
-typedef struct gii_input *gii_input_t;
+typedef struct gii_input  *gii_input_t;
+typedef struct gii_filter *gii_filter_t;
 
 #include <ggi/gii.h>
 #include <ggi/internal/gii_debug.h>
 
 /* Global variables */
 extern void                 *_giiconfhandle;
+extern struct gii_filter    *_giiglobalfilters;
+
+typedef int		(giifunc_handler)(struct gii_filter *filt,
+					  struct gii_input *inp,
+					  gii_event *event);
+typedef int		(giifunc_filterclose)(struct gii_filter *filt);
+typedef int		(giifunc_filterinit)(struct gii_filter *filt,
+					     const char *args, void *argptr);
 
 typedef gii_event_mask	(giifunc_eventpoll)(struct gii_input *inp, void *arg);
 typedef int		(giifunc_sendevent)(struct gii_input *inp,
@@ -50,10 +59,24 @@ typedef int		(giifunc_seteventmask)(struct gii_input *inp,
 typedef gii_event_mask	(giifunc_geteventmask)(struct gii_input *inp);
 typedef int		(giifunc_getselectfdset)(struct gii_input *inp,
 						 fd_set *readfds);
-typedef int		(giifunc_close)(struct gii_input *inp);
-typedef int		(giifunc_init)(struct gii_input *inp,
-				       const char *args, void *argptr);
+typedef int		(giifunc_inputclose)(struct gii_input *inp);
+typedef int		(giifunc_inputinit)(struct gii_input *inp,
+					    const char *args, void *argptr);
 
+
+typedef struct gii_filter {
+	unsigned int		version;
+	struct gii_filter	*next, *prev; /* Double linked list */
+	struct gii_dlhandle	*dlhand;
+
+	int			count;
+	giifunc_handler		*handler;
+	giifunc_filterclose	*close;
+
+	void 			*priv;
+} gii_filter;
+
+	
 /* Cache data for an entire chain of inputsources */
 typedef struct {
 	int		count;	/* Usage count */
@@ -69,6 +92,7 @@ typedef struct gii_input {
 	struct gii_input        *next,*prev;	/* Ring structure */
 
 	struct gii_dlhandle	*dlhand;	/* for closing */
+	struct gii_filter	*filters;	/* List of filters */
 
 	uint32			origin;
 	int 			maxfd;
@@ -83,7 +107,7 @@ typedef struct gii_input {
 	giifunc_seteventmask	*GIIseteventmask;
 	giifunc_geteventmask	*GIIgeteventmask;
 	giifunc_getselectfdset	*GIIgetselectfdset;
-	giifunc_close		*GIIclose;
+	giifunc_inputclose	*GIIclose;
 
 	void 			*priv;
 
@@ -120,10 +144,9 @@ typedef struct gii_ev_queue_set {
 } gii_ev_queue_set;
 
 typedef struct gii_dlhandle {
-	struct gii_dlhandle *next;	/* For correctly closing them all */
-	void   *handle;
-	struct gii_input *input;	/* For access to all other funcs. */
-	giifunc_init *init;
+	void		*handle;
+	void		*identifier;	/* For access to all other funcs. */
+	void		*init;		/* Init functions */
 } gii_dlhandle;
 
 /* Internal API calls
@@ -136,5 +159,7 @@ void _giiEventBlank(gii_event *ev);
 int _giiEvQueueAdd(gii_input *inp, gii_event *ev);
 
 gii_event_mask _giiPollall(gii_input *inp, gii_event_mask mask, void *arg);
+
+void _giiUpdateCache(gii_input *inp);
 
 #endif /* _GGI_INTERNAL_GII_H */
