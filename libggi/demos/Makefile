@@ -15,7 +15,7 @@ INCS=-I../include
 
 SUBDIRS = titler vr
 SHBINS = findleaks demo saver showaccel mandel speed dots testpattern texttest \
-stars subdemo checkmode te_demo flying_ggis rds # showaccel2
+stars subdemo checkmode te_demo flying_ggis rds
 
 ifeq ($(OS),OSF1)
 starsSHBINLDLIBS=-lm
@@ -27,10 +27,12 @@ saverSHBINLDLIBS=-lposix4
 else
 ifeq ($(OS),IRIX)
 demoSHBINLDLIBS=-lm
-else
+endif
+endif
+endif
+
+ifeq ($(TARG_kgi),on)
 SHBINS += tunemode sndshow
-endif
-endif
 endif
 
 SOURCES=$(SHBINS:%=%.c)

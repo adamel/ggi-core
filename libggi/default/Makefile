@@ -23,11 +23,11 @@ MFLAGS=DLLDIR=$(DLLDIR)
 
 SUBDIRS=stubs text_16 text_32 linear_1 linear_4 linear_8 linear_15 linear_16 linear_24 linear_32
 
-ifeq ($(OS),Linux)
+ifeq ($(TARG_kgi),on)
 SUBDIRS += linmm_banked
 endif
 
-ifeq ($(OS),Linux)
+ifeq ($(TARG_kgi),on)
 SUBDIRS += ramdac gamma ioctl
 else
 SUBDIRS +=

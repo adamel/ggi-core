@@ -57,21 +57,21 @@ PREFIX=/usr/local
 CONFDIR=/etc/ggi
 
 USE_THREADS=off
-TARG_KGI=off
-TARG_FBDEV=off
+TARG_kgi=off
+TARG_fbdev=off
 TARG_X=off
 TARG_Xlib=off
-TARG_XDGA=off
-TARG_SVGA=off
-TARG_MEM=off
-TARG_MULTI=off
-TARG_SUB=off
-TARG_TILE=off
-TARG_TERMINFO=off
-TARG_TRUEEMU=off
-TARG_MONOTEXT=off
-TARG_AA=off
-TARG_GLIDE=off
+TARG_xf86dga=off
+TARG_svgalib=off
+TARG_memory=off
+TARG_multi=off
+TARG_sub=off
+TARG_tile=off
+TARG_terminfo=off
+TARG_trueemu=off
+TARG_monotext=off
+TARG_aa=off
+TARG_glide=off
 
 read_config () {
     if [ ! -f .config ]; then
@@ -84,21 +84,21 @@ read_config () {
     grep ^THREADS= .config | grep -q -w "yes" && USE_THREADS=on
     grep ^DISPLAY_TARGETS= .config | sed -e 's/^.*=//' > /tmp/libggicurr
 
-    grep -q -w "kgi" /tmp/libggicurr && TARG_KGI=on
-    grep -q -w "fbdev" /tmp/libggicurr && TARG_FBDEV=on
+    grep -q -w "kgi" /tmp/libggicurr && TARG_kgi=on
+    grep -q -w "fbdev" /tmp/libggicurr && TARG_fbdev=on
     grep -q -w "X" /tmp/libggicurr && TARG_X=on
     grep -q -w "Xlib" /tmp/libggicurr && TARG_Xlib=on
-    grep -q -w "xf86dga" /tmp/libggicurr && TARG_XDGA=on
-    grep -q -w "svgalib" /tmp/libggicurr && TARG_SVGA=on
-    grep -q -w "memory" /tmp/libggicurr && TARG_MEM=on
-    grep -q -w "multi" /tmp/libggicurr && TARG_MULTI=on
-    grep -q -w "sub" /tmp/libggicurr && TARG_SUB=on
-    grep -q -w "tile" /tmp/libggicurr && TARG_TILE=on
-    grep -q -w "terminfo" /tmp/libggicurr && TARG_TERMINFO=on
-    grep -q -w "trueemu" /tmp/libggicurr && TARG_TRUEEMU=on
-    grep -q -w "monotext" /tmp/libggicurr && TARG_MONOTEXT=on
-    grep -q -w "aa" /tmp/libggicurr && TARG_AA=on
-    grep -q -w "glide" /tmp/libggicurr && TARG_GLIDE=on
+    grep -q -w "xf86dga" /tmp/libggicurr && TARG_xf86dga=on
+    grep -q -w "svgalib" /tmp/libggicurr && TARG_svgalib=on
+    grep -q -w "memory" /tmp/libggicurr && TARG_memory=on
+    grep -q -w "multi" /tmp/libggicurr && TARG_multi=on
+    grep -q -w "sub" /tmp/libggicurr && TARG_sub=on
+    grep -q -w "tile" /tmp/libggicurr && TARG_tile=on
+    grep -q -w "terminfo" /tmp/libggicurr && TARG_terminfo=on
+    grep -q -w "trueemu" /tmp/libggicurr && TARG_trueemu=on
+    grep -q -w "monotext" /tmp/libggicurr && TARG_monotext=on
+    grep -q -w "aa" /tmp/libggicurr && TARG_aa=on
+    grep -q -w "glide" /tmp/libggicurr && TARG_glide=on
 
     rm -f /tmp/libggicurr
 }
@@ -106,38 +106,38 @@ read_config () {
 config_auto () {
     TARG_X=off
     TARG_Xlib=off
-    TARG_AA=off
-    TARG_KGI=off
-    TARG_FBDEV=off
+    TARG_aa=off
+    TARG_kgi=off
+    TARG_fbdev=off
     if [ -d /usr/X11R6 -o -d /usr/local/X11R6 -o -d /usr/X11 -o -d /usr/bin/X11 ]; then
 	TARG_X=on
 	TARG_Xlib=on
     fi
     if [ -d /usr/X11R6 -o -d /usr/local/X11R6 ]; then
-	TARG_XDGA=on
+	TARG_xf86dga=on
     fi
     if [ -f /usr/local/lib/libaa.a -o -f /usr/lib/libaa.a ]; then
-	TARG_AA=on
+	TARG_aa=on
     fi
     if [ -c /dev/graphic ]; then
-	TARG_KGI=on
+	TARG_kgi=on
     fi
     if [ -c /dev/fb0 -o -c /dev/fb0current ]; then
-	TARG_FBDEV=on
+	TARG_fbdev=on
     fi
     if [ -f /usr/local/lib/libvga.so -o -f /usr/lib/libvga.so ]; then
-	TARG_SVGA=on
+	TARG_svgalib=on
     fi
     if [ -d /usr/local/glide ]; then
-	TARG_GLIDE=on
+	TARG_glide=on
     fi
-    TARG_MEM=on
-    TARG_MULTI=on
-    TARG_SUB=on
-    TARG_TILE=on
-    TARG_TERMINFO=on	
-    TARG_TRUEEMU=on	
-    TARG_MONOTEXT=on	
+    TARG_memory=on
+    TARG_multi=on
+    TARG_sub=on
+    TARG_tile=on
+    TARG_terminfo=on	
+    TARG_trueemu=on	
+    TARG_monotext=on	
     USE_THREADS=off
 }
 
@@ -155,23 +155,32 @@ if [ "$USE_THREADS" = "on" ]; then
 else
     echo "no" >> .config
 fi
-$ECHON "DISPLAY_TARGETS=" >> .config
-if [ "$TARG_KGI" = "on" ] ; then $ECHON "kgi " >> .config; fi
-if [ "$TARG_FBDEV" = "on" ] ; then $ECHON "fbdev " >> .config; fi
-if [ "$TARG_X" = "on" ] ; then $ECHON "X " >> .config; fi
-if [ "$TARG_Xlib" = "on" ] ; then $ECHON "Xlib " >> .config; fi
-if [ "$TARG_XDGA" = "on" ] ; then $ECHON "xf86dga " >> .config; fi
-if [ "$TARG_SVGA" = "on" ] ; then $ECHON "svgalib vgagl " >> .config; fi
-if [ "$TARG_MEM" = "on" ] ; then $ECHON "memory " >> .config; fi
-if [ "$TARG_MULTI" = "on" ] ; then $ECHON "multi " >> .config; fi
-if [ "$TARG_SUB" = "on" ] ; then $ECHON "sub " >> .config; fi
-if [ "$TARG_TILE" = "on" ] ; then $ECHON "tile " >> .config; fi
-if [ "$TARG_TERMINFO" = "on" ] ; then $ECHON "terminfo " >> .config; fi
-if [ "$TARG_TRUEEMU" = "on" ] ; then $ECHON "trueemu " >> .config; fi
-if [ "$TARG_MONOTEXT" = "on" ] ; then $ECHON "monotext " >> .config; fi
-if [ "$TARG_AA" = "on" ] ; then $ECHON "aa " >> .config; fi
-if [ "$TARG_GLIDE" = "on" ] ; then $ECHON "glide " >> .config; fi
-echo >> .config
+
+DISPLAY_TARGETS=""
+targ_on () {
+	if [ ""`set | grep '^TARG_'$1'=' | cut -d= -f2` = "on" ]; then
+		DISPLAY_TARGETS="$DISPLAY_TARGETS $1"
+		echo "TARG_$1=on" >>.config
+	fi
+}
+
+targ_on X
+targ_on Xlib
+targ_on aa
+targ_on fbdev
+targ_on glide
+targ_on kgi
+targ_on memory
+targ_on monotext
+targ_on multi
+targ_on sub
+targ_on svgalib
+targ_on terminfo
+targ_on tile
+targ_on trueemu
+targ_on xf86dga
+
+echo "DISPLAY_TARGETS=$DISPLAY_TARGETS" >> .config
 }
 
 read_config
@@ -224,21 +233,21 @@ if [ "$USE_DIALOG" = "yes" ]; then
 whether or not you have thread support installed.
 If you you want to test it activate it manually.
 
-display target KGI: $TARG_KGI
-display target FBDev: $TARG_FBDEV
+display target KGI: $TARG_kgi
+display target FBDev: $TARG_fbdev
 display target X: $TARG_X
 display target Xlib: $TARG_Xlib
-display target XF86DGA: $TARG_XDGA
-display target SVGAlib: $TARG_SVGA
-display target memory: $TARG_MEM
-display target multi: $TARG_MULTI
-display target sub: $TARG_SUB
-display target tile: $TARG_TILE
-display target terminfo: $TARG_TERMINFO
-display target trueemu: $TARG_TRUEEMU
-display target monotext: $TARG_MONOTEXT
-display target AAlib: $TARG_AA
-display target Glide: $TARG_GLIDE" 21 60
+display target XF86DGA: $TARG_xf86dga
+display target SVGAlib: $TARG_svgalib
+display target memory: $TARG_memory
+display target multi: $TARG_multi
+display target sub: $TARG_sub
+display target tile: $TARG_tile
+display target terminfo: $TARG_terminfo
+display target trueemu: $TARG_trueemu
+display target monotext: $TARG_monotext
+display target AAlib: $TARG_aa
+display target Glide: $TARG_glide" 21 60
 	fi
     
 	if [ "$SELECTION" = "OPTIONS" ]; then
@@ -266,41 +275,41 @@ display target Glide: $TARG_GLIDE" 21 60
 	    dialog --backtitle "LibGGI - configuration"\
 	    --title "Display targets"\
 	    --checklist "Choose the display targets you need" 16 64 8 \
-	    "KGI"    "KGI - the Kernel Graphics interface" $TARG_KGI \
-	    "FBDEV"  "FBDev, Linux Framebuffer devices" $TARG_FBDEV \
+	    "KGI"    "KGI - the Kernel Graphics interface" $TARG_kgi \
+	    "FBDEV"  "FBDev, Linux Framebuffer devices" $TARG_fbdev \
 	    "XSERV"  "X server" $TARG_X \
 	    "XLIB"   "X server alternate method" $TARG_Xlib \
-	    "XDGA"   "XFree86 DGA" $TARG_XDGA \
-	    "SVGA"   "Linux SVGAlib" $TARG_SVGA \
-	    "MEM"    "simulate display in memory" $TARG_MEM \
-	    "MULTI"  "display to multiple targets" $TARG_MULTI \
-	    "SUB"    "display on subwindows" $TARG_SUB \
-	    "TILE"   "tile display to multiple targets" $TARG_TILE \
-            "TERMINFO" "display textmodes on serial or pty terminal" $TARG_TERMINFO \
-            "TRUEEMU" "emulate truecolor (24 bit) display" $TARG_TRUEEMU \
-            "MONOTEXT" "emulate graphics on textmode" $TARG_MONOTEXT \
-	    "AA"     "display on AAlib textmode" $TARG_AA \
-	    "GLIDE"     "3Dfx Glide library" $TARG_GLIDE 2>/tmp/libggiselect
-	    TARG_KGI=off
-	    TARG_FBDEV=off
+	    "xf86dga"   "XFree86 DGA" $TARG_xf86dga \
+	    "SVGA"   "Linux SVGAlib" $TARG_svgalib \
+	    "MEM"    "simulate display in memory" $TARG_memory \
+	    "MULTI"  "display to multiple targets" $TARG_multi \
+	    "SUB"    "display on subwindows" $TARG_sub \
+	    "TILE"   "tile display to multiple targets" $TARG_tile \
+            "TERMINFO" "display textmodes on serial or pty terminal" $TARG_terminfo \
+            "TRUEEMU" "emulate truecolor (24 bit) display" $TARG_trueemu \
+            "MONOTEXT" "emulate graphics on textmode" $TARG_monotext \
+	    "AA"     "display on AAlib textmode" $TARG_aa \
+	    "GLIDE"     "3Dfx Glide library" $TARG_glide 2>/tmp/libggiselect
+	    TARG_kgi=off
+	    TARG_fbdev=off
 	    TARG_X=off
 	    TARG_Xlib=off
-	    TARG_XDGA=off
-	    TARG_SVGA=off
-	    TARG_MEM=off
-	    TARG_MULTI=off
-	    TARG_SUB=off
-	    TARG_TILE=off
-            TARG_TERMINFO=off
-            TARG_TRUEEMU=off
-            TARG_MONOTEXT=off
-	    TARG_AA=off
-	    TARG_GLIDE=off
+	    TARG_xf86dga=off
+	    TARG_svgalib=off
+	    TARG_memory=off
+	    TARG_multi=off
+	    TARG_sub=off
+	    TARG_tile=off
+            TARG_terminfo=off
+            TARG_trueemu=off
+            TARG_monotext=off
+	    TARG_aa=off
+	    TARG_glide=off
 	    if { cat /tmp/libggiselect | grep KGI - > /dev/null ; } ; then
-		TARG_KGI=on
+		TARG_kgi=on
 	    fi
 	    if { cat /tmp/libggiselect | grep FBDEV - > /dev/null ; } ; then
-		TARG_FBDEV=on
+		TARG_fbdev=on
 	    fi
 	    if { cat /tmp/libggiselect | grep XSERV - > /dev/null ; } ; then
 		TARG_X=on
@@ -308,38 +317,38 @@ display target Glide: $TARG_GLIDE" 21 60
 	    if { cat /tmp/libggiselect | grep XLIB - > /dev/null ; } ; then
 		TARG_Xlib=on
 	    fi
-	    if { cat /tmp/libggiselect | grep XDGA - > /dev/null ; } ; then
-		TARG_XDGA=on
+	    if { cat /tmp/libggiselect | grep xf86dga - > /dev/null ; } ; then
+		TARG_xf86dga=on
 	    fi
 	    if { cat /tmp/libggiselect | grep SVGA - > /dev/null ; } ; then
-		TARG_SVGA=on
+		TARG_svgalib=on
 	    fi
 	    if { cat /tmp/libggiselect | grep MEM - > /dev/null ; } ; then
-		TARG_MEM=on
+		TARG_memory=on
 	    fi
 	    if { cat /tmp/libggiselect | grep MULTI - > /dev/null ; } ; then
-		TARG_MULTI=on
+		TARG_multi=on
 	    fi
 	    if { cat /tmp/libggiselect | grep SUB - > /dev/null ; } ; then
-		TARG_SUB=on
+		TARG_sub=on
 	    fi
 	    if { cat /tmp/libggiselect | grep TILE - > /dev/null ; } ; then
-		TARG_TILE=on
+		TARG_tile=on
 	    fi
 	    if { cat /tmp/libggiselect | grep TERMINFO - > /dev/null ; } ; then
-		TARG_TERMINFO=on
+		TARG_terminfo=on
 	    fi
 	    if { cat /tmp/libggiselect | grep TRUEEMU - > /dev/null ; } ; then
-		TARG_TRUEEMU=on
+		TARG_trueemu=on
 	    fi
 	    if { cat /tmp/libggiselect | grep MONOTEXT - > /dev/null ; } ; then
-		TARG_MONOTEXT=on
+		TARG_monotext=on
 	    fi
 	    if { cat /tmp/libggiselect | grep AA - > /dev/null ; } ; then
-		TARG_AA=on
+		TARG_aa=on
 	    fi
 	    if { cat /tmp/libggiselect | grep GLIDE - > /dev/null ; } ; then
-		TARG_GLIDE=on
+		TARG_glide=on
 	    fi
 	fi
     done
@@ -378,21 +387,21 @@ Multithreading will be left deactivated
 whether or not you have thread support installed.
 If you you want to test it activate it manually.
 
-display target KGI: $TARG_KGI
-display target FBDEV: $TARG_FBDEV
+display target KGI: $TARG_kgi
+display target FBDEV: $TARG_fbdev
 display target X: $TARG_X
 display target Xlib: $TARG_Xlib
-display target XF86DGA: $TARG_XDGA
-display target SVGAlib: $TARG_SVGA
-display target memory: $TARG_MEM
-display target multi: $TARG_MULTI
-display target sub: $TARG_SUB
-display target tile: $TARG_TILE
-display target terminfo: $TARG_TERMINFO
-display target trueemu: $TARG_TRUEEMU
-display target monotext: $TARG_MONOTEXT
-display target AAlib: $TARG_AA
-display target Glide: $TARG_GLIDE
+display target XF86DGA: $TARG_xf86dga
+display target SVGAlib: $TARG_svgalib
+display target memory: $TARG_memory
+display target multi: $TARG_multi
+display target sub: $TARG_sub
+display target tile: $TARG_tile
+display target terminfo: $TARG_terminfo
+display target trueemu: $TARG_trueemu
+display target monotext: $TARG_monotext
+display target AAlib: $TARG_aa
+display target Glide: $TARG_glide
 
 libggi files will be installed under $PREFIX
 the libggi.conf file be placed in $CONFDIR
@@ -412,30 +421,30 @@ the libggi.conf file be placed in $CONFDIR
 		read CONFDIR
 		;;
 	    4)
-		TARG_KGI=off
-		TARG_FBDEV=off
+		TARG_kgi=off
+		TARG_fbdev=off
 		TARG_X=off
 		TARG_Xlib=off
-		TARG_XDGA=off
-		TARG_SVGA=off
-		TARG_MEM=off
-		TARG_MULTI=off
-		TARG_SUB=off
-		TARG_TILE=off
-		TARG_TERMINFO=off
-		TARG_TRUEEMU=off
-		TARG_MONOTEXT=off
-		TARG_AA=off
-		TARG_GLIDE=off
+		TARG_xf86dga=off
+		TARG_svgalib=off
+		TARG_memory=off
+		TARG_multi=off
+		TARG_sub=off
+		TARG_tile=off
+		TARG_terminfo=off
+		TARG_trueemu=off
+		TARG_monotext=off
+		TARG_aa=off
+		TARG_glide=off
 		$ECHON "Enable KGI-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_KGI=on
+		    TARG_kgi=on
 		fi
 		$ECHON "Enable FBDev-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_FBDEV=on
+		    TARG_fbdev=on
 		fi
 		$ECHON "Enable X-display-target [y/N] "
 		read REPLY
@@ -450,57 +459,57 @@ the libggi.conf file be placed in $CONFDIR
 		$ECHON "Enable alternate XFree86DGA-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_XDGA=on
+		    TARG_xf86dga=on
 		fi
 		$ECHON "Enable alternate SVGAlib-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_SVGA=on
+		    TARG_svgalib=on
 		fi
 		$ECHON "Enable memory-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_MEM=on
+		    TARG_memory=on
 		fi
 		$ECHON "Enable multi-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_MULTI=on
+		    TARG_multi=on
 		fi
 		$ECHON "Enable sub-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_SUB=on
+		    TARG_sub=on
 		fi
 		$ECHON "Enable tile-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_TILE=on
+		    TARG_tile=on
 		fi
 		$ECHON "Enable terminfo-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_TERMINFO=on
+		    TARG_terminfo=on
 		fi
 		$ECHON "Enable trueemu-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_TRUEEMU=on
+		    TARG_trueemu=on
 		fi
 		$ECHON "Enable monotext-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_MONOTEXT=on
+		    TARG_monotext=on
 		fi
 		$ECHON "Enable AA-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_AA=on
+		    TARG_aa=on
 		fi
 		$ECHON "Enable Glide-display-target [y/N] "
 		read REPLY
  		if [ "$REPLY" = "y" ]; then
-		    TARG_GLIDE=on
+		    TARG_glide=on
 		fi
 		;;
 	    5)
