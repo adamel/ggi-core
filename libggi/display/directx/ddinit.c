@@ -311,6 +311,11 @@ DDInitThread(LPVOID lpParm)
 	return msg.wParam;
 }
 
+HRESULT DDShutdown(void)
+{
+	return SendMessage(hWnd, WM_DESTROY, 0, (LPARAM) NULL);
+}
+
 char locked = 0;
 
 char *DDLock(void)

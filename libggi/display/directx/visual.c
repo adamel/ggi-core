@@ -57,9 +57,7 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	directx_priv *priv = DIRECTX_PRIV(vis);
 
-#if 0
 	DDShutdown();
-#endif
 	free(priv);
 
 	return 0;

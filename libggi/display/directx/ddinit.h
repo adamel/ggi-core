@@ -64,6 +64,7 @@ typedef struct DDMessageBoxStruct
 __BEGIN_DECLS
 
 HANDLE DDInit(directx_priv *);
+HRESULT DDShutdown(void);
 DWORD WINAPI DDInitThread(LPVOID lpParm);
 HRESULT redraw(void);
 int DDDrawLine(directx_priv *priv, int x0, int y0, int x1, int y1,
