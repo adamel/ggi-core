@@ -29,6 +29,7 @@
 #include "ggi-dl.h"
 
 
+#if 0  /* REDUNDANT */
 int GGIsetgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
 {
 	if (GT_SCHEME(LIBGGI_GT(vis)) != GT_TRUECOLOR)
@@ -44,9 +45,7 @@ int GGIgetgammamap(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	return ggiGetPalette(vis, start, len, colormap);
 }
-
-
-/* ---------------------------------------------------------------------- */
+#endif
 
 
 int GGIgetgamma(ggi_visual *vis, ggi_float *r, ggi_float *g, ggi_float *b)

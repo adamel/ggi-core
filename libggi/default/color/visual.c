@@ -36,6 +36,16 @@ extern int PAL_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
 extern int TRUE_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
 extern int GREY_unmappixel(ggi_visual *vis, ggi_pixel p, ggi_color *col);
 
+extern int L1_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+extern int L2_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+extern int L3_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+extern int L4_packcolors(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+
+extern int L1_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+extern int L2_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+extern int L3_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+extern int L4_unpackpixels(ggi_visual *vis,void *buf,ggi_color *cols,int len);
+
 
 static int _GGIcalctotal(ggi_pixel mask)
 {
@@ -85,8 +95,27 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 			vis->opcolor->unmappixel=GREY_unmappixel;
 			break;
 	}
-	vis->opcolor->packcolors=GGIpackcolors;
-	vis->opcolor->unpackpixels=GGIunpackpixels;
+
+	if (! (GT_SUBSCHEME(LIBGGI_GT(vis)) & GT_SUB_PACKED_GETPUT))
+
+	switch ((GT_SIZE(LIBGGI_GT(vis)) + 7) / 8) {
+
+		case 1: vis->opcolor->packcolors=L1_packcolors;
+			vis->opcolor->unpackpixels=L1_unpackpixels;
+			break;
+
+		case 2: vis->opcolor->packcolors=L2_packcolors;
+			vis->opcolor->unpackpixels=L2_unpackpixels;
+			break;
+
+		case 3: vis->opcolor->packcolors=L3_packcolors;
+			vis->opcolor->unpackpixels=L3_unpackpixels;
+			break;
+
+		case 4: vis->opcolor->packcolors=L4_packcolors;
+			vis->opcolor->unpackpixels=L4_unpackpixels;
+			break;
+	}
 
 	/* Palette handling
 	 */
@@ -97,8 +126,6 @@ int GGIdlinit(ggi_visual *vis, const char *version)
 	
 	vis->opcolor->getgamma=GGIgetgamma;	
 	vis->opcolor->setgamma=GGIsetgamma;	
-	vis->opcolor->getgammamap=GGIgetgammamap;
-	vis->opcolor->setgammamap=GGIsetgammamap;
 
 	return GGI_DL_OPCOLOR;
 }

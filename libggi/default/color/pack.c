@@ -24,9 +24,120 @@
 
 /* Pack the colors into an array
  */
-int GGIpackcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+int L1_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len)
 {
-#if 0    /* !!! NOT YET IMPLEMENTED */
+        uint8 *dest = (uint8 *) buf;
+		
+        for (; len > 0; len--, cols++) {
+		*dest++ = (uint8) ggiMapColor(vis, cols);
+ 	}
+
+	return 0;
+}	
+
+int L2_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+{
+        uint16 *dest = (uint16 *) buf;
+		
+        for (; len > 0; len--, cols++) {
+		*dest++ = (uint16) ggiMapColor(vis, cols);
+ 	}
+
+	return 0;
+}	
+
+int L3_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+{
+        uint8 *dest = (uint8 *) buf;
+		
+        for (; len > 0; len--, cols++) {
+		ggi_pixel pix = ggiMapColor(vis, cols);
+
+		*dest++ = (uint8) pix;  pix >>= 8;
+		*dest++ = (uint8) pix;  pix >>= 8;
+		*dest++ = (uint8) pix;
+ 	}
+
+	return 0;
+}	
+
+int L4_packcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+{
+        uint32 *dest = (uint32 *) buf;
+		
+        for (; len > 0; len--, cols++) {
+		*dest++ = (uint32) ggiMapColor(vis, cols);
+ 	}
+
+	return 0;
+}	
+
+
+/* ---------------------------------------------------------------------- */
+
+
+/* Unpack into the ggi_color array the values of the pixels
+ */
+int L1_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+{
+        uint8 *src = (uint8 *) buf;
+		
+        for (; len > 0; len--, src++, cols++) {
+		ggiUnmapPixel(vis, (ggi_pixel) *src, cols);
+ 	}
+
+	return 0;
+}	
+
+int L2_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+{
+        uint16 *src = (uint16 *) buf;
+		
+        for (; len > 0; len--, src++, cols++) {
+		ggiUnmapPixel(vis, (ggi_pixel) *src, cols);
+ 	}
+
+	return 0;
+}	
+
+int L3_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+{
+        uint8 *src = (uint8 *) buf;
+		
+        for (; len > 0; len--, src+=3, cols++) {
+
+		ggi_pixel pix = src[0] | (src[1] << 8) | (src[2] << 16);
+
+		ggiUnmapPixel(vis, pix, cols);
+ 	}
+
+	return 0;
+}	
+
+int L4_unpackpixels(ggi_visual *vis, void *buf, ggi_color *cols, int len)
+{
+        uint32 *src = (uint32 *) buf;
+		
+        for (; len > 0; len--, src++, cols++) {
+		ggiUnmapPixel(vis, (ggi_pixel) *src, cols);
+ 	}
+
+	return 0;
+}	
+
+
+
+/* ---------------------------------------------------------------------- */
+
+
+#if 0    /* OLDSTUFF.  Will come in handy when implementing the
+	  * GT_SUB_PACKED_GETPUT versions of packcolors() &
+	  * unpackpixels() in the linear_{1,4} and bitplanar_{1,2,4}
+	  * and iplanar_2p{2,4,8} libraries.
+	  */
+	  
+GGIpackcolors(...)
+{
 	int i;
 	
 	switch (LIBGGI_MODE(vis)->graphtype) {
@@ -101,20 +212,9 @@ int GGIpackcolors(ggi_visual *vis, void *buf, ggi_color *cols, int len)
 	default:
 		break;
 	}
-#endif
 
-	return 0;
-}	
-
-
-/* ---------------------------------------------------------------------- */
-
-
-/* Unpack into the ggi_color array the values of the pixels
- */
-int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
+GGIunpackpixels(...)
 {
-#if 0    /* !!! NOT YET IMPLEMENTED */
 	int i;
 	
 	switch (GT_SIZE(LIBGGI_MODE(vis)->graphtype)) {
@@ -192,7 +292,7 @@ int GGIunpackpixels(ggi_visual *vis,void *outbuf,ggi_color *cols,int len)
 	default:
 		return -1;
 	}
-#endif
 	
 	return 0;
 }	
+#endif
