@@ -178,6 +178,9 @@ int ggiGAClearProperties(struct GA_ResourceProperties *prop)
 
 	memset(prop, 0, sizeof(*prop));
 
+	/* Set useful default flags here */
+	prop->storage_need |= GA_STORAGE_COPYONWRITE;
+
 	return GALLOC_OK;
 }	/* ggiGAClearProperties */
 
