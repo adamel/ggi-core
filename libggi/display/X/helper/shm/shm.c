@@ -107,7 +107,7 @@ int GGI_XSHM_flush_ximage_child(ggi_visual *vis,
 	/* Tell X Server to start blitting */
 	XFlush(priv->disp);
  clean:
-	if ((tryflag == 0) || (tryflag != 2)) ggUnlock(priv->xliblock);
+	if (tryflag != 2) ggUnlock(priv->xliblock);
 	if (priv->opmansync) MANSYNC_cont(vis);
 	return 0;
 }
