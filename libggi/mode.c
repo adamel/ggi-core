@@ -22,7 +22,6 @@
  *  Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
  */
 
-#define NEED_GRAPHTYPE_SYMS
 #include <ctype.h>
 
 #include <stdio.h>
@@ -31,11 +30,11 @@
 #include "internal.h"
 
 ggi_mode _ggiDefaultMode={
-	1,                      /* 1 frame [???] */
+	1,                      /* 1 frame */
 	{GGI_AUTO,GGI_AUTO},    /* Default size */
 	{GGI_AUTO,GGI_AUTO},    /* Virtual */
-	{300,220},              /* mm don't care */
-	GT_AUTO,               /* Mode */
+	{GGI_AUTO,GGI_AUTO},    /* mm don't care */
+	GT_AUTO,                /* Mode */
 	{GGI_AUTO,GGI_AUTO},    /* Font size */
 	/*0*/
 };
@@ -302,7 +301,7 @@ int _ggiSetupMode(ggi_visual *vis)
 /* print mode      */
 /*******************/
 
-#define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%s]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,GRAPHTYPE(m->graphtype)
+#define _MODESTRING "%dx%d#%dx%d D%dx%d F %d [%d/%d]",m->visible.x,m->visible.y,m->virt.x,m->virt.y,m->dpp.x,m->dpp.y,m->frames,GT_DEPTH(m->graphtype),GT_ACCESS(m->graphtype)
 
 
 int ggiPrintMode(ggi_mode * m)
@@ -358,8 +357,8 @@ int ggiFPrintMode(FILE * s, ggi_mode * m)
 **                   like X does it.
 **
 ** The only way of specifying GGI_AUTO is omitting the parameter;
-** especially -1 (which is the internal representation) is not supported.
-** (But you can do  x#x[]+-6 to specify only y position :-)
+**
+** (You can do  x#x[]+-6 to specify only y position :-)
 **
 ** Returncode:
 **  0 on success, i.e. the string was correct.
@@ -369,7 +368,7 @@ int ggiFPrintMode(FILE * s, ggi_mode * m)
 ** -1 if there is text that can not be parsed. 
 **    This text is printed to stderr.
 **    All paramters parsed so far are written into m!
-** So m contains all paramters that have been successfully parsed.
+** So m contains all parameters that have been successfully parsed.
 ** For most applications there will be no need for testing parsemode
 ** for failure.
 */
@@ -447,14 +446,14 @@ int ggiParseMode(const char * s, ggi_mode * m)
 			s +=4; /* TEXT */
 			if (textmode) {
 				fprintf(stderr,
-				     "warning: double Textmode identifier\n");
+				     "ggiParseMode: warning: double Textmode identifier\n");
 			}
 			textmode=1;
 		} else if (*s=='T'){
 			s++;
 			if (textmode) {
 				fprintf(stderr,
-				     "warning: double Textmode identifier\n");
+				     "ggiParseMode: warning: double Textmode identifier\n");
 			}
 			textmode=1;
 		}
@@ -468,14 +467,14 @@ int ggiParseMode(const char * s, ggi_mode * m)
 			s++;
 			if (textmode) {
 				fprintf(stderr,
-				     "warning: double Textmode identifier\n");
+				     "ggiParseMode: warning: double Textmode identifier\n");
 			}
 			textmode=1;
 		}
 		if (*s == ']'){
 			s++;
 		} else {
-			fprintf(stderr,"warning: ] missing.");
+			fprintf(stderr,"ggiParseMode: warning: ] missing.");
 		}
 	}
 	if ((*s=='-')||(*s=='+')){ /* x position starts */
@@ -522,7 +521,7 @@ int ggiParseMode(const char * s, ggi_mode * m)
 			m->graphtype=GT_TEXT32;
 			break;
 		default:
-			fprintf(stderr,"warning: unsupported bpp, assuming TEXT16\n");
+			fprintf(stderr,"ggiParseMode: warning: unsupported bpp, assuming TEXT16\n");
 			m->graphtype=GT_TEXT16;
 			break;
 		} 
@@ -553,7 +552,7 @@ int ggiParseMode(const char * s, ggi_mode * m)
 			m->graphtype=GGI_AUTO;
 			break;
 		default:
-			fprintf(stderr,"warning: unsupported bpp, assuming GGI_AUTO\n");
+			fprintf(stderr,"ggiParseMode: warning: unsupported bpp, assuming GGI_AUTO\n");
 			m->graphtype=GGI_AUTO;
 			break;
 		} 
