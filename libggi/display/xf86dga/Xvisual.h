@@ -77,10 +77,13 @@ struct Xhooks {
 	int XLibLock;	/* SpinLock would probably be more secure, but ... */
         int nocols;	/* Number of colors in the colormap */
 	ggi_color *colormap;
-	void *fb;
-	int stride;
-	int bank_size;
-	int mem_size;
+	void   *fb;
+	int     stride;
+	int     bank_size;
+	int     mem_size;
+	short   red_shift;
+	short   green_shift;
+	short   blue_shift;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))

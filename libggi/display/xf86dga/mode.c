@@ -62,8 +62,6 @@ static int _GGIfindmode(ggi_visual *vis, int visible_x, int visible_y)
 
 int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 {
-	int depth;
-
 	switch(num) {
 		case 0: strcpy(apiname  ,"display-dga");
 			strcpy(arguments,"");
@@ -72,21 +70,23 @@ int GGIgetapi(ggi_visual *vis,int num, char *apiname ,char *arguments)
 			strcpy(arguments,"");
 			return 0;
 		case 2:
-			switch(LIBGGI_MODE(vis)->graphtype)
-			{
-			  case GT_8BIT : depth=8;break;
-			  case GT_15BIT: depth=15;break;
-			  case GT_16BIT: depth=16;break;
-			  case GT_24BIT: depth=24;break;
-			  case GT_32BIT: depth=32;break;
-			  default: return -1;
-			}
-			sprintf(apiname, "generic-linear-%d", depth);
+			sprintf(apiname, "generic-linear-%d", GT_SIZE(LIBGGI_MODE(vis)->graphtype));
 			strcpy(arguments,"");
 			return 0;
 	}
 	return -1;
 }
+
+
+static int _GGImaskgetshift(int mask)
+{
+	int shift;
+	for (shift = 16; mask != 0; mask >>= 1) {
+		shift--;
+	}
+	return shift;
+}
+
 
 static int _GGIdomode(ggi_visual *vis)
 {
@@ -114,24 +114,25 @@ static int _GGIdomode(ggi_visual *vis)
 		free(XLIB_PRIV(vis)->colormap);XLIB_PRIV(vis)->colormap=NULL;
 	}
 
-	if (LIBGGI_MODE(vis)->graphtype==GT_8BIT) {
+	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE) {
 
 		int x;
-		XLIB_PRIV(vis)->nocols=256;
-		XLIB_PRIV(vis)->colormap=_ggi_malloc(256*sizeof(ggi_color));
+		XLIB_PRIV(vis)->nocols
+			= 1<< GT_DEPTH(LIBGGI_MODE(vis)->graphtype);
+		XLIB_PRIV(vis)->colormap=_ggi_malloc(XLIB_PRIV(vis)->nocols*sizeof(ggi_color));
 		for(x=0;x<XLIB_PRIV(vis)->nocols;x++)
 		{
 			XLIB_PRIV(vis)->colormap[x].r=((x&0xe0)>>5)*0x2492;
 			XLIB_PRIV(vis)->colormap[x].g=((x&0x1c)>>2)*0x2492;
 			XLIB_PRIV(vis)->colormap[x].b=((x&0x03)   )*0x5555;
 		}
-		vis->opcolor->mapcolor=GGImapcolor;
 		vis->opcolor->setpalvec=GGIsetpalvec;
 		vis->opcolor->getpalvec=GGIgetpalvec;
 		/* This is just to trigger the initial setup. */
-		GGIsetpalvec(vis,0,256,XLIB_PRIV(vis)->colormap);
+		GGIsetpalvec(vis,0,XLIB_PRIV(vis)->nocols,XLIB_PRIV(vis)->colormap);
 	}
 	/* color */
+	vis->opcolor->mapcolor=GGImapcolor;
 	vis->opcolor->unmappixel=GGIunmappixel;
 
 	return 0;
@@ -140,7 +141,7 @@ static int _GGIdomode(ggi_visual *vis)
 int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 { 
 	struct Xhooks *xhook;
-
+	XVisualInfo    vinfo;
 	int flags;
 
 	/* First, check if the mode can be set */
@@ -171,9 +172,18 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	LIBGGI_APPBUFS(vis)[0]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
 	LIBGGI_APPBUFS(vis)[0]->read = LIBGGI_APPBUFS(vis)[0]->write = xhook->fb;
 	LIBGGI_APPBUFS(vis)[0]->layout = blPixelLinearBuffer;
-	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride = GT_SIZE(tm->graphtype) * xhook->stride;
+	LIBGGI_APPBUFS(vis)[0]->buffer.plb.stride
+		= (GT_SIZE(tm->graphtype) * xhook->stride + 7)/8;
 
-	/* Fill in ggi_pixelformat; FIXME shifts, get from X */
+	XMatchVisualInfo(xhook->display, xhook->screen,
+			 GT_DEPTH(tm->graphtype),
+			 GT_SCHEME(tm->graphtype) == GT_PALETTE ? PseudoColor
+			 : TrueColor, &vinfo);
+
+	/* Fill in ggi_pixelformat */
+	xhook->red_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->red_mask=vinfo.red_mask);
+	xhook->green_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->green_mask=vinfo.green_mask);
+	xhook->blue_shift = _GGImaskgetshift(LIBGGI_PIXFMT(vis)->blue_mask=vinfo.blue_mask);
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
 
@@ -208,16 +218,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	if (xhook->cmap)
 		XFreeColormap(xhook->display,xhook->cmap);
 
-	if (tm->graphtype==GT_8BIT)
-	{
-		XVisualInfo vinfo;
-		XMatchVisualInfo (xhook->display, xhook->screen, 8, PseudoColor, &vinfo);
-
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
+		XMatchVisualInfo(xhook->display, xhook->screen,
+				 GT_DEPTH(tm->graphtype), PseudoColor, &vinfo);
 		xhook->cmap = XCreateColormap(xhook->display,
 				DefaultRootWindow(xhook->display),
 				vinfo.visual, AllocAll);
 
-		DPRINT("8-bit visual: X-lib colormap allocated %x.\n",xhook->cmap);
+		DPRINT("%d-bit visual: X-lib colormap allocated %x.\n",
+		       GT_DEPTH(tm->graphtype), xhook->cmap);
 	} else {
 		xhook->cmap=0;
 	}

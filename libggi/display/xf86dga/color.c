@@ -2,7 +2,7 @@
    Graphics library for GGI. 
    Palette driver for XF86.
 
-   Copyright (C) 1997 Steve Cheng <steve@ggi-project.org>
+   Copyright (C) 1997 Steve Cheng <elmert@ipoline.com>
    Copyright (C) 1997 Andreas Beck - becka@uni-duesseldorf.de
 
    If you do any modifications, I would like you to send diffs to me
@@ -24,37 +24,29 @@
    Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "ggi-dl.h"
 #include "Xvisual.h"
 
-ggi_uint GGImapcolor(ggi_visual *vis,ggi_color *col)
+ggi_pixel GGImapcolor(ggi_visual *vis,ggi_color *col)
 {
-	int closest=0;
-	int i;
-	unsigned short closedist=0xffff,dist,d;
-/* Don't use XAllocColor for this. */
-/*	if (LIBGGI_MODE(vis)->graphtype != GT_8BIT) {
-		XColor xcol;
-		
-		xcol.red=col->r;
-		xcol.green=col->g;
-		xcol.blue=col->b;
+	struct Xhooks *xhook=LIBGGI_PRIVATE(vis);
 
-		XAllocColor(XLIB_PRIV(vis)->display, XLIB_PRIV(vis)->cmap, &xcol);
-		
-		return xcol.pixel;
-	} else */{
+	if (GT_SCHEME(LIBGGI_MODE(vis)->graphtype) == GT_PALETTE) {
 /* Do closest-match-mapping. I use a || x ||_1 norm here. This is faster
- * and the measure for "closest" istn't well defined for RGB anyway.
+ * and the measure for "closest" isn't well defined for RGB anyway.
  */
-#undef ABS
+		int closest=0;
+		int i;
+		unsigned short closedist=0xffff,dist,d;
+#undef ABS		
 #define ABS(a,b) ( (a>b) ? a-b : b-a )
-		for (i=0;i<XLIB_PRIV(vis)->nocols;i++) {
-			dist=ABS(col->r,XLIB_PRIV(vis)->colormap[i].r);
+		for (i=0;i<xhook->nocols;i++) {
+			dist=ABS(col->r,xhook->colormap[i].r);
 			if (dist >= closedist) continue;
-			d   =ABS(col->g,XLIB_PRIV(vis)->colormap[i].g);
+			d   =ABS(col->g,xhook->colormap[i].g);
 			if (d>dist) dist=d;
 			if (dist >= closedist) continue;
-			d   =ABS(col->b,XLIB_PRIV(vis)->colormap[i].b);
+			d   =ABS(col->b,xhook->colormap[i].b);
 #undef ABS
 			if (d>dist) dist=d;
 			if (dist >= closedist) continue;
@@ -63,14 +55,21 @@ ggi_uint GGImapcolor(ggi_visual *vis,ggi_color *col)
 			closedist=dist;
 		}
 		DPRINT("colmap: chose %x,%x,%x (%d) for %x,%x,%x.\n",
-			   XLIB_PRIV(vis)->colormap[closest].r,
-			   XLIB_PRIV(vis)->colormap[closest].g,
-			   XLIB_PRIV(vis)->colormap[closest].b,closest,
+			   xhook->colormap[closest].r,
+			   xhook->colormap[closest].g,
+			   xhook->colormap[closest].b,closest,
 			   col->r,col->g,col->b
 			);
+		return closest;
+	} else {
+#define DOSHIFT(val,shift) (((shift) < 0) ? ((ggi_pixel)val) << -(shift) : ((ggi_pixel)val) >> (shift))
+		return (DOSHIFT(col->r,xhook->red_shift) & LIBGGI_PIXFMT(vis)->red_mask)
+			| (DOSHIFT(col->g,xhook->green_shift) & LIBGGI_PIXFMT(vis)->green_mask)
+			| (DOSHIFT(col->b,xhook->blue_shift) & LIBGGI_PIXFMT(vis)->blue_mask);
+#undef DOSHIFT
 	}
-	return closest;
 }
+
 
 /* Map pixel to color
  */
