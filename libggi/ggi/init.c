@@ -507,7 +507,7 @@ int ggiClose(ggi_visual *visual)
   (ggi_extid) that can be used to address this extension.
 */
 ggi_extid
-ggiExtensionRegister(char *name, int size, int (*change)(ggi_visual_t, int))
+ggiExtensionRegister(char *name, size_t size, int (*change)(ggi_visual_t, int))
 {
 	ggi_extension *tmp, *ext;
 
