@@ -14,6 +14,7 @@ Due : 2001-08-26
 * Change makefile so that the sgml files don't go in the
   tarballs. (eric)
 * Verify that 'man9' is not missing in dist/rpm/libgii.spec.in
+- Get rid of the AC_TRY_RUN warning when running autogen.sh 
 
 ------------------------------------------
 Long-term plan
