@@ -26,41 +26,40 @@ static void test_showevent(gii_event *ev)
 {
 	unsigned int y;
 	
-	printf("o:%8x ",ev->any.origin);
-	switch(ev->any.type)
-	{
-		case evKeyPress:
-			printf("KeyPress    ");goto showkey;
-		case evKeyRepeat:
-			printf("KeyRepeat   ");goto showkey;
-		case evKeyRelease:
-			printf("KeyRelease  ");
-			showkey:
-			printf("sym=%4x label=%4x button=%4x\n",
-				ev->key.sym,ev->key.label,ev->key.button);
-			break;
-		case evValAbsolute:
-			printf("ValAbsolute ");goto showval;
-		case evValRelative:
-			printf("ValRelative ");
-			showval:
-			for(y=0;y<ev->val.count;y++)
-				printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
-			printf("\n");
-			break;
-		case evPtrAbsolute:
-			printf("PtrAbsolute ");goto showptr;
-		case evPtrRelative:
-			printf("PtrRelative ");
-			showptr:
-			printf("x=%4x y=%4x z=%4x w=%4x\n",
-				ev->pmove.x,ev->pmove.y,ev->pmove.z,ev->pmove.wheel);
-			break;
-		default:
-			printf("event: type=%d\n",ev->any.type);
-			for(y=0;y<ev->any.size;y++)
-				printf("%02x  ",((unsigned char *)ev)[y]);
-			printf("\n");
+	printf("o:%8x ", ev->any.origin);
+	switch(ev->any.type) {
+	case evKeyPress:
+		printf("KeyPress    ");goto showkey;
+	case evKeyRepeat:
+		printf("KeyRepeat   ");goto showkey;
+	case evKeyRelease:
+		printf("KeyRelease  ");
+		showkey:
+		printf("sym=%4x label=%4x button=%4x\n",
+			ev->key.sym,ev->key.label,ev->key.button);
+		break;
+	case evValAbsolute:
+		printf("ValAbsolute ");goto showval;
+	case evValRelative:
+		printf("ValRelative ");
+		showval:
+		for(y = 0; y < ev->val.count; y++)
+			printf("[%2d]=%d",ev->val.first+y,ev->val.value[y]);
+		printf("\n");
+		break;
+	case evPtrAbsolute:
+		printf("PtrAbsolute ");goto showptr;
+	case evPtrRelative:
+		printf("PtrRelative ");
+		showptr:
+		printf("x=%4x y=%4x z=%4x w=%4x\n",
+			ev->pmove.x,ev->pmove.y,ev->pmove.z,ev->pmove.wheel);
+		break;
+	default:
+		printf("event: type=%d\n",ev->any.type);
+		for(y = 0; y < ev->any.size; y++)
+			printf("%02x  ",((unsigned char *)ev)[y]);
+		printf("\n");
 	}
 }
 
@@ -70,21 +69,18 @@ static void test_gii_poll(gii_input_t inp, struct timeval *tval)
 	gii_event	event;
  	gii_cmddata_getdevinfo devinfo;
 
-	mask=giiEventPoll(inp,emAll,tval);
+	mask = giiEventPoll(inp,emAll,tval);
 	printf("0x%8x=giiEventPoll(%p,emAll,&{%d,%d});\n",mask,inp,
 	       (int)tval->tv_sec,(int)tval->tv_usec);
-	if (mask) 
-	{
+	if (mask) {
 		printf("0x%8x ",mask);
 		giiEventRead(inp,&event,emAll);
 		test_showevent(&event);
 	}
-	while(mask)
-	{
+	while(mask) {
 		struct timeval	tv= {0,0};
-		mask=giiEventPoll(inp,emAll,&tv);
-		if (mask) 
-		{
+		mask = giiEventPoll(inp,emAll,&tv);
+		if (mask) {
 			printf("0x%8x ",mask);
 			giiEventRead(inp,&event,emAll);
 			test_showevent(&event);
@@ -122,7 +118,8 @@ int main(int argc, char **argv)
 
 	/* First test the nulldevice ...
 	 */
-	if ((inp=giiOpen("input-null",NULL)) == NULL) {
+	inp = giiOpen("input-null", NULL);
+	if (inp == NULL) {
 		fprintf(stderr,
 			"%s: unable to open null-source, exiting.\n",
 			argv[0]);
@@ -130,8 +127,7 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 	printf("Doing test of input-null.\n");
-	for(x=0;x<5;x++)
-	{
+	for(x = 0; x < 5; x++) {
 		event.any.type=evKeyPress;
 		event.any.size=sizeof(gii_key_event);
 		event.any.target=GII_EV_TARGET_QUEUE;
@@ -146,7 +142,8 @@ int main(int argc, char **argv)
 
 	/* Open some input.
 	 */
-	if ((inp2=giiOpen("input-stdin",NULL)) == NULL) {
+	inp2 = giiOpen("input-stdin", NULL);
+	if (inp2 == NULL) {
 		fprintf(stderr,
 			"%s: unable to open stdin-source, exiting.\n",
 			argv[0]);
@@ -154,24 +151,21 @@ int main(int argc, char **argv)
 		exit(1);
 	}
 	printf("Doing test of input-stdin.\n");
-	for(x=0;x<10;x++)
-	{
+	for(x = 0; x < 10; x++) {
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
 		test_gii_poll(inp2,&tval);
 	}
-	for(x=0;x<10;x++)
-	{
+	for(x = 0; x < 10; x++) {
 		tval.tv_sec = 0;
 		tval.tv_usec = 100000*x;
 		test_gii_poll(inp2,&tval);
 	}
 	printf("Joining inputs.\n");
-	inp=giiJoinInputs(inp,inp2);
+	inp = giiJoinInputs(inp,inp2);
 	/* Note that this mend inp2 into inp. That is you may not call
 	   giiClose(inp2) - this happens together with giiClose(inp) ! */
-	for(x=0;x<10;x++)
-	{
+	for(x = 0; x < 10; x++) {
 		tval.tv_sec = 1*x;
 		tval.tv_usec = 0;
 		test_gii_poll(inp,&tval);
@@ -190,8 +184,7 @@ int main(int argc, char **argv)
 	}
 
 	printf("Doing test of each input from the split.\n");
-	for(x=0;x<3;x++)
-	{
+	for(x = 0; x < 3; x++) {
 		event.any.type=evKeyPress;
 		event.any.size=sizeof(gii_key_event);
 		event.any.target=GII_EV_TARGET_QUEUE;
@@ -209,8 +202,7 @@ int main(int argc, char **argv)
 		test_gii_poll(inp,&tval);
 	}
 
-	for(x=0;x<3;x++)
-	{
+	for(x = 0; x < 3; x++) {
 		event.any.type=evKeyPress;
 		event.any.size=sizeof(gii_key_event);
 		event.any.target=GII_EV_TARGET_QUEUE;
@@ -232,8 +224,7 @@ int main(int argc, char **argv)
 	inp=giiJoinInputs(inp,inp2);
 
 	printf("testing rejoined inputs\n");
-	for(x=0;x<5;x++)
-	{
+	for(x = 0; x < 5; x++) {
 		event.any.type=evKeyPress;
 		event.any.size=sizeof(gii_key_event);
 		event.any.target=GII_EV_TARGET_QUEUE;
