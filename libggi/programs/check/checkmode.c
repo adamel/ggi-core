@@ -303,7 +303,7 @@ static void scanarea(struct area * a,
 	/*printf("peeking right: vis.%d virt.%d.\n",a->xref,a->xvref);*/
 	/* peek down: */
 	/* it might be always this y for this area */
-	/* or allways accepted */
+	/* or always accepted */
 	
 	fail=ggiCheckGraphMode(vis,x,y+1,
 			       autof?GGI_AUTO:x,autof?GGI_AUTO:y+1,

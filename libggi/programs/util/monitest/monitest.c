@@ -492,7 +492,7 @@ static int changeresmenu(void)
 					     graphtypes[gtindex]) != 0) {
 				fprintf(stderr, "Set may not fail!!\n");
 			} else {
-				sprintf(bottom, "mode set succeded");
+				sprintf(bottom, "mode set succeeded");
 			}
 			/*sleep(1); */
 			/*ggiFlush(vis); */
