@@ -393,8 +393,6 @@ int ggiGARemoveWithCAP(ggiGA_resource_list *list,
 {
 	int rc = GALLOC_OK;
 
-	fprintf(stderr, "removing %p from %p\n", handle[0], list[0]);
-
 	LIB_ASSERT(list != NULL);
 	LIB_ASSERT(list[0] != NULL);
 	LIB_ASSERT(handle != NULL);
@@ -705,7 +703,7 @@ int ggiGACarbCapSanity(ggiGA_resource_handle res)
 int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2)
 {
   	void *priv_h1, *priv_h2;
-  	struct ggiGA_ResourceProperties *props_h1, *props_h2;
+  	struct ggiGA_resource_props *props_h1, *props_h2;
 	int rc;
 
 	if (handle1 == NULL) return GGI_EARGINVAL;
@@ -719,7 +717,7 @@ int ggiGACompare(ggiGA_resource_handle handle1, ggiGA_resource_handle handle2)
 	if ((props_h1 == NULL) && (props_h2 != NULL)) goto fail;
 	if ((props_h2 == NULL) && (props_h1 != NULL)) goto fail;
 	if (!((props_h1 == NULL) && (props_h2 == NULL)) && 
-	    memcmp(props_h1, props_h2, sizeof(struct ggiGA_ResourceProperties)))
+	    memcmp(props_h1, props_h2, sizeof(struct ggiGA_resource_props)))
 		goto fail;
 
 	if (handle1->priv_size != handle2->priv_size) goto fail;
@@ -995,7 +993,7 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 	current = list;
 	while (current != NULL) {
-		struct ggiGA_ResourceProperties *props = NULL;
+		struct ggiGA_resource_props *props = NULL;
 
 		if (!ggiGAIsShared(current)) {
 			goto cont;
@@ -1012,12 +1010,12 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 
 		/* unshare properties */
-		props = calloc(1, sizeof(struct ggiGA_ResourceProperties));
+		props = calloc(1, sizeof(struct ggiGA_resource_props));
 		if (!props) return GGI_ENOMEM;
 
 		GALLOCDPRINT_SHARE("%s:%s:%i: unshare here\n", DEBUG_INFO);
 		memcpy(props, current->props,
-			sizeof(struct ggiGA_ResourceProperties));
+			sizeof(struct ggiGA_resource_props));
 		handle->props = props;
 
 		/* This is necessary for the case of "copy-on-write"

@@ -638,7 +638,7 @@ struct ggiGA_carb_props {
 	} left, middle, right;
 };
 
-struct ggiGA_ResourceProperties {
+struct ggiGA_resource_props {
 
 	/* Must support types of storage */
 

@@ -102,7 +102,7 @@ struct ggiGA_resource {
 	int res_count;
 
 	/* the properties of this resource */
-	struct ggiGA_ResourceProperties *props;
+	struct ggiGA_resource_props *props;
 
 	void *priv;
 	size_t priv_size;

@@ -124,7 +124,7 @@ int ggiGAEmptyFailures(ggiGA_resource_list *list);
 
 /* See manual page ggiGAAdd(3GGI) */
 int ggiGAAdd(ggiGA_resource_list *reqlist,
-	     struct ggiGA_ResourceProperties *props, 
+	     struct ggiGA_resource_props *props, 
 	     enum ggiGA_resource_type t, ggiGA_resource_handle *handle);
 
 int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist, 
@@ -133,8 +133,8 @@ int ggiGAAddMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 
 
 /* See manual page ggiGAGetProperties(3GGI) */
-int ggiGAClearProperties(struct ggiGA_ResourceProperties *prop);
-struct ggiGA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle);
+int ggiGAClearProperties(struct ggiGA_resource_props *prop);
+struct ggiGA_resource_props *ggiGAGetProperties(ggiGA_resource_handle handle);
 
 ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
 ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle);
@@ -219,7 +219,7 @@ int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle);
  * to a request list. The structure content is copied, so it may be reused
  * or freed without affecting the newly created resource.
  */
-ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *props,
+ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_resource_props *props,
 					    void *priv, size_t privlen);
 
 
@@ -228,7 +228,7 @@ ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *pro
  * to a request list. The structure content is wrapped, so it can NOT
  * be reused or freed without affecting the newly created resource.
  */
-ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_ResourceProperties *props,
+ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 					    void *priv, size_t privlen);
 
 

@@ -31,7 +31,7 @@ static int do_demo(ggi_visual_t vis)
 	int rc = 0;
 	char *pr;
 	ggiGA_resource_list r1, r2;
-	struct ggiGA_ResourceProperties p;
+	struct ggiGA_resource_props p;
 
 	ggiGA_resource_handle frame_res;
 	ggiGA_resource_handle res1;

@@ -35,7 +35,7 @@
 /* "external" API */
 
 int ggiGAAdd(ggiGA_resource_list *reqlist, 
-	     struct ggiGA_ResourceProperties *props, 
+	     struct ggiGA_resource_props *props, 
 	     enum ggiGA_resource_type rt, ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
@@ -176,7 +176,7 @@ int ggiGAAddSimpleMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 }	/* ggiGAAddSimpleMode */
 
 
-int ggiGAClearProperties(struct ggiGA_ResourceProperties *prop)
+int ggiGAClearProperties(struct ggiGA_resource_props *prop)
 {
 	if (prop == NULL) return GGI_EARGINVAL;
 
@@ -189,7 +189,7 @@ int ggiGAClearProperties(struct ggiGA_ResourceProperties *prop)
 }	/* ggiGAClearProperties */
 
 
-struct ggiGA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle)
+struct ggiGA_resource_props *ggiGAGetProperties(ggiGA_resource_handle handle)
 {
 	if (handle == NULL) {
 		return NULL;
@@ -527,7 +527,7 @@ int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
 
 
 
-ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *props,
+ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_resource_props *props,
 					void *priv, size_t privlen)
 {
 	ggiGA_resource_handle handle;
@@ -537,9 +537,9 @@ ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *pro
 	handle = calloc(1, sizeof(handle[0]));
 	if (handle == NULL) goto err0;
 
-	handle->props = calloc(1, sizeof(struct ggiGA_ResourceProperties));
+	handle->props = calloc(1, sizeof(struct ggiGA_resource_props));
 	if (handle->props == NULL) goto err1;
-	memcpy(handle->props, props, sizeof(struct ggiGA_ResourceProperties));
+	memcpy(handle->props, props, sizeof(struct ggiGA_resource_props));
 
 	handle->storage_share = (props->storage_share & GA_SHARE_REQUEST_MASK);
 	handle->storage_ok = (props->storage_ok & GA_STORAGE_REQUEST_MASK);
@@ -554,7 +554,7 @@ ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *pro
 }	/* ggiGACopyIntoResource */
 
 
-ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_ResourceProperties *props,
+ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 					void *priv, size_t privlen) 
 {
 	ggiGA_resource_handle handle;
