@@ -222,6 +222,21 @@ void *ggiGAGetPriv(ggiGA_resource_handle handle);
  */
 ggiGA_resource_list ggiGAGetNext(ggiGA_resource_list list);
 
+
+/* Set/Get a tag number to the handle.
+ */
+int ggiGASetTag(ggiGA_resource_handle handle, int tag);
+int ggiGAGetTag(ggiGA_resource_handle handle);
+
+/* Search the highest tag-number and increases it automatically.
+ * Then it sets the tag-number to the handle.
+ * It returns 0, when no more tag-numbers are available and < 0 when an
+ * error occured.
+ */
+int ggiSetAutoTag(ggiGA_resource_list reslist, ggiGA_resource_handle handle);
+
+
+
 #if 0
 /* Set the private structure in a resource. Note: It frees, allocates, and
    fills the private structure in the resource, so use ggiGAGetPriv if you
