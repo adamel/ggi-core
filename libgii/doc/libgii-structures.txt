@@ -295,7 +295,7 @@ and `GIIUC_Delete`.
 See Also
 --------
 
-man:`gii_event`
+:man:`gii_event`
 
 
 
