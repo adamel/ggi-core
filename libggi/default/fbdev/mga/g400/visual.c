@@ -221,7 +221,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	/* Accelerate fonts if possible */
 	priv->font = (uint8 *)(font);
 	usedmemend = LIBGGI_MODE(vis)->frames *
-		fbdevpriv->fix.line_length * LIBGGI_MODE(vis)->virt.y;
+		fbdevpriv->fix.line_length * LIBGGI_VIRTY(vis);
 	fontlen = 256*8;
 	priv->fontoffset = fbdevpriv->orig_fix.smem_len - fontlen;
 	priv->fontoffset &= ~127; /* Align */
