@@ -15,7 +15,6 @@ dnl Set some defaults
 
 PATHTAG="pAtHTAg"
 TAGLEN="7"
-ggi_confdir="/etc/ggi"
 ggi_conffile="libggi.conf"
 DLLEXT="so"
 
@@ -148,11 +147,6 @@ absval=`(cd "$withval"; pwd)`
 CFLAGS="$CFLAGS -I$absval/include"
 CPPFLAGS="$CPPFLAGS -I$absval/include"
 LDFLAGS="$LDFLAGS -L$absval/gg/.libs -L$absval/gii/.libs")
-
-AC_ARG_ENABLE(confdir,
-[  --enable-confdir=NAME   specify the directory where to put libggi.conf
-                          [default=/etc/ggi]],
-ggi_confdir="$enable_confdir")
 
 AC_ARG_ENABLE(threads,
 [  --enable-threads        use threads for mansync],
@@ -614,7 +608,6 @@ fi
 dnl ========================================================================
 dnl Write output
 
-AC_SUBST(ggi_confdir)
 AC_SUBST(DLLEXT)
 AC_SUBST(THREADLIBS)
 AC_SUBST(sublib_libs)
@@ -634,6 +627,16 @@ AC_SUBST(monitest_extrasrc)
 AC_SUBST(monitest_extraobj)
 AC_SUBST(monitest_extralibs)
 
+dnl Bah! autoconf hasn't set prefix to it's default value yet!
+test "x$prefix" = xNONE && prefix=$ac_default_prefix
+test "x$exec_prefix" = xNONE && exec_prefix='${prefix}'
+
+eval foo="$libdir"
+eval ggi_libdir="$foo"
+eval ggi_confdir="$sysconfdir/ggi"
+
+AC_SUBST(ggi_libdir)
+AC_SUBST(ggi_confdir)
 AC_DEFINE_UNQUOTED(GGITAGLEN,$TAGLEN)
 AC_DEFINE_UNQUOTED(GGIPATHTAG,"$PATHTAG")
 AC_DEFINE_UNQUOTED(GGICONFFILE,"$PATHTAG$ggi_confdir/$ggi_conffile")
