@@ -127,13 +127,13 @@ int ggGetFileOpt(FILE *fp, const char **optnames, char **results, int ressize);
 
 char *ggParseTarget(const char *str, char *target, int max);
 
-#define MAX_OPTION_NAME    32
-#define MAX_OPTION_RESULT  256
+#define GG_MAX_OPTION_NAME    32
+#define GG_MAX_OPTION_RESULT  256
 
 typedef struct gg_option
 {
-	char name[MAX_OPTION_NAME];
-	char result[MAX_OPTION_RESULT];
+	char name[GG_MAX_OPTION_NAME];
+	char result[GG_MAX_OPTION_RESULT];
 } gg_option;
 
 char *ggParseOptions(const char *str, gg_option *optlist, int count);
@@ -162,6 +162,45 @@ int ggLock(void *lock);
 int ggUnlock(void *lock);
 
 int ggTryLock(void *lock);
+
+/*
+******************************************************************************
+ CPU Identification and SIMD disable/enable
+******************************************************************************
+*/
+
+/* These are exclusive even between architectures to limit cpp complexity.
+ * And who knows, perhaps cross-arch emulations may happen.
+ */
+enum gg_swartype {
+	GG_SWAR_NONE	=	0x00000001, /* Vanilla C implementation */
+	GG_SWAR_32BITC	=	0x00000002, /* Fast 32b math vs 16b */
+	GG_SWAR_ALTIVEC	=	0x00000004,
+	GG_SWAR_SSE	=	0x00000008,
+	GG_SWAR_SSE2	=	0x00000010,
+	GG_SWAR_MMX	=	0x00000020,
+	GG_SWAR_MMXPLUS	=	0x00000040, /* Cyrix. */
+	GG_SWAR_3DNOW	=	0x00000080, /* Implies MMX enhancements */
+	GG_SWAR_ADV3DNOW=	0x00000100, /* Implies MMX enhancements */
+	GG_SWAR_MAX	=	0x00000200,
+	GG_SWAR_SIGD	=	0x00000400, /* 32b or 64b?? */
+	GG_SWAR_VIS	=	0x00000800,
+
+#ifdef GG_USE_64BIT
+	GG_SWAR_64BITC	=	0x0000000100000000, /* Fast 64b math vs 32b */
+	GG_SWAR_MVI	=	0x0000000200000000, /* available in 32b mode?*/
+	GG_SWAR_MAX2	=	0x0000000400000000,
+	GG_SWAR_MDMX	=	0x0000000800000000, /* available in 32b mode?*/
+	GG_SWAR_MAJC	=	0x0000001000000000,
+
+	GG_SWAR_ALL = 0xffffffffffffffff
+#else
+	GG_SWAR_ALL = 0xffffffff
+#endif
+
+};
+
+enum gg_swartype ggGetSwarType(void);
 
 __END_DECLS
 

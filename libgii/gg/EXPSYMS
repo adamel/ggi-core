@@ -4,6 +4,7 @@ ggExit
 ggFreeConfig
 ggFreeModule
 ggGetFileOpt
+ggGetSwarType
 ggGetSymbolAddress
 ggGetUserDir
 ggInit
