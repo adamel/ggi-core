@@ -191,11 +191,15 @@ int ggExit(void)
 	 * if things blow up, but we do our best.
 	 */
 	_ggTaskExit();
-        _gg_do_graceful_cleanup()
-#if HAVE_EXIT
-          && _exit(0);
-#else
-        ;
+        _gg_do_graceful_cleanup();
+#ifdef HAVE__EXIT
+        _exit(0);
+#elif defined(HAVE_RAISE) && defined(SIGKILL)
+	raise(SIGKILL);
+#elif defined(HAVE_RAISE)
+	raise(9);
+#elif defined(HAVE_ABORT)
+        abort();
 #endif
 	ggUnlock(_gg_global_mutex);
 
