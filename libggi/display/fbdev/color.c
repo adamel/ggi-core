@@ -94,6 +94,8 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 
 	struct fb_cmap cmap;
 
+	int nocols = 1 << GT_DEPTH(LIBGGI_GT(vis));
+
 
 	DPRINT("display-fbdev: SetPalVec(%d,%d)\n", start, len);
 	
@@ -101,7 +103,7 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		start = 0;
 	}
 
-	if ((start < 0) || (len < 0) || (start+len > 256)) {
+	if ((start < 0) || (len < 0) || (start+len > nocols)) {
 		return -1;
 	}
 
@@ -120,7 +122,6 @@ int GGIsetpalvec(ggi_visual *vis, int start, int len, ggi_color *colormap)
 		ff->greens[start] = colormap->g;
 		ff->blues[start]  = colormap->b;
 	}
-
 
 	if (ioctl(ff->fb_fd, FBIOPUTCMAP, &cmap) < 0) {
 		DPRINT("display-fbdev: PUTCMAP failed.");
