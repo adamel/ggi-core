@@ -101,6 +101,23 @@ void _ggiDestroyVisual(ggi_visual *vis);
 
 /*
 ******************************************************************************
+ Macros for quickly accessing LibGGI drawing primitives.
+******************************************************************************
+*/
+
+#define LIBGGIMapColor(vis,col)		(vis->opcolor->mapcolor(vis,col))
+#define LIBGGIUnmapPixel(vis,pixel,col)	\
+	(vis->opcolor->unmappixel(vis,pixel,col))
+
+#define LIBGGIDrawPixel(vis,x,y)	(vis->opdraw->drawpixel(vis,x,y))
+#define LIBGGIDrawPixelNC(vis,x,y)	(vis->opdraw->drawpixel_nc(vis,x,y))
+#define LIBGGIPutPixel(vis,x,y,col)	(vis->opdraw->putpixel(vis,x,y,col))
+#define LIBGGIPutPixelNC(vis,x,y,col)	(vis->opdraw->putpixel_nc(vis,x,y,col))
+#define LIBGGIGetPixel(vis,x,y,col)	(vis->opdraw->getpixel(vis,x,y,col))
+
+
+/*
+******************************************************************************
  Macros to access members of LibGGI structures.
  Please use these instead of directly reference the members.
 ******************************************************************************
