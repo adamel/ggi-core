@@ -174,7 +174,7 @@ fi
 
 AC_MSG_CHECKING(if we should build X inputlib)
 if test "x$no_x" != "xyes"; then
-  INPUTSUBDIRS="$INPUTSUBDIRS x"
+  INPUTSUBDIRS="$INPUTSUBDIRS x xwin"
   AC_MSG_RESULT(yes)
 else
   AC_MSG_RESULT(no)
@@ -297,6 +297,7 @@ input/Makefile
 input/null/Makefile
 input/stdin/Makefile
 input/x/Makefile
+input/xwin/Makefile
 input/mouse/Makefile
 input/linux_mouse/Makefile
 input/linux_kbd/Makefile
@@ -310,6 +311,7 @@ demos/Makefile
 include/Makefile
 include/ggi/system.h
 include/ggi/Makefile
+include/ggi/input/Makefile
 include/ggi/internal/Makefile
 libgii.conf
 )
