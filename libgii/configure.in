@@ -1156,6 +1156,7 @@ ggGetAPI
 ggDelAPI
 ggAttachAPI
 ggDetachAPI
+ggNotifyChange
 $GG_EXTRA_SYMBOLS"
   AC_MSG_RESULT(yes)
 fi

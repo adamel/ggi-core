@@ -130,7 +130,6 @@ gg_api_t ggNewAPI(gg_realm_t realm, const char *name, int alloc) {
 }
 
 int ggDelAPI(gg_api_t api, int force) {
-	int usage;
 	
 	DPRINT_API("ggDelAPI(\"%s\", force=%i).\n", api->name, force);
 	if(api->usage) {
@@ -207,9 +206,8 @@ int ggAttachAPI(gg_api_t api, gg_stem_t stem) {
 	slot->usage = 1;
 	api->usage++;
 	
-	/* 
-	** XXX here a changed notification should be issued.
-	*/
+	/* Notify all api on the stem */
+	ggNotifyChange(api, stem, GG_API_CHANGE_ATTACHED);
 	
 	return GGI_OK;
 }
@@ -247,6 +245,10 @@ int ggDetachAPI(gg_api_t api, gg_stem_t stem) {
 			free(slot->priv);
 		slot->usage = 0;
 		api->usage--;
+		
+		/* Notify all api on the stem */
+		ggNotifyChange(api, stem, GG_API_CHANGE_DETACHED);
+		
 		return GGI_OK;
 	default:
 		break;
@@ -297,4 +299,19 @@ void ggDelStem(gg_stem_t stem) {
 		realm->stem_finalize(stem);
 	}
 	free(stem);
+}
+
+void ggNotifyChange(gg_api_t api, gg_stem_t stem, gg_change_code_t code) {
+	gg_api_t target;
+	
+	APP_ASSERT((api->realm == stem->realm),
+		   "api and stem do not belong to the same realm.\n");
+	
+	FOREACH_API(stem->realm, target) {
+		if (target == api) continue;
+		if HAS_API(stem, target) {
+			if (target->ops.changed)
+				target->ops.changed(target, stem, api, code);
+		}
+	}
 }
