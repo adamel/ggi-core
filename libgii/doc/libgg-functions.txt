@@ -947,7 +947,7 @@ Synopsis
 
   typedef int (gg_task_callback_fn)(struct gg_task *task);
 
-  int ggTimeBase(void);
+  uint32 ggTimeBase(void);
 
   int ggAddTask(struct gg_task *task);
 

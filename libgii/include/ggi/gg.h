@@ -112,7 +112,7 @@ struct gg_task {
 
 GGAPIFUNC int ggAddTask(struct gg_task *task);
 GGAPIFUNC int ggDelTask(struct gg_task *task);
-GGAPIFUNC int ggTimeBase(void);
+GGAPIFUNC uint32 ggTimeBase(void);
 
 
 /*

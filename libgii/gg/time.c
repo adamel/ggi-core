@@ -33,8 +33,12 @@
 #include <unistd.h>
 #endif
 
-#ifdef HAVE_WINDOWS_H
+#ifdef GG_CURTIME_USE_GETSYSTEMTIMEASFILETIME
 #include <windows.h>
+#endif
+
+#ifdef HAVE_STDINT_H
+#include <stdint.h>
 #endif
 
 /* Subtract timeval tv1 from timeval tv2, leaving the result in tv2. */
@@ -176,10 +180,12 @@ int ggCurTime(struct timeval *tv) {
 int ggCurTime(struct timeval *tv) { 
 	FILETIME ftim;
 
-        GetSystemTimeAsFileTime(&ftim);
+	GetSystemTimeAsFileTime(&ftim);
 
-        (tv)->tv_sec =  (((LARGE_INTEGER *)(&ftim))->QuadPart - 116444736000000000) / 10000000;
-        (tv)->tv_usec = (((LARGE_INTEGER *)(&ftim))->QuadPart % 10000000) / 10;
+	(tv)->tv_sec =  (((LARGE_INTEGER *)(void *)(&ftim))->QuadPart
+				- INT64_C(116444736000000000)) / 10000000;
+	(tv)->tv_usec = (((LARGE_INTEGER *)(void *)(&ftim))->QuadPart
+				% 10000000) / 10;
 
 	return 0;
 }
