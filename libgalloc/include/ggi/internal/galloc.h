@@ -154,6 +154,21 @@ typedef struct gallocpriv {
 
 /* ACTUALLY INTERNAL STUFF */
 
+
+struct ggiGA_sharemap {
+	struct ggiGA_resource ***sharemap;
+
+	uint32 have_vis_space;
+	uint32 used_vis_space;
+	uint32 have_tag_space;
+	uint32 used_tag_space;
+	uint32 have_shared_space;
+	uint32 used_shared_space;
+};
+
+
+
+
 #define GA_TYPE_UNKNOWN	(1 << 0)
 #define GA_TYPE_1D	(1 << 1)
 #define GA_TYPE_2D	(1 << 2)
