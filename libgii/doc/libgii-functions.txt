@@ -313,7 +313,7 @@ GII input management::
   /* ... do the real work here ... */
 
   /* Split one of them back out of the join. */
-  res = ggiSplitInputs(inp, &amp;inp2, GII_EV_ORIGIN_NONE, 0);
+  res = ggiSplitInputs(inp, &inp2, GII_EV_ORIGIN_NONE, 0);
   if (res == 1) {
       gii_input_t tmp;
       tmp = imp2;
