@@ -293,11 +293,15 @@ crossblit_same(ggi_visual *src, int sx, int sy, int w, int h,
 	srcp = (uint8*)LIBGGI_CURREAD(src)  + srcstride*sy + sx*4;
 	dstp = (uint8*)LIBGGI_CURWRITE(dst) + dststride*dy + dx*4;
 
-	/* Width should be in bytes */
-	w *= 4;
+	srcstride -= w*4;
+	dststride -= w*4;
 
-	for (; h != 0; h--) {
-		memcpy(dstp, srcp, w);
+	while (h--) {
+		int tmpw = w;
+ 
+		while (tmpw--) {
+			*(((uint32*)dstp)++) = *(((uint32*)srcp)++);
+		}
 		srcp += srcstride;
 		dstp += dststride;
 	}
