@@ -96,4 +96,13 @@
 </simplelist>
 </refsect1>
 
+<refsec1><title>Known Bugs</title>
+<simplelist>
+<member>key repeat messages are not sent, which can annoy users who want
+to use the cursor keys.</member>
+<member>Handle setting of keyclick and bell, which can also annoy
+users.</member>
+</simplelist>
+</refsec1>
+
 </refentry>
