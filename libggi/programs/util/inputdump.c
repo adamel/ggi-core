@@ -681,6 +681,7 @@ int main(int argc, char **argv)
 	char *prog;
 	char *target_str = NULL;
 	char *input_str  = NULL;
+	int   quit = 0;
 
 	gii_event ev;
 
@@ -810,20 +811,28 @@ int main(int argc, char **argv)
 
 	/* main loop */
 
-	for (;;) {
-		ggiEventRead(vis, &ev, emAll);
+	do {
+		int n;
 
-		if ((ev.any.type == evKeyPress) && 
-		    (ev.key.sym == GIIUC_Escape)) {
-			break;
-		} else {
-			cur_dev = find_input_device(ev.any.origin);
+		ggiEventPoll(vis, emAll, NULL);
+		
+		n = ggiEventsQueued(vis, emAll);
 
-			show_event(&ev);
-
-			ggiFlush(vis);
+		while (n) {
+			ggiEventRead(vis, &ev, emAll);
+			
+			if ((ev.any.type == evKeyPress) && 
+			    (ev.key.sym == GIIUC_Escape)) {
+				quit = 1;
+				break;
+			} else {
+				cur_dev = find_input_device(ev.any.origin);
+				show_event(&ev);
+			}
+			n--;
 		}
-	}
+		ggiFlush(vis);
+	} while (! quit);
 
 	ggiClose(vis);
 	ggiExit();
