@@ -16,7 +16,8 @@
 #include <stdio.h>
 #include <ggi/ggi.h>
 #include <string.h>
-ggi_visual_t *vis;
+
+ggi_visual_t vis;
 
 int
 main(int argc, char *argv[]) {

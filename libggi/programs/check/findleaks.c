@@ -22,7 +22,7 @@
 #define _get_ggi_alloced() 0
 #endif
 
-ggi_visual_t *vis;
+ggi_visual_t vis;
 
 void
 wait4key(void)
