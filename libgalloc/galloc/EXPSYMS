@@ -4,4 +4,8 @@ ggiGAAttach
 ggiGADetach
 ggiGA_Mode
 ggiGAIsShareable
+ggiGArtstrings
+ggiGArtsubstrings
 _gallocID
+
+

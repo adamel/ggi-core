@@ -5,7 +5,7 @@ stubs_galloc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-versio
 
 sublib_LTLIBRARIES = stubs_galloc.la
 
-stubs_galloc_la_SOURCES = init.c funcs.c
+stubs_galloc_la_SOURCES = init.c haslist.c funcs.c
 
 sublibdir = $(libdir)/$(ggi_subdir)/galloc/display
 

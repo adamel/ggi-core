@@ -79,10 +79,18 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *list,
 /* Internal data type.  Nothing but GAlloc may manipulate these things.
    Any access to these things must be through GAlloc API functions.
    This keeps us from losing our minds.  */
+
+
+#define GA_RESOURCE_COMMON_MEMBERS \
+	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */      \
+	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */     \
+	/* The following are used internally to contain parsed structure. */\
+	ggiGA_resource_handle master, left, right; 
+
+
 struct ggiGA_resource {
 
-	enum ggiGA_resource_type res_type;	/* See ggiGAGetType */
-	enum ggiGA_resource_state res_state;	/* See ggiGAGetState */
+	GA_RESOURCE_COMMON_MEMBERS
 
 	/* Will accept types of storage */
 	enum ggiGA_storage_type storage_ok;
@@ -113,6 +121,17 @@ struct ggiGA_resource {
 	size_t priv_size;
 };
 
+/* Alternative view of contents for special internal list structure
+ * resources (tag group heads).  Please never alloc sizeof(*ggiGA_taghead_t),
+ * always alloc sizeof(struct ggiGA_resource).
+ */
+typedef struct ggiGA_taghead {
+	GA_RESOURCE_COMMON_MEMBERS
+	int tag2;
+	ggiGA_resource_handle left2, right2;
+} *ggiGA_taghead_t;
+
+
 typedef int (GACheck)(ggi_visual_t vis, ggiGA_resource_list request,
 		      ggiGA_resource_list *result);
 typedef int (GASet)(ggi_visual_t vis, ggiGA_resource_list request,
@@ -140,8 +159,15 @@ typedef struct gallocpriv {
 	/* The list of currently allocated resources in this visual */
 	ggiGA_resource_list current_reslist;
 
+	/* This is the master copy of the list representing resources 
+	   available on the visual. */
+	ggiGA_resource_list haslist;
+
 	/* pointer to the dummyfunc() */
 	void *dummy;
+
+	char **rtstrings;
+	char ***rtsubstrings;
 
 	/* Here a sublib can store visual specific private data. */
 	void *priv;
@@ -150,7 +176,8 @@ typedef struct gallocpriv {
 
 /* Used to access the gallocpriv structure for a particular visual. */
 #define LIBGGI_GALLOCEXT(vis)	((gallocpriv *)LIBGGI_EXT((vis),_gallocID))
-#define LIBGALLOC_RESLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reslist
+#define GA_RESLIST(vis)	LIBGGI_GALLOCEXT(vis)->current_reslist
+#define GA_HASLIST(vis)	LIBGGI_GALLOCEXT(vis)->haslist
 
 
 #include <ggi/internal/galloc_ops.h>
@@ -170,8 +197,8 @@ typedef struct gallocpriv {
         "Video",                    /* GA_RT_VIDEO     */     \
         "Translation Window",       /* GA_RT_WINDOW    */     \
         "Miscellaneous",            /* GA_RT_MISC      */     \
-        "Renderer"                  /* GA_RT_MISC      */      
-
+        "Renderer",                 /* GA_RT_MISC      */     \
+        "Reslist Internal"          /* GA_RT_MISC      */      
 
 #define GA_RTFRAMESTRINGS \
         "Unspecified"               /* GA_RT_FRAME_DONTCARE */ 
@@ -213,53 +240,17 @@ typedef struct gallocpriv {
         "Font Data"                 /* GA_RT_MISC_FONTCELL   */
 
 #define GA_RTRENDERERSTRINGS \
-        "Unspecified"               /* GA_RT_RENDERER_DONTCARE */   \
+        "Unspecified",              /* GA_RT_RENDERER_DONTCARE */   \
         "GGI drawop renderer"       /* GA_RT_RENDERER_DRAWOPS  */ 
 
+#define GA_RTRESLISTSTRINGS \
+        "NOOP",                     /* GA_RT_RESLIST_DONTCARE */   \
+        "Tag Group Head"            /* GA_RT_RESLIST_DRAWOPS  */ 
 
-#ifdef COMPILING_GALLOC_STUB_FUNCTIONS
-
-static char *ggiGArtstrings[GA_RTNUM] = {GA_RTSTRINGS};
-static char *GA_rtuninitstrings[1] = {"*no subtype*"};
-static char *GA_rtframestrings[GA_RTFRAMENUM] = {GA_RTFRAMESTRINGS};
-static char *GA_rtbufferstrings[GA_RTBUFFERNUM] = {GA_RTBUFFERSTRINGS};
-static char *GA_rtbobstrings[GA_RTBOBNUM] = {GA_RTBOBSTRINGS};
-static char *GA_rtspritestrings[GA_RTSPRITENUM] = {GA_RTSPRITESTRINGS};
-static char *GA_rtvideostrings[GA_RTVIDEONUM] = {GA_RTVIDEOSTRINGS};
-static char *GA_rtwindowstrings[GA_RTWINDOWNUM] = {GA_RTWINDOWSTRINGS};
-static char *GA_rtmiscstrings[GA_RTMISCNUM] = {GA_RTMISCSTRINGS};
-static char *GA_rtrendererstrings[GA_RTRENDERERNUM] = {GA_RTRENDERERSTRINGS};
-static char **ggiGArtsubstrings[GA_RTNUM] = {
-	GA_rtuninitstrings,
-	GA_rtframestrings,
-	GA_rtbufferstrings,
-	GA_rtbobstrings,
-	GA_rtspritestrings,
-	GA_rtvideostrings,
-	GA_rtwindowstrings,
-	GA_rtmiscstrings,
-	GA_rtrendererstrings
-};
-
-#else
-#if 0
-extern char **ggiGArtstrings;
-extern char **GA_rtframestrings;
-extern char **GA_rtbufferstrings;
-extern char **GA_rtbobstrings;
-extern char **GA_rtspritestrings;
-extern char **GA_rtvideostrings;
-extern char **GA_rtwindowstrings;
-extern char **GA_rtmiscstrings;
-extern char **GA_rtrendererstrings;
-extern char ***ggiGArtsubstrings;
-#endif
-#endif	/* COMPILING_GALLOC_C */
-
-#define GA_RTSTRING(r) ggiGArtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]
-#define GA_RTSUBSTRING(r) ggiGArtsubstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT][r & GA_RT_SUBTYPE_MASK]
-
-
+#define GA_RTSTRING(vis, r) LIBGGI_GALLOCEXT(vis)->\
+rtstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT]
+#define GA_RTSUBSTRING(vis, r) LIBGGI_GALLOCEXT(vis)->\
+rtsubstrings[(r & GA_RT_TYPE_MASK) >> GA_RTSHIFT][r & GA_RT_SUBTYPE_MASK]
 
 struct ggiGA_sharemap {
 	struct ggiGA_resource ***sharemap;
@@ -314,3 +305,5 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 
 
 #endif /* _GGI_GALLOC_INT_H */
+
+

@@ -407,6 +407,8 @@ int GALLOC_Stubs_Release_callback(ggi_visual_t vis,
 int GALLOC_Stubs_Check(ggi_visual_t vis, ggiGA_resource_list request,
 		       ggiGA_resource_list *result)
 {
+
+	ggiGA_new_check_template(vis, request, result);
 	GALLOCDPRINT("GALLOC_Stubs_Check(%p,%p,%p) called\n", 
 		     vis, request, result);
 	return ggiGACheck_template(vis, request, result, 
@@ -443,6 +445,109 @@ int GALLOC_Stubs_CheckIfShareable(ggi_visual *vis,
 }	/* GALLOC_Stubs_CheckIfShareable */
 
 
+/* Used to look up index of a pointer in the list, for more
+ * human readable view of the inter-resource relationships.  
+ * If found, a string with the index of the resource in the
+ * list is returned, else a string containing the pointer value
+ * is returned. 
+ */
+static int idx_str(char *buf, int size, ggiGA_resource_list list, 
+		   ggiGA_resource_handle this) {
+	int i;
+	if (ggiGAIsPresent(list, this)) {
+		return snprintf(buf, size, "<%p>", this);
+	}	/* if */
+	for (i = 0; 
+	     (list != NULL) && (list != this); 
+	     i++, list = list->next);
+	return snprintf(buf, size, "(%d)", i);
+}
+
+/* Generates a string for the common attributes of a resource, minus the 
+ * inter-resource relationships.
+ */
+static int common_str(char *buf, int size, ggiGA_resource_handle res,
+		      ggi_visual_t vis) {
+	enum ggiGA_resource_state s;
+
+	s = res->res_state;
+	return snprintf(buf, size, " %6s %s, %s "
+			"Usage: %i (Handle = %p)\n"
+			"     State:%s%s%s%s%s%s\n",
+			ggiGAIsMotor(res) ? "motor" : 
+			(ggiGAIsCarb(res) ? "carb" : "tank"),
+			GA_RTSTRING(vis, res->res_type),
+			GA_RTSUBSTRING(vis, res->res_type),
+			res->res_count,
+			res,
+			(s & GA_STATE_NORESET)	? " -resetable"	 : "",
+			(s & GA_STATE_NOCHANGE)	? " -negotiable" : "",
+			(s & GA_STATE_MODIFIED)	? " +modified"	 : "",
+			(s & GA_STATE_FAILED)	? " !failure"	 : "",
+			ggiGAIsShareable(res)	? " +shareable"	 : "",
+			(s & GA_STATE_CAP)	? " +cap"	 : "");
+}
+
+static int storage_str(char *buf, int size, enum ggiGA_storage_type st) {
+	return snprintf(buf, size, "%s%s%s%s%s%s%s%s",
+			(st == GA_STORAGE_DONTCARE)	? " +any"	: "",
+			(st & GA_STORAGE_SECONDARY)	? " +secondary"	: "",
+			(st & GA_STORAGE_VIRT)		? " +virtual"	: "",
+			(st & GA_STORAGE_RAM)		? " +ram"	: "",
+			(st & GA_STORAGE_TRANSFER)	? " +transfer"	: "",
+			(st & GA_STORAGE_DIRECT)	? " +direct"	: "",
+			(st & GA_STORAGE_VRAM)		? " +onboard"   : "",
+			(st & GA_STORAGE_READONLY)	? " -read"	: "");
+}
+
+static int motor_str(char *buf, int size, struct ggiGA_resource_props *props) {
+	struct ggiGA_motor_props *m;
+	m = &(props->sub.motor);
+	return snprintf(buf, size, 
+			"     +Props:  Available ROPs: %i\n"
+			"              Positioning Dotgrid: "
+			"corner %i,%i (snap %i,%i), "
+			"size %i,%i (snap %i,%i)\n"
+			"              "
+			"Dot ratio X: Min %i/%i max %i/%i, "
+			"Dot ratio Y: Min %i/%i max %i/%i\n",
+			m->rops,
+			m->grid_start.x, m->grid_start.y,
+			m->pos_snap.x, m->pos_snap.y,
+			m->grid_size.x, m->grid_size.y,
+			m->size_snap.x, m->size_snap.y,
+			m->mul_min.x, m->div_max.x,
+			m->mul_max.x, m->div_min.x,
+			m->mul_min.y, m->div_max.y,
+			m->mul_max.y, m->div_min.y
+			);
+}
+
+static int carb_str(char *buf, int size, struct ggiGA_resource_props *props) {
+	struct ggiGA_carb_props *c;
+	c = &(props->sub.carb);
+	return snprintf(buf, size, 
+			"     +Props:  \n"
+			"     %i blocks",
+			c->numblock
+			);
+}
+
+static int tank_str(char *buf, int size, struct ggiGA_resource_props *props) {
+	struct ggiGA_tank_props *t;
+	t = &(props->sub.tank);
+	return snprintf(buf, size, 
+			"     +Props:  Graphtype %x"
+			" Advanced Buffer Format %p\n"
+			"              Buffer Read: %p Write: %p"
+			" Snap: 2D(%i,%i) or 1D(%i)\n",
+			t->gt, t->db, 
+			t->read, t->write, 
+			t->buf_snap.area.x, t->buf_snap.area.y, 
+			t->buf_snap.linear
+			);
+}
+
 int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request, 
 			  size_t size, char *format, char **out)
 {
@@ -450,7 +555,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 	char *result, *curr;
 	int count;
 
-	/* Silence compailer warnings */
+	/* Silence compiler warnings */
         vis = vis;
 	format = format;
 
@@ -476,163 +581,92 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 	while(ptr != NULL) {
 		int tsize;
 
-		tsize = snprintf(curr, size, 
-		  "%s %i) %s %s, %s %i (Handle = %p) Usage: %i\n" 
-		  "     State:%s%s%s%s%s%s%s\n",
-		  (ptr->res_state & GA_STATE_SEEABOVE) ? "^" : "*",
-		  count++, 
-		  ggiGAIsMotor(ptr) ? "motor" : 
-			(ggiGAIsCarb(ptr) ? "carb" : "tank"),
-		  GA_RTSTRING(ptr->res_type),
-		  GA_RTSUBSTRING(ptr->res_type),
-		  (ptr->res_state & GA_STATE_TAG_MASK), 
-		  ptr,
-		  ptr->res_count,
-		  (ptr->res_state & GA_STATE_NORESET)	? " -resetable"	 : "",
-		  (ptr->res_state & GA_STATE_NOCHANGE)	? " -negotiable" : "",
-		  (ptr->res_state & GA_STATE_MODIFIED)	? " +modified"	 : "",
-		  (ptr->res_state & GA_STATE_FAILED)	? " *failure"	 : "",
-		  ggiGAIsShareable(ptr)			? " +shareable"	 : "",
-		  (ptr->res_state & GA_STATE_CAP)	? " +cap"	 : "",
-		  (ptr->priv == NULL) ? "" : "\n     +Private");
+#define POST_SNPRINTF \
+		size -= tsize;   /* we know tsize <= size */ \
+		if (size <= 0) break;			     \
+		curr += tsize
 
-		size -= tsize;   /* we know tsize <= size */
-		if (size <= 0) break;
-		curr += tsize;
+		if (ptr->res_state & GA_STATE_SEEABOVE) {
+			tsize = snprintf(curr, size, "^ %3i)", count++);
+		} else {
+			tsize = snprintf(curr, size, "* %3i)", count++);
+		}
+		POST_SNPRINTF;
+
+		tsize = common_str(curr, size, ptr, vis);
+		POST_SNPRINTF;
+
+		tsize = snprintf(curr, size, "     TAG: %i",
+				 ptr->res_state & GA_STATE_TAG_MASK);
+		POST_SNPRINTF;
+
+		if (ptr->master != NULL) {
+			tsize = snprintf(curr, size, " master: %p",
+					 ptr->master);
+			POST_SNPRINTF;
+		}
+		if (ptr->left != NULL) {
+			tsize = snprintf(curr, size, " left: ");
+			POST_SNPRINTF;
+			tsize = idx_str(curr, size, request, ptr->left);
+			POST_SNPRINTF;
+		}
+		if (ptr->right != NULL) {
+			tsize = snprintf(curr, size, " right: ");
+			POST_SNPRINTF;
+			tsize = idx_str(curr, size, request, ptr->right);
+			POST_SNPRINTF;
+		}
+		tsize = snprintf(curr, size, "\n");
+		POST_SNPRINTF;
 
 		if ((ptr->props != NULL) && ggiGAIsMotor(ptr)) {
-			tsize = snprintf(curr, size, 
-					 "     +Props:  Available ROPs: %i\n"
-					 "              Positioning Dotgrid: "
-					 "corner %i,%i (snap %i,%i), "
-					 "size %i,%i (snap %i,%i)\n"
-					 "              "
-					 "Dot ratio X: Min %i/%i max %i/%i, "
-					 "Dot ratio Y: Min %i/%i max %i/%i\n",
-					 ptr->props->sub.motor.rops,
-					 ptr->props->sub.motor.grid_start.x,
-					 ptr->props->sub.motor.grid_start.y,
-					 ptr->props->sub.motor.pos_snap.x,
-					 ptr->props->sub.motor.pos_snap.y,
-					 ptr->props->sub.motor.grid_size.x,
-					 ptr->props->sub.motor.grid_size.y,
-					 ptr->props->sub.motor.size_snap.x,
-					 ptr->props->sub.motor.size_snap.y,
-					 ptr->props->sub.motor.mul_min.x,
-					 ptr->props->sub.motor.div_max.x,
-					 ptr->props->sub.motor.mul_max.x,
-					 ptr->props->sub.motor.div_min.x,
-					 ptr->props->sub.motor.mul_min.y,
-					 ptr->props->sub.motor.div_max.y,
-					 ptr->props->sub.motor.mul_max.y,
-					 ptr->props->sub.motor.div_min.y
-					 );
-			
-			size -= tsize;   /* we know tsize <= size */
-			if (size <= 0) break;
-			curr += tsize;
+			tsize = motor_str(curr, size, ptr->props);
+			POST_SNPRINTF;
 		}
 		if ((ptr->props != NULL) && ggiGAIsCarb(ptr)) {
-			tsize = snprintf(curr, size, 
-					 "     +Props:  \n"
-					 "     %i blocks",
-					 ptr->props->sub.carb.numblock
-					 );
-			size -= tsize;   /* we know tsize <= size */
-			if (size <= 0) break;
-			curr += tsize;
+			tsize = carb_str(curr, size, ptr->props);
+			POST_SNPRINTF;
 		}
 		if ((ptr->props != NULL) && ggiGAIsTank(ptr)) {
-			tsize = snprintf(curr, size, 
-					 "     +Props:  Graphtype %x"
-					 " Advanced Buffer Format %p\n"
-					 "              Buffer Read: %p Write: %p"
-					 " Snap: 2D(%i,%i) or 1D(%i)\n",
-					 ptr->props->sub.tank.gt, 
-					 ptr->props->sub.tank.db, 
-					 ptr->props->sub.tank.read, 
-					 ptr->props->sub.tank.write, 
-					 ptr->props->sub.tank.buf_snap.area.x, 
-					 ptr->props->sub.tank.buf_snap.area.y, 
-					 ptr->props->sub.tank.buf_snap.linear
-					 );
-			
-			size -= tsize;   /* we know tsize <= size */
-			if (size <= 0) break;
-			curr += tsize;
+			tsize = tank_str(curr, size, ptr->props);
+			POST_SNPRINTF;
 		}
 		if (ptr->props != NULL) {
 		  	tsize = snprintf(curr, size, 
 					 "        Size: 2D(%i,%i) or 1D(%i)\n"
-					 "        Quantity: %i  Flags %x\n",
+					 "        Quantity: %i  Flags %x\n"
+					 "       Need:",
 					 ptr->props->size.area.x, 
 					 ptr->props->size.area.y, 
 					 ptr->props->size.linear,
 					 ptr->props->qty,
 					 ptr->props->flags
 					 );
-			
-			size -= tsize;   /* we know tsize <= size */
-			if (size <= 0) break;
-			curr += tsize;
-			tsize = snprintf(curr, size, 
-				"       Need: %s%s%s%s%s%s%s%s%s\n",
-			  (ptr->props->storage_need == GA_STORAGE_DONTCARE) ? 
-				" +any"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_SECONDARY) ? 
-				" +secondary"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_VIRT) ? 
-				" +virtual ram"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_RAM) ? 
-				" +real ram"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_TRANSFER) ? 
-				" +accelerated transfer"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_DIRECT) ? 
-				" +direct access"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_VRAM) ? 
-				" +onboard"   : "",
-			  (ptr->props->storage_need & GA_STORAGE_READONLY) ? 
-				" -read"   : "",
-			  (ptr->props->storage_share & GA_SHARE_COPYONWRITE) ? 
-				" +copy on write"   : ""
-					 ); /* snprintf */
+			POST_SNPRINTF;
+			tsize = storage_str(curr, size, 
+					    ptr->props->storage_need);
+ 			POST_SNPRINTF;
 
-			size -= tsize;   /* we know tsize <= size */
-			if (size <= 0) break;
-			curr += tsize;
-			tsize = snprintf(curr, size, 
-				"       OK:   %s%s%s%s%s%s%s%s%s\n",
-			  (ptr->storage_ok & GA_STORAGE_SECONDARY) ? 
-				" +secondary" : "",
-			  (ptr->storage_ok & GA_STORAGE_VIRT) ? 
-				" +virtual ram" : "",
-			  (ptr->storage_ok & GA_STORAGE_RAM) ? 
-				" +real ram" : "",
-			  (ptr->storage_ok & GA_STORAGE_TRANSFER) ? 
-				" +accelerated transfer" : "",
-			  (ptr->storage_ok & GA_STORAGE_DIRECT) ? 
-				" +direct access" : "",
-			  (ptr->storage_ok & GA_STORAGE_VRAM) ? 
-				" +onboard" : "",
-			  (ptr->storage_ok & GA_STORAGE_READONLY) ? 
-				" -read" : "",
-			  (ptr->storage_share & GA_SHARE_COPYONWRITE) ? 
-				" +copy on write" : "",
-			  (ptr->storage_share & GA_SHARE_SHARED) ?
-				" +shared" : ""
-					 ); /* snprintf */
-
-			size -= tsize;	/* we know tsize <= size */
-			if (size <= 0) break;
-			curr += tsize;
+			tsize = snprintf(curr, size, "\n       OK:   ");
+			POST_SNPRINTF;
+			tsize = storage_str(curr, size,
+					    ptr->props->storage_ok);
+ 			POST_SNPRINTF;
+			tsize = snprintf(curr, size, "\n");
+ 			POST_SNPRINTF;
 		}	/* if */
+		if (ptr->priv != NULL)	{
+			tsize = snprintf(curr, size, 
+					 "     +Private (size %i)\n", 
+					 ptr->priv_size);
+			POST_SNPRINTF;
+		}
 		if ((ptr->res_type == GA_RT_FRAME) &&
 		    (ptr->priv != NULL))
 		{
 			tsize = snprintf(curr, size,"     +Mode: ");
-			size -= tsize;	/* we know tsize <= size */
-			if (size <= 0) break;
-			curr += tsize;
+			POST_SNPRINTF;
 			if (size > 128) {
 			/* Dangerous... 128 is just a guess */
 				ggiSPrintMode(curr,

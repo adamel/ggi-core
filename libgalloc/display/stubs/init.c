@@ -36,44 +36,82 @@
 
 #include "stubsgalloc.h"
 
+static char *rtstrings[GA_RTNUM] = {GA_RTSTRINGS};
+static char *rtunsetstrings[1] = { "no subtype" };
+static char *rtframestrings[GA_RTFRAMENUM]	= {GA_RTFRAMESTRINGS};
+static char *rtbufferstrings[GA_RTBUFFERNUM]	= {GA_RTBUFFERSTRINGS};
+static char *rtbobstrings[GA_RTBOBNUM]		= {GA_RTBOBSTRINGS};
+static char *rtspritestrings[GA_RTSPRITENUM]	= {GA_RTSPRITESTRINGS};
+static char *rtvideostrings[GA_RTVIDEONUM]	= {GA_RTVIDEOSTRINGS};
+static char *rtwindowstrings[GA_RTWINDOWNUM]	= {GA_RTWINDOWSTRINGS};
+static char *rtmiscstrings[GA_RTMISCNUM]	= {GA_RTMISCSTRINGS};
+static char *rtrendererstrings[GA_RTRENDERERNUM] = {GA_RTRENDERERSTRINGS};
+static char *rtresliststrings[GA_RTRESLISTNUM]	= {GA_RTRESLISTSTRINGS};
+
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
+	gallocpriv *priv;
 	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
-			  "called for Stubs_GAlloc sublib\n",
+			  " called for Stubs_GAlloc sublib\n",
 			  vis, dlh, args ? args : "(NULL)", argptr, dlret);
+
+	priv = LIBGGI_GALLOCEXT(vis);
 
 	/*-* Initialize target-private data structure */
 
 	/*-* Hook in target functions */
 
-	if (LIBGGI_GALLOCEXT(vis)->set == LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->set = GALLOC_Stubs_Set;
+	if (priv->set == priv->dummy) {
+		priv->set = GALLOC_Stubs_Set;
 	}	/* if */
 
-	if (LIBGGI_GALLOCEXT(vis)->release == LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->release = GALLOC_Stubs_Release;
+	if (priv->release == priv->dummy) {
+		priv->release = GALLOC_Stubs_Release;
 	}	/* if */
 
-	if (LIBGGI_GALLOCEXT(vis)->checkifshareable == 
-	    LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->checkifshareable = 
+	if (priv->checkifshareable == 
+	    priv->dummy) {
+		priv->checkifshareable = 
 		  GALLOC_Stubs_CheckIfShareable;
 	}	/* if */
 
-	if (LIBGGI_GALLOCEXT(vis)->anprintf == LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->anprintf = GALLOC_Stubs_anprintf;
+	if (priv->anprintf == priv->dummy) {
+		priv->anprintf = GALLOC_Stubs_anprintf;
 	}	/* if */
 
-	if (LIBGGI_GALLOCEXT(vis)->check == LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->check = GALLOC_Stubs_Check;
+	if (priv->check == priv->dummy) {
+		priv->check = GALLOC_Stubs_Check;
 	}	/* if */
 
-	if (LIBGGI_GALLOCEXT(vis)->_mode == LIBGGI_GALLOCEXT(vis)->dummy) {
-		LIBGGI_GALLOCEXT(vis)->_mode = GALLOC_Stubs__Mode;
+	if (priv->_mode == priv->dummy) {
+		priv->_mode = GALLOC_Stubs__Mode;
 	}	/* if */
 
         /*-* Apply initial values */
+	priv->haslist = stubs_haslist;
+
+	priv->rtstrings = rtstrings;
+	priv->rtsubstrings = malloc(GA_RTNUM * sizeof(char **));
+	priv->rtsubstrings[0] = rtunsetstrings;
+	priv->rtsubstrings[1] = rtframestrings;
+	priv->rtsubstrings[2] = rtbufferstrings;
+	priv->rtsubstrings[3] = rtbobstrings;
+	priv->rtsubstrings[4] = rtspritestrings;
+	priv->rtsubstrings[5] = rtvideostrings;
+	priv->rtsubstrings[6] = rtwindowstrings;
+	priv->rtsubstrings[7] = rtmiscstrings;
+	priv->rtsubstrings[8] = rtrendererstrings;
+	priv->rtsubstrings[9] = rtresliststrings;
+
+	/*
+	do {
+	  char *foo;
+	  ggiGAanprintf(vis, stubs_haslist, 2048, "", &foo);
+	  fprintf(stderr, "haslist = \n%s\n", foo);
+	  free(foo);
+	} while (0);
+	*/
 
 	*dlret = GGI_DL_EXTENSION;
 	return 0;

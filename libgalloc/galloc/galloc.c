@@ -31,7 +31,6 @@
 
 #include <string.h>
 
-
 /* "external" API */
 
 int ggiGAAdd(ggiGA_resource_list *reqlist, 

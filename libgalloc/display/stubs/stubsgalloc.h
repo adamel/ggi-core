@@ -53,6 +53,7 @@ GAanprintf		GALLOC_Stubs_anprintf;
 GACheck			GALLOC_Stubs_Check;
 GA_Mode			GALLOC_Stubs__Mode;
 
+extern ggiGA_resource_list stubs_haslist;
 
 struct stubsgalloc_container_t {
 	int state;
@@ -60,6 +61,3 @@ struct stubsgalloc_container_t {
 };
 
 /*-* Structure holding private data. */
-
-
-

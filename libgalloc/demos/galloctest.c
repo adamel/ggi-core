@@ -135,11 +135,7 @@ static int do_demo(ggi_visual_t vis)
 	r2 = NULL;
 
 	printf("galloctest: call ggiGACheck\n");
-#if 0
-	rc = ggiGACheck(vis, r1, &r2);
-#else
 	rc = ggiGACheck(vis, r1, &r1);
-#endif
 	printf("galloctest: done - rc: %i\n", rc);
 
 	printf("galloctest: call ggiGAanprintf\n");
@@ -148,11 +144,7 @@ static int do_demo(ggi_visual_t vis)
 	free(pr);
 
 	printf("galloctest: call ggiGASet\n");
-#if 0
-	rc = ggiGASet(vis, r2, &r1);
-#else
 	rc = ggiGASet(vis, r1, &r1);
-#endif
 	printf("galloctest: done - rc: %i\n", rc);
 
 	printf("galloctest: call ggiGAanprintf\n");
@@ -187,10 +179,8 @@ static int do_demo(ggi_visual_t vis)
 			}	/* switch */	
 		}	/* while */
 
-
 		ggiFlush(vis);
 	}	/* for */
-
 
 cleanup:
 
@@ -207,7 +197,6 @@ cleanup:
 
 	return rc;
 }
-
 
 
 int main(void)

@@ -33,35 +33,6 @@
 
 __BEGIN_DECLS
 
-/* Coordinate bases for motor resources. */
-enum ggiGA_coordbase {
-
-	/* Coordinates/lengths are given in pixels */
-	GA_COORDBASE_PIXEL      = 0x0000,
-	GA_COORDBASE_PIXELS     = 0x0000,
-
-	/* Coordinates/lengths are given in dots */
-	GA_COORDBASE_DOT        = 0x0002,
-	GA_COORDBASE_DOTS       = 0x0002,
-
-	/* Coordinates/lengths are given in millimeters */
-	GA_COORDBASE_MILLIMETER = 0x0004,
-
-	/* Coordinates/lengths are given in micrometers */
-	GA_COORDBASE_MICROMETER = 0x0006,
-
-	/* Coordinates/lengths are given in 1/64th inches */
-	GA_COORDBASE_1_64_INCH  = 0x0008,
-
-	/* Flag -- when set, coordinates/lengths are 
-	   given in units as selected above/props.sub.motor.div_max */
-	GA_COORDBASE_UNIT       = 0x0000,
-	GA_COORDBASE_UNITS      = 0x0000,
-	GA_COORDBASE_SUBUNIT    = 0x0001,
-	GA_COORDBASE_SUBUNITS   = 0x0001,
-};	/* ggiGA_coordbase */
-
-
 /* Resource types.
 
    Note, if these are changed, the AnPrintf strings in internal/galloc.h
@@ -100,8 +71,11 @@ enum ggiGA_resource_type {
 	/* Renderers */
 	GA_RT_RENDERER =	0x00080000,
 
+	/* Pseudo resources used for list structure. */
+	GA_RT_RESLIST =		0x00090000,
+
 	/* Number of types.  Be sure to adjust. */
-#define GA_RTNUM                9
+#define GA_RTNUM                10
 
 
 	/* Frame type has no subtypes. */
@@ -220,6 +194,16 @@ enum ggiGA_resource_type {
 	/* Number of renderer subtypes.
            Be sure to adjust. */
 #define GA_RTRENDERERNUM        2
+
+	/* These don't do anything, just waste space. */
+	GA_RT_RESLIST_NOOP = 	0x00090000,
+
+	/* Tag group head. */
+	GA_RT_RESLIST_TAGHEAD =	0x00090001,
+
+	/* Number of renderer subtypes.
+           Be sure to adjust. */
+#define GA_RTRESLISTNUM        2
 
 
 	/* Flag -- if set this is a motor resource,
@@ -462,6 +446,34 @@ enum ggiGA_adjuster {
   
 };	/* ggiGA_adjuster */
 
+/* Coordinate bases for motor resources. */
+enum ggiGA_coordbase {
+
+	/* Coordinates/lengths are given in pixels */
+	GA_COORDBASE_PIXEL      = 0x0000,
+	GA_COORDBASE_PIXELS     = 0x0000,
+
+	/* Coordinates/lengths are given in dots */
+	GA_COORDBASE_DOT        = 0x0002,
+	GA_COORDBASE_DOTS       = 0x0002,
+
+	/* Coordinates/lengths are given in millimeters */
+	GA_COORDBASE_MILLIMETER = 0x0004,
+
+	/* Coordinates/lengths are given in micrometers */
+	GA_COORDBASE_MICROMETER = 0x0006,
+
+	/* Coordinates/lengths are given in 1/64th inches */
+	GA_COORDBASE_1_64_INCH  = 0x0008,
+
+	/* Flag -- when set, coordinates/lengths are 
+	   given in units as selected above/props.sub.motor.div_max */
+	GA_COORDBASE_UNIT       = 0x0000,
+	GA_COORDBASE_UNITS      = 0x0000,
+	GA_COORDBASE_SUBUNIT    = 0x0001,
+	GA_COORDBASE_SUBUNITS   = 0x0001,
+};	/* ggiGA_coordbase */
+
 
 /* Flag value registry */
 enum ggiGA_flags {
@@ -499,7 +511,7 @@ enum ggiGA_flags {
 
   /* Overlay specific flags (libovl) */
 
-  /* MOTORS */
+  /* Overlay MOTORS */
 
   /* This flag applies only to GA_RT_SPRITE_POINTER/CURSOR motors */
   GA_FLAG_AUTOTRACK		= 0x00000100,
@@ -523,8 +535,6 @@ enum ggiGA_flags {
   /* framerate */
   GA_FLAG_VIDEO_CURFRAMERATE	= 0x00040000,	/* current framerate */
   GA_FLAG_VIDEO_AVGFRAMERATE	= 0x00080000,	/* average framerate */
-
-
 
   /* CARBS */
 
