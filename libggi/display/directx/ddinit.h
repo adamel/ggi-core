@@ -35,6 +35,7 @@
 #define TITLE			"GGI-on-DX"
 #define WM_DDMESSAGEBOX		0x7FFF
 #define WM_DDCHANGEMODE		0x7FFE
+#define WM_DDEND		0x7FFD
 
 __BEGIN_DECLS
 
