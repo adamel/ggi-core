@@ -67,7 +67,10 @@ typedef struct {
 	void	*exposearg;
 	gii_inputxwin_resizefunc *resizefunc;
 	void	*resizearg;
-	void	*lock;
+	gii_inputxwin_lockfunc *lockfunc;
+	void	*lockarg;
+	gii_inputxwin_unlockfunc *unlockfunc;
+	void	*unlockarg;
 
 	uint32   origin[XWIN_DEV_MAX];
 	char	 key_vector[32];
@@ -187,7 +190,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 	
 	DPRINT_EVENTS("GII_xwin_eventpoll(%p) called\n", inp);
 
-	if (priv->lock) ggLock(priv->lock);
+	if (priv->lockfunc) priv->lockfunc(priv->lockarg);
 
 	n = 0;
 	while (n || (n = XEventsQueued(priv->disp, QueuedAfterReading))) {
@@ -502,8 +505,7 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 		   Well, this makes GCC happy at least... */
 		while(0){};
 	}
-	if(priv->lock)
-		ggUnlock(priv->lock);
+	if (priv->unlockfunc) priv->unlockfunc(priv->unlockarg);
 
 	if (havecached) {
 		_giiEvQueueAdd(inp, &releasecache);
@@ -688,7 +690,10 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	priv->exposearg		= xwinarg->exposearg;
 	priv->resizefunc	= xwinarg->resizefunc;
 	priv->resizearg		= xwinarg->resizearg;
-	priv->lock		= xwinarg->gglock;
+	priv->lockfunc		= xwinarg->lockfunc;
+	priv->lockarg		= xwinarg->lockarg;
+	priv->unlockfunc	= xwinarg->unlockfunc;
+	priv->unlockarg		= xwinarg->unlockarg;
 
 	memset(priv->key_vector,0,sizeof(priv->key_vector));
 
