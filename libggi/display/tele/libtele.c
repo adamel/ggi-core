@@ -54,20 +54,11 @@
 
 #include "libtele.h"
 
-
-static int test_endianness(void)
-{
-	/* NOTE: this function may well bogus.
-	 */
-
-	T_Long value = 27;
-
-	if (* ((unsigned char *) &value) == 27) {
-		return TELE_LITTLE_ENDIAN;
-	}
-
-	return TELE_BIG_ENDIAN;
-}
+#ifdef GGI_BIG_ENDIAN
+# define MY_ENDIAN	TELE_BIG_ENDIAN
+#else
+# define MY_ENDIAN	TELE_LITTLE_ENDIAN
+#endif
 
 static T_Long calc_initial_seq_ctr(void)
 {
@@ -465,7 +456,7 @@ static int tclient_open_unix(TeleClient *c, const char *addr)
 
 	c->inet = 0;
 	c->display = 0;		/* ??? */
-	c->endianness = test_endianness();
+	c->endianness = MY_ENDIAN;
 
 	dest_un.sun_family = AF_UNIX;
 	strcpy(dest_un.sun_path, addr);
@@ -531,7 +522,7 @@ static int tclient_open_inet(TeleClient *c, const char *addr)
 
 	c->inet = 1;
 	c->display = display_num;
-	c->endianness = test_endianness();
+	c->endianness = MY_ENDIAN;
 
 	dest_in.sin_family      = AF_INET;
 	dest_in.sin_port        = htons(display_num);
@@ -683,7 +674,7 @@ int tserver_init(TeleServer *s, int display)
 
 	s->inet = inet;
 	s->display = display;
-	s->endianness = test_endianness();
+	s->endianness = MY_ENDIAN;
 
 	if (s->inet) {
 		fprintf(stderr, "tserver: Creating inet socket...\n");
