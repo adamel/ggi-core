@@ -850,7 +850,6 @@ int main(int argc, char **argv)
 	for (i=0; (i < sy_5*2) && (TestTime() < 2); i++) {
 		ggiCopyBox(vis, /* from */ sx_5*2, sy_5*2, sx_5*2, sy_5*2,
 			   /* to */ sx_5*2, sy_5*2 - 1);
-		usleep(10000);
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
@@ -858,7 +857,6 @@ int main(int argc, char **argv)
 	for (i=0; (i < sx_5*2) && (TestTime() < 4); i++) {
 		ggiCopyBox(vis, /* from */ sx_5, sy_5, sx_5*2, sy_5*2,
 			   /* to */ sx_5 - 1, sy_5);
-		usleep(10000);
 		if ((i % 100) == 0) ggiFlush(vis);
 		if (ggiKbhit(vis)) break;
 	}
