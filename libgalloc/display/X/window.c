@@ -72,15 +72,6 @@ int check_window(ggi_visual_t vis,
 	        ggi_mode maxmode, mode;
 
 
-		if ( !(storage_need & GA_STORAGE_VIRT)
-		   && (storage_need & ~GA_STORAGE_DONTCARE)
-			!= GA_STORAGE_DONTCARE)
-		{
-			rc = GALLOC_EFAILED;
-			goto err0;
-		}	/* if */
-
-
 		if (handle->priv == NULL) {
 			window = calloc(1, sizeof(struct GA_x_window));
 			if (!window) {
@@ -96,6 +87,15 @@ int check_window(ggi_visual_t vis,
 		}	/* if */
 
 		LIB_ASSERT(window != NULL);
+
+
+		if ( !(storage_need & GA_STORAGE_VIRT)
+		   && (storage_need & ~GA_STORAGE_DONTCARE)
+			!= GA_STORAGE_DONTCARE)
+		{
+			rc = GALLOC_EFAILED;
+			goto err0;
+		}	/* if */
 
 
 		/* Get maximum size the resource can have
