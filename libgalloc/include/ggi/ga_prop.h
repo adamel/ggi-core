@@ -98,36 +98,6 @@ struct ggiGA_carb_props {
 
 struct ggiGA_resource_props {
 
-	/* Must support types of storage */
-
-	/* Brian: Please move this into the docs:
-	 *
-	 * >From user:
-	 * storage_ok "I know how to use this type of storage,
-	 *            so it OK to give it to me, I will find
-	 *            it useful"
-	 *
-	 * storage_need "I need this type of storage, or I cannot use
-	 *              what you give me at all, so if you cannot get it,
-	 *              then you should just fail the resource"
-	 *
-	 * >From LibGalloc (successful resource):
-	 * storage_ok    "This is the kind of storage that I managed to get.
-	 *                It is OK to use the resource and assume that this
-	 *                is the type of storage you did get."
-	 *
-	 * storage_need  <unchanged>
-	 *
-	 * >From LibGalloc (failed resource):
-	 * storage_ok    "This is as close as I would have been able to get to
-	 *                your request.  This much would have been OK."
-	 *
-	 * storage_need  "Things would have worked if you had only insisted on this
-	 *                type of storage, instead of what you did insist on.  In
-	 *                order to get requests approved, I need you to only use
-	 *                these bits."
-	 */
-
 	enum ggiGA_storage_type storage_need;
 	enum ggiGA_storage_type storage_ok;
 

@@ -191,8 +191,22 @@ int ggiGAAddMutualCompound(ggiGA_resource_list list,
 	current = handle[0];
 	handle[0] = NULL;
 
+	if (!ggiGAHasAttachedSeeAboves(list, current)) {
+		ggiGA_resource_handle tmp;
+		tmp = current;
+		rc = ggiGAAddMutual(list, &tmp);
+		LIB_ASSERT(rc == GALLOC_OK);
+		if (rc != GALLOC_OK) return rc; /* limit damage. */
+		handle[0] = tmp;
+		tmp = tmp->next;
+		if (!ggiGAIsCap(tmp)) return 0;
+		rc = ggiGAAddMutual(list, &tmp);
+		LIB_ASSERT(rc == GALLOC_OK);
+		return rc;
+	}
 	while (ggiGAHasAttachedSeeAboves(list, current)) {
 		ggiGA_resource_handle tmp;
+
 		tmp = current;
 		rc = ggiGAAddMutual(list, &tmp);
 		LIB_ASSERT(rc == GALLOC_OK);

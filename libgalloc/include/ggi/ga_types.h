@@ -522,6 +522,9 @@ enum ggiGA_flags {
 
   /* TANKS */
 
+  /* Renderer specific flags */
+  GA_FLAG_RENDERER_HW		= 0x00000020,	/* Accellerated */
+
 };	/* ggiGA_flags */
 
 

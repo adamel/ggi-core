@@ -56,159 +56,6 @@
 
 /*-* API Implementation */
 
-
-int GALLOC_Stubs_Check_callback(ggi_visual_t vis, ggiGA_resource_handle handle,
-				ggiGA_resource_handle compound,
-				ggiGA_resource_handle lastmode,
-				void **checkstate)
-{
-  	ggiGA_resource_handle cap = NULL;
-	int rc = GALLOC_EUNAVAILABLE;
-        int res_state;
-	struct stubsgalloc_container_t *checkstate_t = NULL;
-	struct ggiGA_mode frame, *frame_p;
-
-        GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO );
-
-	/* This demonstrates how to hold state between callbacks. */
-	if (handle == NULL) {
-		LIB_ASSERT(compound == NULL);
-		LIB_ASSERT(lastmode == NULL);
-		if (checkstate[0] == NULL) {
-			checkstate[0] = malloc(sizeof(struct stubsgalloc_container_t));
-			if (checkstate[0] == NULL) {
-				rc = GGI_ENOMEM;
-				ggiGAFlagFailed(handle);
-				return rc;
-			}	/* if */
-
-			checkstate_t = checkstate[0];
-			checkstate_t->state = 1;
-		} else {
-			free(checkstate[0]);
-			checkstate[0] = NULL;
-		}	/* if */
-		return GALLOC_OK;
-	}	/* if */
-
-	LIB_ASSERT(compound != NULL);
-	LIB_ASSERT(handle != NULL);
-
-	/* We should never be called directly on a cap. */
-	LIB_ASSERT(!ggiGAIsCap(handle));
-
-        res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
-
-	/* Resources which are already active have already been checked. */
-        if ((res_state & GA_STATE_NORESET) == GA_STATE_NORESET) {
-                rc = GALLOC_OK;
-                return rc;
-        }       /* if */
-
-
-
-	/* Temporary cheezy hacks to keep LibBuf working */
-	switch (ggiGA_FULLTYPE(handle)) {
-	case GA_RT_FRAME:
-	  goto frame;
-	case GA_RT_BUFFER_ZBUFFER:
-	case GA_RT_BUFFER_ABUFFER:
-	case GA_RT_RENDERER_DRAWOPS:
-	case GA_RT_BOB_DONTCARE:
-	  ggiGAFlagSuccess(handle);
-	  return GALLOC_OK;
-	default:
-	  ggiGAFlagFailed(handle);
-	  return GALLOC_EUNAVAILABLE;
-	}	/* if */
-
- frame:
-	LIB_ASSERT(handle->priv != NULL);
-
-	if (res_state & GA_STATE_NOCHANGE) {
-
-		memcpy(&frame, handle->priv, sizeof(frame));
-		rc = ggiCheckMode(vis, &(frame.mode));
-
-		if (rc != GALLOC_OK) {
-			ggiGAFlagFailed(handle);
-			rc = GALLOC_EFAILED;
-		}       /* if */
-		return rc;
-	}	/* if */
-
-	/* Is there a cap? */
-	if (!ggiGAIsCap(handle->next)) {
-
-		/* No cap. */
-		rc = ggiCheckMode(vis, ggiGAGetGGIMode(handle));
-
-		if (rc != GALLOC_OK) {
-			/* modifications are allowed by ggiCheckMode(),
-			 * because GA_STATE_NOCHANGED is NOT set.
-			 */
-			handle->res_state |= GA_STATE_MODIFIED; 
-			rc = GALLOC_OK;
-		}       /* if */
-		return rc;
-	}       /* if */
-
-	/* OK, since we are stubs and we have to work within the LibGGI
-	   API functions, we can only hope that the target implements
-	   ggiCheckMode correctly, which means it maximizes the mode. */
-	cap = handle->next;
-	memcpy(&frame, cap->priv, sizeof(frame));
-	if (ggiCheckMode(vis, &(frame.mode)) == GGI_OK) {
-		/* Lucky us. */ 
-		rc = GALLOC_OK;
-		goto finish;
-	}	/* if */
-	/* Now we try again, using the adjusted values that came back from
-	   ggiCheckMode. */
-	if (ggiCheckMode(vis, &(frame.mode)) == GGI_OK) {
-		/* Lucky us. */ 
-		rc = GALLOC_OK;
-		goto finish;
-	}	/* if */
-	/* TODO: Now what to try?? */
-
- finish:
-
-	/* If any of these assertions fail for a target, we should
-	   consider doing a better job above. */
-	frame_p = (struct ggiGA_mode *)cap->priv;
-	LIB_ASSERT(frame.mode.visible.x <= frame_p->mode.visible.x ||
-		   frame_p->mode.visible.x == GGI_AUTO);
-	LIB_ASSERT(frame.mode.visible.y <= frame_p->mode.visible.y ||
-		   frame_p->mode.visible.y == GGI_AUTO);
-	LIB_ASSERT(frame.mode.virt.x <= frame_p->mode.virt.x ||
-		   frame_p->mode.virt.x == GGI_AUTO);
-	LIB_ASSERT(frame.mode.virt.y <= frame_p->mode.virt.y ||
-		   frame_p->mode.virt.y == GGI_AUTO);
-	LIB_ASSERT(GT_DEPTH(frame.mode.graphtype) <= 
-		   GT_DEPTH(frame_p->mode.graphtype) ||
-		   frame_p->mode.graphtype == GT_AUTO);
-	frame_p = (struct ggiGA_mode *)handle->priv;
-	LIB_ASSERT(frame.mode.visible.x >= frame_p->mode.visible.x ||
-		   frame_p->mode.visible.x == GGI_AUTO);
-	LIB_ASSERT(frame.mode.visible.y >= frame_p->mode.visible.y ||
-		   frame_p->mode.visible.y == GGI_AUTO);
-	LIB_ASSERT(frame.mode.virt.x >= frame_p->mode.virt.x ||
-		   frame_p->mode.virt.x == GGI_AUTO);
-	LIB_ASSERT(frame.mode.virt.y >= frame_p->mode.virt.y ||
-		   frame_p->mode.virt.y == GGI_AUTO);
-	LIB_ASSERT(GT_DEPTH(frame.mode.graphtype) >= 
-		   GT_DEPTH(frame_p->mode.graphtype) ||
-		   frame_p->mode.graphtype == GT_AUTO);
-
-	if (res_state & GA_STATE_NOCHANGE) return rc;
-	memcpy(handle->priv, &frame, sizeof(frame));
-	handle->res_state |= GA_STATE_MODIFIED;
-	return rc;
-}	/* GALLOC_Stubs_Check_callback */
-
-
-
 int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 			      ggiGA_resource_handle handle,
 			      ggiGA_resource_handle compound,
@@ -221,6 +68,9 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 
 	LIB_ASSERT(handle != NULL);
 
+	fprintf(stderr, "set args %p %p %p %p %p(%p)\n",vis, handle, compound,
+		lastmode, setstate, *setstate);
+
         GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 
 	if (handle == lastmode) {
@@ -229,6 +79,8 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 			*setstate = malloc(sizeof(int));
 			*((int *)*setstate) = 1;
 			/* We set now for targets like xlib. */
+			rc = GALLOC_OK;
+			goto do_set;
 		} else {
 			/* This is the last callback. */
 			free(*setstate);
@@ -254,13 +106,14 @@ int GALLOC_Stubs_Set_callback(ggi_visual_t vis,
 	  return GALLOC_EUNAVAILABLE;
 	}	/* if */
 
+ do_set:
 	LIB_ASSERT(handle->priv != NULL);
 
 	LIB_ASSERT(ggiGA_TYPE(handle) == GA_RT_FRAME);
 
-	if (!handle->res_state && GA_STATE_NORESET) {
+	if (!(handle->res_state & GA_STATE_NORESET)) {
 		frame_p = (struct ggiGA_mode *)handle->priv;
-
+		fprintf(stderr, "calling ggiSetMode %p %p\n", handle, frame_p);
 		rc = ggiSetMode(vis, &(frame_p->mode));
 	}
 
@@ -407,12 +260,10 @@ int GALLOC_Stubs_Release_callback(ggi_visual_t vis,
 int GALLOC_Stubs_Check(ggi_visual_t vis, ggiGA_resource_list request,
 		       ggiGA_resource_list *result)
 {
-
-	ggiGA_new_check_template(vis, request, result);
+	struct ggiGA_template_state state;
 	GALLOCDPRINT("GALLOC_Stubs_Check(%p,%p,%p) called\n", 
 		     vis, request, result);
-	return ggiGACheck_template(vis, request, result, 
-				   &GALLOC_Stubs_Check_callback);
+	return ggiGA_new_check_template(vis, request, result, &state, NULL);
 }	/* GALLOC_Stubs_Check */
 
 

@@ -329,7 +329,7 @@ int ggiGACopyNoProps(ggiGA_resource_handle in, ggiGA_resource_handle *out)
 int ggiGAAddMutual(ggiGA_resource_list list, ggiGA_resource_handle *handle)
 {
 	int rc = GALLOC_OK;
-	ggiGA_resource_handle result;
+	ggiGA_resource_handle result = NULL;
 
 	if (ggiGAFind(list, handle[0]) != GALLOC_OK) {
 		return GGI_EARGINVAL;

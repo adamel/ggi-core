@@ -96,7 +96,10 @@ enum ggiGA_callback_command {
 };
 
 
-/* Typedef for template callback functions. */
+/* Typedefs for template callback functions. */
+struct ggiGA_template_state {
+	ggiGA_resource_handle firstmode;
+};
 struct ggiGA_taghead;				/* needed for prototype. */
 typedef struct ggiGA_taghead *ggiGA_taghead_t;	/* needed for prototype. */
 typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
@@ -106,7 +109,7 @@ typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     ggiGA_resource_handle head,
 				     ggiGA_taghead_t taghead,
 				     ggiGA_resource_handle has,
-				     void **state,
+				     struct ggiGA_template_state **state,
 				     void **privstate);
 
 /* Prototypes for functions available in templates.c: 
@@ -125,6 +128,9 @@ ggiGA_reslist_callback ggiGA_default_motor_uncheck;
 ggiGA_reslist_callback ggiGA_default_carb_uncheck;
 ggiGA_reslist_callback ggiGA_default_tank_uncheck;
 ggiGA_reslist_callback ggiGA_default_uncheck;
+ggiGA_reslist_callback ggiGA_default_motor_set;
+ggiGA_reslist_callback ggiGA_default_carb_set;
+ggiGA_reslist_callback ggiGA_default_tank_set;
 ggiGA_reslist_callback ggiGA_default_set;
 ggiGA_reslist_callback ggiGA_default_unset;
 ggiGA_reslist_callback ggiGA_default_release;
@@ -185,6 +191,12 @@ struct ggiGA_taghead {
 	GA_RESOURCE_COMMON_MEMBERS;
 	int tag2;
 	ggiGA_resource_handle left2, right2;
+	int flags;
+  /* Flag: if set, the resources must still be of the same type, so they can
+   * be shared in the superior tag group, but storage should not overlap
+   * among resources in this tag group.
+   */
+#define GA_TAGHEAD_EXCLUSIVE	0x0001
 };
 
 
