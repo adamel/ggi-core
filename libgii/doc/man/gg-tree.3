@@ -1,4 +1,4 @@
-.TH "gg-tree" 3 "2004-08-05" "libgg-current" GGI
+.TH "gg-tree" 3 "2004-10-29 13:21:32 CEST" "libgg-current" GGI
 .SH NAME
 \fBgg-tree\fR, \fBGG_SPLAY_PROTOTYPE\fR, \fBGG_SPLAY_GENERATE\fR, \fBGG_SPLAY_ENTRY\fR, \fBGG_SPLAY_HEAD\fR, \fBGG_SPLAY_INITIALIZER\fR, \fBGG_SPLAY_ROOT\fR, \fBGG_SPLAY_EMPTY\fR, \fBGG_SPLAY_NEXT\fR, \fBGG_SPLAY_MIN\fR, \fBGG_SPLAY_MAX\fR, \fBGG_SPLAY_FIND\fR, \fBGG_SPLAY_LEFT\fR, \fBGG_SPLAY_RIGHT\fR, \fBGG_SPLAY_FOREACH\fR, \fBGG_SPLAY_INIT\fR, \fBGG_SPLAY_INSERT\fR, \fBGG_SPLAY_REMOVE\fR, \fBGG_RB_PROTOTYPE\fR, \fBGG_RB_GENERATE\fR, \fBGG_RB_ENTRY\fR, \fBGG_RB_HEAD\fR, \fBGG_RB_INITIALIZER\fR, \fBGG_RB_ROOT\fR, \fBGG_RB_EMPTY\fR, \fBGG_RB_NEXT\fR, \fBGG_RB_MIN\fR, \fBGG_RB_MAX\fR, \fBGG_RB_FIND\fR, \fBGG_RB_LEFT\fR, \fBGG_RB_RIGHT\fR, \fBGG_RB_PARENT\fR, \fBGG_RB_FOREACH\fR, \fBGG_RB_INIT\fR, \fBGG_RB_INSERT\fR, \fBGG_RB_REMOVE\fR : implementations of splay and red-black trees
 .SH SYNOPSIS
@@ -104,11 +104,11 @@ GG_RB_REMOVE(NAME, GG_RB_HEAD *head, struct TYPE *elm);
 These macros define data structures for different types of trees: splay
 trees and red-black trees.
 
-In the macro definitions, \fBTYPE\fR is the name tag of a user defined structure
+In the macro definitions, \fITYPE\fR is the name tag of a user defined structure
 that must contain a field of type \fBGG_SPLAY_ENTRY\fR, or \fBGG_RB_ENTRY\fR, named
-\fBENTRYNAME\fR. The argument \fBHEADNAME\fR is the name tag of a user defined
+\fIENTRYNAME\fR. The argument \fIHEADNAME\fR is the name tag of a user defined
 structure that must be declared using the macros \fBGG_SPLAY_HEAD()\fR or
-\fBGG_RB_HEAD()\fR. The argument \fBNAME\fR has to be a unique name prefix for every
+\fBGG_RB_HEAD()\fR. The argument \fINAME\fR has to be a unique name prefix for every
 tree that is defined.
 
 The function prototypes are declared with either \fBGG_SPLAY_PROTOTYPE\fR or
@@ -136,25 +136,25 @@ A \fBGG_SPLAY_HEAD\fR structure is declared as follows:
 GG_SPLAY_HEAD(HEADNAME, TYPE) head;
 .fi
 
-where \fBHEADNAME\fR is the name of the structure to be defined, and struct
-\fBTYPE\fR is the type of the elements to be inserted into the tree.
+where \fIHEADNAME\fR is the name of the structure to be defined, and struct
+\fITYPE\fR is the type of the elements to be inserted into the tree.
 
 The \fBGG_SPLAY_ENTRY()\fR macro declares a structure that allows elements to be
 connected in the tree.
 
 In order to use the functions that manipulate the tree structure, their
 prototypes need to be declared with the \fBGG_SPLAY_PROTOTYPE()\fR macro, where
-\fBNAME\fR is a unique identifier for this particular tree.  The \fBTYPE\fR
+\fINAME\fR is a unique identifier for this particular tree.  The \fITYPE\fR
 argument is the type of the structure that is being managed by the tree.
-The \fBFIELD\fR argument is the name of the element defined by \fBGG_SPLAY_ENTRY()\fR.
+The \fIFIELD\fR argument is the name of the element defined by \fBGG_SPLAY_ENTRY()\fR.
 
 The function bodies are generated with the \fBGG_SPLAY_GENERATE()\fR macro. It
 takes the same arguments as the \fBGG_SPLAY_PROTOTYPE()\fR macro, but should be
 used only once.
 
-Finally, the \fBCMP\fR argument is the name of a function used to compare trees
+Finally, the \fICMP\fR argument is the name of a function used to compare trees
 noded with each other.  The function takes two arguments of type struct
-\fBTYPE *\fR.  If the first argument is smaller than the second, the function
+\fITYPE *\fR.  If the first argument is smaller than the second, the function
 returns a value smaller than zero.  If they are equal, the function
 returns zero.  Otherwise, it should return a value greater than zero.
 The compare function defines the order of the tree elements.
@@ -223,25 +223,25 @@ A \fBGG_RB_HEAD\fR structure is declared as follows:
 GG_RB_HEAD(HEADNAME, TYPE) head;
 .fi
 
-where \fBHEADNAME\fR is the name of the structure to be defined, and struct
-\fBTYPE\fR is the type of the elements to be inserted into the tree.
+where \fIHEADNAME\fR is the name of the structure to be defined, and struct
+\fITYPE\fR is the type of the elements to be inserted into the tree.
 
 The \fBGG_RB_ENTRY()\fR macro declares a structure that allows elements to be
 connected in the tree.
 
 In order to use the functions that manipulate the tree structure, their
 prototypes need to be declared with the \fBGG_RB_PROTOTYPE()\fR macro, where
-\fBNAME\fR is a unique identifier for this particular tree. The \fBTYPE\fR
+\fINAME\fR is a unique identifier for this particular tree. The \fITYPE\fR
 argument is the type of the structure that is being managed by the tree.
-The \fBFIELD\fR argument is the name of the element defined by \fBGG_RB_ENTRY()\fR.
+The \fIFIELD\fR argument is the name of the element defined by \fBGG_RB_ENTRY()\fR.
 
 The function bodies are generated with the \fBGG_RB_GENERATE()\fR macro. It
 takes the same arguments as the \fBGG_RB_PROTOTYPE()\fR macro, but should be
 used only once.
 
-Finally, the \fBCMP\fR argument is the name of a function used to compare trees
+Finally, the \fICMP\fR argument is the name of a function used to compare trees
 noded with each other.  The function takes two arguments of type struct
-\fBTYPE *\fR. If the first argument is smaller than the second, the function
+\fITYPE *\fR. If the first argument is smaller than the second, the function
 returns a value smaller than zero. If they are equal, the function
 returns zero.  Otherwise, it should return a value greater than zero.
 The compare function defines the order of the tree elements.

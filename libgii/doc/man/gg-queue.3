@@ -1,4 +1,4 @@
-.TH "gg-queue" 3 "2004-08-05" "libgg-current" GGI
+.TH "gg-queue" 3 "2004-10-29 13:21:32 CEST" "libgg-current" GGI
 .SH NAME
 \fBgg-queue\fR, \fBGG_SLIST_HEAD\fR, \fBGG_SLIST_HEAD_INITIALIZER\fR, \fBGG_SLIST_ENTRY\fR, \fBGG_SLIST_INIT2\fR, \fBGG_SLIST_INSERT_AFTER\fR, \fBGG_SLIST_INSERT_HEAD\fR, \fBGG_SLIST_REMOVE_HEAD\fR, \fBGG_SLIST_REMOVE\fR, \fBGG_SLIST_FOREACH\fR, \fBGG_SLIST_EMPTY\fR, \fBGG_SLIST_FIRST\fR, \fBGG_SLIST_NEXT\fR, \fBGG_SIMPLEQ_HEAD\fR, \fBGG_SIMPLEQ_HEAD_INITIALIZER\fR, \fBGG_SIMPLEQ_ENTRY\fR, \fBGG_SIMPLEQ_INIT\fR, \fBGG_SIMPLEQ_INSERT_HEAD\fR, \fBGG_SIMPLEQ_INSERT_TAIL\fR, \fBGG_SIMPLEQ_INSERT_AFTER\fR, \fBGG_SIMPLEQ_REMOVE_HEAD\fR, \fBGG_SIMPLEQ_REMOVE\fR, \fBGG_SIMPLEQ_FOREACH\fR, \fBGG_SIMPLEQ_EMPTY\fR, \fBGG_SIMPLEQ_FIRST\fR, \fBGG_SIMPLEQ_NEXT\fR, \fBGG_LIST_HEAD\fR, \fBGG_LIST_HEAD_INITIALIZER\fR, \fBGG_LIST_ENTRY\fR, \fBGG_LIST_INIT\fR, \fBGG_LIST_INSERT_AFTER\fR, \fBGG_LIST_INSERT_BEFORE\fR, \fBGG_LIST_INSERT_HEAD\fR, \fBGG_LIST_REMOVE\fR, \fBGG_LIST_FOREACH\fR, \fBGG_LIST_EMPTY\fR, \fBGG_LIST_FIRST\fR, \fBGG_LIST_NEXT\fR, \fBGG_TAILQ_HEAD\fR, \fBGG_TAILQ_HEAD_INITIALIZER\fR, \fBGG_TAILQ_ENTRY\fR, \fBGG_TAILQ_INIT\fR, \fBGG_TAILQ_INSERT_HEAD\fR, \fBGG_TAILQ_INSERT_TAIL\fR, \fBGG_TAILQ_INSERT_AFTER\fR, \fBGG_TAILQ_INSERT_BEFORE\fR, \fBGG_TAILQ_REMOVE\fR, \fBGG_TAILQ_FOREACH\fR, \fBGG_TAILQ_FOREACH_REVERSE\fR, \fBGG_TAILQ_EMPTY\fR, \fBGG_TAILQ_FIRST\fR, \fBGG_TAILQ_NEXT\fR, \fBGG_TAILQ_LAST\fR, \fBGG_TAILQ_PREV\fR, \fBGG_CIRCLEQ_HEAD\fR, \fBGG_CIRCLEQ_HEAD_INITIALIZER\fR, \fBGG_CIRCLEQ_ENTRY\fR, \fBGG_CIRCLEQ_INIT\fR, \fBGG_CIRCLEQ_INSERT_AFTER\fR, \fBGG_CIRCLEQ_INSERT_BEFORE\fR, \fBGG_CIRCLEQ_INSERT_HEAD\fR, \fBGG_CIRCLEQ_INSERT_TAIL\fR, \fBGG_CIRCLEQ_REMOVE\fR, \fBGG_CIRCLEQ_FOREACH\fR, \fBGG_CIRCLEQ_FOREACH_REVERSE\fR, \fBGG_CIRCLEQ_EMPTY\fR, \fBGG_CIRCLEQ_FIRST\fR, \fBGG_CIRCLEQ_LAST\fR, \fBGG_CIRCLEQ_NEXT\fR, \fBGG_CIRCLEQ_PREV\fR : implementations of singly-linked lists, simple queues, lists, tail queues, and circular queues
 .SH SYNOPSIS
@@ -254,10 +254,10 @@ The termination condition for traversal is more complex.
 Code size is about 40% greater and operations run about 45%
 slower than lists.
 .PP
-In the macro definitions, \fBTYPE\fR is the name of a user defined structure,
+In the macro definitions, \fITYPE\fR is the name of a user defined structure,
 that must contain a field of type \fBGG_LIST_ENTRY\fR, \fBGG_SIMPLEQ_ENTRY\fR,
-\fBGG_SLIST_ENTRY\fR, \fBGG_TAILQ_ENTRY\fR, or \fBGG_CIRCLEQ_ENTRY\fR, named \fBNAME\fR. The
-argument \fBHEADNAME\fR is the name of a user defined structure that must be
+\fBGG_SLIST_ENTRY\fR, \fBGG_TAILQ_ENTRY\fR, or \fBGG_CIRCLEQ_ENTRY\fR, named \fINAME\fR. The
+argument \fIHEADNAME\fR is the name of a user defined structure that must be
 declared using the macros \fBGG_LIST_HEAD\fR, \fBGG_SIMPLEQ_HEAD\fR, \fBGG_SLIST_HEAD\fR,
 \fBGG_TAILQ_HEAD\fR, or \fBGG_CIRCLEQ_HEAD\fR. See the examples below for further
 explanation of how these macros are used.
@@ -274,7 +274,7 @@ or at the head of the list.  An \fBGG_SLIST_HEAD\fR structure is declared as fol
 GG_SLIST_HEAD(HEADNAME, TYPE) head;
 .fi
 
-where \fBHEADNAME\fR is the name of the structure to be defined, and \fBTYPE\fR is
+where \fIHEADNAME\fR is the name of the structure to be defined, and \fITYPE\fR is
 the type of the elements to be linked into the list.  A pointer to the
 head of the list can later be declared as:
 
@@ -366,7 +366,7 @@ structure is declared as follows:
 GG_SIMPLEQ_HEAD(HEADNAME, TYPE) head;
 .fi
 
-where \fBHEADNAME\fR is the name of the structure to be defined, and \fBTYPE\fR is
+where \fIHEADNAME\fR is the name of the structure to be defined, and \fITYPE\fR is
 the type of the elements to be linked into the simple queue.  A pointer
 to the head of the simple queue can later be declared as:
 
@@ -457,7 +457,7 @@ head of the list. A \fBLIST_HEAD\fR structure is declared as follows:
 GG_LIST_HEAD(HEADNAME, TYPE) head;
 .fi
 
-where \fBHEADNAME\fR is the name of the structure to be defined, and \fBTYPE\fR is
+where \fIHEADNAME\fR is the name of the structure to be defined, and \fITYPE\fR is
 the type of the elements to be linked into the list.  A pointer to the
 head of the list can later be declared as:
 
@@ -547,7 +547,7 @@ declared as follows:
 TAILQ_HEAD(HEADNAME, TYPE) head;
 .fi
 
-where \fBHEADNAME\fR is the name of the structure to be defined, and \fBTYPE\fR is
+where \fIHEADNAME\fR is the name of the structure to be defined, and \fITYPE\fR is
 the type of the elements to be linked into the tail queue.  A pointer to
 the head of the tail queue can later be declared as:
 
@@ -644,7 +644,7 @@ structure is declared as follows:
 GG_CIRCLEQ_HEAD(HEADNAME, TYPE) head;
 .fi
 
-where \fBHEADNAME\fR is the name of the structure to be defined, and \fBTYPE\fR
+where \fIHEADNAME\fR is the name of the structure to be defined, and \fITYPE\fR
 is the type of the elements to be linked into the circular queue.  A pointer
 to the head of the circular queue can later be declared as:
 
