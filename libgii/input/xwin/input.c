@@ -49,6 +49,7 @@ enum {
 typedef struct {
 	Display	       *disp;
 	Window		win;
+	Window		parentwin;
 	XComposeStatus	compose_status;
 	XIM		xim;
 	XIC		xic;
@@ -345,7 +346,16 @@ static gii_event_mask GII_xwin_eventpoll(gii_input *inp, void *arg)
 			break;
 
 		case EnterNotify:
+			/* We used to pull focus here using
+			 * XSetInputFocus(priv->disp, priv->win,
+			 *		RevertToParent, CurrentTime);
+			 * We now leave that to the window manager.
+			 */
 		case LeaveNotify:
+			break;
+
+		case FocusIn:
+		case FocusOut:
 			break;
 
 		case Expose:
@@ -540,6 +550,7 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 		gii_xwin_cmddata_setparam *data	= (void *) ev->cmd.data;
 
 		priv->win = data->win;
+		priv->parentwin = data->parentwin;
 		priv->alwaysrel = data->ptralwaysrel;
 		
 		update_winparam(priv);
@@ -578,6 +589,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	priv->disp = xwinarg->disp;
 	priv->win  = xwinarg->win;
+	priv->parentwin  = xwinarg->win;
 	priv->compose_status = dummyxcs;
 	priv->xim = NULL;
 	priv->xic = NULL;
