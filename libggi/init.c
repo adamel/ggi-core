@@ -303,10 +303,12 @@ ggi_visual *ggiOpen(const char *driver,...)
 				return ret;
 		}
 
+#if 0
 		/* Try the KGI console.. */
 		ret=ggiOpen("display-KGI:/dev/graphic",NULL);
 		if (ret != NULL)
 			return ret;
+#endif
 		
 		/* Try the framebuffer console.. */
 		ret = ggiOpen("display-fbdev", NULL);
