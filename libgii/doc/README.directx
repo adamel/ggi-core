@@ -140,3 +140,10 @@ V) Notes:
 	  default be found in c:\msys\1.0\bin (and not the expected
 	  c:\msys\1.0\usr\bin).
 	- The file C:\foo can by default be accessed as /c/foo in MSYS.
+	- The default MSYS shell (sh in rxvt) does not grab data on standard
+	  output from the child process unless it explicitly flushes the
+	  file descriptor (it should be enough to write a newline). Demo
+	  programs that writes to stdout might appear to not work, when they
+	  in fact work perfectly fine. Try to run them at the windows command
+	  prompt instead.
+	  http://sourceforge.net/tracker/index.php?func=detail&aid=946191&group_id=2435&atid=102435
