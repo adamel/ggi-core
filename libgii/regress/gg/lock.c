@@ -1,0 +1,66 @@
+/* $Id$
+******************************************************************************
+
+   lock - Regression tests for ggLock & friends
+
+   Copyright (C) 2004 Peter Ekberg
+
+   This software is placed in the public domain and can be used freely
+   for any purpose. It comes without any kind of warranty, either
+   expressed or implied, including, but not limited to the implied
+   warranties of merchantability or fitness for a particular purpose.
+   Use it at your own risk. the author is not responsible for any damage
+   or consequences raised by use or inability to use this program.
+
+******************************************************************************
+*/
+
+#include "config.h"
+
+#include <ggi/gg.h>
+
+#include "../common.inc.c"
+
+
+static void testcase1(void)
+{
+	void *lock;
+	int result;
+	
+	printteststart(__FILE__, __PRETTY_FUNCTION__, EXPECTED2PASS);
+
+	lock = ggLockCreate();
+	if(lock == NULL) {
+		printfailure("Failed to create lock.");
+		return;
+	}
+
+	ggLock(lock);
+
+	result = ggTryLock(lock);
+	if(result == 0) {
+		printfailure("Lock should have been locked already.");
+		return;
+	}
+	printassert(result == GGI_EBUSY, "Lock not busy.");
+
+	ggUnlock(lock);
+	result = ggLockDestroy(lock);
+	if(result != 0) {
+		printfailure("Failed to destroy lock.");
+		return;
+	}
+
+	printsuccess();
+	return;
+}
+
+
+int main(void)
+{
+	testcase1();
+
+	printsummary();
+
+	return 0;
+}
