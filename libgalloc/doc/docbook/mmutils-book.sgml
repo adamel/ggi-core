@@ -1,4 +1,4 @@
-<book id="mmutils">
+<book id="libmmutils">
 <title/mmutils mini-library documentation/
 <titleabbrev/mmutils minilib/
 
@@ -35,7 +35,7 @@ DocBook/SGML, just mail me the changes in plain text and I
 </preface>
 
 
-<chapter id="libmmutils-rm">
+<chapter id="libmmutils-chapter-rm">
 <title>Range Managers</title>
 <para>
    A range manager tackles the job of fitting as many data items
@@ -90,7 +90,7 @@ DocBook/SGML, just mail me the changes in plain text and I
 <sect2><title>Constructing the request list</title>
 
 <para>
-The request list is initialised by a call to
+The request list is initialized by a call to
 <function>rm_list_init(rm_range_list_t ** rl)</>. A range list is
 defined as follow:
 <programlisting>
@@ -100,7 +100,7 @@ typedef struct rm_range_list {
 	int allocated;        /* number of slots   */
 } rm_range_list_t;
 </programlisting>
-<symbol/range/ points to an array of ranges, and <symbol/count/
+<structfield/range/ points to an array of ranges, and <structfield/count/
 is the number of ranges currently managed by this list.
 </para>
 
@@ -108,7 +108,7 @@ is the number of ranges currently managed by this list.
 Then we need to add ranges to this list. This is done with
 the <function/rm_list_add(rm_range_list_t * rl, rm_range_t * range)/
 function, which will extend the array in the range list if necessary,
-and add a new entry by copying the content of <symbol/range/.
+and add a new entry by copying the content of <parameter/range/.
 Let's have look at how to define a range.
 
 <programlisting>
@@ -149,13 +149,13 @@ typedef struct rm_range {
 The attributes are described as follows:
 <variablelist>
 
-<varlistentry><term><symbol/width,height/</term>
+<varlistentry><term><structfield/width/,<structfield/height/</term>
 <listitem>
 <para>Self-explanatory. These must be set by the caller</para>
 </listitem>
 </varlistentry>
 
-<varlistentry><term><symbol/owner/</term>
+<varlistentry><term><structfield/owner/</term>
 <listitem>
 <para>This is a user data that can be used to later identify the
 ressource this range refers to. The range manager don't ever touch it.
@@ -163,7 +163,7 @@ ressource this range refers to. The range manager don't ever touch it.
 </listitem>
 </varlistentry>
 
-<varlistentry><term><symbol/flags/</term>
+<varlistentry><term><structfield/flags/</term>
 <listitem><para>
 The range manager and user communicate through these flags.
 Part of the bits are written to by the user and read by the range
@@ -209,11 +209,11 @@ The user may set any of the bit covered by
 <symbol/RANGE_REQUEST_MASK/. The other ones will be cleared anyway.
 The constraint bits must be set for the manager to take them into
 account. <symbol/RANGE_STRIDE_FIXED/ tells the range manager to use
-the value set in <symbol/stride/ as the fixed stride for this range.
+the value set in <structfield/stride/ as the fixed stride for this range.
 </para></listitem>
 </varlistentry>
 
-<varlistentry><term><symbol/start,stride/</term>
+<varlistentry><term><structfield/start/,<structfield/stride/</term>
 <listitem>
 <para>Setting these values has no effect, unless the stride is
 fixed. It is normaly the range manager very purpose to do this.
@@ -228,27 +228,27 @@ fixed. It is normaly the range manager very purpose to do this.
 The following constraints may apply to the range:
 <variablelist>
 
-<varlistentry><term><symbol/start_min/</term>
+<varlistentry><term><structfield/start_min/</term>
 <listitem>
 <para>The minimum offset where this range may be allocated.</para>
 </listitem>
 </varlistentry>
 
-<varlistentry><term><symbol/start_max/</term>
+<varlistentry><term><structfield/start_max/</term>
 <listitem><para>The maximum offest where this range may be
-allocated. Note that if <symbol/start_min/ equals <symbol/start_max/,
+allocated. Note that if <structfield/start_min/ equals <structfield/start_max/,
 the range has a fixed starting offset.
 </para></listitem>
 </varlistentry>
 
-<varlistentry><term><symbol/start_align/</term>
+<varlistentry><term><structfield/start_align/</term>
 <listitem><para>
 This is the alignement factor for the start offset of this range.
 Setting it to 2 means that the range must be allocated on even address.
 </para></listitem>
 </varlistentry>
 
-<varlistentry><term><symbol/stride_align/</term>
+<varlistentry><term><structfield/stride_align/</term>
 <listitem><para>
 This is the alignement factor for the stride of this range.
 </para></listitem>
@@ -307,8 +307,8 @@ When the call returns, the ranges in <parameter>req</parameter>
 have their attributes altered to reflect the range_manager's choice.
 The user should loop through the resulting <parameter/req/ list
 and check the <symbol/RM_RESULT_MASK/ flags to see which ranges
-were succesfully placed. For those ranges, the <symbol/start/ and
-<symbol/stride/ are set.
+were succesfully placed. For those ranges, <structfield/start/ and
+<structfield/stride/ are set.
 </para>
 
 <para>A set of macros are defined to easily access the attributes of
@@ -394,7 +394,7 @@ but the header should be clear enough.
 </sect1>
 
 </chapter>
-<chapter id="libmmutils-bo">
+<chapter id="libmmutils-chapter-bo">
 <title>The Versatile Batchop</title>
 <para>
    A "batchop" is essentially a format descriptor for data which is
@@ -450,8 +450,7 @@ bo_match(bdest, bsrc);
 bo_match(bdest, bsrc2); /* Wrong! */
 </programlisting>
 <para>
-   ...because after this, bdest will be prepared to receive data from
-   bsrc2, not from bsrc.
+   ...because after this, <parameter/bdest/ will be prepared to receive data from <parameter/bsrc2/, not from <parameter/bsrc/.
    
    The second step is to set the read and write indices on your batchops.
    The function bo_set_in_idx() will set the destination's write index to point

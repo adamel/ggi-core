@@ -1,4 +1,4 @@
-<refentry id="ggiGAInit">
+<refentry id="api-ggigainit">
 <refmeta>
 <refentrytitle><function/ggiGAInit/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -100,7 +100,7 @@ All four functions return zero for success, and an error code on failure.
 </refentry>
 
 
-<refentry id="ggiGAAdd">
+<refentry id="api-ggigaadd">
 <refmeta>
 <refentrytitle><function/ggiGAAdd/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -219,7 +219,7 @@ fails or the supplied parameters are invalid.
 </refentry>
 
 
-<refentry id="ggiGAGet">
+<refentry id="api-ggigaget">
 <refmeta>
 <refentrytitle><function/ggiGAGet/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -380,7 +380,7 @@ reslist, or if fed any invalid parameters.
 </refsect1>
 </refentry>
 
-<refentry id="ggiGAanprintf">
+<refentry id="api-ggigaanprintf">
 <refmeta>
 <refentrytitle><function/ggiGAanprintf/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -450,7 +450,7 @@ void sub autopsy(ggiGA_resquest_list req) {
 </refentry>
 
 
-<refentry id="ggiGAEmptyList">
+<refentry id="api-ggigaemptylist">
 <refmeta>
 <refentrytitle><function/ggiGAEmptyList/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -533,7 +533,7 @@ invalid list.
 </refsect1>
 </refentry>
 
-<refentry id="ggiGARelease">
+<refentry id="api-ggigarelease">
 <refmeta>
 <refentrytitle><function/ggiGARelease/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -651,7 +651,7 @@ the supplied parameters are invalid.
 </refsect1>
 </refentry>
 
-<refentry id="ggiGAGetProperties">
+<refentry id="api-ggigagetproperties">
 <refmeta>
 <refentrytitle><function/ggiGAGetProperties/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -792,7 +792,7 @@ fail:
 </refentry>
 
 
-<refentry id="ggiGAIsFailed">
+<refentry id="api-ggigaisfailed">
 <refmeta>
 <refentrytitle><function/ggiGAIsFailed/</refentrytitle>
 <manvolnum>3ggi</manvolnum>
@@ -903,7 +903,7 @@ visual as noted above.
 </refentry>
 
 
-<refentry ID="ggiGAAddSimpleMode">
+<refentry ID="api-ggigaaddsimplemode">
 
 <refmeta>
 <refentrytitle><function/ggiGAAddSimpleMode/</refentrytitle>
@@ -976,8 +976,8 @@ See the related manual pages.
 <title>See Also</title>
 
 <simplelist TYPE=inline>
-<member><xref linkEnd="ggiGAAdd"></member>
-<member><xref linkEnd="ggiSetMode"></member>
+<member><xref linkEnd="api-ggigaadd"></member>
+<member><xref linkEnd="api-ggisetmode"></member>
 </simplelist>
 
 </refsect1>

@@ -1,5 +1,5 @@
-<chapter id="api">
-<title>The LibGAlloc API</title>
+<chapter id="libgalloc-usage">
+<title>LibGAlloc Usage</title>
 
 <para>
 There are a few ways to use LibGAlloc; This chapter describes how to use
@@ -315,6 +315,8 @@ resource will become invalid.
 </para>
 </sect2>
 </sect1>
+
+<!--
 
 <sect1 id="libgalloc-apiref">
 <title>LibGAlloc API reference</title>
@@ -1298,7 +1300,7 @@ See the related manual pages.
 
 <simplelist TYPE=inline>
 <member><xref linkEnd="ggiGAAdd"></member>
-<member><xref linkEnd="ggiSetMode"></member>
+<member><xref linkEnd="api-ggiSetMode"></member>
 </simplelist>
 
 </refsect1>
@@ -1306,3 +1308,5 @@ See the related manual pages.
 
 </sect1>
 </chapter>
+-->
+

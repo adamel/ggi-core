@@ -1,4 +1,4 @@
-<chapter id="resources">
+<chapter id="libgalloc-chapter-resources">
 <title>Resources</title>
 
 <para>
@@ -493,6 +493,7 @@ same tag group as the carb.
 
 </sect1>
 
+<!--
 
 <sect1 id="resource-funcs">
 <title>Functions used to manipulate the resource structure</title>
@@ -631,5 +632,8 @@ ggiGASetState(resource, ggiGAGetState(resource) | GA_STATE_CAP);
 </refentry>
 
 </sect1>
+
+-->
+
 </chapter>
 

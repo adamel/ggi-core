@@ -1,5 +1,5 @@
-<chapter id="libgalloc-faq">
-<title/Frequently Asked Questions/
+<chapter id="libgalloc-chapter-faq">
+<title/LibGAlloc Frequently Asked Questions/
 
 <!-- LibGAlloc FAQ -->
 
@@ -15,7 +15,7 @@
 
 <answer>
 <para>
-See <link linkend="libgalloc-intro">the introduction to LibGAlloc</link>.
+See <link linkend="libgalloc-chapter-intro">the introduction to LibGAlloc</link>.
 </para>
 
 <para>

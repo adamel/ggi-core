@@ -1,4 +1,4 @@
-<refentry id="ggiGAGetType">
+<refentry id="api-ggigagettype">
 
 <refmeta>
 <refentrytitle><function/ggiGAGetType/</refentrytitle>
@@ -70,7 +70,7 @@ switch(ggiGAGetType(resource)) {
 </refentry>
 
 
-<refentry id="ggiGAGetState">
+<refentry id="api-ggigagetstate">
 
 <refmeta>
 <refentrytitle><function/ggiGAGetState/</refentrytitle>

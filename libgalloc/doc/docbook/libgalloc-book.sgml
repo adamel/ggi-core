@@ -37,7 +37,7 @@ will gladly format and include it for you.
 </preface>
 
 
-<chapter id="libgalloc-intro">
+<chapter id="libgalloc-chapter-intro">
 <title/Introduction/
 
 <para>
@@ -78,7 +78,7 @@ was originally intended to be.
 </chapter>
 
 
-<chapter id="libgalloc-build">
+<chapter id="libgalloc-chapter-build">
 <title/How to compile and install LibGAlloc/
 
 <para>
@@ -88,9 +88,10 @@ instructions on how to compile and install LibGAlloc.
 
 </chapter>
 
-&libgalloc-faq;
-&libgalloc-api;
 &libgalloc-resource;
 &libgalloc-props;
+&libgalloc-usage;
+&libgalloc-api;
+&libgalloc-faq;
 
 </book>
