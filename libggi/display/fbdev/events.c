@@ -49,6 +49,8 @@
 #define SPACEORB_FD(vis)	(FBDEV_PRIV(vis)->orb_fd)
 #define SPACEORB_PRIV(vis)	(FBDEV_PRIV(vis)->orb_priv)
 
+#define WANT_TRANSLATE_SHIFT  1
+
 #include "../Linux_common/vtswitch.inc"
 #include "../Linux_common/key_trans.inc"
 #include "../Linux_common/keyboard.inc"

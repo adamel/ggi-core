@@ -213,7 +213,7 @@ void keyboard_handle_data(ggi_visual *vis)
 		return;
 	}
 
-	kbd_event.key.label = translate_label(entry.kb_value);
+	kbd_event.key.label = translate_label(entry.kb_value, shift);
 
 
 	/* Now look up the full keysym in the kernel's table */

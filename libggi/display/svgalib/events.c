@@ -39,7 +39,6 @@
 extern char *_GGIkeystate;
 extern ggi_visual_t _GGI_ev_vis;
 
-#define DONTWANT_TRANSLATE_SHIFT
 #include "../Linux_common/key_trans.inc"
 
 void _GGIkeyboardhandler(int scancode, int press)
@@ -96,7 +95,8 @@ void _GGIkeyboardhandler(int scancode, int press)
 		return;
 	}
 
-	ggievent.key.label = translate_label(entry.kb_value);
+	ggievent.key.label = translate_label(entry.kb_value, 
+				ggievent.key.effect);
 
 	DPRINT_EVENTS("display-svga: _GGIkeyboardhandler: effect 0x%X, "
 		"button 0x%X, sym 0x%X, label 0x%X\n", 

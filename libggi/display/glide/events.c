@@ -24,6 +24,8 @@
 #include <ggi/internal/ggi-dl.h>
 #include "glidevisual.h"
 
+#define WANT_TRANSLATE_SHIFT  1
+
 #include "../common/evqueue.inc"
 #include "../Linux_common/vtswitch.inc"
 #include "../Linux_common/key_trans.inc"
