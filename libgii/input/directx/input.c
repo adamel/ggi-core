@@ -53,6 +53,29 @@ typedef struct digii
 } DIGII, *lpDIGII;		/* End structure */
 
 
+static void
+get_system_keyboard_repeat(gii_di_priv *priv)
+{
+	int iKeyDelay;
+	DWORD dwKeySpeed;
+
+	if(SystemParametersInfo(SPI_GETKEYBOARDDELAY, 0, &iKeyDelay, 0))
+		priv->repeat_delay = 250000 * (iKeyDelay + 1);
+	else
+		/* Default to .5 seconds */
+		priv->repeat_delay = 500000;
+
+	if(SystemParametersInfo(SPI_GETKEYBOARDSPEED, 0, &dwKeySpeed, 0))
+		priv->repeat_speed = 11825 * (31 - dwKeySpeed) + 33333;
+	else
+		/* Default to 25 Hz */
+		priv->repeat_speed = 40000;
+
+	GIIDPRINT("input-directx: key delay %d us, key repeat %d us.\n",
+		priv->repeat_delay,
+		priv->repeat_speed);
+}
+
 /* Caps lock does not seem to work. Why the h*ll not? */
 
 static void
@@ -287,7 +310,14 @@ GII_send_key(gii_input *inp, uint32 scan, uint8 press)
 	ev.key.modifiers = priv->modifiers;
 	ev.key.button = scan;
 	if (press) {
-		ev.any.type = evKeyPress;
+		if (press == 2) {
+			ev.any.type = evKeyRepeat;
+			ret |= emKeyRepeat;
+		}
+		else {
+			ev.any.type = evKeyPress;
+			ret |= emKeyPress;
+		}
 		/* Store sym & label for release event */
 		ret |= map_key(inp, scan, &ev.key.sym, &ev.key.label);
 		priv->symlabel[scan][0] = ev.key.sym;
@@ -295,7 +325,6 @@ GII_send_key(gii_input *inp, uint32 scan, uint8 press)
 
 		if(ev.key.label == GIIK_CapsLock)
 			priv->modifiers ^= GII_MOD_CAPS;
-		ret |= emKeyPress;
 	} else {
 		ev.any.type = evKeyRelease;
 		if(priv->symlabel[scan][0] != GIIK_NIL) {
@@ -440,6 +469,33 @@ GII_send_joy(gii_input *inp, gii_di_priv_dev *dev, uint32 type, uint32 data)
 	return emValAbsolute;
 }
 
+/* Don't add more than 1000000 microseconds */
+static inline void
+tv_add_usec(struct timeval *tv, uint32 usec)
+{
+	tv->tv_usec += usec;
+	if (tv->tv_usec >= 1000000) {
+		++tv->tv_sec;
+		tv->tv_usec -= 1000000;
+	}
+}
+
+/* return 1 if tv1 is later than tv2, -1 if tv2 is later,
+ * and 0 if equal
+ */
+static inline int
+tv_compare(struct timeval *tv1, struct timeval *tv2)
+{
+	if (tv1->tv_sec > tv2->tv_sec)
+		return 1;
+	if (tv1->tv_sec < tv2->tv_sec)
+		return -1;
+	if (tv1->tv_usec > tv2->tv_usec)
+		return 1;
+	if (tv1->tv_usec < tv2->tv_usec)
+		return -1;
+	return 0;
+}
 
 static gii_event_mask
 GII_di_poll(gii_input *inp, void *arg)
@@ -457,13 +513,19 @@ GII_di_poll(gii_input *inp, void *arg)
 	DWORD Ptr_Buffer[2 * GII_DX_BUFFER_SIZE];
 	DWORD Joy_Buffer[2 * GII_DX_BUFFER_SIZE];
 	gii_event_mask return_mask = 0;
+	struct timeval now = { 0, 0 };
 
 	_gii_dx_GetKBInput(priv, &KB_Elements, (char *) KB_Buffer);
+	if (priv->repeat_key != -1)
+		ggCurTime(&now);
 	for (i = 0; i < KB_Elements; i++) {
 		if (KB_Buffer[2 * i + 1] == 'D') {
+			if (now.tv_sec == 0)
+				ggCurTime(&now);
 			GIIDPRINT("gii_send_key: poll(%p);\n", inp);
 			return_mask |= GII_send_key(inp, KB_Buffer[2 * i], 1);
-			
+
+			priv->repeat_key = -1;
 			switch (dx_kb[KB_Buffer[2 * i]]) {
 			case GIIK_ShiftR: priv->di_modifiers |= GII_DI_RSHIFT;
 				break;
@@ -477,6 +539,12 @@ GII_di_poll(gii_input *inp, void *arg)
 				break;
 			case GIIK_AltL:   priv->di_modifiers |= GII_DI_LALT;
 				break;
+			}
+			if (GII_KTYP(dx_kb[KB_Buffer[2 * i]]) != GII_KT_MOD) {
+				priv->repeat_key = KB_Buffer[2 * i];
+				priv->repeat_at = now;
+				tv_add_usec(&priv->repeat_at,
+					priv->repeat_delay);
 			}
 		} else {
 			return_mask |= GII_send_key(inp, KB_Buffer[2 * i], 0);
@@ -495,6 +563,8 @@ GII_di_poll(gii_input *inp, void *arg)
 			case GIIK_AltL:   priv->di_modifiers &= ~GII_DI_LALT;
 				break;
 			}
+			if (priv->repeat_key == KB_Buffer[2 * i])
+				priv->repeat_key = -1;
 		}
 
 		if(priv->di_modifiers & GII_DI_SHIFT)
@@ -509,6 +579,20 @@ GII_di_poll(gii_input *inp, void *arg)
 			priv->modifiers |= GII_MOD_ALT;
 		else
 			priv->modifiers &= ~GII_MOD_ALT;
+	}
+	if ((inp->curreventmask & emKeyRepeat) && priv->repeat_key != -1) {
+		i = 10;
+		while (--i && tv_compare(&now, &priv->repeat_at) >= 0) {
+			return_mask |= GII_send_key(inp, priv->repeat_key, 2);
+			tv_add_usec(&priv->repeat_at, priv->repeat_speed);
+		}
+		if (!i) {
+			/* Don't loop too much here in case someone
+			 * changed the system clock or something...
+			 */
+			priv->repeat_at = now;
+			tv_add_usec(&priv->repeat_at, priv->repeat_speed);
+		}
 	}
 
 	_gii_dx_GetPtrInput(priv, &Ptr_Elements, Ptr_Buffer);
@@ -644,9 +728,9 @@ GII_di_close(gii_input *inp)
 
 static gii_cmddata_getdevinfo di_devinfo_key =
 {
-	"Direct Input Keyboard",	/* long device name */
+	"Direct Input Keyboard",/* long device name */
 	"dik",			/* shorthand */
-	emKeyPress | emKeyRelease,	/* can_generate */
+	emKey,			/* can_generate */
 	256,			/* 256 pseudo buttons */
 	0			/* no valuators */
 };
@@ -655,8 +739,8 @@ static gii_cmddata_getdevinfo di_devinfo_ptr =
 {
 	"Direct Input Mouse",	/* long device name */
 	"dim",			/* shorthand */
-	emPtrButtonRelease | emPtrButtonPress |	/* can_generate */
-	    emPtrRelative,
+	emPtrButtonRelease | emPtrButtonPress |
+	    emPtrRelative,	/* can_generate */
 	GII_NUM_UNKNOWN,	/* number of buttons */
 	0			/* no valuators */
 };
@@ -731,6 +815,8 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 	gii_di_priv_dev *dev = NULL;
 
 	do {
+		if ((ev->any.target & ~GII_SUBLIBMASK) == inp->origin)
+			break;
 		if (ev->any.target == GII_EV_TARGET_ALL)
 			break;
 		if (ev->any.target == priv->originkey)
@@ -744,7 +830,7 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 		}
 		if (!dev)
 			/* not for us */
-			return -1;
+			return GGI_EEVNOTARGET;
 	} while(0);
 
 	if (ev->any.type != evCommand) {
@@ -774,15 +860,24 @@ GIIsendevent(gii_input *inp, gii_event *ev)
 		gii_cmddata_getvalinfo *vi;
 		vi = (gii_cmddata_getvalinfo *) ev->cmd.data;
 		if (ev->any.target == priv->originkey)
-			return -1;
+			return GGI_EEVNOTARGET;
 		if (ev->any.target == priv->originptr)
-			return -1;
+			return GGI_EEVNOTARGET;
 		if (dev)
 			return send_valinfo(inp,
 					dev->origin, dev, vi->number);
 		/* GII_EV_TARGET_ALL */
 		for (dev = priv->devs; dev; dev = dev->next)
 			send_valinfo(inp, dev->origin, dev, vi->number);
+		return 0;
+	}
+	if (ev->cmd.code == GII_CMDCODE_DXSETTINGCHANGE) {
+		if (ev->any.target == priv->originptr)
+			return GGI_EEVNOTARGET;
+		if (dev)
+			return GGI_EEVNOTARGET;
+		/* keyboard or GII_EV_TARGET_ALL */
+		get_system_keyboard_repeat(priv);
 		return 0;
 	}
 	return GGI_EEVUNKNOWN;	/* Unknown command */
@@ -825,6 +920,7 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	priv->pMouse = NULL;
 	priv->modifiers = 0;
 	priv->di_modifiers = 0;
+	priv->repeat_key = -1;
 	for(i = 0; i < 256; ++i) {
 		priv->symlabel[i][0] = GIIK_NIL;
 		priv->symlabel[i][1] = GIIK_NIL;
@@ -874,11 +970,10 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_di_poll;
 	inp->GIIclose = GII_di_close;
 
-	inp->targetcan |= emKeyPress | emKeyRelease |
-	    emPointer;
+	inp->targetcan |= emKey | emPointer;
 
 	/* Don't say both emPtrRelative and emPtrAbsolute... */
-	inp->curreventmask |= emKeyPress | emKeyRelease |
+	inp->curreventmask |= emKey |
 	    emPtrRelative |
 	    emPtrButtonPress | emPtrButtonRelease;
 
@@ -890,6 +985,8 @@ GIIdlinit(gii_input * inp, const char *args, void *argptr)
 	send_devinfo(inp, priv->originptr, &di_devinfo_ptr);
 	for (dev = priv->devs; dev; dev = dev->next)
 		send_devinfo(inp, dev->origin, &dev->devinfo);
+
+	get_system_keyboard_repeat(priv);
 
 	return 0;
 }

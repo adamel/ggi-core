@@ -40,6 +40,7 @@
 
 #include <ggi/internal/gii-dl.h>
 #include <ggi/internal/gii_debug.h>
+#include <ggi/input/directx.h>
 
 
 #define WM_DDMESSAGEBOX         0x7FFF
@@ -71,16 +72,22 @@ typedef struct {
 	IDirectInputDevice2	*pKeyboard;
 	IDirectInputDevice2	*pMouse;
 	gii_di_priv_dev		*devs;
+	/* Keyboard */
 	uint32			originkey;
-	uint32			originptr;
 	uint32			modifiers;
 	uint32			di_modifiers;
 	uint32			symlabel[256][2];
-	BYTE			ptrbtn[8];
+	int			repeat_key;
+	struct timeval		repeat_at;
+	uint32			repeat_delay;
+	uint32			repeat_speed;
 	int			dead;
 	UINT			dead_vk;
 	uint32			dead_scan;
 	uint32			dead_mod;
+	/* Mouse */
+	uint32			originptr;
+	BYTE			ptrbtn[8];
 } gii_di_priv;
 
 

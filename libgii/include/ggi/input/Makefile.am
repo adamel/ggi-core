@@ -1,2 +1,2 @@
 inputincludedir = ${includedir}/ggi/input
-inputinclude_HEADERS = lin_kbd.h xwin.h cocoa.h
+inputinclude_HEADERS = cocoa.h directx.h lin_kbd.h xwin.h

@@ -209,7 +209,7 @@ _gii_dx_dev_callback(LPCDIDEVICEINSTANCE lpddi, void *pvRef)
 		(*curr)->btn = calloc(dicaps.dwButtons, 1);
 		if(!(*curr)->btn)
 			goto fail_free;
-		(*curr)->devinfo.can_generate |= emKey;
+		(*curr)->devinfo.can_generate |= emKeyPress | emKeyRelease;
 	}
 	if((*curr)->devinfo.num_axes)
 		(*curr)->devinfo.can_generate |= emValAbsolute;
@@ -343,8 +343,10 @@ _gii_dx_GetKBInput(gii_di_priv *priv, DWORD *dwElements, char *kb_buff)
 		*dwElements = 0;
 
 		hr = IDirectInputDevice2_Acquire(priv->pKeyboard);
-		if(FAILED(hr))
+		if(FAILED(hr)) {
+			priv->repeat_key = -1;
 			return hr;
+		}
 		if(hr != DI_OK)
 			/* was already acquired, don't retry */
 			return hr;
