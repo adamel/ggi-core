@@ -98,12 +98,16 @@ static void printteststart(const char *file, const char *funcname,
 }
 
 
+#ifdef _MSC_VER
+#define printassert()
+#else
 #define printassert(x, fmt...)	\
 	if (!(x)) {		\
 		printf(fmt);	\
 		fflush(stdout);	\
 		num_asserterrors++;	\
 	}
+#endif
 
 
 static void printsuccess(void)

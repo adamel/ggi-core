@@ -49,8 +49,13 @@ static inline void DPRINT_LIBS(const char *form,...)   { DPRINTIF(_giiDebug,DEBU
 static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_giiDebug,DEBUG_EVENTS); }
 
 /* XXX Handle this nicely */
+#ifdef _MSC_VER
+#define DPRINT2_CORE()   do{}while(0) 
+#define DPRINT2_EVENTS() do{}while(0) 
+#else
 #define DPRINT2_CORE(...)   do{}while(0) 
 #define DPRINT2_EVENTS(...) do{}while(0) 
+#endif
 
 __END_DECLS
 
