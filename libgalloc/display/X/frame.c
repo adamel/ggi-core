@@ -42,7 +42,7 @@ int check_frame_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -59,7 +59,7 @@ int check_frame_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -217,7 +217,7 @@ int set_frame_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -234,7 +234,7 @@ int set_frame_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -310,7 +310,7 @@ int set_frame(ggi_visual_t vis,
 
 int release_frame_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -324,7 +324,7 @@ int release_frame_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 int release_frame_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 

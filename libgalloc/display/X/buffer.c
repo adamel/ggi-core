@@ -49,7 +49,7 @@ int check_buffer_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -66,7 +66,7 @@ int check_buffer_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -205,7 +205,7 @@ int check_buffer_tank(ggi_visual_t vis,
 		LIB_ASSERT(height[0] >= 0);
 		LIB_ASSERT(depth[0] >= 0);
 
-		GALLOCDPRINT_TARGET("%s:%s:%i: "
+		DPRINT_TARGET("%s:%s:%i: "
 			"handle->props->size.area.x (%i),\n"
 			"handle->props->size.area.y (%i),\n"
 			"handle->props->size.linear (%i),\n"
@@ -282,11 +282,11 @@ if (  (((storage_need & GA_STORAGE_STORAGE_MASK)		\
 		}	/* if */				\
 	}	/* if */					\
 								\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
 			DEBUG_INFO);				\
 	dbnum = ggiDBGetNumBuffers(vis);			\
 	if (dbnum == 0) {					\
-		GALLOCDPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
+		DPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
 			DEBUG_INFO);				\
 		/* no directbuffer available */			\
 		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
@@ -306,7 +306,7 @@ if (  (((storage_need & GA_STORAGE_STORAGE_MASK)		\
 	if (height[0] != maxheight) rc = GALLOC_EFAILED;	\
 								\
 	if (rc < GALLOC_OK) {					\
-		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
+		DPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
 			DEBUG_INFO);				\
 		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
 			== GA_STORAGE_DONTCARE)			\
@@ -339,12 +339,12 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 		}	/* if */				\
 	}	/* if */					\
 								\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%ix%i\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%ix%i\n",	\
 		DEBUG_INFO, width[0], height[0], GT_ByPP(depth[0]));	\
 	buffer->buf = malloc(width[0] * height[0] *		\
 			 GT_ByPP(depth[0]));			\
 	if (!buffer->buf) {					\
-		GALLOCDPRINT_TARGET("%s:%s:%i: not enough memory\n",	\
+		DPRINT_TARGET("%s:%s:%i: not enough memory\n",	\
 			DEBUG_INFO);				\
 								\
 		/* not enough memory available */		\
@@ -386,7 +386,7 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 		}	/* if */				\
 	}	/* if */					\
 								\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
 			DEBUG_INFO);				\
 	/* Should we emulate MMIO-access by using mmap()	\
 	 * or should we use a filedescriptor directly?		\
@@ -403,7 +403,7 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 	handle->storage_ok = GA_STORAGE_SECONDARY;		\
 	goto exit;						\
 	*/							\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY not implemented\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY not implemented\n",	\
 			DEBUG_INFO);				\
 	rc = GALLOC_EFAILED;					\
 }	/* if */						\
@@ -426,11 +426,11 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 
 
 buffer_exit:
-		GALLOCDPRINT_TARGET("%s:%s:%i: success\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: success\n", DEBUG_INFO);
 		goto exit;
 
 buffer_err:
-		GALLOCDPRINT_TARGET("%s:%s:%i: failure\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: failure\n", DEBUG_INFO);
 		goto err0;
 
 
@@ -499,7 +499,7 @@ buffer_err:
 		LIB_ASSERT(linear_size[0] >= 0);
 		LIB_ASSERT(depth[0] >= 0);
 
-		GALLOCDPRINT_TARGET("%s:%s:%i: "
+		DPRINT_TARGET("%s:%s:%i: "
 			"handle->props->size.area.x (%i),\n"
 			"handle->props->size.area.y (%i),\n"
 			"handle->props->size.linear (%i),\n"
@@ -566,11 +566,11 @@ if (  (((storage_need & GA_STORAGE_STORAGE_MASK)		\
 		}	/* if */				\
 	}	/* if */					\
 								\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VRAM\n",	\
 			DEBUG_INFO);				\
 	dbnum = ggiDBGetNumBuffers(vis);			\
 	if (dbnum == 0) {					\
-		GALLOCDPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
+		DPRINT_TARGET("%s:%s:%i: no directbuffer available\n",	\
 			DEBUG_INFO);				\
 		/* no directbuffer available */			\
 		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
@@ -590,7 +590,7 @@ if (  (((storage_need & GA_STORAGE_STORAGE_MASK)		\
 	if (height[0] != maxheight) rc = GALLOC_EFAILED;	\
 								\
 	if (rc < GALLOC_OK) {					\
-		GALLOCDPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
+		DPRINT_TARGET("%s:%s:%i: directbuffer alloation failed\n",	\
 			DEBUG_INFO);				\
 		if ((storage_need & GA_STORAGE_STORAGE_MASK)	\
 			== GA_STORAGE_DONTCARE)			\
@@ -623,11 +623,11 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 		}	/* if */				\
 	}	/* if */					\
 								\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%i\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_VIRT - size %ix%i\n",	\
 		DEBUG_INFO, linear_size[0], GT_ByPP(depth[0]));	\
 	buffer->buf = malloc(linear_size[0] * GT_ByPP(depth[0]));	\
 	if (!buffer->buf) {					\
-		GALLOCDPRINT_TARGET("%s:%s:%i: not enough memory\n",	\
+		DPRINT_TARGET("%s:%s:%i: not enough memory\n",	\
 			DEBUG_INFO);				\
 								\
 		/* not enough memory available */		\
@@ -669,7 +669,7 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 		}	/* if */				\
 	}	/* if */					\
 								\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY\n",	\
 			DEBUG_INFO);				\
 	/* Should we emulate MMIO-access by using mmap()	\
 	 * or should we use a filedescriptor directly?		\
@@ -686,7 +686,7 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 	handle->storage_ok = GA_STORAGE_SECONDARY;		\
 	goto exit;						\
 	*/							\
-	GALLOCDPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY not implemented\n",	\
+	DPRINT_TARGET("%s:%s:%i: try GA_STORAGE_SECONDARY not implemented\n",	\
 			DEBUG_INFO);				\
 	rc = GALLOC_EFAILED;					\
 }	/* if */						\
@@ -708,11 +708,11 @@ if ( (((storage_need & GA_STORAGE_STORAGE_MASK)			\
 
 
 swatch_buffer_exit:
-		GALLOCDPRINT_TARGET("%s:%s:%i: success\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: success\n", DEBUG_INFO);
 		goto exit;
 
 swatch_buffer_err:
-		GALLOCDPRINT_TARGET("%s:%s:%i: failure\n", DEBUG_INFO);
+		DPRINT_TARGET("%s:%s:%i: failure\n", DEBUG_INFO);
 		goto err0;
 
 	}	/* switch */
@@ -771,7 +771,7 @@ int set_buffer_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -789,7 +789,7 @@ int set_buffer_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -934,12 +934,12 @@ int set_buffer_tank(ggi_visual_t vis,
 
 
 buffer_exit:
-		GALLOCDPRINT_TARGET("%s:%s:%i: point EXIT\n",
+		DPRINT_TARGET("%s:%s:%i: point EXIT\n",
 				DEBUG_INFO);
 		goto exit;
 
 buffer_fail:
-		GALLOCDPRINT_TARGET("%s:%s:%i: point FAIL\n",
+		DPRINT_TARGET("%s:%s:%i: point FAIL\n",
 				DEBUG_INFO);
 		goto fail;
 
@@ -1049,12 +1049,12 @@ buffer_fail:
 
 
 swatch_buffer_exit:
-		GALLOCDPRINT_TARGET("%s:%s:%i: point swatch EXIT\n",
+		DPRINT_TARGET("%s:%s:%i: point swatch EXIT\n",
 				DEBUG_INFO);
 		goto exit;
 
 swatch_buffer_fail:
-		GALLOCDPRINT_TARGET("%s:%s:%i: point swatch FAIL\n",
+		DPRINT_TARGET("%s:%s:%i: point swatch FAIL\n",
 				DEBUG_INFO);
 		goto fail;
 
@@ -1109,7 +1109,7 @@ int set_buffer(ggi_visual_t vis,
 
 int release_buffer_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-        GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+        DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -1123,7 +1123,7 @@ int release_buffer_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 int release_buffer_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 

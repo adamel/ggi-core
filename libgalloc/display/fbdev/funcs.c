@@ -90,7 +90,7 @@ static int findbestmode(ggi_visual_t vis,
 	timings->bits_per_pixel > GT_DEPTH(ggiGAGetGGIMode(cap)->graphtype))
       goto skip;
     
-    GALLOCDPRINT("Accepted timing %ix%i %ix%i %x\n", 
+    DPRINT("Accepted timing %ix%i %ix%i %x\n", 
 		 timings->xres, timings->yres, 
 		 timings->xres_virtual, timings->yres_virtual, 
 		 timings->bits_per_pixel);
@@ -371,7 +371,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
     return GALLOC_ESPECIFY;
   }       /* if */
   
-  GALLOCDPRINT("Looks like a good reqlist, proceeding with check\n");
+  DPRINT("Looks like a good reqlist, proceeding with check\n");
   
   /* We copy a "blank slate" from the "available" resources. */
   memcpy(&newfeat, &(priv->avail), sizeof(priv->avail));
@@ -460,7 +460,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
       case GA_RT_FRAME:
 	break;
       default:
-	GALLOCDPRINT("res_type shouldn't == %x here.\n", current->res_type); 
+	DPRINT("res_type shouldn't == %x here.\n", current->res_type); 
 	rc = GALLOC_EFAILED;
 	break;
       }; /* switch */
@@ -501,7 +501,7 @@ int GALLOC_Fbdev_Check(ggi_visual *vis, ggiGA_resource_list request,
       lastraytrig_set = current;
       break;
     default:
-      GALLOCDPRINT("res_type shouldn't == %x here.\n", current->res_type); 
+      DPRINT("res_type shouldn't == %x here.\n", current->res_type); 
       break;
     } /* switch */
     
@@ -684,13 +684,13 @@ int GALLOC_Fbdev_Release(ggi_visual_t vis, ggiGA_resource_list *list,
 	rc = ggiGAGet(vis, &reslist);
 	LIB_ASSERT(rc == GALLOC_OK);
 
-	GALLOCDPRINT("reslist = %p\n", reslist);
+	DPRINT("reslist = %p\n", reslist);
 
 	/* find the last mode, such that we can refuse to free it. */
 	lastmode = ggiGAFindLastMode(reslist, NULL);
 	LIB_ASSERT(lastmode != NULL);
 
-	GALLOCDPRINT("lastmode = %p\n", lastmode);
+	DPRINT("lastmode = %p\n", lastmode);
 
 	reqlist = list[0];
 	req = handle[0];

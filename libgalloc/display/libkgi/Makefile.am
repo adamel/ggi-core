@@ -1,3 +1,4 @@
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libgalloc:display:libkgi"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 libkgi_galloc_la_LIBADD = $(top_builddir)/galloc/libggigalloc.la
 libkgi_galloc_la_LDFLAGS = $(extra_libraries) -module -no-undefined -avoid-version \

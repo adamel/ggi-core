@@ -41,7 +41,7 @@ int check_bob_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -58,7 +58,7 @@ int check_bob_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -145,7 +145,7 @@ int check_bob_tank(ggi_visual_t vis,
 
 		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
 
-		GALLOCDPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
+		DPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
 			DEBUG_INFO, maxwidth, maxheight, GT_ByPP(maxdepth));
 	} else {
 		/* maxsize */
@@ -196,7 +196,7 @@ int check_bob_tank(ggi_visual_t vis,
 		LIB_ASSERT((maxwidth * maxheight * GT_SIZE(maxdepth)) > 0);
 		LIB_ASSERT((maxwidth * maxheight * GT_ByPP(maxdepth)) > 0);
 
-		GALLOCDPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
+		DPRINT_TARGET("%s:%s:%i: maxwidth, maxheight, maxdepth (%i,%i,%i)\n",
 			DEBUG_INFO, maxwidth, maxheight, GT_SIZE(maxdepth));
 	}	/* if */
 
@@ -320,7 +320,7 @@ int set_bob_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -337,7 +337,7 @@ int set_bob_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -378,7 +378,7 @@ int set_bob_tank(ggi_visual_t vis,
 
 	LIB_ASSERT((width * height * depth) > 0);
 
-	GALLOCDPRINT_TARGET("%s:%s:%i: width (%i), height (%i), depth (%i, %i)\n",
+	DPRINT_TARGET("%s:%s:%i: width (%i), height (%i), depth (%i, %i)\n",
 		DEBUG_INFO, width, height,
 		GT_SIZE(handle->props->sub.tank.gt), depth);
 
@@ -388,7 +388,7 @@ int set_bob_tank(ggi_visual_t vis,
 	bob->bobimage = calloc(1, width * height * depth);
 	if (!bob->bobimage) goto err0;
 
-	GALLOCDPRINT_TARGET("%s:%s:%i: bob %p, bobimage %p\n",
+	DPRINT_TARGET("%s:%s:%i: bob %p, bobimage %p\n",
 		DEBUG_INFO, bob, bob->bobimage);
 
 #if 0
@@ -471,7 +471,7 @@ int set_bob(ggi_visual_t vis,
 
 int release_bob_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -485,7 +485,7 @@ int release_bob_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 int release_bob_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 

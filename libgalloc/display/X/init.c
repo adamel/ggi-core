@@ -33,8 +33,8 @@
 static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
-	GALLOCDPRINT_LIBS("GALLOC X Open ----------------\n");
-	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for X_galloc sublib\n",
+	DPRINT_LIBS("GALLOC X Open ----------------\n");
+	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for X_galloc sublib\n",
 		vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
 
@@ -59,7 +59,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	GALLOCDPRINT_LIBS("GGIclose(%p, %p) called for X_galloc sublib\n",
+	DPRINT_LIBS("GGIclose(%p, %p) called for X_galloc sublib\n",
 	       vis, dlh);
 
 #if 0

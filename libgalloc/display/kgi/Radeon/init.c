@@ -37,7 +37,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
 	gallocpriv *gapriv;
-	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
+	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
 			  " called for Kgi_Radeon_GAlloc sublib\n",
 			  vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
@@ -68,7 +68,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	GALLOCDPRINT_LIBS("GGIdlclose(%p, %p) called for "
+	DPRINT_LIBS("GGIdlclose(%p, %p) called for "
 			  "Kgi_Radeon_GAlloc sublib\n",
 			  vis, dlh);
 

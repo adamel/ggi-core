@@ -602,7 +602,7 @@ ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_resource_props *props,
 void *ggiGAGetPriv(ggiGA_resource_handle handle)
 {
 	if (handle == NULL) {
-		GALLOCDPRINT("NULL passed to GetPriv\n"); 
+		DPRINT("NULL passed to GetPriv\n"); 
 		return(NULL);
 	}	/* if */
 
@@ -764,19 +764,19 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 	int rc = GALLOC_OK;
 
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	if (handle == NULL) return GGI_EARGINVAL;
 	if (handle[0] == NULL) return GGI_EARGINVAL;
 
 	if (!ggiGAIsShared(handle[0]) || !ggiGAHasCopyOnWrite(handle[0])) {
-		GALLOCDPRINT_SHARE("%s:%s:%i: handle not shared or no copy2write-flag\n",
+		DPRINT_SHARE("%s:%s:%i: handle not shared or no copy2write-flag\n",
 				DEBUG_INFO);
 		rc = GALLOC_EFAILED;
 		goto err0;
 	}	/* if */
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: make backup\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: make backup\n", DEBUG_INFO);
 
 	/* Backup handle in case of failure */
 	handle_data = malloc(sizeof(handle[0]));
@@ -793,7 +793,7 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 
 	LIB_ASSERT(ggiGAFind(list, handle[0]));
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: unshare\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: unshare\n", DEBUG_INFO);
 
 	rc = ggiGAUndoShare(list, handle[0]);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -809,7 +809,7 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 
 	handle[0]->res_state &= ~GA_STATE_NORESET;
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: recheck\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: recheck\n", DEBUG_INFO);
 
 	rc = ggiGACheck(handle[0]->vis, list, NULL);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -817,7 +817,7 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 
 	LIB_ASSERT(handle[0]->priv != NULL);
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: reset\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: reset\n", DEBUG_INFO);
 
 	rc = ggiGASet(handle[0]->vis, list, &list2);
 	LIB_ASSERT(rc == GALLOC_OK);
@@ -825,7 +825,7 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 
 	LIB_ASSERT(handle[0]->priv != NULL);
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: update handle\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: update handle\n", DEBUG_INFO);
 
 	handle2 = ggiGAHandle(list2, list, handle[0]);
 	LIB_ASSERT(handle2 != NULL);
@@ -837,7 +837,7 @@ int ggiGACopy2Write(ggiGA_resource_handle *handle)
 	ggiGAEmptyList(&list2);
 	ggiGAEmptyList(&list);
 	free(handle_data);
-	GALLOCDPRINT_SHARE("%s:%s:%i: exit successful\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: exit successful\n", DEBUG_INFO);
 	return rc;
 
 err2:
@@ -847,7 +847,7 @@ err1:
 	memcpy(handle[0], handle_data, sizeof(handle[0]));
 	free(handle_data);
 err0:
-	GALLOCDPRINT_SHARE("%s:%s:%i: exit with error: %i\n",
+	DPRINT_SHARE("%s:%s:%i: exit with error: %i\n",
 				DEBUG_INFO, rc);
 	return rc;
 }	/* ggiGACopy2Write */

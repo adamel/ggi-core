@@ -41,7 +41,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 	gallocpriv *ga_priv;
 	ggi_libkgi_priv *kgi_priv;
 
-	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for "
+	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p) called for "
 			  "libkgi_galloc sublib\n", vis, dlh, 
 			  args ? args : "(NULL)", argptr, dlret);
 
@@ -66,7 +66,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	GALLOCDPRINT_LIBS("GGIdlclose(%p, %p) called for"
+	DPRINT_LIBS("GGIdlclose(%p, %p) called for"
 			  "LibKGIGAlloc sublib\n", vis, dlh);
 
 	/*-* Free target-private structure */

@@ -349,7 +349,7 @@ int ggiGARemove(ggiGA_resource_list *list, ggiGA_resource_handle *handle)
 		curr = curr->next;
 	}	/* while */
 
-	GALLOCDPRINT("This should not happen\n");
+	DPRINT("This should not happen\n");
 	return GALLOC_EUNAVAILABLE;
 
  cont:

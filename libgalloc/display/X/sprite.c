@@ -42,7 +42,7 @@ int check_sprite_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -59,7 +59,7 @@ int check_sprite_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -312,7 +312,7 @@ int set_sprite_motor(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -329,7 +329,7 @@ int set_sprite_carb(ggi_visual_t vis,
 		ggiGA_resource_handle compound,
 		ggiGA_resource_handle lastmode)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 
@@ -382,7 +382,7 @@ int set_sprite_tank(ggi_visual_t vis,
 		LIB_ASSERT(width != GGI_AUTO);
 		LIB_ASSERT(height != GGI_AUTO);
 
-		GALLOCDPRINT_TARGET("%s:%s:%i: sprite-size (%i,%i,%i)\n",
+		DPRINT_TARGET("%s:%s:%i: sprite-size (%i,%i,%i)\n",
 			DEBUG_INFO, width, height, priv->visual.depth);
 
 
@@ -503,7 +503,7 @@ int set_sprite(ggi_visual_t vis,
 
 int release_sprite_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement motor handling here
 
@@ -517,7 +517,7 @@ int release_sprite_motor(ggi_visual_t vis, ggiGA_resource_handle handle)
 
 int release_sprite_carb(ggi_visual_t vis, ggiGA_resource_handle handle)
 {
-	GALLOCDPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT_TARGET("%s:%s:%i: called\n", DEBUG_INFO);
 
 #warning implement carb handling here
 

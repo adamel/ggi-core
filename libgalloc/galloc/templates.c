@@ -618,7 +618,7 @@ int ggiGACheck_template (ggi_visual_t vis,
 			/* Visual's mode either unset or ggiSetMode used */
 			ggi_mode mode;
 
-			GALLOCDPRINT("Adding implicite GA_RT_FRAME\n");
+			DPRINT("Adding implicite GA_RT_FRAME\n");
 
 			/* This is where the mode resource magically appears */
 			rc = ggiGetMode(vis, &mode);
@@ -1076,7 +1076,7 @@ int ggiGASet_template(ggi_visual_t vis,
 		rc = do_callback(vis, resultlist, GA_CB_SET,
 				  tmp, compound, taghead,
 				  tmp->master, state, privstate);
-		GALLOCDPRINT("%s:%s:%d: do_callback() returned with rc = %i\n",
+		DPRINT("%s:%s:%d: do_callback() returned with rc = %i\n",
 			     DEBUG_INFO, rc);
 		if (rc != GALLOC_OK) {
 			ggiGAFlagFailed(tmp);
@@ -1132,7 +1132,7 @@ setact:
 		tmp = tmp->next;
 	}	/* while */
 
-	GALLOCDPRINT("%s:%s:%d: rc = %i\n", DEBUG_INFO, rc);
+	DPRINT("%s:%s:%d: rc = %i\n", DEBUG_INFO, rc);
 	if (rc != GALLOC_OK) {
 		goto err0;
 	}	/* if */

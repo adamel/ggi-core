@@ -38,7 +38,7 @@ int GALLOC_terminfo_check_callback(ggi_visual_t vis,
 	int res_state;
 	struct terminfogalloc_container_t *checkstate_t = NULL;
 
-	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 
 	/* This demonstrates how to hold state between callbacks. */
 	if (handle == NULL) {
@@ -124,7 +124,7 @@ int GALLOC_terminfo_set_callback(ggi_visual_t vis,
 	}
 
 
-	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 
 	if (res_state & GA_STATE_NORESET) {
@@ -170,7 +170,7 @@ int GALLOC_terminfo_release_callback(ggi_visual_t vis,
 	int rc = GALLOC_EFAILED;
 
 
-	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(handle != NULL);
 
@@ -189,7 +189,7 @@ int GALLOC_terminfo_release_callback(ggi_visual_t vis,
 	}	/* if */
 
 	LIB_ASSERT(handle->res_count >= 0);
-	GALLOCDPRINT("%s:%s:%i: handle->res_count: %i\n",
+	DPRINT("%s:%s:%i: handle->res_count: %i\n",
 		DEBUG_INFO, handle->res_count);
 
 	if (handle->res_count > 0) {

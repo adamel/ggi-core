@@ -323,7 +323,7 @@ int kgi_Radeon_galloc_check_hwz (ggi_visual_t vis,
 	int rc, idx;
 	struct kgi_radeon_galloc_container_t *pstate;
 
-	GALLOCDPRINT("kgi_radeon_galloc_check_hwz reslist callback called\n");
+	DPRINT("kgi_radeon_galloc_check_hwz reslist callback called\n");
 
 	pstate = privstate;
 	kpriv = LIBGGI_PRIVATE(vis);

@@ -40,7 +40,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 	struct xgalloc_container_t *checkstate_t = NULL;
 
-	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 
 	/* This demonstrates how to hold state between callbacks. */
 	if (handle == NULL) {
@@ -97,7 +97,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		/* X always requires a mode as the _first_ resource
 		 * to be able to open a window
 		 */
-		GALLOCDPRINT("%s:%s:%i: check frames\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check frames\n", DEBUG_INFO);
 		rc = check_frame(vis, checkstate_t->mode_handle,
 				 compound, lastmode);
 
@@ -115,7 +115,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->props == NULL);
 		LIB_ASSERT(handle->priv != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: check frames\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check frames\n", DEBUG_INFO);
 
 		rc = check_frame(vis, handle, compound, lastmode);
 		break;
@@ -123,7 +123,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	case (GA_RT_BUFFER & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: check buffer\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check buffer\n", DEBUG_INFO);
 
 		/* check for subtypes */
 		rc = check_buffer(vis, handle, compound, lastmode);
@@ -132,7 +132,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	case (GA_RT_BOB & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: check bob\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check bob\n", DEBUG_INFO);
 
 		rc = check_bob(vis, handle, compound, lastmode);
 		break;
@@ -140,7 +140,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	case (GA_RT_RENDERER & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: check renderer\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check renderer\n", DEBUG_INFO);
 
 		/* check for subtypes */
 		rc = check_renderer(vis, handle, compound, lastmode);
@@ -149,7 +149,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	case (GA_RT_SPRITE & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: check sprite\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check sprite\n", DEBUG_INFO);
 
 		/* check for subtypes */
 		rc = check_sprite(vis, handle, compound, lastmode);
@@ -165,7 +165,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	case (GA_RT_WINDOW & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: check window\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check window\n", DEBUG_INFO);
 
 		/* check for subtypes */
 		rc = check_window(vis, handle, compound, lastmode);
@@ -174,7 +174,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 	case (GA_RT_MISC & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: check misc\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: check misc\n", DEBUG_INFO);
 
 		/* check for subtypes */
 		rc = check_misc(vis, handle, compound, lastmode);
@@ -182,7 +182,7 @@ int GALLOC_X_check_callback(ggi_visual_t vis,
 
 	default:
 
-		GALLOCDPRINT("%s:%s:%i: unknown resource-type: (%X/%X/%X)\n",
+		DPRINT("%s:%s:%i: unknown resource-type: (%X/%X/%X)\n",
 				DEBUG_INFO,
 				handle->res_type,
 				handle->res_type & GA_RT_TYPE_MASK,
@@ -221,7 +221,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		}	/* if */
 	}
 
-	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 	res_state = (handle->res_state & GA_STATE_REQUEST_MASK);
 
 	if (res_state & GA_STATE_NORESET) {
@@ -241,7 +241,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 	case (GA_RT_FRAME & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->priv != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set frame\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set frame\n", DEBUG_INFO);
 
 		rc = set_frame(vis, handle, compound, lastmode);
 		break;
@@ -250,7 +250,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->props != NULL);
 		LIB_ASSERT(handle->priv != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set buffer\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set buffer\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = set_buffer(vis, handle, compound, lastmode);
@@ -260,7 +260,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->props != NULL);
 		LIB_ASSERT(handle->priv != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set bob\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set bob\n", DEBUG_INFO);
 
 		rc = set_bob(vis, handle, compound, lastmode);
 		break;
@@ -269,7 +269,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 	case (GA_RT_RENDERER & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set renderer\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set renderer\n", DEBUG_INFO);
 
 		/* check for subtypes */
 		rc = set_renderer(vis, handle, compound, lastmode);
@@ -279,7 +279,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 	case (GA_RT_SPRITE & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set sprite\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set sprite\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = set_sprite(vis, handle, compound, lastmode);
@@ -288,7 +288,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 	case (GA_RT_VIDEO & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set video\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set video\n", DEBUG_INFO);
 
 		/* not implemented */
 		rc = GALLOC_EUNAVAILABLE;
@@ -297,7 +297,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 	case (GA_RT_WINDOW & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set window\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set window\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = set_window(vis, handle, compound, lastmode);
@@ -306,7 +306,7 @@ int GALLOC_X_set_callback(ggi_visual_t vis,
 	case (GA_RT_MISC & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: set misc\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: set misc\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = set_misc(vis, handle, compound, lastmode);
@@ -333,7 +333,7 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 	int rc = GALLOC_EFAILED;
 
 
-	GALLOCDPRINT("%s:%s:%i: called\n", DEBUG_INFO);
+	DPRINT("%s:%s:%i: called\n", DEBUG_INFO);
 
 	LIB_ASSERT(handle != NULL);
 
@@ -352,7 +352,7 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 	}	/* if */
 
 	LIB_ASSERT(handle->res_count >= 0);
-	GALLOCDPRINT("%s:%s:%i: handle->res_count: %i\n",
+	DPRINT("%s:%s:%i: handle->res_count: %i\n",
 		DEBUG_INFO, handle->res_count);
 
 	if (handle->res_count > 0) {
@@ -366,7 +366,7 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 	case (GA_RT_FRAME & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->priv != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: release frame\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release frame\n", DEBUG_INFO);
 
 		rc = release_frame(vis, handle);
 		break;
@@ -375,7 +375,7 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->priv != NULL);
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: release buffer\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release buffer\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = release_buffer(vis, handle);
@@ -385,7 +385,7 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->priv != NULL);
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: release bob\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release bob\n", DEBUG_INFO);
 
 		rc = release_bob(vis, handle);
 		break;
@@ -393,7 +393,7 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 	case (GA_RT_RENDERER & GA_RT_TYPE_MASK):
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: release renderer\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release renderer\n", DEBUG_INFO);
 
 		/* check for subtypes */
 		rc = release_renderer(vis, handle);
@@ -403,14 +403,14 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->priv != NULL);
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: release sprite\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release sprite\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = release_sprite(vis, handle);
 		break;
 
 	case (GA_RT_VIDEO & GA_RT_TYPE_MASK):
-		GALLOCDPRINT("%s:%s:%i: release video\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release video\n", DEBUG_INFO);
 
 		break;
 
@@ -418,14 +418,14 @@ int GALLOC_X_release_callback(ggi_visual_t vis,
 		LIB_ASSERT(handle->priv != NULL);
 		LIB_ASSERT(handle->props != NULL);
 
-		GALLOCDPRINT("%s:%s:%i: release window\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release window\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = release_window(vis, handle);
 		break;
 
 	case (GA_RT_MISC & GA_RT_TYPE_MASK):
-		GALLOCDPRINT("%s:%s:%i: release misc\n", DEBUG_INFO);
+		DPRINT("%s:%s:%i: release misc\n", DEBUG_INFO);
 
 		/* handle subtypes */
 		rc = release_misc(vis, handle);
@@ -469,7 +469,7 @@ int GALLOC_X__mode(ggi_visual_t vis, ggiGA_resource_handle *out)
 	LIB_ASSERT(out[0] != NULL);
 	LIB_ASSERT(out[0]->props == NULL);
 
-	GALLOCDPRINT_MODE("GALLOC_X__mode is called\n");
+	DPRINT_MODE("GALLOC_X__mode is called\n");
 
 	res = out[0];
 

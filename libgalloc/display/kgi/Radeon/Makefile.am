@@ -1,3 +1,4 @@
+AM_CFLAGS = -DDEBUG_NAMESPACE='"libgalloc:display:kgi:Radeon"'
 INCLUDES = -I$(top_srcdir)/include $(extra_includes)
 kgi_Radeon_galloc_la_LIBADD = $(top_builddir)/galloc/libggigalloc.la -lggi -lgg
 kgi_Radeon_galloc_la_LDFLAGS = $(extra_libraries) -module -no-undefined \

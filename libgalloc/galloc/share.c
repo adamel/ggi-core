@@ -82,19 +82,19 @@ int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
 	if (handle == NULL) return GGI_EARGINVAL;
 	if (ret_handle == NULL) return GGI_EARGINVAL;
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	LIB_ASSERT(!ggiGAIsShared(handle));
 
 	if (!ggiGAIsShareable(handle)
 	   || ggiGAIsCap(handle) || ggiGAIsCarb(handle))
 	{
-		GALLOCDPRINT_SHARE("%s:%s:%i: handle is notshare, a cap or a carb\n", DEBUG_INFO);
+		DPRINT_SHARE("%s:%s:%i: handle is notshare, a cap or a carb\n", DEBUG_INFO);
 		goto exit;
 	}	/* if */
 
 	if (handle->storage_share & GA_SHARE_FORCEDONTSHARE) {
-		GALLOCDPRINT_SHARE("%s:%s:%i: handle has GA_SHARE_FORCEDONTSHARE\n", DEBUG_INFO);
+		DPRINT_SHARE("%s:%s:%i: handle has GA_SHARE_FORCEDONTSHARE\n", DEBUG_INFO);
 		goto exit;
 	}	/* if */
 
@@ -143,7 +143,7 @@ int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
 		}	/* if */
 
 
-		GALLOCDPRINT_SHARE("%s:%s:%i: compare res_state: res_current: 0x%X, handle: 0x%X\n",
+		DPRINT_SHARE("%s:%s:%i: compare res_state: res_current: 0x%X, handle: 0x%X\n",
 				DEBUG_INFO, res_current->res_state,
 				handle->res_state);
 
@@ -159,7 +159,7 @@ int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
 		}	/* if */
 
 
-		GALLOCDPRINT_SHARE("%s:%s:%i: compare storage_ok: res_current: 0x%X, handle: 0x%X\n",
+		DPRINT_SHARE("%s:%s:%i: compare storage_ok: res_current: 0x%X, handle: 0x%X\n",
 				DEBUG_INFO, res_current->storage_ok,
 				handle->storage_ok);
 
@@ -176,15 +176,15 @@ int ggiGASearchShareable(ggi_visual_t vis, ggiGA_resource_list reslist,
 			goto cont;
 		}	/* if */
 
-		GALLOCDPRINT_SHARE("%s:%s:%i: call ggiGACheckIfShareable\n", DEBUG_INFO);
+		DPRINT_SHARE("%s:%s:%i: call ggiGACheckIfShareable\n", DEBUG_INFO);
 
 		/* Compare target and resource specific stuff */
 		rc = ggiGACheckIfShareable(vis, handle, res_current);
-		GALLOCDPRINT_SHARE("%s:%s:%i: return code of ggiGACheckIfShareable: %i\n", DEBUG_INFO, rc);
+		DPRINT_SHARE("%s:%s:%i: return code of ggiGACheckIfShareable: %i\n", DEBUG_INFO, rc);
 		if (rc < GALLOC_OK) goto cont;
 
 		/* Success! */
-		GALLOCDPRINT_SHARE("%s:%s:%i: exit successfully\n", DEBUG_INFO);
+		DPRINT_SHARE("%s:%s:%i: exit successfully\n", DEBUG_INFO);
 		ret_handle[0] = res_current;
 		return rc;
 
@@ -194,7 +194,7 @@ cont:
 
 exit:
 	/* No proper resource */
-	GALLOCDPRINT_SHARE("%s:%s:%i: exit - no proper shareable found\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: exit - no proper shareable found\n", DEBUG_INFO);
 	ret_handle[0] = NULL;
 	return GALLOC_EFAILED;
 }	/* ggiGASearchShareable */
@@ -212,7 +212,7 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	if (shareable == NULL) return GGI_EARGINVAL;
 	if (toshare == NULL) return GGI_EARGINVAL;
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	LIB_ASSERT(ggiGAIsShareable(shareable));
 	LIB_ASSERT(ggiGAIsShareable(toshare));
@@ -220,10 +220,10 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	LIB_ASSERT(!ggiGAIsFailed(toshare));
 
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: before sharing: toshare (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
+	DPRINT_SHARE("%s:%s:%i: before sharing: toshare (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
 			DEBUG_INFO, toshare, toshare->props, toshare->priv,
 			toshare->priv_size, toshare->vis);
-	GALLOCDPRINT_SHARE("%s:%s:%i: shareable (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
+	DPRINT_SHARE("%s:%s:%i: shareable (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
 			DEBUG_INFO, shareable, shareable->props, shareable->priv,
 			shareable->priv_size, shareable->vis);
 
@@ -245,10 +245,10 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	/* We do this in case of GA_RT_*_DONTCARE */
 	toshare->storage_ok |= (shareable->storage_ok & GA_STORAGE_STORAGE_MASK);
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: after sharing: toshare (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
+	DPRINT_SHARE("%s:%s:%i: after sharing: toshare (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
 			DEBUG_INFO, toshare, toshare->props, toshare->priv,
 			toshare->priv_size, toshare->vis);
-	GALLOCDPRINT_SHARE("%s:%s:%i: shareable (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
+	DPRINT_SHARE("%s:%s:%i: shareable (%p): props (%p), priv (%p), priv_size (%i), vis: (%p)\n",
 			DEBUG_INFO, shareable, shareable->props, shareable->priv,
 			shareable->priv_size, shareable->vis);
 
@@ -268,12 +268,12 @@ int ggiGADoShare(ggiGA_resource_handle shareable,
 	LIB_ASSERT(toshare->res_count >= 1);
 	LIB_ASSERT(shareable->res_count > 1);
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: res_count: toshare (%i), shareable (%i)\n",
+	DPRINT_SHARE("%s:%s:%i: res_count: toshare (%i), shareable (%i)\n",
 			DEBUG_INFO, toshare->res_count, shareable->res_count);
 
 
 	rc = GALLOC_OK;
-	GALLOCDPRINT_SHARE("%s:%s:%i: exit successfully\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: exit successfully\n", DEBUG_INFO);
 	return rc;
 }	/* ggiGADoShare */
 
@@ -293,7 +293,7 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 	if (!ggiGAIsShared(handle)) return GALLOC_OK;
 	LIB_ASSERT(ggiGAIsShared(handle));
 
-	GALLOCDPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
+	DPRINT_SHARE("%s:%s:%i: entered\n", DEBUG_INFO);
 
 	current = list;
 	while (current != NULL) {
@@ -317,7 +317,7 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 		props = calloc(1, sizeof(struct ggiGA_resource_props));
 		if (!props) return GGI_ENOMEM;
 
-		GALLOCDPRINT_SHARE("%s:%s:%i: unshare here\n", DEBUG_INFO);
+		DPRINT_SHARE("%s:%s:%i: unshare here\n", DEBUG_INFO);
 		memcpy(props, current->props,
 			sizeof(struct ggiGA_resource_props));
 		handle->props = props;
@@ -336,7 +336,7 @@ int ggiGAUndoShare(ggiGA_resource_list list,
 		handle->priv_size = 0;
 		handle->res_count = 1;
 
-		GALLOCDPRINT_SHARE("%s:%s:%i: handle: storage_share: 0x%X,
+		DPRINT_SHARE("%s:%s:%i: handle: storage_share: 0x%X,
 				DEBUG_INFO, props (%p), priv: (%s),
 				priv_size: (%i), res_count: (%i)\n",
 				handle->storage_share, handle->props,
@@ -354,7 +354,7 @@ cont:
 	rc = GALLOC_EFAILED;
 
 exit:
-	GALLOCDPRINT_SHARE("%s:%s:%i: exit with return code: %i\n",
+	DPRINT_SHARE("%s:%s:%i: exit with return code: %i\n",
 			DEBUG_INFO, rc);
 	return rc;
 }	/* ggiGAUndoShare */

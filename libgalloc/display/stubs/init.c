@@ -52,7 +52,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 		   const char *args, void *argptr, uint32 *dlret)
 {
 	gallocpriv *priv;
-	GALLOCDPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
+	DPRINT_LIBS("GGIopen(%p, %p, %s, %p, %p)"
 			  " called for Stubs_GAlloc sublib\n",
 			  vis, dlh, args ? args : "(NULL)", argptr, dlret);
 
@@ -123,7 +123,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-	GALLOCDPRINT_LIBS("GGIdlclose(%p, %p) called for StubsGAlloc sublib\n",
+	DPRINT_LIBS("GGIdlclose(%p, %p) called for StubsGAlloc sublib\n",
 			  vis, dlh);
 
 	/*-* Free target-private structure */

@@ -372,7 +372,7 @@ int GALLOC_Stubs_anprintf(ggi_visual *vis, ggiGA_resource_list request,
 
 int GALLOC_Stubs__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 {
-	GALLOCDPRINT("Function GALLOC_Stubs__Mode (%p, %p) called.\n", 
+	DPRINT("Function GALLOC_Stubs__Mode (%p, %p) called.\n", 
 		     vis, out);
 
 	/* Silence compiler warnings */

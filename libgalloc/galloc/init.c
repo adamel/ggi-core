@@ -76,7 +76,7 @@ const char *ggiGAGetConfDir(void)
    We use this to reset the function pointers */
 static int dummyfunc(void)
 {
-	GALLOCDPRINT_CORE("dummyfunc() of LibGAlloc called\n");
+	DPRINT_CORE("dummyfunc() of LibGAlloc called\n");
 	return GALLOC_EUNAVAILABLE;
 }	/* dummyfunc */
 
@@ -109,7 +109,7 @@ static void clearfuncs(gallocpriv *priv)
 /* This function is called by LibGGI when the API-list changes */
 static int changed(ggi_visual_t vis, int whatchanged)
 {
-	GALLOCDPRINT_LIBS("changed(%p, 0x%x) of LibGAlloc called\n",
+	DPRINT_LIBS("changed(%p, 0x%x) of LibGAlloc called\n",
 	       vis, whatchanged);
 
 	switch (whatchanged) {
@@ -124,7 +124,7 @@ static int changed(ggi_visual_t vis, int whatchanged)
 		for(i = 0; ggiGetAPI(vis, i, api, args) == 0; i++) {
 
 			ggstrlcat(api,"-galloc", sizeof(api));
-			GALLOCDPRINT_LIBS("LibGAlloc: looking for "
+			DPRINT_LIBS("LibGAlloc: looking for "
 					  "a sublib named %s\n", api);
 			fname = ggMatchConfig(_gallocConfigHandle, api, NULL);
 			if (fname == NULL) {
@@ -164,7 +164,7 @@ int ggiGAInit(void)
 	if (str == NULL) str = getenv("GALLOC_DEBUG");
 	if (str != NULL) {
 		_gallocDebug |= atoi(str) & GALLOCDEBUG_ALL;
-		GALLOCDPRINT_CORE("%s Debugging=%d\n",
+		DPRINT_CORE("%s Debugging=%d\n",
 				GALLOCDEBUG_ISSYNC ? "sync" : "async",
 				_gallocDebug);
 	}	/* if */
@@ -230,11 +230,11 @@ int ggiGAAttach(ggi_visual_t vis)
 {
 	int rc;
 
-	GALLOCDPRINT_CORE("ggiGAAttach(%p) called\n", vis);
+	DPRINT_CORE("ggiGAAttach(%p) called\n", vis);
 
 	rc = ggiExtensionAttach(vis, _gallocID);
 	if (rc < 0) {
-		GALLOCDPRINT("ggiExtensionAttach() failed with error: %i!\n", rc);
+		DPRINT("ggiExtensionAttach() failed with error: %i!\n", rc);
 		goto err0;
 	}	/* if */
 
@@ -262,7 +262,7 @@ int ggiGADetach(ggi_visual_t vis)
 	ggiGA_resource_list cur_reslist = NULL;
 	void *priv = NULL;
 
-	GALLOCDPRINT_CORE("ggiGADetach(%p) called\n", vis);
+	DPRINT_CORE("ggiGADetach(%p) called\n", vis);
 
 	cur_reslist = GA_RESLIST(vis);
 	priv = LIBGGI_GALLOCEXT(vis)->priv;

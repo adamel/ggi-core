@@ -99,7 +99,7 @@ int GALLOC_LibKGI_CheckIfShareable(ggi_visual *vis,
 
 int GALLOC_LibKGI__Mode(ggi_visual *vis, ggiGA_resource_handle *out)
 {
-	GALLOCDPRINT("Function GALLOC_LibKGI__Mode (%p, %p) called.\n", 
+	DPRINT("Function GALLOC_LibKGI__Mode (%p, %p) called.\n", 
 		     vis, out);
 
 	/* Silence compiler warnings */

@@ -29,150 +29,33 @@
 #define _GALLOC_INTERNAL_DEBUG_H
 
 
-#include <ggi/internal/galloc.h>
-
-
-#include <stdio.h>
-#include <stdarg.h>
-#include <ggi/types.h>
 #include <ggi/galloc-defs.h>
+#include <ggi/internal/galloc.h>
+#include <ggi/internal/debug_macros.h>
 
+#define DEBUG_ISSYNC   (_gallocDebug&DEBUG_SYNC)
 
-__BEGIN_DECLS
-
-/* Exported variables */
-GGIGAAPIVAR uint32     _gallocDebug;
-
-__END_DECLS
-
-
-/* Debugging types
- * bit 0 is reserved! */
-
-#define GALLOCDEBUG_CORE		(1<<1)	/*   2 */
-#define GALLOCDEBUG_TARGET		(1<<2)	/*   4 */
-#define GALLOCDEBUG_SHARE		(1<<3)	/*   8 */
-#define GALLOCDEBUG_MODE		(1<<4)	/*  16 */
-#define GALLOCDEBUG_MISC		(1<<5)	/*  32 */
-#define GALLOCDEBUG_LIBS		(1<<6)	/*  64 */
-#define GALLOCDEBUG_EVENTS		(1<<7)	/* 128 */
-
-#define GALLOCDEBUG_ALL		0x7fffffff
-#define GALLOCDEBUG_SYNC	0x80000000
-
-#define GALLOCDEBUG_ISSYNC	(_gallocDebug & GALLOCDEBUG_SYNC)
-
-#define DEBUG_INFO	__FILE__,__PRETTY_FUNCTION__,__LINE__
-
-#ifdef DEBUG
-#define LIB_ASSERT(x)	\
-	if (!(x))	\
-		fprintf(stderr,"LIBGALLOC:%s:%s:%d: assertion \"%s\" failed.\n", DEBUG_INFO, #x);
-
-
-#else
-#define LIB_ASSERT(x)	do{}while(0)
-#endif
-
-
-#ifdef __GNUC__
-
-#ifdef DEBUG
-#define GALLOCDPRINT(args...)	     if (_gallocDebug) { ggDPrintf(GALLOCDEBUG_ISSYNC, "LibGALLOC",args); }
-#define GALLOCDPRINT_CORE(args...)   if (_gallocDebug & GALLOCDEBUG_CORE) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
-#define GALLOCDPRINT_TARGET(args...) if (_gallocDebug & GALLOCDEBUG_TARGET) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
-#define GALLOCDPRINT_SHARE(args...)  if (_gallocDebug & GALLOCDEBUG_SHARE) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
-#define GALLOCDPRINT_MODE(args...)   if (_gallocDebug & GALLOCDEBUG_MODE) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
-#define GALLOCDPRINT_MISC(args...)   if (_gallocDebug & GALLOCDEBUG_MISC) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
-#define GALLOCDPRINT_LIBS(args...)   if (_gallocDebug & GALLOCDEBUG_LIBS) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
-#define GALLOCDPRINT_EVENTS(args...) if (_gallocDebug & GALLOCDEBUG_EVENTS) { ggDPrintf(GALLOCDEBUG_ISSYNC,"LibGALLOC",args); }
-#else /* DEBUG */
-#define GALLOCDPRINT(args...)		do{}while(0)
-#define GALLOCDPRINT_CORE(args...)	do{}while(0)
-#define GALLOCDPRINT_TARGET(args...)	do{}while(0)
-#define GALLOCDPRINT_SHARE(args...)	do{}while(0)
-#define GALLOCDPRINT_MODE(args...)	do{}while(0)
-#define GALLOCDPRINT_MISC(args...)	do{}while(0)
-#define GALLOCDPRINT_LIBS(args...)	do{}while(0)
-#define GALLOCDPRINT_EVENTS(args...)	do{}while(0)
-#endif /* DEBUG */
-
-#else /* __GNUC__ */
-
+#define DEBUG_CORE		(1<<1)	/*   2 */
+#define DEBUG_TARGET		(1<<2)	/*   4 */
+#define DEBUG_SHARE		(1<<3)	/*   8 */
+#define DEBUG_MODE		(1<<4)	/*  16 */
+#define DEBUG_MISC		(1<<5)	/*  32 */
+#define DEBUG_LIBS		(1<<6)	/*  64 */
+#define DEBUG_EVENTS		(1<<7)	/* 128 */
 
 __BEGIN_DECLS
 
+GGIGAAPIVAR uint32   _gallocDebug;
 
-#ifdef DEBUG
-#define GALLOCDPRINTIF(mask) do {                \
-    if (_gallocDebug & mask) {                   \
-	    va_list args;                        \
-	    fprintf(stderr, "LibGALLOC: ");      \
-	    va_start(args, form);                \
-	    vfprintf(stderr, form, args);        \
-	    va_end(args);                        \
-	    if (GALLOCDEBUG_ISSYNC) fflush(stderr);\
-    }                                            \
-} while(0)
-#else
-#define GALLOCDPRINTIF(mask)  do{}while(0)
-#endif
-
-
-static inline void GALLOCDPRINT(const char *form,...)        { GALLOCDPRINTIF(GALLOCDEBUG_ALL);    }
-static inline void GALLOCDPRINT_CORE(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_CORE);   }
-static inline void GALLOCDPRINT_TARGET(const char *form,...) { GALLOCDPRINTIF(GALLOCDEBUG_TARGET); }
-static inline void GALLOCDPRINT_SHARE(const char *form,...)  { GALLOCDPRINTIF(GALLOCDEBUG_SHARE);  }
-static inline void GALLOCDPRINT_MODE(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_MODE);   }
-static inline void GALLOCDPRINT_MISC(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_MISC);   }
-static inline void GALLOCDPRINT_LIBS(const char *form,...)   { GALLOCDPRINTIF(GALLOCDEBUG_LIBS);   }
-static inline void GALLOCDPRINT_EVENTS(const char *form,...) { GALLOCDPRINTIF(GALLOCDEBUG_EVENTS); }
-
+static inline void DPRINT(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_ALL); }
+static inline void DPRINT_CORE(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_CORE); }
+static inline void DPRINT_TARGET(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_TARGET); }
+static inline void DPRINT_SHARE(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_SHARE); }
+static inline void DPRINT_MODE(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_MODE); }
+static inline void DPRINT_MISC(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_MISC); }
+static inline void DPRINT_LIBS(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_LIBS); }
+static inline void DPRINT_EVENTS(const char *form,...) { DPRINTIF(_gallocDebug,DEBUG_EVENTS); }
 
 __END_DECLS
-
-#endif /* __GNUC__ */
-
-#ifdef DEBUG
-#define GALLOC_ASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LibGALLOC:%s:%s:%i: INTERNAL ERROR: %s\n",DEBUG_INFO,str); \
-	exit(1); \
-} }
-#define GALLOC_APPASSERT(x,str) \
-{ if (!(x)) { \
-	fprintf(stderr,"LibGALLOC:%s:%s:%i: APPLICATION ERROR: %s\n",DEBUG_INFO,str); \
-	exit(1); \
-} }
-#else /* DEBUG */
-#define GALLOC_ASSERT(x,str)	do{}while(0)
-#define GALLOC_APPASSERT(x,str)	do{}while(0)
-#endif /* DEBUG */
-
-#ifdef DEBUG
-# define GALLOCD0(x)	x
-#else
-# define GALLOCD0(x)	/* empty */
-#endif
-
-#ifdef GALLOCDLEV
-# if GALLOCDLEV == 1
-#  define GALLOCD1(x)	x
-#  define GALLOCD2(x)	/* empty */
-#  define GALLOCD3(x)	/* empty */
-# elif GALLOCDLEV == 2
-#  define GALLOCD1(x)	x
-#  define GALLOCD2(x)	x
-#  define GALLOCD3(x)	/* empty */
-# elif GALLOCDLEV > 2
-#  define GALLOCD1(x)	x
-#  define GALLOCD2(x)	x
-#  define GALLOCD3(x)	x
-# endif
-#else
-# define GALLOCD1(x)	/* empty */
-# define GALLOCD2(x)	/* empty */
-# define GALLOCD3(x)	/* empty */
-#endif
 
 #endif /* _GALLOC_INTERNAL_DEBUG_H */
