@@ -1,10 +1,14 @@
-CFLAGS=-O2 -Wall -I$(LIBGGI_TOPLEVEL)/include -I$(LIBGGI_TOPLEVEL)/../../include -L$(LIBGGI_TOPLEVEL)
+ifneq (.config,$(wildcard $(LIBGGI_TOPLEVEL)/.config))
+LIBGGI_TOPLEVEL=$(shell pwd)/../..
+CONFLEVEL=$(LIBGGI_TOPLEVEL)/../../config
+endif
 
-exttest1: exttest1.o test1.o test2.o
-	$(CC) $(CFLAGS) $^ -lggi -o $@
+SHBINLDLIBS=-L$(LIBGGI_TOPLEVEL) $(GGILIBS)
 
-clean:
+exttest1:: exttest1.o test1.o test2.o
+	$(SHBINLINKER) -o $@ $^  $(_SHBINLDFLAGS) $(SHBINCFLAGS) -o $@ $(SHBINOBJECTS)
+
+clean::
 	rm -f *.o exttest1
-
-install:
+include $(LIBGGI_TOPLEVEL)/Makerules
 

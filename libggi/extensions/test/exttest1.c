@@ -25,7 +25,8 @@
 #include "test1.h"
 #include "test2.h"
 
-void main()
+int
+main(void)
 {
 	ggi_visual_t vis1,vis2;
 	int temp;
@@ -75,4 +76,5 @@ void main()
 	ggiTest1Exit();
 
 	ggiExit();
+	return 0;
 }
