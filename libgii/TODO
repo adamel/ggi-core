@@ -17,6 +17,8 @@ Due : ???
   executed program AC_C_BIGENDIAN.  It might be better to create a catalog
   of endianess that is indexed by $host_cpu set by AC_CANONICAL_HOST.
 
+* libtool update and winfuncs.m4 fix let us use autoconf 2.5x (Christoph)
+
 * BUGFIX: Make devinfo related structures exist per-input (Eric)
 
 * Verify, if devinfo related structures per-input BUGFIX works. (Andreas Beck)
