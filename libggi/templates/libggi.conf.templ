@@ -23,7 +23,7 @@ display-monotext		display/monotext.DLLEXT
 display-tile			display/tile.DLLEXT
 helper-mansync			display/mansync.DLLEXT
 
-# Display Abbreviations
+# Display abbreviations
 kgi				display/kgi.DLLEXT
 suidkgi				display/suidkgi.DLLEXT
 x				display/X.DLLEXT
@@ -53,6 +53,7 @@ generic-text-32			default/text_32.DLLEXT
 
 generic-linear-1 		default/linear_1.DLLEXT
 generic-linear-1-r 		default/linear_1_r.DLLEXT
+generic-linear-2 		default/linear_2.DLLEXT
 generic-linear-4 		default/linear_4.DLLEXT
 generic-linear-8 		default/linear_8.DLLEXT
 generic-linear-16 		default/linear_16.DLLEXT
@@ -60,14 +61,10 @@ generic-linear-24 		default/linear_24.DLLEXT
 generic-linear-32 		default/linear_32.DLLEXT
 generic-linmm-banked		default/linmm_banked.DLLEXT
 
-generic-planar-2		default/planar_2.DLLEXT
-generic-planar-4		default/planar_4.DLLEXT
-generic-planar-8		default/planar_8.DLLEXT
-
-generic-iplanar-2p1		default/iplanar_2p1.DLLEXT
-generic-iplanar-2p2		default/iplanar_2p2.DLLEXT
-generic-iplanar-2p4		default/iplanar_2p4.DLLEXT
-generic-iplanar-2p8		default/iplanar_2p8.DLLEXT
+# Planar framebuffers
+generic-planar			default/planar.DLLEXT
+generic-iplanar			default/iplanar.DLLEXT
+generic-iplanar-2p		default/iplanar_2p.DLLEXT
 
 # Ramdac support via IOCTL
 generic-ramdac			default/ramdac.DLLEXT
@@ -78,6 +75,9 @@ generic-ioctl 			default/ioctl.DLLEXT
 
 # libGGI2D configuration
 .include CONFDIR/libggi2d.conf
+
+# libGGI3D configuration
+.include CONFDIR/libggi3d.conf
 
 # libGGImisc configuration
 .include CONFDIR/libggimisc.conf
