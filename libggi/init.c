@@ -351,6 +351,12 @@ ggi_visual *ggiOpen(const char *driver,...)
 		if (_GGIparsetarget((char *)driver,target,1024) == NULL) {
 			continue;
 		}
+
+		if (strlen(target) == 0) {
+			fprintf(stderr, "libggi: Missing target descriptor !\n");
+			continue;
+		}
+		
 		cp=strchr(target, ':');
 
 		if (cp != NULL) {
