@@ -164,7 +164,11 @@ int          ggiClose(ggi_visual_t vis);
 int        ggiGetSelectFD(ggi_visual_t vis);
 int        ggiSetFlags(ggi_visual_t vis,ggi_flags flags);
 ggi_flags  ggiGetFlags(ggi_visual_t vis);
-#define    ggiUnsetFlags(vis,flags) ggiSetFlags((vis),ggiGetFlags(vis)&~(flags))
+
+#define ggiAddFlags(vis,flags)  \
+		ggiSetFlags((vis), ggiGetFlags(vis) | (flags))
+#define ggiRemoveFlags(vis,flags)  \
+		ggiSetFlags((vis), ggiGetFlags(vis) & ~(flags))
 
 /* Library management
  */
@@ -306,6 +310,11 @@ ggi_event_mask ggiEventPoll(ggi_visual_t vis,ggi_event_mask mask,struct timeval 
 int ggiEventRead(ggi_visual_t vis,ggi_event *ev,ggi_event_mask mask);
 int ggiSetEventMask(ggi_visual_t vis, ggi_event_mask evm);
 ggi_event_mask ggiGetEventMask(ggi_visual_t vis);
+
+#define ggiAddEventMask(vis,mask)  \
+		ggiSetEventMask((vis), ggiGetEventMask(vis) | (mask))
+#define ggiRemoveEventMask(vis,mask)  \
+		ggiSetEventMask((vis), ggiGetEventMask(vis) & ~(mask))
 
 /* Convenience functions */
 

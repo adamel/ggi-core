@@ -737,7 +737,7 @@ waitabit();
 	/* Back to sync mode. One should ggiFlush() here. This
 	 * happens in waitabit(), so no explicit call here.
 	 */
-	ggiUnsetFlags(vis,GGIFLAG_ASYNC);
+	ggiRemoveFlags(vis,GGIFLAG_ASYNC);
 
 waitabit();
 
