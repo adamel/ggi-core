@@ -164,7 +164,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	DPRINT_MISC("quartz input starting. (args=%s,argptr=%p)\n",
 		args, argptr);
 
-	priv = malloc(sizeof(quartz_priv));
+	priv = calloc(1, sizeof(quartz_priv));
 	if (priv == NULL) {
 		rc = GGI_ENOMEM;
 		goto err0;
