@@ -3,7 +3,7 @@
 
    LibGGI GLIDE target - Pixel functions
 
-   Copyright (C) 1998 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -52,14 +52,14 @@ GGI_glide_putpixel(ggi_visual *vis, int x, int y, ggi_pixel pix)
 	vert.x = x;
 	vert.y = y;
 	vert.r = DOSHIFT(LIBGGI_GC(vis)->fg_color
-			  & LIBGGI_PIXFMT(vis)->red_mask,
-			  8 + colorpriv->red_unmap);
+			 & LIBGGI_PIXFMT(vis)->red_mask,
+			 colorpriv->red_unmap - 8);
 	vert.g = DOSHIFT(LIBGGI_GC(vis)->fg_color
 			  & LIBGGI_PIXFMT(vis)->green_mask,
-			  8 + colorpriv->green_unmap);
+			 colorpriv->green_unmap - 8);
 	vert.b = DOSHIFT(LIBGGI_GC(vis)->fg_color
-			& LIBGGI_PIXFMT(vis)->blue_mask,
-			8 + colorpriv->blue_unmap);
+			 & LIBGGI_PIXFMT(vis)->blue_mask,
+			 colorpriv->blue_unmap - 8);
 	vert.a = 255;
 
 	grDrawPoint(&vert);
