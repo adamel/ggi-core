@@ -23,7 +23,7 @@ SUBDIRS-all::
 
 include ${top_srcdir}/Makerules
 
-SHBINLDLIBS=-L.. $(GGILIBS)
+SHBINLDLIBS = $(GGILIBS)
 
 ifeq ($(OS),OSF1)
 starsSHBINLDLIBS=-lm

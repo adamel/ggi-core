@@ -3,3 +3,9 @@
 
 /* Define to use pthreads for locking */
 #undef USE_THREADS
+
+/* Define if you have the <ncurses.h> header file.  */
+#undef HAVE_NCURSES_H
+
+/* Define if you have the <ncurses/ncurses.h> header file.  */
+#undef HAVE_NCURSES_NCURSES_H

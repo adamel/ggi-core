@@ -7,15 +7,10 @@ TAG1=TaG1
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 
-top_distdir = ${top_srcdir}/../..
-top_confdir = ${top_distdir}/config
+VERSION = @LIBGGIVERSION@
+SOMAJOR = @LIBGGIMAJOR@
+SOMINOR = @LIBGGIMINOR@
 
-LIBGGI_TOPLEVEL=${top_srcdir}
-TOPLEVEL=${top_distdir}
-
-VERSION=$(shell cat ./.version)
-SOMAJOR=$(shell cat ./.version | cut -d. -f1)
-SOMINOR=$(shell cat ./.version | cut -d. -f2-)
 SHLIBGGI=libggi.$(DLLEXT).$(SOMAJOR).$(SOMINOR)
 SONAME=libggi.$(DLLEXT).$(SOMAJOR)
 LIBGGI=libggi.$(DLLEXT)
@@ -32,8 +27,6 @@ SUBDIRS=display default extensions
 SOURCES=init.c events.c mode.c gc.c stubs.c conf.c dl.c \
 	visual.c debug.c db.c gii.c
 
-MFLAGS += GGILIBS=$(GGILIBS)
-
 include Makerules
 
 ifeq ($(OS),OSF1)
@@ -49,7 +42,7 @@ ${ggi_conffile}:: templates/libggi.conf.templ
 
 $(SHLIBGGI):: $(SHLIBOBJECTS)
 ifndef HOST_LIBGGI_RULE
-	$(SHLIBLINKER) $(_SHLIBLDFLAGS) -o $@ $(SHLIBOBJECTS) $(_SHLIBLDLIBS) ${THREADLIBS}
+	$(SHLIBLINKER) $(_SHLIBLDFLAGS) -o $@ $(SHLIBOBJECTS) ${dynload_libs} $(_SHLIBLDLIBS) ${THREADLIBS}
 	rm -f $(SONAME) libggi.$(DLLEXT)
 	ln -s $@ $(SONAME)
 	ln -s $@ libggi.$(DLLEXT)
@@ -86,13 +79,16 @@ bindist::
 	cat $(TARBALL).gz >> $(BINPACKAGE)
 	chmod +x $(BINPACKAGE)
 
-.PHONY:	demos config
+.PHONY:	demos
 
 demos:
 	$(MAKE) -C demos $(MFLAGS)
 
-.config:
-	./scripts/configure
+clean::
+	$(RM) $(PATCHLIB) $(PATCHLIBOBJS) ${ggi_conffile} \
+		$(SHLIBGGI) $(SHLIBGGI_A) libggi.$(DLLEXT)
 
-config:
-	./scripts/configure
+distclean::
+	$(RM) Makerules include/ggi/config.h \
+	config.cache config.status config.log \
+	$(BINPACKAGE) $(TARBALL) $(TARBALL).gz

@@ -22,7 +22,10 @@ release = @release@
 
 THREADLIBS = @THREADLIBS@
 
-GGILIBS=-lggi
+sublib_libs = @sublib_libs@
+dynload_libs = @dynload_libs@
+
+GGILIBS = -L${top_srcdir} -lggi
 
 INST_CONFIG=${ggi_confdir}
 INST_LIB=${libdir}
@@ -30,10 +33,11 @@ INST_DLL=${libdir}/ggi
 INST_INCLUDE=${includedir}/ggi
 
 ifdef SUBLIB
-DLLDIR=../dll
-BUILDINGDLL=YES
-EXPSYMS=EXPSYMS
-SHLIB=$(DLLDIR)/$(SUBLIB).$(DLLEXT)
+DLLDIR       = ../dll
+BUILDINGDLL  = YES
+EXPSYMS      = EXPSYMS
+SHLIB        = $(DLLDIR)/$(SUBLIB).$(DLLEXT)
+SHLIBLDLIBS += ${sublib_libs} ${GGILIBS}
 endif
 
 include ${top_confdir}/rules/$(OS)
@@ -70,25 +74,15 @@ SHBINOBJECTS+=$(SOURCES:.c=.$(SHBINOBEXT)) $(SHBINSRC:.c=.$(SHBINOBEXT))
 SHBINOBJECTS+=$(SHBINS:=.$(SHBINOBEXT))
 
 SHLIBCFLAGS +=$($(OS)SHLIBCFLAGS) $(COPTS) $(_INCS) $(DFLAGS)
-define _SHLIBLDLIBS
-$(_$(OS)SHLIBLDLIBS) $(SHLIBLDLIBS)
-endef
-define _SHLIBLDFLAGS
-$(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS)
-endef
+_SHLIBLDLIBS = $(_$(OS)SHLIBLDLIBS) $(SHLIBLDLIBS)
+_SHLIBLDFLAGS = $(SHLIBLDFLAGS) $($(OS)SHLIBLDFLAGS)
 SHLIBLINKER  =$($(OS)SHLIBLINKER)
 SHLIBOBJECTS+=$(SOURCES:.c=.$(SHLIBOBEXT)) $(SHLIBSRC:.c=.$(SHLIBOBEXT))
-
-MFLAGS      +=LIBGGI_TOPLEVEL=${top_srcdir}
-MFLAGS      +=CONFLEVEL=${top_confdir}
-MFLAGS      +=TOPLEVEL=$(TOPLEVEL)
 
 CP      =$($(OS)CP)
 AS      =as
 LD      =ld
-ifeq ($($(OS)CC),)
-CC	=gcc
-else
+ifneq ($($(OS)CC),)
 CC      =$($(OS)CC)
 endif
 ifeq ($($(OS)CPP),)
@@ -102,7 +96,6 @@ MAKE    =$(word 1,$($(OS)make) make)
 RM      =rm -f
 MKDIRTREE = @MKDIRTREE@
 INSTALL   = @INSTALL@
-LDCONFIG  = $($(OS)LDCONFIG)
 
 %.s: %.c
 	echo _______THIS: $(CC) :THIS______
@@ -136,9 +129,6 @@ else
 	$(HOST_SHLIB_RULE)
 endif
 
-$(STLIB):: $(STLIBOBJECTS)
-	$(AR) cr $@ $(STLIBOBJECTS) 
-
 $(SHBIN):: $(SHBINOBJECTS)
 	$(SHBINLINKER) $(_SHBINLDFLAGS) $(SHBINCFLAGS) -o $@ $(SHBINOBJECTS)
 
@@ -148,37 +138,40 @@ $(SHBINS):: %: %.$(SHBINOBEXT)
 $(PATCHLIB):: $(PATCHLIBOBJS)
 	$(SHBINLINKER) $(SHBINCFLAGS) $(CFLAGS) -o $@ $(PATCHLIBOBJS)
 
-rmfiles+=$(wildcard $(OBJECTS) $(DLTARGET) $(ARTARGET) $(SONAME) ) \
-	  $(wildcard $(DLLDIR)/$(DIR).$(DLLEXT) libggi.$(DLLEXT) core *~ ) \
-	  $(wildcard $(SHLIB) $(EXPORTSFILE) $(SHLIBGGI_A) $(EXTRARMFILES) ) \
-	  $(wildcard $(SHBIN) $(SHBINS) $(SHLIBOBJECTS) $(SHBINOBJECTS)  ) \
-	  $(wildcard $(PATCHLIB) $(PATCHLIBOBJS) ${ggi_conffile} $(SHLIBGGI) ) \
-	  $(wildcard so_locations *.ii *.lreg)
+rmfiles=$(wildcard $(OBJECTS) $(SHBINOBJECTS) $(SONAME) ) \
+	  $(wildcard $(DLLDIR)/$(DIR).$(DLLEXT) $(SHLIB) $(EXPORTSFILE) ) \
+	  $(wildcard $(EXTRARMFILES) $(SHBIN) $(SHBINS) $(SHLIBOBJECTS) ) \
+	  $(wildcard so_locations *.ii *.lreg core *~ )
 
-distclean:: clean
-	$(RM) $(wildcard $(BINPACKAGE) $(TARBALL) $(TARBALL).gz .config \
-		Makefile config.cache config.status config.log)
-
-clean:: SUBDIRS-clean
+basicclean:: 
 ifneq ($(strip $(rmfiles)),)
 	$(RM) $(rmfiles)
 endif
 
+distclean:: basicclean SUBDIRS-distclean
+	$(RM) Makefile
+
+clean:: basicclean SUBDIRS-clean
+
 SUBDIRS-all::
 ifneq ($(strip $(SUBDIRS)),)
-	for d in $(SUBDIRS); do $(MAKE) DIR=$$d -C $$d $(MFLAGS) || exit 1; done
+	@for subdir in $(SUBDIRS); do $(MAKE) DIR=$$subdir -C $$subdir $(MFLAGS) || exit 1; done
 endif
 
 SUBDIRS-clean::
 ifneq ($(strip $(SUBDIRS)),)
-	@for d in $(SUBDIRS); do $(MAKE) DIR=$$d -C $$d clean $(MFLAGS) || exit 1; done
+	@for subdir in $(SUBDIRS); do $(MAKE) DIR=$$subdir -C $$subdir clean $(MFLAGS) || exit 1; done
+endif
+
+SUBDIRS-distclean::
+ifneq ($(strip $(SUBDIRS)),)
+	@for subdir in $(SUBDIRS); do $(MAKE) DIR=$$subdir -C $$subdir distclean $(MFLAGS) || exit 1; done
 endif
 
 install:: all-files
 ifneq ($(strip $(SUBDIRS)),)
-	@for d in $(SUBDIRS); do $(MAKE) DIR=$$d -C $$d install $(MFLAGS) || exit 1; done
+	@for subdir in $(SUBDIRS); do $(MAKE) DIR=$$subdir -C $$subdir install $(MFLAGS) || exit 1; done
 endif
 
 .depend:
 	gcc $(_INCS) $(SHLIBCFLAGS) -E -M $(SOURCES)
-
