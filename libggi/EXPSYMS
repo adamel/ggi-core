@@ -102,4 +102,4 @@ _ggiOpenDL
 _ggiAddDL
 _ggiZapMode
 _ggiSendKGICommand
-_DPRINT
+_ggi_dprint

@@ -7,7 +7,7 @@
  *  It   does   not   export  user      functions.
  *  It   does   not   export  extension functions.
  *  It exports the following  internal  functions:
- *  * void _DPRINT(const char *file,int line, const char *form,...)
+ *  * void _ggi_dprint(const char *file,int line, const char *form,...)
  * 
  *  Copyright (C) 1997 Todd Fries - toddf@acm.org
  *  Modifications for SGI architecture by Emmanuel Marty <core@ggi-project.org>
@@ -43,94 +43,6 @@ int _ggiDebugState=0;
 
 #if !defined(__GNUC__)
 
-#if 0 /* These are unused AFAIK */
-
-void PASSERT(int x, char *arg, ...) {
-	va_list args;
-
-	if (!_ggiDebugState) return;
-
-	if (!x) {
-		va_start(args, arg);
-
-		fprintf (stderr, "assertion failed.");
-		vfprintf (stderr, arg, args);
-	}
-}
-
-void DEBUG0(char *arg, ...) {
-	va_list args;
-
-	if (!_ggiDebugState) return;
-
-	va_start(args, arg);
-	vfprintf (stderr, arg, args);
-}
-
-void DEBUG1(char *arg, ...) {
-	va_list args;
-
-	if (!_ggiDebugState) return;
-
-	va_start(args, arg);
-	vfprintf (stderr, arg, args);
-}
-
-void DEBUG2(char *arg, ...) {
-	va_list args;
-
-	if (!_ggiDebugState) return;
-
-	va_start(args, arg);
-	vfprintf (stderr, arg, args);
-}
-
-void DEBUG3(char *arg, ...) {
-	va_list args;
-
-	if (!_ggiDebugState) return;
-
-	va_start(args, arg);
-	vfprintf (stderr, arg, args);
-}
-
-void DEBUG4(char *arg, ...) {
-	va_list args;
-
-	if (!_ggiDebugState) return;
-
-	va_start(args, arg);
-	vfprintf (stderr, arg, args);
-}
-
-void NOTICE(char *arg, ...) {
-	va_list args;
-
-	if (!_ggiDebugState) return;
-
-	va_start(args, arg);
-	vfprintf (stderr, arg, args);
-}
-
-void ERROR (char *format, ...) {
-	va_list args;
-
-	va_start(args, format);
-
-	fprintf (stderr, "error : ");
-	vfprintf (stderr, format, args);
-	fprintf (stderr, "\n");
-}
-
-void debug_printf (char *form, ...) {
-	va_list args;
-
-	va_start(args, form);
-	vfprintf (stderr, form, args);
-}
-
-#endif /* 0 */
-
 void DPRINT(const char *form, ...) {
 	va_list args;
 
@@ -143,7 +55,7 @@ void DPRINT(const char *form, ...) {
 
 #endif /* #ifndef __GNUC__ */
 
-void _DPRINT(const char *file,int line, const char *form,...) {
+void _ggi_dprint(const char *file,int line, const char *form,...) {
 	va_list args;
 
 	if (_ggiDebugState>0) {

@@ -8,10 +8,10 @@ extern int _ggiDebugState;
 
 #ifdef __GNUC__
 
-void _DPRINT(const char *file,int line,const char *format,...);
+void _ggi_dprint(const char *file,int line,const char *format,...);
 
 #ifdef DEBUG
-#define DPRINT(form,args...)  _DPRINT(__FILE__,__LINE__,form, ##args)
+#define DPRINT(form,args...)  _ggi_dprint(__FILE__,__LINE__,form, ##args)
 #define LIBGGI_ASSERT(x,str) \
 { if (x) { \
 		fprintf(stderr,"LIBGGI:%s:%d: INTERNAL ERROR: %s\n",__FILE__,__LINE__,str); \
