@@ -3,10 +3,10 @@
 
    Graphics library for GGI. General Input Interface.
 
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
    Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
-   Copyright (C) 1997 Jason McMullan        [jmcc@ggi-project.org]
-   Copyright (C) 1998 Jim Ursetto    [jim.ursetto@ggi-project.org]
-   Copyright (C) 1998 Andrew Apted  [andrew.apted@ggi-project.org]
+   Copyright (C) 1998 Jim Ursetto	[jim.ursetto@ggi-project.org]
+   Copyright (C) 1998 Andrew Apted	[andrew.apted@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -526,6 +526,9 @@ static gii_event_mask giiPollall(struct gii_input *inp,gii_event_mask mask)
 
 gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct timeval *t)
 {
+#ifndef HAVE_LINUXCOMPATIBLE_SELECT
+	struct timeval origtv;
+#endif
 	fd_set	readset;
 	int maxfd,haspolled;
 	gii_event_mask rc;
@@ -534,6 +537,12 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 	rc = mask & inp->queue->seen;
 	if (rc) return rc;
 	        
+#ifndef HAVE_LINUXCOMPATIBLE_SELECT
+	if (t && t->tv_usec != 0 && t->tv_sec != 0) {
+		gettimeofday(&origtv, NULL);
+	}
+#endif
+
 	/* Give the sources a try. rc is not used ... */
 	giiPollall(inp,mask);
 
@@ -551,35 +560,55 @@ gii_event_mask giiEventPoll(struct gii_input *inp,gii_event_mask mask,struct tim
 			return 0;
 		while(1) {
 #ifdef HAVE_LINUXCOMPATIBLE_SELECT
-			/* FIXME !!! doesn't handle -EINTR */
-			if (select(maxfd,&readset,NULL,NULL,t)<=0) 
-				return 0; /* Time is up, or error ... */
-#else
-			struct timeval old, new, temp, *ptemp=NULL;
-			if (t) {
-				/* We need to have a pointer to a _copy_ ... */
-				temp = *t;
-				ptemp = &temp;
-			}
-			gettimeofday(&old, NULL);
-			/* FIXME !!! doesn't handle -EINTR */
-			rc = select(maxfd,&readset,NULL,NULL,ptemp);
-			gettimeofday(&new, NULL);
-			if (t) {
-				t->tv_sec -= (new.tv_sec - old.tv_sec);
-				t->tv_usec -= (new.tv_usec - old.tv_usec);
-				if (t->tv_usec < 0) {
-					t->tv_usec += 1000000;
-					t->tv_sec--;
-					if (t->tv_sec < 0) {
-						/* Time is up, set to zero */
-						t->tv_sec = 0;
-						t->tv_usec = 0;
-					}
+			int selectret;
+			while ((selectret = select(maxfd,&readset,NULL,NULL,t))
+			       <= 0) {
+				if (selectret == 0) {
+					return 0; /* Time is up */
 				}
+				/* We had an error - continue polling */
 			}
-			/* FIXME !!! doesn't handle -EINTR */
-			if (rc<=0) return 0; /* Time is up, or error ... */
+#else
+			struct timeval new, tmptv, *ptmptv;
+			do {
+				if (t) {
+					/* We need to use a copy ... */
+					tmptv = *t;
+					ptmptv = &tmptv;
+				} else {
+					ptmptv = NULL;
+				}
+				rc = select(maxfd, &readset, NULL, NULL,
+					    ptmptv);
+				if (t && t->tv_usec != 0 && t->tv_sec != 0) {
+					long tmp;
+					gettimeofday(&new, NULL);
+					t->tv_usec -=
+						(new.tv_usec - origtv.tv_usec);
+					t->tv_sec -=
+						(new.tv_sec - origtv.tv_sec);
+					if (t->tv_usec > 1000000) {
+						t->tv_usec -= 1000000;
+						t->tv_sec++;
+					} else {
+						if (t->tv_usec < 0) {
+							t->tv_usec += 1000000;
+							t->tv_sec--;
+						}
+						if (t->tv_sec < 0) {
+						/* Time is up, set to zero */
+							t->tv_sec = 0;
+							t->tv_usec = 0;
+							/* And return */
+							return 0;
+						}
+					}
+					origtv = new;
+				}
+			} while (rc < 0 /* Loop on errors */
+				 && (t == NULL
+				     || t->tv_sec > 0 || t->tv_sec > 0));
+			if (rc == 0) return 0; /* Time is up */
 #endif
 
 			giiPollall(inp,mask);
