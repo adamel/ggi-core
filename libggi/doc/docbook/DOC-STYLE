@@ -4,35 +4,8 @@ GGI DocBook Documentation Style
 What I think is reasonable to stick to.  We want high-quality docs here.
 (I know libggi.sgml doesn't follow all this yet, it's a FIXME.)
 
-Try to use tag minimization if it makes the source clearer -- i.e. not
-littered with too many tags.  Would help reduce file size as well.
-Example:
-
-	1) <Emphasis/emphasized words/
-
-	2) <Para>
-	   Hello (World)!
-
-	   <Para>
-	   Another paragraph.
-
-	3) <Filename>ggi/ggi.h</>
-
-But beware of gotchas with blocks-within-block-elements, e.g.:
-
-	<RefSect1>
-	Blah
-
-	<RefSect1>
-	Blah
-
-	<RefSect2>
-	Blah
-
-	<RefEntry>
-	This is under the RefSect2, not RefSect1!
-
-A good rule of thumb is to always explicitly close the 'larger' elements.
+Don't use OMITTAG.  Just found out that it's not worth the extra
+troubles :-(
 
 Use tab indents to mark lower sections.  Newlines to separate logical
 units.
