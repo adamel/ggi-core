@@ -183,7 +183,7 @@ static int ggi_xdga_enter_mode(ggi_visual *vis, int num) {
 
 		dga_args.disp = priv->disp;
 		dga_args.screen = priv->vilist[priv->viidx].vi->screen;
-		inp = giiOpen( "dga", &dga_args, NULL );
+		inp = giiOpen( "xf86dga", &dga_args, NULL );
 		//if( vis->input != NULL )
 		//	giiClose(vis->input);
 		vis->input = inp;
