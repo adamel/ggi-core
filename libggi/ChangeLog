@@ -1,3 +1,162 @@
+2004-11-30 17:06  cegger
+
+	* NEWS: ChangeLog for libggi 2.0.7
+
+2004-11-30 17:01  cegger
+
+	* configure.in: bump version to 2.0.7
+
+2004-11-14 20:31  cegger
+
+	* display/glide/visual.c: pull up revisions 1.6 - 1.7 (requested by
+	cegger):
+	
+	use snprintf(3) if available
+
+2004-11-14 20:31  cegger
+
+	* display/: X/helper/shm/shm.c, fbdev/visual.c: pull up revisions
+	1.24 - 1.25 (requested by cegger):
+	
+	use snprintf(3) if available
+
+2004-11-14 20:30  cegger
+
+	* display/X/buffer.c: pull up revisions 1.20 - 1.21 (requested by
+	cegger):
+	
+	use snprintf(3) if available
+
+2004-11-14 20:30  cegger
+
+	* display/svgalib/visual.c: pull up revisions 1.14 - 1.15
+	(requested by cegger):
+	
+	use snprintf(3) if available
+
+2004-11-14 20:29  cegger
+
+	* display/file/mode.c: pull up revisions 1.13 - 1.14 (requested by
+	cegger):
+	
+	use snprintf(3) if available
+
+2004-11-14 20:15  cegger
+
+	* display/file/ppm.c: pull up revisions 1.3 - 1.4 (requested by
+	cegger):
+	
+	use snprintf(3) if available
+
+2004-11-04 08:14  cegger
+
+	* mkinstalldirs: pull up revisions 1.4 - 1.6 (requested by cegger):
+	
+	update to version shipped with automake 1.8.3
+
+2004-11-04 08:12  cegger
+
+	* missing: pull up revisions 1.4 - 1.6 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.2
+
+2004-11-04 08:10  cegger
+
+	* install-sh: pull up revisions 1.7 - 1.12 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.3
+
+2004-11-04 08:08  cegger
+
+	* depcomp: pull up revisions 1.5 - 1.8 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.2
+
+2004-11-04 08:06  cegger
+
+	* config.sub: pull up revisions 1.11 - 1.16 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.2
+
+2004-11-04 08:04  cegger
+
+	* config.guess: pull up revisions 1.12 - 1.18 (requested by
+	cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.3
+
+2004-11-04 08:02  cegger
+
+	* compile: pull up revisions 1.1 - 1.3 (requested by cegger):
+	
+	sync with tools/buildframework: update to versions shipped with
+	automake 1.9.3
+
+2004-11-04 07:12  cegger
+
+	* default/linear_32/crossblit.c: pull up revisions 1.9 - 1.10
+	(requested by cegger):
+	
+	don't use lvalue casting. Fixes 'error: invalid lvalue in
+	increment'
+
+2004-11-04 06:55  cegger
+
+	* display/X/box.c: pull up revisions 1.9 - 1.10 (requested by
+	cegger):
+	
+	don't use lvalue casting. Fixes compiler error: invalid lvalue in
+	assignment
+
+2004-11-04 06:52  cegger
+
+	* display/X/vline.c: pull up revisions 1.6 - 1.8 (requested by
+	cegger):
+	
+	don't use lvalue casting. Fixes compiler error: invalid lvalue in
+	assignment
+
+2004-11-03 23:35  cegger
+
+	* doc/man/: Makefile.am, display-dga.7, display-directx.7,
+	display-fbdev.7, display-file.7, display-glide.7,
+	display-mansync.7, display-memory.7, display-monotext.7,
+	display-multi.7, display-palemu.7, display-sub.7,
+	display-svgalib.7, display-tele.7, display-tile.7,
+	display-trueemu.7, display-vcsa.7, display-vgl.7, display-x.7,
+	ggiCheckMode.3, ggiCopyBox.3, ggiCrossBlit.3, ggiDBGetNumBuffers.3,
+	ggiDrawBox.3, ggiDrawHLine.3, ggiDrawLine.3, ggiDrawPixel.3,
+	ggiDrawVLine.3, ggiEventSend.3, ggiFillscreen.3, ggiFlush.3,
+	ggiGetGamma.3, ggiGetInput.3, ggiGetPixelFormat.3, ggiGetc.3,
+	ggiInit.3, ggiJoinInputs.3, ggiMapColor.3, ggiOpen.3, ggiPanic.3,
+	ggiParseMode.3, ggiPutc.3, ggiResourceAcquire.3,
+	ggiSetColorfulPalette.3, ggiSetDisplayFrame.3, ggiSetFlags.3,
+	ggiSetGCClipping.3, ggiSetGCForeground.3, ggiSetMode.3,
+	ggiSetOrigin.3, ggiSetPalette.3, ggi_color.3, ggi_directbuffer.3,
+	ggi_mode.3, ggi_pixelformat.3, ggiteleserver.1, libggi.7,
+	monitest.1: regenerate manpages
+
+2004-10-24 11:37  cegger
+
+	* configure.in: pull up revisions 1.142 - 1.143:
+	
+	<asm/io.h> and <sys/io.h> are nowhere used. So don't check for
+	them.
+
+2004-10-16 13:54  cegger
+
+	* doc/Makefile.am: add docutil files to distribution. Spotted by
+	Eric Faurot
+
+2004-09-14 20:28  cegger
+
+	* ChangeLog: update to 2.0.6
+
 2004-09-14 20:15  cegger
 
 	* FAQ: update to reality
@@ -5,12 +164,12 @@
 2004-09-14 20:12  cegger
 
 	* README: GNU make is only required, when configure script was
-	generated with autoconf 2.13/automake 1.4
+	generated with autoconf 2.13
 
 2004-09-14 20:07  cegger
 
 	* NEWS: add release notes for 2.0.6 - and for 2.0.4 and 2.0.5 as
-	well, they have been forgooten :-O
+	well, they have been forgotten :-O
 
 2004-09-14 19:27  cegger
 
@@ -818,7 +977,7 @@
 
 2003-03-22 17:00  cegger
 
-	* NEWS: forgot to update :/
+	* NEWS: forgot to add NEWS section for libggi 2.0.3
 
 2003-03-19 21:07  cegger
 
