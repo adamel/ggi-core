@@ -1,3 +1,5 @@
 SUBDIRS = man
 
-EXTRA_DIST = bdgtgp.txt env.txt targets.txt
+EXTRA_DIST = bdgtgp.txt env.txt targets.txt \
+	libggi-functions.txt libggi-libraries.txt libggi-structures.txt libggi.txt
+
