@@ -320,7 +320,7 @@ GII input management::
       imp2 = imp1;
       imp1 = tmp;
   }
-  else if (res &lt; 0) fprintf(stderr, "Failed to split inputs\n");
+  else if (res < 0) fprintf(stderr, "Failed to split inputs\n");
 
   /* Close the single input */
   giiClose(inp2);
