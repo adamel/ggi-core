@@ -139,18 +139,15 @@ int ggiGAAttach2Handle(ggiGA_resource_list *reqlist,
 
 /* See manual page ggiGAGetProperties(3GGI) */
 int ggiGAClearProperties(struct ggiGA_ResourceProperties *prop);
-
 struct ggiGA_ResourceProperties *ggiGAGetProperties(ggiGA_resource_handle handle);
 
 ggi_mode *ggiGAGetGGIMode(ggiGA_resource_handle handle);
-
 ggi_directbuffer *ggiGAGetGGIDB(ggiGA_resource_handle handle);
 
 
 
 /* See manual page ggiGAIsFailed(3GGI) */
 int ggiGAIsFailed(ggiGA_resource_handle handle);
-
 int ggiGAIsModified(ggiGA_resource_handle handle);
 
 int ggiGAIsMotor(ggiGA_resource_handle handle);
@@ -184,14 +181,14 @@ int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 /**********************************************************************
    Gray Ops API
 
-   The "external" API encourages people to use "properties" to define 
-   resources, and will mask the extension users away from working
-   directly with resources and resource lists.  The following functions 
-   are "gray ops" functions.  They are mainly for use by extension 
-   authors who have included also the internal utility functions in 
-   internal/galloc.h in order to do some fancy managing of request lists,
-   but they are not so obscure that others may not have occasion to 
-   use them, and can be used without internal/galloc.h.  See ga_prop.h.
+   The "external" API encourages people to use "properties" to define
+   resources, and will mask the extension users away from working directly
+   with resources and resource lists.  The following functions are "gray
+   ops" functions.  They are mainly for use by extension authors who have
+   included also the internal utility functions in internal/galloc.h in
+   order to do some fancy managing of request lists, but they are not so
+   obscure that others may not have occasion to use them, and can be used
+   without internal/galloc.h.  See ga_prop.h.
  **********************************************************************/
 
 
@@ -281,7 +278,8 @@ int ggiGAIsShareable(ggiGA_resource_handle handle);
 int ggiGAHasCopyOnWrite(ggiGA_resource_handle handle);
 int ggiGAIsReadOnly(ggiGA_resource_handle handle);
 
-/* copies a shared resource. It fails, if it is NOT shared.
+/* copies a shared resource. It fails, if it is NOT shared or
+ * is NOT flagged with GA_SHARE_COPYONWRITE.
  * The caller has to use it, _before_ doing write-access to it,
  * except the caller KNOWS what he does!
  */
