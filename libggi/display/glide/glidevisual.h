@@ -60,6 +60,9 @@ ggifunc_drawbox		GGI_glide_drawbox;
 ggifunc_putbox		GGI_glide_putbox;
 ggifunc_getbox		GGI_glide_getbox;
 
+ggifunc_putc		GGI_glide16_putc;
+ggifunc_putc		GGI_glide32_putc;
+
 #define GLIDE_PRIV(vis) ((struct glide_hooks *)LIBGGI_PRIVATE(vis))
 
 #define VTSWITCH_VT_FD(vis)	(GLIDE_PRIV(vis)->kbd_fd)

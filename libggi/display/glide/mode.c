@@ -249,6 +249,13 @@ int GGI_glide_setmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* GC management */
 	vis->opgc->gcchanged = GGI_glide_gcchanged;
+
+	/* Text */
+	if (GT_SIZE(mode->graphtype) == 16) {
+		vis->opdraw->putc = GGI_glide16_putc;
+	} else if (GT_SIZE(mode->graphtype) == 32) {
+		vis->opdraw->putc = GGI_glide32_putc;
+	}
 	
 	ggiIndicateChange(vis, GGI_CHG_APILIST);
 
