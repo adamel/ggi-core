@@ -11,7 +11,6 @@ AC_CONFIG_SRCDIR(input/stdin/input.c)
 AM_INIT_AUTOMAKE([libgii],[1.0.0],[-])
 
 AM_MAINTAINER_MODE
-_LT_SET_OPTION([disable-static])
 
 
 dnl ========================================================================
@@ -49,9 +48,7 @@ AC_PROG_RANLIB
 dnl Make Objective-C work with automake 1.7.x
 AM_CONDITIONAL([am__fastdepOBJC], false)
 
-_LT_SET_OPTION([dlopen])
-_LT_SET_OPTION([win32-dll])
-LT_INIT()
+LT_INIT([disable-static dlopen win32-dll])
 
 
 dnl ========================================================================
