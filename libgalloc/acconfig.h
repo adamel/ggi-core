@@ -1,10 +1,10 @@
 /* Define if symbols are prefixed with underscore */
 #undef SYMBOL_UNDERSCORE
 
-/* Tag to identify path to libgalloc.conf */
+/* Tag to identify path to galloc.conf */
 #define GALLOCPATHTAG      FIXME_DEFINE_THIS!
 
-/* Tag plus full path to libgalloc.conf */
+/* Tag plus full path to galloc.conf */
 #define GALLOCCONFFILE     FIXME_DEFINE_THIS!
 
 /* The length of the tag */
