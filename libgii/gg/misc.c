@@ -72,7 +72,7 @@ const char *ggGetUserDir(void)
 
 #ifndef HAVE_TMP_PATH
 
-#if defined(_POSIX_SOURCE)
+#if defined(_POSIX_SOURCE) || defined(_POSIX_C_SOURCE)
 #define HAVE_TMP_PATH
 		/* this hopefully catches all unix environments */
 		ptr = "/tmp";
