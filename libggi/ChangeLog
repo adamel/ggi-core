@@ -9,6 +9,9 @@
 	* default/color/color.c, default/color/color.h, default/color/visual.c:
 	Optimized color mapping.
 
+	* configure.in:
+	"missing" has only 2 's' in it ;)
+
 1999-05-19 Marcus Sundberg [marcus@ggi-project.org]
 
 	* configure.in:

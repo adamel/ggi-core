@@ -173,18 +173,18 @@ linux/kdev_t.h glide.h glide/glide.h kgimon.h)
 dnl ========================================================================
 dnl LibGII must be built
 
-gii_misssing_part=no
+gii_missing_part=no
 
 AC_CHECK_LIB(gii,giiInit,
   AC_CHECK_LIB(gii,giiEventsQueued,
 	foo=bar,
 	AC_MSG_ERROR(You have an obsolete LibGII version installed!)
   ),
-  gii_misssing_part=yes
+  gii_missing_part=yes
 )
 
 if test "$ac_cv_header_ggi_gii_h" != "yes"; then
-  gii_misssing_part=yes
+  gii_missing_part=yes
 fi
 
 dnl ========================================================================
@@ -756,7 +756,7 @@ display/fbdev/fbdev.conf
 extensions/misc/libggimisc.conf
 )
 
-if test "$gii_misssing_part" = "yes"; then 
+if test "$gii_missing_part" = "yes"; then 
   AC_MSG_WARN([
 LibGII is not properly installed on the system. You need LibGII for
 building LibGGI. Please compile LibGII first.
