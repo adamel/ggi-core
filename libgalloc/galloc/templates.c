@@ -349,16 +349,11 @@ set:
 			lasttag = ggiGAFindLastTag(reqlist_tmp, current);
 			LIB_ASSERT(lasttag != NULL);
 			if (current != lasttag) {
-				current->res_state |= GA_STATE_NORESET;
-				current->res_state |= GA_STATE_NOCHANGE;
-
 				/* Get the cap, too, if there is one. */
 				if (!ggiGAIsCAP(current->next)) {
 					goto cont;
 				}	/* if */
 
-				current->next->res_state |= GA_STATE_NORESET;
-				current->next->res_state |= GA_STATE_NOCHANGE;
 				goto cont;
 			}	/* if */
 
@@ -368,25 +363,9 @@ set:
 			rc = set(vis, current, tcomp, lastmode, &setstate);
 
 			LIB_ASSERT(rc == GALLOC_OK);
-			current->res_state |= GA_STATE_NORESET;
-			current->res_state |= GA_STATE_NOCHANGE;
-
-			/* Flag the cap, too, if there is one. */
-			if (ggiGAIsCAP(current->next)) {
-				current->next->res_state |= GA_STATE_NORESET;
-				current->next->res_state |= GA_STATE_NOCHANGE;
-			}	/* if */
 		} else {
 			rc = set(vis, current, compound, lastmode, &setstate);
 			LIB_ASSERT(rc == GALLOC_OK);
-			current->res_state |= GA_STATE_NORESET;
-			current->res_state |= GA_STATE_NOCHANGE;
-
-			/* Flag the cap, too, if there is one. */
-			if (ggiGAIsCAP(current->next)) {
-				current->next->res_state |= GA_STATE_NORESET;
-				current->next->res_state |= GA_STATE_NOCHANGE;
-			}	/* if */
 		}	/* if */
 
 		if (rc != GALLOC_OK) {
@@ -396,6 +375,9 @@ set:
 		}	/* if */
 
 cont:
+		current->res_state |= GA_STATE_NORESET;
+		current->res_state |= GA_STATE_NOCHANGE;
+
 		/* tack this onto the future internal resource-list */
 		rc = ggiGAAppend(current, &reslist_tmp);
 		LIB_ASSERT(rc == GALLOC_OK);
@@ -404,7 +386,8 @@ cont:
 	}	/* while */
 
 	/* Now, we send lastmode again, this time using the 
-	   result list's copy. */
+	 * result list's copy.
+	 */
 	lastmode = ggiGAHandle(reslist_tmp, reqlist_tmp, lastmode);
 	LIB_ASSERT(lastmode != NULL);
 	rc = set(vis, lastmode, NULL, lastmode, &setstate);
