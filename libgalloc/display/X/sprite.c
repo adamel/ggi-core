@@ -179,7 +179,7 @@ if ((width[0] == ret_width) && (height[0] == ret_height)) {	\
 
 			GA_CHECK_SPRITE(sprite_cursor_exit, sprite_cursor_err);
 			if (rc < GALLOC_OK) goto sprite_cursor_err;
-			goto exit;
+			goto sprite_cursor_exit;
 		}	/* if */
 
 
@@ -226,6 +226,7 @@ sprite_cursor_err:
 
 
 exit:
+	handle->props->storage_ok = handle->storage_ok;
 	LIB_ASSERT(handle->priv != NULL);
 	rc = GALLOC_OK;
 	return rc;
