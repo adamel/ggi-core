@@ -28,9 +28,11 @@
 
 #include <ggi/internal/gii-dl.h>
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <errno.h>
 
 #include <unistd.h>
 #include <termios.h>
@@ -72,6 +74,7 @@ typedef struct {
 
 typedef struct {
 	int fd;
+	int have_old_termios;
 	struct termios old_termios;
 	MouseType *type;
 	int readonly;
@@ -143,12 +146,16 @@ static int find_baud(char *baudname)
 }
 #endif
 
+static char *serialfailstr =
+"Warning: failed to set serial parameters for mouse device.\n"
+"         Your mouse may not work as expected.\n";
+
+
 static int do_mouse_open(gii_input *inp, char *filename,
 			 int dtr, int rts, int baud)
 {
 	l_mouse_priv *mhook = L_MOUSE_PRIV(inp);
-	struct termios new;
-	
+
 	mhook->readonly = 0;
 	mhook->fd = open(filename, O_RDWR | O_NOCTTY | O_NONBLOCK);
 
@@ -164,37 +171,37 @@ static int do_mouse_open(gii_input *inp, char *filename,
 	}
 
 	GIIDPRINT_MISC("linux-mouse: Opened mouse file '%s' %s.\n",
-		    filename, mhook->readonly ? "ReadOnly" : "ReadWrite");
+		       filename, mhook->readonly ? "ReadOnly" : "Read/Write");
 
 	if (mhook->type->default_baud >= 0) {
-		/* set up the termios state and baud rate */
+		int dowarn = 0;
+
+		/* Set up the termios state and baud rate */
 		tcflush(mhook->fd, TCIOFLUSH);
-		if (tcgetattr(mhook->fd, &mhook->old_termios) < 0) {
-			GIIDPRINT_MISC("tcgetattr failed.\n");
-/*			close(mhook->fd);	*/
-/*			return -1;		*/
+		if (tcgetattr(mhook->fd, &mhook->old_termios) == 0) {
+			struct termios new = mhook->old_termios;
+
+			if (baud < 0) {
+				baud = mhook->type->default_baud;
+			}
+
+			new.c_cflag = mhook->type->cflag | baud;
+			new.c_iflag = IGNBRK;
+			new.c_oflag = 0;
+			new.c_lflag = 0;
+			new.c_cc[VMIN]  = 1;
+			new.c_cc[VTIME] = 0;
+
+			if (tcsetattr(mhook->fd, TCSANOW, &new) == 0) {
+				mhook->have_old_termios = 1;
+			} else {
+				dowarn = 1;
+			}
+		} else {
+			dowarn = 1;
 		}
 
-		new = mhook->old_termios;
-
-		if (baud < 0) {
-			baud = mhook->type->default_baud;
-		}
-		
-		new.c_cflag = mhook->type->cflag | baud;
-		new.c_iflag = IGNBRK;
-		new.c_oflag = 0;
-		new.c_lflag = 0;
-		new.c_cc[VMIN]  = 1;
-		new.c_cc[VTIME] = 0;
-
-		if (tcsetattr(mhook->fd, TCSANOW, &new) < 0) {
-			GIIDPRINT_MISC("tcsetattr failed.\n");
-/*			close(mhook->fd);	*/
-/*			return -1;		*/
-		}
-
-		/* set up RTS and DTR modem lines */
+		/* Set up RTS and DTR modem lines */
 		if ((dtr >= 0) || (rts >= 0)) {
 			unsigned int modem_lines;
 
@@ -205,9 +212,15 @@ static int do_mouse_open(gii_input *inp, char *filename,
 				if (dtr > 0) modem_lines |= TIOCM_DTR;
 				if (rts > 0) modem_lines |= TIOCM_RTS;
 				
-				ioctl(mhook->fd, TIOCMSET, &modem_lines);
+				if (ioctl(mhook->fd, TIOCMSET, &modem_lines)
+				    != 0) {
+					dowarn = 1;
+				}
+			} else {
+				dowarn = 1;
 			}
 		}
+		if (dowarn) fprintf(stderr, serialfailstr);
 	}
 
 	return 0;
@@ -446,8 +459,10 @@ static int GII_mouse_close(gii_input *inp)
 
 	GIIDPRINT_MISC("linux_mouse cleanup\n");
 	
-	if (tcsetattr(mhook->fd, TCSANOW, &mhook->old_termios) < 0) {
-		GIIDPRINT_MISC("tcsetattr failed.\n");
+	if (mhook->have_old_termios) {
+		if (tcsetattr(mhook->fd, TCSANOW, &mhook->old_termios) < 0) {
+			perror("Error restoring serial parameters");
+		}
 	}
 
 	close(mhook->fd);
@@ -493,7 +508,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		return GGI_ENOMEM;
 	}
 
- 	/* open mouse */
+	mhook->have_old_termios = 0;
+ 	/* Open mouse */
 	mhook->type = mice_types + mindex;
 
 	if ((ret = do_mouse_open(inp, devname, dtr, rts, baud)) < 0) {
@@ -515,7 +531,6 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	sprintf(argstring, "input-mouse:%d,%s", mhook->fd, mhook->type->name);
 	if ((mouseinp = giiOpen(argstring, NULL)) == NULL) {
 		GII_mouse_close(inp);
-		free(mhook);
 		return GGI_ENODEVICE;
 	}
 
