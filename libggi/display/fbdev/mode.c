@@ -38,6 +38,10 @@
 #include "fbdev.h"
 
 
+#define FB_KLUDGE_FONTX  8
+#define FB_KLUDGE_FONTY  16
+
+
 static void _GGIfreedbs(ggi_visual *vis) 
 {
 	int i;
@@ -398,7 +402,10 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	if ((mode->visible.x == GGI_AUTO) &&
 	    (mode->virt.x    == GGI_AUTO)) {
 
-	    mode->visible.x = mode->virt.x = ff->orig_var.xres;
+	    mode->visible.x = mode->virt.x = 
+	     (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
+	     	ff->orig_var.xres / FB_KLUDGE_FONTX :
+		ff->orig_var.xres;
 	    
 	} else if (mode->virt.x == GGI_AUTO) {
 
@@ -413,7 +420,10 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	if ((mode->visible.y == GGI_AUTO) &&
 	    (mode->virt.y == GGI_AUTO)) {
 
-	    mode->visible.y = mode->virt.y = ff->orig_var.yres;
+	    mode->visible.y = mode->virt.y =
+	     (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
+	     	ff->orig_var.yres / FB_KLUDGE_FONTY :
+		ff->orig_var.yres;
 	    
 	} else if (mode->virt.y == GGI_AUTO) {
 
@@ -426,11 +436,13 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 	}
 
 	if (mode->dpp.x == GGI_AUTO) {
-		mode->dpp.x = 1;
+		mode->dpp.x = (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
+		     FB_KLUDGE_FONTX : 1;
 	}
 
 	if (mode->dpp.y == GGI_AUTO) {
-		mode->dpp.y = mode->dpp.x;
+		mode->dpp.y = (GT_SCHEME(mode->graphtype) == GT_TEXT) ?
+		     FB_KLUDGE_FONTY : 1;
 	}
 
 	if ((sint32) mode->frames == GGI_AUTO) {
@@ -440,10 +452,12 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 
 	/* Now check stuff */
 
+#if 0 /* !!!! */
 	if ((mode->dpp.x != 1) || (mode->dpp.y != 1)) {
 		DPRINT("display-fbdev: checkmode: Bad DPP.\n");
 		return -1;
 	}
+#endif
 
 	if (mode->frames != 1) {
 		DPRINT("display-fbdev: checkmode: Frames > 1 not yet "
@@ -457,11 +471,10 @@ int GGIcheckmode(ggi_visual *vis, ggi_mode *mode)
 		return -1;
 	}
 
-	/* !!! temporary hack */
-	if (GT_SCHEME(mode->graphtype) != GT_TEXT) 
-
-	if ((mode->visible.x != ff->orig_var.xres) || (mode->visible.y != ff->orig_var.yres) ||
-	    (mode->virt.x    != ff->orig_var.xres) || (mode->virt.y    != ff->orig_var.yres)) {
+	if ((mode->visible.x*mode->dpp.x != ff->orig_var.xres) || 
+	    (mode->visible.y*mode->dpp.y != ff->orig_var.yres) ||
+	    (mode->virt.x*mode->dpp.x    != ff->orig_var.xres) || 
+	    (mode->virt.y*mode->dpp.y    != ff->orig_var.yres)) {
 		DPRINT("display-fbdev: checkmode: This version is unable to switch modes.\n");
 		return -1;
 	}
