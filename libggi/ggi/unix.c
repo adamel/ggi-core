@@ -26,6 +26,7 @@
 */
 
 #include <ggi/internal/internal.h>
+#include <ggi/gii-unix.h>
 #include <ggi/ggi-unix.h>
 
 
