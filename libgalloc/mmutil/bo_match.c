@@ -28,48 +28,50 @@
 
 #include <ggi/mmutil.h>
 
-static void _bo_match_parm(batchop_t s, batchparm_t p) {
+static int _bo_def_pt_callback (int srcpt, int dstpt) {
+	if ((srcpt & BO_PT_TYPE_MASK) != (dstpt & BO_PT_TYPE_MASK))
+		return 0;
+	if ((srcpt & BO_PT_SUBTYPE_MASK) != (dstpt & BO_PT_SUBTYPE_MASK))
+		return 1;
+	return 2;
+}	/* _bo_def_pt_callback */
+
+static void _bo_match_parm(batchop_t s, batchparm_t p, bo_pt_callback *cmp) {
 	int idx = -1;
 	p->match.src = -1;
 
 	while (++idx < s->numparms) {
 		batchparm_t try;
-		batchparm_t curr;
+		batchparm_t cur;
+		int try_res, cur_res;
 
 		try = &(s->parms[idx]);
 
-                if ((try->parmtype & BO_PT_TYPE_MASK) !=
-		    (p->parmtype & BO_PT_TYPE_MASK)) continue;
+		try_res = cmp(try->parmtype, p->parmtype);
+                if (!try_res) continue;
 		if (p->match.src == -1) {
 			p->match.src = idx;
 			continue;
                 }
 
-		curr = &(s->parms[p->match.src]);
+		cur = &(s->parms[p->match.src]);
+		cur_res = cmp(cur->parmtype, p->parmtype);
 
-                if (((try->parmtype & BO_PT_SUBTYPE_MASK)
-		     == (p->parmtype & BO_PT_SUBTYPE_MASK)) &&
-                    ((curr->parmtype & BO_PT_SUBTYPE_MASK)
-                     != (p->parmtype & BO_PT_SUBTYPE_MASK
-			 ))) {
+                if (cur_res < try_res) {
 			p->match.src = idx;
 			continue;
                 }
-                if (((try->parmtype & BO_PT_SUBTYPE_MASK)
-		     != (p->parmtype & BO_PT_SUBTYPE_MASK)) &&
-                    ((curr->parmtype & BO_PT_SUBTYPE_MASK)
-                     == (p->parmtype & BO_PT_SUBTYPE_MASK
-			 ))) continue;
+		else if (cur_res > try_res) continue;
 		
-		if ((try->datasize > curr->datasize) &&
-		    (curr->datasize < p->datasize)) {
+		if ((try->datasize > cur->datasize) &&
+		    (cur->datasize < p->datasize)) {
 			p->match.src = idx;
 			continue;
                 }
-		if ((try->datasize < curr->datasize) &&
-		    (curr->datasize <= p->datasize))
+		if ((try->datasize < cur->datasize) &&
+		    (cur->datasize <= p->datasize))
 			continue;
-		if ((try->datasize < curr->datasize) &&
+		if ((try->datasize < cur->datasize) &&
 		    (try->datasize < p->datasize))
 			continue;
 		/* TODO: be more thorough */
@@ -77,11 +79,14 @@ static void _bo_match_parm(batchop_t s, batchparm_t p) {
 }
 
 
-int bo_def_match(batchop_t s, batchop_t d)
+int bo_def_match(batchop_t s, batchop_t d, bo_pt_callback *cmp)
 {
 	int idx;
+
+	if (cmp == NULL) cmp = _bo_def_pt_callback;
+
 	for (idx = 0; idx < d->numparms; idx++)
-		_bo_match_parm(s, &(d->parms[idx]));
+		_bo_match_parm(s, &(d->parms[idx]), cmp);
 
 	d->lastmatch = s;
 
@@ -89,3 +94,4 @@ int bo_def_match(batchop_t s, batchop_t d)
 
 	return BO_OK;
 }	/* bo_def_match */
+

@@ -72,7 +72,7 @@ int main (void) {
 	 outblock[0], outblock[1], outbo->parms[0].offset, 
 	 outbo->parms[0].offset + outbo->parms[0].datasize);
 
-  bo_match(inbo, outbo);
+  bo_match(inbo, outbo, NULL);
   bo_set_in_idx(inbo, 0);
   bo_set_out_idx(outbo, 0);
   __asm__("rdtsc" : "=A" (stamp1));
