@@ -38,32 +38,30 @@
 
 /* Global Info */
 
-int screen_width;
-int screen_height;
-int screen_diag;
+static int screen_width;
+static int screen_height;
+static int screen_diag;
 
-int banner_width;
-int banner_height;
-int banner_diag;
+static int banner_width;
+static int banner_height;
+static int banner_diag;
 
-int gen_time;   /* msec */
-int life_time;  /* msec */
-int speed;
+static int gen_time;   /* msec */
+static int life_time;  /* msec */
+static int speed;
 
-fixed max_size;   /* default 1.0 = full screen */
+static fixed max_size;   /* default 1.0 = full screen */
 
-ggi_visual_t *vis;
-ggi_mode vis_mode;
+static ggi_visual_t vis;
+static ggi_mode vis_mode;
 
-int vis_depth, vis_cols;
+static int vis_depth, vis_cols, is_pal;
 
-ggi_color palette[256];
+static ggi_color palette[256];
+static ggi_pixel lookup[256];
 
-void *image_buf;
-int image_size;
-
-ggi_color black = { 0, 0, 0 };
-ggi_color white = { 0xffff, 0xffff, 0xffff };
+static void *image_buf;
+static int image_size;
 
 
 typedef struct texture
@@ -100,20 +98,27 @@ static void banner_size(int *width, int *height)
 
 static void setup_palette(void)
 {
-	vis_depth = GT_DEPTH(vis_mode.graphtype);
-	vis_cols  = 1 << vis_depth;
+	int i;
 
-	if (vis_cols == 2) {
+	vis_depth = GT_DEPTH(vis_mode.graphtype);
+	vis_cols  = (vis_depth > 8) ? 256 : 1 << vis_depth;
+
+	if (vis_depth < 3) {
+
+		ggi_color black  = { 0x0000, 0x0000, 0x0000 };
+		ggi_color white  = { 0xffff, 0xffff, 0xffff };
+		ggi_color blue   = { 0x0000, 0x0000, 0xffff };
+		ggi_color yellow = { 0xffff, 0xffff, 0x0000 };
 
 		palette[0] = black;
 		palette[1] = white;
+		palette[2] = blue;
+		palette[3] = yellow;
 
 	} else {
-		int i;
-
 		int rnum = (vis_depth+1) / 3;
-		int gnum = (vis_depth)   / 3;
-		int bnum = (vis_depth+2) / 3;
+		int gnum = (vis_depth+2) / 3;
+		int bnum = (vis_depth)   / 3;
 
 		int rmask = (1 << rnum) - 1;
 		int gmask = (1 << gnum) - 1;
@@ -133,12 +138,74 @@ static void setup_palette(void)
 		}
         }
 
-        ggiSetPalette(vis, 0, vis_cols, palette);
+	is_pal = 0;
+
+	if (GT_SCHEME(vis_mode.graphtype) == GT_PALETTE) {
+        	is_pal = (ggiSetPalette(vis, 0, vis_cols, palette) == 0);
+	}
+
+	for (i=0; i < vis_cols; i++) {
+		lookup[i] = ggiMapColor(vis, palette + i);
+	}
 }
 
-void update_frame(void)
+static uint8 trans_buffer[8192];
+
+static void translate_hline(int x, int y, int w, uint8 *data)
 {
-        ggiPutBox(vis, 0, 0, screen_width, screen_height, image_buf);
+	int ww = w;
+
+	uint8  *buf1 = (uint8  *) trans_buffer;
+	uint16 *buf2 = (uint16 *) trans_buffer;
+	uint32 *buf4 = (uint32 *) trans_buffer;
+
+	switch ((GT_SIZE(vis_mode.graphtype) + 7) / 8) {
+
+	case 1:
+		for (; ww > 0; ww--) {
+			*buf1++ = lookup[*data++];
+		}
+		break;
+
+	case 2:
+		for (; ww > 0; ww--) {
+			*buf2++ = lookup[*data++];
+		}
+		break;
+
+	case 3:
+		for (; ww > 0; ww--) {
+			ggi_pixel pix = lookup[*data++];
+
+			*buf1++ = pix; pix >>= 8;
+			*buf1++ = pix; pix >>= 8;
+			*buf1++ = pix;
+		}
+		break;
+
+	case 4:
+		for (; ww > 0; ww--) {
+			*buf4++ = lookup[*data++];
+		}
+		break;
+	}
+	
+	ggiPutHLine(vis, x, y, w, trans_buffer);
+}
+
+static void update_frame(void)
+{
+	if (is_pal) {
+		ggiPutBox(vis, 0, 0, screen_width, screen_height, image_buf);
+	} else {
+		int y;
+		uint8 *src = (uint8 *) image_buf;
+
+		for (y=0; y < screen_height; y++) {
+			translate_hline(0, y, screen_width, src);
+			src += screen_width;
+		}
+	}
         ggiFlush(vis);
 }
 
@@ -235,14 +302,6 @@ static void update_texture(Texture *t, Texture ***prev_ptr, int millis)
         *prev_ptr = &t->succ;
 
         render_texture(screen_width, screen_height, t);
-
-        if (0) {
-                fixed ux = (t->mid_x>>15) - screen_width;
-                fixed uy = (t->mid_y>>15) - screen_height;
-        
-                t->mid_x += ux * 100;
-                t->mid_y += uy * 100;
-        }
 }
 
 static void update_all_textures(int millis)
@@ -276,12 +335,11 @@ static void show_usage(char *progname)
 		"    -g, --gentime   <generation time>   (ms)\n"
 		"    -l, --lifetime  <life time>         (ms)\n"
 		"    -s, --speed     <speed>\n"
-		"    -m, --maxsize   <percentage>\n\n",
+		"    -z, --maxsize   <percentage>\n\n",
 		progname);
 }
 
-int
-main(int argc, char **argv)
+void main(int argc, char **argv)
 { 
         int gen_millis;
 
@@ -309,6 +367,8 @@ main(int argc, char **argv)
         max_size  = -1;
 
         init_textures();
+
+	ggiParseMode("", &vis_mode);
 
         
 	/* handle arguments */
@@ -395,12 +455,6 @@ main(int argc, char **argv)
 
 	ggiCheckMode(vis, &vis_mode);
 
-	if (GT_SCHEME(vis_mode.graphtype) != GT_PALETTE) {
-		fprintf(stderr, "%s: only palettized modes supported.\n", 
-			argv[0]);
-		exit(1);
-	}
-	
         if (ggiSetMode(vis, &vis_mode) < 0) {
 		fprintf(stderr, "%s: mode refused.\n", argv[0]);
 	}
@@ -442,7 +496,7 @@ main(int argc, char **argv)
 			if (ev.any.type == evKeyPress) {
 
 				switch (ev.key.sym) {
-					case '\033':  /* Escape */
+					case GGI_KV_Escape:
 					case 'q': case 'Q':
 					case 'x': case 'X':
 						done=1;
@@ -486,8 +540,6 @@ main(int argc, char **argv)
 
         ggiClose(vis);
         ggiExit();
-
-        return 0;
 }
 
 
