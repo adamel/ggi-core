@@ -14,6 +14,7 @@ input-linux-kbd			input/linux_kbd.@DLLEXT@
 input-linux-joy			input/linux_joy.@DLLEXT@
 input-linux-evdev		input/linux_evdev.@DLLEXT@
 input-spaceorb			input/spaceorb.@DLLEXT@
+input-tcp			input/tcp.@DLLEXT@
 input-directx			input/directx.@DLLEXT@
 input-pcjoy			input/pcjoy.@DLLEXT@
 
@@ -29,6 +30,7 @@ linux-kbd			input/linux_kbd.@DLLEXT@
 linux-joy			input/linux_joy.@DLLEXT@
 linux-evdev			input/linux_evdev.@DLLEXT@
 spaceorb			input/spaceorb.@DLLEXT@
+tcp				input/tcp.@DLLEXT@
 directx				input/directx.@DLLEXT@
 pcjoy				input/pcjoy.@DLLEXT@
 
@@ -39,3 +41,4 @@ filter-mouse			filter/mouse.@DLLEXT@
 filter-key			filter/keytrans.@DLLEXT@
 filter-keytrans			filter/keytrans.@DLLEXT@
 filter-save			filter/save.@DLLEXT@
+filter-tcp			filter/tcp.@DLLEXT@
