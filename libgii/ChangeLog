@@ -3,8 +3,16 @@
 	* input/linux_joy/input.c, input/linux_kbd/input.c, input/mouse/packetparse.c:
 	Don't set ev->target in inputlibs - _giiEventBlank() does that.
 
+	* input/linux_kbd/input.c:
+	Fixed BackSpace/Delete mappings.
+	Made PrintScreen work.
+	Added support for Win95 keyboards.
+
 	* input/pcjoy/input.c:
 	Synced with rest of LibGII.
+
+	* NEWS:
+	Added in todays input-linux-kbd changes.
 
 1999-05-15 Marcus Sundberg [marcus@ggi-project.org]
 
