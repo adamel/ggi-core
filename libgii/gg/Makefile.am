@@ -29,7 +29,7 @@ endif
 
 
 libgg_la_SOURCES = cleanup.c conf.c debug.c dl.c init.c misc.c parse.c \
-	$(mutex_src) $(memdebug_src) $(extra_src)
+	$(mutex_src) $(memdebug_src)
 
 libgg_la_LDFLAGS = $(extra_libraries) -version-info 0:8:0 -no-undefined \
 	-export-symbols $(srcdir)/EXPSYMS
