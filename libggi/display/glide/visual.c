@@ -112,6 +112,7 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 			vtswarg.dohalt = 0;
 		}
 		vtswarg.onconsole = 0;
+		vtswarg.forcenew = 0;
 
 		if (_ggiAddDL(vis, "helper-linux-vtswitch", NULL, &vtswarg, 0)
 		    != NULL) {
