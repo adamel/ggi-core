@@ -376,10 +376,7 @@ int GGIcheckmode(ggi_visual *vis,ggi_mode *tm)
 		/* Note that we don't use ggiCheckGraphMode() since we don't want 
 		   GGI_AUTO to be substituted by GGI_DEFMODE values */
 		   
-		/* Multiple buffering is handled by us in DB mode */
-		if(tilehook->use_db)
-			sugmode.frames = 1;
-
+		sugmode.frames = tilehook->use_db ? 1 : tm->frames;
 		sugmode.visible.x=tilehook->vis_sizes[i].x;
 		sugmode.visible.y=tilehook->vis_sizes[i].y;
 		sugmode.virt.x=sugmode.virt.y=GGI_AUTO;
