@@ -50,7 +50,7 @@ nicer system using threads by:
 
   --enable-threads        use threads for mansync
 
-In case you are never ever interesting in debugging LibGGI, you can compile
+In case you are never ever interested in debugging LibGGI, you can compile
 out all debugging code, making it a bit smaller and faster:
 
   --disable-debug         don't build with run-time debugging (speed freaks)
