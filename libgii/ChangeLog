@@ -1,3 +1,11 @@
+1999-05-20 Marcus Sundberg [marcus@ggi-project.org]
+
+	* gg/misc.c:
+	Append "/.ggi" to ggGetUserDir().
+
+	* input/linux_mouse/input.c:
+	No need to append "/.ggi" to ggGetUserDir() anymore.
+
 1999-05-19 Marcus Sundberg [marcus@ggi-project.org]
 
 	* input/linux_mouse/input.c:
