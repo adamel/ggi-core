@@ -39,8 +39,6 @@
 #include "../common/pixfmt-setup.inc"
 
 
-void _GGI_svga_freedbs(ggi_visual *);
-
 /* This is exported from svgalib */
 extern int __svgalib_tty_fd;
 
