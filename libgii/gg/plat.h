@@ -91,7 +91,7 @@ __END_DECLS
 
 #endif	/* MAC OS/DARWIN */
 
-#if defined(_POSIX_SOURCE) || defined(__OpenBSD__) || defined(__NetBSD__)
+#if defined(_POSIX_SOURCE) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__CYGWIN__)
 #define HAVE_ARCH
 /* should catch all unix system with a native dlopen() implementation
  */
