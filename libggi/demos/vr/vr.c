@@ -264,7 +264,7 @@ int main(int argc,char *argv[])
       pal[yy].b=palin[yy].b<<10; }
 
     if(mode.graphtype==GT_8BIT)
-      ggiSetPaletteVec(vis,0,256,pal);
+      ggiSetPalette(vis,0,256,pal);
 
     read(xx,&color,64000);close(xx);
   }

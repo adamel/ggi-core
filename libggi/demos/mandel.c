@@ -33,7 +33,7 @@ void fade_in(void)
    for(y=0;y<256;y++) { hregs[y].r=(z=aktregs[y].r-x)>0 ? z : 0;
 			hregs[y].g=(z=aktregs[y].g-x)>0 ? z : 0;
 			hregs[y].b=(z=aktregs[y].b-x)>0 ? z : 0; }
-   ggiSetPaletteVec(vis,0,256,hregs);}
+   ggiSetPalette(vis,0,256,hregs);}
 }
 
 void fade_out(void)
@@ -44,7 +44,7 @@ void fade_out(void)
    for(y=0;y<256;y++) { hregs[y].r=(z=aktregs[y].r-x)>0 ? z : 0;
 			hregs[y].g=(z=aktregs[y].g-x)>0 ? z : 0;
 			hregs[y].b=(z=aktregs[y].b-x)>0 ? z : 0; }
-  ggiSetPaletteVec(vis,0,256,hregs);}
+  ggiSetPalette(vis,0,256,hregs);}
 }
 
 void savepic(char *name)
@@ -80,7 +80,7 @@ int load3d(char *name,int deep)
   if ((h=open(name,O_RDONLY))==-1) return(0);
   read(h,&w,sizeof(w));
   fade_out();
-  ggiSetPaletteVec(vis,0,256,aktregs);
+  ggiSetPalette(vis,0,256,aktregs);
   ggiFillscreen(vis);
   deep+=5;
   
@@ -102,7 +102,7 @@ void animate(void)
   rem=aktregs[1];
   for(x=1;x<255;x++) aktregs[x]=aktregs[x+1];
   aktregs[255]=rem;
-  ggiSetPaletteVec(vis,0,256,aktregs);
+  ggiSetPalette(vis,0,256,aktregs);
 }
 
 void Animate(void)
@@ -111,7 +111,7 @@ void Animate(void)
   rem=aktregs[255];
   for(x=254;x>0;x--) aktregs[x+1]=aktregs[x];
   aktregs[1]=rem;
-  ggiSetPaletteVec(vis,0,256,aktregs);
+  ggiSetPalette(vis,0,256,aktregs);
 }
 
 void vline(int x,int col)
@@ -251,7 +251,7 @@ int main(int argc,char *argv[])
 			aktregs[192+x].b=x<< 9;
 			aktregs[128+x].b=x<<10;
 			aktregs[255-x].b=x<<10;}
-  ggiSetPaletteVec(vis,0,256,aktregs);
+  ggiSetPalette(vis,0,256,aktregs);
 
   if (argc==2&&loadpic(argv[1])) c=0; else
  {if (argc>1) sscanf(argv[1],"%lf",&w.x1);

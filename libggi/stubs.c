@@ -24,6 +24,9 @@
  * ---------------------------------------------------------------------
  *	
  *	$Log$
+ *	Revision 1.7  1998/07/14 13:43:24  ajapted
+ *	Minor: dropped the 'Vec' from ggi{Get,Set}Palette.
+ *	
  *	Revision 1.6  1998/07/13 19:38:17  marcus
  *	Changed ggiDefaultMode to _ggiDefaultMode and made it a libggi internal.
  *	Did some effort to separate libggi internals from the API.
@@ -203,10 +206,10 @@ int ggiSendKGICommand(ggi_visual *vis,int cmd,void *arg)
 
 /* Palette, colors, etc...
  */
-int ggiSetPaletteVec(ggi_visual *vis,int s,int len,ggi_color *cmap)
+int ggiSetPalette(ggi_visual *vis,int s,int len,ggi_color *cmap)
 { return vis->opcolor->setpalvec(vis,s,len,cmap); }
 
-int ggiGetPaletteVec(ggi_visual *vis,int s,int len,ggi_color *cmap)
+int ggiGetPalette(ggi_visual *vis,int s,int len,ggi_color *cmap)
 { return vis->opcolor->getpalvec(vis,s,len,cmap); }
 
 ggi_pixel ggiMapColor(ggi_visual *vis,ggi_color *col)

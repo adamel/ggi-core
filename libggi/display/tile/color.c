@@ -40,7 +40,7 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	int i;
 	for(i = 0; i<tilehook->numvis; i++)
-		if(ggiSetPaletteVec(tilehook->vislist[i], start, len, colormap))
+		if(ggiSetPalette(tilehook->vislist[i], start, len, colormap))
 			return -1;
 
 	return 0;
@@ -48,5 +48,5 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 
 int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
-	return ggiGetPaletteVec(TILE_PRIV(vis)->vislist[0], start, len, colormap);
+	return ggiGetPalette(TILE_PRIV(vis)->vislist[0], start, len, colormap);
 }

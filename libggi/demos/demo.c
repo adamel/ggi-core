@@ -365,7 +365,7 @@ int main(int argc, char **argv)
 	 * stretch the values accordingly when porting from DOS 
 	 * or other libs that make assumptions about palette size.
 	 *
-	 * On paletteless modes the ggiSetPaletteVec() call will fail.
+	 * On paletteless modes the ggiSetPalette() call will fail.
 	 * We silently ignore that.
 	 *
 	 * Note that the convolutions below are used to set a good
@@ -385,7 +385,7 @@ int main(int argc, char **argv)
 	}
 	
 	if (depth <= 8) {
-		ggiSetPaletteVec(vis, 0, 1<<depth, pal);
+		ggiSetPalette(vis, 0, 1<<depth, pal);
 	}
 
 	/* Find the colors "white" and "black".
@@ -735,7 +735,7 @@ int main(int argc, char **argv)
 	 * Note that the format of this buffer depends on the graphtype.
 	 * For example, on GT_8BIT mode the buffer is just a set of
 	 * bytes, each value 0..255 corresponds to the color set by
-	 * the ggiSetPaletteVec() call.
+	 * the ggiSetPalette() call.
 	 */
 	TestName("Hline Put");
 	waitabit();
@@ -923,13 +923,13 @@ int main(int argc, char **argv)
 		TestStart();
 		for (i=0; TestTime() < 3; i++) {
 			
-			ggiSetPaletteVec(vis, 0, 1<<depth, cols+(i&0xff));
+			ggiSetPalette(vis, 0, 1<<depth, cols+(i&0xff));
 			ggiFlush(vis);
 			usleep(20000);
 			if (ggiKbhit(vis)) break;
 		}
 
-		ggiSetPaletteVec(vis, 0, 1<<depth, pal);
+		ggiSetPalette(vis, 0, 1<<depth, pal);
 	}
 
 	TestName("That's all folks");

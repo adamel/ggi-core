@@ -335,7 +335,7 @@ static void setup_palette(TrueemuHook *th)
 				load_332_palette(th->colormap);
 			}
 
-			ggiSetPaletteVec(th->parent, 0, 256, th->colormap);
+			ggiSetPalette(th->parent, 0, 256, th->colormap);
 			ggiFlush(th->parent);
 			return;
 		}
@@ -349,7 +349,7 @@ static void setup_palette(TrueemuHook *th)
 				load_121_palette(th->colormap);
 			}
 
-			ggiSetPaletteVec(th->parent, 0, 16, th->colormap);
+			ggiSetPalette(th->parent, 0, 16, th->colormap);
 			ggiFlush(th->parent);
 			return;
 		}

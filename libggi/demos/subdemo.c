@@ -511,14 +511,14 @@ waitabit();
 	 * stretch the values accordingly when porting from DOS 
 	 * or other libs that make assumptions about palette size.
 	 *
-	 * On paletteless modes the ggiSetPaletteVec() call will fail.
+	 * On paletteless modes the ggiSetPalette() call will fail.
 	 * We silently ignore that.
 	 */
 	for(c=0;c<256;c++)
 	{ pal[c].r=c*256;
 	  pal[c].g=256*(255-c);
 	  pal[c].b=(128-abs(128-c))*7*64; }
-        ggiSetPaletteVec(vis,0,256,pal);
+        ggiSetPalette(vis,0,256,pal);
 
 	/* Blit rectangular solid boxes in random places.
 	 */
@@ -763,11 +763,11 @@ waitabit();
 	if (depth <= 8) {
 		int size=(1<<depth);
 		ggi_color cols[257];
-		ggiGetPaletteVec(vis,0,size,cols);
+		ggiGetPalette(vis,0,size,cols);
 		for (i=0;i<10000;i++) {
 			cols[size]=cols[0];
 			memcpy(cols,cols+1,size*sizeof(ggi_color));
-			ggiSetPaletteVec(vis,0,size,cols);
+			ggiSetPalette(vis,0,size,cols);
 			ggiFlush(vis);
 			if (ggiKbhit(vis)) break;
 		}

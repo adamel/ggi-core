@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
    for(c=0;c<256;c++)
     { pal[c].r=c*256;pal[c].g=256*(255-c);
       pal[c].b=(128-abs(128-c))*7*64; }
-   ggiSetPaletteVec(vis,0,256,pal);
+   ggiSetPalette(vis,0,256,pal);
    
    switch(fork())
    { case 0:

@@ -165,7 +165,7 @@ void InitGraphics(void)
 	}
 
 	if(mode.graphtype==GT_8BIT) {
-		ggiSetPaletteVec(vis, 0, 256, Palette);
+		ggiSetPalette(vis, 0, 256, Palette);
 	}
 	black = ggiMapColor(vis, Palette);
 		

@@ -326,7 +326,7 @@ void blank_screen2(int interactive)
     map[c].b=63*7*(128-abs(c-128));
     map[c].g=63*100; }
   map[0].r=map[0].g=map[0].b=0;
-  ggiSetPaletteVec(visual,0,256,map);
+  ggiSetPalette(visual,0,256,map);
   ggiFillscreen(visual);
 
   if (!interactive) { do_saver(); return; }

@@ -175,7 +175,7 @@ int main(int argc,char *argv[]) {
 
   SetupPalette();
   if(mode.graphtype==GT_8BIT)
-	  ggiSetPaletteVec(vis, 0, 256, Palette);
+	  ggiSetPalette(vis, 0, 256, Palette);
 
   memset(Particles, 0, sizeof(Particles[0])*NUMPARTICLES);
 

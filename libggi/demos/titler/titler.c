@@ -34,7 +34,7 @@ void ggiSetpalvec2(int start,int anz,struct shortcol *inp)
     copy[bla].g=256*inp[bla].g;
     copy[bla].b=256*inp[bla].b;
   }
-  ggiSetPaletteVec(vis,0,256,copy);
+  ggiSetPalette(vis,0,256,copy);
 }
 
 void delay(int h)

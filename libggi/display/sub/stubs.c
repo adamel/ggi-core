@@ -348,14 +348,14 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
 	/* Should we allow that ? */
-	return ggiSetPaletteVec(hook->parent,start,len,colormap);
+	return ggiSetPalette(hook->parent,start,len,colormap);
 }
 
 int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 
-	return ggiGetPaletteVec(hook->parent,start,len,colormap);
+	return ggiGetPalette(hook->parent,start,len,colormap);
 }
 
 ggi_event_mask GGIeventpoll(ggi_visual_t vis,ggi_event_mask mask,

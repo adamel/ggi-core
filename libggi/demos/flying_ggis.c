@@ -105,7 +105,7 @@ static void setup_palette(void)
                 GI.palette[i].b = ((i)      & 0x3) << (16-2);
         }
 
-        ggiSetPaletteVec(GI.vis, 0, 256, GI.palette);
+        ggiSetPalette(GI.vis, 0, 256, GI.palette);
 }
 
 void update_frame(void)

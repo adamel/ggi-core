@@ -187,7 +187,7 @@ void testpic(struct kgi_preset  *pp,enum movemode mm)
   			    };
 
 
-  ggiSetPaletteVec(vis,0,7,pal);
+  ggiSetPalette(vis,0,7,pal);
   ggiSetGCForeground(vis,6);
   ggiSetGCBackground(vis,6);
   ggiFillscreen(vis);

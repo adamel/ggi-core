@@ -170,7 +170,7 @@ int GGIsetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	int err=0;
 	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
-	while(*vislist) err=ggiSetPaletteVec(*vislist++,start,len,colormap);
+	while(*vislist) err=ggiSetPalette(*vislist++,start,len,colormap);
 
 	return err;
 }
@@ -179,7 +179,7 @@ int GGIgetpalvec(ggi_visual *vis,int start,int len,ggi_color *colormap)
 {
 	int err=0;
 	ggi_visual_t *vislist=LIBGGI_PRIVATE(vis);
-	err=ggiGetPaletteVec(*vislist,start,len,colormap);
+	err=ggiGetPalette(*vislist,start,len,colormap);
 
 	return err;
 }
