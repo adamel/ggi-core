@@ -9,9 +9,9 @@ Synopsis
 
 ::
 
-  filter-save:[file]
+  filter-save: [<file>]
 
-  filter-save:|[cmd]
+  filter-save: |[cmd]
 
 
 Description

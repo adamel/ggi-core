@@ -9,7 +9,7 @@ Synopsis
 
 ::
 
-  filter-mouse:{file}
+  filter-mouse: [<file>]
 
 
 Description

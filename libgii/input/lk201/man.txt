@@ -9,7 +9,7 @@ Synopsis
 
 ::
 
-  input-lk201:[file]
+  input-lk201: [<file>]
 
  
 Description

@@ -8,9 +8,9 @@ Synopsis
 
 ::
 
-  input-file:[file]
+  input-file: [<file>]
 
-  input-file:|[cmd]
+  input-file: |[cmd]
 
  
 Description

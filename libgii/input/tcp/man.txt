@@ -8,7 +8,7 @@ Synopsis
 
 ::
 
-  input-tcp:{host}:{port}
+  input-tcp: <host>:<port>
 
  
 Description

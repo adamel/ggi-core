@@ -8,7 +8,7 @@ Synopsis
 
 ::
 
-  filter-tcp:{host}:{port}
+  filter-tcp: <host>:<port>
 
 
 Description

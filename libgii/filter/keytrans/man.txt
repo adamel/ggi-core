@@ -9,9 +9,9 @@ Synopsis
 
 ::
 
-  filter-key:{file}
+  filter-key: [<file>]
 
-  filter-keytrans:{file}
+  filter-keytrans: [<file>]
 
 
 Description

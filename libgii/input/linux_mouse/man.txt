@@ -9,7 +9,7 @@ Synopsis
 
 ::
 
-  input-linux-mouse:[mousetype][,file][,[bbauds][rrts][ddtr]]
+  input-linux-mouse: [<mousetype>] [,<file>] [,[b<bauds>][r<rts>][d<dtr>]]
 
 
 Description
@@ -76,7 +76,6 @@ Options
     `/dev/mouse`.
 
 :p:`baud`
-
 
     Baud rate of mouse device.
 

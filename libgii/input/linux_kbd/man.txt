@@ -9,7 +9,7 @@ Synopsis
 
 ::
 
-  input-linux-kbd:[device]
+  input-linux-kbd: [<device>]
 
 
 Description
