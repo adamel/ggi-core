@@ -19,14 +19,17 @@ int gii_input_t giiClose(gii_input_t inp);
 driver to load. Passing \fBNULL\fR here results in an auto-select
 mechanism, which currently means examining the contents of
 \fBGII_INPUT\fR.
+
 The optional arguments are a \fBNULL\fR-terminated list of pointers, which
 are used to give additional information to the targets.  Currently
 only the first pointer is specified: \fBvoid *\fR \fBargptr\fR, a pointer
 to a library-specific struct. It is used to pass parameters that are
 not easily transferable in textual form.
+
 Parameters which can be represented in text format are usually
 transfered in the \fBinput\fR parameter, in the format:
 \fBlibrary_name:arguments\fR
+
 \fBgiiJoinInputs\fR joins two inputs into one. From a programmers' point
 of view, this closes both \fBinp\fR and \fBinp2\fR and opens an new
 input that combines both inputs into one. That is, after
@@ -37,6 +40,7 @@ inputs are not actually closed or reopened internally. That is, you
 will not get any startup-events or similar the driver generates,
 though pending events of both old inputs are transferred to the newly
 created input.
+
 \fBgiiSplitInputs\fR splits one of the inputs from a group of joined
 inputs and returns the handle. The parameter \fBorigin\fR can be used
 to choose which input to detach (use \fBGGI_EV_ORIGIN_NONE\fR to match any
@@ -48,19 +52,24 @@ return code.  Events queued in the joined input for the newly split
 input are not transferred automatically.  You must drain them out
 yourself. The parameter \fBflags\fR is reserved for future use and
 should be set to 0.
+
 \fBgiiClose\fR releases and destroys an open input and its associated
 internal control structures. This will put back input streams to their
 default modes, etc.
-BImprotant:R
+.RS
+\fBImprotant:\fR
 If you want to handle input while also using LibGGI, using LibGII
 functions such as \fBgiiOpen\fR is almost certainly \*fBnot*\fR what you
 want.  Use LibGGI functions such as \fBggiEventRead(3)\fR with
 the LibGGI visual instead.
+.RE
 .SH RETURN VALUE
 \fBgiiOpen\fR and \fBgiiJoin\fR return the opened or joined input, or \fBNULL\fR
 for error.  The \fBgii_input_t\fR type is opaque to the programmer and can
 only be used through GGI functions.
+
 \fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an error code.
+
 \fBgiiSplitInputs\fR returns \fBGGI_OK\fR (== \fB0\fR) for normal success, or \fB1\fR
 if the input which was split off was the same as the one passed in
 \fBinp\fR (in which case, \fBnewhand\fR may contain a handle to a joined

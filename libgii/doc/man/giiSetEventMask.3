@@ -20,15 +20,19 @@ application in subsequent \fBgiiEventPoll\fR or \fBgiiEventRead\fR calls.
 LibGII can then save time and memory by skipping checks and not
 allocating queues for events that will never be read out.  The default
 mask allows all events.
+
 \fBgiiAddEventMask\fR and \fBgiiRemoveEventMask\fR are macros that set or
 delete individual bits in the bitmask.
-BNote:R
+.RS
+\fBNote:\fR
 \fBgiiSetEventMask\fR is an advisory call.  For correct operation, the
 application still needs to pass a restrictive event mask to the
 event reading functions.
+.RE
 .SH RETURN VALUE
 \fBgiiSetEventMask\fR, \fBgiiAddEventMask\fR and \fBgiiRemoveEventMask\fR return
 \fB0\fR on success or an error code otherwise.
+
 \fBgiiGetEventMask\fR returns the currently set mask.
 .SH SEE ALSO
 \fBgii_event_mask(3)\fR

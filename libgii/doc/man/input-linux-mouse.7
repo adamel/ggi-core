@@ -46,7 +46,7 @@ USB, see lnxusb for that.)
 .IP \(bu 4
 \fBmmanps2\fR, \fBMouseManPlusPS/2\fR : PS/2 Logitech MouseMan+ and
 compatible.
-.RE
+.PP
 Most of the strings supported by GPM, SVGAlib and XFree can be
 specified.  If you find one that isn't, please report.
 
@@ -56,32 +56,36 @@ The special value \fBauto\fR tells \fBinput-linux-mouse\fR to read
 found, \fBinput-linux-mouse\fR tries to auto-detect the mouse, and as
 a last resort uses the mouse information specified in
 \fB/etc/vga/libvga.config\fR.
-.PP
+
+.RE
 .TP
 \fBfile\fR
 The file to read mouse protocol data from; defaults to
 \fB/dev/mouse\fR.
-.PP
+
 .TP
 \fBbaud\fR
 Baud rate of mouse device.
-.PP
+
 .TP
 \fBrts\fR
 Turns off RTS if set to \fB0\fR; turns RTS on if
 set to a number greater than 0.
-.PP
+
 .TP
 \fBdtr\fR
 Turns off DTR if set to \fB0\fR; turns DTR on if set
 to a number greater than 0.
+
 .PP
 .SH FEATURES
 .IP \(bu 4
 Generates evPtr* events.
+.PP
 .SH FILES
 \fB~/.ggi/input/linux-mouse\fR and \fB$sysconfdir/ggi/input/linux-mouse\fR
 consists of the following entries:
+
 .nb
 mouse mousetype
 mdev file

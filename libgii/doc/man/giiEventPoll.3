@@ -23,16 +23,20 @@ but only for LibGII events and is more portable.  The function returns
 after an event matching the given event mask is available or after the
 amount of time specified by \fBt\fR has elapsed, whichever occurs
 first.  If \fBt\fR is \fBNULL\fR, there is no timeout.
+
 The timeout value on return is updated to the time that would have
 been remaining. So make sure to re-setup this value when calling
 \fBgiiEventPoll\fR in a loop.
+
 \fBgiiEventSelect\fR is the combination of \fBgiiEventPoll\fR and
 \fBselect(2)\fR allowing to wait for both LibGII events and arbitrary
 file descriptors in any of the three states.  However, this function
 is \*fBnot*\fR available if the operating system does not support the
 \fBselect(2)\fR call, not even as a stub.
+
 \fBgiiEventsQueued\fR returns the number of events matching the specified
 event mask that are currently queued in the input.
+
 \fBgiiEventRead\fR blocks for and transfers an event from the given input
 to the location pointed to by \fBev\fR. The event with the earliest
 timestamp that matches the given mask is returned to the application.
@@ -40,10 +44,13 @@ timestamp that matches the given mask is returned to the application.
 \fBgiiEventPoll\fR returns a mask of available events (constrained by the
 given mask).  It is \fB0\fR if no events are available.  On error, a
 negative error code is returned.
+
 \fBgiiEventSelect\fR returns the same values as \fBselect(2)\fR.  Unlike
 other LibGGI/LibGII functions, it also uses \fBerrno\fR. It will update
 the timeout regardless of whether or not the system call does so.
+
 \fBgiiEventsQueued\fR returns the number of events.
+
 \fBgiiEventRead\fR returns the size of event on success, and \fB0\fR on error.
 .SH EXAMPLES
 This is one of the various ways of coding an event-polling loop:
@@ -67,6 +74,8 @@ for(;;) {
     /* Do other stuff */
 }
 .fi
-BNote:R
+.RS
+\fBNote:\fR
 This code uses the LibGGI functions and types instead of the
 LibGII ones, since the former is the more common case.
+.RE

@@ -26,15 +26,15 @@ valuator.
 .TP
 \fBnumber\fR
 Number of the queried valuator.
-.PP
+
 .TP
 \fBlongname\fR
 A human-redable NULL terminated string identifying the valuator.
-.PP
+
 .TP
 \fBshortname\fR
 A NULL terminated abbreviated name for this valuator.
-.PP
+
 .TP
 \fBrange\fR
 Contains the minimum, center and maximum values for this
@@ -43,7 +43,7 @@ calibration, but it is usually not expected that a device
 recalibrates while in use. You should react gracefully to values
 received from the valuator that are outside the specified range,
 though.
-.PP
+
 .TP
 \fBphystype\fR
 Gives the physical quantity the device measures. The idea is to
@@ -51,16 +51,18 @@ report the thing the user actually controls. I.e. a Joystick
 actually measures resistance, but should report \fBGII_PT_ANGLE\fR or
 \fBGII_PT_FORCE\fR, as that is what the user does to the stick and
 what results in the changed resistance.
-.PP
+
 .TP
 \fBSI_add\fR, \fBSI_mul\fR, \fBSI_div\fR, \fBSI_shift\fR
 Using these values, it is possible to give calibration data to
 the application or to compute the actual floating point value (in
 the unit expressed in \fBphystype\fR) reported by the valuator with
 the following formula:
+
 .nb
 (float)(SI_add + value) * (float)SI_mul / (float)SI_div * pow(2.0, SI_shift);
 .fi
+
 .PP
 .SH PHYSICAL UNITS
 The following physical units are defined for \fBgii_phystype\fR:
@@ -110,5 +112,6 @@ The following physical units are defined for \fBgii_phystype\fR:
 \fBGII_PT_CAPACITY\fR        : base unit As/V (Farad)
 .IP \(bu 4
 \fBGII_PT_INDUCTIVITY\fR     : base unit Vs/A (Henry)
+.PP
 .SH SEE ALSO
 \fBgiiQueryValInfo(3)\fR
