@@ -1,4 +1,4 @@
-.TH "giiOpen" 3 "2004-11-15" "libgii-current" GGI
+.TH "giiOpen" 3 "2004-11-18" "libgii-current" GGI
 .SH NAME
 \fBgiiOpen\fR, \fBgiiJoinInputs\fR, \fBgiiSplitInputs\fR, \fBgiiClose\fR : Open, join, split and close inputs
 .SH SYNOPSIS
@@ -73,7 +73,7 @@ only be used through GII functions.
 \fBgiiClose\fR returns \fBGGI_OK\fR (== 0) for OK, otherwise an
 \fBgii-error(3)\fR code.
 
-\fBgiiSplitInputs\fR returns \fBGGI_OK\fR (== \fB0\fR) for normal success, or \fB1\fR
+\fBgiiSplitInputs\fR returns \fB0\fR for normal success, or \fB1\fR
 if the input which was split off was the same as the one passed in
 \fIinp\fR (in which case, \fInewhand\fR may contain a handle to a joined
 set of visuals.)  Otherwise, it returns an \fBgii-error(3)\fR code.
