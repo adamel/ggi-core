@@ -98,6 +98,9 @@ build_linux_evdev_input=$enableval)
 AC_ARG_ENABLE(spaceorb,
 [  --disable-spaceorb      don't build the spaceorb inputlib],
 build_spaceorb_input=$enableval)
+AC_ARG_ENABLE(vgl,
+[  --disable-vgl           don't build the vgl inputlib],
+build_vgl_input=$enableval)
 AC_ARG_ENABLE(directx,
 [  --disable-directx       don't build the directx inputlib],
 build_directx_input=$enableval)
@@ -122,6 +125,8 @@ dnl font-lock-mode prettyfier '
 dnl ========================================================================
 dnl Checks for libraries.
 
+AC_CHECK_LIB(vgl, VGLInit, foo=bar, build_vgl_target="no")
+
 
 dnl ========================================================================
 dnl Checks for header files.
@@ -133,7 +138,7 @@ AC_CHECK_HEADERS(sys/time.h unistd.h fcntl.h signal.h sched.h sys/types.h \
 	linux/keyboard.h sys/kd.h sys/vt.h linux/kd.h linux/vt.h \
 	linux/joystick.h linux/input.h linux/kdev_t.h linux/major.h \
 	sys/un.h sys/socket.h netinet/in.h arpa/inet.h netdb.h \
-	termios.h malloc.h \
+	termios.h malloc.h vgl.h \
 	windows.h dinput.h \
 	)
 
@@ -533,6 +538,15 @@ else
   AC_MSG_RESULT(no)
 fi
 
+AC_MSG_CHECKING(if we should build vgl inputlib)
+if test "x$build_vgl_input" != "xno" -a \
+	"x$ac_cv_header_vgl_h" = "xyes"; then
+  INPUTSUBDIRS="$INPUTSUBDIRS vgl"
+  AC_MSG_RESULT(yes)
+else
+  AC_MSG_RESULT(no)
+fi
+
 AC_MSG_CHECKING(if we should build directx inputlib)
 if test "x$build_directx_input" != "xno" -a \
 	"x$ac_cv_header_dinput_h" = "xyes"; then
@@ -667,6 +681,7 @@ input/linux_kbd/Makefile
 input/linux_joy/Makefile
 input/linux_evdev/Makefile
 input/spaceorb/Makefile
+input/vgl/Makefile
 input/directx/Makefile
 input/fdselect/Makefile
 input/pcjoy/Makefile

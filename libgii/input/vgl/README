@@ -1,0 +1,6 @@
+// README //
+
+The vgl GII input device is the GII kbd backend for the FreeBSD libvgl
+library. Please see vgl(3) on a FreeBSD system (>=3.0) for more info.
+
+<nsouch@freebsd.org>
