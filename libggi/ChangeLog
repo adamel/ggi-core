@@ -11,6 +11,7 @@
 
 	* configure.in:
 	"missing" has only 2 's' in it ;)
+	No need to AC_DEFINE(DEBUG) twice.
 
 1999-05-19 Marcus Sundberg [marcus@ggi-project.org]
 
