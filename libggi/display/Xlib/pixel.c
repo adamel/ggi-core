@@ -66,7 +66,7 @@ static int errorhandler (Display * disp, XErrorEvent * event)
 	return 0;
 }
 
-int GGI_Xlib_getpixel(ggi_visual *vis,int x,int y,ggi_uint *pixel)
+int GGI_Xlib_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *pixel)
 {
 	ggi_xlib_priv *priv = LIBGGI_PRIVATE(vis);
 	XImage *ximg;

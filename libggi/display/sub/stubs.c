@@ -211,7 +211,7 @@ int GGI_sub_drawpixel(ggi_visual *vis,int x,int y)
 	return err;
 }
 
-int GGI_sub_putpixel(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_sub_putpixel(ggi_visual *vis,int x,int y,ggi_pixel col)
 { 
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -223,7 +223,7 @@ int GGI_sub_putpixel(ggi_visual *vis,int x,int y,ggi_uint col)
 	return err;
 }
 
-int GGI_sub_getpixel(ggi_visual *vis,int x,int y,ggi_uint *col)
+int GGI_sub_getpixel(ggi_visual *vis,int x,int y,ggi_pixel *col)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 	int err;
@@ -337,7 +337,7 @@ ggi_pixel GGI_sub_mapcolor(ggi_visual *vis,ggi_color *col)
 	return ggiMapColor(hook->parent,col);
 }
 
-int GGI_sub_unmappixel(ggi_visual *vis,ggi_uint pixel,ggi_color *col)
+int GGI_sub_unmappixel(ggi_visual *vis,ggi_pixel pixel,ggi_color *col)
 {
 	SubHook *hook=LIBGGI_PRIVATE(vis);
 

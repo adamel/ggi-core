@@ -36,7 +36,7 @@
 #define MAX_PIXELS  TELE_MAXIMUM_RAW(TeleCmdGetPutData)
 
 
-int GGI_tele_putpixel_nc(ggi_visual *vis, int x, int y, ggi_uint col)
+int GGI_tele_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
@@ -62,7 +62,7 @@ int GGI_tele_putpixel_nc(ggi_visual *vis, int x, int y, ggi_uint col)
 	return err;
 }
 
-int GGI_tele_getpixel(ggi_visual *vis, int x, int y, ggi_uint *col)
+int GGI_tele_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 {
 	TeleHook *th = TELE_PRIV(vis);
 	TeleCmdGetPutData *p;
@@ -279,7 +279,7 @@ int GGI_tele_getbox(ggi_visual *vis, int x, int y, int w, int h, void *buf)
 /* ---------------------------------------------------------------------- */
 
 
-int GGI_tele_putpixel(ggi_visual *vis, int x, int y, ggi_uint col)
+int GGI_tele_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	CHECKXY(vis, x, y);
 

@@ -585,7 +585,7 @@ int GGI_tile_drawpixel(ggi_visual *vis,int x,int y)
 	return GGI_tile_drawpixel_nc(vis, x, y);
 }
 
-int GGI_tile_putpixel_nc(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_tile_putpixel_nc(ggi_visual *vis, int x, int y, ggi_pixel col)
 { 
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;
@@ -607,13 +607,13 @@ int GGI_tile_putpixel_nc(ggi_visual *vis,int x,int y,ggi_uint col)
 	return 0;
 }
 
-int GGI_tile_putpixel(ggi_visual *vis,int x,int y,ggi_uint col)
+int GGI_tile_putpixel(ggi_visual *vis, int x, int y, ggi_pixel col)
 {
 	CHECKXY(vis,x,y);
 	return GGI_tile_putpixel_nc(vis, x, y, col);
 }
 
-int GGI_tile_getpixel(ggi_visual *vis,int x,int y,ggi_uint *col)
+int GGI_tile_getpixel(ggi_visual *vis, int x, int y, ggi_pixel *col)
 { 
 	struct TileHooks *tilehook = TILE_PRIV(vis);
 	ggi_coord cliptl, clipbr;

@@ -63,7 +63,7 @@ int GGI_suidkgi_flush(ggi_visual *vis,int tryflag)
 	return 0;
 }
 
-extern ggi_uint law_base;
+extern ggi_pixel law_base;
 
 int suidkgi_init_module(void);
 
