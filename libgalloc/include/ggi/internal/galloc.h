@@ -155,7 +155,7 @@ typedef struct gallocpriv {
 
 /* ACTUALLY INTERNAL STUFF */
 
-struct GA_shareable_types {
+struct ggiGA_shareable_types {
 	/* the type can shared with... */
 	enum ggiGA_resource_type type1;
 
