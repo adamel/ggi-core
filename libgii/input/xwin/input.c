@@ -54,7 +54,7 @@ typedef struct {
 
 
 /* These functions are only called from one place, and broken out of the
-   code for readability. We inline them so we don't loose any performance- */
+   code for readability. We inline them so we don't loose any performance. */
 
 static inline Cursor make_cursor(Display *disp, Window win)
 {
@@ -75,7 +75,6 @@ static inline void handle_relptr(xwin_priv *priv)
 {
 	if (priv->relptr) {
 		XUngrabPointer(priv->disp, CurrentTime);
-		XUndefineCursor(priv->disp, priv->win);
 		priv->relptr = 0;
 		GIIDPRINT_EVENTS("GII_xwin_eventpoll: Using absolute pointerevents\n");
 	} else {
@@ -110,8 +109,10 @@ static inline void update_winparam(xwin_priv *priv)
 		Window dummywin;
 		unsigned int w, h;
 		int dummy;
-
-		priv->cursor = make_cursor(priv->disp, priv->win);
+		
+		if (priv->cursor == None) {
+			priv->cursor = make_cursor(priv->disp, priv->win);
+		}
 		XGetGeometry(priv->disp, priv->win, &dummywin, &dummy, &dummy,
 			     &w, &h, &dummy, &dummy);
 		priv->width = w;
@@ -351,6 +352,8 @@ static int GII_xwin_close(gii_input *inp)
 {
 	xwin_priv  *priv = XWIN_PRIV(inp);
 	
+	if (priv->cursor != None) XFreeCursor(priv->disp, priv->cursor);
+	
 	free(priv);
 	
 	GIIDPRINT_MISC("GII_xwin_close(%p) called\n", inp);
@@ -386,6 +389,8 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	
 	if (!xwinarg->wait) {
 		update_winparam(priv);
+	} else {
+		priv->cursor = None;
 	}
 	
 	inp->priv = priv;
