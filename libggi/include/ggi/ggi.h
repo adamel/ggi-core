@@ -360,6 +360,7 @@ int ggiResourceFastRelease(ggi_resource_t res);
 
 /* Library management
  */
+#define GGI_MAX_APILEN	1024
 int ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments);
 #define GGI_CHG_APILIST 0x00000001
 int ggiIndicateChange(ggi_visual_t vis, int whatchanged);
