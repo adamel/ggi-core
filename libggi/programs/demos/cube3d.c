@@ -775,7 +775,7 @@ int main(int argc, char **argv)
 		CheckDB(&the_textures[x]);
 
 		sprintf(text, "display-memory:-input:keyfile:%lu:%d:%s",
-			memlen, x, "/dev/null");
+			(unsigned long)memlen, x, "/dev/null");
 		sprintf(envtext, "GGI_DISPLAY=%s", text);
 		putenv(envtext);
 
@@ -790,7 +790,7 @@ int main(int argc, char **argv)
 			printf("GGI_DEFMODE=\"%s\"\n", text);
 			sprintf(text,
 				"display-memory:-input:keyfile:%lu:%d:%s",
-				memlen, x, "/dev/null");
+				(unsigned long)memlen, x, "/dev/null");
 			printf("GGI_DISPLAY=%s\n", text);
 		}
 	}
