@@ -3,10 +3,11 @@ INCLUDES = -I${top_srcdir}/include
 
 lib_LTLIBRARIES = libgg.la
 libgg_la_SOURCES = conf.c debug.c dl.c parse.c misc.c init.c ${MUTEXSRC}
+libgg_la_LDFLAGS = -version-info 0:1
 
 EXTRA_libgg_la_SOURCES = intlock.c ptlock.c dlptlock.c
 
-libgg_la_LIBADD = ${THREADLIBS}  ${GGDLLIBS}
+libgg_la_LIBADD = ${THREADLIBS} ${GGDLLIBS}
 
 # Work around a bug in the stupid automake
 libgg.la: $(libgg_la_OBJECTS) $(MUTEXOBJ) $(libgg_la_DEPENDENCIES)

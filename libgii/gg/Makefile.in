@@ -91,10 +91,11 @@ INCLUDES = -I${top_srcdir}/include
 
 lib_LTLIBRARIES = libgg.la
 libgg_la_SOURCES = conf.c debug.c dl.c parse.c misc.c init.c ${MUTEXSRC}
+libgg_la_LDFLAGS = -version-info 0:1
 
 EXTRA_libgg_la_SOURCES = intlock.c ptlock.c dlptlock.c
 
-libgg_la_LIBADD = ${THREADLIBS}  ${GGDLLIBS}
+libgg_la_LIBADD = ${THREADLIBS} ${GGDLLIBS}
 mkinstalldirs = $(SHELL) $(top_srcdir)/mkinstalldirs
 CONFIG_HEADER = ../config.h
 CONFIG_CLEAN_FILES = 
@@ -109,7 +110,6 @@ X_CFLAGS = @X_CFLAGS@
 X_LIBS = @X_LIBS@
 X_EXTRA_LIBS = @X_EXTRA_LIBS@
 X_PRE_LIBS = @X_PRE_LIBS@
-libgg_la_LDFLAGS = 
 libgg_la_DEPENDENCIES = 
 libgg_la_OBJECTS =  conf.lo debug.lo dl.lo parse.lo misc.lo init.lo
 CFLAGS = @CFLAGS@
