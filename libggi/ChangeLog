@@ -7,6 +7,12 @@
 	Updated terminfo-target to use normal curses if ncurses is not
 	available.
 	
+1999-02-02 Steve Cheng [steve@ggi-project.org]
+
+	* doc/docbook/libggi-api.sgml, doc/docbook/DOC-STYLE
+	Normalized the DocBook files.  SGML tag minimization causes too much
+	troubles.
+
 1999-02-02 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/display/x.h, display/X/mode.c, display/X/visual.c, display/Xlib/visual.c, display/xf86dga/visual.c:
@@ -30,9 +36,3 @@
 
 	* ggi/EXPSYMS, ggi/Makefile.am, ggi/unix.c, include/ggi/Makefile.am, include/ggi/ggi-unix.h
 	Added UNIX-specific ggiEventSelect() function.
-
-1999-02-02 Steve Cheng [steve@ggi-project.org]
-
-	* doc/docbook/libggi-api.sgml, doc/docbook/DOC-STYLE
-	Normalized the DocBook files.  SGML tag minimization causes too much troubles.
-
