@@ -84,7 +84,7 @@ int main(int argc, char *argv[])
 	/* Pipe to pass result string cnt from child to parent
 	 */
 	int p_fd[2];
-	char *cnt;
+	char cnt[8] = "\0\0\0\0\0\0\0\0";
 
 	/* The visible screen sizes
 	 */
