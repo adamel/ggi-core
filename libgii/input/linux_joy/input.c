@@ -425,7 +425,7 @@ static int GII_linux_joy_sendevent(gii_input *inp, gii_event *ev)
 		return GII_linux_joy_sendvalinfo(inp, vi->number);
 	}
 
-	return GGI_EVUNKNOWN;  /* Unknown command */
+	return GGI_EEVUNKNOWN;  /* Unknown command */
 }
 
 
