@@ -77,15 +77,15 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 	while (fgets(line, 2048, inf)) {
 		cp = line;
 
-		while (isspace((int)*cp)) cp++;
+		while (isspace((uint8)*cp)) cp++;
 		if (*cp == '\0' || *cp == '#' || *cp == '\n')
 			continue;
 
 		if (strncmp(cp, ".root:", 6) == 0) {
 			cp += 6;
-			while (isspace((int)*cp)) cp++;
+			while (isspace((uint8)*cp)) cp++;
 			name = cp;
-			while (*cp && !isspace((int)*cp)) cp++;
+			while (*cp && !isspace((uint8)*cp)) cp++;
 			/* The .root '*' is special and denotes an alias
 			 * expansion section.
 			 */
@@ -111,9 +111,9 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 		}
 		if (strncmp(cp, ".include", 8) == 0) {
 			cp += 8;
-			while (isspace((int)*cp)) cp++;
+			while (isspace((uint8)*cp)) cp++;
 			name = cp;
-			while (*cp && !isspace((int)*cp)) cp++;
+			while (*cp && !isspace((uint8)*cp)) cp++;
 			if (*name == '/')
 				ggstrlcpy(buff, name, (size_t)(cp - name + 1));
 			else {
@@ -145,18 +145,18 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 			continue;
 		}	
 		bp = buff;
-		while (*cp && !isspace((int)*cp)) *(bp++) = *(cp++);
+		while (*cp && !isspace((uint8)*cp)) *(bp++) = *(cp++);
 		*(bp) = '\0';
 		if ((name = strdup(buff)) == NULL) {
 			return GGI_ENOMEM;
 		}
-		while (isspace((int)*cp)) cp++;
+		while (isspace((uint8)*cp)) cp++;
 		if (*cp == '\0' || *cp == '#' || *cp == '\n') {
 			free(name);
 			continue;
 		}
 		bp=buff;
-		while (*cp && !isspace((int)*cp)) *(bp++) =* (cp++);
+		while (*cp && !isspace((uint8)*cp)) *(bp++) =* (cp++);
 		*(bp) = '\0';
 		if (buff[0] != CHAR_DIRDELIM) {
 			fname_len = strlen(buff) + strlen(root)
@@ -188,11 +188,11 @@ _ggDoLoad(const char *file, gg_dlconfig **list, int incl, char *oldroot)
 		do {	
 			gg_string_list *vtmp;
 
-			while (isspace((int)*cp)) cp++;
+			while (isspace((uint8)*cp)) cp++;
 			if (*cp == '\0' || *cp == '#') 
 				break;
 			bp = buff;
-			while (*cp && !isspace((int)*cp)) *(bp++) = *(cp++);
+			while (*cp && !isspace((uint8)*cp)) *(bp++) = *(cp++);
 			*(bp) = '\0';
 			if ((vtmp = (gg_string_list *)malloc(sizeof(gg_string_list)))
 			    == NULL 

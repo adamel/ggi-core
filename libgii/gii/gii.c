@@ -858,7 +858,7 @@ struct gii_input *giiOpen(const char *input,...)
 			}
 		}
 		
-		while (*input && isspace((int)*input)) input++;
+		while (*input && isspace((uint8)*input)) input++;
 
 		if (*input == '\0') {
 			break;

@@ -208,7 +208,7 @@ orb_parse_greeting(gii_input *inp, unsigned char *buf, int len)
 	buf++;
 
 	for (i=0; i < (actual-1); i++) {
-		name[i] = isprint(buf[i]) ? buf[i] : '.';
+		name[i] = isprint((uint8)(buf[i])) ? buf[i] : '.';
 	}
 
 	name[i] = 0;
@@ -448,7 +448,7 @@ static char *parse_opt_int(char *opt, int *val)
 {
 	*val = 0;
 
-	for (; *opt && isdigit((int)*opt); opt++) {
+	for (; *opt && isdigit((uint8)*opt); opt++) {
 		*val = ((*val) * 10) + ((*opt) - '0');
 	}
 

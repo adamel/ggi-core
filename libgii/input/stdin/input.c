@@ -139,10 +139,10 @@ static gii_event_mask GII_stdin_poll(gii_input *inp, void *arg)
 
 	buf[3] = buf[4] = buf[5] = 0;
 
-	if (isdigit(buf[2]) || (buf[2] == '[')) {
+	if (isdigit((uint8)(buf[2])) || (buf[2] == '[')) {
 	    read(STDIN_FD, buf+3, 1);
 	}
-	if (isdigit(buf[3])) {
+	if (isdigit((uint8)(buf[3]))) {
 	    read(STDIN_FD, buf+4, 1);
 	}
 	
@@ -313,7 +313,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	inp->priv = priv;
         
-	if (tolower((int)options[OPT_ANSIKEY].result[0]) != 'n') {
+	if (tolower((uint8)options[OPT_ANSIKEY].result[0]) != 'n') {
 		priv->ansikey=1;
 	} else {
 		priv->ansikey = 0;
@@ -321,7 +321,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 
 	priv->rawmode = 0;
 #ifdef USE_TERMIOS
-	if (tolower((int)options[OPT_NORAW].result[0]) == 'n') {
+	if (tolower((uint8)options[OPT_NORAW].result[0]) == 'n') {
 		/* turn on `raw' mode (i.e. non-canonical mode) */
 		priv->rawmode = 1;
 		GII_stdin_setraw(inp);
