@@ -29,8 +29,11 @@ int main(void)
 {
 	enum gg_swartype swar;
 
+	if (ggInit()) exit(-1);
+
 	swar = ggGetSwarType();
 
+	ggExit();
 
 	printf("This CPU has the following SWAR's:\n");
 
