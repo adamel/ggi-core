@@ -159,7 +159,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->curreventmask = emPointer | emCommand;
 
 	inp->maxfd = fd + 1;
-	FD_SET(fd, &inp->fdset);
+	FD_SET((unsigned)(fd), &inp->fdset);
 
 	if (fallback_parser) {
 		mpriv->parser = parser->fbparser->parser;
