@@ -161,7 +161,7 @@ static int paint_ncurses_window16(ggi_visual *vis, WINDOW *win, int width,
 		}
 	}
 	
-	free(linemuffer);
+	free(linebuffer);
 	return 0;
 }
 
