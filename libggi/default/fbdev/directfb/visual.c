@@ -338,7 +338,6 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
 
 static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
-        DIRECTFB_PRIV(vis)->gfxdriver.DeInit();
 	return do_cleanup(vis);
 }
 
