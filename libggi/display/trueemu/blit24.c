@@ -1,7 +1,7 @@
 /* $Id$
 ***************************************************************************
 
-   Display-trueemu
+   Display-trueemu : blit24
 
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
@@ -47,26 +47,26 @@
 #include "genblit.c"
 
 
-TrueemuBlits blit24_table =
+TrueemuBlits _ggi_trueemu_blit24_table =
 {
-	blit_b32_d0,
-	blit_b24_d0,
+	_ggi_trueemu_blit_b32_d0,
+	_ggi_trueemu_blit_b24_d0,
 
-	blit_b16_d0,
-	blit_b16_d2_ev,
-	blit_b16_d2_od,
-	blit_b16_d4_ev,
-	blit_b16_d4_od,
+	_ggi_trueemu_blit_b16_d0,
+	_ggi_trueemu_blit_b16_d2_ev,
+	_ggi_trueemu_blit_b16_d2_od,
+	_ggi_trueemu_blit_b16_d4_ev,
+	_ggi_trueemu_blit_b16_d4_od,
 	
-	blit_b8_d0,
-	blit_b8_d2_ev,
-	blit_b8_d2_od,
-	blit_b8_d4_ev,
-	blit_b8_d4_od,
+	_ggi_trueemu_blit_b8_d0,
+	_ggi_trueemu_blit_b8_d2_ev,
+	_ggi_trueemu_blit_b8_d2_od,
+	_ggi_trueemu_blit_b8_d4_ev,
+	_ggi_trueemu_blit_b8_d4_od,
 	
-	blit_b4_d0,
-	blit_b4_d2_ev,
-	blit_b4_d2_od,
-	blit_b4_d4_ev,
-	blit_b4_d4_od,
+	_ggi_trueemu_blit_b4_d0,
+	_ggi_trueemu_blit_b4_d2_ev,
+	_ggi_trueemu_blit_b4_d2_od,
+	_ggi_trueemu_blit_b4_d4_ev,
+	_ggi_trueemu_blit_b4_d4_od,
 };

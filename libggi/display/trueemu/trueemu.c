@@ -1,7 +1,7 @@
 /* $Id$
 ***************************************************************************
 
-   Display-trueemu
+   Display-trueemu : truecolor emulation library.
 
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
@@ -26,6 +26,7 @@
 #include <stdlib.h>
 
 #include <ggi/internal/ggi-dl.h>
+
 #include "trueemu.h"
 
 
@@ -135,58 +136,29 @@ static ggi_color black = { 0,0,0 };
  **************************************************/
 
 
-static int calc_default_mode(int mode, int graphtype, int width)
+static int calc_default_flags(int flags, int graphtype)
 {
-	int default_dither  = TRUEEMU_M_DITHER_4;
-	int default_palette = TRUEEMU_M_RGB;
+	int default_dither  = TRUEEMU_F_DITHER_4;
+	int default_palette = TRUEEMU_F_RGB;
 	
-	switch (graphtype)
-	{
-		case GT_32BIT:
-		case GT_24BIT:
-		{
-			default_dither = TRUEEMU_M_DITHER_0;
-			break;
-		}
-
-		case GT_16BIT:
-		case GT_15BIT:
-		{
-			if (width < 512) {
-				default_dither = TRUEEMU_M_DITHER_2;
-			}
-			break;
-		}
-
-		case GT_8BIT:
-		{
-			if (width < 512) {
-				default_dither = TRUEEMU_M_DITHER_2;
-			}
-
-			default_palette = TRUEEMU_M_CUBE;
-			break;
-		}
-
-		case GT_4BIT:
-		{
-			default_palette = TRUEEMU_M_PASTEL;
-			break;
-		}
+	if (GT_SCHEME(graphtype) == GT_PALETTE) {
 		
-		default:
-			fprintf(stderr, "trueemu: INTERNAL ERROR\n");
+		if (GT_DEPTH(graphtype) > 4) {
+			default_palette = TRUEEMU_F_CUBE;
+		} else {
+			default_palette = TRUEEMU_F_PASTEL;
+		}
 	}
 
-	if ((mode & TE_DITHER_MASK) == 0) {
-		mode |= default_dither;
+	if ((flags & TE_DITHER_MASK) == 0) {
+		flags |= default_dither;
 	}
 	
-	if ((mode & TE_PALETTE_MASK) == 0) {
-		mode |= default_palette;
+	if ((flags & TE_PALETTE_MASK) == 0) {
+		flags |= default_palette;
 	}
 
-	return mode;
+	return flags;
 }
 
 
@@ -305,42 +277,49 @@ static void load_121_palette(ggi_color *colormap)
 
 static void setup_palette(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 
-	switch (th->parent_gt)
+	ggi_color colormap[256];
+
+	
+	if (GT_SCHEME(th->mode.graphtype) != GT_PALETTE) {
+		return;
+	}
+	
+	switch (GT_DEPTH(th->mode.graphtype))
 	{
-		case GT_8BIT:
+		case 8:
 		{
-			if (th->mode & TRUEEMU_M_PASTEL) {
-				load_pastel_palette(th->colormap);
+			if (th->flags & TRUEEMU_F_PASTEL) {
+				load_pastel_palette(colormap);
 
-			} else if (th->mode & TRUEEMU_M_CUBE) {
-				load_cube_palette(th->colormap);
+			} else if (th->flags & TRUEEMU_F_CUBE) {
+				load_cube_palette(colormap);
 
 			} else {
-				load_332_palette(th->colormap);
+				load_332_palette(colormap);
 			}
 
-			ggiSetPalette(th->parent, 0, 256, th->colormap);
+			ggiSetPalette(th->parent, 0, 256, colormap);
 			ggiFlush(th->parent);
 			return;
 		}
 
-		case GT_4BIT:
+		case 4:
 		{
-			if (th->mode & TRUEEMU_M_PASTEL) {
-				load_col16_palette(th->colormap);
+			if (th->flags & TRUEEMU_F_PASTEL) {
+				load_col16_palette(colormap);
 			} else {
-				load_121_palette(th->colormap);
+				load_121_palette(colormap);
 			}
 
-			ggiSetPalette(th->parent, 0, 16, th->colormap);
+			ggiSetPalette(th->parent, 0, 16, colormap);
 			ggiFlush(th->parent);
 			return;
 		}
 	}
-	
-	/* no palette for other graphtypes */
+
+	fprintf(stderr, "trueemu: INTERNAL ERROR\n");
 }
 
 
@@ -756,43 +735,37 @@ static void calc_bw_dither(TrueemuHook *th, int shift)
 
 static void setup_dithering(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 	TrueemuBlits *B;
 
 	int shift=0;
 
 
-	if (LIBGGI_MODE(vis)->graphtype == GT_32BIT) {
-		B = & blit32_table;
+	if (GT_SIZE(LIBGGI_GT(vis)) == 32) {
+		B = &_ggi_trueemu_blit32_table;
 	} else {
-		B = & blit24_table;
+		B = &_ggi_trueemu_blit24_table;
 	}
 
-	if (th->mode & TRUEEMU_M_DITHER_2) {
+	if (th->flags & TRUEEMU_F_DITHER_2) {
 		shift=1;
-	} else if (th->mode & TRUEEMU_M_DITHER_4) {
+	} else if (th->flags & TRUEEMU_F_DITHER_4) {
 		shift=2;
 	}
 
-	switch (th->parent_gt)
-	{
-		case GT_32BIT:
-		{
+	switch (GT_SIZE(th->mode.graphtype)) {
+
+		case 32:
 			th->blitter_even = B->blitter_b32_d0;
 			th->blitter_odd  = B->blitter_b32_d0;
 			return;
-		}
 
-		case GT_24BIT:
-		{
+		case 24:
 			th->blitter_even = B->blitter_b24_d0;
 			th->blitter_odd  = B->blitter_b24_d0;
 			return;
-		}
 
-		case GT_15BIT:
-		case GT_16BIT:
-		{
+		case 16:
 			if (shift == 1) {
 				th->blitter_even = B->blitter_b16_d2_ev;
 				th->blitter_odd  = B->blitter_b16_d2_od;
@@ -806,16 +779,14 @@ static void setup_dithering(ggi_visual *vis)
 				th->blitter_odd  = B->blitter_b16_d0;
 			}
 
-			if (th->parent_gt == GT_16BIT) {
-				calc_hi16_dither(th, shift);
-			} else {
+			if (GT_DEPTH(th->mode.graphtype) == 15) {
 				calc_hi15_dither(th, shift);
+			} else {
+				calc_hi16_dither(th, shift);
 			}
 			return;
-		}
 
-		case GT_8BIT:
-		{
+		case 8:
 			if (shift == 1) {
 				th->blitter_even = B->blitter_b8_d2_ev;
 				th->blitter_odd  = B->blitter_b8_d2_od;
@@ -829,20 +800,20 @@ static void setup_dithering(ggi_visual *vis)
 				th->blitter_odd  = B->blitter_b8_d0;
 			}
 
-			if (th->mode & TRUEEMU_M_PASTEL) {
+			/* !!! assumes palette */
+
+			if (th->flags & TRUEEMU_F_PASTEL) {
 				calc_pastel_dither(th, shift);
 
-			} else if (th->mode & TRUEEMU_M_CUBE) {
+			} else if (th->flags & TRUEEMU_F_CUBE) {
 				calc_cube_dither(th, shift);
 
 			} else {
 				calc_332_dither(th, shift);
 			}
 			return;
-		}
 
-		case GT_4BIT:
-		{
+		case 4:
 			if (shift == 1) {
 				th->blitter_even = B->blitter_b4_d2_ev;
 				th->blitter_odd  = B->blitter_b4_d2_od;
@@ -856,13 +827,14 @@ static void setup_dithering(ggi_visual *vis)
 				th->blitter_odd  = B->blitter_b4_d0;
 			}
 
-			if (th->mode & TRUEEMU_M_PASTEL) {
+			/* !!! assumes palette */
+
+			if (th->flags & TRUEEMU_F_PASTEL) {
 				calc_col16_dither(th, shift);
 			} else {
 				calc_121_dither(th, shift);
 			}
 			return;
-		}
 	}
 
 	fprintf(stderr, "trueemu: INTERNAL ERROR\n");
@@ -876,9 +848,9 @@ static void setup_dithering(ggi_visual *vis)
  **************************************************/
 
 
-int trueemuUpdate(ggi_visual *vis, int x, int y, int w, int h)
+int _ggi_trueemu_Transfer(ggi_visual *vis, int x, int y, int w, int h)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 
 	
 	/* round down x if odd */
@@ -887,10 +859,11 @@ int trueemuUpdate(ggi_visual *vis, int x, int y, int w, int h)
 		x--; w++;
 	}
 
-
 	/* do transfer, one horizontal line at a time */
 
 	for (; h > 0; h--, y++) {
+
+		/* !!! FIX for FRAMES */
 
 		ggiGetHLine(vis, x, y, w, th->src_buf);
 
@@ -903,51 +876,44 @@ int trueemuUpdate(ggi_visual *vis, int x, int y, int w, int h)
 		ggiPutHLine(th->parent, x, y, w, th->dest_buf);
 	}
 
-	if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC)) {
-		ggiFlush(th->parent);
-	}
-	
 	return 0;
 }
 
-
-int trueemuFlush(ggi_visual *vis)
+int _ggi_trueemu_Flush(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 
-	int sx = MAX(th->dirty_tl.x, vis->gc->cliptl.x);
-	int sy = MAX(th->dirty_tl.y, vis->gc->cliptl.y);
-
-	int ex = MIN(th->dirty_br.x, vis->gc->clipbr.x);
-	int ey = MIN(th->dirty_br.y, vis->gc->clipbr.y);
+	int sx = th->dirty_tl.x; int sy = th->dirty_tl.y;
+	int ex = th->dirty_br.x; int ey = th->dirty_br.y;
 
 
 	/* clear the 'dirty region' */
 
-	th->dirty_tl.x = LIBGGI_MODE(vis)->virt.x;
-	th->dirty_tl.y = LIBGGI_MODE(vis)->virt.y;
+	th->dirty_tl.x = LIBGGI_VIRTX(vis);
+	th->dirty_tl.y = LIBGGI_VIRTY(vis);
 	th->dirty_br.x = 0;
 	th->dirty_br.y = 0;
 
 	
+	/* !!! optimization when write_frame != display_frame */
+
 	if ((sx < ex) && (sy < ey)) {
-		return trueemuUpdate(vis, sx, sy, ex-sx, ey-sy);
+
+		return _ggi_trueemu_Transfer(vis, sx, sy, ex-sx, ey-sy);
 	}
 
 	return 0;
 }
 
-
-int trueemuOpen(ggi_visual *vis)
+int _ggi_trueemu_Open(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 
 	int bufsize;
 
-	th->mode = calc_default_mode(th->mode, th->parent_gt, 
-			LIBGGI_MODE(vis)->virt.x);
 
-	th->colormap = NULL;
+	th->flags = calc_default_flags(th->flags, th->mode.graphtype);
+
 	th->src_buf  = NULL;
 	th->dest_buf = NULL;
 
@@ -955,60 +921,30 @@ int trueemuOpen(ggi_visual *vis)
 	th->T = NULL;
 
 
-	/* allocate colormap */
-
-	switch (th->parent_gt)
-	{
-		case GT_32BIT: case GT_24BIT:
-		case GT_16BIT: case GT_15BIT:
-		{
-			break;
-		}
-
-		case GT_8BIT: case GT_4BIT:
-		{
-			int num_cols = 256;
-			
-			if (th->parent_gt == GT_4BIT) num_cols = 16;
-			if (th->parent_gt == GT_1BIT) num_cols = 2;
-
-			th->colormap = (ggi_color *)
-				_ggi_malloc(num_cols * sizeof(ggi_color));
-
-			break;
-		}
-
-		default:
-			fprintf(stderr, "trueemu: INTERNAL ERROR\n");
-			return -2;
-	}
-		
-
-	/* !!! Going straight through to the parent when 
-	 * parent_gt == child_gt isn't implemented yet.
+	/* NOTE: Going straight through to the parent when parent_gt ==
+	 * child_gt isn't implemented yet, and probably never will be.
 	 */
 
 
+	/* set the parent mode */
+	
+	if (ggiSetMode(th->parent, &th->mode) < 0) {
+
+		DPRINT("display-trueemu: Couldn't set parent mode.\n");
+		return -1;
+	}
+
+	DPRINT("display-trueemu: parent is %d/%d\n",
+		GT_DEPTH(th->mode.graphtype), 
+		GT_SIZE(th->mode.graphtype));
+
+	
 	/* allocate buffers */
 
-	bufsize = LIBGGI_MODE(vis)->virt.x * 4;
+	bufsize = LIBGGI_VIRTX(vis) * 4;
 
 	th->src_buf  = _ggi_malloc(bufsize);
 	th->dest_buf = _ggi_malloc(bufsize);
-
-
-	/* set the parent mode, !!! use ggiSetMode */
-
-	if (ggiSetGraphMode(th->parent,
-			LIBGGI_MODE(vis)->visible.x,  
-			LIBGGI_MODE(vis)->visible.y,
-			LIBGGI_MODE(vis)->virt.x, 
-			LIBGGI_MODE(vis)->virt.y,
-			th->parent_gt) < 0) {
-
-		DPRINT("Couldn't set child graphic mode.\n");
-		return -1;
-	}
 
 
 	/* now sort out the dither/palette mode */
@@ -1019,23 +955,17 @@ int trueemuOpen(ggi_visual *vis)
 
 	/* clear the 'dirty region' */
 
-	th->dirty_tl.x = LIBGGI_MODE(vis)->virt.x;
-	th->dirty_tl.y = LIBGGI_MODE(vis)->virt.y;
+	th->dirty_tl.x = LIBGGI_VIRTX(vis);
+	th->dirty_tl.y = LIBGGI_VIRTY(vis);
 	th->dirty_br.x = 0;
 	th->dirty_br.y = 0;
 
-	
 	return 0;
 }
 
-
-int trueemuClose(ggi_visual *vis)
+int _ggi_trueemu_Close(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
-
-	if (th->colormap != NULL) {
-		free(th->colormap);
-	}
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 
 	if (th->src_buf != NULL) {
 		free(th->src_buf);
@@ -1054,22 +984,22 @@ int trueemuClose(ggi_visual *vis)
 	return 0;
 }
 
-
-int trueemuNewMode(ggi_visual *vis)
+int _ggi_trueemu_NewMode(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 
-	th->mode = calc_default_mode(th->mode, th->parent_gt,
-				LIBGGI_MODE(vis)->virt.x);
+	th->flags = calc_default_flags(th->flags, th->mode.graphtype);
 
 	/* For palettized modes, we first blank the parent visual to
-	 * prevent a nasty colored image during the transition.  It is
-	 * a happy coincidence that black is always at color number 0.
+	 * prevent a nasty colored image during the transition.
 	 */
 
-	if (GT_SCHEME(th->parent_gt) == GT_PALETTE) {
+	if (GT_SCHEME(th->mode.graphtype) == GT_PALETTE) {
 
-		ggiSetGCForeground(th->parent, 0);
+		ggi_color black = { 0,0,0 };
+
+		ggiSetGCForeground(th->parent, 
+			ggiMapColor(th->parent, &black));
 		ggiFillscreen(th->parent);
 		ggiFlush(th->parent);
 	}
@@ -1077,9 +1007,7 @@ int trueemuNewMode(ggi_visual *vis)
 	setup_dithering(vis);
 	setup_palette(vis);
 	
-	UPDATE_MOD(th, 0, 0, 
-		LIBGGI_MODE(vis)->virt.x,
-		LIBGGI_MODE(vis)->virt.y);
+	UPDATE_MOD(vis, 0, 0, LIBGGI_VIRTX(vis), LIBGGI_VIRTY(vis));
 
 	return ggiFlush(vis);
 }

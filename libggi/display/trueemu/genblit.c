@@ -1,7 +1,7 @@
 /* $Id$
 ***************************************************************************
 
-   Display-trueemu
+   Display-trueemu : genblit
 
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
@@ -55,7 +55,7 @@
 
 /* ==== 32 bit ==== */
 
-static BLITFUNC(blit_b32_d0)
+static BLITFUNC(_ggi_trueemu_blit_b32_d0)
 {
 	uint8 *dest = dest_raw;
 
@@ -71,7 +71,7 @@ static BLITFUNC(blit_b32_d0)
 
 /* ==== 24 bit ==== */
 
-static BLITFUNC(blit_b24_d0)
+static BLITFUNC(_ggi_trueemu_blit_b24_d0)
 {
 	uint8 *dest = dest_raw;
 
@@ -86,7 +86,7 @@ static BLITFUNC(blit_b24_d0)
 
 /* ==== 16 bit ==== */
 
-static BLITFUNC(blit_b16_d0)
+static BLITFUNC(_ggi_trueemu_blit_b16_d0)
 {
 	uint16 *dest = dest_raw;
 
@@ -95,7 +95,7 @@ static BLITFUNC(blit_b16_d0)
 	}
 }
 
-static BLITFUNC(blit_b16_d2_ev)
+static BLITFUNC(_ggi_trueemu_blit_b16_d2_ev)
 {
 	uint16 *dest = dest_raw;
 
@@ -109,7 +109,7 @@ static BLITFUNC(blit_b16_d2_ev)
 	}
 }
 
-static BLITFUNC(blit_b16_d2_od)
+static BLITFUNC(_ggi_trueemu_blit_b16_d2_od)
 {
 	uint16 *dest = dest_raw;
 
@@ -123,7 +123,7 @@ static BLITFUNC(blit_b16_d2_od)
 	}
 }
 
-static BLITFUNC(blit_b16_d4_ev)
+static BLITFUNC(_ggi_trueemu_blit_b16_d4_ev)
 {
 	uint16 *dest = dest_raw;
 
@@ -137,7 +137,7 @@ static BLITFUNC(blit_b16_d4_ev)
 	}
 }
 
-static BLITFUNC(blit_b16_d4_od)
+static BLITFUNC(_ggi_trueemu_blit_b16_d4_od)
 {
 	uint16 *dest = dest_raw;
 
@@ -154,7 +154,7 @@ static BLITFUNC(blit_b16_d4_od)
 
 /* ==== 8 bit ==== */
 
-static BLITFUNC(blit_b8_d0)
+static BLITFUNC(_ggi_trueemu_blit_b8_d0)
 {
 	uint8 *dest = dest_raw;
 
@@ -163,7 +163,7 @@ static BLITFUNC(blit_b8_d0)
 	}
 }
 
-static BLITFUNC(blit_b8_d2_ev)
+static BLITFUNC(_ggi_trueemu_blit_b8_d2_ev)
 {
 	uint8 *dest = dest_raw;
 
@@ -177,7 +177,7 @@ static BLITFUNC(blit_b8_d2_ev)
 	}
 }
 
-static BLITFUNC(blit_b8_d2_od)
+static BLITFUNC(_ggi_trueemu_blit_b8_d2_od)
 {
 	uint8 *dest = dest_raw;
 
@@ -191,7 +191,7 @@ static BLITFUNC(blit_b8_d2_od)
 	}
 }
 
-static BLITFUNC(blit_b8_d4_ev)
+static BLITFUNC(_ggi_trueemu_blit_b8_d4_ev)
 {
 	uint8 *dest = dest_raw;
 
@@ -205,7 +205,7 @@ static BLITFUNC(blit_b8_d4_ev)
 	}
 }
 
-static BLITFUNC(blit_b8_d4_od)
+static BLITFUNC(_ggi_trueemu_blit_b8_d4_od)
 {
 	uint8 *dest = dest_raw;
 
@@ -222,7 +222,7 @@ static BLITFUNC(blit_b8_d4_od)
 
 /* ==== 4 bit ==== */
 
-static BLITFUNC(blit_b4_d0)
+static BLITFUNC(_ggi_trueemu_blit_b4_d0)
 {
 	uint8 *dest = dest_raw;
 
@@ -237,7 +237,7 @@ static BLITFUNC(blit_b4_d0)
 	}
 }
 
-static BLITFUNC(blit_b4_d2_ev)
+static BLITFUNC(_ggi_trueemu_blit_b4_d2_ev)
 {
 	uint8 *dest = dest_raw;
 
@@ -252,7 +252,7 @@ static BLITFUNC(blit_b4_d2_ev)
 	}
 }
 
-static BLITFUNC(blit_b4_d2_od)
+static BLITFUNC(_ggi_trueemu_blit_b4_d2_od)
 {
 	uint8 *dest = dest_raw;
 
@@ -267,7 +267,7 @@ static BLITFUNC(blit_b4_d2_od)
 	}
 }
 
-static BLITFUNC(blit_b4_d4_ev)
+static BLITFUNC(_ggi_trueemu_blit_b4_d4_ev)
 {
 	uint8 *dest = dest_raw;
 
@@ -282,7 +282,7 @@ static BLITFUNC(blit_b4_d4_ev)
 	}
 }
 
-static BLITFUNC(blit_b4_d4_od)
+static BLITFUNC(_ggi_trueemu_blit_b4_d4_od)
 {
 	uint8 *dest = dest_raw;
 

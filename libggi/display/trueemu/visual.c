@@ -1,7 +1,7 @@
 /* $Id$
 ***************************************************************************
 
-   Display-trueemu
+   Display-trueemu : visual management
 
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
@@ -34,13 +34,11 @@
 #include "trueemu.h"
 
 
-extern int _GGI_trueemu_resetmode(ggi_visual *vis);
-
 static ggi_option trueemu_options[3] =
 {
-	{ "parent", "auto" },
-	{ "dither", "auto" },
-	{ "model",  "rgb"  }
+	{ "parent", "[p]" },
+	{ "dither", "4"   },
+	{ "model",  "rgb" }
 };
 
 int GGIdlinit(ggi_visual *vis, const char *args)
@@ -50,30 +48,26 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	char target[1024];
 
 
+	/* initialize */
+
 	DPRINT("display-trueemu: GGIdlinit start.\n");
 
 	LIBGGI_FD(vis) = -1;
 
-	if ((args == NULL) || (*args == 0)) {
-		fprintf(stderr, "display-trueemu: needs the real target "
-			"as argument.\n");
-		return -1;
-	}
-
-	vis->gc = _ggi_malloc(sizeof(ggi_gc));
-
 	th = LIBGGI_PRIVATE(vis) = _ggi_malloc(sizeof(TrueemuHook));
 
-	th->parent_gt = GT_AUTO;
-	th->flags = 0;
-	th->mode  = 0;
-	
+	vis->gc = _ggi_malloc(sizeof(ggi_gc));
+	th->opmansync = _ggi_malloc(sizeof(_ggi_opmansync));
+
+	_ggiLockInit(th->flush_lock);
+
+	th->flags  = 0;
 	th->fb_ptr = NULL;
 
-
+	
 	/* handle arguments */
 
-	if (getenv("GGI_TRUEEMU_OPTIONS") != 0) {
+	if (getenv("GGI_TRUEEMU_OPTIONS") != NULL) {
 		if (_GGIparseoptions(getenv("GGI_TRUEEMU_OPTIONS"),
 			trueemu_options, 3) == NULL) {
 			
@@ -85,9 +79,9 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	}
 	
 	if (args) {
-		if (_GGIparseoptions((char *)args, 
-			trueemu_options, 3) == NULL) {
-			
+		args = _GGIparseoptions((char *) args, trueemu_options, 3);
+
+		if (args == NULL) {
 			fprintf(stderr, "display-trueemu: error in "
 				"arguments.\n");
 			free(th);
@@ -104,56 +98,63 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 	DPRINT("trueemu: dither is '%s'.\n", trueemu_options[1].result);
 	DPRINT("trueemu: model  is '%s'.\n", trueemu_options[2].result);
 	
-	if (strcmp(trueemu_options[0].result, "auto") != 0) {
-		ggi_mode parmode;
-		ggiParseMode(trueemu_options[0].result, &parmode);
-		th->parent_gt = parmode.graphtype;
+	ggiParseMode(trueemu_options[0].result, &th->mode);
+
+	switch(trueemu_options[1].result[0]) {
+
+		case '0': th->flags |= TRUEEMU_F_DITHER_0; break;
+		case '2': th->flags |= TRUEEMU_F_DITHER_2; break;
+		case '4': th->flags |= TRUEEMU_F_DITHER_4; break;
+
+		default:
+			fprintf(stderr, "display-trueemu: Unknown dither "
+				"'%s'.\n", trueemu_options[1].result);
 	}
 
-	if (strcmp(trueemu_options[1].result, "auto") != 0) {
-		switch(trueemu_options[1].result[0]) {
-			case '0': th->mode |= TRUEEMU_M_DITHER_0; break;
-			case '2': th->mode |= TRUEEMU_M_DITHER_2; break;
-			case '4': th->mode |= TRUEEMU_M_DITHER_4; break;
-			default: fprintf(stderr, "display-trueemu: "
-					"Unknown dither '%s'.\n",
-					trueemu_options[1].result);
-		}
+	switch (trueemu_options[2].result[0]) {
+
+		case 'r': th->flags |= TRUEEMU_F_RGB;    break;
+		case 'c': th->flags |= TRUEEMU_F_CUBE;   break;
+		case 'p': th->flags |= TRUEEMU_F_PASTEL; break;
+
+		default:
+			fprintf(stderr, "display-trueemu: Unknown model "
+				"'%s'.\n", trueemu_options[2].result);
 	}
 
-	if (trueemu_options[2].result[0] == 'r') {
-		th->mode |= TRUEEMU_M_RGB;
-	} else if (trueemu_options[2].result[0] == 'c') {
-		th->mode |= TRUEEMU_M_CUBE;
-	} else if (trueemu_options[2].result[0] == 'p') {
-		th->mode |= TRUEEMU_M_PASTEL;
-	} else {
-		fprintf(stderr, "display-trueemu: Unknown model '%s'.\n",
-					trueemu_options[2].result);
+
+	/* setup mansync */
+
+	if (! _ggiAddDL(vis, "helper-mansync", (char *) th->opmansync, 0)) {
+		fprintf(stderr, "display-trueemu: Cannot load "
+			"helper-mansync!\n");
+		return GGI_DL_ERROR;
 	}
+
+	MANSYNC_init(vis);
 
 
 	/* open the parent visual */
 
 	DPRINT("display-trueemu: opening target: %s\n", args);
 
-	if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
-		/* error occurred */
-		free(th);
-		return GGI_DL_ERROR;
+	if (args) {
+		if (_GGIparsetarget((char *) args, target, 1024) == NULL) {
+			/* error occurred */
+			free(th);
+			return GGI_DL_ERROR;
+		}
 	}
 
 	if (*target == 0) {
-		fprintf(stderr, "display-trueemu: missing target.\n");
-		free(th);
-		return GGI_DL_ERROR;
+		th->parent = ggiOpen(NULL);
+	} else {
+		th->parent = ggiOpen(target, NULL);
 	}
-
-	th->parent = ggiOpen(target, NULL);
 
 	if (th->parent == NULL) {
 		fprintf(stderr, "display-trueemu: Failed to open "
-			"target: %s\n", target);
+			"target: '%s'\n", target);
 		free(th);
 		return GGI_DL_ERROR;
 	}
@@ -182,9 +183,28 @@ int GGIdlinit(ggi_visual *vis, const char *args)
 
 int GGIdlcleanup(ggi_visual *vis)
 {
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
+	
 	DPRINT("display-trueemu: GGIdlcleanup start.\n");
 
-	_GGI_trueemu_resetmode(vis);
+	MANSYNC_deinit(vis);
+
+	if (th->fb_ptr != NULL) {
+		GGI_trueemu_resetmode(vis);
+	}
+
+	if (th->parent != NULL) {
+		ggiClose(th->parent);
+		th->parent = NULL;
+	}
+
+	LIBGGI_PRIVATE(vis) = NULL;
+
+	_ggiLockDestroy(th->flush_lock);
+
+	free(th->opmansync);
+	free(vis->gc);
+	free(th);
 
 	DPRINT("display-trueemu: GGIdlcleanup done.\n");
 

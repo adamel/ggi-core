@@ -1,7 +1,7 @@
 /* $Id$
 ***************************************************************************
 
-   Display-trueemu
+   Display-trueemu : events
 
    Copyright (C) 1998 Andrew Apted    [andrew@ggi-project.org]
 
@@ -32,56 +32,54 @@
 
 static void cycle_dither(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 	
-	int old_dith = th->mode & TE_DITHER_MASK;
+	int old_dith = th->flags & TE_DITHER_MASK;
 
-
-	th->mode &= ~TE_DITHER_MASK;
+	th->flags &= ~TE_DITHER_MASK;
 
 	switch (old_dith)
 	{
-		case TRUEEMU_M_DITHER_0:
-			th->mode |= TRUEEMU_M_DITHER_2;
+		case TRUEEMU_F_DITHER_0:
+			th->flags |= TRUEEMU_F_DITHER_2;
 			break;
 
-		case TRUEEMU_M_DITHER_2:
-			th->mode |= TRUEEMU_M_DITHER_4;
+		case TRUEEMU_F_DITHER_2:
+			th->flags |= TRUEEMU_F_DITHER_4;
 			break;
 
 		default:
-			th->mode |= TRUEEMU_M_DITHER_0;
+			th->flags |= TRUEEMU_F_DITHER_0;
 			break;
 	}
 
-	trueemuNewMode(vis);
+	_ggi_trueemu_NewMode(vis);
 }
 
 static void cycle_palette(ggi_visual *vis)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 	
-	int old_pal = th->mode & TE_PALETTE_MASK;
+	int old_pal = th->flags & TE_PALETTE_MASK;
 
-
-	th->mode &= ~TE_PALETTE_MASK;
+	th->flags &= ~TE_PALETTE_MASK;
 
 	switch (old_pal)
 	{
-		case TRUEEMU_M_RGB:
-			th->mode |= TRUEEMU_M_CUBE;
+		case TRUEEMU_F_RGB:
+			th->flags |= TRUEEMU_F_CUBE;
 			break;
 
-		case TRUEEMU_M_CUBE:
-			th->mode |= TRUEEMU_M_PASTEL;
+		case TRUEEMU_F_CUBE:
+			th->flags |= TRUEEMU_F_PASTEL;
 			break;
 
 		default:
-			th->mode |= TRUEEMU_M_RGB;
+			th->flags |= TRUEEMU_F_RGB;
 			break;
 	}
 
-	trueemuNewMode(vis);
+	_ggi_trueemu_NewMode(vis);
 }
 
 
@@ -95,7 +93,7 @@ static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 	/* returns: 1 if swallows event, 0 otherwise */
 
 	if (ev->any.type == evExpose) {
-		trueemuNewMode(vis);
+		_ggi_trueemu_NewMode(vis);
 		return 1;
 	}
 
@@ -129,7 +127,7 @@ static int handle_special_events(ggi_visual *vis, ggi_event *ev)
 ggi_event_mask GGI_trueemu_eventpoll(ggi_visual_t vis, ggi_event_mask mask,
 			    struct timeval *t)
 {
-	TrueemuHook *th = LIBGGI_PRIVATE(vis);
+	TrueemuHook *th = TRUEEMU_PRIV(vis);
 
 	ggi_event_mask evmask;
 

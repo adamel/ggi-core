@@ -27,6 +27,8 @@
 
 #include <ggi/internal/ggi-dl.h>
 
+#include "../mansync/mansync.h"
+
 
 /**************************************************
  **
@@ -64,15 +66,20 @@
 #endif
 
 
-#define UPDATE_MOD(th, xx, yy, w, h)  \
-	if ((xx) < th->dirty_tl.x) th->dirty_tl.x = (xx);  \
-	if ((yy) < th->dirty_tl.y) th->dirty_tl.y = (yy);  \
-	if ((xx)+(w) > th->dirty_br.x) th->dirty_br.x = (xx)+(w);  \
-	if ((yy)+(h) > th->dirty_br.y) th->dirty_br.y = (yy)+(h);
-
-#define UPDATE_SYNC  \
-	do { if (! (LIBGGI_FLAGS(vis) & GGIFLAG_ASYNC))  \
-		ggiFlush(vis);  \
+#define UPDATE_MOD(vis, x1, y1, w, h)  \
+	do {                                                   \
+		TrueemuHook *th = TRUEEMU_PRIV(vis);           \
+		int x2=(x1)+(w);                               \
+		int y2=(y1)+(h);                               \
+                                                               \
+		if ((x1) < th->dirty_tl.x) th->dirty_tl.x =    \
+			MAX((x1), (vis)->gc->cliptl.x);        \
+		if ((y1) < th->dirty_tl.y) th->dirty_tl.y =    \
+			MAX((y1), (vis)->gc->cliptl.y);        \
+		if ((x2) > th->dirty_br.x) th->dirty_br.x =    \
+			MIN((x2), (vis)->gc->clipbr.x);        \
+		if ((y2) > th->dirty_br.y) th->dirty_br.y =    \
+			MIN((y2), (vis)->gc->clipbr.y);        \
 	} while (0)
 
 
@@ -114,18 +121,16 @@ typedef struct trueemu_blits
 
 typedef struct trueemu_hook
 {
-	ggi_visual_t parent;
-
 	int flags;
-	int parent_gt;
-	int mode;	/* dither & palette mode */
 
-	ggi_color *colormap;
+	ggi_visual_t parent;
+	ggi_mode mode;
 
 	/* framebuffer */
 
 	void *fb_ptr;
 	long  fb_size;
+	long  frame_size;
 	
 	/* 2D operations on memory buffer */
 
@@ -152,24 +157,31 @@ typedef struct trueemu_hook
 
 	uint8 (* T)[4];		/* actually [32768][4] */
 	
+	/* mansync info */
+
+	ggi_mutex flush_lock;
+	_ggi_opmansync *opmansync;
+
 } TrueemuHook;
 
+#define TRUEEMU_PRIV(vis)  ((TrueemuHook *) LIBGGI_PRIVATE(vis))
 
-/* modes */
 
-#define TRUEEMU_M_DITHER_0	0x0001
-#define TRUEEMU_M_DITHER_2	0x0002
-#define TRUEEMU_M_DITHER_4	0x0004
+/* flags */
 
-#define TRUEEMU_M_RGB		0x0010
-#define TRUEEMU_M_CUBE		0x0020
-#define TRUEEMU_M_PASTEL	0x0040
+#define TRUEEMU_F_DITHER_0	0x0001
+#define TRUEEMU_F_DITHER_2	0x0002
+#define TRUEEMU_F_DITHER_4	0x0004
+
+#define TRUEEMU_F_RGB		0x0010
+#define TRUEEMU_F_CUBE		0x0020
+#define TRUEEMU_F_PASTEL	0x0040
 
 #define TE_DITHER_MASK  \
-	(TRUEEMU_M_DITHER_0 | TRUEEMU_M_DITHER_2 | TRUEEMU_M_DITHER_4)
+	(TRUEEMU_F_DITHER_0 | TRUEEMU_F_DITHER_2 | TRUEEMU_F_DITHER_4)
 
 #define TE_PALETTE_MASK  \
-	(TRUEEMU_M_RGB | TRUEEMU_M_CUBE | TRUEEMU_M_PASTEL)
+	(TRUEEMU_F_RGB | TRUEEMU_F_CUBE | TRUEEMU_F_PASTEL)
 
 /* The meaning of the various modes:
  *
@@ -195,15 +207,10 @@ typedef struct trueemu_hook
  */
 
 
-/* flags */
-
-#define TRUEEMU_F_PASSTHRU  0x0001    /* parent depth == child depth */
-
-
 /* blitter tables */
 
-extern TrueemuBlits blit24_table;
-extern TrueemuBlits blit32_table;
+extern TrueemuBlits _ggi_trueemu_blit24_table;
+extern TrueemuBlits _ggi_trueemu_blit32_table;
 
 
 /****************************************************
@@ -213,25 +220,32 @@ extern TrueemuBlits blit32_table;
  ****************************************************/
  
   
-extern int trueemuOpen(ggi_visual *vis);
-extern int trueemuClose(ggi_visual *vis);
-extern int trueemuUpdate(ggi_visual*vis, int x, int y, int w, int h);
-extern int trueemuFlush(ggi_visual*vis);
-extern int trueemuNewMode(ggi_visual *vis);
+extern int _ggi_trueemu_Open(ggi_visual *vis);
+extern int _ggi_trueemu_Close(ggi_visual *vis);
+extern int _ggi_trueemu_Transfer(ggi_visual*vis, int x, int y, int w, int h);
+extern int _ggi_trueemu_Flush(ggi_visual*vis);
+extern int _ggi_trueemu_NewMode(ggi_visual *vis);
 
-/* Prototypes
- */  
 
-ggifunc_seteventmask	GGIseteventmask;
+/****************************************************
+ **
+ **  TrueEmu internal interfaces
+ **
+ ****************************************************/
+ 
 
 ggifunc_getmode		GGI_trueemu_getmode;
 ggifunc_setmode		GGI_trueemu_setmode;
 ggifunc_checkmode	GGI_trueemu_checkmode;
+ggifunc_resetmode	GGI_trueemu_resetmode;
 ggifunc_getapi		GGI_trueemu_getapi;
 ggifunc_flush		GGI_trueemu_flush;
 ggifunc_setflags	GGI_trueemu_setflags;
+
 ggifunc_eventpoll	GGI_trueemu_eventpoll;
 ggifunc_eventread	GGI_trueemu_eventread;
+ggifunc_seteventmask	GGIseteventmask;
+
 ggifunc_drawpixel_nc	GGI_trueemu_drawpixel_nc;
 ggifunc_drawpixel	GGI_trueemu_drawpixel;
 ggifunc_drawhline_nc	GGI_trueemu_drawhline_nc;
@@ -239,6 +253,7 @@ ggifunc_drawhline	GGI_trueemu_drawhline;
 ggifunc_drawvline_nc	GGI_trueemu_drawvline_nc;
 ggifunc_drawvline	GGI_trueemu_drawvline;
 ggifunc_drawline	GGI_trueemu_drawline;
+
 ggifunc_putc		GGI_trueemu_putc;
 ggifunc_putpixel_nc	GGI_trueemu_putpixel_nc;
 ggifunc_putpixel	GGI_trueemu_putpixel;
@@ -250,5 +265,18 @@ ggifunc_copybox		GGI_trueemu_copybox;
 ggifunc_crossblit	GGI_trueemu_crossblit;
 ggifunc_fillscreen	GGI_trueemu_fillscreen;
 ggifunc_setorigin	GGI_trueemu_setorigin;
+
+ggifunc_setdisplayframe	GGI_trueemu_setdisplayframe;
+ggifunc_setreadframe	GGI_trueemu_setreadframe;
+ggifunc_setwriteframe	GGI_trueemu_setwriteframe;
+
+
+#define MANSYNC_init(vis)    TRUEEMU_PRIV(vis)->opmansync->init(vis)
+#define MANSYNC_deinit(vis)  TRUEEMU_PRIV(vis)->opmansync->deinit(vis)
+#define MANSYNC_start(vis)   TRUEEMU_PRIV(vis)->opmansync->start(vis)
+#define MANSYNC_stop(vis)    TRUEEMU_PRIV(vis)->opmansync->stop(vis)
+#define MANSYNC_ignore(vis)  TRUEEMU_PRIV(vis)->opmansync->ignore(vis)
+#define MANSYNC_cont(vis)    TRUEEMU_PRIV(vis)->opmansync->cont(vis)
+
 
 #endif  /* _DISPLAY_TRUEEMU_H */
