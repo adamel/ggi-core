@@ -20,6 +20,7 @@
 
    USAGE:  inputdump  [ --mode <mode> ]  [ --target <target> ]
                       [ --input <input> ]  [ --long ]  [ --short ]
+                      [ --no-pmove ]
 
 ******************************************************************************
 */
@@ -712,6 +713,7 @@ static void usage(void)
 		"    -i --input     <input spec>\n"
 		"    -s --short\n"
 		"    -l --long\n"
+		"    -p --no-pmove\n"
 		"    -h --help\n\n");
 }
 
