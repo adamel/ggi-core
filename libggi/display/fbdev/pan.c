@@ -37,7 +37,7 @@
 
 int GGI_fbdev_setorigin(ggi_visual *vis, int x, int y)
 {
-	ggi_fbdev_priv *priv = LIBGGI_PRIVATE(vis);
+	ggi_fbdev_priv *priv = FBDEV_PRIV(vis);
 	int max_x = LIBGGI_VIRTX(vis) - LIBGGI_X(vis);
 	int max_y = LIBGGI_VIRTY(vis) - LIBGGI_Y(vis);
 	int err = 0;
