@@ -1,9 +1,17 @@
+1999-02-12 Marcus Sundberg [marcus@ggi-project.org]
+
+	* programs/util/monitest/Makefile.am, programs/util/monitest/monitest.c, programs/util/monitest/kgitune.c, programs/util/monitest/kgitune.h:
+	Added code to tune the timings of the KGIcon generic monitor driver.
+	Not very functional yet though.
+
 1999-02-11 Andreas Beck [becka@ggi-project.org]
-	* libggi/include/ggi/internal/dlprotos.h added to files to install.
+
+	* libggi/include/ggi/internal/Makefile.am:
+	Added dlprotos.h to installed headers.
 
 1999-02-11 Marcus Sundberg [marcus@ggi-project.org]
 
-	* programs/util/Makefile.am, programs/util/inputdump.c, programs/util/giik2str.c
+	* programs/util/Makefile.am, programs/util/inputdump.c, programs/util/giik2str.c:
 	Made inputdump print strings instead of numeric values for key labels
 	and syms.
 
