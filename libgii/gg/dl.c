@@ -30,6 +30,7 @@
 #include <string.h>
 
 #include <ggi/gg.h>
+#include <ggi/internal/gg_debug.h>
 
  
 gg_module ggLoadModule(const char *filename, int flags)
@@ -44,7 +45,7 @@ gg_module ggLoadModule(const char *filename, int flags)
 	if (ret == NULL) {
 		const char *err = GGDLERROR();
 		if (err != NULL) {
-			ggDPrintf(1, "LibGG", "unable to open lib: %s\n", err);
+			GGDPRINT_BNDL("unable to open lib: %s\n", err);
 		}
 	}
 	
