@@ -92,16 +92,16 @@ if test "$ac_cv_type_intptr_t" = "yes"; then
   AC_SUBST(INTPTR_T, [intptr_t])
 else
   if test "$ac_cv_sizeof_void_p" = "1"; then
-    AC_SUBST(INTPTR_T, [signed $GGI_8])
+    AC_SUBST(INTPTR_T, ["signed $GGI_8"])
   fi
   if test "$ac_cv_sizeof_void_p" = "2"; then
-    AC_SUBST(INTPTR_T, [signed $GGI_16])
+    AC_SUBST(INTPTR_T, ["signed $GGI_16"])
   fi
   if test "$ac_cv_sizeof_void_p" = "4"; then
-    AC_SUBST(INTPTR_T, [signed $GGI_32])
+    AC_SUBST(INTPTR_T, ["signed $GGI_32"])
   fi
   if test "$ac_cv_sizeof_void_p" = "8"; then
-    AC_SUBST(INTPTR_T, [signed $GGI_64])
+    AC_SUBST(INTPTR_T, ["signed $GGI_64"])
   fi
 fi
 
@@ -109,16 +109,16 @@ if test "$ac_cv_type_uintptr_t" = "yes"; then
   AC_SUBST(UINTPTR_T, [uintptr_t])
 else
   if test "$ac_cv_sizeof_void_p" = "1"; then
-    AC_SUBST(UINTPTR_T, [unsigned $GGI_8])
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_8"])
   fi
   if test "$ac_cv_sizeof_void_p" = "2"; then
-    AC_SUBST(UINTPTR_T, [unsigned $GGI_16])
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_16"])
   fi
   if test "$ac_cv_sizeof_void_p" = "4"; then
-    AC_SUBST(UINTPTR_T, [unsigned $GGI_32])
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_32"])
   fi
   if test "$ac_cv_sizeof_void_p" = "8"; then
-    AC_SUBST(UINTPTR_T, [unsigned $GGI_64])
+    AC_SUBST(UINTPTR_T, ["unsigned $GGI_64"])
   fi
 fi
 
