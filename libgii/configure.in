@@ -991,6 +991,9 @@ include/ggi/input/Makefile
 include/ggi/internal/Makefile
 doc/Makefile
 doc/man/Makefile
+regress/Makefile
+regress/gg/Makefile
+regress/gii/Makefile
 m4/Makefile
 libgii.conf
 dist/Makefile
