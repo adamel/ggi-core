@@ -86,8 +86,7 @@ static int _GIIstdgetselectfd(struct gii_input *vis, fd_set *readfds)
 static gii_ev_queue *_giiEvQueueSetup(gii_input *inp, int type)
 {
 	if (inp->queue->queues[type] == NULL) {
-		gii_ev_queue *qp = (gii_ev_queue *) malloc(sizeof(gii_ev_queue));
-		DPRINT_EVENTS("_giiEvQueueSetup(%p, %d) malloc failed\n", inp, type);
+		gii_ev_queue *qp = _ggi_malloc(sizeof(gii_ev_queue));
 		memset(qp, 0, sizeof(gii_ev_queue));
 		inp->queue->queues[type] = qp;
 	}
@@ -449,8 +448,8 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 {
 	DPRINT_LIBS("giiJoinInputs called for %p and %p.\n",inp,inp2);
 
+	if (!inp)  return inp2;
 	if (!inp2) return inp;
-	if (!inp)  return inp2;	/* This shouldn't happen, but ... */
 
 	_giiEvQueueDestroy(inp2);	/* Destroy inp2 queue */
 	_giiSetQueue(inp2,inp->queue);	/* Set inp queue instead */
@@ -741,4 +740,24 @@ int giiEventSend(struct gii_input *inp, gii_event *event)
 
 	} while(curr != inp);	/* looped through once. */
 	return _giiEvQueueAdd(inp, event);
+}
+
+void giiPanic(char *format, ...)
+{
+	fprintf(stderr, "%s", format);
+	fflush(stderr);
+
+	while(giiExit() > 0);	/* kill all instances ! */
+	exit(1);
+}
+
+void *_gii_malloc(size_t size)
+{
+	void *mem = calloc(1, size);
+	
+	if (mem == NULL) {
+		giiPanic("libgii: Out of memory !!\n");
+	}
+
+	return mem;
 }

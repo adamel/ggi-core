@@ -98,6 +98,7 @@ typedef struct gii_dlhandle {
 /* Internal API calls
  */
 
-void 			*_gii_malloc(size_t size);
+void *_gii_malloc(size_t size);
+void giiPanic(char *format, ...);
 
 #endif /* _GGI_INTERNAL_GII_H */
