@@ -458,7 +458,6 @@ int GGIdlinit(ggi_visual *vis, const char *args, void *argptr)
 	}
 	
 	/* now open the framebuffer device */
-	strdup("/dev/fb0");
 	if (*devicename != '\0') {
 		LIBGGI_FD(vis) = open(devicename, O_RDWR);
 	} else {
