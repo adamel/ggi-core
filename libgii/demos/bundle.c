@@ -14,7 +14,7 @@ int main(int ac, char **av) {
 		return 0;
 	}
 	
-	bundle = ggGetBundle(av[1], 0);
+	bundle = ggLoadBundle(av[1]);
 	if (bundle == NULL) {
 		printf("ggGetBundle(\"%s\") failed.\n", av[1]);
 		ggExit();
@@ -22,11 +22,11 @@ int main(int ac, char **av) {
 	}
 	
 	for(i=2;i<ac;i++) {
-		addr = ggBundleLookup(bundle, av[i]);
+		addr = ggSearchBundle(bundle, av[i]);
 		printf("%s : %p\n", av[i], addr);
 	}
 	
-	ggDropBundle(bundle);
+	ggFreeBundle(bundle);
 	ggExit();
 	return 0;
 }

@@ -36,13 +36,26 @@
 #include <string.h>
 
 
+static char * _builtin = "/!builtin:gii";
+static char * _prefix  = "GIIdlinit_";
+
 static void _findBundleAndSymbolFor(const char *name, const char *version,
 				    char ** location, char ** symbol) {
+	
+	int l;
 	*location = NULL;
 	*symbol   = NULL;
 	
-	/* parse config file and look for the correct module location */
+	l = strlen(name) + strlen(_prefix);
 	
+	*symbol = malloc(l+1);
+	
+        /* parse config file and look for the correct module location */
+	/* XXX */
+	
+	*location = strdup(_builtin);
+	strncpy(*symbol, _prefix, l);
+	strncat(*symbol, name,    l);
 }
 
 /* Open the dynamic libary requested */
@@ -52,6 +65,8 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	
 	char * location;
 	char * hooksym;
+
+	hp = NULL;
 	
 	GIIDPRINT_LIBS("_giiLoadDL(\"%s\",\"%s\") called \n", name,
 		       version ? version : "(NULL)");
@@ -60,16 +75,18 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	
 	_findBundleAndSymbolFor(name, version, &location, &hooksym);
 	
-	if(location == NULL)
-		return NULL;
+	if(location == NULL || hooksym == NULL)
+		goto bailout;
 	
-	/* 2) load the bundle */
+	GIIDPRINT_LIBS("location=%s symbol=%s\n", location, hooksym);
+	
+        /* 2) load the bundle */
 	
 	hand.handle = ggLoadBundle(location);
 	
 	GIIDPRINT_LIBS("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
-		return NULL;
+		goto bailout;
 	
 	/* 3) get the hook function; */
 	
@@ -79,12 +96,16 @@ gii_dlhandle *_giiLoadDL(const char *name, const char *version)
 	
 	if (hand.init == NULL ||
 	    (hp = (gii_dlhandle *) malloc(sizeof(gii_dlhandle))) == NULL) {
-		ggFreeBundle(hand.handle);
-		return NULL;
+		goto bailout;
 	}
 	
 	memcpy(hp, &hand, sizeof(gii_dlhandle));
-	
+	goto end;
+bailout:
+	if (hand.handle) ggFreeBundle(hand.handle);
+end:
+	if(location) free(location);
+	if(hooksym) free(hooksym);
 	return hp;
 }
 

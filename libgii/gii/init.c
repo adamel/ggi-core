@@ -132,6 +132,7 @@ int giiInit(void)
 	}
 	sprintf(conffile, "%s%c%s",
 		giiGetConfDir(), CHAR_DIRDELIM,	GIICONFFILE);
+	/* XXX no more config file for now
 	err = ggLoadConfig(conffile, &_giiconfhandle);
 	if (err != GGI_OK) {
 		fprintf(stderr, "LibGII: fatal error - could not load %s\n",
@@ -140,7 +141,7 @@ int giiInit(void)
 		goto out_destroy_global;
 	}
 	free(conffile);
-
+	*/
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL) {
 		_giiDebugSync = 1;
@@ -186,8 +187,9 @@ int giiExit(void)
 	GIIDPRINT_CORE("giiExit: really destroying.\n");
 	
 	_giiExitBuiltins();
-	
+	/*
 	ggFreeConfig(_giiconfhandle);
+	*/
 	ggLockDestroy(_gii_global_lock);
 	ggLockDestroy(_gii_safe_lock);
 	ggLockDestroy(_gii_event_lock);

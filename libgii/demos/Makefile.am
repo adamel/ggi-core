@@ -1,6 +1,5 @@
 EXTRA_PROGRAMS = mhub xsendbut
 bin_PROGRAMS = @DEMOS@
-man_MANS = mhub.1
 noinst_PROGRAMS = demo inputinfo filter cpuinfo tasksched bundle
 
 INCLUDES = -I${top_srcdir}/include -I${top_builddir}/include \
