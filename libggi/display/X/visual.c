@@ -92,7 +92,13 @@ static int GGIclose(ggi_visual *vis, struct ggi_dlhandle *dlh)
 {
 	ggi_x_priv *priv = LIBGGI_PRIVATE(vis);
 
-	if (priv->xwin.x.cmap) XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
+	if (priv->xwin.x.cmap) {
+		if (priv->xwin.wintype == GGIX_ROOT)
+		  XSetWindowColormap(priv->xwin.x.display, priv->xwin.window,
+				     DefaultColormap(priv->xwin.x.display,
+						     priv->xwin.x.screen));
+		XFreeColormap(priv->xwin.x.display, priv->xwin.x.cmap);
+	}
 	_GGI_X_freedbs(vis, priv);
 	if (priv->xwin.x.gc) XFreeGC(priv->xwin.x.display, priv->xwin.x.gc);
 	if (priv->xwin.window && priv->xwin.wintype == GGIX_NORMAL) {
