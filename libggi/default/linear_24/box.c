@@ -52,7 +52,7 @@ int GGI_lin24_drawbox(ggi_visual *vis, int origx, int y, int origw, int h)
 	linediff = LIBGGI_FB_W_STRIDE(vis) - origw*3;
 
 	while (h) {
-		int x = origx;
+		int x = origx+y*LIBGGI_FB_W_STRIDE(vis);
 		int w = origw;
 		while ((x & 3)) {
 			*dest8++ = colp[0];
