@@ -1,3 +1,16 @@
+1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
+
+	* acinclude.m4:
+	Use $extra_includes in CPPFLAGS.
+
+	* configure.in:
+	Added --with-uninst-gii option.
+	Rearranged some options so the important ones are more visible.
+	Usage of $extra_includes in CPPFLAGS moved to GGI_EXTRA_PATHS.
+
+	* ltconfig:
+	Default deplibs_check_method to 'pass_all.'
+
 1999-03-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* display/fbdev/*.c, include/ggi/display/fbdev.h:
