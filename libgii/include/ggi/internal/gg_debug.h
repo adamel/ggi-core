@@ -3,7 +3,7 @@
 
    LibGG debugging macros
 
-   Copyright (C) 2004      Eric Faurot          [eric.faurot@info.unicaen.fr]
+   Copyright (C) 2004      Eric Faurot          [eric.faurot@gmail.com]
    Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
@@ -29,83 +29,28 @@
 #ifndef _GGI_INTERNAL_GG_DEBUG_H
 #define _GGI_INTERNAL_GG_DEBUG_H
 
-#include <stdio.h>
-#include <stdarg.h>
-#include <ggi/system.h>
-#include <ggi/gg.h>
 #include <ggi/gg-defs.h>
+#include <ggi/internal/debug_macros.h>
 
+#define DEBUG_ISSYNC   (_ggDebug&DEBUG_SYNC)
 
-__BEGIN_DECLS
-
-/* Exported variables */
-GGAPIVAR uint32 _ggDebug;
-
-__END_DECLS
-
-/* Debugging types
- * bit 0 is reserved! */
-
-#define GGDEBUG_CORE		(1<<1)	/*   2 */
-#define GGDEBUG_MISC		(1<<5)	/*  32 */
-#define GGDEBUG_LOCK		(1<<6)	/*  64 */
-#define GGDEBUG_TASK		(1<<7)	/* 128 */
-#define GGDEBUG_BNDL		(1<<8)	/* 256 */
-
-#define GGDEBUG_ALL	 0x7fffffff
-#define GGDEBUG_SYNC	 0x80000000
-
-#define GGDEBUG_ISSYNC  (_ggDebug&GGDEBUG_SYNC)
-
-#ifdef __GNUC__
-
-#ifdef DEBUG
-#define GGDPRINT(args...)      if (_ggDebug&GGDEBUG_ALL)  ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_CORE(args...) if (_ggDebug&GGDEBUG_CORE) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_MISC(args...) if (_ggDebug&GGDEBUG_MISC) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_LOCK(args...) if (_ggDebug&GGDEBUG_LOCK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_TASK(args...) if (_ggDebug&GGDEBUG_TASK) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-#define GGDPRINT_BNDL(args...) if (_ggDebug&GGDEBUG_BNDL) ggDPrintf(GGDEBUG_ISSYNC,"LibGG",args)
-
-#else /* DEBUG */
-#define GGDPRINT(form, args...)       do{}while(0)
-#define GGDPRINT_CORE(form, args...)  do{}while(0)
-#define GGDPRINT_MISC(form, args...)  do{}while(0)
-#define GGDPRINT_LOCK(form, args...)  do{}while(0)
-#define GGDPRINT_TASK(form, args...)  do{}while(0)
-#define GGDPRINT_BNDL(form, args...)  do{}while(0)
-#endif /* DEBUG */
-
-#else /* __GNUC__ */
+#define DEBUG_CORE     (1<<1)	/*   2 */
+#define DEBUG_MISC     (1<<2)	/*   4 */
+#define DEBUG_LOCK     (1<<3)	/*   8 */
+#define DEBUG_TASK     (1<<4)	/*  16 */
+#define DEBUG_BNDL     (1<<5)	/*  32 */
 
 __BEGIN_DECLS
 
-#ifdef DEBUG
-#define GGDPRINTIF(mask) do {                   \
-    if (_ggDebug & mask) {                      \
-	    va_list args;                       \
-	    fprintf(stderr, "LibGG: ");         \
-	    va_start(args, form);               \
-	    vfprintf(stderr, form, args);       \
-	    va_end(args);                       \
-	    if (GGDEBUG_ISSYNC) fflush(stderr); \
-    }                                           \
-} while(0)
-#else
-#define GGDPRINTIF(mask)  do{}while(0)
-#endif
+GGAPIVAR uint32   _ggDebug;
 
-static inline void GGDPRINT(const char *form,...)      { GGDPRINTIF(GGDEBUG_ALL);  }
-static inline void GGDPRINT_CORE(const char *form,...) { GGDPRINTIF(GGDEBUG_CORE); }
-static inline void GGDPRINT_MISC(const char *form,...) { GGDPRINTIF(GGDEBUG_MISC); }
-static inline void GGDPRINT_LOCK(const char *form,...) { GGDPRINTIF(GGDEBUG_LOCK); }
-static inline void GGDPRINT_TASK(const char *form,...) { GGDPRINTIF(GGDEBUG_TASK); }
-static inline void GGDPRINT_BNDL(const char *form,...) { GGDPRINTIF(GGDEBUG_BNDL); }
-
-#undef GGDPRINTIF
+static inline void DPRINT(const char *form,...)      { DPRINTIF(_ggDebug,DEBUG_ALL);  }
+static inline void DPRINT_CORE(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_CORE); }
+static inline void DPRINT_MISC(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_MISC); }
+static inline void DPRINT_LOCK(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_LOCK); }
+static inline void DPRINT_TASK(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_TASK); }
+static inline void DPRINT_BNDL(const char *form,...) { DPRINTIF(_ggDebug,DEBUG_BNDL); }
 
 __END_DECLS
-
-#endif /* __GNUC__ */
 
 #endif /* _GGI_INTERNAL_GG_DEBUG_H */
