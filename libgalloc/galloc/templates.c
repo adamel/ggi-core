@@ -374,14 +374,20 @@ static inline void reset_reqres(ggiGA_resource_list origreqlist,
 }	/* reset_reqres */
 
 
+/* The state and target-private state also need to be reset when the
+ * list is about to be retraversed.
+ */
 static void reset_state(ggi_visual_t vis, struct ggiGA_template_state *state,
-                        void *privstate)
+			void *privstate)
 {
 	if (LIBGGI_GALLOCEXT(vis)->reset_privstate &&
-	    !(LIBGGI_GALLOCEXT(vis)->reset_privstate(vis, state, privstate)))
+		LIBGGI_GALLOCEXT(vis)->reset_privstate(vis, state, privstate))
 	{
 		return;
 	}	/* if */
+
+	state->mode = NULL;
+	return;
 }	/* reset_state */
 
 
@@ -834,6 +840,11 @@ tmp1, compound, taghead, tmp2, state, privstate)
 
 
 			fprintf(stderr, "rolling back to %p\n", tmp2);
+			if (at_farthest)  {
+				/* Take a snapshot for the result */
+				ggiGACopyList(reqlist, &reslist);
+			}	/* if */
+
 			tmp1 = tmp2;
 			at_farthest = 0;
 			if (tmp2 != NULL) {
@@ -929,7 +940,6 @@ tmp1, compound, taghead, tmp2, state, privstate)
 	}	/* while */
 
  out_noresult:
-
 	do {
 		char *foo = NULL;
 		ggiGAanprintf(vis, reslist, (size_t)9000, "", &foo);
@@ -1212,6 +1222,8 @@ int ggiGARelease_template(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 
 
 
+
+
 /* Default functions for callbacks implementing lowest common denominator */
 
 /* The match function performs a basic type/bounds checking of the resource,
@@ -1239,247 +1251,95 @@ int ggiGA_default_match(CALLBACK_ARGS)
 }	/* ggiGA_default_match */
 
 
+#define _GA_TEMPLATES_INITVARS(subtype)			\
+	res_c = res->next; has_c = has->next;		\
+	res_c_p = res_p = res->props;			\
+	res_c_sp = res_sp = &(res_p->sub.subtype);	\
+	has_c_p = has_p = has->props;			\
+	has_c_sp = has_sp = &(has_p->sub.subtype);	\
+	if (ggiGAIsCap(res->next)) {			\
+		res_c = res->next;			\
+		res_c_p = res_c->props;			\
+		res_c_sp = &(res_c_p->sub.subtype);	\
+	}						\
+	if (ggiGAIsCap(has->next)) {			\
+		has_c = has->next;			\
+		has_c_p = has_c->props;			\
+		has_c_sp = &(has_c_p->sub.subtype);	\
+	}
+
 /* The precheck callback checks values for basic compatibility,
  * and does send back suggestions... so, it picks up where the
  * match callback left off.  We know that any resource that gets 
  * to the precheck callback has succeeded the match callback.
  * However, we are still only checking for basic incompatibility,
  * so the availability of storage (or other allocatable quantities) 
- * are not checked, and the callback should not consider data from
- * other resources in the list (because do_fit has not yet been called.)
+ * are not checked.
  */
 
 static int ggiGA_default_motor_precheck (CALLBACK_ARGS)
 {
-	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
-		DEBUG_INFO);
-	return 0;
+	ggiGA_resource_handle res_c = NULL;
+	ggiGA_resource_handle has_c = NULL;
+	struct ggiGA_resource_props *res_p, *has_p, *res_c_p, *has_c_p;
+	struct ggiGA_motor_props *res_sp, *has_sp, *res_c_sp, *has_c_sp;
+	int rc;
+
+	if (ggiGAMotorCapSanity(res) != GALLOC_OK) {
+		return GALLOC_EFAILED;
+	}	/* if */
+
+	_GA_TEMPLATES_INITVARS(motor);
+
+	rc = 0;
+
+	rc = _ga_cmp_qty(res_p, res_c_p, has_p, has_c_p, rc);
+	rc = _ga_cmp_storage(res_p, res_c_p, has_p, has_c_p, rc);
+
+	return rc;
 }	/* ggiGA_default_motor_precheck */
 
 
 static int ggiGA_default_carb_precheck(CALLBACK_ARGS)
 {
-	fprintf(stderr, "fixme: %s:%s:%d: not yet implemented\n",
-		DEBUG_INFO);
-	return 0;
+	ggiGA_resource_handle res_c = NULL;
+	ggiGA_resource_handle has_c = NULL;
+	struct ggiGA_resource_props *res_p, *has_p, *res_c_p, *has_c_p;
+	struct ggiGA_carb_props *res_sp, *has_sp, *res_c_sp, *has_c_sp;
+
+	if (ggiGACarbCapSanity(res) != GALLOC_OK) {
+		return GALLOC_EFAILED;
+	}	/* if */
+
+	_GA_TEMPLATES_INITVARS(carb);
+
+        return 0;
 }	/* ggiGA_default_carb_precheck */
 
 
-static int ggiGA_default_tank_precheck (CALLBACK_ARGS)
+static int ggiGA_default_tank_precheck(CALLBACK_ARGS)
 {
 	ggiGA_resource_handle res_c = NULL;
 	ggiGA_resource_handle has_c = NULL;
 	struct ggiGA_resource_props *res_p, *has_p, *res_c_p, *has_c_p;
 	struct ggiGA_tank_props *res_sp, *has_sp, *res_c_sp, *has_c_sp;
-	int failed, altered;
-	enum ggiGA_storage_type storage_mask_res, storage_mask_has;
-	enum ggiGA_storage_type storage_mask;
 
-	res_p = res->props; res_sp = &(res_p->sub.tank);
-	has_p = has->props; has_sp = &(has_p->sub.tank);
-
+	if (ggiGATankCapSanity(res) != GALLOC_OK) {
+		return GALLOC_EFAILED;
+	}	/* if */
+        
 	if (ggiGAIsCap(res->next)) {
-		if (ggiGATankCapSanity(res) != GALLOC_OK) 
+		if (ggiGATankCapSanity(res) != GALLOC_OK) {
 			return 4;
+		}	/* if */
+
 		res_c = res->next;
 		res_c_p = res_c->props; res_c_sp = &(res_c_p->sub.tank);
 	}	/* if */
 
-	if (ggiGAIsCap(has->next)) {
-		has_c = has->next;
-		has_c_p = has_c->props; has_c_sp = &(has_c_p->sub.tank);
-	}	/* if */
-	
-	failed = altered = 0;
+	_GA_TEMPLATES_INITVARS(tank);
 
-	if ((res_c == NULL) && (has_c == NULL)) goto nocaps;
-	if ((res_c != NULL) && (has_c != NULL)) goto bothcaps;
-	if ((res_c != NULL) && (has_c == NULL)) goto rescap;
-	if ((res_c == NULL) && (has_c != NULL)) goto hascap;
-
- nocaps:
-	/* Compare graphtype with haslist */
-	if (!(res_sp->gt & GT_DEPTH_MASK)) {
-		if (has_sp->gt & GT_DEPTH_MASK) altered = 1;
-		res_sp->gt |= has_sp->gt & GT_DEPTH_MASK;
-	}	/* if */
-
-	failed |= (has_sp->gt & GT_DEPTH_MASK) && 
-	  ((res_sp->gt & GT_DEPTH_MASK) != (has_sp->gt & GT_DEPTH_MASK));
-		
-	fprintf(stderr, "Aa failed = %i altered = %i gth = %x gtr = %x\n", failed, altered, has_sp->gt, res_sp->gt);
-
-	if (failed) { 
-		altered = 1;
-		res_sp->gt &= ~GT_DEPTH_MASK;
-		res_sp->gt |= has_sp->gt & GT_DEPTH_MASK;
-	}	/* if */
-	
-	if (!(res_sp->gt & GT_SCHEME_MASK)) {
-		if (has_sp->gt & GT_SCHEME_MASK) altered = 1;
-		res_sp->gt |= has_sp->gt & GT_SCHEME_MASK;
-	}	/* if */
-
-	failed |= (has_sp->gt & GT_SCHEME_MASK) &&
-	  ((res_sp->gt & GT_SCHEME_MASK) != (has_sp->gt & GT_SCHEME_MASK));
-	if (failed) { 
-		altered = 1;
-		res_sp->gt &= ~GT_SCHEME_MASK;
-		res_sp->gt |= has_sp->gt & GT_SCHEME_MASK;
-	}	/* if */
-
-	if (!(res_sp->gt & GT_SUBSCHEME_MASK)) {
-		if (has_sp->gt & GT_SUBSCHEME_MASK) altered = 1;
-		res_sp->gt |= has_sp->gt & GT_SUBSCHEME_MASK;
-	}	/* if */
-
-	failed |= (has_sp->gt & GT_SUBSCHEME_MASK) &&
-	  ((res_sp->gt & GT_SUBSCHEME_MASK) != 
-	   (has_sp->gt & GT_SUBSCHEME_MASK));
-	if (failed) {
-		altered = 1;
-		res_sp->gt &= ~GT_SUBSCHEME_MASK;
-		res_sp->gt |= has_sp->gt & GT_SUBSCHEME_MASK;
-	}	/* if */
-
-	if (!(res_sp->gt & GT_SIZE_MASK)) {
-		if (has_sp->gt & GT_SIZE_MASK) altered = 1;
-		res_sp->gt |= has_sp->gt & GT_SIZE_MASK;
-	}	/* if */
-
-	failed |= (has_sp->gt & GT_SIZE_MASK) &&
-	  ((res_sp->gt & GT_SIZE_MASK) != (has_sp->gt & GT_SIZE_MASK));
-	if (failed) {
-		altered = 1;
-		res_sp->gt &= ~GT_SIZE_MASK;
-		res_sp->gt |= has_sp->gt & GT_SIZE_MASK;
-	}	/* if */
-
-	/* Compare quantity with haslist */
-	if (res_p->qty == GGI_AUTO) {
-		if (has_p->qty) altered = 1;
-		res_p->qty = has_p->qty;
-	}	/* if */
-
-	failed |= (has_p->qty != GGI_AUTO) && (res_p->qty != has_p->qty);
-	if (failed) {
-		altered = 1;
-		res_p->qty = has_p->qty;
-	}	/* if */
-
-	/* Compare geometry with haslist */
-	if (res_p->size.area.x == GGI_AUTO) {
-		if (has_p->size.area.x) altered = 1;
-		res_p->size.area.x = has_p->size.area.x;
-	}	/* if */
-
-	failed |= (has_p->size.area.x != GGI_AUTO) && 
-	  (res_p->size.area.x != has_p->size.area.x);
-	if (failed) { 
-		altered = 1;
-		res_p->size.area.x = has_p->size.area.x;
-	}	/* if */
-
-	if (res_p->size.area.y == GGI_AUTO) {
-		if (has_p->size.area.y) altered = 1;
-		res_p->size.area.y = has_p->size.area.y;
-	}	/* if */
-
-	failed |= (has_p->size.area.y != GGI_AUTO) &&
-	  (res_p->size.area.y != has_p->size.area.y);
-	if (failed) {
-		altered = 1;
-		res_p->size.area.y = has_p->size.area.y;
-	}	/* if */
-
-	/* Compare storage type with haslist */
-	storage_mask_has = ~(has_p->storage_ok ^ has_p->storage_need);
-	if (res_p->storage_ok == GA_STORAGE_DONTCARE) {
-		enum ggiGA_storage_type oldok, oldneed;
-		
-		oldok = res_p->storage_ok;
-		oldneed = res_p->storage_need;
-
-		/* Nuance: In has, storage_ok:n = 0, storage_need:n = 1 never 
-		 * happens (forbidden combination.)
-		 */
-		res_p->storage_ok    = has_p->storage_ok;
-		res_p->storage_need &= ~storage_mask_has;
-		res_p->storage_need |= storage_mask_has & has_p->storage_need;
-		res_p->storage_ok   ^= res_p->storage_need & ~storage_mask_has;
-
-		if (oldok != res_p->storage_ok) altered = 1;
-		if (oldneed != res_p->storage_need) altered = 1;
-	}	/* if */
-
-	storage_mask_res = ~(res_p->storage_ok ^ res_p->storage_need);
-	storage_mask = storage_mask_res & storage_mask_has;
-	if ((storage_mask & has_p->storage_ok) !=
-	    (storage_mask & res_p->storage_ok))
-	{
-		if (failed) {
-			altered = 1;
-			res_p->storage_ok   = has_p->storage_ok;
-			res_p->storage_need = has_p->storage_need;
-		}	/* if */
-		failed = 1;
-	} else {
-		enum ggiGA_storage_type oldok, oldneed;
-		
-		oldok = res_p->storage_ok;
-		oldneed = res_p->storage_need;
-
-		storage_mask = ~storage_mask_res & storage_mask_has;
-		res_p->storage_ok   &= ~storage_mask;
-		res_p->storage_need &= ~storage_mask;
-		res_p->storage_ok   |= storage_mask & has_p->storage_ok;
-		res_p->storage_need |= storage_mask & has_p->storage_ok;
-
-		if (oldneed != res_p->storage_need) altered = 1;
-		if (oldok != res_p->storage_ok) altered = 1;
-	}	/* if-else */
-
-	/* Compare storage snap with haslist. */
-	if (res_sp->buf_snap.area.x == GGI_AUTO) {
-		if (has_sp->buf_snap.area.x) altered = 1;
-		res_sp->buf_snap.area.x = has_sp->buf_snap.area.x;
-	}	/* if */
-
-	failed |= (has_sp->buf_snap.area.x != GGI_AUTO) && 
-	  (res_sp->buf_snap.area.x != has_sp->buf_snap.area.x);
-	if (failed) {
-		altered = 1;
-		res_sp->buf_snap.area.x = has_sp->buf_snap.area.x;
-	}	/* if */
-
-	if (res_sp->buf_snap.area.y == GGI_AUTO) {
-		if (has_sp->buf_snap.area.y) altered = 1;
-		res_sp->buf_snap.area.y = has_sp->buf_snap.area.y;
-	}	/* if */
-
-	failed |= (has_sp->buf_snap.area.y != GGI_AUTO) &&
-	  (res_sp->buf_snap.area.y != has_sp->buf_snap.area.y);
-	if (failed) {
-		altered = 1;
-		res_sp->buf_snap.area.y = has_sp->buf_snap.area.y;
-	}	/* if */
-
-	if (altered) ggiGAFlagModified(res);
-	if (failed) return(altered ? 2 : 4);
 	return 0;
-
- bothcaps:
-	fprintf(stderr, "fixme: %s:%s:%d: Cap code needs to be implemented\n",
-		DEBUG_INFO);
-	return 4;
- rescap:
-	fprintf(stderr, "fixme: %s:%s:%d: Cap code needs to be implemented\n",
-		DEBUG_INFO);
-	return 4;
- hascap:
-	fprintf(stderr, "fixme: %s:%s:%d: Cap code needs to be implemented\n",
-		DEBUG_INFO);
-	return 4;
 }	/* ggiGA_default_tank_precheck */
 
 
@@ -1623,16 +1483,43 @@ int ggiGA_default_check (CALLBACK_ARGS)
  * so targets should flag and handle this case on their own.  This
  * default behavior is subject to change, so doubly so.
  */
+int ggiGA_default_motor_uncheck(CALLBACK_ARGS)
+{
+	return 2;	/* Force full rerun */
+}	/* ggiGA_default_motor_uncheck */
+        
+                
+int ggiGA_default_carb_uncheck(CALLBACK_ARGS)
+{
+	return 2;	/* Force full rerun */
+}	/* ggiGA_default_carb_uncheck */
+
+ 
+int ggiGA_default_tank_uncheck(CALLBACK_ARGS)
+{
+	return 2;	/* Force full rerun */
+}	/* ggiGA_default_tank_uncheck */
+
+
 int ggiGA_default_uncheck (CALLBACK_ARGS)
 {
-	LIB_ASSERT(0 /* You probably don't want default uncheck callback */);
+	fprintf(stderr, "default uncheck %p\n", res);
 
 	if (ggiGAIsTagHead(res)) {
 		fprintf(stderr, "fixme: %s:%s:%d: Tag group heads not yet implemented\n",
 			DEBUG_INFO);
 	}	/* if */
 
-	return 3;
+	if (ggiGAIsMotor(res)) {
+		return ggiGA_default_motor_uncheck(CALLBACK_PASSARGS);
+	}	/* if */
+        
+	if (ggiGAIsCarb(res)) {
+		return ggiGA_default_carb_uncheck(CALLBACK_PASSARGS);
+	}	/* if */
+
+	return ggiGA_default_tank_uncheck(CALLBACK_PASSARGS);
+
 }	/* ggiGA_default_uncheck */
 
 
