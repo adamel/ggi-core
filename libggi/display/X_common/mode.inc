@@ -331,7 +331,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 		{xhook->XLibLock--;return -EAGAIN;}	/* FIXME use spinlocks here !*/
 	
 #ifdef GGI_X_TARGET
-	_GGI_mansync_ignore(vis);
+	MANSYNC_ignore(vis);
 #endif /* GGI_X_TARGET */
 
 	_GGIbasiccheck(vis,tm,&vinfo);
@@ -459,26 +459,15 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				break;
 			} else {
 				shmctl(xhook->shminfo[i].shmid, IPC_RMID, 0);
-				DPRINT("X: ShmAllDone.\n");
+				DPRINT("X: ShmImage #%d allocated.\n", i);
+				xhook->ximage_list[i] = xhook->ximage;
 			}
-
-			/* Set up directbuffer */
-			_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
-			LIBGGI_APPBUFS(vis)[i]->frame = i;
-			LIBGGI_APPBUFS(vis)[i]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-			LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write = fbaddr;
-			LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
-			LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
-				= xhook->ximage->bytes_per_line;
-			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
-
-			xhook->ximage_list[i] = xhook->ximage;
 		}
 	}
 
 	if (! xhook->have_shm)
 	{
-		for(i = 0; tm->frames; i++) {
+		for(i = 0; i < tm->frames; i++) {
 			fbaddr = (char *) malloc(tm->virt.x*tm->virt.y*vinfo.depth);
 			DPRINT("X: Buffer allocated %p.\n", fbaddr);
 
@@ -489,23 +478,23 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 				fbaddr,	/* data */
 				tm->virt.x,tm->virt.y, /* size */
 				8,	/* bitmap_pad*/
-				0 
-				);
-
-			/* Set up directbuffer */
-			_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
-			LIBGGI_APPBUFS(vis)[i]->frame = i;
-			LIBGGI_APPBUFS(vis)[i]->type = GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
-			LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write = fbaddr;
-			LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
-			LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
-				= xhook->ximage->bytes_per_line;
-			LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
-
+				0);
 			DPRINT("X: Image #%d allocated.\n", i);
 		}
 	}
-
+	/* Set up directbuffers */
+	for(i = 0; i < tm->frames; i++) {
+		_ggi_db_add_buffer(LIBGGI_APPLIST(vis), _ggi_db_get_new());
+		LIBGGI_APPBUFS(vis)[i]->frame = i;
+		LIBGGI_APPBUFS(vis)[i]->type
+			= GGI_DB_NORMAL | GGI_DB_SIMPLE_PLB;
+		LIBGGI_APPBUFS(vis)[i]->read = LIBGGI_APPBUFS(vis)[i]->write
+			= xhook->ximage_list[i]->data;
+		LIBGGI_APPBUFS(vis)[i]->layout = blPixelLinearBuffer;
+		LIBGGI_APPBUFS(vis)[i]->buffer.plb.stride
+			= xhook->ximage_list[i]->bytes_per_line;
+		LIBGGI_APPBUFS(vis)[i]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
+	}
 	xhook->ximage = xhook->ximage_list[0];
 
 #endif /* GGI_X_TARGET */
@@ -568,7 +557,7 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	xhook->XLibLock--;	/* FIXME Spinlocks ... */
 
 #ifdef GGI_X_TARGET
-	_GGI_mansync_cont(vis);
+	MANSYNC_cont(vis);
 #endif /* GGI_X_TARGET */
 
 	return _GGIdomode(vis);

@@ -1,12 +1,8 @@
 /* 
    Graphics library for GGI.
 
-   Copyright (C) 1995 Andreas Beck - becka@ggi-project.org
-   Copyright (C) 1997 Jason McMullan - jmcc@ggi-project.org
-
-   If you do any modifications, I would like you to send diffs to me
-   to allow for collecting a more and more complete set of drivers and
-   to improve existing ones.
+   Copyright (C) 1995 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Library General Public
@@ -28,9 +24,6 @@
 
 #include "ggi-dl.h"
 #include "Xvisual.h"
-
-#include "../mansync/mansync.h"
-
 
 void _GGIfreedbs(ggi_visual *vis, struct Xhooks *xhook) {
 	int i;
@@ -65,6 +58,7 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 
 	DPRINT("X-lib starting.\n");
 	LIBGGI_PRIVATE(vis)=xinfo=_ggi_malloc(sizeof(struct Xhooks));
+	xinfo->opmansync=_ggi_malloc(sizeof(_ggi_opmansync));
 	
 	xinfo->display=NULL;
 	xinfo->ximage =NULL;
@@ -110,12 +104,12 @@ int GGIdlinit(ggi_visual *vis,const char *args)
 	DPRINT("X-lib has screen.\n");
 	DPRINT("X-lib fully up.\n");
 
-	if(!_ggiAddDL(vis, "helper-mansync", "", GGI_DLTYPE_GLOBAL)) {
+	if(!_ggiAddDL(vis, "helper-mansync", (char*) xinfo->opmansync, GGI_DLTYPE_GLOBAL)) {
 		fprintf(stderr, "display-X: Cannot load required helper-mansync!\n");
 		return GGI_DL_ERROR;
 	}
 
-	_GGI_mansync_init(vis);
+	MANSYNC_init(vis);
 	
 	/* Has mode management */
 	vis->opdisplay->flush=GGIflush;
@@ -137,7 +131,7 @@ int GGIdlcleanup(ggi_visual *vis)
 {
 	struct Xhooks *xinfo;
 
-	_GGI_mansync_deinit(vis);
+	MANSYNC_deinit(vis);
 
 	if ((xinfo=LIBGGI_PRIVATE(vis)) != NULL) {
 		if (xinfo->cmap)
@@ -150,7 +144,7 @@ int GGIdlcleanup(ggi_visual *vis)
 		XSync(xinfo->display,0);
 		if (xinfo->display)
 			XCloseDisplay(xinfo->display);
-
+		free(xinfo->opmansync);
 		free(xinfo);
 	}
 	free(LIBGGI_GC(vis));

@@ -39,36 +39,45 @@ extern int XShmQueryExtension(Display *);
 #endif
 
 #include "ggi-dl.h"
+#include "../mansync/mansync.h"
 
 struct Xhooks { 
 	Display *display;
-	int screen;
-	Window window;
+	int     screen;
+	Window  window;
 	XImage *ximage;      /* Current frame */
 	XImage *ximage_list[8]; /* List of frames */
-	GC gc;
+	GC      gc;
 	Colormap cmap;
-	int cmap_first,cmap_last;
-	int xoff,yoff;       /* We can pan, too */
-	int ysplit;          /* Emulating Splitline ;-) */
-	int XLibLock;        /* SpinLock would probably be more secure, but ... */
+	int     cmap_first,cmap_last;
+	int     xoff,yoff;   /* We can pan, too */
+	int     ysplit;      /* Emulating Splitline ;-) */
+	int     XLibLock;    /* SpinLock would probably be more secure, but ... */
 	ggi_color *colormap;
-	int        nocols;   /* Number of colors in the colormap */
-	int viswidth, visheight;
-	int  relptr;
+	int     nocols;      /* Number of colors in the colormap */
+	int     viswidth, visheight;
+	int     relptr;
 	unsigned int relptr_keymask;
-	sint32 oldmousex;
-	sint32 oldmousey;
-	short red_shift;
-	short green_shift;
-	short blue_shift;
+	sint32  oldmousex;
+	sint32  oldmousey;
+	short   red_shift;
+	short   green_shift;
+	short   blue_shift;
 #ifndef NO_SHM
 	XShmSegmentInfo shminfo[8];               /* Segment info.  */
-	int have_shm;
+	int     have_shm;
 #endif
+	_ggi_opmansync *opmansync;
 };
 
 #define XLIB_PRIV(vis) ((struct Xhooks *)LIBGGI_PRIVATE(vis))
+
+#define MANSYNC_init(vis)   XLIB_PRIV(vis)->opmansync->init(vis)
+#define MANSYNC_deinit(vis) XLIB_PRIV(vis)->opmansync->deinit(vis)
+#define MANSYNC_start(vis)  XLIB_PRIV(vis)->opmansync->start(vis)
+#define MANSYNC_stop(vis)   XLIB_PRIV(vis)->opmansync->stop(vis)
+#define MANSYNC_ignore(vis) XLIB_PRIV(vis)->opmansync->ignore(vis)
+#define MANSYNC_cont(vis)   XLIB_PRIV(vis)->opmansync->cont(vis)
 
 #define RELPTR_KEYS { XK_Control_L, XK_Alt_L, 'm' }
 #define RELPTR_KEYINUSE (1 | (1<<1) | (1<<2))
