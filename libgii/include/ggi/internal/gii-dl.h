@@ -4,6 +4,7 @@
    LibGII semi-internals. Are exported, but for source-use only.
  
    Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,8 +33,11 @@
 
 /* Internal API calls
  */
+__BEGIN_DECLS
 
 int			_giiEvQueueAdd(gii_input *inp, gii_event *ev);
 struct gii_input	*_giiInputAlloc(void);
+
+__END_DECLS
 
 #endif /* _GGI_INTERNAL_SOURCE_H */

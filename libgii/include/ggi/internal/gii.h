@@ -46,9 +46,7 @@ typedef struct gii_filter *gii_filter_t;
 #define GII_SUBLIBMASK	0x000000ff
 #define GII_MAINMASK	0xffffff00
 
-/* Global variables */
-extern void                 *_giiconfhandle;
-extern void                 *_gii_safe_lock;
+__BEGIN_DECLS
 
 /* Exported variables */
 #ifdef BUILDING_LIBGII
@@ -56,6 +54,12 @@ extern int                   _gii_threadsafe;
 #else
 IMPORTVAR int                _gii_threadsafe;
 #endif
+
+/* Global variables */
+extern void                 *_giiconfhandle;
+extern void                 *_gii_safe_lock;
+
+__END_DECLS
 
 /* Function types */
 typedef int		(giifunc_handler)(struct gii_input *inp,
@@ -164,8 +168,10 @@ typedef struct gii_dlhandle {
 	void		*init;		/* Init functions */
 } gii_dlhandle;
 
+
 /* Internal API calls
  */
+__BEGIN_DECLS
 
 gii_dlhandle *_giiLoadDL(const char *name, const char *version);
 int _giiCloseDL(gii_dlhandle *hand);
@@ -183,5 +189,7 @@ int _giiSafeAdd(struct gii_input *inp, gii_event *ev);
 int _giiSafeMove(struct gii_input *toinp, struct gii_input *frominp);
 
 void _giiAsyncNotify(gii_input *inp);
+
+__END_DECLS
 
 #endif /* _GGI_INTERNAL_GII_H */

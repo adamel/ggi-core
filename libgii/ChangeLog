@@ -1,4 +1,13 @@
-1999-05-25 Andreas Beck [becka@ggi-project.org]
+1999-05-30 Marcus Sundberg [marcus@ggi-project.org]
+
+	* include/ggi/system.h.in:
+	Add __BEGIN_DECLS and __END_DECLS macros in case they are not defined
+	by the system.
+
+	* include/ggi/gg.h, include/ggi/gii-unix.h, include/ggi/gii.h, include/ggi/internal/gii-dl.h, include/ggi/internal/gii.h, include/ggi/internal/gii_debug.h:
+	Made all headers C++ compatible.
+
+1999-05-30 Andreas Beck [becka@ggi-project.org]
 	
 	* filter/mouse.c:
 	Works now. Demo config file included.

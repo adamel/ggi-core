@@ -30,9 +30,12 @@
 
 #include <ggi/events.h>
 
+
+__BEGIN_DECLS
 /* Wait for filedescriptors and LibGII events the the same time */
 int giiEventSelect(gii_input_t inp, gii_event_mask *mask, int n,
 		   fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
 		   struct timeval *timeout);
+__END_DECLS
 
 #endif /* GGI_GII_UNIX_H */

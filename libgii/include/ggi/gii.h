@@ -4,6 +4,7 @@
    LibGII API header file
  
    Copyright (C) 1998 Andreas Beck	[becka@ggi-project.org]
+   Copyright (C) 1999 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -30,20 +31,18 @@
 
 #include <ggi/events.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif /* __cplusplus */
-
 #ifndef _INTERNAL_LIBGII
 typedef void *gii_input_t;
 typedef void *gii_filter_t;
 #endif
+
 
 /*
 ******************************************************************************
  libGII function definitions
 ******************************************************************************
 */
+__BEGIN_DECLS
 
 /* Get the master config dir
  */
@@ -62,11 +61,10 @@ int		giiClose(gii_input_t inp);
 
 /* Input management
  */
-
 gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
 
-/* Event Handling */
-
+/* Event Handling
+ */
 gii_event_mask	giiEventPoll(gii_input_t inp, gii_event_mask mask,
 			     struct timeval *t);
 int 		giiEventRead(gii_input_t inp, gii_event *ev,
@@ -81,24 +79,12 @@ gii_event_mask	giiGetEventMask(gii_input_t inp);
 #define giiRemoveEventMask(inp,mask)  \
 		giiSetEventMask((inp), giiGetEventMask((inp)) & ~(mask))
 
-#if 0
-/* Filter handling */
-
-gii_filter_t giiFilterOpen(const char *filter, const char *args, void *argptr);
-int	     giiFilterClose(gii_filter_t filt);
-gii_filter_t giiFilterListOpen(const char *str);
-int 	     giiAttachFilter(gii_input_t inp, gii_filter_t filt);
-int	     giiDetachFilters(gii_input_t inp);
-#endif
-
-/* Deviceinfo stuff */
-
+/* Deviceinfo stuff
+ */
 int	     giiQueryDeviceInfo        (gii_input_t inp, uint32 origin, gii_cmddata_getdevinfo *info);
 int	     giiQueryDeviceInfoByNumber(gii_input_t inp, uint32 number, uint32 *origin, gii_cmddata_getdevinfo *info);
 int	     giiQueryValInfo   (gii_input_t inp, uint32 origin, uint32 valnumber, gii_cmddata_getvalinfo *info);
 
-#ifdef __cplusplus
-}
-#endif /* __cplusplus */
+__END_DECLS
 
 #endif /* _GGI_GII_H */

@@ -33,6 +33,7 @@
 #include <ggi/system.h>
 #include <ggi/gg.h>
 
+__BEGIN_DECLS
 
 /* Exported variables */
 #ifdef BUILDING_LIBGII
@@ -42,6 +43,8 @@ extern int    _giiDebugSync;
 IMPORTVAR uint32 _giiDebugState;
 IMPORTVAR int    _giiDebugSync;
 #endif
+
+__END_DECLS
 
 /* Debugging types
  * bit 0 is reserved! */
@@ -70,6 +73,8 @@ IMPORTVAR int    _giiDebugSync;
 #endif /* DEBUG */
 
 #else /* __GNUC__ */
+
+__BEGIN_DECLS
 
 static inline void GIIDPRINT(const char *form,...)
 {
@@ -145,6 +150,8 @@ static inline void GIIDPRINT_EVENTS(const char *form,...)
 	}
 #endif
 }
+
+__END_DECLS
 
 #endif /* __GNUC__ */
 
