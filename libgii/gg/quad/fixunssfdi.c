@@ -42,9 +42,6 @@
  * SUCH DAMAGE.
  */
 
-#ifdef HAVE_SYS_CDEFS_H
-#include <sys/cdefs.h>
-#endif
 #include "quad.h"
 
 #define	ONE_FOURTH	((int)1 << (INT_BITS - 2))
