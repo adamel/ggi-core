@@ -301,8 +301,10 @@ static gii_cmddata_getdevinfo key_devinfo =
 /* dev 0 is keyboard, dev 1 is mouse */
 static void send_devinfo(gii_input *inp, int dev)
 {
+	
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
+	x_priv  *priv = X_PRIV(inp);
 	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
 
 	_giiEventBlank(&ev, size);
@@ -462,7 +464,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->targetcan = emKey | emPointer;
 	inp->curreventmask = emKey | emPointer;
 
-	if(0==(inp->priv->origin[X_DEV_KEY]=
+	if(0==(priv->origin[X_DEV_KEY]=
 	       _giiRegisterDevice(inp,&key_devinfo,NULL))) {
 		
 		GII_x_close(inp);
@@ -470,7 +472,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		
 	}
 	
-	if(0==(inp->priv->origin[X_DEV_MOUSE]=
+	if(0==(priv->origin[X_DEV_MOUSE]=
 	       _giiRegisterDevice(inp,&mouse_devinfo,NULL))) {
 		
 		GII_x_close(inp);

@@ -457,7 +457,7 @@ static void send_devinfo(gii_input *inp, int dev)
 	gii_event ev;
 	gii_cmddata_getdevinfo *dinfo;
 	int size = sizeof(gii_cmd_nodata_event)+sizeof(gii_cmddata_getdevinfo);
-
+	xwin_priv  *priv = XWIN_PRIV(inp);
 	_giiEventBlank(&ev, size);
 	
 	ev.any.size   = size;
@@ -583,7 +583,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	inp->GIIeventpoll = GII_xwin_eventpoll;
 	inp->GIIclose = GII_xwin_close;
 	
-	if(0==(inp->priv->origin[XWIN_DEV_KEY]=
+	if(0==(priv->origin[XWIN_DEV_KEY]=
 	       _giiRegisterDevice(inp,&key_devinfo,NULL))) {
 		
 		GII_x_close(inp);
@@ -591,7 +591,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 		
 	}
 	
-	if(0==(inp->priv->origin[XWIN_DEV_MOUSE]=
+	if(0==(priv->origin[XWIN_DEV_MOUSE]=
 	       _giiRegisterDevice(inp,&mouse_devinfo,NULL))) {
 		
 		GII_xwin_close(inp);
