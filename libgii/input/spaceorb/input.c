@@ -429,18 +429,18 @@ static char *parse_field(char *dst, int max, char *src)
 }
 
 static inline void
-parse_spaceorb_specifier(char *spec, char *devname, char *options)
+parse_spaceorb_specifier(char *spec, char *_devname, char *options)
 {
-	*devname = *options = 0;
+	*_devname = *options = 0;
 
 	if (spec) {
 		parse_field(options, 255,
-			    parse_field(devname, 255, spec));
+			    parse_field(_devname, 255, spec));
 	}
 	
 	/* supply defaults for missing bits */
-	if (*devname == 0) {
-		strcpy(devname, "/dev/spaceorb");
+	if (*_devname == 0) {
+		strcpy(_devname, "/dev/spaceorb");
 	}
 }
 
@@ -486,7 +486,7 @@ static inline int
 GII_spaceorb_init(gii_input *inp, char *typname)
 {
 	SpaceOrbHook *orb = SPACEORB_HOOK(inp);
-	char devname[256];
+	char _devname[256];
 	char options[256];
 	int dtr=-1, rts=-1, baud=-1;
 	int ret;
@@ -499,16 +499,16 @@ GII_spaceorb_init(gii_input *inp, char *typname)
 
 	/* parse the spaceorb specifier */
 	
-	parse_spaceorb_specifier(typname, devname, options);
+	parse_spaceorb_specifier(typname, _devname, options);
 	parse_options(options, &baud, &dtr, &rts);
 
-	if (strcmp(devname, "none") == 0) {
+	if (strcmp(_devname, "none") == 0) {
 		return GGI_ENODEVICE;
 	}
 
  	/* open spaceorb */
 	
-	if ((ret = do_spaceorb_open(inp, devname, dtr, rts, baud)) < 0) {
+	if ((ret = do_spaceorb_open(inp, _devname, dtr, rts, baud)) < 0) {
 		free(orb);
 	}
 	return ret;
