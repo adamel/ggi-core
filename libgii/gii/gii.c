@@ -430,7 +430,8 @@ int _giiSafeAdd(struct gii_input *inp, gii_event *ev)
 #endif
 	ggLock(_gii_safe_lock);
 
-	if (!inp->safequeue && (inp->safequeue = _giiEvQueueSetup()) == NULL) {
+	if (inp->safequeue == NULL && 
+	    (inp->safequeue = _giiEvQueueSetup()) == NULL) {
 		ret = GGI_ENOMEM;
 	} else {
 		_giiAddEvent(inp->safequeue, ev);
@@ -628,9 +629,10 @@ struct gii_input *giiOpen(const char *input,...)
 		GIIDPRINT_LIBS("giiOpen adding \"%s\", \"%s\", %p\n",
 			       target, args, argptr);
 		
-		/* Leave space for up to 256 subsystems ...
-		   I don't think we will wrap around - will we ? */
-		_gii_origin_count += GII_MAXSUBLIBS;	/* Start at next boundary */
+		/* Start at next boundary.  This leaves space for up 
+		 * to 256 subsystems ...  I don't think we will 
+		 * wrap around - will we ? */
+		_gii_origin_count += GII_MAXSUBLIBS; 
 		_gii_origin_count &= GII_MAINMASK;
 		_gii_origin_count &= ~GII_EV_ORIGIN_SENDEVENT;
 
@@ -721,11 +723,11 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 	 
 	GIIDPRINT_EVENTS("giiJoinInputs(%p, %p) called\n", inp, inp2);
 
-	if (!inp) {
+	if (inp == NULL) {
 		if (inp2) _giiUpdateCache(inp2);
 		return inp2;
 	}
-	if (!inp2) {
+	if (inp2 == NULL) {
 		if (inp) _giiUpdateCache(inp);
 		return inp;
 	}
@@ -772,6 +774,108 @@ struct gii_input *giiJoinInputs(struct gii_input *inp, struct gii_input *inp2)
 	return inp;
 }
 
+
+int giiSplitInputs(struct gii_input *inp, struct gii_input **newhand,
+		   uint32 origin, uint32 flags)
+{
+	struct gii_input *idx;
+
+	flags = 0; /* Silence, GCC!  Flags is reserved for later use 
+		      when asking an input driver-lib to split off an 
+		      individual origin. */
+
+	if (inp == NULL) return GGI_EARGINVAL;
+
+	if (_gii_threadsafe) {
+		ggLock(inp->mutex);
+		ggLock(inp->queue->mutex);
+	}
+
+	if (inp->next == inp) return GGI_ENOTFOUND;
+
+	idx = inp;
+	do {
+		if ((origin == idx->origin) || 
+		    (origin == GII_EV_ORIGIN_NONE)) {
+			if (inp == idx) {
+
+				_giiEvQueueAllocate(inp);
+				inp->safequeue = NULL;
+				if (inp->cache != NULL) {
+					inp->cache->count--;
+					if (inp->cache->count == 0) 
+						_giiCacheFree(inp->cache);
+					inp->cache = _giiCacheAlloc();
+					inp->cache->count++;
+				}
+
+				if (_gii_threadsafe) {
+					ggUnlock(inp->next->queue->mutex);
+					ggLock(inp->next->mutex);
+					if (inp->next != inp->prev)
+						ggLock(inp->prev->mutex);
+				}
+				inp->next->prev = inp->prev;
+				inp->prev->next = inp->next;
+				*newhand = inp->next;
+				if (_gii_threadsafe) {
+					if (inp->next != inp->prev)
+						ggUnlock(inp->prev->mutex);
+					ggUnlock(inp->next->mutex);
+				}
+				inp->next = inp;
+				inp->prev = inp;
+				if (_gii_threadsafe) ggUnlock(inp->mutex);
+				/* newhand may still be a joined input,
+				 * so we inform the user of that. */
+				return 1;
+			}
+			if (_gii_threadsafe) {
+				ggLock(idx->mutex);
+				if (idx->next != inp)
+					ggLock(inp->next->mutex);
+				if (idx->prev != inp &&
+				    idx->next != idx->prev)
+					ggLock(inp->prev->mutex);
+			}
+			_giiEvQueueAllocate(idx);
+			inp->safequeue = NULL;
+			if (idx->cache != NULL) {
+				idx->cache->count--;
+				if (idx->cache->count == 0) 
+					_giiCacheFree(idx->cache);
+				idx->cache = _giiCacheAlloc();
+				idx->cache->count++;
+			}
+			idx->prev->next = idx->next;
+			idx->next->prev = idx->prev;
+			if (_gii_threadsafe) {
+				if (idx->prev != inp &&
+				    idx->next != idx->prev)
+					ggUnlock(inp->prev->mutex);
+				if (idx->next != inp)
+					ggUnlock(inp->next->mutex);
+			}
+			*newhand = idx;
+			idx->next = idx;
+			idx->prev = idx;
+			if (_gii_threadsafe) {
+				ggUnlock(idx->mutex);
+				ggUnlock(inp->queue->mutex);
+				ggUnlock(inp->mutex);
+			}
+			return GGI_OK;
+		}
+		idx = idx->next;
+	} while (idx != inp);
+
+	if (_gii_threadsafe) {
+		ggUnlock(inp->queue->mutex);
+		ggUnlock(inp->mutex);
+	}
+
+	return GGI_ENOTFOUND;
+}
 
 int giiEventsQueued(struct gii_input *inp, gii_event_mask mask)
 {

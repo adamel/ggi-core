@@ -68,6 +68,8 @@ int		giiClose(gii_input_t inp);
 /* Input management
  */
 gii_input_t giiJoinInputs(gii_input_t inp, gii_input_t inp2);
+int giiSplitInputs(gii_input_t inp, gii_input_t *newhand,
+		   uint32 origin, uint32 flags);
 
 /* Event Handling
  */

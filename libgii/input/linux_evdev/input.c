@@ -206,7 +206,6 @@ static void send_valinfo(gii_input *inp, int n)
 static int
 GIIsendevent(gii_input *inp, gii_event *ev)
 {
-  gii_levdev_priv *priv = inp->priv;
   if (ev->any.target != inp->origin &&
       ev->any.target != GII_EV_TARGET_ALL)
     return GGI_EEVNOTARGET;    /* not for us */
@@ -222,7 +221,6 @@ GIIsendevent(gii_input *inp, gii_event *ev)
   
   if (ev->cmd.code == GII_CMDCODE_GETVALINFO)
     {
-      int i;
       gii_cmddata_getvalinfo *vi = (gii_cmddata_getvalinfo *) ev->cmd.data;
       if (vi->number == GII_VAL_QUERY_ALL)
 	{

@@ -12,8 +12,9 @@
 <refnamediv>
 <refname/giiOpen/
 <refname/giiJoinInputs/
+<refname/giiSplitInputs/
 <refname/giiClose/
-<refpurpose/Open, join and close inputs/
+<refpurpose/Open, join, split and close inputs/
 </refnamediv>
 
 <refsynopsisdiv><funcsynopsis>
@@ -32,6 +33,16 @@ const char *<parameter/input/,
 <paramdef>
 gii_input_t <parameter/inp/, 
 gii_input_t <parameter/inp2/
+</paramdef>
+</funcprototype>
+
+<funcprototype>
+<funcdef>int <function/giiSplitInputs/</funcdef>
+<paramdef>
+gii_input_t <parameter/inp/, 
+gii_input_t *<parameter/newhand/,
+uint32 <parameter/origin/,
+uint32 <parameter/flags/
 </paramdef>
 </funcprototype>
 
@@ -79,7 +90,21 @@ cleaning up, you need to close the returned input instead. See the
 example for details. However the inputs are not actually closed or
 reopened internally. That is, you will not get any startup-events or
 similar the driver generates, though pending events of both old inputs
-are transferred to the newly created input.
+are transferred to the newly created input.  The parameter <parameter/flags/
+is reserved for future use and should be set to 0.
+</para>
+
+<para>
+<function/giiSplitInputs/ splits one of the inputs from a group of
+joined inputs and returns the handle.  The parameter <parameter/origin/
+can be used to choose which input to detach (use GGI_EV_ORIGIN_NONE
+to match any input.)  The detached handle is returned in newhand.  
+Note, though, that if the detached input is the same one given in 
+<parameter/inp/, then the handle returned in <parameter/newhand/ 
+will be that of the rest of the joined inputs instead.  You can tell 
+whether this happened by checking the return code.  Events queued in 
+the joined input for the newly split input are not transferred 
+automatically.  You must drain them out yourself.
 </para>
 
 <para>
@@ -106,9 +131,16 @@ instead.</para>
 opened or joined input (<Type/gii_input_t/), or <symbol/NULL/ for error.
 </para>
 <para>
-<function/giiClose/ returns <returnvalue/0/ for OK, otherwise an error
-code.
+<function/giiClose/ returns <returnvalue/GGI_OK/ (== 0) for OK, otherwise 
+an error code.
 </para>
+<para>
+<function/giiSplitInputs/ returns <returnvalue/GGI_OK/ (== 0) for normal 
+success, or <returnvalue/1/ if the input which was split off was the same 
+as the one passed in <parameter/inp/ (in which case, newhand may contain 
+a handle to a joined set of visuals.)  Otherwise, it returns an error code.
+</para>
+
 </refsect1>
 
 <refsect1>
@@ -116,7 +148,7 @@ code.
 
 <informalexample>
 <programlisting>
-gii_input_t inp,inp2;
+gii_input_t inp, inp2, inp3;
 
 /* Initialize the GII library. This must be called before any other
  * GII function. */
@@ -132,13 +164,34 @@ if ((inp2=giiOpen("input-stdin",NULL)) == NULL) {
         giiExit();
         exit(1);
 }
+/* Open evdev for testing ... */
+if ((inp3=giiOpen("input-linux-evdev",NULL)) == NULL) {
+        giiExit();
+        exit(1);
+}
 /* Now join them. Note the usage of _i_n_p_=_giiJoin(inp,inp2);
  * This is the recommended way to do this. */
 inp=giiJoinInputs(inp,inp2);
 /* Note that this mends inp2 into inp. That is you may not call
    giiClose(inp2) - this happens together with giiClose(inp) ! */
 
+/* Join another */
+inp=giiJoinInputs(inp,inp3);
+
 <replaceable>... do the real work here ...</replaceable>
+
+/* Split one of them back out of the join. */
+res = ggiSplitInputs(inp, &inp2, GII_EV_ORIGIN_NONE, 0);
+if (res == 1) {
+	gii_input_t tmp;
+	tmp = imp2;
+	imp2 = imp1;
+	imp1 = tmp;
+	} 
+else if (res < 0) fprintf(stderr, "Failed to split inputs\n");
+
+/* Close the single input */
+giiClose(inp2);
 
 /* Close the joined input */
 giiClose(inp);

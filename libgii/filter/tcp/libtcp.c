@@ -258,9 +258,10 @@ _gii_tcp_accept(gii_tcp_priv *priv)
 	struct sockaddr_in addr;
 #endif
 	int size = sizeof(addr);
+
 	int fd;
 
-	fd = accept(priv->listenfd, &addr, &size);
+	fd = accept(priv->listenfd, (struct sockaddr *)&addr, &size);
 	if (fd < 0) {
 		perror("giitcp: unable to accept connection");
 		return -1;

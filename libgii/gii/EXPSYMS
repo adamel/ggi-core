@@ -18,6 +18,7 @@ giiGetConfDir
 giiGetEventMask
 giiInit
 giiJoinInputs
+giiSplitInputs
 giiMTInit
 giiOpen
 giiPanic
