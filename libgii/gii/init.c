@@ -138,15 +138,17 @@ int giiInit(void)
 	}
 	free(conffile);
 
-	str = getenv("GGI_DEBUG");
-	if (str != NULL) {
-		_giiDebugState = atoi(str);
-		GIIDPRINT_CORE("Debugging=%d\n", _giiDebugState);
-	}
-
 	str = getenv("GGI_DEBUGSYNC");
 	if (str != NULL) {
 		_giiDebugSync = 1;
+	}
+
+	str = getenv("GGI_DEBUG");
+	if (str != NULL) {
+		_giiDebugState = atoi(str);
+		GIIDPRINT_CORE("%s Debugging=%d\n",
+				_giiDebugSync ? "sync" : "async",
+				_giiDebugState);
 	}
 
 	_giiLibIsUp++;
