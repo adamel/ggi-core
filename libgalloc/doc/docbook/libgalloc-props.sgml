@@ -186,7 +186,7 @@ documentation for a description of how GA_RT_BOB carbs use these
 fields.
 </para>
 <sect2 id="carb-rops">
-<title>ROPs (raster operations)</table>
+<title>ROPs (raster operations)</title>
 <para>
 A 32-bit set of flags and bitmasks is defined in the enumerated type
 ggiGA_rop.  These represent the types of operations that can be 

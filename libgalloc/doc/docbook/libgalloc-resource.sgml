@@ -439,8 +439,6 @@ these cases for efficiency and simplicity of internal code.
 </para>
 </sect2>
 
-</sect1>
-
 <sect2 id="rsstate-tags">
 <title>The "tag" feild defines advanced list structure.</title>
 <para>
@@ -492,6 +490,9 @@ through which its data can be sent to any of the motors which are in the
 same tag group as the carb.
 </para>
 </sect2>
+
+</sect1>
+
 
 <sect1 id="resource-funcs">
 <title>Functions used to manipulate the resource structure</title>
