@@ -5,7 +5,7 @@
 
    ??? Add yourself in ???
    Copyright (C) 1998	   Andrew Apted		[andrew@ggi-project.org]
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -101,11 +101,13 @@ typedef struct ggi_resource {
 typedef struct ggi_dlhandle {
 	gg_module *handle;
 	char   *name;
-	int	use;
+	int	usecnt;
 	int 	type;
 	struct ggi_visual *visual;
-	int	(*init)(struct ggi_visual *vis,const char *args,void *argptr);
-	int	(*cleanup)(struct ggi_visual *vis);
+	ggifunc_dlentry	*entry;
+	ggifunc_open	*open;
+	ggifunc_exit	*exit;
+	ggifunc_close	*close;
 } ggi_dlhandle;
 
 typedef struct ggi_dlhandle_l {
@@ -171,9 +173,9 @@ typedef struct ggi_visual {
 	  Operation struct pointers [4/10]
 	*/
 	struct ggi_visual_opdisplay *opdisplay;	/* Display open/mode setting */
+	struct ggi_visual_opgc      *opgc;	/* GC operations */
 	struct ggi_visual_opcolor   *opcolor;	/* Color & Palette Ops */
 	struct ggi_visual_opdraw    *opdraw;	/* Drawing operations */
-	struct ggi_visual_opgc      *opgc;	/* GC operations */
 	void	*opdummy[6];			/* For future expansion */
 
 	/*
@@ -218,17 +220,20 @@ typedef struct ggi_visual {
 #define GGI_DLTYPE_EXTENSION	0x02
 #define GGI_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
 
+struct ggi_op_head {
+	unsigned int	version;
+	ggi_dlhandle_l	*dlhandle;
+
+	void		*dummy;	/* For future expansion */
+};
+
 /* Display and mode setting management
  * Increment the version number every time you change/add a function.
  */
 #define GGI_VERSION_VISUAL_OPDISPLAY GGI_VERSION_MK(1)
 #define GGI_OPDISPLAY_NUMFUNCS 20
 struct ggi_visual_opdisplay {
-	unsigned int	version;
-	ggi_dlhandle_l 	*dlhandle;
-
-	void		*dummy;	/* For future expansion */
-	void		*null;	/* Start of functions */
+	struct ggi_op_head head;
 
 /*------- Section: Misc management (5/10 slots) -------------*/
 	/* Flush all pending operations */
@@ -268,11 +273,7 @@ struct ggi_visual_opdisplay {
 #define GGI_VERSION_VISUAL_OPCOLOR GGI_VERSION_MK(1)
 #define GGI_OPCOLOR_NUMFUNCS 20
 struct ggi_visual_opcolor {
-	unsigned int	version;
-	ggi_dlhandle_l 	*dlhandle;
-
-	void		*dummy;	/* For future expansion */
-	void		*null;	/* Start of functions */
+	struct ggi_op_head head;
 
 /*------- Section: Color (6/10 slots) -------------*/
 	/* Map a color into a ggi_pixel - used for the drawinfo structure */	
@@ -316,11 +317,7 @@ struct ggi_visual_opcolor {
 #define GGI_VERSION_VISUAL_OPDRAW	GGI_VERSION_MK(1)
 #define GGI_OPDRAW_NUMFUNCS 55
 struct ggi_visual_opdraw {
-	unsigned int	version;
-	ggi_dlhandle_l 	*dlhandle;
-
-	void		*dummy;	/* For future expansion */
-	void		*null;	/* Start of functions */
+	struct ggi_op_head head;
 
 /*------- Section: Framebuffer (4/10 slots) -------------*/
 	ggifunc_setorigin *setorigin;
@@ -382,11 +379,7 @@ struct ggi_visual_opdraw {
 #define GGI_VERSION_VISUAL_OPGC	GGI_VERSION_MK(1)
 #define GGI_OPGC_NUMFUNCS 5
 struct ggi_visual_opgc {
-	unsigned int	version;
-	ggi_dlhandle_l 	*dlhandle;
-
-	void		*dummy;	/* For future expansion */
-	void		*null;	/* Start of functions */
+	struct ggi_op_head head;
 
 /*------- Section: Misc (1/5 slots) -------------*/
 	/* Report gc changes */

@@ -48,9 +48,11 @@ const ggi_pixelformat *ggiGetPixelFormat(ggi_visual *vis)
 /*************** Lib management ***********************/
 
 ggi_lib_id ggiExtensionLoadDL(ggi_visual_t vis, const char *filename,
-			      const char *args, void *argptr)
+			      const char *args, void *argptr,
+			      const char *symprefix)
 {
-	return (ggi_lib_id)_ggiAddExtDL(vis, filename, args, argptr);
+	return (ggi_lib_id)_ggiAddExtDL(vis, filename, args, argptr,
+					symprefix);
 }
 
 int ggiGetAPI(ggi_visual_t vis, int num, char *apiname, char *arguments)

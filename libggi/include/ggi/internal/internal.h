@@ -3,7 +3,7 @@
 
    LibGGI internal functions and macros
 
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
   
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -64,13 +64,14 @@ ggi_directbuffer *_ggi_db_find_frame(ggi_visual *vis, int frameno);
 
 /* dl.c */
 ggi_dlhandle *_ggiAddExtDL(ggi_visual *vis, const char *filename,
-			   const char *args, void *argptr);
-ggi_dlhandle *_ggiOpenDL(ggi_visual *vis, const char *driver, 
-			 const char *args,void *argptr);
-void _ggiCloseDL(ggi_visual *vis,ggi_uint types);
-ggi_dlhandle *_ggiAddDL(ggi_visual *, const char *drv, const char *args,
-			void *argptr,int type);
-void _ggiRemoveDL(ggi_visual *,ggi_dlhandle_l **lib);
+			   const char *args, void *argptr,
+			   const char *symprefix);
+int _ggiOpenDL(ggi_visual *vis, const char *name,
+	       const char *args, void *argptr);
+void _ggiExitDL(ggi_visual *vis, ggi_dlhandle_l *lib);
+void _ggiZapDL(ggi_visual *vis, ggi_dlhandle_l **lib);
+int _ggiAddDL(ggi_visual *vis, const char *drv, const char *args,
+	      void *argptr, int type);
 
 /* internal.c */
 int _ggi_mask2shift(uint32 mask);
@@ -101,7 +102,7 @@ void *_ggi_realloc(void *ptr, size_t siz);
 void _ggi_mem_error(void);
 int _ggi_alloc_drvpriv(void);
 void _ggi_free_drvpriv(int id);
-void _ggiZapMode(ggi_visual *vis,ggi_uint types);
+void _ggiZapMode(ggi_visual *vis, int zapall);
 
 ggi_visual *_ggiNewVisual(void);
 void _ggiDestroyVisual(ggi_visual *vis);

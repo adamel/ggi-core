@@ -303,8 +303,8 @@ ggi_visual *ggiOpen(const char *driver,...)
 		if (cp != NULL) {
 			*cp++ = 0;
 		}
-		if (_ggiOpenDL(vis,target,cp,argptr) != NULL) {
-			success=1;
+		if (_ggiOpenDL(vis,target,cp,argptr) == 0) {
+			success = 1;
 		}
 
 	} while (0);

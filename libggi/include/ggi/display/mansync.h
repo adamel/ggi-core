@@ -80,13 +80,13 @@
 
    static int __GGI_<TARGETNAME>_inuse=0;
 
-   And at the top of GGIdlinit:
+   And at the top of GGIopen:
 
    if (__GGI_<TARGETNAME>_inuse)
-	return GGI_DL_ERROR;
+	return GGI_EBUSY;
    __GGI_<TARGETNAME>_inuse++;
 
-   And at the end of GGIdlcleanup:
+   And at the end of GGIclose:
 
    __GGI_<TARGETNAME>_inuse--;
 

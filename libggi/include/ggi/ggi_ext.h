@@ -47,7 +47,8 @@ int          ggiExtensionUnregister(ggi_extid id);
 int	     ggiExtensionAttach(ggi_visual_t vis,ggi_extid id);
 int	     ggiExtensionDetach(ggi_visual_t vis,ggi_extid id);
 ggi_lib_id   ggiExtensionLoadDL(ggi_visual_t vis, const char *filename,
-				const char *args, void *argptr);
+				const char *args, void *argptr,
+				const char *symprefix);
 
 __END_DECLS
 

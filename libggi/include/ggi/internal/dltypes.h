@@ -3,7 +3,7 @@
 
    LibGGI - typedefs for internal API functions
 
-   Copyright (C) 1998-1999 Marcus Sundberg	[marcus@ggi-project.org]
+   Copyright (C) 1998-2000 Marcus Sundberg	[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -32,27 +32,26 @@
 
 /*
 ******************************************************************************
- Exported functions
-******************************************************************************
-*/
-
-__BEGIN_DECLS
-
-/* 
- * Returns the mask of the `vis->op*' types it modified,
- * or GGI_DL_ERROR|errorcode if error 
- */
-int GGIdlinit(struct ggi_visual *vis,const char *arg, void *argptr);
-int GGIdlcleanup(struct ggi_visual *vis);
-
-__END_DECLS
-
-
-/*
-******************************************************************************
  Typedef internal funtion types
 ******************************************************************************
 */
+
+/* Sublib handling
+ */
+
+/* Sublib functions */
+#define GGIFUNC_open	1
+#define GGIFUNC_exit	2
+#define GGIFUNC_close	3
+
+typedef int (ggifunc_dlentry)(int func, void **funcptr);
+
+typedef int (ggifunc_open)(struct ggi_visual *vis, struct ggi_dlhandle *dlh,
+			   const char *arg, void *argptr, uint32 *dlret);
+typedef int (ggifunc_exit)(struct ggi_visual *vis,
+			   struct ggi_dlhandle *dlh);
+typedef int (ggifunc_close)(struct ggi_visual *vis,
+			    struct ggi_dlhandle *dlh);
 
 /* Resource management */
 typedef int (ggifunc_resacquire)(struct ggi_resource *res, uint32 actype);
@@ -85,8 +84,6 @@ typedef int (ggifunc_setdisplayframe)(struct ggi_visual *vis, int num);
 typedef int (ggifunc_setreadframe)(struct ggi_visual *vis, int num);
 typedef int (ggifunc_setwriteframe)(struct ggi_visual *vis, int num);
 
-/* Generic drawing routines
- */
 typedef ggi_pixel (ggifunc_mapcolor)(struct ggi_visual *vis,ggi_color *color);
 typedef int (ggifunc_unmappixel)(struct ggi_visual *vis,ggi_pixel pixel,ggi_color *color);
 typedef int (ggifunc_packcolors)(struct ggi_visual *vis,void *buf,ggi_color *colors,int len);
@@ -107,6 +104,8 @@ typedef int (ggifunc_putc)(struct ggi_visual *vis,int x,int y,char c);
 typedef int (ggifunc_puts)(struct ggi_visual *vis,int x,int y,const char *string);
 typedef int (ggifunc_getcharsize)(struct ggi_visual *vis,int *width,int *height);
 
+/* Generic drawing routines
+ */
 typedef int (ggifunc_fillscreen)(struct ggi_visual *vis);
 
 typedef int (ggifunc_drawpixel_nc)(struct ggi_visual *vis,int x,int y);

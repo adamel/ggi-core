@@ -3,7 +3,8 @@
 
    Graphics library for GGI. Library extensions dynamic loading.
 
-   Copyright (C) 1997 Jason McMullan	[jmcc@ggi-project.org]
+   Copyright (C) 1997 Jason McMullan		[jmcc@ggi-project.org]
+   Copyright (C) 2000 Marcus Sundberg		[marcus@ggi-project.org]
 
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the "Software"),
@@ -28,23 +29,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 
 #include <ggi/internal/internal.h>
 #include <ggi/gg.h>
 
-#define GGI_DLINIT_SYM          "GGIdlinit"
-#define GGI_DLCLEANUP_SYM       "GGIdlcleanup"
+
+#define GGI_SYMNAME_MAX		255
+#define GGI_SYMNAME_PREFIX	"GGIdl_"
+
 
 /* Open the dynamic libary requested
  */
-static ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
+static int _ggiLoadDL(const char *filename, const char *symprefix,
+				int type, ggi_dlhandle **dlh)
 {
-	ggi_dlhandle hand, *hp;
+	ggi_dlhandle hand;
+	char symname[GGI_SYMNAME_MAX+1], *nameptr;
 
 	GGIDPRINT_LIBS("_ggiLoadDL(\"%s\", 0x%x) called \n", filename, type);
 
 	hand.name = NULL;
-	hand.use = 0;
+	hand.usecnt = 0;
 
 	if (type & GGI_DLTYPE_GLOBAL) {
 		hand.handle = ggLoadModule(filename, GG_MODULE_GLOBAL);
@@ -54,49 +60,76 @@ static ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 	GGIDPRINT_LIBS("hand.handle=%p\n", hand.handle);
 	if (hand.handle == NULL) {
 		GGIDPRINT_LIBS("Error loading module %s\n", filename);
-		return NULL;
+		return GGI_ENOFILE;
 	}
 
-	hand.init = ggGetSymbolAddress(hand.handle, GGI_DLINIT_SYM);
-	hand.cleanup = ggGetSymbolAddress(hand.handle, GGI_DLCLEANUP_SYM);
-	GGIDPRINT_LIBS("hand.init=%p\n", hand.init);
-	GGIDPRINT_LIBS("hand.cleanup=%p\n", hand.cleanup);
-	if (hand.init == NULL || hand.cleanup == NULL) {
+	nameptr = strrchr(filename, '/');
+	if (!nameptr) {
+		nameptr = (char*)filename;
+	} else {
+		nameptr++;
+	}
+	sprintf(symname, "%s%s", symprefix, nameptr);
+	nameptr = strrchr(symname, '.');
+	if (nameptr) {
+		*nameptr = '\0';
+	}
+
+	hand.entry = ggGetSymbolAddress(hand.handle, symname);
+	GGIDPRINT_LIBS("&(%s) = %p\n", symname, hand.entry);
+	if (hand.entry == NULL) {
 		ggFreeModule(hand.handle);
-		return NULL;
+		return GGI_ENOFUNC;
 	}
 
-	hp = (ggi_dlhandle *)_ggi_malloc(sizeof(ggi_dlhandle));
-	memcpy(hp, &hand, sizeof(ggi_dlhandle));
+	/* Get pointers */
+	hand.entry(GGIFUNC_open, (void**)&hand.open);
+	hand.entry(GGIFUNC_exit, (void**)&hand.exit);
+	hand.entry(GGIFUNC_close, (void**)&hand.close);
+	GGIDPRINT_LIBS("hand.open = %p\n", hand.open);
+	GGIDPRINT_LIBS("hand.exit = %p\n", hand.exit);
+	GGIDPRINT_LIBS("hand.close = %p\n", hand.close);
 
-	return hp;
+	*dlh = malloc(sizeof(**dlh));
+	if (*dlh == NULL) {
+		ggFreeModule(hand.handle);
+		return GGI_ENOMEM;
+	}
+	memcpy(*dlh, &hand, sizeof(ggi_dlhandle));
+
+	return 0;
 }
 
 /* Add an extension DL
  */
 ggi_dlhandle *_ggiAddExtDL(ggi_visual *vis, const char *filename,
-			   const char *args, void *argptr)
+			   const char *args, void *argptr,
+			   const char *symprefix)
 {
 	ggi_dlhandle_l *tmp;
 	ggi_dlhandle *dlh;
+	uint32 dlret = 0;
 	int err;
 
-	dlh = _ggiLoadDL(filename, GGI_DLTYPE_EXTENSION);
-	GGIDPRINT_LIBS("_ggiLoadDL returned %p\n", dlh);
-	if (dlh == NULL) return NULL;
+	err = _ggiLoadDL(filename, symprefix, GGI_DLTYPE_EXTENSION, &dlh);
+	GGIDPRINT_LIBS("_ggiLoadDL returned %d (%p)\n", err, dlh);
+	if (err) return NULL;
 	
-	err = dlh->init(vis, args, argptr);
-	GGIDPRINT_LIBS("%d = dlh->init(%p,\"%s\",%p) - %s\n",
-		       err, vis, args ? args : "(null)", argptr, filename);
-	if (err & GGI_DL_ERROR) {
+	err = dlh->open(vis, dlh, args, argptr, &dlret);
+	GGIDPRINT_LIBS("%d = dlh->open(%p, %p, \"%s\", %p, %d) - %s\n",
+		       err, vis, dlh, args ? args : "(null)", argptr, dlret,
+		       filename);
+	if (err) {
 		ggFreeModule(dlh->handle);
 		free(dlh);
 		return NULL;
 	}
 
-	dlh->type = GGI_DLTYPE_EXTENSION;
-	dlh->use = 1;
 	dlh->name = strdup("");
+	dlh->usecnt = 1;
+	dlh->type = GGI_DLTYPE_EXTENSION;
+	dlh->visual = vis;
+
 	tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 	tmp->handle = dlh;
 	tmp->next = vis->extlib;
@@ -111,12 +144,13 @@ ggi_dlhandle *_ggiAddExtDL(ggi_visual *vis, const char *filename,
 }
 
 /****** Open and Close a DL *********/
-ggi_dlhandle *_ggiAddDL(ggi_visual *vis, const char *name,
-			const char *args, void *argptr, int type)
+int _ggiAddDL(ggi_visual *vis, const char *name, const char *args,
+	      void *argptr, int type)
 {
 	ggi_dlhandle_l *tmp;
 	ggi_dlhandle *dlh;
 	const char *filename;
+	uint32 dlret = 0;
 	int err;
 
 	GGIDPRINT_LIBS("_ggiAddDL(%p, \"%s\", \"%s\", 0x%x) called\n",
@@ -125,70 +159,73 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis, const char *name,
 	if ((filename = ggMatchConfig(_ggiConfigHandle, name, NULL)) == NULL) {
 		GGIDPRINT_LIBS("LibGGI: no config entry for sublib: %s\n",
 			name);
-		return NULL;
+		return GGI_ENOMATCH;
 	}
 
-	dlh = _ggiLoadDL(filename, type);
-	GGIDPRINT_LIBS("_ggiLoadDL returned %p\n", dlh);
-	if (dlh == NULL) return NULL;
-	
-	err = dlh->init(vis,args,argptr);
-	GGIDPRINT_LIBS("%d = dlh->init(%p,\"%s\",%p) - %s\n",
-		       err, vis, args ? args : "(null)", argptr, name);
-	if (err & GGI_DL_ERROR) {
-		ggFreeModule(dlh->handle);
-		free(dlh);
-		return NULL;
-	}
+	err = _ggiLoadDL(filename, GGI_SYMNAME_PREFIX, type, &dlh);
+	GGIDPRINT_LIBS("_ggiLoadDL returned %d (%p)\n", err, dlh);
+	if (err) return err;
 
 	dlh->type = type;
+	dlh->visual = vis;
+
+	err = dlh->open(vis, dlh, args, argptr, &dlret);
+	GGIDPRINT_LIBS("%d = dlh->open(%p, %p, \"%s\", %p, %d) - %s\n",
+		       err, vis, dlh, args ? args : "(null)", argptr, dlret,
+		       filename);
+	if (err) {
+		ggFreeModule(dlh->handle);
+		free(dlh);
+		return err;
+	}
+
 	if (type == GGI_DLTYPE_INTERNAL) {
-		if (err & GGI_DL_OPDISPLAY) {
+		if (dlret & GGI_DL_OPDISPLAY) {
 			tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle = dlh;
-			tmp->next = vis->opdisplay->dlhandle;
-			vis->opdisplay->dlhandle = tmp;
-			dlh->use++;
-		}
-	
-		if (err & GGI_DL_OPCOLOR) {
-			tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
-			tmp->handle = dlh;
-			tmp->next = vis->opcolor->dlhandle;
-			vis->opcolor->dlhandle = tmp;
-			dlh->use++;
+			tmp->next = vis->opdisplay->head.dlhandle;
+			vis->opdisplay->head.dlhandle = tmp;
+			dlh->usecnt++;
 		}
 
-		if (err & GGI_DL_OPDRAW) {
-			tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
+		if (dlret & GGI_DL_OPCOLOR) {
+			tmp = _ggi_malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle = dlh;
-			tmp->next = vis->opdraw->dlhandle;
-			vis->opdraw->dlhandle = tmp;
-			dlh->use++;
+			tmp->next = vis->opcolor->head.dlhandle;
+			vis->opcolor->head.dlhandle = tmp;
+			dlh->usecnt++;
 		}
 
-		if (err & GGI_DL_OPGC) {
-			tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
+		if (dlret & GGI_DL_OPDRAW) {
+			tmp = _ggi_malloc(sizeof(ggi_dlhandle_l));
 			tmp->handle = dlh;
-			tmp->next = vis->opgc->dlhandle;
-			vis->opgc->dlhandle = tmp;
-			dlh->use++;
+			tmp->next = vis->opdraw->head.dlhandle;
+			vis->opdraw->head.dlhandle = tmp;
+			dlh->usecnt++;
+		}
+
+		if (dlret & GGI_DL_OPGC) {
+			tmp = _ggi_malloc(sizeof(ggi_dlhandle_l));
+			tmp->handle = dlh;
+			tmp->next = vis->opgc->head.dlhandle;
+			vis->opgc->head.dlhandle = tmp;
+			dlh->usecnt++;
 		}
 	} else {
-		dlh->use = 1;
-		tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
+		dlh->usecnt = 1;
+		tmp = _ggi_malloc(sizeof(ggi_dlhandle_l));
 		tmp->handle = dlh;
 		tmp->next = vis->extlib;
 		vis->extlib = tmp;
 	}
 
-	if (dlh->use == 0) {
+	if (dlh->usecnt == 0) {
 		fprintf(stderr,
 			"LibGGI: %s (%s) -> 0x%.8x - no operations in this library\n",
-			name, args ? args : "(null)", err);
+			name, args ? args : "(null)", dlret);
 		ggFreeModule(dlh->handle);
 		free(dlh);
-		return NULL;
+		return GGI_ENOFUNC;
 	} else {
 		tmp = (ggi_dlhandle_l *)_ggi_malloc(sizeof(ggi_dlhandle_l));
 		tmp->handle = dlh;
@@ -198,93 +235,79 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis, const char *name,
 
 	dlh->name = strdup(name);
 
-	return dlh;
+	return 0;
 }
 
-ggi_dlhandle *
+int
 _ggiOpenDL(ggi_visual *vis, const char *name, const char *args, void *argptr)
 {
 	return _ggiAddDL(vis, name, args, argptr, GGI_DLTYPE_INTERNAL);
 }
 
-void _ggiRemoveDL(ggi_visual *vis,ggi_dlhandle_l **lib)
+void _ggiExitDL(ggi_visual *vis, ggi_dlhandle_l *lib)
 {
-	ggi_dlhandle_l *tmp,**prev;
-	ggi_dlhandle_l *libtmp,**libprev,*libnext;
+	for (; lib != NULL; lib = lib->next) {
+		if (lib->handle->exit) {
+			lib->handle->exit(vis, lib->handle);
+		}
+	}
+}
 
-	for (libprev=lib,libtmp=*lib;libtmp!=NULL; libtmp=libnext) {
-		libnext=libtmp->next;
-		if (libtmp->handle->use<=0) {
-			GGIDPRINT_LIBS("Disposing \"%s\"\n",libtmp->handle->name);
-			*libprev=libtmp->next;
-			libtmp->handle->cleanup(vis);
-			GGIDPRINT_LIBS("Closing handle: 0x%x\n", libtmp->handle->handle);
-			ggFreeModule(libtmp->handle->handle);
-			
-			/* Now, clean up the master visual */
-			prev=&LIBGGI_DLHANDLE(vis);
-			for (tmp=LIBGGI_DLHANDLE(vis);tmp;tmp=tmp->next) {
-				if (tmp->handle==libtmp->handle) break;
-				prev=&tmp->next;
+static void _ggiRemoveDL(ggi_visual *vis, ggi_dlhandle_l **lib)
+{
+	ggi_dlhandle_l *tmp, **prev;
+	ggi_dlhandle_l *libtmp, **libprev, *libnext;
+
+	for (libprev = lib, libtmp = *lib; libtmp != NULL; libtmp=libnext) {
+		libnext = libtmp->next;
+		if (libtmp->handle->usecnt <= 0) {
+			GGIDPRINT_LIBS("Disposing \"%s\"\n",
+				       libtmp->handle->name);
+			*libprev = libtmp->next;
+			if (libtmp->handle->close) {
+				libtmp->handle->close(vis, libtmp->handle);
 			}
-			if (!tmp) GGIDPRINT_LIBS("Error: handle not in master list.\n");
-			*prev=tmp->next;
+			GGIDPRINT_LIBS("Closing handle: 0x%x\n",
+				       libtmp->handle->handle);
+			ggFreeModule(libtmp->handle->handle);
+
+			/* Now, clean up the master visual */
+			prev = &LIBGGI_DLHANDLE(vis);
+			for (tmp=LIBGGI_DLHANDLE(vis); tmp; tmp=tmp->next) {
+				if (tmp->handle == libtmp->handle) break;
+				prev = &tmp->next;
+			}
+			if (!tmp) {
+				GGIDPRINT_LIBS("Error: handle not in master list.\n");
+			}
+			*prev = tmp->next;
 			free(tmp);
 
 			free(libtmp->handle->name);
 			free(libtmp->handle);
 			free(libtmp);
 		} else {
-			libprev=&libtmp->next;
+			libprev = &libtmp->next;
 		}
 	}
 }
 
-static void _ggiZapDL(ggi_visual *vis, ggi_dlhandle_l **lib)
+void _ggiZapDL(ggi_visual *vis, ggi_dlhandle_l **lib)
 {
-	ggi_dlhandle_l *tmp,*next;
+	ggi_dlhandle_l *tmp, *next;
 
 	GGIDPRINT_LIBS("_ggiZapDL(%p, %p) called\n", vis, lib);
 
-	for (tmp=*lib;tmp;tmp=tmp->next) 
-		tmp->handle->use--;
+	for (tmp = *lib; tmp; tmp = tmp->next) {
+		tmp->handle->usecnt--;
+	}
 
 	_ggiRemoveDL(vis,lib);
 
-	for (tmp=*lib;tmp;tmp=next) {
-		next=tmp->next;
+	for (tmp = *lib; tmp; tmp = next) {
+		next = tmp->next;
 		free(tmp);
 	}
 
-	*lib=NULL;
-}
-
-void _ggiCloseDL(ggi_visual *vis, ggi_uint type)
-{
-	LIBGGI_ASSERT(vis != NULL, "vis == NULL");
-
-	if ((type & GGI_DL_OPDRAW)
-	    && vis->opdraw
-	    && vis->opdraw->dlhandle) {
-		_ggiZapDL(vis,&vis->opdraw->dlhandle);
-	}
-	if ((type & GGI_DL_OPCOLOR)
-	    && vis->opcolor
-	    && vis->opcolor->dlhandle) {
-		_ggiZapDL(vis,&vis->opcolor->dlhandle);
-	}
-	if ((type & GGI_DL_OPGC)
-	    && vis->opgc
-	    && vis->opgc->dlhandle) {
-		_ggiZapDL(vis,&vis->opgc->dlhandle);
-	}
-	if ((type & GGI_DL_OPDISPLAY)
-	    && vis->opdisplay
-	    && vis->opdisplay->dlhandle) {
-		_ggiZapDL(vis,&vis->opdisplay->dlhandle);
-	}
-	if ((type & GGI_DL_EXTENSION)
-	    && vis->extlib) {
-		_ggiZapDL(vis,&vis->extlib);
-	}
+	*lib = NULL;
 }
