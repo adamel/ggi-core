@@ -8,7 +8,7 @@ AC_INIT(input/stdin/input.c)
 AM_INIT_AUTOMAKE(libgii,0.8,-)
 
 AM_MAINTAINER_MODE
-AC_DISABLE_STATIC
+AM_DISABLE_STATIC
 
 dnl ========================================================================
 dnl Set some defaults
@@ -39,7 +39,7 @@ dnl Checks for programs.
 AC_PROG_CC
 AC_LIBTOOL_DLOPEN
 AC_LIBTOOL_WIN32_DLL
-AC_PROG_LIBTOOL
+AM_PROG_LIBTOOL
 
 
 dnl ========================================================================
