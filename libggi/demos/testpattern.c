@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <assert.h>
 
 #include <ggi/ggi.h>
 
@@ -76,7 +77,7 @@ void chessboardone(int x1,int y1,int x2,int y2,ggi_uint col1, ggi_uint col2)
 void stripevert(int x1,int y1,int x2,int y2,ggi_uint col1, ggi_uint col2, ggi_uint s)
 {
 	int x,xi;
-	ASSERT(s>0);
+	assert(s>0);
 
 	ggiSetGCForeground(vis,col1);
 	ggiDrawBox(vis,x1,y1,x2-x1+1,y2-y1+1);
@@ -89,7 +90,7 @@ void stripevert(int x1,int y1,int x2,int y2,ggi_uint col1, ggi_uint col2, ggi_ui
 void stripehor(int x1,int y1,int x2,int y2,ggi_uint col1, ggi_uint col2,ggi_uint s)
 {
 	int y,yi;
-	ASSERT(s>0);
+	assert(s>0);
 
 	ggiSetGCForeground(vis,col1);
 	ggiDrawBox(vis,x1,y1,x2-x1+1,y2-y1+1);
