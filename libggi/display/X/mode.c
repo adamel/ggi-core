@@ -76,7 +76,10 @@ int GGI_X_flush(ggi_visual *vis)
 	
 	MANSYNC_ignore(vis);
 
-	_ggiLock(xhook->XLibLock);
+	if (_ggiTryLock(xhook->XLibLock)!=0) {
+		printf("SYNC MODE IS EVIL...\n");
+		return 0;
+	}
 
 	if (xhook->cmap && xhook->cmap_first<xhook->cmap_last) {
 
