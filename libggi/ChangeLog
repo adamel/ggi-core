@@ -3,6 +3,9 @@
 	* doc/docbook/libggi-api.sgml, doc/docbook/man/*
 	Added input functions, and fixed some doc errors.
 
+	* doc/docbook/libggi-user.sgml, doc/docbook/man/libggi.7ggi
+	Written a more extensive, user-friendly LibGGI manpage.
+
 1999-06-06 Steve Cheng [steve@ggi-project.org]
 
 	* doc/docbook/libggi-api.sgml

@@ -1,153 +1,233 @@
-.TH LIBGGI 7 "January 1999" "GGI" "GGI User Documentation"
+.TH "libggi" "7ggi" "June 1999" "GGI" ""
 .SH NAME
-libggi \- fast, simple, small and flexible user-space graphics library
+libggi \- a fast, simple, small and flexible user-space graphics library
 .SH DESCRIPTION
 .PP
-LibGGI is a fast, simple, small and flexible user-space graphics library. It
-attempts to abstract the many different graphics output systems existing
-under Unix (and in the future, other platforms).  The support for all of
-these different types of displays and hardware are provided by
-dynamically-loaded mini-libraries.
+\fBLibGGI\fR is a fast, simple, small and flexible user-space
+graphics library developed by the GGI Project <URL:http://www.ggi-project.org/>. It attempts to abstract the many different graphics
+output systems existing under Unix (and in the future, other platforms).
+The support for all of these different types of displays and hardware
+are provided by dynamically-loaded mini-libraries.
 .PP
-LibGGI can transparently (to the LibGGI-using application) display graphics
-on an X window, under SVGAlib, fbcon, or glide. Then there are some other
-`targets' thrown in for fun, such as `multi' to display simultaneously on
-multiple displays at once, and `tile' to tile your display to different
-monitors.
+\fBLibGGI\fR can transparently (to the LibGGI-using application)
+display graphics on an X window, under SVGAlib, fbcon (Linux framebuffer
+driver), or the glide library, through their respective graphics
+drivers, or \fItargets\fR.  There are also some other targets
+which display through another target, such as `multi' to display
+simultaneously on multiple displays at once, and `tile' to tile your
+display to different monitors.
 .PP
-LibGGI supports acceleration of graphics primitives where possible.
+\fBLibGGI\fR supports acceleration of graphics primitives where possible.
 .PP
-LibGGI is a very generic piece of software, that will run on about every
-platform that has remotely heard of POSIX (ports to other systems such as
-Win32 are underway) and on many display subsystems.
-.SH ENVIRONMENT VARIABLES AFFECTING LIBGGI BEHAVIOR
+\fBLibGGI\fR is a very generic piece of software, that will run
+on about every platform that has remotely heard of POSIX (ports to other
+systems such as Win32 are underway) and on many display subsystems.
+.SH ENVIRONMENT VARIABLES
+.PP
+The following outlines the environment variables, intended for the user,
+which affect the behaviour of LibGGI:
 .TP
-.B DISPLAY
-If set, assumes you want to use the X target. Can be 
+.B \fBDISPLAY\fR
+If set, assumes that you want to use the X target. Can be
 overriden by the \fBGGI_DISPLAY\fR variable.
 .TP
-.B GGI_DISPLAY
-Default target to use.
+.B \fBGGI_DISPLAY\fR
+Specifies the default target (used when the application calls \fBggiOpen\fR(\fBNULL\fR))
 
-Format: <target>[:<targetargs>]
+.nf
+\fI<target>\fR[:\fI<targetargs>\fR]
+.fi
 
-If neither this or \fBDISPLAY\fR is set targets are tried in the
-following order: fbdev, svga, aa
-.TP
-.B GGI_INPUT_<targetname>
-Specify extra input sources for visuals using
-<targetname>.
+Multiple inputs can be specified by this notation:
 
-Format: <input>[:<inputargs>]
+.nf
+(\fI<i1>\fR):(\fI<i2>\fR) ...
+.fi
 
-Multiple inputs can be specified using the notation:
-(<i1>):(<i2>):(<i3>) etc...
+If neither this variable nor \fBDISPLAY\fR is set, then the following
+targets are tried in order until one works:
+fbdev, svga, aa
 .TP
-.B GGI_INPUT
-Specify extra input sources for all other visuals.
-Same format as above.
-.TP
-.B GGI_FILTER_<targetname> and \fBGGI_FILTER\fR
-Same as above but specifies input filters for targets.
-.TP
-.B GGI_DEFMODE
-The default mode for LibGGI to use. When \fBGGI_AUTO\fR or
-.TP
-.B GT_AUTO
-are specified in a mode setting call they will be replaced
-with values from \fBGGI_DEFMODE\fR before calling the target's
-setmode function.
+.B \fBGGI_INPUT\fR
+Specifies extra LibGII input sources for all \fIvisuals\fR
+(an opened display).
+See \fBlibgii\fR(7)
+for details on the format.
 
-.RB "Format: " "size virt dpp frames graphtype"
-.RS
-.TP
-.B size
-['S'] X 'x' Y [ 'x' depth ]
-.TP
-.B virt
-\(aqV' X 'x' Y
-.TP
-.B dpp
-\(aqD' X 'x' Y
-.TP
-.B frames
-\(aqF' frames
-.TP
-.B graphtype
-\(aq[' scheme depth '/' size ']'  |  scheme depth
-.TP
-.B scheme
-\(aqC' | 'P' | 'K' | 'T'
-.RE
-
-All parameters can be specified in any order. Anything and
-Everything (!) can be omitted, all ommitted values default
-to GGI_AUTO (and GT_AUTO for the graphtype). Whitespace
-and '.' symbols ignored.  Case insensitive.
-
-Examples include:
-
-.RS
-.IP 640x480
-just a visible size
-.IP 640x480V640x960
-same size, but double-height virtual screen
-.IP V1024x768
-only virtual size defined
-.IP 80x40[T]
-(default-bitsized) text mode with 80x40 characters
-.IP Vx100[T]
-text mode with 100 virtual lines
-.IP 640x400[8]
-640x400 at 8 bits per pixel
-.IP 640x400[GT_8BIT]
-same as above, but palettized
-.IP 320x200x15
-320x200 with 32768 colors
-.IP 320x200[C15]
-320x200 with 32768 colors (hicolor)
-.IP 320x200[C/16]
-320x200 with 16 bit pixels (also hicolor)
-.IP 320x200[C24/32]
-320x200, 32 bit pixels, 16777216 colors (truecolor)
-.IP 320x200[GT_32BIT]
-same as above
-.RE
-.TP
-.B GGI_DEBUG
-Debug level for LibGGI:
-.RS
-.IP "0 or unset"
-debug output is off; debugging is off
-.IP 255
-all debug output is on
+You can also append the name of a specific target to the environment
+variable name to specify extra input sources for that target.  For
+example:
 .PP
-You may also 'or' any of the following together:
-.IP 2
+
+.nf
+$ \fBexport \fBGGI_INPUT\fB=linux-mouse:auto/\fR	\fI# all targets\fR
+$ \fBexport \fBGGI_INPUT_multi\fB=linux-mouse:auto/\fR	\fI# for multi-target only\fR
+.fi
+.TP
+.B \fBGGI_DEFMODE\fR
+Specifies the default mode, which is used for mode negotiation with
+LibGGI applications.  Specifically, when \fBGGI_AUTO\fR or
+\fBGT_AUTO\fR are specified in a mode setting call they will be
+replaced with values from \fBGGI_DEFMODE\fR before calling the
+target's own set-mode implementation.
+
+The format is: (all on one line, of course)
+
+.nf
+S \fI<x>\fR x \fI<y>\fR x \fI<depth>\fR
+V \fI<x>\fR x \fI<y>\fR
+D \fI<x>\fR x \fI<y>\fR
+F \fI<frames>\fR
+[ \fI<scheme>\fR \fI<depth>\fR / \fI<size>\fR ]
+
+Anything and everything can be omitted, 
+except tokens indicating what the next number is.
+Any omitted values default to \fBGGI_AUTO\fR (or \fBGT_AUTO\fR for the graphtype).  
+Whitespace and '.' symbols are ignored.
+Character tokens are case-insensitive.
+If certain values are not possible, they are overridden by the target.
+.fi
+.RS
+.TP
+.B 'S'
+Denotes visible size, which is the area visible to the user.
+Totally optional, as dimensions without a specifier is considered the
+visible dimensions.
+.TP
+.B \fI<x>\fR
+.TP
+.B \fI<y>\fR
+(\fIx\fR,\fIy\fR) dimensions, in pixels.
+.TP
+.B 'V'
+Denotes virtual size, the total drawing area available to the application.
+The virtual size must be equal or greater than the visible size.
+.TP
+.B 'D'
+Denotes the number of dots-per-pixel.  For graphics modes, this is always
+1x1, and for text modes, this is the size of the character cell.
+.TP
+.B 'F'
+Denotes number of frames available to the application.
+Applications can switch between different frames for double-buffering,
+etc.
+.TP
+.B '['
+.TP
+.B ']'
+Denotes the graphics type.
+.TP
+.B \fI<scheme>\fR
+One of:
+.RS
+.TP
+.B C
+Colored
+.TP
+.B P
+Palettized (indexed-color) mode
+.TP
+.B K
+Greyscale
+.TP
+.B T
+Text (character-cell) mode
+.RE
+.TP
+.B \fI<depth>\fR
+Pixel depth in number of bits.
+.TP
+.B \fI<size>\fR
+Size of pixel in number of bits, including padding.
+.RE
+
+Instead of \fIscheme\fR, \fIdepth\fR, \fIsize\fR, it
+is also possible to specify the graphtype by using one of the following:
+\fBGT_1BIT\fR, \fBGT_2BIT\fR, \fBGT_4BIT\fR, \fBGT_8BIT\fR, \fBGT_15BIT\fR, \fBGT_16BIT\fR, \fBGT_24BIT\fR, \fBGT_32BIT\fR, \fBGT_TEXT16\fR, \fB>GT_TEXT32\fR
+.SS EXAMPLES OF GGI_DEFMODE STRINGS
+.RS
+.TP
+.B 640x480
+just the visible size
+.TP
+.B 640x480#640x960
+same size, but double-height virtual screen
+.TP
+.B #1024x768
+only virtual size defined
+.TP
+.B 80x40[T]
+(default-fontsized) text mode with 80x40 characters
+.TP
+.B #x100[T]
+text mode with 100 virtual lines
+.TP
+.B 640x400[8]
+640x400 at 8 bits per pixel
+.TP
+.B 640x480[GT_8BIT]
+same as above, but palettized
+.TP
+.B 320x200x15
+.TP
+.B 320x200[C15]
+320x200 with 32768 colors (hicolor)
+.TP
+.B 320x200[C/16]
+320x200 with 16-bit pixels (also hicolor)
+.TP
+.B 320x200[C24/32]
+.TP
+.B 320x200[GT_32BIT]
+320x200, with 32-bit pixels, 16777216 colors (truecolor)
+.RE
+.TP
+.B \fBGGI_DEBUG\fR
+The debug level for \fBLibGGI\fR:
+.RS
+.TP
+.B 0 or unset
+debug output is off; debugging is off
+.TP
+.B 255
+all debug output is on
+.RE
+
+You may also bitwise 'or' any of the following together:
+.RS
+.TP
+.B 2
 debug core
-.IP 4
+.TP
+.B 4
 debug mode setting
-.IP 8
+.TP
+.B 8
 debug color handling
-.IP 16
+.TP
+.B 16
 debug drawing
-.IP 32
+.TP
+.B 32
 misc debugging output
-.IP 64
+.TP
+.B 64
 debug dynamic library handling
-.IP 128
+.TP
+.B 128
 debug event handling
 .RE
 .TP
-.B GGI_DEBUGSYNC
-Turn on synchronous debug output. Flush the output buffers
-before returning from GGIDPRINT calls.
+.B \fBGGI_DEBUGSYNC\fR
+Turn on synchronous debug output, flushing the output buffers
+before returning from \fBDPRINT\fR calls.
 .TP
-.B FRAMEBUFFER
-Specifies which device file the fbdev target should use.
+.B \fBFRAMEBUFFER\fR
+Specifies which framebuffer device file the fbdev target should use.
+.SH SEE ALSO
 
-.PP
-.BR "GGI_FBDEV_OPTIONS" ", " "GGI_TRUEEMU_OPTIONS" ", " "GGI_PALEMU_OPTIONS" " and"
-.B "GGI_FILE_OPTIONS"
-are used to specify target specific options. See the file
-targets.txt for descriptions of those.
+\fItargets.txt\fR (in the LibGGI distribution) for details of specific targets.
+
+\fIenv.txt\fR for any updates to the information here.
+
+\fBlibgii\fR(7)

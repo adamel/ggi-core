@@ -1,0 +1,370 @@
+<!DOCTYPE RefEntry PUBLIC "-//Davenport//DTD DocBook V3.0//EN">
+<RefEntry>
+
+<RefMeta>
+<RefEntryTitle>libggi</RefEntryTitle>
+<ManVolNum>7ggi</ManVolNum>
+<RefMiscInfo>GGI</RefMiscInfo>
+</RefMeta>
+
+<RefNameDiv>
+<RefName>libggi</RefName>
+<RefPurpose>a fast, simple, small and flexible user-space graphics library</RefPurpose>
+</RefNameDiv>
+
+<RefSect1>
+<Title>Description</Title>
+
+<Para>
+<Application/LibGGI/ is a fast, simple, small and flexible user-space
+graphics library developed by the <ULink URL="http://www.ggi-project.org/">
+GGI Project</ULink>. It attempts to abstract the many different graphics
+output systems existing under Unix (and in the future, other platforms).
+The support for all of these different types of displays and hardware
+are provided by dynamically-loaded mini-libraries.
+</Para>
+
+<Para>
+<Application/LibGGI/ can transparently (to the LibGGI-using application)
+display graphics on an X window, under SVGAlib, fbcon (Linux framebuffer
+driver), or the glide library, through their respective graphics
+drivers, or <FirstTerm/targets/.  There are also some other targets
+which display through another target, such as `multi' to display
+simultaneously on multiple displays at once, and `tile' to tile your
+display to different monitors.
+</Para>
+
+<Para>
+<Application/LibGGI/ supports acceleration of graphics primitives where possible.
+</Para>
+
+<Para>
+<Application/LibGGI/ is a very generic piece of software, that will run
+on about every platform that has remotely heard of POSIX (ports to other
+systems such as Win32 are underway) and on many display subsystems.
+</Para>
+
+</RefSect1>
+
+<RefSect1>
+<Title>Environment variables</Title>
+
+<Para>
+The following outlines the environment variables, intended for the user,
+which affect the behaviour of LibGGI:
+
+<VariableList>
+
+<VarListEntry>
+<Term><EnVar>DISPLAY</EnVar></Term>
+<ListItem>
+<Para>
+If set, assumes that you want to use the X target. Can be
+overriden by the <EnVar/GGI_DISPLAY/ variable.
+</Para>
+</ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><EnVar>GGI_DISPLAY</EnVar></Term>
+<ListItem>
+
+<Para>
+Specifies the default target (used when the application calls <Function/ggiOpen/(<Symbol/NULL/))
+</Para>
+
+<Synopsis>
+<Token><Replaceable/target/</Token><Optional>:<Token><Replaceable/targetargs/</Token></Optional>
+</Synopsis>
+
+<Para>
+Multiple inputs can be specified by this notation:
+<Synopsis>
+(<Token><Replaceable/i1/</Token>):(<Token><Replaceable/i2/</Token>) ...
+</Synopsis>
+</Para>
+
+<Para>
+If neither this variable nor <EnVar/DISPLAY/ is set, then the following
+targets are tried in order until one works:
+<SimpleList TYPE=inline>
+<Member>fbdev</Member>
+<Member>svga</Member>
+<Member>aa</Member>
+</SimpleList>
+</Para>
+
+</ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><EnVar>GGI_INPUT</EnVar></Term>
+<ListItem>
+<Para>Specifies extra LibGII input sources for all <FirstTerm/visuals/
+(an opened display).
+See <CiteRefEntry><RefEntryTitle/libgii/<ManVolNum/7/</CiteRefEntry>
+for details on the format.
+</Para>
+
+<Para>
+You can also append the name of a specific target to the environment
+variable name to specify extra input sources for that target.  For
+example:
+<InformalExample>
+<Screen>
+<Prompt/$ /<UserInput>export <EnVar/GGI_INPUT/=linux-mouse:auto/</>	<LineAnnotation/# all targets/
+<Prompt/$ /<Userinput>export <EnVar/GGI_INPUT_multi/=linux-mouse:auto/</>	<LineAnnotation/# for multi-target only/
+</Screen>
+</InformalExample>
+</Para>
+
+</ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><EnVar>GGI_DEFMODE</EnVar></Term>
+<ListItem>
+<Para>
+Specifies the default mode, which is used for mode negotiation with
+LibGGI applications.  Specifically, when <Symbol/GGI_AUTO/ or
+<Symbol/GT_AUTO/ are specified in a mode setting call they will be
+replaced with values from <EnVar/GGI_DEFMODE/ before calling the
+target's own set-mode implementation.
+</Para>
+
+<Para>
+The format is: (all on one line, of course)
+
+<Synopsis>
+<Token>S</Token> <Token><Replaceable/x/</Token> x <Token><Replaceable/y/</Token> x <Token><Replaceable/depth/</Token>
+<Token>V</Token> <Token><Replaceable/x/</Token> x <Token><Replaceable/y/</Token>
+<Token>D</Token> <Token><Replaceable/x/</Token> x <Token><Replaceable/y/</Token>
+<Token>F</Token> <Token><Replaceable/frames/</Token>
+<Token>[</Token> <Token><Replaceable/scheme/</Token> <Token><Replaceable/depth/</Token> / <Token><Replaceable/size/</Token> <Token>]</Token>
+
+Anything and everything can be omitted, 
+except tokens indicating what the next number is.
+Any omitted values default to <Symbol/GGI_AUTO/ (or <Symbol/GT_AUTO/ for the graphtype).  
+Whitespace and '.' symbols are ignored.
+Character tokens are case-insensitive.
+If certain values are not possible, they are overridden by the target.
+</Synopsis>
+
+<VariableList>
+<VarListEntry>
+<Term>'<Token/S/'</Term>
+<ListItem><Para>
+Denotes visible size, which is the area visible to the user.
+Totally optional, as dimensions without a specifier is considered the
+visible dimensions.
+</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Token><Replaceable/x/</Token></Term>
+<Term><Token><Replaceable/y/</Token></Term>
+<ListItem><Para>
+(<Replaceable/x/,<Replaceable/y/) dimensions, in pixels.
+</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term>'<Token/V/'</Term>
+<ListItem><Para>
+Denotes virtual size, the total drawing area available to the application.
+The virtual size must be equal or greater than the visible size.
+</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term>'<Token/D/'</Term>
+<ListItem><Para>
+Denotes the number of dots-per-pixel.  For graphics modes, this is always
+1x1, and for text modes, this is the size of the character cell.
+</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term>'<Token/F/'</Term>
+<ListItem><Para>
+Denotes number of frames available to the application.
+Applications can switch between different frames for double-buffering,
+etc.
+</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term>'<Token/[/'</Term>
+<Term>'<Token/]/'</Term>
+<ListItem><Para>Denotes the graphics type.</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Token><Replaceable/scheme/</Token></Term>
+<ListItem>
+<Para>One of:
+<VariableList>
+<VarListEntry><Term><Token>C</Token></Term><ListItem><Para>Colored</Para></ListItem></VarListEntry>
+<VarListEntry><Term><Token>P</Token></Term><ListItem><Para>Palettized (indexed-color) mode</Para></ListItem></VarListEntry>
+<VarListEntry><Term><Token>K</Token></Term><ListItem><Para>Greyscale</Para></ListItem></VarListEntry>
+<VarListEntry><Term><Token>T</Token></Term><ListItem><Para>Text (character-cell) mode</Para></ListItem></VarListEntry>
+</VariableList>
+</Para>
+</ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Token><Replaceable/depth/</Token></Term>
+<ListItem><Para>
+Pixel depth in number of bits.
+</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Token><Replaceable/size/</Token></Term>
+<ListItem><Para>
+Size of pixel in number of bits, including padding.
+</Para></ListItem>
+</VarListEntry>
+
+</VariableList>
+</Para>
+
+<Para>
+Instead of <Replaceable/scheme/, <Replaceable/depth/, <Replaceable/size/, it
+is also possible to specify the graphtype by using one of the following:
+<SimpleList TYPE=inline>
+<Member><Symbol/GT_1BIT/</Member>
+<Member><Symbol/GT_2BIT/</Member>
+<Member><Symbol/GT_4BIT/</Member>
+<Member><Symbol/GT_8BIT/</Member>
+<Member><Symbol/GT_15BIT/</Member>
+<Member><Symbol/GT_16BIT/</Member>
+<Member><Symbol/GT_24BIT/</Member>
+<Member><Symbol/GT_32BIT/</Member>
+<Member><Symbol/GT_TEXT16/</Member>
+<Member><Symbol/>GT_TEXT32/</Member>
+</SimpleList>
+</Para>
+
+<Example>
+<Title>Examples of GGI_DEFMODE strings</Title>
+<VariableList>
+
+<VarListEntry>
+<Term><Literal>640x480</Literal></Term>
+<ListItem><Para>just the visible size</Para></ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term><Literal>640x480#640x960</Literal></Term>
+<ListItem><Para>same size, but double-height virtual screen</Para></ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term><Literal>#1024x768</Literal></Term>
+<ListItem><Para>only virtual size defined</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Literal>80x40[T]</Literal></Term>
+<ListItem><Para>(default-fontsized) text mode with 80x40 characters</Para></ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term><Literal>#x100[T]</Literal></Term>
+<ListItem><Para>text mode with 100 virtual lines</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Literal>640x400[8]</Literal></Term>
+<ListItem><Para>640x400 at 8 bits per pixel</Para></ListItem>
+</VarListEntry>
+<VarListEntry>
+<Term><Literal>640x480[GT_8BIT]</Literal></Term>
+<ListItem><Para>same as above, but palettized</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Literal>320x200x15</Literal></Term>
+<Term><Literal>320x200[C15]</Literal></Term>
+<ListItem><Para>320x200 with 32768 colors (hicolor)</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Literal>320x200[C/16]</Literal></Term>
+<ListItem><Para>320x200 with 16-bit pixels (also hicolor)</Para></ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><Literal>320x200[C24/32]</Literal></Term>
+<Term><Literal>320x200[GT_32BIT]</Literal></Term>
+<ListItem><Para>320x200, with 32-bit pixels, 16777216 colors (truecolor)</Para></ListItem>
+</VarListEntry>
+
+</VariableList>
+</Example>
+
+</VarListEntry>
+
+<VarListEntry>
+<Term><EnVar>GGI_DEBUG</EnVar></Term>
+<ListItem>
+
+<Para>
+The debug level for <Application/LibGGI/:
+
+<VariableList>
+<VarListEntry><Term>0 or unset</Term>
+<ListItem><Para>debug output is off; debugging is off</Para></ListItem></VarListEntry>
+<VarListEntry><Term>255</Term>
+<ListItem><Para>all debug output is on</Para></ListItem></VarListEntry>
+</VariableList>
+</Para>
+
+<Para>
+You may also bitwise 'or' any of the following together:
+<VariableList>
+<VarListEntry><Term>2</Term><ListItem><Para>debug core</Para></ListItem></VarListEntry>
+<VarListEntry><Term>4</Term><ListItem><Para>debug mode setting</Para></ListItem></VarListEntry>
+<VarListEntry><Term>8</Term><ListItem><Para>debug color handling</Para></ListItem></VarListEntry>
+<VarListEntry><Term>16</Term><ListItem><Para>debug drawing</Para></ListItem></VarListEntry>
+<VarListEntry><Term>32</Term><ListItem><Para>misc debugging output</Para></ListItem></VarListEntry>
+<VarListEntry><Term>64</Term><ListItem><Para>debug dynamic library handling</Para></ListItem></VarListEntry>
+<VarListEntry><Term>128</Term><ListItem><Para>debug event handling</Para></ListItem></VarListEntry>
+</VariableList>
+</Para>
+</ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><EnVar>GGI_DEBUGSYNC</EnVar></Term>
+<ListItem>
+<Para>
+Turn on synchronous debug output, flushing the output buffers
+before returning from <Function/DPRINT/ calls.
+</Para>
+</ListItem>
+</VarListEntry>
+
+<VarListEntry>
+<Term><EnVar>FRAMEBUFFER</EnVar></Term>
+<ListItem>
+<Para>
+Specifies which framebuffer device file the fbdev target should use.
+</Para>
+</ListItem>
+</VarListEntry>
+
+</VariableList>
+</Para>
+</RefSect1>
+
+<RefSect1>
+<Title>See Also</Title>
+
+<SimpleList TYPE=vert>
+<Member><Filename/targets.txt/ (in the LibGGI distribution) for details of specific targets.</Member>
+<Member><Filename/env.txt/ for any updates to the information here.</Member>
+<Member><CiteRefEntry><RefEntryTitle/libgii/<ManVolNum/7/</CiteRefEntry>
+</SimpleList>
+
+</RefEntry>
+
