@@ -139,6 +139,10 @@ int ggiGAAttach2Handle(ggiGA_resource_list *reqlist,
 
 	rc = ggiGAAppend(tothis, reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
+	if ((tothis->next != NULL) && (ggiGAIsCAP(tothis->next))) {
+		rc = ggiGAAppend(tothis->next, reqlist);
+		LIB_ASSERT(rc == GALLOC_OK);
+	}	/* if */
 	rc = ggiGAAppend(handle, reqlist);
 	LIB_ASSERT(rc == GALLOC_OK);
 
