@@ -1,7 +1,7 @@
 /* $Id$
 ******************************************************************************
 
-   Filter-tcp: Read events from a TCP-socket
+   Filter-tcp: Repeat events to a TCP-socket
 
    Copyright (C) 2000 Marcus Sundberg	[marcus@ggi-project.org]
 
