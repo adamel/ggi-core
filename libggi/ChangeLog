@@ -1,3 +1,9 @@
+1999-11-07 Marcus Sundberg [marcus@ggi-project.org]
+
+	* display/fbdev/visual.c:
+	Added support for G400 and NULL entries for nVidia, C&T 6555x,
+	3Dfx Banshee and ATI Rage128.
+
 1999-11-11 Jon Taylor [taylorj@ggi-project.org]
 
 	* include/ggi/default/genkgi.h:
