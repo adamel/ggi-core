@@ -199,12 +199,13 @@ true_fallback(ggi_visual *src, int sx, int sy, int w, int h,
 		}
 	}
 	case 4: {
-		cur_src = *srcptr + 1; /* assure safe init */
+		uint32 *src32 = (uint32*) srcptr;
+		cur_src = *src32 + 1; /* assure safe init */
 	
 		for (; h > 0; h--) {
 			int ww = w;
 			while (ww--) {
-				ggi_pixel pixel = *srcptr;
+				ggi_pixel pixel = *src32;
 
 				if (pixel != cur_src) {
 					cur_dst	=
@@ -217,10 +218,10 @@ true_fallback(ggi_visual *src, int sx, int sy, int w, int h,
 					cur_src = pixel;
 				}
 				put24pixel(dstptr, cur_dst);
-				srcptr++;
+				src32++;
 				dstptr += 3;
 			}
-			srcptr += srcstride;
+			src32  = (uint32*) ((uint8*)src32 + srcstride);
 			dstptr += dststride;
 		}
 	}
@@ -330,6 +331,7 @@ int GGI_lin24_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 			ggi_visual *dst, int dx, int dy)
 {
 	LIBGGICLIP_COPYBOX(dst,sx,sy,w,h,dx,dy);
+	PREPARE_FB(dst);
 
 	/* Check if the src-read and dst-write buffers are in the same layout
 	   and that the destination pixelformat is sane.
@@ -339,6 +341,9 @@ int GGI_lin24_crossblit(ggi_visual *src, int sx, int sy, int w, int h,
 			= src->r_frame->buffer.plb.pixelformat->stdformat;
 		uint32 dstformat
 			= dst->w_frame->buffer.plb.pixelformat->stdformat;
+
+		PREPARE_FB(src);
+
 		if (dstformat != 0) {
 			if (srcformat == GGI_DB_STD_8a8i8 && w * h > 256 ) {
 				crossblit_8_to_24(src, sx, sy, w, h,
