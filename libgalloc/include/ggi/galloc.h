@@ -203,6 +203,16 @@ int ggiGAPixel2Dot(ggi_visual_t vis, ggi_coord pixel, ggi_coord *dot);
 int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel); 
 
 
+/* Converts subunit 2 unit and vice versa. (Sub-)Unit can be either
+ * (sub-)pixel or (sub-)dot.
+ */
+int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
+		      ggi_coord subunit, ggi_coord *unit);
+int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
+		      ggi_coord unit, ggi_coord *subunit);
+
+
+
 /* return-value GALLOC_OK indicates the present in the reslist.
  * return-value of != 0 indicates an error.
  */

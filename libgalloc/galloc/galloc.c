@@ -529,6 +529,45 @@ int ggiGADot2Pixel(ggi_visual_t vis, ggi_coord dot, ggi_coord *pixel)
 }	/* ggiGADot2Pixel */
 
 
+int ggiGASubUnit2Unit(ggiGA_resource_handle handle,
+                      ggi_coord subunit, ggi_coord *unit)
+{
+	ggi_coord mul_max;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(unit != NULL);
+
+	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
+
+	mul_max = handle->props->sub.motor.mul_max;
+
+	unit->x = subunit.x / div_max.x;
+	unit->y = subunit.y / div_max.y;
+
+	return GALLOC_OK;
+}	/* ggiGASubUnit2Unit */
+
+
+int ggiGAUnit2SubUnit(ggiGA_resource_handle handle,
+                      ggi_coord unit, ggi_coord *subunit)
+{
+	ggi_coord div_max;
+
+	LIB_ASSERT(handle != NULL);
+	LIB_ASSERT(subunit != NULL);
+
+	if (!ggiGAIsMotor(handle)) return GALLOC_EFAILED;
+
+	div_max = handle->props->sub.motor.div_max;
+
+	subunit->x = unit.x * div_max.x;
+	subunit->y = unit.y * div_max.y;
+
+	return GALLOC_OK;
+}	/* ggiGAUnit2SubUnit */
+
+
+
 ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *props,
 					void *priv, size_t privlen)
 {
