@@ -1,8 +1,8 @@
 # Mapping file for suggest-strings to libraries
 .root: @prefix@/lib/ggi
 #
-# suggest_name			library_name				versions
-# ------------			-------------------------------		--------
+# suggest_name			library_name			versions
+# ------------			--------------------------	--------
 # Displays
 display-kgi			display/kgi.@DLLEXT@
 display-suidkgi			display/suidkgi.@DLLEXT@
