@@ -46,6 +46,12 @@ Hotkeys
 +++++++
 
 CTRL-ALT-m	- toggle mouse-grabbing
+		  This will try to emulate a "realtive" mouse device, i.e.
+		  one that can be moved arbitrarily far in any direction
+		  without ever leaving the window. This is useful for game
+		  controls, where loosing focus is generally undesireable.
+		  Note, that you need to turn grabbing off again to leave
+		  the window.
 
 DirectBuffer support
 ++++++++++++++++++++
@@ -89,6 +95,12 @@ Hotkeys
 +++++++
 
 CTRL-ALT-m	- toggle mouse-grabbing
+		  This will try to emulate a "realtive" mouse device, i.e.
+		  one that can be moved arbitrarily far in any direction
+		  without ever leaving the window. This is useful for game
+		  controls, where loosing focus is generally undesireable.
+		  Note, that you need to turn grabbing off again to leave
+		  the window.
 
 DirectBuffer support
 ++++++++++++++++++++
@@ -195,7 +207,8 @@ None.
 
 Optional:
 The filename of the framebuffer target to use.  The default is to get it
-from the FRAMEBUFFER environment, or /dev/fb0 if that is unset.
+from the FRAMEBUFFER environment, or the framebuffer associated with the
+current console if that is unset. As a last resort we simply open /dev/fb0.
 
 Additional Options:
 -noinput=yes
@@ -214,7 +227,7 @@ Always.
 Other features
 ++++++++++++++
 
-Unaccelerated, except when using KGICON.
+Accelerated when using KGIcon or matroxfb.
 Multiple frames.
 Panning.
 
@@ -383,7 +396,7 @@ If the "-input" option is set, an input buffer of INPBUFSIZE as #define'd
 in ggi/display/memory.h (default is 8192 bytes) is allocated at the start
 of the requested memory area. This is useful, when running on shared memory,
 because it enables you to use SendEvent to give input to other processes
-sharing that segment. This is demonstrated in shmdemo and can be used for
+sharing that segment. This is demonstrated in cube3d and can be used for
 things like GGI-multiplexers.
 
 Unaccelerated.
