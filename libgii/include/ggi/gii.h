@@ -35,9 +35,7 @@
 /* Opaque pointer types.
    This little magic gains us some type checking. */
 struct gii_h_dummy1 { char dummy1; };
-struct gii_h_dummy2 { char dummy2; };
 typedef struct gii_h_dummy1 *gii_input_t;
-typedef struct gii_h_dummy2 *gii_filter_t;
 #endif
 
 

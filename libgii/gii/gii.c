@@ -508,7 +508,6 @@ struct gii_input *_giiInputAlloc(void)
 	ret->mutex = NULL;
 	ret->next = ret->prev = ret;	/* Ring structure ... self<->self */
 	ret->dlhand = NULL;
-	ret->filters = NULL;
 	ret->devinfo = NULL;
 
 	ret->origin = _gii_origin_count++;

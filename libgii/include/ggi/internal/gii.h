@@ -36,7 +36,6 @@
 #include <ggi/events.h>
 
 typedef struct gii_input  *gii_input_t;
-typedef struct gii_filter *gii_filter_t;
 
 #include <ggi/gii.h>
 #include <ggi/internal/gii_debug.h>
@@ -64,9 +63,6 @@ __END_DECLS
 /* Function types */
 typedef int		(giifunc_handler)(struct gii_input *inp,
 					  gii_event *event);
-typedef int		(giifunc_filterclose)(struct gii_filter *filt);
-typedef int		(giifunc_filterinit)(struct gii_filter *filt,
-					     const char *args, void *argptr);
 
 typedef gii_event_mask	(giifunc_eventpoll)(struct gii_input *inp, void *arg);
 typedef int		(giifunc_sendevent)(struct gii_input *inp,
@@ -108,7 +104,6 @@ typedef struct gii_input {
 	struct gii_input        *next,*prev;	/* Ring structure */
 
 	struct gii_dlhandle	*dlhand;	/* for closing */
-	struct gii_filter	*filters;	/* List of filters */
 
 	uint32			origin;
 	int 			maxfd;
