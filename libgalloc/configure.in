@@ -24,13 +24,10 @@ use_debug="yes"
 use_memdebug="no"
 
 dnl Targets
-dnl build_stubs_target="yes"
+build_stubs_target="yes"
 build_x_target="no"
-dnl build_libkgi_target="auto"
 build_libkgi_target="no"
-dnl build_fbdev_target="auto"
 build_fbdev_target="no"
-dnl build_terminfo_target="auto"
 build_terminfo_target="no"
 
 dnl ========================================================================
@@ -123,8 +120,11 @@ ggi_missing_part=no
 
 AC_CHECK_LIB(ggi,ggiInit,foo=bar,ggi_missing_part=yes)
 
-if test "$ac_cv_header_ggi_ggi_h" != "yes"; then
-  ggi_missing_part=yes
+if test "$ac_cv_header_ggi_ggi_h" != "yes" -o \
+	"$ggi_missing_part" = "yes"; then
+  AC_MSG_ERROR([Either wrong include path is used or LibGGI is
+		not properly installed on the sytem. You need LibGGI for
+		building LibGalloc. Please compile LibGGI first.])
 fi
 
 
@@ -156,19 +156,19 @@ dnl See if stuff is available for build of terminfo target
 if test "x$build_terminfo_target" != "xno"; then
   curseslib=""
   AC_CHECK_HEADER(ncurses.h,
-        AC_DEFINE(HAVE_NCURSES_H)
-        curseslib="ncurses",
+	[AC_DEFINE(HAVE_NCURSES_H)
+	curseslib="ncurses"],[
   AC_CHECK_HEADER(ncurses/ncurses.h,
-        AC_DEFINE(HAVE_NCURSES_NCURSES_H)
-        curseslib="ncurses",
+	[AC_DEFINE(HAVE_NCURSES_NCURSES_H)
+	curseslib="ncurses"],[
   AC_CHECK_HEADER(curses.h,
-        AC_DEFINE(HAVE_CURSES_H)
-        curseslib="curses",
-        build_terminfo_target="no")))
+	[AC_DEFINE(HAVE_CURSES_H)
+	curseslib="curses"],[
+	build_terminfo_target="no"])])])
   if test -n "$curseslib"; then
     AC_CHECK_LIB($curseslib, set_term,
-        terminfo_LIBS="-l$curseslib",
-        build_terminfo_target=no)
+	terminfo_LIBS="-l$curseslib",
+	build_terminfo_target=no)
   fi
 fi
 
@@ -302,11 +302,3 @@ doc/man/Makefile
 m4/Makefile
 galloc.conf
 )
-
-if test "$ggi_missing_part" = "yes"; then 
-  AC_MSG_WARN([
-LibGGI is not properly installed on the system. You need LibGGI for
-building the GALLOC extension. Please compile LibGGI first.
-])
-fi
-
