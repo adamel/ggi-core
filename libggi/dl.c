@@ -127,6 +127,7 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	err=dlh->init(vis,args,argptr);
 	DPRINT_LIBS("%d=dlh->init(%p,\"%s\",%p) - %s %s\n",err,vis,args,argptr,driver,fname);
 	if (err & GGI_DL_ERROR) {
+		GGICLOSELIB(dlh->handle);
 		free(dlh);
 		return NULL;
 	}
