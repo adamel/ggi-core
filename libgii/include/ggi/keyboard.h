@@ -249,7 +249,7 @@
 /* miscellaneous */
 
 #define GIIK_NIL   	0xffff	/* used to indicate "not mapped yet" */
-#define GII_CODE_NIL  	0xff	/* used for pseudo keys (composed ones) */
+#define GII_BUTTON_NIL	0xff	/* used for pseudo keys (composed ones) */
 
 /* ASCII keys */
 #define GIIUC_Nul		0x00
