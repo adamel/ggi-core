@@ -95,13 +95,16 @@ enum ggiGA_callback_command {
   GA_CB_RELEASE =       0x00000100  /* Call to permanently release resources */
 };
 
+
 /* Typedef for template callback functions. */
+struct ggiGA_taghead;				/* needed for prototype. */
+typedef struct ggiGA_taghead *ggiGA_taghead_t;	/* needed for prototype. */
 typedef int (ggiGA_reslist_callback)(ggi_visual_t vis,
 				     ggiGA_resource_list reslist,
 				     enum ggiGA_callback_command command,
 				     ggiGA_resource_handle res,
 				     ggiGA_resource_handle head,
-				     ggiGA_resource_handle taghead,
+				     ggiGA_taghead_t taghead,
 				     ggiGA_resource_handle has,
 				     void **state,
 				     void **privstate);
@@ -178,11 +181,11 @@ struct ggiGA_resource {
  * resources (tag group heads).  Please never alloc sizeof(*ggiGA_taghead_t),
  * always alloc sizeof(struct ggiGA_resource).
  */
-typedef struct ggiGA_taghead {
+struct ggiGA_taghead {
 	GA_RESOURCE_COMMON_MEMBERS;
 	int tag2;
 	ggiGA_resource_handle left2, right2;
-} *ggiGA_taghead_t;
+};
 
 
 typedef int (GACheck)(ggi_visual_t vis, ggiGA_resource_list request,

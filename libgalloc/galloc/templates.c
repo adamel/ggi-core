@@ -283,6 +283,33 @@ static inline void reset_reqlist(ggiGA_resource_list origreq,
 }
 
 
+/* Finds the taghead of res, (but only if it occurs before res 
+ * in the list).  Returns NULL when nothing found.
+ */
+static inline ggiGA_taghead_t find_taghead(ggiGA_resource_list list,
+					   ggiGA_resource_handle this) {
+	ggiGA_resource_handle tmp2;
+	ggiGA_taghead_t taghead;
+
+	if (!ggiGA_TAG(this)) return NULL;
+
+	tmp2 = list;
+	taghead = NULL;
+
+	while (tmp2 != this) {
+		if (ggiGA_FULLTYPE(tmp2) != GA_RT_RESLIST_TAGHEAD) 
+		  goto skip;
+		taghead = (ggiGA_taghead_t)tmp2;
+		if (ggiGA_TAG(this) == taghead->tag2) break;
+		taghead = NULL;
+	skip: 
+		tmp2 = tmp2->next;
+	}
+	return taghead;
+}
+
+#define find_compound(list,res) ggiGAFindCompoundHead(list, res)
+
 /* This function checks to see if has in haslist, which is a proposed 
  * master resource for res in reslist, would place res in the "correct"
  * haslist tag group/compound as determined by resources which res 
@@ -292,7 +319,110 @@ static inline int do_fit(ggiGA_resource_list reqlist,
 			 ggiGA_resource_handle req,
 			 ggiGA_resource_list haslist,
 			 ggiGA_resource_handle has) {
-  return 0;
+	ggiGA_resource_handle has_tmp, req_tmp;
+
+	/* All resources before req (e.g. resources which
+	 * have already been checked) in req's compound 
+	 * must have masters in the same compound that 
+	 * has belongs to in the haslist.
+	 *
+	 * Since resources prior to this have succeeded
+	 * this test already, it is only necessary to 
+	 * do the following check:
+	 */
+	req_tmp = find_compound(reqlist, req);
+	has_tmp = find_compound(haslist, has);
+	if ((req_tmp != req) &&
+	    (find_compound(haslist, req_tmp->master) != has_tmp)) return -1;
+
+	/* All resources before and including req which are in 
+	 * req's ring must have masters in the same ring that 
+	 * has belongs to in the haslist.
+	 *
+	 * Since resources prior to this have succeeded
+	 * this test already, it is only necessary to 
+	 * check one such resource.  But first we must find
+	 * one (one which is not the tag group head of the ring.)
+	 */
+	req_tmp = req;
+	do {
+		/* Simply traverse through the tag group head of the ring. */
+		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
+		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
+			continue;
+		}	/* if */
+		req_tmp = req_tmp->right;
+		if (!ggiGAIsFailed(req_tmp)) break;
+	} while (req_tmp != req);
+	if (req_tmp == req) goto alone;
+	has_tmp = has;
+	do {
+		if (req_tmp->master == has_tmp) break; 
+		/* Simply traverse through the tag group heads of the ring. */
+		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
+		  LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
+			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
+			continue;
+		}	/* if */
+		has_tmp = has_tmp->right;
+	} while (has_tmp != has);
+	if (req_tmp->master != has_tmp) return -1;
+
+	/* If the req's left pointer is pointing out if its ring, 
+	 * we check to make sure that the ring it is hooked to 
+	 * contains resources which have masters which are in the 
+	 * same ring that has's left pointer is hooked to.
+	 */
+ alone:
+	req_tmp = req->left;
+	do {
+		if (req_tmp == req) return GALLOC_OK; /* ring is 2-way */
+		/* Simply traverse through tag group head of the ring. */
+		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
+		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
+			continue;
+		}	/* if */
+		req_tmp = req_tmp->right;
+	} while (req_tmp != req->left);
+	/* Find a pointer in the ring that has already been checked */
+	if (!ggiGAIsFailed(req->left)) goto skip;
+	req_tmp = req->left;
+	do {
+		if (!ggiGAIsFailed(req_tmp)) break;
+		/* Simply traverse through tag group head of the ring. */
+		if (ggiGA_TAG(req_tmp) != ggiGA_TAG(req)) {
+		  LIB_ASSERT(ggiGA_FULLTYPE(req_tmp) == GA_RT_RESLIST_TAGHEAD);
+			req_tmp = ((ggiGA_taghead_t)req_tmp)->right2;
+			continue;
+		}	/* if */
+		req_tmp = req_tmp->right;
+	} while (req_tmp != req->left);
+	/* If there are no successful resources in that ring, we will
+	 * give the resource the benefit of the doubt.
+	 *
+	 * Right now this case is not handled elsewhere in the code, 
+	 * so we complain. 
+	 */
+	LIB_ASSERT(req_tmp != req->left);
+	if (req_tmp == req->left) return GALLOC_OK;
+ skip:
+	/* Finally, we look for its master in the haslist */
+	has_tmp = has;
+	do {
+		if (req_tmp->master == has_tmp) break; 
+		/* Simply traverse through the tag group heads of the ring. */
+		if (ggiGA_TAG(has_tmp) != ggiGA_TAG(has)) {
+		  LIB_ASSERT(ggiGA_FULLTYPE(has_tmp) == GA_RT_RESLIST_TAGHEAD);
+			has_tmp = ((ggiGA_taghead_t)has_tmp)->right2;
+			continue;
+		}	/* if */
+		has_tmp = has_tmp->right;
+	} while (has_tmp != has);
+	if (req_tmp->master != has_tmp) return -1;
+	
+	return GALLOC_OK;
 }
 
 static inline int do_callback(ggi_visual_t vis,
@@ -300,7 +430,7 @@ static inline int do_callback(ggi_visual_t vis,
 			      enum ggiGA_callback_command command,
 			      ggiGA_resource_handle res,
 			      ggiGA_resource_handle head,
-			      ggiGA_resource_handle taghead,
+			      ggiGA_taghead_t taghead,
 			      ggiGA_resource_handle has,
 			      void **state,
 			      void **privstate);
@@ -389,23 +519,30 @@ int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 	reset_reqlist(request, reqlist);  
 	reset_haslist(vis, haslist);
 	while (tmp1 != NULL) {
+		ggiGA_taghead_t taghead = NULL;
+		ggiGA_resource_handle compound = NULL;
 		if (need_reset > 1) {
 			reset_reqlist(request, reqlist);
 			reset_haslist(vis, haslist);
 			/* TODO: reset the state/privstate ... */
 			tmp2 = reqlist;
 			while (tmp2 != tmp1) {
+				taghead = find_taghead(reqlist, tmp2);
+				compound = find_compound(reqlist, tmp2);
 				rc = do_callback(vis, reqlist, GA_CB_PRECHECK,
-						  tmp1, NULL, NULL,
-						  tmp2, &state, &privstate);
+						  tmp2, compound, taghead,
+						  tmp2->master, 
+						 &state, &privstate);
 				LIB_ASSERT(rc == GALLOC_OK);
 				rc = do_callback(vis, reqlist, GA_CB_CHECK,
-						  tmp1, NULL, NULL,
-						  tmp2, &state, &privstate); 
+						  tmp2, compound, taghead,
+						  tmp2->master, 
+						 &state, &privstate); 
 				LIB_ASSERT(rc == GALLOC_OK);
 				rc = do_callback(vis, reqlist, GA_CB_POSTCHECK,
-						 tmp1, NULL, NULL,
-						 tmp2, &state, &privstate);
+						 tmp2, compound, taghead,
+						 tmp2->master, 
+						 &state, &privstate);
 				LIB_ASSERT(rc == GALLOC_OK);
 			}
 			need_reset = 0;
@@ -413,32 +550,37 @@ int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 		if (need_reset) {
 			tmp2 = reqlist;
 			while (tmp2 != tmp1) {
+				taghead = find_taghead(reqlist, tmp2);
+				compound = find_compound(reqlist, tmp2);
 				rc = do_callback(vis, reqlist, GA_CB_RECHECK,
-						 tmp1, NULL, NULL,
-						 tmp2, &state, &privstate);
+						 tmp2, compound, taghead,
+						 tmp2->master, 
+						 &state, &privstate);
 				LIB_ASSERT(rc == GALLOC_OK);
 			}
 			need_reset = 0;
 		}
+		taghead = find_taghead(reqlist, tmp1);
+		compound = find_compound(reqlist, tmp1);
 		tmp2 = (tmp1->master == NULL) ? haslist : tmp1->master->next;
 		while (tmp2 != NULL) {
 			fprintf(stderr, "matching %p to %p\n", tmp1, tmp2);
 			if (do_callback(vis, reqlist, GA_CB_MATCH,
-					tmp1, NULL, NULL,
+					tmp1, compound, taghead,
 					tmp2, &state, &privstate)) 
 				goto nexthas;
 			if (do_callback(vis, reqlist, GA_CB_PRECHECK,
-					tmp1, NULL, NULL,
+					tmp1, compound, taghead,
 					tmp2, &state, &privstate)) 
 				goto nexthas;
 			if (do_fit(reqlist, tmp1, haslist, tmp2))
 				goto nexthas;
 			if (do_callback(vis, reqlist, GA_CB_CHECK,
-					tmp1, NULL, NULL,
+					tmp1, compound, taghead,
 					tmp2, &state, &privstate)) 
 				goto nexthas;
 		        if (do_callback(vis, reqlist, GA_CB_POSTCHECK,
-					tmp1, NULL, NULL,
+					tmp1, compound, taghead,
 					tmp2, &state, &privstate)) 
 				goto nexthas;
 			tmp1->master = tmp2;
@@ -455,6 +597,8 @@ int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 			fprintf(stderr, "rolling back to %p\n", tmp2);
 			tmp1 = tmp2;
 			if (tmp2 != NULL) {
+				taghead = find_taghead(reqlist, tmp1);
+				compound = find_compound(reqlist, tmp1);
 				tmp2 = tmp2->next;
 				while (tmp2 != NULL) {
 					tmp2->master = NULL;
@@ -462,7 +606,8 @@ int ggiGA_new_check_template (ggi_visual_t vis, ggiGA_resource_list request,
 				}	/* while */
 				need_reset = do_callback(vis, reqlist, 
 							 GA_CB_UNCHECK,
-							 tmp1, NULL, NULL,
+							 tmp1, compound, 
+							 taghead,
 							 tmp1->master, 
 							 &state, &privstate);
 			}	/* if */
@@ -486,7 +631,7 @@ static inline int do_callback(ggi_visual_t vis,
 			      enum ggiGA_callback_command command,
 			      ggiGA_resource_handle res,
 			      ggiGA_resource_handle head,
-			      ggiGA_resource_handle taghead,
+			      ggiGA_taghead_t taghead,
 			      ggiGA_resource_handle has,
 			      void **state,
 			      void **privstate) 
@@ -521,7 +666,7 @@ int ggiGA_default_match(ggi_visual_t vis,
 			enum ggiGA_callback_command command,
 			ggiGA_resource_handle res,
 			ggiGA_resource_handle head,
-			ggiGA_resource_handle taghead,
+			ggiGA_taghead_t taghead,
 			ggiGA_resource_handle has,
 			void **state,
 			void **privstate) {
@@ -557,7 +702,7 @@ int ggiGA_default_motor_precheck (ggi_visual_t vis,
 			       enum ggiGA_callback_command command,
 			       ggiGA_resource_handle res,
 			       ggiGA_resource_handle head,
-			       ggiGA_resource_handle taghead,
+			       ggiGA_taghead_t taghead,
 			       ggiGA_resource_handle has,
 			       void **state,
 			       void **privstate) {
@@ -569,7 +714,7 @@ int ggiGA_default_carb_precheck(ggi_visual_t vis,
 			     enum ggiGA_callback_command command,
 			     ggiGA_resource_handle res,
 			     ggiGA_resource_handle head,
-			     ggiGA_resource_handle taghead,
+			     ggiGA_taghead_t taghead,
 			     ggiGA_resource_handle has,
 			     void **state,
 			     void **privstate) {
@@ -581,7 +726,7 @@ int ggiGA_default_tank_precheck (ggi_visual_t vis,
 			      enum ggiGA_callback_command command,
 			      ggiGA_resource_handle res,
 			      ggiGA_resource_handle head,
-			      ggiGA_resource_handle taghead,
+			      ggiGA_taghead_t taghead,
 			      ggiGA_resource_handle has,
 			      void **state,
 			      void **privstate) {
@@ -593,7 +738,7 @@ int ggiGA_default_precheck (ggi_visual_t vis,
 			 enum ggiGA_callback_command command,
 			 ggiGA_resource_handle res,
 			 ggiGA_resource_handle head,
-			 ggiGA_resource_handle taghead,
+			 ggiGA_taghead_t taghead,
 			 ggiGA_resource_handle has,
 			 void **state,
 			 void **privstate) {
@@ -648,7 +793,7 @@ int ggiGA_default_motor_check (ggi_visual_t vis,
 			       enum ggiGA_callback_command command,
 			       ggiGA_resource_handle res,
 			       ggiGA_resource_handle head,
-			       ggiGA_resource_handle taghead,
+			       ggiGA_taghead_t taghead,
 			       ggiGA_resource_handle has,
 			       void **state,
 			       void **privstate) {
@@ -673,7 +818,7 @@ int ggiGA_default_carb_check(ggi_visual_t vis,
 			     enum ggiGA_callback_command command,
 			     ggiGA_resource_handle res,
 			     ggiGA_resource_handle head,
-			     ggiGA_resource_handle taghead,
+			     ggiGA_taghead_t taghead,
 			     ggiGA_resource_handle has,
 			     void **state,
 			     void **privstate) {
@@ -698,7 +843,7 @@ int ggiGA_default_tank_check (ggi_visual_t vis,
 			      enum ggiGA_callback_command command,
 			      ggiGA_resource_handle res,
 			      ggiGA_resource_handle head,
-			      ggiGA_resource_handle taghead,
+			      ggiGA_taghead_t taghead,
 			      ggiGA_resource_handle has,
 			      void **state,
 			      void **privstate) {
@@ -731,7 +876,7 @@ int ggiGA_default_check (ggi_visual_t vis,
 			 enum ggiGA_callback_command command,
 			 ggiGA_resource_handle res,
 			 ggiGA_resource_handle head,
-			 ggiGA_resource_handle taghead,
+			 ggiGA_taghead_t taghead,
 			 ggiGA_resource_handle has,
 			 void **state,
 			 void **privstate) {
@@ -762,7 +907,7 @@ int ggiGA_default_motor_uncheck (ggi_visual_t vis,
 				 enum ggiGA_callback_command command,
 				 ggiGA_resource_handle res,
 				 ggiGA_resource_handle head,
-				 ggiGA_resource_handle taghead,
+				 ggiGA_taghead_t taghead,
 				 ggiGA_resource_handle has,
 				 void **state,
 				 void **privstate) {
@@ -774,7 +919,7 @@ int ggiGA_default_carb_uncheck(ggi_visual_t vis,
 			       enum ggiGA_callback_command command,
 			       ggiGA_resource_handle res,
 			       ggiGA_resource_handle head,
-			       ggiGA_resource_handle taghead,
+			       ggiGA_taghead_t taghead,
 			       ggiGA_resource_handle has,
 			       void **state,
 			       void **privstate) {
@@ -786,7 +931,7 @@ int ggiGA_default_tank_uncheck (ggi_visual_t vis,
 				enum ggiGA_callback_command command,
 				ggiGA_resource_handle res,
 				ggiGA_resource_handle head,
-				ggiGA_resource_handle taghead,
+				ggiGA_taghead_t taghead,
 				ggiGA_resource_handle has,
 				void **state,
 				void **privstate) {
@@ -798,7 +943,7 @@ int ggiGA_default_uncheck (ggi_visual_t vis,
 			   enum ggiGA_callback_command command,
 			   ggiGA_resource_handle res,
 			   ggiGA_resource_handle head,
-			   ggiGA_resource_handle taghead,
+			   ggiGA_taghead_t taghead,
 			   ggiGA_resource_handle has,
 			   void **state,
 			   void **privstate) {
@@ -837,7 +982,7 @@ int ggiGA_default_set(ggi_visual_t vis,
 		      enum ggiGA_callback_command command,
 		      ggiGA_resource_handle res,
 		      ggiGA_resource_handle head,
-		      ggiGA_resource_handle taghead,
+		      ggiGA_taghead_t taghead,
 		      ggiGA_resource_handle has,
 		      void **state,
 		      void **privstate) {
@@ -853,7 +998,7 @@ int ggiGA_default_unset(ggi_visual_t vis,
 			enum ggiGA_callback_command command,
 			ggiGA_resource_handle res,
 			ggiGA_resource_handle head,
-			ggiGA_resource_handle taghead,
+			ggiGA_taghead_t taghead,
 			ggiGA_resource_handle has,
 			void **state,
 			void **privstate) {
@@ -869,7 +1014,7 @@ int ggiGA_default_release(ggi_visual_t vis,
 			  enum ggiGA_callback_command command,
 			  ggiGA_resource_handle res,
 			  ggiGA_resource_handle head,
-			  ggiGA_resource_handle taghead,
+			  ggiGA_taghead_t taghead,
 			  ggiGA_resource_handle has,
 			  void **state,
 			  void **privstate) {
