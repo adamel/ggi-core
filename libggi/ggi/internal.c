@@ -44,43 +44,45 @@ void _ggi_build_pixfmt(ggi_pixelformat *pixfmt)
 	int i, j = 0, bmsub = 0, oldbmsub = 0, bmtype = 0, oldbmtype = 0;
 
 	for (i = 0; i < pixfmt->depth; i++) {
+		int bitmask = (1<<i);
 		int colsize = 0, h;
-		if (pixfmt->clut_mask & (1<<i)) {
+
+		if (pixfmt->clut_mask & bitmask) {
 			bmsub = GGI_BM_SUB_CLUT;
 			bmtype = GGI_BM_TYPE_COLOR;
 			for (colsize = 0, h = i; (pixfmt->clut_mask & (1<<h));
 			     h++, colsize++) ;
-		} else if (pixfmt->red_mask & (1<<i)) {
+		} else if (pixfmt->red_mask & bitmask) {
 			bmsub = GGI_BM_SUB_RED;
 			bmtype = GGI_BM_TYPE_COLOR;
 			for (colsize = 0, h = i; (pixfmt->red_mask & (1<<h));
 			     h++, colsize++) ;
-		} else if (pixfmt->green_mask & (1<<i)) {
+		} else if (pixfmt->green_mask & bitmask) {
 			bmsub = GGI_BM_SUB_GREEN;
 			bmtype = GGI_BM_TYPE_COLOR;
 			for (colsize = 0, h = i; (pixfmt->green_mask & (1<<h));
 			     h++, colsize++) ;
-		} else if (pixfmt->blue_mask & (1<<i)) {
+		} else if (pixfmt->blue_mask & bitmask) {
 			bmsub = GGI_BM_SUB_BLUE;
 			bmtype = GGI_BM_TYPE_COLOR;
 			for (colsize = 0, h = i; (pixfmt->blue_mask & (1<<h));
 			     h++, colsize++) ;
-		} else if (pixfmt->alpha_mask & (1<<i)) {
+		} else if (pixfmt->alpha_mask & bitmask) {
 			bmsub = GGI_BM_SUB_ALPHA;
 			bmtype = GGI_BM_TYPE_ATTRIB;
 			for (colsize = 0, h = i; (pixfmt->alpha_mask & (1<<h));
 			     h++, colsize++) ;
-		} else if (pixfmt->fg_mask & (1<<i)) {
+		} else if (pixfmt->fg_mask & bitmask) {
 			bmsub = GGI_BM_SUB_FGCOL;
 			bmtype = GGI_BM_TYPE_ATTRIB;
 			for (colsize = 0, h = i; (pixfmt->fg_mask & (1<<h));
 			     h++, colsize++) ;
-		} else if (pixfmt->bg_mask & (1<<i)) {
+		} else if (pixfmt->bg_mask & bitmask) {
 			bmsub = GGI_BM_SUB_BGCOL;
 			bmtype = GGI_BM_TYPE_ATTRIB;
 			for (colsize = 0, h = i; (pixfmt->bg_mask & (1<<h));
 			     h++, colsize++) ;
-		} else if (pixfmt->texture_mask & (1<<i)) {
+		} else if (pixfmt->texture_mask & bitmask) {
 			bmsub = GGI_BM_SUB_TEXNUM;
 			bmtype = GGI_BM_TYPE_ATTRIB;
 			for (colsize = 0, h = i;
