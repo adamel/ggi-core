@@ -47,6 +47,8 @@
  * ------------------------------------------------------------------------
  */
 
+#include <ctype.h>
+
 #define MAX_OPTION_NAME    32
 #define MAX_OPTION_RESULT  256
 
