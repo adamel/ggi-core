@@ -114,14 +114,14 @@ void TestName(const char *name)
 	 * print the test name in the top left corner.
 	 */
 	ggiGetGCClipping(vis, &left, &top, &right, &bottom);
-	ggiSetGCClipping(vis, 0, 0, mode.visible.x, ch_height);
+	ggiSetGCClipping(vis, 0, 0, mode.virt.x, ch_height);
 
 	/* Now draw a nice black background. Note, that the rendered text
 	 * already has a background color. But it is nicer, if the whole 
 	 * line is black ...
 	 */
 	ggiSetGCForeground(vis, black);
-	ggiDrawBox(vis, 0, 0, mode.visible.x, ch_height);
+	ggiDrawBox(vis, 0, 0, mode.virt.x, ch_height);
 
 	/* Now set the colors of the text and render it.
 	 */
