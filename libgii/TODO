@@ -2,7 +2,7 @@
 Status symbols
 ------------------------------------------
 - still to do
-+ still to do and to merge into the stable tree
++ still to do and to merge into a stable tree
 * completed
 
 ------------------------------------------
@@ -25,9 +25,6 @@ Due : ???
   or devices are added/removed from an input.  See 06/2001 thread on ml
   entitled "device info"
 
-- Port a lot of programs to use LibGII as their event loop.  This is
-  the best sort of demo.  GPM, X, Wine are obvious targets.
-
 - Allow an input/filter to destroy/remove itself in response to an 
   event, leaving the rest of the inputs in a joined input intact.
 
@@ -45,10 +42,6 @@ Due : ???
   takes care of the copy, or assume it's the driver's responsability to
   copy the array. I like the first one better.
 
-- enhance config file system: aliases, in-file option strings, wildcards
-
-- enhance dl system: allow single library to serve multiple suggest strings
-
 
 
 [Target specific issues]
@@ -59,6 +52,23 @@ Due : ???
   sensitivity curve.  Write a neat GGI app that allows tuning 
   keyboard/mouse/joystick.
 
+------------------------------------------
+Next release
+------------------------------------------
+Version : 1.0.0
+Due : ???
+
+[Building issues]
+
+[Common issues]
+
+- Port a lot of programs to use LibGII as their event loop.  This is
+  the best sort of demo.  GPM, X, Wine are obvious targets.
+- enhance config file system: aliases, in-file option strings, wildcards
+- enhance dl system: allow single library to serve multiple suggest strings
+- Long term plan
+
+[Target specific issues]
 
 
 ------------------------------------------
