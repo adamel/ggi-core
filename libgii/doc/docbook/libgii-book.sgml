@@ -1,0 +1,60 @@
+<book id="libgii">
+<title/LibGII Documentation/
+<titleabbrev/LibGII/
+
+<bookinfo>
+<abstract><para>
+This document describes the application programming interface and usage 
+for LibGII a flexible library for input and event handling.  
+This library is internally used by LibGGI to do input for its visuals.
+</para></abstract>
+</bookinfo>
+
+<preface id="libgii-preface">
+<title/Preface/
+<para>See the <xref linkend="libggi-preface"></para>
+</preface>
+
+<chapter id="libgii-intro">
+<title/Introduction/
+
+<para>
+<firstterm/LibGII/ (General Input Interface Library) is a flexible
+library for handling input from a variety of sources, including
+keyboards, mice, joysticks, etc.
+</para>
+
+<para>
+LibGII is based on the concept of input streams, which virtualize access
+to the underlying input drivers.  Events from various input devices are
+abstracted into easy-to-use structures.  LibGII also allows the
+application to join streams together, receiving input from an arbitrary
+combination of devices.
+</para>
+
+<para>
+LibGII consists of a main library (<filename/libgii.so/) and a multitude of
+dynamic drivers. The library then loads the necessary "drivers" for the
+requested input.
+</para>
+
+<para>
+LibGII is the result of splitting event functionality from LibGGI in order
+to further abstract it.  Thus its design is deliberately similar to LibGGI.
+<link linkend="libggi"/LibGGI/ uses LibGII for input (and LibGG, a library of 
+LibGGI/LibGII common functions) internally.
+</para>
+
+</chapter>
+
+
+&libgii-env;
+&libgii-inputs;
+&libgii-control;
+&libgii-input;
+&libgii-events;
+&libgii-masks;
+&libgii-faq;
+
+</book>
+

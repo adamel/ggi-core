@@ -112,7 +112,7 @@ another.  Other than that there's no real meaning to the number.
 <listitem><para>
 Also a device handle, but for distinguishes input devices
 when sending events <emphasis/to/ an input device via
-<xref linkend="giiEventSend">.
+<link linkend="giiEventSend"><function/ggiEventSend/</link>.
 </para>
 </listitem></varlistentry>
 
