@@ -98,7 +98,7 @@ static int GGIopen(ggi_visual *vis, struct ggi_dlhandle *dlh,
         }
 
 	memset(priv, 0, sizeof(directx_priv));
-        GGIDIRECTX_PRIV(vis) = priv;
+        LIBGGI_PRIVATE(vis) = priv;
 
 	InitializeCriticalSection(&priv->cs);
 	InitializeCriticalSection(&priv->redrawcs);
