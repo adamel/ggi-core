@@ -665,6 +665,7 @@ static void do_mouse_close(ggi_visual *vis)
 	}
 
 	close(MOUSE_FD(vis));
+
 	MOUSE_FD(vis) = -1;
 }
 
@@ -796,7 +797,6 @@ int mouse_init(ggi_visual *vis, char *typename)
 	parse_options(options, &baud, &dtr, &rts);
 
 	if (strcmp(protname, "none") == 0) {
-		MOUSE_FD(vis)=0;
 		return -1;
 	}
 
