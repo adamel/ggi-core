@@ -12,7 +12,6 @@ Pr Task						Developer
 
 ++ move all these input drivers to GII system		
 	terminfo				mentalguy	0%
-	xf86dga					marcus		0%
 	tele					andrew		0%
 
 ++ Improve speed.c to do more regression tests  becka		2%
@@ -21,6 +20,9 @@ Pr Task						Developer
 
 ++ Add something like a "make test" that	???
 	verifies it compiles cleanly
+
++  Add GGI_E* error codes (negative consts)	Marcus		(new ones added
+								when needed)
 
 +  Make manpages for all LibGGI functions	steve		50%
 	workable manpages+documention but not finished yet.
@@ -41,8 +43,9 @@ CHECKed working:
 	X, Xlib, tile, multi, trueemu, palemu, memory	becka		100%
 	fbdev						Andrew		100%
 	glide						Marcus,Andrew	100%
+	xf86dga						Marcus		100%
 	svgalib						Andrew		100%
-	vgagl, mansync, vgagl, sub			(nothing to do)
+	mansync, vgagl, sub				(nothing to do)
 	kgi						(doesn't work anyway)
 
 DONE:
@@ -50,4 +53,3 @@ DONE:
 	void* argument
 +  Prepare a separate dir struct for LibGII	Marcus
 +  Move LibGII out of LibGGI			becka
-+  Add GGI_E* error codes (negative consts)	marcus
