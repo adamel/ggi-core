@@ -36,182 +36,198 @@ static uint32 basic_trans(int sym, int islabel, uint32 *modifiers,
 	
 	switch (typ) {
 
-		case KT_LATIN: 
-		case KT_LETTER: 
-			if (val == 0x7f) {
-				/* For some odd reason, Linux considers
-				 * backspace to be 0x7f (^?).
-				 */
-				return 0x08;  /* ^H */
+	case KT_LATIN: 
+	case KT_LETTER: 
+		if (val == 0x7f) {
+			/* For some odd reason, Linux considers
+			   backspace to be 0x7f (^?). */
+			return 0x08;  /* ^H */
+		}
+		if (islabel || (*modifiers & GII_MOD_CAPS)) {
+			if ((val >= 'a' && val <= 'z') ||
+			    (val >= GIIUC_agrave &&
+			     val <= GIIUC_ydiaeresis &&
+			     val !=  GIIUC_Division)) {
+				return (val - 0x20);
 			}
-			if (islabel || (*modifiers & GII_MOD_CAPS)) {
-				if ((val >= 'a' && val <= 'z') ||
-				    (val >= GIIUC_agrave &&
-				     val <= GIIUC_ydiaeresis &&
-				     val !=  GIIUC_Division)) {
-					return (val - 0x20);
-				}
-			}
-			return val;
+		}
+		return val;
 
-		case KT_FN:
-			if (val < 20) {
-				return GII_KEY(GII_KT_FN, val+1);
-			} else if (val >= 30) {
+	case KT_FN:
+		if (val < 20) {
+			return GII_KEY(GII_KT_FN, val+1);
+		} else if (val >= 30) {
 #ifdef K_UNDO
-				if (val == K_UNDO) return GIIK_Undo;
+			if (val == K_UNDO) return GIIK_Undo;
 #endif
-				return GII_KEY(GII_KT_FN, val-9);
-			}
-			break;
+			return GII_KEY(GII_KT_FN, val-9);
+		}
+		break;
 
-		case KT_META:
-			*modifiers = *modifiers | GII_MOD_META;
-			return val;
-		case KT_PAD:
-			if (val <= 9) {
-				if (islabel) {
-					return GII_KEY(GII_KT_PAD, '0' + val);
-				} else if ((*modifiers & GII_MOD_NUM)) {
-					return '0' + val;
-				}
-				switch (val) {
-				case 0:
-					return GIIK_Insert;
-				case 1:
-					return GIIK_End;
-				case 2:
-					return GIIK_Down;
-				case 3:
-					return GIIK_PageDown;
-				case 4:
-					return GIIK_Left;
-				case 5:
-					/* X does this, so why not...*/
-					return GIIK_Begin;
-				case 6:
-					return GIIK_Right;
-				case 7:
-					return GIIK_Home;
-				case 8:
-					return GIIK_Up;
-				case 9:
-					return GIIK_PageUp;
-				}
+	case KT_META:
+		*modifiers = *modifiers | GII_MOD_META;
+		return val;
+	case KT_PAD:
+		if (val <= 9) {
+			if (islabel) {
+				return GII_KEY(GII_KT_PAD, '0' + val);
+			} else if ((*modifiers & GII_MOD_NUM)) {
+				return '0' + val;
 			}
-			switch (sym) {
-			case K_PPLUS:
-				if (islabel)	return GIIK_PPlus;
-				else 		return GIIUC_Plus;
-			case K_PMINUS:
-				if (islabel)	return GIIK_PMinus;
-				else 		return GIIUC_Minus;
-			case K_PSTAR:
-				if (islabel)	return GIIK_PAsterisk;
-				else 		return GIIUC_Asterisk;
-			case K_PSLASH:
-				if (islabel)	return GIIK_PSlash;
-				else 		return GIIUC_Slash;
-			case K_PENTER:
-				if (islabel)	return GIIK_PEnter;
-				else 		return GIIUC_Return;
+			switch (val) {
+			case 0:
+				return GIIK_Insert;
+			case 1:
+				return GIIK_End;
+			case 2:
+				return GIIK_Down;
+			case 3:
+				return GIIK_PageDown;
+			case 4:
+				return GIIK_Left;
+			case 5:
+				/* X does this, so why not...*/
+				return GIIK_Begin;
+			case 6:
+				return GIIK_Right;
+			case 7:
+				return GIIK_Home;
+			case 8:
+				return GIIK_Up;
+			case 9:
+				return GIIK_PageUp;
+			}
+		}
+		switch (sym) {
+		case K_PPLUS:
+			if (islabel)	return GIIK_PPlus;
+			else 		return GIIUC_Plus;
+		case K_PMINUS:
+			if (islabel)	return GIIK_PMinus;
+			else 		return GIIUC_Minus;
+		case K_PSTAR:
+			if (islabel)	return GIIK_PAsterisk;
+			else 		return GIIUC_Asterisk;
+		case K_PSLASH:
+			if (islabel)	return GIIK_PSlash;
+			else 		return GIIUC_Slash;
+		case K_PENTER:
+			if (islabel)	return GIIK_PEnter;
+			else 		return GIIUC_Return;
 			/* Label won't work on keyboards which has both, but
 			   it's the best we can do. */
-			case K_PCOMMA:
-				if (islabel)	return GIIK_PDecimal;
-				else if ((*modifiers & GII_MOD_NUM)) {
-					return GIIUC_Comma;
-				} else {
-					return GIIUC_Delete;
-				}
-			case K_PDOT:
-				if (islabel)	return GIIK_PDecimal;
-				else if ((*modifiers & GII_MOD_NUM)) {
-					return GIIUC_Period;
-				} else {
-					return GIIUC_Delete;
-				}
-			case K_PPLUSMINUS:
-				if (islabel)	return GIIK_PPlusMinus;
-				else 		return GIIUC_PlusMinus;
-#ifdef K_PPARENL
-			case K_PPARENL:
-				if (islabel)	return GIIK_PParenLeft;
-				else 		return GIIUC_ParenLeft;
-			case K_PPARENR:
-				if (islabel)	return GIIK_PParenRight;
-				else 		return GIIUC_ParenRight;
-#endif
-			default:
-				/* Unhandled PAD key */
-				return GIIK_VOID;
+		case K_PCOMMA:
+			if (islabel)	return GIIK_PDecimal;
+			else if ((*modifiers & GII_MOD_NUM)) {
+				return GIIUC_Comma;
+			} else {
+				return GIIUC_Delete;
 			}
-			break;
-
-		case KT_CONS:
+		case K_PDOT:
+			if (islabel)	return GIIK_PDecimal;
+			else if ((*modifiers & GII_MOD_NUM)) {
+				return GIIUC_Period;
+			} else {
+				return GIIUC_Delete;
+			}
+		case K_PPLUSMINUS:
+			if (islabel)	return GIIK_PPlusMinus;
+			else 		return GIIUC_PlusMinus;
+#ifdef K_PPARENL
+		case K_PPARENL:
+			if (islabel)	return GIIK_PParenLeft;
+			else 		return GIIUC_ParenLeft;
+		case K_PPARENR:
+			if (islabel)	return GIIK_PParenRight;
+			else 		return GIIUC_ParenRight;
+#endif
+		default:
+				/* Unhandled PAD key */
 			return GIIK_VOID;
+		}
+		break;
 
-		case KT_SPEC:
-		case KT_CUR:
-			break;
+	case KT_CONS:
+		return GIIK_VOID;
 
-		default:  /* The rest not handled yet */
-			return GIIK_VOID;
+	case KT_DEAD:
+		switch (sym) {
+		case K_DGRAVE:
+			return GIIK_DeadGrave;
+		case K_DACUTE:
+			return GIIK_DeadAcute;
+		case K_DCIRCM:
+			return GIIK_DeadCircumflex;
+		case K_DTILDE:
+			return GIIK_DeadTilde;
+		case K_DDIERE:
+			return GIIK_DeadDiaeresis;
+		case K_DCEDIL:
+			return GIIK_DeadCedilla;
+		}
+		return GIIK_VOID;
+
+	case KT_SPEC:
+	case KT_CUR:
+		break;
+
+	default:  /* The rest not handled yet */
+		return GIIK_VOID;
 	}
 
 	switch (sym) {
-		case K_HOLE:		return GIIK_VOID;
+	case K_HOLE:		return GIIK_VOID;
 
-		case K_FIND:		return GIIK_Home;
-		case K_SELECT:		return GIIK_End;
-		case K_INSERT:		return GIIK_Insert;
-		case K_REMOVE:		return GIIK_Delete;
-		case K_PGUP:		return GIIK_PageUp;
-		case K_PGDN:		return GIIK_PageDown;
-		case K_MACRO:		return GIIK_Macro;
-		case K_HELP:		return GIIK_Help;
-		case K_DO:		return GIIK_Do;
-		case K_PAUSE:		return GIIK_Pause;
-		case K_ENTER:		return GIIK_Enter;
+	case K_FIND:		return GIIK_Home;
+	case K_SELECT:		return GIIK_End;
+	case K_INSERT:		return GIIK_Insert;
+	case K_REMOVE:		return GIIK_Delete;
+	case K_PGUP:		return GIIK_PageUp;
+	case K_PGDN:		return GIIK_PageDown;
+	case K_MACRO:		return GIIK_Macro;
+	case K_HELP:		return GIIK_Help;
+	case K_DO:		return GIIK_Do;
+	case K_PAUSE:		return GIIK_Pause;
+	case K_ENTER:		return GIIK_Enter;
 #ifdef GIIK_ShowRegs
-		case K_SH_REGS:		return GIIK_ShowRegs;
-		case K_SH_MEM:		return GIIK_ShowMem;
-		case K_SH_STAT:		return GIIK_ShowStat;
-		case K_CONS:		return GIIK_LastConsole;
-		case K_DECRCONSOLE:	return GIIK_PrevConsole;
-		case K_INCRCONSOLE:	return GIIK_NextConsole;
-		case K_SPAWNCONSOLE:	return GIIK_SpawnConsole;
+	case K_SH_REGS:		return GIIK_ShowRegs;
+	case K_SH_MEM:		return GIIK_ShowMem;
+	case K_SH_STAT:		return GIIK_ShowStat;
+	case K_CONS:		return GIIK_LastConsole;
+	case K_DECRCONSOLE:	return GIIK_PrevConsole;
+	case K_INCRCONSOLE:	return GIIK_NextConsole;
+	case K_SPAWNCONSOLE:	return GIIK_SpawnConsole;
 #endif
-		case K_BREAK:		return GIIK_Break;
-		case K_CAPS:		return GIIK_CapsLock;
-		case K_NUM:		return GIIK_NumLock;
-		case K_HOLD:		return GIIK_ScrollLock;
-		case K_BOOT:		return GIIK_Boot;
-		case K_CAPSON:		return GIIK_CapsLock;
-		case K_COMPOSE:		return GIIK_Compose;
-		case K_SAK:		return GIIK_SAK;
+	case K_BREAK:		return GIIK_Break;
+	case K_CAPS:		return GIIK_CapsLock;
+	case K_NUM:		return GIIK_NumLock;
+	case K_HOLD:		return GIIK_ScrollLock;
+	case K_BOOT:		return GIIK_Boot;
+	case K_CAPSON:		return GIIK_CapsLock;
+	case K_COMPOSE:		return GIIK_Compose;
+	case K_SAK:		return GIIK_SAK;
 #ifdef K_CAPSSHIFT
-		case K_CAPSSHIFT: 	return GIIK_CapsLock;
+	case K_CAPSSHIFT: 	return GIIK_CapsLock;
 #endif
 
-		case K_SCROLLFORW:
-			if (!islabel && label == GIIK_PageDown &&
-			    (*modifiers & GII_MOD_SHIFT)) {
-				return GIIK_PageDown;
-			}
-			return GIIK_ScrollForw;
-		case K_SCROLLBACK:
-			if (!islabel && label == GIIK_PageUp &&
-			    (*modifiers & GII_MOD_SHIFT)) {
-				return GIIK_PageUp;
-			}
-			return GIIK_ScrollBack;
-		case K_BARENUMLOCK: 	return GIIK_NumLock;
+	case K_SCROLLFORW:
+		if (!islabel && label == GIIK_PageDown &&
+		    (*modifiers & GII_MOD_SHIFT)) {
+			return GIIK_PageDown;
+		}
+		return GIIK_ScrollForw;
+	case K_SCROLLBACK:
+		if (!islabel && label == GIIK_PageUp &&
+		    (*modifiers & GII_MOD_SHIFT)) {
+			return GIIK_PageUp;
+		}
+		return GIIK_ScrollBack;
+	case K_BARENUMLOCK: 	return GIIK_NumLock;
 
-		case K_DOWN:		return GIIK_Down;
-		case K_LEFT:		return GIIK_Left;
-		case K_RIGHT:		return GIIK_Right;
-		case K_UP:		return GIIK_Up;
+	case K_DOWN:		return GIIK_Down;
+	case K_LEFT:		return GIIK_Left;
+	case K_RIGHT:		return GIIK_Right;
+	case K_UP:		return GIIK_Up;
 	}
 
 	/* Undo some Linux braindamage */

@@ -8,8 +8,14 @@
 	* include/ggi/keyboard.h:
 	Added dead keys.
 
+	* input/linux_kbd/*.c:
+	Added support for dead keys.
+	Use cached sym and label instead of making syscalls when sym is not
+	a modifier (which may be locked).
+
 	* input/x/*, input/xwin/input.c:
 	Added support for dead keys.
+	(Later) Fixed dead keys to handle repeat properly.
 
 1999-03-11 Andreas Beck [becka@ggi-project.org]
 

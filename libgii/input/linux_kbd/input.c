@@ -73,6 +73,9 @@ typedef struct keyboard_hook
 	uint32  lockedmod;
 	uint32  lockedmod2;
 
+	unsigned char	accent;
+	struct kbdiacrs	accent_table;
+
 	int	call_vtswitch;
 	int	needctrl2switch;
 	int	ctrlstate;
@@ -197,6 +200,25 @@ GII_keyboard_init(gii_input *inp, char *filename)
 	priv->modifiers = priv->lockedmod | priv->normalmod;
 	priv->lockedmod2 = priv->lockedmod;
 
+	if (ioctl(fd, KDGKBDIACR, &priv->accent_table) != 0) {
+		priv->accent_table.kb_cnt = 0;
+	} else {
+		int i;
+		for (i = 0; i < priv->accent_table.kb_cnt; i++) {
+			switch (priv->accent_table.kbdiacr[i].diacr) {
+			case '"':
+				priv->accent_table.kbdiacr[i].diacr =
+					GIIUC_Diaeresis;
+				break;
+			case '\'':
+				priv->accent_table.kbdiacr[i].diacr =
+					GIIUC_Acute;
+				break;
+			}
+		}
+	}
+	priv->accent = 0;
+
 	if (getenv("GII_CTRLALT_VTSWITCH")) {
 		priv->needctrl2switch = 1;
 		priv->ctrlstate = 0;
@@ -263,6 +285,25 @@ GII_keyboard_flush_keys(gii_input *inp)
 
 
 static inline void
+handle_accent(linkbd_priv *priv, int symval, gii_event *ev)
+{
+	unsigned char diacr = priv->accent;
+	int i;
+
+	for (i = 0; i < priv->accent_table.kb_cnt; i++) {
+		if (priv->accent_table.kbdiacr[i].diacr == diacr &&
+		    priv->accent_table.kbdiacr[i].base 
+		    == ev->key.sym) {
+			ev->key.sym 
+				= priv->accent_table.kbdiacr[i].result;
+				break;
+		}
+	}
+	priv->accent = 0;
+}
+
+	
+static inline void
 handle_modifier(linkbd_priv *priv, gii_event *ev)
 {
 	uint32 mask;
@@ -324,7 +365,6 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		code &= 0x7f;
 		ev.key.type = evKeyRelease;
 		priv->keydown_buf[code] = 0;
-
 	} else if (priv->keydown_buf[code] == 0) {
 		ev.key.type = evKeyPress;
 		priv->keydown_buf[code] = 1;
@@ -333,36 +373,44 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		ev.key.type = evKeyRepeat;
 	}
 	ev.key.button = code;
-	
-	/* Look up the keysym without modifiers, which will give us
-	 * the key label (more or less).
-	 */
-	entry.kb_table = 0;
-	entry.kb_index = code;
-	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-		GIIDPRINT("Linux-kbd: ioctl(KDGKBENT) failed.\n");
-		return 0;
-	}
-	labelval = entry.kb_value;
+	ev.key.modifiers = priv->modifiers;
 
-	/* Now look up the full keysym in the kernel's table */
+	if (ev.key.type == evKeyRelease &&
+	    GII_KTYP(priv->keydown_sym[code]) != GII_KT_MOD &&
+	    priv->keydown_sym[code] != GIIK_VOID) {
+		/* We can use the cached values */
+		ev.key.sym   = priv->keydown_sym[code];
+		ev.key.label = priv->keydown_label[code];
+	} else {
+		/* Look up the keysym without modifiers, which will give us
+		 * the key label (more or less).
+		 */
+		entry.kb_table = 0;
+		entry.kb_index = code;
+		if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
+			GIIDPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
+			return 0;
+		}
+		labelval = entry.kb_value;
 
-	/* calculate kernel-like shift value */
-	entry.kb_table =
-		((priv->modifiers & GII_MOD_SHIFT) ? (1<<KG_SHIFT)     : 0) |
-		((priv->modifiers & GII_MOD_CTRL)  ? (1<<KG_CTRL)      : 0) |
-		((priv->modifiers & GII_MOD_ALT)   ? (1<<KG_ALT)       : 0) |
-		((priv->modifiers & GII_MOD_ALTGR) ? (1<<KG_ALTGR)     : 0) |
-		((priv->modifiers & GII_MOD_META)  ? (1<<KG_ALT)       : 0) |
-		((priv->modifiers & GII_MOD_CAPS)  ? (1<<KG_CAPSSHIFT) : 0);
+		/* Now look up the full keysym in the kernel's table */
 
-	entry.kb_index = code;
-	if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
-		GIIDPRINT("Linux-kbd: ioctl(KDGKBENT) failed.\n");
-		return 0;
-	}
+		/* calculate kernel-like shift value */
+		entry.kb_table =
+		  ((priv->modifiers & GII_MOD_SHIFT) ? (1<<KG_SHIFT)     : 0) |
+		  ((priv->modifiers & GII_MOD_CTRL)  ? (1<<KG_CTRL)      : 0) |
+		  ((priv->modifiers & GII_MOD_ALT)   ? (1<<KG_ALT)       : 0) |
+		  ((priv->modifiers & GII_MOD_ALTGR) ? (1<<KG_ALTGR)     : 0) |
+		  ((priv->modifiers & GII_MOD_META)  ? (1<<KG_ALT)       : 0) |
+		  ((priv->modifiers & GII_MOD_CAPS)  ? (1<<KG_CAPSSHIFT) : 0);
 
-	switch (entry.kb_value) {
+		entry.kb_index = code;
+		if (ioctl(priv->fd, KDGKBENT, &entry) < 0) {
+			GIIDPRINT_MISC("Linux-kbd: ioctl(KDGKBENT) failed.\n");
+			return 0;
+		}
+
+		switch (entry.kb_value) {
 
 		case K_HOLE:
 			GIIDPRINT_EVENTS("Linux-kbd: NOSUCHKEY\n");
@@ -372,19 +420,36 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 			GIIDPRINT_EVENTS("Linux-kbd: NOSUCHMAP\n");
 			entry.kb_value = K_HOLE;
 			break;
+		}
+		symval = entry.kb_value;
+
+		_gii_linkey_trans(code, labelval, symval, &ev.key);
+
+		if (ev.key.type == evKeyPress) {
+			if (priv->accent) {
+				if (GII_KTYP(ev.key.sym) != GII_KT_MOD) {
+					handle_accent(priv, symval, &ev);
+				}
+			} else if (KTYP(symval) == KT_DEAD) {
+				priv->accent = GII_KVAL(ev.key.sym);
+			}
+		}
+		if (GII_KTYP(ev.key.sym) == GII_KT_DEAD) {
+			ev.key.sym = GIIK_VOID;
+		}
 	}
-	symval = entry.kb_value;
 
-	ev.key.modifiers = priv->modifiers;
-
-	_gii_linkey_trans(code, labelval, symval, &ev.key);
-
-	/* keep track of shift state */
+	/* Keep track of modifier state */
 	if (GII_KTYP(ev.key.label) == GII_KT_MOD) {
 		/* Modifers don't repeat */
 		if (ev.key.type == evKeyRepeat) return 0;
 
 		handle_modifier(priv, &ev);
+	}
+
+	if (ev.any.type == evKeyPress) {
+		priv->keydown_sym[code]    = ev.key.sym;
+		priv->keydown_label[code]  = ev.key.label;
 	}
 
 	GIIDPRINT_EVENTS("KEY-%s button=0x%02x modifiers=0x%02x "
@@ -393,11 +458,6 @@ GII_keyboard_handle_data(gii_input *inp, int code)
 		((ev.key.type == evKeyPress) ? "DN" : "RP"),
 		ev.key.button, ev.key.modifiers, 
 		ev.key.sym,  ev.key.label);
-
-	if (ev.any.type == evKeyPress) {
-		priv->keydown_sym[code]    = ev.key.sym;
-		priv->keydown_label[code]  = ev.key.label;
-	}
 
 	if (priv->call_vtswitch) {
 		if (ev.key.label == GIIK_CtrlL && priv->needctrl2switch) {
