@@ -1,5 +1,11 @@
 1999-02-17 Marcus Sundberg [marcus@ggi-project.org]
 
+	* ltconfig:
+	Hopefully fixed to work out of the box on FreeBSD.
+
+	* include/ggi/Makefile.am:
+	Install gii-unix.h
+
 	* include/ggi/keyboard.h:
 	Changed GII_KM_RIGHT to 0x40 for future expansions.
 
