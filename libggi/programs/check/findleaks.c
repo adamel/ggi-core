@@ -82,20 +82,24 @@ inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 
 static void fill_info(void)
 {
+	fprintf(stderr, "fill_info(): not implemented for your platform\n");
 }
 
 static long get_size(void)
 {
+	fprintf(stderr, "get_size(): not implemented for your platform\n");
 	return 0;
 }
 
 static void inform_mem(char *info, long prev, long now, long allocprev, long allocnow)
 {
 	printf(info);
+#if 0
 	printf("Check memory stats now!\n");
+#endif
+	fprintf(stderr, "inform_mem(): not implemented for your platform\n");
 	fflush(stdout);
 	fflush(stderr);
-	getchar();
 }
 #endif
 
