@@ -1,3 +1,14 @@
+1999-03-02 Marcus Sundberg [marcus@ggi-project.org]
+
+	* acinclude.m4:
+	Use $extra_includes in CPPFLAGS.
+
+	* configure.in:
+	Rearranged some options so the important ones are more visible.
+
+	* ltconfig:
+	Default deplibs_check_method to 'pass_all.'
+
 1999-03-01 Marcus Sundberg [marcus@ggi-project.org]
 
 	* include/ggi/errors.h:
