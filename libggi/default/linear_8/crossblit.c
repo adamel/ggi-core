@@ -107,6 +107,7 @@ crossblit_8_to_8(ggi_visual *src, int sx, int sy, int w, int h,
 		 * compiler hence unroll manually.
 		 */
 		switch (w & 0x7) {
+		default:
 			for (; i > 0; i--) {
 			case 0x0: *dstp++ = conv_tab[*srcp++];
 			case 0x7: *dstp++ = conv_tab[*srcp++];
