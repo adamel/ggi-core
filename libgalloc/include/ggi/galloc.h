@@ -202,10 +202,22 @@ int ggiGAIsPresent(ggiGA_resource_list list, ggiGA_resource_handle handle);
 
 
 /* This function allows a new resource management structure to be 
-   created from "properties", without adding it to a request list.
-   The properties structure content is copied, so it may be reused
-   or freed without affecting the newly created resource.  */
-ggiGA_resource_handle ggiGAResourceFromProps(struct ggiGA_ResourceProperties *p);
+ * created from "properties" and "private data", without adding it
+ * to a request list. The structure content is copied, so it may be reused
+ * or freed without affecting the newly created resource.
+ */
+ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *props,
+					    void *priv, size_t privlen);
+
+
+/* This function allows a new resource management structure to be 
+ * created from "properties" and "private data", without adding it
+ * to a request list. The structure content is wrapped, so it can NOT
+ * be reused or freed without affecting the newly created resource.
+ */
+ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_ResourceProperties *props,
+					    void *priv, size_t privlen);
+
 
 
 /* Get the private structure, if any, out of a resource.  What is returned

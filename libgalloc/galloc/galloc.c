@@ -41,7 +41,7 @@ int ggiGAAdd(ggiGA_resource_list *reqlist,
 	if (reqlist == NULL) return GGI_EARGINVAL;
 	if (props == NULL) return GGI_EARGINVAL;
 
-	result = ggiGAResourceFromProps(props);
+	result = ggiGACopyIntoResource(props, NULL, 0);
 	if (result == NULL) goto err1;
 
 	result->res_type = rt;
@@ -547,7 +547,8 @@ cont:
 /* "gray area" API */
 
 
-ggiGA_resource_handle ggiGAResourceFromProps(struct ggiGA_ResourceProperties *props) 
+ggiGA_resource_handle ggiGACopyIntoResource(struct ggiGA_ResourceProperties *props,
+					void *priv, size_t privlen) 
 {
 	ggiGA_resource_handle handle;
 
@@ -567,7 +568,32 @@ ggiGA_resource_handle ggiGAResourceFromProps(struct ggiGA_ResourceProperties *pr
 	free(handle);
  err0:
 	return NULL;
-}	/* ggiGAResourceFromProps */
+}	/* ggiGACopyIntoResource */
+
+
+ggiGA_resource_handle ggiGAWrapIntoResource(struct ggiGA_ResourceProperties *props,
+					void *priv, size_t privlen) 
+{
+	ggiGA_resource_handle handle;
+
+
+	LIB_ASSERT(priv != NULL);
+	LIB_ASSERT(props != NULL);
+
+
+	handle = calloc(1, sizeof(handle[0]));
+	if (handle == NULL) goto err0;
+
+	handle->props = props;
+	handle->priv = priv;
+	handle->priv_size = privlen;
+	handle->next = NULL;
+
+	return handle;
+
+ err0:
+	return NULL;
+}	/* ggiGAWrapIntoResource */
 
 
 void *ggiGAGetPriv(ggiGA_resource_handle handle)
