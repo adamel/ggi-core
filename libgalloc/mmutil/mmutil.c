@@ -280,12 +280,18 @@ void rm_chunk_print(rm_chunk_list_t * cl) {
 	printf("Free memory : %i / %i\n",remaining,cl->size);
 }
 
-int rm_chunk_allocate_range(rm_chunk_list_t * cl, rm_range_t * r) {
+int rm_chunk_allocate_range(rm_chunk_list_t * cl, rm_range_t * r, size_t relpad) {
 	size_t i;
 	size_t offset;
-	if(r->attribute.stride==r->attribute.width) {
+	if(r->attribute.stride==r->attribute.width) { /* padding is null */
 		return rm_chunk_use(cl,r->attribute.start,r->attribute.width*r->attribute.height);
 	}
+	/* non zero padding */
+	if(r->attribute.stride-r->attribute.width>relpad) {
+		/* if the padding is not relevant, allocate as a whole */
+		return rm_chunk_use(cl,r->attribute.start,(r->attribute.stride*r->attribute.height)-(r->attribute.stride-r->attribute.width));
+	}
+	/* else allocates normaly */
 	offset=r->attribute.start;
 	for(i=0;i<r->attribute.height;i++) {
 		offset+=r->attribute.stride;
@@ -295,12 +301,18 @@ int rm_chunk_allocate_range(rm_chunk_list_t * cl, rm_range_t * r) {
 	return 0;
 }
 
-int rm_chunk_free_range(rm_chunk_list_t * cl, rm_range_t * r) {
+int rm_chunk_free_range(rm_chunk_list_t * cl, rm_range_t * r, size_t relpad) {
 	size_t i;
 	size_t offset;
 	if(r->attribute.stride==r->attribute.width) {
 		return rm_chunk_free(cl,r->attribute.start,r->attribute.width*r->attribute.height);
 	}
+	/* non zero padding */
+	if(r->attribute.stride-r->attribute.width>relpad) {
+		/* if the padding is not relevant, frees as a whole */
+		return rm_chunk_free(cl,r->attribute.start,(r->attribute.stride*r->attribute.height)-(r->attribute.stride-r->attribute.width));
+	}
+	/* else frees normaly */
 	offset=r->attribute.start;
 	for(i=0;i<r->attribute.height;i++) {
 		if(rm_chunk_free(cl,offset,r->attribute.width)<0)
@@ -331,7 +343,7 @@ void rm_range_print(rm_range_list_t * r,int i) {
 		printf(" start_align=%i",RM_CSTR_START_ALIGN(r,i));
 	}
 	if(RM_CHECK_FLAGS(r,i,RANGE_STRIDE_ALIGN)) {
-		printf(" start_stride=%i",RM_CSTR_STRIDE_ALIGN(r,i));
+		printf(" stride_align=%i",RM_CSTR_STRIDE_ALIGN(r,i));
 	}
 	printf("\n");
 	if(RM_CHECK_FLAGS(r,i,RANGE_OK)) {
@@ -476,7 +488,8 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 	/* first, compute the free chunks */
 	rm_chunk_init(&cl,max);
 	for(j=0;j<rl->count;j++) {
-		rm_chunk_allocate_range(cl,&rl->range[j]);
+		/* TODO : replace 0 with a better value */
+		rm_chunk_allocate_range(cl,&rl->range[j],0);
 	}
 	
 	/* starting from first range in the request list,
@@ -529,7 +542,8 @@ int rm_list_fit(rm_range_list_t * rl, rm_range_list_t * req, size_t max) {
 			RM_START(req,i)=tstart;
 			printf(" - start : %i\n",tstart);
                         /* mark as allocated */
-			if(rm_chunk_allocate_range(cl,&req->range[i])<0) {
+			/* TODO: replace 0 with a better value */
+			if(rm_chunk_allocate_range(cl,&req->range[i],0)<0) {
 				printf("Error allocating chunk...\n");
 			} else {
 				RM_SET_FLAGS(req,i,RANGE_OK);

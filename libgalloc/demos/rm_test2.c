@@ -162,7 +162,7 @@ int main() {
 
   rm_chunk_init(&cl1,size);
   for(i=0;i<rm2->count;i++)
-	  rm_chunk_allocate_range(cl1,&rm2->range[i]);
+	  rm_chunk_allocate_range(cl1,&rm2->range[i],0);
 
   display_clean();
   display_chunk(cl1,green);

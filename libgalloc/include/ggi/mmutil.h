@@ -210,6 +210,11 @@ typedef struct rm_chunk_list {
 	int count;
 	int allocated;
 	size_t size;
+	/* maybe : 
+	   size_t free; // remaining memory.
+	   size_t wasted; // marked as used but actually free
+	   (relevant padding)
+	 */
 } rm_chunk_list_t;
 
 int rm_chunk_init(rm_chunk_list_t ** cl, size_t size);
@@ -221,8 +226,17 @@ int rm_chunk_use(rm_chunk_list_t * cl, size_t start, size_t length);
 /* Frees a used area */
 int rm_chunk_free(rm_chunk_list_t * cl, size_t start, size_t length);
 
-/* Marks the area covered by a range as used */
-int rm_chunk_allocate_range(rm_chunk_list_t * cl, rm_range_t * r);
+/* Marks the area covered by a range as used.
+   The relpad is the 'relevant padding'. If the range padding <=
+   relpadd, then the surface is marked as a single chunk. (saves
+   time and memory for small padding). */
+int rm_chunk_allocate_range(rm_chunk_list_t * cl, rm_range_t * r,
+			    size_t relpad);
+
+/* Frees a range. be careful that the relpad arg should be same
+   or bigger than the one used for allocation. */
+int rm_chunk_free_range(rm_chunk_list_t * cl, rm_range_t * r,
+			size_t relpad);
 
 /* Prints out debugging info */
 void rm_chunk_print(rm_chunk_list_t * cl);
