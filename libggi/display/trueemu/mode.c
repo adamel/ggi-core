@@ -66,6 +66,10 @@ int GGI_trueemu_getapi(ggi_visual *vis, int num, char *apiname, char *arguments)
 
 	case 3: strcpy(apiname, "generic-color");
 		return 0;
+		
+	case 4: strcpy(apiname, "generic-pseudo-stubs");
+		sprintf(arguments, "%p", TRUEEMU_PRIV(vis)->parent);
+		return 0;
 	}
 
 	return -1;
