@@ -144,6 +144,9 @@ build_trueemu_target=$enableval)
 AC_ARG_ENABLE(vcsa,
 [  --disable-vcsa          don't build the vcsa target],
 build_vcsa_target=$enableval)
+AC_ARG_ENABLE(vgagl,
+[  --disable-vgagl           don't build the vgagl target, needed by svga],
+build_vgagl_target=$enableval)
 AC_ARG_ENABLE(dga,
 [  --disable-dga           don't build the dga target],
 build_dga_target=$enableval)
