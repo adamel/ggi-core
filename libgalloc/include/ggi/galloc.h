@@ -238,8 +238,9 @@ int ggiGAAddGraphMode(ggi_visual_t vis, ggiGA_resource_list *reqlist,
 /* How to get an llobj's resources (if it has them) which is a NULL 
  * terminated list of ggiGA_resource_handle *'s 
  */
-#define GA_LL(obj) (ggiGA_resource_handle *)(obj)->ptrs[ \
-((obj)->map>>GGI_LL_GA_SHIFT)&GGI_LL_ATTRIB_MASK]
+#define GA_LL_SET(obj) \
+(obj)->ptrs[((obj)->map>>GGI_LL_GA_SHIFT)&GGI_LL_ATTRIB_MASK]
+#define GA_LL(obj) (ggiGA_resource_handle *)GA_LL_SET(obj)
 
 
 /* Unit conversion. Unit can be either (sub-)pixels or (sub-)dots
