@@ -148,6 +148,7 @@ typedef struct ggi_visual {
 #define GGI_DL_OPGC		0x00000010
 #define GGI_DLTYPE_INTERNAL 	0x01
 #define GGI_DLTYPE_EXTENSION	0x02
+#define GGI_DLTYPE_GLOBAL	0x04	/* Resolve library's exported symbols */
 
 	/* int  GGIdlinit(ggi_visual *vis,const char *arg) 
 	 *  Returns the mask of the `vis->op*' types it modified,

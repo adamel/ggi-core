@@ -33,7 +33,8 @@
 #define GGICLOSELIB(handle)	FreeLibrary((handle))
 #else
 #include <dlfcn.h>
-#define GGIOPENLIB(filename)	dlopen(filename,RTLD_LAZY);
+#define GGIOPENLIB(filename)	dlopen((filename),RTLD_LAZY)
+#define GGIOPENLIBGLOBAL(filename)	dlopen((filename), RTLD_LAZY | RTLD_GLOBAL)
 #define GGIGETSYM(handle,sym)	dlsym((handle),(sym))
 #define GGICLOSELIB(handle)	dlclose((handle))
 #endif /* _WIN32 */
@@ -44,13 +45,17 @@ extern ggi_extension *_ggiExtension;
 
 /* Open the dynamic libary requested
  */
-static ggi_dlhandle *_ggiLoadDL(const char *filename)
+static ggi_dlhandle *_ggiLoadDL(const char *filename, int type)
 {
 	ggi_dlhandle hand,*hp;
 
 	hand.name=NULL;
 	hand.use=0;
-	hand.handle=GGIOPENLIB(filename);
+
+	if(type & GGI_DLTYPE_GLOBAL)
+		hand.handle=GGIOPENLIBGLOBAL(filename);
+	else
+		hand.handle=GGIOPENLIB(filename);
 
 	DPRINT("hand.handle=%p\n",hand.handle);
 	if (hand.handle==NULL) 
@@ -86,8 +91,8 @@ ggi_dlhandle *_ggiAddDL(ggi_visual *vis,const char *driver,
 	if (fname==NULL)
 		return NULL;
 
-	dlh=_ggiLoadDL(fname);
-	DPRINT("%p=_ggiLoadDL(\"%s\")\n",dlh,fname);
+	dlh=_ggiLoadDL(fname, type);
+	DPRINT("%p=_ggiLoadDL(\"%s\", %x)\n",dlh,fname,type);
 	if (dlh==NULL)
 		return NULL;
 	
