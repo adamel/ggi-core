@@ -38,7 +38,7 @@ static void testcase1(void)
 	ggi_pixel a_mask_expect = 0x0000;
 	int ret_expect = GGI_OK;
 
-	printteststart(__PRETTY_FUNCTION__);
+	printteststart(__FILE__, __PRETTY_FUNCTION__);
 
 	ret = _ggi_parse_pixfmtstr(pixfmt, NULL, NULL,
 				strlen(pixfmt)+1,
