@@ -51,14 +51,20 @@ extern void	*_gg_global_mutex;
 #endif
 
 #if defined(__WIN32__) && !defined(__CYGWIN__)
+#define HAVE_ARCH
+#warning WIN32 arch!
 # include <windows.h>
 # define GGOPENLIB(filename)	LoadLibrary((filename))
 # define GGOPENLIBGLOBAL(filename) GGOPENLIB(filename)
 # define GGGETSYM(handle,sym)	GetProcAddress((handle),(sym))
 # define GGCLOSELIB(handle)	FreeLibrary((handle))
 # define GGDLERROR()		NULL
+#endif	/* __WIN32__ */
 
-#elif defined(MAC_OS) || defined(MAC_OS_X_SERVER) || defined(DARWIN)
+
+
+#if defined(macintosh) || (defined(__MACH__) && defined(__APPLE__))
+# define HAVE_ARCH
 # ifdef HAVE_MACH_O_DYLD_H
 #  include <mach-o/dyld.h>
 # endif
@@ -84,8 +90,10 @@ const char *ggDarwinDLError(void);
 
 __END_DECLS
 
-#else
+#endif	/* MAC OS/DARWIN */
 
+#if defined(_POSIX_SOURCE) || defined(__OpenBSD__) || defined(__NetBSD__)
+#define HAVE_ARCH
 /* should catch all unix system with a native dlopen() implementation
  */
 # ifdef HAVE_DLFCN_H
@@ -107,7 +115,12 @@ __END_DECLS
 # define GGGETSYM(handle,sym)	dlsym((handle),(sym))
 # define GGCLOSELIB(handle)	dlclose((handle))
 # define GGDLERROR()		dlerror()
-#endif /* __WIN32__ */
+#endif
+
+#ifndef HAVE_ARCH
+# error Unsupported plattform!
+#endif
+
 
 #if defined(SYMBOL_UNDERSCORE) || defined(__OpenBSD__) || defined(__NetBSD__)
 # define GG_SYMPREFIX		"_"
