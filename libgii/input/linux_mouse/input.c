@@ -473,6 +473,7 @@ int GIIdlinit(gii_input *inp, const char *args, void *argptr)
 	}
 
 	inp->GIIeventpoll = NULL;
+	inp->GIIgetselectfdset = NULL;
 	inp->GIIclose = GII_mouse_close;
 
 	inp->targetcan = 0;
