@@ -236,7 +236,6 @@ static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 	ggi_dlhandle_l *tmp,*next;
 
 	DPRINT_LIBS("_ggiZapDL(%p, %p) called\n", vis, lib);
-	if (*lib == NULL) return;
 
 	for (tmp=*lib;tmp;tmp=tmp->next) 
 		tmp->handle->use--;
@@ -253,26 +252,34 @@ static void _ggiZapDL(ggi_visual *vis,ggi_dlhandle_l **lib)
 
 void _ggiCloseDL(ggi_visual *vis,ggi_uint type)
 {
-	if (vis==NULL)
-		return;
+	LIBGGI_ASSERT(vis != NULL, "vis == NULL");
 	
-	if ((type & GGI_DL_OPDISPLAY) && vis->opdisplay) {
+	if ((type & GGI_DL_OPDISPLAY)
+	    && vis->opdisplay
+	    && vis->opdisplay->dlhandle) {
 		_ggiZapDL(vis,&vis->opdisplay->dlhandle);
 	}
 
-	if ((type & GGI_DL_OPCOLOR) && vis->opcolor) {
+	if ((type & GGI_DL_OPCOLOR)
+	    && vis->opcolor
+	    && vis->opcolor->dlhandle) {
 		_ggiZapDL(vis,&vis->opcolor->dlhandle);
 	}
 
-	if ((type & GGI_DL_OPDRAW) && vis->opdraw) {
+	if ((type & GGI_DL_OPDRAW)
+	    && vis->opdraw
+	    && vis->opdraw->dlhandle) {
 		_ggiZapDL(vis,&vis->opdraw->dlhandle);
 	}
 
-	if ((type & GGI_DL_OPGC) && vis->opgc) {
+	if ((type & GGI_DL_OPGC)
+	    && vis->opgc
+	    && vis->opgc->dlhandle) {
 		_ggiZapDL(vis,&vis->opgc->dlhandle);
 	}
 
-	if ((type & GGI_DL_EXTENSION) && vis->extlib) {
+	if ((type & GGI_DL_EXTENSION)
+	    && vis->extlib) {
 		_ggiZapDL(vis,&vis->extlib);
 	}
 
