@@ -1,1 +1,1 @@
-EXTRA_DIST = extrapaths.m4 libtool.m4 winfuncs.m4
+EXTRA_DIST = dllext.m4 extrapaths.m4 libtool.m4 winfuncs.m4
