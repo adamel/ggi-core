@@ -1,4 +1,5 @@
 ggCleanupForceExit
+ggConfigExpandAlias
 ggDPrintf
 ggExit
 ggFreeConfig
