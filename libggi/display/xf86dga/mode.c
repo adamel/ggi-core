@@ -178,13 +178,11 @@ int GGIsetmode(ggi_visual *vis,ggi_mode *tm)
 	/* Fill in ggi_pixelformat; FIXME shifts, get from X */
 	LIBGGI_PIXFMT(vis)->depth = GT_DEPTH(tm->graphtype);
 	LIBGGI_PIXFMT(vis)->size = GT_SIZE(tm->graphtype);
-	LIBGGI_PIXFMT(vis)->clut_mask = 0;
-	if (GT_SCHEME(tm->graphtype) == GT_PALETTE) {
-		int i;
-		for (i=0; i < GT_DEPTH(tm->graphtype); i++)
-			LIBGGI_PIXFMT(vis)->clut_mask
-				= (LIBGGI_PIXFMT(vis)->clut_mask << 1) | 1;
-	}
+
+	if (GT_SCHEME(tm->graphtype) == GT_PALETTE)
+		LIBGGI_PIXFMT(vis)->clut_mask = (1 << GT_DEPTH(tm->graphtype)) - 1;
+	else
+		LIBGGI_PIXFMT(vis)->clut_mask = 0;
 
 	LIBGGI_APPBUFS(vis)[0]->buffer.plb.pixelformat = LIBGGI_PIXFMT(vis);
 
