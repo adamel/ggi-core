@@ -4,17 +4,33 @@ dnl Return: $mutextype and $THREADLIBS
 AC_DEFUN([GGI_MUTEXTYPE],
 [
 
+dnl Valid mutextype list
+valid_mutextypes="auto pthread win32 builtin"
+
 dnl Set mutextype to autodetect (yes) if not already
 dnl specified via configure
-if test -z "$mutextype"; then
-	mutextype="yes"
+if test -z "$mutextype" -o "$mutextype" = "yes"; then
+	mutextype="auto"
 fi
+
+dnl Check, if the user specified a valid value
+found=0
+for mtype in $valid_mutextypes; do
+	if test "$mtype" = "$mutextype"; then
+		found=1
+	fi
+done
+if test $found -eq 0; then
+	AC_MSG_ERROR([Unsupported mutex type passed to --enable-mutexes: $mutextype
+			Supported mutex types: $valid_mutextypes])
+fi
+
 THREADLIBS=""
 
 
 dnl Check for pthread library
 
-if test "$mutextype" = "yes" -o \
+if test "$mutextype" = "auto" -o \
 	"$mutextype" = "pthread"; then
 
 AC_CHECK_HEADERS([pthread.h])
