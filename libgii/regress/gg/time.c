@@ -52,8 +52,8 @@ static void testcase1(void)
 		ggCurTime(&now);
 
 		if (now.tv_sec < prev.tv_sec) {
-			printfailure("Time went backwards."
-				"ggCurTime() probably incorrect implemented.\n");
+			printfailure("Time went backwards. "
+				"ggCurTime() probably incorrectly implemented.\n");
 			return;
 		}
 
@@ -94,36 +94,33 @@ static void testcase2(void)
 
 	if(tv1.tv_sec == t2)
 		goto success;
-	if(tv1.tv_sec > t2) {
-		printfailure("Time went backwards\n");
-		return;
-	}
+	if(tv1.tv_sec > t2)
+		goto failure;
 	/* Double check if the second happened to change
 	 * between the calls.
 	 */
 	if(t2 == tv3.tv_sec)
 		goto success;
-	if(t2 > tv3.tv_sec) {
-		printfailure("Time went backwards\n");
-		return;
-	}
+	if(t2 > tv3.tv_sec)
+		goto failure;
 	/* Tripple check if the second happened to change
 	 * between the calls twice in a row (loaded machine?).
 	 */
 	if(tv3.tv_sec == t4)
 		goto success;
-	if(tv3.tv_sec > t4) {
-		printfailure("Time went backwards\n");
-		return;
-	}
+	if(tv3.tv_sec > t4)
+		goto failure;
 
 	/* Not very likely to get here, but at least time did not go
 	 * backwards, so succeed.
 	 */
-	 
 success:
 	printsuccess();
 	return;
+	
+failure:
+	printfailure("time() and ggCurTime() disagrees. "
+		"ggCurTime() probably incorrectly implemented.\n");
 }
 
 
