@@ -21,10 +21,6 @@ ggi_subdir="ggi"
 use_debug="yes"
 use_memdebug="no"
 
-have_pthreads="no"
-use_pthreads="no"
-mutextype="builtin"
-
 GGDLLIBS=""
 SELECTLIBS=""
 NETLIBS=""
@@ -190,8 +186,7 @@ AC_HEADER_STDC
 AC_HEADER_TIME
 AC_CHECK_HEADERS(sys/time.h sys/types.h sys/io.h sys/kd.h	\
 	sys/vt.h sys/stat.h sys/ioctl.h	sys/un.h sys/socket.h	\
-	unistd.h fcntl.h signal.h sched.h malloc.h pthread.h	\
-	limits.h						\
+	unistd.h fcntl.h signal.h sched.h malloc.h limits.h	\
 	netinet/in.h arpa/inet.h netdb.h 			\
 	asm/io.h asm/sharp_ts.h					\
 	linux/keyboard.h linux/kd.h linux/input.h linux/vt.h	\
@@ -437,78 +432,12 @@ if test "x$ac_cv_func_sched_yield" = "xno"; then
 )
 fi
 
-orig_mutextype="$mutextype"
+dnl Mutextype autodetection
+GGI_MUTEXTYPE
 
-if test "$orig_mutextype" != "builtin" -a \
-        "$mutextype" != "win32"; then
-  AC_MSG_CHECKING(for pthread_mutex_init in -lpthread)
-  if test "x$ac_cv_header_pthread_h" = "xyes"; then
-    TMP_SAVE_LIBS="$LIBS"
-    LIBS="$LIBS -lpthread"
-    AC_TRY_RUN([
-#define __C_ASM_H /* fix for retarded Digital Unix headers */
-#include <pthread.h>
-pthread_mutex_t mtex;
-int main(void) {
-if (pthread_mutex_init(&mtex, NULL) == 0) return 0;
-return 1;
-}
-],
-      AC_MSG_RESULT(yes)
-      mutextype=pthread
-      GGDLLIBS="$GGDLLIBS -lpthread"
-     ,
-      AC_MSG_RESULT(no)
-      if test "$host_os" = "openbsd3.0"; then
-	_pthread="-pthread"
-      else
-	_pthread="-lc_r"
-      fi
-      AC_MSG_CHECKING(for pthread_mutex_init in $_pthread)
-      LIBS="$TMP_SAVE_LIBS $_pthread"
-      AC_TRY_RUN([
-#include <pthread.h>
-pthread_mutex_t mtex;
-int main(void) {
-if (pthread_mutex_init(&mtex, NULL) == 0) return 0;
-return 1;
-}
-],
-        AC_MSG_RESULT(yes) 
-	if test "$host_os" = "openbsd3.0"; then
-		GGDLLIBS="$GGDLLIBS -pthread"
-	else
-          	GGDLLIBS="$GGDLLIBS -lc_r"
-	fi
-       ,
-        AC_MSG_RESULT(no)
-        mutextype=builtin
-       ,
-        AC_MSG_RESULT(no)
-        mutextype=builtin
-      )
-     ,
-      AC_MSG_RESULT(no)
-      mutextype=builtin
-    )
-    LIBS="$TMP_SAVE_LIBS"
-  else
-    AC_MSG_RESULT(no)
-    mutextype=builtin
-  fi
-fi
+dnl Add the Threadlib to link against
+GGDLLIBS="$GGDLLIBS $THREADLIB"
 
-if test "$orig_mutextype" != "builtin" -a \
-        "$mutextype" != "pthread"; then
-  AC_MSG_CHECKING(for win32 critical sections)
-  if test "x$ac_cv_header_windows_h" = "xyes"; then
-    AC_MSG_RESULT(yes) 
-    mutextype=win32
-  else
-    AC_MSG_RESULT(no)
-    mutextype=builtin
-  fi
-fi
 
 AC_MSG_CHECKING(what kind of mutexes to use)
 AM_CONDITIONAL(PTLOCK, test "$mutextype" = "pthread")
